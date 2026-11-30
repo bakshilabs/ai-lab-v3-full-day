@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>City Streets, the surprise: posed pictures</title>
+<!-- Posed still pictures for the wireframes, one for each screen: scenes.html?s=1 to ?s=7. This is not a playable part. It uses the level kit unchanged. -->
+<link rel="stylesheet" href="../../../ui/tokens.css">
+<link rel="stylesheet" href="../../level-kit/kit.css">
+<style>
+  .band, .top, .first, .over, .fps { display: none !important; }   /* the kit's band and pills are not part of a posed picture */
+  .nights { position: absolute; left: 0; right: 0; top: 18px; display: flex; justify-content: center; gap: 22px; z-index: 4; }
+  .nights figure { margin: 0; padding: 8px 8px 6px; background: var(--ui-paper, #fffaf0); border: 4px solid var(--ui-ink, #1f2a44); border-radius: 14px; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35); font: 800 20px/1.1 var(--ui-display, sans-serif); color: var(--ui-ink, #1f2a44); }
+  .nights img { display: block; width: 380px; height: 214px; border-radius: 8px; margin-bottom: 5px; }
+  .nights figcaption { display: flex; justify-content: space-between; padding: 0 4px; }
+</style>
+</head>
+<body>
+<script type="module" src="scenes.js"></script>
+</body>
+</html>

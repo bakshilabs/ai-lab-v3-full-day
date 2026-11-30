@@ -1,0 +1,125 @@
+// Posed still pictures for the seven wireframe screens of "Build the Network" (City Streets). Open scenes.html?s=1 to ?s=7.
+// The place is the planning room of the bus depot: a wooden model of the district on a table, in lamplight, early on a dry autumn morning.
+// The model follows the district in ../opening-and-recap/outline.md. It uses the level kit's blocks, stage and lighting unchanged.
+// There is no game logic here. Every word on a sign is a placeholder.
+import { THREE, B, blk, group, fig, place, M, FAMILY, SHIRTS, texBox, wallMat, tileMat } from '../../level-kit/blocks.js';
+import { newScene, setScene, start, glowMarks, plate } from '../../level-kit/stage.js';
+
+const N = Math.max(1, Math.min(7, +new URLSearchParams(location.search).get('s') || 1));
+const RED = '#e5412f', GREEN = '#22a660', LINE = N === 7 ? GREEN : RED, WOOD = '#b98352', SKINW = '#f8e0bc';
+const raw = { raw: true };
+
+const s = newScene(26, { sun: [5, 36, 15], sunColour: '#fff0d8', sunPower: 3.1, skyLight: '#ffe0bd', groundLight: '#8a6748', lightPower: 0.95, haze: 0 });
+const g = s.g; s.scene.background = new THREE.Color('#3a2c2a'); s.still = true; s.minAspect = 1.7; s.bloom = 0.55;
+
+// ---- the room: floor, back wall, the big depot window with the dawn and the bus outside, and the clock ---------------------------------
+const FLOOR = -6.2;
+texBox(g, 0, 0, 120, 90, FLOOR - 1, 1, tileMat('board', '#8a6243'), 6, 6);
+B(g, 0, -18, 120, 1, FLOOR, 40, '#e3cfa6'); B(g, 34, 0, 1, 90, FLOOR, 40, '#dcc79c'); B(g, 0, -17.4, 120, 0.3, FLOOR, 3.2, '#7c5a41');
+{ const dawn = (c) => new THREE.MeshBasicMaterial({ color: c });
+  blk(g, -13, -17.45, 24, 0.2, 1, 5, '#ffcf9a', { shadow: false, mat: dawn('#ffd3a0') }); blk(g, -13, -17.45, 24, 0.2, 6, 4, '#f7b3a4', { shadow: false, mat: dawn('#f6b0a6') }); blk(g, -13, -17.45, 24, 0.2, 10, 4, '#b9a6cf', { shadow: false, mat: dawn('#b7a3d0') });
+  // the electric bus outside, waiting
+  blk(g, -17, -17.3, 13, 0.2, 1, 6.4, '#1f8a55', { shadow: false, mat: dawn('#1f8a55') }); blk(g, -17, -17.2, 13, 0.2, 5.2, 0.7, '#f4ead2', { shadow: false, mat: dawn('#f4ead2') });
+  for (let k = 0; k < 4; k++) blk(g, -21.6 + k * 3.1, -17.2, 2.4, 0.2, 2.9, 2, '#ffe9a8', { shadow: false, mat: dawn('#fff0b8') });
+  for (const x of [-25.2, -13, -0.8]) B(g, x, -17.1, 0.7, 0.5, 0.6, 14, '#5c4332'); for (const y of [0.4, 14]) B(g, -13, -17.1, 25.2, 0.5, y, 0.7, '#5c4332'); B(g, -13, -16.9, 25.6, 1, 0, 0.5, '#6b4d39'); }
+function clock(hour, minute) { const c = group(g, 12.5, 8.3, -17.3);
+  B(c, 0, 0, 5.4, 0.5, -2.7, 5.4, '#2b3a55'); blk(c, 0, 0.2, 4.6, 0.3, -2.3, 4.6, '#fffaf0', { shadow: false, mat: new THREE.MeshBasicMaterial({ color: '#fff6e2' }) });
+  for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6, big = k % 3 === 0; blk(c, Math.sin(a) * 1.95, 0.36, big ? 0.3 : 0.16, 0.06, Math.cos(a) * 1.95 - (big ? 0.15 : 0.08), big ? 0.3 : 0.16, '#2b3a55', { shadow: false }); }
+  const hand = (turns, len, w) => { const h = group(c, 0, 0, 0.42); h.rotation.z = -turns * Math.PI * 2; blk(h, 0, 0, w, 0.08, -0.15, len, '#1f2a44', { shadow: false, mat: new THREE.MeshBasicMaterial({ color: '#1f2a44' }) }); };
+  hand(minute / 60, 1.85, 0.2); hand((hour + minute / 60) / 12, 1.25, 0.32); blk(c, 0, 0.5, 0.4, 0.1, -0.2, 0.4, '#e5412f', { shadow: false }); }
+
+// ---- the people round the table -------------------------------------------------------------------------------------------------------
+const K = 5.6, far = N === 7;
+fig(g, -11.6, FLOOR, -12.8, { ...FAMILY[1], k: K * FAMILY[1].k, turn: 0.25, head: 0.1 });
+fig(g, -6.6, FLOOR, -12.2, { ...FAMILY[0], k: K * 1.02, turn: 0.1, arms: ['fwd', 'down'] });
+fig(g, -1.6, FLOOR, -13, { ...FAMILY[2], k: K * FAMILY[2].k, turn: -0.1, arms: ['down', 'up'] });
+fig(g, far ? 15 : 5.4, FLOOR, far ? -13.5 : -12.8, { k: K * 1.3, shirt: '#2b4a7a', legs: '#1f2a44', skin: '#c98d5e', hair: '#3a2a1c', cap: '#1f2a44', turn: far ? -1 : -0.2, arms: ['fwd', 'down'] });
+
+// ---- the table and the wooden model ------------------------------------------------------------------------------------------------------
+texBox(g, 0, 0.6, 35.4, 19.6, -1.1, 1, tileMat('board', '#b07a4c'), 5, 5); for (const x of [-16, 16]) for (const z of [-7.6, 8.8]) B(g, x, z, 1.2, 1.2, FLOOR, 6.5, '#8a5e3c');
+B(g, 0, 0, 32.6, 15.6, -0.1, 0.22, '#c7dc98');                                                     // the painted board
+const ROAD = '#f3e7cc', road = (x, z, w, d) => B(g, x, z, w, d, 0.12, 0.05, ROAD, { shadow: false });
+B(g, -14.9, 0, 2.3, 15.6, 0.12, 0.06, '#54ace0'); B(g, -14.9, 0, 3, 2, 0.12, 0.3, '#c9975f'); for (const z of [-0.95, 0.95]) B(g, -14.9, z, 3, 0.14, 0.4, 0.3, '#8a5e3c');   // the river and the bridge
+road(0.6, 0, 28.6, 1.7); road(-1, 0, 1.2, 10.4); road(6, -2.9, 1.1, 5.8); road(8.4, -5.3, 4.8, 1.1); road(4, 2.4, 1.1, 4.8); road(7.2, 4.3, 6.4, 1.1);
+// a home with a stepped tiled roof and a coloured door, facing the camera
+const DOORS = ['#3f78b5', '#e9ad1c', '#2e9b5a', '#8a5fc2', '#e0503a', '#16a3a3'];
+function home(x, z, k) { const h = group(g, x, 0.12, z); B(h, 0, 0, 1.4, 1.2, 0, 1.15, '#fbf1dc'); B(h, 0, 0, 1.6, 1.4, 1.15, 0.24, '#c9683f'); B(h, 0, 0, 1, 0.8, 1.39, 0.24, '#b85a34'); B(h, -0.3, 0.61, 0.34, 0.04, 0, 0.7, DOORS[k % 6], NO); B(h, 0.32, 0.61, 0.38, 0.04, 0.5, 0.38, '#8fd0f0', NO); }
+const NO = { shadow: false };
+[-12.5, -11, -9.5].forEach((x, k) => { home(x, -3.5, k); home(x, 2.9, k + 3); });
+[10.9, 12.5, 14.1].forEach((x, k) => home(x, 5.1, k + 1));
+// the shops, with striped awnings towards the street
+const SHOP = ['#f4b6a0', '#a9d6e8', '#f6dd8a', '#c5e0a4', '#e3c2e8'];
+for (let k = 0; k < 4; k++) for (const sd of [-1, 1]) { const x = -8.1 + k * 1.55, sh = group(g, x, 0.12, sd * 2.05); B(sh, 0, 0, 1.4, 1.3, 0, sd < 0 ? 1.25 : 1, SHOP[(k + (sd > 0 ? 2 : 0)) % 5]); for (let j = 0; j < 4; j++) B(sh, -0.525 + j * 0.35, -sd * 0.8, 0.35, 0.45, sd < 0 ? 0.8 : 0.66, 0.1, j % 2 ? '#fffaf0' : ['#e5412f', '#2e9b5a', '#3f78b5', '#e9ad1c'][k]); if (sd < 0) B(sh, 0, 0.66, 0.8, 0.04, 0.1, 0.55, '#8fd0f0', NO); }
+// the clock tower at the crossroads
+{ const t = group(g, 0.7, 0.12, -1.75); B(t, 0, 0, 1.05, 1.05, 0, 3.3, '#e6dcc6'); B(t, 0, 0, 1.3, 1.3, 3.3, 0.22, '#2b3a55'); B(t, 0, 0, 0.8, 0.8, 3.52, 0.35, '#2b3a55'); B(t, 0, 0, 0.35, 0.35, 3.87, 0.4, '#e9ad1c'); B(t, 0, 0.54, 0.74, 0.04, 2.3, 0.74, '#fffaf0', NO); B(t, 0, 0.57, 0.08, 0.03, 2.67, 0.3, '#1f2a44', NO); B(t, 0.1, 0.57, 0.26, 0.03, 2.63, 0.08, '#1f2a44', NO); }
+// the school: red brick, with a yellow bell tower and a playground
+{ const t = group(g, 3.1, 0.12, -5.9); texBox(t, 0.3, 0, 3.2, 1.6, 0, 1.5, wallMat('brick'), 1, 0.5); B(t, 0.3, 0, 3.4, 1.8, 1.5, 0.25, '#8a4a36'); for (let k = 0; k < 3; k++) B(t, -0.7 + k * 1, 0.81, 0.5, 0.04, 0.6, 0.55, '#8fd0f0', NO);
+  texBox(t, -1.9, 0, 0.9, 0.9, 0, 2.5, wallMat('brick'), 1, 0.5); B(t, -1.9, 0, 1.1, 1.1, 2.5, 0.2, '#e9ad1c'); B(t, -1.9, 0, 0.7, 0.7, 2.7, 0.5, '#f6c42e'); B(t, -1.9, 0, 0.3, 0.3, 3.2, 0.3, '#e9ad1c'); B(g, 2.6, -3.9, 4.6, 1.5, 0.12, 0.05, '#e9c98a', NO); }
+// the park: grass, a pond, a bandstand and autumn trees
+{ texBox(g, -1.2, 5.3, 6.4, 3.9, 0.12, 0.08, tileMat('grass', '#6cc24f'), 1.5, 1.5); B(g, -3, 5.6, 1.8, 1.3, 0.2, 0.05, '#54ace0', NO);
+  const b = group(g, 0.5, 0.2, 5.9); B(b, 0, 0, 1.3, 1.3, 0, 0.2, '#fffaf0'); for (const [x, z] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]]) B(b, x, z, 0.12, 0.12, 0.2, 0.8, '#fffaf0'); B(b, 0, 0, 1.5, 1.5, 1, 0.18, '#e5412f'); B(b, 0, 0, 0.9, 0.9, 1.18, 0.18, '#c2482f');
+  [[-3.9, 4, 0], [1.6, 4.1, 1], [-1.9, 6.6, 2], [1.7, 6.7, 0]].forEach(([x, z, k]) => { B(g, x, z, 0.22, 0.22, 0.2, 0.7, '#7a5230'); B(g, x, z, 0.95, 0.95, 0.9, 0.85, ['#ea8a2a', '#e2b21f', '#d9622a'][k], { tex: 'leaf' }); }); }
+// the work district: tall blue-green glass buildings with stepped tops
+[[7.9, -2.3, 4.6], [9.7, -2.5, 3.6], [8.8, -3.9, 5.4]].forEach(([x, z, h], k) => { const t = group(g, x, 0.12, z), c = ['#6fe0d6', '#7fd6ee', '#63c4e6'][k]; B(t, 0, 0, 1.5, 1.3, 0, h, c, { tex: 'win' }); B(t, 0, 0, 1.1, 0.95, h, 0.5, c, { tex: 'win' }); B(t, 0, 0, 0.6, 0.5, h + 0.5, 0.4, '#3aa0b8'); });
+// the hospital on its small rise, white with a large blue H sign
+{ B(g, 12.9, -5.5, 5.4, 3.6, 0.12, 0.5, '#a9cf7c'); const t = group(g, 13.1, 0.62, -5.9); B(t, 0, 0, 3.4, 1.7, 0, 1.7, '#fffaf2'); B(t, 0, 0, 3.6, 1.9, 1.7, 0.18, '#d9e3ea'); for (const x of [-1.15, 1.15]) for (const y of [0.3, 1]) B(t, x, 0.86, 0.55, 0.04, y, 0.45, '#8fd0f0', NO);
+  B(t, 0, 0.88, 1.15, 0.08, 0.25, 1.3, '#1f63c9'); const W = new THREE.MeshBasicMaterial({ color: '#ffffff' }); for (const x of [-0.3, 0.3]) blk(t, x, 0.94, 0.2, 0.04, 0.42, 0.96, '#fff', { shadow: false, mat: W }); blk(t, 0, 0.94, 0.5, 0.04, 0.8, 0.2, '#fff', { shadow: false, mat: W }); }
+// the rail along the front of the table
+B(g, 0, 9.35, 34, 1.5, -0.1, 0.34, '#96673f');
+
+// ---- peg people, stop pins, the ribbon and the toy bus ---------------------------------------------------------------------------------
+const INK = new THREE.MeshBasicMaterial({ color: '#1f2a44' });
+// a wooden peg person about 1.6 high. arms: 'up' (arrived), 'down' (waiting), 'out' (one arm towards something)
+function peg(parent, x, z, o = {}) { const p = group(parent, x, o.y ?? 0.14, z); p.scale.setScalar(o.k || 1.15); p.rotation.y = o.turn || 0; const c = o.c || SHIRTS[0];
+  B(p, 0, 0, 0.56, 0.5, 0, 0.78, c); B(p, 0, 0, 0.5, 0.48, 0.78, 0.48, SKINW); B(p, 0, -0.02, 0.56, 0.52, 1.18, 0.14, o.hair || '#6b4426');
+  for (const e of [-1, 1]) blk(p, e * 0.12, 0.245, 0.09, 0.02, 0.98, 0.11, '#1f2a44', { shadow: false, mat: INK });
+  if (o.cross) { B(p, 0, 0.255, 0.3, 0.02, 0.32, 0.1, '#e5412f', NO); B(p, 0, 0.255, 0.1, 0.02, 0.22, 0.3, '#e5412f', NO); }
+  for (const e of [-1, 1]) { const a = o.arms || 'down'; if (a === 'up' || (a === 'out' && e > 0)) B(p, e * 0.36, 0, 0.16, 0.18, 0.62, 0.72, c); else B(p, e * 0.36, 0, 0.16, 0.18, 0.12, 0.6, c); }
+  return p; }
+function pin(x, z, o = {}) { const p = group(g, x, o.y ?? 0.14, z); B(p, 0, 0, 0.42, 0.42, 0, 0.14, '#b8892c'); B(p, 0, 0, 0.14, 0.14, 0, 2.3, '#d9aa3c'); B(p, 0, 0, 0.26, 0.26, 2.3, 0.26, '#f0c24a'); B(p, 0.56, 0, 1, 0.08, 1.55, 0.7, o.c || LINE, raw); if (o.lie) { p.rotation.z = Math.PI / 2 - 0.04; p.rotation.y = 0.2; } return p; }
+const rib = (x0, z0, x1, z1) => B(g, (x0 + x1) / 2, (z0 + z1) / 2, Math.abs(x1 - x0) + 0.46, Math.abs(z1 - z0) + 0.46, 0.17, 0.07, LINE, raw);
+// the toy bus: open on top, so that the peg people riding in it can be seen
+function bus(x, z, riders = [], turn = 0) { const b = group(g, x, 0.17, z); b.rotation.y = turn; for (const [wx, wz] of [[-0.85, -0.5], [0.85, -0.5], [-0.85, 0.5], [0.85, 0.5]]) B(b, wx, wz, 0.5, 0.2, 0, 0.5, '#1f2a44'); B(b, 0, 0, 2.9, 1.05, 0.22, 0.62, '#22a660'); B(b, 0, 0, 2.9, 1.07, 0.5, 0.14, '#fff6dc', NO); B(b, 1.4, 0, 0.14, 0.8, 0.84, 0.5, '#bfe6f5'); for (const e of [-1, 1]) B(b, 0, e * 0.5, 2.9, 0.06, 0.84, 0.22, '#1a8a50'); B(b, -1.42, 0, 0.06, 1.05, 0.84, 0.22, '#1a8a50'); B(b, 1.47, 0.3, 0.06, 0.22, 0.4, 0.16, '#ffe98a', NO); B(b, 1.47, -0.3, 0.06, 0.22, 0.4, 0.16, '#ffe98a', NO);
+  riders.forEach((o, i) => peg(b, 0.85 - i * 0.55, i % 2 ? 0.2 : -0.2, { ...o, y: 0.45, k: 0.8, turn: Math.PI / 2 })); return b; }
+const mark = (x, z, w = 1.5, d = 1.5) => glowMarks(place(g, x, z, w, d, 0.16));
+
+// the twelve travellers. The first ten live at the river homes and the last two at the far homes
+const P = [{ c: '#3f78b5' }, { c: '#e9ad1c', hair: '#1f2a44' }, { c: '#ffffff', cross: true, hair: '#3f78b5' }, { c: '#8a5fc2' }, { c: '#16a3a3', hair: '#b5553a' }, { c: '#e0503a', hair: '#1f2a44' }, { c: '#2e9b5a' }, { c: '#c98a5a', hair: '#e2b04a' }, { c: '#3f78b5', hair: '#b5553a' }, { c: '#8a5fc2', hair: '#1f2a44' }, { c: '#e9762a', hair: '#1f2a44' }, { c: '#d94f8a' }];
+const HOME = [...[0, 1, 2, 3, 4].map((k) => [-12.8 + k * 0.85, k === 2 ? -1.35 : -2.25]), ...[0, 1, 2, 3, 4].map((k) => [-12.8 + k * 0.85, 4.15]), [11.7, 6.45], [13.3, 6.45]];
+// where each one must be: the school (0, 1, 3), the hospital (2, 4), the work district (5, 6, 7, 10, 11), the shops (8) and the park (9)
+const THERE = [[1.5, -3.9], [2.5, -3.9], [11.6, -4.35, 0.62], [3.5, -3.9], [12.6, -4.35, 0.62], [7.2, -1.25], [8.1, -1.25], [9, -1.25], [-2.75, -1.35], [0.7, 4.4], [9.9, -1.25], [10.8, -1.25]];
+const atHome = (i, o = {}) => peg(g, HOME[i][0], HOME[i][1], { ...P[i], ...o });
+const there = (i, o = {}) => peg(g, THERE[i][0], THERE[i][1], { ...P[i], arms: 'up', y: THERE[i][2] ?? 0.14, ...o });
+const STOP = { river: [-10, 0.62], shops: [-5.8, 0.62], clock: [-2.3, 0.62], work: [9, 0.62], far: [9.6, 4.9], school: [-1, -3.1], park: [-1.9, 2.3], hosp: [6.9, -4.2] };
+const pinAt = (name) => pin(...STOP[name]);
+const sign = (text, pos, cls) => plate(s, text, pos, cls);
+const names = () => { sign('River homes', [-11, 2.6, -3.5], 'name'); sign('Shops', [-5.8, 2.2, -2.2], 'name'); sign('School', [3.4, 3.1, -5.9], 'name'); sign('Hospital', [13.1, 3.6, -5.9], 'name'); sign('Work', [8.8, 6.6, -3.9], 'name'); sign('Park', [-1.2, 1.9, 5.5], 'name'); sign('Far homes', [12.5, 2.6, 5.1], 'name'); };
+
+// the views
+const TABLE = { eye: [0, 17.5, 29], at: [0, 1.5, -0.8], fov: 44 };
+Object.assign(s, TABLE);
+
+if (N === 1) { clock(6, 45); for (let i = 0; i < 12; i++) atHome(i); mark(HOME[2][0], HOME[2][1], 1.5, 1.5); names();
+  // the thread from the nurse to the hospital
+  const a = [HOME[2][0], 1.9, HOME[2][1]], b = [12.1, 2.6, -4.6]; for (let k = 1; k < 30; k++) { const t = k / 30, y = a[1] + (b[1] - a[1]) * t + Math.sin(t * Math.PI) * 3.4; blk(g, a[0] + (b[0] - a[0]) * t, a[2] + (b[2] - a[2]) * t, 0.3, 0.3, y, 0.3, '#fff', { shadow: false, mat: new THREE.MeshBasicMaterial({ color: '#fffdf2' }) }); } }
+if (N === 2) { clock(6, 45); for (let i = 0; i < 12; i++) atHome(i); rib(-10, 0, 9, 0); ['river', 'shops', 'clock', 'work'].forEach(pinAt); bus(-11.9, 0); names(); }
+if (N === 3) { clock(8, 0); rib(-10, 0, 9, 0); ['river', 'shops', 'clock', 'work'].forEach(pinAt); bus(3.2, 0, [P[2], P[4], P[5], P[6], P[7]]);
+  there(8); peg(g, -1, -1.6, { ...P[0], turn: Math.PI }); peg(g, -1, -2.6, { ...P[1], turn: Math.PI }); peg(g, -1.9, -0.95, { ...P[3], turn: 2.4 }); peg(g, -1, 1.7, P[9]);
+  atHome(10); atHome(11); }
+if (N === 4) { clock(9, 0); rib(-10, 0, 9, 0); ['river', 'shops', 'clock', 'work'].forEach(pinAt); bus(11.6, 0); for (let i = 0; i < 10; i++) there(i);
+  for (const i of [10, 11]) { atHome(i, { turn: -0.7 }); mark(HOME[i][0], HOME[i][1], 1.25, 1.25); } }
+if (N === 5) { clock(6, 45); for (let i = 0; i < 10; i++) atHome(i); rib(-5.8, 0, 9, 0); ['shops', 'clock', 'work'].forEach(pinAt);
+  ['river', 'school', 'park', 'hosp', 'far'].forEach((n) => mark(STOP[n][0], STOP[n][1], 1.5, 1.5)); pin(-11.5, 9.3, { lie: true, y: 0.5 });
+  pin(STOP.far[0], STOP.far[1], { y: 1.5 }); peg(g, 10.6, 6.3, { ...P[10], arms: 'out', turn: -1.2 }); peg(g, 11.5, 6.9, { ...P[11], arms: 'out', turn: -1.1 });
+  const ptr = sign('', [STOP.far[0] + 0.1, 1.55, STOP.far[1]], 'ptr'); ptr.el.innerHTML = '<svg width="34" height="44" viewBox="0 0 17 22"><path d="M1 1v15l4-3.4 3.4 7 3-1.4-3.4-7H13z" fill="#fff" stroke="#1f2a44" stroke-width="1.6" stroke-linejoin="round"/></svg>'; }
+const ownRoute = () => { rib(-5.8, 0, 9, 0); rib(4, 0, 4, 4.3); rib(4, 4.3, 9.6, 4.3); ['shops', 'clock', 'work', 'far'].forEach(pinAt); };
+if (N === 6) { clock(9, 0); ownRoute(); bus(11.6, 0);
+  for (let i = 0; i < 12; i++) peg(g, -15.6 + i * 1.3, 9.35, { ...P[i], arms: 'up', y: 0.24 });
+  for (const x of [-16.6, 0.6, 8.6, 16.6]) B(g, x, 9.35, 0.3, 1.5, 0.24, 1.1, '#7c5231');
+  sign('On time', [-7.9, 0.1, 10.4], 'rail on'); sign('Late', [4.6, 0.1, 10.4], 'rail'); sign('Left at home', [12.6, 0.1, 10.4], 'rail');
+  // the photograph of the first morning, pinned up beside the clock
+  const ph = group(g, 4.2, 6, -17.3); B(ph, 0, 0, 6.2, 0.3, 0, 4.2, '#fffaf0'); B(ph, 0, 0.2, 5.4, 0.1, 0.9, 2.9, '#c7dc98', NO); B(ph, -0.4, 0.28, 3.6, 0.06, 2.2, 0.24, RED, raw); B(ph, 2.1, 0.28, 0.5, 0.06, 1.2, 0.5, '#d2553a', NO); B(ph, 0, 0.3, 0.4, 0.2, 3.9, 0.4, '#e5412f'); sign('First morning', [4.2, 6.75, -16.9], 'name'); }
+if (N === 7) { clock(9, 0); ownRoute(); for (const i of [0, 1, 3, 8, 9]) there(i); peg(g, -5.1, 0.78, { ...P[5], turn: -1.7, arms: 'out' }); peg(g, -4.35, 0.8, { ...P[2], turn: -1.7 }); peg(g, -3.6, 0.78, { ...P[6], turn: -1.7, arms: 'out' });
+  bus(-10.4, 0); Object.assign(s, { eye: [-9.75, 1.72, 0], at: [0, 1.25, 0.1], fov: 52 }); }
+
+setScene(s); start(); window.ready = true;
