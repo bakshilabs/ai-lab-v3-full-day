@@ -2,7 +2,7 @@
 // There is no game logic here. The place is built with the shared kit's blocks, stage and lighting, which are not changed.
 // The place is the test hall of the EcoShuttle depot: one painted test lane, a stop line with soft flags, numbered stripes before and
 // after the line, a padded safety bar, and only a dummy or a wooden cut-out beyond the bar. The few words in the scene are placeholders.
-import { THREE, B, blk, group, fig, place, frame, texBox, tileMat, FAMILY, familyGroup, soft } from '../../level-kit/blocks.js';
+import { THREE, B, blk, hash, group, fig, place, frame, texBox, tileMat, FAMILY, familyGroup, soft } from '../../level-kit/blocks.js';
 import { newScene, setScene, start, hot, glowMarks } from '../../level-kit/stage.js';
 
 const N = Math.max(1, Math.min(6, +new URLSearchParams(location.search).get('s') || 1));
@@ -136,14 +136,20 @@ const SCENES = {
   // 3. Darkness: the shutters are closed. The shuttle is three stripes past the line, the flags are flat and the safety bar is up
   3() { const s = hall({ dark: true, tiles: board('txttxxx'), flat: true, barUp: true, shutMark: true, famX: 1.9, engX: 4.3 }), g = s.g; shuttle(g, 3, 'none', { dark: true, beam: 0.8 }); dummy(g, 7, true);
     return Object.assign(s, CAM); },
-  // 4. The practice bay: a shelf of five crates, the night crate chosen, and practice cut-outs sliding past the shuttle
-  4() { const s = hall({ noBoard: true, noLine: true, people: 'engineer', engX: 1.6 }), g = s.g; shuttle(g, -5.6, 'faint');
+  // 4. The practice bay: a shelf of five practice sets, each a crate packed with cards and marked "400 drives"; the night set is chosen and part-way
+  //    through (a digital counter says 120 of 400), and a long row of practice cut-outs slides past the shuttle. One set is many drives, never one lesson
+  4() { const s = hall({ noBoard: true, noLine: true, people: 'engineer', engX: 3.2 }), g = s.g; shuttle(g, -5.6, 'faint');
     B(g, -1, -6.6, 11.6, 1.5, 0, 0.16, '#9b7242'); B(g, -1, -6.6, 11.6, 1.5, 2.0, 0.16, '#9b7242'); for (const a of [-6.7, -1, 4.7]) B(g, a, -6.6, 0.2, 1.5, 0, 4.4, '#9b7242');
     ['rain', 'moon', 'dog', 'cross', 'road'].forEach((k, i) => { const a = -5.4 + i * 2.2; B(g, a, -6.5, 1.9, 1.3, 2.16, 1.8, '#c79356', { tex: 'board' }); B(g, a, -6.5, 1.96, 1.36, 2.16, 0.12, '#8a5a2e'); B(g, a, -6.5, 1.96, 1.36, 3.84, 0.12, '#8a5a2e');
-      panel(g, a, 3.06, -5.83, 1.5, 1.5, pic(160, 160, (x) => { x.fillStyle = PAPER; x.fillRect(0, 0, 160, 160); x.strokeStyle = INK; x.lineWidth = 10; P[k](x, 8, 8, 144); x.lineWidth = 10; x.strokeRect(0, 0, 160, 160); }));
+      // the label of the practice set: its picture, and how many recorded drives are in it (the words are placeholders)
+      panel(g, a, 3.06, -5.83, 1.6, 1.56, pic(256, 250, (x) => { x.fillStyle = PAPER; x.fillRect(0, 0, 256, 250); x.strokeStyle = INK; x.lineWidth = 11; P[k](x, 50, 2, 156); x.fillStyle = INK; x.fillRect(0, 168, 256, 82); x.fillStyle = '#fff'; x.font = '900 52px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('400 drives', 128, 212); x.lineWidth = 12; x.strokeRect(0, 0, 256, 250); }));
+      // the crate is packed with a thick row of cards, one for each drive. The chosen set is part-way through, so some of its cards are already out
+      for (let j = (i === 1 ? 5 : 0); j < 15; j++) B(g, a - 0.8 + j * 0.114, -6.5, 0.07, 1.05, 3.9, 0.34 + hash(i, j) * 0.14, ['#fdf3dc', '#9fc4e8', '#fdf3dc', '#f2c14e'][j % 4]);
       if (i === 1) glowMarks(frame(g, a, 2.08, -5.72, 2.1, 2.0, true, { fill: false, t: 0.2 })); });
+    // a digital counter over the shelf shows how far the shuttle is through the chosen set
+    B(g, -1, -6.9, 6.6, 0.3, 4.75, 1.3, '#232c3f'); panel(g, -1, 5.4, -6.74, 6.3, 1.06, pic(756, 128, (x) => { x.fillStyle = '#0d1a33'; x.fillRect(0, 0, 756, 128); P.moon(x, 14, 14, 100); x.strokeStyle = '#8dfcff'; x.lineWidth = 9; P.moon(x, 14, 14, 100); x.fillStyle = '#8dfcff'; x.font = '900 82px monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('120 of 400', 420, 68); x.lineWidth = 6; x.strokeRect(3, 3, 750, 122); }));
     for (const a of [-4.6, -2.4, 2, 4.2]) crateBox(g, a, 0.16, -6.5, 1.3);
-    B(g, 2.5, 1.9, 13, 0.12, 0, 0.12, '#8f9aad'); [-1.5, 1.6, 4.7].forEach((a) => { const c = group(g, a, 0, 1.9); c.rotation.y = -0.75; B(c, 0, 0, 0.5, 0.9, 0.12, 0.1, '#39445c'); B(c, 0.2, 0, 0.08, 0.08, 0.2, 0.9, '#9aa3b2'); for (const k of [-1, 1]) B(c, 0, k * 0.17, 0.08, 0.24, 0.22, 0.7, '#d9a35c'); B(c, 0, 0, 0.08, 0.66, 0.92, 0.68, '#3b4662'); B(c, 0, 0, 0.08, 0.42, 1.64, 0.42, '#d9a35c'); blk(c, -0.05, 0, 0.02, 0.7, 1.2, 0.1, '#fff27a', { shadow: false, mat: new THREE.MeshBasicMaterial({ color: '#fff27a' }) }); });
+    B(g, 2.5, 1.9, 15, 0.12, 0, 0.12, '#8f9aad'); [-2.4, -0.9, 0.6, 2.1, 3.6, 5.1, 6.6, 8.1].forEach((a) => { const c = group(g, a, 0, 1.9); c.rotation.y = -0.75; B(c, 0, 0, 0.5, 0.9, 0.12, 0.1, '#39445c'); B(c, 0.2, 0, 0.08, 0.08, 0.2, 0.9, '#9aa3b2'); for (const k of [-1, 1]) B(c, 0, k * 0.17, 0.08, 0.24, 0.22, 0.7, '#d9a35c'); B(c, 0, 0, 0.08, 0.66, 0.92, 0.68, '#3b4662'); B(c, 0, 0, 0.08, 0.42, 1.64, 0.42, '#d9a35c'); blk(c, -0.05, 0, 0.02, 0.7, 1.2, 0.1, '#fff27a', { shadow: false, mat: new THREE.MeshBasicMaterial({ color: '#fff27a' }) }); });
     return Object.assign(s, { eye: [5.6, 2.5, 9.6], at: [-2.6, 2.0, -3.4], fov: 40 }); },
   // 5. The child's own mixed test, the dog in the dark: one stripe past the line, flags flat, a question mark on the screen
   5() { const s = hall({ dark: true, tiles: [...board('ttttttt'), [['dog', 'moon'], 'x']], mine: 7, flat: true, barUp: true, famX: 1.9, engX: 4.3 }), g = s.g; shuttle(g, 1, '?', { dark: true, beam: 2.8 });

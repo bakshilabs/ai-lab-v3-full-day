@@ -34,7 +34,7 @@ export default {
       img: 'concepts/city-streets/shuttle-test/pictures/01.jpg',
       panel: [
         ['h', 'The EcoShuttle test hall'],
-        ['say', 'I trained the EcoShuttle with drives on a clear, dry road in daylight. It has passed one test. Six situations have not been tested yet.'],
+        ['say', 'I trained the EcoShuttle with hundreds of drives on a clear, dry road in daylight. It has passed one test. Six situations have not been tested yet.'],
         ['p', 'Nothing real is ever on the test lane. The shuttle only meets a dummy and wooden cut-outs, and they stand behind a safety bar.'],
         ['how', 'Press the button to see the one test again.'],
         ['btn', 'Run the test'],
@@ -89,7 +89,7 @@ export default {
         + crate(4, ['Clear', 'road'], (x) => `<line x1="${x + 5}" y1="56" x2="${x + 29}" y2="56"/><line x1="${x + 5}" y1="68" x2="${x + 29}" y2="68"/><line x1="${x + 9}" y1="62" x2="${x + 25}" y2="62" class="d thin"/>`)
         + shuttle(24) + noticed(seeWalker(49, 'd'), 76, 14)
         + [160, 210, 260].map((x) => walker(x, 'd')).join('') + '<text x="150" y="168" class="s">Practice cut-outs slide past</text>' + people(false) + CUR(178, 66),
-      cap: 'The shuttle is in the practice bay, and a shelf holds five practice sets, and each set is a crate full of hundreds of recorded drives. The child has chosen the set of drives at night, which has a yellow frame. Practice cut-outs slide past, and the shuttle’s screen shows a faint outline.',
+      cap: 'The shuttle is in the practice bay, and a shelf holds five practice sets, and each set is a crate full of hundreds of recorded drives. The child has chosen the set of drives at night, which has a yellow frame. Each crate is packed with cards and marked with the number of drives in it. A digital counter over the shelf shows that the shuttle has worked through 120 of the 400 night drives, a long row of practice cut-outs slides past, and the shuttle’s screen shows a faint outline.',
       img: 'concepts/city-streets/shuttle-test/pictures/04.jpg',
       panel: [
         ['h', 'Train the shuttle'],
@@ -119,7 +119,7 @@ export default {
         ['say', 'The shuttle passed the dog test and it passed the darkness test. It has not practised a dog in the dark. It noticed something late and did not know what it was.'],
         ['btn2', 'Train the shuttle'],
       ],
-      note: 'The child builds at least two mixed tests from two rows of buttons, and each one joins the board as a tile marked as the child’s own. One mix does not pass, although both halves passed separately. This shows that seven ticks did not cover everything. The child can load a crate of mixed practice drives and run the test again, in the same way as before.',
+      note: 'The child builds at least two mixed tests from two rows of buttons, and each one joins the board as a tile marked as the child’s own. One mix does not pass, although both halves passed separately. This shows that seven ticks did not cover everything. The child can load a practice set of hundreds of mixed drives, wait while the shuttle works through them, and run the test again, in the same way as before.',
     },
     {
       title: 'The plate and the first ride',
