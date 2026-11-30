@@ -78,7 +78,7 @@ ${['School', 'Hospital', 'Offices'].map((t, i) => `<polygon points="168,${82 + i
       title: 'The morning plays from the balcony',
       tag: 'High on the balcony of the clock tower, looking over the whole district',
       svg: map(8, `${ROUTE}
-${dots([[40, 86], [56, 100], [70, 110], [100, 110], [128, 108], [150, 96], [150, 84], [150, 70], [158, 66], [150, 140], [150, 170], [232, 90], [232, 60], [250, 35], [300, 110], [240, 130], [30, 110], [120, 134], [100, 140]])}
+${dots([[40, 86], [56, 100], [70, 110], [100, 110], [128, 108], [150, 96], [150, 84], [150, 70], [158, 66], [150, 140], [150, 170], [232, 90], [232, 60], [250, 35], [300, 110], [240, 130], [30, 110], [100, 160], [120, 152]])}
 ${bus(108, 106)}${car(180, 107)}${car(192, 107)}${car(204, 107)}${car(216, 107)}${bus(228, 106)}
 <path class="m d" d="M178 99 q8 -5 16 0 t16 0 t16 0"/><text x="190" y="92" class="s">Haze</text>
 ${flag(150, 78)}${flag(232, 72)}<circle cx="218" cy="98" r="6" class="af"/>${flag(218, 100)}${CUR(220, 100)}
@@ -176,9 +176,9 @@ ${WAITING}
 ${dots([[232, 80], [150, 92], [150, 84]])}
 ${car(204, 107)}${car(216, 107)}${bus(246, 167)}
 <path class="m d" d="M194 99 q8 -5 16 0 t16 0"/>
-<rect x="8" y="136" width="96" height="56" class="p"/><text x="13" y="147" class="s b">First Monday</text>
-${Array.from({ length: 10 }, (_, k) => `<rect x="${13 + k * 8.6}" y="153" width="7" height="7"${k < 8 ? ' class="f"' : ' class="d thin"'}/>`).join('')}
-<text x="13" y="172" class="s">On time: 8 of 10</text><text x="13" y="184" class="s">Far homes: waiting</text>`),
+<rect x="8" y="144" width="96" height="48" class="p"/><text x="13" y="155" class="s b">First Monday</text>
+${Array.from({ length: 10 }, (_, k) => `<rect x="${13 + k * 8.6}" y="159" width="7" height="7"${k < 8 ? ' class="f"' : ' class="d thin"'}/>`).join('')}
+<text x="13" y="176" class="s">On time: 8 of 10</text><text x="13" y="187" class="s">Far homes: waiting</text>`),
       cap: 'On the second Monday nobody is left on the doorsteps of the far homes, and the queue and the haze on Cross Street are shorter. The bus now has further to go, so a few more people are still on their way at nine. The first photograph stays in the corner.',
       panel: [
         ['h', 'What changed?'],
