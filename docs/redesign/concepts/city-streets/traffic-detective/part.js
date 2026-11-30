@@ -15,7 +15,7 @@ const PI = Math.PI, pad = (n) => String(n).padStart(2, '0');
 
 // ---- the town, its light and the camera ----------------------------------------------------------------------------------------------------
 const look = districtLook({ better: 0, view: 'street' });
-const s = newScene(50, look), g = s.g; Object.assign(s, { bloom: look.bloom, still: true, eye: [2.6, 2.8, 10.3], at: [-8.5, 3.7, 9.8], fov: 46 });
+const s = newScene(50, look), g = s.g; Object.assign(s, { bloom: look.bloom, still: true, eye: [4.1, 2.4, 11.2], at: [-8.5, 3.9, 10.8], fov: 46 });
 const town = buildDistrict(g, { better: 0, hour: 8, minute: 0, stops: false });
 for (const o of town.group.children) if (o.isGroup && Math.abs(o.position.x + 6) < 0.01 && Math.abs(o.position.z - 6.6) < 0.01) o.visible = false;   // the district's small noticeboard makes way for this part's large one
 // It is eight in the morning, so the sun is low in the south-east. A soft second light from the north-west keeps faces readable in the shade.
@@ -65,10 +65,12 @@ const queue4 = [0, 1, 2, 3].map((i) => person(g, anyone(i * 2 + 1), -28.4 + i * 
 B(g, 48.6, 39.5, 7.4, 1, 0.06, 0.16, PAVE, { raw: true }); B(g, 51.65, 22, 1.3, 36, 0.1, 0.12, PAVE, { raw: true });
 { B(g, 8.4, 4.3, 0.16, 0.16, 0.25, 3.2, DARK); sign(g, 8.3, 3.2, 5.2, 1.5, 0.8, (k, W, H) => { rr(k, 0, 0, W, H, 14, '#16a3a3'); text(k, 'Bus stop', W / 2, H * 0.64, H * 0.42, '#ffffff', 'center'); }, { ry: -PI / 2, px: 120 });
   B(g, 8.42, 5.2, 0.08, 1.6, 2.76, 0.9, '#16a3a3'); B(g, 8.42, 5.2, 0.08, 1.6, 1.2, 1.5, '#3a4a6a'); sign(g, 8.36, 1.95, 5.2, 1.4, 1.3, (k, W, H) => { rr(k, 0, 0, W, H, 10, '#ffffff', INK, 8); text(k, 'A bus every', W / 2, H * 0.24, H * 0.15, INK, 'center', 700); text(k, '30 minutes', W / 2, H * 0.44, H * 0.17, INK, 'center'); text(k, 'Next bus', W / 2, H * 0.68, H * 0.15, INK, 'center', 700); text(k, '8:40', W / 2, H * 0.92, H * 0.24, '#b02a3a', 'center'); }, { ry: -PI / 2, px: 150 }); }
-// the one loading place on Park Road, behind the shops. Two parked cars have taken it
+// two signposts on the nurse's way, so that each corner shows how far the stop still is
+for (const [x, z, ry, words] of [[50.0, 41.3, 0, '2 more streets'], [50.3, 8.3, -PI / 2, '1 more street']]) { B(g, x, z, 0.16, 0.16, 0.2, 2.9, DARK); sign(g, x + (ry ? -0.1 : 0), 2.5, z + (ry ? 0 : -0.1), 2.5, 1.1, (k, W, H) => { rr(k, 0, 0, W, H, 14, '#16a3a3'); text(k, 'Bus stop', W / 2, H * 0.42, H * 0.32, '#ffffff', 'center'); text(k, words, W / 2, H * 0.84, H * 0.3, '#ffffff', 'center', 700); }, { ry: ry || PI, px: 110 }); }
+// the one loading place on Park Road, behind the shops. Three parked cars have filled it
 { for (const z of [15.2, 17.0]) B(g, -19.5, z, 11.6, 0.14, 0.1, 0.03, '#f4f0e4', NO); for (let x = -24.8; x <= -14; x += 1.1) { const m = B(g, x, 16.1, 0.14, 2.2, 0.1, 0.03, '#f4f0e4', NO); m.rotation.y = 0.6; }
   B(g, -26.1, 15.2, 0.16, 0.16, 0.1, 3.4, DARK); sign(g, -26.1, 2.9, 15.3, 2.2, 1.1, (k, W, H) => { rr(k, 0, 0, W, H, 12, '#ffffff', '#3f78b5', 12); text(k, 'Loading', W / 2, H * 0.42, H * 0.3, '#2c5f96', 'center'); text(k, 'place', W / 2, H * 0.8, H * 0.3, '#2c5f96', 'center'); }, { px: 110 });
-  for (const [i, x] of [-22.3, -16.8].entries()) { const c = car(g, i * 3 + 4); c.position.set(x, 0.1, 16.15); c.brake(false); } }
+  for (const [i, x] of [-23.4, -18.3, -13.2].entries()) { const c = car(g, i * 3 + 4); c.position.set(x, 0.1, 16.15); c.brake(false); } }
 
 // ---- the noticeboard on the open square south-west of the crossroads -----------------------------------------------------------------------
 const BW = 7.6, BH = BW * PH / PW, BX = -8.5, BZ = 9.8, BY = 3.3;
@@ -78,7 +80,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => plan
 let mode = 'cars'; const onBoard = (x, z) => { const [a, b] = toPlan(x, z); return [BX + 0.07, BY + (1 - b / PH) * BH, BZ - (a / PW - 0.5) * BW]; };
 function addPin(kind, x, z) { const [px, py, pz] = onBoard(x, z), m = sign(g, px, py, pz, 0.74, 0.74, (k, W) => k.drawImage(pinCanvas(kind, W), 0, 0), { ry: PI / 2, px: 160, tint: '#f2efe8' }); m.material.transparent = true; pinMeshes.push(m);
   tw(0.5, (k) => { m.scale.setScalar(0.3 + 0.7 * back(k)); m.position.x = px + 0.9 * (1 - ease(k)); }); return m; }
-const VIEW = { board: { eye: [2.6, 2.8, BZ + 0.5], at: [BX, 3.7, BZ], fov: 46 }, pins: { eye: [0.9, 4.35, BZ], at: [BX, 4.35, BZ], fov: 46 }, count: { eye: [-1.9, 5.9, BZ], at: [BX, 5.9, BZ], fov: 46 } };
+const VIEW = { board: { eye: [4.1, 2.4, BZ + 1.4], at: [BX, 3.9, BZ + 1.0], fov: 46 }, pins: { eye: [0.9, 5.1, BZ], at: [BX, 5.1, BZ], fov: 46 }, count: { eye: [-1.9, 5.9, BZ], at: [BX, 5.9, BZ], fov: 46 } };
 
 // ---- the traffic -------------------------------------------------------------------------------------------------------------------------------
 // The two lanes that lead east to the crossroads are a queue. A vehicle leaves only when the light lets it go, and every one that leaves crosses the cable.
@@ -112,17 +114,17 @@ const crossingClear = () => west.every((v) => v.x < -11 || v.x > 4.3) && [...eas
 // ---- the five journeys ---------------------------------------------------------------------------------------------------------------------------
 // Each journey has a person, a sign that says what they do, three photographs with the minutes lost at each, and the place of each photograph in the town.
 const JOURNEYS = [
-  { id: 'driver', label: 'The driver', who: [WHO.driver], z: BZ - 4.8, photos: [['At the back of the queue', 2, [-46, 2.5]], ['Still in the queue', 4, [-28, 2.5]], ['Through the crossroads', 0, [-2, 2.5]]], ask: 'Where did the driver lose time?' },
-  { id: 'walker', label: 'The walk to school', who: [WHO.child, WHO.parent], z: BZ - 2.4, photos: [['Waiting at the kerb', 4, [-6, 7.5]], ['Waiting again on the island', 3, [-1.5, -3]], ['Across at last', 0, [-6, -11]]], ask: 'Where did the walk to school go wrong?' },
-  { id: 'nurse', label: 'The nurse', who: [WHO.nurse], z: BZ, photos: [['Leaving home', 0, [30, 44]], ['Three long streets', 12, [53, 22]], ['At the bus stop', 0, [9, 7.5]]], ask: 'Where did the nurse\'s journey go wrong?' },
-  { id: 'bus', label: 'The bus rider', who: [WHO.rider], z: BZ + 2.4, photos: [['Twenty people in the queue', 5, [-47, -8]], ['Four people left behind', 0, [-29, -9.5]], ['One tick of the cable', 5, [-14, -8.5]]], ask: 'Where did the bus journey go wrong?' },
-  { id: 'van', label: 'The van driver', who: [WHO.van], z: BZ + 4.8, photos: [['The loading place is taken', 1, [-19.5, 19.5]], ['Up and down the road', 5, [-31, 19.5]], ['Carrying the parcels', 3, [-10.5, 19.5]]], ask: 'Where did the van driver lose time?' },
+  { id: 'driver', label: 'The driver', who: [WHO.driver], z: BZ - 4.8, pin: 'queue', photos: [['At the back of the queue', 2, [-46, 2.5], [14, 14, 17]], ['Still in the queue', 4, [-28, 2.5], [14, 14, 17]], ['Through the crossroads', 0, [-2, 2.5], [0, 0, 0]]], ask: 'Where did the driver lose time?' },
+  { id: 'walker', label: 'The walk to school', who: [WHO.child, WHO.parent], z: BZ - 2.4, pin: 'crossing', photos: [['Waiting at the kerb', 4, [-6, 7.5], [0, 0, 2]], ['Waiting again on the island', 3, [-1.5, -3], [0, 0, 2]], ['Across at last', 0, [-6, -11], [0, 0, 0]]], ask: 'Where did the walk to school go wrong?' },
+  { id: 'nurse', label: 'The nurse', who: [WHO.nurse], z: BZ, pin: 'far', photos: [['Leaving home', 0, [30, 44], [0, 0, 1]], ['Three long streets', 12, [53, 22], [0, 0, 1]], ['At the bus stop', 0, [9, 7.5], [0, 0, 1]]], ask: 'Where did the nurse\'s journey go wrong?' },
+  { id: 'bus', label: 'The bus rider', who: [WHO.rider], z: BZ + 2.4, pin: 'full', photos: [['Twenty people in the queue', 5, [-47, -8], [0, 1, 20]], ['Four people left behind', 0, [-29, -9.5], [0, 0, 4]], ['One tick of the cable', 5, [-14, -8.5], [0, 1, 20]]], ask: 'Where did the bus journey go wrong?' },
+  { id: 'van', label: 'The van driver', who: [WHO.van], z: BZ + 4.8, pin: 'bay', photos: [['The loading place is full', 1, [-19.5, 19.5], [0, 1, 1]], ['Up and down the road', 5, [-31, 19.5], [0, 1, 1]], ['Carrying the parcels', 3, [-10.5, 19.5], [0, 0, 1]]], ask: 'Where did the van driver lose time?' },
 ];
 const NOTE = { walker: 'Minutes spent waiting', nurse: 'Minutes spent walking' };
 // the people in front of the noticeboard. Each stands on a yellow place while the child may choose them
 const bp = group(g, 0, 0, 0);
 for (const j of JOURNEYS) { j.fig = j.who.map((w, i) => person(bp, w, -6.6 + (j.who.length > 1 ? (i ? -0.25 : 0.25) : 0), 0.25, j.z + (j.who.length > 1 ? (i ? 0.5 : -0.45) : 0), { turn: PI / 2, ...(j.id === 'van' ? { parcel: true, arms: ['fwd', 'fwd'] } : {}) }));
-  j.mark = place(bp, -6.5, j.z, 1.9, j.who.length > 1 ? 2.4 : 1.7, 0.27); glowMarks(j.mark); j.plate = plate(s, j.label, [-6.6, 2.62, j.z]); j.hit = hitBox(s, bp, -6.5, 0.2, j.z, 2.2, 2.9, 2.3, () => td.want === 'person' && j.mark.visible, () => choose(j)); j.shots = []; }
+  j.mark = place(bp, -6.5, j.z, 1.9, j.who.length > 1 ? 2.4 : 1.7, 0.27); glowMarks(j.mark); j.plate = plate(s, j.label, [-6.6, JOURNEYS.indexOf(j) % 2 ? 3.2 : 2.62, j.z]); j.hit = hitBox(s, bp, -6.5, 0.2, j.z, 2.2, 2.9, 2.3, () => td.want === 'person' && j.mark.visible, () => choose(j)); j.shots = []; }
 td.person = (id) => { const j = JOURNEYS.find((q) => q.id === id); return [-6.5, 1.4, j.z]; };
 
 // ---- the steps -------------------------------------------------------------------------------------------------------------------------------------
@@ -130,18 +132,19 @@ const show = (o) => { bp.visible = !!o.people; for (const j of JOURNEYS) j.plate
 let chosen = null; function choose(j) { if (chosen) return; chosen = j; td.want = ''; beep(660, 0.08); go(j); }
 function boardStep(first) { const left = JOURNEYS.filter((j) => !td.done[j.id]); if (!left.length) return countStep(); chosen = null; td.state = 'board';
   setEast(...EAST.usual); auto = true; westHold = false; show({ people: true }); sunAt(-6, 10); setCam(VIEW.board, first, 1.8);
-  for (const j of JOURNEYS) { const can = !td.done[j.id] && (td.done.driver || j.id === 'driver'); j.mark.visible = can; j.plate.el.className = `plate${td.done[j.id] ? ' done' : can ? ' on' : ''}`; j.plate.el.textContent = (td.done[j.id] ? '✓ ' : '') + j.label; }
+  for (const j of JOURNEYS) { const can = !td.done[j.id] && (td.done.driver || j.id === 'driver'); j.mark.visible = can; j.plate.el.className = `plate who${td.done[j.id] ? ' done' : can ? ' on' : ''}`; j.plate.el.textContent = (td.done[j.id] ? '✓ ' : '') + j.label; }
   ui(first ? { step: 'Traffic Detective', say: ['I was asked to count the cars at the crossroads, and my board shows them: 14 cars in a queue.', 'I have not counted anyone else\'s morning. Will you find out what it is like? Click the driver to follow the first journey.'] }
     : { step: 'Whose journey next?', say: [`You have followed ${5 - left.length} of the 5 journeys. Each one starts again at 8 o'clock.`, 'Click a person on a yellow place to follow them.'] }); td.want = 'person'; }
+const meet = (title, lines, label) => { ui({ step: title, say: lines }); td.want = 'button'; note(`meet-${title}`); return new Promise((res) => $('tray').replaceChildren(btn(label, 'sun', () => { td.want = ''; $('tray').replaceChildren(); beep(660, 0.08); res(); }))); };
 const RUN = {}, tidy = () => { kid.g.visible = grown.g.visible = nurse.g.visible = vanG.visible = vanMan.g.visible = false; countPlate.hide = true; auto = true; westHold = false; }; async function go(j) { td.state = j.id; j.shots = []; for (const q of JOURNEYS) { q.mark.visible = false; } ticks = 0; tickWords = ''; showTicks(); onTick = null; setTime(0);
   await RUN[j.id](j); chime(); td.want = 'button'; await new Promise((res) => $('tray').replaceChildren(btn('See the photographs', 'sun', res))); tidy(); photoStep(j); }
 
 // 1. The driver. The queue only creeps when the light lets a few cars through, and the cable ticks once for each car.
 RUN.driver = async (j) => { setEast(...EAST.usual); auto = false; show({ clock: true, cable: true }); heroDriver.set({ sad: true }); sunAt(-40, 0);
   setCam(() => ({ eye: [hero.x + 6.2, 1.85, 2.3], at: [hero.x - 0.6, 1.5, -1.4], fov: 32 }), true);
-  ui({ step: 'The driver', say: ['This is the queue that my count found. The driver is stuck in it, nose to tail.'] }); await wait(3.2);
-  setCam(() => { const x = Math.min(hero.x, -15); return { eye: [x - 9, 4.0, 0.7], at: [x + 14, 4.7, 2.6], fov: 52 }; }); await wait(2.4);
-  for (let k = 0; k < 3; k++) { says([['The light ahead is red. Every car in front is waiting.', 'The queue has stopped again.', 'Nearly there. The cable is just ahead.'][k], 'Click the driver\'s car to creep forward when the light lets a few cars go.']); heroMark.visible = true;
+  await meet('The driver', ['This is the driver, on the way to work. The queue that my count found is all around.'], 'Go with the driver'); let beat = 0;
+  setCam(() => { const x = Math.min(hero.x, -15); return beat === 1 ? { eye: [x + 7.4, 2.7, 2.0], at: [x - 3, 1.3, -2.4], fov: 42 } : { eye: [x - 9, 4.0, 0.7], at: [x + 14, 4.7, 2.6], fov: 52 }; }); await wait(2.4);
+  for (let k = 0; k < 3; k++) { beat = k; if (k) await wait(1.6); says([['The light ahead is red. Every car in front is waiting.', 'The queue has stopped again. Look at the driver\'s face, and at the cars behind.', 'Nearly there. The cable is just ahead.'][k], 'Click the driver\'s car to creep forward when the light lets a few cars go.']); heroMark.visible = true;
     await tap(hero.x, 0, hero.z, 5.4, 2.6, 2.9); heroMark.visible = false; says(['The cable ticks once for every car that crosses it.']); release([2, 2, 3][k], [2, 2, 3][k]); await wait(0.8);
     if (k < 2) await until(() => !rel.length && !hero.moving); else await until(() => hero.free && hero.x > 6); await pass((k + 1) * 2, 0.6); if (k === 2) heroDriver.set({ sad: false }); j.shots.push(await snap()); }
   says(['The driver took 6 minutes to pass one set of lights.', `The cable ticked ${ticks} times, once for each car. That is what I was asked to count.`]); await wait(1.2); };
@@ -151,7 +154,7 @@ const kid = person(g, WHO.child, -5.6, 0.25, 3.7, { turn: PI - 0.15 }), grown = 
 RUN.walker = async (j) => { setEast(...EAST.usual); auto = true; autoT = 5; westHold = false; show({ clock: true }); sunAt(-6, 0); figureSet('red'); postS.on(false); postI.on(false);
   kid.g.visible = grown.g.visible = true; kid.g.position.set(-5.6, 0.25, 3.7); grown.g.position.set(-6.6, 0.25, 3.85); kid.set({ sad: false, arms: ['up', 'down'], turn: PI - 0.15 }); grown.set({ arms: ['down', 'down'], turn: PI - 0.1 });
   const A = (fov) => ({ eye: [-4.9, 3.0, -2.9], at: [-6.4, 1.35, 3.6], fov }); setCam(A(24), true);
-  ui({ step: 'The walk to school', say: ['They are walking to school and must cross Cross Street. My board has nothing at this place.'] }); await wait(3); setCam(A(42)); await wait(1.6);
+  await meet('The walk to school', ['These two are walking to school and must cross Cross Street. My board has nothing at this place.'], 'Go with them'); setCam(A(42)); await wait(1.6);
   says(['The figure is red.', 'Click the yellow button on the post to ask to cross.']); postS.on(true); await tap(postS.x, 0.6, postS.z - 0.3, 1.5, 2.2, 1.5); postS.on(false); figureSet('wait'); note('walker-waiting');
   says(['They have pressed the button. Now they wait for the green figure while the traffic goes by.']); await pass(2, 2.2); kid.set({ sad: true, arms: ['down', 'down'] }); await pass(4, 2.2); j.shots.push(await snap());
   westHold = true; auto = false; await until(crossingClear); figureSet('green'); note('walker-green'); chime(); kid.set({ sad: false }); says(['The green figure! They start to cross.']);
@@ -165,9 +168,9 @@ RUN.walker = async (j) => { setEast(...EAST.usual); auto = true; autoT = 5; west
 const nurse = person(g, WHO.nurse, 30.6, 0.22, 39.6, { turn: PI / 2 }); nurse.g.visible = false;
 RUN.nurse = async (j) => { auto = true; show({ clock: true }); nurse.g.visible = true; nurse.g.position.set(30.6, 0.22, 39.6); nurse.set({ sad: false, turn: PI / 2, step: 0.12 });
   const LEGS = [{ to: [51.7, 39.6], d: [1, 0], side: [0, -1], min: 3, say: 'There is no bus stop near the far homes, so she walks along the long road.' }, { to: [51.7, 6.2], d: [0, -1], side: [1, 0], min: 7, say: 'Round the corner, the long road goes on. There is still no bus stop.' }, { to: [10.8, 6.2], d: [-1, 0], side: [0, 1], min: 12, say: 'The third street is Cross Street. The bus stop is at its far end.' }];
-  const d = [1, 0], sd = [0, -1]; let aim = LEGS[0], fov = 26, camAt = performance.now(); const cam = () => { const p = nurse.g.position; const now = performance.now(), k = 1 - Math.exp(-Math.min(1.5, (now - camAt) / 1000) * 3.4 * SPEED); camAt = now; for (let i = 0; i < 2; i++) { d[i] += (aim.d[i] - d[i]) * k; sd[i] += (aim.side[i] - sd[i]) * k; } sunAt(p.x, p.z); return { eye: [p.x + d[0] * 7 + sd[0] * 2.3, 2.25, p.z + d[1] * 7 + sd[1] * 2.3], at: [p.x + d[0] * 0.6, 1.45, p.z + d[1] * 0.6], fov }; };
-  setCam(cam, true); ui({ step: 'The nurse', say: ['The nurse lives in the far homes and is leaving for work. My board has nothing here either.'] }); await wait(3); fov = 48; await wait(1.4); j.shots.push(await snap());
-  for (const [k, leg] of LEGS.entries()) { aim = leg; const p = nurse.g.position, m = mark(p.x + leg.d[0] * 2.6, p.z + leg.d[1] * 2.6, 2, 2, 0.26); says([leg.say, 'Click the yellow place to walk on.']); await tap(p.x + leg.d[0] * 2.6, 0.2, p.z + leg.d[1] * 2.6, 2.6, 2.4, 2.6); unmark(m);
+  const d = [1, 0], sd = [0, -1]; let aim = LEGS[0], fov = 26, camAt = performance.now(); const cam = () => { const p = nurse.g.position; const now = performance.now(), k = 1 - Math.exp(-Math.min(1.5, (now - camAt) / 1000) * 3.4 * SPEED); camAt = now; for (let i = 0; i < 2; i++) { d[i] += (aim.d[i] - d[i]) * k; sd[i] += (aim.side[i] - sd[i]) * k; } sunAt(p.x, p.z); return { eye: [p.x + d[0] * 5.2 + sd[0] * 2.0, 2.1, p.z + d[1] * 5.2 + sd[1] * 2.0], at: [p.x + d[0] * 0.5, 1.5, p.z + d[1] * 0.5], fov }; };
+  setCam(cam, true); await meet('The nurse', ['This is the nurse. She lives in the far homes and is leaving for work. My board has nothing here either.'], 'Go with the nurse'); fov = 46; await wait(1.4); j.shots.push(await snap());
+  for (const [k, leg] of LEGS.entries()) { aim = leg; if (k === 1) nurse.set({ arms: ['down', 'down'] }); if (k === 2) nurse.set({ sad: true }); const p = nurse.g.position, m = mark(p.x + leg.d[0] * 2.6, p.z + leg.d[1] * 2.6, 2, 2, 0.26); says([leg.say, 'Click the yellow place to walk on.']); await tap(p.x + leg.d[0] * 2.6, 0.2, p.z + leg.d[1] * 2.6, 2.6, 2.4, 2.6); unmark(m);
     const len = Math.hypot(leg.to[0] - p.x, leg.to[1] - p.z), sec = len / 5.4; says([['She walks, and the clock runs.', 'She is still walking.', 'She can see the stop now.'][k]]); pass(leg.min, sec / (leg.min - minute)); await walkTo(nurse, leg.to[0], leg.to[1], sec, k === 2 ? 0.25 : 0.22); nurse.g.rotation.y = Math.atan2(leg.d[0], leg.d[1]); await until(() => minute >= leg.min); if (k === 1) j.shots.push(await snap()); }
   nurse.set({ sad: true, step: 0, turn: -PI / 2 + 0.5 }); setCam({ eye: [4.4, 2.2, 7.6], at: [9.6, 1.9, 5.2], fov: 40 }); await wait(2.4); j.shots.push(await snap());
   says(['She walked for 12 minutes, and the sign says the next bus comes at 8:40.', 'My cable is on the road at the crossroads. It never saw her.']); await wait(1.2); };
@@ -175,11 +178,11 @@ RUN.nurse = async (j) => { auto = true; show({ clock: true }); nurse.g.visible =
 // 4. The bus. Its side lifts away and its twenty passengers are counted one by one. It is full, so four people are left at the stop, and the cable ticks once.
 const countPlate = plate(s, '', [0, 0, 0], 'on big'); countPlate.hide = true;
 RUN.bus = async (j) => { setEast(...EAST.bus); auto = false; show({ clock: true, cable: true, outer: true }); const b = busV.g; b.open(0); for (const q of queue4) q.set({ sad: false, turn: 0.25 });
-  const far = () => { const x = Math.min(busV.x, -15); sunAt(x, 0); return { eye: [x + 1.6, 4.2, 8.3], at: [x, 2.0, -4.5], fov: 44 }; }, near = () => ({ eye: [busV.x - 0.4, 3.9, 3.6], at: [busV.x - 0.5, 2.85, -4.4], fov: 46 });
-  setCam(far, true); ui({ step: 'The bus rider', say: ['A bus is stuck in the same queue as the cars.', 'Click the bus to lift its side and see who is on it.'] }); await wait(1.5); b.edge.visible = true;
+  const far = () => { const x = Math.min(busV.x, -15); sunAt(x, 0); return { eye: [x + 1.6, 4.2, 8.3], at: [x, 2.0, -4.5], fov: 44 }; }, near = () => ({ eye: [busV.x - 0.4, 4.1, 3.4], at: [busV.x - 0.5, 3.1, -4.4], fov: 46 });
+  setCam(() => ({ eye: [busV.x - 0.3, 3.3, 2.6], at: [busV.x - 0.6, 2.7, -4.4], fov: 30 }), true); await meet('The bus rider', ['This rider with the white hair is on a bus. The bus is stuck in the same queue as the cars.'], 'Go with the bus rider'); setCam(far); await wait(1.6); says(['The bus has not moved.', 'Click the bus to lift its side and see who is on it.']); b.edge.visible = true;
   await tap(busV.x, 0.9, busV.z + 1.4, 11, 3, 1.4); b.edge.visible = false; setCam(near); await tw(1.3, (k) => b.open(ease(k))); await wait(1); says(['Count the people with me.']); note('bus-counting');
-  countPlate.hide = false; for (let i = 0; i < 20; i++) { const h = b.people[i]; countPlate.pos.set(busV.x - 4.75 + (i % 10) * 0.92, i < 10 ? 4.0 : 2.95, busV.z + (i < 10 ? -0.72 : 0.5)); countPlate.el.textContent = String(i + 1); beep(392 + i * 22, 0.07); await tw(0.3, (k) => { h.position.y = h.userData.y + Math.sin(k * PI) * 0.3; }); }
-  countPlate.pos.set(busV.x - 0.6, 4.6, busV.z); countPlate.el.textContent = '20 people on one bus'; await pass(5, 0.35); j.shots.push(await snap());
+  countPlate.hide = false; for (let i = 0; i < 20; i++) { const h = b.people[i]; countPlate.pos.set(busV.x - 4.75 + (i % 10) * 0.92, b.headY[i < 10 ? 0 : 1] + 0.25, busV.z + (i < 10 ? -0.72 : 0.5)); countPlate.el.textContent = String(i + 1); beep(392 + i * 22, 0.07); await tw(0.42, (k) => { h.position.y = h.userData.y + Math.sin(k * PI) * 0.3; }); }
+  countPlate.pos.set(busV.x - 0.6, 5.1, busV.z); countPlate.el.textContent = '20 people on one bus'; await pass(5, 0.35); j.shots.push(await snap());
   says(['There are 20 people on this bus, and it has not moved for 5 minutes.', 'Click the bus to move it on to the stop.']); b.edge.visible = true; await tap(busV.x, 0.9, busV.z + 1.4, 11, 3, 1.4); b.edge.visible = false; countPlate.hide = true; setCam(far); release(2, 2); await wait(0.8); await until(() => !rel.length && !busV.moving);
   for (const q of queue4) q.set({ sad: true, turn: -0.5 }); leftPlate.hide = false; says(['The bus is full. The 4 people at the stop cannot get on.']); await pass(7, 0.9); j.shots.push(await snap());
   says(['The bus is full, so 4 people are left behind at the stop.', 'Click the bus to move it on to the crossroads.']); b.edge.visible = true; await tap(busV.x, 0.9, busV.z + 1.4, 11, 3, 1.4); b.edge.visible = false; leftPlate.hide = true; ticks = 0; showTicks(); cablePlate.hide = true;
@@ -188,38 +191,47 @@ RUN.bus = async (j) => { setEast(...EAST.bus); auto = false; show({ clock: true,
 
 // 5. The van driver. The one loading place is taken, so the van goes up and down Park Road, and in the end the parcels are carried.
 const vanG = heroVan(g), vanDriver = person(vanG.seat, { ...WHO.van, k: 1.08 }, 0, 0, 0, { sit: true }), vanMan = person(g, WHO.van, 0, 0.1, 0, { parcel: true, arms: ['fwd', 'fwd'], sad: true }), vanMark = place(vanG, -0.3, 0, 6.2, 3.1, 0); glowMarks(vanMark); vanMark.visible = vanG.visible = vanMan.g.visible = false;
-RUN.van = async (j) => { auto = true; show({ clock: true }); sunAt(-20, 18); vanG.visible = true; vanMan.g.visible = false; vanDriver.g.visible = true; vanDriver.set({ sad: false }); const v = { x: -4, z: 19.2, r: PI }, put = () => { vanG.position.set(v.x, 0.1, v.z); vanG.rotation.y = v.r; }; put(); vanG.brake(false);
+RUN.van = async (j) => { auto = true; show({ clock: true }); sunAt(-20, 18); vanG.visible = true; vanDriver.g.visible = false; const v = { x: -18, z: 19.2, r: PI }, put = () => { vanG.position.set(v.x, 0.1, v.z); vanG.rotation.y = v.r; }; put(); vanG.brake(true);
   const drive = (x, sec) => { const a = v.x; vanG.brake(false); return tw(sec, (k) => { v.x = a + (x - a) * ease(k); put(); }).then(() => vanG.brake(true)); }, turn = (z) => { const a = v.r, z0 = v.z; vanG.brake(false); return tw(1.8, (k) => { v.r = a + PI * ease(k); v.z = z0 + (z - z0) * ease(k); put(); }); };
   const clickVan = async () => { vanMark.visible = true; await tap(v.x, 0.1, v.z, 5.6, 2.9, 3); vanMark.visible = false; };
   // the camera stands in the park and looks across Park Road at the backs of the shops, so the van is seen from the side as it goes up and down
-  let fov = 50, on = () => v.x; setCam(() => ({ eye: [-19.5, 3.4, 25.6], at: [-19.5 + (on() + 19.5) * 0.4, 1.7, 17.6], fov }), true);
-  ui({ step: 'The van driver', say: ['The van brings parcels to the shops. It turns into Park Road, behind them, where the loading place is.'] }); await wait(1.2); await drive(-13.6, 3.2); vanDriver.set({ sad: true }); setTime(1, true); await wait(1.4); j.shots.push(await snap());
-  says(['The only loading place has two parked cars in it.', 'Click the van to drive on and look for somewhere to stop.']); await clickVan();
-  says(['There is nowhere to stop, so the van turns round at the end of the road and comes back.']); note('van-turning'); pass(6, 2.7); await drive(-33, 2.6); await turn(18.2); await drive(-7, 4.2); await turn(19.2); await drive(-13.6, 1.8); await until(() => minute >= 6); j.shots.push(await snap());
-  says(['The loading place is still taken.', 'Click the van to try once more.']); await clickVan(); says(['Up the road and back again.']); pass(9, 2.6); await drive(-33, 2.6); await turn(18.2); await drive(-12.6, 3.4); await tw(0.8, (k) => { v.z = 18.2 + 0.4 * ease(k); put(); });
-  vanDriver.g.visible = false; vanMan.g.visible = true; vanMan.g.position.set(-14.2, 0.1, 20.2); vanMan.set({ turn: -PI / 2 }); on = () => -19.5; fov = 40; await walkTo(vanMan, -19.3, 20.1, 2.4); vanMan.g.rotation.y = 0.1; await until(() => minute >= 9); await wait(0.8); j.shots.push(await snap());
+  vanMan.g.visible = true; vanMan.g.position.set(-18, 0.1, 20.5); vanMan.set({ sad: false, turn: 0.05 }); let fov = 30, low = 1, on = () => v.x; setCam(() => ({ eye: [-19.5, 3.4, 25.6], at: [-19.5 + (on() + 19.5) * 0.4, 1.7, 17.6 + low * 1.6], fov }), true);
+  await meet('The van driver', ['This is the van driver, with parcels for the shops. The loading place is here on Park Road, behind them.'], 'Go with the van driver');
+  vanMan.g.visible = false; vanDriver.g.visible = true; vanDriver.set({ sad: true }); fov = 50; low = 0; setTime(1, true); await wait(1.8); j.shots.push(await snap());
+  says(['The only loading place is full of parked cars.', 'Click the van to drive on and look for somewhere to stop.']); await clickVan();
+  says(['There is nowhere to stop, so the van turns round at the end of the road and comes back.']); note('van-turning'); pass(6, 2.7); await drive(-33, 2.6); await turn(18.2); await drive(-7, 4.2); await turn(19.2); await drive(-18, 2.2); await until(() => minute >= 6); fov = 38; await wait(1.4); j.shots.push(await snap());
+  says(['The loading place is still full, and it is six minutes past eight.', 'Click the van to try once more.']); await clickVan(); fov = 50; says(['Up the road and back again.']); pass(9, 2.6); await drive(-33, 2.6); await turn(18.2); await drive(-16.4, 3.0); await tw(0.8, (k) => { v.z = 18.2 + 0.4 * ease(k); put(); });
+  vanDriver.g.visible = false; vanMan.g.visible = true; vanMan.g.position.set(-20.4, 0.1, 20.4); vanMan.set({ sad: true, turn: PI / 2 }); on = () => -19.5; fov = 34; low = 1; await walkTo(vanMan, -18.2, 20.5, 1.6); vanMan.g.rotation.y = 0.05; await until(() => minute >= 9); await wait(1); j.shots.push(await snap());
   says(['The van driver gave up after 9 minutes and is carrying the parcels in from the road.', 'The van never reached my cable, so my count has nothing here.']); await wait(1.2); };
 
 // ---- the photographs and the pin ---------------------------------------------------------------------------------------------------------------
-function photoStep(j) { td.state = 'photos'; show({}); sunAt(-6, 10); setCam(VIEW.pins, true); let k = -1, kind = '';
-  const put = btn('Put the pin in', 'sun', () => { td.pins[j.id] = { photo: k, kind }; td.done[j.id] = true; $('over').innerHTML = ''; $('over').classList.remove('photos'); const [x, z] = j.photos[k][2]; addPin(kind, x, z); beep(520, 0.1); setTimeout(() => beep(780, 0.12), 120); ui({ step: 'The pin is in', say: ['Your pin is on the board, at the place you chose.'], over: null }); td.want = ''; wait(1.6).then(() => boardStep(false)); }); put.disabled = true;
-  const pinsEl = PINS.map(([id, name]) => { const b = document.createElement('button'); b.className = 'pinb'; b.dataset.kind = id; b.append(pinCanvas(id, 88), name); b.onclick = () => { kind = id; beep(600, 0.06); for (const q of pinsEl) q.classList.toggle('on', q === b); put.disabled = k < 0; }; return b; });
+function photoStep(j) { td.state = 'photos'; show({}); sunAt(-6, 10); setCam(VIEW.pins, true); let k = -1; const name = PINS.find((q) => q[0] === j.pin)[1];
+  const put = btn('Put my pin here', 'sun', () => { const ph = j.photos[k]; td.pins[j.id] = { photo: k, kind: j.pin }; j.pinned = ph; td.done[j.id] = true; $('over').innerHTML = ''; $('over').classList.remove('photos'); addPin(j.pin, ...ph[2]); beep(520, 0.1); setTimeout(() => beep(780, 0.12), 120);
+    ui({ step: 'Your pin is in', say: [`Your pin marks the place of the photograph "${ph[0]}".`, 'At the end I will count what is at each place you pinned.'], over: null }); td.want = ''; wait(2.4).then(() => boardStep(false)); }); put.disabled = true;
+  const tag = document.createElement('div'); tag.className = 'pintag'; const words = document.createElement('span'); words.innerHTML = `The pin for this journey<b>${esc(name)}</b>`; tag.append(pinCanvas(j.pin, 128), words);
   const unit = NOTE[j.id] || 'Minutes lost here';
-  ui({ step: j.ask, say: ['Click the photograph where the journey went wrong, and then choose a pin for it. Any choice is kept.'], tray: [...pinsEl, put],
+  ui({ step: j.ask, say: ['Here are three photographs of the journey. Click the one that shows where it went wrong.', 'Your pin will mark that place, and at the end I will count what is there.'], tray: [tag, put],
     over: j.photos.map(([cap, min], i) => `<div class="card photo" data-photo="${i}"><img alt="" src="${j.shots[i] || ''}"><b>${esc(cap)}</b><span>${meter(min, `${min} minutes`, 12)} ${min ? `${esc(unit)}: ${min}` : 'No minutes lost here'}</span></div>`).join('') });
-  for (const c of $('over').querySelectorAll('.photo')) c.onclick = () => { k = +c.dataset.photo; beep(560, 0.06); for (const q of $('over').querySelectorAll('.photo')) q.classList.toggle('mine', q === c); put.disabled = !kind; }; $('over').classList.add('photos'); td.want = 'photo'; }
+  for (const c of $('over').querySelectorAll('.photo')) c.onclick = () => { k = +c.dataset.photo; beep(560, 0.06); for (const q of $('over').querySelectorAll('.photo')) q.classList.toggle('mine', q === c); put.disabled = false; }; $('over').classList.add('photos'); td.want = 'photo'; }
 
 // ---- the last step: the child changes what Florence counts ----------------------------------------------------------------------------------
-const SENTENCE = ['Florence, please count the', ['cars', 'vehicles', 'people'], 'at each place', '.'], COUNTED = [
-  ['You asked me to count the cars. I counted 14, all at the crossroads. The other places have no cars waiting, so they are empty.'],
-  ['You asked me to count the vehicles. 14 cars, 1 bus and 1 van make 16. The bus is one vehicle, the same as one car.'],
-  ['You asked me to count the people. I counted 45. The bus alone carries 20, and now the crossing, the stop and the far homes have people too.']];
-const pinMeshes = []; function countStep() { td.state = 'count'; for (const m of pinMeshes) tw(0.6, (k) => m.scale.setScalar(1 - 0.42 * ease(k))); show({}); sunAt(-6, 10); setCam(VIEW.count, false, 1.6); const words = [undefined]; let tried = new Set();
-  const draw = () => { const [sen, row] = sentenceRow(SENTENCE, words, 0, () => {}, (gap, w) => { words[0] = w; tried.add(w); mode = SENTENCE[1][w]; planSign.paint(drawPlan(mode)); beep(520 + w * 120, 0.1); if (w === 2) chime(); draw(); });
-    sen.style.flexBasis = 'auto'; ui({ step: 'What should Florence count?', say: words[0] === undefined ? ['All five pins are in. My board still shows what I was first asked to count, which is cars. Choose a word to change what I count. You may try each one.'] : COUNTED[words[0]], tray: [sen, row, ...(words[0] === undefined ? [] : [btn('Go on', 'sun', endStep)])], wide: true }); td.want = 'word'; };
+const SENTENCE = ['Florence, please count the', ['cars', 'vehicles', 'people'], 'at each place', '.'], UNIT = [['car', 'cars'], ['vehicle', 'vehicles'], ['person', 'people']], STAGES = [[14], [14, 15, 16], [0, 17, 37, 41, 43, 44, 45]], COUNTED = [
+  'You asked me to count the cars. I counted 14, all at the crossroads. The other places have no cars waiting, so they are empty.',
+  'You asked me to count the vehicles. 14 cars, 1 bus and 1 van make 16. The bus is one vehicle, the same as one car.',
+  'You asked me to count the people. I counted 45. The bus alone carries 20, and now the crossing, the stop and the far homes have people too.'];
+const many = (n, w) => `${n} ${UNIT[w][n === 1 ? 0 : 1]}`, totalPlate = plate(s, '', [BX + 0.1, BY + BH - 1.25, BZ - 2.2], 'on big'); totalPlate.hide = true;
+const pinMeshes = []; function countStep() { td.state = 'count'; for (const m of pinMeshes) tw(0.6, (k) => m.scale.setScalar(1 - 0.42 * ease(k))); show({}); sunAt(-6, 10); setCam(VIEW.count, false, 1.6); const words = [undefined], tried = {}; let busy = false;
+  for (const j of JOURNEYS) if (j.pinned && !j.cplate) { const [px, py, pz] = onBoard(...j.pinned[2]); j.cplate = plate(s, '', [px, py - 0.3, pz], 'pinc'); j.cplate.hide = true; }
+  const tally = document.createElement('div'); tally.className = 'tally';
+  const pick = async (gap, w) => { if (busy) return; busy = true; td.want = ''; words[0] = w; mode = SENTENCE[1][w]; for (const j of JOURNEYS) if (j.cplate) j.cplate.hide = true; draw();
+    for (const [n, total] of STAGES[w].entries()) { planSign.paint(drawPlan(mode, n)); totalPlate.hide = false; totalPlate.el.textContent = many(total, w); beep(440 + n * 70, 0.09); await wait(n === STAGES[w].length - 1 ? 0.5 : 1.1); }
+    tried[w] = true; for (const j of JOURNEYS) if (j.cplate) { j.cplate.el.textContent = many(j.pinned[3][w], w); j.cplate.hide = false; } if (w === 2) chime(); busy = false; draw(); };
+  const draw = () => { const [sen, row] = sentenceRow(SENTENCE, words, 0, () => {}, pick), w = words[0]; sen.style.flexBasis = 'auto'; tally.innerHTML = [0, 1, 2].map((q) => `<span class="${tried[q] ? 'on' : ''}"><b>${tried[q] ? STAGES[q][STAGES[q].length - 1] : '?'}</b> ${UNIT[q][1]}</span>`).join('');
+    ui({ step: 'What should Florence count?', say: w === undefined ? ['All five pins are in. My board still shows what I was first asked to count, which is cars. Choose a word to change what I count. You may try each one.'] : busy ? [`I am counting the ${UNIT[w][1]} at each place.`] : [COUNTED[w], 'The small signs beside your pins show what I count at the places you pinned.'],
+      tray: [sen, row, tally, ...(Object.keys(tried).length && !busy ? [btn('Go on', 'sun', endStep)] : [])], wide: true }); td.want = busy ? '' : 'word'; };
   draw(); }
 const NEXT = window.parent !== window ? QS.get('next') : null, tell = (what) => { if (!NEXT) return; try { window.parent.postMessage({ cityStreets: what, part: 'traffic-detective' }, '*'); } catch (e) { /* the page of the whole game is not there */ } };
-function endStep() { td.state = 'end'; td.want = 'button'; jingle(); setCam(VIEW.board, false, 1.2); show({ people: true }); for (const j of JOURNEYS) { j.mark.visible = false; j.plate.hide = true; j.fig.forEach((f) => f.set({ arms: ['up', 'down'] })); } tell('end');
+function endStep() { td.state = 'end'; totalPlate.hide = true; for (const j of JOURNEYS) if (j.cplate) j.cplate.hide = true; td.want = 'button'; jingle(); setCam(VIEW.board, false, 1.2); show({ people: true }); for (const j of JOURNEYS) { j.mark.visible = false; j.plate.hide = true; j.fig.forEach((f) => f.set({ arms: ['up', 'down'] })); } tell('end');
   ui({ step: 'The end of Traffic Detective', say: [`Florence counted the ${mode}, because that is what you asked her to count.`, 'Next, you will plan a bus route for the people you followed.'], tray: [btn('Play again', NEXT ? '' : 'sun', () => location.reload()), ...(NEXT ? [btn(NEXT, 'sun', () => tell('next'))] : [])] }); }
 
 // ---- every picture ------------------------------------------------------------------------------------------------------------------------------
@@ -229,4 +241,4 @@ let lastT = 0; s.tick = (t, dt0) => { const real = Math.min(1.5, lastT ? t - las
   if (waits.length) waits = waits.filter((w) => { if (!w.fn()) return true; w.res(); return false; }); };
 setScene(s); start();
 // ?go=<a journey> starts at that journey, and ?go=count starts at the last step with five pins in. Both are for checking only.
-const GO = QS.get('go'); if (GO === 'count') { for (const j of JOURNEYS) { td.done[j.id] = true; addPin(PINS[JOURNEYS.indexOf(j)][0], ...j.photos[1][2]); } boardStep(false); } else if (RUN[GO]) { td.done.driver = true; boardStep(true); choose(JOURNEYS.find((j) => j.id === GO)); } else boardStep(true);
+const GO = QS.get('go'); if (GO === 'count') { for (const j of JOURNEYS) { td.done[j.id] = true; j.pinned = j.photos[1]; addPin(j.pin, ...j.pinned[2]); } boardStep(false); } else if (RUN[GO]) { td.done.driver = true; boardStep(true); choose(JOURNEYS.find((j) => j.id === GO)); } else boardStep(true);
