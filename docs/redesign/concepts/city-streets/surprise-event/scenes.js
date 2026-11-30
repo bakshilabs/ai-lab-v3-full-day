@@ -34,13 +34,19 @@ texBox(g, 25, -6.6, 130, 4.8, 0, 0.22, tileMat('pave', '#cbbfa8'), 2.4, 2.4);   
 
 // ---- the shops and the clock tower to the north ------------------------------------------------------------------------------------------
 const WALLS = ['#e7d2b0', '#d9a58a', '#c9d6c2', '#e2c98f', '#c8b8d6', '#d6b79a'], AWN = ['#d2553a', '#3f78b5', '#2e9b5a', '#e9ad1c'];
-for (let k = 0; k < 9; k++) { const x = -26 + k * 8.2, h = 6 + Math.floor(hash(k, 3) * 3) * 1.4;
+// Above the shop fronts rise the tall plain blocks of car town, six to ten floors, with rows of small windows, a few of them lit (owner, 30 Nov 2026).
+// The two blocks in front of the clock tower are kept low, so that the clock can be read from the park gate.
+const SANDS = ['#a79c86', '#978d7c', '#b6ab95', '#9a917f', '#aaa08b'], WLIT = lamp('#ffd68a', 1.3), WDARK = lamp('#3a4868', 1);
+function tall(x, z, w, d, y0, floors, k, wins = true) { const H = floors * 2.5; B(g, x, z, w, d, y0, H, SANDS[k % 5], { raw: true }); B(g, x, z, w * 0.5, d * 0.5, y0 + H, 1.2, '#8a8272', { raw: true });
+  if (wins) for (let f = 0; f < floors; f++) for (let j = 0; j < 4; j++) { const lit = hash(k * 7 + f, j * 3 + 1) > 0.72; blk(g, x - w / 2 + (j + 0.5) * (w / 4), z + d / 2 + 0.05, 0.95, 0.1, y0 + f * 2.5 + 0.7, 1.3, '#fff', { mat: lit ? WLIT : WDARK, shadow: false }); if (k === 0) blk(g, x - w / 2 - 0.05, z - d / 2 + (j + 0.5) * (d / 4), 0.1, 0.95, y0 + f * 2.5 + 0.7, 1.3, '#fff', { mat: hash(f, j + 9) > 0.7 ? WLIT : WDARK, shadow: false }); } }
+for (let k = 0; k < 9; k++) { if (k === 6) continue; const x = -26 + k * 8.2, h = 6 + Math.floor(hash(k, 3) * 3) * 1.4; tall(x, -14.3, 7.8, 8.4, h + 0.5, k === 4 || k === 5 ? 1 : 6 + Math.floor(hash(k, 17) * 5), k);
   B(g, x, -13.5, 7.8, 9, 0, h, WALLS[k % 6]); B(g, x, -13.5, 8.2, 9.4, h, 0.5, '#8a6a58'); B(g, x, -13.5, 6.6, 7.8, h + 0.5, 0.6, '#7a5d4e');
   B(g, x, -8.4, 7.4, 1.6, 2.9, 0.3, AWN[k % 4]); B(g, x, -7.8, 7.4, 0.5, 2.6, 0.3, '#f4ead6');
   B(g, x, -8.95, 5.6, 0.14, 0.5, 2.1, '#ffd9a0', { mat: lamp(k % 3 === 1 ? '#ffd9a0' : '#6d7391', k % 3 === 1 ? 1.15 : 0.8), shadow: false });
   for (const dx of [-2, 2]) B(g, x + dx, -8.95, 1.5, 0.14, 3.9, 1.5, DARKWIN, { mat: lamp(hash(k, dx) > 0.6 ? WARM : '#33405f', hash(k, dx) > 0.6 ? 1.2 : 1), shadow: false }); }
 // the clock tower stands on the corner of the crossroads, one block north, and can be seen from everywhere
-const tower = group(g, 30, 0, -22); B(tower, 0, 0, 6, 6, 0, 18.5, '#e2d3b4'); B(tower, 0, 0, 6.8, 6.8, 11.4, 0.6, '#b89b78'); B(tower, 0, 0, 7, 7, 18.5, 0.8, '#2f8f86'); B(tower, 0, 0, 5.4, 5.4, 19.3, 1.4, '#2a7f78'); B(tower, 0, 0, 3.6, 3.6, 20.7, 1.4, '#25706a'); B(tower, 0, 0, 1.6, 1.6, 22.1, 1.6, '#e9ad1c');
+for (let k = 0; k < 9; k++) tall(-34 + k * 11, -27, 10.4, 10, 0, 9 + Math.floor(hash(k, 41) * 5), k + 2, false); for (let k = 0; k < 4; k++) tall(-40 + k * 3 - 6, 22 + k * 14, 12, 12, 0, 8 + k, k + 1, false);
+const tower = group(g, 23.2, 0, -13.2); B(tower, 0, 0, 6, 6, 0, 18.5, '#e2d3b4'); B(tower, 0, 0, 6.8, 6.8, 11.4, 0.6, '#b89b78'); B(tower, 0, 0, 7, 7, 18.5, 0.8, '#2f8f86'); B(tower, 0, 0, 5.4, 5.4, 19.3, 1.4, '#2a7f78'); B(tower, 0, 0, 3.6, 3.6, 20.7, 1.4, '#25706a'); B(tower, 0, 0, 1.6, 1.6, 22.1, 1.6, '#e9ad1c');
 function clockFace(parent, x, y, z, turn, [hour, minute]) { const f = group(parent, x, y, z); f.rotation.y = turn; const R = 2.3, INK = new THREE.MeshBasicMaterial({ color: '#1f2a44' });
   blk(f, 0, 0, R * 2 + 0.7, 0.2, -R - 0.35, R * 2 + 0.7, '#1f2a44', { mat: INK, shadow: false }); blk(f, 0, 0.1, R * 2, 0.2, -R, R * 2, '#fff', { mat: lamp('#fff3d2', 1.25, false), shadow: false });
   for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2, t = group(f, Math.sin(a) * R * 0.84, Math.cos(a) * R * 0.84, 0.22); t.rotation.z = -a; blk(t, 0, 0, k % 3 ? 0.14 : 0.24, 0.06, -0.2, 0.4, '#1f2a44', { mat: INK, shadow: false }); }
@@ -130,7 +136,12 @@ if (POSE.queue) { const far = POSE.queue === 1 ? 34 : 17; let k = 0;
   if (POSE.queue === 1) { for (let q = 0; q < 22; q++) someone(16 + (q % 6) * 1.1 + hash(q, 3) * 0.5, 8 + Math.floor(q / 6) * 1.5, q + 40, { turn: Math.PI + (hash(q, 4) - 0.5) }); for (let q = 0; q < 14; q++) someone(17.4 + (q % 3) * 1.3, 14 + Math.floor(q / 3) * 1.6, q + 70, { turn: Math.PI });
     famAt(-9.5, 5.4, W - 0.5); withStick(-3.6, 6.9, W - 0.2); withChild(-5.2, 5.4, W - 0.5); withBass(-6.6, 7.4, W - 0.3); steward(-4, 4.3, Math.PI); steward(8, 4.3, Math.PI); steward(22, 4.3, Math.PI); shuttle(7.4, 8.3, false, 0); shuttle(11, 8.3, false, 0); }
   else { shuttle(7.4, 8.3, false, 0); shuttle(11, 8.3, false, 0); } }
-if (POSE.cars) { const CC = ['#7d7f8a', '#8a6f66', '#5f6d7a', '#9a8f7a', '#6a6f80', '#84706a']; let k = 0; for (let x = -5; x < 22; x += 5.3) { car(x + hash(k, 1), 2.1, CC[k++ % 6]); car(x + 2 + hash(k, 2), -2.1, CC[k++ % 6]); } car(25, -2.1, CC[1]); car(30.5, -2.2, CC[3]); bus(27.5, 2.2, { dim: true }); car(36, 2.1, CC[4]); car(41, 2.2, CC[0]); }
+const CC = ['#c8402f', '#2f62a8', '#d9a521', '#e8e2d2', '#3a3f4c', '#9a3f2a'];
+const redLight = (x, z) => { B(g, x, z, 0.26, 0.26, 0.2, 4.2, '#1f2a44'); B(g, x, z, 0.7, 0.6, 4.4, 1.7, '#1f2a44'); blk(g, x - 0.36, z, 0.06, 0.4, 5.5, 0.4, '#fff', { mat: lamp('#ff3b2a', 2.2), shadow: false }); for (const y of [4.6, 5.05]) blk(g, x - 0.36, z, 0.06, 0.36, y, 0.34, '#fff', { mat: lamp('#2a2f3c', 1), shadow: false }); };
+if (N <= 2) { redLight(27, 4.6); redLight(-10.5, -4.7); s.scene.fog.color.lerp(new THREE.Color('#8a7f86'), 0.55); s.scene.fog.density = 0.0105;   // Friday is still car town at night: a light haze hangs over the road
+  for (let k = 0; k < 6; k++) { const m = new THREE.Mesh(new THREE.BoxGeometry(22, 4 + k, 16), new THREE.MeshBasicMaterial({ color: '#9a8f8a', transparent: true, opacity: 0.075, depthWrite: false })); m.position.set(10 + k * 9, 4 + k * 1.6, -1 + hash(k, 5) * 3); g.add(m); } }
+if (N === 1) { let k = 0; for (const x of [-7, 5.5, 17, 28.5, 40]) car(x, -2.1, CC[k++ % 6]); car(12.5, 2.3, CC[4]); car(18, 2.3, CC[0]); car(24, 2.2, CC[1]); }
+if (POSE.cars) { let k = 0; for (let x = -5; x < 22; x += 5.3) { car(x + hash(k, 1), 2.1, CC[k++ % 6]); car(x + 2 + hash(k, 2), -2.1, CC[k++ % 6]); } car(25, -2.1, CC[1]); car(30.5, -2.2, CC[3]); bus(27.5, 2.2, { dim: true }); car(36, 2.1, CC[4]); car(41, 2.2, CC[0]); }
 // the posts at the end of the park road: down they are flat discs in the road, up they are bollards with a lit band
 for (let k = 0; k < 5; k++) { const z = -3.2 + k * 1.6, x = -9.5; B(g, x, z, 0.62, 0.62, 0.06, 0.05, '#1f2a44', { shadow: false }); if (POSE.posts) { B(g, x, z, 0.46, 0.46, 0.06, 1.25, '#f4ead6'); B(g, x, z, 0.5, 0.5, 0.95, 0.2, '#fff', { mat: lamp('#ffb81f', 1.7), shadow: false }); B(g, x, z, 0.5, 0.5, 1.31, 0.08, '#1f2a44'); } else B(g, x, z, 0.4, 0.4, 0.1, 0.04, '#9aa0b0', { shadow: false }); }
 // the strings of lanterns across the road, which come on when the road is closed to cars
