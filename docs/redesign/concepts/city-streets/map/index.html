@@ -1,0 +1,87 @@
+<!doctype html><meta charset="utf-8"><title>City Streets town map</title>
+<style>
+body{margin:0;background:#f4efe6;color:#2b2a33;font:15px/1.45 system-ui,sans-serif;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+main{max-width:1180px;margin:auto}h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:26px 0 6px}
+p{margin:0 0 10px;max-width:70ch}.tag{display:inline-block;background:#2b2a33;color:#fff;border-radius:99px;padding:2px 10px;font-size:12px;margin-bottom:8px}
+canvas{display:block;width:100%;height:auto;border:2px solid #2b2a33;border-radius:8px;background:#bfe3f2}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0}.key span{display:flex;align-items:center;gap:6px}.key i{width:16px;height:16px;border:1px solid #2b2a33;display:inline-block}
+</style>
+<main>
+<span class="tag">Proposal · drawn with coloured squares · nothing here is in the game yet</span>
+<h1>City Streets on the six-town map</h1>
+<p>The first drawing is the whole world of six towns, with City Streets as the second town. The second drawing is City Streets on its own. Every square is the same size in both drawings, and the town fills the plot that was called Crossways.</p>
+<h2>The whole world</h2>
+<canvas id="w" width="1640" height="1240"></canvas>
+<p>City Streets keeps the place Crossways had, to the east of Eco Town. The road out of Eco Town becomes Cross Street, and it crosses a new river on the bridge. The road south from the clock tower still goes to Studio Bay. The numbers of the other four towns are left out, because their new order has not been decided.</p>
+<h2>City Streets</h2>
+<canvas id="d" width="1640" height="1400"></canvas>
+<div class="key" id="key"></div>
+<p>The layout follows the district the design agents have drawn in their pictures: the river and bridge in the west, Cross Street through the middle, the clock tower at the crossroads, the school to the north, the park to the south, the offices and the hospital on its rise in the north-east, and the far homes at the end of the long road in the south-east.</p>
+</main>
+<script>
+const C={sky:'#bfe3f2',grass:'#9fcf74',grass2:'#93c56a',road:'#5b5d68',pave:'#d9cdb4',river:'#58b4e6',bridge:'#b98a55',
+ shop:'#f0d9a8',awn:'#e0574f',home:'#d9653f',far:'#b9482f',tower:'#a8482f',school:'#f2c14e',park:'#6fbf5a',pond:'#8fd3f0',band:'#e0574f',
+ office:'#3fae9a',hosp:'#f4f6fa',rise:'#c4d98f',depot:'#8d6f9c',stop:'#ffe14a',tree:'#3f8f3f',cross:'#ffffff'};
+// ---- the district: 26 squares wide, 22 deep. World position: x 12..38, z -17..5
+const DW=26,DH=22,D=[];for(let r=0;r<DH;r++)D.push(Array(DW).fill(null));
+const rect=(c1,r1,c2,r2,k)=>{for(let r=r1;r<=r2;r++)for(let c=c1;c<=c2;c++)D[r][c]=k};
+for(let r=0;r<DH;r++)for(let c=0;c<DW;c++)D[r][c]=(r+c)%2?'grass':'grass2';
+rect(2,0,3,21,'river');
+rect(18,1,23,5,'rise');rect(19,2,22,4,'hosp');
+rect(5,5,10,7,'home');rect(5,14,7,17,'home');
+rect(4,10,12,10,'pave');rect(4,12,12,12,'pave');rect(14,10,24,10,'pave');rect(14,12,24,12,'pave');
+rect(5,9,11,9,'shop');rect(5,10,11,10,'awn');rect(5,13,11,13,'shop');rect(5,12,11,12,'awn');
+rect(14,5,17,8,'school');rect(19,7,23,9,'office');
+rect(9,15,12,19,'park');rect(10,16,10,17,'pond');D[18][12]='band';D[15][9]='tree';D[19][9]='tree';D[19][12]='tree';D[15][12]='tree';
+rect(20,13,23,14,'depot');
+rect(16,17,21,18,'far');
+// streets
+rect(0,11,25,11,'road');rect(13,4,13,21,'road');rect(18,5,18,19,'road');rect(18,19,22,19,'road');rect(18,6,18,6,'road');
+rect(2,11,3,11,'bridge');D[10][13]='road';
+D[10][12]='tower';
+D[11][12]='cross';D[9][13]='cross';
+[[11,8],[11,16],[11,21],[13,13],[19,20],[6,18]].forEach(([r,c])=>{D[r==11?10:r][c]='stop'});
+// ---- the world
+const TOWNS=[
+ {id:'eco',name:'1 · Eco Town',c:[0,0],r:[15,11],t:'#f1c7b6'},
+ {id:'drone',name:'Drone City',c:[3,-20],r:[14,10.5],t:'#bcd3ea'},
+ {id:'robot',name:'Robot Farm',c:[-21,13],r:[14,10.5],t:'#cfe0b4'},
+ {id:'roads',name:'2 · City Streets',c:[25,-6],r:[13,11],t:'#d9cde0'},
+ {id:'film',name:'Studio Bay',c:[19,15],r:[13,10],t:'#f0c3d8'},
+ {id:'power',name:'Power Ridge',c:[-25,-8],r:[13,11],t:'#ecdcae'}];
+const ROADS=[[1.5,-7.5,12.5,-7.5],[12.5,-7.5,12.5,5.5],[12.5,5.5,1.5,5.5],[1.5,5.5,1.5,-7.5],[6.5,-7.5,6.5,-28.5],[-7.5,-19.5,15.5,-19.5],[-7.5,-19.5,-7.5,-14.5],[-24.5,7.5,-24.5,-14.5],[-24.5,-14.5,-15.5,-14.5],[-15.5,-14.5,-7.5,-14.5],[1.5,-0.5,-24.5,-0.5],[1.5,5.5,1.5,7.5],[1.5,7.5,-30.5,7.5],[12.5,-5.5,14.5,-5.5],[11.5,5.5,11.5,11.5],[11.5,11.5,25.5,11.5],[25.5,5.5,25.5,11.5]];
+const wob=(x,z)=>Math.sin(x*.63+z*.31)*.05+Math.sin(z*.87-x*.41)*.05;
+const ell=(t,x,z)=>((x-t.c[0])/t.r[0])**2+((z-t.c[1])/t.r[1])**2;
+const owner=(x,z)=>{let m=9,o=null;for(const t of TOWNS){const v=ell(t,x,z)+wob(x,z);if(v<m){m=v;o=t}}return m<1?o:null};
+const roadSet=new Set(),neck=new Set();
+for(const [x1,z1,x2,z2] of ROADS){const n=Math.round(Math.abs(x2-x1)+Math.abs(z2-z1));for(let i=0;i<=n;i++){const x=Math.floor(x1+(x2-x1)*i/n),z=Math.floor(z1+(z2-z1)*i/n);roadSet.add(x+','+z);for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)neck.add((x+a)+','+(z+b))}}
+const riverX=z=>-3.2+Math.sin(z*.33)*2.2;
+function sq(g,x,y,s,col){g.fillStyle=col;g.fillRect(x,y,s,s);g.strokeStyle='rgba(43,42,51,.18)';g.lineWidth=1;g.strokeRect(x+.5,y+.5,s-1,s-1)}
+function label(g,txt,x,y,big,bg){g.font=(big?'700 30px':'600 22px')+' system-ui,sans-serif';const w=g.measureText(txt).width+20,h=big?44:34;g.fillStyle=bg||'#fff';g.strokeStyle='#2b2a33';g.lineWidth=2;g.beginPath();g.roundRect(x-w/2,y-h/2,w,h,8);g.fill();g.stroke();g.fillStyle='#2b2a33';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,x,y+1)}
+{ // world: x -41..41, z -32..30, 20px squares
+ const g=document.getElementById('w').getContext('2d'),S=20,X0=-41,Z0=-32;
+ for(let z=Z0;z<30;z++)for(let x=X0;x<41;x++){
+  const px=(x-X0)*S,py=(z-Z0)*S;let col=null;
+  const dc=x-12,dr=z+17;
+  if(dc>=0&&dc<DW&&dr>=0&&dr<DH){col=C[D[dr][dc]]}
+  else{const o=owner(x+.5,z+.5);
+   if(roadSet.has(x+','+z))col=C.road;
+   else if(o)col=o.t; else if(neck.has(x+','+z))col='#b9dba0';
+   if(col&&col!==C.road&&z>-4.5&&Math.abs(x+.5-riverX(z+.5))<1.1&&(o&&(o.id==='eco'||o.id==='robot')))col=C.river;
+   if(roadSet.has(x+','+z)&&z>-4.5&&Math.abs(x+.5-riverX(z+.5))<1.1)col=C.bridge;}
+  if(col)sq(g,px,py,S,col)}
+ g.strokeStyle='#2b2a33';g.lineWidth=5;g.setLineDash([14,8]);g.strokeRect((12-X0)*S,(-17-Z0)*S,DW*S,DH*S);g.setLineDash([]);
+ for(const t of TOWNS){const big=t.id==='roads';label(g,t.name,(t.c[0]-X0)*S,(t.c[1]-Z0)*S+(big?-DH*S/2-30:0),big,big?'#ffe14a':'#fff')}
+ label(g,'The road from Eco Town becomes Cross Street',(6-X0)*S,(-10.5-Z0)*S,false);
+}
+{ // district alone, 60px squares
+ const g=document.getElementById('d').getContext('2d'),S=60,ox=40,oy=40;
+ for(let r=0;r<DH;r++)for(let c=0;c<DW;c++)sq(g,ox+c*S,oy+r*S,S,C[D[r][c]]);
+ const L=(t,c,r,big)=>label(g,t,ox+c*S,oy+r*S,big);
+ L('River',3,1.2);L('Bridge',3,10.3);L('To Eco Town',1.6,12.6);L('Cross Street',17.5,11.5);L('Shops',8.5,9.5);L('Shops',8.5,13.5);
+ L('River homes',8,6.5);L('River homes',6.5,18.6);L('Clock tower',11.2,8.3);L('School',16,6.5);L('Offices',21.5,8.5);L('Hospital',21,3.5);
+ L('Park, pond and bandstand',9.5,20.5);L('Shuttle depot and test hall',21,15.6);L('Far homes',19,18);L('The long road',21,20.6);L('To Studio Bay',15.2,21.2);
+ const K=[['road','Street'],['pave','Pavement'],['river','River'],['bridge','Bridge'],['shop','Shops'],['home','River homes'],['far','Far homes'],['tower','Clock tower'],['school','School'],['office','Offices'],['hosp','Hospital'],['park','Park'],['depot','Shuttle depot'],['stop','Bus stop'],['cross','Crossing']];
+ document.getElementById('key').innerHTML=K.map(([k,n])=>`<span><i style="background:${C[k]}"></i>${n}</span>`).join('');
+}
+</script>

@@ -62,7 +62,7 @@ function crowds(counts) {
   counts.forEach((n, j) => {
     const cx = 98 + j * 60;
     s += `<text x="${cx}" y="156" text-anchor="middle" class="s b">${words[j]} ${n}</text>`;
-    const dots = Math.round(n / 2);
+    const dots = n;
     for (let k = 0; k < dots; k++) {
       const row = Math.floor(k / 6), col = k % 6;
       s += `<circle cx="${cx - 17 + col * 7 + (row % 2) * 3}" cy="${164 + row * 7}" r="2.2"/>`;
@@ -74,7 +74,7 @@ const pointer = (x, y) => `<path class="cur" transform="translate(${x} ${y})" d=
 
 const FOUR = ['path', 'car', 'car', 'car', 'car', 'path'];
 const MINE = ['path', 'bus', 'car', 'car', 'cycle', 'path'];
-const HERS = ['path', 'trees', 'bus', 'car', 'cycle', 'path'];
+const HERS = ['path', 'bus', 'car', 'cycle', 'trees', 'path'];
 const walkers = (ts) => fill(0, 'walk', ts) + fill(5, 'walk', ts);
 
 // 1. The street before anything runs.
@@ -87,7 +87,7 @@ const s1 = street('Clock tower', false) + [1, 2, 3, 4].map((i) => band(i, 'f')).
 const s2 = street('Tower in haze', true) + [1, 2, 3, 4].map((i) => band(i, 'f')).join('') + names(FOUR)
   + fill(1, 'car', [0.24, 0.4, 0.54, 0.66, 0.77, 0.87]) + fill(2, 'car', [0.24, 0.4, 0.66, 0.77, 0.87]) + vehicle(2, 0.53, 'bus')
   + fill(3, 'car', [0.24, 0.4, 0.54, 0.66, 0.77, 0.87]) + fill(4, 'car', [0.24, 0.4, 0.54, 0.66, 0.77, 0.87])
-  + family() + lamps(5) + crowds([18, 0, 0, 4]);
+  + family() + lamps(5) + crowds([9, 0, 0, 2]);
 
 // 3. The child drags strips into the six spaces.
 const tray = ['car', 'car', 'car', 'car', 'bus', 'cycle', 'path', 'path', 'trees', 'park'];
@@ -104,13 +104,13 @@ const s3 = street('Clock tower', false) + band(1, 'af') + band(4, 'af') + band(2
 const s4 = street('Clock tower', false) + band(2, 'f') + band(3, 'f') + names(MINE)
   + vehicle(1, 0.35, 'bus') + vehicle(1, 0.8, 'bus') + fill(2, 'car', [0.3, 0.6, 0.85]) + fill(3, 'car', [0.24, 0.45, 0.75])
   + fill(4, 'bike', [0.3, 0.5, 0.68, 0.85]) + walkers([0.3, 0.55, 0.8])
-  + family() + lamps(2) + crowds([10, 30, 12, 14]);
+  + family() + lamps(2) + crowds([5, 15, 6, 7]);
 
 // 5. Florence arranges the street for the goal the child chose.
-const s5 = street('Clock tower', false) + band(3, 'f') + names(HERS)
-  + fill(1, 'tree', [0.26, 0.45, 0.62, 0.76, 0.88]) + vehicle(2, 0.35, 'bus') + vehicle(2, 0.8, 'bus')
-  + fill(3, 'car', [0.26, 0.5, 0.72, 0.88]) + fill(4, 'bike', [0.3, 0.5, 0.68, 0.85]) + walkers([0.3, 0.55, 0.8])
-  + family() + lamps(2) + crowds([6, 30, 12, 16]);
+const s5 = street('Clock tower', false) + band(2, 'f') + names(HERS)
+  + fill(4, 'tree', [0.26, 0.45, 0.62, 0.76, 0.88]) + vehicle(1, 0.35, 'bus') + vehicle(1, 0.8, 'bus')
+  + fill(2, 'car', [0.26, 0.5, 0.72, 0.88]) + fill(3, 'bike', [0.3, 0.5, 0.68, 0.85]) + walkers([0.3, 0.55, 0.8])
+  + family() + lamps(2) + crowds([3, 15, 6, 8]);
 
 // 6. The child keeps a street and places the crossing.
 const zebra = `<polygon class="af" points="${edge(0, 0.3)} ${edge(6, 0.3)} ${edge(6, 0.4)} ${edge(0, 0.4)}"/>`;
@@ -130,8 +130,9 @@ export default {
   screens: [
     {
       title: 'The view down Cross Street',
-      tag: 'At the foot of the bridge, beside the family',
+      tag: 'From the foot of the bridge, looking down Cross Street to the clock tower',
       svg: s1,
+      img: 'concepts/city-streets/redesign-the-street/pictures/01.jpg',
       cap: 'Cross Street runs from the foot of the bridge to the clock tower at the crossroads, between two rows of shops. It is six spaces wide, and today four of them are car lanes.',
       panel: [
         ['h', 'Cross Street'],
@@ -140,28 +141,30 @@ export default {
         ['how', 'Press the button to see one busy lunchtime on this street.'],
         ['btn', 'Run the street'],
       ],
-      note: 'The child stands with the family at the foot of the bridge and looks straight down the street. It is the middle of a dry day in early autumn. The buildings on both sides are old shops, so the street cannot be made wider, and that is why there are only six spaces. Florence says plainly that she did what she was asked. The child clicks one button.',
+      note: 'The child looks straight down the street from the foot of the bridge, and the family stands on the pavement beside the crossing. It is the middle of a dry day in early autumn. The buildings on both sides are old shops, so the street cannot be made wider, and that is why there are only six spaces. Florence says plainly that she did what she was asked. The child clicks one button.',
     },
     {
       title: 'The first run, with four car lanes',
       tag: 'The same place, forty seconds later',
       svg: s2,
+      img: 'concepts/city-streets/redesign-the-street/pictures/02.jpg',
       cap: 'All four lanes have filled with cars and the number 7 bus is stuck among them. The family is still waiting to cross, and the clock tower can hardly be seen through the pollution.',
       panel: [
         ['h', 'What happened'],
-        ['say', 'The cars went fast at first. Then more cars came and filled every lane. 22 people got through, and 18 of them came by car.'],
+        ['say', 'The cars went fast at first. Then more cars came and filled every lane. 11 people got through, and 9 of them came by car.'],
         ['lab', 'Look at the street'],
         ['list', 'All five waiting lamps are lit, so your family waited a long time.', 'The bus is still in the queue.', 'The clock tower is hidden by pollution.'],
         ['how', 'A photograph of this count is kept under the picture.'],
         ['btn', 'Change the street'],
       ],
-      note: 'The run plays by itself for about forty seconds. The people who got through walk to the foot of the bridge and gather round four signposts, one each for car, bus, bicycle and on foot, and each signpost shows how many people stand at it. The child therefore sees the size of each crowd and reads its number. The waiting lamps by the crossing light one by one while the family waits. A photograph of the crowds stays in the band for comparing later.',
+      note: 'The run plays by itself for about forty seconds. The people who got through walk to the foot of the bridge and gather round four signposts, one each for car, bus, bicycle and on foot, and each signpost shows how many people stand at it. The child therefore sees the size of each crowd and reads its number. The waiting lamps by the crossing light one by one while the family waits. A photograph of the crowds stays in the band for comparing later. In the picture each person stands for one person, and the numbers are samples.',
     },
     {
       title: 'The child drags strips into the six spaces',
       tag: 'The same place, with the street cleared',
       svg: s3,
-      cap: 'The child has laid a pavement on each side and two car lanes in the middle. The child is now dragging the bus lane into one of the two free spaces, which glow.',
+      img: 'concepts/city-streets/redesign-the-street/pictures/03.jpg',
+      cap: 'The child has laid a pavement on each side and two car lanes in the middle. The child is now dragging the bus lane into one of the two free spaces, which glow yellow. The strips that are still waiting lie rolled up at the foot of the bridge.',
       panel: [
         ['h', 'Build your street'],
         ['say', 'There are ten strips and the street has room for six. Which four will you leave out?'],
@@ -176,27 +179,29 @@ export default {
       title: 'The child runs their own street',
       tag: 'The same place, after the second run',
       svg: s4,
+      img: 'concepts/city-streets/redesign-the-street/pictures/04.jpg',
       cap: 'The bus has its own lane and a stop, and bicycles have theirs. The crowds at the four signposts are much bigger, only two waiting lamps are lit, and the clock tower is clear.',
       panel: [
         ['h', 'What happened'],
-        ['say', '66 people got through this time. 30 came by bus and 12 came by bicycle. The cars went a little slower than before. What changed?'],
-        ['cards', 1, ['The first street', '22 people got through. Your family waited for five lamps.'], ['Your street', '66 people got through. Your family waited for two lamps.']],
+        ['say', '33 people got through this time. 15 came by bus and 6 came by bicycle. The cars went a little slower than before. What changed?'],
+        ['cards', 1, ['The first street', '11 people got through. Your family waited for five lamps.'], ['Your street', '33 people got through. Your family waited for two lamps.']],
         ['p', 'A delivery van had nowhere to park, so it stopped in a car lane.'],
         ['btn', 'Ask Florence'],
         ['btn2', 'Change the street'],
       ],
-      note: 'The same lunchtime plays on the child\'s own street. The numbers shown here are for a sample street with two car lanes, a bus lane, a cycle lane and two pavements, and they would differ for another street. Three times as many people get through although the cars are a little slower, which is the point of the part. Because the sample child left out the parking, a delivery van stops in a car lane, so even this street has given something up. The child may change the street and run it as often as they like.',
+      note: 'The same lunchtime plays on the child\'s own street. The numbers shown here are for a sample street with two car lanes, a bus lane, a cycle lane and two pavements, and they would differ for another street. Three times as many people get through (33 against 11) although the cars are a little slower, which is the point of the part. Because the sample child left out the parking, a delivery van stops in a car lane, so even this street has given something up. The child may change the street and run it as often as they like.',
     },
     {
       title: 'The child asks Florence to arrange the street for a goal',
       tag: 'The same place, with the street Florence arranged',
       svg: s5,
+      img: 'concepts/city-streets/redesign-the-street/pictures/05.jpg',
       cap: 'Florence has arranged the street for the cleanest air, with a row of trees and only one car lane. The child has run it, and the crowds have gathered at the signposts again.',
       panel: [
         ['h', 'Ask Florence'],
         ['p', 'Florence, please arrange the street so that'],
         ['opts', 2, 'cars go fastest', 'the most people get through', 'the air stays cleanest'],
-        ['say', 'I arranged it for the cleanest air. 64 people got through, and only 6 of them came by car. The cars went slowest on this street.'],
+        ['say', 'I arranged it for the cleanest air. 32 people got through, and only 3 of them came by car. The cars went slowest on this street.'],
         ['how', 'You can ask again with other words, or change any strip yourself.'],
         ['btn', 'Keep a street'],
         ['btn2', 'Ask again'],
@@ -208,10 +213,11 @@ export default {
       title: 'The child keeps a street',
       tag: 'The same place, at the end of the part',
       svg: s6,
-      cap: 'The child has kept their own street and is placing the crossing near the bridge. The friend has stepped off the number 7 bus, and the family is about to cross to meet them.',
+      img: 'concepts/city-streets/redesign-the-street/pictures/06.jpg',
+      cap: 'The child has kept their own street and is placing the crossing near the bridge, and has chosen yellow for the bus shelter. The friend has stepped off the number 7 bus, and the family is about to cross to meet them.',
       panel: [
         ['h', 'Your Cross Street'],
-        ['cards', 1, ['The first street', '22 people got through.'], ['Your street', '66 people got through.'], ['The street for clean air', '64 people got through.']],
+        ['cards', 1, ['The first street', '11 people got through.'], ['Your street', '33 people got through.'], ['The street for clean air', '32 people got through.']],
         ['say', 'You chose your own street. Where should people cross it?'],
         ['how', 'Click the street to place the crossing, then choose a colour for the bus shelter.'],
         ['btn', 'Go on to the shuttle'],
