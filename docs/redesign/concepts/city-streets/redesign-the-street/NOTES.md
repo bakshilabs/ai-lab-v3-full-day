@@ -40,6 +40,14 @@ The district is used unchanged, with `crossStreet: false`. Three of its things a
 - One readable card, "The street before", replaces the stack of small cards.
 - Vehicles stop further back from the crossing, and the number 7 bus no longer creeps past the camera in the opening picture.
 
+## The repair pass (breakages only)
+
+- The band now holds its longest message and three buttons in one row at its fixed height.
+- Vehicles are in their lanes before the high picture begins, stop further back from the crossing, and wait there when the lunchtime is over.
+- `play.mjs` holds Florence half-way through laying her street, and holds the family in the middle of the child's crossing, so that each has a picture.
+- In the ending the camera stands nearer the crossing and turns with the family, so that they walk towards it.
+- The "Keep a street" cards are shorter and stay under the pills at the top.
+
 ## What is still weak
 
 - The ending was seen in two test pictures only. The friend was moved once more after the last of them, so that the family does not hide them, and that last move has not been seen. A street lamp or the bus shelter can still stand near the meeting.
