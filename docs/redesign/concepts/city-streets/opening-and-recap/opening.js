@@ -20,7 +20,7 @@ const view = (eye, at, fov, c) => lookFrom(s, L, eye, at, fov, c);
 
 // ---- the traffic: four moving lanes that meet at the crossroads -------------------------------------------------------------------------------
 // Each vehicle follows the one in front of it and stops at its stop line while its light is red. p is how far a vehicle has come along its lane.
-// E is Cross Street eastbound (the bus's lane), W is Cross Street westbound, N and S are the street to Studio Bay. The westbound lane also has a gate
+// E is Cross Street eastbound (the bus's lane), W is Cross Street westbound, N and S are School Street. The westbound lane also has a gate
 // before the bridge, where the queue for the bridge lets one car through at a time.
 const LANES = {
   E: { at: (p) => [-80 + p, -1.5], dir: 0, stop: 70.5, mark: 80, end: 150, every: 5.5, grp: 'EW' },
@@ -55,12 +55,12 @@ function stepSim(dt) { for (const l of Object.values(LANES)) { l.list.sort((a, b
     for (const v of [...l.list]) if (v.p > l.end && !v.bus) { v.g.removeFromParent(); l.list.splice(l.list.indexOf(v), 1); }
     if (l.spawning) { l.spawnT -= dt; const last = l.list[l.list.length - 1]; if (l.spawnT <= 0 && (!last || last.p > 8)) { addCar(l, 0, { v: 6 }); l.spawnT = l.every; } } } }
 // Beyond the crossroads the bus pulls in to the kerb and stops, so that the cars behind it can go on
-const BUSEND = 98.5; function stepBus(dt) { const E = LANES.E; if (!busV.free && busV.p > 84 && E.list.includes(busV)) { E.list.splice(E.list.indexOf(busV), 1); busV.free = true; } if (!busV.free) return;
-  busV.v = Math.min(busV.v + 5 * dt, busV.vmax, Math.max(0, (BUSEND - busV.p) * 2.4)); busV.p += busV.v * dt; const k = Math.max(0, Math.min(1, (busV.p - 84) / 9)); theBus.position.x = -80 + busV.p; theBus.position.z = -1.5 - 2.4 * k * k * (3 - 2 * k); }
+const BUSEND = 88.7; function stepBus(dt) { const E = LANES.E; if (!busV.free && busV.p > 83 && E.list.includes(busV)) { E.list.splice(E.list.indexOf(busV), 1); busV.free = true; } if (!busV.free) return;
+  busV.v = Math.min(busV.v + 5 * dt, busV.vmax, Math.max(0, (BUSEND - busV.p) * 2.4)); busV.p += busV.v * dt; const k = Math.max(0, Math.min(1, (busV.p - 83) / 5)); theBus.position.x = -80 + busV.p; theBus.position.z = -1.5 - 1.9 * k * k * (3 - 2 * k); }
 // the lights: which group is green ('EW', 'NS', 'WALK' or null for all red). The four posts of the district show it, and so does a sign over the crossroads
 const SIG = { EW: [0, 1], NS: [2, 3] }; let green = null;
 const turnPlate = plate(s, '', [0, 6.6, 0], 'on turn'); turnPlate.hide = true;
-const TURN = { EW: 'Green light: Cross Street', NS: 'Green light: the street to Studio Bay', WALK: 'Green light: people on foot', null: 'Red light for everyone' };
+const TURN = { EW: 'Green light: Cross Street', NS: 'Green light: School Street', WALK: 'Green light: people on foot', null: 'Red light for everyone' };
 function setLights(grp) { green = grp; for (const l of Object.values(LANES)) l.green = l.grp === grp; town.signals.forEach((q, i) => q.set(grp && SIG[grp] && SIG[grp].includes(i) ? 'green' : 'red')); turnPlate.el.textContent = TURN[grp]; walkSign(grp === 'WALK'); }
 
 // ---- parked cars and vans at the kerbs of Cross Street, and people on the pavements ------------------------------------------------------------
@@ -68,14 +68,14 @@ function setLights(grp) { green = grp; for (const l of Object.values(LANES)) l.g
 [[-47, -7.6, -36, -7.6, 0], [-20, -7.5, -34, -7.7, 1], [-48, 7.6, -37, 7.5, 2], [-40, 7.8, -52, 7.6, 3], [-53.5, -9.5, -45, -7.7, 4], [26, -5.6, 44, -5.6, 5], [34, 4.6, 14, 4.6, 6]].forEach(([x, z, x2, z2, i]) => walkers.add(person(g, x, z, 0, i + 2, { sad: true, bag: i % 2 ? '#7a5230' : undefined }), [[x, z], [x2, z2]], { loop: true, speed: 1.1 + (i % 3) * 0.25 }));
 
 // ---- the people who wait to cross Cross Street, on the corner beside the zebra crossing -----------------------------------------------------
-const crowd = { list: [], all: [], crossed: 0, n: 0 };
+const crowd = { list: [], all: [], crossed: 0, n: 0, gone: 0 };
 const slotAt = (i) => [-7.6 + (i % 4) * 0.95, 4.2 + Math.floor(i / 4) * 0.95];
 function addWaiter(walkIn) { const i = crowd.list.length, [x, z] = slotAt(i), n = crowd.n++, w = { n, arrived: !walkIn, going: false }; w.f = (n % 4 === 1 ? kid : person)(g, walkIn ? -9.2 : x, walkIn ? 9.8 : z, PI, n + 2, { sad: true, head: ((n * 5) % 7 - 3) * 0.2 });
   crowd.list.push(w); crowd.all.push(w); if (walkIn) walkers.add(w.f, [[-9.2, 9.8], [-8.6, 7.4], [x, z]], { speed: 2.0, done: () => { w.arrived = true; w.f.rotation.y = PI; } }); }
-function clearCrowd() { for (const w of crowd.all) w.f.removeFromParent(); walkers.list = walkers.list.filter((w) => !crowd.all.some((c) => c.f === w.f)); crowd.list = []; crowd.all = []; crowd.crossed = 0; crowd.n = 0; for (let i = 0; i < 4; i++) addWaiter(false); }
+function clearCrowd() { for (const w of crowd.all) w.f.removeFromParent(); walkers.list = walkers.list.filter((w) => !crowd.all.some((c) => c.f === w.f)); crowd.list = []; crowd.all = []; crowd.crossed = 0; crowd.n = 0; crowd.gone = 0; for (let i = 0; i < 4; i++) addWaiter(false); }
 // when the people on foot have the green light, everyone who waits sets off, one after another, and is glad
 function stepCrowd() { if (green === 'WALK') { let k = 0; for (const w of crowd.list) if (w.arrived && !w.going) { w.going = true; const { x, z } = w.f.position; w.f.removeFromParent(); w.f = (w.n % 4 === 1 ? kid : person)(g, x, z, PI, w.n + 2, { arms: w.n % 2 ? ['up', 'down'] : ['down', 'down'], step: 0.12 });
-        walkers.add(w.f, [[x, z], [x, -4.6], [-9.8, -6.9], [-24, -7.5]], { speed: 2.3, wait: k++ * 0.28, done: () => { w.f.visible = false; } }); } crowd.list = crowd.list.filter((w) => !w.going); }
+        const c = crowd.gone++; walkers.add(w.f, [[x, z], [x, -4.6], [-10.4 - (c % 4) * 1.0, -6.5 - Math.floor(c / 4) * 0.95]], { speed: 2.3, wait: k++ * 0.28, done: () => { w.f.rotation.y = 0.5; } }); } crowd.list = crowd.list.filter((w) => !w.going); }
   for (const w of crowd.all) if (w.going && !w.over && w.f.position.z < -3.3) { w.over = true; crowd.crossed++; beep(700 + (crowd.crossed % 4) * 60, 0.06, 'triangle', 0.03); } }
 // the sign for people on foot, on the corner by the clock tower: a standing figure for wait and a walking figure for go, with the word as well
 const walkBoard = board(g, -3.75, 3.1, -4.6, 1.5, 1.9, PI / 2, () => {}, 80); B(g, -3.9, -4.6, 0.22, 0.22, 0.2, 3.0, INK); B(g, -3.9, -4.6, 0.3, 1.7, 3.0, 2.1, INK);
@@ -101,7 +101,7 @@ const markPick = {}; for (const id of Object.keys(SPOT)) { const [x, y, z] = mar
 
 // ---- the signal box: the Goal frame with the rack of three goal cards beside it -----------------------------------------------------------------
 // The box stands on a piece of pavement built out into the parking lane, and is turned to face the family's seat, so that nothing stands in front of the frame or the cards.
-const BOX = { x: -12.3, z: 5.0, k: 0.9 }, SEATBOX = [-30.35, -3.1];
+const BOX = { x: -12.7, z: 4.75, k: 0.9 }, SEATBOX = [-30.35, -3.1];
 B(g, -12.3, 4.5, 6.2, 3.0, 0.1, 0.17, '#d2ccbd');
 const box = (() => { const p = group(g, BOX.x, 0.25, BOX.z), FR = -1.4, RK = 2.3; p.scale.setScalar(BOX.k); p.rotation.y = Math.atan2(SEATBOX[0] - BOX.x, SEATBOX[1] - BOX.z);
   B(p, 0, 0, 7.6, 1.9, 0, 0.5, '#8d95a8'); B(p, FR, 0, 4.6, 1.4, 0.5, 5.9, '#2b3a55'); B(p, FR, 0, 5.0, 1.6, 6.4, 0.3, TEAL);
@@ -160,22 +160,33 @@ const visitPlate = plate(s, '', [0, 0, 0], ''); visitPlate.hide = true; let acti
 // ---- the cameras ------------------------------------------------------------------------------------------------------------------------------
 // ride: while it is set, the camera is carried by the bus. Each entry is a place in the bus's own space (ahead, up, side); at may also be a fixed place in the world
 let ride = null, rideFrom = null, rideK = 1, rideSec = 1;
-const RIDE = { board: { eye: [-2.15, 5.6, -1.0], atW: [BD.x, 9.0, 0.9], fov: 50 }, box: { eye: [-2.15, 6.0, -1.6], atRel: [19.6, -1.15, 4.0], fov: 28 }, run: { eye: [-2.15, 6.0, -1.6], atRel: [19.75, -1.6, 3.13], fov: 37 }, faces: { eye: [11.4, 5.5, 1.5], at: [3.35, 4.25, 0], fov: 30 }, back: { eye: [12.2, 5.8, 2.0], at: [0, 4.2, -0.5], fov: 40 } };
+const RIDE = { board: { eye: [-2.15, 5.6, -1.0], atW: [BD.x, 9.0, 0.9], fov: 50 }, box: { eye: [-2.15, 6.0, -1.6], atRel: [19.6, -1.15, 4.0], fov: 28 }, choose: { eye: [-2.15, 6.0, -1.6], atRel: [19.6, -3.6, 4.0], fov: 37 }, run: { eye: [-2.15, 6.0, -1.6], atRel: [19.75, -1.6, 3.13], fov: 37 }, faces: { eye: [11.4, 5.5, 1.5], at: [3.35, 4.25, 0], fov: 30 }, back: { eye: [12.2, 5.8, 2.0], at: [0, 4.2, -0.5], fov: 40 } };
 // goes to another camera on the bus; with seconds, it turns there smoothly
 const setRide = (name, sec = 0) => { if (sec && ride) { rideFrom = { eye: [...s.eye], at: [...s.at], fov: s.fov }; rideK = 0; rideSec = sec; } else rideK = 1; ride = name; };
 function rideCam(dt) { if (!ride) return; const r = RIDE[ride], e = fromBus(theBus, ...r.eye); let a = r.atW ? r.atW : r.atRel ? [e[0] + r.atRel[0], e[1] + r.atRel[1], e[2] + r.atRel[2]] : fromBus(theBus, ...r.at), ee = e, f = r.fov;
   if (rideK < 1) { rideK = Math.min(1, rideK + dt / rideSec); const k = rideK * rideK * (3 - 2 * rideK), mix = (p, q) => p.map((v, i) => v + (q[i] - v) * k); ee = mix(rideFrom.eye, e); a = mix(rideFrom.at, a); f = rideFrom.fov + (f - rideFrom.fov) * k; }
   s.eye = ee; s.at = a; s.fov = f; s.sun.position.set(e[0] + 8 + L.sun[0], L.sun[1], L.sun[2]); s.sun.target.position.set(e[0] + 8, 0, 0); }
+// the tests are seen from one fixed place above the south-east corner of the crossroads: the crossing and the people who wait are in the middle, the bus comes up Cross Street on the left, and School Street runs across the front
+const CORNER = [16, 9.5, 11], camCorner = (low) => { ride = null; view(CORNER, low ? [-4, -2.6, -1] : [-4, 0.8, -1], 46, [-4, 0]); };
 const camBridge = () => { ride = null; view([-67, 9.2, 1.0], [-20, 6.6, -1.4], 50, [-34, 0]); };
 
 // ---- the band: the six places, and the counts of each test ------------------------------------------------------------------------------------
 function placesRow() { const row = el('div', 'places'); for (const id of Object.keys(PLACE)) { const c = el('span', `pl${G.seen.has(id) ? ' seen' : ''}${id === active ? ' now' : ''}`); c.append(pic(id, 62), el('b', '', PLACE[id]), el('i', '', G.seen.has(id) ? 'Seen' : 'Not yet')); row.append(c); } return row; }
 const minute = (m) => `8:0${m}`;
-const busWords = (r) => (r.busMin === null ? 'Still waiting at 8:05' : r.busMin <= 2 ? `Across at ${minute(r.busMin)}, on time` : `Across at ${minute(r.busMin)}, late`);
+const T_END = 25, MIN = 5, ARRIVE = [2.5, 5.5, 8.5, 11.5, 14.5, 17.5, 20];   // a test lasts 25 seconds, which is 8:00 to 8:05, and seven more people come to the crossing during it
+const busWords = (r) => (r.busMin === null ? (r.done ? 'Still waiting at 8:05' : 'Waiting') : r.busMin <= 2 ? `Across at ${minute(r.busMin)}, on time` : `Across at ${minute(r.busMin)}, late`);
 const dots = (n, cls) => `<span class="dots ${cls}">${'<i></i>'.repeat(Math.min(n, 14))}</span>`;
-function tally(live) { const t = el('div', 'tally'), rows = G.tried.map((id) => [id, id === (live && live.goal) ? live : G.results[id]]).filter(([, r]) => r);
-  t.innerHTML = `<div class="th"><span>Florence’s goal</span><span>Cars through</span><span>The bus (due by 8:02)</span><span>People on foot</span></div>` + rows.map(([id, r]) => `<div class="tr${live && id === live.goal ? ' now' : ''}"><b>${WORDS[id]}</b><span><em>${r.cars}</em> cars <span class="bar"><i style="width:${Math.min(100, r.cars * 2.5)}%"></i></span></span><span>${r.done || r.busMin !== null ? busWords(r) : 'Waiting'}</span><span><em>${r.crossed}</em> crossed ${dots(r.crossed, 'did')} <em>${r.waiting}</em> waiting ${dots(r.waiting, 'wait')}</span></div>`).join('');
-  if (live) { const c = el('div', 'clock', `<small>The time</small><b>${minute(live.min)}</b>`); const w = el('div', 'tallywrap'); w.append(c, t); return w; } return t; }
+const people = (n) => (n === 1 ? '1 person' : `${n} people`);
+// the small table for the band, while the child chooses the next goal
+function tally() { const t = el('div', 'tally'), rows = G.tried.map((id) => [id, G.results[id]]).filter(([, r]) => r);
+  t.innerHTML = `<div class="th"><span>Florence’s goal</span><span>Cars through</span><span>The bus (due by 8:02)</span><span>People on foot</span></div>` + rows.map(([id, r]) => `<div class="tr"><b>${WORDS[id]}</b><span><em>${r.cars}</em> cars</span><span>${busWords(r)}</span><span><em>${r.crossed}</em> crossed, <em>${r.waiting}</em> waiting</span></div>`).join(''); return t; }
+// the large counters for the band during a test: the time, the cars, the bus and the people on foot
+function liveBox(r) { const w = el('div', 'live'); w.innerHTML = `<div class="clock"><small>The time</small><b>${minute(r.min)}</b></div><div class="lv"><small>Cars through</small><b>${r.cars}</b></div><div class="lv wide"><small>The bus (due by 8:02)</small><b class="txt">${busWords(r)}</b></div><div class="lv wide"><small>People on foot</small><b class="txt">${r.crossed} crossed ${dots(r.crossed, 'did')}</b><b class="txt">${r.waiting} waiting ${dots(r.waiting, 'wait')}</b></div>`; return w; }
+// the three results side by side, over the bottom of the picture: one large card for each goal. choose: each card has a button that starts with that goal
+function resultCards(choose) { return ['cars', 'bus', 'crossing'].map((id) => { const r = G.results[id], head = `<h3 class="rh"><canvas data-pic="${id}" width="100" height="50"></canvas>${WORDS[id]}</h3>`, pick = choose ? `<button class="btn sun" data-goal="${id}">Start with this goal</button>` : '';
+    if (!r) return `<div class="card rc none">${head}<p>You have not tried this goal.</p>${pick}</div>`;
+    return `<div class="card rc">${head}<div class="rr"><span>Cars through</span><b>${r.cars}</b><span class="bar"><i style="width:${Math.min(100, r.cars * 2)}%"></i></span></div><div class="rr"><span>The bus, due by 8:02</span><b class="txt">${busWords(r)}</b></div><div class="rr"><span>People on foot</span><b class="txt">${r.crossed} crossed ${dots(r.crossed, 'did')}</b><b class="txt">${r.waiting} still waiting ${dots(r.waiting, 'wait')}</b></div>${pick}</div>`; }).join(''); }
+function showCards(choose) { const o = $('over'); o.innerHTML = resultCards(choose); o.querySelectorAll('canvas[data-pic]').forEach((c) => { const k = c.getContext('2d'); PIC[c.dataset.pic](k); }); o.querySelectorAll('[data-goal]').forEach((b) => { b.onclick = () => { if (busy) return; pickCard(b.dataset.goal); finish(); }; }); }
 
 // ---- the steps ------------------------------------------------------------------------------------------------------------------------------
 // 1. the view from the bridge
@@ -199,48 +210,51 @@ async function toBox() { if (busy) return; busy = true; beep(440, 0.12); G.step 
 function stepBox(first) { G.step = 'box'; ride = 'box'; turnPlate.hide = true; box.p.visible = true; box.set(null); box.ask(false); box.lamp('red'); family(theBus, { heads: [-0.7, -0.6, -0.9], arms: [['down', 'down'], ['down', 'up'], ['down', 'down']], sad: [true, false, true] });
   ui({ step: first ? 'Florence offers to help' : 'It is 8:00 again', say: first ? ['I can change the traffic lights at the crossroads. What should I aim for?', 'The Goal frame is empty, so I am waiting. Click a goal card to put it in the frame.'] : ['It is 8:00 again, and the street is just as it was.', 'Give me a different goal. Click a goal card.'], tray: G.tried.length ? [tally()] : [] }); }
 function pickCard(id) { if (busy) return; beep(620, 0.1); box.set(id); box.ask(false);
-  if (G.step === 'choose') ui({ step: 'Which goal should Florence start with?', say: [`You have chosen: ${WORDS[id]}.`, 'You can change it now, and you can change it later.'], tray: [tally(), btn('Start with this goal', 'sun', finish)] });
+  if (G.step === 'choose') ui({ step: 'Which goal should Florence start with?', say: [`You have chosen: ${WORDS[id]}.`, 'You can change it now, and you can change it later.'], tray: [btn('Start with this goal', 'sun', finish)], over: null });
   else ui({ step: 'Give Florence a goal', say: [`My goal is: ${WORDS[id]}.`, 'Press “Try it”, and I will run the lights from 8:00 to 8:05.'], tray: [...(G.tried.length ? [tally()] : []), btn('Try it', 'sun big', () => runGoal(id))] }); }
-// 4 and 5. Florence runs the lights for the goal from 8:00 to 8:05 (twenty seconds), and the counts fill up
+// 4 and 5. Florence runs the lights for the goal from 8:00 to 8:05 (twenty-five seconds), and the counts fill up. The whole test is seen from one place above the corner.
 // each plan is a list of [second it starts, who has the green light]
-const PLAN = { cars: [[0, 'NS'], [7.5, 'EW'], [10.4, 'NS']], bus: [[0, 'EW'], [9, 'NS'], [14.5, 'EW']], crossing: [[0, 'WALK'], [6, 'NS'], [10, 'EW'], [15.6, 'WALK']] };
-const DOING = { cars: 'I am giving the longest green lights to the street with the most cars.', bus: 'I am giving the bus a green light first.', crossing: 'I am giving people on foot a green light whenever they are waiting.' };
-let test = null;
+const PLAN = { cars: [[0, 'NS'], [9.5, 'EW'], [13, 'NS']], bus: [[0, 'EW'], [11, 'NS'], [18, 'EW']], crossing: [[0, 'WALK'], [7, 'NS'], [12, 'EW'], [19, 'WALK']] };
+const DOING = { cars: ['I am giving the longest green lights to School Street, because it has the most cars.', 'Look at the cars, the bus and the people who wait to cross.'], bus: ['I am giving the bus on Cross Street a green light first.', 'Look at the cars, the bus and the people who wait to cross.'], crossing: ['I am giving people on foot a green light whenever they are waiting.', 'Look at the cars, the bus and the people who wait to cross.'] };
+const CHEER = { arms: [['up', 'up'], ['up', 'up'], ['up', 'up']], glad: true }, GLUM = { arms: [['down', 'down'], ['ears', 'ears'], ['down', 'down']], sad: true };
+let test = null, paused = false; const holds = [];
+const countFoot = (r) => { r.crossed = crowd.all.filter((w) => w.going).length; r.waiting = crowd.all.length - r.crossed; };
 async function runGoal(goal) { if (busy) return; busy = true; chime(); if (!G.tried.includes(goal)) G.tried.push(goal); G.step = 'run';
-  await cut(() => { resetStreet('junction'); clearCrowd(); LANES.W.gateT = 0; LANES.W.gateEvery = 1.5; town.setClock(8, 0); ride = 'box'; box.lamp('green'); turnPlate.hide = false; family(theBus, { heads: [-0.3, 0, -0.5], arms: [['down', 'down'], ['down', 'up'], ['down', 'down']] }); }); setRide('run', 1.4);
-  test = { goal, t: 0, phase: -1, gap: 0, min: 0, cars: 0, crossed: 0, waiting: 4, busMin: null, arrive: 2.2, shown: '' }; onPass = (v) => { if (v.bus) { test.busMin = Math.min(5, Math.floor(test.t / 4)); chime(); } else test.cars++; };
-  ui({ step: `Florence’s goal: ${WORDS[goal]}`, say: [DOING[goal]], tray: [tally(test)] }); await waits.until(() => test.t >= 20);
-  const r = { goal, cars: test.cars, crossed: crowd.crossed, waiting: crowd.list.length, busMin: test.busMin, done: true }; G.results[goal] = r; test = null; onPass = () => {}; setLights(null); turnPlate.hide = true; box.lamp('red'); for (const l of Object.values(LANES)) l.spawning = false;
-  // the family's faces
-  const late = r.busMin === null || r.busMin > 2; await cut(() => { family(theBus, goal === 'cars' ? { arms: [['down', 'down'], ['ears', 'ears'], ['down', 'down']], sad: true } : !late ? { arms: [['up', 'up'], ['up', 'up'], ['up', 'up']], glad: true } : { arms: [['down', 'down'], ['up', 'down'], ['down', 'down']], sad: [true, false, true], heads: [0.3, 0, -0.3] });
-    ride = 'faces'; });
-  const cross = r.crossed ? `${r.crossed} people crossed on foot` : 'nobody could cross on foot', wait = r.waiting ? `, and ${r.waiting} were still waiting` : '', busS = r.busMin === null ? 'The bus was still waiting at 8:05.' : `The bus got across at ${minute(r.busMin)}, ${r.busMin <= 2 ? 'on time' : 'late'}.`;
-  const say = { cars: [`I gave the longest green lights to the street with the most cars. ${r.cars} cars got through.`, `${busS} On the crossing, ${cross}${wait}.`], bus: [`I gave the bus a green light first. ${busS}`, `${r.cars} cars got through. On the crossing, ${cross}${wait}.`], crossing: [`I gave people on foot a green light whenever they were waiting. On the crossing, ${cross}${wait}.`, `${r.cars} cars got through. ${busS}`] }[goal];
-  const left = ['cars', 'bus', 'crossing'].filter((id) => !G.tried.includes(id)), tray = [tally()];
+  await cut(() => { resetStreet('junction'); clearCrowd(); LANES.W.gateT = 0; LANES.W.gateEvery = 1.5; town.setClock(8, 0); box.set(goal); box.lamp('green'); camCorner(false); turnPlate.hide = false; family(theBus);
+    test = { goal, t: 0, phase: -1, gap: 0, min: 0, cars: 0, crossed: 0, waiting: 4, busMin: null, ai: 0, shown: '' }; ui({ step: `Florence’s goal: ${WORDS[goal]}`, say: DOING[goal], tray: [liveBox(test)] }); });
+  onPass = (v) => { if (v.bus) { test.busMin = Math.min(5, Math.floor(test.t / MIN)); chime(); family(theBus, test.busMin <= 2 ? CHEER : { arms: [['down', 'down'], ['up', 'down'], ['down', 'down']] }); } else test.cars++; };
+  await waits.until(() => test.t >= T_END);
+  const r = { goal, cars: test.cars, busMin: test.busMin, done: true }; countFoot(r); G.results[goal] = r; test = null; onPass = () => {}; setLights(null); turnPlate.hide = true; box.lamp('red'); for (const l of Object.values(LANES)) l.spawning = false;
+  if (r.busMin === null) family(theBus, GLUM); if (r.busMin !== null && r.busMin <= 2) jingle(); else chime();
+  // the street stays in view as the test left it, and the three results stand side by side over the bottom of the picture
+  const cross = r.crossed ? `${people(r.crossed)} crossed on foot` : 'nobody could cross on foot', wait = r.waiting ? `, and ${people(r.waiting)} ${r.waiting === 1 ? 'was' : 'were'} still waiting` : '', busS = r.busMin === null ? 'The bus was still waiting at 8:05.' : `The bus got across at ${minute(r.busMin)}, ${r.busMin <= 2 ? 'on time' : 'late'}.`;
+  const say = { cars: [`I gave the longest green lights to School Street, which has the most cars. ${r.cars} cars got through.`, `${busS} On the crossing, ${cross}${wait}.`], bus: [`I gave the bus a green light first. ${busS}`, `${r.cars} cars got through. On the crossing, ${cross}${wait}.`], crossing: [`I gave people on foot a green light whenever they were waiting. On the crossing, ${cross}${wait}.`, `${r.cars} cars got through. ${busS}`] }[goal];
+  const left = ['cars', 'bus', 'crossing'].filter((id) => !G.tried.includes(id)), tray = [];
   if (G.tried.length < 2) tray.push(btn('Try another goal', 'sun', again)); else { if (left.length) tray.push(btn('Try the last goal', '', again)); tray.push(btn('Go on', 'sun', toChoose)); }
-  G.step = 'result'; ui({ step: 'Here is who got through', say, tray }); busy = false; }
-async function again() { if (busy) return; busy = true; beep(420, 0.1); await cut(() => { resetStreet('junction'); clearCrowd(); town.setClock(8, 0); stepBox(false); }); busy = false; }
-// 6. Florence asks which goal is right for everyone, and the child chooses the goal she starts with
-async function toChoose() { if (busy) return; busy = true; beep(440, 0.12); await cut(() => { resetStreet('junction'); clearCrowd(); town.setClock(8, 0); G.step = 'choose'; ride = 'box'; box.p.visible = true; box.set(null); box.ask(true); box.lamp('red'); family(theBus, { heads: [-0.9, 0.5, -0.6], arms: [['down', 'down'], ['down', 'up'], ['down', 'down']] });
-    ui({ step: 'Which goal should Florence start with?', say: ['I did what you asked each time, and each goal made a different street. Which goal is right for the whole district?', 'Choose the goal I should start with. Click a goal card.'], tray: [tally()] }); }); busy = false; }
-async function finish() { if (busy || !box.id) return; busy = true; G.goal = box.id; writeRecord({ goal: G.goal }); jingle(); G.step = 'end'; box.lamp('amber'); tellParent('end', 'opening');
+  const a0 = [...s.at]; glideTo = (dt) => { a0.k = Math.min(1, (a0.k || 0) + dt / 1.2); const e = a0.k * a0.k * (3 - 2 * a0.k); s.at = [a0[0], a0[1] + (-2.6 - a0[1]) * e, a0[2]]; if (a0.k >= 1) glideTo = null; };
+  G.step = 'result'; ui({ step: 'Here is who got through', say, tray }); showCards(false); busy = false; }
+async function again() { if (busy) return; busy = true; beep(420, 0.1); await cut(() => { glideTo = null; resetStreet('junction'); clearCrowd(); town.setClock(8, 0); stepBox(false); }); busy = false; }
+// 6. Florence asks which goal is right for everyone, and the child chooses the goal she starts with: from the three result cards, or from the rack beside the frame
+async function toChoose() { if (busy) return; busy = true; beep(440, 0.12); await cut(() => { glideTo = null; resetStreet('junction'); clearCrowd(); town.setClock(8, 0); G.step = 'choose'; ride = 'choose'; box.p.visible = true; box.set(null); box.ask(true); box.lamp('red'); family(theBus, { heads: [-0.9, 0.5, -0.6], arms: [['down', 'down'], ['down', 'up'], ['down', 'down']] });
+    ui({ step: 'Which goal should Florence start with?', say: ['I did what you asked each time, and each goal made a different street. Which goal is right for the whole district?', 'Choose the goal I should start with. You can change it later.'], tray: [] }); showCards(true); }); busy = false; }
+async function finish() { if (busy || !box.id) return; busy = true; G.goal = box.id; writeRecord({ goal: G.goal }); jingle(); G.step = 'end'; box.lamp('amber'); ride = 'box'; tellParent('end', 'opening');
   ui({ step: 'Find out what people need', say: [`I will start with your goal: ${WORDS[G.goal]}.`, 'Now let us find out what the people of the district need.'], tray: [btn('Go on to Traffic Detective', 'sun', () => { tellParent('next', 'opening'); if (window.parent === window) ui({ step: 'The end of the opening', say: ['This is the end of the opening. The next part of City Streets is Traffic Detective.'], tray: [btn('Play again', '', () => location.reload())] }); }), btn('Play again', '', () => location.reload())] }); busy = false; }
 
 // ---- every picture ------------------------------------------------------------------------------------------------------------------------------
 let lastT = 0, blink = 0;
-s.tick = (t) => { const real = Math.min(1.5, lastT ? t - lastT : 0) * SPEED; lastT = t; let left = real; while (left > 0) { const dt = Math.min(0.05, left); left -= dt; stepSim(dt); stepBus(dt); if (test && test.t < 20) stepTest(dt); walkers.tick(t, dt); } stepCrowd();
+s.tick = (t) => { const real = Math.min(0.4, lastT ? t - lastT : 0) * SPEED; lastT = t; let left = paused ? 0 : real; while (left > 0) { const dt = Math.min(0.05, left); left -= dt; stepSim(dt); stepBus(dt); if (test && test.t < T_END) stepTest(dt); walkers.tick(t, dt); stepCrowd(); if (test && holds.length && test.t >= holds[0]) { holds.shift(); paused = true; break; } }
   if (glideTo) glideTo(real); rideCam(real); if (active && VISIT[active].cars) VISIT[active].cars.tick(t * SPEED); blink = Math.floor(t * 2.5) % 2; for (const m of ambLights) m.visible = !!blink;
   const h = cur === s && hover ? hover.id : null; if (G.step === 'board' && h !== boardHover && (SPOT[h] || boardHover)) { boardHover = SPOT[h] ? h : null; mapMesh.paint(mapDraw); } box.hover(WORDS[h] && (G.step === 'box' || G.step === 'choose') ? h : null);
-  if (test && busV.free && !test.turned && busV.v < 0.3 && busV.p > BUSEND - 1) { test.turned = true; const ok = test.busMin !== null && test.busMin <= 2; cut(() => { ride = 'back'; turnPlate.hide = true; family(theBus, ok ? { arms: [['up', 'up'], ['up', 'up'], ['up', 'up']], glad: true } : { arms: [['down', 'down'], ['up', 'down'], ['down', 'down']], sad: [true, false, true] }); }); if (ok) jingle(); }
-  if (test) { test.waiting = crowd.list.length; test.crossed = crowd.crossed; const sig = `${test.min}|${test.cars}|${test.crossed}|${test.waiting}|${test.busMin}`; if (sig !== test.shown) { test.shown = sig; $('tray').replaceChildren(tally(test)); } } waits.tick(); };
-// one step of a test: the plan says who has the green light; there is a short all-red gap at each change; people keep arriving at the crossing; the clock moves on one minute every four seconds
+  if (test) { countFoot(test); const sig = `${test.min}|${test.cars}|${test.crossed}|${test.waiting}|${test.busMin}`; if (sig !== test.shown) { test.shown = sig; $('tray').replaceChildren(liveBox(test)); } } waits.tick(); };
+// one step of a test: the plan says who has the green light; there is a short all-red gap at each change; seven more people come to the crossing at fixed times; the clock moves on one minute every five seconds
 function stepTest(dt) { test.t += dt; const plan = PLAN[test.goal]; let i = 0; while (i + 1 < plan.length && plan[i + 1][0] <= test.t) i++;
   if (i !== test.phase) { test.phase = i; test.gap = i ? 0.9 : 0.2; setLights(null); } else if (test.gap > 0) { test.gap -= dt; if (test.gap <= 0) { setLights(plan[i][1]); beep(plan[i][1] === 'WALK' ? 880 : 520, 0.1); } }
-  test.arrive -= dt; if (test.arrive <= 0 && crowd.list.length < 12) { addWaiter(true); test.arrive = 2.6; }
-  const m = Math.min(5, Math.floor(test.t / 4)); if (m !== test.min) { test.min = m; town.setClock(8, m); } }
+  while (test.ai < ARRIVE.length && test.t >= ARRIVE[test.ai]) { addWaiter(true); test.ai++; }
+  const m = Math.min(5, Math.floor(test.t / MIN)); if (m !== test.min) { test.min = m; town.setClock(8, m); } }
 
 // what the script that plays the part needs: the state, and where the things to click are in the world
-window.part = { G, s, lanes: LANES, crowd, get busy() { return busy; }, get test() { return test; }, spot: (name, id) => (name === 'marker' ? markAt(id) : box.cardAt(id)) }; window.partProject = project;
+// hold(times) stops a test at each of those seconds until release() is called, so that the recording script can take its picture
+window.part = { G, s, lanes: LANES, crowd, get busy() { return busy; }, get test() { return test; }, get paused() { return paused; }, hold: (times) => { holds.length = 0; holds.push(...times); }, release: () => { paused = false; }, spot: (name, id) => (name === 'marker' ? markAt(id) : box.cardAt(id)) }; window.partProject = project;
 async function go() { try { await document.fonts.load('800 20px Nunito'); } catch (e) { /* the boards still draw with the next font in the list */ } mapMesh.paint(mapDraw); box.paint(); walkSign(false);
   camBridge(); setScene(s); stepBridge(); start();
   const j = QS.get('jump'); if (j) { busV.hold = false; resetStreet('junction'); if (j.startsWith('visit-')) { resetStreet('arrive'); busV.hold = false; busV.p = 42.5; boardG.visible = true; G.step = 'board'; visit(j.slice(6)); } else if (j === 'creep') { resetStreet('arrive'); busV.p = 42.5; busV.hold = false; LANES.E.spawning = true; boardG.visible = true; ride = 'board'; G.step = 'board'; toBox(); } else if (j === 'board') { resetStreet('arrive'); busV.p = 42.5; busV.hold = false; boardG.visible = true; stepBoard(); } else if (j === 'box') { stepBox(true); if (QS.get('card')) pickCard(QS.get('card')); } else if (j === 'choose') { G.tried = ['cars', 'bus']; toChoose(); } else if (j.startsWith('run-')) { G.step = 'box'; runGoal(j.slice(4)); } } }
