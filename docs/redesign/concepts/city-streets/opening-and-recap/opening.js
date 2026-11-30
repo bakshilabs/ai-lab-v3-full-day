@@ -59,7 +59,7 @@ const BUSEND = 88.7; function stepBus(dt) { const E = LANES.E; if (!busV.free &&
   busV.v = Math.min(busV.v + 5 * dt, busV.vmax, Math.max(0, (BUSEND - busV.p) * 2.4)); busV.p += busV.v * dt; const k = Math.max(0, Math.min(1, (busV.p - 83) / 5)); theBus.position.x = -80 + busV.p; theBus.position.z = -1.5 - 1.9 * k * k * (3 - 2 * k); }
 // the lights: which group is green ('EW', 'NS', 'WALK' or null for all red). The four posts of the district show it, and so does a sign over the crossroads
 const SIG = { EW: [0, 1], NS: [2, 3] }; let green = null;
-const turnPlate = plate(s, '', [0, 6.6, 0], 'on turn'); turnPlate.hide = true;
+const turnPlate = plate(s, '', [5, 4.6, -8], 'on turn');   // to the right of the clock tower, clear of the two signs that count the people turnPlate.hide = true;
 const TURN = { EW: 'Green light: Cross Street', NS: 'Green light: School Street', WALK: 'Green light: people on foot', null: 'Red light for everyone' };
 function setLights(grp) { green = grp; for (const l of Object.values(LANES)) l.green = l.grp === grp; town.signals.forEach((q, i) => q.set(grp && SIG[grp] && SIG[grp].includes(i) ? 'green' : 'red')); turnPlate.el.textContent = TURN[grp]; walkSign(grp === 'WALK'); }
 
@@ -163,7 +163,7 @@ const visitPlate = plate(s, '', [0, 0, 0], ''); visitPlate.hide = true; let acti
 // ---- the cameras ------------------------------------------------------------------------------------------------------------------------------
 // ride: while it is set, the camera is carried by the bus. Each entry is a place in the bus's own space (ahead, up, side); at may also be a fixed place in the world
 let ride = null, rideFrom = null, rideK = 1, rideSec = 1;
-const RIDE = { board: { eye: [-2.15, 5.6, -1.0], atW: [BD.x, 9.0, 0.9], fov: 50 }, box: { eye: [-2.15, 6.0, -1.6], atRel: [19.6, -1.15, 4.0], fov: 28 }, choose: { eye: [-2.15, 6.0, -1.6], atRel: [19.6, -3.7, 4.0], fov: 36 }, run: { eye: [-2.15, 6.0, -1.6], atRel: [19.75, -1.6, 3.13], fov: 37 }, faces: { eye: [11.4, 5.5, 1.5], at: [3.35, 4.25, 0], fov: 30 }, back: { eye: [12.2, 5.8, 2.0], at: [0, 4.2, -0.5], fov: 40 } };
+const RIDE = { board: { eye: [-2.15, 5.6, -1.0], atW: [BD.x, 9.0, 0.9], fov: 50 }, box: { eye: [-2.15, 6.3, -1.6], atRel: [19.6, -1.45, 4.0], fov: 28 }, choose: { eye: [-2.15, 6.3, -1.6], atRel: [19.6, -4.0, 4.0], fov: 36 }, run: { eye: [-2.15, 6.0, -1.6], atRel: [19.75, -1.6, 3.13], fov: 37 }, faces: { eye: [11.4, 5.5, 1.5], at: [3.35, 4.25, 0], fov: 30 }, back: { eye: [12.2, 5.8, 2.0], at: [0, 4.2, -0.5], fov: 40 } };
 // goes to another camera on the bus; with seconds, it turns there smoothly
 const setRide = (name, sec = 0) => { if (sec && ride) { rideFrom = { eye: [...s.eye], at: [...s.at], fov: s.fov }; rideK = 0; rideSec = sec; } else rideK = 1; ride = name; };
 function rideCam(dt) { if (!ride) return; const r = RIDE[ride], e = fromBus(theBus, ...r.eye); let a = r.atW ? r.atW : r.atRel ? [e[0] + r.atRel[0], e[1] + r.atRel[1], e[2] + r.atRel[2]] : fromBus(theBus, ...r.at), ee = e, f = r.fov;
