@@ -16,7 +16,7 @@ const POSE = {
   3: { hour: 9, light: 'day', ...HIGH },
   4: { hour: 9, light: 'day', eye: [33.5, 2.3, -18.6], at: [8, 2.1, -26], fov: 54, centre: [12, -24], half: 44 },
   5: { hour: 9, light: 'day', ...HIGH },
-  6: { hour: 9, light: 'day', eye: [57, 50, 84], at: [56, 0, 21], fov: 40, centre: [55, 20], half: 70 },
+  6: { hour: 9, light: 'day', eye: [53, 50, 84], at: [52, 0, 21], fov: 40, centre: [52, 20], half: 70 },
   7: { hour: 9, light: 'day', ...HIGH },
 }[N];
 const LIGHT = {
@@ -63,7 +63,7 @@ for (let z = -200; z < 200; z += 14) blk(g, -98 + (hash(z, 2) - 0.5) * 8, z, 3.5
 road(-4, 0, 186, 9); paving(-4, -6, 186, 3); paving(-4, 6, 186, 3);                                     // Cross Street, from the bridge to the east end
 B(g, -98, 0, 20, 9.4, 0.1, 0.5, '#b9aa95'); for (const sz of [-5, 5]) { B(g, -98, sz, 20, 0.5, 0.6, 1.2, '#e9dfcd'); for (let k = -2; k <= 2; k++) B(g, -98 + k * 4.4, sz, 0.8, 0.8, 0.1, 2.2, '#cbb99e'); }   // the bridge
 road(-112, 0, 12, 9); road(0, -2, 5, 104); for (const sx of [-3.5, 3.5]) { paving(sx, -30, 2, 45); paving(sx, 27.5, 2, 40); }   // the narrow street that crosses it
-road(34, -29, 4, 49); road(42, -51.5, 20, 4); road(40, 24, 4, 39); road(64, 42, 52, 4); road(-31, 19, 62, 4);   // to the hospital, to the far homes, and the busy road by the park
+road(34, -29, 4, 49); road(42, -51.5, 20, 4); road(40, 24, 4, 39); road(58, 42, 40, 4); road(-31, 19, 62, 4);   // to the hospital, to the far homes, and the busy road by the park
 for (let x = -84; x < 86; x += 6) if (Math.abs(x) > 4) blk(g, x, 0, 2.6, 0.22, 0.1, 0.03, '#fff', { shadow: false, mat: FLAT('#f4f1e6') });
 for (let k = 0; k < 6; k++) blk(g, -1.9 + k * 0.76, -25.5, 0.44, 3, 0.1, 0.03, '#fff', { shadow: false, mat: FLAT('#fffdf4') });   // the zebra crossing to the school
 // the bus route that the child made, painted on the road: along Cross Street and up to the school
@@ -94,8 +94,8 @@ function home(x, z, i, y = 0) { const p = group(g, x, y, z); texBox(p, 0, 0, 5, 
   B(p, -1.1, 3.02, 1.2, 0.12, 0, 2.2, DOORS[i % 6]); blk(p, 1.1, 3.02, 1.5, 0.1, 1.1, 1.3, '#fff', { shadow: false, mat: dawn ? GLOW('#ffd98a', 1.6) : M('#bfe6ff') }); B(p, -1.1, 3.6, 1.8, 1, 0, 0.2, '#cfc6b6'); return p; }
 for (const z of [-26, -38, 26, 38]) for (let k = 0; k < 5; k++) home(-84 + k * 5.2, z, k + (z > 0 ? 3 : 0));
 for (const z of [-21, 31]) paving(-73.6, z, 28, 2.4);
-for (let k = 0; k < 5; k++) home(60 + k * 5.6, 34.5, k + 1); paving(71.2, 38.9, 30, 1.8);
-for (const [x, z] of [[-90, -32], [-54, -30], [-90, 32], [-54, 34], [56, 30], [90, 34], [52, 48], [70, 49], [88, 48], [-66, -44], [-76, 46]]) tree(x, z, 1.3);
+for (let k = 0; k < 5; k++) home(52 + k * 5.6, 34.5, k + 1); paving(63.2, 38.9, 30, 1.8);
+for (const [x, z] of [[-90, -32], [-54, -30], [-90, 32], [-54, 34], [80, 33], [50, 49], [64, 49.5], [78, 48], [-66, -44], [-76, 46]]) tree(x, z, 1.3);
 
 // ---- the school, one block north of the crossroads ---------------------------------------------------------------------------------------
 paving(18.5, -24.6, 27, 8.4); paving(6.5, -25.5, 4, 3);
@@ -151,7 +151,7 @@ if (running) {                                                                  
   monday(); let k = 0; const walk = (x, z) => peep(x + (hash(k, 1) - 0.5) * 1.2, z + (hash(k++, 2) - 0.5) * 1.2);
   for (let x = -84; x < 86; x += 3.7) { if (Math.abs(x) > 5) { if (hash(x, 1) > 0.25) walk(x, -6.2); if (hash(x, 2) > 0.35) walk(x, 6.2); } }
   for (let z = -46; z < 44; z += 3.4) if (Math.abs(z) > 9) { if (hash(z, 3) > 0.3) walk(3.5, z); if (hash(z, 4) > 0.5) walk(-3.5, z); }
-  for (const z of [-21, 31]) for (let x = -86; x < -60; x += 3) if (hash(x, z) > 0.4) walk(x, z); for (let x = 60; x < 84; x += 4.5) walk(x, 39); for (let x = 14; x < 28; x += 3.2) walk(x, -24.5);
+  for (const z of [-21, 31]) for (let x = -86; x < -60; x += 3) if (hash(x, z) > 0.4) walk(x, z); for (let x = 52; x < 76; x += 4.5) walk(x, 39); for (let x = 14; x < 28; x += 3.2) walk(x, -24.5);
   for (const [x, z] of [[52, 12], [57, 15], [63, 11], [70, 14], [-20, 30], [-28, 40], [-12, 27], [36.2, 20], [36.4, 30], [36.3, -16], [43.6, 12]]) walk(x, z);
   for (const [x, z, a] of [[-44, 3.6, true], [-12, -3.6, true], [48, 3.4, true], [1.5, 24, false], [1.4, -42, false], [40.6, 16, false]]) cyclist(x, z, a);
   // the family, each with a flag and a yellow place to click
@@ -162,18 +162,18 @@ if (running) {                                                                  
 if (N === 3 || N === 5 || N === 6 || N === 7) {                                                         // nine o'clock: everything has stopped
   monday(); rowOf(SCHOOL_X, SCHOOL_Z, 0.22, second ? 9 : 8); rowOf(HOSP_X, HOSP_Z, HOSP_Y, 8); rowOf(50.2, 11.2, 0.22, second ? 7 : 8); rowOf(50.2, 14.6, 0.22, second ? 7 : 8);
   for (const [x, z] of [[9, -6.2], [16, -6.3], [22, -6.1], [3.6, -9.5]]) peep(x, z); if (second) for (const [x, z] of [[40, 6.3], [44, 6.2], [48, 6.4], [31, -6.2]]) peep(x, z);   // people who are late and still on their way
-  if (!second) for (let k = 0; k < 5; k++) { peep(58.8 + k * 5.6, 38.9); if (k % 2 === 0) peep(60.4 + k * 5.6, 39.1); }                                                              // people at the far homes who never left
+  if (!second) for (let k = 0; k < 5; k++) { peep(50.8 + k * 5.6, 38.9); if (k % 2 === 0) peep(52.4 + k * 5.6, 39.1); }                                                              // people at the far homes who never left
   for (const [x, z] of [[33.2, -6.6], [35, -6.9], [36.4, -6.5]]) peep(x, z);                                                                                                         // people waiting to cross to the hospital road
   sign('9 o\'clock', [-7.6, 31.5, -10.6], 'on');
 }
-if (N === 3) { spot(SCHOOL_X + 9, SCHOOL_Z, 22, 4.2, 0.24); spot(HOSP_X + 9, HOSP_Z, 22, 4.2, HOSP_Y + 0.02); spot(23, 6.2, 36, 2.6, 0.24); spot(71.2, 38.9, 29, 2.4, 0.24);
-  sign('The school', [19, 5, -23.4]); sign('The hospital', [63, 9, -49.4]); sign('Cross Street', [23, 6, 6.2]); sign('The far homes', [71, 6, 38.9]); }
+if (N === 3) { spot(SCHOOL_X + 9, SCHOOL_Z, 22, 4.2, 0.24); spot(HOSP_X + 9, HOSP_Z, 22, 4.2, HOSP_Y + 0.02); spot(23, 6.2, 36, 2.6, 0.24); spot(63.2, 38.9, 29, 2.4, 0.24);
+  sign('The school', [20, 13, -36]); sign('The hospital', [84, 5, -47]); sign('Cross Street', [23, 3, 9.5]); sign('The far homes', [63, 10, 33]); }
 if (N === 6) {                                                                                           // three places for the new bus stop
-  for (let z = 2; z < 41; z += 2.6) line(39.1, z, 0.45, 1.5); for (let x = 39.6; x < 56; x += 2.6) line(x, 41.1, 1.5, 0.45);
-  spot(44.4, 13, 4.6, 4.6); spot(44.4, 28, 4.6, 4.6); spot(57, 39.2, 5.4, 3.2, 0.26); shelter(57, 38.8, 0.22);
-  sign('Here?', [44.4, 3.6, 13], 'on'); sign('Here?', [44.4, 3.6, 28], 'on'); sign('New bus stop', [57, 6.4, 39.2], 'tap');
+  for (let z = 2; z < 41; z += 2.6) line(39.1, z, 0.45, 1.5); for (let x = 39.6; x < 47; x += 2.6) line(x, 41.1, 1.5, 0.45);
+  spot(44.4, 13, 4.6, 4.6); spot(44.4, 28, 4.6, 4.6); spot(46.6, 38.6, 5, 3.6, 0.12); shelter(46.6, 38.4, 0);
+  sign('Here?', [44.4, 3.6, 13], 'on'); sign('Here?', [44.4, 3.6, 28], 'on'); sign('New bus stop', [46.6, 6.4, 38.6], 'tap');
 }
-if (second) { line(39.1, 21.5, 0.45, 40); line(48, 41.1, 18, 0.45); shelter(57, 38.8, 0.22); bus(63, 42.9, 2); sign('New bus stop', [57, 6.4, 39.2], 'on'); }
+if (second) { line(39.1, 21.5, 0.45, 40); line(43, 41.1, 8, 0.45); shelter(46.6, 38.4, 0); bus(51, 42.9, 2); sign('New bus stop', [46.6, 7, 38.6], 'on'); }
 
 if (N === 4) {                                                                                           // at eye level in front of the school
   const kids = [[SHIRTS[0], 0, 0.86], [SHIRTS[3], 2, 0.92], ['#d85a9a', 1, 0.88], [SHIRTS[1], 1, 0.8], [SHIRTS[4], 3, 0.95], [SHIRTS[2], 0, 0.84], null, [SHIRTS[5], 2, 0.9]];
@@ -181,7 +181,7 @@ if (N === 4) {                                                                  
     fig(g, x, 0.24, SCHOOL_Z, { shirt: q[0], skin: SKIN[q[1]], hair: HAIR[(i * 2) % 5], k: q[2], turn: 0.9 + (hash(i, 1) - 0.5) * 0.5, pack: i % 3 === 0 ? '#3f78b5' : undefined, arms: i === 5 ? ['up', 'down'] : ['down', 'down'], long: i % 2 === 1 }); });
   fig(g, 20.5, 0.52, -28.6, { shirt: '#16a3a3', legs: '#4a556e', skin: SKIN[1], hair: HAIR[0], k: 1.3, turn: 0.7, arms: ['down', 'up'] });                                          // a teacher at the door
   for (const [z, i] of [[-20.2, 1], [-31.5, 3], [-38, 4]]) car(-1.2, z, 1, i); bus(-1.2, -10.4, 1); haze(-1, -16, 6, 24, 3.4, 0.36);
-  for (const z of [-21.6, -19.6, -17.6, -15.6]) B(g, 9 + (z + 21.6) * 0.0, z + 4, 0.7, 1.9, 0, 0.9, '#4f9a45', { tex: 'leaf' }); tree(13, -13.5, 1.1); tree(21, -12.5, 0.95); B(g, 17, -14.5, 3, 0.9, 0, 0.6, '#b98a5a'); B(g, 17, -14.9, 3, 0.2, 0.6, 0.7, '#b98a5a');
+  for (const z of [-21.6, -19.6, -17.6, -15.6]) B(g, 9 + (z + 21.6) * 0.0, z + 4, 0.7, 1.9, 0, 0.9, '#4f9a45', { tex: 'leaf' }); tree(9.5, -9.6, 1.1); tree(27, -9.4, 1); B(g, 15, -10.5, 3, 0.9, 0, 0.6, '#b98a5a'); B(g, 15, -10.1, 3, 0.2, 0.6, 0.7, '#b98a5a');
   sign('2 empty squares', [SCHOOL_X + 8.6 * SQ, 0.1, SCHOOL_Z + 1.2], 'on'); sign('9 o\'clock', [7.8, 13.6, -33], 'on'); sign('The late bus', [-1.2, 5.2, -10.4], '');
 }
 
@@ -198,7 +198,7 @@ if (N === 5) { const r = (t, sub, mid, slot, now) => `<div class="orow"><div><b>
     ${r('Pollution', 'Some', '<div class="bar"><i class="on">A little</i><i class="on">Some</i><i>A lot</i></div>', CHANGE)}
     ${r('Safe journeys', '7 of every 10', ten(7), HAPPY, true)}
     ${r('Every neighbourhood', '6 of every 10', ten(6), '')}</div>
-    <div class="stamps"><h3>Your stamps</h3>${HAPPY}<span>I am happy with this</span>${CHANGE}<span>I would change this</span></div>${MOUSE(826, 418)}`; }
+    <div class="stamps"><h3>Your stamps</h3>${HAPPY}<span>I am happy with this</span>${CHANGE}<span>I would change this</span></div>${MOUSE(788, 372)}`; }
 if (N === 7) ov.innerHTML = '<div class="photo"><img src="pictures/03.jpg" alt="">First Monday</div>';
 
 // ---- on the stage ---------------------------------------------------------------------------------------------------------------------------

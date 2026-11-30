@@ -22,7 +22,7 @@ B(g, 0, -18, 120, 1, FLOOR, 40, '#e3cfa6'); B(g, 34, 0, 1, 90, FLOOR, 40, '#dcc7
   blk(g, -17, -17.3, 13, 0.2, 1, 6.4, '#1f8a55', { shadow: false, mat: dawn('#1f8a55') }); blk(g, -17, -17.2, 13, 0.2, 5.2, 0.7, '#f4ead2', { shadow: false, mat: dawn('#f4ead2') });
   for (let k = 0; k < 4; k++) blk(g, -21.6 + k * 3.1, -17.2, 2.4, 0.2, 2.9, 2, '#ffe9a8', { shadow: false, mat: dawn('#fff0b8') });
   for (const x of [-25.2, -13, -0.8]) B(g, x, -17.1, 0.7, 0.5, 0.6, 14, '#5c4332'); for (const y of [0.4, 14]) B(g, -13, -17.1, 25.2, 0.5, y, 0.7, '#5c4332'); B(g, -13, -16.9, 25.6, 1, 0, 0.5, '#6b4d39'); }
-function clock(hour, minute) { const c = group(g, 12.5, 8.3, -17.3);
+function clock(hour, minute) { const c = group(g, 14, 5.4, -17.3);
   B(c, 0, 0, 5.4, 0.5, -2.7, 5.4, '#2b3a55'); blk(c, 0, 0.2, 4.6, 0.3, -2.3, 4.6, '#fffaf0', { shadow: false, mat: new THREE.MeshBasicMaterial({ color: '#fff6e2' }) });
   for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6, big = k % 3 === 0; blk(c, Math.sin(a) * 1.95, 0.36, big ? 0.3 : 0.16, 0.06, Math.cos(a) * 1.95 - (big ? 0.15 : 0.08), big ? 0.3 : 0.16, '#2b3a55', { shadow: false }); }
   const hand = (turns, len, w) => { const h = group(c, 0, 0, 0.42); h.rotation.z = -turns * Math.PI * 2; blk(h, 0, 0, w, 0.08, -0.15, len, '#1f2a44', { shadow: false, mat: new THREE.MeshBasicMaterial({ color: '#1f2a44' }) }); };
@@ -60,7 +60,7 @@ for (let k = 0; k < 4; k++) for (const sd of [-1, 1]) { const x = -8.1 + k * 1.5
   const b = group(g, 0.5, 0.2, 5.9); B(b, 0, 0, 1.3, 1.3, 0, 0.2, '#fffaf0'); for (const [x, z] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]]) B(b, x, z, 0.12, 0.12, 0.2, 0.8, '#fffaf0'); B(b, 0, 0, 1.5, 1.5, 1, 0.18, '#e5412f'); B(b, 0, 0, 0.9, 0.9, 1.18, 0.18, '#c2482f');
   [[-3.9, 4, 0], [1.6, 4.1, 1], [-1.9, 6.6, 2], [1.7, 6.7, 0]].forEach(([x, z, k]) => { B(g, x, z, 0.22, 0.22, 0.2, 0.7, '#7a5230'); B(g, x, z, 0.95, 0.95, 0.9, 0.85, ['#ea8a2a', '#e2b21f', '#d9622a'][k], { tex: 'leaf' }); }); }
 // the work district: tall blue-green glass buildings with stepped tops
-[[7.9, -2.3, 4.6], [9.7, -2.5, 3.6], [8.8, -3.9, 5.4]].forEach(([x, z, h], k) => { const t = group(g, x, 0.12, z), c = ['#6fe0d6', '#7fd6ee', '#63c4e6'][k]; B(t, 0, 0, 1.5, 1.3, 0, h, c, { tex: 'win' }); B(t, 0, 0, 1.1, 0.95, h, 0.5, c, { tex: 'win' }); B(t, 0, 0, 0.6, 0.5, h + 0.5, 0.4, '#3aa0b8'); });
+[[7.9, -2.3, 4.6], [9.7, -2.5, 3.6], [8.8, -3.9, 5.4]].forEach(([x, z, h], k) => { const t = group(g, x, 0.12, z), c = ['#6fe0d6', '#7fd6ee', '#63c4e6'][k]; B(t, 0, 0, 1.5, 1.3, 0, h, c, { tex: 'pane' }); for (let y = 0.7; y < h - 0.3; y += 0.9) B(t, 0, 0, 1.56, 1.36, y, 0.12, '#e9fbff', NO); B(t, 0, 0, 1.1, 0.95, h, 0.5, c, { tex: 'pane' }); B(t, 0, 0, 0.6, 0.5, h + 0.5, 0.4, '#3aa0b8'); });
 // the hospital on its small rise, white with a large blue H sign
 { B(g, 12.9, -5.5, 5.4, 3.6, 0.12, 0.5, '#a9cf7c'); const t = group(g, 13.1, 0.62, -5.9); B(t, 0, 0, 3.4, 1.7, 0, 1.7, '#fffaf2'); B(t, 0, 0, 3.6, 1.9, 1.7, 0.18, '#d9e3ea'); for (const x of [-1.15, 1.15]) for (const y of [0.3, 1]) B(t, x, 0.86, 0.55, 0.04, y, 0.45, '#8fd0f0', NO);
   B(t, 0, 0.88, 1.15, 0.08, 0.25, 1.3, '#1f63c9'); const W = new THREE.MeshBasicMaterial({ color: '#ffffff' }); for (const x of [-0.3, 0.3]) blk(t, x, 0.94, 0.2, 0.04, 0.42, 0.96, '#fff', { shadow: false, mat: W }); blk(t, 0, 0.94, 0.5, 0.04, 0.8, 0.2, '#fff', { shadow: false, mat: W }); }
@@ -70,22 +70,22 @@ B(g, 0, 9.35, 34, 1.5, -0.1, 0.34, '#96673f');
 // ---- peg people, stop pins, the ribbon and the toy bus ---------------------------------------------------------------------------------
 const INK = new THREE.MeshBasicMaterial({ color: '#1f2a44' });
 // a wooden peg person about 1.6 high. arms: 'up' (arrived), 'down' (waiting), 'out' (one arm towards something)
-function peg(parent, x, z, o = {}) { const p = group(parent, x, o.y ?? 0.14, z); p.scale.setScalar(o.k || 1.15); p.rotation.y = o.turn || 0; const c = o.c || SHIRTS[0];
+function peg(parent, x, z, o = {}) { const p = group(parent, x, o.y ?? 0.14, z); p.scale.setScalar(o.k || 1.35); p.rotation.y = o.turn || 0; const c = o.c || SHIRTS[0];
   B(p, 0, 0, 0.56, 0.5, 0, 0.78, c); B(p, 0, 0, 0.5, 0.48, 0.78, 0.48, SKINW); B(p, 0, -0.02, 0.56, 0.52, 1.18, 0.14, o.hair || '#6b4426');
   for (const e of [-1, 1]) blk(p, e * 0.12, 0.245, 0.09, 0.02, 0.98, 0.11, '#1f2a44', { shadow: false, mat: INK });
   if (o.cross) { B(p, 0, 0.255, 0.3, 0.02, 0.32, 0.1, '#e5412f', NO); B(p, 0, 0.255, 0.1, 0.02, 0.22, 0.3, '#e5412f', NO); }
   for (const e of [-1, 1]) { const a = o.arms || 'down'; if (a === 'up' || (a === 'out' && e > 0)) B(p, e * 0.36, 0, 0.16, 0.18, 0.62, 0.72, c); else B(p, e * 0.36, 0, 0.16, 0.18, 0.12, 0.6, c); }
   return p; }
-function pin(x, z, o = {}) { const p = group(g, x, o.y ?? 0.14, z); B(p, 0, 0, 0.42, 0.42, 0, 0.14, '#b8892c'); B(p, 0, 0, 0.14, 0.14, 0, 2.3, '#d9aa3c'); B(p, 0, 0, 0.26, 0.26, 2.3, 0.26, '#f0c24a'); B(p, 0.56, 0, 1, 0.08, 1.55, 0.7, o.c || LINE, raw); if (o.lie) { p.rotation.z = Math.PI / 2 - 0.04; p.rotation.y = 0.2; } return p; }
+function pin(x, z, o = {}) { const p = group(g, x, o.y ?? 0.14, z); p.scale.setScalar(1.2); B(p, 0, 0, 0.42, 0.42, 0, 0.14, '#b8892c'); B(p, 0, 0, 0.14, 0.14, 0, 2.3, '#d9aa3c'); B(p, 0, 0, 0.26, 0.26, 2.3, 0.26, '#f0c24a'); B(p, 0.56, 0, 1, 0.08, 1.55, 0.7, o.c || LINE, raw); if (o.lie) { p.rotation.z = Math.PI / 2 - 0.04; p.rotation.y = 0.2; } return p; }
 const rib = (x0, z0, x1, z1) => B(g, (x0 + x1) / 2, (z0 + z1) / 2, Math.abs(x1 - x0) + 0.46, Math.abs(z1 - z0) + 0.46, 0.17, 0.07, LINE, raw);
 // the toy bus: open on top, so that the peg people riding in it can be seen
 function bus(x, z, riders = [], turn = 0) { const b = group(g, x, 0.17, z); b.rotation.y = turn; for (const [wx, wz] of [[-0.85, -0.5], [0.85, -0.5], [-0.85, 0.5], [0.85, 0.5]]) B(b, wx, wz, 0.5, 0.2, 0, 0.5, '#1f2a44'); B(b, 0, 0, 2.9, 1.05, 0.22, 0.62, '#22a660'); B(b, 0, 0, 2.9, 1.07, 0.5, 0.14, '#fff6dc', NO); B(b, 1.4, 0, 0.14, 0.8, 0.84, 0.5, '#bfe6f5'); for (const e of [-1, 1]) B(b, 0, e * 0.5, 2.9, 0.06, 0.84, 0.22, '#1a8a50'); B(b, -1.42, 0, 0.06, 1.05, 0.84, 0.22, '#1a8a50'); B(b, 1.47, 0.3, 0.06, 0.22, 0.4, 0.16, '#ffe98a', NO); B(b, 1.47, -0.3, 0.06, 0.22, 0.4, 0.16, '#ffe98a', NO);
-  riders.forEach((o, i) => peg(b, 0.85 - i * 0.55, i % 2 ? 0.2 : -0.2, { ...o, y: 0.45, k: 0.8, turn: Math.PI / 2 })); return b; }
+  riders.forEach((o, i) => peg(b, 0.85 - i * 0.55, i % 2 ? 0.2 : -0.2, { ...o, y: 0.45, k: 0.9, turn: Math.PI / 2 })); return b; }
 const mark = (x, z, w = 1.5, d = 1.5) => glowMarks(place(g, x, z, w, d, 0.16));
 
 // the twelve travellers. The first ten live at the river homes and the last two at the far homes
 const P = [{ c: '#3f78b5' }, { c: '#e9ad1c', hair: '#1f2a44' }, { c: '#ffffff', cross: true, hair: '#3f78b5' }, { c: '#8a5fc2' }, { c: '#16a3a3', hair: '#b5553a' }, { c: '#e0503a', hair: '#1f2a44' }, { c: '#2e9b5a' }, { c: '#c98a5a', hair: '#e2b04a' }, { c: '#3f78b5', hair: '#b5553a' }, { c: '#8a5fc2', hair: '#1f2a44' }, { c: '#e9762a', hair: '#1f2a44' }, { c: '#d94f8a' }];
-const HOME = [...[0, 1, 2, 3, 4].map((k) => [-12.8 + k * 0.85, k === 2 ? -1.35 : -2.25]), ...[0, 1, 2, 3, 4].map((k) => [-12.8 + k * 0.85, 4.15]), [11.7, 6.45], [13.3, 6.45]];
+const HOME = [...[0, 1, 2, 3, 4].map((k) => [-13 + k * 0.92, k === 2 ? -1.3 : -2.25]), ...[0, 1, 2, 3, 4].map((k) => [-13 + k * 0.92, 4.2]), [11.7, 6.5], [13.4, 6.5]];
 // where each one must be: the school (0, 1, 3), the hospital (2, 4), the work district (5, 6, 7, 10, 11), the shops (8) and the park (9)
 const THERE = [[1.5, -3.9], [2.5, -3.9], [11.6, -4.35, 0.62], [3.5, -3.9], [12.6, -4.35, 0.62], [7.2, -1.25], [8.1, -1.25], [9, -1.25], [-2.75, -1.35], [0.7, 4.4], [9.9, -1.25], [10.8, -1.25]];
 const atHome = (i, o = {}) => peg(g, HOME[i][0], HOME[i][1], { ...P[i], ...o });
@@ -96,12 +96,12 @@ const sign = (text, pos, cls) => plate(s, text, pos, cls);
 const names = () => { sign('River homes', [-11, 2.6, -3.5], 'name'); sign('Shops', [-5.8, 2.2, -2.2], 'name'); sign('School', [3.4, 3.1, -5.9], 'name'); sign('Hospital', [13.1, 3.6, -5.9], 'name'); sign('Work', [8.8, 6.6, -3.9], 'name'); sign('Park', [-1.2, 1.9, 5.5], 'name'); sign('Far homes', [12.5, 2.6, 5.1], 'name'); };
 
 // the views
-const TABLE = { eye: [0, 17.5, 29], at: [0, 1.5, -0.8], fov: 44 };
+const TABLE = { eye: [0, 16.5, 25.2], at: [0, 1.2, 0.3], fov: 42 };
 Object.assign(s, TABLE);
 
 if (N === 1) { clock(6, 45); for (let i = 0; i < 12; i++) atHome(i); mark(HOME[2][0], HOME[2][1], 1.5, 1.5); names();
   // the thread from the nurse to the hospital
-  const a = [HOME[2][0], 1.9, HOME[2][1]], b = [12.1, 2.6, -4.6]; for (let k = 1; k < 30; k++) { const t = k / 30, y = a[1] + (b[1] - a[1]) * t + Math.sin(t * Math.PI) * 3.4; blk(g, a[0] + (b[0] - a[0]) * t, a[2] + (b[2] - a[2]) * t, 0.3, 0.3, y, 0.3, '#fff', { shadow: false, mat: new THREE.MeshBasicMaterial({ color: '#fffdf2' }) }); } }
+  const a = [HOME[2][0], 1.9, HOME[2][1]], b = [12.1, 2.6, -4.6]; for (let k = 1; k < 30; k++) { const t = k / 30, y = a[1] + (b[1] - a[1]) * t + Math.sin(t * Math.PI) * 2.2; blk(g, a[0] + (b[0] - a[0]) * t, a[2] + (b[2] - a[2]) * t, 0.3, 0.3, y, 0.3, '#fff', { shadow: false, mat: new THREE.MeshBasicMaterial({ color: '#fffdf2' }) }); } }
 if (N === 2) { clock(6, 45); for (let i = 0; i < 12; i++) atHome(i); rib(-10, 0, 9, 0); ['river', 'shops', 'clock', 'work'].forEach(pinAt); bus(-11.9, 0); names(); }
 if (N === 3) { clock(8, 0); rib(-10, 0, 9, 0); ['river', 'shops', 'clock', 'work'].forEach(pinAt); bus(3.2, 0, [P[2], P[4], P[5], P[6], P[7]]);
   there(8); peg(g, -1, -1.6, { ...P[0], turn: Math.PI }); peg(g, -1, -2.6, { ...P[1], turn: Math.PI }); peg(g, -1.9, -0.95, { ...P[3], turn: 2.4 }); peg(g, -1, 1.7, P[9]);

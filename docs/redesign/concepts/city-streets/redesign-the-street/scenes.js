@@ -52,8 +52,8 @@ function shops(g, s) { const cols = ['#f2d9a6', '#e9a878', '#f4e7c8', '#d98b6a',
     for (let j = 0; j < Math.round(w / 2.2); j++) for (let f = 0; f * 2.4 + 6.4 < h; f++) B(g, s * 9.0, zc - w / 2 + 1.3 + j * 2.1, 0.14, 1.2, 4.6 + f * 2.4, 1.5, '#cfe9f5', { tex: 'win' });
     for (let j = 0; j < Math.floor((w - 0.8) / 0.7); j++) B(g, s * 8.2, zc - (w - 0.8) / 2 + 0.35 + j * 0.7, 1.7, 0.7, 3.3, 0.22, j % 2 ? '#f6f0dc' : awn[k % 4]);
     z -= w; k++; } }
-function tower(g) { const p = group(g, -13.5, 0, Z0 - LEN - 5.5); B(p, 0, 0, 6, 6, 0, 22, '#eadcbc'); B(p, 0, 0, 6.8, 6.8, 22, 1, '#f6f0dc'); B(p, 0, 0, 5, 5, 23, 4.5, '#eadcbc'); B(p, 0, 0, 5.8, 5.8, 27.5, 0.8, '#2aa39a'); B(p, 0, 0, 4, 4, 28.3, 1.6, '#2aa39a'); B(p, 0, 0, 2.2, 2.2, 29.9, 1.6, '#2aa39a'); B(p, 0, 0, 0.5, 0.5, 31.5, 2.4, '#ffd257');
-  for (const [dx, dz] of [[0, 1], [1, 0]]) { const f = group(p, dx * 3.05, 16.6, dz * 3.05); if (dx) f.rotation.y = Math.PI / 2; B(f, 0, 0, 4.4, 0.14, 0, 4.4, '#22304d', { raw: true }); B(f, 0, 0.06, 3.8, 0.14, 0.3, 3.8, '#fffaf0', { raw: true }); B(f, 0, 0.14, 0.3, 0.1, 2.2, 1.5, '#22304d', { raw: true }); B(f, 0.55, 0.14, 1.1, 0.1, 2.05, 0.3, '#22304d', { raw: true }); } }
+function tower(g) { const p = group(g, -13.5, 0, Z0 - LEN - 5.5); B(p, 0, 0, 6, 6, 0, 13, '#eadcbc'); B(p, 0, 0, 6.8, 6.8, 13, 0.6, '#f6f0dc'); B(p, 0, 0, 5.6, 5.6, 13.6, 5, '#eadcbc'); B(p, 0, 0, 6.4, 6.4, 18.6, 0.7, '#2aa39a'); B(p, 0, 0, 4.4, 4.4, 19.3, 1.2, '#2aa39a'); B(p, 0, 0, 2.4, 2.4, 20.5, 1.2, '#2aa39a'); B(p, 0, 0, 0.5, 0.5, 21.7, 1.3, '#ffd257');
+  for (const [dx, dz] of [[0, 1], [1, 0]]) { const f = group(p, dx * 2.85, 13.9, dz * 2.85); if (dx) f.rotation.y = Math.PI / 2; B(f, 0, 0, 4.4, 0.14, 0, 4.4, '#22304d', { raw: true }); B(f, 0, 0.06, 3.8, 0.14, 0.3, 3.8, '#fffaf0', { raw: true }); B(f, 0, 0.14, 0.3, 0.1, 2.2, 1.5, '#22304d', { raw: true }); B(f, 0.55, 0.14, 1.1, 0.1, 2.05, 0.3, '#22304d', { raw: true }); } }
 function district(g, hazy) { B(g, 0, -40, 400, 400, -1, 1, '#cfc6b4');
   texBox(g, 0, 10.5, 60, 23, 0, 0.3, tileMat('pave', '#efe2c8'), 2, 2);                                   // the foot of the bridge
   for (let k = 0; k < 4; k++) B(g, 0, 22 + k * 1.2, 60, 1.2, 0.3, 0.45 * (k + 1), '#e6d7b8');              // the first steps up to the bridge
@@ -74,9 +74,9 @@ function lamps(s, g, lit) { const p = group(g, -9.9, 0.3, Z0 + 4); B(p, 0, 0, 0.
 
 // the people who got through gather round four signposts at the foot of the bridge; each signpost shows a small model and its count
 const SIGNS = ['By car', 'By bus', 'By bike', 'On foot'];
-function crowds(s, g, counts) { counts.forEach((n, j) => { const x = [-11, -4.4, 4.4, 11][j], z = 6.6, p = group(g, x, 0.3, z); B(p, 0, 0, 0.26, 0.26, 0, 2.5, '#22304d'); B(p, 0, 0, 2.6, 0.3, 2.5, 0.16, '#22304d');
-    const m = group(p, 0, 2.66, 0); m.scale.setScalar(0.42); if (j === 0) car(m, 0, 0, 1, '#8b93a6').rotation.y = Math.PI / 2; if (j === 1) bus(m, 0, 0, 1).rotation.y = Math.PI / 2; if (j === 2) rider(m, 0, 0, 1, 2).rotation.y = Math.PI / 2; if (j === 3) { m.scale.setScalar(0.8); fig(m, 0, 0, 0, { shirt: '#e0a23a', step: 0.2, turn: Math.PI / 2, arms: ['up', 'down'] }); }
-    plate(s, '', [x, 4.9, z], 'cnt').el.innerHTML = `${SIGNS[j]}<b>${n}</b>`;
+function crowds(s, g, counts) { counts.forEach((n, j) => { const x = [-11, -4.4, 4.4, 11][j], z = 6.6, p = group(g, x, 0.3, z); B(p, 0, 0, 0.26, 0.26, 0, 1.5, '#22304d'); B(p, 0, 0, 2.6, 0.3, 1.5, 0.16, '#22304d');
+    const m = group(p, 0, 1.66, 0); m.scale.setScalar(0.42); if (j === 0) car(m, 0, 0, 1, '#8b93a6').rotation.y = Math.PI / 2; if (j === 1) bus(m, 0, 0, 1).rotation.y = Math.PI / 2; if (j === 2) rider(m, 0, 0, 1, 2).rotation.y = Math.PI / 2; if (j === 3) { m.scale.setScalar(0.8); fig(m, 0, 0, 0, { shirt: '#e0a23a', step: 0.2, turn: Math.PI / 2, arms: ['up', 'down'] }); }
+    plate(s, '', [x, 3.5, z], 'cnt').el.innerHTML = `${SIGNS[j]}<b>${n}</b>`;
     for (let k = 0; k < n; k++) { const r = 0.75 + 0.5 * Math.sqrt(k), a = k * 2.4 + j; somebody(g, x + Math.cos(a) * r, z + 1.6 + Math.sin(a) * r * 0.75, k * 7 + j * 31, { y: 0.3 }); } }); }
 function family(s, g, x, z, t) { const p = group(g, x, 0.3, z); p.scale.setScalar(1.15); plate(s, 'Your family', [x, 3.6, z], 'num'); return familyGroup(p, t); }
 function shelter(s, g, i, z, colour, friend) { const x = lane(i - 1) - 0.4, p = group(g, x, 0.3, z); B(p, -0.7, 0, 0.14, 5, 0, 2.6, '#bfe6f2', { op: 0.55 }); for (const dz of [-2.5, 2.5]) B(p, -0.7, dz, 0.2, 0.2, 0, 2.7, '#22304d'); B(p, 0, 0, 2.2, 5.6, 2.7, 0.24, colour); B(p, -0.2, 0, 0.6, 3.4, 0.5, 0.14, '#c98a5a', { tex: 'board' });
@@ -88,29 +88,29 @@ const cars = (g, i, ts, dir) => ts.forEach((t, k) => car(g, lane(i), zt(t), dir,
 
 // ---- the six pictures ----
 const FOUR = ['path', 'car', 'car', 'car', 'car', 'path'], MINE = ['path', 'bus', 'car', 'car', 'cycle', 'path'], HERS = ['path', 'bus', 'car', 'cycle', 'trees', 'path'];
-function build() { const hazy = N === 2, s = newScene(60, { sun: [-26, 46, 24], haze: hazy ? 0.019 : 0.0058, skies: hazy ? [['#8e9aa6', '#b3b0a6', '#b7ab98'], ['#8e9aa6', '#b3b0a6', '#b7ab98'], ['#8e9aa6', '#b3b0a6', '#b7ab98']] : undefined, sunPower: hazy ? 2.3 : 3.3 }), g = s.g;
-  Object.assign(s, { eye: [0, 13, 28], at: [0, 0.5, -11], fov: 40, still: true, minAspect: 1.7, bloom: 0.45 }); s.sun.shadow.camera.far = 220; let mouse = null;
+function build() { const hazy = N === 2, s = newScene(60, { sun: [-26, 46, 24], haze: hazy ? 0.0175 : 0.0058, skies: hazy ? [['#a7a59e', '#b3ada0', '#b7ab98'], ['#a7a59e', '#b3ada0', '#b7ab98'], ['#a7a59e', '#b3ada0', '#b7ab98']] : undefined, sunPower: hazy ? 2.3 : 3.3 }), g = s.g;
+  Object.assign(s, { eye: [0, 13, 28], at: [0, 2.2, -11], fov: 46, still: true, minAspect: 1.7, bloom: 0.45 }); s.sun.shadow.camera.far = 220; let mouse = null;
   district(g, hazy);
   const lay = (list) => list.forEach((k, i) => strip(g, i, k));
   if (N === 1) { lay(FOUR); crossing(g, Z0 - 8); lamps(s, g, 0); cars(g, 1, [0.2, 0.62], 1); cars(g, 2, [0.42, 0.85], 1); cars(g, 3, [0.3, 0.7], -1); cars(g, 4, [0.12, 0.52, 0.9], -1); walkers(g, 0, [0.25, 0.6]); walkers(g, 5, [0.2, 0.45, 0.8]);
-    family(s, g, -7.3, -3.6, 2.2); for (let i = 0; i < 6; i++) plate(s, String(i + 1), [lane(i), 0.4, Z0 + 2.6], 'num'); plate(s, 'Cross Street is six spaces wide', [0, 0.4, 8], 'on'); }
+    family(s, g, -7.4, -5.6, 2.2); for (let i = 0; i < 6; i++) plate(s, String(i + 1), [lane(i), 0.4, Z0 + 2.6], 'num'); plate(s, 'Cross Street is six spaces wide', [0, 0.4, 8], 'on'); }
   if (N === 2) { lay(FOUR); crossing(g, Z0 - 8); lamps(s, g, 5); const jam = [0.13, 0.25, 0.37, 0.49, 0.61, 0.73, 0.85, 0.97];
     cars(g, 1, jam, 1); cars(g, 2, jam.filter((t) => t < 0.3 || t > 0.6), 1); bus(g, lane(2), zt(0.44), 1); cars(g, 3, jam, -1); cars(g, 4, jam.map((t) => t - 0.03), -1); walkers(g, 0, [0.5]); walkers(g, 5, [0.3]);
-    family(s, g, -7.3, -3.6, 2.2); crowds(s, g, [9, 0, 0, 2]); plate(s, 'The number 7 bus is stuck', [lane(2), 4.6, zt(0.44)], 'num'); }
+    family(s, g, -7.4, -5.6, 2.2); crowds(s, g, [9, 0, 0, 2]); plate(s, 'The number 7 bus is stuck', [lane(2), 4.6, zt(0.44)], 'num'); }
   if (N === 3) { ['path', 'bare', 'car', 'car', 'bare', 'path'].forEach((k, i) => strip(g, i, k)); for (const i of [1, 4]) glowMarks(place(g, lane(i), Z0 - LEN / 2, 2.7, LEN - 0.6, 0.08));
     const d = group(g, lane(1) + 0.4, 2.2, Z0 - 9); d.rotation.set(-0.06, 0.1, 0.04); B(d, 0, 0, 2.9, 13, 0, 0.16, '#cf5a3f'); for (const sx of [-1, 1]) B(d, sx * 1.36, 0, 0.14, 13, 0.16, 0.02, '#f6f0dc', { raw: true }); decal(d, 'BUS', 0, 4.4, 2.7, 2.8, '#ffffff', 0.2); B(d, 0, -7.2, 2.9, 1.6, -0.3, 1.6, '#cf5a3f'); B(d, 0, -7.2, 3.0, 0.5, 0.3, 0.5, '#f6f0dc');
     mouse = [lane(1) + 1.1, 2.6, Z0 - 4.6];
     [['car', 'CARS', '#565b69'], ['car', 'CARS', '#565b69'], ['cycle', 'BIKES', '#2aa39a'], ['trees', 'TREES', '#58b24a'], ['park', 'PARK', '#565b69']].forEach(([kind, word, c], k) => { const p = group(g, -9.2 + k * 4.6, 0.3, 8.4); B(p, 0, 0.3, 3, 4.4, 0, 0.16, c); B(p, 0, -2.4, 3, 1.3, 0, 1.3, c); B(p, 0, -2.4, 3.1, 0.4, 0.45, 0.4, '#f6f0dc'); decal(p, word, 0, 0.6, 2.7, 1.6, '#ffffff', 0.2); if (kind === 'trees') tree(p, 0, -2.4, 0.5, false).position.y = 1.3; });
-    plate(s, 'Ten strips for six spaces', [0, 0.4, 5.2], 'num'); plate(s, 'A free space', [lane(4), 0.6, Z0 - 14], 'on'); family(s, g, -7.3, -3.6, 2.2); }
+    plate(s, 'Ten strips for six spaces', [0, 0.4, 5.2], 'num'); plate(s, 'A free space', [lane(4), 0.6, Z0 - 14], 'on'); family(s, g, -7.4, -5.6, 2.2); }
   const run = (list, lit, counts, stopped) => { lay(list); crossing(g, Z0 - 8); lamps(s, g, lit); const b = list.indexOf('bus'), c = list.indexOf('cycle'), carL = list.map((k, i) => (k === 'car' ? i : -1)).filter((i) => i >= 0);
     shelter(s, g, b, zt(0.36), '#3f78b5'); bus(g, lane(b), zt(0.38), 1); bus(g, lane(b), zt(0.86), 1);
     carL.forEach((i, k) => { const dir = k === carL.length - 1 && carL.length > 1 ? -1 : 1; if (stopped && k === 0) { van(g, lane(i) - 0.1, zt(0.34), 1); cars(g, i, [0.19], 1); cars(g, i, [0.68, 0.9], 1); plate(s, 'A delivery van has stopped here', [lane(i), 3.6, zt(0.34)], 'num'); } else cars(g, i, dir > 0 ? [0.2, 0.5, 0.78] : [0.14, 0.4, 0.66, 0.9], dir); });
     [0.14, 0.3, 0.46, 0.6, 0.74, 0.9].forEach((t, k) => rider(g, lane(c) + (k % 2 ? 0.6 : -0.6), zt(t), k % 2 ? 1 : -1, k)); walkers(g, 0, [0.12, 0.2, 0.52, 0.66, 0.8]); walkers(g, 5, [0.1, 0.24, 0.4, 0.55, 0.7, 0.86], 9);
-    family(s, g, -7.3, -3.6, 2.2); crowds(s, g, counts); };
+    family(s, g, -7.4, -5.6, 2.2); crowds(s, g, counts); };
   if (N === 4) run(MINE, 2, [5, 15, 6, 7], true);
   if (N === 5) run(HERS, 2, [3, 15, 6, 8], false);
   if (N === 6) { lay(MINE); crossing(g, Z0 - 8, true); shelter(s, g, 1, zt(0.34), '#ffb52e', true); bus(g, lane(1), zt(0.52), 1); cars(g, 2, [0.5, 0.8], 1); cars(g, 3, [0.36, 0.7], -1); [0.3, 0.55, 0.8].forEach((t, k) => rider(g, lane(4) + (k % 2 ? 0.6 : -0.6), zt(t), k % 2 ? 1 : -1, k)); walkers(g, 0, [0.6, 0.8]); walkers(g, 5, [0.28, 0.5, 0.75], 9);
-    family(s, g, 7.3, -3.6, -1.2); mouse = [3.5, 0.5, Z0 - 8]; plate(s, 'Place the crossing here', [-2, 0.6, Z0 - 9.8], 'on');
+    family(s, g, 7.4, -5.2, -1.2); mouse = [3.5, 0.5, Z0 - 8]; plate(s, 'Place the crossing here', [-2, 0.6, Z0 - 9.8], 'on');
     ['#3f78b5', '#ffb52e', '#e0503a'].forEach((c, k) => { const p = group(g, -4.6 + k * 4.6, 0.3, 8.6); B(p, 0, 0, 0.2, 0.2, 0, 1.6, '#22304d'); B(p, 0, 0, 2.8, 2.0, 1.9, 0.3, c); B(p, 0, -0.9, 2.4, 0.12, 0, 1.9, '#bfe6f2', { op: 0.55 }); for (const sx of [-1, 1]) B(p, sx * 1.25, -0.9, 0.16, 0.16, 0, 1.9, '#22304d'); if (k === 1) glowMarks(place(p, 0, 0.2, 3.8, 3.4, 0.02)); }); plate(s, 'The colour of the bus shelter', [0, 0.4, 5.6], 'num'); }
   s.tick = () => { if (!mouse) return; let el = document.getElementById('mouse'); if (!el) { view.insertAdjacentHTML('beforeend', '<svg id="mouse" class="mouse" viewBox="0 0 40 48"><path d="M5 3l28 22-13 2 8 15-7 3-8-15-8 9z" fill="#fff" stroke="#1f2a44" stroke-width="3.5" stroke-linejoin="round"/></svg>'); el = document.getElementById('mouse'); }
     const r = canvas.getBoundingClientRect(), q = project(...mouse, r); el.style.left = `${q[0] - 5}px`; el.style.top = `${q[1] - 3}px`; };

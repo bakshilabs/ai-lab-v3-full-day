@@ -53,7 +53,7 @@ clockFace(tower, -3.05, 15, 0, -Math.PI / 2, POSE.time); clockFace(tower, 0, 15,
   for (let y = 3; y < h - 2; y += 3.4) { B(g, x - w / 2 - 0.06, z, 0.1, w * 0.84, y, 1.7, DARKWIN, { mat: lamp('#22304d', 1), shadow: false }); B(g, x, z + w / 2 + 0.06, w * 0.84, 0.1, y, 1.7, DARKWIN, { mat: lamp('#22304d', 1), shadow: false }); } });
 B(g, 92, -4, 60, 60, 0, 3, '#3a6542'); B(g, 95, -4, 54, 56, 3, 3, '#3f6b45'); B(g, 98, -4, 50, 52, 6, 3, '#447249'); B(g, 64, 1, 8, 6, 0, 1.5, '#5b6072'); B(g, 67, 1, 6, 6, 1.5, 1.5, '#5b6072');   // a low rise, with the long road climbing it
 const ROOF = ['#c9553a', '#b8663c', '#d2553a', '#a9583a', '#c96a3a', '#b9503a'], DOOR = ['#3f78b5', '#e9ad1c', '#2e9b5a', '#8a5fc2', '#d2553a', '#16a3a3'];
-for (let k = 0; k < 6; k++) { const z = -19 + k * 6.4, x = 76, HY = 3, lit = k < POSE.lit, order = [2, 4, 0, 5, 1, 3], on = order.indexOf(k) < POSE.lit;
+for (let k = 0; k < 6; k++) { const z = -19 + k * 6.4, x = 76, HY = 3, lit = k < POSE.lit, order = [2, 4, 3, 5, 1, 0], on = order.indexOf(k) < POSE.lit;
   B(g, x, z, 7, 5.8, 6 + HY, 5.2, ['#efe2c8', '#e6d3b4'][k % 2]); B(g, x, z, 7.6, 6.4, 11.2 + HY, 0.9, ROOF[k]); B(g, x, z, 5.4, 6.4, 12.1 + HY, 0.9, ROOF[k]); B(g, x, z, 3, 6.4, 13 + HY, 0.9, ROOF[k]); B(g, x + 1, z + 1.6, 1, 1, 13 + HY, 2, '#8a6a58');
   B(g, x - 3.56, z - 0.7, 0.12, 3.8, 7.2 + HY, 3.4, '#1f2a44', { shadow: false }); B(g, x - 3.66, z - 0.7, 0.12, 3.3, 7.45 + HY, 2.9, DARKWIN, { mat: on ? lamp('#ffd98a', 2.3, false) : lamp('#1a2238', 1, false), shadow: false });
   B(g, x - 3.56, z + 2.2, 0.12, 1.0, 6 + HY, 2.4, DOOR[k]); void lit; }

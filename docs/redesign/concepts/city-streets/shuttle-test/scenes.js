@@ -58,7 +58,7 @@ function shuttle(g, noseX, seen, o = {}) { const s = group(g, noseX - 2.3, 0, 0)
   blk(s, 2.31, 0, 0.05, 0.5, 0.78, 0.12, INK, { shadow: false });
   if (o.dark) { const len = o.beam || 1, beam = new THREE.Mesh(new THREE.BoxGeometry(len, 0.8, 2.1), soft('#fff0b0', 0.1)); beam.position.set(2.4 + len / 2, 0.6, 0); s.add(beam); const lamp = new THREE.PointLight('#fff0c0', 5, 10, 1.4); lamp.position.set(3.6, 1.1, 0); s.add(lamp); }
   if (o.riders) { B(s, 0, 0, 3.6, 1.8, 1.0, 0.3, '#3c5a86'); [[0.2, FAMILY[0], 0.5], [-0.75, FAMILY[1], -0.5], [-1.35, FAMILY[2], 0.45]].forEach(([a, f, c]) => fig(s, a, 0.95, c, { ...f, k: f.k * 0.9, sit: true, turn: Math.PI / 2 - 0.5, arms: a > 0 ? ['up', 'down'] : ['down', 'down'] })); }
-  if (o.plate) { B(s, -0.2, 1.14, 1.24, 0.06, 0.42, 0.74, '#ffdf3d'); panel(s, -0.2, 0.79, 1.18, 1.14, 0.64, plateMat(true)); }
+  if (o.plate) { B(s, 0, 1.14, 1.96, 0.06, 0.3, 1.1, '#ffdf3d'); panel(s, 0, 0.85, 1.18, 1.84, 1.02, plateMat(true)); }
   return s; }
 // a soft flag on the stop line; flat lays it down, pushed over along the lane
 function flag(g, z, flat) { const f = group(g, 0, 0.05, z); B(f, 0, 0, 0.34, 0.34, 0, 0.07, '#39445c'); const up = group(f, 0, 0.05, 0); B(up, 0, 0, 0.09, 0.09, 0, 1.3, '#f4f1e6'); B(up, 0, 0.3, 0.07, 0.6, 0.84, 0.46, ORANGE); B(up, 0, 0.3, 0.075, 0.2, 0.84, 0.46, '#ffffff'); if (flat) { up.rotation.z = -Math.PI / 2 + 0.05; up.position.x = 0.12; f.rotation.y = -0.55 * z / 1.95; } return f; }
@@ -116,8 +116,8 @@ function hall(o = {}) {
     for (const k of [-1, 1]) blk(g, -3.2 + k * (n * tw / 2 - 0.6), -7.1, 0.5, 0.3, 6.1, 0.14, '#fff3c4', { shadow: false, mat: new THREE.MeshBasicMaterial({ color: hot('#fff1c0', 1.6) }) }); }
   // the rail on the far side of the lane, with the family and the engineer behind it
   if (o.people !== 'none') { for (let a = -9; a <= 7; a += 2) B(g, a, -3.7, 0.12, 0.12, 0, 1.05, '#39445c'); B(g, -1, -3.7, 16.2, 0.12, 0.98, 0.12, '#ffcf2e'); B(g, -1, -3.7, 16.2, 0.08, 0.5, 0.08, '#39445c');
-    if (o.people !== 'engineer') familyGroup(group(g, 1.3, 0, -4.9), 0.85);
-    fig(g, o.people === 'engineer' ? (o.engX ?? -1.5) : 4.9, 0, -4.7, { k: 1.3, shirt: '#ff8a1f', legs: '#39445c', skin: '#8a5a3c', hair: '#1f2a44', hat: '#ffd257', turn: 0.9, arms: o.wave ? ['up', 'down'] : ['down', 'fwd'] }); }
+    if (o.people !== 'engineer') familyGroup(group(g, o.famX ?? 0.4, 0, -4.9), 0.85);
+    fig(g, o.people === 'engineer' ? (o.engX ?? -1.5) : (o.engX ?? 3.3), 0, -4.7, { k: 1.3, shirt: '#ff8a1f', legs: '#39445c', skin: '#8a5a3c', hair: '#1f2a44', hat: '#ffd257', turn: 0.9, arms: o.wave ? ['up', 'down'] : ['down', 'fwd'] }); }
   return s; }
 const TILES = ['sun', 'rain', 'cone', 'bike', 'dog', 'cross', 'moon'];
 const board = (marks) => TILES.map((k, i) => [k, marks[i]]);
@@ -134,7 +134,7 @@ const SCENES = {
     [[-13.5, 1.45], [-11, 1.45], [-8.5, 1.45], [-12.2, -1.5], [-9.7, -1.5], [-7.2, -1.5]].forEach(([a, c]) => { glowMarks(place(g, a, c, 1.15, 1.15, 0.04)); cone(g, a, c).scale.setScalar(1.5); });
     return Object.assign(s, { eye: [7.6, 3.6, 9.6], at: [-3.6, 1.2, -1.2], fov: 40 }); },
   // 3. Darkness: the shutters are closed. The shuttle is three stripes past the line, the flags are flat and the safety bar is up
-  3() { const s = hall({ dark: true, tiles: board('txttxxx'), flat: true, barUp: true, shutMark: true }), g = s.g; shuttle(g, 3, 'none', { dark: true, beam: 0.8 }); dummy(g, 7, true);
+  3() { const s = hall({ dark: true, tiles: board('txttxxx'), flat: true, barUp: true, shutMark: true, famX: 1.9, engX: 4.3 }), g = s.g; shuttle(g, 3, 'none', { dark: true, beam: 0.8 }); dummy(g, 7, true);
     return Object.assign(s, CAM); },
   // 4. The practice bay: a shelf of five crates, the night crate chosen, and practice cut-outs sliding past the shuttle
   4() { const s = hall({ noBoard: true, noLine: true, people: 'engineer', engX: 1.6 }), g = s.g; shuttle(g, -5.6, 'faint');
@@ -146,11 +146,11 @@ const SCENES = {
     B(g, 2.5, 1.9, 13, 0.12, 0, 0.12, '#8f9aad'); [-1.5, 1.6, 4.7].forEach((a) => { const c = group(g, a, 0, 1.9); c.rotation.y = -0.75; B(c, 0, 0, 0.5, 0.9, 0.12, 0.1, '#39445c'); B(c, 0.2, 0, 0.08, 0.08, 0.2, 0.9, '#9aa3b2'); for (const k of [-1, 1]) B(c, 0, k * 0.17, 0.08, 0.24, 0.22, 0.7, '#d9a35c'); B(c, 0, 0, 0.08, 0.66, 0.92, 0.68, '#3b4662'); B(c, 0, 0, 0.08, 0.42, 1.64, 0.42, '#d9a35c'); blk(c, -0.05, 0, 0.02, 0.7, 1.2, 0.1, '#fff27a', { shadow: false, mat: new THREE.MeshBasicMaterial({ color: '#fff27a' }) }); });
     return Object.assign(s, { eye: [5.6, 2.5, 9.6], at: [-2.6, 2.0, -3.4], fov: 40 }); },
   // 5. The child's own mixed test, the dog in the dark: one stripe past the line, flags flat, a question mark on the screen
-  5() { const s = hall({ dark: true, tiles: [...board('ttttttt'), [['dog', 'moon'], 'x']], mine: 7, flat: true, barUp: true }), g = s.g; shuttle(g, 1, '?', { dark: true, beam: 2.8 });
+  5() { const s = hall({ dark: true, tiles: [...board('ttttttt'), [['dog', 'moon'], 'x']], mine: 7, flat: true, barUp: true, famX: 1.9, engX: 4.3 }), g = s.g; shuttle(g, 1, '?', { dark: true, beam: 2.8 });
     glowMarks(place(g, 6.7, 0, 1.9, 2.1, 0.04)); dogCut(g, 6.7); crateBox(g, 7.4, 0, -3.2, 1.2); crateBox(g, 6.1, 0, -3.3, 1.2); crateBox(g, 6.8, 1.08, -3.25, 1.1);
     return Object.assign(s, CAM); },
   // 6. The plate on the shuttle's side, and the family's first slow ride along the lane
   6() { const s = hall({ tiles: [...board('ttttttt'), [['dog', 'moon'], 't'], [['bike', 'rain'], 't']], people: 'engineer', wave: true }), g = s.g; shuttle(g, -2.6, ['road'], { riders: true, plate: true });
-    return Object.assign(s, { eye: [-1.2, 1.9, 9.2], at: [-4.3, 2.0, -1.5], fov: 40 }); },
+    return Object.assign(s, { eye: [-2.6, 1.7, 7.0], at: [-4.6, 1.9, -1.5], fov: 42 }); },
 };
 window.shuttleScene = setScene(SCENES[N]()); start();
