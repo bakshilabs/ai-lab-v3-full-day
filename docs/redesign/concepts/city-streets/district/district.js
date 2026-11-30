@@ -49,7 +49,7 @@ export function buildDistrict(parent, options = {}) {
   // the colours, each as [car town, improved district]
   const C = {
     lot: up(['#c3bba9', '#d9d0bc']), pave: up(['#d2ccbd', '#f0e2c6']), pave2: up(['#dad3c1', '#f6ead2']), road: up(['#585b66', '#5f6676']), kerb: up(['#bdb5a4', '#d8cfbd']),
-    open: up(['#b7b095', '#86cc62']), bank: up(['#9db57c', '#7fcf62']), park: up(['#8fbf6a', '#7fd65c']), rise: up(['#a3b47e', '#9ad36e']), outer: up(['#aeb08c', '#8fd06a']), eco: up(['#9cc27a', '#86d264']),
+    open: up(['#b7b095', '#86cc62']), bank: up(['#9db57c', '#7fcf62']), park: up(['#8fbf6a', '#7fd65c']), rise: up(['#a3b47e', '#9ad36e']), outer: up(['#aeb08c', '#a9d683']), eco: up(['#9cc27a', '#95d474']),
     water: up(['#6aa3c2', '#4aa8dc']), water2: up(['#86b9d0', '#66bfe8']), roof: up(['#b9604a', '#d26a45']), roof2: up(['#a4523f', '#b9553a']), cream: up(['#ddd3bf', '#f3e3c6']), stone: up(['#bdb09a', '#d8cbb4']),
     glass: up(['#8fa9ab', '#58c8bd']), glass2: up(['#7c979c', '#3fae9f']), pane: lit ? '#ffd98a' : up(['#a9c3d6', '#bfe6ff']), dark: '#2f3a55', hill: up(['#9fae8a', '#7fbf78']), hedge: up(['#6f9a55', '#58b24a']),
   };
@@ -108,7 +108,7 @@ export function buildDistrict(parent, options = {}) {
       for (let a = 0; a < 4; a++) for (let f = 0; f < 4; f++) { const on = hash(a * 3 + i, f * 7 + i) < 0.42; if (night_) { if (on) { x.fillStyle = '#ffcf7a'; x.fillRect(a * 32 + 9, f * 48 + 11, 14, 24); } continue; }
         x.fillStyle = lit ? (on ? '#ffd98a' : '#3d4a70') : mix(WINDOW, '#ffffff', hash(a + i, f) * 0.14); x.fillRect(a * 32 + 9, f * 48 + 11, 14, 24); if (!lit) { x.fillStyle = 'rgba(255,255,255,0.28)'; x.fillRect(a * 32 + 9, f * 48 + 11, 14, 4); } }
       const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t; };
-    const m = new THREE.MeshLambertMaterial({ map: draw(false) }); if (lit) { m.emissiveMap = draw(true); m.emissive.set('#ffffff'); m.emissiveIntensity = 1.5 * night; } return m; });
+    const m = new THREE.MeshLambertMaterial({ map: draw(false) }); if (lit) { m.emissiveMap = draw(true); m.emissive.set('#ffffff'); m.emissiveIntensity = 1.1 * night; } return m; });
   let bn = 0; const blocks = [];
   function tall(x, z, w, d, y, h) { const i = bn++, wall = WALL[i % 5], green = hash(i, 31) < better * 0.8; texBox(g, x, z, w, d, y, h, winMats[i % 5], 8, 12);
     if (green) { lawn(g, x, z, w + 0.3, d + 0.3, C.park, y + h, 0.5); b(g, x - w * 0.2, z + d * 0.12, w * 0.3, d * 0.3, y + h + 0.5, 1.1, '#58b24a', { tex: 'leaf' }); } else b(g, x, z, w + 0.3, d + 0.3, y + h, 0.5, mix(wall, '#000000', 0.06));
@@ -200,7 +200,7 @@ export function buildDistrict(parent, options = {}) {
     const set = (colour) => bulbs.forEach((m, k) => { m.material = ['red', 'amber', 'green'][k] === colour ? glow(m.userData.hex, 1.9) : flat('#3a3f52'); }); set('red'); return { x, z, set }; });
   // street trees stand at the kerb beside the streets, wherever the square there is pavement or open ground. Car town has none
   const free = (x, z) => { const q = toSquare(x, z), k = kindAt(q.c, q.r); return inPlot(q.c, q.r) && (k === 'pave' || k === 'awn' || k === 'grass' || k === 'grass2'); };
-  if (better > 0.1) { for (let x = wideX1 + 9; x < cs.x2; x += 12) for (const s of [-1, 1]) { const w = x < wideX2 && wide, z = s * (w ? 7.1 : 4.6); if (Math.abs(x) > 10 && (w || free(x, z))) newTree(x, z, w ? 0.72 : 0.9, 0.25); }
+  if (better > 0.1) { for (let x = wideX1 + 18; x < cs.x2; x += 12) for (const s of [-1, 1]) { const w = x < wideX2 && wide, z = s * (w ? 7.1 : 4.6); if (Math.abs(x) > 10 && (w || free(x, z))) newTree(x, z, w ? 0.72 : 0.9, 0.25); }
     for (const q of ROADS.slice(1).map(box)) { const along = q.w > q.d; for (let t = (along ? q.x1 : q.z1) + 4; t < (along ? q.x2 : q.z2); t += 9) for (const s of [-1, 1]) { const x = along ? t : q.x + s * 4.5, z = along ? q.z + s * 4.5 : t; if (Math.abs(z) > 11 && free(x, z)) newTree(x, z, 0.9, 0.1); } }
     const sq = box(PLACES.square.squares[0]); if (better > 0.5) for (const z of [sq.z1 + 2.5, sq.z2 - 2.5]) { b(g, sq.x - 0.8, z, 2.6, 2.6, 0.25, 0.7, C.stone); b(g, sq.x - 0.8, z, 2.2, 2.2, 0.95, 0.5, ['#e0503a', '#ffd257'][z > 0 ? 1 : 0], { tex: 'leaf' }); } }
   // The possible bus stops. Each is a flat yellow place with a low post, set on the side of its square that is nearest a street. A part shows, hides or replaces each marker as it likes.
