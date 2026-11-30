@@ -24,7 +24,7 @@ export default {
         + person(112, 132) + person(120, 124) + person(204, 128)
         + '<circle cx="90" cy="78" r="6" class="f"/><circle cx="232" cy="78" r="6" class="f"/>'
         + deck,
-      cap: 'It is a clear evening in early autumn and the street lamps are coming on. The bus drives along Cross Street towards the bridge without stopping, and the street shows the work of the hour. The barrier at the bridge is still down.',
+      cap: 'It is a clear evening in early autumn and the street lamps are coming on. The same tall blocks now have fresh colours, roof gardens and green walls, and trees stand along the pavements. The bus drives along Cross Street towards the bridge without stopping, and the street shows the work of the hour. The barrier at the bridge is still down.',
       panel: [
         ['h', 'The ride home'],
         ['say', 'Look at Cross Street now. You chose what mattered here, and I helped you do it.'],

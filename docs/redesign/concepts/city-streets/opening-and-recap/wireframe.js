@@ -33,14 +33,14 @@ export default {
         + '<path d="M70 72 Q98 50 128 72" class="m"/><rect x="90" y="48" width="18" height="12" class="p"/><text x="95.5" y="58" class="s b">H</text><text x="46" y="52" class="s">Hospital</text>'
         + '<line x1="238" y1="72" x2="250" y2="72" class="d m"/><rect x="252" y="62" width="9" height="8"/><rect x="264" y="62" width="9" height="8"/><rect x="276" y="62" width="9" height="8"/><text x="250" y="54" class="s">Far homes</text>'
         + deck,
-      cap: 'It is a dull morning in early autumn. From the top of the new bridge the whole district lies ahead, with Cross Street running straight through the middle to the tall work district.',
+      cap: 'It is a hazy morning in early autumn. From the top of the new bridge, Cross Street runs straight ahead between tall plain blocks and is packed with cars. The shops are at the foot of the blocks and the clock tower stands at the crossroads.',
       panel: [
         ['h', 'A new district'],
         ['say', 'Welcome to City Streets. This is the first bus into the new district.'],
         ['p', 'Cross Street is full of cars this morning.'],
         ['btn', 'Drive into the district'],
       ],
-      note: 'This is the first picture a child sees of the district, and the other six parts draw the same map. The child presses one button and the bus rolls down from the bridge into Cross Street. The screen exists so that the child sees the whole place once before sitting inside it.',
+      note: 'This is the first picture a child sees of the district, and the other six parts draw the same map. The child presses one button and the bus rolls down from the bridge into Cross Street. The district starts as a car town, so the tall blocks hide the school, the hospital, the park and the homes from here, and the markers on the next screen show where they are. The screen exists so that the child sees the place once before sitting inside it.',
     },
     {
       title: 'The bus is stuck, so the child looks around',
@@ -57,7 +57,7 @@ export default {
         + '<rect x="254" y="80" width="8" height="8"/><rect x="265" y="81" width="8" height="8"/><rect x="276" y="82" width="8" height="8"/>' + pin(268, 66) + '<text x="256" y="54" class="s">Homes</text>'
         + pin(40, 126) + '<text x="50" y="129" class="s">Shops</text>'
         + deck,
-      cap: 'The bus has stopped behind a long queue of cars, with the shops close on both sides. The clock tower shows eight o’clock. A yellow marker stands over each of the six places.',
+      cap: 'The bus has stopped behind a long queue of cars, with the shops close on both sides. The clock tower shows eight o’clock. A yellow marker stands over each of the six places, in front of the tall blocks that hide some of them.',
       panel: [
         ['h', 'Look around the district'],
         ['say', 'We are not moving. Let us look around while we wait.'],

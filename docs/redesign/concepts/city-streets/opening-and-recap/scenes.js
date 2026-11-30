@@ -111,7 +111,7 @@ function home(x, z, alongX, i) { const p = group(g, x, 0, z), d = ['#3f78b5', '#
 function district() {
   ground();
   // the shops, between the bridge and the crossroads, and one more on each side beyond the crossroads
-  for (const sd of [-1, 1]) { for (let i = 0; i < 4; i++) shop(13.65 + i * 6.1, sd, 6.1, i + (sd > 0 ? 3 : 0)); shop(68, sd, 6.4, sd > 0 ? 1 : 4); for (const x of [9, 22, 36.5, 62, 70]) lamp(x, sd * 6.3); if (EVE) for (const x of [12.5, 18.6, 24.7, 30.8, 66]) { B(g, x, sd * 6.2, 1.1, 1.1, 0.12, 0.5, '#a9743f'); tree(g, x, 0.5, sd * 6.2, 1.5, AUT[(x | 0) % 5]); } }
+  for (const sd of [-1, 1]) { for (let i = 0; i < 4; i++) shop(13.65 + i * 6.1, sd, 6.1, i + (sd > 0 ? 3 : 0)); shop(68, sd, 6.4, sd > 0 ? 1 : 4); for (const x of [9, 22, 36.5, 62, 70]) lamp(x, sd * 6.3); if (EVE) for (const x of [12.5, 18.6, 24.7, 30.8, 66]) { if (S === 'r4' && x < 20 && sd < 0) continue; B(g, x, sd * 6.2, 1.1, 1.1, 0.12, 0.5, '#a9743f'); tree(g, x, 0.5, sd * 6.2, 1.5, AUT[(x | 0) % 5]); } }
   // plain buildings behind the shops, so that the landmarks stand out
   for (const sd of [-1, 1]) for (const z of [20.5, 29]) for (let i = 0; i < 6; i++) home(11.5 + i * 4.6, sd * z, true, i + (z > 25 ? 2 : 0) + (sd > 0 ? 1 : 0));
   // the clock tower, on the south-east corner of the crossroads
