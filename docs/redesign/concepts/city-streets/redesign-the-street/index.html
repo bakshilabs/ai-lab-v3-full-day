@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>City Streets: Redesign the Street</title>
+<!-- A playable part of City Streets, built on the shared level kit and the shared district. Every word on the page is a placeholder.
+     index.html?speed=4 plays the animations faster, for checking only. Inside another page, index.html?next=Go%20on adds a button that leads on. -->
+<link rel="stylesheet" href="../../../ui/tokens.css">
+<link rel="stylesheet" href="../../level-kit/kit.css">
+<style>
+  /* Florence's words are a little smaller here, because the band also holds the count of people */
+  .say { font-size: 19px; line-height: 1.3; padding: 10px 16px 11px; }
+  /* the band of this part: Florence's words with the buttons of the step under them, and on the right the count of people or the strips */
+  .right { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; }
+  .right .say { grid-column: 1; max-width: none; } .right .tray { grid-column: 2; grid-row: 1 / span 2; } .right .tray.wide { grid-column: 1 / -1; grid-row: auto; }
+  #acts { grid-column: 1; display: flex; flex-wrap: wrap; gap: 8px 10px; } #acts:empty { display: none; } #acts .btn { min-height: 48px; padding: 6px 18px; font-size: 21px; }
+  .tray.own { display: flex; flex-wrap: nowrap; align-items: stretch; gap: 8px 12px; } .tray.own .btn.big { align-self: center; }
+  /* the title of the step sits on the right, beside the label, so that the clock tower in the middle of the picture is never covered */
+  .step { margin: 0 0 0 auto; }
+  .col { display: flex; flex-direction: column; gap: 8px; justify-content: center; }
+  .col .btn { min-height: 48px; padding: 8px 18px; font-size: 21px; } .col .btn.big { font-size: 26px; padding: 12px 22px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .plate.num { font-size: 15px; padding: 3px 8px 4px; border-width: 2px; box-shadow: 0 3px 0 var(--ui-shade); }
+  /* the ten strips, as six buttons that say how many of each are left */
+  .strips { display: grid; grid-template-columns: repeat(3, 150px); gap: 9px 10px; align-content: center; }
+  .tok.strip { grid-template-columns: 34px auto; min-width: 0; min-height: 58px; padding: 4px 8px 4px 6px; font-size: 17px; touch-action: none; user-select: none; }
+  .tok.strip small { font-size: 14px; }
+  .sw6 { display: grid; place-items: center; width: 34px; height: 44px; border: 2px solid var(--ui-ink); border-radius: 6px; color: #fff; font: 800 12px/1 var(--ui-display); }
+  .k-cars { background: #555a67; } .k-bus { background: #c9533b; } .k-bikes { background: #1fa58f; } .k-walking { background: #f2e0ba; color: var(--ui-ink); } .k-trees { background: #58b24a; } .k-parking { background: #6a6f7c; }
+  .k-cars, .k-parking { background-image: linear-gradient(#fff, #fff), linear-gradient(#fff, #fff); background-size: 2px 100%; background-position: 3px 0, calc(100% - 3px) 0; background-repeat: no-repeat; }
+  .ghost { position: fixed; z-index: 20; pointer-events: none; transform: translate(-50%, -60%) rotate(-4deg); display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 6px; background: var(--ui-sun); border: 3px solid var(--ui-ink); border-radius: 14px; box-shadow: 0 8px 0 rgba(31, 42, 68, 0.3); font: 700 17px/1.1 var(--ui-body); }
+  /* the count of people who got through: one small figure for each person, in rows of five, under four headings */
+  .counts { display: grid; grid-template-columns: repeat(4, 90px); gap: 2px 8px; padding: 7px 10px 8px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 14px; }
+  .cnt { display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 0 4px; align-content: start; }
+  .cnt svg.ico { width: 34px; height: 26px; } .cnt b { font: 800 30px/1 var(--ui-display); text-align: right; } .cnt span { grid-column: 1 / 3; font: 700 15px/1.2 var(--ui-body); }
+  .ppl { grid-column: 1 / 3; display: grid; grid-template-columns: repeat(5, 13px); gap: 2px 5px; min-height: 56px; align-content: start; padding-top: 3px; }
+  .ppl i { width: 13px; height: 17px; background: var(--ui-ink); border-radius: 6px 6px 3px 3px; position: relative; margin-top: 0; animation: pop .25s var(--ui-ease-pop) both; clip-path: polygon(22% 0, 78% 0, 78% 34%, 100% 40%, 100% 100%, 0 100%, 0 40%, 22% 34%); }
+  .tot { grid-column: 1 / 5; display: flex; align-items: center; gap: 8px; border-top: 2px solid var(--ui-paper-dim); padding-top: 5px; font: 700 17px/1.2 var(--ui-body); } .tot b { font: 800 24px/1 var(--ui-display); } .tot .mark { margin-left: auto; }
+  .mark[hidden] { display: none; }
+  /* the other three checks: the evidence first, then the words, then the mark */
+  .checks { display: flex; flex-direction: column; justify-content: center; gap: 5px; padding: 7px 10px 8px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 14px; width: 276px; font: 600 15px/1.2 var(--ui-body); }
+  .chk { display: grid; grid-template-columns: 1fr 26px; gap: 1px 6px; align-items: center; } .chk + .chk { border-top: 2px solid var(--ui-paper-dim); padding-top: 5px; }
+  .chk b, .chk em { grid-column: 1; } .chk b { font: 800 15px/1.15 var(--ui-display); } .chk em { font-style: normal; display: flex; align-items: center; gap: 6px; } .chk .mark { grid-row: 1 / 3; grid-column: 2; width: 26px; height: 26px; font-size: 16px; }
+  .dots { display: inline-flex; gap: 3px; } .dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ui-ink); background: #fff; } .dots i.on { background: #ff8a2d; box-shadow: inset 0 0 0 2px #fff; }
+  /* small pictures of the streets that were run before, at the top left of the picture, so that the child can compare */
+  .snaps { position: absolute; left: 16px; top: 74px; z-index: 3; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+  .snap { padding: 6px 10px 7px; background: var(--ui-paper); border: 3px solid var(--ui-ink); border-radius: 12px; box-shadow: var(--ui-shadow-rest); font: 700 14px/1.2 var(--ui-body); }
+  .snap b { display: block; font: 800 15px/1.2 var(--ui-display); }
+  .mini { display: inline-flex; gap: 2px; margin: 3px 0; } .mini i { display: grid; place-items: center; width: 30px; height: 18px; border: 1.5px solid var(--ui-ink); border-radius: 3px; font: 800 9.5px/1 var(--ui-display); font-style: normal; color: #fff; } .mini i.k-walking { color: var(--ui-ink); }
+  /* the cards of the streets to keep */
+  .over.keep { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 10px; }
+  .over.keep .card { padding: 9px 11px 10px; gap: 4px; } .over.keep .card h3 { font: 800 18px/1.15 var(--ui-display); } .over.keep .card p { font-size: 15px; } .over.keep .mini i { width: 32px; height: 22px; font-size: 10px; }
+  .over.keep .res { font-size: 14px; grid-template-columns: 1fr 24px; } .over.keep .res .mark { width: 22px; height: 22px; font-size: 14px; } .over.keep .res + .res { padding-top: 4px; } .over.keep .mbar i { width: 7px; height: 11px; }
+  .over.keep .card .btn { min-height: 42px; font-size: 18px; padding: 6px 10px; }
+  .sw.on { outline: 4px solid var(--ui-ink); outline-offset: 2px; }
+  .view.grab { cursor: grab; }
+</style>
+</head>
+<body>
+<script type="module" src="part.js"></script>
+</body>
+</html>

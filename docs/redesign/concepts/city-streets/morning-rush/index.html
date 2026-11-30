@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>City Streets: Morning Rush</title>
+<!-- A playable first build of Morning Rush with the concert surprise, on the shared level kit and the shared district. Every word on the page is a placeholder.
+     index.html?speed=4 plays the animations faster, and index.html?at=stamp (or change, second, friday, gate, saturday, nights) starts at a later step, for checking only. -->
+<link rel="stylesheet" href="../../../ui/tokens.css">
+<link rel="stylesheet" href="../../level-kit/kit.css">
+<style>
+  /* the district's digital clock again, large, in the corner of the picture, so that the time can always be read */
+  .dclock { position: absolute; left: 16px; top: 74px; z-index: 3; padding: 6px 14px 4px; background: #141a2c; border: 3px solid var(--ui-ink); border-radius: 10px; box-shadow: 0 4px 0 var(--ui-ink); color: #ffd23d; font: 800 34px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: 2px; text-shadow: 0 0 10px rgba(255, 200, 60, .7); }
+  .dclock small { display: block; margin-bottom: 3px; font: 800 12px/1 var(--ui-display); letter-spacing: 0; color: #f6efe0; text-shadow: none; }
+  /* a board that lies over the picture: the four outcomes as rows of ten people */
+  #ov { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; pointer-events: none; }
+  #ov:empty { display: none; }
+  #ov .dim { position: absolute; inset: 0; background: rgba(31, 42, 68, .42); }
+  .board { position: relative; pointer-events: auto; padding: 10px 18px 12px; background: var(--ui-paper); border: 4px solid var(--ui-ink); border-radius: 18px; box-shadow: 0 8px 0 var(--ui-ink); color: var(--ui-ink); margin-top: 34px; }
+  .board h2 { margin: 0 0 6px; font: 800 24px/1.1 var(--ui-display); display: grid; align-items: end; gap: 12px; }
+  .board h2 span { font: 800 17px/1.1 var(--ui-display); text-align: center; }
+  .orow, .board h2 { display: grid; grid-template-columns: 176px repeat(var(--cols, 1), 300px) var(--last, 0px); gap: 14px; align-items: center; }
+  .orow { padding: 7px 0; border-top: 3px solid var(--ui-paper-dim, #e2d6bd); }
+  .orow > b { font: 800 19px/1.1 var(--ui-display); }
+  .cell small { display: block; margin-top: 2px; font: 700 15px/1.1 var(--ui-body); }
+  .cell.diff { outline: 3px dashed var(--ui-ink); outline-offset: 4px; border-radius: 6px; }
+  .ten { display: flex; gap: 3px; } .ten svg { width: 25px; height: 42px; }
+  .bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 292px; }
+  .bar i { height: 30px; border: 3px solid var(--ui-ink); border-radius: 6px; background: #fff; font: 800 13px/24px var(--ui-body); font-style: normal; text-align: center; color: var(--ui-ink-soft); }
+  .bar i.on { background: repeating-linear-gradient(45deg, #6f7584 0 6px, #8d93a1 6px 12px); color: #fff; border-width: 4px; line-height: 22px; }
+  .stampset { display: flex; gap: 8px; }
+  .stamp { display: flex; align-items: center; gap: 6px; width: 182px; padding: 4px 8px 4px 6px; text-align: left; background: #fff; border: 3px solid var(--ui-ink); border-radius: 12px; box-shadow: 0 4px 0 var(--ui-ink); font: 800 14px/1.1 var(--ui-display); cursor: pointer; }
+  .stamp svg { width: 36px; height: 36px; flex: none; } .stamp.on { background: var(--ui-sun); transform: translateY(3px); box-shadow: 0 1px 0 var(--ui-ink); outline: 4px solid var(--ui-ink); }
+  .board .foot { margin: 6px 0 0; font: 700 15px/1.25 var(--ui-body); max-width: 820px; } .board .foot li { margin-left: 18px; }
+  /* small evidence in the band */
+  .ev { display: grid; gap: 2px; padding: 6px 12px 8px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 12px; font: 800 16px/1.1 var(--ui-display); } .ev small { font: 700 13px/1.1 var(--ui-body); }
+  .setline { display: grid; gap: 4px; font: 700 15px/1.15 var(--ui-body); max-width: 420px; } .setline b { font-family: var(--ui-display); }
+  .card.two { grid-column: span 1; } .over.pair { grid-template-columns: repeat(2, minmax(0, 420px)); justify-content: center; }
+  .plate.tap { z-index: 3; }
+  .say { font-size: 19px; }
+  @media (max-height: 760px) { .ten svg { width: 22px; height: 37px; } .orow, .board h2 { grid-template-columns: 160px repeat(var(--cols, 1), 262px) var(--last, 0px); } .bar { width: 258px; } .bar i { font-size: 11px; } .orow { padding: 4px 0; } .board { margin-top: 52px; } }
+</style>
+</head>
+<body>
+<script type="module" src="level.js"></script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 // Wireframe screens for the part "Build the Network". Every word a child reads here is a sample.
-// The model on the table follows the district layout in ../opening-and-recap/outline.md.
+// The model on the table follows the town map (../district/layout.js). The words below match the playable part (30 Nov 2026); the small sketches are older.
 
 const CUR = (x, y) => `<path class="cur" transform="translate(${x} ${y})" d="M0 0 l0 13 l3.5 -3 l3 6 l2.5 -1.2 l-3 -6 l4.5 0 z"/>`;
 const pegs = (list, cls = 'f') => list.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.8" class="${cls}"/>`).join('');
@@ -43,30 +43,30 @@ export default {
       img: 'concepts/city-streets/build-the-network/pictures/01.jpg',
       svg: PEOPLE + clock(290, 31, 'Before 7') + MODEL + EDGE + pegs(RIVER_PEGS) + pegs(FAR_PEGS)
         + '<circle cx="62" cy="105" r="3.5" class="af"/><path class="d a thin" d="M62 105 Q150 30 262 64"/>' + CUR(63, 106),
-      cap: 'The family and a bus driver stand round a wooden model of the district in the bus depot, early on a dry autumn morning. Twelve little peg people stand outside their homes, ten by the river and two at the far homes. The nurse stands on a yellow place, and a dotted thread runs from her to the hospital.',
+      cap: 'The family and a bus driver stand round a wooden model of the district in the bus depot. Twelve little peg people stand outside their homes: five by the northern river homes, five by the southern river homes and two at the far homes. A thread of beads runs from the nurse to the hospital. The digital clock on the wall says the bell rings at 09:00.',
       panel: [
         ['h', 'Who needs to travel this morning?'],
-        ['say', 'These twelve people all need to be somewhere this morning. Point at one to see where they are going.'],
-        ['p', 'This is the nurse. She must be at the hospital before her shift starts.'],
-        ['how', 'Click three people to see where they need to be.'],
+        ['say', 'These twelve people all need to be somewhere before the bell rings at 09:00.'],
+        ['p', 'This is the nurse, from the river homes. The nurse must be at the hospital before the bell rings at 09:00.'],
+        ['how', 'Click three people to see where each one is going.'],
         ['btn', 'Plan a bus route'],
       ],
-      note: 'The child moves the mouse over a peg person, and a thread on the model shows where that person must be and by when. The child clicks three people before the button can be pressed. The model shows the same district as every other part, with the far homes alone at the south-east edge. This screen exists so that the child knows the travellers as people before any route is drawn.',
+      note: 'The child clicks a peg person, and a thread on the model shows where that person must be. The button can be pressed after three people. The model follows the town map: the clock tower north-west of the crossroads, the park south-west, the far homes south-east at the end of the long road, and the eight yellow squares where a stop can go.',
     },
     {
       title: 'The child asks Florence for a route',
       tag: 'At the edge of the table, leaning over the model',
       img: 'concepts/city-streets/build-the-network/pictures/02.jpg',
       svg: PEOPLE + clock(290, 31, 'Before 7') + MODEL + EDGE + pegs(RIVER_PEGS) + pegs(FAR_PEGS) + SHORT_ROUTE,
-      cap: 'Florence\'s route lies on the model as a bright ribbon along Cross Street, with four stop pins. It runs from the river homes, past the shops and the clock tower, to the work district. The toy bus waits by the bridge.',
+      cap: 'Florence\'s route lies on the model as a bright ribbon with five stop pins: the shops, the school, the crossroads, the hospital and the offices. It does not go down the long road. The toy bus waits by the bridge.',
       panel: [
         ['h', 'Ask Florence for a route'],
         ['p', 'Florence, please suggest a bus route that …'],
-        ['opts', 0, 'is as short as possible', 'goes to the busiest places', 'goes past every home'],
-        ['say', 'This route is as short as possible. That is what you asked for. Run the morning to see who it serves.'],
+        ['opts', 0, 'gets people there fast', 'goes past every home'],
+        ['say', 'This route is fast. Every stop on it is used, and the bus stays off the long road. That is what you asked for. Run the morning to see who it serves.'],
         ['btn', 'Run the morning'],
       ],
-      note: 'The child completes the sentence with one word button and asks once. Florence does exactly what the sentence asked and says so. She does not say that the route is good or finished. Each of the three wordings gives a different route, and each leaves something for the test to show. The sample child asked for the shortest route, which does not reach the far homes.',
+      note: 'The child completes the sentence with one word button. Florence does exactly what the sentence asked and says so. She does not say that the route is good or finished. Each wording gives a different route, and each leaves something for the test to show.',
       layout: 'wide',
     },
     {
@@ -76,13 +76,12 @@ export default {
       svg: PEOPLE + clock(300, 27, '8 o\'clock') + MODEL + EDGE + SHORT_ROUTE
         + pegs([[170, 78], [175, 78], [138, 120], [150, 150], [78, 108], [74, 106], [70, 105]]) + pegs(FAR_PEGS)
         + bus(214, 111) + '<text x="206" y="124" class="s at">Bus</text>',
-      cap: 'The clock on the depot wall shows eight o\'clock. The toy bus is half way along the ribbon with five people riding in it, and the people it has let off are walking to the school, the shops and the park. The two people at the far homes are still standing at their doors.',
+      cap: 'The wall clock runs from 08:00 in figures. The toy bus follows the ribbon with people riding in it, and the people it has let off stand at the school with their arms up. The two people at the far homes are still at their doors.',
       panel: [
         ['h', 'The morning is running'],
-        ['say', 'The bus has left the river homes. The school bell rings at a quarter to nine.'],
-        ['how', 'Watch where each person goes.'],
+        ['say', 'The bus leaves the bridge at 08:00. The bell rings at 09:00.'],
       ],
-      note: 'One press of "Run the morning" starts the run, which takes about forty seconds. The child does nothing with the mouse while it plays. The wall clock belongs to the morning on the model, and it is not a timer on the child. The limit on the route is the morning itself: every stop makes the ride longer, and people must arrive before the bell.',
+      note: 'One press of "Run the morning" starts the run. The result is worked out from the pins that are really on the model: the bus drives one square a minute and waits four minutes at every stop, and a stop on a side road is a trip there and back. The wall clock belongs to the morning on the model, and it is not a timer on the child. Anyone who gets off after the bell is late.',
     },
     {
       title: 'The child finds the people who did not arrive',
@@ -90,15 +89,15 @@ export default {
       img: 'concepts/city-streets/build-the-network/pictures/04.jpg',
       svg: PEOPLE + clock(277, 22, '9 o\'clock') + MODEL + EDGE + SHORT_ROUTE + pegs(ARRIVED) + bus(285, 111)
         + '<circle cx="268" cy="161" r="3.5" class="af"/><circle cx="280" cy="161" r="3.5" class="af"/>' + CUR(281, 162),
-      cap: 'The clock has stopped at nine. Ten people stand with their arms up at the school, the shops, the park, the work district and the hospital. Two people are still outside the far homes with their arms down, on yellow places, where no bus came.',
+      cap: 'The bell has rung. Ten people stand with their arms up at the school, the depot, the hospital and the offices. Two people are still outside the far homes on yellow places, where no bus came.',
       panel: [
         ['h', 'Who did not get there?'],
-        ['say', 'Ten of the twelve people arrived on time. Two people are not where they needed to be.'],
-        ['how', 'Find the people who were left out and click them.'],
-        ['p', 'She says: "No bus comes down our road. I waited and I missed the start of work."'],
-        ['btn', 'Change the route'],
+        ['say', 'The bus finished its route at 08:55. Some people are not where they needed to be.'],
+        ['how', 'Click one of them to hear what happened.'],
+        ['p', 'An office worker says: "No bus stopped near my home. I am still at my door."'],
+        ['btn', 'Line everyone up'],
       ],
-      note: 'The child looks over the model for people who are still at home and clicks each one. Each person says one sentence about what happened. Florence reports the count and does not say what to change. This is the moment the part is for: the route looked complete on the model, and only the test showed who it left out.',
+      note: 'The child clicks a person who is not where they needed to be, and that person says one sentence about what happened. Then everyone lines up on the rail at the front of the table in three parts: On time, Late and Left at home. Florence reports the counts and does not say what to change.',
     },
     {
       title: 'The child moves the stop pins',
@@ -108,40 +107,38 @@ export default {
         + '<line x1="110" y1="112" x2="250" y2="112" class="a"/>' + pin(110, 112) + pin(144, 112) + pin(250, 112)
         + '<circle cx="83" cy="112" r="5" class="d"/><circle cx="150" cy="84" r="5" class="d"/><circle cx="150" cy="140" r="5" class="d"/><circle cx="226" cy="82" r="5" class="d"/><circle cx="256" cy="151.5" r="5" class="d"/>'
         + '<line x1="244" y1="140" x2="244" y2="129"/><polygon class="af" points="244,129 252,132 244,135"/>' + CUR(245, 138),
-      cap: 'The route is now the child\'s own. The pin by the river homes has been pulled out and lies on the edge of the table, and yellow places show where a stop can go. As the mouse carries a pin towards the far homes, the two people there step forward and each lifts an arm.',
+      cap: 'The route is now the child\'s own. The eight places where a stop can go glow yellow, and stepping stones show which homes and places each one reaches. The child has planted a pin at the far homes, and the ribbon now runs down the long road and back.',
       panel: [
         ['h', 'Make the route your own'],
-        ['say', 'Every stop makes the ride a little longer. People still need to arrive before the bell.'],
-        ['how', 'Click a pin on the route to pull it out. Pick up a new pin and click a ring to plant it.'],
-        ['lab', 'Stop pins'],
-        ['list', 'A new pin is ready to plant.', 'The pin from the river homes is on the edge of the table.'],
+        ['say', 'Click a yellow place to plant a pin. Click a pin to pull it out. Every stop makes the ride longer for everyone on the bus.'],
+        ['p', 'The Far homes stop is on the route. Its footpath goes to the far homes.'],
         ['btn', 'Run the morning'],
-        ['btn2', 'Ask Florence'],
+        ['btn2', 'Put Florence\'s pins back'],
       ],
-      note: 'The child clicks a pin to pull it out, and clicks a ring to plant a pin. The ribbon threads itself along the streets through the pins. While a pin is held over a ring, the people who could walk to that stop step forward, so the child sees who it would serve. There is no limit on the number of stops. The child finds that the river homes are close enough to walk to the stop at the shops, and that this saves the time needed to reach the far homes. "Ask Florence" gives a new suggestion that still has to be tested.',
+      note: 'A click on a yellow place plants a pin, and a click on a pin pulls it out. The ribbon threads itself along the streets. There is no limit on the number of stops; the limit is the morning itself. No route gets all twelve people there on time, so the child has to decide who the route is for.',
     },
     {
-      title: 'The second morning, and the people in three groups',
+      title: 'The second morning, and the mornings side by side',
       tag: 'At the edge of the table, leaning over the model',
       img: 'concepts/city-streets/build-the-network/pictures/06.jpg',
       svg: PEOPLE + '<rect x="150" y="10" width="72" height="26"/><text x="156" y="26" class="s">First morning</text>' + clock(277, 22, '9:00') + MODEL + OWN_ROUTE + bus(285, 111)
         + '<rect x="14" y="180" width="136" height="16"/><text x="18" y="191" class="s b">On time</text>' + pegs([60, 67, 74, 81, 88, 95, 102, 109, 116, 123, 130, 137].map((x) => [x, 188]))
         + '<rect x="152" y="180" width="74" height="16"/><text x="156" y="191" class="s b">Late</text>'
         + '<rect x="228" y="180" width="78" height="16"/><text x="232" y="191" class="s b">Left at home</text>',
-      cap: 'The child\'s route now runs down the long road to the far homes and back. After the second morning, all twelve people walk to the rail at the front of the table and stand with their arms up in the part marked "On time". The parts marked "Late" and "Left at home" are empty. A small photograph of the first morning is pinned up beside the clock.',
+      cap: 'After the second morning the people stand on the rail: six on time, six late and nobody left at home. The wall clock shows that the bus reached the offices after the bell. In the band, a card for each morning stands side by side, with the people in three rows.',
       panel: [
         ['h', 'What changed?'],
-        ['say', 'This time twelve of the twelve people arrived on time. Nobody was late and nobody was left at home. What changed?'],
-        ['cards', 1, ['The first morning', 'Ten people arrived on time. Two people were left at home.'], ['Your route', 'Twelve people arrived on time.']],
+        ['say', 'Six people arrived on time. Six people were late. Nobody was left at home. No route gets all twelve people there on time. Which morning would you keep?'],
+        ['cards', 1, ['Florence\'s fast route', 'Ten on time. Two left at home.'], ['Your route, morning 2', 'Six on time. Six late.']],
         ['btn', 'Keep this route'],
         ['btn2', 'Change the route again'],
       ],
-      note: 'The child presses "Run the morning" again and the run plays on the child\'s own route. The people then line up on the rail in three labelled groups, so the result is seen as people standing in a place before any sentence or mark appears. A route that goes past every home would put people in the "Late" group. The child may change the route and run it again, or keep it.',
+      note: 'The child may change the route and run it again as often as they like. Florence\'s morning stays in view beside the child\'s last two. Reaching the far homes makes six people late, unless the child gives up another stop, and then someone else is left at home. Florence never says which morning is better.',
       layout: 'wide',
     },
     {
-      title: 'The ride along the child\'s route',
-      tag: 'Down on the model street, at the height of a peg person',
+      title: 'The child\'s bus line in the real street',
+      tag: 'On the pavement of Cross Street, east of the crossroads',
       img: 'concepts/city-streets/build-the-network/pictures/07.jpg',
       svg: '<line x1="8" y1="150" x2="312" y2="150" class="m"/><line x1="60" y1="194" x2="140" y2="100" class="m"/><line x1="260" y1="194" x2="180" y2="100" class="m"/><line x1="160" y1="178" x2="160" y2="100" class="a"/>'
         + '<rect x="150" y="40" width="20" height="60" class="p"/><circle cx="160" cy="52" r="6"/><line x1="160" y1="52" x2="160" y2="48" class="thin"/><line x1="160" y1="52" x2="163" y2="53" class="thin"/><text x="176" y="48" class="s">Clock tower</text>'
@@ -150,17 +147,17 @@ export default {
         + '<line x1="214" y1="150" x2="214" y2="98"/><polygon class="a" points="214,98 236,105 214,112"/><text x="204" y="92" class="s at">Your stop</text>'
         + '<circle cx="228" cy="126" r="5"/><rect x="223.5" y="132" width="9" height="16" rx="4"/><circle cx="243" cy="126" r="5"/><rect x="238.5" y="132" width="9" height="16" rx="4"/>'
         + '<path class="f" d="M84 194 Q160 168 236 194 Z"/><text x="146" y="191" class="s">Bus</text>',
-      cap: 'The view has dropped into the model and rides on the toy bus along the child\'s route. The ribbon and the flags on the stop pins are in the green that the child chose. People wave beside the tall buildings of the work district, the stop there is ahead, and the stop that the child planted for the far homes is on the right.',
+      cap: 'The real bus, in the green that the child chose, drives along Cross Street towards the family, with the clock tower and its digital clock behind it. A flag in the same green stands at the child\'s stop by the crossroads.',
       panel: [
         ['h', 'Your bus line'],
-        ['lab', 'Choose a colour for your line'],
+        ['lab', 'Colour'],
         ['opts', 2, 'Red', 'Blue', 'Green', 'Orange'],
-        ['lab', 'Choose a name for your line'],
-        ['opts', 0, 'The River Line', 'The Clock Tower Line', 'The Far Homes Line'],
-        ['say', 'This is your route. It carried twelve of twelve people this morning. When things change in the district, it will need testing again.'],
-        ['btn', 'Ride the route'],
+        ['lab', 'Name'],
+        ['opts', 1, 'The River Line', 'The Clock Tower Line', 'The Morning Line'],
+        ['say', 'This is your bus line, The Clock Tower Line. When things change in the district, the route will need testing again.'],
+        ['btn', 'See your bus'],
       ],
-      note: 'The child picks a colour and a name with word buttons, and then presses one button to ride the whole route past every stop that they planted. The ride ends with the real bus pulling out of the depot. This is the child\'s personal mark on the district, and the route is passed on to the later parts. Florence reports what the test showed and does not say that the route is finished for good.',
+      note: 'The child picks a colour and a name with word buttons and then sees the real bus in the real street. This replaces the ride at the height of a peg person, which could not be read. The route the child kept is written to the record for the later parts.',
     },
   ],
 };
