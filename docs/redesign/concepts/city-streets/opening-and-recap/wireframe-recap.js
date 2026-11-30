@@ -16,7 +16,7 @@ export default {
   screens: [
     {
       title: 'The ride home',
-      tag: 'Front seat of the top deck, driving west along Cross Street',
+      tag: 'In front of the bus, as it drives west along Cross Street',
       img: 'concepts/city-streets/opening-and-recap/pictures/r01.jpg',
       svg: '<polygon class="thin" points="6,96 146,82 146,92 90,172 6,172"/><polygon class="thin" points="314,96 174,82 174,92 230,172 314,172"/><text x="16" y="140" class="s">Shops</text><text x="268" y="140" class="s">Shops</text>'
         + '<line x1="136" y1="80" x2="184" y2="80"/><path d="M140 80 A7 7 0 0 1 154 80"/><path d="M153 80 A7 7 0 0 1 167 80"/><path d="M166 80 A7 7 0 0 1 180 80"/><text x="140" y="66" class="s">The bridge</text>'
@@ -24,25 +24,25 @@ export default {
         + person(112, 132) + person(120, 124) + person(204, 128)
         + '<circle cx="90" cy="78" r="6" class="f"/><circle cx="232" cy="78" r="6" class="f"/>'
         + deck,
-      cap: 'It is a clear evening in early autumn and the street lamps are coming on. The same tall blocks now have fresh colours, roof gardens and green walls, and trees stand along the pavements. The bus drives along Cross Street towards the bridge without stopping, and the street shows the work of the hour. The barrier at the bridge is still down.',
+      cap: 'It is a clear evening in early autumn and the street lamps are coming on. The family waves from the top deck. Behind them is the same street: the same blocks in fresh colours with green roofs, trees along the pavements, a bus lane on each side, people on foot and very few cars. The clock tower shows six o’clock.',
       panel: [
         ['h', 'The ride home'],
         ['say', 'Look at Cross Street now. You chose what mattered here, and I helped you do it.'],
         ['say', 'I have three questions for you before we reach the bridge.'],
         ['btn', 'Answer three questions'],
       ],
-      note: 'The closing is in the same seat as the opening, so the child can see how the picture has changed. The street should show the child’s own bus route and street from the earlier parts, which needs those parts to pass their results on. The child presses one button to begin.',
+      note: 'The closing shows the same street as the opening, so the child can see how the picture has changed. This time the family is seen from the front. The street should show the child’s own bus route and street from the earlier parts, which needs those parts to pass their results on. The child presses one button to begin.',
     },
     {
       title: 'The first question, answered with a picture card',
-      tag: 'Front seat of the top deck, with the bridge ahead',
+      tag: 'On the top deck, facing the family, with the bridge ahead',
       img: 'concepts/city-streets/opening-and-recap/pictures/r02.jpg',
       svg: bridge(0)
         + '<rect x="20" y="92" width="84" height="70" rx="4" class="af"/><rect x="42" y="106" width="40" height="26" class="p d"/><text x="48" y="150" class="s b">A goal</text>'
         + '<rect x="118" y="92" width="84" height="70" rx="4" class="p"/>' + car(140, 108) + '<text x="130" y="150" class="s">A faster car</text>'
         + '<rect x="216" y="92" width="84" height="70" rx="4" class="p"/><line x1="228" y1="108" x2="288" y2="108"/><line x1="228" y1="132" x2="288" y2="132"/><line x1="228" y1="120" x2="288" y2="120" class="d m"/><text x="228" y="150" class="s">A wider road</text>'
         + cur(70, 126) + deck,
-      cap: 'Each of the family holds up a large picture card, and the bridge with its three dark arches is ahead. The child picks the card with the empty Goal frame from the morning.',
+      cap: 'The family has turned round on the front seats, and each of them holds up a large picture card. Behind them the three arches over the bridge are dark. The child picks the card with the empty Goal frame from the morning.',
       panel: [
         ['h', 'Question one of three'],
         ['say', 'This morning I could change the lights, but I waited. What did I need from you first?'],
@@ -53,14 +53,14 @@ export default {
     },
     {
       title: 'Another answer gets a hint, and the arches light',
-      tag: 'Front seat of the top deck, closer to the bridge',
+      tag: 'On the top deck, facing the family, closer to the bridge',
       img: 'concepts/city-streets/opening-and-recap/pictures/r03.jpg',
       svg: bridge(2)
         + '<rect x="20" y="92" width="84" height="70" rx="4" class="p"/>' + person(50, 104) + person(62, 104) + person(74, 104) + '<text x="27" y="136" class="s">The people</text><text x="27" y="147" class="s">who live here</text>'
         + '<rect x="118" y="92" width="84" height="70" rx="4" class="p"/><circle cx="160" cy="114" r="10"/><circle cx="156" cy="112" r="1.5"/><circle cx="164" cy="112" r="1.5"/><text x="138" y="150" class="s">Florence</text>'
         + '<rect x="216" y="92" width="84" height="70" rx="4" class="af"/>' + car(238, 108) + '<text x="224" y="150" class="s b">The fastest car</text>'
         + cur(270, 126) + deck,
-      cap: 'Two arches of the bridge are lit after the first two questions, and the family holds up three new cards. On the third question the child picks the fastest car, and Florence gives a hint so that the child can pick again.',
+      cap: 'Two arches over the bridge are lit after the first two questions, and the family holds up three new cards. On the third question the child picks the fastest car, and Florence gives a hint so that the child can pick again.',
       panel: [
         ['h', 'Question three of three'],
         ['say', 'Who decides what “best” means for the district?'],
@@ -71,7 +71,7 @@ export default {
     },
     {
       title: 'The child chooses the district’s own goal',
-      tag: 'Beside the signal box at the foot of the bridge',
+      tag: 'On the square at the foot of the bridge, facing the Goal board',
       img: 'concepts/city-streets/opening-and-recap/pictures/r04.jpg',
       svg: '<rect x="50" y="12" width="220" height="72" class="p"/><text x="146" y="26" class="b">Goal</text>'
         + '<rect x="60" y="34" width="62" height="40" class="f"/><text x="66" y="52" class="s">Safe</text><text x="66" y="62" class="s">crossings</text>'
@@ -82,7 +82,7 @@ export default {
         + tile(12, 142, 'Quiet', 'streets') + tile(76, 142, 'Reaching', 'hospital', 'af') + tile(140, 142, 'Reaching', 'far homes')
         + '<path class="a d" d="M134 150 Q210 130 228 78"/>' + cur(118, 158)
         + person(250, 130) + person(266, 126) + person(282, 130) + '<text x="244" y="160" class="s">The family</text>',
-      cap: 'The signal box is open once more, and the Goal frame now has room for three cards. The child has put in safe crossings and clean air, and the picture of reaching the hospital is marked to go in next. The three arches of the bridge are lit behind it.',
+      cap: 'A tall Goal board stands on the square at the foot of the bridge, and its frame now has room for three cards. The child has put in safe crossings and clean air, and the picture of reaching the hospital is marked to go in next. The family stands on each side of the board, and the green street and the clock tower are behind it.',
       panel: [
         ['h', 'Your goal for the district'],
         ['say', 'This morning the frame was empty. Now you know the district. What matters most to you here?'],
@@ -94,7 +94,7 @@ export default {
     },
     {
       title: 'The goal goes on the bridge, and the district opens',
-      tag: 'Front seat of the top deck, at the foot of the bridge',
+      tag: 'From the Eco Town side of the bridge, looking into City Streets',
       img: 'concepts/city-streets/opening-and-recap/pictures/r05.jpg',
       svg: '<line x1="20" y1="110" x2="300" y2="110"/><line x1="20" y1="118" x2="300" y2="118"/>'
         + [0, 1, 2].map((i) => `<path d="M${36 + i * 84} 110 A36 36 0 0 1 ${108 + i * 84} 110 Z" class="f"/>`).join('')
@@ -109,7 +109,7 @@ export default {
         + '<text x="120" y="170" class="s">Buses run both ways</text>'
         + '<text x="240" y="24" class="s">To Eco Town</text>'
         + deck,
-      cap: 'All three arches of the bridge are lit, and the child’s three pictures are on the sign above it. The barrier has lifted, and a bus from Eco Town comes over the bridge towards the family’s bus.',
+      cap: 'All three arches over the bridge are lit, and the child’s three pictures are on the yellow sign above them. The barrier has lifted. The family’s bus comes over the bridge towards us with everyone cheering, and a green bus from Eco Town drives in the other way.',
       panel: [
         ['h', 'City Streets is open'],
         ['say', 'Your goal is on the bridge for everyone to see. You chose what “best” means here, and I will work towards it.'],

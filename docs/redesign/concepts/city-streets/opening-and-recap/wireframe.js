@@ -19,7 +19,7 @@ export default {
   screens: [
     {
       title: 'The view from the bridge',
-      tag: 'Front seat of the top deck, at the top of the bridge',
+      tag: 'Above and behind the bus, as it comes off the new bridge',
       img: 'concepts/city-streets/opening-and-recap/pictures/01.jpg',
       svg: '<polygon class="f" points="130,172 190,172 164,72 156,72"/>'
         + '<line x1="6" y1="150" x2="126" y2="150" class="m"/><line x1="6" y1="164" x2="124" y2="164" class="m"/><line x1="194" y1="150" x2="314" y2="150" class="m"/><line x1="196" y1="164" x2="314" y2="164" class="m"/><text x="12" y="160" class="s">River</text>'
@@ -33,18 +33,18 @@ export default {
         + '<path d="M70 72 Q98 50 128 72" class="m"/><rect x="90" y="48" width="18" height="12" class="p"/><text x="95.5" y="58" class="s b">H</text><text x="46" y="52" class="s">Hospital</text>'
         + '<line x1="238" y1="72" x2="250" y2="72" class="d m"/><rect x="252" y="62" width="9" height="8"/><rect x="264" y="62" width="9" height="8"/><rect x="276" y="62" width="9" height="8"/><text x="250" y="54" class="s">Far homes</text>'
         + deck,
-      cap: 'It is a hazy morning in early autumn. From the top of the new bridge, Cross Street runs straight ahead between tall plain blocks and is packed with cars. The shops are at the foot of the blocks and the clock tower stands at the crossroads.',
+      cap: 'It is a hazy morning in early autumn. The family’s bus comes off the new bridge, and Cross Street runs straight ahead between tall plain blocks. All four lanes are packed with cars as far as the clock tower, which shows eight o’clock. The shops are at the foot of the blocks.',
       panel: [
         ['h', 'A new district'],
         ['say', 'Welcome to City Streets. This is the first bus into the new district.'],
         ['p', 'Cross Street is full of cars this morning.'],
         ['btn', 'Drive into the district'],
       ],
-      note: 'This is the first picture a child sees of the district, and the other six parts draw the same map. The child presses one button and the bus rolls down from the bridge into Cross Street. The district starts as a car town, so the tall blocks hide the school, the hospital, the park and the homes from here, and the markers on the next screen show where they are. The screen exists so that the child sees the place once before sitting inside it.',
+      note: 'This is the first picture a child sees of the district. The child presses one button and the bus rolls into Cross Street. The district starts as a car town, so the tall blocks hide the school, the hospital, the park and the homes from the street. The picture does not pretend to show them, and the direction board on the next screen leads the child to each one. The screen exists so that the child sees the place once before sitting inside it.',
     },
     {
       title: 'The bus is stuck, so the child looks around',
-      tag: 'Front seat of the top deck, in the queue on Cross Street',
+      tag: 'Behind the family on the top deck, in the queue on Cross Street',
       img: 'concepts/city-streets/opening-and-recap/pictures/02.jpg',
       svg: '<polygon class="thin" points="6,96 146,82 146,92 90,172 6,172"/><polygon class="thin" points="314,96 174,82 174,92 230,172 314,172"/><text x="268" y="140" class="s">Shops</text>'
         + '<line x1="140" y1="98" x2="180" y2="98" class="m"/>'
@@ -57,18 +57,18 @@ export default {
         + '<rect x="254" y="80" width="8" height="8"/><rect x="265" y="81" width="8" height="8"/><rect x="276" y="82" width="8" height="8"/>' + pin(268, 66) + '<text x="256" y="54" class="s">Homes</text>'
         + pin(40, 126) + '<text x="50" y="129" class="s">Shops</text>'
         + deck,
-      cap: 'The bus has stopped behind a long queue of cars, with the shops close on both sides. The clock tower shows eight o’clock. A yellow marker stands over each of the six places, in front of the tall blocks that hide some of them.',
+      cap: 'The bus has stopped behind a long queue of cars, with the shops close on both sides and the clock tower ahead. A large direction board hangs over the street. It shows a simple map of the district with a yellow marker on each of the six places, and the mouse is on the school.',
       panel: [
         ['h', 'Look around the district'],
         ['say', 'We are not moving. Let us look around while we wait.'],
         ['how', 'Click a yellow marker to look at that place.'],
         ['lab', 'Places on your map: none of six yet'],
       ],
-      note: 'The child clicks any of the six yellow markers, in any order, and the view turns from the seat to face that place. The markers are large and the child does not have to aim. The second group of homes by the river is behind the bus, so the homes marker stands over the far homes.',
+      note: 'The child clicks any of the six yellow markers on the board, in any order, and the view goes to that place. The markers are large and the child does not have to aim. The board is used because the tall blocks hide most of the places from the bus, so a marker that floated in the street would point at a wall. The homes marker stands for the far homes.',
     },
     {
       title: 'The child looks at the school',
-      tag: 'Turned to the left in the seat, looking up the side street',
+      tag: 'From the top deck, looking across the side street at the school',
       img: 'concepts/city-streets/opening-and-recap/pictures/03.jpg',
       svg: '<rect x="56" y="60" width="92" height="50"/><rect x="92" y="34" width="18" height="26"/><polygon points="88,34 101,22 114,34"/><text x="84" y="90" class="b">School</text>'
         + '<line x1="6" y1="116" x2="220" y2="116"/><line x1="6" y1="138" x2="220" y2="138"/>'
@@ -79,24 +79,24 @@ export default {
         + '<rect x="228" y="118" width="84" height="74" class="p"/><text x="234" y="130" class="s b">Paper map</text><line x1="234" y1="160" x2="306" y2="160" class="m"/><line x1="270" y1="138" x2="270" y2="186" class="m"/>'
         + '<circle cx="252" cy="160" r="5" class="f"/><circle cx="262" cy="146" r="5" class="f"/><circle cx="262" cy="176" r="5" class="d"/><circle cx="296" cy="160" r="5" class="d"/><circle cx="296" cy="144" r="5" class="d"/><circle cx="296" cy="178" r="5" class="d"/>'
         + pin(286, 60, 'af') + '<text x="266" y="46" class="s at">Hospital</text>' + cur(270, 78),
-      cap: 'The view has turned to the red brick school with its yellow bell tower. Four children and a grown-up wait at the zebra crossing while the cars go past. The next yellow marker, over the hospital, is in view.',
+      cap: 'The view has gone to the yellow school with its tiled roof and bell. Children and a grown-up wait at the school gate, beside the zebra crossing, while the cars go past without stopping. The next yellow marker stands over the hospital, behind the school.',
       panel: [
         ['h', 'The school'],
         ['say', 'This is the school. The children are waiting to cross the road.'],
         ['lab', 'Places on your map: two of six'],
         ['how', 'Click the next yellow marker.'],
       ],
-      note: 'Each place shows one small thing happening and is stamped on the paper map, which is the same map the later parts use. The other five places work in the same way: an ambulance waits in the queue below the hospital, a van unloads at the shops, and nobody is in the park. The child sees a place but does not yet find out what is wrong with the journeys, because that belongs to Traffic Detective. The step ends when all six places are on the map.',
+      note: 'Each place shows one small thing happening and is stamped on the paper map, which is the same map the later parts use. The other five places work in the same way: an ambulance waits in the queue below the hospital, a van unloads at the shops, and nobody is in the park. The child sees a place but does not yet find out what is wrong with the journeys, because that belongs to Traffic Detective. The step ends when all six places are on the map. In this picture the seat is drawn nearer the school than the bus really is, because the blocks hide the school from Cross Street.',
     },
     {
       title: 'Florence offers to help, and the Goal frame is empty',
-      tag: 'Front seat of the top deck, looking at the crossroads',
+      tag: 'Behind the family on the top deck, looking at the crossroads',
       img: 'concepts/city-streets/opening-and-recap/pictures/04.jpg',
       svg: crossroads + '<rect x="224" y="76" width="50" height="34" class="af d"/><text x="222" y="48" class="s">Signal box</text>'
         + car(16, 134) + car(64, 134) + car(112, 134) + '<text x="18" y="112" class="s">A queue of cars</text>'
         + person(150, 100) + person(160, 100) + '<text x="122" y="90" class="s">Walkers wait</text>'
         + deck,
-      cap: 'A signal box has opened beside the clock tower. It has one large empty yellow frame with the word “Goal” above it. The cars, the walkers and the bus are all still waiting.',
+      cap: 'A signal box has opened at the crossroads, across the street from the clock tower. It has one large empty yellow frame with the word “Goal” above it, and a big traffic lamp on top that is red. The cars, the walkers and the bus are all still waiting.',
       panel: [
         ['h', 'Florence can change the lights'],
         ['say', 'I can change the traffic lights at the crossroads. What should I aim for?'],
@@ -107,7 +107,7 @@ export default {
     },
     {
       title: 'The first goal: cars go faster',
-      tag: 'Front seat of the top deck, looking at the crossroads',
+      tag: 'From the crossing, looking back along Cross Street at the bus',
       img: 'concepts/city-streets/opening-and-recap/pictures/05.jpg',
       svg: crossroads + '<rect x="224" y="76" width="50" height="34" class="af"/><text x="231" y="90" class="s b">Cars go</text><text x="231" y="101" class="s b">faster</text>'
         + car(16, 134) + car(100, 134) + car(206, 134) + car(266, 134)
@@ -115,7 +115,7 @@ export default {
         + '<text x="18" y="112" class="s">Cars pour through</text>'
         + person(112, 100) + person(122, 100) + person(132, 100) + person(142, 100) + person(152, 100) + person(162, 100) + '<text x="100" y="90" class="s">More walkers wait</text>'
         + deck + '<text x="212" y="192" class="s">Our bus still waits</text>',
-      cap: 'The card is in the frame and the light is green for the cars, and they pour through the crossroads. The crowd at the crossing grows, and the bus still waits behind the cars.',
+      cap: 'The card is in the frame and the lamp on the signal box is green. Cars pour along Cross Street, and the crowd at the crossing has grown to ten people who cannot cross. The family’s bus still waits, and the child covers their ears.',
       panel: [
         ['h', 'Goal: cars go faster'],
         ['say', 'I kept the lights green for the cars. Here is who got through.'],
@@ -127,14 +127,14 @@ export default {
     },
     {
       title: 'A second goal: the bus arrives on time',
-      tag: 'Front seat of the top deck, moving through the crossroads',
+      tag: 'From beyond the crossroads, as the bus drives through towards us',
       img: 'concepts/city-streets/opening-and-recap/pictures/06.jpg',
       svg: crossroads + '<rect x="224" y="76" width="50" height="34" class="af"/><text x="230" y="90" class="s b">Bus on</text><text x="230" y="101" class="s b">time</text>'
         + '<rect x="56" y="36" width="30" height="82" class="f"/>' + car(61, 42, 20, 12) + car(61, 64, 20, 12) + car(61, 88, 20, 12) + '<text x="14" y="60" class="s">Cars wait</text>'
         + '<path class="a" d="M16 144 L150 144"/><polygon class="af" points="150,137 164,144 150,151"/><text x="20" y="136" class="s at">Our bus drives through</text>'
         + person(112, 100) + person(122, 100) + person(132, 100) + person(142, 100) + '<text x="100" y="90" class="s">Walkers still wait</text>'
         + deck,
-      cap: 'With a different card in the frame, the same lights make a different street. The bus drives through the crossroads at last and the family cheers, while the cars wait at the lights.',
+      cap: 'With a different card in the frame, the same lights make a different street. The bus drives through the crossroads at last and the family cheers with their arms up, while the cars wait at the lights and the walkers still wait on the corner.',
       panel: [
         ['h', 'Goal: the bus arrives on time'],
         ['say', 'I gave the bus a green light first. Here is who got through.'],
@@ -146,7 +146,7 @@ export default {
     },
     {
       title: 'Florence asks which goal is right for everyone',
-      tag: 'Front seat of the top deck, looking at the crossroads',
+      tag: 'Behind the family on the top deck, looking at the crossroads',
       img: 'concepts/city-streets/opening-and-recap/pictures/07.jpg',
       svg: crossroads + '<rect x="224" y="76" width="50" height="34" class="d"/><text x="244" y="99" class="b">?</text>'
         + '<rect x="14" y="40" width="50" height="30" class="p"/><text x="19" y="53" class="s">Cars go</text><text x="19" y="63" class="s">faster</text>'
@@ -155,7 +155,7 @@ export default {
         + '<text x="14" y="32" class="s">The three goal cards</text>'
         + car(16, 134) + car(64, 134) + car(112, 134) + person(150, 100) + person(160, 100)
         + deck,
-      cap: 'The frame is empty again and the three cards stand in a row beside the signal box. The street is as busy as it was, and the question of which goal to give Florence is still open.',
+      cap: 'The frame is empty again and has a question mark in it. The family holds up the three goal cards. The street is as busy as it was, the lamp is red, and the question of which goal to give Florence is still open.',
       panel: [
         ['h', 'Which goal is right?'],
         ['say', 'I did what you asked each time. Which goal is right for the whole district?'],
