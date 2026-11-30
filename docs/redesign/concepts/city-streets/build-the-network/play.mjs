@@ -5,7 +5,8 @@
 // It serves docs/redesign on port 8813, uses the pre-installed Playwright Chromium (do not install Playwright), which draws in software, prints one line
 // for each picture and every page error, and ends with "page errors: N".
 // The sample path: meet three people, ask for the fast route, run it, hear one person at the far homes, line up, plant a pin at the far homes,
-// run again, compare, pull out the hospital pin, run a third morning, keep that route, choose green and a name, and see the bus in the street.
+// run again, compare the two mornings and keep the new one, pull out the hospital pin, run a third morning, compare and keep the newest,
+// make it the bus line, choose green and a name, and see the bus in the street. The last line printed before the errors is the record.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..');
 const PORT = 8813, SPEED = +(process.env.SPEED || 1), STOP = +(process.env.STOP || 999), out = path.join(here, process.env.OUT || 'pictures/play'); fs.mkdirSync(out, { recursive: true });
@@ -30,14 +31,19 @@ await shot('the-model', 2500);
 await tap('peg', 'nurse'); await shot('meet-the-nurse');
 await tap('peg', 'pupil1'); await tap('peg', 'far1'); await shot('meet-three'); await click('Plan a bus route');
 await shot('ask'); await click('gets people there fast'); await shot('florences-route', 1200);
-await click('Run the morning'); await during('morning-1-running', 0.45); await during('morning-1-near-the-end', 0.9);
-await has('Line everyone up'); await shot('morning-1-who-did-not-get-there'); await tap('peg', 'far1'); await shot('a-person-speaks');
+await click('Run the morning'); await during('morning-1-running', 0.5);
+await has('Line everyone up'); await shot('morning-1-who-did-not-get-there', 1200); await tap('peg', 'far1'); await shot('a-person-speaks');
 await click('Line everyone up'); await has('Change the route'); await shot('morning-1-on-the-rail', 1200);
 await click('Change the route'); await shot('edit', 1800); await tap('stop', 'farHomes'); await shot('pin-at-the-far-homes', 1000);
-await click('Run the morning'); await during('morning-2-running', 0.8); await during('morning-2-after-the-bell', 0.97); await has('Change the route again'); await shot('morning-2-compare', 1200);
+await click('Run the morning'); await during('morning-2-running', 0.55); await has('Line everyone up'); await shot('morning-2-who-was-late', 1200);
+await click('Line everyone up'); await has('Keep this morning'); await shot('two-mornings-side-by-side', 1200);
+await p.click('[data-keep="1"]'); await has('Change the route again'); await shot('morning-2-kept', 1200);
 await click('Change the route again'); await shot('edit-again', 1800); await tap('stop', 'hospital'); await shot('hospital-pin-out', 1000);
-await click('Run the morning'); await during('morning-3-running', 0.6); await has('Change the route again'); await shot('morning-3-compare', 1200);
-await p.click('[data-keep="2"]'); await shot('your-line', 1500); await click('Green'); await click('The Clock Tower Line'); await shot('your-line-green');
-await click('See your bus'); await until('the bus in the street', () => window.part.street >= 0.5); await shot('the-bus-in-the-street', 0);
-await has('Play again'); await shot('the-end', 1500);
+await click('Run the morning'); await during('morning-3-running', 0.6); await has('Line everyone up'); await shot('morning-3-who-was-left', 1200);
+await click('Line everyone up'); await has('Keep this morning'); await shot('two-mornings-again', 1200);
+await p.click('[data-keep="2"]'); await has('This is my bus line'); await shot('morning-3-kept', 1500);
+await click('This is my bus line'); await shot('your-line', 1500); await click('Green'); await click('The Clock Tower Line'); await shot('your-line-green');
+await p.evaluate(() => { window.part.hold = true; }); await click('See your bus'); await until('the bus in the street', () => window.part.street >= 0.5); await shot('the-bus-is-coming', 3000); await p.evaluate(() => { window.part.hold = false; });
+await has('Play again'); await shot('the-bus-has-arrived', 1500);
+console.log('record citystreets.v1:', await p.evaluate(() => window.part.record()));
 await done();

@@ -24,17 +24,24 @@ const W = {
   clear: 'Clear the street', left: (n) => (n === 1 ? '1 left' : `${n} left`), full: 'All six spaces are full. Run the street to see what happens.',
   hintStop: 'The bus lane is next to a pavement, so it gets a bus stop.', hintNoStop: 'The bus lane is not next to a pavement, so the bus has nowhere to stop.', hintShade: 'The trees are next to a pavement, so it gets shade and benches.', hintPark: 'Parking gives the delivery van somewhere to stop.',
   askT: 'Ask Florence', askSay: ['Choose one goal, and I will arrange the street for exactly that goal.', 'I always keep a pavement along each row of shops, so that people can reach the doors.'],
-  sentence: ['Florence, please arrange the street so that', GOALWORD, '.'], laid: (g, list) => [`I arranged the street so that ${GOALWORD[g]}.`, `From north to south it has: ${list}.`, 'Run it to see what happens.'],
+  sentence: ['Florence, please arrange the street so that', GOALWORD, '.'], laying: (g) => `I am arranging the street so that ${GOALWORD[g]}.`, space: (i, name) => `Space ${i + 1}: ${name}.`, laid: (g) => [`I arranged the street so that ${GOALWORD[g]}.`, 'Run it to see what happens.'], before: 'The street before',
   keepT: 'Keep a street', keepSay: ['These are the streets you have run. Each one gives something up.', 'Which one do you want to keep for Cross Street?'], keepThis: 'Keep this street',
   crossT: 'Your Cross Street', crossSay: ['You kept this street. Where should people cross it?', 'Click one of the three glowing places.'], here: 'Cross here?',
   colourSay: (stop) => [`Choose a colour for the crossing lights${stop ? ' and the bus shelter' : ''}.`, 'Then finish the street.'], finish: 'Finish the street',
   endT: 'Cross Street is yours', replay: 'Play again', family: 'Your family', bus7: 'Number 7 bus', vanP: 'Delivery van', friendP: 'The friend',
   title: { first: 'The first street', mine: 'Your street', cars: 'Florence: cars go fastest', people: 'Florence: most people', air: 'Florence: cleanest air' },
   kept: { first: 'the first street', mine: 'your own street', cars: 'the street that Florence arranged so that cars go fastest', people: 'the street that Florence arranged so that the most people get through', air: 'the street that Florence arranged so that the air stays cleanest' },
-  check: { people: 'People who got through', crossing: 'Crossing the street', pollution: 'Pollution', speed: 'How fast the cars went' },
+  check: { people: 'People who got through', crossing: 'Crossing the street', pollution: 'Pollution', speed: 'Coming by car' },
 };
-const lampWords = (r) => (r.lamps === null ? 'There was no pavement to walk on.' : r.lamps === 0 ? 'Your family crossed at once.' : `Your family waited for ${r.lamps} ${r.lamps === 1 ? 'lamp' : 'lamps'}.`);
-const speedWords = (r) => (r.cars ? `${r.speed} of 5` : 'No cars could use this street.');
+const lampWords = (r) => (r.lamps === null ? 'No pavement to walk on.' : r.lamps === 0 ? 'Your family crossed at once.' : `Your family waited for ${r.lamps} ${r.lamps === 1 ? 'lamp' : 'lamps'}.`);
+const speedWords = (r) => (r.cars ? `${r.speed >= 4 ? 'Cars went fast' : r.speed >= 2 ? 'Cars went slowly' : 'Cars crawled'}: ${r.speed} of 5.` : 'Nobody could come by car.');
+// what a street gives up, in one plain sentence about people. It is made from the same marks as the checks
+function givesUp(r) { const k = marks(r), hard = [], soft = [];
+  if (k.speed === 'p') hard.push(r.cars ? 'cars crawl' : 'nobody can come by car'); else if (k.speed === 'f') soft.push('cars are slow');
+  if (k.crossing === 'p') hard.push(r.lamps === null ? 'nobody can walk' : 'a long wait to cross'); else if (k.crossing === 'f') soft.push('a wait to cross');
+  if (k.pollution === 'p') hard.push('a lot of pollution'); else if (k.pollution === 'f') soft.push('some pollution');
+  if (k.people === 'p') hard.push('few people get through'); else if (k.people === 'f') soft.push('fewer people get through');
+  const list = (hard.length ? hard : soft).slice(0, 3); return `It gives up: ${list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}` : list[0]}.`; }
 // what Florence says after a run: what happened, and what this street gave up. She never says which street is best
 function tell(key, r, prev) { const most = MODE.map(([m, t]) => [r.people[m], t.toLowerCase()]).sort((a, b) => b[0] - a[0])[0], out = [`${r.total} people got through${r.total ? `, ${most[0]} of them ${most[1]}` : ''}.`];
   if (key === 'cars' || key === 'first') out.unshift('The cars went fastest on this street.');
@@ -45,7 +52,7 @@ function tell(key, r, prev) { const most = MODE.map(([m, t]) => [r.people[m], t.
   if (r.van === 'cars') notes.push(r.blocked ? 'With no parking, the delivery van stopped in a car lane and held up the cars.' : 'With no parking, the delivery van stopped in a car lane.');
   if (r.van === 'bus') notes.push('With no parking, the delivery van stopped in the bus lane and held up the bus.');
   if (r.bus >= 0 && !r.busStop) notes.push('The bus lane had no pavement beside it, so the bus could not stop.');
-  if (!r.cars && !r.busStuck) notes.push('No cars could use this street.');
+  if (!r.cars && !r.busStuck) notes.push('Nobody could come by car, so people who must drive stayed away.');
   out.push(...notes.slice(0, prev ? 1 : 2)); if (prev) out.push(W.what); return [out.join(' ')]; }
 
 // ---- the record that the parts of City Streets pass on --------------------------------------------------------------------------------------
@@ -67,9 +74,9 @@ function countsBox() { const el = document.createElement('div'); el.className = 
     el.querySelector('.tot').innerHTML = `<b>${total}</b><span>${total === 1 ? 'person' : 'people'} got through</span>${mark ? markHtml(mark) : ''}`; } }; }
 // the other three checks. While the street runs only the evidence is shown; the words and the marks come at the end
 function checksBox() { const el = document.createElement('div'); el.className = 'checks';
-  return { el, set(v, r) { const k = r ? marks(r) : null; el.innerHTML = `<div class="chk"><b>${W.check.crossing}</b><em>${dots(v.lamps, `${v.lamps} of 5 waiting lamps`)}${r ? esc(lampWords(r)) : ''}</em>${k ? markHtml(k.crossing) : ''}</div>`
-    + `<div class="chk"><b>${W.check.pollution}</b><em>${meter(v.pollution, `${v.pollution} of 10`)}${r ? `${v.pollution} of 10` : ''}</em>${k ? markHtml(k.pollution) : ''}</div>`
-    + `<div class="chk"><b>${W.check.speed}</b><em>${r ? `${r.cars ? meter(r.speed, speedWords(r), 5) : ''}${esc(speedWords(r))}` : '…'}</em>${k ? markHtml(k.speed) : ''}</div>`; } }; }
+  return { el, set(v, r) { const k = r ? marks(r) : null; el.innerHTML = `<div class="chk"><b>${W.check.crossing}</b><em>${dots(v.lamps, `${v.lamps} of 5 waiting lamps`)}${r ? `<span>${esc(lampWords(r))}</span>` : ''}</em>${k ? markHtml(k.crossing) : ''}</div>`
+    + `<div class="chk"><b>${W.check.pollution}</b><em>${meter(v.pollution, `${v.pollution} of 10`)}${r ? `<span>${v.pollution} of 10</span>` : ''}</em>${k ? markHtml(k.pollution) : ''}</div>`
+    + `<div class="chk"><b>${W.check.speed}</b><em>${r ? `${r.cars ? meter(r.speed, speedWords(r), 5) : ''}<span>${esc(speedWords(r))}</span>` : '…'}</em>${k ? markHtml(k.speed) : ''}</div>`; } }; }
 const col = (...els) => { const d = document.createElement('div'); d.className = 'col'; d.append(...els); return d; };
 const own = (els) => { $('tray').className = 'tray own'; $('tray').replaceChildren(...els); };
 // the buttons of a step go under Florence's words, so that the right side of the band is free for the count or the strips
@@ -78,7 +85,6 @@ const acts = (...els) => { let a = $('acts'); if (!a) { a = document.createEleme
 // ---- the cameras: a high one over the foot of the bridge for the six spaces, and a low one beside the family ---------------------------------
 const BOARD = { eye: [-74, 19, 0], at: [-34, -2.5, 0], fov: 29 }, FAM_N = { eye: [-62.5, 4.2, -8.2], at: [-30, 3.6, -4], fov: 44 }, FAM_S = { eye: [-62.5, 4.2, 8.2], at: [-30, 3.6, 4], fov: 44 };
 const FAM_MID = { eye: [-64, 5.6, 0], at: [-30, 3.4, 0], fov: 44 };   // between the two, the camera rises over the vehicles that wait on the bridge
-const END = (xc) => ({ eye: [xc - 15, 12, 0], at: [xc + 2, 0.5, 0.5], fov: 34 });   // over the street, a little way before the child's crossing, so that no row of trees can hide the family
 const CORNER_N = [-52.4, -11.4], CORNER_S = [-52.4, 11.4], CROSSINGS = [XC, -31.5, -19.5];   // the three places a crossing can go: clear of the bus stop, the parking bays and the trees
 
 let S = null;   // everything about the game in play; made again by boot()
@@ -132,7 +138,7 @@ const look = (to, name, sec = 1.6) => { S.view = name; return glide(to, sec); };
 // ---- the steps ---------------------------------------------------------------------------------------------------------------------------------
 function intro() { S.phase = 'intro'; S.view = 'family'; S.crossing = true; lay(false); S.sim = startSim(S.design, { calm: true });
   ui({ step: W.introT, say: W.intro, tray: [] }); acts(); own([btn(W.run, 'sun big', () => runStreet('first'))]); }
-function startSim(street, o = {}) { stopSim(); const r = work(street), sim = makeSim(S.s.g, street, r, { xc: S.xc, onBus: (n) => { if (n === 1 && !o.noFriend) busCalls(sim); else sim.clearStop(); beep(880, 0.1); setTimeout(() => beep(660, 0.14), 160); } }); sim.r = r; S.friendFig = null; return sim; }
+function startSim(street, o = {}) { stopSim(); const r = work(street), sim = makeSim(S.s.g, street, r, { xc: S.xc, noWalkers: o.noWalkers, onBus: (n) => { if (n === 1 && !o.noFriend) busCalls(sim); else sim.clearStop(); beep(880, 0.1); setTimeout(() => beep(660, 0.14), 160); } }); sim.r = r; S.friendFig = null; return sim; }
 // the first number 7 that calls at the stop: the people who waited get on, and the friend gets off and waves
 function busCalls(sim) { sim.clearStop(); S.friendFig = friend(sim.g, sim.stop.x + 3.2, TOP.walking, sim.stop.z, -Math.PI / 2); S.friendHere = true; }
 
@@ -157,7 +163,7 @@ async function runStreet(key) { const me = run, street = [...S.design], r = work
   const bChange = btn(W.change, key === 'first' ? 'sun' : '', () => toBuild(key === 'first' ? null : street)), bAsk = btn(haveF ? W.again : W.ask, key === 'mine' && !haveF ? 'sun' : '', toAsk), bKeep = btn(W.keep, 'sun', toKeep);
   ui({ step: W.resultT, say: tell(key, r, prev), tray: [], over: null }); own([counts.el, checks.el]); acts(...(key === 'first' ? [bChange] : haveMine && haveF ? [bKeep, bAsk, bChange] : haveMine ? [bAsk, bChange] : [bChange, bAsk])); }
 function walk(to, sec) { const g = S.famG, a = [g.position.x, g.position.z]; g.rotation.y = Math.atan2(to[0] - a[0], to[1] - a[1]); return tw(sec, (k) => { g.position.set(a[0] + (to[0] - a[0]) * k, 0.25 + Math.abs(Math.sin(k * sec * 9)) * 0.08, a[1] + (to[1] - a[1]) * k); }); }
-function showSnaps() { $('snaps').innerHTML = S.runs.slice(-3).map((q) => `<div class="snap"><b>${esc(W.title[q.key])}</b>${mini(q.street)}<br>${q.r.total} people got through</div>`).join(''); }
+function showSnaps() { const q = S.runs[S.runs.length - 1]; $('snaps').innerHTML = q ? `<div class="snap"><b>${esc(W.before)}: ${esc(W.title[q.key])}</b>${mini(q.street)}<span>${q.r.total} people got through</span></div>` : ''; }
 
 // ---- the child builds a street -----------------------------------------------------------------------------------------------------------------
 function toBuild(from) { stopSim(); S.phase = 'build'; S.crossing = false; S.design = from ? [...from] : [null, null, null, null, null, null]; S.sel = null; S.famG.position.set(CORNER_N[0], 0.25, CORNER_N[1]); pose('wait', -0.6); S.lamps.set(0); S.lampsLit = 0;
@@ -193,25 +199,29 @@ addEventListener('pointerup', (e) => { if (!S || S.phase !== 'build') return; co
 // ---- the child asks Florence to arrange the street for one goal ---------------------------------------------------------------------------------
 function toAsk() { stopSim(); S.phase = 'ask'; S.goal = undefined; S.slotG.visible = false; S.crossing = false; lay(false); look(BOARD, 'board'); showSnaps(); ui({ step: W.askT, say: W.askSay, tray: [], over: '' }); acts(); drawAsk(); }
 function drawAsk() { const [sen, row] = sentenceRow(W.sentence, [S.goal], 0, () => {}, (gap, k) => { S.goal = k; beep(560 + k * 60, 0.08); drawAsk(); }), go = btn(W.ask, 'sun', florence); go.disabled = S.goal === undefined; $('tray').className = 'tray wide'; $('tray').replaceChildren(sen, row, go); }
-async function florence() { const me = run, g = S.goal, key = GOALS[g]; S.phase = 'laying'; S.design = arrange(key); lay(true); ui({ step: W.askT, say: W.laid(g, S.design.map((k) => NAME[k].toLowerCase()).join(', ')), tray: [], over: null }); own([]); acts();
-  await wait(6 * 0.28 + 0.7); if (me !== run) return; S.phase = 'laid'; acts(btn(W.run, 'sun', () => runStreet(key)), btn(W.again, '', toAsk)); }
+async function florence() { const me = run, g = S.goal, key = GOALS[g], plan = arrange(key); S.phase = 'laying'; S.laidN = 0; S.design = [null, null, null, null, null, null]; lay(false); S.slotG.visible = true; ui({ step: W.askT, say: [W.laying(g)], tray: [], over: null }); own([]); acts(); await wait(0.9); if (me !== run) return;
+  for (let i = 0; i < 6; i++) { S.design[i] = plan[i]; lay(i); S.laidN = i + 1; says([W.laying(g), W.space(i, NAME[plan[i]].toLowerCase())]); await wait(0.85); if (me !== run) return; }   // the child watches each strip unroll and hears its name
+  S.slotG.visible = false; S.phase = 'laid'; says(W.laid(g)); acts(btn(W.run, 'sun', () => runStreet(key)), btn(W.again, '', toAsk)); }
 
 // ---- the child keeps a street, places the crossing and chooses a colour -----------------------------------------------------------------------
-function toKeep() { stopSim(); S.phase = 'keep'; look(BOARD, 'board'); $('snaps').innerHTML = ''; const list = S.runs.slice(-5), o = $('over'); o.className = 'over keep'; o.style.setProperty('--n', list.length);
-  const res = (name, ev, text, m) => `<div class="res"><span><b>${name}.</b> ${ev} ${esc(text)}</span>${markHtml(m)}</div>`;
-  o.innerHTML = list.map((q, n) => { const r = q.r, k = marks(r); return `<div class="card"><h3>${esc(W.title[q.key])}</h3>${mini(q.street)}`
-    + res(W.check.people, '', `${r.total} got through: ${r.people.car} by car, ${r.people.bus} by bus, ${r.people.bike} by bicycle and ${r.people.foot} on foot.`, k.people) + res(W.check.crossing, dots(r.lamps || 0, ''), lampWords(r), k.crossing)
-    + res(W.check.pollution, meter(r.pollution, ''), `${r.pollution} of 10.`, k.pollution) + res(W.check.speed, r.cars ? meter(r.speed, '', 5) : '', r.cars ? `${r.speed} of 5.` : speedWords(r), k.speed) + `<button class="btn sun" data-keep="${n}">${W.keepThis}</button></div>`; }).join('');
+function toKeep() { stopSim(); S.phase = 'keep'; look(BOARD, 'board'); $('snaps').innerHTML = ''; const list = S.runs.slice(-4), o = $('over'); o.className = 'over keep'; o.style.setProperty('--n', list.length);
+  const res = (ev, text, m) => `<div class="res"><span>${ev} ${esc(text)}</span>${markHtml(m)}</div>`;
+  o.innerHTML = list.map((q, n) => { const r = q.r, k = marks(r); return `<div class="card"><h3>${esc(W.title[q.key])}</h3>${mini(q.street)}<div class="res big"><span><b>${r.total}</b> people got through</span>${markHtml(k.people)}</div>`
+    + res(dots(r.lamps || 0, ''), lampWords(r), k.crossing) + res(meter(r.pollution, ''), `Pollution: ${r.pollution} of 10.`, k.pollution) + res(r.cars ? meter(r.speed, '', 5) : '', speedWords(r), k.speed) + `<p class="gives">${esc(givesUp(r))}</p><button class="btn sun" data-keep="${n}">${W.keepThis}</button></div>`; }).join('');
   o.onclick = (e) => { const b = e.target.closest('[data-keep]'); if (b) kept(list[+b.dataset.keep]); }; ui({ step: W.keepT, say: W.keepSay, tray: [], over: null }); own([]); acts(); }
 function kept(q) { S.kept = q; S.design = [...q.street]; save(q.street); $('over').className = 'over'; $('over').innerHTML = ''; S.phase = 'crossing'; S.crossing = false; lay(false); airTo(q.r.better).then(() => freshTown(q.r.better)); chime();
   S.cross3.visible = true; S.crossPlates.forEach((p) => { p.hide = false; }); ui({ step: W.crossT, say: W.crossSay, tray: [], over: null }); own([]); }
-function chooseCrossing(i) { S.xc = CROSSINGS[i]; S.cross3.visible = false; S.crossPlates.forEach((p) => { p.hide = true; }); view.classList.remove('can'); S.phase = 'colour'; S.crossing = true; lay(false); beep(180, 0.14); look(END(S.xc), 'end', 1.8); drawColour(); }
+function chooseCrossing(i) { S.xc = CROSSINGS[i]; S.cross3.visible = false; S.crossPlates.forEach((p) => { p.hide = true; }); view.classList.remove('can'); S.phase = 'colour'; S.crossing = true; lay(false); beep(180, 0.14); drawColour(); }
 function drawColour() { const row = document.createElement('div'); row.className = 'row'; ROOFS.forEach((c, k) => { const b = document.createElement('button'); b.className = `sw${S.colour === c ? ' on' : ''}`; b.style.background = c; b.dataset.c = k; b.setAttribute('aria-label', ['Blue', 'Yellow', 'Red'][k]); b.onclick = () => { S.colour = c; lay(false); beep(500 + k * 80, 0.08); drawColour(); }; row.append(b); });
   says(W.colourSay(S.kept.r.busStop)); own([row]); acts(btn(W.finish, 'sun', finale)); }
 // the family crosses on the child's crossing and meets the friend. If the number 7 has no stop on this street, the friend has walked from the clock tower
-async function finale() { const me = run, r = S.kept.r, xc = S.xc; S.phase = 'finale'; own([]); acts(); S.famG.position.set(xc - 0.4, 0.25, -8.4); pose('wait', 0); S.sim = startSim(S.design, { noFriend: true }); S.sim.walk = true; S.friendFig = friend(S.sim.g, xc + 1.5, 0.3, 8.3, Math.PI); S.friendHere = true;
+async function finale() { const me = run, r = S.kept.r, xc = S.xc, d = S.design; S.phase = 'finale'; own([]); acts();
+  // The low camera stands in the street a little way before the crossing, in a lane on the southern side. The traffic of that side waits beyond the crossing, so the lane is empty there.
+  const lane = [4, 3, 5].find((i) => d[i] === 'cars' || d[i] === 'bus') ?? [4, 3, 5, 2].find((i) => d[i] !== 'trees' && d[i] !== 'parking' && d[i] !== 'walking') ?? 4, zc = laneZ(lane), LOW = { eye: [xc - 7, 2.2, zc], at: [xc + 2.5, 1.9, 1.5], fov: 50 };
+  S.famG.position.set(xc - 0.3, 0.25, -8.4); pose('wait', 0); S.sim = startSim(d, { noFriend: true, noWalkers: true }); S.sim.walk = true; S.friendFig = friend(S.sim.g, xc + 2.2, 0.3, 8.2, Math.atan2(-0.8, -0.6)); S.friendHere = true;
   const how = r.friend === 'arrives' ? 'Your friend got off the number 7 at the bus stop.' : r.friend === 'no stop' ? 'The number 7 had no stop on this street, so your friend walked from the clock tower.' : r.friend === 'stuck' ? 'The number 7 was held up among the cars, so your friend got off early and walked.' : 'No bus can use this street, so your friend walked from the clock tower.';
-  ui({ step: W.crossT, say: [how, 'The traffic stops at your crossing.'], tray: [], over: null }); own([]); await wait(3.2); if (me !== run) return; chime(); await walk([xc - 0.4, 7.4], 4.4); if (me !== run) return; pose('cheer', -Math.PI / 2); S.friendFig.rotation.y = -Math.PI / 2; jingle(); await wait(1.6); if (me !== run) return;   // the traffic goes on waiting, because the family and the friend are still at the crossing
+  ui({ step: W.crossT, say: [how, 'The traffic stops at your crossing, and your family crosses.'], tray: [], over: null }); own([]); await look(LOW, 'end', 1.8); if (me !== run) return; await wait(1.4); if (me !== run) return; chime();
+  await walk([xc - 0.5, 5.6], 5); if (me !== run) return; pose('cheer', Math.atan2(-6.5, zc - 5.6)); jingle(); await look({ eye: LOW.eye, at: [xc + 0.9, 2, 6.6], fov: 42 }, 'end', 1.4); if (me !== run) return;   // the traffic goes on waiting, because the family and the friend are still at the crossing
   S.phase = 'end'; const framed = window.parent !== window && QS.get('next'), tell2 = (what) => { try { window.parent.postMessage({ cityStreetsPart: what, part: 'redesign-the-street', street: S.kept.street }, '*'); } catch (e) { /* alone */ } }; if (window.parent !== window) tell2('end');
   ui({ step: W.endT, say: ['Your family crossed the street and met the friend.', `You kept ${W.kept[S.kept.key]}. It is saved for the rest of City Streets.`], tray: [], over: null });
   own([]); acts(...(framed ? [btn(QS.get('next'), 'sun', () => tell2('next'))] : []), btn(W.replay, framed ? '' : 'sun', boot)); }

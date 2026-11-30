@@ -92,13 +92,13 @@ export function makeSim(parent, street, r, o = {}) { const g = loose(); parent.a
   const smooth = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
   const path = (dir, zl, u) => (dir > 0 ? [-67 + u, u < 16.5 ? -1.5 + (zl + 1.5) * smooth((u - 10.5) / 6) : u > 52 ? zl + (-1.5 - zl) * smooth((u - 52) / 5.5) : zl] : [3 - u, u < 18 ? 1.5 + (zl - 1.5) * smooth((u - 12.5) / 5.5) : u > 54 ? zl + (1.5 - zl) * smooth((u - 54) / 6) : zl]);
   const put = (L, v) => { const [x, z] = path(L.dir, L.zl, v.u), [x2, z2] = path(L.dir, L.zl, v.u + 0.6); v.obj.position.set(x, L.y, z); v.obj.rotation.y = Math.atan2(-(x2 - x), -(z2 - z)); };
-  const lane = (i, dir, o2 = {}) => { const L = { i, dir, zl: laneZ(i) + (o2.dz || 0), y: TOP[street[i]] - 0.12, list: [], timer: o2.first ?? 0.4, interval: o2.interval ?? 2, make: o2.make, specials: [], cross: dir > 0 ? xc - 2.1 + 67 : 3 - (xc + 2.1), light: o2.light ? 50.5 : null, n: 0 }; lanes.push(L); return L; };
-  const add = (L, obj, o2 = {}) => { const v = { obj, u: 0, v: 0, len: obj.userData.len, vmax: o2.vmax ?? 10, stopAt: o2.stopAt ?? null, wait: o2.wait ?? 0, onStop: o2.onStop, arrived: false, gone: false }; g.add(obj); L.list.push(v); put(L, v); if (o2.held) sim.heldBus = obj; if (o2.blocks) v.onStop = () => { sim.stoppedVan = obj; }; return v; };
+  const lane = (i, dir, o2 = {}) => { const L = { i, dir, zl: laneZ(i) + (o2.dz || 0), y: TOP[street[i]] - 0.12, list: [], timer: o2.first ?? 0.4, interval: o2.interval ?? 2, make: o2.make, specials: [], cross: dir > 0 ? xc - 2.9 + 67 : 3 - (xc + 2.9), light: o2.light ? 50.5 : null, n: 0 }; lanes.push(L); return L; };
+  const add = (L, obj, o2 = {}) => { const v = { obj, u: 0, v: 0, len: obj.userData.len, vmax: o2.vmax ?? 10, slowAfter: o2.slowAfter ?? null, stopAt: o2.stopAt ?? null, wait: o2.wait ?? 0, onStop: o2.onStop, arrived: false, gone: false }; g.add(obj); L.list.push(v); put(L, v); if (o2.held) sim.heldBus = obj; if (o2.blocks) v.onStop = () => { sim.stoppedVan = obj; }; return v; };
   const dirOf = (i) => (i < 3 ? 1 : -1), at = (dir, x) => (dir > 0 ? x + 67 : 3 - x);                               // traffic keeps to the left: the northern spaces drive towards the clock tower
   const carLanes = street.map((k, i) => (k === 'cars' ? i : -1)).filter((i) => i >= 0), vmax = 7 + 1.6 * r.speed; let nCar = 0;
   for (const [k, i] of carLanes.entries()) { const L = lane(i, dirOf(i), { interval: [0, 1.9, 1.6, 1.25, 1.05][r.cars], first: 0.3 + k * 0.45, light: true, make: () => [car(nCar++ * 5 + i), { vmax: vmax * (0.92 + hash(nCar, i) * 0.16) }] }); L.isCar = true; }
   const first = lanes.find((L) => L.isCar), last = [...lanes].reverse().find((L) => L.isCar);
-  if (r.busStuck && first) first.specials.push({ t: 1.2, make: () => [bus(), { vmax: 1.25, held: true }] });                   // with no lane of its own the number 7 creeps along among the cars
+  if (r.busStuck && first) first.specials.push({ t: 1.2, make: () => [bus(), { vmax: 9, slowAfter: 24, held: true }] });                   // with no lane of its own the number 7 creeps along among the cars
   let busLane = null;
   if (r.bus >= 0) { const dir = dirOf(r.bus); busLane = lane(r.bus, dir, { interval: 9, first: 0.8, make: () => [bus(), { vmax: 9.5, stopAt: r.busStop ? at(dir, X0 + 13 - dir * 1.2) : null, wait: 2.4, onStop: () => { sim.busStopped++; if (o.onBus) o.onBus(sim.busStopped); } }] }); }
   const vanLane = r.van === 'cars' ? last : r.van === 'bus' ? busLane : null;
@@ -107,13 +107,13 @@ export function makeSim(parent, street, r, o = {}) { const g = loose(); parent.a
   if (r.bikes >= 0) for (const dir of [1, -1]) { let n = 0; lane(r.bikes, dir, { dz: -dir * 0.68, interval: 2.7, first: dir > 0 ? 0.5 : 1.8, make: () => [rider(n++ * 2 + (dir > 0 ? 0 : 1)), { vmax: 4.6 + hash(n, dir) * 1.2 }] }); }
   else if (r.people.bike && (last || busLane)) (last || busLane).specials.push({ t: 6.5, make: () => [rider(3), { vmax: 5.2 }] });
   // people on the pavements: they stroll up and down past the shops. The busier the model says walking is, the more of them there are
-  street.forEach((kind, i) => { if (kind !== 'walking') return; const n = Math.max(1, Math.round(r.people.foot / r.walking)) + 1;
+  street.forEach((kind, i) => { if (kind !== 'walking' || o.noWalkers) return; const n = Math.max(1, Math.round(r.people.foot / r.walking)) + 1;
     for (let k = 0; k < n; k++) { const dir = k % 2 ? 1 : -1, w = { obj: somebody(g, 0, TOP.walking, 0, i * 13 + k * 7), x: X0 + 3 + (LEN - 5) * ((k + 0.5 + hash(k, i) * 0.6) / n), z: laneZ(i) + (i < 3 ? -0.55 : 0.55) + (k % 2 ? 0.45 : -0.25), dir, v: 1.3 + hash(k, i + 4) * 0.6, k }; walkers.push(w); } });
   // people who wait at the bus stop, until the first bus has called there
   const waiting = []; if (r.busStop) { const side = street[r.bus - 1] === 'walking' ? -1 : 1; for (let k = 0; k < 3; k++) waiting.push(somebody(g, X0 + 11.6 + k * 1.3, TOP.walking, laneZ(r.bus) + side * 2.5, 40 + k, { turn: side > 0 ? Math.PI : 0, step: 0 })); sim.stop = { x: X0 + 13, z: laneZ(r.bus) + side * 2.5, side }; }
   sim.clearStop = () => { for (const w of waiting) w.removeFromParent(); waiting.length = 0; };
   sim.tick = (dt) => { sim.t += dt; sim.red = r.cars > 0 && (sim.t % 9) > (r.cars >= 3 ? 4.6 : 6); const blink = Math.floor(sim.t * 2.5) % 2 === 0;
-    for (const L of lanes) { for (let k = 0; k < L.list.length; k++) { const v = L.list[k], lead = L.list[k - 1]; v.v = Math.min(v.vmax, v.v + 16 * dt); let to = v.u + v.v * dt;
+    for (const L of lanes) { for (let k = 0; k < L.list.length; k++) { const v = L.list[k], lead = L.list[k - 1]; if (v.slowAfter && v.u > v.slowAfter) v.vmax = 0.7; v.v = Math.min(v.vmax, v.v + 16 * dt); let to = v.u + v.v * dt;
         if (lead && !L.ghost) to = Math.min(to, lead.u - lead.len / 2 - v.len / 2 - 0.9);
         if (sim.walk && v.u + v.len / 2 <= L.cross + 0.05) to = Math.min(to, L.cross - v.len / 2);
         if (sim.red && L.light && v.u + v.len / 2 <= L.light + 0.05) to = Math.min(to, L.light - v.len / 2);

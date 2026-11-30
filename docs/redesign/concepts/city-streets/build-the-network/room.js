@@ -48,12 +48,12 @@ export function buildRoom() {
   const ring = () => tw(2.2, (k) => { swing.rotation.z = Math.sin(k * Math.PI * 7) * 0.5 * (1 - k); });
 
   // ---- the family and the bus driver behind the table. Each has a calm pose and a glad pose, and the page swaps them ------------------------
-  const K = 5.2, folk = [];
-  const person = (x, z, look, turn, calm, glad) => { const a = fig(g, x, FLOOR, z, { ...look, turn, arms: calm }), b = fig(g, x, FLOOR, z, { ...look, turn, arms: glad }); b.visible = false; folk.push({ a, b, y: FLOOR }); };
-  person(-12.6, -15.2, { ...FAMILY[1], k: K * FAMILY[1].k }, 0.22, ['down', 'down'], ['up', 'up']);
-  person(-7.4, -14.6, { ...FAMILY[0], k: K * 1.02 }, 0.1, ['fwd', 'down'], ['up', 'up']);
-  person(-2.2, -15.4, { ...FAMILY[2], k: K * FAMILY[2].k }, -0.08, ['down', 'fwd'], ['up', 'up']);
-  person(5.6, -15.2, { k: K * 1.3, shirt: '#2b4a7a', legs: '#1f2a44', skin: '#c98d5e', hair: '#3a2a1c', cap: '#1f2a44' }, -0.2, ['fwd', 'down'], ['down', 'up']);
+  const K = 4.7, folk = [], STEP = FLOOR + 1.1;   // the grown-ups stand on a low step behind the table, and the child on a box, so that every face shows over the model
+  const person = (x, z, look, turn, calm, glad, y = FLOOR) => { const a = fig(g, x, y, z, { ...look, turn, arms: calm }), b = fig(g, x, y, z, { ...look, turn, arms: glad }); b.visible = false; folk.push({ a, b, y }); };
+  person(-12.6, -15.2, { ...FAMILY[1], k: K * FAMILY[1].k }, 0.22, ['down', 'down'], ['up', 'up'], STEP);
+  B(g, -7.4, -14.6, 3.4, 3, FLOOR, 2.9, '#8a5e3c'); person(-7.4, -14.6, { ...FAMILY[0], k: K * 1.02 }, 0.1, ['fwd', 'down'], ['up', 'up'], FLOOR + 2.9);   // the child stands on a box to see the model
+  person(-2.2, -15.4, { ...FAMILY[2], k: K * FAMILY[2].k }, -0.08, ['down', 'fwd'], ['up', 'up'], STEP);
+  person(5.6, -15.2, { k: K * 1.3, shirt: '#2b4a7a', legs: '#1f2a44', skin: '#c98d5e', hair: '#3a2a1c', cap: '#1f2a44' }, -0.2, ['fwd', 'down'], ['down', 'up'], STEP);
   // mood: 1 is glad (arms up and a small jump), 0 is calm, and -1 is worried (heads turn towards the far homes)
   const mood = (m) => { folk.forEach((f, i) => { f.a.visible = m < 1; f.b.visible = m === 1; f.a.head.rotation.y = m < 0 ? -0.45 : 0; f.a.head.rotation.x = m < 0 ? 0.12 : 0;
     if (m === 1) tw(0.5, (k) => { f.b.position.y = f.y + Math.sin(k * Math.PI) * (0.6 + (i % 2) * 0.3); }); }); };
@@ -94,11 +94,12 @@ export function buildRoom() {
   { const q = rect(14.6, 13.3, 18, 14.4); B(g, q[0], q[1], q[2], q[3], BY, 0.6, '#e8edf0'); B(g, q[0], q[1], q[2] + 0.2, q[3] + 0.2, BY + 0.6, 0.16, '#16a3a3'); for (let k = 0; k < 3; k++) B(g, q[0] - 1.4 + k * 1.4, q[1] - q[3] / 2 - 0.01, 0.9, 0.04, BY, 0.45, '#2b3a55', NO); }
 
   // ---- the eight stop places, their footpaths, the pins, and the ribbon -----------------------------------------------------------------
+  const MARK = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffdf3d').multiplyScalar(1.3) });
   const lineMat = new THREE.MeshLambertMaterial({ color: '#e5412f' }), stone = (on) => new THREE.MeshBasicMaterial({ color: on ? '#fff3a8' : '#f6ecd2' });
   const stops = {}, edit = { on: false };
   for (const st of STOPS) { const x = X(st.at[0]), z = Z(st.at[1]), o = { ...st, x, z, pinned: false };
     B(g, x, z, 1.16, 0.9, BY, 0.05, '#e9c23a', NO);                                                 // the painted square, always there
-    o.mark = glowMarks(place(g, x, z, 1.5, 1.24, BY + 0.04)); o.mark.visible = false;                // the yellow place, while the child edits
+    o.mark = glowMarks(place(g, x, z, 1.9, 1.5, BY + 0.04)); o.mark.visible = false; o.arrow = blk(g, x, z, 0.6, 0.6, BY + 1.5, 0.6, '#ffdf3d', { shadow: false, mat: MARK }); o.arrow.rotation.set(0.6, 0.78, 0); o.arrow.visible = false;                // the yellow place, while the child edits
     // footpaths: stepping stones from the square to each door it serves
     o.stoneMat = stone(false); for (const id of st.serves) { const d = DOOR[id]; if (!d) continue; const dx = X(d[0]) - x, dz = Z(d[1]) - z, n = Math.max(2, Math.round(Math.hypot(dx, dz) / 0.5)); for (let k = 1; k <= n; k++) blk(g, x + dx * k / n, z + dz * k / n, 0.24, 0.24, BY + (d[2] || 0) * (k / n) + 0.05, 0.04, '#f6ecd2', { shadow: false, mat: o.stoneMat }); }
     // the pin: a brass post with a flag in the colour of the line
@@ -119,19 +120,19 @@ export function buildRoom() {
   const seat = (i) => { const lx = 1.15 - (i >> 1) * 0.52, lz = i & 1 ? 0.22 : -0.22, a = bus.rotation.y; return [bus.position.x + lx * Math.cos(a) + lz * Math.sin(a), bus.position.y + 0.42, bus.position.z - lx * Math.sin(a) + lz * Math.cos(a)]; };
 
   // ---- the twelve peg people ----------------------------------------------------------------------------------------------------------------
-  const INK = new THREE.MeshBasicMaterial({ color: '#1f2a44' }), MARK = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffdf3d').multiplyScalar(1.3) }), pegs = {}, count = {};
-  for (const person of PEOPLE) { const o = LOOKS[person.id], n = count[person.home] = (count[person.home] || 0) + 1, sp = HOME_SPOTS[person.home][n - 1], p = group(g, X(sp[0]), BY, Z(sp[1])), c = o.c; p.scale.setScalar((o.k || 1.3) * 1.02);
+  const INK = new THREE.MeshBasicMaterial({ color: '#1f2a44' }), pegs = {}, count = {};
+  for (const person of PEOPLE) { const o = LOOKS[person.id], n = count[person.home] = (count[person.home] || 0) + 1, sp = HOME_SPOTS[person.home][n - 1], p = group(g, X(sp[0]), BY, Z(sp[1])), c = o.c; const base = (o.k || 1.3) * 1.22; p.scale.setScalar(base);
     B(p, 0, 0, 0.56, 0.5, 0, 0.78, c); B(p, 0, 0, 0.5, 0.48, 0.78, 0.48, SKINW); B(p, 0, -0.02, 0.56, 0.52, 1.18, 0.14, o.hair || '#6b4426'); if (o.cap) { B(p, 0, 0, 0.58, 0.54, 1.3, 0.12, o.cap); B(p, 0, 0.3, 0.4, 0.16, 1.3, 0.05, o.cap); }
     for (const e of [-1, 1]) blk(p, e * 0.12, 0.245, 0.09, 0.02, 0.98, 0.11, '#1f2a44', { shadow: false, mat: INK }); B(p, 0, 0.245, 0.16, 0.02, 0.86, 0.04, '#c23a4a', { ...NO, unlit: true });
     if (o.cross) { B(p, 0, 0.255, 0.3, 0.02, 0.32, 0.1, '#e5412f', NO); B(p, 0, 0.255, 0.1, 0.02, 0.22, 0.3, '#e5412f', NO); } if (o.tie) B(p, 0, 0.255, 0.1, 0.02, 0.36, 0.4, o.tie, NO); if (o.pack) B(p, 0, -0.32, 0.44, 0.16, 0.2, 0.46, o.pack);
     const down = group(p, 0, 0, 0), up = group(p, 0, 0, 0); for (const e of [-1, 1]) { B(down, e * 0.36, 0, 0.16, 0.18, 0.12, 0.6, c); B(up, e * 0.4, 0, 0.17, 0.18, 0.5, 0.92, c); B(up, e * 0.4, 0, 0.2, 0.2, 1.42, 0.22, SKINW); } up.visible = false;
-    const me = { ...person, g: p, home: [X(sp[0]), BY, Z(sp[1])], homeName: person.home, arms: (a) => { up.visible = a; down.visible = !a; }, tap: null };
+    const me = { ...person, g: p, home: [X(sp[0]), BY, Z(sp[1])], homeName: person.home, arms: (a) => { up.visible = a; down.visible = !a; }, size: (k) => p.scale.setScalar(base * k), tap: null };
     me.mark = blk(p, 0, 0, 0.5, 0.5, 2, 0.5, '#ffdf3d', { shadow: false, mat: MARK }); me.mark.rotation.set(0.6, 0.78, 0); me.mark.visible = false;   // a yellow marker over a person who can be clicked
     hitBox(s, p, 0, 0, 0, 0.95, 2.1, 0.95, () => !!me.tap, () => me.tap && me.tap(me)); pegs[person.id] = me; }
   // a person hops like a game piece from where they are to a place on the table
   const hop = (p, to, sec = 0.5, high = 1.3) => { const a = p.g.position.clone(); return tw(sec, (k) => { const e = ease(k); p.g.position.set(a.x + (to[0] - a.x) * e, a.y + ((to[1] ?? BY) - a.y) * e + Math.sin(k * Math.PI) * high, a.z + (to[2] - a.z) * e); }); };
   const thereSpot = (placeId, i) => { const q = THERE_SPOTS[placeId][i % THERE_SPOTS[placeId].length]; return [X(q[0]), BY + (q[2] || 0), Z(q[1])]; };
-  const queueSpot = (st, i) => { const o = stops[st]; return [o.x - 0.85 - (i >> 1) * 0.56, BY, o.z + (i & 1 ? 0.3 : -0.15)]; };
+  const queueSpot = (st, i) => { const o = stops[st]; return [o.x - 1 - (i >> 1) * 0.7, BY, o.z + (i & 1 ? 0.34 : -0.18)]; };
   const doorOf = (id) => { const d = DOOR[id]; return [X(d[0]), BY + (d[2] || 0) + 1.6, Z(d[1])]; };
 
   // ---- the rail along the front of the table, in three parts ------------------------------------------------------------------------------

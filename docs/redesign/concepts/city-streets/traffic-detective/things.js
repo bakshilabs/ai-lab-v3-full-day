@@ -112,12 +112,12 @@ export function drawPlan(mode) { return (k) => { k.fillStyle = '#efe6d0'; k.fill
   const faint = mode === 'people', [qx, qy] = P(-12.5, 0), step = PXS * 5 / 6;
   for (let i = 0; i < 7; i++) for (const dz of [-15, 15]) carIcon(k, qx - i * step, qy + dz, faint);
   if (mode !== 'people') { k.beginPath(); k.arc(...P(-10.8, 0), 44, 0, 7); k.lineWidth = 9; k.strokeStyle = '#c23a4a'; k.stroke(); const [a, b] = P(-36, 9); rr(k, a - 150, b, 300, 84, 16, '#ffffff', '#c23a4a', 7); text(k, '14 cars', a, b + 62, 60, '#b02a3a', 'center'); }
-  if (mode === 'vehicles') { const [a, b] = P(-51, -4.5); rr(k, a - 62, b - 15, 124, 30, 9, '#16a3a3', INK, 4); text(k, '1 bus', a, b - 28, 44, INK, 'center'); const [c, d] = P(-13, 18); rr(k, c - 30, d - 15, 60, 30, 7, '#f1ece0', INK, 4); text(k, '1 van', c + 44, d + 14, 44, INK, 'left'); const [e, f] = P(18, 30); rr(k, e - 250, f - 60, 500, 96, 16, '#ffffff', INK, 5); text(k, '16 vehicles in all', e, f + 6, 54, INK, 'center'); }
+  if (mode === 'vehicles') { const [a, b] = P(-51, -4.5); rr(k, a - 62, b - 15, 124, 30, 9, '#16a3a3', INK, 4); text(k, '1 bus', a, b - 28, 44, INK, 'center'); const [c, d] = P(-19.5, 18); rr(k, c - 30, d - 15, 60, 30, 7, '#f1ece0', INK, 4); text(k, '1 van', c + 44, d + 14, 44, INK, 'left'); const [e, f] = P(18, 30); rr(k, e - 250, f - 60, 500, 96, 16, '#ffffff', INK, 5); text(k, '16 vehicles in all', e, f + 6, 54, INK, 'center'); }
   if (mode === 'people') { const H = 58;
     { const [tx, ty] = P(-36, -4.5); bubble(k, 40, 100, 430, 196, tx, ty - 10); text(k, 'On the bus: 20', 60, 150, 44); men(k, 62, 164, 20, H); }
     { const [tx, ty] = P(-27, -7.5); text(k, 'Left at the stop: 4', tx + 96, ty - 64, 40); men(k, tx - 6, ty - 62, 4, 50, 2); }
     { const [tx, ty] = P(-6, 3.4); men(k, tx - 30, ty - 4, 2, 50, 3); text(k, 'Waiting to cross: 2', tx + 44, ty + 40, 40); }
     { const [tx, ty] = P(-30, 2); bubble(k, 40, ty + 28, 430, 196, tx, ty + 14); text(k, 'In the 14 cars: 17', 60, ty + 78, 44); men(k, 62, ty + 92, 17, H, 1); }
-    { const [tx, ty] = P(-13, 18); rr(k, tx - 30, ty - 15, 60, 30, 7, '#f1ece0', INK, 4); man(k, tx + 52, ty - 28, 50, MEN[5]); text(k, 'In the van: 1', tx + 84, ty + 16, 40); }
+    { const [tx, ty] = P(-19.5, 18); rr(k, tx - 30, ty - 15, 60, 30, 7, '#f1ece0', INK, 4); man(k, tx + 52, ty - 28, 50, MEN[5]); text(k, 'In the van: 1', tx + 84, ty + 16, 40); }
     { const [tx, ty] = P(38, 39.6); man(k, tx, ty - 58, 50, MEN[2]); text(k, 'Walking from the far homes: 1', tx - 20, ty - 70, 40, INK, 'center'); } }
   k.strokeStyle = '#8a5f38'; k.lineWidth = 10; k.strokeRect(5, 5, PW - 10, PH - 10); }; }

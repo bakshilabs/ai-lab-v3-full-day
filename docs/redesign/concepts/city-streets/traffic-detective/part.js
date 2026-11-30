@@ -66,9 +66,9 @@ B(g, 48.6, 39.5, 7.4, 1, 0.06, 0.16, PAVE, { raw: true }); B(g, 51.65, 22, 1.3, 
 { B(g, 8.4, 4.3, 0.16, 0.16, 0.25, 3.2, DARK); sign(g, 8.3, 3.2, 5.2, 1.5, 0.8, (k, W, H) => { rr(k, 0, 0, W, H, 14, '#16a3a3'); text(k, 'Bus stop', W / 2, H * 0.64, H * 0.42, '#ffffff', 'center'); }, { ry: -PI / 2, px: 120 });
   B(g, 8.42, 5.2, 0.08, 1.6, 2.76, 0.9, '#16a3a3'); B(g, 8.42, 5.2, 0.08, 1.6, 1.2, 1.5, '#3a4a6a'); sign(g, 8.36, 1.95, 5.2, 1.4, 1.3, (k, W, H) => { rr(k, 0, 0, W, H, 10, '#ffffff', INK, 8); text(k, 'A bus every', W / 2, H * 0.24, H * 0.15, INK, 'center', 700); text(k, '30 minutes', W / 2, H * 0.44, H * 0.17, INK, 'center'); text(k, 'Next bus', W / 2, H * 0.68, H * 0.15, INK, 'center', 700); text(k, '8:40', W / 2, H * 0.92, H * 0.24, '#b02a3a', 'center'); }, { ry: -PI / 2, px: 150 }); }
 // the one loading place on Park Road, behind the shops. Two parked cars have taken it
-{ for (const z of [15.2, 17.0]) B(g, -16.7, z, 11.6, 0.14, 0.1, 0.03, '#f4f0e4', NO); for (let x = -22; x <= -11.2; x += 1.1) { const m = B(g, x, 16.1, 0.14, 2.2, 0.1, 0.03, '#f4f0e4', NO); m.rotation.y = 0.6; }
-  B(g, -10.3, 15.25, 0.16, 0.16, 0.1, 3.2, DARK); sign(g, -10.2, 2.7, 15.25, 2.0, 1.0, (k, W, H) => { rr(k, 0, 0, W, H, 12, '#ffffff', '#3f78b5', 12); text(k, 'Loading', W / 2, H * 0.42, H * 0.3, '#2c5f96', 'center'); text(k, 'place', W / 2, H * 0.8, H * 0.3, '#2c5f96', 'center'); }, { ry: PI / 2, px: 110 });
-  for (const [i, x] of [-19.6, -14.2].entries()) { const c = car(g, i * 3 + 4); c.position.set(x, 0.1, 16.15); c.brake(false); } }
+{ for (const z of [15.2, 17.0]) B(g, -19.5, z, 11.6, 0.14, 0.1, 0.03, '#f4f0e4', NO); for (let x = -24.8; x <= -14; x += 1.1) { const m = B(g, x, 16.1, 0.14, 2.2, 0.1, 0.03, '#f4f0e4', NO); m.rotation.y = 0.6; }
+  B(g, -26.1, 15.2, 0.16, 0.16, 0.1, 3.4, DARK); sign(g, -26.1, 2.9, 15.3, 2.2, 1.1, (k, W, H) => { rr(k, 0, 0, W, H, 12, '#ffffff', '#3f78b5', 12); text(k, 'Loading', W / 2, H * 0.42, H * 0.3, '#2c5f96', 'center'); text(k, 'place', W / 2, H * 0.8, H * 0.3, '#2c5f96', 'center'); }, { px: 110 });
+  for (const [i, x] of [-22.3, -16.8].entries()) { const c = car(g, i * 3 + 4); c.position.set(x, 0.1, 16.15); c.brake(false); } }
 
 // ---- the noticeboard on the open square south-west of the crossroads -----------------------------------------------------------------------
 const BW = 7.6, BH = BW * PH / PW, BX = -8.5, BZ = 9.8, BY = 3.3;
@@ -76,9 +76,9 @@ const BW = 7.6, BH = BW * PH / PW, BX = -8.5, BZ = 9.8, BY = 3.3;
 const planSign = sign(g, BX, BY + BH / 2, BZ, BW, BH, drawPlan('cars'), { ry: PI / 2, px: PW / BW, tint: '#d6d1c5' });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => planSign.paint(drawPlan(mode)));
 let mode = 'cars'; const onBoard = (x, z) => { const [a, b] = toPlan(x, z); return [BX + 0.07, BY + (1 - b / PH) * BH, BZ - (a / PW - 0.5) * BW]; };
-function addPin(kind, x, z) { const [px, py, pz] = onBoard(x, z), m = sign(g, px, py, pz, 0.74, 0.74, (k, W) => k.drawImage(pinCanvas(kind, W), 0, 0), { ry: PI / 2, px: 160, tint: '#f2efe8' }); m.material.transparent = true; B(g, px - 0.04, pz, 0.06, 0.1, py - 0.05, 0.1, INK, NO);
+function addPin(kind, x, z) { const [px, py, pz] = onBoard(x, z), m = sign(g, px, py, pz, 0.74, 0.74, (k, W) => k.drawImage(pinCanvas(kind, W), 0, 0), { ry: PI / 2, px: 160, tint: '#f2efe8' }); m.material.transparent = true; pinMeshes.push(m);
   tw(0.5, (k) => { m.scale.setScalar(0.3 + 0.7 * back(k)); m.position.x = px + 0.9 * (1 - ease(k)); }); return m; }
-const VIEW = { board: { eye: [2.6, 2.8, BZ + 0.5], at: [BX, 3.7, BZ], fov: 46 }, pins: { eye: [0.9, 4.35, BZ], at: [BX, 4.35, BZ], fov: 46 }, count: { eye: [-1.9, 5.6, BZ], at: [BX, 5.6, BZ], fov: 46 } };
+const VIEW = { board: { eye: [2.6, 2.8, BZ + 0.5], at: [BX, 3.7, BZ], fov: 46 }, pins: { eye: [0.9, 4.35, BZ], at: [BX, 4.35, BZ], fov: 46 }, count: { eye: [-1.9, 5.9, BZ], at: [BX, 5.9, BZ], fov: 46 } };
 
 // ---- the traffic -------------------------------------------------------------------------------------------------------------------------------
 // The two lanes that lead east to the crossroads are a queue. A vehicle leaves only when the light lets it go, and every one that leaves crosses the cable.
@@ -116,7 +116,7 @@ const JOURNEYS = [
   { id: 'walker', label: 'The walk to school', who: [WHO.child, WHO.parent], z: BZ - 2.4, photos: [['Waiting at the kerb', 4, [-6, 7.5]], ['Waiting again on the island', 3, [-1.5, -3]], ['Across at last', 0, [-6, -11]]], ask: 'Where did the walk to school go wrong?' },
   { id: 'nurse', label: 'The nurse', who: [WHO.nurse], z: BZ, photos: [['Leaving home', 0, [30, 44]], ['Three long streets', 12, [53, 22]], ['At the bus stop', 0, [9, 7.5]]], ask: 'Where did the nurse\'s journey go wrong?' },
   { id: 'bus', label: 'The bus rider', who: [WHO.rider], z: BZ + 2.4, photos: [['Twenty people in the queue', 5, [-47, -8]], ['Four people left behind', 0, [-29, -9.5]], ['One tick of the cable', 5, [-14, -8.5]]], ask: 'Where did the bus journey go wrong?' },
-  { id: 'van', label: 'The van driver', who: [WHO.van], z: BZ + 4.8, photos: [['The loading place is taken', 1, [-16, 18.5]], ['Up and down the road', 5, [-23, 21]], ['Carrying the parcels', 3, [-9, 18.5]]], ask: 'Where did the van driver lose time?' },
+  { id: 'van', label: 'The van driver', who: [WHO.van], z: BZ + 4.8, photos: [['The loading place is taken', 1, [-19.5, 19.5]], ['Up and down the road', 5, [-31, 19.5]], ['Carrying the parcels', 3, [-10.5, 19.5]]], ask: 'Where did the van driver lose time?' },
 ];
 const NOTE = { walker: 'Minutes spent waiting', nurse: 'Minutes spent walking' };
 // the people in front of the noticeboard. Each stands on a yellow place while the child may choose them
@@ -188,15 +188,16 @@ RUN.bus = async (j) => { setEast(...EAST.bus); auto = false; show({ clock: true,
 
 // 5. The van driver. The one loading place is taken, so the van goes up and down Park Road, and in the end the parcels are carried.
 const vanG = heroVan(g), vanDriver = person(vanG.seat, { ...WHO.van, k: 1.08 }, 0, 0, 0, { sit: true }), vanMan = person(g, WHO.van, 0, 0.1, 0, { parcel: true, arms: ['fwd', 'fwd'], sad: true }), vanMark = place(vanG, -0.3, 0, 6.2, 3.1, 0); glowMarks(vanMark); vanMark.visible = vanG.visible = vanMan.g.visible = false;
-RUN.van = async (j) => { auto = true; show({ clock: true }); sunAt(-14, 18); vanG.visible = true; vanMan.g.visible = false; vanDriver.g.visible = true; vanDriver.set({ sad: false }); const v = { x: 1, z: 19.2, r: PI }, put = () => { vanG.position.set(v.x, 0.1, v.z); vanG.rotation.y = v.r; }; put(); vanG.brake(false);
-  const drive = (x, sec) => { const a = v.x; vanG.brake(false); return tw(sec, (k) => { v.x = a + (x - a) * ease(k); put(); }).then(() => vanG.brake(true)); }, turn = (z) => { const a = v.r, z0 = v.z; vanG.brake(false); return tw(1.6, (k) => { v.r = a + PI * ease(k); v.z = z0 + (z - z0) * ease(k); put(); }); };
+RUN.van = async (j) => { auto = true; show({ clock: true }); sunAt(-20, 18); vanG.visible = true; vanMan.g.visible = false; vanDriver.g.visible = true; vanDriver.set({ sad: false }); const v = { x: -4, z: 19.2, r: PI }, put = () => { vanG.position.set(v.x, 0.1, v.z); vanG.rotation.y = v.r; }; put(); vanG.brake(false);
+  const drive = (x, sec) => { const a = v.x; vanG.brake(false); return tw(sec, (k) => { v.x = a + (x - a) * ease(k); put(); }).then(() => vanG.brake(true)); }, turn = (z) => { const a = v.r, z0 = v.z; vanG.brake(false); return tw(1.8, (k) => { v.r = a + PI * ease(k); v.z = z0 + (z - z0) * ease(k); put(); }); };
   const clickVan = async () => { vanMark.visible = true; await tap(v.x, 0.1, v.z, 5.6, 2.9, 3); vanMark.visible = false; };
-  let fov = 46; setCam(() => ({ eye: [-3.4, 3.3, 20.3], at: [-19 + (v.x + 19) * 0.25, 1.5, 17.9], fov }), true);
-  ui({ step: 'The van driver', say: ['The van brings parcels to the shops. It turns into Park Road, behind them, where the loading place is.'] }); await wait(1.2); await drive(-13.2, 3.4); vanDriver.set({ sad: true }); setTime(1, true); await wait(1.4); j.shots.push(await snap());
+  // the camera stands in the park and looks across Park Road at the backs of the shops, so the van is seen from the side as it goes up and down
+  let fov = 50, on = () => v.x; setCam(() => ({ eye: [-19.5, 3.4, 25.6], at: [-19.5 + (on() + 19.5) * 0.4, 1.7, 17.6], fov }), true);
+  ui({ step: 'The van driver', say: ['The van brings parcels to the shops. It turns into Park Road, behind them, where the loading place is.'] }); await wait(1.2); await drive(-19, 3.6); vanDriver.set({ sad: true }); setTime(1, true); await wait(1.4); j.shots.push(await snap());
   says(['The only loading place has two parked cars in it.', 'Click the van to drive on and look for somewhere to stop.']); await clickVan();
-  says(['There is nowhere to stop, so the van turns round at the end of the road and comes back.']); note('van-turning'); pass(6, 2.6); await drive(-44, 4); await turn(18.2); await drive(-8.6, 4.6); await turn(19.2); await drive(-13.2, 1.6); await until(() => minute >= 6); j.shots.push(await snap());
-  says(['The loading place is still taken.', 'Click the van to try once more.']); await clickVan(); says(['Up the road and back again.']); pass(9, 2.9); await drive(-44, 3.8); await turn(18.2); await drive(-9.2, 4.4); await tw(0.8, (k) => { v.z = 18.2 + 0.5 * ease(k); put(); });
-  vanDriver.g.visible = false; vanMan.g.visible = true; vanMan.g.position.set(-7.2, 0.1, 20.0); vanMan.set({ turn: PI / 2 }); fov = 38; await walkTo(vanMan, -10.4, 16.4, 2.2); vanMan.g.rotation.y = PI / 2 - 0.5; await until(() => minute >= 9); await wait(0.8); j.shots.push(await snap());
+  says(['There is nowhere to stop, so the van turns round at the end of the road and comes back.']); note('van-turning'); pass(6, 2.7); await drive(-33, 2.6); await turn(18.2); await drive(-7, 4.2); await turn(19.2); await drive(-19, 2.4); await until(() => minute >= 6); j.shots.push(await snap());
+  says(['The loading place is still taken.', 'Click the van to try once more.']); await clickVan(); says(['Up the road and back again.']); pass(9, 2.6); await drive(-33, 2.6); await turn(18.2); await drive(-12.6, 3.4); await tw(0.8, (k) => { v.z = 18.2 + 0.4 * ease(k); put(); });
+  vanDriver.g.visible = false; vanMan.g.visible = true; vanMan.g.position.set(-14.2, 0.1, 20.2); vanMan.set({ turn: -PI / 2 }); on = () => -19.5; fov = 40; await walkTo(vanMan, -19.3, 20.1, 2.4); vanMan.g.rotation.y = 0.1; await until(() => minute >= 9); await wait(0.8); j.shots.push(await snap());
   says(['The van driver gave up after 9 minutes and is carrying the parcels in from the road.', 'The van never reached my cable, so my count has nothing here.']); await wait(1.2); };
 
 // ---- the photographs and the pin ---------------------------------------------------------------------------------------------------------------
@@ -210,12 +211,12 @@ function photoStep(j) { td.state = 'photos'; show({}); sunAt(-6, 10); setCam(VIE
 
 // ---- the last step: the child changes what Florence counts ----------------------------------------------------------------------------------
 const SENTENCE = ['Florence, please count the', ['cars', 'vehicles', 'people'], 'at each place', '.'], COUNTED = [
-  ['You asked me to count the cars, and I counted 14 at the crossroads.', 'The other places have no cars in a queue, so my board shows nothing there.'],
-  ['You asked me to count the vehicles: 14 cars, 1 bus and 1 van make 16.', 'The bus is one vehicle on my board, the same as one car.'],
-  ['You asked me to count the people. There are 20 on the bus, 17 in the cars, 4 left at the stop, 2 waiting to cross, 1 walking from the far homes and 1 in the van.', 'That is 45 people. The same morning looks different when I count people.']];
-function countStep() { td.state = 'count'; show({}); sunAt(-6, 10); setCam(VIEW.count, false, 1.6); const words = [undefined]; let tried = new Set();
+  ['You asked me to count the cars. I counted 14, all at the crossroads. The other places have no cars waiting, so they are empty.'],
+  ['You asked me to count the vehicles. 14 cars, 1 bus and 1 van make 16. The bus is one vehicle, the same as one car.'],
+  ['You asked me to count the people. I counted 45. The bus alone carries 20, and now the crossing, the stop and the far homes have people too.']];
+const pinMeshes = []; function countStep() { td.state = 'count'; for (const m of pinMeshes) tw(0.6, (k) => m.scale.setScalar(1 - 0.42 * ease(k))); show({}); sunAt(-6, 10); setCam(VIEW.count, false, 1.6); const words = [undefined]; let tried = new Set();
   const draw = () => { const [sen, row] = sentenceRow(SENTENCE, words, 0, () => {}, (gap, w) => { words[0] = w; tried.add(w); mode = SENTENCE[1][w]; planSign.paint(drawPlan(mode)); beep(520 + w * 120, 0.1); if (w === 2) chime(); draw(); });
-    ui({ step: 'What should Florence count?', say: words[0] === undefined ? ['All five pins are in. My board still shows what I was first asked to count, which is cars.', 'Choose a word to change what I count. You may try each one.'] : COUNTED[words[0]], tray: [sen, row, ...(words[0] === undefined ? [] : [btn('Go on', 'sun', endStep)])], wide: true }); td.want = 'word'; };
+    sen.style.flexBasis = 'auto'; ui({ step: 'What should Florence count?', say: words[0] === undefined ? ['All five pins are in. My board still shows what I was first asked to count, which is cars. Choose a word to change what I count. You may try each one.'] : COUNTED[words[0]], tray: [sen, row, ...(words[0] === undefined ? [] : [btn('Go on', 'sun', endStep)])], wide: true }); td.want = 'word'; };
   draw(); }
 const NEXT = window.parent !== window ? QS.get('next') : null, tell = (what) => { if (!NEXT) return; try { window.parent.postMessage({ cityStreets: what, part: 'traffic-detective' }, '*'); } catch (e) { /* the page of the whole game is not there */ } };
 function endStep() { td.state = 'end'; td.want = 'button'; jingle(); setCam(VIEW.board, false, 1.2); show({ people: true }); for (const j of JOURNEYS) { j.mark.visible = false; j.plate.hide = true; j.fig.forEach((f) => f.set({ arms: ['up', 'down'] })); } tell('end');

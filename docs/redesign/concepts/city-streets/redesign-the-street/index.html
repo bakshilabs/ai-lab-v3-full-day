@@ -55,6 +55,23 @@
   .over.keep .card .btn { min-height: 42px; font-size: 18px; padding: 6px 10px; }
   .sw.on { outline: 4px solid var(--ui-ink); outline-offset: 2px; }
   .view.grab { cursor: grab; }
+  /* ---- the round of improvements: one height for the band, and larger evidence with fewer words ---- */
+  .band { height: 236px; min-height: 0; align-content: center; }
+  #acts .btn { min-height: 44px; padding: 5px 11px; font-size: 17.5px; }
+  .counts { grid-template-columns: repeat(4, 96px); gap: 2px 10px; padding: 8px 12px 9px; }
+  .cnt svg.ico { width: 40px; height: 30px; } .cnt { grid-template-columns: 40px 1fr; } .cnt b { font-size: 36px; } .cnt span { font-size: 16px; }
+  .ppl { grid-template-columns: repeat(5, 15px); gap: 3px 5px; min-height: 63px; } .ppl i { width: 15px; height: 19px; }
+  .tot { font-size: 19px; padding-top: 6px; } .tot b { font-size: 30px; } .tot .mark, .chk .mark { width: 32px; height: 32px; font-size: 20px; }
+  .checks { width: 292px; gap: 6px; padding: 8px 12px 9px; font: 600 16.5px/1.2 var(--ui-body); }
+  .chk { grid-template-columns: 1fr 32px; } .chk b { font-size: 16.5px; } .chk em { gap: 8px; } .chk + .chk { padding-top: 6px; }
+  .dots { gap: 4px; flex: none; } .dots i { width: 18px; height: 18px; } .checks .mbar { flex: none; } .checks .mbar i { width: 10px; height: 18px; }
+  .snap { padding: 8px 12px 9px; font: 700 16px/1.25 var(--ui-body); } .snap b { font-size: 17px; } .snap span { display: block; } .snap .mini i { width: 40px; height: 22px; font-size: 11.5px; }
+  .over.keep { gap: 12px; align-items: end; }
+  .over.keep .card { padding: 11px 13px 12px; gap: 6px; } .over.keep .card h3 { font-size: 20px; } .over.keep .mini i { width: 40px; height: 24px; font-size: 11.5px; }
+  .over.keep .res { font-size: 16.5px; grid-template-columns: 1fr 30px; align-items: center; } .over.keep .res .mark { width: 28px; height: 28px; font-size: 17px; } .over.keep .res + .res { padding-top: 5px; }
+  .over.keep .res.big { font-size: 18px; } .over.keep .res.big b { font: 800 32px/1 var(--ui-display); } .over.keep .mbar i { width: 9px; height: 15px; } .over.keep .dots i { width: 15px; height: 15px; }
+  .over.keep .card p.gives { font: 800 16.5px/1.25 var(--ui-display); background: #fff3c9; border-radius: 8px; padding: 5px 8px; }
+  .over.keep .card .btn { min-height: 44px; font-size: 19px; }
 </style>
 </head>
 <body>
