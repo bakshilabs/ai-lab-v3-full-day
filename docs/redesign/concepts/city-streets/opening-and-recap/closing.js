@@ -32,7 +32,7 @@ const s = newScene(62, L), g = s.g; Object.assign(s, { still: true, minAspect: 1
 const town = buildDistrict(g, { better, hour: 18, minute: 0, stops: false, crossStreet: false });
 // the district puts lamps and trees where the lanes of the wide stretch were; this page lays that stretch itself, so they are left out
 town.group.children.forEach((m) => { if (m.isGroup && m.position.x > -57 && m.position.x < -9 && Math.abs(m.position.z) < 6.3 && m.position.y < 0.4) m.visible = false; });
-const G = { step: 'load', picked: [] }; let busy = false;
+const G = { step: 'load', picked: [null, null, null] }; let busy = false;
 // a planter of the improved square stands just where the Goal board goes, so it is left out
 town.group.children.forEach((m) => { if (m.isMesh && Math.abs(m.position.x + 54.8) < 0.6 && Math.abs(m.position.z - 12.5) < 0.6) m.visible = false; });
 const lampOn = GL(hot('#ffd98a', 2.3));
@@ -68,22 +68,26 @@ town.signals.forEach((q) => q.set('green'));
 
 // ---- the gateway on the bridge, and the Goal board on the square at its foot ---------------------------------------------------------------------
 const gate = gateway(g); gate.light(0);
-const GOALS = ['safe', 'btime', 'air', 'quiet', 'hospital', 'homes'], COLS = [-2.6, 0, 2.6];
-const gb = (() => { const p = group(g, -52.2, 0.25, 11.5); p.rotation.y = -PI / 2; p.scale.setScalar(0.9); B(p, 0, 0, 9.0, 1.4, 0, 0.4, '#8d95a8'); B(p, 0, 0, 8.4, 1.0, 0.4, 9.7, '#2b3a55'); B(p, 0, 0, 8.8, 1.2, 10.1, 0.3, TEAL);
-  board(p, 0, 9.0, 0.52, 7.8, 0.95, 0, (k, W, H) => { R(k, 0, 0, W, H, '#2b3a55'); T(k, 'The district’s goals', 50, H * 0.78, 8.6, '#fff'); }); B(p, 0, 0.5, 8.0, 0.06, 6.15, 2.65, PAPER);
-  const frames = COLS.map((x) => glowMarks(frame(p, x, 6.35, 0.56, 2.4, 2.25, true, { fill: 0.92, t: 0.14 }))), placed = COLS.map((x) => { const c = card(p, 'safe', x, 6.37, 0.6, 2.36, 0, 'on'); c.visible = false; return c; });
-  const lamps = COLS.map((x) => blk(p, x, 0.3, 0.7, 0.5, 10.4, 0.5, '#fff', { shadow: false, mat: GL('#7d8598') })), cards = {}, holes = {};
-  GOALS.forEach((id, i) => { const x = COLS[i % 3], y = i < 3 ? 3.55 : 1.0; holes[id] = board(p, x, y + 0.2, 0.52, 2.2, 1.9, 0, (k, W, H) => { R(k, 0, 0, W, H, '#3d4c6a'); k.strokeStyle = '#8d95a8'; k.lineWidth = 2.5; k.setLineDash([7, 6]); k.strokeRect(5, 5, W - 10, H - 10); });
-    cards[id] = card(p, id, x, y, 0.58, 2.4); const h = hitBox(s, p, x, y, 0.5, 2.5, 2.3, 0.8, () => G.step === 'goals' && !busy, () => toggle(id)); h.id = id; });
-  COLS.forEach((x, n) => { const h = hitBox(s, p, x, 6.35, 0.6, 2.5, 2.3, 0.8, () => G.step === 'goals' && !busy && !!G.picked[n], () => toggle(G.picked[n])); h.slot = n; });
-  let hov = null; const paint = () => { GOALS.forEach((id) => { const on = G.picked.includes(id); cards[id].visible = !on; if (!on) cards[id].set(id === hov ? 'hover' : G.picked.length >= 3 ? 'dim' : ''); }); COLS.forEach((x, n) => { const id = G.picked[n]; placed[n].visible = !!id; frames[n].visible = !id; if (id) placed[n].set('on', id); lamps[n].material = id ? lampOn : GL('#7d8598'); }); };
+const GOALS = ['safe', 'btime', 'air', 'quiet', 'hospital', 'homes'], COLS = [-2.7, 0, 2.7], chosen = () => G.picked.filter(Boolean);
+// The Goal board is wide and low: three places for goals in the top row, and the six pictures in one row beneath, so that every tile is large. Each goal keeps its own place:
+// when one is taken back, the others stay where they are.
+const gb = (() => { const p = group(g, -52.2, 0.25, 13.5); p.rotation.y = -PI / 2; B(p, 0, 0, 16.2, 1.4, 0, 0.4, '#8d95a8'); B(p, 0, 0, 15.6, 1.0, 0.4, 7.6, '#2b3a55'); B(p, 0, 0, 16, 1.2, 8.0, 0.3, TEAL);
+  board(p, 0, 6.95, 0.52, 9.4, 0.95, 0, (k, W, H) => { R(k, 0, 0, W, H, '#2b3a55'); T(k, 'The district’s goals', 50, H * 0.78, 7.6, '#fff'); }); B(p, 0, 0.5, 8.4, 0.06, 4.25, 2.6, PAPER);
+  const frames = COLS.map((x) => glowMarks(frame(p, x, 4.42, 0.56, 2.4, 2.25, true, { fill: 0.92, t: 0.14 }))), placed = COLS.map((x) => { const c = card(p, 'safe', x, 4.44, 0.6, 2.36, 0, 'on'); c.visible = false; return c; });
+  const lamps = COLS.map((x) => blk(p, x, 0.3, 0.7, 0.5, 8.3, 0.5, '#fff', { shadow: false, mat: GL('#7d8598') })), cards = {};
+  GOALS.forEach((id, i) => { const x = -6.25 + i * 2.5, y = 1.35; board(p, x, y + 0.2, 0.52, 2.2, 1.9, 0, (k, W, H) => { R(k, 0, 0, W, H, '#3d4c6a'); k.strokeStyle = '#8d95a8'; k.lineWidth = 2.5; k.setLineDash([7, 6]); k.strokeRect(5, 5, W - 10, H - 10); });
+    cards[id] = card(p, id, x, y, 0.58, 2.4); const h = hitBox(s, p, x, y, 0.5, 2.5, 2.3, 0.8, () => G.step === 'goals' && !busy && !G.picked.includes(id), () => toggle(id)); h.id = id; });
+  COLS.forEach((x, n) => { const h = hitBox(s, p, x, 4.42, 0.6, 2.5, 2.3, 0.8, () => G.step === 'goals' && !busy && !!G.picked[n], () => toggle(G.picked[n])); h.slot = n; });
+  let hov = null; const paint = () => { GOALS.forEach((id) => { const on = G.picked.includes(id); cards[id].visible = !on; if (!on) cards[id].set(id === hov ? 'hover' : chosen().length >= 3 ? 'dim' : ''); }); COLS.forEach((x, n) => { const id = G.picked[n]; placed[n].visible = !!id; frames[n].visible = !id; if (id) placed[n].set(id === hov ? 'hover' : 'on', id); lamps[n].material = id ? lampOn : GL('#7d8598'); }); };
   return { p, paint, hover(id) { if (id !== hov) { hov = id; paint(); } }, at(id) { const m = G.picked.includes(id) ? placed[G.picked.indexOf(id)] : cards[id], v = m.getWorldPosition(new (m.position.constructor)()); return [v.x, v.y, v.z]; } }; })();
+// the district's trees that would stand in front of the board are left out
+town.group.children.forEach((m) => { if (m.isGroup && m.position.x > -60 && m.position.x < -49 && m.position.z > 9.5 && m.position.z < 24 && m.position.y < 0.4) m.visible = false; });
 // the family beside the board, and people at the bridge who wave when the district opens
 const standing = group(g, 0, 0, 0); standing.visible = false;
-fig(standing, -55.0, 0.25, 7.2, { ...FAMILY[0], k: 1.15, pack: '#ffd257', turn: -1.0, head: -0.4, arms: ['down', 'up'] }); fig(standing, -56.0, 0.25, 6.2, { ...FAMILY[1], k: FAMILY[1].k * 0.95, turn: -1.3, head: 0.4, arms: ['down', 'down'] }); fig(standing, -54.4, 0.25, 16.6, { ...FAMILY[2], k: FAMILY[2].k * 0.95, turn: -2.0, head: 0.3, arms: ['up', 'down'] });
+fig(standing, -53.2, 0.25, 4.9, { ...FAMILY[0], k: 1.15, pack: '#ffd257', turn: -1.0, head: -0.4, arms: ['down', 'up'] }); fig(standing, -54.3, 0.25, 4.0, { ...FAMILY[1], k: FAMILY[1].k * 0.95, turn: -1.3, head: 0.4, arms: ['down', 'down'] }); fig(standing, -53.2, 0.25, 22.3, { ...FAMILY[2], k: FAMILY[2].k * 0.95, turn: -2.0, head: 0.3, arms: ['up', 'down'] });
 [[-72, -5.6, -2.2, 3], [-70.5, -6.2, -2.0, 6], [-73.6, -6.0, -2.4, 8], [-71, 5.8, -1.0, 2], [-73, 6.2, -0.9, 5]].forEach(([x, z, t, i]) => (i % 3 === 2 ? kid : person)(g, x, z, t, i, { y: 0.05, arms: ['up', 'up'] }));
 const greenBus = makeBus(g, -79, -1.5, 0, { colour: '#2e9b5a', sign: 'City Streets', riders: [[0, -0.6, 1], [0, 0.6, 3], [1, 0.6, 5], [2, -0.6, 2], [3, 0.6, 4]] });
-const hoverPlate = plate(s, '', [0, 0, 0], 'on'); hoverPlate.hide = true; const spacePlates = street.map((k, i) => { const p = plate(s, SHORT[k], [0, 1.2, zOf(i)], 'space'); p.hide = true; return p; });
+const spacePlates = street.map((k, i) => { const p = plate(s, SHORT[k], [0, 1.2, zOf(i)], 'space'); p.hide = true; return p; });
 
 // ---- the cameras: on the ride home the bus carries the camera -----------------------------------------------------------------------------------
 let ride = null;
@@ -102,14 +106,14 @@ async function lookSide() { if (busy) return; busy = true; beep(520, 0.1); await
     ui({ step: 'What you did today', say: [say.shuttle(), say.rush()], tray: [box, btn('Go to the bridge', 'sun', toGoals)] }); }); busy = false; }
 // 2. the child chooses the district's own goals
 const chosenRow = () => { const row = el('div', 'chosen'); for (let n = 0; n < 3; n++) row.append(G.picked[n] ? cardPic(G.picked[n], 92) : el('div', 'slot', 'An empty place')); return row; };
-function goalsUi() { const names = G.picked.map((id) => WORDS[id]), n = names.length, listed = n > 1 ? `${names.slice(0, -1).join(', ')} and ${names[n - 1]}` : names[0];
+function goalsUi() { const names = chosen().map((id) => WORDS[id]), n = names.length, listed = n > 1 ? `${names.slice(0, -1).join(', ')} and ${names[n - 1]}` : names[0];
   ui({ step: 'Choose the district’s own goals', say: n === 0 ? ['This morning the Goal frame was empty and I waited. Now you know the district.', 'What matters most to you here? Click up to three pictures on the board.'] : n < 3 ? [`You have chosen: ${listed}.`, 'You can choose up to three. Click a chosen picture to take it back.'] : [`You have chosen: ${listed}.`, 'People choose what “best” means, and I work towards it.'],
     tray: [chosenRow(), ...(n ? [btn(n === 1 ? 'Put this goal on the bridge' : 'Put these goals on the bridge', n === 3 ? 'sun big' : 'sun', openDistrict)] : [])] }); gb.paint(); }
-async function toGoals() { if (busy) return; busy = true; beep(520, 0.1); await cut(() => { ride = null; busV = 0; theBus.position.x = -44; standing.visible = true; lookFrom(s, L, [-63.6, 3.2, 10.6], [-52.2, 5.3, 11.4], 52, [-50, 8]); G.step = 'goals'; goalsUi(); }); busy = false; }
-function toggle(id) { if (busy || !id) return; const i = G.picked.indexOf(id); if (i >= 0) { G.picked.splice(i, 1); beep(380, 0.1); } else if (G.picked.length < 3) { G.picked.push(id); chime(); } else { beep(300, 0.12); return; } goalsUi(); }
+async function toGoals() { if (busy) return; busy = true; beep(520, 0.1); await cut(() => { ride = null; busV = 0; theBus.position.x = -44; standing.visible = true; lookFrom(s, L, [-62.4, 3.4, 13.5], [-52.2, 4.0, 13.5], 46, [-50, 10]); G.step = 'goals'; goalsUi(); }); busy = false; }
+function toggle(id) { if (busy || !id) return; const i = G.picked.indexOf(id), free = G.picked.indexOf(null); if (i >= 0) { G.picked[i] = null; beep(380, 0.1); } else if (free >= 0) { G.picked[free] = id; chime(); } else { beep(300, 0.12); return; } goalsUi(); }
 // 3. the goals go on the bridge, and the district opens
-async function openDistrict() { if (busy || !G.picked.length) return; busy = true; G.step = 'open'; writeRecord({ districtGoals: G.picked.map((id) => WORDS[id]) }); chime();
-  await cut(() => { standing.visible = false; hoverPlate.hide = true; theBus.position.set(-50, 0.1, 1.5); family(theBus, { heads: [0.2, 0, -0.5], arms: [['up', 'up'], ['up', 'up'], ['up', 'up']], glad: true }); pod.visible = false; lookFrom(s, L, [-90, 4.2, -5.4], [-66, 9.7, 0.3], 56, [-62, 0]); gate.sign(G.picked);
+async function openDistrict() { if (busy || !chosen().length) return; busy = true; G.step = 'open'; writeRecord({ districtGoals: chosen().map((id) => WORDS[id]) }); chime();
+  await cut(() => { standing.visible = false; theBus.position.set(-50, 0.1, 1.5); family(theBus, { heads: [0.2, 0, -0.5], arms: [['up', 'up'], ['up', 'up'], ['up', 'up']], glad: true }); pod.visible = false; lookFrom(s, L, [-90, 4.2, -5.4], [-66, 9.7, 0.3], 56, [-62, 0]); gate.sign(chosen());
     ui({ step: 'The goals go on the bridge', say: ['Your goals are on the bridge for everyone to see.'] }); });
   for (let n = 1; n <= 3; n++) { await wait(0.55); gate.light(n); beep(520 + n * 130, 0.14); } await wait(0.4); await tw(1.3, (k) => gate.lift(k * k * (3 - 2 * k))); jingle();
   await tw(6.5, (k) => { const e = k * k * (3 - 2 * k); theBus.position.x = -50 - 26 * e; greenBus.position.x = -79 + 36 * e; });
@@ -121,7 +125,7 @@ let lastT = 0;
 s.tick = (t) => { const dt = Math.min(1.5, lastT ? t - lastT : 0) * SPEED; lastT = t; walkers.tick(t, dt);
   for (const r of rolling) { r.o.position.x += r.v * dt; if (r.o.position.x > X2 - 2) r.o.position.x = X1 + 2; if (r.o.position.x < X1 + 2) r.o.position.x = X2 - 2; }
   if (busV && theBus.position.x > busTo) { theBus.position.x = Math.max(busTo, theBus.position.x - busV * dt); pod.position.x = theBus.position.x + 15; }
-  rideCam(); const h = cur === s && hover && G.step === 'goals' ? (hover.id || G.picked[hover.slot]) : null; gb.hover(h || null); if (h) { hoverPlate.el.textContent = WORDS[h]; const a = gb.at(h); hoverPlate.pos.set(a[0], a[1] - 1.25, a[2]); } hoverPlate.hide = !h || G.step !== 'goals'; waits.tick(); };
+  rideCam(); const h = cur === s && hover && G.step === 'goals' ? (hover.id || G.picked[hover.slot]) : null; gb.hover(h || null); waits.tick(); };
 
 window.part = { G, s, better, street, route, get busy() { return busy; }, spot: (name, id) => gb.at(id) }; window.partProject = project;
 async function go() { try { await document.fonts.load('800 20px Nunito'); } catch (e) { /* the boards still draw with the next font in the list */ } gb.paint();

@@ -20,7 +20,8 @@ export const tellParent = (what, part) => { try { if (window.parent !== window) 
 
 // ---- a soft cut between two views ----------------------------------------------------------------------------------------------------------
 const veil = document.createElement('div'); veil.className = 'veil'; view.append(veil);
-export async function cut(change) { veil.classList.add('on'); await new Promise((r) => setTimeout(r, 300)); await change(); await new Promise((r) => setTimeout(r, 120)); veil.classList.remove('on'); }
+// whatever happens inside change, the sheet always comes off again, so the picture can never stay blank
+export async function cut(change) { veil.classList.add('on'); await new Promise((r) => setTimeout(r, 300)); try { await change(); } finally { await new Promise((r) => setTimeout(r, 120)); veil.classList.remove('on'); } }
 
 // ---- flat boards with pictures ---------------------------------------------------------------------------------------------------------------
 // A flat board with a picture drawn on it, which light and shade do not change. It faces +z before it is turned by ry. paint(fn) draws it again.

@@ -16,12 +16,12 @@ await new Promise((r) => srv.once('listening', r));
 fs.mkdirSync(out, { recursive: true }); for (const f of fs.readdirSync(out)) if (/^\d\d-.*\.jpg$/.test(f) && !only) fs.unlinkSync(path.join(out, f));
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), ctx = await b.newContext({ viewport: { width: 1280, height: 720 } }), p = await ctx.newPage();
 let errors = 0, n = only === 'closing' ? 40 : 0; p.on('pageerror', (e) => { errors++; console.log('ERR', e.message); }); p.on('console', (m) => { if (m.type() === 'error') { errors++; console.log('CON', m.text()); } });
-const url = (page) => `http://localhost:${PORT}/concepts/city-streets/opening-and-recap/${page}?fps&fx=on&speed=${speed}`;
+const url = (page) => `http://localhost:${PORT}/concepts/city-streets/opening-and-recap/${page}?fx=on&speed=${speed}`;
 const open = async (page) => { await p.goto(url(page)); await p.waitForFunction(() => window.part && window.part.G.step !== 'load', null, { timeout: WAIT }); };
 // saves the next picture after waiting ms, and prints its name, its size and the step the page says it is on
-async function shot(name, ms = 1500) { await p.waitForTimeout(ms / speed + 400); await p.waitForFunction(() => !document.querySelector('.veil.on'), null, { timeout: WAIT }); await p.waitForTimeout(700);   // never in the middle of a cut between two views
+async function shot(name, ms = 1500) { await p.waitForTimeout(ms / speed + 400); await p.waitForFunction(() => { const v = document.querySelector('.veil'); return !v.classList.contains('on') && +getComputedStyle(v).opacity < 0.02; }, null, { timeout: WAIT }); await p.waitForTimeout(500);   // never in the middle of a cut between two views
   const file = path.join(out, `${String(++n).padStart(2, '0')}-${name}.jpg`); let q = 86; do { await p.screenshot({ path: file, type: 'jpeg', quality: q, timeout: 180000 }); q -= 8; } while (fs.statSync(file).size > 300000 && q > 40);
-  console.log(path.basename(file), fs.statSync(file).size, 'bytes, step:', await p.evaluate(() => `${window.part.G.step} | ${document.getElementById('step').textContent} | ${document.getElementById('fps').textContent}`)); }
+  console.log(path.basename(file), fs.statSync(file).size, 'bytes, step:', await p.evaluate(() => `${window.part.G.step} | ${document.getElementById('step').textContent}`)); }
 const click = (t) => p.getByRole('button', { name: t, exact: true }).click({ timeout: WAIT });
 const step = (name) => p.waitForFunction((name) => window.part.G.step === name && !window.part.busy, name, { timeout: WAIT });
 // clicks a thing in the picture: the page says where it is in the world, and the stage's own projection gives the place on the screen
@@ -34,10 +34,12 @@ if (only !== 'closing') {
   for (const id of ['school', 'shops', 'hospital', 'work', 'park', 'homes']) { await tap('marker', id); await step('visit'); await shot(`place-${id}`, 2200); await click('Back to the bus'); await step('board'); if (id === 'school') await shot('board-one-seen', 800); }
   await shot('board-all-seen', 800); await click('Next'); await shot('queue-moves', 1200); await step('box'); await shot('goal-frame-empty', 1500);
   const GOALS = ['cars', 'bus', 'crossing'];
-  for (const [i, goal] of GOALS.entries()) { await tap('card', goal); await shot(`card-${goal}-in-frame`, 900); await click('Try it'); await p.waitForFunction(() => window.part.test && window.part.test.t > 3.5, null, { timeout: WAIT }); await shot(`test-${goal}-start`, 0);
-    await p.waitForFunction(() => !window.part.test || window.part.test.t > 10.5, null, { timeout: WAIT }); await shot(`test-${goal}-middle`, 0); await p.waitForFunction(() => !window.part.test || window.part.test.t > 17, null, { timeout: WAIT }); await shot(`test-${goal}-late`, 0);
-    await step('result'); await shot(`result-${goal}`, 1800); if (i < 2) { await click(i === 0 ? 'Try another goal' : 'Try the last goal'); await step('box'); if (i === 0) await shot('eight-o-clock-again', 1000); } }
-  await click('Go on'); await step('choose'); await shot('which-goal', 1200); await tap('card', 'crossing'); await shot('goal-chosen', 900); await click('Start with this goal'); await step('end'); await shot('opening-end', 1500);
+  // Each test is held at three moments (6, 14 and 22 of its 25 seconds), so that the picture shows the test itself and not its end
+  const held = async (name) => { await p.waitForFunction(() => window.part.paused, null, { timeout: WAIT }); await shot(name, 0); await p.evaluate(() => window.part.release()); };
+  for (const [i, goal] of GOALS.entries()) { await tap('card', goal); await shot(`card-${goal}-in-frame`, 900); await p.evaluate(() => window.part.hold([6, 14, 22])); await click('Try it');
+    await held(`test-${goal}-early`); await held(`test-${goal}-middle`); await held(`test-${goal}-late`); await step('result'); await shot(`result-${goal}`, 2200); console.log('  result:', await p.evaluate((g) => JSON.stringify(window.part.G.results[g]), goal));
+    if (i < 2) { await click(i === 0 ? 'Try another goal' : 'Try the last goal'); await step('box'); if (i === 0) await shot('eight-o-clock-again', 1000); } }
+  await click('Go on'); await step('choose'); await shot('which-goal', 1500); await p.click('[data-goal="crossing"]', { timeout: WAIT }); await step('end'); await shot('opening-end', 1500);
   console.log('the record after the opening:', await record());
 }
 if (only !== 'opening') {

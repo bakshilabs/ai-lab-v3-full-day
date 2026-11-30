@@ -37,3 +37,21 @@
 .recall { display: grid; gap: 4px; padding: 8px 12px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 14px; font: 600 15px/1.25 var(--ui-body); max-width: 430px; }
 .recall b { font-family: var(--ui-display); }
 .plate.space { font-size: 15px; padding: 4px 9px 5px; }
+/* the large counters of a test, in the band */
+.live { display: flex; gap: 10px; align-items: stretch; }
+.live .clock b { font-size: 40px; }
+.live .lv { display: grid; align-content: center; gap: 2px; padding: 6px 14px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 14px; }
+.live .lv small { font: 700 13px/1.1 var(--ui-body); color: var(--ui-ink-soft); }
+.live .lv b { font: 800 38px/1 var(--ui-display); } .live .lv b.txt { font-size: 19px; line-height: 1.25; white-space: nowrap; }
+.live .dots i, .rc .dots i { width: 8px; height: 16px; border: 2px solid var(--ui-ink); border-radius: 4px 4px 1px 1px; box-sizing: border-box; display: inline-block; }
+.dots { display: inline-flex; gap: 2px; vertical-align: -2px; } .dots.did i { background: var(--ui-ink); } .dots.wait i { border-style: dotted; background: #fff; }
+/* the three results side by side, over the bottom of the picture */
+.over .rc { pointer-events: auto; padding: 8px 12px 10px; gap: 3px; }
+.rc .rh { display: flex; align-items: center; gap: 8px; margin: 0 0 2px; font: 800 19px/1.1 var(--ui-display); }
+.rc .rh canvas { width: 60px; height: 30px; border: 2px solid var(--ui-ink); border-radius: 6px; background: #fffdf0; flex: none; }
+.rc .rr { display: grid; grid-template-columns: auto 1fr; gap: 0 8px; align-items: center; padding-top: 3px; border-top: 2px solid var(--ui-paper-dim); }
+.rc .rr span:first-child { grid-column: 1 / -1; font: 700 12.5px/1.1 var(--ui-body); color: var(--ui-ink-soft); }
+.rc .rr b { font: 800 26px/1 var(--ui-display); } .rc .rr b.txt { grid-column: 1 / -1; font-size: 17px; line-height: 1.25; }
+.rc .bar { display: block; height: 10px; border: 2px solid var(--ui-ink); border-radius: 5px; background: #fff; overflow: hidden; } .rc .bar i { display: block; height: 100%; background: var(--ui-ink-soft); }
+.rc.none { border-style: dashed; } .rc.none p { margin: 6px 0; font: 600 16px/1.3 var(--ui-body); color: var(--ui-ink-soft); }
+.rc .btn { margin-top: 6px; min-height: 44px; font: 800 19px/1.1 var(--ui-display); }
