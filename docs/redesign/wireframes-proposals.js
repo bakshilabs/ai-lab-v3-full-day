@@ -5,6 +5,30 @@
 // A round can have  applied: 'a date'  once its answers have been carried out; the panel then shows it as finished.
 // screen is the number of the screen on the whiteboard that the item belongs to, where there is one.
 export default [
+  { id: '2026-11-30-city-streets', title: 'City Streets: questions before building', date: '30 November 2026',
+    intro: 'City Streets is the second game. Its seven design agents wrote outlines, and the screens drawn from them are at the bottom of the whiteboard. Nothing has been built. These are the questions the agents need answered, and three changes that Claude made so that no two parts are alike.',
+    groups: [
+      { title: 'Questions about the whole game',
+        items: [
+          { id: 's1', what: 'May a plan or a street help one thing and slightly hurt another?', before: 'In Eco Town, every level had one plan that was good on every check.', after: 'In Redesign the Street and in Morning Rush, the best choice for people still makes cars a little slower.', why: 'Both agents say that the trade-off is the lesson of these parts.' },
+          { id: 's2', what: 'May the child choose a goal such as “Cars go faster” and see Florence do exactly that?', after: 'Florence never suggests that goal herself and never says which goal is best. The child sees what each goal does to the street.', why: 'The opening, the street part and Morning Rush all rely on this.' },
+          { id: 's3', what: 'May results count people in place of percentages?', before: 'The brief shows results such as “People served: 63%”.', after: 'The screens say “8 of every 10 people” or “ten of twelve”.', why: 'The agents think that counting people suits children of this age better.' },
+          { id: 's4', what: 'Should the parts pass the child’s work on to later parts?', after: 'The child’s bus route and street appear again in Morning Rush and in the surprise. Each part can still be played by itself, with a district that was made earlier.' },
+        ] },
+      { title: 'Questions about one part',
+        items: [
+          { id: 's5', what: 'Build the Network: is journey time the right reason for the route to be a real decision?', before: 'The brief gives the child a budget for five stops.', after: 'Every extra stop makes the ride longer, and people must arrive before the bell.', why: 'You decided that there is no budget.' },
+          { id: 's6', what: 'Traffic Detective: may the people have made-up first names?', before: 'The brief calls them Maya, Leo and Nurse Sam.', after: 'The screens call them by what they do, for example “the nurse”, until you decide.' },
+          { id: 's7', what: 'The surprise: is a concert that ends in the evening the event you want?', after: 'About 2,000 people leave the concert hall at once. Nobody is in danger. People only get home late.', why: 'The agent avoided a flood, because the Land level in Eco Town already uses heavy rain.' },
+          { id: 's8', what: 'Build the Network: should the line be a bus or a metro?', after: 'The screens show a bus.' },
+        ] },
+      { title: 'Three changes that Claude made, so that no two parts are alike',
+        items: [
+          { id: 's9', what: 'Redesign the Street moved from dusk to the middle of the day.', why: 'The surprise is also set in the evening, and it needs the dark.' },
+          { id: 's10', what: 'Every part draws the same map of the district, and the whole game is set in early autumn.', after: 'The map is the one from the opening: Cross Street runs from the bridge to the work district, with the clock tower at the crossroads.' },
+          { id: 's11', what: 'Only Morning Rush shows its results as people standing in rows of ten.', after: 'Redesign the Street shows who got through in a different way.' },
+        ] },
+    ] },
   { id: '2026-11-21-astra-3', title: 'Astra’s changes carried into the other five towns', date: '21 November 2026', applied: '21 November 2026',
     intro: 'The owner asked for the changes that were made in Eco Town to be made in the other five towns. Every level now has one button that starts the test, a context line that invites the child to think, results that say what happened, a second try that keeps the first result in view, and a recap that is answered by tapping the town. The old hands-on step after the choice is gone. Optional challenges were not added.',
     groups: [
