@@ -18,6 +18,10 @@ The files are `part.js` (the steps and the words), `room.js` (the room and the m
 
 Each stop keeps a sign with the time the bus reached it. People who get off after the bell show how many minutes late they are, and people left at home speak without being clicked, after every morning. The comparison is two large cards, the morning the child is keeping and the new one. The pegs, names and stop places are larger, the family is smaller, the band keeps one height, and the street picture was recomposed.
 
+## The repair pass (breakages only)
+
+The time signs now sit where each pin's flag is, and a late sign says how late in one line and grows to the right of its pin, so the signs no longer cover the wall clock, one another or the people. The separate "minutes late" bubble was removed. The two comparison cards are wider, with figures 21 pixels wide. I measured the band in all 25 of the helper's pictures: it starts at the same row (488 of 720) in every one, so its height was already constant. The rail view shows the table's front edge low in the picture, which can look like a taller band. I checked the repairs with three test pictures and did not run the full play-through.
+
 ## What is still weak
 
 - A lamp post still stands at the right edge of the street picture, because the district places a lamp every six units.
