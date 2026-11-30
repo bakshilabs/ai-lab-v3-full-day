@@ -113,9 +113,10 @@ export function buildDistrict(parent, options = {}) {
   function tall(x, z, w, d, y, h) { const i = bn++, wall = WALL[i % 5], green = hash(i, 31) < better * 0.8; texBox(g, x, z, w, d, y, h, winMats[i % 5], 8, 12);
     if (green) { lawn(g, x, z, w + 0.3, d + 0.3, C.park, y + h, 0.5); b(g, x - w * 0.2, z + d * 0.12, w * 0.3, d * 0.3, y + h + 0.5, 1.1, '#58b24a', { tex: 'leaf' }); } else b(g, x, z, w + 0.3, d + 0.3, y + h, 0.5, mix(wall, '#000000', 0.06));
     b(g, x + w * 0.2, z - d * 0.15, Math.min(3.4, w * 0.4), Math.min(3.4, d * 0.4), y + h + 0.5, 1.4, mix(wall, '#000000', 0.22)); blocks.push({ x, z, w, d, top: y + h + 0.5 }); }
+  const LOWER = [2, 4];   // the blocks that stand just south of the school and of the shuttle depot have four or five floors, not six to ten, so that a camera high in the south can still find those two places
   const pieces = (n) => { const a = []; while (n > 2) { a.push(2); n -= 2; } a.push(n); return a; };
   for (const [bi, q] of BLOCKS.entries()) { if (bi === 0) continue;                      // the first block stands over the northern shops and is built with them, below
-    const [c1, r1, c2, r2] = q; let c = c1; for (const nc of pieces(c2 - c1 + 1)) { let r = r1; for (const nr of pieces(r2 - r1 + 1)) { const k = box([c, r, c + nc - 1, r + nr - 1]), floors = 6 + Math.floor(hash(c * 7 + bi, r * 3) * 5); tall(k.x, k.z, k.w - 0.9, k.d - 0.9, 0, floors * FLOOR); r += nr; } c += nc; } }
+    const [c1, r1, c2, r2] = q; let c = c1; for (const nc of pieces(c2 - c1 + 1)) { let r = r1; for (const nr of pieces(r2 - r1 + 1)) { const k = box([c, r, c + nc - 1, r + nr - 1]), floors = LOWER.includes(bi) ? 4 + Math.floor(hash(c * 7 + bi, r * 3) * 2) : 6 + Math.floor(hash(c * 7 + bi, r * 3) * 5); tall(k.x, k.z, k.w - 0.9, k.d - 0.9, 0, floors * FLOOR); r += nr; } c += nc; } }
 
   // The shops on both sides of Cross Street, with their awnings over the pavement. Tall blocks rise above them (the owner's first adjustment to the car town look).
   // The blocks over the southern shops are kept lower, so that a camera high in the south can still see the street.

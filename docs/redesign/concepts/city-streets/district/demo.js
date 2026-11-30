@@ -12,7 +12,7 @@ const town = buildDistrict(s.g, { better, night, hour, minute, stops: QS.get('st
 
 // The two test cameras. The high one sees the whole plot from the south. The street one stands at the foot of the bridge and looks east along Cross Street to the clock tower.
 const foot = town.places.bridgeFoot, tower = town.places.clockTower;
-const pose = view === 'high' ? { eye: [-3, 168, 104], at: [-3, 0, -1], fov: 39, centre: [-3, -3] } : { eye: [foot.x + 1.5, 3.4, 1.6], at: [tower.x + 6, 9.5, -1.6], fov: 56, centre: [-26, -2] };
+const pose = view === 'high' ? { eye: [-3, 150, 94], at: [-3, 0, -2], fov: 39, centre: [-3, -3] } : { eye: [foot.x + 1.5, 3.4, 1.6], at: [tower.x + 6, 9.5, -1.6], fov: 56, centre: [-26, -2] };
 Object.assign(s, { eye: pose.eye, at: pose.at, fov: pose.fov, still: true, minAspect: 1.7, bloom: look.bloom });
 s.sun.position.set(pose.centre[0] + look.sun[0], look.sun[1], pose.centre[1] + look.sun[2]); s.sun.target.position.set(pose.centre[0], 0, pose.centre[1]);
 
