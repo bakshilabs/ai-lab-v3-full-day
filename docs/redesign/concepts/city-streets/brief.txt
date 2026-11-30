@@ -1,3 +1,5 @@
+[Corrections of 30 November 2026, made at the owner's request so that this document matches the screens. The owner's original is brief-original.rtf and is unchanged. (1) The second mini-game is "Build the Bus Network"; there is no metro. (2) There are no Evidence Points, stars, points or budget: the child pins evidence, and the limit on the bus route is that more stops serve more people but make everyone's journey slower. (3) The unexpected event (a concert) is the extension that ends Morning Rush, not a mini-game of its own. (4) The hour ends with the child choosing the district's goals and one debrief question; there is no quiz. Lines changed below are marked "[corrected]".]
+
 City Streets: Fix the Moving City
 A new part of EcoTown opens.
 It is the busy central/work district.
@@ -40,11 +42,11 @@ Storyboard
 Time|Story beat|What the child does|Game mechanic|AI-learning moment|
 0–5 min|The district opens|Explore the congested district. Florence says she can fix the traffic.|Animated intro + simple exploration|AI needs a goal before it can optimise anything.|
 5–12 min|Traffic Detective|Find where journeys are going wrong.|Heatmap / tap bottlenecks / inspect journeys|Good decisions depend on relevant data.|
-12–22 min|Build the network|Design a bus/metro route connecting homes, offices, school/hospital.|Drag stops and routes onto map|AI can suggest a route, but the child must test who it actually serves.|
+12–22 min|Build the Bus Network [corrected]|Design a bus route connecting homes, offices, school/hospital.|Drag stops and routes onto map|AI can suggest a route, but the child must test who it actually serves.|
 22–31 min|Redesign the street|Allocate limited road space between cars, buses, bikes, walking and trees.|Tile / lane allocation puzzle|Optimising one metric creates trade-offs elsewhere.|
 31–42 min|Autonomous shuttle test|Test Florence's self-driving shuttle in different situations.|Short driving/test simulation|AI that works once hasn't necessarily been tested properly.|
 42–52 min|Morning Rush|Combine everything and run the district during rush hour.|Live simulation|Evaluate several outcomes simultaneously.|
-52–57 min|Unexpected event|Rain / roadworks / football match / broken bus changes conditions.|Rapid adaptation challenge|AI plans need checking when circumstances change.|
+52–57 min|Unexpected event, as the end of Morning Rush [corrected]|Rain / roadworks / football match / broken bus changes conditions.|Rapid adaptation challenge|AI plans need checking when circumstances change.|
 57–60 min|What did you learn?|Quick quiz + personal reflection + district unlock|3-question recap|Human priorities decide what “best” means.|
 
 4. The mini-games are where I would add the depth
@@ -67,8 +69,8 @@ Each mini-game awards up to three badges/stars.
 But importantly:
 you don't earn them by repeating the same action.
 You earn them for doing different things.
-For the metro game:
-1 star: create a functioning line 2 stars: connect three important destinations 3 stars: serve most residents without exceeding the budget
+For the bus network game: [corrected]
+[corrected: no stars and no budget. The child weighs serving more people against a longer journey for everyone.]
 Now a child who produces something mediocre has a reason to:
 test → modify → retest.
 That naturally adds another 3–5 minutes.
@@ -90,14 +92,14 @@ Identify:
 	•	badly served neighbourhood
 	•	overcrowded route
 Reward
-Earn Evidence Points by finding actual problems.
+Pin the evidence of each actual problem. [corrected: there are no Evidence Points.]
 This is much better than collecting coins.
 
-6. Mini-game 2: Build the Metro / Bus Network
+6. Mini-game 2: Build the Bus Network [corrected]
 I really like your subway idea.
 It can become one of the strongest mini-games.
 Give the child perhaps:
-8 stations but only enough budget for 5 stops.
+Several places where a stop can go. More stops serve more people but make everyone's journey slower. [corrected: no budget.]
 Destinations:
 🏠 homes 🏢 work district 🏫 school 🏥 hospital 🛍 shops 🌳 park
 They draw a route.
@@ -181,7 +183,7 @@ The answer isn't automatically yes/no.
 The child evaluates it.
 Then give them one final improvement.
 
-10. The twist
+10. The twist, which is the end of Morning Rush and not a mini-game of its own [corrected]
 I'd introduce an unexpected event.
 Maybe:
 Heavy rain has flooded Cross Street.
@@ -190,7 +192,7 @@ A concert starts at 5pm and 2,000 people arrive.
 Florence's original plan breaks.
 The child has to decide:
 	•	increase buses
-	•	reroute metro/bus
+	•	reroute the bus [corrected]
 	•	close a road
 	•	redirect autonomous shuttles
 This stops the game becoming a static puzzle.

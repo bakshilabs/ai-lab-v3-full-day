@@ -53,3 +53,11 @@ The owner supplied design briefs for all eighteen games (`docs/briefs/`). For Ci
 The brief's 60-minute flow: 0 to 7 enter the district and test three goals at one junction; 7 to 16 Traffic Detective; 16 to 27 Build the Bus Network; 27 to 37 the street with six fixed spaces; 37 to 46 the self-driving shuttle; 46 to 54 Morning Rush with the concert surprise; 54 to 60 choose the district's own goals and debrief.
 
 The new brief also settles three of Claude's open questions: a change may improve one measure and make another worse; the child chooses the goal that Florence works towards; and journey time is what limits the bus route.
+
+## Feedback on the screens (owner, 30 Nov 2026)
+
+1. **Build the Bus Network needs a genuine trade-off, not one obviously correct route.** Keep the physical model, the stop pins and "run the morning". Add one tension: more stops serve more people but make everyone's journey slower. No budgets, money or extra measures.
+2. **The shuttle's practice must not suggest that one example teaches a capability.** The play stays (test, fail, practise, test again, combine conditions) and the picture can stay almost the same, but the words and picture show a practice set of many examples.
+3. **The documents are brought into line with the screens.** "Build the Metro / Bus Network" becomes Build the Bus Network; Evidence Points are removed; cost, population density and emergency access are removed or softened where this version does not use them; the concert is the unexpected-event extension of Morning Rush, not a sixth mini-game. This is a tidying of documents, not a change to the play. The working copy `brief.txt` carries the corrections, marked; the owner's originals are unchanged.
+
+The five mini-games are Traffic Detective, Build the Bus Network, Redesign the Street, the Shuttle Test and Morning Rush (with the concert). The folders keep their old names (`build-the-network`, `surprise-event`).
