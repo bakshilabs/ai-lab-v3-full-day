@@ -116,7 +116,7 @@ async function retest(test) { const me = run; if (S.inBay) { S.inBay = false; sc
 
 // The drive. What happens is seen in the hall first: the flags, the bar, the screen on the shuttle and the words over it. Only then does the tile get its mark
 async function runTest(test, view = 'main') { const me = run; scene.noHands(); scene.tag(null); scene.result(''); ui({ step: `Testing: ${test.name}`, say: [W.running], tray: [] }); cam(view, 1.0);
-  const old = S.res[test.id], r = judge(test), stop = await scene.drive(r.out, { seen: test.seen, t: test.t, mem: S.mem }); if (me !== run) return;
+  const old = S.res[test.id], r = judge(test), stop = await scene.drive(r.out, { seen: test.seen, t: test.t, mem: S.mem, low: view === 'front' }); if (me !== run) return;
   const ok = r.out === 'pass'; scene.result(`Stopped ${stripes(stop)}`, ok); scene.react(ok ? 'cheer' : 'worry'); if (ok) chime(); else snd.low(); await wait(1.1); if (me !== run) return;
   S.res[test.id] = { ...r, stop }; if (test.mix && !S.mixes.includes(test.id)) S.mixes.push(test.id); if (!ok) S.failedOnce.add(test.id); S.now = null; drawBoard();
   // after a practice, Florence says whether it changed this test. A set that does not match changes nothing
@@ -132,7 +132,7 @@ function shelf(chosen = null, fresh = false) { const bad = fails().map((id) => m
   ui({ step: 'The practice bay', say: chosen ? [W.setIs(SETS[chosen].what), S.skills.has(chosen) ? W.setOld : W.setNew] : [fresh ? W.bayNew : W.bay, bad.length ? W.bayPick(list(bad)) : W.bayNone], tray });
   scene.shelf((id) => { beep(520); shelf(id); }, chosen); }
 async function practise(id) { const me = run, set = SETS[id]; ui({ step: W.count(0), say: [W.practising(set.what)], tray: [] });
-  await scene.practise(id, set.cuts, (n) => setStep(W.count(n)), S.practised ? 7 : 12);   // the first night is shown in full, and later nights pass more quickly if (me !== run) return; S.skills.add(id); S.lastSet = id; S.practised++;
+  await scene.practise(id, set.cuts, (n) => setStep(W.count(n)), S.practised ? 7 : 12); /* the first night is shown in full, and later nights pass more quickly */ if (me !== run) return; S.skills.add(id); S.lastSet = id; S.practised++;
   const bad = fails().map(mk); ui({ step: 'Morning in the practice bay', say: [W.morning(set.what), bad.length ? W.morningPick : W.morningNone], tray: [...bad.map((t) => btn(W.testAgain(t.name), 'sun', () => retest(t))), btn(W.otherSet, '', () => shelf()), btn(W.back, '', board)] }); }
 
 // A test of the child's own: one thing from each row. A situation can go in a mix only when the shuttle has passed it by itself
