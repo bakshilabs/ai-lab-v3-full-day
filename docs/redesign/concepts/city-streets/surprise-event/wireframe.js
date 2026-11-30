@@ -33,11 +33,12 @@ export default {
   screens: [
     {
       title: 'A concert comes to the park',
-      tag: 'At the park gate, at a child\'s height',
+      tag: 'On the park road by the gate, just above head height',
+      img: 'concepts/city-streets/surprise-event/pictures/01.jpg',
       svg: base(NINE, 3, 'Far homes') + shelter() + bay() + postsOpen()
         + '<rect x="100" y="126" width="26" height="20" class="p"/><text x="103" y="134" class="s">Fri</text><text x="103" y="143" class="s">Sat</text><text x="92" y="162" class="s">Concert poster</text>'
         + person(60) + person(68) + bus(150) + '<text x="210" y="182" class="s">Park road</text>',
-      cap: 'It is a mild, dry evening in early autumn. Music comes from the bandstand behind the park gate, and one bus waits at the child\'s bus stop as it does every morning.',
+      cap: 'It is a mild, dry evening in early autumn. The band plays in the lit bandstand in the park, and one bus waits at the child\'s bus stop as it does every morning. The clock tower shows nine o\'clock and some windows in the far homes are lit.',
       panel: [
         ['h', 'Something new is happening'],
         ['say', 'There is a concert in the park on Friday and on Saturday. When it ends, 2,000 people will leave by this gate at the same time.'],
@@ -49,11 +50,12 @@ export default {
     },
     {
       title: 'Friday night, with the morning plan',
-      tag: 'At the park gate, among the crowd',
+      tag: 'On the park road by the gate, beside the queue',
+      img: 'concepts/city-streets/surprise-event/pictures/02.jpg',
       svg: base(ELEVEN, 2, '2 of 5 lit') + shelter() + bay() + postsOpen()
         + row(92, 250) + person(60) + person(68)
         + car(82) + car(112) + car(142) + car(172) + bus(204) + '<text x="254" y="182" class="s">Bus is stuck</text>',
-      cap: 'The queue reaches from the gate past the bus stop. Cars that came to collect people fill the park road, the bus waits behind them, and the shuttles stay parked. The clock tower shows eleven o\'clock and most of the far homes are still dark.',
+      cap: 'The queue reaches from the gate past the bus stop. Cars that came to collect people fill the park road, the bus waits behind them, and the shuttles stay parked. The family and a musician with a double bass stand at the front. The clock tower shows eleven o\'clock and only two windows in the far homes are lit.',
       panel: [
         ['h', 'Friday night'],
         ['say', 'The plan is the same as on Monday. The evening is different.'],
@@ -67,6 +69,7 @@ export default {
     {
       title: 'The child changes the bus stop board',
       tag: 'Close to the board at the bus stop',
+      img: 'concepts/city-streets/surprise-event/pictures/03.jpg',
       svg: '<rect x="14" y="16" width="200" height="146" rx="4" class="af"/><text x="24" y="32" class="b">Buses tonight</text>'
         + '<circle cx="44" cy="120" r="5" class="p"/><text x="28" y="138" class="s">Park gate</text>'
         + '<circle cx="110" cy="60" r="5" class="p"/><text x="92" y="50" class="s">Offices</text>'
@@ -78,7 +81,7 @@ export default {
         + '<rect x="236" y="70" width="18" height="96" class="f"/><rect x="258" y="52" width="20" height="114" class="f"/><rect x="282" y="80" width="18" height="86" class="f"/><text x="240" y="44" class="s">Dark offices</text>'
         + '<line x1="226" y1="166" x2="314" y2="166"/>' + person(240, 173) + person(256, 173) + person(272, 173) + person(288, 173)
         + cur(120, 122),
-      cap: 'The board shows the bus route as a small map. The Monday route goes by way of the offices, which are dark and empty tonight. The child has clicked the board twice, and it now shows buses going straight to the far homes and back.',
+      cap: 'The board shows the bus route as a small map with a yellow edge. The Monday route, drawn as a dashed line, goes by way of the offices, which stand dark behind the clock tower. The child has clicked the board twice, and it now shows a yellow line straight from the park gate to the far homes, with five small buses under it.',
       panel: [
         ['h', 'The bus stop board'],
         ['how', 'Click the board to turn it to the next setting.'],
@@ -90,10 +93,11 @@ export default {
     },
     {
       title: 'The child closes the park road to cars',
-      tag: 'At the park gate, looking along the road',
+      tag: 'On the park road by the gate, behind the posts',
+      img: 'concepts/city-streets/surprise-event/pictures/04.jpg',
       svg: base(NINE, 3, 'Far homes') + shelter() + bay() + postsUp('af') + lanterns
         + walkers([86, 94, 120, 150, 158, 190, 212]) + bus(232) + '<text x="100" y="164" class="s">People walk here</text>' + cur(22, 180),
-      cap: 'The child has clicked the posts and they have risen across the end of the park road. Lanterns come on along the road, there is room for people to walk towards the river homes, and the buses can reach the stop.',
+      cap: 'The child has clicked the posts, which stand on a yellow place, and they have risen across the end of the park road. Lanterns come on along the road, people walk along it towards the river homes, and a bus can reach the stop.',
       panel: [
         ['h', 'The posts on the park road'],
         ['how', 'Click the posts to raise them or lower them.'],
@@ -104,12 +108,13 @@ export default {
     },
     {
       title: 'The child sends the shuttles',
-      tag: 'At the park gate, beside the shuttle bay',
+      tag: 'On the park road, facing the shuttle bay',
+      img: 'concepts/city-streets/surprise-event/pictures/05.jpg',
       svg: base(NINE, 3, 'Far homes') + shelter() + bay('af', true) + postsUp() + lanterns
         + '<rect x="186" y="152" width="22" height="11" rx="4" class="p"/><circle cx="191" cy="164" r="2"/><circle cx="203" cy="164" r="2"/>'
         + person(214) + '<line x1="221" y1="158" x2="221" y2="166"/>' + person(226)
         + '<text x="120" y="164" class="s">Eight seats</text>' + walkers([90, 124, 160]) + bus(254) + cur(246, 134),
-      cap: 'The child has clicked the sign at the shuttle bay. A shuttle rolls out and stops for a man with a walking stick and a parent carrying a sleeping child, and it will take them to their own doors.',
+      cap: 'The child has clicked the sign at the shuttle bay. The sign has a yellow edge. A lit shuttle has rolled out of the bay and stopped for a man with a walking stick and a parent carrying a sleeping child, and it will take them to their own doors.',
       panel: [
         ['h', 'The shuttle bay sign'],
         ['how', 'Click the sign to turn it to the next setting.'],
@@ -121,11 +126,12 @@ export default {
     },
     {
       title: 'Saturday night, with the child\'s changes',
-      tag: 'At the park gate, among the crowd',
+      tag: 'On the park road by the gate, behind the posts',
+      img: 'concepts/city-streets/surprise-event/pictures/06.jpg',
       svg: base(HALF9, 5, 'All lit') + shelter() + bay('', true) + postsUp() + lanterns
         + person(60) + person(68) + walkers([90, 120, 150]) + bus(176, 'Bus') + bus(228, 'Bus')
         + '<text x="100" y="164" class="s">The queue has gone</text>',
-      cap: 'Buses line up at the stop and leave full, one after another. People walk home along the lantern-lit road, and the shuttles are out. The clock tower shows half past nine, and every window in the far homes is lit.',
+      cap: 'Two buses stand at the stop and a third is leaving full. People walk home along the lantern-lit road, the shuttle bay is empty and no queue is left. The clock tower shows half past nine, and every window in the far homes is lit.',
       panel: [
         ['h', 'Saturday night'],
         ['say', 'You changed the buses, the road and the shuttles. All 2,000 people were home by half past nine.'],
@@ -139,6 +145,7 @@ export default {
     {
       title: 'The two nights side by side, and a card for concert nights',
       tag: 'Close to the bus stop board',
+      img: 'concepts/city-streets/surprise-event/pictures/07.jpg',
       svg: '<rect x="10" y="14" width="144" height="92" rx="4"/><text x="18" y="29" class="b">Friday</text>'
         + '<circle cx="34" cy="56" r="13" class="p"/><line x1="34" y1="56" x2="30" y2="50"/><line x1="34" y1="56" x2="34" y2="45" class="thin"/><text x="20" y="84" class="s">11:00</text>'
         + [0, 1, 2, 3, 4].map((i) => `<rect x="${62 + i * 17}" y="52" width="13" height="14"${i < 2 ? '' : ' class="f"'}/>` + (i < 2 ? `<rect x="${66 + i * 17}" y="56" width="5" height="5" class="af"/>` : '')).join('')
@@ -151,7 +158,7 @@ export default {
         + '<rect x="52" y="142" width="96" height="42" class="p"/><text x="58" y="158" class="s">Monday</text><text x="58" y="170" class="s">mornings</text>'
         + '<rect x="164" y="142" width="104" height="42" class="af"/><text x="170" y="158" class="s b">Concert</text><text x="170" y="170" class="s b">nights</text><circle cx="250" cy="163" r="7" class="p"/>'
         + cur(248, 162),
-      cap: 'Two small pictures show Friday and Saturday with the clock, the lit windows and the count of people. On the bus stop board a new card, "Concert nights", is pinned beside the card "Monday mornings", and the child picks the colour of its lantern.',
+      cap: 'Two small pictures above show Friday night and Saturday night as they were. On the bus stop board a new card with a yellow edge, "Concert nights", is pinned beside the card "Monday mornings". Each card shows its bus route, and the child picks the colour of the lantern on the new card.',
       panel: [
         ['h', 'One plan for each kind of day'],
         ['say', 'Our Monday plan still works for Monday mornings. Concert nights now have a plan of their own.'],
@@ -160,7 +167,7 @@ export default {
         ['opts', 0, 'Yellow', 'Pink', 'Blue', 'Green'],
         ['btn', 'Go on'],
       ],
-      note: 'The child clicks a colour, and the lanterns along the park road and the lantern on the card take it. The new card keeps the child\'s three settings and stays on the board, so the idea is left in the district: a plan is checked again when the world changes. Each small picture gives the clock, the windows and a count, so nothing depends on colour alone. The closing recap follows this screen.',
+      note: 'The child clicks a colour, and the lanterns along the park road and the lantern on the card take it. The new card keeps the child\'s three settings and stays on the board, so the idea is left in the district: a plan is checked again when the world changes. Each small picture shows the queue, the clock and the windows, and the count of people is in the words beside it, so nothing depends on colour alone. The closing recap follows this screen.',
       layout: 'wide',
     },
   ],
