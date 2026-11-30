@@ -45,21 +45,21 @@ export function heroVan(parent) { const c = group(parent, 0, 0.1, 0), white = '#
   wheels(c, [-1.6, 1.5], [-0.95, 0.95], 0.78); lamps(c, 2.27, -2.47, 0.7); c.seat = group(c, 1.42, 0.62, 0.45); c.seat.rotation.y = Math.PI / 2; return c; }
 
 // The bus: bright, with a side that lifts away, and twenty passengers in two rows of ten. The driver sits in a closed cab at the front and is not one of the twenty.
-export function bus(parent, riders) { const b = group(parent, 0, 0.1, 0), teal = '#16a3a3', cream = '#fbf5e6', FL = 0.92;
+export function bus(parent, riders) { const b = group(parent, 0, 0.1, 0), teal = '#16a3a3', cream = '#fbf5e6', FL = 0.92, H = 2.85, STEP = 0.88;
   B(b, 0, 0, 11, 2.7, 0.42, 0.5, teal, { raw: true }); B(b, 0, 0, 11.04, 2.74, FL - 0.06, 0.12, '#ffd257', { raw: true }); wheels(b, [-3.4, 3.4], [-1.26, 1.26], 1.05);
-  B(b, -5.42, 0, 0.16, 2.7, FL, 2.3, teal, { raw: true });                                                             // the back
-  B(b, 0, -1.3, 11, 0.1, FL, 0.9, teal, { raw: true }); for (let i = 0; i < 7; i++) B(b, -5.4 + i * 1.8, -1.3, 0.2, 0.12, FL + 0.9, 1.4, teal, { raw: true }); blk(b, 0, -1.3, 10.8, 0.05, FL + 0.9, 1.3, '#cfe8f5', { shadow: false, mat: soft('#bfe2f2', 0.35) });   // the far side
-  B(b, 4.82, 0, 1.36, 2.7, FL, 0.95, teal, { raw: true }); B(b, 4.2, 0, 0.12, 2.6, FL, 2.3, cream, { raw: true }); blk(b, 5.46, 0, 0.05, 2.4, FL + 1.0, 1.25, '#cfe8f5', { shadow: false, mat: soft('#cfe8f5', 0.3) }); for (const sz of [-1.3, 1.3]) B(b, 5.4, sz, 0.14, 0.14, FL + 0.95, 1.35, teal, { raw: true });   // the cab
+  B(b, -5.42, 0, 0.16, 2.7, FL, H, teal, { raw: true });                                                               // the back
+  B(b, 0, -1.3, 11, 0.1, FL, 0.9, teal, { raw: true }); for (let i = 0; i < 7; i++) B(b, -5.4 + i * 1.8, -1.3, 0.2, 0.12, FL + 0.9, H - 0.9, teal, { raw: true }); blk(b, 0, -1.3, 10.8, 0.05, FL + 0.9, H - 1, '#cfe8f5', { shadow: false, mat: soft('#bfe2f2', 0.35) });   // the far side
+  B(b, 4.82, 0, 1.36, 2.7, FL, 0.95, teal, { raw: true }); B(b, 4.2, 0, 0.12, 2.6, FL, H, cream, { raw: true }); blk(b, 5.46, 0, 0.05, 2.4, FL + 1.0, H - 1.05, '#cfe8f5', { shadow: false, mat: soft('#cfe8f5', 0.3) }); for (const sz of [-1.3, 1.3]) B(b, 5.4, sz, 0.14, 0.14, FL + 0.95, H - 0.95, teal, { raw: true });   // the cab
   fig(group(b, 4.75, FL - 0.25, 0.3), 0, 0, 0, { k: 1.05, shirt: '#1f2a44', legs: '#1f2a44', skin: SKIN[2], hair: HAIR[0], cap: '#1f2a44', sit: true, turn: Math.PI / 2 });
-  const roof = B(b, 0, 0, 11, 2.7, FL + 2.3, 0.24, cream, { raw: true }); B(b, 0, 0, 11.04, 0.1, FL + 2.3, 0.1, teal, NO);
-  B(b, -0.6, -0.72, 9.4, 0.5, FL, 0.34, '#3f6f8f', { raw: true });                                                    // the step that the back row stands on, so that every head can be seen
+  const roof = B(b, 0, 0, 11, 2.7, FL + H, 0.24, cream, { raw: true }); B(b, 0, 0, 11.04, 0.1, FL + H, 0.1, teal, NO);
+  B(b, -0.6, -0.72, 9.4, 0.6, FL, STEP, '#3f6f8f', { raw: true });                                                    // the high step that the back row stands on, so that every head and shirt can be seen above the front row
   B(b, -0.6, 0.5, 9.4, 0.5, FL, 0.42, '#3f6f8f', { raw: true });                                                      // the bench of the front row
-  const side = group(b, 0, 0, 0); B(side, 0, 1.3, 11, 0.1, FL, 0.9, teal, { raw: true }); for (let i = 0; i < 7; i++) B(side, -5.4 + i * 1.8, 1.3, 0.2, 0.12, FL + 0.9, 1.4, teal, { raw: true });
-  blk(side, -0.6, 1.3, 9.4, 0.05, FL + 0.9, 1.3, '#cfe8f5', { shadow: false, mat: soft('#bfe2f2', 0.42) }); B(side, 4.6, 1.31, 1.2, 0.1, FL, 2.2, '#ffd257', { raw: true });
-  const edge = group(b, 0, 0, 0); for (const [x, y, w, h] of [[-0.6, FL + 0.02, 9.9, 0.14], [-0.6, FL + 2.18, 9.9, 0.14], [-5.5, FL + 0.02, 0.14, 2.3], [4.3, FL + 0.02, 0.14, 2.3]]) blk(edge, x, 1.36, w, 0.1, y, h, '#ffdf3d', { shadow: false, mat: new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffdf3d').multiplyScalar(1.35) }) });
-  const people = []; for (let i = 0; i < 20; i++) { const back = i < 10, x = -4.75 + (i % 10) * 0.92, h = group(b, x, back ? FL + 0.34 : FL, back ? -0.72 : 0.5); fig(h, 0, 0, 0, { ...riders(i), sit: !back }); h.userData.y = h.position.y; people.push(h); }
-  lamps(b, 5.53, -5.53, 0.8); b.side = side; b.edge = edge; b.people = people; b.roof = roof;
-  b.open = (k) => { side.position.y = k * 2.75; roof.castShadow = k < 0.2; side.traverse((m) => { if (m.isMesh) m.castShadow = k < 0.2; }); }; return b; }
+  const side = group(b, 0, 0, 0); B(side, 0, 1.3, 11, 0.1, FL, 0.9, teal, { raw: true }); for (let i = 0; i < 7; i++) B(side, -5.4 + i * 1.8, 1.3, 0.2, 0.12, FL + 0.9, H - 0.9, teal, { raw: true });
+  blk(side, -0.6, 1.3, 9.4, 0.05, FL + 0.9, H - 1, '#cfe8f5', { shadow: false, mat: soft('#bfe2f2', 0.2) }); B(side, 4.6, 1.31, 1.2, 0.1, FL, H - 0.1, '#ffd257', { raw: true });
+  const edge = group(b, 0, 0, 0); for (const [x, y, w, h] of [[-0.6, FL + 0.02, 9.9, 0.14], [-0.6, FL + H - 0.12, 9.9, 0.14], [-5.5, FL + 0.02, 0.14, H], [4.3, FL + 0.02, 0.14, H]]) blk(edge, x, 1.36, w, 0.1, y, h, '#ffdf3d', { shadow: false, mat: new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffdf3d').multiplyScalar(1.35) }) });
+  const people = []; for (let i = 0; i < 20; i++) { const back = i < 10, x = -4.75 + (i % 10) * 0.92, h = group(b, x, back ? FL + STEP : FL, back ? -0.72 : 0.5), sp = riders(i); fig(h, 0, 0, 0, { ...sp, k: back ? Math.min(sp.k, 1.04) : sp.k, sit: !back }); h.userData.y = h.position.y; people.push(h); }
+  lamps(b, 5.53, -5.53, 0.8); b.side = side; b.edge = edge; b.people = people; b.roof = roof; b.headY = [0.1 + FL + STEP + 1.95, 0.1 + FL + 1.75];
+  b.open = (k) => { side.position.y = k * (H + 0.4); roof.castShadow = k < 0.2; side.traverse((m) => { if (m.isMesh) m.castShadow = k < 0.2; }); }; return b; }
 
 // ---- the people of the five journeys. They are told apart by colour, by what they wear and by what they carry, never by a name ---------
 export const WHO = {
@@ -103,7 +103,7 @@ function men(k, x, y, n, h, i0 = 0) { const step = h * 0.62; for (let i = 0; i <
 function bubble(k, x, y, w, h, tx, ty) { k.strokeStyle = INK; k.lineWidth = 5; k.beginPath(); k.moveTo(Math.max(x + 20, Math.min(x + w - 20, tx)), ty < y ? y : y + h); k.lineTo(tx, ty); k.stroke(); rr(k, x, y, w, h, 16, '#ffffff', INK, 5); }
 const carIcon = (k, x, y, faint, w = 46) => { rr(k, x - w / 2, y - 12, w, 24, 8, faint ? '#dfe1e5' : '#5c6675', faint ? '#b4bac3' : INK, 3); if (!faint) rr(k, x - 8, y - 8, 18, 16, 4, '#cfe3f2'); };
 // mode: 'cars' (what Florence was first asked to count), 'vehicles' or 'people'
-export function drawPlan(mode) { return (k) => { k.fillStyle = '#efe6d0'; k.fillRect(0, 0, PW, PH);
+export function drawPlan(mode, n = 99) { return (k) => { k.fillStyle = '#efe6d0'; k.fillRect(0, 0, PW, PH);
   for (let r = 5; r <= 20 && r < ROWS; r++) for (let c = 2; c < COLS; c++) { const kind = GRID[r][c], col = KIND[kind]; if (!col) continue; k.fillStyle = col; k.fillRect((c - C0) * PXS - 0.5, (r - R0) * PXS - 0.5, PXS + 1, PXS + 1); }
   const P = (x, z) => toPlan(x, z), lab = (s, x, z, px = 40, col = '#5a6072') => { const [a, b] = P(x, z); text(k, s, a, b, px, col, 'center', 700); };
   lab('Shops', -30, -11.5); lab('Shops', -30, 13.8); lab('School', 15, -22); lab('Park', -15, 38, 44, '#3d7a2c'); lab('Far homes', 30, 47.5); lab('Homes', -30, -26); lab('River', -67, 30, 34, '#3f78a8'); lab('Offices', 54, -14, 36); lab('Depot', 18, 16.5, 36);
@@ -112,12 +112,12 @@ export function drawPlan(mode) { return (k) => { k.fillStyle = '#efe6d0'; k.fill
   const faint = mode === 'people', [qx, qy] = P(-12.5, 0), step = PXS * 5 / 6;
   for (let i = 0; i < 7; i++) for (const dz of [-15, 15]) carIcon(k, qx - i * step, qy + dz, faint);
   if (mode !== 'people') { k.beginPath(); k.arc(...P(-10.8, 0), 44, 0, 7); k.lineWidth = 9; k.strokeStyle = '#c23a4a'; k.stroke(); const [a, b] = P(-36, 9); rr(k, a - 150, b, 300, 84, 16, '#ffffff', '#c23a4a', 7); text(k, '14 cars', a, b + 62, 60, '#b02a3a', 'center'); }
-  if (mode === 'vehicles') { const [a, b] = P(-51, -4.5); rr(k, a - 62, b - 15, 124, 30, 9, '#16a3a3', INK, 4); text(k, '1 bus', a, b - 28, 44, INK, 'center'); const [c, d] = P(-19.5, 18); rr(k, c - 30, d - 15, 60, 30, 7, '#f1ece0', INK, 4); text(k, '1 van', c + 44, d + 14, 44, INK, 'left'); const [e, f] = P(18, 30); rr(k, e - 250, f - 60, 500, 96, 16, '#ffffff', INK, 5); text(k, '16 vehicles in all', e, f + 6, 54, INK, 'center'); }
+  if (mode === 'vehicles' && n >= 1) { const [a, b] = P(-51, -4.5); rr(k, a - 62, b - 15, 124, 30, 9, '#16a3a3', INK, 4); text(k, '1 bus', a, b - 28, 44, INK, 'center'); } if (mode === 'vehicles' && n >= 2) { const [c, d] = P(-19.5, 18); rr(k, c - 30, d - 15, 60, 30, 7, '#f1ece0', INK, 4); text(k, '1 van', c + 44, d + 14, 44, INK, 'left'); const [e, f] = P(18, 30); rr(k, e - 250, f - 60, 500, 96, 16, '#ffffff', INK, 5); text(k, '16 vehicles in all', e, f + 6, 54, INK, 'center'); }
   if (mode === 'people') { const H = 58;
-    { const [tx, ty] = P(-36, -4.5); bubble(k, 40, 100, 430, 196, tx, ty - 10); text(k, 'On the bus: 20', 60, 150, 44); men(k, 62, 164, 20, H); }
-    { const [tx, ty] = P(-27, -7.5); text(k, 'Left at the stop: 4', tx + 96, ty - 64, 40); men(k, tx - 6, ty - 62, 4, 50, 2); }
-    { const [tx, ty] = P(-6, 3.4); men(k, tx - 30, ty - 4, 2, 50, 3); text(k, 'Waiting to cross: 2', tx + 44, ty + 40, 40); }
-    { const [tx, ty] = P(-30, 2); bubble(k, 40, ty + 28, 430, 196, tx, ty + 14); text(k, 'In the 14 cars: 17', 60, ty + 78, 44); men(k, 62, ty + 92, 17, H, 1); }
-    { const [tx, ty] = P(-19.5, 18); rr(k, tx - 30, ty - 15, 60, 30, 7, '#f1ece0', INK, 4); man(k, tx + 52, ty - 28, 50, MEN[5]); text(k, 'In the van: 1', tx + 84, ty + 16, 40); }
-    { const [tx, ty] = P(38, 39.6); man(k, tx, ty - 58, 50, MEN[2]); text(k, 'Walking from the far homes: 1', tx - 20, ty - 70, 40, INK, 'center'); } }
+    if (n >= 2) { const [tx, ty] = P(-36, -4.5); bubble(k, 40, 100, 430, 196, tx, ty - 10); text(k, 'On the bus: 20', 60, 150, 44); men(k, 62, 164, 20, H); }
+    if (n >= 3) { const [tx, ty] = P(-27, -7.5); text(k, 'Left at the stop: 4', tx + 96, ty - 64, 40); men(k, tx - 6, ty - 62, 4, 50, 2); }
+    if (n >= 4) { const [tx, ty] = P(-6, 3.4); men(k, tx - 30, ty - 4, 2, 50, 3); text(k, 'Waiting to cross: 2', tx + 44, ty + 40, 40); }
+    if (n >= 1) { const [tx, ty] = P(-30, 2); bubble(k, 40, ty + 28, 430, 196, tx, ty + 14); text(k, 'In the 14 cars: 17', 60, ty + 78, 44); men(k, 62, ty + 92, 17, H, 1); }
+    if (n >= 6) { const [tx, ty] = P(-19.5, 18); rr(k, tx - 30, ty - 15, 60, 30, 7, '#f1ece0', INK, 4); man(k, tx + 52, ty - 28, 50, MEN[5]); text(k, 'In the van: 1', tx + 84, ty + 16, 40); }
+    if (n >= 5) { const [tx, ty] = P(38, 39.6); man(k, tx, ty - 58, 50, MEN[2]); text(k, 'Walking from the far homes: 1', tx - 20, ty - 70, 40, INK, 'center'); } }
   k.strokeStyle = '#8a5f38'; k.lineWidth = 10; k.strokeRect(5, 5, PW - 10, PH - 10); }; }
