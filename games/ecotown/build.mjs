@@ -99,8 +99,12 @@ for (const page of ['leader.html', 'trailer.html', 'welcome.html']) if (fs.exist
   want.push(...dirFiles('concepts/level-kit/sounds', (f) => f.endsWith('.mp3'))); // the kit's recorded sounds (Kenney, public domain)
   want.push('concepts/game/music.js', ...dirFiles('concepts/game/music', (f) => f.endsWith('.mp3'))); // each level's background music (served from KV, see worker/deploy.mjs)
   for (const l of ['land', 'getting-around', 'food', 'power', 'school']) want.push(...dirFiles(`concepts/levels/${l}`, (f) => /\.(js|css)$/.test(f) || f === 'index.html'));
+  // City Streets, the second game (owner, 30 Nov 2026): its start page is eco-town/concepts/city-streets/game/index.html. It uses the same kit, and each part's page is opened in a frame.
+  // Left out: each part's storyboard scenes, wireframe words, demo and recording scripts, notes and pictures.
+  const play = (f) => (/\.(js|css)$/.test(f) || f === 'index.html' || f === 'closing.html') && !/^(scenes|wireframe|demo)/.test(f);
+  for (const d of ['game', 'district', 'opening-and-recap', 'traffic-detective', 'build-the-network', 'redesign-the-street', 'shuttle-test', 'morning-rush']) want.push(...dirFiles(`concepts/city-streets/${d}`, play));
   for (const rel of want) { fs.mkdirSync(path.dirname(path.join(NEW, rel)), { recursive: true }); fs.copyFileSync(path.join(RD, rel), path.join(NEW, rel)); }
-  console.log(`eco-town/: the new Eco Town game, ${want.length} files`);
+  console.log(`eco-town/: the new Eco Town game and City Streets, ${want.length} files`);
 }
 
 // 5c2. the start page's background music (served from KV like the pictures, open to everyone like the start page): Land's piece
