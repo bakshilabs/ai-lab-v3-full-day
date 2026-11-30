@@ -63,7 +63,15 @@ You cannot start a helper yourself. The main session starts one for you (a helpe
 - Check your work yourself with short runs as you go, and look at no more than five pictures at full size.
 - Then stop and hand over: say the exact command, what the helper should check, and what you are unsure about. The helper will run the full play-through, check for errors and sizes, and make a contact sheet. The main session then gives you the sheet for one pass of corrections.
 
-## Step 4: after the corrections
+## Step 3b: critique your own work, then one round of improvements (owner, 30 Nov 2026)
+
+The owner asked that every design agent, when its first build is finished, critiques its own work and then goes through one round of improvements. So when the main session gives you the helper's contact sheet:
+
+1. Write `CRITIQUE.md` in your folder first (plain full sentences, under 400 words). Be honest and specific, as an independent reviewer would be: go through the list in "How this part will look better", say what a child of eight would not understand or would find dull, where the play is not a real decision, where the look falls short, and what is broken. The main session may add points of its own.
+2. Then carry out one round of improvements that answers the critique, most important first. One round only: do not start a second.
+3. Hand over to the helper again for a final play-through and contact sheet.
+
+## Step 4: after the round of improvements
 
 Write `NOTES.md` in your folder: what the part is, how to run it, what is still weak, what you did not check, and your honest answers to the owner's four questions (is it long enough, does it need more activities or scenes, are you proud of it, are you impressed by the experience).
 
