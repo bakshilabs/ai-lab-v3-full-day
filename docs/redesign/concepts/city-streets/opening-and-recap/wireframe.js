@@ -20,6 +20,7 @@ export default {
     {
       title: 'The view from the bridge',
       tag: 'Front seat of the top deck, at the top of the bridge',
+      img: 'concepts/city-streets/opening-and-recap/pictures/01.jpg',
       svg: '<polygon class="f" points="130,172 190,172 164,72 156,72"/>'
         + '<line x1="6" y1="150" x2="126" y2="150" class="m"/><line x1="6" y1="164" x2="124" y2="164" class="m"/><line x1="194" y1="150" x2="314" y2="150" class="m"/><line x1="196" y1="164" x2="314" y2="164" class="m"/><text x="12" y="160" class="s">River</text>'
         + '<rect x="40" y="130" width="60" height="14"/><polyline points="40,130 50,122 60,130 70,122 80,130 90,122 100,130"/><text x="42" y="118" class="s">Homes</text>'
@@ -44,6 +45,7 @@ export default {
     {
       title: 'The bus is stuck, so the child looks around',
       tag: 'Front seat of the top deck, in the queue on Cross Street',
+      img: 'concepts/city-streets/opening-and-recap/pictures/02.jpg',
       svg: '<polygon class="thin" points="6,96 146,82 146,92 90,172 6,172"/><polygon class="thin" points="314,96 174,82 174,92 230,172 314,172"/><text x="268" y="140" class="s">Shops</text>'
         + '<line x1="140" y1="98" x2="180" y2="98" class="m"/>'
         + car(140, 148) + car(147, 126, 26, 12) + car(151, 108, 18, 8)
@@ -66,7 +68,8 @@ export default {
     },
     {
       title: 'The child looks at the school',
-      tag: 'Turned to the left in the seat, looking over the shop roofs',
+      tag: 'Turned to the left in the seat, looking up the side street',
+      img: 'concepts/city-streets/opening-and-recap/pictures/03.jpg',
       svg: '<rect x="56" y="60" width="92" height="50"/><rect x="92" y="34" width="18" height="26"/><polygon points="88,34 101,22 114,34"/><text x="84" y="90" class="b">School</text>'
         + '<line x1="6" y1="116" x2="220" y2="116"/><line x1="6" y1="138" x2="220" y2="138"/>'
         + '<line x1="170" y1="118" x2="170" y2="136"/><line x1="177" y1="118" x2="177" y2="136"/><line x1="184" y1="118" x2="184" y2="136"/><line x1="191" y1="118" x2="191" y2="136"/><line x1="198" y1="118" x2="198" y2="136"/>'
@@ -76,7 +79,7 @@ export default {
         + '<rect x="228" y="118" width="84" height="74" class="p"/><text x="234" y="130" class="s b">Paper map</text><line x1="234" y1="160" x2="306" y2="160" class="m"/><line x1="270" y1="138" x2="270" y2="186" class="m"/>'
         + '<circle cx="252" cy="160" r="5" class="f"/><circle cx="262" cy="146" r="5" class="f"/><circle cx="262" cy="176" r="5" class="d"/><circle cx="296" cy="160" r="5" class="d"/><circle cx="296" cy="144" r="5" class="d"/><circle cx="296" cy="178" r="5" class="d"/>'
         + pin(286, 60, 'af') + '<text x="266" y="46" class="s at">Hospital</text>' + cur(270, 78),
-      cap: 'The view has turned to the red brick school with its yellow bell tower. Four children wait at the zebra crossing while the cars go past. The school is now stamped on the paper map.',
+      cap: 'The view has turned to the red brick school with its yellow bell tower. Four children and a grown-up wait at the zebra crossing while the cars go past. The next yellow marker, over the hospital, is in view.',
       panel: [
         ['h', 'The school'],
         ['say', 'This is the school. The children are waiting to cross the road.'],
@@ -88,6 +91,7 @@ export default {
     {
       title: 'Florence offers to help, and the Goal frame is empty',
       tag: 'Front seat of the top deck, looking at the crossroads',
+      img: 'concepts/city-streets/opening-and-recap/pictures/04.jpg',
       svg: crossroads + '<rect x="224" y="76" width="50" height="34" class="af d"/><text x="222" y="48" class="s">Signal box</text>'
         + car(16, 134) + car(64, 134) + car(112, 134) + '<text x="18" y="112" class="s">A queue of cars</text>'
         + person(150, 100) + person(160, 100) + '<text x="122" y="90" class="s">Walkers wait</text>'
@@ -104,13 +108,14 @@ export default {
     {
       title: 'The first goal: cars go faster',
       tag: 'Front seat of the top deck, looking at the crossroads',
+      img: 'concepts/city-streets/opening-and-recap/pictures/05.jpg',
       svg: crossroads + '<rect x="224" y="76" width="50" height="34" class="af"/><text x="231" y="90" class="s b">Cars go</text><text x="231" y="101" class="s b">faster</text>'
         + car(16, 134) + car(100, 134) + car(206, 134) + car(266, 134)
         + '<line x1="62" y1="140" x2="84" y2="140" class="a"/><line x1="62" y1="148" x2="84" y2="148" class="a"/><line x1="146" y1="140" x2="164" y2="140" class="a"/><line x1="146" y1="148" x2="164" y2="148" class="a"/>'
         + '<text x="18" y="112" class="s">Cars pour through</text>'
         + person(112, 100) + person(122, 100) + person(132, 100) + person(142, 100) + person(152, 100) + person(162, 100) + '<text x="100" y="90" class="s">More walkers wait</text>'
         + deck + '<text x="212" y="192" class="s">Our bus still waits</text>',
-      cap: 'The lights stay green for the cars, and they pour through the crossroads. The crowd at the crossing grows, and the bus still waits behind the cars.',
+      cap: 'The card is in the frame and the light is green for the cars, and they pour through the crossroads. The crowd at the crossing grows, and the bus still waits behind the cars.',
       panel: [
         ['h', 'Goal: cars go faster'],
         ['say', 'I kept the lights green for the cars. Here is who got through.'],
@@ -123,12 +128,13 @@ export default {
     {
       title: 'A second goal: the bus arrives on time',
       tag: 'Front seat of the top deck, moving through the crossroads',
+      img: 'concepts/city-streets/opening-and-recap/pictures/06.jpg',
       svg: crossroads + '<rect x="224" y="76" width="50" height="34" class="af"/><text x="230" y="90" class="s b">Bus on</text><text x="230" y="101" class="s b">time</text>'
         + '<rect x="56" y="36" width="30" height="82" class="f"/>' + car(61, 42, 20, 12) + car(61, 64, 20, 12) + car(61, 88, 20, 12) + '<text x="14" y="60" class="s">Cars wait</text>'
         + '<path class="a" d="M16 144 L150 144"/><polygon class="af" points="150,137 164,144 150,151"/><text x="20" y="136" class="s at">Our bus drives through</text>'
         + person(112, 100) + person(122, 100) + person(132, 100) + person(142, 100) + '<text x="100" y="90" class="s">Walkers still wait</text>'
         + deck,
-      cap: 'With a different card in the frame, the same lights make a different street. The bus drives through the crossroads at last, and the cars queue in the side street.',
+      cap: 'With a different card in the frame, the same lights make a different street. The bus drives through the crossroads at last and the family cheers, while the cars wait at the lights.',
       panel: [
         ['h', 'Goal: the bus arrives on time'],
         ['say', 'I gave the bus a green light first. Here is who got through.'],
@@ -140,7 +146,8 @@ export default {
     },
     {
       title: 'Florence asks which goal is right for everyone',
-      tag: 'Front seat of the top deck, past the crossroads',
+      tag: 'Front seat of the top deck, looking at the crossroads',
+      img: 'concepts/city-streets/opening-and-recap/pictures/07.jpg',
       svg: crossroads + '<rect x="224" y="76" width="50" height="34" class="d"/><text x="244" y="99" class="b">?</text>'
         + '<rect x="14" y="40" width="50" height="30" class="p"/><text x="19" y="53" class="s">Cars go</text><text x="19" y="63" class="s">faster</text>'
         + '<rect x="70" y="40" width="50" height="30" class="p"/><text x="75" y="53" class="s">Bus on</text><text x="75" y="63" class="s">time</text>'
@@ -148,7 +155,7 @@ export default {
         + '<text x="14" y="32" class="s">The three goal cards</text>'
         + car(16, 134) + car(64, 134) + car(112, 134) + person(150, 100) + person(160, 100)
         + deck,
-      cap: 'The frame is empty again and the three cards are back in a row. The street is as busy as it was, and the question of which goal to give Florence is still open.',
+      cap: 'The frame is empty again and the three cards stand in a row beside the signal box. The street is as busy as it was, and the question of which goal to give Florence is still open.',
       panel: [
         ['h', 'Which goal is right?'],
         ['say', 'I did what you asked each time. Which goal is right for the whole district?'],
