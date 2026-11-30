@@ -1,0 +1,198 @@
+City Streets: Fix the Moving City
+A new part of EcoTown opens.
+It is the busy central/work district.
+It has:
+	•	traffic jams
+	•	pollution
+	•	crowded roads
+	•	buses getting stuck
+	•	difficult walking routes
+	•	people living far from work
+	•	deliveries competing with commuters
+	•	perhaps a hospital or school that is difficult to reach
+Florence initially thinks she can solve it by making traffic move faster.
+That creates the central twist:
+Moving cars faster isn't necessarily the same as moving people better.
+That is a fantastic problem for an 8–12-year-old.
+And it gives you a much stronger AI lesson than:
+“Here is a self-driving car.”
+The AI literacy idea
+I would evolve the existing “AI systems need varied testing” idea slightly:
+AI optimises what you ask it to optimise. You still have to decide what matters and test whether the solution works for everyone.
+That is sophisticated but teachable.
+Florence might optimise for:
+Fastest average journey
+The child then discovers:
+	•	buses are slower
+	•	pedestrians can't cross safely
+	•	pollution rises
+	•	the hospital becomes harder to reach
+	•	people on the edge of town are poorly served
+So the child needs to improve the instructions and the transport system.
+That's very good AI literacy.
+
+3. The hour-long storyline
+I wouldn't make a child grind points for 60 minutes.
+Instead I'd build:
+~40–45 minutes mandatory core ~10 minutes stretch/replay content ~5 minutes recap
+That means a fast child doesn't finish in 18 minutes, but a slower child isn't prevented from completing the story.
+Storyboard
+Time|Story beat|What the child does|Game mechanic|AI-learning moment|
+0–5 min|The district opens|Explore the congested district. Florence says she can fix the traffic.|Animated intro + simple exploration|AI needs a goal before it can optimise anything.|
+5–12 min|Traffic Detective|Find where journeys are going wrong.|Heatmap / tap bottlenecks / inspect journeys|Good decisions depend on relevant data.|
+12–22 min|Build the network|Design a bus/metro route connecting homes, offices, school/hospital.|Drag stops and routes onto map|AI can suggest a route, but the child must test who it actually serves.|
+22–31 min|Redesign the street|Allocate limited road space between cars, buses, bikes, walking and trees.|Tile / lane allocation puzzle|Optimising one metric creates trade-offs elsewhere.|
+31–42 min|Autonomous shuttle test|Test Florence's self-driving shuttle in different situations.|Short driving/test simulation|AI that works once hasn't necessarily been tested properly.|
+42–52 min|Morning Rush|Combine everything and run the district during rush hour.|Live simulation|Evaluate several outcomes simultaneously.|
+52–57 min|Unexpected event|Rain / roadworks / football match / broken bus changes conditions.|Rapid adaptation challenge|AI plans need checking when circumstances change.|
+57–60 min|What did you learn?|Quick quiz + personal reflection + district unlock|3-question recap|Human priorities decide what “best” means.|
+
+4. The mini-games are where I would add the depth
+Your instinct about forcing a little more play before advancing is right.
+But I would not use:
+“Collect 100 points before you can continue.”
+That can quickly become artificial padding.
+The criticism of EcoTown was already partly repetition. If children realise they're doing something again solely because a meter isn't full, you'll recreate the same problem under a points system.
+Instead, make progress dependent on evidence.
+Give every challenge three goals
+For example:
+🚦 Flow
+Can people get where they need to go?
+🌱 Planet
+How much pollution or space does the plan use?
+👨‍👩‍👧 People
+Does the system work for different people?
+You could call them something more child-friendly later.
+Each mini-game awards up to three badges/stars.
+But importantly:
+you don't earn them by repeating the same action.
+You earn them for doing different things.
+For the metro game:
+1 star: create a functioning line 2 stars: connect three important destinations 3 stars: serve most residents without exceeding the budget
+Now a child who produces something mediocre has a reason to:
+test → modify → retest.
+That naturally adds another 3–5 minutes.
+And it reinforces your learning model.
+
+5. Mini-game 1: Traffic Detective
+The child sees cars backed up everywhere.
+Florence says:
+“The average car journey is 14 minutes. I think we should make this road wider.”
+Before accepting it, the child investigates.
+They can tap people:
+Maya: lives here, works here Leo: walks to school Nurse Sam: needs to reach the hospital Delivery van: needs shops Bus: carries 20 people
+They discover that looking only at cars is misleading.
+Mechanic
+Follow several journeys through the district.
+Identify:
+	•	bottlenecks
+	•	dangerous crossing
+	•	badly served neighbourhood
+	•	overcrowded route
+Reward
+Earn Evidence Points by finding actual problems.
+This is much better than collecting coins.
+
+6. Mini-game 2: Build the Metro / Bus Network
+I really like your subway idea.
+It can become one of the strongest mini-games.
+Give the child perhaps:
+8 stations but only enough budget for 5 stops.
+Destinations:
+🏠 homes 🏢 work district 🏫 school 🏥 hospital 🛍 shops 🌳 park
+They draw a route.
+Then press:
+RUN THE MORNING
+Tiny people move around the map.
+Metrics change.
+Maybe:
+People served: 63% Average journey: 19 min Cars removed: 22 Pollution: ↓ 9%
+Then Florence might say:
+“Excellent. Average journey times are down.”
+But the child discovers the farms/suburbs have no access.
+So they revise it.
+That's excellent game + excellent AI lesson.
+
+7. Mini-game 3: Street Tetris
+This is where I would introduce a completely different interaction.
+You have a fixed-width road.
+Maybe six spaces.
+The child chooses:
+🚗 car lane 🚌 bus lane 🚲 cycle lane 🚶 pavement 🌳 trees 🚙 parking
+They physically drag them into the street.
+But there isn't enough room for everything.
+That creates a real decision.
+Then Florence simulates it.
+Examples
+Four car lanes:
+Traffic moves fast initially.
+But:
+	•	pollution increases
+	•	pedestrians wait longer
+	•	buses remain stuck
+Two lanes + bus lane + cycle lane + pavement:
+Cars slow slightly.
+But overall people moved increases dramatically.
+This teaches:
+The thing that looks fastest isn't necessarily the system that works best.
+
+8. Mini-game 4: Self-driving shuttle
+Now introduce autonomous vehicles.
+This is why I wouldn't make them the entire game.
+They become a particularly exciting chapter.
+Florence says:
+“I've trained the new EcoShuttle. It passed my test!”
+Player chooses:
+TEST IT
+First test:
+☀️ clear road
+It passes.
+Florence:
+“100%! It's ready!”
+Then the child can challenge that claim.
+Test:
+🌧 rain 🚧 roadworks 🚲 cyclist 🐕 dog crosses road 🚸 school crossing 🌙 darkness
+Suddenly it fails.
+Now the child chooses additional training/testing.
+This directly demonstrates:
+One successful test doesn't prove an AI system works everywhere.
+That's probably the strongest pure AI-literacy moment in the whole game.
+
+9. Finale: Morning Rush
+The player now controls:
+	•	public transport
+	•	streets
+	•	autonomous shuttle
+	•	walking/cycling routes
+They press a big:
+START MONDAY MORNING
+The district comes alive.
+Hundreds of little journeys animate.
+And instead of one score, show four.
+For example:
+Metric|Result|
+People arriving on time|86%|
+Pollution|Low|
+Safe journeys|92%|
+District access|78%|
+Florence then asks:
+“Is this a good transport system?”
+The answer isn't automatically yes/no.
+The child evaluates it.
+Then give them one final improvement.
+
+10. The twist
+I'd introduce an unexpected event.
+Maybe:
+Heavy rain has flooded Cross Street.
+or
+A concert starts at 5pm and 2,000 people arrive.
+Florence's original plan breaks.
+The child has to decide:
+	•	increase buses
+	•	reroute metro/bus
+	•	close a road
+	•	redirect autonomous shuttles
+This stops the game becoming a static puzzle.
+And it reinforces:
+AI plans need to be checked when the world changes.
