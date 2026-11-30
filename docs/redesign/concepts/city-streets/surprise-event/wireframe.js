@@ -38,7 +38,7 @@ export default {
       svg: base(NINE, 3, 'Far homes') + shelter() + bay() + postsOpen()
         + '<rect x="100" y="126" width="26" height="20" class="p"/><text x="103" y="134" class="s">Fri</text><text x="103" y="143" class="s">Sat</text><text x="92" y="162" class="s">Concert poster</text>'
         + person(60) + person(68) + bus(150) + '<text x="210" y="182" class="s">Park road</text>',
-      cap: 'It is a mild, dry evening in early autumn. The band plays in the lit bandstand in the park, and one bus waits at the child\'s bus stop as it does every morning. The clock tower shows nine o\'clock and some windows in the far homes are lit.',
+      cap: 'It is a mild, dry evening in early autumn. The band plays in the lit bandstand in the park, and one bus waits at the child\'s bus stop as it does every morning. Tall blocks stand over the shops, cars pass under a light haze, and a traffic light is red. The clock tower shows nine o\'clock and some windows in the far homes are lit.',
       panel: [
         ['h', 'Something new is happening'],
         ['say', 'There is a concert in the park on Friday and on Saturday. When it ends, 2,000 people will leave by this gate at the same time.'],
@@ -55,7 +55,7 @@ export default {
       svg: base(ELEVEN, 2, '2 of 5 lit') + shelter() + bay() + postsOpen()
         + row(92, 250) + person(60) + person(68)
         + car(82) + car(112) + car(142) + car(172) + bus(204) + '<text x="254" y="182" class="s">Bus is stuck</text>',
-      cap: 'The queue reaches from the gate past the bus stop. Cars that came to collect people fill the park road, the bus waits behind them, and the shuttles stay parked. The family and a musician with a double bass stand at the front. The clock tower shows eleven o\'clock and only two windows in the far homes are lit.',
+      cap: 'The queue reaches from the gate past the bus stop. Cars that came to collect people fill the park road under a light haze, the bus waits behind them, and the shuttles stay parked. The family and a musician with a double bass stand at the front. The clock tower shows eleven o\'clock and only two windows in the far homes are lit.',
       panel: [
         ['h', 'Friday night'],
         ['say', 'The plan is the same as on Monday. The evening is different.'],
@@ -81,7 +81,7 @@ export default {
         + '<rect x="236" y="70" width="18" height="96" class="f"/><rect x="258" y="52" width="20" height="114" class="f"/><rect x="282" y="80" width="18" height="86" class="f"/><text x="240" y="44" class="s">Dark offices</text>'
         + '<line x1="226" y1="166" x2="314" y2="166"/>' + person(240, 173) + person(256, 173) + person(272, 173) + person(288, 173)
         + cur(120, 122),
-      cap: 'The board shows the bus route as a small map with a yellow edge. The Monday route, drawn as a dashed line, goes by way of the offices, which stand dark behind the clock tower. The child has clicked the board twice, and it now shows a yellow line straight from the park gate to the far homes, with five small buses under it.',
+      cap: 'The board shows the bus route as a small map with a yellow edge. The Monday route, drawn as a dashed line, goes by way of the offices, which are dark tonight. The clock tower and the tall blocks stand behind the shops. The child has clicked the board twice, and it now shows a yellow line straight from the park gate to the far homes, with five small buses under it.',
       panel: [
         ['h', 'The bus stop board'],
         ['how', 'Click the board to turn it to the next setting.'],
@@ -97,7 +97,7 @@ export default {
       img: 'concepts/city-streets/surprise-event/pictures/04.jpg',
       svg: base(NINE, 3, 'Far homes') + shelter() + bay() + postsUp('af') + lanterns
         + walkers([86, 94, 120, 150, 158, 190, 212]) + bus(232) + '<text x="100" y="164" class="s">People walk here</text>' + cur(22, 180),
-      cap: 'The child has clicked the posts, which stand on a yellow place, and they have risen across the end of the park road. Lanterns come on along the road, people walk along it towards the river homes, and a bus can reach the stop.',
+      cap: 'The child has clicked the posts, which stand on a yellow place, and they have risen across the end of the park road. The air is clear, lanterns come on along the road, people walk along it towards the river homes, and a bus can reach the stop.',
       panel: [
         ['h', 'The posts on the park road'],
         ['how', 'Click the posts to raise them or lower them.'],
