@@ -91,12 +91,11 @@ async function runMorning(title) { if (S.busy) return; S.busy = true; progress =
     if (!b.stop) continue; const st = m.stops.find((q) => q.id === b.stop), o = R.stops[st.id], late = st.arrives > BELL, when = `<b>${clockText(st.arrives)}</b>`; beep(440, 0.08);
     const at = [o.x + 0.95, BY + 1.75, o.z];   // the sign sits where the flag of the pin is, so that it covers nothing but its own flag
     tag(`time:${st.id}`, `${when}<small>waits 4 minutes</small>`, at, `time${late ? ' late' : ''}`);
-    for (const id of st.off) { const p = R.pegs[id], k = riders.indexOf(p); riders[k] = null; there[p.to] = (there[p.to] || 0) + 1; p.arms(!late); p.size(1); const spot = R.thereSpot(p.to, there[p.to] - 1); R.hop(p, spot, 0.55);
-      if (late) { const q = R.thereSpot(p.to, 0); tag(`late:${p.to}`, `${st.arrives - BELL} minutes late`, [q[0] - 4.6, q[1] + 0.9, q[2]], 'talk worry'); } }
+    for (const id of st.off) { const p = R.pegs[id], k = riders.indexOf(p); riders[k] = null; there[p.to] = (there[p.to] || 0) + 1; p.arms(!late); p.size(1); const spot = R.thereSpot(p.to, there[p.to] - 1); R.hop(p, spot, 0.55); }
     for (const id of st.on) { const p = R.pegs[id]; let k = riders.indexOf(null); if (k < 0) k = riders.length; riders[k] = p; p.size(0.62); R.hop(p, R.seat(k), 0.5, 0.9); }
     if (st.off.length && !late) beep(780, 0.1);
     await tw(SEC * PER_STOP * 1.5, (k) => tick(st.arrives + PER_STOP * k)); if (me !== run) return;
-    tag(`time:${st.id}`, late ? `<b>${clockText(st.arrives)} late</b>` : when, at, `time${late ? ' late' : ''}`); }
+    tag(`time:${st.id}`, late ? `<b>${clockText(st.arrives)}, ${st.arrives - BELL} minutes late</b>` : when, at, `time${late ? ' late' : ''}`); }   // a late sign says how late, and grows to the right of its pin so that it covers no people
   if (!rung) { const from = Math.max(LEAVES, m.ends); await tw(Math.min(2.2, 0.2 + (BELL - from) * 0.06), (k) => tick(from + (BELL - from) * k)); if (me !== run) return; tick(BELL); }
   await wait(1.2); if (me !== run) return; S.mornings.push({ title: S.mornings.length ? `Your route, morning ${S.mornings.length + 1}` : title, m, pins: m.pins }); S.busy = false; found(m); }
 
