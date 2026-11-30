@@ -17,7 +17,7 @@ const POSE = {
   7: { deep: 0.85, time: [9, 30], lit: 6, cam: 'cards', posts: 1, lanterns: 1, walkers: 0.4, buses: 1, shuttlesGone: 1, cards: 1, mark: 'card' },
 }[N];
 const CAMS = { wide: { eye: [-19, 3.4, -0.6], at: [14, 4.3, 2.2], fov: 52 }, board: { eye: [-11.3, 2.0, 8.5], at: [-5.2, 2.15, 6.9], fov: 46 },
-  bay: { eye: [-1.2, 2.5, -0.6], at: [6.4, 1.7, 6.6], fov: 46 }, cards: { eye: [-11.6, 2.0, 8.3], at: [-5.2, 2.5, 6.9], fov: 50 } };
+  bay: { eye: [-1.2, 2.5, -0.6], at: [6.4, 1.7, 6.6], fov: 46 }, cards: { eye: [-12.1, 2.0, 8.5], at: [-5.2, 3.35, 6.9], fov: 52 } };
 
 const lamp = (hex, k = 1.5, fog = true) => new THREE.MeshBasicMaterial({ color: hot(hex, k), fog });
 const WARM = '#ffcf7a', DARKWIN = '#27324f';
@@ -141,7 +141,7 @@ if (N === 4) { bus(27, 2.7); shuttle(7.4, 8.3, false, 0); shuttle(11, 8.3, false
 if (N === 5) { const sh = shuttle(7.0, 6.4, true, 0.1); shuttle(11.6, 8.5, false, 0); withStick(4.3, 4.9, Math.PI + 0.75); withChild(9.6, 5.0, Math.PI + 0.5); B(sh, 0, -1.1, 1.3, 0.5, 0.02, 0.08, '#e9ad1c'); bus(26, 2.7);
   { const Y = lamp('#ffdf3d', 1.5); for (const [x, y, w, h] of [[0, 2.0, 2.3, 0.16], [0, 3.54, 2.3, 0.16], [-1.07, 2.0, 0.16, 1.7], [1.07, 2.0, 0.16, 1.7]]) blk(sign, x, 0.02, w, 0.2, y, h, '#fff', { mat: Y, shadow: false }); glowMarks(frame(sign, 0, 2.0, 0.16, 2.3, 1.7, true, { fill: false })); } someone(14, 5.6, 3); someone(15.2, 6.6, 5); someone(16.6, 5.4, 8); }
 if (N === 6) { bus(2.5, 2.7, { riders: 1 }); bus(15.5, 2.7, { riders: 1 }); bus(34, -2.2, { riders: 1 }); for (let k = 0; k < 5; k++) someone(2.5 + k * 1.1, 5.2 + (k % 2) * 0.5, k + 30, { turn: Math.PI }); famAt(-6.4, 6.2, Math.PI - 0.9); steward(9.5, 5.0, W); shuttle(40, -2, true, 0); }
-if (N === 7) { bus(16, 2.7, { riders: 1 }); famAt(-2.5, 5.2, W + 0.5); glowMarks(frame(board, 0.72, 1.14, 0.2, 1.42, 1.78)); }
+if (N === 7) { bus(16, 2.7, { riders: 1 }); famAt(-2.5, 5.2, W + 0.5); { const Y = lamp('#ffdf3d', 1.5); for (const [x, y, w, h] of [[0.72, 1.1, 1.5, 0.1], [0.72, 2.86, 1.5, 0.1], [0.02, 1.1, 0.1, 1.86], [1.42, 1.1, 0.1, 1.86]]) blk(board, x, 0.13, w, 0.12, y, h, '#fff', { mat: Y, shadow: false }); } }
 if (N === 3) { const Y = lamp('#ffdf3d', 1.5); for (const [x, y, w, h] of [[0, 0.78, 3.5, 0.17], [0, 3.1, 3.5, 0.17], [-1.67, 0.78, 0.17, 2.49], [1.67, 0.78, 0.17, 2.49]]) blk(board, x, 0.02, w, 0.22, y, h, '#fff', { mat: Y, shadow: false }); glowMarks(frame(board, 0, 0.78, 0.2, 3.5, 2.49, true, { fill: false })); for (let k = 0; k < 9; k++) someone(-4.6 + k * 1.2, 4.7 + (k % 2) * 0.8, k + 3, { turn: W + 0.9 }); }
 
 // ---- the moon and a few stars, and the light of the evening ---------------------------------------------------------------------------------------
