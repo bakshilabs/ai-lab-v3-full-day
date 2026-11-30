@@ -3,6 +3,8 @@
 // The place follows the district in ../opening-and-recap/outline.md: Cross Street runs west to east (x), a narrower street
 // crosses it, the clock tower stands on the corner, the shops line Cross Street west of the crossroads, the school is one
 // block north (north is -z), the work district is the east end and the hospital is on a rise in the north-east.
+// All six pictures use the car town look (../CAR-TOWN-LOOK.md), because this part happens before the child has changed anything:
+// tall plain blocks above the shops, sand and grey colours, warm haze, a road packed with boxy cars and vans, red traffic lights, almost no green.
 // Every word in a picture is a placeholder.
 import { THREE, B, blk, group, fig, place, M, texBox, tileMat, wallMat, FAMILY, SHIRTS, SKIN, HAIR, soft } from '../../level-kit/blocks.js';
 import { newScene, setScene, start, plate, glowMarks, renderer, QS } from '../../level-kit/stage.js';
@@ -24,18 +26,28 @@ function clockFace(hour, min) { return (k, W, H) => { k.fillStyle = '#fbf5e6'; k
   hand((hour + min / 60) * Math.PI / 6, 0.5, 0.075); hand(min * Math.PI / 30, 0.78, 0.05); k.beginPath(); k.arc(cx, cy, W * 0.05, 0, 7); k.fillStyle = INK; k.fill(); }; }
 const tree = (g, x, z, k = 1, gold = false) => { B(g, x, z, 0.5 * k, 0.5 * k, 0, 2.4 * k, '#7a5230'); B(g, x, z, 2.8 * k, 2.8 * k, 2.2 * k, 2.2 * k, gold ? '#e2a534' : '#4fae48', { tex: 'leaf' }); B(g, x + 0.2 * k, z - 0.1 * k, 1.8 * k, 1.8 * k, 4.2 * k, 1.3 * k, gold ? '#eebb4a' : '#62bd52', { tex: 'leaf' }); };
 // a car that faces +x (dir 1) or -x (dir -1). Traffic is kept dull on purpose: the bus and the people are the bright things
-const DULL = ['#8d95a3', '#a39a8c', '#7d8794', '#9aa0a8', '#b0a595', '#858c97'];
+const DULL = ['#d39a2c', '#5c6570', '#3d6fa8', '#8a8f98', '#b5503a', '#d6d0c2', '#6a7480', '#d39a2c', '#4d6b58'];
 function car(g, x, z, i = 0, dir = 1) { const c = group(g, x, 0, z); if (dir < 0) c.rotation.y = Math.PI; const col = DULL[i % DULL.length];
-  B(c, 0, 0, 4.2, 1.9, 0.32, 0.66, col); B(c, -0.3, 0, 2.4, 1.7, 0.98, 0.58, '#2b3a55'); B(c, -0.3, 0, 2.5, 1.76, 1.56, 0.1, col);
+  if (i % 5 === 3) { const v = ['#d6d0c2', '#d39a2c', '#c9bfa9'][i % 3]; B(c, -0.5, 0, 3.3, 2, 0.34, 2.1, v, { raw: true }); B(c, 1.6, 0, 0.9, 2, 0.34, 1.3, v, { raw: true }); B(c, 1.72, 0, 0.7, 1.8, 1.0, 0.6, '#2b3a55'); for (const sx of [-1.35, 1.35]) for (const sz of [-0.9, 0.9]) B(c, sx, sz, 0.72, 0.3, 0, 0.72, INK); for (const sz of [-0.65, 0.65]) { B(c, 2.06, sz, 0.06, 0.4, 0.62, 0.2, '#fff3c4', { unlit: true, shadow: false }); B(c, -2.16, sz, 0.06, 0.4, 0.62, 0.2, '#c23a4a', { shadow: false }); } return c; }
+  B(c, 0, 0, 4.2, 1.9, 0.32, 0.66, col, { raw: true }); B(c, -0.3, 0, 2.4, 1.7, 0.98, 0.58, '#2b3a55'); B(c, -0.3, 0, 2.5, 1.76, 1.56, 0.1, col, { raw: true });
   for (const sx of [-1.35, 1.35]) for (const sz of [-0.86, 0.86]) B(c, sx, sz, 0.72, 0.3, 0, 0.72, INK);
   for (const sz of [-0.6, 0.6]) { B(c, 2.11, sz, 0.06, 0.4, 0.62, 0.2, '#fff3c4', { unlit: true, shadow: false }); B(c, -2.11, sz, 0.06, 0.4, 0.62, 0.2, '#c23a4a', { shadow: false }); }
   return c; }
 // the grey-brown haze of pollution that hangs over a queue: a few see-through boxes
 function haze(g, x0, x1, z) { const m = soft('#7d6f5f', 0.085); for (let k = 0; k < 4; k++) blk(g, (x0 + x1) / 2 + k * 0.7, z + (k % 2 ? 0.5 : -0.4), (x1 - x0) * (1 - k * 0.12), 4.6 - k * 0.7, 1.5 + k * 0.55, 0.5, '#7d6f5f', { shadow: false, mat: m }); }
-function shop(g, x, z, w, d, h, col, aw, face) { B(g, x, z, w, d, 0, h, col); B(g, x, z, w - 0.7, d - 0.7, h, 0.45, col); const fz = z + face * d / 2;
+// east and west are the places along Cross Street of the vehicles that head each way; they stand nose to tail
+const traffic = (g, east, west) => { east.forEach((x, k) => car(g, x, -2.6, k * 2 + 1, 1)); west.forEach((x, k) => car(g, x, 2.6, k * 3 + 2, -1)); };
+const row = (x0, step, n) => Array.from({ length: n }, (_, k) => x0 + k * step);
+// a red traffic light on a dark post; face is the way its lamps look along x
+function redLight(g, x, z, face) { B(g, x, z, 0.22, 0.22, 0.16, 3.3, '#20242e'); B(g, x, z, 0.6, 0.6, 3.4, 1.7, '#20242e'); const fx = x + face * 0.32; B(g, fx, z, 0.06, 0.4, 4.5, 0.4, '#ff4a3a', { unlit: true, raw: true, shadow: false }); B(g, fx, z, 0.06, 0.4, 4.0, 0.4, '#4a3f2a', { shadow: false }); B(g, fx, z, 0.06, 0.4, 3.5, 0.4, '#2c3a30', { shadow: false }); }
+// a tall plain block of flats or offices with rows of small blue windows
+const BLOCK = ['#a79c86', '#978d7c', '#b6ab95', '#9a917f', '#aaa08b'], WIN = '#7d97c4';
+function block(g, x, z, w, d, y0, h, i = 0) { B(g, x, z, w, d, y0, h, BLOCK[i % 5], { raw: true }); const fl = Math.floor((h - 1) / 3), nx = Math.max(2, Math.round(w / 2.4)), nz = Math.max(2, Math.round(d / 2.4));
+  for (let f = 0; f < fl; f++) { const y = y0 + 1.2 + f * 3; for (let j = 0; j < nx; j++) for (const sz of [-1, 1]) B(g, x - w / 2 + (j + 0.5) * w / nx, z + sz * (d / 2 + 0.03), 1.1, 0.08, y, 1.5, WIN, { raw: true, shadow: false }); for (let j = 0; j < nz; j++) for (const sx of [-1, 1]) B(g, x + sx * (w / 2 + 0.03), z - d / 2 + (j + 0.5) * d / nz, 0.08, 1.1, y, 1.5, WIN, { raw: true, shadow: false }); } }
+function shop(g, x, z, w, d, h, col, aw, face, tall = 0) { B(g, x, z, w, d, 0, h, col, { raw: true }); if (tall) block(g, x, z - face * 0.5, w, d - 1, h, tall, Math.round(Math.abs(x)) % 5); else B(g, x, z, w - 0.7, d - 0.7, h, 0.45, col, { raw: true }); const fz = z + face * d / 2;
   B(g, x - w * 0.14, fz + face * 0.06, w * 0.52, 0.12, 0.7, 1.7, '#bfe6f5', { tex: 'pane' }); B(g, x + w * 0.33, fz + face * 0.06, 1.15, 0.12, 0, 2.2, '#3a4a6a'); B(g, x, fz + face * 0.08, w * 0.84, 0.14, 3.25, 0.62, '#fbf5e6');
   const n = Math.max(4, Math.round(w / 0.62)); for (let i = 0; i < n; i++) B(g, x - w / 2 + (i + 0.5) * w / n, fz + face * 0.75, w / n, 1.5, 2.66 - 0.0, 0.14, i % 2 ? '#fbf5e6' : aw); }
-function glassTower(g, x, z, w, d, h, hex) { const m = tileMat('win', hex); texBox(g, x, z, w, d, 0, h, m, 1.6, 1.6); texBox(g, x, z, w * 0.72, d * 0.72, h, 2.4, m, 1.6, 1.6); texBox(g, x, z, w * 0.44, d * 0.44, h + 2.4, 2, m, 1.6, 1.6); B(g, x, z, w + 0.3, d + 0.3, h - 0.05, 0.25, '#e8f4f2'); }
+function glassTower(g, x, z, w, d, h) { block(g, x, z, w, d, 0, h + 6, Math.round(x) % 5); }
 
 // ---- the people -------------------------------------------------------------------------------------------------------------------------------
 const NURSE = { k: 1.2, shirt: '#7fd0c8', legs: '#5fb5ad', skin: SKIN[1], hair: HAIR[3], hat: '#ffffff', bag: '#e0503a' };
@@ -81,9 +93,9 @@ function board(g, mode, pins = []) { const b = group(g, -9.5, 0, 10.5); for (con
 
 // ---- the district ----------------------------------------------------------------------------------------------------------------------------
 // time is [hour, minute] on the tower clock. o says which traffic to put on Cross Street
-function district(time, o = {}) { const s = newScene(46, { sun: [44, 24, 20], sunColour: '#ffd9a0', sunPower: 3.5, skyLight: '#dfeaff', groundLight: '#e8c79a', lightPower: 1.35, haze: 0.0075, skies: [['#3c86d6', '#a9d0f0', '#ffe0ad'], ['#2a3a78', '#6f80bd', '#c7b0c6'], ['#0c1232', '#222e66', '#4f5a96']] }), g = s.g; s.still = true; s.bloom = 0.42;
-  const pave = tileMat('pave', '#e4dccb'), road = '#5b626e';
-  B(g, 0, 0, 260, 200, -1, 1, '#8fc46a', NO);
+function district(time, o = {}) { const s = newScene(46, { sun: [30, 40, 26], sunColour: '#ffe2b4', sunPower: 3.0, skyLight: '#efe6d2', groundLight: '#d8c4a0', lightPower: 1.3, haze: 0.0105, skies: [SAND, SAND, SAND] }), g = s.g; s.still = true; s.bloom = 0.42;
+  const pave = tileMat('pave', '#d2ccbd'), road = '#5b5d63';
+  B(g, 0, 0, 260, 200, -1, 1, '#c3bba8', NO);
   // Cross Street and the street that crosses it, with their pavements
   B(g, 0, 0, 180, 10, -0.5, 0.52, road, NO); B(g, 0, -10, 7, 150, -0.5, 0.52, road, NO);
   for (const [x0, x1] of [[-90, -3.5], [3.5, 90]]) for (const sz of [-1, 1]) texBox(g, (x0 + x1) / 2, sz * 7, x1 - x0, 4, -0.5, 0.66, pave, 2, 2);
@@ -97,10 +109,11 @@ function district(time, o = {}) { const s = newScene(46, { sun: [44, 24, 20], su
   // the counting cable and its box
   B(g, -17, 0, 0.26, 10.4, 0, 0.09, '#11151f', NO); B(g, -17, -5.6, 0.7, 0.6, 0.16, 0.9, '#3a4a6a'); B(g, -17, -5.6, 0.5, 0.64, 0.66, 0.26, '#fff3c4', { unlit: true, shadow: false });
   // the shops on both sides of Cross Street
-  const COL = ['#f3d9b4', '#f0c9a8', '#e9d8c3', '#f6e2bd', '#e7cdb0'], AW = ['#e0503a', '#2e9b5a', '#3f78b5', '#e9ad1c', '#16a3a3'];
-  for (let i = 0; i < 9; i++) { const x = -10.4 - i * 7.2; shop(g, x, -12.6, 7, 7.2, 4.6 + (i % 3) * 0.9, COL[i % 5], AW[i % 5], 1); if (x < -44) shop(g, x, 12.6, 7, 7.2, 4.6 + ((i + 1) % 3) * 0.9, COL[(i + 2) % 5], AW[(i + 3) % 5], -1); }
-  for (let i = 0; i < 4; i++) shop(g, -22 - i * 7.2, 26.6, 7, 7.2, 5 + (i % 2), COL[(i + 1) % 5], AW[(i + 2) % 5], -1);   // the far side of the small square
-  for (let i = 0; i < 3; i++) shop(g, 24 + i * 7.2, 12.6, 7, 7.2, 4.8 + (i % 2) * 0.8, COL[(i + 3) % 5], AW[(i + 1) % 5], -1);
+  const COL = ['#d9cdb6', '#cfc3ab', '#e0d5c0', '#c9bfa9', '#d4c7ad'], AW = ['#c9553f', '#4f8a5f', '#4a76a8', '#d9a43a', '#3d9a9a'];
+  for (let i = 0; i < 9; i++) { const x = -10.4 - i * 7.2; shop(g, x, -12.6, 7, 7.2, 4.6, COL[i % 5], AW[i % 5], 1, 17 + (i * 7 % 4) * 3.5); if (x < -44) shop(g, x, 12.6, 7, 7.2, 4.6, COL[(i + 2) % 5], AW[(i + 3) % 5], -1, 18 + (i % 3) * 4); }
+  for (let i = 0; i < 4; i++) shop(g, -22 - i * 7.2, 26.6, 7, 7.2, 4.6, COL[(i + 1) % 5], AW[(i + 2) % 5], -1, 8 + (i % 2) * 3);   // the far side of the small square
+  for (let i = 0; i < 3; i++) shop(g, 24 + i * 7.2, 12.6, 7, 7.2, 4.6, COL[(i + 3) % 5], AW[(i + 1) % 5], -1, 16 + (i % 2) * 5);
+  block(g, 15, -30, 10, 12, 0, 22, 1); block(g, 15, -46, 10, 12, 0, 27, 3); block(g, -16, -54, 16, 12, 0, 24, 2); redLight(g, -4.7, -5.9, -1); redLight(g, -4.7, 5.9, -1); redLight(g, 8.3, -5.9, 1); redLight(g, 8.3, 5.9, 1);
   // the clock tower on the corner
   const tw = group(g, 9.5, 0.16, -11.5); texBox(tw, 0, 0, 3.2, 3.2, 0, 10, wallMat('brick')); B(tw, 0, 0, 3.8, 3.8, 0, 0.5, '#e8dcc6'); B(tw, 0, 0, 4, 4, 9.8, 3.4, '#f1e6d0'); B(tw, 0, 0, 4.4, 4.4, 13.2, 0.3, '#2e9b5a'); B(tw, 0, 0, 3.4, 3.4, 13.5, 0.8, '#2e9b5a'); B(tw, 0, 0, 2.2, 2.2, 14.3, 0.8, '#2e9b5a'); B(tw, 0, 0, 1, 1, 15.1, 0.9, '#e9ad1c');
   for (const [dx, dz, ry] of [[0, 2.01, 0], [0, -2.01, Math.PI], [2.01, 0, Math.PI / 2], [-2.01, 0, -Math.PI / 2]]) sign(tw, dx, 11.5, dz, 2.9, 2.9, clockFace(time[0], time[1]), { ry, px: 90 });
@@ -112,12 +125,12 @@ function district(time, o = {}) { const s = newScene(46, { sun: [44, 24, 20], su
   for (let x = -26; x <= -8; x += 1.5) B(g, x, -24.4, 0.14, 0.14, 0.16, 1.1, '#3a4a6a'); B(g, -17, -24.4, 18, 0.12, 1.1, 0.12, '#3a4a6a');
   // the work district at the east end, and the hospital on its rise
   glassTower(g, 30, -17, 9, 9, 15, '#69c2bb'); glassTower(g, 42, -18, 9, 10, 21, '#5fb1c9'); glassTower(g, 44, 17, 10, 9, 18, '#6cc7b4'); glassTower(g, 56, -16, 9, 9, 25, '#62b6c2'); glassTower(g, 57, 17, 9, 9, 22, '#5fb1c9'); glassTower(g, 70, -17, 10, 10, 17, '#69c2bb');
-  B(g, 30, -54, 34, 24, 0, 2.2, '#86bd62'); B(g, 30, -55, 26, 18, 2.2, 2, '#7db55b'); B(g, 30, -56, 18, 10, 4.2, 8, '#ffffff'); B(g, 30, -56, 18.6, 10.6, 12.2, 0.4, '#dfe7ee'); for (let i = 0; i < 5; i++) for (const y of [5.4, 8.6]) B(g, 23 + i * 3.4, -50.94, 1.7, 0.12, y, 1.7, '#cfeaf7', { tex: 'win' });
+  B(g, 30, -54, 34, 24, 0, 2.2, '#b9b59a'); B(g, 30, -55, 26, 18, 2.2, 2, '#b0ac90'); B(g, 30, -56, 18, 10, 4.2, 8, '#ffffff'); B(g, 30, -56, 18.6, 10.6, 12.2, 0.4, '#dfe7ee'); for (let i = 0; i < 5; i++) for (const y of [5.4, 8.6]) B(g, 23 + i * 3.4, -50.94, 1.7, 0.12, y, 1.7, '#cfeaf7', { tex: 'win' });
   sign(g, 30, 14.4, -50.9, 3.4, 3.4, (k, W) => { rr(k, 0, 0, W, W, W * 0.12, '#3f78b5'); text(k, 'H', W / 2, W * 0.8, W * 0.86, '#ffffff', 'center'); }, { px: 60 }); B(g, 30, -51, 3.8, 0.3, 12.6, 3.8, '#3f78b5');
-  // trees in early autumn along the pavements
-  for (const [x, z, gold] of [[-29, 7.9, 0], [-40, -7.6, 1], [-26, -7.8, 0], [14, -7.7, 1], [22, 7.6, 0], [-52, -7.7, 0], [-34, 7.8, 1], [7.6, -22, 0], [7.6, -34, 1], [20, -9.6, 0], [-30, 21, 1], [-3, 21.5, 0]]) tree(g, x, z, 0.9 + (Math.abs(x) % 3) * 0.06, !!gold);
-  // the far homes, a set of their own behind a hedge south of the small square, used for the three photographs of the nurse's journey
-  for (let x = -50; x <= 2; x += 2.6) B(g, x, 31.2, 2.6, 1.2, 0, 3.2 + (Math.abs(x * 7) % 3) * 0.5, '#4a9a45', { tex: 'leaf' });
+  // almost no green in car town: one small tree in the school playground
+  for (const [x, z, gold] of [[-12, -27, 1]]) tree(g, x, z, 0.9 + (Math.abs(x) % 3) * 0.06, !!gold);
+  // the far homes, a set of their own behind a wall south of the small square, used for the three photographs of the nurse's journey
+  for (let x = -50; x <= 2; x += 2.6) B(g, x, 31.2, 2.6, 0.8, 0, 3.4, '#b3a994', { raw: true });
   B(g, -24, 37, 56, 3.6, 0, 0.03, road, NO); texBox(g, -24, 40.4, 56, 3.2, 0, 0.16, pave, 2, 2); texBox(g, -24, 33.8, 56, 3, 0, 0.16, pave, 2, 2);
   for (let i = 0; i < 13; i++) { const x = -48 + i * 3.6, c = ['#f0c9a8', '#f3e2c0', '#e9d8c3'][i % 3]; texBox(g, x, 45, 3.5, 6, 0.16, 4.2, i % 2 ? wallMat('brick') : M(c)); B(g, x, 45, 3.7, 6.4, 4.36, 0.4, '#c9603f', { tex: 'tile' }); B(g, x, 45, 3.7, 4.4, 4.76, 0.5, '#c9603f', { tex: 'tile' }); B(g, x, 45, 3.7, 2.2, 5.26, 0.5, '#c9603f', { tex: 'tile' });
     B(g, x - 0.8, 41.94, 1, 0.12, 0.16, 2.1, ['#e0503a', '#3f78b5', '#2e9b5a', '#e9ad1c'][i % 4]); B(g, x + 0.8, 41.94, 1.1, 0.12, 1.2, 1.2, '#cfeaf7', { tex: 'win' }); }
@@ -125,9 +138,9 @@ function district(time, o = {}) { const s = newScene(46, { sun: [44, 24, 20], su
   sign(g, -2.4, 1.55, 34.5, 1.1, 1.1, (k, W, H) => { rr(k, 0, 0, W, H, 8, '#ffffff', INK, 6); text(k, 'Next bus', W / 2, H * 0.3, H * 0.2, INK, 'center'); text(k, '30', W / 2, H * 0.7, H * 0.4, '#c23a4a', 'center'); text(k, 'minutes', W / 2, H * 0.9, H * 0.17, INK, 'center'); }, { px: 120 }); B(g, -2.4, 34.44, 1.2, 0.08, 0.96, 1.2, '#3a4a6a');
   s.nurses = [fig(g, -45.6, 0.16, 41, { ...NURSE, turn: 1.9, step: 0.12 }), fig(g, -22, 0.16, 40.3, { ...NURSE, turn: Math.PI / 2, step: 0.2 }), fig(g, -3.7, 0.16, 34.6, { ...NURSE, turn: -0.5, arms: ['down', 'fwd'], sad: true })];
   return s; }
-const NO = { shadow: false };
+const NO = { shadow: false }, SAND = ['#bdb19a', '#c4b8a0', '#c9bda6'];
 // the sun's soft shadows are drawn over the part of the district that the picture shows: x, z is its middle
-function shade(s, x, z, half = 30) { s.sun.position.set(x + 44, 24, z + 20); s.sun.target.position.set(x, 0, z); Object.assign(s.sun.shadow.camera, { left: -half, right: half, top: half, bottom: -half }); s.sun.shadow.camera.updateProjectionMatrix(); }
+function shade(s, x, z, half = 30) { s.sun.position.set(x + 30, 40, z + 26); s.sun.target.position.set(x, 0, z); Object.assign(s.sun.shadow.camera, { left: -half, right: half, top: half, bottom: -half }); s.sun.shadow.camera.updateProjectionMatrix(); }
 const label = (s, words, pos, cls = '') => plate(s, words, pos, cls);
 // the bus: bright, with its near side able to lift open, and twenty passengers with faces
 function bus(g, x, z, open) { const b = group(g, x, 0, z), teal = '#16a3a3'; B(b, 0, 0, 11, 2.7, 0.42, 0.5, teal); B(b, 0, 0, 11.04, 2.74, 0.92, 0.16, '#ffd257'); B(b, 0, 0, 11, 2.7, 3.2, 0.24, '#fbf5e6');
@@ -147,7 +160,7 @@ function bus(g, x, z, open) { const b = group(g, x, 0, z), teal = '#16a3a3'; B(b
 let s;
 if (S === 1) {   // The noticeboard shows only cars: five people wait in front of it, and the driver is the one to click
   s = district([8, 0]); const g = s.g; Object.assign(s, { eye: [-9.3, 1.62, 20.2], at: [-9.0, 4.05, 10.5], fov: 50 }); shade(s, -9, 4);
-  board(g, 'cars'); for (let i = 0; i < 9; i++) car(g, -8.2 - i * 5.4, -2.6, i); haze(g, -52, -6, -2.6); car(g, 16, 2.6, 2, -1);
+  board(g, 'cars'); traffic(g, [...row(-8.2, -4.75, 11), ...row(9.6, 4.75, 9)], [...row(0.4, -4.75, 13), ...row(9.8, 4.75, 9)]); haze(g, -52, -6, -2.6);
   glowMarks(place(g, -12.6, 12.3, 1.5, 1.3, 0.17)); fig(g, -12.6, 0.2, 12.3, { ...DRIVER, arms: ['down', 'up'] });
   fig(g, -11.0, 0.16, 12.5, { ...FAMILY[0], pack: '#ffd257' }); fig(g, -10.2, 0.16, 12.0, { ...FAMILY[1], k: 1.22, head: -0.3 });
   fig(g, -8.5, 0.16, 12.3, { ...NURSE }); fig(g, -6.9, 0.16, 12.3, { ...BUSDR }); const v = fig(g, -5.3, 0.16, 12.3, { ...VANDR, arms: ['fwd', 'fwd'] }); B(g, -5.3, 12.95, 0.7, 0.5, 1.02, 0.5, '#c98a5a');
@@ -155,9 +168,9 @@ if (S === 1) {   // The noticeboard shows only cars: five people wait in front o
 } else if (S === 2) {   // The driver: at the windscreen in the queue. The yellow place ahead moves the car on; the cable and its box are just beyond it
   s = district([8, 6]); const g = s.g; Object.assign(s, { eye: [-26.3, 1.62, -2.25], at: [-4, 2.6, -3.9], fov: 54 }); shade(s, -10, -4, 28);
   // the driver's own car, seen from inside: the bonnet, the dashboard, the wheel, two hands and the frame of the windscreen
-  B(g, -24.3, -2.6, 1.8, 1.9, 0.2, 0.5, '#7d8794'); B(g, -25.25, -2.6, 0.5, 1.9, 0.2, 0.84, '#2b3a55'); B(g, -25.56, -2.25, 0.08, 0.56, 0.96, 0.46, INK); B(g, -25.57, -2.25, 0.1, 0.2, 1.1, 0.18, '#6a7892');
+  B(g, -24.3, -2.6, 1.8, 1.9, 0.2, 0.5, '#3d6fa8', { raw: true }); B(g, -25.25, -2.6, 0.5, 1.9, 0.2, 0.84, '#2b3a55'); B(g, -25.56, -2.25, 0.08, 0.56, 0.96, 0.46, INK); B(g, -25.57, -2.25, 0.1, 0.2, 1.1, 0.18, '#6a7892');
   for (const dz of [-0.27, 0.27]) { B(g, -25.9, -2.25 + dz, 0.7, 0.15, 1.06, 0.15, '#6a7892'); B(g, -25.55, -2.25 + dz, 0.16, 0.17, 1.14, 0.17, SKIN[3]); }
-  glowMarks(place(g, -19.5, -2.6, 2.8, 2.4, 0.02)); car(g, -13.6, -2.6, 1); car(g, -8.2, -2.6, 3); haze(g, -16, -5, -2.6); car(g, -6, 2.6, 4, -1); car(g, 14, 2.6, 0, -1);
+  glowMarks(place(g, -19.5, -2.6, 2.8, 2.4, 0.02)); traffic(g, [-14.3, -9.5, ...row(9.6, 4.75, 12)], [...row(-34.4, 4.75, 8), ...row(9.8, 4.75, 12)]); haze(g, -16, 40, -2.6);
   fig(g, -20, 0.16, -7.6, { ...person(1), turn: 0.5 }); fig(g, -12.5, 0.16, -7.4, { ...person(4), turn: -0.6, bag: '#e9ad1c' }); fig(g, -15, 0.16, 7.3, { ...person(2), turn: 2.6 });
   label(s, 'Counting cable', [-17, 1.5, -5.6]);
 } else if (S === 3) {   // The walk to school: at a child's height on the kerb. The button is the thing to click; the figure across the road is red and standing
@@ -166,13 +179,13 @@ if (S === 1) {   // The noticeboard shows only cars: five people wait in front o
   B(g, 6.35, 5.75, 0.2, 0.2, 0.16, 1.5, '#3a4a6a'); B(g, 6.35, 5.75, 0.46, 0.34, 0.92, 0.6, '#f2c230'); const hl = group(g, 6.35, 0, 5.75); const Y = M(YEL, { unlit: true, raw: true }); blk(hl, 0, 0.19, 0.2, 0.06, 1.12, 0.2, YEL, { shadow: false, mat: Y }); blk(hl, -0.26, 0, 0.06, 0.4, 1.12, 0.2, YEL, { shadow: false, mat: Y }); glowMarks(hl); glowMarks(place(g, 6.35, 5.75, 1.3, 1.1, 0.17));
   // the signal across the road: a red figure that stands (a walking figure would be the other shape)
   B(g, 6.7, -5.7, 0.22, 0.22, 0.16, 3.2, '#3a4a6a'); B(g, 6.7, -5.66, 0.8, 0.34, 2.5, 1.5, INK); sign(g, 6.7, 3.25, -5.48, 0.66, 1.3, (k, W, H) => { k.fillStyle = '#10141e'; k.fillRect(0, 0, W, H); k.fillStyle = '#ff4a3a'; k.beginPath(); k.arc(W / 2, H * 0.2, W * 0.17, 0, 7); k.fill(); k.fillRect(W * 0.32, H * 0.3, W * 0.36, H * 0.3); k.fillRect(W * 0.32, H * 0.6, W * 0.14, H * 0.3); k.fillRect(W * 0.54, H * 0.6, W * 0.14, H * 0.3); }, { px: 120, unlit: true });
-  car(g, -1.6, -2.6, 0); car(g, 13.5, -2.6, 2); car(g, -9, -2.6, 4); car(g, -4.6, 2.6, 1, -1); car(g, 17.5, 2.6, 3, -1); haze(g, -30, -2, -2.6); for (let i = 0; i < 4; i++) car(g, -14.6 - i * 5.4, -2.6, i + 1);
+  traffic(g, [-1.4, ...row(-9, -4.75, 8), ...row(13.6, 4.75, 7)], [...row(0.2, -4.75, 9), ...row(13.8, 4.75, 7)]); haze(g, -40, -2, -2.6);
   fig(g, -9.5, 0.16, -26, { ...person(2), k: 0.95, turn: 0.4 }); fig(g, -7.5, 0.16, -25.4, { ...person(5), turn: 0.2 });
   label(s, 'Button', [6.35, 2.05, 5.75], 'on');
 } else if (S === 4) {   // The bus: its near side lifted open, twenty passengers to count, and four people left at the stop ahead
   s = district([8, 7]); const g = s.g; Object.assign(s, { eye: [-17.9, 2.3, 9.9], at: [-17.9, 2.0, -2.6], fov: 56 }); shade(s, -18, -2, 24);
   bus(g, -21.5, -2.6, true); fig(g, -16.75, 0.92, -2.1, { ...BUSDR, k: 1, sit: true, turn: Math.PI / 2 });
-  for (let i = 0; i < 4; i++) car(g, -30 - i * 5.4, -2.6, i); car(g, -7.4, -2.6, 2); haze(g, -46, -27, -2.6);
+  traffic(g, [...row(-29.6, -4.75, 6), -7.4, ...row(9.6, 4.75, 6)], [...row(-33, -4.75, 5), ...row(-3.6, 4.75, 9)].filter((x) => x < 1.4 || x > 8.6)); haze(g, -52, -27, -2.6);
   // the stop ahead of the bus, with its shelter and the four people the full bus cannot take
   B(g, -11.6, -8.3, 5.2, 0.14, 0.16, 2.5, '#bfe6f5', { tex: 'pane', op: 0.5 }); for (const dx of [-2.6, 2.6]) B(g, -11.6 + dx, -8.3, 0.16, 0.16, 0.16, 2.7, '#3a4a6a'); B(g, -11.6, -7.6, 5.6, 1.9, 2.8, 0.16, '#2e9b5a');
   B(g, -14.6, -6, 0.16, 0.16, 0.16, 3, '#3a4a6a'); sign(g, -14.6, 3.0, -5.9, 1.3, 0.9, (k, W, H) => { rr(k, 0, 0, W, H, 12, '#16a3a3'); text(k, 'Bus stop', W / 2, H * 0.64, H * 0.38, '#ffffff', 'center'); }, { px: 120 }); B(g, -14.6, -5.96, 1.4, 0.08, 2.5, 1, '#16a3a3');
@@ -180,7 +193,7 @@ if (S === 1) {   // The noticeboard shows only cars: five people wait in front o
   label(s, '20 people on the bus', [-21.5, 4.25, -1.2], 'on'); label(s, '4 people left behind', [-11.4, 2.75, -6.6]); label(s, 'Counting cable', [-17, 0.75, 1.4]);
 } else if (S === 5) {   // Pinning: three photographs of the nurse's journey with their clocks, and the four pins. The second photograph and the pin for a home far from a stop are chosen
   s = district([8, 15]); const g = s.g; Object.assign(s, { eye: [-23.2, 2.1, 19.5], at: [-23.2, 3.05, 10.6], fov: 44 }); shade(s, -22, 6, 26);
-  board(g, 'cars', ['queue', 'crossing']); for (let i = 0; i < 9; i++) car(g, -8.2 - i * 5.4, -2.6, i + 2); haze(g, -52, -6, -2.6);
+  board(g, 'cars', ['queue', 'crossing']); traffic(g, [...row(-8.2, -4.75, 11)], [...row(0.4, -4.75, 13)]); haze(g, -52, -6, -2.6);
   // the three photographs are real views of the far homes, drawn once into small pictures
   const shots = [[[-42.6, 1.5, 38.3], [-45.7, 1.25, 41.3], 40], [[-12.5, 1.5, 39.9], [-30, 1.6, 40.6], 34], [[-6.3, 1.5, 37.8], [-3.2, 1.6, 34.4], 46]], cap = ['Leaving home', 'Three long streets', 'Waiting at the stop'], lost = [1, 6, 4];
   const pc = new THREE.PerspectiveCamera(40, 1.5, 0.3, 200), st = group(g, -23.2, 0, 10.9);
@@ -200,7 +213,7 @@ if (S === 1) {   // The noticeboard shows only cars: five people wait in front o
   fig(g, -29.6, 0.16, 12.2, { ...NURSE, turn: 0.5, arms: ['down', 'up'] });
 } else {   // The board counted by people: twenty on the bus, two at the crossing, four at the stop, the van and the nurse, with the five pins in
   s = district([8, 15]); const g = s.g; Object.assign(s, { eye: [-9.5, 2.5, 18.9], at: [-9.5, 4.72, 10.5], fov: 46 }); shade(s, -9, 4, 24);
-  board(g, 'people', ['queue', 'crossing', 'full', 'van', 'far']); for (let i = 0; i < 9; i++) car(g, -8.2 - i * 5.4, -2.6, i + 1); haze(g, -52, -6, -2.6);
+  board(g, 'people', ['queue', 'crossing', 'full', 'van', 'far']); traffic(g, [...row(-8.2, -4.75, 11), ...row(9.6, 4.75, 9)], [...row(0.4, -4.75, 13), ...row(9.8, 4.75, 9)]); haze(g, -52, -6, -2.6);
 }
 let n = 0; s.tick = () => { if (++n === 4) window.shotReady = true; };
 setScene(s); start(); window.trial = { cur: s };

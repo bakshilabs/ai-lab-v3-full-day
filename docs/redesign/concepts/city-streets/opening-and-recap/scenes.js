@@ -8,9 +8,11 @@ import { GL, soft, cottage, tree } from '../../kit-v2.js';
 
 const S = QS.get('s') || '1', EVE = S[0] === 'r', N = +(EVE ? S.slice(1) : S), PI = Math.PI;
 const INK = '#1f2a44', YEL = '#ffdf3d', PAPER = '#fff8ea';
-const sky = EVE ? ['#3463b8', '#f3a56f', '#ffdca6'] : ['#9fb0c2', '#cdd3d6', '#eadfca'];
-const s = newScene(80, EVE ? { tx: 30, sun: [-30, 20, 26], skies: [sky, sky, sky], haze: 0.0035, sunColour: '#ffc388', sunPower: 3.5, skyLight: '#d6dcff', groundLight: '#f0b890', lightPower: 1.45 }
-  : { tx: 42, sun: [-22, 34, 24], skies: [sky, sky, sky], haze: 0.0062, sunColour: '#fff1de', sunPower: 2.5, skyLight: '#e6ecf2', groundLight: '#d8cdb8', lightPower: 1.75 });
+// The opening is "car town" (owner, 30 Nov 2026): tall plain blocks, sand and grey, warm haze, almost no green. CT is true for it.
+// The closing is the same place after the child's work: the same tall blocks in fresh colours, clear air, roof gardens and trees.
+const CT = !EVE, sky = EVE ? ['#2f6fd0', '#ffc089', '#ffe6b8'] : ['#bdb19a', '#c4b8a0', '#c9bda6'];
+const s = newScene(80, EVE ? { tx: 30, sun: [-38, 24, 7], skies: [sky, sky, sky], haze: 0.0026, sunColour: '#ffd29c', sunPower: 3.6, skyLight: '#dfe6ff', groundLight: '#f2c8a0', lightPower: 1.75 }
+  : { tx: 42, sun: [-24, 42, 9], skies: [sky, sky, sky], haze: N < 3 ? 0.0105 : 0.0125, sunColour: '#ffe2b4', sunPower: 2.6, skyLight: '#e9e2d2', groundLight: '#d2c6ae', lightPower: 1.6 });
 const g = s.g; Object.assign(s, { still: true, minAspect: 1.7, bloom: EVE ? 0.6 : 0.4 });
 
 // ---- small helpers -----------------------------------------------------------------------------------------------------------------------
@@ -47,8 +49,8 @@ const kid = (parent, x, z, turn, i, o = {}) => person(parent, x, z, turn, i + 1,
 
 // ---- vehicles ----------------------------------------------------------------------------------------------------------------------------
 // Cars are plain and dull on purpose, so that nothing that harms the district looks nicer than the bus. dir 0 drives east, and it is turned by dir
-const CARS = ['#8d8f96', '#a59d8f', '#77808c', '#9a8a8a', '#6f7684', '#b0aba0'];
-function car(x, z, dir = 0, i = 0, o = {}) { const p = group(g, x, o.y || 0, z), c = o.c || CARS[i % 6]; p.rotation.y = dir;
+const CARS = CT ? ['#e0962a', '#2f66a8', '#6b7078', '#c9452f', '#8a8f96', '#d9b23a', '#4a5568', '#b8b2a4'] : ['#8d8f96', '#a59d8f', '#77808c', '#9a8a8a', '#6f7684', '#b0aba0'];
+function car(x, z, dir = 0, i = 0, o = {}) { i = Math.abs(i | 0); const p = group(g, x, o.y || 0, z), c = o.c || CARS[(i * 3 + 1) % CARS.length]; p.rotation.y = dir; if (CT && !o.van && i % 5 === 4) o = { ...o, van: ['#e8e2d2', '#d9b23a', '#8a8f96'][i % 3] };
   B(p, 0, 0, 3.9, 1.75, 0.3, 0.8, c); B(p, -0.25, 0, 2.2, 1.55, 1.1, 0.7, c); B(p, -0.25, 0, 1.9, 1.6, 1.2, 0.48, '#b9d7e6'); B(p, 0.82, 0, 0.1, 1.3, 1.2, 0.48, '#b9d7e6'); B(p, -1.32, 0, 0.1, 1.3, 1.2, 0.48, '#b9d7e6');
   for (const a of [-1.2, 1.2]) for (const b of [-0.8, 0.8]) B(p, a, b, 0.75, 0.3, 0, 0.75, '#2a2f3c'); B(p, 1.96, 0.55, 0.06, 0.35, 0.65, 0.22, '#fff4c8', { unlit: true }); B(p, 1.96, -0.55, 0.06, 0.35, 0.65, 0.22, '#fff4c8', { unlit: true }); B(p, -1.96, 0.55, 0.06, 0.35, 0.65, 0.2, '#c23a3a'); B(p, -1.96, -0.55, 0.06, 0.35, 0.65, 0.2, '#c23a3a');
   if (o.van) { B(p, -0.5, 0, 2.9, 1.8, 1.1, 1.3, o.van); if (o.cross) { B(p, -0.5, 0, 2.94, 1.84, 1.55, 0.3, '#2f6fd0'); B(p, 0.3, 0, 0.4, 0.5, 2.4, 0.25, hot('#4f9bff', 1.6), { mat: GL(hot('#4f9bff', 1.6)) }); } }
@@ -74,11 +76,16 @@ function family(b, { heads = [0, 0, 0], arms = [['down', 'down'], ['down', 'down
 const seat = (b, back = 2.5, up = 2.4, side = 0) => { const v = new THREE.Vector3(3.35 - back, 2.75 + up, side); b.updateMatrixWorld(true); b.localToWorld(v); return [v.x, v.y, v.z]; };
 
 // ---- the district ------------------------------------------------------------------------------------------------------------------------
-const ROAD = '#5d6372', LINE = '#f3f1ea', PAVE = tileMat('pave', '#d8d2c4'), GRASS = tileMat('grass', '#8fc468'), AUT = ['#e9a13a', '#d9702e', '#6dbb4f', '#c8b53a', '#58b24a'];
+const ROAD = CT ? '#6a6a6e' : '#5d6372', LINE = '#f3f1ea', PAVE = tileMat('pave', CT ? '#d2ccbd' : '#e4dccb'), GRASS = tileMat('grass', CT ? '#a3a67c' : '#7fcb5c'), AUT = CT ? ['#a68a4a', '#8c9a5a', '#9a8f5e', '#93a060', '#b0935a'] : ['#e9a13a', '#5cc04a', '#6dbb4f', '#c8b53a', '#47a83f'];
+// a tall plain block with rows of small windows, drawn from one small picture that repeats
+const BM = {}; function blockMat(wall, win) { const k = wall + win; if (BM[k]) return BM[k]; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.fillStyle = wall; x.fillRect(0, 0, 64, 64); x.fillStyle = win; x.fillRect(19, 14, 26, 34); const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.colorSpace = THREE.SRGBColorSpace; return (BM[k] = new THREE.MeshLambertMaterial({ map: tx })); }
+const DULL = ['#9a917f', '#aaa08b', '#8d8676', '#b3a994', '#a39a88'], FRESH = ['#f6e3c0', '#f3c9ae', '#cfe6d4', '#d6e2f4', '#f7efd9', '#f1d0d8'];
+function tall(x, z, w, d, y, h, i, front) { const wall = CT ? DULL[i % 5] : FRESH[i % 6]; texBox(g, x, z, w, d, y, h, blockMat(wall, CT ? '#6f8fc0' : '#a9d8f2'), 2.6, 3); B(g, x, z, w + 0.3, d + 0.3, y + h, 0.5, CT ? '#8a8272' : '#fff6e2');
+  if (!CT) { B(g, x, z, w - 1, d - 1, y + h + 0.5, 0.35, '#5cc04a', { tex: 'grass' }); tree(g, x - w * 0.22, y + h + 0.8, z, 1.5, '#47a83f'); tree(g, x + w * 0.2, y + h + 0.8, z + 0.6, 1.2, '#e9a13a'); if (front) B(g, x + w * 0.3, z + front * (d / 2 + 0.1), 1.1, 0.25, y + 1, h - 2, '#4fb244', { tex: 'leaf' }); } }
 const atree = (x, z, k = 1, i = 0) => tree(g, x, 0, z, k, AUT[(i + Math.floor(Math.abs(x * 3 + z))) % 5]);
 function ground() {
-  B(g, 76, 0, 168, 220, -1, 1, '#cfc7b4'); texBox(g, 76, 0, 168, 220, -0.02, 0.04, tileMat('grass', '#a9c77e'), 4, 4).castShadow = false;   // the east bank
-  B(g, -100, 0, 140, 220, -1, 1, '#8fc468'); B(g, -19, 0, 24, 220, -2.2, 1, '#3d87c4'); blk(g, -19, 0, 24, 220, -1.2, 0.5, '#4f9ad6', { shadow: false, mat: soft('#69b4ea', 0.75) });
+  B(g, 76, 0, 168, 220, -1, 1, CT ? '#c4bcab' : '#cfc7b4'); if (CT) texBox(g, 76, 0, 168, 220, -0.02, 0.04, tileMat('pave', '#c9c1b0'), 3, 3).castShadow = false; else texBox(g, 76, 0, 168, 220, -0.02, 0.04, tileMat('grass', '#8fcf68'), 4, 4).castShadow = false;   // the east bank
+  B(g, -100, 0, 140, 220, -1, 1, '#8fc468'); B(g, -19, 0, 24, 220, -2.2, 1, CT ? '#6f8496' : '#3d87c4'); blk(g, -19, 0, 24, 220, -1.2, 0.5, '#4f9ad6', { shadow: false, mat: soft(CT ? '#8fa3b0' : '#69b4ea', 0.75) });
   // Cross Street, the side street, the road to the hospital and the long road to the far homes
   B(g, 59, 0, 106, 9, 0, 0.05, ROAD, NOSH); B(g, 49, 0, 10, 110, 0, 0.05, ROAD, NOSH); B(g, 108, -10, 6, 12, 0, 0.05, ROAD, NOSH); B(g, 109, 26, 6, 44, 0, 0.05, ROAD, NOSH);
   for (const sd of [-1, 1]) { texBox(g, 23.75, sd * 5.75, 35.5, 2.5, 0, 0.12, PAVE, 1.6, 1.6); texBox(g, 84, sd * 5.75, 54, 2.5, 0, 0.12, PAVE, 1.6, 1.6); texBox(g, 42.75, sd * 30, 2.5, 46, 0, 0.12, PAVE, 1.6, 1.6); texBox(g, 55.25, sd * 30, 2.5, 46, 0, 0.12, PAVE, 1.6, 1.6); texBox(g, 38.25, sd * 11, 6.5, 8, 0, 0.12, PAVE, 1.6, 1.6); texBox(g, 60.5, sd * 11, 8, 8, 0, 0.12, PAVE, 1.6, 1.6); texBox(g, 8, sd * 11, 5.2, 8, 0, 0.12, PAVE, 1.6, 1.6); texBox(g, 42.75, sd * 5.75, 2.5, 2.5, 0, 0.12, PAVE, 1.6, 1.6); texBox(g, 55.5, sd * 5.75, 3, 2.5, 0, 0.12, PAVE, 1.6, 1.6); }
@@ -88,15 +95,15 @@ function ground() {
 }
 const NOSH = { shadow: false };
 // a low shop with a striped awning, a window and a stepped top. side -1 is the north side of Cross Street
-function shop(x, side, w, i) { const wall = ['#f3d9a4', '#f2b8a0', '#bfe0c8', '#f6e7c4', '#c9d8f0', '#f0c7d0'][i % 6], aw = ['#e0503a', '#3f78b5', '#2e9b5a', '#e9ad1c', '#8a5fc2', '#16a3a3'][i % 6], h = 3.8 + (i % 3) * 0.5, z = side * 11, f = -side;
-  B(g, x, z, w - 0.3, 8, 0.12, h, wall); B(g, x, z, w - 1.2, 7, h + 0.12, 0.5, wall); B(g, x, z, w - 2.4, 5.6, h + 0.62, 0.4, aw);
+function shop(x, side, w, i) { const wall = (CT ? ['#cdbf9f', '#c9b097', '#b9bca6', '#d1c6a8', '#b7bcc4', '#c8b3ae'] : ['#f3d9a4', '#f2b8a0', '#bfe0c8', '#f6e7c4', '#c9d8f0', '#f0c7d0'])[i % 6], aw = ['#e0503a', '#3f78b5', '#2e9b5a', '#e9ad1c', '#8a5fc2', '#16a3a3'][i % 6], h = 3.8 + (i % 3) * 0.5, z = side * 11, f = -side;
+  B(g, x, z, w - 0.3, 8, 0.12, h, wall); B(g, x, z, w - 1.2, 7, h + 0.12, 0.5, wall); B(g, x, z, w - 2.4, 5.6, h + 0.62, 0.4, aw); tall(x, side * 12.2, w - 0.3, 5.6, h + 0.12, 17 + ((i * 7 + (side > 0 ? 2 : 0)) % 5) * 3, i + (side > 0 ? 2 : 0), f);
   texBox(g, x, z + f * 4.01, w - 1.5, 0.06, 0.6, 1.7, tileMat('pane', '#bfe3f2'), 1.6, 1.7); B(g, x, z + f * 4.7, w - 0.6, 1.4, 2.55, 0.22, aw, { tex: 'stripe' }); B(g, x, z + f * 4.02, w - 1.4, 0.08, 2.85, 0.6, PAPER);
   if (i % 2) { B(g, x - w / 2 + 1.3, z + f * 5.2, 1.2, 0.8, 0.12, 0.7, '#a9743f'); for (let q = 0; q < 3; q++) B(g, x - w / 2 + 0.95 + q * 0.35, z + f * 5.2, 0.28, 0.5, 0.82, 0.25, ['#e0503a', '#e9ad1c', '#58b24a'][q]); } }
 function lamp(x, z) { if ((x === 9 && ['r2', 'r3', 'r4'].includes(S)) || (S === '3' && x === 36.5 && z < 0)) return; B(g, x, z, 0.2, 0.2, 0.12, 4.6, '#3a4258'); B(g, x, z - Math.sign(z) * 0.5, 0.2, 1.2, 4.6, 0.16, '#3a4258'); const c = EVE ? hot('#ffd9a0', 1.7) : '#e8e2d0'; blk(g, x, z - Math.sign(z) * 1.0, 0.5, 0.5, 4.3, 0.3, '#fff', { shadow: false, mat: GL(c) }); }
 // traffic lights: lit says which lamp is on (0 is the top one, 2 is the bottom one). It faces west, towards the bus
 function lights(x, z, lit, ry = 0) { const p = group(g, x, 0.12, z); p.rotation.y = ry; B(p, 0, 0, 0.22, 0.22, 0, 3.6, '#3a4258'); B(p, 0, 0, 0.7, 0.7, 3.6, 2.0, '#2a2f3c'); ['#ff5a4a', '#ffb53a', '#59e06a'].forEach((c, i) => { const on = i === lit; blk(p, -0.37, 0, 0.06, on ? 0.56 : 0.4, 5.02 - i * 0.62 - (on ? 0.08 : 0), on ? 0.56 : 0.4, c, { shadow: false, mat: GL(on ? hot(c, 2.4) : '#4a4f5c') }); }); }
-function glass(x, z, w, h, c, i) { const m = tileMat('win', c); texBox(g, x, z, w, w, 0.12, h, m, 2, 2); texBox(g, x, z, w - 1.6, w - 1.6, h + 0.12, 2.4, m, 2, 2); texBox(g, x, z, w - 3.4, w - 3.4, h + 2.52, 2.2, m, 2, 2); B(g, x, z, w + 0.2, w + 0.2, 0.12, 0.8, '#e8ecef');
-  if (i === 4) { B(g, x, z, w - 3.2, w - 3.2, h + 4.72, 0.3, '#6dbb4f'); tree(g, x - 0.8, h + 5, z, 1.1, '#58b24a'); tree(g, x + 1, h + 5, z + 0.8, 0.9, '#e9a13a'); } else B(g, x, z, 0.3, 0.3, h + 4.72, 2.2, '#e8ecef'); }
+function glass(x, z, w, h, c, i) { const m = CT ? blockMat(DULL[i % 5], '#6f8fc0') : tileMat('win', c); texBox(g, x, z, w, w, 0.12, h, m, 2, 2); texBox(g, x, z, w - 1.6, w - 1.6, h + 0.12, 2.4, m, 2, 2); texBox(g, x, z, w - 3.4, w - 3.4, h + 2.52, 2.2, m, 2, 2); B(g, x, z, w + 0.2, w + 0.2, 0.12, 0.8, '#e8ecef');
+  if (i === 4 && !CT) { B(g, x, z, w - 3.2, w - 3.2, h + 4.72, 0.3, '#6dbb4f'); tree(g, x - 0.8, h + 5, z, 1.1, '#58b24a'); tree(g, x + 1, h + 5, z + 0.8, 0.9, '#e9a13a'); } else B(g, x, z, 0.3, 0.3, h + 4.72, 2.2, '#e8ecef'); }
 // one home of a terrace: brick, a warm tiled roof in steps, a chimney and a coloured door. alongX: the terrace runs along x
 function home(x, z, alongX, i) { const p = group(g, x, 0, z), d = ['#3f78b5', '#e0503a', '#2e9b5a', '#e9ad1c', '#8a5fc2'][i % 5]; if (alongX) p.rotation.y = PI / 2;
   texBox(p, 0, 0, 5, 4.2, 0, 3.4, wallMat('brick')); for (let q = 0; q < 4; q++) B(p, 0, 0, 5.4 * (1 - q * 0.22), 4.4, 3.4 + q * 0.45, 0.45, q % 2 ? '#c8643f' : '#e07a4c'); B(p, -1.2, 1, 0.6, 0.6, 3.4, 2.4, '#b5553a');
@@ -104,7 +111,7 @@ function home(x, z, alongX, i) { const p = group(g, x, 0, z), d = ['#3f78b5', '#
 function district() {
   ground();
   // the shops, between the bridge and the crossroads, and one more on each side beyond the crossroads
-  for (const sd of [-1, 1]) { for (let i = 0; i < 4; i++) shop(13.65 + i * 6.1, sd, 6.1, i + (sd > 0 ? 3 : 0)); shop(68, sd, 6.4, sd > 0 ? 1 : 4); for (const x of [9, 22, 36.5, 62, 70]) lamp(x, sd * 6.3); if (EVE) for (const x of [15.5, 28, 66]) { B(g, x, sd * 6.2, 1.1, 1.1, 0.12, 0.5, '#a9743f'); tree(g, x, 0.5, sd * 6.2, 1.5, AUT[(x | 0) % 5]); } }
+  for (const sd of [-1, 1]) { for (let i = 0; i < 4; i++) shop(13.65 + i * 6.1, sd, 6.1, i + (sd > 0 ? 3 : 0)); shop(68, sd, 6.4, sd > 0 ? 1 : 4); for (const x of [9, 22, 36.5, 62, 70]) lamp(x, sd * 6.3); if (EVE) for (const x of [12.5, 18.6, 24.7, 30.8, 66]) { B(g, x, sd * 6.2, 1.1, 1.1, 0.12, 0.5, '#a9743f'); tree(g, x, 0.5, sd * 6.2, 1.5, AUT[(x | 0) % 5]); } }
   // plain buildings behind the shops, so that the landmarks stand out
   for (const sd of [-1, 1]) for (const z of [20.5, 29]) for (let i = 0; i < 6; i++) home(11.5 + i * 4.6, sd * z, true, i + (z > 25 ? 2 : 0) + (sd > 0 ? 1 : 0));
   // the clock tower, on the south-east corner of the crossroads
@@ -132,9 +139,12 @@ function district() {
   { B(g, 109, 49, 30, 22, 0, 1.6, '#9bc873'); B(g, 109, 50, 23, 15, 1.6, 1.6, '#8fc468'); [[101, 46, 'red'], [106.5, 45, 'yellow'], [112, 46.5, 'blue'], [117, 48, 'red'], [103.5, 53, 'green'], [110, 54, 'red'], [116, 54.5, 'yellow']].forEach(([x, z, r], i) => cottage(g, x, 3.2, z, { s: 3.6, roof: { red: '#d2553a', yellow: '#e9ad1c', blue: '#3f78b5', green: '#2e9b5a' }[r], face: -1 })); atree(98, 52, 2, 2); atree(120, 52, 2.2, 1); }
   // the homes by the river, at the west end: terraces with warm tiled roofs and coloured doors
   for (const sd of [-1, 1]) for (const [x, n] of [[-2.5, 8], [4.2, 9]]) for (let i = 0; i < n; i++) { const z = sd * (13.5 + i * 4.2); if (x > 0 && Math.abs(z) < 34) continue; home(x, z, false, i + (sd > 0 ? 2 : 0)); }
-  for (let i = 0; i < 9; i++) for (const sd of [-1, 1]) atree(1 + (i % 2) * 0.6, sd * (13 + i * 4.3), 1.5, i);
+  if (!CT) for (let i = 0; i < 9; i++) for (const sd of [-1, 1]) atree(1 + (i % 2) * 0.6, sd * (13 + i * 4.3), 1.5, i);
+  // tall blocks further back, so that the district is the same close-built place in every picture
+  for (const sd of [-1, 1]) for (let i = 0; i < 8; i++) { const x = 13 + i * 10.5; if (x > 88 || (sd > 0 && x > 52)) continue; tall(x, sd * (41.5 + (i % 2) * 2.5), 9, 9, 0, 20 + (i * 5 % 4) * 4, i + 1, -sd); }
+  for (const [x, z, i] of [[36.5, -17.5, 0], [36.5, 17.5, 3], [84, 24, 2]]) if (CT || i < 2) tall(x, z, 6, 6, 0, 22 + i * 2, i + 2, 0);
   // more plain blocks far to the east, so that Cross Street does not end in nothing
-  for (let i = 0; i < 6; i++) B(g, 116 + (i % 3) * 9, (i < 3 ? -1 : 1) * (12 + (i % 2) * 3), 7, 8, 0, 6 + (i * 5 % 7), ['#dfe6e6', '#d3dcdf', '#e6e4d8'][i % 3]);
+  for (let i = 0; i < 6; i++) tall(116 + (i % 3) * 9, (i < 3 ? -1 : 1) * (12 + (i % 2) * 3), 7, 8, 0, 14 + (i * 5 % 7) * 2, i, 0);
   bridge(); ecoTown();
 }
 // The new bridge: a flat top 5 high from x = -32 to -6, a slope down to Cross Street, and three tall arches over the road. lit: how many arches are lit, nearest first
@@ -156,7 +166,7 @@ function ecoTown() { B(g, -70, 0, 60, 9, 0, 0.05, '#8a8f9c', NOSH); B(g, -84, -3
 // a big yellow marker that floats over a place and faces the camera; big is the one the mouse is on
 function marker(x, y, z, name, big = false) { const d = Math.hypot(x - s.eye[0], z - s.eye[2]), k = d * (big ? 0.05 : 0.036), p = group(g, x, y, z), q = group(p, 0, 0, 0); q.rotation.z = PI / 4;
   blk(q, 0, 0, 1.36, 0.1, -0.68, 1.36, INK, { shadow: false, mat: GL(INK) }); blk(q, 0, 0.06, 1, 0.12, -0.5, 1, YEL, { shadow: false, mat: GL(YEL) }); blk(p, 0, 0, 0.12, 0.12, -2.2, 1.2, INK, { shadow: false, mat: GL(INK) });
-  p.scale.setScalar(k); p.lookAt(s.eye[0], y, s.eye[2]); glowMarks(p); plate(s, name, [x, y + k * 1.25, z], big ? 'on' : ''); return p; }
+  p.scale.setScalar(k); p.lookAt(s.eye[0], y, s.eye[2]); glowMarks(p); p.traverse((m) => { if (m.material) { m.material = m.material.clone(); m.material.depthTest = false; m.renderOrder = 20 + (m.material.color.getHex() === 0x1f2a44 ? 0 : 1); } }); plate(s, name, [x, y + k * 1.25, z], big ? 'on' : ''); return p; }
 // The signal box: a tall cabinet with the word "Goal" and one large yellow frame. It is turned to face the camera. inside: the id of the card in the frame
 function signalBox(x, z, inside, rack) { const p = group(g, x, 0.12, z); p.scale.setScalar(1.25); p.rotation.y = Math.atan2(s.eye[0] - x, s.eye[2] - z);
   B(p, 0, 0, 6, 2.4, 0, 0.5, '#8d95a8'); B(p, 0, 0, 5.4, 1.7, 0.5, 5.9, '#2b3a55'); B(p, 0, 0, 5.8, 1.9, 6.4, 0.3, '#16a3a3'); B(p, 0, 0, 0.3, 0.3, 6.7, 1, '#3a4258'); blk(p, 0, 0, 0.5, 0.5, 7.7, 0.5, '#fff', { shadow: false, mat: GL(hot('#7fe9e0', 1.9)) });

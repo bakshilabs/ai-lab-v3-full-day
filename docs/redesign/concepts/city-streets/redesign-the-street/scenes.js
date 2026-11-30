@@ -6,6 +6,9 @@ import { newScene, setScene, start, plate, glowMarks, hot, project, canvas, view
 
 const N = Math.max(1, Math.min(6, +new URLSearchParams(location.search).get('s') || 1));
 const CT = new URLSearchParams(location.search).has('cartown');   // a test look only: scenes.html?s=2&cartown draws screen 2 in the look of the car town reference picture
+// The car town look (owner, 30 Nov 2026): the street starts as car town and becomes brighter and greener through the child's choices.
+// MOOD is how far the street has come for this screen: 0 is car town as the child finds it, and 1 is the clearest and greenest.
+const MOOD = CT ? 0 : [0, 0, 0, 0.3, 0.7, 1, 0.85][N], mixc = (a, b, t) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), t).getHexString(), OLD = CT || N <= 2;
 const LEN = 46, Z0 = -1, lane = (i) => -7.5 + i * 3, zt = (t) => Z0 - 3 - t * (LEN - 8);
 const GLOW = (hex, k = 1.6) => new THREE.MeshBasicMaterial({ color: hot(hex, k) });
 
@@ -41,7 +44,7 @@ function strip(g, i, kind) { const x = lane(i), zc = Z0 - LEN / 2;
   if (kind === 'park') { decal(g, 'PARK', x, Z0 - 3, 2.7, 2.6); for (let k = 0; k < Math.floor((LEN - 5) / 6.2); k++) B(g, x, Z0 - 5 - k * 6.2, 2.9, 0.14, 0.12, 0.02, '#f1efe8', { shadow: false, raw: true }); }
   if (kind === 'bus') { B(g, x, zc, 2.96, LEN, 0, 0.14, '#cf5a3f'); for (const s of [-1, 1]) B(g, x + s * 1.38, zc, 0.14, LEN, 0.14, 0.02, '#f6f0dc', { shadow: false, raw: true }); decal(g, 'BUS', x, Z0 - 3, 2.7, 2.8); decal(g, 'BUS', x, Z0 - 26, 2.7, 2.8); }
   if (kind === 'cycle') { B(g, x, zc, 2.96, LEN, 0, 0.14, '#2aa39a'); B(g, x, zc, 0.1, LEN, 0.14, 0.02, '#f6f0dc', { shadow: false, raw: true }); decal(g, 'BIKES', x, Z0 - 3, 2.8, 2.6); decal(g, 'BIKES', x, Z0 - 26, 2.8, 2.6); }
-  if (kind === 'path') { texBox(g, x, zc, 2.96, LEN, 0, 0.3, tileMat('pave', CT ? '#d2ccbd' : '#f3e3c2'), 1.5, 1.5); for (let k = 0; k < 3; k++) { const z = Z0 - 12 - k * 15, s = i < 3 ? -1 : 1; B(g, x + s * 1.1, z, 0.16, 0.16, 0.3, 3.4, '#22304d'); B(g, x + s * 0.8, z, 0.8, 0.3, 3.6, 0.24, '#22304d'); B(g, x + s * 0.6, z, 0.4, 0.26, 3.5, 0.12, '#fff3c8', { raw: true }); } }
+  if (kind === 'path') { texBox(g, x, zc, 2.96, LEN, 0, 0.3, tileMat('pave', CT ? '#d2ccbd' : mixc('#d2ccbd', '#f3e3c2', MOOD)), 1.5, 1.5); for (let k = 0; k < 3; k++) { const z = Z0 - 12 - k * 15, s = i < 3 ? -1 : 1; B(g, x + s * 1.1, z, 0.16, 0.16, 0.3, 3.4, '#22304d'); B(g, x + s * 0.8, z, 0.8, 0.3, 3.6, 0.24, '#22304d'); B(g, x + s * 0.6, z, 0.4, 0.26, 3.5, 0.12, '#fff3c8', { raw: true }); } }
   if (kind === 'trees') { B(g, x, zc, 2.96, LEN, 0, 0.25, '#6cbf52', { tex: 'grass' }); for (let k = 0; k < 6; k++) tree(g, x, Z0 - 5 - k * 7.4, 1 + hash(k, i) * 0.25, k % 3 === 1); for (let k = 0; k < 3; k++) { const z = Z0 - 8.7 - k * 14.8; B(g, x, z, 1.6, 0.5, 0.5, 0.14, '#c98a5a', { tex: 'board' }); for (const s of [-1, 1]) B(g, x + s * 0.6, z, 0.14, 0.4, 0.25, 0.25, '#22304d'); } }
   if (kind === 'bare') { B(g, x, zc, 2.96, LEN, 0, 0.06, '#d8d0c0'); } }
 
@@ -52,26 +55,30 @@ function canyon(g, s) { const cols = ['#a9a294', '#c4bba6', '#8e8c88', '#b8ae98'
     if (k === 0) for (let j = 0; j < 4; j++) for (let f = 0; f * 2.6 + 4.6 < h; f++) B(g, s * (10.6 + j * 2.3), Z0 + 3.02, 1.0, 0.14, 2.6 + f * 2.6, 1.3, '#6f8fc0', { raw: true });
     z -= w; k++; } }
 function redLight(g, x, z) { const p = group(g, x, 0.3, z); B(p, 0, 0, 0.26, 0.26, 0, 4.2, '#1c2130', { raw: true }); B(p, 0, 0, 0.9, 0.7, 4.2, 2.4, '#1c2130', { raw: true }); B(p, 0, 0.36, 0.6, 0.1, 5.75, 0.6, '#ff4a3a', { mat: GLOW('#ff4a3a', 1.3), shadow: false }); B(p, 0, 0.36, 0.6, 0.1, 5.05, 0.5, '#4a4030', { raw: true }); B(p, 0, 0.36, 0.6, 0.1, 4.4, 0.5, '#2e4034', { raw: true }); }
-function shops(g, s) { if (CT) return canyon(g, s); const cols = ['#f2d9a6', '#e9a878', '#f4e7c8', '#d98b6a', '#cfe0c4', '#efc79a', '#e6b3a0', '#f0dcb0'], awn = ['#d2553a', '#3f78b5', '#2e9b5a', '#e0a23a']; let z = Z0 + 3, k = 0;
-  while (z > Z0 - LEN + 2) { const w = 6.5 + hash(k, s) * 3, h = 7.5 + Math.floor(hash(k, s + 4) * 4) * 1.4, zc = z - w / 2, x = s * 13.5, c = cols[(k * 3 + (s > 0 ? 1 : 0)) % 8];
-    B(g, x, zc, 9, w - 0.1, 0, h, c); B(g, x, zc, 9.4, w - 0.6, h, 0.5, '#f6f0dc'); B(g, x + s * 0.8, zc, 6.5, w - 2, h + 0.5, 1.2, c);
+function shops(g, s) { if (CT) return canyon(g, s); const cols = ['#f2d9a6', '#e9a878', '#f4e7c8', '#d98b6a', '#cfe0c4', '#efc79a', '#e6b3a0', '#f0dcb0'], awn = ['#d2553a', '#3f78b5', '#2e9b5a', '#e0a23a'], plain = ['#a9a294', '#c4bba6', '#8e8c88', '#b8ae98', '#9c9a95']; let z = Z0 + 3, k = 0;
+  // shop fronts and awnings at street level, and a tall plain block of flats rising above each one. The blocks on the left near the crossroads are lower, so that the clock can be seen
+  while (z > Z0 - LEN + 2) { const w = 6.5 + hash(k, s) * 3, zc = z - w / 2, x = s * 13.5, c = mixc('#b3ab9c', cols[(k * 3 + (s > 0 ? 1 : 0)) % 8], 0.2 + 0.8 * MOOD), low = s < 0 && zc < -24, h = low ? 11.4 : 17.3 + Math.floor(hash(k, s + 4) * 4) * 2.6;
+    B(g, x, zc, 9, w - 0.1, 0, 4.6, c, { raw: true }); B(g, x, zc, 9.3, w - 0.3, 4.6, 0.3, mixc('#c9c1b1', '#f6f0dc', MOOD), { raw: true }); B(g, x + s * 0.3, zc, 8.6, w - 0.15, 4.9, h - 4.9, plain[(k * 2 + (s > 0 ? 1 : 0)) % 5], { raw: true });
     B(g, s * 9.02, zc, 0.12, w - 1.6, 0.4, 2.6, '#2a3550', { raw: true }); B(g, s * 8.98, zc + w / 2 - 1.2, 0.2, 1.1, 0.3, 2.5, '#7a4a22');
-    for (let j = 0; j < Math.round(w / 2.2); j++) for (let f = 0; f * 2.4 + 6.4 < h; f++) B(g, s * 9.0, zc - w / 2 + 1.3 + j * 2.1, 0.14, 1.2, 4.6 + f * 2.4, 1.5, '#cfe9f5', { tex: 'win' });
-    for (let j = 0; j < Math.floor((w - 0.8) / 0.7); j++) B(g, s * 8.2, zc - (w - 0.8) / 2 + 0.35 + j * 0.7, 1.7, 0.7, 3.3, 0.22, j % 2 ? '#f6f0dc' : awn[k % 4]);
+    for (let j = 0; j < Math.floor((w - 1) / 1.9); j++) for (let f = 0; 5.9 + f * 2.6 + 1.9 < h; f++) B(g, s * 9.5, zc - w / 2 + 1.4 + j * 1.9, 0.14, 0.95, 5.9 + f * 2.6, 1.3, ['#6f8fc0', '#5f7fb4', '#7d9bc8'][(j + f + k) % 3], { raw: true });
+    if (k === 0) for (let j = 0; j < 4; j++) for (let f = 0; 5.9 + f * 2.6 + 1.9 < h; f++) B(g, s * (10.8 + j * 2.2), z - 0.05, 1.0, 0.14, 5.9 + f * 2.6, 1.3, '#6f8fc0', { raw: true });
+    for (let j = 0; j < Math.floor((w - 0.8) / 0.7); j++) B(g, s * 8.2, zc - (w - 0.8) / 2 + 0.35 + j * 0.7, 1.7, 0.7, 3.3, 0.22, j % 2 ? mixc('#cbc4b6', '#f6f0dc', MOOD) : mixc('#9f988c', awn[k % 4], 0.3 + 0.7 * MOOD), { raw: true });
+    if (MOOD >= 0.7) { B(g, s * 8.55, zc - w / 2 + 0.9, 0.7, 1.3, 0.3, 0.55, '#c98a5a', { tex: 'board' }); B(g, s * 8.55, zc - w / 2 + 0.9, 0.8, 1.4, 0.85, 0.6, '#58b24a', { tex: 'leaf' }); }
+    if (MOOD >= 0.85 && low) { B(g, x + s * 0.3, zc, 7.6, w - 1.2, h, 0.4, '#6cbf52', { tex: 'grass' }); tree(g, x, zc, 0.7, k % 2 === 0).position.y = h + 0.3; }
     z -= w; k++; } }
-function tower(g) { const p = group(g, -13.5, 0, Z0 - LEN - 5.5); B(p, 0, 0, 6, 6, 0, 13, '#eadcbc'); if (CT) p.position.y = 9; B(p, 0, 0, 6.8, 6.8, 13, 0.6, '#f6f0dc'); B(p, 0, 0, 5.6, 5.6, 13.6, 5, '#eadcbc'); B(p, 0, 0, 6.4, 6.4, 18.6, 0.7, '#2aa39a'); B(p, 0, 0, 4.4, 4.4, 19.3, 1.2, '#2aa39a'); B(p, 0, 0, 2.4, 2.4, 20.5, 1.2, '#2aa39a'); B(p, 0, 0, 0.5, 0.5, 21.7, 1.3, '#ffd257');
+function tower(g) { const p = group(g, -13.5, 0, Z0 - LEN - 5.5); B(p, 0, 0, 6, 6, 0, 13, '#eadcbc'); B(p, 0, 0, 6.8, 6.8, 13, 0.6, '#f6f0dc'); B(p, 0, 0, 5.6, 5.6, 13.6, 5, '#eadcbc'); B(p, 0, 0, 6.4, 6.4, 18.6, 0.7, '#2aa39a'); B(p, 0, 0, 4.4, 4.4, 19.3, 1.2, '#2aa39a'); B(p, 0, 0, 2.4, 2.4, 20.5, 1.2, '#2aa39a'); B(p, 0, 0, 0.5, 0.5, 21.7, 1.3, '#ffd257');
   for (const [dx, dz] of [[0, 1], [1, 0]]) { const f = group(p, dx * 2.85, 13.9, dz * 2.85); if (dx) f.rotation.y = Math.PI / 2; B(f, 0, 0, 4.4, 0.14, 0, 4.4, '#22304d', { raw: true }); B(f, 0, 0.06, 3.8, 0.14, 0.3, 3.8, '#fffaf0', { raw: true }); B(f, 0, 0.14, 0.3, 0.1, 2.2, 1.5, '#22304d', { raw: true }); B(f, 0.55, 0.14, 1.1, 0.1, 2.05, 0.3, '#22304d', { raw: true }); } }
 function district(g, hazy) { B(g, 0, -40, 400, 400, -1, 1, '#cfc6b4');
-  texBox(g, 0, 10.5, 60, 23, 0, 0.3, tileMat('pave', CT ? '#cfc8b8' : '#efe2c8'), 2, 2);                                   // the foot of the bridge
+  texBox(g, 0, 10.5, 60, 23, 0, 0.3, tileMat('pave', CT ? '#cfc8b8' : mixc('#cfc8b8', '#efe2c8', MOOD)), 2, 2);                                   // the foot of the bridge
   for (let k = 0; k < 4; k++) B(g, 0, 22 + k * 1.2, 60, 1.2, 0.3, 0.45 * (k + 1), '#e6d7b8');              // the first steps up to the bridge
   shops(g, -1); shops(g, 1); tower(g);
-  for (const sd of [-1, 1]) { for (let k = 0; k < 7; k++) { const h = (CT ? 24 : 12) + hash(k, sd + 30) * 7; B(g, sd * (CT ? 29 : 25.5), 4 - k * 11, 15, 10.8, 0, h, (CT ? ['#9a917f', '#aaa08b', '#8d8676', '#b3a994'] : ['#e9c9a0', '#dba98a', '#f0dcb0', '#cfd8c0'])[(k + (sd > 0 ? 2 : 0)) % 4], { raw: CT }); B(g, sd * 25.5, 4 - k * 11, 11, 7, h, 1.6, '#f6f0dc'); for (let j = 0; j < 5; j++) for (let f = 0; f < 3; f++) B(g, sd * (20 + j * 2.4), 9.42 - k * 11, 1.3, 0.12, 3.4 + f * 3, 1.7, '#cfe9f5', { tex: 'win' }); }
-    for (let j = 0; j < (CT ? 0 : 3); j++) for (let f = 0; f < 2; f++) B(g, sd * (10.6 + j * 2.6), Z0 + 3 + 0.02, 1.3, 0.12, 4.4 + f * 2.5, 1.6, '#cfe9f5', { tex: 'win' });
+  for (const sd of [-1, 1]) { for (let k = 0; k < 7; k++) { const h = 24 + hash(k, sd + 30) * 7; B(g, sd * (CT ? 29 : 25.5), 4 - k * 11, 15, 10.8, 0, h, ['#9a917f', '#aaa08b', '#8d8676', '#b3a994'][(k + (sd > 0 ? 2 : 0)) % 4], { raw: true }); if (k === 0 && !CT) for (let j = 0; j < 5; j++) for (let f = 0; f < 8; f++) B(g, sd * (20 + j * 2.4), 9.42, 1.0, 0.12, 3.3 + f * 2.6, 1.3, '#6f8fc0', { raw: true }); }
+    
     }
-  B(g, 0, Z0 - LEN - 5.5, 400, 9, 0, 0.1, '#565b69'); for (const sd of [-1, 1]) for (let k = 0; k < 8; k++) B(g, sd * (38 + k * 13), Z0 - LEN - 20, 12, 12, 0, 12 + hash(k, sd + 50) * 14, ['#58bdb2', '#e9c9a0', '#dba98a'][k % 3]); B(g, 0, Z0 - LEN - 55, 18, 90, 0, 0.1, '#565b69');   // the street that crosses, and Cross Street going on to the east
-  for (let k = 0; k < 12; k++) { const s = k % 2 ? 1 : -1, z = Z0 - LEN - 16 - Math.floor(k / 2) * 13, h = 16 + hash(k, 21) * 22; if (CT) { B(g, s * (15 + hash(k, 2) * 3), z, 11, 11, 0, h + 6, ['#a79c86', '#978d7c', '#b6ab95'][k % 3], { raw: true }); continue; } B(g, s * (15 + hash(k, 2) * 3), z, 11, 11, 0, h, '#58bdb2'); B(g, s * (15 + hash(k, 2) * 3), z, 11.1, 11.1, 2, h - 4, '#bfeee6', { tex: 'win' }); B(g, s * 15.5, z, 7.5, 7.5, h, 3, '#58bdb2'); B(g, s * 15.5, z, 4, 4, h + 3, 2.4, '#3f9d94'); }
-  for (let k = 0; k < (CT ? 0 : 6); k++) tree(g, (k % 2 ? 1 : -1) * 22, Z0 - LEN - 5.5 + (k < 2 ? 0 : 0) + (k - 3) * 0.1, 1.5, k % 2 === 0).position.x += (k - 2.5) * 7;
-  if (hazy && !CT) for (let k = 0; k < 7; k++) { const m = new THREE.Mesh(new THREE.BoxGeometry(30 - k * 2, 5 + k, 10), new THREE.MeshBasicMaterial({ color: '#8d8478', transparent: true, opacity: 0.22, depthWrite: false })); m.position.set(-6 + hash(k, 1) * 8, 6 + k * 3.6, Z0 - 38 - k * 5); g.add(m); } }
+  B(g, 0, Z0 - LEN - 5.5, 400, 9, 0, 0.1, '#565b69'); for (const sd of [-1, 1]) for (let k = 0; k < 8; k++) B(g, sd * (38 + k * 13), Z0 - LEN - 20, 12, 12, 0, 16 + hash(k, sd + 50) * 14, ['#a79c86', '#978d7c', '#b6ab95'][k % 3], { raw: true }); B(g, 0, Z0 - LEN - 55, 18, 90, 0, 0.1, '#565b69');   // the street that crosses, and Cross Street going on to the east
+  for (let k = 0; k < 12; k++) { const s = k % 2 ? 1 : -1, z = Z0 - LEN - 16 - Math.floor(k / 2) * 13, h = 16 + hash(k, 21) * 22; { B(g, s * (15 + hash(k, 2) * 3), z, 11, 11, 0, h + 6, ['#a79c86', '#978d7c', '#b6ab95'][k % 3], { raw: true }); continue; } B(g, s * (15 + hash(k, 2) * 3), z, 11, 11, 0, h, '#58bdb2'); B(g, s * (15 + hash(k, 2) * 3), z, 11.1, 11.1, 2, h - 4, '#bfeee6', { tex: 'win' }); B(g, s * 15.5, z, 7.5, 7.5, h, 3, '#58bdb2'); B(g, s * 15.5, z, 4, 4, h + 3, 2.4, '#3f9d94'); }
+  for (let k = 0; k < (MOOD >= 0.7 ? 6 : 0); k++) tree(g, (k % 2 ? 1 : -1) * 22, Z0 - LEN - 5.5 + (k < 2 ? 0 : 0) + (k - 3) * 0.1, 1.5, k % 2 === 0).position.x += (k - 2.5) * 7;
+  if (hazy && !CT) for (let k = 0; k < 3; k++) { const m = new THREE.Mesh(new THREE.BoxGeometry(30 - k * 2, 5 + k, 10), new THREE.MeshBasicMaterial({ color: '#8d8478', transparent: true, opacity: 0.16, depthWrite: false })); m.position.set(2 + hash(k, 1) * 8, 4 + k * 3, Z0 - 30 - k * 5); g.add(m); } }
 
 // the crossing at the near end of the street, and the post with five waiting lamps beside it
 function crossing(g, z, yellow) { if (yellow) { glowMarks(place(g, 0, z, 18, 3.4, 0.32)); } for (let k = 0; k < 12; k++) B(g, -8.25 + k * 1.5, z, 0.8, 2.6, yellow ? 0.42 : 0.14, 0.04, '#fffaf0', { shadow: false, raw: true }); }
@@ -92,19 +99,20 @@ function shelter(s, g, i, z, colour, friend) { const x = lane(i - 1) - 0.4, p = 
 const walkers = (g, i, ts, seed = 0) => ts.forEach((t, k) => somebody(g, lane(i) + (hash(k, i) - 0.5) * 1.4, zt(t), k * 3 + i * 17 + seed, { turn: k % 2 ? Math.PI : 0, step: 0.14 }));
 const CARS = ['#8b93a6', '#a9a39a', '#77808f', '#b3a79c', '#9aa3ad', '#8a8f86'];
 const STRONG = ['#e9a51c', '#3f78b5', '#59607a', '#e9a51c', '#8a8f86', '#d2553a', '#59607a', '#3f78b5'];
-const cars = (g, i, ts, dir) => ts.forEach((t, k) => (CT && (k * 2 + i) % 7 === 3 ? van(g, lane(i), zt(t), dir) : car(g, lane(i), zt(t), dir, CT ? STRONG[(k * 3 + i * 5) % 8] : CARS[(k + i * 2) % 6])));
+const cars = (g, i, ts, dir) => ts.forEach((t, k) => (OLD && (k * 2 + i) % 7 === 3 ? van(g, lane(i), zt(t), dir) : car(g, lane(i), zt(t), dir, OLD ? STRONG[(k * 3 + i * 5) % 8] : CARS[(k + i * 2) % 6])));
 
 // ---- the six pictures ----
 const FOUR = ['path', 'car', 'car', 'car', 'car', 'path'], MINE = ['path', 'bus', 'car', 'car', 'cycle', 'path'], HERS = ['path', 'bus', 'car', 'cycle', 'trees', 'path'];
-function build() { const hazy = N === 2, SAND = ['#bdb19a', '#c4b8a0', '#c9bda6'], s = newScene(60, { sun: [-26, 46, 24], haze: CT ? 0.0165 : hazy ? 0.0175 : 0.0058, sunColour: CT ? '#ffe2b4' : undefined, skies: CT ? [SAND, SAND, SAND] : hazy ? [['#a7a59e', '#b3ada0', '#b7ab98'], ['#a7a59e', '#b3ada0', '#b7ab98'], ['#a7a59e', '#b3ada0', '#b7ab98']] : undefined, sunPower: hazy ? 2.3 : 3.3 }), g = s.g;
-  Object.assign(s, { eye: [0, 12, 22], at: [0, 2.2, -11], fov: 46, still: true, minAspect: 1.7, bloom: 0.45 }); s.sun.shadow.camera.far = 220; let mouse = null;
+function build() { const hazy = N === 2, SAND = ['#bdb19a', '#c4b8a0', '#c9bda6'], BLUE = ['#3f93e0', '#9fd0f2', '#ffe9c6'], sky = SAND.map((c, i) => mixc(hazy ? ['#a7a59e', '#b3ada0', '#b7ab98'][i] : c, BLUE[i], MOOD)),
+    s = newScene(60, { sun: [-26, 46, 24], haze: CT ? 0.0165 : [0, 0.0095, 0.0125, 0.008, 0.0062, 0.005, 0.0055][N], sunColour: MOOD < 0.5 ? '#ffe2b4' : undefined, skies: [sky, sky, sky], sunPower: hazy ? 2.4 : 2.8 + 0.5 * MOOD }), g = s.g;
+  Object.assign(s, CT ? { eye: [0, 12, 22], at: [0, 2.2, -11], fov: 46 } : { eye: [0, 12, 22], at: [0, 2.6, -11], fov: 48 }, { still: true, minAspect: 1.7, bloom: 0.45 }); s.sun.shadow.camera.far = 220; let mouse = null;
   district(g, hazy);
   const lay = (list) => list.forEach((k, i) => strip(g, i, k));
-  if (N === 1) { lay(FOUR); crossing(g, Z0 - 8); lamps(s, g, 0); cars(g, 1, [0.2, 0.62], 1); cars(g, 2, [0.42, 0.85], 1); cars(g, 3, [0.3, 0.7], -1); cars(g, 4, [0.12, 0.52, 0.9], -1); walkers(g, 0, [0.25, 0.6]); walkers(g, 5, [0.2, 0.45, 0.8]);
+  if (N === 1) { lay(FOUR); crossing(g, Z0 - 8); lamps(s, g, 0); redLight(g, -5.7, Z0 - 10.4); redLight(g, 5.7, Z0 - 10.4); cars(g, 1, [0.2, 0.42, 0.62, 0.84], 1); cars(g, 2, [0.3, 0.52, 0.74, 0.95], 1); cars(g, 3, [0.24, 0.44, 0.7, 0.9], -1); cars(g, 4, [0.18, 0.38, 0.58, 0.8, 0.97], -1); walkers(g, 0, [0.6]); walkers(g, 5, [0.45]);
     family(s, g, -7.4, -5.6, 2.2); for (let i = 0; i < 6; i++) plate(s, String(i + 1), [lane(i), 0.4, Z0 + 2.6], 'num'); plate(s, 'Cross Street is six spaces wide', [0, 0.4, 5.4], 'on'); }
-  if (N === 2) { lay(FOUR); crossing(g, Z0 - 8); lamps(s, g, 5); const jam = CT ? [0.1, 0.21, 0.32, 0.43, 0.54, 0.65, 0.76, 0.87, 0.98] : [0.13, 0.25, 0.37, 0.49, 0.61, 0.73, 0.85, 0.97]; if (CT) { redLight(g, -5.7, Z0 - 10.4); redLight(g, 5.7, Z0 - 10.4); }
-    cars(g, 1, jam, 1); cars(g, 2, jam.filter((t) => (CT ? t < 0.15 || t > 0.5 : t < 0.3 || t > 0.6)), 1); bus(g, lane(2), zt(CT ? 0.32 : 0.44), 1); cars(g, 3, jam, -1); cars(g, 4, jam.map((t) => t - 0.03), -1); walkers(g, 0, [0.5]); walkers(g, 5, [0.3]);
-    family(s, g, -7.4, -5.6, 2.2); crowds(s, g, [9, 0, 0, 2]); plate(s, 'The number 7 bus is stuck', [lane(2), 4.6, zt(CT ? 0.32 : 0.44)], 'num'); }
+  if (N === 2) { lay(FOUR); crossing(g, Z0 - 8); lamps(s, g, 5); const jam = [0.1, 0.21, 0.32, 0.43, 0.54, 0.65, 0.76, 0.87, 0.98]; { redLight(g, -5.7, Z0 - 10.4); redLight(g, 5.7, Z0 - 10.4); }
+    cars(g, 1, jam, 1); cars(g, 2, jam.filter((t) => t < 0.15 || t > 0.5), 1); bus(g, lane(2), zt(0.32), 1); cars(g, 3, jam, -1); cars(g, 4, jam.map((t) => t - 0.03), -1); walkers(g, 0, [0.5]); walkers(g, 5, [0.3]);
+    family(s, g, -7.4, -5.6, 2.2); crowds(s, g, [9, 0, 0, 2]); plate(s, 'The number 7 bus is stuck', [lane(2), 4.6, zt(0.32)], 'num'); }
   if (N === 3) { ['path', 'bare', 'car', 'car', 'bare', 'path'].forEach((k, i) => strip(g, i, k)); for (const i of [1, 4]) glowMarks(place(g, lane(i), Z0 - LEN / 2, 2.7, LEN - 0.6, 0.08));
     const d = group(g, lane(1) + 0.4, 2.2, Z0 - 9); d.rotation.set(-0.06, 0.1, 0.04); B(d, 0, 0, 2.9, 13, 0, 0.16, '#cf5a3f'); for (const sx of [-1, 1]) B(d, sx * 1.36, 0, 0.14, 13, 0.16, 0.02, '#f6f0dc', { raw: true }); decal(d, 'BUS', 0, 4.4, 2.7, 2.8, '#ffffff', 0.2); B(d, 0, -7.2, 2.9, 1.6, -0.3, 1.6, '#cf5a3f'); B(d, 0, -7.2, 3.0, 0.5, 0.3, 0.5, '#f6f0dc');
     mouse = [lane(1) + 1.1, 2.6, Z0 - 4.6];
