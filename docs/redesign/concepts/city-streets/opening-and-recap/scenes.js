@@ -1,6 +1,6 @@
 // City Streets, the opening and the closing: posed still pictures for the wireframes. This is not a playable part: there is no game logic here.
 // The town is the shared district (../district/). This file adds only the camera, the bus, the family, the traffic, the people and the things the child clicks.
-// ?s=1 to ?s=7 are the opening, in car town (better: 0). ?s=r1 to ?s=r5 are the closing, in the improved district (better: 1), in evening light.
+// ?s=1 to ?s=7 are the opening, in car town (better: 0). ?s=r1 to ?s=r3 are the closing, in the improved district (better: 1), in evening light.
 // East is +x and south is +z. The crossroads is at (0, 0), the clock tower at (-6, -6), the bridge at x = -67 to -53, and the wide stretch of Cross Street
 // runs from x = -57 to -9 with four lanes at z = -4.5, -1.5 (eastbound) and 1.5, 4.5 (westbound). Every word in a picture is a placeholder.
 import { B, blk, group, fig, frame, FAMILY, SHIRTS, SKIN, HAIR, THREE } from '../../level-kit/blocks.js';
@@ -96,6 +96,8 @@ function family(b, { heads = [0, 0, 0], arms = [['down', 'down'], ['down', 'down
   return [[1, -0.74], [0, 0], [2, 0.74]].map(([i, z], n) => fig(b, back ? 4.2 : 3.35, 2.83, z, { ...FAMILY[i], k: FAMILY[i].k * (i ? 0.9 : 1.05), sit: true, turn: back ? -PI / 2 : PI / 2, head: heads[n], arms: arms[n], sad })); }
 // where the camera is on the top deck: back is how far behind the family, up is how far above the deck floor, side is to the right of the bus
 const seat = (b, back = 5.5, up = 2.85, side = 0) => { const v = new THREE.Vector3(3.35 - back, 2.75 + up, side); b.updateMatrixWorld(true); b.localToWorld(v); return [v.x, v.y, v.z]; };
+// leaves out of one picture a lamp, a traffic-light post or the noticeboard of the district that would stand in front of the thing the child acts on
+const hideAt = (x, z, r = 0.9) => town.group.children.forEach((m) => { if (m.isGroup && Math.hypot(m.position.x - x, m.position.z - z) < r && m.position.y < 0.4) m.visible = false; });
 const lights = (c) => town.signals.forEach((q) => q.set(c));
 
 // ---- things that the child clicks ---------------------------------------------------------------------------------------------------------
@@ -120,7 +122,8 @@ function signalBox(x, z, inside, o = {}) { const p = group(g, x, 0.25, z); p.sca
   B(p, 0, 0.84, 4.5, 0.06, 1.1, 3.8, PAPER);
   if (inside) card(p, inside, 0, 1.3, 0.9, 3.7, 0, true); else glowMarks(frame(p, 0, 1.3, 0.9, 3.9, 3.4, true, { fill: 0.92, t: 0.16 }));
   if (o.ask) for (const [a, y, w, h] of [[0, 3.6, 1.3, 0.34], [0.48, 3.0, 0.34, 0.6], [0.16, 2.7, 0.98, 0.34], [-0.16, 2.2, 0.34, 0.5], [-0.16, 1.62, 0.34, 0.34]]) blk(p, a, 0.98, w, 0.06, y, h, INK, { shadow: false, mat: GL(INK) });
-  B(p, 0, 0, 0.36, 0.36, 6.7, 0.5, '#3a4258'); B(p, 0, 0, 1.5, 1.0, 7.2, 3.5, INK); ['red', 'amber', 'green'].forEach((n, i) => { const on = n === o.lamp, c = ['#ff3b30', '#ffb020', '#3ddc5a'][i]; blk(p, 0, 0.52, on ? 1.0 : 0.8, 0.06, 9.6 - i * 1.08 - (on ? 0.1 : 0), on ? 1.0 : 0.8, c, { shadow: false, mat: GL(on ? hot(c, 2.4) : '#4a4f5c') }); });
+  if (o.cards) { B(p, 4.25, 0, 2.9, 1.2, 0, 7.0, '#8d95a8'); o.cards.forEach((id, i) => card(p, id, 4.25, 4.72 - i * 2.26, 0.63, 2.36)); }
+  B(p, 0, 0, 0.36, 0.36, 6.7, 0.3, '#3a4258'); B(p, 0, 0, 1.2, 0.9, 7.0, 2.6, INK); ['red', 'amber', 'green'].forEach((n, i) => { const on = n === o.lamp, c = ['#ff3b30', '#ffb020', '#3ddc5a'][i]; blk(p, 0, 0.47, on ? 0.78 : 0.6, 0.06, 8.75 - i * 0.8 - (on ? 0.09 : 0), on ? 0.78 : 0.6, c, { shadow: false, mat: GL(on ? hot(c, 2.4) : '#4a4f5c') }); });
   return p; }
 // The new gateway on the bridge: three hoops over the road, one behind another. lit: how many are lit, the one nearest the town first. sign: the child's goal stands
 // on the hoop nearest Eco Town and faces west. barrier: null for none, false for down, true for lifted
@@ -149,41 +152,38 @@ const POSE = {
     packed(); lights('red'); crowd(3, -8.2, 4.2, PI); [[-44, -7.6, 1.2, 0], [-38, 7.6, -1.6, 1], [-31, -7.7, 1.9, 2], [-26, 7.5, 1.5, 3], [-49, 7.7, 1.2, 4], [-53.5, -9.5, 1.4, 5], [-54, 9.6, 1.8, 6]].forEach(([x, z, t, i]) => person(g, x, z, t, i + 2, { sad: true }));
     plate(s, 'Shops', [-36, 5.4, -8.6]); plate(s, 'Cross Street', [-30, 0.4, 0]); },
   // 2. The bus is stuck: a direction board shows the six places as six yellow markers, and the mouse is on the school
-  2() { const b = bus(-38, -1.5, 0); family(b, { heads: [0.7, -0.35, -0.9], arms: [['down', 'down'], ['down', 'up'], ['down', 'down']] }); const e = seat(b, 5.5, 2.85, -1.0); look(e, [-21, e[1] + 0.95, 0.55], 54);
+  2() { const b = bus(-38, -1.5, 0); family(b, { heads: [0.7, -0.35, -0.9], arms: [['down', 'down'], ['down', 'up'], ['down', 'down']] }); const e = seat(b, 5.5, 2.85, -1.0); look(e, [-21, e[1] + 1.75, 0.55], 54);
     packed([-45, -31]); lights('red'); mapBoard(-21, 3.85, 11.3, 8.6, 6.0, 'school');
     [[-30, -7.6, 1.2, 0], [-27, -7.8, -1.2, 1], [-24.5, -7.5, 2.2, 2], [-33, 7.6, -1.6, 3], [-29, 7.7, 1.7, 4]].forEach(([x, z, t, i]) => person(g, x, z, t, i + 1, { sad: true })); },
   // 3. The child looks at the school: children and a grown-up wait at the school gate while the cars go past the zebra crossing. The next marker stands over the hospital
-  3() { const b = bus(-11.5, -23, 0); family(b, { heads: [0.3, 0.5, 0.6], arms: [['down', 'down'], ['down', 'up'], ['down', 'down']] }); const e = seat(b, 4.6, 2.85, 4.0); look(e, [10, 4.5, -25], 54, [8, -26], [-55, 62, 6]);
+  3() { const b = bus(-10, -23, 0); family(b, { heads: [0.3, 0.5, 0.6], arms: [['down', 'down'], ['down', 'up'], ['down', 'down']] }); const e = seat(b, 4.6, 2.85, 4.0); look(e, [10, 4.5, -25], 46, [8, -26], [-55, 62, 6]);
     car(-1.5, -16, PI / 2, 1, { fast: true }); car(-1.5, -6, PI / 2, 3); car(1.5, -29.5, -PI / 2, 2, { fast: true }); car(1.5, -39, -PI / 2, 5, { fast: true }); car(-1.5, -34, PI / 2, 6, { fast: true }); lights('green');
-    [[3.9, -23.0, 0], [4.7, -23.9, 1], [3.8, -24.8, 2], [4.8, -25.7, 3], [3.9, -26.6, 0]].forEach(([x, z, i], n) => kid(g, x, z, -PI / 2, i + n, { y: 0.26, sad: true, head: n % 2 ? 0.7 : -0.5 })); person(g, 5.6, -24.6, -PI / 2, 5, { y: 0.26, sad: true, head: 0.5, arms: ['up', 'down'] });
-    
-    marker(34.5, 19.8, -45, 'hospital', 4.6, true); plate(s, 'School', [20, 11.4, -25]); },
+    [[3.9, -22.6, 0], [4.8, -23.6, 1], [3.8, -24.6, 2], [4.9, -25.6, 3], [3.9, -26.6, 0]].forEach(([x, z, i], n) => kid(g, x, z, -PI / 2, i + n, { y: 0.26, k: 1.0, sad: true, head: n % 2 ? 0.7 : -0.5 })); person(g, 5.9, -24.4, -PI / 2, 5, { y: 0.26, k: 1.3, sad: true, head: 0.5, arms: ['up', 'down'] });
+    // a bell tower for the school, added here as a prop until the shared district has one
+    { const x = 9.0, z = -18.6; B(g, x, z, 3.2, 3.2, 0.2, 9.6, '#c9603f', { tex: 'brick' }); B(g, x, z, 3.8, 3.8, 9.8, 0.5, '#f3e3c6'); for (const a of [-1.3, 1.3]) for (const c of [-1.3, 1.3]) B(g, x + a, z + c, 0.5, 0.5, 10.3, 2.2, '#f3e3c6'); B(g, x, z, 1.2, 1.2, 10.8, 1.2, '#ffd257'); B(g, x, z, 4.0, 4.0, 12.5, 0.6, '#d26a45'); B(g, x, z, 2.8, 2.8, 13.1, 0.6, '#b9553a'); B(g, x, z, 1.4, 1.4, 13.7, 0.6, '#d26a45'); B(g, x - 1.62, z, 0.08, 1.2, 0.2, 2.4, '#3f78b5'); }
+    [[14, -17.2, 0.4, 0], [16.5, -16.6, -0.8, 1], [19, -17.4, 2.4, 2]].forEach(([x, z, t, i]) => kid(g, x, z, t, i, { y: 0.26, arms: ['up', 'up'] }));
+    marker(34.5, 19.3, -45, 'hospital', 4.6, true); plate(s, 'School', [20, 11.4, -25]); },
   // 4. Florence offers to help: the signal box has one large empty yellow frame, the lamp is red, and everybody waits
-  4() { const b = bus(-27, -1.5, 0); family(b, { heads: [-0.6, -0.5, -0.9], arms: [['down', 'down'], ['down', 'up'], ['down', 'down']] }); const e = seat(b, 5.5, 2.85, 0.3); look(e, [-11, e[1] + 3.2, 5.4], 60);
-    packed([-34, -20]); lights('red'); signalBox(-13, 7.9, null, { lamp: 'red', k: 1.6 }); crowd(4, -8.4, 3.9, PI); },
+  4() { const b = bus(-27, -1.5, 0); family(b, { heads: [-0.7, -0.6, -0.9], arms: [['down', 'down'], ['down', 'up'], ['down', 'down']] }); const e = seat(b, 5.5, 2.85, -1.6); look(e, [e[0] + 16.2, e[1] + 1.05, e[2] + 11.75], 46);
+    packed([-34, -20]); lights('red'); hideAt(-18, 6.5); hideAt(-6, 6.6); signalBox(-13, 7.9, null, { lamp: 'red', k: 1.6 }); crowd(4, -6.4, 3.9, PI); },
   // 5. The first goal, cars go faster: seen from the crossing. The lamp is green, cars pour through, the crowd at the crossing has grown, and the bus still waits
   5() { const b = bus(-14.5, -1.5, 0); family(b, { heads: [0.3, 0, -0.4], arms: [['down', 'down'], ['ears', 'ears'], ['down', 'down']], sad: true }); look([4.5, 5.2, -2.5], [-14.6, 5.2, 3.35], 50, [-10, 0]);
-    lights('green'); signalBox(-16, 8.2, 'cars', { lamp: 'green' }); crowd(10, -8.7, 3.8, PI, { seed: 2 });
+    lights('green'); for (const [x, z] of [[-3.5, 3.6], [3.5, -3.6], [3.6, 3.5], [-3.6, -3.5], [-6, 6.6]]) hideAt(x, z); signalBox(-16, 8.2, 'cars', { lamp: 'green' }); crowd(10, -8.7, 3.8, PI, { seed: 2 });
     car(-3, -1.5, 0, 2, { fast: true }); row(-4.5, 0, -47, -22, { step: 8.4, fast: true, seed: 1 }); row(1.5, PI, -46, -12, { step: 8.6, fast: true, seed: 4 }); row(4.5, PI, -44, -14, { step: 9, fast: true, seed: 6 });
     row(-1.5, 0, -48, -25, { seed: 5 }); col(-1.5, PI / 2, 8, 24); col(1.5, -PI / 2, -24, -8); },
   // 6. A second goal, the bus arrives on time: seen from beyond the crossroads. The bus drives through towards us, the family cheers, and the cars wait
-  6() { const b = bus(1.6, -1.5, 0); family(b, { heads: [0.2, 0, -0.2], arms: [['up', 'up'], ['up', 'up'], ['up', 'up']] }); look([17.5, 3.5, 3.4], [2.2, 4.7, -1.9], 46, [0, 0]);
-    lights('red'); signalBox(-13, 9.6, 'bus', { lamp: 'green' }); for (const q of [-0.6, 0.6]) blk(g, -6.4, -1.5 + q, 5, 0.12, 2.2, 0.12, '#fff', { shadow: false, mat: soft('#ffffff', 0.7) });
+  6() { const b = bus(1.6, -1.5, 0); family(b, { heads: [0.2, 0, -0.2], arms: [['up', 'up'], ['up', 'up'], ['up', 'up']] }); look([16, 3.6, 6.5], [-3.8, 7.9, 3.7], 56, [0, 0]);
+    lights('red'); for (const [x, z] of [[-3.5, 3.6], [3.5, -3.6], [3.6, 3.5], [-3.6, -3.5], [-6, 6.6]]) hideAt(x, z); signalBox(-6, 12, 'bus', { lamp: 'green', k: 1.6 }); for (const q of [-0.6, 0.6]) blk(g, -6.4, -1.5 + q, 5, 0.12, 2.2, 0.12, '#fff', { shadow: false, mat: soft('#ffffff', 0.7) });
     col(-1.5, PI / 2, 6.4, 24, { seed: 1 }); col(1.5, -PI / 2, -24, -6.6); car(8.4, 1.5, PI, 3, { puff: false }); row(-1.5, 0, -40, -12, { seed: 2 }); row(-4.5, 0, -40, -14, { seed: 5 }); row(1.5, PI, -40, -12, { seed: 1 }); row(4.5, PI, -40, -14, { seed: 3 });
     crowd(4, -8.4, 3.9, PI); [[6.4, -5.2, 0.6, 1], [7.6, -5.6, 0.3, 4]].forEach(([x, z, t, i]) => person(g, x, z, t, i, { arms: ['up', 'down'] })); },
-  // 7. Florence asks which goal is right for everyone: the frame is empty again with a question mark, and the family holds up the three goal cards
-  7() { const b = bus(-27, -1.5, 0); family(b, { heads: [0.6, 0, -0.6], arms: [['up', 'up'], ['up', 'up'], ['up', 'up']] }); const e = seat(b, 4.0, 2.7, 0.3); look(e, [-11, e[1] + 3.5, 5.4], 60);
-    packed([-34, -20]); lights('red'); signalBox(-13, 7.9, null, { lamp: 'red', ask: true, k: 1.6 }); crowd(4, -8.4, 3.9, PI);
-    ['cars', 'bus', 'cross'].forEach((id, i) => card(b, id, 3.3, 4.98, -1.06 + i * 1.06, 1.0, -PI / 2)); },
+  // 7. Florence asks which goal is right for everyone: the frame is empty again with a question mark, and the three goal cards stand in a column beside it
+  7() { const b = bus(-27, -1.5, 0); family(b, { heads: [-0.9, 0.5, -0.6], arms: [['down', 'down'], ['down', 'up'], ['down', 'down']] }); const e = seat(b, 5.0, 2.85, -1.6); look(e, [e[0] + 15.6, e[1] + 1.05, e[2] + 12.6], 46);
+    packed([-34, -20]); lights('red'); hideAt(-18, 6.5); hideAt(-6, 6.6); signalBox(-13, 7.9, null, { lamp: 'red', ask: true, k: 1.6, cards: ['cars', 'bus', 'cross'] }); crowd(4, -6.4, 3.9, PI); },
   // r1. The ride home: seen from in front of the bus. The family waves, and behind them is the same street with trees, people on foot and the clock tower at six o'clock
-  r1() { const b = bus(-29, 4.5, PI, { sign: 'Eco Town' }); family(b, { heads: [0.3, 0, -0.3], arms: [['up', 'down'], ['up', 'up'], ['down', 'up']] }); look([-39.2, 4.7, 5.3], [-30, 5.9, 2.7], 44, [-24, 0]);
+  r1() { const b = bus(-29, 4.5, PI, { sign: 'Eco Town' }); family(b, { heads: [0.3, 0, -0.3], arms: [['up', 'down'], ['up', 'up'], ['down', 'up']] }); look([-39.2, 4.7, 5.3], [-30, 6.35, 2.7], 50, [-24, 0]);
     evening({ clear: [-38, 7.5, 3] }); bus(-19, -4.5, 0, { riders: [[0, -0.6, 1], [1, 0.6, 3], [2, -0.6, 4]] }); },
-  // r2. The first question: the family has turned round on the front benches and each holds up a picture card. The three hoops of the bridge ahead are dark
-  r2() { quiz(-33, ['goal', 'car1', 'road'], 0, 0, 0.25); },
-  // r3. The third question: the child picks the fastest car and gets a hint. Two hoops are lit, and the bridge is nearer
-  r3() { quiz(-40.5, ['people', 'florence', 'car2'], 2, 2, -0.3); },
-  // r4. The child chooses the district's own goal: the Goal board at the foot of the bridge has three places, and the family stands beside it and shows the six pictures
-  r4() { look([-61.8, 2.7, 10.4], [-51.9, 4.1, 11.1], 50, [-50, 8]); evening({ clear: [-52, 9, 7] }); gateway(3, null, null); bus(-41, 4.5, PI, { sign: 'Eco Town' });
+  // r2. The child chooses the district's own goals: the Goal board at the foot of the bridge has three places, and the family stands beside it. Each goal lights one hoop of the bridge
+  r2() { look([-61.8, 2.7, 10.4], [-51.9, 4.1, 11.1], 50, [-50, 8]); evening({ clear: [-52, 9, 7] }); gateway(2, null, null); bus(-41, 4.5, PI, { sign: 'Eco Town' });
     const p = group(g, -51.95, 0.25, 11.5); p.rotation.y = -PI / 2; p.scale.setScalar(0.75); B(p, 0, 0, 8.6, 1.4, 0, 0.4, '#8d95a8'); B(p, 0, 0, 8, 1.0, 0.4, 8.6, '#2b3a55'); B(p, 0, 0, 8.4, 1.2, 9.0, 0.3, TEAL);
     board(p, 0, 8.05, 0.52, 7.4, 0.85, 0, (k, W, H) => { R(k, 0, 0, W, H, '#2b3a55'); T(k, 'Goal', 50, H * 0.82, 10, '#fff'); });
     B(p, 0, 0.5, 7.5, 0.06, 5.65, 2.35, PAPER); card(p, 'safe', -2.45, 5.75, 0.56, 2.3, 0, true); card(p, 'air', 0, 5.75, 0.56, 2.3, 0, true); glowMarks(frame(p, 2.45, 5.75, 0.56, 2.3, 2.12, true, { fill: 0.92, t: 0.14 }));
@@ -191,18 +191,12 @@ const POSE = {
       else { if (id === 'hospital') glowMarks(frame(p, x, y - 0.12, 0.51, 2.24, 1.94, true, { fill: 0.95, t: 0.13 })); board(p, x, y, 0.57, 2.0, 1.7, 0, cardDraw(id)); } });
     fig(g, -53.0, 0.25, 7.6, { ...FAMILY[0], k: 1.15, pack: '#ffd257', turn: -1.0, head: -0.4, arms: ['down', 'up'] }); fig(g, -54.1, 0.25, 6.6, { ...FAMILY[1], k: FAMILY[1].k * 0.95, turn: -1.3, head: 0.4, arms: ['down', 'down'] });
     fig(g, -53.0, 0.25, 15.3, { ...FAMILY[2], k: FAMILY[2].k * 0.95, turn: -2.0, head: 0.3, arms: ['up', 'down'] }); },
-  // r5. The goal goes on the bridge and the district opens: seen from the Eco Town side. The hoops are lit, the barrier has lifted, the family's bus comes through
+  // r3. The goals go on the bridge and the district opens: seen from the Eco Town side. The hoops are lit, the barrier has lifted, the family's bus comes through
   // towards us and a green bus from Eco Town drives in. Through the hoops are Cross Street and the clock tower
-  r5() { const b = bus(-75, 1.5, PI, { sign: 'Eco Town' }); family(b, { heads: [0.2, 0, -0.5], arms: [['up', 'up'], ['up', 'up'], ['up', 'up']] }); look([-86.5, 4.2, -4.8], [-66, 8.7, 0.3], 54, [-62, 0]);
+  r3() { const b = bus(-75, 1.5, PI, { sign: 'Eco Town' }); family(b, { heads: [0.2, 0, -0.5], arms: [['up', 'up'], ['up', 'up'], ['up', 'up']] }); look([-86.5, 4.2, -4.8], [-66, 8.7, 0.3], 54, [-62, 0]);
     evening({ cars: false }); gateway(3, ['safe', 'air', 'hospital'], true); bus(-57.5, -1.5, 0, { colour: '#2e9b5a', sign: 'City Streets', riders: [[0, -0.6, 1], [0, 0.6, 3], [1, 0.6, 5], [2, -0.6, 2], [3, 0.6, 4]] });
     [[-72, -5.6, -2.2, 3], [-70.5, -6.2, -2.0, 6], [-73.6, -6.0, -2.4, 8]].forEach(([x, z, t, i]) => (i % 3 === 2 ? kid : person)(g, x, z, t, i, { y: 0.05, arms: ['up', 'up'] })); },
 };
-// two of the three questions: the family sits facing backwards and each holds one picture card. pick is the card the mouse is on, lit is how many hoops are lit
-function quiz(x, ids, pick, lit, side) { const b = bus(x, 1.5, PI, { facing: true, sign: 'Eco Town' });
-  family(b, { back: true, heads: pick === 0 ? [0, 0.5, 0.6] : [-0.6, -0.5, 0], arms: [['fwd', 'fwd'], ['up', 'up'], ['fwd', 'fwd']] }); const v = new THREE.Vector3(-0.75, 4.78, side); b.updateMatrixWorld(true); b.localToWorld(v); look([v.x, v.y, v.z], [v.x - 10, v.y + 0.26, 1.5 + (v.z - 1.5) * 0.4], 42, [x - 12, 0]);
-  evening({ cars: false }); gateway(lit, null, false);
-  ids.forEach((id, i) => { const z = -0.8 + i * 0.8, on = i === pick, mid = i === 1, y = (mid ? 4.5 : 3.42) + (on ? 0.1 : 0), w = 0.74, c = card(b, id, mid ? 4.0 : 3.6, y, z, w, -PI / 2, on); if (on) { glowMarks(frame(b, (mid ? 4.0 : 3.6) + 0.04, y - 0.07, z, w + 0.16, w * 0.92 + 0.14, false, { fill: 0.95, t: 0.06, d: 0.05 })); c.rotation.z = lit ? 0.09 : 0; } }); }
-
 async function go() { try { const im = new Image(); im.src = '../../../animation/florence-sprite.webp'; await im.decode(); floImg = im; } catch (e) { floImg = null; }
   try { await document.fonts.load('800 20px Nunito'); } catch (e) { /* the pictures still draw with the next font in the list */ }
   s.eye = [0, 5, 0]; (POSE[S] || POSE[1])(); setScene(s); start(); let n = 0; const tick = () => { if (++n > 8) window.ready = true; else requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
