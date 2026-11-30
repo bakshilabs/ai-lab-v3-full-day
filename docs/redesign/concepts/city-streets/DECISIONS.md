@@ -34,3 +34,7 @@ The seven agents' scenes disagreed about two positions. The owner said "you deci
 - The park, with its pond and bandstand, is south-west of the crossroads, south of the southern shops, with the park road and park gate between them.
 
 The town map in `map/index.html` is the one layout for every part. A shared district built from it is in `district/` (in progress); every part uses it when the game is built, and no part builds its own town.
+
+## Improving the storyboard before building (owner, 30 Nov 2026)
+
+The owner agreed to this order: the shared district first, then the opening part improved as a sample, then the other parts. Every improved screen is shown to the owner beside the screen it replaces ("show before and after"). The pictures as they stood before the improvement round are those of commit `8255c67`.
