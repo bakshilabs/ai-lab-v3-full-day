@@ -22,25 +22,25 @@ const press = (t) => p.getByRole('button', { name: t, exact: true }).click({ tim
 const seen = (name) => p.waitForFunction((name) => window.td.seen.includes(name), name, { timeout: LONG });
 try {
   await p.goto(`http://localhost:${PORT}/concepts/city-streets/traffic-detective/index.html?fx=on&speed=${SPEED}${GO ? `&go=${GO}` : ''}`); await p.waitForFunction(() => window.td && window.td.want, null, { timeout: LONG });
-  // what the sample child does in each journey: the words that Florence says at each moment worth a picture, and the photograph and the pin that are chosen
+  // what the sample child does in each journey: the button that starts it, the name of each step that needs a click in the picture, moments in between worth a picture, and the photograph that gets the pin
   const PLAY = {
-    driver: { beats: ['stuck', 'still-stuck', 'nearly-there'], photo: 1, pin: 'queue' },
-    walker: { beats: ['kerb', 'island'], mid: [['walker-waiting', 'waiting', 5200], ['walker-green', 'green-figure', 500]], photo: 0, pin: 'crossing' },
-    nurse: { beats: ['leaving-home', 'second-street', 'third-street'], photo: 1, pin: 'far' },
-    bus: { beats: ['bus-in-queue', 'twenty-counted', 'four-left-behind'], mid: [['bus-counting', 'counting', 4200]], photo: 1, pin: 'full' },
-    van: { beats: ['bay-taken', 'still-taken'], mid: [['van-turning', 'turning-round', 9000]], photo: 0, pin: 'bay' },
+    driver: { go: 'Go with the driver', beats: ['queue-from-behind', 'face-in-the-queue', 'nearly-at-the-cable'], photo: 1 },
+    walker: { go: 'Go with them', beats: ['kerb', 'island'], mid: [['walker-waiting', 'waiting', 5200], ['walker-green', 'green-figure', 500]], photo: 0 },
+    nurse: { go: 'Go with the nurse', beats: ['first-street', 'second-street', 'third-street'], photo: 1 },
+    bus: { go: 'Go with the bus rider', beats: ['bus-in-queue', 'twenty-counted', 'four-left-behind'], mid: [['bus-counting', 'counting', 4200]], photo: 1 },
+    van: { go: 'Go with the van driver', beats: ['loading-place-full', 'still-full'], mid: [['van-turning', 'turning-round', 6000]], photo: 0 },
   };
   const ids = GO && PLAY[GO] ? [GO] : GO === 'count' ? [] : Object.keys(PLAY);
-  if (!GO) await shot('board-florence-counted-cars', 2500);
-  for (const id of ids) { const J = PLAY[id];
-    if (!GO) { await want('person'); await shot(`choose-${id}`, 1800); const q = await at(await p.evaluate((id) => window.td.person(id), id)); await p.mouse.move(q[0], q[1]); await p.waitForTimeout(150); await p.mouse.click(q[0], q[1]); }
-    await shot(`${id}-face`, 500);
-    for (const [k, name] of J.beats.entries()) { await want('tap'); await shot(`${id}-${name}`, 1200); await tapMark(); for (const [words, mname, ms] of (J.mid || [])) if (k === 0) { await seen(words); await shot(`${id}-${mname}`, ms); } }
-    await want('button'); await shot(`${id}-end`, 900); await press('See the photographs'); await want('photo'); await shot(`${id}-photographs`, 1500);
-    await p.click(`#over .photo[data-photo="${J.photo}"]`); await p.click(`.pinb[data-kind="${J.pin}"]`); await shot(`${id}-pin-chosen`, 500); await press('Put the pin in'); await shot(`${id}-pin-in`, 1100); }
+  for (const [n0, id] of ids.entries()) { const J = PLAY[id];
+    if (!GO) { await want('person'); await shot(n0 ? `choose-after-${ids[n0 - 1]}` : 'board-florence-counted-cars', 2500); const q = await at(await p.evaluate((id) => window.td.person(id), id)); await p.mouse.move(q[0], q[1]); await p.waitForTimeout(150); await p.mouse.click(q[0], q[1]); }
+    await want('button'); await shot(`${id}-meet`, 1500); await press(J.go);
+    for (const [k, name] of J.beats.entries()) { await want('tap'); await shot(`${id}-${name}`, 1500); await tapMark(); for (const [words, mname, ms] of (J.mid || [])) if (k === 0) { await seen(words); await shot(`${id}-${mname}`, ms); } }
+    await want('button'); await shot(`${id}-end`, 900); await press('See the photographs'); await want('photo'); await p.waitForTimeout(800); await p.click(`#over .photo[data-photo="${J.photo}"]`); await shot(`${id}-photograph-chosen`, 600); await press('Put my pin here'); await shot(`${id}-pin-in`, 1200); }
   if (GO && PLAY[GO]) await done(errors ? 1 : 0);
   await want('word'); await shot('count-five-pins-in', 2600);
-  for (const w of ['cars', 'vehicles', 'people']) { await press(w); await shot(`count-${w}`, 1200); }
+  for (const w of ['cars', 'vehicles', 'people']) { await press(w); if (w !== 'cars') await shot(`count-${w}-filling`, w === 'people' ? 2600 : 1300); await want('word'); await shot(`count-${w}`, 900); }
   await press('Go on'); await shot('end', 2500);
+  // this part reads nothing from the record of the game and writes nothing, and this line shows it
+  console.log('RECORD citystreets.v1 =', await p.evaluate(() => { try { return localStorage.getItem('citystreets.v1'); } catch (e) { return 'cannot be read'; } }));
 } catch (e) { console.log('FAILED', e.message.split('\n')[0]); await done(1); }
 await done(errors ? 1 : 0);
