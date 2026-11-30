@@ -92,7 +92,7 @@ function shop(x, side, w, i) { const wall = ['#f3d9a4', '#f2b8a0', '#bfe0c8', '#
   B(g, x, z, w - 0.3, 8, 0.12, h, wall); B(g, x, z, w - 1.2, 7, h + 0.12, 0.5, wall); B(g, x, z, w - 2.4, 5.6, h + 0.62, 0.4, aw);
   texBox(g, x, z + f * 4.01, w - 1.5, 0.06, 0.6, 1.7, tileMat('pane', '#bfe3f2'), 1.6, 1.7); B(g, x, z + f * 4.7, w - 0.6, 1.4, 2.55, 0.22, aw, { tex: 'stripe' }); B(g, x, z + f * 4.02, w - 1.4, 0.08, 2.85, 0.6, PAPER);
   if (i % 2) { B(g, x - w / 2 + 1.3, z + f * 5.2, 1.2, 0.8, 0.12, 0.7, '#a9743f'); for (let q = 0; q < 3; q++) B(g, x - w / 2 + 0.95 + q * 0.35, z + f * 5.2, 0.28, 0.5, 0.82, 0.25, ['#e0503a', '#e9ad1c', '#58b24a'][q]); } }
-function lamp(x, z) { B(g, x, z, 0.2, 0.2, 0.12, 4.6, '#3a4258'); B(g, x, z - Math.sign(z) * 0.5, 0.2, 1.2, 4.6, 0.16, '#3a4258'); const c = EVE ? hot('#ffd9a0', 2.6) : '#e8e2d0'; blk(g, x, z - Math.sign(z) * 1.0, 0.5, 0.5, 4.3, 0.3, '#fff', { shadow: false, mat: GL(c) }); }
+function lamp(x, z) { B(g, x, z, 0.2, 0.2, 0.12, 4.6, '#3a4258'); B(g, x, z - Math.sign(z) * 0.5, 0.2, 1.2, 4.6, 0.16, '#3a4258'); const c = EVE ? hot('#ffd9a0', 1.7) : '#e8e2d0'; if (S === 'r4' && x === 9 && z < 0) return; blk(g, x, z - Math.sign(z) * 1.0, 0.5, 0.5, 4.3, 0.3, '#fff', { shadow: false, mat: GL(c) }); }
 // traffic lights: lit says which lamp is on (0 is the top one, 2 is the bottom one). It faces west, towards the bus
 function lights(x, z, lit, ry = 0) { const p = group(g, x, 0.12, z); p.rotation.y = ry; B(p, 0, 0, 0.22, 0.22, 0, 3.6, '#3a4258'); B(p, 0, 0, 0.7, 0.7, 3.6, 2.0, '#2a2f3c'); ['#ff5a4a', '#ffb53a', '#59e06a'].forEach((c, i) => { const on = i === lit; blk(p, -0.37, 0, 0.06, on ? 0.56 : 0.4, 5.02 - i * 0.62 - (on ? 0.08 : 0), on ? 0.56 : 0.4, c, { shadow: false, mat: GL(on ? hot(c, 2.4) : '#4a4f5c') }); }); }
 function glass(x, z, w, h, c, i) { const m = tileMat('win', c); texBox(g, x, z, w, w, 0.12, h, m, 2, 2); texBox(g, x, z, w - 1.6, w - 1.6, h + 0.12, 2.4, m, 2, 2); texBox(g, x, z, w - 3.4, w - 3.4, h + 2.52, 2.2, m, 2, 2); B(g, x, z, w + 0.2, w + 0.2, 0.12, 0.8, '#e8ecef');
@@ -141,12 +141,12 @@ function district() {
 let ARCH = 0, BARRIER = null;
 function bridge() { const top = 5;
   B(g, -19, 0, 26, 14, top - 0.8, 0.8, '#d9d2c2'); B(g, -19, 0, 26, 9, top, 0.05, ROAD, NOSH); for (const sd of [-1, 1]) { texBox(g, -19, sd * 5.75, 26, 2.5, top, 0.12, PAVE, 1.6, 1.6); B(g, -19, sd * 6.85, 26, 0.3, top, 1.1, '#f1e3c4'); } for (const x of [-27, -11]) B(g, x, 0, 3, 12, -2, top + 1.2, '#c9c0ac');
-  for (const [cx, dirn] of [[0, 1], [-38, -1]]) { const len = Math.hypot(12, top), a = Math.atan2(top, 12) * dirn; for (const [w, h, c, dy] of [[14, 0.8, '#d9d2c2', -0.42], [9, 0.06, ROAD, 0.02]]) { const m = B(g, cx, 0, len, w, top / 2 + dy - h / 2, h, c, dy > 0 ? NOSH : {}); m.rotation.z = -a; } B(g, cx, 0, 11, 13.6, -1, top / 2 + 0.6, '#cfc7b4'); B(g, cx - dirn * 3, 0, 5.4, 13.6, 0, top - 1.1, '#cfc7b4'); }
+  for (const [cx, dirn] of [[0, 1], [-38, -1]]) { const len = Math.hypot(12, top), a = Math.atan2(top, 12) * dirn; for (const [w, h, c, dy] of [[14, 0.8, '#d9d2c2', -0.42], [9, 0.06, ROAD, 0.02]]) { const m = B(g, cx, 0, len, w, top / 2 + dy - h / 2, h, c, dy > 0 ? NOSH : {}); m.rotation.z = -a; } for (let i = 0; i < 6; i++) { const hgt = (i + 0.5) / 6 * top - 0.75; if (hgt > 0.1) B(g, cx + dirn * (5 - i * 2), 0, 2, 13.6, 0, hgt, '#cfc7b4'); } }
   for (let i = 0; i < 6; i++) B(g, -30 + i * 4.4, 0, 1.8, 0.16, top + 0.05, 0.02, LINE, NOSH);
   [-8, -19, -30].forEach((x, i) => { const on = i < ARCH, c = on ? hot('#ffe08a', 2.7) : '#59627a', lampM = GL(c);
     for (const sd of [-1, 1]) { B(g, x, sd * 7.4, 1.3, 1.3, 0, top + 8, '#f1e3c4'); B(g, x, sd * 6.1, 1.3, 1.5, top + 6.8, 1.2, '#f1e3c4'); B(g, x, sd * 4.9, 1.3, 1.2, top + 7.5, 0.5, '#f1e3c4'); for (let q = 0; q < 6; q++) blk(g, x + 0.67, sd * 7.4, 0.08, 0.5, top + 1.2 + q * 1.1, 0.6, '#fff', { shadow: false, mat: lampM }); }
     B(g, x, 0, 1.3, 16.1, top + 8, 1.2, '#f1e3c4'); B(g, x, 0, 1.5, 6, top + 9.2, 0.5, '#16a3a3'); for (let q = 0; q < 9; q++) blk(g, x + 0.67, -5.6 + q * 1.4, 0.08, 0.8, top + 8.3, 0.6, '#fff', { shadow: false, mat: lampM }); });
-  if (BARRIER !== null) { const p = group(g, 7.5, 0, -5.6); B(p, 0, 0, 0.5, 0.5, 0.12, 1.4, '#3a4258'); const arm = group(p, 0, 1.4, 0); for (let q = 0; q < 9; q++) B(arm, 0, 0.7 + q * 1.15, 0.22, 1.15, -0.11, 0.22, q % 2 ? '#fff' : '#e0503a'); if (BARRIER) arm.rotation.x = -1.25; } }
+  if (BARRIER !== null) { const p = group(g, 7.5, 0, -5.6); B(p, 0, 0, 0.5, 0.5, 0.12, 1.4, '#3a4258'); const arm = group(p, 0, 1.4, 0); for (let q = 0; q < 9; q++) B(arm, 0, 0.7 + q * 1.15, 0.22, 1.15, -0.11, 0.22, q % 2 ? '#fff' : '#e0503a'); if (BARRIER) arm.rotation.x = -1.4; } }
 // Eco Town, beyond the river: green and calm, with coloured roofs
 function ecoTown() { B(g, -70, 0, 60, 9, 0, 0.05, '#8a8f9c', NOSH); B(g, -84, -30, 50, 40, 0, 3, '#84bd60'); B(g, -90, -32, 34, 26, 3, 3, '#79b356'); B(g, -80, 34, 44, 36, 0, 2.4, '#84bd60');
   [[-52, -14, 'red'], [-60, -16, 'blue'], [-68, -13, 'yellow'], [-54, 13, 'green'], [-63, 15, 'red'], [-72, 13, 'blue'], [-78, -32, 'red'], [-86, -28, 'yellow'], [-74, 30, 'yellow'], [-84, 36, 'red']].forEach(([x, z, r], i) => cottage(g, x, Math.abs(z) > 20 ? (z < 0 ? 3 : 2.4) : 0, z, { s: 4.4, roof: { red: '#d2553a', yellow: '#e9ad1c', blue: '#3f78b5', green: '#2e9b5a' }[r], face: z < 0 ? 1 : -1 }));
@@ -198,22 +198,22 @@ const POSE = {
   // 7. Florence asks which goal is right for everyone: the frame is empty again, and the three cards stand beside it
   7() { jam(null, 0, true); },
   // r1. The ride home: the bus drives west along Cross Street towards the bridge without stopping
-  r1() { ARCH = 0; BARRIER = 0; const b = bus(27, 2.2, PI); family(b, { heads: [0.4, 0, -0.4], arms: [['down', 'down'], ['up', 'down'], ['down', 'down']] }); look(seat(b, 2.6, 2.6), [-12, 6.4, 0.6], 50); evening(); },
+  r1() { ARCH = 0; BARRIER = 0; const b = bus(39, 2.2, PI); family(b, { heads: [0.4, 0, -0.4], arms: [['down', 'down'], ['up', 'down'], ['down', 'down']] }); look(seat(b, 4.2, 3.7), [-12, 4.6, 0.4], 50); evening(); },
   // r2. The first question: each of the family holds up a picture card, and the three arches of the bridge are dark
   r2() { ARCH = 0; BARRIER = 0; quiz(['goal', 'car1', 'road'], 0, 21); },
   // r3. The third question: the child picks the fastest car and gets a hint; two arches are lit
   r3() { ARCH = 2; BARRIER = 0; quiz(['people', 'florence', 'car2'], 2, 17.5); },
   // r4. The child chooses the district's own goal: three places in the Goal frame, six pictures below
-  r4() { ARCH = 3; BARRIER = 0; look([14.6, 2.5, -5.3], [3.4, 3.7, -8.6], 50); bus(21, 2.2, PI, { riders: [[1, 0.6, 2], [3, -0.6, 4]] });
+  r4() { ARCH = 3; BARRIER = 0; look([15.2, 2.5, -1.4], [3.4, 4.0, -9.2], 48); bus(21, 2.2, PI, { riders: [[1, 0.6, 2], [3, -0.6, 4]] });
     const p = group(g, 3.2, 0.12, -9.6); p.rotation.y = Math.atan2(s.eye[0] - 3.2, s.eye[2] + 9.6); B(p, 0, 0, 8.6, 2.2, 0, 0.4, '#8d95a8'); B(p, 0, 0, 8, 1.5, 0.4, 7.3, '#2b3a55'); B(p, 0, 0, 8.4, 1.7, 7.7, 0.3, '#16a3a3');
     board(p, 0, 6.75, 0.77, 7.4, 0.85, 0, (k, W, H) => { R(k, 0, 0, W, H, '#2b3a55'); T(k, 'Goal', 50, H * 0.82, 10, '#fff'); });
     B(p, 0, 0.74, 7.5, 0.06, 4.35, 2.35, PAPER); card(p, 'safe', -2.45, 4.45, 0.8, 2.3, 0, true); card(p, 'air', 0, 4.45, 0.8, 2.3, 0, true); glowMarks(frame(p, 2.45, 4.45, 0.8, 2.3, 2.12, true, { fill: 0.92, t: 0.14 }));
     ['safe', 'btime', 'air', 'quiet', 'hospital', 'homes'].forEach((id, i) => { const x = -2.45 + (i % 3) * 2.45, y = i < 3 ? 2.4 : 0.6; if (id === 'safe' || id === 'air') board(p, x, y, 0.78, 2.0, 1.7, 0, (k, W, H) => { R(k, 0, 0, W, H, '#3d4c6a'); k.strokeStyle = '#8d95a8'; k.lineWidth = 2.5; k.setLineDash([7, 6]); k.strokeRect(5, 5, W - 10, H - 10); });
       else { if (id === 'hospital') glowMarks(frame(p, x, y - 0.12, 0.76, 2.24, 1.94, true, { fill: 0.95, t: 0.13 })); board(p, x, y, 0.82, 2.0, 1.7, 0, cardDraw(id)); } });
     const f = group(g, 8.2, 0.12, -5.2); f.rotation.y = -2.0; fig(f, 0, 0, 0, { ...FAMILY[0], pack: '#ffd257', arms: ['down', 'fwd'], turn: 0.25, step: 0.1 }); fig(f, 1.5, 0, -0.5, { ...FAMILY[1], turn: 0.5, head: 0.5 }); fig(f, -1.4, 0, -0.9, { ...FAMILY[2], turn: -0.2, arms: ['down', 'up'], head: -0.5 });
-    person(g, 12.5, -6.2, -1.9, 2); lamp(9, -6.3); },
+    person(g, 12.5, -6.2, -1.9, 2); },
   // r5. The goal goes on the bridge, the barrier lifts, and buses run both ways
-  r5() { ARCH = 3; BARRIER = 1; const b = bus(15.5, 2.2, PI); family(b, { heads: [0.3, 0, -0.3], arms: [['up', 'down'], ['up', 'up'], ['down', 'up']] }); look(seat(b, 2.7, 2.9), [-10, 10.2, -0.4], 56); evening(true);
+  r5() { ARCH = 3; BARRIER = 1; const b = bus(15.5, 2.2, PI); family(b, { heads: [0.3, 0, -0.3], arms: [['up', 'down'], ['up', 'up'], ['down', 'up']] }); look(seat(b, 4.7, 3.6), [-10, 9.4, -0.4], 60); evening(true);
     bus(-17, lane, 0, { y: 5, sign: 'City Streets', riders: [[0, -0.6, 1], [0, 0.6, 3], [1, 0.6, 5], [2, -0.6, 2]] });
     B(g, -8, 0, 0.5, 11.6, 14.7, 4.1, INK); B(g, -8, 0, 0.4, 0.4, 14.2, 0.6, INK); const sg = group(g, -7.7, 14.9, 0); sg.rotation.y = PI / 2; board(sg, 0, 0, 0, 11.2, 3.7, 0, (k, W, H) => { R(k, 0, 0, W, H, YEL); T(k, 'Our goal for the district', 50, 6.3, 5.2); });
     ['safe', 'air', 'hospital'].forEach((id, i) => card(sg, id, -3.2 + i * 3.2, 0.2, 0.03, 2.75)); },
@@ -228,8 +228,8 @@ function jam(inside, lit, rack) { const b = bus(29.75, lane, 0); family(b, { hea
 function evening(end) { if (!end) bus(9.5, lane, 0, { sign: 'City Streets', riders: [[0, -0.6, 1], [1, 0.6, 3]] }); car(end ? 24 : 38, lane, 0, 1, { c: '#bcd9c8' });
   [[20, -5.8, 1.6, 0], [21.2, -5.6, -1.5, 1], [12, -5.7, 1.4, 2], [16, 5.8, -1.6, 3], [11, 5.9, 1.7, 4], [6.5, 5.6, -1.5, 5], [14.5, -5.9, 0.2, 6]].forEach(([x, z, t, i]) => (i % 3 === 2 ? kid : person)(g, x, z, t, i, { arms: i % 2 ? ['up', 'down'] : ['down', 'down'], step: 0.12 })); }
 // two of the three questions: the family hold up one picture card each, and pick is the card the mouse is on
-function quiz(ids, pick, x) { const b = bus(x, 2.2, PI); family(b, { arms: [['up', 'up'], ['up', 'up'], ['up', 'up']] }); look(seat(b, 4.4, 3.5), [-14, 9.6, 0.4], 50); evening(true);
-  ids.forEach((id, i) => { const z = [-1.02, 0, 1.02][i], on = i === pick, y = 2.83 + [2.05, 1.72, 2.1][i] + (on ? 0.12 : 0); if (on) glowMarks(frame(b, 3.3, y - 0.09, z, 1.14, 1.06, false, { fill: 0.95, t: 0.07, d: 0.05 })); const c = card(b, id, 3.24, y, z, 0.96, -PI / 2, on); c.position.x = 3.24; }); }
+function quiz(ids, pick, x) { const b = bus(x, 2.2, PI); family(b, { arms: [['up', 'up'], ['up', 'up'], ['up', 'up']] }); look(seat(b, 4.4, 3.5), [-14, 6.6, 0.4], 55); evening(true);
+  ids.forEach((id, i) => { const z = [-1.02, 0, 1.02][i], on = i === pick, y = 2.83 + 2.08 + (on ? 0.12 : 0); if (on) glowMarks(frame(b, 3.3, y - 0.09, z, 1.14, 1.06, false, { fill: 0.95, t: 0.07, d: 0.05 })); const c = card(b, id, 3.24, y, z, 0.96, -PI / 2, on); c.position.x = 3.24; }); }
 
 async function go() { try { const im = new Image(); im.src = '../../../animation/florence-sprite.webp'; await im.decode(); floImg = im; } catch (e) { floImg = null; }
   s.eye = [0, 5, 0]; const pose = POSE[S] || POSE[1];

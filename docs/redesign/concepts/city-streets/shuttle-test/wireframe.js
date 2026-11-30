@@ -26,11 +26,12 @@ export default {
   screens: [
     {
       title: 'The test hall and the board of seven tiles',
-      tag: 'Low beside the stop line, at the family’s height',
+      tag: 'Beside the lane, just past the stop line, looking back up it',
       svg: hall(false) + board(['t', '?', '?', '?', '?', '?', '?'], '1 of 7 tested') + lane(false)
         + '<rect x="10" y="80" width="90" height="15" class="p"/><text x="15" y="91">Passed its test</text><line x1="28" y1="95" x2="28" y2="122" class="thin"/><line x1="68" y1="95" x2="68" y2="122" class="thin"/>'
         + shuttle(20) + walker(272) + '<text x="254" y="110" class="s">Dummy</text>' + people(true),
-      cap: 'The EcoShuttle stands in the depot’s test hall with a banner that says it passed its test. The board on the wall has seven tiles, and only one of them is open.',
+      cap: 'The EcoShuttle stands in the depot’s test hall under a banner that says it passed its test. Its screen shows the dummy it noticed. The board on the wall has seven tiles, and only one of them is open.',
+      img: 'concepts/city-streets/shuttle-test/pictures/01.jpg',
       panel: [
         ['h', 'The EcoShuttle test hall'],
         ['say', 'I trained the EcoShuttle with drives on a clear, dry road in daylight. It has passed one test. Six situations have not been tested yet.'],
@@ -42,41 +43,43 @@ export default {
     },
     {
       title: 'The child sets up the roadworks, and the shuttle passes',
-      tag: 'Low beside the stop line, at the family’s height',
+      tag: 'Beside the stop line, a little higher, to see along the lane',
       svg: hall(false) + board(['t', '?', 't', '?', '?', '?', '?'], '2 of 7 tested') + lane(false)
         + [40, 62, 84].map((x) => cone(x, 120)).join('') + [40, 62, 84, 106].map((x) => cone(x, 160)).join('') + '<text x="20" y="108" class="at">Cones</text>'
         + shuttle(114) + walker(272) + '<text x="254" y="110" class="s">Dummy</text>'
         + noticed(seeCone(252) + seeCone(266) + seeWalker(288), 168) + people(true) + CUR(86, 113),
-      cap: 'The child has put cones along the lane to make it narrow. The shuttle has steered between them and stopped two stripes before the stop line, and both flags are still standing.',
+      cap: 'The child has put cones on the yellow places to make the lane narrow. The shuttle has steered between them and stopped two stripes before the stop line, and all the flags are still standing. Its screen shows a cone and the dummy.',
+      img: 'concepts/city-streets/shuttle-test/pictures/02.jpg',
       panel: [
         ['h', 'Choose a situation to test'],
         ['opts', 1, 'Rain', 'Roadworks', 'A cyclist', 'A dog', 'A school crossing', 'Darkness'],
         ['how', 'Click the yellow places on the lane to put the cones there. Then run the test.'],
         ['btn', 'Run the test'],
         ['say', 'The shuttle noticed the cones and the dummy. It stopped two stripes before the line.'],
-        ['cards', 0, ['Roadworks: passed', 'It stopped before the line and both flags are standing.']],
+        ['cards', 0, ['Roadworks: passed', 'It stopped before the line and all the flags are standing.']],
       ],
-      note: 'The child chooses any covered tile, in any order. Each situation is set up in a different way: the child pulls a lever for the sprinklers, closes the roof shutters, places cones, chooses the side the cyclist comes from, hides the dog’s trolley behind some crates, or stands the crossing sign and the small cut-outs on the lane. The result shows in the scene first, in three ways: the flags, the stripes on the floor, and the screen on the front of the shuttle, which is drawn large here. The tile then opens with a sentence and a tick. The whole game is in a dry early autumn, so rain in this hall always comes from the sprinklers.',
+      note: 'The child chooses any covered tile, in any order. Each situation is set up in a different way: the child pulls a lever for the sprinklers, closes the shutters over the windows, places cones, chooses the side the cyclist comes from, hides the dog’s trolley behind some crates, or stands the crossing sign and the small cut-outs on the lane. The result shows in the scene first, in three ways: the flags, the numbered stripes on the floor, and the screen on the front of the shuttle. The tile then opens with a sentence and a tick. The whole game is in a dry early autumn, so rain in this hall always comes from the sprinklers.',
     },
     {
       title: 'The shuttle does not pass the test in the dark',
-      tag: 'Low beside the stop line, at the family’s height',
+      tag: 'Beside the lane, just past the stop line, looking back up it',
       svg: hall(true, true) + board(['t', 'x', 't', 't', 'x', 'x', 'x'], '7 tested, 4 not passed') + lane(true)
         + shuttle(164) + walker(272) + '<text x="254" y="110" class="s">Dummy</text>'
         + noticed('<text x="252" y="73">Nothing</text>', 218) + people(true) + CUR(286, 9),
-      cap: 'The child has closed the roof shutters, and the hall is dark. The shuttle has driven three stripes past the stop line and knocked both flags flat, and the safety bar has stopped it a long way before the dummy. Its screen is empty.',
+      cap: 'The child has closed the shutters over the windows, and the hall is dark. The shuttle has driven three stripes past the stop line and knocked the flags flat, and the safety bar has stopped it before the dummy. Its screen shows an empty box.',
+      img: 'concepts/city-streets/shuttle-test/pictures/03.jpg',
       panel: [
         ['h', 'The test in the dark'],
         ['say', 'The shuttle has never practised in the dark. It did not notice the dummy. The safety bar stopped it three stripes past the line.'],
-        ['cards', 0, ['Darkness: not passed', 'It did not notice the dummy and both flags were knocked flat.']],
+        ['cards', 0, ['Darkness: not passed', 'It did not notice the dummy and the flags were knocked flat.']],
         ['list', 'Three situations were passed: the clear road, the roadworks and the cyclist.', 'Four situations were not passed: the rain, the dog, the school crossing and the darkness.'],
         ['btn', 'Train the shuttle'],
       ],
-      note: 'This is the surprise of the part, and the child causes it with their own hands. Nothing is hit: the shuttle only knocks over two soft flags, and the bar stops it several metres before the dummy. The failures do not all look the same. In rain the shuttle notices late and stops one stripe past the line. It shows a question mark for the dog. It notices the small cut-outs at the school crossing late. The button for training appears when all seven tiles are open, because until then nobody knows what the shuttle does in the others. Florence explains what the shuttle has and has not practised, and she is not the one that fails.',
+      note: 'This is the surprise of the part, and the child causes it with their own hands. Nothing is hit: the shuttle only knocks over soft flags, and the bar stops it before the dummy. The shutters that the child closed have a yellow frame in the picture. The failures do not all look the same. In rain the shuttle notices late and stops one stripe past the line. It shows a question mark for the dog. It notices the small cut-outs at the school crossing late. The button for training appears when all seven tiles are open, because until then nobody knows what the shuttle does in the others. Florence explains what the shuttle has and has not practised, and she is not the one that fails.',
     },
     {
       title: 'The child chooses a training crate',
-      tag: 'In the practice bay, beside the shuttle',
+      tag: 'In the practice bay, in front of the shuttle',
       svg: '<text x="14" y="22" class="b">Practice bay</text><line x1="6" y1="12" x2="314" y2="12"/><line x1="6" y1="104" x2="314" y2="104" class="m"/><rect x="6" y="114" width="308" height="42" class="f"/>'
         + '<rect x="116" y="40" width="196" height="62" class="p"/><text x="118" y="35" class="s">Crates of practice drives</text>'
         + crate(0, ['Rain'], (x) => `<path d="M${x + 9} 54 l-3 8 M${x + 18} 54 l-3 8 M${x + 27} 54 l-3 8 M${x + 13} 64 l-3 8 M${x + 22} 64 l-3 8"/>`)
@@ -86,7 +89,8 @@ export default {
         + crate(4, ['Clear', 'road'], (x) => `<line x1="${x + 5}" y1="56" x2="${x + 29}" y2="56"/><line x1="${x + 5}" y1="68" x2="${x + 29}" y2="68"/><line x1="${x + 9}" y1="62" x2="${x + 25}" y2="62" class="d thin"/>`)
         + shuttle(24) + noticed(seeWalker(49, 'd'), 76, 14)
         + [160, 210, 260].map((x) => walker(x, 'd')).join('') + '<text x="150" y="168" class="s">Practice cut-outs slide past</text>' + people(false) + CUR(178, 66),
-      cap: 'The shuttle is in the practice bay, and a shelf holds five crates of practice drives. The child has chosen the crate of drives at night, and the shuttle is learning to pick out shapes in the dark.',
+      cap: 'The shuttle is in the practice bay, and a shelf holds five crates of practice drives. The child has chosen the crate of drives at night, which has a yellow frame. Practice cut-outs slide past, and the shuttle’s screen shows a faint outline.',
+      img: 'concepts/city-streets/shuttle-test/pictures/04.jpg',
       panel: [
         ['h', 'Train the shuttle'],
         ['say', 'Each crate holds a different kind of practice drive. The shuttle did not pass in the dark, and the crate of night drives is the closest match to that.'],
@@ -99,11 +103,12 @@ export default {
     },
     {
       title: 'The child invents a mixed test',
-      tag: 'Low beside the stop line, at the family’s height',
+      tag: 'Beside the lane, just past the stop line, looking back up it',
       svg: hall(true) + board([...ALL7, 'x'], 'Your test: not passed', 7) + lane(true)
         + shuttle(144) + dog(264, 'af') + '<rect x="292" y="118" width="18" height="16"/><rect x="292" y="134" width="18" height="16"/><text x="262" y="110" class="s at">Dog cut-out</text>'
         + noticed('<text x="267" y="74" class="b">?</text>', 198) + people(true) + CUR(270, 142),
-      cap: 'The child has mixed two tests that the shuttle passed separately, the dog and the darkness. The shuttle has stopped one stripe past the line with both flags knocked flat, and its screen shows a question mark.',
+      cap: 'The child has mixed two tests that the shuttle passed separately, the dog and the darkness. The shuttle has stopped one stripe past the line with the flags knocked flat, the safety bar is up in front of the dog cut-out, and the screen shows a question mark. The child’s own tile on the board has a cross.',
+      img: 'concepts/city-streets/shuttle-test/pictures/05.jpg',
       panel: [
         ['h', 'Invent your own test'],
         ['lab', 'What is on the lane'],
@@ -123,7 +128,8 @@ export default {
         + shuttle(96, true) + '<rect x="134" y="137" width="11" height="7" class="af"/><line x1="140" y1="137" x2="226" y2="96" class="d thin m"/>'
         + '<rect x="200" y="50" width="108" height="46" rx="3" class="p"/><text x="206" y="63" class="b">The plate</text><text x="206" y="75" class="s">Passed: 9 tests</text><text x="206" y="84" class="s">Not tested: fog,</text><text x="206" y="92" class="s">snow and ice</text>'
         + people(false),
-      cap: 'A plate on the side of the shuttle lists every test it has passed, and it also says what has not been tested. The family takes a slow first ride along the test lane, and the engineer waves.',
+      cap: 'A plate on the side of the shuttle shows the nine tests it has passed and three things that have not been tested yet. The family takes a slow first ride along the test lane, and the engineer waves.',
+      img: 'concepts/city-streets/shuttle-test/pictures/06.jpg',
       panel: [
         ['h', 'What we know about the EcoShuttle'],
         ['say', 'The EcoShuttle has now passed nine tests that you chose. It has not been tested in fog, snow or ice, so we do not know what it does there.'],
