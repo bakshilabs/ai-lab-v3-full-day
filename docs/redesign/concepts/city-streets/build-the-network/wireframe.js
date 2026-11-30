@@ -34,8 +34,8 @@ const OWN_ROUTE = '<polyline class="a" points="110,112 200,112 200,140 256,151.5
 
 export default {
   id: 'build-the-network',
-  name: 'Build the Network',
-  about: 'The child plans a bus route on a wooden model of the district, runs the morning to see who the route really serves, and changes the route until nobody is left out.',
+  name: 'Build the Bus Network',
+  about: 'The child plans a bus route on a wooden model of the district, runs the morning to see who the route really serves, and changes the route. Every extra stop reaches more people and makes the ride longer for everyone, so no route is perfect and the child decides which one to keep.',
   screens: [
     {
       title: 'The model on the table',

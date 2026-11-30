@@ -28,8 +28,8 @@ const base = (time, lit, homesLabel) => ground + clock(...time) + offices + home
 
 export default {
   id: 'surprise-event',
-  name: 'The surprise',
-  about: 'A concert in the park ends and 2,000 people want to go home at once, so the child checks the morning plan again on Friday night, changes three things at the park gate, and sees Saturday night go better.',
+  name: 'Morning Rush: the concert surprise',
+  about: 'This is the unexpected event that ends Morning Rush, not a mini-game of its own. A concert in the park ends and 2,000 people want to go home at once, so the child checks the morning plan again on Friday night, changes three things at the park gate, and sees Saturday night go better.',
   screens: [
     {
       title: 'A concert comes to the park',

@@ -22,7 +22,7 @@ const ALL7 = ['t', 't', 't', 't', 't', 't', 't'];
 export default {
   id: 'shuttle-test',
   name: 'Shuttle Test',
-  about: 'The child tests a self-driving shuttle that has passed one test, finds the situations in which it does not pass, chooses training that matches them, and tests it again.',
+  about: 'The child tests a self-driving shuttle that has passed one test, finds the situations in which it does not pass, chooses practice sets of many drives that match them, and tests it again.',
   screens: [
     {
       title: 'The test hall and the board of seven tiles',
@@ -78,10 +78,10 @@ export default {
       note: 'This is the surprise of the part, and the child causes it with their own hands. Nothing is hit: the shuttle only knocks over soft flags, and the bar stops it before the dummy. The shutters that the child closed have a yellow frame in the picture. The failures do not all look the same. In rain the shuttle notices late and stops one stripe past the line. It shows a question mark for the dog. It notices the small cut-outs at the school crossing late. The button for training appears when all seven tiles are open, because until then nobody knows what the shuttle does in the others. Florence explains what the shuttle has and has not practised, and she is not the one that fails.',
     },
     {
-      title: 'The child chooses a training crate',
+      title: 'The child chooses a practice set',
       tag: 'In the practice bay, in front of the shuttle',
       svg: '<text x="14" y="22" class="b">Practice bay</text><line x1="6" y1="12" x2="314" y2="12"/><line x1="6" y1="104" x2="314" y2="104" class="m"/><rect x="6" y="114" width="308" height="42" class="f"/>'
-        + '<rect x="116" y="40" width="196" height="62" class="p"/><text x="118" y="35" class="s">Crates of practice drives</text>'
+        + '<rect x="116" y="40" width="196" height="62" class="p"/><text x="118" y="35" class="s">Practice sets: hundreds of drives in each</text>'
         + crate(0, ['Rain'], (x) => `<path d="M${x + 9} 54 l-3 8 M${x + 18} 54 l-3 8 M${x + 27} 54 l-3 8 M${x + 13} 64 l-3 8 M${x + 22} 64 l-3 8"/>`)
         + crate(1, ['Night'], (x) => `<path d="M${x + 20} 52 a9 9 0 1 0 6 15 a7 7 0 0 1 -6 -15 z"/>`, true)
         + crate(2, ['Animals'], (x) => `<ellipse cx="${x + 15}" cy="64" rx="8" ry="4"/><circle cx="${x + 25}" cy="58" r="3"/>`)
@@ -89,16 +89,16 @@ export default {
         + crate(4, ['Clear', 'road'], (x) => `<line x1="${x + 5}" y1="56" x2="${x + 29}" y2="56"/><line x1="${x + 5}" y1="68" x2="${x + 29}" y2="68"/><line x1="${x + 9}" y1="62" x2="${x + 25}" y2="62" class="d thin"/>`)
         + shuttle(24) + noticed(seeWalker(49, 'd'), 76, 14)
         + [160, 210, 260].map((x) => walker(x, 'd')).join('') + '<text x="150" y="168" class="s">Practice cut-outs slide past</text>' + people(false) + CUR(178, 66),
-      cap: 'The shuttle is in the practice bay, and a shelf holds five crates of practice drives. The child has chosen the crate of drives at night, which has a yellow frame. Practice cut-outs slide past, and the shuttle’s screen shows a faint outline.',
+      cap: 'The shuttle is in the practice bay, and a shelf holds five practice sets, and each set is a crate full of hundreds of recorded drives. The child has chosen the set of drives at night, which has a yellow frame. Practice cut-outs slide past, and the shuttle’s screen shows a faint outline.',
       img: 'concepts/city-streets/shuttle-test/pictures/04.jpg',
       panel: [
         ['h', 'Train the shuttle'],
-        ['say', 'Each crate holds a different kind of practice drive. The shuttle did not pass in the dark, and the crate of night drives is the closest match to that.'],
-        ['how', 'Click a crate, and then click the shuttle to load it.'],
-        ['cards', 1, ['Drives in rain', 'People and cyclists on a wet road.'], ['Drives at night', 'People and cyclists in the dark.'], ['Dogs and small animals', 'Animals that run out on to the road.'], ['Children at crossings', 'Small people who cross in a group.'], ['More clear road', 'The same kind of drive it has already done.']],
+        ['say', 'Each practice set holds hundreds of drives of one kind. The shuttle has to practise on many of them before it gets better. It did not pass in the dark, and the set of night drives is the closest match to that.'],
+        ['how', 'Click a practice set, and then click the shuttle to load it.'],
+        ['cards', 1, ['Drives in rain', 'Hundreds of drives with people and cyclists on a wet road.'], ['Drives at night', 'Hundreds of drives with people and cyclists in the dark.'], ['Dogs and small animals', 'Hundreds of drives with animals that run out on to the road.'], ['Children at crossings', 'Hundreds of drives with small people who cross in a group.'], ['More clear road', 'Hundreds more of the kind of drive it has already done.']],
         ['btn', 'Run the test again'],
       ],
-      note: 'This is the real decision of the part. The child loads one crate at a time, the shuttle practises for a few seconds, and the child runs the failed test again. A crate that matches the failure changes the result. The crate of clear-road drives changes nothing, because the shuttle was already good at that, and the child sees this in the next test without being told off. There is no limit on crates and no cost. Florence says what is in each crate and which failure it is closest to, and the child decides.',
+      note: 'This is the real decision of the part. The child loads one practice set at a time. The shuttle works through the many drives in it, shown as a counter that runs up through hundreds of drives while the night passes outside, and the child then runs the failed test again. The owner asked for this (30 Nov 2026): a child must not leave thinking that one example teaches the shuttle a new skill, so the words and the picture always show a set of many examples. A set that matches the failure changes the result. The set of clear-road drives changes nothing, because the shuttle was already good at that, and the child sees this in the next test without being told off. There is no limit on practice sets and no cost. Florence says what is in each set and which failure it is closest to, and the child decides.',
       layout: 'wide',
     },
     {

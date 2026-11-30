@@ -5,6 +5,19 @@
 // A round can have  applied: 'a date'  once its answers have been carried out; the panel then shows it as finished.
 // screen is the number of the screen on the whiteboard that the item belongs to, where there is one.
 export default [
+  { id: '2026-11-30-city-streets-feedback', title: 'City Streets: feedback on the screens', date: '30 November 2026',
+    intro: 'The owner gave three points of feedback on City Streets. They are instructions, so they are being carried out. The first two change screens. The third is a tidying of the documents and changes nothing a child does.',
+    groups: [
+      { title: 'Two changes to the screens',
+        items: [
+          { id: 'cf1', what: 'Build the Bus Network needs a real trade-off, with no route that is plainly the right one.', before: 'The child could move the stops until all twelve people arrived on time.', after: 'More stops reach more people and make everyone’s ride longer. The wooden model, the stop pins and “run the morning” stay. There is no budget, no money and no extra measures.', why: 'City Streets is about goals that pull against each other.' },
+          { id: 'cf2', what: 'The shuttle practises on a set of many drives, never on one example.', before: 'A child could think that one crate marked “rain” teaches the shuttle to drive in rain at once.', after: 'Each crate is a practice set of hundreds of drives of one kind, and the shuttle works through many of them before it is tested again. The steps stay the same: test, fail, practise, test again, mix the conditions.', why: 'A child should not leave thinking that one lesson teaches a machine a new skill.' },
+        ] },
+      { title: 'Tidying the documents',
+        items: [
+          { id: 'cf3', what: 'The design documents now say what the screens show.', after: 'The second mini-game is called Build the Bus Network. Evidence Points are gone, because the child pins evidence and collects no points. Cost and budget are gone. The concert is the unexpected event that ends Morning Rush, not a sixth mini-game.' },
+        ] },
+    ] },
   { id: '2026-11-30-city-streets', title: 'City Streets: questions before building', date: '30 November 2026',
     intro: 'City Streets is the second game. Its seven design agents wrote outlines, and the screens drawn from them are at the bottom of the whiteboard. Nothing has been built. These are the questions the agents need answered, and three changes that Claude made so that no two parts are alike.',
     groups: [
