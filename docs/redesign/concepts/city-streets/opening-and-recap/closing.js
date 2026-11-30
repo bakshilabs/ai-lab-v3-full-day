@@ -62,7 +62,7 @@ street.forEach((k, i) => { const z = zOf(i), east = i < 3, dir = east ? 0 : PI, 
     [0, 1, 2, 3].forEach((n) => { const x = X1 + 5 + n * 11, zz = z + (n % 2 ? 0.6 : -0.3), f = (n === 2 ? kid : person)(g, x, zz, 0, n + i * 2, { arms: n % 2 ? ['up', 'down'] : ['down', 'down'], step: 0.12 }); walkers.add(f, [[x, zz], [x + 9, zz + 0.3]], { loop: true, speed: 1.0 + n * 0.2 }); }); } });
 for (const sd of [-1, 1]) for (let x = X1 + 6; x < X2; x += 12) { B(g, x, sd * 8.75, 0.22, 0.22, 0.2, 4.7, '#2f3a55'); blk(g, x, sd * 8.3, 0.7, 0.7, 4.45, 0.36, '#fff', { shadow: false, mat: lampOn }); }
 // the family's bus, the shuttle that follows it if it passed any test, and a few people who wave
-const dz = zOf(driveIdx), theBus = makeBus(g, -12, dz, PI, { sign: 'Eco Town' }); family(theBus, { heads: [0.3, 0, -0.3], arms: [['up', 'down'], ['up', 'up'], ['down', 'up']] }); let busV = 0, busTo = -46;
+const dz = zOf(driveIdx), theBus = makeBus(g, -12, dz, PI, { sign: 'Eco Town' }); family(theBus, { heads: [0.3, 0, -0.3], arms: [['up', 'down'], ['up', 'up'], ['down', 'up']] }); let busV = 0, busTo = -38;
 const pod = group(g, 6, 0.1, dz); if (shuttle.passed.length) { pod.rotation.y = PI; B(pod, 0, 0, 3.4, 1.9, 0.3, 1.9, '#f8f9fb'); B(pod, 0, 0, 3.44, 1.94, 1.1, 0.75, '#bfe6ff'); B(pod, 0, 0, 3.44, 1.94, 0.3, 0.3, TEAL); B(pod, 0, 0, 2.6, 1.5, 2.2, 0.2, TEAL); for (const a of [-1, 1]) for (const b of [-0.85, 0.85]) B(pod, a, b, 0.7, 0.3, 0, 0.7, '#2a2f3c'); }
 town.signals.forEach((q) => q.set('green'));
 
