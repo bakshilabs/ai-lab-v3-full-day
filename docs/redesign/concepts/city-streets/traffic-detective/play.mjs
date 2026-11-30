@@ -28,7 +28,7 @@ try {
     walker: { beats: ['kerb', 'island'], mid: [['walker-waiting', 'waiting', 5200], ['walker-green', 'green-figure', 500]], photo: 0, pin: 'crossing' },
     nurse: { beats: ['leaving-home', 'second-street', 'third-street'], photo: 1, pin: 'far' },
     bus: { beats: ['bus-in-queue', 'twenty-counted', 'four-left-behind'], mid: [['bus-counting', 'counting', 4200]], photo: 1, pin: 'full' },
-    van: { beats: ['bay-taken', 'still-taken'], mid: [['van-turning', 'turning-round', 5200]], photo: 0, pin: 'bay' },
+    van: { beats: ['bay-taken', 'still-taken'], mid: [['van-turning', 'turning-round', 9000]], photo: 0, pin: 'bay' },
   };
   const ids = GO && PLAY[GO] ? [GO] : GO === 'count' ? [] : Object.keys(PLAY);
   if (!GO) await shot('board-florence-counted-cars', 2500);

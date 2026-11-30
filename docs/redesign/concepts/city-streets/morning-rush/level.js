@@ -78,7 +78,7 @@ function tenRow(g, cx, cz, alongX, n, turn, famN = -1, y = 0.27, flip = false) {
 // The cameras. Every one is level and calm; the high one is steep enough to see into the streets between the tall blocks.
 const CAM = {
   tower: { eye: [-38, 2.8, 7], at: [-6, 8.5, 0], fov: 62 }, high: { eye: [4, 96, 116], at: [4, 0, 9], fov: 36 },
-  school: { eye: [-14, 4.6, -21], at: [6, 2.6, -28.5], fov: 50 }, hospital: { eye: [49, 5.5, -9.5], at: [37, 1.8, -27], fov: 54 }, street: { eye: [9, 3.4, 6.6], at: [40, 3, -1], fov: 54 }, far: { eye: [30, 9.5, 24.5], at: [30, 1.6, 42], fov: 50 },
+  school: { eye: [-14, 4.6, -21], at: [6, 2.6, -28.5], fov: 50 }, hospital: { eye: [43.6, 6.5, -7.5], at: [36.5, 1.5, -27], fov: 54 }, street: { eye: [9, 9, 10.5], at: [33, 1.5, -2], fov: 54 }, far: { eye: [30, 9.5, 24.5], at: [30, 1.6, 42], fov: 50 },
 };
 const SPOTS = [   // the four places that glow at nine o'clock: where the yellow place lies, and what Florence counted there
   { id: 'school', name: 'The school', at: [-2.6, -24, 7, 20], sign: [-2.6, 7, -24] },
@@ -89,7 +89,7 @@ const SPOTS = [   // the four places that glow at nine o'clock: where the yellow
 function buildMorning(s, o, change) {
   const g = group(s.mine, 0, 0, 0), big = group(g, 0, 0, 0), veh = group(g, 0, 0, 0), rows = group(g, 0, 0, 0), marks = group(g, 0, 0, 0), movers = []; rows.visible = false; marks.visible = false;
   // the family at the foot of the clock tower, large, with their flags (the first picture)
-  const fam = group(g, -26.2, -0.12, 5.2); [0, 1, 2].forEach((n) => { const p = fig(fam, 0, 0, 0, { ...FAMILY[n], pack: n === 0 ? '#ffd257' : undefined, arms: n === 0 ? ['up', 'down'] : n === 2 ? ['down', 'up'] : ['down', 'down'] }); p.position.set([0, 0.5, 0.3][n], 0.25, [0, 1.55, -1.5][n]); p.rotation.y = -1.9 + n * 0.25; });
+  const fam = group(g, -29.6, -0.12, 5.9); [0, 1, 2].forEach((n) => { const p = fig(fam, 0, 0, 0, { ...FAMILY[n], pack: n === 0 ? '#ffd257' : undefined, arms: n === 0 ? ['up', 'down'] : n === 2 ? ['down', 'up'] : ['down', 'down'] }); p.position.set([0, 0.5, 0.3][n], 0.25, [0, 1.55, -1.5][n]); p.rotation.y = -1.9 + n * 0.25; });
   // travellers, three and a half times life size so that they can be seen from high up. Seven go to each place, and one of each seven is one of the family
   const cs = [4.5, 7.5], cn = [4.5, -6], K = 5;
   const ways = [
@@ -125,11 +125,11 @@ function buildMorning(s, o, change) {
   tenRow(rows, 34.5, -27, false, o.safe, 0.65, 1, 0.3, true);
   tenRow(rows, 30, 34.6, true, o.access, Math.PI, -1, 0.27, true);
   for (let j = 0; j < 10 - o.access; j++) { const p = person(rows, j + 41, 1.15, { sad: true }); p.position.set(21 + j * 4.6, 0.3, 39.9); p.rotation.y = Math.PI; }
-  for (let j = 0; j < 10 - o.safe; j++) { const p = person(rows, j + 51, 1.1, { sad: true }); p.position.set(46.3, 0.3, -24 + j * 1.6); p.rotation.y = -1.5; }
-  [[40.5, -19, 1], [43.5, -27, -1], [40.5, -30, 1]].forEach(([x, z, dir], i) => { const c = vehicle(rows, 'car', i + 2, 1); c.position.set(x, 0, z); c.rotation.y = dir * Math.PI / 2; });   // the cars on the hospital road, where there is no crossing
+  for (let j = 0; j < 10 - o.safe; j++) { const p = person(rows, j + 51, 1.1, { sad: true }); p.position.set(44.5, 0.14, -25 + j * 1.6); p.rotation.y = -1.5; }
+  [[40.3, -17, 1], [42.3, -28, -1], [40.3, -33, 1]].forEach(([x, z, dir], i) => { const c = vehicle(rows, 'car', i + 2, 1); c.position.set(x, 0, z); c.rotation.y = dir * Math.PI / 2; });   // the cars on the hospital road, where there is no crossing
   { const b2 = vehicle(rows, 'bus', 0, 1); b2.position.set(1.7, 0, -38.5); b2.rotation.y = Math.PI / 2; }                                                                                   // the late bus, north of the school
   for (let j = 0; j < 5; j++) { const p = person(rows, j + 70, 1.1, { sad: true, arms: j % 2 ? ['ears', 'ears'] : ['down', 'down'] }); p.position.set(15 + j * 1.7, 0.3, 6.9); p.rotation.y = Math.PI + (j - 2) * 0.15; }   // people on the pavement beside the waiting engines
-  const notes = { school: plate(s, 'A late bus', [1.7, 4.4, -38.5]), hospital: plate(s, 'No crossing here', [46.3, 3.2, -21]), street: plate(s, `${nCars} engines waiting`, [30, 5.5, 0]), far: plate(s, 'No bus or shuttle near', [30, 3.6, 39.9]) }; for (const n of Object.values(notes)) n.hide = true;
+  const notes = { school: plate(s, 'A late bus', [1.7, 4.4, -38.5]), hospital: plate(s, 'No crossing here', [44.5, 3.4, -23]), street: plate(s, `${nCars} engines waiting`, [30, 5.5, 0]), far: plate(s, 'No bus or shuttle near', [30, 3.6, 39.9]) }; for (const n of Object.values(notes)) n.hide = true;
   // the four yellow places, which glow at nine
   const signs = SPOTS.map((sp) => { glowMarks(place(marks, sp.at[0], sp.at[1], sp.at[2], sp.at[3], 0.34, { h: 0.12 })); const pl = plate(s, sp.name, sp.sign, 'tap'); pl.hide = true; return pl; });
   if (change) changeMark(g, s.town, change);
@@ -150,7 +150,7 @@ const NCAM = { wide: { eye: [-15, 9, 42], at: [-13, 6, 14], fov: 58 }, gate: { e
 const LANTERNS = [['Yellow', '#ffd23d'], ['Pink', '#ff7ab0'], ['Blue', '#6ab6ff'], ['Green', '#7be07a']];
 function buildNight(s) {
   const g = group(s.mine, 0, 0, 0), b = (x, z, w, d, y, h, c, o = {}) => B(g, x, z, w, d, y, h, c, { raw: true, ...o }), N = { g };
-  for (const [x, p] of [[-22, 26], [-13, 30], [-4, 26]]) { const l = new THREE.PointLight('#ffc98a', p, 26, 1.4); l.position.set(x, 5.5, 20); g.add(l); } { const l = new THREE.PointLight('#ffe2b8', 30, 30, 1.3); l.position.set(-15, 7, 27); g.add(l); }
+  for (const [x, p] of [[-22, 38], [-13, 42], [-4, 34]]) { const l = new THREE.PointLight('#ffc98a', p, 26, 1.4); l.position.set(x, 5.5, 20); g.add(l); } { const l = new THREE.PointLight('#ffe2b8', 30, 30, 1.3); l.position.set(-15, 7, 27); g.add(l); }
   b(-15.5, 21.1, 22, 1.7, 0.1, 0.06, '#d8cbb0');   // a waiting strip along the kerb, laid for the concert
   // the queue: the family at the front beside the gate, a steward, and twenty more people. Two people who cannot walk far wait beside the shuttle sign
   N.queue = []; for (let j = 0; j < 20; j++) { const p = person(g, j + 3, 0.95 + ((j * 5) % 4) * 0.09, { arms: j % 6 === 2 ? ['up', 'down'] : ['down', 'down'] }); p.position.set(-10.5 - Math.floor(j / 2) * 1.3, 0.16, 20.65 + (j % 2) * 0.9); p.rotation.y = 0.15 + ((j * 3) % 5) * 0.12; N.queue.push(p); }

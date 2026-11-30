@@ -66,9 +66,9 @@ B(g, 48.6, 39.5, 7.4, 1, 0.06, 0.16, PAVE, { raw: true }); B(g, 51.65, 22, 1.3, 
 { B(g, 8.4, 4.3, 0.16, 0.16, 0.25, 3.2, DARK); sign(g, 8.3, 3.0, 4.3, 1.5, 0.8, (k, W, H) => { rr(k, 0, 0, W, H, 14, '#16a3a3'); text(k, 'Bus stop', W / 2, H * 0.64, H * 0.42, '#ffffff', 'center'); }, { ry: -PI / 2, px: 120 });
   B(g, 8.42, 4.3, 0.08, 1.5, 1.05, 1.4, '#3a4a6a'); sign(g, 8.36, 1.75, 4.3, 1.4, 1.3, (k, W, H) => { rr(k, 0, 0, W, H, 10, '#ffffff', INK, 8); text(k, 'A bus every', W / 2, H * 0.24, H * 0.15, INK, 'center', 700); text(k, '30 minutes', W / 2, H * 0.44, H * 0.17, INK, 'center'); text(k, 'Next bus', W / 2, H * 0.68, H * 0.15, INK, 'center', 700); text(k, '8:40', W / 2, H * 0.92, H * 0.24, '#b02a3a', 'center'); }, { ry: -PI / 2, px: 150 }); }
 // the one loading place on Park Road, behind the shops. Two parked cars have taken it
-{ for (const z of [15.2, 17.0]) B(g, -30.5, z, 11.6, 0.14, 0.1, 0.03, '#f4f0e4', NO); for (let x = -36; x <= -25; x += 1.1) { const m = B(g, x, 16.1, 0.14, 2.2, 0.1, 0.03, '#f4f0e4', NO); m.rotation.y = 0.6; }
-  B(g, -24.2, 15.25, 0.16, 0.16, 0.1, 3, DARK); sign(g, -24.3, 2.55, 15.25, 2.0, 1.0, (k, W, H) => { rr(k, 0, 0, W, H, 12, '#ffffff', '#3f78b5', 12); text(k, 'Loading', W / 2, H * 0.42, H * 0.3, '#2c5f96', 'center'); text(k, 'place', W / 2, H * 0.8, H * 0.3, '#2c5f96', 'center'); }, { ry: -PI / 2, px: 110 });
-  for (const [i, x] of [-33.6, -28.2].entries()) { const c = car(g, i * 3 + 4); c.position.set(x, 0.1, 16.15); } }
+{ for (const z of [15.2, 17.0]) B(g, -16.7, z, 11.6, 0.14, 0.1, 0.03, '#f4f0e4', NO); for (let x = -22; x <= -11.2; x += 1.1) { const m = B(g, x, 16.1, 0.14, 2.2, 0.1, 0.03, '#f4f0e4', NO); m.rotation.y = 0.6; }
+  B(g, -10.3, 15.25, 0.16, 0.16, 0.1, 3.2, DARK); sign(g, -10.2, 2.7, 15.25, 2.0, 1.0, (k, W, H) => { rr(k, 0, 0, W, H, 12, '#ffffff', '#3f78b5', 12); text(k, 'Loading', W / 2, H * 0.42, H * 0.3, '#2c5f96', 'center'); text(k, 'place', W / 2, H * 0.8, H * 0.3, '#2c5f96', 'center'); }, { ry: PI / 2, px: 110 });
+  for (const [i, x] of [-19.6, -14.2].entries()) { const c = car(g, i * 3 + 4); c.position.set(x, 0.1, 16.15); c.brake(false); } }
 
 // ---- the noticeboard on the open square south-west of the crossroads -----------------------------------------------------------------------
 const BW = 7.6, BH = BW * PH / PW, BX = -8.5, BZ = 9.8, BY = 3.3;
@@ -116,7 +116,7 @@ const JOURNEYS = [
   { id: 'walker', label: 'The walk to school', who: [WHO.child, WHO.parent], z: BZ - 2.4, photos: [['Waiting at the kerb', 4, [-6, 7.5]], ['Waiting again on the island', 3, [-1.5, -3]], ['Across at last', 0, [-6, -11]]], ask: 'Where did the walk to school go wrong?' },
   { id: 'nurse', label: 'The nurse', who: [WHO.nurse], z: BZ, photos: [['Leaving home', 0, [30, 44]], ['Three long streets', 12, [53, 22]], ['At the bus stop', 0, [9, 7.5]]], ask: 'Where did the nurse\'s journey go wrong?' },
   { id: 'bus', label: 'The bus rider', who: [WHO.rider], z: BZ + 2.4, photos: [['Twenty people in the queue', 5, [-47, -8]], ['Four people left behind', 0, [-29, -9.5]], ['One tick of the cable', 5, [-14, -8.5]]], ask: 'Where did the bus journey go wrong?' },
-  { id: 'van', label: 'The van driver', who: [WHO.van], z: BZ + 4.8, photos: [['The loading place is taken', 1, [-30, 18]], ['Up and down the road', 5, [-14, 18]], ['Carrying the parcels', 3, [-42, 20]]], ask: 'Where did the van driver lose time?' },
+  { id: 'van', label: 'The van driver', who: [WHO.van], z: BZ + 4.8, photos: [['The loading place is taken', 1, [-16, 18.5]], ['Up and down the road', 5, [-23, 21]], ['Carrying the parcels', 3, [-9, 18.5]]], ask: 'Where did the van driver lose time?' },
 ];
 const NOTE = { walker: 'Minutes spent waiting', nurse: 'Minutes spent walking' };
 // the people in front of the noticeboard. Each stands on a yellow place while the child may choose them
@@ -187,16 +187,17 @@ RUN.bus = async (j) => { setEast(...EAST.bus); auto = false; show({ clock: true,
   says(['The cable ticked once for the whole bus, just as it does for a car with one person in it.', 'So my count shows the bus as one vehicle.']); await until(() => minute >= 10); await wait(0.6); };
 
 // 5. The van driver. The one loading place is taken, so the van goes up and down Park Road, and in the end the parcels are carried.
-const vanG = heroVan(g), vanDriver = person(vanG.seat, { ...WHO.van, k: 1.08 }, 0, 0, 0, { sit: true }), vanMan = person(g, WHO.van, 0, 0.1, 0, { parcel: true, arms: ['fwd', 'fwd'], sad: true }); vanG.visible = vanMan.g.visible = false;
-RUN.van = async (j) => { auto = true; show({ clock: true }); sunAt(-30, 18); vanG.visible = true; vanMan.g.visible = false; vanDriver.g.visible = true; vanDriver.set({ sad: false }); const v = { x: -3, z: 19.3, r: PI }, put = () => { vanG.position.set(v.x, 0.1, v.z); vanG.rotation.y = v.r; vanG.brake(false); }; put();
-  const drive = (x, sec) => { const a = v.x; return tw(sec, (k) => { v.x = a + (x - a) * ease(k); put(); }); }, turn = (z) => { const a = v.r, z0 = v.z; return tw(1.5, (k) => { v.r = a + PI * ease(k); v.z = z0 + (z - z0) * ease(k); put(); }); };
-  let fov = 46; setCam(() => ({ eye: [-50.4, 2.7, 19.7], at: [-30 + (v.x + 30) * 0.2, 1.7, 17.7], fov }), true);
-  ui({ step: 'The van driver', say: ['The van brings parcels to the shops. It comes down Park Road, behind them.'] }); await drive(-22.5, 4.5); vanG.brake(true); vanDriver.set({ sad: true }); setTime(1, true); fov = 30; await wait(2.2); j.shots.push(await snap()); fov = 46;
-  const m1 = mark(v.x - 5.5, v.z, 3.2, 2.5); says(['The only loading place has two parked cars in it.', 'Click the yellow place to drive on and look for somewhere to stop.']); await tap(v.x - 5.5, 0.1, v.z, 3.8, 2.4, 3); unmark(m1);
-  says(['There is nowhere to stop, so the van turns round at the end of the road and comes back.']); note('van-turning'); pass(6, 2.7); await drive(-43, 3); await turn(17.2); await drive(-9, 4.6); await turn(19.3); await drive(-21, 2.4); vanG.brake(true); await until(() => minute >= 6); j.shots.push(await snap());
-  const m2 = mark(v.x - 5.5, v.z, 3.2, 2.5); says(['The loading place is still taken.', 'Click the yellow place to try once more.']); await tap(v.x - 5.5, 0.1, v.z, 3.8, 2.4, 3); unmark(m2); pass(9, 2); await drive(-40.5, 3.6); await tw(0.8, (k) => { v.z = 19.3 + 0.75 * ease(k); put(); }); vanG.brake(true);
-  vanDriver.g.visible = false; vanMan.g.visible = true; vanMan.g.position.set(-41, 0.1, 18.3); vanMan.set({ turn: -PI / 2 + 0.3 }); await walkTo(vanMan, -44.4, 18.4, 1.6); vanMan.g.rotation.y = -PI / 2 + 0.35; await until(() => minute >= 9); await wait(0.6); j.shots.push(await snap());
-  says(['The van driver gave up after 9 minutes and is carrying the parcels from the end of the road.', 'The van never reached my cable, so my count has nothing here.']); await wait(1.2); };
+const vanG = heroVan(g), vanDriver = person(vanG.seat, { ...WHO.van, k: 1.08 }, 0, 0, 0, { sit: true }), vanMan = person(g, WHO.van, 0, 0.1, 0, { parcel: true, arms: ['fwd', 'fwd'], sad: true }), vanMark = place(vanG, -0.3, 0, 6.2, 3.1, 0); glowMarks(vanMark); vanMark.visible = vanG.visible = vanMan.g.visible = false;
+RUN.van = async (j) => { auto = true; show({ clock: true }); sunAt(-14, 18); vanG.visible = true; vanMan.g.visible = false; vanDriver.g.visible = true; vanDriver.set({ sad: false }); const v = { x: 1, z: 19.2, r: PI }, put = () => { vanG.position.set(v.x, 0.1, v.z); vanG.rotation.y = v.r; }; put(); vanG.brake(false);
+  const drive = (x, sec) => { const a = v.x; vanG.brake(false); return tw(sec, (k) => { v.x = a + (x - a) * ease(k); put(); }).then(() => vanG.brake(true)); }, turn = (z) => { const a = v.r, z0 = v.z; vanG.brake(false); return tw(1.6, (k) => { v.r = a + PI * ease(k); v.z = z0 + (z - z0) * ease(k); put(); }); };
+  const clickVan = async () => { vanMark.visible = true; await tap(v.x, 0.1, v.z, 5.6, 2.9, 3); vanMark.visible = false; };
+  let fov = 46; setCam(() => ({ eye: [-3.4, 3.3, 20.3], at: [-19 + (v.x + 19) * 0.25, 1.5, 17.9], fov }), true);
+  ui({ step: 'The van driver', say: ['The van brings parcels to the shops. It turns into Park Road, behind them, where the loading place is.'] }); await wait(1.2); await drive(-13.2, 3.4); vanDriver.set({ sad: true }); setTime(1, true); await wait(1.4); j.shots.push(await snap());
+  says(['The only loading place has two parked cars in it.', 'Click the van to drive on and look for somewhere to stop.']); await clickVan();
+  says(['There is nowhere to stop, so the van turns round at the end of the road and comes back.']); note('van-turning'); pass(6, 2.6); await drive(-44, 4); await turn(18.2); await drive(-8.6, 4.6); await turn(19.2); await drive(-13.2, 1.6); await until(() => minute >= 6); j.shots.push(await snap());
+  says(['The loading place is still taken.', 'Click the van to try once more.']); await clickVan(); says(['Up the road and back again.']); pass(9, 2.9); await drive(-44, 3.8); await turn(18.2); await drive(-9.2, 4.4); await tw(0.8, (k) => { v.z = 18.2 + 0.5 * ease(k); put(); });
+  vanDriver.g.visible = false; vanMan.g.visible = true; vanMan.g.position.set(-7.2, 0.1, 20.0); vanMan.set({ turn: PI / 2 }); fov = 38; await walkTo(vanMan, -10.4, 16.4, 2.2); vanMan.g.rotation.y = PI / 2 - 0.5; await until(() => minute >= 9); await wait(0.8); j.shots.push(await snap());
+  says(['The van driver gave up after 9 minutes and is carrying the parcels in from the road.', 'The van never reached my cable, so my count has nothing here.']); await wait(1.2); };
 
 // ---- the photographs and the pin ---------------------------------------------------------------------------------------------------------------
 function photoStep(j) { td.state = 'photos'; show({}); sunAt(-6, 10); setCam(VIEW.pins, true); let k = -1, kind = '';
@@ -223,7 +224,7 @@ function endStep() { td.state = 'end'; td.want = 'button'; jingle(); setCam(VIEW
 // ---- every picture ------------------------------------------------------------------------------------------------------------------------------
 let lastT = 0; s.tick = (t, dt0) => { const real = Math.min(1.5, lastT ? t - lastT : dt0) * SPEED; lastT = t; for (let left = real; left > 1e-6; left -= 0.1) { const dt = Math.min(0.1, left); tickEast(dt); tickWest(dt); }   // the traffic keeps real time even when the machine draws slowly
   if (camT) { const q = pose(), k = 1 - Math.exp(-Math.min(0.5, real / SPEED) * camRate * Math.min(SPEED, 3)); for (let i = 0; i < 3; i++) { s.eye[i] += (q.eye[i] - s.eye[i]) * k; s.at[i] += (q.at[i] - s.at[i]) * k; } s.fov += (q.fov - s.fov) * k; }
-  const pulse = 1 + Math.sin(t * 4.2) * 0.05; for (const m of marks) m.scale.set(pulse, 1, pulse); for (const j of JOURNEYS) if (j.mark.visible) j.mark.scale.set(pulse, 1, pulse); heroMark.scale.set(pulse, 1, pulse); postS.ring.scale.set(pulse, 1, pulse); postI.ring.scale.set(pulse, 1, pulse);
+  const pulse = 1 + Math.sin(t * 4.2) * 0.05; vanMark.scale.set(pulse, 1, pulse); for (const m of marks) m.scale.set(pulse, 1, pulse); for (const j of JOURNEYS) if (j.mark.visible) j.mark.scale.set(pulse, 1, pulse); heroMark.scale.set(pulse, 1, pulse); postS.ring.scale.set(pulse, 1, pulse); postI.ring.scale.set(pulse, 1, pulse);
   if (waits.length) waits = waits.filter((w) => { if (!w.fn()) return true; w.res(); return false; }); };
 setScene(s); start();
 // ?go=<a journey> starts at that journey, and ?go=count starts at the last step with five pins in. Both are for checking only.
