@@ -25,3 +25,12 @@ The owner's brief is in `brief.txt` (the original file is `brief-original.rtf`).
 - The classrooms have fast Windows computers, so do not hold back the look.
 - Say "check" and "plan", never "lens" or "solution". Say "pollution", never "smoke".
 - The block style, the family and Florence's band come from `../level-kit/`. The kit must not be changed.
+
+## The district's layout (30 Nov 2026)
+
+The seven agents' scenes disagreed about two positions. The owner said "you decide", so Claude decided, following the town map in `map/`:
+
+- The clock tower stands on the north-west corner of the crossroads.
+- The park, with its pond and bandstand, is south-west of the crossroads, south of the southern shops, with the park road and park gate between them.
+
+The town map in `map/index.html` is the one layout for every part. A shared district built from it is in `district/` (in progress); every part uses it when the game is built, and no part builds its own town.
