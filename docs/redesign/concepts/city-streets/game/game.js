@@ -1,0 +1,138 @@
+// City Streets, the whole game: the start page that joins the six playable parts into one game of seven steps.
+// It shows the district as car town, opens each part from its own folder in a frame, learns from the part that it has ended, opens the next part when the
+// child presses the part's own button to go on, and shows which of the seven steps the child is on. It changes nothing in how a part plays or looks.
+// There is no score, no money, no stars, no timer and no way to fail. The record of the child's work (localStorage "citystreets.v1") is written and read by the
+// parts themselves; this page only empties it when a new game starts, and fills it with a ready-made record when a step is opened directly for checking.
+// Nothing is sent anywhere, and no outside file is loaded. EVERY WORD BELOW IS A PLACEHOLDER.
+import { $, btn, ui, esc, setPlace } from '../../level-kit/shell.js';
+import { newScene, setScene, start, QS } from '../../level-kit/stage.js';
+import { B, group, fig, FAMILY } from '../../level-kit/blocks.js';
+import { beep, jingle } from '../../level-kit/sound.js';
+import { buildDistrict, districtLook } from '../district/district.js';
+
+// ---- the seven steps, in the order of play -----------------------------------------------------------------------------------------------
+// page is the part's own page, which is loaded from the part's own folder as it is. writes is what the part adds to the record
+export const STEPS = [
+  { id: 'opening', name: 'The district opens', page: '../opening-and-recap/index.html', writes: ['goal'] },
+  { id: 'traffic-detective', name: 'Traffic Detective', page: '../traffic-detective/index.html', writes: [] },
+  { id: 'build-the-network', name: 'Build the Bus Network', page: '../build-the-network/index.html', writes: ['route'] },
+  { id: 'redesign-the-street', name: 'Redesign the Street', page: '../redesign-the-street/index.html', writes: ['street'] },
+  { id: 'shuttle-test', name: 'The Shuttle Test', page: '../shuttle-test/index.html', writes: ['shuttle'] },
+  { id: 'morning-rush', name: 'Morning Rush', page: '../morning-rush/index.html', writes: ['rush'] },
+  { id: 'closing', name: 'The district’s own goals', page: '../opening-and-recap/closing.html', writes: ['districtGoals'] },
+];
+const N = STEPS.length;
+
+// ---- the words (placeholders, written for this trial only) ---------------------------------------------------------------------------------
+const W = {
+  label: 'This is a trial game. Its words are placeholders.', title: 'City Streets', sub: 'Make the streets work for everyone',
+  intro: 'Welcome to City Streets. This district is full of cars, and many people cannot get where they need to go.',
+  seven: 'There are seven parts to play. The first one is called The district opens.', start: 'Start',
+  soFar: (n) => `You have played ${n} of the 7 parts of City Streets.`, nextIs: (n, name) => `The next part is number ${n}, ${name}.`, carry: 'Carry on',
+  all: 'You have played all seven parts of City Streets.', again: 'You can play the game again from the start.', playAgain: 'Play again from the start',
+  squares: 'The seven parts', goOn: 'Go on to the next part', back: 'Back to the start screen', partOf: (n) => `Part ${n} of 7`, note: 'The words are placeholders.', hub: 'AI Lab start page',
+  reset: 'Start a new game', resetAsk: ['Do you want to start a new game?', 'The work you have done in the district will be cleared.'], resetYes: 'Yes, start a new game', resetNo: 'No, keep my game',
+};
+
+// ---- what is remembered ------------------------------------------------------------------------------------------------------------------
+// RECORD is the record that the parts pass on. GAME is this page's own note of how many steps have ended. Both are kept on this device only, and every use of
+// the device's memory may fail quietly: the game then still plays, each part falls back on its ready-made values, and nothing is carried from part to part
+const RECORD = 'citystreets.v1', GAME = 'citystreets.game.v1';
+let at = 0; try { const v = JSON.parse(localStorage.getItem(GAME) || '0'); if (Number.isInteger(v) && v >= 0 && v <= N) at = v; } catch (e) { /* the game starts from the beginning */ }
+const save = () => { try { localStorage.setItem(GAME, JSON.stringify(at)); } catch (e) { /* the game goes on without it */ } };
+const readRecord = () => { try { const r = JSON.parse(localStorage.getItem(RECORD) || '{}'); return r && typeof r === 'object' && !Array.isArray(r) ? r : {}; } catch (e) { return {}; } };
+const writeRecord = (r) => { try { if (r) localStorage.setItem(RECORD, JSON.stringify(r)); else localStorage.removeItem(RECORD); } catch (e) { /* the parts still play without the record */ } };
+// The ready-made record, used only when a step is opened directly with "?step=". Each field has the shape that its part writes, with the values of the sample
+// path that the parts' own play scripts take: the goal "people cross safely", the bus line with the far homes and without the hospital, the sample street,
+// the shuttle that passed everything it was tested on, and the far-homes bus stop with the three settings at the park gate
+export const READY = {
+  goal: 'crossing',
+  route: { stops: ['Shops', 'School', 'Crossroads', 'Far homes', 'Offices'], servesFarHomes: true },
+  street: ['walking', 'trees', 'cars', 'cars', 'bus', 'walking'],
+  shuttle: { passed: ['clear', 'rain', 'cones', 'cyclist', 'dog', 'crossing', 'dark', 'dog+dark', 'cyclist+rain'], notPassed: [], untested: ['fog', 'snow', 'ice'] },
+  rush: { change: 'A second bus stop at the far homes', concert: ['Straight to the far homes and back, a bus every three minutes', 'The park road is closed to cars for the evening', 'The shuttles take people who cannot walk far'] },
+  districtGoals: [],
+};
+// the record as it would stand when step i (counted from 0) begins: the ready-made work of the steps before it, and nothing from step i or later
+const readyBefore = (i) => { const r = {}; STEPS.slice(0, i).forEach((s) => s.writes.forEach((k) => { r[k] = READY[k]; })); return r; };
+
+let home = null, playing = -1, frame = null, ended = -1, tidier = null;
+const ONSITE = /\/eco-town\/concepts\/city-streets\/game\//.test(location.pathname);
+
+// ---- the page ------------------------------------------------------------------------------------------------------------------------------
+setPlace({ number: 2, town: W.title, level: '', label: W.label });
+document.body.insertAdjacentHTML('beforeend', '<div class="play ui" id="play" hidden><div class="bar" id="bar"></div><div id="hold" style="flex:1;min-height:0;display:flex"></div></div>');
+const app = document.querySelector('.app');
+// the seven squares: a tick for a step that has ended, yellow for the step that comes next or is being played
+const squares = (now) => `<ol class="ui-progress" aria-label="${esc(W.squares)}">${STEPS.map((s, i) => `<li class="${i < at ? 'is-done' : ''}${i === now ? ' is-now' : ''}" title="${esc(s.name)}">${i + 1}</li>`).join('')}</ol>`;
+const titleHtml = `<b class="n">2</b><span>${esc(W.title)}<small>${esc(W.sub)}</small></span>`;
+
+// ---- the start screen: the district as the child first finds it, car town at eight in the morning --------------------------------------------
+// The camera stands on the south side of Cross Street near the foot of the bridge and looks east to the clock tower. All four lanes are full of waiting cars,
+// and the family stands on the pavement in front of them. The town itself is the shared district, unchanged
+const car = (parent, x, z, c, dir) => { const g = group(parent, x, 0.12, z); g.rotation.y = dir > 0 ? 0 : Math.PI; B(g, 0, 0, 4.2, 1.9, 0.3, 0.9, c); B(g, -0.2, 0, 2.4, 1.7, 1.2, 0.8, '#cfd8e0'); for (const wx of [-1.3, 1.3]) for (const wz of [-0.85, 0.85]) B(g, wx, wz, 0.8, 0.3, 0, 0.8, '#1f2a44'); return g; };
+function makeHome() { const look = districtLook({ better: 0, night: 0, view: 'street' }), s = newScene(50, look), town = buildDistrict(s.g, { better: 0, hour: 8, minute: 0, stops: false });
+  const foot = town.places.bridgeFoot, tower = town.places.clockTower, cs = town.crossStreet.wide;
+  Object.assign(s, { eye: [foot.x + 0.5, 3.2, 5.4], at: [tower.x + 5, 8.6, -2.2], fov: 56, still: true, minAspect: 1.7, bloom: look.bloom });
+  s.sun.position.set(-26 + look.sun[0], look.sun[1], -2 + look.sun[2]); s.sun.target.position.set(-26, 0, -2);
+  for (const sg of town.signals) sg.set('red');
+  // the queue: the two northern lanes drive east and the two southern lanes drive west, and nobody is moving
+  const COL = ['#b9483a', '#4a6f9c', '#8a8f98', '#c79a3a', '#e9e2d0', '#5d6b7a', '#a04a3a', '#3f5a78'];
+  cs.lanes.forEach((z, l) => { let x = cs.x1 + [12, 14.5, 11, 17][l], n = l * 3; while (x < cs.x2 - 4) { car(s.g, x, z, COL[n % COL.length], l < 2 ? 1 : -1); x += 6 + (n % 3) * 0.6; n++; } });
+  // the family on the south pavement, side by side, turned towards the camera
+  const fx = foot.x + 9.6, pz = cs.pavements[1];
+  fig(s.g, fx, 0.25, pz - 1.5, { ...FAMILY[0], pack: '#ffd257', turn: -1.9, arms: ['up', 'down'] }); fig(s.g, fx + 0.7, 0.25, pz - 0.3, { ...FAMILY[1], turn: -1.8, arms: ['down', 'down'] }); fig(s.g, fx + 1.4, 0.25, pz + 0.9, { ...FAMILY[2], turn: -1.7, arms: ['down', 'up'] });
+  s.town = town; return s; }
+// an empty scene that costs nothing to draw, shown behind a part while it is played
+function makeEmpty() { const s = newScene(10, districtLook({ better: 0, night: 0, view: 'street' })); Object.assign(s, { eye: [0, 3, 10], at: [0, 3, 0], fov: 40, still: true }); return s; }
+const empty = makeEmpty();
+
+// Florence's band on the start screen: what she says, the seven squares, and one big yellow button to start or to carry on
+function band() { const prog = document.createElement('div'); prog.className = 'prog'; prog.innerHTML = squares(at < N ? at : -1); let say, go;
+  if (!at) { say = [W.intro, W.seven]; go = btn(W.start, 'sun big', newGame); }
+  else if (at >= N) { say = [W.all, W.again]; go = btn(W.playAgain, 'sun big', newGame); }
+  else { say = [W.soFar(at), W.nextIs(at + 1, STEPS[at].name)]; go = btn(W.carry, 'sun big', () => open(at)); }
+  // on the AI Lab site one more button goes back to the AI Lab start page. The address is a guess at where the site will put this game, and it has not been tried
+  const hub = ONSITE ? [btn(W.hub, 'small', () => { location.href = new URL('../../../../', location.href).href; })] : [];
+  document.body.classList.add('home'); ui({ stepHtml: titleHtml, say, tray: [prog, ...hub, ...(at > 0 && at < N ? [btn(W.reset, 'small', askReset)] : []), go], over: '' }); }
+function askReset() { ui({ stepHtml: titleHtml, say: W.resetAsk, tray: [btn(W.resetNo, 'sun', band), btn(W.resetYes, '', newGame)], over: '' }); }
+// a new game starts with an empty record
+function newGame() { at = 0; save(); writeRecord(null); open(0); }
+function showHome() { if (!home) home = makeHome(); setScene(home); band(); }
+
+// ---- playing a part ------------------------------------------------------------------------------------------------------------------------
+// The part's own page is opened in a frame that fills the page under a narrow bar. "?next=" asks the part for its button to go on (each part has this hook; the
+// opening always has its own button, and the closing has none because nothing follows it). speed, fx, plain and fps are passed on from this page's address, so
+// that the whole game can be checked quickly. extra is a piece of the part's own address, for checking only (for example "at=plate")
+function open(i, extra = '') { if (i < 0 || i >= N) return; playing = i; ended = -1; beep(660, 0.08);
+  const q = new URLSearchParams(); if (i < N - 1) q.set('next', W.goOn); for (const k of ['speed', 'fx', 'plain', 'fps']) if (QS.has(k)) q.set(k, QS.get(k));
+  if (tidier) tidier.disconnect(); tidier = null;
+  frame = document.createElement('iframe'); frame.title = `${W.partOf(i + 1)}: ${STEPS[i].name}`; frame.style.cssText = 'flex:1;border:0;width:100%'; const f = frame; f.addEventListener('load', () => tidy(f));
+  frame.src = `${STEPS[i].page}?${q}${extra ? `&${extra}` : ''}`;
+  $('hold').replaceChildren(frame); bar(); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); }
+// Inside the game a part's last screen should not offer "Play again", because the next part follows (and after the closing the bar leads back). The parts are
+// not changed for this: the game looks into the frame, which is a page of the same site, and puts away any button with exactly those words. If the browser
+// will not let the game look into the frame, the button stays, and it only plays that part again inside the frame
+function tidy(f) { if (f !== frame) return; try { const d = f.contentDocument, hide = () => { for (const b of d.querySelectorAll('button')) if (b.textContent.trim() === 'Play again' && b.style.display !== 'none') b.style.display = 'none'; };
+  tidier = new f.contentWindow.MutationObserver(hide); tidier.observe(d.documentElement, { childList: true, subtree: true, characterData: true }); hide(); } catch (e) { /* the part is left as it is */ } }
+function bar() { const i = playing, el = $('bar'), last = i === N - 1 && ended === i;
+  el.innerHTML = `<button type="button" data-back${last ? ' class="sun"' : ''}>${esc(W.back)}</button><b class="n">2</b><span class="game">${esc(W.title)}</span><span class="note">${esc(W.note)}</span><span class="where"><b>${esc(W.partOf(i + 1))}</b> ${esc(STEPS[i].name)}</span>${squares(i)}`;
+  el.querySelector('[data-back]').onclick = leave; }
+// The part says that it has ended: its last screen is showing. From then on the step counts as played
+function partEnded() { if (playing < 0) return; if (ended !== playing) jingle(); ended = playing; if (at < playing + 1) { at = playing + 1; save(); } bar(); }
+// the child pressed the part's button to go on: the next part takes the place of this one
+function goOn() { if (playing < 0) return; partEnded(); if (playing < N - 1) open(playing + 1); else leave(); }
+// back to the start screen: the frame is taken away. A part that was left in the middle starts from its beginning the next time
+function leave() { if (playing < 0) return; playing = -1; if (tidier) tidier.disconnect(); tidier = null; frame = null; $('hold').replaceChildren(); $('play').hidden = true; app.classList.remove('asleep'); showHome(); }
+// Three parts say { cityStreets: 'end' | 'next' } and three say { cityStreetsPart: 'end' | 'next' }; the game hears both
+addEventListener('message', (e) => { if (!frame || e.source !== frame.contentWindow || !e.data || typeof e.data !== 'object') return; const what = e.data.cityStreetsPart || e.data.cityStreets;
+  if (what === 'end') partEnded(); else if (what === 'next') goOn(); });
+
+// ---- the beginning ---------------------------------------------------------------------------------------------------------------------------
+// "?step=4" opens step 4 directly with the ready-made record of steps 1 to 3, for checking only. "&part=" adds a piece of the part's own address,
+// for example "?step=5&part=at%3Dplate" opens the Shuttle Test at its plate
+const jump = Math.floor(+QS.get('step') || 0);
+if (jump >= 1 && jump <= N) { at = jump - 1; save(); writeRecord(readyBefore(jump - 1)); open(jump - 1, QS.get('part') || ''); } else showHome();
+start();
+// for the script that plays the game through and takes its pictures
+window.game = { STEPS, W, READY, open, leave, record: () => { try { return localStorage.getItem(RECORD); } catch (e) { return 'cannot be read'; } }, get at() { return at; }, get step() { return playing; }, get ended() { return ended; }, get frame() { return frame; }, get home() { return home; } };

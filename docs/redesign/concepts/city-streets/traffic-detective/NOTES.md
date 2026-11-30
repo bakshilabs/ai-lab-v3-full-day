@@ -52,3 +52,7 @@ The files are `index.html`, `part.js` (the play), `things.js` (vehicles, people,
 **Am I proud of it?** I am proud of the bus, the last board and the way the pin now leads to Florence's count. I am not yet proud of the nurse's journey or of the walking.
 
 **Am I impressed by the experience?** In part. The moment when the word changes to "people" and the board fills is the best thing in it, and a child should feel it. The five journeys are clear, but two of them are still more watched than played.
+
+## The repair pass (after the final play-through)
+
+One short pass repaired four breakages and changed nothing else. The counts at the pins moved from small signs on the plan to a strip under the board, so nothing on the last board covers anything else; the pins themselves still stand on the plan where the child put them. The bus journey now opens on the white-haired rider herself, with the glass beside her taken away for that moment. The bus stop sign, the two signposts and the "Loading place" sign are whole in every view. `play.mjs` holds the filling of the board part-way while it takes the "filling" pictures. One test picture of each repair is in `pictures/check/`.

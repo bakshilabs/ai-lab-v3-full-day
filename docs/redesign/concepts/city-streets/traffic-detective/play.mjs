@@ -38,7 +38,7 @@ try {
     await want('button'); await shot(`${id}-end`, 900); await press('See the photographs'); await want('photo'); await p.waitForTimeout(800); await p.click(`#over .photo[data-photo="${J.photo}"]`); await shot(`${id}-photograph-chosen`, 600); await press('Put my pin here'); await shot(`${id}-pin-in`, 1200); }
   if (GO && PLAY[GO]) await done(errors ? 1 : 0);
   await want('word'); await shot('count-five-pins-in', 2600);
-  for (const w of ['cars', 'vehicles', 'people']) { await press(w); if (w !== 'cars') await shot(`count-${w}-filling`, w === 'people' ? 2600 : 1300); await want('word'); await shot(`count-${w}`, 900); }
+  for (const [i, w] of ['cars', 'vehicles', 'people'].entries()) { if (i) await p.evaluate(() => { window.td.hold = true; }); await press(w); if (i) { await seen(`fill-${i}`); await shot(`count-${w}-filling`, 300); await p.evaluate(() => { window.td.hold = false; }); } await want('word'); await shot(`count-${w}`, 900); }   // the filling is held part-way while its picture is taken
   await press('Go on'); await shot('end', 2500);
   // this part reads nothing from the record of the game and writes nothing, and this line shows it
   console.log('RECORD citystreets.v1 =', await p.evaluate(() => { try { return localStorage.getItem('citystreets.v1'); } catch (e) { return 'cannot be read'; } }));
