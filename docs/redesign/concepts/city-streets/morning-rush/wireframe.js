@@ -65,7 +65,7 @@ ${[94, 114, 134].map((x, i) => `<circle cx="${x}" cy="${128 + i * 2}" r="5"/><re
 ${['School', 'Hospital', 'Offices'].map((t, i) => `<polygon points="168,${82 + i * 16} 206,${82 + i * 16} 212,${88 + i * 16} 206,${94 + i * 16} 168,${94 + i * 16}" class="p"/><text x="172" y="${91 + i * 16}" class="s">${t}</text>`).join('')}
 <rect x="222" y="136" width="54" height="24" rx="5" class="f"/><circle cx="234" cy="162" r="4" class="p"/><circle cx="264" cy="162" r="4" class="p"/><text x="240" y="151" class="s">Bus</text>
 <path d="M282 164 a13 13 0 0 1 26 0" class="m"/><text x="280" y="144" class="s">Sunrise</text>`,
-      cap: 'It is seven o\'clock on a dry autumn morning, and the street lamps and shop windows are still lit. The three people of the family stand under the clock tower with small flags, and each of them is going to a different place. A bus waits at the stop on Cross Street.',
+      cap: 'It is seven o\'clock on a dry autumn morning, and the street lamps and shop windows are still lit. The three people of the family stand under the clock tower with small flags, and each of them is going to a different place. Tall plain blocks rise above the shops in a warm haze, and a bus waits at the stop on Cross Street.',
       panel: [
         ['h', 'Monday morning'],
         ['say', 'Your bus route, your street and your shuttle are all here. Let us try them together on a real morning.'],
@@ -85,7 +85,7 @@ ${bus(108, 106)}${car(180, 107)}${car(192, 107)}${car(204, 107)}${car(216, 107)}
 <path class="m d" d="M178 99 q8 -5 16 0 t16 0 t16 0"/><text x="190" y="92" class="s">Haze</text>
 ${flag(150, 78)}${flag(232, 72)}<circle cx="218" cy="98" r="6" class="af"/>${flag(218, 100)}${CUR(220, 100)}
 ${WAITING}`),
-      cap: 'It is eight o\'clock, and small people fill the pavements from the river homes to the offices. They walk, cycle, and ride the bus, the shuttle and cars. A queue of cars with a bus caught in it grows on Cross Street, and a grey haze hangs over it. Each of the family has a flag and a yellow place.',
+      cap: 'It is eight o\'clock in a dense town of tall sand-coloured blocks with hardly a tree outside the park. Small people fill the pavements from the river homes to the offices. They walk, cycle, and ride the bus, the shuttle and cars. Cars fill Cross Street and the car park, a bus is caught in the queue, and a warm grey haze hangs over the street. Each of the family has a flag and a yellow place.',
       panel: [
         ['h', 'Monday morning'],
         ['say', 'I am counting everyone as they go. I will tell you what I counted when the bell rings at nine.'],
@@ -105,7 +105,7 @@ ${WAITING}
 <circle cx="136" cy="52" r="7" class="af"/>${CUR(137, 53)}
 <circle cx="258" cy="24" r="6" class="d"/><circle cx="304" cy="90" r="6" class="d"/><circle cx="252" cy="186" r="6" class="d"/>
 <text x="30" y="164" class="s b">The bell rings at nine.</text><text x="30" y="176" class="s">Four places glow.</text>`),
-      cap: 'At nine o\'clock the bell rings and nobody moves. People who arrived stand in rows in front of the school, the hospital and the offices. People who are late are still in the street, and people at the far homes never left their doorsteps. Four yellow places glow.',
+      cap: 'At nine o\'clock the bell rings and nobody moves. People who arrived stand in rows in front of the school, the hospital and the offices. People who are late are still in the street among the cars and the haze, and people at the far homes never left their doorsteps. Four yellow places glow.',
       panel: [
         ['h', 'Nine o\'clock'],
         ['say', 'The morning has stopped. Go and look at each place before we talk about it.'],
@@ -128,7 +128,7 @@ ${flag(50, 122)}
 <rect x="238" y="54" width="62" height="24" rx="5" class="f"/><circle cx="250" cy="80" r="4" class="p"/><circle cx="288" cy="80" r="4" class="p"/><text x="250" y="69" class="s">Late bus</text>
 <rect x="236" y="92" width="28" height="12" rx="4"/><rect x="270" y="92" width="28" height="12" rx="4"/>
 <text x="234" y="126" class="s">Cars in a queue</text><text x="234" y="40" class="s">The street</text>`,
-      cap: 'In front of the school, the children who arrived stand in a row of ten painted squares. Eight squares have a child in them and the two nearest are empty. In the street beside the school, the bus with the missing children is stuck in a queue of cars.',
+      cap: 'In front of the school, the children who arrived stand in a row of ten painted squares. Eight squares have a child in them and the two nearest are empty. In the street beside the school, under hazy tall blocks, the bus with the missing children is stuck at a red light.',
       panel: [
         ['h', 'At the school'],
         ['say', 'I counted 8 of every 10 people at their place by nine. The others are on that bus.'],
@@ -172,7 +172,7 @@ ${WAITING}
         ['cards', 0, ['A bus stop for the far homes', 'Your bus route goes on down the long road.'], ['The shuttle visits the far homes', 'The shuttle drives there on streets it has passed its tests for.']],
         ['how', 'Choose one change, then click where it should go.'],
       ],
-      note: 'The child fills one gap with a word button, chooses one of Florence\'s two changes, and then clicks one of the lit places to put it there. Florence does exactly what she was asked, says so plainly, and does not say what will happen to the other three outcomes. Different requests bring different changes, for example a crossing by the hospital for safe journeys.',
+      note: 'The picture already has the clearer, brighter look of the second Monday, although the people have not yet moved. The child fills one gap with a word button, chooses one of Florence\'s two changes, and then clicks one of the lit places to put it there. Florence does exactly what she was asked, says so plainly, and does not say what will happen to the other three outcomes. Different requests bring different changes, for example a crossing by the hospital for safe journeys.',
       layout: 'wide',
     },
     {
@@ -186,7 +186,7 @@ ${car(204, 107)}${car(216, 107)}${bus(246, 167)}
 <rect x="8" y="144" width="96" height="48" class="p"/><text x="13" y="155" class="s b">First Monday</text>
 ${Array.from({ length: 10 }, (_, k) => `<rect x="${13 + k * 8.6}" y="159" width="7" height="7"${k < 8 ? ' class="f"' : ' class="d thin"'}/>`).join('')}
 <text x="13" y="176" class="s">On time: 8 of 10</text><text x="13" y="187" class="s">Far homes: waiting</text>`),
-      cap: 'On the second Monday a bus stands at the new stop and nobody is left on the doorsteps of the far homes. The queue and the haze on Cross Street are shorter. The bus now has further to go, so a few more people are still on their way at nine. The first photograph stays in the corner.',
+      cap: 'On the second Monday the air is clearer, and the town is brighter, with street trees and green roofs. A bus stands at the new stop and nobody is left on the doorsteps of the far homes. The queue on Cross Street is short, the haze has almost gone and the car park is half empty. The bus now has further to go, so a few more people are still on their way at nine. The first photograph stays in the corner.',
       panel: [
         ['h', 'What changed?'],
         ['say', 'What changed? Look at all four rows, not only the one you asked about.'],
