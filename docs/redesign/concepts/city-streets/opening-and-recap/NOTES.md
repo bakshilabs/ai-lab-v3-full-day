@@ -20,6 +20,10 @@ When a piece is held inside another page, it sends `{ cityStreets: 'end', part }
 
 The critique is in `CRITIQUE.md`. In answer to it, the tests are now seen from one fixed place above the corner of the crossroads and last 25 seconds each. The result stays on the street, and the three results stand side by side as large cards. Eleven people come to the crossing in every test, so the counts add up. The shops, the work district and the far homes each show a problem. The closing's board is wide, its tiles are larger, and each goal keeps its own place. The cut between views can no longer leave a blank picture, the development readout is gone, and the street is called School Street.
 
+## The short repair pass
+
+After the final play-through, two breakages were repaired and nothing else was changed. The "Green light" sign now stands to the right of the clock tower, so the sign that counts the people who crossed no longer covers its words. The camera on the bus seat was raised a little, so the head of a grown-up no longer stands in front of the card in the Goal frame. The two test pictures are `pictures/check/repair-1.jpg` and `pictures/check/repair-2.jpg`. The full play-through was not run again after this pass.
+
 ## What is still weak
 
 - The family is seen from behind for much of the opening, and during the tests they are small on the bus.
