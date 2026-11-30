@@ -185,7 +185,7 @@ const POSE = {
   3() { const b = bus(36.25, lane, 0); family(b, { heads: [1.0, 1.0, 0.9], arms: [['down', 'down'], ['up', 'down'], ['down', 'down']] }); look([35.9, 6.7, 0.3], [54, 2.6, -21], 47);
     car(51.5, -19.3, -PI / 2, 0, { fast: true }); car(51.5, -30, -PI / 2, 3, { fast: true }); car(46.5, -12.6, PI / 2, 1); car(46.5, -27, PI / 2, 5, { fast: true }); car(51.5, -9.5, -PI / 2, 2); car(46, -2.4, 0, 4); car(54.5, 2.2, PI, 1); car(60, 2.2, PI, 2);
     [[42.9, -19.9, 0], [42.5, -18.8, 1], [43.1, -17.8, 2], [42.3, -21, 3], [42.2, -17.1, 0]].forEach(([x, z, i], n) => kid(g, x, z, PI / 2 + (n % 2 ? 0.5 : -0.2), i + n, { sad: true, head: n === 1 ? 0.7 : 0 })); person(g, 41.9, -19.6, PI / 2 - 0.3, 5, { sad: true });
-    marker(102.5, 14.5, -27, 'Hospital'); plate(s, 'School', [68.5, 8.4, -29]); },
+    marker(99, 16, -35, 'Hospital'); plate(s, 'School', [68.5, 8.4, -29]); },
   // 4. Florence offers to help: the signal box has one large empty yellow frame, and everybody waits
   4() { jam(null, 0); },
   // 5. The first goal, cars go faster: cars pour through, the crowd at the crossing grows, and the bus still waits
@@ -204,13 +204,13 @@ const POSE = {
   // r3. The third question: the child picks the fastest car and gets a hint; two arches are lit
   r3() { ARCH = 2; BARRIER = 0; quiz(['people', 'florence', 'car2'], 2, 17.5); },
   // r4. The child chooses the district's own goal: three places in the Goal frame, six pictures below
-  r4() { ARCH = 3; BARRIER = 0; look([15.2, 2.5, -1.4], [3.4, 4.0, -9.2], 48); bus(21, 2.2, PI, { riders: [[1, 0.6, 2], [3, -0.6, 4]] });
+  r4() { ARCH = 3; BARRIER = 0; look([15.2, 2.5, -1.4], [3.9, 4.0, -8.9], 46); bus(21, 2.2, PI, { riders: [[1, 0.6, 2], [3, -0.6, 4]] });
     const p = group(g, 3.2, 0.12, -9.6); p.rotation.y = Math.atan2(s.eye[0] - 3.2, s.eye[2] + 9.6); B(p, 0, 0, 8.6, 2.2, 0, 0.4, '#8d95a8'); B(p, 0, 0, 8, 1.5, 0.4, 7.3, '#2b3a55'); B(p, 0, 0, 8.4, 1.7, 7.7, 0.3, '#16a3a3');
     board(p, 0, 6.75, 0.77, 7.4, 0.85, 0, (k, W, H) => { R(k, 0, 0, W, H, '#2b3a55'); T(k, 'Goal', 50, H * 0.82, 10, '#fff'); });
     B(p, 0, 0.74, 7.5, 0.06, 4.35, 2.35, PAPER); card(p, 'safe', -2.45, 4.45, 0.8, 2.3, 0, true); card(p, 'air', 0, 4.45, 0.8, 2.3, 0, true); glowMarks(frame(p, 2.45, 4.45, 0.8, 2.3, 2.12, true, { fill: 0.92, t: 0.14 }));
     ['safe', 'btime', 'air', 'quiet', 'hospital', 'homes'].forEach((id, i) => { const x = -2.45 + (i % 3) * 2.45, y = i < 3 ? 2.4 : 0.6; if (id === 'safe' || id === 'air') board(p, x, y, 0.78, 2.0, 1.7, 0, (k, W, H) => { R(k, 0, 0, W, H, '#3d4c6a'); k.strokeStyle = '#8d95a8'; k.lineWidth = 2.5; k.setLineDash([7, 6]); k.strokeRect(5, 5, W - 10, H - 10); });
       else { if (id === 'hospital') glowMarks(frame(p, x, y - 0.12, 0.76, 2.24, 1.94, true, { fill: 0.95, t: 0.13 })); board(p, x, y, 0.82, 2.0, 1.7, 0, cardDraw(id)); } });
-    const f = group(g, 9.2, 0.06, -2.3); f.rotation.y = -2.0; fig(f, 0, 0, 0, { ...FAMILY[0], pack: '#ffd257', arms: ['down', 'fwd'], turn: 0.25, step: 0.1 }); fig(f, 1.5, 0, -0.5, { ...FAMILY[1], turn: 0.5, head: 0.5 }); fig(f, -1.4, 0, -0.9, { ...FAMILY[2], turn: -0.2, arms: ['down', 'up'], head: -0.5 });
+    const f = group(g, 5.4, 0.06, -3.4); f.rotation.y = -2.5; fig(f, 0, 0, 0, { ...FAMILY[0], pack: '#ffd257', arms: ['down', 'fwd'], turn: 0.25, step: 0.1 }); fig(f, 1.5, 0, -0.5, { ...FAMILY[1], turn: 0.5, head: 0.5 }); fig(f, -1.4, 0, -0.9, { ...FAMILY[2], turn: -0.2, arms: ['down', 'up'], head: -0.5 });
     },
   // r5. The goal goes on the bridge, the barrier lifts, and buses run both ways
   r5() { ARCH = 3; BARRIER = 1; const b = bus(15.5, 2.2, PI); family(b, { heads: [0.3, 0, -0.3], arms: [['up', 'down'], ['up', 'up'], ['down', 'up']] }); look(seat(b, 4.7, 3.6), [-10, 9.4, -0.4], 60); evening(true);
