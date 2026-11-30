@@ -1,7 +1,7 @@
 // City Streets, the opening: "The district opens". Sketches only; every word for children is a sample.
 const cur = (x, y) => `<path class="cur" transform="translate(${x} ${y})" d="M0 0 l0 13 l3.5 -3 l3 6 l2.5 -1.2 l-3 -6 l4.5 0 z"/>`;
 // the front rail of the top deck and the backs of the family's heads
-const deck = '<line x1="6" y1="178" x2="314" y2="178"/><circle cx="140" cy="189" r="6" class="f"/><circle cx="160" cy="189" r="6" class="f"/><circle cx="180" cy="189" r="6" class="f"/><text x="10" y="192" class="s m">Top deck of the bus</text>';
+const deck = '<line x1="6" y1="178" x2="314" y2="178"/><circle cx="140" cy="189" r="6" class="f"/><circle cx="160" cy="189" r="6" class="f"/><circle cx="180" cy="189" r="6" class="f"/><text x="10" y="192" class="s">Top deck of the bus</text>';
 const pin = (x, y, c = 'p') => `<polygon class="${c}" points="${x},${y - 7} ${x + 6},${y} ${x},${y + 7} ${x - 6},${y}"/>`;
 const car = (x, y, w = 40, h = 18) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" class="p"/><circle cx="${x + w * 0.25}" cy="${y + h}" r="3" class="p"/><circle cx="${x + w * 0.75}" cy="${y + h}" r="3" class="p"/>`;
 const person = (x, y) => `<circle cx="${x}" cy="${y}" r="3"/><rect x="${x - 2.5}" y="${y + 4}" width="5" height="10" rx="2"/>`;
@@ -21,7 +21,7 @@ export default {
       title: 'The view from the bridge',
       tag: 'Front seat of the top deck, at the top of the bridge',
       svg: '<polygon class="f" points="130,172 190,172 164,72 156,72"/>'
-        + '<line x1="6" y1="150" x2="126" y2="150" class="m"/><line x1="6" y1="164" x2="124" y2="164" class="m"/><line x1="194" y1="150" x2="314" y2="150" class="m"/><line x1="196" y1="164" x2="314" y2="164" class="m"/><text x="12" y="160" class="s m">River</text>'
+        + '<line x1="6" y1="150" x2="126" y2="150" class="m"/><line x1="6" y1="164" x2="124" y2="164" class="m"/><line x1="194" y1="150" x2="314" y2="150" class="m"/><line x1="196" y1="164" x2="314" y2="164" class="m"/><text x="12" y="160" class="s">River</text>'
         + '<rect x="40" y="130" width="60" height="14"/><polyline points="40,130 50,122 60,130 70,122 80,130 90,122 100,130"/><text x="42" y="118" class="s">Homes</text>'
         + '<rect x="106" y="104" width="34" height="18"/><text x="109" y="116" class="s">Shops</text><rect x="182" y="104" width="34" height="18"/><text x="185" y="116" class="s">Shops</text>'
         + '<line x1="60" y1="98" x2="262" y2="98" class="m"/>'
@@ -30,7 +30,7 @@ export default {
         + '<ellipse cx="226" cy="89" rx="24" ry="7" class="f"/><text x="254" y="92" class="s">Park</text>'
         + '<rect x="141" y="38" width="10" height="34"/><rect x="153" y="30" width="12" height="42"/><rect x="167" y="42" width="10" height="30"/><text x="128" y="22" class="s">Work district</text>'
         + '<path d="M70 72 Q98 50 128 72" class="m"/><rect x="90" y="48" width="18" height="12" class="p"/><text x="95.5" y="58" class="s b">H</text><text x="46" y="52" class="s">Hospital</text>'
-        + '<line x1="181" y1="72" x2="250" y2="72" class="d m"/><rect x="252" y="62" width="9" height="8"/><rect x="264" y="62" width="9" height="8"/><rect x="276" y="62" width="9" height="8"/><text x="250" y="54" class="s">Far homes</text>'
+        + '<line x1="238" y1="72" x2="250" y2="72" class="d m"/><rect x="252" y="62" width="9" height="8"/><rect x="264" y="62" width="9" height="8"/><rect x="276" y="62" width="9" height="8"/><text x="250" y="54" class="s">Far homes</text>'
         + deck,
       cap: 'It is a dull morning in early autumn. From the top of the new bridge the whole district lies ahead, with Cross Street running straight through the middle to the tall work district.',
       panel: [
@@ -44,7 +44,7 @@ export default {
     {
       title: 'The bus is stuck, so the child looks around',
       tag: 'Front seat of the top deck, in the queue on Cross Street',
-      svg: '<polygon class="thin" points="6,96 146,82 146,92 90,172 6,172"/><polygon class="thin" points="314,96 174,82 174,92 230,172 314,172"/><text x="268" y="140" class="s m">Shops</text>'
+      svg: '<polygon class="thin" points="6,96 146,82 146,92 90,172 6,172"/><polygon class="thin" points="314,96 174,82 174,92 230,172 314,172"/><text x="268" y="140" class="s">Shops</text>'
         + '<line x1="140" y1="98" x2="180" y2="98" class="m"/>'
         + car(140, 148) + car(147, 126, 26, 12) + car(151, 108, 18, 8)
         + '<rect x="150" y="54" width="7" height="28"/><rect x="159" y="46" width="8" height="36"/><rect x="169" y="58" width="6" height="24"/>' + pin(163, 34) + '<text x="136" y="20" class="s">Work district</text>'
@@ -72,7 +72,7 @@ export default {
         + '<line x1="170" y1="118" x2="170" y2="136"/><line x1="177" y1="118" x2="177" y2="136"/><line x1="184" y1="118" x2="184" y2="136"/><line x1="191" y1="118" x2="191" y2="136"/><line x1="198" y1="118" x2="198" y2="136"/>'
         + person(166, 98) + person(176, 98) + person(186, 98) + person(196, 98) + '<text x="156" y="88" class="s">Children wait to cross</text>'
         + car(24, 121, 28, 11) + car(100, 121, 28, 11)
-        + '<line x1="6" y1="154" x2="220" y2="154" class="m"/><text x="12" y="166" class="s m">Shop roofs</text>'
+        + '<line x1="6" y1="154" x2="220" y2="154" class="m"/><text x="12" y="166" class="s">Shop roofs</text>'
         + '<rect x="228" y="118" width="84" height="74" class="p"/><text x="234" y="130" class="s b">Paper map</text><line x1="234" y1="160" x2="306" y2="160" class="m"/><line x1="270" y1="138" x2="270" y2="186" class="m"/>'
         + '<circle cx="252" cy="160" r="5" class="f"/><circle cx="262" cy="146" r="5" class="f"/><circle cx="262" cy="176" r="5" class="d"/><circle cx="296" cy="160" r="5" class="d"/><circle cx="296" cy="144" r="5" class="d"/><circle cx="296" cy="178" r="5" class="d"/>'
         + pin(286, 60, 'af') + '<text x="266" y="46" class="s at">Hospital</text>' + cur(270, 78),
@@ -145,7 +145,7 @@ export default {
         + '<rect x="14" y="40" width="50" height="30" class="p"/><text x="19" y="53" class="s">Cars go</text><text x="19" y="63" class="s">faster</text>'
         + '<rect x="70" y="40" width="50" height="30" class="p"/><text x="75" y="53" class="s">Bus on</text><text x="75" y="63" class="s">time</text>'
         + '<rect x="126" y="40" width="50" height="30" class="p"/><text x="131" y="53" class="s">People</text><text x="131" y="63" class="s">cross</text>'
-        + '<text x="14" y="32" class="s m">The three goal cards</text>'
+        + '<text x="14" y="32" class="s">The three goal cards</text>'
         + car(16, 134) + car(64, 134) + car(112, 134) + person(150, 100) + person(160, 100)
         + deck,
       cap: 'The frame is empty again and the three cards are back in a row. The street is as busy as it was, and the question of which goal to give Florence is still open.',

@@ -1,12 +1,12 @@
 // City Streets, the closing: "What did you learn?". Sketches only; every word for children is a sample.
 const cur = (x, y) => `<path class="cur" transform="translate(${x} ${y})" d="M0 0 l0 13 l3.5 -3 l3 6 l2.5 -1.2 l-3 -6 l4.5 0 z"/>`;
-const deck = '<line x1="6" y1="178" x2="314" y2="178"/><circle cx="140" cy="189" r="6" class="f"/><circle cx="160" cy="189" r="6" class="f"/><circle cx="180" cy="189" r="6" class="f"/><text x="10" y="192" class="s m">Top deck of the bus</text>';
+const deck = '<line x1="6" y1="178" x2="314" y2="178"/><circle cx="140" cy="189" r="6" class="f"/><circle cx="160" cy="189" r="6" class="f"/><circle cx="180" cy="189" r="6" class="f"/><text x="10" y="192" class="s">Top deck of the bus</text>';
 const car = (x, y, w = 40, h = 18) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" class="p"/><circle cx="${x + w * 0.25}" cy="${y + h}" r="3" class="p"/><circle cx="${x + w * 0.75}" cy="${y + h}" r="3" class="p"/>`;
 const person = (x, y) => `<circle cx="${x}" cy="${y}" r="3"/><rect x="${x - 2.5}" y="${y + 4}" width="5" height="10" rx="2"/>`;
 // the bridge ahead with its three arches; lit is how many arches are lit
 const bridge = (lit) => '<line x1="40" y1="62" x2="280" y2="62"/><line x1="40" y1="68" x2="280" y2="68"/>'
   + [0, 1, 2].map((i) => `<path d="M${52 + i * 76} 62 A32 32 0 0 1 ${116 + i * 76} 62 Z" class="${i < lit ? 'f' : 'd m'}"/>`).join('')
-  + '<text x="124" y="20" class="s m">The bridge home</text>';
+  + '<text x="124" y="20" class="s">The bridge home</text>';
 const tile = (x, y, a, b, c = 'p') => `<rect x="${x}" y="${y}" width="58" height="30" rx="3" class="${c}"/><text x="${x + 5}" y="${y + 13}" class="s">${a}</text><text x="${x + 5}" y="${y + 23}" class="s">${b}</text>`;
 
 export default {
@@ -17,9 +17,9 @@ export default {
     {
       title: 'The ride home',
       tag: 'Front seat of the top deck, driving west along Cross Street',
-      svg: '<polygon class="thin" points="6,96 146,82 146,92 90,172 6,172"/><polygon class="thin" points="314,96 174,82 174,92 230,172 314,172"/><text x="16" y="140" class="s m">Shops</text><text x="268" y="140" class="s m">Shops</text>'
+      svg: '<polygon class="thin" points="6,96 146,82 146,92 90,172 6,172"/><polygon class="thin" points="314,96 174,82 174,92 230,172 314,172"/><text x="16" y="140" class="s">Shops</text><text x="268" y="140" class="s">Shops</text>'
         + '<line x1="136" y1="80" x2="184" y2="80"/><path d="M140 80 A7 7 0 0 1 154 80"/><path d="M153 80 A7 7 0 0 1 167 80"/><path d="M166 80 A7 7 0 0 1 180 80"/><text x="140" y="66" class="s">The bridge</text>'
-        + '<path class="a" d="M160 172 L160 96"/><polygon class="af" points="154,104 160,92 166,104"/><text x="170" y="128" class="s at">The bus keeps moving</text>'
+        + '<path class="a" d="M160 172 L160 96"/><polygon class="af" points="154,104 160,92 166,104"/><text x="20" y="60" class="s at">The bus keeps moving</text>'
         + person(112, 132) + person(120, 124) + person(204, 128)
         + '<circle cx="90" cy="78" r="6" class="f"/><circle cx="232" cy="78" r="6" class="f"/>'
         + deck,
@@ -73,11 +73,11 @@ export default {
         + '<rect x="60" y="34" width="62" height="40" class="f"/><text x="66" y="52" class="s">Safe</text><text x="66" y="62" class="s">crossings</text>'
         + '<rect x="129" y="34" width="62" height="40" class="f"/><text x="135" y="52" class="s">Clean</text><text x="135" y="62" class="s">air</text>'
         + '<rect x="198" y="34" width="62" height="40" class="af d"/>'
-        + '<text x="12" y="100" class="s m">Six pictures to choose from</text>'
+        + '<text x="12" y="100" class="s">Six pictures to choose from</text>'
         + tile(12, 106, 'Safe', 'crossings', 'f') + tile(76, 106, 'Buses', 'on time') + tile(140, 106, 'Clean', 'air', 'f')
         + tile(12, 142, 'Quiet', 'streets') + tile(76, 142, 'Reaching', 'hospital', 'af') + tile(140, 142, 'Reaching', 'far homes')
         + '<path class="a d" d="M134 150 Q210 130 228 78"/>' + cur(118, 158)
-        + person(250, 130) + person(266, 126) + person(282, 130) + '<text x="244" y="160" class="s m">The family</text>',
+        + person(250, 130) + person(266, 126) + person(282, 130) + '<text x="244" y="160" class="s">The family</text>',
       cap: 'The signal box is open once more, and the Goal frame now has room for three cards. The child has put in safe crossings and clean air, and is dragging in the picture of reaching the hospital.',
       panel: [
         ['h', 'Your goal for the district'],
@@ -102,7 +102,7 @@ export default {
         + '<rect x="120" y="128" width="46" height="24" rx="5" class="p"/><circle cx="131" cy="152" r="3.5" class="p"/><circle cx="155" cy="152" r="3.5" class="p"/><path d="M112 140 L100 140 M104 136 L100 140 L104 144"/>'
         + '<rect x="204" y="128" width="46" height="24" rx="5" class="p"/><circle cx="215" cy="152" r="3.500" class="p"/><circle cx="239" cy="152" r="3.5" class="p"/><path d="M258 140 L270 140 M266 136 L270 140 L266 144"/>'
         + '<text x="120" y="170" class="s">Buses run both ways</text>'
-        + '<text x="250" y="100" class="s m">To Eco Town</text>'
+        + '<text x="240" y="24" class="s">To Eco Town</text>'
         + deck,
       cap: 'All three arches of the bridge are lit, and the child’s three pictures are on the sign above it. The barrier lifts, and buses run both ways between Eco Town and City Streets.',
       panel: [
