@@ -79,7 +79,7 @@ export default {
         + '<rect x="228" y="118" width="84" height="74" class="p"/><text x="234" y="130" class="s b">Paper map</text><line x1="234" y1="160" x2="306" y2="160" class="m"/><line x1="270" y1="138" x2="270" y2="186" class="m"/>'
         + '<circle cx="252" cy="160" r="5" class="f"/><circle cx="262" cy="146" r="5" class="f"/><circle cx="262" cy="176" r="5" class="d"/><circle cx="296" cy="160" r="5" class="d"/><circle cx="296" cy="144" r="5" class="d"/><circle cx="296" cy="178" r="5" class="d"/>'
         + pin(286, 60, 'af') + '<text x="266" y="46" class="s at">Hospital</text>' + cur(270, 78),
-      cap: 'The view has gone to the yellow school with its tiled roof and bell. Children and a grown-up wait at the school gate, beside the zebra crossing, while the cars go past without stopping. The next yellow marker stands over the hospital, behind the school.',
+      cap: 'The view has gone to the yellow school with its tiled roof and its bell tower. Children and a grown-up wait at the school gate, beside the zebra crossing, while the cars go past without stopping, and more children play in the yard. The next yellow marker stands over the hospital, behind the school.',
       panel: [
         ['h', 'The school'],
         ['say', 'This is the school. The children are waiting to cross the road.'],
@@ -96,7 +96,7 @@ export default {
         + car(16, 134) + car(64, 134) + car(112, 134) + '<text x="18" y="112" class="s">A queue of cars</text>'
         + person(150, 100) + person(160, 100) + '<text x="122" y="90" class="s">Walkers wait</text>'
         + deck,
-      cap: 'A signal box has opened at the crossroads, across the street from the clock tower. It has one large empty yellow frame with the word “Goal” above it, and a big traffic lamp on top that is red. The cars, the walkers and the bus are all still waiting.',
+      cap: 'A signal box has opened at the crossroads, across the street from the clock tower. It has one large empty yellow frame with the word “Goal” above it, and a traffic lamp on top that is red. The cars, the walkers and the bus are all still waiting.',
       panel: [
         ['h', 'Florence can change the lights'],
         ['say', 'I can change the traffic lights at the crossroads. What should I aim for?'],
@@ -134,7 +134,7 @@ export default {
         + '<path class="a" d="M16 144 L150 144"/><polygon class="af" points="150,137 164,144 150,151"/><text x="20" y="136" class="s at">Our bus drives through</text>'
         + person(112, 100) + person(122, 100) + person(132, 100) + person(142, 100) + '<text x="100" y="90" class="s">Walkers still wait</text>'
         + deck,
-      cap: 'With a different card in the frame, the same lights make a different street. The bus drives through the crossroads at last and the family cheers with their arms up, while the cars wait at the lights and the walkers still wait on the corner.',
+      cap: 'With a different card in the frame, the same lights make a different street. The bus card is in the signal box and its lamp is green. The bus drives through the crossroads at last, under the clock tower, and the family cheers with their arms up, while the cars wait at the lights and the walkers still wait on the corner.',
       panel: [
         ['h', 'Goal: the bus arrives on time'],
         ['say', 'I gave the bus a green light first. Here is who got through.'],
@@ -155,7 +155,7 @@ export default {
         + '<text x="14" y="32" class="s">The three goal cards</text>'
         + car(16, 134) + car(64, 134) + car(112, 134) + person(150, 100) + person(160, 100)
         + deck,
-      cap: 'The frame is empty again and has a question mark in it. The family holds up the three goal cards. The street is as busy as it was, the lamp is red, and the question of which goal to give Florence is still open.',
+      cap: 'The frame is empty again and has a question mark in it. The three goal cards stand in a column beside the frame. The street is as busy as it was, the lamp is red, and the question of which goal to give Florence is still open.',
       panel: [
         ['h', 'Which goal is right?'],
         ['say', 'I did what you asked each time. Which goal is right for the whole district?'],

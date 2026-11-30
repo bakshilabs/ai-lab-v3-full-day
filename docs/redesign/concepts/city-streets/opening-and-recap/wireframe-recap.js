@@ -1,4 +1,4 @@
-// City Streets, the closing: "What did you learn?". Sketches only; every word for children is a sample.
+      //: '// City Streets, the closing: the ride home, the district’s own goals, and the district opens. Sketches only; every word for children is a sample.',
 const cur = (x, y) => `<path class="cur" transform="translate(${x} ${y})" d="M0 0 l0 13 l3.5 -3 l3 6 l2.5 -1.2 l-3 -6 l4.5 0 z"/>`;
 const deck = '<line x1="6" y1="178" x2="314" y2="178"/><circle cx="140" cy="189" r="6" class="f"/><circle cx="160" cy="189" r="6" class="f"/><circle cx="180" cy="189" r="6" class="f"/><text x="10" y="192" class="s">Top deck of the bus</text>';
 const car = (x, y, w = 40, h = 18) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" class="p"/><circle cx="${x + w * 0.25}" cy="${y + h}" r="3" class="p"/><circle cx="${x + w * 0.75}" cy="${y + h}" r="3" class="p"/>`;
@@ -11,8 +11,8 @@ const tile = (x, y, a, b, c = 'p') => `<rect x="${x}" y="${y}" width="58" height
 
 export default {
   id: 'recap',
-  name: 'What did you learn?',
-  about: 'On the bus ride home the child answers three picture questions, chooses the district’s own goal from six pictures, and sees it go up on the bridge as the district opens.',
+      name: 'The district’s own goals',
+      about: 'On the bus ride home the child sees how Cross Street has changed, chooses the district’s own goals from six pictures, and sees them go up on the bridge as the district opens. The leader then asks the debrief question. There is no quiz and no score.',
   screens: [
     {
       title: 'The ride home',
@@ -24,55 +24,19 @@ export default {
         + person(112, 132) + person(120, 124) + person(204, 128)
         + '<circle cx="90" cy="78" r="6" class="f"/><circle cx="232" cy="78" r="6" class="f"/>'
         + deck,
-      cap: 'It is a clear evening in early autumn and the street lamps are coming on. The family waves from the top deck. Behind them is the same street: the same blocks in fresh colours with green roofs, trees along the pavements, a bus lane on each side, people on foot and very few cars. The clock tower shows six o’clock.',
+      cap: 'It is a clear evening in early autumn and the street lamps are coming on. The family waves from the top deck. Behind them is the same street: the same blocks in fresh colours with green roofs, trees along the pavements, a bus lane on each side, people on foot and very few cars. The clock tower shows 6:00.',
       panel: [
         ['h', 'The ride home'],
         ['say', 'Look at Cross Street now. You chose what mattered here, and I helped you do it.'],
-        ['say', 'I have three questions for you before we reach the bridge.'],
-        ['btn', 'Answer three questions'],
+        ['say', 'Before we reach the bridge, the district needs goals of its own.'],
+        ['btn', 'Choose the district’s goals'],
       ],
-      note: 'The closing shows the same street as the opening, so the child can see how the picture has changed. This time the family is seen from the front. The street should show the child’s own bus route and street from the earlier parts, which needs those parts to pass their results on. The child presses one button to begin.',
+      note: 'The closing shows the same street as the opening, so the child can see how the picture has changed. This time the family is seen from the front. The street should show the child’s own bus route and street from the earlier parts, which needs those parts to pass their results on. The child presses one button to go on.',
     },
     {
-      title: 'The first question, answered with a picture card',
-      tag: 'On the top deck, facing the family, with the bridge ahead',
-      img: 'concepts/city-streets/opening-and-recap/pictures/r02.jpg',
-      svg: bridge(0)
-        + '<rect x="20" y="92" width="84" height="70" rx="4" class="af"/><rect x="42" y="106" width="40" height="26" class="p d"/><text x="48" y="150" class="s b">A goal</text>'
-        + '<rect x="118" y="92" width="84" height="70" rx="4" class="p"/>' + car(140, 108) + '<text x="130" y="150" class="s">A faster car</text>'
-        + '<rect x="216" y="92" width="84" height="70" rx="4" class="p"/><line x1="228" y1="108" x2="288" y2="108"/><line x1="228" y1="132" x2="288" y2="132"/><line x1="228" y1="120" x2="288" y2="120" class="d m"/><text x="228" y="150" class="s">A wider road</text>'
-        + cur(70, 126) + deck,
-      cap: 'The family has turned round on the front seats, and each of them holds up a large picture card. Behind them the three arches over the bridge are dark. The child picks the card with the empty Goal frame from the morning.',
-      panel: [
-        ['h', 'Question one of three'],
-        ['say', 'This morning I could change the lights, but I waited. What did I need from you first?'],
-        ['how', 'Click one picture card.'],
-        ['cards', 0, ['A goal', 'You tell Florence what to aim for.'], ['A faster car', 'A car that gets there sooner.'], ['A wider road', 'A road with more room for cars.']],
-      ],
-      note: 'Each question has three big picture cards, and the child clicks one. Each answered question lights one arch of the bridge, which is the only reward-like thing in the game and is allowed by the owner’s decision about the closing quiz. There is no score and no count of right answers.',
-    },
-    {
-      title: 'Another answer gets a hint, and the arches light',
-      tag: 'On the top deck, facing the family, closer to the bridge',
-      img: 'concepts/city-streets/opening-and-recap/pictures/r03.jpg',
-      svg: bridge(2)
-        + '<rect x="20" y="92" width="84" height="70" rx="4" class="p"/>' + person(50, 104) + person(62, 104) + person(74, 104) + '<text x="27" y="136" class="s">The people</text><text x="27" y="147" class="s">who live here</text>'
-        + '<rect x="118" y="92" width="84" height="70" rx="4" class="p"/><circle cx="160" cy="114" r="10"/><circle cx="156" cy="112" r="1.5"/><circle cx="164" cy="112" r="1.5"/><text x="138" y="150" class="s">Florence</text>'
-        + '<rect x="216" y="92" width="84" height="70" rx="4" class="af"/>' + car(238, 108) + '<text x="224" y="150" class="s b">The fastest car</text>'
-        + cur(270, 126) + deck,
-      cap: 'Two arches over the bridge are lit after the first two questions, and the family holds up three new cards. On the third question the child picks the fastest car, and Florence gives a hint so that the child can pick again.',
-      panel: [
-        ['h', 'Question three of three'],
-        ['say', 'Who decides what “best” means for the district?'],
-        ['say', 'Here is a hint. Think about who gave me each goal this morning.'],
-        ['how', 'Click a picture card to try again.'],
-      ],
-      note: 'The second question asks what to do with a plan when something in the district changes, and its answer is to check the plan again. If the child picks another answer to any question, Florence gives a hint and the child tries again. After a second try the best card glows, so no child is stuck. The third answer lights the last arch.',
-    },
-    {
-      title: 'The child chooses the district’s own goal',
+      title: 'The child chooses the district’s own goals',
       tag: 'On the square at the foot of the bridge, facing the Goal board',
-      img: 'concepts/city-streets/opening-and-recap/pictures/r04.jpg',
+      img: 'concepts/city-streets/opening-and-recap/pictures/r02.jpg',
       svg: '<rect x="50" y="12" width="220" height="72" class="p"/><text x="146" y="26" class="b">Goal</text>'
         + '<rect x="60" y="34" width="62" height="40" class="f"/><text x="66" y="52" class="s">Safe</text><text x="66" y="62" class="s">crossings</text>'
         + '<rect x="129" y="34" width="62" height="40" class="f"/><text x="135" y="52" class="s">Clean</text><text x="135" y="62" class="s">air</text>'
@@ -82,20 +46,20 @@ export default {
         + tile(12, 142, 'Quiet', 'streets') + tile(76, 142, 'Reaching', 'hospital', 'af') + tile(140, 142, 'Reaching', 'far homes')
         + '<path class="a d" d="M134 150 Q210 130 228 78"/>' + cur(118, 158)
         + person(250, 130) + person(266, 126) + person(282, 130) + '<text x="244" y="160" class="s">The family</text>',
-      cap: 'A tall Goal board stands on the square at the foot of the bridge, and its frame now has room for three cards. The child has put in safe crossings and clean air, and the picture of reaching the hospital is marked to go in next. The family stands on each side of the board, and the green street and the clock tower are behind it.',
+      cap: 'A tall Goal board stands on the square at the foot of the bridge, and its frame now has room for three cards. The child has put in safe crossings and clean air, and the picture of reaching the hospital is marked to go in next. The family stands on each side of the board, and the green street and the clock tower are behind it. Each goal lights one arch over the bridge.',
       panel: [
-        ['h', 'Your goal for the district'],
-        ['say', 'This morning the frame was empty. Now you know the district. What matters most to you here?'],
+        ['h', 'Your goals for the district'],
+        ['say', 'This morning the frame was empty and I waited. Now you know the district. What matters most to you here?'],
         ['how', 'Choose three pictures and put them in the frame.'],
         ['lab', 'You have chosen two of three'],
-        ['btn', 'This is my goal'],
+        ['btn', 'These are our goals'],
       ],
-      note: 'This is the personal reflection, done with pictures and no typing. The child clicks or drags three of six pictures into the frame, and every choice is accepted. Florence then reads the goal back and says that people choose what “best” means and she works towards it. The owner has not yet said whether this step is simple enough, so it is drawn as outlined.',
+      note: 'This is the personal reflection, done with pictures and no typing. The child clicks or drags three of six pictures into the frame, and every choice is accepted, so nothing here is right or wrong. Florence then reads the goals back and says that people choose what “best” means and she works towards it.',
     },
     {
-      title: 'The goal goes on the bridge, and the district opens',
+      title: 'The goals go on the bridge, and the district opens',
       tag: 'From the Eco Town side of the bridge, looking into City Streets',
-      img: 'concepts/city-streets/opening-and-recap/pictures/r05.jpg',
+      img: 'concepts/city-streets/opening-and-recap/pictures/r03.jpg',
       svg: '<line x1="20" y1="110" x2="300" y2="110"/><line x1="20" y1="118" x2="300" y2="118"/>'
         + [0, 1, 2].map((i) => `<path d="M${36 + i * 84} 110 A36 36 0 0 1 ${108 + i * 84} 110 Z" class="f"/>`).join('')
         + '<rect x="96" y="10" width="128" height="56" class="af"/><text x="120" y="24" class="s b">Our goal for the district</text>'
@@ -112,11 +76,11 @@ export default {
       cap: 'All three arches over the bridge are lit, and the child’s three pictures are on the yellow sign above them. The barrier has lifted. The family’s bus comes over the bridge towards us with everyone cheering, and a green bus from Eco Town drives in the other way.',
       panel: [
         ['h', 'City Streets is open'],
-        ['say', 'Your goal is on the bridge for everyone to see. You chose what “best” means here, and I will work towards it.'],
-        ['p', 'City Streets is now joined to Eco Town.'],
+        ['say', 'Your goals are on the bridge for everyone to see. You chose what “best” means here, and I will work towards it.'],
+        ['p', 'City Streets is now joined to Eco Town.'], ['p', 'For the leader, a placeholder for the debrief question: When Florence followed the goal you gave her but the district still had a bad outcome, what was missing from the goal or plan?'],
         ['btn', 'Finish'],
       ],
-      note: 'This is the district unlocking. The child’s goal is the mark they leave on the district, and it is the answer to the question Florence left open in the first five minutes. Florence says that she will work towards the goal, and makes no claim that the district is finished or right.',
+      note: 'This is the district unlocking. The child’s goals are the mark they leave on the district, and they are the answer to the question Florence left open in the first seven minutes. Florence says that she will work towards the goals, and makes no claim that the district is finished or right. The game ends here, and the leader asks the group the debrief question from the owner’s brief; it is shown as one line for the leader and the children do not answer it on the screen.',
     },
   ],
 };
