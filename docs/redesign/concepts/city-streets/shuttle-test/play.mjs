@@ -65,7 +65,7 @@ try {
     await shot('board-with-own-test', 1500); await click('Go to the practice bay'); await has('Back to the test board'); await shot('bay-new-sets', 2800);
     await practise('Animals, rain and night', 'animals-mix', true); await again('Dog in the dark', 'mix-dog-dark');
     await click('Build a mixed test'); await tok('Rain'); await tok('Cyclist'); await click('Set up this test'); await tap('lever', 0, 1900); await tap('side', 0, 800); await shot('mix-cyclist-rain-set-up', 300); await runIt('mix-cyclist-rain'); }
-  if (from < 4) { await shot('board-end', 1500); await click('Fix the plate'); } await shot('plate', 3000); await holdOn(); await click('Take the first ride'); await shot('ride-start', 2600); await p.waitForFunction(() => window.trial.cur.held >= 1); await shot('ride-middle', 0); await holdOff(); await has('Play again'); await shot('ride-end', 800);
+  if (from < 4) { await shot('board-end', 1500); await click('Fix the plate'); } await shot('plate', 3000); await holdOn(); await click('Take the first ride'); await p.waitForFunction(() => window.trial.cur.held >= 1); await shot('ride-start', 0); await p.evaluate(() => { window.trial.cur.released = 1; }); await p.waitForFunction(() => window.trial.cur.held >= 2); await shot('ride-middle', 0); await holdOff(); await has('Play again'); await shot('ride-end', 800);
   console.log('RECORD', await p.evaluate(() => localStorage.getItem('citystreets.v1')));
   await finish();
 } catch (e) { errors++; console.log('FAILED', e.message.split('\n')[0]); try { await p.screenshot({ path: path.join(out, 'failed.jpg'), type: 'jpeg', quality: 70, timeout: 60000 }); } catch (x) { /* no picture */ } await finish(1); }

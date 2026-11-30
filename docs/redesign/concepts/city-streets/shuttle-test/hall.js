@@ -101,7 +101,7 @@ export const CAMS = {
   shut: { eye: [9, 4.6, 17], at: [-5.5, 4.8, -7.5], fov: 50 },
   prop: { eye: [14, 3.6, 8.6], at: [5.6, 1.1, -0.4], fov: 40 },
   bay: { eye: [-31, 3.3, 10.4], at: [-31, 3.6, -6], fov: 41 },
-  front: { eye: [9.2, 2.0, 3.0], at: [-3, 1.5, -0.3], fov: 42 },
+  front: { eye: [10.6, 3.5, 3.5], at: [-1, 1.2, -0.3], fov: 40 },
   plate: { eye: [-23.9, 1.45, 4.5], at: [-24.3, 0.98, 0], fov: 36 },
 };
 const TEST_X0 = -28, BAY_NOSE = -36.0, BAR_X = 3.7, WIN = [[-41, 2.5, 5.0, 5.6], [-17, 2.5, 5.0, 5.6], [8, 2.5, 5.0, 5.6]], WIN_X = [-41, -17, 8], CONE_AT = [-15, -12, -9].flatMap((x) => [[x, 1.6], [x, -1.6]]);
@@ -279,7 +279,7 @@ export function makeHall() {
     if (xb > xh) await tw((xb - xh) / V, (k) => set(lerp(xh, xb, k), 1)); if (me !== run) return stop;
     if (out !== 'none') { snd.brake(out !== 'pass'); await tw(2 * (xs - xb) / V, (k) => set(xb + (xs - xb) * (1 - (1 - k) * (1 - k)), 1 - k)); }
     else { snd.bump(); await tw(0.35, (k) => set(xs - Math.sin(k * Math.PI) * 0.22, 0)); }
-    if (me !== run) return stop; snd.motor(0); if (o.low) res.pos.set(sh.nose + 0.2, 1.15, 0); else res.pos.set(sh.nose - 1.2, 3.7, 0); return stop; };   // seen from in front, the words stand below the shuttle's screen
+    if (me !== run) return stop; snd.motor(0); res.pos.set(sh.nose - 1.2, 3.7, 0); return stop; };   // seen from in front, the words stand below the shuttle's screen
   // the words that stand over the shuttle after a drive
   const res = plate(s, '', [0, 3.6, 0], 'res'); res.hide = true; s.result = (text, ok) => { res.el.textContent = text; res.el.className = `plate res ${ok ? 'ok' : 'no'}`; res.hide = !text; };
   const tag = plate(s, '', [-9, 3.9, 0], 'on'); tag.hide = true; s.tag = (text, nose = sh.nose) => { tag.el.textContent = text || ''; tag.pos.set(nose - 2.3, 3.75, 0); tag.hide = !text; };
@@ -338,8 +338,13 @@ export function makeHall() {
       if (r.note) { x.fillStyle = INK; x.font = '800 34px sans-serif'; x.textAlign = 'left'; x.fillText(r.note, 34 + n * (tw2 + 8), y + 46 + th / 2); } }); }); };
   // The first ride. The camera waits beside the lane and turns with the shuttle as it comes, so the shuttle really travels and the riders' faces grow large
   s.ride = async () => { const me = run; sh.glass[1].visible = false; sh.riders.visible = true; sh.cabin.intensity = 5; s.react('ride'); sh.screen(['road']); snd.motor(0.25); const x0 = sh.nose, e0 = [...s.eye], a0 = [...s.at], f0 = s.fov, mix3 = (p, q, k) => p.map((v, i) => lerp(v, q[i], k));
-    await tw(1.2, (k) => { const b = sm(k); s.eye = mix3(e0, [-11.6, 2.1, 6.8], b); s.at = mix3(a0, [x0 - 2.4, 1.7, 0], b); s.fov = lerp(f0, 34, b); }); if (me !== run) return;
-    await tw(10, (k) => { const x = lerp(x0, -10.2, sm(k)); sh.at(x); sh.riders.position.y = Math.abs(Math.sin(k * 26)) * 0.03; s.at = [x - 2.4, 1.7, 0]; snd.motor(0.3 * Math.sin(k * Math.PI) + 0.05); if (s.hold && k > 0.5 && !s.held) s.held = 1; }); if (me !== run) return; snd.motor(0); };
+    await tw(1.2, (k) => { const b = sm(k); s.eye = mix3(e0, [-11.6, 2.1, 6.8], b); s.at = mix3(a0, [x0 - 2.4, 3.4, 0], b); s.fov = lerp(f0, 36, b); }); if (me !== run) return;
+    const held = async () => { if (s.hold) { const h = s.held = (s.held || 0) + 1; while (s.hold && (s.released || 0) < h && me === run) await wait(0.1); } };   // the recording script may hold the ride for a picture
+    await held();
+    const go = (k) => { const e = sm(k), x = lerp(x0, -10.2, e); sh.at(x); sh.riders.position.y = Math.abs(Math.sin(k * 26)) * 0.03; s.at = [x - 2.4, lerp(3.4, 1.7, e), 0]; s.fov = lerp(36, 34, e); snd.motor(0.3 * Math.sin(k * Math.PI) + 0.05); };
+    await tw(5.5, (u) => go(u * 0.55)); if (me !== run) return;
+    await held();
+    await tw(4.5, (u) => go(0.55 + u * 0.45)); if (me !== run) return; snd.motor(0); };
   s.parkForPlate = () => { s.clear(-22); };
 
   // ---- every picture ----------------------------------------------------------------------------------------------------------------------
