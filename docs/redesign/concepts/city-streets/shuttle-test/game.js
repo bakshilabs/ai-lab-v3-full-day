@@ -24,13 +24,13 @@ const ORDER = ['clear', 'rain', 'cones', 'cyclist', 'dog', 'crossing', 'dark'], 
 const SEEN = { walker: ['walker'], cones: ['cone', 'walker'], cyclist: ['bike'], dog: ['dog'], crossing: ['cross'] };
 const THING = { walker: 'the dummy', cones: 'the cones and the dummy', cyclist: 'the cyclist', dog: 'the dog', crossing: 'the small cut-outs at the crossing' };
 const SETS = {
-  rain: { name: 'Rain', lines: ['Drives', 'in rain'], icon: 'rain', what: 'drives in rain', cuts: ['rainy'] },
-  night: { name: 'Night', lines: ['Drives', 'at night'], icon: 'moon', what: 'drives at night', cuts: ['night', 'night', 'bike'] },
-  animals: { name: 'Animals', lines: ['Dogs and', 'small animals'], icon: 'dog', what: 'drives with dogs and small animals', cuts: ['dog'] },
-  children: { name: 'Children', lines: ['Children', 'at crossings'], icon: 'cross', what: 'drives with children at crossings', cuts: ['child'] },
-  clear: { name: 'Clear road', lines: ['Clear road', 'in daylight'], icon: 'road', what: 'more drives on a clear road in daylight', cuts: ['walker', 'bike', 'walker'] },
-  animalsMix: { name: 'Animals, rain and night', lines: ['Animals in rain', 'and at night'], icon: ['dog', 'rain', 'moon'], what: 'drives with animals in rain and at night', cuts: ['dog', 'night'] },
-  childrenMix: { name: 'Children, rain and night', lines: ['Children in rain', 'and at night'], icon: ['cross', 'rain', 'moon'], what: 'drives with children in rain and at night', cuts: ['child', 'rainy'] } };
+  rain: { name: 'Rain', lines: ['Rain'], icon: 'rain', what: 'drives in rain', cuts: ['rainy'] },
+  night: { name: 'Night', lines: ['Night'], icon: 'moon', what: 'drives at night', cuts: ['night', 'night', 'bike'] },
+  animals: { name: 'Animals', lines: ['Animals'], icon: 'dog', what: 'drives with dogs and small animals', cuts: ['dog'] },
+  children: { name: 'Children', lines: ['Children'], icon: 'cross', what: 'drives with children at crossings', cuts: ['child'] },
+  clear: { name: 'Clear road', lines: ['Clear', 'road'], icon: 'road', what: 'more drives on a clear road in daylight', cuts: ['walker', 'bike', 'walker'] },
+  animalsMix: { name: 'Animals, rain and night', lines: ['Animals:', 'rain, night'], icon: ['dog', 'rain', 'moon'], what: 'drives with animals in rain and at night', cuts: ['dog', 'night'] },
+  childrenMix: { name: 'Children, rain and night', lines: ['Children:', 'rain, night'], icon: ['cross', 'rain', 'moon'], what: 'drives with children in rain and at night', cuts: ['child', 'rainy'] } };
 const W = {
   part: 'The Shuttle Test', label: 'This part is being built. Its words are placeholders.',
   intro: ['This is the EcoShuttle. It drives by itself. I trained it with hundreds of drives on a clear, dry road in daylight.', 'It has passed one test. Six situations have not been tested yet. Run the test it passed, and see it for yourself.'],
@@ -42,7 +42,7 @@ const W = {
   quick: { rain: 'Tap the yellow lever to start the sprinklers.', dark: 'Tap a yellow window to close the shutters.', cones: 'Tap a yellow place to stand the cones where you stood them before.', cyclist: 'Tap a yellow place to choose the side the cyclist comes from.',
     dog: 'Tap a yellow place to stack the crates in front of the dog.', crossing: 'Tap the yellow place to stand up the crossing sign and the small cut-outs.' },
   hintNew: 'Choose a situation that has not been tested, and set it up in the hall.', hintFail: 'The shuttle can practise in the practice bay. You can also run a test again.',
-  hintMix: 'Every test on the board has passed. Now build a test of your own that mixes two situations.', hintMore: 'You can build another mixed test, or fix the plate to the shuttle.', hintNoMixFail: 'Both of your mixed tests passed. There are other mixes that nobody has tested.',
+  hintMix: 'Every test on the board has passed. Now build a test of your own that mixes two situations.', hintMore: 'You can build another mixed test, or fix the plate to the shuttle.', hintNoMixFail: 'Your mixed tests passed. Other mixes have not been tested. The dog and the school crossing are the newest things the shuttle learned, so you could try one of them in a mix.',
   toBay: 'Go to the practice bay', toMix: 'Build a mixed test', toPlate: 'Fix the plate',
   bay: 'Each crate is a practice set of 400 recorded drives of one kind. The shuttle learns only from hundreds of drives, never from one.', bayNew: 'Two new practice sets have arrived for your mixed tests.',
   bayPick: (list) => `Not passed: ${list}. Tap a practice set that matches one of them.`, bayNone: 'No test is waiting. You can still tap a practice set.',
@@ -110,12 +110,12 @@ function setupMix(test) { S.now = test.id; scene.clear(); drawBoard(); const [a,
   ui({ step: `Set up: ${test.name}`, say: [], tray: [btn(W.back, '', board), go] });
   stage(a, () => stage(b, () => { go.disabled = false; says([W.ready]); })); }
 // A test that is run again: the hall is put back as the child set it up, and the child presses the button
-async function retest(test) { const me = run; if (S.inBay) { S.inBay = false; scene.fromBay(); } scene.clear(); S.now = test.id; drawBoard(); cam('main', 1.5);
+async function retest(test) { const me = run; if (S.inBay) { S.inBay = false; scene.fromBay(); } scene.clear(); S.now = test.id; drawBoard(); cam('front', 1.5);
   ui({ step: `Test again: ${test.name}`, say: [W.again], tray: [] }); await scene.auto(handsOf(test), S.mem); if (me !== run) return;
-  ui({ step: `Test again: ${test.name}`, say: [W.ready], tray: [btn(W.back, '', board), btn(W.run, 'sun big', () => runTest(test))] }); }
+  runTest(test, 'front'); }   // one press runs a test again, and it is seen from in front of the shuttle, beside whatever it meets
 
 // The drive. What happens is seen in the hall first: the flags, the bar, the screen on the shuttle and the words over it. Only then does the tile get its mark
-async function runTest(test) { const me = run; scene.noHands(); scene.tag(null); scene.result(''); ui({ step: `Testing: ${test.name}`, say: [W.running], tray: [] }); cam('main', 1.0);
+async function runTest(test, view = 'main') { const me = run; scene.noHands(); scene.tag(null); scene.result(''); ui({ step: `Testing: ${test.name}`, say: [W.running], tray: [] }); cam(view, 1.0);
   const old = S.res[test.id], r = judge(test), stop = await scene.drive(r.out, { seen: test.seen, t: test.t, mem: S.mem }); if (me !== run) return;
   const ok = r.out === 'pass'; scene.result(`Stopped ${stripes(stop)}`, ok); scene.react(ok ? 'cheer' : 'worry'); if (ok) chime(); else snd.low(); await wait(1.1); if (me !== run) return;
   S.res[test.id] = { ...r, stop }; if (test.mix && !S.mixes.includes(test.id)) S.mixes.push(test.id); if (!ok) S.failedOnce.add(test.id); S.now = null; drawBoard();
@@ -132,7 +132,7 @@ function shelf(chosen = null, fresh = false) { const bad = fails().map((id) => m
   ui({ step: 'The practice bay', say: chosen ? [W.setIs(SETS[chosen].what), S.skills.has(chosen) ? W.setOld : W.setNew] : [fresh ? W.bayNew : W.bay, bad.length ? W.bayPick(list(bad)) : W.bayNone], tray });
   scene.shelf((id) => { beep(520); shelf(id); }, chosen); }
 async function practise(id) { const me = run, set = SETS[id]; ui({ step: W.count(0), say: [W.practising(set.what)], tray: [] });
-  await scene.practise(id, set.cuts, (n) => setStep(W.count(n))); if (me !== run) return; S.skills.add(id); S.lastSet = id; S.practised++;
+  await scene.practise(id, set.cuts, (n) => setStep(W.count(n)), S.practised ? 7 : 12);   // the first night is shown in full, and later nights pass more quickly if (me !== run) return; S.skills.add(id); S.lastSet = id; S.practised++;
   const bad = fails().map(mk); ui({ step: 'Morning in the practice bay', say: [W.morning(set.what), bad.length ? W.morningPick : W.morningNone], tray: [...bad.map((t) => btn(W.testAgain(t.name), 'sun', () => retest(t))), btn(W.otherSet, '', () => shelf()), btn(W.back, '', board)] }); }
 
 // A test of the child's own: one thing from each row. A situation can go in a mix only when the shuttle has passed it by itself
@@ -143,7 +143,7 @@ function mixUI(w = null, t = null) { const id = w && t ? `${t}+${w}` : null, go 
 // The plate says exactly what was tested and passed, what did not pass, and what nobody has tested. Then the family rides
 function finale() { if (S.inBay) { S.inBay = false; scene.fromBay(); } scene.parkForPlate(); const ok = allIds().filter(passed), bad = fails(), never = WEATHER.flatMap((w) => THINGS.map((t) => `${t}+${w}`)).filter((id) => !S.res[id]);
   const tl = (id, m) => ({ icons: mk(id).icons, mark: m }), rows = [{ title: `${W.plateRows[0]}: ${ok.length} ${ok.length === 1 ? 'test' : 'tests'}`, tiles: ok.map((id) => tl(id, 't')) }];
-  if (bad.length) rows.push({ title: W.plateRows[1], tiles: bad.map((id) => tl(id, 'x')) }); rows.push({ title: W.plateRows[2], tiles: [...['fog', 'snow', 'ice'].map((k) => ({ icons: [k], mark: '?' })), ...never.map((id) => tl(id, '?'))] });
+  if (bad.length) rows.push({ title: W.plateRows[1], tiles: bad.map((id) => tl(id, 'x')) }); rows.push({ title: W.plateRows[2], tiles: ['fog', 'snow', 'ice'].map((k) => ({ icons: [k], mark: '?' })), note: never.length ? `and ${never.length} mixed ${never.length === 1 ? 'test' : 'tests'}` : '' });
   scene.plateOn(rows); cam('plate', 2); save({ passed: ok, notPassed: bad, untested: ['fog', 'snow', 'ice', ...never] });
   const say = [`The plate says what you found out. The EcoShuttle has passed ${ok.length} ${ok.length === 1 ? 'test' : 'tests'} that you chose.`];
   if (bad.length) say.push(`It did not pass ${list(bad.map((id) => mk(id).name))}.`); say.push(`It has not been tested in fog, snow or ice${never.length ? `, or in ${never.length} of the mixes` : ''}. Nobody knows yet what it does there.`);

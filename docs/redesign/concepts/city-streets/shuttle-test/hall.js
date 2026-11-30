@@ -27,7 +27,7 @@ const glowMat = (hex, k) => new THREE.MeshBasicMaterial({ color: hot(hex, k) });
 // windows while the shuttle practises, with the hall's lamps on.
 const MOOD = {
   day: { sun: 3.1, sunC: '#ffdfae', hemi: 1.25, sky: '#e9efff', grd: '#e6c898', air: '#f6e7c9', win: '#fff0c2', winK: 1.9, lamp: 1.5, paper: 1, bloom: 0.5, bulbs: 0 },
-  shut: { sun: 0.42, sunC: '#aebfff', hemi: 0.64, sky: '#b6c4ff', grd: '#5a6490', air: '#27346b', win: '#fff0c2', winK: 1.9, lamp: 0.2, paper: 0.5, bloom: 0.8, bulbs: 0 },
+  shut: { sun: 0.55, sunC: '#aebfff', hemi: 0.86, sky: '#b6c4ff', grd: '#5a6490', air: '#27346b', win: '#fff0c2', winK: 1.9, lamp: 0.2, paper: 0.5, bloom: 0.8, bulbs: 0 },
   dusk: { sun: 2.0, sunC: '#ffb27a', hemi: 1.0, sky: '#ffd9c0', grd: '#d9a888', air: '#f0c8a0', win: '#ff8f4a', winK: 1.7, lamp: 2.1, paper: 0.95, bloom: 0.6, bulbs: 0.5 },
   night: { sun: 0.42, sunC: '#ffd09a', hemi: 0.5, sky: '#a9b6ff', grd: '#806a6a', air: '#3d4470', win: '#16215a', winK: 1, lamp: 2.7, paper: 0.86, bloom: 0.8, bulbs: 1 },
   dawn: { sun: 2.3, sunC: '#ffc9a0', hemi: 1.05, sky: '#ffe6d8', grd: '#e0b898', air: '#f6d6bc', win: '#ffb796', winK: 1.8, lamp: 1.2, paper: 1, bloom: 0.55, bulbs: 0.2 },
@@ -90,7 +90,7 @@ function makeShuttle(g) { const s = group(g, 0, 0, 0), sh = { g: s, nose: 0 };
   riders.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = false; } }); riders.visible = false; sh.riders = riders;
   const cabin = new THREE.PointLight('#fff2d0', 0, 5, 1.2); cabin.position.set(-0.3, 2.2, 0.6); s.add(cabin); sh.cabin = cabin;
   // the plate on its side
-  const pl = group(s, -0.02, 0, 1.14); B(pl, 0, 0, 2.06, 0.08, 0.32, 1.1, '#ffdf3d'); const pd = dyn(940, 492); panel(pl, 0, 0.87, 0.05, 1.94, 1.0, pd.mat); pl.visible = false; sh.plate = pl; sh.plateDraw = pd;
+  const pl = group(s, -0.02, 0, 1.16); B(pl, 0, 0, 3.1, 0.08, 0.26, 1.36, '#ffdf3d'); const pd = dyn(960, 404); panel(pl, 0, 0.94, 0.05, 2.98, 1.25, pd.mat); pl.visible = false; sh.plate = pl; sh.plateDraw = pd;
   sh.at = (nose, z = 0, yaw = 0) => { sh.nose = nose; s.position.set(nose - 2.3, 0, z); s.rotation.y = yaw; }; return sh; }
 
 // ---- the hall ---------------------------------------------------------------------------------------------------------------------------
@@ -100,11 +100,12 @@ export const CAMS = {
   lever: { eye: [2.5, 3.3, 11], at: [-6.4, 2.4, 0.2], fov: 40 },
   shut: { eye: [9, 4.6, 17], at: [-5.5, 4.8, -7.5], fov: 50 },
   prop: { eye: [14, 3.6, 8.6], at: [5.6, 1.1, -0.4], fov: 40 },
-  bay: { eye: [-30.6, 3.3, 11.4], at: [-30.6, 3.6, -6], fov: 44 },
-  plate: { eye: [-23.7, 1.5, 4.4], at: [-24.4, 1.02, 0], fov: 34 },
+  bay: { eye: [-31, 3.3, 10.4], at: [-31, 3.6, -6], fov: 41 },
+  front: { eye: [9.2, 2.0, 3.0], at: [-3, 1.5, -0.3], fov: 42 },
+  plate: { eye: [-23.9, 1.45, 3.7], at: [-24.3, 1.0, 0], fov: 36 },
 };
-const TEST_X0 = -24, BAY_NOSE = -36.0, BAR_X = 3.7, WIN = [[-41, 2.5, 5.0, 5.6], [-17, 2.5, 5.0, 5.6], [8, 2.5, 5.0, 5.6]], WIN_X = [-41, -17, 8], CONE_AT = [-15, -12, -9].flatMap((x) => [[x, 1.6], [x, -1.6]]);
-const SLOT_X = (i) => -32.7 + i * 1.85, RACK_Z = -3.4, RAIL_X = -34.6, STAND = [-38.9, 0.9, 2.7];
+const TEST_X0 = -28, BAY_NOSE = -36.0, BAR_X = 3.7, WIN = [[-41, 2.5, 5.0, 5.6], [-17, 2.5, 5.0, 5.6], [8, 2.5, 5.0, 5.6]], WIN_X = [-41, -17, 8], CONE_AT = [-15, -12, -9].flatMap((x) => [[x, 1.6], [x, -1.6]]);
+const SLOT_X = (i) => -32.7 + i * 1.85, RACK_Z = -3.4, RAIL_X = -34.6, STAND = [-38.7, 2.9, 0];   // STAND is the place on the shuttle's roof where the chosen crate is plugged in
 
 export function makeHall() {
   const s = newScene(30, { sun: [-9, 30, 15], tx: -8, haze: 0.007 }), g = s.g, bg = new THREE.Color(); s.scene.background = bg;
@@ -180,7 +181,7 @@ export function makeHall() {
   pose('worry', { arms: ['ears', 'ears'], sad: true }, { arms: ['fwd', 'fwd'], sad: true }, { sad: true, head: -0.3 }, { arms: ['fwd', 'down'], sad: true });
   pose('ride', null, null, null, { arms: ['up', 'up'] });
   let hop = 0; s.react = (name) => { for (const k in poses) poses[k].visible = k === name; if (name === 'cheer') tw(0.9, (k) => { hop = Math.abs(Math.sin(k * Math.PI * 2)) * 0.3 * (1 - k * 0.4); }).then(() => { hop = 0; }); else hop = 0; }; s.react('calm');
-  const famAt = (bay) => { fam.position.set(bay ? -23.4 : 0.4, bay ? 0 : 0.5, bay ? 3.2 : -5.3); fam.rotation.y = bay ? -1.75 : 0; fam.scale.setScalar(bay ? 1 : 1.22); };
+  const famAt = (bay) => { fam.position.set(bay ? -22.6 : 0.4, bay ? 0 : 0.5, bay ? 1.9 : -5.3); fam.rotation.y = bay ? -1.75 : 0; fam.scale.setScalar(bay ? 1 : 1.22); };
 
   // things that make the hall a workshop: a bench, tyres, a charging post, plants and a tool trolley
   B(g, 9.5, -6.6, 3.4, 1.2, 0, 0.9, WOOD); B(g, 9.5, -6.6, 3.6, 1.3, 0.9, 0.1, '#c59a63'); B(g, 8.7, -6.6, 0.6, 0.5, 1.0, 0.36, '#e0503a'); B(g, 10.2, -6.7, 0.9, 0.4, 1.0, 0.2, '#3f78b5');
@@ -261,7 +262,7 @@ export function makeHall() {
   // something, did not know what, 2 past), 'querylate' (the same but later, 1 past) or 'none' (noticed nothing, the bar stops it 3 past).
   // o.seen is the list of pictures for the screen, o.t is what is on the road, o.mem the child's set-up. It gives back the stripe it stopped at
   const STOP = { pass: -2, late: 1, query: 2, querylate: 1, none: 3 };
-  s.drive = async (out, o) => { const me = run, V = 7.5, stop = STOP[out], xs = out === 'none' ? BAR_X - 0.4 : stop, x0 = sh.nose, noticeAt = { pass: -14, late: -4.2, query: -9, querylate: -4.2, none: 99 }[out], xb = { pass: -12.5, late: -3.6, query: -5.5, querylate: -3.6, none: xs }[out];
+  s.drive = async (out, o) => { const me = run, V = 6.2, stop = STOP[out], xs = out === 'none' ? BAR_X - 0.4 : stop, x0 = sh.nose, noticeAt = { pass: -14, late: -4.2, query: -9, querylate: -4.2, none: 99 }[out], xb = { pass: -12.5, late: -3.6, query: -5.5, querylate: -3.6, none: xs }[out];
     const scr = out === 'pass' ? o.seen : out === 'late' ? { faint: o.seen } : out === 'none' ? 'none' : '?'; let shown = false, moved = false;
     // with roadworks the shuttle steers round the cones: away from a cone that stands alone, and between two
     const pts = [[-19.5, 0], ...[-15, -12, -9].map((x, r) => { const a = o.t === 'cones' && o.mem.cones[r * 2], b = o.t === 'cones' && o.mem.cones[r * 2 + 1]; return [x, a && !b ? -0.6 : b && !a ? 0.6 : 0]; }), [-5.2, 0]];
@@ -273,7 +274,9 @@ export function makeHall() {
       if (x >= -0.15) { knock(out === 'none' ? 3.3 : stop); raiseBar(); } };
     sh.screen(null); await tw(0.5, (k) => { snd.motor(k * 0.3); }); if (me !== run) return stop;
     const acc = Math.max(0.3, Math.min(4, (xb - x0) * 0.6)); await tw(acc / V * 2, (k) => set(x0 + acc * k * k, k)); if (me !== run) return stop;
-    await tw(Math.max(0.02, (xb - x0 - acc) / V), (k) => set(lerp(x0 + acc, xb, k), 1)); if (me !== run) return stop;
+    const xh = Math.min(xb, -5); await tw(Math.max(0.02, (xh - x0 - acc) / V), (k) => set(lerp(x0 + acc, xh, k), 1)); if (me !== run) return stop;
+    if (s.hold) { const h = s.held = (s.held || 0) + 1; while (s.hold && (s.released || 0) < h && me === run) await wait(0.1); }   // the recording script may hold the drive here for a picture
+    if (xb > xh) await tw((xb - xh) / V, (k) => set(lerp(xh, xb, k), 1)); if (me !== run) return stop;
     if (out !== 'none') { snd.brake(out !== 'pass'); await tw(2 * (xs - xb) / V, (k) => set(xb + (xs - xb) * (1 - (1 - k) * (1 - k)), 1 - k)); }
     else { snd.bump(); await tw(0.35, (k) => set(xs - Math.sin(k * Math.PI) * 0.22, 0)); }
     if (me !== run) return stop; snd.motor(0); res.pos.set(sh.nose - 1.2, 3.7, 0); return stop; };
@@ -294,14 +297,13 @@ export function makeHall() {
   s.addCrate = (id, icon, lines, doneWord) => { if (crates[id]) return; const i = nCr++, c = group(g, SLOT_X(i), 2.16, RACK_Z), lab = dyn(256, 250), q = { id, c, i, cards: [], done: false, home: [SLOT_X(i), 2.16, RACK_Z] }; crates[id] = q;
     B(c, 0, 0, 1.62, 1.3, 0, 1.56, '#c79356', { tex: 'board' }); B(c, 0, 0, 1.68, 1.36, 0, 0.12, '#8a5a2e'); B(c, 0, 0, 1.68, 1.36, 1.44, 0.12, '#8a5a2e'); panel(c, 0, 0.78, 0.66, 1.4, 1.36, lab.mat); papers.push(lab.mat);
     for (let j = 0; j < 14; j++) q.cards.push(B(c, -0.66 + j * 0.1, 0, 0.06, 1.0, 1.5, 0.34 + hash(i, j) * 0.14, ['#fdf3dc', '#9fc4e8', '#fdf3dc', '#f2c14e'][j % 4]));
-    q.label = () => lab.draw((x) => { x.fillStyle = PAPER; x.fillRect(0, 0, 256, 250); x.strokeStyle = INK; x.lineWidth = [].concat(icon).length > 1 ? 7 : 10; icons(x, icon, 16, 6, 224, 104); x.fillStyle = INK; x.font = '800 27px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; lines.forEach((t, k) => x.fillText(t, 128, 128 + k * 29 + (lines.length === 1 ? 14 : 0)));
+    q.label = () => lab.draw((x) => { x.fillStyle = PAPER; x.fillRect(0, 0, 256, 250); x.strokeStyle = INK; x.lineWidth = [].concat(icon).length > 1 ? 7 : 10; icons(x, icon, 16, 4, 224, 96); x.fillStyle = INK; x.font = '900 38px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; lines.forEach((t, k) => x.fillText(t, 128, 126 + k * 38 + (lines.length === 1 ? 19 : 0)));
       x.fillStyle = q.done ? GREEN : INK; x.fillRect(0, 186, 256, 64); x.fillStyle = '#fff'; x.font = '900 40px sans-serif'; x.fillText(q.done ? doneWord : '400 drives', 128, 220); x.strokeStyle = INK; x.lineWidth = 12; x.strokeRect(0, 0, 256, 250); }); q.label(); q.icon = icon;
     q.t = target('set', frame(g, SLOT_X(i), 2.1, RACK_Z + 0.76, 1.8, 1.75, true, { fill: false, t: 0.2 }), [SLOT_X(i), 2.1, RACK_Z + 0.2, 1.8, 2.1, 1.6], null);
     if (i >= 5) { c.position.y = 6; tw(0.6, (k) => { c.position.y = 2.16 + 3.8 * (1 - sm(k)); }).then(snd.clunk); } };
   // lets the child tap a crate on the shelf; pick(id) is called with the set that was tapped. chosen puts a steady yellow frame on one crate
   s.shelf = (pick, chosen = null) => { const list = Object.values(crates); for (const q of list) q.t.on = () => pick(q.id); show(list.map((q) => q.t)); for (const q of list) q.t.mk.scale.setScalar(q.id === chosen ? 1.08 : 1); s.chosen = chosen; };
   // the loading stand beside the shuttle, the rail across the lane, and the booth that the practice cut-outs roll out of
-  B(g, STAND[0], STAND[2], 2.0, 1.6, 0, 0.8, STEEL); B(g, STAND[0], STAND[2], 2.2, 1.8, 0.8, 0.1, '#f2b705'); B(g, STAND[0], 1.75, 0.12, 0.5, 0.5, 0.12, '#8dfcff', NO);
   B(g, RAIL_X, 2.5, 0.12, 18, 0, 0.1, '#8f9aad'); B(g, RAIL_X, -6.4, 2.2, 2.0, 0, 3.0, WOOD); B(g, RAIL_X, -5.38, 1.5, 0.06, 0, 2.5, '#141c30'); B(g, RAIL_X, -6.4, 2.5, 2.3, 3.0, 0.16, '#7f8aa3');
   const pool = [];   // the cut-outs on the rail; they are made again for each practice set
   const makeCuts = (kinds) => { for (const p of pool) g.remove(p); pool.length = 0; for (let i = 0; i < 8; i++) { const c = group(g, RAIL_X, 0.1, -20), kind = kinds[i % kinds.length], w = WALKERS[(i * 3 + 1) % 4]; c.rotation.y = 0.3;
@@ -313,9 +315,9 @@ export function makeHall() {
     pool.push(c); } };
   // The shuttle works through one whole practice set. Night passes outside while it does: the windows go to dusk, night and dawn, the lamps come on and the
   // clock runs from the evening to the next morning. The counter runs up through all 400 drives, and tell(n) is called as it does
-  s.practise = async (id, kinds, tell) => { const me = run, q = crates[id], hx = q.home; show([]); makeCuts(kinds); snd.roll();
+  s.practise = async (id, kinds, tell, secs = 12) => { const me = run, q = crates[id], hx = q.home; show([]); makeCuts(kinds); snd.roll();
     await tw(0.9, (k) => { const e = sm(k); q.c.position.set(lerp(hx[0], STAND[0], e), lerp(hx[1], STAND[1], e) + Math.sin(k * Math.PI) * 0.8, lerp(hx[2], STAND[2], e)); }); if (me !== run) return; snd.clunk(); sh.screen({ faint: q.icon });
-    let last = -1; const part = async (k0, k1) => { await tw(12 * (k1 - k0), (u) => step(lerp(k0, k1, u))); if (s.hold) { const h = s.held = (s.held || 0) + 1; while (s.hold && (s.released || 0) < h && me === run) await wait(0.1); } };
+    let last = -1; const part = async (k0, k1) => { await tw(secs * (k1 - k0), (u) => step(lerp(k0, k1, u))); if (s.hold) { const h = s.held = (s.held || 0) + 1; while (s.hold && (s.released || 0) < h && me === run) await wait(0.1); } };
     const step = (k) => { const n = Math.round(400 * sm(clamp((k - 0.1) / 0.78))); drawClock(17 + 14 * k);
       if (k < 0.14) s.mood('day', 'dusk', sm(k / 0.14)); else if (k < 0.28) s.mood('dusk', 'night', sm((k - 0.14) / 0.14)); else if (k < 0.8) s.mood('night'); else if (k < 0.92) s.mood('night', 'dawn', sm((k - 0.8) / 0.12)); else s.mood('dawn', 'day', sm((k - 0.92) / 0.08));
       sh.lamps(k > 0.2 && k < 0.86 ? 0.5 : 0);
@@ -329,13 +331,15 @@ export function makeHall() {
 
   // ---- the plate and the first ride ------------------------------------------------------------------------------------------------------
   // rows is a list of { title, tiles: [{ icons, mark }] }; mark is 't' (passed), 'x' (did not pass) or '?' (not tested)
-  s.plateOn = (rows) => { sh.plate.visible = true; sh.plateDraw.draw((x, w, h) => { x.fillStyle = PAPER; x.fillRect(0, 0, w, h); x.strokeStyle = INK; x.lineWidth = 14; x.strokeRect(0, 0, w, h); x.textBaseline = 'middle'; const rh = (h - 24) / rows.length; let small = 0;
-    rows.forEach((r, k) => { const y = 14 + k * rh, n = r.tiles.length, tw2 = Math.min(96, (w - 40) / Math.max(n, 1) - 6), th = Math.min(rh - 52, tw2 * 1.35); x.fillStyle = INK; x.font = '900 40px sans-serif'; x.textAlign = 'left'; x.fillText(r.title, 22, y + 24);
-      r.tiles.forEach((t, i) => { const a = 22 + i * (tw2 + 6), b = y + 46; x.strokeStyle = INK; x.lineWidth = 5; if (t.mark === '?') x.setLineDash([9, 7]); x.strokeRect(a, b, tw2, th); x.setLineDash([]); x.lineWidth = [].concat(t.icons).length > 1 ? 3.2 : 4.4; icons(x, t.icons, a + 3, b + 2, tw2 - 6, th * 0.56);
-        x.fillStyle = t.mark === 't' ? GREEN : t.mark === 'x' ? '#c8352b' : '#8f99ab'; x.fillRect(a + 2, b + th * 0.6, tw2 - 4, th * 0.4 - 2); if (t.mark === 't') tick(x, a + tw2 / 2, b + th * 0.8, th * 0.13); else if (t.mark === 'x') cross(x, a + tw2 / 2, b + th * 0.8, th * 0.13); else { x.fillStyle = '#fff'; x.font = `900 ${Math.round(th * 0.34)}px sans-serif`; x.textAlign = 'center'; x.fillText('?', a + tw2 / 2, b + th * 0.81); } }); small = k; }); }); };
+  s.plateOn = (rows) => { sh.plate.visible = true; sh.plateDraw.draw((x, w, h) => { x.fillStyle = PAPER; x.fillRect(0, 0, w, h); x.strokeStyle = INK; x.lineWidth = 14; x.strokeRect(0, 0, w, h); x.textBaseline = 'middle'; const rh = (h - 20) / rows.length;
+    rows.forEach((r, k) => { const y = 10 + k * rh, n = r.tiles.length, th = Math.min(rh - 50, 130), tw2 = Math.min(th / 1.3, (w - 44) / Math.max(n, 1) - 8); x.fillStyle = INK; x.font = '900 36px sans-serif'; x.textAlign = 'left'; x.fillText(r.title, 22, y + 24);
+      r.tiles.forEach((t, i) => { const a = 22 + i * (tw2 + 8), b = y + 46; x.strokeStyle = INK; x.lineWidth = 5; if (t.mark === '?') x.setLineDash([9, 7]); x.strokeRect(a, b, tw2, th); x.setLineDash([]); x.lineWidth = [].concat(t.icons).length > 1 ? 3.4 : 4.6; icons(x, t.icons, a + 3, b + 2, tw2 - 6, th * 0.58);
+        x.fillStyle = t.mark === 't' ? GREEN : t.mark === 'x' ? '#c8352b' : '#8f99ab'; x.fillRect(a + 2, b + th * 0.62, tw2 - 4, th * 0.38 - 2); if (t.mark === 't') tick(x, a + tw2 / 2, b + th * 0.81, th * 0.12); else if (t.mark === 'x') cross(x, a + tw2 / 2, b + th * 0.81, th * 0.12); else { x.fillStyle = '#fff'; x.font = `900 ${Math.round(th * 0.32)}px sans-serif`; x.textAlign = 'center'; x.fillText('?', a + tw2 / 2, b + th * 0.82); } });
+      if (r.note) { x.fillStyle = INK; x.font = '800 34px sans-serif'; x.textAlign = 'left'; x.fillText(r.note, 34 + n * (tw2 + 8), y + 46 + th / 2); } }); }); };
+  // The first ride. The camera waits beside the lane and turns with the shuttle as it comes, so the shuttle really travels and the riders' faces grow large
   s.ride = async () => { const me = run; sh.glass[1].visible = false; sh.riders.visible = true; sh.cabin.intensity = 5; s.react('ride'); sh.screen(['road']); snd.motor(0.25); const x0 = sh.nose, e0 = [...s.eye], a0 = [...s.at], f0 = s.fov, mix3 = (p, q, k) => p.map((v, i) => lerp(v, q[i], k));
-    // the camera goes along beside the shuttle, level with the riders
-    await tw(10, (k) => { const x = lerp(x0, -10.5, sm(k)), b = sm(Math.min(1, k * 5)); sh.at(x); s.eye = mix3(e0, [x - 0.4, 2.1, 8.8], b); s.at = mix3(a0, [x - 2.5, 1.75, 0], b); s.fov = lerp(f0, 36, b); snd.motor(0.3 * Math.sin(k * Math.PI) + 0.05); }); if (me !== run) return; snd.motor(0); };
+    await tw(1.2, (k) => { const b = sm(k); s.eye = mix3(e0, [-10, 2.0, 5.4], b); s.at = mix3(a0, [x0 - 2.4, 1.7, 0], b); s.fov = lerp(f0, 34, b); }); if (me !== run) return;
+    await tw(10, (k) => { const x = lerp(x0, -11.4, sm(k)); sh.at(x); sh.riders.position.y = Math.abs(Math.sin(k * 26)) * 0.03; s.at = [x - 2.4, 1.7, 0]; snd.motor(0.3 * Math.sin(k * Math.PI) + 0.05); if (s.hold && k > 0.5 && !s.held) s.held = 1; }); if (me !== run) return; snd.motor(0); };
   s.parkForPlate = () => { s.clear(-22); };
 
   // ---- every picture ----------------------------------------------------------------------------------------------------------------------

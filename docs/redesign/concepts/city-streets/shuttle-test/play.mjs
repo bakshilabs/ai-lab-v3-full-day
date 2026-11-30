@@ -33,22 +33,25 @@ try {
     const q = await p.evaluate(([name, i]) => window.trialProject(...window.trial.cur.spot(name, i), document.getElementById('c').getBoundingClientRect()), [name, i]); await p.mouse.move(q[0], q[1]); await p.waitForTimeout(120); await p.mouse.click(q[0], q[1]); await pause(ms); };
   const stepHas = (t) => p.waitForFunction((t) => document.getElementById('step').textContent.includes(t), t);
   // runs the test that is set up, and takes a picture of the result
-  const runIt = async (name, mid = false) => { await click('Run the test'); if (mid) await shot(`${name}-driving`, 3300); await has('Next'); await shot(`${name}-result`, 700); await click('Next'); };
+  const holdOn = () => p.evaluate(() => { const c = window.trial.cur; c.hold = true; c.held = 0; c.released = 0; }), holdOff = () => p.evaluate(() => { const c = window.trial.cur; c.hold = false; c.released = 99; });
+  // the hall holds each drive still for a moment, part of the way along the lane, until the picture of it is taken
+  const drive = async (name) => { await p.waitForFunction(() => window.trial.cur.held >= 1); await shot(`${name}-driving`, 200); await holdOff(); await has('Next'); await shot(`${name}-result`, 700); await click('Next'); };
+  const runIt = async (name) => { await holdOn(); await click('Run the test'); await drive(name); };
   const practise = async (set, name, pics = false) => { await tok(set); if (pics) await shot(`bay-${name}-chosen`, 600); if (pics) await p.evaluate(() => { const c = window.trial.cur; c.hold = true; c.held = 0; c.released = 0; }); await click('Start the practice');
     // the hall holds the practice still at two moments (the middle of the night, and dawn) until each picture is taken
     if (pics) { for (const [k, when] of [[1, 'night'], [2, 'dawn']]) { await p.waitForFunction((k) => window.trial.cur.held === k, k); await shot(`bay-${name}-${when}`, 300); await p.evaluate((k) => { if (k === 2) window.trial.cur.hold = false; window.trial.cur.released = k; }, k); } }
     await has('Choose another practice set'); await shot(`bay-${name}-morning`, 1000); };
-  const again = async (test, name) => { await click(`Test again: ${test}`); await has('Run the test'); await shot(`${name}-again-set-up`, 600); await runIt(`${name}-again`); };
+  const again = async (test, name) => { await holdOn(); await click(`Test again: ${test}`); await drive(`${name}-again`); };
   const from = ['start', 'board', 'bay', 'mix', 'plate'].indexOf(AT);
 
-  if (from <= 0) { await shot('intro', 2500); await click('Run the test'); await shot('clear-driving', 3000); await has('Next'); await shot('clear-result', 700); await click('Next'); }
+  if (from <= 0) { await shot('intro', 2500); await runIt('clear'); }
   if (from <= 1) { await shot('board', 1500);
-    await tok('Rain'); await shot('rain-to-set-up', 1900); await tap('lever', 0, 1800); await shot('rain-set-up', 300); await runIt('rain', true);
-    await tok('Roadworks'); await shot('roadworks-to-set-up', 1900); for (const i of [0, 3, 4]) await tap('cone', i, 500); await shot('roadworks-set-up', 300); await runIt('roadworks', true);
-    await tok('Cyclist'); await shot('cyclist-to-set-up', 1900); await tap('side', 1, 700); await shot('cyclist-set-up', 300); await runIt('cyclist', true);
-    await tok('Dog'); await shot('dog-to-set-up', 1900); for (let i = 0; i < 3; i++) await tap('crate', 0, 600); await shot('dog-set-up', 300); await runIt('dog', true);
+    await tok('Rain'); await shot('rain-to-set-up', 1900); await tap('lever', 0, 1800); await shot('rain-set-up', 300); await runIt('rain');
+    await tok('Roadworks'); await shot('roadworks-to-set-up', 1900); for (const i of [0, 3, 4]) await tap('cone', i, 500); await shot('roadworks-set-up', 300); await runIt('roadworks');
+    await tok('Cyclist'); await shot('cyclist-to-set-up', 1900); await tap('side', 1, 700); await shot('cyclist-set-up', 300); await runIt('cyclist');
+    await tok('Dog'); await shot('dog-to-set-up', 1900); for (let i = 0; i < 3; i++) await tap('crate', 0, 600); await shot('dog-set-up', 300); await runIt('dog');
     await tok('School crossing'); await shot('crossing-to-set-up', 1900); await tap('sign', 0, 600); for (let i = 0; i < 3; i++) await tap('kid', 0, 600); await shot('crossing-set-up', 300); await runIt('crossing');
-    await tok('Darkness'); await shot('darkness-to-set-up', 1900); await tap('shutter', 0, 900); await shot('darkness-one-shutter', 200); await tap('shutter', 0, 1100); await shot('darkness-set-up', 300); await runIt('darkness', true);
+    await tok('Darkness'); await shot('darkness-to-set-up', 1900); await tap('shutter', 0, 900); await shot('darkness-one-shutter', 200); await tap('shutter', 0, 1100); await shot('darkness-set-up', 300); await runIt('darkness');
     await shot('board-all-seven', 1500); await click('Go to the practice bay'); }
   if (from <= 2) { await has('Back to the test board'); await shot('bay', 2800);
     // a practice set that does not match: nothing changes
@@ -58,11 +61,11 @@ try {
     await practise('Animals', 'animals'); await again('Dog', 'dog'); await click('Go to the practice bay'); await has('Back to the test board'); await pause(2500);
     await practise('Children', 'children'); await again('School crossing', 'crossing'); }
   if (from <= 3) { await shot('board-all-passed', 1500); await click('Build a mixed test'); await shot('mix-empty', 800); await tok('Darkness'); await tok('Dog'); await shot('mix-dog-in-the-dark', 500); await click('Set up this test');
-    await tap('shutter', 0, 1300); await tap('crate', 0, 900); await shot('mix-set-up', 300); await runIt('mix-dog-dark', true);
+    await tap('shutter', 0, 1300); await tap('crate', 0, 900); await shot('mix-set-up', 300); await runIt('mix-dog-dark');
     await shot('board-with-own-test', 1500); await click('Go to the practice bay'); await has('Back to the test board'); await shot('bay-new-sets', 2800);
     await practise('Animals, rain and night', 'animals-mix', true); await again('Dog in the dark', 'mix-dog-dark');
-    await click('Build a mixed test'); await tok('Rain'); await tok('Cyclist'); await click('Set up this test'); await tap('lever', 0, 1900); await tap('side', 0, 800); await shot('mix-cyclist-rain-set-up', 300); await runIt('mix-cyclist-rain', true); }
-  if (from < 4) { await shot('board-end', 1500); await click('Fix the plate'); } await shot('plate', 3000); await click('Take the first ride'); await shot('ride-start', 3000); await shot('ride-middle', 2500); await has('Play again'); await shot('ride-end', 800);
+    await click('Build a mixed test'); await tok('Rain'); await tok('Cyclist'); await click('Set up this test'); await tap('lever', 0, 1900); await tap('side', 0, 800); await shot('mix-cyclist-rain-set-up', 300); await runIt('mix-cyclist-rain'); }
+  if (from < 4) { await shot('board-end', 1500); await click('Fix the plate'); } await shot('plate', 3000); await holdOn(); await click('Take the first ride'); await shot('ride-start', 2600); await p.waitForFunction(() => window.trial.cur.held >= 1); await shot('ride-middle', 0); await holdOff(); await has('Play again'); await shot('ride-end', 800);
   console.log('RECORD', await p.evaluate(() => localStorage.getItem('citystreets.v1')));
   await finish();
 } catch (e) { errors++; console.log('FAILED', e.message.split('\n')[0]); try { await p.screenshot({ path: path.join(out, 'failed.jpg'), type: 'jpeg', quality: 70, timeout: 60000 }); } catch (x) { /* no picture */ } await finish(1); }
