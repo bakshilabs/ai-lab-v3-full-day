@@ -181,7 +181,7 @@ if (N === 4) {                                                                  
     fig(g, x, 0.24, SCHOOL_Z, { shirt: q[0], skin: SKIN[q[1]], hair: HAIR[(i * 2) % 5], k: q[2], turn: 0.9 + (hash(i, 1) - 0.5) * 0.5, pack: i % 3 === 0 ? '#3f78b5' : undefined, arms: i === 5 ? ['up', 'down'] : ['down', 'down'], long: i % 2 === 1 }); });
   fig(g, 20.5, 0.52, -28.6, { shirt: '#16a3a3', legs: '#4a556e', skin: SKIN[1], hair: HAIR[0], k: 1.3, turn: 0.7, arms: ['down', 'up'] });                                          // a teacher at the door
   for (const [z, i] of [[-20.2, 1], [-31.5, 3], [-38, 4]]) car(-1.2, z, 1, i); bus(-1.2, -10.4, 1); haze(-1, -16, 6, 24, 3.4, 0.36);
-  for (const z of [-21.6, -19.6, -17.6, -15.6]) B(g, 9 + (z + 21.6) * 0.0, z + 4, 0.7, 1.9, 0, 0.9, '#4f9a45', { tex: 'leaf' }); tree(9.5, -9.6, 1.1); tree(27, -9.4, 1); B(g, 15, -10.5, 3, 0.9, 0, 0.6, '#b98a5a'); B(g, 15, -10.1, 3, 0.2, 0.6, 0.7, '#b98a5a');
+  tree(27, -9.4, 1); B(g, 15, -10.5, 3, 0.9, 0, 0.6, '#b98a5a'); B(g, 15, -10.1, 3, 0.2, 0.6, 0.7, '#b98a5a');
   sign('2 empty squares', [SCHOOL_X + 8.6 * SQ, 0.1, SCHOOL_Z + 1.2], 'on'); sign('9 o\'clock', [7.8, 13.6, -33], 'on'); sign('The late bus', [-1.2, 5.2, -10.4], '');
 }
 

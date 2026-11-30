@@ -103,7 +103,7 @@ function hall(o = {}) {
   B(g, -12, -8, 80, 1, 0, 11, '#ecdcbc'); texBox(g, -12, -7.46, 80, 0.1, 0, 1.3, tileMat('board', '#c59a63'), 2.4, 1.3); B(g, -12, -7.42, 80, 0.16, 1.3, 0.14, '#9b7242');
   for (const a of [-40, -32, -24, -16, 8, 16]) B(g, a, -7.3, 0.6, 0.5, 0, 11, '#d9c49c');
   [-36, -28, -20, 12].forEach((a, i) => { B(g, a, -7.46, 5.0, 0.12, 2.5, 5.6, '#9b7242');
-    if (o.dark) { texBox(g, a, -7.38, 4.6, 0.12, 2.7, 5.2, tileMat('board', '#7f8aa3'), 4.6, 0.52); if (o.shutMark && i === 2) glowMarks(frame(g, a, 2.55, -7.2, 5.1, 5.5, true, { fill: false, t: 0.22 })); }
+    if (o.dark) { texBox(g, a, -7.38, 4.6, 0.12, 2.7, 5.2, tileMat('board', '#7f8aa3'), 4.6, 0.52); if (o.shutMark && i === 2) glowMarks(frame(g, a, 2.5, -7.15, 5.3, 5.7, true, { fill: 0.32, t: 0.3 })); }
     else { blk(g, a, -7.4, 4.6, 0.08, 2.7, 5.2, '#fff4cf', { shadow: false, mat: new THREE.MeshBasicMaterial({ color: hot('#fff0c2', 1.9) }) }); for (const k of [-1, 0, 1]) B(g, a + k * 1.53, -7.34, 0.14, 0.08, 2.7, 5.2, '#9b7242'); B(g, a, -7.34, 4.6, 0.08, 5.2, 0.14, '#9b7242'); texBox(g, a, -7.3, 4.8, 0.2, 7.9, 0.5, tileMat('board', '#7f8aa3'), 4.6, 0.52); } });
   B(g, -46, 0, 1, 40, 0, 11, '#e2d1ae'); B(g, -45.4, 0, 0.2, 7, 0, 5.4, '#b9c4d2'); for (let k = 0; k < 6; k++) B(g, -45.28, 0, 0.1, 7, 0.4 + k * 0.9, 0.08, '#8f9aad');   // the far end of the hall, with its big door
   // the yellow gantry with the sprinklers
@@ -151,6 +151,6 @@ const SCENES = {
     return Object.assign(s, CAM); },
   // 6. The plate on the shuttle's side, and the family's first slow ride along the lane
   6() { const s = hall({ tiles: [...board('ttttttt'), [['dog', 'moon'], 't'], [['bike', 'rain'], 't']], people: 'engineer', wave: true }), g = s.g; shuttle(g, -2.6, ['road'], { riders: true, plate: true });
-    return Object.assign(s, { eye: [-2.6, 1.7, 7.0], at: [-4.6, 1.9, -1.5], fov: 42 }); },
+    return Object.assign(s, { eye: [-1.4, 1.8, 8.8], at: [-3.9, 2.3, -1.5], fov: 42 }); },
 };
 window.shuttleScene = setScene(SCENES[N]()); start();

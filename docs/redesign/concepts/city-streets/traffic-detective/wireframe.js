@@ -120,8 +120,9 @@ export default {
     {
       title: 'The noticeboard shows only cars',
       tag: 'Standing in front of the noticeboard, at eye height',
+      img: 'concepts/city-streets/traffic-detective/pictures/01.jpg',
       svg: board,
-      cap: 'The noticeboard at the crossroads on Cross Street shows Florence\'s count, which marks one trouble place. Five people wait in front of it, and the tower clock says eight o\'clock.',
+      cap: 'The noticeboard at the crossroads on Cross Street shows Florence\'s car count, which marks one trouble place: fourteen cars in a queue. The people of the five journeys wait in front of it, the driver stands on the yellow place, and the tower clock says eight o\'clock.',
       panel: [
         ['h', 'Traffic Detective'],
         ['say', 'I have counted the cars at the crossroads. I do not know yet what the morning is like for anyone else. Will you find out?'],
@@ -132,8 +133,9 @@ export default {
     {
       title: 'The child follows the driver',
       tag: 'At the windscreen, among the queue of cars',
+      img: 'concepts/city-streets/traffic-detective/pictures/02.jpg',
       svg: driver,
-      cap: 'The driver sits in the queue on Cross Street, between the shops and the clock tower. The counting cable ticks once for every car that crosses it, and the clock shows six minutes pass.',
+      cap: 'The view is over the bonnet of the driver\'s car in the queue on Cross Street, with the shops on the left and the clock tower ahead. The yellow place is the gap to creep into. Just beyond it the counting cable lies across the road beside its box, and the clock says six minutes past eight.',
       panel: [
         ['h', 'The driver'],
         ['say', 'This is the queue that my count found.'],
@@ -145,8 +147,9 @@ export default {
     {
       title: 'The child follows the walk to school',
       tag: 'On the pavement, at a child\'s height',
+      img: 'concepts/city-streets/traffic-detective/pictures/03.jpg',
       svg: walker,
-      cap: 'The walker and a parent wait to cross Cross Street on the way north to the school. The green figure is too short, so they must wait a second time on the island. Nobody on foot touches the cable.',
+      cap: 'The walker and a parent wait at the kerb to cross Cross Street on the way north to the school, which can be seen beyond. The button on its post is marked in yellow, the figure across the road is red and standing, and the island is half way over. The clock says nine minutes past eight.',
       panel: [
         ['h', 'The walk to school'],
         ['say', 'My count has nothing at this place.'],
@@ -157,9 +160,10 @@ export default {
     },
     {
       title: 'The child opens the bus',
-      tag: 'Inside the bus, among the passengers',
+      tag: 'Beside the bus, at the passengers\' height, with its side lifted open',
+      img: 'concepts/city-streets/traffic-detective/pictures/04.jpg',
       svg: bus,
-      cap: 'The bus is stuck in the same queue as the cars. Its side opens and twenty passengers can be counted. At the next stop the bus is full, and four people are left on the pavement.',
+      cap: 'The bus is stuck in the same queue as the cars. Its side is lifted open, with a yellow edge, and twenty passengers can be counted, ten sitting and ten standing. Its front wheels are on the counting cable. At the stop just ahead, four people are left on the pavement.',
       panel: [
         ['h', 'The bus'],
         ['say', 'The cable ticked once for the whole bus.'],
@@ -169,9 +173,10 @@ export default {
     },
     {
       title: 'The child pins where the journey went wrong',
-      tag: 'Back at the noticeboard, looking at three photographs',
+      tag: 'At the photograph stand beside the noticeboard, at eye height',
+      img: 'concepts/city-streets/traffic-detective/pictures/05.jpg',
       svg: pin,
-      cap: 'After the nurse\'s journey, three photographs of it appear. The little clocks under each one show the minutes lost there. The child has chosen the three long streets and the pin for a home far from a stop.',
+      cap: 'After the nurse\'s journey, three photographs of it stand on a wooden stand. The little clocks under each one show the minutes lost there: one, six and four. The four pins stand below, each a different shape. The child has chosen the three long streets and the pin for a home far from a stop, and both are marked in yellow.',
       panel: [
         ['h', 'Where did the nurse\'s journey go wrong?'],
         ['how', 'Click a photograph, and then choose a pin for it.'],
@@ -184,8 +189,9 @@ export default {
     {
       title: 'The child asks Florence to count people',
       tag: 'In front of the noticeboard, with all five pins in',
+      img: 'concepts/city-streets/traffic-detective/pictures/06.jpg',
       svg: count,
-      cap: 'The board now shows people as small figures that can be counted. The bus is a stack of twenty beside the old car mark, and the crossing, the bus stop and the far homes have people on them for the first time.',
+      cap: 'The board now shows people as small figures that can be counted. The bus is a stack of twenty beside the faded car queue, and the crossing, the bus stop, the shops and the far homes have people on them for the first time. The child\'s five pins are in the board.',
       panel: [
         ['h', 'What should Florence count?'],
         ['p', 'Florence, please count the ... at each place.'],

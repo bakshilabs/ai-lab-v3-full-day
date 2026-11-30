@@ -54,6 +54,7 @@ export default {
   screens: [
     {
       title: 'The family sets off from the crossroads',
+      img: 'concepts/city-streets/morning-rush/pictures/01.jpg',
       tag: 'At eye level, at the foot of the clock tower',
       svg: `<line x1="6" y1="164" x2="314" y2="164"/>
 <rect x="20" y="14" width="44" height="150"/><rect x="14" y="62" width="56" height="6" class="f"/><circle cx="42" cy="40" r="14" class="p"/><line x1="42" y1="40" x2="38" y2="47"/><line x1="42" y1="40" x2="42" y2="29" class="thin"/>
@@ -64,7 +65,7 @@ ${[94, 114, 134].map((x, i) => `<circle cx="${x}" cy="${128 + i * 2}" r="5"/><re
 ${['School', 'Hospital', 'Offices'].map((t, i) => `<polygon points="168,${82 + i * 16} 206,${82 + i * 16} 212,${88 + i * 16} 206,${94 + i * 16} 168,${94 + i * 16}" class="p"/><text x="172" y="${91 + i * 16}" class="s">${t}</text>`).join('')}
 <rect x="222" y="136" width="54" height="24" rx="5" class="f"/><circle cx="234" cy="162" r="4" class="p"/><circle cx="264" cy="162" r="4" class="p"/><text x="240" y="151" class="s">Bus</text>
 <path d="M282 164 a13 13 0 0 1 26 0" class="m"/><text x="280" y="144" class="s">Sunrise</text>`,
-      cap: 'It is seven o\'clock on a dry autumn morning, and the street lamps are still on. The three people of the family stand under the clock tower with small flags, and each of them is going to a different place.',
+      cap: 'It is seven o\'clock on a dry autumn morning, and the street lamps and shop windows are still lit. The three people of the family stand under the clock tower with small flags, and each of them is going to a different place. A bus waits at the stop on Cross Street.',
       panel: [
         ['h', 'Monday morning'],
         ['say', 'Your bus route, your street and your shuttle are all here. Let us try them together on a real morning.'],
@@ -76,24 +77,26 @@ ${['School', 'Hospital', 'Offices'].map((t, i) => `<polygon points="168,${82 + i
     },
     {
       title: 'The morning plays from the balcony',
-      tag: 'High on the balcony of the clock tower, looking over the whole district',
+      img: 'concepts/city-streets/morning-rush/pictures/02.jpg',
+      tag: 'High above the district, as from the top of the clock tower',
       svg: map(8, `${ROUTE}
 ${dots([[40, 86], [56, 100], [70, 110], [100, 110], [128, 108], [150, 96], [150, 84], [150, 70], [158, 66], [150, 140], [150, 170], [232, 90], [232, 60], [250, 35], [300, 110], [240, 130], [30, 110], [100, 160], [120, 152]])}
 ${bus(108, 106)}${car(180, 107)}${car(192, 107)}${car(204, 107)}${car(216, 107)}${bus(228, 106)}
 <path class="m d" d="M178 99 q8 -5 16 0 t16 0 t16 0"/><text x="190" y="92" class="s">Haze</text>
 ${flag(150, 78)}${flag(232, 72)}<circle cx="218" cy="98" r="6" class="af"/>${flag(218, 100)}${CUR(220, 100)}
 ${WAITING}`),
-      cap: 'The clock hand moves from seven to nine while hundreds of small people leave their homes. They walk, cycle, and ride the bus, the shuttle and cars. A queue of cars grows on Cross Street, and a grey haze hangs over it.',
+      cap: 'It is eight o\'clock, and small people fill the pavements from the river homes to the offices. They walk, cycle, and ride the bus, the shuttle and cars. A queue of cars with a bus caught in it grows on Cross Street, and a grey haze hangs over it. Each of the family has a flag and a yellow place.',
       panel: [
         ['h', 'Monday morning'],
         ['say', 'I am counting everyone as they go. I will tell you what I counted when the bell rings at nine.'],
         ['how', 'Click a flag to see how one of your family is getting on.'],
       ],
-      note: 'The morning lasts about seventy seconds and cannot be skipped. The child may click any of the three flags, or any of the four places, to look closely for a moment while the clock keeps moving. Each way of travelling has its own shape, so that it is not told apart by colour. The yellow line is the bus route that the child made earlier.',
+      note: 'The picture is drawn from above the tower so that the tower itself can be seen at the crossroads. The morning lasts about seventy seconds and cannot be skipped. The child may click any of the three flags, or any of the four places, to look closely for a moment while the clock keeps moving. Each way of travelling has its own shape, so that it is not told apart by colour. The yellow line is the bus route that the child made earlier.',
     },
     {
       title: 'The bell rings at nine and everything stops',
-      tag: 'High on the balcony, with the district standing still like a photograph',
+      img: 'concepts/city-streets/morning-rush/pictures/03.jpg',
+      tag: 'High above the district, which stands still like a photograph',
       svg: map(9, `${ROUTE}
 ${dots([[150, 90], [232, 80], [240, 140], [120, 110]])}
 ${car(180, 107)}${car(192, 107)}${car(204, 107)}${car(216, 107)}${bus(228, 106)}
@@ -102,7 +105,7 @@ ${WAITING}
 <circle cx="136" cy="52" r="7" class="af"/>${CUR(137, 53)}
 <circle cx="258" cy="24" r="6" class="d"/><circle cx="304" cy="90" r="6" class="d"/><circle cx="252" cy="186" r="6" class="d"/>
 <text x="30" y="164" class="s b">The bell rings at nine.</text><text x="30" y="176" class="s">Four places glow.</text>`),
-      cap: 'At nine o\'clock the bell rings and nobody moves. People who arrived stand in front of their place. People who are late are still in the street, and some people at the far homes never left their doorsteps.',
+      cap: 'At nine o\'clock the bell rings and nobody moves. People who arrived stand in rows in front of the school, the hospital and the offices. People who are late are still in the street, and people at the far homes never left their doorsteps. Four yellow places glow.',
       panel: [
         ['h', 'Nine o\'clock'],
         ['say', 'The morning has stopped. Go and look at each place before we talk about it.'],
@@ -113,6 +116,7 @@ ${WAITING}
     },
     {
       title: 'The child visits the school to see who arrived',
+      img: 'concepts/city-streets/morning-rush/pictures/04.jpg',
       tag: 'At eye level, on the paving in front of the school',
       svg: `<rect x="14" y="34" width="120" height="66"/><polygon points="10,34 74,14 138,34"/><rect x="64" y="72" width="20" height="28" class="f"/><text x="22" y="50" class="s">School</text>
 <circle cx="110" cy="56" r="8" class="p"/><line x1="110" y1="56" x2="105" y2="56"/><line x1="110" y1="56" x2="110" y2="50" class="thin"/>
@@ -124,7 +128,7 @@ ${flag(50, 122)}
 <rect x="238" y="54" width="62" height="24" rx="5" class="f"/><circle cx="250" cy="80" r="4" class="p"/><circle cx="288" cy="80" r="4" class="p"/><text x="250" y="69" class="s">Late bus</text>
 <rect x="236" y="92" width="28" height="12" rx="4"/><rect x="270" y="92" width="28" height="12" rx="4"/>
 <text x="234" y="126" class="s">Cars in a queue</text><text x="234" y="40" class="s">The street</text>`,
-      cap: 'In front of the school, the children who arrived stand in a row of ten painted squares. Eight squares have a child in them and two are empty. In the street behind, the bus with the missing children is stuck in a queue of cars.',
+      cap: 'In front of the school, the children who arrived stand in a row of ten painted squares. Eight squares have a child in them and the two nearest are empty. In the street beside the school, the bus with the missing children is stuck in a queue of cars.',
       panel: [
         ['h', 'At the school'],
         ['say', 'I counted 8 of every 10 people at their place by nine. The others are on that bus.'],
@@ -135,13 +139,14 @@ ${flag(50, 122)}
     },
     {
       title: 'The child stamps the four outcomes',
-      tag: 'On the balcony, with the board of four outcomes in front of the view',
+      img: 'concepts/city-streets/morning-rush/pictures/05.jpg',
+      tag: 'High above the district, with the board of four outcomes in front of the view',
       svg: `${row(0, 'Arriving on time', 8, '8 of every 10')}${row(1, 'Pollution', -1, 'Some')}${row(2, 'Safe journeys', 7, '7 of every 10')}${row(3, 'Every neighbourhood', 6, '6 of every 10')}
 ${happy(214, 29, '')}${change(214, 74, '')}${happy(214, 119, ' class="af"')}${CUR(218, 122)}<circle cx="214" cy="164" r="12" class="d m"/>
 <text x="244" y="22" class="s">The stamps</text>
 ${happy(274, 48, '')}<text x="244" y="74" class="s">Happy with this</text>
 ${change(274, 112, '')}<text x="246" y="138" class="s">I would change</text><text x="262" y="148" class="s">this</text>`,
-      cap: 'The four outcomes sit one under another as rows of ten squares, with pollution as a bar and a word. The child has stamped two rows and is putting a stamp on the third. The stamps have different shapes, so they are not told apart by colour.',
+      cap: 'The four outcomes sit one under another as rows of ten small people, with pollution as a bar and a word. The child has stamped two rows and is putting a stamp on the third. The stamps have different shapes, so they are not told apart by colour.',
       panel: [
         ['h', 'Is this a good transport system?'],
         ['say', 'Is this a good transport system? I can count, but you decide what matters.'],
@@ -152,12 +157,13 @@ ${change(274, 112, '')}<text x="246" y="138" class="s">I would change</text><tex
     },
     {
       title: 'The child asks Florence for one change and places it',
-      tag: 'High on the balcony, with three places lit on the road to the far homes',
+      img: 'concepts/city-streets/morning-rush/pictures/06.jpg',
+      tag: 'High above the south-east corner, with three places lit on the road to the far homes',
       svg: map(9, `${ROUTE}<polyline points="240,110 240,171 258,171" class="a d"/>
 ${WAITING}
 <circle cx="240" cy="130" r="5" class="d"/><circle cx="240" cy="152" r="5" class="d"/><circle cx="258" cy="171" r="6" class="af"/>${CUR(259, 172)}
 <text x="176" y="186" class="s at">New bus stop</text>`),
-      cap: 'Three places glow along the long road to the far homes. The child clicks the one beside the homes, and the bus route grows down the road to reach it.',
+      cap: 'Three yellow places glow along the long road to the far homes, where people still stand on their doorsteps. The child clicks the one beside the homes, a bus shelter appears there, and the painted bus route grows down the road to reach it.',
       panel: [
         ['h', 'One change'],
         ['p', 'Florence, please suggest one change that helps…'],
@@ -171,7 +177,8 @@ ${WAITING}
     },
     {
       title: 'The second Monday plays beside the first',
-      tag: 'High on the balcony at nine o\'clock again, with the first photograph in the corner',
+      img: 'concepts/city-streets/morning-rush/pictures/07.jpg',
+      tag: 'High above the district at nine o\'clock again, with the first photograph in the corner',
       svg: map(9, `<polyline points="28,110 240,110 300,110" class="a"/><polyline points="240,110 240,171 258,171" class="a"/>
 ${dots([[232, 80], [150, 92], [150, 84]])}
 ${car(204, 107)}${car(216, 107)}${bus(246, 167)}
@@ -179,7 +186,7 @@ ${car(204, 107)}${car(216, 107)}${bus(246, 167)}
 <rect x="8" y="144" width="96" height="48" class="p"/><text x="13" y="155" class="s b">First Monday</text>
 ${Array.from({ length: 10 }, (_, k) => `<rect x="${13 + k * 8.6}" y="159" width="7" height="7"${k < 8 ? ' class="f"' : ' class="d thin"'}/>`).join('')}
 <text x="13" y="176" class="s">On time: 8 of 10</text><text x="13" y="187" class="s">Far homes: waiting</text>`),
-      cap: 'On the second Monday nobody is left on the doorsteps of the far homes, and the queue and the haze on Cross Street are shorter. The bus now has further to go, so a few more people are still on their way at nine. The first photograph stays in the corner.',
+      cap: 'On the second Monday a bus stands at the new stop and nobody is left on the doorsteps of the far homes. The queue and the haze on Cross Street are shorter. The bus now has further to go, so a few more people are still on their way at nine. The first photograph stays in the corner.',
       panel: [
         ['h', 'What changed?'],
         ['say', 'What changed? Look at all four rows, not only the one you asked about.'],
