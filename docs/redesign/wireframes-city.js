@@ -21,7 +21,7 @@ export default {
     text: [
       'City Streets comes straight after Eco Town. It replaces the town that these wireframes called Crossways. A busy district has opened across the bridge from Eco Town, and its streets are full of queues.',
       'The game is built from the mini-games in the brief. It does not use Eco Town’s order of “ask, test, choose”. Each part was outlined by its own design agent, so each one has its own place, its own view and its own thing for the child to do.',
-      'On each screen, the drawing on the left is a rough sketch of what the child would see. It shows where things sit and what the child clicks or drags. It is not the finished look. The words on the right are sample words that I wrote, and you can change them with the “Edit the words” button.',
+      'On each screen, the picture on the left is a real 3D picture of what the child would see, made by that part’s design agent with the game’s own blocks. It shows where things sit and what the child clicks or drags, and yellow marks the thing the child acts on. It is a posed picture, not the finished game. The words on the right are sample words that I wrote, and you can change them with the “Edit the words” button.',
       'Nothing has been built. These screens are here so that you can change them first.',
     ],
     partsTitle: 'The eight parts, in the order a child plays them',

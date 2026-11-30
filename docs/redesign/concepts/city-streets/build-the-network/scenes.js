@@ -79,7 +79,7 @@ function peg(parent, x, z, o = {}) { const p = group(parent, x, o.y ?? 0.14, z);
   if (o.cross) { B(p, 0, 0.255, 0.3, 0.02, 0.32, 0.1, '#e5412f', NO); B(p, 0, 0.255, 0.1, 0.02, 0.22, 0.3, '#e5412f', NO); }
   for (const e of [-1, 1]) { const a = o.arms || 'down'; if (a === 'up' || (a === 'out' && e > 0)) { B(p, e * 0.4, 0, 0.17, 0.18, 0.5, 0.92, c); B(p, e * 0.4, 0, 0.2, 0.2, 1.42, 0.22, SKINW); } else B(p, e * 0.36, 0, 0.16, 0.18, 0.12, 0.6, c); }
   return p; }
-function pin(x, z, o = {}) { const p = group(g, x, o.y ?? 0.14, z); p.scale.setScalar(1.2); B(p, 0, 0, 0.42, 0.42, 0, 0.14, '#b8892c'); B(p, 0, 0, 0.14, 0.14, 0, 2.3, '#d9aa3c'); B(p, 0, 0, 0.26, 0.26, 2.3, 0.26, '#f0c24a'); B(p, 0.56, 0, 1, 0.08, 1.55, 0.7, o.c || LINE, raw); if (o.lie) { p.rotation.z = Math.PI / 2 - 0.04; p.rotation.y = 0.2; } return p; }
+function pin(x, z, o = {}) { const p = group(g, x, o.y ?? 0.14, z); p.scale.setScalar(1.2); B(p, 0, 0, 0.42, 0.42, 0, 0.14, '#b8892c'); B(p, 0, 0, 0.14, 0.14, 0, 2.3, '#d9aa3c'); B(p, 0, 0, 0.26, 0.26, 2.3, 0.26, '#f0c24a'); B(p, 0.56, 0, 1, 0.08, 1.55, 0.7, o.c || LINE, raw); if (N === 7) p.rotation.y = -1; if (o.lie) { p.rotation.z = Math.PI / 2 - 0.04; p.rotation.y = 0.2; } return p; }
 const rib = (x0, z0, x1, z1) => B(g, (x0 + x1) / 2, (z0 + z1) / 2, Math.abs(x1 - x0) + 0.6, Math.abs(z1 - z0) + 0.6, 0.17, 0.07, LINE, raw);
 // the toy bus: open on top, so that the peg people riding in it can be seen
 function bus(x, z, riders = [], turn = 0) { const b = group(g, x, 0.17, z); b.rotation.y = turn; for (const [wx, wz] of [[-0.85, -0.5], [0.85, -0.5], [-0.85, 0.5], [0.85, 0.5]]) B(b, wx, wz, 0.5, 0.2, 0, 0.5, '#1f2a44'); B(b, 0, 0, 2.9, 1.05, 0.22, 0.62, '#22a660'); B(b, 0, 0, 2.9, 1.07, 0.5, 0.14, '#fff6dc', NO); B(b, 1.4, 0, 0.14, 0.8, 0.84, 0.5, '#bfe6f5'); for (const e of [-1, 1]) B(b, 0, e * 0.5, 2.9, 0.06, 0.84, 0.22, '#1a8a50'); B(b, -1.42, 0, 0.06, 1.05, 0.84, 0.22, '#1a8a50'); B(b, 1.47, 0.3, 0.06, 0.22, 0.4, 0.16, '#ffe98a', NO); B(b, 1.47, -0.3, 0.06, 0.22, 0.4, 0.16, '#ffe98a', NO);
@@ -90,7 +90,7 @@ const mark = (x, z, w = 1.5, d = 1.5) => glowMarks(place(g, x, z, w, d, 0.16));
 const P = [{ c: '#3f78b5' }, { c: '#e9ad1c', hair: '#1f2a44' }, { c: '#ffffff', cross: true, hair: '#3f78b5' }, { c: '#8a5fc2' }, { c: '#16a3a3', hair: '#b5553a' }, { c: '#e0503a', hair: '#1f2a44' }, { c: '#2e9b5a' }, { c: '#c98a5a', hair: '#e2b04a' }, { c: '#3f78b5', hair: '#b5553a' }, { c: '#8a5fc2', hair: '#1f2a44' }, { c: '#e9762a', hair: '#1f2a44' }, { c: '#d94f8a' }];
 const HOME = [...[0, 1, 2, 3, 4].map((k) => [-13 + k * 0.92, k === 2 ? -1.3 : -2.25]), ...[0, 1, 2, 3, 4].map((k) => [-13 + k * 0.92, 4.2]), [11.7, 6.5], [13.4, 6.5]];
 // where each one must be: the school (0, 1, 3), the hospital (2, 4), the work district (5, 6, 7, 10, 11), the shops (8) and the park (9)
-const THERE = [[1.5, -3.9], [2.5, -3.9], [10.9, -4.4, 0.62], [3.5, -3.9], [11.85, -4.4, 0.62], [7.2, -1.25], [8.1, -1.25], [9, -1.25], [-2.75, -1.35], [-1.6, 4.35], [9.9, -1.25], [10.8, -1.25]];
+const THERE = [[1.5, -3.9], [2.5, -3.9], [11.85, -4.4, 0.62], [3.5, -3.9], [12.75, -4.4, 0.62], [7.2, -1.25], [8.1, -1.25], [9, -1.25], [-2.75, -1.35], [-1.6, 4.35], [9.9, -1.25], [10.8, -1.25]];
 const atHome = (i, o = {}) => peg(g, HOME[i][0], HOME[i][1], { ...P[i], ...o });
 const there = (i, o = {}) => peg(g, THERE[i][0], THERE[i][1], { ...P[i], arms: 'up', y: THERE[i][2] ?? 0.14, ...o });
 const STOP = { river: [-10, 0.62], shops: [-5.8, 0.62], clock: [-2.3, 0.62], work: [11.6, 0.62], far: [9.6, 4.9], school: [-1, -3.1], park: [-1.9, 2.3], hosp: [6.9, -4.2] };
@@ -122,7 +122,7 @@ if (N === 6) { clock(9, 0); ownRoute(); bus(13.3, 0);
   sign('On time', [-7.3, -1, 10.45], 'rail on'); sign('Late', [3.65, -1, 10.45], 'rail'); sign('Left at home', [10.95, -1, 10.45], 'rail'); Object.assign(s, { eye: [0, 17.5, 27.5], at: [0, 0.6, 1.4], fov: 43 });
   // the photograph of the first morning, pinned up beside the clock
   const ph = group(g, 21.5, 3.4, -17.3); B(ph, 0, 0, 6.2, 0.3, 0, 4.2, '#fffaf0'); B(ph, 0, 0.2, 5.4, 0.1, 0.9, 2.9, '#c7dc98', NO); B(ph, -0.4, 0.28, 3.6, 0.06, 2.2, 0.24, RED, raw); B(ph, 2.1, 0.28, 0.5, 0.06, 1.2, 0.5, '#d2553a', NO); B(ph, 0, 0.3, 0.4, 0.2, 3.9, 0.4, '#e5412f'); sign('First morning', [21.5, 3.3, -16.9], 'name'); }
-if (N === 7) { ownRoute(); for (const i of [0, 1, 3, 5, 6, 7]) there(i); peg(g, -2.95, 1.45, { ...P[10], arms: 'up', turn: -1.3 }); peg(g, -2.05, 1.6, { ...P[11], arms: 'out', turn: -1.3 });
-  bus(-5.7, 0); Object.assign(s, { eye: [-5.45, 1.95, 0], at: [8, 1.45, -0.5], fov: 54 }); }
+if (N === 7) { ownRoute(); for (const i of [0, 1, 2, 3, 4]) there(i); [5, 6, 7, 10, 11].forEach((i, k) => peg(g, 6.9 + k * 1.05, k % 2 ? -1.9 : -1.3, { ...P[i], arms: k % 2 ? 'out' : 'up', turn: -1.15 }));
+  bus(1.3, 0); Object.assign(s, { eye: [1.55, 2.1, 0.05], at: [12, 1.35, -0.5], fov: 50 }); }
 
 setScene(s); start(); window.ready = true;
