@@ -1,14 +1,15 @@
 // Wireframe screens for the shuttle test part of City Streets. Every word a child would read here is a sample.
 // The sketches are put together from a few small pieces, so that the hall looks the same on every screen.
 const CUR = (x, y) => `<path class="cur" transform="translate(${x} ${y})" d="M0 0 l0 13 l3.5 -3 l3 6 l2.5 -1.2 l-3 -6 l4.5 0 z"/>`;
-const tile = (s, i) => { const x = 16 + 15 * i, m = s === 't' ? `<path d="M${x + 3} 39 l3 3 l5 -7"/>` : s === 'x' ? `<path d="M${x + 3} 34 l7 8 M${x + 10} 34 l-7 8"/>` : `<text x="${x + 4.5}" y="42" class="s m">?</text>`; return `<rect x="${x}" y="30" width="13" height="16" class="${s === '?' ? 'f' : 'p'}"/>${m}`; };
+const tile = (s, i) => { const x = 16 + 15 * i, m = s === 't' ? `<path d="M${x + 3} 39 l3 3 l5 -7"/>` : s === 'x' ? `<path d="M${x + 3} 34 l7 8 M${x + 10} 34 l-7 8"/>` : `<text x="${x + 4.5}" y="42" class="s">?</text>`; return `<rect x="${x}" y="30" width="13" height="16" class="${s === '?' ? 'f' : 'p'}"/>${m}`; };
 const board = (tiles, count, mine = -1) => `<text x="14" y="22" class="b">Test board</text><rect x="12" y="26" width="${15 * tiles.length + 4}" height="24"/>${tiles.map(tile).join('')}${mine >= 0 ? `<rect x="${16 + 15 * mine}" y="30" width="13" height="16" class="af"/><path d="M${19 + 15 * mine} 34 l7 8 M${26 + 15 * mine} 34 l-7 8"/>` : ''}<text x="14" y="61" class="s${mine >= 0 ? ' at' : ''}">${count}</text>`;
-const hall = (dark, clicked) => `<line x1="6" y1="12" x2="314" y2="12"/><rect x="130" y="8" width="178" height="8" class="${clicked ? 'af' : dark ? 'f' : 'p'}"/><text x="134" y="25" class="s">${dark ? 'Shutters closed' : 'Roof shutters'}</text><rect x="158" y="30" width="146" height="5"/>${[176, 206, 236, 266, 296].map((x) => `<line x1="${x}" y1="35" x2="${x}" y2="39"/>`).join('')}<text x="160" y="46" class="s m">Sprinklers</text><line x1="6" y1="98" x2="314" y2="98" class="m"/>`;
-const lane = (fail, bar = fail) => `<rect x="6" y="114" width="308" height="42" class="f"/>${[150, 160, 170, 180, 200, 210, 220].map((x) => `<line x1="${x}" y1="114" x2="${x}" y2="156" class="thin m"/>`).join('')}<rect x="188" y="114" width="4" height="42" class="p"/><text x="148" y="110" class="s">Stop line</text>${fail ? '<line x1="190" y1="112" x2="201" y2="112"/><polygon points="201,112 196,108 196,112"/><line x1="190" y1="158" x2="201" y2="158"/><polygon points="201,158 196,162 196,158"/>' : '<line x1="190" y1="114" x2="190" y2="103"/><polygon points="190,103 196,105.5 190,108"/><line x1="190" y1="156" x2="190" y2="145"/><polygon points="190,145 196,147.5 190,150"/>'}${bar ? '<rect x="224" y="112" width="5" height="46" class="f"/><text x="212" y="110" class="s">Safety bar</text>' : ''}`;
+const hall = (dark, clicked) => `<line x1="6" y1="12" x2="314" y2="12"/><rect x="130" y="8" width="178" height="8" class="${clicked ? 'af' : dark ? 'f' : 'p'}"/><text x="160" y="25" class="s">${dark ? 'Shutters closed' : 'Roof shutters'}</text><rect x="158" y="30" width="146" height="5"/>${[176, 206, 236, 266, 296].map((x) => `<line x1="${x}" y1="35" x2="${x}" y2="39"/>`).join('')}<text x="160" y="46" class="s">Sprinklers</text><line x1="6" y1="98" x2="314" y2="98" class="m"/>`;
+const lane = (fail, bar = fail) => `<rect x="6" y="114" width="308" height="42" class="f"/>${[150, 160, 170, 180, 200, 210, 220].map((x) => `<line x1="${x}" y1="114" x2="${x}" y2="156" class="thin m"/>`).join('')}<rect x="188" y="114" width="4" height="42" class="p"/><text x="148" y="110" class="s">Stop line</text>${fail ? '<line x1="190" y1="112" x2="201" y2="112"/><polygon points="201,112 196,108 196,112"/><line x1="190" y1="158" x2="201" y2="158"/><polygon points="201,158 196,162 196,158"/>' : '<line x1="190" y1="114" x2="190" y2="103"/><polygon points="190,103 196,105.5 190,108"/><line x1="190" y1="156" x2="190" y2="145"/><polygon points="190,145 196,147.5 190,150"/>'}${bar ? '<rect x="224" y="112" width="5" height="46" class="f"/><text x="208" y="170" class="s">Safety bar</text>' : ''}`;
 const shuttle = (x, riders) => `<rect x="${x}" y="122" width="56" height="24" rx="6" class="p"/><rect x="${x + 6}" y="126" width="30" height="8"/>${riders ? [12, 21, 30].map((d) => `<circle cx="${x + d}" cy="130" r="2.6"/>`).join('') : ''}<rect x="${x + 46}" y="127" width="7" height="8" class="f"/><circle cx="${x + 12}" cy="148" r="4" class="p"/><circle cx="${x + 44}" cy="148" r="4" class="p"/>`;
 const walker = (x, cls = '') => `<circle cx="${x}" cy="125" r="5" class="${cls}"/><rect x="${x - 5}" y="131" width="10" height="19" rx="3" class="${cls}"/><line x1="${x - 10}" y1="151" x2="${x + 10}" y2="151"/>`;
 const dog = (x, cls) => `<ellipse cx="${x}" cy="139" rx="10" ry="5" class="${cls}"/><circle cx="${x + 11}" cy="132" r="4" class="${cls}"/><line x1="${x - 6}" y1="144" x2="${x - 6}" y2="151"/><line x1="${x + 6}" y1="144" x2="${x + 6}" y2="151"/><line x1="${x - 12}" y1="151" x2="${x + 12}" y2="151"/>`;
 const people = (family) => `<line x1="20" y1="177" x2="150" y2="177" class="thin"/>${(family ? [[40, 4], [56, 3.2], [70, 4]] : []).concat([[120, 4]]).map(([x, r]) => `<circle cx="${x}" cy="166" r="${r}" class="p"/><rect x="${x - 4}" y="171" width="8" height="14" rx="3" class="p"/>`).join('')}${family ? '<text x="26" y="194" class="s">The family</text>' : ''}<text x="104" y="194" class="s">Engineer</text>`;
+// Text never takes the class "m" here, because on the whiteboard page that class also gives the letters a grey outline.
 // the large copy of the screen on the shuttle's front, which shows what the shuttle noticed
 const noticed = (what, fromX, bx = 236) => `<line x1="${fromX}" y1="126" x2="${bx + 35}" y2="88" class="d thin m"/><text x="${bx + 2}" y="47" class="s">What it noticed</text><rect x="${bx}" y="50" width="70" height="38" rx="3" class="p"/>${what}`;
 const seeWalker = (x, cls = '') => `<circle cx="${x}" cy="62" r="4" class="${cls}"/><rect x="${x - 4}" y="67" width="8" height="15" rx="3" class="${cls}"/>`;
@@ -45,7 +46,7 @@ export default {
       svg: hall(false) + board(['t', '?', 't', '?', '?', '?', '?'], '2 of 7 tested') + lane(false)
         + [40, 62, 84].map((x) => cone(x, 120)).join('') + [40, 62, 84, 106].map((x) => cone(x, 160)).join('') + '<text x="20" y="108" class="at">Cones</text>'
         + shuttle(114) + walker(272) + '<text x="254" y="110" class="s">Dummy</text>'
-        + noticed(seeCone(252) + seeCone(266) + seeWalker(288), 168) + people(true) + CUR(108, 152),
+        + noticed(seeCone(252) + seeCone(266) + seeWalker(288), 168) + people(true) + CUR(86, 113),
       cap: 'The child has put cones along the lane to make it narrow. The shuttle has steered between them and stopped two stripes before the stop line, and both flags are still standing.',
       panel: [
         ['h', 'Choose a situation to test'],
@@ -61,8 +62,8 @@ export default {
       title: 'The shuttle does not pass the test in the dark',
       tag: 'Low beside the stop line, at the family’s height',
       svg: hall(true, true) + board(['t', 'x', 't', 't', 'x', 'x', 'x'], '7 tested, 4 not passed') + lane(true)
-        + shuttle(164) + walker(272) + '<text x="262" y="110" class="s">Dummy</text>'
-        + noticed('<text x="252" y="73" class="m">Nothing</text>', 218) + people(true) + CUR(200, 9),
+        + shuttle(164) + walker(272) + '<text x="254" y="110" class="s">Dummy</text>'
+        + noticed('<text x="252" y="73">Nothing</text>', 218) + people(true) + CUR(286, 9),
       cap: 'The child has closed the roof shutters, and the hall is dark. The shuttle has driven three stripes past the stop line and knocked both flags flat, and the safety bar has stopped it a long way before the dummy. Its screen is empty.',
       panel: [
         ['h', 'The test in the dark'],
@@ -100,10 +101,9 @@ export default {
       title: 'The child invents a mixed test',
       tag: 'Low beside the stop line, at the family’s height',
       svg: hall(true) + board([...ALL7, 'x'], 'Your test: not passed', 7) + lane(true)
-        .replace('<line x1="190" y1="158" x2="201" y2="158"/><polygon points="201,158 196,162 196,158"/>', '<line x1="190" y1="156" x2="190" y2="147"/><polygon points="190,147 195,149 190,151"/>')
         + shuttle(144) + dog(264, 'af') + '<rect x="292" y="118" width="18" height="16"/><rect x="292" y="134" width="18" height="16"/><text x="262" y="110" class="s at">Dog cut-out</text>'
         + noticed('<text x="267" y="74" class="b">?</text>', 198) + people(true) + CUR(270, 142),
-      cap: 'The child has mixed two tests that the shuttle passed separately, the dog and the darkness. The shuttle has stopped one stripe past the line with one flag knocked flat, and its screen shows a question mark.',
+      cap: 'The child has mixed two tests that the shuttle passed separately, the dog and the darkness. The shuttle has stopped one stripe past the line with both flags knocked flat, and its screen shows a question mark.',
       panel: [
         ['h', 'Invent your own test'],
         ['lab', 'What is on the lane'],

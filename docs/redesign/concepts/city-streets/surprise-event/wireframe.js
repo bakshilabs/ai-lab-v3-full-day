@@ -108,7 +108,7 @@ export default {
       svg: base(NINE, 3, 'Far homes') + shelter() + bay('af', true) + postsUp() + lanterns
         + '<rect x="186" y="152" width="22" height="11" rx="4" class="p"/><circle cx="191" cy="164" r="2"/><circle cx="203" cy="164" r="2"/>'
         + person(214) + '<line x1="221" y1="158" x2="221" y2="166"/>' + person(226)
-        + '<text x="120" y="164" class="s">Eight seats</text>' + walkers([90, 124, 160]) + bus(254) + cur(240, 131),
+        + '<text x="120" y="164" class="s">Eight seats</text>' + walkers([90, 124, 160]) + bus(254) + cur(246, 134),
       cap: 'The child has clicked the sign at the shuttle bay. A shuttle rolls out and stops for a man with a walking stick and a parent carrying a sleeping child, and it will take them to their own doors.',
       panel: [
         ['h', 'The shuttle bay sign'],

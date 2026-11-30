@@ -41,7 +41,7 @@ export default {
       title: 'The model on the table',
       tag: 'At the edge of the table, leaning over the model',
       svg: PEOPLE + clock(290, 31, 'Before 7') + MODEL + EDGE + pegs(RIVER_PEGS) + pegs(FAR_PEGS)
-        + '<circle cx="62" cy="105" r="3.5" class="af"/><path class="d a thin" d="M62 105 Q150 30 262 60"/>' + CUR(63, 106),
+        + '<circle cx="62" cy="105" r="3.5" class="af"/><path class="d a thin" d="M62 105 Q150 30 262 64"/>' + CUR(63, 106),
       cap: 'The family and a bus driver stand round a wooden model of the district in the bus depot, early on a dry autumn morning. Twelve little peg people stand outside their homes, ten by the river and two at the far homes.',
       panel: [
         ['h', 'Who needs to travel this morning?'],
@@ -72,7 +72,7 @@ export default {
       tag: 'At the edge of the table, leaning over the model',
       svg: PEOPLE + clock(300, 27, '8 o\'clock') + MODEL + EDGE + SHORT_ROUTE
         + pegs([[170, 78], [175, 78], [138, 120], [150, 150], [78, 108], [74, 106], [70, 105]]) + pegs(FAR_PEGS)
-        + bus(190, 111) + '<text x="176" y="96" class="s at">Bus</text>',
+        + bus(214, 111) + '<text x="206" y="124" class="s at">Bus</text>',
       cap: 'The clock on the depot wall turns from seven o\'clock towards nine. People who live near a stop walk to it, and a toy bus follows the ribbon and lets them off where they need to be. The two people at the far homes are still standing at their doors.',
       panel: [
         ['h', 'The morning is running'],
@@ -84,7 +84,7 @@ export default {
     {
       title: 'The child finds the people who did not arrive',
       tag: 'At the edge of the table, leaning over the model',
-      svg: PEOPLE + clock(277, 22, '9 o\'clock') + MODEL + EDGE + SHORT_ROUTE + pegs(ARRIVED) + bus(262, 111)
+      svg: PEOPLE + clock(277, 22, '9 o\'clock') + MODEL + EDGE + SHORT_ROUTE + pegs(ARRIVED) + bus(285, 111)
         + '<circle cx="268" cy="161" r="3.5" class="af"/><circle cx="280" cy="161" r="3.5" class="af"/>' + CUR(281, 162),
       cap: 'The clock has stopped at nine. Ten people stand at the school, the shops, the park, the work district and the hospital. Two people are still outside the far homes, where no bus came.',
       panel: [
@@ -118,7 +118,7 @@ export default {
     {
       title: 'The second morning, and the people in three groups',
       tag: 'At the edge of the table, leaning over the model',
-      svg: PEOPLE + '<rect x="150" y="10" width="72" height="26"/><text x="156" y="26" class="s">First morning</text>' + clock(277, 22, '9:00') + MODEL + OWN_ROUTE + bus(262, 111)
+      svg: PEOPLE + '<rect x="150" y="10" width="72" height="26"/><text x="156" y="26" class="s">First morning</text>' + clock(277, 22, '9:00') + MODEL + OWN_ROUTE + bus(285, 111)
         + '<rect x="14" y="180" width="136" height="16"/><text x="18" y="191" class="s b">On time</text>' + pegs([60, 67, 74, 81, 88, 95, 102, 109, 116, 123, 130, 137].map((x) => [x, 188]))
         + '<rect x="152" y="180" width="74" height="16"/><text x="156" y="191" class="s b">Late</text>'
         + '<rect x="228" y="180" width="78" height="16"/><text x="232" y="191" class="s b">Left at home</text>',

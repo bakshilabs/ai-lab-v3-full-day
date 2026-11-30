@@ -19,7 +19,7 @@ export default [
         items: [
           { id: 's5', what: 'Build the Network: is journey time the right reason for the route to be a real decision?', before: 'The brief gives the child a budget for five stops.', after: 'Every extra stop makes the ride longer, and people must arrive before the bell.', why: 'You decided that there is no budget.' },
           { id: 's6', what: 'Traffic Detective: may the people have made-up first names?', before: 'The brief calls them Maya, Leo and Nurse Sam.', after: 'The screens call them by what they do, for example “the nurse”, until you decide.' },
-          { id: 's7', what: 'The surprise: is a concert that ends in the evening the event you want?', after: 'About 2,000 people leave the concert hall at once. Nobody is in danger. People only get home late.', why: 'The agent avoided a flood, because the Land level in Eco Town already uses heavy rain.' },
+          { id: 's7', what: 'The surprise: is a concert that ends in the evening the event you want?', after: 'About 2,000 people leave a concert at the bandstand in the park at once. Nobody is in danger. People only get home late.', why: 'The agent avoided a flood, because the Land level in Eco Town already uses heavy rain.' },
           { id: 's8', what: 'Build the Network: should the line be a bus or a metro?', after: 'The screens show a bus.' },
         ] },
       { title: 'Three changes that Claude made, so that no two parts are alike',
