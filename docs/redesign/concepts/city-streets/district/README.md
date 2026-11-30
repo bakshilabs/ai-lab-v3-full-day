@@ -38,7 +38,7 @@ setScene(s); start();
 
 `night` goes from 0 to 1. At night the windows, the shop fronts, the street lamps and the clock faces are lit. `lampLights` says how many lamps cast real light, and the default is six.
 
-`hour` and `minute` set the clock tower. `town.setClock(hour, minute)` changes the time later, on all four faces at once.
+The clock on the clock tower is digital (owner, 30 Nov 2026) and shows the time as figures, for example 8:10, on all four sides. `hour` and `minute` set it. `town.setClock(hour, minute)` changes the time later, on all four faces at once.
 
 `stops: false` leaves out the yellow markers of the possible bus stops. Their positions are still given back.
 

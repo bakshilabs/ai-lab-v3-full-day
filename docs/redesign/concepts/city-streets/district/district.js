@@ -132,16 +132,18 @@ export function buildDistrict(parent, options = {}) {
       else tall(q.x, zc + 0.2, q.w - 0.5, S - 0.9, 4.2, [6, 9, 6, 9][k]); } }
 
   // The clock tower on the north-west corner of the crossroads. It has a clock on each of its four sides, and setClock changes the time on all of them.
-  const hands = [], tw = toWorld(...TOWER), TOWER_TOP = 31.4, CLOCK_Y = 21.6;
+  // the clock is digital: one small drawing of the time, shown on all four sides and lit so that it reads by day and by night
+  const digitCanvas = document.createElement('canvas'); digitCanvas.width = 256; digitCanvas.height = 176; const digitTex = new THREE.CanvasTexture(digitCanvas); digitTex.colorSpace = THREE.SRGBColorSpace; const digitMat = new THREE.MeshBasicMaterial({ map: digitTex, toneMapped: false });
+  const tw = toWorld(...TOWER), TOWER_TOP = 31.4, CLOCK_Y = 21.6;
   { const t = group(g, tw.x, 0, tw.z), brick = wallMat('brick'); paving(g, tw.x, tw.z, S, S, 0, 0.3, PAVE2); b(t, 0, 0, 5.2, 5.2, 0.3, 0.9, C.stone); texBox(t, 0, 0, 4.4, 4.4, 1.2, 16.3, brick, 2.2, 0.9); b(t, 0, 2.22, 1.5, 0.2, 1.2, 2.7, '#3f78b5');
     for (const y of [6.5, 11.5]) b(t, 0, 0, 4.7, 4.7, y, 0.3, C.cream); b(t, 0, 0, 7.4, 7.4, 17.5, 0.5, C.cream); texBox(t, 0, 0, 6.2, 6.2, 18, 7.4, brick, 2.2, 0.9); b(t, 0, 0, 6.9, 6.9, 25.4, 0.4, C.cream);
     for (let k = 0; k < 4; k++) { const f = group(t, Math.sin(k * Math.PI / 2) * 3.12, CLOCK_Y, Math.cos(k * Math.PI / 2) * 3.12), r = 2.5; f.rotation.y = k * Math.PI / 2;
-      blk(f, 0, 0, r * 2.3, 0.2, -r * 1.15, r * 2.3, '#1f2a44', { mat: M('#1f2a44', { raw: true }) }); blk(f, 0, 0.08, r * 2, 0.2, -r, r * 2, '#fff', { shadow: false, mat: lit ? glow('#fff6d8', 1.5) : flat('#fffdf4') });
-      for (let n = 0; n < 12; n++) { const a = n / 12 * Math.PI * 2, big = n % 3 === 0 ? 0.16 : 0.09; blk(f, Math.sin(a) * r * 0.83, 0.2, r * big, 0.06, Math.cos(a) * r * 0.83 - r * big / 2, r * big, '#1f2a44', { shadow: false, mat: flat('#1f2a44') }); }
-      const hand = (len, w, z) => { const h = group(f, 0, 0, z); blk(h, 0, 0, w, 0.08, -r * 0.1, len, '#1f2a44', { shadow: false, mat: flat('#1f2a44') }); return h; }; hands.push([hand(r * 0.5, r * 0.2, 0.25), hand(r * 0.8, r * 0.11, 0.3)]); blk(f, 0, 0.34, r * 0.2, 0.06, -r * 0.1, r * 0.2, '#e0503a', { shadow: false, mat: flat('#e0503a') }); }
+      blk(f, 0, 0, r * 2.3, 0.2, -r * 0.85, r * 1.7, '#1f2a44', { mat: M('#1f2a44', { raw: true }) });   // the dark case of the digital clock (owner, 30 Nov 2026: the clock is digital)
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(r * 2.06, r * 1.42), digitMat); face.position.set(0, 0, 0.12); f.add(face); }
     texBox(t, 0, 0, 7.2, 7.2, 25.8, 1.1, ROOF, 1.8, 1.8); texBox(t, 0, 0, 5, 5, 26.9, 1.1, ROOF2, 1.8, 1.8); texBox(t, 0, 0, 2.8, 2.8, 28, 1.1, ROOF, 1.8, 1.8); b(t, 0, 0, 0.3, 0.3, 29.1, 2.3, '#ffd257'); }
   const clock = { hour: 9, minute: 0 };
-  function setClock(hour, minute = 0) { clock.hour = hour; clock.minute = minute; for (const [h, m] of hands) { h.rotation.z = -((hour % 12) + minute / 60) / 12 * Math.PI * 2; m.rotation.z = -(minute / 60) * Math.PI * 2; } }
+  function setClock(hour, minute = 0) { clock.hour = hour; clock.minute = minute; const x = digitCanvas.getContext('2d'), h12 = ((Math.floor(hour) + 11) % 12) + 1, text = h12 + ':' + String(Math.floor(minute)).padStart(2, '0');
+    x.fillStyle = '#0d1424'; x.fillRect(0, 0, 256, 176); x.fillStyle = '#ffe14a'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '700 ' + (text.length > 4 ? 96 : 116) + 'px ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace'; x.fillText(text, 128, 94); digitTex.needsUpdate = true; }
   setClock(options.hour ?? 9, options.minute ?? 0);
   // the noticeboard on the open corner south-west of the crossroads. Its face is left empty for the part that uses it.
   const nb = toWorld(12, 12); { const p = group(g, nb.x, 0.25, nb.z + 0.6); for (const sx of [-1.5, 1.5]) b(p, sx, 0, 0.25, 0.25, 0, 3.1, C.dark); b(p, 0, 0, 3.6, 0.3, 1.1, 2.1, C.dark); blk(p, 0, -0.17, 3.2, 0.06, 1.3, 1.7, '#fff', { shadow: false, mat: M('#f6f0dc', { raw: true }) }); b(p, 0, 0, 4, 0.7, 3.2, 0.25, C.roof); }

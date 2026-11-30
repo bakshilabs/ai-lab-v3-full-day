@@ -38,3 +38,7 @@ The town map in `map/index.html` is the one layout for every part. A shared dist
 ## Improving the storyboard before building (owner, 30 Nov 2026)
 
 The owner agreed to this order: the shared district first, then the opening part improved as a sample, then the other parts. Every improved screen is shown to the owner beside the screen it replaces ("show before and after"). The pictures as they stood before the improvement round are those of commit `8255c67`.
+
+## The clock is digital (owner, 30 Nov 2026)
+
+"If there is a clock tower, the clock should be digital." The clock on the clock tower shows the time as figures (for example 8:10), in every part and on the map's pictures. The shared district draws it; no part draws a clock face with hands.
