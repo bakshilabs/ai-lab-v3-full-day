@@ -126,7 +126,7 @@ export function buildRoom() {
     if (o.cross) { B(p, 0, 0.255, 0.3, 0.02, 0.32, 0.1, '#e5412f', NO); B(p, 0, 0.255, 0.1, 0.02, 0.22, 0.3, '#e5412f', NO); } if (o.tie) B(p, 0, 0.255, 0.1, 0.02, 0.36, 0.4, o.tie, NO); if (o.pack) B(p, 0, -0.32, 0.44, 0.16, 0.2, 0.46, o.pack);
     const down = group(p, 0, 0, 0), up = group(p, 0, 0, 0); for (const e of [-1, 1]) { B(down, e * 0.36, 0, 0.16, 0.18, 0.12, 0.6, c); B(up, e * 0.4, 0, 0.17, 0.18, 0.5, 0.92, c); B(up, e * 0.4, 0, 0.2, 0.2, 1.42, 0.22, SKINW); } up.visible = false;
     const me = { ...person, g: p, home: [X(sp[0]), BY, Z(sp[1])], homeName: person.home, arms: (a) => { up.visible = a; down.visible = !a; }, tap: null };
-    me.mark = blk(p, 0, 0, 0.34, 0.34, 2, 0.34, '#ffdf3d', { shadow: false, mat: MARK }); me.mark.rotation.set(0.6, 0.78, 0); me.mark.visible = false;   // a yellow marker over a person who can be clicked
+    me.mark = blk(p, 0, 0, 0.5, 0.5, 2, 0.5, '#ffdf3d', { shadow: false, mat: MARK }); me.mark.rotation.set(0.6, 0.78, 0); me.mark.visible = false;   // a yellow marker over a person who can be clicked
     hitBox(s, p, 0, 0, 0, 0.95, 2.1, 0.95, () => !!me.tap, () => me.tap && me.tap(me)); pegs[person.id] = me; }
   // a person hops like a game piece from where they are to a place on the table
   const hop = (p, to, sec = 0.5, high = 1.3) => { const a = p.g.position.clone(); return tw(sec, (k) => { const e = ease(k); p.g.position.set(a.x + (to[0] - a.x) * e, a.y + ((to[1] ?? BY) - a.y) * e + Math.sin(k * Math.PI) * high, a.z + (to[2] - a.z) * e); }); };

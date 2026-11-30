@@ -55,14 +55,13 @@ export function junctions(g) { for (const x of [X0 - 3, X1 + 3]) { B(g, x, 0, 6,
 // ---- one strip. It is built in a group whose corner is the west end of space i, so that it can unroll towards the clock tower ----
 // o.roof is the colour of the bus shelter. Only things that belong to this strip are made: nothing appears that the child did not lay
 export function buildStrip(parent, i, street, o = {}) { const kind = street[i], p = G(parent, X0, 0, laneZ(i)), W = 2.94, mid = LEN / 2, top = TOP[kind], inward = i < 3 ? 1 : -1, edge = i === 0 ? 0.35 : i === 5 ? -0.35 : 0;
-  const paint = (x, z, w, d, hex = '#f4f1e6') => B(p, x, z, w, d, top, 0.02, hex, { shadow: false, raw: true }), words = (text) => [7, 19, 31].forEach((x) => flatWord(p, text, x, 0, top + 0.03));
+  const paint = (x, z, w, d, hex = '#f4f1e6') => B(p, x, z, w, d, top, 0.02, hex, { shadow: false, raw: true }), words = (text) => [7, 15, 25.5].forEach((x) => flatWord(p, text, x, 0, top + 0.03));
   if (kind === 'cars') { B(p, mid, 0, LEN, W, 0, top, ROAD, { raw: true }); for (let x = 2; x < LEN; x += 4) for (const s of [-1, 1]) paint(x, s * 1.41, 2, 0.1); words('CARS'); }
-  if (kind === 'parking') { B(p, mid, 0, LEN, W, 0, top, '#6a6f7c', { raw: true }); for (let x = 0.1; x <= LEN; x += 5.98) paint(x, 0, 0.16, W); B(p, 21, 0, 2.2, 2.2, top, 0.02, '#3f78b5', { raw: true, shadow: false }); flatWord(p, 'P', 21, 0, top + 0.04, 1.8, 2);
-    for (const [k, x] of (i < 3 ? [27, 33] : [9, 15]).entries())   // the bays that the delivery van does not have to drive through
-      { const c = car(k * 3 + i + 1); c.position.set(x, top - 0.12, 0); c.rotation.y = i < 3 ? -Math.PI / 2 : Math.PI / 2; p.add(c); } }
+  if (kind === 'parking') { B(p, mid, 0, LEN, W, 0, top, '#6a6f7c', { raw: true }); for (const x of [5, 11, 17, 22, 28]) paint(x, 0, 0.16, W); const bay = i < 3 ? 8 : 25; B(p, bay, 0, 2.2, 2.2, top, 0.02, '#3f78b5', { raw: true, shadow: false }); flatWord(p, 'P', bay, 0, top + 0.04, 1.8, 2);
+    for (const [k, x] of (i < 3 ? [14, 25] : [8, 14]).entries()) { const c = car(k * 3 + i + 1); c.position.set(x, top - 0.12, 0); c.rotation.y = i < 3 ? -Math.PI / 2 : Math.PI / 2; p.add(c); } }   // the bay with the P is left free for the delivery van, which does not have to drive through a parked car to reach it
   if (kind === 'bus') { B(p, mid, 0, LEN, W, 0, top, '#c9533b', { raw: true }); for (const s of [-1, 1]) paint(mid, s * 1.36, LEN, 0.14, CREAM); words('BUS');
     const side = street[i - 1] === 'walking' ? -1 : street[i + 1] === 'walking' ? 1 : 0;                                      // the bus stop stands on the pavement beside the lane, if there is one
-    if (side) { const s = G(p, 16, TOP.walking, side * 2.55); B(s, 0, side * 0.75, 5, 0.14, 0, 2.6, '#bfe6f2', { op: 0.55 }); for (const dx of [-2.5, 2.5]) B(s, dx, side * 0.75, 0.2, 0.2, 0, 2.7, INK); B(s, 0, side * 0.1, 5.6, 2.1, 2.7, 0.26, o.roof || ROOFS[0]); B(s, 0, side * 0.45, 3.4, 0.6, 0.5, 0.14, '#c98a5a', { tex: 'board' });
+    if (side) { const s = G(p, 13, TOP.walking, side * 2.55); B(s, 0, side * 0.75, 5, 0.14, 0, 2.6, '#bfe6f2', { op: 0.55 }); for (const dx of [-2.5, 2.5]) B(s, dx, side * 0.75, 0.2, 0.2, 0, 2.7, INK); B(s, 0, side * 0.1, 5.6, 2.1, 2.7, 0.26, o.roof || ROOFS[0]); B(s, 0, side * 0.45, 3.4, 0.6, 0.5, 0.14, '#c98a5a', { tex: 'board' });
       const post = G(s, 3.4, 0, -side * 0.6); B(post, 0, 0, 0.14, 0.14, 0, 3.3, INK); B(post, 0, 0, 0.12, 1.0, 3.3, 1.0, INK, { raw: true }); const n = sign(post, '7', -0.08, 3.8, 0, 0.9, 0.9, '#ffd257', false); n.rotation.y = -Math.PI / 2; } }
   if (kind === 'bikes') { B(p, mid, 0, LEN, W, 0, top, '#1fa58f', { raw: true }); for (let x = 1.5; x < LEN; x += 3) paint(x, 0, 1.5, 0.1, CREAM); words('BIKES'); }
   if (kind === 'walking') { texBox(p, mid, 0, LEN, W, 0, top, tileMat('pave', '#f2e0ba'), 1.5, 1.5); B(p, mid, inward * 1.42, LEN, 0.12, 0, top + 0.02, '#cdbf9f', { raw: true, shadow: false });
@@ -70,8 +69,8 @@ export function buildStrip(parent, i, street, o = {}) { const kind = street[i], 
     const t = street[i - 1] === 'trees' ? -1 : street[i + 1] === 'trees' ? 1 : 0;                                              // benches face the trees when the trees are next to the pavement
     if (t) for (const x of [14, 26]) { const q = G(p, x, top, t * 0.95); B(q, 0, 0, 1.8, 0.5, 0.42, 0.14, '#c98a5a', { tex: 'board' }); B(q, 0, -t * 0.26, 1.8, 0.1, 0.56, 0.5, '#c98a5a', { tex: 'board' }); for (const s of [-1, 1]) B(q, s * 0.7, 0, 0.14, 0.4, 0, 0.42, INK); } }
   if (kind === 'trees') { texBox(p, mid, 0, LEN, W, 0, top, tileMat('grass', '#6cbf52'), 2.5, 2.5);
-    [6, 11.5, 17, 22.5, 28, 33.5].forEach((x, k) => tree(p, x, edge, 1 + hash(k, i) * 0.2, k % 3 === 1).position.y = top);
-    [8.75, 14.25, 19.75, 25.25, 30.75].forEach((x, k) => { B(p, x, edge, 2.2, 1.5, top, 0.3, '#7a5230', { raw: true }); B(p, x, edge, 2, 1.3, top + 0.3, 0.32, ['#e0503a', '#ffd257', '#f4f1e6'][k % 3], { tex: 'leaf' }); }); }
+    [6.5, 11, 15.5, 23.5, 27.5, 34.5].forEach((x, k) => tree(p, x, edge, 1 + hash(k, i) * 0.2, k % 3 === 1).position.y = top);
+    [8.75, 13.25, 25.5].forEach((x, k) => { B(p, x, edge, 2.2, 1.5, top, 0.3, '#7a5230', { raw: true }); B(p, x, edge, 2, 1.3, top + 0.3, 0.32, ['#e0503a', '#ffd257', '#f4f1e6'][k % 3], { tex: 'leaf' }); }); }
   return p; }
 // a free space: a pale bed with its number, and a yellow place over it when a strip could go there
 export function buildSlot(parent, i) { const p = G(parent, X0 + LEN / 2, 0, laneZ(i)); B(p, 0, 0, LEN, 2.8, 0, 0.1, '#d8d0c0', { raw: true, shadow: false });
@@ -101,17 +100,17 @@ export function makeSim(parent, street, r, o = {}) { const g = loose(); parent.a
   const first = lanes.find((L) => L.isCar), last = [...lanes].reverse().find((L) => L.isCar);
   if (r.busStuck && first) first.specials.push({ t: 1.2, make: () => [bus(), { vmax: 1.25, held: true }] });                   // with no lane of its own the number 7 creeps along among the cars
   let busLane = null;
-  if (r.bus >= 0) { const dir = dirOf(r.bus); busLane = lane(r.bus, dir, { interval: 9, first: 0.8, make: () => [bus(), { vmax: 9.5, stopAt: r.busStop ? at(dir, X0 + 16 - dir * 1.2) : null, wait: 2.4, onStop: () => { sim.busStopped++; if (o.onBus) o.onBus(sim.busStopped); } }] }); }
+  if (r.bus >= 0) { const dir = dirOf(r.bus); busLane = lane(r.bus, dir, { interval: 9, first: 0.8, make: () => [bus(), { vmax: 9.5, stopAt: r.busStop ? at(dir, X0 + 13 - dir * 1.2) : null, wait: 2.4, onStop: () => { sim.busStopped++; if (o.onBus) o.onBus(sim.busStopped); } }] }); }
   const vanLane = r.van === 'cars' ? last : r.van === 'bus' ? busLane : null;
-  if (vanLane) vanLane.specials.push({ t: 3.5, make: () => [van(), { vmax: 8, stopAt: at(vanLane.dir, -30), wait: Infinity, blocks: true }] });
-  if (r.van === 'parked') { const i = r.parking, dir = dirOf(i), L = lane(i, dir, { interval: 1e9, first: 1e9 }); L.specials.push({ t: 3.5, make: () => [van(), { vmax: 6, stopAt: at(dir, X0 + 21), wait: Infinity }] }); L.ghost = true; }
+  if (vanLane) vanLane.specials.push({ t: 3.5, make: () => [van(), { vmax: 8, stopAt: at(vanLane.dir, X0 + 26), wait: Infinity, blocks: true }] });
+  if (r.van === 'parked') { const i = r.parking, dir = dirOf(i), L = lane(i, dir, { interval: 1e9, first: 1e9 }); L.specials.push({ t: 3.5, make: () => [van(), { vmax: 6, stopAt: at(dir, X0 + (dir > 0 ? 8 : 25)), wait: Infinity }] }); L.ghost = true; }
   if (r.bikes >= 0) for (const dir of [1, -1]) { let n = 0; lane(r.bikes, dir, { dz: -dir * 0.68, interval: 2.7, first: dir > 0 ? 0.5 : 1.8, make: () => [rider(n++ * 2 + (dir > 0 ? 0 : 1)), { vmax: 4.6 + hash(n, dir) * 1.2 }] }); }
   else if (r.people.bike && (last || busLane)) (last || busLane).specials.push({ t: 6.5, make: () => [rider(3), { vmax: 5.2 }] });
   // people on the pavements: they stroll up and down past the shops. The busier the model says walking is, the more of them there are
   street.forEach((kind, i) => { if (kind !== 'walking') return; const n = Math.max(1, Math.round(r.people.foot / r.walking)) + 1;
     for (let k = 0; k < n; k++) { const dir = k % 2 ? 1 : -1, w = { obj: somebody(g, 0, TOP.walking, 0, i * 13 + k * 7), x: X0 + 3 + (LEN - 5) * ((k + 0.5 + hash(k, i) * 0.6) / n), z: laneZ(i) + (i < 3 ? -0.55 : 0.55) + (k % 2 ? 0.45 : -0.25), dir, v: 1.3 + hash(k, i + 4) * 0.6, k }; walkers.push(w); } });
   // people who wait at the bus stop, until the first bus has called there
-  const waiting = []; if (r.busStop) { const side = street[r.bus - 1] === 'walking' ? -1 : 1; for (let k = 0; k < 3; k++) waiting.push(somebody(g, X0 + 14.6 + k * 1.3, TOP.walking, laneZ(r.bus) + side * 2.5, 40 + k, { turn: side > 0 ? Math.PI : 0, step: 0 })); sim.stop = { x: X0 + 16, z: laneZ(r.bus) + side * 2.5, side }; }
+  const waiting = []; if (r.busStop) { const side = street[r.bus - 1] === 'walking' ? -1 : 1; for (let k = 0; k < 3; k++) waiting.push(somebody(g, X0 + 11.6 + k * 1.3, TOP.walking, laneZ(r.bus) + side * 2.5, 40 + k, { turn: side > 0 ? Math.PI : 0, step: 0 })); sim.stop = { x: X0 + 13, z: laneZ(r.bus) + side * 2.5, side }; }
   sim.clearStop = () => { for (const w of waiting) w.removeFromParent(); waiting.length = 0; };
   sim.tick = (dt) => { sim.t += dt; sim.red = r.cars > 0 && (sim.t % 9) > (r.cars >= 3 ? 4.6 : 6); const blink = Math.floor(sim.t * 2.5) % 2 === 0;
     for (const L of lanes) { for (let k = 0; k < L.list.length; k++) { const v = L.list[k], lead = L.list[k - 1]; v.v = Math.min(v.vmax, v.v + 16 * dt); let to = v.u + v.v * dt;

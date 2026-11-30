@@ -27,7 +27,7 @@ export async function showStreet({ m, name, colour, share = () => {} }) {
   const line = new THREE.MeshLambertMaterial({ color: colour });
   for (const st of m.stops) { const q = town.stops.find((t) => t.c === st.at[0] && t.r === st.at[1]); if (!q) continue; const f = group(s.g, q.x, 0.25, q.z); B(f, 0, 0, 0.5, 0.5, 0, 0.2, '#b8892c'); B(f, 0, 0, 0.22, 0.22, 0, 4.6, '#d9aa3c'); blk(f, 0, 0.75, 0.14, 1.5, 3.4, 1.1, colour, { mat: line }); B(f, 0, 0, 0.4, 0.4, 4.6, 0.4, '#f0c24a'); }
   // the family on the pavement beside the camera, turned towards the street and the camera
-  const fam = group(s.g, 26.6, 0.25, 4.9); const people = [fig(fam, 0, 0, 0, { ...FAMILY[0], pack: '#ffd257', turn: 1.5, arms: ['up', 'down'] }), fig(fam, -1.5, 0, 0.6, { ...FAMILY[1], turn: 1.3, arms: ['down', 'up'] }), fig(fam, 1.5, 0, 0.5, { ...FAMILY[2], turn: 1.7, arms: ['up', 'up'] })];
+  const fam = group(s.g, 23.4, 0.25, 5.7); const people = [fig(fam, 0, 0, 0, { ...FAMILY[0], pack: '#ffd257', turn: 1.5, arms: ['up', 'down'] }), fig(fam, -1.5, 0, 0.6, { ...FAMILY[1], turn: 1.3, arms: ['down', 'up'] }), fig(fam, 1.5, 0, 0.5, { ...FAMILY[2], turn: 1.7, arms: ['up', 'up'] })];
   // car town is still here: a few cars wait in the westbound lane
   [[-14, '#d9534f', 1.5], [-21, '#4a78b0', 1.5], [-17, '#e0a23a', 4.5], [-27, '#8a8f98', 4.5], [-33, '#d9534f', 1.5]].forEach(([x, c, z]) => car(s.g, x, z, c, -1));
   const bus = realBus(s.g, colour); bus.position.set(-46, 0.12, -1.5);

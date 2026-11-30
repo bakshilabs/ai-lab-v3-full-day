@@ -79,7 +79,7 @@ const acts = (...els) => { let a = $('acts'); if (!a) { a = document.createEleme
 const BOARD = { eye: [-74, 19, 0], at: [-34, -2.5, 0], fov: 29 }, FAM_N = { eye: [-62.5, 4.2, -8.2], at: [-30, 3.6, -4], fov: 44 }, FAM_S = { eye: [-62.5, 4.2, 8.2], at: [-30, 3.6, 4], fov: 44 };
 const FAM_MID = { eye: [-64, 5.6, 0], at: [-30, 3.4, 0], fov: 44 };   // between the two, the camera rises over the vehicles that wait on the bridge
 const END = (xc) => ({ eye: [xc - 15, 12, 0], at: [xc + 2, 0.5, 0.5], fov: 34 });   // over the street, a little way before the child's crossing, so that no row of trees can hide the family
-const CORNER_N = [-52.4, -11.4], CORNER_S = [-52.4, 11.4], CROSSINGS = [XC, -33, -19.5];
+const CORNER_N = [-52.4, -11.4], CORNER_S = [-52.4, 11.4], CROSSINGS = [XC, -31.5, -19.5];   // the three places a crossing can go: clear of the bus stop, the parking bays and the trees
 
 let S = null;   // everything about the game in play; made again by boot()
 function boot() {
@@ -209,9 +209,9 @@ function chooseCrossing(i) { S.xc = CROSSINGS[i]; S.cross3.visible = false; S.cr
 function drawColour() { const row = document.createElement('div'); row.className = 'row'; ROOFS.forEach((c, k) => { const b = document.createElement('button'); b.className = `sw${S.colour === c ? ' on' : ''}`; b.style.background = c; b.dataset.c = k; b.setAttribute('aria-label', ['Blue', 'Yellow', 'Red'][k]); b.onclick = () => { S.colour = c; lay(false); beep(500 + k * 80, 0.08); drawColour(); }; row.append(b); });
   says(W.colourSay(S.kept.r.busStop)); own([row]); acts(btn(W.finish, 'sun', finale)); }
 // the family crosses on the child's crossing and meets the friend. If the number 7 has no stop on this street, the friend has walked from the clock tower
-async function finale() { const me = run, r = S.kept.r, xc = S.xc; S.phase = 'finale'; own([]); acts(); S.famG.position.set(xc - 0.4, 0.25, -8.4); pose('wait', 0); S.sim = startSim(S.design, { noFriend: true }); S.sim.walk = true; S.friendFig = friend(S.sim.g, xc + 0.5, 0.25, 8.6, Math.PI); S.friendHere = true;
+async function finale() { const me = run, r = S.kept.r, xc = S.xc; S.phase = 'finale'; own([]); acts(); S.famG.position.set(xc - 0.4, 0.25, -8.4); pose('wait', 0); S.sim = startSim(S.design, { noFriend: true }); S.sim.walk = true; S.friendFig = friend(S.sim.g, xc + 1.5, 0.3, 8.3, Math.PI); S.friendHere = true;
   const how = r.friend === 'arrives' ? 'Your friend got off the number 7 at the bus stop.' : r.friend === 'no stop' ? 'The number 7 had no stop on this street, so your friend walked from the clock tower.' : r.friend === 'stuck' ? 'The number 7 was held up among the cars, so your friend got off early and walked.' : 'No bus can use this street, so your friend walked from the clock tower.';
-  ui({ step: W.crossT, say: [how, 'The traffic stops at your crossing.'], tray: [], over: null }); own([]); await wait(3.2); if (me !== run) return; chime(); await walk([xc - 0.4, 6.4], 4.2); if (me !== run) return; pose('cheer', -Math.PI / 2); S.friendFig.rotation.y = -Math.PI / 2; jingle(); await wait(1.6); if (me !== run) return; S.sim.walk = false;
+  ui({ step: W.crossT, say: [how, 'The traffic stops at your crossing.'], tray: [], over: null }); own([]); await wait(3.2); if (me !== run) return; chime(); await walk([xc - 0.4, 7.4], 4.4); if (me !== run) return; pose('cheer', -Math.PI / 2); S.friendFig.rotation.y = -Math.PI / 2; jingle(); await wait(1.6); if (me !== run) return;   // the traffic goes on waiting, because the family and the friend are still at the crossing
   S.phase = 'end'; const framed = window.parent !== window && QS.get('next'), tell2 = (what) => { try { window.parent.postMessage({ cityStreetsPart: what, part: 'redesign-the-street', street: S.kept.street }, '*'); } catch (e) { /* alone */ } }; if (window.parent !== window) tell2('end');
   ui({ step: W.endT, say: ['Your family crossed the street and met the friend.', `You kept ${W.kept[S.kept.key]}. It is saved for the rest of City Streets.`], tray: [], over: null });
   own([]); acts(...(framed ? [btn(QS.get('next'), 'sun', () => tell2('next'))] : []), btn(W.replay, framed ? '' : 'sun', boot)); }
