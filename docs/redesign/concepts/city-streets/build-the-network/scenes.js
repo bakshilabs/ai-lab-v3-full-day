@@ -122,7 +122,7 @@ if (N === 6) { clock(9, 0); ownRoute(); bus(13.3, 0);
   sign('On time', [-7.3, -1, 10.45], 'rail on'); sign('Late', [3.65, -1, 10.45], 'rail'); sign('Left at home', [10.95, -1, 10.45], 'rail'); Object.assign(s, { eye: [0, 17.5, 27.5], at: [0, 0.6, 1.4], fov: 43 });
   // the photograph of the first morning, pinned up beside the clock
   const ph = group(g, 21.5, 3.4, -17.3); B(ph, 0, 0, 6.2, 0.3, 0, 4.2, '#fffaf0'); B(ph, 0, 0.2, 5.4, 0.1, 0.9, 2.9, '#c7dc98', NO); B(ph, -0.4, 0.28, 3.6, 0.06, 2.2, 0.24, RED, raw); B(ph, 2.1, 0.28, 0.5, 0.06, 1.2, 0.5, '#d2553a', NO); B(ph, 0, 0.3, 0.4, 0.2, 3.9, 0.4, '#e5412f'); sign('First morning', [21.5, 3.3, -16.9], 'name'); }
-if (N === 7) { ownRoute(); for (const i of [5, 6, 7]) there(i); peg(g, 10.5, 5.6, { ...P[10], arms: 'up', turn: -1.75 }); peg(g, 11.4, 6.4, { ...P[11], arms: 'out', turn: -1.75 });
-  bus(5.2, 4.3); Object.assign(s, { eye: [4.25, 1.9, 4.3], at: [12, 1.05, 5], fov: 52 }); }
+if (N === 7) { ownRoute(); for (const i of [0, 1, 3, 5, 6, 7]) there(i); peg(g, -2.95, 1.45, { ...P[10], arms: 'up', turn: -1.3 }); peg(g, -2.05, 1.6, { ...P[11], arms: 'out', turn: -1.3 });
+  bus(-5.7, 0); Object.assign(s, { eye: [-5.45, 1.95, 0], at: [8, 1.45, -0.5], fov: 54 }); }
 
 setScene(s); start(); window.ready = true;
