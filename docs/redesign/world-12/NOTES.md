@@ -1,0 +1,1 @@
+The twelve-game world map is published at https://claude.ai/artifact/FTfVQ1Zfm6c6WA1Gbhfncp (private to the owner unless shared). The page is index.html in this folder, and world-12.png is a picture of it.

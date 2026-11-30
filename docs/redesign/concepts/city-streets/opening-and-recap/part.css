@@ -1,0 +1,59 @@
+/* City Streets, the opening and the closing: the few rules that these two pages add to the kit's page. */
+.veil { position: absolute; inset: 0; background: var(--ui-paper); opacity: 0; transition: opacity 280ms ease; pointer-events: none; z-index: 2; }
+.veil.on { opacity: 1; }
+.plate.turn { top: 0; font-size: 20px; }
+.say { flex: 1 1 300px; }
+.tray { flex: 1 1 380px; }
+/* the six places, in the band: a small picture, the name, and whether the child has looked at it */
+.places { display: flex; gap: 8px; }
+.places .pl { display: grid; justify-items: center; gap: 2px; width: 82px; padding: 5px 2px 4px; background: #fff; border: 3px dashed var(--ui-ink-soft); border-radius: 12px; font: 700 13px/1.1 var(--ui-body); color: var(--ui-ink-soft); }
+.places .pl b { font: 800 14px/1.1 var(--ui-display); color: var(--ui-ink); white-space: nowrap; }
+.places .pl i { font-style: normal; }
+.places .pl.seen { border-style: solid; border-color: var(--ui-ink); background: var(--ui-sun); color: var(--ui-ink); }
+.places .pl.now { outline: 4px solid var(--ui-ink); outline-offset: 1px; }
+.minipic { display: block; border-radius: 6px; background: #fffdf0; }
+/* the counts of each test: one row for each goal that has been tried */
+.tallywrap { display: flex; gap: 10px; align-items: stretch; }
+.clock { display: grid; align-content: center; justify-items: center; padding: 4px 12px; background: var(--ui-ink); border-radius: 12px; color: #ffd257; }
+.clock small { font: 700 12px/1 var(--ui-body); color: #fff; } .clock b { font: 800 34px/1 "Courier New", monospace; letter-spacing: 1px; }
+.tally { display: grid; gap: 4px; padding: 7px 10px 8px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 14px; font: 600 15px/1.2 var(--ui-body); min-width: 560px; }
+.tally .th, .tally .tr { display: grid; grid-template-columns: 150px 118px 150px 1fr; gap: 10px; align-items: center; }
+.tally .th { font: 700 12.5px/1.1 var(--ui-body); color: var(--ui-ink-soft); }
+.tally .tr { padding-top: 4px; border-top: 2px solid var(--ui-paper-dim); }
+.tally .tr.now { background: #fff6cf; outline: 3px solid #fff6cf; }
+.tally .tr b { font: 800 15px/1.1 var(--ui-display); }
+.tally em { font: 800 19px/1 var(--ui-display); font-style: normal; }
+.tally .bar { display: block; height: 7px; margin-top: 2px; border: 2px solid var(--ui-ink); border-radius: 4px; background: #fff; overflow: hidden; }
+.tally .bar i { display: block; height: 100%; background: var(--ui-ink-soft); }
+.tally .dots { display: inline-flex; gap: 2px; vertical-align: -2px; }
+.tally .dots i { width: 6px; height: 13px; border-radius: 3px 3px 1px 1px; border: 2px solid var(--ui-ink); box-sizing: border-box; }
+.tally .dots.did i { background: var(--ui-ink); } .tally .dots.wait i { border-style: dotted; background: #fff; }
+/* the closing: the goals the child has chosen, the names of the six spaces of the street, and the line for the leader */
+.chosen { display: flex; gap: 8px; align-items: center; }
+.cardpic { display: block; border-radius: 8px; }
+.slot { display: grid; place-items: center; width: 92px; height: 85px; border: 3px dashed var(--ui-ink-soft); border-radius: 8px; background: var(--ui-paper-dim); font: 700 13px/1.15 var(--ui-body); color: var(--ui-ink-soft); text-align: center; }
+.leader { flex-basis: 100%; padding: 8px 14px; border: 3px dashed var(--ui-ink-soft); border-radius: 12px; background: #fff; font: 600 17px/1.3 var(--ui-body); }
+.leader b { font-family: var(--ui-display); }
+.recall { display: grid; gap: 4px; padding: 8px 12px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 14px; font: 600 15px/1.25 var(--ui-body); max-width: 430px; }
+.recall b { font-family: var(--ui-display); }
+.plate.space { font-size: 15px; padding: 4px 9px 5px; }
+/* the large counters of a test, in the band */
+.live { display: flex; gap: 10px; align-items: stretch; }
+.live .clock b { font-size: 40px; }
+.live .lv { display: grid; align-content: center; gap: 2px; padding: 6px 14px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 14px; }
+.live .lv small { font: 700 13px/1.1 var(--ui-body); color: var(--ui-ink-soft); }
+.live .lv b { font: 800 38px/1 var(--ui-display); } .live .lv b.txt { font-size: 19px; line-height: 1.25; white-space: nowrap; }
+.live .dots i, .rc .dots i { width: 8px; height: 16px; border: 2px solid var(--ui-ink); border-radius: 4px 4px 1px 1px; box-sizing: border-box; display: inline-block; }
+.dots { display: inline-flex; gap: 2px; vertical-align: -2px; } .dots.did i { background: var(--ui-ink); } .dots.wait i { border-style: dotted; background: #fff; }
+/* the three results side by side, over the bottom of the picture: the goal on the left of each card and what happened on the right */
+.over .rc { pointer-events: auto; display: grid; grid-template-columns: 132px 1fr; gap: 4px 12px; align-items: center; padding: 8px 12px 9px; }
+.rc .rl { display: grid; gap: 6px; justify-items: start; }
+.rc .rh { display: grid; gap: 4px; font: 800 17px/1.1 var(--ui-display); }
+.rc .rh canvas { width: 64px; height: 32px; border: 2px solid var(--ui-ink); border-radius: 6px; background: #fffdf0; }
+.rc .rf p { margin: 0; padding: 3px 0; font: 600 16px/1.2 var(--ui-body); } .rc .rf p + p { border-top: 2px solid var(--ui-paper-dim); }
+.rc .rf b { font: 800 22px/1 var(--ui-display); } .rc .rf b.txt { font-size: 17px; }
+.rc.none { border-style: dashed; } .rc.none .rf p { color: var(--ui-ink-soft); }
+.rc .btn { min-height: 40px; padding: 5px 10px; font: 800 15px/1.1 var(--ui-display); }
+/* the signs over the people at the crossing, which count them */
+.plate.count { font-size: 19px; background: #fff; }
+.rc .rh canvas { display: block; position: static; margin: 0; } .rc .rh b { display: block; }

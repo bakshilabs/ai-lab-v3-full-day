@@ -1,0 +1,133 @@
+// City Streets, the closing: "The district's own goals" (minutes 54 to 60). A playable piece. Every word for children is a placeholder.
+// The family rides home along Cross Street in the evening. The street and the town are as improved as the record of the child's work says: the
+// record gives the bus route, the six spaces of Cross Street, the shuttle's tests and the change made in the morning rush. The child then puts up to
+// three of six pictures on the Goal board, the goals go up on the bridge, and the district opens. The goals are written to the record.
+// There is no quiz and no score. If the record or a part of it is missing, a ready-made value is used and the page still plays by itself.
+import { ui, btn, setPlace } from '../../level-kit/shell.js';
+import { newScene, setScene, start, plate, glowMarks, hitBox, project, hover, SPEED, cur, tw, wait } from '../../level-kit/stage.js';
+import { frame } from '../../level-kit/blocks.js';
+import { beep, chime, jingle } from '../../level-kit/sound.js';
+import { buildDistrict, districtLook } from '../district/district.js';
+import { B, blk, group, fig, FAMILY, GL, hot, QS, PI, INK, PAPER, TEAL, readRecord, writeRecord, tellParent, cut, board, R, T, WORDS, card, cardPic, person, kid, walkers, car, bus as makeBus, family, fromBus,
+  lookFrom, gateway, tree, waits, el, setLabel } from './common.js';
+
+setPlace({ number: 2, town: 'City Streets', level: 'The district’s own goals' }); setLabel();
+
+// ---- the record of the child's work, with a ready-made value for anything that is missing ---------------------------------------------------
+const rec = readRecord(), KINDS = ['cars', 'bus', 'bikes', 'trees', 'parking', 'walking'], list = (a) => (Array.isArray(a) ? a.map(String) : []);
+const goal = ['cars', 'bus', 'crossing'].includes(rec.goal) ? rec.goal : 'crossing';
+const route = rec.route && Array.isArray(rec.route.stops) && rec.route.stops.length ? { stops: list(rec.route.stops), servesFarHomes: !!rec.route.servesFarHomes } : { stops: ['Shops', 'School', 'Hospital', 'Park', 'Far homes'], servesFarHomes: true };
+const street = Array.isArray(rec.street) && rec.street.length === 6 && rec.street.every((k) => KINDS.includes(k)) ? rec.street : ['walking', 'trees', 'cars', 'bus', 'bikes', 'walking'];
+const shuttle = rec.shuttle && Array.isArray(rec.shuttle.passed) ? { passed: list(rec.shuttle.passed), untested: list(rec.shuttle.untested) } : { passed: ['A clear day', 'Rain', 'A ball in the road'], untested: ['Fog'] };
+const rush = rec.rush && typeof rec.rush.change === 'string' && rec.rush.change ? { change: rec.rush.change, concert: list(rec.rush.concert) } : { change: 'an extra bus in the morning', concert: ['late buses after the concert'] };
+// how far the district has improved, from 0.4 to 1: the more of the street the child gave to buses, bikes, trees and walking, the more stops the route has,
+// and the more tests the shuttle passed, the brighter and greener the town is
+const kind = (k) => street.filter((q) => q === k).length, greenSpaces = street.filter((k) => k !== 'cars' && k !== 'parking').length;
+const better = Math.min(1, 0.4 + Math.min(3, route.stops.length) * 0.04 + (route.servesFarHomes ? 0.05 : 0) + greenSpaces * 0.05 + (kind('trees') ? 0.04 : 0) + Math.min(3, shuttle.passed.length) * 0.02 + 0.04);
+
+// ---- the town in the evening ---------------------------------------------------------------------------------------------------------------------
+const base = districtLook({ better, view: 'street' }), EVSKY = ['#3a86dc', '#a9d5f3', '#ffe4b6'];
+const L = { ...base, skies: [EVSKY, EVSKY, EVSKY], sun: [-58, 36, 28], sunColour: '#ffdcae', sunPower: 3.5, lightPower: 1.7, groundLight: '#f0cfa0' };
+const s = newScene(62, L), g = s.g; Object.assign(s, { still: true, minAspect: 1.7, bloom: L.bloom });
+const town = buildDistrict(g, { better, hour: 18, minute: 0, stops: false, crossStreet: false });
+// the district puts lamps and trees where the lanes of the wide stretch were; this page lays that stretch itself, so they are left out
+town.group.children.forEach((m) => { if (m.isGroup && m.position.x > -57 && m.position.x < -9 && Math.abs(m.position.z) < 6.3 && m.position.y < 0.4) m.visible = false; });
+const G = { step: 'load', picked: [null, null, null] }; let busy = false;
+// a planter of the improved square stands just where the Goal board goes, so it is left out
+town.group.children.forEach((m) => { if (m.isMesh && Math.abs(m.position.x + 54.8) < 0.6 && Math.abs(m.position.z - 12.5) < 0.6) m.visible = false; });
+const lampOn = GL(hot('#ffd98a', 2.3));
+for (const q of town.lamps) if (!(q.x > -57 && q.x < -9)) blk(g, q.x, q.z - Math.sign(q.z) * 1.2, 0.74, 0.74, 4.43, 0.4, '#fff', { shadow: false, mat: lampOn });
+
+// ---- Cross Street as the child laid it out: six spaces, each 3 wide, from the northern shops to the southern shops ---------------------------
+const X1 = -57, X2 = -9, CX = (X1 + X2) / 2, LEN = X2 - X1, zOf = (i) => -7.5 + i * 3, NOSH = { shadow: false };
+const SHORT = { cars: 'Cars', bus: 'Bus lane', bikes: 'Cycle lane', trees: 'Trees', parking: 'Parking', walking: 'Walking' };
+const ONE = { cars: 'lane for cars', bus: 'bus lane', bikes: 'cycle lane', trees: 'row of trees', parking: 'space for parking', walking: 'space for walking' }, MANY = { cars: 'lanes for cars', bus: 'bus lanes', bikes: 'cycle lanes', trees: 'rows of trees', parking: 'spaces for parking', walking: 'spaces for walking' };
+const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six'];
+// things that drive or ride along the street and come round again: each is { o, z, v } and moves along x between the two ends of the wide stretch
+const rolling = [];
+const roll = (o, z, v, x) => { o.position.x = x; o.position.z = z; rolling.push({ o, z, v }); return o; };
+function cyclist(x, z, dir, i) { const p = group(g, x, 0.1, z); p.rotation.y = dir; for (const a of [-0.55, 0.55]) B(p, a, 0, 0.6, 0.1, 0, 0.6, '#2a2f3c'); B(p, 0, 0, 1.0, 0.08, 0.45, 0.1, ['#e0503a', '#3f78b5', '#e9ad1c'][i % 3]); B(p, 0.45, 0, 0.08, 0.5, 0.75, 0.08, '#2a2f3c');
+  fig(p, -0.1, 0.5, 0, { shirt: ['#e0a23a', '#16a3a3', '#8a5fc2'][i % 3], sit: true, turn: PI / 2, arms: ['fwd', 'fwd'], hat: ['#ffd257', '#fff', '#e0503a'][i % 3], k: 0.95 }); return p; }
+// the drivable space the family's bus uses on the way home: a bus lane if there is one, otherwise a lane for cars
+const driveIdx = (() => { const pick = (k, south) => street.findIndex((q, i) => q === k && (!south || i >= 3)); for (const [k, sth] of [['bus', true], ['bus', false], ['cars', true], ['cars', false], ['parking', false], ['bikes', false]]) { const i = pick(k, sth); if (i >= 0) return i; } return 3; })();
+street.forEach((k, i) => { const z = zOf(i), east = i < 3, dir = east ? 0 : PI, v = east ? 1 : -1;
+  if (k === 'cars' || k === 'parking') { B(g, CX, z, LEN, 3, 0, 0.1, k === 'cars' ? '#5f6676' : '#727a8c', NOSH); for (const sd of [-1, 1]) blk(g, CX, z + sd * 1.42, LEN, 0.1, 0.1, 0.02, '#f1efe8', NOSH);
+    if (k === 'parking') { for (let x = X1 + 4; x < X2; x += 5.2) { blk(g, x - 2.6, z, 0.12, 2.6, 0.1, 0.02, '#f1efe8', NOSH); if (Math.round(x) % 3) car(g, x, z, dir, Math.round(x) + i, { pale: true }); } }
+    else if (i !== driveIdx) [0, 1].forEach((n) => roll(car(g, 0, z, dir, n + i, { pale: true }), z, v * (2.6 + n * 0.5), X1 + 10 + n * 24)); }
+  else if (k === 'bus') { B(g, CX, z, LEN, 3, 0, 0.1, '#c0664e', NOSH); for (let x = X1 + 5; x < X2; x += 8) blk(g, x, z, 2.4, 0.5, 0.1, 0.02, '#fff3d6', NOSH); for (const sd of [-1, 1]) blk(g, CX, z + sd * 1.42, LEN, 0.1, 0.1, 0.02, '#fff3d6', NOSH);
+    if (i !== driveIdx) roll(makeBus(g, 0, z, dir, { colour: '#2e9b5a', sign: 'City Streets', riders: [[0, -0.6, 1], [1, 0.6, 3], [2, -0.6, 4], [3, 0.6, 2]] }), z, v * 2.2, X1 + 16); }
+  else if (k === 'bikes') { B(g, CX, z, LEN, 3, 0, 0.1, '#3f9e6e', NOSH); for (let x = X1 + 4; x < X2; x += 6) blk(g, x, z, 0.6, 0.6, 0.1, 0.02, '#e9fbe9', NOSH); [0, 1, 2].forEach((n) => roll(cyclist(0, z + (n % 2 ? 0.5 : -0.5), dir, n + i), z + (n % 2 ? 0.5 : -0.5), v * (3.4 + n * 0.5), X1 + 6 + n * 15)); }
+  else if (k === 'trees') { B(g, CX, z, LEN, 3, 0, 0.26, '#d8cbb4'); B(g, CX, z, LEN - 0.6, 2.2, 0.26, 0.12, '#7fd65c', { tex: 'grass' }); for (let x = X1 + 3; x < X2; x += 5.5) { tree(g, x, 0.36, z, 1.85, ['#58b24a', '#e9a23a', '#6fbf4f', '#47a03f'][Math.abs(Math.round(x)) % 4]); for (const a of [1.8, 3.3]) B(g, x + a, z + (a > 2 ? 0.5 : -0.5), 0.4, 0.4, 0.38, 0.3, ['#e0503a', '#ffd257', '#fff', '#8a5fc2'][Math.round(x + a) & 3]); } }
+  else { B(g, CX, z, LEN, 3, 0, 0.25, '#f0e2c6', { tex: 'pave' }); for (let x = X1 + 8; x < X2; x += 12) { B(g, x, z + (i < 3 ? -0.9 : 0.9), 2.0, 0.55, 0.65, 0.14, '#c98a5a', { tex: 'board' }); for (const a of [-0.8, 0.8]) B(g, x + a, z + (i < 3 ? -0.9 : 0.9), 0.14, 0.45, 0.25, 0.4, '#2f3a55'); }
+    [0, 1, 2, 3].forEach((n) => { const x = X1 + 5 + n * 11, zz = z + (n % 2 ? 0.6 : -0.3), f = (n === 2 ? kid : person)(g, x, zz, 0, n + i * 2, { arms: n % 2 ? ['up', 'down'] : ['down', 'down'], step: 0.12 }); walkers.add(f, [[x, zz], [x + 9, zz + 0.3]], { loop: true, speed: 1.0 + n * 0.2 }); }); } });
+for (const sd of [-1, 1]) for (let x = X1 + 6; x < X2; x += 12) { B(g, x, sd * 8.75, 0.22, 0.22, 0.2, 4.7, '#2f3a55'); blk(g, x, sd * 8.3, 0.7, 0.7, 4.45, 0.36, '#fff', { shadow: false, mat: lampOn }); }
+// the family's bus, the shuttle that follows it if it passed any test, and a few people who wave
+const dz = zOf(driveIdx), theBus = makeBus(g, -12, dz, PI, { sign: 'Eco Town' }); family(theBus, { heads: [0.3, 0, -0.3], arms: [['up', 'down'], ['up', 'up'], ['down', 'up']] }); let busV = 0, busTo = -38;
+const pod = group(g, 6, 0.1, dz); if (shuttle.passed.length) { pod.rotation.y = PI; B(pod, 0, 0, 3.4, 1.9, 0.3, 1.9, '#f8f9fb'); B(pod, 0, 0, 3.44, 1.94, 1.1, 0.75, '#bfe6ff'); B(pod, 0, 0, 3.44, 1.94, 0.3, 0.3, TEAL); B(pod, 0, 0, 2.6, 1.5, 2.2, 0.2, TEAL); for (const a of [-1, 1]) for (const b of [-0.85, 0.85]) B(pod, a, b, 0.7, 0.3, 0, 0.7, '#2a2f3c'); }
+town.signals.forEach((q) => q.set('green'));
+
+// ---- the gateway on the bridge, and the Goal board on the square at its foot ---------------------------------------------------------------------
+const gate = gateway(g); gate.light(0);
+const GOALS = ['safe', 'btime', 'air', 'quiet', 'hospital', 'homes'], COLS = [-2.7, 0, 2.7], chosen = () => G.picked.filter(Boolean);
+// The Goal board is wide and low: three places for goals in the top row, and the six pictures in one row beneath, so that every tile is large. Each goal keeps its own place:
+// when one is taken back, the others stay where they are.
+const gb = (() => { const p = group(g, -52.2, 0.25, 13.5); p.rotation.y = -PI / 2; B(p, 0, 0, 16.2, 1.4, 0, 0.4, '#8d95a8'); B(p, 0, 0, 15.6, 1.0, 0.4, 7.6, '#2b3a55'); B(p, 0, 0, 16, 1.2, 8.0, 0.3, TEAL);
+  board(p, 0, 6.95, 0.52, 9.4, 0.95, 0, (k, W, H) => { R(k, 0, 0, W, H, '#2b3a55'); T(k, 'The district’s goals', 50, H * 0.78, 7.6, '#fff'); }); B(p, 0, 0.5, 8.4, 0.06, 4.25, 2.6, PAPER);
+  const frames = COLS.map((x) => glowMarks(frame(p, x, 4.42, 0.56, 2.4, 2.25, true, { fill: 0.92, t: 0.14 }))), placed = COLS.map((x) => { const c = card(p, 'safe', x, 4.44, 0.6, 2.36, 0, 'on'); c.visible = false; return c; });
+  const lamps = COLS.map((x) => blk(p, x, 0.3, 0.7, 0.5, 8.3, 0.5, '#fff', { shadow: false, mat: GL('#7d8598') })), cards = {};
+  GOALS.forEach((id, i) => { const x = -6.25 + i * 2.5, y = 1.35; board(p, x, y + 0.2, 0.52, 2.2, 1.9, 0, (k, W, H) => { R(k, 0, 0, W, H, '#3d4c6a'); k.strokeStyle = '#8d95a8'; k.lineWidth = 2.5; k.setLineDash([7, 6]); k.strokeRect(5, 5, W - 10, H - 10); });
+    cards[id] = card(p, id, x, y, 0.58, 2.4); const h = hitBox(s, p, x, y, 0.5, 2.5, 2.3, 0.8, () => G.step === 'goals' && !busy && !G.picked.includes(id), () => toggle(id)); h.id = id; });
+  COLS.forEach((x, n) => { const h = hitBox(s, p, x, 4.42, 0.6, 2.5, 2.3, 0.8, () => G.step === 'goals' && !busy && !!G.picked[n], () => toggle(G.picked[n])); h.slot = n; });
+  let hov = null; const paint = () => { GOALS.forEach((id) => { const on = G.picked.includes(id); cards[id].visible = !on; if (!on) cards[id].set(id === hov ? 'hover' : chosen().length >= 3 ? 'dim' : ''); }); COLS.forEach((x, n) => { const id = G.picked[n]; placed[n].visible = !!id; frames[n].visible = !id; if (id) placed[n].set(id === hov ? 'hover' : 'on', id); lamps[n].material = id ? lampOn : GL('#7d8598'); }); };
+  return { p, paint, hover(id) { if (id !== hov) { hov = id; paint(); } }, at(id) { const m = G.picked.includes(id) ? placed[G.picked.indexOf(id)] : cards[id], v = m.getWorldPosition(new (m.position.constructor)()); return [v.x, v.y, v.z]; } }; })();
+// the district's trees that would stand in front of the board are left out
+town.group.children.forEach((m) => { if (m.isGroup && m.position.x > -60 && m.position.x < -49 && m.position.z > 9.5 && m.position.z < 24 && m.position.y < 0.4) m.visible = false; });
+// the family beside the board, and people at the bridge who wave when the district opens
+const standing = group(g, 0, 0, 0); standing.visible = false;
+fig(standing, -53.2, 0.25, 4.9, { ...FAMILY[0], k: 1.15, pack: '#ffd257', turn: -1.0, head: -0.4, arms: ['down', 'up'] }); fig(standing, -54.3, 0.25, 4.0, { ...FAMILY[1], k: FAMILY[1].k * 0.95, turn: -1.3, head: 0.4, arms: ['down', 'down'] }); fig(standing, -53.2, 0.25, 22.3, { ...FAMILY[2], k: FAMILY[2].k * 0.95, turn: -2.0, head: 0.3, arms: ['up', 'down'] });
+[[-72, -5.6, -2.2, 3], [-70.5, -6.2, -2.0, 6], [-73.6, -6.0, -2.4, 8], [-71, 5.8, -1.0, 2], [-73, 6.2, -0.9, 5]].forEach(([x, z, t, i]) => (i % 3 === 2 ? kid : person)(g, x, z, t, i, { y: 0.05, arms: ['up', 'up'] }));
+const greenBus = makeBus(g, -79, -1.5, 0, { colour: '#2e9b5a', sign: 'City Streets', riders: [[0, -0.6, 1], [0, 0.6, 3], [1, 0.6, 5], [2, -0.6, 2], [3, 0.6, 4]] });
+const spacePlates = street.map((k, i) => { const p = plate(s, SHORT[k], [0, 1.2, zOf(i)], 'space'); p.hide = true; return p; });
+
+// ---- the cameras: on the ride home the bus carries the camera -----------------------------------------------------------------------------------
+let ride = null;
+const RIDE = { faces: () => [fromBus(theBus, 10.2, 4.6, -0.8), fromBus(theBus, 1, 6.25, 1.8), 50], street: () => { const x = theBus.position.x; return [[x + 8, 11, 0], [x - 15, 0.3, 0], 46]; }, side: () => [fromBus(theBus, -3.6, 6.3, 1.0), fromBus(theBus, 14, 2.6, -0.4), 46] };
+function rideCam() { if (!ride) return; const [e, a, fov] = RIDE[ride](); s.eye = e; s.at = a; s.fov = fov; s.sun.position.set(e[0] + L.sun[0], L.sun[1], L.sun[2]); s.sun.target.position.set(e[0], 0, 0); if (ride === 'street') spacePlates.forEach((p) => { p.pos.x = theBus.position.x - 12; }); }
+
+// ---- the steps ------------------------------------------------------------------------------------------------------------------------------------
+const say = { street: () => { const parts = KINDS.filter((k) => kind(k)).map((k) => `${NUM[kind(k)]} ${kind(k) === 1 ? ONE[k] : MANY[k]}`); return `This is Cross Street as you laid it out: ${parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0]}.`; },
+  route: () => `Your bus route has ${NUM[route.stops.length] || route.stops.length} stop${route.stops.length === 1 ? '' : 's'}, and it ${route.servesFarHomes ? 'reaches' : 'does not reach'} the far homes.`,
+  shuttle: () => `The shuttle passed ${NUM[shuttle.passed.length] || shuttle.passed.length} of your tests.${shuttle.untested.length ? ` ${shuttle.untested.length === 1 ? 'One situation is' : `${NUM[shuttle.untested.length] || shuttle.untested.length} situations are`} still untested.` : ''}`,
+  rush: () => `In the morning rush you made one change: ${rush.change}.${rush.concert.length ? ' When the concert came, you changed the plan again.' : ''}` };
+// 1. the ride home, in three looks: the family's faces, the street from above the deck, and the way ahead to the bridge from behind the family
+function stepRide() { G.step = 'ride'; ride = 'faces'; busV = 1.25; ui({ step: 'The ride home', say: ['Look at Cross Street now. You chose what mattered here, and I helped you do it.', 'It is 6:00 in the evening, and we are riding home to Eco Town.'], tray: [btn('Look at the street', 'sun', lookStreet)] }); }
+async function lookStreet() { if (busy) return; busy = true; beep(520, 0.1); await cut(() => { ride = 'street'; spacePlates.forEach((p) => { p.hide = false; }); G.step = 'street'; ui({ step: 'The street you laid out', say: [say.street(), say.route()], tray: [btn('Next', 'sun', lookSide)] }); }); busy = false; }
+async function lookSide() { if (busy) return; busy = true; beep(520, 0.1); await cut(() => { ride = 'side'; spacePlates.forEach((p) => { p.hide = true; }); G.step = 'side'; const box = el('div', 'recall', `<span>The goal you started with this morning:</span><b>${WORDS[goal]}</b>`); box.prepend(cardPic(goal, 70));
+    ui({ step: 'What you did today', say: [say.shuttle(), say.rush()], tray: [box, btn('Go to the bridge', 'sun', toGoals)] }); }); busy = false; }
+// 2. the child chooses the district's own goals
+const chosenRow = () => { const row = el('div', 'chosen'); for (let n = 0; n < 3; n++) row.append(G.picked[n] ? cardPic(G.picked[n], 92) : el('div', 'slot', 'An empty place')); return row; };
+function goalsUi() { const names = chosen().map((id) => WORDS[id]), n = names.length, listed = n > 1 ? `${names.slice(0, -1).join(', ')} and ${names[n - 1]}` : names[0];
+  ui({ step: 'Choose the district’s own goals', say: n === 0 ? ['This morning the Goal frame was empty and I waited. Now you know the district.', 'What matters most to you here? Click up to three pictures on the board.'] : n < 3 ? [`You have chosen: ${listed}.`, 'You can choose up to three. Click a chosen picture to take it back.'] : [`You have chosen: ${listed}.`, 'People choose what “best” means, and I work towards it.'],
+    tray: [chosenRow(), ...(n ? [btn(n === 1 ? 'Put this goal on the bridge' : 'Put these goals on the bridge', n === 3 ? 'sun big' : 'sun', openDistrict)] : [])] }); gb.paint(); }
+async function toGoals() { if (busy) return; busy = true; beep(520, 0.1); await cut(() => { ride = null; busV = 0; theBus.position.x = -44; standing.visible = true; lookFrom(s, L, [-62.6, 3.4, 13.5], [-52.2, 4.5, 13.5], 49, [-50, 10]); G.step = 'goals'; goalsUi(); }); busy = false; }
+function toggle(id) { if (busy || !id) return; const i = G.picked.indexOf(id), free = G.picked.indexOf(null); if (i >= 0) { G.picked[i] = null; beep(380, 0.1); } else if (free >= 0) { G.picked[free] = id; chime(); } else { beep(300, 0.12); return; } goalsUi(); }
+// 3. the goals go on the bridge, and the district opens
+async function openDistrict() { if (busy || !chosen().length) return; busy = true; G.step = 'open'; writeRecord({ districtGoals: chosen().map((id) => WORDS[id]) }); chime();
+  await cut(() => { standing.visible = false; theBus.position.set(-50, 0.1, 1.5); family(theBus, { heads: [0.2, 0, -0.5], arms: [['up', 'up'], ['up', 'up'], ['up', 'up']], glad: true }); pod.visible = false; lookFrom(s, L, [-90, 4.2, -5.4], [-66, 9.7, 0.3], 56, [-62, 0]); gate.sign(chosen());
+    ui({ step: 'The goals go on the bridge', say: ['Your goals are on the bridge for everyone to see.'] }); });
+  for (let n = 1; n <= 3; n++) { await wait(0.55); gate.light(n); beep(520 + n * 130, 0.14); } await wait(0.4); await tw(1.3, (k) => gate.lift(k * k * (3 - 2 * k))); jingle();
+  await tw(6.5, (k) => { const e = k * k * (3 - 2 * k); theBus.position.x = -50 - 26 * e; greenBus.position.x = -79 + 36 * e; });
+  G.step = 'end'; tellParent('end', 'closing'); const lead = el('div', 'leader', '<b>For the leader.</b> Ask the group the question from the brief: “When Florence followed the goal you gave her but the district still had a bad outcome, what was missing from the goal or plan?”');
+  ui({ step: 'The district is open', say: ['Your goals are on the bridge for everyone to see.', 'You chose what “best” means here, and I will work towards it.'], tray: [lead, btn('Play again', '', () => location.reload())], wide: true }); busy = false; }
+
+// ---- every picture ----------------------------------------------------------------------------------------------------------------------------------
+let lastT = 0;
+s.tick = (t) => { const dt = Math.min(1.5, lastT ? t - lastT : 0) * SPEED; lastT = t; walkers.tick(t, dt);
+  for (const r of rolling) { r.o.position.x += r.v * dt; if (r.o.position.x > X2 - 2) r.o.position.x = X1 + 2; if (r.o.position.x < X1 + 2) r.o.position.x = X2 - 2; }
+  if (busV && theBus.position.x > busTo) { theBus.position.x = Math.max(busTo, theBus.position.x - busV * dt); pod.position.x = theBus.position.x + 15; }
+  rideCam(); const h = cur === s && hover && G.step === 'goals' ? (hover.id || G.picked[hover.slot]) : null; gb.hover(h || null); waits.tick(); };
+
+window.part = { G, s, better, street, route, get busy() { return busy; }, spot: (name, id) => gb.at(id) }; window.partProject = project;
+async function go() { try { await document.fonts.load('800 20px Nunito'); } catch (e) { /* the boards still draw with the next font in the list */ } gb.paint();
+  ride = 'faces'; rideCam(); setScene(s); stepRide(); start(); const j = QS.get('jump'); if (j === 'street') lookStreet(); else if (j === 'side') lookSide(); else if (j === 'goals') toGoals(); else if (j === 'open') { G.picked = ['safe', 'air', 'hospital']; openDistrict(); } }
+go();

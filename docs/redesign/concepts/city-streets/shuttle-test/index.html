@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>City Streets: the Shuttle Test</title>
+<!-- A playable part of City Streets, built on the shared level kit. Every word on the page is a placeholder. -->
+<link rel="stylesheet" href="../../../ui/tokens.css">
+<link rel="stylesheet" href="../../level-kit/kit.css">
+<style>
+  /* this part has many small buttons beside Florence's words, so her words take a little less room */
+  .say { flex: 1 1 360px; max-width: 520px; font-size: 19px; line-height: 1.3; padding: 10px 16px 11px; }
+  .tray { flex: 2 1 480px; gap: 8px 10px; }
+  /* a row of small buttons with a label in front: the tiles of the test board, the practice sets, the two rows of a mixed test */
+  .mixrow { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; }
+  .mixrow b { font: 800 16px/1.1 var(--ui-display); margin-right: 4px; } .mixrow b:empty { display: none; }
+  .tok.mini.st { width: 76px; padding: 3px 3px 5px; font: 700 13px/1.1 var(--ui-body); box-shadow: 0 4px 0 var(--ui-ink); position: relative; }
+  .tok.mini.st canvas { display: block; margin: 0 auto; }
+  .tok.mini.st small { font-size: 11px; }
+  .tok.mini.st .mark { width: 22px; height: 22px; font-size: 14px; margin: 2px auto 0; } .mark.q { background: #8f99ab; }
+  .tok.mini.st.used { color: var(--ui-ink); } .tok.mini.st.used canvas { opacity: 0.75; }
+  .btn.big { font-size: 26px; padding: 10px 24px; }
+  /* the words that stand over the shuttle after a drive. A drive past the line has a dashed edge, so that it is not told by colour alone */
+  .plate.res { font-size: 22px; padding: 8px 16px 9px; background: #fff; z-index: 3; } .plate.res.no { border-style: dashed; background: var(--ui-paper-dim, #efe6d2); } .plate.res.ok { background: var(--ui-sun); }
+  .step { font-size: 22px; }
+  .band { min-height: 214px; }
+</style>
+</head>
+<body>
+<script type="module" src="game.js"></script>
+</body>
+</html>

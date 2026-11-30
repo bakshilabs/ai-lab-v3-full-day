@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>City Streets: Traffic Detective</title>
+<!-- The playable Traffic Detective part of City Streets. Every word on this page is a placeholder.
+     ?speed=6 plays the animations faster, for checking only. ?go=driver, walker, nurse, bus, van or count starts at that step, for checking only. -->
+<link rel="stylesheet" href="../../../ui/tokens.css">
+<link rel="stylesheet" href="../../level-kit/kit.css">
+<style>
+  /* The digital clock of the clock tower, repeated at the top of the picture so that the time can always be read. */
+  .tdclock { position: absolute; right: 16px; top: 78px; z-index: 3; display: flex; align-items: center; gap: 10px; padding: 7px 14px 7px 12px; background: #0d1424; border: 3px solid var(--ui-ink); border-radius: 12px; box-shadow: var(--ui-shadow-rest); pointer-events: none; }
+  .tdclock[hidden] { display: none; }
+  .tdclock small { font: 700 13px/1.15 var(--ui-body); color: #cfd6e6; max-width: 62px; }
+  .tdclock b { font: 700 40px/1 ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace; color: #ffe14a; letter-spacing: 1px; }
+  .tdclock.tick b { animation: tdtick .35s; } @keyframes tdtick { 40% { transform: scale(1.14); } }
+  /* The three photographs of a journey. They lie over the bottom of the picture, and the noticeboard stays in view above them. */
+  .over.photos { grid-template-columns: repeat(3, 336px); justify-content: center; }
+  .over .card.photo { cursor: pointer; padding: 7px 8px 8px; gap: 3px; }
+  .card.photo img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: 3px solid var(--ui-ink); border-radius: 10px; background: #c9bda6; }
+  .card.photo b { font: 800 21px/1.15 var(--ui-display); }
+  .card.photo span { font: 700 17px/1.25 var(--ui-body); }
+  .card.photo.mine { outline: 5px solid var(--ui-sun-deep); outline-offset: 2px; }
+  .card.photo .mbar i { width: 10px; height: 17px; }
+  /* The five pins in the band. Each has its own outline and picture. */
+  .pinb { display: grid; justify-items: center; gap: 2px; width: 88px; padding: 4px 3px 5px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 14px; box-shadow: 0 5px 0 var(--ui-ink); font: 700 13px/1.1 var(--ui-body); cursor: pointer; }
+  .pinb canvas { width: 40px; height: 40px; }
+  .pinb.on { background: var(--ui-sun); }
+  .pinb:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ui-ink); }
+  .pinb:focus-visible { outline: 4px solid #2a6fdb; outline-offset: 3px; }
+  .tray .hint { flex-basis: 100%; text-align: right; font: 600 16px/1.2 var(--ui-body); color: var(--ui-ink-soft); }
+  .plate.big { font-size: 26px; padding: 7px 16px 8px; }
+  .plate.who { font-size: 22px; padding: 6px 13px 7px; }
+  .plate.pinc { font-size: 16px; padding: 3px 8px 4px; transform: translate(-50%, 0); border-width: 2px; }
+  /* the one pin of the journey, shown large beside the button */
+  .pintag { display: flex; align-items: center; gap: 12px; padding: 6px 16px 6px 8px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 16px; font: 600 17px/1.2 var(--ui-body); }
+  .pintag canvas { width: 64px; height: 64px; } .pintag b { display: block; font: 800 24px/1.1 var(--ui-display); }
+  /* the three totals of the last step, side by side, so that 14, 16 and 45 can be compared */
+  .tally { display: flex; gap: 8px; } .tally span { padding: 6px 12px; border: 3px dashed var(--ui-ink-soft); border-radius: 12px; font: 700 17px/1.1 var(--ui-body); color: var(--ui-ink-soft); }
+  .tally span.on { border-style: solid; border-color: var(--ui-ink); background: #fff; color: var(--ui-ink); } .tally b { font: 800 26px/1 var(--ui-display); margin-right: 3px; }
+  .plate.done { background: var(--ui-paper-dim); color: var(--ui-ink-soft); box-shadow: none; }
+</style>
+</head>
+<body>
+<script type="module" src="part.js"></script>
+</body>
+</html>

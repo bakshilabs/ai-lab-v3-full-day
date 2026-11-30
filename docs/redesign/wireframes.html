@@ -32,6 +32,19 @@
   .mark, .let { display: inline-grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 50%; border: 2px solid var(--fg); background: var(--panel); font-weight: 700; }
   .mark.on, .let.on { background: var(--fg); color: var(--bg); }
   .col { position: relative; display: flex; flex-direction: column; align-items: center; }
+  /* City Streets: each screen has a line drawing of the scene instead of the crossed box */
+  .view.sk { flex-direction: column; gap: 10px; padding: 40px 14px 14px; justify-content: flex-start; }
+  .view .sketch { position: static; width: 100%; height: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; color: var(--fg); fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .view .sketch line { stroke: currentColor; stroke-width: 1.5; vector-effect: none; }
+  .view .sketch text { fill: currentColor; stroke: none; font: 10px var(--body); } .view .sketch text.b { font-weight: 700; } .view .sketch text.s { font-size: 8px; } .view .sketch text.m { fill: var(--muted); } .view .sketch text.at { fill: var(--c); font-weight: 700; }
+  .view .sketch text.m, .view .sketch text.a, .view .sketch text.af, .view .sketch text.d, .view .sketch text.thin, .view .sketch text.f, .view .sketch text.p { stroke: none; }
+  .view .sketch .f { fill: var(--soft); } .view .sketch .p { fill: var(--panel); } .view .sketch .a { stroke: var(--c); } .view .sketch .af { fill: color-mix(in srgb, var(--c) 22%, var(--panel)); stroke: var(--c); stroke-width: 2; }
+  .view .sketch .d { stroke-dasharray: 4 3; } .view .sketch .m { stroke: var(--muted); } .view .sketch .thin { stroke-width: 0.8; } .view .sketch .cur { fill: var(--fg); stroke: var(--panel); stroke-width: 1; }
+  .view.sk .cap { max-width: none; width: 100%; text-align: left; }
+  .screen.csn { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } .screen.cswide { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .view.sk .shot { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); }
+  @media (max-width: 760px) { .deck .screen.csn, .deck .screen.cswide { grid-template-columns: minmax(0, 1fr); } }
+  .cslist { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; }
   .panel { padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .lv { font-size: 0.82rem; color: var(--muted); }
   .say { display: flex; gap: 10px; align-items: flex-start; } .say .who { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--c); color: #fff; display: grid; place-items: center; font-weight: 700; }
@@ -136,6 +149,7 @@
 <script type="module">
   import D from './wireframes-data.js';
   import P from './wireframes-proposals.js';
+  import C from './wireframes-city.js';
   const U = D.ui, ABC = 'ABC';
   // the page is light unless the reader asks for dark
   const setTheme = (t) => { document.documentElement.dataset.theme = t; document.getElementById('theme').textContent = t === 'dark' ? 'Light' : 'Dark'; try { localStorage.setItem('wf-theme', t); } catch (e) { /* storage may be blocked */ } };
@@ -174,8 +188,8 @@
 
   // ---- words that a reader can change on the page ---------------------------------------------------------------
   // Each changed piece of text is kept in the shared database (collection "words"), with the place it belongs to.
-  const ROOT = { ui: U, towns: D.towns, ladder: LADDER, step: STEP }, orig = new Map();
-  const SKIP = /(^|\/)(id|colour)$|lenses\/\d+\/0$|res\/\d+\/0$|res\/\d+\/\d+\/0$/;
+  const ROOT = { ui: U, towns: D.towns, ladder: LADDER, step: STEP, city: C }, orig = new Map();
+  const SKIP = /(^|\/)(id|colour|svg|layout|img)$|lenses\/\d+\/0$|res\/\d+\/0$|res\/\d+\/\d+\/0$/;
   (function walk(o, at) { for (const k of Object.keys(o)) { const v = o[k], q = at ? `${at}/${k}` : k; if (typeof v === 'string') { if (!SKIP.test(q)) orig.set(q, v); } else if (v && typeof v === 'object') walk(v, q); } })(ROOT, '');
   const getAt = (path) => path.split('/').reduce((o, k) => o[k], ROOT);
   const setAt = (path, v) => { const ks = path.split('/'), last = ks.pop(); ks.reduce((o, k) => o[k], ROOT)[last] = v; };
@@ -188,6 +202,8 @@
     while ((n = w.nextNode())) { const t = n.nodeValue.trim(); if (t && index.has(t) && !n.parentElement.closest('header, .crumbs, .ed')) found.push([n, t]); }
     for (const [node, t] of found) {
       const ps = index.get(t); let pick = lv ? ps.filter((q) => q.startsWith(lv)) : [];
+      if (s && s.pi !== undefined) pick = ps.filter((q) => q.startsWith(`city/parts/${s.pi}/screens/${s.si}/`));
+      if (!pick.length && s && (s.kind === 'cs' || s.kind === 'cscover')) pick = ps.filter((q) => q.startsWith('city/'));
       if (!pick.length && tn) pick = ps.filter((q) => q.startsWith(tn) && !q.includes('/levels/'));
       if (!pick.length) pick = ps.filter((q) => !q.startsWith('towns/'));
       if (!pick.length) continue;
@@ -207,6 +223,10 @@
     slides.push({ kind: 'jobs', ti });
   });
   slides.push({ kind: 'end' });
+  // City Streets, the second game (owner, 30 Nov 2026). Its screens come after every older screen, so that the numbers of
+  // the older screens, which the note cards remember, do not change.
+  slides.push({ kind: 'cscover' });
+  C.parts.forEach((part, pi) => part.screens.forEach((x, si) => slides.push({ kind: 'cs', pi, si, of: part.screens.length })));
 
   // ---- pieces of a screen -----------------------------------------------------------------------------------------
   const say = (text) => `<div class="say"><span class="who" aria-label="Florence">F</span><p>${esc(text)}</p></div>`;
@@ -247,6 +267,31 @@
     return { crumbs: `<b>Week ${s.ti + 1}: ${esc(t.name)}</b><span>Level ${s.li + 1} of 6: ${esc(v.name)}</span><span>Screen ${s.si + 1} of ${s.of}: ${st[0]}</span>`, steps: [s.si, s.of], colour: t.colour,
       html: `<div class="screen${wide ? ' wide' : ''}">${vw}<div class="panel">${head}${p}</div></div><p class="note"><b>Note for the reader.</b> ${note}</p>` };
   }
+  // ---- City Streets ---------------------------------------------------------------------------------------------
+  const csPiece = (x) => {
+    const [k, ...r] = x;
+    if (k === 'h') return `<h2>${esc(r[0])}</h2>`;
+    if (k === 'say') return say(r[0]);
+    if (k === 'p') return `<p>${esc(r[0])}</p>`;
+    if (k === 'how') return `<p class="how">${esc(r[0])}</p>`;
+    if (k === 'lab') return `<p class="lab">${esc(r[0])}</p>`;
+    if (k === 'btn') return `<span class="btn">${esc(r[0])}</span>`;
+    if (k === 'btn2') return `<span class="btn sec">${esc(r[0])}</span>`;
+    if (k === 'opts') return `<div class="opts">${r.slice(1).map((o, i) => `<span class="wb${i === r[0] ? ' on' : ''}">${esc(o)}</span>`).join('')}</div>`;
+    if (k === 'cards') return `<div class="cards">${r.slice(1).map((c, i) => `<div class="cardx${i === r[0] ? ' on' : ''}"><div class="top">${esc(c[0])}</div>${c[1] ? `<span>${esc(c[1])}</span>` : ''}</div>`).join('')}</div>`;
+    if (k === 'list') return `<ul class="cslist">${r.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>`;
+    return '';
+  };
+  function cityScreen(s) {
+    const part = C.parts[s.pi], x = part.screens[s.si];
+    const vw = `<div class="view sk"><span class="tag">${esc(x.tag || 'The scene')}</span>${x.img ? `<img class="shot" src="${esc(x.img)}" width="1280" height="720" loading="lazy" alt="${esc(x.cap)}">` : `<svg class="sketch" viewBox="0 0 320 200" role="img" aria-label="${esc(x.cap)}">${x.svg}</svg>`}<p class="cap">${esc(x.cap)}</p></div>`;
+    return { crumbs: `<b>${esc(C.name)}</b><span>Part ${s.pi + 1} of ${C.parts.length}: ${esc(part.name)}</span><span>Screen ${s.si + 1} of ${s.of}: ${esc(x.title)}</span>`, steps: [s.si, s.of], colour: C.colour,
+      html: `<div class="screen ${x.layout === 'wide' ? 'cswide' : 'csn'}">${vw}<div class="panel"><p class="lv">${esc(C.name)} · Part ${s.pi + 1} of ${C.parts.length} · ${esc(part.name)}</p>${x.panel.map(csPiece).join('')}</div></div><p class="note"><b>Note for the reader.</b> ${esc(x.note)}</p>` };
+  }
+  const cityCover = () => ({ colour: C.colour, crumbs: `<b>${esc(C.name)}</b><span>The second game</span>`, html: `<div class="cover"><p class="lab">${esc(C.cover.lab)}</p><h1>${esc(C.cover.title)}</h1>${C.cover.text.map((t) => `<p>${esc(t)}</p>`).join('')}
+    <h3>${esc(C.cover.partsTitle)}</h3><ol class="list">${C.parts.map((part) => `<li><b>${esc(part.name)}.</b> ${esc(part.about)}</li>`).join('')}</ol>
+    <h3>${esc(C.cover.rulesTitle)}</h3><ul class="list">${C.cover.rules.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>` });
+  const render = (s) => (s.kind === 'cover' ? cover() : s.kind === 'end' ? end() : s.kind === 'flow' ? flowScreen() : s.kind === 'town' ? townScreen(s) : s.kind === 'jobs' ? jobsScreen(s) : s.kind === 'cscover' ? cityCover() : s.kind === 'cs' ? cityScreen(s) : stepScreen(s));
   function flowScreen() {
     const t = D.towns[0], F = U.flow, ar = '<span class="ar" aria-hidden="true">→</span>';
     const box = (cls, n, head, text, extra = '') => `<div class="fb ${cls}"><b>${n ? `${n}. ` : ''}${esc(head)}</b>${esc(text)}${extra}</div>`;
@@ -291,7 +336,7 @@
   $('town').innerHTML = `<option value="">Go to a town</option>${D.towns.map((t, i) => `<option value="${i}">Week ${i + 1}: ${esc(t.name)}</option>`).join('')}`;
   function show(n, push = true) {
     at = Math.max(0, Math.min(slides.length - 1, n)); const s = slides[at];
-    const r = s.kind === 'cover' ? cover() : s.kind === 'end' ? end() : s.kind === 'flow' ? flowScreen() : s.kind === 'town' ? townScreen(s) : s.kind === 'jobs' ? jobsScreen(s) : stepScreen(s);
+    const r = render(s);
     document.documentElement.style.setProperty('--c', r.colour);
     stage.innerHTML = `${r.crumbs ? `<div class="crumbs">${r.crumbs}</div>` : ''}${r.steps ? `<div class="steps" style="margin:8px 0">${[...Array(r.steps[1])].map((_, i) => `<i class="${i <= r.steps[0] ? 'on' : ''}"></i>`).join('')}</div>` : '<div style="height:8px"></div>'}${r.html}`;
     mark(stage, s);
@@ -311,22 +356,25 @@
   const board = $('board'), surface = $('surface'), sizer = $('sizer');
   const store = { get(k, d) { try { return localStorage.getItem(k) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage may be blocked */ } } };
   let z = Math.min(1, Math.max(0.2, parseFloat(store.get('wf-zoom', innerWidth < 760 ? '0.3' : '0.5')) || 0.5)), built = false;
-  const whereOf = (n) => { const s = slides[n]; if (!s) return 'The board'; const t = D.towns[s.ti]; return s.kind === 'flow' ? `Week 1, ${t.name}: the flow chart` : s.kind === 'town' ? `Week ${s.ti + 1}, ${t.name}: the town opens` : s.kind === 'jobs' ? `Week ${s.ti + 1}, ${t.name}: the end of the hour` : `Week ${s.ti + 1}, ${t.name}, level ${s.li + 1} (${t.levels[s.li].name}), screen ${s.si + 1} of ${s.of}: ${STEP[s.step][0]}`; };
+  const whereOf = (n) => { const s = slides[n]; if (!s) return 'The board'; if (s.kind === 'cscover') return `${C.name}: the opening page`; if (s.kind === 'cs') return `${C.name}, part ${s.pi + 1} (${C.parts[s.pi].name}), screen ${s.si + 1} of ${s.of}: ${C.parts[s.pi].screens[s.si].title}`; const t = D.towns[s.ti]; return s.kind === 'flow' ? `Week 1, ${t.name}: the flow chart` : s.kind === 'town' ? `Week ${s.ti + 1}, ${t.name}: the town opens` : s.kind === 'jobs' ? `Week ${s.ti + 1}, ${t.name}: the end of the hour` : `Week ${s.ti + 1}, ${t.name}, level ${s.li + 1} (${t.levels[s.li].name}), screen ${s.si + 1} of ${s.of}: ${STEP[s.step][0]}`; };
   function buildBoard() {
     if (built) return; built = true;
-    const card = (n, title) => { const s = slides[n], r = s.kind === 'flow' ? flowScreen() : s.kind === 'town' ? townScreen(s) : s.kind === 'jobs' ? jobsScreen(s) : stepScreen(s); return `<section class="cardw" id="s${n + 1}" data-n="${n}" data-comment-target style="--c:${r.colour}"><header><span>${title}</span><button class="mini" data-note="${n}">Note</button><button class="mini" data-comment="${n}" hidden>Comment</button><button class="mini" data-open="${n}">Open</button></header>${r.html}</section>`; };
+    const card = (n, title) => { const s = slides[n], r = render(s); return `<section class="cardw" id="s${n + 1}" data-n="${n}" data-comment-target style="--c:${r.colour}"><header><span>${title}</span><button class="mini" data-note="${n}">Note</button><button class="mini" data-comment="${n}" hidden>Comment</button><button class="mini" data-open="${n}">Open</button></header>${r.html}</section>`; };
     // the play break pictures (concept screens, Eco Town only so far): one or two at the end of a level's row
     const PB = [[['01-land', 'Play break']], [['02-paths', 'Play break, part 1: the paths'], ['03-walk', 'Play break, part 2: the walk']], [['04-homes', 'Play break']], [['05-food', 'Play break']], [['06-power', 'Play break']], [['07-school', 'Play break']]];
     const pbCards = (ti, li, name) => (ti === 0 && PB[li] ? PB[li].map(([f, title]) => `<section class="pbw" id="pb-${f}" data-comment-target data-where="Week 1, Eco Town, level ${li + 1} (${esc(name)}): the play break"><header><span>${title}</span><button class="mini" data-note="pb">Note</button><button class="mini" data-comment="pb" hidden>Comment</button></header><img src="concepts/screens-v3/${f}.jpg" width="1920" height="1080" loading="lazy" alt="A concept picture of the play break for the level called ${esc(name)}."><p>This is a concept picture of the play break, in which the child builds the plan they chose. The words in the picture are placeholders.</p></section>`).join('') : '');
     let h = `<div class="townrow" style="--c:${D.towns[0].colour}">${esc(U.flow.title)}</div><div class="lane" style="--c:${D.towns[0].colour}"><div class="lanehead">Flow chart<span>${esc(U.flow.crumb)}</span></div>${card(1, U.flow.crumb)}</div>`;
     D.towns.forEach((t, ti) => {
       const first = slides.findIndex((s) => s.kind === 'town' && s.ti === ti), last = slides.findIndex((s) => s.kind === 'jobs' && s.ti === ti);
-      h += `<div class="townrow" style="--c:${t.colour}">Week ${ti + 1}: ${esc(t.name)}</div><div class="lane" style="--c:${t.colour}"><div class="lanehead">Start and end<span>The first and last screens of the hour</span></div>${card(first, 'The town opens')}${card(last, 'The end of the hour')}</div>`;
+      h += `<div class="townrow" style="--c:${t.colour}">Week ${ti + 1}: ${esc(t.name)}${t.id === 'roads' ? `. ${esc(C.cover.replaced)}` : ''}</div><div class="lane" style="--c:${t.colour}"><div class="lanehead">Start and end<span>The first and last screens of the hour</span></div>${card(first, 'The town opens')}${card(last, 'The end of the hour')}</div>`;
       t.levels.forEach((v, li) => { h += `<div class="lane" id="lane-${ti}-${li}" style="--c:${t.colour}"><div class="lanehead">Level ${li + 1} of 6<span>${esc(v.name)}</span></div>${slides.map((s, n) => (s.kind === 'step' && s.ti === ti && s.li === li ? card(n, `Screen ${s.si + 1} of ${s.of}: ${STEP[s.step][0]}`) : '')).join('')}${pbCards(ti, li, v.name)}</div>`; });
     });
+    { const c0 = slides.findIndex((s) => s.kind === 'cscover');
+      h += `<div class="townrow" id="lane-cs" style="--c:${C.colour}">${esc(C.name)}: ${esc(C.cover.row)}</div><div class="lane" style="--c:${C.colour}"><div class="lanehead">Start here<span>${esc(C.cover.lab)}</span></div>${card(c0, 'About these screens')}</div>`;
+      C.parts.forEach((part, pi) => { h += `<div class="lane" id="lane-cs-${pi}" style="--c:${C.colour}"><div class="lanehead">Part ${pi + 1} of ${C.parts.length}<span>${esc(part.name)}</span></div>${slides.map((s, n) => (s.kind === 'cs' && s.pi === pi ? card(n, `Screen ${s.si + 1} of ${s.of}: ${esc(part.screens[s.si].title)}`) : '')).join('')}</div>`; }); }
     board.insertAdjacentHTML('afterbegin', h);
     for (const c of board.querySelectorAll('.cardw')) mark(c, slides[+c.dataset.n]);
-    $('jump').innerHTML = `<option value="">Go to a level</option>${D.towns.map((t, ti) => `<optgroup label="Week ${ti + 1}: ${esc(t.name)}">${t.levels.map((v, li) => `<option value="${ti}-${li}">Level ${li + 1}: ${esc(v.name)}</option>`).join('')}</optgroup>`).join('')}`;
+    $('jump').innerHTML = `<option value="">Go to a level</option>${D.towns.map((t, ti) => `<optgroup label="Week ${ti + 1}: ${esc(t.name)}">${t.levels.map((v, li) => `<option value="${ti}-${li}">Level ${li + 1}: ${esc(v.name)}</option>`).join('')}</optgroup>`).join('')}<optgroup label="${esc(C.name)}">${C.parts.map((part, pi) => `<option value="cs-${pi}">Part ${pi + 1}: ${esc(part.name)}</option>`).join('')}</optgroup>`;
     new ResizeObserver(() => { fit(); placeAll(); }).observe(board); fit(); for (const id of notes.keys()) paint(id); lightComments();
   }
   function fit() { board.style.transform = `scale(${z})`; sizer.style.width = `${board.offsetWidth * z}px`; sizer.style.height = `${board.offsetHeight * z}px`; $('zlabel').textContent = `Zoom ${Math.round(z * 100)} per cent`; }
@@ -405,7 +453,7 @@
   })();
   // ---- the panel of proposed changes (answers are kept in the shared database, collection "decisions") ---------
   const answers = new Map(), allProps = P.flatMap((r) => r.groups.flatMap((g) => g.items));
-  const propItem = (it, r) => `<div class="prop" data-id="${it.id}"><p><b>${esc(it.what)}</b></p>${it.before ? `<p><span class="pl">Before</span> ${esc(it.before)}</p>` : ''}<p><span class="pl">After</span> ${esc(it.after)}</p>${it.why ? `<p class="pwhy">${esc(it.why)}</p>` : ''}${it.screen && !r.applied ? `<p><button class="mini" data-goto="${it.screen}">Show screen ${it.screen} on the board</button></p>` : ''}<div class="pa"><button data-a="yes">Yes</button><button data-a="no">No</button><button data-a="other">Other</button></div><textarea rows="2" maxlength="1000" placeholder="Write a note or your own wording here." aria-label="A note or your own wording"></textarea><p class="pby"></p></div>`;
+  const propItem = (it, r) => `<div class="prop" data-id="${it.id}"><p><b>${esc(it.what)}</b></p>${it.before ? `<p><span class="pl">Before</span> ${esc(it.before)}</p>` : ''}${it.after ? `<p><span class="pl">${it.before || r.applied ? 'After' : 'Proposed'}</span> ${esc(it.after)}</p>` : ''}${it.why ? `<p class="pwhy">${esc(it.why)}</p>` : ''}${it.screen && !r.applied ? `<p><button class="mini" data-goto="${it.screen}">Show screen ${it.screen} on the board</button></p>` : ''}<div class="pa"><button data-a="yes">Yes</button><button data-a="no">No</button><button data-a="other">Other</button></div><textarea rows="2" maxlength="1000" placeholder="Write a note or your own wording here." aria-label="A note or your own wording"></textarea><p class="pby"></p></div>`;
   const openRounds = () => { try { return JSON.parse(store.get('wf-rounds', 'null')) || {}; } catch (e) { return {}; } };
   $('proplist').innerHTML = P.map((r, i) => `<details class="round" data-round="${esc(r.id)}"${(openRounds()[r.id] ?? i === 0) ? ' open' : ''}><summary>${esc(r.title)}<span>${esc(r.date)}. <i class="rcount"></i>${r.applied ? ` These changes were made on ${esc(r.applied)}.` : ''}</span></summary><div>${r.intro ? `<p class="pintro">${esc(r.intro)}</p>` : ''}${r.groups.map((g) => `<h3>${esc(g.title)}</h3>${g.intro ? `<p class="pintro">${esc(g.intro)}</p>` : ''}${g.items.map((it) => propItem(it, r)).join('')}`).join('')}</div></details>`).join('');
   for (const d of $('proplist').querySelectorAll('.round')) d.addEventListener('toggle', () => { const o = openRounds(); o[d.dataset.round] = d.open; store.set('wf-rounds', JSON.stringify(o)); });
@@ -446,7 +494,7 @@
   const editingNow = () => { const a = document.activeElement; return !!(a && a.classList && a.classList.contains('ed') && a.isContentEditable); };
   function refresh() { // draw every screen again from the current words
     if (editingNow()) { stale = true; return; } stale = false; reindex(); show(at, false);
-    if (built) for (const c of board.querySelectorAll('.cardw')) { const s = slides[+c.dataset.n], r = s.kind === 'flow' ? flowScreen() : s.kind === 'town' ? townScreen(s) : s.kind === 'jobs' ? jobsScreen(s) : stepScreen(s); while (c.lastChild && c.lastChild !== c.firstElementChild) c.lastChild.remove(); c.insertAdjacentHTML('beforeend', r.html); mark(c, s); }
+    if (built) for (const c of board.querySelectorAll('.cardw')) { const s = slides[+c.dataset.n], r = render(s); while (c.lastChild && c.lastChild !== c.firstElementChild) c.lastChild.remove(); c.insertAdjacentHTML('beforeend', r.html); mark(c, s); }
   }
   const setEditing = (on) => { document.documentElement.classList.toggle('editing', on); $('edit').textContent = on ? 'Finish editing' : 'Edit the words'; $('edit').classList.toggle('on', on); $('edithelp').hidden = !on; if (on && !db) status('You can try the editing here, but your changes cannot be saved in this view.'); else if (on && !canWrite) status('Your access lets you read this page but not change its words.'); };
   $('edit').onclick = () => setEditing(!document.documentElement.classList.contains('editing'));

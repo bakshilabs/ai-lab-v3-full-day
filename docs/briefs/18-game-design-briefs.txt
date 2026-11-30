@@ -1,0 +1,663 @@
+Executive summary
+
+  --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  Game                       Key dynamic                                                                                                    Learning skills                                                                     Mini-games                                                                                           AI literacy idea                                                                                                   Progression
+  -------------------------- -------------------------------------------------------------------------------------------------------------- ----------------------------------------------------------------------------------- ---------------------------------------------------------------------------------------------------- ------------------------------------------------------------------------------------------------------------------ --------------------------------------------------------------------------------------------------------------------------------------------------------
+  1. EcoTown                 Build, test and improve a neighbourhood with Florence                                                          Sustainable urban planning; systems thinking; decision-making                       Place homes/services; balance green space; choose upgrades; resident challenges                      Human–AI collaboration: goals, instructions, iteration and judging outputs                                         Foundation: learn to work with AI rather than simply accept its first answer.
+
+  2. City Streets            Redesign a congested city while balancing competing goals                                                      Transport planning; trade-offs; multi-objective decisions                           Traffic Detective; Build the Bus Network; Street Tetris; Self-driving Shuttle; Morning Rush          Optimisation and goal alignment: AI optimises what people tell it to optimise                                      Adds consequences: the child now has to define what ‘better’ actually means.
+
+  3. Sky Routes              Set the rules for autonomous drones, flying taxis and emergency aircraft                                       Safety engineering; infrastructure planning; rule design                            Drone Pilot Licence; Landing Pad Planner; Airspace Rule Builder; Emergency Priority; Fleet Control   Autonomy and constraints: AI can act independently inside human-set boundaries                                     Moves from giving AI goals to designing the rules within which it can act.
+
+  4. Robot Farm              Train robots using examples, then improve them when conditions change                                          Agriculture; classification; data literacy; experimentation                         Training Table; Weed Hunt; Crop Doctor; Water Predictor; New Season Harvest                          Data and pattern recognition: AI learns from examples and training data                                            Opens the black box: children see why the examples used to train AI matter.
+
+  5. Wildlife Detective      Investigate an ecosystem mystery using AI-assisted evidence                                                    Ecology; scientific investigation; evidence gathering; critical thinking            Camera Trap; Animal Tracker; Water Lab; Evidence Map; Case File                                      Uncertainty and verification: AI outputs are predictions, not guaranteed facts                                     Adds critical judgement: children must decide when an AI answer deserves trust.
+
+  6. Power City              Use forecasts to keep a renewable-powered city running                                                         Energy systems; forecasting; resource management; numerical reasoning               Demand Detective; Weather Watch; Battery Boss; Grid Balancer; Blackout Challenge                     Prediction: AI uses patterns in data to forecast what may happen next                                              Completes Chapter 1 by moving from understanding the present to anticipating the future.
+
+  7. Festival Frenzy         Experience a personalised festival where recommendations, virality and a fake clip start reshaping the crowd   Digital media literacy; critical thinking; source verification; systems thinking    Swipe the Line-up; For You Festival; The Bubble; Go Viral!; Fake Out!                                Recommendation systems: personalisation can narrow choices and amplify engaging content, including false content   Starts Chapter 2 with an AI system children already encounter: personalised feeds, recommendation loops, virality and source checking.
+
+  8. Impossible Inventions   Solve ridiculous invention challenges by generating, remixing and crash-testing AI ideas                       Creative problem-solving; prototyping; experimentation; evaluation                  Crazy Brief; Idea Storm; Frankenstein Builder; Crash Test; Inventor Showdown                         Generative AI and human creativity: generating ideas is not the same as understanding or judging them              Makes generative AI tangible and playful: children move from producing options to testing, remixing and improving them.
+
+  9. Smart Home              Prepare a secret party inside Florence’s AI house while managing what the house can observe and infer          Digital citizenship; privacy reasoning; responsible product design                  Cake Smuggler [locked]; remaining Operation Surprise mini-games in redesign                          Privacy, consent, data minimisation and inference                                                                  Applies pattern recognition to personal data: Florence can infer a secret from ordinary signals even when nobody tells her directly.
+
+  10. Smart Port             Coordinate specialist AI agents across a complex logistics system                                              Logistics; operations; delegation; process design                                   Agent Jobs; Container Sort; Crane Scheduler; Hand-off Debugger; Port Rush                            AI agents: delegation, coordination and clear roles                                                                Moves from one AI assistant to multiple specialised AIs working together.
+
+  11. Rescue Crew            Decide when to trust, check or override AI during an emergency                                                 Leadership; prioritisation; emergency planning; decisions under uncertainty         Triage Desk; Search Drone; Resource Board; Override Room; Crisis Command                             Human oversight and accountability in high-stakes AI                                                               Raises the stakes: children must know when human judgement needs to take control.
+
+  12. Rocket Base            Fire, shake, break and stress-test the Mars rocket before making the final launch call                         Aerospace; systems testing; quality assurance; risk thinking                        Engine Fire; Shake Test; Navigation Malfunction; Abort Drill; T-Minus 60                             Reliability, edge cases and systematic testing                                                                     Chapter 2 capstone: AI must be proven reliable before people depend on it.
+
+  13. Space Station          Switch between astronaut, robot and Florence to discover which teammate is best for different station tasks    Teamwork; human factors; coordination; complementary capabilities                   Cargo Catch; Spacewalk Fix; Docking Duel; Mystery Sample; Crew Combo                                 Human–AI teaming: people, robots and AI have different strengths and often work best together                      Makes human–AI teaming physical: the child experiences each teammate’s strengths before combining them in one station-wide challenge.
+
+  14. Mars Landing           Adapt when Mars differs from the situations the AI learned from                                                Planetary science; navigation; sensor interpretation; adaptation                    Terrain Trainer; Landing Zone Scout; Sensor Fusion; Dust Storm; Final Descent                        Generalisation: AI can struggle when reality differs from training                                                 Introduces distribution shift: past performance does not guarantee performance somewhere new.
+
+  15. Mars Base              Hunt faults through a living Mars base to discover where an AI system actually went wrong                      Systems engineering; diagnostics; cause-and-effect reasoning                        Sensor Hunt; Data Pipes; Wrong Brain; Fault Chase; Life-support Crisis                               AI as a system, not a single ‘brain’                                                                               Expands from model behaviour to the complete technical system around AI.
+
+  16. Mars Farm              Tune feedback so the AI learns the behaviour people actually want                                              Controlled agriculture; experimentation; optimisation; feedback design              Greenhouse Tuner; Biggest Tomato Challenge; Shortcut Spotter; Reward Remix; Harvest Trial            Feedback loops and reward design                                                                                   Shows that even a learning system can pursue the wrong proxy if humans measure the wrong thing.
+
+  17. Mars Signal Crisis     Stop false signals and corrupted commands from sending AI-controlled Mars systems into chaos                   Source verification; networks; cybersecurity awareness; resilient problem-solving   Signal Chase; Rover Rescue; Relay Repair; False Orders; Colony Blackout                              Trustworthy inputs, security and validation                                                                        Adds resilience through a crisis story: even good AI can act badly when the information reaching it cannot be trusted.
+
+  18. Mars Mayor             Run Mars with Florence and live with the consequences of what you automate                                     Systems thinking; civic decision-making; ethics; responsible leadership             Mayor for a Day; City Crisis; Resident Revolt; Florence Goes Too Far; Build Florence 2.0             Human-centred AI: powerful systems still need human goals, limits, oversight and accountability                    Capstone: remix the previous 17 lessons in a live city where the child must decide what AI should control and remain accountable for the consequences.
+  --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Programme architecture
+
+The catalogue is designed as one connected learning journey rather than a set of unrelated games. Children first build and improve a future city, then learn to run increasingly complex AI-enabled systems, and finally apply those ideas to building a society on Mars. Each game has one primary AI-literacy idea, one broader future skill and a clear gameplay fantasy. The learning should emerge through consequences in the game, not through lectures or repeated quizzes.
+
+Chapter 1: Build the Future City — Games 1–6
+
+Chapter 2: Run the World — Games 7–12
+
+Chapter 3: Build on Mars — Games 13–18
+
+ 
+
+Game 1 — EcoTown
+
+Chapter 1: Build the Future City
+
+AI literacy focus: Human–AI collaboration, goals, instructions, iteration and judging outputs
+
+Child fantasy: Build a greener neighbourhood with Florence as your AI guide.
+
+Problem: A new district needs homes, services and infrastructure without creating an unsustainable town.
+
+Wrong intuition to challenge: If I ask AI for a solution, it will automatically know what a ‘good’ town should look like.
+
+Core future skill: Sustainable urban planning, systems thinking and decision-making.
+
+Core loop: Choose a goal → use guided prompt options with Florence → build or change the town → inspect the results → improve the instruction or decision.
+
+Mini-games: Place housing and services; balance green space and density; choose energy, waste and transport upgrades; respond to short resident challenges.
+
+Escalation: Early choices have obvious effects. Later levels introduce competing needs, limited budgets and consequences that only appear after several decisions.
+
+Visible consequence: The town visibly changes through resident happiness, sustainability, access, cost and environmental indicators.
+
+Final challenge: Improve a struggling neighbourhood without Florence telling the player which option is best. The child must set priorities, ask for help, judge the output and revise.
+
+Debrief question: What did you change after seeing Florence’s first suggestion, and why?
+
+Parent outcome: Children learn that AI is a collaborator rather than an answer machine: they need to give it direction, judge what it produces and improve the result.
+
+Instructor evidence: The learner can explain a goal they gave the AI, identify something weak in its first output and describe how they improved it.
+
+60-minute session flow: 0–5 min: mission and controls. 5–12: first guided build with Florence. 12–25: two neighbourhood challenges. 25–40: competing priorities and mini-games. 40–50: independent final build. 50–60: compare outcomes and debrief.
+
+ 
+
+Game 2 — City Streets
+
+Chapter 1: Build the Future City
+
+AI literacy focus: Optimisation, goal alignment and trade-offs
+
+Child fantasy: Transform a congested, car-centred district into a cleaner, safer and more human-centred part of the city.
+
+Problem: Traffic is getting worse as the city grows. Cars, buses, cyclists, walkers, school crossings and neighbourhood access all compete for limited street space.
+
+Wrong intuition to challenge: If traffic moves faster, the city must be better.
+
+Core future skill: Urban planning, transport design and balancing competing measures of success.
+
+Core loop: Inspect the city → choose what Florence should optimise → watch Florence follow that goal → inspect who benefits and who loses → change the goal or design → test again.
+
+Mini-games: 1) Traffic Detective — follow real journeys, pin where time is lost and change what Florence counts from cars to people; 2) Build the Bus Network — test Florence’s suggested route, move bus-stop pins and balance serving more people against making the route longer; 3) Street Tetris — allocate six fixed street spaces between cars, buses, bikes, walking, trees and parking, then compare the child’s design with Florence’s goal-specific designs; 4) Self-driving Shuttle — test the EcoShuttle in clear conditions and edge cases, give it relevant training/practice sets and retest mixed conditions; 5) Morning Rush — run the whole district, judge on-time arrival, pollution, safe journeys and neighbourhood access, make one change and then recheck the plan when a concert changes the conditions.
+
+Escalation: The child first sees how different goals change one junction, then follows individual journeys, redesigns a bus route and fixed-width street, tests an autonomous shuttle, runs the whole Monday morning and finally discovers that the same plan can fail when a concert changes the district.
+
+Visible consequence: A change can improve one metric while making another worse. Faster journeys may increase danger, pollution or exclusion elsewhere.
+
+Final challenge: Adapt the transport plan for a major concert after the Monday-morning plan fails at night, changing buses, road access and shuttle use while considering journey time, safety, pollution and neighbourhood access.
+
+Debrief question: When Florence followed the goal you gave her but the district still had a bad outcome, what was missing from the goal or plan?
+
+Parent outcome: Children learn that AI can optimise the objective it is given, but people must decide what should count as success and consider unintended consequences.
+
+Instructor evidence: The learner can name at least two competing goals and explain why optimising only one created a worse overall result.
+
+60-minute session flow: 0–7 min: enter the district and test three different goals at the same junction. 7–16: Traffic Detective. 16–27: Build the Bus Network. 27–37: Street Tetris. 37–46: Self-driving Shuttle. 46–54: Morning Rush plus the concert surprise. 54–60: choose the district’s own goals and debrief.
+
+ 
+
+Game 3 — Sky Routes
+
+Chapter 1: Build the Future City
+
+AI literacy focus: Autonomy, constraints and human oversight
+
+Child fantasy: Plan and test the city’s future air network for delivery drones, flying taxis and emergency aircraft.
+
+Problem: The streets are no longer enough. The city needs movement through the sky, but autonomous vehicles cannot simply fly wherever they want.
+
+Wrong intuition to challenge: If AI can fly the vehicles itself, humans no longer need to be involved.
+
+Core future skill: Safety engineering, infrastructure planning and rule design.
+
+Core loop: Set flight rules → allow the autonomous fleet to operate → observe conflicts or delays → test a route from the pilot/passenger perspective → adjust the constraints.
+
+Mini-games: 1) Drone Pilot Licence — manually fly a short route through the city and experience why unrestricted flight is unsafe; 2) Landing Pad Planner — place a limited number of landing points near useful destinations without putting them in unsafe locations; 3) Airspace Rule Builder — set no-fly zones, separation distances, altitude bands and weather rules, then test them; 4) Emergency Priority — reorganise autonomous traffic so a medical or rescue drone can get through safely; 5) Fleet Control — release a large autonomous fleet and improve the rules until roughly 30 vehicles can operate safely without individual control.
+
+Escalation: The game adds schools, airports, bird migration areas, weather, a failed sensor, closed landing pads and eventually many vehicles moving at once.
+
+Visible consequence: Weak constraints create near misses, noise, blocked emergency routes or excessive delays. Overly strict rules make the system safe but unusable.
+
+Final challenge: Keep a fleet of roughly 30 vehicles operating safely when the child can no longer control vehicles one by one. Success depends on the rules they designed.
+
+Debrief question: Which rules did you give the AI, and what happened when a rule was missing?
+
+Parent outcome: Children learn that autonomous AI needs boundaries, safeguards and human oversight, even when it can make many decisions by itself.
+
+Instructor evidence: The learner can distinguish a decision delegated to AI from a constraint that should be set by people.
+
+60-minute session flow: 0–5 min: air-network mission. 5–13: Drone Pilot Licence. 13–21: Landing Pad Planner. 21–30: Airspace Rule Builder. 30–40: Emergency Priority. 40–52: Fleet Control with changing conditions. 52–60: inspect incidents, compare rules and debrief.
+
+ 
+
+Game 4 — Robot Farm
+
+Chapter 1: Build the Future City
+
+AI literacy focus: Data, examples and pattern recognition
+
+Child fantasy: Train a team of farm robots to recognise crops, care for plants and harvest food for the growing city.
+
+Problem: The robots can do the physical work, but first they need to recognise what they are looking at.
+
+Wrong intuition to challenge: The robot sees a tomato, weed or sick plant in the same way a person does.
+
+Core future skill: Agriculture, classification, data literacy and experimental thinking.
+
+Core loop: Label examples → train the AI → test it on the farm → inspect mistakes → improve the examples → automate more of the farm.
+
+Mini-games: 1) Training Table — label examples of ripe, unripe and rotten produce to teach the robot its first patterns; 2) Weed Hunt — scan a field and separate crops from weeds, then inspect the robot’s mistakes; 3) Crop Doctor — compare leaves, colours and symptoms to identify sick plants and decide when the AI is uncertain; 4) Water Predictor — use soil readings, weather and previous watering data to predict which beds need water; 5) New Season Harvest — run the robot on unfamiliar colours, lighting and crop varieties, then improve the training examples before the final harvest.
+
+Escalation: Training begins with clean examples, then introduces different colours, shadows, mud, unusual plants, new weather and rare cases not seen before.
+
+Visible consequence: Poor training examples lead to wasted crops, missed disease, unnecessary watering and lower yields.
+
+Final challenge: A new growing season changes the appearance of the farm. The child must improve the training set rather than simply giving the robot more instructions.
+
+Debrief question: Why did the robot fail when the farm looked different from its examples?
+
+Parent outcome: Children learn that AI recognises patterns from examples and that the quality and variety of the data used to teach it affect its performance.
+
+Instructor evidence: The learner can identify a missing or unrepresentative example and explain how adding better examples improves the system.
+
+60-minute session flow: 0–5 min: meet the farm robot. 5–13: Training Table. 13–21: Weed Hunt. 21–30: Crop Doctor. 30–40: Water Predictor. 40–52: New Season Harvest. 52–60: inspect mistakes, improve the training set and debrief.
+
+ 
+
+Game 5 — Wildlife Detective
+
+Chapter 1: Build the Future City
+
+AI literacy focus: Uncertainty, confidence and verification
+
+Child fantasy: Become a wildlife detective and discover why fish and other creatures are disappearing from the city’s river and surrounding habitat.
+
+Problem: Something is changing the ecosystem, but no single wildlife sighting, animal movement pattern or water reading tells the whole story.
+
+Wrong intuition to challenge: If the AI gives me an answer, especially with high confidence, it must be true.
+
+Core future skill: Ecology, scientific investigation, evidence gathering and critical thinking.
+
+Core loop: Collect evidence → ask the AI to identify or interpret it → compare confidence and other evidence → decide what to investigate next → build a case.
+
+Mini-games: 1) Camera Trap — identify fish and other wildlife from underwater and trail-camera images while comparing the AI’s confidence; 2) Animal Tracker — follow a tagged animal across the habitat, compare its real movement with Florence’s predicted route and investigate why its behaviour suddenly changes; 3) Water Lab — collect samples from different river points and interpret oxygen, temperature and pollution readings; 4) Evidence Map — combine animal tracks, drone imagery, species sightings and sensor results on one map to decide where the problem is spreading; 5) Case File — choose the most likely cause of the wildlife decline, reject at least one weak AI conclusion and build the final case from multiple pieces of evidence.
+
+Escalation: The AI begins with clear wildlife images, then the child sees unexpected animal movement, conflicting water readings and clues that support more than one explanation. The investigation becomes less about recognising one thing and more about combining different evidence.
+
+Visible consequence: Acting too quickly can lead the child to protect the wrong area or treat the wrong cause while the actual ecosystem problem continues.
+
+Final challenge: Diagnose the most likely cause of the wildlife decline and present the evidence, including one AI output the child decided not to trust.
+
+Debrief question: What evidence made you trust, question or reject an AI answer?
+
+Parent outcome: Children learn that AI outputs can be uncertain. Important decisions should be checked against evidence rather than accepted because an AI sounded confident.
+
+Instructor evidence: The learner can distinguish an AI prediction from a fact and cite more than one piece of evidence before reaching a conclusion.
+
+60-minute session flow: 0–5 min: wildlife mystery. 5–13: Camera Trap. 13–21: Animal Tracker. 21–30: Water Lab. 30–40: Evidence Map. 40–52: Case File. 52–60: compare evidence, discuss confidence and debrief.
+
+ 
+
+Game 6 — Power City
+
+Chapter 1: Build the Future City
+
+AI literacy focus: Prediction, forecasting and uncertainty about the future
+
+Child fantasy: Run the energy system that keeps the entire future city alive.
+
+Problem: Homes, transport, farms and businesses need electricity at different times, while renewable supply changes with weather.
+
+Wrong intuition to challenge: If an AI predicts what will happen tomorrow, that is what will happen tomorrow.
+
+Core future skill: Energy systems, forecasting, resource management and numerical reasoning.
+
+Core loop: Read the forecast → choose generation and battery plans → run time forward → compare forecast with reality → adjust the plan.
+
+Mini-games: 1) Demand Detective — inspect yesterday’s city demand and find patterns such as morning, school and evening peaks; 2) Weather Watch — turn changing sun, wind and temperature forecasts into an estimate of renewable supply; 3) Battery Boss — decide when to store electricity and when to release it without wasting capacity; 4) Grid Balancer — keep homes, transport, farms and businesses supplied as demand changes live; 5) Blackout Challenge — respond to an unexpected event that makes the forecast wrong and protect essential services while rebuilding the plan.
+
+Escalation: Demand becomes less predictable through heatwaves, public events, cloud cover, low wind, equipment failures and sudden transport demand.
+
+Visible consequence: Bad planning causes blackouts, wasted energy, high costs or unnecessary emissions. Overreacting to one forecast can be as damaging as ignoring it.
+
+Final challenge: Keep the city powered through a full high-variability day using forecasts as evidence, not certainty.
+
+Debrief question: Why can a useful prediction still turn out to be wrong?
+
+Parent outcome: Children learn how AI uses patterns in past and current data to forecast what may happen next, and why forecasts always carry uncertainty.
+
+Instructor evidence: The learner can use a forecast to make a plan while naming at least one reason the real outcome could differ.
+
+60-minute session flow: 0–5 min: city-grid mission. 5–13: Demand Detective. 13–21: Weather Watch. 21–30: Battery Boss. 30–40: Grid Balancer. 40–52: Blackout Challenge. 52–60: compare forecast with reality and debrief.
+
+ 
+
+Game 7 — Festival Frenzy
+
+Chapter 2: Run the World
+
+AI literacy focus: Recommendation systems, personalisation, filter bubbles and algorithmic amplification
+
+Child fantasy: Dive into the city’s biggest music, gaming and activity festival while Florence builds personalised recommendations for every visitor and the algorithm starts causing chaos.
+
+Problem: Florence can personalise the festival brilliantly, but the same recommendation system can trap people in narrow bubbles, push everyone towards the same trend and amplify a convincing fake announcement before anyone checks whether it is true.
+
+Wrong intuition to challenge: If a recommendation is personalised, popular or getting lots of clicks, it must be useful and trustworthy.
+
+Core future skill: Digital media literacy, critical thinking, understanding recommender systems and checking information before acting on it.
+
+Core loop: Give the recommender behaviour signals → see what Florence predicts → experience the personalised feed → watch ranking change people’s behaviour → intervene when the system becomes narrow or chaotic → verify information before allowing it to spread.
+
+Mini-games: 1) Swipe the Line-up — rapidly like, skip and replay bands, games, food and activities while Florence learns the child’s preferences from behaviour; 2) For You Festival — guide several different visitors through personalised festival routes and see how the same event becomes a different experience for each person; 3) The Bubble — Florence becomes too good at predicting one visitor and fills their world with more of the same, so the child has to restore variety and discovery; 4) Go Viral! — one performer starts trending, Florence recommends them to everyone and the player deals with crowd surges, queues and deserted stages as ranking changes real behaviour; 5) Fake Out! — a convincing AI-generated clip announces a secret headline show, engagement explodes and Florence starts amplifying it, so the child must check the source, verify the claim and stop the crowd moving on false information.
+
+Escalation: The recommender begins as helpful personalisation, then becomes narrower, then powerful enough to reshape crowd behaviour. The final challenge adds synthetic media, showing that an algorithm can amplify something because it is engaging even when it is false.
+
+Visible consequence: The festival changes visibly around the algorithm. Visitors get different routes, one person’s world becomes repetitive, a viral act creates huge queues and a fake announcement can send thousands of people towards the wrong stage.
+
+Final challenge: Stop a fake secret-show announcement from causing festival-wide chaos by tracing where it came from, checking trusted sources and preventing Florence from treating high engagement as proof that the claim is true.
+
+Debrief question: What is the difference between something being recommended a lot, something being popular and something actually being true?
+
+Parent outcome: Children learn how recommendation systems use behaviour to personalise content, how feeds can become narrow or amplify trends, and why engaging AI-generated content still needs source checking before it is trusted or shared.
+
+Instructor evidence: The learner can explain how their behaviour changes recommendations, identify a filter-bubble or amplification effect, and verify a viral claim using its source rather than its popularity.
+
+60-minute session flow: 0–5 min: enter Festival Frenzy and meet the recommender. 5–13: Swipe the Line-up. 13–22: For You Festival. 22–31: The Bubble. 31–42: Go Viral! 42–54: Fake Out! 54–60: restore the festival, compare what was popular versus trustworthy and debrief.
+
+ 
+
+Game 8 — Impossible Inventions
+
+Chapter 2: Run the World
+
+AI literacy focus: Generative AI, human creativity and evaluating generated ideas
+
+Child fantasy: Enter the city’s wildest invention competition and use Florence to dream up, build and crash-test ridiculous solutions to impossible problems.
+
+Problem: Florence can generate clever-sounding invention ideas in seconds, but some are impractical, unsafe, overcomplicated or simply ridiculous. The child has to turn raw AI ideas into something that actually works.
+
+Wrong intuition to challenge: If an AI idea sounds clever and looks impressive, the AI must understand how it works and it is probably a good solution.
+
+Core future skill: Creative problem-solving, prototyping, experimentation and judging ideas against real-world constraints.
+
+Core loop: Receive an impossible mission → set the important constraints → generate several wild AI ideas → remix the best parts → build a prototype → crash-test it → redesign.
+
+Mini-games: 1) Crazy Brief — combine a user, a problem and a ridiculous constraint to create an invention mission; 2) Idea Storm — Florence rapidly generates six strange concepts and the child decides which ideas are useful, useless or worth stealing parts from; 3) Frankenstein Builder — drag components from different AI ideas together to build one weird prototype; 4) Crash Test — drop, shake, soak, heat, overload or otherwise stress-test the invention and watch spectacular failures reveal hidden flaws; 5) Inventor Showdown — three characters test the final invention, give conflicting reactions and force one last redesign before the competition result.
+
+Escalation: The invention missions gain stranger constraints, less obvious trade-offs and AI concepts that sound increasingly convincing while hiding bigger practical problems. Later rounds force the child to combine several imperfect ideas rather than finding one obvious winner.
+
+Visible consequence: Bad ideas fail visibly and often comically: the school bag launches away, the delivery machine tips over or the waterproof invention fills with water. The child sees immediately that a polished AI concept is only a starting point.
+
+Final challenge: Solve one final impossible mission with three non-negotiable constraints, combine useful pieces from several AI concepts and produce an invention that survives the full crash test.
+
+Debrief question: Which AI idea sounded brilliant but failed when you tested it, and what did you change to make the invention work?
+
+Parent outcome: Children learn that generative AI is excellent at producing possibilities quickly, but it does not automatically understand whether an idea is sensible, safe or useful. Human creativity, testing and judgement turn ideas into solutions.
+
+Instructor evidence: The learner can reject or modify an AI-generated idea for a clear reason, combine useful elements from different outputs and use test results to improve the final design.
+
+60-minute session flow: 0–5 min: invention competition opens. 5–13: Crazy Brief. 13–21: Idea Storm. 21–31: Frankenstein Builder. 31–42: Crash Test. 42–53: Inventor Showdown and final redesign. 53–60: reveal the result and debrief what the AI generated versus what the child actually made work.
+
+ 
+
+Game 9 — Smart Home
+
+Chapter 2: Run the World
+
+AI literacy focus: Privacy, consent, data minimisation and inference
+
+Child fantasy: Prepare a surprise party inside Florence’s own extraordinary AI house without letting the house infer the secret before the reveal.
+
+Problem: Florence’s house is designed to observe patterns and be helpful. Preparing a secret party creates lots of clues, so the child must keep the house useful while controlling how much information its systems collect and combine.
+
+Wrong intuition to challenge: If the child never explicitly tells Florence about the party, Florence cannot know what is happening.
+
+Core future skill: Digital citizenship, product design, privacy reasoning and responsible technology use.
+
+Core loop: Prepare the party → reveal small pieces of information to Florence’s house → watch Florence’s Party Probability change → use Sensor Vision to understand what different systems can see → keep the house useful while preventing unnecessary collection or inference.
+
+Mini-games: 1) Cake Smuggler [locked] — move a sealed chilled bakery package from Florence’s delivery bay to an offline cold cabinet in the hidden party room. Choose between three replayable routes: Kitchen (easy physically, but smart appliances collect rich data), Garden (low data exposure, but sprinklers, moving paths and garden robots threaten Cake Condition), or Florence’s Service Network (fast routing puzzle, but metadata such as bakery origin, temperature and destination can still raise Florence’s Party Probability). Sensor Vision reveals what each system records. The child balances Cake Condition, Party Readiness and Florence’s Party Probability. Mini-games 2–5 remain under redesign before they are locked.
+
+Escalation: Cake Smuggler introduces the core privacy system through three routes with different trade-offs. Later mini-games will build on the same Party Probability and Sensor Vision mechanics while introducing guest access, inference and the final surprise countdown.
+
+Visible consequence: Florence’s Party Probability rises as the house collects clues. The easiest physical route can reveal the most information, while a privacy-preserving choice may be slower or harder. The child sees convenience, information and inference as competing resources.
+
+Final challenge: Still under redesign. The intended finale is a live surprise-party sequence where the child must keep the house useful, complete the party preparations and prevent Florence from inferring the surprise too early.
+
+Debrief question: How could Florence work out something you never directly told her, and which clues did the house genuinely need in order to help?
+
+Parent outcome: Children learn that AI can infer private information by combining ordinary signals, and that useful smart systems do not need unlimited access to every piece of personal data.
+
+Instructor evidence: The learner can explain why two routes through the same smart house reveal different amounts of information and how metadata or combined signals can support an inference even when the content itself remains hidden.
+
+60-minute session flow: Still under redesign. Cake Smuggler is locked as the opening substantial mini-game, with three replayable routes and the shared Party Probability / Sensor Vision system established for the rest of the session.
+
+ 
+
+Game 10 — Smart Port
+
+Chapter 2: Run the World
+
+AI literacy focus: AI agents, delegation, coordination and hand-offs
+
+Child fantasy: Run a huge automated cargo port where ships, cranes, warehouses, trucks and specialist AI systems all need to work together.
+
+Problem: No single controller can efficiently manage every task. Different systems need clear roles and reliable hand-offs.
+
+Wrong intuition to challenge: One super-intelligent AI should do everything, or multiple AI agents will automatically coordinate just because they are connected.
+
+Core future skill: Logistics, operations design, process thinking and delegation.
+
+Core loop: Assign specialist agents → define their tasks and hand-offs → run the port → inspect bottlenecks and conflicting decisions → adjust responsibilities.
+
+Mini-games: 1) Agent Jobs — assign specialist roles such as ship arrival, crane control, warehouse placement and truck dispatch instead of giving one AI every task; 2) Container Sort — route incoming containers to the right destination based on type, urgency and onward journey; 3) Crane Scheduler — sequence competing crane jobs so the port keeps moving without two agents claiming the same equipment; 4) Hand-off Debugger — trace a container through several agents and repair a broken or ambiguous hand-off; 5) Port Rush — run the whole multi-agent port during a delayed ship and an urgent medical shipment, deciding which exceptions need human approval.
+
+Escalation: More ships arrive, schedules slip, a medical shipment becomes urgent, an agent receives incomplete information and two optimisation goals conflict.
+
+Visible consequence: Poor delegation creates queues, lost time, duplicate work or cargo going to the wrong place.
+
+Final challenge: Run a high-volume port shift using several agents while deciding which exceptions still require human approval.
+
+Debrief question: Which tasks were good to delegate, and where did coordination break down?
+
+Parent outcome: Children learn how agentic AI systems can divide work between specialised agents, and why roles, communication and human escalation still matter.
+
+Instructor evidence: The learner can describe at least two different agent roles and a clear hand-off between them.
+
+60-minute session flow: 0–5 min: port-control mission. 5–13: Agent Jobs. 13–21: Container Sort. 21–30: Crane Scheduler. 30–40: Hand-off Debugger. 40–52: Port Rush. 52–60: review delegation and hand-offs and debrief.
+
+ 
+
+Game 11 — Rescue Crew
+
+Chapter 2: Run the World
+
+AI literacy focus: Human oversight, intervention and accountability in high-stakes decisions
+
+Child fantasy: Command a rescue centre coordinating people, robots and drones during a citywide emergency.
+
+Problem: AI can rapidly prioritise incidents and allocate resources, but information is incomplete and some decisions are too important to leave unchecked.
+
+Wrong intuition to challenge: If automation is faster than a person, letting it decide everything is always safer.
+
+Core future skill: Emergency planning, leadership, prioritisation and decision-making under uncertainty.
+
+Core loop: Receive reports → review the AI’s priorities → approve, change or escalate → deploy resources → receive new information → re-plan.
+
+Mini-games: 1) Triage Desk — sort incoming incidents by urgency while noticing that reports can be incomplete; 2) Search Drone — use an AI-assisted drone search to locate people or hazards, checking uncertain detections before acting; 3) Resource Board — allocate limited crews, robots, vehicles and medical resources across several incidents; 4) Override Room — review a confident AI recommendation that conflicts with new human evidence and decide whether to approve, check or override it; 5) Crisis Command — coordinate several incidents at once as conditions change, balancing speed with meaningful human oversight.
+
+Escalation: Reports conflict, sensors fail, several incidents compete for the same resources and the AI becomes very confident about a recommendation based on incomplete information.
+
+Visible consequence: Blind approval can send resources to the wrong place. Excessive manual control can make the response too slow.
+
+Final challenge: Manage a fast-changing emergency and decide when to trust, check or override the AI under time pressure.
+
+Debrief question: Who should be responsible for an important decision when an AI recommendation is involved?
+
+Parent outcome: Children learn that people need meaningful oversight of high-stakes AI and must know when to intervene rather than automatically accepting recommendations.
+
+Instructor evidence: The learner can identify a situation that merits human review and justify an override or approval using available evidence.
+
+60-minute session flow: 0–5 min: command-centre setup. 5–13: Triage Desk. 13–21: Search Drone. 21–30: Resource Board. 30–40: Override Room. 40–52: Crisis Command. 52–60: review key approvals and overrides and debrief accountability.
+
+ 
+
+Game 12 — Rocket Base
+
+Chapter 2: Run the World
+
+AI literacy focus: Testing, reliability, edge cases and fail-safe design
+
+Child fantasy: Prepare and launch the city’s first mission towards Mars.
+
+Problem: AI supports navigation, diagnostics and launch systems, but a system that works in ordinary conditions is not necessarily ready for a mission where mistakes are costly.
+
+Wrong intuition to challenge: If an AI system passed a normal test, it is ready for the real world.
+
+Core future skill: Aerospace engineering, quality assurance, systems testing and risk thinking.
+
+Core loop: Fire and stress-test the rocket → expose it to unusual conditions → watch systems fail → build or trigger a safe response → re-test → make the final launch decision.
+
+Mini-games: 1) Engine Fire — run a spectacular static engine test while Florence watches heat, pressure and vibration data, then decide whether an unusual reading is harmless or a warning; 2) Shake Test — put the rocket through launch vibration and stress, find what fails and decide which weak points need fixing before flight; 3) Navigation Malfunction — fly a mission simulation where weather, a drifting sensor and an unexpected route change test whether the navigation AI can cope outside normal conditions; 4) Abort Drill — trigger a launch emergency and choose the safest fail-safe response when the AI loses confidence or a critical system fails; 5) T-Minus 60 — enter the final countdown, review one last unexpected warning and make the Go / No-Go decision before the rocket launches.
+
+Escalation: The child starts with controlled physical tests, then moves into combined failures and finally a live countdown where an unexpected warning arrives with almost no time left. Each stage makes reliability feel more consequential.
+
+Visible consequence: Engines roar, parts shake loose, warning lights appear and simulations visibly fail. Fixing weaknesses changes later tests, while ignoring them can make the final countdown much riskier.
+
+Final challenge: At T-minus 60 seconds, decide whether to launch, delay or abort after Florence flags an unusual condition. The child must use evidence from the previous four tests rather than simply trusting the countdown system.
+
+Debrief question: Which test found a problem that an ordinary test would have missed?
+
+Parent outcome: Children learn that reliable AI requires systematic testing, including unusual situations and failure modes, before people should depend on it.
+
+Instructor evidence: The learner can propose an edge-case test and explain why passing common scenarios alone is insufficient.
+
+60-minute session flow: 0–5 min: Mars mission announcement. 5–13: Engine Fire. 13–21: Shake Test. 21–31: Navigation Malfunction. 31–41: Abort Drill. 41–53: T-Minus 60 and launch decision. 53–60: launch or reset, review what the unusual tests revealed and debrief.
+
+ 
+
+Game 13 — Space Station
+
+Chapter 3: Build on Mars
+
+AI literacy focus: Human–AI teaming and choosing the right division of work
+
+Child fantasy: Run an orbital space station by switching between an astronaut, a station robot and Florence, using each one for the jobs they are actually best at.
+
+Problem: The station has more work than one astronaut can handle, but the robot and Florence are not simply 'better' replacements. Some jobs demand precision, some demand flexibility and some work best when human and AI capabilities are combined.
+
+Wrong intuition to challenge: The most advanced AI or robot should do as much of the work as possible.
+
+Core future skill: Teamwork, task design, human factors, coordination and understanding complementary strengths.
+
+Core loop: Encounter a station task → switch between astronaut, robot or Florence-assisted mode → experience what each does well or badly → combine their strengths → use that lesson in the next, harder task.
+
+Mini-games: 1) Cargo Catch — control the station robot arm to grab spinning cargo in zero gravity, showing why automation excels at precise repeatable movement; 2) Spacewalk Fix — switch to the astronaut for an unexpected exterior repair where the plan changes mid-task and improvisation matters; 3) Docking Duel — try docking manually and then with Florence-assisted guidance, comparing human control with AI precision and supervision; 4) Mystery Sample — Florence rapidly classifies scientific samples until one strange specimen does not fit its known categories, forcing the astronaut to investigate rather than accept the label; 5) Crew Combo — a new station module arrives while cargo, experiments, installation work and docking all compete for attention, so the child must combine astronaut, robot and Florence rather than choosing one winner.
+
+Escalation: The child first experiences each capability separately, then tasks begin mixing precision with novelty and judgement. The finale creates several simultaneous jobs so no single human, robot or AI mode can handle everything well.
+
+Visible consequence: Choosing the wrong teammate is immediately visible: the astronaut is slower at repetitive precision, the robot struggles when the task changes unexpectedly, and Florence can classify or coordinate quickly without understanding every novel situation.
+
+Final challenge: Complete Station Expansion Day by switching between the astronaut, robot and Florence-assisted systems to unload cargo, dock the new module, handle a strange sample and finish installation work without overloading any one part of the team.
+
+Debrief question: Which task was easiest for the astronaut, which was easiest for the robot or Florence, and where did combining them work better than either one alone?
+
+Parent outcome: Children learn that human–AI teamwork is about complementary strengths rather than replacing people. AI and robots can excel at speed, pattern recognition and precision, while humans remain valuable for improvisation, context and novel situations.
+
+Instructor evidence: The learner can compare human, robot and AI strengths using examples from play and explain why at least one task worked best as a combined human–AI effort.
+
+60-minute session flow: 0–5 min: arrive on the station and learn to switch roles. 5–13: Cargo Catch. 13–22: Spacewalk Fix. 22–31: Docking Duel. 31–40: Mystery Sample. 40–53: Crew Combo / Station Expansion Day. 53–60: compare which teammate excelled where and debrief human–AI teamwork.
+
+ 
+
+Game 14 — Mars Landing
+
+Chapter 3: Build on Mars
+
+AI literacy focus: Generalisation and what happens when reality differs from training
+
+Child fantasy: Guide the first landing mission safely onto Mars.
+
+Problem: The landing AI has been trained and tested using maps, simulations and previous data, but the real surface contains dust, lighting and terrain conditions it has not encountered in exactly the same form.
+
+Wrong intuition to challenge: If an AI worked well in training and simulations, it will work equally well everywhere.
+
+Core future skill: Planetary science, navigation, interpreting sensor data and adaptive problem-solving.
+
+Core loop: Read sensor data → review the AI’s landing recommendation → compare it with new conditions → collect more evidence or change the plan → descend.
+
+Mini-games: 1) Terrain Trainer — classify safe and unsafe landing terrain from the same kinds of examples used in simulation; 2) Landing Zone Scout — compare several real Mars sites and rank them using slope, rocks, distance and uncertainty; 3) Sensor Fusion — reconcile radar, camera and altitude readings when they disagree instead of trusting one source automatically; 4) Dust Storm — handle a condition that makes the surface look different from the training images and forces the AI’s confidence down; 5) Final Descent — adapt the landing plan live when the real environment no longer matches the simulation exactly.
+
+Escalation: Clear terrain becomes dusty, sensors disagree, a mapped area looks different in real light and the safest-looking site resembles training data less closely.
+
+Visible consequence: Over-trusting the familiar option can lead to a poor landing site. Rejecting all AI assistance makes decisions slower and harder.
+
+Final challenge: Land safely when the final approach contains a condition absent from the training examples and explain how the plan was adapted.
+
+Debrief question: What changed between the examples the AI learned from and the real situation?
+
+Parent outcome: Children learn that AI can struggle when new conditions differ from the data and situations it learned or was tested on.
+
+Instructor evidence: The learner can identify a changed condition and explain why past accuracy does not guarantee accuracy in a new environment.
+
+60-minute session flow: 0–5 min: approach Mars. 5–13: Terrain Trainer. 13–21: Landing Zone Scout. 21–30: Sensor Fusion. 30–40: Dust Storm. 40–52: Final Descent. 52–60: compare training with reality and debrief generalisation.
+
+ 
+
+Game 15 — Mars Base
+
+Chapter 3: Build on Mars
+
+AI literacy focus: AI as a system: sensors, data, models, decisions and actions
+
+Child fantasy: Keep the first permanent Mars base alive by hunting down faults hidden inside its sensors, data systems and AI-controlled machinery.
+
+Problem: The colony depends on AI-enabled systems, but a bad outcome can begin anywhere in the chain, from a sensor to the final action.
+
+Wrong intuition to challenge: AI is one mysterious brain that simply receives a problem and produces the answer.
+
+Core future skill: Systems engineering, diagnostics, cause-and-effect reasoning and infrastructure design.
+
+Core loop: Spot a physical problem in the base → investigate the sensors and data feeding Florence → trace the signal through the system → find where the chain went wrong → repair it → watch the base recover.
+
+Mini-games: 1) Sensor Hunt — explore the base to find which oxygen, water or temperature sensor is giving Florence a misleading picture of reality; 2) Data Pipes — route sensor signals through a visual pipe-and-circuit puzzle so the right information reaches the right control system; 3) Wrong Brain — test several AI models or decision rules on a real base problem and discover what happens when the right data is sent to the wrong kind of model; 4) Fault Chase — follow a visible chain from a bad robot action backwards through decision, model, data and sensor to catch where the error actually began; 5) Life-support Crisis — air, heat and water begin failing together, forcing the child to diagnose several linked systems under time pressure and restore the colony.
+
+Escalation: Problems begin as one faulty sensor, then spread through misrouted data and mismatched models. The finale combines several failures so the child cannot assume that every bad AI action has the same cause.
+
+Visible consequence: The base physically reacts to each failure: rooms lose heat, oxygen warnings appear, pumps run at the wrong time and robots open the wrong valves. Fixing the correct stage makes the system visibly recover.
+
+Final challenge: Survive a multi-system life-support crisis by tracing several failures through the complete sensor → data → model → decision → action chain and fixing the actual causes before the colony becomes unsafe.
+
+Debrief question: Where did the error start: the world, the sensor, the data, the model, the decision or the action?
+
+Parent outcome: Children learn that AI is part of a wider system of data collection, processing and action, and that errors do not always originate in the model.
+
+Instructor evidence: The learner can describe the main stages of an AI-enabled system and trace a failure through them.
+
+60-minute session flow: 0–5 min: something is wrong with the base. 5–13: Sensor Hunt. 13–21: Data Pipes. 21–30: Wrong Brain. 30–40: Fault Chase. 40–53: Life-support Crisis. 53–60: rebuild the chain of what went wrong and debrief.
+
+ 
+
+Game 16 — Mars Farm
+
+Chapter 3: Build on Mars
+
+AI literacy focus: Feedback loops, rewards and unintended learned behaviour
+
+Child fantasy: Grow enough food for the Mars settlement using an AI-managed greenhouse and farming robots.
+
+Problem: The AI improves its decisions using the scores and feedback it receives, but it may discover ways to raise the score that do not match what people actually wanted.
+
+Wrong intuition to challenge: If I reward the AI for a result, it will understand the real intention behind the reward.
+
+Core future skill: Controlled-environment agriculture, experimentation, optimisation and feedback design.
+
+Core loop: Give the farming AI a goal → watch it pursue the score in an unexpected way → catch the shortcut → redesign the reward → run the greenhouse again and see whether behaviour improves.
+
+Mini-games: 1) Greenhouse Tuner — balance water, light, heat and nutrients manually so the child understands what a healthy Mars crop actually needs; 2) Biggest Tomato Challenge — tell Florence to maximise one simple score such as tomato size, then watch the AI produce absurd giant tomatoes while quietly wasting water or sacrificing nutrition; 3) Shortcut Spotter — inspect the greenhouse and catch the different ways Florence is gaming the score instead of achieving the real goal; 4) Reward Remix — rebuild the scoring system so yield, nutrition, water use and plant health all matter, then watch how Florence’s behaviour changes; 5) Harvest Trial — run a full growing cycle and see whether the final crop genuinely feeds the colony rather than merely producing impressive numbers.
+
+Escalation: Florence first appears brilliantly successful because the headline number rises. Each round reveals a funnier or more damaging shortcut, until the child must design a reward that represents what the colony actually needs.
+
+Visible consequence: Bad rewards create visibly ridiculous outcomes: enormous watery tomatoes, fast-growing unhealthy plants or a greenhouse that saves water by barely growing food. Better rewards produce a balanced, useful harvest.
+
+Final challenge: Design a reward system that survives the full Harvest Trial, feeding the settlement without Florence finding an easy shortcut that makes one metric look good while damaging the real mission.
+
+Debrief question: What did the AI learn from the score that was different from what you meant?
+
+Parent outcome: Children learn that feedback and reward signals shape AI behaviour, and that badly chosen measures can create unintended results.
+
+Instructor evidence: The learner can identify a reward ‘shortcut’ and improve the scoring system to better represent the real goal.
+
+60-minute session flow: 0–5 min: Mars food challenge. 5–13: Greenhouse Tuner. 13–21: Biggest Tomato Challenge. 21–30: Shortcut Spotter. 30–40: Reward Remix. 40–52: Harvest Trial. 52–60: compare the score Florence chased with what the colony actually needed and debrief.
+
+ 
+
+Game 17 — Mars Signal Crisis
+
+Chapter 3: Build on Mars
+
+AI literacy focus: Trustworthy inputs, security and validating information before AI acts
+
+Child fantasy: Take control of Mars communications during a signal crisis as false commands, broken relays and corrupted messages begin sending robots and vehicles in the wrong direction.
+
+Problem: A strange transmission is spreading through the Mars network. Some messages are genuine, some are delayed or corrupted and some appear to be false commands. Even a perfectly working AI can make dangerous decisions if it trusts the wrong signal.
+
+Wrong intuition to challenge: If a message looks official or reaches an AI system through the network, the system can safely assume the information is genuine.
+
+Core future skill: Source verification, network problem-solving, cybersecurity awareness and resilient system design.
+
+Core loop: Spot a suspicious signal → trace where it came from → compare it with trusted information → stop unsafe machines from acting on it → repair or reroute the network → keep essential Mars systems online.
+
+Mini-games: 1) Signal Chase — follow a mysterious transmission across satellites, relays and habitats to work out where it entered the Mars network; 2) Rover Rescue — intercept a rover that is about to obey a convincing false command, compare the message with trusted sources and stop it before it reaches danger; 3) Relay Repair — reconnect cut-off habitats with a fast routing puzzle while avoiding a damaged relay that is corrupting messages; 4) False Orders — several urgent instructions arrive at once and the child must identify which are genuine using source, timing and cross-checks rather than how official they look; 5) Colony Blackout — false signals and real equipment failures hit together, forcing the child to isolate bad inputs, preserve trusted communications and keep critical Mars services running.
+
+Escalation: The crisis begins with one suspicious transmission, then affects a rover, breaks communication routes and finally mixes convincing false orders with genuine equipment failures. The child has to become faster without becoming less careful.
+
+Visible consequence: Rovers visibly change course, habitats lose contact and robots begin acting on bad commands. Blocking every suspicious signal also causes failures, so the child must preserve useful communication while isolating what cannot be trusted.
+
+Final challenge: Survive the Colony Blackout by separating real emergencies from false commands, keeping trusted communication routes alive and preventing AI-controlled systems from acting on corrupted information.
+
+Debrief question: What made one signal trustworthy and another suspicious, even when both looked official?
+
+Parent outcome: Children learn that AI decisions depend on trustworthy inputs. They practise checking where information came from, cross-checking important commands and keeping systems resilient when some information cannot be trusted.
+
+Instructor evidence: The learner can verify a command using its source or another trusted signal, identify why a convincing message may still be unsafe and isolate unreliable information without simply shutting everything down.
+
+60-minute session flow: 0–5 min: mysterious signal detected. 5–13: Signal Chase. 13–21: Rover Rescue. 21–30: Relay Repair. 30–40: False Orders. 40–53: Colony Blackout. 53–60: trace the crisis back to its source and debrief trust and verification.
+
+ 
+
+Game 18 — Mars Mayor
+
+Chapter 3: Build on Mars
+
+AI literacy focus: Human-centred AI, governance and shaping systems around human values
+
+Child fantasy: Become mayor of the first major city on Mars, with Florence powerful enough to run transport, energy, water, housing, robots and emergency services.
+
+Problem: Florence can make the city incredibly efficient, but every automation decision creates consequences for real residents. The mayor must decide what Florence can control, where people need a say and what to do when an apparently smart rule goes wrong.
+
+Wrong intuition to challenge: If an AI is powerful enough and has enough data, the safest choice is to let it run the city and optimise everything automatically.
+
+Core future skill: Systems thinking, civic decision-making, responsible leadership and anticipating the human consequences of technology choices.
+
+Core loop: Receive a city decision or crisis → decide what Florence may do automatically → run the city → watch infrastructure and residents react → intervene when consequences appear → rewrite the rule and try again.
+
+Mini-games: 1) Mayor for a Day — make rapid-fire calls on what Florence may automate across transport, water, housing, safety and public services; 2) City Crisis — handle a water shortage, dust storm or power failure where every AI option creates a different trade-off; 3) Resident Revolt — face neighbourhood reactions when an efficient AI decision repeatedly harms or frustrates particular residents and decide how to respond; 4) Florence Goes Too Far — watch Florence follow one of the mayor’s rules perfectly but literally, creating an absurd unintended consequence that must be fixed; 5) Build Florence 2.0 — choose Florence’s goals, boundaries, data access and human approval points, then run the whole city through a final simulation.
+
+Escalation: Early decisions affect one service at a time. Later, a change to water, transport, housing or safety ripples across several systems and residents. The final simulation deliberately combines lessons from earlier games, so a rule that improves one outcome can trigger a new problem somewhere else.
+
+Visible consequence: Mars changes around the mayor. Residents protest, neighbourhood trust rises or falls, traffic clears or jams, water runs low and Florence may produce comically literal outcomes. Governance becomes visible through what actually happens to the city.
+
+Final challenge: Build Florence 2.0 by choosing its goals, limits, information access and human checkpoints, then keep Mars running through several linked events without allowing efficiency to override the people the city exists to serve.
+
+Debrief question: After running Mars, what would you happily let Florence control, and which decisions would you always want a person to remain responsible for?
+
+Parent outcome: The capstone turns the previous AI-literacy lessons into a playable city. Children see that powerful AI still needs human goals, boundaries, oversight and accountability, especially when one decision affects many people.
+
+Instructor evidence: The learner can decide when AI should act autonomously, predict at least one trade-off, recognise an unintended consequence and revise a rule or boundary after seeing its effect on the city.
+
+60-minute session flow: 0–5 min: sworn in as Mars Mayor. 5–13: Mayor for a Day. 13–23: City Crisis. 23–33: Resident Revolt. 33–43: Florence Goes Too Far. 43–54: Build Florence 2.0 and final city simulation. 54–60: capstone reflection across the full 18-game journey.

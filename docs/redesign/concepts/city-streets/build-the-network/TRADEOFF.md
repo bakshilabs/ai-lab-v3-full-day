@@ -1,0 +1,8 @@
+# The trade-off in "Build the Bus Network"
+
+Every stop adds time for everyone aboard. The bell rings at 08:45, and no route gets all twelve people there on time.
+
+- **The short route** stops at the river homes, shops, clock tower and work district, and ends at 08:40. Ten people are on time, and the two at the far homes are left at home.
+- **The route to the far homes** adds the long road before the work stop. It ends at 08:55. Seven are on time (school four, shops two, park one), five are late (work two, the nurse, the two from the far homes), and nobody is left at home.
+
+The time shows as figures on the wall clock, and the people stand on the rail in three groups. The child compares both mornings and chooses; Florence does not say which is better.

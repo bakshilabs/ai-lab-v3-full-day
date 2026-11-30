@@ -2,6 +2,15 @@
 
 Each build carries a version, the commit it was built from and the date. They show at the foot of the game's menu. Feedback should quote them. The version number is in `games/ecotown/package.json`.
 
+## City Streets, the second game (30 November 2026; built, not yet live)
+
+City Streets is the second game on the start page. It is the six playable parts of the redesign joined into one game of seven steps: the district opens, Traffic Detective, Build the Bus Network, Redesign the Street, the Shuttle Test, Morning Rush with the concert, and the district's own goals.
+
+- **Where it is.** The game is `docs/redesign/concepts/city-streets/game/`, and each part stays in its own folder beside it. `games/ecotown/build.mjs` copies the files that play (31 files) to `eco-town/concepts/city-streets/`, so they use the same kit and the same rules of the site as Eco Town. The start page's card for part 2 opens `eco-town/concepts/city-streets/game/index.html`.
+- **The order of parts on the start page** is now Eco Town, City Streets, drones, robots, the film studio and the power control room. The last four still show "Coming soon". City Streets keeps the id `roads`.
+- **Words.** Every word in the game is a design agent's placeholder, and each screen says so. The words on the start page card were written by Claude as a placeholder.
+- **Known issues.** The City Streets card never shows a tick when the game is finished, because the game does not yet tell the start page. The start page's opening sentence and the welcome film still describe the old order of parts. There is no background music in City Streets. Going back to the start screen in the middle of a part loses the child's place in that part.
+
 ## Club leaders sign in with their email address to test the game (25 November 2026)
 
 The owner asked for a sign-in for club leaders who want to test the game: the leader types their email address, receives a six-digit code by email, and types it in to finish signing in. The owner chose Cloudflare Access to send the codes, so the sign-in page and the email come from Cloudflare, cost nothing and need no domain of our own. Anyone with an email address may sign in.

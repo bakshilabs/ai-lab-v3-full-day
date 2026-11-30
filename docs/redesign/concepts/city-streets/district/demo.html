@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>City Streets: the shared district</title>
+<!-- A test page for the shared district. It shows the town only: no people, no traffic and no activity.
+     demo.html?better=0 to ?better=1 moves the look from car town to the improved district. ?view=high or ?view=street chooses the camera.
+     ?night=1 shows the town at night, ?time=8:10 sets the clock tower, ?stops=0 hides the markers of the possible bus stops, and ?street=0 leaves the wide stretch of Cross Street bare. -->
+<link rel="stylesheet" href="../../../ui/tokens.css">
+<link rel="stylesheet" href="../../level-kit/kit.css">
+<style>
+  /* This page shows a picture only, so the band and the pills of the kit's page are put out of sight. The kit itself is not changed. */
+  .band, .top, .first, .over, .fps { display: none !important; }
+</style>
+</head>
+<body>
+<script type="module" src="demo.js"></script>
+</body>
+</html>

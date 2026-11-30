@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>City Streets, Morning Rush: posed pictures for the wireframes</title>
+<!-- Posed still pictures only, one for each wireframe screen: scenes.html?s=1 to ?s=7. This is not a playable part. Every word on a picture is a placeholder. -->
+<link rel="stylesheet" href="../../../ui/tokens.css">
+<link rel="stylesheet" href="../../level-kit/kit.css">
+<style>
+  .band, .chip, .step, .fps { display: none !important; }
+  .top { justify-content: flex-end; }
+  #ov { position: absolute; inset: 0; z-index: 4; pointer-events: none; font-family: var(--ui-body); color: var(--ui-ink); }
+  #ov .dim { position: absolute; inset: 0; background: rgba(31, 42, 68, 0.38); }
+  .board { position: absolute; left: 150px; top: 84px; width: 700px; padding: 16px 20px 18px; background: var(--ui-paper); border: 4px solid var(--ui-ink); border-radius: 18px; box-shadow: 0 8px 0 var(--ui-ink); }
+  .board h2 { margin: 0 0 10px; font: 800 26px/1.1 var(--ui-display); }
+  .orow { display: grid; grid-template-columns: 190px 1fr 74px; gap: 10px; align-items: center; padding: 9px 8px; border-top: 3px solid var(--ui-shade, #d8cdb8); }
+  .orow b { font: 800 20px/1.1 var(--ui-display); } .orow small { display: block; margin-top: 3px; font: 700 15px/1.1 var(--ui-body); }
+  .ten { display: flex; gap: 3px; } .ten svg { width: 26px; height: 44px; }
+  .bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: 290px; } .bar i { height: 26px; border: 3px solid var(--ui-ink); border-radius: 6px; background: #fff; font: 800 14px/20px var(--ui-body); font-style: normal; text-align: center; } .bar i.on { background: repeating-linear-gradient(45deg, #8d93a1 0 6px, #a9aebb 6px 12px); color: #fff; }
+  .slot { width: 64px; height: 64px; display: grid; place-items: center; border: 3px dashed var(--ui-ink-soft); border-radius: 14px; } .slot.now { border: 4px solid var(--ui-ink); background: var(--ui-sun); box-shadow: 0 0 0 6px rgba(255, 210, 87, 0.55); } .slot svg { width: 52px; height: 52px; }
+  .stamps { position: absolute; right: 150px; top: 150px; width: 210px; padding: 14px 14px 16px; background: var(--ui-paper); border: 4px solid var(--ui-ink); border-radius: 18px; box-shadow: 0 8px 0 var(--ui-ink); display: grid; gap: 12px; justify-items: center; text-align: center; font: 800 17px/1.15 var(--ui-display); }
+  .stamps svg { width: 84px; height: 84px; } .stamps h3 { margin: 0; font: 800 19px/1 var(--ui-display); }
+  .mouse { position: absolute; width: 40px; height: 48px; }
+  .photo { position: absolute; left: 18px; bottom: 18px; padding: 8px 8px 6px; background: var(--ui-paper); border: 4px solid var(--ui-ink); border-radius: 12px; box-shadow: 0 6px 0 var(--ui-ink); transform: rotate(-2deg); font: 800 18px/1.2 var(--ui-display); text-align: center; }
+  .photo img { display: block; width: 372px; height: 209px; border: 2px solid var(--ui-ink); border-radius: 4px; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<script type="module" src="scenes.js"></script>
+</body>
+</html>
