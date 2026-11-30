@@ -78,9 +78,9 @@ const seat = (b, back = 2.5, up = 2.4, side = 0) => { const v = new THREE.Vector
 // ---- the district ------------------------------------------------------------------------------------------------------------------------
 const ROAD = CT ? '#6a6a6e' : '#5d6372', LINE = '#f3f1ea', PAVE = tileMat('pave', CT ? '#d2ccbd' : '#e4dccb'), GRASS = tileMat('grass', CT ? '#a3a67c' : '#7fcb5c'), AUT = CT ? ['#a68a4a', '#8c9a5a', '#9a8f5e', '#93a060', '#b0935a'] : ['#e9a13a', '#5cc04a', '#6dbb4f', '#c8b53a', '#47a83f'];
 // a tall plain block with rows of small windows, drawn from one small picture that repeats
-const BM = {}; function blockMat(wall, win) { const k = wall + win; if (BM[k]) return BM[k]; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.fillStyle = wall; x.fillRect(0, 0, 64, 64); x.fillStyle = win; x.fillRect(19, 14, 26, 34); const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.colorSpace = THREE.SRGBColorSpace; return (BM[k] = new THREE.MeshLambertMaterial({ map: tx })); }
+const BM = {}; function blockMat(wall, win) { const k = wall + win; if (BM[k]) return BM[k]; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.fillStyle = wall; x.fillRect(0, 0, 64, 64); x.fillStyle = win; x.fillRect(21, 16, 22, 30); const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.colorSpace = THREE.SRGBColorSpace; return (BM[k] = new THREE.MeshLambertMaterial({ map: tx })); }
 const DULL = ['#9a917f', '#aaa08b', '#8d8676', '#b3a994', '#a39a88'], FRESH = ['#f6e3c0', '#f3c9ae', '#cfe6d4', '#d6e2f4', '#f7efd9', '#f1d0d8'];
-function tall(x, z, w, d, y, h, i, front) { const wall = CT ? DULL[i % 5] : FRESH[i % 6]; texBox(g, x, z, w, d, y, h, blockMat(wall, CT ? '#6f8fc0' : '#a9d8f2'), 2.6, 3); B(g, x, z, w + 0.3, d + 0.3, y + h, 0.5, CT ? '#8a8272' : '#fff6e2');
+function tall(x, z, w, d, y, h, i, front) { const wall = CT ? DULL[i % 5] : FRESH[i % 6]; texBox(g, x, z, w, d, y, h, blockMat(wall, CT ? '#6f8fc0' : '#a9d8f2'), 2.1, 2.7); B(g, x, z, w + 0.3, d + 0.3, y + h, 0.5, CT ? '#8a8272' : '#fff6e2');
   if (!CT) { B(g, x, z, w - 1, d - 1, y + h + 0.5, 0.35, '#5cc04a', { tex: 'grass' }); tree(g, x - w * 0.22, y + h + 0.8, z, 1.5, '#47a83f'); tree(g, x + w * 0.2, y + h + 0.8, z + 0.6, 1.2, '#e9a13a'); if (front) B(g, x + w * 0.3, z + front * (d / 2 + 0.1), 1.1, 0.25, y + 1, h - 2, '#4fb244', { tex: 'leaf' }); } }
 const atree = (x, z, k = 1, i = 0) => tree(g, x, 0, z, k, AUT[(i + Math.floor(Math.abs(x * 3 + z))) % 5]);
 function ground() {
@@ -142,7 +142,7 @@ function district() {
   if (!CT) for (let i = 0; i < 9; i++) for (const sd of [-1, 1]) atree(1 + (i % 2) * 0.6, sd * (13 + i * 4.3), 1.5, i);
   // tall blocks further back, so that the district is the same close-built place in every picture
   for (const sd of [-1, 1]) for (let i = 0; i < 8; i++) { const x = 13 + i * 10.5; if (x > 88 || (sd > 0 && x > 52)) continue; tall(x, sd * (41.5 + (i % 2) * 2.5), 9, 9, 0, 20 + (i * 5 % 4) * 4, i + 1, -sd); }
-  for (const [x, z, i] of [[36.5, -17.5, 0], [36.5, 17.5, 3], [84, 24, 2]]) if (CT || i < 2) tall(x, z, 6, 6, 0, 22 + i * 2, i + 2, 0);
+  for (const [x, z, i] of [[36.5, 18.5, 3]]) tall(x, z, 6, 6, 0, 24, i + 2, 0);
   // more plain blocks far to the east, so that Cross Street does not end in nothing
   for (let i = 0; i < 6; i++) tall(116 + (i % 3) * 9, (i < 3 ? -1 : 1) * (12 + (i % 2) * 3), 7, 8, 0, 14 + (i * 5 % 7) * 2, i, 0);
   bridge(); ecoTown();
@@ -166,7 +166,7 @@ function ecoTown() { B(g, -70, 0, 60, 9, 0, 0.05, '#8a8f9c', NOSH); B(g, -84, -3
 // a big yellow marker that floats over a place and faces the camera; big is the one the mouse is on
 function marker(x, y, z, name, big = false) { const d = Math.hypot(x - s.eye[0], z - s.eye[2]), k = d * (big ? 0.05 : 0.036), p = group(g, x, y, z), q = group(p, 0, 0, 0); q.rotation.z = PI / 4;
   blk(q, 0, 0, 1.36, 0.1, -0.68, 1.36, INK, { shadow: false, mat: GL(INK) }); blk(q, 0, 0.06, 1, 0.12, -0.5, 1, YEL, { shadow: false, mat: GL(YEL) }); blk(p, 0, 0, 0.12, 0.12, -2.2, 1.2, INK, { shadow: false, mat: GL(INK) });
-  p.scale.setScalar(k); p.lookAt(s.eye[0], y, s.eye[2]); glowMarks(p); p.traverse((m) => { if (m.material) { m.material = m.material.clone(); m.material.depthTest = false; m.renderOrder = 20 + (m.material.color.getHex() === 0x1f2a44 ? 0 : 1); } }); plate(s, name, [x, y + k * 1.25, z], big ? 'on' : ''); return p; }
+  p.scale.setScalar(k); p.lookAt(s.eye[0], y, s.eye[2]); glowMarks(p); p.traverse((m) => { if (m.material) { m.material = m.material.clone(); m.material.depthTest = false; m.material.fog = false; m.renderOrder = 20 + (m.material.color.getHex() === 0x1f2a44 ? 0 : 1); } }); plate(s, name, [x, y + k * 1.25, z], big ? 'on' : ''); return p; }
 // The signal box: a tall cabinet with the word "Goal" and one large yellow frame. It is turned to face the camera. inside: the id of the card in the frame
 function signalBox(x, z, inside, rack) { const p = group(g, x, 0.12, z); p.scale.setScalar(1.25); p.rotation.y = Math.atan2(s.eye[0] - x, s.eye[2] - z);
   B(p, 0, 0, 6, 2.4, 0, 0.5, '#8d95a8'); B(p, 0, 0, 5.4, 1.7, 0.5, 5.9, '#2b3a55'); B(p, 0, 0, 5.8, 1.9, 6.4, 0.3, '#16a3a3'); B(p, 0, 0, 0.3, 0.3, 6.7, 1, '#3a4258'); blk(p, 0, 0, 0.5, 0.5, 7.7, 0.5, '#fff', { shadow: false, mat: GL(hot('#7fe9e0', 1.9)) });
@@ -185,7 +185,7 @@ const POSE = {
   1() { const b = bus(-5.4, lane, 0, { y: 5 }); family(b, { arms: [['down', 'down'], ['up', 'down'], ['down', 'down']] }); look(seat(b, 4.6, 4.2), [62, -1, -1], 52);
     QUEUE(9, 41, lane, 0); QUEUE(10.5, 41, 2.2, PI); QUEUE(58, 104, lane, 0); QUEUE(59, 104, 2.2, PI); car(46.5, -3, -PI / 2, 2); car(51.5, 2.5, PI / 2, 4); for (let z = 9; z < 40; z += 6) { car(46.5, z, PI / 2, z); car(51.5, -z - 2, -PI / 2, z + 1); }
     corner(4, 55.4, -5.6, -0.9); corner(4, 55.4, 5.6, -2.2);
-    for (const [t, x, y, z] of [['Shops', 24, 6.5, -11], ['School', 62, 15.5, -27], ['Park', 64, 7.4, 27], ['Work district', 87, 29, 0], ['Hospital', 110, 24, -28], ['Homes', 34, 6.2, -23], ['Homes', 34, 6.2, 23], ['Far homes', 111, 12.5, 50], ['Cross Street', 28, 1.2, 0], ['Clock tower', 61.5, 17.4, 12.5]]) plate(s, t, [x, y, z]); },
+    for (const [t, x, y, z] of [['Shops', 24, 6.5, -9], ['Shops', 24, 6.5, 9], ['Work district', 87, 30, 0], ['Cross Street', 28, 1.2, 0], ['Clock tower', 61.5, 17.4, 12.5], ['Homes', -3, 7.5, -15]]) plate(s, t, [x, y, z]); },
   // 2. The bus is stuck: six yellow markers, with the mouse on the school
   2() { const b = bus(14.25, lane, 0); family(b, { heads: [0.5, 0.35, -0.3] }); look(seat(b, 3.6, 3.1), [62, 5.2, -1.5], 58);
     QUEUE(22, 41, lane, 0); QUEUE(5.6, 41, 2.2, PI); car(31.8, lane, 0, 1, { van: '#fbfbf6', cross: true, puff: false }); QUEUE(58, 100, lane, 0); QUEUE(59, 100, 2.2, PI); car(46.5, -3, -PI / 2, 2); car(51.5, 2.5, PI / 2, 4); car(46.5, 9, PI / 2, 1); car(51.5, -10, -PI / 2, 3);

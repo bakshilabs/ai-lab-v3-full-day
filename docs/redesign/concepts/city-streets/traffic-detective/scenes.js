@@ -113,7 +113,7 @@ function district(time, o = {}) { const s = newScene(46, { sun: [30, 40, 26], su
   for (let i = 0; i < 9; i++) { const x = -10.4 - i * 7.2; shop(g, x, -12.6, 7, 7.2, 4.6, COL[i % 5], AW[i % 5], 1, 17 + (i * 7 % 4) * 3.5); if (x < -44) shop(g, x, 12.6, 7, 7.2, 4.6, COL[(i + 2) % 5], AW[(i + 3) % 5], -1, 18 + (i % 3) * 4); }
   for (let i = 0; i < 4; i++) shop(g, -22 - i * 7.2, 26.6, 7, 7.2, 4.6, COL[(i + 1) % 5], AW[(i + 2) % 5], -1, 8 + (i % 2) * 3);   // the far side of the small square
   for (let i = 0; i < 3; i++) shop(g, 24 + i * 7.2, 12.6, 7, 7.2, 4.6, COL[(i + 3) % 5], AW[(i + 1) % 5], -1, 16 + (i % 2) * 5);
-  block(g, 15, -30, 10, 12, 0, 22, 1); block(g, 15, -46, 10, 12, 0, 27, 3); block(g, -16, -54, 16, 12, 0, 24, 2); redLight(g, -4.7, -5.9, -1); redLight(g, -4.7, 5.9, -1); redLight(g, 8.3, -5.9, 1); redLight(g, 8.3, 5.9, 1);
+  block(g, 15, -30, 10, 12, 0, 22, 1); block(g, 15, -46, 10, 12, 0, 27, 3); block(g, -16, -54, 16, 12, 0, 24, 2); redLight(g, -4.7, -5.9, -1); redLight(g, -4.7, 5.9, -1); redLight(g, 8.3, -5.9, 1); if (S !== 3) redLight(g, 8.3, 5.9, 1);   // in picture 3 the camera stands where this light would be
   // the clock tower on the corner
   const tw = group(g, 9.5, 0.16, -11.5); texBox(tw, 0, 0, 3.2, 3.2, 0, 10, wallMat('brick')); B(tw, 0, 0, 3.8, 3.8, 0, 0.5, '#e8dcc6'); B(tw, 0, 0, 4, 4, 9.8, 3.4, '#f1e6d0'); B(tw, 0, 0, 4.4, 4.4, 13.2, 0.3, '#2e9b5a'); B(tw, 0, 0, 3.4, 3.4, 13.5, 0.8, '#2e9b5a'); B(tw, 0, 0, 2.2, 2.2, 14.3, 0.8, '#2e9b5a'); B(tw, 0, 0, 1, 1, 15.1, 0.9, '#e9ad1c');
   for (const [dx, dz, ry] of [[0, 2.01, 0], [0, -2.01, Math.PI], [2.01, 0, Math.PI / 2], [-2.01, 0, -Math.PI / 2]]) sign(tw, dx, 11.5, dz, 2.9, 2.9, clockFace(time[0], time[1]), { ry, px: 90 });

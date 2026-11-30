@@ -64,7 +64,7 @@ function shops(g, s) { if (CT) return canyon(g, s); const cols = ['#f2d9a6', '#e
     if (k === 0) for (let j = 0; j < 4; j++) for (let f = 0; 5.9 + f * 2.6 + 1.9 < h; f++) B(g, s * (10.8 + j * 2.2), z - 0.05, 1.0, 0.14, 5.9 + f * 2.6, 1.3, '#6f8fc0', { raw: true });
     for (let j = 0; j < Math.floor((w - 0.8) / 0.7); j++) B(g, s * 8.2, zc - (w - 0.8) / 2 + 0.35 + j * 0.7, 1.7, 0.7, 3.3, 0.22, j % 2 ? mixc('#cbc4b6', '#f6f0dc', MOOD) : mixc('#9f988c', awn[k % 4], 0.3 + 0.7 * MOOD), { raw: true });
     if (MOOD >= 0.7) { B(g, s * 8.55, zc - w / 2 + 0.9, 0.7, 1.3, 0.3, 0.55, '#c98a5a', { tex: 'board' }); B(g, s * 8.55, zc - w / 2 + 0.9, 0.8, 1.4, 0.85, 0.6, '#58b24a', { tex: 'leaf' }); }
-    if (MOOD >= 0.85 && low) { B(g, x + s * 0.3, zc, 7.6, w - 1.2, h, 0.4, '#6cbf52', { tex: 'grass' }); tree(g, x, zc, 0.7, k % 2 === 0).position.y = h + 0.3; }
+    if (MOOD >= 0.85 && low) { B(g, x + s * 0.3, zc, 7.6, w - 1.2, h, 0.4, '#6cbf52', { tex: 'grass' }); }
     z -= w; k++; } }
 function tower(g) { const p = group(g, -13.5, 0, Z0 - LEN - 5.5); B(p, 0, 0, 6, 6, 0, 13, '#eadcbc'); B(p, 0, 0, 6.8, 6.8, 13, 0.6, '#f6f0dc'); B(p, 0, 0, 5.6, 5.6, 13.6, 5, '#eadcbc'); B(p, 0, 0, 6.4, 6.4, 18.6, 0.7, '#2aa39a'); B(p, 0, 0, 4.4, 4.4, 19.3, 1.2, '#2aa39a'); B(p, 0, 0, 2.4, 2.4, 20.5, 1.2, '#2aa39a'); B(p, 0, 0, 0.5, 0.5, 21.7, 1.3, '#ffd257');
   for (const [dx, dz] of [[0, 1], [1, 0]]) { const f = group(p, dx * 2.85, 13.9, dz * 2.85); if (dx) f.rotation.y = Math.PI / 2; B(f, 0, 0, 4.4, 0.14, 0, 4.4, '#22304d', { raw: true }); B(f, 0, 0.06, 3.8, 0.14, 0.3, 3.8, '#fffaf0', { raw: true }); B(f, 0, 0.14, 0.3, 0.1, 2.2, 1.5, '#22304d', { raw: true }); B(f, 0.55, 0.14, 1.1, 0.1, 2.05, 0.3, '#22304d', { raw: true }); } }

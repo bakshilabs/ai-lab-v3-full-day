@@ -135,7 +135,7 @@ export default {
       tag: 'At the windscreen, among the queue of cars',
       img: 'concepts/city-streets/traffic-detective/pictures/02.jpg',
       svg: driver,
-      cap: 'The view is over the bonnet of the driver\'s car in the queue on Cross Street, with the shops on the left and the clock tower ahead. The yellow place is the gap to creep into. Just beyond it the counting cable lies across the road beside its box, and the clock says six minutes past eight.',
+      cap: 'The view is over the bonnet of the driver\'s car in the queue on Cross Street, with the shops on the left under tall plain blocks, the clock tower ahead and red traffic lights at the crossroads. The road is packed nose to tail in both directions, under a warm haze of pollution. The yellow place is the gap to creep into. Just beyond it the counting cable lies across the road beside its box, and the clock says six minutes past eight.',
       panel: [
         ['h', 'The driver'],
         ['say', 'This is the queue that my count found.'],
