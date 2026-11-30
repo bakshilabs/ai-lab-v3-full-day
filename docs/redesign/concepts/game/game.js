@@ -112,6 +112,7 @@ function jobs() { town.aboveCards(); ui({ step: W.jobsTitle, say: [W.jobsLine, W
 home(); start();
 // On the live site, the game tells the server once a minute that this child is still playing, so their place on a code with a limit
 // "at the same time" stays theirs (games/ecotown/worker/codes.js); a few minutes after the page closes, the place is free for someone else.
-if (ONSITE) { const beat = () => fetch('/api/heartbeat', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {}); beat(); setInterval(beat, 60e3); }
+// only where there is a server to hear it: the public test copy on GitHub Pages has none
+if (ONSITE && !/\.github\.io$/.test(location.hostname)) { const beat = () => fetch('/api/heartbeat', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {}); beat(); setInterval(beat, 60e3); }
 // for the script that checks the game and takes its pictures
 window.game = { LEVELS, W, done, open, leave, ending, get town() { return town; }, get playing() { return playing; }, get frame() { return frame; }, project };
