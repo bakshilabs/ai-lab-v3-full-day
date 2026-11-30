@@ -2,10 +2,11 @@
 
 Each build carries a version, the commit it was built from and the date. They show at the foot of the game's menu. Feedback should quote them. The version number is in `games/ecotown/package.json`.
 
-## City Streets, the second game (30 November 2026; built, not yet live)
+## City Streets, the second game (30 November 2026; live on both sites)
 
 City Streets is the second game on the start page. It is the six playable parts of the redesign joined into one game of seven steps: the district opens, Traffic Detective, Build the Bus Network, Redesign the Street, the Shuttle Test, Morning Rush with the concert, and the district's own goals.
 
+- **Live.** Merged into `main` (pull request 19), deployed to `ecotown-future.deltaops.workers.dev`, and published to `bakshilabs.github.io/ai-lab-v3-full-day` with `ecotown-pages.yml`. Before going live the whole game was played from start to finish in one unbroken run with no errors. On the GitHub version the first part was opened in a browser with no missing files, and the part inside its frame could save its record. The Cloudflare version asks for a join code first, so it was checked only as far as the code page and the start page.
 - **Where it is.** The game is `docs/redesign/concepts/city-streets/game/`, and each part stays in its own folder beside it. `games/ecotown/build.mjs` copies the files that play (31 files) to `eco-town/concepts/city-streets/`, so they use the same kit and the same rules of the site as Eco Town. The start page's card for part 2 opens `eco-town/concepts/city-streets/game/index.html`.
 - **The order of parts on the start page** is now Eco Town, City Streets, drones, robots, the film studio and the power control room. The last four still show "Coming soon". City Streets keeps the id `roads`.
 - **Words.** Every word in the game is a design agent's placeholder, and each screen says so. The words on the start page card were written by Claude as a placeholder.
