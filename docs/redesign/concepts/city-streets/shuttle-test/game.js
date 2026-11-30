@@ -148,7 +148,7 @@ function finale() { if (S.inBay) { S.inBay = false; scene.fromBay(); } scene.par
   const say = [`The plate says what you found out. The EcoShuttle has passed ${ok.length} ${ok.length === 1 ? 'test' : 'tests'} that you chose.`];
   if (bad.length) say.push(`It did not pass ${list(bad.map((id) => mk(id).name))}.`); say.push(`It has not been tested in fog, snow or ice${never.length ? `, or in ${never.length} of the mixes` : ''}. Nobody knows yet what it does there.`);
   ui({ step: W.plateT, say, tray: [btn(W.ride, 'sun big', ride)] }); }
-async function ride() { const me = run; ui({ step: W.rideT, say: [W.riding], tray: [] }); cam('ride', 4); await scene.ride(); if (me !== run) return; jingle(); tell('end');
+async function ride() { const me = run; ui({ step: W.rideT, say: [W.riding], tray: [] }); await scene.ride(); if (me !== run) return; jingle(); tell('end');
   ui({ step: W.rideT, say: [W.riding, W.end], tray: NEXT ? [btn(W.replay, '', boot), btn(NEXT, 'sun', () => tell('next'))] : [btn(W.replay, 'sun', boot)] }); }
 
 // ---- the record that the parts of City Streets pass on --------------------------------------------------------------------------------

@@ -87,7 +87,7 @@ const hoverPlate = plate(s, '', [0, 0, 0], 'on'); hoverPlate.hide = true; const 
 
 // ---- the cameras: on the ride home the bus carries the camera -----------------------------------------------------------------------------------
 let ride = null;
-const RIDE = { faces: () => [fromBus(theBus, 10.2, 4.6, -0.8), fromBus(theBus, 1, 6.25, 1.8), 50], street: () => { const x = theBus.position.x; return [[x + 8, 11, 0], [x - 15, 0.3, 0], 46]; }, side: () => { const x = theBus.position.x; return [[x - 14.5, 2.7, dz + 6.4], [x - 1.5, 4.3, dz - 0.6], 46]; } };
+const RIDE = { faces: () => [fromBus(theBus, 10.2, 4.6, -0.8), fromBus(theBus, 1, 6.25, 1.8), 50], street: () => { const x = theBus.position.x; return [[x + 8, 11, 0], [x - 15, 0.3, 0], 46]; }, side: () => [fromBus(theBus, -3.6, 6.3, 1.0), fromBus(theBus, 14, 2.6, -0.4), 46] };
 function rideCam() { if (!ride) return; const [e, a, fov] = RIDE[ride](); s.eye = e; s.at = a; s.fov = fov; s.sun.position.set(e[0] + L.sun[0], L.sun[1], L.sun[2]); s.sun.target.position.set(e[0], 0, 0); if (ride === 'street') spacePlates.forEach((p) => { p.pos.x = theBus.position.x - 12; }); }
 
 // ---- the steps ------------------------------------------------------------------------------------------------------------------------------------
@@ -95,7 +95,7 @@ const say = { street: () => { const parts = KINDS.filter((k) => kind(k)).map((k)
   route: () => `Your bus route has ${NUM[route.stops.length] || route.stops.length} stop${route.stops.length === 1 ? '' : 's'}, and it ${route.servesFarHomes ? 'reaches' : 'does not reach'} the far homes.`,
   shuttle: () => `The shuttle passed ${NUM[shuttle.passed.length] || shuttle.passed.length} of your tests.${shuttle.untested.length ? ` ${shuttle.untested.length === 1 ? 'One situation is' : `${NUM[shuttle.untested.length] || shuttle.untested.length} situations are`} still untested.` : ''}`,
   rush: () => `In the morning rush you made one change: ${rush.change}.${rush.concert.length ? ' When the concert came, you changed the plan again.' : ''}` };
-// 1. the ride home, in three looks: the family, the street from above the deck, and the bus from the pavement
+// 1. the ride home, in three looks: the family's faces, the street from above the deck, and the way ahead to the bridge from behind the family
 function stepRide() { G.step = 'ride'; ride = 'faces'; busV = 1.25; ui({ step: 'The ride home', say: ['Look at Cross Street now. You chose what mattered here, and I helped you do it.', 'It is 6:00 in the evening, and we are riding home to Eco Town.'], tray: [btn('Look at the street', 'sun', lookStreet)] }); }
 async function lookStreet() { if (busy) return; busy = true; beep(520, 0.1); await cut(() => { ride = 'street'; spacePlates.forEach((p) => { p.hide = false; }); G.step = 'street'; ui({ step: 'The street you laid out', say: [say.street(), say.route()], tray: [btn('Next', 'sun', lookSide)] }); }); busy = false; }
 async function lookSide() { if (busy) return; busy = true; beep(520, 0.1); await cut(() => { ride = 'side'; spacePlates.forEach((p) => { p.hide = true; }); G.step = 'side'; const box = el('div', 'recall', `<span>The goal you started with this morning:</span><b>${WORDS[goal]}</b>`); box.prepend(cardPic(goal, 70));

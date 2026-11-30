@@ -29,7 +29,7 @@ const runIt = async (name, lamps) => { await press('Run the street'); await shot
 try {
   await p.goto(`http://localhost:8814/concepts/city-streets/redesign-the-street/index.html?fx=on&speed=${speed}`); await until(() => window.part); await p.evaluate(() => localStorage.removeItem('citystreets.v1'));
   await shot('cross-street', 4000); await runIt('first', 4);
-  await press('Change the street'); await shot('build-empty', 2600); await hit('[data-kind="walking"]'); await shot('build-strip-chosen', 500); await tap('space', 0); await shot('build-first-strip', 900);
+  await press('Change the street'); await shot('build-empty', 2600); await hit('[data-kind="walking"]'); await shot('build-strip-chosen', 500); await tap('space', 0); await shot('build-first-strip', 2400);
   await lay('trees', 1); await shot('build-trees-beside-pavement', 300); await lay('cars', 2); await lay('cars', 3);
   { const c = await p.locator('[data-kind="bus"]').boundingBox(), q = await at('space', 4); await p.mouse.move(c.x + 40, c.y + 30); await p.mouse.down(); await p.mouse.move(c.x + 70, c.y - 40, { steps: 3 }); await p.mouse.move((c.x + q[0]) / 2, q[1] - 30, { steps: 3 }); await shot('build-dragging-bus-lane', 300); await p.mouse.move(q[0], q[1], { steps: 3 }); await p.mouse.up(); await pause(700); }
   await lay('walking', 5); await shot('build-full', 900); await runIt('mine', 2);

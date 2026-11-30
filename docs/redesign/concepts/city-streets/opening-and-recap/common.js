@@ -51,8 +51,8 @@ export const WORDS = { cars: 'Cars go faster', bus: 'The bus arrives on time', c
 const KIND = { safe: 'crossing', btime: 'bus' };
 // a picture card: the picture above and its words below. state: 'on' (chosen, pale yellow), 'hover' (white edge), 'tried' (a ribbon that says the goal has been tried), 'dim' (cannot be chosen now)
 export const cardDraw = (id, state = '') => (k, W, H) => { R(k, 0, 0, W, H, state === 'hover' ? '#fff' : INK); R(k, 4, 4, W - 8, H - 8, YEL); R(k, 8, 8, W - 16, H - 16, state === 'on' ? '#fff3b0' : PAPER);
-  k.save(); const sc = Math.min(0.84, (H - 44) / 52); k.translate(50 - 50 * sc, 11); k.scale(sc, sc); PIC[KIND[id] || id](k); k.restore();
-  const words = WORDS[id].split(' '), lines = []; let l = ''; for (const w of words) { if ((l + ' ' + w).trim().length > 13 && l) { lines.push(l); l = w; } else l = (l + ' ' + w).trim(); } lines.push(l); const px = lines.length > 2 ? 10.5 : 13; lines.forEach((t, i) => T(k, t, 50, H - 11 - (lines.length - 1 - i) * (px + 1.5), px));
+  const words = WORDS[id].split(' '), lines = []; let l = ''; for (const w of words) { if ((l + ' ' + w).trim().length > 13 && l) { lines.push(l); l = w; } else l = (l + ' ' + w).trim(); } lines.push(l); const px = lines.length > 2 ? 10.5 : 13;
+  k.save(); const sc = Math.min(0.84, (H - 26 - lines.length * (px + 1.5)) / 52); k.translate(50 - 50 * sc, 11); k.scale(sc, sc); PIC[KIND[id] || id](k); k.restore(); lines.forEach((t, i) => T(k, t, 50, H - 11 - (lines.length - 1 - i) * (px + 1.5), px));
   if (state === 'tried') { k.save(); k.translate(74, 17); k.rotate(0.35); R(k, -22, -7, 44, 13, INK); T(k, 'Tried', 0, 3.4, 9.5, '#fff'); k.restore(); }
   if (state === 'dim') { k.fillStyle = 'rgba(255,248,234,0.72)'; k.fillRect(0, 0, W, H); } };
 export const card = (parent, id, x, y, z, w, ry = 0, state = '') => { const m = board(parent, x, y, z, w, w * 0.92, ry, cardDraw(id, state)); m.set = (st, as = id) => m.paint(cardDraw(as, st)); return m; };

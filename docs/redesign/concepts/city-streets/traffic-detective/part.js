@@ -32,7 +32,7 @@ const pass = async (to, each = 0.9) => { while (minute < to) { await wait(each);
 
 // ---- waiting for things, and tapping things in the picture ---------------------------------------------------------------------------------
 let waits = []; const until = (fn) => new Promise((res) => waits.push({ fn, res }));
-const td = { want: '', point: [0, 0, 0], state: 'start', done: {}, pins: {}, seen: [] }, note = (name) => td.seen.push(name);   // seen lists the moments that have happened, for the script that plays the part through window.td = td; window.trial = td; window.trialProject = project;
+const td = { want: '', point: [0, 0, 0], state: 'start', done: {}, pins: {}, seen: [] }, note = (name) => td.seen.push(name); /* seen lists the moments that have happened, for the script that plays the part through */ window.td = td; window.trial = td; window.trialProject = project;
 let armed = null; const hit = hitBox(s, g, 0, 0, 0, 1, 1, 1, () => !!armed, () => { const a = armed; armed = null; td.want = ''; beep(660, 0.08); a(); });
 const tap = (x, y, z, w, h, d) => new Promise((res) => { hit.mesh.position.set(x, y + h / 2, z); hit.mesh.scale.set(w, h, d); hit.mesh.updateMatrixWorld(); armed = res; td.want = 'tap'; td.point = [x, y + h / 2, z]; });
 // a flat yellow place on the ground, which breathes a little so that it catches the eye
@@ -53,10 +53,11 @@ const figure = (state) => (k, W, H) => { k.fillStyle = '#10141f'; k.fillRect(0, 
   const body = (cy, col, apart) => { k.fillStyle = col; k.strokeStyle = col; k.lineCap = 'round'; k.beginPath(); k.arc(50 * u, cy + 12 * u, 10 * u, 0, 7); k.fill(); k.fillRect(40 * u, cy + 25 * u, 20 * u, 26 * u); k.lineWidth = 9 * u; k.beginPath(); k.moveTo(46 * u, cy + 50 * u); k.lineTo((46 - apart) * u, cy + 76 * u); k.moveTo(54 * u, cy + 50 * u); k.lineTo((54 + apart) * u, cy + 76 * u); k.stroke(); if (apart) { k.beginPath(); k.moveTo(40 * u, cy + 30 * u); k.lineTo(26 * u, cy + 44 * u); k.moveTo(60 * u, cy + 30 * u); k.lineTo(74 * u, cy + 44 * u); k.stroke(); } };
   body(4 * u, state === 'green' ? '#3a2422' : '#ff4030', 0); body(92 * u, state === 'green' ? '#45ea68' : '#1e3526', 14);
   rr(k, 8 * u, 178 * u, 84 * u, 30 * u, 6 * u, state === 'wait' ? '#fff3c4' : '#2a3040'); if (state === 'wait') text(k, 'WAIT', 50 * u, 201 * u, 22 * u, INK, 'center'); };
-function crossingPost(x, y, z) { const p = group(g, x, y, z); B(p, 0, 0, 0.2, 0.2, 0, 3.6, DARK); B(p, 0, 0.02, 0.9, 0.3, 1.9, 1.9, DARK); const sg = sign(p, 0, 2.85, -0.14, 0.78, 1.7, figure('red'), { ry: PI, px: 128, tint: '#ffffff' });
-  B(p, 0, -0.02, 0.5, 0.3, 0.95, 0.6, '#3a4a6a'); const button = blk(p, 0, -0.2, 0.34, 0.1, 1.08, 0.34, YEL, { shadow: false, mat: new THREE.MeshBasicMaterial({ color: new THREE.Color(YEL).multiplyScalar(1.4) }) }); const ring = place(p, 0, 0, 1.5, 0.95, 0.02); glowMarks(ring); ring.visible = false;
-  return { x, y, z, set: (st) => sg.paint(figure(st)), ring, button }; }
-const postS = crossingPost(-7.75, 0.25, 3.45), postI = crossingPost(-7.4, 0.3, 0);
+const hotYel = new THREE.MeshBasicMaterial({ color: new THREE.Color(YEL).multiplyScalar(1.4) }), dullBtn = new THREE.MeshBasicMaterial({ color: '#8d93a0' });
+function crossingPost(x, y, z, tall) { const p = group(g, x, y, z), h = tall ? 4.3 : 1.35, by = tall ? 1.05 : 0.8; B(p, 0, 0, 0.22, 0.22, 0, h, DARK); let sg = null; if (tall) { B(p, 0, 0.02, 1.1, 0.3, 2.0, 2.3, DARK); sg = sign(p, 0, 3.15, -0.14, 0.95, 2.07, figure('red'), { ry: PI, px: 105.3, tint: '#ffffff' }); }
+  B(p, 0, -0.02, 0.56, 0.3, by - 0.14, 0.64, '#3a4a6a'); const button = blk(p, 0, -0.2, 0.36, 0.1, by, 0.36, YEL, { shadow: false, mat: dullBtn }); const ring = place(p, 0, 0, 1.5, 0.95, 0.02); glowMarks(ring); ring.visible = false;
+  return { x, y, z, sg, ring, on: (v) => { ring.visible = v; button.material = v ? hotYel : dullBtn; } }; }
+const postS = crossingPost(-7.75, 0.25, 3.45, true), postI = crossingPost(-7.4, 0.3, 0, false), figureSet = (st) => postS.sg.paint(figure(st));
 // the bus stop outside the shops, where four people wait, and its sign
 { B(g, -30, -7.75, 0.16, 0.16, 0.25, 3, DARK); sign(g, -30, 2.85, -7.62, 1.5, 0.8, (k, W, H) => { rr(k, 0, 0, W, H, 14, '#16a3a3'); text(k, 'Bus stop', W / 2, H * 0.64, H * 0.42, '#ffffff', 'center'); }, { px: 120 }); }
 const queue4 = [0, 1, 2, 3].map((i) => person(g, anyone(i * 2 + 1), -28.4 + i * 1.1, 0.25, -7.5 + (i % 2) * 0.25, { turn: 0.25 })); const leftPlate = plate(s, '4 people are left behind', [-26.7, 3.1, -7.5]); leftPlate.hide = true;
@@ -132,8 +133,8 @@ function boardStep(first) { const left = JOURNEYS.filter((j) => !td.done[j.id]);
   for (const j of JOURNEYS) { const can = !td.done[j.id] && (td.done.driver || j.id === 'driver'); j.mark.visible = can; j.plate.el.className = `plate${td.done[j.id] ? ' done' : can ? ' on' : ''}`; j.plate.el.textContent = (td.done[j.id] ? '✓ ' : '') + j.label; }
   ui(first ? { step: 'Traffic Detective', say: ['I was asked to count the cars at the crossroads, and my board shows them: 14 cars in a queue.', 'I have not counted anyone else\'s morning. Will you find out what it is like? Click the driver to follow the first journey.'] }
     : { step: 'Whose journey next?', say: [`You have followed ${5 - left.length} of the 5 journeys. Each one starts again at 8 o'clock.`, 'Click a person on a yellow place to follow them.'] }); td.want = 'person'; }
-const RUN = {}; async function go(j) { td.state = j.id; j.shots = []; for (const q of JOURNEYS) { q.mark.visible = false; } ticks = 0; showTicks(); onTick = null; setTime(0);
-  await RUN[j.id](j); chime(); td.want = 'button'; await new Promise((res) => $('tray').replaceChildren(btn('See the photographs', 'sun', res))); photoStep(j); }
+const RUN = {}, tidy = () => { kid.g.visible = grown.g.visible = nurse.g.visible = vanG.visible = vanMan.g.visible = false; countPlate.hide = true; auto = true; westHold = false; }; async function go(j) { td.state = j.id; j.shots = []; for (const q of JOURNEYS) { q.mark.visible = false; } ticks = 0; showTicks(); onTick = null; setTime(0);
+  await RUN[j.id](j); chime(); td.want = 'button'; await new Promise((res) => $('tray').replaceChildren(btn('See the photographs', 'sun', res))); tidy(); photoStep(j); }
 
 // 1. The driver. The queue only creeps when the light lets a few cars through, and the cable ticks once for each car.
 RUN.driver = async (j) => { setEast(...EAST.usual); auto = false; show({ clock: true, cable: true }); heroDriver.set({ sad: true }); sunAt(-40, 0);
@@ -146,19 +147,19 @@ RUN.driver = async (j) => { setEast(...EAST.usual); auto = false; show({ clock: 
   says(['The driver took 6 minutes to pass one set of lights.', `The cable ticked ${ticks} times, once for each car. That is what I was asked to count.`]); await wait(1.2); };
 
 // 2. The walk to school. The family's child and a grown-up wait for the green figure twice, and no car of theirs ever touches the cable.
-const kid = person(g, WHO.child, -6.6, 0.25, 3.7, { turn: PI - 0.35 }), grown = person(g, WHO.parent, -5.6, 0.25, 3.85, { turn: PI - 0.3 }); kid.g.visible = grown.g.visible = false;
-RUN.walker = async (j) => { setEast(...EAST.usual); auto = true; autoT = 5; westHold = false; show({ clock: true }); sunAt(-6, 0); postS.set('red'); postI.set('red');
-  kid.g.visible = grown.g.visible = true; kid.g.position.set(-6.6, 0.25, 3.7); grown.g.position.set(-5.6, 0.25, 3.85); kid.set({ sad: false, arms: ['up', 'down'], turn: PI - 0.35 }); grown.set({ turn: PI - 0.3 });
-  const A = (fov) => ({ eye: [-2.9, 2.5, -3.15], at: [-6.3, 1.45, 3.6], fov }); setCam(A(26), true);
-  ui({ step: 'The walk to school', say: ['They are walking to school and must cross Cross Street. My board has nothing at this place.'] }); await wait(3); setCam(A(46)); await wait(1.6);
-  says(['The figure is red.', 'Click the yellow button on the post to ask to cross.']); postS.ring.visible = true; await tap(postS.x, 0.6, postS.z - 0.3, 1.5, 2.2, 1.5); postS.ring.visible = false; postS.set('wait'); note('walker-waiting');
+const kid = person(g, WHO.child, -5.6, 0.25, 3.7, { turn: PI - 0.15 }), grown = person(g, WHO.parent, -6.6, 0.25, 3.85, { turn: PI - 0.1 }); kid.g.visible = grown.g.visible = false;
+RUN.walker = async (j) => { setEast(...EAST.usual); auto = true; autoT = 5; westHold = false; show({ clock: true }); sunAt(-6, 0); figureSet('red'); postS.on(false); postI.on(false);
+  kid.g.visible = grown.g.visible = true; kid.g.position.set(-5.6, 0.25, 3.7); grown.g.position.set(-6.6, 0.25, 3.85); kid.set({ sad: false, arms: ['up', 'down'], turn: PI - 0.15 }); grown.set({ arms: ['down', 'down'], turn: PI - 0.1 });
+  const A = (fov) => ({ eye: [-4.9, 3.0, -2.9], at: [-6.4, 1.35, 3.6], fov }); setCam(A(24), true);
+  ui({ step: 'The walk to school', say: ['They are walking to school and must cross Cross Street. My board has nothing at this place.'] }); await wait(3); setCam(A(42)); await wait(1.6);
+  says(['The figure is red.', 'Click the yellow button on the post to ask to cross.']); postS.on(true); await tap(postS.x, 0.6, postS.z - 0.3, 1.5, 2.2, 1.5); postS.on(false); figureSet('wait'); note('walker-waiting');
   says(['They have pressed the button. Now they wait for the green figure while the traffic goes by.']); await pass(2, 2.2); kid.set({ sad: true, arms: ['down', 'down'] }); await pass(4, 2.2); j.shots.push(await snap());
-  westHold = true; auto = false; await until(crossingClear); postS.set('green'); note('walker-green'); chime(); kid.set({ sad: false }); says(['The green figure! They start to cross.']);
-  const over = Promise.all([walkTo(kid, -6.5, 0.05, 1.9, 0.3), walkTo(grown, -5.5, -0.05, 1.9, 0.3)]); await wait(1.3); postS.set('red'); await over; westHold = false; kid.set({ sad: true, turn: PI - 0.5 }); grown.set({ turn: PI - 0.45 });
-  setCam({ eye: [-3.1, 2.5, -3.2], at: [-6.2, 1.5, 0], fov: 46 }); says(['The green figure was too short. They only reached the island in the middle.', 'Click the yellow button on the island to ask again.']); await wait(1.8); j.shots.push(await snap());
-  postI.ring.visible = true; await tap(postI.x, 0.6, postI.z - 0.3, 1.5, 2.2, 1.5); postI.ring.visible = false; postI.set('wait'); says(['They wait again, with cars passing on both sides.']); release(3, 3); await pass(7, 1.9); await until(() => !rel.length && [...east.A, ...east.B].every((v) => !v.free || v.x > 2));
-  postI.set('green'); chime(); await Promise.all([walkTo(kid, -6.5, -3.2, 1.6), walkTo(grown, -5.5, -3.2, 1.6)]); postI.set('red'); auto = true; kid.set({ sad: false, arms: ['up', 'up'], turn: PI - 0.5 }); grown.set({ turn: PI - 0.45, arms: ['down', 'up'] }); await wait(1); j.shots.push(await snap());
-  says(['It took 7 minutes to cross one street.', 'My cable counts cars, so it counted nothing for the two of them.']); await wait(1.2); kid.g.visible = grown.g.visible = false; };
+  westHold = true; auto = false; await until(crossingClear); figureSet('green'); note('walker-green'); chime(); kid.set({ sad: false }); says(['The green figure! They start to cross.']);
+  const over = Promise.all([walkTo(kid, -5.5, 0.05, 1.9, 0.3), walkTo(grown, -6.6, -0.05, 1.9, 0.3)]); await wait(1.3); figureSet('red'); await over; westHold = false; kid.set({ sad: true, turn: PI - 0.75 }); grown.set({ turn: PI - 0.7 });
+  setCam({ eye: [-2.0, 3.0, -3.0], at: [-6.1, 1.3, 0.1], fov: 48 }); says(['The green figure was too short. They only reached the island in the middle.', 'Click the yellow button on the island to ask again.']); await wait(1.8); j.shots.push(await snap());
+  postI.on(true); await tap(postI.x, 0.5, postI.z - 0.2, 1.5, 1.8, 1.5); postI.on(false); figureSet('wait'); says(['They wait again, with cars passing on both sides.']); release(3, 3); await pass(7, 1.9); await until(() => !rel.length && [...east.A, ...east.B].every((v) => !v.free || v.x > 2));
+  figureSet('green'); chime(); await Promise.all([walkTo(kid, -5.5, -2.75, 1.5), walkTo(grown, -6.6, -2.8, 1.5)]); figureSet('red'); kid.set({ sad: false, arms: ['up', 'up'], turn: PI / 2 + 0.2 }); grown.set({ turn: PI / 2 + 0.25, arms: ['down', 'up'] }); await wait(1); j.shots.push(await snap());
+  says(['It took 7 minutes to cross one street.', 'My cable counts cars, so it counted nothing for the two of them.']); await wait(1.2); };
 
 // 3. The nurse. She walks three long streets from the far homes, where there is no bus stop, to the nearest one.
 const nurse = person(g, WHO.nurse, 30.6, 0.22, 39.6, { turn: PI / 2 }); nurse.g.visible = false;
@@ -169,7 +170,7 @@ RUN.nurse = async (j) => { auto = true; show({ clock: true }); nurse.g.visible =
   for (const [k, leg] of LEGS.entries()) { aim = leg; const p = nurse.g.position, m = mark(p.x + leg.d[0] * 2.6, p.z + leg.d[1] * 2.6, 2, 2, 0.26); says([leg.say, 'Click the yellow place to walk on.']); await tap(p.x + leg.d[0] * 2.6, 0.2, p.z + leg.d[1] * 2.6, 2.6, 2.4, 2.6); unmark(m);
     const len = Math.hypot(leg.to[0] - p.x, leg.to[1] - p.z), sec = len / 5.4; says([['She walks, and the clock runs.', 'She is still walking.', 'She can see the stop now.'][k]]); pass(leg.min, sec / (leg.min - minute)); await walkTo(nurse, leg.to[0], leg.to[1], sec, k === 2 ? 0.25 : 0.22); nurse.g.rotation.y = Math.atan2(leg.d[0], leg.d[1]); await until(() => minute >= leg.min); if (k === 1) j.shots.push(await snap()); }
   nurse.set({ sad: true, step: 0, turn: -PI / 2 + 0.5 }); setCam({ eye: [4.4, 2.2, 7.6], at: [9.6, 1.9, 5.2], fov: 40 }); await wait(2.4); j.shots.push(await snap());
-  says(['She walked for 12 minutes, and the sign says the next bus comes at 8:40.', 'My cable is on the road at the crossroads. It never saw her.']); await wait(1.2); nurse.g.visible = false; };
+  says(['She walked for 12 minutes, and the sign says the next bus comes at 8:40.', 'My cable is on the road at the crossroads. It never saw her.']); await wait(1.2); };
 
 // 4. The bus. Its side lifts away and its twenty passengers are counted one by one. It is full, so four people are left at the stop, and the cable ticks once.
 const countPlate = plate(s, '', [0, 0, 0], 'on big'); countPlate.hide = true;
@@ -195,7 +196,7 @@ RUN.van = async (j) => { auto = true; show({ clock: true }); sunAt(-30, 18); van
   says(['There is nowhere to stop, so the van turns round at the end of the road and comes back.']); note('van-turning'); pass(6, 2.7); await drive(-43, 3); await turn(17.2); await drive(-9, 4.6); await turn(19.3); await drive(-21, 2.4); vanG.brake(true); await until(() => minute >= 6); j.shots.push(await snap());
   const m2 = mark(v.x - 5.5, v.z, 3.2, 2.5); says(['The loading place is still taken.', 'Click the yellow place to try once more.']); await tap(v.x - 5.5, 0.1, v.z, 3.8, 2.4, 3); unmark(m2); pass(9, 2); await drive(-40.5, 3.6); await tw(0.8, (k) => { v.z = 19.3 + 0.75 * ease(k); put(); }); vanG.brake(true);
   vanDriver.g.visible = false; vanMan.g.visible = true; vanMan.g.position.set(-41, 0.1, 18.3); vanMan.set({ turn: -PI / 2 + 0.3 }); await walkTo(vanMan, -44.4, 18.4, 1.6); vanMan.g.rotation.y = -PI / 2 + 0.35; await until(() => minute >= 9); await wait(0.6); j.shots.push(await snap());
-  says(['The van driver gave up after 9 minutes and is carrying the parcels from the end of the road.', 'The van never reached my cable, so my count has nothing here.']); await wait(1.2); vanG.visible = vanMan.g.visible = false; };
+  says(['The van driver gave up after 9 minutes and is carrying the parcels from the end of the road.', 'The van never reached my cable, so my count has nothing here.']); await wait(1.2); };
 
 // ---- the photographs and the pin ---------------------------------------------------------------------------------------------------------------
 function photoStep(j) { td.state = 'photos'; show({}); sunAt(-6, 10); setCam(VIEW.pins, true); let k = -1, kind = '';

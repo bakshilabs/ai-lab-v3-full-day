@@ -101,7 +101,7 @@ const markPick = {}; for (const id of Object.keys(SPOT)) { const [x, y, z] = mar
 
 // ---- the signal box: the Goal frame with the rack of three goal cards beside it -----------------------------------------------------------------
 // The box stands on a piece of pavement built out into the parking lane, and is turned to face the family's seat, so that nothing stands in front of the frame or the cards.
-const BOX = { x: -12.3, z: 5.3, k: 0.9 }, SEATBOX = [-30.35, -3.1];
+const BOX = { x: -12.3, z: 5.0, k: 0.9 }, SEATBOX = [-30.35, -3.1];
 B(g, -12.3, 4.5, 6.2, 3.0, 0.1, 0.17, '#d2ccbd');
 const box = (() => { const p = group(g, BOX.x, 0.25, BOX.z), FR = -1.4, RK = 2.3; p.scale.setScalar(BOX.k); p.rotation.y = Math.atan2(SEATBOX[0] - BOX.x, SEATBOX[1] - BOX.z);
   B(p, 0, 0, 7.6, 1.9, 0, 0.5, '#8d95a8'); B(p, FR, 0, 4.6, 1.4, 0.5, 5.9, '#2b3a55'); B(p, FR, 0, 5.0, 1.6, 6.4, 0.3, TEAL);
@@ -145,16 +145,16 @@ const ambLights = [];
 // the work district: people hurry to the offices past a queue of cars
 { [[32, -4.6, 50, -4.7, 0], [36, -4.4, 52, -4.5, 1], [48, -4.7, 34, -4.6, 2], [40, 4.4, 52, 4.3, 3], [50, 5.6, 41, 5.7, 4]].forEach(([x, z, x2, z2, i]) => walkers.add(person(g, x, z, 0, i + 1, { bag: i % 2 ? '#3a4258' : '#7a5230', sad: i % 2 === 0 }), [[x, z], [x2, z2]], { loop: true, speed: 2.1 + i * 0.12 }));
   [26, 30.7, 35.4].forEach((x, i) => car(g, x, -1.5, 0, i + 2));
-  VISIT.work = { eye: [32.5, 3.0, 5.0], at: [54, 9, -12], fov: 44, words: ['This is the work district, with the tallest buildings.', 'People are hurrying to the offices, and most of them have come by car.'] }; }
+  VISIT.work = { eye: [31, 3.2, 5.6], at: [54, 6.4, -11], fov: 50, words: ['This is the work district, with the tallest buildings.', 'People are hurrying to the offices, and most of them have come by car.'] }; }
 // the park: nobody is in it, and a busy road runs past its gate
 { [[-13.6, 14.6, 0, 1], [-12.4, 14.4, 0.2, 4]].forEach(([x, z, t, i]) => person(g, x, z, t, i, { sad: true, y: 0.12 })); kid(g, -11.3, 14.6, -0.2, 2, { sad: true, y: 0.12 });
   B(g, -9.2, 27, 2.2, 0.6, 0.6, 0.16, '#c98a5a', { tex: 'board' }); for (const a of [-0.8, 0.8]) B(g, -9.2 + a, 27, 0.16, 0.5, 0.16, 0.45, '#2f3a55'); B(g, -15.4, 28.5, 0.7, 0.7, 0.2, 0.7, '#e0503a');
   const cars = loopCars([[-50, 16.5, -2, 16.5, 0, 3.8, 0], [-50, 16.5, -2, 16.5, 0, 3.8, 1.9], [-2, 19.5, -50, 19.5, PI, 4.4, 0.6], [-2, 19.5, -50, 19.5, PI, 4.4, 2.9]]);
   VISIT.park = { eye: [-4.6, 3.6, 34], at: [-13.2, 2.9, 20], fov: 46, cars, words: ['This is the park, with its pond and its bandstand.', 'Nobody is in it this morning. A busy road runs right past the gate.'] }; }
 // the far homes: families set off by car down the long road
-{ const c = car(g, 36, 38.3, 0, 2); c.puff.visible = false; person(g, 34.6, 39.6, -0.4, 4, { arms: ['down', 'fwd'], y: 0.12 }); kid(g, 36.6, 39.8, 0.3, 1, { y: 0.12 });
-  const cars = loopCars([[14, 34.5, 60, 34.5, 0, 5.2, 0], [14, 34.5, 60, 34.5, 0, 5.2, 2.2], [14, 34.5, 60, 34.5, 0, 5.2, 3.6]]);
-  VISIT.homes = { eye: [47.8, 3.2, 40.9], at: [33, 2.2, 38.2], fov: 46, cars, words: ['These are the far homes, at the end of the long road.', 'It is a long way from here to the school and the shops, so the families set off by car.'] }; }
+{ const c = car(g, 36, 38.5, 0, 2); c.puff.visible = false; person(g, 34.2, 37.0, 2.6, 4, { arms: ['down', 'fwd'], y: 0.12 }); kid(g, 37.6, 36.9, 3.4, 1, { y: 0.12 });
+  const cars = loopCars([[14, 34.5, 60, 34.5, 0, 6.4, 0], [14, 34.5, 60, 34.5, 0, 6.4, 3.4]]);
+  VISIT.homes = { eye: [33.5, 3.4, 29.3], at: [36, 1.9, 41], fov: 50, cars, words: ['These are the far homes, at the end of the long road.', 'It is a long way from here to the school and the shops, so the families set off by car.'] }; }
 const visitPlate = plate(s, '', [0, 0, 0], ''); visitPlate.hide = true; let active = null;
 
 // ---- the cameras ------------------------------------------------------------------------------------------------------------------------------
