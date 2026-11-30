@@ -80,8 +80,8 @@ function ground() {
   B(g, 76, 0, 168, 220, -1, 1, '#cfc7b4'); texBox(g, 76, 0, 168, 220, -0.02, 0.04, tileMat('grass', '#a9c77e'), 4, 4).castShadow = false;   // the east bank
   B(g, -100, 0, 140, 220, -1, 1, '#8fc468'); B(g, -19, 0, 24, 220, -2.2, 1, '#3d87c4'); blk(g, -19, 0, 24, 220, -1.2, 0.5, '#4f9ad6', { shadow: false, mat: soft('#69b4ea', 0.75) });
   // Cross Street, the side street, the road to the hospital and the long road to the far homes
-  B(g, 59, 0, 106, 9, 0, 0.05, ROAD, NOSH); B(g, 49, 0, 10, 110, 0, 0.05, ROAD, NOSH); B(g, 106, -15, 6, 22, 0, 0.05, ROAD, NOSH); B(g, 109, 26, 6, 44, 0, 0.05, ROAD, NOSH);
-  for (const sd of [-1, 1]) { texBox(g, 23.75, sd * 5.75, 35.5, 2.5, 0, 0.12, PAVE, 1.6, 1.6); texBox(g, 84, sd * 5.75, 54, 2.5, 0, 0.12, PAVE, 1.6, 1.6); texBox(g, 42.75, sd * 30, 2.5, 46, 0, 0.12, PAVE, 1.6, 1.6); texBox(g, 55.25, sd * 30, 2.5, 46, 0, 0.12, PAVE, 1.6, 1.6); texBox(g, 38.25, sd * 11, 6.5, 8, 0, 0.12, PAVE, 1.6, 1.6); texBox(g, 60.5, sd * 11, 8, 8, 0, 0.12, PAVE, 1.6, 1.6); texBox(g, 8, sd * 11, 5.2, 8, 0, 0.12, PAVE, 1.6, 1.6); }
+  B(g, 59, 0, 106, 9, 0, 0.05, ROAD, NOSH); B(g, 49, 0, 10, 110, 0, 0.05, ROAD, NOSH); B(g, 108, -10, 6, 12, 0, 0.05, ROAD, NOSH); B(g, 109, 26, 6, 44, 0, 0.05, ROAD, NOSH);
+  for (const sd of [-1, 1]) { texBox(g, 23.75, sd * 5.75, 35.5, 2.5, 0, 0.12, PAVE, 1.6, 1.6); texBox(g, 84, sd * 5.75, 54, 2.5, 0, 0.12, PAVE, 1.6, 1.6); texBox(g, 42.75, sd * 30, 2.5, 46, 0, 0.12, PAVE, 1.6, 1.6); texBox(g, 55.25, sd * 30, 2.5, 46, 0, 0.12, PAVE, 1.6, 1.6); texBox(g, 38.25, sd * 11, 6.5, 8, 0, 0.12, PAVE, 1.6, 1.6); texBox(g, 60.5, sd * 11, 8, 8, 0, 0.12, PAVE, 1.6, 1.6); texBox(g, 8, sd * 11, 5.2, 8, 0, 0.12, PAVE, 1.6, 1.6); texBox(g, 42.75, sd * 5.75, 2.5, 2.5, 0, 0.12, PAVE, 1.6, 1.6); texBox(g, 55.5, sd * 5.75, 3, 2.5, 0, 0.12, PAVE, 1.6, 1.6); }
   for (let x = 8; x < 110; x += 4) if (x < 40 || x > 58) B(g, x, 0, 1.8, 0.16, 0.05, 0.02, LINE, NOSH); for (let z = -52; z < 54; z += 4) if (Math.abs(z) > 7) B(g, 49, z, 0.16, 1.8, 0.05, 0.02, LINE, NOSH);
   // zebra crossings: two on Cross Street beside the crossroads, and one on the side street by the school
   for (let i = 0; i < 6; i++) { B(g, 42.6, -3.75 + i * 1.5, 2.2, 0.8, 0.05, 0.03, LINE, NOSH); B(g, 55.4, -3.75 + i * 1.5, 2.2, 0.8, 0.05, 0.03, LINE, NOSH); B(g, 45.25 + i * 1.5, -19.5, 0.8, 2.4, 0.05, 0.03, LINE, NOSH); }
@@ -97,16 +97,20 @@ function lamp(x, z) { B(g, x, z, 0.2, 0.2, 0.12, 4.6, '#3a4258'); B(g, x, z - Ma
 function lights(x, z, lit, ry = 0) { const p = group(g, x, 0.12, z); p.rotation.y = ry; B(p, 0, 0, 0.22, 0.22, 0, 3.6, '#3a4258'); B(p, 0, 0, 0.7, 0.7, 3.6, 2.0, '#2a2f3c'); ['#ff5a4a', '#ffb53a', '#59e06a'].forEach((c, i) => { const on = i === lit; blk(p, -0.37, 0, 0.06, on ? 0.56 : 0.4, 5.02 - i * 0.62 - (on ? 0.08 : 0), on ? 0.56 : 0.4, c, { shadow: false, mat: GL(on ? hot(c, 2.4) : '#4a4f5c') }); }); }
 function glass(x, z, w, h, c, i) { const m = tileMat('win', c); texBox(g, x, z, w, w, 0.12, h, m, 2, 2); texBox(g, x, z, w - 1.6, w - 1.6, h + 0.12, 2.4, m, 2, 2); texBox(g, x, z, w - 3.4, w - 3.4, h + 2.52, 2.2, m, 2, 2); B(g, x, z, w + 0.2, w + 0.2, 0.12, 0.8, '#e8ecef');
   if (i === 4) { B(g, x, z, w - 3.2, w - 3.2, h + 4.72, 0.3, '#6dbb4f'); tree(g, x - 0.8, h + 5, z, 1.1, '#58b24a'); tree(g, x + 1, h + 5, z + 0.8, 0.9, '#e9a13a'); } else B(g, x, z, 0.3, 0.3, h + 4.72, 2.2, '#e8ecef'); }
+// one home of a terrace: brick, a warm tiled roof in steps, a chimney and a coloured door. alongX: the terrace runs along x
+function home(x, z, alongX, i) { const p = group(g, x, 0, z), d = ['#3f78b5', '#e0503a', '#2e9b5a', '#e9ad1c', '#8a5fc2'][i % 5]; if (alongX) p.rotation.y = PI / 2;
+  texBox(p, 0, 0, 5, 4.2, 0, 3.4, wallMat('brick')); for (let q = 0; q < 4; q++) B(p, 0, 0, 5.4 * (1 - q * 0.22), 4.4, 3.4 + q * 0.45, 0.45, q % 2 ? '#c8643f' : '#e07a4c'); B(p, -1.2, 1, 0.6, 0.6, 3.4, 2.4, '#b5553a');
+  for (const f of [-1, 1]) { B(p, f * 2.52, -0.9, 0.08, 0.9, 0, 1.9, d); B(p, f * 2.52, 0.9, 0.08, 1.1, 1.1, 1.1, '#cfe9f4'); } }
 function district() {
   ground();
   // the shops, between the bridge and the crossroads, and one more on each side beyond the crossroads
   for (const sd of [-1, 1]) { for (let i = 0; i < 4; i++) shop(13.65 + i * 6.1, sd, 6.1, i + (sd > 0 ? 3 : 0)); shop(68, sd, 6.4, sd > 0 ? 1 : 4); for (const x of [9, 22, 36.5, 62, 70]) lamp(x, sd * 6.3); if (EVE) for (const x of [15.5, 28, 66]) { B(g, x, sd * 6.2, 1.1, 1.1, 0.12, 0.5, '#a9743f'); tree(g, x, 0.5, sd * 6.2, 1.5, AUT[(x | 0) % 5]); } }
   // plain buildings behind the shops, so that the landmarks stand out
-  for (const sd of [-1, 1]) for (let i = 0; i < 4; i++) { const h = 3 + (i * 7 % 3); B(g, 14 + i * 6.6, sd * 21, 5.6, 8, 0, h, ['#e9e1cf', '#ddd6c6', '#ece7da'][i % 3]); B(g, 14 + i * 6.6, sd * 21, 4.4, 6.6, h, 0.5, ['#b7a58c', '#a8b0b8', '#c2a890'][i % 3]); }
+  for (const sd of [-1, 1]) for (const z of [20.5, 29]) for (let i = 0; i < 6; i++) home(11.5 + i * 4.6, sd * z, true, i + (z > 25 ? 2 : 0) + (sd > 0 ? 1 : 0));
   // the clock tower, on the south-east corner of the crossroads
-  { const x = 61.5, z = 12.5; B(g, x, z, 3.2, 3.2, 0.12, 1, '#c9b89a'); B(g, x, z, 2.4, 2.4, 1.12, 12, '#f1e3c4'); B(g, x, z, 3.4, 3.4, 13.12, 3.4, '#f6ecd4'); B(g, x, z, 3.8, 3.8, 16.52, 0.5, '#16a3a3'); B(g, x, z, 2.6, 2.6, 17.02, 0.8, '#1fb5b5'); B(g, x, z, 1.2, 1.2, 17.82, 1, '#ffd257');
+  { const x = 61.5, z = 12.5; B(g, x, z, 3.2, 3.2, 0.12, 1, '#c9b89a'); B(g, x, z, 2.4, 2.4, 1.12, 9, '#f1e3c4'); B(g, x, z, 3.4, 3.4, 10.12, 3.4, '#f6ecd4'); B(g, x, z, 3.8, 3.8, 13.52, 0.5, '#16a3a3'); B(g, x, z, 2.6, 2.6, 14.02, 0.8, '#1fb5b5'); B(g, x, z, 1.2, 1.2, 14.82, 1, '#ffd257');
     const face = (k, W, H) => { R(k, 0, 0, W, H, '#f6ecd4'); O(k, 50, 50, 46, INK); O(k, 50, 50, 40, '#fff'); for (let i = 0; i < 12; i++) { const a = i / 6 * PI; R(k, 50 + Math.sin(a) * 34 - 2, 50 - Math.cos(a) * 34 - 2, 4, 4, INK); } k.strokeStyle = INK; k.lineCap = 'round'; k.lineWidth = 5; const hr = (EVE ? 6 : 8) / 6 * PI; k.beginPath(); k.moveTo(50, 50); k.lineTo(50 + Math.sin(hr) * 20, 50 - Math.cos(hr) * 20); k.stroke(); k.lineWidth = 3.5; k.beginPath(); k.moveTo(50, 50); k.lineTo(50, 17); k.stroke(); };
-    board(g, x - 1.72, 13.42, z, 2.8, 2.8, -PI / 2, face); board(g, x, 13.42, z - 1.72, 2.8, 2.8, PI, face); board(g, x + 1.72, 13.42, z, 2.8, 2.8, PI / 2, face); }
+    board(g, x - 1.72, 10.42, z, 2.8, 2.8, -PI / 2, face); board(g, x, 10.42, z - 1.72, 2.8, 2.8, PI, face); board(g, x + 1.72, 10.42, z, 2.8, 2.8, PI / 2, face); }
   // the school: red brick with a yellow bell tower and a playground, one block north of the crossroads
   { const br = wallMat('brick'); texBox(g, 68.5, -29, 19, 10, 0.12, 6, br); B(g, 68.5, -29, 19.6, 10.6, 6.12, 0.5, '#d2553a'); B(g, 68.5, -29, 17, 8, 6.62, 0.5, '#bd4a32'); B(g, 68.5, -29, 14, 5.4, 7.12, 0.5, '#d2553a');
     texBox(g, 59.6, -24.4, 3.6, 3.6, 0.12, 9.5, br); B(g, 59.6, -24.4, 4.2, 4.2, 9.62, 0.5, '#f2c230'); for (const a of [-1.5, 1.5]) for (const b of [-1.5, 1.5]) B(g, 59.6 + a, -24.4 + b, 0.5, 0.5, 10.12, 1.9, '#f2c230'); B(g, 59.6, -24.4, 1.1, 1.1, 10.5, 1.1, '#e9ad1c'); B(g, 59.6, -24.4, 4.4, 4.4, 12.02, 0.5, '#f2c230'); B(g, 59.6, -24.4, 3, 3, 12.52, 0.6, '#ffd257'); B(g, 59.6, -24.4, 1.4, 1.4, 13.12, 0.7, '#f2c230');
@@ -120,16 +124,14 @@ function district() {
   // the work district: tall blue-green glass with stepped tops, at the east end of Cross Street. One has a roof garden
   [[77, -11.5, 8, 22, '#58c2bd'], [87, -12, 8.6, 30, '#49b0c4'], [98, -11.5, 8, 24, '#6fd0c0'], [77, 11.5, 8, 26, '#49b0c4'], [87.5, 12, 8.6, 17, '#6fd0c0'], [98, 11.5, 8, 28, '#58c2bd']].forEach(([x, z, w, h, c], i) => glass(x, z, w, h, c, i));
   // the hospital: white with a large blue H, on a small rise in the north-east. Its only road leaves from Cross Street
-  { B(g, 104, -32, 30, 22, 0, 1.5, '#9bc873'); B(g, 104, -32, 24, 16, 1.5, 1.5, '#8fc468'); B(g, 106, -15, 6, 22, 0.05, 0.02, ROAD, NOSH); B(g, 104, -33, 16, 8, 3, 7, '#fbfbf6'); B(g, 104, -33, 16.2, 8.2, 6.2, 0.9, '#2f6fd0'); B(g, 97, -31, 6, 10, 3, 4.5, '#f1f3f2'); B(g, 104, -33, 13, 6, 10, 0.5, '#e4e9ec');
-    for (let i = 0; i < 6; i++) for (const y of [4, 7.6]) B(g, 97.8 + i * 2.5, -28.96, 1.5, 0.08, y, 1.3, '#bfe3f2');
+  { const hg = group(g, 0, 1.5, 5); B(hg, 110, -32, 34, 26, -1.5, 1.5, '#a5cd7c'); B(hg, 110, -32, 30, 22, 0, 1.5, '#9bc873'); B(hg, 110, -32, 24, 16, 1.5, 1.5, '#8fc468'); B(hg, 110, -33, 16, 8, 3, 7, '#fbfbf6'); B(hg, 110, -33, 16.2, 8.2, 6.2, 0.9, '#2f6fd0'); B(hg, 103, -31, 6, 10, 3, 4.5, '#f1f3f2'); B(hg, 110, -33, 13, 6, 10, 0.5, '#e4e9ec');
+    for (let i = 0; i < 6; i++) for (const y of [4, 7.6]) B(hg, 103.8 + i * 2.5, -28.96, 1.5, 0.08, y, 1.3, '#bfe3f2');
     const H = (k, W, H2) => { R(k, 0, 0, W, H2, '#2f6fd0'); R(k, 5, 5, W - 10, H2 - 10, '#fff'); R(k, 9, 9, W - 18, H2 - 18, '#2f6fd0'); T(k, 'H', 50, 80, 82, '#fff'); };
-    B(g, 104, -33, 5.4, 5.4, 10.5, 5.6, '#2f6fd0'); board(g, 101.28, 10.6, -33, 5.2, 5.2, -PI / 2, H, 60); board(g, 104, 10.6, -30.28, 5.2, 5.2, 0, H, 60); board(g, 104, 10.6, -35.72, 5.2, 5.2, PI, H, 60); B(g, 104, -27.6, 5, 2.6, 5.4, 0.3, '#2f6fd0'); for (const a of [-2.2, 2.2]) B(g, 104 + a, -26.6, 0.3, 0.3, 3, 2.4, '#e4e9ec'); }
+    B(hg, 110, -33, 5.4, 5.4, 10.5, 5.6, '#2f6fd0'); board(hg, 107.28, 10.6, -33, 5.2, 5.2, -PI / 2, H, 60); board(hg, 110, 10.6, -30.28, 5.2, 5.2, 0, H, 60); board(hg, 110, 10.6, -35.72, 5.2, 5.2, PI, H, 60); B(hg, 110, -27.6, 5, 2.6, 5.4, 0.3, '#2f6fd0'); for (const a of [-2.2, 2.2]) B(hg, 110 + a, -26.6, 0.3, 0.3, 3, 2.4, '#e4e9ec'); }
   // the far homes: alone at the south-east edge, on a low rise at the end of a long road with no bus stop
   { B(g, 109, 49, 30, 22, 0, 1.6, '#9bc873'); B(g, 109, 50, 23, 15, 1.6, 1.6, '#8fc468'); [[101, 46, 'red'], [106.5, 45, 'yellow'], [112, 46.5, 'blue'], [117, 48, 'red'], [103.5, 53, 'green'], [110, 54, 'red'], [116, 54.5, 'yellow']].forEach(([x, z, r], i) => cottage(g, x, 3.2, z, { s: 3.6, roof: { red: '#d2553a', yellow: '#e9ad1c', blue: '#3f78b5', green: '#2e9b5a' }[r], face: -1 })); atree(98, 52, 2, 2); atree(120, 52, 2.2, 1); }
   // the homes by the river, at the west end: terraces with warm tiled roofs and coloured doors
-  for (const sd of [-1, 1]) for (const [x, n] of [[-2.5, 8], [4.6, 7]]) for (let i = 0; i < n; i++) { const z = sd * (18.5 + i * 4.2 - (x > 0 ? 0 : 5)), d = ['#3f78b5', '#e0503a', '#2e9b5a', '#e9ad1c', '#8a5fc2'][(i + (sd > 0 ? 2 : 0)) % 5]; if (Math.abs(z) < 9) continue;
-    texBox(g, x, z, 5, 4, 0, 3.4, wallMat('brick')); for (let q = 0; q < 4; q++) B(g, x, z, 5.4 * (1 - q * 0.22), 4.2, 3.4 + q * 0.45, 0.45, q % 2 ? '#c8643f' : '#d9734a'); B(g, x - 1.2, z + 1, 0.6, 0.6, 3.4, 2.4, '#b5553a');
-    for (const f of [-1, 1]) { B(g, x + f * 2.52, z - 0.9, 0.08, 0.9, 0, 1.9, d); B(g, x + f * 2.52, z + 0.9, 0.08, 1.1, 1.1, 1.1, '#cfe9f4'); } }
+  for (const sd of [-1, 1]) for (const [x, n] of [[-2.5, 8], [4.2, 9]]) for (let i = 0; i < n; i++) { const z = sd * (13.5 + i * 4.2); if (x > 0 && Math.abs(z) < 34) continue; home(x, z, false, i + (sd > 0 ? 2 : 0)); }
   for (let i = 0; i < 9; i++) for (const sd of [-1, 1]) atree(1 + (i % 2) * 0.6, sd * (13 + i * 4.3), 1.5, i);
   // more plain blocks far to the east, so that Cross Street does not end in nothing
   for (let i = 0; i < 6; i++) B(g, 116 + (i % 3) * 9, (i < 3 ? -1 : 1) * (12 + (i % 2) * 3), 7, 8, 0, 6 + (i * 5 % 7), ['#dfe6e6', '#d3dcdf', '#e6e4d8'][i % 3]);
@@ -170,29 +172,29 @@ const corner = (n, x, z, turn, o = {}) => { for (let i = 0; i < n; i++) { const 
 const look = (eye, at, fov) => Object.assign(s, { eye, at, fov });
 const POSE = {
   // 1. The view from the bridge: the whole district ahead
-  1() { const b = bus(-11.9, lane, 0, { y: 5 }); family(b, { arms: [['down', 'down'], ['up', 'down'], ['down', 'down']] }); look(seat(b, 2.7, 3.0), [62, 0.5, -1], 50);
+  1() { const b = bus(-11.9, lane, 0, { y: 5 }); family(b, { arms: [['down', 'down'], ['up', 'down'], ['down', 'down']] }); look(seat(b, 4.6, 4.2), [62, -1, -1], 52);
     QUEUE(9, 41, lane, 0); QUEUE(10.5, 41, 2.2, PI); QUEUE(58, 104, lane, 0); QUEUE(59, 104, 2.2, PI); car(46.5, -3, -PI / 2, 2); car(51.5, 2.5, PI / 2, 4); for (let z = 9; z < 40; z += 6) { car(46.5, z, PI / 2, z); car(51.5, -z - 2, -PI / 2, z + 1); }
-    corner(4, 38.6, -5.6, PI); corner(4, 38.6, 5.6, 0); signalBoxFar();
-    for (const [t, x, y, z] of [['Shops', 24, 6.5, -11], ['School', 60, 15.5, -25], ['Park', 66, 9, 30], ['Work district', 87, 35, 0], ['Hospital', 104, 18.5, -33], ['Homes', 4, 6.6, 26], ['Far homes', 109, 9.5, 49], ['Cross Street', 30, 1.2, 0], ['Clock tower', 61.5, 20, 12.5]]) plate(s, t, [x, y, z]); },
+    corner(4, 55.4, -5.6, -0.9); corner(4, 55.4, 5.6, -2.2);
+    for (const [t, x, y, z] of [['Shops', 24, 6.5, -11], ['School', 62, 15.5, -27], ['Park', 64, 7.4, 27], ['Work district', 87, 35, 0], ['Hospital', 110, 24, -28], ['Homes', 22, 6.4, -25], ['Homes', 22, 6.4, 25], ['Far homes', 111, 12.5, 50], ['Cross Street', 28, 1.2, 0], ['Clock tower', 61.5, 17.4, 12.5]]) plate(s, t, [x, y, z]); },
   // 2. The bus is stuck: six yellow markers, with the mouse on the school
-  2() { const b = bus(14.25, lane, 0); family(b, { heads: [0.5, 0.35, -0.3] }); look(seat(b, 2.3, 2.5), [62, 6.2, -1.5], 58);
+  2() { const b = bus(14.25, lane, 0); family(b, { heads: [0.5, 0.35, -0.3] }); look(seat(b, 3.6, 3.1), [62, 5.2, -1.5], 58);
     QUEUE(22, 41, lane, 0); QUEUE(5.6, 41, 2.2, PI); car(31.8, lane, 0, 1, { van: '#fbfbf6', cross: true, puff: false }); QUEUE(58, 100, lane, 0); QUEUE(59, 100, 2.2, PI); car(46.5, -3, -PI / 2, 2); car(51.5, 2.5, PI / 2, 4); car(46.5, 9, PI / 2, 1); car(51.5, -10, -PI / 2, 3);
-    corner(4, 38.6, -5.6, PI); corner(5, 38.6, 5.6, 0); [[18, -5.8, 1.2], [25, 5.8, -1.8], [30, -5.6, 2], [12, 5.7, 1]].forEach(([x, z, t], i) => person(g, x, z, t, i + 3));
-    marker(24, 8, -9.5, 'Shops'); marker(59.6, 17.5, -24.4, 'School', true); marker(64, 10.5, 27, 'Park'); marker(87, 38, 0, 'Work district'); marker(104, 20.5, -33, 'Hospital'); marker(107, 11, 48, 'Homes'); },
+    corner(4, 55.4, -5.6, -0.9); corner(5, 55.4, 5.6, -2.2); [[18, -5.8, 1.2], [25, 5.8, -1.8], [30, -5.6, 2], [12, 5.7, 1]].forEach(([x, z, t], i) => person(g, x, z, t, i + 3));
+    marker(24, 8, -9.5, 'Shops'); marker(59.6, 17.5, -24.4, 'School', true); marker(64, 10.5, 27, 'Park'); marker(87, 38, 0, 'Work district'); marker(110, 24, -28, 'Hospital'); marker(107, 11, 48, 'Homes'); },
   // 3. The child looks at the school: children wait at the zebra crossing while cars go past
   3() { const b = bus(36.25, lane, 0); family(b, { heads: [1.0, 1.0, 0.9], arms: [['down', 'down'], ['up', 'down'], ['down', 'down']] }); look([37.4, 5.9, -0.9], [52.5, 2.6, -21.5], 47);
     car(51.5, -19.3, -PI / 2, 0, { fast: true }); car(51.5, -30, -PI / 2, 3, { fast: true }); car(46.5, -12.6, PI / 2, 1); car(46.5, -27, PI / 2, 5, { fast: true }); car(51.5, -9.5, -PI / 2, 2); car(46, -2.4, 0, 4); car(54.5, 2.2, PI, 1); car(60, 2.2, PI, 2);
     [[42.9, -19.9, 0], [42.5, -18.8, 1], [43.1, -17.8, 2], [42.3, -21, 3], [42.2, -17.1, 0]].forEach(([x, z, i], n) => kid(g, x, z, PI / 2 + (n % 2 ? 0.5 : -0.2), i + n, { sad: true, head: n === 1 ? 0.7 : 0 })); person(g, 41.9, -19.6, PI / 2 - 0.3, 5, { sad: true });
-    marker(104, 20.5, -33, 'Hospital'); plate(s, 'School', [68.5, 8.4, -29]); },
+    marker(110, 24, -28, 'Hospital'); plate(s, 'School', [68.5, 8.4, -29]); },
   // 4. Florence offers to help: the signal box has one large empty yellow frame, and everybody waits
   4() { jam(null, 0); },
   // 5. The first goal, cars go faster: cars pour through, the crowd at the crossing grows, and the bus still waits
   5() { jam('cars', 2); },
   // 6. A second goal, the bus arrives on time: the bus drives through, and the cars queue in the side street
-  6() { const b = bus(40.5, lane, 0); family(b, { heads: [0, -0.2, -0.5], arms: [['up', 'up'], ['up', 'up'], ['down', 'up']] }); look(seat(b, 2.6, 2.5, 0.1), [63, 3.4, 4.2], 44);
-    lights(56.8, -5.2, 2); lights(41.3, 5.3, 2); signalBox(58.6, 8.3, 'bus');
+  6() { const b = bus(40.5, lane, 0); family(b, { heads: [0, -0.2, -0.5], arms: [['up', 'up'], ['up', 'up'], ['down', 'up']] }); look(seat(b, 3.7, 3.1, 0.1), [64, 3.2, 4.4], 46);
+    lights(57.2, -5.5, 2); signalBox(59, 9.6, 'bus');
     for (const z of [-7.6, -12.6, -17.6]) car(51.5, z, -PI / 2, -z | 0); for (const z of [8, 13, 18]) car(46.5, z, PI / 2, z | 0); for (const x of [59.5, 64.5, 69.5, 74.5]) car(x, 2.2, PI, x | 0); car(74, lane, 0, 2, { fast: true });
-    corner(4, 55.8, -6, PI / 2); corner(3, 55.6, 6, PI / 2 + 1); [[62, -5.8, -1.2], [66, -5.7, -1.6]].forEach(([x, z, t], i) => person(g, x, z, t, i, { arms: ['up', 'down'] })); },
+    corner(4, 55.4, -5.6, -0.9); corner(4, 55.4, 5.5, -2.2); [[62, -5.8, -1.2], [66, -5.7, -1.6]].forEach(([x, z, t], i) => person(g, x, z, t, i, { arms: ['up', 'down'] })); },
   // 7. Florence asks which goal is right for everyone: the frame is empty again, and the three cards stand beside it
   7() { jam(null, 0, true); },
   // r1. The ride home: the bus drives west along Cross Street towards the bridge without stopping
@@ -217,12 +219,11 @@ const POSE = {
     ['safe', 'air', 'hospital'].forEach((id, i) => card(sg, id, -3.2 + i * 3.2, 0.2, 0.03, 2.75)); },
 };
 // the crossroads seen from the stuck bus, for pictures 4, 5 and 7. inside: the card in the frame; lit: which lamp is on; rack: the three cards stand beside the box
-function jam(inside, lit, rack) { const b = bus(29.75, lane, 0); family(b, { heads: [-0.35, -0.5, -0.7], arms: [['down', 'down'], inside ? ['down', 'down'] : ['down', 'up'], ['down', 'down']] }); look(seat(b, 2.5, 2.45, -0.15), [rack ? 58.5 : 56.5, 3.5, rack ? 8 : 6], rack ? 43 : 40);
-  lights(41.2, -5.2, lit); lights(56.8, 5.4, lit === 2 ? 2 : 0, PI); signalBox(57.4, 8.6, inside, rack);
-  if (inside === 'cars') { car(38, lane, 0, 1); for (const [x, i] of [[46.5, 0], [54, 3], [62.5, 2], [72, 5], [82, 4]]) car(x, lane, 0, i, { fast: true }); for (const [x, i] of [[40, 2], [50, 4], [59, 1], [68, 0], [78, 3]]) car(x, 2.2, PI, i, { fast: true }); corner(9, 38.4, 5.5, 0); corner(6, 38.4, -5.6, PI); for (const z of [9.5, 14.5]) car(46.5, z, PI / 2, z | 0); }
-  else { car(38, lane, 0, 1); car(45.5, -3.2, -PI / 2, 2); car(52, 1.5, PI / 2 + 0.2, 4); car(46.4, 8.6, PI / 2, 0); for (const x of [41, 58.5, 63.5, 68.5]) car(x, 2.2, PI, x | 0); car(36, 2.2, PI, 3, { van: '#f1f3f2' }); car(58, lane, 0, 3); car(63, lane, 0, 5); corner(3, 38.4, 5.5, 0); corner(3, 38.4, -5.6, PI); }
+function jam(inside, lit, rack) { const b = bus(29.75, lane, 0); family(b, { heads: [-0.35, -0.5, -0.7], arms: [['down', 'down'], inside ? ['down', 'down'] : ['down', 'up'], ['down', 'down']] }); look(seat(b, 3.7, 3.1, -0.15), [rack ? 60 : 57.5, 3.3, rack ? 8 : 5.5], rack ? 44 : 41);
+  lights(57.2, -5.5, lit); lights(41.4, 5.5, lit, PI); signalBox(59, 9.6, inside, rack);
+  if (inside === 'cars') { car(38, lane, 0, 1); for (const [x, i] of [[46.5, 0], [54, 3], [62.5, 2], [72, 5], [82, 4]]) car(x, lane, 0, i, { fast: true }); for (const [x, i] of [[40, 2], [50, 4], [59, 1], [68, 0], [78, 3]]) car(x, 2.2, PI, i, { fast: true }); corner(9, 55.4, 5.5, -2.2); corner(6, 55.4, -5.6, -0.9); for (const z of [9.5, 14.5]) car(46.5, z, PI / 2, z | 0); }
+  else { car(38, lane, 0, 1); car(45.5, -3.2, -PI / 2, 2); car(52, 1.5, PI / 2 + 0.2, 4); car(46.4, 8.6, PI / 2, 0); for (const x of [41, 58.5, 63.5, 68.5]) car(x, 2.2, PI, x | 0); car(36, 2.2, PI, 3, { van: '#f1f3f2' }); car(58, lane, 0, 3); car(63, lane, 0, 5); corner(3, 55.4, 5.5, -2.2); corner(3, 55.4, -5.6, -0.9); }
   car(31, 2.2, PI, 2); car(26, 2.2, PI, 5); }
-const signalBoxFar = () => { const e = s.eye; s.eye = [30, 5, -2.2]; signalBox(57.4, 8.6, null); s.eye = e; };
 // the calmer street of the evening: people on foot, trees in planters, another bus, and very few cars
 function evening(end) { if (!end) bus(9.5, lane, 0, { sign: 'City Streets', riders: [[0, -0.6, 1], [1, 0.6, 3]] }); car(end ? 24 : 38, lane, 0, 1, { c: '#bcd9c8' });
   [[20, -5.8, 1.6, 0], [21.2, -5.6, -1.5, 1], [12, -5.7, 1.4, 2], [16, 5.8, -1.6, 3], [11, 5.9, 1.7, 4], [6.5, 5.6, -1.5, 5], [14.5, -5.9, 0.2, 6]].forEach(([x, z, t, i]) => (i % 3 === 2 ? kid : person)(g, x, z, t, i, { arms: i % 2 ? ['up', 'down'] : ['down', 'down'], step: 0.12 })); }

@@ -54,14 +54,14 @@ function shuttle(g, noseX, seen, o = {}) { const s = group(g, noseX - 2.3, 0, 0)
   B(s, 0, 0, 4.7, 2.3, 2.55, 0.16, GREEN); B(s, -0.3, 0, 3.2, 1.6, 2.71, 0.1, '#274a7a');   // the roof with its solar panel
   B(s, 1.7, 0, 0.5, 0.5, 2.71, 0.22, '#e8edf2'); B(s, 1.7, 0, 0.3, 0.3, 2.93, 0.12, INK); blk(s, 1.86, 0, 0.06, 0.22, 2.95, 0.07, '#8dfcff', { shadow: false, mat: new THREE.MeshBasicMaterial({ color: hot('#8dfcff', 2.4) }) });   // the sensor on the roof
   B(s, 1.75, 0, 1.1, 2.2, 1.35, 1.2, INK); panel(s, 2.31, 1.95, 0, 1.92, 1.08, screenMat(seen), Math.PI / 2);   // the screen on its front
-  B(s, 2.32, 0, 0.14, 2.3, 0.34, 0.2, CREAM); for (const c of [-1, 1]) blk(s, 2.31, c * 0.72, 0.06, 0.42, 0.72, 0.3, '#fff3c4', { shadow: false, mat: new THREE.MeshBasicMaterial({ color: hot('#fff1b8', o.dark ? 3.2 : 1.5) }) });
+  B(s, 2.32, 0, 0.14, 2.3, 0.34, 0.2, CREAM); for (const c of [-1, 1]) blk(s, 2.31, c * 0.72, 0.06, 0.42, 0.72, 0.3, '#fff3c4', { shadow: false, mat: new THREE.MeshBasicMaterial({ color: hot('#fff1b8', o.dark ? 2.1 : 1.5) }) });
   blk(s, 2.31, 0, 0.05, 0.5, 0.78, 0.12, INK, { shadow: false });
-  if (o.dark) { const beam = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.9, 2.3), soft('#fff0b0', 0.1)); beam.position.set(5.1, 0.62, 0); s.add(beam); }
+  if (o.dark) { const len = o.beam || 1, beam = new THREE.Mesh(new THREE.BoxGeometry(len, 0.8, 2.1), soft('#fff0b0', 0.1)); beam.position.set(2.4 + len / 2, 0.6, 0); s.add(beam); const lamp = new THREE.PointLight('#fff0c0', 5, 10, 1.4); lamp.position.set(3.6, 1.1, 0); s.add(lamp); }
   if (o.riders) { B(s, 0, 0, 3.6, 1.8, 1.0, 0.3, '#3c5a86'); [[0.2, FAMILY[0], 0.5], [-0.75, FAMILY[1], -0.5], [-1.35, FAMILY[2], 0.45]].forEach(([a, f, c]) => fig(s, a, 0.95, c, { ...f, k: f.k * 0.9, sit: true, turn: Math.PI / 2 - 0.5, arms: a > 0 ? ['up', 'down'] : ['down', 'down'] })); }
   if (o.plate) { B(s, -0.2, 1.14, 1.24, 0.06, 0.42, 0.74, '#ffdf3d'); panel(s, -0.2, 0.79, 1.18, 1.14, 0.64, plateMat(true)); }
   return s; }
 // a soft flag on the stop line; flat lays it down, pushed over along the lane
-function flag(g, z, flat) { const f = group(g, 0, 0.05, z); B(f, 0, 0, 0.3, 0.3, 0, 0.07, '#39445c'); const up = group(f, 0, 0.05, 0); B(up, 0, 0, 0.07, 0.07, 0, 1.0, '#f4f1e6'); B(up, 0, 0.2, 0.06, 0.42, 0.66, 0.34, ORANGE); B(up, 0, 0.2, 0.065, 0.14, 0.66, 0.34, '#ffffff'); if (flat) { up.rotation.z = -Math.PI / 2 + 0.06; up.position.x = 0.1; } return f; }
+function flag(g, z, flat) { const f = group(g, 0, 0.05, z); B(f, 0, 0, 0.34, 0.34, 0, 0.07, '#39445c'); const up = group(f, 0, 0.05, 0); B(up, 0, 0, 0.09, 0.09, 0, 1.3, '#f4f1e6'); B(up, 0, 0.3, 0.07, 0.6, 0.84, 0.46, ORANGE); B(up, 0, 0.3, 0.075, 0.2, 0.84, 0.46, '#ffffff'); if (flat) { up.rotation.z = -Math.PI / 2 + 0.05; up.position.x = 0.12; f.rotation.y = -0.55 * z / 1.95; } return f; }
 // the padded safety bar, up or down in its slot in the floor
 function bar(g, up) { B(g, 4.2, 0, 0.7, 5.0, 0, 0.05, '#2a3348'); if (!up) return; for (let i = 0; i < 8; i++) B(g, 4.2, -2.1 + i * 0.6, 0.46, 0.6, 0.05, 0.95, i % 2 ? '#1f2a44' : '#ffcf2e'); B(g, 4.2, 0, 0.56, 4.9, 1.0, 0.12, '#ffcf2e'); }
 // the walker dummy: plain foam blocks with no face, on a stand
@@ -85,19 +85,20 @@ function plateMat(small) { return pic(640, 356, (x, w, h) => { x.fillStyle = PAP
 // The hall. o: dark (the shutters are closed), tiles (the board, a list of [picture, mark]), mine (which tile is the child's own),
 // flat (the flags are knocked flat), barUp, shutMark (a yellow frame on the shutters), noBoard, people ('family', 'engineer' or 'none')
 function hall(o = {}) {
-  const s = newScene(26, { sun: [-9, 30, 15], tx: -4, haze: 0.0075, sunColour: o.dark ? '#aebfff' : '#ffdfae', sunPower: o.dark ? 0.5 : 3.1, lightPower: o.dark ? 0.62 : 1.25, skyLight: o.dark ? '#b6c4ff' : '#e9efff', groundLight: o.dark ? '#5a6490' : '#e6c898',
+  const s = newScene(26, { sun: [-9, 30, 15], tx: -4, haze: 0.0075, sunColour: o.dark ? '#aebfff' : '#ffdfae', sunPower: o.dark ? 0.5 : 3.1, lightPower: o.dark ? 0.8 : 1.25, skyLight: o.dark ? '#b6c4ff' : '#e9efff', groundLight: o.dark ? '#5a6490' : '#e6c898',
     skies: o.dark ? [['#1b2550', '#27346b', '#33407a'], ['#1b2550', '#27346b', '#33407a'], ['#1b2550', '#27346b', '#33407a']] : [['#f3e2c0', '#f6e7c9', '#f8ecd2'], ['#f3e2c0', '#f6e7c9', '#f8ecd2'], ['#f3e2c0', '#f6e7c9', '#f8ecd2']] }), g = s.g;
   Object.assign(s, { still: true, minAspect: 1.6, bloom: o.dark ? 0.75 : 0.5, ao: 0.9 });
   texBox(g, -8, 2, 90, 44, -0.5, 0.5, tileMat('pave', '#dccfb6'), 3.2, 3.2);                                   // the floor of the hall
   B(g, -14, 0, 62, 4.6, 0, 0.03, '#4a5670'); for (const c of [-1, 1]) B(g, -14, c * 2.3, 62, 0.16, 0, 0.045, '#f6f1e2');   // the test lane
   for (let a = -44; a < -5; a += 3) B(g, a, 0, 1.4, 0.14, 0, 0.045, '#f6f1e2');
+  if (!o.noLine) {
   B(g, 0, 0, 0.5, 4.6, 0, 0.055, '#ffffff');                                                                      // the stop line
   for (const a of [-4, -3, -2, -1]) B(g, a, 0, 0.13, 4.6, 0, 0.05, '#f6f1e2');
   for (const a of [1, 2, 3]) { B(g, a, 0, 0.13, 4.6, 0, 0.05, '#ffcf2e'); for (let k = 0; k < 6; k++) B(g, a, -2 + k * 0.8, 0.14, 0.3, 0, 0.052, INK); }
-  // a numbered marker beside each stripe, so that "two stripes before" and "three stripes past" can be counted. Past the line the markers are dark with a dashed edge
-  for (const a of [-4, -3, -2, -1, 1, 2, 3]) { const m = group(g, a, 0, 2.95); B(m, 0, 0, 0.08, 0.08, 0, 0.3, '#39445c'); B(m, 0, 0, 0.62, 0.07, 0.3, 0.62, a < 0 ? '#f6f1e2' : INK); const p = panel(m, 0, 0.61, 0.045, 0.56, 0.56, pic(96, 96, (x) => { x.fillStyle = a < 0 ? PAPER : INK; x.fillRect(0, 0, 96, 96); x.strokeStyle = a < 0 ? INK : '#ffcf2e'; x.lineWidth = 8; if (a > 0) x.setLineDash([12, 8]); x.strokeRect(4, 4, 88, 88); x.fillStyle = a < 0 ? INK : '#ffcf2e'; x.font = '900 70px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(Math.abs(a)), 48, 53); })); m.rotation.y = 0.85; }
+  // a number painted on the floor beside each stripe, so that "two stripes before" and "three stripes past" can be counted. Past the line the numbers are on dark squares with a dashed edge
+  for (const a of [-4, -3, -2, -1, 1, 2, 3]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.5), pic(96, 160, (x) => { x.fillStyle = a < 0 ? PAPER : INK; x.fillRect(0, 0, 96, 160); x.strokeStyle = a < 0 ? INK : '#ffcf2e'; x.lineWidth = 9; if (a > 0) x.setLineDash([14, 9]); x.strokeRect(5, 5, 86, 150); x.fillStyle = a < 0 ? INK : '#ffcf2e'; x.font = '900 150px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.save(); x.translate(48, 84); x.scale(0.62, 1); x.fillText(String(Math.abs(a)), 0, 0); x.restore(); })); m.rotation.x = -Math.PI / 2; m.position.set(a, 0.06, 3.3); g.add(m); }
   for (const c of [-1.95, -1.17, -0.39, 0.39, 1.17, 1.95]) flag(g, c, o.flat);
-  bar(g, o.barUp);
+  bar(g, o.barUp); }
   // the back wall, with boards along its foot, tall windows up the lane, and their shutters
   B(g, -12, -8, 80, 1, 0, 11, '#ecdcbc'); texBox(g, -12, -7.46, 80, 0.1, 0, 1.3, tileMat('board', '#c59a63'), 2.4, 1.3); B(g, -12, -7.42, 80, 0.16, 1.3, 0.14, '#9b7242');
   for (const a of [-40, -32, -24, -16, 8, 16]) B(g, a, -7.3, 0.6, 0.5, 0, 11, '#d9c49c');
@@ -114,39 +115,39 @@ function hall(o = {}) {
     t.forEach(([what, mark], i) => { panel(g, x0 + (i + 0.5) * tw, 4.62, -7.3, 1.36, 1.82, tileMatOf(what, mark)); if (i === o.mine) glowMarks(frame(g, x0 + (i + 0.5) * tw, 3.56, -7.22, 1.56, 2.12, true, { fill: false, t: 0.16 })); });
     for (const k of [-1, 1]) blk(g, -3.2 + k * (n * tw / 2 - 0.6), -7.1, 0.5, 0.3, 6.1, 0.14, '#fff3c4', { shadow: false, mat: new THREE.MeshBasicMaterial({ color: hot('#fff1c0', 1.6) }) }); }
   // the rail on the far side of the lane, with the family and the engineer behind it
-  if (o.people !== 'none') { for (let a = -9; a <= 5; a += 2) B(g, a, -3.7, 0.12, 0.12, 0, 1.05, '#39445c'); B(g, -2, -3.7, 14.2, 0.12, 0.98, 0.12, '#ffcf2e'); B(g, -2, -3.7, 14.2, 0.08, 0.5, 0.08, '#39445c');
-    if (o.people !== 'engineer') familyGroup(group(g, -0.6, 0, -4.9), 0.85);
-    fig(g, o.people === 'engineer' ? -1.5 : 3.6, 0, -4.7, { k: 1.3, shirt: '#ff8a1f', legs: '#39445c', skin: '#8a5a3c', hair: '#1f2a44', hat: '#ffd257', turn: 0.9, arms: o.wave ? ['up', 'down'] : ['down', 'fwd'] }); }
+  if (o.people !== 'none') { for (let a = -9; a <= 7; a += 2) B(g, a, -3.7, 0.12, 0.12, 0, 1.05, '#39445c'); B(g, -1, -3.7, 16.2, 0.12, 0.98, 0.12, '#ffcf2e'); B(g, -1, -3.7, 16.2, 0.08, 0.5, 0.08, '#39445c');
+    if (o.people !== 'engineer') familyGroup(group(g, 1.3, 0, -4.9), 0.85);
+    fig(g, o.people === 'engineer' ? (o.engX ?? -1.5) : 4.9, 0, -4.7, { k: 1.3, shirt: '#ff8a1f', legs: '#39445c', skin: '#8a5a3c', hair: '#1f2a44', hat: '#ffd257', turn: 0.9, arms: o.wave ? ['up', 'down'] : ['down', 'fwd'] }); }
   return s; }
 const TILES = ['sun', 'rain', 'cone', 'bike', 'dog', 'cross', 'moon'];
 const board = (marks) => TILES.map((k, i) => [k, marks[i]]);
-const CAM = { eye: [11.2, 2.0, 6.3], at: [0.2, 1.95, -1.2], fov: 38 };
+const CAM = { eye: [10, 2.8, 7.4], at: [0.3, 1.65, -1.2], fov: 38 };
 
 // ---- the six pictures -----------------------------------------------------------------------------------------------------------------
 const SCENES = {
   // 1. The hall, the shuttle under its banner, and the board with one open tile
-  1() { const s = hall({ tiles: board('t??????') }), g = s.g; shuttle(g, -2.6, ['walker']); dummy(g, 8);
+  1() { const s = hall({ tiles: board('t??????') }), g = s.g; shuttle(g, -2.6, ['walker']); dummy(g, 7);
     for (const c of [-1, 1]) { B(g, -3.4, c * 2.9, 0.14, 0.14, 0, 4.5, '#39445c'); B(g, -3.4, c * 2.9, 0.5, 0.5, 0, 0.14, '#39445c'); } B(g, -3.4, 0, 0.1, 5.9, 3.42, 1.0, GREEN); panel(g, -3.34, 3.92, 0, 5.7, 0.86, textMat('Passed its test', 760, 114, { size: 82 }), Math.PI / 2);
     return Object.assign(s, CAM); },
   // 2. Roadworks: the child has put the cones on the yellow places; the shuttle has steered between them and stopped two stripes before the line
-  2() { const s = hall({ tiles: board('t?t????') }), g = s.g; shuttle(g, -2, ['cone', 'walker']); dummy(g, 8);
-    [[-13, 1.2], [-10.5, 1.5], [-8, 1.2], [-12, -1.3], [-9.3, -1.55], [-6.8, -1.3]].forEach(([a, c]) => { glowMarks(place(g, a, c, 0.95, 0.95, 0.04)); cone(g, a, c); });
-    return Object.assign(s, { eye: [11.2, 2.5, 6.6], at: [-0.8, 1.7, -1.2], fov: 38 }); },
+  2() { const s = hall({ tiles: board('t?t????') }), g = s.g; shuttle(g, -2, ['cone', 'walker']); dummy(g, 7);
+    [[-13.5, 1.45], [-11, 1.45], [-8.5, 1.45], [-12.2, -1.5], [-9.7, -1.5], [-7.2, -1.5]].forEach(([a, c]) => { glowMarks(place(g, a, c, 1.15, 1.15, 0.04)); cone(g, a, c).scale.setScalar(1.5); });
+    return Object.assign(s, { eye: [7.6, 3.6, 9.6], at: [-3.6, 1.2, -1.2], fov: 40 }); },
   // 3. Darkness: the shutters are closed. The shuttle is three stripes past the line, the flags are flat and the safety bar is up
-  3() { const s = hall({ dark: true, tiles: board('txttxxx'), flat: true, barUp: true, shutMark: true }), g = s.g; shuttle(g, 3, 'none', { dark: true }); dummy(g, 8, true);
+  3() { const s = hall({ dark: true, tiles: board('txttxxx'), flat: true, barUp: true, shutMark: true }), g = s.g; shuttle(g, 3, 'none', { dark: true, beam: 0.8 }); dummy(g, 7, true);
     return Object.assign(s, CAM); },
   // 4. The practice bay: a shelf of five crates, the night crate chosen, and practice cut-outs sliding past the shuttle
-  4() { const s = hall({ noBoard: true, people: 'engineer' }), g = s.g; shuttle(g, -6.5, 'faint');
+  4() { const s = hall({ noBoard: true, noLine: true, people: 'engineer', engX: 1.6 }), g = s.g; shuttle(g, -5.6, 'faint');
     B(g, -1, -6.6, 11.6, 1.5, 0, 0.16, '#9b7242'); B(g, -1, -6.6, 11.6, 1.5, 2.0, 0.16, '#9b7242'); for (const a of [-6.7, -1, 4.7]) B(g, a, -6.6, 0.2, 1.5, 0, 4.4, '#9b7242');
     ['rain', 'moon', 'dog', 'cross', 'road'].forEach((k, i) => { const a = -5.4 + i * 2.2; B(g, a, -6.5, 1.9, 1.3, 2.16, 1.8, '#c79356', { tex: 'board' }); B(g, a, -6.5, 1.96, 1.36, 2.16, 0.12, '#8a5a2e'); B(g, a, -6.5, 1.96, 1.36, 3.84, 0.12, '#8a5a2e');
       panel(g, a, 3.06, -5.83, 1.5, 1.5, pic(160, 160, (x) => { x.fillStyle = PAPER; x.fillRect(0, 0, 160, 160); x.strokeStyle = INK; x.lineWidth = 10; P[k](x, 8, 8, 144); x.lineWidth = 10; x.strokeRect(0, 0, 160, 160); }));
       if (i === 1) glowMarks(frame(g, a, 2.08, -5.72, 2.1, 2.0, true, { fill: false, t: 0.2 })); });
     for (const a of [-4.6, -2.4, 2, 4.2]) crateBox(g, a, 0.16, -6.5, 1.3);
-    B(g, 2.5, 1.9, 13, 0.12, 0, 0.12, '#8f9aad'); [-1.5, 1.6, 4.7].forEach((a) => { const c = group(g, a, 0, 1.9); c.rotation.y = 0.35; B(c, 0, 0, 0.5, 0.9, 0.12, 0.1, '#39445c'); B(c, -0.2, 0, 0.08, 0.08, 0.2, 0.9, '#9aa3b2'); for (const k of [-1, 1]) B(c, 0, k * 0.17, 0.08, 0.24, 0.22, 0.7, '#3b4662'); B(c, 0, 0, 0.08, 0.66, 0.92, 0.68, '#3b4662'); B(c, 0, 0, 0.08, 0.42, 1.64, 0.42, '#3b4662'); });
+    B(g, 2.5, 1.9, 13, 0.12, 0, 0.12, '#8f9aad'); [-1.5, 1.6, 4.7].forEach((a) => { const c = group(g, a, 0, 1.9); c.rotation.y = -0.75; B(c, 0, 0, 0.5, 0.9, 0.12, 0.1, '#39445c'); B(c, 0.2, 0, 0.08, 0.08, 0.2, 0.9, '#9aa3b2'); for (const k of [-1, 1]) B(c, 0, k * 0.17, 0.08, 0.24, 0.22, 0.7, '#d9a35c'); B(c, 0, 0, 0.08, 0.66, 0.92, 0.68, '#3b4662'); B(c, 0, 0, 0.08, 0.42, 1.64, 0.42, '#d9a35c'); blk(c, -0.05, 0, 0.02, 0.7, 1.2, 0.1, '#fff27a', { shadow: false, mat: new THREE.MeshBasicMaterial({ color: '#fff27a' }) }); });
     return Object.assign(s, { eye: [5.6, 2.5, 9.6], at: [-2.6, 2.0, -3.4], fov: 40 }); },
   // 5. The child's own mixed test, the dog in the dark: one stripe past the line, flags flat, a question mark on the screen
-  5() { const s = hall({ dark: true, tiles: [...board('ttttttt'), [['dog', 'moon'], 'x']], mine: 7, flat: true, barUp: true }), g = s.g; shuttle(g, 1, '?', { dark: true });
-    glowMarks(place(g, 7.4, 0, 2.3, 2.3, 0.04)); dogCut(g, 7.4); crateBox(g, 9.3, 0, -4.0, 1.2); crateBox(g, 8.0, 0, -4.2, 1.2); crateBox(g, 8.7, 1.08, -4.1, 1.1);
+  5() { const s = hall({ dark: true, tiles: [...board('ttttttt'), [['dog', 'moon'], 'x']], mine: 7, flat: true, barUp: true }), g = s.g; shuttle(g, 1, '?', { dark: true, beam: 2.8 });
+    glowMarks(place(g, 6.7, 0, 1.9, 2.1, 0.04)); dogCut(g, 6.7); crateBox(g, 7.4, 0, -3.2, 1.2); crateBox(g, 6.1, 0, -3.3, 1.2); crateBox(g, 6.8, 1.08, -3.25, 1.1);
     return Object.assign(s, CAM); },
   // 6. The plate on the shuttle's side, and the family's first slow ride along the lane
   6() { const s = hall({ tiles: [...board('ttttttt'), [['dog', 'moon'], 't'], [['bike', 'rain'], 't']], people: 'engineer', wave: true }), g = s.g; shuttle(g, -2.6, ['road'], { riders: true, plate: true });

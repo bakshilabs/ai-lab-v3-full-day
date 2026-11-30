@@ -1,6 +1,6 @@
 // Saves one picture for each screen of the opening and the closing, at exactly 1280 by 720, in pictures/. Run it with Node from this folder.
-// It serves docs/redesign on port 8801 and uses the pre-installed Chromium, which draws in software. "node shoot.mjs 4 r2" makes only those pictures;
-// "node shoot.mjs --to=<folder> 4" saves them somewhere else, for a trial look.
+// It serves docs/redesign on port 8801 and uses the pre-installed Chromium, which draws in software. "node make-pictures.mjs 4 r2" makes only those pictures;
+// "node make-pictures.mjs --to=<folder> 4" saves them somewhere else, for a trial look.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml' };

@@ -8,7 +8,7 @@ import { newScene, setScene, start, drawSky, hot, glowMarks, QS } from '../../le
 const N = Math.max(1, Math.min(7, +QS.get('s') || 1));
 // what each screen shows: the hour, how many of the six far windows are lit, and what is in the road
 const POSE = {
-  1: { deep: 0.3, time: [9, 0], lit: 3, cam: 'wide' },
+  1: { deep: 0.0, time: [9, 0], lit: 3, cam: 'wide' },
   2: { deep: 0.85, time: [11, 0], lit: 2, cam: 'wide', queue: 1, cars: 1 },
   3: { deep: 0.7, time: [9, 0], lit: 3, cam: 'board', queue: 0.4, mark: 'board', route: 1 },
   4: { deep: 0.7, time: [9, 0], lit: 3, cam: 'wide', posts: 1, lanterns: 1, walkers: 1, mark: 'posts' },
@@ -40,7 +40,7 @@ for (let k = 0; k < 9; k++) { const x = -26 + k * 8.2, h = 6 + Math.floor(hash(k
   B(g, x, -8.95, 5.6, 0.14, 0.5, 2.1, '#ffd9a0', { mat: lamp(k % 3 === 1 ? '#ffd9a0' : '#6d7391', k % 3 === 1 ? 1.15 : 0.8), shadow: false });
   for (const dx of [-2, 2]) B(g, x + dx, -8.95, 1.5, 0.14, 3.9, 1.5, DARKWIN, { mat: lamp(hash(k, dx) > 0.6 ? WARM : '#33405f', hash(k, dx) > 0.6 ? 1.2 : 1), shadow: false }); }
 // the clock tower stands on the corner of the crossroads, one block north, and can be seen from everywhere
-const tower = group(g, 24, 0, -21); B(tower, 0, 0, 6, 6, 0, 18.5, '#e2d3b4'); B(tower, 0, 0, 6.8, 6.8, 11.4, 0.6, '#b89b78'); B(tower, 0, 0, 7, 7, 18.5, 0.8, '#2f8f86'); B(tower, 0, 0, 5.4, 5.4, 19.3, 1.4, '#2a7f78'); B(tower, 0, 0, 3.6, 3.6, 20.7, 1.4, '#25706a'); B(tower, 0, 0, 1.6, 1.6, 22.1, 1.6, '#e9ad1c');
+const tower = group(g, 30, 0, -22); B(tower, 0, 0, 6, 6, 0, 18.5, '#e2d3b4'); B(tower, 0, 0, 6.8, 6.8, 11.4, 0.6, '#b89b78'); B(tower, 0, 0, 7, 7, 18.5, 0.8, '#2f8f86'); B(tower, 0, 0, 5.4, 5.4, 19.3, 1.4, '#2a7f78'); B(tower, 0, 0, 3.6, 3.6, 20.7, 1.4, '#25706a'); B(tower, 0, 0, 1.6, 1.6, 22.1, 1.6, '#e9ad1c');
 function clockFace(parent, x, y, z, turn, [hour, minute]) { const f = group(parent, x, y, z); f.rotation.y = turn; const R = 2.3, INK = new THREE.MeshBasicMaterial({ color: '#1f2a44' });
   blk(f, 0, 0, R * 2 + 0.7, 0.2, -R - 0.35, R * 2 + 0.7, '#1f2a44', { mat: INK, shadow: false }); blk(f, 0, 0.1, R * 2, 0.2, -R, R * 2, '#fff', { mat: lamp('#fff3d2', 1.25, false), shadow: false });
   for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2, t = group(f, Math.sin(a) * R * 0.84, Math.cos(a) * R * 0.84, 0.22); t.rotation.z = -a; blk(t, 0, 0, k % 3 ? 0.14 : 0.24, 0.06, -0.2, 0.4, '#1f2a44', { mat: INK, shadow: false }); }
@@ -51,12 +51,12 @@ clockFace(tower, -3.05, 15, 0, -Math.PI / 2, POSE.time); clockFace(tower, 0, 15,
 // ---- the work district ahead, dark in the evening, and the far homes at the end of their long road -----------------------------------------
 [[44, -30, 9, 34], [54, -24, 10, 42], [63, -34, 9, 30], [50, -42, 12, 26], [70, -22, 8, 24]].forEach(([x, z, w, h], k) => { B(g, x, z, w, w, 0, h, ['#3d6f7c', '#356472', '#447a86'][k % 3]); B(g, x, z, w * 0.7, w * 0.7, h, 3, '#2f5a67'); B(g, x, z, w * 0.4, w * 0.4, h + 3, 3, '#2a505c');
   for (let y = 3; y < h - 2; y += 3.4) { B(g, x - w / 2 - 0.06, z, 0.1, w * 0.84, y, 1.7, DARKWIN, { mat: lamp('#22304d', 1), shadow: false }); B(g, x, z + w / 2 + 0.06, w * 0.84, 0.1, y, 1.7, DARKWIN, { mat: lamp('#22304d', 1), shadow: false }); } });
-B(g, 92, -4, 60, 60, 0, 3, '#3a6542'); B(g, 96, -4, 52, 52, 3, 3, '#3f6b45'); B(g, 64, 1, 8, 6, 0, 1.5, '#5b6072'); B(g, 67, 1, 6, 6, 1.5, 1.5, '#5b6072');   // a low rise, with the long road climbing it
+B(g, 92, -4, 60, 60, 0, 3, '#3a6542'); B(g, 95, -4, 54, 56, 3, 3, '#3f6b45'); B(g, 98, -4, 50, 52, 6, 3, '#447249'); B(g, 64, 1, 8, 6, 0, 1.5, '#5b6072'); B(g, 67, 1, 6, 6, 1.5, 1.5, '#5b6072');   // a low rise, with the long road climbing it
 const ROOF = ['#c9553a', '#b8663c', '#d2553a', '#a9583a', '#c96a3a', '#b9503a'], DOOR = ['#3f78b5', '#e9ad1c', '#2e9b5a', '#8a5fc2', '#d2553a', '#16a3a3'];
-for (let k = 0; k < 6; k++) { const z = -19 + k * 6.4, x = 75, lit = k < POSE.lit, order = [2, 4, 0, 5, 1, 3], on = order.indexOf(k) < POSE.lit;
-  B(g, x, z, 7, 5.8, 6, 5.2, ['#efe2c8', '#e6d3b4'][k % 2]); B(g, x, z, 7.6, 6.4, 11.2, 0.9, ROOF[k]); B(g, x, z, 5.4, 6.4, 12.1, 0.9, ROOF[k]); B(g, x, z, 3, 6.4, 13, 0.9, ROOF[k]); B(g, x + 1, z + 1.6, 1, 1, 13, 2, '#8a6a58');
-  B(g, x - 3.56, z - 0.7, 0.12, 3.8, 7.2, 3.4, '#1f2a44', { shadow: false }); B(g, x - 3.66, z - 0.7, 0.12, 3.3, 7.45, 2.9, DARKWIN, { mat: on ? lamp('#ffd98a', 2.3, false) : lamp('#1a2238', 1, false), shadow: false });
-  B(g, x - 3.56, z + 2.2, 0.12, 1.0, 6, 2.4, DOOR[k]); void lit; }
+for (let k = 0; k < 6; k++) { const z = -19 + k * 6.4, x = 76, HY = 3, lit = k < POSE.lit, order = [2, 4, 0, 5, 1, 3], on = order.indexOf(k) < POSE.lit;
+  B(g, x, z, 7, 5.8, 6 + HY, 5.2, ['#efe2c8', '#e6d3b4'][k % 2]); B(g, x, z, 7.6, 6.4, 11.2 + HY, 0.9, ROOF[k]); B(g, x, z, 5.4, 6.4, 12.1 + HY, 0.9, ROOF[k]); B(g, x, z, 3, 6.4, 13 + HY, 0.9, ROOF[k]); B(g, x + 1, z + 1.6, 1, 1, 13 + HY, 2, '#8a6a58');
+  B(g, x - 3.56, z - 0.7, 0.12, 3.8, 7.2 + HY, 3.4, '#1f2a44', { shadow: false }); B(g, x - 3.66, z - 0.7, 0.12, 3.3, 7.45 + HY, 2.9, DARKWIN, { mat: on ? lamp('#ffd98a', 2.3, false) : lamp('#1a2238', 1, false), shadow: false });
+  B(g, x - 3.56, z + 2.2, 0.12, 1.0, 6 + HY, 2.4, DOOR[k]); void lit; }
 
 // ---- the park: a hedge, autumn trees, the gate and the bandstand ------------------------------------------------------------------------------
 const LEAF = ['#e08a2a', '#d9a521', '#c4552d', '#8fae3f', '#e3b73a'];
@@ -110,7 +110,7 @@ function bus(x, z, o = {}) { const b = group(g, x, 0, z); B(b, 0, 0, 9.4, 2.6, 0
   if (o.riders) for (let k = 0; k < 5; k++) B(b, -3.1 + k * 1.64, 1.26, 0.5, 0.08, 1.7, 0.6, ['#3a2a1c', '#7a4a22', '#1f2a44', '#b5553a'][k % 4], { shadow: false }); return b; }
 function car(x, z, c, turn = 0) { const b = group(g, x, 0, z); b.rotation.y = turn; B(b, 0, 0, 4.1, 1.9, 0.35, 0.8, c); B(b, -0.2, 0, 2.3, 1.7, 1.15, 0.7, c); for (const sz of [-1, 1]) { B(b, -0.2, sz * 0.86, 2, 0.05, 1.22, 0.5, '#1c2334', { shadow: false }); for (const wx of [-1.3, 1.3]) B(b, wx, sz * 0.85, 0.7, 0.3, 0, 0.7, '#1f2a44'); B(b, -2.06, sz * 0.6, 0.05, 0.36, 0.66, 0.22, '#d8d2b8', { shadow: false }); }
   B(b, -0.2, 0, 0.05, 1.5, 1.22, 0.5, '#1c2334', { shadow: false }); for (let k = 0; k < 3; k++) B(b, 2.6 + k * 0.7, 0.3 - k * 0.2, 0.6 + k * 0.25, 0.6 + k * 0.25, 0.3 + k * 0.35, 0.5 + k * 0.2, '#6d6f7a', { op: 0.34 - k * 0.08 }); }   // a little grey pollution behind each car
-function shuttle(x, z, on, turn = 0) { const b = group(g, x, 0.22, z); b.rotation.y = turn; B(b, 0, 0, 3.0, 1.7, 0.3, 1.7, '#f3f1ea'); B(b, 0, 0, 3.05, 1.75, 0.5, 0.34, '#16a3a3'); B(b, 0, 0, 2.6, 1.5, 2.0, 0.14, '#16a3a3'); for (const sz of [-1, 1]) { B(b, 0, sz * 0.87, 2.4, 0.05, 1.05, 0.75, '#fff', { mat: lamp(on ? '#ffe8b8' : '#3a4664', on ? 1.5 : 1), shadow: false }); for (const wx of [-0.9, 0.9]) B(b, wx, sz * 0.8, 0.6, 0.2, 0, 0.6, '#1f2a44'); }
+function shuttle(x, z, on, turn = 0) { const b = group(g, x, 0.22, z); b.rotation.y = turn; B(b, 0, 0, 3.0, 1.7, 0.3, 1.7, '#f3f1ea'); B(b, 0, 0, 3.05, 1.75, 0.5, 0.34, '#16a3a3'); B(b, 0, 0, 2.6, 1.5, 2.0, 0.14, '#16a3a3'); for (const sz of [-1, 1]) { B(b, 0, sz * 0.87, 2.4, 0.05, 1.05, 0.75, '#fff', { mat: lamp(on ? '#ffe8b8' : '#3a4664', on ? 1.12 : 1), shadow: false }); for (const wx of [-0.9, 0.9]) B(b, wx, sz * 0.8, 0.6, 0.2, 0, 0.6, '#1f2a44'); }
   B(b, -1.52, 0, 0.05, 1.3, 1.05, 0.75, '#fff', { mat: lamp(on ? '#ffe8b8' : '#3a4664', on ? 1.5 : 1), shadow: false }); if (on) for (const sz of [-1, 1]) B(b, -1.53, sz * 0.6, 0.05, 0.26, 0.5, 0.2, '#fff', { mat: lamp('#fff3c8', 2), shadow: false }); return b; }
 
 // ---- people -----------------------------------------------------------------------------------------------------------------------------------------
@@ -135,19 +135,19 @@ if (POSE.cars) { const CC = ['#7d7f8a', '#8a6f66', '#5f6d7a', '#9a8f7a', '#6a6f8
 for (let k = 0; k < 5; k++) { const z = -3.2 + k * 1.6, x = -9.5; B(g, x, z, 0.62, 0.62, 0.06, 0.05, '#1f2a44', { shadow: false }); if (POSE.posts) { B(g, x, z, 0.46, 0.46, 0.06, 1.25, '#f4ead6'); B(g, x, z, 0.5, 0.5, 0.95, 0.2, '#fff', { mat: lamp('#ffb81f', 1.7), shadow: false }); B(g, x, z, 0.5, 0.5, 1.31, 0.08, '#1f2a44'); } else B(g, x, z, 0.4, 0.4, 0.1, 0.04, '#9aa0b0', { shadow: false }); }
 // the strings of lanterns across the road, which come on when the road is closed to cars
 const LAN = '#ff9d4a';
-if (POSE.lanterns) for (let x = POSE.cam === 'bay' ? 12 : -3; x < 46; x += 7.5) { for (const z of [-4.9, 4.9]) B(g, x, z, 0.2, 0.2, 0.2, 5.4, '#1f2a44'); for (let k = 0; k < 9; k++) { const t = k / 8, z = -4.9 + t * 9.8, y = 5.5 - Math.sin(t * Math.PI) * 1.1; B(g, x, z, 0.06, 1.3, y + 0.42, 0.05, '#1f2a44', { shadow: false }); if (k > 0 && k < 8) B(g, x, z, 0.42, 0.42, y - 0.1, 0.52, '#fff', { mat: lamp(LAN, 1.7), shadow: false }); } light(x, 4.2, 0, 34, '#ffc670', 16); }
-if (POSE.walkers) { const n = Math.round(16 * POSE.walkers); for (let k = 0; k < n; k++) { const x = 0 + hash(k, 21) * 30, z = -3 + hash(k, 22) * 6; if (POSE.cam === 'bay' && x < 9) continue; someone(x, z - 0.2, k + 11, { y: 0, step: 0.14, turn: W + (hash(k, 23) - 0.5) * 0.3, arms: hash(k, 24) > 0.75 ? ['up', 'down'] : ['down', 'down'] }).position.y = 0.06; } }
+if (POSE.lanterns) for (let x = POSE.cam === 'bay' ? 23 : 8; x < 46; x += 7.5) { for (const z of [-4.9, 4.9]) B(g, x, z, 0.2, 0.2, 0.2, 5.4, '#1f2a44'); for (let k = 0; k < 9; k++) { const t = k / 8, z = -4.9 + t * 9.8, y = 5.5 - Math.sin(t * Math.PI) * 1.1; B(g, x, z, 0.06, 1.3, y + 0.42, 0.05, '#1f2a44', { shadow: false }); if (k > 0 && k < 8) B(g, x, z, 0.42, 0.42, y - 0.1, 0.52, '#fff', { mat: lamp(LAN, 1.7), shadow: false }); } light(x, 4.2, 0, 34, '#ffc670', 16); }
+if (POSE.walkers) { const n = Math.round(16 * POSE.walkers); for (let k = 0; k < n; k++) { const x = 0 + hash(k, 21) * 30, z = -3.1 + hash(k, 22) * 3.8; if ((POSE.cam === 'bay' && x < 9) || (N === 6 && x > 24)) continue; someone(x, z - 0.2, k + 11, { y: 0, step: 0.14, turn: W + (hash(k, 23) - 0.5) * 0.3, arms: hash(k, 24) > 0.75 ? ['up', 'down'] : ['down', 'down'] }).position.y = 0.06; } }
 if (N === 4) { bus(27, 2.7); shuttle(7.4, 8.3, false, 0); shuttle(11, 8.3, false, 0); glowMarks(place(g, -9.5, 0, 2.2, 8.2, 0.07)); famAt(-4.5, 6.2); }
-if (N === 5) { const sh = shuttle(7.0, 6.4, true, 0.1); shuttle(11.6, 8.5, false, 0); withStick(4.3, 4.9, Math.PI + 0.75); withChild(8.9, 4.6, Math.PI + 0.3); B(sh, 0, -1.1, 1.3, 0.5, 0.02, 0.08, '#e9ad1c'); bus(26, 2.7);
-  glowMarks(frame(sign, 0, 2.12, 0.16, 2.2, 1.5)); someone(14, 5.6, 3); someone(15.2, 6.6, 5); someone(16.6, 5.4, 8); }
-if (N === 6) { bus(1.5, 2.7, { riders: 1 }); bus(13, 2.7, { riders: 1 }); bus(24.5, 2.7); for (let k = 0; k < 5; k++) someone(2.5 + k * 1.1, 5.2 + (k % 2) * 0.5, k + 30, { turn: Math.PI }); famAt(-5.2, 5.6, Math.PI - 0.5); steward(8, 5.0, W); shuttle(40, -2, true, 0); }
+if (N === 5) { const sh = shuttle(7.0, 6.4, true, 0.1); shuttle(11.6, 8.5, false, 0); withStick(4.3, 4.9, Math.PI + 0.75); withChild(9.6, 5.0, Math.PI + 0.5); B(sh, 0, -1.1, 1.3, 0.5, 0.02, 0.08, '#e9ad1c'); bus(26, 2.7);
+  { const Y = lamp('#ffdf3d', 1.5); for (const [x, y, w, h] of [[0, 2.0, 2.3, 0.16], [0, 3.54, 2.3, 0.16], [-1.07, 2.0, 0.16, 1.7], [1.07, 2.0, 0.16, 1.7]]) blk(sign, x, 0.02, w, 0.2, y, h, '#fff', { mat: Y, shadow: false }); glowMarks(frame(sign, 0, 2.0, 0.16, 2.3, 1.7, true, { fill: false })); } someone(14, 5.6, 3); someone(15.2, 6.6, 5); someone(16.6, 5.4, 8); }
+if (N === 6) { bus(2.5, 2.7, { riders: 1 }); bus(15.5, 2.7, { riders: 1 }); bus(34, -2.2, { riders: 1 }); for (let k = 0; k < 5; k++) someone(2.5 + k * 1.1, 5.2 + (k % 2) * 0.5, k + 30, { turn: Math.PI }); famAt(-6.4, 6.2, Math.PI - 0.9); steward(9.5, 5.0, W); shuttle(40, -2, true, 0); }
 if (N === 7) { bus(16, 2.7, { riders: 1 }); famAt(-2.5, 5.2, W + 0.5); glowMarks(frame(board, 0.72, 1.14, 0.2, 1.42, 1.78)); }
-if (N === 3) { const Y = lamp('#ffdf3d', 1.5); for (const [x, y, w, h] of [[0, 0.78, 3.5, 0.17], [0, 3.1, 3.5, 0.17], [-1.67, 0.78, 0.17, 2.49], [1.67, 0.78, 0.17, 2.49]]) blk(board, x, 0.02, w, 0.22, y, h, '#fff', { mat: Y, shadow: false }); glowMarks(frame(board, 0, 0.78, 0.2, 3.5, 2.49, true, { fill: false })); for (let k = 0; k < 9; k++) someone(-2 + k * 1.15, 5.4 + (k % 2) * 1.0, k + 3); }
+if (N === 3) { const Y = lamp('#ffdf3d', 1.5); for (const [x, y, w, h] of [[0, 0.78, 3.5, 0.17], [0, 3.1, 3.5, 0.17], [-1.67, 0.78, 0.17, 2.49], [1.67, 0.78, 0.17, 2.49]]) blk(board, x, 0.02, w, 0.22, y, h, '#fff', { mat: Y, shadow: false }); glowMarks(frame(board, 0, 0.78, 0.2, 3.5, 2.49, true, { fill: false })); for (let k = 0; k < 9; k++) someone(-4.6 + k * 1.2, 4.7 + (k % 2) * 0.8, k + 3, { turn: W + 0.9 }); }
 
 // ---- the moon and a few stars, and the light of the evening ---------------------------------------------------------------------------------------
 { const m = new THREE.Mesh(new THREE.CircleGeometry(7, 8), lamp('#fff4d0', 2.2, false)); m.position.set(150, 66, 44); m.lookAt(...CAMS.wide.eye); g.add(m);
   for (let k = 0; k < 40; k++) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.7, 0.7), lamp('#ffffff', 1.2 + hash(k, 3), false)); st.position.set(160, 40 + hash(k, 1) * 70, -150 + hash(k, 2) * 300); g.add(st); } }
-dimLeaves(0.25 + POSE.deep * 0.3);
+dimLeaves(0.25 + POSE.deep * 0.3); if (N === 1) { s.hemi.intensity *= 1.25; s.sun.intensity *= 1.2; }
 if (POSE.cards) { const d = document.createElement('div'); d.className = 'nights'; d.innerHTML = '<figure><img src="pictures/02.jpg" alt=""><figcaption><span>Friday</span><span>11 o\'clock</span></figcaption></figure><figure><img src="pictures/06.jpg" alt=""><figcaption><span>Saturday</span><span>Half past 9</span></figcaption></figure>'; document.getElementById('view').append(d); }
 
 setScene(s); start(); window.poseReady = false; let n = 0; const tick = () => { if (++n > 6) window.poseReady = true; else requestAnimationFrame(tick); }; requestAnimationFrame(tick);
