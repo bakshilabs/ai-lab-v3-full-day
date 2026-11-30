@@ -46,7 +46,7 @@ const CAB = -10.8, STOPX = -12.5, DARK = '#20242e', YEL = '#ffdf3d';
 // the counting cable across the two lanes that lead to the crossroads, and its box on the pavement
 B(g, CAB, -3, 0.3, 6.2, 0.1, 0.08, '#11151f', NO); B(g, CAB, -6.9, 0.8, 0.6, 0.25, 1.1, '#3a4a6a'); const cableLamp = blk(g, CAB, -6.58, 0.5, 0.06, 0.95, 0.26, '#fff', { shadow: false, mat: new THREE.MeshBasicMaterial({ color: '#5a5330' }) });
 const cablePlate = plate(s, '', [CAB, 2.5, -6.9]); cablePlate.hide = true; let ticks = 0, onTick = null;
-const showTicks = () => { cablePlate.el.textContent = `The cable has ticked ${ticks} ${ticks === 1 ? 'time' : 'times'}`; };
+let tickWords = ''; const showTicks = () => { cablePlate.el.textContent = tickWords || `The cable has ticked ${ticks} ${ticks === 1 ? 'time' : 'times'}`; };
 // the island in the middle of the crossing by the clock tower, and the two posts with a button and a red or green figure
 const PAVE = '#d2ccbd'; B(g, -6, 0, 3.6, 1.0, 0.1, 0.2, PAVE, { raw: true }); for (const sx of [-1.65, 1.65]) B(g, -6 + sx, 0, 0.22, 0.22, 0.3, 0.9, '#f4f1e6');
 const figure = (state) => (k, W, H) => { k.fillStyle = '#10141f'; k.fillRect(0, 0, W, H); const u = W / 100;
@@ -88,7 +88,7 @@ const cars = Array.from({ length: 18 }, (_, i) => mk(car(g, i), 2.5, 'car')), he
 const heroDriver = person(hero.g.seat, { ...WHO.driver, k: 1.12 }, 0, 0, 0, { sit: true, sad: true }); const heroMark = place(hero.g, 0, 0, 5.5, 2.9, 0); glowMarks(heroMark); heroMark.visible = false; busV.g.edge.visible = false;
 function setEast(A, B_) { let n = 0; rel.length = 0; for (const [id, list] of [['A', A], ['B', B_]]) { east[id] = []; let x = STOPX + 2.5; for (const it of list) { const v = it === 'bus' ? busV : it === 'hero' ? hero : cars[n++]; x -= v.half; Object.assign(v, { x, z: LZ[id], lane: id, free: false, cap: 1e9, v: 0, moving: false }); x -= v.half; v.g.visible = true; east[id].push(v); } }
   for (; n < cars.length; n++) { cars[n].x = -300; cars[n].g.visible = false; } }
-const C = (n) => Array(n).fill('c'), EAST = { usual: [[...C(9), 'bus'], [...C(6), 'hero', ...C(2)]], bus: [[...C(6), 'bus', ...C(2)], [...C(2), 'hero', ...C(6)]] };
+const C = (n) => Array(n).fill('c'), EAST = { usual: [[...C(9), 'bus'], [...C(6), 'hero', ...C(2)]], bus: [[...C(6), 'bus', 'hero', 'c'], C(9)] };
 const release = (nA, nB) => { for (let i = 0; i < Math.max(nA, nB); i++) { if (i < nA) rel.push('A'); if (i < nB) rel.push('B'); } };
 let relT = 0, auto = true, autoT = 4, greenT = 0; const lit = []; const light = (i, c) => { if (lit[i] !== c) { lit[i] = c; town.signals[i].set(c); } };
 function tickEast(dt) { if (rel.length) { greenT = 1.2; relT -= dt; if (relT <= 0) { const id = rel[0], v = east[id].find((q) => !q.free); if (!v) rel.shift(); else if (!v.moving && v.x > STOPX - (v.half - 2.5) - 0.4) { v.free = true; rel.shift(); relT = 0.85; } else relT = 0.1; } } else { greenT -= dt; if (auto) { autoT -= dt; if (autoT <= 0) { autoT = 11; release(2, 2); } } }
@@ -133,7 +133,7 @@ function boardStep(first) { const left = JOURNEYS.filter((j) => !td.done[j.id]);
   for (const j of JOURNEYS) { const can = !td.done[j.id] && (td.done.driver || j.id === 'driver'); j.mark.visible = can; j.plate.el.className = `plate${td.done[j.id] ? ' done' : can ? ' on' : ''}`; j.plate.el.textContent = (td.done[j.id] ? '✓ ' : '') + j.label; }
   ui(first ? { step: 'Traffic Detective', say: ['I was asked to count the cars at the crossroads, and my board shows them: 14 cars in a queue.', 'I have not counted anyone else\'s morning. Will you find out what it is like? Click the driver to follow the first journey.'] }
     : { step: 'Whose journey next?', say: [`You have followed ${5 - left.length} of the 5 journeys. Each one starts again at 8 o'clock.`, 'Click a person on a yellow place to follow them.'] }); td.want = 'person'; }
-const RUN = {}, tidy = () => { kid.g.visible = grown.g.visible = nurse.g.visible = vanG.visible = vanMan.g.visible = false; countPlate.hide = true; auto = true; westHold = false; }; async function go(j) { td.state = j.id; j.shots = []; for (const q of JOURNEYS) { q.mark.visible = false; } ticks = 0; showTicks(); onTick = null; setTime(0);
+const RUN = {}, tidy = () => { kid.g.visible = grown.g.visible = nurse.g.visible = vanG.visible = vanMan.g.visible = false; countPlate.hide = true; auto = true; westHold = false; }; async function go(j) { td.state = j.id; j.shots = []; for (const q of JOURNEYS) { q.mark.visible = false; } ticks = 0; tickWords = ''; showTicks(); onTick = null; setTime(0);
   await RUN[j.id](j); chime(); td.want = 'button'; await new Promise((res) => $('tray').replaceChildren(btn('See the photographs', 'sun', res))); tidy(); photoStep(j); }
 
 // 1. The driver. The queue only creeps when the light lets a few cars through, and the cable ticks once for each car.
@@ -175,15 +175,15 @@ RUN.nurse = async (j) => { auto = true; show({ clock: true }); nurse.g.visible =
 // 4. The bus. Its side lifts away and its twenty passengers are counted one by one. It is full, so four people are left at the stop, and the cable ticks once.
 const countPlate = plate(s, '', [0, 0, 0], 'on big'); countPlate.hide = true;
 RUN.bus = async (j) => { setEast(...EAST.bus); auto = false; show({ clock: true, cable: true, outer: true }); const b = busV.g; b.open(0); for (const q of queue4) q.set({ sad: false, turn: 0.25 });
-  const far = () => { const x = Math.min(busV.x, -15); sunAt(x, 0); return { eye: [x + 1.6, 4.2, 8.3], at: [x, 2.0, -4.5], fov: 44 }; }, near = () => ({ eye: [busV.x - 0.4, 3.7, 3.5], at: [busV.x - 0.5, 2.3, -4.4], fov: 46 });
+  const far = () => { const x = Math.min(busV.x, -15); sunAt(x, 0); return { eye: [x + 1.6, 4.2, 8.3], at: [x, 2.0, -4.5], fov: 44 }; }, near = () => ({ eye: [busV.x - 0.4, 3.9, 3.6], at: [busV.x - 0.5, 2.85, -4.4], fov: 46 });
   setCam(far, true); ui({ step: 'The bus rider', say: ['A bus is stuck in the same queue as the cars.', 'Click the bus to lift its side and see who is on it.'] }); await wait(1.5); b.edge.visible = true;
   await tap(busV.x, 0.9, busV.z + 1.4, 11, 3, 1.4); b.edge.visible = false; setCam(near); await tw(1.3, (k) => b.open(ease(k))); await wait(1); says(['Count the people with me.']); note('bus-counting');
-  countPlate.hide = false; for (let i = 0; i < 20; i++) { const h = b.people[i]; countPlate.pos.set(busV.x - 4.75 + (i % 10) * 0.92, i < 10 ? 4.35 : 3.6, busV.z + (i < 10 ? -0.72 : 0.5)); countPlate.el.textContent = String(i + 1); beep(392 + i * 22, 0.07); await tw(0.3, (k) => { h.position.y = h.userData.y + Math.sin(k * PI) * 0.3; }); }
-  countPlate.pos.set(busV.x, 4.9, busV.z); countPlate.el.textContent = '20 people on one bus'; await pass(5, 0.35); j.shots.push(await snap());
+  countPlate.hide = false; for (let i = 0; i < 20; i++) { const h = b.people[i]; countPlate.pos.set(busV.x - 4.75 + (i % 10) * 0.92, i < 10 ? 4.0 : 2.95, busV.z + (i < 10 ? -0.72 : 0.5)); countPlate.el.textContent = String(i + 1); beep(392 + i * 22, 0.07); await tw(0.3, (k) => { h.position.y = h.userData.y + Math.sin(k * PI) * 0.3; }); }
+  countPlate.pos.set(busV.x - 0.6, 4.6, busV.z); countPlate.el.textContent = '20 people on one bus'; await pass(5, 0.35); j.shots.push(await snap());
   says(['There are 20 people on this bus, and it has not moved for 5 minutes.', 'Click the bus to move it on to the stop.']); b.edge.visible = true; await tap(busV.x, 0.9, busV.z + 1.4, 11, 3, 1.4); b.edge.visible = false; countPlate.hide = true; setCam(far); release(2, 2); await wait(0.8); await until(() => !rel.length && !busV.moving);
   for (const q of queue4) q.set({ sad: true, turn: -0.5 }); leftPlate.hide = false; says(['The bus is full. The 4 people at the stop cannot get on.']); await pass(7, 0.9); j.shots.push(await snap());
   says(['The bus is full, so 4 people are left behind at the stop.', 'Click the bus to move it on to the crossroads.']); b.edge.visible = true; await tap(busV.x, 0.9, busV.z + 1.4, 11, 3, 1.4); b.edge.visible = false; leftPlate.hide = true; ticks = 0; showTicks(); cablePlate.hide = true;
-  let seen = false; onTick = (v) => { if (v === busV) { seen = true; cablePlate.hide = false; cablePlate.el.textContent = 'One tick for the whole bus'; } }; release(5, 5); pass(10, 2.2); await until(() => seen); await wait(0.5); j.shots.push(await snap()); await until(() => busV.x > 20); onTick = null;
+  let seen = false; onTick = (v) => { if (v === busV) { seen = true; cablePlate.hide = false; tickWords = 'One tick for the whole bus'; showTicks(); } }; release(5, 5); pass(10, 2.2); await until(() => seen); await wait(0.5); j.shots.push(await snap()); await until(() => busV.x > 20); onTick = null;
   says(['The cable ticked once for the whole bus, just as it does for a car with one person in it.', 'So my count shows the bus as one vehicle.']); await until(() => minute >= 10); await wait(0.6); };
 
 // 5. The van driver. The one loading place is taken, so the van goes up and down Park Road, and in the end the parcels are carried.
