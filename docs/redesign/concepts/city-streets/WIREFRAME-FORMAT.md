@@ -58,3 +58,9 @@ The sketch is a rough line drawing, like a designer's pencil mock-up. It must sh
 - Every word a child reads is a sample, so write the kind of sentence an eight-year-old could read aloud.
 - Follow `DECISIONS.md`. Florence is never wrong and never says that she is sure. There is no money, budget, stars or points. Say "check" and "plan", never "lens" or "solution". Say "pollution", never "smoke".
 - Do not use percentages. Count people instead, for example "8 of every 10 people" or "ten of twelve".
+
+## Real pictures (owner, 30 November 2026)
+
+The owner asked for real 3D pictures on every screen in place of the line sketches. A screen may now have `img`, the path of a picture from `docs/redesign/`, for example `img: 'concepts/city-streets/shuttle-test/pictures/03.jpg'`. When `img` is there, the page shows the picture and ignores `svg`. Keep the `svg` in the file as a record.
+
+Each picture is 1280 by 720, saved as a JPEG of at most about 250 KB, and made with the shared kit's blocks, stage and lighting, so that it shows the look the finished part would have.

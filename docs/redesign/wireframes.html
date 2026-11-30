@@ -41,6 +41,9 @@
   .view .sketch .f { fill: var(--soft); } .view .sketch .p { fill: var(--panel); } .view .sketch .a { stroke: var(--c); } .view .sketch .af { fill: color-mix(in srgb, var(--c) 22%, var(--panel)); stroke: var(--c); stroke-width: 2; }
   .view .sketch .d { stroke-dasharray: 4 3; } .view .sketch .m { stroke: var(--muted); } .view .sketch .thin { stroke-width: 0.8; } .view .sketch .cur { fill: var(--fg); stroke: var(--panel); stroke-width: 1; }
   .view.sk .cap { max-width: none; width: 100%; text-align: left; }
+  .screen.csn { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } .screen.cswide { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .view.sk .shot { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); }
+  @media (max-width: 760px) { .deck .screen.csn, .deck .screen.cswide { grid-template-columns: minmax(0, 1fr); } }
   .cslist { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; }
   .panel { padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .lv { font-size: 0.82rem; color: var(--muted); }
@@ -186,7 +189,7 @@
   // ---- words that a reader can change on the page ---------------------------------------------------------------
   // Each changed piece of text is kept in the shared database (collection "words"), with the place it belongs to.
   const ROOT = { ui: U, towns: D.towns, ladder: LADDER, step: STEP, city: C }, orig = new Map();
-  const SKIP = /(^|\/)(id|colour|svg|layout)$|lenses\/\d+\/0$|res\/\d+\/0$|res\/\d+\/\d+\/0$/;
+  const SKIP = /(^|\/)(id|colour|svg|layout|img)$|lenses\/\d+\/0$|res\/\d+\/0$|res\/\d+\/\d+\/0$/;
   (function walk(o, at) { for (const k of Object.keys(o)) { const v = o[k], q = at ? `${at}/${k}` : k; if (typeof v === 'string') { if (!SKIP.test(q)) orig.set(q, v); } else if (v && typeof v === 'object') walk(v, q); } })(ROOT, '');
   const getAt = (path) => path.split('/').reduce((o, k) => o[k], ROOT);
   const setAt = (path, v) => { const ks = path.split('/'), last = ks.pop(); ks.reduce((o, k) => o[k], ROOT)[last] = v; };
@@ -281,9 +284,9 @@
   };
   function cityScreen(s) {
     const part = C.parts[s.pi], x = part.screens[s.si];
-    const vw = `<div class="view sk"><span class="tag">${esc(x.tag || 'The scene')}</span><svg class="sketch" viewBox="0 0 320 200" role="img" aria-label="${esc(x.cap)}">${x.svg}</svg><p class="cap">${esc(x.cap)}</p></div>`;
+    const vw = `<div class="view sk"><span class="tag">${esc(x.tag || 'The scene')}</span>${x.img ? `<img class="shot" src="${esc(x.img)}" width="1280" height="720" loading="lazy" alt="${esc(x.cap)}">` : `<svg class="sketch" viewBox="0 0 320 200" role="img" aria-label="${esc(x.cap)}">${x.svg}</svg>`}<p class="cap">${esc(x.cap)}</p></div>`;
     return { crumbs: `<b>${esc(C.name)}</b><span>Part ${s.pi + 1} of ${C.parts.length}: ${esc(part.name)}</span><span>Screen ${s.si + 1} of ${s.of}: ${esc(x.title)}</span>`, steps: [s.si, s.of], colour: C.colour,
-      html: `<div class="screen${x.layout === 'wide' ? ' wide' : ''}">${vw}<div class="panel"><p class="lv">${esc(C.name)} · Part ${s.pi + 1} of ${C.parts.length} · ${esc(part.name)}</p>${x.panel.map(csPiece).join('')}</div></div><p class="note"><b>Note for the reader.</b> ${esc(x.note)}</p>` };
+      html: `<div class="screen ${x.layout === 'wide' ? 'cswide' : 'csn'}">${vw}<div class="panel"><p class="lv">${esc(C.name)} · Part ${s.pi + 1} of ${C.parts.length} · ${esc(part.name)}</p>${x.panel.map(csPiece).join('')}</div></div><p class="note"><b>Note for the reader.</b> ${esc(x.note)}</p>` };
   }
   const cityCover = () => ({ colour: C.colour, crumbs: `<b>${esc(C.name)}</b><span>The second game</span>`, html: `<div class="cover"><p class="lab">${esc(C.cover.lab)}</p><h1>${esc(C.cover.title)}</h1>${C.cover.text.map((t) => `<p>${esc(t)}</p>`).join('')}
     <h3>${esc(C.cover.partsTitle)}</h3><ol class="list">${C.parts.map((part) => `<li><b>${esc(part.name)}.</b> ${esc(part.about)}</li>`).join('')}</ol>
