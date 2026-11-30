@@ -1,20 +1,20 @@
 # Traffic Detective: a critique of the first build
 
-I looked at the 53 pictures of the helper's play-through as a reviewer who had not built the part. The idea is sound and three things work well: the bus with its side lifted, the bus stop sign that says the next bus is at 8:40, and the last board. The rest falls short in these ways.
+I looked at the 53 pictures of the play-through as a reviewer would. The idea is sound, and the opened bus, the bus stop sign and the last board work well. The rest falls short.
 
-**The pin is not a decision.** Florence says "Any choice is kept", and nothing ever follows from the pin. A child of eight learns only that the step can be clicked through. Choosing a photograph and then a shape is also two choices where one would do.
+**The pin is not a decision.** Florence says "Any choice is kept", and nothing ever follows from the pin. A child of eight learns only that the step can be clicked through, and choosing a shape as well is one choice too many.
 
-**The journeys do not feel like five people's mornings.** I planned a face shot to open each journey, and it lasts three seconds and appears in no picture. The driver's journey is five pictures of the back of a car. The nurse's is a wall, an empty road and a yellow square clicked three times, with her small in the frame. The van's is one view four times. Six pairs of pictures are nearly identical, so a child sees nothing new at those steps.
+**The journeys do not feel like five people's mornings.** The face shot that should open each journey lasts three seconds and appears in no picture. The driver's journey is five pictures of the back of a car. The nurse is small in an empty road. The van's journey is one view four times. Six pairs of pictures are nearly identical.
 
-**The counts are too small to count.** On the bus the back row of ten is hidden behind the front row, so twenty cannot be counted, and counting is the point. The photographs have tiny captions and meters, the five pin buttons are small squares, and the signs over the five people are small.
+**The counts are too small to count.** On the bus the back row of ten is hidden behind the front row, so twenty cannot be counted. The captions of the photographs, the pin buttons and the signs over the five people are small.
 
 **The most important line is covered.** The board's own title, "Florence counted the cars", sits under the yellow heading in almost every board picture.
 
-**The best step passes too quickly.** Changing one word changes the board at once, in three pictures. The child has no time to take in 14 cars, 16 vehicles and 45 people, and never sees the three side by side.
+**The best step passes too quickly.** It is over in three pictures. The child never sees 14 cars, 16 vehicles and 45 people side by side.
 
-**The look.** The district, the clock and the car town haze are right. A traffic-light post stands in the foreground of the board view. Passing cars hide the two walkers for a moment. The two blocks above the vehicle in picture 25 are street lamps behind it, not a fault, but they read as one.
+**The look.** The district, the clock and the haze are right. A traffic-light post stands in front of the board view, and passing cars hide the two walkers for a moment. The blocks above the vehicle in picture 25 are street lamps behind it.
 
-**Not checked.** Sound has not been heard. The part writes nothing to the record, as its task says, but the play-through did not print the record to prove it.
+**Not checked.** Sound has not been heard, and the play-through did not print the record to show that this part writes nothing.
 
 ## The one round of improvements, most important first
 

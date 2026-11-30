@@ -89,13 +89,14 @@ async function runMorning(title) { if (S.busy) return; S.busy = true; progress =
   for (let i = 1; i < m.path.length; i++) { const a = m.path[i - 1], b = m.path[i], t0 = a.leaves ?? a.minute, ax = R.X(a.at[0]), az = R.Z(a.at[1]), bx = R.X(b.at[0]), bz = R.Z(b.at[1]); R.bus.rotation.y = Math.atan2(-(bz - az), bx - ax);
     await tw(SEC * (b.minute - t0), (k) => { R.bus.position.x = ax + (bx - ax) * k; R.bus.position.z = az + (bz - az) * k; ride(); tick(t0 + (b.minute - t0) * k); }); if (me !== run) return;
     if (!b.stop) continue; const st = m.stops.find((q) => q.id === b.stop), o = R.stops[st.id], late = st.arrives > BELL, when = `<b>${clockText(st.arrives)}</b>`; beep(440, 0.08);
-    tag(`time:${st.id}`, `${when}<small>waits 4 minutes</small>`, [o.x, BY + 3.5, o.z], `time${late ? ' late' : ''}`);
+    const at = [o.x + 0.95, BY + 1.75, o.z];   // the sign sits where the flag of the pin is, so that it covers nothing but its own flag
+    tag(`time:${st.id}`, `${when}<small>waits 4 minutes</small>`, at, `time${late ? ' late' : ''}`);
     for (const id of st.off) { const p = R.pegs[id], k = riders.indexOf(p); riders[k] = null; there[p.to] = (there[p.to] || 0) + 1; p.arms(!late); p.size(1); const spot = R.thereSpot(p.to, there[p.to] - 1); R.hop(p, spot, 0.55);
-      if (late) tag(`late:${p.to}`, `${st.arrives - BELL} minutes late`, [spot[0] - 2.4, spot[1] + 2.5, spot[2]], 'talk worry'); }
+      if (late) { const q = R.thereSpot(p.to, 0); tag(`late:${p.to}`, `${st.arrives - BELL} minutes late`, [q[0] - 4.6, q[1] + 0.9, q[2]], 'talk worry'); } }
     for (const id of st.on) { const p = R.pegs[id]; let k = riders.indexOf(null); if (k < 0) k = riders.length; riders[k] = p; p.size(0.62); R.hop(p, R.seat(k), 0.5, 0.9); }
     if (st.off.length && !late) beep(780, 0.1);
     await tw(SEC * PER_STOP * 1.5, (k) => tick(st.arrives + PER_STOP * k)); if (me !== run) return;
-    tag(`time:${st.id}`, `${when}${late ? '<small>after the bell</small>' : ''}`, [o.x, BY + 3.5, o.z], `time${late ? ' late' : ''}`); }
+    tag(`time:${st.id}`, late ? `<b>${clockText(st.arrives)} late</b>` : when, at, `time${late ? ' late' : ''}`); }
   if (!rung) { const from = Math.max(LEAVES, m.ends); await tw(Math.min(2.2, 0.2 + (BELL - from) * 0.06), (k) => tick(from + (BELL - from) * k)); if (me !== run) return; tick(BELL); }
   await wait(1.2); if (me !== run) return; S.mornings.push({ title: S.mornings.length ? `Your route, morning ${S.mornings.length + 1}` : title, m, pins: m.pins }); S.busy = false; found(m); }
 
@@ -114,7 +115,7 @@ async function lineUp(m) { const me = run; taps(null); clearTags('say:'); clearT
   taps((p) => { const r = S.mornings[S.shown].m.people.find((q) => q.id === p.id); beep(600); talk(spoke(r), [p.g.position.x, p.g.position.y + 3, p.g.position.z]); });
   const n = S.mornings.length; S.shown = n - 1;
   if (n === 1) { S.held = 0; return settled('The first morning', [report(m), 'The route is yours now. You can move the pins and run the morning again.']); }
-  ui({ step: 'Which morning would you keep?', say: ['These are two mornings. No route gets all twelve people there on time.', 'Which morning would you keep?'], tray: [card(S.held, S.held ? `Morning ${S.held + 1}, the one you kept` : S.mornings[0].title, true), card(n - 1, `Morning ${n}, your new route`, true)] }); $('tray').classList.add('cards'); }
+  ui({ step: 'Which morning would you keep?', say: ['No route gets all twelve people there on time.'], tray: [card(S.held, S.held ? `Morning ${S.held + 1}, the one you kept` : S.mornings[0].title, true), card(n - 1, `Morning ${n}, your new route`, true)] }); $('tray').classList.add('cards'); }
 // the child keeps one of the two mornings. Its people go to the rail and its pins go back on the table
 function choose(i) { const { m, pins } = S.mornings[i]; chime(); S.held = i; if (S.shown !== i) { S.shown = i; talk(''); onRail(m, 0.6); } setPins(pins, false); R.mood(1);
   settled('The morning you are keeping', [`You are keeping ${i ? `morning ${i + 1}` : 'Florence\'s morning'}. ${report(m)}`, 'You can change the route again, or make this your bus line.']); }

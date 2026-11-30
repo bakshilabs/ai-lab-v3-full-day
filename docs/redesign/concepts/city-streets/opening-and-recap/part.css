@@ -56,3 +56,4 @@
 .rc .btn { min-height: 40px; padding: 5px 10px; font: 800 15px/1.1 var(--ui-display); }
 /* the signs over the people at the crossing, which count them */
 .plate.count { font-size: 19px; background: #fff; }
+.rc .rh canvas { display: block; position: static; margin: 0; } .rc .rh b { display: block; }

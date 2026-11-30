@@ -70,7 +70,7 @@ function setLights(grp) { green = grp; for (const l of Object.values(LANES)) l.g
 // ---- the people who wait to cross Cross Street, on the corner beside the zebra crossing -----------------------------------------------------
 const crowd = { list: [], all: [], crossed: 0, n: 0, gone: 0 };
 const slotAt = (i) => [-7.9 + (i % 4) * 1.12, 4.2 + Math.floor(i / 4) * 1.1], BIG = 1.3;   // the people at the crossing are drawn a little larger than life, so that they can be counted from the corner
-const waitPlate = plate(s, '', [-6.2, 5.0, 5.4], 'count'), crossPlate = plate(s, '', [-12, 5.0, -7.2], 'count'); waitPlate.hide = crossPlate.hide = true;
+const waitPlate = plate(s, '', [-6.2, 5.0, 5.4], 'count'), crossPlate = plate(s, '', [-12, 3.6, -5.6], 'count'); waitPlate.hide = crossPlate.hide = true;
 const showCounts = (on) => { waitPlate.hide = crossPlate.hide = !on; };
 function addWaiter(walkIn) { const i = crowd.list.length, [x, z] = slotAt(i), n = crowd.n++, w = { n, arrived: !walkIn, going: false }; w.f = (n % 4 === 1 ? kid : person)(g, walkIn ? -9.2 : x, walkIn ? 9.8 : z, PI, n + 2, { sad: true, head: ((n * 5) % 7 - 3) * 0.2 }); w.f.scale.multiplyScalar(BIG);
   crowd.list.push(w); crowd.all.push(w); if (walkIn) walkers.add(w.f, [[-9.2, 9.8], [-8.6, 7.4], [x, z]], { speed: 2.0, done: () => { w.arrived = true; w.f.rotation.y = PI; } }); }
@@ -133,7 +133,7 @@ const VISIT = {};
 { const v = car(g, -29.8, -5.3, 0, 0, { van: '#e8e2d2', c: '#e8e2d2' }); B(v, -2.2, -0.75, 0.9, 0.08, 1.2, 1.2, '#cfc8b6'); B(v, -2.2, 0.75, 0.9, 0.08, 1.2, 1.2, '#cfc8b6'); for (const [a, b, y] of [[-32.6, -6.6, 0.25], [-32.6, -6.6, 0.85], [-33.4, -6.7, 0.25], [-32.9, -7.5, 0.25], [-33.0, -8.3, 0.25], [-32.9, -7.6, 0.85]]) B(g, a, b, 0.7, 0.7, y, 0.6, '#c98a5a');
   const keeper = person(g, -31.6, -6.4, PI, 3, { shirt: '#f4f1e6', arms: ['fwd', 'fwd'], k: 1.2 }); B(keeper, 0, 0.42, 0.5, 0.4, 0.86, 0.4, '#c98a5a'); walkers.add(keeper, [[-31.6, -6.3], [-31.6, -8.5]], { loop: true, speed: 1.2 });
   { const w = person(g, -35.4, -7.4, PI / 2, 4, { sad: true, arms: ['fwd', 'fwd'] }); B(w, 0, 0.85, 0.6, 0.8, 0.25, 0.7, '#3f78b5'); B(w, 0, 0.85, 0.66, 0.5, 0.95, 0.35, '#2f66a8'); kid(g, -36.3, -8.0, PI / 2, 2, { sad: true }); }
-  VISIT.shops = { eye: [-24.5, 3.3, -8.4], at: [-35, 1.5, -7.5], fov: 40, words: ['These are the shops on Cross Street.', 'A van has stopped at the kerb to unload, and its boxes are in the way of the people who walk here.'] }; }
+  VISIT.shops = { eye: [-24.5, 2.5, -7.5], at: [-35, 1.7, -7.4], fov: 42, words: ['These are the shops on Cross Street.', 'A van has stopped at the kerb to unload, and its boxes are in the way of the people who walk here.'] }; }
 // the school: children wait at the gate while cars go past the crossing
 { [[3.9, -22.6, 0], [4.8, -23.6, 1], [3.8, -24.6, 2], [4.9, -25.6, 3], [3.9, -26.6, 0]].forEach(([x, z, i], n) => kid(g, x, z, -PI / 2, i + n, { y: 0.26, k: 1.0, sad: true, head: n % 2 ? 0.7 : -0.5 })); person(g, 5.9, -24.4, -PI / 2, 5, { y: 0.26, k: 1.3, sad: true, head: 0.5, arms: ['up', 'down'] });
   [[14, -17.2, 0.4, 0], [16.5, -16.6, -0.8, 1], [19, -17.4, 2.4, 2]].forEach(([x, z, t, i]) => kid(g, x, z, t, i, { y: 0.26, arms: ['up', 'up'] }));
@@ -163,14 +163,14 @@ const visitPlate = plate(s, '', [0, 0, 0], ''); visitPlate.hide = true; let acti
 // ---- the cameras ------------------------------------------------------------------------------------------------------------------------------
 // ride: while it is set, the camera is carried by the bus. Each entry is a place in the bus's own space (ahead, up, side); at may also be a fixed place in the world
 let ride = null, rideFrom = null, rideK = 1, rideSec = 1;
-const RIDE = { board: { eye: [-2.15, 5.6, -1.0], atW: [BD.x, 9.0, 0.9], fov: 50 }, box: { eye: [-2.15, 6.0, -1.6], atRel: [19.6, -1.15, 4.0], fov: 28 }, choose: { eye: [-2.15, 6.0, -1.6], atRel: [19.6, -2.7, 4.0], fov: 34 }, run: { eye: [-2.15, 6.0, -1.6], atRel: [19.75, -1.6, 3.13], fov: 37 }, faces: { eye: [11.4, 5.5, 1.5], at: [3.35, 4.25, 0], fov: 30 }, back: { eye: [12.2, 5.8, 2.0], at: [0, 4.2, -0.5], fov: 40 } };
+const RIDE = { board: { eye: [-2.15, 5.6, -1.0], atW: [BD.x, 9.0, 0.9], fov: 50 }, box: { eye: [-2.15, 6.0, -1.6], atRel: [19.6, -1.15, 4.0], fov: 28 }, choose: { eye: [-2.15, 6.0, -1.6], atRel: [19.6, -3.7, 4.0], fov: 36 }, run: { eye: [-2.15, 6.0, -1.6], atRel: [19.75, -1.6, 3.13], fov: 37 }, faces: { eye: [11.4, 5.5, 1.5], at: [3.35, 4.25, 0], fov: 30 }, back: { eye: [12.2, 5.8, 2.0], at: [0, 4.2, -0.5], fov: 40 } };
 // goes to another camera on the bus; with seconds, it turns there smoothly
 const setRide = (name, sec = 0) => { if (sec && ride) { rideFrom = { eye: [...s.eye], at: [...s.at], fov: s.fov }; rideK = 0; rideSec = sec; } else rideK = 1; ride = name; };
 function rideCam(dt) { if (!ride) return; const r = RIDE[ride], e = fromBus(theBus, ...r.eye); let a = r.atW ? r.atW : r.atRel ? [e[0] + r.atRel[0], e[1] + r.atRel[1], e[2] + r.atRel[2]] : fromBus(theBus, ...r.at), ee = e, f = r.fov;
   if (rideK < 1) { rideK = Math.min(1, rideK + dt / rideSec); const k = rideK * rideK * (3 - 2 * rideK), mix = (p, q) => p.map((v, i) => v + (q[i] - v) * k); ee = mix(rideFrom.eye, e); a = mix(rideFrom.at, a); f = rideFrom.fov + (f - rideFrom.fov) * k; }
   s.eye = ee; s.at = a; s.fov = f; s.sun.position.set(e[0] + 8 + L.sun[0], L.sun[1], L.sun[2]); s.sun.target.position.set(e[0] + 8, 0, 0); }
 // the tests are seen from one fixed place above the south-east corner of the crossroads: the crossing and the people who wait are in the middle, the bus comes up Cross Street on the left, and School Street runs across the front
-const CORNER = [16, 9.5, 11], camCorner = (low) => { ride = null; view(CORNER, low ? [-4, -1.4, -1] : [-4, 0.8, -1], 46, [-4, 0]); };
+const CORNER = [16, 9.5, 11], camCorner = (low) => { ride = null; view(CORNER, low ? [-4, -0.8, -1] : [-4, 0.8, -1], 46, [-4, 0]); };
 const camBridge = () => { ride = null; view([-67, 9.2, 1.0], [-20, 6.6, -1.4], 50, [-34, 0]); };
 
 // ---- the band: the six places, and the counts of each test ------------------------------------------------------------------------------------
@@ -234,7 +234,7 @@ async function runGoal(goal) { if (busy) return; busy = true; chime(); if (!G.tr
   const say = { cars: [`I gave the longest green lights to School Street, which has the most cars. ${r.cars} cars got through.`, `${busS} On the crossing, ${cross}${wait}.`], bus: [`I gave the bus a green light first. ${busS}`, `${r.cars} cars got through. On the crossing, ${cross}${wait}.`], crossing: [`I gave people on foot a green light whenever they were waiting. On the crossing, ${cross}${wait}.`, `${r.cars} cars got through. ${busS}`] }[goal];
   const left = ['cars', 'bus', 'crossing'].filter((id) => !G.tried.includes(id)), tray = [];
   if (G.tried.length < 2) tray.push(btn('Try another goal', 'sun', again)); else { if (left.length) tray.push(btn('Try the last goal', '', again)); tray.push(btn('Go on', 'sun', toChoose)); }
-  const a0 = [...s.at]; glideTo = (dt) => { a0.k = Math.min(1, (a0.k || 0) + dt / 1.2); const e = a0.k * a0.k * (3 - 2 * a0.k); s.at = [a0[0], a0[1] + (-1.4 - a0[1]) * e, a0[2]]; if (a0.k >= 1) glideTo = null; };
+  const a0 = [...s.at]; glideTo = (dt) => { a0.k = Math.min(1, (a0.k || 0) + dt / 1.2); const e = a0.k * a0.k * (3 - 2 * a0.k); s.at = [a0[0], a0[1] + (-0.8 - a0[1]) * e, a0[2]]; if (a0.k >= 1) glideTo = null; };
   G.step = 'result'; ui({ step: 'Here is who got through', say, tray }); showCards(false); busy = false; }
 async function again() { if (busy) return; busy = true; beep(420, 0.1); await cut(() => { glideTo = null; resetStreet('junction'); clearCrowd(); town.setClock(8, 0); stepBox(false); }); busy = false; }
 // 6. Florence asks which goal is right for everyone, and the child chooses the goal she starts with: from the three result cards, or from the rack beside the frame

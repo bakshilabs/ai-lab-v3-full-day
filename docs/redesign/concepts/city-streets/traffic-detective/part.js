@@ -15,7 +15,7 @@ const PI = Math.PI, pad = (n) => String(n).padStart(2, '0');
 
 // ---- the town, its light and the camera ----------------------------------------------------------------------------------------------------
 const look = districtLook({ better: 0, view: 'street' });
-const s = newScene(50, look), g = s.g; Object.assign(s, { bloom: look.bloom, still: true, eye: [4.1, 2.4, 11.2], at: [-8.5, 3.9, 10.8], fov: 46 });
+const s = newScene(50, look), g = s.g; Object.assign(s, { bloom: look.bloom, still: true, eye: [4.1, 2.4, 12.2], at: [-8.5, 3.9, 12.0], fov: 46 });
 const town = buildDistrict(g, { better: 0, hour: 8, minute: 0, stops: false });
 for (const o of town.group.children) if (o.isGroup && Math.abs(o.position.x + 6) < 0.01 && Math.abs(o.position.z - 6.6) < 0.01) o.visible = false;   // the district's small noticeboard makes way for this part's large one
 // It is eight in the morning, so the sun is low in the south-east. A soft second light from the north-west keeps faces readable in the shade.
@@ -80,7 +80,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => plan
 let mode = 'cars'; const onBoard = (x, z) => { const [a, b] = toPlan(x, z); return [BX + 0.07, BY + (1 - b / PH) * BH, BZ - (a / PW - 0.5) * BW]; };
 function addPin(kind, x, z) { const [px, py, pz] = onBoard(x, z), m = sign(g, px, py, pz, 0.74, 0.74, (k, W) => k.drawImage(pinCanvas(kind, W), 0, 0), { ry: PI / 2, px: 160, tint: '#f2efe8' }); m.material.transparent = true; pinMeshes.push(m);
   tw(0.5, (k) => { m.scale.setScalar(0.3 + 0.7 * back(k)); m.position.x = px + 0.9 * (1 - ease(k)); }); return m; }
-const VIEW = { board: { eye: [4.1, 2.4, BZ + 1.4], at: [BX, 3.9, BZ + 1.0], fov: 46 }, pins: { eye: [0.9, 5.1, BZ], at: [BX, 5.1, BZ], fov: 46 }, count: { eye: [-1.9, 5.9, BZ], at: [BX, 5.9, BZ], fov: 46 } };
+const VIEW = { board: { eye: [4.1, 2.4, BZ + 2.4], at: [BX, 3.9, BZ + 2.2], fov: 46 }, pins: { eye: [0.9, 5.1, BZ], at: [BX, 5.1, BZ], fov: 46 }, count: { eye: [-1.9, 5.9, BZ], at: [BX, 5.9, BZ], fov: 46 } };
 
 // ---- the traffic -------------------------------------------------------------------------------------------------------------------------------
 // The two lanes that lead east to the crossroads are a queue. A vehicle leaves only when the light lets it go, and every one that leaves crosses the cable.
@@ -216,9 +216,9 @@ function photoStep(j) { td.state = 'photos'; show({}); sunAt(-6, 10); setCam(VIE
 
 // ---- the last step: the child changes what Florence counts ----------------------------------------------------------------------------------
 const SENTENCE = ['Florence, please count the', ['cars', 'vehicles', 'people'], 'at each place', '.'], UNIT = [['car', 'cars'], ['vehicle', 'vehicles'], ['person', 'people']], STAGES = [[14], [14, 15, 16], [0, 17, 37, 41, 43, 44, 45]], COUNTED = [
-  'You asked me to count the cars. I counted 14, all at the crossroads. The other places have no cars waiting, so they are empty.',
+  'You asked me to count the cars. I counted 14, all at the crossroads. The other places have no cars waiting.',
   'You asked me to count the vehicles. 14 cars, 1 bus and 1 van make 16. The bus is one vehicle, the same as one car.',
-  'You asked me to count the people. I counted 45. The bus alone carries 20, and now the crossing, the stop and the far homes have people too.'];
+  'You asked me to count the people. I counted 45. The bus alone carries 20, and the crossing, the stop and the far homes have people too.'];
 const many = (n, w) => `${n} ${UNIT[w][n === 1 ? 0 : 1]}`, totalPlate = plate(s, '', [BX + 0.1, BY + BH - 1.25, BZ - 2.2], 'on big'); totalPlate.hide = true;
 const pinMeshes = []; function countStep() { td.state = 'count'; for (const m of pinMeshes) tw(0.6, (k) => m.scale.setScalar(1 - 0.42 * ease(k))); show({}); sunAt(-6, 10); setCam(VIEW.count, false, 1.6); const words = [undefined], tried = {}; let busy = false;
   for (const j of JOURNEYS) if (j.pinned && !j.cplate) { const [px, py, pz] = onBoard(...j.pinned[2]); j.cplate = plate(s, '', [px, py - 0.3, pz], 'pinc'); j.cplate.hide = true; }
@@ -227,11 +227,11 @@ const pinMeshes = []; function countStep() { td.state = 'count'; for (const m of
     for (const [n, total] of STAGES[w].entries()) { planSign.paint(drawPlan(mode, n)); totalPlate.hide = false; totalPlate.el.textContent = many(total, w); beep(440 + n * 70, 0.09); await wait(n === STAGES[w].length - 1 ? 0.5 : 1.1); }
     tried[w] = true; for (const j of JOURNEYS) if (j.cplate) { j.cplate.el.textContent = many(j.pinned[3][w], w); j.cplate.hide = false; } if (w === 2) chime(); busy = false; draw(); };
   const draw = () => { const [sen, row] = sentenceRow(SENTENCE, words, 0, () => {}, pick), w = words[0]; sen.style.flexBasis = 'auto'; tally.innerHTML = [0, 1, 2].map((q) => `<span class="${tried[q] ? 'on' : ''}"><b>${tried[q] ? STAGES[q][STAGES[q].length - 1] : '?'}</b> ${UNIT[q][1]}</span>`).join('');
-    ui({ step: 'What should Florence count?', say: w === undefined ? ['All five pins are in. My board still shows what I was first asked to count, which is cars. Choose a word to change what I count. You may try each one.'] : busy ? [`I am counting the ${UNIT[w][1]} at each place.`] : [COUNTED[w], 'The small signs beside your pins show what I count at the places you pinned.'],
-      tray: [sen, row, tally, ...(Object.keys(tried).length && !busy ? [btn('Go on', 'sun', endStep)] : [])], wide: true }); td.want = busy ? '' : 'word'; };
+    ui({ step: 'What should Florence count?', say: w === undefined ? ['All five pins are in. My board still shows what I was first asked to count, which is cars. Choose a word to change what I count. You may try each one.'] : busy ? [`I am counting the ${UNIT[w][1]} at each place.`] : [`${COUNTED[w]} The small signs show what I count at your pins.`],
+      tray: [sen, row, ...(Object.keys(tried).length && !busy ? [btn('Go on', 'sun', endStep)] : [])], wide: true }); $('say').after(tally); td.want = busy ? '' : 'word'; };
   draw(); }
 const NEXT = window.parent !== window ? QS.get('next') : null, tell = (what) => { if (!NEXT) return; try { window.parent.postMessage({ cityStreets: what, part: 'traffic-detective' }, '*'); } catch (e) { /* the page of the whole game is not there */ } };
-function endStep() { td.state = 'end'; totalPlate.hide = true; for (const j of JOURNEYS) if (j.cplate) j.cplate.hide = true; td.want = 'button'; jingle(); setCam(VIEW.board, false, 1.2); show({ people: true }); for (const j of JOURNEYS) { j.mark.visible = false; j.plate.hide = true; j.fig.forEach((f) => f.set({ arms: ['up', 'down'] })); } tell('end');
+function endStep() { td.state = 'end'; totalPlate.hide = true; for (const q of document.querySelectorAll('.tally')) q.remove(); for (const j of JOURNEYS) if (j.cplate) j.cplate.hide = true; td.want = 'button'; jingle(); setCam(VIEW.board, false, 1.2); show({ people: true }); for (const j of JOURNEYS) { j.mark.visible = false; j.plate.hide = true; j.fig.forEach((f) => f.set({ arms: ['up', 'down'] })); } tell('end');
   ui({ step: 'The end of Traffic Detective', say: [`Florence counted the ${mode}, because that is what you asked her to count.`, 'Next, you will plan a bus route for the people you followed.'], tray: [btn('Play again', NEXT ? '' : 'sun', () => location.reload()), ...(NEXT ? [btn(NEXT, 'sun', () => tell('next'))] : [])] }); }
 
 // ---- every picture ------------------------------------------------------------------------------------------------------------------------------
