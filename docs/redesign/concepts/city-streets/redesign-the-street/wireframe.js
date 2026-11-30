@@ -51,7 +51,7 @@ function family() {
 }
 function lamps(lit) {
   let s = '<text x="10" y="100" class="s">Waiting lamps</text>';
-  for (let i = 0; i < 5; i++) s += `<circle cx="${15 + i * 9}" cy="110" r="3"${i < lit ? ' class="f"' : ''}/>`;
+  for (let i = 0; i < 5; i++) s += `<circle cx="${15 + i * 9}" cy="110" r="3"${i < lit ? ' class="f"' : ''}/>${i < lit ? `<circle cx="${15 + i * 9}" cy="110" r="0.8"/>` : ''}`;
   return s;
 }
 
@@ -115,10 +115,10 @@ const s5 = street('Clock tower', false) + band(3, 'f') + names(HERS)
 // 6. The child keeps a street and places the crossing.
 const zebra = `<polygon class="af" points="${edge(0, 0.3)} ${edge(6, 0.3)} ${edge(6, 0.4)} ${edge(0, 0.4)}"/>`;
 const s6 = street('Clock tower', false) + band(2, 'f') + band(3, 'f') + names(MINE) + zebra
-  + vehicle(1, 0.55, 'bus') + fill(2, 'car', [0.14, 0.6, 0.85]) + fill(3, 'car', [0.14, 0.7]) + fill(4, 'bike', [0.55, 0.78]) + walkers([0.6, 0.82])
+  + vehicle(1, 0.55, 'bus') + fill(2, 'car', [0.6, 0.85]) + fill(3, 'car', [0.7]) + fill(4, 'bike', [0.55, 0.78]) + walkers([0.6, 0.82])
   + person(mid(0, 0.47)[0], mid(0, 0.47)[1] - 12) + '<text x="10" y="100" class="s">Friend</text>'
   + `<path d="M34 98 L${mid(0, 0.47)[0] - 5} ${mid(0, 0.47)[1] - 10}" class="thin m"/>`
-  + family() + `<path class="a d" d="M40 158 L ${mid(0, 0.3)[0]} ${mid(0, 0.3)[1] + 3}"/>`
+  + family() + '<path class="a d" d="M30 154 L46 141"/>'
   + '<text x="100" y="164" class="s">Colour of the bus shelter</text>'
   + '<circle cx="110" cy="178" r="6" class="f"/><circle cx="130" cy="178" r="6" class="af"/><circle cx="150" cy="178" r="6" class="p"/>'
   + pointer(mid(4, 0.36)[0], mid(4, 0.36)[1]);
