@@ -32,8 +32,8 @@ const STOP = [-83.3, 41.5], PATH = [[-79.5, 44], [-79.5, -1.5], [-58.5, -1.5]];
 const END = { eye: [-67, 9.2, 1.0], at: [-20, 6.6, -1.4], fov: 50, sunAt: [-34, 0] };       // the opening's "view from the bridge"
 
 const J = makeJourney({ from: 'eco', to: 'roads', done: ['eco'], place: { number: 2, town: 'City Streets', level: 'The journey' }, label: W.label, words: W, tell: (what) => tellParent(what, 'journey'),
-  looks: LOOKS, sunDir: CITY.sun, map: { at: [-172, 0, -14], dist: 520, el: 64, fov: 40 }, mapHalf: 340, stop: STOP, path: PATH, turn: 6, end: END,
-  signs: { roads: [30, 40, -62], eco: [-176, 30, 6], fest: [-96, 22, -78], resc: [-112, 20, 122], surp: [-235, 20, 128], inv: [-80, 22, -150], rock: [40, 30, -150], sky: [-170, 26, -110], port: [20, 24, 130], wild: [-165, 26, 160] },
+  looks: LOOKS, sunDir: CITY.sun, map: { at: [-172, 0, -8], dist: 585, el: 66, fov: 40 }, mapHalf: 340, stop: STOP, path: PATH, turn: 6, end: END,
+  signs: { roads: [30, 40, -62], eco: [-150, 30, -4], power: [-330, 26, -34], sky: [-205, 26, -128], fest: [-100, 20, -80], resc: [-108, 18, 124], surp: [-228, 16, 142], inv: [-78, 16, -128], rock: [34, 30, -162], port: [20, 24, 130], wild: [-165, 24, 170] },
   // the squares of the map that the district draws itself: the map lays only plain ground or water under them
   modelled: (ix, iz) => { const c = ix - 12, r = iz + 17; if (!inPlot(c, r)) return null; const k = kindAt(c, r); return k === 'river' || k === 'bridge' ? 'river' : 'land'; },
   clear: [[-114, -17, -68, 82]] });
@@ -102,7 +102,7 @@ walkers.add(kid(g, -90, 48, 0, 0, { y: 0.18, step: 0.14 }), [[-88, 48], [-108, 4
 { const b = group(g, -97.5, 0.18, 40); for (const z of [-0.62, 0.62]) B(b, 0, z, 0.12, 0.74, 0, 0.74, '#2a2f3c'); B(b, 0, 0, 0.1, 1.3, 0.5, 0.12, '#16a3a3'); B(b, 0, 0.5, 0.5, 0.08, 0.95, 0.08, '#2a2f3c'); fig(b, 0, 0.35, -0.15, { shirt: '#e9ad1c', skin: '#8a5a3c', hair: '#3a2a1c', hat: '#3f78b5', sit: true, arms: ['fwd', 'fwd'] }); walkers.add(b, [[-97.5, 34.5], [-97.5, 61.5]], { loop: true, speed: 3.4 }); }
 
 // the homes on the west side of the road: tall homes with tiled or green roofs and solar tiles, front gardens and trees
-const TALL = [[26.2, 8.8, '#f6ecd6', '#d26a45'], [16.6, 6.0, '#ecd7ae', '#5aa85c'], [7.6, 8.8, '#f7e7c4', '#c9573d']];
+const TALL = [[26.2, 8.8, '#f7d49a', '#d26a45'], [16.6, 6.0, '#cfe3c2', '#5aa85c'], [7.6, 8.8, '#f3c2b0', '#c9573d']];
 TALL.forEach(([z, h, wall, roof], i) => { ecoHome(g, -89.2, z, i, { w: 7.4, d: 7.2, h, wall, roof, turn: PI / 2 }); B(g, -84.9, z, 0.7, 6.6, 0.1, 0.8, '#58b24a', { tex: 'leaf' }); flowers(-84.9, z + 1.8, 0.6, 1.6, 0.9, i + 2); if (i) B(g, -85.0, z - 4.4, 0.9, 0.9, 0.1, 0.5, '#c79a5a'); });
 [[-85.6, 21.4, 1.1], [-85.6, 12, 1.2], [-86, 2.6, 1.3], [-93.5, 21.5, 1.6], [-96, 9, 1.8], [-94, -2, 1.5], [-104, 4, 1.4], [-87.5, -6.8, 1.1], [-99, 29.5, 1.5], [-108, 27, 1.7]].forEach(([x, z, k], i) => ecoTree(g, x, z, k, i + 3));
 [[-98.5, 24, 0], [-101, 15, 1], [-104.5, -5, 2], [-97, -7.5, 3], [-109, 13, 4], [-110, 2, 1]].forEach(([x, z, i]) => ecoHome(g, x, z, i + 1, { turn: PI / 2 }));
@@ -110,6 +110,14 @@ TALL.forEach(([z, h, wall, roof], i) => { ecoHome(g, -89.2, z, i, { w: 7.4, d: 7
 [[-83.2, 27.5, 1], [-82.6, 17.5, 4], [-83.4, 16.6, 2], [-82.8, 8.5, 0]].forEach(([x, z, i], n) => (n === 2 ? kid : person)(g, x, z, PI / 2 + (n - 1.5) * 0.2, i + 1, { y: 0.22, arms: n % 2 ? ['up', 'up'] : ['down', 'up'] }));
 // south of the green, across the road that goes round the town
 [[-88, 75, 0], [-97, 76.5, 2], [-106, 75, 3]].forEach(([x, z, i]) => ecoHome(g, x, z, i, {})); [[-92.5, 73.5, 1.3], [-101.5, 74, 1.6], [-110.5, 72.5, 1.2], [-84, 73, 1.1]].forEach(([x, z, k], i) => ecoTree(g, x, z, k, i));
+// each tall home has a balcony with flowers on every upper floor, and the home at the corner is a café with a striped awning and tables outside
+TALL.forEach(([z, h], i) => { for (let f = 1; f * 2.8 + 2 <= h; f++) { const y = f * 2.8 + 0.5; B(g, -84.95, z - 0.9, 1.3, 3.2, y, 0.15, '#fbfbf6'); B(g, -84.35, z - 0.9, 0.1, 3.2, y + 0.15, 0.75, '#2e7d6b'); for (const a of [-1.55, 1.55]) B(g, -84.95, z - 0.9 + a, 1.3, 0.1, y + 0.15, 0.75, '#2e7d6b'); flowers(-84.5, z - 0.9, 0.35, 2.8, y + 0.15, i + f); } });
+{ const z = 7.6; for (let i = 0; i < 6; i++) B(g, -84.3, z - 2.75 + i * 1.1, 2.6, 1.1, 3.0, 0.2, i % 2 ? '#fffdf4' : '#e0503a'); for (const a of [-3.2, 3.2]) B(g, -83.1, z + a, 0.14, 0.14, 0.22, 2.8, '#fbfbf6');
+  [[-1.9, 1], [1.7, 4]].forEach(([a, i]) => { B(g, -83.9, z + a, 0.16, 0.16, 0.22, 0.75, '#2b3a55'); B(g, -83.9, z + a, 1.0, 1.0, 0.97, 0.1, '#fbfbf6'); B(g, -83.9, z + a, 0.3, 0.3, 1.07, 0.3, ['#e0503a', '#ffd257'][i % 2], { tex: 'leaf' });
+    for (const sd of [-1, 1]) { B(g, -83.9, z + a + sd * 0.95, 0.6, 0.6, 0.22, 0.5, '#c79a5a'); fig(g, -83.9, 0.46, z + a + sd * 0.95, { shirt: ['#3f78b5', '#e9ad1c', '#8a5fc2', '#2e9b5a'][(i + (sd > 0 ? 1 : 0)) % 4], skin: ['#f1c9a0', '#8a5a3c', '#c98d5e'][(i + sd + 3) % 3], hair: ['#3a2a1c', '#e2b04a', '#1f2a44'][(i + sd + 2) % 3], sit: true, turn: PI / 2 + sd * 0.5, arms: ['up', 'down'] }); } }); }
+// tall trees along the northern edge of Eco Town and round the corner, on a lawn, so that the town has an edge and the corner looks finished
+texBox(g, -85.5, -19.5, 33, 8, 0, 0.12, LAWN, 5, 5); texBox(g, -72, -19.5, 6, 8, 0, 0.12, LAWN, 5, 5);
+[[-100, -19, 2.0], [-94, -20.5, 2.3], [-88, -18.5, 1.9], [-83.5, -21, 2.2], [-73, -17.5, 2.1], [-71, -21.5, 1.8], [-84.6, -6.5, 1.5], [-106, -18, 1.8], [-71.5, -9, 1.3]].forEach(([x, z, k], i) => ecoTree(g, x, z, k, i + 1));
 J.world.spin.push(turbine(g, -119, 76, 0.95), turbine(g, -132, 58, 1.1));
 
 // ---- the bus and the family ---------------------------------------------------------------------------------------------------------------------
@@ -127,10 +135,10 @@ const vehicle = { group: theBus, seats: [[3.35, 2.83, 0], [3.35, 2.83, -0.74], [
 const RIG = [
   { u: 0, ang: 12, rad: 9.7, up: 2.7, at: [3.35, 3.4, 0], fov: 40 },
   { u: 0.1, ang: 24, rad: 9.6, up: 4.7, at: [3.35, 3.75, 0], fov: 34 },
-  { u: 0.26, ang: 36, rad: 9.4, up: 4.9, at: [3.35, 3.75, 0], fov: 34 },
-  { u: 0.42, ang: 76, rad: 12.5, up: 5.0, at: [2.4, 3.3, 0], fov: 43 },
-  { u: 0.56, ang: 128, rad: 13.5, up: 6.6, at: [5, 3.6, 0], fov: 47 },
-  { u: 0.72, ang: 160, rad: 11.5, up: 8.4, at: [16, 4.6, 0], fov: 50 },
+  { u: 0.3, ang: 34, rad: 9.2, up: 4.9, at: [3.35, 3.75, 0], fov: 34 },
+  { u: 0.46, ang: 48, rad: 9.0, up: 5.0, at: [3.35, 3.75, 0], fov: 35 },
+  { u: 0.6, ang: 112, rad: 8.5, up: 6.6, at: [3.8, 3.7, 0], fov: 44 },
+  { u: 0.72, ang: 158, rad: 10, up: 8.4, at: [14, 4.6, 0], fov: 50 },
   { u: 0.86, ang: 164, rad: 9.4, up: 9.1, at: [30, 6, 0], fov: 50 },
   { u: 1, ang: 163.6, rad: 8.86, up: 9.2, at: [38.5, 6.6, 0.1], fov: 50 },
 ];

@@ -29,7 +29,7 @@ const smooth = (t) => { t = clamp(t); return t * t * t * (t * (t * 6 - 15) + 10)
 const DEG = Math.PI / 180;
 export const TIMES = { dive: 4.2, board: 0.9, ride: 14, settle: 1.0 };                       // seconds at normal speed. The whole journey takes about twenty seconds after the press
 const T_BOARD = TIMES.dive, T_RIDE = T_BOARD + TIMES.board, T_STOP = T_RIDE + TIMES.ride, T_END = T_STOP + TIMES.settle;
-const TOKEN = 10;                                                                            // how many times larger than life the family stands on the map, like a piece on a board
+const TOKEN = 14;                                                                            // how many times larger than life the family stands on the map, like a piece on a board
 
 // the way of the vehicle: straight stretches joined by round corners. at(d) gives the place and the heading d units along it. Heading 0 drives east and PI / 2 drives north
 export function makePath(pts, r = 6) { const parts = []; let from = pts[0];
@@ -116,7 +116,7 @@ export function makeJourney(cfg) { const W = cfg.words, sunDir = cfg.sunDir || [
     function arrive() { if (over) return; over = true; cfg.tell('end');
       if (window.parent !== window) setTimeout(() => cfg.tell('next'), 1300 / SPEED); else ui({ step: W.endT, say: W.end, tray: [btn(W.again, '', () => location.reload())] }); }
 
-    let lastT = 0; s.tick = (t) => { const dt = Math.min(0.1, lastT ? t - lastT : 0); lastT = t; world.tick(t); if (tick) tick(t, dt * SPEED);
+    let lastT = 0; s.tick = (t) => { const dt = Math.min(0.25, lastT ? t - lastT : 0); lastT = t; world.tick(t); if (tick) tick(t, dt * SPEED);
       if (going && !held && T < T_END) { let n = Math.min(T_END, T + dt * SPEED); if (holds.length && n >= holds[0]) { n = holds.shift(); held = true; } setT(n); }
       if (going && T >= T_END && !held) arrive(); };
     setT(0); setScene(s); enter('map'); start();

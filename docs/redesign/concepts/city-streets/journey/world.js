@@ -58,7 +58,7 @@ export function square(ix, iz) { const cx = ix + 0.5, cz = iz + 0.5, o = owner(c
 const PALE = '#d6e6ea', WATER = '#bfe3f2', SEA = ['#3f9fe0', '#4aa8e6'], ROAD = '#5b5d68', RIVER = '#58b4e6', BRIDGE = '#b98a55', NECK = '#b9dba0';
 
 export function buildWorld(parent, o = {}) { const done = new Set(o.done || []), modelled = o.modelled || (() => null), clear = o.clear || [], g = group(parent, 0, 0, 0);
-  const pale = (hex, k = 0.42) => mix(hex, PALE, k), isDone = (t) => t && done.has(t.id), inClear = (x, z, m = 0) => clear.some(([x1, z1, x2, z2]) => x > x1 - m && x < x2 + m && z > z1 - m && z < z2 + m);
+  const pale = (hex, k = 0.3) => mix(hex, PALE, k), isDone = (t) => t && done.has(t.id), inClear = (x, z, m = 0) => clear.some(([x1, z1, x2, z2]) => x > x1 - m && x < x2 + m && z > z1 - m && z < z2 + m);
   // ---- the squares: every square of land, road, river and sea is one box, and all of them are drawn in one go
   const tiles = [];
   for (let iz = EDGE.z0 - 6; iz < EDGE.z1 + 40; iz++) for (let ix = EDGE.x0 - 8; ix < EDGE.x1 + 60; ix++) { const x = wx(ix + 0.5), z = wz(iz + 0.5), mod = modelled(ix, iz), q = square(ix, iz), chk = (ix + iz) % 2 ? 1 : 0;
