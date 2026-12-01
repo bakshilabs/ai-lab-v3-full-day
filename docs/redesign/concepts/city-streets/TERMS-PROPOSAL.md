@@ -38,6 +38,8 @@ There are 24 entries.
 
 ## 1. cable (and "tick", "ticks", "ticked")
 
+**Decided differently by the owner (1 December 2026):** the cable is dropped from the story. Florence simply counted the cars as they drove past. The sentences were rewritten that way and are listed in `TEXT-REVISION.md` under "Cable and rail". The proposal below is kept as a record only.
+
 **Part:** Traffic Detective
 
 **What it really is:** A thin black strip lying across the two lanes that lead to the crossroads, with a small grey box and a lamp on the pavement beside it (`traffic-detective/part.js:47`). Each time a car, bus or van drives over it, the lamp flashes, a beep sounds and the number on a sign above the box goes up by one (`part.js:100`). It is a road traffic counter. It is not a cable in the sense a child knows (a wire or a rope), and nothing on the screen says what it is for. "Tick" is used for the count it makes, which a child may only know as the sound of a clock or a mark of "correct".
@@ -161,6 +163,8 @@ There are 24 entries.
 
 
 ## 4. rail ("The morning on the rail")
+
+**Decided differently by the owner (1 December 2026):** the shelf has no name. The step is now "Who was on time?" and Florence says "Everyone is lining up in three groups: On time, Late and Left at home." Listed in `TEXT-REVISION.md` under "Cable and rail". The proposal below is kept as a record only.
 
 **Part:** Build the Bus Network
 

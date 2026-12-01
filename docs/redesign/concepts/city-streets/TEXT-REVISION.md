@@ -168,3 +168,44 @@ The two changes from "gives up" to "Not good" and "weak at something" were put b
 - Morning Rush: "engines" was used for cars (and once for buses). I changed the two places that meant cars to "cars". The words "engines running" and "their engines made more pollution" were kept because they are clear.
 - Build the Bus Network: "It has N stops" replaced "It calls at N stops". I read "calls at" as "stops at".
 - Traffic Detective: "The green figure ended too soon" means that the green walking figure on the crossing lasted too short a time; I read it that way.
+
+
+## Cable and rail (owner's decision, 1 December 2026)
+
+The owner decided differently from `TERMS-PROPOSAL.md` entries 1 and 4. The cable (counting strip) is no longer part of the story: Florence simply counted the cars as they drove past, and no counting equipment is named. The rail has no name: the words say what happens. Only displayed strings were changed.
+
+- File `traffic-detective/part.js`
+  - Before: `The cable has ticked ${ticks} ${ticks === 1 ? 'time' : 'times'}`
+  - After: `Florence has counted ${ticks} ${ticks === 1 ? 'car' : 'cars'}`
+- File `traffic-detective/part.js`
+  - Before: 'One tick of the cable'
+  - After: 'Counted as one'
+- File `traffic-detective/part.js`
+  - Before: tickWords = 'One tick for the whole bus'
+  - After: tickWords = 'Florence counted the whole bus as one'
+- File `traffic-detective/part.js`
+  - Before: Nearly there. The cable is just ahead.
+  - After: Nearly there. The crossroads is just ahead.
+- File `traffic-detective/part.js`
+  - Before: The cable ticks once for every car that crosses it.
+  - After: I count one more car each time a car gets to the crossroads.
+- File `traffic-detective/part.js`
+  - Before: `The cable ticked ${ticks} times, once for each car. That is what I was asked to count.`
+  - After: `I counted ${ticks} ${ticks === 1 ? 'car' : 'cars'}, one for each car that drove by. That is what I was asked to count.`
+- File `traffic-detective/part.js`
+  - Before: My cable counts cars, so it counted nothing for the two of them.
+  - After: I count cars, so I counted nothing for the two of them.
+- File `traffic-detective/part.js`
+  - Before: My cable is on the road at the crossroads. It never saw her.
+  - After: I do my counting at the crossroads. I never saw her.
+- File `traffic-detective/part.js`
+  - Before: The cable ticked once for the whole bus, just as it does for a car with one person in it.
+  - After: I counted the whole bus as one, just as I count a car with one person in it.
+- File `traffic-detective/part.js`
+  - Before: The van never reached my cable, so my count has nothing here.
+  - After: The van never reached the crossroads, so my count has nothing here.
+- File `build-the-network/part.js`
+  - Before: step: 'The morning on the rail', say: ['Everyone is walking to the rail.']
+  - After: step: 'Who was on time?', say: ['Everyone is lining up in three groups: On time, Late and Left at home.']
+
+Notes: in Traffic Detective the sign above the road now reads "Florence has counted N cars" (and "1 car"), and "Florence counted the whole bus as one" when the bus drives past. The lines `part.js:46` to `50` and `100` to `104` still draw and drive the strip and its box; the main session is removing them from the picture.

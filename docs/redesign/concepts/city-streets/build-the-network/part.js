@@ -109,7 +109,7 @@ function found(m) { const out = m.people.filter((p) => p.result !== 'onTime'); R
   for (const p of out) R.pegs[p.id].mark.visible = true; }
 
 // ---- step 5: the people line up on the rail, and two mornings stand side by side -------------------------------------------------------------------------
-async function lineUp(m) { const me = run; taps(null); clearTags('say:'); clearTags('late:'); R.mood(0); rail(true); ui({ step: 'The morning on the rail', say: ['Everyone is walking to the rail.'], tray: [] }); glide(R.VIEWS.rail, 1.4);
+async function lineUp(m) { const me = run; taps(null); clearTags('say:'); clearTags('late:'); R.mood(0); rail(true); ui({ step: 'Who was on time?', say: ['Everyone is lining up in three groups: On time, Late and Left at home.'], tray: [] }); glide(R.VIEWS.rail, 1.4);
   onRail(m); await wait(1.5); if (me !== run) return; beep(660);
   taps((p) => { const r = S.mornings[S.shown].m.people.find((q) => q.id === p.id); beep(600); talk(spoke(r), [p.g.position.x, p.g.position.y + 3, p.g.position.z]); });
   const n = S.mornings.length; S.shown = n - 1;

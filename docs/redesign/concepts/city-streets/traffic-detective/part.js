@@ -46,7 +46,7 @@ const CAB = -10.8, STOPX = -12.5, DARK = '#20242e', YEL = '#ffdf3d';
 // the counting cable across the two lanes that lead to the crossroads, and its box on the pavement
 B(g, CAB, -3, 0.3, 6.2, 0.1, 0.08, '#11151f', NO); B(g, CAB, -6.9, 0.8, 0.6, 0.25, 1.1, '#3a4a6a'); const cableLamp = blk(g, CAB, -6.58, 0.5, 0.06, 0.95, 0.26, '#fff', { shadow: false, mat: new THREE.MeshBasicMaterial({ color: '#5a5330' }) });
 const cablePlate = plate(s, '', [CAB, 2.5, -6.9]); cablePlate.hide = true; let ticks = 0, onTick = null;
-let tickWords = ''; const showTicks = () => { cablePlate.el.textContent = tickWords || `The cable has ticked ${ticks} ${ticks === 1 ? 'time' : 'times'}`; };
+let tickWords = ''; const showTicks = () => { cablePlate.el.textContent = tickWords || `Florence has counted ${ticks} ${ticks === 1 ? 'car' : 'cars'}`; };
 // the island in the middle of the crossing by the clock tower, and the two posts with a button and a red or green figure
 const PAVE = '#d2ccbd'; B(g, -6, 0, 3.6, 1.0, 0.1, 0.2, PAVE, { raw: true }); for (const sx of [-1.65, 1.65]) B(g, -6 + sx, 0, 0.22, 0.22, 0.3, 0.9, '#f4f1e6');
 const figure = (state) => (k, W, H) => { k.fillStyle = '#10141f'; k.fillRect(0, 0, W, H); const u = W / 100;
@@ -117,7 +117,7 @@ const JOURNEYS = [
   { id: 'driver', label: 'The driver', who: [WHO.driver], z: BZ - 4.8, pin: 'queue', photos: [['At the back of the queue', 2, [-46, 2.5], [14, 14, 17]], ['Still in the queue', 4, [-28, 2.5], [14, 14, 17]], ['Through the crossroads', 0, [-2, 2.5], [0, 0, 0]]], ask: 'Where did the driver lose time?' },
   { id: 'walker', label: 'The walk to school', who: [WHO.child, WHO.parent], z: BZ - 2.4, pin: 'crossing', photos: [['Waiting to cross', 4, [-6, 7.5], [0, 0, 2]], ['Waiting again on the island', 3, [-1.5, -3], [0, 0, 2]], ['Across at last', 0, [-6, -11], [0, 0, 0]]], ask: 'Where did the walk to school go wrong?' },
   { id: 'nurse', label: 'The nurse', who: [WHO.nurse], z: BZ, pin: 'far', photos: [['Leaving home', 0, [30, 44], [0, 0, 1]], ['Three long streets', 12, [53, 22], [0, 0, 1]], ['At the bus stop', 0, [9, 7.5], [0, 0, 1]]], ask: 'Where did the nurse\'s journey go wrong?' },
-  { id: 'bus', label: 'The bus rider', who: [WHO.rider], z: BZ + 2.4, pin: 'full', photos: [['Twenty people in the queue', 5, [-47, -8], [0, 1, 20]], ['Four people left behind', 0, [-29, -9.5], [0, 0, 4]], ['One tick of the cable', 5, [-14, -8.5], [0, 1, 20]]], ask: 'Where did the bus journey go wrong?' },
+  { id: 'bus', label: 'The bus rider', who: [WHO.rider], z: BZ + 2.4, pin: 'full', photos: [['Twenty people in the queue', 5, [-47, -8], [0, 1, 20]], ['Four people left behind', 0, [-29, -9.5], [0, 0, 4]], ['Counted as one', 5, [-14, -8.5], [0, 1, 20]]], ask: 'Where did the bus journey go wrong?' },
   { id: 'van', label: 'The van driver', who: [WHO.van], z: BZ + 4.8, pin: 'bay', photos: [['The loading place is full', 1, [-19.5, 19.5], [0, 1, 1]], ['Up and down the road', 5, [-31, 19.5], [0, 1, 1]], ['Carrying the parcels', 3, [-10.5, 19.5], [0, 0, 1]]], ask: 'Where did the van driver lose time?' },
 ];
 const NOTE = { walker: 'Minutes spent waiting', nurse: 'Minutes spent walking' };
@@ -144,10 +144,10 @@ RUN.driver = async (j) => { setEast(...EAST.usual); auto = false; show({ clock: 
   setCam(() => ({ eye: [hero.x + 6.2, 1.85, 2.3], at: [hero.x - 0.6, 1.5, -1.4], fov: 32 }), true);
   await meet('The driver', ['This is the driver, on the way to work. The queue I counted is all around.'], 'Go with the driver'); let beat = 0;
   setCam(() => { const x = Math.min(hero.x, -15); return beat === 1 ? { eye: [x + 7.4, 2.7, 2.0], at: [x - 3, 1.3, -2.4], fov: 42 } : { eye: [x - 9, 4.0, 0.7], at: [x + 14, 4.7, 2.6], fov: 52 }; }); await wait(2.4);
-  for (let k = 0; k < 3; k++) { beat = k; if (k) await wait(1.6); says([['The light ahead is red. Every car in front is waiting.', 'The queue has stopped again. Look at the driver\'s face, and at the cars behind.', 'Nearly there. The cable is just ahead.'][k], 'Click the driver\'s car to move forward when the light lets a few cars go.']); heroMark.visible = true;
-    await tap(hero.x, 0, hero.z, 5.4, 2.6, 2.9); heroMark.visible = false; says(['The cable ticks once for every car that crosses it.']); release([2, 2, 3][k], [2, 2, 3][k]); await wait(0.8);
+  for (let k = 0; k < 3; k++) { beat = k; if (k) await wait(1.6); says([['The light ahead is red. Every car in front is waiting.', 'The queue has stopped again. Look at the driver\'s face, and at the cars behind.', 'Nearly there. The crossroads is just ahead.'][k], 'Click the driver\'s car to move forward when the light lets a few cars go.']); heroMark.visible = true;
+    await tap(hero.x, 0, hero.z, 5.4, 2.6, 2.9); heroMark.visible = false; says(['I count one more car each time a car gets to the crossroads.']); release([2, 2, 3][k], [2, 2, 3][k]); await wait(0.8);
     if (k < 2) await until(() => !rel.length && !hero.moving); else await until(() => hero.free && hero.x > 6); await pass((k + 1) * 2, 0.6); if (k === 2) heroDriver.set({ sad: false }); j.shots.push(await snap()); }
-  says(['The driver took 6 minutes to pass one set of lights.', `The cable ticked ${ticks} times, once for each car. That is what I was asked to count.`]); await wait(1.2); };
+  says(['The driver took 6 minutes to pass one set of lights.', `I counted ${ticks} ${ticks === 1 ? 'car' : 'cars'}, one for each car that drove by. That is what I was asked to count.`]); await wait(1.2); };
 
 // 2. The walk to school. The family's child and a grown-up wait for the green figure twice, and no car of theirs ever touches the cable.
 const kid = person(g, WHO.child, -5.6, 0.25, 3.7, { turn: PI - 0.15 }), grown = person(g, WHO.parent, -6.6, 0.25, 3.85, { turn: PI - 0.1 }); kid.g.visible = grown.g.visible = false;
@@ -162,7 +162,7 @@ RUN.walker = async (j) => { setEast(...EAST.usual); auto = true; autoT = 5; west
   setCam({ eye: [-2.0, 3.0, -3.0], at: [-6.1, 1.3, 0.1], fov: 48 }); says(['The green figure ended too soon. They only reached the middle island.', 'Click the yellow button on the island to ask again.']); await wait(1.8); j.shots.push(await snap());
   postI.on(true); await tap(postI.x, 0.5, postI.z - 0.2, 1.5, 1.8, 1.5); postI.on(false); figureSet('wait'); says(['They wait again, with cars passing on both sides.']); release(3, 3); await pass(7, 1.9); await until(() => !rel.length && [...east.A, ...east.B].every((v) => !v.free || v.x > 2));
   figureSet('green'); chime(); await Promise.all([walkTo(kid, -5.5, -2.75, 1.5), walkTo(grown, -6.6, -2.8, 1.5)]); figureSet('red'); kid.set({ sad: false, arms: ['up', 'up'], turn: PI / 2 + 0.2 }); grown.set({ turn: PI / 2 + 0.25, arms: ['down', 'up'] }); setCam({ eye: [-1.4, 2.3, -1.9], at: [-6.0, 1.35, -2.8], fov: 44 }); await wait(2); j.shots.push(await snap());
-  says(['It took 7 minutes to cross one street.', 'My cable counts cars, so it counted nothing for the two of them.']); await wait(1.2); };
+  says(['It took 7 minutes to cross one street.', 'I count cars, so I counted nothing for the two of them.']); await wait(1.2); };
 
 // 3. The nurse. She walks three long streets from the far homes, where there is no bus stop, to the nearest one.
 const nurse = person(g, WHO.nurse, 30.6, 0.22, 39.6, { turn: PI / 2 }); nurse.g.visible = false;
@@ -173,7 +173,7 @@ RUN.nurse = async (j) => { auto = true; show({ clock: true }); nurse.g.visible =
   for (const [k, leg] of LEGS.entries()) { aim = leg; if (k === 1) nurse.set({ arms: ['down', 'down'] }); if (k === 2) nurse.set({ sad: true }); const p = nurse.g.position, m = mark(p.x + leg.d[0] * 2.6, p.z + leg.d[1] * 2.6, 2, 2, 0.26); says([leg.say, 'Click the yellow place to walk on.']); await tap(p.x + leg.d[0] * 2.6, 0.2, p.z + leg.d[1] * 2.6, 2.6, 2.4, 2.6); unmark(m);
     const len = Math.hypot(leg.to[0] - p.x, leg.to[1] - p.z), sec = len / 5.4; says([['She walks, and the clock runs.', 'She is still walking.', 'She can see the stop now.'][k]]); pass(leg.min, sec / (leg.min - minute)); await walkTo(nurse, leg.to[0], leg.to[1], sec, k === 2 ? 0.25 : 0.22); nurse.g.rotation.y = Math.atan2(leg.d[0], leg.d[1]); await until(() => minute >= leg.min); if (k === 1) j.shots.push(await snap()); }
   nurse.set({ sad: true, step: 0, turn: -PI / 2 + 0.5 }); setCam({ eye: [3.6, 2.3, 8.0], at: [9.6, 2.15, 5.2], fov: 44 }); await wait(2.4); j.shots.push(await snap());
-  says(['She walked for 12 minutes, and the sign says the next bus comes at 8:40.', 'My cable is on the road at the crossroads. It never saw her.']); await wait(1.2); };
+  says(['She walked for 12 minutes, and the sign says the next bus comes at 8:40.', 'I do my counting at the crossroads. I never saw her.']); await wait(1.2); };
 
 // 4. The bus. Its side lifts away and its twenty passengers are counted one by one. It is full, so four people are left at the stop, and the cable ticks once.
 const countPlate = plate(s, '', [0, 0, 0], 'on big'); countPlate.hide = true;
@@ -186,8 +186,8 @@ RUN.bus = async (j) => { setEast(...EAST.bus); auto = false; show({ clock: true,
   says(['There are 20 people on this bus, and it has not moved for 5 minutes.', 'Click the bus to move it on to the stop.']); b.edge.visible = true; await tap(busV.x, 0.9, busV.z + 1.4, 11, 3, 1.4); b.edge.visible = false; countPlate.hide = true; setCam(far); release(2, 2); await wait(0.8); await until(() => !rel.length && !busV.moving);
   for (const q of queue4) q.set({ sad: true, turn: -0.5 }); leftPlate.hide = false; says(['The bus is full. The 4 people at the stop cannot get on.']); await pass(7, 0.9); j.shots.push(await snap());
   says(['The bus is full, so 4 people are left behind at the stop.', 'Click the bus to move it on to the crossroads.']); b.edge.visible = true; await tap(busV.x, 0.9, busV.z + 1.4, 11, 3, 1.4); b.edge.visible = false; leftPlate.hide = true; ticks = 0; showTicks(); cablePlate.hide = true;
-  let seen = false; onTick = (v) => { if (v === busV) { seen = true; cablePlate.hide = false; tickWords = 'One tick for the whole bus'; showTicks(); } }; release(5, 5); pass(10, 2.2); await until(() => seen); await wait(0.5); j.shots.push(await snap()); await until(() => busV.x > 20); onTick = null;
-  says(['The cable ticked once for the whole bus, just as it does for a car with one person in it.', 'So my count shows the bus as one vehicle.']); await until(() => minute >= 10); await wait(0.6); };
+  let seen = false; onTick = (v) => { if (v === busV) { seen = true; cablePlate.hide = false; tickWords = 'Florence counted the whole bus as one'; showTicks(); } }; release(5, 5); pass(10, 2.2); await until(() => seen); await wait(0.5); j.shots.push(await snap()); await until(() => busV.x > 20); onTick = null;
+  says(['I counted the whole bus as one, just as I count a car with one person in it.', 'So my count shows the bus as one vehicle.']); await until(() => minute >= 10); await wait(0.6); };
 
 // 5. The van driver. The one loading place is taken, so the van goes up and down Park Road, and in the end the parcels are carried.
 const vanG = heroVan(g), vanDriver = person(vanG.seat, { ...WHO.van, k: 1.08 }, 0, 0, 0, { sit: true }), vanMan = person(g, WHO.van, 0, 0.1, 0, { parcel: true, arms: ['fwd', 'fwd'], sad: true }), vanMark = place(vanG, -0.3, 0, 6.2, 3.1, 0); glowMarks(vanMark); vanMark.visible = vanG.visible = vanMan.g.visible = false;
@@ -202,7 +202,7 @@ RUN.van = async (j) => { auto = true; show({ clock: true }); sunAt(-20, 18); van
   says(['There is nowhere to stop, so the van turns round at the end of the road and comes back.']); note('van-turning'); pass(6, 2.7); await drive(-33, 2.6); await turn(18.2); await drive(-7, 4.2); await turn(19.2); await drive(-18, 2.2); await until(() => minute >= 6); fov = 46; await wait(1.4); j.shots.push(await snap());
   says(['The loading place is still full, and it is six minutes past eight.', 'Click the van to try once more.']); await clickVan(); fov = 50; says(['Up the road and back again.']); pass(9, 2.6); await drive(-33, 2.6); await turn(18.2); await drive(-16.4, 3.0); await tw(0.8, (k) => { v.z = 18.2 + 0.4 * ease(k); put(); });
   vanDriver.g.visible = false; vanMan.g.visible = true; vanMan.g.position.set(-20.4, 0.1, 20.4); vanMan.set({ sad: true, turn: PI / 2 }); on = () => -21.5; fov = 44; low = 0.6; await walkTo(vanMan, -18.2, 20.5, 1.6); vanMan.g.rotation.y = 0.05; await until(() => minute >= 9); await wait(1); j.shots.push(await snap());
-  says(['The van driver gave up after 9 minutes and is carrying the parcels in from the road.', 'The van never reached my cable, so my count has nothing here.']); await wait(1.2); };
+  says(['The van driver gave up after 9 minutes and is carrying the parcels in from the road.', 'The van never reached the crossroads, so my count has nothing here.']); await wait(1.2); };
 
 // ---- the photographs and the pin ---------------------------------------------------------------------------------------------------------------
 function photoStep(j) { td.state = 'photos'; show({}); sunAt(-6, 10); setCam(VIEW.pins, true); let k = -1; const name = PINS.find((q) => q[0] === j.pin)[1];
