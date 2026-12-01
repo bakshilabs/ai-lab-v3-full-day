@@ -34,7 +34,7 @@ export const PEOPLE = [
   { id: 'pupil2', who: 'a pupil', home: 'riverSouth', to: 'school' },
   { id: 'pupil3', who: 'a pupil', home: 'riverSouth', to: 'school' },
   { id: 'nurse', who: 'the nurse', home: 'riverNorth', to: 'hospital' },
-  { id: 'porter', who: 'a hospital porter', home: 'riverNorth', to: 'hospital' },
+  { id: 'porter', who: 'a hospital worker', home: 'riverNorth', to: 'hospital' },
   { id: 'mechanic', who: 'the depot mechanic', home: 'riverNorth', to: 'depot' },
   { id: 'office1', who: 'an office worker', home: 'riverNorth', to: 'offices' },
   { id: 'office2', who: 'an office worker', home: 'riverNorth', to: 'offices' },

@@ -129,7 +129,7 @@ function buildMorning(s, o, change) {
   [[40.3, -17, 1], [42.3, -28, -1], [40.3, -33, 1]].forEach(([x, z, dir], i) => { const c = vehicle(rows, 'car', i + 2, 1); c.position.set(x, 0, z); c.rotation.y = dir * Math.PI / 2; });   // the cars on the hospital road, where there is no crossing
   { const b2 = vehicle(rows, 'bus', 0, 1); b2.position.set(1.7, 0, -38.5); b2.rotation.y = Math.PI / 2; }                                                                                   // the late bus, north of the school
   for (let j = 0; j < 5; j++) { const p = person(rows, j + 70, 1.1, { sad: true, arms: j % 2 ? ['ears', 'ears'] : ['down', 'down'] }); p.position.set(15 + j * 1.7, 0.3, 6.9); p.rotation.y = Math.PI + (j - 2) * 0.15; }   // people on the pavement beside the waiting engines
-  const notes = { school: plate(s, 'A late bus', [1.7, 4.4, -38.5]), hospital: plate(s, 'No crossing here', [44.5, 3.4, -23]), street: plate(s, `${nCars} engines waiting`, [30, 5.5, 0]), far: plate(s, 'No bus or shuttle near', [30, 3.6, 39.9]) }; for (const n of Object.values(notes)) n.hide = true;
+  const notes = { school: plate(s, 'A late bus', [1.7, 4.4, -38.5]), hospital: plate(s, 'No crossing here', [44.5, 3.4, -23]), street: plate(s, `${nCars} cars waiting`, [30, 5.5, 0]), far: plate(s, 'No bus or shuttle near', [30, 3.6, 39.9]) }; for (const n of Object.values(notes)) n.hide = true;
   // the four yellow places, which glow at nine
   const signs = SPOTS.map((sp) => { glowMarks(place(marks, sp.at[0], sp.at[1], sp.at[2], sp.at[3], 0.34, { h: 0.12 })); const pl = plate(s, sp.name, sp.sign, 'tap'); pl.hide = true; return pl; });
   if (change) changeMark(g, s.town, change);
@@ -240,7 +240,7 @@ function stepLook() { S.step = 'look'; for (const n of Object.values(M.notes)) n
   ui({ step: 'The bell rings at 9:00', say: [S.seen.size ? (all ? 'You have looked at all four places.' : 'Look at the other glowing places too. Each one shows something different.') : 'The morning has stopped. Go down and look at each glowing place before we talk about it.'], tray: S.seen.size ? [btn('I have looked', all ? 'sun' : '', stepStamp)] : [] }); }
 async function visit(i) { S.step = 'visit'; const sp = SPOTS[i], o = S.o1; beep(620); signsOn(false); M.marks.visible = false; M.big.visible = false; M.rows.visible = true; M.veh.visible = sp.id === 'street'; M.notes[sp.id].hide = (sp.id === 'school' && o.onTime > 9) || (sp.id === 'hospital' && o.safe > 9) || (sp.id === 'far' && o.access > 9); scene.haze('street', 1.4); S.seen.add(i);
   const words = { school: [`I counted ${tenWords(o.onTime)} people at their place by nine.`, o.onTime < 10 ? `The empty squares are for the people who were still on their way${o.onTime >= 8 ? '. Most of them are on the bus' : ''}.` : ''],
-    street: [`Pollution on Cross Street this morning: ${POLL[o.poll].toLowerCase()}.`, `I counted ${M.nCars} engines in the queues, and the bus was among them.`],
+    street: [`Pollution on Cross Street this morning: ${POLL[o.poll].toLowerCase()}.`, `I counted ${M.nCars} cars in the queues. The bus was in a queue too.`],
     hospital: [`${tenWords(o.safe)} people had a safe way to walk and cross.`, o.safe < 10 ? 'The others had to cross this road between the cars. Nobody was hurt.' : ''],
     far: [`${tenWords(o.access)} people in the district had a bus or a shuttle near their home.`, o.access < 10 ? 'The others had nothing to board. Some of them live here.' : ''] }[sp.id];
   ui({ step: sp.name, say: words, tray: [btn('Back up high', 'sun', async () => { beep(480); scene.haze('high', 1.3); await glide(CAM.high, 1.5); stepLook(); })] });
@@ -249,14 +249,14 @@ async function visit(i) { S.step = 'visit'; const sp = SPOTS[i], o = S.o1; beep(
 // 4. the child stamps each outcome. No stamp is right or wrong
 function stepStamp() { S.step = 'stamp'; signsOn(false); M.marks.visible = false; const done = () => S.stamps.every(Boolean), go = btn('I have stamped all four', 'sun', stepChange);
   const draw = () => { ov.innerHTML = board({ title: 'Monday morning', checks: CHECKS, cols: [{ name: 'What Florence counted', o: S.o1 }], stamps: S.stamps }); go.disabled = !done(); ov.querySelectorAll('.stamp').forEach((b) => { b.onclick = () => { S.stamps[+b.dataset.row] = b.dataset.kind; beep(b.dataset.kind === 'happy' ? 700 : 440, 0.12); draw(); }; }); };
-  ui({ step: 'Is this a good transport system?', say: ['Is this a good transport system? I can count, but you decide what matters.', 'Put one stamp on each row.'], tray: [go] }); draw(); }
+  ui({ step: 'Is this a good way to travel?', say: ['Is this a good way to travel? I can count, but you decide what matters.', 'Put one stamp on each row.'], tray: [go] }); draw(); }
 
 // 5. one change: the child says which outcome to help, chooses one of Florence's two changes, and puts it in the town
 function stepChange() { S.step = 'change'; clear(); const words = [undefined], sentence = ['Florence, please suggest one change that helps', CHECKS.map((c) => c.goal), '.']; let offered = [];
   const draw = () => setTray(sentenceRow(sentence, words, 0, () => {}, (gap, n) => { words[0] = n; beep(560 + n * 60); offer(n); draw(); }), true);
   const offer = (n) => { offered = changesFor(CHECKS[n].id, rec); says([`You asked me to help ${CHECKS[n].goal}, so I looked only at that. Here are two changes.`]); $('over').className = 'over pair';
     $('over').innerHTML = offered.map((c, i) => `<div class="card two"><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p><button class="btn sun" data-c="${i}">Choose this change</button></div>`).join(''); $('over').querySelectorAll('button').forEach((b) => { b.onclick = () => putChange(offered[+b.dataset.c]); }); };
-  ui({ step: 'One change', say: ['You may make one change before the next Monday. Tell me which of the four outcomes I should help.'], tray: [], wide: true }); draw(); }
+  ui({ step: 'One change', say: ['You may make one change before the next Monday. Tell me which of the four rows I should help.'], tray: [], wide: true }); draw(); }
 async function putChange(ch) { S.step = 'put'; clear(); beep(600); const { x, z } = scene.town.toWorld(ch.spot[0], ch.spot[1]); S.change = ch; S.o2 = apply(S.o1, ch); signsOn(false); M.marks.visible = false; M.big.visible = true; M.rows.visible = false;
   ui({ step: ch.title, say: ['I am putting it into the town now.'], tray: [] });
   await glide({ eye: [x * 0.5 + 4, 76, z * 0.5 + 90], at: [x * 0.5 + 4, 0, z * 0.5 + 6], fov: 34 }, 1.7);
@@ -284,7 +284,7 @@ function stepFridayEnd() { S.step = 'fridayEnd'; const rep = nightReport({ board
 
 // 8. three things at the park gate, each changed with a click
 const TELL = {
-  board: ['Buses follow the Monday route, by way of the offices, one every ten minutes. The offices are dark tonight.', 'Buses follow the Monday route, by way of the dark offices, one every three minutes.', 'Buses go from the park gate straight to the far homes and come back for more people, one every three minutes.'],
+  board: ['Buses follow the Monday route, past the offices, one every ten minutes. The offices are dark tonight.', 'Buses follow the Monday route, past the dark offices, one every three minutes.', 'Buses go from the park gate straight to the far homes and come back for more people, one every three minutes.'],
   posts: ['With the posts down, cars can drive up to the gate to collect people.', 'With the posts up, only buses may pass. Cars wait at a collecting place two streets away, and people can walk along the road.'],
   shuttle: ['The shuttles stay in their bay.', 'One shuttle has eight seats. These shuttles carry anyone from the queue.', 'One shuttle has eight seats. These shuttles take people who cannot walk far to their own doors.'],
 };

@@ -133,18 +133,18 @@ const VISIT = {};
 { const v = car(g, -29.8, -5.3, 0, 0, { van: '#e8e2d2', c: '#e8e2d2' }); B(v, -2.2, -0.75, 0.9, 0.08, 1.2, 1.2, '#cfc8b6'); B(v, -2.2, 0.75, 0.9, 0.08, 1.2, 1.2, '#cfc8b6'); for (const [a, b, y] of [[-32.6, -6.6, 0.25], [-32.6, -6.6, 0.85], [-33.4, -6.7, 0.25], [-32.9, -7.5, 0.25], [-33.0, -8.3, 0.25], [-32.9, -7.6, 0.85]]) B(g, a, b, 0.7, 0.7, y, 0.6, '#c98a5a');
   const keeper = person(g, -31.6, -6.4, PI, 3, { shirt: '#f4f1e6', arms: ['fwd', 'fwd'], k: 1.2 }); B(keeper, 0, 0.42, 0.5, 0.4, 0.86, 0.4, '#c98a5a'); walkers.add(keeper, [[-31.6, -6.3], [-31.6, -8.5]], { loop: true, speed: 1.2 });
   { const w = person(g, -35.4, -7.4, PI / 2, 4, { sad: true, arms: ['fwd', 'fwd'] }); B(w, 0, 0.85, 0.6, 0.8, 0.25, 0.7, '#3f78b5'); B(w, 0, 0.85, 0.66, 0.5, 0.95, 0.35, '#2f66a8'); kid(g, -36.3, -8.0, PI / 2, 2, { sad: true }); }
-  VISIT.shops = { eye: [-24.5, 2.5, -7.5], at: [-35, 1.7, -7.4], fov: 42, words: ['These are the shops on Cross Street.', 'A van has stopped at the kerb to unload, and its boxes are in the way of the people who walk here.'] }; }
+  VISIT.shops = { eye: [-24.5, 2.5, -7.5], at: [-35, 1.7, -7.4], fov: 42, words: ['These are the shops on Cross Street.', 'A van has stopped to unload. Its boxes are in the way of people who walk here.'] }; }
 // the school: children wait at the gate while cars go past the crossing
 { [[3.9, -22.6, 0], [4.8, -23.6, 1], [3.8, -24.6, 2], [4.9, -25.6, 3], [3.9, -26.6, 0]].forEach(([x, z, i], n) => kid(g, x, z, -PI / 2, i + n, { y: 0.26, k: 1.0, sad: true, head: n % 2 ? 0.7 : -0.5 })); person(g, 5.9, -24.4, -PI / 2, 5, { y: 0.26, k: 1.3, sad: true, head: 0.5, arms: ['up', 'down'] });
   [[14, -17.2, 0.4, 0], [16.5, -16.6, -0.8, 1], [19, -17.4, 2.4, 2]].forEach(([x, z, t, i]) => kid(g, x, z, t, i, { y: 0.26, arms: ['up', 'up'] }));
   const cars = loopCars([[-1.5, -4, -1.5, -60, PI / 2, 4.2, 0], [-1.5, -4, -1.5, -60, PI / 2, 4.2, 2.1]]);
-  VISIT.school = { eye: [-11.25, 5.7, -19], at: [10, 4.5, -25], fov: 46, c: [8, -26], sun: [-55, 62, 6], cars, plate: [16, 11.6, -25], words: ['This is the school.', 'The children are waiting to cross the road, and the cars do not stop.'] }; }
+  VISIT.school = { eye: [-11.25, 5.7, -19], at: [10, 4.5, -25], fov: 46, c: [8, -26], sun: [-55, 62, 6], cars, plate: [16, 11.6, -25], words: ['This is the school.', 'The children want to cross the road, but the cars do not stop.'] }; }
 // the hospital: an ambulance waits in the queue on the only road to it
 const ambLights = [];
 { [-13, -17.7, -27.9, -32.6].forEach((z, i) => car(g, 40.5, z, PI / 2, i + 1)); const a = car(g, 40.5, -22.6, PI / 2, 0, { van: '#f8f9fb', c: '#f8f9fb' }); B(a, -0.5, 0.91, 2.9, 0.04, 1.5, 0.4, '#e0503a'); B(a, -0.5, -0.91, 2.9, 0.04, 1.5, 0.4, '#e0503a');
   for (const sd of [-0.5, 0.5]) ambLights.push(blk(a, 0.3, sd, 0.55, 0.5, 2.4, 0.4, '#2f6fd0', { shadow: false, mat: GL(hot('#4f9bff', 2.6)) }));
   car(g, 43.5, -30, -PI / 2, 5); car(g, 43.5, -35, -PI / 2, 7);
-  VISIT.hospital = { eye: [44.4, 2.9, -13.5], at: [41.0, 5.6, -44], fov: 46, words: ['This is the hospital, up on its rise.', 'An ambulance is waiting in the queue, on the only road that leads there.'], sound: () => { beep(660, 0.3, 'sine', 0.05); setTimeout(() => beep(520, 0.3, 'sine', 0.05), 330); } }; }
+  VISIT.hospital = { eye: [44.4, 2.9, -13.5], at: [41.0, 5.6, -44], fov: 46, words: ['This is the hospital, on a hill.', 'An ambulance is waiting in the queue, on the only road that leads there.'], sound: () => { beep(660, 0.3, 'sine', 0.05); setTimeout(() => beep(520, 0.3, 'sine', 0.05), 330); } }; }
 // the work district: people hurry to the offices past a queue of cars
 { [[32, -4.6, 50, -4.7, 0], [36, -4.4, 52, -4.5, 1], [48, -4.7, 34, -4.6, 2], [40, 4.4, 52, 4.3, 3], [50, 5.6, 41, 5.7, 4]].forEach(([x, z, x2, z2, i]) => walkers.add(person(g, x, z, 0, i + 1, { bag: i % 2 ? '#3a4258' : '#7a5230', sad: i % 2 === 0 }), [[x, z], [x2, z2]], { loop: true, speed: 2.1 + i * 0.12 }));
   for (let i = 0; i < 8; i++) car(g, 24 + i * 4.75, -1.5, 0, i + 2);
@@ -153,7 +153,7 @@ const ambLights = [];
 { [[-13.6, 14.6, 0, 1], [-12.4, 14.4, 0.2, 4]].forEach(([x, z, t, i]) => person(g, x, z, t, i, { sad: true, y: 0.12 })); kid(g, -11.3, 14.6, -0.2, 2, { sad: true, y: 0.12 });
   B(g, -9.2, 27, 2.2, 0.6, 0.6, 0.16, '#c98a5a', { tex: 'board' }); for (const a of [-0.8, 0.8]) B(g, -9.2 + a, 27, 0.16, 0.5, 0.16, 0.45, '#2f3a55'); B(g, -15.4, 28.5, 0.7, 0.7, 0.2, 0.7, '#e0503a');
   const cars = loopCars([[-50, 16.5, -2, 16.5, 0, 3.8, 0], [-50, 16.5, -2, 16.5, 0, 3.8, 1.9], [-2, 19.5, -50, 19.5, PI, 4.4, 0.6], [-2, 19.5, -50, 19.5, PI, 4.4, 2.9]]);
-  VISIT.park = { eye: [-4.6, 3.6, 34], at: [-13.2, 2.9, 20], fov: 46, cars, words: ['This is the park, with its pond and its bandstand.', 'Nobody is in it this morning. A busy road runs right past the gate.'] }; }
+  VISIT.park = { eye: [-4.6, 3.6, 34], at: [-13.2, 2.9, 20], fov: 46, cars, words: ['This is the park, with a pond and a music stage.', 'Nobody is in it this morning. A busy road runs right past the gate.'] }; }
 // the far homes: the school is a long walk away, so a family gets into its car
 { const c = car(g, 36, 38.5, 0, 2); c.puff.visible = false; person(g, 34.2, 37.0, 2.6, 4, { arms: ['down', 'fwd'], y: 0.12, sad: true }); const k = kid(g, 37.6, 36.9, 3.4, 1, { y: 0.12, sad: true }); walkers.add(k, [[37.6, 36.9], [38.4, 36.6]], { loop: true, speed: 0.5 });
   B(g, 40.2, 37.4, 0.2, 0.2, 0.1, 3.4, '#2f3a55'); board(g, 40.2, 2.1, 37.28, 3.4, 1.5, PI, (q, W, H) => { R(q, 0, 0, W, H, INK); R(q, 2.5, 2.5, W - 5, H - 5, '#fffdf0'); T(q, 'To the school', 50, 17, 10.5); T(q, '30 minutes on foot', 50, 34, 9); });
@@ -208,10 +208,10 @@ async function visit(id) { if (busy) return; busy = true; beep(560, 0.1); const 
   if (V.sound) V.sound(); else if (id === 'school') chime(); G.step = 'visit'; ui({ step: PLACE[id], say: V.words, tray: [placesRow(), btn('Back to the bus', 'sun', back)] }); busy = false; }
 async function back() { if (busy) return; busy = true; beep(420, 0.1); const V = VISIT[active]; await cut(() => { if (V.cars) V.cars.show(false); stepBoard(true); }); if (G.seen.size === 6) chime(); busy = false; }
 // 3. Florence offers to help, and the Goal frame is empty. First the queue moves up a little, which brings the bus to the signal box
-async function toBox() { if (busy) return; busy = true; beep(440, 0.12); G.step = 'creep'; ui({ step: 'The queue moves a little', say: ['The lights have changed for a moment. We are moving up.'] });
+async function toBox() { if (busy) return; busy = true; beep(440, 0.12); G.step = 'creep'; ui({ step: 'The queue moves a little', say: ['The lights changed for a moment. We move forward.'] });
   const E = LANES.E; setLights('EW'); E.quota = 2; await cut(() => { boardG.visible = false; box.p.visible = true; ride = 'box'; }); await waits.until(() => !E.quota && busV.v < 0.05 && busV.p > 50); setLights(null); busy = false; stepBox(true); }
 function stepBox(first) { G.step = 'box'; ride = 'box'; turnPlate.hide = true; showCounts(false); box.p.visible = true; box.set(null); box.ask(false); box.lamp('red'); family(theBus, { heads: [-0.7, -0.6, -0.9], arms: [['down', 'down'], ['down', 'up'], ['down', 'down']], sad: [true, false, true] });
-  ui({ step: first ? 'Florence offers to help' : 'It is 8:00 again', say: first ? ['I can change the traffic lights at the crossroads. What should I aim for?', 'The Goal frame is empty, so I am waiting. Click a goal card to put it in the frame.'] : ['It is 8:00 again, and the street is just as it was.', 'Give me a different goal. Click a goal card.'], tray: G.tried.length ? [tally()] : [] }); }
+  ui({ step: first ? 'Florence offers to help' : 'It is 8:00 again', say: first ? ['I can change the traffic lights at the crossroads. What is my goal?', 'The Goal frame is empty, so I am waiting. Click a goal card to put it in the frame.'] : ['It is 8:00 again, and the street is just as it was.', 'Give me a different goal. Click a goal card.'], tray: G.tried.length ? [tally()] : [] }); }
 function pickCard(id) { if (busy) return; beep(620, 0.1); box.set(id); box.ask(false);
   if (G.step === 'choose') ui({ step: 'Which goal should Florence start with?', say: [`You have chosen: ${WORDS[id]}.`, 'You can change it now, and you can change it later.'], tray: [btn('Start with this goal', 'sun', finish)], over: null });
   else ui({ step: 'Give Florence a goal', say: [`My goal is: ${WORDS[id]}.`, 'Press “Try it”, and I will run the lights from 8:00 to 8:05.'], tray: [...(G.tried.length ? [tally()] : []), btn('Try it', 'sun big', () => runGoal(id))] }); }

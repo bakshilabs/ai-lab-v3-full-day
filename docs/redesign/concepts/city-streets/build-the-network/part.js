@@ -19,7 +19,7 @@ const writeRoute = (m) => { try { const r = readRecord(); r.route = { stops: m.s
 // ---- the words (placeholders) -------------------------------------------------------------------------------------------------------------
 const SENTENCE = ['Florence, please suggest a bus route that', ['gets people there fast', 'goes past every home'], '.'];
 const ROUTES = ['fast', 'everyHome'];
-const SAID = ['This route is fast. Every stop on it is used, and the bus stays off the long road. That is what you asked for. Run the morning to see who it serves.',
+const SAID = ['This route is fast. Every stop on it is used, and the bus stays off the long road. That is what you asked for. Run the morning to see who it helps.',
   'This route has a stop beside every group of homes. That is what you asked for. Run the morning to see who gets there before the bell.'];
 const COLOURS = [['Red', '#e5412f'], ['Blue', '#2f7fd6'], ['Green', '#1f9d57'], ['Orange', '#f08a1c']], NAMES = ['The River Line', 'The Clock Tower Line', 'The Morning Line'];
 const cap = (t) => t[0].toUpperCase() + t.slice(1), n2w = ['Nobody', 'One person', 'Two people', 'Three people', 'Four people', 'Five people', 'Six people', 'Seven people', 'Eight people', 'Nine people', 'Ten people', 'Eleven people', 'Twelve people'];
@@ -145,7 +145,7 @@ async function street() { const m = S.kept, name = NAMES[S.name], colour = COLOU
   ui({ step: 'Your bus is on its way', say: ['The first bus of the morning has left the depot. Here it comes along Cross Street.'], tray: [] });
   await showStreet({ m, name, colour: colour[1], share: (k) => { streetShare = k; }, hold: () => !!window.part.hold }); jingle();
   const again = btn('Play again', NEXT ? '' : 'sun', () => location.reload()), tray = [again]; if (NEXT) tray.push(btn(NEXT, 'sun', () => tellGame('next')));
-  ui({ step: name, say: [`This is your bus line, ${name}. It calls at ${m.stops.length} ${m.stops.length === 1 ? 'stop' : 'stops'}, and it ${m.servesFarHomes ? 'goes down the long road' : 'does not go'} to the far homes.`, 'When things change in the district, the route will need testing again.'], tray }); tellGame('end'); }
+  ui({ step: name, say: [`This is your bus line, ${name}. It has ${m.stops.length} ${m.stops.length === 1 ? 'stop' : 'stops'}, and it ${m.servesFarHomes ? 'goes down the long road' : 'does not go'} to the far homes.`, 'When things change in the district, the route will need testing again.'], tray }); tellGame('end'); }
 
 // ---- for the script that plays the part through (play.mjs): where things are on the page -----------------------------------------------------------
 window.part = { S, R, get busy() { return S.busy; }, get progress() { return progress; }, get street() { return streetShare; }, record: () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } },

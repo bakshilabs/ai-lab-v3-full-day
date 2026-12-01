@@ -22,7 +22,7 @@ const W = {
   resultT: 'What happened', change: 'Change the street', ask: 'Ask Florence', again: 'Ask again', keep: 'Keep a street', what: 'What changed?',
   buildT: 'Build your street', build: ['The street is six spaces wide and there are ten strips, so four strips must stay behind.', 'Click a strip and then a glowing space, or drag it there. Click a strip on the street to take it back.'],
   clear: 'Clear the street', left: (n) => (n === 1 ? '1 left' : `${n} left`), full: 'All six spaces are full. Run the street to see what happens.',
-  hintStop: 'The bus lane is next to a pavement, so it gets a bus stop.', hintNoStop: 'The bus lane is not next to a pavement, so the bus has nowhere to stop.', hintShade: 'The trees are next to a pavement, so it gets shade and benches.', hintPark: 'Parking gives the delivery van somewhere to stop.',
+  hintStop: 'The bus lane is next to a pavement, so it gets a bus stop.', hintNoStop: 'The bus lane is not next to a pavement, so the bus has nowhere to stop.', hintShade: 'Trees next to a pavement give shade and benches.', hintPark: 'Parking gives the delivery van somewhere to stop.',
   askT: 'Ask Florence', askSay: ['Choose one goal, and I will arrange the street for exactly that goal.', 'I always keep a pavement along each row of shops, so that people can reach the doors.'],
   sentence: ['Florence, please arrange the street so that', GOALWORD, '.'], laying: (g) => `I am arranging the street so that ${GOALWORD[g]}.`, space: (i, name) => `Space ${i + 1}: ${name}.`, laid: (g) => [`I arranged the street so that ${GOALWORD[g]}.`, 'Run it to see what happens.'], before: 'The street before',
   keepT: 'Keep a street', keepSay: ['These are the streets you have run. Each one gives something up.', 'Which one do you want to keep for Cross Street?'], keepThis: 'Keep this street',
@@ -49,8 +49,8 @@ function tell(key, r, prev) { const most = MODE.map(([m, t]) => [r.people[m], t.
   if (r.busStuck) notes.push('The number 7 bus crept along among the cars.');
   if (!r.walking) notes.push('With no pavement, nobody could walk.');
   if (r.lamps >= 4) notes.push('Your family waited a long time to cross.');
-  if (r.van === 'cars') notes.push(r.blocked ? 'With no parking, the delivery van stopped in a car lane and held up the cars.' : 'With no parking, the delivery van stopped in a car lane.');
-  if (r.van === 'bus') notes.push('With no parking, the delivery van stopped in the bus lane and held up the bus.');
+  if (r.van === 'cars') notes.push(r.blocked ? 'With no parking, the delivery van stopped in a car lane and slowed the cars.' : 'With no parking, the delivery van stopped in a car lane.');
+  if (r.van === 'bus') notes.push('With no parking, the delivery van stopped in the bus lane and slowed the bus.');
   if (r.bus >= 0 && !r.busStop) notes.push('The bus lane had no pavement beside it, so the bus could not stop.');
   if (!r.cars && !r.busStuck) notes.push('Nobody could come by car, so people who must drive stayed away.');
   out.push(...notes.slice(0, prev ? 1 : 2)); if (prev) out.push(W.what); return [out.join(' ')]; }
@@ -219,7 +219,7 @@ async function finale() { const me = run, r = S.kept.r, xc = S.xc, d = S.design;
   // The low camera stands in the street a little way before the crossing, in a lane on the southern side. The traffic of that side waits beyond the crossing, so the lane is empty there.
   const lane = [3, 4].find((i) => d[i] === 'cars' || d[i] === 'bus') ?? [3, 4].find((i) => d[i] !== 'trees' && d[i] !== 'parking') ?? 3, zc = laneZ(lane), endZ = zc + (zc < 3 ? 3.1 : 1.5), LOW = { eye: [xc - 5.5, 2.2, zc], at: [xc + 1, 1.9, zc - 3], fov: 54 };
   S.famG.position.set(xc - 0.3, 0.25, -8.4); pose('wait', 0); S.sim = startSim(d, { noFriend: true, noWalkers: true, gap: 5.5 }); S.sim.walk = true; S.friendFig = friend(S.sim.g, xc + 0.6, 0.3, 8.3, Math.atan2(-0.8, -0.6));   // the friend waits on the far side, where the camera sees them beside the family and not behind them S.friendHere = true;
-  const how = r.friend === 'arrives' ? 'Your friend got off the number 7 at the bus stop.' : r.friend === 'no stop' ? 'The number 7 had no stop on this street, so your friend walked from the clock tower.' : r.friend === 'stuck' ? 'The number 7 was held up among the cars, so your friend got off early and walked.' : 'No bus can use this street, so your friend walked from the clock tower.';
+  const how = r.friend === 'arrives' ? 'Your friend got off the number 7 at the bus stop.' : r.friend === 'no stop' ? 'The number 7 had no stop on this street, so your friend walked from the clock tower.' : r.friend === 'stuck' ? 'The number 7 was stuck among the cars, so your friend got off early and walked.' : 'No bus can use this street, so your friend walked from the clock tower.';
   ui({ step: W.crossT, say: [how, 'The traffic stops at your crossing, and your family crosses.'], tray: [], over: null }); own([]); await look(LOW, 'end', 1.8); if (me !== run) return; await wait(1.4); if (me !== run) return; chime();
   await walk([xc - 0.4, -2], 2.6); if (me !== run) return; while (S.hold) { await wait(0.2); if (me !== run) return; }   // the script that plays the part may hold the family here for its picture
   look({ eye: LOW.eye, at: [xc + 0.5, 2, 6.2], fov: 46 }, 'end', 2.6); await walk([xc - 0.5, endZ], 2.6); if (me !== run) return; pose('cheer', Math.atan2(-5, zc - endZ)); jingle(); await wait(1.4); if (me !== run) return;   // the traffic goes on waiting, because the family and the friend are still at the crossing

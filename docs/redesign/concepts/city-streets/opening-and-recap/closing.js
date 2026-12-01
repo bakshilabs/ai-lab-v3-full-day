@@ -107,7 +107,7 @@ async function lookSide() { if (busy) return; busy = true; beep(520, 0.1); await
 // 2. the child chooses the district's own goals
 const chosenRow = () => { const row = el('div', 'chosen'); for (let n = 0; n < 3; n++) row.append(G.picked[n] ? cardPic(G.picked[n], 92) : el('div', 'slot', 'An empty place')); return row; };
 function goalsUi() { const names = chosen().map((id) => WORDS[id]), n = names.length, listed = n > 1 ? `${names.slice(0, -1).join(', ')} and ${names[n - 1]}` : names[0];
-  ui({ step: 'Choose the district’s own goals', say: n === 0 ? ['This morning the Goal frame was empty and I waited. Now you know the district.', 'What matters most to you here? Click up to three pictures on the board.'] : n < 3 ? [`You have chosen: ${listed}.`, 'You can choose up to three. Click a chosen picture to take it back.'] : [`You have chosen: ${listed}.`, 'People choose what “best” means, and I work towards it.'],
+  ui({ step: 'Choose the district’s own goals', say: n === 0 ? ['This morning the Goal frame was empty and I waited. Now you know the district.', 'What matters most to you here? Click up to three pictures on the board.'] : n < 3 ? [`You have chosen: ${listed}.`, 'You can choose up to three. Click a chosen picture to take it back.'] : [`You have chosen: ${listed}.`, 'You decide what is best, and I work towards it.'],
     tray: [chosenRow(), ...(n ? [btn(n === 1 ? 'Put this goal on the bridge' : 'Put these goals on the bridge', n === 3 ? 'sun big' : 'sun', openDistrict)] : [])] }); gb.paint(); }
 async function toGoals() { if (busy) return; busy = true; beep(520, 0.1); await cut(() => { ride = null; busV = 0; theBus.position.x = -44; standing.visible = true; lookFrom(s, L, [-62.6, 3.4, 13.5], [-52.2, 4.5, 13.5], 49, [-50, 10]); G.step = 'goals'; goalsUi(); }); busy = false; }
 function toggle(id) { if (busy || !id) return; const i = G.picked.indexOf(id), free = G.picked.indexOf(null); if (i >= 0) { G.picked[i] = null; beep(380, 0.1); } else if (free >= 0) { G.picked[free] = id; chime(); } else { beep(300, 0.12); return; } goalsUi(); }
@@ -117,8 +117,8 @@ async function openDistrict() { if (busy || !chosen().length) return; busy = tru
     ui({ step: 'The goals go on the bridge', say: ['Your goals are on the bridge for everyone to see.'] }); });
   for (let n = 1; n <= 3; n++) { await wait(0.55); gate.light(n); beep(520 + n * 130, 0.14); } await wait(0.4); await tw(1.3, (k) => gate.lift(k * k * (3 - 2 * k))); jingle();
   await tw(6.5, (k) => { const e = k * k * (3 - 2 * k); theBus.position.x = -50 - 26 * e; greenBus.position.x = -79 + 36 * e; });
-  G.step = 'end'; tellParent('end', 'closing'); const lead = el('div', 'leader', '<b>For the leader.</b> Ask the group the question from the brief: “When Florence followed the goal you gave her but the district still had a bad outcome, what was missing from the goal or plan?”');
-  ui({ step: 'The district is open', say: ['Your goals are on the bridge for everyone to see.', 'You chose what “best” means here, and I will work towards it.'], tray: [lead, btn('Play again', '', () => location.reload())], wide: true }); busy = false; }
+  G.step = 'end'; tellParent('end', 'closing'); const lead = el('div', 'leader', '<b>For the leader.</b> Ask the group the question from the brief: “When Florence followed your goal but the district still turned out badly, what was missing from the goal or the plan?”');
+  ui({ step: 'The district is open', say: ['Your goals are on the bridge for everyone to see.', 'You decided what is best here, and I will work towards it.'], tray: [lead, btn('Play again', '', () => location.reload())], wide: true }); busy = false; }
 
 // ---- every picture ----------------------------------------------------------------------------------------------------------------------------------
 let lastT = 0;
