@@ -10,7 +10,7 @@ import { buildDistrict, districtLook } from '../district/district.js';
 import { B, blk, group, fig, FAMILY, GL, hot, QS, PI, INK, YEL, PAPER, TEAL, readRecord, writeRecord, tellParent, cut, board, R, O, T, PIC, WORDS, card, pic, person, kid, walkers, car, bus as makeBus, family, fromBus,
   lookFrom, hideAt, waits, el, setLabel } from './common.js';
 
-setPlace({ number: 2, town: 'City Streets', level: 'The district opens' }); setLabel();
+setPlace({ number: 2, town: 'City Streets', level: 'The town opens' }); setLabel();
 const L = districtLook({ better: 0, view: 'street' });
 const s = newScene(62, L), g = s.g; Object.assign(s, { still: true, minAspect: 1.7, bloom: L.bloom });
 const town = buildDistrict(g, { better: 0, hour: 8, minute: 0, stops: false });
@@ -85,7 +85,7 @@ function walkSign(go) { walkBoard.paint((k, W, H) => { R(k, 0, 0, W, H, '#1a1f2e
 
 // ---- the direction board over Cross Street ---------------------------------------------------------------------------------------------------
 // A simple map of the district with a yellow marker on each of the six places. It hangs from a post on the south pavement and faces the bus.
-const PLACE = { shops: 'Shops', school: 'School', hospital: 'Hospital', work: 'Work district', park: 'Park', homes: 'Far homes' };
+const PLACE = { shops: 'Shops', school: 'School', hospital: 'Hospital', work: 'Offices', park: 'Park', homes: 'Far homes' };
 const SPOT = { shops: [29, 21], school: [65.5, 31], hospital: [72, 10.6], work: [89, 30], park: [38, 64.5], homes: [70, 64.5] }, BD = { x: -23.6, zc: 3.85, w: 13, h: 9.9, y: 5.2 };
 const markDraw = (id, st) => (k) => { const on = st === 'hover'; if (on) R(k, 0, 0, 100, 100, '#fff'); R(k, on ? 5 : 0, on ? 5 : 0, on ? 90 : 100, on ? 90 : 100, INK); R(k, on ? 9 : 5, on ? 9 : 5, on ? 82 : 90, on ? 82 : 90, st === 'seen' ? '#fffdf0' : YEL); k.save(); k.translate(16, 12); k.scale(0.68, 0.68); R(k, -4, -4, 108, 58, '#fffdf0'); PIC[id](k); k.restore();
   T(k, PLACE[id], 50, 77 + (PLACE[id].length > 9 ? 0 : 3), PLACE[id].length > 9 ? 12.5 : 17); if (st === 'seen') { k.save(); k.translate(72, 20); k.rotate(0.3); R(k, -24, -9, 48, 17, INK); T(k, 'Seen', 0, 4.5, 13, '#fff'); k.restore(); } };
@@ -148,7 +148,7 @@ const ambLights = [];
 // the work district: people hurry to the offices past a queue of cars
 { [[32, -4.6, 50, -4.7, 0], [36, -4.4, 52, -4.5, 1], [48, -4.7, 34, -4.6, 2], [40, 4.4, 52, 4.3, 3], [50, 5.6, 41, 5.7, 4]].forEach(([x, z, x2, z2, i]) => walkers.add(person(g, x, z, 0, i + 1, { bag: i % 2 ? '#3a4258' : '#7a5230', sad: i % 2 === 0 }), [[x, z], [x2, z2]], { loop: true, speed: 2.1 + i * 0.12 }));
   for (let i = 0; i < 8; i++) car(g, 24 + i * 4.75, -1.5, 0, i + 2);
-  VISIT.work = { eye: [29.5, 5.2, 8.2], at: [50, 5.0, -9], fov: 50, words: ['This is the work district, with the tallest buildings.', 'Most people come to work here by car, so the street outside the offices is one long queue.'] }; }
+  VISIT.work = { eye: [29.5, 5.2, 8.2], at: [50, 5.0, -9], fov: 50, words: ['These are the offices, with the tallest buildings.', 'Most people come to work here by car, so the street outside the offices is one long queue.'] }; }
 // the park: nobody is in it, and a busy road runs past its gate
 { [[-13.6, 14.6, 0, 1], [-12.4, 14.4, 0.2, 4]].forEach(([x, z, t, i]) => person(g, x, z, t, i, { sad: true, y: 0.12 })); kid(g, -11.3, 14.6, -0.2, 2, { sad: true, y: 0.12 });
   B(g, -9.2, 27, 2.2, 0.6, 0.6, 0.16, '#c98a5a', { tex: 'board' }); for (const a of [-0.8, 0.8]) B(g, -9.2 + a, 27, 0.16, 0.5, 0.16, 0.45, '#2f3a55'); B(g, -15.4, 28.5, 0.7, 0.7, 0.2, 0.7, '#e0503a');
@@ -194,7 +194,7 @@ function showCards(choose) { const o = $('over'); o.innerHTML = resultCards(choo
 // ---- the steps ------------------------------------------------------------------------------------------------------------------------------
 // 1. the view from the bridge
 function stepBridge() { G.step = 'bridge'; resetStreet('arrive'); clearCrowd(); camBridge(); family(theBus, { heads: [0.55, 0.2, -0.5], arms: [['down', 'down'], ['up', 'up'], ['down', 'up']] }); boardG.visible = false; box.p.visible = false;
-  ui({ step: 'The view from the bridge', say: ['Welcome to City Streets. This is the first bus into the new district.', 'It is 8:00 on Monday morning, and Cross Street is full of cars.'], tray: [btn('Drive into the district', 'sun big', drive)] }); }
+  ui({ step: 'The view from the bridge', say: ['Welcome to City Streets. This is the first bus into the new town.', 'It is 8:00 on Monday morning, and Cross Street is full of cars.'], tray: [btn('Drive into the town', 'sun big', drive)] }); }
 // the bus rolls off the bridge and stops at the back of the queue; the camera comes down onto the top deck behind the family
 async function drive() { if (busy) return; busy = true; beep(440, 0.12); ui({ step: 'The view from the bridge', say: ['Here we go.'] }); busV.hold = false; LANES.E.spawning = true; boardG.visible = true; mapMesh.paint(mapDraw);
   const a = { eye: [...s.eye], at: [...s.at], fov: s.fov }; let k = 0; glideTo = (dt) => { k = Math.min(1, k + dt / 5.5); const e = k * k * (3 - 2 * k), r = RIDE.board, be = fromBus(theBus, ...r.eye); s.eye = a.eye.map((v, i) => v + (be[i] - v) * e); s.at = a.at.map((v, i) => v + (r.atW[i] - v) * e); s.fov = a.fov + (r.fov - a.fov) * e; };
@@ -202,7 +202,7 @@ async function drive() { if (busy) return; busy = true; beep(440, 0.12); ui({ st
 let glideTo = null;
 // 2. the bus is stuck, so the child looks around
 function stepBoard(after) { G.step = 'board'; active = null; ride = 'board'; visitPlate.hide = true; const all = G.seen.size === 6, n = 6 - G.seen.size;
-  ui({ step: 'Look around the district', say: all ? ['You have looked at all six places.', 'We are still not moving.'] : after ? [`There ${n === 1 ? 'is one more place' : `are ${n} more places`} to look at.`, 'Click a yellow marker on the board.'] : ['We are not moving. Let us look around while we wait.', 'Click a yellow marker on the board to look at that place.'], tray: [placesRow(), ...(all ? [btn('Next', 'sun', toBox)] : [])] }); mapMesh.paint(mapDraw); }
+  ui({ step: 'Look around the town', say: all ? ['You have looked at all six places.', 'We are still not moving.'] : after ? [`There ${n === 1 ? 'is one more place' : `are ${n} more places`} to look at.`, 'Click a yellow marker on the map.'] : ['We are not moving. Let us look around while we wait.', 'Click a yellow marker on the map to look at that place.'], tray: [placesRow(), ...(all ? [btn('Next', 'sun', toBox)] : [])] }); mapMesh.paint(mapDraw); }
 async function visit(id) { if (busy) return; busy = true; beep(560, 0.1); const V = VISIT[id]; G.seen.add(id);
   await cut(() => { ride = null; active = id; lookFrom(s, V.sun ? { ...L, sun: V.sun } : L, V.eye, V.at, V.fov, V.c); if (V.cars) V.cars.show(true);  });
   if (V.sound) V.sound(); else if (id === 'school') chime(); G.step = 'visit'; ui({ step: PLACE[id], say: V.words, tray: [placesRow(), btn('Back to the bus', 'sun', back)] }); busy = false; }
@@ -239,9 +239,9 @@ async function runGoal(goal) { if (busy) return; busy = true; chime(); if (!G.tr
 async function again() { if (busy) return; busy = true; beep(420, 0.1); await cut(() => { glideTo = null; resetStreet('junction'); clearCrowd(); town.setClock(8, 0); stepBox(false); }); busy = false; }
 // 6. Florence asks which goal is right for everyone, and the child chooses the goal she starts with: from the three result cards, or from the rack beside the frame
 async function toChoose() { if (busy) return; busy = true; beep(440, 0.12); await cut(() => { glideTo = null; resetStreet('junction'); clearCrowd(); town.setClock(8, 0); G.step = 'choose'; ride = 'choose'; showCounts(false); box.p.visible = true; box.set(null); box.ask(true); box.lamp('red'); family(theBus, { heads: [-0.9, 0.5, -0.6], arms: [['down', 'down'], ['down', 'up'], ['down', 'down']] });
-    ui({ step: 'Which goal should Florence start with?', say: ['I did what you asked each time, and each goal made a different street. Which goal is right for the whole district?', 'Choose the goal I should start with. You can change it later.'], tray: [] }); showCards(true); }); busy = false; }
+    ui({ step: 'Which goal should Florence start with?', say: ['I did what you asked each time, and each goal made a different street. Which goal is right for the whole town?', 'Choose the goal I should start with. You can change it later.'], tray: [] }); showCards(true); }); busy = false; }
 async function finish() { if (busy || !box.id) return; busy = true; G.goal = box.id; writeRecord({ goal: G.goal }); jingle(); G.step = 'end'; box.lamp('amber'); ride = 'box'; tellParent('end', 'opening');
-  ui({ step: 'Find out what people need', say: [`I will start with your goal: ${WORDS[G.goal]}.`, 'Now let us find out what the people of the district need.'], tray: [btn('Go on to Traffic Detective', 'sun', () => { tellParent('next', 'opening'); if (window.parent === window) ui({ step: 'The end of the opening', say: ['This is the end of the opening. The next part of City Streets is Traffic Detective.'], tray: [btn('Play again', '', () => location.reload())] }); }), btn('Play again', '', () => location.reload())] }); busy = false; }
+  ui({ step: 'Find out what people need', say: [`I will start with your goal: ${WORDS[G.goal]}.`, 'Now let us find out what the people of the town need.'], tray: [btn('Go on to Traffic Detective', 'sun', () => { tellParent('next', 'opening'); if (window.parent === window) ui({ step: 'The end of the opening', say: ['This is the end of the opening. The next part of City Streets is Traffic Detective.'], tray: [btn('Play again', '', () => location.reload())] }); }), btn('Play again', '', () => location.reload())] }); busy = false; }
 
 // ---- every picture ------------------------------------------------------------------------------------------------------------------------------
 let lastT = 0, blink = 0;

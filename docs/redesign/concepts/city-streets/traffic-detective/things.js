@@ -106,7 +106,7 @@ const carIcon = (k, x, y, faint, w = 46) => { rr(k, x - w / 2, y - 12, w, 24, 8,
 export function drawPlan(mode, n = 99) { return (k) => { k.fillStyle = '#efe6d0'; k.fillRect(0, 0, PW, PH);
   for (let r = 5; r <= 20 && r < ROWS; r++) for (let c = 2; c < COLS; c++) { const kind = GRID[r][c], col = KIND[kind]; if (!col) continue; k.fillStyle = col; k.fillRect((c - C0) * PXS - 0.5, (r - R0) * PXS - 0.5, PXS + 1, PXS + 1); }
   const P = (x, z) => toPlan(x, z), lab = (s, x, z, px = 40, col = '#5a6072') => { const [a, b] = P(x, z); text(k, s, a, b, px, col, 'center', 700); };
-  lab('Shops', -30, -11.5); lab('Shops', -30, 13.8); lab('School', 15, -22); lab('Park', -15, 38, 44, '#3d7a2c'); lab('Far homes', 30, 47.5); lab('Homes', -30, -26); lab('River', -67, 30, 34, '#3f78a8'); lab('Offices', 54, -14, 36); lab('Depot', 18, 16.5, 36);
+  lab('Shops', -30, -11.5); lab('Shops', -30, 13.8); lab('School', 15, -22); lab('Park', -15, 38, 44, '#3d7a2c'); lab('Far homes', 30, 47.5); lab('Homes', -30, -26); lab('River', -67, 30, 34, '#3f78a8'); lab('Offices', 54, -14, 36); lab('Garage', 18, 16.5, 36);
   { const [a, b] = P(-6, -6); rr(k, a - 24, b - 24, 48, 48, 6, '#ffffff', INK, 4); text(k, '8:00', a, b + 8, 19, INK, 'center'); text(k, 'Clock tower', a, b - 34, 30, '#5a6072', 'center', 700); }
   rr(k, 0, 0, PW, 84, 0, '#1f2a44'); text(k, mode === 'cars' ? 'Florence counted the cars' : mode === 'vehicles' ? 'Florence counted the vehicles' : 'Florence counted the people', 36, 60, 54, '#ffffff'); text(k, 'Monday, 8 o\'clock to quarter past', PW - 36, 58, 34, '#ffe14a', 'right', 700);
   const faint = mode === 'people', [qx, qy] = P(-12.5, 0), step = PXS * 5 / 6;

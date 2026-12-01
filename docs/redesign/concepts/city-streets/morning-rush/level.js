@@ -195,7 +195,7 @@ function buildNight(s) {
   for (const [k, p] of Object.entries(N.plates)) { p.el.onclick = () => can() && turn(k); p.hide = true; }
   // show the three settings as they stand
   N.show = (set) => { N.drawBoard(set.board); N.drawSign(set.shuttle); const up = set.posts === 1; N.posts.forEach((p) => { p.position.y = up ? 0 : -0.95; }); N.lanterns.visible = up; N.cars.forEach((c) => { c.visible = !up; }); N.fumes.visible = !up; N.walkers.forEach((p) => { p.visible = false; }); N.buses.forEach((v) => { v.visible = false; });
-    N.plates.board.el.textContent = `Bus stop board: ${['Monday route, every 10 minutes', 'Monday route, every 3 minutes', 'Straight home, every 3 minutes'][set.board]}`; N.plates.posts.el.textContent = `Posts: ${up ? 'up, closed to cars' : 'down, open to cars'}`; N.plates.shuttle.el.textContent = `Shuttle sign: ${['parked', 'anyone in the queue', 'people who cannot walk far'][set.shuttle]}`; };
+    N.plates.board.el.textContent = `Timetable sign: ${['Monday route, every 10 minutes', 'Monday route, every 3 minutes', 'Straight home, every 3 minutes'][set.board]}`; N.plates.posts.el.textContent = `Barriers: ${up ? 'up, closed to cars' : 'down, open to cars'}`; N.plates.shuttle.el.textContent = `Shuttle sign: ${['parked', 'anyone in the queue', 'people who cannot walk far'][set.shuttle]}`; };
   // One night, as a share k of the evening from the end of the concert. r is the result from model.js
   N.play = (set, r, k) => { const up = set.posts === 1, left = Math.round((10 - r.home) * 2), n = Math.round(20 - (20 - left) * c01(k * 1.04));
     N.queue.forEach((p, j) => { p.visible = j >= 20 - n ? true : false; if (j >= 20 - n) p.position.x = -10.5 - Math.floor((j - (20 - n)) / 2) * 1.3; });
@@ -224,7 +224,7 @@ const signsOn = (on) => { if (M) M.signs.forEach((p) => { p.hide = !on; }); };
 
 // 1. 7:00 at the clock tower
 function stepStart() { S.step = 'start'; scene = makeTown({ better: 0.35, hour: 7 }); M = buildMorning(scene, S.o1, null); M.big.visible = false; cam(scene, CAM.tower); scene.aim(-20, 0); scene.scene.fog.density = scene.look.haze * 2.6; setScene(scene); start(); setClock('Monday', 7, 0);
-  ui({ step: 'Monday morning', say: [rec.readyMade ? 'This district was made earlier. Let us try its bus route, its street and its shuttle together on a real morning.' : 'Your bus route, your street and your shuttle are all here. Let us try them together on a real morning.', 'One of your family is going to the school, one to the hospital and one to the offices.'], tray: [btn('Start Monday morning', 'sun big', () => stepRun(false))] }); }
+  ui({ step: 'Monday morning', say: [rec.readyMade ? 'This town was made earlier. Let us try its bus route, its street and its shuttle together on a real morning.' : 'Your bus route, your street and your shuttle are all here. Let us try them together on a real morning.', 'One of your family is going to the school, one to the hospital and one to the offices.'], tray: [btn('Start Monday morning', 'sun big', () => stepRun(false))] }); }
 
 // 2. the morning runs from 7:00 to 9:00, and the bell rings
 async function stepRun(second) { S.step = 'run'; const o = second ? S.o2 : S.o1; clear(); beep(520); M.fam.visible = false; M.big.visible = true; M.rows.visible = false;
@@ -242,7 +242,7 @@ async function visit(i) { S.step = 'visit'; const sp = SPOTS[i], o = S.o1; beep(
   const words = { school: [`I counted ${tenWords(o.onTime)} people at their place by nine.`, o.onTime < 10 ? `The empty squares are for the people who were still on their way${o.onTime >= 8 ? '. Most of them are on the bus' : ''}.` : ''],
     street: [`Pollution on Cross Street this morning: ${POLL[o.poll].toLowerCase()}.`, `I counted ${M.nCars} cars in the queues. The bus was in a queue too.`],
     hospital: [`${tenWords(o.safe)} people had a safe way to walk and cross.`, o.safe < 10 ? 'The others had to cross this road between the cars. Nobody was hurt.' : ''],
-    far: [`${tenWords(o.access)} people in the district had a bus or a shuttle near their home.`, o.access < 10 ? 'The others had nothing to board. Some of them live here.' : ''] }[sp.id];
+    far: [`${tenWords(o.access)} people in the town had a bus or a shuttle near their home.`, o.access < 10 ? 'The others had nothing to board. Some of them live here.' : ''] }[sp.id];
   ui({ step: sp.name, say: words, tray: [btn('Back up high', 'sun', async () => { beep(480); scene.haze('high', 1.3); await glide(CAM.high, 1.5); stepLook(); })] });
   await glide(CAM[sp.id], 1.7); }
 
@@ -278,21 +278,21 @@ async function runNight(day, set, r, then) { S.step = 'night'; clear(); beep(520
   await glide(NCAM.gate, 1.6); const end = (r.clock[0] - 9) * 60 + r.clock[1]; let last = -1;
   await runClock(18, (k) => { N.play(set, r, k); const min = Math.floor(k * end / 10) * 10; setClock(day, 9 + Math.floor(min / 60), min % 60); if (min !== last && min % 30 === 0) { last = min; tick(min / 30); } });
   N.play(set, r, 1); setClock(day, r.clock[0], r.clock[1]); chime(); then(); glide(NCAM.wide, 2.4); }
-const evidence = (name, n) => { const d = document.createElement('div'); d.className = 'ev'; d.innerHTML = `${esc(name)}${tens(n)}<small>${tenWords(n)}. Each figure stands for 200 people.</small>`; return d; };
+const evidence = (name, n) => { const d = document.createElement('div'); d.className = 'ev'; d.innerHTML = `${esc(name)}${tens(n)}<small>${tenWords(n)}. Each little person stands for 200 people.</small>`; return d; };
 function stepFridayEnd() { S.step = 'fridayEnd'; const rep = nightReport({ board: 0, posts: 0, shuttle: 0 }, rec, S.fri);
   ui({ step: 'Friday night, 11:00', say: [rep[0], `${rep[1]} ${rep[2]}`], tray: [evidence('Home by eleven', S.fri.home), btn('Get ready for Saturday', 'sun', stepGate)] }); }
 
 // 8. three things at the park gate, each changed with a click
 const TELL = {
   board: ['Buses follow the Monday route, past the offices, one every ten minutes. The offices are dark tonight.', 'Buses follow the Monday route, past the dark offices, one every three minutes.', 'Buses go from the park gate straight to the far homes and come back for more people, one every three minutes.'],
-  posts: ['With the posts down, cars can drive up to the gate to collect people.', 'With the posts up, only buses may pass. Cars wait at a collecting place two streets away, and people can walk along the road.'],
-  shuttle: ['The shuttles stay in their bay.', 'One shuttle has eight seats. These shuttles carry anyone from the queue.', 'One shuttle has eight seats. These shuttles take people who cannot walk far to their own doors.'],
+  posts: ['With the barriers down, cars can drive up to the gate to collect people.', 'With the barriers up, only buses may pass. Cars wait at a collecting place two streets away, and people can walk along the road.'],
+  shuttle: ['The shuttles stay in their parking space.', 'One shuttle has eight seats. These shuttles carry anyone from the queue.', 'One shuttle has eight seats. These shuttles take people who cannot walk far to their own doors.'],
 };
 function turn(what) { S.set[what] = (S.set[what] + 1) % TELL[what].length; beep(520 + S.set[what] * 90, 0.1); if (what === 'posts') chime(); N.show(S.set); N.queue.forEach((p) => { p.visible = true; }); S.turned = true;
   says([TELL[what][S.set[what]], what === 'shuttle' && S.set.shuttle && !shuttleByNight(rec) ? 'The shuttle has not passed its test in the dark, so I cannot send it tonight.' : '']); }
 async function stepGate() { S.step = 'gate'; clear(); await glide(NCAM.gate, 1.6); N.show(S.set); N.play(S.set, S.fri, 0); N.show(S.set); N.frail.forEach((p) => { p.visible = true; }); N.shuttles.forEach((v) => { v.visible = true; v.position.set(v.userData.home[0], 0.1, v.userData.home[1]); }); setClock('Saturday night', 9, 0);
   for (const p of Object.values(N.plates)) p.hide = false; N.boardFrame.visible = N.signFrame.visible = N.postPlace.visible = true;
-  ui({ step: 'Get ready for Saturday night', say: ['You can change three things here before the concert ends on Saturday.', 'Click the bus stop board, the posts or the shuttle sign to turn it to its next setting.'], tray: [btn('Open the gate on Saturday', 'sun big', () => { S.sat = night(S.set, rec); runNight('Saturday night', S.set, S.sat, stepSaturdayEnd); })] }); }
+  ui({ step: 'Get ready for Saturday night', say: ['You can change three things here before the concert ends on Saturday.', 'Click the timetable sign, the barriers or the shuttle sign to change it to its next choice.'], tray: [btn('Open the gate on Saturday', 'sun big', () => { S.sat = night(S.set, rec); runNight('Saturday night', S.set, S.sat, stepSaturdayEnd); })] }); }
 
 // 9. Saturday night, with the child's settings
 function stepSaturdayEnd() { S.step = 'saturdayEnd'; const rep = nightReport(S.set, rec, S.sat);
@@ -303,11 +303,11 @@ function stepNights() { S.step = 'nights'; const rep = nightReport(S.set, rec, S
   ov.innerHTML = board({ title: 'Two nights', checks: NIGHT_CHECKS, cols: [{ name: 'Friday, with the Monday plan', o: S.fri }, { name: 'Saturday, with your changes', o: S.sat }] });
   const sws = document.createElement('div'); sws.className = 'ev'; sws.innerHTML = 'Lanterns for concert nights<div style="display:flex;gap:8px;margin-top:4px">' + LANTERNS.map(([name, hex], i) => `<button class="sw${i === S.lantern ? ' on' : ''}" data-c="${i}" style="background:${hex}" aria-label="${name}" title="${name}"></button>`).join('') + '</div>';
   sws.querySelectorAll('.sw').forEach((b) => { b.onclick = () => { S.lantern = +b.dataset.c; N.lanternMat.color.copy(hot(LANTERNS[S.lantern][1], 1.9)); N.lanterns.visible = true; sws.querySelectorAll('.sw').forEach((q) => q.classList.toggle('on', q === b)); beep(660 + S.lantern * 70, 0.12); ov.innerHTML = ''; }; });
-  ui({ step: 'One plan for each kind of day', say: [rep[2], 'Our Monday plan still works for Monday mornings, and concert nights now have a plan of their own. When something changes in the district, please ask me to check the plan again.'], tray: [sws, btn('Finish', 'sun', stepEnd)] }); }
+  ui({ step: 'One plan for each kind of day', say: [rep[2], 'Our Monday plan still works for Monday mornings, and concert nights now have a plan of their own. When something changes in the town, please ask me to check the plan again.'], tray: [sws, btn('Finish', 'sun', stepEnd)] }); }
 function stepEnd() { S.step = 'end'; clear(); jingle(); writeRush({ change: S.change ? (S.kept ? S.change.title : `${S.change.title} (tried, then taken back)`) : '', concert: [BOARD[S.set.board], POSTS[S.set.posts], SHUTTLE[S.set.shuttle]] });
   const framed = window.parent !== window, next = QS.get('next'); try { if (framed) window.parent.postMessage({ cityStreetsPart: 'end', part: 'morning-rush' }, '*'); } catch (e) { /* played by itself */ }
   const tray = [btn('Play again', framed && next ? '' : 'sun', () => location.reload())]; if (framed && next) tray.unshift(btn(next, 'sun', () => window.parent.postMessage({ cityStreetsPart: 'next', part: 'morning-rush' }, '*')));
-  N.lanterns.visible = true; ui({ step: 'The end of Morning Rush', say: ['You ran the whole district on a Monday morning, and you checked the plan again when a concert changed the evening.', 'This is the end of this part.'], tray }); }
+  N.lanterns.visible = true; ui({ step: 'The end of Morning Rush', say: ['You ran the whole town on a Monday morning, and you checked the plan again when a concert changed the evening.', 'This is the end of this part.'], tray }); }
 
 // ---- the start. "?at=" jumps to a later step with a ready-made choice, for checking only ---------------------------------------------------
 window.rush = { S, get step() { return S.step; }, rec }; if (QS.get('hold')) S.holdAt = +QS.get('hold');

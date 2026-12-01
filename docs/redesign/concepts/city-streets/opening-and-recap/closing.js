@@ -11,7 +11,7 @@ import { buildDistrict, districtLook } from '../district/district.js';
 import { B, blk, group, fig, FAMILY, GL, hot, QS, PI, INK, PAPER, TEAL, readRecord, writeRecord, tellParent, cut, board, R, T, WORDS, card, cardPic, person, kid, walkers, car, bus as makeBus, family, fromBus,
   lookFrom, gateway, tree, waits, el, setLabel } from './common.js';
 
-setPlace({ number: 2, town: 'City Streets', level: 'The district’s own goals' }); setLabel();
+setPlace({ number: 2, town: 'City Streets', level: 'The town’s own goals' }); setLabel();
 
 // ---- the record of the child's work, with a ready-made value for anything that is missing ---------------------------------------------------
 const rec = readRecord(), KINDS = ['cars', 'bus', 'bikes', 'trees', 'parking', 'walking'], list = (a) => (Array.isArray(a) ? a.map(String) : []);
@@ -72,7 +72,7 @@ const GOALS = ['safe', 'btime', 'air', 'quiet', 'hospital', 'homes'], COLS = [-2
 // The Goal board is wide and low: three places for goals in the top row, and the six pictures in one row beneath, so that every tile is large. Each goal keeps its own place:
 // when one is taken back, the others stay where they are.
 const gb = (() => { const p = group(g, -52.2, 0.25, 13.5); p.rotation.y = -PI / 2; B(p, 0, 0, 16.2, 1.4, 0, 0.4, '#8d95a8'); B(p, 0, 0, 15.6, 1.0, 0.4, 7.6, '#2b3a55'); B(p, 0, 0, 16, 1.2, 8.0, 0.3, TEAL);
-  board(p, 0, 6.95, 0.52, 9.4, 0.95, 0, (k, W, H) => { R(k, 0, 0, W, H, '#2b3a55'); T(k, 'The district’s goals', 50, H * 0.78, 7.6, '#fff'); }); B(p, 0, 0.5, 8.4, 0.06, 4.25, 2.6, PAPER);
+  board(p, 0, 6.95, 0.52, 9.4, 0.95, 0, (k, W, H) => { R(k, 0, 0, W, H, '#2b3a55'); T(k, 'The town’s goals', 50, H * 0.78, 7.6, '#fff'); }); B(p, 0, 0.5, 8.4, 0.06, 4.25, 2.6, PAPER);
   const frames = COLS.map((x) => glowMarks(frame(p, x, 4.42, 0.56, 2.4, 2.25, true, { fill: 0.92, t: 0.14 }))), placed = COLS.map((x) => { const c = card(p, 'safe', x, 4.44, 0.6, 2.36, 0, 'on'); c.visible = false; return c; });
   const lamps = COLS.map((x) => blk(p, x, 0.3, 0.7, 0.5, 8.3, 0.5, '#fff', { shadow: false, mat: GL('#7d8598') })), cards = {};
   GOALS.forEach((id, i) => { const x = -6.25 + i * 2.5, y = 1.35; board(p, x, y + 0.2, 0.52, 2.2, 1.9, 0, (k, W, H) => { R(k, 0, 0, W, H, '#3d4c6a'); k.strokeStyle = '#8d95a8'; k.lineWidth = 2.5; k.setLineDash([7, 6]); k.strokeRect(5, 5, W - 10, H - 10); });
@@ -107,7 +107,7 @@ async function lookSide() { if (busy) return; busy = true; beep(520, 0.1); await
 // 2. the child chooses the district's own goals
 const chosenRow = () => { const row = el('div', 'chosen'); for (let n = 0; n < 3; n++) row.append(G.picked[n] ? cardPic(G.picked[n], 92) : el('div', 'slot', 'An empty place')); return row; };
 function goalsUi() { const names = chosen().map((id) => WORDS[id]), n = names.length, listed = n > 1 ? `${names.slice(0, -1).join(', ')} and ${names[n - 1]}` : names[0];
-  ui({ step: 'Choose the district’s own goals', say: n === 0 ? ['This morning the Goal frame was empty and I waited. Now you know the district.', 'What matters most to you here? Click up to three pictures on the board.'] : n < 3 ? [`You have chosen: ${listed}.`, 'You can choose up to three. Click a chosen picture to take it back.'] : [`You have chosen: ${listed}.`, 'You decide what is best, and I work towards it.'],
+  ui({ step: 'Choose the town’s own goals', say: n === 0 ? ['This morning the Goal frame was empty and I waited. Now you know the town.', 'What matters most to you here? Click up to three pictures on the board.'] : n < 3 ? [`You have chosen: ${listed}.`, 'You can choose up to three. Click a chosen picture to take it back.'] : [`You have chosen: ${listed}.`, 'You decide what is best, and I work towards it.'],
     tray: [chosenRow(), ...(n ? [btn(n === 1 ? 'Put this goal on the bridge' : 'Put these goals on the bridge', n === 3 ? 'sun big' : 'sun', openDistrict)] : [])] }); gb.paint(); }
 async function toGoals() { if (busy) return; busy = true; beep(520, 0.1); await cut(() => { ride = null; busV = 0; theBus.position.x = -44; standing.visible = true; lookFrom(s, L, [-62.6, 3.4, 13.5], [-52.2, 4.5, 13.5], 49, [-50, 10]); G.step = 'goals'; goalsUi(); }); busy = false; }
 function toggle(id) { if (busy || !id) return; const i = G.picked.indexOf(id), free = G.picked.indexOf(null); if (i >= 0) { G.picked[i] = null; beep(380, 0.1); } else if (free >= 0) { G.picked[free] = id; chime(); } else { beep(300, 0.12); return; } goalsUi(); }
@@ -117,8 +117,8 @@ async function openDistrict() { if (busy || !chosen().length) return; busy = tru
     ui({ step: 'The goals go on the bridge', say: ['Your goals are on the bridge for everyone to see.'] }); });
   for (let n = 1; n <= 3; n++) { await wait(0.55); gate.light(n); beep(520 + n * 130, 0.14); } await wait(0.4); await tw(1.3, (k) => gate.lift(k * k * (3 - 2 * k))); jingle();
   await tw(6.5, (k) => { const e = k * k * (3 - 2 * k); theBus.position.x = -50 - 26 * e; greenBus.position.x = -79 + 36 * e; });
-  G.step = 'end'; tellParent('end', 'closing'); const lead = el('div', 'leader', '<b>For the leader.</b> Ask the group the question from the brief: “When Florence followed your goal but the district still turned out badly, what was missing from the goal or the plan?”');
-  ui({ step: 'The district is open', say: ['Your goals are on the bridge for everyone to see.', 'You decided what is best here, and I will work towards it.'], tray: [lead, btn('Play again', '', () => location.reload())], wide: true }); busy = false; }
+  G.step = 'end'; tellParent('end', 'closing'); const lead = el('div', 'leader', '<b>For the leader.</b> Ask the group the question from the brief: “When Florence followed your goal but the town still turned out badly, what was missing from the goal or the plan?”');
+  ui({ step: 'The town is open', say: ['Your goals are on the bridge for everyone to see.', 'You decided what is best here, and I will work towards it.'], tray: [lead, btn('Play again', '', () => location.reload())], wide: true }); busy = false; }
 
 // ---- every picture ----------------------------------------------------------------------------------------------------------------------------------
 let lastT = 0;

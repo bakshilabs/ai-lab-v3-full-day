@@ -30,7 +30,7 @@ const record = () => p.evaluate(() => localStorage.getItem('citystreets.v1'));
 
 if (only !== 'closing') {
   await open('index.html'); await p.evaluate(() => localStorage.removeItem('citystreets.v1')); await open('index.html');
-  await shot('bridge', 2500); await click('Drive into the district'); await shot('driving-in', 2600); await step('board'); await shot('board', 1500);
+  await shot('bridge', 2500); await click('Drive into the town'); await shot('driving-in', 2600); await step('board'); await shot('board', 1500);
   for (const id of ['school', 'shops', 'hospital', 'work', 'park', 'homes']) { await tap('marker', id); await step('visit'); await shot(`place-${id}`, 2200); await click('Back to the bus'); await step('board'); if (id === 'school') await shot('board-one-seen', 800); }
   await shot('board-all-seen', 800); await click('Next'); await shot('queue-moves', 1200); await step('box'); await shot('goal-frame-empty', 1500);
   const GOALS = ['cars', 'bus', 'crossing'];

@@ -9,7 +9,7 @@ import { buildRoom, SHIRT, BY } from './room.js';
 import { STOPS, PLACE_NAMES, FLORENCE, LEAVES, BELL, PER_STOP, morning, clockText } from './model.js';
 import { showStreet } from './street.js';
 
-setPlace({ number: 2, town: 'City Streets', level: 'Build the Bus Network', label: 'This is a trial part. Its words are placeholders.' });
+setPlace({ number: 2, town: 'City Streets', level: 'Plan the Bus Route', label: 'This is a trial part. Its words are placeholders.' });
 
 // ---- the record that the parts of City Streets pass on. This part writes only `route` -----------------------------------------------------
 const KEY = 'citystreets.v1';
@@ -19,8 +19,8 @@ const writeRoute = (m) => { try { const r = readRecord(); r.route = { stops: m.s
 // ---- the words (placeholders) -------------------------------------------------------------------------------------------------------------
 const SENTENCE = ['Florence, please suggest a bus route that', ['gets people there fast', 'goes past every home'], '.'];
 const ROUTES = ['fast', 'everyHome'];
-const SAID = ['This route is fast. Every stop on it is used, and the bus stays off the long road. That is what you asked for. Run the morning to see who it helps.',
-  'This route has a stop beside every group of homes. That is what you asked for. Run the morning to see who gets there before the bell.'];
+const SAID = ['This route is fast. Every stop on it is used, and the bus stays off the long road. That is what you asked for. Start the morning to see who it helps.',
+  'This route has a stop beside every group of homes. That is what you asked for. Start the morning to see who gets there before the bell.'];
 const COLOURS = [['Red', '#e5412f'], ['Blue', '#2f7fd6'], ['Green', '#1f9d57'], ['Orange', '#f08a1c']], NAMES = ['The River Line', 'The Clock Tower Line', 'The Morning Line'];
 const cap = (t) => t[0].toUpperCase() + t.slice(1), n2w = ['Nobody', 'One person', 'Two people', 'Three people', 'Four people', 'Five people', 'Six people', 'Seven people', 'Eight people', 'Nine people', 'Ten people', 'Eleven people', 'Twelve people'];
 const was = (n) => (n < 2 ? 'was' : 'were');
@@ -71,7 +71,7 @@ function meet() { S.busy = false; names(true); rail(false); clock(LEAVES - 15, f
   for (const p of Object.values(R.pegs)) p.mark.visible = true; }
 
 // ---- step 2: ask Florence for a route ---------------------------------------------------------------------------------------------------------------
-function ask() { taps(null); showThread(null); const go = btn('Run the morning', 'sun big', () => runMorning(S.word === 0 ? 'Florence\'s fast route' : 'Florence\'s route past every home')); go.disabled = S.word === undefined;
+function ask() { taps(null); showThread(null); const go = btn('Start the morning', 'sun big', () => runMorning(S.word === 0 ? 'Florence\'s fast route' : 'Florence\'s route past every home')); go.disabled = S.word === undefined;
   let open = S.word === undefined;   // the word buttons show until a word is chosen; a click on the gap brings them back
   const draw = () => { const [sen, words] = sentenceRow(SENTENCE, [S.word], 0, () => { open = true; draw(); }, (gap, k) => { S.word = k; open = false; beep(600); setPins(FLORENCE[ROUTES[k]]); go.disabled = false; says([SAID[k]]); draw(); }); setTray(open ? [sen, words] : [sen, go]); };
   ui({ step: 'Ask Florence for a route', say: ['The bus leaves the bridge at 08:00. Choose the words, and I will suggest a route.'], tray: [] }); draw(); }
@@ -113,7 +113,7 @@ async function lineUp(m) { const me = run; taps(null); clearTags('say:'); clearT
   onRail(m); await wait(1.5); if (me !== run) return; beep(660);
   taps((p) => { const r = S.mornings[S.shown].m.people.find((q) => q.id === p.id); beep(600); talk(spoke(r), [p.g.position.x, p.g.position.y + 3, p.g.position.z]); });
   const n = S.mornings.length; S.shown = n - 1;
-  if (n === 1) { S.held = 0; return settled('The first morning', [report(m), 'The route is yours now. You can move the pins and run the morning again.']); }
+  if (n === 1) { S.held = 0; return settled('The first morning', [report(m), 'The route is yours now. You can move the bus stops and start the morning again.']); }
   ui({ step: 'Which morning would you keep?', say: ['No route gets all twelve people there on time.'], tray: [card(S.held, S.held ? `Morning ${S.held + 1}, the one you kept` : S.mornings[0].title, true), card(n - 1, `Morning ${n}, your new route`, true)] }); $('tray').classList.add('cards'); }
 // the child keeps one of the two mornings. Its people go to the rail and its pins go back on the table
 function choose(i) { const { m, pins } = S.mornings[i]; chime(); S.held = i; if (S.shown !== i) { S.shown = i; talk(''); onRail(m, 0.6); } setPins(pins, false); R.mood(1);
@@ -123,8 +123,8 @@ function settled(step, say) { const first = S.mornings.length === 1, change = bt
 
 // ---- step 6: the route is the child's own ---------------------------------------------------------------------------------------------------------
 function edit() { const me = run; taps(null); rail(false); names(true); R.mood(0); glide(R.VIEWS.table, 1.2); sendHome(0.7); clock(LEAVES - 15, false); setPins(S.mornings[S.held].pins, false);
-  const go = btn('Run the morning', 'sun big', () => runMorning()), back = btn('Put Florence\'s pins back', '', () => { beep(400); setPins(S.mornings[0].pins); tell(null); });
-  const tell = (o) => { const n = S.pins.size; go.disabled = n === 0; says(['Click a yellow place to plant a pin. Click a pin to pull it out. Every stop makes the ride longer for everyone on the bus.',
+  const go = btn('Start the morning', 'sun big', () => runMorning()), back = btn('Put Florence\'s stops back', '', () => { beep(400); setPins(S.mornings[0].pins); tell(null); });
+  const tell = (o) => { const n = S.pins.size; go.disabled = n === 0; says(['Click a yellow place to put a bus stop there. Click a bus stop to take it away. Every stop makes the ride longer for everyone on the bus.',
     o ? (o.pinned ? `The ${o.name} stop is on the route. Its footpath goes to ${[...new Set(o.serves.map((id) => PLACE_NAMES[id]))].join(' and ')}.` : `The ${o.name} stop is off the route.`) : `Your route has ${n} ${n === 1 ? 'stop' : 'stops'}.`]); };
   ui({ step: 'Make the route your own', say: [], tray: [back, go] }); tell(null);
   R.edit.tap = (o) => { if (me !== run || S.busy) return; const on = !S.pins.has(o.id); if (on) S.pins.add(o.id); else S.pins.delete(o.id); beep(on ? 720 : 380, 0.1); R.setPin(o.id, on); R.setRibbon(morning(pinsNow()).path); tell(o); };
@@ -142,10 +142,10 @@ function keepRoute(i) { const { m } = S.mornings[i]; S.kept = m; R.edit.on = fal
 const NEXT = window.parent !== window ? QS.get('next') : null;
 const tellGame = (what) => { if (!NEXT) return; try { window.parent.postMessage({ cityStreetsPart: what, part: 'build-the-network' }, '*'); } catch (e) { /* the game page is not there */ } };
 async function street() { const m = S.kept, name = NAMES[S.name], colour = COLOURS[S.colour];
-  ui({ step: 'Your bus is on its way', say: ['The first bus of the morning has left the depot. Here it comes along Cross Street.'], tray: [] });
+  ui({ step: 'Your bus is on its way', say: ['The first bus of the morning has left the bus garage. Here it comes along Cross Street.'], tray: [] });
   await showStreet({ m, name, colour: colour[1], share: (k) => { streetShare = k; }, hold: () => !!window.part.hold }); jingle();
   const again = btn('Play again', NEXT ? '' : 'sun', () => location.reload()), tray = [again]; if (NEXT) tray.push(btn(NEXT, 'sun', () => tellGame('next')));
-  ui({ step: name, say: [`This is your bus line, ${name}. It has ${m.stops.length} ${m.stops.length === 1 ? 'stop' : 'stops'}, and it ${m.servesFarHomes ? 'goes down the long road' : 'does not go'} to the far homes.`, 'When things change in the district, the route will need testing again.'], tray }); tellGame('end'); }
+  ui({ step: name, say: [`This is your bus line, ${name}. It has ${m.stops.length} ${m.stops.length === 1 ? 'stop' : 'stops'}, and it ${m.servesFarHomes ? 'goes down the long road' : 'does not go'} to the far homes.`, 'When things change in the town, the route will need testing again.'], tray }); tellGame('end'); }
 
 // ---- for the script that plays the part through (play.mjs): where things are on the page -----------------------------------------------------------
 window.part = { S, R, get busy() { return S.busy; }, get progress() { return progress; }, get street() { return streetShare; }, record: () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } },

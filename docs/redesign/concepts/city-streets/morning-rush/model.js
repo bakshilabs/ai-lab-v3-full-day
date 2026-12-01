@@ -26,7 +26,7 @@ export const CHECKS = [
   { id: 'onTime', name: 'Arriving on time', goal: 'people arrive on time' },
   { id: 'poll', name: 'Pollution', goal: 'lower the pollution' },
   { id: 'safe', name: 'Safe journeys', goal: 'make journeys safe' },
-  { id: 'access', name: 'Every neighbourhood', goal: 'reach every neighbourhood' },
+  { id: 'access', name: 'Bus near home', goal: 'everyone reach a bus' },
 ];
 export const POLL = ['Very little', 'A little', 'Some', 'A lot'];
 // the first Monday, from the record alone
@@ -76,7 +76,7 @@ export function whatChanged(a, b) { return CHECKS.map((c) => { const was = c.id 
 export const BOARD = ['Monday route, a bus every ten minutes', 'Monday route, a bus every three minutes', 'Straight to the far homes and back, a bus every three minutes'];
 export const POSTS = ['The park road is open to cars', 'The park road is closed to cars for the evening'];
 export const SHUTTLE = ['The shuttles stay parked', 'The shuttles carry anyone in the queue', 'The shuttles take people who cannot walk far'];
-export const NIGHT_CHECKS = [{ id: 'home', name: 'Home by eleven' }, { id: 'poll', name: 'Pollution' }, { id: 'safe', name: 'Safe journeys' }, { id: 'access', name: 'Every neighbourhood' }];
+export const NIGHT_CHECKS = [{ id: 'home', name: 'Home by eleven' }, { id: 'poll', name: 'Pollution' }, { id: 'safe', name: 'Safe journeys' }, { id: 'access', name: 'Bus near home' }];
 // One night. set is { board, posts, shuttle }. Each figure in a row of ten stands for 200 of the 2,000 people.
 export function night(set, rec) {
   const dark = shuttleByNight(rec), shuttle = dark ? set.shuttle : 0, far = !!rec.route.servesFarHomes, closed = set.posts === 1;
@@ -94,7 +94,7 @@ export function nightReport(set, rec, r) {
   if (set.board === 0) out.push('A bus came every ten minutes, past the dark offices.');
   if (set.board === 1) out.push(closed ? 'A bus came every three minutes, but each one went round by the dark offices, and their engines made more pollution.' : 'More buses came, but they waited behind the cars with their engines running.');
   if (set.board === 2) out.push(closed ? 'The buses went straight to the far homes and came back for more people. No bus went to the hospital side.' : 'The buses were set to go straight to the far homes, but they waited behind the cars. No bus went to the hospital side.');
-  out.push(closed ? 'With the posts up, people walked along the road. Cars waited two streets away, which was too far for people who cannot walk far.' : 'Cars that came to collect people filled the park road, and people walked between them.');
+  out.push(closed ? 'With the barriers up, people walked along the road. Cars waited two streets away, which was too far for people who cannot walk far.' : 'Cars that came to collect people filled the park road, and people walked between them.');
   if (set.shuttle > 0 && !r.dark) out.push('The shuttle has not passed its test in the dark, so the shuttles stayed parked.');
   else if (set.shuttle === 1) out.push('One shuttle has eight seats. The shuttles carried 40 people from the queue, and the people who cannot walk far still waited.');
   else if (set.shuttle === 2) out.push('The shuttles took people who cannot walk far to their own doors. The queue was no shorter.');

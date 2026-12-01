@@ -13,13 +13,13 @@ import { buildDistrict, districtLook } from '../district/district.js';
 // ---- the seven steps, in the order of play -----------------------------------------------------------------------------------------------
 // page is the part's own page, which is loaded from the part's own folder as it is. writes is what the part adds to the record
 export const STEPS = [
-  { id: 'opening', name: 'The district opens', page: '../opening-and-recap/index.html', writes: ['goal'] },
+  { id: 'opening', name: 'The town opens', page: '../opening-and-recap/index.html', writes: ['goal'] },
   { id: 'traffic-detective', name: 'Traffic Detective', page: '../traffic-detective/index.html', writes: [] },
-  { id: 'build-the-network', name: 'Build the Bus Network', page: '../build-the-network/index.html', writes: ['route'] },
+  { id: 'build-the-network', name: 'Plan the Bus Route', page: '../build-the-network/index.html', writes: ['route'] },
   { id: 'redesign-the-street', name: 'Redesign the Street', page: '../redesign-the-street/index.html', writes: ['street'] },
   { id: 'shuttle-test', name: 'The Shuttle Test', page: '../shuttle-test/index.html', writes: ['shuttle'] },
   { id: 'morning-rush', name: 'Morning Rush', page: '../morning-rush/index.html', writes: ['rush'] },
-  { id: 'closing', name: 'The district’s own goals', page: '../opening-and-recap/closing.html', writes: ['districtGoals'] },
+  { id: 'closing', name: 'The town’s own goals', page: '../opening-and-recap/closing.html', writes: ['districtGoals'] },
 ];
 const N = STEPS.length;
 // The journey is shown once, after "Start" and before part 1: the world map and the bus ride from Eco Town. It is not one of the seven parts, it is not counted,
@@ -29,12 +29,12 @@ const PRELUDE = { name: 'The journey from Eco Town', page: '../journey/index.htm
 // ---- the words (placeholders, written for this trial only) ---------------------------------------------------------------------------------
 const W = {
   label: 'This is a trial game. Its words are placeholders.', title: 'City Streets', sub: 'Make the streets work for everyone',
-  intro: 'Welcome to City Streets. This district is full of cars, and many people cannot get where they need to go.',
-  seven: 'There are seven parts to play. The first one is called The district opens.', start: 'Start',
+  intro: 'Welcome to City Streets. This town is full of cars, and many people cannot get where they need to go.',
+  seven: 'There are seven parts to play. The first one is called The town opens.', start: 'Start',
   soFar: (n) => `You have played ${n} of the 7 parts of City Streets.`, nextIs: (n, name) => `The next part is number ${n}, ${name}.`, carry: 'Carry on',
   all: 'You have played all seven parts of City Streets.', again: 'You can play the game again from the start.', playAgain: 'Play again from the start',
   squares: 'The seven parts', goOn: 'Go on to the next part', back: 'Back to the start screen', partOf: (n) => `Part ${n} of 7`, note: 'The words are placeholders.', hub: 'AI Lab start page',
-  reset: 'Start a new game', resetAsk: ['Do you want to start a new game?', 'The work you have done in the district will be cleared.'], resetYes: 'Yes, start a new game', resetNo: 'No, keep my game',
+  reset: 'Start a new game', resetAsk: ['Do you want to start a new game?', 'The work you have done in the town will be cleared.'], resetYes: 'Yes, start a new game', resetNo: 'No, keep my game',
 };
 
 // ---- what is remembered ------------------------------------------------------------------------------------------------------------------

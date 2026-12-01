@@ -23,7 +23,7 @@ const tap = async (name, i) => { const q = await at(name, i); await p.mouse.move
 const lay = async (kind, i) => { await hit(`[data-kind="${kind}"]`); await tap('space', i); await pause(700); };
 const phase = (name) => until((name) => window.part.state.phase === name, name);
 // one run of the street: a picture of the traffic from above, one of the family waiting, one of them crossing, and one of the result
-const runIt = async (name, lamps) => { await press('Run the street'); await shot(`${name}-traffic`, 3600);
+const runIt = async (name, lamps) => { await press('Start the street'); await shot(`${name}-traffic`, 3600);
   if (lamps !== null) { await until((k) => window.part.state.lampsLit >= k, lamps); await shot(`${name}-waiting`, 300); await until(() => window.part.state.famG.position.z > -3); await shot(`${name}-crossing`, 0); await until(() => window.part.state.famG.position.z > 11.2); await shot(`${name}-across`, 900); }
   await phase('result'); await shot(`${name}-result`, 900); };
 try {

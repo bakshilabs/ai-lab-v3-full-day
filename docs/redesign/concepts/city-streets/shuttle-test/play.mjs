@@ -36,7 +36,7 @@ try {
   const holdOn = () => p.evaluate(() => { const c = window.trial.cur; c.hold = true; c.held = 0; c.released = 0; }), holdOff = () => p.evaluate(() => { const c = window.trial.cur; c.hold = false; c.released = 99; });
   // the hall holds each drive still for a moment, part of the way along the lane, until the picture of it is taken
   const drive = async (name) => { await p.waitForFunction(() => window.trial.cur.held >= 1); await shot(`${name}-driving`, 200); await holdOff(); await has('Next'); await shot(`${name}-result`, 700); await click('Next'); };
-  const runIt = async (name) => { await holdOn(); await click('Run the test'); await drive(name); };
+  const runIt = async (name) => { await holdOn(); await click('Start the test'); await drive(name); };
   const practise = async (set, name, pics = false) => { await tok(set); if (pics) await shot(`bay-${name}-chosen`, 600); if (pics) await p.evaluate(() => { const c = window.trial.cur; c.hold = true; c.held = 0; c.released = 0; }); await click('Start the practice');
     // the hall holds the practice still at two moments (the middle of the night, and dawn) until each picture is taken
     if (pics) { for (const [k, when] of [[1, 'night'], [2, 'dawn']]) { await p.waitForFunction((k) => window.trial.cur.held === k, k); await shot(`bay-${name}-${when}`, 300); await p.evaluate((k) => { if (k === 2) window.trial.cur.hold = false; window.trial.cur.released = k; }, k); } }
@@ -52,20 +52,20 @@ try {
     await tok('Dog'); await shot('dog-to-set-up', 1900); for (let i = 0; i < 3; i++) await tap('crate', 0, 600); await shot('dog-set-up', 300); await runIt('dog');
     await tok('School crossing'); await shot('crossing-to-set-up', 1900); await tap('sign', 0, 600); for (let i = 0; i < 3; i++) await tap('kid', 0, 600); await shot('crossing-set-up', 300); await runIt('crossing');
     await tok('Darkness'); await shot('darkness-to-set-up', 1900); await tap('shutter', 0, 900); await shot('darkness-one-shutter', 200); await tap('shutter', 0, 1100); await shot('darkness-set-up', 300); await runIt('darkness');
-    await shot('board-all-seven', 1500); await click('Go to the practice bay'); }
-  if (from <= 2) { await has('Back to the test board'); await shot('bay', 2800);
+    await shot('board-all-seven', 1500); await click('Go to the practice room'); }
+  if (from <= 2) { await has('Back to the test chart'); await shot('bay', 2800);
     // a practice set that does not match: nothing changes
-    await practise('Clear road', 'clear-road', true); await again('Darkness', 'darkness-no-match'); await click('Go to the practice bay'); await has('Back to the test board'); await pause(2500);
-    await practise('Night', 'night', true); await again('Darkness', 'darkness'); await click('Go to the practice bay'); await has('Back to the test board'); await pause(2500);
-    await practise('Rain', 'rain'); await again('Rain', 'rain'); await click('Go to the practice bay'); await has('Back to the test board'); await pause(2500);
-    await practise('Animals', 'animals'); await again('Dog', 'dog'); await click('Go to the practice bay'); await has('Back to the test board'); await pause(2500);
+    await practise('Clear road', 'clear-road', true); await again('Darkness', 'darkness-no-match'); await click('Go to the practice room'); await has('Back to the test chart'); await pause(2500);
+    await practise('Night', 'night', true); await again('Darkness', 'darkness'); await click('Go to the practice room'); await has('Back to the test chart'); await pause(2500);
+    await practise('Rain', 'rain'); await again('Rain', 'rain'); await click('Go to the practice room'); await has('Back to the test chart'); await pause(2500);
+    await practise('Animals', 'animals'); await again('Dog', 'dog'); await click('Go to the practice room'); await has('Back to the test chart'); await pause(2500);
     await practise('Children', 'children'); await again('School crossing', 'crossing'); }
   if (from <= 3) { await shot('board-all-passed', 1500); await click('Build a mixed test'); await shot('mix-empty', 800); await tok('Darkness'); await tok('Dog'); await shot('mix-dog-in-the-dark', 500); await click('Set up this test');
     await tap('shutter', 0, 1300); await tap('crate', 0, 900); await shot('mix-set-up', 300); await runIt('mix-dog-dark');
-    await shot('board-with-own-test', 1500); await click('Go to the practice bay'); await has('Back to the test board'); await shot('bay-new-sets', 2800);
+    await shot('board-with-own-test', 1500); await click('Go to the practice room'); await has('Back to the test chart'); await shot('bay-new-sets', 2800);
     await practise('Animals, rain and night', 'animals-mix', true); await again('Dog in the dark', 'mix-dog-dark');
     await click('Build a mixed test'); await tok('Rain'); await tok('Cyclist'); await click('Set up this test'); await tap('lever', 0, 1900); await tap('side', 0, 800); await shot('mix-cyclist-rain-set-up', 300); await runIt('mix-cyclist-rain'); }
-  if (from < 4) { await shot('board-end', 1500); await click('Fix the plate'); } await shot('plate', 3000); await holdOn(); await click('Take the first ride'); await p.waitForFunction(() => window.trial.cur.held >= 1); await shot('ride-start', 0); await p.evaluate(() => { window.trial.cur.released = 1; }); await p.waitForFunction(() => window.trial.cur.held >= 2); await shot('ride-middle', 0); await holdOff(); await has('Play again'); await shot('ride-end', 800);
+  if (from < 4) { await shot('board-end', 1500); await click('Put on the label'); } await shot('plate', 3000); await holdOn(); await click('Take the first ride'); await p.waitForFunction(() => window.trial.cur.held >= 1); await shot('ride-start', 0); await p.evaluate(() => { window.trial.cur.released = 1; }); await p.waitForFunction(() => window.trial.cur.held >= 2); await shot('ride-middle', 0); await holdOff(); await has('Play again'); await shot('ride-end', 800);
   console.log('RECORD', await p.evaluate(() => localStorage.getItem('citystreets.v1')));
   await finish();
 } catch (e) { errors++; console.log('FAILED', e.message.split('\n')[0]); try { await p.screenshot({ path: path.join(out, 'failed.jpg'), type: 'jpeg', quality: 70, timeout: 60000 }); } catch (x) { /* no picture */ } await finish(1); }

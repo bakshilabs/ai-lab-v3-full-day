@@ -47,7 +47,7 @@ const PLAY = [
   { name: 'opening', ready: () => until(() => window.part && window.part.G.step !== 'load'), next: 'Go on to Traffic Detective', play: async () => {
     const step = (name) => until((name) => window.part.G.step === name && !window.part.busy, name);
     const tap = async (name, id) => mouse(await F.evaluate(([name, id]) => window.partProject(...window.part.spot(name, id), document.getElementById('c').getBoundingClientRect()), [name, id]), 700);
-    await click('Drive into the district'); await step('board'); await pause(1500);
+    await click('Drive into the town'); await step('board'); await pause(1500);
     for (const id of ['school', 'shops', 'hospital', 'work', 'park', 'homes']) { await tap('marker', id); await step('visit'); await pause(2200); await click('Back to the bus'); await step('board'); await pause(800); }
     await click('Next'); await step('box'); await pause(1500);
     for (const [i, goal] of ['cars', 'bus', 'crossing'].entries()) { await tap('card', goal); await pause(900); await click('Try it'); await step('result'); await pause(2200); if (i < 2) { await click(i === 0 ? 'Try another goal' : 'Try the last goal'); await step('box'); await pause(1000); } }
@@ -68,13 +68,13 @@ const PLAY = [
     const tap = async (kind, id) => mouse(await F.evaluate(([kind, id]) => window.part.at(kind, id), [kind, id]), 250);
     await pause(2500); await tap('peg', 'nurse'); await pause(900); await tap('peg', 'pupil1'); await pause(400); await tap('peg', 'far1'); await pause(900); await click('Plan a bus route');
     await pause(900); await click('gets people there fast'); await pause(1200);
-    await click('Run the morning'); await has('Line everyone up'); await pause(1200); await tap('peg', 'far1'); await pause(900);
+    await click('Start the morning'); await has('Line everyone up'); await pause(1200); await tap('peg', 'far1'); await pause(900);
     await click('Line everyone up'); await has('Change the route'); await pause(1200);
     await click('Change the route'); await pause(1800); await tap('stop', 'farHomes'); await pause(1000);
-    await click('Run the morning'); await has('Line everyone up'); await pause(1200); await click('Line everyone up'); await has('Keep this morning'); await pause(1200);
+    await click('Start the morning'); await has('Line everyone up'); await pause(1200); await click('Line everyone up'); await has('Keep this morning'); await pause(1200);
     await css('[data-keep="1"]'); await has('Change the route again'); await pause(1200);
     await click('Change the route again'); await pause(1800); await tap('stop', 'hospital'); await pause(1000);
-    await click('Run the morning'); await has('Line everyone up'); await pause(1200); await click('Line everyone up'); await has('Keep this morning'); await pause(1200);
+    await click('Start the morning'); await has('Line everyone up'); await pause(1200); await click('Line everyone up'); await has('Keep this morning'); await pause(1200);
     await css('[data-keep="2"]'); await has('This is my bus line'); await pause(1500);
     await click('This is my bus line'); await pause(1500); await click('Green'); await click('The Clock Tower Line'); await pause(900); await click('See your bus'); } },
   // 4 Redesign the Street: the first street, then pavement, trees, two car lanes, a bus lane and pavement; Florence's cleanest air and most people; the child's
@@ -83,7 +83,7 @@ const PLAY = [
     const hit = async (sel, text = null) => { const q = await until(([sel, text]) => { const el = [...document.querySelectorAll(sel)].find((x) => (text === null || x.textContent === text) && !x.disabled && getComputedStyle(x).display !== 'none'); if (!el) return null; const r = el.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, [sel, text]); await mouse(await q.jsonValue(), 60); };
     const press = (t) => hit('button', t), tap = async (name, i) => mouse(await F.evaluate(([name, i]) => window.part.project(...window.part.spotOf(name, i)), [name, i]), 60);
     const lay = async (kind, i) => { await hit(`[data-kind="${kind}"]`); await pause(300); await tap('space', i); await pause(900); }, phase = (name) => until((name) => window.part.state.phase === name, name);
-    const runIt = async () => { await press('Run the street'); await pause(3600); await phase('result'); await pause(900); };
+    const runIt = async () => { await press('Start the street'); await pause(3600); await phase('result'); await pause(900); };
     await pause(4000); await runIt();
     await press('Change the street'); await pause(2600); await lay('walking', 0); await pause(1500); await lay('trees', 1); await lay('cars', 2); await lay('cars', 3); await lay('bus', 4); await lay('walking', 5); await pause(900); await runIt();
     await press('Ask Florence'); await pause(1800); await press('the air stays cleanest'); await pause(400); await press('Ask Florence'); await phase('laid'); await pause(600); await runIt();
@@ -95,10 +95,10 @@ const PLAY = [
     const tok = async (name) => { await until((name) => [...document.querySelectorAll('button.tok')].some((x) => x.querySelector('span').textContent === name && !x.disabled), name); await F.evaluate((name) => [...document.querySelectorAll('button.tok')].find((x) => x.querySelector('span').textContent === name && !x.disabled).click(), name); };
     const tap = async (name, i = 0, ms = 1100) => { await until((name) => window.trial.cur.live().includes(name), name); await pause(1700);
       await mouse(await F.evaluate(([name, i]) => window.trialProject(...window.trial.cur.spot(name, i), document.getElementById('c').getBoundingClientRect()), [name, i]), 120); await pause(ms); };
-    const runIt = async () => { await click('Run the test'); await has('Next'); await pause(700); await click('Next'); };
+    const runIt = async () => { await click('Start the test'); await has('Next'); await pause(700); await click('Next'); };
     const practise = async (set) => { await tok(set); await pause(600); await click('Start the practice'); await has('Choose another practice set'); await pause(1000); };
     const again = async (test) => { await click(`Test again: ${test}`); await has('Next'); await pause(700); await click('Next'); };
-    const toBay = async () => { await click('Go to the practice bay'); await has('Back to the test board'); await pause(2500); };
+    const toBay = async () => { await click('Go to the practice room'); await has('Back to the test chart'); await pause(2500); };
     await pause(2500); await runIt(); await pause(1500);
     await tok('Rain'); await pause(1900); await tap('lever', 0, 1800); await runIt();
     await tok('Roadworks'); await pause(1900); for (const i of [0, 3, 4]) await tap('cone', i, 500); await runIt();
@@ -112,17 +112,17 @@ const PLAY = [
     await pause(1500); await click('Build a mixed test'); await pause(800); await tok('Darkness'); await tok('Dog'); await pause(500); await click('Set up this test'); await tap('shutter', 0, 1300); await tap('crate', 0, 900); await runIt();
     await pause(1500); await toBay(); await practise('Animals, rain and night'); await again('Dog in the dark');
     await click('Build a mixed test'); await pause(800); await tok('Rain'); await tok('Cyclist'); await click('Set up this test'); await tap('lever', 0, 1900); await tap('side', 0, 800); await runIt();
-    await pause(1500); await click('Fix the plate'); await pause(3000); await click('Take the first ride'); } },
+    await pause(1500); await click('Put on the label'); await pause(3000); await click('Take the first ride'); } },
   // 6 Morning Rush: the four visits, the stamps, "reach every neighbourhood" and Florence's first change, which is kept; then the three settings at the gate
   { name: 'morning-rush', ready: () => until(() => window.rush && window.rush.step), play: async () => {
     const press = (words) => F.click(`button:text-is("${words}")`, { force: true, timeout: LONG }), sign = (words) => F.click(`.plate.tap:has-text("${words}")`, { force: true, timeout: LONG }), step = (name) => until((s) => window.rush.step === s, name), rest = (ms) => p.waitForTimeout(ms);
     await rest(4000); await press('Start Monday morning'); await step('look'); await rest(1500);
     for (const words of ['The school', 'Cross Street', 'The hospital', 'The far homes']) { await sign(words); await rest(3500 / SPEED + 2500); await press('Back up high'); await step('look'); await rest(800); }
     await press('I have looked'); await rest(1200); for (const [row, kind] of [[0, 'happy'], [1, 'change'], [2, 'happy'], [3, 'change']]) await F.click(`.stamp[data-row="${row}"][data-kind="${kind}"]`, { timeout: LONG });
-    await rest(800); await press('I have stamped all four'); await rest(1200); await F.click('.word:text-is("reach every neighbourhood")', { timeout: LONG }); await rest(1500);
+    await rest(800); await press('I have stamped all four'); await rest(1200); await F.click('.word:text-is("everyone reach a bus")', { timeout: LONG }); await rest(1500);
     await F.click('.over .card:nth-child(1) button', { timeout: LONG }); await F.waitForSelector('button:text-is("Start the second Monday")', { timeout: LONG }); await rest(1500); await press('Start the second Monday');
     await step('compare'); await rest(1500); await press('Keep the change'); await step('friday'); await rest(5000); await press('Open the gate'); await step('fridayEnd'); await rest(1500); await press('Get ready for Saturday');
-    await rest(3500 / SPEED + 2500); await sign('Bus stop board'); await rest(700); await sign('Bus stop board'); await rest(1200); await sign('Posts'); await rest(1500); await sign('Shuttle sign'); await rest(700); await sign('Shuttle sign'); await rest(1200);
+    await rest(3500 / SPEED + 2500); await sign('Timetable sign'); await rest(700); await sign('Timetable sign'); await rest(1200); await sign('Barriers'); await rest(1500); await sign('Shuttle sign'); await rest(700); await sign('Shuttle sign'); await rest(1200);
     await press('Open the gate on Saturday'); await step('saturdayEnd'); await rest(1500); await press('See the two nights'); await rest(1500); await F.click('.sw[data-c="1"]', { timeout: LONG }); await rest(1500); await press('Finish'); } },
   // 7 the closing: safe crossings, clean air and reaching the hospital go up on the bridge
   { name: 'closing', ready: () => until(() => window.part && window.part.G.step !== 'load'), play: async () => {
