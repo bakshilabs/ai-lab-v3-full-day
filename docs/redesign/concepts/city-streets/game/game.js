@@ -22,6 +22,9 @@ export const STEPS = [
   { id: 'closing', name: 'The district’s own goals', page: '../opening-and-recap/closing.html', writes: ['districtGoals'] },
 ];
 const N = STEPS.length;
+// The journey is shown once, after "Start" and before part 1: the world map and the bus ride from Eco Town. It is not one of the seven parts, it is not counted,
+// and "Carry on" and "?step=" never show it. "?journey=off" leaves it out, for checking only
+const PRELUDE = { name: 'The journey from Eco Town', page: '../journey/index.html' };
 
 // ---- the words (placeholders, written for this trial only) ---------------------------------------------------------------------------------
 const W = {
@@ -56,7 +59,7 @@ export const READY = {
 // the record as it would stand when step i (counted from 0) begins: the ready-made work of the steps before it, and nothing from step i or later
 const readyBefore = (i) => { const r = {}; STEPS.slice(0, i).forEach((s) => s.writes.forEach((k) => { r[k] = READY[k]; })); return r; };
 
-let home = null, playing = -1, frame = null, ended = -1, tidier = null;
+let home = null, playing = -1, frame = null, ended = -1, tidier = null, pre = null;
 const ONSITE = /\/eco-town\/concepts\/city-streets\/game\//.test(location.pathname);
 
 // ---- the page ------------------------------------------------------------------------------------------------------------------------------
@@ -97,7 +100,11 @@ function band() { const prog = document.createElement('div'); prog.className = '
   document.body.classList.add('home'); ui({ stepHtml: titleHtml, say, tray: [prog, ...hub, ...(at > 0 && at < N ? [btn(W.reset, 'small', askReset)] : []), go], over: '' }); }
 function askReset() { ui({ stepHtml: titleHtml, say: W.resetAsk, tray: [btn(W.resetNo, 'sun', band), btn(W.resetYes, '', newGame)], over: '' }); }
 // a new game starts with an empty record
-function newGame() { at = 0; save(); writeRecord(null); open(0); }
+function newGame() { at = 0; save(); writeRecord(null); if (QS.get('journey') === 'off') open(0); else journey(); }
+// the journey fills the page under the bar, as a part does. When it says that it is over, part 1 is opened (see the listener below)
+function journey() { playing = -1; ended = -1; frame = null; beep(660, 0.08); const q = new URLSearchParams(); for (const k of ['speed', 'fx', 'plain', 'fps']) if (QS.has(k)) q.set(k, QS.get(k));
+  pre = document.createElement('iframe'); pre.title = PRELUDE.name; pre.style.cssText = 'flex:1;border:0;width:100%'; pre.src = `${PRELUDE.page}?${q}`;
+  $('hold').replaceChildren(pre); bar(); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); }
 function showHome() { if (!home) home = makeHome(); setScene(home); band(); }
 
 // ---- playing a part ------------------------------------------------------------------------------------------------------------------------
@@ -109,23 +116,26 @@ function open(i, extra = '') { if (i < 0 || i >= N) return; playing = i; ended =
   if (tidier) tidier.disconnect(); tidier = null;
   frame = document.createElement('iframe'); frame.title = `${W.partOf(i + 1)}: ${STEPS[i].name}`; frame.style.cssText = 'flex:1;border:0;width:100%'; const f = frame; f.addEventListener('load', () => tidy(f));
   frame.src = `${STEPS[i].page}?${q}${extra ? `&${extra}` : ''}`;
-  $('hold').replaceChildren(frame); bar(); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); }
+  // after the journey, its last picture stays on top until part 1 has loaded and drawn its first picture, which is the same view, so that the page never goes blank
+  const old = pre; pre = null; if (old) { old.classList.add('pre-out'); $('hold').append(frame); const drop = () => old.remove(); f.addEventListener('load', () => setTimeout(drop, 1200)); setTimeout(drop, 20000); } else $('hold').replaceChildren(frame);
+  bar(); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); }
 // Inside the game a part's last screen should not offer "Play again", because the next part follows (and after the closing the bar leads back). The parts are
 // not changed for this: the game looks into the frame, which is a page of the same site, and puts away any button with exactly those words. If the browser
 // will not let the game look into the frame, the button stays, and it only plays that part again inside the frame
 function tidy(f) { if (f !== frame) return; try { const d = f.contentDocument, hide = () => { for (const b of d.querySelectorAll('button')) if (b.textContent.trim() === 'Play again' && b.style.display !== 'none') b.style.display = 'none'; };
   tidier = new f.contentWindow.MutationObserver(hide); tidier.observe(d.documentElement, { childList: true, subtree: true, characterData: true }); hide(); } catch (e) { /* the part is left as it is */ } }
-function bar() { const i = playing, el = $('bar'), last = i === N - 1 && ended === i;
-  el.innerHTML = `<button type="button" data-back${last ? ' class="sun"' : ''}>${esc(W.back)}</button><b class="n">2</b><span class="game">${esc(W.title)}</span><span class="note">${esc(W.note)}</span><span class="where"><b>${esc(W.partOf(i + 1))}</b> ${esc(STEPS[i].name)}</span>${squares(i)}`;
+function bar() { const i = Math.max(0, playing), el = $('bar'), last = i === N - 1 && ended === i;
+  el.innerHTML = `<button type="button" data-back${last ? ' class="sun"' : ''}>${esc(W.back)}</button><b class="n">2</b><span class="game">${esc(W.title)}</span><span class="note">${esc(W.note)}</span><span class="where">${pre ? `<b>${esc(PRELUDE.name)}</b>` : `<b>${esc(W.partOf(i + 1))}</b> ${esc(STEPS[i].name)}`}</span>${squares(i)}`;
   el.querySelector('[data-back]').onclick = leave; }
 // The part says that it has ended: its last screen is showing. From then on the step counts as played
 function partEnded() { if (playing < 0) return; if (ended !== playing) jingle(); ended = playing; if (at < playing + 1) { at = playing + 1; save(); } bar(); }
 // the child pressed the part's button to go on: the next part takes the place of this one
 function goOn() { if (playing < 0) return; partEnded(); if (playing < N - 1) open(playing + 1); else leave(); }
 // back to the start screen: the frame is taken away. A part that was left in the middle starts from its beginning the next time
-function leave() { if (playing < 0) return; playing = -1; if (tidier) tidier.disconnect(); tidier = null; frame = null; $('hold').replaceChildren(); $('play').hidden = true; app.classList.remove('asleep'); showHome(); }
+function leave() { if (playing < 0 && !pre) return; playing = -1; pre = null; if (tidier) tidier.disconnect(); tidier = null; frame = null; $('hold').replaceChildren(); $('play').hidden = true; app.classList.remove('asleep'); showHome(); }
 // Three parts say { cityStreets: 'end' | 'next' } and three say { cityStreetsPart: 'end' | 'next' }; the game hears both
-addEventListener('message', (e) => { if (!frame || e.source !== frame.contentWindow || !e.data || typeof e.data !== 'object') return; const what = e.data.cityStreetsPart || e.data.cityStreets;
+addEventListener('message', (e) => { if (pre && e.data && typeof e.data === 'object' && e.source === pre.contentWindow) { if (e.data.cityStreets === 'next') open(0); return; }
+  if (!frame || e.source !== frame.contentWindow || !e.data || typeof e.data !== 'object') return; const what = e.data.cityStreetsPart || e.data.cityStreets;
   if (what === 'end') partEnded(); else if (what === 'next') goOn(); });
 
 // ---- the beginning ---------------------------------------------------------------------------------------------------------------------------
@@ -135,4 +145,4 @@ const jump = Math.floor(+QS.get('step') || 0);
 if (jump >= 1 && jump <= N) { at = jump - 1; save(); writeRecord(readyBefore(jump - 1)); open(jump - 1, QS.get('part') || ''); } else showHome();
 start();
 // for the script that plays the game through and takes its pictures
-window.game = { STEPS, W, READY, open, leave, record: () => { try { return localStorage.getItem(RECORD); } catch (e) { return 'cannot be read'; } }, get at() { return at; }, get step() { return playing; }, get ended() { return ended; }, get frame() { return frame; }, get home() { return home; } };
+window.game = { STEPS, W, READY, open, leave, record: () => { try { return localStorage.getItem(RECORD); } catch (e) { return 'cannot be read'; } }, get at() { return at; }, get step() { return playing; }, get ended() { return ended; }, get frame() { return frame; }, get home() { return home; }, get journey() { return pre; } };

@@ -1,0 +1,12 @@
+/* The journey that opens City Streets: the few rules that this page adds to the kit's page. They are the signs of the towns on the world map. */
+.plate.town { display: flex; align-items: center; gap: 7px; padding: 4px 11px 5px 5px; font-size: 16px; background: rgba(255, 250, 240, 0.9); border-width: 2px; box-shadow: 0 3px 0 var(--ui-shade); }
+.plate.town b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ui-ink-soft); color: #fff; font: 800 14px/1 var(--ui-display); }
+.plate.town em { font: 800 13px/1 var(--ui-display); font-style: normal; padding: 3px 7px 4px; border-radius: 999px; background: var(--ui-ink); color: #fff; }
+/* the finished town has a tick as well as the word, so that it is not told by colour alone */
+.plate.town.done { background: #fff; border-width: 3px; font-size: 20px; padding: 6px 12px 7px 7px; }
+.plate.town.done b { background: var(--ui-good); width: 30px; height: 30px; font-size: 17px; }
+.plate.town.done em { background: var(--ui-good); } .plate.town.done em::before { content: "\2713\00a0"; }
+.plate.town.next { background: var(--ui-sun); border-width: 3px; font-size: 22px; padding: 7px 13px 8px 8px; box-shadow: 0 5px 0 var(--ui-ink); }
+.plate.town.next b { background: #d9603a; width: 32px; height: 32px; font-size: 18px; border: 2px solid var(--ui-ink); }
+.plate.you { font-size: 17px; }
+.plate.you::after { content: ""; position: absolute; left: 50%; bottom: -11px; margin-left: -8px; border: 8px solid transparent; border-top-color: var(--ui-ink); border-bottom: 0; }
