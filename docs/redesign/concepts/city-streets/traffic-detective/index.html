@@ -21,6 +21,8 @@
   .card.photo img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: 3px solid var(--ui-ink); border-radius: 10px; background: #c9bda6; }
   .card.photo b { font: 800 21px/1.15 var(--ui-display); }
   .card.photo span { font: 700 17px/1.25 var(--ui-body); }
+  /* repair 1 Dec 2026: the meter and its words wrap as whole pieces, so the words are never split around the meter */
+  .card.photo > span { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; }
   .card.photo.mine { outline: 5px solid var(--ui-sun-deep); outline-offset: 2px; }
   .card.photo .mbar i { width: 10px; height: 17px; }
   /* The five pins in the band. Each has its own outline and picture. */

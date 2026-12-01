@@ -172,7 +172,6 @@ if (S === 1) {   // The noticeboard shows only cars: five people wait in front o
   for (const dz of [-0.27, 0.27]) { B(g, -25.9, -2.25 + dz, 0.7, 0.15, 1.06, 0.15, '#6a7892'); B(g, -25.55, -2.25 + dz, 0.16, 0.17, 1.14, 0.17, SKIN[3]); }
   glowMarks(place(g, -19.5, -2.6, 2.8, 2.4, 0.02)); traffic(g, [-14.3, -9.5, ...row(9.6, 4.75, 12)], [...row(-34.4, 4.75, 8), ...row(9.8, 4.75, 12)]); haze(g, -16, 40, -2.6);
   fig(g, -20, 0.16, -7.6, { ...person(1), turn: 0.5 }); fig(g, -12.5, 0.16, -7.4, { ...person(4), turn: -0.6, bag: '#e9ad1c' }); fig(g, -15, 0.16, 7.3, { ...person(2), turn: 2.6 });
-  label(s, 'Counting cable', [-17, 1.5, -5.6]);
 } else if (S === 3) {   // The walk to school: at a child's height on the kerb. The button is the thing to click; the figure across the road is red and standing
   s = district([8, 9]); const g = s.g; Object.assign(s, { eye: [9.8, 1.2, 10.6], at: [3.2, 4.6, -10], fov: 54 }); shade(s, 2, -8, 30);
   const child = fig(g, 5.2, 0.16, 5.9, { ...FAMILY[0], pack: '#ffd257', turn: 1.15, arms: ['down', 'fwd'] }), parent = fig(g, 4.2, 0.16, 6.5, { ...FAMILY[1], turn: 0.75, head: 0.5 });
@@ -190,7 +189,7 @@ if (S === 1) {   // The noticeboard shows only cars: five people wait in front o
   B(g, -11.6, -8.3, 5.2, 0.14, 0.16, 2.5, '#bfe6f5', { tex: 'pane', op: 0.5 }); for (const dx of [-2.6, 2.6]) B(g, -11.6 + dx, -8.3, 0.16, 0.16, 0.16, 2.7, '#3a4a6a'); B(g, -11.6, -7.6, 5.6, 1.9, 2.8, 0.16, '#2e9b5a');
   B(g, -14.6, -6, 0.16, 0.16, 0.16, 3, '#3a4a6a'); sign(g, -14.6, 3.0, -5.9, 1.3, 0.9, (k, W, H) => { rr(k, 0, 0, W, H, 12, '#16a3a3'); text(k, 'Bus stop', W / 2, H * 0.64, H * 0.38, '#ffffff', 'center'); }, { px: 120 }); B(g, -14.6, -5.96, 1.4, 0.08, 2.5, 1, '#16a3a3');
   for (let i = 0; i < 4; i++) fig(g, -13.2 + i * 1.15, 0.16, -6.6, { ...person(i + 7), turn: 0.25 - i * 0.1, sad: true, arms: i === 1 ? ['up', 'down'] : ['down', 'down'], bag: i === 3 ? '#8a5fc2' : undefined });
-  label(s, '20 people on the bus', [-21.5, 4.25, -1.2], 'on'); label(s, '4 people left behind', [-11.4, 2.75, -6.6]); label(s, 'Counting cable', [-17, 0.75, 1.4]);
+  label(s, '20 people on the bus', [-21.5, 4.25, -1.2], 'on'); label(s, '4 people left behind', [-11.4, 2.75, -6.6]);
 } else if (S === 5) {   // Pinning: three photographs of the nurse's journey with their clocks, and the four pins. The second photograph and the pin for a home far from a stop are chosen
   s = district([8, 15]); const g = s.g; Object.assign(s, { eye: [-23.2, 2.1, 19.5], at: [-23.2, 3.05, 10.6], fov: 44 }); shade(s, -22, 6, 26);
   board(g, 'cars', ['queue', 'crossing']); traffic(g, [...row(-8.2, -4.75, 11)], [...row(0.4, -4.75, 13)]); haze(g, -52, -6, -2.6);

@@ -164,7 +164,7 @@ export function makeHall() {
   for (const k of [-1, 1]) blk(g, -2.5 + k * 5.4, -7.1, 0.5, 0.3, 6.95, 0.14, '#fff3c4', { shadow: false, mat: lampMat });
   // rows is [first row, second row]; a tile is { icons, mark } with mark 't' (passed), 'x' (not passed) or '?' (not tested yet), and now: true for the test being set up
   s.board = (rows, labels) => bd.draw((x, w, h) => { x.fillStyle = '#3a475f'; x.fillRect(0, 0, w, h); x.textBaseline = 'middle';
-    rows.forEach((row, r) => { const y = 14 + r * 216; x.fillStyle = '#fff'; x.font = '800 46px sans-serif'; x.textAlign = 'left'; labels[r].split('\n').forEach((t, i) => x.fillText(t, 22, y + 76 + i * 52));
+    rows.forEach((row, r) => { const y = 14 + r * 216; x.fillStyle = '#fff'; x.font = '800 60px sans-serif'; x.textAlign = 'left'; labels[r].split('\n').forEach((t, i) => x.fillText(t, 18, y + 66 + i * 66));   // (repair 1 Dec 2026: larger words)
       for (let i = 0; i < 8; i++) { const a = 216 + i * 160, tl = row[i]; if (!tl) { if (r === 1) { x.setLineDash([12, 10]); x.strokeStyle = '#6f7c96'; x.lineWidth = 5; x.strokeRect(a + 4, y + 4, 142, 190); x.setLineDash([]); } continue; }
         x.fillStyle = PAPER; x.fillRect(a, y, 150, 198); x.strokeStyle = INK; x.lineWidth = [].concat(tl.icons).length > 1 ? 7 : 9; icons(x, tl.icons, a + 10, y + 8, 130, 112);
         if (tl.mark === '?') { x.fillStyle = '#8f99ab'; x.fillRect(a, y + 128, 150, 70); x.fillStyle = '#fff'; x.font = '900 56px sans-serif'; x.textAlign = 'center'; x.fillText('?', a + 75, y + 166); }
@@ -279,7 +279,7 @@ export function makeHall() {
     if (xb > xh) await tw((xb - xh) / V, (k) => set(lerp(xh, xb, k), 1)); if (me !== run) return stop;
     if (out !== 'none') { snd.brake(out !== 'pass'); await tw(2 * (xs - xb) / V, (k) => set(xb + (xs - xb) * (1 - (1 - k) * (1 - k)), 1 - k)); }
     else { snd.bump(); await tw(0.35, (k) => set(xs - Math.sin(k * Math.PI) * 0.22, 0)); }
-    if (me !== run) return stop; snd.motor(0); res.pos.set(sh.nose - 1.2, 3.7, 0); return stop; };   // seen from in front, the words stand below the shuttle's screen
+    if (me !== run) return stop; snd.motor(0); res.pos.set(sh.nose - 1.2, 3.2, 0); return stop; };   // (repair 1 Dec 2026: the words stand a little lower, so they no longer cover the chart's words or reach the step at the top)   // seen from in front, the words stand below the shuttle's screen
   // the words that stand over the shuttle after a drive
   const res = plate(s, '', [0, 3.6, 0], 'res'); res.hide = true; s.result = (text, ok) => { res.el.textContent = text; res.el.className = `plate res ${ok ? 'ok' : 'no'}`; res.hide = !text; };
   const tag = plate(s, '', [-9, 3.9, 0], 'on'); tag.hide = true; s.tag = (text, nose = sh.nose) => { tag.el.textContent = text || ''; tag.pos.set(nose - 2.3, 3.75, 0); tag.hide = !text; };

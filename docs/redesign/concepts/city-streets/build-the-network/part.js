@@ -44,6 +44,10 @@ const clock = (minute, rung) => R.setClock(clockText(Math.floor(minute)), rung ?
 const names = (on) => { for (const p of R.names) p.hide = !on; }, rail = (on) => { for (const p of Object.values(R.signs)) p.hide = !on; };
 // signs that this file puts on the table: the time at each stop, how late people are, and what people say. tag(key, html, pos, cls) shows one, and tag(key) hides it
 const tags = {}; const tag = (key, html, pos, cls = '') => { let p = tags[key]; if (!p) { const el = document.createElement('i'); p = tags[key] = { el, pos: new THREE.Vector3(), hide: true }; s.plates.push(p); $('plates').append(el); } if (!html) { p.hide = true; return; } p.el.className = `plate ${cls}`; p.el.innerHTML = html; p.pos.set(...pos); p.hide = false; };
+// repair 1 Dec 2026: a worried sentence that would cover a time sign is lifted a little at a time until the time can be read
+const clearOfTimes = async (t) => { for (let n = 0; n < 8 && t && !t.hide; n++) { await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); const a = t.el.getBoundingClientRect();
+  const hit = [...document.querySelectorAll('.plate.time')].some((e) => { if (e.offsetParent === null || getComputedStyle(e).display === 'none') return false; const b = e.getBoundingClientRect(); return b.width && a.left < b.right + 4 && b.left < a.right + 4 && a.top < b.bottom + 4 && b.top < a.bottom + 4; });
+  if (!hit) return; t.pos.y += 0.6; } };
 const clearTags = (kind = '') => { for (const k of Object.keys(tags)) if (k.startsWith(kind)) tags[k].hide = true; };
 const talk = (text, pos) => tag('say:one', text && esc(text), pos, 'talk');
 const taps = (fn) => { for (const p of Object.values(R.pegs)) { p.tap = fn; p.mark.visible = false; } if (!fn) talk(''); };
@@ -103,7 +107,7 @@ async function runMorning(title) { if (S.busy) return; S.busy = true; progress =
 function found(m) { const out = m.people.filter((p) => p.result !== 'onTime'); R.mood(out.length ? -1 : 1);
   const go = btn('Line everyone up', 'sun', () => lineUp(m)), seen = new Set();
   for (const p of m.people) { if (p.result !== 'home' || seen.has(p.home + p.why + p.to)) continue; seen.add(p.home + p.why + p.to); const g = R.pegs[p.id].g.position;
-    tag(`say:${p.id}`, esc(p.why === 'noStopAtHome' ? 'No bus came near our homes.' : `The bus did not stop near ${PLACE_NAMES[p.to]}.`), [g.x, g.y + 3, g.z], 'talk worry'); }
+    tag(`say:${p.id}`, esc(p.why === 'noStopAtHome' ? 'No bus came near our homes.' : `The bus did not stop near ${PLACE_NAMES[p.to]}.`), [g.x, g.y + 3, g.z], 'talk worry'); clearOfTimes(tags[`say:${p.id}`]); }
   ui({ step: 'Who did not get there?', say: [`The bus finished its route at ${clockText(m.ends)}. ${story(m)}`, 'Click a person to hear what happened to them.'], tray: [go] });
   taps((p) => { const r = m.people.find((q) => q.id === p.id); beep(r.result === 'onTime' ? 700 : 330); p.mark.visible = false; clearTags('say:'); talk(spoke(r), [p.g.position.x, p.g.position.y + 3, p.g.position.z]); says([`${cap(p.who)} says: "${spoke(r)}"`]); });
   for (const p of out) R.pegs[p.id].mark.visible = true; }

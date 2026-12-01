@@ -60,6 +60,7 @@ const BUSEND = 88.7; function stepBus(dt) { const E = LANES.E; if (!busV.free &&
 // the lights: which group is green ('EW', 'NS', 'WALK' or null for all red). The four posts of the district show it, and so does a sign over the crossroads
 const SIG = { EW: [0, 1], NS: [2, 3] }; let green = null;
 const turnPlate = plate(s, '', [5, 4.6, -8], 'on turn');   // to the right of the clock tower, clear of the two signs that count the people turnPlate.hide = true;
+// (repair, 1 Dec 2026: in the views of the six places this sign stood at the edge of the picture and was cut, so it is put away while a place is shown and comes back with the board)
 const TURN = { EW: 'Green light: Cross Street', NS: 'Green light: School Street', WALK: 'Green light: people on foot', null: 'Red light for everyone' };
 function setLights(grp) { green = grp; for (const l of Object.values(LANES)) l.green = l.grp === grp; town.signals.forEach((q, i) => q.set(grp && SIG[grp] && SIG[grp].includes(i) ? 'green' : 'red')); turnPlate.el.textContent = TURN[grp]; walkSign(grp === 'WALK'); }
 
@@ -70,7 +71,7 @@ function setLights(grp) { green = grp; for (const l of Object.values(LANES)) l.g
 // ---- the people who wait to cross Cross Street, on the corner beside the zebra crossing -----------------------------------------------------
 const crowd = { list: [], all: [], crossed: 0, n: 0, gone: 0 };
 const slotAt = (i) => [-7.9 + (i % 4) * 1.12, 4.2 + Math.floor(i / 4) * 1.1], BIG = 1.3;   // the people at the crossing are drawn a little larger than life, so that they can be counted from the corner
-const waitPlate = plate(s, '', [-6.2, 5.0, 5.4], 'count'), crossPlate = plate(s, '', [-12, 3.6, -5.6], 'count'); waitPlate.hide = crossPlate.hide = true;
+const waitPlate = plate(s, '', [-6.2, 5.0, 5.4], 'count'), crossPlate = plate(s, '', [-12, 2.6, -5.6], 'count'); waitPlate.hide = crossPlate.hide = true;
 const showCounts = (on) => { waitPlate.hide = crossPlate.hide = !on; };
 function addWaiter(walkIn) { const i = crowd.list.length, [x, z] = slotAt(i), n = crowd.n++, w = { n, arrived: !walkIn, going: false }; w.f = (n % 4 === 1 ? kid : person)(g, walkIn ? -9.2 : x, walkIn ? 9.8 : z, PI, n + 2, { sad: true, head: ((n * 5) % 7 - 3) * 0.2 }); w.f.scale.multiplyScalar(BIG);
   crowd.list.push(w); crowd.all.push(w); if (walkIn) walkers.add(w.f, [[-9.2, 9.8], [-8.6, 7.4], [x, z]], { speed: 2.0, done: () => { w.arrived = true; w.f.rotation.y = PI; } }); }
@@ -86,7 +87,8 @@ function walkSign(go) { walkBoard.paint((k, W, H) => { R(k, 0, 0, W, H, '#1a1f2e
 // ---- the direction board over Cross Street ---------------------------------------------------------------------------------------------------
 // A simple map of the district with a yellow marker on each of the six places. It hangs from a post on the south pavement and faces the bus.
 const PLACE = { shops: 'Shops', school: 'School', hospital: 'Hospital', work: 'Offices', park: 'Park', homes: 'Far homes' };
-const SPOT = { shops: [29, 21], school: [65.5, 31], hospital: [72, 10.6], work: [89, 30], park: [38, 64.5], homes: [70, 64.5] }, BD = { x: -23.6, zc: 3.85, w: 13, h: 9.9, y: 5.2 };
+// (repair, 1 Dec 2026: the board hangs 1.4 higher and the bus camera looks from a little further left, so that the roof on the right no longer covers the Offices marker)
+const SPOT = { shops: [29, 21], school: [65.5, 31], hospital: [72, 10.6], work: [89, 30], park: [38, 64.5], homes: [70, 64.5] }, BD = { x: -23.6, zc: 3.85, w: 13, h: 9.9, y: 6.6 };
 const markDraw = (id, st) => (k) => { const on = st === 'hover'; if (on) R(k, 0, 0, 100, 100, '#fff'); R(k, on ? 5 : 0, on ? 5 : 0, on ? 90 : 100, on ? 90 : 100, INK); R(k, on ? 9 : 5, on ? 9 : 5, on ? 82 : 90, on ? 82 : 90, st === 'seen' ? '#fffdf0' : YEL); k.save(); k.translate(16, 12); k.scale(0.68, 0.68); R(k, -4, -4, 108, 58, '#fffdf0'); PIC[id](k); k.restore();
   T(k, PLACE[id], 50, 77 + (PLACE[id].length > 9 ? 0 : 3), PLACE[id].length > 9 ? 12.5 : 17); if (st === 'seen') { k.save(); k.translate(72, 20); k.rotate(0.3); R(k, -24, -9, 48, 17, INK); T(k, 'Seen', 0, 4.5, 13, '#fff'); k.restore(); } };
 const boardG = group(g, 0, 0, 0); let boardHover = null;
@@ -163,7 +165,7 @@ const visitPlate = plate(s, '', [0, 0, 0], ''); visitPlate.hide = true; let acti
 // ---- the cameras ------------------------------------------------------------------------------------------------------------------------------
 // ride: while it is set, the camera is carried by the bus. Each entry is a place in the bus's own space (ahead, up, side); at may also be a fixed place in the world
 let ride = null, rideFrom = null, rideK = 1, rideSec = 1;
-const RIDE = { board: { eye: [-2.15, 5.6, -1.0], atW: [BD.x, 9.0, 0.9], fov: 50 }, box: { eye: [-2.15, 6.3, -1.6], atRel: [19.6, -1.45, 4.0], fov: 28 }, choose: { eye: [-2.15, 6.3, -1.6], atRel: [19.6, -4.0, 4.0], fov: 36 }, run: { eye: [-2.15, 6.0, -1.6], atRel: [19.75, -1.6, 3.13], fov: 37 }, faces: { eye: [11.4, 5.5, 1.5], at: [3.35, 4.25, 0], fov: 30 }, back: { eye: [12.2, 5.8, 2.0], at: [0, 4.2, -0.5], fov: 40 } };
+const RIDE = { board: { eye: [-2.15, 5.6, -2.0], atW: [BD.x, 10.4, 1.4], fov: 50 }, box: { eye: [-2.15, 6.3, -1.6], atRel: [19.6, -1.45, 4.0], fov: 28 }, choose: { eye: [-2.15, 6.3, -1.6], atRel: [19.6, -4.0, 4.0], fov: 36 }, run: { eye: [-2.15, 6.0, -1.6], atRel: [19.75, -1.6, 3.13], fov: 37 }, faces: { eye: [11.4, 5.5, 1.5], at: [3.35, 4.25, 0], fov: 30 }, back: { eye: [12.2, 5.8, 2.0], at: [0, 4.2, -0.5], fov: 40 } };
 // goes to another camera on the bus; with seconds, it turns there smoothly
 const setRide = (name, sec = 0) => { if (sec && ride) { rideFrom = { eye: [...s.eye], at: [...s.at], fov: s.fov }; rideK = 0; rideSec = sec; } else rideK = 1; ride = name; };
 function rideCam(dt) { if (!ride) return; const r = RIDE[ride], e = fromBus(theBus, ...r.eye); let a = r.atW ? r.atW : r.atRel ? [e[0] + r.atRel[0], e[1] + r.atRel[1], e[2] + r.atRel[2]] : fromBus(theBus, ...r.at), ee = e, f = r.fov;
@@ -204,9 +206,9 @@ let glideTo = null;
 function stepBoard(after) { G.step = 'board'; active = null; ride = 'board'; visitPlate.hide = true; const all = G.seen.size === 6, n = 6 - G.seen.size;
   ui({ step: 'Look around the town', say: all ? ['You have looked at all six places.', 'We are still not moving.'] : after ? [`There ${n === 1 ? 'is one more place' : `are ${n} more places`} to look at.`, 'Click a yellow marker on the map.'] : ['We are not moving. Let us look around while we wait.', 'Click a yellow marker on the map to look at that place.'], tray: [placesRow(), ...(all ? [btn('Next', 'sun', toBox)] : [])] }); mapMesh.paint(mapDraw); }
 async function visit(id) { if (busy) return; busy = true; beep(560, 0.1); const V = VISIT[id]; G.seen.add(id);
-  await cut(() => { ride = null; active = id; lookFrom(s, V.sun ? { ...L, sun: V.sun } : L, V.eye, V.at, V.fov, V.c); if (V.cars) V.cars.show(true);  });
+  await cut(() => { ride = null; active = id; turnPlate.hide = true; lookFrom(s, V.sun ? { ...L, sun: V.sun } : L, V.eye, V.at, V.fov, V.c); if (V.cars) V.cars.show(true);  });
   if (V.sound) V.sound(); else if (id === 'school') chime(); G.step = 'visit'; ui({ step: PLACE[id], say: V.words, tray: [placesRow(), btn('Back to the bus', 'sun', back)] }); busy = false; }
-async function back() { if (busy) return; busy = true; beep(420, 0.1); const V = VISIT[active]; await cut(() => { if (V.cars) V.cars.show(false); stepBoard(true); }); if (G.seen.size === 6) chime(); busy = false; }
+async function back() { if (busy) return; busy = true; beep(420, 0.1); const V = VISIT[active]; await cut(() => { if (V.cars) V.cars.show(false); turnPlate.hide = false; stepBoard(true); }); if (G.seen.size === 6) chime(); busy = false; }
 // 3. Florence offers to help, and the Goal frame is empty. First the queue moves up a little, which brings the bus to the signal box
 async function toBox() { if (busy) return; busy = true; beep(440, 0.12); G.step = 'creep'; ui({ step: 'The queue moves a little', say: ['The lights changed for a moment. We move forward.'] });
   const E = LANES.E; setLights('EW'); E.quota = 2; await cut(() => { boardG.visible = false; box.p.visible = true; ride = 'box'; }); await waits.until(() => !E.quota && busV.v < 0.05 && busV.p > 50); setLights(null); busy = false; stepBox(true); }

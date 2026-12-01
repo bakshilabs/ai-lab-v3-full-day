@@ -191,7 +191,7 @@ function buildNight(s) {
   // what can be tapped, and its sign
   const can = () => S.step === 'gate';
   hitBox(s, g, BX, 1.5, BZ, 6.4, 6, 2.4, can, () => turn('board')); hitBox(s, g, PX, 0, 18, 3.6, 3.4, 7.6, can, () => turn('posts')); hitBox(s, g, SX, 1.5, SZ, 4.6, 5.4, 2.4, can, () => turn('shuttle'));
-  N.plates = { board: plate(s, '', [BX + 3.5, 8.2, BZ], 'tap'), posts: plate(s, '', [PX + 1, 0.4, 24.5], 'tap'), shuttle: plate(s, '', [SX - 5.5, 4.2, SZ], 'tap') };
+  N.plates = { board: plate(s, '', [BX + 3.5, 7.8, BZ], 'tap'), posts: plate(s, '', [PX + 1, 0.4, 24.5], 'tap'), shuttle: plate(s, '', [SX - 2.7, 4.2, SZ], 'tap toleft') }; // (repair 1 Dec 2026: the shuttle sign's words end just left of the sign, so they never cover it)
   for (const [k, p] of Object.entries(N.plates)) { p.el.onclick = () => can() && turn(k); p.hide = true; }
   // show the three settings as they stand
   N.show = (set) => { N.drawBoard(set.board); N.drawSign(set.shuttle); const up = set.posts === 1; N.posts.forEach((p) => { p.position.y = up ? 0 : -0.95; }); N.lanterns.visible = up; N.cars.forEach((c) => { c.visible = !up; }); N.fumes.visible = !up; N.walkers.forEach((p) => { p.visible = false; }); N.buses.forEach((v) => { v.visible = false; });

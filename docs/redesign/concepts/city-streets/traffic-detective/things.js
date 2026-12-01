@@ -106,15 +106,16 @@ const carIcon = (k, x, y, faint, w = 46) => { rr(k, x - w / 2, y - 12, w, 24, 8,
 export function drawPlan(mode, n = 99) { return (k) => { k.fillStyle = '#efe6d0'; k.fillRect(0, 0, PW, PH);
   for (let r = 5; r <= 20 && r < ROWS; r++) for (let c = 2; c < COLS; c++) { const kind = GRID[r][c], col = KIND[kind]; if (!col) continue; k.fillStyle = col; k.fillRect((c - C0) * PXS - 0.5, (r - R0) * PXS - 0.5, PXS + 1, PXS + 1); }
   const P = (x, z) => toPlan(x, z), lab = (s, x, z, px = 40, col = '#5a6072') => { const [a, b] = P(x, z); text(k, s, a, b, px, col, 'center', 700); };
-  lab('Shops', -30, -11.5); lab('Shops', -30, 13.8); lab('School', 15, -22); lab('Park', -15, 38, 44, '#3d7a2c'); lab('Far homes', 30, 47.5); lab('Homes', -30, -26); lab('River', -67, 30, 34, '#3f78a8'); lab('Offices', 54, -14, 36); lab('Garage', 18, 16.5, 36);
-  { const [a, b] = P(-6, -6); rr(k, a - 24, b - 24, 48, 48, 6, '#ffffff', INK, 4); text(k, '8:00', a, b + 8, 19, INK, 'center'); text(k, 'Clock tower', a, b - 34, 30, '#5a6072', 'center', 700); }
+  // repair 1 Dec 2026: the place names are drawn larger so they can be read on the board; Homes sits further right so the bus bubble no longer covers it, River sits inside the left edge, and Far homes sits above the frame
+  lab('Shops', -30, -11.5, 58); lab('Shops', -30, 13.8, 58); lab('School', 15, -22, 58); lab('Park', -15, 38, 60, '#3d7a2c'); lab('Far homes', 30, 44.5, 56); lab('Homes', -21, -24, 58); lab('River', -59, 30, 44, '#3f78a8'); lab('Offices', 54, -14, 52); lab('Garage', 18, 16.5, 54);
+  { const [a, b] = P(-6, -6); rr(k, a - 24, b - 24, 48, 48, 6, '#ffffff', INK, 4); text(k, '8:00', a, b + 8, 19, INK, 'center'); text(k, 'Clock tower', a, b - 34, 36, '#5a6072', 'center', 700); }
   rr(k, 0, 0, PW, 84, 0, '#1f2a44'); text(k, mode === 'cars' ? 'Florence counted the cars' : mode === 'vehicles' ? 'Florence counted the vehicles' : 'Florence counted the people', 36, 60, 54, '#ffffff'); text(k, 'Monday, 8 o\'clock to quarter past', PW - 36, 58, 34, '#ffe14a', 'right', 700);
   const faint = mode === 'people', [qx, qy] = P(-12.5, 0), step = PXS * 5 / 6;
   for (let i = 0; i < 7; i++) for (const dz of [-15, 15]) carIcon(k, qx - i * step, qy + dz, faint);
   if (mode !== 'people') { k.beginPath(); k.arc(...P(-10.8, 0), 44, 0, 7); k.lineWidth = 9; k.strokeStyle = '#c23a4a'; k.stroke(); const [a, b] = P(-36, 9); rr(k, a - 150, b, 300, 84, 16, '#ffffff', '#c23a4a', 7); text(k, '14 cars', a, b + 62, 60, '#b02a3a', 'center'); }
   if (mode === 'vehicles' && n >= 1) { const [a, b] = P(-51, -4.5); rr(k, a - 62, b - 15, 124, 30, 9, '#16a3a3', INK, 4); text(k, '1 bus', a, b - 28, 44, INK, 'center'); } if (mode === 'vehicles' && n >= 2) { const [c, d] = P(-19.5, 18); rr(k, c - 30, d - 15, 60, 30, 7, '#f1ece0', INK, 4); text(k, '1 van', c + 44, d + 14, 44, INK, 'left'); const [e, f] = P(18, 30); rr(k, e - 250, f - 60, 500, 96, 16, '#ffffff', INK, 5); text(k, '16 vehicles in all', e, f + 6, 54, INK, 'center'); }
   if (mode === 'people') { const H = 58;
-    if (n >= 2) { const [tx, ty] = P(-36, -4.5); bubble(k, 40, 100, 430, 196, tx, ty - 10); text(k, 'On the bus: 20', 60, 150, 44); men(k, 62, 164, 20, H); }
+    if (n >= 2) { const [tx, ty] = P(-36, -4.5); bubble(k, 40, 100, 400, 196, tx, ty - 10); text(k, 'On the bus: 20', 60, 150, 44); men(k, 62, 164, 20, H); }
     if (n >= 3) { const [tx, ty] = P(-27, -7.5); text(k, 'Left at the stop: 4', tx + 96, ty - 64, 40); men(k, tx - 6, ty - 62, 4, 50, 2); }
     if (n >= 4) { const [tx, ty] = P(-6, 3.4); men(k, tx - 30, ty - 4, 2, 50, 3); text(k, 'Waiting to cross: 2', tx + 44, ty + 40, 40); }
     if (n >= 1) { const [tx, ty] = P(-30, 2); bubble(k, 40, ty + 28, 430, 196, tx, ty + 14); text(k, 'In the 14 cars: 17', 60, ty + 78, 44); men(k, 62, ty + 92, 17, H, 1); }

@@ -87,7 +87,7 @@ const standing = group(g, 0, 0, 0); standing.visible = false;
 fig(standing, -53.2, 0.25, 4.9, { ...FAMILY[0], k: 1.15, pack: '#ffd257', turn: -1.0, head: -0.4, arms: ['down', 'up'] }); fig(standing, -54.3, 0.25, 4.0, { ...FAMILY[1], k: FAMILY[1].k * 0.95, turn: -1.3, head: 0.4, arms: ['down', 'down'] }); fig(standing, -53.2, 0.25, 22.3, { ...FAMILY[2], k: FAMILY[2].k * 0.95, turn: -2.0, head: 0.3, arms: ['up', 'down'] });
 [[-72, -5.6, -2.2, 3], [-70.5, -6.2, -2.0, 6], [-73.6, -6.0, -2.4, 8], [-71, 5.8, -1.0, 2], [-73, 6.2, -0.9, 5]].forEach(([x, z, t, i]) => (i % 3 === 2 ? kid : person)(g, x, z, t, i, { y: 0.05, arms: ['up', 'up'] }));
 const greenBus = makeBus(g, -79, -1.5, 0, { colour: '#2e9b5a', sign: 'City Streets', riders: [[0, -0.6, 1], [0, 0.6, 3], [1, 0.6, 5], [2, -0.6, 2], [3, 0.6, 4]] });
-const spacePlates = street.map((k, i) => { const p = plate(s, SHORT[k], [0, 1.2, zOf(i)], 'space'); p.hide = true; return p; });
+const spacePlates = street.map((k, i) => { const p = plate(s, SHORT[k], [0, 1.2 + (i % 2) * 1.6, zOf(i)], 'space') /* repair 1 Dec 2026: every second label sits higher so that neighbours never overlap */; p.hide = true; return p; });
 
 // ---- the cameras: on the ride home the bus carries the camera -----------------------------------------------------------------------------------
 let ride = null;
@@ -102,14 +102,14 @@ const say = { street: () => { const parts = KINDS.filter((k) => kind(k)).map((k)
 // 1. the ride home, in three looks: the family's faces, the street from above the deck, and the way ahead to the bridge from behind the family
 function stepRide() { G.step = 'ride'; ride = 'faces'; busV = 1.25; ui({ step: 'The ride home', say: ['Look at Cross Street now. You chose what mattered here, and I helped you do it.', 'It is 6:00 in the evening, and we are riding home to Eco Town.'], tray: [btn('Look at the street', 'sun', lookStreet)] }); }
 async function lookStreet() { if (busy) return; busy = true; beep(520, 0.1); await cut(() => { ride = 'street'; spacePlates.forEach((p) => { p.hide = false; }); G.step = 'street'; ui({ step: 'The street you laid out', say: [say.street(), say.route()], tray: [btn('Next', 'sun', lookSide)] }); }); busy = false; }
-async function lookSide() { if (busy) return; busy = true; beep(520, 0.1); await cut(() => { ride = 'side'; spacePlates.forEach((p) => { p.hide = true; }); G.step = 'side'; const box = el('div', 'recall', `<span>The goal you started with this morning:</span><b>${WORDS[goal]}</b>`); box.prepend(cardPic(goal, 70));
+async function lookSide() { if (busy) return; busy = true; beep(520, 0.1); await cut(() => { ride = 'side'; spacePlates.forEach((p) => { p.hide = true; }); G.step = 'side'; const box = el('div', 'recall', `<span>The goal you started with this morning:</span><b>${WORDS[goal]}</b>`); box.prepend(cardPic(goal, 96));
     ui({ step: 'What you did today', say: [say.shuttle(), say.rush()], tray: [box, btn('Go to the bridge', 'sun', toGoals)] }); }); busy = false; }
 // 2. the child chooses the district's own goals
-const chosenRow = () => { const row = el('div', 'chosen'); for (let n = 0; n < 3; n++) row.append(G.picked[n] ? cardPic(G.picked[n], 92) : el('div', 'slot', 'An empty place')); return row; };
+const chosenRow = () => { const row = el('div', 'chosen'); for (let n = 0; n < 3; n++) row.append(G.picked[n] ? cardPic(G.picked[n], 120) : el('div', 'slot', 'An empty place')); return row; };
 function goalsUi() { const names = chosen().map((id) => WORDS[id]), n = names.length, listed = n > 1 ? `${names.slice(0, -1).join(', ')} and ${names[n - 1]}` : names[0];
   ui({ step: 'Choose the town’s own goals', say: n === 0 ? ['This morning the Goal frame was empty and I waited. Now you know the town.', 'What matters most to you here? Click up to three pictures on the board.'] : n < 3 ? [`You have chosen: ${listed}.`, 'You can choose up to three. Click a chosen picture to take it back.'] : [`You have chosen: ${listed}.`, 'You decide what is best, and I work towards it.'],
     tray: [chosenRow(), ...(n ? [btn(n === 1 ? 'Put this goal on the bridge' : 'Put these goals on the bridge', n === 3 ? 'sun big' : 'sun', openDistrict)] : [])] }); gb.paint(); }
-async function toGoals() { if (busy) return; busy = true; beep(520, 0.1); await cut(() => { ride = null; busV = 0; theBus.position.x = -44; standing.visible = true; lookFrom(s, L, [-62.6, 3.4, 13.5], [-52.2, 4.5, 13.5], 49, [-50, 10]); G.step = 'goals'; goalsUi(); }); busy = false; }
+async function toGoals() { if (busy) return; busy = true; beep(520, 0.1); await cut(() => { ride = null; busV = 0; theBus.position.x = -44; standing.visible = true; lookFrom(s, L, [-62.6, 3.4, 13.5], [-52.2, 5.25, 13.5], 49, [-50, 10]) /* repair 1 Dec 2026: looks a little higher so the board title clears the step pill */; G.step = 'goals'; goalsUi(); }); busy = false; }
 function toggle(id) { if (busy || !id) return; const i = G.picked.indexOf(id), free = G.picked.indexOf(null); if (i >= 0) { G.picked[i] = null; beep(380, 0.1); } else if (free >= 0) { G.picked[free] = id; chime(); } else { beep(300, 0.12); return; } goalsUi(); }
 // 3. the goals go on the bridge, and the district opens
 async function openDistrict() { if (busy || !chosen().length) return; busy = true; G.step = 'open'; writeRecord({ districtGoals: chosen().map((id) => WORDS[id]) }); chime();
