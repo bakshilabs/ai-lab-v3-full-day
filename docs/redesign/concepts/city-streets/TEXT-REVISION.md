@@ -568,3 +568,10 @@ Texts changed per part folder (counting each listed pair once): shuttle-test 39,
 ## Stop line (owner's decision, 1 December 2026)
 
 The owner said: "Then say stop line." In the Shuttle Test, every sentence and the label over the shuttle that said "N metres before the line" or "N metres past the line" now says "before the stop line" or "past the stop line" (`shuttle-test/game.js`, the function `stripes`).
+
+## The bridge sign (1 December 2026)
+
+The play-through after the word changes found one sign that still said "district". It now follows the owner's answer "All", which changed "district" to "town" everywhere.
+
+- Before: "Our goals for the district" and "Our goal for the district" (`opening-and-recap/common.js`).
+- After: "Our goals for the town" and "Our goal for the town".
