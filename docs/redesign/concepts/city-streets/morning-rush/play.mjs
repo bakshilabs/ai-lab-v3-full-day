@@ -17,7 +17,12 @@ const open = async (query) => { const p = await browser.newPage({ viewport: { wi
   await p.addInitScript(() => { try { localStorage.removeItem('citystreets.v1'); } catch (e) { /* no record */ } }); await p.goto(`${URL}?fx=on&${query}`); await p.waitForFunction(() => window.rush && window.rush.step, null, { timeout: 300000 }); return p; };
 const save = async (p, dir, name) => { fs.mkdirSync(path.join(here, dir), { recursive: true }); const file = path.join(here, dir, `${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 84, timeout: 180000 }); console.log(`${dir}/${name}.jpg`, fs.statSync(file).size, 'bytes', await p.evaluate(() => window.rush.step)); };
 
-if (single) { for (const a of args.slice(args.indexOf('--at') + 1).filter((q) => q.includes('::'))) { const [name, query, ms = 5000] = a.split('::'); const p = await open(query); await p.waitForTimeout(+ms); await save(p, 'pictures/check', name); await p.close(); } }
+if (single) { for (const a of args.slice(args.indexOf('--at') + 1).filter((q) => q.includes('::'))) { const [name, query, ms = 5000] = a.split('::'); const p = await open(query); await p.waitForTimeout(+ms); await save(p, 'pictures/check', name);
+  // when a board is on the screen, say whether all of it is inside the picture and whether any button in its list of tries is cut
+  const fit = await p.evaluate(() => { const b = document.querySelector('#ov .board'); if (!b) return null; const v = document.getElementById('view').getBoundingClientRect(), r = b.getBoundingClientRect(), box = b.querySelector('.chips'), c = box && box.getBoundingClientRect();
+    const cut = box ? [...box.querySelectorAll('.trybtn')].filter((q) => { const t = q.getBoundingClientRect(); return t.bottom > c.top + 1 && t.top < c.bottom - 1 && (t.top < c.top - 3 || t.bottom > c.bottom + 1 || t.right > c.right + 1); }).length : 0;
+    return { spareBelow: Math.round(v.bottom - r.bottom - 8), spareSides: Math.round(Math.min(r.left - v.left, v.right - r.right)), buttons: box ? box.querySelectorAll('.trybtn').length : 0, cut, turning: box ? !b.querySelector('.pager').hidden : false }; });
+  if (fit) console.log('   board fit', JSON.stringify(fit), fit.spareBelow < 0 || fit.cut ? 'NOT RIGHT' : 'right'); await p.close(); } }
 else {
   const p = await open(`speed=${speed}`), shot = async (name, ms = 1500) => { await p.waitForTimeout(ms); await save(p, out, `${String(++n).padStart(2, '0')}-${name}`); };
   const press = (words) => p.click(`button:text-is("${words}")`, { force: true }), sign = (words) => p.click(`.plate.tap:has-text("${words}")`, { force: true }), step = (name) => p.waitForFunction((s) => window.rush.step === s, name);
