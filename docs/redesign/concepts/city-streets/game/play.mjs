@@ -138,7 +138,7 @@ try {
   const base = `http://localhost:${PORT}/concepts/city-streets/game/index.html?fx=on&speed=${SPEED}`;
   if (FROM === 1) { await p.goto(base); await p.waitForFunction(() => window.game && window.game.home); await p.waitForTimeout(8000); await shot('0-start-screen'); await p.getByRole('button', { name: 'Start', exact: true }).click();
     now = 'the journey'; await p.waitForFunction(() => window.game.journey, null, { timeout: LONG }); const jf = await (await p.waitForSelector('#hold iframe')).contentFrame(); await jf.waitForSelector('button:text-is("Set off for City Streets")', { timeout: LONG }); await p.waitForTimeout(6000); await shot('0b-the-journey-map');
-    await jf.evaluate(() => [...document.querySelectorAll('button')].find((x) => x.textContent === 'Set off for City Streets').click()); console.log('  the journey has set off'); }
+    await jf.evaluate(() => [...document.querySelectorAll('button')].find((x) => x.textContent === 'Set off for City Streets').click()); console.log('  the journey has set off'); await p.waitForFunction(() => !window.game.journey && window.game.step === 0 && document.querySelectorAll('#hold iframe').length === 1, null, { timeout: LONG }); console.log('  the journey has handed over to part 1,', mins()); }
   else await p.goto(`${base}&step=${FROM}`);
   for (let i = FROM - 1; i < TO; i++) { const S = PLAY[i], tag = `${i + 1}`; now = `step ${tag}, ${S.name}`; console.log(`STEP ${tag}: ${S.name}, ${mins()}`);
     await enter(i); await S.ready(); await p.waitForTimeout(6000); console.log('  the record as the step begins:', await record()); await shot(`${tag}a-${S.name}-start`);
