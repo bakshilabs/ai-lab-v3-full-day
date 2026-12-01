@@ -565,3 +565,6 @@ Further changes made to match:
 The play scripts were changed for the same words, and for nothing else: "Run the morning", "Run the street", "Run the test", "Go to the practice bay", "Back to the test board", "Fix the plate", the word button "reach every neighbourhood", the sign names "Bus stop board" and "Posts" (now "Timetable sign" and "Barriers"), in `build-the-network/play.mjs`, `redesign-the-street/play.mjs`, `shuttle-test/play.mjs`, `morning-rush/play.mjs` and `game/play.mjs`.
 
 Texts changed per part folder (counting each listed pair once): shuttle-test 39, redesign-the-street 8, build-the-network 14, traffic-detective 12, morning-rush 14, opening-and-recap 19, game 8, journey 1.
+## Stop line (owner's decision, 1 December 2026)
+
+The owner said: "Then say stop line." In the Shuttle Test, every sentence and the label over the shuttle that said "N metres before the line" or "N metres past the line" now says "before the stop line" or "past the stop line" (`shuttle-test/game.js`, the function `stripes`).

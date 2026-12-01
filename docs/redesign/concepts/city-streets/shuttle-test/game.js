@@ -52,7 +52,7 @@ const W = {
   mixT: 'Build a mixed test', mixHow: 'Choose one from each row. Only situations that the shuttle has passed can go in a mix.', rowA: 'Weather and light', rowB: 'On the lane', mixGo: 'Set up this test', mixIs: (n) => `Your test is: ${n}.`, mixOld: 'You have run this test before. You can run it again.', mixSet: 'Press the yellow button, and then set it up in the hall.',
   plateT: 'The label', ride: 'Take the first ride', rideT: 'The first ride', riding: 'The windows slide open. The family takes a slow first ride along the test lane, on a clear and dry afternoon.', end: 'That is the end of the Shuttle Test.', replay: 'Play again',
   board: ['Test\nchart', 'Your\ntests'], plateRows: ['Passed', 'Did not pass', 'Not tested'], done: 'Done' };
-const stripes = (n) => `${Math.abs(n)} ${Math.abs(n) === 1 ? 'metre' : 'metres'} ${n < 0 ? 'before' : 'past'} the line`, list = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
+const stripes = (n) => `${Math.abs(n)} ${Math.abs(n) === 1 ? 'metre' : 'metres'} ${n < 0 ? 'before' : 'past'} the stop line`, list = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
 const mixName = (t, w) => `${SIT[t].name} ${w === 'rain' ? 'in rain' : 'in the dark'}`;
 // a test is one of the seven situations, or a mix of one thing on the lane with rain or darkness
 const mk = (id) => { if (SIT[id]) return { id, ...SIT[id], icons: [SIT[id].icon], seen: SEEN[SIT[id].t], mix: false }; const [t, w] = id.split('+'); return { id, name: mixName(t, w), w, t, icons: [SIT[t].icon, SIT[w].icon], seen: SEEN[t], mix: true }; };
