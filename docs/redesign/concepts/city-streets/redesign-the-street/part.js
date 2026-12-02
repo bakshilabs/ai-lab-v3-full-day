@@ -131,8 +131,15 @@ function tick(now) { const R = S.running; let real = Math.min(1, now - (S.last ?
   S.plates.family.hide = S.view !== 'board' || S.phase === 'keep'; S.plates.family.pos.set(S.famG.position.x, 3.6, S.famG.position.z); }
 // the small signs over the number 7 bus that is held up and over the delivery van follow them
 function follow() { const sim = S.sim, hold = (p, obj, y) => { p.hide = !obj || S.view !== 'board'; if (obj) p.pos.set(obj.position.x, y, obj.position.z); };
-  hold(S.plates.bus, sim.heldBus, 4.2); hold(S.plates.van, sim.stoppedVan, 3.6);
+  hold(S.plates.bus, sim.heldBus, 4.2); hold(S.plates.van, sim.stoppedVan, 3.6); clearTop(S.plates.bus); clearTop(S.plates.van);
   S.plates.friend.hide = !S.friendFig; if (S.friendFig) S.plates.friend.pos.set(S.friendFig.position.x, S.friendFig.position.y + 2.9, S.friendFig.position.z); }
+// repair 2 Dec 2026: on a small screen a sign over a vehicle far up the street can reach the pills at the top (the place chip, the step title and the
+// trial label). Then it is moved down just far enough to sit below them, so that its words are never under a pill. Elsewhere it stays where it was.
+function clearTop(p) { const el = p.el; if (p.hide || !el.offsetWidth) { el.style.marginTop = ''; return; }
+  const r = view.getBoundingClientRect(), [ax, ay] = project(p.pos.x, p.pos.y, p.pos.z, r), w = el.offsetWidth, h = el.offsetHeight; let down = 0;
+  for (const q of document.querySelectorAll('.top .chip, .top .step, .top .trial')) { const b = q.getBoundingClientRect(); if (!b.width) continue;
+    if (ax + w / 2 > b.left - 6 && ax - w / 2 < b.right + 6 && ay - h < b.bottom + 6 && ay > b.top - 6) down = Math.max(down, b.bottom + 8 - (ay - h)); }
+  el.style.marginTop = down ? `${Math.ceil(down)}px` : ''; }
 const look = (to, name, sec = 1.6) => { S.view = name; return glide(to, sec); };
 
 // ---- the steps ---------------------------------------------------------------------------------------------------------------------------------

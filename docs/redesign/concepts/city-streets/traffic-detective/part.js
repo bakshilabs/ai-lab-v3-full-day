@@ -219,7 +219,7 @@ const SENTENCE = ['Florence, please count the', ['cars', 'vehicles', 'people'], 
   'You asked me to count the cars. I counted 14, all at the crossroads. The other places have no cars waiting.',
   'You asked me to count the vehicles. 14 cars, 1 bus and 1 van make 16. The bus is one vehicle, the same as one car.',
   'You asked me to count the people. I counted 45. The bus alone carries 20, and the crossing, the stop and the far homes have people too.'];
-const many = (n, w) => `${n} ${UNIT[w][n === 1 ? 0 : 1]}`, totalPlate = plate(s, '', [BX + 0.1, BY + BH - 1.25, BZ - 2.2], 'on big'); totalPlate.hide = true;
+const many = (n, w) => `${n} ${UNIT[w][n === 1 ? 0 : 1]}`, totalPlate = plate(s, '', [BX + 0.1, BY + BH - 1.9, BZ - 1.16], 'on big');   // repair 2 Dec 2026: the total stands right of the crossroads, clear of Offices and of every other place name totalPlate.hide = true;
 // a strip under the plan says what Florence counts at each of the child's five pins. It stands clear of the plan, so it covers nothing
 const stripDraw = (w) => (k, W, H) => { rr(k, 0, 0, W, H, 18, '#ffffff', INK, 8); text(k, `${['Cars', 'Vehicles', 'People'][w]} at your pins:`, 26, H * 0.66, H * 0.36); let x = 470; for (const j of JOURNEYS) if (j.pinned) { k.drawImage(pinCanvas(j.pin, 96), x, (H - 96) / 2, 96, 96); text(k, String(j.pinned[3][w]), x + 108, H * 0.7, H * 0.5); x += 226; } };
 const strip = sign(g, BX + 0.02, BY - 0.42, BZ, BW, 0.56, () => {}, { ry: PI / 2, px: PW / BW, tint: '#e9e5da' }); strip.visible = false;

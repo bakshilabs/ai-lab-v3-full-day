@@ -18,7 +18,7 @@
   .plate.talk.worry { border-style: dashed; background: #fff1e8; } .plate.talk.worry::before { content: "!"; display: inline-block; width: 18px; height: 18px; margin-right: 6px; border-radius: 50%; background: var(--ui-ink); color: #fff; font: 800 14px/18px var(--ui-display); text-align: center; }
   /* the time at which the bus reached a stop. After the bell the sign has a dashed edge and says so */
   .plate.time { padding: 3px 8px 4px; background: #141c2b; color: #ffe58a; border-color: #141c2b; font: 800 17px/1.05 ui-monospace, Menlo, Consolas, monospace; text-align: center; } .plate.time b { display: block; }
-  .plate.time small { display: block; margin-top: 2px; font: 700 11px/1 var(--ui-body); color: #cfe0ff; } .plate.time.late { color: #ffa07a; border: 3px dashed #ffa07a; transform: translate(-22px, -100%); } .plate.time.late small { color: #ffd0bd; }
+  .plate.time small { display: block; margin-top: 3px; padding: 0 2px; font: 700 14px/1.1 var(--ui-body); color: #cfe0ff; }   /* repair 2 Dec 2026: 14px, the smallest size in the page; the sign grows to fit it */ .plate.time.late { color: #ffa07a; border: 3px dashed #ffa07a; transform: translate(-22px, -100%); } .plate.time.late small { color: #ffd0bd; }
   /* one card for each morning, side by side in the band: people in three rows, counted */
   .band { min-height: 232px; } @media (min-width: 1200px) and (min-height: 700px) { .band { height: 232px; } .say { font-size: 20px; } }
   .mcard { display: grid; gap: 2px; width: 432px; padding: 7px 12px 8px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ui-ink); font: 600 14px/1.2 var(--ui-body); }

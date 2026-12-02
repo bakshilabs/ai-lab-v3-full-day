@@ -44,12 +44,21 @@ const clock = (minute, rung) => R.setClock(clockText(Math.floor(minute)), rung ?
 const names = (on) => { for (const p of R.names) p.hide = !on; }, rail = (on) => { for (const p of Object.values(R.signs)) p.hide = !on; };
 // signs that this file puts on the table: the time at each stop, how late people are, and what people say. tag(key, html, pos, cls) shows one, and tag(key) hides it
 const tags = {}; const tag = (key, html, pos, cls = '') => { let p = tags[key]; if (!p) { const el = document.createElement('i'); p = tags[key] = { el, pos: new THREE.Vector3(), hide: true }; s.plates.push(p); $('plates').append(el); } if (!html) { p.hide = true; return; } p.el.className = `plate ${cls}`; p.el.innerHTML = html; p.pos.set(...pos); p.hide = false; };
-// repair 1 Dec 2026: a worried sentence that would cover a time sign is lifted a little at a time until the time can be read
-const clearOfTimes = async (t) => { for (let n = 0; n < 8 && t && !t.hide; n++) { await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); const a = t.el.getBoundingClientRect();
-  const hit = [...document.querySelectorAll('.plate.time')].some((e) => { if (e.offsetParent === null || getComputedStyle(e).display === 'none') return false; const b = e.getBoundingClientRect(); return b.width && a.left < b.right + 4 && b.left < a.right + 4 && a.top < b.bottom + 4 && b.top < a.bottom + 4; });
-  if (!hit) return; t.pos.y += 0.6; } };
+// repair 1 Dec 2026: a worried sentence that would cover a time sign is moved until the time can be read
+// repair 2 Dec 2026: lifting it alone could not always find room, so the sentence now takes the nearest free place on the screen (upwards first) that
+// touches no time sign, no pill at the top and not the wall clock. It is used for the sentences of clicked people too
+const CLOCK_FACE = [[11.75, 0.2, -18.38], [23.25, 5.95, -18.38]];   // two corners of the clock's face, as room.js builds it
+const near = (a, b, m = 4) => b.right > b.left && a.left < b.right + m && b.left < a.right + m && a.top < b.bottom + m && b.top < a.bottom + m, seen = (e) => e.offsetParent !== null && getComputedStyle(e).display !== 'none';
+const clockBox = () => { const r = $('c').getBoundingClientRect(), [x0, y0] = project(...CLOCK_FACE[0], r), [x1, y1] = project(...CLOCK_FACE[1], r); return { left: Math.min(x0, x1), right: Math.max(x0, x1), top: Math.min(y0, y1), bottom: Math.max(y0, y1) }; };
+const SPOTS = []; for (let dy = -200; dy <= 80; dy += 8) for (let dx = -280; dx <= 280; dx += 8) SPOTS.push([dx, dy, Math.abs(dx) + Math.abs(dy) * (dy > 0 ? 1.6 : 1)]); SPOTS.sort((p, q) => p[2] - q[2]);
+const clearOfTimes = async (t, live = () => true) => { if (!t) return; t.el.style.margin = ''; for (let n = 0; n < 2; n++) await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); if (t.hide || !live() || !seen(t.el)) return;
+  t.el.style.margin = ''; const a = t.el.getBoundingClientRect(), V = $('c').getBoundingClientRect();
+  const times = [...document.querySelectorAll('.plate.time')].filter(seen).map((e) => e.getBoundingClientRect()), others = [...[...document.querySelectorAll('.top .chip, .top .step, .top .trial')].map((e) => e.getBoundingClientRect()), clockBox()];
+  for (const [dx, dy] of SPOTS) { const b = { left: a.left + dx, right: a.right + dx, top: a.top + dy, bottom: a.bottom + dy }; if (b.left < V.left + 6 || b.right > V.right - 6 || b.top < V.top + 6 || b.bottom > V.bottom - 6) continue;
+    if (times.some((q) => near(b, q)) || others.some((q) => near(b, q, 3))) continue; if (dx || dy) { t.el.style.marginLeft = `${dx}px`; t.el.style.marginTop = `${dy}px`; } return; } };
 const clearTags = (kind = '') => { for (const k of Object.keys(tags)) if (k.startsWith(kind)) tags[k].hide = true; };
-const talk = (text, pos) => tag('say:one', text && esc(text), pos, 'talk');
+// repair 2 Dec 2026: what a clicked person says gets the same move as a worried sentence, so that no bubble covers a time sign. Each new sentence stops the lift of the one before
+const talk = (text, pos) => { tag('say:one', text && esc(text), pos, 'talk'); const t = tags['say:one'], n = t.seq = (t.seq || 0) + 1; t.el.style.margin = ''; if (text) clearOfTimes(t, () => t.seq === n); };
 const taps = (fn) => { for (const p of Object.values(R.pegs)) { p.tap = fn; p.mark.visible = false; } if (!fn) talk(''); };
 // the thread from a person to the place they need: a row of pale beads in an arc
 const thread = new THREE.Group(); R.g.add(thread);
