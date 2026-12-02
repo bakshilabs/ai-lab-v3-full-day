@@ -2,10 +2,21 @@
 
 Each build carries a version, the commit it was built from and the date. They show at the foot of the game's menu. Feedback should quote them. The version number is in `games/ecotown/package.json`.
 
-## City Streets, the second game (30 November 2026; built, not yet live)
+## City Streets: a journey, clearer words, room for the words, and testing again (2 December 2026)
+
+This release follows the owner's play of City Streets on 1 December 2026.
+
+- **A journey opens the game.** After "Start" the child sees the world map of twelve games and rides a bus from Eco Town to the clock tower of City Streets, which takes about twenty seconds. The scene is in `docs/redesign/concepts/city-streets/journey/` and is written so that later games can reuse it. "Carry on" skips it.
+- **Clearer words.** A Sonnet 5.5 agent revised the words of City Streets at the owner's request. Every change is listed, before and after, in `docs/redesign/concepts/city-streets/TEXT-REVISION.md`. The counting cable is gone from Traffic Detective: Florence simply counts the cars. The Shuttle Test says "stop line".
+- **Room for the words.** Wherever words were cut, covered or too small, the sign, tile, card or bubble was made larger or moved; no word was shortened. The before-and-after pictures are `docs/redesign/concepts/city-streets/text-review/faults-after.jpg` and `faults-after2.jpg`. On a screen 1024 wide, the "Change the street" button in Redesign the Street can now be seen, where before the game could not continue.
+- **Morning Rush lets the child test again.** "Try a different change" on the two Mondays screen and "Try different settings" on the two nights screen may be used as often as the child likes. Earlier tries stay listed and can be shown again, and a repeat run plays at double speed.
+- **Known issues.** The new Morning Rush buttons were checked by a script, not by hand with a mouse. At 1024 wide the Morning Rush board covers the small corner clock. The known issues of 30 November below still stand.
+
+## City Streets, the second game (30 November 2026; live on both sites)
 
 City Streets is the second game on the start page. It is the six playable parts of the redesign joined into one game of seven steps: the district opens, Traffic Detective, Build the Bus Network, Redesign the Street, the Shuttle Test, Morning Rush with the concert, and the district's own goals.
 
+- **Live.** Merged into `main` (pull request 19), deployed to `ecotown-future.deltaops.workers.dev`, and published to `bakshilabs.github.io/ai-lab-v3-full-day` with `ecotown-pages.yml`. Before going live the whole game was played from start to finish in one unbroken run with no errors. On the GitHub version the first part was opened in a browser with no missing files, and the part inside its frame could save its record. The Cloudflare version asks for a join code first, so it was checked only as far as the code page and the start page.
 - **Where it is.** The game is `docs/redesign/concepts/city-streets/game/`, and each part stays in its own folder beside it. `games/ecotown/build.mjs` copies the files that play (31 files) to `eco-town/concepts/city-streets/`, so they use the same kit and the same rules of the site as Eco Town. The start page's card for part 2 opens `eco-town/concepts/city-streets/game/index.html`.
 - **The order of parts on the start page** is now Eco Town, City Streets, drones, robots, the film studio and the power control room. The last four still show "Coming soon". City Streets keeps the id `roads`.
 - **Words.** Every word in the game is a design agent's placeholder, and each screen says so. The words on the start page card were written by Claude as a placeholder.

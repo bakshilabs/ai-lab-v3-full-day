@@ -30,12 +30,12 @@ export const stopOf = (id) => STOPS.find((s) => s.id === id);
 
 // The twelve people of the morning: who they are, where they live and where they must be before the bell. The words are placeholders.
 export const PEOPLE = [
-  { id: 'pupil1', who: 'a pupil', home: 'riverSouth', to: 'school' },
-  { id: 'pupil2', who: 'a pupil', home: 'riverSouth', to: 'school' },
-  { id: 'pupil3', who: 'a pupil', home: 'riverSouth', to: 'school' },
+  { id: 'pupil1', who: 'a school child', home: 'riverSouth', to: 'school' },
+  { id: 'pupil2', who: 'a school child', home: 'riverSouth', to: 'school' },
+  { id: 'pupil3', who: 'a school child', home: 'riverSouth', to: 'school' },
   { id: 'nurse', who: 'the nurse', home: 'riverNorth', to: 'hospital' },
-  { id: 'porter', who: 'a hospital porter', home: 'riverNorth', to: 'hospital' },
-  { id: 'mechanic', who: 'the depot mechanic', home: 'riverNorth', to: 'depot' },
+  { id: 'porter', who: 'a hospital worker', home: 'riverNorth', to: 'hospital' },
+  { id: 'mechanic', who: 'the bus mechanic', home: 'riverNorth', to: 'depot' },
   { id: 'office1', who: 'an office worker', home: 'riverNorth', to: 'offices' },
   { id: 'office2', who: 'an office worker', home: 'riverNorth', to: 'offices' },
   { id: 'office3', who: 'an office worker', home: 'riverSouth', to: 'offices' },
@@ -43,7 +43,7 @@ export const PEOPLE = [
   { id: 'far1', who: 'an office worker', home: 'farHomes', to: 'offices' },
   { id: 'far2', who: 'an office worker', home: 'farHomes', to: 'offices' },
 ];
-export const PLACE_NAMES = { riverNorth: 'the river homes', riverSouth: 'the river homes', farHomes: 'the far homes', school: 'the school', hospital: 'the hospital', depot: 'the depot', offices: 'the offices', shops: 'the shops', park: 'the park' };
+export const PLACE_NAMES = { riverNorth: 'the river homes', riverSouth: 'the river homes', farHomes: 'the far homes', school: 'the school', hospital: 'the hospital', depot: 'the bus garage', offices: 'the offices', shops: 'the shops', park: 'the park' };
 
 // ---- the streets ------------------------------------------------------------------------------------------------------------------------
 const key = (c, r) => c + ',' + r, street = new Set();

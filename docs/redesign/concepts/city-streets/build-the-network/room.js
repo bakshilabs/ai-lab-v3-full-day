@@ -140,8 +140,8 @@ export function buildRoom() {
   B(g, 0, RZ, 33.4, 1.7, -0.1, 0.34, '#96673f'); for (const x of [-16.5, -4.4, 5.2, 16.5]) B(g, x, RZ, 0.3, 1.7, 0.24, 1, '#7c5231');
   const railSpot = (part, i, n) => { const [a, b] = RAIL[part], gap = Math.min(1.08, (b - a - 0.9) / Math.max(1, n)); return [a + 0.75 + gap * i, 0.24, RZ]; };
   const signs = { onTime: plate(s, 'On time', [(RAIL.onTime[0] + RAIL.onTime[1]) / 2, -0.6, RZ + 1], 'rail'), late: plate(s, 'Late', [(RAIL.late[0] + RAIL.late[1]) / 2, -0.6, RZ + 1], 'rail'), home: plate(s, 'Left at home', [(RAIL.home[0] + RAIL.home[1]) / 2, -0.6, RZ + 1], 'rail') };
-  // the names of the places on the model
-  const names = [['River homes', 6.6, 5.4, 2], ['River homes', 5.6, 18.8, 1.9], ['Shops', 5.6, 9, 1.5], ['Clock tower', 12, 10, 3.3], ['School', 15.8, 6.4, 2.3], ['Hospital', 17.5, 2.6, 3.1], ['Offices', 24.2, 8.6, 1.3], ['Park', 10.6, 17.6, 1.2], ['Depot', 16.4, 13.8, 1.5], ['Far homes', 18, 18.5, 2]]
+  // the names of the places on the model (repair 1 Dec 2026: the Clock tower name sits higher and the School name lower, so the two never overlap)
+  const names = [['River homes', 6.6, 5.4, 2], ['River homes', 5.6, 18.8, 1.9], ['Shops', 5.6, 9, 1.5], ['Clock tower', 12, 10, 4.2], ['School', 15.8, 6.4, 1.6], ['Hospital', 17.5, 2.6, 3.1], ['Offices', 24.2, 8.6, 1.3], ['Park', 10.6, 17.6, 1.2], ['Garage', 16.4, 13.8, 1.5], ['Far homes', 18, 18.5, 2]]
     .map(([t, c, r, y]) => plate(s, t, [X(c), BY + y, Z(r)], 'name'));
 
   // the views. The table view shows the whole table with a margin, and the wall clock whole

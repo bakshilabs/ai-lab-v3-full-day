@@ -57,3 +57,14 @@
 /* the signs over the people at the crossing, which count them */
 .plate.count { font-size: 19px; background: #fff; }
 .rc .rh canvas { display: block; position: static; margin: 0; } .rc .rh b { display: block; }
+/* ---- repairs so that every word fits (1 Dec 2026): small words are at least 14px, names may wrap, and the trial note keeps its width ---- */
+.places .pl { font-size: 14px; min-width: 82px; width: auto; }
+.places .pl b { white-space: normal; text-align: center; }
+.clock small { font-size: 14px; }
+.tally .th { font-size: 14px; }
+.live .lv small { font-size: 14px; }
+.slot { font-size: 14px; }
+.top .trial { flex: none; }
+.top .step { white-space: normal; text-align: center; min-width: 0; }
+/* repair 1 Dec 2026: the chosen goal pictures in the band are larger so their words can be read */
+.slot { width: 120px; height: 110px; }

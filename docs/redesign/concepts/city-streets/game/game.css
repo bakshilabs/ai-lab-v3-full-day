@@ -27,3 +27,6 @@ body.home .step small { display: block; margin-top: 5px; font: 700 17px/1 var(--
 .ui-progress .is-done.is-now { background: var(--ui-good); color: #fff; background-image: none; outline: 3px solid var(--ui-sun); outline-offset: 1px; }
 .app.asleep .view { flex: none; width: 4px; height: 4px; }
 @media (max-width: 1100px) { .bar .note { display: none; } }
+/* the journey that is shown before part 1: when it is over, its last picture stays on top of part 1 until part 1 has drawn its own first picture */
+#hold { position: relative; }
+.play iframe.pre-out { position: absolute; inset: 0; height: 100%; z-index: 1; pointer-events: none; }

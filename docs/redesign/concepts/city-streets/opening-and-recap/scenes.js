@@ -131,7 +131,7 @@ function gateway(lit, sign, barrier) { const top = 11.5;
   [-54, -60, -66].forEach((x, i) => { const on = i < lit, lampM = GL(on ? hot('#ffe08a', 2.7) : '#7d8598');
     for (const sd of [-1, 1]) { B(g, x, sd * 5.7, 0.8, 0.8, -1.5, top + 1.5, '#f3e3c6'); B(g, x, sd * 4.9, 0.8, 0.8, top - 0.8, 0.8, '#f3e3c6'); for (let q = 0; q < 7; q++) for (const f of [-1, 1]) blk(g, x + f * 0.42, sd * 5.7, 0.08, 0.42, 1.7 + q * 1.3, 0.5, '#fff', { shadow: false, mat: lampM }); }
     B(g, x, 0, 0.8, 12.2, top, 0.8, '#f3e3c6'); B(g, x, 0, 1.0, 4, top + 0.8, 0.4, TEAL); for (let q = 0; q < 9; q++) for (const f of [-1, 1]) blk(g, x + f * 0.42, -4.8 + q * 1.2, 0.08, 0.55, top + 0.18, 0.45, '#fff', { shadow: false, mat: lampM }); });
-  if (sign) { B(g, -66, 0, 0.5, 12.2, top + 1.5, 4.6, INK); board(g, -66.3, top + 1.75, 0, 11.6, 4.1, -PI / 2, (k, W, H) => { R(k, 0, 0, W, H, YEL); T(k, 'Our goal for the district', 50, 6.6, 5.4); }); sign.forEach((id, i) => card(g, id, -66.34, top + 1.95, -3.4 + i * 3.4, 3.0, -PI / 2)); }
+  if (sign) { B(g, -66, 0, 0.5, 12.2, top + 1.5, 4.6, INK); board(g, -66.3, top + 1.75, 0, 11.6, 4.1, -PI / 2, (k, W, H) => { R(k, 0, 0, W, H, YEL); T(k, 'Our goal for the town', 50, 6.6, 5.4); }); sign.forEach((id, i) => card(g, id, -66.34, top + 1.95, -3.4 + i * 3.4, 3.0, -PI / 2)); }
   if (barrier !== null && barrier !== undefined) { const p = group(g, -67.4, 0.1, -4.4); B(p, 0, 0, 0.6, 0.6, 0, 1.5, '#3a4258'); const arm = group(p, 0, 1.4, 0); for (let q = 0; q < 8; q++) B(arm, 0, 0.7 + q * 1.1, 0.24, 1.1, -0.12, 0.24, q % 2 ? '#fff' : '#e0503a'); if (barrier) arm.rotation.x = -1.35; } }
 
 // ---- the street in the morning and in the evening --------------------------------------------------------------------------------------------

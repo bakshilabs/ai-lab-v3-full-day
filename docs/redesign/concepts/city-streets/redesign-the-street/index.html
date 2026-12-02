@@ -80,6 +80,24 @@
   .over.keep { top: 74px; align-items: end; }
   .over.keep .card { padding: 9px 12px 10px; gap: 5px; } .over.keep .res { font-size: 15.5px; } .over.keep .res span { white-space: nowrap; } .over.keep .res + .res { padding-top: 4px; }
   .over.keep .mbar i { width: 6px; height: 14px; } .over.keep .dots i { width: 14px; height: 14px; } .over.keep .card p.gives { font-size: 15.5px; padding: 4px 8px; } .over.keep .card .btn { min-height: 42px; }
+  /* ---- repairs so that every word fits (1 Dec 2026): the band grows when it must, the result sentences have room, small labels are at least 14px ---- */
+  .band { height: auto; min-height: 256px; }
+  #acts { flex-wrap: wrap; }
+  .checks { width: 338px; }
+  .chk em { flex-wrap: wrap; row-gap: 3px; }
+  .chk:first-child em > span:not(.dots) { flex-basis: 100%; }
+  .sw6 { width: 54px; font-size: 14px; } .tok.strip { grid-template-columns: 54px auto; } .strips { grid-template-columns: repeat(3, 168px); }
+  .mini i, .snap .mini i, .over.keep .mini i { width: 46px; height: 24px; font-size: 14px; }
+  .over.keep .card { padding-left: 10px; padding-right: 10px; } .over.keep .mini { gap: 1px; }
+  .over.keep .res span { white-space: normal; }
+  .mini i { flex: none; } .over.keep .mini { flex-wrap: wrap; }
+  /* while the cards to keep are shown the band holds only Florence's words, so it gives the cards the room */
+  body:has(.over.keep:not(:empty)) .band { min-height: 190px; }
+  /* on a narrower window the count and the checks go on their own row under Florence's words, so that her words and the buttons keep their room */
+  @media (max-width: 1180px) {
+    .right:has(.counts) { grid-template-columns: minmax(0, 1fr); }
+    .right:has(.counts) .tray { grid-column: 1; grid-row: auto; justify-content: flex-start; }
+  }
 </style>
 </head>
 <body>

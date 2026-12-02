@@ -16,15 +16,15 @@ const GOALWORD = ['cars go fastest', 'the most people get through', 'the air sta
 const W = {
   label: 'This is a trial part. Its words are placeholders.',
   introT: 'Cross Street', intro: ['A while ago the town asked me for a street where cars go fast. I suggested four car lanes, and this is that street.', 'Your family wants to cross it to meet a friend who is coming on the number 7 bus.'],
-  run: 'Run the street', runT: 'One busy lunchtime', runSay: 'It is lunchtime on Cross Street. Each small figure is one person who got through.',
-  waiting: 'Your family is waiting to cross. Another waiting lamp lights each time they have to wait longer.', atOnce: 'The street is calm, so your family can cross at once.', crossing: 'The traffic has stopped, and your family is crossing.',
+  run: 'Start the street', runT: 'One busy lunchtime', runSay: 'It is lunchtime on Cross Street. Each little person is one person who got through.',
+  waiting: 'Your family is waiting to cross. The five lights on the post show how long they wait: another light comes on each time they have to wait longer.', atOnce: 'The street is calm, so your family can cross at once.', crossing: 'The traffic has stopped, and your family is crossing.',
   noPave: 'There is no pavement on this street, so your family has nowhere to walk.',
   resultT: 'What happened', change: 'Change the street', ask: 'Ask Florence', again: 'Ask again', keep: 'Keep a street', what: 'What changed?',
   buildT: 'Build your street', build: ['The street is six spaces wide and there are ten strips, so four strips must stay behind.', 'Click a strip and then a glowing space, or drag it there. Click a strip on the street to take it back.'],
-  clear: 'Clear the street', left: (n) => (n === 1 ? '1 left' : `${n} left`), full: 'All six spaces are full. Run the street to see what happens.',
-  hintStop: 'The bus lane is next to a pavement, so it gets a bus stop.', hintNoStop: 'The bus lane is not next to a pavement, so the bus has nowhere to stop.', hintShade: 'The trees are next to a pavement, so it gets shade and benches.', hintPark: 'Parking gives the delivery van somewhere to stop.',
+  clear: 'Clear the street', left: (n) => (n === 1 ? '1 left' : `${n} left`), full: 'All six spaces are full. Start the street to see what happens.',
+  hintStop: 'The bus lane is next to a pavement, so it gets a bus stop.', hintNoStop: 'The bus lane is not next to a pavement, so the bus has nowhere to stop.', hintShade: 'Trees next to a pavement give shade and benches.', hintPark: 'Parking gives the delivery van somewhere to stop.',
   askT: 'Ask Florence', askSay: ['Choose one goal, and I will arrange the street for exactly that goal.', 'I always keep a pavement along each row of shops, so that people can reach the doors.'],
-  sentence: ['Florence, please arrange the street so that', GOALWORD, '.'], laying: (g) => `I am arranging the street so that ${GOALWORD[g]}.`, space: (i, name) => `Space ${i + 1}: ${name}.`, laid: (g) => [`I arranged the street so that ${GOALWORD[g]}.`, 'Run it to see what happens.'], before: 'The street before',
+  sentence: ['Florence, please arrange the street so that', GOALWORD, '.'], laying: (g) => `I am arranging the street so that ${GOALWORD[g]}.`, space: (i, name) => `Space ${i + 1}: ${name}.`, laid: (g) => [`I arranged the street so that ${GOALWORD[g]}.`, 'Start it to see what happens.'], before: 'The street before',
   keepT: 'Keep a street', keepSay: ['These are the streets you have run. Each one gives something up.', 'Which one do you want to keep for Cross Street?'], keepThis: 'Keep this street',
   crossT: 'Your Cross Street', crossSay: ['You kept this street. Where should people cross it?', 'Click one of the three glowing places.'], here: 'Cross here?',
   colourSay: (stop) => [`Choose a colour for the crossing lights${stop ? ' and the bus shelter' : ''}.`, 'Then finish the street.'], finish: 'Finish the street',
@@ -33,7 +33,7 @@ const W = {
   kept: { first: 'the first street', mine: 'your own street', cars: 'the street that Florence arranged so that cars go fastest', people: 'the street that Florence arranged so that the most people get through', air: 'the street that Florence arranged so that the air stays cleanest' },
   check: { people: 'People who got through', crossing: 'Crossing the street', pollution: 'Pollution', speed: 'Coming by car' },
 };
-const lampWords = (r) => (r.lamps === null ? 'No pavement to walk on.' : r.lamps === 0 ? 'Your family crossed at once.' : `Your family waited for ${r.lamps} ${r.lamps === 1 ? 'lamp' : 'lamps'}.`);
+const lampWords = (r) => (r.lamps === null ? 'No pavement to walk on.' : r.lamps === 0 ? 'Your family crossed at once.' : `Your family waited. ${r.lamps} of the 5 waiting lights came on.`);
 const speedWords = (r) => (r.cars ? `${r.speed >= 4 ? 'Cars went fast' : r.speed >= 2 ? 'Cars went slowly' : 'Cars crawled'}: ${r.speed} of 5.` : 'Nobody could come by car.');
 // what a street gives up, in one plain sentence about people. It is made from the same marks as the checks
 function givesUp(r) { const k = marks(r), hard = [], soft = [];
@@ -49,8 +49,8 @@ function tell(key, r, prev) { const most = MODE.map(([m, t]) => [r.people[m], t.
   if (r.busStuck) notes.push('The number 7 bus crept along among the cars.');
   if (!r.walking) notes.push('With no pavement, nobody could walk.');
   if (r.lamps >= 4) notes.push('Your family waited a long time to cross.');
-  if (r.van === 'cars') notes.push(r.blocked ? 'With no parking, the delivery van stopped in a car lane and held up the cars.' : 'With no parking, the delivery van stopped in a car lane.');
-  if (r.van === 'bus') notes.push('With no parking, the delivery van stopped in the bus lane and held up the bus.');
+  if (r.van === 'cars') notes.push(r.blocked ? 'With no parking, the delivery van stopped in a car lane and slowed the cars.' : 'With no parking, the delivery van stopped in a car lane.');
+  if (r.van === 'bus') notes.push('With no parking, the delivery van stopped in the bus lane and slowed the bus.');
   if (r.bus >= 0 && !r.busStop) notes.push('The bus lane had no pavement beside it, so the bus could not stop.');
   if (!r.cars && !r.busStuck) notes.push('Nobody could come by car, so people who must drive stayed away.');
   out.push(...notes.slice(0, prev ? 1 : 2)); if (prev) out.push(W.what); return [out.join(' ')]; }
@@ -74,7 +74,7 @@ function countsBox() { const el = document.createElement('div'); el.className = 
     el.querySelector('.tot').innerHTML = `<b>${total}</b><span>${total === 1 ? 'person' : 'people'} got through</span>${mark ? markHtml(mark) : ''}`; } }; }
 // the other three checks. While the street runs only the evidence is shown; the words and the marks come at the end
 function checksBox() { const el = document.createElement('div'); el.className = 'checks';
-  return { el, set(v, r) { const k = r ? marks(r) : null; el.innerHTML = `<div class="chk"><b>${W.check.crossing}</b><em>${dots(v.lamps, `${v.lamps} of 5 waiting lamps`)}${r ? `<span>${esc(lampWords(r))}</span>` : ''}</em>${k ? markHtml(k.crossing) : ''}</div>`
+  return { el, set(v, r) { const k = r ? marks(r) : null; el.innerHTML = `<div class="chk"><b>${W.check.crossing}</b><em>${dots(v.lamps, `${v.lamps} of 5 waiting lights`)}${r ? `<span>${esc(lampWords(r))}</span>` : ''}</em>${k ? markHtml(k.crossing) : ''}</div>`
     + `<div class="chk"><b>${W.check.pollution}</b><em>${meter(v.pollution, `${v.pollution} of 10`)}${r ? `<span>${v.pollution} of 10</span>` : ''}</em>${k ? markHtml(k.pollution) : ''}</div>`
     + `<div class="chk"><b>${W.check.speed}</b><em>${r ? `${r.cars ? meter(r.speed, speedWords(r), 5) : ''}<span>${esc(speedWords(r))}</span>` : '…'}</em>${k ? markHtml(k.speed) : ''}</div>`; } }; }
 const col = (...els) => { const d = document.createElement('div'); d.className = 'col'; d.append(...els); return d; };
@@ -131,8 +131,15 @@ function tick(now) { const R = S.running; let real = Math.min(1, now - (S.last ?
   S.plates.family.hide = S.view !== 'board' || S.phase === 'keep'; S.plates.family.pos.set(S.famG.position.x, 3.6, S.famG.position.z); }
 // the small signs over the number 7 bus that is held up and over the delivery van follow them
 function follow() { const sim = S.sim, hold = (p, obj, y) => { p.hide = !obj || S.view !== 'board'; if (obj) p.pos.set(obj.position.x, y, obj.position.z); };
-  hold(S.plates.bus, sim.heldBus, 4.2); hold(S.plates.van, sim.stoppedVan, 3.6);
+  hold(S.plates.bus, sim.heldBus, 4.2); hold(S.plates.van, sim.stoppedVan, 3.6); clearTop(S.plates.bus); clearTop(S.plates.van);
   S.plates.friend.hide = !S.friendFig; if (S.friendFig) S.plates.friend.pos.set(S.friendFig.position.x, S.friendFig.position.y + 2.9, S.friendFig.position.z); }
+// repair 2 Dec 2026: on a small screen a sign over a vehicle far up the street can reach the pills at the top (the place chip, the step title and the
+// trial label). Then it is moved down just far enough to sit below them, so that its words are never under a pill. Elsewhere it stays where it was.
+function clearTop(p) { const el = p.el; if (p.hide || !el.offsetWidth) { el.style.marginTop = ''; return; }
+  const r = view.getBoundingClientRect(), [ax, ay] = project(p.pos.x, p.pos.y, p.pos.z, r), w = el.offsetWidth, h = el.offsetHeight; let down = 0;
+  for (const q of document.querySelectorAll('.top .chip, .top .step, .top .trial')) { const b = q.getBoundingClientRect(); if (!b.width) continue;
+    if (ax + w / 2 > b.left - 6 && ax - w / 2 < b.right + 6 && ay - h < b.bottom + 6 && ay > b.top - 6) down = Math.max(down, b.bottom + 8 - (ay - h)); }
+  el.style.marginTop = down ? `${Math.ceil(down)}px` : ''; }
 const look = (to, name, sec = 1.6) => { S.view = name; return glide(to, sec); };
 
 // ---- the steps ---------------------------------------------------------------------------------------------------------------------------------
@@ -207,7 +214,7 @@ async function florence() { const me = run, g = S.goal, key = GOALS[g], plan = a
 function toKeep() { stopSim(); S.phase = 'keep'; look(BOARD, 'board'); $('snaps').innerHTML = ''; const list = S.runs.slice(-4), o = $('over'); o.className = 'over keep'; o.style.setProperty('--n', list.length);
   const res = (ev, text, m) => `<div class="res"><span>${ev} ${esc(text)}</span>${markHtml(m)}</div>`;
   o.innerHTML = list.map((q, n) => { const r = q.r, k = marks(r); return `<div class="card"><h3>${esc(W.title[q.key])}</h3>${mini(q.street)}<div class="res big"><span><b>${r.total}</b> people got through</span>${markHtml(k.people)}</div>`
-    + res(dots(r.lamps || 0, ''), r.lamps === null ? 'No pavement.' : r.lamps === 0 ? 'Crossed at once.' : `Waited ${r.lamps} ${r.lamps === 1 ? 'lamp' : 'lamps'}.`, k.crossing) + res(meter(r.pollution, ''), `Pollution: ${r.pollution} of 10.`, k.pollution) + res(r.cars ? meter(r.speed, '', 5) : '', speedWords(r), k.speed) + `<p class="gives">${esc(givesUp(r))}</p><button class="btn sun" data-keep="${n}">${W.keepThis}</button></div>`; }).join('');
+    + res(dots(r.lamps || 0, ''), r.lamps === null ? 'No pavement.' : r.lamps === 0 ? 'Crossed at once.' : `Waited: ${r.lamps} of the 5 waiting lights.`, k.crossing) + res(meter(r.pollution, ''), `Pollution: ${r.pollution} of 10.`, k.pollution) + res(r.cars ? meter(r.speed, '', 5) : '', speedWords(r), k.speed) + `<p class="gives">${esc(givesUp(r))}</p><button class="btn sun" data-keep="${n}">${W.keepThis}</button></div>`; }).join('');
   o.onclick = (e) => { const b = e.target.closest('[data-keep]'); if (b) kept(list[+b.dataset.keep]); }; ui({ step: W.keepT, say: W.keepSay, tray: [], over: null }); own([]); acts(); }
 function kept(q) { S.kept = q; S.design = [...q.street]; save(q.street); $('over').className = 'over'; $('over').innerHTML = ''; S.phase = 'crossing'; S.crossing = false; lay(false); airTo(q.r.better).then(() => freshTown(q.r.better)); chime();
   S.cross3.visible = true; S.crossPlates.forEach((p) => { p.hide = false; }); ui({ step: W.crossT, say: W.crossSay, tray: [], over: null }); own([]); }
@@ -219,7 +226,7 @@ async function finale() { const me = run, r = S.kept.r, xc = S.xc, d = S.design;
   // The low camera stands in the street a little way before the crossing, in a lane on the southern side. The traffic of that side waits beyond the crossing, so the lane is empty there.
   const lane = [3, 4].find((i) => d[i] === 'cars' || d[i] === 'bus') ?? [3, 4].find((i) => d[i] !== 'trees' && d[i] !== 'parking') ?? 3, zc = laneZ(lane), endZ = zc + (zc < 3 ? 3.1 : 1.5), LOW = { eye: [xc - 5.5, 2.2, zc], at: [xc + 1, 1.9, zc - 3], fov: 54 };
   S.famG.position.set(xc - 0.3, 0.25, -8.4); pose('wait', 0); S.sim = startSim(d, { noFriend: true, noWalkers: true, gap: 5.5 }); S.sim.walk = true; S.friendFig = friend(S.sim.g, xc + 0.6, 0.3, 8.3, Math.atan2(-0.8, -0.6));   // the friend waits on the far side, where the camera sees them beside the family and not behind them S.friendHere = true;
-  const how = r.friend === 'arrives' ? 'Your friend got off the number 7 at the bus stop.' : r.friend === 'no stop' ? 'The number 7 had no stop on this street, so your friend walked from the clock tower.' : r.friend === 'stuck' ? 'The number 7 was held up among the cars, so your friend got off early and walked.' : 'No bus can use this street, so your friend walked from the clock tower.';
+  const how = r.friend === 'arrives' ? 'Your friend got off the number 7 at the bus stop.' : r.friend === 'no stop' ? 'The number 7 had no stop on this street, so your friend walked from the clock tower.' : r.friend === 'stuck' ? 'The number 7 was stuck among the cars, so your friend got off early and walked.' : 'No bus can use this street, so your friend walked from the clock tower.';
   ui({ step: W.crossT, say: [how, 'The traffic stops at your crossing, and your family crosses.'], tray: [], over: null }); own([]); await look(LOW, 'end', 1.8); if (me !== run) return; await wait(1.4); if (me !== run) return; chime();
   await walk([xc - 0.4, -2], 2.6); if (me !== run) return; while (S.hold) { await wait(0.2); if (me !== run) return; }   // the script that plays the part may hold the family here for its picture
   look({ eye: LOW.eye, at: [xc + 0.5, 2, 6.2], fov: 46 }, 'end', 2.6); await walk([xc - 0.5, endZ], 2.6); if (me !== run) return; pose('cheer', Math.atan2(-5, zc - endZ)); jingle(); await wait(1.4); if (me !== run) return;   // the traffic goes on waiting, because the family and the friend are still at the crossing

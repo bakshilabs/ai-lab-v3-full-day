@@ -10,7 +10,7 @@ import { buildDistrict, districtLook } from '../district/district.js';
 import { B, blk, group, fig, FAMILY, GL, hot, QS, PI, INK, YEL, PAPER, TEAL, readRecord, writeRecord, tellParent, cut, board, R, O, T, PIC, WORDS, card, pic, person, kid, walkers, car, bus as makeBus, family, fromBus,
   lookFrom, hideAt, waits, el, setLabel } from './common.js';
 
-setPlace({ number: 2, town: 'City Streets', level: 'The district opens' }); setLabel();
+setPlace({ number: 2, town: 'City Streets', level: 'The town opens' }); setLabel();
 const L = districtLook({ better: 0, view: 'street' });
 const s = newScene(62, L), g = s.g; Object.assign(s, { still: true, minAspect: 1.7, bloom: L.bloom });
 const town = buildDistrict(g, { better: 0, hour: 8, minute: 0, stops: false });
@@ -60,6 +60,7 @@ const BUSEND = 88.7; function stepBus(dt) { const E = LANES.E; if (!busV.free &&
 // the lights: which group is green ('EW', 'NS', 'WALK' or null for all red). The four posts of the district show it, and so does a sign over the crossroads
 const SIG = { EW: [0, 1], NS: [2, 3] }; let green = null;
 const turnPlate = plate(s, '', [5, 4.6, -8], 'on turn');   // to the right of the clock tower, clear of the two signs that count the people turnPlate.hide = true;
+// (repair, 1 Dec 2026: in the views of the six places this sign stood at the edge of the picture and was cut, so it is put away while a place is shown and comes back with the board)
 const TURN = { EW: 'Green light: Cross Street', NS: 'Green light: School Street', WALK: 'Green light: people on foot', null: 'Red light for everyone' };
 function setLights(grp) { green = grp; for (const l of Object.values(LANES)) l.green = l.grp === grp; town.signals.forEach((q, i) => q.set(grp && SIG[grp] && SIG[grp].includes(i) ? 'green' : 'red')); turnPlate.el.textContent = TURN[grp]; walkSign(grp === 'WALK'); }
 
@@ -70,7 +71,7 @@ function setLights(grp) { green = grp; for (const l of Object.values(LANES)) l.g
 // ---- the people who wait to cross Cross Street, on the corner beside the zebra crossing -----------------------------------------------------
 const crowd = { list: [], all: [], crossed: 0, n: 0, gone: 0 };
 const slotAt = (i) => [-7.9 + (i % 4) * 1.12, 4.2 + Math.floor(i / 4) * 1.1], BIG = 1.3;   // the people at the crossing are drawn a little larger than life, so that they can be counted from the corner
-const waitPlate = plate(s, '', [-6.2, 5.0, 5.4], 'count'), crossPlate = plate(s, '', [-12, 3.6, -5.6], 'count'); waitPlate.hide = crossPlate.hide = true;
+const waitPlate = plate(s, '', [-6.2, 5.0, 5.4], 'count'), crossPlate = plate(s, '', [-12, 2.6, -5.6], 'count'); waitPlate.hide = crossPlate.hide = true;
 const showCounts = (on) => { waitPlate.hide = crossPlate.hide = !on; };
 function addWaiter(walkIn) { const i = crowd.list.length, [x, z] = slotAt(i), n = crowd.n++, w = { n, arrived: !walkIn, going: false }; w.f = (n % 4 === 1 ? kid : person)(g, walkIn ? -9.2 : x, walkIn ? 9.8 : z, PI, n + 2, { sad: true, head: ((n * 5) % 7 - 3) * 0.2 }); w.f.scale.multiplyScalar(BIG);
   crowd.list.push(w); crowd.all.push(w); if (walkIn) walkers.add(w.f, [[-9.2, 9.8], [-8.6, 7.4], [x, z]], { speed: 2.0, done: () => { w.arrived = true; w.f.rotation.y = PI; } }); }
@@ -85,8 +86,9 @@ function walkSign(go) { walkBoard.paint((k, W, H) => { R(k, 0, 0, W, H, '#1a1f2e
 
 // ---- the direction board over Cross Street ---------------------------------------------------------------------------------------------------
 // A simple map of the district with a yellow marker on each of the six places. It hangs from a post on the south pavement and faces the bus.
-const PLACE = { shops: 'Shops', school: 'School', hospital: 'Hospital', work: 'Work district', park: 'Park', homes: 'Far homes' };
-const SPOT = { shops: [29, 21], school: [65.5, 31], hospital: [72, 10.6], work: [89, 30], park: [38, 64.5], homes: [70, 64.5] }, BD = { x: -23.6, zc: 3.85, w: 13, h: 9.9, y: 5.2 };
+const PLACE = { shops: 'Shops', school: 'School', hospital: 'Hospital', work: 'Offices', park: 'Park', homes: 'Far homes' };
+// (repair, 1 Dec 2026: the board hangs 1.4 higher and the bus camera looks from a little further left, so that the roof on the right no longer covers the Offices marker)
+const SPOT = { shops: [29, 21], school: [65.5, 31], hospital: [72, 10.6], work: [89, 30], park: [38, 64.5], homes: [70, 64.5] }, BD = { x: -23.6, zc: 3.85, w: 13, h: 9.9, y: 6.6 };
 const markDraw = (id, st) => (k) => { const on = st === 'hover'; if (on) R(k, 0, 0, 100, 100, '#fff'); R(k, on ? 5 : 0, on ? 5 : 0, on ? 90 : 100, on ? 90 : 100, INK); R(k, on ? 9 : 5, on ? 9 : 5, on ? 82 : 90, on ? 82 : 90, st === 'seen' ? '#fffdf0' : YEL); k.save(); k.translate(16, 12); k.scale(0.68, 0.68); R(k, -4, -4, 108, 58, '#fffdf0'); PIC[id](k); k.restore();
   T(k, PLACE[id], 50, 77 + (PLACE[id].length > 9 ? 0 : 3), PLACE[id].length > 9 ? 12.5 : 17); if (st === 'seen') { k.save(); k.translate(72, 20); k.rotate(0.3); R(k, -24, -9, 48, 17, INK); T(k, 'Seen', 0, 4.5, 13, '#fff'); k.restore(); } };
 const boardG = group(g, 0, 0, 0); let boardHover = null;
@@ -133,27 +135,27 @@ const VISIT = {};
 { const v = car(g, -29.8, -5.3, 0, 0, { van: '#e8e2d2', c: '#e8e2d2' }); B(v, -2.2, -0.75, 0.9, 0.08, 1.2, 1.2, '#cfc8b6'); B(v, -2.2, 0.75, 0.9, 0.08, 1.2, 1.2, '#cfc8b6'); for (const [a, b, y] of [[-32.6, -6.6, 0.25], [-32.6, -6.6, 0.85], [-33.4, -6.7, 0.25], [-32.9, -7.5, 0.25], [-33.0, -8.3, 0.25], [-32.9, -7.6, 0.85]]) B(g, a, b, 0.7, 0.7, y, 0.6, '#c98a5a');
   const keeper = person(g, -31.6, -6.4, PI, 3, { shirt: '#f4f1e6', arms: ['fwd', 'fwd'], k: 1.2 }); B(keeper, 0, 0.42, 0.5, 0.4, 0.86, 0.4, '#c98a5a'); walkers.add(keeper, [[-31.6, -6.3], [-31.6, -8.5]], { loop: true, speed: 1.2 });
   { const w = person(g, -35.4, -7.4, PI / 2, 4, { sad: true, arms: ['fwd', 'fwd'] }); B(w, 0, 0.85, 0.6, 0.8, 0.25, 0.7, '#3f78b5'); B(w, 0, 0.85, 0.66, 0.5, 0.95, 0.35, '#2f66a8'); kid(g, -36.3, -8.0, PI / 2, 2, { sad: true }); }
-  VISIT.shops = { eye: [-24.5, 2.5, -7.5], at: [-35, 1.7, -7.4], fov: 42, words: ['These are the shops on Cross Street.', 'A van has stopped at the kerb to unload, and its boxes are in the way of the people who walk here.'] }; }
+  VISIT.shops = { eye: [-24.5, 2.5, -7.5], at: [-35, 1.7, -7.4], fov: 42, words: ['These are the shops on Cross Street.', 'A van has stopped to unload. Its boxes are in the way of people who walk here.'] }; }
 // the school: children wait at the gate while cars go past the crossing
 { [[3.9, -22.6, 0], [4.8, -23.6, 1], [3.8, -24.6, 2], [4.9, -25.6, 3], [3.9, -26.6, 0]].forEach(([x, z, i], n) => kid(g, x, z, -PI / 2, i + n, { y: 0.26, k: 1.0, sad: true, head: n % 2 ? 0.7 : -0.5 })); person(g, 5.9, -24.4, -PI / 2, 5, { y: 0.26, k: 1.3, sad: true, head: 0.5, arms: ['up', 'down'] });
   [[14, -17.2, 0.4, 0], [16.5, -16.6, -0.8, 1], [19, -17.4, 2.4, 2]].forEach(([x, z, t, i]) => kid(g, x, z, t, i, { y: 0.26, arms: ['up', 'up'] }));
   const cars = loopCars([[-1.5, -4, -1.5, -60, PI / 2, 4.2, 0], [-1.5, -4, -1.5, -60, PI / 2, 4.2, 2.1]]);
-  VISIT.school = { eye: [-11.25, 5.7, -19], at: [10, 4.5, -25], fov: 46, c: [8, -26], sun: [-55, 62, 6], cars, plate: [16, 11.6, -25], words: ['This is the school.', 'The children are waiting to cross the road, and the cars do not stop.'] }; }
+  VISIT.school = { eye: [-11.25, 5.7, -19], at: [10, 4.5, -25], fov: 46, c: [8, -26], sun: [-55, 62, 6], cars, plate: [16, 11.6, -25], words: ['This is the school.', 'The children want to cross the road, but the cars do not stop.'] }; }
 // the hospital: an ambulance waits in the queue on the only road to it
 const ambLights = [];
 { [-13, -17.7, -27.9, -32.6].forEach((z, i) => car(g, 40.5, z, PI / 2, i + 1)); const a = car(g, 40.5, -22.6, PI / 2, 0, { van: '#f8f9fb', c: '#f8f9fb' }); B(a, -0.5, 0.91, 2.9, 0.04, 1.5, 0.4, '#e0503a'); B(a, -0.5, -0.91, 2.9, 0.04, 1.5, 0.4, '#e0503a');
   for (const sd of [-0.5, 0.5]) ambLights.push(blk(a, 0.3, sd, 0.55, 0.5, 2.4, 0.4, '#2f6fd0', { shadow: false, mat: GL(hot('#4f9bff', 2.6)) }));
   car(g, 43.5, -30, -PI / 2, 5); car(g, 43.5, -35, -PI / 2, 7);
-  VISIT.hospital = { eye: [44.4, 2.9, -13.5], at: [41.0, 5.6, -44], fov: 46, words: ['This is the hospital, up on its rise.', 'An ambulance is waiting in the queue, on the only road that leads there.'], sound: () => { beep(660, 0.3, 'sine', 0.05); setTimeout(() => beep(520, 0.3, 'sine', 0.05), 330); } }; }
+  VISIT.hospital = { eye: [44.4, 2.9, -13.5], at: [41.0, 5.6, -44], fov: 46, words: ['This is the hospital, on a hill.', 'An ambulance is waiting in the queue, on the only road that leads there.'], sound: () => { beep(660, 0.3, 'sine', 0.05); setTimeout(() => beep(520, 0.3, 'sine', 0.05), 330); } }; }
 // the work district: people hurry to the offices past a queue of cars
 { [[32, -4.6, 50, -4.7, 0], [36, -4.4, 52, -4.5, 1], [48, -4.7, 34, -4.6, 2], [40, 4.4, 52, 4.3, 3], [50, 5.6, 41, 5.7, 4]].forEach(([x, z, x2, z2, i]) => walkers.add(person(g, x, z, 0, i + 1, { bag: i % 2 ? '#3a4258' : '#7a5230', sad: i % 2 === 0 }), [[x, z], [x2, z2]], { loop: true, speed: 2.1 + i * 0.12 }));
   for (let i = 0; i < 8; i++) car(g, 24 + i * 4.75, -1.5, 0, i + 2);
-  VISIT.work = { eye: [29.5, 5.2, 8.2], at: [50, 5.0, -9], fov: 50, words: ['This is the work district, with the tallest buildings.', 'Most people come to work here by car, so the street outside the offices is one long queue.'] }; }
+  VISIT.work = { eye: [29.5, 5.2, 8.2], at: [50, 5.0, -9], fov: 50, words: ['These are the offices, with the tallest buildings.', 'Most people come to work here by car, so the street outside the offices is one long queue.'] }; }
 // the park: nobody is in it, and a busy road runs past its gate
 { [[-13.6, 14.6, 0, 1], [-12.4, 14.4, 0.2, 4]].forEach(([x, z, t, i]) => person(g, x, z, t, i, { sad: true, y: 0.12 })); kid(g, -11.3, 14.6, -0.2, 2, { sad: true, y: 0.12 });
   B(g, -9.2, 27, 2.2, 0.6, 0.6, 0.16, '#c98a5a', { tex: 'board' }); for (const a of [-0.8, 0.8]) B(g, -9.2 + a, 27, 0.16, 0.5, 0.16, 0.45, '#2f3a55'); B(g, -15.4, 28.5, 0.7, 0.7, 0.2, 0.7, '#e0503a');
   const cars = loopCars([[-50, 16.5, -2, 16.5, 0, 3.8, 0], [-50, 16.5, -2, 16.5, 0, 3.8, 1.9], [-2, 19.5, -50, 19.5, PI, 4.4, 0.6], [-2, 19.5, -50, 19.5, PI, 4.4, 2.9]]);
-  VISIT.park = { eye: [-4.6, 3.6, 34], at: [-13.2, 2.9, 20], fov: 46, cars, words: ['This is the park, with its pond and its bandstand.', 'Nobody is in it this morning. A busy road runs right past the gate.'] }; }
+  VISIT.park = { eye: [-4.6, 3.6, 34], at: [-13.2, 2.9, 20], fov: 46, cars, words: ['This is the park, with a pond and a music stage.', 'Nobody is in it this morning. A busy road runs right past the gate.'] }; }
 // the far homes: the school is a long walk away, so a family gets into its car
 { const c = car(g, 36, 38.5, 0, 2); c.puff.visible = false; person(g, 34.2, 37.0, 2.6, 4, { arms: ['down', 'fwd'], y: 0.12, sad: true }); const k = kid(g, 37.6, 36.9, 3.4, 1, { y: 0.12, sad: true }); walkers.add(k, [[37.6, 36.9], [38.4, 36.6]], { loop: true, speed: 0.5 });
   B(g, 40.2, 37.4, 0.2, 0.2, 0.1, 3.4, '#2f3a55'); board(g, 40.2, 2.1, 37.28, 3.4, 1.5, PI, (q, W, H) => { R(q, 0, 0, W, H, INK); R(q, 2.5, 2.5, W - 5, H - 5, '#fffdf0'); T(q, 'To the school', 50, 17, 10.5); T(q, '30 minutes on foot', 50, 34, 9); });
@@ -163,7 +165,7 @@ const visitPlate = plate(s, '', [0, 0, 0], ''); visitPlate.hide = true; let acti
 // ---- the cameras ------------------------------------------------------------------------------------------------------------------------------
 // ride: while it is set, the camera is carried by the bus. Each entry is a place in the bus's own space (ahead, up, side); at may also be a fixed place in the world
 let ride = null, rideFrom = null, rideK = 1, rideSec = 1;
-const RIDE = { board: { eye: [-2.15, 5.6, -1.0], atW: [BD.x, 9.0, 0.9], fov: 50 }, box: { eye: [-2.15, 6.3, -1.6], atRel: [19.6, -1.45, 4.0], fov: 28 }, choose: { eye: [-2.15, 6.3, -1.6], atRel: [19.6, -4.0, 4.0], fov: 36 }, run: { eye: [-2.15, 6.0, -1.6], atRel: [19.75, -1.6, 3.13], fov: 37 }, faces: { eye: [11.4, 5.5, 1.5], at: [3.35, 4.25, 0], fov: 30 }, back: { eye: [12.2, 5.8, 2.0], at: [0, 4.2, -0.5], fov: 40 } };
+const RIDE = { board: { eye: [-2.15, 5.6, -2.0], atW: [BD.x, 10.4, 1.4], fov: 50 }, box: { eye: [-2.15, 6.3, -1.6], atRel: [19.6, -1.45, 4.0], fov: 28 }, choose: { eye: [-2.15, 6.3, -1.6], atRel: [19.6, -4.0, 4.0], fov: 36 }, run: { eye: [-2.15, 6.0, -1.6], atRel: [19.75, -1.6, 3.13], fov: 37 }, faces: { eye: [11.4, 5.5, 1.5], at: [3.35, 4.25, 0], fov: 30 }, back: { eye: [12.2, 5.8, 2.0], at: [0, 4.2, -0.5], fov: 40 } };
 // goes to another camera on the bus; with seconds, it turns there smoothly
 const setRide = (name, sec = 0) => { if (sec && ride) { rideFrom = { eye: [...s.eye], at: [...s.at], fov: s.fov }; rideK = 0; rideSec = sec; } else rideK = 1; ride = name; };
 function rideCam(dt) { if (!ride) return; const r = RIDE[ride], e = fromBus(theBus, ...r.eye); let a = r.atW ? r.atW : r.atRel ? [e[0] + r.atRel[0], e[1] + r.atRel[1], e[2] + r.atRel[2]] : fromBus(theBus, ...r.at), ee = e, f = r.fov;
@@ -194,7 +196,7 @@ function showCards(choose) { const o = $('over'); o.innerHTML = resultCards(choo
 // ---- the steps ------------------------------------------------------------------------------------------------------------------------------
 // 1. the view from the bridge
 function stepBridge() { G.step = 'bridge'; resetStreet('arrive'); clearCrowd(); camBridge(); family(theBus, { heads: [0.55, 0.2, -0.5], arms: [['down', 'down'], ['up', 'up'], ['down', 'up']] }); boardG.visible = false; box.p.visible = false;
-  ui({ step: 'The view from the bridge', say: ['Welcome to City Streets. This is the first bus into the new district.', 'It is 8:00 on Monday morning, and Cross Street is full of cars.'], tray: [btn('Drive into the district', 'sun big', drive)] }); }
+  ui({ step: 'The view from the bridge', say: ['Welcome to City Streets. This is the first bus into the new town.', 'It is 8:00 on Monday morning, and Cross Street is full of cars.'], tray: [btn('Drive into the town', 'sun big', drive)] }); }
 // the bus rolls off the bridge and stops at the back of the queue; the camera comes down onto the top deck behind the family
 async function drive() { if (busy) return; busy = true; beep(440, 0.12); ui({ step: 'The view from the bridge', say: ['Here we go.'] }); busV.hold = false; LANES.E.spawning = true; boardG.visible = true; mapMesh.paint(mapDraw);
   const a = { eye: [...s.eye], at: [...s.at], fov: s.fov }; let k = 0; glideTo = (dt) => { k = Math.min(1, k + dt / 5.5); const e = k * k * (3 - 2 * k), r = RIDE.board, be = fromBus(theBus, ...r.eye); s.eye = a.eye.map((v, i) => v + (be[i] - v) * e); s.at = a.at.map((v, i) => v + (r.atW[i] - v) * e); s.fov = a.fov + (r.fov - a.fov) * e; };
@@ -202,16 +204,16 @@ async function drive() { if (busy) return; busy = true; beep(440, 0.12); ui({ st
 let glideTo = null;
 // 2. the bus is stuck, so the child looks around
 function stepBoard(after) { G.step = 'board'; active = null; ride = 'board'; visitPlate.hide = true; const all = G.seen.size === 6, n = 6 - G.seen.size;
-  ui({ step: 'Look around the district', say: all ? ['You have looked at all six places.', 'We are still not moving.'] : after ? [`There ${n === 1 ? 'is one more place' : `are ${n} more places`} to look at.`, 'Click a yellow marker on the board.'] : ['We are not moving. Let us look around while we wait.', 'Click a yellow marker on the board to look at that place.'], tray: [placesRow(), ...(all ? [btn('Next', 'sun', toBox)] : [])] }); mapMesh.paint(mapDraw); }
+  ui({ step: 'Look around the town', say: all ? ['You have looked at all six places.', 'We are still not moving.'] : after ? [`There ${n === 1 ? 'is one more place' : `are ${n} more places`} to look at.`, 'Click a yellow marker on the map.'] : ['We are not moving. Let us look around while we wait.', 'Click a yellow marker on the map to look at that place.'], tray: [placesRow(), ...(all ? [btn('Next', 'sun', toBox)] : [])] }); mapMesh.paint(mapDraw); }
 async function visit(id) { if (busy) return; busy = true; beep(560, 0.1); const V = VISIT[id]; G.seen.add(id);
-  await cut(() => { ride = null; active = id; lookFrom(s, V.sun ? { ...L, sun: V.sun } : L, V.eye, V.at, V.fov, V.c); if (V.cars) V.cars.show(true);  });
+  await cut(() => { ride = null; active = id; turnPlate.hide = true; lookFrom(s, V.sun ? { ...L, sun: V.sun } : L, V.eye, V.at, V.fov, V.c); if (V.cars) V.cars.show(true);  });
   if (V.sound) V.sound(); else if (id === 'school') chime(); G.step = 'visit'; ui({ step: PLACE[id], say: V.words, tray: [placesRow(), btn('Back to the bus', 'sun', back)] }); busy = false; }
-async function back() { if (busy) return; busy = true; beep(420, 0.1); const V = VISIT[active]; await cut(() => { if (V.cars) V.cars.show(false); stepBoard(true); }); if (G.seen.size === 6) chime(); busy = false; }
+async function back() { if (busy) return; busy = true; beep(420, 0.1); const V = VISIT[active]; await cut(() => { if (V.cars) V.cars.show(false); turnPlate.hide = false; stepBoard(true); }); if (G.seen.size === 6) chime(); busy = false; }
 // 3. Florence offers to help, and the Goal frame is empty. First the queue moves up a little, which brings the bus to the signal box
-async function toBox() { if (busy) return; busy = true; beep(440, 0.12); G.step = 'creep'; ui({ step: 'The queue moves a little', say: ['The lights have changed for a moment. We are moving up.'] });
+async function toBox() { if (busy) return; busy = true; beep(440, 0.12); G.step = 'creep'; ui({ step: 'The queue moves a little', say: ['The lights changed for a moment. We move forward.'] });
   const E = LANES.E; setLights('EW'); E.quota = 2; await cut(() => { boardG.visible = false; box.p.visible = true; ride = 'box'; }); await waits.until(() => !E.quota && busV.v < 0.05 && busV.p > 50); setLights(null); busy = false; stepBox(true); }
 function stepBox(first) { G.step = 'box'; ride = 'box'; turnPlate.hide = true; showCounts(false); box.p.visible = true; box.set(null); box.ask(false); box.lamp('red'); family(theBus, { heads: [-0.7, -0.6, -0.9], arms: [['down', 'down'], ['down', 'up'], ['down', 'down']], sad: [true, false, true] });
-  ui({ step: first ? 'Florence offers to help' : 'It is 8:00 again', say: first ? ['I can change the traffic lights at the crossroads. What should I aim for?', 'The Goal frame is empty, so I am waiting. Click a goal card to put it in the frame.'] : ['It is 8:00 again, and the street is just as it was.', 'Give me a different goal. Click a goal card.'], tray: G.tried.length ? [tally()] : [] }); }
+  ui({ step: first ? 'Florence offers to help' : 'It is 8:00 again', say: first ? ['I can change the traffic lights at the crossroads. What is my goal?', 'The Goal frame is empty, so I am waiting. Click a goal card to put it in the frame.'] : ['It is 8:00 again, and the street is just as it was.', 'Give me a different goal. Click a goal card.'], tray: G.tried.length ? [tally()] : [] }); }
 function pickCard(id) { if (busy) return; beep(620, 0.1); box.set(id); box.ask(false);
   if (G.step === 'choose') ui({ step: 'Which goal should Florence start with?', say: [`You have chosen: ${WORDS[id]}.`, 'You can change it now, and you can change it later.'], tray: [btn('Start with this goal', 'sun', finish)], over: null });
   else ui({ step: 'Give Florence a goal', say: [`My goal is: ${WORDS[id]}.`, 'Press “Try it”, and I will run the lights from 8:00 to 8:05.'], tray: [...(G.tried.length ? [tally()] : []), btn('Try it', 'sun big', () => runGoal(id))] }); }
@@ -239,9 +241,9 @@ async function runGoal(goal) { if (busy) return; busy = true; chime(); if (!G.tr
 async function again() { if (busy) return; busy = true; beep(420, 0.1); await cut(() => { glideTo = null; resetStreet('junction'); clearCrowd(); town.setClock(8, 0); stepBox(false); }); busy = false; }
 // 6. Florence asks which goal is right for everyone, and the child chooses the goal she starts with: from the three result cards, or from the rack beside the frame
 async function toChoose() { if (busy) return; busy = true; beep(440, 0.12); await cut(() => { glideTo = null; resetStreet('junction'); clearCrowd(); town.setClock(8, 0); G.step = 'choose'; ride = 'choose'; showCounts(false); box.p.visible = true; box.set(null); box.ask(true); box.lamp('red'); family(theBus, { heads: [-0.9, 0.5, -0.6], arms: [['down', 'down'], ['down', 'up'], ['down', 'down']] });
-    ui({ step: 'Which goal should Florence start with?', say: ['I did what you asked each time, and each goal made a different street. Which goal is right for the whole district?', 'Choose the goal I should start with. You can change it later.'], tray: [] }); showCards(true); }); busy = false; }
+    ui({ step: 'Which goal should Florence start with?', say: ['I did what you asked each time, and each goal made a different street. Which goal is right for the whole town?', 'Choose the goal I should start with. You can change it later.'], tray: [] }); showCards(true); }); busy = false; }
 async function finish() { if (busy || !box.id) return; busy = true; G.goal = box.id; writeRecord({ goal: G.goal }); jingle(); G.step = 'end'; box.lamp('amber'); ride = 'box'; tellParent('end', 'opening');
-  ui({ step: 'Find out what people need', say: [`I will start with your goal: ${WORDS[G.goal]}.`, 'Now let us find out what the people of the district need.'], tray: [btn('Go on to Traffic Detective', 'sun', () => { tellParent('next', 'opening'); if (window.parent === window) ui({ step: 'The end of the opening', say: ['This is the end of the opening. The next part of City Streets is Traffic Detective.'], tray: [btn('Play again', '', () => location.reload())] }); }), btn('Play again', '', () => location.reload())] }); busy = false; }
+  ui({ step: 'Find out what people need', say: [`I will start with your goal: ${WORDS[G.goal]}.`, 'Now let us find out what the people of the town need.'], tray: [btn('Go on to Traffic Detective', 'sun', () => { tellParent('next', 'opening'); if (window.parent === window) ui({ step: 'The end of the opening', say: ['This is the end of the opening. The next part of City Streets is Traffic Detective.'], tray: [btn('Play again', '', () => location.reload())] }); }), btn('Play again', '', () => location.reload())] }); busy = false; }
 
 // ---- every picture ------------------------------------------------------------------------------------------------------------------------------
 let lastT = 0, blink = 0;

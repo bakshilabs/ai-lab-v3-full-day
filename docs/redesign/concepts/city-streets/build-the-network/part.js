@@ -9,7 +9,7 @@ import { buildRoom, SHIRT, BY } from './room.js';
 import { STOPS, PLACE_NAMES, FLORENCE, LEAVES, BELL, PER_STOP, morning, clockText } from './model.js';
 import { showStreet } from './street.js';
 
-setPlace({ number: 2, town: 'City Streets', level: 'Build the Bus Network', label: 'This is a trial part. Its words are placeholders.' });
+setPlace({ number: 2, town: 'City Streets', level: 'Plan the Bus Route', label: 'This is a trial part. Its words are placeholders.' });
 
 // ---- the record that the parts of City Streets pass on. This part writes only `route` -----------------------------------------------------
 const KEY = 'citystreets.v1';
@@ -19,8 +19,8 @@ const writeRoute = (m) => { try { const r = readRecord(); r.route = { stops: m.s
 // ---- the words (placeholders) -------------------------------------------------------------------------------------------------------------
 const SENTENCE = ['Florence, please suggest a bus route that', ['gets people there fast', 'goes past every home'], '.'];
 const ROUTES = ['fast', 'everyHome'];
-const SAID = ['This route is fast. Every stop on it is used, and the bus stays off the long road. That is what you asked for. Run the morning to see who it serves.',
-  'This route has a stop beside every group of homes. That is what you asked for. Run the morning to see who gets there before the bell.'];
+const SAID = ['This route is fast. Every stop on it is used, and the bus stays off the long road. That is what you asked for. Start the morning to see who it helps.',
+  'This route has a stop beside every group of homes. That is what you asked for. Start the morning to see who gets there before the bell.'];
 const COLOURS = [['Red', '#e5412f'], ['Blue', '#2f7fd6'], ['Green', '#1f9d57'], ['Orange', '#f08a1c']], NAMES = ['The River Line', 'The Clock Tower Line', 'The Morning Line'];
 const cap = (t) => t[0].toUpperCase() + t.slice(1), n2w = ['Nobody', 'One person', 'Two people', 'Three people', 'Four people', 'Five people', 'Six people', 'Seven people', 'Eight people', 'Nine people', 'Ten people', 'Eleven people', 'Twelve people'];
 const was = (n) => (n < 2 ? 'was' : 'were');
@@ -44,8 +44,21 @@ const clock = (minute, rung) => R.setClock(clockText(Math.floor(minute)), rung ?
 const names = (on) => { for (const p of R.names) p.hide = !on; }, rail = (on) => { for (const p of Object.values(R.signs)) p.hide = !on; };
 // signs that this file puts on the table: the time at each stop, how late people are, and what people say. tag(key, html, pos, cls) shows one, and tag(key) hides it
 const tags = {}; const tag = (key, html, pos, cls = '') => { let p = tags[key]; if (!p) { const el = document.createElement('i'); p = tags[key] = { el, pos: new THREE.Vector3(), hide: true }; s.plates.push(p); $('plates').append(el); } if (!html) { p.hide = true; return; } p.el.className = `plate ${cls}`; p.el.innerHTML = html; p.pos.set(...pos); p.hide = false; };
+// repair 1 Dec 2026: a worried sentence that would cover a time sign is moved until the time can be read
+// repair 2 Dec 2026: lifting it alone could not always find room, so the sentence now takes the nearest free place on the screen (upwards first) that
+// touches no time sign, no pill at the top and not the wall clock. It is used for the sentences of clicked people too
+const CLOCK_FACE = [[11.75, 0.2, -18.38], [23.25, 5.95, -18.38]];   // two corners of the clock's face, as room.js builds it
+const near = (a, b, m = 4) => b.right > b.left && a.left < b.right + m && b.left < a.right + m && a.top < b.bottom + m && b.top < a.bottom + m, seen = (e) => e.offsetParent !== null && getComputedStyle(e).display !== 'none';
+const clockBox = () => { const r = $('c').getBoundingClientRect(), [x0, y0] = project(...CLOCK_FACE[0], r), [x1, y1] = project(...CLOCK_FACE[1], r); return { left: Math.min(x0, x1), right: Math.max(x0, x1), top: Math.min(y0, y1), bottom: Math.max(y0, y1) }; };
+const SPOTS = []; for (let dy = -200; dy <= 80; dy += 8) for (let dx = -280; dx <= 280; dx += 8) SPOTS.push([dx, dy, Math.abs(dx) + Math.abs(dy) * (dy > 0 ? 1.6 : 1)]); SPOTS.sort((p, q) => p[2] - q[2]);
+const clearOfTimes = async (t, live = () => true) => { if (!t) return; t.el.style.margin = ''; for (let n = 0; n < 2; n++) await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); if (t.hide || !live() || !seen(t.el)) return;
+  t.el.style.margin = ''; const a = t.el.getBoundingClientRect(), V = $('c').getBoundingClientRect();
+  const times = [...document.querySelectorAll('.plate.time')].filter(seen).map((e) => e.getBoundingClientRect()), others = [...[...document.querySelectorAll('.top .chip, .top .step, .top .trial')].map((e) => e.getBoundingClientRect()), clockBox()];
+  for (const [dx, dy] of SPOTS) { const b = { left: a.left + dx, right: a.right + dx, top: a.top + dy, bottom: a.bottom + dy }; if (b.left < V.left + 6 || b.right > V.right - 6 || b.top < V.top + 6 || b.bottom > V.bottom - 6) continue;
+    if (times.some((q) => near(b, q)) || others.some((q) => near(b, q, 3))) continue; if (dx || dy) { t.el.style.marginLeft = `${dx}px`; t.el.style.marginTop = `${dy}px`; } return; } };
 const clearTags = (kind = '') => { for (const k of Object.keys(tags)) if (k.startsWith(kind)) tags[k].hide = true; };
-const talk = (text, pos) => tag('say:one', text && esc(text), pos, 'talk');
+// repair 2 Dec 2026: what a clicked person says gets the same move as a worried sentence, so that no bubble covers a time sign. Each new sentence stops the lift of the one before
+const talk = (text, pos) => { tag('say:one', text && esc(text), pos, 'talk'); const t = tags['say:one'], n = t.seq = (t.seq || 0) + 1; t.el.style.margin = ''; if (text) clearOfTimes(t, () => t.seq === n); };
 const taps = (fn) => { for (const p of Object.values(R.pegs)) { p.tap = fn; p.mark.visible = false; } if (!fn) talk(''); };
 // the thread from a person to the place they need: a row of pale beads in an arc
 const thread = new THREE.Group(); R.g.add(thread);
@@ -71,7 +84,7 @@ function meet() { S.busy = false; names(true); rail(false); clock(LEAVES - 15, f
   for (const p of Object.values(R.pegs)) p.mark.visible = true; }
 
 // ---- step 2: ask Florence for a route ---------------------------------------------------------------------------------------------------------------
-function ask() { taps(null); showThread(null); const go = btn('Run the morning', 'sun big', () => runMorning(S.word === 0 ? 'Florence\'s fast route' : 'Florence\'s route past every home')); go.disabled = S.word === undefined;
+function ask() { taps(null); showThread(null); const go = btn('Start the morning', 'sun big', () => runMorning(S.word === 0 ? 'Florence\'s fast route' : 'Florence\'s route past every home')); go.disabled = S.word === undefined;
   let open = S.word === undefined;   // the word buttons show until a word is chosen; a click on the gap brings them back
   const draw = () => { const [sen, words] = sentenceRow(SENTENCE, [S.word], 0, () => { open = true; draw(); }, (gap, k) => { S.word = k; open = false; beep(600); setPins(FLORENCE[ROUTES[k]]); go.disabled = false; says([SAID[k]]); draw(); }); setTray(open ? [sen, words] : [sen, go]); };
   ui({ step: 'Ask Florence for a route', say: ['The bus leaves the bridge at 08:00. Choose the words, and I will suggest a route.'], tray: [] }); draw(); }
@@ -103,17 +116,17 @@ async function runMorning(title) { if (S.busy) return; S.busy = true; progress =
 function found(m) { const out = m.people.filter((p) => p.result !== 'onTime'); R.mood(out.length ? -1 : 1);
   const go = btn('Line everyone up', 'sun', () => lineUp(m)), seen = new Set();
   for (const p of m.people) { if (p.result !== 'home' || seen.has(p.home + p.why + p.to)) continue; seen.add(p.home + p.why + p.to); const g = R.pegs[p.id].g.position;
-    tag(`say:${p.id}`, esc(p.why === 'noStopAtHome' ? 'No bus came near our homes.' : `The bus did not stop near ${PLACE_NAMES[p.to]}.`), [g.x, g.y + 3, g.z], 'talk worry'); }
+    tag(`say:${p.id}`, esc(p.why === 'noStopAtHome' ? 'No bus came near our homes.' : `The bus did not stop near ${PLACE_NAMES[p.to]}.`), [g.x, g.y + 3, g.z], 'talk worry'); clearOfTimes(tags[`say:${p.id}`]); }
   ui({ step: 'Who did not get there?', say: [`The bus finished its route at ${clockText(m.ends)}. ${story(m)}`, 'Click a person to hear what happened to them.'], tray: [go] });
   taps((p) => { const r = m.people.find((q) => q.id === p.id); beep(r.result === 'onTime' ? 700 : 330); p.mark.visible = false; clearTags('say:'); talk(spoke(r), [p.g.position.x, p.g.position.y + 3, p.g.position.z]); says([`${cap(p.who)} says: "${spoke(r)}"`]); });
   for (const p of out) R.pegs[p.id].mark.visible = true; }
 
 // ---- step 5: the people line up on the rail, and two mornings stand side by side -------------------------------------------------------------------------
-async function lineUp(m) { const me = run; taps(null); clearTags('say:'); clearTags('late:'); R.mood(0); rail(true); ui({ step: 'The morning on the rail', say: ['Everyone is walking to the rail.'], tray: [] }); glide(R.VIEWS.rail, 1.4);
+async function lineUp(m) { const me = run; taps(null); clearTags('say:'); clearTags('late:'); R.mood(0); rail(true); ui({ step: 'Who was on time?', say: ['Everyone is lining up in three groups: On time, Late and Left at home.'], tray: [] }); glide(R.VIEWS.rail, 1.4);
   onRail(m); await wait(1.5); if (me !== run) return; beep(660);
   taps((p) => { const r = S.mornings[S.shown].m.people.find((q) => q.id === p.id); beep(600); talk(spoke(r), [p.g.position.x, p.g.position.y + 3, p.g.position.z]); });
   const n = S.mornings.length; S.shown = n - 1;
-  if (n === 1) { S.held = 0; return settled('The first morning', [report(m), 'The route is yours now. You can move the pins and run the morning again.']); }
+  if (n === 1) { S.held = 0; return settled('The first morning', [report(m), 'The route is yours now. You can move the bus stops and start the morning again.']); }
   ui({ step: 'Which morning would you keep?', say: ['No route gets all twelve people there on time.'], tray: [card(S.held, S.held ? `Morning ${S.held + 1}, the one you kept` : S.mornings[0].title, true), card(n - 1, `Morning ${n}, your new route`, true)] }); $('tray').classList.add('cards'); }
 // the child keeps one of the two mornings. Its people go to the rail and its pins go back on the table
 function choose(i) { const { m, pins } = S.mornings[i]; chime(); S.held = i; if (S.shown !== i) { S.shown = i; talk(''); onRail(m, 0.6); } setPins(pins, false); R.mood(1);
@@ -123,8 +136,8 @@ function settled(step, say) { const first = S.mornings.length === 1, change = bt
 
 // ---- step 6: the route is the child's own ---------------------------------------------------------------------------------------------------------
 function edit() { const me = run; taps(null); rail(false); names(true); R.mood(0); glide(R.VIEWS.table, 1.2); sendHome(0.7); clock(LEAVES - 15, false); setPins(S.mornings[S.held].pins, false);
-  const go = btn('Run the morning', 'sun big', () => runMorning()), back = btn('Put Florence\'s pins back', '', () => { beep(400); setPins(S.mornings[0].pins); tell(null); });
-  const tell = (o) => { const n = S.pins.size; go.disabled = n === 0; says(['Click a yellow place to plant a pin. Click a pin to pull it out. Every stop makes the ride longer for everyone on the bus.',
+  const go = btn('Start the morning', 'sun big', () => runMorning()), back = btn('Put Florence\'s stops back', '', () => { beep(400); setPins(S.mornings[0].pins); tell(null); });
+  const tell = (o) => { const n = S.pins.size; go.disabled = n === 0; says(['Click a yellow place to put a bus stop there. Click a bus stop to take it away. Every stop makes the ride longer for everyone on the bus.',
     o ? (o.pinned ? `The ${o.name} stop is on the route. Its footpath goes to ${[...new Set(o.serves.map((id) => PLACE_NAMES[id]))].join(' and ')}.` : `The ${o.name} stop is off the route.`) : `Your route has ${n} ${n === 1 ? 'stop' : 'stops'}.`]); };
   ui({ step: 'Make the route your own', say: [], tray: [back, go] }); tell(null);
   R.edit.tap = (o) => { if (me !== run || S.busy) return; const on = !S.pins.has(o.id); if (on) S.pins.add(o.id); else S.pins.delete(o.id); beep(on ? 720 : 380, 0.1); R.setPin(o.id, on); R.setRibbon(morning(pinsNow()).path); tell(o); };
@@ -142,10 +155,10 @@ function keepRoute(i) { const { m } = S.mornings[i]; S.kept = m; R.edit.on = fal
 const NEXT = window.parent !== window ? QS.get('next') : null;
 const tellGame = (what) => { if (!NEXT) return; try { window.parent.postMessage({ cityStreetsPart: what, part: 'build-the-network' }, '*'); } catch (e) { /* the game page is not there */ } };
 async function street() { const m = S.kept, name = NAMES[S.name], colour = COLOURS[S.colour];
-  ui({ step: 'Your bus is on its way', say: ['The first bus of the morning has left the depot. Here it comes along Cross Street.'], tray: [] });
+  ui({ step: 'Your bus is on its way', say: ['The first bus of the morning has left the bus garage. Here it comes along Cross Street.'], tray: [] });
   await showStreet({ m, name, colour: colour[1], share: (k) => { streetShare = k; }, hold: () => !!window.part.hold }); jingle();
   const again = btn('Play again', NEXT ? '' : 'sun', () => location.reload()), tray = [again]; if (NEXT) tray.push(btn(NEXT, 'sun', () => tellGame('next')));
-  ui({ step: name, say: [`This is your bus line, ${name}. It calls at ${m.stops.length} ${m.stops.length === 1 ? 'stop' : 'stops'}, and it ${m.servesFarHomes ? 'goes down the long road' : 'does not go'} to the far homes.`, 'When things change in the district, the route will need testing again.'], tray }); tellGame('end'); }
+  ui({ step: name, say: [`This is your bus line, ${name}. It has ${m.stops.length} ${m.stops.length === 1 ? 'stop' : 'stops'}, and it ${m.servesFarHomes ? 'goes down the long road' : 'does not go'} to the far homes.`, 'When things change in the town, the route will need testing again.'], tray }); tellGame('end'); }
 
 // ---- for the script that plays the part through (play.mjs): where things are on the page -----------------------------------------------------------
 window.part = { S, R, get busy() { return S.busy; }, get progress() { return progress; }, get street() { return streetShare; }, record: () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } },
