@@ -53,6 +53,16 @@ Is it acceptable that "No path" takes 11 minutes, or should the line be longer, 
 - Florence's sentences about Taxi 7 are left out after a run with no path, because there is no path for Taxi 7 to leave.
 - In "You sent {n} craft down by hand", the number leaves Taxi 7 out.
 
+## The look and feel upgrade (Part B)
+
+- The level passes `traffic: false` to `buildDistrict`. The district's notes do not yet describe a `traffic` option, so the town is built as before; if the option arrives and should be on in this level, that is a one-word change.
+- The district has no `ambience` sound yet, so the level plays none. It plays the district's `hum` for the emergency drone during a run, `whoosh` when a craft is sent down, `thud` when a handle is dropped, and the kit's beeps.
+- Part B asks for a disturbed place to react (B3.2), for a wrong drop to spring back, for pad lights at the far end, for the drone's shadow to close up on landing and for flags to lift in the closing wave. This level has no place to disturb, no wrong drop, no pads at Old Town, the landing is seen only in the small picture, and the district gives no flags, so those were left out. B4.4 and B5.5 belong to the joined game.
+- Slow motion on a close call lasts 0.8 seconds, during which the run moves at 0.4 of its speed, and a second close call within 2 seconds is not slowed. Each close call therefore adds about half a second to a run, which never brings a wait near 12 seconds, so slow motion was kept. A run with "The whole sky" has no close call.
+- The emergency drone does not brighten when the pointer is over it; its red and white ring brightens instead, because a brighter drone washed out its red crosses.
+- The four moments of wonder are the ones Part B names for Make Way!. The small lights of the dusk sky behind the nurse are 90 points of light above the roofs to the south-west; the sweep starts 12 units out from the Sky Tower so that it does not make a bright spot on the tower; the craft leave the carpet with their trails, but the trails do not visibly curl; the blue light is a soft disc drawn on the roofs under the emergency drone.
+- When a picture fades in, the page starts as plain sky blue, so that nothing flashes white.
+
 ## The play script
 
 - `play.mjs` holds the level's own clock while it clicks a moving craft, because software drawing in the test browser draws only about one picture a second.
