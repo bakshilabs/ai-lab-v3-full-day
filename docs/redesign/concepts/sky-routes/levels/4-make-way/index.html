@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky Routes: Make Way!</title>
+<!-- Step 4 of Sky Routes, built from levels/4-make-way/BRIEF.md on the shared town and the level kit. Every word on the page is a placeholder, word for word from the brief.
+     ?at=path, ?at=result&path=wide&hand=1 and ?tried=none,wide open later steps, and ?speed=N plays faster. All of these are for checking only. -->
+<link rel="stylesheet" href="../../../../ui/tokens.css">
+<link rel="stylesheet" href="../../../level-kit/kit.css">
+<style>
+  /* the owner's rules: the smallest text is 14 pixels, and every button is at least 56 pixels high, at every size */
+  .trial { font-size: 14px !important; } .plate small { font-size: 14px; } .btn { min-height: 56px !important; }
+  .say { font-size: 19px; }
+  /* ---- signs in the picture ---- */
+  .plate { z-index: 2; }
+  .plate.south { transform: translate(-50%, 0); }
+  .plate.ws { display: flex; align-items: center; gap: 5px; padding: 3px 8px 4px 5px; font: 800 14px/1 var(--ui-display); border-width: 2px; box-shadow: 0 3px 0 var(--ui-shade); }
+  .plate.ws svg { width: 20px; height: 16px; flex: none; }
+  .plate.t7 { font-size: 18px; }
+  .plate.width { font-size: 17px; background: #e6f6fc; }
+  /* the large digital clock of the flight's minutes, at the top of the picture */
+  #mins { position: absolute; left: 50%; top: 72px; transform: translateX(-50%); z-index: 3; display: flex; align-items: baseline; gap: 10px; padding: 4px 16px 6px; background: #141a2c; border: 3px solid var(--ui-ink); border-radius: 12px; box-shadow: 0 4px 0 var(--ui-ink); color: #f6efe0; font: 800 20px/1 var(--ui-display); white-space: nowrap; pointer-events: none; }
+  #mins b { color: #ffd23d; font: 800 40px/1 ui-monospace, Menlo, Consolas, monospace; text-shadow: 0 0 10px rgba(255, 200, 60, .7); }
+  #mins[hidden] { display: none; }
+  /* the small picture of the Old Town green */
+  #inset { position: absolute; right: 16px; top: 92px; z-index: 4; width: 320px; height: 180px; border: 3px solid var(--ui-ink); border-radius: 12px; box-shadow: 0 5px 0 var(--ui-shade); background: #2a3a78; pointer-events: none; }
+  #inset[hidden] { display: none; }
+  /* ---- the band of the page ---- */
+  .marks { display: grid; grid-template-columns: repeat(4, auto); gap: 10px; }
+  .marks .btn { padding: 8px 16px; font-size: 19px; }
+  .marks .btn.on { background: var(--ui-sun-deep); transform: translateY(5px); box-shadow: 0 1px 0 var(--ui-ink); outline: 4px solid var(--ui-ink); outline-offset: -1px; }
+  .counts { display: flex; flex-direction: column; gap: 8px; }
+  .count { display: flex; align-items: center; gap: 10px; padding: 6px 14px 7px 8px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 14px; font: 800 20px/1.1 var(--ui-display); white-space: nowrap; }
+  .count svg { width: 38px; height: 32px; flex: none; }
+  /* the result: two rows, each with its picture first, then the sentence, then the mark */
+  .tray.res { flex: 1 1 560px; flex-direction: column; align-items: stretch; gap: 8px; }
+  .rrow { display: grid; grid-template-columns: auto minmax(0, 1fr) 30px; gap: 10px; align-items: center; padding: 6px 10px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 14px; font: 600 16px/1.3 var(--ui-body); }
+  .rrow > b { display: block; font: 800 16px/1.2 var(--ui-display); }
+  .rrow .mark { width: 28px; height: 28px; }
+  .bigmin { display: flex; align-items: baseline; gap: 6px; padding: 3px 10px 4px; background: #141a2c; border: 3px solid var(--ui-ink); border-radius: 10px; color: #f6efe0; font: 800 14px/1 var(--ui-display); }
+  .bigmin b { color: #ffd23d; font: 800 34px/1 ui-monospace, Menlo, Consolas, monospace; }
+  .crafts { display: grid; grid-template-columns: repeat(12, 15px); gap: 2px 3px; }
+  .crafts svg { width: 15px; height: 15px; display: block; }
+  .tried { display: flex; flex-direction: column; gap: 5px; }
+  .tried > b { font: 800 16px/1.15 var(--ui-display); }
+  .tryrow { display: flex; gap: 8px; align-items: flex-start; }
+  .tried .chips { position: relative; flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-content: flex-start; height: 44px; overflow: hidden; padding-left: 2px; }
+  .trybtn, .pg { flex: none; height: 36px; margin: 0 8px 8px 0; padding: 0 12px; white-space: nowrap; background: #fff; border: 3px solid var(--ui-ink); border-radius: 10px; box-shadow: 0 3px 0 var(--ui-ink); font: 800 16px/1 var(--ui-display); color: var(--ui-ink); cursor: pointer; }
+  .trybtn.on { background: var(--ui-sun); box-shadow: inset 0 0 0 2px var(--ui-ink); transform: translateY(2px); cursor: default; }
+  .pager { flex: none; display: flex; } .pager[hidden] { display: none; } .pg { margin-right: 0; margin-left: 6px; background: var(--ui-paper); } .pg:disabled { border-style: dashed; box-shadow: none; transform: translateY(2px); color: var(--ui-ink-soft); cursor: default; }
+  .rbtns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+  @media (max-width: 900px), (max-height: 640px) { .say { font-size: 17px; } .marks .btn { font-size: 17px; padding: 6px 10px; } .rrow { font-size: 15px; } .count { font-size: 17px; } .plate.width { font-size: 15px; } }
+  @media (max-height: 700px) { .band { min-height: 0; padding-top: 8px; padding-bottom: 10px; } .say { font-size: 17px; padding: 9px 16px; } .rrow { padding: 4px 9px; } .bigmin b { font-size: 28px; } }
+</style>
+</head>
+<body>
+<script type="module" src="level.js"></script>
+</body>
+</html>

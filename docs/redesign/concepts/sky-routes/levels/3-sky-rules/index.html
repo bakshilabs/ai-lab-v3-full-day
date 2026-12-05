@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky Routes: Sky Rules</title>
+<!-- Step 3 of Sky Routes, built from levels/3-sky-rules/BRIEF.md on the shared town and the level kit. Every word on the page is a placeholder.
+     index.html?speed=4 plays everything faster, and ?at=result&paint=4.7,10.3&gap=5&heights=2 opens the result of those rules (with ?tried= for
+     earlier tests in the same form, separated by semicolons), for checking only. ?at=end opens the end with those rules. -->
+<link rel="stylesheet" href="../../../../ui/tokens.css">
+<link rel="stylesheet" href="../../../level-kit/kit.css">
+<style>
+  /* ---- the band: Florence's words and the one yellow button on the first row, the rule cards (or the result rows and the list of tests) below ---- */
+  .band { min-height: 0; padding: 8px 14px 10px 6px; }
+  .right { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "say btns" "main main"; gap: 8px 14px; align-items: center; }
+  .say { grid-area: say; max-width: none; font-size: 18px; line-height: 1.3; padding: 9px 16px 10px; }
+  .say:empty { visibility: hidden; min-height: 44px; }
+  body.build .say { min-height: 96px; display: flex; flex-direction: column; justify-content: center; }
+  .tray { display: contents; }
+  .btns { grid-area: btns; display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+  .main { grid-area: main; min-width: 0; }
+  .main:empty { display: none; }
+  .btn { min-height: 56px; }
+  /* the three rule cards side by side, with the button that sends one taxi beside them */
+  .rules { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr) minmax(0, 1.1fr) minmax(150px, 0.62fr); gap: 10px; align-items: stretch; }
+  .rule { display: flex; flex-direction: column; gap: 6px; padding: 7px 10px 9px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 14px; box-shadow: var(--ui-shadow-rest); }
+  .rule h3 { margin: 0; font: 800 18px/1.1 var(--ui-display); }
+  .rule .count { display: flex; align-items: center; gap: 8px; font: 700 17px/1.2 var(--ui-body); }
+  .rule .count svg { width: 30px; height: 30px; flex: none; }
+  .rule .btn { min-height: 56px; padding: 6px 12px; font-size: 18px; }
+  .solo { align-self: stretch; white-space: normal; line-height: 1.15; font-size: 18px; padding: 6px 12px; }
+  /* the slider of the gap: a track with a yellow knob that snaps to three stops, each stop with its picture and words */
+  .slider { position: relative; height: 34px; margin: 0 4px; touch-action: none; cursor: pointer; }
+  .slider .track { position: absolute; left: 16.6%; right: 16.6%; top: 14px; height: 8px; background: var(--ui-paper-dim); border: 2px solid var(--ui-ink); border-radius: 6px; }
+  .slider .tick { position: absolute; top: 9px; width: 4px; height: 18px; margin-left: -2px; background: var(--ui-ink); border-radius: 2px; }
+  .slider .knob { position: absolute; top: 0; width: 34px; height: 34px; margin-left: -17px; background: var(--ui-sun); border: 3px solid var(--ui-ink); border-radius: 50%; box-shadow: 0 3px 0 var(--ui-ink); transition: left .15s; cursor: grab; }
+  .slider.drag .knob { transition: none; cursor: grabbing; }
+  .stops { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .stop { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 56px; padding: 4px 2px 5px; background: #fff; border: 2px solid var(--ui-ink); border-radius: 10px; font: 700 15px/1.1 var(--ui-body); text-align: center; cursor: pointer; }
+  .stop svg { width: 64px; height: 18px; }
+  .stop.on { background: var(--ui-sun); border-width: 3px; }
+  /* the two picture buttons of the heights */
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: 1; }
+  .pick { display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 56px; padding: 5px 6px 7px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 12px; box-shadow: 0 4px 0 var(--ui-ink); font: 700 15px/1.15 var(--ui-body); text-align: center; cursor: pointer; }
+  .pick svg { width: 74px; height: 34px; flex: none; }
+  .pick.on { background: var(--ui-sun); transform: translateY(3px); box-shadow: 0 1px 0 var(--ui-ink); }
+  .stop:focus-visible, .pick:focus-visible, .knob:focus-visible { outline: 4px solid #2a6fdb; outline-offset: 2px; }
+  /* ---- the result: three rows with the picture first, and the list of tests beside them ---- */
+  .resgrid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(250px, 1fr); gap: 10px 14px; align-items: start; }
+  .rows { display: flex; flex-direction: column; gap: 4px; padding: 6px 10px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 14px; }
+  .rrow { display: grid; grid-template-columns: 112px minmax(0, 1fr) 30px; gap: 8px; align-items: center; font: 600 16px/1.25 var(--ui-body); }
+  .rrow + .rrow { border-top: 2px solid var(--ui-paper-dim); padding-top: 4px; }
+  .rrow .pic { display: flex; flex-direction: column; gap: 2px; font: 800 15px/1.1 var(--ui-display); }
+  .rrow .pic span { display: flex; flex-wrap: wrap; gap: 2px; align-items: flex-end; min-height: 26px; }
+  .rrow .pic svg { width: 26px; height: 26px; }
+  .rrow .pic .ic { position: relative; display: inline-block; width: 30px; height: 30px; }
+  .rrow .pic .ic svg { position: absolute; left: 2px; bottom: 0; }
+  .rrow .pic .ic svg.over { width: 18px; height: 12px; left: 6px; bottom: 21px; }
+  .rrow .pic .pinmini { display: inline-grid; place-items: center; width: 22px; height: 22px; border: 2px solid var(--ui-ink); border-radius: 50%; background: #fff; font: 900 14px/1 var(--ui-display); }
+  .rrow .pic .none { width: 26px; height: 22px; border: 2px dashed var(--ui-ink-soft); border-radius: 6px; }
+  .rrow p { margin: 0; } .rrow p + p { margin-top: 2px; }
+  .rrow .mbar i { width: 9px; height: 16px; }
+  .tried { padding: 6px 10px 6px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 14px; }
+  .tried > b { display: block; margin-bottom: 5px; font: 800 16px/1.15 var(--ui-display); }
+  .tryrow { display: flex; gap: 6px; align-items: flex-start; }
+  .tried .chips { position: relative; flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-content: flex-start; height: 38px; overflow: hidden; padding-left: 2px; }
+  @media (min-height: 760px) { .tried .chips { height: 76px; } }
+  .trybtn, .pg { flex: none; height: 30px; margin: 0 8px 8px 0; padding: 0 10px; white-space: nowrap; background: #fff; border: 3px solid var(--ui-ink); border-radius: 10px; box-shadow: 0 3px 0 var(--ui-ink); font: 800 15px/1 var(--ui-display); color: var(--ui-ink); cursor: pointer; }
+  .trybtn.on { background: var(--ui-sun); box-shadow: inset 0 0 0 2px var(--ui-ink); transform: translateY(2px); cursor: default; }
+  .pager { flex: none; display: flex; flex-direction: column; } .pager[hidden] { display: none; } .pg { margin: 0 0 4px; height: 26px; background: var(--ui-paper); } .pg:disabled { border-style: dashed; box-shadow: none; color: var(--ui-ink-soft); cursor: default; }
+  .tried .shown { margin: 2px 0 0; font: 700 15px/1.25 var(--ui-body); }
+  /* ---- signs in the picture ---- */
+  .plate { font-size: 17px; }
+  .plate.area { text-align: center; padding: 4px 10px 5px; }
+  .plate.area em { display: block; margin-top: 3px; font: 700 14px/1.15 var(--ui-body); font-style: normal; white-space: normal; max-width: 190px; }
+  .plate.closed { font-size: 15px; background: #f3e3e5; }
+  .plate.num { padding: 3px 8px 4px; font: 800 15px/1 var(--ui-display); border-width: 2px; box-shadow: 0 2px 0 var(--ui-shade); display: flex; align-items: center; gap: 5px; }
+  .plate.num svg { width: 26px; height: 16px; }
+  .plate.locked { white-space: normal; max-width: 240px; text-align: center; line-height: 1.15; }
+  .plate.speech { white-space: normal; width: max-content; max-width: 230px; font: 700 16px/1.2 var(--ui-body); padding: 6px 10px 7px; border-radius: 14px; }
+  .plate.speech.right { transform: translate(0, -50%); } .plate.speech.left { transform: translate(-100%, -50%); }
+  .plate.pin { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; pointer-events: auto; cursor: pointer; font: 900 24px/1 var(--ui-display); box-shadow: 0 3px 0 var(--ui-ink); }
+  .plate.pin::after { content: ''; position: absolute; inset: -7px; border-radius: 50%; }
+  .plate.pin svg { width: 28px; height: 28px; }
+  .plate.pin.open { outline: 4px solid var(--ui-ink); outline-offset: 2px; }
+  .plate.pinsay { white-space: normal; width: max-content; max-width: 300px; font: 700 16px/1.25 var(--ui-body); transform: translate(-50%, calc(-100% - 54px)); z-index: 3; }
+  .plate.gapw { font-size: 15px; padding: 3px 8px 4px; border-width: 2px; }
+  /* ---- smaller windows ---- */
+  @media (max-width: 1100px) { .rules { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.2fr) minmax(0, 1.1fr) minmax(130px, 0.6fr); gap: 8px; } .say { font-size: 17px; } .rrow { grid-template-columns: 100px minmax(0, 1fr) 28px; font-size: 15px; } }
+  @media (max-width: 900px), (max-height: 640px) { .say { font-size: 16px; } .btn { min-height: 56px; } .band { grid-template-columns: 84px minmax(0, 1fr); } }
+</style>
+</head>
+<body class="build">
+<script type="module" src="level.js"></script>
+</body>
+</html>

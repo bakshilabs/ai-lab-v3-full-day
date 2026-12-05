@@ -1,0 +1,344 @@
+// Landing Pads (step 2 of Sky Routes), built from BRIEF.md in this folder on the shared town and the level kit.
+// The child drags three landing pads on to a model of the town, sends the parcels to each pad, and sees what happened.
+// Every word a child reads is copied from the brief, and all of them are placeholders. Small choices the brief did not make are in QUESTIONS.md.
+import { $, ui, says, setStep, setTray, setPlace, btn, esc, MARK } from '../../../level-kit/shell.js';
+import { THREE, newScene, setScene, start, tw, wait, plate, cam, canvas, view, QS, SPEED, ease, project } from '../../../level-kit/stage.js';
+import * as stage from '../../../level-kit/stage.js';
+import { blk, group, patTex } from '../../../level-kit/blocks.js';
+import { beep, chime, jingle } from '../../../level-kit/sound.js';
+import { buildDistrict, districtLook, applyLook } from '../../district/district.js';
+import { drone, pad, child, LOOKS, flyTo, fleetColour } from '../../district/craft.js';
+import { inPlot, kindAt, groundAt, COLS, ROWS, SQ, POINTS } from '../../district/layout.js';
+import { bell, alert as alertSound, flap, whoosh } from '../../district/sky-sound.js';
+import * as Mo from './model.js';
+
+const PART = '2-landing-pads', KEY = 'skyroutes.v1';
+setPlace({ number: 3, town: 'Sky Routes', level: 'Landing Pads', label: 'This is a first build. Its words are placeholders.' });
+
+// ---- the record ------------------------------------------------------------------------------------------------------------------------------
+const readRec = () => { try { const r = JSON.parse(localStorage.getItem(KEY) || '{}'); return r && typeof r === 'object' && !Array.isArray(r) ? r : {}; } catch (e) { return {}; } };
+let colour = 'orange'; try { const c = readRec().colour; if (typeof c === 'string' && ['orange', 'teal', 'pink', 'purple'].includes(c)) colour = c; } catch (e) { /* the ready-made colour */ }
+const writePads = (p) => { try { const r = readRec(); r.pads = [...p]; localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) { /* the level still plays */ } };
+
+// ---- the counts for the lessons (DIRECTION.md section 8b) ------------------------------------------------------------------------------------
+const counts = { moveOn: 0, decisions: 0, longestWait: 0, firstAction: 0 };
+const S = { step: 'place', pads: [], seqN: 0, tries: [], shown: -1, held: null, sel: null, locked: false, saidFaster: false, clockMin: 0, sentAt: 0 };
+window.sky = { get step() { return S.step; }, record: () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }, counts, spot: (n) => spot(n), get tries() { return S.tries.map((t) => t.sites); } };
+
+// ---- the table: the town as a planning model ----------------------------------------------------------------------------------------------
+const look = districtLook({ time: 12, view: 'high' });
+const s = newScene(108, look); applyLook(s, look, { centre: [-3, -3], half: 108 }); s.still = true;
+const town = buildDistrict(s.g, { hour: 12, minute: 0, people: false, pads: [], colour, stops: true });
+const V = new THREE.Vector3();
+{ // everything outside the plot goes: the land round it, the far hills, the clouds, and the squares of the ground picture outside the oval
+  for (const m of [...town.group.children]) {
+    const p = m.geometry && m.geometry.parameters; if (m.isMesh && p && m.geometry.type === 'BoxGeometry' && (p.width >= 600 || p.depth >= 600)) m.visible = false;
+    if (m.isGroup && Math.hypot(m.position.x, m.position.z) > 200) m.visible = false;
+    if (m.isMesh && p && m.geometry.type === 'PlaneGeometry' && p.width === COLS * SQ && p.height === ROWS * SQ && m.material.map) {
+      const cv = m.material.map.image, x = cv.getContext('2d'), PX = cv.width / COLS; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (!inPlot(c, r)) x.clearRect(c * PX, r * PX, PX, PX); m.material.map.needsUpdate = true; }
+  }
+  for (const c of town.clouds.list) c.p.visible = false;
+  // the plinth: the edge of the model, 0.6 deep, under every square of the plot except the lake
+  const cells = []; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (inPlot(c, r) && kindAt(c, r) !== 'water') cells.push([c, r]);
+  const im = new THREE.InstancedMesh(new THREE.BoxGeometry(SQ, 0.58, SQ), new THREE.MeshLambertMaterial({ color: '#6c9c4c' }), cells.length), mm = new THREE.Matrix4();
+  cells.forEach(([c, r], k) => { mm.makeTranslation((c - 14) * SQ, -0.6 + 0.29, (r - 11) * SQ); im.setMatrixAt(k, mm); }); im.receiveShadow = true; s.g.add(im);
+  // the board of pale wood with its darker rim, an oval round the plot (QUESTIONS.md 1), and the dark blue floor beyond it
+  const rim = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 2, 96), new THREE.MeshLambertMaterial({ color: '#b98a55' })); rim.scale.set(90, 1, 72); rim.position.set(-3, -1.6, 0); rim.receiveShadow = true; s.g.add(rim);
+  const wood = patTex('board').clone(); wood.wrapS = wood.wrapT = THREE.RepeatWrapping; wood.repeat.set(26, 20); wood.needsUpdate = true;
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.2, 96), new THREE.MeshLambertMaterial({ color: '#d9b98a', map: wood })); top.scale.set(88, 1, 70); top.position.set(-3, -0.69, 0); top.receiveShadow = true; s.g.add(top);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.MeshLambertMaterial({ color: '#2b3a5c' })); floor.rotation.x = -Math.PI / 2; floor.position.y = -2.6; floor.receiveShadow = true; s.g.add(floor);
+}
+town.setClock(12, 0);
+
+// ---- the camera: one view for placing and testing (eye, look-at and angle from the brief) ---------------------------------------------------
+// The band under the picture leaves a wide, low window. So that the tray at the front is not cut off, the picture's window is moved down
+// (the eye and the angle stay as the brief gives them), and only in a window too low for that is the angle widened (QUESTIONS.md 2).
+const EYE = [0, 150, 118], AT = [-3, 0, -3];
+function tableView(c, pos = EYE, at = AT, fov = 40, k = 1) {
+  c.clearViewOffset(); c.position.set(...pos); c.up.set(0, 1, 0); c.lookAt(...at); const w = view.clientWidth || 1, h = view.clientHeight || 1; let f = fov, yF = 0;
+  for (let n = 0; n < 60; n++) { c.fov = f; c.updateProjectionMatrix(); c.updateMatrixWorld();
+    yF = V.set(0, -0.6, 77).project(c).y; const yB = Math.max(V.set(-3, 0, -73).project(c).y, V.set(-3, 30, -57).project(c).y);
+    if (k < 1 || yB - Math.min(yF, -0.92) <= 1.9) break; f += 0.5; }
+  const up = Math.max(0, -0.92 - yF) * k; if (up > 0) c.setViewOffset(w, h, 0, up * h / 2, w, h);
+}
+s.camera = (c) => tableView(c);
+const spotOf = (x, y, z) => { const r = canvas.getBoundingClientRect(); return project(x, y, z, r).map(Math.round); };
+
+// ---- the four groups of neighbours, the children and teacher in the playground, the pilot and the ranger ------------------------------------
+const BIG = 3 * 1.16, KID = 3 * 0.86;
+const ADULTS = [{ shirt: '#5aa9e6', legs: '#2b3a55', skin: '#f1c9a0', hair: '#3a2a1c' }, { shirt: '#e5484d', legs: '#3b4a66', skin: '#8a5a3c', hair: '#1f2a44', long: true },
+  { shirt: '#2bb3a3', legs: '#5b5d68', skin: '#c98d5e', hair: '#7a4a22' }, { shirt: '#8a63e6', legs: '#2b3a55', skin: '#f6d7b8', hair: '#b5553a', long: true },
+  { shirt: '#3f8a56', legs: '#3b4a66', skin: '#f1c9a0', hair: '#c9c9cf' }, { shirt: '#2f86d8', legs: '#5b5d68', skin: '#8a5a3c', hair: '#3a2a1c', long: true },
+  { shirt: '#e0a23a', legs: '#2b3a55', skin: '#c98d5e', hair: '#1f2a44' }, { shirt: '#b79ae0', legs: '#3b4a66', skin: '#f6d7b8', hair: '#7a4a22', long: true }];
+const KIDS = ['#f0509b', '#19b5a5', '#ff8a2a', '#5aa9e6', '#8a63e6', '#e5484d', '#3f8a56', '#2f86d8'];
+const kidLook = (i) => ({ k: KID, shirt: KIDS[i % 8], legs: ['#2b3a55', '#3b4a66', '#5b5d68'][i % 3], skin: ['#f1c9a0', '#c98d5e', '#8a5a3c', '#f6d7b8'][i % 4], hair: ['#3a2a1c', '#7a4a22', '#1f2a44', '#b5553a'][(i * 3) % 4], long: i % 3 === 1 });
+// each group: two grown-ups and a child, side by side, facing the camera. `off` moves a group a little so that no figure stands on a pad (QUESTIONS.md 4)
+const OFF = { hill: [0, 0], west: [-2.5, 1], lake: [-1.5, 0], old: [-4.5, 1.5] };
+const groups = {};
+Mo.HOODS.forEach((h, n) => {
+  const [hx, , hz] = h.at, [ox, oz] = OFF[h.id], cx = hx + ox, cz = hz + oz, figs = [];
+  [[-3.5, 0, ADULTS[2 * n]], [0, 1.2, kidLook(n + 2)], [3.5, 0, ADULTS[2 * n + 1]]].forEach(([dx, dz, lk]) => {
+    const x = cx + dx, z = cz + dz; figs.push(child(s.g, { k: BIG, ...lk }, { at: [x, groundAt(x, z), z], heading: 0 })); });
+  const y = Math.max(...figs.map((f) => f.group.position.y)), sign = plate(s, '', [cx, y + 7.4, cz], 'nb');
+  groups[h.id] = { h, figs, sign, x: cx, z: cz, y, pose: 'down', look: [ADULTS[2 * n], kidLook(n + 2), ADULTS[2 * n + 1]] };
+});
+const playground = [];
+for (let i = 0; i < 8; i++) { const x = -37.6 + (i % 4) * 3.2 + (i > 3 ? 1.4 : 0), z = i > 3 ? 20.2 : 17.6; playground.push(child(s.g, kidLook(i), { at: [x, 0, z], heading: 0 })); }
+const teacherFig = child(s.g, { ...LOOKS.teacher, k: BIG }, { at: [-24.5, 0, 19], heading: -0.3 });
+const pilotFig = child(s.g, { ...LOOKS.pilot, k: BIG }, { at: [64, 0, 18.5], heading: -0.2 });
+const rangerFig = child(s.g, { ...LOOKS.ranger, k: BIG }, { at: [28.5, 0, -30.5], heading: 0.5 });
+const WALKER_SVG = '<svg viewBox="0 0 15 22" aria-hidden="true"><circle cx="8.5" cy="3" r="2.6" fill="#1f2a44"/><path d="M8 6.5 6 13l-3 7M7 10l4.5 3.5 1.5 6M6.5 8.5 3 11" fill="none" stroke="#1f2a44" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function setSigns() { const w = Mo.walks(placedSites()); for (const g of Object.values(groups)) { const n = w[g.h.id].n; g.sign.el.innerHTML = `${esc(g.h.name)}: ${WALKER_SVG}${esc(Mo.walkWords(n))}`; g.sign.el.classList.toggle('short', n <= Mo.SHORT); } }
+function pose(g, p) { g.pose = p; for (const f of g.figs) if (p === 'ears') f.coverEars(true); else f.setArms(p === 'cheer' ? ['up', 'up'] : p === 'shrug' ? ['fwd', 'fwd'] : ['down', 'down']); }
+function cheerOnce(g) { if (g.pose !== 'down') return; pose(g, 'cheer'); const me = stage.run; wait(1.2).then(() => { if (me === stage.run && g.pose === 'cheer' && (S.step === 'place' || S.step === 'send')) pose(g, 'down'); }); }
+const school = (on) => { for (const k of playground) k.coverEars(on); teacherFig.coverEars(on); };
+
+// the speech signs of the four events, each over the one who speaks it (QUESTIONS.md 7)
+const SPEAK = {
+  2: { at: [-24.5, 8.4, 19], cls: 'right' },
+  8: () => ({ at: [groups.old.x - 3.5, groups.old.y + 6.6, groups.old.z], cls: 'left' }),
+  4: { at: [64, 8.4, 18.5], cls: 'left' },
+  5: { at: [28.5, 8.4, -30.5], cls: 'left' },
+};
+const speech = {};
+for (const n of [2, 8, 4, 5]) { const o = typeof SPEAK[n] === 'function' ? SPEAK[n]() : SPEAK[n]; const p = plate(s, Mo.SPEECH[n].text, o.at, `speech ${o.cls}`); p.hide = true; speech[n] = p; }
+
+// ---- the Depot, the eight sites with their rings and names, and the tray ----------------------------------------------------------------------
+const DEPOT_DOOR = [39, 0, -1.5];
+plate(s, 'The Depot. People can collect parcels here too.', [47, 6, -9], 'depot');
+const YELLOW = new THREE.Color('#ffdf3d');
+const ringMat = () => new THREE.MeshBasicMaterial({ color: YELLOW.clone(), transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide });
+// where each site's name sign sits while a pad is held: [dx, dz] from the site's middle, and whether the sign hangs below that point (QUESTIONS.md 5)
+const NAME_AT = { 1: [0, 4.5, true], 2: [0, -3.8, false], 3: [0, 4.5, true], 4: [0, 4.5, true], 5: [-1, 4.2, true], 6: [0, -3.8, false], 7: [0, -3.6, false], 8: [0, 4.5, true] };
+const sites = Mo.SITES.map((st) => { if (!st) return null; const [x, y, z] = st.at;
+  const ring = new THREE.Mesh(new THREE.RingGeometry(2.7, 3.5, 48), ringMat()); ring.rotation.x = -Math.PI / 2; ring.position.set(x, y + 0.12, z); ring.renderOrder = 3; s.g.add(ring);
+  const fill = new THREE.Mesh(new THREE.CircleGeometry(2.7, 48), new THREE.MeshBasicMaterial({ color: '#fff6c2', transparent: true, opacity: 0.25, depthWrite: false })); fill.rotation.x = -Math.PI / 2; fill.position.set(x, y + 0.1, z); s.g.add(fill);
+  const [dx, dz, below] = NAME_AT[st.n], name = plate(s, st.name, [x + dx, y + 0.3, z + dz], 'site'); name.hide = true; if (below) name.el.style.transform = 'translate(-50%, 0)';
+  return { ...st, x, y, z, ring, fill, name }; });
+const TRAY = [[-14, -0.6, 70], [0, -0.6, 70], [14, -0.6, 70]];
+const PADK = 2.5, PADR = 2.5 * PADK;
+for (let i = 0; i < 3; i++) { const p = pad(s.g, { at: TRAY[i], colour }); p.group.scale.setScalar(PADK);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(7.2, 8.4, 56), ringMat()); ring.rotation.x = -Math.PI / 2; ring.renderOrder = 3; ring.visible = false; s.g.add(ring);
+  const sendSign = plate(s, 'Send parcels here', [0, 0, 0], 'on tap send'); sendSign.hide = true;
+  const P = { i, site: 0, seq: 0, sent: false, busy: false, p, ring, sendSign, parcels: [] }; sendSign.el.onclick = () => clickSend(P); S.pads.push(P); }
+const held = new THREE.Mesh(new THREE.CircleGeometry(PADR * 0.95, 40), new THREE.MeshBasicMaterial({ color: '#0b1430', transparent: true, opacity: 0.25, depthWrite: false })); held.rotation.x = -Math.PI / 2; held.visible = false; s.g.add(held);
+
+const padAt = (P) => (P.site ? [sites[P.site].x, sites[P.site].y, sites[P.site].z] : TRAY[P.i]);
+function putPad(P, pos = padAt(P), lift = 0) { P.p.group.position.set(pos[0], pos[1] + lift, pos[2]); }
+const placed = () => S.pads.filter((P) => P.site).sort((a, b) => a.seq - b.seq);
+const placedSites = () => placed().map((P) => P.site);
+const padOn = (n) => S.pads.find((P) => P.site === n);
+function spot(name) { const m = /^tray(\d)$/.exec(name), q = /^site(\d)$/.exec(name); if (m) { const t = TRAY[+m[1]]; return spotOf(t[0], t[1] + 0.8, t[2]); } if (q) { const st = sites[+q[1]]; return st ? spotOf(st.x, st.y + 0.5, st.z) : null; } return null; }
+
+// rings: pale while nothing is held; while a pad is held (dragged or picked by a click) every free ring glows, pulses and shows its name
+function rings(t = performance.now() / 1000) {
+  const active = !!(S.held || S.sel), mover = S.held || S.sel;
+  for (const st of sites) { if (!st) continue; const taken = S.pads.some((P) => P.site === st.n && P !== mover); st.ring.visible = st.fill.visible = !taken;
+    const k = active ? 1 + Math.sin(t * 6) * 0.08 : 1; st.ring.scale.set(k, k, 1); st.ring.material.opacity = active ? 1 : 0.5; st.ring.material.color.copy(YELLOW).multiplyScalar(active ? 1.35 : 1); st.fill.material.opacity = active ? 0.45 : 0.22; st.name.hide = !active || taken; }
+  for (const P of S.pads) { const on = S.step === 'send' && P.site && !P.sent && !S.locked && P !== mover; P.ring.visible = on; P.sendSign.hide = !on;
+    if (on) { const [x, y, z] = padAt(P), k = 1 + Math.sin(t * 5 + P.i) * 0.06; P.ring.position.set(x, y + 0.9, z); P.ring.scale.set(k, k, 1); P.sendSign.pos.set(x, y + 2, z - PADR - 1); } }
+}
+
+// ---- moving the pads with the mouse ---------------------------------------------------------------------------------------------------------
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), PL = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), HIT = new THREE.Vector3();
+function rayAt(e) { const r = canvas.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, cam); }
+const onPlane = (y) => { PL.constant = -y; return ray.ray.intersectPlane(PL, HIT) ? [HIT.x, HIT.z] : null; };
+function padUnder(e) { const r = canvas.getBoundingClientRect(); let best = null, bd = Infinity;
+  for (const P of S.pads) { const [x, y, z] = P.p.group.position.toArray(), c = project(x, y + 0.6, z, r), ed = project(x + PADR, y + 0.6, z, r), rad = Math.max(24, Math.hypot(ed[0] - c[0], ed[1] - c[1]) * 1.1), d = Math.hypot(e.clientX - c[0], e.clientY - c[1]); if (d < rad && d < bd) { bd = d; best = P; } }
+  return best; }
+function siteUnder(mover) { let best = null, bd = 9; for (const st of sites) { if (!st) continue; const other = S.pads.find((P) => P.site === st.n && P !== mover); if (other) continue; const q = onPlane(st.y); if (!q) continue; const d = Math.hypot(q[0] - st.x, q[1] - st.z); if (d < bd) { bd = d; best = st; } } return best; }
+function trayUnder() { const q = onPlane(-0.6); return q && q[1] > 60 && q[1] < 82 && Math.abs(q[0]) < 30; }
+const movable = (P) => !S.locked && !P.busy && (S.step === 'place' || S.step === 'send');
+let press = null;
+canvas.addEventListener('pointerdown', (e) => { if (e.button !== 0 || S.locked || !(S.step === 'place' || S.step === 'send')) return; rayAt(e); press = { x: e.clientX, y: e.clientY, P: padUnder(e), drag: false }; try { canvas.setPointerCapture(e.pointerId); } catch (er) { /* fine */ } });
+canvas.addEventListener('pointermove', (e) => {
+  rayAt(e); if (!press) { const P = (S.step === 'place' || S.step === 'send') && !S.locked ? padUnder(e) : null; view.classList.toggle('point', !!P || !!(S.sel && siteUnder(S.sel))); return; }
+  if (!press.drag && press.P && movable(press.P) && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6) { press.drag = true; if (S.sel) unselect(); S.held = press.P; view.classList.add('grabbing'); whoosh(); }
+  if (press.drag) { const st = siteUnder(S.held), lift = 4; let q = onPlane(lift); if (q) { const g = groundAt(q[0], q[1]); q = onPlane(g + lift) || q; }
+    if (q) { const y = (st ? st.y : groundAt(q[0], q[1])); putPad(S.held, [q[0], y, q[1]], lift); held.visible = true; held.position.set(q[0], y + 0.15, q[1]); } }
+});
+canvas.addEventListener('pointerup', (e) => { if (!press) return; const pr = press; press = null; rayAt(e); view.classList.remove('grabbing');
+  if (pr.drag) { const P = S.held; S.held = null; held.visible = false; const st = siteUnder(P); if (st) placeOn(P, st.n); else if (trayUnder() && P.site) toTray(P); else putPad(P); return; }
+  const P = padUnder(e);
+  if (P && S.step === 'send' && P.site && !P.sent && !S.locked && !S.sel) { clickSend(P); return; }
+  if (P && movable(P)) { if (S.sel === P) unselect(); else { if (S.sel) unselect(); S.sel = P; putPad(P, padAt(P), 2); beep(600, 0.06); } return; }
+  if (S.sel) { const sel = S.sel, st = siteUnder(sel); unselect(); if (st) placeOn(sel, st.n); else if (trayUnder() && sel.site) toTray(sel); }
+});
+function unselect() { const P = S.sel; S.sel = null; if (P) putPad(P); }
+
+function placeOn(P, n) {
+  if (P.site === n) { putPad(P); return; }
+  const before = Mo.walks(placedSites()); if (P.sent) clearSent(P);
+  P.site = n; if (!P.seq) P.seq = ++S.seqN; putPad(P); counts.decisions++;
+  beep(520 + 90 * placed().length, 0.1);
+  const after = Mo.walks(placedSites()); setSigns();
+  for (const g of Object.values(groups)) if (before[g.h.id].n > Mo.SHORT && after[g.h.id].n <= Mo.SHORT) cheerOnce(g);
+  const words = [Mo.placeSentence(n, before, after)];
+  if (placed().length === 3) { words.push('All 3 pads are placed. Now send the parcels: click each pad to send its drones. You can still move a pad first.'); toSend(); }
+  says(words);
+}
+function toTray(P) { if (P.sent) clearSent(P); P.site = 0; P.seq = 0; putPad(P); beep(380, 0.08); setSigns(); if (S.step === 'send') { S.step = 'place'; setStep('Place 3 landing pads'); }
+  says(['People walk to a pad to collect their parcels, and everybody would like a short walk. Drag each pad on to a yellow ring.']); }
+function toSend() { S.step = 'send'; setStep('Send the parcels'); }
+
+// ---- sending the parcels ---------------------------------------------------------------------------------------------------------------------
+const F = () => (S.tries.length ? 0.5 : 1);   // from the second try on, everything takes half as long
+const parcelBox = (parent, x, y, z, k = PADK) => blk(parent, x, z, 0.8 * k, 0.8 * k, y, 0.8 * k, '#c9a36b');
+const walkers = [], dots = [];
+const DOT = new THREE.MeshBasicMaterial({ color: '#fbfbf6' });
+function dotted(a, b, yEnd) { const n = Math.max(2, Math.floor(Math.hypot(b[0] - a[0], b[2] - a[2]) / 2.2)), list = [];
+  for (let k = 1; k < n; k++) { const f = k / n, x = a[0] + (b[0] - a[0]) * f, z = a[2] + (b[2] - a[2]) * f, y = walkY(a, b, f, yEnd); const m = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.12, 0.9), DOT); m.position.set(x, y + 0.08, z); s.g.add(m); list.push(m); }
+  dots.push(...list); return list; }
+// the height of a walker part of the way along: on the ground, and over the last stretch up to a pad on a roof or on the jetty
+function walkY(a, b, f, yEnd) { const x = a[0] + (b[0] - a[0]) * f, z = a[2] + (b[2] - a[2]) * f, g = groundAt(x, z); return f > 0.75 && yEnd > g ? g + (yEnd - g) * (f - 0.75) / 0.25 : g; }
+// one walker from a group to a point and back, with a parcel on the way back, in `sec` seconds
+async function walk(g, to, yEnd, sec) {
+  const me = stage.run, from = [g.x, groundAt(g.x, g.z + 3), g.z + 3], fig = child(s.g, { k: BIG, ...g.look[0] }, { at: from, heading: 0 }); walkers.push(fig);
+  dotted(from, to, yEnd); const out = Math.atan2(to[0] - from[0], to[2] - from[2]), box = parcelBox(fig.group, 0, 2.6, 2.3, 2.4); box.visible = false;
+  const go = (a, b, k, back) => { const f = back ? 1 - k : k, x = from[0] + (to[0] - from[0]) * f, z = from[2] + (to[2] - from[2]) * f; fig.set(x, walkY(from, to, f, yEnd) + Math.abs(Math.sin(k * 26)) * 0.25, z, back ? out + Math.PI : out); };
+  await tw(sec * 0.44, (k) => go(from, to, k, false)); if (me !== stage.run) return;
+  fig.setArms(['fwd', 'fwd']); box.visible = true; await wait(sec * 0.08); if (me !== stage.run) return;
+  await tw(sec * 0.44, (k) => go(from, to, k, true)); if (me !== stage.run) return;
+  fig.set(...from, 0);
+}
+function clockTo(min) { S.clockMin = min; const h = 12 + Math.floor(min / 60), m = min % 60; town.setClock(h, m); }
+function clickSend(P) { if (S.step !== 'send' || !P.site || P.sent || S.locked) return; send(P); }
+async function send(P) {
+  const me = stage.run, f = F(), st = sites[P.site], [x, y, z] = [st.x, st.y, st.z], top = y + 0.75, n = P.site;
+  P.sent = true; P.busy = true; beep(700, 0.08); const m0 = S.clockMin; tw(5 * f, (k) => clockTo(m0 + Math.round(20 * k)));
+  const last = S.pads.every((Q) => Q.sent); if (last) { S.locked = true; S.sentAt = performance.now(); }
+  rings();
+  // the four drones
+  const L = POINTS.launch;
+  for (let k = 0; k < 4; k++) (async () => { await wait(0.6 * f * k); if (me !== stage.run) return;
+    const d = drone(s.g, { colour, size: 2.5, parcel: false }), box = parcelBox(d.body, 0, -0.82, 0, 1); d.set(L[0], L[1], L[2], 0); flying.push(d);
+    const land = top + 2.1, out = [[L[0], 22, L[2]], [x, 22, z], [x, land, z]], len = pathLen([L, ...out]);
+    await flyTo(d, out, len / (1.4 * f)); if (me !== stage.run) return;
+    box.removeFromParent(); const a = (k / 4) * Math.PI * 2 + Math.PI / 4; P.parcels.push(parcelBox(s.g, x + Math.cos(a) * 4.3, top, z + Math.sin(a) * 4.3, 2));
+    if (k === 0) landed(n, f);
+    await wait(0.2 * f); if (me !== stage.run) return;
+    const back = [[x, 22, z], [L[0], 22, L[2]], L]; await flyTo(d, back, pathLen([[x, land, z], ...back]) / (1.4 * f)); if (me !== stage.run) return;
+    flying.splice(flying.indexOf(d), 1); d.dispose(); })();
+  if (n === 4) planeIn(f);
+  for (const id of Object.keys(Mo.SITES[n].serves)) { const g = groups[id], dir = Math.atan2(g.x - x, g.z - z), edge = [x + Math.sin(dir) * (PADR - 0.5), y, z + Math.cos(dir) * (PADR - 0.5)];
+    wait(0.4 * f).then(() => { if (me === stage.run) walk(g, edge, top, 4.4 * f); }); }
+  await wait(5 * f); if (me !== stage.run) return;
+  P.busy = false; says([Mo.sentWords(n)]);
+  if (S.pads.every((Q) => Q.sent && !Q.busy)) finish(me);
+  else rings();
+}
+const pathLen = (pts) => { let l = 0; for (let k = 1; k < pts.length; k++) l += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1], pts[k][2] - pts[k - 1][2]); return l; };
+// what happens at a site when the first drone lands there
+function landed(n, f) {
+  if (n === 2) { school(true); bell(); speech[2].hide = false; }
+  else if (n === 8) { pose(groups.old, 'ears'); speech[8].hide = false; whoosh(); }
+  else if (n === 5) { town.herons.flyUp(); flap(); speech[5].hide = false; }
+  else if (n !== 4) for (const id of Object.keys(Mo.SITES[n].serves)) if (groups[id].pose !== 'ears') pose(groups[id], 'cheer');
+}
+// the aeroplane comes in along the meadow's dotted line (the path of the town's own landing), and climbs away as the first drone comes down across it
+function planeIn(f) { const a = town.plane.craft, v = 37 / f, x0 = 34 - v * 1.2 * f, me = stage.run;
+  tw(1.2 * f, (k) => { const x = x0 + v * 1.2 * f * k; let yy = 22, zz = 15, pitch = 0; if (x > 18) { const q = (x - 18) / 44; yy = 22 * (1 - q); zz = 15 - 3 * q * q; pitch = 0.06; } a.set(x, yy, zz, Math.PI / 2); a.setTilt(pitch, 0); })
+    .then(() => { if (me !== stage.run) return; town.plane.climbAway(6 * f); alertSound(); speech[4].hide = false; }); }
+// moving a pad after it was sent clears what was sent there
+function clearSent(P) { P.sent = false; for (const b of P.parcels) b.removeFromParent(); P.parcels = []; if (speech[P.site]) speech[P.site].hide = true;
+  if (P.site === 2) school(false); if (P.site === 5) town.herons.settle(); if (P.site === 4) town.plane.park();
+  for (const id of Object.keys(Mo.SITES[P.site].serves)) pose(groups[id], 'down'); }
+const flying = [];
+
+// all three are sent: the neighbourhoods that still walk more than 3 minutes go to the Depot and shrug, and then the result
+let finishing = false;
+async function finish(me) {
+  if (finishing) return; finishing = true;
+  const f = F(), w = Mo.walks(placedSites());
+  for (const g of Object.values(groups)) { const ww = w[g.h.id]; if (ww.n <= Mo.SHORT) continue; pose(g, 'shrug'); if (!ww.from) walk(g, DEPOT_DOOR, 0, 4 * f); }
+  await wait(4 * f + 0.1); finishing = false; if (me !== stage.run) return;
+  counts.longestWait = Math.max(counts.longestWait, Math.round((performance.now() - S.sentAt) / 1000 * SPEED * 10) / 10);
+  S.tries.push({ sites: placedSites() }); S.shown = S.tries.length - 1; showResult();
+}
+
+// ---- the result ---------------------------------------------------------------------------------------------------------------------------------
+const EAR = '<svg class="ic" viewBox="0 0 34 30" aria-hidden="true"><path d="M12 22c0 4 3 6 6 6s5-2 6-5c1-3 4-5 4-11A11 11 0 0 0 6 12" fill="#f1c9a0" stroke="#1f2a44" stroke-width="2.6" stroke-linejoin="round"/><path d="M12 12a5 5 0 0 1 10 0c0 3-3 3-3 6" fill="none" stroke="#1f2a44" stroke-width="2.4" stroke-linecap="round"/></svg>';
+const PLANE = '<svg class="ic" viewBox="0 0 34 30" aria-hidden="true"><path d="M3 17h26c2 0 3-1 3-2s-1-2-3-2H21l-6-9h-4l3 9H7l-2-4H2l1 6z" fill="#fff" stroke="#1f2a44" stroke-width="2.2" stroke-linejoin="round"/><path d="M14 17l-3 8h4l6-8" fill="#fff" stroke="#1f2a44" stroke-width="2.2" stroke-linejoin="round"/></svg>';
+const HERON = '<svg class="ic" viewBox="0 0 34 30" aria-hidden="true"><path d="M4 16c6-1 10-4 14-4 3 0 6 1 8-1l2-6c1-2 4-2 4 0l-1 4" fill="none" stroke="#1f2a44" stroke-width="2.4" stroke-linecap="round"/><path d="M4 16c5 4 13 5 19 1l-5-5" fill="#eef0f2" stroke="#1f2a44" stroke-width="2.2" stroke-linejoin="round"/><path d="M31 9l3 1" stroke="#e0803a" stroke-width="2.4" stroke-linecap="round"/><path d="M13 19l-1 8M17 19l1 8" stroke="#1f2a44" stroke-width="2"/></svg>';
+const MARKWORD = { g: 'tick', f: 'dash', p: 'cross' };
+function rowsHtml(sites) { const r = Mo.results(sites);
+  const pic = (row) => row === r.walk ? row.walks.map((w) => `<span class="wk${w.long ? ' long' : ''}">${WALKER_SVG}<span><b>${esc(w.name)}</b><em>${esc(Mo.minutes(w.n))}</em></span></span>`).join('')
+    : row === r.quiet ? row.loud.map(() => EAR).join('') : row.unsafe.map((n) => (n === 4 ? PLANE : HERON)).join('');
+  return [r.walk, r.quiet, r.safe].map((row) => `<div class="rrow"><b>${esc(row.check)}</b><span class="pic${row === r.walk ? ' walks' : ''}">${pic(row)}</span><p>${esc(row.text)}</p><i class="mark ${row.mark}" role="img" aria-label="${MARKWORD[row.mark]}">${MARK[row.mark]}</i></div>`).join(''); }
+function showResult() {
+  S.step = 'result'; S.locked = false; rings(); const t = S.tries[S.shown]; $('view').parentElement.classList.add('lpres');
+  const box = document.createElement('div'); box.className = 'lpbox';
+  box.innerHTML = `<div class="rows">${rowsHtml(t.sites)}</div><div class="side"><div class="btns"></div><div class="tried"><b>Pads you have tried</b><div class="tryrow"><div class="chips">${S.tries.map((q, i) => `<button class="trybtn${i === S.shown ? ' on' : ''}" data-t="${i}" aria-pressed="${i === S.shown}">${esc(Mo.tryName(i))}</button>`).join('')}</div><div class="pager" hidden><button class="pg" data-d="-1">Earlier</button><button class="pg" data-d="1">More</button></div></div><p class="shown">${esc(Mo.siteList(t.sites))}</p></div></div>`;
+  box.querySelector('.btns').append(btn('Keep these pads', 'sun', keep), btn('Move the pads and try again', '', again));
+  for (const b of box.querySelectorAll('.trybtn')) b.onclick = () => { const i = +b.dataset.t; if (i === S.shown) return; beep(560, 0.06); showTry(i); };
+  ui({ step: 'What happened', say: Mo.resultSay(t.sites), tray: [box], wide: true });
+  requestAnimationFrame(pager); chime();
+}
+function pager() { const box = document.querySelector('.chips'); if (!box) return; const pg = document.querySelector('.pager'), [up, down] = pg.querySelectorAll('.pg'), on = box.querySelector('.trybtn.on'), ROW = 40;
+  if (box.scrollHeight > box.clientHeight + 4) pg.hidden = false; const max = () => Math.max(0, Math.ceil((box.scrollHeight - box.clientHeight) / ROW) * ROW), go = (top) => { box.scrollTop = Math.max(0, Math.min(max(), Math.round(top / ROW) * ROW)); up.disabled = box.scrollTop <= 0; down.disabled = box.scrollTop >= max() - 2; };
+  go(on ? on.offsetTop : 0); for (const b of [up, down]) b.onclick = () => { beep(500, 0.06); go(box.scrollTop + (+b.dataset.d) * ROW); }; }
+// an earlier try on show again: its pads, parcels, poses and speech signs, without sending again
+function showTry(i) { S.shown = i; const t = S.tries[i]; arrange(t.sites); endState(t.sites); showResult(); }
+function arrange(list) { for (const P of S.pads) { for (const b of P.parcels) b.removeFromParent(); P.parcels = []; P.site = 0; P.seq = 0; P.sent = false; }
+  list.forEach((n, k) => { const P = S.pads[k]; P.site = n; P.seq = ++S.seqN; putPad(P); }); S.pads.filter((P) => !P.site).forEach((P) => putPad(P)); setSigns(); }
+function endState(list) { const w = Mo.walks(list); clearScene();
+  for (const P of S.pads) { if (!P.site) continue; P.sent = true; const st = sites[P.site]; for (let k = 0; k < 4; k++) { const a = (k / 4) * Math.PI * 2 + Math.PI / 4; P.parcels.push(parcelBox(s.g, st.x + Math.cos(a) * 4.3, st.y + 0.75, st.z + Math.sin(a) * 4.3, 2)); } }
+  for (const n of list) { if ([1, 3, 6, 7].includes(n)) for (const id of Object.keys(Mo.SITES[n].serves)) pose(groups[id], 'cheer'); }
+  for (const g of Object.values(groups)) if (w[g.h.id].n > Mo.SHORT) pose(g, 'shrug');
+  if (list.includes(8)) pose(groups.old, 'ears'); if (list.includes(2)) school(true);
+  for (const n of [2, 8, 4, 5]) speech[n].hide = !list.includes(n); clockTo(60); }
+// takes away everything a sending left behind: walkers, dotted lines, speech signs, poses; the clock goes back to 12:00
+function clearScene() { for (const f of walkers.splice(0)) f.dispose(); for (const d of dots.splice(0)) d.removeFromParent(); for (const d of flying.splice(0)) d.dispose();
+  for (const p of Object.values(speech)) p.hide = true; for (const g of Object.values(groups)) pose(g, 'down'); school(false); town.herons.settle(); town.plane.park(); clockTo(0); }
+
+function again() { beep(520, 0.06); $('view').parentElement.classList.remove('lpres'); stage.setScene(s); // stops whatever was still moving
+  clearScene(); for (const P of S.pads) { for (const b of P.parcels) b.removeFromParent(); P.parcels = []; P.sent = false; P.busy = false; putPad(P); }
+  setSigns(); const all = placed().length === 3; S.step = all ? 'send' : 'place';
+  const words = []; if (!S.saidFaster) { words.push('The drones fly faster this time.'); S.saidFaster = true; }
+  words.push(all ? 'All 3 pads are placed. Now send the parcels: click each pad to send its drones. You can still move a pad first.' : 'People walk to a pad to collect their parcels, and everybody would like a short walk. Drag each pad on to a yellow ring.');
+  ui({ step: all ? 'Send the parcels' : 'Place 3 landing pads', say: words, tray: [] }); rings(); }
+
+// ---- keeping the pads, and the built town ---------------------------------------------------------------------------------------------------------
+function keep() { counts.moveOn++; const list = S.tries[S.shown].sites; writePads(list); built(list); }
+function built(list) {
+  S.step = 'built'; $('view').parentElement.classList.remove('lpres'); jingle();
+  const lk = districtLook({ time: 13, view: 'street' }), b = newScene(108, lk); applyLook(b, lk, { centre: [-3, -3], half: 108 });
+  const t2 = buildDistrict(b.g, { hour: 13, minute: 0, night: lk.night, people: true, pads: list, colour, stops: true }); t2.setClock(13, 0); b.scene.fog.density = look.haze;
+  const n = Mo.BUILT_ORDER.find((q) => list.includes(q)), st = sites[n], P0 = [st.x, st.y, st.z];
+  const to = { eye: [P0[0] + 10, P0[1] + 4, P0[2] + 12], at: [P0[0], P0[1] + 1.5, P0[2]], fov: 48 }, cv = { eye: [...EYE], at: [...AT], fov: 40, k: 1 };
+  b.camera = (c) => tableView(c, cv.eye, cv.at, cv.fov, cv.k);
+  const d = drone(b.g, { colour, parcel: false }), carried = parcelBox(d.body, 0, -0.82, 0, 1); d.set(P0[0] - 24, P0[1] + 22, P0[2] - 26, 0);
+  const visitor = child(b.g, { k: 1.16, ...ADULTS[4] }, { at: [P0[0] - 7, P0[1], P0[2] + 4], heading: Math.PI / 2 });
+  b.tick = (t) => { t2.tick(t); d.tick(t); visitor.tick(t); };
+  setScene(b);
+  const nextWords = window.parent !== window && QS.get('next');
+  const last = nextWords ? btn(nextWords, 'sun', () => { counts.moveOn++; try { window.parent.postMessage({ skyRoutes: 'next', part: PART }, '*'); } catch (e) { /* fine */ } })
+    : btn('Play again', 'sun', () => { counts.moveOn++; const q = new URLSearchParams(); if (QS.get('speed')) q.set('speed', QS.get('speed')); location.href = location.pathname + (q.toString() ? `?${q}` : ''); });
+  ui({ step: 'Your pads are built', say: ['Your 3 pads are built. Every parcel in Sky Routes will land where you decided.'], tray: [last] });
+  try { if (window.parent !== window) window.parent.postMessage({ skyRoutes: 'end', part: PART }, '*'); } catch (e) { /* fine */ }
+  const me = stage.run;
+  tw(2.5, (k) => { const e = ease(k), mix = (p, q) => p.map((v, i) => v + (q[i] - v) * e); cv.eye = mix(EYE, to.eye); cv.at = mix(AT, to.at); cv.fov = 40 + (48 - 40) * e; cv.k = 1 - e; b.scene.fog.density = look.haze + (lk.haze - look.haze) * e; });
+  (async () => { await wait(1.5); if (me !== stage.run) return;
+    const land = P0[1] + 0.3 + 0.85; await flyTo(d, [[P0[0] - 6, P0[1] + 10, P0[2] - 6], [P0[0], P0[1] + 4, P0[2]], [P0[0], land, P0[2]]], 14); if (me !== stage.run) return;
+    carried.removeFromParent(); const parcel = parcelBox(b.g, P0[0] - 1.4, P0[1] + 0.3, P0[2] + 0.6, 1); await wait(0.4); if (me !== stage.run) return;
+    flyTo(d, [[P0[0], P0[1] + 6, P0[2]], [P0[0] + 30, P0[1] + 24, P0[2] - 30]], 9);
+    const from = [P0[0] - 7, P0[1], P0[2] + 4], dest = [P0[0] - 2.6, P0[1], P0[2] + 1.6];
+    await tw(2, (k) => visitor.set(from[0] + (dest[0] - from[0]) * k, P0[1] + Math.abs(Math.sin(k * 14)) * 0.08, from[2] + (dest[2] - from[2]) * k, Math.atan2(dest[0] - from[0], dest[2] - from[2]))); if (me !== stage.run) return;
+    parcel.removeFromParent(); visitor.setArms(['fwd', 'fwd']); parcelBox(visitor.group, 0, 0.95, 0.75, 1); await wait(0.6); if (me !== stage.run) return;
+    visitor.set(dest[0], P0[1], dest[2], 0.5); visitor.wave(4); })();
+}
+
+// ---- the tick, the start, and the address for checking --------------------------------------------------------------------------------------------
+s.tick = (t) => { town.tick(t); for (const g of Object.values(groups)) for (const f of g.figs) f.tick(t); for (const d of flying) d.tick(t); rings(t); };
+setScene(s); start(); setSigns(); rings();
+const AT_STEP = QS.get('at'), PADS = (QS.get('pads') || '').split('').map(Number).filter((n) => n >= 1 && n <= 8).slice(0, 3);
+const TRIED = (QS.get('tried') || '').split(',').map((t) => t.split('').map(Number).filter((n) => n >= 1 && n <= 8)).filter((t) => t.length === 3);
+for (const t of TRIED) S.tries.push({ sites: t });
+const opening = ['A drone needs a safe place to land. The town can build 3 landing pads. There are 4 neighbourhoods, and 8 places a pad could go.', 'People walk to a pad to collect their parcels, and everybody would like a short walk. Drag each pad on to a yellow ring.'];
+if (AT_STEP === 'built' && PADS.length === 3) built(PADS);
+else if ((AT_STEP === 'send' || AT_STEP === 'result') && PADS.length === 3) {
+  arrange(PADS); toSend(); ui({ step: 'Send the parcels', say: ['All 3 pads are placed. Now send the parcels: click each pad to send its drones. You can still move a pad first.'], tray: [] });
+  if (AT_STEP === 'result') { endState(PADS); S.tries.push({ sites: PADS }); S.shown = S.tries.length - 1; showResult(); }
+} else if (S.tries.length) { S.shown = S.tries.length - 1; arrange(S.tries[S.shown].sites); endState(S.tries[S.shown].sites); showResult(); }
+else ui({ step: 'Place 3 landing pads', say: opening, tray: [] });
+counts.firstAction = Math.round(performance.now() / 100) / 10;

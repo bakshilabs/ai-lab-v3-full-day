@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky Routes: Landing Pads</title>
+<!-- Step 2 of Sky Routes, built from levels/2-landing-pads/BRIEF.md. Every word on the page is a placeholder.
+     index.html?speed=4 plays everything that takes time faster. ?at=send&pads=158, ?at=result&pads=158 and ?at=built&pads=136 open a later step, for checking only;
+     ?tried=158,137 adds earlier tries. -->
+<link rel="stylesheet" href="../../../../ui/tokens.css">
+<link rel="stylesheet" href="../../../level-kit/kit.css">
+<style>
+  /* the signs above the four groups of neighbours: the name, a small walking figure and the walk */
+  .plate.nb { display: flex; align-items: center; gap: 6px; padding: 5px 12px 6px 10px; font-size: 18px; }
+  .plate.nb svg { width: 15px; height: 22px; flex: none; }
+  .plate.nb.short { outline: 3px solid var(--ui-ink); outline-offset: 2px; }
+  /* the name of a site, shown only while a pad is held */
+  .plate.site { font-size: 16px; padding: 4px 9px 5px; }
+  /* the fixed sign at the Depot, which wraps */
+  .plate.depot { white-space: normal; width: 230px; line-height: 1.2; font-size: 16px; text-align: center; }
+  /* "Send parcels here": yellow, and it can be clicked */
+  .plate.send { font-size: 18px; padding: 7px 14px 8px; }
+  /* a speech sign: white, with a small tail under it, and the words wrap */
+  .plate.speech { white-space: normal; width: max-content; max-width: 230px; line-height: 1.2; font: 800 16px/1.2 var(--ui-display); border-radius: 14px; background: #fff; }
+  .plate.speech::after { content: ''; position: absolute; left: 50%; bottom: -12px; margin-left: -8px; border: 8px solid transparent; border-top: 8px solid var(--ui-ink); border-bottom: 0; }
+  .plate.speech.left { transform: translate(-100%, -100%); } .plate.speech.left::after { left: auto; right: 10px; }
+  .plate.speech.right { transform: translate(0, -100%); } .plate.speech.right::after { left: 18px; }
+  /* the result: three rows and, beside them, the two buttons and the list of tries */
+  .app.lpres .band { align-items: start; }
+  .app.lpres .right { gap: 8px 14px; }
+  .app.lpres .say { flex: 1 1 100%; max-width: none; padding: 8px 16px 9px; font-size: 19px; }
+  .app.lpres .tray { flex: 1 1 100%; justify-content: flex-start; }
+  .lpbox { display: flex; flex-wrap: wrap; gap: 8px 14px; width: 100%; align-items: flex-start; }
+  .rows { flex: 1 1 600px; display: grid; gap: 5px; min-width: 0; }
+  .rrow { display: grid; grid-template-columns: 92px auto minmax(0, 1fr) 30px; gap: 10px; align-items: center; padding: 4px 10px 5px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 12px; }
+  .rrow > b { font: 800 16px/1.1 var(--ui-display); }
+  .rrow > p { margin: 0; font: 600 16px/1.25 var(--ui-body); }
+  .rrow .mark { width: 28px; height: 28px; font-size: 18px; }
+  .pic { display: flex; flex-wrap: wrap; gap: 3px 10px; align-items: center; min-width: 52px; }
+  .pic.walks { display: grid; grid-template-columns: repeat(2, auto); }
+  .wk { display: flex; align-items: center; gap: 4px; font: 700 14px/1.1 var(--ui-body); white-space: nowrap; }
+  .wk svg { width: 13px; height: 20px; flex: none; } .wk b { display: block; font: 800 14px/1.1 var(--ui-display); }
+  .wk.long em { font-style: normal; text-decoration: underline 2px; }
+  .pic svg.ic { width: 34px; height: 30px; } .pic svg.ic.none { opacity: .45; }
+  .side { flex: 0 1 330px; display: grid; gap: 8px; min-width: 260px; }
+  .side .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .side .btn { flex: 1 1 auto; min-height: 56px; padding: 8px 14px; white-space: normal; line-height: 1.1; }
+  .tried > b { display: block; margin-bottom: 4px; font: 800 16px/1.15 var(--ui-display); }
+  .tryrow { display: flex; gap: 8px; align-items: flex-start; }
+  .tried .chips { position: relative; flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-content: flex-start; height: 40px; overflow: hidden; }
+  .trybtn, .pg { flex: none; height: 32px; margin: 0 8px 8px 0; padding: 0 10px; white-space: nowrap; background: #fff; border: 3px solid var(--ui-ink); border-radius: 10px; box-shadow: 0 3px 0 var(--ui-ink); font: 800 15px/1 var(--ui-display); color: var(--ui-ink); cursor: pointer; }
+  .trybtn.on { background: var(--ui-sun); box-shadow: inset 0 0 0 2px var(--ui-ink); transform: translateY(2px); cursor: default; }
+  .pager { flex: none; display: flex; flex-direction: column; } .pager[hidden] { display: none; } .pg { margin: 0 0 4px; height: 30px; background: var(--ui-paper); } .pg:disabled { border-style: dashed; box-shadow: none; color: var(--ui-ink-soft); cursor: default; }
+  .tried .shown { margin: 0; font: 700 15px/1.25 var(--ui-body); }
+  .view.grab canvas { cursor: grab; } .view.grabbing canvas { cursor: grabbing; } .view.point canvas { cursor: pointer; }
+  @media (max-width: 1100px) { .rrow { grid-template-columns: 78px auto minmax(0, 1fr) 28px; gap: 8px; } .side { flex-basis: 100%; grid-template-columns: auto minmax(0, 1fr); align-items: start; } }
+</style>
+</head>
+<body>
+<script type="module" src="level.js"></script>
+</body>
+</html>

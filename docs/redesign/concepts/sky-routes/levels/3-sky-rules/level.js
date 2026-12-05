@@ -1,0 +1,368 @@
+// Sky Rules, step 3 of Sky Routes, built exactly from BRIEF.md in this folder. Every word on the screen is a placeholder and comes from the brief.
+// The child paints no-fly zones on the town, sets the gap and the heights, and sends eight flights in three waves. The sums are in model.js.
+import { $, btn, esc, ui, says, setStep, setPlace, meter, MARK } from '../../../level-kit/shell.js';
+import { THREE, newScene, setScene, start, glide, plate, project, cam, canvas, QS, SPEED } from '../../../level-kit/stage.js';
+import { beep, chime, jingle } from '../../../level-kit/sound.js';
+import { buildDistrict, districtLook, applyLook } from '../../district/district.js';
+import { drone, taxi, noFly, fleetColour } from '../../district/craft.js';
+import { SKY_CELLS, cellOf, cellMiddle } from '../../district/routes.js';
+import { AREAS, CLOSED, POINTS, SITES, groundAt } from '../../district/layout.js';
+import { whoosh, alert, flap, bell, thud } from '../../district/sky-sound.js';
+import { runTest, lockedCells, rulesRecord, parseCells, GAP_WORDS } from './model.js';
+
+const T0 = performance.now();
+setPlace({ number: 3, town: 'Sky Routes', level: 'Sky Rules', label: 'This is a trial level. Its words are placeholders.' });
+const PART = '3-sky-rules', KEY = 'skyroutes.v1';
+
+// ---- the record: colour and pads are read; rules is written -------------------------------------------------------------------------------
+const readRecord = () => { try { const r = JSON.parse(localStorage.getItem(KEY) || '{}'); return r && typeof r === 'object' && !Array.isArray(r) ? r : {}; } catch (e) { return {}; } };
+const REC = readRecord();
+const COLOUR = ['orange', 'teal', 'pink', 'purple'].includes(REC.colour) ? REC.colour : 'orange';
+const PADS = Array.isArray(REC.pads) && REC.pads.length === 3 && new Set(REC.pads).size === 3 && REC.pads.every((n) => Number.isInteger(n) && n >= 1 && n <= 8) ? REC.pads : [1, 3, 6];
+const FC = fleetColour(COLOUR);
+function writeRules(rules) { try { const r = readRecord(); r.rules = rulesRecord(rules); localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) { /* the level still plays without a record */ } }
+
+// ---- the words, every one from the brief ---------------------------------------------------------------------------------------------------
+const W = {
+  open: ['Drones in the sky today: 8. The autopilot will fly them all, and it will do exactly what your rules say.', 'It can see buildings and flies round them by itself. It knows nothing about the school, the herons or the aeroplanes unless you tell it.', 'Paint no-fly zones on the town, set the gap and the heights, and then send out the flights.'],
+  firstPaint: 'Drones will not enter a red square. They will find a way round.',
+  gap: (g) => `Drones will now keep ${g} drones' length apart.`,
+  two: 'Drones going out will fly low, and drones coming back will fly high.', one: 'Every drone will fly at the same height.',
+  taxiSay: 'The autopilot took the shortest way. Nobody had told it about the school.',
+  headOn: (a, b) => `Flights ${a} and ${b} are flying towards each other at the same height.`, waiting: 'Two flights are waiting for each other.', noWay: 'A drone could not find a way and stayed on the ground.',
+  over: { school: (c) => `${c} is over the school.`, lake: (c) => `${c} is over Heron Lake.`, planes: (c) => `${c} is in the aeroplanes' way.` },
+  faster: 'The flights go by faster this time.',
+  speech: { school: 'We cannot hear the lesson.', lake: 'The herons have flown off their nests.', planes: 'I had to climb away from a drone.' },
+  names: { school: 'The school', lake: 'Heron Lake', planes: "The aeroplanes' way in" }, padHere: 'A pad is here, so drones must fly here.',
+  locked: 'Drones must be able to land here.', closed: 'Always closed',
+  res: { area: 'The autopilot flew over a place it should keep away from, because no rule told it not to.', close: 'The gap rule let flights come very close to each other.', headOn: 'Flights going out and flights coming back met at the same height.', big: 'With a very big gap, flights spend a long time waiting for each other.', long: 'Some no-fly zones are where nobody needed them, so flights had a long way round.', all: 'Every flight kept to your rules, and every flight was safe and on time. The autopilot flew them. You decided how.' },
+  end: 'These are the rules of the sky over Sky Routes now. Every drone will follow them.',
+};
+const ORD = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth', 'Thirteenth', 'Fourteenth', 'Fifteenth', 'Sixteenth', 'Seventeenth', 'Eighteenth', 'Nineteenth', 'Twentieth'];
+const testName = (k) => (ORD[k] ? `${ORD[k]} test` : `Test ${k + 1}`);   // QUESTIONS.md: the brief gives "First test", "Second test" and so on
+const rulesLine = (r) => `${r.painted.length} no-fly square${r.painted.length === 1 ? '' : 's'}, a gap of ${GAP_WORDS[r.gap]}, ${r.heights === 2 ? 'two heights' : 'one height'}`;
+
+// ---- small pictures --------------------------------------------------------------------------------------------------------------------------
+const INK = '#1f2a44';
+const SVG = {
+  bell: `<svg viewBox="0 0 64 64"><path d="M32 7c-11 0-17 9-17 20v10l-7 10h48l-7-10V27C49 16 43 7 32 7z" fill="#c9573f" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><circle cx="32" cy="53" r="6" fill="#e9a66b" stroke="${INK}" stroke-width="4"/><rect x="28" y="2" width="8" height="7" rx="2" fill="${INK}"/></svg>`,
+  heron: `<svg viewBox="0 0 64 64"><path d="M12 38c6-9 20-12 30-6l8 8c-9 4-25 6-38-2z" fill="#eef0f2" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/><path d="M42 32c1-8-3-14 2-20" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M42 32c1-8-3-14 2-20" fill="none" stroke="#dfe3e8" stroke-width="2" stroke-linecap="round"/><circle cx="46" cy="11" r="4.5" fill="#eef0f2" stroke="${INK}" stroke-width="3"/><path d="M50 11l11 2-11 2z" fill="#e0803a" stroke="${INK}" stroke-width="1.5"/><path d="M28 43l-2 17M34 43l2 17" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><path d="M18 36c8-3 16-3 22 0" fill="none" stroke="#aeb8c4" stroke-width="4" stroke-linecap="round"/></svg>`,
+  plane: `<svg viewBox="0 0 64 64"><path d="M29 6h6l2 18 22 10v6l-22-4-1 14 7 5v4l-11-3-11 3v-4l7-5-1-14-22 4v-6l22-10z" fill="#fff" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/><path d="M32 8v44" stroke="#2f86d8" stroke-width="4"/></svg>`,
+  drone: `<svg viewBox="0 0 36 24"><path d="M6 6l24 12M30 6L6 18" stroke="#3b4a66" stroke-width="3"/><g fill="#fff" stroke="${INK}" stroke-width="2"><ellipse cx="6" cy="6" rx="5" ry="3"/><ellipse cx="30" cy="6" rx="5" ry="3"/><ellipse cx="6" cy="18" rx="5" ry="3"/><ellipse cx="30" cy="18" rx="5" ry="3"/><rect x="11" y="8" width="14" height="8" rx="2"/></g><rect x="16" y="8" width="4" height="8" fill="${FC}"/></svg>`,
+  clock: `<svg viewBox="0 0 40 24"><rect x="1.5" y="1.5" width="37" height="21" rx="4" fill="${INK}" stroke="${INK}" stroke-width="3"/><g fill="#ffd23f"><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="13" y="6" width="7" height="3" rx="1"/><rect x="17" y="8" width="3" height="10" rx="1"/><circle cx="23.5" cy="9" r="1.5"/><circle cx="23.5" cy="15" r="1.5"/><rect x="27" y="6" width="7" height="3" rx="1"/><rect x="27" y="10.5" width="7" height="3" rx="1"/><rect x="27" y="15" width="7" height="3" rx="1"/><rect x="31" y="6" width="3" height="12" rx="1"/></g></svg>`,
+  headOn: `<svg viewBox="0 0 40 40"><path d="M3 14h22l-6-6M37 26H15l6 6" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  glass: `<svg viewBox="0 0 30 30"><rect x="3" y="3" width="24" height="24" rx="3" fill="#f4b7b9" stroke="#e5484d" stroke-width="3"/><path d="M5 25L25 5M5 15L15 5M15 25L25 15" stroke="#e5484d" stroke-width="2.5" opacity=".7"/></svg>`,
+};
+// two drones that far apart, on one line: the picture of a stop of the gap's slider
+const gapPic = (gap) => { const d = { 1: 2, 5: 10, 20: 40 }[gap], w = 10, sp = Math.round(d * 1.2) + 2, x1 = 32 - (sp + w * 2) / 2; const dr = (x) => `<g><rect x="${x}" y="6" width="${w}" height="6" rx="1.5" fill="#fff" stroke="${INK}" stroke-width="1.6"/><rect x="${x + 4}" y="6" width="2" height="6" fill="${FC}"/></g>`;
+  return `<svg viewBox="0 0 64 18">${dr(x1)}${dr(x1 + w + sp)}<path d="M${x1 + w + 1} 15h${sp - 2}" stroke="${INK}" stroke-width="1.4"/></svg>`; };
+const heightPic = (two) => two
+  ? `<svg viewBox="0 0 74 34"><path d="M4 9h66M4 25h66" stroke="#8fc8f0" stroke-width="3"/><path d="M50 9H18m8-6l-8 6 8 6" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/><path d="M24 25h32m-8-6l8 6-8 6" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/></svg>`
+  : `<svg viewBox="0 0 74 34"><path d="M4 17h66" stroke="#8fc8f0" stroke-width="3"/><g fill="#fff" stroke="${INK}" stroke-width="2"><rect x="14" y="12" width="14" height="10" rx="2"/><rect x="46" y="12" width="14" height="10" rx="2"/></g><path d="M30 8l7 0m-3-3l3 3-3 3M44 8h-7m3-3l-3 3 3 3" fill="none" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+
+// ---- the scene: the town at 15:00, seen low and slanted from the south-west --------------------------------------------------------------
+const look = districtLook({ time: 15, view: 'high' });
+const s = newScene(104, look);
+applyLook(s, look, { centre: [0, -6] });
+const town = buildDistrict(s.g, { hour: 15, minute: 0, night: look.night, pads: PADS, colour: COLOUR, people: true });
+const EYE = [-110, 62, 96], AT = [0, 8, -6];
+Object.assign(s, { eye: [...EYE], at: [...AT], fov: 40, still: true, minAspect: 1.6 });
+// the camera moves slowly on a circle about the point it looks at, 7 degrees towards the south, while a wave is in the air
+let swing = 0, swingTo = 0, ending = false;
+const placeCamera = () => { const dx = EYE[0] - AT[0], dz = EYE[2] - AT[2], r = Math.hypot(dx, dz), a = Math.atan2(dz, dx) - swing * Math.PI / 180; s.eye = [AT[0] + r * Math.cos(a), EYE[1], AT[2] + r * Math.sin(a)]; };
+
+// the teacher in the playground, the ranger on the jetty and the pilot by the hangar, each at 3 times their size
+const P = town.people;
+P.teacher.group.scale.setScalar(3); P.pilot.group.scale.setScalar(3);
+P.ranger.set(39, 0.5, -33, Math.PI / 2).point(51, -33); P.ranger.group.scale.setScalar(3);
+const SPEAK = { school: { at: [-26, 6, 23.5], side: 'right' }, lake: { at: [32, 6.5, -41], side: 'left' }, planes: { at: [63, 6.5, 17], side: 'right' } };
+
+// ---- the cells: thin white lines on the ground, the always-closed glass, the outlines of the three areas ----------------------------------
+const key = (i, j) => `${i},${j}`, SKY = new Set(SKY_CELLS.map((c) => key(...c))), LOCKED = lockedCells(PADS);
+const AREA_OF = new Map(); for (const [name, list] of Object.entries(AREAS)) for (const c of list) AREA_OF.set(key(...c), name);
+function strips(segs, width, y0, op, colour = '#ffffff') {   // flat strips along the ground, following the steps of the hill
+  const pos = [], idx = []; let n = 0;
+  for (const [ax, az, bx, bz] of segs) { const len = Math.hypot(bx - ax, bz - az), steps = Math.max(1, Math.ceil(len)), nx = -(bz - az) / len * width / 2, nz = (bx - ax) / len * width / 2;
+    for (let k = 0; k < steps; k++) { const t0 = k / steps, t1 = (k + 1) / steps, p = [ax + (bx - ax) * t0, az + (bz - az) * t0], q = [ax + (bx - ax) * t1, az + (bz - az) * t1];
+      const yp = groundAt(p[0], p[1]) + y0, yq = groundAt(q[0], q[1]) + y0;
+      pos.push(p[0] + nx, yp, p[1] + nz, p[0] - nx, yp, p[1] - nz, q[0] + nx, yq, q[1] + nz, q[0] - nx, yq, q[1] - nz); idx.push(n, n + 2, n + 1, n + 1, n + 2, n + 3); n += 4; } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide })); m.renderOrder = 1; s.g.add(m); return m; }
+{ const seen = new Set(), segs = [];
+  for (const [i, j] of SKY_CELLS) { const x0 = 12 * i - 87, z0 = 12 * j - 75;
+    for (const [k, seg] of [[`h${i},${j}`, [x0, z0, x0 + 12, z0]], [`h${i},${j + 1}`, [x0, z0 + 12, x0 + 12, z0 + 12]], [`v${i},${j}`, [x0, z0, x0, z0 + 12]], [`v${i + 1},${j}`, [x0 + 12, z0, x0 + 12, z0 + 12]]]) if (!seen.has(k)) { seen.add(k); segs.push(seg); } }
+  strips(segs, 0.15, 0.12, 0.5); }
+// the white dashed outline of each area's cells, 0.4 wide
+{ const segs = [];
+  for (const [name, list] of Object.entries(AREAS)) { const own = new Set(list.map((c) => key(...c)));
+    for (const [i, j] of list) { const x0 = 12 * i - 87, z0 = 12 * j - 75;
+      for (const [di, dj, a, b] of [[0, -1, [x0, z0], [x0 + 12, z0]], [0, 1, [x0, z0 + 12], [x0 + 12, z0 + 12]], [-1, 0, [x0, z0], [x0, z0 + 12]], [1, 0, [x0 + 12, z0], [x0 + 12, z0 + 12]]]) {
+        if (own.has(key(i + di, j + dj))) continue; for (let t = 0; t < 12; t += 2.4) { const t1 = Math.min(12, t + 1.5), dx = (b[0] - a[0]) / 12, dz = (b[1] - a[1]) / 12; segs.push([a[0] + dx * t, a[1] + dz * t, a[0] + dx * t1, a[1] + dz * t1]); } } } }
+  strips(segs, 0.4, 0.2, 0.95); }
+// the four cells that are always closed: grey-red glass, and one sign over each pair
+for (const [i, j] of CLOSED) { const [x, z] = cellMiddle(i, j), m = new THREE.Mesh(new THREE.BoxGeometry(12, 30, 12), new THREE.MeshBasicMaterial({ color: '#b8707a', transparent: true, opacity: 0.25, depthWrite: false, side: THREE.DoubleSide })); m.position.set(x, 15, z); m.renderOrder = 2; s.g.add(m); }
+plate(s, W.closed, [3, 40, -21], 'closed'); plate(s, W.closed, [69, 32, 15], 'closed');
+
+// ---- the three areas: a picture sign on a thin post 34 units high, and a name sign beneath it -------------------------------------------------
+const loader = (svg, cb) => { const img = new Image(); img.onload = () => cb(img); img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" '))}`; };
+function pictureSign(svg, x, z) {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  const paint = (img) => { g.clearRect(0, 0, 256, 256); g.fillStyle = '#ffffff'; g.strokeStyle = INK; g.lineWidth = 12; g.beginPath(); g.roundRect(8, 8, 240, 240, 40); g.fill(); g.stroke(); if (img) g.drawImage(img, 28, 28, 200, 200); tex.needsUpdate = true; };
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; paint(null); loader(svg, paint);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, toneMapped: false })); sp.scale.set(10, 10, 1); sp.position.set(x, 34 + 5, z); s.g.add(sp);
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 34, 8), new THREE.MeshLambertMaterial({ color: '#f4f1e6' })); post.position.set(x, 17, z); post.castShadow = true; s.g.add(post);
+  return sp; }
+const SIGN_AT = { school: [-33, 15], lake: [45, -33], planes: [45, 15] }, SIGN_PIC = { school: SVG.bell, lake: SVG.heron, planes: SVG.plane };
+const padIn = (name) => PADS.some((n) => SITES[n - 1] && AREAS[name].some((c) => c[0] === SITES[n - 1].cell[0] && c[1] === SITES[n - 1].cell[1]));
+for (const name of Object.keys(AREAS)) { const [x, z] = SIGN_AT[name]; pictureSign(SIGN_PIC[name], x, z); const p = plate(s, '', [x, 28.6, z], 'area'); p.el.innerHTML = `${esc(W.names[name])}${padIn(name) ? `<em>${esc(W.padHere)}</em>` : ''}`; }
+
+// ---- the height sheets: very faint glass over the whole plot, one at 22 or two at 18 and 26 ------------------------------------------------
+const sheets = [18, 22, 26].map((y) => { const m = new THREE.Mesh(new THREE.CircleGeometry(1, 72), new THREE.MeshBasicMaterial({ color: '#8fc8f0', transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.scale.set(84, 63, 1); m.position.set(-3, y, -3); m.renderOrder = 3; s.g.add(m); return { y, m }; });
+const showSheets = (h) => { for (const q of sheets) q.m.visible = h === 2 ? q.y !== 22 : q.y === 22; };
+
+// ---- the gap shown in the picture: two drones above the Depot at height 30 that far apart, with a thin line and the words between them ---------
+const DEMO_W = 7.4;   // the width of a drone at size 2.5, rotor to rotor; the gap is the space between them (QUESTIONS.md)
+const demo = { a: drone(s.g, { colour: COLOUR, size: 2.5 }), b: drone(s.g, { colour: COLOUR, size: 2.5 }), line: null, words: plate(s, '', [39, 31, -9], 'gapw') };
+demo.line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: INK })); s.g.add(demo.line);
+function showGap(gap) { const d = { 1: 2, 5: 10, 20: 40 }[gap], half = (d + DEMO_W) / 2, y = 30, z = -9; demo.a.set(39 - half, y, z, Math.PI / 2); demo.b.set(39 + half, y, z, -Math.PI / 2);
+  const a = demo.line.geometry.attributes.position; a.setXYZ(0, 39 - d / 2, y + 0.4, z); a.setXYZ(1, 39 + d / 2, y + 0.4, z); a.needsUpdate = true; demo.line.geometry.computeBoundingSphere(); demo.words.pos.set(39, y + 3.2, z); demo.words.el.textContent = GAP_WORDS[gap]; }
+const demoVisible = (on) => { for (const c of [demo.a, demo.b]) { c.group.visible = on; } demo.line.visible = on; demo.words.hide = !on; };
+
+// ---- the rules as the child sets them ---------------------------------------------------------------------------------------------------------
+const S = { step: 'build', painted: new Map(), gap: 1, heights: 1, tests: [], shown: -1, firstPainted: false, rate: 1, saidFaster: false };
+window.sky = { get step() { return S.step; }, counts: { moveOn: 0, decisions: 0, longestWait: 0, firstAction: null }, record: () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } } };
+const C = window.sky.counts;
+const paintedList = () => [...S.painted.keys()].map((k) => k.split(',').map(Number)).sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+function paintCell(i, j, on, quiet = false) { const k = key(i, j);
+  if (on && !S.painted.has(k)) { const nf = noFly(s.g, [i, j]); S.painted.set(k, nf); if (!quiet) { nf.group.scale.y = 0.02; const t0 = performance.now(); const grow = () => { const f = Math.min(1, (performance.now() - t0) / 300 * SPEED); nf.group.scale.y = Math.max(0.02, f); if (f < 1) requestAnimationFrame(grow); }; requestAnimationFrame(grow); } }
+  else if (!on && S.painted.has(k)) { S.painted.get(k).dispose(); S.painted.delete(k); } }
+const setPainted = (list) => { for (const k of [...S.painted.keys()]) paintCell(...k.split(',').map(Number), false); for (const c of list) paintCell(c[0], c[1], true, true); };
+
+// ---- picking a cell with the mouse: the ground under the pointer, painted by click or by drag ------------------------------------------------
+const ray = new THREE.Raycaster(), v2 = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hitP = new THREE.Vector3();
+function cellAt(e) { const r = canvas.getBoundingClientRect(); v2.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(v2, cam);
+  let y = 0; for (let k = 0; k < 3; k++) { plane.constant = -y; if (!ray.ray.intersectPlane(plane, hitP)) return null; const g = groundAt(hitP.x, hitP.z); if (g === y) break; y = g; }
+  const [i, j] = cellOf(hitP.x, hitP.z); return SKY.has(key(i, j)) ? [i, j] : null; }
+// the yellow outline of the cell under the pointer
+const hoverMat = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffdf3d').multiplyScalar(1.3), depthTest: false, transparent: true, opacity: 0.95 });
+const hover = new THREE.Group(); for (const [x, z, w, d] of [[0, -5.7, 12, 0.6], [0, 5.7, 12, 0.6], [-5.7, 0, 0.6, 12], [5.7, 0, 0.6, 12]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.2, d), hoverMat); m.position.set(x, 0, z); m.renderOrder = 20; hover.add(m); }
+hover.visible = false; s.g.add(hover);
+const showHover = (c) => { if (!c) { hover.visible = false; return; } const [x, z] = cellMiddle(...c); hover.position.set(x, groundAt(x, z) + 0.35, z); hover.visible = true; };
+let drag = null, lockSign = null, lockTimer = 0;
+function sayLocked(i, j) { const [x, z] = cellMiddle(i, j); if (lockSign) { lockSign.el.remove(); s.plates.splice(s.plates.indexOf(lockSign), 1); } lockSign = plate(s, W.locked, [x, groundAt(x, z) + 9, z], 'locked'); const me = ++lockTimer;
+  setTimeout(() => { if (me !== lockTimer || !lockSign) return; lockSign.el.remove(); s.plates.splice(s.plates.indexOf(lockSign), 1); lockSign = null; }, 2500 / SPEED); beep(300, 0.08); }
+function touchCell(i, j, mode) { const k = key(i, j); if (LOCKED.has(k)) return false; const has = S.painted.has(k);
+  if (mode === 'paint' && !has) { paintCell(i, j, true); beep(620 + S.painted.size * 12, 0.09); } else if (mode === 'rub' && has) { paintCell(i, j, false); beep(420, 0.08); } else return false;
+  C.decisions++; if (!S.firstPainted && mode === 'paint') { S.firstPainted = true; says([W.firstPaint]); } refreshCount(); return true; }
+canvas.addEventListener('pointerdown', (e) => { if (S.step !== 'build' || e.button !== 0) return; const c = cellAt(e); if (!c) return; const k = key(...c);
+  if (LOCKED.has(k)) { sayLocked(...c); return; } drag = { mode: S.painted.has(k) ? 'rub' : 'paint', last: k }; touchCell(...c, drag.mode); try { canvas.setPointerCapture(e.pointerId); } catch (er) { /* no capture */ } });
+canvas.addEventListener('pointermove', (e) => { if (S.step !== 'build') { showHover(null); return; } const c = cellAt(e); showHover(c); canvas.style.cursor = c ? 'pointer' : '';
+  if (drag && c && key(...c) !== drag.last) { drag.last = key(...c); touchCell(...c, drag.mode); } });
+const endDrag = () => { drag = null; }; canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag); canvas.addEventListener('pointerleave', () => { if (!drag) showHover(null); });
+
+// ---- the band of the build step: three rule cards side by side, and the two buttons -------------------------------------------------------------
+let countEl = null;
+const refreshCount = () => { if (countEl) countEl.textContent = `No-fly squares: ${S.painted.size}`; };
+function gapCard() {
+  const card = document.createElement('div'); card.className = 'rule'; card.innerHTML = `<h3>Gap between drones</h3><div class="slider" role="slider" aria-valuemin="0" aria-valuemax="2"><div class="track"></div><i class="tick" style="left:16.6%"></i><i class="tick" style="left:50%"></i><i class="tick" style="left:83.4%"></i><div class="knob" tabindex="0"></div></div><div class="stops">${[1, 5, 20].map((g) => `<button class="stop" data-g="${g}">${gapPic(g)}<span>${esc(GAP_WORDS[g])}</span></button>`).join('')}</div>`;
+  const sl = card.querySelector('.slider'), knob = card.querySelector('.knob'), POS = { 1: 16.6, 5: 50, 20: 83.4 };
+  const show = () => { knob.style.left = `${POS[S.gap]}%`; sl.setAttribute('aria-valuenow', [1, 5, 20].indexOf(S.gap)); card.querySelectorAll('.stop').forEach((b) => b.classList.toggle('on', +b.dataset.g === S.gap)); };
+  const set = (g) => { if (g === S.gap) return; S.gap = g; C.decisions++; beep(520 + [1, 5, 20].indexOf(g) * 120, 0.09); show(); showGap(g); says([W.gap(g)]); };
+  const nearest = (clientX) => { const r = sl.getBoundingClientRect(), f = (clientX - r.left) / r.width * 100; return [1, 5, 20].reduce((a, g) => (Math.abs(POS[g] - f) < Math.abs(POS[a] - f) ? g : a), 1); };
+  sl.addEventListener('pointerdown', (e) => { if (S.step !== 'build') return; sl.classList.add('drag'); try { sl.setPointerCapture(e.pointerId); } catch (er) { /* no capture */ } set(nearest(e.clientX)); });
+  sl.addEventListener('pointermove', (e) => { if (!sl.classList.contains('drag')) return; const r = sl.getBoundingClientRect(); knob.style.left = `${Math.max(16.6, Math.min(83.4, (e.clientX - r.left) / r.width * 100))}%`; set(nearest(e.clientX)); });
+  const up = () => { if (!sl.classList.contains('drag')) return; sl.classList.remove('drag'); show(); }; sl.addEventListener('pointerup', up); sl.addEventListener('pointercancel', up);
+  card.querySelectorAll('.stop').forEach((b) => { b.onclick = () => set(+b.dataset.g); }); show(); return card; }
+function heightsCard() {
+  const card = document.createElement('div'); card.className = 'rule'; card.innerHTML = `<h3>Heights</h3><div class="pair"><button class="pick" data-h="1">${heightPic(false)}<span>Everyone at one height</span></button><button class="pick" data-h="2">${heightPic(true)}<span>Going out low, coming back high</span></button></div>`;
+  const show = () => card.querySelectorAll('.pick').forEach((b) => b.classList.toggle('on', +b.dataset.h === S.heights));
+  card.querySelectorAll('.pick').forEach((b) => { b.onclick = () => { const h = +b.dataset.h; if (h === S.heights) return; S.heights = h; C.decisions++; beep(h === 2 ? 700 : 560, 0.09); show(); showSheets(h); says([h === 2 ? W.two : W.one]); }; }); show(); return card; }
+function zonesCard() {
+  const card = document.createElement('div'); card.className = 'rule'; card.innerHTML = `<h3>No-fly zones</h3><div class="count">${SVG.glass}<span></span></div>`; countEl = card.querySelector('.count span'); refreshCount();
+  card.append(btn('Rub out all', '', () => { if (!S.painted.size) return; setPainted([]); C.decisions++; beep(380, 0.1); refreshCount(); })); return card; }
+let taxiBusy = 0;
+function stepBuild(first = false) {
+  S.step = 'build'; document.body.className = 'build'; ending = false; demoVisible(true); showGap(S.gap); showSheets(S.heights); clearSigns(); clearFlights(); clearPins();
+  const rules = document.createElement('div'); rules.className = 'rules'; rules.append(zonesCard(), gapCard(), heightsCard(), btn('Send one sky taxi with no rules', 'solo', sendOneTaxi));
+  const main = document.createElement('div'); main.className = 'main'; main.append(rules);
+  const btns = document.createElement('div'); btns.className = 'btns'; btns.append(btn('Send the first 3 flights', 'sun', () => startTest()));
+  ui({ step: 'Sky Rules', say: first || !S.tests.length ? W.open : [W.open[2]], tray: [btns, main] }); }
+
+// "Send one sky taxi with no rules": one sky taxi from the launch point straight to the West stop at height 22 in 6 seconds. It is a help, not a gate
+let oneTaxi = null;
+function sendOneTaxi() {
+  if (S.step !== 'build') return; const me = ++taxiBusy; beep(560, 0.08); clearSigns(); T.heldAt = null;
+  if (!oneTaxi) oneTaxi = taxi(s.g, { colour: COLOUR, size: 2.5 }); const L = POINTS.launch, D = POINTS.stops.west, lift = 0.7;
+  const path = [[L[0], L[1], L[2]], [L[0], 22, L[2]], [D[0], 22, D[2]], [D[0], D[1], D[2]]], lens = [22 - L[1], Math.hypot(D[0] - L[0], D[2] - L[2]), 22 - D[1]], total = lens.reduce((a, b) => a + b, 0);
+  oneTaxi.group.visible = true; const heading = Math.atan2(D[0] - L[0], D[2] - L[2]); let told = false; const t0 = performance.now();
+  const step = () => { if (me !== taxiBusy || S.step !== 'build') { oneTaxi.group.visible = false; return; } let el = (performance.now() - t0) / 1000 * SPEED; if (T.holdK != null && el >= T.holdK) { el = T.holdK; T.heldAt = T.holdK; } const k = Math.min(1, el / 6); let d = k * total, seg = 0; while (seg < 2 && d > lens[seg]) { d -= lens[seg]; seg++; }
+    const a = path[seg], b = path[seg + 1], f = lens[seg] ? Math.min(1, d / lens[seg]) : 1, p = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+    oneTaxi.set(p[0], p[1] + lift, p[2], heading); oneTaxi.setTilt(seg === 1 ? 0.2 : 0, 0);
+    const [i, j] = cellOf(p[0], p[2]); if (!told && seg === 1 && AREA_OF.get(key(i, j)) === 'school') { told = true; areaHappens('school', 1); says([W.taxiSay]); }
+    if (k < 1) requestAnimationFrame(step); else { thud(true); setTimeout(() => { if (me === taxiBusy && oneTaxi) oneTaxi.group.visible = false; }, 1500 / SPEED); } };
+  requestAnimationFrame(step); }
+
+// ---- what happens in an area when it is flown over ---------------------------------------------------------------------------------------------
+const speech = {};
+function speak(name) { if (speech[name]) return; const sp = SPEAK[name], p = plate(s, W.speech[name], sp.at, `speech ${sp.side}`); speech[name] = p; }
+function clearSigns() { for (const name of Object.keys(speech)) { const p = speech[name]; p.el.remove(); s.plates.splice(s.plates.indexOf(p), 1); delete speech[name]; } }
+function areaHappens(name, rate = 1, quiet = false) {
+  speak(name); if (quiet) return;
+  if (name === 'school') { bell(); for (const c of town.children) c.coverEars(true); setTimeout(() => { for (const c of town.children) c.coverEars(false); }, 5000 / SPEED / rate); }
+  if (name === 'lake') { flap(); town.herons.flyUp(); }
+  if (name === 'planes') { alert(); town.plane.climbAway(8 / rate); } }
+
+// ---- the test: eight flights in three waves ---------------------------------------------------------------------------------------------------
+const lift = (f) => (f.craft === 'taxi' ? 0.7 : 2.1);   // the craft stands on its skids or its parcel, so its middle is a little above the point
+let flights = [], pins = [], pinSay = null, R = null;
+function clearFlights() { for (const f of flights) { f.c.dispose(); f.num.el.remove(); s.plates.splice(s.plates.indexOf(f.num), 1); f.line.removeFromParent(); } flights = []; }
+function clearPins() { for (const p of pins) { p.el.remove(); s.plates.splice(s.plates.indexOf(p), 1); p.post.removeFromParent(); } pins = []; closePinSay(); }
+function closePinSay() { if (pinSay) { pinSay.el.remove(); s.plates.splice(s.plates.indexOf(pinSay), 1); pinSay = null; } for (const p of pins) p.el.classList.remove('open'); }
+const PIN_FACE = { close: '!', headon: SVG.headOn, wait: SVG.clock, school: SVG.bell, lake: SVG.heron, planes: SVG.plane };
+function addPin(pin) {
+  let y = pin.at[1] + 1.5; for (const q of pins) if (Math.hypot(q.at[0] - pin.at[0], q.at[2] - pin.at[2]) < 4 && Math.abs(q.y - y) < 5) y = q.y + 5.5;   // pins at one place stand one above the other
+  const g = groundAt(pin.at[0], pin.at[2]), post = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, y - g, 6), new THREE.MeshBasicMaterial({ color: '#ffffff' })); post.position.set(pin.at[0], (y + g) / 2, pin.at[2]); s.g.add(post);
+  const p = plate(s, '', [pin.at[0], y, pin.at[2]], 'pin'); p.el.innerHTML = PIN_FACE[pin.kind] || '!'; p.el.title = ''; p.el.setAttribute('role', 'button'); p.el.dataset.kind = pin.kind;
+  Object.assign(p, { post, at: pin.at, y, text: pin.text, kind: pin.kind }); pins.push(p);
+  p.el.addEventListener('click', (e) => { e.stopPropagation(); const was = pinSay && pinSay.of === p; closePinSay(); if (was) return; beep(660, 0.06); pinSay = plate(s, p.text, [p.at[0], p.y, p.at[2]], 'pinsay'); pinSay.of = p; p.el.classList.add('open'); });
+  return p; }
+
+const nextWords = ['Send the first 3 flights', 'Send the next 3 flights', 'Send the last 2 flights'];
+const T = { on: false, t: 0, waves: [], holdK: null, heldAt: null, idle: 0, lastReal: 0, events: [] };
+function startTest() {
+  if (S.step !== 'build') return; taxiBusy++; if (oneTaxi) oneTaxi.group.visible = false; closePinSay(); clearSigns(); clearPins(); clearFlights();
+  for (const c of town.children) c.coverEars(false); town.herons.settle(); town.plane.park();
+  const rules = { painted: paintedList(), gap: S.gap, heights: S.heights }; R = runTest(rules, PADS);
+  S.rate = S.tests.length ? 2 : 1; S.step = 'test'; document.body.className = 'test'; demoVisible(false); showHover(null);
+  // a craft and its number sign for every flight, and the line of its way ahead of it
+  flights = R.flights.map((f) => { const c = f.craft === 'taxi' ? taxi(s.g, { colour: COLOUR, size: 2.5 }) : drone(s.g, { colour: COLOUR, size: 2.5 }); c.group.visible = false;
+    const num = plate(s, '', [f.from[0], f.from[1] + 8, f.from[2]], 'num'); num.hide = true; num.el.textContent = String(f.n);
+    const pts = f.path ? [f.from, ...f.path.cruisePts, f.to] : [f.from], geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(new Array((pts.length + 1) * 3).fill(0), 3));
+    const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: FC })); line.visible = false; line.frustumCulled = false; s.g.add(line);
+    return { f, c, num, line, pts, waiting: false, wave: f.wave, landed: false, heading: null }; });
+  Object.assign(T, { on: true, t: 0, waves: [], heldAt: null, idle: 0, lastReal: performance.now(), events: [], told: new Set() });
+  sendWave(1); }
+// the button for the next wave is on show from 2 seconds after a wave has started
+function testBand() { const w = T.waves.length, nextUp = w < 3 && T.t - T.waves[w - 1].start >= 2;
+  const btns = document.createElement('div'); btns.className = 'btns'; if (nextUp) btns.append(btn(nextWords[w], 'sun', () => sendWave(w + 1)));
+  const sayNow = $('say').innerHTML; ui({ step: 'Your rules in the sky', say: [], tray: [btns], over: null }); $('say').innerHTML = sayNow; T.shownBtn = nextUp; }
+function sendWave(w) {
+  if (!T.on || T.waves.length !== w - 1) return; beep(600 + w * 60, 0.1); T.waves.push({ w, start: T.t }); T.heldAt = null;
+  if (w === 1) { ui({ step: 'Your rules in the sky', say: S.rate > 1 && !S.saidFaster ? [W.faster] : [], tray: [] }); if (S.rate > 1) S.saidFaster = true; }
+  const start = T.t, list = flights.filter((q) => q.wave === w), ev = (t, fn) => T.events.push({ t: start + t, fn });
+  // what Florence says, one sentence at a time, and what happens, at the moment it happens
+  if (list.some((q) => !q.f.flew)) ev(0.3, () => says([W.noWay]));
+  for (const m of R.meetings.filter((q) => q.wave === w && q.headOn && R.rules.heights === 1)) ev(Math.max(0.2, m.t - 2), () => says([W.headOn(m.a, m.b)]));
+  for (const m of R.closeCalls.filter((q) => q.wave === w)) ev(m.t, () => { whoosh(); for (const q of flights) if (q.f.n === m.a || q.f.n === m.b) q.c.wobble(); });
+  for (const pin of R.pins.filter((q) => q.wave === w)) ev(pin.t, () => addPin(pin));
+  for (const q of list) for (const ins of q.f.ins || []) { const shift = (q.f.ins || []).filter((o) => o.tau < ins.tau).reduce((a, o) => a + o.dur, 0); ev(q.f.leave + ins.tau + shift, () => { if (!T.told.has(`wait${w}`)) { T.told.add(`wait${w}`); says([W.waiting]); } }); }
+  for (const e of Object.values(R.firsts).filter((q) => q.wave === w)) ev(e.t, () => { areaHappens(e.area, S.rate); says([W.over[e.area](e.craft === 'taxi' ? 'A sky taxi' : 'A drone')]); });
+  // the aeroplane is coming in to land as the flight arrives in its way
+  const pe = R.firsts.planes && R.firsts.planes.wave === w ? R.firsts.planes : null; if (pe) T.plane = { start: start + pe.t, on: true };
+  T.events.sort((a, b) => a.t - b.t); swingTo = 7; testBand(); }
+function planeAt(tTo) { const x = 30 - 17 * tTo; let y = 22, z = 15, pitch = 0; if (x > 18) { const f = (x - 18) / 44; y = 22 * (1 - f); z = 15 - 3 * f * f; pitch = 0.06; } return { x, y, z, pitch }; }
+
+// ---- the clock of the test, every picture ------------------------------------------------------------------------------------------------------
+function tickTest(now) {
+  const real = Math.min(0.5, (now - T.lastReal) / 1000); T.lastReal = now; if (!T.on) return;
+  const w = T.waves.length, target = T.holdK != null && w ? T.waves[w - 1].start + T.holdK : null;
+  let dt = real * SPEED * S.rate; if (target != null) { dt = Math.max(0, Math.min(dt, target - T.t)); if (T.t >= target - 1e-6) T.heldAt = T.holdK; }
+  T.t += dt;
+  while (T.events.length && T.events[0].t <= T.t) T.events.shift().fn();
+  // the aeroplane on its way in
+  if (T.plane && T.plane.on) { const tTo = T.plane.start - T.t; if (tTo > 9) town.plane.craft.group.visible = false; else if (tTo > 0) { const a = planeAt(tTo), pc = town.plane.craft; pc.group.visible = true; pc.set(a.x, a.y, a.z, Math.PI / 2); pc.setTilt(a.pitch, 0); } else T.plane.on = false; }
+  // every craft
+  let flying = 0;
+  for (const q of flights) { const wave = T.waves.find((v) => v.w === q.wave); if (!wave) continue; const f = q.f;
+    if (!f.flew) { q.c.group.visible = true; q.c.set(f.from[0], f.from[1] + lift(f), f.from[2], q.c.heading); q.num.pos.set(f.from[0], f.from[1] + 8, f.from[2]); q.num.hide = false; continue; }
+    const tw = T.t - wave.start, st = f.tl.at(tw), nx = f.tl.at(tw + 0.15), p = st.p;
+    if (st.before && tw < f.leave - 0.05) { q.c.group.visible = false; q.num.hide = true; flying++; continue; }
+    if (st.state === 'landed') { if (!q.landed) { q.landed = true; thud(true); q.line.visible = false; q.landT = T.t; } const atLaunch = Math.abs(f.to[0] - POINTS.launch[0]) < 0.1 && Math.abs(f.to[2] - POINTS.launch[2]) < 0.1;
+      if (atLaunch && T.t - q.landT > 0.8) { q.c.group.visible = false; q.num.hide = true; } else { q.c.set(p[0], p[1] + lift(f), p[2], q.c.heading); q.num.pos.set(p[0], p[1] + 8, p[2]); q.num.hide = false; } q.c.setTilt(0, 0); setWaiting(q, false); continue; }
+    flying++; q.c.group.visible = true;
+    const dx = nx.p[0] - p[0], dz = nx.p[2] - p[2], moving = Math.hypot(dx, dz) > 0.02; let h = q.heading ?? Math.atan2(f.to[0] - f.from[0], f.to[2] - f.from[2]);
+    if (moving) { const want = Math.atan2(dx, dz); let d = want - h; d = Math.atan2(Math.sin(d), Math.cos(d)); h += d * Math.min(1, real * SPEED * S.rate * 6); } q.heading = h;
+    q.c.set(p[0], p[1] + lift(f), p[2], h); q.c.setTilt(moving && p[1] > Math.min(f.from[1], f.to[1]) + 1 ? 0.21 : 0, 0);
+    q.num.pos.set(p[0], p[1] + 8, p[2]); q.num.hide = false; setWaiting(q, st.state === 'waiting' || (st.state === 'ground' && !!st.q));
+    // the line of its way, ahead of it
+    const pts = q.pts; let best = 1, bd = Infinity; for (let k = 1; k < pts.length; k++) { const a = pts[k - 1], b = pts[k], ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l2 = ab[0] ** 2 + ab[1] ** 2 + ab[2] ** 2 || 1, u = Math.max(0, Math.min(1, ((p[0] - a[0]) * ab[0] + (p[1] - a[1]) * ab[1] + (p[2] - a[2]) * ab[2]) / l2)), d = Math.hypot(a[0] + ab[0] * u - p[0], a[1] + ab[1] * u - p[1], a[2] + ab[2] * u - p[2]); if (d < bd - 1e-6) { bd = d; best = k; } }
+    const arr = q.line.geometry.attributes.position, rest = [p, ...pts.slice(best)]; rest.forEach((v, k) => arr.setXYZ(k, v[0], v[1] + 0.2, v[2])); arr.needsUpdate = true; q.line.geometry.setDrawRange(0, rest.length); q.line.visible = true; }
+  // the result, when the last wave has landed
+  const allSent = T.waves.length === 3, landed = allSent && T.t >= Math.max(...T.waves.map((v) => v.start + R.waves[v.w - 1].length)) + 0.2;
+  swingTo = T.waves.some((v) => T.t < v.start + R.waves[v.w - 1].length) ? 7 : 0;
+  // the longest stretch in which nothing on the page could be used, in seconds at normal speed
+  const can = (T.waves.length < 3 && T.t - T.waves[T.waves.length - 1].start >= 2) || pins.length > 0;
+  if (!can && dt > 0) { T.idle += dt / S.rate; C.longestWait = Math.max(C.longestWait, +T.idle.toFixed(2)); } else if (can) T.idle = 0;
+  if (!T.shownBtn && T.waves.length < 3 && T.t - T.waves[T.waves.length - 1].start >= 2) testBand();
+  if (landed) { T.on = false; finishTest(); } }
+function setWaiting(q, on) { if (q.waiting === on) return; q.waiting = on; q.num.el.innerHTML = on ? `${esc(q.f.n)} ${SVG.clock}<span>Waiting</span>` : esc(q.f.n); }
+
+// ---- the result ----------------------------------------------------------------------------------------------------------------------------------
+function rowsOf(r) {
+  const rows = [], n = Object.values(r.flown).filter(Boolean).length;
+  const icon = (svg, flown) => `<span class="ic">${svg}${flown ? SVG.drone.replace('<svg ', '<svg class="over" ') : ''}</span>`;
+  rows.push({ check: 'Kept away', pic: `${icon(SVG.bell, r.flown.school)}${icon(SVG.heron, r.flown.lake)}${icon(SVG.plane, r.flown.planes)}`, mark: n === 0 ? 'g' : n === 1 ? 'f' : 'p',
+    text: n === 0 ? ['No flight went over the school, Heron Lake or the aeroplanes\' way in.'] : [r.flown.school && 'A flight went over the school, and the lesson stopped.', r.flown.lake && 'A flight went over Heron Lake, and the herons flew off.', r.flown.planes && 'An aeroplane had to climb away from a flight over the meadow.'].filter(Boolean) });
+  const cc = r.closeCalls.length;
+  rows.push({ check: 'Safe gap', pic: cc ? Array.from({ length: cc }, () => '<i class="pinmini">!</i>').join('') : '<i class="none"></i>', mark: cc === 0 ? 'g' : cc === 1 ? 'f' : 'p', text: [cc === 0 ? 'No two flights came too close.' : cc === 1 ? 'Two flights came too close once.' : `Flights came too close ${cc} times.`] });
+  const on = r.onTime, t = [on === 8 ? 'All 8 flights arrived on time.' : on >= 6 ? `${on} of 8 flights arrived on time. The others had to wait.` : `${on} of 8 flights arrived on time. The others waited or went a long way round.`]; if (r.noWay) t.push(`${r.noWay} could not find a way and stayed on the ground.`);
+  rows.push({ check: 'On time', pic: meter(on, `${on} of 8`, 8), mark: on === 8 ? 'g' : on >= 6 ? 'f' : 'p', text: t });
+  return rows; }
+function floSays(r, rows) { const out = []; if (Object.values(r.flown).some(Boolean)) out.push(W.res.area); if (r.closeCalls.length) out.push(W.res.close); if (r.headOnSlow) out.push(W.res.headOn);
+  if (r.rules.gap === 20 && r.late.length) out.push(W.res.big); if (r.longWay) out.push(W.res.long); if (rows.every((q) => q.mark === 'g')) out.push(W.res.all); return out; }
+function finishTest() { const test = { rules: R.rules, R }; S.tests.push(test); S.shown = S.tests.length - 1; swingTo = 0; for (const q of flights) q.line.visible = false; stepResult(true); }
+function stepResult(fresh = false) {
+  S.step = 'result'; document.body.className = 'result'; ending = false; demoVisible(false); const test = S.tests[S.shown], r = test.R, rows = rowsOf(r);
+  const main = document.createElement('div'); main.className = 'main';
+  main.innerHTML = `<div class="resgrid"><div class="rows">${rows.map((q) => `<div class="rrow"><div class="pic"><b>${esc(q.check)}</b><span>${q.pic}</span></div><div>${q.text.map((x) => `<p>${esc(x)}</p>`).join('')}</div><i class="mark ${q.mark}">${MARK[q.mark]}</i></div>`).join('')}</div>
+    <div class="tried"><b>Rules you have tried</b><div class="tryrow"><div class="chips">${S.tests.map((t, k) => `<button class="trybtn${k === S.shown ? ' on' : ''}" data-t="${k}" aria-pressed="${k === S.shown}">${esc(testName(k))}</button>`).join('')}</div><div class="pager" hidden><button class="pg" data-d="-1">▲ Earlier</button><button class="pg" data-d="1">▼ More</button></div></div><p class="shown">${esc(rulesLine(test.rules))}</p></div></div>`;
+  const btns = document.createElement('div'); btns.className = 'btns';
+  btns.append(btn('Keep these rules', 'sun', keepRules), btn('Change my rules and test again', '', () => { beep(500, 0.08); const t = S.tests[S.shown].rules; setPainted(t.painted); S.gap = t.gap; S.heights = t.heights; stepBuild(); }));
+  ui({ step: 'What happened', say: floSays(r, rows), tray: [btns, main] });
+  showOn(); main.querySelectorAll('.trybtn').forEach((b) => { b.onclick = () => { const k = +b.dataset.t; if (k === S.shown) return; beep(600, 0.08); S.shown = k; showTest(S.tests[k]); stepResult(); }; });
+  if (fresh && rows.every((q) => q.mark === 'g')) chime(); }
+// an earlier test again, without flying: its painted cells, gap, heights, pins, speech signs and result rows
+function showTest(test) { taxiBusy++; clearFlights(); clearPins(); clearSigns(); town.herons.settle(); town.plane.park(); for (const c of town.children) c.coverEars(false);
+  setPainted(test.rules.painted); S.gap = test.rules.gap; S.heights = test.rules.heights; showSheets(S.heights); showGap(S.gap); R = test.R;
+  for (const pin of test.R.pins) addPin(pin); for (const name of Object.keys(test.R.firsts)) areaHappens(name, 1, true); }
+// the list follows DIRECTION.md section 10: whole rows of 38 pixels, and "Earlier" and "More" turn to the other rows
+function showOn() { const box = document.querySelector('.tried .chips'); if (!box) return; const pager = document.querySelector('.tried .pager'), [up, down] = pager.querySelectorAll('.pg'), on = box.querySelector('.trybtn.on'), ROW = 38;
+  if (box.scrollHeight > box.clientHeight + 4) pager.hidden = false; const max = () => Math.max(0, Math.ceil((box.scrollHeight - box.clientHeight) / ROW) * ROW), go = (top) => { box.scrollTop = Math.max(0, Math.min(max(), Math.round(top / ROW) * ROW)); up.disabled = box.scrollTop <= 0; down.disabled = box.scrollTop >= max() - 2; };
+  go(on && on.offsetTop + ROW > box.clientHeight ? on.offsetTop - box.clientHeight + ROW : 0); for (const b of [up, down]) b.onclick = () => { beep(500, 0.06); go(box.scrollTop + (+b.dataset.d) * Math.max(ROW, Math.floor(box.clientHeight / ROW) * ROW)); }; }
+
+// ---- the end ---------------------------------------------------------------------------------------------------------------------------------------
+let endFleet = [], endT0 = 0;
+function keepRules() {
+  C.moveOn++; const test = S.tests[S.shown]; writeRules(test.rules); S.step = 'end'; document.body.className = 'end'; jingle(); closePinSay(); clearPins(); clearSigns(); clearFlights(); demoVisible(false);
+  const framed = window.parent !== window, next = QS.get('next'); try { if (framed) window.parent.postMessage({ skyRoutes: 'end', part: PART }, '*'); } catch (e) { /* played by itself */ }
+  const btns = document.createElement('div'); btns.className = 'btns';
+  if (framed && next) btns.append(btn(next, 'sun', () => { C.moveOn++; window.parent.postMessage({ skyRoutes: 'next', part: PART }, '*'); })); else btns.append(btn('Play again', 'sun', () => { C.moveOn++; location.reload(); }));
+  ui({ step: 'Your Sky Rules', say: [W.end], tray: [btns] });
+  // six craft of the fleet fly their ways at the heights of the child's rules, past the red glass of the child's zones
+  ending = true; swing = 0; swingTo = 0; glide({ eye: [-60, 30, 60], at: [10, 20, -10], fov: 45 }, 2);
+  const r = test.R; endFleet = r.flights.filter((f) => f.flew && f.wave <= 2).slice(0, 6).map((f) => ({ f, c: f.craft === 'taxi' ? taxi(s.g, { colour: COLOUR, size: 2.5 }) : drone(s.g, { colour: COLOUR, size: 2.5 }), heading: null }));
+  endT0 = performance.now(); }
+function tickEnd(now) { if (!endFleet.length) return; const period = Math.max(...endFleet.map((q) => q.f.tl.end)) + 1.5, t = ((now - endT0) / 1000 * SPEED) % period;
+  for (const q of endFleet) { const st = q.f.tl.at(t), nx = q.f.tl.at(t + 0.15), p = st.p, dx = nx.p[0] - p[0], dz = nx.p[2] - p[2]; if (Math.hypot(dx, dz) > 0.02) q.heading = Math.atan2(dx, dz); q.c.group.visible = st.state !== 'landed' && !(st.before && t < q.f.leave - 0.05); q.c.set(p[0], p[1] + lift(q.f), p[2], q.heading ?? 0); } }
+
+// ---- the stage ----------------------------------------------------------------------------------------------------------------------------------
+let lastNow = performance.now();
+s.tick = (t) => { const now = performance.now(), dt = Math.min(0.5, (now - lastNow) / 1000); lastNow = now; town.tick(t); demo.a.tick(t); demo.b.tick(t); if (oneTaxi) oneTaxi.tick(t); for (const q of flights) q.c.tick(t); for (const q of endFleet) q.c.tick(t);
+  if (!ending) { const d = swingTo - swing, stepA = dt * SPEED * 7 / 2.5; swing += Math.abs(d) <= stepA ? d : Math.sign(d) * stepA; placeCamera(); }
+  tickTest(now); tickEnd(now); };
+// the place of a cell on the screen, for the play script; and the numbers of the result on show
+const cellSpot = (i, j) => { const [x, z] = cellMiddle(i, j); return project(x, groundAt(x, z), z, canvas.getBoundingClientRect()); };
+Object.assign(window.sky, { cellSpot, hold: (k) => { T.holdK = k; T.heldAt = null; }, get heldAt() { return T.heldAt; },
+  test: () => { const t = S.tests[S.shown]; if (!t) return null; const r = t.R; return { rules: rulesRecord(t.rules), flown: r.flown, closeCalls: r.closeCalls.length, onTime: r.onTime, noWay: r.noWay, late: r.late, headOn: r.meetings.filter((m) => m.headOn).length, longestWave: +r.longestWave.toFixed(2), waves: r.waves.map((w) => +w.length.toFixed(2)), pins: r.pins.length, marks: rowsOf(r).map((q) => q.mark), florence: floSays(r, rowsOf(r)) }; },
+  pins: () => pins.map((p) => ({ kind: p.kind, text: p.text })), tests: () => S.tests.length });
+
+setScene(s); start(); showGap(1); showSheets(1);
+// ?at=result (or end) with paint, gap, heights and tried opens that result without flying, for checking only
+const AT_STEP = QS.get('at');
+if (AT_STEP === 'result' || AT_STEP === 'end') {
+  const parse = (q) => { const [paint, gap, heights] = q.split(':'); return { painted: parseCells(paint), gap: [1, 5, 20].includes(+gap) ? +gap : 1, heights: +heights === 2 ? 2 : 1 }; };
+  const list = (QS.get('tried') || '').split(';').filter(Boolean).map(parse); list.push({ painted: parseCells(QS.get('paint')), gap: [1, 5, 20].includes(+QS.get('gap')) ? +QS.get('gap') : 1, heights: +QS.get('heights') === 2 ? 2 : 1 });
+  for (const rules of list) { const painted = rules.painted.filter((c) => SKY.has(key(...c)) && !LOCKED.has(key(...c))); S.tests.push({ rules: { ...rules, painted }, R: runTest({ ...rules, painted }, PADS) }); }
+  S.shown = S.tests.length - 1; showTest(S.tests[S.shown]); stepResult(); if (AT_STEP === 'end') keepRules();
+} else stepBuild(true);
+C.firstAction = +((performance.now() - T0) / 1000).toFixed(2);

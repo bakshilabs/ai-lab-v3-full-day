@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky Routes: Your Rule Book</title>
+<!-- Step 6 of Sky Routes, the closing. Every word on the page is a placeholder, word for word from BRIEF.md.
+     ?at=book, ?at=who and ?at=jobs open a later step, ?record=sample and ?record=poor use a ready-made record, ?speed=N plays faster. All are for checking only. -->
+<link rel="stylesheet" href="../../../../ui/tokens.css">
+<link rel="stylesheet" href="../../../level-kit/kit.css">
+<style>
+  /* the owner's rules: the smallest text is 14 pixels, and every button is at least 56 pixels high, at every size */
+  .trial { font-size: 14px !important; } .btn { min-height: 56px !important; }
+  @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+  #ov { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+  #ov > * { pointer-events: auto; }
+  /* ---- the yellow rings: a ring over a thing in the town that can be clicked ---- */
+  .ring { position: absolute; width: 50px; height: 50px; margin: -25px 0 0 -25px; padding: 0; border-radius: 50%; background: rgba(255, 223, 61, .16); border: 7px solid var(--ui-sun); box-shadow: 0 0 0 3px var(--ui-ink), inset 0 0 0 3px var(--ui-ink), 0 0 18px 4px rgba(255, 223, 61, .75); cursor: pointer; animation: ringbeat 1.2s ease-in-out infinite alternate; z-index: 2; }
+  .ring::after { content: ''; position: absolute; inset: -16px; border-radius: 50%; }   /* a generous place to click */
+  .ring:hover { background: rgba(255, 223, 61, .45); } .ring.seen { background: rgba(255, 223, 61, .4); }
+  .ring.big { width: 64px; height: 64px; margin: -32px 0 0 -32px; }
+  @keyframes ringbeat { from { transform: scale(.92); } to { transform: scale(1.06); } }
+  /* ---- the signs of the night town ---- */
+  #ov > .plate { z-index: 3; }
+  .nsign { position: absolute; transform: translate(-50%, -100%); max-width: 330px; padding: 8px 14px 9px; background: var(--ui-paper); border: 3px solid var(--ui-ink); border-radius: 12px; box-shadow: 0 5px 0 var(--ui-shade); font: 700 18px/1.25 var(--ui-body); color: var(--ui-ink); text-align: center; pointer-events: none; z-index: 3; animation: fadein .3s ease-out both; }
+  /* ---- the rule book ---- */
+  .book { position: absolute; left: 50%; width: min(720px, calc(100% - 32px)); transform: translateX(-50%); background: var(--ui-paper); border: 4px solid var(--ui-ink); border-radius: 18px; box-shadow: 0 8px 0 var(--ui-ink); overflow: hidden; animation: fadein .35s ease-out both; font-size: calc(17px * var(--k, 1)); }
+  .book .bhead { display: flex; align-items: center; gap: 12px; padding: 6px 16px; background: var(--fleet); border-bottom: 4px solid var(--ui-ink); }
+  .book .bhead .badge { display: grid; place-items: center; width: 58px; height: 46px; flex: none; background: #fff; border: 3px solid var(--ui-ink); border-radius: 12px; } .book .bhead svg { width: 46px; height: 34px; }
+  .book .bhead h2 { margin: 0; font: 800 calc(26px * var(--k, 1))/1.1 var(--ui-display); color: var(--ui-ink); }
+  .book .bhead h2 small { display: block; margin-top: 2px; font: 700 15px/1.2 var(--ui-body); }
+  .book ol { margin: 0; padding: 8px 18px 4px 52px; font: 600 1em/1.28 var(--ui-body); }
+  .book ol li { padding: 2px 0 3px 4px; border-bottom: 2px solid var(--ui-paper-dim); } .book ol li::marker { font-family: var(--ui-display); font-weight: 800; }
+  .book .days { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 8px 16px 12px; }
+  .book .day { padding: 6px 10px 7px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 12px; }
+  .book .day b { display: block; margin-bottom: 3px; font: 800 17px/1.1 var(--ui-display); }
+  .book .day ul { display: grid; grid-template-columns: 1fr; gap: 1px; margin: 0; padding: 0; list-style: none; font: 700 15px/1.15 var(--ui-body); }
+  .book .day li { display: flex; align-items: center; gap: 6px; } .book .day svg { width: 20px; height: 20px; flex: none; }
+  .book.tight ol li { padding: 0 0 1px 4px; } .book.tight ol { padding-top: 4px; } .book.tight .days { padding: 5px 16px 8px; } .book.tight .day { padding: 4px 10px 5px; }
+  .band.bookband .say { flex: 1 1 560px; max-width: none; }
+  /* the question for the class, under Florence's words */
+  .say .q { margin-top: 8px; padding-top: 7px; border-top: 3px dashed var(--ui-ink-soft); } .say .q small { display: block; font: 700 15px/1.2 var(--ui-body); color: var(--ui-ink-soft); }
+  .say .q strong { display: block; font: 800 26px/1.2 var(--ui-display); }
+  /* ---- who decides: five cards above two boxes ---- */
+  .cards { position: absolute; left: 16px; right: 16px; top: 74px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  .wcard { min-height: 76px; padding: 9px 10px; background: var(--ui-paper); border: 3px solid var(--ui-ink); border-radius: 12px; box-shadow: 0 0 0 5px var(--ui-sun), 0 7px 0 3px var(--ui-ink); font: 700 17px/1.2 var(--ui-body); text-align: center; cursor: grab; touch-action: none; user-select: none; }
+  .wcard.sel { background: var(--ui-sun); transform: translateY(-4px); }
+  .wcard.drag { position: fixed; z-index: 20; pointer-events: none; cursor: grabbing; transform: rotate(-2deg); }
+  .wcard.gone { visibility: hidden; }
+  .wcard.placed { min-height: 0; padding: 6px 8px; font-size: 15px; box-shadow: 0 4px 0 var(--ui-ink); cursor: default; }
+  .boxes { position: absolute; left: 0; right: 0; bottom: 12px; top: 50%; display: flex; justify-content: center; gap: 6%; }
+  .dbox { width: 40%; display: flex; flex-direction: column; padding: 8px 12px 10px; background: rgba(255, 250, 240, .94); border: 4px solid var(--ui-ink); border-radius: 18px; box-shadow: 0 7px 0 var(--ui-ink); }
+  .dbox h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font: 800 24px/1.1 var(--ui-display); } .dbox h3 svg { width: 44px; height: 44px; flex: none; }
+  .dbox .slot { flex: 1; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; } .dbox .slot .wcard { width: calc((100% - 16px) / 3); }
+  .dbox.hot { background: var(--ui-sun); cursor: pointer; outline: 4px dashed var(--ui-ink); outline-offset: -12px; }
+  /* ---- the three jobs, in the band ---- */
+  .jobs { flex: 1 1 0; min-width: 0; } .jobs > b { display: block; margin-bottom: 5px; font: 800 17px/1.1 var(--ui-display); }
+  .jobs .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .job { padding: 6px 10px 7px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 12px; font: 600 15px/1.25 var(--ui-body); } .job b { font-family: var(--ui-display); font-weight: 800; }
+  .band.jobsband .say { flex-basis: 100%; max-width: none; } .band.jobsband .tray { flex: 1 1 100%; justify-content: space-between; flex-wrap: nowrap; align-items: end; } .band.jobsband .tray .btn { flex: none; }
+  .band.jobsband { min-height: 0; } .band.jobsband .flo { height: 140px; width: 108px; }
+</style>
+</head>
+<body>
+<script type="module" src="level.js"></script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+// Plays the closing of Sky Routes on the sample path of BRIEF.md and saves a picture of every step in pictures/play/.
+//   node play.mjs                         the sample path with ?record=sample, then one picture of the rule book with ?record=poor
+//   node play.mjs --compare               the same screens with the two check records side by side, saved in pictures/compare/
+//   node play.mjs --at "name::query::ms"  single pictures (name :: the page's query :: how long to wait), saved in pictures/check/
+//   --size 1024x768 changes the size of the pictures, --speed 3 plays the animations faster, --port changes the port (8827)
+// It serves docs/redesign and uses the pre-installed Playwright Chromium with software WebGL. It prints one line for each picture, a line on
+// fit for each picture (the smallest text on show, and whether the rule book or anything in the band is cut), every page error, the four counts and the record.
+import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
+const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' };
+const args = process.argv.slice(2), opt = (name, d) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : d; }, PORT = +opt('--port', 8827), speed = +opt('--speed', 1), [W, H] = opt('--size', '1280x720').split('x').map(Number);
+const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
+await new Promise((r) => srv.once('listening', r));
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const URL = `http://localhost:${PORT}/concepts/sky-routes/levels/6-closing/index.html`; let errors = 0, n = 0;
+const open = async (query) => { const p = await browser.newPage({ viewport: { width: W, height: H } }); p.setDefaultTimeout(240000); p.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); }); p.on('console', (m) => { if (m.type() === 'error') console.log('CONSOLE', m.text()); });
+  await p.addInitScript(() => { try { localStorage.removeItem('skyroutes.v1'); } catch (e) { /* no record */ } }); const t0 = Date.now(); await p.goto(`${URL}?fx=on&speed=${speed}&${query}`); await p.waitForFunction(() => window.ready && window.sky && window.sky.step, null, { timeout: 300000 }); p.t0 = Date.now() - t0; return p; };
+// the smallest text on show, whether the rule book is inside the picture, and whether anything in the band or over the picture is cut
+const fitOf = (p) => p.evaluate(() => { const view = document.getElementById('view').getBoundingClientRect(), app = document.querySelector('.app').getBoundingClientRect(); let small = 99, smallText = '', cut = [];
+  for (const el of document.querySelectorAll('.app *')) { if (el.closest('[hidden]') || el.closest('svg')) continue; const own = [...el.childNodes].some((t) => t.nodeType === 3 && t.textContent.trim()); if (!own) continue; const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || cs.display === 'none' || el.offsetParent === null && cs.position !== 'fixed') continue;
+    const fs = parseFloat(cs.fontSize); if (fs < small) { small = fs; smallText = el.textContent.trim().slice(0, 40); }
+    if (el.scrollWidth > el.clientWidth + 2 && cs.overflow !== 'visible') cut.push(el.textContent.trim().slice(0, 30));
+    const r = el.getBoundingClientRect(); if (r.bottom > app.bottom + 1 || r.right > app.right + 1 || r.left < app.left - 1) cut.push('outside: ' + el.textContent.trim().slice(0, 30)); }
+  const book = document.querySelector('.book'), br = book && book.getBoundingClientRect();
+  return { smallest: small, smallText, cut, book: book ? { top: Math.round(br.top - view.top), bottom: Math.round(br.bottom - view.top), view: Math.round(view.height), inside: br.top >= view.top - 1 && br.bottom <= view.bottom + 1, k: getComputedStyle(book).getPropertyValue('--k') } : null }; });
+const save = async (p, dir, name) => { fs.mkdirSync(path.join(here, dir), { recursive: true }); const file = path.join(here, dir, `${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 84, timeout: 180000 });
+  const f = await fitOf(p); console.log(`${dir}/${name}.jpg`, fs.statSync(file).size, 'bytes', await p.evaluate(() => window.sky.step), '| smallest text', f.smallest, `"${f.smallText}"`, f.cut.length ? `| CUT ${JSON.stringify(f.cut)}` : '| nothing cut', f.book ? `| book ${JSON.stringify(f.book)}` : ''); };
+const press = (p, words) => p.click(`button:text-is("${words}")`, { force: true });
+const ring = (p, k) => p.click(`.ring[data-k="${k}"]`, { force: true });
+async function drag(p, card, box) { const a = await p.locator(`.wcard[data-card="${card}"]`).boundingBox(), b = await p.locator(`.dbox[data-box="${box}"]`).boundingBox();
+  await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await p.mouse.down(); await p.mouse.move(a.x + a.width / 2 + 10, a.y + a.height / 2 + 10, { steps: 2 }); await p.mouse.move(b.x + b.width / 2, b.y + b.height * 0.6, { steps: 10 }); await p.mouse.up(); }
+
+if (args.includes('--at')) {
+  for (const a of args.slice(args.indexOf('--at') + 1).filter((q) => q.includes('::'))) { const [name, query, ms = 5000] = a.split('::'); const p = await open(query); await p.waitForTimeout(+ms); await save(p, 'pictures/check', name); await p.close(); }
+} else if (args.includes('--compare')) {
+  // the same screens for the two check records, so that the differences can be seen side by side
+  for (const rec of ['sample', 'poor']) {
+    const p = await open(`record=${rec}`), shot = async (name, ms = 1500) => { await p.waitForTimeout(ms); await save(p, 'pictures/compare', `${rec}-${name}`); };
+    await shot('1-night', 4000);
+    for (const k of ['pad', 'zone', 'flight', 'depot', 'hospital']) { if (await p.locator(`.ring[data-k="${k}"]`).count()) { await ring(p, k); await shot(`2-sign-${k}`, 1200); } else console.log(`${rec}: no ${k} ring, as the brief says`); }
+    await press(p, 'Open my rule book'); await shot('3-book', 2000); await p.close();
+    const q = await open(`record=${rec}&at=jobs`); await q.waitForFunction(() => document.querySelector('.ring[data-k="drone"]')); await q.waitForTimeout(1500); await save(q, 'pictures/compare', `${rec}-4-hill`); await q.close();
+  }
+} else {
+  const p = await open('record=sample'), shot = async (name, ms = 1500) => { await p.waitForTimeout(ms); await save(p, 'pictures/play', `${String(++n).padStart(2, '0')}-${name}`); };
+  const firstAction = await p.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent === 'Open my rule book'); return b && b.offsetParent ? 0 : null; });
+  await shot('night', 4000);
+  await ring(p, 'pad'); await shot('pad-ring-sign', 1200);
+  await ring(p, 'flight'); await shot('first-flight-sign', 1200);
+  await press(p, 'Open my rule book'); await shot('rule-book', 2000);
+  await press(p, 'Next'); await shot('cards', 1500);
+  await drag(p, 1, 'people'); await p.waitForTimeout(600);
+  await drag(p, 4, 'people'); await p.waitForTimeout(500); await shot('card-4-in-people', 100); await p.waitForTimeout(2400 / speed); await shot('card-4-slid-across', 300);
+  await drag(p, 2, 'people'); await p.waitForTimeout(500); await drag(p, 3, 'people'); await p.waitForTimeout(500); await drag(p, 5, 'autopilot');
+  await p.waitForSelector('button:text-is("Next")'); await shot('all-five-placed', 1200);
+  await press(p, 'Next'); await p.waitForFunction(() => document.querySelector('.ring[data-k="drone"]')); await shot('hill', 1500);
+  await ring(p, 'drone'); await shot('drone-at-2-seconds', 2000 / speed - 400 > 0 ? 2000 / speed - 400 : 100);
+  await p.waitForFunction(() => window.sky.step === 'end', null, { timeout: 120000 }); await shot('end', 1500);
+  console.log('counts', JSON.stringify({ ...(await p.evaluate(() => window.sky.counts)), firstAction }), `(the page was ready ${(p.t0 / 1000).toFixed(1)} s after it was opened on this machine)`);
+  console.log('record written:', await p.evaluate(() => localStorage.getItem('skyroutes.v1'))); await p.close();
+  const q = await open('record=poor&at=book'); await q.waitForTimeout(3000); await save(q, 'pictures/play', `${String(++n).padStart(2, '0')}-poor-rule-book`); await q.close();
+}
+console.log(errors ? `${errors} page errors` : 'no page errors'); await browser.close(); srv.close(); process.exit(errors ? 1 : 0);

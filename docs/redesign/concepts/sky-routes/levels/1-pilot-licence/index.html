@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky Routes: Pilot Licence</title>
+<!-- Step 1 of Sky Routes, built from levels/1-pilot-licence/BRIEF.md on the shared town and the level kit. Every word on the page is a placeholder.
+     index.html?speed=4 plays everything faster, and ?at=fly1, report1, fly2, thirty or end opens a later step with a ready-made flight, for checking only. -->
+<link rel="stylesheet" href="../../../../ui/tokens.css">
+<link rel="stylesheet" href="../../../level-kit/kit.css">
+<style>
+  /* everything that lies over the picture during a flight; nothing here can be clicked except the thirty drones' signs */
+  #hud { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+  #hud > * { position: absolute; }
+  /* the four pale arrows of the first six seconds */
+  .help { display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: rgba(255, 255, 255, .62); border: 2px solid rgba(31, 42, 68, .35); border-radius: 14px; font: 800 20px/1.1 var(--ui-display); color: var(--ui-ink); transition: opacity .6s; }
+  .help svg { width: 30px; height: 30px; flex: none; }
+  .help.l { left: 16px; top: 50%; transform: translateY(-50%); } .help.r { right: 16px; top: 50%; transform: translateY(-50%); }
+  .help.u { left: 50%; top: 78px; transform: translateX(-50%); } .help.d { left: 50%; bottom: 14px; transform: translateX(-50%); }
+  .help.off { opacity: 0; }
+  /* the yellow arrow at the edge that points to the beam when the beam is out of the picture */
+  .toBeam { width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: var(--ui-sun); border: 3px solid var(--ui-ink); box-shadow: 0 4px 0 var(--ui-ink); display: grid; place-items: center; }
+  .toBeam svg { width: 40px; height: 40px; }
+  /* Florence's warning: a sign with an arrow at the edge on the side the other drone comes from */
+  .warn { display: flex; align-items: center; gap: 6px; padding: 8px 12px; background: #ff8a2a; border: 3px solid var(--ui-ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ui-ink); animation: pulse .5s ease-in-out infinite alternate; }
+  .warn svg { width: 46px; height: 46px; } @keyframes pulse { to { filter: brightness(1.12); } }
+  .warn.left { left: 16px; top: 50%; margin-top: 40px; } .warn.right { right: 16px; top: 50%; margin-top: 40px; } .warn.ahead { left: 50%; top: 132px; transform: translateX(-50%); } .warn.behind { left: 50%; bottom: 70px; transform: translateX(-50%); }
+  /* the height sign at the top right: a little drone beside a bar with a tree, a house and the tower on it */
+  .alt { right: 16px; top: 112px; padding: 6px 8px 4px; background: var(--ui-paper); border: 3px solid var(--ui-ink); border-radius: 14px; box-shadow: var(--ui-shadow-rest); }
+  .alt svg { display: block; width: 96px; height: 196px; }
+  /* the speed sign beside the drone while it comes down */
+  .speed { display: flex; align-items: center; gap: 6px; padding: 7px 10px; margin-top: -24px; background: var(--ui-paper); border: 3px solid var(--ui-ink); border-radius: 12px; box-shadow: 0 4px 0 var(--ui-shade); }
+  .speed .bar { height: 22px; border: 2px solid var(--ui-ink); border-radius: 6px; transition: width .1s; }
+  .speed .bar.ok { background: #1c9a55; } .speed .bar.fast { background: #ff8a2a; }
+  .speed svg { width: 26px; height: 26px; }
+  /* the count of the thirty drones' close calls */
+  .count { left: 50%; top: 76px; transform: translateX(-50%); padding: 8px 18px; background: var(--ui-paper); border: 3px solid var(--ui-ink); border-radius: 14px; box-shadow: var(--ui-shadow-rest); font: 800 24px/1.1 var(--ui-display); white-space: nowrap; }
+  /* pale streaks of wind */
+  .streaks { inset: 0; } .streaks i { position: absolute; height: 3px; width: 140px; border-radius: 3px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.75), rgba(255,255,255,0)); animation: blow 1.6s linear infinite; }
+  .streaks.rtl i { animation-name: blowBack; }
+  @keyframes blow { from { transform: translateX(-200px); } to { transform: translateX(1500px); } } @keyframes blowBack { from { transform: translateX(1500px); } to { transform: translateX(-200px); } }
+  /* the paper cards in the band: the flight report and the licence */
+  .paper { display: flex; flex-direction: column; gap: 6px; padding: 10px 14px 12px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 16px; box-shadow: var(--ui-shadow-rest); }
+  .paper h3 { margin: 0; font: 800 21px/1.15 var(--ui-display); }
+  .paper .row { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px; align-items: center; font: 600 17px/1.28 var(--ui-body); }
+  .paper .row + .row { border-top: 2px solid var(--ui-paper-dim); padding-top: 6px; }
+  .paper .pic { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; min-height: 30px; }
+  .paper .pic svg { width: 26px; height: 26px; } .paper .pic svg.wide { width: 64px; height: 34px; }
+  .paper .none { font: 700 15px/1 var(--ui-body); color: var(--ui-ink-soft); }
+  .tray .paper { flex: 1 1 440px; max-width: 640px; }
+  .licence { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 14px; }
+  .licence .badge { width: 74px; height: 60px; flex: none; }
+  .licence .lines { flex: 1 1 260px; display: flex; flex-direction: column; gap: 4px; } .licence p { margin: 0; font: 600 18px/1.3 var(--ui-body); }
+  .licence .flights { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px; }
+  .licence .flights .btn { min-height: 56px; padding: 6px 16px; }
+  .btn.on { outline: 4px solid var(--ui-ink); outline-offset: 2px; }
+  .hold { touch-action: none; user-select: none; }
+  @media (max-width: 900px), (max-height: 700px) { .paper .row { font-size: 15px; grid-template-columns: 96px minmax(0, 1fr); gap: 6px; } .paper h3 { font-size: 18px; } .paper { padding: 7px 10px 8px; gap: 3px; } .paper .pic svg { width: 22px; height: 22px; } .paper .pic svg.wide { width: 54px; height: 30px; } .help { font-size: 17px; } .alt svg { width: 78px; height: 160px; } .alt { top: 96px; } .licence p { font-size: 16px; } }
+</style>
+</head>
+<body>
+<script type="module" src="level.js"></script>
+</body>
+</html>
