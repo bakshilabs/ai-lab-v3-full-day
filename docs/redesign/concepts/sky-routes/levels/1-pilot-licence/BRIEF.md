@@ -6,7 +6,7 @@ Read `DIRECTION.md` and `SHARED-DISTRICT-BRIEF.md` first. Build in this folder. 
 
 The child flies one drone by hand across the town and back, and finds that one pilot can fly one drone, but nobody could watch thirty.
 
-It takes about 6 minutes. It reads `colour` and writes `licence`. The town is built with `hour: 10`, no pads, people on.
+It takes about 6 minutes. It reads `colour` and writes `licence`. The town is built with `hour: 10` and people on. If the record already holds `pads` (the child may play Landing Pads first), those pads stand in the town; otherwise there are none. This level plays the same either way.
 
 ## How the drone is flown
 
