@@ -282,7 +282,7 @@ function unselect() { const P = S.sel; S.sel = null; if (P) glide(P, padAt(P), 0
 function springBack(P) { beep(330, 0.08, 'sine', 0.05); glide(P, padAt(P), 0.38, 3); }
 // set down on a site: the last stretch down, a soft knock, a small ring of dust and the note
 function setDown(P, note) { const id = P.anim + 1; glide(P, padAt(P), P.base[1] - padAt(P)[1] > 1 || Math.hypot(P.base[0] - padAt(P)[0], P.base[2] - padAt(P)[2]) > 1 ? 0.22 : 0.12, 0).then((ok) => {
-  if (!ok || P.anim !== id) return; SKY.thud(true); note(); const [x, y, z] = padAt(P); dust(x, y, z); P.flash = now(); if (P.site) { LEANP.want = [x, y, z]; LEANP.until = now() + 1.8; } }); }
+  if (!ok || P.anim !== id) return; SKY.thud(true); note(); const [x, y, z] = padAt(P); dust(x, y, z); P.flash = now(); if (P.site) { LEANP.want = [x, y, z]; LEANP.until = now() + 1.0; } }); }
 
 function placeOn(P, n) {
   if (P.site === n) { putPad(P); return; }
@@ -503,6 +503,7 @@ setScene(s); start(); setSigns(); rings();
 window.sky.spotAt = (x, y, z) => spotOf(x, y, z);
 // for checking: whether the camera is back in the table view, and how tall the neighbours' figures stand in the picture, in pixels
 window.sky.camStill = () => CLOSE.k < 0.01 && LEANP.k < 0.01 && !S.sending;
+window.sky.sentSites = () => S.pads.filter((P) => P.sent).map((P) => P.site);
 window.sky.figPx = () => Object.fromEntries(Object.values(groups).map((g) => { const b = new THREE.Box3().setFromObject(g.figs[0].group), c = b.getCenter(new THREE.Vector3()); return [g.h.id, Math.round(Math.abs(spotOf(c.x, b.min.y, c.z)[1] - spotOf(c.x, b.max.y, c.z)[1]))]; }));
 window.sky.where = () => ({ fov: Math.round(cam.fov * 10) / 10, groups: Object.fromEntries(Object.values(groups).map((g) => [g.h.id, spotOf(g.x, g.y, g.z)])), sites: sites.filter(Boolean).map((st) => [st.n, ...spotOf(st.x, st.y, st.z)]) });
 const AT_STEP = QS.get('at'), PADS = (QS.get('pads') || '').split('').map(Number).filter((n) => n >= 1 && n <= 8).slice(0, 3);

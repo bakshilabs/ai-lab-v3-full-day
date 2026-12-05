@@ -161,7 +161,11 @@ function place(c, noOff = false) { let p = basePos(c); const o = override(c); c.
   const st = c.st, u = S.u; if (st && S.run && st.run === S.run) { if (u >= st.u0 && u < st.tE) { const a = ease(clamp((u - st.u0) / (st.tE - st.u0))); p = st.prev ? lerp3(st.prev, st.target, a) : lerp3(p, st.target, a); }
     else if (u >= st.tE && u < st.hE) p = st.target; else if (u >= st.hE && u < st.rE) p = lerp3(st.target, p, ease((u - st.hE) / (st.rE - st.hE))); }
   if (!noOff) { const k = 1 - ease(clamp((performance.now() - c.offT) / c.offD)); if (k > 0) p = [p[0] + c.off[0] * k, p[1] + c.off[1] * k, p[2] + c.off[2] * k]; }
+  if (S.step === 'end' && c.loop) p = lerp3(p, endLoop(c.loop), ease(clamp((performance.now() - S.endT0) / 1000 * SPEED / 2.5)));
   return p; }
+/* The last picture is the shared town's hilltop-19 (LOOK-AND-FEEL-UPGRADE.md, Part B, moment 4): during the 2.5-second glide every craft leaves its
+   route and joins the same wide circles over the town that hilltop-19 uses, so that all thirty lights and their trails are in front of the family. */
+const endLoop = (f) => { const a = f.a + (performance.now() - S.endT0) / 1000 * SPEED * f.w; return [f.cx + Math.cos(a) * f.r, f.y, f.cz + Math.sin(a) * f.r]; };
 let lastNow = performance.now();
 function layout() { let p; const now = performance.now(), dt = Math.min(0.2, (now - lastNow) / 1000) * SPEED; lastNow = now;
   for (const c of C) { p = place(c); const q = c.shown || p, dx = p[0] - q[0], dz = p[2] - q[2], mv = Math.hypot(dx, dz);
@@ -347,7 +351,8 @@ function keepDay() { counts.moveOn++; let o = {}; try { const t = localStorage.g
   const framed = window.parent !== window, next = QS.get('next'); try { if (framed) window.parent.postMessage({ skyRoutes: 'end', part: '5-thirty-in-the-sky' }, '*'); } catch (e) { /* played by itself */ }
   const last = framed && next ? btn(next, 'sun', () => { counts.moveOn++; window.parent.postMessage({ skyRoutes: 'next', part: '5-thirty-in-the-sky' }, '*'); }) : btn('Play again', 'sun', () => { counts.moveOn++; location.href = location.pathname; });
   ui({ step: 'Your sky', say: ['You are not flying any of them. You wrote the rules, you watched, and you added a rule when one was missing. That is your job, and the autopilot cannot do it.'], tray: [last] });
-  S.part = 'end'; S.run = null; for (const c of C) { c.cr.group.scale.setScalar(1); c.shadow.visible = false; if (c.cr.trail) c.cr.trail(true, 16); } smooth(1.5);
+  S.part = 'end'; S.run = null; S.endT0 = performance.now(); C.filter((c) => c.kind !== 'em').forEach((c, k) => { c.loop = { cx: -40 + (k % 6) * 18 + Math.sin(k) * 4, cz: -34 + Math.floor(k / 6) * 13, r: 5 + (k % 4) * 1.5, y: [18, 22, 26][k % 3], w: (k % 2 ? 1 : -1) * (0.18 + (k % 5) * 0.02), a: k * 1.3 }; });
+  for (const c of C) { c.cr.group.scale.setScalar(1); c.shadow.visible = false; if (c.cr.trail) c.cr.trail(true, 16); } smooth(1.5);
   const l = districtLook({ time: 19, view: 'street' }); lookT = 19; applyLook(s, l, { centre: [-3, -3], half: 110 }); town.setNight(l.night); town.setClock(19, 0);
   // the family stands 13 units in front of the camera, on the flat top of the hill, so that they are seen whole above the paper band
   if (!family) family = familyGroup(group(s.g, -54.2, 9, -30.2), 2.1);
@@ -393,7 +398,7 @@ function dodge() { const pins = visiblePins().filter((p) => !p.hide && p.el.styl
     if (lift !== (sg.lift || 0)) { sg.lift = lift; sg.el.style.marginTop = lift ? `${-lift}px` : ''; } } }
 
 // the last picture, from the Hill Top at 19:00: the red glass is fainter so that the dusk sky keeps its colour, and a craft that passes right in front of the family is not drawn
-function endLook(cp) { if (!S.endGlass) { S.endGlass = true; for (const g of glass.values()) g.group.traverse((m) => { if (m.isMesh && m.material.map) m.material.opacity = 0.45; });
+function endLook(cp) { if (!S.endGlass) { S.endGlass = true; for (const g of glass.values()) g.group.traverse((m) => { if (m.isMesh && m.material.map) m.material.opacity = 0.22; });
     // a pad within 20 units of the last picture's eye (−66, −36) keeps its lights but not its tall cone of light, which would stand like a pane of glass in front of the tower
     for (const pd of town.pads.values()) { const w = pd.group.getWorldPosition(new THREE.Vector3()); if (Math.hypot(w.x + 66, w.z + 36) < 20) pd.group.traverse((m) => { if (m.isMesh && m.material.blending === THREE.AdditiveBlending && m.geometry.type === 'CylinderGeometry') m.scale.setScalar(0); }); } }
   for (const c of C) if (c.shown) c.cr.group.visible = Math.hypot(c.shown[0] - cp.x, c.shown[1] - cp.y, c.shown[2] - cp.z) > 16; }
@@ -458,10 +463,13 @@ function feelTick(t) { const dt = Math.max(0, t - lastT); lastT = t; camera(t); 
 
 // ---- counting for the lessons -----------------------------------------------------------------------------------------------------------------------
 let waitFrom = null, held0 = 0, seenControl = false;
-setInterval(() => { const can = !!document.querySelector('#tray button:not(:disabled), .board:not([hidden]) button:not(:disabled)');
+/* The wait is stamped the moment the buttons change (a watcher on the page), not by a timer: on the slow recording machine a timer fires up to a second late, and that lateness was being counted as waiting. */
+function watchWait() { const can = !!document.querySelector('#tray button:not(:disabled), .board:not([hidden]) button:not(:disabled)');
   if (can) { if (!seenControl) { seenControl = true; counts.firstAction = Math.round(performance.now() / 100) / 10; }
     if (waitFrom !== null) { const w = (performance.now() - waitFrom - (S.heldMs - held0)) / 1000 * SPEED; counts.longestWait = Math.max(counts.longestWait, Math.round(w * 10) / 10); waitFrom = null; } }
-  else if (seenControl && waitFrom === null) { waitFrom = performance.now(); held0 = S.heldMs; } }, 100);
+  else if (seenControl && waitFrom === null) { waitFrom = performance.now(); held0 = S.heldMs; } }
+new MutationObserver(watchWait).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['disabled', 'hidden'] });
+setInterval(watchWait, 100);
 
 // ---- for the play script -------------------------------------------------------------------------------------------------------------------------------
 window.sky = { S, R, counts, get step() { return S.step; }, record: () => { try { return localStorage.getItem('skyroutes.v1'); } catch (e) { return null; } },

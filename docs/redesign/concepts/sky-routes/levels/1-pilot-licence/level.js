@@ -137,8 +137,14 @@ const inTowerM = (x, y, z, m) => TOWERS.some((T) => { if (y > (T.sky ? 34.5 : T.
 const eyeFor = (a, u, d = 7) => { const h = camH + a; return [F.x - Math.sin(h) * d, F.y + 3 + u, F.z - Math.cos(h) * d]; };
 function clearTo(e) { for (let i = 1; i <= 24; i++) { const t = i / 24; if (inTowerM(F.x + (e[0] - F.x) * t, F.y + (e[1] - F.y) * t, F.z + (e[2] - F.z) * t, 1.6)) return false; } return true; }
 // a tower close to the eye fills the picture, so a place near one costs more: nothing beyond 10, rising to 1.2 at 5
-function nearTower(e) { let m = 0; for (const d of [10, 9, 8, 7, 6, 5]) { if (inTowerM(e[0], e[1], e[2], d)) m = (10 - d) * 0.24; else break; } return m; }
-const CANDS = [[0, 0], [0.45, 0], [-0.45, 0], [0, 5], [0.8, 3], [-0.8, 3], [0, 10], [1.2, 6], [-1.2, 6], [1.6, 9], [-1.6, 9], [0, 16]], CO = { a: 0, u: 0 };
+function nearTower(e) { let m = 0; for (const d of [10, 9, 8, 7, 6, 5]) { if (inTowerM(e[0], e[1], e[2], d)) m = (10 - d) * 0.24; else break; }
+  // and a wall in the near part of the picture: a fan of points 3 to 11 ahead of the eye, across the middle of the view and a little above and below
+  const at = [F.x + Math.sin(camH) * 10, F.y, F.z + Math.cos(camH) * 10], h0 = Math.atan2(at[0] - e[0], at[2] - e[2]), p0 = Math.atan2(at[1] - e[1], Math.hypot(at[0] - e[0], at[2] - e[2]));
+  for (const da of [-0.5, -0.25, 0, 0.25, 0.5]) for (const dp of [-0.25, 0, 0.25]) for (const r of [3, 5, 7, 9, 11]) {
+    const h = h0 + da, pp = p0 + dp, q = [e[0] + Math.sin(h) * Math.cos(pp) * r, e[1] + Math.sin(pp) * r, e[2] + Math.cos(h) * Math.cos(pp) * r];
+    if (inTowerM(q[0], q[1], q[2], 0)) { m += (12 - r) * 0.04; break; } }
+  return m; }
+const CANDS = [[0, 0], [0.45, 0], [-0.45, 0], [0, 5], [0.8, 3], [-0.8, 3], [0, 10], [1.2, 6], [-1.2, 6], [1.6, 9], [-1.6, 9], [0, 16], [0.8, 12], [-0.8, 12], [0, 22]], CO = { a: 0, u: 0 };
 function followView(dt = 0) {
   let best = null, bc = 1e9; for (const [a, u] of CANDS) { const e = eyeFor(a, u), cost = Math.abs(a) + u * 0.08 + 0.5 * Math.abs(a - CO.a) + 0.03 * Math.abs(u - CO.u) + nearTower(e); if (cost < bc && clearTo(e) && !inTowerM(e[0], e[1], e[2], 5)) { best = [a, u]; bc = cost; } }
   if (!best) best = [CO.a, 16]; const kk = 1 - Math.exp(-dt / 0.28); CO.a += (best[0] - CO.a) * kk; CO.u += (best[1] - CO.u) * kk;

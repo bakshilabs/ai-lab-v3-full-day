@@ -62,12 +62,13 @@ What was changed in the model, all in `TUNE` at the top of `model.js`: the five 
 
 ## The look and feel upgrade (Part B)
 
-- The level passes `traffic: false` to `buildDistrict`. The district's notes do not yet describe a `traffic` option, so the town is built as before; if the option arrives and should be on in this level, that is a one-word change.
+- The district's notes now describe `traffic`. The level uses the district's default (the buses, cars and cyclists drive), because nothing in the brief needs empty roads.
 - The district has no `ambience` sound yet, so the level plays none. It plays the district's `hum` for the emergency drone during a run, `whoosh` when a craft is sent down, `thud` when a handle is dropped, and the kit's beeps.
 - Part B asks for a disturbed place to react (B3.2), for a wrong drop to spring back, for pad lights at the far end, for the drone's shadow to close up on landing and for flags to lift in the closing wave. This level has no place to disturb, no wrong drop, no pads at Old Town, the landing at Old Town has no pad, and the district gives no flags, so those were left out. B4.4 and B5.5 belong to the joined game.
 - Slow motion on a close call lasts 0.8 seconds, during which the run moves at 0.4 of its speed, and a second close call within 2 seconds is not slowed. Each close call therefore adds about half a second to a run, which never brings a wait near 12 seconds, so slow motion was kept. A run with "The whole sky" has no close call.
 - The emergency drone does not brighten when the pointer is over it; its red and white ring brightens instead, because a brighter drone washed out its red crosses.
 - The four moments of wonder are the ones Part B names for Make Way!. The small lights of the dusk sky behind the nurse are 90 points of light above the roofs to the south-west; the sweep starts 12 units out from the Sky Tower so that it does not make a bright spot on the tower; the craft leave the carpet with their trails, but the trails do not visibly curl; the blue light is a soft disc drawn on the roofs under the emergency drone.
+- After a flight the result appears without a cross-fade, because the camera's rise back from the green already joins the two steps; the cross-fade stays for "Try a different path" and for showing an earlier try again.
 - When a picture fades in, the page starts as plain sky blue, so that nothing flashes white.
 
 ## The play script

@@ -1,6 +1,6 @@
 # Thirty in the Sky: notes
 
-This is level 5 of Sky Routes, built from `BRIEF.md` in this folder, `../../DIRECTION.md`, `../../BUILDER-RULES.md`, `../../BUILDER-RULES-FEEL.md` (Part B of `../../LOOK-AND-FEEL-UPGRADE.md`) and `../../PROUD-TEST.md`. Every choice I had to make where the brief is silent is written down in `QUESTIONS.md` (items 1 to 36). The words on the page are the brief's words, and the label in the top right corner says that they are placeholders.
+This is level 5 of Sky Routes, built from `BRIEF.md` in this folder, `../../DIRECTION.md`, `../../BUILDER-RULES.md`, `../../BUILDER-RULES-FEEL.md` (Part B of `../../LOOK-AND-FEEL-UPGRADE.md`) and `../../PROUD-TEST.md`. Every choice I had to make where the brief is silent is written down in `QUESTIONS.md` (items 1 to 41). The words on the page are the brief's words, and the label in the top right corner says that they are placeholders.
 
 ## How to run it
 

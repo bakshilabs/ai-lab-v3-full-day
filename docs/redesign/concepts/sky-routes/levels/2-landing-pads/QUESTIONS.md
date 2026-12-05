@@ -30,8 +30,22 @@ The brief was silent on these points, or a number in it did not work out. For ea
 
 14. **The result screen is tall.** With three rows, two buttons and the list of tries, the band takes nearly half the window, so the model is small on the result screen (the picture is about 397 pixels tall at 1280 by 720).
 
-15. **Pads of their own rim lights (Part B).** The shared pad has four green lights. Part B asks for rim lights that run round once a second; the shared town's upgrade was not in when I built this, so the level adds eight small lights of its own to each of its three pads. If the upgraded shared pad brings its own eight lights, the level's lights should be taken out so that the rim does not carry both.
+15. **Rim lights (Part B and decision 7).** When I first built Part B the shared pad had four green lights, so the level added eight of its own. The shared town's upgrade has since landed with eight running lights on every pad, so the level's own lights are gone and the shared lights are used, as decision 7 asks. The shared lights are small from the table, so over each one the level lays a soft green halo that is on only while that shared light is on (decision 3). In the tray the shared lights are switched off, and they start when a pad is set on a site.
 
 16. **The walk drawn on placing (Part B).** When a pad is set down, a dotted line and one walker are shown only for the neighbourhoods whose walk that pad makes shorter. The line and the walker go away about 4 seconds later, or at once when the pad is sent or moved.
 
 17. **The wave of light (Part B).** The wave runs out from the Sky Tower over the model as four thin rings at the heights of the ground and the hill's steps, and stops at the edge of the plot. A single ring drawn over everything looked like a halo round the table and turned the grass yellow, so I did not use that.
+
+## Choices made while carrying out the director's decisions (5 December 2026)
+
+18. **Where the camera stands for each close view.** The director asked for a close view of each pad and its neighbourhood, with the figures at least 60 pixels tall and the site's event in the picture. The brief gives no camera for this, so I chose one for each of the eight sites by trying it in pictures. Site 1 is seen from the north-west so that the hospital does not hide it. Site 5 is seen from the south edge of the board, looking north, so that the lake, the jetty pad and the rising herons are side by side and no drone flies between the camera and the pad. Site 6 is seen from the same side. The other sites are seen from the front, a little to one side.
+
+19. **Sending is now one pad at a time.** Because the camera pushes in to the pad being sent and stays there for about four seconds, the other pads' "Send parcels here" signs are hidden while a pad is sending, and a click on another pad waits until the camera is back. The whole sending takes the same 5 seconds per pad as before.
+
+20. **When Florence says what happened at a pad.** The brief says that after each pad she says what happened there in one sentence. Her sentence now appears when the first drone lands, so that while the camera is close to the herons or Old Town her box says what the child is looking at, instead of still showing the sentence about the pad before. The words are the brief's, unchanged.
+
+21. **Signs in a close view.** In a close view only the sign of the neighbourhood that the pad serves stays up, and it moves down if it would sit on the speech sign over a speaker's head. The speech signs on the floor and the Depot sign wait out of sight until the camera is back. When pads stand on both site 5 and site 6, the "Send parcels here" sign of site 6 stands to the right of its pad, because the two signs stacked on top of each other.
+
+22. **The shared town's upgrade on the table.** The table model is built with `traffic: false`, because the cars and buses drove off the edge of the board and over the dark floor. The full-size town at "Your pads are built" keeps its traffic. The shared town's quiet bed of open air (`ambience`) starts after the child's first press, at midday.
+
+23. **How long the camera leans after a pad is set down.** Decision 2 says about a second. I first used 1.8 seconds, and then went back to 1 second, because after the third pad the leaning camera pushed two "Send parcels here" signs under the pills at the top of the window.

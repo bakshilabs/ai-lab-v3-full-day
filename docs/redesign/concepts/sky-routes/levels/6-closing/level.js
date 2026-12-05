@@ -173,7 +173,12 @@ const sails = (() => { const g = group(farm, -190, 0, 84); b(g, 0, 0, 4, 4, 0, 1
 // B6 (3): more lights at Robot Farm, dark at first, that come on one after another as if in answer when the seed drone becomes a star:
 // a row of lamps along the farm track, and the roof of a long glasshouse
 const DARKC = new THREE.Color('#2b2731'), WARMC = new THREE.Color('#ffc86a').multiplyScalar(2.6), ROOFC = new THREE.Color('#fff0c8').multiplyScalar(1.9), answer = [];
-{ for (let k = 0; k < 7; k++) { const x = -128 - k * 8.5, z = 62 + k * 4.4, m = new THREE.MeshBasicMaterial({ color: DARKC.clone() }); b(farm, x, z, 0.5, 0.5, 0, 4.4, '#3a3440'); B(farm, x, z, 1.5, 1.5, 4.4, 1.2, '#2b2731', { mat: m, shadow: false }); answer.push([m, WARMC]); }
+// Since the town's upgrade, woods on the land between the hill and the farm hide anything lower than about 5 units there, so the lamps stand on
+// posts 8.5 high and each has a soft glow that comes on with it (QUESTIONS.md, 26)
+const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,220,150,1)'); gr.addColorStop(0.35, 'rgba(255,200,110,.45)'); gr.addColorStop(1, 'rgba(255,190,100,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+{ for (let k = 0; k < 7; k++) { const x = -128 - k * 8.5, z = 62 + k * 4.4, m = new THREE.MeshBasicMaterial({ color: DARKC.clone() }); b(farm, x, z, 0.5, 0.5, 0, 8.5, '#3a3440'); B(farm, x, z, 1.5, 1.5, 8.5, 1.2, '#2b2731', { mat: m, shadow: false });
+    const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute([x, 9.1, z], 3)); const glow = new THREE.Points(gg, new THREE.PointsMaterial({ map: glowTex, size: 26, sizeAttenuation: false, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); glow.visible = false; farm.add(glow);
+    answer.push([m, WARMC, glow]); }
   const roof = new THREE.MeshBasicMaterial({ color: DARKC.clone() }); b(farm, -172, 90, 20, 7, 0, 3, '#3a4650'); B(farm, -172, 90, 20.6, 7.6, 3, 1.8, '#2b2731', { mat: roof, shadow: false }); answer.push([roof, ROOFC]); }
 
 // ---- the clock of the scene and the camera ------------------------------------------------------------------------------------------------------
@@ -336,7 +341,7 @@ async function stepJobs() {
   { const cut = []; town.group.traverse((o) => { if (o.userData.cut) cut.push(o); }); cut.forEach((o) => o.removeFromParent()); }
   // The white flagpole of the Hill Top green stands three units in front of this camera and split the picture from top to bottom. It is merged
   // into the town's baked blocks, so its corners are folded away in this picture only; its pennant is hidden with it (QUESTIONS.md, 28)
-  town.group.traverse((o) => { if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return; if (o.isInstancedMesh) return;
+  town.group.traverse((o) => { if (!o.isMesh || o.isInstancedMesh || !o.parent || o.parent.name !== 'district-static' || !o.geometry || !o.geometry.attributes.position) return;
     const pa = o.geometry.attributes.position, v = new THREE.Vector3(); let hit = false; o.updateMatrixWorld();
     for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld); if (v.x > -51.85 && v.x < -51.35 && v.z > -38.85 && v.z < -38.35 && v.y > 8.95 && v.y < 17.35) { pa.setXYZ(i, pa.getX(i), -50, pa.getZ(i)); hit = true; } }
     if (hit) { pa.needsUpdate = true; o.geometry.computeBoundingSphere(); } });
@@ -389,7 +394,7 @@ async function stepJobs() {
       starOn = Math.min(1, Math.max(0, (k - 0.25) / 0.5)); if (droneHum) droneHum.near(Math.max(0, 1 - k * 1.4) * 0.9);
       if (k >= 1) { gone = true; d.group.visible = false; starOn = 1; if (droneHum) droneHum.stop(); says('Well done, sky planner. Sky Routes is flying by your rules.'); soft(['say']); jingle(); end(); sky.step = 'end';
         // and the lights of Robot Farm come on one after another, as if in answer
-        answer.forEach(([m, c], j) => setTimeout(() => { m.color.copy(c); if (j === answer.length - 1) beep(990, 0.12, 'sine', 0.035); }, (700 + j * 150) / SPEED)); } });
+        answer.forEach(([m, c, glow], j) => setTimeout(() => { m.color.copy(c); if (glow) glow.visible = true; if (j === answer.length - 1) beep(990, 0.12, 'sine', 0.035); }, (700 + j * 150) / SPEED)); } });
   };
   sky.step = 'jobs';
 }

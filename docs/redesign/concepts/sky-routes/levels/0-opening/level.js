@@ -166,7 +166,7 @@ function confirm() { if (roof.up < 0 || step !== 'colour') return; const colour 
 // whichever was sent, the drone from behind and above, the van at street height from behind; whichever is sent second is followed second; between
 // the two, the camera glides back to the wide view so that the other can be clicked. While one is followed, the other's counter is a tag at the edge
 // of the picture, pointing towards it.
-const WIDE = { eye: toWorld(14, 36, 44), at: toWorld(-12, 2, -19), fov: 48 };
+const WIDE = { eye: toWorld(14, 38, 46), at: toWorld(-10, 2, -19), fov: 56 };   // wide enough that the hill and the Depot keep clear of the edges at 1024 by 768 too
 const VAN_WAY = [[30, -3], [28, 1.5], [-36, 1.5], [-36, -42], [-50, -42]];
 const SITE1 = SITES[0].at, GRAN = [-61, 9, -31];          // she stands beside the landing place of site 1 (see QUESTIONS.md)
 const DUR = { drone: 5, van: 8.5 };                          // the van's ride is 8.5 seconds so that no wait passes 12 (decision 3); its counter still runs to 14

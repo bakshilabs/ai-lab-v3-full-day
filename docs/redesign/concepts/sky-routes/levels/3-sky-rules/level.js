@@ -68,6 +68,7 @@ const town = buildDistrict(s.g, { hour: 15, minute: 0, night: look.night, pads: 
 // the brief's line of sight, from the south-west, low and slanted. While the child paints, the camera stands far enough back for every square to be in the picture;
 // while the child watches a test and judges its result, it comes in along the same line so that the town fills the width (coordinator, 5 Dec 2026)
 const FAR = { eye: [-98, 50, 96], at: [-2, 5, 2] }, NEAR = { eye: [-84, 48, 72], at: [6, 9, -14] };
+if (QS.get('far')) { const v = QS.get('far').split(',').map(Number); FAR.eye = v.slice(0, 3); FAR.at = v.slice(3, 6); }   // ?far=ex,ey,ez,ax,ay,az tries another painting camera, for checking only
 const EYE = [...FAR.eye], AT = [...FAR.at];
 Object.assign(s, { eye: [...EYE], at: [...AT], fov: 40, still: true, minAspect: 1.6 });
 const NEARC = { from: 0, to: 0, t0: 0, k: 0 };
@@ -89,7 +90,7 @@ const placeCamera = (now = performance.now()) => { const dx = EYE[0] - AT[0], dz
 const P = town.people;
 P.teacher.group.scale.setScalar(3); P.pilot.group.scale.setScalar(3);
 P.ranger.set(39, 0.5, -33, Math.PI / 2).point(51, -33); P.ranger.group.scale.setScalar(3);
-const SPEAK = { school: { at: [-26, 6, 23.5], side: 'right' }, lake: { at: [36, 0, -30], side: 'left' }, planes: { at: [66, 0, 27], side: 'left' } };   // the speech signs open where they cover no other sign and stay inside the picture at 1024 wide (QUESTIONS.md)
+const SPEAK = { school: { at: [-26, 6, 23.5], side: 'right' }, lake: { at: [36, 2, -30], side: 'left' }, planes: { at: [66, 0, 27], side: 'left' } };   // the speech signs open where they cover no other sign and stay inside the picture at 1024 wide (QUESTIONS.md)
 
 // ---- the cells: thin white lines on the ground, the always-closed glass, the outlines of the three areas ----------------------------------
 const key = (i, j) => `${i},${j}`, SKY = new Set(SKY_CELLS.map((c) => key(...c))), LOCKED = lockedCells(PADS);
@@ -116,7 +117,7 @@ function strips(segs, width, y0, op, colour = '#ffffff') {   // flat strips alon
 // the four cells that are always closed: grey-red glass, and one sign over each pair
 for (const [i, j] of CLOSED) { const [x, z] = cellMiddle(i, j), m = new THREE.Mesh(new THREE.BoxGeometry(12, 30, 12), new THREE.MeshBasicMaterial({ color: '#b8707a', transparent: true, opacity: 0.25, depthWrite: false, side: THREE.DoubleSide })); m.position.set(x, 15, z); m.renderOrder = 2; s.g.add(m); }
 // each sign is set where it covers no other sign from the build camera: the west one above the glass of (6, 4), the east one low on the glass of (13, 7)
-plate(s, W.closed, [24, 16, -21], 'closed'); plate(s, W.closed, [73, 6, 15], 'closed');
+plate(s, W.closed, [-9, 0, -21], 'closed'); plate(s, W.closed, [73, 6, 15], 'closed');
 
 // ---- the three areas: a picture sign on a thin post 34 units high, and a name sign beneath it -------------------------------------------------
 const loader = (svg, cb) => { const img = new Image(); img.onload = () => cb(img); img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" '))}`; };

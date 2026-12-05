@@ -15,14 +15,14 @@ The play script is run from this folder. It uses port 8822 and the pre-installed
 
 ## The four counts
 
-The last full run printed `moveOn 2, decisions 13, longestWait 10.2 s, firstAction 1.5 s`. The run with `--again` printed `moveOn 4, decisions 18, longestWait 10.2 s, firstAction 1.1 s`. All are within the brief's limits. These are the same as before Part B, apart from small changes in the decisions counted, because the decisions depend on what the flown path passes.
+The last full run printed `moveOn 2, decisions 12, longestWait 10.2 s, firstAction 3.1 s`. The first action is the press on "Take off"; the script waits for the brief's words to be shown before pressing, so a child can press sooner. The run with `--again` is given in the proud test below. All are within the brief's limits.
 
 The thirty drones gave 36 close calls on every run.
 
 ## What was checked
 
 - `play.mjs`, `play.mjs --again` and `play.mjs --feel` ran to the end with no page errors.
-- The careless flight's report differs from the sample report. It has 4 close calls instead of 2, a line about flying low over Tower Square, and a bumpy landing.
+- The careless flight's report differs from the sample report. On the last run it had 5 close calls instead of 2, a line about flying low over Tower Square and the Hill Homes, and a bumpy landing (the number of close calls varies a little from run to run, between 4 and 5).
 - The fit was checked on the screens with the most words (the first report, the licence, the thirty and the first flight) at 1280x720, 1280x680 and 1024x768. Nothing scrolls, nothing is cut, and no text is under 14 px.
 - I looked at every picture of the play-through on the contact sheet `pictures/play/sheet.jpg`, and at the feel pictures on `pictures/feel/sheet.jpg`, opening several at full size.
 
@@ -38,7 +38,7 @@ The thirty drones gave 36 close calls on every run.
 Each item below names the picture in `pictures/feel/` that shows it.
 
 - [x] A camera move caught half-way shows a smooth path, and no step change is a cut. Pictures f03 (0.2 s into take-off) and f09 (half-way into the landing) show the camera between its two places. Pictures f11 shows the report arriving while the camera glides up.
-- [x] A press on a thing in the town shows the swell and the ring of sparks. Picture f12 shows a press on one of the thirty drones. The sparks are visible but small from the high camera; see "still weak".
+- [x] A press on a thing in the town shows the swell and the ring of sparks. Picture f12 shows a press on one of the thirty drones. The sparks are about 100 pixels across, after the director's decision that they be at least 50.
 - [ ] A drag shows the tilt, the shadow and the glowing places. This does not apply, because this level has no dragging.
 - [x] A close call is caught with the white ring and the camera's lean. Picture f06.
 - [ ] A good result is caught with the wave of light. This does not apply, because the reports have no ticks or marks.
@@ -49,11 +49,65 @@ Each item below names the picture in `pictures/feel/` that shows it.
 - [x] The play script prints the same four counts as before the upgrade, within the brief's limits (see above).
 - [x] The notes say which sounds were heard by a person: none were.
 
+## The director's decisions of 5 December 2026
+
+Each change below names the picture that shows it. The choices I had to make in carrying them out are written in `QUESTIONS.md`, items 32 to 39.
+
+1. **The view over the town is lower and closer.** The reports and the thirty now look at the town from a lower, closer eye (QUESTIONS.md 32), so the town fills the whole width of the picture and the buildings show their sides and shadows. Pictures `pictures/play/07-report1.jpg`, `11-report2.jpg`, `12-thirty-4s.jpg` and `13-thirty-10s.jpg`.
+2. **The report is a compact card.** The flight report sits on a card over the lower right of the picture, about a third of the window high, and the picture keeps its full size. Pictures `07-report1.jpg`, `11-report2.jpg` and `17-careless-report.jpg`, and at the smaller sizes `pictures/check/report1-1280x680.jpg` and `report1-1024x768.jpg`.
+3. **The thirty can be read.** Each trail has its own bright colour, with no yellow, and is wider and stronger than before. The sparks of a press are about 100 pixels across in the picture. Each close call flashes with a white ring and a small burst where it happens. Pictures `12-thirty-4s.jpg`, `13-thirty-10s.jpg`, `pictures/feel/f12-press-on-a-drone-swell-and-sparks.jpg` and `f13-trails-knotted-over-the-town.jpg`.
+4. **The follow camera stays out of buildings.** It tries several places behind, beside and above the drone, and takes the one from which the drone is in clear view, with no wall close to the eye and no tower filling the near part of the picture (QUESTIONS.md 38). Pictures `pictures/play/04-fly1-14s.jpg` and `05-fly1-20s.jpg` pass Tower Square and the Glass Towers with the drone in clear view.
+5. **The people can be noticed.** People the drone passes grow up to 1.5 times their size while it is near and carry a small round mark: a waving hand when the drone is high, and sound lines in a red ring when it is low. Pictures `pictures/feel/f04-people-wave-up-at-a-high-quiet-drone.jpg` and `f05-low-over-people-red-edge.jpg`.
+6. **Florence keeps her sentence during the thirty.** The band shows "Six drones, and every pilot had to watch five others. Sky Routes wants thirty in the sky." while the thirty fly. Picture `pictures/play/12-thirty-4s.jpg`.
+7. **The district's traffic and background sound (Part A)** were not in `district/README.md` at the last check, so the level was not run with them.
+
+## The proud test, round 1
+
+I looked at the play sheet and the feel sheet as a child of 8 to 12 would see them, against the owner's standard: "immersive, stunning, the best of all games so far".
+
+1. Is the level long enough? Yes. The brief sets its steps: the brief, two flights, the thirty and the licence, and "Fly again" for a child who wants more. Every step is filled by something the child does or watches happen.
+2. Does it need more activities or scenes? No. More would be a design decision, and the brief already has the flight out, the flight back with five other pilots, and the thirty.
+3. Am I proud of my work? Not yet. Several things stood in the way:
+   - When the drone passed the Sky Tower, the tower's control room filled half of play picture 03.
+   - A glass wall filled a third of play picture 16.
+   - The ear marks stayed over the first report (picture 17).
+   - The top of the report view cut off part of the town.
+   - The careless flight crashed the script before it landed.
+   - The cloud wisp at height 28 covered the steering hints and the height gauge (play picture 08).
+4. Am I impressed by the experience a child will have? Not yet, for the same reasons.
+
+The repairs:
+- The follow camera keeps its eye 5 or more units from every tower.
+- A place near a tower, or with a tower in the near part of its view, costs more (QUESTIONS.md 38).
+- The marks are cleared when a report opens.
+- The view over the town was moved north.
+- The script waits for the visible "Come down" button.
+- The wisp lies under the hints and the gauge (QUESTIONS.md 39).
+
+## The proud test, round 2
+
+After the repairs, every script was run again and the contact sheets were renewed.
+
+1. Is the level long enough? Yes, as in round 1.
+2. Does it need more activities or scenes? No, as in round 1.
+3. Am I proud of my work? Yes. These pictures back it:
+   - `pictures/play/03-fly1-8s.jpg`: the camera now rises over the Sky Tower, and the whole town opens out below the drone.
+   - `pictures/play/09-fly2-15s.jpg`: the drone flies past the tower's clock with Tower Square and the Hill Homes ahead, and the clock at the edge of the picture gives the height.
+   - `pictures/play/13-thirty-10s.jpg`: the thirty knot their coloured trails over the whole town.
+   - `pictures/play/07-report1.jpg` and `17-careless-report.jpg`: the two reports are clearly different, and each is a compact card over a full picture of the town.
+4. Am I impressed by the experience a child will have? Yes, judged from the pictures. These back it:
+   - The flight is steered by the child's own pointer, and the town reacts: people wave up, or cover their ears (`pictures/feel/f04` and `f05`).
+   - A close call flashes and leans the camera (`f06`).
+   - The landing raises dust and runs the pad's lights (`f10`).
+   - The same thirty that a child cannot follow (`f13`) set up the autopilot in the next level.
+
+   The judgement has limits. No person has heard the sounds or flown it by hand, and it was seen only in the slow software renderer.
+
 ## What is still weak
 
-- The sparks of a press on one of the thirty drones are hard to see from the high camera, even at four times their size.
-- In f04 the waving people are small in the picture; a child may not notice them unless the drone passes close.
-- When the drone passes close to the Sky Tower, the follow camera sits very near the tower's glass, and for a moment the drone is partly seen through the glass (play picture 03).
+- The level was not run with the district's traffic and background sound, because Part A has not arrived in `district/README.md`.
+- At 0.2 seconds into take-off, Florence's bubble is empty for a moment while her new words fade in (`pictures/feel/f03`).
+- On the careless flight, which flies straight at the Glass Towers, a glass wall still fills the edge of the picture as the drone passes it (`pictures/play/16-careless-11s.jpg`). The drone stays in clear view.
+- The thirty is busy by design. A child sees a tangle, which is the point, but single drones are hard to pick out in it.
 - The first sky-blue frame before the fade is not caught in a picture.
-- Florence's bubble is empty and hidden during the thirty drones, which leaves the band bare for a few seconds.
-- The flying was judged only from still pictures, not from a person flying by hand.
+- The flying was judged only from still pictures and scripted flights, not from a person flying by hand.

@@ -359,7 +359,7 @@ function countsBox() { const b = document.createElement('div'); b.className = 'c
 async function finishRun() {
   const R = S.run, T0 = performance.now(), ms = () => Math.round(performance.now() - T0); S.running = false; insetEl.hidden = true; humOff(); await riseBack(); WAITS.push(`(rise back ${ms()} ms)`); man.waving = 0; const res0 = R.result(); if (markMed(res0.minutes) === 'g' && markAll(res0.delayed) === 'g') setTimeout(goodWave, 100); else chime();
   for (const k of crafts) k.sign.hide = true; ring7.visible = false; sign7.hide = true;
-  const t = { path: R.path, R, result: R.result(), snapshot: snap(R) }; S.tries.push(t); S.shown = S.tries.length - 1; showResult(); WAITS.push(`(result shown ${ms()} ms)`);
+  const t = { path: R.path, R, result: R.result(), snapshot: snap(R) }; S.tries.push(t); S.shown = S.tries.length - 1; showResult(false); WAITS.push(`(result shown ${ms()} ms)`);
 }
 // what a flight left behind: where every craft and the emergency drone stood at the end, so that an earlier flight can be shown again without flying
 const snap = (R) => ({ craft: R.craft.map((c) => [c.x, c.y, c.z, c.heading, c.down && !c.clicked && R.path === 'whole']), e: [MD.B[0], eY(groundAt(MD.B[0], MD.B[1]), ESKY), MD.B[1]] });
@@ -395,8 +395,9 @@ function pageList() { const box = document.querySelector('.tried .chips'); if (!
   if (box.scrollHeight > box.clientHeight + 4) pager.hidden = false; const max = () => Math.max(0, Math.ceil((box.scrollHeight - box.clientHeight) / ROW) * ROW);
   const go = (top) => { box.scrollTop = Math.max(0, Math.min(max(), Math.round(top / ROW) * ROW)); up.disabled = box.scrollTop <= 0; down.disabled = box.scrollTop >= max() - 2; };
   up.onclick = () => go(box.scrollTop - ROW); down.onclick = () => go(box.scrollTop + ROW); go(on ? on.offsetTop - 0 : 0); }
-function showResult() {
-  crossfade(); const t = S.tries[S.shown]; setStepName('result'); busy(false); S.path = t.path; drawPath(t.path); widthSign.hide = true; showSnap(t.snapshot); minsEl.hidden = false; setMinutes(t.result.minutes);
+// After a flight the camera's rise back from the green is the change of step, so the result needs no cross-fade of its own there.
+function showResult(fade = true) {
+  if (fade) crossfade(); const t = S.tries[S.shown]; setStepName('result'); busy(false); S.path = t.path; drawPath(t.path); widthSign.hide = true; showSnap(t.snapshot); minsEl.hidden = false; setMinutes(t.result.minutes);
   for (const k of crafts) { k.sign.hide = true; k.hist = []; } ring7.visible = false; sign7.hide = true; insetEl.hidden = true; resetMan();
   const res = document.createElement('div'); res.className = 'rows'; res.style.display = 'contents'; res.innerHTML = resultRows(t);
   const btns = document.createElement('div'); btns.className = 'rbtns'; btns.append(btn(W.again, '', () => { beep(480); crossfade(); stepPath(true); }), btn(W.keep, 'sun', keep));
@@ -472,6 +473,8 @@ const sweep = group(ov, TOWER[0], 16.4, TOWER[1]);
   const fan = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); fan.renderOrder = 3; sweep.add(fan);
   const line = new THREE.Mesh(new THREE.PlaneGeometry(135, 0.7), new THREE.MeshBasicMaterial({ color: '#eaf6ff', transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending })); line.rotation.x = -Math.PI / 2; line.position.x = 82.5; line.renderOrder = 3; sweep.add(line); }
 // Make Way! (3): the emergency drone's blue light pulses on the roofs below it
+// the warm light of the porch lamps on the Old Town green, which comes up only while the camera is down there, so that the man and the landing can be seen at dusk
+const greenLamp = new THREE.PointLight('#ffc98a', 0, 30, 1.6); greenLamp.position.set(39, 7, 31); s.g.add(greenLamp);
 const blueGlow = flatMesh(new THREE.CircleGeometry(12, 48), '#3f8cff', 0.3, { depthTest: false, add: true, order: 2 }); s.g.add(blueGlow);
 const blueBeam = group(s.g, 0, 0, 0); for (const a of [0, Math.PI]) { const m = flatMesh(new THREE.CircleGeometry(24, 24, a, 0.75), '#5fa8ff', 0.42, { depthTest: false, add: true, order: 2 }); blueBeam.add(m); }
 // Make Way! (4): on the hospital roof, the dusk sky of small lights moves behind the nurse
@@ -503,7 +506,7 @@ function feelTick() {
   for (const h of handles) { const hov = S.step === 'path' && (drag.on === h || (hover === null && false)); h.g.scale.setScalar(swellOf(h.g) * (drag.on === h ? 1.12 : 1)); h.g.rotation.z = h.lean || 0; h.shadow.visible = drag.on === h && drag.moved; void hov;
     const show = S.step === 'path' && ((drag.on === h && drag.moved) || drag.carrying); h.places.forEach((m, j) => { const p = MD.at(0.5, h.sg * HANDLE(MD.PATHS[j])); m.position.set(p[0], 17.0, p[1]); m.material.opacity = show ? 0.45 + 0.25 * Math.sin(t * 6 + j) : 0; m.visible = show; }); }
   // Make Way! (3) and (4)
-  blueGlow.visible = onSky && E.y > 17.3 && (S.step === 'run' || S.step === 'path'); blueBeam.visible = blueGlow.visible && S.step === 'run'; if (blueBeam.visible) { blueBeam.position.set(E.x, groundAt(E.x, E.z) + 0.6, E.z); blueBeam.rotation.y = -t * Math.PI * 2 * 0.7; }
+  blueGlow.visible = onSky && !S.dive && E.y > 17.3 && (S.step === 'run' || S.step === 'path'); greenLamp.intensity += ((S.dive ? 70 : 0) - greenLamp.intensity) * 0.25; blueBeam.visible = blueGlow.visible && S.step === 'run'; if (blueBeam.visible) { blueBeam.position.set(E.x, groundAt(E.x, E.z) + 0.6, E.z); blueBeam.rotation.y = -t * Math.PI * 2 * 0.7; }
   if (blueGlow.visible) { blueGlow.position.set(E.x, groundAt(E.x, E.z) + 0.5, E.z); blueGlow.material.opacity = 0.18 + 0.16 * (0.5 + 0.5 * Math.sin(t * 6.5)); const sc = 1 + 0.08 * Math.sin(t * 6.5); blueGlow.scale.set(sc, sc, 1); }
   const L = skyLights; L.pts.visible = S.step === 'roof' || S.rising; if (L.pts.visible) { const pos = L.pts.geometry.attributes.position; L.meta.forEach((m, i) => { const a = m.a + m.w * t; pos.setXYZ(i, L.centre[0] + Math.cos(a) * m.r, m.h + Math.sin(t * 0.7 + m.tw) * 1.5, L.centre[1] + Math.sin(a) * m.r); }); pos.needsUpdate = true; L.pts.material.opacity = S.rising ? Math.max(0, 1 - (t - (FEEL.riseAt ?? t)) / 1.2) : 1; }
 }

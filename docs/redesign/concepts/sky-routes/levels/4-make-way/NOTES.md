@@ -54,7 +54,7 @@ All of them are listed, with their reasons, in `QUESTIONS.md`. The largest are t
 
 Part B of `../../LOOK-AND-FEEL-UPGRADE.md` was carried out in this folder only. The district was not changed. The district's notes do not yet describe a `traffic` option, so the level passes `traffic: false` and nothing changes until that option arrives.
 
-What was added: the first picture fades in from sky blue; every press makes the thing swell and throws a ring of small sparks; buttons sink when pressed and pulse once when they first appear; the camera glides between the roof and the sky screen and leans a little on a close call; the yellow handles tilt and cast a shadow while dragged, the four places they can go glow, and a drop raises a ring of dust and unrolls the path from the hospital; a close call shows a white ring and slows the run for 0.8 seconds; the landing in the small picture raises a ring of dust; a result with two ticks sends a wave of orange light across the town; the result rows arrive one after another, their numbers roll up and their marks draw themselves; and the change from the sky screen to the result is a cross-fade.
+What was added: the first picture fades in from sky blue; every press makes the thing swell and throws a ring of small sparks; buttons sink when pressed and pulse once when they first appear; the camera glides between the roof and the sky screen and leans a little on a close call; the yellow handles tilt and cast a shadow while dragged, the four places they can go glow, and a drop raises a ring of dust and unrolls the path from the hospital; a close call shows a white ring and slows the run for 0.8 seconds; the landing in the small picture raises a ring of dust; a result with two ticks sends a wave of orange light across the town; the result rows arrive one after another, their numbers roll up and their marks draw themselves; and the change from the sky screen to the result is now the camera's rise back from the green (a cross-fade is still used for "Try a different path" and when an earlier try is shown again).
 
 ### The checklist, with one picture for each line
 
@@ -80,6 +80,17 @@ All pictures named here are in `pictures/feel/` unless another folder is given.
 4. Am I impressed by the experience a child will have? Not yet, for the same two reasons: the zip and the wave are the moments that should make a child feel the path opening and the town cheering.
 
 What was repaired for round 2: the curl of a craft that makes way is wider (7 units instead of 5) and its trail twice as wide while it curls; the wave of light is brighter.
+
+## The proud test, round 2
+
+During this round the shared town's upgrade landed: its notes now describe `traffic`, and its evening light at half past five is much darker than before. The level is set at half past five by its brief, so the sky screen is now a dusk town of dark roofs, lit streets and glowing craft (`pictures/feel/09b-zip-craft-curl-off-the-path.jpg`).
+
+1. Is the level long enough? Yes, as in round 1.
+2. Does it need more activities or scenes? No, as in round 1.
+3. Am I proud of my work? Not yet. The curl of the craft that make way now reads clearly: bright cream arcs open ahead of the emergency drone (`pictures/feel/09b-zip-craft-curl-off-the-path.jpg`). But with the town's new look the first result after a flight took 13.5 to 14.2 seconds to appear on this busy test machine, above the limit of 12, and the town's buses, cars and cyclists were still left off.
+4. Am I impressed by the experience a child will have? Not yet, while a wait can pass 12 seconds.
+
+What was repaired for round 3: the level now uses the town's traffic (the district's own default; the brief does not need empty roads); everything the town draws is made ready once at the end of the rise to the sky screen, so that the first landing does not pause; and after a flight the result appears without a cross-fade of its own, because the camera's rise back from the green already joins the two steps smoothly and the cross-fade cost one more full picture. The play script now prints every wait.
 
 ## What is still weak
 
