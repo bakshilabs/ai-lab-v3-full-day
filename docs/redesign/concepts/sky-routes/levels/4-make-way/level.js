@@ -2,13 +2,13 @@
 // Every word a child reads is a placeholder, copied word for word from BRIEF.md. The flights themselves are worked out in model.js,
 // which has no drawing in it, so that check.mjs can run the same flights in Node. Choices the brief did not make are in QUESTIONS.md.
 import { $, esc, setPlace, btn, ui, says } from '../../../level-kit/shell.js';
-import { THREE, newScene, setScene, start, tw, ease, glide, cam, view, canvas, renderer, QS, SPEED, hitBox, plate, project } from '../../../level-kit/stage.js';
+import { THREE, newScene, setScene, start, tw, ease, glide, cam, view, canvas, renderer, QS, SPEED, hitBox, plate, project, hover } from '../../../level-kit/stage.js';
 import { B, group, fig } from '../../../level-kit/blocks.js';
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { buildDistrict, districtLook, applyLook } from '../../district/district.js';
 import { drone, taxi, emergencyDrone, noFly, fleetColour } from '../../district/craft.js';
 import { groundAt } from '../../district/layout.js';
-import { alert as skyAlert, urgent, thud } from '../../district/sky-sound.js';
+import { alert as skyAlert, urgent, thud, whoosh, hum } from '../../district/sky-sound.js';
 import * as MD from './model.js';
 
 setPlace({ number: 3, town: 'Sky Routes', level: 'Make Way!' });
@@ -69,7 +69,7 @@ const busy = (on) => { const now = performance.now(); if (on) { if (S.busySince 
 // ---- the scene: the town at 17:30, dusk --------------------------------------------------------------------------------------------------
 const lookStreet = districtLook({ time: 17.5, view: 'street' }), lookHigh = districtLook({ time: 17.5, view: 'high' });
 const s = newScene(104, lookStreet); applyLook(s, lookStreet, { centre: [-3, -3] });
-const town = buildDistrict(s.g, { hour: 17, minute: 30, night: lookStreet.night, people: true, pads: rec.pads, colour: rec.colour });
+const town = buildDistrict(s.g, { hour: 17, minute: 30, night: lookStreet.night, people: true, pads: rec.pads, colour: rec.colour, traffic: false });   // no cars on the roads: the sky screen looks straight down (QUESTIONS.md)
 town.setClock(17, 30);
 for (const cell of rec.rules.painted) noFly(s.g, cell, { faint: true });
 const ROOF = { eye: [-48, 18, -1], at: [-57, 16.2, -9], fov: 48 }, SKY = { eye: [-3, 330, -2.9], at: [-3, 0, -3], fov: 26 };
@@ -96,7 +96,8 @@ const parcelParts = E.body.children.filter((m) => m.position.y < -0.1);
 const crafts = FLEET.list.map((c) => { const api = c.kind === 'taxi' ? taxi(s.g, { colour: rec.colour, size: 2.5 }) : drone(s.g, { colour: rec.colour, size: 2.5 }); return { c, api, shadow: shadowOf() }; });
 const hotMats = (api) => { const list = []; api.group.traverse((m) => { if (m.material && m.material.isMeshBasicMaterial && !m.material.transparent && (m.material.color.r > 1 || m.material.color.g > 1 || m.material.color.b > 1)) list.push([m.material, m.material.color.clone()]); }); return list; };
 for (const k of crafts) k.hot = hotMats(k.api);
-const dim = (k, on) => { if (k.dimmed === on) return; k.dimmed = on; for (const [m, c] of k.hot) m.color.copy(c).multiplyScalar(on ? 0.3 : 1); };
+const dim = (k, on) => { k.dimmed = on; };   // the colours are set in feelTick, which also brightens a craft under the sweep or the pointer
+const glowTo = (k, f) => { if (Math.abs((k.glow ?? 1) - f) < 0.02) return; k.glow = f; for (const [m, c] of k.hot) m.color.copy(c).multiplyScalar(f); };
 
 // ---- the sky screen's own marks: the dark wash, the rings, the north line, the emergency line, the path and its handles ------------------------
 const ov = group(s.g, 0, 0, 0); ov.visible = false;
@@ -131,9 +132,10 @@ const turnFlat = (m) => { m.rotation.set(-Math.PI / 2, 0, 0); m.rotateZ(-Math.at
 function drawPath(path) {
   const w = EDGE[path], mid = MD.at(0.5);
   band.visible = path === 'narrow' || path === 'wide'; plot.visible = path === 'whole';
-  if (band.visible) { band.scale.set(MD.LEN, 2 * w, 1); turnFlat(band); band.position.set(mid[0], 16.5, mid[1]); }
-  edges.forEach((m, i) => { m.visible = band.visible; if (!m.visible) return; const p = MD.at(0.5, (i ? -1 : 1) * w); m.scale.set(MD.LEN, 0.8, 1); turnFlat(m); m.position.set(p[0], 16.6, p[1]); });
-  for (const h of handles) { const p = MD.at(0.5, h.sg * HANDLE(path)); h.g.position.set(p[0], 17.2, p[1]); h.g.visible = S.step === 'path'; }
+  const u = Math.max(0.001, FEEL.unroll), um = MD.at(u / 2); void mid;
+  if (band.visible) { band.scale.set(MD.LEN * u, 2 * w, 1); turnFlat(band); band.position.set(um[0], 16.5, um[1]); }
+  edges.forEach((m, i) => { m.visible = band.visible; if (!m.visible) return; const p = MD.at(u / 2, (i ? -1 : 1) * w); m.scale.set(MD.LEN * u, 0.8, 1); turnFlat(m); m.position.set(p[0], 16.6, p[1]); });
+  for (const h of handles) { const p = MD.at(0.5, h.sg * HANDLE(path)); h.home = [p[0], p[1]]; if (!(drag.on === h && drag.moved) && !h.settling) h.g.position.set(p[0], 17.2, p[1]); h.g.visible = S.step === 'path'; }
   widthSign.el.textContent = MD.PATH_NAME[path]; const sp = MD.at(0.3, -(EDGE[path] + 16)); widthSign.pos.set(sp[0], 17, sp[1]);
 }
 // Taxi 7's pulsing yellow ring, 18 units across
@@ -170,7 +172,7 @@ for (const k of crafts) { k.sign = plate(s, '', [0, 0, 0], 'ws'); k.sign.el.inne
 const sign7 = plate(s, 'Taxi 7', [0, 0, 0], 't7'); sign7.hide = true;
 const widthSign = plate(s, MD.PATH_NAME.none, [0, 0, 0], 'width south'); widthSign.hide = true;
 const minsEl = document.createElement('div'); minsEl.id = 'mins'; minsEl.hidden = true; view.append(minsEl);
-const setMinutes = (n) => { const html = `<b>${n}</b>${n === 1 ? 'minute' : 'minutes'}`; if (minsEl.innerHTML !== html) minsEl.innerHTML = html; };
+const setMinutes = (n, now) => { if (minsEl.dataset.n === String(n)) return; const from = minsEl.dataset.n === undefined || now ? n : +minsEl.dataset.n; minsEl.dataset.n = n; minsEl.innerHTML = `<b>${from}</b>${n === 1 ? 'minute' : 'minutes'}`; rollTo(minsEl.querySelector('b'), from, n, (v) => String(v)); };
 
 // ---- the small picture of the Old Town green (a second renderer, 320 pixels wide) --------------------------------------------------------------
 const insetEl = document.createElement('canvas'); insetEl.id = 'inset'; insetEl.hidden = true; view.append(insetEl);
@@ -179,11 +181,11 @@ function drawInset() {
   if (insetEl.hidden) return;
   if (!r2) { r2 = new THREE.WebGLRenderer({ canvas: insetEl, antialias: true }); r2.setPixelRatio(1); r2.setSize(320, 180, false); r2.outputColorSpace = THREE.SRGBColorSpace; r2.toneMapping = renderer.toneMapping; r2.shadowMap.enabled = true; r2.shadowMap.type = THREE.PCFSoftShadowMap; }
   // in the small picture the emergency drone is at its true size and nothing of the sky screen is drawn
-  const keep = { x: E.x, y: E.y, z: E.z, h: E.heading }, k = E.group.scale.x; ov.visible = false; ring7.visible = false;
+  const keep = { x: E.x, y: E.y, z: E.z, h: E.heading }, k = E.group.scale.x; ov.visible = false; ring7.visible = false; const bg = blueGlow.visible, sl = skyLights.pts.visible; blueGlow.visible = false; skyLights.pts.visible = false;
   for (const c of crafts) { c.api.group.visible = false; c.shadow.visible = false; c.trail.visible = false; }
   E.group.scale.setScalar(1.3); E.set(keep.x, eY(groundAt(keep.x, keep.z) + (S.run ? S.run.dropY : 0), 1.3), keep.z, keep.h); Eshadow.scale.setScalar(0.4);
   r2.render(s.scene, cam2);
-  E.group.scale.setScalar(k); E.set(keep.x, keep.y, keep.z, keep.h); Eshadow.scale.setScalar(1); ov.visible = true;
+  E.group.scale.setScalar(k); E.set(keep.x, keep.y, keep.z, keep.h); Eshadow.scale.setScalar(1); ov.visible = true; blueGlow.visible = bg; skyLights.pts.visible = sl;
   for (const c of crafts) { c.api.group.visible = true; c.shadow.visible = true; c.trail.visible = true; }
 }
 
@@ -218,7 +220,7 @@ function signs(R) {
 let lastT = null, firstDrawn = false;
 s.tick = (t) => {
   const real = lastT === null ? 0 : Math.min(3, Math.max(0, t - lastT)); lastT = t;
-  town.tick(t); nurse.tick(t); for (const k of crafts) k.api.tick(t); if (S.step !== 'roof' || S.rising) E.tick(t);
+  town.tick(t); nurse.tick(t); for (const k of crafts) k.api.tick(t); FEEL.eClock += real * FEEL.eRate; if (S.step !== 'roof' || S.rising) E.tick(FEEL.eClock);
   if (!firstDrawn) { firstDrawn = true; if (counts.firstAction === null && S.step === 'roof') counts.firstAction = +(performance.now() / 1000).toFixed(1); }
   if (S.step === 'roof' || S.step === 'path') { S.idleT += real * SPEED; if (!S.gliding) placeIdle(); }
   if (S.step === 'roof') { for (const k of crafts) k.api.group.visible = !nearCam(k); const p = 1 + 0.08 * Math.sin(t * 5); ringE.scale.set(p, p, p); }
@@ -233,20 +235,20 @@ s.tick = (t) => {
 const DT = 1 / 60;
 function factor(R) { if (S.runs < 2) return 1; const t7 = R.craft.find((c) => c.taxi7), warnOn = R.warnedAt !== null && !t7.clicked && !R.taxi7Passed; return warnOn ? 1 : 2; }
 function stepRun(real) {
-  const R = S.run; let budget = real * SPEED;
+  const R = S.run; let budget = real * SPEED * (FEEL.slowUntil > fnow() ? 0.4 : 1);
   while (budget > 1e-6) {
     if (S.holdAt !== null && R.t >= S.holdAt) { S.heldAt = S.holdAt; break; }
     const f = factor(R), use = DT / f; if (budget < use * 0.5) break; budget -= use;
-    if (!R.touchdown) { const before = R.arrived; R.step(DT); if (R.arrived && !before) onArrived(); if (R.touchdown) onTouchdown(); }
+    if (!R.touchdown) { const before = R.arrived, nEv = R.events.length; R.step(DT); for (let q = nEv; q < R.events.length; q++) if (R.events[q].kind === 'stop') closeCall(R); if (R.arrived && !before) onArrived(); if (R.touchdown) onTouchdown(); }
     else { S.after += DT; if (S.after >= 1.5) { finishRun(); return; } }
   }
   placeRun(R); signs(R); talk(R);
   const n = MD.minutesOf(R.landedAt ?? R.t); setMinutes(n);
   if (R.arrived && !R.touchdown && R.dropY <= 3 && insetEl.hidden) { insetEl.hidden = false; }
-  $('cHand').textContent = fill(W.handCount, R.craft.filter((c) => c.clicked).length); $('cWait').textContent = fill(W.waitCount, R.craft.filter((c) => c.waitingNow && c.waitT >= 1).length);
+  rollCount($('cHand'), W.handCount, R.craft.filter((c) => c.clicked).length); rollCount($('cWait'), W.waitCount, R.craft.filter((c) => c.waitingNow && c.waitT >= 1).length);
 }
 function onArrived() { /* the minutes stop here: the medicine is above the Old Town stop */ }
-function onTouchdown() { thud(true); busy(true); S.after = 0; for (const m of parcelParts) m.visible = false; man.box = B(man.inner, 0, 0.42, 0.55, 0.55, 0.85, 0.55, '#ffffff'); man.arms = ['up', 'fwd']; const box = man.box; buildMan(); man.inner.add(box); man.waving = 1; }
+function onTouchdown() { thud(true); landingFx(); busy(true); S.after = 0; for (const m of parcelParts) m.visible = false; man.box = B(man.inner, 0, 0.42, 0.55, 0.55, 0.85, 0.55, '#ffffff'); man.arms = ['up', 'fwd']; const box = man.box; buildMan(); man.inner.add(box); man.waving = 1; }
 
 // Florence says what is happening, one sentence at a time (QUESTIONS.md says how the sentences take turns)
 function talk(R) {
@@ -269,7 +271,7 @@ function stepRoof() {
   hitBox(s, s.g, PAD[0], PAD[1], PAD[2], 7, 5, 7, () => S.step === 'roof' && !S.rising, rise);
 }
 async function rise() {
-  S.rising = true; busy(true); beep(660); ringE.visible = false; nurse.setArms(['down', 'up']);
+  S.rising = true; busy(true); beep(660); pressFx(E.body, [E.x, E.y, E.z], 1.3); ringE.visible = false; FEEL.riseAt = fnow(); nurse.setArms(['down', 'up']);
   const me = { fog0: lookStreet.haze, fog1: lookHigh.haze }; s.still = true;
   tw(2.5, (k) => { const e = ease(k); setSize(0.4 + 0.6 * e); E.group.scale.setScalar(1.3 + (3.25 - 1.3) * e); E.set(PAD[0], eY(PAD[1], 1.3 + (3.25 - 1.3) * e), PAD[2], HEADING_E); if (s.scene.fog) s.scene.fog.density = me.fog0 + (me.fog1 - me.fog0) * e; if (k > 0.35) ov.visible = true; });
   await glide(SKY, 2.5); S.rising = false;
@@ -280,7 +282,7 @@ function skyView() { Object.assign(s, SKY, { still: true, minAspect: 1.25 }); ap
 
 // the four marks in the band of the page, and the fact Florence says when the width changes
 function marks() { const box = document.createElement('div'); box.className = 'marks'; for (const p of MD.PATHS) { const b = btn(MD.PATH_NAME[p], `sun${p === S.path ? ' on' : ''}`, () => choose(p, true)); b.dataset.path = p; b.setAttribute('aria-pressed', p === S.path); box.append(b); } return box; }
-function choose(p, counted) { if (S.step !== 'path') return; const changed = p !== S.path; S.path = p; drawPath(p); for (const b of document.querySelectorAll('.marks .btn')) { b.classList.toggle('on', b.dataset.path === p); b.setAttribute('aria-pressed', b.dataset.path === p); } if (changed) { beep(440 + MD.PATHS.indexOf(p) * 110); says([W.fact[p], W.path[1]]); if (counted) counts.decisions++; } }
+function choose(p, counted) { if (S.step !== 'path') return; const changed = p !== S.path; S.path = p; drawPath(p); for (const b of document.querySelectorAll('.marks .btn')) { b.classList.toggle('on', b.dataset.path === p); b.setAttribute('aria-pressed', b.dataset.path === p); } if (changed) { beep(440 + MD.PATHS.indexOf(p) * 110); says([W.fact[p], W.path[1]]); if (counted) { counts.decisions++; unrollPath(); } } }
 function stepPath(again) {
   setStepName('path'); busy(false); S.running = false; S.run = null; S.idleT = 0; S.trailBase = 0; S.said = ''; S.alerted = false; minsEl.hidden = true; insetEl.hidden = true;
   for (const k of crafts) { k.hist = []; k.sign.hide = true; dim(k, false); } ring7.visible = false; sign7.hide = true; widthSign.hide = false;
@@ -297,12 +299,12 @@ const groundPoint = (e) => { const r = canvas.getBoundingClientRect(); v2.set((e
 const handleAt = (e) => { const r = canvas.getBoundingClientRect(); for (const h of handles) { const p = project(h.g.position.x, h.g.position.y, h.g.position.z, r), q = project(h.g.position.x + 4.5, h.g.position.y, h.g.position.z, r), rad = Math.max(30, Math.abs(q[0] - p[0]) * 1.6); if (Math.hypot(e.clientX - p[0], e.clientY - p[1]) < rad) return h; } return null; };
 const widthFrom = (pt) => { const d = Math.abs(MD.sideOf(pt)) - 4.5; return d < 2 ? 'none' : d < 9.5 ? 'narrow' : d < 27.5 ? 'wide' : 'whole'; };
 const drag = { on: null, carrying: false, from: null, x: 0, y: 0, moved: false };
-canvas.addEventListener('pointerdown', (e) => { if (S.step !== 'path') return; const h = handleAt(e); if (!h) return; drag.on = h; drag.from = S.path; drag.x = e.clientX; drag.y = e.clientY; drag.moved = false; try { canvas.setPointerCapture(e.pointerId); } catch (er) { /* fine */ } });
-canvas.addEventListener('pointermove', (e) => { if (S.step !== 'path') return; if (drag.on) { if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6) drag.moved = true; if (drag.moved) { const pt = groundPoint(e); if (pt) choose(widthFrom(pt), false); } } if (drag.on || drag.carrying || handleAt(e)) view.classList.add('can'); });
+canvas.addEventListener('pointerdown', (e) => { if (S.step !== 'path') return; const h = handleAt(e); if (!h) return; beep(600); pressFx(h.g, [h.g.position.x, 17.4, h.g.position.z], 1.6); drag.on = h; drag.from = S.path; drag.x = e.clientX; drag.y = e.clientY; drag.moved = false; try { canvas.setPointerCapture(e.pointerId); } catch (er) { /* fine */ } });
+canvas.addEventListener('pointermove', (e) => { if (S.step !== 'path') return; if (drag.on) { if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6) drag.moved = true; if (drag.moved) { const pt = groundPoint(e); if (pt) { choose(widthFrom(pt), false); followPointer(drag.on, pt); } } } if (drag.on || drag.carrying || handleAt(e)) view.classList.add('can'); });
 canvas.addEventListener('pointerup', (e) => {
   if (S.step !== 'path') return;
-  if (drag.on) { const was = drag.from; if (!drag.moved) { drag.carrying = true; beep(600); } else { drag.carrying = false; if (S.path !== was) counts.decisions++; } drag.on = null; return; }
-  if (drag.carrying) { const pt = groundPoint(e); drag.carrying = false; if (pt) { const was = S.path; choose(widthFrom(pt), false); if (S.path !== was) counts.decisions++; } }
+  if (drag.on) { const was = drag.from, h = drag.on; if (!drag.moved) { drag.carrying = true; } else { drag.carrying = false; if (S.path !== was) counts.decisions++; drag.on = null; settle(h); return; } drag.on = null; return; }
+  if (drag.carrying) { const pt = groundPoint(e); drag.carrying = false; if (pt) { const was = S.path; choose(widthFrom(pt), false); if (S.path !== was) counts.decisions++; for (const h of handles) settle(h, true); } }
 });
 // the marks count as a decision in choose(); a drag counts once, when the handle is let go
 
@@ -315,20 +317,20 @@ async function send() {
   S.gliding = true; const from = crafts.map((k) => [k.api.x, k.api.y, k.api.z]), to = crafts.map((k) => k.c.pos(0)), glideS = S.runs > 1 ? 0.3 : 0.6;
   await tw(glideS, (k) => { const e = ease(k); crafts.forEach((q, i) => q.api.set(from[i][0] + (to[i][0] - from[i][0]) * e, from[i][1] + (to[i][2] - from[i][1]) * e, from[i][2] + (to[i][1] - from[i][2]) * e, to[i][3])); });
   S.gliding = false; for (const k of crafts) k.hist = [];
-  S.run = MD.makeRun(S.path, FLEET, groundAt); S.after = 0; S.said = ''; S.alerted = false; S.heldAt = null; minsEl.hidden = false; setMinutes(0);
+  S.run = MD.makeRun(S.path, FLEET, groundAt); S.after = 0; S.said = ''; S.alerted = false; S.heldAt = null; minsEl.hidden = false; setMinutes(0, true);
   for (const [i, k] of crafts.entries()) k.hit = k.hit || hitBox(s, s.g, 0, -50, 0, 16, 6, 16, () => S.step === 'run' && S.running && S.run && !S.run.touchdown && !S.run.craft[i].clicked && !S.run.craft[i].down, () => clickCraft(i));
-  S.running = true; busy(false); placeRun(S.run); talk(S.run);
+  S.running = true; busy(false); placeRun(S.run); talk(S.run); FEEL.eRate = 1; humOn();
 }
-function clickCraft(i) { const R = S.run; if (!R || !R.click(R.craft[i].id)) return; counts.decisions++; beep(520 + (counts.decisions % 6) * 60); placeRun(R); talk(R); }
+function clickCraft(i) { const R = S.run; if (!R || !R.click(R.craft[i].id)) return; counts.decisions++; const k = crafts[i]; pressFx(k.api.body, [k.api.x, k.api.y, k.api.z], 2.5 * SIZE.now); beep(520 + (counts.decisions % 6) * 60); placeRun(R); talk(R); }
 // the click areas follow their craft
 const followHits = () => { for (const [i, k] of crafts.entries()) if (k.hit) { const c = S.run && S.step === 'run' ? S.run.craft[i] : null; if (c) k.hit.mesh.position.set(c.x, c.y - 1, c.z); else k.hit.mesh.position.set(0, -60, 0); } };
-const tick0 = s.tick; s.tick = (t, dt) => { tick0(t, dt); followHits(); };
+const tick0 = s.tick; s.tick = (t, dt) => { tick0(t, dt); followHits(); feelTick(); };
 const ICON_HAND = '<svg viewBox="0 0 38 32" aria-hidden="true"><circle cx="19" cy="9" r="5" fill="#fff" stroke="#1f2a44" stroke-width="2.5"/><g stroke="#1f2a44" stroke-width="2.5"><line x1="8" y1="9" x2="30" y2="9"/></g><circle cx="7" cy="9" r="3" fill="#fff" stroke="#1f2a44" stroke-width="2"/><circle cx="31" cy="9" r="3" fill="#fff" stroke="#1f2a44" stroke-width="2"/><path d="M19 17 v10 M14 22 l5 6 l5 -6" fill="none" stroke="#1f2a44" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ICON_CLOCK = '<svg viewBox="0 0 38 32" aria-hidden="true"><rect x="2" y="4" width="34" height="24" rx="5" fill="#141a2c" stroke="#1f2a44" stroke-width="2.5"/><g fill="#ffd23d"><rect x="7" y="10" width="3" height="12"/><rect x="17.5" y="12" width="3" height="3"/><rect x="17.5" y="18" width="3" height="3"/><rect x="25" y="10" width="7" height="3"/><rect x="29" y="10" width="3" height="12"/></g></svg>';
 function countsBox() { const b = document.createElement('div'); b.className = 'counts'; b.innerHTML = `<div class="count">${ICON_HAND}<span id="cHand">${esc(fill(W.handCount, 0))}</span></div><div class="count">${ICON_CLOCK}<span id="cWait">${esc(fill(W.waitCount, 0))}</span></div>`; return b; }
 
 function finishRun() {
-  const R = S.run; S.running = false; insetEl.hidden = true; man.waving = 0; chime();
+  const R = S.run; S.running = false; insetEl.hidden = true; man.waving = 0; humOff(); const res0 = R.result(); if (markMed(res0.minutes) === 'g' && markAll(res0.delayed) === 'g') setTimeout(goodWave, 100); else chime();
   for (const k of crafts) k.sign.hide = true; ring7.visible = false; sign7.hide = true;
   const t = { path: R.path, R, result: R.result(), snapshot: snap(R) }; S.tries.push(t); S.shown = S.tries.length - 1; showResult();
 }
@@ -343,12 +345,17 @@ const everyoneText = (n) => (n === 0 ? W.nobody : n <= 8 ? fill(W.few, n) : n < 
 const medicineText = (n) => W.medicine.replace('{n} minutes', minutesWords(n));
 function florenceSays(r) { const out = []; if (r.hand > 0) out.push(fill(W.saidHand, r.hand)); out.push(W.saidPath[r.path]); if (r.path !== 'none') out.push(r.byHand ? W.saidT7yes : W.saidT7no); return out; }
 const MARKS = { g: '✓', f: '–', p: '✕' };
+const MARK_PATH = { g: 'M7 15.5 L12.5 21 L22 9.5', f: 'M8 15 H22', p: 'M9 9 L21 21 M21 9 L9 21' }, MARK_WORD = { g: 'tick', f: 'dash', p: 'cross' };
+// a mark that draws itself, 0.3 seconds, after the picture and the sentence of its row (LOOK-AND-FEEL-UPGRADE.md B3.4); r is the row's place in the order
+const markHtml = (m, r) => { const d = (r * 0.35 + 0.2) / SPEED; return `<i class="mark ${m}" role="img" aria-label="${MARK_WORD[m]}" style="animation-delay:${d}s"><svg viewBox="0 0 30 30"><path d="${MARK_PATH[m]}" style="animation-delay:${d}s;animation-duration:${0.3 / SPEED}s"/></svg></i>`; };
+const rowStyle = (r) => `style="--d0:${(r * 0.35) / SPEED}s;--d1:${(r * 0.35 + 0.1) / SPEED}s;--dur:${0.25 / SPEED}s"`;
+function markSounds(t) { const r = t.result; [markMed(r.minutes), markAll(r.delayed)].forEach((m, i) => setTimeout(() => { if (S.step !== 'result') return; if (m === 'g') beep(988, 0.12, 'triangle', 0.07); else if (m === 'f') beep(587, 0.1, 'triangle', 0.06); else beep(247, 0.16, 'sine', 0.07); }, ((i * 0.35 + 0.2) / SPEED) * 1000)); }
 const craftIcon = (kind, on) => kind === 'taxi'
   ? `<svg viewBox="0 0 15 15"><rect x="3.5" y="2" width="8" height="11" rx="3" fill="${on ? '#1f2a44' : '#fff'}" stroke="#1f2a44" stroke-width="1.6"/><line x1="0.5" y1="5" x2="14.5" y2="5" stroke="#1f2a44" stroke-width="1.4"/><line x1="0.5" y1="10" x2="14.5" y2="10" stroke="#1f2a44" stroke-width="1.4"/></svg>`
   : `<svg viewBox="0 0 15 15"><line x1="3" y1="3" x2="12" y2="12" stroke="#1f2a44" stroke-width="1.4"/><line x1="12" y1="3" x2="3" y2="12" stroke="#1f2a44" stroke-width="1.4"/>${[[3, 3], [12, 3], [3, 12], [12, 12]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.3" fill="#fff" stroke="#1f2a44" stroke-width="1.2"/>`).join('')}<rect x="4.5" y="4.5" width="6" height="6" rx="1.5" fill="${on ? '#1f2a44' : '#fff'}" stroke="#1f2a44" stroke-width="1.6"/></svg>`;
 function resultRows(t) { const r = t.result, waited = t.R.craft.map((c) => c.waited);
-  return `<div class="rrow"><div class="bigmin" role="img" aria-label="${esc(minutesWords(r.minutes))}"><b>${r.minutes}</b>${r.minutes === 1 ? 'minute' : 'minutes'}</div><span><b>${esc(W.checkMedicine)}</b>${esc(medicineText(r.minutes))}</span><i class="mark ${markMed(r.minutes)}">${MARKS[markMed(r.minutes)]}</i></div>
-  <div class="rrow"><div class="crafts" role="img" aria-label="${r.delayed} of 24">${FLEET.list.map((c, i) => craftIcon(c.kind, waited[i])).join('')}</div><span><b>${esc(W.checkEveryone)}</b>${esc(everyoneText(r.delayed))}</span><i class="mark ${markAll(r.delayed)}">${MARKS[markAll(r.delayed)]}</i></div>`; }
+  return `<div class="rrow" ${rowStyle(0)}><div class="bigmin" role="img" aria-label="${esc(minutesWords(r.minutes))}"><b>${r.minutes}</b>${r.minutes === 1 ? 'minute' : 'minutes'}</div><span><b>${esc(W.checkMedicine)}</b>${esc(medicineText(r.minutes))}</span>${markHtml(markMed(r.minutes), 0)}</div>
+  <div class="rrow" ${rowStyle(1)}><div class="crafts" role="img" aria-label="${r.delayed} of 24">${FLEET.list.map((c, i) => craftIcon(c.kind, waited[i])).join('')}</div><span><b>${esc(W.checkEveryone)}</b>${esc(everyoneText(r.delayed))}</span>${markHtml(markAll(r.delayed), 1)}</div>`; }
 function triedList() {
   const box = document.createElement('div'); box.className = 'tried';
   box.innerHTML = `<b>${esc(W.tried)}</b><div class="tryrow"><div class="chips">${S.tries.map((t, i) => `<button class="trybtn${i === S.shown ? ' on' : ''}" data-t="${i}" aria-pressed="${i === S.shown}">${esc(tryName(t.path, t.result.minutes))}</button>`).join('')}</div><div class="pager" hidden><button class="pg" data-d="-1">${esc(W.earlier)}</button><button class="pg" data-d="1">${esc(W.more)}</button></div></div>`;
@@ -361,12 +368,12 @@ function pageList() { const box = document.querySelector('.tried .chips'); if (!
   const go = (top) => { box.scrollTop = Math.max(0, Math.min(max(), Math.round(top / ROW) * ROW)); up.disabled = box.scrollTop <= 0; down.disabled = box.scrollTop >= max() - 2; };
   up.onclick = () => go(box.scrollTop - ROW); down.onclick = () => go(box.scrollTop + ROW); go(on ? on.offsetTop - 0 : 0); }
 function showResult() {
-  const t = S.tries[S.shown]; setStepName('result'); busy(false); S.path = t.path; drawPath(t.path); widthSign.hide = true; showSnap(t.snapshot); minsEl.hidden = false; setMinutes(t.result.minutes);
+  crossfade(); const t = S.tries[S.shown]; setStepName('result'); busy(false); S.path = t.path; drawPath(t.path); widthSign.hide = true; showSnap(t.snapshot); minsEl.hidden = false; setMinutes(t.result.minutes);
   for (const k of crafts) { k.sign.hide = true; k.hist = []; } ring7.visible = false; sign7.hide = true; insetEl.hidden = true; resetMan();
   const res = document.createElement('div'); res.className = 'rows'; res.style.display = 'contents'; res.innerHTML = resultRows(t);
-  const btns = document.createElement('div'); btns.className = 'rbtns'; btns.append(btn(W.again, '', () => { beep(480); stepPath(true); }), btn(W.keep, 'sun', keep));
+  const btns = document.createElement('div'); btns.className = 'rbtns'; btns.append(btn(W.again, '', () => { beep(480); crossfade(); stepPath(true); }), btn(W.keep, 'sun', keep));
   ui({ step: W.resultTitle, say: florenceSays(t.result), tray: [] });
-  const tray = $('tray'); tray.className = 'tray res'; tray.replaceChildren(...res.children, triedList(), btns); requestAnimationFrame(pageList);
+  const tray = $('tray'); tray.className = 'tray res'; tray.replaceChildren(...res.children, triedList(), btns); requestAnimationFrame(pageList); markSounds(t);
 }
 
 // ---- the end ------------------------------------------------------------------------------------------------------------------------------------
@@ -375,6 +382,98 @@ function keep() {
   setStepName('end'); jingle(); try { if (framed) window.parent.postMessage({ skyRoutes: 'end', part: PART }, '*'); } catch (e) { /* played by itself */ }
   const tray = [btn(W.play, framed && NEXT ? '' : 'sun', () => { counts.moveOn++; location.reload(); })]; if (framed && NEXT) tray.splice(0, 1, btn(NEXT, 'sun', () => { counts.moveOn++; window.parent.postMessage({ skyRoutes: 'next', part: PART }, '*'); }));
   ui({ step: W.endTitle, say: [W.end], tray });
+}
+
+// ---- feel (LOOK-AND-FEEL-UPGRADE.md, Part B): every effect here is seen or heard only; none changes a rule, a word, a step or a count -------------
+// The effects keep their own clock in seconds of the level (slowed by ?speed= like everything else).
+const FEEL = { unroll: 1, slowUntil: -1, lastClose: -9, lean: null, drift: 0, eClock: 0, eRate: 1, hum: null, fx: [], swell: new Map(), shown: false };
+const fnow = () => performance.now() / 1000 * SPEED;
+const addFx = (dur, fn) => new Promise((res) => FEEL.fx.push({ t0: fnow(), dur, fn, res }));
+const flatMesh = (geo, colour, op, o = {}) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity: op, depthWrite: false, depthTest: o.depthTest ?? true, blending: o.add ? THREE.AdditiveBlending : THREE.NormalBlending, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.renderOrder = o.order ?? 8; return m; };
+// a ring that opens and fades: used for the sparks' flash, the dust of a landing, a close call and the wave of a good result
+function ringFx(parent, x, y, z, r0, r1, colour, dur, o = {}) { const m = flatMesh(new THREE.RingGeometry(0.82, 1, 64), colour, o.op ?? 0.9, o); m.position.set(x, y, z); parent.add(m);
+  return addFx(dur, (k) => { const e = 1 - (1 - k) ** 2, r = r0 + (r1 - r0) * e; m.scale.set(r, r, 1); m.material.opacity = (o.op ?? 0.9) * (1 - k); if (k >= 1) { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); } }); }
+// B2.1: within a tenth of a second of a press the note plays (in the handler), the thing swells to 1.15 and settles in 0.18 s, and eight sparks of the fleet's colour open and fade in 0.4 s
+const SPARK = new THREE.SphereGeometry(1, 8, 6);
+function pressFx(obj, at, size) { FEEL.swell.set(obj, fnow());
+  const parts = []; for (let i = 0; i < 8; i++) { const m = new THREE.Mesh(SPARK, new THREE.MeshBasicMaterial({ color: new THREE.Color(COL).multiplyScalar(1.6), transparent: true, depthWrite: false })); m.scale.setScalar(0.22 * size); m.renderOrder = 10; s.g.add(m); parts.push(m); }
+  addFx(0.4, (k) => { const e = 1 - (1 - k) ** 3, r = size * (0.9 + 2.4 * e); parts.forEach((m, i) => { const a = i / 8 * Math.PI * 2; m.position.set(at[0] + Math.cos(a) * r, at[1] + 0.3 * size * Math.sin(k * Math.PI), at[2] + Math.sin(a) * r); m.material.opacity = 1 - k; if (k >= 1) { m.removeFromParent(); m.material.dispose(); } }); }); }
+const swellOf = (obj) => { const t0 = FEEL.swell.get(obj); if (t0 === undefined) return 1; const k = (fnow() - t0) / 0.18; if (k >= 1) { FEEL.swell.delete(obj); return 1; } return 1 + 0.15 * Math.sin(Math.min(1, k) * Math.PI) * (k < 0.5 ? 1 : 1 - (k - 0.5)); };
+// B2.6: numbers roll to their new value in 0.3 s and swell once
+function rollTo(el, from, to, fmt) { if (!el) return; if (from === to) { el.textContent = fmt(to); return; } const t0 = performance.now(), d = 300 / SPEED;
+  const step = () => { const k = Math.min(1, (performance.now() - t0) / d); el.textContent = fmt(Math.round(from + (to - from) * k)); if (k < 1) requestAnimationFrame(step); }; step();
+  el.classList.remove('swell'); void el.offsetWidth; el.classList.add('swell'); }
+function rollCount(el, template, n) { if (!el || el.dataset.n === String(n)) return; const from = el.dataset.n === undefined ? n : +el.dataset.n; el.dataset.n = n; rollTo(el, from, n, (v) => fill(template, v)); }
+// B2.3: a handle being dragged follows the pointer, leans into its movement and throws a shadow, and the four places it can land glow; let go, it is pulled on to its place and lands with a knock, a ring of dust and the note
+for (const h of handles) { const sh = flatMesh(new THREE.CircleGeometry(5.3, 40), '#0b1020', 0.35, { order: 6 }); sh.position.set(1.4, -0.35, 1.4); sh.visible = false; h.g.add(sh); h.shadow = sh;
+  h.places = MD.PATHS.map(() => { const m = flatMesh(new THREE.RingGeometry(3.6, 4.6, 40), brightC('#fff3b0', 1.2), 0.0, { order: 7, add: true }); ov.add(m); return m; }); }
+function followPointer(h, pt) { const side = Math.max(4.5, Math.min(48, MD.sideOf(pt) * h.sg)), p = MD.at(0.5, h.sg * side), was = h.lastSide ?? side; h.lastSide = side; h.g.position.set(p[0], 18.2, p[1]); h.lean = Math.max(-0.35, Math.min(0.35, (side - was) * 0.06)); }
+async function settle(h, quiet) { const from = h.g.position.clone(); h.settling = true; drawPath(S.path); const to = h.home;
+  await addFx(0.25, (k) => { const e = ease(k); h.g.position.set(from.x + (to[0] - from.x) * e, 17.2 + Math.sin(k * Math.PI) * 1.2 + (from.y - 17.2) * (1 - e), from.z + (to[1] - from.z) * e); });
+  h.settling = false; h.lean = 0; drawPath(S.path); thud(true); setTimeout(() => beep(523, 0.08), 100); ringFx(ov, to[0], 17.05, to[1], 4, 11, '#e8dcc0', 0.5, { op: 0.8 }); if (!quiet || true) unrollPath(); }
+// Make Way! (2): the path unrolls from the hospital to Old Town as a carpet of light
+function unrollPath() { if (S.path === 'none' || S.path === 'whole') { FEEL.unroll = 1; drawPath(S.path); return; } addFx(0.7, (k) => { FEEL.unroll = ease(k); drawPath(S.path); }); }
+// B3.1: a close call: time slows to four tenths for 0.8 s, the camera leans in, the whoosh, a white ring, and both craft wobble
+function closeCall(R) { const t = fnow(); if (t - FEEL.lastClose < 2) return; FEEL.lastClose = t; FEEL.slowUntil = t + 0.8;
+  const e = R.eAt(); let best = null, bd = 1e9; for (const [i, c] of R.craft.entries()) { const d = Math.hypot(c.x - e[0], c.z - e[1]); if (d < bd) { bd = d; best = i; } }
+  const c = R.craft[best], mx = (c.x + e[0]) / 2, mz = (c.z + e[1]) / 2; FEEL.lean = { p: [mx, 20, mz], t0: t }; FEEL.closeAt = t;
+  try { whoosh(); } catch (er) { /* no sound */ } ringFx(ov, mx, 17.1, mz, 3, 16, '#ffffff', 0.8, { op: 0.95 }); E.wobble(); crafts[best].api.wobble(); }
+// B3.5: a landing: the rotors slow, a ring of dust opens on the green, and the thud (in onTouchdown)
+function landingFx() { const x = E.x, z = E.z, g = groundAt(x, z); FEEL.landAt = fnow(); ringFx(s.g, x, g + 0.15, z, 1, 5.5, '#d9c49a', 0.9, { op: 0.85 }); ringFx(ov, x, 16.95, z, 3, 15, '#f3e6c8', 0.9, { op: 0.8 }); addFx(1, (k) => { FEEL.eRate = 1 - 0.85 * k; }); }
+// B3.3: a good result: a wave of warm light in the fleet's colour runs outward from the Sky Tower in 1.2 s, the people it passes wave, and the ding
+function goodWave() { FEEL.waveAt = fnow(); chime(); ringFx(ov, TOWER[0], 16.45, TOWER[1], 2, 150, new THREE.Color(COL).multiplyScalar(1.4), 1.2, { op: 0.75, add: true, order: 3 });
+  const ppl = Object.values(town.people).flat(); for (const p of ppl) { const d = Math.hypot(p.group ? p.group.position.x - TOWER[0] : 0, p.group ? p.group.position.z - TOWER[1] : 0); setTimeout(() => { try { p.wave(2); } catch (er) { /* no wave */ } }, d / 150 * 1200 / SPEED); }
+  man.waving = 1; setTimeout(() => { man.waving = 0; }, 2500 / SPEED); }
+// B5.2: the emergency drone hums while it flies
+function humOn() { try { if (!FEEL.hum) FEEL.hum = hum('drone'); if (FEEL.hum) FEEL.hum.near(0.35); } catch (er) { FEEL.hum = null; } }
+function humOff() { try { if (FEEL.hum) FEEL.hum.stop(); } catch (er) { /* none */ } FEEL.hum = null; }
+// B4.1: a change of step that is not a camera move is a cross-fade of 0.4 s from the last picture
+function crossfade() { try { if (!canvas.width) return; renderer.setRenderTarget(null); renderer.render(s.scene, cam); const img = new Image(); img.className = 'xfade'; img.src = canvas.toDataURL('image/jpeg', 0.85); view.append(img);
+  requestAnimationFrame(() => requestAnimationFrame(() => { img.style.transition = `opacity ${0.4 / SPEED}s ease`; img.style.opacity = '0'; })); setTimeout(() => img.remove(), 450 / SPEED + 200); } catch (er) { /* the step changes without the fade */ } }
+// B4.2 and B4.3: the page is sky blue behind everything, and the first picture fades in from sky blue over 0.4 s
+const fadeEl = document.createElement('div'); fadeEl.id = 'fadein'; document.body.append(fadeEl);
+// B4.1: the band's words fade in and never flick
+new MutationObserver(() => { for (const p of $('say').querySelectorAll('p')) if (!p.dataset.in) { p.dataset.in = 1; p.style.animationDuration = `${0.4 / SPEED}s`; p.classList.add('fin'); } }).observe($('say'), { childList: true });
+// B2.4: a button that has just appeared pulses twice
+new MutationObserver(() => { for (const b of $('tray').querySelectorAll('.btn.sun')) if (!b.dataset.in) { b.dataset.in = 1; b.classList.add('fresh'); } }).observe($('tray'), { childList: true, subtree: true });
+
+// Make Way! (1): a pale line sweeps round the sky screen from the Sky Tower once in 4 seconds, and each craft brightens as it passes
+const sweep = group(ov, TOWER[0], 16.4, TOWER[1]);
+{ const n = 24, pos = [0, 0, 0], col = [1, 1, 1, 0.0], idx = []; for (let i = 0; i <= n; i++) { const a = -0.55 + 0.55 * i / n; pos.push(Math.cos(a) * 150, 0, Math.sin(a) * 150); col.push(1, 1, 1, 0.14 * (i / n) ** 2); if (i) idx.push(0, i, i + 1); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); geo.setIndex(idx);
+  const fan = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); fan.renderOrder = 3; sweep.add(fan);
+  const line = new THREE.Mesh(new THREE.PlaneGeometry(150, 0.7), new THREE.MeshBasicMaterial({ color: '#eaf6ff', transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending })); line.rotation.x = -Math.PI / 2; line.position.x = 75; line.renderOrder = 3; sweep.add(line); }
+// Make Way! (3): the emergency drone's blue light pulses on the roofs below it
+const blueGlow = flatMesh(new THREE.CircleGeometry(11, 48), '#3f8cff', 0.3, { depthTest: false, add: true, order: 2 }); s.g.add(blueGlow);
+// Make Way! (4): on the hospital roof, the dusk sky of small lights moves behind the nurse
+const skyLights = (() => { const n = 90, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), meta = []; const cols = [new THREE.Color('#ffffff'), new THREE.Color(COL), new THREE.Color('#ff5a5a'), new THREE.Color('#4fe3d0'), new THREE.Color('#ffe08a')];
+  for (let i = 0; i < n; i++) { const r = 25 + Math.random() * 110, a = Math.random() * Math.PI * 2, h = 28 + Math.random() * 55, w = (0.04 + Math.random() * 0.08) * (Math.random() < 0.5 ? -1 : 1); meta.push({ r, a, h, w, tw: Math.random() * 6 }); const c = cols[i % cols.length].clone().multiplyScalar(1.6); col.set([c.r, c.g, c.b], i * 3); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 4.5, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending })); pts.frustumCulled = false; s.g.add(pts);
+  return { pts, meta, centre: [-130, -70] }; })();
+
+function feelTick() {
+  const t = fnow();
+  if (!FEEL.shown) { FEEL.shown = true; requestAnimationFrame(() => { fadeEl.style.transition = `opacity ${0.4 / SPEED}s ease`; fadeEl.style.opacity = '0'; setTimeout(() => fadeEl.remove(), 400 / SPEED + 300); }); }
+  for (const f of [...FEEL.fx]) { const k = Math.min(1, (t - f.t0) / f.dur); f.fn(k); if (k >= 1) { FEEL.fx.splice(FEEL.fx.indexOf(f), 1); f.res(); } }
+  // B1.2 and B1.3: the camera drifts by half a degree over 9 seconds and back (not while a handle is held), and leans 6 per cent towards an important place
+  if (!S.rising) { const base = S.step === 'roof' ? ROOF : SKY, dragging = !!(drag.on || drag.carrying); if (!dragging) FEEL.drift = Math.sin(t * Math.PI * 2 / 18);
+    const eye = [...base.eye], at = [...base.at], dist = Math.hypot(at[0] - eye[0], at[1] - eye[1], at[2] - eye[2]), off = dist * Math.tan(0.5 * Math.PI / 180) * FEEL.drift; at[0] += off; at[2] -= off * 0.4;
+    if (FEEL.lean && !dragging) { const q = t - FEEL.lean.t0, k = q < 0.4 ? ease(q / 0.4) : q < 1.2 ? 1 - ease((q - 0.4) / 0.8) : 0; if (q >= 1.2) FEEL.lean = null; const p = FEEL.lean ? FEEL.lean.p : eye; for (let i = 0; i < 3; i++) { eye[i] += (p[i] - eye[i]) * 0.06 * k; at[i] += (p[i] - at[i]) * 0.06 * k; } }
+    s.eye = eye; s.at = at; }
+  // B2.1 and B2.2: swelling after a press, and lifting under the pointer
+  const onSky = ov.visible && S.step !== 'roof', running = S.step === 'run' && S.running;
+  E.body.scale.setScalar(swellOf(E.body)); if (S.step === 'roof' && !S.rising) { const want = hover && hover.mesh && hover.mesh.parent && Math.hypot(hover.mesh.position.x - PAD[0], hover.mesh.position.z - PAD[2]) < 1 ? 0.3 / 1.3 : 0; E.body.position.y = want; ringE.material.opacity = want ? 1 : 0.95; ringE.material.color.copy(brightC('#ffdf3d', want ? 1.7 : 1.3)); }
+  const th = -t * Math.PI * 2 / 4; sweep.rotation.y = th; sweep.visible = onSky; const ang = -th;
+  for (const [i, k] of crafts.entries()) { k.api.body.scale.setScalar(swellOf(k.api.body)); const hov = running && hover && k.hit === hover;
+    if (hov) k.api.group.position.y += 0.3;
+    let g = 1; if (onSky) { let rel = (ang - Math.atan2(k.api.z - TOWER[1], k.api.x - TOWER[0])) % (Math.PI * 2); if (rel < 0) rel += Math.PI * 2; if (rel < 0.7) g += 0.9 * (1 - rel / 0.7); }
+    glowTo(k, (k.dimmed ? 0.3 : 1) * g * (hov ? 1.4 : 1)); void i; }
+  for (const h of handles) { const hov = S.step === 'path' && (drag.on === h || (hover === null && false)); h.g.scale.setScalar(swellOf(h.g) * (drag.on === h ? 1.12 : 1)); h.g.rotation.z = h.lean || 0; h.shadow.visible = drag.on === h && drag.moved; void hov;
+    const show = S.step === 'path' && ((drag.on === h && drag.moved) || drag.carrying); h.places.forEach((m, j) => { const p = MD.at(0.5, h.sg * HANDLE(MD.PATHS[j])); m.position.set(p[0], 17.0, p[1]); m.material.opacity = show ? 0.45 + 0.25 * Math.sin(t * 6 + j) : 0; m.visible = show; }); }
+  // Make Way! (3) and (4)
+  blueGlow.visible = onSky && E.y > 17.3 && (S.step === 'run' || S.step === 'path'); if (blueGlow.visible) { blueGlow.position.set(E.x, groundAt(E.x, E.z) + 0.5, E.z); blueGlow.material.opacity = 0.18 + 0.16 * (0.5 + 0.5 * Math.sin(t * 6.5)); const sc = 1 + 0.08 * Math.sin(t * 6.5); blueGlow.scale.set(sc, sc, 1); }
+  const L = skyLights; L.pts.visible = S.step === 'roof' || S.rising; if (L.pts.visible) { const pos = L.pts.geometry.attributes.position; L.meta.forEach((m, i) => { const a = m.a + m.w * t; pos.setXYZ(i, L.centre[0] + Math.cos(a) * m.r, m.h + Math.sin(t * 0.7 + m.tw) * 1.5, L.centre[1] + Math.sin(a) * m.r); }); pos.needsUpdate = true; L.pts.material.opacity = S.rising ? Math.max(0, 1 - (t - (FEEL.riseAt ?? t)) / 1.2) : 1; }
 }
 
 // ---- opening ------------------------------------------------------------------------------------------------------------------------------------

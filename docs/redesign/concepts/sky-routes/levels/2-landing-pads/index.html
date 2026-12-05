@@ -54,10 +54,25 @@
   .pager { flex: none; display: flex; flex-direction: column; } .pager[hidden] { display: none; } .pg { margin: 0 0 4px; height: 30px; background: var(--ui-paper); } .pg:disabled { border-style: dashed; box-shadow: none; color: var(--ui-ink-soft); cursor: default; }
   .tried .shown { margin: 0; font: 700 15px/1.25 var(--ui-body); }
   .view.grab canvas { cursor: grab; } .view.grabbing canvas { cursor: grabbing; } .view.point canvas { cursor: pointer; }
-  @media (max-width: 1100px) { .rrow { grid-template-columns: 78px auto minmax(0, 1fr) 28px; gap: 8px; } .app.lpres .right { grid-template-columns: minmax(0, 1fr) 250px; } }
+  @media (max-width: 1100px) { .plate.depot { width: 230px; font-size: 15px; } .rrow { grid-template-columns: 78px auto minmax(0, 1fr) 28px; gap: 8px; } .app.lpres .right { grid-template-columns: minmax(0, 1fr) 250px; } }
+  /* Part B of the look and feel: the page behind everything is sky blue, and the level fades in from it once its first picture is drawn */
+  html, body { background: #8fc8f0; }
+  #skyfade { position: fixed; inset: 0; z-index: 50; background: #8fc8f0; pointer-events: none; transition: opacity .4s ease; } #skyfade.gone { opacity: 0; }
+  /* the band's words fade in, and never flick; a button that has just appeared pulses twice */
+  .band .say p, .band .step, .top .step { animation: wordsIn .4s ease both; } @keyframes wordsIn { from { opacity: 0; } }
+  .band .btn { animation: pulse2 .5s ease-in-out 2; } @keyframes pulse2 { 50% { scale: 1.06; } }
+  /* a walk that changes rolls to its new number, and the sign swells once */
+  .plate.nb.swell { animation: swell .3s ease-out; } @keyframes swell { 40% { scale: 1.15; } }
+  /* a soft red tint that pulses once round the edge of the picture when a place is disturbed */
+  .hurt { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; box-shadow: inset 0 0 110px 26px rgba(229, 72, 77, .55); } .hurt.on { animation: hurt .9s ease-out; } @keyframes hurt { 25% { opacity: 1; } }
+  /* the result rows arrive one at a time: the picture, then the sentence, then the mark, which draws itself */
+  .rrow { opacity: 0; translate: 0 6px; transition: opacity .25s, translate .25s; } .rrow.in { opacity: 1; translate: 0 0; }
+  .rrow > .pic, .rrow > p { opacity: 0; transition: opacity .2s; } .rrow.in > .pic { opacity: 1; } .rrow.in > p { opacity: 1; transition-delay: .1s; }
+  .rrow .mark { clip-path: inset(0 100% 0 0); } .rrow.in .mark { animation: drawMark .3s .2s ease-out forwards; } @keyframes drawMark { to { clip-path: inset(0 0 0 0); } }
 </style>
 </head>
 <body>
+<div id="skyfade"></div>
 <script type="module" src="level.js"></script>
 </body>
 </html>

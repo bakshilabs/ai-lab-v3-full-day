@@ -91,6 +91,21 @@
   .app.day .band { padding-top: 8px; padding-bottom: 8px; }
   .dayb { gap: 5px; }
   @media (max-width: 1100px) { .app.day .say { flex: 0 1 240px; font-size: 17px; } .dcounts { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+
+  /* the feel (LOOK-AND-FEEL-UPGRADE.md, part B) */
+  html, body { background: #8fc8f0; }                                                     /* B4.2: sky blue behind everything, never white */
+  body:not(.ready) .app { opacity: 0; }                                                   /* B4.3: nothing shows until the first picture is drawn, then a fade of 0.4 s */
+  body.ready .app { animation: appIn .4s ease both; } @keyframes appIn { from { opacity: 0; } }
+  .say p { animation: sayIn .4s ease both; } @keyframes sayIn { from { opacity: 0; } }      /* B4.1: Florence's words fade in, never flick */
+  .tray > .btn, .brow > .btn { animation: btnIn .5s ease 2; } @keyframes btnIn { 50% { transform: scale(1.05); } }   /* B2.4: a new button pulses twice */
+  .btn:active, .cb:active, .rb:active, .pg:active, .again:active { transform: translateY(2px); }
+  .counts .cnt.swell { animation: swell .3s ease; } @keyframes swell { 50% { transform: scale(1.08); } }   /* B2.6 */
+  .edge { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; box-shadow: inset 0 0 70px 18px rgba(229, 72, 77, .75); }
+  .edge.go { animation: edge .9s ease; } @keyframes edge { 30% { opacity: 1; } }             /* B3.2: a soft red tint pulses once round the edge */
+  .dc.arrive { animation: rowIn .25s ease both; animation-delay: var(--d); }                  /* B3.4: rows one at a time, picture, sentence, then the mark drawing itself */
+  .dc.arrive span { animation: rowIn .25s ease both; animation-delay: calc(var(--d) + .1s); }
+  .dc.arrive .mark { animation: markIn .3s steps(6) both; animation-delay: calc(var(--d) + .3s); }
+  @keyframes rowIn { from { opacity: 0; transform: translateY(6px); } } @keyframes markIn { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 </style>
 </head>
 <body>

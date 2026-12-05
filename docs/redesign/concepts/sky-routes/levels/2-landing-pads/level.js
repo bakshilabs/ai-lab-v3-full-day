@@ -9,7 +9,8 @@ import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { buildDistrict, districtLook, applyLook } from '../../district/district.js';
 import { drone, pad, child, LOOKS, flyTo, fleetColour } from '../../district/craft.js';
 import { inPlot, kindAt, groundAt, COLS, ROWS, SQ, POINTS } from '../../district/layout.js';
-import { bell, alert as alertSound, flap, whoosh } from '../../district/sky-sound.js';
+import * as SKY from '../../district/sky-sound.js';
+const { bell, alert: alertSound, flap, whoosh } = SKY;
 import * as Mo from './model.js';
 
 const PART = '2-landing-pads', KEY = 'skyroutes.v1';
@@ -30,24 +31,38 @@ const look = districtLook({ time: 12, view: 'high' });
 const s = newScene(108, look); applyLook(s, look, { centre: [-3, -3], half: 108 }); s.still = true;
 const town = buildDistrict(s.g, { hour: 12, minute: 0, people: false, pads: [], colour, stops: true });
 const V = new THREE.Vector3();
-{ // everything outside the plot goes: the land round it, the far hills, the clouds, and the squares of the ground picture outside the oval
-  for (const m of [...town.group.children]) {
-    const p = m.geometry && m.geometry.parameters; if (m.isMesh && p && m.geometry.type === 'BoxGeometry' && (p.width >= 600 || p.depth >= 600)) m.visible = false;
-    if (m.isGroup && Math.hypot(m.position.x, m.position.z) > 200) m.visible = false;
+// The table: everything outside the plot goes (the land round it, the far hills, the clouds and the squares of the ground picture outside the oval),
+// and a plinth, a board of pale wood with a darker rim, and a dark floor come in. It gives back the parts that the dive of "Your pads are built" moves.
+function makeTable(tn, parent) {
+  const outer = [];
+  for (const m of [...tn.group.children]) {
+    const p = m.geometry && m.geometry.parameters; if (m.isMesh && p && m.geometry.type === 'BoxGeometry' && (p.width >= 600 || p.depth >= 600)) { m.visible = false; outer.push(m); }
+    if (m.isGroup && Math.hypot(m.position.x, m.position.z) > 200) { m.visible = false; outer.push(m); }
     if (m.isMesh && p && m.geometry.type === 'PlaneGeometry' && p.width === COLS * SQ && p.height === ROWS * SQ && m.material.map) {
       const cv = m.material.map.image, x = cv.getContext('2d'), PX = cv.width / COLS; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (!inPlot(c, r)) x.clearRect(c * PX, r * PX, PX, PX); m.material.map.needsUpdate = true; }
   }
-  for (const c of town.clouds.list) c.p.visible = false;
+  for (const m of outer) m.userData.y0 = m.position.y;
+  const clouds = tn.clouds.list.map((c) => c.p); for (const c of clouds) c.visible = false;
   // the plinth: the edge of the model, 0.6 deep, under every square of the plot except the lake
   const cells = []; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (inPlot(c, r) && kindAt(c, r) !== 'water') cells.push([c, r]);
   const im = new THREE.InstancedMesh(new THREE.BoxGeometry(SQ, 0.58, SQ), new THREE.MeshLambertMaterial({ color: '#6c9c4c' }), cells.length), mm = new THREE.Matrix4();
-  cells.forEach(([c, r], k) => { mm.makeTranslation((c - 14) * SQ, -0.6 + 0.29, (r - 11) * SQ); im.setMatrixAt(k, mm); }); im.receiveShadow = true; s.g.add(im);
-  // the board of pale wood with its darker rim, an oval round the plot (QUESTIONS.md 1), and the dark blue floor beyond it
-  const rim = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 2, 96), new THREE.MeshLambertMaterial({ color: '#b98a55' })); rim.scale.set(90, 1, 72); rim.position.set(-3, -1.6, 0); rim.receiveShadow = true; s.g.add(rim);
+  cells.forEach(([c, r], k) => { mm.makeTranslation((c - 14) * SQ, -0.6 + 0.29, (r - 11) * SQ); im.setMatrixAt(k, mm); }); im.receiveShadow = true; parent.add(im);
+  // the board of pale wood with its darker rim, an oval round the plot (QUESTIONS.md 1), lit like a model: a warm pool of light in the middle, darker towards the rim
+  const board = new THREE.Group(); parent.add(board);
+  const rim = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 2, 96), new THREE.MeshLambertMaterial({ color: '#b98a55' })); rim.scale.set(90, 1, 72); rim.position.set(-3, -1.6, 0); rim.receiveShadow = true; board.add(rim);
   const wood = patTex('board').clone(); wood.wrapS = wood.wrapT = THREE.RepeatWrapping; wood.repeat.set(26, 20); wood.needsUpdate = true;
-  const top = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.2, 96), new THREE.MeshLambertMaterial({ color: '#d9b98a', map: wood })); top.scale.set(88, 1, 70); top.position.set(-3, -0.69, 0); top.receiveShadow = true; s.g.add(top);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.MeshLambertMaterial({ color: '#2b3a5c' })); floor.rotation.x = -Math.PI / 2; floor.position.y = -2.6; floor.receiveShadow = true; s.g.add(floor);
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.2, 96), new THREE.MeshLambertMaterial({ color: '#d9b98a', map: wood })); top.scale.set(88, 1, 70); top.position.set(-3, -0.69, 0); top.receiveShadow = true; board.add(top);
+  const shade = new THREE.Mesh(new THREE.CircleGeometry(1, 96), new THREE.MeshBasicMaterial({ map: radial([[0, 'rgba(40,24,8,0)'], [0.62, 'rgba(40,24,8,0)'], [1, 'rgba(40,24,8,0.42)']]), transparent: true, depthWrite: false }));
+  shade.rotation.x = -Math.PI / 2; shade.scale.set(90, 72, 1); shade.position.set(-3, -0.57, 0); shade.renderOrder = 1; board.add(shade);
+  // the floor: dark blue, a little lighter in a wide pool round the board, as under a lamp
+  const fm = new THREE.MeshLambertMaterial({ color: '#ffffff', map: radial([[0, '#4a5d86'], [0.28, '#3a4b72'], [0.7, '#243253'], [1, '#1a2440']]), transparent: true });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), fm); floor.rotation.x = -Math.PI / 2; floor.position.set(-3, -2.6, 0); floor.receiveShadow = true; parent.add(floor);
+  const far = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), new THREE.MeshLambertMaterial({ color: '#1a2440', transparent: true })); far.rotation.x = -Math.PI / 2; far.position.y = -2.7; parent.add(far);
+  return { outer, clouds, board, floors: [floor, far] };
 }
+function radial(stops) { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), g = x.createRadialGradient(128, 128, 0, 128, 128, 128);
+  for (const [o, col] of stops) g.addColorStop(o, col); x.fillStyle = g; x.fillRect(0, 0, 256, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+makeTable(town, s.g);
 town.setClock(12, 0);
 
 // ---- the camera: one view for placing and testing (eye, look-at and angle from the brief) ---------------------------------------------------
@@ -65,6 +80,27 @@ function tableView(c, pos = EYE, at = AT, fov = 40, k = 1) {
   const up = Math.max(0, -1 + mb - yF) * k; if (up > 0) c.setViewOffset(w, h, 0, up * h / 2, w, h);
 }
 s.camera = (c) => tableView(c);
+// the camera drifts by half a degree and back every 18 seconds while nothing is being dragged, and leans towards a place where something happens
+const now = () => performance.now() / 1000 * SPEED;
+const camFx = { drift: 0, last: 0, to: null, k: 0 };
+function lean(p) { camFx.to = p; const me = stage.run; tw(0.4, (k) => { camFx.k = ease(k); }).then(() => { if (me === stage.run) tw(0.8, (k) => { camFx.k = 1 - ease(k); }); }); }
+function moveCam(c, eye = EYE, at = AT) { const t = now(), dt = Math.min(0.1, t - (camFx.last || t)); camFx.last = t; if (!S.held && !S.sel) camFx.drift += dt;
+  const a = 0.5 * Math.PI / 180 * Math.sin(camFx.drift * Math.PI / 9), dx = eye[0] - at[0], dz = eye[2] - at[2], lx = camFx.to ? (camFx.to[0] - at[0]) * 0.06 * camFx.k : 0, lz = camFx.to ? (camFx.to[2] - at[2]) * 0.06 * camFx.k : 0;
+  c.position.set(at[0] + dx * Math.cos(a) + dz * Math.sin(a) + lx, eye[1], at[2] - dx * Math.sin(a) + dz * Math.cos(a) + lz); c.lookAt(at[0] + lx, at[1], at[2] + lz); c.updateMatrixWorld(); }
+s.camera = (c) => { tableView(c); moveCam(c); };
+// small effects that run by themselves for a fixed time and then go: sparks, rings of dust, the wave of light
+const FX = [];
+function fx(dur, made, step) { FX.push({ o: made, t0: now(), dur, step }); step(0, made); }
+function runFx() { const t = now(); for (let i = FX.length - 1; i >= 0; i--) { const e = FX[i], k = Math.min(1, (t - e.t0) / e.dur); e.step(k, e.o); if (k >= 1) { e.o.removeFromParent(); FX.splice(i, 1); } } }
+const FLEET = fleetColour(colour), SPARK = new THREE.BoxGeometry(0.9, 0.9, 0.9), RINGG = new THREE.RingGeometry(0.78, 1, 64);
+function sparks(x, y, z, r0 = PADR, parent = s.g) { const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: FLEET, transparent: true, depthWrite: false }); g.position.set(x, y, z);
+  for (let i = 0; i < 8; i++) { const b = new THREE.Mesh(SPARK, m); b.userData.a = i / 8 * Math.PI * 2; g.add(b); } parent.add(g);
+  fx(0.4, g, (k, o) => { const r = r0 * (0.9 + 1.1 * ease(k)); for (const b of o.children) b.position.set(Math.cos(b.userData.a) * r, 0.8 + k * 1.6, Math.sin(b.userData.a) * r); m.opacity = 1 - k; }); }
+function ringFx(x, y, z, r0, r1, dur, col = '#f3e6c8', op = 0.85, parent = s.g, add = false) { const m = new THREE.Mesh(RINGG, new THREE.MeshBasicMaterial({ color: col, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, depthTest: !add }));
+  m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.renderOrder = 4; parent.add(m); fx(dur, m, (k, o) => { const r = r0 + (r1 - r0) * ease(k); o.scale.set(r, r, 1); o.material.opacity = op * (1 - k * k); }); }
+const dust = (x, y, z, parent = s.g, r = PADR) => ringFx(x, y + 0.25, z, r * 0.9, r * 2, 0.6, '#f3e6c8', 0.85, parent);
+// a soft red tint that pulses once round the edge of the picture when a place is disturbed
+function hurt() { const el = $('view').querySelector('.hurt') || Object.assign(document.createElement('div'), { className: 'hurt' }); if (!el.parentElement) $('view').append(el); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); }
 const spotOf = (x, y, z) => { const r = canvas.getBoundingClientRect(); return project(x, y, z, r).map(Math.round); };
 
 // ---- the four groups of neighbours, the children and teacher in the playground, the pilot and the ranger ------------------------------------
@@ -86,7 +122,7 @@ Mo.HOODS.forEach((h, n) => {
     const x = cx + dx, z = cz + dz; figs.push(child(s.g, { k: BIG, ...lk }, { at: [x, groundAt(x, z), z], heading: 0 })); });
   const y = Math.max(...figs.map((f) => f.group.position.y)), signAt = SIGN_AT[h.id];
   const sign = plate(s, '', signAt === 'left' ? [cx - 5.5, y + 3, cz] : signAt === 'below' ? [cx, y, cz + 2.5] : [cx, y + 7.4, cz], `nb ${signAt}`);
-  groups[h.id] = { h, figs, sign, signAt, x: cx, z: cz, y, pose: 'down', look: [ADULTS[2 * n], kidLook(n + 2), ADULTS[2 * n + 1]] };
+  groups[h.id] = { h, figs, sign, signAt, x: cx, z: cz, y, pose: 'down', look: [ADULTS[2 * n], kidLook(n + 2), ADULTS[2 * n + 1]], base: figs.map((f) => f.group.position.toArray()), shownN: null, roll: 0 };
 });
 const playground = [];
 for (let i = 0; i < 8; i++) { const x = -37.6 + (i % 4) * 3.2 + (i > 3 ? 1.4 : 0), z = i > 3 ? 20.2 : 17.6; playground.push(child(s.g, kidLook(i), { at: [x, 0, z], heading: 0 })); }
@@ -94,9 +130,18 @@ const teacherFig = child(s.g, { ...LOOKS.teacher, k: BIG }, { at: [-24.5, 0, 19]
 const pilotFig = child(s.g, { ...LOOKS.pilot, k: BIG }, { at: [64, 0, 18.5], heading: -0.2 });
 const rangerFig = child(s.g, { ...LOOKS.ranger, k: BIG }, { at: [28.5, 0, -30.5], heading: 0.5 });
 const WALKER_SVG = '<svg viewBox="0 0 15 22" aria-hidden="true"><circle cx="8.5" cy="3" r="2.6" fill="#1f2a44"/><path d="M8 6.5 6 13l-3 7M7 10l4.5 3.5 1.5 6M6.5 8.5 3 11" fill="none" stroke="#1f2a44" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-function setSigns() { const w = Mo.walks(placedSites()); for (const g of Object.values(groups)) { const n = w[g.h.id].n; g.sign.el.innerHTML = `<span>${esc(g.h.name)}:</span><span>${WALKER_SVG}${esc(Mo.walkWords(n))}</span>`; } }
+// the walk on each sign rolls to its new number in 0.3 seconds and the sign swells once
+function setSigns() { const w = Mo.walks(placedSites());
+  for (const g of Object.values(groups)) { const n = w[g.h.id].n, from = g.shownN == null ? n : g.shownN, id = ++g.roll; g.shownN = n;
+    const draw = (v) => { g.sign.el.innerHTML = `<span>${esc(g.h.name)}:</span><span>${WALKER_SVG}${esc(Mo.walkWords(v))}</span>`; };
+    if (from === n) { draw(n); continue; }
+    const t0 = performance.now(), step = () => { if (g.roll !== id) return; const k = Math.min(1, (performance.now() - t0) / 300 * SPEED); draw(Math.round(from + (n - from) * ease(k))); if (k < 1) requestAnimationFrame(step); }; step();
+    g.sign.el.classList.remove('swell'); void g.sign.el.offsetWidth; g.sign.el.classList.add('swell'); } }
 function pose(g, p) { g.pose = p; for (const f of g.figs) if (p === 'ears') f.coverEars(true); else f.setArms(p === 'cheer' ? ['up', 'up'] : p === 'shrug' ? ['fwd', 'fwd'] : ['down', 'down']); }
-function cheerOnce(g) { if (g.pose !== 'down') return; pose(g, 'cheer'); const me = stage.run; wait(1.2).then(() => { if (me === stage.run && g.pose === 'cheer' && (S.step === 'place' || S.step === 'send')) pose(g, 'down'); }); }
+// neighbours who get a short walk jump and wave
+function jump(g) { const me = stage.run; g.figs[2].wave(1.2); tw(1.2, (k) => { if (me !== stage.run) return; g.figs.forEach((f, i) => { const b = g.base[i]; f.set(b[0], b[1] + Math.abs(Math.sin(k * Math.PI * 3 + i * 0.5)) * 1.6 * (1 - k * 0.3), b[2], 0); }); })
+  .then(() => { g.figs.forEach((f, i) => f.set(...g.base[i], 0)); }); }
+function cheerOnce(g) { if (g.pose !== 'down') return; pose(g, 'cheer'); jump(g); const me = stage.run; wait(1.2).then(() => { if (me === stage.run && g.pose === 'cheer' && (S.step === 'place' || S.step === 'send')) pose(g, 'down'); }); }
 const school = (on) => { for (const k of playground) k.coverEars(on); teacherFig.coverEars(on); };
 
 // the speech signs of the four events. So that no sign covers a pad, a ring or a face, each stands on the floor beside the board,
@@ -106,8 +151,8 @@ function leader(a, b) { const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[
   m.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); s.g.add(m); return m; }
 const SPEAK = {
   2: { head: [-24.5, 6.6, 19], at: [-86, -0.6, 60], cls: 'to-left' },
-  8: { head: () => [groups.old.x - 3.5, groups.old.y + 6.6, groups.old.z], at: [86, -0.6, 52], cls: 'to-right' },
-  4: { head: [64, 6.6, 18.5], at: [97, -0.6, 22], cls: 'to-right' },
+  8: { head: () => [groups.old.x - 3.5, groups.old.y + 6.6, groups.old.z], at: [88, -0.6, 60], cls: 'to-right' },
+  4: { head: [64, 6.6, 18.5], at: [97, -0.6, 28], cls: 'to-right' },
   5: { head: [28.5, 6.6, -30.5], at: [95, -0.6, -72], cls: 'to-right' },
 };
 const speech = {};
@@ -128,14 +173,29 @@ const sites = Mo.SITES.map((st) => { if (!st) return null; const [x, y, z] = st.
   return { ...st, x, y, z, ring, fill, name }; });
 const TRAY = [[-14, -0.6, 70], [0, -0.6, 70], [14, -0.6, 70]];
 const PADK = 2.5, PADR = 2.5 * PADK;
+const LIT = new THREE.Color('#fff3a8'), DIM = new THREE.Color('#5d6b52');
 for (let i = 0; i < 3; i++) { const p = pad(s.g, { at: TRAY[i], colour }); p.group.scale.setScalar(PADK);
+  // eight rim lights of its own, which run round the rim once a second while the pad stands on a site, and a soft glow while the pointer rests on it
+  const bulbs = []; for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2 + Math.PI / 8, m = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.12, 0.3), new THREE.MeshBasicMaterial({ color: DIM.clone() })); m.position.set(Math.cos(a) * 2.32, 0.32, Math.sin(a) * 2.32); p.group.add(m); bulbs.push(m); }
+  const glow = new THREE.Mesh(new THREE.CircleGeometry(2.5, 40), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); glow.rotation.x = -Math.PI / 2; glow.position.y = 0.33; p.group.add(glow); p.bulbs = bulbs; p.glow = glow;
   const ring = new THREE.Mesh(new THREE.RingGeometry(7.2, 8.4, 56), ringMat()); ring.rotation.x = -Math.PI / 2; ring.renderOrder = 3; ring.visible = false; s.g.add(ring);
   const sendSign = plate(s, 'Send parcels here', [0, 0, 0], 'on tap send'); sendSign.hide = true;
-  const P = { i, site: 0, seq: 0, sent: false, busy: false, p, ring, sendSign, parcels: [] }; sendSign.el.onclick = () => clickSend(P); S.pads.push(P); }
+  const P = { i, site: 0, seq: 0, sent: false, busy: false, p, ring, sendSign, parcels: [], base: [...TRAY[i]], hov: 0, anim: 0, flash: -9, tilt: [0, 0] }; sendSign.el.onclick = () => clickSend(P); S.pads.push(P); }
 const held = new THREE.Mesh(new THREE.CircleGeometry(PADR * 0.95, 40), new THREE.MeshBasicMaterial({ color: '#0b1430', transparent: true, opacity: 0.25, depthWrite: false })); held.rotation.x = -Math.PI / 2; held.visible = false; s.g.add(held);
 
 const padAt = (P) => (P.site ? [sites[P.site].x, sites[P.site].y, sites[P.site].z] : TRAY[P.i]);
-function putPad(P, pos = padAt(P), lift = 0) { P.p.group.position.set(pos[0], pos[1] + lift, pos[2]); }
+function putPad(P, pos = padAt(P), lift = 0) { P.base = [pos[0], pos[1] + lift, pos[2]]; P.p.group.position.set(...P.base); }
+// a pad moves along a gentle curve; `arc` is how high it rises half-way
+function glide(P, to, sec, arc = 0) { const from = [...P.base], id = ++P.anim;
+  return tw(sec, (k) => { if (P.anim !== id) return; const e = ease(k); putPad(P, [from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e + Math.sin(Math.PI * k) * arc, from[2] + (to[2] - from[2]) * e]); })
+    .then(() => { if (P.anim !== id) return false; putPad(P, to); return true; }); }
+// a press on a pad: the note, a swell to 1.15 of its size that settles in 0.18 seconds, and eight sparks of the fleet's colour
+function pressFx(P) { const g = P.p.group, id = ++P.swell || (P.swell = 1); tw(0.18, (k) => { if (P.swell === id) g.scale.setScalar(PADK * (1.15 - 0.15 * ease(k))); }); sparks(...P.base); }
+// what the pads do every frame: the hover glow and lift, the tilt while dragged, and the rim lights
+function padsTick(t) { for (const P of S.pads) { const tgt = P === S.hover && !S.held && !S.sel && !S.locked && P.anim >= 0 ? 1 : 0; P.hov += (tgt - P.hov) * 0.25;
+    const g = P.p.group; g.position.set(P.base[0], P.base[1] + P.hov * 0.75, P.base[2]); g.rotation.set(P.tilt[1], 0, -P.tilt[0]); P.tilt = P.tilt.map((v) => v * 0.85); g.userData.hov = P.hov; P.p.glow.material.opacity = P.hov * 0.35;
+    const fast = t - P.flash < 1, run = fast ? Math.floor((t - P.flash) * 16) % 8 : Math.floor(t * 8) % 8;
+    P.p.bulbs.forEach((b, k) => { const on = P.site && (fast || k === run || k === (run + 7) % 8); b.material.color.copy(on ? LIT : DIM); if (fast && k <= run) b.material.color.copy(LIT); }); } }
 const placed = () => S.pads.filter((P) => P.site).sort((a, b) => a.seq - b.seq);
 const placedSites = () => placed().map((P) => P.site);
 const padOn = (n) => S.pads.find((P) => P.site === n);
@@ -161,34 +221,43 @@ function siteUnder(mover) { let best = null, bd = 9; for (const st of sites) { i
 function trayUnder() { const q = onPlane(-0.6); return q && q[1] > 60 && q[1] < 82 && Math.abs(q[0]) < 30; }
 const movable = (P) => !S.locked && !P.busy && (S.step === 'place' || S.step === 'send');
 let press = null;
-canvas.addEventListener('pointerdown', (e) => { if (e.button !== 0 || S.locked || !(S.step === 'place' || S.step === 'send')) return; rayAt(e); press = { x: e.clientX, y: e.clientY, P: padUnder(e), drag: false }; try { canvas.setPointerCapture(e.pointerId); } catch (er) { /* fine */ } });
+canvas.addEventListener('pointerdown', (e) => { if (e.button !== 0 || S.locked || !(S.step === 'place' || S.step === 'send')) return; rayAt(e); press = { x: e.clientX, y: e.clientY, P: padUnder(e), drag: false }; if (press.P && movable(press.P)) { pressFx(press.P); beep(600, 0.05); } try { canvas.setPointerCapture(e.pointerId); } catch (er) { /* fine */ } });
 canvas.addEventListener('pointermove', (e) => {
-  rayAt(e); if (!press) { const P = (S.step === 'place' || S.step === 'send') && !S.locked ? padUnder(e) : null; view.classList.toggle('point', !!P || !!(S.sel && siteUnder(S.sel))); return; }
-  if (!press.drag && press.P && movable(press.P) && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6) { press.drag = true; if (S.sel) unselect(); S.held = press.P; view.classList.add('grabbing'); whoosh(); }
+  rayAt(e); if (!press) { const P = (S.step === 'place' || S.step === 'send') && !S.locked ? padUnder(e) : null; S.hover = P; view.classList.toggle('point', !!P || !!(S.sel && siteUnder(S.sel))); return; }
+  if (!press.drag && press.P && movable(press.P) && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6) { press.drag = true; if (S.sel) unselect(); S.held = press.P; S.held.anim++; S.hover = null; view.classList.add('grabbing'); whoosh(); }
   if (press.drag) { const st = siteUnder(S.held), lift = 4; let q = onPlane(lift); if (q) { const g = groundAt(q[0], q[1]); q = onPlane(g + lift) || q; }
-    if (q) { const y = (st ? st.y : groundAt(q[0], q[1])); putPad(S.held, [q[0], y, q[1]], lift); held.visible = true; held.position.set(q[0], y + 0.15, q[1]); } }
+    if (q) { // within 9 units of a free site the pad is pulled on to it; it tilts into its movement
+      if (st) { const d = Math.hypot(q[0] - st.x, q[1] - st.z), pull = Math.min(1, Math.max(0, 1 - d / 9)) ** 0.6; q = [q[0] + (st.x - q[0]) * pull, q[1] + (st.z - q[1]) * pull]; }
+      const y = (st ? st.y : groundAt(q[0], q[1])), P = S.held, was = P.base; putPad(P, [q[0], y, q[1]], lift); P.tilt = [Math.max(-0.35, Math.min(0.35, P.tilt[0] + (q[0] - was[0]) * 0.04)), Math.max(-0.35, Math.min(0.35, P.tilt[1] + (q[1] - was[2]) * 0.04))];
+      held.visible = true; held.position.set(q[0], y + 0.15, q[1]); } }
 });
 canvas.addEventListener('pointerup', (e) => { if (!press) return; const pr = press; press = null; rayAt(e); view.classList.remove('grabbing');
-  if (pr.drag) { const P = S.held; S.held = null; held.visible = false; const st = siteUnder(P); if (st) placeOn(P, st.n); else if (trayUnder() && P.site) toTray(P); else putPad(P); return; }
+  if (pr.drag) { const P = S.held; S.held = null; held.visible = false; const st = siteUnder(P); if (st) placeOn(P, st.n); else if (trayUnder() && P.site) toTray(P); else springBack(P); return; }
   const P = padUnder(e);
   if (P && S.step === 'send' && P.site && !P.sent && !S.locked && !S.sel) { clickSend(P); return; }
-  if (P && movable(P)) { if (S.sel === P) unselect(); else { if (S.sel) unselect(); S.sel = P; putPad(P, padAt(P), 2); beep(600, 0.06); } return; }
+  if (P && movable(P)) { if (S.sel === P) unselect(); else { if (S.sel) unselect(); S.sel = P; glide(P, [...padAt(P)].map((v, k) => (k === 1 ? v + 2 : v)), 0.15); } return; }
   if (S.sel) { const sel = S.sel, st = siteUnder(sel); unselect(); if (st) placeOn(sel, st.n); else if (trayUnder() && sel.site) toTray(sel); }
 });
-function unselect() { const P = S.sel; S.sel = null; if (P) putPad(P); }
+function unselect() { const P = S.sel; S.sel = null; if (P) glide(P, padAt(P), 0.15); }
+// let go where it does not fit: back along a curve with a lower, softer note
+function springBack(P) { beep(330, 0.08, 'sine', 0.05); glide(P, padAt(P), 0.38, 3); }
+// set down on a site: the last stretch down, a soft knock, a small ring of dust and the note
+function setDown(P, note) { const id = P.anim + 1; glide(P, padAt(P), P.base[1] - padAt(P)[1] > 1 || Math.hypot(P.base[0] - padAt(P)[0], P.base[2] - padAt(P)[2]) > 1 ? 0.22 : 0.12, 0).then((ok) => {
+  if (!ok || P.anim !== id) return; SKY.thud(true); note(); const [x, y, z] = padAt(P); dust(x, y, z); P.flash = now(); }); }
 
 function placeOn(P, n) {
   if (P.site === n) { putPad(P); return; }
   const before = Mo.walks(placedSites()); if (P.sent) clearSent(P);
-  P.site = n; if (!P.seq) P.seq = ++S.seqN; putPad(P); counts.decisions++;
-  beep(520 + 90 * placed().length, 0.1);
+  clearPreview(P); P.site = n; if (!P.seq) P.seq = ++S.seqN; counts.decisions++;
+  const pitch = 520 + 90 * placed().length; setDown(P, () => beep(pitch, 0.1));
   const after = Mo.walks(placedSites()); setSigns();
   for (const g of Object.values(groups)) if (before[g.h.id].n > Mo.SHORT && after[g.h.id].n <= Mo.SHORT) cheerOnce(g);
+  const better = Object.keys(Mo.SITES[n].serves).filter((id) => after[id].n < before[id].n && after[id].from === n); if (better.length) preview(P, better);
   const words = [Mo.placeSentence(n, before, after)];
   if (placed().length === 3) { words.push('All 3 pads are placed. Now send the parcels: click each pad to send its drones. You can still move a pad first.'); toSend(); }
   says(words);
 }
-function toTray(P) { if (P.sent) clearSent(P); P.site = 0; P.seq = 0; putPad(P); beep(380, 0.08); setSigns(); if (S.step === 'send') { S.step = 'place'; setStep('Place 3 landing pads'); }
+function toTray(P) { if (P.sent) clearSent(P); clearPreview(P); P.site = 0; P.seq = 0; setDown(P, () => beep(380, 0.08)); setSigns(); if (S.step === 'send') { S.step = 'place'; setStep('Place 3 landing pads'); }
   says(['People walk to a pad to collect their parcels, and everybody would like a short walk. Drag each pad on to a yellow ring.']); }
 function toSend() { S.step = 'send'; setStep('Send the parcels'); }
 
@@ -197,11 +266,22 @@ const F = () => (S.tries.length ? 0.5 : 1);   // from the second try on, everyth
 const parcelBox = (parent, x, y, z, k = PADK) => blk(parent, x, z, 0.8 * k, 0.8 * k, y, 0.8 * k, '#c9a36b');
 const walkers = [], dots = [];
 const DOT = new THREE.MeshBasicMaterial({ color: '#fbfbf6' });
-function dotted(a, b, yEnd) { const n = Math.max(2, Math.floor(Math.hypot(b[0] - a[0], b[2] - a[2]) / 2.2)), list = [];
+function dotted(a, b, yEnd) { const list = dotLine(a, b, yEnd); dots.push(...list); return list; }
+function dotLine(a, b, yEnd) { const n = Math.max(2, Math.floor(Math.hypot(b[0] - a[0], b[2] - a[2]) / 2.2)), list = [];
   for (let k = 1; k < n; k++) { const f = k / n, x = a[0] + (b[0] - a[0]) * f, z = a[2] + (b[2] - a[2]) * f, y = walkY(a, b, f, yEnd); const m = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.12, 0.9), DOT); m.position.set(x, y + 0.08, z); s.g.add(m); list.push(m); }
-  dots.push(...list); return list; }
+  return list; }
 // the height of a walker part of the way along: on the ground, and over the last stretch up to a pad on a roof or on the jetty
 function walkY(a, b, f, yEnd) { const x = a[0] + (b[0] - a[0]) * f, z = a[2] + (b[2] - a[2]) * f, g = groundAt(x, z); return f > 0.75 && yEnd > g ? g + (yEnd - g) * (f - 0.75) / 0.25 : g; }
+// when a pad is set down, the walk of its neighbourhood draws itself as a dotted line, and one of them walks along it to the pad
+const previews = new Map();
+function clearPreview(P) { const list = previews.get(P); if (!list) return; previews.delete(P); for (const o of list) (o.dispose ? o.dispose() : o.removeFromParent()); }
+function preview(P, ids) { clearPreview(P); const me = stage.run, st = sites[P.site], list = []; previews.set(P, list); const alive = () => me === stage.run && previews.get(P) === list;
+  for (const id of ids) { const g = groups[id], dir = Math.atan2(g.x - st.x, g.z - st.z), edge = [st.x + Math.sin(dir) * (PADR - 0.5), st.y, st.z + Math.cos(dir) * (PADR - 0.5)], from = [g.x, groundAt(g.x, g.z + 3), g.z + 3];
+    const line = dotLine(from, edge, st.y + 0.75); list.push(...line); line.forEach((m) => { m.visible = false; });
+    tw(0.6, (k) => { if (alive()) line.forEach((m, i) => { m.visible = i < k * line.length + 0.5; }); }).then(() => { if (!alive()) return;
+      const fig = child(s.g, { k: BIG, ...g.look[0] }, { at: from, heading: 0 }), out = Math.atan2(edge[0] - from[0], edge[2] - from[2]); list.push(fig);
+      tw(1.8, (k) => { if (!alive()) return; const x = from[0] + (edge[0] - from[0]) * k, z = from[2] + (edge[2] - from[2]) * k; fig.set(x, walkY(from, edge, k, st.y + 0.75) + Math.abs(Math.sin(k * 22)) * 0.25, z, out); })
+        .then(() => { if (!alive()) return; fig.set(edge[0], st.y + 0.75, edge[2], 0); fig.wave(1.2); return wait(1.6); }).then(() => { if (alive()) clearPreview(P); }); }); } }
 // one walker from a group to a point and back, with a parcel on the way back, in `sec` seconds
 async function walk(g, to, yEnd, sec) {
   const me = stage.run, from = [g.x, groundAt(g.x, g.z + 3), g.z + 3], fig = child(s.g, { k: BIG, ...g.look[0] }, { at: from, heading: 0 }); walkers.push(fig);
@@ -216,7 +296,7 @@ function clockTo(min) { S.clockMin = min; const h = 12 + Math.floor(min / 60), m
 function clickSend(P) { if (S.step !== 'send' || !P.site || P.sent || S.locked) return; send(P); }
 async function send(P) {
   const me = stage.run, f = F(), st = sites[P.site], [x, y, z] = [st.x, st.y, st.z], top = y + 0.75, n = P.site;
-  P.sent = true; P.busy = true; beep(700, 0.08); const m0 = S.clockMin; tw(5 * f, (k) => clockTo(m0 + Math.round(20 * k)));
+  clearPreview(P); P.sent = true; P.busy = true; beep(700, 0.08); pressFx(P); let hm = null; try { hm = SKY.hum('drone'); hm.near(0.35); } catch (e) { /* no sound */ } const m0 = S.clockMin; tw(5 * f, (k) => clockTo(m0 + Math.round(20 * k)));
   const last = S.pads.every((Q) => Q.sent); if (last) { S.locked = true; S.sentAt = performance.now(); }
   rings();
   // the four drones
@@ -225,7 +305,7 @@ async function send(P) {
     const d = drone(s.g, { colour, size: 2.5, parcel: false }), box = parcelBox(d.body, 0, -0.82, 0, 1); d.set(L[0], L[1], L[2], 0); flying.push(d);
     const land = top + 2.1, out = [[L[0], 22, L[2]], [x, 22, z], [x, land, z]], len = pathLen([L, ...out]);
     await flyTo(d, out, len / (1.4 * f)); if (me !== stage.run) return;
-    box.removeFromParent(); const a = (k / 4) * Math.PI * 2 + Math.PI / 4; P.parcels.push(parcelBox(s.g, x + Math.cos(a) * 4.3, top, z + Math.sin(a) * 4.3, 2));
+    box.removeFromParent(); dust(x, top, z, s.g, 3.2); if (k === 0) { SKY.thud(); P.flash = now(); } const a = (k / 4) * Math.PI * 2 + Math.PI / 4; P.parcels.push(parcelBox(s.g, x + Math.cos(a) * 4.3, top, z + Math.sin(a) * 4.3, 2));
     if (k === 0) landed(n, f);
     await wait(0.2 * f); if (me !== stage.run) return;
     const back = [[x, 22, z], [L[0], 22, L[2]], L]; await flyTo(d, back, pathLen([[x, land, z], ...back]) / (1.4 * f)); if (me !== stage.run) return;
@@ -233,7 +313,7 @@ async function send(P) {
   if (n === 4) planeIn(f);
   for (const id of Object.keys(Mo.SITES[n].serves)) { const g = groups[id], dir = Math.atan2(g.x - x, g.z - z), edge = [x + Math.sin(dir) * (PADR - 0.5), y, z + Math.cos(dir) * (PADR - 0.5)];
     wait(0.4 * f).then(() => { if (me === stage.run) walk(g, edge, top, 4.4 * f); }); }
-  await wait(5 * f); if (me !== stage.run) return;
+  await wait(5 * f); try { hm && hm.stop(); } catch (e) { /* fine */ } if (me !== stage.run) return;
   P.busy = false; says([Mo.sentWords(n)]);
   if (S.pads.every((Q) => Q.sent && !Q.busy)) finish(me);
   else rings();
@@ -241,15 +321,16 @@ async function send(P) {
 const pathLen = (pts) => { let l = 0; for (let k = 1; k < pts.length; k++) l += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1], pts[k][2] - pts[k - 1][2]); return l; };
 // what happens at a site when the first drone lands there
 function landed(n, f) {
-  if (n === 2) { school(true); bell(); say(2, true); }
-  else if (n === 8) { pose(groups.old, 'ears'); say(8, true); whoosh(); }
-  else if (n === 5) { town.herons.flyUp(); flap(); say(5, true); }
-  else if (n !== 4) for (const id of Object.keys(Mo.SITES[n].serves)) if (groups[id].pose !== 'ears') pose(groups[id], 'cheer');
+  const st = sites[n];
+  if (n === 2) { school(true); bell(); say(2, true); lean([st.x, 0, st.z]); hurt(); }
+  else if (n === 8) { pose(groups.old, 'ears'); say(8, true); whoosh(); lean([st.x, 0, st.z]); hurt(); }
+  else if (n === 5) { town.herons.flyUp(); flap(); say(5, true); lean([st.x, 0, st.z]); hurt(); }
+  else if (n !== 4) for (const id of Object.keys(Mo.SITES[n].serves)) if (groups[id].pose !== 'ears') { pose(groups[id], 'cheer'); jump(groups[id]); }
 }
 // the aeroplane comes in along the meadow's dotted line (the path of the town's own landing), and climbs away as the first drone comes down across it
 function planeIn(f) { const a = town.plane.craft, v = 37 / f, x0 = 34 - v * 1.2 * f, me = stage.run;
   tw(1.2 * f, (k) => { const x = x0 + v * 1.2 * f * k; let yy = 22, zz = 15, pitch = 0; if (x > 18) { const q = (x - 18) / 44; yy = 22 * (1 - q); zz = 15 - 3 * q * q; pitch = 0.06; } a.set(x, yy, zz, Math.PI / 2); a.setTilt(pitch, 0); })
-    .then(() => { if (me !== stage.run) return; town.plane.climbAway(6 * f); alertSound(); say(4, true); }); }
+    .then(() => { if (me !== stage.run) return; town.plane.climbAway(6 * f); alertSound(); say(4, true); lean([39, 0, 15]); hurt(); }); }
 // moving a pad after it was sent clears what was sent there
 function clearSent(P) { P.sent = false; for (const b of P.parcels) b.removeFromParent(); P.parcels = []; if (speech[P.site]) say(P.site, false);
   if (P.site === 2) school(false); if (P.site === 5) town.herons.settle(); if (P.site === 4) town.plane.park();
@@ -265,7 +346,15 @@ async function finish(me) {
   await wait(4 * f + 0.1); finishing = false; if (me !== stage.run) return;
   counts.longestWait = Math.max(counts.longestWait, Math.round((performance.now() - S.sentAt) / 1000 * SPEED * 10) / 10);
   S.tries.push({ sites: placedSites() }); S.shown = S.tries.length - 1; showResult();
+  if (Mo.results(placedSites()).allGood) goodWave();
 }
+// every check is good: a wave of warm light in the fleet's colour runs out across the town from the Sky Tower, and the people it passes cheer
+const WAVEG = new THREE.RingGeometry(0.86, 1, 128);
+function goodWave() { const tower = town.places.skyTower, me = stage.run;
+  for (const y of [0.35, 3.35, 6.35, 9.35]) { const m = new THREE.Mesh(WAVEG, new THREE.MeshBasicMaterial({ color: FLEET, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 })); m.rotation.x = -Math.PI / 2; m.position.set(tower.x, y, tower.z); m.renderOrder = 4; s.g.add(m);
+    fx(1.2, m, (k, o) => { const r = 3 + 92 * ease(k); o.scale.set(r, r, 1); o.material.opacity = 0.55 * (1 - k) ** 1.5; }); }
+  for (const g of Object.values(groups)) { const d = Math.hypot(g.x - tower.x, g.z - tower.z); wait(1.2 * d / 95).then(() => { if (me === stage.run && S.step === 'result') { pose(g, 'cheer'); jump(g); } }); }
+  wait(1.2 * 40 / 120).then(() => { if (me === stage.run) for (const k of playground) k.setArms(['up', 'up']); }); }
 
 // ---- the result ---------------------------------------------------------------------------------------------------------------------------------
 const EAR = '<svg class="ic" viewBox="0 0 34 30" aria-hidden="true"><path d="M12 22c0 4 3 6 6 6s5-2 6-5c1-3 4-5 4-11A11 11 0 0 0 6 12" fill="#f1c9a0" stroke="#1f2a44" stroke-width="2.6" stroke-linejoin="round"/><path d="M12 12a5 5 0 0 1 10 0c0 3-3 3-3 6" fill="none" stroke="#1f2a44" stroke-width="2.4" stroke-linecap="round"/></svg>';
@@ -284,6 +373,9 @@ function showResult() {
   for (const b of box.querySelectorAll('.trybtn')) b.onclick = () => { const i = +b.dataset.t; if (i === S.shown) return; beep(560, 0.06); showTry(i); };
   ui({ step: 'What happened', say: Mo.resultSay(t.sites), tray: [box], wide: true });
   requestAnimationFrame(pager); chime();
+  // the rows arrive one at a time, 0.35 seconds apart: the picture, then the sentence, then the mark, which draws itself with its own small sound
+  const run = stage.run; document.querySelectorAll('.rrow').forEach((row, i) => { setTimeout(() => { if (run !== stage.run) return; row.classList.add('in');
+    const m = row.querySelector('.mark').classList; setTimeout(() => (m.contains('g') ? beep(988, 0.09, 'triangle', 0.06) : m.contains('f') ? beep(620, 0.09, 'triangle', 0.05) : beep(262, 0.14, 'sine', 0.05)), 220 / SPEED); }, (250 + i * 350) / SPEED); });
 }
 function pager() { const box = document.querySelector('.chips'); if (!box) return; const pg = document.querySelector('.pager'), [up, down] = pg.querySelectorAll('.pg'), on = box.querySelector('.trybtn.on'), ROW = 40;
   if (box.scrollHeight > box.clientHeight + 4) pg.hidden = false; const max = () => Math.max(0, Math.ceil((box.scrollHeight - box.clientHeight) / ROW) * ROW), go = (top) => { box.scrollTop = Math.max(0, Math.min(max(), Math.round(top / ROW) * ROW)); up.disabled = box.scrollTop <= 0; down.disabled = box.scrollTop >= max() - 2; };
@@ -291,7 +383,7 @@ function pager() { const box = document.querySelector('.chips'); if (!box) retur
 // an earlier try on show again: its pads, parcels, poses and speech signs, without sending again
 function showTry(i) { S.shown = i; const t = S.tries[i]; arrange(t.sites); endState(t.sites); showResult(); }
 function arrange(list) { for (const P of S.pads) { for (const b of P.parcels) b.removeFromParent(); P.parcels = []; P.site = 0; P.seq = 0; P.sent = false; }
-  list.forEach((n, k) => { const P = S.pads[k]; P.site = n; P.seq = ++S.seqN; putPad(P); }); S.pads.filter((P) => !P.site).forEach((P) => putPad(P)); setSigns(); }
+  list.forEach((n, k) => { const P = S.pads[k]; P.site = n; P.seq = ++S.seqN; P.anim++; putPad(P); }); S.pads.filter((P) => !P.site).forEach((P) => { P.anim++; putPad(P); }); setSigns(); }
 function endState(list) { const w = Mo.walks(list); clearScene();
   for (const P of S.pads) { if (!P.site) continue; P.sent = true; const st = sites[P.site]; for (let k = 0; k < 4; k++) { const a = (k / 4) * Math.PI * 2 + Math.PI / 4; P.parcels.push(parcelBox(s.g, st.x + Math.cos(a) * 4.3, st.y + 0.75, st.z + Math.sin(a) * 4.3, 2)); } }
   for (const n of list) { if ([1, 3, 6, 7].includes(n)) for (const id of Object.keys(Mo.SITES[n].serves)) pose(groups[id], 'cheer'); }
@@ -299,11 +391,11 @@ function endState(list) { const w = Mo.walks(list); clearScene();
   if (list.includes(8)) pose(groups.old, 'ears'); if (list.includes(2)) school(true);
   for (const n of [2, 8, 4, 5]) say(n, list.includes(n)); clockTo(60); }
 // takes away everything a sending left behind: walkers, dotted lines, speech signs, poses; the clock goes back to 12:00
-function clearScene() { for (const f of walkers.splice(0)) f.dispose(); for (const d of dots.splice(0)) d.removeFromParent(); for (const d of flying.splice(0)) d.dispose();
+function clearScene() { for (const P of S.pads) clearPreview(P); camFx.k = 0; for (const f of walkers.splice(0)) f.dispose(); for (const d of dots.splice(0)) d.removeFromParent(); for (const d of flying.splice(0)) d.dispose();
   for (const n of [2, 8, 4, 5]) say(n, false); for (const g of Object.values(groups)) pose(g, 'down'); school(false); town.herons.settle(); town.plane.park(); clockTo(0); }
 
 function again() { beep(520, 0.06); $('view').parentElement.classList.remove('lpres'); stage.setScene(s); // stops whatever was still moving
-  clearScene(); for (const P of S.pads) { for (const b of P.parcels) b.removeFromParent(); P.parcels = []; P.sent = false; P.busy = false; putPad(P); }
+  clearScene(); for (const P of S.pads) { for (const b of P.parcels) b.removeFromParent(); P.parcels = []; P.sent = false; P.busy = false; P.anim++; putPad(P); }
   setSigns(); const all = placed().length === 3; S.step = all ? 'send' : 'place';
   const words = []; if (!S.saidFaster) { words.push('The drones fly faster this time.'); S.saidFaster = true; }
   words.push(all ? 'All 3 pads are placed. Now send the parcels: click each pad to send its drones. You can still move a pad first.' : 'People walk to a pad to collect their parcels, and everybody would like a short walk. Drag each pad on to a yellow ring.');
@@ -314,13 +406,13 @@ function keep() { counts.moveOn++; const list = S.tries[S.shown].sites; writePad
 function built(list) {
   S.step = 'built'; $('view').parentElement.classList.remove('lpres'); jingle();
   const lk = districtLook({ time: 13, view: 'street' }), b = newScene(108, lk); applyLook(b, lk, { centre: [-3, -3], half: 108 });
-  const t2 = buildDistrict(b.g, { hour: 13, minute: 0, night: lk.night, people: true, pads: list, colour, stops: true }); t2.setClock(13, 0); b.scene.fog.density = look.haze;
+  const t2 = buildDistrict(b.g, { hour: 13, minute: 0, night: lk.night, people: true, pads: list, colour, stops: true }); t2.setClock(13, 0); b.scene.fog.density = look.haze; const tb = makeTable(t2, b.g);
   const n = Mo.BUILT_ORDER.find((q) => list.includes(q)), st = sites[n], P0 = [st.x, st.y, st.z];
   const to = { eye: [P0[0] + 10, P0[1] + 4, P0[2] + 12], at: [P0[0], P0[1] + 1.5, P0[2]], fov: 48 }, cv = { eye: [...EYE], at: [...AT], fov: 40, k: 1 };
   b.camera = (c) => tableView(c, cv.eye, cv.at, cv.fov, cv.k);
   const d = drone(b.g, { colour, parcel: false }), carried = parcelBox(d.body, 0, -0.82, 0, 1); d.set(P0[0] - 24, P0[1] + 22, P0[2] - 26, 0);
   const visitor = child(b.g, { k: 1.16, ...ADULTS[4] }, { at: [P0[0] - 7, P0[1], P0[2] + 4], heading: Math.PI / 2 });
-  b.tick = (t) => { t2.tick(t); d.tick(t); visitor.tick(t); };
+  b.tick = (t) => { runFx(); t2.tick(t); d.tick(t); visitor.tick(t); };
   setScene(b);
   const nextWords = window.parent !== window && QS.get('next');
   const last = nextWords ? btn(nextWords, 'sun', () => { counts.moveOn++; try { window.parent.postMessage({ skyRoutes: 'next', part: PART }, '*'); } catch (e) { /* fine */ } })
@@ -328,10 +420,15 @@ function built(list) {
   ui({ step: 'Your pads are built', say: ['Your 3 pads are built. Every parcel in Sky Routes will land where you decided.'], tray: [last] });
   try { if (window.parent !== window) window.parent.postMessage({ skyRoutes: 'end', part: PART }, '*'); } catch (e) { /* fine */ }
   const me = stage.run;
-  tw(2.5, (k) => { const e = ease(k), mix = (p, q) => p.map((v, i) => v + (q[i] - v) * e); cv.eye = mix(EYE, to.eye); cv.at = mix(AT, to.at); cv.fov = 40 + (48 - 40) * e; cv.k = 1 - e; b.scene.fog.density = look.haze + (lk.haze - look.haze) * e; });
+  tw(2.5, (k) => { const e = ease(k), mix = (p, q) => p.map((v, i) => v + (q[i] - v) * e); cv.eye = mix(EYE, to.eye); cv.at = mix(AT, to.at); cv.fov = 40 + (48 - 40) * e; cv.k = 1 - e; b.scene.fog.density = look.haze + (lk.haze - look.haze) * e;
+    // the dive: the table's rim falls away, the dark floor fades and the sky opens, the land beyond the town rises into place, and the clouds come back
+    const part = (a, z) => Math.min(1, Math.max(0, (e - a) / (z - a))); tb.board.position.y = -45 * part(0.12, 0.6) ** 2;
+    const fo = 1 - part(0.1, 0.5); for (const fl of tb.floors) { fl.material.opacity = fo; fl.visible = fo > 0.01; }
+    for (const m of tb.outer) { const r = part(0.3, 0.85); m.visible = r > 0; m.position.y = m.userData.y0 - 14 * (1 - ease(r)); }
+    for (const c of tb.clouds) c.visible = e > 0.55; });
   (async () => { await wait(1.5); if (me !== stage.run) return;
     const land = P0[1] + 0.3 + 0.85; await flyTo(d, [[P0[0] - 6, P0[1] + 10, P0[2] - 6], [P0[0], P0[1] + 4, P0[2]], [P0[0], land, P0[2]]], 14); if (me !== stage.run) return;
-    carried.removeFromParent(); const parcel = parcelBox(b.g, P0[0] - 1.4, P0[1] + 0.3, P0[2] + 0.6, 1); await wait(0.4); if (me !== stage.run) return;
+    carried.removeFromParent(); SKY.thud(); dust(P0[0], P0[1] + 0.3, P0[2], b.g, 2.5); const parcel = parcelBox(b.g, P0[0] - 1.4, P0[1] + 0.3, P0[2] + 0.6, 1); await wait(0.4); if (me !== stage.run) return;
     flyTo(d, [[P0[0], P0[1] + 6, P0[2]], [P0[0] + 30, P0[1] + 24, P0[2] - 30]], 9);
     const from = [P0[0] - 7, P0[1], P0[2] + 4], dest = [P0[0] - 2.6, P0[1], P0[2] + 1.6];
     await tw(2, (k) => visitor.set(from[0] + (dest[0] - from[0]) * k, P0[1] + Math.abs(Math.sin(k * 14)) * 0.08, from[2] + (dest[2] - from[2]) * k, Math.atan2(dest[0] - from[0], dest[2] - from[2]))); if (me !== stage.run) return;
@@ -340,8 +437,13 @@ function built(list) {
 }
 
 // ---- the tick, the start, and the address for checking --------------------------------------------------------------------------------------------
-s.tick = (t) => { town.tick(t); for (const g of Object.values(groups)) for (const f of g.figs) f.tick(t); for (const d of flying) d.tick(t); rings(t); };
+// the signs on the floor beside the board are kept inside the window: in a narrow window a sign slides inwards along its line (QUESTIONS.md 7)
+const floorSigns = () => [...document.querySelectorAll('.plate.depot, .plate.speech')];
+function keepIn() { const vw = view.clientWidth; for (const el of floorSigns()) { if (el.style.display === 'none') continue; const left = parseFloat(el.style.left) || 0, w = el.offsetWidth, toLeft = el.classList.contains('to-left');
+  const a = toLeft ? left - w : left, shift = Math.min(0, vw - 10 - (a + w)) + Math.max(0, 10 - a); el.style.marginLeft = `${Math.round(shift)}px`; } }
+s.tick = (t) => { keepIn(); runFx(); padsTick(now()); town.tick(t); for (const g of Object.values(groups)) for (const f of g.figs) f.tick(t); for (const d of flying) d.tick(t); rings(t); };
 setScene(s); start(); setSigns(); rings();
+window.sky.spotAt = (x, y, z) => spotOf(x, y, z);
 window.sky.where = () => ({ fov: Math.round(cam.fov * 10) / 10, groups: Object.fromEntries(Object.values(groups).map((g) => [g.h.id, spotOf(g.x, g.y, g.z)])), sites: sites.filter(Boolean).map((st) => [st.n, ...spotOf(st.x, st.y, st.z)]) });
 const AT_STEP = QS.get('at'), PADS = (QS.get('pads') || '').split('').map(Number).filter((n) => n >= 1 && n <= 8).slice(0, 3);
 const TRIED = (QS.get('tried') || '').split(',').map((t) => t.split('').map(Number).filter((n) => n >= 1 && n <= 8)).filter((t) => t.length === 3);
@@ -355,3 +457,4 @@ else if ((AT_STEP === 'send' || AT_STEP === 'result') && PADS.length === 3) {
 else ui({ step: 'Place 3 landing pads', say: opening, tray: [] });
 if (QS.has('hold')) { S.sel = S.pads[+QS.get('hold') || 0]; putPad(S.sel, padAt(S.sel), 2); }   // for checking only: shows the rings and names as while a pad is held
 counts.firstAction = Math.round(performance.now() / 100) / 10;
+requestAnimationFrame(() => requestAnimationFrame(() => { const f = document.getElementById('skyfade'); if (f) f.classList.add('gone'); }));

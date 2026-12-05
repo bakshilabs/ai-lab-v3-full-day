@@ -55,6 +55,36 @@
   .licence .flights .btn { min-height: 56px; padding: 6px 16px; }
   .btn.on { outline: 4px solid var(--ui-ink); outline-offset: 2px; }
   .hold { touch-action: none; user-select: none; }
+  /* ---- the feel (LOOK-AND-FEEL-UPGRADE.md, part B) ---- */
+  /* the page behind everything is sky blue, and the level fades in from it once its first picture is drawn */
+  html, body { background: #8fc8f0; }
+  #skyfade { position: fixed; inset: 0; z-index: 50; background: #8fc8f0; pointer-events: none; transition: opacity .4s ease; }
+  #skyfade.gone { opacity: 0; }
+  /* the band's words fade in, never flick */
+  .say p { animation: fadeUp .4s ease both; } #step.fadeIn { animation: fadeUp .4s ease both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  /* buttons sink 2 pixels when pressed; a button that has just appeared pulses twice and is then quiet */
+  .btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 var(--ui-ink); }
+  .tray > .btn, .licence .flights .btn { animation: twice .45s ease-in-out .15s 2; }
+  @keyframes twice { 50% { transform: scale(1.06); } }
+  /* the report's rows arrive one at a time: the picture, then the sentence */
+  .paper .row > .pic { animation: rowIn .3s ease both; animation-delay: calc(var(--i, 0) * .35s); }
+  .paper .row > span:last-child { animation: rowIn .3s ease both; animation-delay: calc(var(--i, 0) * .35s + .15s); }
+  @keyframes rowIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+  /* the count of close calls swells once when its number changes */
+  .count.bump { animation: bump .3s ease; } @keyframes bump { 50% { transform: translateX(-50%) scale(1.15); } }
+  /* pale speed lines that streak outwards at full speed, kept away from the middle where the drone is */
+  .speedlines { inset: 0; transition: opacity .3s; }
+  .speedlines i { position: absolute; left: 50%; top: 46%; width: 150px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.8)); transform-origin: 0 50%; animation: zoom .7s linear infinite; }
+  @keyframes zoom { from { transform: rotate(var(--a)) translateX(260px); opacity: 0; } 35% { opacity: .75; } to { transform: rotate(var(--a)) translateX(760px); opacity: 0; } }
+  /* the cloud wisp above height 28: a soft white moment, lighter in the middle so the drone stays in sight */
+  .wisp { inset: 0; opacity: 0; background: radial-gradient(ellipse at 50% 50%, rgba(255,255,255,.4) 0%, rgba(255,255,255,.75) 45%, rgba(255,255,255,.95) 100%); }
+  .wisp.on { animation: wisp 1.5s ease-in-out both; } @keyframes wisp { 0% { opacity: 0; } 40% { opacity: 1; } 100% { opacity: 0; } }
+  /* the soft red edge that pulses once when a place below is disturbed */
+  .tint { inset: 0; opacity: 0; box-shadow: inset 0 0 90px 30px rgba(229, 72, 77, .55); }
+  .tint.on { animation: tint 1s ease both; } @keyframes tint { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+  /* while the play script holds the clock for a picture, the page's own animations hold too */
+  body.held *, body.held *::before { animation-play-state: paused !important; }
   @media (max-width: 900px), (max-height: 700px) { .paper .row { font-size: 15px; grid-template-columns: 96px minmax(0, 1fr); gap: 6px; } .paper h3 { font-size: 18px; } .paper { padding: 7px 10px 8px; gap: 3px; } .paper .pic svg { width: 22px; height: 22px; } .paper .pic svg.wide { width: 54px; height: 30px; } .help { font-size: 17px; } .alt svg { width: 78px; height: 160px; } .alt { top: 96px; } .licence p { font-size: 16px; } }
 </style>
 </head>

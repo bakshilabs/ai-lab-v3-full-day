@@ -4,12 +4,12 @@
 import { $, ui, btn, says, setStep, setPlace, esc } from '../../../level-kit/shell.js';
 import { THREE, newScene, setScene, start, tw, glide, plate, hitBox, QS, SPEED, cam, ease } from '../../../level-kit/stage.js';
 import { B, group, familyGroup } from '../../../level-kit/blocks.js';
-import { chime } from '../../../level-kit/sound.js';
+import { chime, beep } from '../../../level-kit/sound.js';
 import { buildDistrict, districtLook, applyLook } from '../../district/district.js';
 import { drone, emergencyDrone, taxi, noFly, crew, fleetColour } from '../../district/craft.js';
 import { findWay } from '../../district/routes.js';
 import { groundAt, SITES, POINTS } from '../../district/layout.js';
-import { alert as ping, whoosh, urgent, flap, wind as windSound } from '../../district/sky-sound.js';
+import { alert as ping, whoosh, urgent, flap, thud, hum, wind as windSound } from '../../district/sky-sound.js';
 import * as Mo from './model.js';
 
 setPlace({ number: 3, town: 'Sky Routes', level: 'Thirty in the Sky' });
@@ -23,6 +23,7 @@ const PARTS = Mo.PART_NAMES, NEXT = { morning: 'afternoon', afternoon: 'evening'
 const rec = Mo.readRecord();
 const R = Mo.startRules(rec);
 for (const k of Mo.SURPRISE) { const v = QS.get(k); if (v && Mo.CARDS[k].choices.some(([c]) => c === v)) R[k] = v; }   // ?rush=groups and so on, for checking only
+const shownCount = {};   // the number each count shows, for rolling (B2.6)
 const counts = { moveOn: 0, decisions: 0, longestWait: 0, firstAction: null };
 const S = { step: 'morning', pads: [...rec.pads], part: null, run: null, u: 0, clock: 480, running: false, busy: false, holdAt: QS.get('hold') ? +QS.get('hold') : null, heldAt: -1, heldMs: 0,
   runs: { morning: [], afternoon: [], evening: [] }, shown: {}, flow: null, seenDay: false, first: null, totalRuns: 0, saidFaster: false, boardOpen: false, page: {}, h: -1, mi: -1 };
@@ -80,7 +81,7 @@ for (let k = 1; k <= 30; k++) {
   const shadow = s.g.children[s.g.children.length - 1];
   const c = { k, kind, cr, shadow, tau: 0, delay: k <= 20 ? 0.4 * k : k <= 28 ? 0.4 * (k - 20) : 0, v: kind === 'taxi' ? 3.5 : 4.5, padIdx: k <= 12 ? Math.floor((k - 1) / 4) : -1,
     hd: 0, hist: [], off: [0, 0, 0], offT: 0, offD: 1, st: null, shown: null, ovW: 0, wobbleTill: 0, trail: makeTrail() };
-  hitBox(s, cr.group, 0, -0.9, 0, 3.2, 2.6, 3.2, () => !S.boardOpen && S.step !== 'end', () => clickCraft(c));
+  c.pick = hitBox(s, cr.group, 0, -0.9, 0, 3.2, 2.6, 3.2, () => !S.boardOpen && S.step !== 'end', () => clickCraft(c));
   C.push(c);
 }
 const byK = (k) => C[k - 1], d17 = byK(17), d29 = byK(29);
@@ -169,10 +170,12 @@ function place(c, noOff = false) { let p = basePos(c); const o = override(c); c.
   if (!noOff) { const k = 1 - ease(clamp((performance.now() - c.offT) / c.offD)); if (k > 0) p = [p[0] + c.off[0] * k, p[1] + c.off[1] * k, p[2] + c.off[2] * k]; }
   return p; }
 let lastNow = performance.now();
-function layout() { const now = performance.now(), dt = Math.min(0.2, (now - lastNow) / 1000) * SPEED; lastNow = now; const wide = S.step === 'end' ? 0.5 : 1.3;
-  for (const c of C) { const p = place(c), q = c.shown || p, dx = p[0] - q[0], dz = p[2] - q[2], mv = Math.hypot(dx, dz);
+function layout() { let p; const now = performance.now(), dt = Math.min(0.2, (now - lastNow) / 1000) * SPEED; lastNow = now; const wide = S.step === 'end' ? 0.5 : 1.3;
+  for (const c of C) { p = place(c); const q = c.shown || p, dx = p[0] - q[0], dz = p[2] - q[2], mv = Math.hypot(dx, dz);
     if (mv > 0.02) { const want = Math.atan2(dx, dz); let d = want - c.hd; d = Math.atan2(Math.sin(d), Math.cos(d)); c.hd += d * Math.min(1, Math.max(dt * 5, mv > 3 ? 0.6 : 0)); }
-    c.cr.set(p[0], p[1], p[2], c.hd); if (now > c.wobbleTill) c.cr.setTilt(mv > 0.02 && p[1] > 6 ? 0.16 : 0, 0); c.shown = p;
+    if (S.running && c.kind !== 'em' && c.shown && c.shown[1] - p[1] > 0.02 && [c.A, c.B].some((E) => E && Math.abs(p[1] - E[1]) < 0.03 && flat2(p, E[0], E[2]) < 1)) landed(c, p);
+    if (FEEL.hover === c) p = [p[0], p[1] + 0.3, p[2]];
+    c.cr.set(p[0], p[1], p[2], c.hd); if (now > c.wobbleTill) c.cr.setTilt(mv > 0.02 && p[1] > 6 ? 0.16 : 0, 0); c.shown = FEEL.hover === c ? [p[0], p[1] - 0.3, p[2]] : p;
     const h = c.hist; if (!h.length || Math.hypot(p[0] - h[0][0], p[1] - h[0][1], p[2] - h[0][2]) > 15) { h.length = 0; h.push(p); }
     else if (Math.hypot(p[0] - h[0][0], p[2] - h[0][2]) > 0.3) { h.unshift(p); let d = 0; for (let i = 1; i < h.length; i++) { d += Math.hypot(h[i][0] - h[i - 1][0], h[i][2] - h[i - 1][2]); if (d > 8) { h.length = i + 1; break; } } }
     c.trail.update(h, wide); } }
@@ -203,8 +206,8 @@ const SAY = { close: 'A close call.', late: 'A flight is late.', noisy: 'It is l
 const later = (sec, fn) => setTimeout(fn, sec * 1000 * (S.dur || 10) / 10 / SPEED);
 function waitingTag(c, sec) { if (!c) return; const t = c.cr.tag('Waiting'); later(sec, () => { if (c.cr && t && t.el.isConnected && t.el.textContent === 'Waiting') c.cr.tag(null); }); }
 function fire(ev, run, instant) { ev.fired = true; makePin(ev, run); if (instant) return;
-  const hold = HOLD[ev.kind]; if (SAY[ev.kind]) says([SAY[ev.kind]]);
-  if (ev.kind === 'close') { ping(); for (const c of ev.who || []) { if (!c) continue; c.wobbleTill = performance.now() + 700 / SPEED; c.cr.wobble(); }
+  const hold = HOLD[ev.kind]; if (SAY[ev.kind]) says([SAY[ev.kind]]); moment(ev);
+  if (ev.kind === 'close') { loud(() => ping()); for (const c of ev.who || []) { if (!c) continue; c.wobbleTill = performance.now() + 700 / SPEED; c.cr.wobble(); }
     if (ev.fx === 'herons') { town.herons.flyUp(); flap(); } if (ev.fx === 'plane') { S.planeEv = null; town.plane.climbAway(4); } }
   if (ev.kind === 'late') { if (ev.fx === 'emergency') waitingTag(d29, hold + 0.6); else if (ev.fx === 'ground' || ev.fx === 'ring') { const list = ev.fx === 'ring' ? C.filter((c) => c.padIdx === run.closedIdx) : C.filter((c) => c.kind !== 'em'); list.sort((a, b) => flat2(a.shown, ev.x, ev.z) - flat2(b.shown, ev.x, ev.z)); waitingTag(list[0], hold); }
     else waitingTag((ev.who || [])[0], hold); }
@@ -219,7 +222,8 @@ function advance(uNew, instant) { const run = S.run, u0 = S.u;
   for (const c of C) { if (c.kind === 'em') continue; const a = Math.max(u0, c.delay), b = uNew; if (b > a) c.tau += rate(c, (a + b) / 2) * (b - a); }
   S.u = uNew; const [c0, c1] = Mo.PART_CLOCK[run.part]; S.clock = c0 + (c1 - c0) * uNew / 10; run.clock = S.clock;
   if (!instant) for (const [bu, words] of BEATS[run.part]) if (u0 <= bu && uNew >= bu && !run.said?.[bu]) { (run.said ||= {})[bu] = true; says([words]);
-    if (run.part === 'afternoon' && bu === 0) windSound(true); if (run.part === 'evening' && bu === 5) urgent(); }
+    if (run.part === 'afternoon' && bu === 0) windSound(true); if (run.part === 'evening' && bu === 5) { loud(() => urgent()); lean(-57, 15, -9); }
+    if (run.part === 'morning') lean(39, 6, -13); if (run.part === 'afternoon' && bu === 5) { const p = padAt(run.closedIdx); lean(p[0], p[1], p[2]); } }
   if (!instant && run.part === 'afternoon' && u0 < 2.5 && uNew >= 2.5) windSound(false);
   for (const ev of run.events) { if (!instant && !ev.assigned && uNew >= ev.u - 2) assign(ev, Math.max(0, u0)); if (!ev.fired && uNew >= ev.u) fire(ev, run, instant); }
   setTime(S.clock); if (!instant) setTheta(thetaOf(S.clock)); refreshCounts(); }
@@ -234,7 +238,7 @@ async function runPart(part, { instant = false } = {}) {
   const run = { part, i, rules: snapRules(), events: Mo.partEvents(part, R, [cp[0], cp[2]]).map((e) => ({ ...e, u: (e.min - c0) / (c1 - c0) * 10 })), clock: c0, closedIdx, pins: [] };
   showPinsOf(part, -1); list.push(run); S.shown[part] = i; S.totalRuns++; behindN = 0;
   if (!instant) { S.step = `${part}-run`; ui({ step: 'Thirty in the Sky', say: repeat && !S.saidFaster ? ['This part goes by faster now.'] : [], tray: [] }); if (repeat) S.saidFaster = true; showCounts(true);
-    if (Math.abs(theta - thetaOf(c0)) > 0.01) { const a = theta, b = thetaOf(c0); await tw(0.8 / (repeat ? 2 : 1), (k) => setTheta(a + (b - a) * ease(k))); } }
+    if (Math.abs(theta - thetaOf(c0)) > 0.01) { const a = theta, b = thetaOf(c0); await tw(1.2, (k) => setTheta(a + (b - a) * ease(k))); } }
   S.run = run; S.part = part; S.u = 0; S.clock = c0; S.dur = repeat ? 5 : 10; town.plane.park(); S.planeEv = null; town.herons.settle();
   computeRoutes(); prepPart(run); smooth(instant ? 0.01 : 0.8); setTime(c0); if (instant) setTheta(thetaOf(c0)); else setTheta(thetaOf(c0));
   S.running = true;
@@ -270,7 +274,7 @@ const cntEl = document.createElement('div'); cntEl.className = 'counts'; cntEl.h
 cntEl.innerHTML = KINDS.map((k) => `<button class="cnt" data-k="${k}">${ICON[k]}<span></span></button>`).join('');
 cntEl.onclick = (e) => { const b = e.target.closest('.cnt'); if (b) pulse(b.dataset.k); };
 $('say').before(cntEl);
-function refreshCounts() { const d = dayNow(); for (const b of cntEl.querySelectorAll('.cnt')) b.querySelector('span').textContent = Mo.COUNT_LABEL[b.dataset.k](d[b.dataset.k]); }
+function refreshCounts() { const d = dayNow(); for (const b of cntEl.querySelectorAll('.cnt')) rollCount(b, b.dataset.k, d[b.dataset.k]); }
 const showCounts = (on) => { cntEl.hidden = !on; };
 refreshCounts();
 
@@ -285,7 +289,7 @@ function afterPart(run) { const part = run.part, next = NEXT[part], allRun = PAR
   ui({ step: 'Thirty in the Sky', say: Mo.partEndWords(run), tray: [first, btn(`Run the ${part} again`, '', () => runPart(part)), btn('My rules', '', openBoard)] }); }
 
 // the day board, in the band
-function openDay() { S.step = 'day'; S.seenDay = true; S.flow = null; if (!S.first) S.first = dayNow(); for (const p of PARTS) { S.shown[p] = S.runs[p].length - 1; showPinsOf(p, S.shown[p]); S.page[p] = null; }
+function openDay() { FEEL.rows = false; FEEL.waved = false; S.step = 'day'; S.seenDay = true; S.flow = null; if (!S.first) S.first = dayNow(); for (const p of PARTS) { S.shown[p] = S.runs[p].length - 1; showPinsOf(p, S.shown[p]); S.page[p] = null; }
   showCounts(false); app.classList.add('day'); renderDay(); }
 function renderDay(line = null) { const d = dayNow(), good = KINDS.every((k) => Mo.MARKS[k](d[k]) === 'g');
   const say = line ? [line] : [good ? 'Thirty craft flew all day. Nobody steered them, and nothing went wrong, because your rules covered everything the day brought.' : 'That was the day. Each pin shows where a rule was missing, too loose or too strict. You can change your rules and run any part again.'];
@@ -298,7 +302,7 @@ function renderDay(line = null) { const d = dayNow(), good = KINDS.every((k) => 
     if (b.dataset.again) { app.classList.remove('day'); runPart(part); return; }
     if (b.classList.contains('pg')) { S.page[part] = (S.page[part] ?? 0) + +b.dataset.d; fillRows(); return; }
     const i = +b.dataset.i; S.shown[part] = i; showPinsOf(part, i); renderDay(Mo.runLine(S.runs[part][i])); };
-  fillRows(); }
+  fillRows(); if (!line && !FEEL.rows) { FEEL.rows = true; rowsArrive(box); if (good && !FEEL.waved) { FEEL.waved = true; setTimeout(goodWave, 4 * 350 + 300); } } }
 // each row shows the runs of one part; when they do not all fit, Earlier and More turn to the other whole rows of buttons
 function fillRows() { for (const row of document.querySelectorAll('.drow')) { const part = row.dataset.part, list = S.runs[part], rbs = row.querySelector('.rbs'), [pe, pm] = row.querySelectorAll('.pg');
   const room = row.clientWidth - row.querySelector('b').offsetWidth - row.querySelector('.again').offsetWidth - 3 * 8, all = Math.max(1, Math.floor((room + 8) / 92)), per = list.length <= all ? list.length : Math.max(1, Math.floor((room - 2 * 92 + 8) / 92));
@@ -349,7 +353,7 @@ function keepDay() { counts.moveOn++; let o = {}; try { const t = localStorage.g
   const l = districtLook({ time: 19, view: 'street' }); lookT = 19; applyLook(s, l, { centre: [-3, -3], half: 110 }); town.setNight(l.night); town.setClock(19, 0);
   if (!family) family = familyGroup(group(s.g, -58.5, 9, -30.2), 2.1);
   glide({ eye: [-66, 12.5, -36], at: [12, 14, -18], fov: 50 }, 2.5); chime(); }
-function clickCraft(c) { const t = c.cr.tag(`${c.kind === 'taxi' ? 'Sky taxi' : 'Drone'} ${c.k}. The autopilot is flying it by your rules.`); setTimeout(() => { if (t && t.el.isConnected && t.el.textContent.startsWith(c.kind === 'taxi' ? 'Sky taxi' : 'Drone')) c.cr.tag(null); }, 3000); }
+function clickCraft(c) { pressed(c); const t = c.cr.tag(`${c.kind === 'taxi' ? 'Sky taxi' : 'Drone'} ${c.k}. The autopilot is flying it by your rules.`); setTimeout(() => { if (t && t.el.isConnected && t.el.textContent.startsWith(c.kind === 'taxi' ? 'Sky taxi' : 'Drone')) c.cr.tag(null); }, 3000); }
 
 // ---- every picture ---------------------------------------------------------------------------------------------------------------------------------
 s.tick = (t) => { town.tick(t); for (const c of C) c.cr.tick(t);
@@ -377,13 +381,73 @@ s.tick = (t) => { town.tick(t); for (const c of C) c.cr.tick(t);
   if (S.planeEv && S.running && u >= S.planeEv.u0) { const k = clamp((u - S.planeEv.u0) / (S.planeEv.tE - S.planeEv.u0)); town.plane.craft.set(-20 + 56 * k, 22 - 5 * k, 15, Math.PI / 2); }
   const bandOn = part === 'evening' && r && r.way === 'wide' && S.clock >= 1049 && e29Frac(S.clock, 'wide') < 1; band.visible = bandOn;
   if (bandOn) { const p = d29.shown || e29Pos(), q = [36, 22, 27], from = [p[0], 22, p[2]], len = Math.max(0.1, Math.hypot(q[0] - from[0], q[2] - from[2])); band.position.set((from[0] + q[0]) / 2, 22, (from[2] + q[2]) / 2); band.rotation.y = Math.atan2(q[0] - from[0], q[2] - from[2]); band.scale.set(9, 1, len); }
-  layout(); dodge(); };
+  layout(); dodge(); feelTick(t); };
 // a sign (market day, closed for repair, the broken sensor) that a pin would cover is lifted above the pins, so that its words stay whole
 function dodge() { const pins = visiblePins().filter((p) => !p.hide && p.el.style.display !== 'none').map((p) => p.el.getBoundingClientRect());
   for (const sg of [marketSign, repairSign, sensorSign]) { if (sg.hide || sg.el.style.display === 'none') { sg.lift = 0; sg.el.style.marginTop = ''; continue; }
     const r = sg.el.getBoundingClientRect(), base = { top: r.top + (sg.lift || 0), bottom: r.bottom + (sg.lift || 0), left: r.left, right: r.right }; let lift = 0;
     for (let k = 0; k < 6; k++) { const hit = pins.filter((q) => q.right > base.left && q.left < base.right && q.bottom > base.top - lift && q.top < base.bottom - lift); if (!hit.length) break; lift = base.bottom - Math.min(...hit.map((q) => q.top)) + 16; }
     if (lift !== (sg.lift || 0)) { sg.lift = lift; sg.el.style.marginTop = lift ? `${-lift}px` : ''; } } }
+
+// ---- the feel (LOOK-AND-FEEL-UPGRADE.md, part B): the camera breathes and leans, presses answer, landings are felt, the day ends in a wave of light ----
+const FEEL = { lean: null, idle: 0, hover: null, lastThud: 0, lastLoud: 0, rows: false, waved: false };
+// B5.6: no two loud sounds start at the same instant; the second waits a tenth of a second
+function loud(fn) { const now = performance.now(), wait = Math.max(0, FEEL.lastLoud + 100 - now); FEEL.lastLoud = now + wait; if (wait) setTimeout(fn, wait); else fn(); }
+// B1.3: the camera leans 6 per cent of the way to a place in 0.4 seconds and eases back in 0.8
+function lean(x, y, z) { FEEL.lean = { p: [x, y, z], t0: performance.now() }; }
+function leanK() { const L = FEEL.lean; if (!L) return 0; const t = (performance.now() - L.t0) / 1000 * SPEED; if (t >= 1.2) { FEEL.lean = null; return 0; } return t < 0.4 ? ease(t / 0.4) : 1 - ease((t - 0.4) / 0.8); }
+function camera(t) { if (S.step === 'end') return; const idle = !S.running && !S.boardOpen; FEEL.idle += ((idle ? 1 : 0) - FEEL.idle) * 0.05;
+  const th = theta + FEEL.idle * (0.5 * Math.PI / 180) * Math.sin(t * Math.PI * 2 / 18);   // B1.2: half a degree over 9 seconds and back
+  let eye = [CEN[0] + 150 * Math.sin(th), 95, CEN[2] + 150 * Math.cos(th)], at = [...CEN]; const k = 0.06 * leanK();
+  if (k > 0) { const P = FEEL.lean.p; eye = eye.map((v, i) => v + (P[i] - v) * k); at = at.map((v, i) => v + (P[i] - v) * k); }
+  s.eye = eye; s.at = at; }
+// small things that open and fade: sparks (B2.1), the white ring of a close call (B3.1), dust rings of landings (B3.5) and the day's wave of light (B3.3)
+const fxList = [];
+const SPARK = new THREE.BoxGeometry(0.5, 0.5, 0.5), RING = new THREE.RingGeometry(0.82, 1, 40);
+function sparks(p, colour, r = 4.5) { for (let i = 0; i < 8; i++) { const m = new THREE.Mesh(SPARK, new THREE.MeshBasicMaterial({ color: colour, transparent: true, depthWrite: false })); m.position.set(...p); s.g.add(m); const a = i * Math.PI / 4;
+  fxList.push({ m, t0: performance.now(), d: 0.4, f: (k) => { m.position.set(p[0] + Math.cos(a) * r * ease(k), p[1] + 0.4 * Math.sin(k * Math.PI), p[2] + Math.sin(a) * r * ease(k)); m.material.opacity = 1 - k; m.scale.setScalar(1 - 0.5 * k); } }); } }
+function ring(p, colour, r0, r1, d, op = 0.9, flat = true) { const m = new THREE.Mesh(RING, new THREE.MeshBasicMaterial({ color: colour, transparent: true, depthWrite: false, side: THREE.DoubleSide })); m.position.set(...p); if (flat) m.rotation.x = -Math.PI / 2; m.renderOrder = 4; s.g.add(m);
+  fxList.push({ m, t0: performance.now(), d, f: (k) => { m.scale.setScalar(r0 + (r1 - r0) * ease(k)); m.material.opacity = op * (1 - k); if (!flat) m.lookAt(cam.position); } }); return m; }
+function stepFx() { const now = performance.now(); for (let i = fxList.length - 1; i >= 0; i--) { const f = fxList[i], k = clamp((now - f.t0) / 1000 * SPEED / f.d); f.f(k); if (k >= 1) { f.m.removeFromParent(); f.m.material.dispose(); fxList.splice(i, 1); } } }
+// B2.1: a press on a craft: the note, a swell to 1.15 that settles in 0.18 seconds, and eight sparks of the fleet's colour
+function pressed(c) { beep(700, 0.07); const g = c.cr.group, s0 = g.scale.x; tw(0.18, (k) => g.scale.setScalar(s0 * (1 + 0.15 * Math.sin(Math.PI * k)))).then(() => g.scale.setScalar(s0)); sparks(c.shown || basePos(c), FCOL); }
+// B2.2: a craft under the pointer brightens (a soft halo of the fleet's colour) and lifts 0.3, and the pointer is a hand (the kit does the hand)
+const halo = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshBasicMaterial({ color: FCOL, transparent: true, opacity: 0.28, depthWrite: false, blending: THREE.AdditiveBlending })); halo.visible = false; s.g.add(halo);
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+$('c').addEventListener('pointermove', (e) => { const r = $('c').getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, cam);
+  let best = null, bd = Infinity; if (!S.boardOpen && S.step !== 'end') for (const c of C) { const h = ray.intersectObject(c.pick.mesh, false)[0]; if (h && h.distance < bd) { bd = h.distance; best = c; } } FEEL.hover = best; });
+$('c').addEventListener('pointerleave', () => { FEEL.hover = null; });
+// B3.1 and B3.2: the moment something goes wrong
+const edge = document.createElement('div'); edge.className = 'edge'; $('view').append(edge);
+function redEdge() { edge.classList.remove('go'); void edge.offsetWidth; edge.classList.add('go'); }
+function moment(ev) { lean(ev.x, ev.kind === 'close' ? 21 : 12, ev.z);
+  if (ev.kind === 'close') { loud(() => whoosh()); const who = (ev.who || []).filter(Boolean); const p = who.length ? who.reduce((a, c) => a.map((v, i) => v + c.shown[i] / who.length), [0, 0, 0]) : [ev.x, 21, ev.z]; ring(p, '#ffffff', 1.5, 9, 0.6, 0.95, false); }
+  if (ev.fx === 'school' || ev.fx === 'herons' || ev.fx === 'plane') redEdge(); }
+// B3.5: a landing is felt: the shadow closes up (the town's shadow does this), a ring of dust opens, the pad's lights run once and thud plays (softly, and not more than once in two seconds)
+function landed(c, p) { ring([p[0], p[1] + 0.15, p[2]], '#d9c7a4', 1, 5.5, 0.6, 0.75);
+  if (c.padIdx >= 0 && Math.hypot(p[0] - padAt(c.padIdx)[0], p[2] - padAt(c.padIdx)[2]) < 7) { const pd = town.pads[c.padIdx]; pd.setLights(false); setTimeout(() => pd.setLights(true), 140); setTimeout(() => pd.setLights(false), 280); setTimeout(() => pd.setLights(true), 420); }
+  const now = performance.now(); if (now - FEEL.lastThud > 2000) { FEEL.lastThud = now; loud(() => thud(true)); } }
+// B3.3: a good result: a wave of warm light of the fleet's colour runs outward from the Sky Tower in 1.2 seconds, the people it passes cheer, and the ding plays
+function goodWave() { const T = town.places.skyTower ? [town.places.skyTower.x, 0.4, town.places.skyTower.z] : [-3, 0.4, -3]; ring(T, FCOL, 2, 120, 1.2, 0.7); ring([T[0], 0.5, T[2]], '#fff1c4', 1, 100, 1.2, 0.45);
+  for (const p of [...Object.values(town.people).flat(), ...town.children]) { const d = Math.hypot(worldX(p) - T[0], worldZ(p) - T[2]); setTimeout(() => { if (p.wave) p.wave(); }, d / 120 * 1200 / SPEED); }
+  setTimeout(() => chime(), 300); }
+// B3.4: the day's result rows arrive one at a time: the picture, then the sentence, then the mark, which draws itself with its own small sound
+function rowsArrive(box) { [...box.querySelectorAll('.dc')].forEach((r, i) => { r.style.setProperty('--d', `${i * 0.35}s`); r.classList.add('arrive'); const m = r.querySelector('.mark');
+  setTimeout(() => { if (m.classList.contains('g')) beep(988, 0.09); else if (m.classList.contains('f')) beep(587, 0.09); else beep(262, 0.12, 'sine', 0.06); }, (i * 0.35 + 0.3) * 1000); }); }
+// B2.6: a count that changes rolls to its new value in 0.3 seconds and swells once
+function rollCount(b, k, n) { const from = shownCount[k] ?? n; shownCount[k] = n; const span = b.querySelector('span'); if (from === n) { span.textContent = Mo.COUNT_LABEL[k](n); return; }
+  b.classList.remove('swell'); void b.offsetWidth; b.classList.add('swell'); const t0 = performance.now();
+  const step = () => { const q = clamp((performance.now() - t0) / 300); span.textContent = Mo.COUNT_LABEL[k](Math.round(from + (n - from) * q)); if (q < 1) requestAnimationFrame(step); }; step(); }
+// B6.1: cloud shadows cross the town; B6.3: in the strong wind the clouds stream
+const cloudShadows = town.clouds.list.map(() => { const m = new THREE.Mesh(new THREE.CircleGeometry(1, 28), new THREE.MeshBasicMaterial({ color: '#1d3b2a', transparent: true, opacity: 0.1, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.scale.set(16, 11, 1); m.renderOrder = 2; s.g.add(m); return m; });
+let windOff = 0, lastT = 0;
+let fleetHum = null;   // B5.2: the fleet's hum, louder when craft are near the camera (it starts with the first part, after the child's first press)
+function feelTick(t) { const dt = Math.max(0, t - lastT); lastT = t; camera(t); stepFx();
+  if (S.running && !fleetHum) { try { fleetHum = hum('drone'); } catch (e) { fleetHum = { near() {}, stop() {} }; } }
+  if (fleetHum) { const cp = cam.position; let dmin = Infinity; for (const c of C) if (c.shown) dmin = Math.min(dmin, Math.hypot(c.shown[0] - cp.x, c.shown[1] - cp.y, c.shown[2] - cp.z)); try { fleetHum.near(S.step === 'end' ? 0.15 : clamp(1 - (dmin - 90) / 120) * (S.running ? 1 : 0.4)); } catch (e) { /* no sound */ } }
+  const windy = S.part === 'afternoon' && S.running && S.u < 2.5; if (windy) windOff += dt * 18;
+  town.clouds.list.forEach((cl, i) => { if (windOff) cl.p.position.x = ((cl.p.position.x + windOff + 260) % 520 + 520) % 520 - 260; const q = cl.p.getWorldPosition(wv), sh = cloudShadows[i]; sh.position.set(q.x - 12, groundAt(q.x - 12, q.z) + 0.25, q.z + 6); sh.visible = S.step !== 'end' && Math.abs(q.x) < 120 && Math.abs(q.z) < 120; });
+  const h = FEEL.hover; halo.visible = !!h && S.step !== 'end'; if (h) { const p = h.shown; halo.position.set(p[0], p[1] + 1.2, p[2]); halo.scale.setScalar(h.kind === 'taxi' ? 4.2 : 3.4); } }
 
 // ---- counting for the lessons -----------------------------------------------------------------------------------------------------------------------
 let waitFrom = null, held0 = 0, seenControl = false;
@@ -404,6 +468,7 @@ window.sky = { S, R, counts, get step() { return S.step; }, record: () => { try 
 // ---- the start ----------------------------------------------------------------------------------------------------------------------------------------
 computeRoutes(); for (const c of C) { if (c.kind !== 'em') { const [A, Bp] = [c.A, c.B]; c.hd = Math.atan2(A[0] - Bp[0], A[2] - Bp[2]); } }
 setScene(s); start(); layout();
+requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('ready')));   // B4.3: the page fades in once the first picture is drawn
 const AT = QS.get('at');
 if (['afternoon', 'evening', 'day'].includes(AT)) {
   await runPart('morning', { instant: true }); if (AT !== 'afternoon') await runPart('afternoon', { instant: true }); if (AT === 'day') await runPart('evening', { instant: true });

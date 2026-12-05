@@ -6,12 +6,14 @@
 //   node play.mjs --again         the sample path and the try-again path ("Fly again, with wind and birds"), saved in pictures/play-again/
 //   node play.mjs --no-careless   leaves out the careless flight
 //   --size 1024x768 or 1280x680 changes the size, --speed 2 plays twice as fast, --port changes the port (8822)
+//   node play.mjs --feel          pictures of the feel (LOOK-AND-FEEL-UPGRADE.md part B), each taken at a set moment, saved in pictures/feel/
 //   node play.mjs --at "name::at=end::6000" ...   single pictures of later steps, saved in pictures/check/, each with a check that nothing is cut
 // It serves docs/redesign on port 8822 and uses the pre-installed Playwright Chromium with software WebGL. It prints one line for each picture,
 // every page error, the four counts and the record skyroutes.v1.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
 const args = process.argv.slice(2), opt = (name, d) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : d; };
+const feelRun = args.includes('--feel');
 const PORT = +opt('--port', 8822), speed = +opt('--speed', 1), single = args.includes('--at'), again = args.includes('--again'), careless = !args.includes('--no-careless') && !again;
 const [W, H] = opt('--size', '1280x720').split('x').map(Number), out = again ? 'pictures/play-again' : 'pictures/play';
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg' };
@@ -55,7 +57,34 @@ async function land(p, speedOf) { await p.waitForFunction(() => window.sky.state
 async function report(p, name, which) { await step(p, which); await waitSim(p, (await simT(p)) + 2.2); await save(p, out, `${String(++n).padStart(2, '0')}-${name}`); }
 
 const FLY1 = [[20, 20, -9], [16, 30, -30], [-9, 32, -32], [-40, 20, -33], [-57, 18, -33]], FLY2 = [[-40, 20, -33], [-9, 32, -30], [20, 24, -14], [39, 5, -9]];
-if (single) { for (const a of args.slice(args.indexOf('--at') + 1).filter((q) => q.includes('::'))) { const [name, query, ms = 6000] = a.split('::'); const p = await open(query); await p.waitForTimeout(+ms); await save(p, 'pictures/check', name);
+// a picture of a moment: the level stops its own clock a set time after a named moment, and the picture is taken while it is held
+async function held(p, name) { try { await p.waitForFunction(() => window.sky.paused(), null, { polling: 40, timeout: 90000 }); } catch (e) { console.log(`   (no picture ${name}: the moment did not come)`); return; } await p.waitForTimeout(250); fs.mkdirSync(path.join(here, 'pictures/feel'), { recursive: true });
+  const file = path.join(here, 'pictures/feel', `${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 84, timeout: 240000 }); const st = await p.evaluate(() => window.sky.state());
+  console.log(`pictures/feel/${name}.jpg`, fs.statSync(file).size, 'bytes', st.step, st.phase, `t=${st.t.toFixed(2)}`, `fov ${st.fov.toFixed(1)} tilt ${(st.roll * 180 / Math.PI).toFixed(1)} deg`); await p.evaluate(() => window.sky.pause(false)); }
+const after = (p, name, sec) => p.evaluate(([a, b]) => window.sky.pauseAfter(a, b), [name, sec]);
+const flyTo = (p, pts) => p.evaluate((q) => { window.sky.fly(q); }, pts);
+if (feelRun) {
+  const p = await browser.newPage({ viewport: { width: W, height: H } }); p.setDefaultTimeout(300000); p.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); });
+  await p.addInitScript(() => { try { localStorage.removeItem('skyroutes.v1'); } catch (e) { /* no record */ } }); await p.goto(`${URL}?fx=on`);
+  fs.mkdirSync(path.join(here, 'pictures/feel'), { recursive: true }); await p.screenshot({ path: path.join(here, 'pictures/feel/f01-before-first-picture.jpg'), type: 'jpeg', quality: 84 }); console.log('pictures/feel/f01-before-first-picture.jpg');
+  await p.waitForFunction(() => window.sky && window.sky.firstAt); await p.waitForTimeout(3500); await p.evaluate(() => window.sky.pause(true)); await held(p, 'f02-first-picture-faded-in');
+  await after(p, 'takeoff', 0.2); await press(p, 'Take off'); await held(p, 'f03-camera-0.2s-into-take-off');
+  await flyTo(p, [[24, 10, -13], [4, 10, -18], [-2, 5, -12], [-8, 5, -12], [-20, 31, -2], [-34, 31, 14], [-14, 31, 26], [-30, 22, -20], [-40, 20, -33], [-57, 16, -33]]);
+  await after(p, 'wave', 0.7); await held(p, 'f04-people-wave-up-at-a-high-quiet-drone');
+  await after(p, 'close', 0.3); await held(p, 'f05-close-call-ring-and-lean');
+  await after(p, 'low', 0.35); await held(p, 'f06-low-over-people-red-edge');
+  await after(p, 'wisp', 0.55); await held(p, 'f07-cloud-wisp-above-28');
+  await p.waitForFunction(() => Math.abs(window.sky.state().rate) > 0.9 && window.sky.state().phase === 'fly', null, { polling: 40 }); await p.evaluate(() => window.sky.pause(true)); await held(p, 'f08-speed-lines-and-tilt-in-a-turn');
+  await after(p, 'approach', 0.4); await held(p, 'f09-camera-half-way-into-the-landing');
+  await p.waitForFunction(() => window.sky.state().phase === 'down'); await after(p, 'touch', 0.2); await p.evaluate(() => { window.sky.land(1.5); }); await held(p, 'f10-landing-dust-and-pad-lights');
+  await after(p, 'report', 0.55); await held(p, 'f11-report-rows-arriving-camera-gliding');
+  await p.close();
+  const q = await open('at=thirty'); await waitSim(q, 3); const pt = await q.evaluate(() => window.sky.thirtyScreen(4)); await q.mouse.move(pt[0], pt[1], { steps: 4 }); await q.waitForTimeout(400);
+  await after(q, 'press', 0.1); const pt2 = await q.evaluate(() => window.sky.thirtyScreen(4)); await q.mouse.click(pt2[0], pt2[1]); await held(q, 'f12-press-on-a-drone-swell-and-sparks');
+  await after(q, 'thirtyEnd', 0.8); await held(q, 'f13-trails-knotted-over-the-town');
+  await q.close();
+}
+else if (single) { for (const a of args.slice(args.indexOf('--at') + 1).filter((q) => q.includes('::'))) { const [name, query, ms = 6000] = a.split('::'); const p = await open(query); await p.waitForTimeout(+ms); await save(p, 'pictures/check', name);
   console.log('   fit', JSON.stringify(await fitCheck(p))); await p.close(); } }
 else {
   const p = await open(`speed=${speed}`);

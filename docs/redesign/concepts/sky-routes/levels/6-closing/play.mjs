@@ -3,6 +3,7 @@
 //   node play.mjs --compare               the same screens with the two check records side by side, saved in pictures/compare/
 //   node play.mjs --frame                 the last screen inside a frame: checks the last button and the messages to the joined game
 //   node play.mjs --at "name::query::ms"  single pictures (name :: the page's query :: how long to wait), saved in pictures/check/
+//   node play.mjs --feel                  the pictures for the checklist of Part B (LOOK-AND-FEEL-UPGRADE.md), saved in pictures/feel/
 //   --size 1024x768 changes the size of the pictures, --speed 3 plays the animations faster, --port changes the port (8827)
 // It serves docs/redesign and uses the pre-installed Playwright Chromium with software WebGL. It prints one line for each picture, a line on
 // fit for each picture (the smallest text on show, and whether the rule book or anything in the band is cut), every page error, the four counts and the record.
@@ -46,13 +47,37 @@ if (args.includes('--at')) {
   await p.waitForTimeout(8000); console.log('messages after the drone has gone:', JSON.stringify(await p.evaluate(() => window.msgs)));
   await f.locator('button', { hasText: 'Go to Robot Farm' }).click({ force: true }); await p.waitForTimeout(800); console.log('messages after the last button:', JSON.stringify(await p.evaluate(() => window.msgs)));
   fs.mkdirSync(path.join(here, 'pictures/check'), { recursive: true }); await p.screenshot({ path: path.join(here, 'pictures/check/frame-end.jpg'), type: 'jpeg', quality: 84, timeout: 180000 }); console.log('pictures/check/frame-end.jpg');
+} else if (args.includes('--feel')) {
+  // one picture or more for each line of Part B's checklist; the pictures are taken as fast as the software renderer allows, so a moment can be late
+  const p = await open('record=sample'), now = (name) => save(p, 'pictures/feel', name), at = async (name, ms) => { await p.waitForTimeout(ms); await now(name); };
+  await now('01-first-picture-from-sky-blue');
+  await at('02-night', 3500); await at('03-night-later', 900); await at('04-night-later', 900);
+  await p.hover('.ring[data-k="zone"]', { force: true }); await at('05-ring-hover', 300);
+  await ring(p, 'pad'); await now('06-ring-press-sparks'); await at('07-sign-open', 900);
+  await ring(p, 'flight'); await at('08-flight-sign', 900);
+  await press(p, 'Open my rule book'); await at('09-book-cover-opening', 200); await at('10-book-lines-writing', 500); await at('11-book-open', 2200);
+  await press(p, 'Next'); await now('12-book-closing'); await at('13-cards', 1600);
+  { const a = await p.locator('.wcard[data-card="1"]').boundingBox(), b = await p.locator('.dbox[data-box="people"]').boundingBox();
+    await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await p.mouse.down(); await p.mouse.move(a.x + a.width / 2 + 10, a.y + a.height / 2 - 10, { steps: 2 }); await p.mouse.move(b.x + b.width / 2, b.y + b.height * 0.6, { steps: 8 });
+    await now('14-drag-over-box'); await p.mouse.up(); await now('15-drop-dust'); await p.waitForTimeout(600); }
+  { const a = await p.locator('.wcard[data-card="2"]').boundingBox(); await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await p.mouse.down(); await p.mouse.move(a.x + a.width / 2 + 20, a.y - 40, { steps: 3 }); await p.mouse.move(W / 2, 120, { steps: 6 });
+    await now('16-drag-away-from-boxes'); await p.mouse.up(); await now('17-wrong-drop-springs-back'); await p.waitForTimeout(700); }
+  await drag(p, 4, 'people'); await at('18-card-4-sliding', 900); await p.waitForTimeout(1600);
+  await drag(p, 2, 'people'); await p.waitForTimeout(500); await drag(p, 3, 'people'); await p.waitForTimeout(500); await drag(p, 5, 'autopilot');
+  await at('19-wave-of-light', 250); await at('20-wave-later', 450); await p.waitForSelector('button:text-is("Next")'); await at('21-all-placed', 800);
+  await press(p, 'Next'); await at('22-glide-half-way', 1100);
+  await p.waitForFunction(() => document.querySelector('.ring[data-k="drone"]')); await at('23-hill', 1200);
+  await p.hover('.ring[data-k="drone"]', { force: true }); await at('24-drone-hover', 500);
+  await ring(p, 'drone'); await now('25-drone-press-sparks'); await at('26-drone-going', 2500);
+  await p.waitForFunction(() => window.sky.step === 'end', null, { timeout: 120000 }); await now('27-drone-is-a-star'); await at('28-farm-lights-answer', 2200);
+  console.log('counts', JSON.stringify(await p.evaluate(() => window.sky.counts))); await p.close();
 } else if (args.includes('--compare')) {
   // the same screens for the two check records, so that the differences can be seen side by side
   for (const rec of ['sample', 'poor']) {
     const p = await open(`record=${rec}`), shot = async (name, ms = 1500) => { await p.waitForTimeout(ms); await save(p, 'pictures/compare', `${rec}-${name}`); };
     await shot('1-night', 4000);
     for (const k of ['pad', 'zone', 'flight', 'depot', 'hospital']) { if (await p.locator(`.ring[data-k="${k}"]`).count()) { await ring(p, k); await shot(`2-sign-${k}`, 1200); } else console.log(`${rec}: no ${k} ring, as the brief says`); }
-    await press(p, 'Open my rule book'); await shot('3-book', 2000); await p.close();
+    await press(p, 'Open my rule book'); await shot('3-book', 3200); await p.close();
     const q = await open(`record=${rec}&at=jobs`); await q.waitForFunction(() => document.querySelector('.ring[data-k="drone"]')); await q.waitForTimeout(1500); await save(q, 'pictures/compare', `${rec}-4-hill`); await q.close();
   }
 } else {
@@ -61,7 +86,7 @@ if (args.includes('--at')) {
   await shot('night', 4000);
   await ring(p, 'pad'); await shot('pad-ring-sign', 1200);
   await ring(p, 'flight'); await shot('first-flight-sign', 1200);
-  await press(p, 'Open my rule book'); await shot('rule-book', 2000);
+  await press(p, 'Open my rule book'); await shot('rule-book', 3200);
   await press(p, 'Next'); await shot('cards', 1500);
   await drag(p, 1, 'people'); await p.waitForTimeout(600);
   await drag(p, 4, 'people'); await p.waitForTimeout(500); await shot('card-4-in-people', 100); await p.waitForTimeout(2400 / speed); await shot('card-4-slid-across', 300);
