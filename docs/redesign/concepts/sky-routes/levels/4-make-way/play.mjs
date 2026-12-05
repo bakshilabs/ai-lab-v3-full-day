@@ -45,7 +45,7 @@ else {
     await p.mouse.move(x0, y0); await p.mouse.down(); await p.mouse.move(x0 + 3, y0 - 3, { steps: 2 }); await p.mouse.move(x1, y1, { steps: 16 }); await p.mouse.up(); await p.waitForTimeout(500);
     console.log(`   dragged the north handle from (${Math.round(x0)}, ${Math.round(y0)}) to (${Math.round(x1)}, ${Math.round(y1)}): the path is now "${await p.evaluate(() => window.sky.S.path)}", wanted "${name}"`); };
   const result = async (label) => { await step('result'); const r = await p.evaluate(() => ({ run: window.sky.run(), rows: [...document.querySelectorAll('.rrow')].map((q) => q.innerText.replace(/\s+/g, ' ').trim()), tried: [...document.querySelectorAll('.trybtn')].map((q) => q.textContent) }));
-    const q = r.run; console.log(`   ${label}: ${q.path}, ${q.minutes} minutes, ${q.delayed} made to wait, ${q.byHand} sent down by hand, Taxi 7 clicked ${q.clicked}`); for (const x of r.rows) console.log(`     ${x}`); console.log(`     tried: ${r.tried.join(' | ')}`); return q; };
+    const q = r.run; console.log(`   ${label}: ${q.path}, ${q.minutes} minutes, ${q.delayed} made to wait, ${q.hand} sent down by hand besides Taxi 7, Taxi 7 sent down by hand: ${q.byHand ? 'yes' : 'no'}`); for (const x of r.rows) console.log(`     ${x}`); console.log(`     tried: ${r.tried.join(' | ')}`); return q; };
   const t00 = Date.now();
   await shot('roof', 6000);
   const [ex, ey] = await spot('emergency'); await p.mouse.click(ex, ey); await step('path'); await shot('sky-screen', 2500);
