@@ -71,10 +71,10 @@ function flyAll(T) {
 
 // ---- the line of the child's first flight -----------------------------------------------------------------------------------------------------
 const path = E.licence.path.filter((p, k, a) => k === 0 || Math.hypot(p[0] - a[k - 1][0], p[1] - a[k - 1][1], p[2] - a[k - 1][2]) > 0.01);
-let lineMid = null, lineCurve = null;
+let lineMid = null, lineCurve = null, lineTube = null;
 if (path.length >= 2) {
   const curve = lineCurve = new THREE.CatmullRomCurve3(path.map((p) => new THREE.Vector3(...p)));
-  const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(60, path.length * 4), 0.45, 8, false), new THREE.MeshBasicMaterial({ color: new THREE.Color(COL).multiplyScalar(1.9) })); s.g.add(tube);
+  const tube = lineTube = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(60, path.length * 4), 0.45, 8, false), new THREE.MeshBasicMaterial({ color: new THREE.Color(COL).multiplyScalar(1.9) })); s.g.add(tube);
   const m = curve.getPointAt(0.5); lineMid = [m.x, m.y, m.z];
 }
 
@@ -227,6 +227,8 @@ async function stepJobs() {
   // this picture, and the one tree of the Hill Top green that stands between the camera and the family is hidden (QUESTIONS.md, 8)
   for (const cr of CRAFT) { if (Math.hypot(cr.b[0] + 58, cr.b[2] + 34) < 6) { cr.gone = true; cr.c.dispose(); for (let i = 0; i < BEADS; i++) { dummy.scale.setScalar(0.0001); dummy.updateMatrix(); trail.setMatrixAt(CRAFT.indexOf(cr) * BEADS + i, dummy.matrix); } } else cr.c.group.scale.setScalar(1); }
   for (const e of EMG) e.group.scale.setScalar(1); beadK = 0.42;
+  // the line of the first flight is drawn for the high view; from among the people it would pass the camera as a thick bar, so it is hidden here (QUESTIONS.md, 16)
+  if (lineTube) lineTube.visible = false;
   for (const o of town.group.children) if (o.type === 'Group' && Math.hypot(o.position.x + 52.6, o.position.z + 37.4) < 0.5 && Math.abs(o.position.y - 9) < 0.5) o.visible = false;
   // the family on the Hill Top green, seen from behind, with the grandmother beside them, all looking south-west. The child stands at the place nearest
   // the camera, so that a grown-up does not hide the child (QUESTIONS.md, 9)

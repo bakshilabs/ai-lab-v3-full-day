@@ -1,6 +1,7 @@
 // Plays the closing of Sky Routes on the sample path of BRIEF.md and saves a picture of every step in pictures/play/.
 //   node play.mjs                         the sample path with ?record=sample, then one picture of the rule book with ?record=poor
 //   node play.mjs --compare               the same screens with the two check records side by side, saved in pictures/compare/
+//   node play.mjs --frame                 the last screen inside a frame: checks the last button and the messages to the joined game
 //   node play.mjs --at "name::query::ms"  single pictures (name :: the page's query :: how long to wait), saved in pictures/check/
 //   --size 1024x768 changes the size of the pictures, --speed 3 plays the animations faster, --port changes the port (8827)
 // It serves docs/redesign and uses the pre-installed Playwright Chromium with software WebGL. It prints one line for each picture, a line on
@@ -32,6 +33,19 @@ async function drag(p, card, box) { const a = await p.locator(`.wcard[data-card=
 
 if (args.includes('--at')) {
   for (const a of args.slice(args.indexOf('--at') + 1).filter((q) => q.includes('::'))) { const [name, query, ms = 5000] = a.split('::'); const p = await open(query); await p.waitForTimeout(+ms); await save(p, 'pictures/check', name); await p.close(); }
+} else if (args.includes('--frame')) {
+  // the last screen inside a frame, as the joined game shows it: the last button must be the joined game's own, never "Play again",
+  // and the messages "end" and "next" must reach the page around it
+  const p = await browser.newPage({ viewport: { width: W, height: H } }); p.setDefaultTimeout(240000); p.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); });
+  await p.goto(`http://localhost:${PORT}/concepts/sky-routes/levels/6-closing/BRIEF.md`).catch(() => {});
+  await p.setContent(`<body style="margin:0"><iframe id="f" style="border:0;width:${W}px;height:${H}px" src="${URL}?fx=on&speed=${speed}&record=sample&at=jobs&next=${encodeURIComponent('Go to Robot Farm')}"></iframe><script>window.msgs=[];addEventListener('message',(e)=>msgs.push(e.data));</script></body>`);
+  const f = p.frameLocator('#f'), fr = () => p.frames().find((x) => x.url().includes('6-closing/index.html'));
+  await p.waitForFunction(() => true); for (let i = 0; i < 600 && !(fr() && await fr().evaluate(() => window.ready && window.sky && window.sky.step === 'jobs').catch(() => false)); i++) await p.waitForTimeout(500);
+  await p.waitForTimeout(4000); await f.locator('.ring[data-k="drone"]').click({ force: true }); await p.waitForTimeout(1500);
+  const labels = await f.locator('.tray button').allTextContents(); console.log('buttons in the frame:', JSON.stringify(labels), labels.includes('Play again') ? 'WRONG: "Play again" shows' : '("Play again" does not show)');
+  await p.waitForTimeout(8000); console.log('messages after the drone has gone:', JSON.stringify(await p.evaluate(() => window.msgs)));
+  await f.locator('button', { hasText: 'Go to Robot Farm' }).click({ force: true }); await p.waitForTimeout(800); console.log('messages after the last button:', JSON.stringify(await p.evaluate(() => window.msgs)));
+  fs.mkdirSync(path.join(here, 'pictures/check'), { recursive: true }); await p.screenshot({ path: path.join(here, 'pictures/check/frame-end.jpg'), type: 'jpeg', quality: 84, timeout: 180000 }); console.log('pictures/check/frame-end.jpg');
 } else if (args.includes('--compare')) {
   // the same screens for the two check records, so that the differences can be seen side by side
   for (const rec of ['sample', 'poor']) {

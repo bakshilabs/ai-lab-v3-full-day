@@ -36,7 +36,7 @@
   /* the result: two rows, each with its picture first, then the sentence, then the mark */
   .tray.res { flex: 1 1 560px; flex-direction: column; align-items: stretch; gap: 8px; }
   .rrow { display: grid; grid-template-columns: auto minmax(0, 1fr) 30px; gap: 10px; align-items: center; padding: 6px 10px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 14px; font: 600 16px/1.3 var(--ui-body); }
-  .rrow > b { display: block; font: 800 16px/1.2 var(--ui-display); }
+  .rrow span > b { display: block; font: 800 16px/1.2 var(--ui-display); }
   .rrow .mark { width: 28px; height: 28px; }
   .bigmin { display: flex; align-items: baseline; gap: 6px; padding: 3px 10px 4px; background: #141a2c; border: 3px solid var(--ui-ink); border-radius: 10px; color: #f6efe0; font: 800 14px/1 var(--ui-display); }
   .bigmin b { color: #ffd23d; font: 800 34px/1 ui-monospace, Menlo, Consolas, monospace; }
@@ -47,7 +47,7 @@
   .tryrow { display: flex; gap: 8px; align-items: flex-start; }
   .tried .chips { position: relative; flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-content: flex-start; height: 44px; overflow: hidden; padding-left: 2px; }
   .trybtn, .pg { flex: none; height: 36px; margin: 0 8px 8px 0; padding: 0 12px; white-space: nowrap; background: #fff; border: 3px solid var(--ui-ink); border-radius: 10px; box-shadow: 0 3px 0 var(--ui-ink); font: 800 16px/1 var(--ui-display); color: var(--ui-ink); cursor: pointer; }
-  .trybtn.on { background: var(--ui-sun); box-shadow: inset 0 0 0 2px var(--ui-ink); transform: translateY(2px); cursor: default; }
+  .trybtn.on { background: #dff1fb; box-shadow: inset 0 0 0 2px var(--ui-ink); transform: translateY(2px); cursor: default; }
   .pager { flex: none; display: flex; } .pager[hidden] { display: none; } .pg { margin-right: 0; margin-left: 6px; background: var(--ui-paper); } .pg:disabled { border-style: dashed; box-shadow: none; transform: translateY(2px); color: var(--ui-ink-soft); cursor: default; }
   .rbtns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
   @media (max-width: 900px), (max-height: 640px) { .say { font-size: 17px; } .marks .btn { font-size: 17px; padding: 6px 10px; } .rrow { font-size: 15px; } .count { font-size: 17px; } .plate.width { font-size: 15px; } }

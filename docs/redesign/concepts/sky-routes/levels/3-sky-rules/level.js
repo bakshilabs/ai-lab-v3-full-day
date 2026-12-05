@@ -101,7 +101,8 @@ function strips(segs, width, y0, op, colour = '#ffffff') {   // flat strips alon
   strips(segs, 0.4, 0.2, 0.95); }
 // the four cells that are always closed: grey-red glass, and one sign over each pair
 for (const [i, j] of CLOSED) { const [x, z] = cellMiddle(i, j), m = new THREE.Mesh(new THREE.BoxGeometry(12, 30, 12), new THREE.MeshBasicMaterial({ color: '#b8707a', transparent: true, opacity: 0.25, depthWrite: false, side: THREE.DoubleSide })); m.position.set(x, 15, z); m.renderOrder = 2; s.g.add(m); }
-plate(s, W.closed, [3, 40, -21], 'closed'); plate(s, W.closed, [69, 32, 15], 'closed');
+// each sign is set where it covers no other sign from the build camera: the west one above the glass of (6, 4), the east one low on the glass of (13, 7)
+plate(s, W.closed, [-15, 44, -21], 'closed'); plate(s, W.closed, [73, 6, 15], 'closed');
 
 // ---- the three areas: a picture sign on a thin post 34 units high, and a name sign beneath it -------------------------------------------------
 const loader = (svg, cb) => { const img = new Image(); img.onload = () => cb(img); img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" '))}`; };
@@ -112,9 +113,9 @@ function pictureSign(svg, x, z) {
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, toneMapped: false })); sp.scale.set(10, 10, 1); sp.position.set(x, 34 + 5, z); s.g.add(sp);
   const post = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 34, 8), new THREE.MeshLambertMaterial({ color: '#f4f1e6' })); post.position.set(x, 17, z); post.castShadow = true; s.g.add(post);
   return sp; }
-const SIGN_AT = { school: [-33, 15], lake: [45, -33], planes: [45, 15] }, SIGN_PIC = { school: SVG.bell, lake: SVG.heron, planes: SVG.plane };
+const SIGN_AT = { school: [-33, 15], lake: [33, -37], planes: [55, 19] }   // inside each area, where the signs cover no other sign (QUESTIONS.md), SIGN_PIC = { school: SVG.bell, lake: SVG.heron, planes: SVG.plane };
 const padIn = (name) => PADS.some((n) => SITES[n - 1] && AREAS[name].some((c) => c[0] === SITES[n - 1].cell[0] && c[1] === SITES[n - 1].cell[1]));
-for (const name of Object.keys(AREAS)) { const [x, z] = SIGN_AT[name]; pictureSign(SIGN_PIC[name], x, z); const p = plate(s, '', [x, 28.6, z], 'area'); p.el.innerHTML = `${esc(W.names[name])}${padIn(name) ? `<em>${esc(W.padHere)}</em>` : ''}`; }
+for (const name of Object.keys(AREAS)) { const [x, z] = SIGN_AT[name]; pictureSign(SIGN_PIC[name], x, z); const p = plate(s, '', [x, 33.4, z], 'area');   // it hangs from just beneath the picture sign p.el.innerHTML = `${esc(W.names[name])}${padIn(name) ? `<em>${esc(W.padHere)}</em>` : ''}`; }
 
 // ---- the height sheets: very faint glass over the whole plot, one at 22 or two at 18 and 26 ------------------------------------------------
 const sheets = [18, 22, 26].map((y) => { const m = new THREE.Mesh(new THREE.CircleGeometry(1, 72), new THREE.MeshBasicMaterial({ color: '#8fc8f0', transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.scale.set(84, 63, 1); m.position.set(-3, y, -3); m.renderOrder = 3; s.g.add(m); return { y, m }; });
@@ -122,10 +123,10 @@ const showSheets = (h) => { for (const q of sheets) q.m.visible = h === 2 ? q.y 
 
 // ---- the gap shown in the picture: two drones above the Depot at height 30 that far apart, with a thin line and the words between them ---------
 const DEMO_W = 7.4;   // the width of a drone at size 2.5, rotor to rotor; the gap is the space between them (QUESTIONS.md)
-const demo = { a: drone(s.g, { colour: COLOUR, size: 2.5 }), b: drone(s.g, { colour: COLOUR, size: 2.5 }), line: null, words: plate(s, '', [39, 31, -9], 'gapw') };
+const demo = { a: drone(s.g, { colour: COLOUR, size: 2.5 }), b: drone(s.g, { colour: COLOUR, size: 2.5 }), line: null, words: plate(s, '', [39, 18, -9], 'gapw') };
 demo.line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: INK })); s.g.add(demo.line);
 function showGap(gap) { const d = { 1: 2, 5: 10, 20: 40 }[gap], half = (d + DEMO_W) / 2, y = 30, z = -9; demo.a.set(39 - half, y, z, Math.PI / 2); demo.b.set(39 + half, y, z, -Math.PI / 2);
-  const a = demo.line.geometry.attributes.position; a.setXYZ(0, 39 - d / 2, y + 0.4, z); a.setXYZ(1, 39 + d / 2, y + 0.4, z); a.needsUpdate = true; demo.line.geometry.computeBoundingSphere(); demo.words.pos.set(39, y + 3.2, z); demo.words.el.textContent = GAP_WORDS[gap]; }
+  const a = demo.line.geometry.attributes.position; a.setXYZ(0, 39 - d / 2, y + 0.4, z); a.setXYZ(1, 39 + d / 2, y + 0.4, z); a.needsUpdate = true; demo.line.geometry.computeBoundingSphere(); demo.words.pos.set(39, y - 12, z);   // the words sit just under the line, between the drones demo.words.el.textContent = GAP_WORDS[gap]; }
 const demoVisible = (on) => { for (const c of [demo.a, demo.b]) { c.group.visible = on; } demo.line.visible = on; demo.words.hide = !on; };
 
 // ---- the rules as the child sets them ---------------------------------------------------------------------------------------------------------
@@ -167,25 +168,27 @@ function gapCard() {
   const card = document.createElement('div'); card.className = 'rule'; card.innerHTML = `<h3>Gap between drones</h3><div class="slider" role="slider" aria-valuemin="0" aria-valuemax="2"><div class="track"></div><i class="tick" style="left:16.6%"></i><i class="tick" style="left:50%"></i><i class="tick" style="left:83.4%"></i><div class="knob" tabindex="0"></div></div><div class="stops">${[1, 5, 20].map((g) => `<button class="stop" data-g="${g}">${gapPic(g)}<span>${esc(GAP_WORDS[g])}</span></button>`).join('')}</div>`;
   const sl = card.querySelector('.slider'), knob = card.querySelector('.knob'), POS = { 1: 16.6, 5: 50, 20: 83.4 };
   const show = () => { knob.style.left = `${POS[S.gap]}%`; sl.setAttribute('aria-valuenow', [1, 5, 20].indexOf(S.gap)); card.querySelectorAll('.stop').forEach((b) => b.classList.toggle('on', +b.dataset.g === S.gap)); };
-  const set = (g) => { if (g === S.gap) return; S.gap = g; C.decisions++; beep(520 + [1, 5, 20].indexOf(g) * 120, 0.09); show(); showGap(g); says([W.gap(g)]); };
+  const set = (g, count = true) => { if (g === S.gap) return; S.gap = g; if (count) C.decisions++; beep(520 + [1, 5, 20].indexOf(g) * 120, 0.09); show(); showGap(g); says([W.gap(g)]); };
   const nearest = (clientX) => { const r = sl.getBoundingClientRect(), f = (clientX - r.left) / r.width * 100; return [1, 5, 20].reduce((a, g) => (Math.abs(POS[g] - f) < Math.abs(POS[a] - f) ? g : a), 1); };
-  sl.addEventListener('pointerdown', (e) => { if (S.step !== 'build') return; sl.classList.add('drag'); try { sl.setPointerCapture(e.pointerId); } catch (er) { /* no capture */ } set(nearest(e.clientX)); });
-  sl.addEventListener('pointermove', (e) => { if (!sl.classList.contains('drag')) return; const r = sl.getBoundingClientRect(); knob.style.left = `${Math.max(16.6, Math.min(83.4, (e.clientX - r.left) / r.width * 100))}%`; set(nearest(e.clientX)); });
-  const up = () => { if (!sl.classList.contains('drag')) return; sl.classList.remove('drag'); show(); }; sl.addEventListener('pointerup', up); sl.addEventListener('pointercancel', up);
+  let from = null; // one drag of the knob is one decision, however many stops it passes
+  sl.addEventListener('pointerdown', (e) => { if (S.step !== 'build') return; from = S.gap; sl.classList.add('drag'); try { sl.setPointerCapture(e.pointerId); } catch (er) { /* no capture */ } set(nearest(e.clientX), false); });
+  sl.addEventListener('pointermove', (e) => { if (!sl.classList.contains('drag')) return; const r = sl.getBoundingClientRect(); knob.style.left = `${Math.max(16.6, Math.min(83.4, (e.clientX - r.left) / r.width * 100))}%`; set(nearest(e.clientX), false); });
+  const up = () => { if (!sl.classList.contains('drag')) return; sl.classList.remove('drag'); if (from !== null && S.gap !== from) C.decisions++; from = null; show(); }; sl.addEventListener('pointerup', up); sl.addEventListener('pointercancel', up);
   card.querySelectorAll('.stop').forEach((b) => { b.onclick = () => set(+b.dataset.g); }); show(); return card; }
 function heightsCard() {
   const card = document.createElement('div'); card.className = 'rule'; card.innerHTML = `<h3>Heights</h3><div class="pair"><button class="pick" data-h="1">${heightPic(false)}<span>Everyone at one height</span></button><button class="pick" data-h="2">${heightPic(true)}<span>Going out low, coming back high</span></button></div>`;
   const show = () => card.querySelectorAll('.pick').forEach((b) => b.classList.toggle('on', +b.dataset.h === S.heights));
   card.querySelectorAll('.pick').forEach((b) => { b.onclick = () => { const h = +b.dataset.h; if (h === S.heights) return; S.heights = h; C.decisions++; beep(h === 2 ? 700 : 560, 0.09); show(); showSheets(h); says([h === 2 ? W.two : W.one]); }; }); show(); return card; }
 function zonesCard() {
-  const card = document.createElement('div'); card.className = 'rule'; card.innerHTML = `<h3>No-fly zones</h3><div class="count">${SVG.glass}<span></span></div>`; countEl = card.querySelector('.count span'); refreshCount();
-  card.append(btn('Rub out all', '', () => { if (!S.painted.size) return; setPainted([]); C.decisions++; beep(380, 0.1); refreshCount(); })); return card; }
+  const card = document.createElement('div'); card.className = 'rule'; card.innerHTML = `<h3>No-fly zones</h3><div class="zrow"><div class="count">${SVG.glass}<span></span></div></div>`; countEl = card.querySelector('.count span'); refreshCount();
+  card.querySelector('.zrow').append(btn('Rub out all', '', () => { if (!S.painted.size) return; setPainted([]); C.decisions++; beep(380, 0.1); refreshCount(); })); return card; }
 let taxiBusy = 0;
 function stepBuild(first = false) {
   S.step = 'build'; document.body.className = 'build'; ending = false; demoVisible(true); showGap(S.gap); showSheets(S.heights); clearSigns(); clearFlights(); clearPins();
-  const rules = document.createElement('div'); rules.className = 'rules'; rules.append(zonesCard(), gapCard(), heightsCard(), btn('Send one sky taxi with no rules', 'solo', sendOneTaxi));
+  const rules = document.createElement('div'); rules.className = 'rules'; rules.append(zonesCard(), gapCard(), heightsCard(), btn('Send one sky taxi with no rules', 'solo', sendOneTaxi), btn('Send the first 3 flights', 'sun', () => startTest()));
+  // the yellow button closes the row of cards, so that Florence's words can use the whole width above them
   const main = document.createElement('div'); main.className = 'main'; main.append(rules);
-  const btns = document.createElement('div'); btns.className = 'btns'; btns.append(btn('Send the first 3 flights', 'sun', () => startTest()));
+  const btns = document.createElement('div'); btns.className = 'btns';
   ui({ step: 'Sky Rules', say: first || !S.tests.length ? W.open : [W.open[2]], tray: [btns, main] }); }
 
 // "Send one sky taxi with no rules": one sky taxi from the launch point straight to the West stop at height 22 in 6 seconds. It is a help, not a gate

@@ -60,6 +60,8 @@ const sky = window.sky = {
   record: () => { try { return store ? store.getItem('skyroutes.v1') : null; } catch (e) { return null; } },
   run: () => (S.shown >= 0 && S.tries[S.shown] ? S.tries[S.shown].result : S.run ? S.run.result() : null),
   craftSpot: (name) => spotOf(name),
+  // the place on the screen of a point beside the emergency line: f is how far along it is, side how far to its north side (for the play script's drags)
+  spotAt: (f, side) => { const p = MD.at(f, side); return project(p[0], 17.2, p[1], canvas.getBoundingClientRect()); },
 };
 // The longest stretch in which no control on the page can be used, in seconds at normal speed (DIRECTION.md section 8b)
 const busy = (on) => { const now = performance.now(); if (on) { if (S.busySince === null) S.busySince = now; return; } if (S.busySince !== null) { counts.longestWait = Math.max(counts.longestWait, +((now - S.busySince) / 1000 * SPEED).toFixed(1)); S.busySince = null; } };
@@ -74,7 +76,7 @@ const ROOF = { eye: [-48, 18, -1], at: [-57, 16.2, -9], fov: 48 }, SKY = { eye: 
 Object.assign(s, ROOF, { still: false, minAspect: 1.9 });
 
 // the nurse on the hospital roof, clipping the box under the emergency drone
-const nurse = town.people.nurse; nurse.set(-55, 15, -7, Math.atan2(-2, -2)); nurse.lookUp(false); nurse.setArms(['fwd', 'fwd']);
+const nurse = town.people.nurse; nurse.set(-60.5, 15, -5.4, Math.atan2(3.5, -3.6)); nurse.lookUp(false); nurse.setArms(['fwd', 'fwd']);
 
 // ---- the man in Old Town at his gate (a grey-haired man made with the kit's figure, and a small gate of blocks; QUESTIONS.md) ---------------
 const MAN_AT = [39.4, 0, 29], man = { g: group(s.g, ...MAN_AT), arms: ['down', 'down'], inner: null, box: null, waving: 0 };
@@ -104,8 +106,6 @@ flat(new THREE.PlaneGeometry(900, 900), '#14213d', 0.35, 0.25, { order: 1 }).pos
 const TOWER = [12, -18];
 for (let r = 30; r <= 150; r += 30) flat(new THREE.RingGeometry(r - 0.3, r + 0.3, 128), '#dce8ff', 0.4, 16.2).position.set(TOWER[0], 16.2, TOWER[1]);
 { const m = flat(new THREE.PlaneGeometry(0.6, 150), '#dce8ff', 0.4, 16.2); m.position.set(TOWER[0], 16.2, TOWER[1] - 75); }   // the thin line to the north
-const LINE_ANG = Math.atan2(MD.U[0], MD.U[1]);   // the heading along the line, from the hospital to Old Town
-const along = (geo, f, side, y) => { const p = MD.at(f, side), m = new THREE.Mesh(geo.m, geo.mat); m.position.set(p[0], y, p[1]); m.rotation.set(-Math.PI / 2, 0, LINE_ANG - Math.PI / 2, 'YXZ'); return m; };
 // the emergency line: a white dashed line with a small red cross at its start and a small house at its end
 { const mat = new THREE.MeshBasicMaterial({ color: brightC('#ffffff', 1.6) }); for (let d = 1; d < MD.LEN - 1; d += 5) { const len = Math.min(3, MD.LEN - 1 - d), m = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.9), mat), p = MD.at((d + len / 2) / MD.LEN); m.rotation.set(-Math.PI / 2, 0, 0); m.rotateZ(-Math.atan2(MD.U[1], MD.U[0])); m.position.set(p[0], 16.8, p[1]); m.renderOrder = 5; ov.add(m); } }
 { const red = new THREE.MeshBasicMaterial({ color: brightC('#e5484d', 1.3) }), white = new THREE.MeshBasicMaterial({ color: '#ffffff' });
@@ -124,14 +124,17 @@ const handles = [1, -1].map((sg) => { const g = group(ov, 0, 17.2, 0), rim = new
   const top = new THREE.Mesh(new THREE.CircleGeometry(4.5, 40), YEL); top.rotation.x = -Math.PI / 2; top.position.y = 0.05; top.renderOrder = 8; g.add(top);
   for (const d of [-1.2, 0, 1.2]) { const grip = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 4.2), INKM); grip.rotation.set(-Math.PI / 2, 0, 0); grip.rotateZ(-Math.atan2(MD.U[1], MD.U[0])); grip.position.set(MD.U[0] * d, 0.1, MD.U[1] * d); grip.renderOrder = 9; g.add(grip); }
   return { g, sg }; });
+const haloE = group(ov, 0, 16.95, 0);
+{ const w = new THREE.Mesh(new THREE.CircleGeometry(6.2, 48), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.75, depthWrite: false })); w.rotation.x = -Math.PI / 2; w.renderOrder = 6; haloE.add(w);
+  const r = new THREE.Mesh(new THREE.RingGeometry(6.2, 7.6, 48), new THREE.MeshBasicMaterial({ color: brightC('#e5484d', 1.3), depthWrite: false })); r.rotation.x = -Math.PI / 2; r.renderOrder = 6; haloE.add(r); }
 const turnFlat = (m) => { m.rotation.set(-Math.PI / 2, 0, 0); m.rotateZ(-Math.atan2(MD.U[1], MD.U[0])); };
 function drawPath(path) {
   const w = EDGE[path], mid = MD.at(0.5);
   band.visible = path === 'narrow' || path === 'wide'; plot.visible = path === 'whole';
   if (band.visible) { band.scale.set(MD.LEN, 2 * w, 1); turnFlat(band); band.position.set(mid[0], 16.5, mid[1]); }
   edges.forEach((m, i) => { m.visible = band.visible; if (!m.visible) return; const p = MD.at(0.5, (i ? -1 : 1) * w); m.scale.set(MD.LEN, 0.8, 1); turnFlat(m); m.position.set(p[0], 16.6, p[1]); });
-  for (const h of handles) { const p = MD.at(0.5, h.sg * HANDLE(path)); h.g.position.set(p[0], 17.2, p[1]); }
-  widthSign.el.textContent = MD.PATH_NAME[path]; const sp = MD.at(0.06, -(EDGE[path] + 1.5)); widthSign.pos.set(sp[0], 17, sp[1]);
+  for (const h of handles) { const p = MD.at(0.5, h.sg * HANDLE(path)); h.g.position.set(p[0], 17.2, p[1]); h.g.visible = S.step === 'path'; }
+  widthSign.el.textContent = MD.PATH_NAME[path]; const sp = MD.at(0.3, -(EDGE[path] + 16)); widthSign.pos.set(sp[0], 17, sp[1]);
 }
 // Taxi 7's pulsing yellow ring, 18 units across
 const ring7 = new THREE.Mesh(new THREE.RingGeometry(7.9, 9, 64), new THREE.MeshBasicMaterial({ color: brightC('#ffdf3d', 1.3), transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide })); ring7.rotation.x = -Math.PI / 2; ring7.renderOrder = 9; ring7.visible = false; s.g.add(ring7);
@@ -218,10 +221,11 @@ s.tick = (t) => {
   town.tick(t); nurse.tick(t); for (const k of crafts) k.api.tick(t); if (S.step !== 'roof' || S.rising) E.tick(t);
   if (!firstDrawn) { firstDrawn = true; if (counts.firstAction === null && S.step === 'roof') counts.firstAction = +(performance.now() / 1000).toFixed(1); }
   if (S.step === 'roof' || S.step === 'path') { S.idleT += real * SPEED; if (!S.gliding) placeIdle(); }
-  if (S.step === 'roof') { for (const k of crafts) { const hide = nearCam(k); k.api.group.visible = !hide && !S.rising ? true : !hide; } const p = 1 + 0.08 * Math.sin(t * 5); ringE.scale.set(p, p, p); }
+  if (S.step === 'roof') { for (const k of crafts) k.api.group.visible = !nearCam(k); const p = 1 + 0.08 * Math.sin(t * 5); ringE.scale.set(p, p, p); }
   if (S.running && S.run) stepRun(real);
   if (S.step !== 'roof') { const now = S.run && S.running ? S.run.t : S.idleT; for (const k of crafts) { k.trail.visible = true; updateTrail(k, now + (S.trailBase || 0)); } }
   if (man.waving) { man.inner.rotation.z = Math.sin(t * 9) * 0.06; }
+  haloE.position.set(E.x, 16.95, E.z); haloE.visible = E.y > 17.3;   // the halo stays only while the emergency drone is above it
   drawInset();
 };
 
@@ -305,7 +309,7 @@ canvas.addEventListener('pointerup', (e) => {
 // ---- a flight ---------------------------------------------------------------------------------------------------------------------------------
 async function send() {
   if (S.step !== 'run' && S.step !== 'path') return; setStepName('run'); busy(true); drag.on = null; drag.carrying = false;
-  S.runs++; urgent(); widthSign.hide = false;
+  S.runs++; urgent(); widthSign.hide = true; for (const h of handles) h.g.visible = false;
   ui({ step: W.runTitle, say: [], tray: [countsBox()] });
   // every craft goes back to its start in a moment, so that each flight begins the same way
   S.gliding = true; const from = crafts.map((k) => [k.api.x, k.api.y, k.api.z]), to = crafts.map((k) => k.c.pos(0)), glideS = S.runs > 1 ? 0.3 : 0.6;
@@ -357,7 +361,7 @@ function pageList() { const box = document.querySelector('.tried .chips'); if (!
   const go = (top) => { box.scrollTop = Math.max(0, Math.min(max(), Math.round(top / ROW) * ROW)); up.disabled = box.scrollTop <= 0; down.disabled = box.scrollTop >= max() - 2; };
   up.onclick = () => go(box.scrollTop - ROW); down.onclick = () => go(box.scrollTop + ROW); go(on ? on.offsetTop - 0 : 0); }
 function showResult() {
-  const t = S.tries[S.shown]; setStepName('result'); busy(false); S.path = t.path; drawPath(t.path); widthSign.hide = false; showSnap(t.snapshot); minsEl.hidden = false; setMinutes(t.result.minutes);
+  const t = S.tries[S.shown]; setStepName('result'); busy(false); S.path = t.path; drawPath(t.path); widthSign.hide = true; showSnap(t.snapshot); minsEl.hidden = false; setMinutes(t.result.minutes);
   for (const k of crafts) { k.sign.hide = true; k.hist = []; } ring7.visible = false; sign7.hide = true; insetEl.hidden = true; resetMan();
   const res = document.createElement('div'); res.className = 'rows'; res.style.display = 'contents'; res.innerHTML = resultRows(t);
   const btns = document.createElement('div'); btns.className = 'rbtns'; btns.append(btn(W.again, '', () => { beep(480); stepPath(true); }), btn(W.keep, 'sun', keep));

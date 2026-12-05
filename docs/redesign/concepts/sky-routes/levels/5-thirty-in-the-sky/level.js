@@ -1,0 +1,404 @@
+// Thirty in the Sky (Sky Routes, step 5), built exactly from BRIEF.md on the shared town and the level kit. Every word on the page is a placeholder
+// copied from the brief. What goes wrong comes only from the table of the day in model.js; this file only shows it.
+// Small choices that the brief did not make are listed in QUESTIONS.md.
+import { $, ui, btn, says, setStep, setPlace, esc } from '../../../level-kit/shell.js';
+import { THREE, newScene, setScene, start, tw, glide, plate, hitBox, QS, SPEED, cam, ease } from '../../../level-kit/stage.js';
+import { B, group, familyGroup } from '../../../level-kit/blocks.js';
+import { chime } from '../../../level-kit/sound.js';
+import { buildDistrict, districtLook, applyLook } from '../../district/district.js';
+import { drone, emergencyDrone, taxi, noFly, crew, fleetColour } from '../../district/craft.js';
+import { findWay } from '../../district/routes.js';
+import { groundAt, SITES, POINTS } from '../../district/layout.js';
+import { alert as ping, whoosh, urgent, flap, wind as windSound } from '../../district/sky-sound.js';
+import * as Mo from './model.js';
+
+setPlace({ number: 3, town: 'Sky Routes', level: 'Thirty in the Sky' });
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp3 = (p, q, k) => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k, p[2] + (q[2] - p[2]) * k];
+const flat2 = (p, x, z) => (p[0] - x) ** 2 + (p[2] - z) ** 2;
+const win = (u, a, b, r) => ease(clamp((u - a) / r)) * (1 - ease(clamp((u - b) / r)));   // 0 before a, 1 from a + r to b, 0 again after b + r
+const PARTS = Mo.PART_NAMES, NEXT = { morning: 'afternoon', afternoon: 'evening' };
+
+// ---- the record and the rules ----------------------------------------------------------------------------------------------------------
+const rec = Mo.readRecord();
+const R = Mo.startRules(rec);
+for (const k of Mo.SURPRISE) { const v = QS.get(k); if (v && Mo.CARDS[k].choices.some(([c]) => c === v)) R[k] = v; }   // ?rush=groups and so on, for checking only
+const counts = { moveOn: 0, decisions: 0, longestWait: 0, firstAction: null };
+const S = { step: 'morning', pads: [...rec.pads], part: null, run: null, u: 0, clock: 480, running: false, busy: false, holdAt: QS.get('hold') ? +QS.get('hold') : null, heldAt: -1, heldMs: 0,
+  runs: { morning: [], afternoon: [], evening: [] }, shown: {}, flow: null, seenDay: false, first: null, totalRuns: 0, saidFaster: false, boardOpen: false, page: {}, h: -1, mi: -1 };
+
+// ---- the town, seen from high up ---------------------------------------------------------------------------------------------------------
+let lookT = 8, look = districtLook({ time: 8, view: 'high' });
+const s = newScene(110, { haze: look.haze, skies: look.skies });
+applyLook(s, look, { centre: [-3, -3], half: 110 });
+const town = buildDistrict(s.g, { hour: 8, minute: 0, night: look.night, pads: S.pads, colour: rec.colour });
+const CEN = [-3, 6, -3];
+const thetaOf = (cm) => (cm <= 720 ? (cm - 480) / 240 * Math.PI / 2 : cm <= 960 ? Math.PI / 2 + (cm - 720) / 240 * Math.PI / 2 : Math.PI + (cm - 960) / 180 * Math.PI / 2);
+let theta = 0; const setTheta = (th) => { theta = th; s.eye = [CEN[0] + 150 * Math.sin(th), 95, CEN[2] + 150 * Math.cos(th)]; };
+Object.assign(s, { at: CEN, fov: 40, still: true }); setTheta(0);
+
+// the child's no-fly zones, as faint red glass
+const glass = new Map();
+function updateGlass() { const want = new Set(Mo.closedCells(R).map(([i, j]) => `${i},${j}`));
+  for (const [k, g] of glass) if (!want.has(k)) { g.dispose(); glass.delete(k); }
+  for (const k of want) if (!glass.has(k)) glass.set(k, noFly(s.g, k.split(',').map(Number), { faint: true })); }
+updateGlass();
+
+// ---- the thirty craft -------------------------------------------------------------------------------------------------------------------------
+const LAUNCH = [[35.6, -9], [39, -9], [42.4, -9], [35.6, -5.6], [39, -5.6], [42.4, -5.6]];          // the six circles on the Depot roof
+const HOSP = { 13: [-61.5, -11.5], 14: [-57, -11.5], 15: [-52.5, -11.5], 16: [-61.5, -6.5], 29: [-57, -6.5], 30: [-52.5, -6.5] };   // a 3 by 2 grid on the hospital roof
+const PTS17 = [[-12, -48], [6, -36], [60, -18], [66, -3]];
+const RING4 = [[-3.8, 0], [3.8, 0], [0, -3.8], [0, 3.8]];                                              // four places round each pad
+const STOPSLOT = { 21: ['west', 0], 22: ['west', -7], 23: ['lakeside', 0], 24: ['lakeside', -7], 25: ['oldTown', 0], 26: ['oldTown', -7] };
+const padAt = (p) => SITES[S.pads[p] - 1].at;
+const slot = (name, dx) => { const p = POINTS.stops[name]; return [p[0] + dx, p[1], p[2]]; };
+// the two ends of a craft's way: [A, B]. A is where it goes out from; it starts the day at B
+function ends(c) { const k = c.k, [lx, lz] = LAUNCH[k % 6], L = [lx, 5, lz];
+  if (k <= 12) { const p = padAt(c.padIdx), [dx, dz] = RING4[(k - 1) % 4]; return [L, [p[0] + dx, p[1], p[2] + dz]]; }
+  if (k <= 16) { const [x, z] = HOSP[k]; return [L, [x, 15, z]]; }
+  if (k <= 20) { const [x, z] = PTS17[k - 17]; return [L, [x, groundAt(x, z), z]]; }
+  if (k <= 26) return [L, slot(...STOPSLOT[k])];
+  if (k === 27) return [slot('west', 7), slot('oldTown', 7)];
+  return [slot('lakeside', -14), slot('oldTown', -14)]; }
+
+const FCOL = new THREE.Color(fleetColour(rec.colour));
+function makeTrail() { const N = 22, pos = new Float32Array(N * 6), col = new Float32Array(N * 8), idx = [];
+  for (let i = 0; i < N - 1; i++) { const a = 2 * i; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('color', new THREE.BufferAttribute(col, 4).setUsage(THREE.DynamicDrawUsage)); g.setIndex(idx);
+  const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide })); mesh.frustumCulled = false; mesh.renderOrder = 3; s.g.add(mesh);
+  return { mesh, N, update(hist, width) { let d = 0; for (let i = 0; i < N; i++) { const q = hist[Math.min(i, hist.length - 1)], a = hist[Math.max(0, Math.min(i, hist.length - 1) - 1)], b = hist[Math.min(hist.length - 1, i + 1)];
+      if (i > 0 && i < hist.length) d += Math.hypot(q[0] - hist[i - 1][0], q[2] - hist[i - 1][2]);
+      let dx = b[0] - a[0], dz = b[2] - a[2]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; const w = width / 2;
+      pos.set([q[0] - dz * w, q[1], q[2] + dx * w, q[0] + dz * w, q[1], q[2] - dx * w], i * 6);
+      const al = hist.length < 2 || i >= hist.length ? 0 : 0.8 * (1 - d / 8); for (const v of [0, 4]) col.set([FCOL.r, FCOL.g, FCOL.b, Math.max(0, al)], i * 8 + v); }
+    g.attributes.position.needsUpdate = true; g.attributes.color.needsUpdate = true; } }; }
+
+const C = [];
+for (let k = 1; k <= 30; k++) {
+  const kind = k <= 20 ? 'drone' : k <= 28 ? 'taxi' : 'em';
+  const cr = kind === 'drone' ? drone(s.g, { colour: rec.colour, size: 2.5 }) : kind === 'taxi' ? taxi(s.g, { colour: rec.colour, size: 2.5 }) : emergencyDrone(s.g, { size: 2.5 });
+  const shadow = s.g.children[s.g.children.length - 1];
+  const c = { k, kind, cr, shadow, tau: 0, delay: k <= 20 ? 0.4 * k : k <= 28 ? 0.4 * (k - 20) : 0, v: kind === 'taxi' ? 3.5 : 4.5, padIdx: k <= 12 ? Math.floor((k - 1) / 4) : -1,
+    hd: 0, hist: [], off: [0, 0, 0], offT: 0, offD: 1, st: null, shown: null, ovW: 0, wobbleTill: 0, trail: makeTrail() };
+  hitBox(s, cr.group, 0, -0.9, 0, 3.2, 2.6, 3.2, () => !S.boardOpen && S.step !== 'end', () => clickCraft(c));
+  C.push(c);
+}
+const byK = (k) => C[k - 1], d17 = byK(17), d29 = byK(29);
+// the flickering orange light of Drone 17's broken sensor
+const sensorLight = B(d17.cr.body, 0, 0, 0.55, 0.55, 0.56, 0.34, '#ff8a2a', { mat: new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff8a2a').multiplyScalar(2.6) }), shadow: false }); sensorLight.visible = false;
+
+const leg = (P0, P1, h, closed) => { const w = findWay([P0[0], h, P0[2]], [P1[0], h, P1[2]], closed), mids = w ? w.points : [[P0[0], h, P0[2]], [P1[0], h, P1[2]]], pts = [P0, ...mids, P1], cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2])); return { pts, cum, len: cum[cum.length - 1] }; };
+const along = (L, d) => { d = clamp(d, 0, L.len); let i = 1; while (i < L.pts.length - 1 && L.cum[i] < d) i++; const a = L.pts[i - 1], b = L.pts[i], seg = L.cum[i] - L.cum[i - 1]; return lerp3(a, b, seg ? (d - L.cum[i - 1]) / seg : 1); };
+// every craft's two legs, by the rules as they stand: "going out low, coming back high" is 18 out and 26 back; one height is 22 both ways
+function computeRoutes() { const closed = Mo.closedCells(R), hBack = R.heights === 1 ? 22 : 26, hOut = R.heights === 1 ? 22 : 18;
+  for (const c of C) { if (c.kind === 'em') continue; const [A, Bp] = ends(c); c.A = A; c.B = Bp; c.legs = [leg(Bp, A, hBack, closed), leg(A, Bp, hOut, closed)]; c.durs = [c.legs[0].len / c.v, 3, c.legs[1].len / c.v, 3]; c.T = c.durs.reduce((a, b) => a + b, 0); } }
+function cyclePos(c) { let t = ((c.tau % c.T) + c.T) % c.T; const [d1, s1, d2] = c.durs;
+  if (t < d1) return along(c.legs[0], t * c.v); t -= d1; if (t < s1) return c.A; t -= s1; if (t < d2) return along(c.legs[1], t * c.v); return c.B; }
+// the emergency drone's flight from the hospital to Old Town, by the clock (see QUESTIONS.md)
+const E29 = leg([...[HOSP[29][0], 15, HOSP[29][1]]], [36, 0, 33], 22, []);
+const E29L = leg([HOSP[29][0], 15, HOSP[29][1]], [36, 0, 33], 22, []);
+const E29P = { pts: [[HOSP[29][0], 15, HOSP[29][1]], [-57, 22, -9], [36, 22, 27], [36, 0, 33]] }; E29P.cum = [0]; for (let i = 1; i < 4; i++) E29P.cum.push(E29P.cum[i - 1] + Math.hypot(...E29P.pts[i].map((v, j) => v - E29P.pts[i - 1][j]))); E29P.len = E29P.cum[3];
+const E29HALF = (() => { const a = E29P.pts[1], b = E29P.pts[2], t = clamp(((-10 - a[0]) * (b[0] - a[0]) + (9 - a[2]) * (b[2] - a[2])) / ((b[0] - a[0]) ** 2 + (b[2] - a[2]) ** 2)); return (E29P.cum[1] + t * (E29P.cum[2] - E29P.cum[1])) / E29P.len; })();
+void E29; void E29L;
+function e29Frac(cm, way) { if (cm < 1050) return 0;
+  if (way === 'none') return cm < 1056 ? E29HALF * (cm - 1050) / 6 : cm < 1070 ? E29HALF : Math.min(1, E29HALF + (1 - E29HALF) * (cm - 1070) / 6);
+  if (way === 'narrow') return Math.min(1, (cm - 1050) / 20);
+  return Math.min(1, (cm - 1050) / 12); }
+const e29Pos = () => (S.part === 'evening' && S.run ? along(E29P, e29Frac(S.clock, S.run.rules.way) * E29P.len) : [HOSP[29][0], 15, HOSP[29][1]]);
+// the cleared path of "Wide path": a pale band from the emergency drone to Old Town, which closes behind it
+const band = new THREE.Mesh(new THREE.BoxGeometry(1, 0.15, 1), new THREE.MeshBasicMaterial({ color: '#ffd0d0', transparent: true, opacity: 0.38, depthWrite: false })); band.visible = false; s.g.add(band);
+
+// ---- the things the day brings ---------------------------------------------------------------------------------------------------------------
+const pile = group(s.g, 39, 5, -13); for (const [x, z, y] of [[-1.7, -0.8, 0], [0, -0.8, 0], [1.7, -0.8, 0], [-1.7, 0.9, 0], [0, 0.9, 0], [1.7, 0.9, 0], [-0.85, 0, 1.6], [0.85, 0, 1.6], [0, -0.1, 3.2]]) { B(pile, x, z, 1.5, 1.5, y, 1.5, '#c9a36b'); B(pile, x, z, 1.52, 0.22, y + 1.5, 0.04, '#9b7a4a', { shadow: false }); } pile.visible = false;
+const marketSign = plate(s, 'Market day: lots of parcels at once', [39, 11, -13], 'note'); marketSign.hide = true;
+const repair = group(s.g, 0, 0, 0); for (const [x, z] of [[-2.6, -2.6], [2.6, -2.6], [2.6, 2.6], [-2.6, 2.6]]) { B(repair, x, z, 0.8, 0.8, 0, 1.0, '#ff8a2a'); B(repair, x, z, 0.84, 0.84, 0.45, 0.18, '#fbfbf6', { shadow: false }); } repair.visible = false;
+const repairCrew = [crew(repair, { at: [-1, 0.3, 0.6], heading: 0.4 }).setArms(['fwd', 'down']), crew(repair, { at: [1.1, 0.3, -0.5], heading: -2.4 }).setArms(['down', 'fwd'])];
+const repairSign = plate(s, 'Closed for repair', [0, 0, 0], 'note'); repairSign.hide = true;
+const sensorSign = plate(s, 'Drone 17: sensor broken', [0, 0, 0], 'note'); sensorSign.hide = true;
+const walkerPad = crew(s.g, { at: [0, -50, 0] }), walker17 = crew(s.g, { at: [0, -50, 0] });
+B(walkerPad.group, 0, 0.75, 0.8, 0.6, 0.95, 0.6, '#c9a36b');   // the parcel the walker carries across
+walkerPad.group.visible = walker17.group.visible = false;
+// trees and the windsock, for the strong wind
+const trees = []; town.group.traverse((m) => { if (m.isMesh && m.material && m.material.color && m.material.color.getHexString() === '8a5a34' && m.parent && m.parent !== town.group && m.parent.children.length >= 2 && !trees.includes(m.parent)) trees.push(m.parent); });
+let sock = null; town.group.traverse((o) => { if (o.userData && o.userData.sock) sock = o.userData.sock; }); const sockY = sock ? sock.rotation.y : 0;
+const streaks = document.createElement('div'); streaks.className = 'streaks'; streaks.hidden = true; for (let k = 0; k < 18; k++) { const i = document.createElement('i'); i.style.top = `${6 + k * 5.2 + (k * 37 % 7)}%`; i.style.left = `${(k * 53) % 40}%`; i.style.animationDelay = `${-((k * 0.37) % 1.1).toFixed(2)}s`; streaks.append(i); }
+const windSign = document.createElement('div'); windSign.className = 'windsign'; windSign.textContent = 'Strong wind'; windSign.hidden = true;
+$('view').append(streaks, windSign);
+let family = null;
+
+// everyone in the town who can cover their ears, with the arms they go back to afterwards
+const ARMS = new Map([[town.people.teacher, ['down', 'fwd']], [town.people.pilot, ['down', 'up']], [town.people.grandmother, ['up', 'down']], [town.people.baker, ['fwd', 'down']], [town.people.crew[0], ['fwd', 'fwd']], [repairCrew[0], ['fwd', 'down']], [repairCrew[1], ['down', 'fwd']]]);
+const hearers = () => [...Object.values(town.people).flat(), ...town.children, ...repairCrew, walkerPad, walker17];
+
+// ---- the day, played as parts ----------------------------------------------------------------------------------------------------------------
+const snapRules = () => ({ zones: { ...R.zones }, extra: R.extra, gap: R.gap, heights: R.heights, way: R.way, rush: R.rush, wind: R.wind, pad: R.pad, sensor: R.sensor });
+// the place where a craft is drawn, before anything is steered to an event
+function basePos(c) { if (c.k === 29) return e29Pos(); if (c.k === 30) return [HOSP[30][0], 15, HOSP[30][1]]; return cyclePos(c); }
+// what the rules of the part make a craft do in place of its way, and how much: [position, weight]
+function override(c) { const run = S.run; if (!run || S.part !== run.part || c.kind === 'em') return null; const u = S.u, r = run.rules;
+  if (run.part === 'afternoon') {
+    if (r.wind === 'land') { const w = win(u, 0, 2.5, 0.5); if (w > 0) return [c.groundSpot, w]; }
+    if (c.padIdx === run.closedIdx && r.pad !== 'none' + 'x') { const w = win(u, 4.6, 7.5, 0.4); if (w > 0) {
+      if (r.pad === 'none' || r.pad === 'wait') { const p = padAt(run.closedIdx), a = u * 0.9 + (c.k - 1) % 4 * Math.PI / 2; return [[p[0] + Math.cos(a) * 6, p[1] + 10, p[2] + Math.sin(a) * 6], w]; }
+      return [c.awaySpot, w]; } } }
+  if (run.part === 'evening' && c.k === 17) {
+    if (r.sensor === 'land') return [c.landSpot, ease(clamp(u / 1.2))];
+    if (r.sensor === 'hover') return [[0, 22, -5], win(u, 0, 10 / 3, 0.6)]; }
+  return null; }
+function rate(c, u) { const run = S.run; if (c.kind === 'em') return 0; const r = run.rules;
+  if (run.part === 'afternoon') { if (u < 2.5 && r.wind === 'land') return 0; if (u < 2.5 && r.wind === 'slow') return 0.5; if (c.padIdx === run.closedIdx && u >= 4.6 && u < 8) return 0; }
+  if (run.part === 'evening') { if (c.k === 17 && (r.sensor === 'land' || (r.sensor === 'hover' && u < 10 / 3 + 0.3))) return 0;
+    const cm = 960 + u * 18; if (r.way === 'whole' && cm >= 1050 && cm < 1062 && c.k !== 29) return 0; }
+  return 1; }
+// called at the start of a part: where each craft would land in the strong wind, where the closed pad's drones go, where Drone 17 lands
+function prepPart(run) { const r = run.rules;
+  for (const c of C) { if (c.kind === 'em') continue; const p = cyclePos(c); c.groundSpot = flat2(p, c.A[0], c.A[2]) < flat2(p, c.B[0], c.B[2]) ? c.A : c.B; }
+  if (run.part === 'afternoon') { const cp = padAt(run.closedIdx), others = [0, 1, 2].filter((i) => i !== run.closedIdx).map((i) => padAt(i)), L = [39, 5, -9];
+    const near = [...others, L].sort((a, b) => flat2(a, cp[0], cp[2]) - flat2(b, cp[0], cp[2]))[0]; run.nearPad = near;
+    C.filter((c) => c.padIdx === run.closedIdx).forEach((c, n) => { const D = [[-5.4, -5.4], [5.4, -5.4], [5.4, 5.4], [-5.4, 5.4]][n];
+      c.awaySpot = r.pad === 'depot' ? [LAUNCH[n][0], 5, LAUNCH[n][1]] : near === L ? [LAUNCH[n + 2][0], 5, LAUNCH[n + 2][1]] : [near[0] + D[0], near[1], near[2] + D[1]]; }); }
+  if (run.part === 'evening') { const p = cyclePos(d17); d17.landSpot = [0, 1, 2].map(padAt).sort((a, b) => flat2(a, p[0], p[2]) - flat2(b, p[0], p[2]))[0]; } }
+
+// a craft that is moved suddenly (a new way, a moved pad, a new part) glides there instead of jumping
+function smooth(sec = 1) { const now = performance.now(); for (const c of C) { if (!c.shown) continue; const p = place(c, true); c.off = [c.shown[0] - p[0], c.shown[1] - p[1], c.shown[2] - p[2]]; c.offT = now; c.offD = sec * 1000 / SPEED; } }
+// where a craft is drawn now
+function place(c, noOff = false) { let p = basePos(c); const o = override(c); c.ovW = o ? o[1] : 0; if (o) p = lerp3(p, o[0], o[1]);
+  const st = c.st, u = S.u; if (st && S.run && st.run === S.run) { if (u >= st.u0 && u < st.tE) { const a = ease(clamp((u - st.u0) / (st.tE - st.u0))); p = st.prev ? lerp3(st.prev, st.target, a) : lerp3(p, st.target, a); }
+    else if (u >= st.tE && u < st.hE) p = st.target; else if (u >= st.hE && u < st.rE) p = lerp3(st.target, p, ease((u - st.hE) / (st.rE - st.hE))); }
+  if (!noOff) { const k = 1 - ease(clamp((performance.now() - c.offT) / c.offD)); if (k > 0) p = [p[0] + c.off[0] * k, p[1] + c.off[1] * k, p[2] + c.off[2] * k]; }
+  return p; }
+let lastNow = performance.now();
+function layout() { const now = performance.now(), dt = Math.min(0.2, (now - lastNow) / 1000) * SPEED; lastNow = now; const wide = S.step === 'end' ? 0.5 : 1.3;
+  for (const c of C) { const p = place(c), q = c.shown || p, dx = p[0] - q[0], dz = p[2] - q[2], mv = Math.hypot(dx, dz);
+    if (mv > 0.02) { const want = Math.atan2(dx, dz); let d = want - c.hd; d = Math.atan2(Math.sin(d), Math.cos(d)); c.hd += d * Math.min(1, Math.max(dt * 5, mv > 3 ? 0.6 : 0)); }
+    c.cr.set(p[0], p[1], p[2], c.hd); if (now > c.wobbleTill) c.cr.setTilt(mv > 0.02 && p[1] > 6 ? 0.16 : 0, 0); c.shown = p;
+    const h = c.hist; if (!h.length || Math.hypot(p[0] - h[0][0], p[1] - h[0][1], p[2] - h[0][2]) > 15) { h.length = 0; h.push(p); }
+    else if (Math.hypot(p[0] - h[0][0], p[2] - h[0][2]) > 0.3) { h.unshift(p); let d = 0; for (let i = 1; i < h.length; i++) { d += Math.hypot(h[i][0] - h[i - 1][0], h[i][2] - h[i - 1][2]); if (d > 8) { h.length = i + 1; break; } } }
+    c.trail.update(h, wide); } }
+
+// the look of the day, by the clock: the sky, the sun, the windows and the Sky Tower's figures
+function setTime(cm) { const h = Math.floor(cm / 60), mi = Math.floor(cm % 60); if (h !== S.h || mi !== S.mi) { town.setClock(h, mi); S.h = h; S.mi = mi; }
+  const t = cm / 60; if (Math.abs(t - lookT) >= 0.1) { lookT = t; look = districtLook({ time: t, view: 'high' }); applyLook(s, look, { centre: [-3, -3], half: 110 }); town.setNight(look.night); } }
+
+// ---- steering a craft to a line of the table, and what happens there ------------------------------------------------------------------------
+const HOLD = { close: 0.6, late: 1.2, noisy: 1.2, depot: 0.8 };
+const free = (c, u) => !c.st || c.st.run !== S.run || u >= c.st.rE;
+function pick(x, z, n, ok) { const u = S.u, list = C.filter((c) => c.kind === 'drone' && c.ovW < 0.01 && ok(c)); list.sort((a, b) => (free(b, u) - free(a, u)) || flat2(a.shown || basePos(a), x, z) - flat2(b.shown || basePos(b), x, z)); return list.slice(0, n); }
+function steer(c, ev, target, u0) { const prev = c.st && c.st.run === S.run && u0 < c.st.rE && u0 >= c.st.tE ? c.st.target : null, tE = ev.u, hE = tE + HOLD[ev.kind];
+  c.st = { run: S.run, u0: Math.min(u0, tE - 0.05), tE, hE, rE: hE + 1.5, target, prev }; }
+let behindN = 0;
+function assign(ev, u0) { ev.assigned = true; const run = S.run, x = ev.x, z = ev.z, broken = run.part === 'evening' && run.rules.sensor !== 'none' + 'x';
+  const notBroken = (c) => !(broken && c.k === 17); ev.who = [];
+  if (ev.fx === 'emergency' || ev.fx === 'ground' || ev.kind === 'depot') return;
+  if (ev.fx === 'ring') { if (ev.kind === 'noisy') { const c = C.find((q) => q.padIdx === run.closedIdx && !ev.who.length && free(q, S.u)) || C.find((q) => q.padIdx === run.closedIdx); const p = padAt(run.closedIdx); steer(c, ev, [p[0] + 2, p[1] + 6, p[2]], u0); ev.who = [c]; } return; }
+  if (ev.fx === 'd17') { const o = pick(x, z, 1, (c) => c.k !== 17)[0]; steer(d17, ev, [x - 2.4, 21, z], u0); steer(o, ev, [x + 2.4, 21, z], u0); ev.who = [d17, o]; return; }
+  if (ev.fx === 'behind17') { const o = pick(0, -5, 1, (c) => c.k !== 17)[0]; behindN++; steer(o, ev, [-5 - 5 * behindN, 22, -5], u0); ev.who = [o]; return; }
+  if (ev.fx === 'herons') { const o = pick(x, z, 1, notBroken)[0]; steer(o, ev, [x - 3, 19, z], u0); ev.who = [o]; return; }
+  if (ev.fx === 'plane') { const o = pick(x, z, 1, notBroken)[0]; steer(o, ev, [x, 17, z], u0); ev.who = [o]; S.planeEv = { u0, tE: ev.u }; return; }
+  if (ev.kind === 'close') { const two = pick(x, z, 2, notBroken); steer(two[0], ev, [x - 2.4, 21, z], u0); steer(two[1], ev, [x + 2.4, 21, z], u0); ev.who = two; return; }
+  if (ev.kind === 'noisy') { const o = pick(x, z, 1, notBroken)[0]; steer(o, ev, [x, ev.fx === 'school' ? 14 : 13, z], u0); ev.who = [o]; return; }
+  const o = pick(x, z, 1, notBroken)[0]; steer(o, ev, [x, 22, z], u0); ev.who = [o]; }
+const SAY = { close: 'A close call.', late: 'A flight is late.', noisy: 'It is loud down there.' };
+const later = (sec, fn) => setTimeout(fn, sec * 1000 * (S.dur || 10) / 10 / SPEED);
+function waitingTag(c, sec) { if (!c) return; const t = c.cr.tag('Waiting'); later(sec, () => { if (c.cr && t && t.el.isConnected && t.el.textContent === 'Waiting') c.cr.tag(null); }); }
+function fire(ev, run, instant) { ev.fired = true; makePin(ev, run); if (instant) return;
+  const hold = HOLD[ev.kind]; if (SAY[ev.kind]) says([SAY[ev.kind]]);
+  if (ev.kind === 'close') { ping(); for (const c of ev.who || []) { if (!c) continue; c.wobbleTill = performance.now() + 700 / SPEED; c.cr.wobble(); }
+    if (ev.fx === 'herons') { town.herons.flyUp(); flap(); } if (ev.fx === 'plane') { S.planeEv = null; town.plane.climbAway(4); } }
+  if (ev.kind === 'late') { if (ev.fx === 'emergency') waitingTag(d29, hold + 0.6); else if (ev.fx === 'ground' || ev.fx === 'ring') { const list = ev.fx === 'ring' ? C.filter((c) => c.padIdx === run.closedIdx) : C.filter((c) => c.kind !== 'em'); list.sort((a, b) => flat2(a.shown, ev.x, ev.z) - flat2(b.shown, ev.x, ev.z)); waitingTag(list[0], hold); }
+    else waitingTag((ev.who || [])[0], hold); }
+  if (ev.kind === 'noisy') { whoosh(); const near = hearers().filter((p) => p.group.visible !== false && (p.group.parent === repair ? repair.visible : true) && Math.hypot(worldX(p) - ev.x, worldZ(p) - ev.z) < 12);
+    for (const p of near) p.coverEars(true); later(hold + 0.4, () => { for (const p of near) { p.coverEars(false); if (ARMS.has(p)) p.setArms(ARMS.get(p)); } }); } }
+const wv = new THREE.Vector3(); const worldX = (p) => p.group.getWorldPosition(wv).x, worldZ = (p) => p.group.getWorldPosition(wv).z;
+
+// the beats of the day: Florence says each one as it happens
+const BEATS = { morning: [[5, 'It is market day. Thirty extra parcels have just arrived.']], afternoon: [[0, 'A strong wind has started to blow.'], [5, 'A landing pad has been closed for repair.']], evening: [[0, 'The sensor on Drone 17 has broken. It cannot tell what is ahead of it.'], [5, 'An emergency drone is taking off.']] };
+// one step of the part's clock: u is the time of a first run, from 0 to 10 seconds
+function advance(uNew, instant) { const run = S.run, u0 = S.u;
+  for (const c of C) { if (c.kind === 'em') continue; const a = Math.max(u0, c.delay), b = uNew; if (b > a) c.tau += rate(c, (a + b) / 2) * (b - a); }
+  S.u = uNew; const [c0, c1] = Mo.PART_CLOCK[run.part]; S.clock = c0 + (c1 - c0) * uNew / 10; run.clock = S.clock;
+  if (!instant) for (const [bu, words] of BEATS[run.part]) if (u0 <= bu && uNew >= bu && !run.said?.[bu]) { (run.said ||= {})[bu] = true; says([words]);
+    if (run.part === 'afternoon' && bu === 0) windSound(true); if (run.part === 'evening' && bu === 5) urgent(); }
+  if (!instant && run.part === 'afternoon' && u0 < 2.5 && uNew >= 2.5) windSound(false);
+  for (const ev of run.events) { if (!instant && !ev.assigned && uNew >= ev.u - 2) assign(ev, Math.max(0, u0)); if (!ev.fired && uNew >= ev.u) fire(ev, run, instant); }
+  setTime(S.clock); if (!instant) setTheta(thetaOf(S.clock)); refreshCounts(); }
+
+// A part runs as a share k from 0 to 1. Only the recording script uses S.holdAt: the part stops there until the script lets it go on, so that a picture can be taken.
+async function runClock(sec, fn) { let from = 0; for (;;) { const to = Math.max(from, Math.min(1, S.holdAt ?? 1)); await tw(Math.max(0.05, sec * (to - from)), (k) => fn(from + (to - from) * k)); if (to >= 1) return;
+  S.heldAt = to; const h0 = performance.now(); while ((S.holdAt ?? 1) === to) await new Promise((r) => setTimeout(r, 100)); S.heldMs += performance.now() - h0; S.heldAt = -1; from = to; } }
+
+async function runPart(part, { instant = false } = {}) {
+  if (S.busy) return; S.busy = true;
+  const list = S.runs[part], i = list.length, repeat = i > 0, [c0, c1] = Mo.PART_CLOCK[part], closedIdx = part === 'afternoon' ? i % 3 : -1, cp = closedIdx >= 0 ? padAt(closedIdx) : [0, 0, 0];
+  const run = { part, i, rules: snapRules(), events: Mo.partEvents(part, R, [cp[0], cp[2]]).map((e) => ({ ...e, u: (e.min - c0) / (c1 - c0) * 10 })), clock: c0, closedIdx, pins: [] };
+  showPinsOf(part, -1); list.push(run); S.shown[part] = i; S.totalRuns++; behindN = 0;
+  if (!instant) { S.step = `${part}-run`; ui({ step: 'Thirty in the Sky', say: repeat && !S.saidFaster ? ['This part goes by faster now.'] : [], tray: [] }); if (repeat) S.saidFaster = true; showCounts(true);
+    if (Math.abs(theta - thetaOf(c0)) > 0.01) { const a = theta, b = thetaOf(c0); await tw(0.8 / (repeat ? 2 : 1), (k) => setTheta(a + (b - a) * ease(k))); } }
+  S.run = run; S.part = part; S.u = 0; S.clock = c0; S.dur = repeat ? 5 : 10; town.plane.park(); S.planeEv = null; town.herons.settle();
+  computeRoutes(); prepPart(run); smooth(instant ? 0.01 : 0.8); setTime(c0); if (instant) setTheta(thetaOf(c0)); else setTheta(thetaOf(c0));
+  S.running = true;
+  if (instant) for (let k = 1; k <= 100; k++) advance(k / 10, true);
+  else await runClock(S.dur, (k) => advance(k * 10, false));
+  S.running = false; if (part === 'afternoon') windSound(false);
+  S.busy = false; if (!instant) afterPart(run); else setTheta(thetaOf(c1));
+  return run; }
+
+// ---- the pins ---------------------------------------------------------------------------------------------------------------------------------------
+const ICON = {
+  close: '<svg viewBox="0 0 24 24" class="ico"><rect class="f" x="9.6" y="2.5" width="4.8" height="13" rx="2.4"/><circle class="f" cx="12" cy="20" r="2.6"/></svg>',
+  late: '<svg viewBox="0 0 24 24" class="ico"><rect x="1.6" y="5" width="20.8" height="14" rx="3"/><path d="M5.5 9.5h3v5h-3M11.2 10.4v.1M11.2 13.6v.1M14 9.5h3v2.5h-3v2.5h3"/></svg>',
+  noisy: '<svg viewBox="0 0 24 24" class="ico"><path d="M6 10a5.5 5.5 0 0 1 11 0c0 3.2-3.2 3.8-3.2 6.8a3 3 0 0 1-5.6 1.4"/><path d="M9.2 10a2.3 2.3 0 0 1 4.6 0c0 1.3-1.4 1.6-1.4 2.8"/><path d="M19.5 5.5c1.6 1.6 2.4 3.3 2.4 5M2.2 15.5"/></svg>',
+  depot: '<svg viewBox="0 0 24 24" class="ico"><path d="M3.5 8.5 12 4l8.5 4.5v10L12 23l-8.5-4.5z"/><path d="M3.5 8.5 12 13l8.5-4.5M12 13v10M7.7 6.2l8.5 4.6"/></svg>',
+};
+ICON.finished = ICON.depot;
+const pinY = (ev) => (ev.kind === 'close' ? 21 : ev.kind === 'late' ? 22 : ev.kind === 'depot' ? 7 : ev.fx === 'ring' ? padAt(S.run.closedIdx)[1] + 6 : ev.fx === 'school' ? 14 : 13) + 3.5;
+const sentence = plate(s, '', [0, 0, 0], 'sentence'); sentence.hide = true; let sentenceOf = null;
+function makePin(ev, run) { const p = plate(s, '', [ev.x, pinY(ev), ev.z], `pin k-${ev.kind}`); p.el.innerHTML = ICON[ev.kind]; p.ev = ev; p.part = run.part; p.el.setAttribute('role', 'button'); p.el.setAttribute('aria-label', ev.text);
+  p.el.onclick = (e) => { e.stopPropagation(); openSentence(p); }; run.pins.push(p); fan(); }
+function openSentence(p) { if (sentenceOf === p && !sentence.hide) { sentence.hide = true; sentenceOf = null; return; } sentenceOf = p; sentence.el.textContent = p.ev.text; sentence.pos.copy(p.pos); sentence.el.style.marginLeft = p.el.style.marginLeft; sentence.hide = false; }
+const visiblePins = () => PARTS.flatMap((part) => { const r = S.runs[part][S.shown[part]]; return r ? r.pins : []; });
+function showPinsOf(part, i) { for (const r of S.runs[part]) for (const p of r.pins) p.hide = r.i !== i; if (sentenceOf && sentenceOf.hide) { sentence.hide = true; sentenceOf = null; } fan(); }
+function fan() { const groups = new Map(); for (const p of visiblePins()) { const k = `${Math.round(p.ev.x / 3)},${Math.round(p.ev.z / 3)}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); }
+  for (const list of groups.values()) list.forEach((p, j) => { p.el.style.marginLeft = `${(j - (list.length - 1) / 2) * 62}px`; }); }
+function pulse(kind) { const k = kind === 'finished' ? 'depot' : kind; for (const p of visiblePins()) if (p.ev.kind === k) { p.el.classList.remove('pulse'); void p.el.offsetWidth; p.el.classList.add('pulse'); } }
+
+// ---- the four counts -------------------------------------------------------------------------------------------------------------------------------
+const KINDS = ['close', 'finished', 'late', 'noisy'];
+const dayNow = () => Mo.dayCounts(PARTS.map((p) => S.runs[p][S.runs[p].length - 1]));
+const cntEl = document.createElement('div'); cntEl.className = 'counts'; cntEl.hidden = true;
+cntEl.innerHTML = KINDS.map((k) => `<button class="cnt" data-k="${k}">${ICON[k]}<span></span></button>`).join('');
+cntEl.onclick = (e) => { const b = e.target.closest('.cnt'); if (b) pulse(b.dataset.k); };
+$('say').before(cntEl);
+function refreshCounts() { const d = dayNow(); for (const b of cntEl.querySelectorAll('.cnt')) b.querySelector('span').textContent = Mo.COUNT_LABEL[b.dataset.k](d[b.dataset.k]); }
+const showCounts = (on) => { cntEl.hidden = !on; };
+refreshCounts();
+
+// ---- the screens ----------------------------------------------------------------------------------------------------------------------------------
+const app = document.querySelector('.app');
+function showFirst() { S.step = 'morning'; showCounts(true);
+  ui({ step: 'Thirty in the Sky', say: ['Craft in the sky today: 30. Nobody can steer thirty by hand, so the autopilot flies them all by your rules.', 'Today will bring things your rules have not met yet. Start the morning and watch what the autopilot does.', 'You can open your rules at any time when nothing is flying.'],
+    tray: [btn('Start the morning', 'sun', () => runPart('morning')), btn('My rules', '', openBoard)] }); }
+function afterPart(run) { const part = run.part, next = NEXT[part], allRun = PARTS.every((p) => S.runs[p].length), toDay = part === 'evening' || (S.seenDay && S.flow !== 'again' && allRun);
+  S.step = `after-${part}`; showCounts(true);
+  const first = toDay ? btn('See the whole day', 'sun', () => { counts.moveOn++; openDay(); }) : btn(`Start the ${next}`, 'sun', () => runPart(next));
+  ui({ step: 'Thirty in the Sky', say: Mo.partEndWords(run), tray: [first, btn(`Run the ${part} again`, '', () => runPart(part)), btn('My rules', '', openBoard)] }); }
+
+// the day board, in the band
+function openDay() { S.step = 'day'; S.seenDay = true; S.flow = null; if (!S.first) S.first = dayNow(); for (const p of PARTS) { S.shown[p] = S.runs[p].length - 1; showPinsOf(p, S.shown[p]); S.page[p] = null; }
+  showCounts(false); app.classList.add('day'); renderDay(); }
+function renderDay(line = null) { const d = dayNow(), good = KINDS.every((k) => Mo.MARKS[k](d[k]) === 'g');
+  const say = line ? [line] : [good ? 'Thirty craft flew all day. Nobody steered them, and nothing went wrong, because your rules covered everything the day brought.' : 'That was the day. Each pin shows where a rule was missing, too loose or too strict. You can change your rules and run any part again.'];
+  const box = document.createElement('div'); box.className = 'dayb';
+  box.innerHTML = `<div class="dcounts">${KINDS.map((k) => { const m = Mo.MARKS[k](d[k]); return `<div class="dc">${ICON[k]}<span>${esc(Mo.COUNT_SENTENCE[k](d[k]))}</span><i class="mark ${m}">${{ g: '✓', f: '–', p: '✕' }[m]}</i></div>`; }).join('')}</div>
+    ${PARTS.map((p) => `<div class="drow" data-part="${p}"><b>${{ morning: 'Mornings', afternoon: 'Afternoons', evening: 'Evenings' }[p]}</b><button class="pg" data-d="-1" hidden>Earlier</button><div class="rbs"></div><button class="pg" data-d="1" hidden>More</button></div>`).join('')}`;
+  const row1 = document.createElement('div'); row1.className = 'brow'; row1.append(btn('Keep this day', 'sun', keepDay), btn('Run the whole day again', '', () => { S.flow = 'again'; app.classList.remove('day'); runPart('morning'); }), btn('My rules', '', openBoard));
+  const row2 = document.createElement('div'); row2.className = 'brow quiet'; for (const p of PARTS) row2.append(btn(`Run the ${p} again`, '', () => { app.classList.remove('day'); runPart(p); }));
+  ui({ step: 'The whole day', say, tray: [box, row1, row2] });
+  box.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const part = b.closest('.drow').dataset.part;
+    if (b.classList.contains('pg')) { S.page[part] = (S.page[part] ?? 0) + +b.dataset.d; fillRows(); return; }
+    const i = +b.dataset.i; S.shown[part] = i; showPinsOf(part, i); renderDay(Mo.runLine(S.runs[part][i])); };
+  fillRows(); }
+// each row shows the runs of one part; when they do not all fit, Earlier and More turn to the other whole rows of buttons
+function fillRows() { for (const row of document.querySelectorAll('.drow')) { const part = row.dataset.part, list = S.runs[part], rbs = row.querySelector('.rbs'), [pe, pm] = row.querySelectorAll('.pg');
+  const room = row.clientWidth - 112, all = Math.max(1, Math.floor((room + 8) / 112)), per = list.length <= all ? list.length : Math.max(1, Math.floor((room - 2 * 104 + 8) / 112));
+  const pages = Math.ceil(list.length / per); if (S.page[part] == null) S.page[part] = pages - 1; S.page[part] = clamp(S.page[part], 0, pages - 1); const from = S.page[part] * per;
+  rbs.innerHTML = list.slice(from, from + per).map((r) => `<button class="rb${r.i === list.length - 1 ? ' latest' : ''}${r.i === S.shown[part] ? ' on' : ''}" data-i="${r.i}" aria-pressed="${r.i === S.shown[part]}">${Mo.ordinal(r.i)}</button>`).join('');
+  pe.hidden = pm.hidden = pages <= 1; pe.disabled = S.page[part] === 0; pm.disabled = S.page[part] === pages - 1; } }
+
+// ---- the rule board -----------------------------------------------------------------------------------------------------------------------------
+const board = document.createElement('div'); board.className = 'board'; board.hidden = true; $('view').append(board);
+let saved = null;
+function openBoard() { if (S.running || S.busy) return; saved = { step: S.step, title: $('step').textContent, say: $('say').innerHTML, tray: [...$('tray').children], cnt: !cntEl.hidden, day: app.classList.contains('day') };
+  S.boardOpen = true; S.step = 'rules'; board.hidden = false; app.classList.add('boarding'); app.classList.remove('day'); showCounts(false); sentence.hide = true; renderBoard();
+  ui({ step: saved.title, say: [], tray: [btn('Back to the sky', 'sun', closeBoard)] }); }
+function closeBoard() { S.boardOpen = false; board.hidden = true; app.classList.remove('boarding'); S.step = saved.step; setStep(saved.title); $('say').innerHTML = saved.say; $('tray').replaceChildren(...saved.tray); showCounts(saved.cnt);
+  if (saved.day) { app.classList.add('day'); renderDay(); } }
+const cardBtn = (card, i, words, on, dis = false) => `<button class="cb${on ? ' on' : ''}" data-card="${card}" data-i="${i}" aria-pressed="${on}"${dis ? ' disabled' : ''}>${esc(words)}</button>`;
+const choiceCard = (card) => `<section class="rc"><h3>${esc(Mo.CARDS[card].title)}</h3><div class="ch">${Mo.CARDS[card].choices.map(([v, w], i) => cardBtn(card, i, w, R[card] === v)).join('')}</div></section>`;
+function surpriseCard(card) { const part = Mo.CARDS[card].part, r = S.runs[part][S.runs[part].length - 1], last = r ? Mo.lastTime(r.events.filter((e) => e.card === card)) : '';
+  return `<section class="rc"><h3>${esc(Mo.CARDS[card].title)}</h3>${last ? `<p class="last">${esc(last)}</p>` : ''}<div class="ch">${Mo.CARDS[card].choices.map(([v, w], i) => cardBtn(card, i, w, R[card] === v, v === 'none' && R[card] !== 'none')).join('')}</div></section>`; }
+function zonesCard() { const locked = Mo.lockedAreas(S.pads);
+  const rows = ['school', 'lake', 'planes'].map((a) => `<div class="zrow"><button class="cb${R.zones[a] ? ' on' : ''}" data-zone="${a}" aria-pressed="${R.zones[a]}"${locked[a] ? ' disabled' : ''}><span class="tg"></span>${esc(Mo.ZONE_NAMES[a])}</button>${locked[a] ? `<span class="why">A pad is here, so drones must fly here.</span><button class="btn" data-move="${a}">Move the pad</button>` : ''}</div>`).join('');
+  const extra = R.extra >= 6 ? `<div class="zrow"><span class="why">Extra no-fly squares: ${R.extra}</span><button class="btn" data-takeaway="1">Take them away</button></div>` : '';
+  return `<section class="rc"><h3>No-fly zones</h3>${rows}${extra}</section>`; }
+function renderBoard() { board.innerHTML = `<div class="col"><h2>Rules you made before</h2>${zonesCard()}<div class="pair">${choiceCard('gap')}${choiceCard('heights')}</div>${choiceCard('way')}</div><div class="col"><h2>Rules for surprises</h2>${Mo.SURPRISE.map(surpriseCard).join('')}</div>`; }
+board.onclick = (e) => { const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.dataset.zone) { R.zones[b.dataset.zone] = !R.zones[b.dataset.zone]; counts.decisions++; updateGlass(); renderBoard(); return; }
+  if (b.dataset.move) { movePad(b.dataset.move); return; }
+  if (b.dataset.takeaway) { R.extra = 0; counts.decisions++; updateGlass(); renderBoard(); return; }
+  const card = b.dataset.card, [v] = Mo.CARDS[card].choices[+b.dataset.i]; setRule(card, v); };
+function setRule(card, v) { if (Mo.SURPRISE.includes(card) && v === 'none' && R[card] !== 'none') return false; R[card] = v; counts.decisions++; if (!board.hidden) renderBoard(); return true; }
+// "Move the pad": the board closes, the pad is seen to fly to its new site, the switch turns on, and the board opens again
+async function movePad(area) { const site = Mo.lockedAreas(S.pads)[area], idx = S.pads.indexOf(site), to = Mo.moveTarget(area, S.pads); if (!to) return; counts.decisions++;
+  board.hidden = true; S.boardOpen = false; setTray([]); const g = town.pads[idx].group, a = SITES[site - 1].at, b = SITES[to - 1].at;
+  S.pads[idx] = to; town.pads[idx].n = to; town.pads[idx].site = SITES[to - 1]; computeRoutes(); smooth(2.5);
+  await tw(2.5, (k) => { const e = ease(k); g.position.set(a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e + Math.sin(Math.PI * k) * 14, a[2] + (b[2] - a[2]) * e); });
+  R.zones[area] = true; updateGlass(); chime(); S.boardOpen = true; board.hidden = false; renderBoard(); setTray([btn('Back to the sky', 'sun', closeBoard)]); }
+const setTray = (els) => $('tray').replaceChildren(...els);
+
+// ---- the end ----------------------------------------------------------------------------------------------------------------------------------------
+function keepDay() { counts.moveOn++; let o = {}; try { const t = localStorage.getItem('skyroutes.v1'); const v = t ? JSON.parse(t) : null; if (v && typeof v === 'object') o = v; } catch (e) { o = {}; }
+  o.fleet = Mo.fleetField(R, S.pads, S.totalRuns, S.first || dayNow(), dayNow()); try { localStorage.setItem('skyroutes.v1', JSON.stringify(o)); } catch (e) { /* the level still plays */ }
+  S.step = 'end'; app.classList.remove('day'); showCounts(false); sentence.hide = true; for (const p of PARTS) showPinsOf(p, -1);
+  const framed = window.parent !== window, next = QS.get('next'); try { if (framed) window.parent.postMessage({ skyRoutes: 'end', part: '5-thirty-in-the-sky' }, '*'); } catch (e) { /* played by itself */ }
+  const last = framed && next ? btn(next, 'sun', () => { counts.moveOn++; window.parent.postMessage({ skyRoutes: 'next', part: '5-thirty-in-the-sky' }, '*'); }) : btn('Play again', 'sun', () => { counts.moveOn++; location.href = location.pathname; });
+  ui({ step: 'Your sky', say: ['You are not flying any of them. You wrote the rules, you watched, and you added a rule when one was missing. That is your job, and the autopilot cannot do it.'], tray: [last] });
+  S.part = 'end'; S.run = null; for (const c of C) { c.cr.group.scale.setScalar(1); c.shadow.visible = false; } smooth(1.5);
+  const l = districtLook({ time: 19, view: 'street' }); lookT = 19; applyLook(s, l, { centre: [-3, -3], half: 110 }); town.setNight(l.night); town.setClock(19, 0);
+  if (!family) family = familyGroup(group(s.g, -58.5, 9, -30.2), 2.1);
+  glide({ eye: [-66, 12.5, -36], at: [12, 14, -18], fov: 50 }, 2.5); chime(); }
+function clickCraft(c) { const t = c.cr.tag(`${c.kind === 'taxi' ? 'Sky taxi' : 'Drone'} ${c.k}. The autopilot is flying it by your rules.`); setTimeout(() => { if (t && t.el.isConnected && t.el.textContent.startsWith(c.kind === 'taxi' ? 'Sky taxi' : 'Drone')) c.cr.tag(null); }, 3000); }
+
+// ---- every picture ---------------------------------------------------------------------------------------------------------------------------------
+s.tick = (t) => { town.tick(t); for (const c of C) c.cr.tick(t);
+  if (S.step === 'end') { const now = performance.now(), dt = Math.min(0.2, (now - (S.endLast || now)) / 1000) * SPEED; S.endLast = now; for (const c of C) if (c.kind !== 'em') c.tau += dt; }
+  const run = S.run, part = S.part, u = S.u, r = run && run.rules;
+  // market day
+  const market = part === 'morning' && u >= 5; pile.visible = market; marketSign.hide = !market;
+  // the strong wind
+  const windy = part === 'afternoon' && S.running && u < 2.5, lean = part === 'afternoon' && S.running ? win(u, 0, 2.5, 0.4) : 0;
+  streaks.hidden = !windy; windSign.hidden = !windy; for (const tr of trees) tr.rotation.z = -0.16 * lean * (1 + 0.15 * Math.sin(t * 6 + tr.position.x));
+  if (sock) { if (lean > 0) { sock.rotation.y = Math.PI / 2; sock.rotation.x = -0.05; sock.rotation.z = Math.sin(t * 11) * 0.1; } else { sock.rotation.y = sockY; sock.rotation.x = 0; } }
+  if (windy && !streaks.dataset.set) { streaks.dataset.set = 1; const a = new THREE.Vector3(-3, 20, -3).project(cam), b = new THREE.Vector3(30, 20, -3).project(cam); streaks.style.transform = `rotate(${Math.atan2(-(b.y - a.y) * $('view').clientHeight, (b.x - a.x) * $('view').clientWidth)}rad)`; }
+  if (!windy) delete streaks.dataset.set;
+  // the closed pad
+  const closed = part === 'afternoon' && run && u >= 5 && u < 7.5; repair.visible = closed; repairSign.hide = !closed;
+  for (const [n, p] of town.pads.entries()) p.setLights(!(closed && n === run.closedIdx));
+  if (closed) { const p = padAt(run.closedIdx); repair.position.set(p[0], p[1], p[2]); repairSign.pos.set(p[0], p[1] + 6, p[2]); }
+  const next = part === 'afternoon' && run && r.pad === 'next' && u >= 5 && u < 7.5; walkerPad.group.visible = next;
+  if (next) { const a = run.nearPad, b = padAt(run.closedIdx), k = clamp((u - 5) / 2.5), x = a[0] + (b[0] - a[0]) * k, z = a[2] + (b[2] - a[2]) * k; walkerPad.set(x + 3, Math.max(groundAt(x + 3, z), Math.min(a[1], b[1])), z, Math.atan2(b[0] - a[0], b[2] - a[2])); }
+  // Drone 17's broken sensor
+  const broken = part === 'evening' && run; sensorLight.visible = broken && Math.sin(t * 13) > -0.2; sensorSign.hide = !broken; if (broken) sensorSign.pos.set(d17.cr.x, d17.cr.y + 9, d17.cr.z);
+  const help = broken && r.sensor === 'land'; walker17.group.visible = help;
+  if (help) { const L = d17.landSpot, k = clamp((u - 0.6) / 1.9); walker17.set(L[0] + 9 - 6.5 * k, L[1], L[2] + 1, -Math.PI / 2); }
+  // the plane on its way in, and the cleared path of the emergency drone
+  if (S.planeEv && S.running && u >= S.planeEv.u0) { const k = clamp((u - S.planeEv.u0) / (S.planeEv.tE - S.planeEv.u0)); town.plane.craft.set(-20 + 56 * k, 22 - 5 * k, 15, Math.PI / 2); }
+  const bandOn = part === 'evening' && r && r.way === 'wide' && S.clock >= 1049 && e29Frac(S.clock, 'wide') < 1; band.visible = bandOn;
+  if (bandOn) { const p = d29.shown || e29Pos(), q = [36, 22, 27], from = [p[0], 22, p[2]], len = Math.max(0.1, Math.hypot(q[0] - from[0], q[2] - from[2])); band.position.set((from[0] + q[0]) / 2, 22, (from[2] + q[2]) / 2); band.rotation.y = Math.atan2(q[0] - from[0], q[2] - from[2]); band.scale.set(9, 1, len); }
+  layout(); };
+
+// ---- counting for the lessons -----------------------------------------------------------------------------------------------------------------------
+let waitFrom = null, held0 = 0, seenControl = false;
+setInterval(() => { const can = !!document.querySelector('#tray button:not(:disabled), .board:not([hidden]) button:not(:disabled)');
+  if (can) { if (!seenControl) { seenControl = true; counts.firstAction = Math.round(performance.now() / 100) / 10; }
+    if (waitFrom !== null) { const w = (performance.now() - waitFrom - (S.heldMs - held0)) / 1000 * SPEED; counts.longestWait = Math.max(counts.longestWait, Math.round(w * 10) / 10); waitFrom = null; } }
+  else if (seenControl && waitFrom === null) { waitFrom = performance.now(); held0 = S.heldMs; } }, 100);
+
+// ---- for the play script -------------------------------------------------------------------------------------------------------------------------------
+window.sky = { S, R, counts, get step() { return S.step; }, record: () => { try { return localStorage.getItem('skyroutes.v1'); } catch (e) { return null; } },
+  rule(card, choice) { if (card === 'zones') { for (const [a, v] of Object.entries(choice)) if (!Mo.lockedAreas(S.pads)[a] && R.zones[a] !== v) { R.zones[a] = v; counts.decisions++; } updateGlass(); if (!board.hidden) renderBoard(); return true; }
+    const c = Mo.CARDS[card].choices.find(([v, w]) => v === choice || w === choice); return c ? setRule(card, c[0]) : false; },
+  pinSpot(n) { const p = visiblePins().filter((q) => !q.hide)[n]; if (!p) return null; const r = p.el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; },
+  day: () => dayNow(), runs: S.runs, pins: () => visiblePins().length,
+  // for check.mjs only: runs a part at once, with no animation, and returns what it brought
+  run: async (part) => { const r = await runPart(part, { instant: true }); return r && r.events.map((e) => ({ min: e.min, kind: e.kind, fx: e.fx, card: e.card, text: e.text })); } };
+
+// ---- the start ----------------------------------------------------------------------------------------------------------------------------------------
+computeRoutes(); for (const c of C) { if (c.kind !== 'em') { const [A, Bp] = [c.A, c.B]; c.hd = Math.atan2(A[0] - Bp[0], A[2] - Bp[2]); } }
+setScene(s); start(); layout();
+const AT = QS.get('at');
+if (['afternoon', 'evening', 'day'].includes(AT)) {
+  await runPart('morning', { instant: true }); if (AT !== 'afternoon') await runPart('afternoon', { instant: true }); if (AT === 'day') await runPart('evening', { instant: true });
+  if (AT === 'day') openDay(); else afterPart(S.runs[AT === 'afternoon' ? 'morning' : 'afternoon'].at(-1));
+} else showFirst();

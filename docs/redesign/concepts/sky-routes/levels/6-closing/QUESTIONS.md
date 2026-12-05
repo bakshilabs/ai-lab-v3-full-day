@@ -26,7 +26,13 @@ Each point is a gap in the brief or in what the brief relies on. For each one, t
 
 12. **When the message "end" is sent.** The brief says the level sends `{ skyRoutes: 'end' }` when its last screen shows. The last screen is the hill, but it is only finished when the drone has gone, so the message is sent (and `done` written) when the drone has gone, or at once if the child presses the last button before that.
 
-13. **The size of the rule book.** The page is 720 pixels wide at 1280. It sits just under the pills at the top. When it is taller than the picture, its lines grow smaller, never below 14 pixels, and then its spacing tightens; if it still does not fit under the pills, it is centred in the picture and covers the pills for as long as it is open. While the book is open, Florence's speech box in the band is widened so that the class question fits on two lines and leaves the picture as tall as it can be.
+13. **The size of the rule book.** The page is 720 pixels wide at 1280. It sits just under the pills at the top. When it is taller than the picture, its lines grow smaller, never below 14 pixels, and then its spacing tightens; if it still does not fit under the pills, it is centred in the picture and covers the pills for as long as it is open. While the book is open, Florence's speech box in the band is widened up to the "Next" button, so that her words take one line and the class question two, and the picture stays as tall as it can be. With this the book fits under the pills at all three sizes (at 1280 by 680 it first covered them), so the centring is never used at those sizes.
+
+16. **The line of the first flight is hidden on the last screen.** The line is drawn for the high view, 0.45 units thick. From the Hill Top green it passed right in front of the brief's camera as a thick yellow bar across a third of the picture. The brief does not mention the line on the last screen, so it is hidden there.
+
+17. **"1 drones' length".** The brief's sentence for the gap is "Drones keep a gap of {1, 5 or 20} drones' length." With a gap of 1 it reads "Drones keep a gap of 1 drones' length." The level uses the brief's words exactly; the director may want "1 drone's length" for that value.
+
+18. **A check inside a frame.** `play.mjs --frame` opens the last screen inside a frame with `?next=`, clicks the drone, and prints the buttons and the messages that reach the page around it.
 
 14. **No try-again path.** DIRECTION.md asks every `play.mjs` for `--again`. The closing has nothing to try again (the cards cannot be moved once placed, as the brief has no way to move them), so `play.mjs` has `--compare` in its place, which takes the same screens with the two check records.
 

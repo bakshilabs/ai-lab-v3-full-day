@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky Routes: Thirty in the Sky</title>
+<!-- Step 5 of Sky Routes, built from levels/5-thirty-in-the-sky/BRIEF.md on the shared town and the level kit. Every word on the page is a placeholder.
+     index.html?speed=4 plays everything faster, and ?at=afternoon, evening or day (with rush=, wind=, pad=, sensor=) opens a later step, for checking only. -->
+<link rel="stylesheet" href="../../../../ui/tokens.css">
+<link rel="stylesheet" href="../../../level-kit/kit.css">
+<style>
+  /* the four counts, live in the band above Florence's words */
+  /* the band of this level is kept low, so that the town keeps as much of the picture as it can: Florence's words take the width the buttons leave */
+  .say { flex: 1 1 520px; max-width: none; font-size: 19px; padding: 9px 18px 10px; }
+  .tray { flex: 0 1 auto; }
+  .band { min-height: 0; padding-top: 10px; padding-bottom: 10px; }
+  .counts { flex: 1 1 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .counts[hidden] { display: none; }
+  .cnt { display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 4px 10px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ui-ink); font: 700 17px/1.15 var(--ui-body); text-align: left; cursor: pointer; }
+  .cnt:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ui-ink); }
+  .cnt svg, .dc svg { flex: none; width: 28px; height: 28px; }
+  .ico { fill: none; stroke: var(--ui-ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; } .ico .f { fill: var(--ui-ink); stroke: none; }
+
+  /* the pins where something went wrong: yellow, with a picture of what kind of thing it was */
+  .plate.pin { pointer-events: auto; cursor: pointer; display: grid; place-items: center; width: 56px; height: 56px; padding: 0; margin-top: -12px; border-radius: 50%; background: var(--ui-sun); box-shadow: 0 4px 0 var(--ui-ink); }
+  .plate.pin::after { content: ''; position: absolute; left: 50%; bottom: -15px; transform: translateX(-50%); border: 8px solid transparent; border-top: 10px solid var(--ui-ink); }
+  .plate.pin svg { width: 32px; height: 32px; }
+  .plate.pin.pulse { animation: pinPulse .45s ease-in-out 6 alternate; } @keyframes pinPulse { to { transform: translate(-50%, -100%) scale(1.28); } }
+  .plate.sentence { max-width: 340px; width: max-content; white-space: normal; margin-top: -78px; padding: 8px 12px 9px; background: #fff; font: 700 17px/1.3 var(--ui-body); z-index: 3; }
+  .plate.note { font-size: 17px; }
+
+  /* the wind: pale streaks across the picture and a sign at the top */
+  .streaks { position: absolute; inset: -30%; z-index: 1; pointer-events: none; }
+  .streaks[hidden] { display: none; }
+  .streaks i { position: absolute; height: 3px; width: 160px; border-radius: 3px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.85), rgba(255,255,255,0)); animation: blow 1.1s linear infinite; }
+  @keyframes blow { from { transform: translateX(-260px); } to { transform: translateX(1900px); } }
+  .windsign { position: absolute; left: 50%; top: 76px; transform: translateX(-50%); z-index: 3; padding: 7px 18px 8px; background: var(--ui-paper); border: 3px solid var(--ui-ink); border-radius: 12px; box-shadow: var(--ui-shadow-rest); font: 800 20px/1.1 var(--ui-display); white-space: nowrap; }
+  .windsign[hidden] { display: none; }
+
+  /* the rule board: a paper board over the picture, two columns, one for each group of rules */
+  .board { position: absolute; left: 16px; right: 16px; top: 72px; bottom: 8px; z-index: 5; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; padding: 10px 12px; background: var(--ui-paper); border: 3px solid var(--ui-ink); border-radius: 18px; box-shadow: var(--ui-shadow-rest); }
+  .board[hidden] { display: none; }
+  .board .col { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+  .board h2 { margin: 0; font: 800 18px/1.15 var(--ui-display); }
+  .rc { padding: 5px 9px 7px; background: #fff; border: 2px solid var(--ui-ink); border-radius: 12px; }
+  .rc h3 { margin: 0 0 4px; font: 800 17px/1.15 var(--ui-display); }
+  .rc .last { margin: -2px 0 4px; font: 600 15px/1.2 var(--ui-body); color: var(--ui-ink-soft); }
+  .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+  .ch { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+  .cb { position: relative; min-height: 56px; padding: 4px 8px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ui-ink); font: 700 15px/1.15 var(--ui-body); cursor: pointer; }
+  .cb.on { border-width: 6px; padding: 1px 22px 1px 5px; background: #fff3c9; box-shadow: none; }
+  .cb.on::after { content: ''; position: absolute; right: 3px; top: 50%; width: 9px; height: 16px; margin-top: -11px; border: solid var(--ui-ink); border-width: 0 4px 4px 0; transform: rotate(45deg); }
+  .cb:disabled { cursor: default; color: var(--ui-ink-soft); border-style: dashed; box-shadow: none; background: var(--ui-paper-dim); }
+  .cb.on:disabled { color: var(--ui-ink); border-style: solid; background: #fff3c9; }
+  .zrow { display: flex; align-items: center; gap: 8px; } .zrow + .zrow { margin-top: 5px; }
+  .zrow .cb { flex: none; width: 236px; display: flex; align-items: center; gap: 8px; text-align: left; }
+  .zrow .cb.on { padding: 1px 22px 1px 5px; }
+  .zrow span.why { flex: 1 1 auto; font: 600 15px/1.2 var(--ui-body); }
+  .zrow .btn { flex: none; min-height: 56px; padding: 6px 14px; font-size: 17px; }
+  .tg { flex: none; position: relative; width: 40px; height: 22px; border: 2px solid var(--ui-ink); border-radius: 12px; background: var(--ui-paper-dim); }
+  .tg::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 2px solid var(--ui-ink); box-sizing: content-box; margin: -2px 0 0 -2px; }
+  .on .tg { background: #e5484d; } .on .tg::after { left: 20px; }
+  .boarding .say { display: none; }
+  .boarding .band { min-height: 0; padding-top: 8px; padding-bottom: 10px; } .boarding .flo { width: 76px; height: 100px; } .boarding .band { grid-template-columns: 76px minmax(0, 1fr); }
+
+  /* the day board in the band: the four counts with their pictures, sentences and marks, then the rows of runs */
+  .app.day .say { flex: 0 1 330px; }
+  .app.day .tray { flex: 1 1 520px; justify-content: flex-start; }
+  .dayb { flex: 1 1 100%; display: flex; flex-direction: column; gap: 6px; }
+  .dcounts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 12px; }
+  .dc { display: flex; align-items: center; gap: 8px; padding: 3px 8px; background: #fff; border: 2px solid var(--ui-ink); border-radius: 10px; font: 600 16px/1.2 var(--ui-body); }
+  .dc span { flex: 1 1 auto; }
+  .dc .mark { flex: none; width: 26px; height: 26px; font-size: 16px; }
+  .drow { display: flex; align-items: center; gap: 8px; }
+  .drow > b { flex: none; width: 104px; font: 800 17px/1.1 var(--ui-display); }
+  .drow .rbs { flex: 1 1 auto; display: flex; gap: 8px; overflow: hidden; }
+  .rb { flex: none; min-width: 104px; min-height: 56px; padding: 4px 12px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ui-ink); font: 700 17px/1 var(--ui-body); cursor: pointer; }
+  .rb.latest { outline: 4px solid var(--ui-ink); outline-offset: 2px; }
+  .rb.on { background: var(--ui-sun); }
+  .pg { flex: none; min-height: 56px; padding: 4px 12px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ui-ink); font: 700 16px/1 var(--ui-body); cursor: pointer; }
+  .pg[hidden] { display: none; }
+  .brow { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 8px 10px; }
+  .brow .btn { font-size: 18px; padding: 8px 16px; }
+  .brow.quiet .btn { font-size: 17px; padding: 6px 14px; box-shadow: 0 3px 0 var(--ui-ink); }
+  @media (max-width: 1100px) { .app.day .say { flex: 0 1 270px; font-size: 18px; } .dc { font-size: 15px; } }
+  @media (max-height: 700px) { .app.day .say { font-size: 18px; } .app.day .band { padding-top: 8px; padding-bottom: 8px; } .dayb { gap: 4px; } }
+</style>
+</head>
+<body>
+<script type="module" src="level.js"></script>
+</body>
+</html>

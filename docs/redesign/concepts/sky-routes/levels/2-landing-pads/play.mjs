@@ -1,0 +1,63 @@
+// Plays Landing Pads from start to finish on the sample path of BRIEF.md and saves a picture of every step in pictures/play/.
+// The pads are moved with real mouse presses, moves and releases, as a child would drag them.
+//   node play.mjs                    the sample path (sites 1, 5 and 8, then 1, 6 and 3), pictures in pictures/play/
+//   node play.mjs --again            the same with one more try (site 7 in place of site 6) and "Second try" shown again, pictures in pictures/play-again/
+//   node play.mjs --sites 247        a second check: the pads go to these three sites, the parcels are sent once, and the result rows are printed (pictures/sites-247/)
+//   --size 1024x768 or --size 1280x680 changes the size of the pictures, --speed 2 plays the animations faster
+//   node play.mjs --at "name::at=result&pads=158::5000" ...   single pictures of later steps, saved in pictures/check/, each with a check of the fit
+// It serves docs/redesign on port 8823 and uses the pre-installed Playwright Chromium with software WebGL. It prints one line for each picture and every page error,
+// and at the end the four counts and the record skyroutes.v1.
+import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
+const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' };
+const PORT = 8823;
+const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
+await new Promise((r) => srv.once('listening', r));
+const args = process.argv.slice(2), opt = (name, d) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : d; }, speed = +opt('--speed', 1), single = args.includes('--at'), again = args.includes('--again'), sitesArg = opt('--sites', ''), [W, H] = opt('--size', '1280x720').split('x').map(Number);
+const out = sitesArg ? `pictures/sites-${sitesArg}` : again ? 'pictures/play-again' : 'pictures/play';
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const URL = `http://localhost:${PORT}/concepts/sky-routes/levels/2-landing-pads/index.html`; let errors = 0, n = 0;
+const open = async (query) => { const p = await browser.newPage({ viewport: { width: W, height: H } }); p.setDefaultTimeout(300000); p.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); }); p.on('console', (m) => { if (m.type() === 'error') console.log('CONSOLE', m.text()); });
+  await p.addInitScript(() => { try { localStorage.setItem('skyroutes.v1', JSON.stringify({ colour: 'orange' })); } catch (e) { /* no record */ } }); await p.goto(`${URL}?fx=on&${query}`); await p.waitForFunction(() => window.sky && window.sky.step, null, { timeout: 300000 }); return p; };
+// what is cut or too small: any text under 14 px, anything in the band or a sign that leaves the window, and any button of the list of tries that is cut
+const fitCheck = (p) => p.evaluate(() => { const bad = [], vw = innerWidth, vh = innerHeight;
+  for (const el of document.querySelectorAll('.band *, .plate, .top *')) { const r = el.getBoundingClientRect(), cs = getComputedStyle(el); if (!r.width || cs.display === 'none' || el.closest('.plate[style*="display: none"]')) continue;
+    const own = [...el.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim()); if (own && parseFloat(cs.fontSize) < 14) bad.push(`small ${cs.fontSize}: ${el.textContent.trim().slice(0, 40)}`);
+    if (own && (r.right > vw + 1 || r.bottom > vh + 1 || r.left < -1)) bad.push(`outside: ${el.textContent.trim().slice(0, 40)}`);
+    if (own && el.scrollWidth > el.clientWidth + 2 && cs.overflow !== 'visible' && !el.classList.contains('chips')) bad.push(`cut: ${el.textContent.trim().slice(0, 40)}`); }
+  const box = document.querySelector('.chips'); if (box) { const c = box.getBoundingClientRect(); for (const q of box.querySelectorAll('.trybtn')) { const t = q.getBoundingClientRect(); if (t.bottom > c.top + 1 && t.top < c.bottom - 1 && (t.top < c.top - 3 || t.bottom > c.bottom + 1 || t.right > c.right + 1)) bad.push(`try button cut: ${q.textContent}`); } }
+  const v = document.getElementById('view').getBoundingClientRect(); return { view: `${Math.round(v.width)}x${Math.round(v.height)}`, bad }; });
+const save = async (p, dir, name) => { fs.mkdirSync(path.join(here, dir), { recursive: true }); const file = path.join(here, dir, `${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 84, timeout: 240000 }); console.log(`${dir}/${name}.jpg`, fs.statSync(file).size, 'bytes', await p.evaluate(() => window.sky.step)); };
+
+if (single) { for (const a of args.slice(args.indexOf('--at') + 1).filter((q) => q.includes('::'))) { const [name, query, ms = 5000] = a.split('::'); const p = await open(query); await p.waitForTimeout(+ms); await save(p, 'pictures/check', name); if (args.includes('--where')) console.log('   where', JSON.stringify(await p.evaluate(() => window.sky.where && window.sky.where()))); const f = await fitCheck(p); console.log('   fit', f.view, f.bad.length ? f.bad.join(' | ') : 'nothing cut or small'); await p.close(); } }
+else {
+  const p = await open(`speed=${speed}`), shot = async (name, ms = 1200) => { await p.waitForTimeout(ms); await save(p, out, `${String(++n).padStart(2, '0')}-${name}`); };
+  const spot = (name) => p.evaluate((q) => window.sky.spot(q), name), step = (name) => p.waitForFunction((s) => window.sky.step === s, name);
+  const press = (words) => p.click(`button:text-is("${words}")`);
+  // a real drag: press on the pad, move in small steps, and let go over the site. `hold` takes a picture while the pad is still held
+  const drag = async (from, to, hold) => { const [x0, y0] = await spot(from), [x1, y1] = await spot(to); await p.mouse.move(x0, y0); await p.mouse.down(); await p.mouse.move(x0 + 4, y0 - 4, { steps: 2 });
+    await p.mouse.move(x1, y1, { steps: 14 }); if (hold) await shot(hold, 600); await p.mouse.up(); await p.waitForTimeout(400); };
+  const send = async (site) => { const [x, y] = await spot(site); await p.mouse.click(x, y); };
+  const rows = async (label) => { const r = await p.evaluate(() => [...document.querySelectorAll('.rrow')].map((q) => `${q.querySelector('b').textContent}: ${q.querySelector('p').textContent} [${q.querySelector('.mark').getAttribute('aria-label')}]`)); console.log(`   ${label}`); for (const q of r) console.log(`     ${q}`); return r; };
+  const signs = () => p.evaluate(() => [...document.querySelectorAll('.plate.nb')].map((q) => q.textContent).join('; '));
+  await shot('opening', 4000);
+  if (sitesArg) {   // the second check: other sites, one sending, and the rows printed
+    const [a, b, c] = sitesArg.split('').map((d) => `site${d}`); await drag('tray0', a); await drag('tray1', b); await drag('tray2', c); console.log('   signs:', await signs()); await shot('placed', 800);
+    for (const q of [a, b, c]) { await send(q); await p.waitForTimeout(700); } await shot('sending', 1500); await step('result'); await shot('result', 1500); await rows(`result for sites ${sitesArg}`);
+  } else {
+    await drag('tray0', 'site1'); console.log('   signs:', await signs()); await drag('tray1', 'site5', 'second-pad-held'); await drag('tray2', 'site8'); console.log('   signs:', await signs()); await shot('three-placed', 800);
+    await send('site1'); await shot('sent-hill-top', 3000); await send('site5'); await shot('sent-lake-jetty', 3000); await send('site8'); await shot('sent-old-town-lane', 3000);
+    await step('result'); await shot('result-first-try', 1500); await rows('first try');
+    await press('Move the pads and try again'); await step('send'); await drag('site5', 'site6'); await drag('site8', 'site3'); console.log('   signs:', await signs()); await shot('pads-moved', 800);
+    const t0 = Date.now(); await send('site1'); await p.waitForTimeout(500); await send('site6'); await p.waitForTimeout(500); await send('site3'); await shot('sent-all-three-again', 1000);
+    await step('result'); console.log('   the second sending took', Date.now() - t0, 'ms on this machine, with one stop for a picture'); await shot('result-second-try', 1500); await rows('second try');
+    if (again) {
+      await press('Move the pads and try again'); await step('send'); await drag('site6', 'site7'); await shot('again-market-hall', 800);
+      await send('site1'); await p.waitForTimeout(400); await send('site7'); await p.waitForTimeout(400); await send('site3'); await step('result'); await shot('again-result-third-try', 1500); await rows('third try');
+      await press('Second try'); await shot('again-second-try-shown', 2000); await rows('second try shown again');
+    }
+    await press('Keep these pads'); await step('built'); await shot('built-start', 1500); await shot('built-end', 8000);
+  }
+  console.log('counts', JSON.stringify(await p.evaluate(() => window.sky.counts)));
+  console.log('record skyroutes.v1:', await p.evaluate(() => window.sky.record())); const f = await fitCheck(p); console.log('   fit at the end', f.view, f.bad.length ? f.bad.join(' | ') : 'nothing cut or small'); await p.close(); }
+console.log(errors ? `${errors} page errors` : 'no page errors'); await browser.close(); srv.close(); process.exit(errors ? 1 : 0);
