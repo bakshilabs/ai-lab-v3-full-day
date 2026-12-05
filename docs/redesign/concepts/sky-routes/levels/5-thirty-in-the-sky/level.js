@@ -232,7 +232,7 @@ function camBlend(th) { const B = S.camFrom; if (!B) return th; const k = (perfo
 
 // A part runs as a share k from 0 to 1. Only the recording script uses S.holdAt: the part stops there until the script lets it go on, so that a picture can be taken.
 async function runClock(sec, fn) { let from = 0; for (;;) { const to = Math.max(from, Math.min(1, S.holdAt ?? 1)), d = Math.max(0.05, sec * (to - from)), due = performance.now() + d * 1000 / SPEED; await tw(d, (k) => fn(from + (to - from) * k)); if (to >= 1) return;
-  S.heldAt = to; const h0 = Math.min(performance.now(), due);   // a hold counts from the moment the clock reached it, not from the slow recording machine's next picture while ((S.holdAt ?? 1) === to) await new Promise((r) => setTimeout(r, 100)); S.heldMs += performance.now() - h0; S.heldAt = -1; from = to; } }
+  S.heldAt = to; const h0 = Math.min(performance.now(), due);   /* a hold counts from the moment the clock reached it, not from the slow recording machine's next picture */ while ((S.holdAt ?? 1) === to) await new Promise((r) => setTimeout(r, 100)); S.heldMs += performance.now() - h0; S.heldAt = -1; from = to; } }
 
 async function runPart(part, { instant = false } = {}) {
   if (S.busy) return; S.busy = true;

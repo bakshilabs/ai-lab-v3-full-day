@@ -40,9 +40,10 @@ export function dust(parent, x, y, z, r = 3) { const m = new THREE.Mesh(new THRE
   return tw(0.7, (k) => { const e = 1 - (1 - k) * (1 - k), s = 0.6 + r * e; m.scale.set(s, s, s); m.material.opacity = 0.8 * (1 - k); if (k >= 1) { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); } }); }
 
 // ---- the moments of wonder ---------------------------------------------------------------------------------------------------------------
-// (1) a wisp of cloud the camera rises through on its way to the Depot roof: soft white blocks that do not hide what is behind them for long
-export function wisp(parent, x, y, z) { const g = group(parent, x, y, z), mat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.32, depthWrite: false });
-  for (const [dx, dy, dz, w, h, d] of [[0, 0, 0, 12, 2.2, 8], [-4, 0.9, 2, 7, 1.8, 6], [4.5, -0.6, -1.5, 8, 1.6, 6], [1, 1.4, -2.5, 6, 1.4, 5], [-2, -1.1, -3, 9, 1.2, 4]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(dx, dy, dz); m.renderOrder = 3; g.add(m); }
+// (1) a cloud the camera rises through on its way to the Depot roof: heaped white blocks, white inside as well as outside
+export function wisp(parent, x, y, z) { const g = group(parent, x, y, z), mat = new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#e8eef6', transparent: true, opacity: 0.86, depthWrite: false, side: THREE.DoubleSide });
+  // a heaped cloud of blocks about 22 wide, 7 high and 16 deep round the place the camera passes through; a veil in level.js whitens the picture inside it
+  for (const [dx, dy, dz, w, h, d] of [[0, 0, 0, 14, 4, 10], [-6, 1.2, 2, 9, 4.5, 8], [6, -0.6, -1.5, 10, 3.6, 9], [1, 2.6, -2.5, 8, 3.4, 7], [-3, -1.8, -4, 11, 2.6, 6], [3, 1.4, 4, 9, 3, 6], [-8.5, -0.5, -3, 6, 2.6, 6], [8.5, 1, 3, 6, 3, 5], [0, 3.8, 1, 6, 2, 5]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(dx, dy, dz); m.renderOrder = 3; g.add(m); }
   return g; }
 // (2) a ribbon of light in the fleet's colour that runs once round the circle of the drones about the Sky Tower and fades
 export function ribbon(parent, cx, y, cz, r, hex) { const curve = new THREE.EllipseCurve(cx, cz, r, r, 0, Math.PI * 2), pts = curve.getPoints(160).map((p) => new THREE.Vector3(p.x, y, p.y));

@@ -60,7 +60,8 @@ const sky = window.sky = {
   record: () => { try { return store ? store.getItem('skyroutes.v1') : null; } catch (e) { return null; } },
   run: () => (S.shown >= 0 && S.tries[S.shown] ? S.tries[S.shown].result : S.run ? S.run.result() : null),
   craftSpot: (name) => spotOf(name),
-  get feel() { return FEEL; },   // the moments of the feel effects, for the play script's pictures
+  get feel() { return FEEL; },
+  get zipping() { return crafts.filter((k) => (k.zip || 0) > 0.6 && (k.peak || 0) > 0).length; }, get diving() { return !!S.dive; },   // the moments of the feel effects, for the play script's pictures
   // the place on the screen of a point beside the emergency line: f is how far along it is, side how far to its north side (for the play script's drags)
   spotAt: (f, side) => { const p = MD.at(f, side); return project(p[0], 17.2, p[1], canvas.getBoundingClientRect()); },
 };

@@ -3,7 +3,7 @@
 // first picture of `arrive` by construction. The town stands in the group `sky` at the origin (-132, -84) of the journey's world, so every place below is
 // written in the town's own positions (as in the brief) and put into the world with toWorld() only for the camera and the signs.
 // EVERY WORD ON SCREEN IS A PLACEHOLDER and is copied from BRIEF.md.
-import { THREE, tw, plate, hitBox, project, QS, SPEED, canvas, hover } from '../../../level-kit/stage.js';
+import { THREE, tw, wait, ease, plate, hitBox, project, QS, SPEED, canvas, hover, cam } from '../../../level-kit/stage.js';
 import { ui, btn, $, PLACEHOLDER } from '../../../level-kit/shell.js';
 import { blk, group, fig, FAMILY, M } from '../../../level-kit/blocks.js';
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
@@ -50,6 +50,8 @@ const spots = {};
 
 // ---- the page fades in from sky blue once its first picture is drawn (B4), and the air's sound runs under everything once the child has pressed (B5)
 requestAnimationFrame(() => requestAnimationFrame(() => { const v = document.getElementById('skyveil'); if (v) v.classList.add('gone'); }));
+// a white veil over the picture (not over the band) for the moment the camera is inside the cloud on the glide to the roof (director's decision 5)
+{ const v = document.createElement('div'); v.id = 'cloudveil'; const host = document.getElementById('view'); if (host) host.append(v); }
 window.addEventListener('pointerdown', () => { try { if (SND.ambience) SND.ambience(); } catch (e) { /* no sound */ } }, { once: true });
 
 // ---- the journey ----------------------------------------------------------------------------------------------------------------------------
@@ -58,8 +60,8 @@ let took = false;
 const JR = buildJourney({ tell: (what) => { if (what === 'end') setTimeout(() => takeOver('arrive'), 0); /* the engine's own 'next' is not passed on: the level goes on */ } });
 const { api, s, sky, town, theBus, crossers, J } = JR;
 counts.firstAction = Math.round(performance.now() / 100) / 10;       // the button "Set off for Sky Routes" is on the page from here
-{ const go = api.setOff; let counted = false; const watch = () => { if (!counted && api.going && !skipJourney && !QS.has('at')) { counted = true; counts.moveOn++; step = 'journey'; waited(api.TIMES.end + 2.5); } if (!took) requestAnimationFrame(watch); }; requestAnimationFrame(watch); }
-// the 12 seconds of the journey and the 2.5 seconds of the glide to the roof are one wait: nothing can be clicked between the press and the drones (see QUESTIONS.md)
+{ const go = api.setOff; let counted = false; const watch = () => { if (!counted && api.going && !skipJourney && !QS.has('at')) { counted = true; counts.moveOn++; step = 'journey'; waited(api.TIMES.end); } if (!took) requestAnimationFrame(watch); }; requestAnimationFrame(watch); }
+// the longest wait is the 12 seconds of the journey: the drones can be clicked from the moment the glide to the roof begins (director's decision 1)
 
 if (skipJourney) { api.jump(api.TIMES.end); setTimeout(() => takeOver(QS.get('at') === 'race' ? 'race' : QS.get('at') === 'colour' ? 'colour' : 'arrive'), 0); }
 
@@ -80,7 +82,7 @@ function takeOver(first) {
 // ---- arrive and colour: the Depot roof ------------------------------------------------------------------------------------------------------
 // the director's roof view (decision 2): an eye low over the front of the Depot roof, the four drones in the lower half and the Sky Tower with the fleet
 // circling it in the upper half, whole and clear of the title pill (the brief's view had eye (39, 10.5, 2), at (39, 5, -7.5), field of view 42)
-const ROOF = { eye: toWorld(43, 8, 6), at: toWorld(28.5, 12.5, -8), fov: 70 };
+const ROOF = { eye: toWorld(48.7, 9.4, 0.9), at: toWorld(35.85, 10.8, -14.36), fov: 74 };
 const CORNERS = [[35.5, -9], [42.5, -9], [35.5, -5.5], [42.5, -5.5]];
 const roof = { picks: [], drones: [], rings: [], names: [], up: -1, ready: false, circling: [], circleColour: null, circleT: 0, square: [], people: [] };
 const ring = (parent, x, y, z, r1, r2) => { const m = new THREE.Mesh(new THREE.RingGeometry(r1, r2, 56), new THREE.MeshBasicMaterial({ color: YELLOW, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.renderOrder = 2; parent.add(m); return m; };
@@ -91,15 +93,18 @@ function buildRoof() {
   roof.square = [[13.4, -12.9, 0], [13.0, -10.9, 1], [14.3, -11.6, 2]].map(([x, z, i]) => { const f = fig(off, x, 0.06, z, { ...FAMILY[i], turn: Math.PI + 0.35, arms: i === 0 ? ['up', 'down'] : ['down', 'down'] }); if (f.head) f.head.rotation.x = -0.45; f.userData.x = x; return f; });
   off.visible = false; roof.off = off;
   // the family on the Depot roof, seen from behind and to the side, and the crew member waving to them (see QUESTIONS.md: z -4.3 in place of -3.5)
-  roof.people = [[37.8, 1], [39, 0], [40.2, 2]].map(([x, i]) => fig(sky, x, 5.06, -4.3, { ...FAMILY[i], turn: Math.PI, arms: i === 0 ? ['down', 'up'] : ['down', 'down'] }));
+  // with the director's roof view from the east (decision 2) they stand at the back right-hand corner of the roof, facing west towards the drones, so that
+  // they are seen from behind and never stand in front of a drone (the brief had them at (39, 5, -3.5))
+  roof.people = [[-11.0, 1], [-12.2, 0], [-13.4, 2]].map(([z, i]) => fig(sky, 43.9, 5.06, z, { ...FAMILY[i], turn: -Math.PI / 2, arms: i === 0 ? ['down', 'up'] : ['down', 'down'] }));
   roof.crew = crew(sky, { at: [39, 5.06, -11.5], heading: 0 }).wave(3600);
   extra.push((t) => roof.crew.tick(t));
   // the four drones on the corner launch circles, each with a yellow ring and its name under it
   CORNERS.forEach(([x, z], i) => { const c = drone(sky, { colour: COLOURS[i], size: 1 }); c.set(x, 5.82, z, 0); c.base = [x, 5.82, z]; roof.drones.push(c);
     roof.rings.push(ring(sky, x, 5.07, z, 1.3, 1.62));
-    // the front two have their names under them; the back two have theirs just outside their rings, because under them is the front row (see QUESTIONS.md)
-    const back = i < 2, side = x < 39 ? -1 : 1;
-    roof.names.push(plate(s, WORDS.names[COLOURS[i]], back ? toWorld(x + side * 1.8, 5.1, z) : toWorld(x, 5.1, z + 1.75), back ? (side < 0 ? 'side left' : 'side right') : 'under'));
+    // from the director's roof view (from the east) the four drones make a diamond on the screen: pink on the left, orange at the top, teal on the
+    // right and purple at the bottom. Each name stands on the free side of its drone, so that no name covers a drone or falls under the band
+    const NAME = [[[35.5, 8.7, -9], ''], [[44.3, 5.1, -9], 'side right'], [[35.5, 5.1, -3.7], 'side left'], [[44.3, 5.1, -5.5], 'side right']][i];
+    roof.names.push(plate(s, WORDS.names[COLOURS[i]], toWorld(...NAME[0]), NAME[1]));
     // low boxes, so that a click on a drone of the back row never lands on the box of the drone in front of it
     roof.picks[i] = hitBox(s, sky, x, 4.9, z, 3.0, 1.7, 3.0, () => roof.ready && step === 'colour', () => choose(i)); c.lift = 0;
     spots[COLOURS[i]] = () => [x, 6, z]; });
@@ -115,14 +120,20 @@ async function arrive(direct) {
   for (const p of roof.names) p.hide = false;
   if (direct) fc.set(ROOF);
   // the glide rises through a wisp of cloud over the square and the whole town opens beneath it (B6 1), then comes down to the roof
-  else { roof.off.visible = true; hop(roof.square); const w = wisp(sky, 29, 24.5, 4); await fc.glideTo(ROOF, 2.5, 16); w.removeFromParent(); }
+  else { roof.ready = true;     // the drones can be clicked as the glide begins (director's decision 1)
+    roof.off.visible = true; hop(roof.square);
+    // the cloud stands across the middle of the glide's arc, so that the camera passes through it for a moment (director's decision 5)
+    const mid = fc.base.eye.map((v, i) => (v + ROOF.eye[i]) / 2), w = wisp(sky, mid[0] + 132, mid[1] + 16, mid[2] + 84);
+    const veil = document.getElementById('cloudveil'), wc = toWorld(mid[0] + 132, mid[1] + 16, mid[2] + 84);
+    const fog = () => { const e = fc.base.eye, d = Math.hypot(e[0] - wc[0], e[1] - wc[1], e[2] - wc[2]); if (veil) veil.style.opacity = String(Math.max(0, 1 - d / 7) * 0.85); };
+    extra.push(fog); await fc.glideTo(ROOF, 2.5, 16); extra.splice(extra.indexOf(fog), 1); if (veil) veil.style.opacity = '0'; w.removeFromParent(); }
   roof.ready = true; window.sky.ready = true;
 }
 // the family hop down from the top deck to the square, one after another
 function hop(list) { list.forEach((f, i) => { const y0 = f.position.y; f.position.y = 2.8; tw(0.5 + i * 0.15, (k) => { const e = Math.min(1, k); f.position.y = y0 + (1 - e) * 2.8 * (1 - e) + Math.sin(e * Math.PI) * 0.7; }); }); }
 
 function choose(i) {
-  counts.decisions++; beep(520 + i * 60, 0.1); const c0 = roof.drones[i]; swell(c0.group); sparks(sky, c0.base[0], 6.2, c0.base[2], FLEET[COLOURS[i]], 2.2); fc.leanAt(toWorld(c0.base[0], 6, c0.base[2]));
+  counts.decisions++; beep(520 + i * 60, 0.1); const c0 = roof.drones[i]; swell(c0.group); burst([c0.base[0], 6.4, c0.base[2]], FLEET[COLOURS[i]]); fc.leanAt(toWorld(c0.base[0], 6, c0.base[2]));
   if (roof.up === i) return;
   ribbon(sky, TOWER[0], HIGH, TOWER[1], R, FLEET[COLOURS[i]]);       // the colour runs round the circle of the drones as a ribbon of light (B6 2)
   if (roof.hum) roof.hum.stop(); roof.hum = SND.hum('drone'); roof.hum.near(0.35);
@@ -134,7 +145,8 @@ function choose(i) {
 }
 
 // four drones of the chosen colour rise behind the Depot and fly a circle round the Sky Tower (12, -18), at the middle height 22, 14 from its middle
-const TOWER = [12, -18], R = 14, HIGH = 22, RISE = 3;
+// lowered from height 22 and radius 14 (director's decision 2), so that every circling drone passes through the roof view
+const TOWER = [12, -18], R = 10, HIGH = 16, RISE = 3;
 function setCircle(colour) {
   const old = roof.circling.map((c) => ({ x: c.x, y: c.y, z: c.z, h: c.heading })); for (const c of roof.circling) c.dispose();
   roof.circling = [0, 1, 2, 3].map((k) => { const c = drone(sky, { colour, size: 1 }); if (old[k]) c.set(old[k].x, old[k].y, old[k].z, old[k].h); else c.set(35 + k * 2.6, 4, -17, 0); c.from = [c.x, c.y, c.z]; return c; });
@@ -149,10 +161,16 @@ function circleTick(t, dt) { if (!roof.circling.length) return; roof.circleT += 
 function confirm() { if (roof.up < 0 || step !== 'colour') return; const colour = COLOURS[roof.up]; counts.moveOn++; beep(660, 0.1); writeColour(colour); race(false, colour); }
 
 // ---- race: by road or by sky ------------------------------------------------------------------------------------------------------------------
-const HIGHVIEW = { eye: toWorld(-20, 90, 70), at: toWorld(-20, 0, -15), fov: 40 };
+// The director's race (decision 3): a wide view of the Depot, the road and the Hill Top green, reached in a 2 second glide; then the camera follows
+// whichever was sent, the drone from behind and above, the van at street height from behind; whichever is sent second is followed second; between
+// the two, the camera glides back to the wide view so that the other can be clicked. While one is followed, the other's counter is a tag at the edge
+// of the picture, pointing towards it.
+const WIDE = { eye: toWorld(14, 36, 44), at: toWorld(-12, 2, -19), fov: 48 };
 const VAN_WAY = [[30, -3], [28, 1.5], [-36, 1.5], [-36, -42], [-50, -42]];
 const SITE1 = SITES[0].at, GRAN = [-61, 9, -31];          // she stands beside the landing place of site 1 (see QUESTIONS.md)
-const rc = { van: null, drone: null, sent: { van: false, drone: false }, done: { van: false, drone: false }, kVan: 0, kDrone: 0, plates: {}, rings: {} };
+const DUR = { drone: 5, van: 9 };                          // the van's ride is 9 seconds so that no wait passes 12 (decision 3); its counter still runs to 14
+const HOLD = 1.2, BACK = 1.4;                              // the camera stays on an arrival for 1.2 seconds, and glides back to the wide view in 1.4
+const rc = { van: null, drone: null, sent: { van: false, drone: false }, done: { van: false, drone: false }, kVan: 0, kDrone: 0, plates: {}, rings: {}, edge: {}, follow: null, queue: [], busy: false, blockT0: 0 };
 
 function buildRace() {
   const v = group(sky, 30, 0, -3); rc.van = v; v.visible = false;
@@ -165,9 +183,12 @@ function buildRace() {
   rc.rings.van = ring(sky, 30, 0.12, -3, 3.6, 4.3); rc.rings.van.visible = false;
   rc.vanPick = hitBox(s, sky, 30, 0, -3, 8, 5, 8, () => step === 'race' && rc.ready && !rc.sent.van, () => send('van'));
   spots.van = () => [v.position.x, v.position.y + 1.2, v.position.z];
-  rc.gran = grandmother(sky, { at: GRAN, heading: Math.atan2(-20 - GRAN[0], 70 - GRAN[2]) }); rc.gran.group.scale.setScalar(3); rc.gran.group.visible = false;
+  rc.gran = grandmother(sky, { at: GRAN, heading: Math.atan2(39 - GRAN[0], -9 - GRAN[2]) }); rc.gran.group.scale.setScalar(3); rc.gran.group.visible = false;
   extra.push((t) => rc.gran.tick(t));
   rc.flag = pennant(sky, -53.5, 9, -36.5); extra.push((t) => rc.flag.tick(t));     // the hill's pennant (B6 4)
+  // the two edge tags: the counter of the one not followed, at the edge of the picture with a pointer towards it
+  const host = document.getElementById('plates');
+  for (const what of ['van', 'drone']) { const el = document.createElement('i'); el.className = 'plate count edge'; el.style.display = 'none'; const tip = document.createElement('b'); tip.className = 'tip'; el.append(document.createElement('span'), tip); if (host) host.append(el); rc.edge[what] = el; }
 }
 
 async function race(direct, colour) {
@@ -175,6 +196,7 @@ async function race(direct, colour) {
   ui({ step: WORDS.raceT, say: WORDS.race, tray: [] });
   roof.ready = false;
   for (const c of roof.drones) { c.group.visible = false; c.dispose(); } for (const r of roof.rings) r.visible = false; for (const p of roof.names) p.hide = true;
+  for (const f of roof.people) f.visible = false; roof.off.visible = false;
   if (roof.hum) { roof.hum.stop(); roof.hum = null; }
   if (direct) { roof.up = COLOURS.indexOf(colour); setCircle(colour); roof.circleT = RISE; }
   if (town.people.grandmother) town.people.grandmother.group.visible = false;
@@ -190,39 +212,77 @@ async function race(direct, colour) {
     rc.lv += ((onV ? 0.3 : 0) - rc.lv) * Math.min(1, dt * 12); rc.ld += ((onD ? 0.3 : 0) - rc.ld) * Math.min(1, dt * 12);
     if (!rc.sent.van) rc.van.position.y = rc.lv; if (!rc.sent.drone) d.set(D0[0], D0[1] + rc.ld, D0[2], d.heading);
     rc.rings.van.material.color.set(YELLOW).multiplyScalar(onV ? 1.45 : 1); rc.rings.drone.material.color.set(YELLOW).multiplyScalar(onD ? 1.45 : 1);
-    if (rc.hum) { const w = toWorld(d.x, d.y, d.z), c = s.eye, dd = Math.hypot(w[0] - c[0], w[1] - c[1], w[2] - c[2]); rc.hum.near(Math.max(0.15, 1 - dd / 160)); }
-    placeCounters(); });
+    if (rc.hum) { const w = toWorld(d.x, d.y, d.z), c = s.eye, dd = Math.hypot(w[0] - c[0], w[1] - c[1], w[2] - c[2]); rc.hum.near(Math.max(0.15, 1 - dd / 60)); }
+    followTick(dt); placeCounters(); });
   rc.plates.gran = plate(s, WORDS.grandma, toWorld(GRAN[0] - 2, GRAN[1] + 5.2, GRAN[2]), 'speech side left');     // to her left, so that the drone landing beside her never covers it
-  rc.plates.van = plate(s, WORDS.van(0), [0, 0, 0], 'count under'); rc.plates.drone = plate(s, WORDS.drone(0), [0, 0, 0], 'count'); placeCounters();
-  if (direct) fc.set(HIGHVIEW);
-  else { waited(2); await fc.glideTo(HIGHVIEW, 2); }
+  rc.plates.van = plate(s, WORDS.van(0), [0, 0, 0], 'count'); rc.plates.drone = plate(s, WORDS.drone(0), [0, 0, 0], 'count'); placeCounters();
+  if (direct) fc.set(WIDE);
+  else { waited(2); await fc.glideTo(WIDE, 2); }
   rc.ready = true; window.sky.ready = true;
 }
+// the counters stand above the van and the drone; the one not followed becomes a tag at the edge of the picture
 function placeCounters() { const v = rc.van, d = rc.drone; if (!v || !d) return;
-  rc.plates.van.pos.set(...toWorld(v.position.x, v.position.y, v.position.z + 5)); rc.plates.drone.pos.set(...toWorld(d.x, d.y + 3.4, d.z)); }
+  rc.plates.van.pos.set(...toWorld(v.position.x, v.position.y + 3.4, v.position.z)); rc.plates.drone.pos.set(...toWorld(d.x, d.y + 3.4, d.z));
+  for (const what of ['van', 'drone']) { const el = rc.edge[what], other = rc.follow && rc.follow !== what; rc.plates[what].hide = !!other; el.style.display = other ? '' : 'none'; if (!other) continue;
+    el.firstChild.textContent = rc.plates[what].el.textContent;
+    const host = document.getElementById('view'), w = host.clientWidth, h = host.clientHeight, p = new THREE.Vector3(...(what === 'van' ? toWorld(v.position.x, v.position.y + 1.5, v.position.z) : toWorld(d.x, d.y, d.z))).project(cam);
+    let x = p.x, y = p.y; if (p.z > 1) { x = -x; y = -y; }
+    const mx = 1 - 170 / w, my = 1 - 90 / h, k = Math.max(Math.abs(x) / mx, Math.abs(y) / my, 1); x /= k; y /= k;
+    el.style.left = `${(x + 1) / 2 * w}px`; el.style.top = `${(1 - y) / 2 * h}px`;
+    el.lastChild.style.transform = `rotate(${Math.atan2(-(p.z > 1 ? -p.y : p.y), p.z > 1 ? -p.x : p.x)}rad)`; } }
+
+// ---- the camera that follows ----------------------------------------------------------------------------------------------------------------
+// eye and at are worked out every frame from the one followed, eased in over 1 second from where the camera was, and smoothed so that it never jerks
+function followView(what) {
+  if (what === 'drone') { const d = rc.drone, p = [d.x, d.y, d.z];
+    if (!rc.dir || !rc.done.drone) { const v = rc.vel || [0, 0]; const m = Math.hypot(v[0], v[1]); rc.dir = m > 0.5 ? [v[0] / m, v[1] / m] : rc.dir || (() => { const a = [SITE1[0] - p[0], SITE1[2] - p[2]], l = Math.hypot(...a); return [a[0] / l, a[1] / l]; })(); }
+    const [fx, fz] = rc.dir; return { eye: [p[0] - fx * 12, p[1] + 6, p[2] - fz * 12], at: [p[0] + fx * 9, p[1] - 4.5, p[2] + fz * 9], fov: 54 }; }
+  const v = rc.van, h = v.rotation.y, fx = Math.cos(h), fz = -Math.sin(h), p = [v.position.x, v.position.y, v.position.z];
+  return { eye: [p[0] - fx * 11, p[1] + 5.5, p[2] - fz * 11], at: [p[0] + fx * 10, p[1] + 1, p[2] + fz * 10], fov: 54 };
+}
+function followTick(dt) {
+  const d = rc.drone; if (d) { const now = [d.x, d.z]; if (rc.last) { const k = Math.min(1, dt * 4), vx = (now[0] - rc.last[0]) / Math.max(dt, 1e-3), vz = (now[1] - rc.last[1]) / Math.max(dt, 1e-3); rc.vel = rc.vel ? [rc.vel[0] + (vx - rc.vel[0]) * k, rc.vel[1] + (vz - rc.vel[1]) * k] : [vx, vz]; } rc.last = now; }
+  if (!rc.follow) return;
+  const want = followView(rc.follow), W = (q) => toWorld(...q), k = 1 - Math.exp(-dt * 5);
+  rc.cam = rc.cam ? { eye: rc.cam.eye.map((v, i) => v + (want.eye[i] - v) * k), at: rc.cam.at.map((v, i) => v + (want.at[i] - v) * k), fov: want.fov } : want;
+  rc.blend = Math.min(1, rc.blend + dt * SPEED / 1.0); const e = ease(rc.blend), a = rc.from;
+  fc.base = { eye: W(rc.cam.eye).map((v, i) => a.eye[i] + (v - a.eye[i]) * e), at: W(rc.cam.at).map((v, i) => a.at[i] + (v - a.at[i]) * e), fov: a.fov + (rc.cam.fov - a.fov) * e };
+}
+function startFollow(what) { rc.from = { eye: [...fc.base.eye], at: [...fc.base.at], fov: fc.base.fov }; rc.blend = 0; rc.cam = null; rc.follow = what; fc.gliding = true; }
+const now = () => performance.now() / 1000 * SPEED;       // the animation clock, in seconds at normal speed
+// the camera's order of work: follow each one sent, in the order sent; stay on its arrival; glide back to the wide view if the other is still to be sent
+async function cameraWork() { if (rc.busy) return; rc.busy = true; rc.ready = false; rc.blockT0 = now();
+  while (rc.queue.length) { const q = rc.queue.shift(); startFollow(q.what); await q.arrived; await wait(HOLD);
+    if (rc.queue.length) continue;
+    if (rc.done.van && rc.done.drone) break;
+    if (rc.sent.van && rc.sent.drone) continue;
+    rc.follow = null; fc.gliding = false; await fc.glideTo(WIDE, BACK); }
+  if (!(rc.done.van && rc.done.drone)) { rc.follow = null; fc.gliding = false; rc.ready = true; window.sky.ready = true; }
+  waited(now() - rc.blockT0); rc.busy = false; }
 
 function send(what) {
-  if (rc.sent[what]) return; rc.sent[what] = true; counts.decisions++; beep(what === 'van' ? 440 : 620, 0.1);
+  if (rc.sent[what]) return; rc.sent[what] = true; counts.decisions++; beep(what === 'van' ? 440 : 620, 0.1); window.sky.ready = false;
   rc.rings[what].visible = false;
-  { const o = what === 'van' ? rc.van : rc.drone.group, p = what === 'van' ? [rc.van.position.x, 1, rc.van.position.z] : [rc.drone.x, 5.4, rc.drone.z]; swell(o); sparks(sky, p[0], p[1], p[2], FLEET[window.sky.colour || 'orange'], what === 'van' ? 4 : 4.5); fc.leanAt(toWorld(...p)); }
+  { const o = what === 'van' ? rc.van : rc.drone.group, p = what === 'van' ? [rc.van.position.x, 1.2, rc.van.position.z] : [rc.drone.x, rc.drone.y, rc.drone.z]; swell(o); burst(p, FLEET[window.sky.colour || 'orange']); fc.leanAt(toWorld(...p)); }
   if (what === 'drone') rc.hum = SND.hum('drone');
-  const other = what === 'van' ? 'drone' : 'van';
-  const dur = { van: 11, drone: 5 }; if (rc.sent[other]) waited(Math.max(dur[what], rc.done[other] ? 0 : dur[other] * (1 - (other === 'van' ? rc.kVan : rc.kDrone))));
-  (what === 'van' ? driveVan() : flyDrone()).then(() => { rc.done[what] = true; rc.gran.wave(2.5); landed(what); setTimeout(chime, 120); if (rc.done.van && rc.done.drone) finish(); });
+  const arrived = (what === 'van' ? driveVan() : flyDrone()).then(() => { rc.done[what] = true; rc.gran.wave(2.5); landed(what); setTimeout(chime, 120); if (rc.done.van && rc.done.drone) finish(); });
+  rc.queue.push({ what, arrived }); cameraWork();
 }
+// the ring of sparks opens in front of the thing pressed, between it and the camera, so that it is never hidden behind it (director's decision 4)
+function burst(p, hex) { const e = s.eye.map((v, i) => v - toWorld(...p)[i]), l = Math.hypot(...e), q = p.map((v, i) => v + e[i] / l * 2.2); sparks(sky, q[0], q[1], q[2], hex, 3.2); }
 // a landing is felt (B3 5): the rotors slow, a ring of dust opens, the thud; the drone's arrival also streams the pennant and sends birds up from the ridge (B6 4)
 function landed(what) { SND.thud(true);
-  if (what === 'drone') { if (rc.hum) { rc.hum.stop(); rc.hum = null; } tw(1.0, (k) => { rc.spin = 1 - 0.85 * k; }); dust(sky, SITE1[0], SITE1[1], SITE1[2], 4.5); fc.leanAt(toWorld(...SITE1)); rc.flag.wave(); flock(sky, -49, 10, -40); setTimeout(() => SND.flap(), 240); }
-  else dust(sky, rc.van.position.x, rc.van.position.y, rc.van.position.z, 3.5);
+  if (what === 'drone') { if (rc.hum) { rc.hum.stop(); rc.hum = null; } tw(1.0, (k) => { rc.spin = 1 - 0.85 * k; }); dust(sky, SITE1[0], SITE1[1], SITE1[2], 5); fc.leanAt(toWorld(...SITE1)); rc.flag.wave(); flock(sky, -55, 11, -38, 12); setTimeout(() => SND.flap(), 240); }
+  else dust(sky, rc.van.position.x, rc.van.position.y, rc.van.position.z, 4);
 }
 function flyDrone() { const d = rc.drone, y0 = d.y, a = [d.x, 22, d.z], b = [SITE1[0], 22, SITE1[2]], way = findWay(a, b) || { points: [a, b] };
   const pts = [a, ...way.points.slice(1), [SITE1[0], SITE1[1] + 2.05, SITE1[2]]]; let L = Math.abs(22 - y0); for (let k = 1; k < pts.length; k++) L += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1], pts[k][2] - pts[k - 1][2]);
-  tw(5, (k) => { rc.kDrone = k; setCount(rc.plates.drone, WORDS.drone(Math.floor(k * 2 + 1e-6))); });
-  return flyTo(d, pts, L / 5); }
+  tw(DUR.drone, (k) => { rc.kDrone = k; setCount(rc.plates.drone, WORDS.drone(Math.floor(k * 2 + 1e-6))); });
+  return flyTo(d, pts, L / DUR.drone); }
 function driveVan() { const v = rc.van, pts = VAN_WAY, segs = []; let L = 0; for (let k = 1; k < pts.length; k++) { const l = Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); segs.push({ a: pts[k - 1], b: pts[k], l, s0: L }); L += l; }
   let y = 0, last = performance.now(), h = v.rotation.y;
-  return tw(11, (k) => { rc.kVan = k; setCount(rc.plates.van, WORDS.van(Math.floor(k * 14 + 1e-6)));
-    const now = performance.now(), dt = Math.min(0.2, (now - last) / 1000) * SPEED; last = now;
+  return tw(DUR.van, (k) => { rc.kVan = k; setCount(rc.plates.van, WORDS.van(Math.floor(k * 14 + 1e-6)));
+    const t1 = performance.now(), dt = Math.min(0.2, (t1 - last) / 1000) * SPEED; last = t1;
     const s0 = k * L; let q = segs[segs.length - 1]; for (const g of segs) if (s0 <= g.s0 + g.l) { q = g; break; } const f = q.l ? (s0 - q.s0) / q.l : 1, x = q.a[0] + (q.b[0] - q.a[0]) * f, z = q.a[1] + (q.b[1] - q.a[1]) * f;
     const want = Math.atan2(-(q.b[1] - q.a[1]), q.b[0] - q.a[0]); let dh = want - h; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); h += dh * Math.min(1, dt * 6);
     y += (groundAt(x, z) - y) * Math.min(1, dt * 3); if (k >= 1) y = groundAt(x, z);

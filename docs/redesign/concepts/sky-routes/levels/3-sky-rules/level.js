@@ -269,7 +269,7 @@ function sendWave(w) {
   if (list.some((q) => !q.f.flew)) ev(0.3, () => says([W.noWay]));
   for (const m of R.meetings.filter((q) => q.wave === w && q.headOn && R.rules.heights === 1)) { ev(Math.max(0.2, m.t - 2), () => says([W.headOn(m.a, m.b)])); T.dances.push({ a: m.a, b: m.b, t: m.t, w }); ev(m.t, () => moment('dance')); }
   const slowOk = R.waves[w - 1].length + 1.2 * R.closeCalls.filter((q) => q.wave === w).length <= 12;   // Part B3.1: the slowing is left out if it would make the wave longer than 12 seconds
-  for (const m of R.closeCalls.filter((q) => q.wave === w)) ev(m.t, () => { if (slowOk) T.slowUntil = performance.now() + 800 / SPEED; leanTo(m.at); ring(m.at, { colour: '#ffffff', from: 1, to: 9, dur: 0.7, op: 0.95 }); sWhoosh(); moment('close'); for (const q of flights) if (q.f.n === m.a || q.f.n === m.b) q.c.wobble(); });
+  for (const m of R.closeCalls.filter((q) => q.wave === w)) ev(m.t, () => { if (slowOk) T.slowUntil = performance.now() + 800 / SPEED; leanTo(m.at); ring(m.at, { colour: '#ffffff', from: 1, to: 12, dur: 0.7, op: 0.95 }); sWhoosh(); moment('close'); for (const q of flights) if (q.f.n === m.a || q.f.n === m.b) q.c.wobble(); });
   for (const pin of R.pins.filter((q) => q.wave === w)) ev(pin.t, () => addPin(pin));
   for (const q of list) for (const ins of q.f.ins || []) { const shift = (q.f.ins || []).filter((o) => o.tau < ins.tau).reduce((a, o) => a + o.dur, 0); ev(q.f.leave + ins.tau + shift, () => { if (!T.told.has(`wait${w}`)) { T.told.add(`wait${w}`); says([W.waiting]); } }); }
   for (const e of Object.values(R.firsts).filter((q) => q.wave === w)) ev(e.t, () => { areaHappens(e.area, S.rate); says([W.over[e.area](e.craft === 'taxi' ? 'A sky taxi' : 'A drone')]); });
@@ -367,25 +367,26 @@ function tickEnd(now) { if (!endFleet.length) return; const period = Math.max(..
 // the moments of Part B, in the order they happened, so that the play script can take their pictures
 const moments = []; let fxFrozen = null; const freezeOn = new Map();
 // for the play script only: sky.freezeOn(name, ms) stops every short effect, and every animation of the page, that long after the next moment of that name, until sky.unfreeze()
-const moment = (name) => { moments.push(name); if (freezeOn.has(name)) { const ms = freezeOn.get(name); freezeOn.delete(name); setTimeout(() => { fxFrozen = performance.now(); for (const a of document.getAnimations()) a.pause(); }, ms); } };
+const moment = (name) => { moments.push(name); if (freezeOn.has(name)) { freezeAt = performance.now() + freezeOn.get(name); freezeOn.delete(name); } };
+let freezeAt = null;   // the effects are stopped at exactly this time, however late the next picture is drawn
 // ---- feel (LOOK-AND-FEEL-UPGRADE.md, Part B): sounds that never start together, sparks, rings, rising glass, ribbons of light, the edge tint, fades ----
 // B5.6: when two loud sounds would start at once, the second waits a tenth of a second
 let lastLoud = 0; const loud = (fn) => (...a) => { const now = performance.now(), at = Math.max(now, lastLoud + 100); lastLoud = at; if (at <= now) fn(...a); else setTimeout(() => fn(...a), at - now); };
 const sWhoosh = loud(whoosh), sAlert = loud(alert), sFlap = loud(flap), sBell = loud(bell), sThud = loud(thud), sChime = loud(chime);
 const chimeUp = () => { beep(660, 0.07); setTimeout(() => beep(880, 0.09), 60); }, chimeDown = () => { beep(560, 0.07, 'sine'); setTimeout(() => beep(400, 0.09, 'sine'), 60); };
 // short-lived things in the picture, each run by the stage's clock
-const fx = []; const effect = (dur, fn, end) => { fx.push({ t0: performance.now(), dur, fn, end }); fn(0); };
-function tickFx(now) { if (fxFrozen !== null) now = fxFrozen; for (let n = fx.length - 1; n >= 0; n--) { const e = fx[n], k = (now - e.t0) / 1000 * SPEED / e.dur; if (k >= 1) { e.fn(1); if (e.end) e.end(); fx.splice(n, 1); } else e.fn(k); } }
-const SPARK = new THREE.BoxGeometry(0.7, 0.7, 0.7), RING = new THREE.RingGeometry(0.8, 1, 56);
+const fx = []; const effect = (dur, fn, end) => { fx.push({ t0: fxFrozen !== null ? fxFrozen : performance.now(), dur, fn, end }); fn(0); };
+function tickFx(now) { if (freezeAt !== null && now >= freezeAt) { fxFrozen = freezeAt; freezeAt = null; for (const a of document.getAnimations()) a.pause(); } if (fxFrozen !== null) now = fxFrozen; for (let n = fx.length - 1; n >= 0; n--) { const e = fx[n], k = Math.max(0, (now - e.t0) / 1000 * SPEED / e.dur); if (k >= 1) { e.fn(1); if (e.end) e.end(); fx.splice(n, 1); } else e.fn(k); } }
+const SPARK = new THREE.BoxGeometry(1.4, 1.4, 1.4), RING = new THREE.RingGeometry(0.62, 1, 56);   /* sized for this level's far camera */
 // B2.1: a ring of eight sparks of the fleet's colour opens from a press and fades in 0.4 seconds
 function sparks(x, y, z) { const g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: hot(FC, 1.5), transparent: true, depthWrite: false }); g.position.set(x, y, z); s.g.add(g);
   const bits = Array.from({ length: 8 }, (_, n) => { const m = new THREE.Mesh(SPARK, mat); m.userData.a = n * Math.PI / 4; g.add(m); return m; });
-  effect(0.4, (k) => { const r = 1 + 4.5 * ease(k); for (const m of bits) { m.position.set(Math.cos(m.userData.a) * r, 0.6 * Math.sin(k * Math.PI), Math.sin(m.userData.a) * r); m.scale.setScalar(1 - 0.6 * k); } mat.opacity = 1 - k; }, () => { g.removeFromParent(); mat.dispose(); }); }
+  effect(0.4, (k) => { const r = 1.5 + 8 * ease(k); for (const m of bits) { m.position.set(Math.cos(m.userData.a) * r, 0.6 * Math.sin(k * Math.PI), Math.sin(m.userData.a) * r); m.scale.setScalar(1 - 0.6 * k); } mat.opacity = 1 - k; }, () => { g.removeFromParent(); mat.dispose(); }); }
 // a flat ring that opens and fades: a close call (white), the dust of a landing, the wave of light of a good result
 function ring(at, { colour = '#ffffff', from = 1, to = 8, dur = 0.6, op = 0.9 } = {}) { const mat = new THREE.MeshBasicMaterial({ color: colour, transparent: true, depthWrite: false, side: THREE.DoubleSide }), m = new THREE.Mesh(RING, mat);
   m.rotation.x = -Math.PI / 2; m.position.set(at[0], at[1], at[2]); m.renderOrder = 6; s.g.add(m);
   effect(dur, (k) => { m.scale.setScalar(from + (to - from) * ease(k)); mat.opacity = op * (1 - k); }, () => { m.removeFromParent(); mat.dispose(); }); return m; }
-const dust = (p) => ring([p[0], groundAt(p[0], p[2]) + 0.3, p[2]], { colour: '#f1e7cf', from: 0.8, to: 5, dur: 0.5, op: 0.85 });
+const dust = (p) => ring([p[0], groundAt(p[0], p[2]) + 0.3, p[2]], { colour: '#f1e7cf', from: 0.8, to: 6, dur: 0.5, op: 0.9 });
 // B2.5: painted glass rises with a rising chime, swells to 1.15 and settles, and a line of light runs up its edges; rubbing out sinks it
 const EDGE = new THREE.MeshBasicMaterial({ color: hot('#ffd9dc', 1.6), transparent: true, depthWrite: false });
 function riseGlass(nf, i, j) { const [x, z] = cellMiddle(i, j), g = new THREE.Group(); g.position.set(x, groundAt(x, z), z); s.g.add(g);
@@ -406,7 +407,8 @@ function lightWave() { ring(SKY_TOWER, { colour: hot(FC, 1.25), from: 2, to: 125
 // B4: the signs fade in at each change of step, and the level's first picture fades in from the sky blue
 const fadePlates = () => { const el = document.getElementById('plates'); if (el && el.animate) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400 / SPEED, easing: 'ease-out' }); };
 const veil = document.createElement('div'); veil.className = 'skyfade'; view.append(veil);
-const fadeIn = () => requestAnimationFrame(() => requestAnimationFrame(() => { veil.classList.add('gone'); setTimeout(() => veil.remove(), 600 / SPEED); }));
+const fadeIn = () => { const go = () => requestAnimationFrame(() => requestAnimationFrame(() => { veil.classList.add('gone'); setTimeout(() => veil.remove(), 600 / SPEED); }));
+  if (QS.get('veil') === 'hold') window.sky.unveil = go; else go(); };   // ?veil=hold keeps the sky blue until sky.unveil(), for the play script's picture of the fade only
 // B6.2: each flight draws its way behind it as a ribbon of light that stays until its wave ends
 function ribbonGeo(pts) { const pos = [], idx = []; pts.forEach((p, n) => { pos.push(p[0], p[1] - 0.45, p[2], p[0], p[1] + 0.45, p[2]); if (n) idx.push(2 * n - 2, 2 * n - 1, 2 * n, 2 * n - 1, 2 * n + 1, 2 * n); });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return g; }
@@ -429,7 +431,7 @@ s.tick = (t) => { const now = performance.now(), dt = Math.min(0.5, (now - lastN
   tickTest(now); tickEnd(now); };
 // the place of a cell on the screen, for the play script; and the numbers of the result on show
 const cellSpot = (i, j) => { const [x, z] = cellMiddle(i, j); return project(x, groundAt(x, z), z, canvas.getBoundingClientRect()); };
-Object.defineProperty(window.sky, 'heldAt', { get: () => T.heldAt }); Object.defineProperty(window.sky, 'moments', { get: () => moments.slice() }); Object.defineProperty(window.sky, 'frozen', { get: () => fxFrozen !== null });
+Object.defineProperty(window.sky, 'heldAt', { get: () => T.heldAt }); Object.defineProperty(window.sky, 'moments', { get: () => moments.slice() }); Object.defineProperty(window.sky, 'frozen', { get: () => fxFrozen !== null }); Object.defineProperty(window.sky, 'effects', { get: () => fx.length });
 window.sky.freezeOn = (name, ms = 0) => { freezeOn.set(name, ms); }; window.sky.unfreeze = () => { if (fxFrozen === null) return; const d = performance.now() - fxFrozen; for (const e of fx) e.t0 += d; fxFrozen = null; for (const a of document.getAnimations()) a.play(); };   // a getter: Object.assign would copy only its first value
 Object.assign(window.sky, { cellSpot, hold: (k) => { T.holdK = k; T.heldAt = null; },
   test: () => { const t = S.tests[S.shown]; if (!t) return null; const r = t.R; return { rules: rulesRecord(t.rules), flown: r.flown, closeCalls: r.closeCalls.length, onTime: r.onTime, noWay: r.noWay, late: r.late, headOn: r.meetings.filter((m) => m.headOn).length, longestWave: +r.longestWave.toFixed(2), waves: r.waves.map((w) => +w.length.toFixed(2)), pins: r.pins.length, marks: rowsOf(r).map((q) => q.mark), florence: floSays(r, rowsOf(r)) }; },

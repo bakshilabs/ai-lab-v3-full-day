@@ -20,3 +20,12 @@
 /* B4 2 and 3: the page behind everything is sky blue, and the level fades in from sky blue once its first picture is drawn */
 html, body { background: #8fc8f0; }
 #skyveil { position: fixed; inset: 0; background: #8fc8f0; z-index: 50; pointer-events: none; transition: opacity 0.4s ease; } #skyveil.gone { opacity: 0; }
+
+/* the inside of the cloud on the glide to the roof: white, soft at the edges, over the picture only */
+#cloudveil { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at 50% 45%, rgba(255,255,255,0.97) 0%, rgba(255,255,255,0.9) 55%, rgba(244,248,252,0.75) 100%); }
+
+/* the counter of the one not followed in the race: a tag at the edge of the picture with a pointer towards it (director's decision 3) */
+.plate.edge { transform: translate(-50%, -50%); font-size: 17px; z-index: 3; }
+.plate.edge .tip { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-origin: 0 0; }
+.plate.edge .tip::after { content: ''; position: absolute; left: 62px; top: -10px; border: 10px solid transparent; border-left: 14px solid var(--ui-ink, #1f2a44); border-right: 0; }
+@media (max-width: 900px), (max-height: 640px) { .plate.edge { font-size: 15px; } }

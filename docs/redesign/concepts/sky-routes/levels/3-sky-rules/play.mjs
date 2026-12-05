@@ -54,20 +54,24 @@ else {
     for (const [w, words] of [[1, 'Send the next 3 flights'], [2, 'Send the last 2 flights'], [3, null]]) { await p.waitForFunction(() => window.sky.heldAt === 3); if (label) await shot(`${label}-wave-${w}`, 400); if (words) await press(words); }
     await p.evaluate(() => window.sky.hold(null)); await step('result'); };
   const result = async (label) => { const t = await p.evaluate(() => window.sky.test()); console.log(`   ${label}: ${summary(t)}`); return t; };
-  // the waves played through without holds, pressing each next-wave button, with a picture at the first moment of each kind named in want
-  const playWaves = async (want, seen) => { await press('Send the first 3 flights'); await shot('camera-move-into-the-test', 500);
-    for (;;) { const st = await p.evaluate(() => ({ step: window.sky.step, m: window.sky.moments })); if (st.step === 'result') break;
-      for (const k of want) if (!seen.has(k) && st.m.includes(k)) { seen.add(k); await shot(`moment-${k}`, 60); }
+  // the waves played through without holds, pressing each next-wave button; at the first moment of each kind in want the short effects are frozen for a picture
+  const playWaves = async (want) => { for (const [k, ms] of want) await p.evaluate(([a, b]) => window.sky.freezeOn(a, b), [k, ms]); await press('Send the first 3 flights'); await shot('camera-move-into-the-test', 500);
+    const left = new Map(want);
+    for (;;) { const st = await p.evaluate(() => ({ step: window.sky.step, m: window.sky.moments, frozen: window.sky.frozen }));
+      if (st.frozen) { const k = [...st.m].reverse().find((q) => left.has(q)); left.delete(k); await shot(`moment-${k}`, 0); await p.evaluate(() => window.sky.unfreeze()); continue; }
+      if (st.step === 'result') break;
       for (const words of ['Send the next 3 flights', 'Send the last 2 flights']) { const b = p.locator(`button:text-is("${words}")`); if (await b.count() && await b.isVisible() && await b.isEnabled()) await b.click(); }
       await p.waitForTimeout(80); } };
-  if (feel) {   // Part B: each picture is taken at its moment, at a slowed speed so that a short effect can be caught
-    await shot('fade-in-from-sky-blue', 0);
-    await p.waitForTimeout(4000); const [x, y] = await spot(4, 7); await p.mouse.move(x, y, { steps: 4 }); await p.mouse.down(); await shot('press-sparks-and-glass-rising', 100); await p.mouse.up();
-    await shot('glass-risen', 3000); await heights(2); await shot('heights-shimmer', 200); await heights(1);
-    const seen = new Set(); await playWaves(['area', 'close', 'dance', 'landing'], seen); await shot('result-rows-arriving', 350); await shot('result-rows-all-in', 1500);
+  if (feel) {   // Part B: each picture is taken at its moment, at a slowed speed, with the short effects frozen while the picture is taken
+    { const q = await open(`speed=${+opt('--speed', 0.3)}&veil=hold`); await save(q, out, `${String(++n).padStart(2, '0')}-fade-in-held-at-sky-blue`); await q.evaluate(() => { window.sky.unveil(); });
+      await q.waitForTimeout(220); await q.evaluate(() => { for (const a of document.getAnimations()) a.pause(); }); await save(q, out, `${String(++n).padStart(2, '0')}-fade-in-half-way`); await q.close(); }
+    await p.waitForTimeout(4000); const [x, y] = await spot(4, 7); await p.mouse.move(x, y, { steps: 4 }); await p.evaluate(() => window.sky.freezeOn('press', 450)); await p.mouse.down();
+    await p.waitForFunction(() => window.sky.frozen); await shot('press-sparks-and-glass-rising', 0); await p.evaluate(() => window.sky.unfreeze()); await p.mouse.up();
+    await shot('glass-risen', 3000); await heights(2); await shot('heights-shimmer', 600); await heights(1);
+    await playWaves([['close', 450], ['dance', 0], ['area', 300], ['landing', 250]]); await shot('result-rows-arriving', 350); await shot('result-rows-all-in', 1500);
     await press('Change my rules and test again'); await step('build'); await shot('camera-move-back-to-the-cards', 500);
-    await paint([10, 3], [11, 3]); await paint([10, 7], [11, 7]); await dragGap(5); await heights(2); await shot('ribbons-not-yet', 1500);
-    await playWaves(['landing'], new Set(['landing'])); await p.waitForFunction(() => window.sky.moments.includes('lightwave')); await shot('light-wave-from-the-sky-tower', 600); await shot('light-wave-later', 1500);
+    await paint([10, 3], [11, 3]); await paint([10, 7], [11, 7]); await dragGap(5); await heights(2); await shot('rules-of-the-third-test', 1500);
+    await p.evaluate(() => window.sky.freezeOn('lightwave', 1300)); await playWaves([['landing', 250]]); await p.waitForFunction(() => window.sky.frozen, null, { timeout: 600000 }); await shot('light-wave-from-the-sky-tower', 0); await p.evaluate(() => window.sky.unfreeze());
     await press('Keep these rules'); await step('end'); await shot('end-ribbons-hanging', 3000);
     console.log('moments', (await p.evaluate(() => window.sky.moments)).join(' '));
   } else if (vary) {   // the second check: other rules, played with the mouse, each compared with the kept rules of the sample path

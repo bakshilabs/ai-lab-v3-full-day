@@ -85,6 +85,13 @@
   .tint.on { animation: tint 1s ease both; } @keyframes tint { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
   /* while the play script holds the clock for a picture, the page's own animations hold too */
   body.held .wisp, body.held .tint, body.held .paper .row > *, body.held .count, body.held .speedlines i, body.held .streaks i, body.held .warn { animation-play-state: paused !important; }
+  /* the flight report lies as a compact card over the picture's lower right corner, so the town keeps the whole picture */
+  .repCard { right: 16px; bottom: 14px; width: min(520px, calc(100% - 32px)); }
+  .repCard .paper { box-shadow: 0 6px 0 var(--ui-ink); }
+  /* the small round mark above people the drone passes: a waving hand, or sound lines when it is low */
+  .marks { inset: 0; } .mark { position: absolute; width: 50px; height: 50px; margin: -62px 0 0 -25px; border-radius: 50%; background: #fff; border: 3px solid var(--ui-ink); box-shadow: 0 4px 0 var(--ui-ink); display: grid; place-items: center; animation: markIn .3s ease both; }
+  .mark svg { width: 36px; height: 36px; } .mark.ears { border-color: #e5484d; }
+  @keyframes markIn { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
   /* Florence's bubble is not shown while she has nothing to say */
   .say:empty { visibility: hidden; }
   @media (max-width: 900px), (max-height: 700px) { .paper .row { font-size: 15px; grid-template-columns: 96px minmax(0, 1fr); gap: 6px; } .paper h3 { font-size: 18px; } .paper { padding: 7px 10px 8px; gap: 3px; } .paper .pic svg { width: 22px; height: 22px; } .paper .pic svg.wide { width: 54px; height: 30px; } .help { font-size: 17px; } .alt svg { width: 78px; height: 160px; } .alt { top: 96px; } .licence p { font-size: 16px; } }

@@ -52,7 +52,7 @@ const press = (p, words) => p.click(`button:text-is("${words}")`, { force: true 
 const step = (p, name) => p.waitForFunction((s) => window.sky.step === s, name);
 const simT = (p) => p.evaluate(() => window.sky.state().t);
 const waitSim = (p, t) => p.waitForFunction((v) => window.sky.state().t >= v, t, { polling: 200 });
-const cardText = (p) => p.evaluate(() => { const c = document.querySelector('.tray .paper'); return c ? c.innerText.replace(/\s+/g, ' ').trim() : ''; });
+const cardText = (p) => p.evaluate(() => { const c = document.querySelector('#repCard .paper') || document.querySelector('.tray .paper'); return c ? c.innerText.replace(/\s+/g, ' ').trim() : ''; });
 async function land(p, speedOf) { await p.waitForFunction(() => window.sky.state().phase === 'down'); await save(p, out, `${String(++n).padStart(2, '0')}-landing`); await p.evaluate((v) => window.sky.land(v), speedOf); }
 async function report(p, name, which) { await step(p, which); await waitSim(p, (await simT(p)) + 2.2); await save(p, out, `${String(++n).padStart(2, '0')}-${name}`); }
 

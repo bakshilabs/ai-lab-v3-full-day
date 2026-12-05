@@ -270,7 +270,7 @@ function stepWho() {
   function flyTo(el, from, sec, rot, then) {
     const z = el.getBoundingClientRect(); el.style.transition = 'none'; el.style.transform = `translate(${from.left - z.left}px, ${from.top - z.top}px) rotate(${rot}deg)`; void el.offsetWidth;
     el.style.transition = `transform ${sec / SPEED}s cubic-bezier(.3,.7,.4,1)`; el.style.transform = 'none';
-    setTimeout(() => { el.style.transition = ''; const c = inView(view, el.getBoundingClientRect()); dust(ov, c.x, c.y + el.offsetHeight / 2 - 6); SS.thud(true); setTimeout(() => beep(560 + placedN * 70), 100); if (then) then(); }, sec * 1000 / SPEED);
+    setTimeout(() => { el.style.transition = ''; const bx = el.closest('.dbox') || view, br = bx.getBoundingClientRect(), er = el.getBoundingClientRect(); dust(bx, er.left - br.left + er.width / 2, er.bottom - br.top - 6); SS.thud(true); setTimeout(() => beep(560 + placedN * 70), 100); if (then) then(); }, sec * 1000 / SPEED);
   }
   function place(i, box, from, rot = 0) {
     const el = cards[i], c = BK.CARDS[i]; if (first[i]) return; first[i] = box; counts.decisions++; placedN++;
@@ -283,7 +283,7 @@ function stepWho() {
       if (box !== c.box) {   // it slides gently across to the box that Florence's sentence names
         setTimeout(() => { const b0 = el.getBoundingClientRect(); slot(c.box).append(el); const z = el.getBoundingClientRect(); el.style.transition = 'none'; el.style.transform = `translate(${b0.left - z.left}px, ${b0.top - z.top}px)`;
           void el.offsetWidth; el.style.transition = `transform ${0.9 / SPEED}s cubic-bezier(.45,.05,.3,1)`; el.style.transform = 'none';
-          setTimeout(() => { el.style.transition = ''; const q = inView(view, el.getBoundingClientRect()); dust(ov, q.x, q.y + el.offsetHeight / 2 - 6); SS.thud(true); done(); }, 950 / SPEED); }, 640 / SPEED);
+          setTimeout(() => { el.style.transition = ''; const bx = el.closest('.dbox') || view, br = bx.getBoundingClientRect(), er = el.getBoundingClientRect(); dust(bx, er.left - br.left + er.width / 2, er.bottom - br.top - 6); SS.thud(true); done(); }, 950 / SPEED); }, 640 / SPEED);
       } else done();
     });
   }

@@ -133,7 +133,7 @@ export function vcMat(kind) {
 // a plain lit material of the kit (a picture, but not glowing, not see-through and not already taught) is cloned and taught the night tint and the
 // cloud shadows, so that grass, leaves and roofs inside the town turn with the light like the land outside it
 const owned = new Map();
-function ownMat(mat) { if (!mat.isMeshLambertMaterial || mat.userData.patched || mat.transparent || (mat.emissive && mat.emissive.getHex() !== 0) || mat.onBeforeCompile.toString().length > 30) return mat;
+export function ownMat(mat) { if (!mat.isMeshLambertMaterial || mat.userData.patched || mat.transparent || (mat.emissive && mat.emissive.getHex() !== 0) || mat.onBeforeCompile.toString().length > 30) return mat;
   if (!owned.has(mat.uuid)) owned.set(mat.uuid, patch(mat.clone(), { tint: true, clouds: true })); return owned.get(mat.uuid); }
 const tmpM = new THREE.Matrix4(), tmpN = new THREE.Matrix3(), tmpV = new THREE.Vector3();
 let keyN = 0;

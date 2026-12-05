@@ -47,7 +47,7 @@ export function buildSky(g) {
   const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3)); sg.setAttribute('aPh', new THREE.BufferAttribute(ph, 1));
   const stars = new THREE.Points(sg, new THREE.ShaderMaterial({ vertexShader: STAR_V, fragmentShader: STAR_F, uniforms: { uTime: U.uTime, uNight: U.uNight }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
   stars.frustumCulled = false; stars.renderOrder = -9; dome.add(stars);
-  const follow = (o) => { o.onBeforeRender = (rr, sc, camera) => { o.position.copy(camera.position); o.updateMatrixWorld(true); }; };
+  const follow = (o) => { o.onBeforeRender = (rr, sc, camera) => { o.position.setFromMatrixPosition(camera.matrixWorld); if (o.parent) o.parent.worldToLocal(o.position); o.updateMatrixWorld(true); }; };
   follow(dome);
 
   // ---- three layers of clouds ----------------------------------------------------------------------------------------------------------------

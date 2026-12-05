@@ -24,10 +24,10 @@ export const toLine = (p) => { const a = Math.max(0, Math.min(LEN, alongOf(p))),
 
 export const E_FAST = 6; export let E_SLOW = 2; export const setSlow = (v) => { E_SLOW = v; }; export const FLEET_SPEED = 3, DOWN_SPEED = 3, NEAR_SLOW = 8, NEAR_STOP = 6, PASS_BY = 20, MIN_PER_SEC = 1 / 2.75;
 // Timings tuned so that every case of the brief's table falls inside its range (the director's decision 6). See QUESTIONS.md.
-// The five crossers fly at 1.6 units a second and Taxi 7 at 2.2. Taxi 7 is timed to meet the emergency drone when it flies along a wide path,
+// The five crossers fly at 1.6 units a second and Taxi 7 at 1.4, a little slower, so that it is near the line for longer. Taxi 7 is timed to meet the emergency drone when it flies along a wide path,
 // so that a Taxi 7 nobody clicks holds it up. The emergency drone stops for any craft still in the air within 6 units ahead of it, and waits
 // half a second more after it has passed. A craft that has come down below 12 units no longer slows it.
-export const TUNE = { crossSpeed: 1.6, t7Speed: 2.2, t7Meet: 'wide', ahead: true, hold: 0.5, downQuiet: true };
+export const TUNE = { crossSpeed: 1.6, t7Speed: 1.4, t7Meet: 'wide', ahead: true, hold: 0.5, downQuiet: true };
 export const minutesOf = (sec) => Math.round(sec * MIN_PER_SEC);
 const HEIGHT = { one: 22, low: 18, high: 26 };
 

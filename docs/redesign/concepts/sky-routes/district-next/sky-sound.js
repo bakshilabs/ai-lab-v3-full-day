@@ -3,6 +3,8 @@
 //
 //   const h = hum(craft)  starts a hum for one craft; h.near(n) sets its loudness (0 to 1); h.stop() ends it. craft is 'drone' or 'taxi', or a craft from craft.js
 //   whoosh()  alert()  urgent()  thud(soft)  flap()  bell()  wind(on)
+//   ambience(time, on)  a very quiet bed of open air for the time of day (8 to 20): soft wind and a few bird notes by day, fewer birds and a low
+//                       evening hum at dusk, crickets at night. Call it again with a new time to change it, and with on = false to stop it
 let ctx = null, out = null, pressed = false;
 const wake = () => { pressed = true; window.removeEventListener('pointerdown', wake, true); window.removeEventListener('keydown', wake, true); };
 window.addEventListener('pointerdown', wake, true); window.addEventListener('keydown', wake, true);
@@ -47,3 +49,21 @@ let windNode = null;
 export function wind(on = true) { const c = audio(); if (!c) return;
   if (on && !windNode) { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = noise(c); s.loop = true; f.type = 'lowpass'; f.frequency.value = 380; g.gain.value = 0.0001; s.connect(f); f.connect(g); g.connect(out); s.start(); g.gain.linearRampToValueAtTime(MAX * 0.5, c.currentTime + 1); windNode = { s, g }; }
   else if (!on && windNode) { const { s, g } = windNode; windNode = null; g.gain.cancelScheduledValues(c.currentTime); g.gain.setValueAtTime(g.gain.value, c.currentTime); g.gain.linearRampToValueAtTime(0.0001, c.currentTime + 1); s.stop(c.currentTime + 1.05); } }
+
+// ---- the open air under everything (LOOK-AND-FEEL-UPGRADE.md, A6): quieter than any other sound ---------------------------------------------
+let amb = null;
+export function ambience(time = 9, on = true) { const c = audio(); if (!c) return;
+  const day = time <= 16 ? 1 : time >= 19 ? 0 : (19 - time) / 3, dusk = time < 16 ? 0 : time <= 17.5 ? (time - 16) / 1.5 : time <= 19.5 ? 1 - (time - 17.5) / 2 : 0, night = time <= 17.5 ? 0 : Math.min(1, (time - 17.5) / 2);
+  if (!on) { if (amb) { const a = amb; amb = null; clearInterval(a.timer); a.g.gain.cancelScheduledValues(c.currentTime); a.g.gain.setValueAtTime(a.g.gain.value, c.currentTime); a.g.gain.linearRampToValueAtTime(0.0001, c.currentTime + 1.5); setTimeout(() => { try { a.s.stop(); a.hum.stop(); } catch (e) { /* already stopped */ } }, 1700); } return; }
+  if (!amb) { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), w = c.createGain(), hum = c.createOscillator(), hg = c.createGain();
+    s.buffer = noise(c); s.loop = true; f.type = 'lowpass'; f.frequency.value = 300; s.connect(f); f.connect(w); w.connect(g);
+    hum.type = 'sine'; hum.frequency.value = 62; hum.connect(hg); hg.connect(g); g.gain.value = 0.0001; g.connect(out); s.start(); hum.start();
+    amb = { s, g, w, hum, hg, day, dusk, night, timer: 0 };
+    // now and then a bird note by day, or a run of cricket chirps at night; each is very short and very soft
+    amb.timer = setInterval(() => { if (!amb) return; const t = c.currentTime;
+      if (Math.random() < 0.35 * amb.day) { const f0 = 2200 + Math.random() * 1400, o = c.createOscillator(), e = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.linearRampToValueAtTime(f0 * 1.25, t + 0.08); o.frequency.linearRampToValueAtTime(f0 * 0.9, t + 0.16);
+        o.connect(e); e.connect(amb.g); env(e, t, 0.01, 0.12, 0.1, 0.06); o.start(t); o.stop(t + 0.25); }
+      if (Math.random() < 0.8 * amb.night) for (let k = 0; k < 3; k++) { const o = c.createOscillator(), e = c.createGain(), tt = t + k * 0.09; o.type = 'triangle'; o.frequency.value = 4300 + Math.random() * 200; o.connect(e); e.connect(amb.g); env(e, tt, 0.005, 0.06, 0.03, 0.02); o.start(tt); o.stop(tt + 0.08); } }, 900); }
+  Object.assign(amb, { day, dusk, night }); const t = c.currentTime;
+  amb.w.gain.setTargetAtTime(0.8 * (0.4 + 0.6 * day) * (1 - 0.6 * night), t, 0.5); amb.hg.gain.setTargetAtTime(0.25 * dusk + 0.1 * night, t, 0.5);
+  amb.g.gain.cancelScheduledValues(t); amb.g.gain.setValueAtTime(Math.max(0.0001, amb.g.gain.value), t); amb.g.gain.linearRampToValueAtTime(MAX * 0.18, t + 1.5); }

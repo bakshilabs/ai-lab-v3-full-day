@@ -100,7 +100,7 @@ function mixCam(c) {
 s.camera = (c) => { tableView(c); moveCam(c); mixCam(c); };
 // the close view of a pad: it looks at the pad, its neighbours and what happens there, from 55 units away and 33 degrees up, so that the figures stand
 // more than 60 pixels tall in a window 1280 by 720; for the aeroplane and the herons it stands back a little and looks higher, so that they and the pad are both in the picture
-const CLOSEAT = { 1: { at: [-62, 7, -31], d: 50, yaw: -0.9 }, 2: { at: [-32, 4, 17], d: 50, up: 0.5 }, 3: { at: [-59, 2, 29], d: 50 }, 4: { at: [43, 9, 18], d: 58, up: 0.45, yaw: 0.15 },
+const CLOSEAT = { 1: { at: [-62, 7, -31], d: 50, yaw: -0.9 }, 2: { at: [-31, 5, 16], d: 44, up: 0.4 }, 3: { at: [-59, 2, 29], d: 50 }, 4: { at: [48, 9, 18], d: 60, up: 0.42, yaw: 0.1 },
   5: { at: [38, 9, -37], d: 50, up: 0.48, yaw: 0.7 }, 6: { at: [36, 3, -44], d: 50, yaw: 0.4 }, 7: { at: [41, 5, 15], d: 54 }, 8: { at: [50, 3, 28], d: 52 } };
 function closeView(n) { const o = CLOSEAT[n], up = o.up || 0.55, yaw = o.yaw ?? 0.12; CLOSE.at = [...o.at];
   CLOSE.eye = [o.at[0] + Math.sin(yaw) * Math.cos(up) * o.d, o.at[1] + Math.sin(up) * o.d, o.at[2] + Math.cos(yaw) * Math.cos(up) * o.d]; CLOSE.fov = 40; }
@@ -186,7 +186,7 @@ function bubble(n, up) { const p = speech[n], o = SPEAK[n]; p.up = up; if (up) {
   p.el.classList.toggle('up', up); p.el.classList.toggle(o.cls, !up); p.line.visible = !p.hide && !up; }
 // ---- the Depot, the eight sites with their rings and names, and the tray ----------------------------------------------------------------------
 const DEPOT_DOOR = [39, 0, -1.5];
-plate(s, 'The Depot. People can collect parcels here too.', [95, -0.6, -12], 'depot'); leader([45, 2.5, -9], [95, -0.6, -12]);
+const depotSign = plate(s, 'The Depot. People can collect parcels here too.', [95, -0.6, -12], 'depot'); const depotLine = leader([45, 2.5, -9], [95, -0.6, -12]);
 const YELLOW = new THREE.Color('#ffdf3d');
 const ringMat = () => new THREE.MeshBasicMaterial({ color: YELLOW.clone(), transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide });
 // where each site's name sign sits while a pad is held, as a CSS transform from the middle of its ring, chosen so that no name covers another ring, a sign or a face (QUESTIONS.md 5)
@@ -484,9 +484,11 @@ function built(list) {
 // ---- the tick, the start, and the address for checking --------------------------------------------------------------------------------------------
 // the signs on the floor beside the board are kept inside the window: in a narrow window a sign slides inwards along its line (QUESTIONS.md 7)
 const floorSigns = () => [...document.querySelectorAll('.plate.depot, .plate.speech')];
-function keepIn() { const vw = view.clientWidth; for (const el of floorSigns()) { if (el.style.display === 'none') continue; const left = parseFloat(el.style.left) || 0, w = el.offsetWidth, toLeft = el.classList.contains('to-left'), mid = el.classList.contains('up');
+function keepIn() { const vw = view.clientWidth, vh = view.clientHeight;
+  // a group's sign that would run under the band in a close view waits out of sight until the camera is back
+  for (const g of Object.values(groups)) g.sign.el.style.visibility = (parseFloat(g.sign.el.style.top) || 0) > vh - 30 ? 'hidden' : ''; for (const el of floorSigns()) { if (el.style.display === 'none') continue; const left = parseFloat(el.style.left) || 0, w = el.offsetWidth, toLeft = el.classList.contains('to-left'), mid = el.classList.contains('up');
   const a = mid ? left - w / 2 : toLeft ? left - w : left, shift = Math.min(0, vw - 10 - (a + w)) + Math.max(0, 10 - a); el.style.marginLeft = `${Math.round(shift)}px`; } }
-s.tick = (t) => { leanTick(now()); keepIn(); runFx(); padsTick(now()); town.tick(t); for (const g of Object.values(groups)) for (const f of g.figs) f.tick(t); for (const d of flying) d.tick(t); rings(t); };
+s.tick = (t) => { leanTick(now()); depotSign.hide = CLOSE.k > 0.2; depotLine.visible = !depotSign.hide; keepIn(); runFx(); padsTick(now()); town.tick(t); for (const g of Object.values(groups)) for (const f of g.figs) f.tick(t); for (const d of flying) d.tick(t); rings(t); };
 // decision 6: Florence's new words fade in over her old ones, so that her box is never empty; the old words stay on top while they fade out
 { const box = $('say'); new MutationObserver((recs) => { const gone = recs.flatMap((r) => [...r.removedNodes]).filter((q) => q.nodeType === 1 && !q.classList.contains('ghost')); if (!gone.length) return;
     const now2 = [...box.children].filter((q) => !q.classList.contains('ghost')); if (gone.map((q) => q.textContent).join('|') === now2.map((q) => q.textContent).join('|')) { now2.forEach((q) => q.classList.add('same')); return; }
