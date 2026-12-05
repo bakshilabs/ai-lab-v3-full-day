@@ -37,3 +37,23 @@ Each point is a gap in the brief or in what the brief relies on. For each one, t
 14. **No try-again path.** DIRECTION.md asks every `play.mjs` for `--again`. The closing has nothing to try again (the cards cannot be moved once placed, as the brief has no way to move them), so `play.mjs` has `--compare` in its place, which takes the same screens with the two check records.
 
 15. **The faint red glass is not faint at night.** The shared `noFly(..., { faint: true })` draws the glass at 0.12, but at night, with the glow of the lighting effects, the five painted squares of the sample read as bright red blocks, brighter than anything else in the town. This level uses the shared glass as it is, because the builder rules forbid changing `district/`. The director may want a night version of the faint glass.
+
+## Added with Part B of the look and feel upgrade (5 December 2026)
+
+19. **Where an open sign goes.** An open sign could cover nearby rings or the plate "Your first flight". The sign now tries four places round its ring (above, below, right and left), keeps inside the picture, and takes the place that covers the fewest other rings and the plate; it only moves to another place when that place is clearly better, so it does not jump as the town turns. This is the smallest change I could find, because the brief says what each sign says but not where it stands.
+
+20. **A warm light on the family.** On the last screen the family is seen from behind at night, as the brief asks, and they read as dark shapes with a wave that was hard to see. A soft warm lamp light now falls on their backs and raised arms from the camera's side. Nothing else in the picture changes.
+
+21. **The circling camera is left as the brief gives it.** The brief settles the night camera exactly (a radius of 150, a height of 95, a field of view of 40), so I did not change it, although the town is small in the frame. If the director agrees, a radius of about 120 and a height of about 76, at the same angle, would make the town fill the frame much better while still keeping all of it in view.
+
+22. **Stars and the moon.** Part B asks for the night town under stars with the moon on the lake. The stars and moon are a fixed sky round the camera, the same in every picture. From the high circling camera very little sky is in view, so the stars show chiefly on the last screen, from the hill; the moon's light on the lake shows as soft shimmering strips on the water.
+
+23. **The wave of light in this level.** Part B's "good result" wave of light from the Sky Tower is used once, when the fifth card is placed and Florence's closing sentence about who decides appears, because that is the closest this level comes to a result.
+
+24. **The far fleet lands without sound or pad lights.** Landings in the night town show a ring of dust on the pad, but there is no landing sound, because thirty craft land often and the sounds would pile up, and the pads' own landing lights are the district's and are left as they are.
+
+25. **The seed drone flies a little higher.** Its end point was raised from a height of 30 to 36, so that its light ends among the stars above Robot Farm rather than just above the far land, where it becomes one more star.
+
+26. **Robot Farm answers.** A row of seven lamps along the farm track and the roof of a long glasshouse at Robot Farm are dark at first and come on one after another just after the seed drone becomes a star, with one soft high note. They are new blocks in this level's own far farm.
+
+27. **Part A is not in yet.** At the time of these pictures the shared district had no `traffic` option and no `ambience` sound. The level calls the ambience only if it exists, so it will be heard once the district has it.
