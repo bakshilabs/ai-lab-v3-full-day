@@ -157,7 +157,11 @@ function burst(at, { n = 8, hex = COL, size = 0.32, r0 = 0.6, r1 = 2.6, rise = 0
   sTw(sec, (k) => { const e = 1 - (1 - k) * (1 - k), r = r0 + (r1 - r0) * e; for (const [cx, cz, m] of bits) m.position.set(cx * r, flat ? rise * e : rise * Math.sin(k * Math.PI), cz * r); mat.opacity = 0.95 * (1 - k);
     if (k >= 1) { g.removeFromParent(); mat.dispose(); } }); }
 const dustRing = (at) => burst(at, { n: 18, hex: '#d9c9a3', size: 0.38, r0: 0.9, r1: 3.8, rise: 0.35, sec: 0.8, flat: true });
-const sparks = (at) => burst(at, { n: 8, hex: COL, size: 0.36, r0: 0.8, r1: 3.2, rise: 0.4, sec: 0.4 });
+const sparks = (at, k = 1) => burst(at, { n: 8, hex: COL, size: 0.36 * k, r0: 0.8 * k, r1: 3.2 * k, rise: 0.4 * k, sec: 0.4 });
+// the white ring of a close call, kept on the level's own clock so that it slows with the slow motion and holds for a picture
+const RING = new THREE.RingGeometry(0.86, 1, 40);
+function closeRing(at) { const m = new THREE.Mesh(RING, fxMat('#ffffff', 0.9)); m.material.side = THREE.DoubleSide; m.material.color.multiplyScalar(2); m.rotation.x = -Math.PI / 2; m.position.set(...at); s.g.add(m);
+  sTw(0.7, (k) => { const r = 1.4 + 4.6 * (1 - (1 - k) * (1 - k)); m.scale.set(r, r, r); m.material.opacity = 0.9 * (1 - k); if (k >= 1) { m.removeFromParent(); m.material.dispose(); } }); }
 function rimRun(at) { const g = new THREE.Group(); g.position.set(at[0], at[1] + 0.25, at[2]); s.g.add(g); const ms = [];
   for (let i = 0; i < 8; i++) { const m = new THREE.Mesh(DOT, fxMat('#ffffff', 0.25)); m.material.color.multiplyScalar(1.6); m.scale.setScalar(0.42); m.position.set(Math.cos(i / 8 * Math.PI * 2) * 3.2, 0, Math.sin(i / 8 * Math.PI * 2) * 3.2); g.add(m); ms.push(m); }
   sTw(1.2, (k) => { const lit = k * 8; ms.forEach((m, i) => { const d = lit - i; m.material.opacity = d < 0 ? 0.2 : d < 1 ? 1 : Math.max(0.2, 1 - (d - 1) * 0.6); }); if (k >= 1) { for (const m of ms) m.material.dispose(); g.removeFromParent(); } }); }
@@ -217,7 +221,7 @@ const showBase = () => { says(F.base); F.tellUntil = 0; };
 function tell(text, sec) { says([text]); F.tellUntil = simT + sec; }
 
 // a close call (B3.1): time slows to four tenths for 0.8 seconds, the camera leans towards the other thing, the white ring opens and both craft wobble
-function closeCall(id, at, other, toward) { const fl = F.flight; if (!fl || fl.close.some((c) => c.id === id)) return; fl.close.push({ id, at: at.map((v) => +v.toFixed(1)) }); me.wobble(); if (other) other.wobble(); whoosh();
+function closeCall(id, at, other, toward) { const fl = F.flight; if (!fl || fl.close.some((c) => c.id === id)) return; fl.close.push({ id, at: at.map((v) => +v.toFixed(1)) }); me.wobble(); if (other) other.wobble(); closeRing([F.x, F.y, F.z]); whoosh();
   FEEL.slowUntil = performance.now() / 1000 + 0.8; lean(toward || (other ? [other.x, other.y, other.z] : at)); evt('close'); }
 function lowOver(pl) { const fl = F.flight; fl.low.push(pl); fl.lowAt[pl] = [F.x, groundAt(F.x, F.z), F.z];
   lean(fl.lowAt[pl]); tintPulse(); beep(260, 0.14); evt('low');   // a place disturbed (B3.2): the camera leans to it, a low note, the red edge pulses once
@@ -471,7 +475,7 @@ function trailsFrame() {
       if (L > 1e-6) { dx /= L; dz /= L; T.dir = [dx, dz]; } else [dx, dz] = T.dir || [1, 0];
       P.set([q[0] - dz * w, 21.2, q[1] + dx * w, q[0] + dz * w, 21.2, q[1] - dx * w], i * 6); }
     T.m.geometry.attributes.position.needsUpdate = true; } }
-function pressed(d) { const g = d.c.group, body = d.c.body; sparks([g.position.x, 22, g.position.z]); evt('press');
+function pressed(d) { const g = d.c.group, body = d.c.body; sparks([g.position.x, 22.6, g.position.z], 4); closeRing([g.position.x, 22.3, g.position.z]); evt('press');
   sTw(0.18, (k) => { body.scale.setScalar(1 + 0.15 * Math.sin(k * Math.PI)); if (k >= 1) body.scale.setScalar(1); }); }
 function thirtyFrame(dt) {
   if (!TH.list.length) return;

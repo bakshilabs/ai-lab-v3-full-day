@@ -13,7 +13,7 @@ const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const PORT = 8825;
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
 await new Promise((r) => srv.once('listening', r));
-const args = process.argv.slice(2), opt = (name, d) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : d; }, speed = +opt('--speed', 1), single = args.includes('--at'), again = args.includes('--again'), [W, H] = opt('--size', '1280x720').split('x').map(Number);
+const args = process.argv.slice(2), opt = (name, d) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : d; }, speed = +opt('--speed', 1), single = args.includes('--at') && !args.includes('--feel'), again = args.includes('--again'), [W, H] = opt('--size', '1280x720').split('x').map(Number);
 const out = again ? 'pictures/play-again' : 'pictures/play';
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const URL = `http://localhost:${PORT}/concepts/sky-routes/levels/4-make-way/index.html`; let errors = 0, n = 0;
@@ -30,7 +30,32 @@ const fitCheck = (p) => p.evaluate(() => { const bad = [], vw = innerWidth, vh =
   const v = document.getElementById('view').getBoundingClientRect(); return { view: `${Math.round(v.width)}x${Math.round(v.height)}`, bad }; });
 const save = async (p, dir, name) => { fs.mkdirSync(path.join(here, dir), { recursive: true }); const file = path.join(here, dir, `${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 84, timeout: 300000 }); console.log(`${dir}/${name}.jpg`, fs.statSync(file).size, 'bytes', await p.evaluate(() => window.sky.step)); };
 
-if (single) { for (const a of args.slice(args.indexOf('--at') + 1).filter((q) => q.includes('::'))) { const [name, query, ms = 5000] = a.split('::'); const p = await open(query); await p.waitForTimeout(+ms); await save(p, 'pictures/check', name); const f = await fitCheck(p); console.log('   fit', f.view, f.bad.length ? f.bad.join(' | ') : 'nothing cut or small'); await p.close(); } }
+if (args.includes('--feel')) {   // pictures for the checklist of LOOK-AND-FEEL-UPGRADE.md Part B, taken with the level slowed down so that a short moment can be caught
+  const dir = 'pictures/feel', at = async (p, name) => save(p, dir, name), feel = (p) => p.evaluate(() => { const f = window.sky.feel; return { closeAt: f.closeAt, landAt: f.landAt, waveAt: f.waveAt }; });
+  // 1. the first picture fading in from sky blue, the press on the emergency drone, the camera half-way up, and the lights of the dusk sky
+  let p = await open('speed=0.02'); await p.waitForFunction(() => document.getElementById('fadein') && getComputedStyle(document.getElementById('fadein')).opacity < 0.9, null, { polling: 50 }); await at(p, '01-first-picture-fading-in'); await p.close();
+  p = await open('speed=0.1'); await p.waitForTimeout(7000); await at(p, '02-roof-dusk-lights');
+  const [ex, ey] = await p.evaluate(() => window.sky.craftSpot('emergency')); await p.mouse.click(ex, ey); await p.waitForTimeout(700); await at(p, '03-press-swell-and-sparks');
+  await p.waitForTimeout(9000); await at(p, '04-camera-half-way-up'); await p.close();
+  // 2. the sweep, a drag held, the drop, and the carpet unrolling
+  p = await open('at=path&speed=0.1'); await p.waitForTimeout(4000); await at(p, '05-sweep-from-the-sky-tower');
+  { const [x0, y0] = await p.evaluate(() => window.sky.craftSpot('handleNorth')), [x1, y1] = await p.evaluate(() => window.sky.spotAt(0.5, 15)); await p.mouse.move(x0, y0); await p.mouse.down(); await p.mouse.move(x0 + 3, y0 - 3, { steps: 2 }); await p.mouse.move(x1, y1, { steps: 10 }); await p.waitForTimeout(1500); await at(p, '06-drag-held-places-glowing');
+    const [x2, y2] = await p.evaluate(() => window.sky.spotAt(0.5, 21)); await p.mouse.move(x2, y2, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(3200); await at(p, '07-drop-dust-ring-and-carpet-unrolling'); }
+  await p.close();
+  // 3. a close call with no path, and the blue light under the emergency drone
+  p = await open('at=path&speed=0.25'); await p.waitForTimeout(1500); await p.click('button:text-is("Send the emergency drone")', { force: true }); await p.waitForFunction(() => window.sky.feel.closeAt !== undefined, null, { polling: 50 }); await at(p, '08-close-call-ring-and-lean'); await p.close();
+  // 4. a good result: the landing, the rows arriving, and the wave of light
+  p = await open('at=path&speed=0.25'); await p.waitForTimeout(1500); await p.click('button:text-is("Wide path")', { force: true }); await p.waitForTimeout(2500); await at(p, '09-carpet-unrolling-after-a-mark');
+  await p.click('button:text-is("Send the emergency drone")', { force: true }); await p.waitForFunction(() => window.sky.S.run && window.sky.S.run.warnedAt !== null, null, { polling: 50 });
+  await p.evaluate(() => { window.sky.S.holdAt = window.sky.S.run.t; }); await p.waitForFunction(() => window.sky.S.heldAt !== null); const [tx, ty] = await p.evaluate(() => window.sky.craftSpot('taxi7')); await p.mouse.click(tx, ty); await p.waitForTimeout(500); await at(p, '10-taxi-7-pressed'); await p.evaluate(() => { window.sky.S.holdAt = null; window.sky.S.heldAt = null; });
+  await p.waitForTimeout(6000); await at(p, '11-blue-light-on-the-roofs');
+  await p.waitForFunction(() => window.sky.feel.landAt !== undefined, null, { polling: 50 }); await at(p, '12-landing-dust-ring');
+  await p.waitForFunction(() => window.sky.step === 'result', null, { polling: 50 }); await p.waitForTimeout(200); await at(p, '13-result-rows-arriving-and-cross-fade'); await p.waitForTimeout(1200); await at(p, '14-wave-of-light'); await p.waitForTimeout(6000); await at(p, '15-result-settled');
+  console.log('feel moments', JSON.stringify(await feel(p))); await p.close();
+  // 5. the result rows caught arriving one at a time, slowed twenty times
+  p = await open('at=result&path=wide&hand=1&speed=0.05'); await p.waitForTimeout(2500); await at(p, '16-first-row-whole-next-arriving'); await p.close();
+}
+else if (single) { for (const a of args.slice(args.indexOf('--at') + 1).filter((q) => q.includes('::'))) { const [name, query, ms = 5000] = a.split('::'); const p = await open(query); await p.waitForTimeout(+ms); await save(p, 'pictures/check', name); const f = await fitCheck(p); console.log('   fit', f.view, f.bad.length ? f.bad.join(' | ') : 'nothing cut or small'); await p.close(); } }
 else {
   const p = await open(`speed=${speed}`), shot = async (name, ms = 1200) => { await p.waitForTimeout(ms); await save(p, out, `${String(++n).padStart(2, '0')}-${name}`); };
   const spot = (name) => p.evaluate((q) => window.sky.craftSpot(q), name), step = (name) => p.waitForFunction((s) => window.sky.step === s, name);

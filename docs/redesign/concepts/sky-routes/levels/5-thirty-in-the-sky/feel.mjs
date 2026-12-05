@@ -1,0 +1,60 @@
+// Takes the pictures for the checklist of Part B (LOOK-AND-FEEL-UPGRADE.md) and saves them in pictures/feel/, with a contact sheet pictures/feel/sheet.jpg.
+//   node feel.mjs     (port 8826; run it only when no other render of this level is running)
+// The recording machine draws slowly, so each short moment is caught by running the level slowly: ?speed= slows the level's own moves and effects,
+// and the browser's animation rate slows the page's fades and arrivals. Nothing in the level changes for this; only the clock it is shown with.
+import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
+const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..'), port = 8826;
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg' };
+const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(port);
+await new Promise((r) => srv.once('listening', r));
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const URL = `http://localhost:${port}/concepts/sky-routes/levels/5-thirty-in-the-sky/index.html`, out = path.join(here, 'pictures/feel'); fs.mkdirSync(out, { recursive: true });
+let errors = 0;
+const rec = (pads) => JSON.stringify({ colour: 'orange', pads, rules: { painted: [[4, 7], [10, 3], [11, 3], [10, 7], [11, 7]], zones: { school: true, lake: true, planes: true }, extra: 0, gap: 5, heights: 2 }, way: { path: 'wide', minutes: 6, delayed: 7, byHand: true } });
+const open = async (query, { pads = [1, 3, 6], rate = 1, wait = true } = {}) => { const p = await browser.newPage({ viewport: { width: 1280, height: 720 } }); p.setDefaultTimeout(400000);
+  p.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); });
+  await p.addInitScript((r) => { try { localStorage.setItem('skyroutes.v1', r); } catch (e) { /* none */ } }, rec(pads));
+  if (rate !== 1) { const cdp = await p.context().newCDPSession(p); await cdp.send('Animation.enable'); await cdp.send('Animation.setPlaybackRate', { playbackRate: rate }); }
+  await p.goto(`${URL}?${query}`, { waitUntil: wait ? 'load' : 'commit' }); if (wait) await p.waitForFunction(() => window.sky && window.sky.step); return p; };
+const shot = async (p, name) => { const f = path.join(out, `${name}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 84, timeout: 240000 }); console.log(`pictures/feel/${name}.jpg`, fs.statSync(f).size, 'bytes', await p.evaluate(() => window.sky && window.sky.step).catch(() => 'not ready')); };
+const press = (p, words) => p.click(`button:text-is("${words}")`, { force: true });
+const last = (p, what) => p.evaluate(() => { window.sky.feel.last = null; }).then(() => p.waitForFunction((w) => window.sky.feel.last === w, what, { timeout: 400000 }));
+const GOOD = 'rush=groups&wind=slow&pad=next&sensor=land';
+
+{ // B4: before the first picture the page is sky blue; then it fades in (the fade slowed to a tenth)
+  const p = await open('speed=1', { rate: 0.1, wait: false }); await p.waitForTimeout(300); await shot(p, '01-before-the-first-picture');
+  await p.waitForFunction(() => document.body.classList.contains('ready')); await p.waitForTimeout(1200); await shot(p, '02-fading-in-from-sky-blue'); await p.close(); }
+
+{ // B2.2 and B2.1: a craft under the pointer, then pressed (the level at a tenth of its speed, so the swell and the sparks last long enough to be drawn)
+  const p = await open('speed=0.1'); await p.evaluate(() => { window.sky.S.holdAt = 0.3; }); await press(p, 'Start the morning'); await p.waitForFunction(() => window.sky.S.heldAt === 0.3);
+  const spot = await p.evaluate(() => { for (let i = 0; i < 30; i++) { const q = window.sky.craftSpot(i); if (q && q[0] > 300 && q[0] < 1000 && q[1] > 120 && q[1] < 400) return q; } return null; });
+  if (spot) { await p.mouse.move(spot[0], spot[1]); await p.waitForTimeout(600); await shot(p, '03-craft-under-the-pointer'); await p.mouse.click(spot[0], spot[1]); await shot(p, '04-craft-pressed-swell-and-sparks'); }
+  else console.log('NO CRAFT on screen to press'); await p.close(); }
+
+{ // B1.1: the camera's move back to the morning before a run again, caught part-way and at its end (the level at 0.15 of its speed)
+  const p = await open('speed=0.15&at=afternoon'); await p.evaluate(() => { window.sky.S.holdAt = 0.02; }); await shot(p, '05-camera-before-the-move');
+  await press(p, 'Run the morning again'); await p.waitForTimeout(2500); await shot(p, '06-camera-move-part-way');
+  await p.waitForFunction(() => window.sky.S.heldAt === 0.02); await shot(p, '07-camera-move-ended');
+  // B3.1: a close call, and B3.5: a landing, in the same slow morning
+  await p.evaluate(() => { window.sky.S.holdAt = 1; }); await last(p, 'close'); await shot(p, '08-close-call-white-ring-and-lean');
+  await last(p, 'landing'); await shot(p, '09-landing-dust-ring-and-pad-lights'); await p.close(); }
+
+{ // B3.2: a place disturbed: the pad on the school roof (pads 2, 3, 6); the red edge slowed to 0.15
+  const p = await open('speed=0.15', { pads: [2, 3, 6], rate: 0.15 }); await press(p, 'Start the morning'); await last(p, 'school'); await p.waitForTimeout(1500); await shot(p, '10-school-disturbed-red-edge'); await p.close(); }
+
+{ // B3.4: the day's rows arriving (the arrival slowed to 0.15)
+  const p = await open(`speed=1&at=day&${GOOD}`, { rate: 0.15 }); await p.waitForTimeout(3500); await shot(p, '11-rows-arriving'); await p.close(); }
+
+{ // B3.3: the wave of light from the Sky Tower when every mark is a tick (the level at 0.15 of its speed)
+  const p = await open(`speed=0.15&at=day&${GOOD}`);
+  await p.waitForFunction(() => window.sky.feel.last === 'wave'); await p.waitForTimeout(2500); await shot(p, '12-good-result-wave-of-light'); await p.close(); }
+
+{ // B6: the evening, late in its part, with the windows and the lamps lit
+  const p = await open('speed=1&at=evening'); await p.evaluate(() => { window.sky.S.holdAt = 0.9; }); await press(p, 'Start the evening'); await p.waitForFunction(() => window.sky.S.heldAt === 0.9);
+  await p.waitForTimeout(1200); await shot(p, '13-evening-windows-and-lamps'); await p.close(); }
+
+const files = fs.readdirSync(out).filter((f) => f.endsWith('.jpg') && f !== 'sheet.jpg').sort(), w = 400, h = 225;
+const sp = await browser.newPage({ viewport: { width: 4 * (w + 8) + 8, height: Math.ceil(files.length / 4) * (h + 30) + 8 } });
+await sp.setContent(`<body style="margin:0;padding:4px;background:#222;display:flex;flex-wrap:wrap;font:13px sans-serif;color:#eee">${files.map((f) => `<figure style="margin:4px;width:${w}px"><img src="http://localhost:${port}/concepts/sky-routes/levels/5-thirty-in-the-sky/pictures/feel/${f}" style="width:${w}px;height:${h}px;display:block"><figcaption>${f}</figcaption></figure>`).join('')}</body>`);
+await sp.waitForLoadState('networkidle'); await sp.screenshot({ path: path.join(out, 'sheet.jpg'), type: 'jpeg', quality: 80, fullPage: true }); console.log(`pictures/feel/sheet.jpg made from ${files.length} pictures`);
+console.log(errors ? `${errors} page errors` : 'no page errors'); await browser.close(); srv.close(); process.exit(errors ? 1 : 0);

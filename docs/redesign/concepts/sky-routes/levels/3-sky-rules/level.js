@@ -113,7 +113,7 @@ function pictureSign(svg, x, z) {
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, toneMapped: false })); sp.scale.set(10, 10, 1); sp.position.set(x, 34 + 5, z); s.g.add(sp);
   const post = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 34, 8), new THREE.MeshLambertMaterial({ color: '#f4f1e6' })); post.position.set(x, 17, z); post.castShadow = true; s.g.add(post);
   return sp; }
-const SIGN_AT = { school: [-33, 15], lake: [33, -37], planes: [55, 19] }   // inside each area, where the signs cover no other sign (QUESTIONS.md), SIGN_PIC = { school: SVG.bell, lake: SVG.heron, planes: SVG.plane };
+const SIGN_AT = { school: [-38, 10], lake: [35, -37], planes: [57, 21] } /* inside each area, where the signs cover no other sign (QUESTIONS.md) */, SIGN_PIC = { school: SVG.bell, lake: SVG.heron, planes: SVG.plane };
 const padIn = (name) => PADS.some((n) => SITES[n - 1] && AREAS[name].some((c) => c[0] === SITES[n - 1].cell[0] && c[1] === SITES[n - 1].cell[1]));
 for (const name of Object.keys(AREAS)) { const [x, z] = SIGN_AT[name]; pictureSign(SIGN_PIC[name], x, z); const p = plate(s, '', [x, 33.4, z], 'area'); /* it hangs from just beneath the picture sign */ p.el.innerHTML = `${esc(W.names[name])}${padIn(name) ? `<em>${esc(W.padHere)}</em>` : ''}`; }
 

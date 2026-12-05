@@ -336,12 +336,13 @@ async function stepJobs() {
   const lamp = new THREE.PointLight('#ffd9a8', 70, 20, 2); lamp.position.set(-52.5, 14.5, -39.5); s.g.add(lamp);
   // B6 (3): the drone's light, which stays the same size on the page as the drone grows small, and becomes one more star
   const starG = new THREE.BufferGeometry(); starG.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3));
-  const starM = new THREE.PointsMaterial({ color: new THREE.Color('#fff4dc').multiplyScalar(1.6), size: 5, sizeAttenuation: false, fog: false, transparent: true, opacity: 0, depthWrite: false }), star = new THREE.Points(starG, starM); star.frustumCulled = false; s.g.add(star);
+  const starM = new THREE.PointsMaterial({ color: new THREE.Color('#fff4dc').multiplyScalar(1.6), size: 6, sizeAttenuation: false, fog: false, transparent: true, opacity: 0, depthWrite: false }), star = new THREE.Points(starG, starM); star.frustumCulled = false; s.g.add(star);
+  const haloM = new THREE.PointsMaterial({ color: '#ffe7b0', size: 18, sizeAttenuation: false, fog: false, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, map: (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.25)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })() }), halo = new THREE.Points(starG, haloM); halo.frustumCulled = false; s.g.add(halo);
   const people = [...fam, gran].filter(Boolean); let lift = 0, liftTo = 0, flying = false, starOn = 0, droneHum = null;
   const prevTick = s.tick; s.tick = (t, dt) => { prevTick(t, dt); for (const p of fam) p.tick(t); d.tick(t);
     // B2.2: the drone lifts 0.3 units while the pointer rests on its ring
     if (!flying) { lift += (liftTo - lift) * Math.min(1, dt * 10); d.set(D0[0], D0[1] + lift, D0[2], SW); }
-    if (starOn) starM.opacity = starOn * (0.82 + 0.18 * Math.sin(t * 5.3) * Math.sin(t * 2.1)); };
+    if (starOn) { starM.opacity = starOn * (0.82 + 0.18 * Math.sin(t * 5.3) * Math.sin(t * 2.1)); haloM.opacity = starOn * (0.55 + 0.2 * Math.sin(t * 1.7)); } };
   const jobsHtml = `<div class="jobs"><b>People who do this work</b><div class="row"><div class="job"><b>Air traffic controller.</b> Watches the sky and keeps aircraft safely apart.</div><div class="job"><b>Drone pilot.</b> Flies a drone and looks after it.</div><div class="job"><b>Town planner.</b> Decides where things like landing pads should go.</div></div></div>`;
   const setTrayJobs = (buttons) => { const t = $('tray'); t.className = 'tray wide'; t.innerHTML = jobsHtml; for (const x of buttons) t.append(x); soft(['tray']); };
   ui({ step: 'On to Robot Farm', say: 'The farm robots at Robot Farm have asked for help. They need to learn what a ripe tomato looks like. Click your drone to send them a box of seeds.', tray: [] }); soft(); setTrayJobs([]);

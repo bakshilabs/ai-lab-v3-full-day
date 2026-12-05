@@ -84,7 +84,9 @@
   .tint { inset: 0; opacity: 0; box-shadow: inset 0 0 90px 30px rgba(229, 72, 77, .55); }
   .tint.on { animation: tint 1s ease both; } @keyframes tint { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
   /* while the play script holds the clock for a picture, the page's own animations hold too */
-  body.held *, body.held *::before { animation-play-state: paused !important; }
+  body.held .wisp, body.held .tint, body.held .paper .row > *, body.held .count, body.held .speedlines i, body.held .streaks i, body.held .warn { animation-play-state: paused !important; }
+  /* Florence's bubble is not shown while she has nothing to say */
+  .say:empty { visibility: hidden; }
   @media (max-width: 900px), (max-height: 700px) { .paper .row { font-size: 15px; grid-template-columns: 96px minmax(0, 1fr); gap: 6px; } .paper h3 { font-size: 18px; } .paper { padding: 7px 10px 8px; gap: 3px; } .paper .pic svg { width: 22px; height: 22px; } .paper .pic svg.wide { width: 54px; height: 30px; } .help { font-size: 17px; } .alt svg { width: 78px; height: 160px; } .alt { top: 96px; } .licence p { font-size: 16px; } }
 </style>
 </head>

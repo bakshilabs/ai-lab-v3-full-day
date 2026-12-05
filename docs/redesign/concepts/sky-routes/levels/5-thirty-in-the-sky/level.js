@@ -420,15 +420,15 @@ $('c').addEventListener('pointerleave', () => { FEEL.hover = null; });
 // B3.1 and B3.2: the moment something goes wrong
 const edge = document.createElement('div'); edge.className = 'edge'; $('view').append(edge);
 function redEdge() { edge.classList.remove('go'); void edge.offsetWidth; edge.classList.add('go'); }
-function moment(ev) { lean(ev.x, ev.kind === 'close' ? 21 : 12, ev.z);
+function moment(ev) { FEEL.last = ev.fx || ev.kind; lean(ev.x, ev.kind === 'close' ? 21 : 12, ev.z);
   if (ev.kind === 'close') { loud(() => whoosh()); const who = (ev.who || []).filter(Boolean); const p = who.length ? who.reduce((a, c) => a.map((v, i) => v + c.shown[i] / who.length), [0, 0, 0]) : [ev.x, 21, ev.z]; ring(p, '#ffffff', 1.5, 9, 0.6, 0.95, false); }
   if (ev.fx === 'school' || ev.fx === 'herons' || ev.fx === 'plane') redEdge(); }
 // B3.5: a landing is felt: the shadow closes up (the town's shadow does this), a ring of dust opens, the pad's lights run once and thud plays (softly, and not more than once in two seconds)
-function landed(c, p) { ring([p[0], p[1] + 0.15, p[2]], '#d9c7a4', 1, 5.5, 0.6, 0.75);
+function landed(c, p) { FEEL.last = 'landing'; ring([p[0], p[1] + 0.15, p[2]], '#d9c7a4', 1, 5.5, 0.6, 0.75);
   if (c.padIdx >= 0 && Math.hypot(p[0] - padAt(c.padIdx)[0], p[2] - padAt(c.padIdx)[2]) < 7) { const pd = town.pads[c.padIdx]; pd.setLights(false); setTimeout(() => pd.setLights(true), 140); setTimeout(() => pd.setLights(false), 280); setTimeout(() => pd.setLights(true), 420); }
   const now = performance.now(); if (now - FEEL.lastThud > 2000) { FEEL.lastThud = now; loud(() => thud(true)); } }
 // B3.3: a good result: a wave of warm light of the fleet's colour runs outward from the Sky Tower in 1.2 seconds, the people it passes cheer, and the ding plays
-function goodWave() { const T = town.places.skyTower ? [town.places.skyTower.x, 0.4, town.places.skyTower.z] : [-3, 0.4, -3]; ring(T, FCOL, 2, 120, 1.2, 0.7); ring([T[0], 0.5, T[2]], '#fff1c4', 1, 100, 1.2, 0.45);
+function goodWave() { FEEL.last = 'wave'; const T = town.places.skyTower ? [town.places.skyTower.x, 0.4, town.places.skyTower.z] : [-3, 0.4, -3]; ring(T, FCOL, 2, 120, 1.2, 0.7); ring([T[0], 0.5, T[2]], '#fff1c4', 1, 100, 1.2, 0.45);
   for (const p of [...Object.values(town.people).flat(), ...town.children]) { const d = Math.hypot(worldX(p) - T[0], worldZ(p) - T[2]); setTimeout(() => { if (p.wave) p.wave(); }, d / 120 * 1200 / SPEED); }
   setTimeout(() => chime(), 300); }
 // B3.4: the day's result rows arrive one at a time: the picture, then the sentence, then the mark, which draws itself with its own small sound
@@ -446,7 +446,8 @@ function feelTick(t) { const dt = Math.max(0, t - lastT); lastT = t; camera(t); 
   if (S.running && !fleetHum) { try { fleetHum = hum('drone'); } catch (e) { fleetHum = { near() {}, stop() {} }; } }
   if (fleetHum) { const cp = cam.position; let dmin = Infinity; for (const c of C) if (c.shown) dmin = Math.min(dmin, Math.hypot(c.shown[0] - cp.x, c.shown[1] - cp.y, c.shown[2] - cp.z)); try { fleetHum.near(S.step === 'end' ? 0.15 : clamp(1 - (dmin - 90) / 120) * (S.running ? 1 : 0.4)); } catch (e) { /* no sound */ } }
   const windy = S.part === 'afternoon' && S.running && S.u < 2.5; if (windy) windOff += dt * 18;
-  town.clouds.list.forEach((cl, i) => { if (windOff) cl.p.position.x = ((cl.p.position.x + windOff + 260) % 520 + 520) % 520 - 260; const q = cl.p.getWorldPosition(wv), sh = cloudShadows[i]; sh.position.set(q.x - 12, groundAt(q.x - 12, q.z) + 0.25, q.z + 6); sh.visible = S.step !== 'end' && Math.abs(q.x) < 120 && Math.abs(q.z) < 120; });
+  town.clouds.list.forEach((cl, i) => { if (windOff) cl.p.position.x = ((cl.p.position.x + windOff + 260) % 520 + 520) % 520 - 260; const q = cl.p.getWorldPosition(wv), sh = cloudShadows[i], cp = cam.position; cl.p.visible = S.step === 'end' || Math.hypot(q.x - cp.x, q.y - cp.y, q.z - cp.z) > 90;   // hidden near the camera after the wind has moved it
+    sh.position.set(q.x - 12, groundAt(q.x - 12, q.z) + 0.25, q.z + 6); sh.visible = S.step !== 'end' && Math.abs(q.x) < 120 && Math.abs(q.z) < 120; });
   const h = FEEL.hover; halo.visible = !!h && S.step !== 'end'; if (h) { const p = h.shown; halo.position.set(p[0], p[1] + 1.2, p[2]); halo.scale.setScalar(h.kind === 'taxi' ? 4.2 : 3.4); } }
 
 // ---- counting for the lessons -----------------------------------------------------------------------------------------------------------------------
@@ -462,6 +463,9 @@ window.sky = { S, R, counts, get step() { return S.step; }, record: () => { try 
     const c = Mo.CARDS[card].choices.find(([v, w]) => v === choice || w === choice); return c ? setRule(card, c[0]) : false; },
   pinSpot(n) { const p = visiblePins().filter((q) => !q.hide)[n]; if (!p) return null; const r = p.el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; },
   day: () => dayNow(), runs: S.runs, pins: () => visiblePins().length,
+  // for feel.mjs only: what the last felt moment was, and where a craft is on the screen
+  clouds: () => ({ cam: cam.position.toArray().map(Math.round), list: town.clouds.list.map((c) => [...c.p.getWorldPosition(new THREE.Vector3()).toArray().map(Math.round), c.p.visible]) }),
+  feel: FEEL, craftSpot(i) { const c = C[i]; if (!c || !c.shown) return null; const v = new THREE.Vector3(...c.shown).project(cam), r = $('c').getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; },
   // for check.mjs only: runs a part at once, with no animation, and returns what it brought
   run: async (part) => { const r = await runPart(part, { instant: true }); return r && r.events.map((e) => ({ min: e.min, kind: e.kind, fx: e.fx, card: e.card, text: e.text })); } };
 

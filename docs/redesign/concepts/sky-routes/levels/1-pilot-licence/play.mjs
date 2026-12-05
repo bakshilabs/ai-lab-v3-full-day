@@ -69,12 +69,12 @@ if (feelRun) {
   fs.mkdirSync(path.join(here, 'pictures/feel'), { recursive: true }); await p.screenshot({ path: path.join(here, 'pictures/feel/f01-before-first-picture.jpg'), type: 'jpeg', quality: 84 }); console.log('pictures/feel/f01-before-first-picture.jpg');
   await p.waitForFunction(() => window.sky && window.sky.firstAt); await p.waitForTimeout(3500); await p.evaluate(() => window.sky.pause(true)); await held(p, 'f02-first-picture-faded-in');
   await after(p, 'takeoff', 0.2); await press(p, 'Take off'); await held(p, 'f03-camera-0.2s-into-take-off');
-  await flyTo(p, [[24, 10, -13], [4, 10, -18], [-2, 5, -12], [-8, 5, -12], [-20, 31, -2], [-34, 31, 14], [-14, 31, 26], [-30, 22, -20], [-40, 20, -33], [-57, 16, -33]]);
+  await flyTo(p, [[24, 9, -4], [12, 9, -5], [4, 6, -16], [-2, 5, -14], [-6, 8, -14], [9, 14, -22], [-4, 26, -10], [-20, 31, -2], [-34, 31, 14], [-14, 31, 26], [-30, 22, -20], [-40, 20, -33], [-57, 16, -33]]);
   await after(p, 'wave', 0.7); await held(p, 'f04-people-wave-up-at-a-high-quiet-drone');
-  await after(p, 'close', 0.3); await held(p, 'f05-close-call-ring-and-lean');
-  await after(p, 'low', 0.35); await held(p, 'f06-low-over-people-red-edge');
+  await after(p, 'low', 0.35); await held(p, 'f05-low-over-people-red-edge');
+  await after(p, 'close', 0.15); await held(p, 'f06-close-call-ring-and-lean');
   await after(p, 'wisp', 0.55); await held(p, 'f07-cloud-wisp-above-28');
-  await p.waitForFunction(() => Math.abs(window.sky.state().rate) > 0.9 && window.sky.state().phase === 'fly', null, { polling: 40 }); await p.evaluate(() => window.sky.pause(true)); await held(p, 'f08-speed-lines-and-tilt-in-a-turn');
+  await p.waitForFunction(() => { const st = window.sky.state(); return Math.abs(st.rate) > 0.9 && st.phase === 'fly' && st.t > window.sky.wispAt + 2; }, null, { polling: 40 }); await p.evaluate(() => window.sky.pause(true)); await held(p, 'f08-speed-lines-and-tilt-in-a-turn');
   await after(p, 'approach', 0.4); await held(p, 'f09-camera-half-way-into-the-landing');
   await p.waitForFunction(() => window.sky.state().phase === 'down'); await after(p, 'touch', 0.2); await p.evaluate(() => { window.sky.land(1.5); }); await held(p, 'f10-landing-dust-and-pad-lights');
   await after(p, 'report', 0.55); await held(p, 'f11-report-rows-arriving-camera-gliding');

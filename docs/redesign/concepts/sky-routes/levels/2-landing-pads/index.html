@@ -64,7 +64,7 @@
   /* a walk that changes rolls to its new number, and the sign swells once */
   .plate.nb.swell { animation: swell .3s ease-out; } @keyframes swell { 40% { scale: 1.15; } }
   /* a soft red tint that pulses once round the edge of the picture when a place is disturbed */
-  .hurt { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; box-shadow: inset 0 0 110px 26px rgba(229, 72, 77, .55); } .hurt.on { animation: hurt .9s ease-out; } @keyframes hurt { 25% { opacity: 1; } }
+  .hurt { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; box-shadow: inset 0 0 140px 40px rgba(229, 72, 77, .7); } .hurt.on { animation: hurt .9s ease-out; } @keyframes hurt { 25% { opacity: 1; } }
   /* the result rows arrive one at a time: the picture, then the sentence, then the mark, which draws itself */
   .rrow { opacity: 0; translate: 0 6px; transition: opacity .25s, translate .25s; } .rrow.in { opacity: 1; translate: 0 0; }
   .rrow > .pic, .rrow > p { opacity: 0; transition: opacity .2s; } .rrow.in > .pic { opacity: 1; } .rrow.in > p { opacity: 1; transition-delay: .1s; }

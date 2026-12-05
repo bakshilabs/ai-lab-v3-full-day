@@ -92,7 +92,7 @@ s.camera = (c) => { tableView(c); moveCam(c); };
 const FX = [];
 function fx(dur, made, step) { FX.push({ o: made, t0: now(), dur, step }); step(0, made); }
 function runFx() { const t = now(); for (let i = FX.length - 1; i >= 0; i--) { const e = FX[i], k = Math.min(1, (t - e.t0) / e.dur); e.step(k, e.o); if (k >= 1) { e.o.removeFromParent(); FX.splice(i, 1); } } }
-const FLEET = fleetColour(colour), SPARK = new THREE.BoxGeometry(0.9, 0.9, 0.9), RINGG = new THREE.RingGeometry(0.78, 1, 64);
+const FLEET = fleetColour(colour), SPARK = new THREE.BoxGeometry(1.4, 1.4, 1.4), RINGG = new THREE.RingGeometry(0.78, 1, 64);
 function sparks(x, y, z, r0 = PADR, parent = s.g) { const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: FLEET, transparent: true, depthWrite: false }); g.position.set(x, y, z);
   for (let i = 0; i < 8; i++) { const b = new THREE.Mesh(SPARK, m); b.userData.a = i / 8 * Math.PI * 2; g.add(b); } parent.add(g);
   fx(0.4, g, (k, o) => { const r = r0 * (0.9 + 1.1 * ease(k)); for (const b of o.children) b.position.set(Math.cos(b.userData.a) * r, 0.8 + k * 1.6, Math.sin(b.userData.a) * r); m.opacity = 1 - k; }); }
@@ -305,7 +305,7 @@ async function send(P) {
     const d = drone(s.g, { colour, size: 2.5, parcel: false }), box = parcelBox(d.body, 0, -0.82, 0, 1); d.set(L[0], L[1], L[2], 0); flying.push(d);
     const land = top + 2.1, out = [[L[0], 22, L[2]], [x, 22, z], [x, land, z]], len = pathLen([L, ...out]);
     await flyTo(d, out, len / (1.4 * f)); if (me !== stage.run) return;
-    box.removeFromParent(); dust(x, top, z, s.g, 3.2); if (k === 0) { SKY.thud(); P.flash = now(); } const a = (k / 4) * Math.PI * 2 + Math.PI / 4; P.parcels.push(parcelBox(s.g, x + Math.cos(a) * 4.3, top, z + Math.sin(a) * 4.3, 2));
+    box.removeFromParent(); dust(x, top, z, s.g, 4.6); if (k === 0) { SKY.thud(); P.flash = now(); } const a = (k / 4) * Math.PI * 2 + Math.PI / 4; P.parcels.push(parcelBox(s.g, x + Math.cos(a) * 4.3, top, z + Math.sin(a) * 4.3, 2));
     if (k === 0) landed(n, f);
     await wait(0.2 * f); if (me !== stage.run) return;
     const back = [[x, 22, z], [L[0], 22, L[2]], L]; await flyTo(d, back, pathLen([[x, land, z], ...back]) / (1.4 * f)); if (me !== stage.run) return;

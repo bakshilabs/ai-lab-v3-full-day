@@ -60,6 +60,7 @@ const sky = window.sky = {
   record: () => { try { return store ? store.getItem('skyroutes.v1') : null; } catch (e) { return null; } },
   run: () => (S.shown >= 0 && S.tries[S.shown] ? S.tries[S.shown].result : S.run ? S.run.result() : null),
   craftSpot: (name) => spotOf(name),
+  get feel() { return FEEL; },   // the moments of the feel effects, for the play script's pictures
   // the place on the screen of a point beside the emergency line: f is how far along it is, side how far to its north side (for the play script's drags)
   spotAt: (f, side) => { const p = MD.at(f, side); return project(p[0], 17.2, p[1], canvas.getBoundingClientRect()); },
 };
@@ -439,18 +440,18 @@ new MutationObserver(() => { for (const b of $('tray').querySelectorAll('.btn.su
 
 // Make Way! (1): a pale line sweeps round the sky screen from the Sky Tower once in 4 seconds, and each craft brightens as it passes
 const sweep = group(ov, TOWER[0], 16.4, TOWER[1]);
-{ const n = 24, pos = [0, 0, 0], col = [1, 1, 1, 0.0], idx = []; for (let i = 0; i <= n; i++) { const a = -0.55 + 0.55 * i / n; pos.push(Math.cos(a) * 150, 0, Math.sin(a) * 150); col.push(1, 1, 1, 0.14 * (i / n) ** 2); if (i) idx.push(0, i, i + 1); }
+{ const n = 24, pos = [12, 0, 0], col = [1, 1, 1, 0.0], idx = []; for (let i = 0; i <= n; i++) { const a = -0.55 + 0.55 * i / n; pos.push(Math.cos(a) * 150, 0, Math.sin(a) * 150); col.push(1, 1, 1, 0.14 * (i / n) ** 2); if (i) idx.push(0, i, i + 1); }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); geo.setIndex(idx);
   const fan = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); fan.renderOrder = 3; sweep.add(fan);
-  const line = new THREE.Mesh(new THREE.PlaneGeometry(150, 0.7), new THREE.MeshBasicMaterial({ color: '#eaf6ff', transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending })); line.rotation.x = -Math.PI / 2; line.position.x = 75; line.renderOrder = 3; sweep.add(line); }
+  const line = new THREE.Mesh(new THREE.PlaneGeometry(135, 0.7), new THREE.MeshBasicMaterial({ color: '#eaf6ff', transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending })); line.rotation.x = -Math.PI / 2; line.position.x = 82.5; line.renderOrder = 3; sweep.add(line); }
 // Make Way! (3): the emergency drone's blue light pulses on the roofs below it
 const blueGlow = flatMesh(new THREE.CircleGeometry(11, 48), '#3f8cff', 0.3, { depthTest: false, add: true, order: 2 }); s.g.add(blueGlow);
 // Make Way! (4): on the hospital roof, the dusk sky of small lights moves behind the nurse
 const skyLights = (() => { const n = 90, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), meta = []; const cols = [new THREE.Color('#ffffff'), new THREE.Color(COL), new THREE.Color('#ff5a5a'), new THREE.Color('#4fe3d0'), new THREE.Color('#ffe08a')];
-  for (let i = 0; i < n; i++) { const r = 25 + Math.random() * 110, a = Math.random() * Math.PI * 2, h = 28 + Math.random() * 55, w = (0.04 + Math.random() * 0.08) * (Math.random() < 0.5 ? -1 : 1); meta.push({ r, a, h, w, tw: Math.random() * 6 }); const c = cols[i % cols.length].clone().multiplyScalar(1.6); col.set([c.r, c.g, c.b], i * 3); }
+  for (let i = 0; i < n; i++) { const r = 20 + Math.random() * 110, a = Math.random() * Math.PI * 2, h = 24 + Math.random() * 34, w = (0.04 + Math.random() * 0.08) * (Math.random() < 0.5 ? -1 : 1); meta.push({ r, a, h, w, tw: Math.random() * 6 }); const c = cols[i % cols.length].clone().multiplyScalar(1.6); col.set([c.r, c.g, c.b], i * 3); }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
   const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 4.5, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending })); pts.frustumCulled = false; s.g.add(pts);
-  return { pts, meta, centre: [-130, -70] }; })();
+  return { pts, meta, centre: [-160, -95] }; })();
 
 function feelTick() {
   const t = fnow();
@@ -458,8 +459,10 @@ function feelTick() {
   for (const f of [...FEEL.fx]) { const k = Math.min(1, (t - f.t0) / f.dur); f.fn(k); if (k >= 1) { FEEL.fx.splice(FEEL.fx.indexOf(f), 1); f.res(); } }
   // B1.2 and B1.3: the camera drifts by half a degree over 9 seconds and back (not while a handle is held), and leans 6 per cent towards an important place
   if (!S.rising) { const base = S.step === 'roof' ? ROOF : SKY, dragging = !!(drag.on || drag.carrying); if (!dragging) FEEL.drift = Math.sin(t * Math.PI * 2 / 18);
-    const eye = [...base.eye], at = [...base.at], dist = Math.hypot(at[0] - eye[0], at[1] - eye[1], at[2] - eye[2]), off = dist * Math.tan(0.5 * Math.PI / 180) * FEEL.drift; at[0] += off; at[2] -= off * 0.4;
-    if (FEEL.lean && !dragging) { const q = t - FEEL.lean.t0, k = q < 0.4 ? ease(q / 0.4) : q < 1.2 ? 1 - ease((q - 0.4) / 0.8) : 0; if (q >= 1.2) FEEL.lean = null; const p = FEEL.lean ? FEEL.lean.p : eye; for (let i = 0; i < 3; i++) { eye[i] += (p[i] - eye[i]) * 0.06 * k; at[i] += (p[i] - at[i]) * 0.06 * k; } }
+    const eye = [...base.eye], at = [...base.at], dist = Math.hypot(at[0] - eye[0], at[1] - eye[1], at[2] - eye[2]), off = dist * Math.tan(0.5 * Math.PI / 180) * FEEL.drift, top = base === SKY;
+    // from straight above the camera slides instead of turning, so that north stays up
+    if (top) { eye[0] += off; at[0] += off; } else { at[0] += off; at[2] -= off * 0.4; }
+    if (FEEL.lean && !dragging) { const q = t - FEEL.lean.t0, k = q < 0.4 ? ease(q / 0.4) : q < 1.2 ? 1 - ease((q - 0.4) / 0.8) : 0; if (q >= 1.2) FEEL.lean = null; const p = FEEL.lean ? FEEL.lean.p : eye; if (top) { const dx = (p[0] - eye[0]) * 0.06 * k, dz = (p[2] - eye[2]) * 0.06 * k; eye[0] += dx; at[0] += dx; eye[2] += dz; at[2] += dz; eye[1] += (p[1] - eye[1]) * 0.06 * k; } else for (let i = 0; i < 3; i++) { eye[i] += (p[i] - eye[i]) * 0.06 * k; at[i] += (p[i] - at[i]) * 0.06 * k; } }
     s.eye = eye; s.at = at; }
   // B2.1 and B2.2: swelling after a press, and lifting under the pointer
   const onSky = ov.visible && S.step !== 'roof', running = S.step === 'run' && S.running;
