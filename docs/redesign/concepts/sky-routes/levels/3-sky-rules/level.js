@@ -115,7 +115,7 @@ function pictureSign(svg, x, z) {
   return sp; }
 const SIGN_AT = { school: [-33, 15], lake: [33, -37], planes: [55, 19] }   // inside each area, where the signs cover no other sign (QUESTIONS.md), SIGN_PIC = { school: SVG.bell, lake: SVG.heron, planes: SVG.plane };
 const padIn = (name) => PADS.some((n) => SITES[n - 1] && AREAS[name].some((c) => c[0] === SITES[n - 1].cell[0] && c[1] === SITES[n - 1].cell[1]));
-for (const name of Object.keys(AREAS)) { const [x, z] = SIGN_AT[name]; pictureSign(SIGN_PIC[name], x, z); const p = plate(s, '', [x, 33.4, z], 'area');   // it hangs from just beneath the picture sign p.el.innerHTML = `${esc(W.names[name])}${padIn(name) ? `<em>${esc(W.padHere)}</em>` : ''}`; }
+for (const name of Object.keys(AREAS)) { const [x, z] = SIGN_AT[name]; pictureSign(SIGN_PIC[name], x, z); const p = plate(s, '', [x, 33.4, z], 'area'); /* it hangs from just beneath the picture sign */ p.el.innerHTML = `${esc(W.names[name])}${padIn(name) ? `<em>${esc(W.padHere)}</em>` : ''}`; }
 
 // ---- the height sheets: very faint glass over the whole plot, one at 22 or two at 18 and 26 ------------------------------------------------
 const sheets = [18, 22, 26].map((y) => { const m = new THREE.Mesh(new THREE.CircleGeometry(1, 72), new THREE.MeshBasicMaterial({ color: '#8fc8f0', transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.scale.set(84, 63, 1); m.position.set(-3, y, -3); m.renderOrder = 3; s.g.add(m); return { y, m }; });
@@ -126,7 +126,7 @@ const DEMO_W = 7.4;   // the width of a drone at size 2.5, rotor to rotor; the g
 const demo = { a: drone(s.g, { colour: COLOUR, size: 2.5 }), b: drone(s.g, { colour: COLOUR, size: 2.5 }), line: null, words: plate(s, '', [39, 18, -9], 'gapw') };
 demo.line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: INK })); s.g.add(demo.line);
 function showGap(gap) { const d = { 1: 2, 5: 10, 20: 40 }[gap], half = (d + DEMO_W) / 2, y = 30, z = -9; demo.a.set(39 - half, y, z, Math.PI / 2); demo.b.set(39 + half, y, z, -Math.PI / 2);
-  const a = demo.line.geometry.attributes.position; a.setXYZ(0, 39 - d / 2, y + 0.4, z); a.setXYZ(1, 39 + d / 2, y + 0.4, z); a.needsUpdate = true; demo.line.geometry.computeBoundingSphere(); demo.words.pos.set(39, y - 12, z);   // the words sit just under the line, between the drones demo.words.el.textContent = GAP_WORDS[gap]; }
+  const a = demo.line.geometry.attributes.position; a.setXYZ(0, 39 - d / 2, y + 0.4, z); a.setXYZ(1, 39 + d / 2, y + 0.4, z); a.needsUpdate = true; demo.line.geometry.computeBoundingSphere(); demo.words.pos.set(39, y - 12, z); /* the words sit just under the line, between the drones */ demo.words.el.textContent = GAP_WORDS[gap]; }
 const demoVisible = (on) => { for (const c of [demo.a, demo.b]) { c.group.visible = on; } demo.line.visible = on; demo.words.hide = !on; };
 
 // ---- the rules as the child sets them ---------------------------------------------------------------------------------------------------------

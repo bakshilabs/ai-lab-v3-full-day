@@ -55,6 +55,8 @@
   .board .cb.on:disabled { color: var(--ui-ink); border-style: solid; background: #fff3c9; }
   .zones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .zones .cb { display: flex; align-items: center; gap: 6px; text-align: left; }
+  .board .zones .cb.on { padding: 1px 6px 1px 4px; } .board .zones .cb.on::after { display: none; }   /* the red switch already shows that a zone is on */
+  @media (max-width: 1100px) { .pair { grid-template-columns: minmax(0, 1fr); } }
   .zrow { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
   .zrow span.why { flex: 1 1 auto; font: 600 15px/1.2 var(--ui-body); }
   .board .zrow .btn { flex: none; min-height: 52px; padding: 4px 14px; font-size: 17px; }
