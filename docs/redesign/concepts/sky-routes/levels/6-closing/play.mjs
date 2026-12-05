@@ -51,6 +51,8 @@ if (args.includes('--at')) {
   // one picture or more for each line of Part B's checklist; the pictures are taken as fast as the software renderer allows, so a moment can be late
   // the page's own animations (sparks, the book's cover and lines) are held at a chosen moment for the picture, then let go again, because the software renderer is too slow to catch them
   const p = await open('record=sample'), now = (name) => save(p, 'pictures/feel', name), held = async (name, ms) => { await p.evaluate((m) => { for (const a of document.getAnimations()) { if (a.playState !== 'running' || a.effect.getComputedTiming().iterations === Infinity) continue; a.pause(); a.currentTime = Math.min(m, (a.effect.getComputedTiming().endTime || m)); } }, ms); await now(name); await p.evaluate(() => { for (const a of document.getAnimations()) if (a.playState === 'paused') a.play(); }); }, at = async (name, ms) => { await p.waitForTimeout(ms); await now(name); };
+  // for these pictures only, sparks and rings of dust stay on the page a few seconds longer, so that a held picture can show them
+  await p.evaluate(() => { const r = Element.prototype.remove; Element.prototype.remove = function () { if (this.classList && (this.classList.contains('spark') || this.classList.contains('dust'))) { setTimeout(() => r.call(this), 2500); return; } return r.call(this); }; });
   await now('01-first-picture-from-sky-blue');
   await at('02-night', 3500); await at('03-night-later', 900); await at('04-night-later', 900);
   await p.hover('.ring[data-k="zone"]', { force: true }); await at('05-ring-hover', 300);
@@ -60,12 +62,12 @@ if (args.includes('--at')) {
   await press(p, 'Next'); await held('12-book-closing', 170); await at('13-cards', 1600);
   { const a = await p.locator('.wcard[data-card="1"]').boundingBox(), b = await p.locator('.dbox[data-box="people"]').boundingBox();
     await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await p.mouse.down(); await p.mouse.move(a.x + a.width / 2 + 10, a.y + a.height / 2 - 10, { steps: 2 }); await p.mouse.move(b.x + b.width / 2, b.y + b.height * 0.6, { steps: 8 });
-    await now('14-drag-over-box'); await p.mouse.up(); await now('15-drop-dust'); await p.waitForTimeout(600); }
+    await now('14-drag-over-box'); await p.mouse.up(); await held('15-drop-dust', 120); await p.waitForTimeout(600); }
   { const a = await p.locator('.wcard[data-card="2"]').boundingBox(); await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await p.mouse.down(); await p.mouse.move(a.x + a.width / 2 + 20, a.y - 40, { steps: 3 }); await p.mouse.move(W / 2, 120, { steps: 6 });
     await now('16-drag-away-from-boxes'); await p.mouse.up(); await now('17-wrong-drop-springs-back'); await p.waitForTimeout(700); }
   await drag(p, 4, 'people'); await at('18-card-4-sliding', 900); await p.waitForTimeout(1600);
   await drag(p, 2, 'people'); await p.waitForTimeout(500); await drag(p, 3, 'people'); await p.waitForTimeout(500); await drag(p, 5, 'autopilot');
-  await at('19-wave-of-light', 250); await at('20-wave-later', 450); await p.waitForSelector('button:text-is("Next")'); await at('21-all-placed', 800);
+  await now('19-wave-of-light'); await at('20-wave-later', 150); await p.waitForSelector('button:text-is("Next")'); await at('21-all-placed', 800);
   await press(p, 'Next'); await at('22-glide-half-way', 1100);
   await p.waitForFunction(() => document.querySelector('.ring[data-k="drone"]')); await at('23-hill', 1200);
   await p.hover('.ring[data-k="drone"]', { force: true }); await at('24-drone-hover', 500);

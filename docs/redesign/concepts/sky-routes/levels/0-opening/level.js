@@ -43,7 +43,7 @@ const tell = (what) => { try { if (framed) window.parent.postMessage({ skyRoutes
 const counts = { moveOn: 0, decisions: 0, longestWait: 0, firstAction: null };
 const waited = (sec) => { counts.longestWait = Math.max(counts.longestWait, Math.round(sec * 10) / 10); };
 let step = 'map';
-window.sky = { get step() { return step; }, record: () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }, counts,
+window.sky = { get step() { return step; }, record: () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }, counts, get cam() { return fc; },
   // for the play script: where a thing that can be clicked is on the page, in pixels
   where: (name) => { const r = canvas.getBoundingClientRect(), p = spots[name]; return p ? project(...toWorld(...p()), r) : null; }, ready: false };
 const spots = {};

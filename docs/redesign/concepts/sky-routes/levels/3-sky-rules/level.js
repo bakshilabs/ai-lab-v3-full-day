@@ -1,13 +1,13 @@
 // Sky Rules, step 3 of Sky Routes, built exactly from BRIEF.md in this folder. Every word on the screen is a placeholder and comes from the brief.
 // The child paints no-fly zones on the town, sets the gap and the heights, and sends eight flights in three waves. The sums are in model.js.
 import { $, btn, esc, ui, says, setStep, setPlace, meter, MARK } from '../../../level-kit/shell.js';
-import { THREE, newScene, setScene, start, glide, plate, project, cam, canvas, QS, SPEED } from '../../../level-kit/stage.js';
+import { THREE, newScene, setScene, start, glide, plate, project, cam, canvas, QS, SPEED, ease, hot, view } from '../../../level-kit/stage.js';
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { buildDistrict, districtLook, applyLook } from '../../district/district.js';
 import { drone, taxi, noFly, fleetColour } from '../../district/craft.js';
 import { SKY_CELLS, cellOf, cellMiddle } from '../../district/routes.js';
 import { AREAS, CLOSED, POINTS, SITES, groundAt } from '../../district/layout.js';
-import { whoosh, alert, flap, bell, thud } from '../../district/sky-sound.js';
+import { whoosh, alert, flap, bell, thud, hum } from '../../district/sky-sound.js';
 import { runTest, lockedCells, rulesRecord, parseCells, GAP_WORDS } from './model.js';
 
 const T0 = performance.now();
@@ -68,8 +68,16 @@ const town = buildDistrict(s.g, { hour: 15, minute: 0, night: look.night, pads: 
 const EYE = [-110, 62, 96], AT = [0, 8, -6];
 Object.assign(s, { eye: [...EYE], at: [...AT], fov: 40, still: true, minAspect: 1.6 });
 // the camera moves slowly on a circle about the point it looks at, 7 degrees towards the south, while a wave is in the air
-let swing = 0, swingTo = 0, ending = false;
-const placeCamera = () => { const dx = EYE[0] - AT[0], dz = EYE[2] - AT[2], r = Math.hypot(dx, dz), a = Math.atan2(dz, dx) - swing * Math.PI / 180; s.eye = [AT[0] + r * Math.cos(a), EYE[1], AT[2] + r * Math.sin(a)]; };
+let swing = 0, ending = false;
+// Part B1: the swing eases in and out over 2.5 seconds; an idle camera drifts half a degree over 9 seconds and back (not while the child paints or drags);
+// and it leans 6 per cent of the way towards a place where something happens, in 0.4 seconds, easing back in 0.8
+const CAM = { from: 0, to: 0, t0: 0, driftT: 0, lean: null };
+const swingTowards = (to) => { if (to === CAM.to) return; CAM.from = swing; CAM.to = to; CAM.t0 = performance.now(); };
+const leanTo = (p) => { if (drag || document.querySelector('.slider.drag')) return; CAM.lean = { p, t0: performance.now() }; };
+const placeCamera = (now = performance.now()) => { const dx = EYE[0] - AT[0], dz = EYE[2] - AT[2], r = Math.hypot(dx, dz), a = Math.atan2(dz, dx) - (swing + 0.5 * Math.sin(CAM.driftT * Math.PI / 9)) * Math.PI / 180;
+  let k = 0; if (CAM.lean) { const e = (now - CAM.lean.t0) / 1000 * SPEED; k = e < 0.4 ? ease(e / 0.4) : e < 1.2 ? 1 - ease((e - 0.4) / 0.8) : 0; if (e >= 1.2) CAM.lean = null; }
+  const o = CAM.lean ? [0, 1, 2].map((n) => (CAM.lean.p[n] - AT[n]) * 0.06 * k) : [0, 0, 0];
+  s.eye = [AT[0] + r * Math.cos(a) + o[0], EYE[1] + o[1], AT[2] + r * Math.sin(a) + o[2]]; s.at = [AT[0] + o[0], AT[1] + o[1], AT[2] + o[2]]; };
 
 // the teacher in the playground, the ranger on the jetty and the pilot by the hangar, each at 3 times their size
 const P = town.people;
@@ -135,9 +143,9 @@ window.sky = { get step() { return S.step; }, counts: { moveOn: 0, decisions: 0,
 const C = window.sky.counts;
 const paintedList = () => [...S.painted.keys()].map((k) => k.split(',').map(Number)).sort((a, b) => a[1] - b[1] || a[0] - b[0]);
 function paintCell(i, j, on, quiet = false) { const k = key(i, j);
-  if (on && !S.painted.has(k)) { const nf = noFly(s.g, [i, j]); S.painted.set(k, nf); if (!quiet) { nf.group.scale.y = 0.02; const t0 = performance.now(); const grow = () => { const f = Math.min(1, (performance.now() - t0) / 300 * SPEED); nf.group.scale.y = Math.max(0.02, f); if (f < 1) requestAnimationFrame(grow); }; requestAnimationFrame(grow); } }
-  else if (!on && S.painted.has(k)) { S.painted.get(k).dispose(); S.painted.delete(k); } }
-const setPainted = (list) => { for (const k of [...S.painted.keys()]) paintCell(...k.split(',').map(Number), false); for (const c of list) paintCell(c[0], c[1], true, true); };
+  if (on && !S.painted.has(k)) { const nf = noFly(s.g, [i, j]); S.painted.set(k, nf); if (!quiet) riseGlass(nf, i, j); }
+  else if (!on && S.painted.has(k)) { const nf = S.painted.get(k); S.painted.delete(k); if (quiet) nf.dispose(); else sinkGlass(nf); } }
+const setPainted = (list) => { for (const k of [...S.painted.keys()]) paintCell(...k.split(',').map(Number), false, true); for (const c of list) paintCell(c[0], c[1], true, true); };
 
 // ---- picking a cell with the mouse: the ground under the pointer, painted by click or by drag ------------------------------------------------
 const ray = new THREE.Raycaster(), v2 = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hitP = new THREE.Vector3();
@@ -148,22 +156,25 @@ function cellAt(e) { const r = canvas.getBoundingClientRect(); v2.set((e.clientX
 const hoverMat = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffdf3d').multiplyScalar(1.3), depthTest: false, transparent: true, opacity: 0.95 });
 const hover = new THREE.Group(); for (const [x, z, w, d] of [[0, -5.7, 12, 0.6], [0, 5.7, 12, 0.6], [-5.7, 0, 0.6, 12], [5.7, 0, 0.6, 12]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.2, d), hoverMat); m.position.set(x, 0, z); m.renderOrder = 20; hover.add(m); }
 hover.visible = false; s.g.add(hover);
-const showHover = (c) => { if (!c) { hover.visible = false; return; } const [x, z] = cellMiddle(...c); hover.position.set(x, groundAt(x, z) + 0.35, z); hover.visible = true; };
+const showHover = (c) => { if (!c) { hover.visible = false; return; } const [x, z] = cellMiddle(...c); hover.position.set(x, groundAt(x, z) + 0.65, z); hover.visible = true; };
 let drag = null, lockSign = null, lockTimer = 0;
 function sayLocked(i, j) { const [x, z] = cellMiddle(i, j); if (lockSign) { lockSign.el.remove(); s.plates.splice(s.plates.indexOf(lockSign), 1); } lockSign = plate(s, W.locked, [x, groundAt(x, z) + 9, z], 'locked'); const me = ++lockTimer;
   setTimeout(() => { if (me !== lockTimer || !lockSign) return; lockSign.el.remove(); s.plates.splice(s.plates.indexOf(lockSign), 1); lockSign = null; }, 2500 / SPEED); beep(300, 0.08); }
 function touchCell(i, j, mode) { const k = key(i, j); if (LOCKED.has(k)) return false; const has = S.painted.has(k);
-  if (mode === 'paint' && !has) { paintCell(i, j, true); beep(620 + S.painted.size * 12, 0.09); } else if (mode === 'rub' && has) { paintCell(i, j, false); beep(420, 0.08); } else return false;
+  if (mode === 'paint' && !has) { paintCell(i, j, true); chimeUp(); } else if (mode === 'rub' && has) { paintCell(i, j, false); chimeDown(); } else return false;
   C.decisions++; if (!S.firstPainted && mode === 'paint') { S.firstPainted = true; says([W.firstPaint]); } refreshCount(); return true; }
 canvas.addEventListener('pointerdown', (e) => { if (S.step !== 'build' || e.button !== 0) return; const c = cellAt(e); if (!c) return; const k = key(...c);
-  if (LOCKED.has(k)) { sayLocked(...c); return; } drag = { mode: S.painted.has(k) ? 'rub' : 'paint', last: k }; touchCell(...c, drag.mode); try { canvas.setPointerCapture(e.pointerId); } catch (er) { /* no capture */ } });
+  { const [x, z] = cellMiddle(...c); sparks(x, groundAt(x, z) + 1, z); } if (LOCKED.has(k)) { sayLocked(...c); return; } drag = { mode: S.painted.has(k) ? 'rub' : 'paint', last: k }; touchCell(...c, drag.mode); try { canvas.setPointerCapture(e.pointerId); } catch (er) { /* no capture */ } });
 canvas.addEventListener('pointermove', (e) => { if (S.step !== 'build') { showHover(null); return; } const c = cellAt(e); showHover(c); canvas.style.cursor = c ? 'pointer' : '';
   if (drag && c && key(...c) !== drag.last) { drag.last = key(...c); touchCell(...c, drag.mode); } });
 const endDrag = () => { drag = null; }; canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag); canvas.addEventListener('pointerleave', () => { if (!drag) showHover(null); });
 
 // ---- the band of the build step: three rule cards side by side, and the two buttons -------------------------------------------------------------
 let countEl = null;
-const refreshCount = () => { if (countEl) countEl.textContent = `No-fly squares: ${S.painted.size}`; };
+let shownCount = 0, rollId = 0;   // Part B2.6: the number rolls to its new value in 0.3 seconds and swells once
+const refreshCount = () => { if (!countEl) return; const to = S.painted.size, from = shownCount, me = ++rollId, t0 = performance.now(); shownCount = to;
+  if (from === to || !countEl.isConnected) { countEl.textContent = `No-fly squares: ${to}`; return; } countEl.classList.remove('swell'); void countEl.offsetWidth; countEl.classList.add('swell');
+  const step = () => { if (me !== rollId) return; const k = Math.min(1, (performance.now() - t0) / 300 * SPEED); countEl.textContent = `No-fly squares: ${Math.round(from + (to - from) * k)}`; if (k < 1) requestAnimationFrame(step); }; step(); };
 function gapCard() {
   const card = document.createElement('div'); card.className = 'rule'; card.innerHTML = `<h3>Gap between drones</h3><div class="slider" role="slider" aria-valuemin="0" aria-valuemax="2"><div class="track"></div><i class="tick" style="left:16.6%"></i><i class="tick" style="left:50%"></i><i class="tick" style="left:83.4%"></i><div class="knob" tabindex="0"></div></div><div class="stops">${[1, 5, 20].map((g) => `<button class="stop" data-g="${g}">${gapPic(g)}<span>${esc(GAP_WORDS[g])}</span></button>`).join('')}</div>`;
   const sl = card.querySelector('.slider'), knob = card.querySelector('.knob'), POS = { 1: 16.6, 5: 50, 20: 83.4 };
@@ -178,13 +189,13 @@ function gapCard() {
 function heightsCard() {
   const card = document.createElement('div'); card.className = 'rule'; card.innerHTML = `<h3>Heights</h3><div class="pair"><button class="pick" data-h="1">${heightPic(false)}<span>Everyone at one height</span></button><button class="pick" data-h="2">${heightPic(true)}<span>Going out low, coming back high</span></button></div>`;
   const show = () => card.querySelectorAll('.pick').forEach((b) => b.classList.toggle('on', +b.dataset.h === S.heights));
-  card.querySelectorAll('.pick').forEach((b) => { b.onclick = () => { const h = +b.dataset.h; if (h === S.heights) return; S.heights = h; C.decisions++; beep(h === 2 ? 700 : 560, 0.09); show(); showSheets(h); says([h === 2 ? W.two : W.one]); }; }); show(); return card; }
+  card.querySelectorAll('.pick').forEach((b) => { b.onclick = () => { const h = +b.dataset.h; if (h === S.heights) return; S.heights = h; C.decisions++; beep(h === 2 ? 700 : 560, 0.09); show(); showSheets(h); shimmerSheets(); says([h === 2 ? W.two : W.one]); }; }); show(); return card; }
 function zonesCard() {
-  const card = document.createElement('div'); card.className = 'rule'; card.innerHTML = `<h3>No-fly zones</h3><div class="zrow"><div class="count">${SVG.glass}<span></span></div></div>`; countEl = card.querySelector('.count span'); refreshCount();
-  card.querySelector('.zrow').append(btn('Rub out all', '', () => { if (!S.painted.size) return; setPainted([]); C.decisions++; beep(380, 0.1); refreshCount(); })); return card; }
+  const card = document.createElement('div'); card.className = 'rule'; card.innerHTML = `<h3>No-fly zones</h3><div class="zrow"><div class="count">${SVG.glass}<span></span></div></div>`; countEl = card.querySelector('.count span'); shownCount = S.painted.size; countEl.textContent = `No-fly squares: ${shownCount}`;
+  card.querySelector('.zrow').append(btn('Rub out all', '', () => { if (!S.painted.size) return; for (const k of [...S.painted.keys()]) paintCell(...k.split(',').map(Number), false); C.decisions++; chimeDown(); refreshCount(); })); return card; }
 let taxiBusy = 0;
 function stepBuild(first = false) {
-  S.step = 'build'; document.body.className = 'build'; ending = false; demoVisible(true); showGap(S.gap); showSheets(S.heights); clearSigns(); clearFlights(); clearPins();
+  fadePlates(); S.step = 'build'; document.body.className = 'build'; ending = false; demoVisible(true); showGap(S.gap); showSheets(S.heights); clearSigns(); clearFlights(); clearPins();
   const rules = document.createElement('div'); rules.className = 'rules'; rules.append(zonesCard(), gapCard(), heightsCard(), btn('Send one sky taxi with no rules', 'solo', sendOneTaxi), btn('Send the first 3 flights', 'sun', () => startTest()));
   // the yellow button closes the row of cards, so that Florence's words can use the whole width above them
   const main = document.createElement('div'); main.className = 'main'; main.append(rules);
@@ -202,23 +213,24 @@ function sendOneTaxi() {
     const a = path[seg], b = path[seg + 1], f = lens[seg] ? Math.min(1, d / lens[seg]) : 1, p = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
     oneTaxi.set(p[0], p[1] + lift, p[2], heading); oneTaxi.setTilt(seg === 1 ? 0.2 : 0, 0);
     const [i, j] = cellOf(p[0], p[2]); if (!told && seg === 1 && AREA_OF.get(key(i, j)) === 'school') { told = true; areaHappens('school', 1); says([W.taxiSay]); }
-    if (k < 1) requestAnimationFrame(step); else { thud(true); setTimeout(() => { if (me === taxiBusy && oneTaxi) oneTaxi.group.visible = false; }, 1500 / SPEED); } };
+    if (k < 1) requestAnimationFrame(step); else { sThud(true); dust(path[3]); setTimeout(() => { if (me === taxiBusy && oneTaxi) oneTaxi.group.visible = false; }, 1500 / SPEED); } };
   requestAnimationFrame(step); }
 
 // ---- what happens in an area when it is flown over ---------------------------------------------------------------------------------------------
 const speech = {};
 function speak(name) { if (speech[name]) return; const sp = SPEAK[name], p = plate(s, W.speech[name], sp.at, `speech ${sp.side}`); speech[name] = p; }
 function clearSigns() { for (const name of Object.keys(speech)) { const p = speech[name]; p.el.remove(); s.plates.splice(s.plates.indexOf(p), 1); delete speech[name]; } }
+const PLACE = { school: [-33, 8, 15], lake: [45, 4, -33], planes: [51, 10, 15] };
 function areaHappens(name, rate = 1, quiet = false) {
-  speak(name); if (quiet) return;
-  if (name === 'school') { bell(); for (const c of town.children) c.coverEars(true); setTimeout(() => { for (const c of town.children) c.coverEars(false); }, 5000 / SPEED / rate); }
-  if (name === 'lake') { flap(); town.herons.flyUp(); }
-  if (name === 'planes') { alert(); town.plane.climbAway(8 / rate); } }
+  speak(name); if (quiet) return; leanTo(PLACE[name]); edgeTint();
+  if (name === 'school') { sBell(); for (const c of town.children) c.coverEars(true); setTimeout(() => { for (const c of town.children) c.coverEars(false); }, 5000 / SPEED / rate); }
+  if (name === 'lake') { sFlap(); town.herons.flyUp(); }
+  if (name === 'planes') { sAlert(); town.plane.climbAway(8 / rate); } }
 
 // ---- the test: eight flights in three waves ---------------------------------------------------------------------------------------------------
 const lift = (f) => (f.craft === 'taxi' ? 0.7 : 2.1);   // the craft stands on its skids or its parcel, so its middle is a little above the point
 let flights = [], pins = [], pinSay = null, R = null;
-function clearFlights() { for (const f of flights) { f.c.dispose(); f.num.el.remove(); s.plates.splice(s.plates.indexOf(f.num), 1); f.line.removeFromParent(); } flights = []; }
+function clearFlights() { for (const f of flights) { if (f.hum) f.hum.stop(); if (f.trail) f.trail.mesh.removeFromParent(); f.c.dispose(); f.num.el.remove(); s.plates.splice(s.plates.indexOf(f.num), 1); f.line.removeFromParent(); } flights = []; }
 function clearPins() { for (const p of pins) { p.el.remove(); s.plates.splice(s.plates.indexOf(p), 1); p.post.removeFromParent(); } pins = []; closePinSay(); }
 function closePinSay() { if (pinSay) { pinSay.el.remove(); s.plates.splice(s.plates.indexOf(pinSay), 1); pinSay = null; } for (const p of pins) p.el.classList.remove('open'); }
 const PIN_FACE = { close: '!', headon: SVG.headOn, wait: SVG.clock, school: SVG.bell, lake: SVG.heron, planes: SVG.plane };
@@ -236,14 +248,14 @@ function startTest() {
   if (S.step !== 'build') return; taxiBusy++; if (oneTaxi) oneTaxi.group.visible = false; closePinSay(); clearSigns(); clearPins(); clearFlights();
   for (const c of town.children) c.coverEars(false); town.herons.settle(); town.plane.park();
   const rules = { painted: paintedList(), gap: S.gap, heights: S.heights }; R = runTest(rules, PADS);
-  S.rate = S.tests.length ? 2 : 1; S.step = 'test'; document.body.className = 'test'; demoVisible(false); showHover(null);
+  S.rate = S.tests.length ? 2 : 1; fadePlates(); S.step = 'test'; document.body.className = 'test'; demoVisible(false); showHover(null);
   // a craft and its number sign for every flight, and the line of its way ahead of it
   flights = R.flights.map((f) => { const c = f.craft === 'taxi' ? taxi(s.g, { colour: COLOUR, size: 2.5 }) : drone(s.g, { colour: COLOUR, size: 2.5 }); c.group.visible = false;
     const num = plate(s, '', [f.from[0], f.from[1] + 8, f.from[2]], 'num'); num.hide = true; num.el.textContent = String(f.n);
     const pts = f.path ? [f.from, ...f.path.cruisePts, f.to] : [f.from], geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(new Array((pts.length + 1) * 3).fill(0), 3));
     const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: FC })); line.visible = false; line.frustumCulled = false; s.g.add(line);
     return { f, c, num, line, pts, waiting: false, wave: f.wave, landed: false, heading: null }; });
-  Object.assign(T, { on: true, t: 0, waves: [], heldAt: null, idle: 0, lastReal: performance.now(), events: [], told: new Set() });
+  Object.assign(T, { on: true, t: 0, waves: [], heldAt: null, idle: 0, lastReal: performance.now(), events: [], told: new Set(), dances: [], slowUntil: 0 });
   sendWave(1); }
 // the button for the next wave is on show from 2 seconds after a wave has started
 function testBand() { const w = T.waves.length, nextUp = w < 3 && T.t - T.waves[w - 1].start >= 2;
@@ -255,22 +267,25 @@ function sendWave(w) {
   const start = T.t, list = flights.filter((q) => q.wave === w), ev = (t, fn) => T.events.push({ t: start + t, fn });
   // what Florence says, one sentence at a time, and what happens, at the moment it happens
   if (list.some((q) => !q.f.flew)) ev(0.3, () => says([W.noWay]));
-  for (const m of R.meetings.filter((q) => q.wave === w && q.headOn && R.rules.heights === 1)) ev(Math.max(0.2, m.t - 2), () => says([W.headOn(m.a, m.b)]));
-  for (const m of R.closeCalls.filter((q) => q.wave === w)) ev(m.t, () => { whoosh(); for (const q of flights) if (q.f.n === m.a || q.f.n === m.b) q.c.wobble(); });
+  for (const m of R.meetings.filter((q) => q.wave === w && q.headOn && R.rules.heights === 1)) { ev(Math.max(0.2, m.t - 2), () => says([W.headOn(m.a, m.b)])); T.dances.push({ a: m.a, b: m.b, t: m.t, w }); }
+  const slowOk = R.waves[w - 1].length + 1.2 * R.closeCalls.filter((q) => q.wave === w).length <= 12;   // Part B3.1: the slowing is left out if it would make the wave longer than 12 seconds
+  for (const m of R.closeCalls.filter((q) => q.wave === w)) ev(m.t, () => { if (slowOk) T.slowUntil = performance.now() + 800 / SPEED; leanTo(m.at); ring(m.at, { colour: '#ffffff', from: 1, to: 9, dur: 0.7, op: 0.95 }); sWhoosh(); for (const q of flights) if (q.f.n === m.a || q.f.n === m.b) q.c.wobble(); });
   for (const pin of R.pins.filter((q) => q.wave === w)) ev(pin.t, () => addPin(pin));
   for (const q of list) for (const ins of q.f.ins || []) { const shift = (q.f.ins || []).filter((o) => o.tau < ins.tau).reduce((a, o) => a + o.dur, 0); ev(q.f.leave + ins.tau + shift, () => { if (!T.told.has(`wait${w}`)) { T.told.add(`wait${w}`); says([W.waiting]); } }); }
   for (const e of Object.values(R.firsts).filter((q) => q.wave === w)) ev(e.t, () => { areaHappens(e.area, S.rate); says([W.over[e.area](e.craft === 'taxi' ? 'A sky taxi' : 'A drone')]); });
   // the aeroplane is coming in to land as the flight arrives in its way
   const pe = R.firsts.planes && R.firsts.planes.wave === w ? R.firsts.planes : null; if (pe) T.plane = { start: start + pe.t, on: true };
-  T.events.sort((a, b) => a.t - b.t); swingTo = 7; testBand(); }
+  T.events.sort((a, b) => a.t - b.t); swingTowards(7); testBand(); }
 function planeAt(tTo) { const x = 30 - 17 * tTo; let y = 22, z = 15, pitch = 0; if (x > 18) { const f = (x - 18) / 44; y = 22 * (1 - f); z = 15 - 3 * f * f; pitch = 0.06; } return { x, y, z, pitch }; }
 
 // ---- the clock of the test, every picture ------------------------------------------------------------------------------------------------------
 function tickTest(now) {
   const real = Math.min(0.5, (now - T.lastReal) / 1000); T.lastReal = now; if (!T.on) return;
   const w = T.waves.length, target = T.holdK != null && w ? T.waves[w - 1].start + T.holdK : null;
-  let dt = real * SPEED * S.rate; if (target != null) { dt = Math.max(0, Math.min(dt, target - T.t)); if (T.t >= target - 1e-6) T.heldAt = T.holdK; }
+  let dt = real * SPEED * S.rate * (now < T.slowUntil ? 0.4 : 1); if (target != null) { dt = Math.max(0, Math.min(dt, target - T.t)); if (T.t >= target - 1e-6) T.heldAt = T.holdK; }
   T.t += dt;
+  // the longest wait: the longest wave as the child sees it, in seconds at normal speed, slowings included and the play script's holds left out
+  for (const v of T.waves) { if (v.done) continue; if (dt > 0) v.real = (v.real || 0) + real * SPEED; if (T.t >= v.start + R.waves[v.w - 1].length) { v.done = true; C.longestWait = Math.max(C.longestWait, +v.real.toFixed(2)); } }
   while (T.events.length && T.events[0].t <= T.t) T.events.shift().fn();
   // the aeroplane on its way in
   if (T.plane && T.plane.on) { const tTo = T.plane.start - T.t; if (tTo > 9) town.plane.craft.group.visible = false; else if (tTo > 0) { const a = planeAt(tTo), pc = town.plane.craft; pc.group.visible = true; pc.set(a.x, a.y, a.z, Math.PI / 2); pc.setTilt(a.pitch, 0); } else T.plane.on = false; }
@@ -280,22 +295,21 @@ function tickTest(now) {
     if (!f.flew) { q.c.group.visible = true; q.c.set(f.from[0], f.from[1] + lift(f), f.from[2], q.c.heading); q.num.pos.set(f.from[0], f.from[1] + 8, f.from[2]); q.num.hide = false; continue; }
     const tw = T.t - wave.start, st = f.tl.at(tw), nx = f.tl.at(tw + 0.15), p = st.p;
     if (st.before && tw < f.leave - 0.05) { q.c.group.visible = false; q.num.hide = true; flying++; continue; }
-    if (st.state === 'landed') { if (!q.landed) { q.landed = true; thud(true); q.line.visible = false; q.landT = T.t; } const atLaunch = Math.abs(f.to[0] - POINTS.launch[0]) < 0.1 && Math.abs(f.to[2] - POINTS.launch[2]) < 0.1;
+    if (st.state === 'landed') { if (q.hum) { q.hum.stop(); q.hum = null; } if (!q.landed) { q.landed = true; sThud(true); q.line.visible = false; dust(p); q.landT = T.t; } const atLaunch = Math.abs(f.to[0] - POINTS.launch[0]) < 0.1 && Math.abs(f.to[2] - POINTS.launch[2]) < 0.1;
       if (atLaunch && T.t - q.landT > 0.8) { q.c.group.visible = false; q.num.hide = true; } else { q.c.set(p[0], p[1] + lift(f), p[2], q.c.heading); q.num.pos.set(p[0], p[1] + 8, p[2]); q.num.hide = false; } q.c.setTilt(0, 0); setWaiting(q, false); continue; }
     flying++; q.c.group.visible = true;
     const dx = nx.p[0] - p[0], dz = nx.p[2] - p[2], moving = Math.hypot(dx, dz) > 0.02; let h = q.heading ?? Math.atan2(f.to[0] - f.from[0], f.to[2] - f.from[2]);
     if (moving) { const want = Math.atan2(dx, dz); let d = want - h; d = Math.atan2(Math.sin(d), Math.cos(d)); h += d * Math.min(1, real * SPEED * S.rate * 6); } q.heading = h;
-    q.c.set(p[0], p[1] + lift(f), p[2], h); q.c.setTilt(moving && p[1] > Math.min(f.from[1], f.to[1]) + 1 ? 0.21 : 0, 0);
+    const dn = T.dances.find((d) => (d.a === f.n || d.b === f.n) && d.w === q.wave && Math.abs(tw - d.t) < 0.6), spin = dn ? (dn.a === f.n ? 1 : -1) * Math.PI * Math.sin(Math.PI * (tw - dn.t + 0.6) / 1.2) : 0;   // Part B6.3: a half-turn as they pass
+    q.c.set(p[0], p[1] + lift(f), p[2], h + spin); trailAdd(q, p, wave); humNear(q, p); q.c.setTilt(moving && p[1] > Math.min(f.from[1], f.to[1]) + 1 ? 0.21 : 0, 0);
     q.num.pos.set(p[0], p[1] + 8, p[2]); q.num.hide = false; setWaiting(q, st.state === 'waiting' || (st.state === 'ground' && !!st.q));
     // the line of its way, ahead of it
     const pts = q.pts; let best = 1, bd = Infinity; for (let k = 1; k < pts.length; k++) { const a = pts[k - 1], b = pts[k], ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l2 = ab[0] ** 2 + ab[1] ** 2 + ab[2] ** 2 || 1, u = Math.max(0, Math.min(1, ((p[0] - a[0]) * ab[0] + (p[1] - a[1]) * ab[1] + (p[2] - a[2]) * ab[2]) / l2)), d = Math.hypot(a[0] + ab[0] * u - p[0], a[1] + ab[1] * u - p[1], a[2] + ab[2] * u - p[2]); if (d < bd - 1e-6) { bd = d; best = k; } }
     const arr = q.line.geometry.attributes.position, rest = [p, ...pts.slice(best)]; rest.forEach((v, k) => arr.setXYZ(k, v[0], v[1] + 0.2, v[2])); arr.needsUpdate = true; q.line.geometry.setDrawRange(0, rest.length); q.line.visible = true; }
+  for (const q of flights) if (q.trail) { const v = T.waves.find((x) => x.w === q.wave), endT = v.start + R.waves[v.w - 1].length, k = (T.t - endT) / 0.6; q.trail.mesh.material.opacity = k <= 0 ? 0.6 : Math.max(0, 0.6 * (1 - k)); q.trail.mesh.visible = k < 1; }
   // the result, when the last wave has landed
   const allSent = T.waves.length === 3, landed = allSent && T.t >= Math.max(...T.waves.map((v) => v.start + R.waves[v.w - 1].length)) + 0.2;
-  swingTo = T.waves.some((v) => T.t < v.start + R.waves[v.w - 1].length) ? 7 : 0;
-  // the longest stretch in which nothing on the page could be used, in seconds at normal speed
-  const can = (T.waves.length < 3 && T.t - T.waves[T.waves.length - 1].start >= 2) || pins.length > 0;
-  if (!can && dt > 0) { T.idle += dt / S.rate; C.longestWait = Math.max(C.longestWait, +T.idle.toFixed(2)); } else if (can) T.idle = 0;
+  swingTowards(T.waves.some((v) => T.t < v.start + R.waves[v.w - 1].length) ? 7 : 0);
   if (!T.shownBtn && T.waves.length < 3 && T.t - T.waves[T.waves.length - 1].start >= 2) testBand();
   if (landed) { T.on = false; finishTest(); } }
 function setWaiting(q, on) { if (q.waiting === on) return; q.waiting = on; q.num.el.innerHTML = on ? `${esc(q.f.n)} ${SVG.clock}<span>Waiting</span>` : esc(q.f.n); }
@@ -313,17 +327,18 @@ function rowsOf(r) {
   return rows; }
 function floSays(r, rows) { const out = []; if (Object.values(r.flown).some(Boolean)) out.push(W.res.area); if (r.closeCalls.length) out.push(W.res.close); if (r.headOnSlow) out.push(W.res.headOn);
   if (r.rules.gap === 20 && r.late.length) out.push(W.res.big); if (r.longWay) out.push(W.res.long); if (rows.every((q) => q.mark === 'g')) out.push(W.res.all); return out; }
-function finishTest() { const test = { rules: R.rules, R }; S.tests.push(test); S.shown = S.tests.length - 1; swingTo = 0; for (const q of flights) q.line.visible = false; stepResult(true); }
+function finishTest() { const test = { rules: R.rules, R }; S.tests.push(test); S.shown = S.tests.length - 1; swingTowards(0); for (const q of flights) q.line.visible = false; stepResult(true); }
 function stepResult(fresh = false) {
-  S.step = 'result'; document.body.className = 'result'; ending = false; demoVisible(false); const test = S.tests[S.shown], r = test.R, rows = rowsOf(r);
+  fadePlates(); S.step = 'result'; document.body.className = 'result'; ending = false; demoVisible(false); const test = S.tests[S.shown], r = test.R, rows = rowsOf(r);
   const main = document.createElement('div'); main.className = 'main';
-  main.innerHTML = `<div class="resgrid"><div class="rows">${rows.map((q) => `<div class="rrow"><div class="pic"><b>${esc(q.check)}</b><span>${q.pic}</span></div><div>${q.text.map((x) => `<p>${esc(x)}</p>`).join('')}</div><i class="mark ${q.mark}">${MARK[q.mark]}</i></div>`).join('')}</div>
+  main.innerHTML = `<div class="resgrid"><div class="rows">${rows.map((q, k) => `<div class="rrow${fresh ? ' arrive' : ''}" style="--k:${k}"><div class="pic"><b>${esc(q.check)}</b><span>${q.pic}</span></div><div>${q.text.map((x) => `<p>${esc(x)}</p>`).join('')}</div><i class="mark ${q.mark}">${MARK[q.mark]}</i></div>`).join('')}</div>
     <div class="tried"><b>Rules you have tried</b><div class="tryrow"><div class="chips">${S.tests.map((t, k) => `<button class="trybtn${k === S.shown ? ' on' : ''}" data-t="${k}" aria-pressed="${k === S.shown}">${esc(testName(k))}</button>`).join('')}</div><div class="pager" hidden><button class="pg" data-d="-1">▲ Earlier</button><button class="pg" data-d="1">▼ More</button></div></div><p class="shown">${esc(rulesLine(test.rules))}</p></div></div>`;
   const btns = document.createElement('div'); btns.className = 'btns';
   btns.append(btn('Keep these rules', 'sun', keepRules), btn('Change my rules and test again', '', () => { beep(500, 0.08); const t = S.tests[S.shown].rules; setPainted(t.painted); S.gap = t.gap; S.heights = t.heights; stepBuild(); }));
   ui({ step: 'What happened', say: floSays(r, rows), tray: [btns, main] });
   showOn(); main.querySelectorAll('.trybtn').forEach((b) => { b.onclick = () => { const k = +b.dataset.t; if (k === S.shown) return; beep(600, 0.08); S.shown = k; showTest(S.tests[k]); stepResult(); }; });
-  if (fresh && rows.every((q) => q.mark === 'g')) chime(); }
+  if (fresh) rows.forEach((q, k) => setTimeout(() => beep({ g: 880, f: 600, p: 300 }[q.mark], 0.12, q.mark === 'p' ? 'sine' : 'triangle', q.mark === 'p' ? 0.05 : 0.07), (k * 350 + 260) / SPEED));
+  if (fresh && rows.every((q) => q.mark === 'g')) setTimeout(() => { sChime(); lightWave(); }, (2 * 350 + 600) / SPEED); }
 // an earlier test again, without flying: its painted cells, gap, heights, pins, speech signs and result rows
 function showTest(test) { taxiBusy++; clearFlights(); clearPins(); clearSigns(); town.herons.settle(); town.plane.park(); for (const c of town.children) c.coverEars(false);
   setPainted(test.rules.painted); S.gap = test.rules.gap; S.heights = test.rules.heights; showSheets(S.heights); showGap(S.gap); R = test.R;
@@ -336,22 +351,77 @@ function showOn() { const box = document.querySelector('.tried .chips'); if (!bo
 // ---- the end ---------------------------------------------------------------------------------------------------------------------------------------
 let endFleet = [], endT0 = 0;
 function keepRules() {
-  C.moveOn++; const test = S.tests[S.shown]; writeRules(test.rules); S.step = 'end'; document.body.className = 'end'; jingle(); closePinSay(); clearPins(); clearSigns(); clearFlights(); demoVisible(false);
+  C.moveOn++; const test = S.tests[S.shown]; writeRules(test.rules); fadePlates(); S.step = 'end'; document.body.className = 'end'; jingle(); closePinSay(); clearPins(); clearSigns(); clearFlights(); demoVisible(false);
   const framed = window.parent !== window, next = QS.get('next'); try { if (framed) window.parent.postMessage({ skyRoutes: 'end', part: PART }, '*'); } catch (e) { /* played by itself */ }
   const btns = document.createElement('div'); btns.className = 'btns';
   if (framed && next) btns.append(btn(next, 'sun', () => { C.moveOn++; window.parent.postMessage({ skyRoutes: 'next', part: PART }, '*'); })); else btns.append(btn('Play again', 'sun', () => { C.moveOn++; location.reload(); }));
   ui({ step: 'Your Sky Rules', say: [W.end], tray: [btns] });
   // six craft of the fleet fly their ways at the heights of the child's rules, past the red glass of the child's zones
-  ending = true; swing = 0; swingTo = 0; glide({ eye: [-60, 30, 60], at: [10, 20, -10], fov: 45 }, 2);
+  ending = true; swing = 0; CAM.from = CAM.to = 0; glide({ eye: [-60, 30, 60], at: [10, 20, -10], fov: 45 }, 2);
   const r = test.R; endFleet = r.flights.filter((f) => f.flew && f.wave <= 2).slice(0, 6).map((f) => ({ f, c: f.craft === 'taxi' ? taxi(s.g, { colour: COLOUR, size: 2.5 }) : drone(s.g, { colour: COLOUR, size: 2.5 }), heading: null }));
+  if (rowsOf(r).every((q) => q.mark === 'g')) hangRibbons(r);   // Part B6.4
   endT0 = performance.now(); }
 function tickEnd(now) { if (!endFleet.length) return; const period = Math.max(...endFleet.map((q) => q.f.tl.end)) + 1.5, t = ((now - endT0) / 1000 * SPEED) % period;
   for (const q of endFleet) { const st = q.f.tl.at(t), nx = q.f.tl.at(t + 0.15), p = st.p, dx = nx.p[0] - p[0], dz = nx.p[2] - p[2]; if (Math.hypot(dx, dz) > 0.02) q.heading = Math.atan2(dx, dz); q.c.group.visible = st.state !== 'landed' && !(st.before && t < q.f.leave - 0.05); q.c.set(p[0], p[1] + lift(q.f), p[2], q.heading ?? 0); } }
 
+// ---- feel (LOOK-AND-FEEL-UPGRADE.md, Part B): sounds that never start together, sparks, rings, rising glass, ribbons of light, the edge tint, fades ----
+// B5.6: when two loud sounds would start at once, the second waits a tenth of a second
+let lastLoud = 0; const loud = (fn) => (...a) => { const now = performance.now(), at = Math.max(now, lastLoud + 100); lastLoud = at; if (at <= now) fn(...a); else setTimeout(() => fn(...a), at - now); };
+const sWhoosh = loud(whoosh), sAlert = loud(alert), sFlap = loud(flap), sBell = loud(bell), sThud = loud(thud), sChime = loud(chime);
+const chimeUp = () => { beep(660, 0.07); setTimeout(() => beep(880, 0.09), 60); }, chimeDown = () => { beep(560, 0.07, 'sine'); setTimeout(() => beep(400, 0.09, 'sine'), 60); };
+// short-lived things in the picture, each run by the stage's clock
+const fx = []; const effect = (dur, fn, end) => { fx.push({ t0: performance.now(), dur, fn, end }); fn(0); };
+function tickFx(now) { for (let n = fx.length - 1; n >= 0; n--) { const e = fx[n], k = (now - e.t0) / 1000 * SPEED / e.dur; if (k >= 1) { e.fn(1); if (e.end) e.end(); fx.splice(n, 1); } else e.fn(k); } }
+const SPARK = new THREE.BoxGeometry(0.7, 0.7, 0.7), RING = new THREE.RingGeometry(0.8, 1, 56);
+// B2.1: a ring of eight sparks of the fleet's colour opens from a press and fades in 0.4 seconds
+function sparks(x, y, z) { const g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: hot(FC, 1.5), transparent: true, depthWrite: false }); g.position.set(x, y, z); s.g.add(g);
+  const bits = Array.from({ length: 8 }, (_, n) => { const m = new THREE.Mesh(SPARK, mat); m.userData.a = n * Math.PI / 4; g.add(m); return m; });
+  effect(0.4, (k) => { const r = 1 + 4.5 * ease(k); for (const m of bits) { m.position.set(Math.cos(m.userData.a) * r, 0.6 * Math.sin(k * Math.PI), Math.sin(m.userData.a) * r); m.scale.setScalar(1 - 0.6 * k); } mat.opacity = 1 - k; }, () => { g.removeFromParent(); mat.dispose(); }); }
+// a flat ring that opens and fades: a close call (white), the dust of a landing, the wave of light of a good result
+function ring(at, { colour = '#ffffff', from = 1, to = 8, dur = 0.6, op = 0.9 } = {}) { const mat = new THREE.MeshBasicMaterial({ color: colour, transparent: true, depthWrite: false, side: THREE.DoubleSide }), m = new THREE.Mesh(RING, mat);
+  m.rotation.x = -Math.PI / 2; m.position.set(at[0], at[1], at[2]); m.renderOrder = 6; s.g.add(m);
+  effect(dur, (k) => { m.scale.setScalar(from + (to - from) * ease(k)); mat.opacity = op * (1 - k); }, () => { m.removeFromParent(); mat.dispose(); }); return m; }
+const dust = (p) => ring([p[0], groundAt(p[0], p[2]) + 0.3, p[2]], { colour: '#f1e7cf', from: 0.8, to: 5, dur: 0.5, op: 0.85 });
+// B2.5: painted glass rises with a rising chime, swells to 1.15 and settles, and a line of light runs up its edges; rubbing out sinks it
+const EDGE = new THREE.MeshBasicMaterial({ color: hot('#ffd9dc', 1.6), transparent: true, depthWrite: false });
+function riseGlass(nf, i, j) { const [x, z] = cellMiddle(i, j), g = new THREE.Group(); g.position.set(x, groundAt(x, z), z); s.g.add(g);
+  for (const [dx, dz, w, d] of [[0, -6, 12.4, 0.35], [0, 6, 12.4, 0.35], [-6, 0, 0.35, 12.4], [6, 0, 0.35, 12.4]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.35, d), EDGE); m.position.set(dx, 0, dz); g.add(m); }
+  const mat = EDGE.clone(); g.children.forEach((m) => { m.material = mat; });
+  effect(0.5, (k) => { const up = Math.min(1, k / 0.6); nf.group.scale.y = Math.max(0.02, ease(up)); const sw = Math.min(1, k * 0.5 / 0.18); nf.group.scale.x = nf.group.scale.z = 1 + 0.15 * (1 - ease(sw)); g.position.y = groundAt(x, z) + 30 * ease(up); mat.opacity = k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4; },
+    () => { nf.group.scale.set(1, 1, 1); g.removeFromParent(); mat.dispose(); }); sparks(x, groundAt(x, z) + 1, z); }
+function sinkGlass(nf) { effect(0.25, (k) => { nf.group.scale.y = Math.max(0.02, 1 - ease(k)); }, () => nf.dispose()); }
+// B6.1: the glass sheets of the heights shimmer once when they change, like a breeze over water
+function shimmerSheets() { effect(0.8, (k) => { for (const q of sheets) { q.m.material.opacity = 0.1 + 0.2 * Math.sin(k * Math.PI); q.m.position.y = q.y + 0.4 * Math.sin(k * Math.PI * 3) * (1 - k); } }); }
+// B3.2: a soft red tint pulses once round the edge of the picture
+const tint = document.createElement('div'); tint.className = 'edgetint'; view.append(tint);
+const edgeTint = () => { tint.classList.remove('on'); void tint.offsetWidth; tint.classList.add('on'); };
+// B3.3: a wave of warm light in the fleet's colour runs outward from the Sky Tower in 1.2 seconds, and the people it passes wave
+const SKY_TOWER = [12, 0.4, -18];
+function lightWave() { ring(SKY_TOWER, { colour: hot(FC, 1.25), from: 2, to: 125, dur: 1.2, op: 0.7 });
+  const all = [...town.children, ...Object.values(town.people)]; for (const c of all) { if (!c || !c.wave || !c.group) return; const p = c.group.getWorldPosition(new THREE.Vector3()), d = Math.hypot(p.x - SKY_TOWER[0], p.z - SKY_TOWER[2]); setTimeout(() => c.wave(2), d / 125 * 1200 / SPEED); } }
+// B4: the signs fade in at each change of step, and the level's first picture fades in from the sky blue
+const fadePlates = () => { const el = document.getElementById('plates'); if (el && el.animate) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400 / SPEED, easing: 'ease-out' }); };
+const veil = document.createElement('div'); veil.className = 'skyfade'; view.append(veil);
+const fadeIn = () => requestAnimationFrame(() => requestAnimationFrame(() => { veil.classList.add('gone'); setTimeout(() => veil.remove(), 600 / SPEED); }));
+// B6.2: each flight draws its way behind it as a ribbon of light that stays until its wave ends
+function ribbonGeo(pts) { const pos = [], idx = []; pts.forEach((p, n) => { pos.push(p[0], p[1] - 0.45, p[2], p[0], p[1] + 0.45, p[2]); if (n) idx.push(2 * n - 2, 2 * n - 1, 2 * n, 2 * n - 1, 2 * n + 1, 2 * n); });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return g; }
+const ribbonMat = () => new THREE.MeshBasicMaterial({ color: hot(FC, 1.35), transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide });
+function trailAdd(q, p) { if (!q.trail) { q.trail = { pts: [], mesh: new THREE.Mesh(new THREE.BufferGeometry(), ribbonMat()) }; q.trail.mesh.frustumCulled = false; q.trail.mesh.renderOrder = 5; s.g.add(q.trail.mesh); }
+  const t = q.trail, last = t.pts[t.pts.length - 1]; if (last && Math.hypot(p[0] - last[0], p[1] - last[1], p[2] - last[2]) < 1.2) return; if (t.pts.length > 600) return;
+  t.pts.push([p[0], p[1] + lift(q.f), p[2]]); if (t.pts.length > 1) { t.mesh.geometry.dispose(); t.mesh.geometry = ribbonGeo(t.pts); } }
+// B6.4: when all three rows are ticks, the eight ribbons stay hanging over the town for the last picture
+function hangRibbons(r) { for (const f of r.flights) { if (!f.flew) continue; const pts = []; for (let t = f.leave; t <= f.tl.end; t += 0.08) { const p = f.tl.at(t).p; pts.push([p[0], p[1] + lift(f), p[2]]); }
+  const m = new THREE.Mesh(ribbonGeo(pts), ribbonMat()); m.material.opacity = 0.5; m.renderOrder = 5; m.frustumCulled = false; s.g.add(m); } }
+// B5.2: each craft's hum, louder as it nears the camera
+function humNear(q, p) { if (!q.hum) q.hum = hum(q.f.craft); const d = Math.hypot(cam.position.x - p[0], cam.position.y - p[1], cam.position.z - p[2]); q.hum.near(Math.max(0, Math.min(1, 1 - d / 230)) * 0.8); }
+
 // ---- the stage ----------------------------------------------------------------------------------------------------------------------------------
 let lastNow = performance.now();
 s.tick = (t) => { const now = performance.now(), dt = Math.min(0.5, (now - lastNow) / 1000); lastNow = now; town.tick(t); demo.a.tick(t); demo.b.tick(t); if (oneTaxi) oneTaxi.tick(t); for (const q of flights) q.c.tick(t); for (const q of endFleet) q.c.tick(t);
-  if (!ending) { const d = swingTo - swing, stepA = dt * SPEED * 7 / 2.5; swing += Math.abs(d) <= stepA ? d : Math.sign(d) * stepA; placeCamera(); }
+  if (!drag && !document.querySelector('.slider.drag')) CAM.driftT += dt * SPEED;
+  if (!ending) { const k = Math.min(1, (now - CAM.t0) / 1000 * SPEED / 2.5); swing = CAM.from + (CAM.to - CAM.from) * ease(k); placeCamera(now); }
+  tickFx(now);
   tickTest(now); tickEnd(now); };
 // the place of a cell on the screen, for the play script; and the numbers of the result on show
 const cellSpot = (i, j) => { const [x, z] = cellMiddle(i, j); return project(x, groundAt(x, z), z, canvas.getBoundingClientRect()); };
@@ -360,7 +430,7 @@ Object.assign(window.sky, { cellSpot, hold: (k) => { T.holdK = k; T.heldAt = nul
   test: () => { const t = S.tests[S.shown]; if (!t) return null; const r = t.R; return { rules: rulesRecord(t.rules), flown: r.flown, closeCalls: r.closeCalls.length, onTime: r.onTime, noWay: r.noWay, late: r.late, headOn: r.meetings.filter((m) => m.headOn).length, longestWave: +r.longestWave.toFixed(2), waves: r.waves.map((w) => +w.length.toFixed(2)), pins: r.pins.length, marks: rowsOf(r).map((q) => q.mark), florence: floSays(r, rowsOf(r)) }; },
   pins: () => pins.map((p) => ({ kind: p.kind, text: p.text })), tests: () => S.tests.length });
 
-setScene(s); start(); showGap(1); showSheets(1);
+setScene(s); start(); showGap(1); showSheets(1); fadeIn();
 // ?at=result (or end) with paint, gap, heights and tried opens that result without flying, for checking only
 const AT_STEP = QS.get('at');
 if (AT_STEP === 'result' || AT_STEP === 'end') {

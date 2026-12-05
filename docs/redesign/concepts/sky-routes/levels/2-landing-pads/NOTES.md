@@ -18,7 +18,7 @@ The contact sheet of the sample path is `pictures/play/sheet.jpg`.
 
 ## The four counts
 
-The sample path printed `moveOn` 1, `decisions` 5, `longestWait` 9.3 seconds and `firstAction` 0.7 seconds; the limits are 6 or fewer, 5 or more, 12 or less and under 30. `moveOn` is 1 because the sample path ends on "Keep these pads" and the picture of `built`, and does not press the last button. The longest wait is measured from the last click that sends parcels to the result, and so includes the 5 seconds of the sending and the 4 seconds of the walk to the Depot. The counts were the same before and after Part B.
+In the last run after Part B, the sample path printed `moveOn` 1, `decisions` 5, `longestWait` 9.9 seconds and `firstAction` 1 second (before Part B: 1, 5, 9.3 and 0.7); the limits are 6 or fewer, 5 or more, 12 or less and under 30. `moveOn` is 1 because the sample path ends on "Keep these pads" and the picture of `built`, and does not press the last button. The longest wait is measured from the last click that sends parcels to the result, and so includes the 5 seconds of the sending and the 4 seconds of the walk to the Depot. `--again` printed 1, 6, 9.9 and 1.4, and `--sites 247` printed 0, 3, 9.6 and 1.1. The longest wait varies by about half a second from run to run on this machine.
 
 ## The brief's "finished" checklist
 
@@ -70,3 +70,4 @@ They are listed with what I did in `QUESTIONS.md`, numbers 1 to 17. In short: th
 - I did not check the level inside the joined game, or the `?next=` button.
 - I did not take pictures of the camera's drift, the hover glow, or the fade-in from sky blue.
 - I did not measure the frame rate.
+- Two pictures of the play-through (`10` and `15`) caught Florence's box empty, at the moment her new words were fading in over 0.4 seconds. The words are there a moment later.

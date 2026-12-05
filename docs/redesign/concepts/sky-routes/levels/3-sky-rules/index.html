@@ -15,7 +15,7 @@
   .band { min-height: 0; padding: 6px 12px 8px 4px; grid-template-columns: 92px minmax(0, 1fr); }
   .band .flo { width: 88px; height: 116px; }
   .right { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "say btns" "main main"; gap: 6px 12px; align-items: center; }
-  .say { grid-area: say; max-width: none; font-size: 17px; align-self: stretch; line-height: 1.25; padding: 6px 14px 7px; }
+  .say { grid-area: say; max-width: none; font-size: 17px; align-self: center; line-height: 1.25; padding: 6px 14px 7px; }
   .say p + p { margin-top: 2px; }
   .say:empty { visibility: hidden; min-height: 44px; }
   .tray { display: contents; }
@@ -90,6 +90,20 @@
   .plate.pin.open { outline: 4px solid var(--ui-ink); outline-offset: 2px; }
   .plate.pinsay { white-space: normal; width: max-content; max-width: 300px; font: 700 16px/1.25 var(--ui-body); transform: translate(-50%, calc(-100% - 54px)); z-index: 3; }
   .plate.gapw { font-size: 15px; padding: 3px 8px 4px; border-width: 2px; transform: translate(-64%, -100%); }   /* a little to the left, clear of the aeroplanes' sign */
+  /* ---- feel (LOOK-AND-FEEL-UPGRADE.md, Part B) ---- */
+  html, body { background: #8fc8f0; }
+  .say p { animation: sayin .4s ease-out both; } @keyframes sayin { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+  .btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 var(--ui-ink); }
+  .btn.sun { animation: pulse2 .42s ease-in-out 2; } @keyframes pulse2 { 50% { transform: scale(1.05); } }
+  .rule .count span.swell { animation: swell .3s ease-out; display: inline-block; } @keyframes swell { 40% { transform: scale(1.18); } }
+  .rrow.arrive > .pic { animation: rowin .3s ease-out both; animation-delay: calc(var(--k) * .35s); }
+  .rrow.arrive > div:not(.pic) { animation: rowin .3s ease-out both; animation-delay: calc(var(--k) * .35s + .1s); }
+  .rrow.arrive > .mark { animation: drawmark .3s linear both; animation-delay: calc(var(--k) * .35s + .22s); }
+  @keyframes rowin { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+  @keyframes drawmark { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  .edgetint { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 90px 30px rgba(229, 72, 77, .55); opacity: 0; z-index: 4; }
+  .edgetint.on { animation: tintpulse .9s ease-in-out; } @keyframes tintpulse { 35% { opacity: 1; } }
+  .skyfade { position: absolute; inset: 0; background: #8fc8f0; z-index: 9; pointer-events: none; transition: opacity .4s ease-out; } .skyfade.gone { opacity: 0; }
   /* ---- smaller windows ---- */
   @media (max-width: 1100px) { .rules { grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr) minmax(0, 1.3fr) minmax(0, 0.55fr) minmax(0, 0.62fr); gap: 6px; } .rrow { grid-template-columns: 100px minmax(0, 1fr) 28px; font-size: 15px; } }
   @media (max-width: 900px), (max-height: 640px) { .say { font-size: 16px; } .btn { min-height: 56px; } .band { grid-template-columns: 84px minmax(0, 1fr); min-height: 0; } }
