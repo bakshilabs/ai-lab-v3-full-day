@@ -173,7 +173,8 @@ let lastNow = performance.now();
 function layout() { let p; const now = performance.now(), dt = Math.min(0.2, (now - lastNow) / 1000) * SPEED; lastNow = now; const wide = S.step === 'end' ? 0.5 : 1.3;
   for (const c of C) { p = place(c); const q = c.shown || p, dx = p[0] - q[0], dz = p[2] - q[2], mv = Math.hypot(dx, dz);
     if (mv > 0.02) { const want = Math.atan2(dx, dz); let d = want - c.hd; d = Math.atan2(Math.sin(d), Math.cos(d)); c.hd += d * Math.min(1, Math.max(dt * 5, mv > 3 ? 0.6 : 0)); }
-    if (S.running && c.kind !== 'em' && c.shown && c.shown[1] - p[1] > 0.02 && [c.A, c.B].some((E) => E && Math.abs(p[1] - E[1]) < 0.03 && flat2(p, E[0], E[2]) < 1)) landed(c, p);
+    // a landing: a craft that was at least 1 unit up comes down to within 0.1 of the height of one of its ends, close above it
+    if (S.running && c.kind !== 'em') { const E = [c.A, c.B].find((e) => e && flat2(p, e[0], e[2]) < 1.5), up = E ? p[1] - E[1] : 9; if (up > 1) c.up = true; else if (up < 0.1 && c.up) { c.up = false; landed(c, p); } }
     if (FEEL.hover === c) p = [p[0], p[1] + 0.3, p[2]];
     c.cr.set(p[0], p[1], p[2], c.hd); if (now > c.wobbleTill) c.cr.setTilt(mv > 0.02 && p[1] > 6 ? 0.16 : 0, 0); c.shown = FEEL.hover === c ? [p[0], p[1] - 0.3, p[2]] : p;
     const h = c.hist; if (!h.length || Math.hypot(p[0] - h[0][0], p[1] - h[0][1], p[2] - h[0][2]) > 15) { h.length = 0; h.push(p); }
@@ -230,8 +231,8 @@ function advance(uNew, instant) { const run = S.run, u0 = S.u;
 function camBlend(th) { const B = S.camFrom; if (!B) return th; const k = (performance.now() - B.t0) / 1000 * SPEED / 1.2; if (k >= 1) { S.camFrom = null; return th; } return B.a + (th - B.a) * ease(k); }
 
 // A part runs as a share k from 0 to 1. Only the recording script uses S.holdAt: the part stops there until the script lets it go on, so that a picture can be taken.
-async function runClock(sec, fn) { let from = 0; for (;;) { const to = Math.max(from, Math.min(1, S.holdAt ?? 1)); await tw(Math.max(0.05, sec * (to - from)), (k) => fn(from + (to - from) * k)); if (to >= 1) return;
-  S.heldAt = to; const h0 = performance.now(); while ((S.holdAt ?? 1) === to) await new Promise((r) => setTimeout(r, 100)); S.heldMs += performance.now() - h0; S.heldAt = -1; from = to; } }
+async function runClock(sec, fn) { let from = 0; for (;;) { const to = Math.max(from, Math.min(1, S.holdAt ?? 1)), d = Math.max(0.05, sec * (to - from)), due = performance.now() + d * 1000 / SPEED; await tw(d, (k) => fn(from + (to - from) * k)); if (to >= 1) return;
+  S.heldAt = to; const h0 = Math.min(performance.now(), due);   // a hold counts from the moment the clock reached it, not from the slow recording machine's next picture while ((S.holdAt ?? 1) === to) await new Promise((r) => setTimeout(r, 100)); S.heldMs += performance.now() - h0; S.heldAt = -1; from = to; } }
 
 async function runPart(part, { instant = false } = {}) {
   if (S.busy) return; S.busy = true;
@@ -242,7 +243,7 @@ async function runPart(part, { instant = false } = {}) {
     S.camFrom = Math.abs(theta - thetaOf(c0)) > 0.01 ? { a: theta, t0: performance.now() } : null; }   // B1.1: the camera glides to the part's view over its first 1.2 seconds, so that no wait is added
   S.run = run; S.part = part; S.u = 0; S.clock = c0; S.dur = repeat ? 5 : 10; town.plane.park(); S.planeEv = null; town.herons.settle();
   computeRoutes(); prepPart(run); smooth(instant ? 0.01 : 0.8); setTime(c0); if (instant || !S.camFrom) setTheta(thetaOf(c0));
-  S.running = true;
+  for (const c of C) c.up = false; S.running = true;
   if (instant) for (let k = 1; k <= 100; k++) advance(k / 10, true);
   else await runClock(S.dur, (k) => advance(k * 10, false));
   S.running = false; if (part === 'afternoon') windSound(false);
@@ -359,8 +360,8 @@ function clickCraft(c) { pressed(c); const t = c.cr.tag(`${c.kind === 'taxi' ? '
 // ---- every picture ---------------------------------------------------------------------------------------------------------------------------------
 s.tick = (t) => { town.tick(t); for (const c of C) c.cr.tick(t);
   // the shared town's clouds drift at the height of this level's camera: a cloud that comes near the camera is hidden, so that it never fills the picture
-  const cp = cam.position; for (const cl of town.clouds.list) { const q = cl.p.getWorldPosition(wv); cl.p.visible = S.step === 'end' || Math.hypot(q.x - cp.x, q.y - cp.y, q.z - cp.z) > 90; }
-  if (S.step === 'end') { const now = performance.now(), dt = Math.min(0.2, (now - (S.endLast || now)) / 1000) * SPEED; S.endLast = now; for (const c of C) if (c.kind !== 'em') c.tau += dt; }
+  const cp = cam.position; for (const cl of town.clouds.list) { const q = cl.p.getWorldPosition(wv); cl.p.visible = Math.hypot(q.x - cp.x, q.y - cp.y, q.z - cp.z) > 90; }
+  if (S.step === 'end') { endLook(cp); const now = performance.now(), dt = Math.min(0.2, (now - (S.endLast || now)) / 1000) * SPEED; S.endLast = now; for (const c of C) if (c.kind !== 'em') c.tau += dt; }
   const run = S.run, part = S.part, u = S.u, r = run && run.rules;
   // market day
   const market = part === 'morning' && u >= 5; pile.visible = market; marketSign.hide = !market;
@@ -390,6 +391,9 @@ function dodge() { const pins = visiblePins().filter((p) => !p.hide && p.el.styl
     for (let k = 0; k < 6; k++) { const hit = pins.filter((q) => q.right > base.left && q.left < base.right && q.bottom > base.top - lift && q.top < base.bottom - lift); if (!hit.length) break; lift = base.bottom - Math.min(...hit.map((q) => q.top)) + 16; }
     if (lift !== (sg.lift || 0)) { sg.lift = lift; sg.el.style.marginTop = lift ? `${-lift}px` : ''; } } }
 
+// the last picture, from the Hill Top at 19:00: the red glass is fainter so that the dusk sky keeps its colour, and a craft that passes right in front of the family is not drawn
+function endLook(cp) { if (!S.endGlass) { S.endGlass = true; for (const g of glass.values()) g.group.traverse((m) => { if (m.isMesh && m.material.map) m.material.opacity = 0.45; }); }
+  for (const c of C) if (c.shown) c.cr.group.visible = Math.hypot(c.shown[0] - cp.x, c.shown[1] - cp.y, c.shown[2] - cp.z) > 16; }
 // ---- the feel (LOOK-AND-FEEL-UPGRADE.md, part B): the camera breathes and leans, presses answer, landings are felt, the day ends in a wave of light ----
 const FEEL = { lean: null, idle: 0, hover: null, lastThud: 0, lastLoud: 0, rows: false, waved: false };
 // B5.6: no two loud sounds start at the same instant; the second waits a tenth of a second
@@ -404,8 +408,8 @@ function camera(t) { if (S.step === 'end') return; const idle = !S.running && !S
   s.eye = eye; s.at = at; }
 // small things that open and fade: sparks (B2.1), the white ring of a close call (B3.1), dust rings of landings (B3.5) and the day's wave of light (B3.3)
 const fxList = [];
-const SPARK = new THREE.BoxGeometry(0.5, 0.5, 0.5), RING = new THREE.RingGeometry(0.82, 1, 40);
-function sparks(p, colour, r = 4.5) { for (let i = 0; i < 8; i++) { const m = new THREE.Mesh(SPARK, new THREE.MeshBasicMaterial({ color: colour, transparent: true, depthWrite: false })); m.position.set(...p); s.g.add(m); const a = i * Math.PI / 4;
+const SPARK = new THREE.BoxGeometry(1.3, 1.3, 1.3), RING = new THREE.RingGeometry(0.82, 1, 40);
+function sparks(p, colour, r = 9) { for (let i = 0; i < 8; i++) { const m = new THREE.Mesh(SPARK, new THREE.MeshBasicMaterial({ color: colour, transparent: true, depthWrite: false })); m.position.set(...p); s.g.add(m); const a = i * Math.PI / 4;
   fxList.push({ m, t0: performance.now(), d: 0.4, f: (k) => { m.position.set(p[0] + Math.cos(a) * r * ease(k), p[1] + 0.4 * Math.sin(k * Math.PI), p[2] + Math.sin(a) * r * ease(k)); m.material.opacity = 1 - k; m.scale.setScalar(1 - 0.5 * k); } }); } }
 function ring(p, colour, r0, r1, d, op = 0.9, flat = true) { const m = new THREE.Mesh(RING, new THREE.MeshBasicMaterial({ color: colour, transparent: true, depthWrite: false, side: THREE.DoubleSide })); m.position.set(...p); if (flat) m.rotation.x = -Math.PI / 2; m.renderOrder = 4; s.g.add(m);
   fxList.push({ m, t0: performance.now(), d, f: (k) => { m.scale.setScalar(r0 + (r1 - r0) * ease(k)); m.material.opacity = op * (1 - k); if (!flat) m.lookAt(cam.position); } }); return m; }
@@ -422,7 +426,7 @@ $('c').addEventListener('pointerleave', () => { FEEL.hover = null; });
 const edge = document.createElement('div'); edge.className = 'edge'; $('view').append(edge);
 function redEdge() { edge.classList.remove('go'); void edge.offsetWidth; edge.classList.add('go'); }
 function moment(ev) { FEEL.last = ev.fx || ev.kind; lean(ev.x, ev.kind === 'close' ? 21 : 12, ev.z);
-  if (ev.kind === 'close') { loud(() => whoosh()); const who = (ev.who || []).filter(Boolean); const p = who.length ? who.reduce((a, c) => a.map((v, i) => v + c.shown[i] / who.length), [0, 0, 0]) : [ev.x, 21, ev.z]; ring(p, '#ffffff', 1.5, 9, 0.6, 0.95, false); }
+  if (ev.kind === 'close') { loud(() => whoosh()); const who = (ev.who || []).filter(Boolean); const p = who.length ? who.reduce((a, c) => a.map((v, i) => v + c.shown[i] / who.length), [0, 0, 0]) : [ev.x, 21, ev.z]; ring(p, '#ffffff', 2, 13, 0.6, 0.95, false); }
   if (ev.fx === 'school' || ev.fx === 'herons' || ev.fx === 'plane') redEdge(); }
 // B3.5: a landing is felt: the shadow closes up (the town's shadow does this), a ring of dust opens, the pad's lights run once and thud plays (softly, and not more than once in two seconds)
 function landed(c, p) { FEEL.last = 'landing'; ring([p[0], p[1] + 0.15, p[2]], '#d9c7a4', 1, 5.5, 0.6, 0.75);
@@ -447,7 +451,7 @@ function feelTick(t) { const dt = Math.max(0, t - lastT); lastT = t; camera(t); 
   if (S.running && !fleetHum) { try { fleetHum = hum('drone'); } catch (e) { fleetHum = { near() {}, stop() {} }; } }
   if (fleetHum) { const cp = cam.position; let dmin = Infinity; for (const c of C) if (c.shown) dmin = Math.min(dmin, Math.hypot(c.shown[0] - cp.x, c.shown[1] - cp.y, c.shown[2] - cp.z)); try { fleetHum.near(S.step === 'end' ? 0.15 : clamp(1 - (dmin - 90) / 120) * (S.running ? 1 : 0.4)); } catch (e) { /* no sound */ } }
   const windy = S.part === 'afternoon' && S.running && S.u < 2.5; if (windy) windOff += dt * 18;
-  town.clouds.list.forEach((cl, i) => { if (windOff) cl.p.position.x = ((cl.p.position.x + windOff + 260) % 520 + 520) % 520 - 260; const q = cl.p.getWorldPosition(wv), sh = cloudShadows[i], cp = cam.position; cl.p.visible = S.step === 'end' || Math.hypot(q.x - cp.x, q.y - cp.y, q.z - cp.z) > 90;   // hidden near the camera after the wind has moved it
+  town.clouds.list.forEach((cl, i) => { if (windOff) cl.p.position.x = ((cl.p.position.x + windOff + 260) % 520 + 520) % 520 - 260; const q = cl.p.getWorldPosition(wv), sh = cloudShadows[i], cp = cam.position; cl.p.visible = Math.hypot(q.x - cp.x, q.y - cp.y, q.z - cp.z) > 90;   // hidden near the camera after the wind has moved it
     sh.position.set(q.x - 12, groundAt(q.x - 12, q.z) + 0.25, q.z + 6); sh.visible = S.step !== 'end' && Math.abs(q.x) < 120 && Math.abs(q.z) < 120; });
   const h = FEEL.hover; halo.visible = !!h && S.step !== 'end'; if (h) { const p = h.shown; halo.position.set(p[0], p[1] + 1.2, p[2]); halo.scale.setScalar(h.kind === 'taxi' ? 4.2 : 3.4); } }
 

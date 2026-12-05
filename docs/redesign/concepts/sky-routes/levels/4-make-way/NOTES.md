@@ -1,0 +1,74 @@
+# Make Way!: notes from the builder
+
+This is level 4 of Sky Routes, built from `BRIEF.md` in this folder, on the shared town in `../../district/` and the level kit in `../../../level-kit/`. Every word on screen comes from the brief and is a placeholder; the page says so in its corner. Where the brief was silent, the builder did the smallest thing and wrote it in `QUESTIONS.md`.
+
+## How to run it
+
+Serve `docs/redesign/concepts/` on port 8825 (for example `python3 -m http.server 8825` from that folder) and open `http://localhost:8825/sky-routes/levels/4-make-way/index.html`. The address can carry `?at=path` or `?at=result&path=wide&hand=1` to open a later step, `?tried=none,whole` to add earlier runs, and `?speed=0.1` to slow everything down.
+
+From this folder:
+
+- `node check.mjs` prints the model's minutes and waits for every width, with and without Taxi 7 clicked.
+- `node play.mjs` plays the sample path with real mouse actions and saves 13 pictures into `pictures/play/`.
+- `node play.mjs --again` plays the sample path and then a narrow path without clicking Taxi 7, saves 17 pictures into `pictures/play-again/`, and prints whether the two results differ.
+- `node play.mjs --feel` saves the 16 pictures of the look and feel upgrade into `pictures/feel/`.
+- `node play.mjs --size 1024x768 --at "name::query::ms"` saves single pictures into `pictures/check/` and checks the fit.
+
+## What the sample path does
+
+The child clicks the emergency drone on the hospital roof, and the camera rises to the sky screen. The first run uses "No path"; the child clicks crosser 4 to send it down by hand, and the medicine takes 10 minutes (a dash). The child drags the north handle out to "The whole sky", clicks Taxi 7 when its ring shows, and the medicine takes 7 minutes but all 24 craft had to stop (a cross). The child drags the handle back to "Wide path", clicks Taxi 7 again, and the medicine takes 6 minutes with 7 craft made to wait (two ticks). The child keeps that path, and the last picture shows the rule for emergencies.
+
+## The four counts
+
+The last run of `node play.mjs` printed `moveOn` 1, `decisions` 5, `longestWait` 2.9 seconds and `firstAction` 1.5 seconds. The brief's limits are at most 6, at least 5, at most 12 and under 30, so all four are within them. The run before the look and feel upgrade printed 1, 5, 2.6 and 0.8, so the counts are the same apart from small differences in time on a busy machine.
+
+`node play.mjs --again` printed 1, 6, 2.7 and 0.9, and its second check printed: "the sample path's kept run took 6 minutes with 7 made to wait; the narrow run without Taxi 7 took 11 minutes with 4 made to wait: DIFFERENT".
+
+## What was checked
+
+- Both scripted runs went to the end with real mouse drags and clicks, and the page showed no errors. The play script checks that each drag left the path at the width it wanted and that each click reached the craft.
+- The fit was checked by script at 1280x720, 1280x680 and 1024x768, on the path screen and on the result with three earlier runs listed: nothing is cut and no text is under 14 pixels.
+- Every picture in `pictures/play/` and `pictures/feel/` was looked at on its contact sheet, and the result at 1024x768, picture 01 and picture 16 of the feel pictures were looked at at full size.
+
+## What was not checked
+
+- No sound was heard by a person. The sounds are made in the browser by the district's `sky-sound.js` and the kit, and the scripted browser cannot listen. The hum of the emergency drone, the whoosh of a craft sent down, the thud of a dropped handle, the beeps of the marks and the chime at the end have all only been checked to start without errors.
+- The level was not played by a person with a real mouse, and it was not timed on an ordinary computer with a graphics card. The test browser draws about one picture a second, so the smoothness of the camera and the effects has only been seen in still pictures taken with the level slowed down.
+- The level was not tried inside the joined game.
+
+## Decisions the brief did not cover
+
+All of them are listed, with their reasons, in `QUESTIONS.md`. The largest are these. "No path" takes 11 minutes, below the brief's range of 13 to 16, and "Wide path" without Taxi 7 takes 6 minutes, below its range of 7 to 9. The handles and the width sign show only while the child chooses a path. The emergency drone has a red and white ring under it on the sky screen. Only craft that wait in the air carry a "Waiting" sign. The run shown again in the list of tries is marked in pale blue rather than yellow.
+
+## The look and feel upgrade (Part B)
+
+Part B of `../../LOOK-AND-FEEL-UPGRADE.md` was carried out in this folder only. The district was not changed. The district's notes do not yet describe a `traffic` option, so the level passes `traffic: false` and nothing changes until that option arrives.
+
+What was added: the first picture fades in from sky blue; every press makes the thing swell and throws a ring of small sparks; buttons sink when pressed and pulse once when they first appear; the camera glides between the roof and the sky screen and leans a little on a close call; the yellow handles tilt and cast a shadow while dragged, the four places they can go glow, and a drop raises a ring of dust and unrolls the path from the hospital; a close call shows a white ring and slows the run for 0.8 seconds; the landing in the small picture raises a ring of dust; a result with two ticks sends a wave of orange light across the town; the result rows arrive one after another, their numbers roll up and their marks draw themselves; and the change from the sky screen to the result is a cross-fade.
+
+### The checklist, with one picture for each line
+
+All pictures named here are in `pictures/feel/` unless another folder is given.
+
+- [x] A camera move caught half-way shows a smooth path, and no step change is a cut. Picture `04-camera-half-way-up.jpg` shows the camera half-way between the roof and the sky screen, and `13-result-rows-arriving-and-cross-fade.jpg` shows the cross-fade into the result.
+- [x] A press on a thing in the town shows the swell and the ring of sparks. Picture `03-press-swell-and-sparks.jpg` shows the emergency drone just after it was clicked, and `10-taxi-7-pressed.jpg` shows Taxi 7 just after it was clicked.
+- [x] A drag shows the tilt, the shadow and the glowing places, and a drop shows the dust ring. Picture `06-drag-held-places-glowing.jpg` shows the handle held, and `07-drop-dust-ring-and-carpet-unrolling.jpg` shows the drop. There is no wrong drop in this level, because the handle snaps to the nearest width, so nothing springs back.
+- [x] A close call is caught with the white ring and the camera's lean. Picture `08-close-call-ring-and-lean.jpg`.
+- [x] A good result is caught with the wave of light crossing the town. Picture `13-result-rows-arriving-and-cross-fade.jpg` shows the orange ring of the wave, and `14-wave-of-light.jpg` shows it further out. The flags do not lift, because the district gives this level no flags to lift.
+- [x] Result rows are caught with the first row whole and the next arriving. Picture `16-first-row-whole-next-arriving.jpg` shows the first row whole and the second row's tick still drawing itself.
+- [ ] A landing is caught with its dust ring and the pad's lights running. Picture `12-landing-dust-ring.jpg` shows the landing in the small picture of the Old Town green, but the dust ring is too small to see at that size, and there is no pad at Old Town, so no pad lights run. This line is only partly met.
+- [x] The level's first picture fades in from sky blue, and no picture of the play-through is white or blank. Picture `01-first-picture-fading-in.jpg` shows the first picture through the blue cover, and none of the pictures in `pictures/play/` is white or blank.
+- [x] Each of the level's moments of wonder is caught in one picture. The sweep round the sky screen is in `05-sweep-from-the-sky-tower.jpg`. The path unrolling as a carpet of light is in `07-drop-dust-ring-and-carpet-unrolling.jpg` and `09-carpet-unrolling-after-a-mark.jpg`. The blue light of the emergency drone on the roofs below is in `11-blue-light-on-the-roofs.jpg`. The dusk sky of small lights behind the nurse is in `02-roof-dusk-lights.jpg`.
+- [x] The play script prints the same four counts as before the upgrade, within the brief's limits. See "The four counts" above.
+- [x] The notes say which sounds were heard by a person and which were not. None was heard by a person; see "What was not checked".
+
+## What is still weak
+
+- The town seen from straight above is small in the middle of the picture, and on the result screen it shrinks further, so the craft are tiny and the path's edges are the clearest thing. A child will see the idea, but not the detail of which craft moved aside.
+- Since the shared town's upgrade (Part A, built at the same time by another builder) the land round the town looks olive green from above, the town sits in it as a paler square, and large bright green slabs show at the left and right edges of the result pictures. These come from the district, not from this level, but they make the sky screen look flat and the result screens look unfinished. The district should be checked again from straight above once Part A is finished.
+- The emergency drone is easy to find only because of its red and white ring; the drone itself is no bigger than a taxi from above.
+- The craft leave the path with their trails, but the trails do not visibly curl, so the "zip opening ahead of the emergency drone" of Part B reads only weakly.
+- The landing is too small in the small picture for its dust ring to be seen.
+- The second row's mark in picture 16 is arriving, but its words were already whole; the rows arrive quickly at full speed and the difference may be hard to notice.
+- "No path" and "Wide path" without Taxi 7 are outside the brief's ranges, as written in `QUESTIONS.md`.
+- The sounds have not been heard by anyone.

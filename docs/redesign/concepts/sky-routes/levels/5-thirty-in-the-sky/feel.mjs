@@ -25,28 +25,28 @@ const GOOD = 'rush=groups&wind=slow&pad=next&sensor=land';
   const p = await open('speed=1', { rate: 0.1, wait: false }); await p.waitForTimeout(300); await shot(p, '01-before-the-first-picture');
   await p.waitForFunction(() => document.body.classList.contains('ready')); await p.waitForTimeout(1200); await shot(p, '02-fading-in-from-sky-blue'); await p.close(); }
 
-{ // B2.2 and B2.1: a craft under the pointer, then pressed (the level at a tenth of its speed, so the swell and the sparks last long enough to be drawn)
-  const p = await open('speed=0.1'); await p.evaluate(() => { window.sky.S.holdAt = 0.3; }); await press(p, 'Start the morning'); await p.waitForFunction(() => window.sky.S.heldAt === 0.3);
+{ // B2.2 and B2.1: a craft under the pointer, then pressed (the level at 0.03 of its speed, so the swell and the sparks last long enough to be drawn)
+  const p = await open('speed=0.03'); await p.evaluate(() => { window.sky.S.holdAt = 0.3; }); await press(p, 'Start the morning'); await p.waitForFunction(() => window.sky.S.heldAt === 0.3);
   const spot = await p.evaluate(() => { for (let i = 0; i < 30; i++) { const q = window.sky.craftSpot(i); if (q && q[0] > 300 && q[0] < 1000 && q[1] > 120 && q[1] < 400) return q; } return null; });
   if (spot) { await p.mouse.move(spot[0], spot[1]); await p.waitForTimeout(600); await shot(p, '03-craft-under-the-pointer'); await p.mouse.click(spot[0], spot[1]); await shot(p, '04-craft-pressed-swell-and-sparks'); }
   else console.log('NO CRAFT on screen to press'); await p.close(); }
 
-{ // B1.1: the camera's move back to the morning before a run again, caught part-way and at its end (the level at 0.15 of its speed)
-  const p = await open('speed=0.15&at=afternoon'); await shot(p, '05-camera-before-the-move');
-  await press(p, 'Run the morning again'); await p.waitForTimeout(2500); await shot(p, '06-camera-move-part-way');
+{ // B1.1: the camera's move back to the morning before a run again, caught part-way and at its end (the level at 0.05 of its speed)
+  const p = await open('speed=0.05&at=afternoon'); await shot(p, '05-camera-before-the-move');
+  await press(p, 'Run the morning again'); await p.waitForTimeout(9000); await shot(p, '06-camera-move-part-way');
   await p.waitForFunction(() => !window.sky.S.camFrom); await shot(p, '07-camera-move-ended');
   // B3.1: a close call, and B3.5: a landing, in the same slow morning
   await last(p, 'close'); await shot(p, '08-close-call-white-ring-and-lean');
   await last(p, 'landing'); await shot(p, '09-landing-dust-ring-and-pad-lights'); await p.close(); }
 
-{ // B3.2: a place disturbed: the pad on the school roof (pads 2, 3, 6); the red edge slowed to 0.15
-  const p = await open('speed=0.15', { pads: [2, 3, 6], rate: 0.15 }); await press(p, 'Start the morning'); await last(p, 'school'); await p.waitForTimeout(1500); await shot(p, '10-school-disturbed-red-edge'); await p.close(); }
+{ // B3.2: a place disturbed: the pad on the school roof (pads 2, 3, 6); the red edge slowed to 0.05
+  const p = await open('speed=0.05', { pads: [2, 3, 6], rate: 0.05 }); await press(p, 'Start the morning'); await last(p, 'school'); await p.waitForTimeout(1500); await shot(p, '10-school-disturbed-red-edge'); await p.close(); }
 
-{ // B3.4: the day's rows arriving (the arrival slowed to 0.15)
-  const p = await open(`speed=1&at=day&${GOOD}`, { rate: 0.15 }); await p.waitForTimeout(3500); await shot(p, '11-rows-arriving'); await p.close(); }
+{ // B3.4: the day's rows arriving (the arrival slowed to 0.1)
+  const p = await open(`speed=1&at=day&${GOOD}`, { rate: 0.1 }); await p.waitForTimeout(3500); await shot(p, '11-rows-arriving'); await p.close(); }
 
-{ // B3.3: the wave of light from the Sky Tower when every mark is a tick (the level at 0.15 of its speed)
-  const p = await open(`speed=0.15&at=day&${GOOD}`);
+{ // B3.3: the wave of light from the Sky Tower when every mark is a tick (the level at 0.05 of its speed)
+  const p = await open(`speed=0.05&at=day&${GOOD}`);
   await p.waitForFunction(() => window.sky.feel.last === 'wave'); await p.waitForTimeout(2500); await shot(p, '12-good-result-wave-of-light'); await p.close(); }
 
 { // B6: the evening, late in its part, with the windows and the lamps lit

@@ -28,7 +28,7 @@ attribute float aKey;
 const FRAG_HEAD = `uniform vec3 uTint; uniform float uTintK; uniform float uNight; uniform float uTime; uniform vec4 uClouds[6]; uniform vec3 uHorizon; uniform float uHorK; uniform float uWinOn;
 uniform vec3 uSkyTop; uniform vec3 uSkyMid; varying vec3 vLW; varying vec3 vKey;
 #ifdef POOLS
-uniform sampler2D uPools; uniform vec3 uPoolCol; uniform float uLampOn;
+uniform sampler2D uPools; uniform vec3 uPoolCol;
 #endif
 `;
 function onCompile(sh) {
@@ -74,10 +74,14 @@ function onCompile(sh) {
 #ifdef USE_MAP
   k += vec3(floor(vMapUv * 0.999), floor(vLW.y / 2.7)) * vec3(3.1, 5.7, 1.3);
 #endif
-  float h = fract(sin(dot(k, vec3(12.9898, 78.233, 37.719))) * 43758.5453); totalEmissiveRadiance *= step(h, uWinOn); }
+  float h = fract(sin(dot(k, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+#ifdef WINDIRECT
+  h = vKey.x;
+#endif
+  totalEmissiveRadiance *= step(h, uWinOn); }
 #endif
 #ifdef POOLS
-{ vec4 pl = texture2D(uPools, vMapUv); totalEmissiveRadiance += uPoolCol * pl.r * step(pl.g, uLampOn) * step(0.0001, uLampOn); }
+{ vec4 pl = texture2D(uPools, vMapUv); totalEmissiveRadiance += uPoolCol * pl.r * step(pl.g, uWinOn) * smoothstep(0.0, 0.45, uNight); }
 #endif
 `).replace('#include <tonemapping_fragment>', `
 #ifdef HORIZON
@@ -91,7 +95,7 @@ function onCompile(sh) {
 }
 export function patch(mat, o = {}) {
   const d = mat.defines || (mat.defines = {});
-  for (const [k, def] of [['tint', 'TINT'], ['clouds', 'CLOUDS'], ['sway', 'SWAY'], ['glowLeaf', 'GLOWLEAF'], ['win', 'WIN'], ['winKey', 'WINKEY'], ['far', 'FAR'], ['pools', 'POOLS'], ['glassy', 'GLASSY']]) if (o[k]) d[def] = '';
+  for (const [k, def] of [['tint', 'TINT'], ['clouds', 'CLOUDS'], ['sway', 'SWAY'], ['glowLeaf', 'GLOWLEAF'], ['win', 'WIN'], ['winKey', 'WINKEY'], ['far', 'FAR'], ['pools', 'POOLS'], ['glassy', 'GLASSY'], ['direct', 'WINDIRECT']]) if (o[k]) d[def] = '';
   if (o.horizon != null) { d.HORIZON = ''; mat.userData.horK = { value: o.horizon }; }
   if (o.pools) mat.userData.pools = o.pools;
   mat.userData.patched = true; mat.onBeforeCompile = onCompile; mat.customProgramCacheKey = () => 'sky:' + Object.keys(d).sort().join(','); mat.needsUpdate = true; return mat;
@@ -113,7 +117,7 @@ export function vcMat(kind) {
   else if (kind.startsWith('land')) { const k = +kind.slice(4); m = new THREE.MeshLambertMaterial({ vertexColors: true }); patch(m, { tint: true, clouds: true, horizon: k }); }
   else if (kind.startsWith('farleaf')) { const k = +kind.slice(7); m = new THREE.MeshLambertMaterial({ vertexColors: true, map: patTex('leaf') }); patch(m, { tint: true, clouds: true, glowLeaf: true, horizon: k }); }
   else if (kind.startsWith('pale')) { const k = +kind.slice(4); m = new THREE.MeshLambertMaterial({ vertexColors: true }); patch(m, { clouds: true, horizon: k }); }
-  else { m = new THREE.MeshLambertMaterial({ vertexColors: true }); patch(m, { clouds: true }); }
+  else { m = new THREE.MeshLambertMaterial({ vertexColors: true }); patch(m, { clouds: true, tint: true }); }
   return (VC[kind] = m);
 }
 
@@ -122,6 +126,11 @@ export function vcMat(kind) {
 // one-colour material is 'plain' (lit) or 'glow' (unlit), and any other material (a picture, a window, a see-through glass) is merged with the meshes
 // that share that material. A mesh with userData.keep is left alone. A group with userData.keep stays where it was, emptied, so that a level that
 // holds it still finds it. Meshes that cast a shadow are kept apart from those that do not.
+// a plain lit material of the kit (a picture, but not glowing, not see-through and not already taught) is cloned and taught the night tint and the
+// cloud shadows, so that grass, leaves and roofs inside the town turn with the light like the land outside it
+const owned = new Map();
+function ownMat(mat) { if (!mat.isMeshLambertMaterial || mat.userData.patched || mat.transparent || (mat.emissive && mat.emissive.getHex() !== 0) || mat.onBeforeCompile.toString().length > 30) return mat;
+  if (!owned.has(mat.uuid)) owned.set(mat.uuid, patch(mat.clone(), { tint: true, clouds: true })); return owned.get(mat.uuid); }
 const tmpM = new THREE.Matrix4(), tmpN = new THREE.Matrix3(), tmpV = new THREE.Vector3();
 let keyN = 0;
 export function bake(root, { name = 'baked' } = {}) {
@@ -132,7 +141,7 @@ export function bake(root, { name = 'baked' } = {}) {
     const mat = m.material, own = m.userData.ownMat || mat.userData.patched || mat.map || mat.transparent || mat.vertexColors || (mat.emissive && mat.emissive.getHex() !== 0);
     const kind = m.userData.vc || (own ? null : mat.isMeshBasicMaterial ? 'glow' : 'plain');
     const key = (kind ? 'vc:' + kind : mat.uuid) + (m.castShadow ? ':s' : '');
-    if (!buckets.has(key)) buckets.set(key, { kind, mat: kind ? vcMat(kind) : mat, cs: m.castShadow, list: [] });
+    if (!buckets.has(key)) buckets.set(key, { kind, mat: kind ? vcMat(kind) : ownMat(mat), cs: m.castShadow, list: [] });
     buckets.get(key).list.push({ m, col: kind ? (m.userData.col ? new THREE.Color(m.userData.col) : mat.color) : null, k: m.userData.key ?? hash(keyN * 1.7 + 0.3, keyN * 0.31 + 2) * 100 }); keyN++; gone.push(m);
   });
   const out = [];

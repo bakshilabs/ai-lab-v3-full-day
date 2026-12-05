@@ -27,7 +27,9 @@ const fitCheck = (p) => p.evaluate(() => { const bad = [], vw = innerWidth, vh =
     if (own && el.scrollWidth > el.clientWidth + 2 && cs.overflow !== 'visible' && !el.classList.contains('chips')) bad.push(`cut: ${el.textContent.trim().slice(0, 40)}`); }
   const box = document.querySelector('.chips'); if (box) { const c = box.getBoundingClientRect(); for (const q of box.querySelectorAll('.trybtn')) { const t = q.getBoundingClientRect(); if (t.bottom > c.top + 1 && t.top < c.bottom - 1 && (t.top < c.top - 3 || t.bottom > c.bottom + 1 || t.right > c.right + 1)) bad.push(`try button cut: ${q.textContent}`); } }
   const v = document.getElementById('view').getBoundingClientRect(); return { view: `${Math.round(v.width)}x${Math.round(v.height)}`, bad }; });
-const save = async (p, dir, name) => { fs.mkdirSync(path.join(here, dir), { recursive: true }); const file = path.join(here, dir, `${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 84, timeout: 240000 }); console.log(`${dir}/${name}.jpg`, fs.statSync(file).size, 'bytes', await p.evaluate(() => window.sky.step)); };
+// before each picture: Florence's words have finished fading in (decision 6)
+const wordsReady = (p) => p.waitForFunction(() => { const b = document.getElementById('say'); return b && !b.querySelector('.ghost') && (b.textContent.trim() || !b.offsetParent) && b.getAnimations({ subtree: true }).every((a) => a.playState !== 'running'); }, null, { timeout: 20000 }).catch(() => console.log('   (words still fading)'));
+const save = async (p, dir, name, noWait) => { if (!noWait) await wordsReady(p); fs.mkdirSync(path.join(here, dir), { recursive: true }); const file = path.join(here, dir, `${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 84, timeout: 240000 }); console.log(`${dir}/${name}.jpg`, fs.statSync(file).size, 'bytes', await p.evaluate(() => window.sky.step)); };
 
 if (single) { for (const a of args.slice(args.indexOf('--at') + 1).filter((q) => q.includes('::'))) { const [name, query, ms = 5000] = a.split('::'); const p = await open(query); await p.waitForTimeout(+ms); await save(p, 'pictures/check', name); if (args.includes('--where')) console.log('   where', JSON.stringify(await p.evaluate(() => window.sky.where && window.sky.where()))); const f = await fitCheck(p); console.log('   fit', f.view, f.bad.length ? f.bad.join(' | ') : 'nothing cut or small'); await p.close(); } }
 else {
@@ -35,34 +37,39 @@ else {
   const spot = (name) => p.evaluate((q) => window.sky.spot(q), name), step = (name) => p.waitForFunction((s) => window.sky.step === s, name);
   const press = (words) => p.click(`button:text-is("${words}")`);
   // a real drag: press on the pad, move in small steps, and let go over the site. `hold` takes a picture while the pad is still held
-  const drag = async (from, to, hold) => { const [x0, y0] = await spot(from), [x1, y1] = await spot(to); await p.mouse.move(x0, y0); await p.mouse.down(); await p.mouse.move(x0 + 4, y0 - 4, { steps: 2 });
-    await p.mouse.move(x1, y1, { steps: 14 }); if (hold) await shot(hold, 600); await p.mouse.up(); await p.waitForTimeout(400); };
-  const send = async (site) => { const [x, y] = await spot(site); await p.mouse.click(x, y); };
+  // the camera leans in while a pad is held, so the place to let go is found again on the way, as a child's eye would follow it
+  const still = () => p.waitForFunction(() => window.sky.camStill(), null, { timeout: 60000 });
+  const drag = async (from, to, hold) => { await still(); const [x0, y0] = await spot(from); await p.mouse.move(x0, y0); await p.mouse.down(); await p.mouse.move(x0 + 4, y0 - 4, { steps: 2 });
+    let at = [x0 + 4, y0 - 4]; for (let i = 0; i < 4; i++) { const [x1, y1] = await spot(to); await p.mouse.move(x1, y1, { steps: i ? 4 : 12 }); at = [x1, y1]; await p.waitForTimeout(220 / Math.min(1, speed)); }
+    if (hold) await shot(hold, 300); await p.mouse.up(); await p.waitForTimeout(400); };
+  // a click on a placed pad sends its parcels; the camera then pushes in, holds and comes back, and the next pad is sent once it is back
+  const send = async (site) => { await still(); const [x, y] = await spot(site); await p.mouse.click(x, y); };
   const rows = async (label) => { const r = await p.evaluate(() => [...document.querySelectorAll('.rrow')].map((q) => `${q.querySelector('b').textContent}: ${q.querySelector('p').textContent} [${q.querySelector('.mark').getAttribute('aria-label')}]`)); console.log(`   ${label}`); for (const q of r) console.log(`     ${q}`); return r; };
   const signs = () => p.evaluate(() => [...document.querySelectorAll('.plate.nb')].map((q) => q.textContent).join('; '));
   await shot('opening', 4000);
   if (sitesArg) {   // the second check: other sites, one sending, and the rows printed
     const [a, b, c] = sitesArg.split('').map((d) => `site${d}`); await drag('tray0', a); await drag('tray1', b); await drag('tray2', c); console.log('   signs:', await signs()); await shot('placed', 800);
-    for (const q of [a, b, c]) { await send(q); await p.waitForTimeout(700); } await shot('sending', 1500); await step('result'); await shot('result', 1500); await rows(`result for sites ${sitesArg}`);
+    for (const q of [a, b, c]) { await send(q); await shot(`close-${q}`, 2300); } await shot('sending', 1500); await step('result'); await shot('result', 1500); await rows(`result for sites ${sitesArg}`);
   } else {
     // a press on a pad, caught at once: the swell and the ring of sparks; then the same press becomes the first drag
-    { const [x0, y0] = await spot('tray0'), [x1, y1] = await spot('site1'); await p.mouse.move(x0, y0); await p.mouse.down(); await save(p, out, `${String(++n).padStart(2, '0')}-press-swell-sparks`);
+    { const [x0, y0] = await spot('tray0'), [x1, y1] = await spot('site1'); await p.mouse.move(x0, y0); await p.mouse.down(); await save(p, out, `${String(++n).padStart(2, '0')}-press-swell-sparks`, true);
       await p.mouse.move(x0 + 4, y0 - 4, { steps: 2 }); await p.mouse.move(x1, y1, { steps: 14 }); await p.mouse.up(); }
-    await shot('first-pad-walk-draws', 700); console.log('   signs:', await signs()); await drag('tray1', 'site5', 'second-pad-held'); await drag('tray2', 'site8'); console.log('   signs:', await signs()); await shot('three-placed', 800);
-    await send('site1'); await shot('landing-dust-lights', 1350); await shot('sent-hill-top', 1200); await send('site5'); await shot('herons-disturbed', 1700); await shot('sent-lake-jetty', 1000); await send('site8'); await shot('sent-old-town-lane', 3000);
-    await step('result'); await shot('rows-arriving', 250); await shot('result-first-try', 1500); await rows('first try');
+    await shot('first-pad-lean-walk-draws', 900); console.log('   signs:', await signs()); await drag('tray1', 'site5', 'second-pad-held'); await drag('tray2', 'site8'); console.log('   signs:', await signs()); await shot('three-placed', 800);
+    await send('site1'); await shot('close-push-in-half-way', 400); await shot('close-landing-dust-lights', 1050); await shot('close-hill-homes-collect', 1500); await shot('sent-hill-top-back', 2600);
+    await send('site5'); await shot('close-herons-fly-up', 2300); await shot('sent-lake-jetty-back', 3000); await send('site8'); await shot('close-old-town-ears', 2200); await shot('sent-old-town-lane', 6500);
+    await step('result'); await save(p, out, `${String(++n).padStart(2, '0')}-rows-arriving`, true); await shot('result-first-try', 1500); await rows('first try');
     await press('Move the pads and try again'); await step('send');
     // a wrong drop: the pad let go where it does not fit springs back
-    { const [x0, y0] = await spot('site8'), [x1, y1] = await p.evaluate(() => window.sky.spotAt(-6, 0, 40)); await p.mouse.move(x0, y0); await p.mouse.down(); await p.mouse.move(x0 + 4, y0 - 4, { steps: 2 }); await p.mouse.move(x1, y1, { steps: 10 }); await p.mouse.up(); await save(p, out, `${String(++n).padStart(2, '0')}-wrong-drop-springs-back`); await p.waitForTimeout(600); }
+    { const [x0, y0] = await spot('site8'), [x1, y1] = await p.evaluate(() => window.sky.spotAt(-6, 0, 40)); await p.mouse.move(x0, y0); await p.mouse.down(); await p.mouse.move(x0 + 4, y0 - 4, { steps: 2 }); await p.mouse.move(x1, y1, { steps: 10 }); await p.mouse.up(); await save(p, out, `${String(++n).padStart(2, '0')}-wrong-drop-springs-back`, true); await p.waitForTimeout(600); }
     await drag('site5', 'site6'); await drag('site8', 'site3'); console.log('   signs:', await signs()); await shot('pads-moved', 800);
-    const t0 = Date.now(); await send('site1'); await p.waitForTimeout(500); await send('site6'); await p.waitForTimeout(500); await send('site3'); await shot('sent-all-three-again', 1000);
-    await step('result'); console.log('   the second sending took', Date.now() - t0, 'ms on this machine, with one stop for a picture'); await shot('good-wave', 200); await shot('result-second-try', 1500); await rows('second try');
+    const t0 = Date.now(); await send('site1'); await send('site6'); await shot('close-lakeside-again', 1100); await send('site3'); await shot('sent-all-three-again', 1000);
+    await step('result'); console.log('   the second sending took', Date.now() - t0, 'ms on this machine, with one stop for a picture'); await save(p, out, `${String(++n).padStart(2, '0')}-good-wave`, true); await shot('result-second-try', 1500); await rows('second try');
     if (again) {
       await press('Move the pads and try again'); await step('send'); await drag('site6', 'site7'); await shot('again-market-hall', 800);
-      await send('site1'); await p.waitForTimeout(400); await send('site7'); await p.waitForTimeout(400); await send('site3'); await step('result'); await shot('again-result-third-try', 1500); await rows('third try');
+      await send('site1'); await send('site7'); await shot('again-close-market-hall', 1100); await send('site3'); await step('result'); await shot('again-result-third-try', 1500); await rows('third try');
       await press('Second try'); await shot('again-second-try-shown', 2000); await rows('second try shown again');
     }
-    await press('Keep these pads'); await step('built'); await shot('built-dive', 700); await shot('built-sky-opens', 500); await shot('built-end', 8000);
+    await press('Keep these pads'); await step('built'); await shot('built-rise', 700); await shot('built-over-the-roofs', 800); await shot('built-dive-down', 700); await shot('built-end', 8000);
   }
   console.log('counts', JSON.stringify(await p.evaluate(() => window.sky.counts)));
   console.log('record skyroutes.v1:', await p.evaluate(() => window.sky.record())); const f = await fitCheck(p); console.log('   fit at the end', f.view, f.bad.length ? f.bad.join(' | ') : 'nothing cut or small'); await p.close(); }

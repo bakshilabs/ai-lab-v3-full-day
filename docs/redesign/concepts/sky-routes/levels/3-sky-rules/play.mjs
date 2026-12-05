@@ -4,6 +4,7 @@
 //   node play.mjs --again            the same, and before keeping: "First test" shown again, "Third test" shown again, and a press on a square that cannot be painted (pictures/play-again/)
 //   node play.mjs --vary             the second check: from the kept rules of the sample path, one rule at a time is changed with the mouse (other squares, the gap, the heights),
 //                                    each is tested, and the numbers of each result are printed beside those of the sample rules (pictures/vary/)
+//   node play.mjs --feel             the pictures of Part B of LOOK-AND-FEEL-UPGRADE.md, at a slowed speed (--speed, 0.3 unless given), in pictures/feel/
 //   --size 1024x768 or --size 1280x680 changes the size of the pictures, --speed 2 plays the animations faster
 //   node play.mjs --at "name::at=result&paint=4.7&gap=1&heights=1::5000" ...   single pictures, saved in pictures/check/, each with a check of the fit
 // It serves docs/redesign on port 8824 and uses the pre-installed Playwright Chromium with software WebGL. It prints one line for each picture and every page error,
@@ -14,8 +15,8 @@ const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const PORT = 8824;
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
 await new Promise((r) => srv.once('listening', r));
-const args = process.argv.slice(2), opt = (name, d) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : d; }, speed = +opt('--speed', 1), single = args.includes('--at'), again = args.includes('--again'), vary = args.includes('--vary'), [W, H] = opt('--size', '1280x720').split('x').map(Number);
-const out = vary ? 'pictures/vary' : again ? 'pictures/play-again' : 'pictures/play';
+const args = process.argv.slice(2), opt = (name, d) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : d; }, speed = +opt('--speed', 1), single = args.includes('--at'), again = args.includes('--again'), vary = args.includes('--vary'), feel = args.includes('--feel'), [W, H] = opt('--size', '1280x720').split('x').map(Number);
+const out = feel ? 'pictures/feel' : vary ? 'pictures/vary' : again ? 'pictures/play-again' : 'pictures/play';
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const URL = `http://localhost:${PORT}/concepts/sky-routes/levels/3-sky-rules/index.html`; let errors = 0, n = 0;
 const open = async (query) => { const p = await browser.newPage({ viewport: { width: W, height: H } }); p.setDefaultTimeout(300000); p.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); }); p.on('console', (m) => { if (m.type() === 'error') console.log('CONSOLE', m.text()); });
@@ -35,7 +36,7 @@ const summary = (t) => t && `paint ${t.rules.painted.map((c) => c.join('.')).joi
 
 if (single) { for (const a of args.slice(args.indexOf('--at') + 1).filter((q) => q.includes('::'))) { const [name, query, ms = 5000] = a.split('::'); const p = await open(query); await p.waitForTimeout(+ms); await save(p, 'pictures/check', name); const f = await fitCheck(p); console.log('   fit', f.view, f.bad.length ? f.bad.join(' | ') : 'nothing cut or small'); await p.close(); } }
 else {
-  const p = await open(`speed=${vary ? 4 : speed}`), shot = async (name, ms = 1200) => { await p.waitForTimeout(ms); await save(p, out, `${String(++n).padStart(2, '0')}-${name}`); };
+  const p = await open(`speed=${vary ? 4 : feel ? +opt('--speed', 0.3) : speed}`), shot = async (name, ms = 1200) => { await p.waitForTimeout(ms); await save(p, out, `${String(++n).padStart(2, '0')}-${name}`); };
   const step = (name) => p.waitForFunction((q) => window.sky.step === q, name);
   const press = async (words) => { await p.click(`button:text-is("${words}")`); await p.waitForTimeout(250); };
   const spot = (i, j) => p.evaluate(([a, b]) => window.sky.cellSpot(a, b), [i, j]);
@@ -53,7 +54,23 @@ else {
     for (const [w, words] of [[1, 'Send the next 3 flights'], [2, 'Send the last 2 flights'], [3, null]]) { await p.waitForFunction(() => window.sky.heldAt === 3); if (label) await shot(`${label}-wave-${w}`, 400); if (words) await press(words); }
     await p.evaluate(() => window.sky.hold(null)); await step('result'); };
   const result = async (label) => { const t = await p.evaluate(() => window.sky.test()); console.log(`   ${label}: ${summary(t)}`); return t; };
-  if (vary) {   // the second check: other rules, played with the mouse, each compared with the kept rules of the sample path
+  // the waves played through without holds, pressing each next-wave button, with a picture at the first moment of each kind named in want
+  const playWaves = async (want, seen) => { await press('Send the first 3 flights'); await shot('camera-move-into-the-test', 500);
+    for (;;) { const st = await p.evaluate(() => ({ step: window.sky.step, m: window.sky.moments })); if (st.step === 'result') break;
+      for (const k of want) if (!seen.has(k) && st.m.includes(k)) { seen.add(k); await shot(`moment-${k}`, 60); }
+      for (const words of ['Send the next 3 flights', 'Send the last 2 flights']) { const b = p.locator(`button:text-is("${words}")`); if (await b.count() && await b.isVisible() && await b.isEnabled()) await b.click(); }
+      await p.waitForTimeout(80); } };
+  if (feel) {   // Part B: each picture is taken at its moment, at a slowed speed so that a short effect can be caught
+    await shot('fade-in-from-sky-blue', 0);
+    await p.waitForTimeout(4000); const [x, y] = await spot(4, 7); await p.mouse.move(x, y, { steps: 4 }); await p.mouse.down(); await shot('press-sparks-and-glass-rising', 100); await p.mouse.up();
+    await shot('glass-risen', 3000); await heights(2); await shot('heights-shimmer', 200); await heights(1);
+    const seen = new Set(); await playWaves(['area', 'close', 'dance', 'landing'], seen); await shot('result-rows-arriving', 350); await shot('result-rows-all-in', 1500);
+    await press('Change my rules and test again'); await step('build'); await shot('camera-move-back-to-the-cards', 500);
+    await paint([10, 3], [11, 3]); await paint([10, 7], [11, 7]); await dragGap(5); await heights(2); await shot('ribbons-not-yet', 1500);
+    await playWaves(['landing'], new Set(['landing'])); await p.waitForFunction(() => window.sky.moments.includes('lightwave')); await shot('light-wave-from-the-sky-tower', 600); await shot('light-wave-later', 1500);
+    await press('Keep these rules'); await step('end'); await shot('end-ribbons-hanging', 3000);
+    console.log('moments', (await p.evaluate(() => window.sky.moments)).join(' '));
+  } else if (vary) {   // the second check: other rules, played with the mouse, each compared with the kept rules of the sample path
     await paint([4, 7]); await paint([10, 3], [11, 3]); await paint([10, 7], [11, 7]); await dragGap(5); await heights(2); console.log('   ', await count()); await waves(null); const base = await result('sample rules (the third test)'); await shot('sample-rules', 800);
     const tries = [['two squares of the aeroplanes rubbed out', async () => { await paint([10, 7], [11, 7]); }],
       ['the gap set back to 1', async () => { await dragGap(1); }], ['everyone at one height', async () => { await heights(1); }],

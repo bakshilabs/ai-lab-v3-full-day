@@ -213,7 +213,7 @@ function sendOneTaxi() {
     const a = path[seg], b = path[seg + 1], f = lens[seg] ? Math.min(1, d / lens[seg]) : 1, p = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
     oneTaxi.set(p[0], p[1] + lift, p[2], heading); oneTaxi.setTilt(seg === 1 ? 0.2 : 0, 0);
     const [i, j] = cellOf(p[0], p[2]); if (!told && seg === 1 && AREA_OF.get(key(i, j)) === 'school') { told = true; areaHappens('school', 1); says([W.taxiSay]); }
-    if (k < 1) requestAnimationFrame(step); else { sThud(true); dust(path[3]); setTimeout(() => { if (me === taxiBusy && oneTaxi) oneTaxi.group.visible = false; }, 1500 / SPEED); } };
+    if (k < 1) requestAnimationFrame(step); else { sThud(true); dust(path[3]); moment('landing'); setTimeout(() => { if (me === taxiBusy && oneTaxi) oneTaxi.group.visible = false; }, 1500 / SPEED); } };
   requestAnimationFrame(step); }
 
 // ---- what happens in an area when it is flown over ---------------------------------------------------------------------------------------------
@@ -222,7 +222,7 @@ function speak(name) { if (speech[name]) return; const sp = SPEAK[name], p = pla
 function clearSigns() { for (const name of Object.keys(speech)) { const p = speech[name]; p.el.remove(); s.plates.splice(s.plates.indexOf(p), 1); delete speech[name]; } }
 const PLACE = { school: [-33, 8, 15], lake: [45, 4, -33], planes: [51, 10, 15] };
 function areaHappens(name, rate = 1, quiet = false) {
-  speak(name); if (quiet) return; leanTo(PLACE[name]); edgeTint();
+  speak(name); if (quiet) return; leanTo(PLACE[name]); edgeTint(); moment('area');
   if (name === 'school') { sBell(); for (const c of town.children) c.coverEars(true); setTimeout(() => { for (const c of town.children) c.coverEars(false); }, 5000 / SPEED / rate); }
   if (name === 'lake') { sFlap(); town.herons.flyUp(); }
   if (name === 'planes') { sAlert(); town.plane.climbAway(8 / rate); } }
@@ -267,9 +267,9 @@ function sendWave(w) {
   const start = T.t, list = flights.filter((q) => q.wave === w), ev = (t, fn) => T.events.push({ t: start + t, fn });
   // what Florence says, one sentence at a time, and what happens, at the moment it happens
   if (list.some((q) => !q.f.flew)) ev(0.3, () => says([W.noWay]));
-  for (const m of R.meetings.filter((q) => q.wave === w && q.headOn && R.rules.heights === 1)) { ev(Math.max(0.2, m.t - 2), () => says([W.headOn(m.a, m.b)])); T.dances.push({ a: m.a, b: m.b, t: m.t, w }); }
+  for (const m of R.meetings.filter((q) => q.wave === w && q.headOn && R.rules.heights === 1)) { ev(Math.max(0.2, m.t - 2), () => says([W.headOn(m.a, m.b)])); T.dances.push({ a: m.a, b: m.b, t: m.t, w }); ev(m.t, () => moment('dance')); }
   const slowOk = R.waves[w - 1].length + 1.2 * R.closeCalls.filter((q) => q.wave === w).length <= 12;   // Part B3.1: the slowing is left out if it would make the wave longer than 12 seconds
-  for (const m of R.closeCalls.filter((q) => q.wave === w)) ev(m.t, () => { if (slowOk) T.slowUntil = performance.now() + 800 / SPEED; leanTo(m.at); ring(m.at, { colour: '#ffffff', from: 1, to: 9, dur: 0.7, op: 0.95 }); sWhoosh(); for (const q of flights) if (q.f.n === m.a || q.f.n === m.b) q.c.wobble(); });
+  for (const m of R.closeCalls.filter((q) => q.wave === w)) ev(m.t, () => { if (slowOk) T.slowUntil = performance.now() + 800 / SPEED; leanTo(m.at); ring(m.at, { colour: '#ffffff', from: 1, to: 9, dur: 0.7, op: 0.95 }); sWhoosh(); moment('close'); for (const q of flights) if (q.f.n === m.a || q.f.n === m.b) q.c.wobble(); });
   for (const pin of R.pins.filter((q) => q.wave === w)) ev(pin.t, () => addPin(pin));
   for (const q of list) for (const ins of q.f.ins || []) { const shift = (q.f.ins || []).filter((o) => o.tau < ins.tau).reduce((a, o) => a + o.dur, 0); ev(q.f.leave + ins.tau + shift, () => { if (!T.told.has(`wait${w}`)) { T.told.add(`wait${w}`); says([W.waiting]); } }); }
   for (const e of Object.values(R.firsts).filter((q) => q.wave === w)) ev(e.t, () => { areaHappens(e.area, S.rate); says([W.over[e.area](e.craft === 'taxi' ? 'A sky taxi' : 'A drone')]); });
@@ -295,7 +295,7 @@ function tickTest(now) {
     if (!f.flew) { q.c.group.visible = true; q.c.set(f.from[0], f.from[1] + lift(f), f.from[2], q.c.heading); q.num.pos.set(f.from[0], f.from[1] + 8, f.from[2]); q.num.hide = false; continue; }
     const tw = T.t - wave.start, st = f.tl.at(tw), nx = f.tl.at(tw + 0.15), p = st.p;
     if (st.before && tw < f.leave - 0.05) { q.c.group.visible = false; q.num.hide = true; flying++; continue; }
-    if (st.state === 'landed') { if (q.hum) { q.hum.stop(); q.hum = null; } if (!q.landed) { q.landed = true; sThud(true); q.line.visible = false; dust(p); q.landT = T.t; } const atLaunch = Math.abs(f.to[0] - POINTS.launch[0]) < 0.1 && Math.abs(f.to[2] - POINTS.launch[2]) < 0.1;
+    if (st.state === 'landed') { if (q.hum) { q.hum.stop(); q.hum = null; } if (!q.landed) { q.landed = true; sThud(true); q.line.visible = false; dust(p); moment('landing'); q.landT = T.t; } const atLaunch = Math.abs(f.to[0] - POINTS.launch[0]) < 0.1 && Math.abs(f.to[2] - POINTS.launch[2]) < 0.1;
       if (atLaunch && T.t - q.landT > 0.8) { q.c.group.visible = false; q.num.hide = true; } else { q.c.set(p[0], p[1] + lift(f), p[2], q.c.heading); q.num.pos.set(p[0], p[1] + 8, p[2]); q.num.hide = false; } q.c.setTilt(0, 0); setWaiting(q, false); continue; }
     flying++; q.c.group.visible = true;
     const dx = nx.p[0] - p[0], dz = nx.p[2] - p[2], moving = Math.hypot(dx, dz) > 0.02; let h = q.heading ?? Math.atan2(f.to[0] - f.from[0], f.to[2] - f.from[2]);
@@ -338,7 +338,7 @@ function stepResult(fresh = false) {
   ui({ step: 'What happened', say: floSays(r, rows), tray: [btns, main] });
   showOn(); main.querySelectorAll('.trybtn').forEach((b) => { b.onclick = () => { const k = +b.dataset.t; if (k === S.shown) return; beep(600, 0.08); S.shown = k; showTest(S.tests[k]); stepResult(); }; });
   if (fresh) rows.forEach((q, k) => setTimeout(() => beep({ g: 880, f: 600, p: 300 }[q.mark], 0.12, q.mark === 'p' ? 'sine' : 'triangle', q.mark === 'p' ? 0.05 : 0.07), (k * 350 + 260) / SPEED));
-  if (fresh && rows.every((q) => q.mark === 'g')) setTimeout(() => { sChime(); lightWave(); }, (2 * 350 + 600) / SPEED); }
+  if (fresh && rows.every((q) => q.mark === 'g')) setTimeout(() => { sChime(); lightWave(); moment('lightwave'); }, (2 * 350 + 600) / SPEED); }
 // an earlier test again, without flying: its painted cells, gap, heights, pins, speech signs and result rows
 function showTest(test) { taxiBusy++; clearFlights(); clearPins(); clearSigns(); town.herons.settle(); town.plane.park(); for (const c of town.children) c.coverEars(false);
   setPainted(test.rules.painted); S.gap = test.rules.gap; S.heights = test.rules.heights; showSheets(S.heights); showGap(S.gap); R = test.R;
@@ -364,6 +364,8 @@ function keepRules() {
 function tickEnd(now) { if (!endFleet.length) return; const period = Math.max(...endFleet.map((q) => q.f.tl.end)) + 1.5, t = ((now - endT0) / 1000 * SPEED) % period;
   for (const q of endFleet) { const st = q.f.tl.at(t), nx = q.f.tl.at(t + 0.15), p = st.p, dx = nx.p[0] - p[0], dz = nx.p[2] - p[2]; if (Math.hypot(dx, dz) > 0.02) q.heading = Math.atan2(dx, dz); q.c.group.visible = st.state !== 'landed' && !(st.before && t < q.f.leave - 0.05); q.c.set(p[0], p[1] + lift(q.f), p[2], q.heading ?? 0); } }
 
+// the moments of Part B, in the order they happened, so that the play script can take their pictures
+const moments = []; const moment = (name) => moments.push(name);
 // ---- feel (LOOK-AND-FEEL-UPGRADE.md, Part B): sounds that never start together, sparks, rings, rising glass, ribbons of light, the edge tint, fades ----
 // B5.6: when two loud sounds would start at once, the second waits a tenth of a second
 let lastLoud = 0; const loud = (fn) => (...a) => { const now = performance.now(), at = Math.max(now, lastLoud + 100); lastLoud = at; if (at <= now) fn(...a); else setTimeout(() => fn(...a), at - now); };
@@ -398,7 +400,7 @@ const edgeTint = () => { tint.classList.remove('on'); void tint.offsetWidth; tin
 // B3.3: a wave of warm light in the fleet's colour runs outward from the Sky Tower in 1.2 seconds, and the people it passes wave
 const SKY_TOWER = [12, 0.4, -18];
 function lightWave() { ring(SKY_TOWER, { colour: hot(FC, 1.25), from: 2, to: 125, dur: 1.2, op: 0.7 });
-  const all = [...town.children, ...Object.values(town.people)]; for (const c of all) { if (!c || !c.wave || !c.group) return; const p = c.group.getWorldPosition(new THREE.Vector3()), d = Math.hypot(p.x - SKY_TOWER[0], p.z - SKY_TOWER[2]); setTimeout(() => c.wave(2), d / 125 * 1200 / SPEED); } }
+  const all = [...town.children, ...Object.values(town.people)]; for (const c of all) { if (!c || !c.wave || !c.group) continue; const p = c.group.getWorldPosition(new THREE.Vector3()), d = Math.hypot(p.x - SKY_TOWER[0], p.z - SKY_TOWER[2]); setTimeout(() => c.wave(2), d / 125 * 1200 / SPEED); } }
 // B4: the signs fade in at each change of step, and the level's first picture fades in from the sky blue
 const fadePlates = () => { const el = document.getElementById('plates'); if (el && el.animate) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400 / SPEED, easing: 'ease-out' }); };
 const veil = document.createElement('div'); veil.className = 'skyfade'; view.append(veil);
@@ -425,7 +427,7 @@ s.tick = (t) => { const now = performance.now(), dt = Math.min(0.5, (now - lastN
   tickTest(now); tickEnd(now); };
 // the place of a cell on the screen, for the play script; and the numbers of the result on show
 const cellSpot = (i, j) => { const [x, z] = cellMiddle(i, j); return project(x, groundAt(x, z), z, canvas.getBoundingClientRect()); };
-Object.defineProperty(window.sky, 'heldAt', { get: () => T.heldAt });   // a getter: Object.assign would copy only its first value
+Object.defineProperty(window.sky, 'heldAt', { get: () => T.heldAt }); Object.defineProperty(window.sky, 'moments', { get: () => moments.slice() });   // a getter: Object.assign would copy only its first value
 Object.assign(window.sky, { cellSpot, hold: (k) => { T.holdK = k; T.heldAt = null; },
   test: () => { const t = S.tests[S.shown]; if (!t) return null; const r = t.R; return { rules: rulesRecord(t.rules), flown: r.flown, closeCalls: r.closeCalls.length, onTime: r.onTime, noWay: r.noWay, late: r.late, headOn: r.meetings.filter((m) => m.headOn).length, longestWave: +r.longestWave.toFixed(2), waves: r.waves.map((w) => +w.length.toFixed(2)), pins: r.pins.length, marks: rowsOf(r).map((q) => q.mark), florence: floSays(r, rowsOf(r)) }; },
   pins: () => pins.map((p) => ({ kind: p.kind, text: p.text })), tests: () => S.tests.length });

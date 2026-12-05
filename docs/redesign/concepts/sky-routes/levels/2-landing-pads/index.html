@@ -26,27 +26,30 @@
   .plate.send.under { transform: translate(-50%, 8px); }
   .plate.speech { white-space: normal; width: 230px; font: 800 16px/1.2 var(--ui-display); border-radius: 14px; background: #fff; }
   .plate.speech.to-left { transform: translate(-100%, -50%); } .plate.speech.to-right { transform: translate(0, -50%); }
-  /* the result: Florence's words and the three rows on the left, the two buttons and the list of tries on the right */
-  .app.lpres .band { align-items: start; min-height: 0; }
-  .app.lpres .right { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 8px 14px; align-items: start; }
-  .app.lpres .say { grid-column: 1; grid-row: 1; max-width: none; padding: 7px 14px 8px; font-size: 18px; line-height: 1.28; }
-  .app.lpres .say p + p { margin-top: 3px; }
+  /* the result (decision 4): a compact panel no taller than a third of the window. Florence's words run along the top; under them the three checks stand
+     side by side as cards, the walk card wider; the two buttons and the list of tries stand on the right beside both */
+  .app.lpres .band { align-items: start; min-height: 0; padding-top: 8px; padding-bottom: 8px; }
+  .app.lpres .flo { width: 96px; height: 125px; } .app.lpres .band { grid-template-columns: 96px minmax(0, 1fr); }
+  .app.lpres .right { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 6px 12px; align-items: start; }
+  .app.lpres .say { grid-column: 1; grid-row: 1; max-width: none; padding: 5px 14px 6px; font-size: 16px; line-height: 1.25; border-radius: 16px 16px 16px 6px; }
+  .app.lpres .say p + p { margin-top: 2px; }
   .app.lpres .tray, .lpbox { display: contents; }
-  .rows { grid-column: 1; grid-row: 2; display: grid; gap: 5px; min-width: 0; }
-  .side { grid-column: 2; grid-row: 1 / span 2; display: grid; gap: 8px; min-width: 0; }
-  .rrow { display: grid; grid-template-columns: 92px auto minmax(0, 1fr) 30px; gap: 10px; align-items: center; padding: 4px 10px 5px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 12px; }
-  .rrow > b { font: 800 16px/1.1 var(--ui-display); }
-  .rrow > p { margin: 0; font: 600 16px/1.25 var(--ui-body); }
-  .rrow .mark { width: 28px; height: 28px; font-size: 18px; }
-  .pic { display: flex; flex-wrap: wrap; gap: 3px 10px; align-items: center; min-width: 52px; }
-  .pic.walks { display: grid; grid-template-columns: repeat(2, auto); }
-  .wk { display: flex; align-items: center; gap: 4px; font: 700 14px/1.1 var(--ui-body); white-space: nowrap; }
-  .wk svg { width: 13px; height: 20px; flex: none; } .wk b { display: block; font: 800 14px/1.1 var(--ui-display); }
+  .rows { grid-column: 1; grid-row: 2; display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; min-width: 0; align-items: stretch; }
+  .side { grid-column: 2; grid-row: 1 / span 2; display: grid; gap: 6px; min-width: 0; }
+  .rrow { display: grid; grid-template-columns: minmax(0, 1fr) 28px; grid-template-areas: "b b" "rb mark"; gap: 3px 6px; align-items: end; padding: 4px 8px 6px 10px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 12px; }
+  .rrow > b { grid-area: b; font: 800 16px/1.1 var(--ui-display); }
+  .rrow .rb { grid-area: rb; display: flex; flex-wrap: wrap; gap: 3px 10px; align-items: center; align-self: start; }
+  .rrow .rb > p { flex: 1 1 130px; margin: 0; font: 600 15px/1.22 var(--ui-body); }
+  .rrow .mark { grid-area: mark; width: 26px; height: 26px; font-size: 17px; }
+  .pic { flex: none; display: flex; flex-wrap: wrap; gap: 3px 8px; align-items: center; min-width: 34px; }
+  .pic.walks { display: grid; grid-template-columns: repeat(2, auto); gap: 2px 10px; }
+  .wk { display: flex; align-items: center; gap: 4px; font: 700 14px/1.05 var(--ui-body); white-space: nowrap; }
+  .wk svg { width: 13px; height: 20px; flex: none; } .wk b { display: block; font: 800 14px/1.05 var(--ui-display); }
   .wk.long em { font-style: normal; text-decoration: underline 2px; }
-  .pic svg.ic { width: 34px; height: 30px; } .pic svg.ic.none { opacity: .45; }
-  .side .btns { display: flex; flex-wrap: wrap; gap: 8px; }
-  .side .btn { flex: 1 1 auto; min-height: 56px; padding: 8px 14px; white-space: normal; line-height: 1.1; }
-  .tried > b { display: block; margin-bottom: 4px; font: 800 16px/1.15 var(--ui-display); }
+  .pic svg.ic { width: 30px; height: 26px; } .pic svg.ic.none { opacity: .45; }
+  .side .btns { display: flex; gap: 6px; }
+  .side .btn { flex: 1 1 0; min-height: 52px; padding: 6px 10px; white-space: normal; line-height: 1.1; font-size: 18px; }
+  .tried > b { display: block; margin-bottom: 3px; font: 800 16px/1.15 var(--ui-display); }
   .tryrow { display: flex; gap: 8px; align-items: flex-start; }
   .tried .chips { position: relative; flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-content: flex-start; height: 40px; overflow: hidden; }
   .trybtn, .pg { flex: none; height: 32px; margin: 0 8px 8px 0; padding: 0 10px; white-space: nowrap; background: #fff; border: 3px solid var(--ui-ink); border-radius: 10px; box-shadow: 0 3px 0 var(--ui-ink); font: 800 15px/1 var(--ui-display); color: var(--ui-ink); cursor: pointer; }
@@ -54,12 +57,17 @@
   .pager { flex: none; display: flex; flex-direction: column; } .pager[hidden] { display: none; } .pg { margin: 0 0 4px; height: 30px; background: var(--ui-paper); } .pg:disabled { border-style: dashed; box-shadow: none; color: var(--ui-ink-soft); cursor: default; }
   .tried .shown { margin: 0; font: 700 15px/1.25 var(--ui-body); }
   .view.grab canvas { cursor: grab; } .view.grabbing canvas { cursor: grabbing; } .view.point canvas { cursor: pointer; }
-  @media (max-width: 1100px) { .plate.depot { width: 230px; font-size: 15px; } .rrow { grid-template-columns: 78px auto minmax(0, 1fr) 28px; gap: 8px; } .app.lpres .right { grid-template-columns: minmax(0, 1fr) 250px; } }
+  @media (max-width: 1100px) { .plate.depot { width: 230px; font-size: 15px; } .app.lpres .right { grid-template-columns: minmax(0, 1fr) 236px; } .side .btn { font-size: 17px; padding: 6px 8px; } .rows { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr) minmax(0, 1fr); gap: 6px; } }
   /* Part B of the look and feel: the page behind everything is sky blue, and the level fades in from it once its first picture is drawn */
   html, body { background: #8fc8f0; }
   #skyfade { position: fixed; inset: 0; z-index: 50; background: #8fc8f0; pointer-events: none; transition: opacity .4s ease; } #skyfade.gone { opacity: 0; }
   /* the band's words fade in, and never flick; a button that has just appeared pulses twice */
   .band .say p, .band .step, .top .step { animation: wordsIn .4s ease both; } @keyframes wordsIn { from { opacity: 0; } }
+  /* decision 6: the old words stay over the new ones while they fade out, so that the box is never empty */
+  .say { position: relative; } .band .say p.same, .say .ghost p { animation: none; }
+  .say .ghost { position: absolute; inset: 0; padding: inherit; pointer-events: none; animation: ghostOut .4s ease forwards; } @keyframes ghostOut { to { opacity: 0; } }
+  /* in the close view a speech sign stands over the head of the one who speaks */
+  .plate.speech.up { transform: translate(-50%, calc(-100% - 6px)); width: 250px; }
   .band .btn { animation: pulse2 .5s ease-in-out 2; } @keyframes pulse2 { 50% { scale: 1.06; } }
   /* a walk that changes rolls to its new number, and the sign swells once */
   .plate.nb.swell { animation: swell .3s ease-out; } @keyframes swell { 40% { scale: 1.15; } }
@@ -67,7 +75,7 @@
   .hurt { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; box-shadow: inset 0 0 140px 40px rgba(229, 72, 77, .7); } .hurt.on { animation: hurt .9s ease-out; } @keyframes hurt { 25% { opacity: 1; } }
   /* the result rows arrive one at a time: the picture, then the sentence, then the mark, which draws itself */
   .rrow { opacity: 0; translate: 0 6px; transition: opacity .25s, translate .25s; } .rrow.in { opacity: 1; translate: 0 0; }
-  .rrow > .pic, .rrow > p { opacity: 0; transition: opacity .2s; } .rrow.in > .pic { opacity: 1; } .rrow.in > p { opacity: 1; transition-delay: .1s; }
+  .rrow .pic, .rrow .rb > p { opacity: 0; transition: opacity .2s; } .rrow.in .pic { opacity: 1; } .rrow.in .rb > p { opacity: 1; transition-delay: .1s; }
   .rrow .mark { clip-path: inset(0 100% 0 0); } .rrow.in .mark { animation: drawMark .3s .2s ease-out forwards; } @keyframes drawMark { to { clip-path: inset(0 0 0 0); } }
 </style>
 </head>

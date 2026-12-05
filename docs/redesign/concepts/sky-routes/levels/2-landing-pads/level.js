@@ -86,19 +86,41 @@ const camFx = { drift: 0, last: 0, to: null, k: 0 };
 function lean(p) { camFx.to = p; const me = stage.run; tw(0.4, (k) => { camFx.k = ease(k); }).then(() => { if (me === stage.run) tw(0.8, (k) => { camFx.k = 1 - ease(k); }); }); }
 function moveCam(c, eye = EYE, at = AT) { const t = now(), dt = Math.min(0.1, t - (camFx.last || t)); camFx.last = t; if (!S.held && !S.sel) camFx.drift += dt;
   const a = 0.5 * Math.PI / 180 * Math.sin(camFx.drift * Math.PI / 9), dx = eye[0] - at[0], dz = eye[2] - at[2], lx = camFx.to ? (camFx.to[0] - at[0]) * 0.06 * camFx.k : 0, lz = camFx.to ? (camFx.to[2] - at[2]) * 0.06 * camFx.k : 0;
-  c.position.set(at[0] + dx * Math.cos(a) + dz * Math.sin(a) + lx, eye[1], at[2] - dx * Math.sin(a) + dz * Math.cos(a) + lz); c.lookAt(at[0] + lx, at[1], at[2] + lz); c.updateMatrixWorld(); }
-s.camera = (c) => { tableView(c); moveCam(c); };
+  c.position.set(at[0] + dx * Math.cos(a) + dz * Math.sin(a) + lx, eye[1], at[2] - dx * Math.sin(a) + dz * Math.cos(a) + lz); camFx.look = [at[0] + lx, at[1], at[2] + lz]; c.lookAt(...camFx.look); c.updateMatrixWorld(); }
+// the camera's two moves in from the table view (the director's decisions 1 and 2):
+// CLOSE: while a pad's parcels are sent, the camera pushes in to a close view of that pad and its neighbourhood, holds there, and eases back;
+// LEANP: while a pad is held, and for a moment after it is set down, the camera leans a third of the way in towards that part of the table
+const CLOSE = { k: 0, eye: [0, 0, 0], at: [0, 0, 0], fov: 40 }, LEANP = { k: 0, p: null, want: null, until: -9 };
+const VA = new THREE.Vector3(), VB = new THREE.Vector3();
+function mixCam(c) {
+  const w = view.clientWidth || 1, h = view.clientHeight || 1; let fov = c.fov, off = c.view && c.view.enabled ? c.view.offsetY : 0; VA.set(...(camFx.look || AT));
+  if (LEANP.k > 0.001 && LEANP.p) { const e = ease(LEANP.k); VB.set(...LEANP.p); c.position.lerp(VB, e / 3); VA.lerp(VB, e * 0.4); }
+  if (CLOSE.k > 0.001) { const e = ease(CLOSE.k); c.position.lerp(VB.set(...CLOSE.eye), e); VA.lerp(VB.set(...CLOSE.at), e); fov += (CLOSE.fov - fov) * e; off *= 1 - e; }
+  c.lookAt(VA); c.fov = fov; if (off > 0.5) c.setViewOffset(w, h, 0, off, w, h); else c.clearViewOffset(); c.updateProjectionMatrix(); c.updateMatrixWorld(); }
+s.camera = (c) => { tableView(c); moveCam(c); mixCam(c); };
+// the close view of a pad: it looks at the pad, its neighbours and what happens there, from 55 units away and 33 degrees up, so that the figures stand
+// more than 60 pixels tall in a window 1280 by 720; for the aeroplane and the herons it stands back a little and looks higher, so that they and the pad are both in the picture
+const CLOSEAT = { 1: { at: [-62, 6, -30], d: 56 }, 2: { at: [-33, 5, 16], d: 60 }, 3: { at: [-58, 2, 29], d: 56 }, 4: { at: [41, 9, 18], d: 64, up: 0.48 },
+  5: { at: [37, 10, -35], d: 64, up: 0.5 }, 6: { at: [37, 3, -44], d: 56 }, 7: { at: [42, 4, 17], d: 60 }, 8: { at: [50, 3, 28], d: 56 } };
+function closeView(n) { const o = CLOSEAT[n], up = o.up || 0.58, yaw = 0.12; CLOSE.at = [...o.at];
+  CLOSE.eye = [o.at[0] + Math.sin(yaw) * Math.cos(up) * o.d, o.at[1] + Math.sin(up) * o.d, o.at[2] + Math.cos(yaw) * Math.cos(up) * o.d]; CLOSE.fov = 40; }
 // small effects that run by themselves for a fixed time and then go: sparks, rings of dust, the wave of light
 const FX = [];
 function fx(dur, made, step) { FX.push({ o: made, t0: now(), dur, step }); step(0, made); }
 function runFx() { const t = now(); for (let i = FX.length - 1; i >= 0; i--) { const e = FX[i], k = Math.min(1, (t - e.t0) / e.dur); e.step(k, e.o); if (k >= 1) { e.o.removeFromParent(); FX.splice(i, 1); } } }
-const FLEET = fleetColour(colour), SPARK = new THREE.BoxGeometry(1.4, 1.4, 1.4), RINGG = new THREE.RingGeometry(0.78, 1, 64);
+const FLEET = fleetColour(colour), SPARK = new THREE.BoxGeometry(3, 3, 3), PUFF = new THREE.BoxGeometry(2.4, 2.4, 2.4), RINGG = new THREE.RingGeometry(0.6, 1, 64);
+// sized for the table view, where one unit is about two and a half pixels: the sparks open to about 70 pixels across and the dust ring to about 60 (decision 3)
 function sparks(x, y, z, r0 = PADR, parent = s.g) { const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: FLEET, transparent: true, depthWrite: false }); g.position.set(x, y, z);
-  for (let i = 0; i < 8; i++) { const b = new THREE.Mesh(SPARK, m); b.userData.a = i / 8 * Math.PI * 2; g.add(b); } parent.add(g);
-  fx(0.4, g, (k, o) => { const r = r0 * (0.9 + 1.1 * ease(k)); for (const b of o.children) b.position.set(Math.cos(b.userData.a) * r, 0.8 + k * 1.6, Math.sin(b.userData.a) * r); m.opacity = 1 - k; }); }
+  for (let i = 0; i < 12; i++) { const b = new THREE.Mesh(SPARK, m); b.userData.a = i / 12 * Math.PI * 2; b.renderOrder = 5; g.add(b); } parent.add(g);
+  fx(0.5, g, (k, o) => { const r = r0 * (0.9 + 1.4 * ease(k)); for (const b of o.children) { b.position.set(Math.cos(b.userData.a) * r, 1 + k * 3, Math.sin(b.userData.a) * r); b.scale.setScalar(1 - 0.6 * k); } m.opacity = 1 - k * k; });
+  ringFx(x, y + 0.6, z, r0 * 0.8, r0 * 2.3, 0.45, FLEET, 0.9, parent); }
 function ringFx(x, y, z, r0, r1, dur, col = '#f3e6c8', op = 0.85, parent = s.g, add = false) { const m = new THREE.Mesh(RINGG, new THREE.MeshBasicMaterial({ color: col, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, depthTest: !add }));
   m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.renderOrder = 4; parent.add(m); fx(dur, m, (k, o) => { const r = r0 + (r1 - r0) * ease(k); o.scale.set(r, r, 1); o.material.opacity = op * (1 - k * k); }); }
-const dust = (x, y, z, parent = s.g, r = PADR) => ringFx(x, y + 0.25, z, r * 0.9, r * 2, 0.6, '#f3e6c8', 0.85, parent);
+// a ring of dust and ten puffs that roll outwards and rise
+function dust(x, y, z, parent = s.g, r = PADR) { ringFx(x, y + 0.3, z, r * 0.9, r * 2.3, 0.7, '#fff6e2', 0.95, parent);
+  const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: '#efe2c6', transparent: true, depthWrite: false }); g.position.set(x, y, z);
+  for (let i = 0; i < 10; i++) { const b = new THREE.Mesh(PUFF, m); b.userData.a = i / 10 * Math.PI * 2 + 0.3; b.renderOrder = 5; g.add(b); } parent.add(g);
+  fx(0.8, g, (k, o) => { const rr = r * (1 + 1.2 * ease(k)); for (const b of o.children) { b.position.set(Math.cos(b.userData.a) * rr, 0.8 + k * 2.5, Math.sin(b.userData.a) * rr); b.scale.setScalar((1 + k) * (r / PADR)); } m.opacity = 0.95 * (1 - k); }); }
 // a soft red tint that pulses once round the edge of the picture when a place is disturbed
 function hurt() { const el = $('view').querySelector('.hurt') || Object.assign(document.createElement('div'), { className: 'hurt' }); if (!el.parentElement) $('view').append(el); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); }
 const spotOf = (x, y, z) => { const r = canvas.getBoundingClientRect(); return project(x, y, z, r).map(Math.round); };
@@ -157,7 +179,11 @@ const SPEAK = {
 };
 const speech = {};
 for (const n of [2, 8, 4, 5]) { const o = SPEAK[n], head = typeof o.head === 'function' ? o.head() : o.head, p = plate(s, Mo.SPEECH[n].text, o.at, `speech ${o.cls}`); p.hide = true; p.line = leader(head, o.at); p.line.visible = false; speech[n] = p; }
-const say = (n, on) => { speech[n].hide = !on; speech[n].line.visible = on; };
+const say = (n, on) => { speech[n].hide = !on; speech[n].line.visible = on && !speech[n].up; };
+// in the close view the speech sign stands over the head of the one who speaks, without its line; back in the table view it returns to the floor
+const headOf = (n) => (typeof SPEAK[n].head === 'function' ? SPEAK[n].head() : SPEAK[n].head);
+function bubble(n, up) { const p = speech[n], o = SPEAK[n]; p.up = up; if (up) { const h = headOf(n); p.pos.set(h[0], h[1] + 2.5, h[2]); } else p.pos.set(...o.at);
+  p.el.classList.toggle('up', up); p.el.classList.toggle(o.cls, !up); p.line.visible = !p.hide && !up; }
 // ---- the Depot, the eight sites with their rings and names, and the tray ----------------------------------------------------------------------
 const DEPOT_DOOR = [39, 0, -1.5];
 plate(s, 'The Depot. People can collect parcels here too.', [95, -0.6, -12], 'depot'); leader([45, 2.5, -9], [95, -0.6, -12]);
@@ -173,10 +199,12 @@ const sites = Mo.SITES.map((st) => { if (!st) return null; const [x, y, z] = st.
   return { ...st, x, y, z, ring, fill, name }; });
 const TRAY = [[-14, -0.6, 70], [0, -0.6, 70], [14, -0.6, 70]];
 const PADK = 2.5, PADR = 2.5 * PADK;
-const LIT = new THREE.Color('#fff3a8'), DIM = new THREE.Color('#5d6b52');
+const LIT = new THREE.Color('#f2fff6'), DIM = new THREE.Color('#4d5b52'), HALO = new THREE.CircleGeometry(1, 24);
 for (let i = 0; i < 3; i++) { const p = pad(s.g, { at: TRAY[i], colour }); p.group.scale.setScalar(PADK);
   // eight rim lights of its own, which run round the rim once a second while the pad stands on a site, and a soft glow while the pointer rests on it
-  const bulbs = []; for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2 + Math.PI / 8, m = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.12, 0.3), new THREE.MeshBasicMaterial({ color: DIM.clone() })); m.position.set(Math.cos(a) * 2.32, 0.32, Math.sin(a) * 2.32); p.group.add(m); bulbs.push(m); }
+  // each light is a bulb with a soft halo about 12 pixels across in the table view (decision 3)
+  const bulbs = []; for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2 + Math.PI / 8, m = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.2, 0.55), new THREE.MeshBasicMaterial({ color: DIM.clone() })); m.position.set(Math.cos(a) * 2.3, 0.34, Math.sin(a) * 2.3); p.group.add(m); bulbs.push(m);
+    const halo = new THREE.Mesh(HALO, new THREE.MeshBasicMaterial({ color: '#7dffb0', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); halo.rotation.x = -Math.PI / 2; halo.position.set(Math.cos(a) * 2.3, 0.46, Math.sin(a) * 2.3); halo.renderOrder = 6; p.group.add(halo); m.halo = halo; }
   const glow = new THREE.Mesh(new THREE.CircleGeometry(2.5, 40), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); glow.rotation.x = -Math.PI / 2; glow.position.y = 0.33; p.group.add(glow); p.bulbs = bulbs; p.glow = glow;
   const ring = new THREE.Mesh(new THREE.RingGeometry(7.2, 8.4, 56), ringMat()); ring.rotation.x = -Math.PI / 2; ring.renderOrder = 3; ring.visible = false; s.g.add(ring);
   const sendSign = plate(s, 'Send parcels here', [0, 0, 0], 'on tap send'); sendSign.hide = true;
@@ -195,7 +223,7 @@ function pressFx(P) { const g = P.p.group, id = ++P.swell || (P.swell = 1); tw(0
 function padsTick(t) { for (const P of S.pads) { const tgt = P === S.hover && !S.held && !S.sel && !S.locked && P.anim >= 0 ? 1 : 0; P.hov += (tgt - P.hov) * 0.25;
     const g = P.p.group; g.position.set(P.base[0], P.base[1] + P.hov * 0.75, P.base[2]); g.rotation.set(P.tilt[1], 0, -P.tilt[0]); P.tilt = P.tilt.map((v) => v * 0.85); g.userData.hov = P.hov; P.p.glow.material.opacity = P.hov * 0.35;
     const fast = t - P.flash < 1, run = fast ? Math.floor((t - P.flash) * 16) % 8 : Math.floor(t * 8) % 8;
-    P.p.bulbs.forEach((b, k) => { const on = P.site && (fast || k === run || k === (run + 7) % 8); b.material.color.copy(on ? LIT : DIM); if (fast && k <= run) b.material.color.copy(LIT); }); } }
+    P.p.bulbs.forEach((b, k) => { let on = P.site && (fast || k === run || k === (run + 7) % 8); if (fast && k > run) on = false; b.material.color.copy(on ? LIT : DIM); b.halo.material.opacity = on ? (k === run ? 0.95 : 0.6) : 0; }); } }
 const placed = () => S.pads.filter((P) => P.site).sort((a, b) => a.seq - b.seq);
 const placedSites = () => placed().map((P) => P.site);
 const padOn = (n) => S.pads.find((P) => P.site === n);
@@ -206,7 +234,7 @@ function rings(t = performance.now() / 1000) {
   const active = !!(S.held || S.sel), mover = S.held || S.sel;
   for (const st of sites) { if (!st) continue; const taken = S.pads.some((P) => P.site === st.n && P !== mover); st.ring.visible = st.fill.visible = !taken;
     const k = active ? 1 + Math.sin(t * 6) * 0.08 : 1; st.ring.scale.set(k, k, 1); st.ring.material.opacity = active ? 1 : 0.5; st.ring.material.color.copy(YELLOW).multiplyScalar(active ? 1.35 : 1); st.fill.material.opacity = active ? 0.45 : 0.22; st.name.hide = !active || taken; }
-  for (const P of S.pads) { const on = S.step === 'send' && P.site && !P.sent && !S.locked && P !== mover; P.ring.visible = on; P.sendSign.hide = !on;
+  for (const P of S.pads) { const on = S.step === 'send' && P.site && !P.sent && !S.locked && !S.sending && P !== mover; P.ring.visible = on; P.sendSign.hide = !on;
     if (on) { const [x, y, z] = padAt(P), k = 1 + Math.sin(t * 5 + P.i) * 0.06; P.ring.position.set(x, y + 0.9, z); P.ring.scale.set(k, k, 1); const low = P.site === 5 || P.site === 6; P.sendSign.el.classList.toggle('under', low); P.sendSign.pos.set(x, y + 2, low ? z + PADR + 1 : z - PADR - 1); } }
 }
 
@@ -219,18 +247,26 @@ function padUnder(e) { const r = canvas.getBoundingClientRect(); let best = null
   return best; }
 function siteUnder(mover) { let best = null, bd = 9; for (const st of sites) { if (!st) continue; const other = S.pads.find((P) => P.site === st.n && P !== mover); if (other) continue; const q = onPlane(st.y); if (!q) continue; const d = Math.hypot(q[0] - st.x, q[1] - st.z); if (d < bd) { bd = d; best = st; } } return best; }
 function trayUnder() { const q = onPlane(-0.6); return q && q[1] > 60 && q[1] < 82 && Math.abs(q[0]) < 30; }
-const movable = (P) => !S.locked && !P.busy && (S.step === 'place' || S.step === 'send');
+const movable = (P) => !S.locked && !S.sending && !P.busy && (S.step === 'place' || S.step === 'send');
 let press = null;
 canvas.addEventListener('pointerdown', (e) => { if (e.button !== 0 || S.locked || !(S.step === 'place' || S.step === 'send')) return; rayAt(e); press = { x: e.clientX, y: e.clientY, P: padUnder(e), drag: false }; if (press.P && movable(press.P)) { pressFx(press.P); beep(600, 0.05); } try { canvas.setPointerCapture(e.pointerId); } catch (er) { /* fine */ } });
 canvas.addEventListener('pointermove', (e) => {
   rayAt(e); if (!press) { const P = (S.step === 'place' || S.step === 'send') && !S.locked ? padUnder(e) : null; S.hover = P; view.classList.toggle('point', !!P || !!(S.sel && siteUnder(S.sel))); return; }
   if (!press.drag && press.P && movable(press.P) && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6) { press.drag = true; if (S.sel) unselect(); S.held = press.P; S.held.anim++; S.hover = null; view.classList.add('grabbing'); whoosh(); }
-  if (press.drag) { const st = siteUnder(S.held), lift = 4; let q = onPlane(lift); if (q) { const g = groundAt(q[0], q[1]); q = onPlane(g + lift) || q; }
-    if (q) { // within 9 units of a free site the pad is pulled on to it; it tilts into its movement
-      if (st) { const d = Math.hypot(q[0] - st.x, q[1] - st.z), pull = Math.min(1, Math.max(0, 1 - d / 9)) ** 0.6; q = [q[0] + (st.x - q[0]) * pull, q[1] + (st.z - q[1]) * pull]; }
-      const y = (st ? st.y : groundAt(q[0], q[1])), P = S.held, was = P.base; putPad(P, [q[0], y, q[1]], lift); P.tilt = [Math.max(-0.35, Math.min(0.35, P.tilt[0] + (q[0] - was[0]) * 0.04)), Math.max(-0.35, Math.min(0.35, P.tilt[1] + (q[1] - was[2]) * 0.04))];
-      held.visible = true; held.position.set(q[0], y + 0.15, q[1]); } }
+  if (press.drag) { press.lastE = { clientX: e.clientX, clientY: e.clientY }; dragAt(press.lastE); }
 });
+// the held pad follows the pointer; this runs on every move and on every frame, so that the pad stays under the pointer while the camera leans in
+function dragAt(e) { rayAt(e); const st = siteUnder(S.held), lift = 4; let q = onPlane(lift); if (q) { const g = groundAt(q[0], q[1]); q = onPlane(g + lift) || q; }
+  if (q) { // within 9 units of a free site the pad is pulled on to it; it tilts into its movement
+    if (st) { const d = Math.hypot(q[0] - st.x, q[1] - st.z), pull = Math.min(1, Math.max(0, 1 - d / 9)) ** 0.6; q = [q[0] + (st.x - q[0]) * pull, q[1] + (st.z - q[1]) * pull]; }
+    const y = (st ? st.y : groundAt(q[0], q[1])), P = S.held, was = P.base; putPad(P, [q[0], y, q[1]], lift); P.tilt = [Math.max(-0.35, Math.min(0.35, P.tilt[0] + (q[0] - was[0]) * 0.04)), Math.max(-0.35, Math.min(0.35, P.tilt[1] + (q[1] - was[2]) * 0.04))];
+    held.visible = true; held.position.set(q[0], y + 0.15, q[1]); } }
+// the lean while placing: in over about a third of a second towards the held pad (or the pad just set down, for 1.8 seconds), and out again
+let leanT = 0;
+function leanTick(t) { const dt = Math.min(0.1, t - (leanT || t)); leanT = t; const P = S.held || S.sel, want = P ? [P.base[0], P.base[1], P.base[2]] : t < LEANP.until ? LEANP.want : null;
+  if (want) { LEANP.p = LEANP.p ? LEANP.p.map((v, i) => v + (want[i] - v) * Math.min(1, dt * 2.5)) : [...want]; }
+  LEANP.k = Math.max(0, Math.min(1, LEANP.k + (want ? dt / 0.35 : -dt / 0.8)));
+  if (press && press.drag && press.lastE && S.held) dragAt(press.lastE); }
 canvas.addEventListener('pointerup', (e) => { if (!press) return; const pr = press; press = null; rayAt(e); view.classList.remove('grabbing');
   if (pr.drag) { const P = S.held; S.held = null; held.visible = false; const st = siteUnder(P); if (st) placeOn(P, st.n); else if (trayUnder() && P.site) toTray(P); else springBack(P); return; }
   const P = padUnder(e);
@@ -243,7 +279,7 @@ function unselect() { const P = S.sel; S.sel = null; if (P) glide(P, padAt(P), 0
 function springBack(P) { beep(330, 0.08, 'sine', 0.05); glide(P, padAt(P), 0.38, 3); }
 // set down on a site: the last stretch down, a soft knock, a small ring of dust and the note
 function setDown(P, note) { const id = P.anim + 1; glide(P, padAt(P), P.base[1] - padAt(P)[1] > 1 || Math.hypot(P.base[0] - padAt(P)[0], P.base[2] - padAt(P)[2]) > 1 ? 0.22 : 0.12, 0).then((ok) => {
-  if (!ok || P.anim !== id) return; SKY.thud(true); note(); const [x, y, z] = padAt(P); dust(x, y, z); P.flash = now(); }); }
+  if (!ok || P.anim !== id) return; SKY.thud(true); note(); const [x, y, z] = padAt(P); dust(x, y, z); P.flash = now(); if (P.site) { LEANP.want = [x, y, z]; LEANP.until = now() + 1.8; } }); }
 
 function placeOn(P, n) {
   if (P.site === n) { putPad(P); return; }
@@ -265,10 +301,12 @@ function toSend() { S.step = 'send'; setStep('Send the parcels'); }
 const F = () => (S.tries.length ? 0.5 : 1);   // from the second try on, everything takes half as long
 const parcelBox = (parent, x, y, z, k = PADK) => blk(parent, x, z, 0.8 * k, 0.8 * k, y, 0.8 * k, '#c9a36b');
 const walkers = [], dots = [];
-const DOT = new THREE.MeshBasicMaterial({ color: '#fbfbf6' });
+// the dots of a walk: thick white blocks on a dark edge, large enough to read from the table view (decision 2)
+const DOT = new THREE.MeshBasicMaterial({ color: '#ffffff' }), DOTEDGE = new THREE.MeshBasicMaterial({ color: '#1f2a44' }), DOTG = new THREE.BoxGeometry(1.6, 0.3, 1.6), EDGEG = new THREE.BoxGeometry(2.3, 0.2, 2.3);
 function dotted(a, b, yEnd) { const list = dotLine(a, b, yEnd); dots.push(...list); return list; }
-function dotLine(a, b, yEnd) { const n = Math.max(2, Math.floor(Math.hypot(b[0] - a[0], b[2] - a[2]) / 2.2)), list = [];
-  for (let k = 1; k < n; k++) { const f = k / n, x = a[0] + (b[0] - a[0]) * f, z = a[2] + (b[2] - a[2]) * f, y = walkY(a, b, f, yEnd); const m = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.12, 0.9), DOT); m.position.set(x, y + 0.08, z); s.g.add(m); list.push(m); }
+function dotLine(a, b, yEnd) { const n = Math.max(2, Math.floor(Math.hypot(b[0] - a[0], b[2] - a[2]) / 3)), list = [];
+  for (let k = 1; k < n; k++) { const f = k / n, x = a[0] + (b[0] - a[0]) * f, z = a[2] + (b[2] - a[2]) * f, y = walkY(a, b, f, yEnd); const m = new THREE.Mesh(DOTG, DOT); m.position.set(x, y + 0.25, z);
+    const e = new THREE.Mesh(EDGEG, DOTEDGE); e.position.y = -0.18; m.add(e); s.g.add(m); list.push(m); }
   return list; }
 // the height of a walker part of the way along: on the ground, and over the last stretch up to a pad on a roof or on the jetty
 function walkY(a, b, f, yEnd) { const x = a[0] + (b[0] - a[0]) * f, z = a[2] + (b[2] - a[2]) * f, g = groundAt(x, z); return f > 0.75 && yEnd > g ? g + (yEnd - g) * (f - 0.75) / 0.25 : g; }
@@ -293,11 +331,14 @@ async function walk(g, to, yEnd, sec) {
   fig.set(...from, 0);
 }
 function clockTo(min) { S.clockMin = min; const h = 12 + Math.floor(min / 60), m = min % 60; town.setClock(h, m); }
-function clickSend(P) { if (S.step !== 'send' || !P.site || P.sent || S.locked) return; send(P); }
+function clickSend(P) { if (S.step !== 'send' || !P.site || P.sent || S.locked || S.sending) return; send(P); }
 async function send(P) {
   const me = stage.run, f = F(), st = sites[P.site], [x, y, z] = [st.x, st.y, st.z], top = y + 0.75, n = P.site;
   clearPreview(P); P.sent = true; P.busy = true; beep(700, 0.08); pressFx(P); let hm = null; try { hm = SKY.hum('drone'); hm.near(0.35); } catch (e) { /* no sound */ } const m0 = S.clockMin; tw(5 * f, (k) => clockTo(m0 + Math.round(20 * k)));
   const last = S.pads.every((Q) => Q.sent); if (last) { S.locked = true; S.sentAt = performance.now(); }
+  // the close view: in over 0.8 seconds, held while the drones land and the neighbours collect, and out again over the last 0.8 seconds of the sending
+  S.sending = P; closeView(n); tw(0.8 * f, (k) => { if (S.sending === P) CLOSE.k = Math.max(CLOSE.k, k); });
+  wait(4.2 * f).then(() => { if (me === stage.run) return tw(0.8 * f, (k) => { if (S.sending === P) CLOSE.k = 1 - k; }); });
   rings();
   // the four drones
   const L = POINTS.launch;
@@ -314,6 +355,7 @@ async function send(P) {
   for (const id of Object.keys(Mo.SITES[n].serves)) { const g = groups[id], dir = Math.atan2(g.x - x, g.z - z), edge = [x + Math.sin(dir) * (PADR - 0.5), y, z + Math.cos(dir) * (PADR - 0.5)];
     wait(0.4 * f).then(() => { if (me === stage.run) walk(g, edge, top, 4.4 * f); }); }
   await wait(5 * f); try { hm && hm.stop(); } catch (e) { /* fine */ } if (me !== stage.run) return;
+  CLOSE.k = 0; S.sending = null; if (speech[n]) bubble(n, false);
   P.busy = false; says([Mo.sentWords(n)]);
   if (S.pads.every((Q) => Q.sent && !Q.busy)) finish(me);
   else rings();
@@ -322,15 +364,15 @@ const pathLen = (pts) => { let l = 0; for (let k = 1; k < pts.length; k++) l += 
 // what happens at a site when the first drone lands there
 function landed(n, f) {
   const st = sites[n];
-  if (n === 2) { school(true); bell(); say(2, true); lean([st.x, 0, st.z]); hurt(); }
-  else if (n === 8) { pose(groups.old, 'ears'); say(8, true); whoosh(); lean([st.x, 0, st.z]); hurt(); }
-  else if (n === 5) { town.herons.flyUp(); flap(); say(5, true); lean([st.x, 0, st.z]); hurt(); }
+  if (n === 2) { school(true); bell(); bubble(2, true); say(2, true); lean([st.x, 0, st.z]); hurt(); }
+  else if (n === 8) { pose(groups.old, 'ears'); bubble(8, true); say(8, true); whoosh(); lean([st.x, 0, st.z]); hurt(); }
+  else if (n === 5) { town.herons.flyUp(); flap(); bubble(5, true); say(5, true); lean([st.x, 0, st.z]); hurt(); }
   else if (n !== 4) for (const id of Object.keys(Mo.SITES[n].serves)) if (groups[id].pose !== 'ears') { pose(groups[id], 'cheer'); jump(groups[id]); }
 }
 // the aeroplane comes in along the meadow's dotted line (the path of the town's own landing), and climbs away as the first drone comes down across it
 function planeIn(f) { const a = town.plane.craft, v = 37 / f, x0 = 34 - v * 1.2 * f, me = stage.run;
   tw(1.2 * f, (k) => { const x = x0 + v * 1.2 * f * k; let yy = 22, zz = 15, pitch = 0; if (x > 18) { const q = (x - 18) / 44; yy = 22 * (1 - q); zz = 15 - 3 * q * q; pitch = 0.06; } a.set(x, yy, zz, Math.PI / 2); a.setTilt(pitch, 0); })
-    .then(() => { if (me !== stage.run) return; town.plane.climbAway(6 * f); alertSound(); say(4, true); lean([39, 0, 15]); hurt(); }); }
+    .then(() => { if (me !== stage.run) return; town.plane.climbAway(6 * f); alertSound(); if (S.sending && S.sending.site === 4) bubble(4, true); say(4, true); lean([39, 0, 15]); hurt(); }); }
 // moving a pad after it was sent clears what was sent there
 function clearSent(P) { P.sent = false; for (const b of P.parcels) b.removeFromParent(); P.parcels = []; if (speech[P.site]) say(P.site, false);
   if (P.site === 2) school(false); if (P.site === 5) town.herons.settle(); if (P.site === 4) town.plane.park();
@@ -364,7 +406,7 @@ const MARKWORD = { g: 'tick', f: 'dash', p: 'cross' };
 function rowsHtml(sites) { const r = Mo.results(sites);
   const pic = (row) => row === r.walk ? row.walks.map((w) => `<span class="wk${w.long ? ' long' : ''}">${WALKER_SVG}<span><b>${esc(w.name)}</b><em>${esc(Mo.minutes(w.n))}</em></span></span>`).join('')
     : row === r.quiet ? row.loud.map(() => EAR).join('') : row.unsafe.map((n) => (n === 4 ? PLANE : HERON)).join('');
-  return [r.walk, r.quiet, r.safe].map((row) => `<div class="rrow"><b>${esc(row.check)}</b><span class="pic${row === r.walk ? ' walks' : ''}">${pic(row)}</span><p>${esc(row.text)}</p><i class="mark ${row.mark}" role="img" aria-label="${MARKWORD[row.mark]}">${MARK[row.mark]}</i></div>`).join(''); }
+  return [r.walk, r.quiet, r.safe].map((row) => `<div class="rrow${row === r.walk ? ' wide' : ''}"><b>${esc(row.check)}</b><div class="rb"><span class="pic${row === r.walk ? ' walks' : ''}">${pic(row)}</span><p>${esc(row.text)}</p></div><i class="mark ${row.mark}" role="img" aria-label="${MARKWORD[row.mark]}">${MARK[row.mark]}</i></div>`).join(''); }
 function showResult() {
   S.step = 'result'; S.locked = false; rings(); const t = S.tries[S.shown]; $('view').parentElement.classList.add('lpres');
   const box = document.createElement('div'); box.className = 'lpbox';
@@ -391,7 +433,7 @@ function endState(list) { const w = Mo.walks(list); clearScene();
   if (list.includes(8)) pose(groups.old, 'ears'); if (list.includes(2)) school(true);
   for (const n of [2, 8, 4, 5]) say(n, list.includes(n)); clockTo(60); }
 // takes away everything a sending left behind: walkers, dotted lines, speech signs, poses; the clock goes back to 12:00
-function clearScene() { for (const P of S.pads) clearPreview(P); camFx.k = 0; for (const f of walkers.splice(0)) f.dispose(); for (const d of dots.splice(0)) d.removeFromParent(); for (const d of flying.splice(0)) d.dispose();
+function clearScene() { for (const P of S.pads) clearPreview(P); camFx.k = 0; CLOSE.k = 0; LEANP.k = 0; LEANP.until = -9; S.sending = null; for (const n of [2, 8, 4, 5]) bubble(n, false); for (const f of walkers.splice(0)) f.dispose(); for (const d of dots.splice(0)) d.removeFromParent(); for (const d of flying.splice(0)) d.dispose();
   for (const n of [2, 8, 4, 5]) say(n, false); for (const g of Object.values(groups)) pose(g, 'down'); school(false); town.herons.settle(); town.plane.park(); clockTo(0); }
 
 function again() { beep(520, 0.06); $('view').parentElement.classList.remove('lpres'); stage.setScene(s); // stops whatever was still moving
@@ -420,13 +462,16 @@ function built(list) {
   ui({ step: 'Your pads are built', say: ['Your 3 pads are built. Every parcel in Sky Routes will land where you decided.'], tray: [last] });
   try { if (window.parent !== window) window.parent.postMessage({ skyRoutes: 'end', part: PART }, '*'); } catch (e) { /* fine */ }
   const me = stage.run;
-  tw(2.5, (k) => { const e = ease(k), mix = (p, q) => p.map((v, i) => v + (q[i] - v) * e); cv.eye = mix(EYE, to.eye); cv.at = mix(AT, to.at); cv.fov = 40 + (48 - 40) * e; cv.k = 1 - e; b.scene.fog.density = look.haze + (lk.haze - look.haze) * e;
-    // the dive: the table's rim falls away, the dark floor fades and the sky opens, the land beyond the town rises into place, and the clouds come back
-    const part = (a, z) => Math.min(1, Math.max(0, (e - a) / (z - a))); tb.board.position.y = -45 * part(0.12, 0.6) ** 2;
+  // the dive (decision 5): the camera first rises 30 units while it moves across, high over every roof, and is over its last spot before it comes down;
+  // only then does it drop almost straight down to the pad
+  tw(3.2, (k) => { const e = ease(k), part = (a, z) => Math.min(1, Math.max(0, (e - a) / (z - a))), eH = ease(part(0, 0.7)), eV = ease(part(0.5, 1)), mix = (p, q, w) => p.map((v, i) => v + (q[i] - v) * w);
+    cv.eye = [EYE[0] + (to.eye[0] - EYE[0]) * eH, EYE[1] + (to.eye[1] - EYE[1]) * eV + 30 * Math.sin(Math.PI * Math.min(1, part(0, 0.5) * 0.5 + part(0.5, 1) * 0.5)) * (1 - eV), EYE[2] + (to.eye[2] - EYE[2]) * eH];
+    cv.at = mix(AT, to.at, ease(part(0, 0.85))); cv.fov = 40 + (48 - 40) * e; cv.k = 1 - e; b.scene.fog.density = look.haze + (lk.haze - look.haze) * e;
+    // the table's rim falls away, the dark floor fades and the sky opens, the land beyond the town rises into place, and the clouds come back tb.board.position.y = -45 * part(0.12, 0.6) ** 2;
     const fo = 1 - part(0.1, 0.5); for (const fl of tb.floors) { fl.material.opacity = fo; fl.visible = fo > 0.01; }
     for (const m of tb.outer) { const r = part(0.3, 0.85); m.visible = r > 0; m.position.y = m.userData.y0 - 14 * (1 - ease(r)); }
     for (const c of tb.clouds) c.visible = e > 0.55; });
-  (async () => { await wait(1.5); if (me !== stage.run) return;
+  (async () => { await wait(2.2); if (me !== stage.run) return;
     const land = P0[1] + 0.3 + 0.85; await flyTo(d, [[P0[0] - 6, P0[1] + 10, P0[2] - 6], [P0[0], P0[1] + 4, P0[2]], [P0[0], land, P0[2]]], 14); if (me !== stage.run) return;
     carried.removeFromParent(); SKY.thud(); dust(P0[0], P0[1] + 0.3, P0[2], b.g, 2.5); const parcel = parcelBox(b.g, P0[0] - 1.4, P0[1] + 0.3, P0[2] + 0.6, 1); await wait(0.4); if (me !== stage.run) return;
     flyTo(d, [[P0[0], P0[1] + 6, P0[2]], [P0[0] + 30, P0[1] + 24, P0[2] - 30]], 9);
@@ -439,11 +484,18 @@ function built(list) {
 // ---- the tick, the start, and the address for checking --------------------------------------------------------------------------------------------
 // the signs on the floor beside the board are kept inside the window: in a narrow window a sign slides inwards along its line (QUESTIONS.md 7)
 const floorSigns = () => [...document.querySelectorAll('.plate.depot, .plate.speech')];
-function keepIn() { const vw = view.clientWidth; for (const el of floorSigns()) { if (el.style.display === 'none') continue; const left = parseFloat(el.style.left) || 0, w = el.offsetWidth, toLeft = el.classList.contains('to-left');
-  const a = toLeft ? left - w : left, shift = Math.min(0, vw - 10 - (a + w)) + Math.max(0, 10 - a); el.style.marginLeft = `${Math.round(shift)}px`; } }
-s.tick = (t) => { keepIn(); runFx(); padsTick(now()); town.tick(t); for (const g of Object.values(groups)) for (const f of g.figs) f.tick(t); for (const d of flying) d.tick(t); rings(t); };
+function keepIn() { const vw = view.clientWidth; for (const el of floorSigns()) { if (el.style.display === 'none') continue; const left = parseFloat(el.style.left) || 0, w = el.offsetWidth, toLeft = el.classList.contains('to-left'), mid = el.classList.contains('up');
+  const a = mid ? left - w / 2 : toLeft ? left - w : left, shift = Math.min(0, vw - 10 - (a + w)) + Math.max(0, 10 - a); el.style.marginLeft = `${Math.round(shift)}px`; } }
+s.tick = (t) => { leanTick(now()); keepIn(); runFx(); padsTick(now()); town.tick(t); for (const g of Object.values(groups)) for (const f of g.figs) f.tick(t); for (const d of flying) d.tick(t); rings(t); };
+// decision 6: Florence's new words fade in over her old ones, so that her box is never empty; the old words stay on top while they fade out
+{ const box = $('say'); new MutationObserver((recs) => { const gone = recs.flatMap((r) => [...r.removedNodes]).filter((q) => q.nodeType === 1 && !q.classList.contains('ghost')); if (!gone.length) return;
+    const now2 = [...box.children].filter((q) => !q.classList.contains('ghost')); if (gone.map((q) => q.textContent).join('|') === now2.map((q) => q.textContent).join('|')) { now2.forEach((q) => q.classList.add('same')); return; }
+    const g = document.createElement('div'); g.className = 'ghost'; g.setAttribute('aria-hidden', 'true'); g.append(...gone.map((q) => q.cloneNode(true))); box.append(g); setTimeout(() => g.remove(), 450); }).observe(box, { childList: true }); }
 setScene(s); start(); setSigns(); rings();
 window.sky.spotAt = (x, y, z) => spotOf(x, y, z);
+// for checking: whether the camera is back in the table view, and how tall the neighbours' figures stand in the picture, in pixels
+window.sky.camStill = () => CLOSE.k < 0.01 && LEANP.k < 0.01 && !S.sending;
+window.sky.figPx = () => Object.fromEntries(Object.values(groups).map((g) => { const b = new THREE.Box3().setFromObject(g.figs[0].group), c = b.getCenter(new THREE.Vector3()); return [g.h.id, Math.round(Math.abs(spotOf(c.x, b.min.y, c.z)[1] - spotOf(c.x, b.max.y, c.z)[1]))]; }));
 window.sky.where = () => ({ fov: Math.round(cam.fov * 10) / 10, groups: Object.fromEntries(Object.values(groups).map((g) => [g.h.id, spotOf(g.x, g.y, g.z)])), sites: sites.filter(Boolean).map((st) => [st.n, ...spotOf(st.x, st.y, st.z)]) });
 const AT_STEP = QS.get('at'), PADS = (QS.get('pads') || '').split('').map(Number).filter((n) => n >= 1 && n <= 8).slice(0, 3);
 const TRIED = (QS.get('tried') || '').split(',').map((t) => t.split('').map(Number).filter((n) => n >= 1 && n <= 8)).filter((t) => t.length === 3);
