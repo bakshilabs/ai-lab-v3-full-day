@@ -386,7 +386,9 @@ function fivePilots(t0) {
 function clearOthers() { for (const o of F.others) o.c.dispose(); F.others = []; }
 
 // ---- taking off, landing ---------------------------------------------------------------------------------------------------------------------
+// the town's quiet bed of open air at 10:00 (district Part A), started by the child's press on a take-off button; a second call only keeps it on
 async function takeOff(kind) {
+  try { if (typeof SKS.ambience === 'function') SKS.ambience(10); } catch (e) { /* no sound is fine */ }
   const id = ++flow, back = kind === 'back', from = back ? SITE1 : LAUNCH; sky.step = kind === 'back' ? 'fly2' : kind === 'again' ? 'again' : 'fly1';
   clearOthers(); clearLines(); hudOff(); parkEmergency();
   Object.assign(F, { waved: new Set(), lastY: 0, kind, phase: 'rise', target: back ? LAUNCH : SITE1, wind: kind === 'again', dist: 0, ev: {}, seen: new Set(), lowT: {}, warnAt: -99, warnIn: null, returning: false, down: false, landTo: null, vy: 0, flight: newFlight(kind), base: [], tellUntil: 0, helpUntil: 0, warnUntil: 0, sp: 7, rate: 0 });

@@ -30,7 +30,7 @@ The thirty drones gave 36 close calls on every run.
 
 - No sound was heard by a person. The sounds are called in the code, but nobody listened to them.
 - No person flew the drone by hand. Every flight was flown by the play script moving the mouse pointer along a path.
-- The town's background sound and the district's `traffic` option are not in the district yet (Part A has not arrived), so the level was not run with them.
+- The district's traffic (on by default) and the town's background sound (`ambience(10)`, started by the child's press on a take-off button) are in, and every script was run again with them. The traffic can be seen in the pictures (buses at the Depot in `pictures/play/01-brief.jpg`, cars on Tower Road in `pictures/feel/f04`), but nobody has heard the background sound.
 - The real speed was checked only in the software renderer, which is slow, so smoothness on a classroom computer was not seen.
 
 ## Part B: look and feel
@@ -59,7 +59,7 @@ Each change below names the picture that shows it. The choices I had to make in 
 4. **The follow camera stays out of buildings.** It tries several places behind, beside and above the drone, and takes the one from which the drone is in clear view, with no wall close to the eye and no tower filling the near part of the picture (QUESTIONS.md 38). Pictures `pictures/play/04-fly1-14s.jpg` and `05-fly1-20s.jpg` pass Tower Square and the Glass Towers with the drone in clear view.
 5. **The people can be noticed.** People the drone passes grow up to 1.5 times their size while it is near and carry a small round mark: a waving hand when the drone is high, and sound lines in a red ring when it is low. Pictures `pictures/feel/f04-people-wave-up-at-a-high-quiet-drone.jpg` and `f05-low-over-people-red-edge.jpg`.
 6. **Florence keeps her sentence during the thirty.** The band shows "Six drones, and every pilot had to watch five others. Sky Routes wants thirty in the sky." while the thirty fly. Picture `pictures/play/12-thirty-4s.jpg`.
-7. **The district's traffic and background sound (Part A)** were not in `district/README.md` at the last check, so the level was not run with them.
+7. **The district's traffic and background sound (Part A).** Part A arrived during the proud test. The traffic is on by default and drives on Tower Road and Long Street (play picture `01-brief.jpg` and feel picture `f04`). The level starts the town's background sound with `ambience(10)` when the child presses a take-off button (QUESTIONS.md 40). Every script was run again with both, and the contact sheets were renewed.
 
 ## The proud test, round 1
 
@@ -105,7 +105,7 @@ After the repairs, every script was run again and the contact sheets were renewe
 
 ## What is still weak
 
-- The level was not run with the district's traffic and background sound, because Part A has not arrived in `district/README.md`.
+- Nobody has listened to the background sound together with the drone's hum, so how loud they are together is not known.
 - At 0.2 seconds into take-off, Florence's bubble is empty for a moment while her new words fade in (`pictures/feel/f03`).
 - On the careless flight, which flies straight at the Glass Towers, a glass wall still fills the edge of the picture as the drone passes it (`pictures/play/16-careless-11s.jpg`). The drone stays in clear view.
 - The thirty is busy by design. A child sees a tangle, which is the point, but single drones are hard to pick out in it.

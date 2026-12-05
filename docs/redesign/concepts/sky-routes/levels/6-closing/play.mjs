@@ -16,7 +16,7 @@ await new Promise((r) => srv.once('listening', r));
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const URL = `http://localhost:${PORT}/concepts/sky-routes/levels/6-closing/index.html`; let errors = 0, n = 0;
 const open = async (query) => { const p = await browser.newPage({ viewport: { width: W, height: H } }); p.setDefaultTimeout(240000); p.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); }); p.on('console', (m) => { if (m.type() === 'error') console.log('CONSOLE', m.text()); });
-  await p.addInitScript(() => { try { localStorage.removeItem('skyroutes.v1'); } catch (e) { /* no record */ } }); const t0 = Date.now(); await p.goto(`${URL}?fx=on&speed=${speed}&${query}`); await p.waitForFunction(() => window.ready && window.sky && window.sky.step, null, { timeout: 300000 }); p.t0 = Date.now() - t0; return p; };
+  await p.addInitScript(() => { try { localStorage.removeItem('skyroutes.v1'); } catch (e) { /* no record */ } }); const t0 = Date.now(); await p.goto(`${URL}?fx=on&${/(^|&)speed=/.test(query) ? '' : `speed=${speed}&`}${query}`); await p.waitForFunction(() => window.ready && window.sky && window.sky.step, null, { timeout: 300000 }); p.t0 = Date.now() - t0; return p; };
 // the smallest text on show, whether the rule book is inside the picture, and whether anything in the band or over the picture is cut
 const fitOf = (p) => p.evaluate(() => { const view = document.getElementById('view').getBoundingClientRect(), app = document.querySelector('.app').getBoundingClientRect(); let small = 99, smallText = '', cut = [];
   for (const el of document.querySelectorAll('.app *')) { if (el.closest('[hidden]') || el.closest('svg')) continue; const own = [...el.childNodes].some((t) => t.nodeType === 3 && t.textContent.trim()); if (!own) continue; const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || cs.display === 'none' || el.offsetParent === null && cs.position !== 'fixed') continue;
@@ -67,12 +67,14 @@ if (args.includes('--at')) {
     await now('16-drag-away-from-boxes'); await p.mouse.up(); await now('17-wrong-drop-springs-back'); await p.waitForTimeout(700); }
   await drag(p, 4, 'people'); await at('18-card-4-sliding', 900); await p.waitForFunction(() => document.querySelector('.wcard[data-slid]')); await held('18b-card-4-lands-with-dust', 140);   await drag(p, 2, 'people'); await p.waitForTimeout(500); await drag(p, 3, 'people'); await p.waitForTimeout(500); await p.evaluate(() => { window.sky.freezeWave = 0.3; }); await drag(p, 5, 'autopilot');
   await p.waitForSelector('button:text-is("Next")'); await at('19-wave-of-light', 400); await p.evaluate(() => { window.sky.freezeWave = 0.62; }); await at('20-wave-later', 300); await p.evaluate(() => { window.sky.freezeWave = null; window.sky.hideWave(); }); await p.waitForSelector('button:text-is("Next")'); await at('21-all-placed', 800);
-  await press(p, 'Next'); await at('22-glide-half-way', 1100);
+  await press(p, 'Next');
   await p.waitForFunction(() => document.querySelector('.ring[data-k="drone"]')); await at('23-hill', 1200);
   await p.hover('.ring[data-k="drone"]', { force: true }); await at('24-drone-hover', 500);
   await ring(p, 'drone'); await p.waitForFunction(() => document.querySelector('.spark')); await held('25-drone-press-sparks', 150); await at('26-drone-going', 2500);
   await p.waitForFunction(() => window.sky.step === 'end', null, { timeout: 120000 }); await now('27-drone-is-a-star'); await at('28-farm-lights-answer', 2200);
   console.log('counts', JSON.stringify(await p.evaluate(() => window.sky.counts))); await p.close();
+  // the glide to the hill lasts 2.5 seconds, which the software renderer cannot catch half-way, so it is played once more at a sixteenth of its speed (?speed is for checking only)
+  { const q = await open('record=sample&at=jobs&speed=0.06'); await q.waitForFunction(() => window.sky.step === 'jobs'); await q.waitForTimeout(3000); await save(q, 'pictures/feel', '22-glide-half-way'); await q.close(); }
 } else if (args.includes('--compare')) {
   // the same screens for the two check records, so that the differences can be seen side by side
   for (const rec of ['sample', 'poor']) {

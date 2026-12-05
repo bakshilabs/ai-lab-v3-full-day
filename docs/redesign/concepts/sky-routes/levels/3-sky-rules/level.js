@@ -276,7 +276,7 @@ function sendWave(w) {
   if (list.some((q) => !q.f.flew)) ev(0.3, () => says([W.noWay]));
   for (const m of R.meetings.filter((q) => q.wave === w && q.headOn && R.rules.heights === 1)) { ev(Math.max(0.2, m.t - 2), () => says([W.headOn(m.a, m.b)])); T.dances.push({ a: m.a, b: m.b, t: m.t, w }); ev(m.t, () => moment('dance')); }
   const slowOk = R.waves[w - 1].length + 1.2 * R.closeCalls.filter((q) => q.wave === w).length <= 12;   // Part B3.1: the slowing is left out if it would make the wave longer than 12 seconds
-  for (const m of R.closeCalls.filter((q) => q.wave === w)) ev(m.t, () => { if (slowOk) T.slowUntil = performance.now() + 800 / SPEED; leanTo(m.at); ring(m.at, { colour: '#ffffff', from: 1, to: 9, dur: 0.7, op: 0.95, face: true }); sWhoosh(); moment('close'); for (const q of flights) if (q.f.n === m.a || q.f.n === m.b) q.c.wobble(); });
+  for (const m of R.closeCalls.filter((q) => q.wave === w)) ev(m.t, () => { if (slowOk) T.slowUntil = performance.now() + 800 / SPEED; leanTo(m.at); ring(m.at, { colour: '#ffffff', from: 1, to: 14, dur: 0.7, op: 0.95, face: true }); sWhoosh(); moment('close'); for (const q of flights) if (q.f.n === m.a || q.f.n === m.b) q.c.wobble(); });
   for (const pin of R.pins.filter((q) => q.wave === w)) ev(pin.t, () => addPin(pin));
   for (const q of list) for (const ins of q.f.ins || []) { const shift = (q.f.ins || []).filter((o) => o.tau < ins.tau).reduce((a, o) => a + o.dur, 0); ev(q.f.leave + ins.tau + shift, () => { if (!T.told.has(`wait${w}`)) { T.told.add(`wait${w}`); says([W.waiting]); } }); }
   for (const e of Object.values(R.firsts).filter((q) => q.wave === w)) ev(e.t, () => { areaHappens(e.area, S.rate); says([W.over[e.area](e.craft === 'taxi' ? 'A sky taxi' : 'A drone')]); });

@@ -10,7 +10,7 @@ Serve `docs/redesign/` and open `concepts/sky-routes/levels/6-closing/index.html
 
 ## What was checked
 
-The full sample path ran from start to end with no page error, and every picture was looked at. The contact sheet is `pictures/play/sheet.jpg`.
+The full sample path ran from start to end with no page error, and every picture was looked at. The contact sheet is `pictures/play/sheet.jpg`. Every script (`play.mjs`, `--feel`, `--compare`, `--frame` and the two other sizes) was run again, one after another, on 5 December 2026 after Part A of the upgrade had landed in the shared district and after the work of Part B, and every run ended with no page error.
 
 The four counts were moveOn 3, decisions 5, longestWait 6 seconds and firstAction 0 seconds (the night screen needs no action before its button). The record written at the end was `{"whoDecides":["people","people","people","people","autopilot"],"done":true}`.
 
@@ -26,13 +26,56 @@ The level was not played by a person, and nobody but the builder has looked at t
 
 ## What is weak
 
-- The faint red glass of the no-fly squares is not faint at night. With the glow, the five squares of the sample read as bright red blocks, the brightest things in the town (QUESTIONS.md, point 15). It needs a change in the shared district.
-- The town is small in the frame. The brief's circling camera, at a radius of 150 and a height of 95, keeps the whole town in view but leaves a lot of dark land around it.
-- From the circling camera the drones read mostly as small white crosses; the child's colour shows chiefly in their trails and on the line.
-- An open sign can cover other rings nearby, and the zone's sign can partly cover the plate "Your first flight", until another ring is clicked.
+- The town is small in the frame of the night screen. The brief's circling camera (a radius of 150, a height of 95) keeps the whole town in view but leaves a lot of dark land round it. I left it as the brief gives it and proposed a closer circle in `QUESTIONS.md`, point 21.
+- The red glass of the no-fly squares is dimmed in this level, but the five squares of the sample record still read as tall red blocks, the strongest colour in the night town.
+- From the circling camera the drones read mostly as small white crosses; the child's colour shows chiefly in their trails and on the line of the first flight.
+- The hospital's lit windows show a speckled pattern in these pictures. That is the shared town's window look as the software renderer draws it; I did not change it.
+- The seed drone's star at the end is small: it reads as one more star, as Part B asks, but a child has to be watching it to see it happen.
 - The rule book's lines are at the 14-pixel minimum at all three sizes, because the nine lines and two boards only just fit above the band.
-- On the last screen the family is seen from behind, as the brief asks, and at night they read as dark shapes; their wave is hard to see.
-- With a gap of 1, the brief's sentence reads "1 drones' length" (QUESTIONS.md, point 17).
+- With a gap of 1, the brief's sentence reads "1 drones' length" (`QUESTIONS.md`, point 17).
+- Three things from Part A of the upgrade are softened on this level's own screens only: the tower's turning beam is dimmed, the pale cone over the family's pad and the Hill Top flagpole are taken out of the last picture (`QUESTIONS.md`, point 28).
+
+## The checklist for Part B
+
+Part B of `../../LOOK-AND-FEEL-UPGRADE.md` was applied in this folder after Part A of the upgrade had landed in the shared district. Every picture below is in `pictures/feel/` (sheet `pictures/feel/sheet.jpg`), and was made by `node play.mjs --feel`. Because the software renderer is slow, the page's own short animations (sparks, rings of dust, the book's cover and lines) are held at a chosen moment for the picture and then let go, the wave of light is held at two moments, and the glide to the hill is played once more at a sixteenth of its speed so that it can be caught half-way.
+
+- [x] A camera move caught half-way shows a smooth path, and no step change is a cut: `22-glide-half-way.jpg` (the 2.5-second glide from the night town to the Hill Top green), and `12-book-closing.jpg` (the rule book closing as the cards cross-fade in).
+- [x] A press on a thing in the town shows the swell and the ring of sparks: `06-ring-press-sparks.jpg` (a ring of the night town) and `25-drone-press-sparks.jpg` (the seed drone, with the family waving).
+- [x] A drag shows the tilt, the shadow and the glowing places; a drop shows the dust ring; a wrong drop is caught springing back: `14-drag-over-box.jpg`, `16-drag-away-from-boxes.jpg`, `15-drop-dust.jpg`, `18b-card-4-lands-with-dust.jpg` and `17-wrong-drop-springs-back.jpg`.
+- [ ] A close call is caught with the white ring and the camera's lean. This does not apply: the closing has no test and no close call.
+- [x] A good result is caught with the wave of light crossing the town: `19-wave-of-light.jpg` and `20-wave-later.jpg`, when the fifth card is placed (`QUESTIONS.md`, point 23).
+- [ ] Result rows are caught with the first row whole and the next arriving. This does not apply: the closing has no result rows. The rule book's lines writing themselves in one after another are the nearest thing (`10-book-lines-writing.jpg`).
+- [~] A landing is caught with its dust ring and the pad's lights running. The far fleet's landings show a ring of dust and the pads' own running lights (`02-night.jpg`, `03-night-later.jpg`), but they are small from the circling camera, and there is no landing sound (`QUESTIONS.md`, point 24).
+- [x] The level's first picture fades in from sky blue, and no picture of the play-through is white or blank: `01-first-picture-from-sky-blue.jpg`, and every picture in `pictures/play/sheet.jpg`.
+- [x] Each of the level's moments of wonder is caught in one picture: (1) the night town turning under stars, with light on Heron Lake, `02-night.jpg` to `04-night-later.jpg` (the moon of the shared sky is in the south-east, behind this camera, `QUESTIONS.md`, point 22); (2) the rule book opening like a real book and its lines writing themselves in, `09-book-cover-opening.jpg`, `10-book-lines-writing.jpg` and `11-book-open.jpg`; (3) the seed drone's light becoming one more star, and the lights of Robot Farm coming on in answer, `27-drone-is-a-star.jpg` and `28-farm-lights-answer.jpg`.
+- [x] The play script prints the same four counts as before the upgrade, within the brief's limits: moveOn 3, decisions 5, longestWait 6 seconds and firstAction 0 seconds, in both `node play.mjs` and `node play.mjs --feel`.
+- [x] The notes say which sounds were heard by a person and which were not: see "Sounds" below.
+
+## The proud test
+
+The four questions of `../../PROUD-TEST.md`, judged against the owner's standard that the visuals and the game experience must be immersive, stunning, and the best of all games so far.
+
+### The proud test, round 1
+
+This round judged the level as it stood after Part A had landed and Part B had been applied, from the first full run after Part A.
+
+1. Is the level long enough? Yes. The closing has four screens (the night town with six rings, the rule book, the five cards of "who decides", and the hill), which is what the brief asks for at the end of the hour (`pictures/play/sheet.jpg`).
+2. Does it need more activities or scenes? No. Its steps are the brief's; adding one would be a design decision, and the closing should stay short after five levels of play.
+3. Am I proud of my work? Not yet. Four things stood in the way. On the last screen the Hill Top green's new white flagpole stood three units in front of the camera and split the picture from top to bottom, and at first it was lit into a glaring white bar by the family's lamp (`pictures/check/test-hill.jpg` of that run, and `pictures/play/11-end.jpg` of the first run after Part A). The lights of Robot Farm that answer the seed drone were hidden behind the new woods of the land, so the third moment of wonder did not show. The sparks of a press did not appear in any picture (`06` and `25` of that run), so I could not show that B2.1 works. And the glide to the hill had not been caught half-way.
+4. Am I impressed by the experience a child will have? Not yet, for the same reasons: the last screen is the child's farewell to the town, and it was spoilt by the flagpole and missing its answer.
+
+What was repaired for round 2: the flagpole and its pennant are taken out of the last picture, and the family's lamp was moved away from it; the lamps at Robot Farm stand on taller posts and each has a soft glow when it comes on; the feel script keeps sparks on the page long enough for the slow renderer to save them; the glide is caught by playing it once more at a sixteenth of its speed; the tower's new beam is dimmed in this level, and the pad's pale cone is taken off the family. Every script was run again and every sheet renewed.
+
+### The proud test, round 2
+
+1. Is the level long enough? Yes, for the same reason as in round 1 (`pictures/play/sheet.jpg`).
+2. Does it need more activities or scenes? No.
+3. Am I proud of my work? Yes. The night town glows with the child's own line, pads, glass and thirty moving lights (`pictures/play/02-pad-ring-sign.jpg`); the rule book opens like a book and writes itself (`pictures/feel/09-book-cover-opening.jpg`, `10-book-lines-writing.jpg`, `11-book-open.jpg`); every card answers the hand with a tilt, a glow, a ring of dust or a spring back (`pictures/feel/14` to `18b`); the wave of light crosses the town when the last card settles (`pictures/feel/19-wave-of-light.jpg`); and the last screen is clean, with the family waving as the drone goes and the farm lighting up in answer (`pictures/feel/25-drone-press-sparks.jpg`, `pictures/feel/28-farm-lights-answer.jpg`).
+4. Am I impressed by the experience a child will have? Not fully. The rule book, the cards and the hill are as good as I can make them within the brief. The night screen, which is the child's first sight of the town they have built, is still less immersive than it should be, because the brief's circling camera keeps the town small in a frame of dark land (`pictures/play/01-night.jpg`), and the red glass of the zones is the strongest colour in it. Both need the director's word (`QUESTIONS.md`, points 15 and 21); neither can be changed within the limits of the proud test, which allow no design decision of my own. A third round would therefore change nothing, and I stopped after this one.
+
+## Sounds
+
+No sound in this level has been heard by a person. The sounds are made in the browser and no picture can test them. They are: the shared town's night ambience (`ambience(20)`, after the child's first press), one soft hum that follows the nearest craft, the kit's note on each press, a soft knock and the note on each card that lands, a lower softer note when a card springs back, a soft paper sound when the rule book opens and closes and a fainter one as each of its lines writes itself in, the kit's chime with the wave of light, the seed drone's hum fading as it goes, the kit's closing jingle, and one soft high note when the last light at Robot Farm comes on.
 
 ## Decisions the brief did not cover
 

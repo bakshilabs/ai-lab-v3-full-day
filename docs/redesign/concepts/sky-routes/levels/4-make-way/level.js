@@ -391,7 +391,8 @@ function triedList() {
   return box;
 }
 // The buttons stand in whole rows: when there are more than fit, "Earlier" and "More" turn to the other rows, so that no button is ever cut
-function pageList() { const box = document.querySelector('.tried .chips'); if (!box) return; const pager = document.querySelector('.tried .pager'), [up, down] = pager.querySelectorAll('.pg'), ROW = 44, on = box.querySelector('.trybtn.on');
+function pageList() { const box = document.querySelector('.tried .chips'); if (!box) return; const pager = document.querySelector('.tried .pager'), [up, down] = pager.querySelectorAll('.pg'), first = box.querySelector('.trybtn'), ROW = first ? first.offsetHeight + parseFloat(getComputedStyle(first).marginBottom) : 44, on = box.querySelector('.trybtn.on');
+  // one row of the list is one button and its margin, measured, because the compact result panel makes the rows shorter than on the path screen
   if (box.scrollHeight > box.clientHeight + 4) pager.hidden = false; const max = () => Math.max(0, Math.ceil((box.scrollHeight - box.clientHeight) / ROW) * ROW);
   const go = (top) => { box.scrollTop = Math.max(0, Math.min(max(), Math.round(top / ROW) * ROW)); up.disabled = box.scrollTop <= 0; down.disabled = box.scrollTop >= max() - 2; };
   up.onclick = () => go(box.scrollTop - ROW); down.onclick = () => go(box.scrollTop + ROW); go(on ? on.offsetTop - 0 : 0); }
@@ -415,8 +416,9 @@ function keep() {
 
 // ---- feel (LOOK-AND-FEEL-UPGRADE.md, Part B): every effect here is seen or heard only; none changes a rule, a word, a step or a count -------------
 // The effects keep their own clock in seconds of the level (slowed by ?speed= like everything else).
-const FEEL = { unroll: 1, slowUntil: -1, lastClose: -9, lean: null, drift: 0, eClock: 0, eRate: 1, hum: null, fx: [], swell: new Map(), shown: false };
-const fnow = () => performance.now() / 1000 * SPEED;
+const FEEL = { unroll: 1, slowUntil: -1, lastClose: -9, lean: null, drift: 0, eClock: 0, eRate: 1, hum: null, fx: [], swell: new Map(), shown: false, fxHold: null };
+// fxHold is for the play script's pictures only: it stops the effects' clock at a moment, as S.holdAt stops the run's clock. It is never set in play.
+const fnow = () => { const t = performance.now() / 1000 * SPEED; return FEEL.fxHold !== null ? Math.min(t, FEEL.fxHold) : t; };
 const addFx = (dur, fn) => new Promise((res) => FEEL.fx.push({ t0: fnow(), dur, fn, res }));
 const flatMesh = (geo, colour, op, o = {}) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity: op, depthWrite: false, depthTest: o.depthTest ?? true, blending: o.add ? THREE.AdditiveBlending : THREE.NormalBlending, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.renderOrder = o.order ?? 8; return m; };
 // a ring that opens and fades: used for the sparks' flash, the dust of a landing, a close call and the wave of a good result

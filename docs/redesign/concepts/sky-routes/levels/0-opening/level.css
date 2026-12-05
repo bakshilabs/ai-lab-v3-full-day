@@ -12,6 +12,7 @@
 @media (max-width: 900px), (max-height: 640px) { .plate.side { font-size: 15px; } }
 /* the grandmother's words sit to her left, with the tail pointing right to her */
 .plate.speech.side.left::after { left: auto; right: -12px; bottom: 50%; margin: 0 0 -9px 0; border: 9px solid transparent; border-left-color: var(--ui-ink); border-right: 0; }
+.plate.speech.side.right::after { left: -12px; right: auto; bottom: 50%; margin: 0 0 -9px 0; border: 9px solid transparent; border-right-color: var(--ui-ink); border-left: 0; }
 /* B2 6: a counter that changes swells once */
 .plate.count.bump { animation: bump 0.3s ease-out; } @keyframes bump { 40% { scale: 1.15; } }
 /* B2 4 and B4 1: buttons sink 2 pixels when pressed and pulse twice when they appear; the band's words fade in and never flick */
@@ -22,7 +23,7 @@ html, body { background: #8fc8f0; }
 #skyveil { position: fixed; inset: 0; background: #8fc8f0; z-index: 50; pointer-events: none; transition: opacity 0.4s ease; } #skyveil.gone { opacity: 0; }
 
 /* the inside of the cloud on the glide to the roof: white, soft at the edges, over the picture only */
-#cloudveil { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at 50% 45%, rgba(255,255,255,0.97) 0%, rgba(255,255,255,0.9) 55%, rgba(244,248,252,0.75) 100%); }
+#cloudveil { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at 50% 50%, rgba(255,255,255,0) 22%, rgba(255,255,255,0.45) 48%, rgba(255,255,255,0.95) 80%); }
 
 /* the counter of the one not followed in the race: a tag at the edge of the picture with a pointer towards it (director's decision 3) */
 .plate.edge { transform: translate(-50%, -50%); font-size: 17px; z-index: 3; }

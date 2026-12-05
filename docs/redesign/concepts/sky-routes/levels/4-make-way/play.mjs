@@ -52,7 +52,7 @@ if (args.includes('--feel')) {   // pictures for the checklist of LOOK-AND-FEEL-
   await p.waitForTimeout(6000); await at(p, '11-blue-light-on-the-roofs');
   await p.waitForFunction(() => window.sky.zipping >= 2 && window.sky.S.run.along > 45, null, { polling: 50 }); await at(p, '11b-zip-path-closing-behind');
   await p.waitForFunction(() => window.sky.diving, null, { polling: 50 }); await p.waitForTimeout(2600); await at(p, '11c-dive-to-the-green');
-  await p.waitForFunction(() => window.sky.feel.landAt !== undefined, null, { polling: 50 }); await p.evaluate(() => { window.sky.S.holdAt = window.sky.S.run.t; }); await at(p, '12-landing-dust-ring'); await p.evaluate(() => { window.sky.S.holdAt = null; window.sky.S.heldAt = null; });
+  await p.waitForFunction(() => window.sky.feel.landAt !== undefined, null, { polling: 50 }); await p.evaluate(() => { const f = window.sky.feel; f.fxHold = f.landAt + 0.5; window.sky.S.holdAt = window.sky.S.run.t; }); await p.waitForTimeout(2500); await at(p, '12-landing-dust-ring'); await p.evaluate(() => { window.sky.feel.fxHold = null; window.sky.S.holdAt = null; window.sky.S.heldAt = null; });
   await p.waitForFunction(() => window.sky.step === 'result', null, { polling: 50 }); await p.waitForTimeout(600); await at(p, '13-result-rows-arriving-and-cross-fade'); await p.waitForTimeout(1200); await at(p, '14-wave-of-light'); await p.waitForTimeout(6000); await at(p, '15-result-settled');
   console.log('feel moments', JSON.stringify(await feel(p))); await p.close();
   // 5. the result rows caught arriving one at a time, slowed twenty times

@@ -92,6 +92,15 @@ During this round the shared town's upgrade landed: its notes now describe `traf
 
 What was repaired for round 3: the level now uses the town's traffic (the district's own default; the brief does not need empty roads); everything the town draws is made ready once at the end of the rise to the sky screen, so that the first landing does not pause; and after a flight the result appears without a cross-fade of its own, because the camera's rise back from the green already joins the two steps smoothly and the cross-fade cost one more full picture. The play script now prints every wait.
 
+## The proud test, round 3
+
+1. Is the level long enough? Yes, as before.
+2. Does it need more activities or scenes? No, as before.
+3. Am I proud of my work? Not yet. The waits are repaired: the longest wait is now 3.3 seconds in the sample play and 3.7 seconds in the second play, and every result appears about 1.5 to 2 seconds after the landing. The sunset on the hospital roof (`pictures/feel/01-first-picture-fading-in.jpg`) and the lit dusk town from above, with its pools of lamplight and glowing craft (`pictures/feel/09b-zip-craft-curl-off-the-path.jpg`), are the most beautiful pictures the level has had. But the landing on the green is now too dark: the man waiting is a dark shape, and the blue light under the emergency drone floods the grass in a large blue disc (`pictures/feel/12-landing-dust-ring.jpg`).
+4. Am I impressed by the experience a child will have? Not yet, because the landing is the reward of every flight and it is hard to see.
+
+What was repaired for round 4: the blue light under the emergency drone is hidden while the camera is down on the green, and a warm porch lamp lights the green only while the camera is there.
+
 ## What is still weak
 
 - The town seen from straight above is small in the middle of the picture, and on the result screen it shrinks further, so the craft are tiny and the path's edges are the clearest thing. A child will see the idea, but not the detail of which craft moved aside.

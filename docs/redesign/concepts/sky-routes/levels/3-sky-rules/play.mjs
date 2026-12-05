@@ -68,10 +68,10 @@ else {
     await p.waitForTimeout(4000); const [x, y] = await spot(4, 7); await p.mouse.move(x, y, { steps: 4 }); await p.evaluate(() => window.sky.freezeOn('press', 450)); await p.mouse.down();
     await p.waitForFunction(() => window.sky.frozen); await shot('press-sparks-and-glass-rising', 0); await p.evaluate(() => window.sky.unfreeze()); await p.mouse.up();
     await shot('glass-risen', 3000); await heights(2); await shot('heights-shimmer', 600); await heights(1);
-    await playWaves([['close', 450], ['dance', 0], ['area', 300], ['landing', 250]]); await shot('result-rows-arriving', 350); await shot('result-rows-all-in', 1500);
+    await playWaves([['close', 1100], ['dance', 600], ['area', 700], ['landing', 800]]); await shot('result-rows-arriving', 350); await shot('result-rows-all-in', 1500);
     await press('Change my rules and test again'); await step('build'); await shot('camera-move-back-to-the-cards', 500);
     await paint([10, 3], [11, 3]); await paint([10, 7], [11, 7]); await dragGap(5); await heights(2); await shot('rules-of-the-third-test', 1500);
-    await p.evaluate(() => window.sky.freezeOn('lightwave', 1300)); await playWaves([['landing', 250]]); await p.waitForFunction(() => window.sky.frozen, null, { timeout: 600000 }); await shot('light-wave-from-the-sky-tower', 0); await p.evaluate(() => window.sky.unfreeze());
+    await p.evaluate(() => window.sky.freezeOn('lightwave', 1300)); await playWaves([['landing', 800]]); await p.waitForFunction(() => window.sky.frozen, null, { timeout: 600000 }); await shot('light-wave-from-the-sky-tower', 0); await p.evaluate(() => window.sky.unfreeze());
     await press('Keep these rules'); await step('end'); await shot('end-ribbons-hanging', 3000);
     console.log('moments', (await p.evaluate(() => window.sky.moments)).join(' '));
   } else if (vary) {   // the second check: other rules, played with the mouse, each compared with the kept rules of the sample path

@@ -184,7 +184,7 @@ const say = (n, on) => { speech[n].on = on; speech[n].hide = !on; speech[n].line
 function speechTick() { for (const p of Object.values(speech)) { const off = !p.on || (CLOSE.k > 0.2 && !p.up); p.hide = off; p.line.visible = !off && !p.up; } }
 // in the close view the speech sign stands over the head of the one who speaks, without its line; back in the table view it returns to the floor
 const headOf = (n) => (typeof SPEAK[n].head === 'function' ? SPEAK[n].head() : SPEAK[n].head);
-function bubble(n, up) { const p = speech[n], o = SPEAK[n]; p.up = up; if (up) { const h = headOf(n); p.pos.set(h[0], h[1] + 2.5, h[2]); } else p.pos.set(...o.at);
+function bubble(n, up) { const p = speech[n], o = SPEAK[n]; p.up = up; if (up) { const h = headOf(n); p.pos.set(h[0], h[1] + (n === 5 ? 7 : 2.5), h[2]); } else p.pos.set(...o.at);
   p.el.classList.toggle('up', up); p.el.classList.toggle(o.cls, !up); p.line.visible = !p.hide && !up; }
 // ---- the Depot, the eight sites with their rings and names, and the tray ----------------------------------------------------------------------
 const DEPOT_DOOR = [39, 0, -1.5];
@@ -467,10 +467,13 @@ function built(list) {
   const me = stage.run;
   // the dive (decision 5): the camera first rises 30 units while it moves across, high over every roof, and is over its last spot before it comes down;
   // only then does it drop almost straight down to the pad
+  // it starts once the new scene has drawn three frames, so that the first heavy frame of the full-size town does not swallow the start of the move
+  (async () => { for (let i = 0; i < 3; i++) await new Promise((r) => requestAnimationFrame(r)); if (me !== stage.run) return;
   tw(3.2, (k) => { const e = ease(k), part = (a, z) => Math.min(1, Math.max(0, (e - a) / (z - a))), eH = ease(part(0, 0.7)), eV = ease(part(0.5, 1)), mix = (p, q, w) => p.map((v, i) => v + (q[i] - v) * w);
     cv.eye = [EYE[0] + (to.eye[0] - EYE[0]) * eH, EYE[1] + (to.eye[1] - EYE[1]) * eV + 30 * Math.sin(Math.PI * Math.min(1, part(0, 0.5) * 0.5 + part(0.5, 1) * 0.5)) * (1 - eV), EYE[2] + (to.eye[2] - EYE[2]) * eH];
     cv.at = mix(AT, to.at, ease(part(0, 0.85))); cv.fov = 40 + (48 - 40) * e; cv.k = 1 - e; b.scene.fog.density = look.haze + (lk.haze - look.haze) * e;
-    // the table's rim falls away, the dark floor fades and the sky opens, the land beyond the town rises into place, and the clouds come back tb.board.position.y = -45 * part(0.12, 0.6) ** 2;
+    // the table's rim falls away, the dark floor fades and the sky opens, the land beyond the town rises into place, and the clouds come back
+    tb.board.position.y = -45 * part(0.12, 0.6) ** 2;
     const fo = 1 - part(0.1, 0.5); for (const fl of tb.floors) { fl.material.opacity = fo; fl.visible = fo > 0.01; }
     for (const m of tb.outer) { const r = part(0.3, 0.85); m.visible = r > 0; m.position.y = m.userData.y0 - 14 * (1 - ease(r)); }
     for (const c of tb.clouds) c.visible = e > 0.55; });
@@ -481,7 +484,7 @@ function built(list) {
     const from = [P0[0] - 7, P0[1], P0[2] + 4], dest = [P0[0] - 2.6, P0[1], P0[2] + 1.6];
     await tw(2, (k) => visitor.set(from[0] + (dest[0] - from[0]) * k, P0[1] + Math.abs(Math.sin(k * 14)) * 0.08, from[2] + (dest[2] - from[2]) * k, Math.atan2(dest[0] - from[0], dest[2] - from[2]))); if (me !== stage.run) return;
     parcel.removeFromParent(); visitor.setArms(['fwd', 'fwd']); parcelBox(visitor.group, 0, 0.95, 0.75, 1); await wait(0.6); if (me !== stage.run) return;
-    visitor.set(dest[0], P0[1], dest[2], 0.5); visitor.wave(4); })();
+    visitor.set(dest[0], P0[1], dest[2], 0.5); visitor.wave(4); })(); })();
 }
 
 // ---- the tick, the start, and the address for checking --------------------------------------------------------------------------------------------
@@ -489,10 +492,10 @@ function built(list) {
 const floorSigns = () => [...document.querySelectorAll('.plate.depot, .plate.speech')];
 function keepIn() { const vw = view.clientWidth, vh = view.clientHeight;
   // a group's sign that would run under the band in a close view waits out of sight until the camera is back
-  const only = CLOSE.k > 0.2 && S.sending ? Mo.SITES[S.sending.site].serves : null;
+  const only = CLOSE.k > 0.2 && S.sending ? Mo.SITES[S.sending.site].serves : null; const pills = [...document.querySelectorAll('.top > *')].map((q) => q.getBoundingClientRect());   // a sign that would sit under a pill at the top waits out of sight
   for (const [id, g] of Object.entries(groups)) { const el = g.sign.el; el.style.marginLeft = ''; if (only && !(id in only)) { el.style.visibility = 'hidden'; continue; }
     el.style.marginTop = ''; { const r0 = el.getBoundingClientRect(); for (const sp of Object.values(speech)) { if (sp.hide || !sp.up) continue; const q = sp.el.getBoundingClientRect(); if (q.width && r0.left < q.right && r0.right > q.left && r0.top < q.bottom && r0.bottom > q.top) el.style.marginTop = `${Math.round(q.bottom - r0.top + 6)}px`; } } const r = el.getBoundingClientRect(), v = view.getBoundingClientRect(), dx = Math.max(0, v.left + 8 - r.left) + Math.min(0, v.right - 8 - r.right);
-    el.style.marginLeft = dx ? `${Math.round(dx)}px` : ''; el.style.visibility = r.bottom > v.bottom - 4 || r.top < v.top ? 'hidden' : ''; } for (const el of floorSigns()) { if (el.style.display === 'none') continue; const left = parseFloat(el.style.left) || 0, w = el.offsetWidth, toLeft = el.classList.contains('to-left'), mid = el.classList.contains('up');
+    el.style.marginLeft = dx ? `${Math.round(dx)}px` : ''; el.style.visibility = r.bottom > v.bottom - 4 || r.top < v.top || pills.some((q) => r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top) ? 'hidden' : ''; } for (const el of floorSigns()) { if (el.style.display === 'none') continue; const left = parseFloat(el.style.left) || 0, w = el.offsetWidth, toLeft = el.classList.contains('to-left'), mid = el.classList.contains('up');
   const a = mid ? left - w / 2 : toLeft ? left - w : left, shift = Math.min(0, vw - 10 - (a + w)) + Math.max(0, 10 - a); el.style.marginLeft = `${Math.round(shift)}px`; } }
 s.tick = (t) => { S.tt = t; leanTick(now()); speechTick(); depotSign.hide = CLOSE.k > 0.2; depotLine.visible = !depotSign.hide; keepIn(); runFx(); padsTick(now()); town.tick(t); for (const g of Object.values(groups)) for (const f of g.figs) f.tick(t); for (const d of flying) d.tick(t); rings(t); };
 // decision 6: Florence's new words fade in over her old ones, so that her box is never empty; the old words stay on top while they fade out

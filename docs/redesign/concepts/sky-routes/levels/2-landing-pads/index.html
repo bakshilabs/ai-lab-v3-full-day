@@ -34,7 +34,7 @@
   .app.lpres .say { grid-column: 1; grid-row: 1; max-width: none; padding: 5px 14px 6px; font-size: 16px; line-height: 1.25; border-radius: 16px 16px 16px 6px; }
   .app.lpres .say p + p { margin-top: 2px; }
   .app.lpres .tray, .lpbox { display: contents; }
-  .rows { grid-column: 1; grid-row: 2; display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; min-width: 0; align-items: stretch; }
+  .rows { grid-column: 1; grid-row: 2; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, 1.25fr); gap: 8px; min-width: 0; align-items: stretch; }
   .side { grid-column: 2; grid-row: 1 / span 2; display: grid; gap: 6px; min-width: 0; }
   .rrow { display: grid; grid-template-columns: minmax(0, 1fr) 28px; grid-template-areas: "b b" "rb mark"; gap: 3px 6px; align-items: end; padding: 4px 8px 6px 10px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 12px; }
   .rrow > b { grid-area: b; font: 800 16px/1.1 var(--ui-display); }
@@ -57,7 +57,9 @@
   .pager { flex: none; display: flex; flex-direction: column; } .pager[hidden] { display: none; } .pg { margin: 0 0 4px; height: 30px; background: var(--ui-paper); } .pg:disabled { border-style: dashed; box-shadow: none; color: var(--ui-ink-soft); cursor: default; }
   .tried .shown { margin: 0; font: 700 15px/1.25 var(--ui-body); }
   .view.grab canvas { cursor: grab; } .view.grabbing canvas { cursor: grabbing; } .view.point canvas { cursor: pointer; }
-  @media (max-width: 1100px) { .plate.depot { width: 230px; font-size: 15px; } .app.lpres .right { grid-template-columns: minmax(0, 1fr) 236px; } .side .btn { font-size: 17px; padding: 6px 8px; } .rows { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr) minmax(0, 1fr); gap: 6px; } }
+  @media (max-width: 1100px) { .plate.depot { width: 230px; font-size: 15px; } .app.lpres .right { grid-template-columns: minmax(0, 1fr) 236px; } .side .btn { font-size: 17px; padding: 6px 8px; } .rows { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: 6px; }
+    /* a narrow window: Florence a little smaller on the result screen, so the cards are wider and the band lower (decision 4) */
+    .app.lpres .flo { width: 64px; height: 84px; } .app.lpres .band { grid-template-columns: 64px minmax(0, 1fr); } .app.lpres .right { grid-template-columns: minmax(0, 1fr) 220px; } }
   /* Part B of the look and feel: the page behind everything is sky blue, and the level fades in from it once its first picture is drawn */
   html, body { background: #8fc8f0; }
   #skyfade { position: fixed; inset: 0; z-index: 50; background: #8fc8f0; pointer-events: none; transition: opacity .4s ease; } #skyfade.gone { opacity: 0; }

@@ -123,9 +123,9 @@ async function arrive(direct) {
   else { roof.ready = true;     // the drones can be clicked as the glide begins (director's decision 1)
     roof.off.visible = true; hop(roof.square);
     // the cloud stands across the middle of the glide's arc, so that the camera passes through it for a moment (director's decision 5)
-    const mid = fc.base.eye.map((v, i) => (v + ROOF.eye[i]) / 2), w = wisp(sky, mid[0] + 132, mid[1] + 16, mid[2] + 84);
+    const mid = fc.base.eye.map((v, i) => (v + ROOF.eye[i]) / 2), w = wisp(sky, mid[0] + 132, mid[1] + 16, mid[2] + 84, [ROOF.eye[0] - fc.base.eye[0], ROOF.eye[2] - fc.base.eye[2]]);
     const veil = document.getElementById('cloudveil'), wc = toWorld(mid[0] + 132, mid[1] + 16, mid[2] + 84);
-    const fog = () => { const e = fc.base.eye, d = Math.hypot(e[0] - wc[0], e[1] - wc[1], e[2] - wc[2]); const o = Math.min(0.8, Math.max(0, 1 - d / 11) * 1.7); if (veil) veil.style.opacity = String(o); for (const n of roof.names) n.hide = o > 0.15; };
+    const fog = () => { const e = fc.base.eye, d = Math.hypot(e[0] - wc[0], e[1] - wc[1], e[2] - wc[2]); const o = Math.min(0.9, Math.max(0, 1 - d / 14) * 1.6); if (veil) veil.style.opacity = String(o); for (const n of roof.names) n.hide = o > 0.15; };
     extra.push(fog); await fc.glideTo(ROOF, 2.5, 16); extra.splice(extra.indexOf(fog), 1); if (veil) veil.style.opacity = '0'; w.removeFromParent(); }
   roof.ready = true; window.sky.ready = true;
 }
@@ -263,7 +263,7 @@ const now = () => performance.now() / 1000 * SPEED;       // the animation clock
 async function cameraWork() { if (rc.busy) return; rc.busy = true; rc.ready = false; rc.blockT0 = now();
   while (rc.queue.length) { const q = rc.queue.shift(); startFollow(q.what); await q.arrived; await wait(HOLD);
     if (rc.queue.length) continue;
-    if (rc.done.van && rc.done.drone) { waited(now() - rc.blockT0); rc.blockT0 = now(); rc.follow = null; fc.gliding = false; await fc.glideTo(HILL, BACK); break; }   // the end words and Play again are already there
+    if (rc.done.van && rc.done.drone) { waited(now() - rc.blockT0); rc.blockT0 = now(); rc.follow = null; fc.gliding = false; rc.plates.gran.pos.set(...toWorld(GRAN[0] - 0.7, GRAN[1] + 5.2, GRAN[2] + 1.3)); rc.plates.gran.el.className = 'plate speech side right'; await fc.glideTo(HILL, BACK); break; }   // seen from the north-west, her sign moves to her other side so that it no longer covers the landed drone   // the end words and Play again are already there
     if (rc.sent.van && rc.sent.drone) continue;
     rc.follow = null; fc.gliding = false; await fc.glideTo(WIDE, BACK); }
   if (!(rc.done.van && rc.done.drone)) { rc.follow = null; fc.gliding = false; rc.ready = true; window.sky.ready = true; }
