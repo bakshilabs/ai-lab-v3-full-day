@@ -100,8 +100,8 @@ function mixCam(c) {
 s.camera = (c) => { tableView(c); moveCam(c); mixCam(c); };
 // the close view of a pad: it looks at the pad, its neighbours and what happens there, from 55 units away and 33 degrees up, so that the figures stand
 // more than 60 pixels tall in a window 1280 by 720; for the aeroplane and the herons it stands back a little and looks higher, so that they and the pad are both in the picture
-const CLOSEAT = { 1: { at: [-62, 7, -31], d: 50, yaw: -0.9 }, 2: { at: [-31, 5, 16], d: 44, up: 0.4 }, 3: { at: [-59, 2, 29], d: 50 }, 4: { at: [48, 9, 18], d: 60, up: 0.42, yaw: 0.1 },
-  5: { at: [38, 9, -37], d: 50, up: 0.48, yaw: 0.7 }, 6: { at: [36, 3, -44], d: 50, yaw: 0.4 }, 7: { at: [41, 5, 15], d: 54 }, 8: { at: [50, 3, 28], d: 52 } };
+const CLOSEAT = { 1: { at: [-62, 6, -30], d: 48, up: 0.7, yaw: -0.8 }, 2: { at: [-31, 5, 16], d: 44, up: 0.4 }, 3: { at: [-59, 2, 29], d: 50 }, 4: { at: [48, 9, 18], d: 60, up: 0.42, yaw: 0.1 },
+  5: { at: [40, 6, -36], d: 46, up: 0.5, yaw: 1.4 }, 6: { at: [37, 3, -42], d: 48, up: 0.45, yaw: 2.85 }, 7: { at: [41, 5, 15], d: 54 }, 8: { at: [50, 3, 28], d: 52 } };
 function closeView(n) { const o = CLOSEAT[n], up = o.up || 0.55, yaw = o.yaw ?? 0.12; CLOSE.at = [...o.at];
   CLOSE.eye = [o.at[0] + Math.sin(yaw) * Math.cos(up) * o.d, o.at[1] + Math.sin(up) * o.d, o.at[2] + Math.cos(yaw) * Math.cos(up) * o.d]; CLOSE.fov = 40; }
 // small effects that run by themselves for a fixed time and then go: sparks, rings of dust, the wave of light
@@ -179,7 +179,9 @@ const SPEAK = {
 };
 const speech = {};
 for (const n of [2, 8, 4, 5]) { const o = SPEAK[n], head = typeof o.head === 'function' ? o.head() : o.head, p = plate(s, Mo.SPEECH[n].text, o.at, `speech ${o.cls}`); p.hide = true; p.line = leader(head, o.at); p.line.visible = false; speech[n] = p; }
-const say = (n, on) => { speech[n].hide = !on; speech[n].line.visible = on && !speech[n].up; };
+const say = (n, on) => { speech[n].on = on; speech[n].hide = !on; speech[n].line.visible = on && !speech[n].up; };
+// in a close view only the sign over the speaker's head shows; the others wait until the camera is back
+function speechTick() { for (const p of Object.values(speech)) { const off = !p.on || (CLOSE.k > 0.2 && !p.up); p.hide = off; p.line.visible = !off && !p.up; } }
 // in the close view the speech sign stands over the head of the one who speaks, without its line; back in the table view it returns to the floor
 const headOf = (n) => (typeof SPEAK[n].head === 'function' ? SPEAK[n].head() : SPEAK[n].head);
 function bubble(n, up) { const p = speech[n], o = SPEAK[n]; p.up = up; if (up) { const h = headOf(n); p.pos.set(h[0], h[1] + 2.5, h[2]); } else p.pos.set(...o.at);
@@ -486,9 +488,10 @@ function built(list) {
 const floorSigns = () => [...document.querySelectorAll('.plate.depot, .plate.speech')];
 function keepIn() { const vw = view.clientWidth, vh = view.clientHeight;
   // a group's sign that would run under the band in a close view waits out of sight until the camera is back
-  for (const g of Object.values(groups)) g.sign.el.style.visibility = (parseFloat(g.sign.el.style.top) || 0) > vh - 30 ? 'hidden' : ''; for (const el of floorSigns()) { if (el.style.display === 'none') continue; const left = parseFloat(el.style.left) || 0, w = el.offsetWidth, toLeft = el.classList.contains('to-left'), mid = el.classList.contains('up');
+  for (const g of Object.values(groups)) { const el = g.sign.el; el.style.marginLeft = ''; const r = el.getBoundingClientRect(), v = view.getBoundingClientRect(), dx = Math.max(0, v.left + 8 - r.left) + Math.min(0, v.right - 8 - r.right);
+    el.style.marginLeft = dx ? `${Math.round(dx)}px` : ''; el.style.visibility = r.bottom > v.bottom - 4 || r.top < v.top ? 'hidden' : ''; } for (const el of floorSigns()) { if (el.style.display === 'none') continue; const left = parseFloat(el.style.left) || 0, w = el.offsetWidth, toLeft = el.classList.contains('to-left'), mid = el.classList.contains('up');
   const a = mid ? left - w / 2 : toLeft ? left - w : left, shift = Math.min(0, vw - 10 - (a + w)) + Math.max(0, 10 - a); el.style.marginLeft = `${Math.round(shift)}px`; } }
-s.tick = (t) => { leanTick(now()); depotSign.hide = CLOSE.k > 0.2; depotLine.visible = !depotSign.hide; keepIn(); runFx(); padsTick(now()); town.tick(t); for (const g of Object.values(groups)) for (const f of g.figs) f.tick(t); for (const d of flying) d.tick(t); rings(t); };
+s.tick = (t) => { leanTick(now()); speechTick(); depotSign.hide = CLOSE.k > 0.2; depotLine.visible = !depotSign.hide; keepIn(); runFx(); padsTick(now()); town.tick(t); for (const g of Object.values(groups)) for (const f of g.figs) f.tick(t); for (const d of flying) d.tick(t); rings(t); };
 // decision 6: Florence's new words fade in over her old ones, so that her box is never empty; the old words stay on top while they fade out
 { const box = $('say'); new MutationObserver((recs) => { const gone = recs.flatMap((r) => [...r.removedNodes]).filter((q) => q.nodeType === 1 && !q.classList.contains('ghost')); if (!gone.length) return;
     const now2 = [...box.children].filter((q) => !q.classList.contains('ghost')); if (gone.map((q) => q.textContent).join('|') === now2.map((q) => q.textContent).join('|')) { now2.forEach((q) => q.classList.add('same')); return; }

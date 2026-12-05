@@ -30,9 +30,9 @@ export function makeCamera(s) {
 // the thing swells to 1.15 of its size and settles in 0.18 seconds
 export function swell(obj) { const s0 = obj.scale.x; return tw(0.18, (k) => { obj.scale.setScalar(s0 * (1 + 0.15 * Math.sin(k * Math.PI))); if (k >= 1) obj.scale.setScalar(s0); }); }
 // a ring of eight small sparks of the fleet's colour opens from a place and fades in 0.4 seconds
-export function sparks(parent, x, y, z, hex, r = 2.6) { const g = group(parent, x, y, z), list = [];
-  for (let k = 0; k < 8; k++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.32, 0.32), glow(hex, 1.8, 0.99)); g.add(m); list.push([m, (k / 8) * Math.PI * 2]); }
-  return tw(0.4, (k) => { const e = 1 - (1 - k) * (1 - k); for (const [m, a] of list) { m.position.set(Math.cos(a) * r * e, 0.6 * Math.sin(k * Math.PI), Math.sin(a) * r * e); m.material.opacity = 1 - k; m.scale.setScalar(1 - 0.5 * k); }
+export function sparks(parent, x, y, z, hex, r = 2.6, size = 0.32, dur = 0.4, n = 8) { const g = group(parent, x, y, z), list = [];
+  for (let k = 0; k < n; k++) { const m = new THREE.Mesh(new THREE.BoxGeometry(size, size, size), glow(hex, 1.8, 0.99)); g.add(m); list.push([m, (k / n) * Math.PI * 2]); }
+  return tw(dur, (k) => { const e = 1 - (1 - k) * (1 - k); for (const [m, a] of list) { m.position.set(Math.cos(a) * r * e, 0.6 * Math.sin(k * Math.PI), Math.sin(a) * r * e); m.material.opacity = 1 - k; m.scale.setScalar(1 - 0.5 * k); }
     if (k >= 1) { g.removeFromParent(); for (const [m] of list) { m.geometry.dispose(); m.material.dispose(); } } }); }
 // a ring of dust that opens on the ground where something lands
 export function dust(parent, x, y, z, r = 3) { const m = new THREE.Mesh(new THREE.RingGeometry(0.7, 1, 40), new THREE.MeshBasicMaterial({ color: '#efe6d2', transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide }));

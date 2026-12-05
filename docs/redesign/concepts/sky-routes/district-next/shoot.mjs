@@ -1,13 +1,13 @@
 // Saves the look-sample pictures of the shared town in pictures/, 1280 by 720, each under about 250 KB.
-// Run it with Node from this folder:  node shoot.mjs                 saves all eleven, one after another
+// Run it with Node from this folder:  node shoot.mjs                 saves all thirteen, one after another
 //                                     node shoot.mjs high-12         saves only the pictures that are named
 //                                     node shoot.mjs --stats high-12 also prints the draw calls, the triangles and the time between pictures
 //                                     node shoot.mjs --late 2 lake-9  waits 2 seconds more before the picture (and saves lake-9-late.jpg as well)
-// The names are street-9, hilltop-9, high-12, slant-15, down-1730, night-20, craft, lake-9, south-road-9, tower-dusk and hilltop-19.
+// The names are street-9, hilltop-9, high-12, slant-15, down-1730, night-20, craft, lake-9, south-road-9, tower-dusk, hilltop-19, above-1730 and above-20.
 // It serves docs/redesign on the port in PORT (default 8820) and uses the pre-installed Playwright Chromium, which draws in software.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..');
-const NAMES = ['street-9', 'hilltop-9', 'high-12', 'slant-15', 'down-1730', 'night-20', 'craft', 'lake-9', 'south-road-9', 'tower-dusk', 'hilltop-19'];
+const NAMES = ['street-9', 'hilltop-9', 'high-12', 'slant-15', 'down-1730', 'night-20', 'craft', 'lake-9', 'south-road-9', 'tower-dusk', 'hilltop-19', 'above-1730', 'above-20'];
 const PORT = +process.env.PORT || 8820, folder = path.relative(root, here).split(path.sep).join('/');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);

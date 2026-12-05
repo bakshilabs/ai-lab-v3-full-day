@@ -35,7 +35,10 @@ applyLook(s, look, { centre: [-3, -3], half: 110 });
 const town = buildDistrict(s.g, { hour: 8, minute: 0, night: look.night, pads: S.pads, colour: rec.colour });
 const CEN = [-3, 6, -3];
 const thetaOf = (cm) => (cm <= 720 ? (cm - 480) / 240 * Math.PI / 2 : cm <= 960 ? Math.PI / 2 + (cm - 720) / 240 * Math.PI / 2 : Math.PI + (cm - 960) / 180 * Math.PI / 2);
-let theta = 0; const setTheta = (th) => { theta = th; s.eye = [CEN[0] + 150 * Math.sin(th), 95, CEN[2] + 150 * Math.cos(th)]; };
+// the brief puts the eye 150 out and 95 up; it is brought in to 104 out and 66 up (the same angle), so that the town fills the width of the picture (QUESTIONS.md 36)
+const CAM_R = 104, CAM_H = 66;
+const atOf = (th) => [CEN[0] - 14 * Math.sin(th), CEN[1], CEN[2] - 14 * Math.cos(th)];   // it looks 14 units past the centre, so that the far side of the town and its pins stay inside the picture
+let theta = 0; const setTheta = (th) => { theta = th; s.eye = [CEN[0] + CAM_R * Math.sin(th), CAM_H, CEN[2] + CAM_R * Math.cos(th)]; s.at = atOf(th); };
 Object.assign(s, { at: CEN, fov: 40, still: true }); setTheta(0);
 
 // the child's no-fly zones, as faint red glass
@@ -295,19 +298,23 @@ function openDay() { FEEL.rows = false; FEEL.waved = false; S.step = 'day'; S.se
   showCounts(false); app.classList.add('day'); renderDay(); }
 function renderDay(line = null) { const d = dayNow(), good = KINDS.every((k) => Mo.MARKS[k](d[k]) === 'g');
   const say = line ? [line] : [good ? 'Thirty craft flew all day. Nobody steered them, and nothing went wrong, because your rules covered everything the day brought.' : 'That was the day. Each pin shows where a rule was missing, too loose or too strict. You can change your rules and run any part again.'];
-  const box = document.createElement('div'); box.className = 'dayb';
-  box.innerHTML = `<div class="dcounts">${KINDS.map((k) => { const m = Mo.MARKS[k](d[k]); return `<div class="dc">${ICON[k]}<span>${esc(Mo.COUNT_SENTENCE[k](d[k]))}</span><i class="mark ${m}">${{ g: '✓', f: '–', p: '✕' }[m]}</i></div>`; }).join('')}</div>
-    ${PARTS.map((p) => `<div class="drow" data-part="${p}"><b>${{ morning: 'Mornings', afternoon: 'Afternoons', evening: 'Evenings' }[p]}</b><button class="pg" data-d="-1" hidden>Earlier</button><div class="rbs"></div><button class="pg" data-d="1" hidden>More</button><button class="btn again" data-again="${p}">Run the ${p} again</button></div>`).join('')}`;
+  for (const old of document.querySelectorAll('.dcounts, .daycard')) old.remove();
+  const dcs = document.createElement('div'); dcs.className = 'dcounts';
+  dcs.innerHTML = KINDS.map((k) => { const m = Mo.MARKS[k](d[k]); return `<div class="dc">${ICON[k]}<span>${esc(Mo.COUNT_SENTENCE[k](d[k]))}</span><i class="mark ${m}">${{ g: '✓', f: '–', p: '✕' }[m]}</i></div>`; }).join('');
+  $('say').before(dcs);
+  const box = document.createElement('div'); box.className = 'daycard';
+  box.innerHTML = PARTS.map((p) => `<div class="drow" data-part="${p}"><b>${{ morning: 'Mornings', afternoon: 'Afternoons', evening: 'Evenings' }[p]}</b><button class="pg" data-d="-1" hidden>Earlier</button><div class="rbs"></div><button class="pg" data-d="1" hidden>More</button><button class="btn again" data-again="${p}">Run the ${p} again</button></div>`).join('');
+  $('view').append(box);
   const row1 = document.createElement('div'); row1.className = 'brow'; row1.append(btn('Keep this day', 'sun', keepDay), btn('Run the whole day again', '', () => { S.flow = 'again'; app.classList.remove('day'); runPart('morning'); }), btn('My rules', '', openBoard));
-  ui({ step: 'The whole day', say, tray: [box, row1] });
+  ui({ step: 'The whole day', say, tray: [row1] });
   box.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const part = b.closest('.drow').dataset.part;
     if (b.dataset.again) { app.classList.remove('day'); runPart(part); return; }
     if (b.classList.contains('pg')) { S.page[part] = (S.page[part] ?? 0) + +b.dataset.d; fillRows(); return; }
     const i = +b.dataset.i; S.shown[part] = i; showPinsOf(part, i); renderDay(Mo.runLine(S.runs[part][i])); };
-  fillRows(); if (!line && !FEEL.rows) { FEEL.rows = true; rowsArrive(box); if (good && !FEEL.waved) { FEEL.waved = true; setTimeout(goodWave, 4 * 350 + 300); } } }
+  fillRows(); if (!line && !FEEL.rows) { FEEL.rows = true; rowsArrive(dcs); if (good && !FEEL.waved) { FEEL.waved = true; setTimeout(goodWave, 4 * 350 + 300); } } }
 // each row shows the runs of one part; when they do not all fit, Earlier and More turn to the other whole rows of buttons
 function fillRows() { for (const row of document.querySelectorAll('.drow')) { const part = row.dataset.part, list = S.runs[part], rbs = row.querySelector('.rbs'), [pe, pm] = row.querySelectorAll('.pg');
-  const room = row.clientWidth - row.querySelector('b').offsetWidth - row.querySelector('.again').offsetWidth - 3 * 8, all = Math.max(1, Math.floor((room + 8) / 92)), per = list.length <= all ? list.length : Math.max(1, Math.floor((room - 2 * 92 + 8) / 92));
+  const room = innerWidth < 1100 ? 280 : 380, all = Math.max(1, Math.floor((room + 8) / 92)), per = list.length <= all ? list.length : Math.max(1, Math.floor((room - 2 * 92 + 8) / 92));
   const pages = Math.ceil(list.length / per); if (S.page[part] == null) S.page[part] = pages - 1; S.page[part] = clamp(S.page[part], 0, pages - 1); const from = S.page[part] * per;
   rbs.innerHTML = list.slice(from, from + per).map((r) => `<button class="rb${r.i === list.length - 1 ? ' latest' : ''}${r.i === S.shown[part] ? ' on' : ''}" data-i="${r.i}" aria-pressed="${r.i === S.shown[part]}">${Mo.ordinal(r.i)}</button>`).join('');
   pe.hidden = pm.hidden = pages <= 1; pe.disabled = S.page[part] === 0; pm.disabled = S.page[part] === pages - 1; } }
@@ -353,7 +360,8 @@ function keepDay() { counts.moveOn++; let o = {}; try { const t = localStorage.g
   ui({ step: 'Your sky', say: ['You are not flying any of them. You wrote the rules, you watched, and you added a rule when one was missing. That is your job, and the autopilot cannot do it.'], tray: [last] });
   S.part = 'end'; S.run = null; for (const c of C) { c.cr.group.scale.setScalar(1); c.shadow.visible = false; } smooth(1.5);
   const l = districtLook({ time: 19, view: 'street' }); lookT = 19; applyLook(s, l, { centre: [-3, -3], half: 110 }); town.setNight(l.night); town.setClock(19, 0);
-  if (!family) family = familyGroup(group(s.g, -58.5, 9, -30.2), 2.1);
+  // the family stands 13 units in front of the camera, on the flat top of the hill, so that they are seen whole above the paper band
+  if (!family) family = familyGroup(group(s.g, -54.2, 9, -30.2), 2.1);
   glide({ eye: [-66, 12.5, -36], at: [12, 14, -18], fov: 50 }, 2.5); chime(); }
 function clickCraft(c) { pressed(c); const t = c.cr.tag(`${c.kind === 'taxi' ? 'Sky taxi' : 'Drone'} ${c.k}. The autopilot is flying it by your rules.`); setTimeout(() => { if (t && t.el.isConnected && t.el.textContent.startsWith(c.kind === 'taxi' ? 'Sky taxi' : 'Drone')) c.cr.tag(null); }, 3000); }
 
@@ -403,7 +411,7 @@ function lean(x, y, z) { FEEL.lean = { p: [x, y, z], t0: performance.now() }; }
 function leanK() { const L = FEEL.lean; if (!L) return 0; const t = (performance.now() - L.t0) / 1000 * SPEED; if (t >= 1.2) { FEEL.lean = null; return 0; } return t < 0.4 ? ease(t / 0.4) : 1 - ease((t - 0.4) / 0.8); }
 function camera(t) { if (S.step === 'end') return; const idle = !S.running && !S.boardOpen; FEEL.idle += ((idle ? 1 : 0) - FEEL.idle) * 0.05;
   const th = theta + FEEL.idle * (0.5 * Math.PI / 180) * Math.sin(t * Math.PI * 2 / 18);   // B1.2: half a degree over 9 seconds and back
-  let eye = [CEN[0] + 150 * Math.sin(th), 95, CEN[2] + 150 * Math.cos(th)], at = [...CEN]; const k = 0.06 * leanK();
+  let eye = [CEN[0] + CAM_R * Math.sin(th), CAM_H, CEN[2] + CAM_R * Math.cos(th)], at = atOf(th); const k = 0.06 * leanK();
   if (k > 0) { const P = FEEL.lean.p; eye = eye.map((v, i) => v + (P[i] - v) * k); at = at.map((v, i) => v + (P[i] - v) * k); }
   s.eye = eye; s.at = at; }
 // small things that open and fade: sparks (B2.1), the white ring of a close call (B3.1), dust rings of landings (B3.5) and the day's wave of light (B3.3)

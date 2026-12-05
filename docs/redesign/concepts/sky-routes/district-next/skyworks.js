@@ -55,8 +55,8 @@ export function buildSky(g) {
   const heap = (p, n, k) => { let x = 0; for (let i = 0; i < n; i++) { const w = (8 + r() * 12) * k, d = w * (0.55 + r() * 0.35), h = (3 + r() * 5) * k * (i === Math.floor(n / 2) ? 1.5 : 1);
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), MAT); m.position.set(x - n * 3.4 * k + r() * 2, h / 2 + (i % 3 === 0 ? 0 : r() * 1.2), (r() - 0.5) * 9 * k); m.castShadow = false; p.add(m); x += 6.8 * k; } };
   // the middle layer: ten heaped clouds of five to nine blocks, flat underneath, at 70 to 110, drifting east at 0.4 units a second, in lanes
-  // outside the plot as before (see QUESTIONS.md), so that the views from high up still see the town
-  const LANES = [-92, 118, -128, 150, -160, 96, -105, 132, -150, 170];
+  // outside the plot as before (see QUESTIONS.md); the southern lanes sit behind the high cameras (z about 120), so no cloud fills their foreground
+  const LANES = [-96, 196, -128, 214, -160, 186, -110, 226, -148, 205];
   const list = LANES.map((z, k) => { const p = new THREE.Group(); p.position.set(0, 70 + hash(k, 1) * 40, z + (hash(k, 2) - 0.5) * 20); sky.add(p); heap(p, 5 + Math.floor(hash(k, 4) * 5), 1 + hash(k, 6) * 0.4); bake(p, { name: 'cloud' });
     return { p, x0: -260 + k * 52 + hash(k, 8) * 30 }; });
   // the far layer: fourteen long flat clouds near the horizon, 500 to 700 out, hardly moving

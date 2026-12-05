@@ -73,7 +73,7 @@ const lookStreet = districtLook({ time: 17.5, view: 'street' }), lookHigh = dist
 const s = newScene(104, lookStreet); applyLook(s, lookStreet, { centre: [-3, -3] });
 const town = buildDistrict(s.g, { hour: 17, minute: 30, night: lookStreet.night, people: true, pads: rec.pads, colour: rec.colour, traffic: false });   // no cars on the roads: the sky screen looks straight down (QUESTIONS.md)
 town.setClock(17, 30);
-for (const cell of rec.rules.painted) noFly(s.g, cell, { faint: true });
+const NOFLY = rec.rules.painted.map((cell) => noFly(s.g, cell, { faint: true }));   // hidden during the dive, where their tall boxes would wash the green in red
 const ROOF = { eye: [-48, 18, -1], at: [-57, 16.2, -9], fov: 48 }, SKY = { eye: [-3, 330, 9.1], at: [-3, 0, 9], fov: 26 };
 // The director's decision 1: from straight above, the town spans the full width of the picture at every size, and the far land is cropped.
 // The picture shows 172 units across (the width of the plot), and never less than 64 units from top to bottom.
@@ -269,10 +269,10 @@ function stepRun(real) {
 const CLOSE = { eye: [44, 3.4, 36.5], at: [36.5, 3, 27.5], fov: 40 };
 function onArrived() { diveIn(); }   // the minutes stop here: the medicine is above the Old Town stop
 async function diveIn() { S.dive = true; S.diveLook = false; s.minAspect = 1.9;
-  tw(1, (k) => { const e = ease(k); EK.now = ESKY + (1.3 - ESKY) * e; E.group.scale.setScalar(EK.now); setSize(1 - 0.6 * e); if (k > 0.55 && !S.diveLook) { S.diveLook = true; ov.visible = false; applyLook(s, lookStreet, { centre: [36, 27] }); } });
+  tw(1, (k) => { const e = ease(k); EK.now = ESKY + (1.3 - ESKY) * e; E.group.scale.setScalar(EK.now); setSize(1 - 0.6 * e); if (k > 0.55 && !S.diveLook) { S.diveLook = true; ov.visible = false; for (const n of NOFLY) n.group.visible = false; applyLook(s, lookStreet, { centre: [36, 27] }); } });
   await glide(CLOSE, 1); }
 async function riseBack() { s.minAspect = 0.1; SKY.fov = skyFov();
-  tw(1, (k) => { const e = ease(k); EK.now = 1.3 + (ESKY - 1.3) * e; E.group.scale.setScalar(EK.now); setSize(0.4 + 0.6 * e); if (k > 0.45 && S.diveLook) { S.diveLook = false; ov.visible = true; applyLook(s, lookHigh, { centre: [-3, -3] }); } });
+  tw(1, (k) => { const e = ease(k); EK.now = 1.3 + (ESKY - 1.3) * e; E.group.scale.setScalar(EK.now); setSize(0.4 + 0.6 * e); if (k > 0.45 && S.diveLook) { S.diveLook = false; ov.visible = true; for (const n of NOFLY) n.group.visible = true; applyLook(s, lookHigh, { centre: [-3, -3] }); } });
   await glide(SKY, 1); S.dive = false; }
 function onTouchdown() { thud(true); landingFx(); busy(true); S.after = 0; for (const m of parcelParts) m.visible = false; man.box = B(man.inner, 0, 0.42, 0.55, 0.55, 0.85, 0.55, '#ffffff'); man.arms = ['up', 'fwd']; const box = man.box; buildMan(); man.inner.add(box); man.waving = 1; }
 
@@ -446,7 +446,7 @@ function closeCall(R) { const t = fnow(); if (t - FEEL.lastClose < 2) return; FE
   const c = R.craft[best], mx = (c.x + e[0]) / 2, mz = (c.z + e[1]) / 2; FEEL.lean = { p: [mx, 20, mz], t0: t }; FEEL.closeAt = t;
   try { whoosh(); } catch (er) { /* no sound */ } ringFx(ov, mx, 17.1, mz, 3, 16, '#ffffff', 0.8, { op: 0.95 }); E.wobble(); crafts[best].api.wobble(); }
 // B3.5: a landing: the rotors slow, a ring of dust opens on the green, and the thud (in onTouchdown)
-function landingFx() { const x = E.x, z = E.z, g = groundAt(x, z); FEEL.landAt = fnow(); ringFx(s.g, x, g + 0.15, z, 1, 5.5, '#d9c49a', 0.9, { op: 0.85 }); ringFx(ov, x, 16.95, z, 3, 15, '#f3e6c8', 0.9, { op: 0.8 }); addFx(1, (k) => { FEEL.eRate = 1 - 0.85 * k; }); }
+function landingFx() { const x = E.x, z = E.z, g = groundAt(x, z); FEEL.landAt = fnow(); ringFx(s.g, x, g + 0.15, z, 1, 6.5, '#b8975f', 1.6, { op: 0.95 }); ringFx(s.g, x, g + 0.2, z, 0.5, 4, '#e8d6ae', 1.2, { op: 0.9 }); ringFx(ov, x, 16.95, z, 3, 15, '#f3e6c8', 0.9, { op: 0.8 }); addFx(1, (k) => { FEEL.eRate = 1 - 0.85 * k; }); }
 // B3.3: a good result: a wave of warm light in the fleet's colour runs outward from the Sky Tower in 1.2 s, the people it passes wave, and the ding
 function goodWave() { FEEL.waveAt = fnow(); chime(); ringFx(ov, TOWER[0], 16.45, TOWER[1], 2, 150, new THREE.Color(COL).multiplyScalar(1.4), 1.2, { op: 0.75, add: true, order: 3 });
   const ppl = Object.values(town.people).flat(); for (const p of ppl) { const d = Math.hypot(p.group ? p.group.position.x - TOWER[0] : 0, p.group ? p.group.position.z - TOWER[1] : 0); setTimeout(() => { try { p.wave(2); } catch (er) { /* no wave */ } }, d / 150 * 1200 / SPEED); }

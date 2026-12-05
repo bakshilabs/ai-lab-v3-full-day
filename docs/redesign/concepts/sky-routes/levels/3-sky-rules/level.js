@@ -65,8 +65,14 @@ const look = districtLook({ time: 15, view: 'high' });
 const s = newScene(104, look);
 applyLook(s, look, { centre: [0, -6] });
 const town = buildDistrict(s.g, { hour: 15, minute: 0, night: look.night, pads: PADS, colour: COLOUR, people: true });
-const EYE = [-110, 62, 96], AT = [0, 8, -6];
+// the brief's line of sight, from the south-west, low and slanted. While the child paints, the camera stands far enough back for every square to be in the picture;
+// while the child watches a test and judges its result, it comes in along the same line so that the town fills the width (coordinator, 5 Dec 2026)
+const FAR = { eye: [-98, 50, 96], at: [-2, 5, 2] }, NEAR = { eye: [-84, 48, 72], at: [6, 9, -14] };
+const EYE = [...FAR.eye], AT = [...FAR.at];
 Object.assign(s, { eye: [...EYE], at: [...AT], fov: 40, still: true, minAspect: 1.6 });
+const NEARC = { from: 0, to: 0, t0: 0, k: 0 };
+const nearTowards = (to) => { if (to === NEARC.to) return; NEARC.from = NEARC.k; NEARC.to = to; NEARC.t0 = performance.now(); };
+const tickNear = (now) => { const k = Math.min(1, (now - NEARC.t0) / 1000 * SPEED / 1.8); NEARC.k = NEARC.from + (NEARC.to - NEARC.from) * ease(k); for (let n = 0; n < 3; n++) { EYE[n] = FAR.eye[n] + (NEAR.eye[n] - FAR.eye[n]) * NEARC.k; AT[n] = FAR.at[n] + (NEAR.at[n] - FAR.at[n]) * NEARC.k; } };
 // the camera moves slowly on a circle about the point it looks at, 7 degrees towards the south, while a wave is in the air
 let swing = 0, ending = false;
 // Part B1: the swing eases in and out over 2.5 seconds; an idle camera drifts half a degree over 9 seconds and back (not while the child paints or drags);
@@ -121,7 +127,7 @@ function pictureSign(svg, x, z) {
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, toneMapped: false })); sp.scale.set(10, 10, 1); sp.position.set(x, 34 + 5, z); s.g.add(sp);
   const post = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 34, 8), new THREE.MeshLambertMaterial({ color: '#f4f1e6' })); post.position.set(x, 17, z); post.castShadow = true; s.g.add(post);
   return sp; }
-const SIGN_AT = { school: [-38, 10], lake: [35, -37], planes: [57, 21] } /* inside each area, where the signs cover no other sign (QUESTIONS.md) */, SIGN_PIC = { school: SVG.bell, lake: SVG.heron, planes: SVG.plane };
+const SIGN_AT = { school: [-38, 10], lake: [47, -30], planes: [57, 21] } /* inside each area, where the signs cover no other sign (QUESTIONS.md) */, SIGN_PIC = { school: SVG.bell, lake: SVG.heron, planes: SVG.plane };
 const padIn = (name) => PADS.some((n) => SITES[n - 1] && AREAS[name].some((c) => c[0] === SITES[n - 1].cell[0] && c[1] === SITES[n - 1].cell[1]));
 for (const name of Object.keys(AREAS)) { const [x, z] = SIGN_AT[name]; pictureSign(SIGN_PIC[name], x, z); const p = plate(s, '', [x, 33.4, z], 'area'); /* it hangs from just beneath the picture sign */ p.el.innerHTML = `${esc(W.names[name])}${padIn(name) ? `<em>${esc(W.padHere)}</em>` : ''}`; }
 
@@ -195,7 +201,7 @@ function zonesCard() {
   card.querySelector('.zrow').append(btn('Rub out all', '', () => { if (!S.painted.size) return; for (const k of [...S.painted.keys()]) paintCell(...k.split(',').map(Number), false); C.decisions++; chimeDown(); refreshCount(); })); return card; }
 let taxiBusy = 0;
 function stepBuild(first = false) {
-  fadePlates(); S.step = 'build'; document.body.className = 'build'; ending = false; demoVisible(true); showGap(S.gap); showSheets(S.heights); clearSigns(); clearFlights(); clearPins();
+  fadePlates(); S.step = 'build'; document.body.className = 'build'; ending = false; nearTowards(0); demoVisible(true); showGap(S.gap); showSheets(S.heights); clearSigns(); clearFlights(); clearPins();
   const rules = document.createElement('div'); rules.className = 'rules'; rules.append(zonesCard(), gapCard(), heightsCard(), btn('Send one sky taxi with no rules', 'solo', sendOneTaxi), btn('Send the first 3 flights', 'sun', () => startTest()));
   // the yellow button closes the row of cards, so that Florence's words can use the whole width above them
   const main = document.createElement('div'); main.className = 'main'; main.append(rules);
@@ -275,7 +281,7 @@ function sendWave(w) {
   for (const e of Object.values(R.firsts).filter((q) => q.wave === w)) ev(e.t, () => { areaHappens(e.area, S.rate); says([W.over[e.area](e.craft === 'taxi' ? 'A sky taxi' : 'A drone')]); });
   // the aeroplane is coming in to land as the flight arrives in its way
   const pe = R.firsts.planes && R.firsts.planes.wave === w ? R.firsts.planes : null; if (pe) T.plane = { start: start + pe.t, on: true };
-  T.events.sort((a, b) => a.t - b.t); swingTowards(7); testBand(); }
+  T.events.sort((a, b) => a.t - b.t); swingTowards(7); nearTowards(1); testBand(); }
 function planeAt(tTo) { const x = 30 - 17 * tTo; let y = 22, z = 15, pitch = 0; if (x > 18) { const f = (x - 18) / 44; y = 22 * (1 - f); z = 15 - 3 * f * f; pitch = 0.06; } return { x, y, z, pitch }; }
 
 // ---- the clock of the test, every picture ------------------------------------------------------------------------------------------------------
@@ -426,7 +432,7 @@ function humNear(q, p) { if (!q.hum) q.hum = hum(q.f.craft); const d = Math.hypo
 let lastNow = performance.now();
 s.tick = (t) => { const now = performance.now(), dt = Math.min(0.5, (now - lastNow) / 1000); lastNow = now; town.tick(t); demo.a.tick(t); demo.b.tick(t); if (oneTaxi) oneTaxi.tick(t); for (const q of flights) q.c.tick(t); for (const q of endFleet) q.c.tick(t);
   if (!drag && !document.querySelector('.slider.drag')) CAM.driftT += dt * SPEED;
-  if (!ending) { const k = Math.min(1, (now - CAM.t0) / 1000 * SPEED / 2.5); swing = CAM.from + (CAM.to - CAM.from) * ease(k); placeCamera(now); }
+  if (!ending) { tickNear(now); const k = Math.min(1, (now - CAM.t0) / 1000 * SPEED / 2.5); swing = CAM.from + (CAM.to - CAM.from) * ease(k); placeCamera(now); }
   tickFx(now);
   tickTest(now); tickEnd(now); };
 // the place of a cell on the screen, for the play script; and the numbers of the result on show
@@ -444,6 +450,6 @@ if (AT_STEP === 'result' || AT_STEP === 'end') {
   const parse = (q) => { const [paint, gap, heights] = q.split(':'); return { painted: parseCells(paint), gap: [1, 5, 20].includes(+gap) ? +gap : 1, heights: +heights === 2 ? 2 : 1 }; };
   const list = (QS.get('tried') || '').split(';').filter(Boolean).map(parse); list.push({ painted: parseCells(QS.get('paint')), gap: [1, 5, 20].includes(+QS.get('gap')) ? +QS.get('gap') : 1, heights: +QS.get('heights') === 2 ? 2 : 1 });
   for (const rules of list) { const painted = rules.painted.filter((c) => SKY.has(key(...c)) && !LOCKED.has(key(...c))); S.tests.push({ rules: { ...rules, painted }, R: runTest({ ...rules, painted }, PADS) }); }
-  S.shown = S.tests.length - 1; showTest(S.tests[S.shown]); stepResult(); if (AT_STEP === 'end') keepRules();
+  Object.assign(NEARC, { from: 1, to: 1, k: 1 }); S.shown = S.tests.length - 1; showTest(S.tests[S.shown]); stepResult(); if (AT_STEP === 'end') keepRules();
 } else stepBuild(true);
 C.firstAction = +((performance.now() - T0) / 1000).toFixed(2);

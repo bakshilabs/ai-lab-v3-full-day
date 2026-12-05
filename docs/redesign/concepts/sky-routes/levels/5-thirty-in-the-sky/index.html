@@ -66,31 +66,29 @@
   .boarding .say { display: none; }
   .boarding .band { min-height: 0; padding-top: 6px; padding-bottom: 6px; grid-template-columns: 56px minmax(0, 1fr); } .boarding .flo { width: 56px; height: 73px; }
 
-  /* the day board in the band: the four counts with their pictures, sentences and marks, then the rows of runs */
-  .app.day .say { flex: 0 1 330px; }
-  .app.day .tray { flex: 1 1 520px; justify-content: flex-start; }
-  .dayb { flex: 1 1 100%; display: flex; flex-direction: column; gap: 6px; }
-  .dcounts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-  .dc { display: flex; align-items: center; gap: 6px; padding: 3px 6px; background: #fff; border: 2px solid var(--ui-ink); border-radius: 10px; font: 600 15px/1.2 var(--ui-body); }
+  /* the day board: the four counts with their pictures, sentences and marks take the place of the live counts in the band, so the band keeps its height
+     and the picture is never made smaller; the rows of runs are a compact card on the picture, at its top left */
+  .dcounts { flex: 1 1 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .app:not(.day) .dcounts, .app:not(.day) .daycard { display: none; }
+  .dc { display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 3px 8px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ui-ink); font: 700 15px/1.2 var(--ui-body); }
   .dc span { flex: 1 1 auto; }
-  .dc svg { width: 24px; height: 24px; }
-  .dc .mark { flex: none; width: 24px; height: 24px; font-size: 15px; }
+  .dc svg { width: 26px; height: 26px; }
+  .dc .mark { flex: none; width: 26px; height: 26px; font-size: 16px; }
+  .daycard { position: absolute; left: 14px; top: 76px; z-index: 2; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; max-width: calc(100% - 28px);
+    background: var(--ui-paper, #fffaf0); border: 3px solid var(--ui-ink); border-radius: 16px; box-shadow: 0 5px 0 var(--ui-ink); }
   .drow { display: flex; align-items: center; gap: 8px; }
-  .drow > b { flex: none; width: 104px; font: 800 17px/1.1 var(--ui-display); }
-  .drow .rbs { flex: 1 1 auto; display: flex; gap: 8px; overflow: hidden; }
-  .dayb .rb { flex: none; min-width: 84px; min-height: 46px; padding: 3px 10px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ui-ink); font: 700 17px/1 var(--ui-body); cursor: pointer; }
-  .dayb .rb.latest { outline: 4px solid var(--ui-ink); outline-offset: 2px; }
-  .dayb .rb.on { background: var(--ui-sun); }
-  .dayb .pg { flex: none; min-width: 84px; min-height: 46px; padding: 3px 10px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ui-ink); font: 700 16px/1 var(--ui-body); cursor: pointer; }
-  .dayb .pg[hidden] { display: none; }
-  .dayb .pg:disabled { opacity: .45; cursor: default; }
-  .dayb .again { flex: none; min-height: 46px; padding: 4px 14px; font-size: 17px; box-shadow: 0 3px 0 var(--ui-ink); }
-  .brow { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 8px 10px; }
+  .drow > b { flex: none; width: 100px; font: 800 17px/1.1 var(--ui-display); }
+  .drow .rbs { flex: none; display: flex; gap: 8px; min-width: 84px; }
+  .drow .again { margin-left: auto; }
+  .daycard .rb, .daycard .pg { flex: none; min-width: 84px; min-height: 42px; padding: 3px 10px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ui-ink); font: 700 17px/1 var(--ui-body); cursor: pointer; }
+  .daycard .rb.latest { outline: 4px solid var(--ui-ink); outline-offset: 2px; }
+  .daycard .rb.on { background: var(--ui-sun); }
+  .daycard .pg[hidden] { display: none; }
+  .daycard .pg:disabled { opacity: .45; cursor: default; }
+  .daycard .again { flex: none; min-height: 42px; padding: 4px 14px; font-size: 17px; box-shadow: 0 3px 0 var(--ui-ink); }
+  .brow { display: flex; flex-wrap: wrap; gap: 8px 10px; }
   .brow .btn { font-size: 19px; min-height: 50px; padding: 6px 16px; }
-  .app.day .say { flex: 0 1 300px; font-size: 18px; }
-  .app.day .band { padding-top: 8px; padding-bottom: 8px; }
-  .dayb { gap: 5px; }
-  @media (max-width: 1100px) { .app.day .say { flex: 0 1 240px; font-size: 17px; } .dcounts { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  @media (max-width: 1100px) { .app.day .say { font-size: 17px; } }
 
   /* the feel (LOOK-AND-FEEL-UPGRADE.md, part B) */
   html, body { background: #8fc8f0; }                                                     /* B4.2: sky blue behind everything, never white */

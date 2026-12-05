@@ -82,7 +82,7 @@
   .plate.num { padding: 3px 8px 4px; font: 800 15px/1 var(--ui-display); border-width: 2px; box-shadow: 0 2px 0 var(--ui-shade); display: flex; align-items: center; gap: 5px; }
   .plate.num svg { width: 26px; height: 16px; }
   .plate.locked { white-space: normal; max-width: 240px; text-align: center; line-height: 1.15; }
-  .plate.speech { white-space: normal; width: max-content; max-width: 230px; font: 700 16px/1.2 var(--ui-body); padding: 6px 10px 7px; border-radius: 14px; }
+  .plate.speech { white-space: normal; width: max-content; min-width: 190px; max-width: 230px; font: 700 16px/1.2 var(--ui-body); padding: 6px 10px 7px; border-radius: 14px; }
   .plate.speech.right { transform: translate(0, -50%); } .plate.speech.left { transform: translate(-100%, -50%); }
   .plate.pin { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; pointer-events: auto; cursor: pointer; font: 900 24px/1 var(--ui-display); box-shadow: 0 3px 0 var(--ui-ink); }
   .plate.pin::after { content: ''; position: absolute; inset: -7px; border-radius: 50%; }
@@ -90,6 +90,15 @@
   .plate.pin.open { outline: 4px solid var(--ui-ink); outline-offset: 2px; }
   .plate.pinsay { white-space: normal; width: max-content; max-width: 300px; font: 700 16px/1.25 var(--ui-body); transform: translate(-50%, calc(-100% - 54px)); z-index: 3; }
   .plate.gapw { font-size: 15px; padding: 3px 8px 4px; border-width: 2px; transform: translate(-64%, -100%); }   /* a little to the left, clear of the aeroplanes' sign */
+  /* the result is one compact card no taller than a third of the window (coordinator, 5 Dec 2026): Florence's words and the rows on the left, the two buttons beside them */
+  body.result .band { padding-top: 5px; padding-bottom: 6px; }
+  body.result .right { grid-template-columns: minmax(0, 1fr) 232px; grid-template-areas: "say btns" "main btns"; gap: 5px 10px; align-items: start; }
+  body.result .btns { align-self: stretch; justify-content: center; } body.result .btns .btn { min-height: 52px; white-space: normal; line-height: 1.15; }
+  body.result .say { padding: 4px 12px 5px; font-size: 16px; }
+  body.result .resgrid { grid-template-columns: minmax(0, 2.3fr) minmax(200px, 1fr); gap: 8px; }
+  body.result .rows { gap: 2px; padding: 4px 8px; } body.result .rrow { font-size: 15px; line-height: 1.2; grid-template-columns: 104px minmax(0, 1fr) 28px; }
+  body.result .rrow + .rrow { padding-top: 2px; } body.result .rrow .pic span { min-height: 22px; } body.result .rrow .pic svg { width: 22px; height: 22px; }
+  body.result .rrow .pic .ic { width: 26px; height: 26px; } body.result .rrow .pic .ic svg.over { bottom: 17px; }
   /* ---- feel (LOOK-AND-FEEL-UPGRADE.md, Part B) ---- */
   html, body { background: #8fc8f0; }
   .say p { animation: sayin .4s ease-out both; } @keyframes sayin { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }

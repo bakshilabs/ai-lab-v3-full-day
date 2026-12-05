@@ -177,9 +177,15 @@ export function buildLand(g, { WIN, water, digitMat }) {
     for (let u = -290; u < 290;) { const w = 22 + r() * 18; cols.push([u, u + w]); u += w; } for (let v = -290; v < 290;) { const d = 20 + r() * 16; rows.push([v, v + d]); v += d; }
     for (const [u0, u1] of cols) for (const [v0, v1] of rows) { const parts = (v1 - v0 > 34 && r() < 0.5) ? [[v0, (v0 + v1) / 2], [(v0 + v1) / 2, v1]] : [[v0, v1]];
       for (const [a0, a1] of parts) { const uc = (u0 + u1) / 2, vc = (a0 + a1) / 2, x = CX + uc * c - vc * sn, z = CZ + uc * sn + vc * c, ang = Math.atan2(z - CZ, x - CX), sec = ((Math.floor((ang + Math.PI) / (Math.PI / 4)) % 8) + 8) % 8;
-        if (sec !== s || Math.hypot(x - CX, z - CZ) > 272) continue; const f = { x, z, w: u1 - u0 - 1.6, d: a1 - a0 - 1.6, t };
-        if (f.w < 16 || f.d < 16) continue; const pts = [[x, z], ...corners(f)]; if (!pts.every(([px, pz]) => clear(px, pz)) || pts.some(([px, pz]) => busy(px, pz, 2))) continue;
-        if (fields.some((o) => overlap(o, f))) continue; fields.push(f); } } }
+        if (sec !== s || Math.hypot(x - CX, z - CZ) > 272) continue;
+        // a patch that does not fit is tried again smaller (two thirds, then half, but never under 18 units with its gap), so that the quilt runs right up to the plot, the roads and the river
+        for (const k of [1, 0.66, 0.5]) { const f = { x, z, w: (u1 - u0) * k - 1.6, d: (a1 - a0) * k - 1.6, t };
+          if (f.w < 16.4 || f.d < 16.4) break; const pts = [[x, z], ...corners(f)]; if (!pts.every(([px, pz]) => clear(px, pz)) || pts.some(([px, pz]) => busy(px, pz, 2))) continue;
+          if (fields.some((o) => overlap(o, f))) continue; fields.push(f); break; } } } }
+  // then the gaps that the eight grids leave (by the roads, the river and where two grids meet) are filled with loose patches, up to about 220
+  for (let tries = 0; fields.length < 225 && tries < 6000; tries++) { const a = r() * Math.PI * 2, d = 60 + r() * 212, x = CX + Math.cos(a) * d, z = CZ + Math.sin(a) * d, sec = ((Math.floor((a + Math.PI) / (Math.PI / 4)) % 8) + 8) % 8;
+    const f = { x, z, w: 16.4 + r() * 22, d: 16.4 + r() * 20, t: ANG[sec] + (r() - 0.5) * 0.06 };
+    const pts = [[x, z], ...corners(f)]; if (!pts.every(([px, pz]) => clear(px, pz)) || pts.some(([px, pz]) => busy(px, pz, 2)) || fields.some((o) => overlap(o, f))) continue; fields.push(f); }
   for (const [k, f] of fields.entries()) { const p = sect(f.x, f.z), col = FC[Math.floor(hash(k * 1.3, 7) * 6)];
     vbox(p, f.x, f.z, f.w, f.d, -0.07, 0.06, col, { vc: 'ground', ry: -f.t, shadow: false });
     if (hash(k, 11) < 0.2) { const along = f.w > f.d, n = Math.floor((along ? f.d : f.w) / 2.4); for (let i = 0; i < n; i++) { const o = -((along ? f.d : f.w) / 2) + 1.2 + i * 2.4, c = Math.cos(f.t), s = Math.sin(f.t);

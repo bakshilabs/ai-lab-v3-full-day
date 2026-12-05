@@ -4,6 +4,7 @@
 //   node play.mjs --size 1024x768    or 1280x680: another size of window (pictures/play-<size>/)
 //   --speed 0.4 (the default) plays every animation at four tenths of its speed, so that a picture named "3 seconds" is not taken late on a machine that draws
 //   in software; the counts are kept in seconds at normal speed and do not change with it
+//   node play.mjs --order van        the sample path with the van sent first in the race instead of the drone (pictures/play-van-first/)
 //   node play.mjs --feel             pictures of the moments of Part B of LOOK-AND-FEEL-UPGRADE.md at a tenth of the speed, in pictures/feel/
 //   node play.mjs --at "name::at=race::5000" ...   single pictures (name :: the page's query :: how long to wait in ms), saved in pictures/check/
 // It serves docs/redesign on port 8821 with its own server and uses the pre-installed Playwright Chromium with software WebGL. It prints one line for each
@@ -14,8 +15,8 @@ const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const PORT = 8821;
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
 await new Promise((r) => srv.once('listening', r));
-const args = process.argv.slice(2), opt = (name, d) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : d; }, single = args.includes('--at'), feel = args.includes('--feel'), speed = +opt('--speed', 0.4), again = args.includes('--again'), size = opt('--size', '1280x720'), [W, H] = size.split('x').map(Number);
-const out = feel ? 'pictures/feel' : again ? 'pictures/play-again' : size === '1280x720' ? 'pictures/play' : `pictures/play-${size}`;
+const args = process.argv.slice(2), opt = (name, d) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : d; }, single = args.includes('--at'), feel = args.includes('--feel'), speed = +opt('--speed', 0.4), again = args.includes('--again'), order = opt('--order', 'drone'), size = opt('--size', '1280x720'), [W, H] = size.split('x').map(Number);
+const out = feel ? 'pictures/feel' : again ? 'pictures/play-again' : order === 'van' ? 'pictures/play-van-first' : size === '1280x720' ? 'pictures/play' : `pictures/play-${size}`;
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const URL = `http://localhost:${PORT}/concepts/sky-routes/levels/0-opening/index.html`; let errors = 0, n = 0; const problems = [];
 const open = async (query) => { const p = await browser.newPage({ viewport: { width: W, height: H } }); p.setDefaultTimeout(300000);
@@ -41,11 +42,17 @@ if (feel) {   // the moments of Part B, each held long enough to be pictured: th
   await shot('ribbon-round-the-tower', 9000);
   await p.click('button:text-is("This is our colour")', { force: true }); await shot('glide-to-high-view-half-way', 9000);
   await p.waitForFunction(() => window.sky.step === 'race' && window.sky.ready, null, { timeout: 400000 });
-  await clickAt('drone'); await shot('send-drone-swell-and-sparks', 300); await clickAt('van');
-  await shot('drone-shadow-racing-up-the-hill', 34000);
-  await p.waitForFunction(() => /Drone: 2/.test(document.body.innerText), null, { timeout: 400000 }); await shot('landing-dust-pennant-birds', 2500);
-  await shot('birds-going-up', 9000);
-  await p.waitForFunction(() => window.sky.step === 'end', null, { timeout: 600000 }); await shot('van-arrived', 3000);
+  const at = (fn) => p.waitForFunction(fn, null, { timeout: 600000 });
+  await shot('race-wide-view-both-ways', 300);
+  await clickAt('drone'); await shot('send-drone-swell-and-sparks', 1800);
+  await at(() => window.sky.race.kDrone > 0.3); await shot('following-the-drone-over-the-town', 0);
+  await at(() => window.sky.race.kDrone > 0.8); await shot('drone-shadow-climbing-the-hill', 0);
+  await at(() => window.sky.race.done.drone); await shot('landing-dust-pennant-wave', 2500);
+  await shot('birds-going-up', 6000);
+  await at(() => window.sky.ready); await shot('wide-again-the-van-to-send', 300);
+  await clickAt('van'); await shot('send-van-swell-and-sparks', 1800);
+  await at(() => window.sky.race.kVan > 0.45); await shot('following-the-van-the-drone-tag-at-the-edge', 0);
+  await p.waitForFunction(() => window.sky.step === 'end', null, { timeout: 600000 }); await shot('van-arrived-on-the-hill', 16000);
 }
 else if (single) { for (const a of args.slice(args.indexOf('--at') + 1).filter((q) => q.includes('::'))) { const [name, query, ms = 5000] = a.split('::'); const p = await open(query); await p.waitForTimeout(+ms); await save(p, 'pictures/check', name); await p.close(); } }
 else {
@@ -64,9 +71,13 @@ else {
     await clickAt(first); await shot(`chose-${first}`, 1500 / speed);
     await clickAt(second); await shot(`chose-${second}`, 1500 / speed);
     await press('This is our colour'); await until(() => window.sky.step === 'race' && window.sky.ready); await shot('race-before', 1200);
-    const t0 = Date.now(); await clickAt('drone'); await shot('race-3s', 3000 / speed - (Date.now() - t0));
-    await clickAt('van'); await shot('race-6s', 6000 / speed - (Date.now() - t0) + 1500);
-    await until(() => window.sky.step === 'end'); await shot('both-arrived', 1500);
+    // the race (director's decision 3): the one sent first is followed; the camera comes back to the wide view; the other is sent and followed
+    const [a, b] = order === 'van' ? ['van', 'drone'] : ['drone', 'van'], k = { van: 'kVan', drone: 'kDrone' };
+    await clickAt(a); await until((n) => window.sky.race[n] > 0.5, k[a]); await shot(`race-following-the-${a}`, 0);
+    await until((n) => window.sky.race.done[n], a); await shot(`race-${a}-arrived`, 500);
+    await until(() => window.sky.ready); await shot(`race-wide-again-the-${b}-to-send`, 300);
+    await clickAt(b); await until((n) => window.sky.race[n] > 0.5, k[b]); await shot(`race-following-the-${b}-with-the-${a}-tag-at-the-edge`, 0);
+    await until(() => window.sky.step === 'end'); await until(() => !window.sky.race.busy); await shot('both-arrived', 800);
   };
   await run('teal', 'orange');
   const report = async () => { const r = await p.evaluate(() => ({ counts: window.sky.counts, record: window.sky.record() })); console.log('moveOn', r.counts.moveOn, 'decisions', r.counts.decisions, 'longestWait', r.counts.longestWait, 'firstAction', r.counts.firstAction); console.log('record skyroutes.v1', r.record); return r; };

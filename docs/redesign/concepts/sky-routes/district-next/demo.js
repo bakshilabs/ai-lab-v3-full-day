@@ -16,6 +16,13 @@ const SHOTS = {
   'down-1730': { eye: [-3, 330, -2.9], at: [-3, 0, -3], fov: 26, time: 17.5, view: 'high' },
   'night-20': { eye: [0, 150, 118], at: [-3, 0, -3], fov: 40, time: 20, view: 'high' },
   'craft': { eye: [0, 1.6, 75], at: [0, 4.2, 96], fov: 45, time: 12, view: 'street', craft: true },
+  // the four new views of LOOK-AND-FEEL-UPGRADE.md A7, and two views from straight above at dusk and at night, wide enough to show the land on all four sides
+  'lake-9': { eye: [33, 2.4, -27], at: [48, 1.5, -33], fov: 45, time: 9, view: 'street' },
+  'south-road-9': { eye: [18, 20, 70], at: [40, 6, 160], fov: 50, time: 9, view: 'high' },
+  'tower-dusk': { eye: [40, 8, 20], at: [12, 24, -18], fov: 50, time: 17.5, view: 'street' },
+  'hilltop-19': { eye: [-66, 12.5, -36], at: [12, 14, -18], fov: 50, time: 19, view: 'street', family: true, thirty: true },
+  'above-1730': { eye: [-3, 420, -2.9], at: [-3, 0, -3], fov: 50, time: 17.5, view: 'high' },
+  'above-20': { eye: [-3, 420, -2.9], at: [-3, 0, -3], fov: 50, time: 20, view: 'high' },
 };
 const name = SHOTS[QS.get('shot')] ? QS.get('shot') : 'high-12', shot = SHOTS[name], high = shot.view === 'high';
 const look = districtLook({ time: shot.time, view: shot.view });
@@ -32,7 +39,12 @@ if (shot.noFly) for (const list of Object.values(AREAS)) for (const cell of list
 
 // eight drones and two taxis of the orange fleet flying slow circles; drawn 2.5 times their size in a view from high up
 const size = high ? 2.5 : 1, fleet = [];
-if (!shot.craft) {
+if (shot.thirty) {
+  // thirty craft of the four fleets on wide circles over the town, each with its trail (the last picture of Thirty in the Sky)
+  const COLS4 = ['orange', 'teal', 'pink', 'purple'];
+  for (let k = 0; k < 30; k++) { const cx = -40 + (k % 6) * 18 + Math.sin(k) * 4, cz = -34 + Math.floor(k / 6) * 13, c = k % 7 === 3 ? taxi(s.g, { colour: COLS4[k % 4] }) : drone(s.g, { colour: COLS4[k % 4] });
+    if (c.trail) c.trail(true, 16); fleet.push({ c, cx, cz, r: 5 + (k % 4) * 1.5, y: [18, 22, 26][k % 3], w: (k % 2 ? 1 : -1) * (0.18 + (k % 5) * 0.02), a: k * 1.3 }); }
+} else if (!shot.craft) {
   for (const [k, [cx, cz, r, y]] of [[-30, -8, 10, 18], [20, 12, 12, 22], [60, -14, 8, 26], [-52, 18, 10, 22], [-2, -44, 11, 18], [52, 26, 9, 22], [-12, 26, 12, 26], [36, -22, 8, 18]].entries()) fleet.push({ c: drone(s.g, { colour: 'orange', size }), cx, cz, r, y, w: 0.16 + (k % 3) * 0.03, a: k * 0.8 });
   for (const [k, [cx, cz, r, y]] of [[0, 4, 26, 22], [26, -2, 20, 26]].entries()) fleet.push({ c: taxi(s.g, { colour: 'orange', size }), cx, cz, r, y, w: -0.09, a: 1 + k * 2.5 });
 }

@@ -70,7 +70,7 @@ const town = buildDistrict(s.g, { hour: 10, minute: 0, night: LOOK.night, pads: 
 const setHaze = (d) => { if (s.scene.fog) s.scene.fog.density = d; };
 const LAUNCH = POINTS.launch, SITE1 = SITES[0].at, HOSP = POINTS.hospitalPad, ST = PLACES.skyTower;
 // the view over the town for the reports and the thirty: low and close enough that the town fills the width, at an angle that shows the buildings' sides
-const HIGH_VIEW = { eye: [-9, 84, 80], at: [-9, 0, -12], fov: 40 }, BRIEF_VIEW = { eye: [39, 7.2, 1.5], at: [39, 6, -9], fov: 50 };
+const HIGH_VIEW = { eye: [-9, 88, 76], at: [-9, 0, -17], fov: 40 }, BRIEF_VIEW = { eye: [39, 7.2, 1.5], at: [39, 6, -9], fov: 50 };
 
 // the towers that cannot be flown through: the Sky Tower (its shaft, and its control room from 29.6 up) and the three Glass Towers with their trims
 const TOWERS = [{ id: 'sky', sky: true, x: ST.x, z: ST.z, top: 36 },
@@ -138,7 +138,7 @@ const eyeFor = (a, u, d = 7) => { const h = camH + a; return [F.x - Math.sin(h) 
 function clearTo(e) { for (let i = 1; i <= 24; i++) { const t = i / 24; if (inTowerM(F.x + (e[0] - F.x) * t, F.y + (e[1] - F.y) * t, F.z + (e[2] - F.z) * t, 1.6)) return false; } return true; }
 const CANDS = [[0, 0], [0.45, 0], [-0.45, 0], [0, 5], [0.8, 3], [-0.8, 3], [0, 10], [1.2, 6], [-1.2, 6], [1.6, 9], [-1.6, 9], [0, 16]], CO = { a: 0, u: 0 };
 function followView(dt = 0) {
-  let best = null, bc = 1e9; for (const [a, u] of CANDS) { const cost = Math.abs(a) + u * 0.08 + 0.5 * Math.abs(a - CO.a) + 0.03 * Math.abs(u - CO.u); if (cost < bc && clearTo(eyeFor(a, u))) { best = [a, u]; bc = cost; } }
+  let best = null, bc = 1e9; for (const [a, u] of CANDS) { const cost = Math.abs(a) + u * 0.08 + 0.5 * Math.abs(a - CO.a) + 0.03 * Math.abs(u - CO.u); const e = eyeFor(a, u); if (cost < bc && clearTo(e) && !inTowerM(e[0], e[1], e[2], 4)) { best = [a, u]; bc = cost; } }
   if (!best) best = [CO.a, 16]; const kk = 1 - Math.exp(-dt / 0.28); CO.a += (best[0] - CO.a) * kk; CO.u += (best[1] - CO.u) * kk;
   let e = eyeFor(CO.a, CO.u); if (!clearTo(e)) { for (let i = 20; i >= 3; i--) { const d = 7 * i / 20, q = eyeFor(CO.a, CO.u * i / 20, d); if (clearTo(q)) { e = q; break; } } }
   return { eye: e, at: [F.x + Math.sin(camH) * 10, F.y, F.z + Math.cos(camH) * 10], fov: 60 }; }
@@ -209,7 +209,7 @@ function firstPicture() { requestAnimationFrame(() => requestAnimationFrame(() =
 new MutationObserver(() => { const el = $('step'); el.classList.remove('fadeIn'); void el.offsetWidth; el.classList.add('fadeIn'); }).observe($('step'), { childList: true, characterData: true, subtree: true });
 const hud = (id) => $(id), show = (el, on) => { el.style.display = on ? '' : 'none'; };
 const helps = [...document.querySelectorAll('#hud .help')];
-function hudOff() { for (const h of helps) show(h, false); for (const id of ['toBeam', 'warn', 'alt', 'speed', 'count', 'streaks', 'speedlines', 'repCard']) show(hud(id), false); hud('repCard').replaceChildren(); }
+function hudOff() { for (const h of helps) show(h, false); for (const id of ['toBeam', 'warn', 'alt', 'speed', 'count', 'streaks', 'speedlines', 'repCard']) show(hud(id), false); hud('repCard').replaceChildren(); clearMarks(); }
 hudOff();
 
 // ---- the pointer over the picture --------------------------------------------------------------------------------------------------------
@@ -236,13 +236,14 @@ function closeCall(id, at, other, toward) { const fl = F.flight; if (!fl || fl.c
   FEEL.slowUntil = performance.now() / 1000 + 0.8; lean(toward || (other ? [other.x, other.y, other.z] : at)); evt('close'); }
 // while the drone is near, the people it passes are drawn up to 1.5 times their size, with a small round mark above them: a waving hand when it
 // passes high, sound lines when it is low; both last 2.6 seconds and then the people ease back to their own size
-const MARKS = [], MARK_SVG = {
+var MARKS = [], MARK_SVG = {
   wave: `<svg viewBox="0 0 40 40"><path d="M14 30c-4-3-6-8-6-12m6-4 4 12m0-15 3 13m2-14 2 13m3-10 1 11c0 6-4 9-9 9" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><path d="M30 6c2 1 4 3 4 6M33 3c3 2 5 5 5 9" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/></svg>`,
   ears: `<svg viewBox="0 0 40 40"><path d="M10 15v10h6l8 6V9l-8 6z" fill="${INK}"/><path d="M28 14c2 2 2 10 0 12M32 10c4 4 4 16 0 20" fill="none" stroke="#e5484d" stroke-width="3" stroke-linecap="round"/></svg>` };
 function markPeople(k, kind, sec = 2.6) { const el = document.createElement('div'); el.className = `mark ${kind}`; el.innerHTML = MARK_SVG[kind]; hud('marks').append(el);
   const m = { k, el, until: simT + sec }; MARKS.push(m);
   for (const p of crowd[k]) { const g = p.group, b = g.userData.base ?? (g.userData.base = g.scale.x); sTw(0.3, (q) => g.scale.setScalar(b * (1 + 0.5 * ease(q)))); }
-  after(sec, () => { el.remove(); MARKS.splice(MARKS.indexOf(m), 1); for (const p of crowd[k]) { const g = p.group, b = g.userData.base; sTw(0.4, (q) => g.scale.setScalar(b * (1.5 - 0.5 * ease(q)))); } }); }
+  after(sec, () => { if (!MARKS.includes(m)) return; el.remove(); MARKS.splice(MARKS.indexOf(m), 1); for (const p of crowd[k]) { const g = p.group, b = g.userData.base; sTw(0.4, (q) => g.scale.setScalar(b * (1.5 - 0.5 * ease(q)))); } }); }
+function clearMarks() { if (!MARKS) return; for (const m of MARKS.splice(0)) m.el.remove(); for (const ps of Object.values(crowd)) for (const p of ps) if (p.group.userData.base) p.group.scale.setScalar(p.group.userData.base); }
 function marksFrame(w, h) { for (const m of MARKS) { const ps = crowd[m.k]; let x = 0, y = 0, z = 0; for (const p of ps) { x += p.group.position.x; y += p.group.position.y; z += p.group.position.z; }
   v3.set(x / ps.length, y / ps.length + 3.4, z / ps.length).project(cam); const on = v3.z < 1 && Math.abs(v3.x) < 1.05 && Math.abs(v3.y) < 1.05; m.el.style.display = on ? '' : 'none';
   if (on) { m.el.style.left = `${((v3.x + 1) / 2 * w).toFixed(0)}px`; m.el.style.top = `${((1 - v3.y) / 2 * h).toFixed(0)}px`; } } }

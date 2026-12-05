@@ -55,7 +55,7 @@ else {
     { const [x0, y0] = await spot('tray0'), [x1, y1] = await spot('site1'); await p.mouse.move(x0, y0); await p.mouse.down(); await save(p, out, `${String(++n).padStart(2, '0')}-press-swell-sparks`, true);
       await p.mouse.move(x0 + 4, y0 - 4, { steps: 2 }); await p.mouse.move(x1, y1, { steps: 12 }); for (let i = 0; i < 3; i++) { await p.waitForTimeout(220 / Math.min(1, speed)); const [x2, y2] = await spot('site1'); await p.mouse.move(x2, y2, { steps: 4 }); } await p.mouse.up(); }
     await shot('first-pad-lean-walk-draws', 900); console.log('   signs:', await signs()); await drag('tray1', 'site5', 'second-pad-held'); await drag('tray2', 'site8'); console.log('   signs:', await signs()); await shot('three-placed', 800);
-    await send('site1'); await shot('close-push-in-half-way', 400); await shot('close-landing-dust-lights', 1050); await shot('close-hill-homes-collect', 1500); await shot('sent-hill-top-back', 2600);
+    await send('site1'); await shot('close-push-in-half-way', 400); await shot('close-landing-dust-lights', 1050); await shot('close-hill-homes-collect', 250); await shot('sent-hill-top-back', 2600);
     await send('site5'); await shot('close-herons-fly-up', 2300); await shot('sent-lake-jetty-back', 3000); await send('site8'); await shot('close-old-town-ears', 2200); await shot('sent-old-town-lane', 6500);
     await step('result'); await save(p, out, `${String(++n).padStart(2, '0')}-rows-arriving`, true); await shot('result-first-try', 1500); await rows('first try');
     await press('Move the pads and try again'); await step('send');

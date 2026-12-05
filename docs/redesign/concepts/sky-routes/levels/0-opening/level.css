@@ -27,5 +27,5 @@ html, body { background: #8fc8f0; }
 /* the counter of the one not followed in the race: a tag at the edge of the picture with a pointer towards it (director's decision 3) */
 .plate.edge { transform: translate(-50%, -50%); font-size: 17px; z-index: 3; }
 .plate.edge .tip { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-origin: 0 0; }
-.plate.edge .tip::after { content: ''; position: absolute; left: 62px; top: -10px; border: 10px solid transparent; border-left: 14px solid var(--ui-ink, #1f2a44); border-right: 0; }
+.plate.edge .tip::after { content: ''; position: absolute; left: var(--r, 60px); top: -10px; border: 10px solid transparent; border-left: 14px solid var(--ui-ink, #1f2a44); border-right: 0; }
 @media (max-width: 900px), (max-height: 640px) { .plate.edge { font-size: 15px; } }
