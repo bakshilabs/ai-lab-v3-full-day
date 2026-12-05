@@ -159,8 +159,8 @@ function burst(at, { n = 8, hex = COL, size = 0.32, r0 = 0.6, r1 = 2.6, rise = 0
 const dustRing = (at) => burst(at, { n: 18, hex: '#d9c9a3', size: 0.38, r0: 0.9, r1: 3.8, rise: 0.35, sec: 0.8, flat: true });
 const sparks = (at, k = 1) => burst(at, { n: 8, hex: COL, size: 0.36 * k, r0: 0.8 * k, r1: 3.2 * k, rise: 0.4 * k, sec: 0.4 });
 // the white ring of a close call, kept on the level's own clock so that it slows with the slow motion and holds for a picture
-const RING = new THREE.RingGeometry(0.86, 1, 40);
-function closeRing(at) { const m = new THREE.Mesh(RING, fxMat('#ffffff', 0.9)); m.material.side = THREE.DoubleSide; m.material.color.multiplyScalar(2); m.rotation.x = -Math.PI / 2; m.position.set(...at); s.g.add(m);
+const CLOSE_RING = new THREE.RingGeometry(0.86, 1, 40);
+function closeRing(at) { const m = new THREE.Mesh(CLOSE_RING, fxMat('#ffffff', 0.9)); m.material.side = THREE.DoubleSide; m.material.color.multiplyScalar(2); m.rotation.x = -Math.PI / 2; m.position.set(...at); s.g.add(m);
   sTw(0.7, (k) => { const r = 1.4 + 4.6 * (1 - (1 - k) * (1 - k)); m.scale.set(r, r, r); m.material.opacity = 0.9 * (1 - k); if (k >= 1) { m.removeFromParent(); m.material.dispose(); } }); }
 function rimRun(at) { const g = new THREE.Group(); g.position.set(at[0], at[1] + 0.25, at[2]); s.g.add(g); const ms = [];
   for (let i = 0; i < 8; i++) { const m = new THREE.Mesh(DOT, fxMat('#ffffff', 0.25)); m.material.color.multiplyScalar(1.6); m.scale.setScalar(0.42); m.position.set(Math.cos(i / 8 * Math.PI * 2) * 3.2, 0, Math.sin(i / 8 * Math.PI * 2) * 3.2); g.add(m); ms.push(m); }

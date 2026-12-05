@@ -84,7 +84,7 @@
   .book .days { animation: fadein .4s ease-out both; animation-delay: 1.95s; }
   .book.closing { animation: closeBook .35s ease-in forwards; } @keyframes closeBook { to { opacity: 0; transform: translateX(-50%) translateY(14px) scale(.96); } }
   /* B4: the cards and boxes fade in */
-  .who .cards .wcard, .who .dbox { animation: fadein .4s ease-out both; }
+  .who .cards .wcard, .who .dbox { animation: fadein .4s ease-out backwards; }
   /* B2.3: a card being dragged lifts with a deep shadow, the boxes it can go in glow, and the one under it glows more */
   .wcard.drag { box-shadow: 0 0 0 5px var(--ui-sun), 0 7px 0 3px var(--ui-ink), 0 22px 26px 4px rgba(10, 14, 30, .45); transition: none; }
   .dbox.hot { box-shadow: 0 7px 0 var(--ui-ink), 0 0 26px 8px rgba(255, 223, 61, .75); } .dbox.near { box-shadow: 0 7px 0 var(--ui-ink), 0 0 34px 14px rgba(255, 236, 120, .95); outline-style: solid; }

@@ -49,14 +49,15 @@ if (args.includes('--at')) {
   fs.mkdirSync(path.join(here, 'pictures/check'), { recursive: true }); await p.screenshot({ path: path.join(here, 'pictures/check/frame-end.jpg'), type: 'jpeg', quality: 84, timeout: 180000 }); console.log('pictures/check/frame-end.jpg');
 } else if (args.includes('--feel')) {
   // one picture or more for each line of Part B's checklist; the pictures are taken as fast as the software renderer allows, so a moment can be late
-  const p = await open('record=sample'), now = (name) => save(p, 'pictures/feel', name), at = async (name, ms) => { await p.waitForTimeout(ms); await now(name); };
+  // the page's own animations (sparks, the book's cover and lines) are held at a chosen moment for the picture, then let go again, because the software renderer is too slow to catch them
+  const p = await open('record=sample'), now = (name) => save(p, 'pictures/feel', name), held = async (name, ms) => { await p.evaluate((m) => { for (const a of document.getAnimations()) { if (a.playState !== 'running' || a.effect.getComputedTiming().iterations === Infinity) continue; a.pause(); a.currentTime = Math.min(m, (a.effect.getComputedTiming().endTime || m)); } }, ms); await now(name); await p.evaluate(() => { for (const a of document.getAnimations()) if (a.playState === 'paused') a.play(); }); }, at = async (name, ms) => { await p.waitForTimeout(ms); await now(name); };
   await now('01-first-picture-from-sky-blue');
   await at('02-night', 3500); await at('03-night-later', 900); await at('04-night-later', 900);
   await p.hover('.ring[data-k="zone"]', { force: true }); await at('05-ring-hover', 300);
-  await ring(p, 'pad'); await now('06-ring-press-sparks'); await at('07-sign-open', 900);
+  await ring(p, 'pad'); await held('06-ring-press-sparks', 150); await at('07-sign-open', 900);
   await ring(p, 'flight'); await at('08-flight-sign', 900);
-  await press(p, 'Open my rule book'); await at('09-book-cover-opening', 200); await at('10-book-lines-writing', 500); await at('11-book-open', 2200);
-  await press(p, 'Next'); await now('12-book-closing'); await at('13-cards', 1600);
+  await press(p, 'Open my rule book'); await held('09-book-cover-opening', 330); await held('10-book-lines-writing', 1150); await at('11-book-open', 2600);
+  await press(p, 'Next'); await held('12-book-closing', 170); await at('13-cards', 1600);
   { const a = await p.locator('.wcard[data-card="1"]').boundingBox(), b = await p.locator('.dbox[data-box="people"]').boundingBox();
     await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await p.mouse.down(); await p.mouse.move(a.x + a.width / 2 + 10, a.y + a.height / 2 - 10, { steps: 2 }); await p.mouse.move(b.x + b.width / 2, b.y + b.height * 0.6, { steps: 8 });
     await now('14-drag-over-box'); await p.mouse.up(); await now('15-drop-dust'); await p.waitForTimeout(600); }
@@ -68,7 +69,7 @@ if (args.includes('--at')) {
   await press(p, 'Next'); await at('22-glide-half-way', 1100);
   await p.waitForFunction(() => document.querySelector('.ring[data-k="drone"]')); await at('23-hill', 1200);
   await p.hover('.ring[data-k="drone"]', { force: true }); await at('24-drone-hover', 500);
-  await ring(p, 'drone'); await now('25-drone-press-sparks'); await at('26-drone-going', 2500);
+  await ring(p, 'drone'); await held('25-drone-press-sparks', 150); await at('26-drone-going', 2500);
   await p.waitForFunction(() => window.sky.step === 'end', null, { timeout: 120000 }); await now('27-drone-is-a-star'); await at('28-farm-lights-answer', 2200);
   console.log('counts', JSON.stringify(await p.evaluate(() => window.sky.counts))); await p.close();
 } else if (args.includes('--compare')) {

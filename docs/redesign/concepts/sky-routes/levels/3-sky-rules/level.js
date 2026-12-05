@@ -355,7 +355,8 @@ s.tick = (t) => { const now = performance.now(), dt = Math.min(0.5, (now - lastN
   tickTest(now); tickEnd(now); };
 // the place of a cell on the screen, for the play script; and the numbers of the result on show
 const cellSpot = (i, j) => { const [x, z] = cellMiddle(i, j); return project(x, groundAt(x, z), z, canvas.getBoundingClientRect()); };
-Object.assign(window.sky, { cellSpot, hold: (k) => { T.holdK = k; T.heldAt = null; }, get heldAt() { return T.heldAt; },
+Object.defineProperty(window.sky, 'heldAt', { get: () => T.heldAt });   // a getter: Object.assign would copy only its first value
+Object.assign(window.sky, { cellSpot, hold: (k) => { T.holdK = k; T.heldAt = null; },
   test: () => { const t = S.tests[S.shown]; if (!t) return null; const r = t.R; return { rules: rulesRecord(t.rules), flown: r.flown, closeCalls: r.closeCalls.length, onTime: r.onTime, noWay: r.noWay, late: r.late, headOn: r.meetings.filter((m) => m.headOn).length, longestWave: +r.longestWave.toFixed(2), waves: r.waves.map((w) => +w.length.toFixed(2)), pins: r.pins.length, marks: rowsOf(r).map((q) => q.mark), florence: floSays(r, rowsOf(r)) }; },
   pins: () => pins.map((p) => ({ kind: p.kind, text: p.text })), tests: () => S.tests.length });
 

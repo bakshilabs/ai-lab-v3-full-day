@@ -216,7 +216,7 @@ const ICONS = {
 const dayBoard = (title, d) => { const lines = BK.dayLines(d), keys = ['close', 'finished', 'late', 'noisy']; return `<div class="day"><b>${esc(title)}</b><ul>${lines.map((l, i) => `<li>${ICONS[keys[i]]}<span>${esc(l)}</span></li>`).join('')}</ul></div>`; };
 
 // ---- B3.3: a wave of warm light in the fleet's colour that runs outward across the town from the Sky Tower in 1.2 seconds -----------------------
-const waveMesh = new THREE.Mesh(new THREE.RingGeometry(0.82, 1, 120), new THREE.MeshBasicMaterial({ color: new THREE.Color(COL).lerp(new THREE.Color('#ffd98a'), 0.45).multiplyScalar(1.8), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+const waveMesh = new THREE.Mesh(new THREE.RingGeometry(0.93, 1, 160), new THREE.MeshBasicMaterial({ color: new THREE.Color(COL).lerp(new THREE.Color('#fff1c4'), 0.7).multiplyScalar(1.6), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
 waveMesh.rotation.x = -Math.PI / 2; waveMesh.visible = false; s.g.add(waveMesh);
 function lightWave() { waveMesh.position.set(tow.x, 9.5, tow.z); waveMesh.visible = true; leanTo([tow.x, tow.y, tow.z]);
   tw(1.2, (k) => { waveMesh.scale.setScalar(3 + 140 * ease(k)); waveMesh.material.opacity = 0.9 * Math.min(1, k * 6) * (1 - k); if (k >= 1) waveMesh.visible = false; }); }
@@ -300,7 +300,7 @@ function stepWho() {
   cards.forEach((el, i) => {
     el.addEventListener('pointerdown', (ev) => {
       if (first[i]) return; ev.preventDefault(); const r = el.getBoundingClientRect(), dx = ev.clientX - r.left, dy = ev.clientY - r.top, x0 = ev.clientX, y0 = ev.clientY; let ghost = null, lx = ev.clientX, rot = 0;
-      const move = (m) => { if (!ghost && Math.hypot(m.clientX - x0, m.clientY - y0) > 6) { ghost = el.cloneNode(true); ghost.classList.add('drag'); ghost.style.animation = 'none'; ghost.style.width = `${r.width}px`; ghost.style.left = `${r.left}px`; ghost.style.top = `${r.top}px`; document.body.append(ghost); el.style.opacity = '0.35'; hotBoxes(true); dragging = true; }
+      const move = (m) => { if (!ghost && Math.hypot(m.clientX - x0, m.clientY - y0) > 6) { ghost = el.cloneNode(true); ghost.classList.add('drag'); ghost.style.animation = 'none'; ghost.style.width = `${r.width}px`; ghost.style.left = `${r.left}px`; ghost.style.top = `${r.top}px`; (el.closest('.ui') || document.body).append(ghost); el.style.opacity = '0.35'; hotBoxes(true); dragging = true; }
         if (ghost) { rot = rot * 0.75 + Math.max(-9, Math.min(9, (m.clientX - lx) * 0.8)) * 0.25; lx = m.clientX; ghost.style.left = `${m.clientX - dx}px`; ghost.style.top = `${m.clientY - dy}px`; ghost.style.transform = `rotate(${rot}deg) scale(1.04)`;
           const nb = boxNear(m.clientX, m.clientY); boxes.forEach((b) => b.classList.toggle('near', b === nb)); } };
       const up = (u) => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); dragging = false;

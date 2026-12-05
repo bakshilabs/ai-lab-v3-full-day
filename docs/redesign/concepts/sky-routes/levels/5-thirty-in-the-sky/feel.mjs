@@ -32,11 +32,11 @@ const GOOD = 'rush=groups&wind=slow&pad=next&sensor=land';
   else console.log('NO CRAFT on screen to press'); await p.close(); }
 
 { // B1.1: the camera's move back to the morning before a run again, caught part-way and at its end (the level at 0.15 of its speed)
-  const p = await open('speed=0.15&at=afternoon'); await p.evaluate(() => { window.sky.S.holdAt = 0.02; }); await shot(p, '05-camera-before-the-move');
+  const p = await open('speed=0.15&at=afternoon'); await shot(p, '05-camera-before-the-move');
   await press(p, 'Run the morning again'); await p.waitForTimeout(2500); await shot(p, '06-camera-move-part-way');
-  await p.waitForFunction(() => window.sky.S.heldAt === 0.02); await shot(p, '07-camera-move-ended');
+  await p.waitForFunction(() => !window.sky.S.camFrom); await shot(p, '07-camera-move-ended');
   // B3.1: a close call, and B3.5: a landing, in the same slow morning
-  await p.evaluate(() => { window.sky.S.holdAt = 1; }); await last(p, 'close'); await shot(p, '08-close-call-white-ring-and-lean');
+  await last(p, 'close'); await shot(p, '08-close-call-white-ring-and-lean');
   await last(p, 'landing'); await shot(p, '09-landing-dust-ring-and-pad-lights'); await p.close(); }
 
 { // B3.2: a place disturbed: the pad on the school roof (pads 2, 3, 6); the red edge slowed to 0.15

@@ -226,7 +226,8 @@ function advance(uNew, instant) { const run = S.run, u0 = S.u;
     if (run.part === 'morning') lean(39, 6, -13); if (run.part === 'afternoon' && bu === 5) { const p = padAt(run.closedIdx); lean(p[0], p[1], p[2]); } }
   if (!instant && run.part === 'afternoon' && u0 < 2.5 && uNew >= 2.5) windSound(false);
   for (const ev of run.events) { if (!instant && !ev.assigned && uNew >= ev.u - 2) assign(ev, Math.max(0, u0)); if (!ev.fired && uNew >= ev.u) fire(ev, run, instant); }
-  setTime(S.clock); if (!instant) setTheta(thetaOf(S.clock)); refreshCounts(); }
+  setTime(S.clock); if (!instant) setTheta(camBlend(thetaOf(S.clock))); refreshCounts(); }
+function camBlend(th) { const B = S.camFrom; if (!B) return th; const k = (performance.now() - B.t0) / 1000 * SPEED / 1.2; if (k >= 1) { S.camFrom = null; return th; } return B.a + (th - B.a) * ease(k); }
 
 // A part runs as a share k from 0 to 1. Only the recording script uses S.holdAt: the part stops there until the script lets it go on, so that a picture can be taken.
 async function runClock(sec, fn) { let from = 0; for (;;) { const to = Math.max(from, Math.min(1, S.holdAt ?? 1)); await tw(Math.max(0.05, sec * (to - from)), (k) => fn(from + (to - from) * k)); if (to >= 1) return;
@@ -238,9 +239,9 @@ async function runPart(part, { instant = false } = {}) {
   const run = { part, i, rules: snapRules(), events: Mo.partEvents(part, R, [cp[0], cp[2]]).map((e) => ({ ...e, u: (e.min - c0) / (c1 - c0) * 10 })), clock: c0, closedIdx, pins: [] };
   showPinsOf(part, -1); list.push(run); S.shown[part] = i; S.totalRuns++; behindN = 0;
   if (!instant) { S.step = `${part}-run`; ui({ step: 'Thirty in the Sky', say: repeat && !S.saidFaster ? ['This part goes by faster now.'] : [], tray: [] }); if (repeat) S.saidFaster = true; showCounts(true);
-    if (Math.abs(theta - thetaOf(c0)) > 0.01) { const a = theta, b = thetaOf(c0); await tw(1.2, (k) => setTheta(a + (b - a) * ease(k))); } }
+    S.camFrom = Math.abs(theta - thetaOf(c0)) > 0.01 ? { a: theta, t0: performance.now() } : null; }   // B1.1: the camera glides to the part's view over its first 1.2 seconds, so that no wait is added
   S.run = run; S.part = part; S.u = 0; S.clock = c0; S.dur = repeat ? 5 : 10; town.plane.park(); S.planeEv = null; town.herons.settle();
-  computeRoutes(); prepPart(run); smooth(instant ? 0.01 : 0.8); setTime(c0); if (instant) setTheta(thetaOf(c0)); else setTheta(thetaOf(c0));
+  computeRoutes(); prepPart(run); smooth(instant ? 0.01 : 0.8); setTime(c0); if (instant || !S.camFrom) setTheta(thetaOf(c0));
   S.running = true;
   if (instant) for (let k = 1; k <= 100; k++) advance(k / 10, true);
   else await runClock(S.dur, (k) => advance(k * 10, false));
