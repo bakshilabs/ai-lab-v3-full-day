@@ -36,6 +36,9 @@ for (const c of town.clouds.list) c.p.visible = false;
 // red glass, so in this night picture its colour is dimmed to match the night light; the rim on the ground is left as it is (QUESTIONS.md, 15)
 for (const cell of E.rules.painted) noFly(s.g, cell, { faint: true }).group.traverse((o) => { if (o.isMesh && o.material && o.material.map && o.material.transparent) o.material.color.setScalar(0.4); });
 
+// Since the town's upgrade the Sky Tower sends out a pale turning beam at night. Seen from this level's high camera it is a wide white wedge over the
+// middle of the town and hides craft and rings, so here it is kept at about a third of its strength (QUESTIONS.md, 28)
+town.group.traverse((o) => { if (o.isMesh && o.geometry && o.geometry.type === 'ConeGeometry' && o.material && o.material.blending === THREE.AdditiveBlending) o.material.opacity = 0.07; });
 // ---- B6 (1): more stars over the night town, and light on Heron Lake (the shared sky gives the moon) -----------------------------------------
 // The stars sit on a ball round the camera, so they are always far away; the same stars are seen from the Hill Top green.
 let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -331,6 +334,13 @@ async function stepJobs() {
   // over the family's pad washes the family out. Both are taken out of this picture only (QUESTIONS.md, 28)
   town.group.traverse((o) => { if (o.isMesh && o.material && o.material.blending === THREE.AdditiveBlending && o.geometry && (o.geometry.type === 'ConeGeometry' || (o.geometry.type === 'CylinderGeometry' && o.parent && Math.hypot(o.parent.position.x + 58, o.parent.position.z + 34) < 8))) o.userData.cut = true; });
   { const cut = []; town.group.traverse((o) => { if (o.userData.cut) cut.push(o); }); cut.forEach((o) => o.removeFromParent()); }
+  // The white flagpole of the Hill Top green stands three units in front of this camera and split the picture from top to bottom. It is merged
+  // into the town's baked blocks, so its corners are folded away in this picture only; its pennant is hidden with it (QUESTIONS.md, 28)
+  town.group.traverse((o) => { if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return; if (o.isInstancedMesh) return;
+    const pa = o.geometry.attributes.position, v = new THREE.Vector3(); let hit = false; o.updateMatrixWorld();
+    for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld); if (v.x > -51.85 && v.x < -51.35 && v.z > -38.85 && v.z < -38.35 && v.y > 8.95 && v.y < 17.35) { pa.setXYZ(i, pa.getX(i), -50, pa.getZ(i)); hit = true; } }
+    if (hit) { pa.needsUpdate = true; o.geometry.computeBoundingSphere(); } });
+  town.group.traverse((o) => { if (o.type === 'Group' && Math.abs(o.position.x + 51.6) < 0.05 && Math.abs(o.position.y - 16.4) < 0.05 && Math.abs(o.position.z + 38.6) < 0.05) o.visible = false; });
   if (town.hillTree) town.hillTree.visible = false;
   else for (const o of town.group.children) if (o.type === 'Group' && Math.hypot(o.position.x + 52.6, o.position.z + 37.4) < 0.5 && Math.abs(o.position.y - 9) < 0.5) o.visible = false;
   // the family on the Hill Top green, seen from behind, with the grandmother beside them, all looking south-west. The child stands at the place nearest
@@ -340,7 +350,7 @@ async function stepJobs() {
   // the drone of the child's colour with its box of seeds, on the grass in front of them and a little to the left as the camera sees it, so that nobody hides it
   const d = drone(s.g, { colour: E.colour, size: 1 }), D0 = [-59.5, 10.1, -29.5]; d.set(...D0, SW);
   // The family is seen from behind at night, so a warm lamp light from the camera's side falls on their backs and raised arms (QUESTIONS.md, 20)
-  const lamp = new THREE.PointLight('#ffd9a8', 70, 20, 2); lamp.position.set(-52.5, 14.5, -39.5); s.g.add(lamp);
+  const lamp = new THREE.PointLight('#ffd9a8', 70, 20, 2); lamp.position.set(-57, 14, -38); s.g.add(lamp);
   // B6 (3): the drone's light, which stays the same size on the page as the drone grows small, and becomes one more star
   const starG = new THREE.BufferGeometry(); starG.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3));
   const starM = new THREE.PointsMaterial({ color: new THREE.Color('#fff4dc').multiplyScalar(1.6), size: 6, sizeAttenuation: false, fog: false, transparent: true, opacity: 0, depthWrite: false }), star = new THREE.Points(starG, starM); star.frustumCulled = false; s.g.add(star);

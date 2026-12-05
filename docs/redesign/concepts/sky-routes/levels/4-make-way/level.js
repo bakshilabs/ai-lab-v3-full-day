@@ -54,9 +54,9 @@ const tryName = (path, n) => `${MD.PATH_NAME[path]}, ${minutesWords(n)}`;
 
 // ---- the state of the level, and what the play script reads -----------------------------------------------------------------------------
 const S = { step: '', path: 'none', runs: 0, run: null, tries: [], shown: -1, holdAt: null, heldAt: null, running: false, idleT: 0, busySince: null };
-const counts = { moveOn: 0, decisions: 0, longestWait: 0, firstAction: null };
+const counts = { moveOn: 0, decisions: 0, longestWait: 0, firstAction: null }, WAITS = [];   // WAITS: every wait, for the play script's log
 const sky = window.sky = {
-  get step() { return S.step; }, counts, S,
+  get step() { return S.step; }, counts, S, waits: WAITS,
   record: () => { try { return store ? store.getItem('skyroutes.v1') : null; } catch (e) { return null; } },
   run: () => (S.shown >= 0 && S.tries[S.shown] ? S.tries[S.shown].result : S.run ? S.run.result() : null),
   craftSpot: (name) => spotOf(name),
@@ -66,12 +66,12 @@ const sky = window.sky = {
   spotAt: (f, side) => { const p = MD.at(f, side); return project(p[0], 17.2, p[1], canvas.getBoundingClientRect()); },
 };
 // The longest stretch in which no control on the page can be used, in seconds at normal speed (DIRECTION.md section 8b)
-const busy = (on) => { const now = performance.now(); if (on) { if (S.busySince === null) S.busySince = now; return; } if (S.busySince !== null) { counts.longestWait = Math.max(counts.longestWait, +((now - S.busySince) / 1000 * SPEED).toFixed(1)); S.busySince = null; } };
+const busy = (on) => { const now = performance.now(); if (on) { if (S.busySince === null) S.busySince = now; return; } if (S.busySince !== null) { const w = +((now - S.busySince) / 1000 * SPEED).toFixed(1); counts.longestWait = Math.max(counts.longestWait, w); WAITS.push(`${S.step} ${w}`); S.busySince = null; } };
 
 // ---- the scene: the town at 17:30, dusk --------------------------------------------------------------------------------------------------
 const lookStreet = districtLook({ time: 17.5, view: 'street' }), lookHigh = districtLook({ time: 17.5, view: 'high' });
 const s = newScene(104, lookStreet); applyLook(s, lookStreet, { centre: [-3, -3] });
-const town = buildDistrict(s.g, { hour: 17, minute: 30, night: lookStreet.night, people: true, pads: rec.pads, colour: rec.colour, traffic: false });   // no cars on the roads: the sky screen looks straight down (QUESTIONS.md)
+const town = buildDistrict(s.g, { hour: 17, minute: 30, night: lookStreet.night, people: true, pads: rec.pads, colour: rec.colour });   // the district's buses, cars and cyclists drive as usual (QUESTIONS.md)
 town.setClock(17, 30);
 const NOFLY = rec.rules.painted.map((cell) => noFly(s.g, cell, { faint: true }));   // hidden during the dive, where their tall boxes would wash the green in red
 const ROOF = { eye: [-48, 18, -1], at: [-57, 16.2, -9], fov: 48 }, SKY = { eye: [-3, 330, 9.1], at: [-3, 0, 9], fov: 26 };
@@ -274,7 +274,7 @@ async function diveIn() { S.dive = true; S.diveLook = false; s.minAspect = 1.9;
 async function riseBack() { s.minAspect = 0.1; SKY.fov = skyFov();
   tw(1, (k) => { const e = ease(k); EK.now = 1.3 + (ESKY - 1.3) * e; E.group.scale.setScalar(EK.now); setSize(0.4 + 0.6 * e); if (k > 0.45 && S.diveLook) { S.diveLook = false; ov.visible = true; for (const n of NOFLY) n.group.visible = true; applyLook(s, lookHigh, { centre: [-3, -3] }); } });
   await glide(SKY, 1); S.dive = false; }
-function onTouchdown() { thud(true); landingFx(); busy(true); S.after = 0; for (const m of parcelParts) m.visible = false; man.box = B(man.inner, 0, 0.42, 0.55, 0.55, 0.85, 0.55, '#ffffff'); man.arms = ['up', 'fwd']; const box = man.box; buildMan(); man.inner.add(box); man.waving = 1; }
+function onTouchdown() { WAITS.push('(touchdown)'); thud(true); landingFx(); busy(true); S.after = 0; for (const m of parcelParts) m.visible = false; man.box = B(man.inner, 0, 0.42, 0.55, 0.55, 0.85, 0.55, '#ffffff'); man.arms = ['up', 'fwd']; const box = man.box; buildMan(); man.inner.add(box); man.waving = 1; }
 
 // Florence says what is happening, one sentence at a time (QUESTIONS.md says how the sentences take turns)
 function talk(R) {
@@ -302,6 +302,7 @@ async function rise() {
   tw(2.5, (k) => { const e = ease(k); setSize(0.4 + 0.6 * e); EK.now = 1.3 + (ESKY - 1.3) * e; E.group.scale.setScalar(EK.now); E.set(PAD[0], eY(PAD[1], EK.now), PAD[2], HEADING_E); if (s.scene.fog) s.scene.fog.density = me.fog0 + (me.fog1 - me.fog0) * e; if (k > 0.35) ov.visible = true; });
   SKY.fov = skyFov(); s.minAspect = 0.1; await glide(SKY, 2.5); S.rising = false;
   applyLook(s, lookHigh, { centre: [-3, -3] }); Eshadow.visible = true; for (const k of crafts) { k.shadow.visible = true; k.api.group.visible = true; }
+  try { renderer.compile(s.scene, cam); } catch (er) { /* the first dive may then pause while it is drawn for the first time */ }   // everything is made ready to draw now, not at the first landing
   stepPath(false);
 }
 function skyView() { SKY.fov = skyFov(); Object.assign(s, SKY, { still: true, minAspect: 0.1 }); applyLook(s, lookHigh, { centre: [-3, -3] }); ov.visible = true; ringE.visible = false; setSize(1); EK.now = ESKY; E.group.scale.setScalar(ESKY); Eshadow.visible = true; for (const k of crafts) { k.shadow.visible = true; k.api.group.visible = true; } }
@@ -356,9 +357,9 @@ const ICON_CLOCK = '<svg viewBox="0 0 38 32" aria-hidden="true"><rect x="2" y="4
 function countsBox() { const b = document.createElement('div'); b.className = 'counts'; b.innerHTML = `<div class="count">${ICON_HAND}<span id="cHand">${esc(fill(W.handCount, 0))}</span></div><div class="count">${ICON_CLOCK}<span id="cWait">${esc(fill(W.waitCount, 0))}</span></div>`; return b; }
 
 async function finishRun() {
-  const R = S.run; S.running = false; insetEl.hidden = true; humOff(); await riseBack(); man.waving = 0; const res0 = R.result(); if (markMed(res0.minutes) === 'g' && markAll(res0.delayed) === 'g') setTimeout(goodWave, 100); else chime();
+  const R = S.run, T0 = performance.now(), ms = () => Math.round(performance.now() - T0); S.running = false; insetEl.hidden = true; humOff(); await riseBack(); WAITS.push(`(rise back ${ms()} ms)`); man.waving = 0; const res0 = R.result(); if (markMed(res0.minutes) === 'g' && markAll(res0.delayed) === 'g') setTimeout(goodWave, 100); else chime();
   for (const k of crafts) k.sign.hide = true; ring7.visible = false; sign7.hide = true;
-  const t = { path: R.path, R, result: R.result(), snapshot: snap(R) }; S.tries.push(t); S.shown = S.tries.length - 1; showResult();
+  const t = { path: R.path, R, result: R.result(), snapshot: snap(R) }; S.tries.push(t); S.shown = S.tries.length - 1; showResult(); WAITS.push(`(result shown ${ms()} ms)`);
 }
 // what a flight left behind: where every craft and the emergency drone stood at the end, so that an earlier flight can be shown again without flying
 const snap = (R) => ({ craft: R.craft.map((c) => [c.x, c.y, c.z, c.heading, c.down && !c.clicked && R.path === 'whole']), e: [MD.B[0], eY(groundAt(MD.B[0], MD.B[1]), ESKY), MD.B[1]] });

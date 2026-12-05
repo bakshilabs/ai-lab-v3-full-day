@@ -89,7 +89,7 @@ const placeCamera = (now = performance.now()) => { const dx = EYE[0] - AT[0], dz
 const P = town.people;
 P.teacher.group.scale.setScalar(3); P.pilot.group.scale.setScalar(3);
 P.ranger.set(39, 0.5, -33, Math.PI / 2).point(51, -33); P.ranger.group.scale.setScalar(3);
-const SPEAK = { school: { at: [-26, 6, 23.5], side: 'right' }, lake: { at: [14, 0, -2], side: 'left' }, planes: { at: [66, 0, 27], side: 'right' } };   // below the hangar's "Always closed" sign, so it covers no sign
+const SPEAK = { school: { at: [-26, 6, 23.5], side: 'right' }, lake: { at: [36, 0, -30], side: 'left' }, planes: { at: [66, 0, 27], side: 'left' } };   // the speech signs open where they cover no other sign and stay inside the picture at 1024 wide (QUESTIONS.md)
 
 // ---- the cells: thin white lines on the ground, the always-closed glass, the outlines of the three areas ----------------------------------
 const key = (i, j) => `${i},${j}`, SKY = new Set(SKY_CELLS.map((c) => key(...c))), LOCKED = lockedCells(PADS);
@@ -116,7 +116,7 @@ function strips(segs, width, y0, op, colour = '#ffffff') {   // flat strips alon
 // the four cells that are always closed: grey-red glass, and one sign over each pair
 for (const [i, j] of CLOSED) { const [x, z] = cellMiddle(i, j), m = new THREE.Mesh(new THREE.BoxGeometry(12, 30, 12), new THREE.MeshBasicMaterial({ color: '#b8707a', transparent: true, opacity: 0.25, depthWrite: false, side: THREE.DoubleSide })); m.position.set(x, 15, z); m.renderOrder = 2; s.g.add(m); }
 // each sign is set where it covers no other sign from the build camera: the west one above the glass of (6, 4), the east one low on the glass of (13, 7)
-plate(s, W.closed, [-44, 40, -21], 'closed'); plate(s, W.closed, [73, 6, 15], 'closed');
+plate(s, W.closed, [24, 16, -21], 'closed'); plate(s, W.closed, [73, 6, 15], 'closed');
 
 // ---- the three areas: a picture sign on a thin post 34 units high, and a name sign beneath it -------------------------------------------------
 const loader = (svg, cb) => { const img = new Image(); img.onload = () => cb(img); img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" '))}`; };
@@ -275,7 +275,7 @@ function sendWave(w) {
   if (list.some((q) => !q.f.flew)) ev(0.3, () => says([W.noWay]));
   for (const m of R.meetings.filter((q) => q.wave === w && q.headOn && R.rules.heights === 1)) { ev(Math.max(0.2, m.t - 2), () => says([W.headOn(m.a, m.b)])); T.dances.push({ a: m.a, b: m.b, t: m.t, w }); ev(m.t, () => moment('dance')); }
   const slowOk = R.waves[w - 1].length + 1.2 * R.closeCalls.filter((q) => q.wave === w).length <= 12;   // Part B3.1: the slowing is left out if it would make the wave longer than 12 seconds
-  for (const m of R.closeCalls.filter((q) => q.wave === w)) ev(m.t, () => { if (slowOk) T.slowUntil = performance.now() + 800 / SPEED; leanTo(m.at); ring(m.at, { colour: '#ffffff', from: 1, to: 12, dur: 0.7, op: 0.95 }); sWhoosh(); moment('close'); for (const q of flights) if (q.f.n === m.a || q.f.n === m.b) q.c.wobble(); });
+  for (const m of R.closeCalls.filter((q) => q.wave === w)) ev(m.t, () => { if (slowOk) T.slowUntil = performance.now() + 800 / SPEED; leanTo(m.at); ring(m.at, { colour: '#ffffff', from: 1, to: 9, dur: 0.7, op: 0.95, face: true }); sWhoosh(); moment('close'); for (const q of flights) if (q.f.n === m.a || q.f.n === m.b) q.c.wobble(); });
   for (const pin of R.pins.filter((q) => q.wave === w)) ev(pin.t, () => addPin(pin));
   for (const q of list) for (const ins of q.f.ins || []) { const shift = (q.f.ins || []).filter((o) => o.tau < ins.tau).reduce((a, o) => a + o.dur, 0); ev(q.f.leave + ins.tau + shift, () => { if (!T.told.has(`wait${w}`)) { T.told.add(`wait${w}`); says([W.waiting]); } }); }
   for (const e of Object.values(R.firsts).filter((q) => q.wave === w)) ev(e.t, () => { areaHappens(e.area, S.rate); says([W.over[e.area](e.craft === 'taxi' ? 'A sky taxi' : 'A drone')]); });
@@ -390,9 +390,9 @@ function sparks(x, y, z) { const g = new THREE.Group(), mat = new THREE.MeshBasi
   const bits = Array.from({ length: 8 }, (_, n) => { const m = new THREE.Mesh(SPARK, mat); m.userData.a = n * Math.PI / 4; g.add(m); return m; });
   effect(0.4, (k) => { const r = 1.5 + 8 * ease(k); for (const m of bits) { m.position.set(Math.cos(m.userData.a) * r, 0.6 * Math.sin(k * Math.PI), Math.sin(m.userData.a) * r); m.scale.setScalar(1 - 0.6 * k); } mat.opacity = 1 - k; }, () => { g.removeFromParent(); mat.dispose(); }); }
 // a flat ring that opens and fades: a close call (white), the dust of a landing, the wave of light of a good result
-function ring(at, { colour = '#ffffff', from = 1, to = 8, dur = 0.6, op = 0.9 } = {}) { const mat = new THREE.MeshBasicMaterial({ color: colour, transparent: true, depthWrite: false, side: THREE.DoubleSide }), m = new THREE.Mesh(RING, mat);
-  m.rotation.x = -Math.PI / 2; m.position.set(at[0], at[1], at[2]); m.renderOrder = 6; s.g.add(m);
-  effect(dur, (k) => { m.scale.setScalar(from + (to - from) * ease(k)); mat.opacity = op * (1 - k); }, () => { m.removeFromParent(); mat.dispose(); }); return m; }
+function ring(at, { colour = '#ffffff', from = 1, to = 8, dur = 0.6, op = 0.9, face = false } = {}) { const mat = new THREE.MeshBasicMaterial({ color: colour, transparent: true, depthWrite: false, depthTest: !face, side: THREE.DoubleSide }), m = new THREE.Mesh(RING, mat);
+  m.rotation.x = -Math.PI / 2; m.position.set(at[0], at[1], at[2]); m.renderOrder = face ? 9 : 6; s.g.add(m);   // a ring that faces the camera is seen whole, even behind the red glass
+  effect(dur, (k) => { if (face) m.quaternion.copy(cam.quaternion); m.scale.setScalar(from + (to - from) * ease(k)); mat.opacity = op * (1 - k); }, () => { m.removeFromParent(); mat.dispose(); }); return m; }
 const dust = (p) => ring([p[0], groundAt(p[0], p[2]) + 0.3, p[2]], { colour: '#f1e7cf', from: 0.8, to: 6, dur: 0.5, op: 0.9 });
 // B2.5: painted glass rises with a rising chime, swells to 1.15 and settles, and a line of light runs up its edges; rubbing out sinks it
 const EDGE = new THREE.MeshBasicMaterial({ color: hot('#ffd9dc', 1.6), transparent: true, depthWrite: false });

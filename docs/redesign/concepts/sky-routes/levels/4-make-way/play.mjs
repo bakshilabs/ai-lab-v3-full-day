@@ -105,6 +105,6 @@ else {
   await press('Keep this path'); await step('end'); await shot('end', 2500);
   console.log(`   the whole play took ${Math.round((Date.now() - t00) / 1000)} s on this machine`);
   if (other) console.log(`   second check: the sample path's kept run took ${wide.minutes} minutes with ${wide.delayed} made to wait; the narrow run without Taxi 7 took ${other.minutes} minutes with ${other.delayed} made to wait: ${other.minutes !== wide.minutes || other.delayed !== wide.delayed ? 'DIFFERENT' : 'THE SAME'}`);
-  console.log('counts', JSON.stringify(await p.evaluate(() => window.sky.counts)));
+  console.log('counts', JSON.stringify(await p.evaluate(() => window.sky.counts))); console.log('   every wait:', (await p.evaluate(() => window.sky.waits)).join(', '));
   console.log('record skyroutes.v1:', await p.evaluate(() => window.sky.record())); const f = await fitCheck(p); console.log('   fit at the end', f.view, f.bad.length ? f.bad.join(' | ') : 'nothing cut or small'); await p.close(); }
 console.log(errors ? `${errors} page errors` : 'no page errors'); await browser.close(); srv.close(); process.exit(errors ? 1 : 0);

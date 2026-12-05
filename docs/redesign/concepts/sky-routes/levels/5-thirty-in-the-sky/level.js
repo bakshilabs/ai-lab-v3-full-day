@@ -9,7 +9,7 @@ import { buildDistrict, districtLook, applyLook } from '../../district/district.
 import { drone, emergencyDrone, taxi, noFly, crew, fleetColour } from '../../district/craft.js';
 import { findWay } from '../../district/routes.js';
 import { groundAt, SITES, POINTS } from '../../district/layout.js';
-import { alert as ping, whoosh, urgent, flap, thud, hum, wind as windSound } from '../../district/sky-sound.js';
+import { alert as ping, whoosh, urgent, flap, thud, hum, wind as windSound, ambience } from '../../district/sky-sound.js';
 import * as Mo from './model.js';
 
 setPlace({ number: 3, town: 'Sky Routes', level: 'Thirty in the Sky' });
@@ -66,24 +66,14 @@ function ends(c) { const k = c.k, [lx, lz] = LAUNCH[k % 6], L = [lx, 5, lz];
   return [slot('lakeside', -14), slot('oldTown', -14)]; }
 
 const FCOL = new THREE.Color(fleetColour(rec.colour));
-function makeTrail() { const N = 22, pos = new Float32Array(N * 6), col = new Float32Array(N * 8), idx = [];
-  for (let i = 0; i < N - 1; i++) { const a = 2 * i; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('color', new THREE.BufferAttribute(col, 4).setUsage(THREE.DynamicDrawUsage)); g.setIndex(idx);
-  const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide })); mesh.frustumCulled = false; mesh.renderOrder = 3; s.g.add(mesh);
-  return { mesh, N, update(hist, width) { let d = 0; for (let i = 0; i < N; i++) { const q = hist[Math.min(i, hist.length - 1)], a = hist[Math.max(0, Math.min(i, hist.length - 1) - 1)], b = hist[Math.min(hist.length - 1, i + 1)];
-      if (i > 0 && i < hist.length) d += Math.hypot(q[0] - hist[i - 1][0], q[2] - hist[i - 1][2]);
-      let dx = b[0] - a[0], dz = b[2] - a[2]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; const w = width / 2;
-      pos.set([q[0] - dz * w, q[1], q[2] + dx * w, q[0] + dz * w, q[1], q[2] - dx * w], i * 6);
-      const al = hist.length < 2 || i >= hist.length ? 0 : 0.8 * (1 - d / 8); for (const v of [0, 4]) col.set([FCOL.r, FCOL.g, FCOL.b, Math.max(0, al)], i * 8 + v); }
-    g.attributes.position.needsUpdate = true; g.attributes.color.needsUpdate = true; } }; }
-
 const C = [];
 for (let k = 1; k <= 30; k++) {
   const kind = k <= 20 ? 'drone' : k <= 28 ? 'taxi' : 'em';
   const cr = kind === 'drone' ? drone(s.g, { colour: rec.colour, size: 2.5 }) : kind === 'taxi' ? taxi(s.g, { colour: rec.colour, size: 2.5 }) : emergencyDrone(s.g, { size: 2.5 });
   const shadow = s.g.children[s.g.children.length - 1];
   const c = { k, kind, cr, shadow, tau: 0, delay: k <= 20 ? 0.4 * k : k <= 28 ? 0.4 * (k - 20) : 0, v: kind === 'taxi' ? 3.5 : 4.5, padIdx: k <= 12 ? Math.floor((k - 1) / 4) : -1,
-    hd: 0, hist: [], off: [0, 0, 0], offT: 0, offD: 1, st: null, shown: null, ovW: 0, wobbleTill: 0, trail: makeTrail() };
+    hd: 0, off: [0, 0, 0], offT: 0, offD: 1, st: null, shown: null, ovW: 0, wobbleTill: 0 };
+  if (cr.trail) cr.trail(true, 8);   // the shared town's trail of the fleet's colour, 8 units long while the parts run and 16 in the last picture
   c.pick = hitBox(s, cr.group, 0, -0.9, 0, 3.2, 2.6, 3.2, () => !S.boardOpen && S.step !== 'end', () => clickCraft(c));
   C.push(c);
 }
@@ -124,7 +114,7 @@ const walkerPad = crew(s.g, { at: [0, -50, 0] }), walker17 = crew(s.g, { at: [0,
 B(walkerPad.group, 0, 0.75, 0.8, 0.6, 0.95, 0.6, '#c9a36b');   // the parcel the walker carries across
 walkerPad.group.visible = walker17.group.visible = false;
 // trees and the windsock, for the strong wind
-const trees = []; town.group.traverse((m) => { if (m.isMesh && m.material && m.material.color && m.material.color.getHexString() === '8a5a34' && m.parent && m.parent !== town.group && m.parent.children.length >= 2 && !trees.includes(m.parent)) trees.push(m.parent); });
+const trees = []; town.group.traverse((m) => { if (m.userData && m.userData.tree) { m.userData.z0 = m.rotation.z; trees.push(m); } });   // the shared town marks each tree inside the plot
 let sock = null; town.group.traverse((o) => { if (o.userData && o.userData.sock) sock = o.userData.sock; }); const sockY = sock ? sock.rotation.y : 0;
 const streaks = document.createElement('div'); streaks.className = 'streaks'; streaks.hidden = true; for (let k = 0; k < 18; k++) { const i = document.createElement('i'); i.style.top = `${6 + k * 5.2 + (k * 37 % 7)}%`; i.style.left = `${(k * 53) % 40}%`; i.style.animationDelay = `${-((k * 0.37) % 1.1).toFixed(2)}s`; streaks.append(i); }
 const windSign = document.createElement('div'); windSign.className = 'windsign'; windSign.textContent = 'Strong wind'; windSign.hidden = true;
@@ -173,16 +163,14 @@ function place(c, noOff = false) { let p = basePos(c); const o = override(c); c.
   if (!noOff) { const k = 1 - ease(clamp((performance.now() - c.offT) / c.offD)); if (k > 0) p = [p[0] + c.off[0] * k, p[1] + c.off[1] * k, p[2] + c.off[2] * k]; }
   return p; }
 let lastNow = performance.now();
-function layout() { let p; const now = performance.now(), dt = Math.min(0.2, (now - lastNow) / 1000) * SPEED; lastNow = now; const wide = S.step === 'end' ? 0.5 : 1.3;
+function layout() { let p; const now = performance.now(), dt = Math.min(0.2, (now - lastNow) / 1000) * SPEED; lastNow = now;
   for (const c of C) { p = place(c); const q = c.shown || p, dx = p[0] - q[0], dz = p[2] - q[2], mv = Math.hypot(dx, dz);
     if (mv > 0.02) { const want = Math.atan2(dx, dz); let d = want - c.hd; d = Math.atan2(Math.sin(d), Math.cos(d)); c.hd += d * Math.min(1, Math.max(dt * 5, mv > 3 ? 0.6 : 0)); }
     // a landing: a craft that was at least 1 unit up comes down to within 0.1 of the height of one of its ends, close above it
     if (S.running && c.kind !== 'em') { const E = [c.A, c.B].find((e) => e && flat2(p, e[0], e[2]) < 1.5), up = E ? p[1] - E[1] : 9; if (up > 1) c.up = true; else if (up < 0.1 && c.up) { c.up = false; landed(c, p); } }
     if (FEEL.hover === c) p = [p[0], p[1] + 0.3, p[2]];
     c.cr.set(p[0], p[1], p[2], c.hd); if (now > c.wobbleTill) c.cr.setTilt(mv > 0.02 && p[1] > 6 ? 0.16 : 0, 0); c.shown = FEEL.hover === c ? [p[0], p[1] - 0.3, p[2]] : p;
-    const h = c.hist; if (!h.length || Math.hypot(p[0] - h[0][0], p[1] - h[0][1], p[2] - h[0][2]) > 15) { h.length = 0; h.push(p); }
-    else if (Math.hypot(p[0] - h[0][0], p[2] - h[0][2]) > 0.3) { h.unshift(p); let d = 0; for (let i = 1; i < h.length; i++) { d += Math.hypot(h[i][0] - h[i - 1][0], h[i][2] - h[i - 1][2]); if (d > 8) { h.length = i + 1; break; } } }
-    c.trail.update(h, wide); } }
+  } }
 
 // the look of the day, by the clock: the sky, the sun, the windows and the Sky Tower's figures
 function setTime(cm) { const h = Math.floor(cm / 60), mi = Math.floor(cm % 60); if (h !== S.h || mi !== S.mi) { town.setClock(h, mi); S.h = h; S.mi = mi; }
@@ -244,6 +232,7 @@ async function runPart(part, { instant = false } = {}) {
   showPinsOf(part, -1); list.push(run); S.shown[part] = i; S.totalRuns++; behindN = 0;
   if (!instant) { S.step = `${part}-run`; ui({ step: 'Thirty in the Sky', say: repeat && !S.saidFaster ? ['This part goes by faster now.'] : [], tray: [] }); if (repeat) S.saidFaster = true; showCounts(true);
     S.camFrom = Math.abs(theta - thetaOf(c0)) > 0.01 ? { a: theta, t0: performance.now() } : null; }   // B1.1: the camera glides to the part's view over its first 1.2 seconds, so that no wait is added
+  if (!instant) try { ambience(c0 / 60); } catch (e) { /* no sound */ }   // B5.1: the shared bed of open air, at the part's time
   S.run = run; S.part = part; S.u = 0; S.clock = c0; S.dur = repeat ? 5 : 10; town.plane.park(); S.planeEv = null; town.herons.settle();
   computeRoutes(); prepPart(run); smooth(instant ? 0.01 : 0.8); setTime(c0); if (instant || !S.camFrom) setTheta(thetaOf(c0));
   for (const c of C) c.up = false; S.running = true;
@@ -358,11 +347,11 @@ function keepDay() { counts.moveOn++; let o = {}; try { const t = localStorage.g
   const framed = window.parent !== window, next = QS.get('next'); try { if (framed) window.parent.postMessage({ skyRoutes: 'end', part: '5-thirty-in-the-sky' }, '*'); } catch (e) { /* played by itself */ }
   const last = framed && next ? btn(next, 'sun', () => { counts.moveOn++; window.parent.postMessage({ skyRoutes: 'next', part: '5-thirty-in-the-sky' }, '*'); }) : btn('Play again', 'sun', () => { counts.moveOn++; location.href = location.pathname; });
   ui({ step: 'Your sky', say: ['You are not flying any of them. You wrote the rules, you watched, and you added a rule when one was missing. That is your job, and the autopilot cannot do it.'], tray: [last] });
-  S.part = 'end'; S.run = null; for (const c of C) { c.cr.group.scale.setScalar(1); c.shadow.visible = false; } smooth(1.5);
+  S.part = 'end'; S.run = null; for (const c of C) { c.cr.group.scale.setScalar(1); c.shadow.visible = false; if (c.cr.trail) c.cr.trail(true, 16); } smooth(1.5);
   const l = districtLook({ time: 19, view: 'street' }); lookT = 19; applyLook(s, l, { centre: [-3, -3], half: 110 }); town.setNight(l.night); town.setClock(19, 0);
   // the family stands 13 units in front of the camera, on the flat top of the hill, so that they are seen whole above the paper band
   if (!family) family = familyGroup(group(s.g, -54.2, 9, -30.2), 2.1);
-  glide({ eye: [-66, 12.5, -36], at: [12, 14, -18], fov: 50 }, 2.5); chime(); }
+  glide({ eye: [-66, 12.5, -36], at: [12, 14, -18], fov: 50 }, 2.5); chime(); try { ambience(19); } catch (e) { /* no sound */ } }
 function clickCraft(c) { pressed(c); const t = c.tagPlate = c.cr.tag(`${c.kind === 'taxi' ? 'Sky taxi' : 'Drone'} ${c.k}. The autopilot is flying it by your rules.`); setTimeout(() => { if (t && t.el.isConnected && t.el.textContent.startsWith(c.kind === 'taxi' ? 'Sky taxi' : 'Drone')) c.cr.tag(null); }, 3000); }
 
 // ---- every picture ---------------------------------------------------------------------------------------------------------------------------------
@@ -375,7 +364,7 @@ s.tick = (t) => { town.tick(t); for (const c of C) c.cr.tick(t);
   const market = part === 'morning' && u >= 5; pile.visible = market; marketSign.hide = !market;
   // the strong wind
   const windy = part === 'afternoon' && S.running && u < 2.5, lean = part === 'afternoon' && S.running ? win(u, 0, 2.5, 0.4) : 0;
-  streaks.hidden = !windy; windSign.hidden = !windy; for (const tr of trees) tr.rotation.z = -0.16 * lean * (1 + 0.15 * Math.sin(t * 6 + tr.position.x));
+  streaks.hidden = !windy; windSign.hidden = !windy; for (const tr of trees) tr.rotation.z = tr.userData.z0 - 0.16 * lean * (1 + 0.15 * Math.sin(t * 6 + tr.position.x));
   if (sock) { if (lean > 0) { sock.rotation.y = Math.PI / 2; sock.rotation.x = -0.05; sock.rotation.z = Math.sin(t * 11) * 0.1; } else { sock.rotation.y = sockY; sock.rotation.x = 0; } }
   // the closed pad
   const closed = part === 'afternoon' && run && u >= 5 && u < 7.5; repair.visible = closed; repairSign.hide = !closed;
@@ -404,7 +393,9 @@ function dodge() { const pins = visiblePins().filter((p) => !p.hide && p.el.styl
     if (lift !== (sg.lift || 0)) { sg.lift = lift; sg.el.style.marginTop = lift ? `${-lift}px` : ''; } } }
 
 // the last picture, from the Hill Top at 19:00: the red glass is fainter so that the dusk sky keeps its colour, and a craft that passes right in front of the family is not drawn
-function endLook(cp) { if (!S.endGlass) { S.endGlass = true; for (const g of glass.values()) g.group.traverse((m) => { if (m.isMesh && m.material.map) m.material.opacity = 0.45; }); }
+function endLook(cp) { if (!S.endGlass) { S.endGlass = true; for (const g of glass.values()) g.group.traverse((m) => { if (m.isMesh && m.material.map) m.material.opacity = 0.45; });
+    // a pad within 20 units of the last picture's eye (−66, −36) keeps its lights but not its tall cone of light, which would stand like a pane of glass in front of the tower
+    for (const pd of town.pads.values()) { const w = pd.group.getWorldPosition(new THREE.Vector3()); if (Math.hypot(w.x + 66, w.z + 36) < 20) pd.group.traverse((m) => { if (m.isMesh && m.material.blending === THREE.AdditiveBlending && m.geometry.type === 'CylinderGeometry') m.scale.setScalar(0); }); } }
   for (const c of C) if (c.shown) c.cr.group.visible = Math.hypot(c.shown[0] - cp.x, c.shown[1] - cp.y, c.shown[2] - cp.z) > 16; }
 // ---- the feel (LOOK-AND-FEEL-UPGRADE.md, part B): the camera breathes and leans, presses answer, landings are felt, the day ends in a wave of light ----
 const FEEL = { lean: null, idle: 0, hover: null, lastThud: 0, lastLoud: 0, rows: false, waved: false };
@@ -455,16 +446,14 @@ function rowsArrive(box) { [...box.querySelectorAll('.dc')].forEach((r, i) => { 
 function rollCount(b, k, n) { const from = shownCount[k] ?? n; shownCount[k] = n; const span = b.querySelector('span'); if (from === n) { span.textContent = Mo.COUNT_LABEL[k](n); return; }
   b.classList.remove('swell'); void b.offsetWidth; b.classList.add('swell'); const t0 = performance.now();
   const step = () => { const q = clamp((performance.now() - t0) / 300); span.textContent = Mo.COUNT_LABEL[k](Math.round(from + (n - from) * q)); if (q < 1) requestAnimationFrame(step); }; step(); }
-// B6.1: cloud shadows cross the town; B6.3: in the strong wind the clouds stream
-const cloudShadows = town.clouds.list.map(() => { const m = new THREE.Mesh(new THREE.CircleGeometry(1, 28), new THREE.MeshBasicMaterial({ color: '#1d3b2a', transparent: true, opacity: 0.1, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.scale.set(16, 11, 1); m.renderOrder = 2; s.g.add(m); return m; });
+// B6.1: the shared sky lays the cloud shadows on the town itself; B6.3: in the strong wind the clouds stream
 let windOff = 0, lastT = 0;
 let fleetHum = null;   // B5.2: the fleet's hum, louder when craft are near the camera (it starts with the first part, after the child's first press)
 function feelTick(t) { const dt = Math.max(0, t - lastT); lastT = t; camera(t); stepFx();
   if (S.running && !fleetHum) { try { fleetHum = hum('drone'); } catch (e) { fleetHum = { near() {}, stop() {} }; } }
   if (fleetHum) { const cp = cam.position; let dmin = Infinity; for (const c of C) if (c.shown) dmin = Math.min(dmin, Math.hypot(c.shown[0] - cp.x, c.shown[1] - cp.y, c.shown[2] - cp.z)); try { fleetHum.near(S.step === 'end' ? 0.15 : clamp(1 - (dmin - 90) / 120) * (S.running ? 1 : 0.4)); } catch (e) { /* no sound */ } }
   const windy = S.part === 'afternoon' && S.running && S.u < 2.5; if (windy) windOff += dt * 18;
-  town.clouds.list.forEach((cl, i) => { if (windOff) cl.p.position.x = ((cl.p.position.x + windOff + 260) % 520 + 520) % 520 - 260; const q = cl.p.getWorldPosition(wv), sh = cloudShadows[i], cp = cam.position; cl.p.visible = Math.hypot(q.x - cp.x, q.y - cp.y, q.z - cp.z) > 90;   // hidden near the camera after the wind has moved it
-    sh.position.set(q.x - 12, groundAt(q.x - 12, q.z) + 0.25, q.z + 6); sh.visible = S.step !== 'end' && Math.abs(q.x) < 120 && Math.abs(q.z) < 120; });
+  town.clouds.list.forEach((cl, i) => { if (windOff) cl.p.position.x = ((cl.p.position.x + windOff + 260) % 520 + 520) % 520 - 260; const q = cl.p.getWorldPosition(wv), cp = cam.position; cl.p.visible = Math.hypot(q.x - cp.x, q.y - cp.y, q.z - cp.z) > 90; });   // hidden near the camera after the wind has moved it
   const h = FEEL.hover; halo.visible = !!h && S.step !== 'end'; if (h) { const p = h.shown; halo.position.set(p[0], p[1] + 1.2, p[2]); halo.scale.setScalar(h.kind === 'taxi' ? 4.2 : 3.4); } }
 
 // ---- counting for the lessons -----------------------------------------------------------------------------------------------------------------------

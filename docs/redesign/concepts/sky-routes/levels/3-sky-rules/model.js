@@ -6,7 +6,7 @@
 import { POINTS, SITES, AREAS, CLOSED } from '../../district/layout.js';
 import { findWay, cellOf, cellMiddle, lineCells, areasCrossed } from '../../district/routes.js';
 
-export const SPEED = 28;          // units a second, for every craft in this level (raise only this if a wave is longer than 12 seconds)
+export const SPEED = 29;          // units a second, for every craft in this level (raise only this if a wave is longer than 12 seconds)
 export const RISE = 1;            // seconds to rise from the ground to the flying height, and to come down again
 export const MEET = 4;            // two flights closer than this, at the same height, have a meeting
 export const GAP_WORDS = { 1: '1 drone long', 5: '5 drones long', 20: '20 drones long' };
