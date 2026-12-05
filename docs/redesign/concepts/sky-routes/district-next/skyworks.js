@@ -49,6 +49,10 @@ export function buildSky(g) {
   stars.frustumCulled = false; stars.renderOrder = -9; dome.add(stars);
   const follow = (o) => { o.onBeforeRender = (rr, sc, camera) => { o.position.setFromMatrixPosition(camera.matrixWorld); if (o.parent) o.parent.worldToLocal(o.position); o.updateMatrixWorld(true); }; };
   follow(dome);
+  // haze lies thickest near the ground, so a camera looking steeply down sees through less of it: from straight above it is a quarter as thick
+  // (applyLook leaves the haze it set in scene.userData.hazeBase; a level that sets its own haze without applyLook is left alone)
+  const _f = new THREE.Vector3(), domeFollow = dome.onBeforeRender;
+  dome.onBeforeRender = (rr, sc, camera) => { domeFollow(rr, sc, camera); const b = sc.userData.hazeBase; if (sc.fog && b != null) { camera.getWorldDirection(_f); const k = Math.min(1, Math.max(0, (Math.abs(_f.y) - 0.8) / 0.17)); sc.fog.density = b * (1 - 0.75 * k * k * (3 - 2 * k)); } };
 
   // ---- three layers of clouds ----------------------------------------------------------------------------------------------------------------
   const MAT = cloudMat(), WISP = cloudMat(0.55);
@@ -66,7 +70,10 @@ export function buildSky(g) {
   bake(far, { name: 'far-clouds' });
   // the high layer: six thin wisps at 160, drifting at 0.8
   const wisps = Array.from({ length: 6 }, (_, k) => { const p = new THREE.Group(); p.position.set(0, 160 + r() * 10, -200 + k * 80 + r() * 20); sky.add(p);
-    for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(60 + r() * 40, 1.2, 6 + r() * 4), WISP); m.position.set(i * 22 - 22, i * 0.6, (r() - 0.5) * 10); m.rotation.y = 0.15; p.add(m); } bake(p, { name: 'wisp' }); return { p, x0: -300 + k * 110 }; });
+    for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(60 + r() * 40, 1.2, 6 + r() * 4), WISP); m.position.set(i * 22 - 22, i * 0.6, (r() - 0.5) * 10); m.rotation.y = 0.15; p.add(m); } bake(p, { name: 'wisp' });
+    // a camera above the wisps (the straight-above views) would see them as pale bars across the town, so they fade out between 190 and 250 high
+    p.traverse((o) => { if (o.isMesh) o.onBeforeRender = (rr, sc, camera) => { const y = camera.matrixWorld.elements[13]; WISP.opacity = 0.55 * Math.min(1, Math.max(0, (250 - y) / 60)); }; });
+    return { p, x0: -300 + k * 110 }; });
   // the six cloud shadows: soft dark patches 40 to 70 across that drift with the middle clouds, laid across the land (see QUESTIONS.md)
   const SH = [[0, -40, 24], [2, 34, 30], [4, 96, 22], [6, -112, 34], [8, 150, 28], [9, 8, 20]];
   const clouds = { list, far, wisps,

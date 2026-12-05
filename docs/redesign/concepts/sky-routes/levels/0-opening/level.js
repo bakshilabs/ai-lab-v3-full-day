@@ -125,7 +125,7 @@ async function arrive(direct) {
     // the cloud stands across the middle of the glide's arc, so that the camera passes through it for a moment (director's decision 5)
     const mid = fc.base.eye.map((v, i) => (v + ROOF.eye[i]) / 2), w = wisp(sky, mid[0] + 132, mid[1] + 16, mid[2] + 84);
     const veil = document.getElementById('cloudveil'), wc = toWorld(mid[0] + 132, mid[1] + 16, mid[2] + 84);
-    const fog = () => { const e = fc.base.eye, d = Math.hypot(e[0] - wc[0], e[1] - wc[1], e[2] - wc[2]); if (veil) veil.style.opacity = String(Math.max(0, 1 - d / 7) * 0.85); };
+    const fog = () => { const e = fc.base.eye, d = Math.hypot(e[0] - wc[0], e[1] - wc[1], e[2] - wc[2]); if (veil) veil.style.opacity = String(Math.min(0.92, Math.max(0, 1 - d / 11) * 1.7)); };
     extra.push(fog); await fc.glideTo(ROOF, 2.5, 16); extra.splice(extra.indexOf(fog), 1); if (veil) veil.style.opacity = '0'; w.removeFromParent(); }
   roof.ready = true; window.sky.ready = true;
 }
@@ -147,9 +147,10 @@ function choose(i) {
 // four drones of the chosen colour rise behind the Depot and fly a circle round the Sky Tower (12, -18), at the middle height 22, 14 from its middle
 // lowered from height 22 and radius 14 (director's decision 2), so that every circling drone passes through the roof view
 const TOWER = [12, -18], R = 10, HIGH = 16, RISE = 3;
+// the circling drones are drawn at 1.7 times the size, large enough that their colour reads from the roof
 function setCircle(colour) {
   const old = roof.circling.map((c) => ({ x: c.x, y: c.y, z: c.z, h: c.heading })); for (const c of roof.circling) c.dispose();
-  roof.circling = [0, 1, 2, 3].map((k) => { const c = drone(sky, { colour, size: 1 }); if (old[k]) c.set(old[k].x, old[k].y, old[k].z, old[k].h); else c.set(35 + k * 2.6, 4, -17, 0); c.from = [c.x, c.y, c.z]; return c; });
+  roof.circling = [0, 1, 2, 3].map((k) => { const c = drone(sky, { colour, size: 1.7 }); if (old[k]) c.set(old[k].x, old[k].y, old[k].z, old[k].h); else c.set(35 + k * 2.6, 4, -17, 0); c.from = [c.x, c.y, c.z]; return c; });
   if (!roof.circleColour) roof.circleT = 0;
   roof.circleColour = colour;
 }
@@ -241,7 +242,7 @@ function placeCounters() { const v = rc.van, d = rc.drone; if (!v || !d) return;
 function followView(what) {
   if (what === 'drone') { const d = rc.drone, p = [d.x, d.y, d.z];
     if (!rc.dir || !rc.done.drone) { const v = rc.vel || [0, 0]; const m = Math.hypot(v[0], v[1]); rc.dir = m > 0.5 ? [v[0] / m, v[1] / m] : rc.dir || (() => { const a = [SITE1[0] - p[0], SITE1[2] - p[2]], l = Math.hypot(...a); return [a[0] / l, a[1] / l]; })(); }
-    const [fx, fz] = rc.dir; return { eye: [p[0] - fx * 12, p[1] + 6, p[2] - fz * 12], at: [p[0] + fx * 9, p[1] - 4.5, p[2] + fz * 9], fov: 54 }; }
+    const [fx, fz] = rc.dir; return { eye: [p[0] - fx * 10, p[1] + 5, p[2] - fz * 10], at: [p[0] + fx * 9, p[1] - 3.5, p[2] + fz * 9], fov: 54 }; }
   const v = rc.van, h = v.rotation.y, fx = Math.cos(h), fz = -Math.sin(h), p = [v.position.x, v.position.y, v.position.z];
   // on the last stretch up among the Hill Homes the roofs would fill a camera behind the van, so the camera eases out to the arrival on the hill instead
   if (rc.kVan > 0.8) return HILL_T;
@@ -278,7 +279,7 @@ function send(what) {
 }
 // the ring of sparks opens in front of the thing pressed, between it and the camera, so that it is never hidden behind it (director's decision 4)
 // their size grows with the distance from the camera, so that they read the same at the roof and in the wide view of the race
-function burst(p, hex) { const e = s.eye.map((v, i) => v - toWorld(...p)[i]), l = Math.hypot(...e), q = p.map((v, i) => v + e[i] / l * 2.2), d = l - 2.2; sparks(sky, q[0], q[1], q[2], hex, Math.max(2.6, d * 0.075), Math.max(0.45, d * 0.02), 0.6, 12); }
+function burst(p, hex) { const e = s.eye.map((v, i) => v - toWorld(...p)[i]), l = Math.hypot(...e), q = p.map((v, i) => v + e[i] / l * 2.2), d = l - 2.2; sparks(sky, q[0], q[1], q[2], hex, Math.max(2.6, d * 0.08), Math.max(0.5, d * 0.028), 0.7, 12, true); }
 // a landing is felt (B3 5): the rotors slow, a ring of dust opens, the thud; the drone's arrival also streams the pennant and sends birds up from the ridge (B6 4)
 function landed(what) { SND.thud(true);
   if (what === 'drone') { if (rc.hum) { rc.hum.stop(); rc.hum = null; } tw(1.0, (k) => { rc.spin = 1 - 0.85 * k; }); dust(sky, SITE1[0], SITE1[1], SITE1[2], 5); fc.leanAt(toWorld(...SITE1)); rc.flag.wave(); flock(sky, -55, 11, -38, 12); setTimeout(() => SND.flap(), 240); }

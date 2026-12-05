@@ -36,7 +36,7 @@ Each point is a gap in the brief or in what the brief relies on. For each one, t
 
 14. **No try-again path.** DIRECTION.md asks every `play.mjs` for `--again`. The closing has nothing to try again (the cards cannot be moved once placed, as the brief has no way to move them), so `play.mjs` has `--compare` in its place, which takes the same screens with the two check records.
 
-15. **The faint red glass is not faint at night.** The shared `noFly(..., { faint: true })` draws the glass at 0.12, but at night, with the glow of the lighting effects, the five painted squares of the sample read as bright red blocks, brighter than anything else in the town. This level uses the shared glass as it is, because the builder rules forbid changing `district/`. The director may want a night version of the faint glass.
+15. **The faint red glass is not faint at night.** The shared `noFly(..., { faint: true })` draws the glass at 0.12, but at night, with the glow of the lighting effects, the five painted squares of the sample read as bright red blocks, brighter than anything else in the town. At first this level used the shared glass as it is, because the builder rules forbid changing `district/`. In the proud test (5 December 2026) I dimmed the glass's colour to 0.4 inside this level only, because the brief asks for faint glass and the unlit glass was the brightest thing in the night town. The rim on the ground is unchanged. The director may still want a night version of the faint glass in the shared district.
 
 ## Added with Part B of the look and feel upgrade (5 December 2026)
 

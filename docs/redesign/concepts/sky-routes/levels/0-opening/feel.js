@@ -30,9 +30,10 @@ export function makeCamera(s) {
 // the thing swells to 1.15 of its size and settles in 0.18 seconds
 export function swell(obj) { const s0 = obj.scale.x; return tw(0.18, (k) => { obj.scale.setScalar(s0 * (1 + 0.15 * Math.sin(k * Math.PI))); if (k >= 1) obj.scale.setScalar(s0); }); }
 // a ring of eight small sparks of the fleet's colour opens from a place and fades in 0.4 seconds
-export function sparks(parent, x, y, z, hex, r = 2.6, size = 0.32, dur = 0.4, n = 8) { const g = group(parent, x, y, z), list = [];
-  for (let k = 0; k < n; k++) { const m = new THREE.Mesh(new THREE.BoxGeometry(size, size, size), glow(hex, 1.8, 0.99)); g.add(m); list.push([m, (k / n) * Math.PI * 2]); }
-  return tw(dur, (k) => { const e = 1 - (1 - k) * (1 - k); for (const [m, a] of list) { m.position.set(Math.cos(a) * r * e, 0.6 * Math.sin(k * Math.PI), Math.sin(a) * r * e); m.material.opacity = 1 - k; m.scale.setScalar(1 - 0.5 * k); }
+export function sparks(parent, x, y, z, hex, r = 2.6, size = 0.32, dur = 0.4, n = 8, top = false) { const g = group(parent, x, y, z), list = [];
+  // top: drawn over everything, so that a roof or a tree between them and the camera never hides them
+  for (let k = 0; k < n; k++) { const m = new THREE.Mesh(new THREE.BoxGeometry(size, size, size), glow(hex, 1.8, 0.99)); if (top) { m.material.depthTest = false; m.renderOrder = 20; } g.add(m); list.push([m, (k / n) * Math.PI * 2]); }
+  return tw(dur, (k) => { const e = 1 - (1 - k) * (1 - k); for (const [m, a] of list) { m.position.set(Math.cos(a) * r * e, 0.6 * Math.sin(k * Math.PI), Math.sin(a) * r * e); m.material.opacity = top ? 1 - k * k * k : 1 - k; m.scale.setScalar(1 - 0.5 * k); }
     if (k >= 1) { g.removeFromParent(); for (const [m] of list) { m.geometry.dispose(); m.material.dispose(); } } }); }
 // a ring of dust that opens on the ground where something lands
 export function dust(parent, x, y, z, r = 3) { const m = new THREE.Mesh(new THREE.RingGeometry(0.7, 1, 40), new THREE.MeshBasicMaterial({ color: '#efe6d2', transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide }));
@@ -47,9 +48,10 @@ export function wisp(parent, x, y, z) { const g = group(parent, x, y, z), mat = 
   return g; }
 // (2) a ribbon of light in the fleet's colour that runs once round the circle of the drones about the Sky Tower and fades
 export function ribbon(parent, cx, y, cz, r, hex) { const curve = new THREE.EllipseCurve(cx, cz, r, r, 0, Math.PI * 2), pts = curve.getPoints(160).map((p) => new THREE.Vector3(p.x, y, p.y));
-  const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 320, 0.35, 8, true), mat = glow(hex, 2.0, 0.95), m = new THREE.Mesh(geo, mat); m.renderOrder = 3; parent.add(m);
-  const all = geo.index.count; geo.setDrawRange(0, 0);
-  return tw(2.2, (k) => { const run = Math.min(1, k / 0.55); geo.setDrawRange(0, Math.floor(all * run / 6) * 6); mat.opacity = k < 0.55 ? 0.95 : 0.95 * (1 - (k - 0.55) / 0.45);
+  // thick enough to read from the Depot roof; it runs round in 1.3 seconds, stays lit for 1.5 and fades in 1 (director's decision 2: the change must be seen)
+  const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 320, 0.6, 8, true), mat = glow(hex, 2.0, 0.95), m = new THREE.Mesh(geo, mat); m.renderOrder = 3; parent.add(m);
+  const all = geo.index.count; geo.setDrawRange(0, 0); ribbon.last?.(); let gone = false; ribbon.last = () => { gone = true; };
+  return tw(3.8, (k) => { if (gone) k = 1; const run = Math.min(1, k / 0.34); geo.setDrawRange(0, Math.floor(all * run / 6) * 6); mat.opacity = k < 0.74 ? 0.95 : 0.95 * (1 - (k - 0.74) / 0.26);
     if (k >= 1) { m.removeFromParent(); geo.dispose(); mat.dispose(); } }); }
 // (4) the hill's pennant: a pole on the Hill Top green with a small red flag that hangs and flutters, and streams out when the grandmother waves
 export function pennant(parent, x, y, z) { const g = group(parent, x, y, z); blk(g, 0, 0, 0.18, 0.18, 0, 6.5, '#f4f1e6', { mat: M('#f4f1e6', { raw: true }) });

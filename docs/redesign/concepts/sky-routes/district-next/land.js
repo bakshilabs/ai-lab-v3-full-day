@@ -5,7 +5,7 @@
 //   buildLand(g, { WIN, water, digitMat })  builds it into g and gives back { tick(t), turbines, counts }
 import { THREE, hash } from '../../level-kit/blocks.js';
 import { bake, vbox, patch } from './bake.js';
-import { treeParts, LEAVES } from './flora.js';
+import { treeParts as treeAt, LEAVES } from './flora.js';
 
 const CX = -3, CZ = -3;
 const oval = (x, z) => Math.sqrt(((x - CX) / 84) ** 2 + ((z - CZ) / 63) ** 2);
@@ -32,6 +32,9 @@ const inEco = (x, z, m = 0) => ((x - ECO.x) / (ECO.a + m)) ** 2 + ((z - ECO.z) /
 const inCity = (x, z, m = 0) => Math.hypot(x - CITY.x, z - CITY.z) < 44 + m;
 // the clear way the craft sample view looks along, across Eco Town's green (see QUESTIONS.md)
 const inCraftView = (x, z) => z > 70 && z < 180 && Math.abs(x) < 0.36 * (z - 75) + 7;
+// the craft close-up (demo shot 'craft', eye (0, 1.6, 75) looking south) must see hills and clouds behind the craft, so no tree of the land stands
+// in its view, whichever part of the land puts it there (see QUESTIONS.md)
+const treeParts = (p, x, z, o) => (inCraftView(x, z) ? null : treeAt(p, x, z, o));
 // the ridge north-west of Lookout Hill: four steps along this line (A2.3)
 const RIDGE_FROM = [-72, -46], RIDGE_DIR = [-0.72, -0.69], RIDGE = [[48, 14, 46, 62], [84, 20, 44, 70], [120, 26, 46, 78], [160, 32, 52, 86]];   // [distance, top, length along, width across]
 const ridgeAt = (d) => [RIDGE_FROM[0] + RIDGE_DIR[0] * d, RIDGE_FROM[1] + RIDGE_DIR[1] * d];
@@ -114,7 +117,7 @@ export function buildLand(g, { WIN, water, digitMat }) {
       win(q, w * 0.2, d / 2 + 0.03, 1.1, 0.08, hh * 0.35, 0.9); }
     // round trees among the homes
     const ball = new THREE.SphereGeometry(1, 7, 5);
-    for (let k = 0; k < 46; k++) { const x = ECO.x + (r() - 0.5) * 2 * ECO.a, z = ECO.z + (r() - 0.5) * 2 * ECO.b; if (!inEco(x, z, -3) || lineDist(x, z, ROADS_OUT.towerSouth) < 6 || lineDist(x, z, ROADS_OUT.link) < 5 || ecoHomes.some(([hx, hz]) => Math.hypot(hx - x, hz - z) < 5)) continue;
+    for (let k = 0; k < 46; k++) { const x = ECO.x + (r() - 0.5) * 2 * ECO.a, z = ECO.z + (r() - 0.5) * 2 * ECO.b; if (!inEco(x, z, -3) || inCraftView(x, z) || lineDist(x, z, ROADS_OUT.towerSouth) < 6 || lineDist(x, z, ROADS_OUT.link) < 5 || ecoHomes.some(([hx, hz]) => Math.hypot(hx - x, hz - z) < 5)) continue;
       const p = sect(x, z), s = 1.6 + r() * 0.9; vbox(p, x, z, 0.4, 0.4, 0, 1.6, '#8a5a34', { vc: 'trunk', shadow: false }); vbox(p, x, z, s * 2, s * 2, 1.2, s * 1.9, LEAVES[k % 4], { vc: 'hedge', geo: ball, shadow: false }); }
   }
   // three small wind turbines of Eco Town, which turn

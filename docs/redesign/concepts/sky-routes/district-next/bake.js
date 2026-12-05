@@ -60,6 +60,9 @@ function onCompile(sh) {
 #endif
 #ifdef TINT
 { float g = diffuseColor.g, leafy = smoothstep(1.05, 1.18, g / max(0.001, max(diffuseColor.r, diffuseColor.b)));
+#ifdef TINTALL
+  leafy = 1.0;
+#endif
   diffuseColor.rgb = mix(diffuseColor.rgb, uTint, uTintK * leafy); }
 #endif
 #ifdef CLOUDS
@@ -90,6 +93,8 @@ function onCompile(sh) {
 `).replace('#include <tonemapping_fragment>', `
 #ifdef HORIZON
 { float k = uHorK;
+  // the mix towards the horizon belongs to what is seen edge-on; seen from high above (the straight-above views) it fades away
+  k *= smoothstep(0.45, 0.8, 1.0 - abs(normalize(vLW - cameraPosition).y));
 #ifdef FAR
   k *= smoothstep(300.0, 900.0, length(vLW.xz + vec2(3.0, 3.0)));
 #endif
@@ -99,7 +104,7 @@ function onCompile(sh) {
 }
 export function patch(mat, o = {}) {
   const d = mat.defines || (mat.defines = {});
-  for (const [k, def] of [['tint', 'TINT'], ['clouds', 'CLOUDS'], ['sway', 'SWAY'], ['glowLeaf', 'GLOWLEAF'], ['win', 'WIN'], ['winKey', 'WINKEY'], ['far', 'FAR'], ['pools', 'POOLS'], ['glassy', 'GLASSY'], ['direct', 'WINDIRECT'], ['hole', 'HOLE']]) if (o[k]) d[def] = '';
+  for (const [k, def] of [['tint', 'TINT'], ['tintAll', 'TINTALL'], ['clouds', 'CLOUDS'], ['sway', 'SWAY'], ['glowLeaf', 'GLOWLEAF'], ['win', 'WIN'], ['winKey', 'WINKEY'], ['far', 'FAR'], ['pools', 'POOLS'], ['glassy', 'GLASSY'], ['direct', 'WINDIRECT'], ['hole', 'HOLE']]) if (o[k]) d[def] = '';
   if (o.horizon != null) { d.HORIZON = ''; mat.userData.horK = { value: o.horizon }; }
   if (o.pools) mat.userData.pools = o.pools;
   mat.userData.patched = true; mat.onBeforeCompile = onCompile; mat.customProgramCacheKey = () => 'sky:' + Object.keys(d).sort().join(','); mat.needsUpdate = true; return mat;
@@ -117,8 +122,8 @@ export function vcMat(kind) {
   else if (kind === 'leaf') { m = new THREE.MeshLambertMaterial({ vertexColors: true, map: patTex('leaf') }); patch(m, { tint: true, clouds: true, sway: true, glowLeaf: true }); }
   else if (kind === 'hedge') { m = new THREE.MeshLambertMaterial({ vertexColors: true, map: patTex('leaf') }); patch(m, { tint: true, clouds: true, glowLeaf: true }); }
   else if (kind === 'trunk') { m = new THREE.MeshLambertMaterial({ vertexColors: true, map: patTex('bark') }); patch(m, { clouds: true }); }
-  else if (kind === 'ground') { m = new THREE.MeshLambertMaterial({ vertexColors: true }); patch(m, { tint: true, clouds: true }); }
-  else if (kind.startsWith('land')) { const k = +kind.slice(4); m = new THREE.MeshLambertMaterial({ vertexColors: true }); patch(m, { tint: true, clouds: true, horizon: k }); }
+  else if (kind === 'ground') { m = new THREE.MeshLambertMaterial({ vertexColors: true }); patch(m, { tint: true, tintAll: true, clouds: true }); }
+  else if (kind.startsWith('land')) { const k = +kind.slice(4); m = new THREE.MeshLambertMaterial({ vertexColors: true }); patch(m, { tint: true, tintAll: true, clouds: true, horizon: k }); }
   else if (kind.startsWith('farleaf')) { const k = +kind.slice(7); m = new THREE.MeshLambertMaterial({ vertexColors: true, map: patTex('leaf') }); patch(m, { tint: true, clouds: true, glowLeaf: true, horizon: k }); }
   else if (kind.startsWith('pale')) { const k = +kind.slice(4); m = new THREE.MeshLambertMaterial({ vertexColors: true }); patch(m, { clouds: true, horizon: k }); }
   else { m = new THREE.MeshLambertMaterial({ vertexColors: true }); patch(m, { clouds: true, tint: true }); }

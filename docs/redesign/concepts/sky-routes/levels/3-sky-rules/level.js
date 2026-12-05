@@ -89,7 +89,7 @@ const placeCamera = (now = performance.now()) => { const dx = EYE[0] - AT[0], dz
 const P = town.people;
 P.teacher.group.scale.setScalar(3); P.pilot.group.scale.setScalar(3);
 P.ranger.set(39, 0.5, -33, Math.PI / 2).point(51, -33); P.ranger.group.scale.setScalar(3);
-const SPEAK = { school: { at: [-26, 6, 23.5], side: 'right' }, lake: { at: [14, 0, -2], side: 'left' }, planes: { at: [63, 6.5, 17], side: 'right' } };
+const SPEAK = { school: { at: [-26, 6, 23.5], side: 'right' }, lake: { at: [14, 0, -2], side: 'left' }, planes: { at: [66, 0, 27], side: 'right' } };   // below the hangar's "Always closed" sign, so it covers no sign
 
 // ---- the cells: thin white lines on the ground, the always-closed glass, the outlines of the three areas ----------------------------------
 const key = (i, j) => `${i},${j}`, SKY = new Set(SKY_CELLS.map((c) => key(...c))), LOCKED = lockedCells(PADS);

@@ -35,7 +35,8 @@ const save = async (p, dir, name) => { fs.mkdirSync(path.join(here, dir), { recu
 if (feel) {   // the moments of Part B, each held long enough to be pictured: the page runs at a tenth of its speed
   const p = await open('journey=off&speed=0.1'), shot = async (name, ms) => { await p.waitForTimeout(ms); await save(p, out, `${String(++n).padStart(2, '0')}-${name}`); };
   const clickAt = async (name) => { const xy = await p.evaluate((q) => window.sky.where(q), name); await p.mouse.move(xy[0], xy[1]); await p.waitForTimeout(200); await p.mouse.click(xy[0], xy[1]); };
-  await shot('glide-to-roof-half-way-through-the-cloud', 9000);
+  await p.waitForFunction(() => +(document.getElementById('cloudveil')?.style.opacity || 0) > 0.3, null, { timeout: 400000 }); await shot('glide-to-roof-entering-the-cloud', 0);
+  await p.waitForFunction(() => +(document.getElementById('cloudveil')?.style.opacity || 0) > 0.6, null, { timeout: 60000 }).catch(() => {}); await shot('glide-to-roof-inside-the-cloud', 0);
   await p.waitForFunction(() => window.sky.step === 'colour' && window.sky.ready, null, { timeout: 400000 }); await shot('roof-arrived', 500);
   { const xy = await p.evaluate(() => window.sky.where('teal')); await p.mouse.move(xy[0], xy[1]); } await shot('pointer-on-teal-lifts', 4000);
   await p.mouse.click(...(await p.evaluate(() => window.sky.where('teal')))); await shot('press-swell-and-sparks', 300);

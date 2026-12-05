@@ -62,11 +62,10 @@ if (args.includes('--at')) {
   await press(p, 'Next'); await held('12-book-closing', 170); await at('13-cards', 1600);
   { const a = await p.locator('.wcard[data-card="1"]').boundingBox(), b = await p.locator('.dbox[data-box="people"]').boundingBox();
     await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await p.mouse.down(); await p.mouse.move(a.x + a.width / 2 + 10, a.y + a.height / 2 - 10, { steps: 2 }); await p.mouse.move(b.x + b.width / 2, b.y + b.height * 0.6, { steps: 8 });
-    await now('14-drag-over-box'); await p.mouse.up(); await p.waitForTimeout(400); await held('15-drop-dust', 140); await p.waitForTimeout(600); }
+    await now('14-drag-over-box'); await p.mouse.up(); await p.waitForFunction(() => document.querySelector('.wcard.land')); await held('15-drop-dust', 140); await p.waitForTimeout(600); }
   { const a = await p.locator('.wcard[data-card="2"]').boundingBox(); await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await p.mouse.down(); await p.mouse.move(a.x + a.width / 2 + 20, a.y - 40, { steps: 3 }); await p.mouse.move(W / 2, 120, { steps: 6 });
     await now('16-drag-away-from-boxes'); await p.mouse.up(); await now('17-wrong-drop-springs-back'); await p.waitForTimeout(700); }
-  await drag(p, 4, 'people'); await at('18-card-4-sliding', 900); await p.waitForTimeout(1600);
-  await drag(p, 2, 'people'); await p.waitForTimeout(500); await drag(p, 3, 'people'); await p.waitForTimeout(500); await drag(p, 5, 'autopilot');
+  await drag(p, 4, 'people'); await at('18-card-4-sliding', 900); await p.waitForFunction(() => document.querySelector('.wcard[data-slid]')); await held('18b-card-4-lands-with-dust', 140);   await drag(p, 2, 'people'); await p.waitForTimeout(500); await drag(p, 3, 'people'); await p.waitForTimeout(500); await drag(p, 5, 'autopilot');
   await now('19-wave-of-light'); await at('20-wave-later', 150); await p.waitForSelector('button:text-is("Next")'); await at('21-all-placed', 800);
   await press(p, 'Next'); await at('22-glide-half-way', 1100);
   await p.waitForFunction(() => document.querySelector('.ring[data-k="drone"]')); await at('23-hill', 1200);

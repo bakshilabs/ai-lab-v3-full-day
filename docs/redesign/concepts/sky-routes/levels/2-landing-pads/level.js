@@ -101,7 +101,7 @@ s.camera = (c) => { tableView(c); moveCam(c); mixCam(c); };
 // the close view of a pad: it looks at the pad, its neighbours and what happens there, from 55 units away and 33 degrees up, so that the figures stand
 // more than 60 pixels tall in a window 1280 by 720; for the aeroplane and the herons it stands back a little and looks higher, so that they and the pad are both in the picture
 const CLOSEAT = { 1: { at: [-62, 6, -30], d: 48, up: 0.7, yaw: -0.8 }, 2: { at: [-31, 5, 16], d: 44, up: 0.4 }, 3: { at: [-59, 2, 29], d: 50 }, 4: { at: [48, 9, 18], d: 60, up: 0.42, yaw: 0.1 },
-  5: { at: [40, 6, -36], d: 46, up: 0.5, yaw: 1.4 }, 6: { at: [37, 3, -42], d: 48, up: 0.45, yaw: 2.85 }, 7: { at: [41, 5, 15], d: 54 }, 8: { at: [50, 3, 28], d: 52 } };
+  5: { at: [44, 12, -34], d: 52, up: 0.34, yaw: 1.4 }, 6: { at: [37, 3, -42], d: 48, up: 0.45, yaw: 2.85 }, 7: { at: [41, 5, 15], d: 54 }, 8: { at: [50, 3, 28], d: 52 } };
 function closeView(n) { const o = CLOSEAT[n], up = o.up || 0.55, yaw = o.yaw ?? 0.12; CLOSE.at = [...o.at];
   CLOSE.eye = [o.at[0] + Math.sin(yaw) * Math.cos(up) * o.d, o.at[1] + Math.sin(up) * o.d, o.at[2] + Math.cos(yaw) * Math.cos(up) * o.d]; CLOSE.fov = 40; }
 // small effects that run by themselves for a fixed time and then go: sparks, rings of dust, the wave of light
@@ -349,7 +349,7 @@ async function send(P) {
     const land = top + 2.1, out = [[L[0], 22, L[2]], [x, 22, z], [x, land, z]], len = pathLen([L, ...out]);
     await flyTo(d, out, len / (1.4 * f)); if (me !== stage.run) return;
     box.removeFromParent(); dust(x, top, z, s.g, 4.6); if (k === 0) { SKY.thud(); P.flash = now(); } const a = (k / 4) * Math.PI * 2 + Math.PI / 4; P.parcels.push(parcelBox(s.g, x + Math.cos(a) * 4.3, top, z + Math.sin(a) * 4.3, 2));
-    if (k === 0) landed(n, f);
+    if (k === 0) { landed(n, f); says([Mo.sentWords(n)]); }
     await wait(0.2 * f); if (me !== stage.run) return;
     const back = [[x, 22, z], [L[0], 22, L[2]], L]; await flyTo(d, back, pathLen([[x, land, z], ...back]) / (1.4 * f)); if (me !== stage.run) return;
     flying.splice(flying.indexOf(d), 1); d.dispose(); })();
@@ -488,7 +488,8 @@ function built(list) {
 const floorSigns = () => [...document.querySelectorAll('.plate.depot, .plate.speech')];
 function keepIn() { const vw = view.clientWidth, vh = view.clientHeight;
   // a group's sign that would run under the band in a close view waits out of sight until the camera is back
-  for (const g of Object.values(groups)) { const el = g.sign.el; el.style.marginLeft = ''; const r = el.getBoundingClientRect(), v = view.getBoundingClientRect(), dx = Math.max(0, v.left + 8 - r.left) + Math.min(0, v.right - 8 - r.right);
+  const only = CLOSE.k > 0.2 && S.sending ? Mo.SITES[S.sending.site].serves : null;
+  for (const [id, g] of Object.entries(groups)) { const el = g.sign.el; el.style.marginLeft = ''; if (only && !(id in only)) { el.style.visibility = 'hidden'; continue; } const r = el.getBoundingClientRect(), v = view.getBoundingClientRect(), dx = Math.max(0, v.left + 8 - r.left) + Math.min(0, v.right - 8 - r.right);
     el.style.marginLeft = dx ? `${Math.round(dx)}px` : ''; el.style.visibility = r.bottom > v.bottom - 4 || r.top < v.top ? 'hidden' : ''; } for (const el of floorSigns()) { if (el.style.display === 'none') continue; const left = parseFloat(el.style.left) || 0, w = el.offsetWidth, toLeft = el.classList.contains('to-left'), mid = el.classList.contains('up');
   const a = mid ? left - w / 2 : toLeft ? left - w : left, shift = Math.min(0, vw - 10 - (a + w)) + Math.max(0, 10 - a); el.style.marginLeft = `${Math.round(shift)}px`; } }
 s.tick = (t) => { leanTick(now()); speechTick(); depotSign.hide = CLOSE.k > 0.2; depotLine.visible = !depotSign.hide; keepIn(); runFx(); padsTick(now()); town.tick(t); for (const g of Object.values(groups)) for (const f of g.figs) f.tick(t); for (const d of flying) d.tick(t); rings(t); };

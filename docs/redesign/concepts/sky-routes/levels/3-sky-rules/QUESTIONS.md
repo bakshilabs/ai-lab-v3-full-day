@@ -18,6 +18,8 @@ The brief was silent on the points below, so I chose the smallest thing that wor
 9. **No sparks when the glass rises.** Part B suggests sparks for several moments. I left them out of the rising glass of the areas, because sparks there covered the squares the child had just painted. Sparks still appear when a square is painted and at close calls.
 10. **Freeze hooks for checking.** `window.sky.freezeOn` and `window.sky.unfreeze` exist only so that the play script can stop an effect at its brightest for a picture. A child never uses them.
 
+11a. **The size of the craft.** The coordinator asked that craft be large enough to see clearly. The brief draws drones and taxis at size 2.5, and the gap of "1 drone long" is 2 units, so larger craft would make that gap look shorter than one drone. I kept size 2.5 and moved the camera closer while the flights fly instead. If the director wants larger craft, the three gaps would need to grow with them.
+
 ## Part B items that could not be built
 
 11. **Lights on the pads, rotors slowing, flags lifting, the ambient sound of the town and the ground traffic.** The shared district gives no way to drive these, and I may not edit `district/`. They are left out until the district offers them.

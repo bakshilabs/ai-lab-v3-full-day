@@ -63,7 +63,7 @@ export function applyLook(s, look, { centre = [-3, -3], half = 110 } = {}) {
   s.sun.color.set(look.sunColour); s.sun.intensity = look.sunPower; cam.far = 400; Object.assign(cam, { left: -half, right: half, top: half, bottom: -half }); cam.updateProjectionMatrix();
   if (sh.mapSize.x < 4096) { sh.mapSize.set(4096, 4096); if (sh.map) { sh.map.dispose(); sh.map = null; } }
   s.hemi.color.set(look.skyLight); s.hemi.groundColor.set(look.groundLight); s.hemi.intensity = look.lightPower;
-  drawSky(0, 0, look.skies); if (s.scene.fog) { s.scene.fog.color.set(look.hazeColour); s.scene.fog.density = look.haze; }
+  drawSky(0, 0, look.skies); if (s.scene.fog) { s.scene.fog.color.set(look.hazeColour); s.scene.fog.density = look.haze; s.scene.userData.hazeBase = look.haze; }
   const [top, midc, hor] = look.sky; U.uSkyTop.value.set(top); U.uSkyMid.value.set(midc); U.uHorizon.value.set(hor); U.uSunDir.value.copy(d); U.uSunCol.value.set(look.sunColour);
   U.uGlowCol.value.set(look.glowColour || '#fff1d2'); if (look.clouds) { U.uCTop.value.set(look.clouds.top); U.uCSide.value.set(look.clouds.side); U.uCBelly.value.set(look.clouds.belly); }
   if (look.night != null) U.uNight.value = look.night;
@@ -302,6 +302,7 @@ export function buildDistrict(parent, options = {}) {
   const lake = buildLake(g, { reflect: lakeHomes });
 
   // ---- trees (A3): five kinds, in loose clumps of two to five, never in rows; the wood; the avenue of poplars along Tower Road --------------
+  // (the avenue starts at z 36 on both sides, so that the street camera at z 30 sees the Sky Tower; see QUESTIONS.md)
   const hillTree = plotTree(g, hillTop.x2 - 1.6, hillTop.z1 + 1.6, { kind: 'oak', k: 1.1, y: 9 });
   for (let r = 7; r <= 8; r++) for (let c = 2; c <= 7; c++) { if (!inPlot(c, r)) continue; const w = toWorld(c, r), n = 2 + (hash(c, r * 3) < 0.5 ? 1 : 0);
     for (let k = 0; k < n; k++) { const x = w.x + (hash(c * 3 + k, r) - 0.5) * 4.2, z = w.z + (hash(r * 3 + k, c) - 0.5) * 4.2; if (!ok(x, z)) continue; anyTree(g, x, z, { k: 1.2, kind: hash(x, z) < 0.45 ? 'fir' : hash(z, x) < 0.15 ? 'blossom' : 'oak' }); } }
@@ -309,7 +310,7 @@ export function buildDistrict(parent, options = {}) {
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { if (kindAt(c, r) !== 'grass' || hash(c * 5.3, r * 2.9) > 0.22 || AVENUE(c, r) || HOSPITAL(c, r)) continue;
     const w = toWorld(c, r), n = 2 + Math.floor(hash(c * 1.9, r * 7.1) * 4);
     for (let k = 0; k < n; k++) { const x = w.x + (hash(c * 3 + k, r * 3) - 0.5) * 3.6, z = w.z + (hash(r * 3 + k, c * 3) - 0.5) * 3.6; if (!ok(x, z) || nearLine(x, z)) continue; anyTree(g, x, z); } }
-  for (let z = 12; z <= 60; z += 8) { if (z > 26 && z < 34) continue; const q = toSquare(12.8, z); if (kindAt(q.c, q.r) === 'grass' && ok(12.8, z)) plotTree(g, 12.8, z, { kind: 'poplar', k: 1.15, ry: z * 0.3, col: LEAVES[2] }); }
+  for (let z = 36; z <= 60; z += 8) { const q = toSquare(12.8, z); if (kindAt(q.c, q.r) === 'grass' && ok(12.8, z)) plotTree(g, 12.8, z, { kind: 'poplar', k: 1.15, ry: z * 0.3, col: LEAVES[2] }); }
   for (let z = 36; z <= 60; z += 8) { const q = toSquare(23.2, z); if (kindAt(q.c, q.r) === 'grass' && ok(23.2, z)) plotTree(g, 23.2, z, { kind: 'poplar', k: 1.15, ry: z * 0.3, col: LEAVES[2] }); }
 
   // ---- North Fields: three white wind turbines 22 tall whose blades turn once in six seconds ------------------------------------------------
@@ -567,8 +568,8 @@ export function buildDistrict(parent, options = {}) {
   // ---- night: the tint of the land, windows and lamps one by one, pools of light, the beam, the leaves, without building again ----------------
   const T1 = new THREE.Color('#2f6f78'), T2 = new THREE.Color('#1f4f6a');
   function setNight(n) { n = clamp(n); U.uNight.value = n;
-    if (n <= 0.6) { U.uTint.value.copy(T1); U.uTintK.value = 0.35 * n / 0.6; U.uWinOn.value = 0.7 * n / 0.6; }
-    else { const f = (n - 0.6) / 0.4; U.uTint.value.copy(T1).lerp(T2, f); U.uTintK.value = 0.35 + 0.2 * f; U.uWinOn.value = 0.7 + 0.15 * f; }
+    if (n <= 0.6) { U.uTint.value.copy(T1); U.uTintK.value = 0.6 * n / 0.6; U.uWinOn.value = 0.7 * n / 0.6; }
+    else { const f = (n - 0.6) / 0.4; U.uTint.value.copy(T1).lerp(T2, f); U.uTintK.value = 0.6 + 0.1 * f; U.uWinOn.value = 0.7 + 0.15 * f; }
     for (const [m, most] of lit) m.emissiveIntensity = most * clamp(n / 0.45);
     for (const l of lampLights) l.intensity = 34 * n; setCraftNight(n); dimLeaves(n * n * 0.8); beam.visible = n > 0.05; beamMat.opacity = 0.22 * n;
     const gone = n >= 0.9; for (const i of [8, 9, 10]) if (children[i]) children[i].group.visible = !gone; for (const kk of kites) { kk.kite.visible = !gone; kk.line.visible = !gone; }

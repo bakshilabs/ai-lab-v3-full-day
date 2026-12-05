@@ -266,7 +266,7 @@ function stepRun(real) {
 }
 // The director's decision 4: when the emergency drone reaches Old Town the camera dives in 1 second to the green, where the landing, its dust,
 // the man at his gate and the parcel fill the picture; after the landing it rises back in 1 second for the result. The inset is gone.
-const CLOSE = { eye: [44, 3.4, 36.5], at: [36.5, 3, 27.5], fov: 40 };
+const CLOSE = { eye: [45.5, 8, 36], at: [36.5, 1.6, 27.5], fov: 40 };   // high enough that the man at his gate does not hide the landing
 function onArrived() { diveIn(); }   // the minutes stop here: the medicine is above the Old Town stop
 async function diveIn() { S.dive = true; S.diveLook = false; s.minAspect = 1.9;
   tw(1, (k) => { const e = ease(k); EK.now = ESKY + (1.3 - ESKY) * e; E.group.scale.setScalar(EK.now); setSize(1 - 0.6 * e); if (k > 0.55 && !S.diveLook) { S.diveLook = true; ov.visible = false; for (const n of NOFLY) n.group.visible = false; applyLook(s, lookStreet, { centre: [36, 27] }); } });

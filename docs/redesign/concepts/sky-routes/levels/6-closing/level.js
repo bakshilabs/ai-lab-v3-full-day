@@ -32,7 +32,9 @@ Object.assign(s, { eye: [-3, 95, 147], at: [-3, 6, -3], fov: 40, still: true, mi
 // The town's block clouds drift at heights 70 to 90 in lanes that the circling camera of this level passes through, so here they are left out (QUESTIONS.md, 7)
 for (const c of town.clouds.list) c.p.visible = false;
 // the faint red glass of the child's zones
-for (const cell of E.rules.painted) noFly(s.g, cell, { faint: true });
+// The shared glass is unlit, so at night it shone as brightly as by day and read as the brightest thing in the town. The brief asks for faint
+// red glass, so in this night picture its colour is dimmed to match the night light; the rim on the ground is left as it is (QUESTIONS.md, 15)
+for (const cell of E.rules.painted) noFly(s.g, cell, { faint: true }).group.traverse((o) => { if (o.isMesh && o.material && o.material.map && o.material.transparent) o.material.color.setScalar(0.4); });
 
 // ---- B6 (1): stars over the night town, the moon low in the south-west, and the moon's light on Heron Lake -----------------------------------------
 // The stars and the moon sit on a ball round the camera, so they are always far away. The same stars and moon are seen from the Hill Top green.
@@ -283,7 +285,7 @@ function stepWho() {
       if (box !== c.box) {   // it slides gently across to the box that Florence's sentence names
         setTimeout(() => { const b0 = el.getBoundingClientRect(); slot(c.box).append(el); const z = el.getBoundingClientRect(); el.style.transition = 'none'; el.style.transform = `translate(${b0.left - z.left}px, ${b0.top - z.top}px)`;
           void el.offsetWidth; el.style.transition = `transform ${0.9 / SPEED}s cubic-bezier(.45,.05,.3,1)`; el.style.transform = 'none';
-          setTimeout(() => { el.style.transition = ''; el.classList.remove('land'); void el.offsetWidth; el.classList.add('land'); SS.thud(true); done(); }, 950 / SPEED); }, 640 / SPEED);
+          setTimeout(() => { el.style.transition = ''; el.classList.remove('land'); void el.offsetWidth; el.classList.add('land'); el.dataset.slid = '1'; SS.thud(true); done(); }, 950 / SPEED); }, 640 / SPEED);
       } else done();
     });
   }

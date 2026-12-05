@@ -20,22 +20,21 @@ To make Sky Routes on the journey's map show the Sky Tower, the hill and the lak
 
 The engine's times cannot be set from a route file, so, as the brief allows, `journey/engine.js` is a copy of the City Streets `journey.js` with only the four times changed (3, 0.6, 8 and 0.4 seconds).
 
-## 5. The longest wait is 14.5 seconds, and the brief asks for 12 or less
+## 5. The longest wait (answered by the director's decision 1)
 
-The brief says the journey takes 12 seconds and the camera then glides for 2.5 seconds to the Depot roof, and that the drones can be clicked when the camera has arrived. No control can be used in the whole of that time, so the longest wait is 14.5 seconds. I did not change either timing. Should the drones become clickable as the glide begins, or should the glide be counted apart from the journey?
+The director decided that the four drones can be clicked from the moment the glide to the roof begins, so the longest wait is the 12 seconds of the journey. The level now does this, and the counts show 12.
 
 ## 6. Where people and signs stand
 
-- The family on the Depot roof stand at z = −4.3, not −3.5, because −3.5 is off the edge of the roof (the roof ends at −3.85).
-- The name signs of the two back drones ("Orange" and "Teal") stand beside their rings instead of under them, because under them they sat on the front drones.
-- The van's counter hangs under the van instead of above it, because above it covered the drone's ring from the high view.
+- The family on the Depot roof first stood at z = −4.3, because −3.5 is off the edge of the roof. In the director's new roof view (decision 2) they stood in front of the drones, so they now stand in the back right-hand corner of the roof, at x = 43.9 and z from −11 to −13.4, facing west towards the drones.
+- The four name signs stand in a diamond round the drones (Orange above its drone, Teal and Purple to the right, Pink to the left), because in the new view the drones overlap on screen and a sign under each drone sat on the next one.
+- The van's counter now stands above the van again, because the high view is gone.
 - The grandmother's speech sign stands to her left, because above her the drone's counter covered it at the end of the flight.
 - The grandmother stands at (−61, 9, −31), beside site 1, so that the drone lands beside her and not on her.
 
 ## 7. Small things the brief did not say
 
 - The counters say "1 minute" when they pass one, not "1 minutes".
-- The circling drones fly at height 22 round the Sky Tower, which is above the top of the picture from the Depot roof as the brief sets it, so the child does not see them, or the ribbon of light, from the roof. Should the roof camera look a little higher, or should the circle be lower?
 - After the journey, the kit's placeholder label ("This is a trial level. Its words are placeholders.") replaces the journey's label.
 - "Play again" opens the level again from the world map, with the journey, at double speed, and is a plain button, not a yellow one, because it is not the way on.
 - The family on the roof are plain figures without the yellow pack, because yellow is only for things that can be clicked.
@@ -46,3 +45,14 @@ The brief says the journey takes 12 seconds and the camera then glides for 2.5 s
 - `sky-sound.js` has no `ambience` yet, so the level calls it only if it exists. It will start by itself once the district has it.
 - The landing in the race is on the Hill Top green, which has no pad, so there are no pad lights to run round the rim. The landing has the rotors slowing, the shadow closing up, the ring of dust and the soft knock.
 - The district has no `traffic` option yet, so I could not see it in this level.
+
+## 9. Carrying out the director's decisions (5 December 2026)
+
+- **The roof view.** No view from the Depot roof shows both the four drones at a good size and the whole Sky Tower with the circle round it: every view I measured needed a lens of between 63 and 76 degrees. I chose an eye at (48.7, 9.4, 0.9), east of the drones, looking at (35.85, 10.8, −14.36) with a lens of 74 degrees. The drones are in the lower half and the tower, the circle and the ribbon in the upper half, clear of the title pill, but the drones are smaller than in the brief's view. The circle was lowered from height 22 to 16 and its radius cut from 14 to 10, as decision 2 allows. The circling drones are drawn at 1.7 times the usual size and the ribbon is thicker and stays lit for 1.5 seconds before it fades, so that the change of colour can be seen in a picture.
+- **The race.** The wide view is at (14, 36, 44) looking at (−12, 2, −19) with a lens of 48 degrees, reached in a 2 second glide. The drone's camera is 12 behind and 6 above, the van's 11 behind and 5.5 above, both eased. After an arrival the camera stays for 1 second and glides back to the wide view in 1.4 seconds if the other is still to be sent. When both have arrived it glides to a view of the hill from the north-west, at (−78, 22, −50) looking at (−53, 7, −37), which shows the grandmother, the drone and the van together.
+- **The van's ride** is now 8.5 seconds instead of the brief's 11, so that the longest wait in the race (the ride, the stay on the arrival and the glide back) is under 12 seconds even on a slow machine. Its counter still runs evenly to 14.
+- **The van's last stretch.** On the last fifth of its ride the camera eases out to the hill view instead of staying behind the van, because behind the van the roofs of the Hill Homes filled the picture.
+- **A fault in the brief's road for the van.** The van's last leg, west along z = −42 from x = −36 to (−50, −42), is not a road: it runs through two of the Hill Homes squares (columns 7 and 6 of row 4), and the van ends inside a home, nose first through its wall. This is visible in the last picture. I have not changed the route, because it is the brief's. Should the van stop at the top of Hill Road at (−36, −42), or should its last leg go round the homes?
+- **The edge tags.** While one is followed, the other's counter is a tag on the edge of a frame that keeps clear of the pills at the top, on the line from the middle of the picture towards it, with a small pointer just outside the tag pointing that way. The grandmother's speech sign is hidden while the camera rides behind one of the two, and shows again in the wide and hill views.
+- **The sparks** open 2.2 units in front of the thing pressed, towards the camera, and their size grows with the distance from the camera, so that they read the same on the roof and in the wide view. There are twelve of them and they last 0.6 seconds.
+- **The cloud** is a heap of white blocks about 22 wide round the middle of the glide's arc, and a white veil over the picture thickens as the camera passes through it and clears behind it.
