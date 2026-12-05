@@ -1,0 +1,12 @@
+/* The signs of the opening. Every size is 14 pixels or more (DIRECTION.md section 6). Yellow is kept for what can be clicked. */
+/* the name of a drone hangs below its launch circle, so that it never covers the drone or its ring */
+.plate.under { transform: translate(-50%, 0); font-size: 16px; padding: 4px 10px 5px; }
+/* the grandmother's words: a speech sign with a tail pointing down to her */
+.plate.speech { font-size: 17px; padding: 6px 12px 7px; background: #fff; }
+.plate.speech::after { content: ""; position: absolute; left: 50%; bottom: -12px; margin-left: -9px; border: 9px solid transparent; border-top-color: var(--ui-ink); border-bottom: 0; }
+/* the two counters above the van and the drone */
+.plate.count { font-size: 17px; padding: 5px 11px 6px; background: #fff; }
+@media (max-width: 900px), (max-height: 640px) { .plate.under, .plate.speech, .plate.count { font-size: 15px; } }
+/* the back two names sit beside their rings, outside them */
+.plate.side { font-size: 16px; padding: 4px 10px 5px; } .plate.side.left { transform: translate(-100%, -50%); } .plate.side.right { transform: translate(0, -50%); }
+@media (max-width: 900px), (max-height: 640px) { .plate.side { font-size: 15px; } }

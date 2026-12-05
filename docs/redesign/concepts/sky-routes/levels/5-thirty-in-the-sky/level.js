@@ -291,17 +291,17 @@ function renderDay(line = null) { const d = dayNow(), good = KINDS.every((k) => 
   const say = line ? [line] : [good ? 'Thirty craft flew all day. Nobody steered them, and nothing went wrong, because your rules covered everything the day brought.' : 'That was the day. Each pin shows where a rule was missing, too loose or too strict. You can change your rules and run any part again.'];
   const box = document.createElement('div'); box.className = 'dayb';
   box.innerHTML = `<div class="dcounts">${KINDS.map((k) => { const m = Mo.MARKS[k](d[k]); return `<div class="dc">${ICON[k]}<span>${esc(Mo.COUNT_SENTENCE[k](d[k]))}</span><i class="mark ${m}">${{ g: '✓', f: '–', p: '✕' }[m]}</i></div>`; }).join('')}</div>
-    ${PARTS.map((p) => `<div class="drow" data-part="${p}"><b>${{ morning: 'Mornings', afternoon: 'Afternoons', evening: 'Evenings' }[p]}</b><button class="pg" data-d="-1" hidden>Earlier</button><div class="rbs"></div><button class="pg" data-d="1" hidden>More</button></div>`).join('')}`;
+    ${PARTS.map((p) => `<div class="drow" data-part="${p}"><b>${{ morning: 'Mornings', afternoon: 'Afternoons', evening: 'Evenings' }[p]}</b><button class="pg" data-d="-1" hidden>Earlier</button><div class="rbs"></div><button class="pg" data-d="1" hidden>More</button><button class="btn again" data-again="${p}">Run the ${p} again</button></div>`).join('')}`;
   const row1 = document.createElement('div'); row1.className = 'brow'; row1.append(btn('Keep this day', 'sun', keepDay), btn('Run the whole day again', '', () => { S.flow = 'again'; app.classList.remove('day'); runPart('morning'); }), btn('My rules', '', openBoard));
-  const row2 = document.createElement('div'); row2.className = 'brow quiet'; for (const p of PARTS) row2.append(btn(`Run the ${p} again`, '', () => { app.classList.remove('day'); runPart(p); }));
-  ui({ step: 'The whole day', say, tray: [box, row1, row2] });
+  ui({ step: 'The whole day', say, tray: [box, row1] });
   box.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const part = b.closest('.drow').dataset.part;
+    if (b.dataset.again) { app.classList.remove('day'); runPart(part); return; }
     if (b.classList.contains('pg')) { S.page[part] = (S.page[part] ?? 0) + +b.dataset.d; fillRows(); return; }
     const i = +b.dataset.i; S.shown[part] = i; showPinsOf(part, i); renderDay(Mo.runLine(S.runs[part][i])); };
   fillRows(); }
 // each row shows the runs of one part; when they do not all fit, Earlier and More turn to the other whole rows of buttons
 function fillRows() { for (const row of document.querySelectorAll('.drow')) { const part = row.dataset.part, list = S.runs[part], rbs = row.querySelector('.rbs'), [pe, pm] = row.querySelectorAll('.pg');
-  const room = row.clientWidth - 112, all = Math.max(1, Math.floor((room + 8) / 112)), per = list.length <= all ? list.length : Math.max(1, Math.floor((room - 2 * 104 + 8) / 112));
+  const room = row.clientWidth - row.querySelector('b').offsetWidth - row.querySelector('.again').offsetWidth - 3 * 8, all = Math.max(1, Math.floor((room + 8) / 92)), per = list.length <= all ? list.length : Math.max(1, Math.floor((room - 2 * 92 + 8) / 92));
   const pages = Math.ceil(list.length / per); if (S.page[part] == null) S.page[part] = pages - 1; S.page[part] = clamp(S.page[part], 0, pages - 1); const from = S.page[part] * per;
   rbs.innerHTML = list.slice(from, from + per).map((r) => `<button class="rb${r.i === list.length - 1 ? ' latest' : ''}${r.i === S.shown[part] ? ' on' : ''}" data-i="${r.i}" aria-pressed="${r.i === S.shown[part]}">${Mo.ordinal(r.i)}</button>`).join('');
   pe.hidden = pm.hidden = pages <= 1; pe.disabled = S.page[part] === 0; pm.disabled = S.page[part] === pages - 1; } }
@@ -315,13 +315,14 @@ function openBoard() { if (S.running || S.busy) return; saved = { step: S.step, 
 function closeBoard() { S.boardOpen = false; board.hidden = true; app.classList.remove('boarding'); S.step = saved.step; setStep(saved.title); $('say').innerHTML = saved.say; $('tray').replaceChildren(...saved.tray); showCounts(saved.cnt);
   if (saved.day) { app.classList.add('day'); renderDay(); } }
 const cardBtn = (card, i, words, on, dis = false) => `<button class="cb${on ? ' on' : ''}" data-card="${card}" data-i="${i}" aria-pressed="${on}"${dis ? ' disabled' : ''}>${esc(words)}</button>`;
-const choiceCard = (card) => `<section class="rc"><h3>${esc(Mo.CARDS[card].title)}</h3><div class="ch">${Mo.CARDS[card].choices.map(([v, w], i) => cardBtn(card, i, w, R[card] === v)).join('')}</div></section>`;
+const choiceCard = (card) => `<section class="rc"><div class="hd"><h3>${esc(Mo.CARDS[card].title)}</h3></div><div class="ch">${Mo.CARDS[card].choices.map(([v, w], i) => cardBtn(card, i, w, R[card] === v)).join('')}</div></section>`;
 function surpriseCard(card) { const part = Mo.CARDS[card].part, r = S.runs[part][S.runs[part].length - 1], last = r ? Mo.lastTime(r.events.filter((e) => e.card === card)) : '';
-  return `<section class="rc"><h3>${esc(Mo.CARDS[card].title)}</h3>${last ? `<p class="last">${esc(last)}</p>` : ''}<div class="ch">${Mo.CARDS[card].choices.map(([v, w], i) => cardBtn(card, i, w, R[card] === v, v === 'none' && R[card] !== 'none')).join('')}</div></section>`; }
-function zonesCard() { const locked = Mo.lockedAreas(S.pads);
-  const rows = ['school', 'lake', 'planes'].map((a) => `<div class="zrow"><button class="cb${R.zones[a] ? ' on' : ''}" data-zone="${a}" aria-pressed="${R.zones[a]}"${locked[a] ? ' disabled' : ''}><span class="tg"></span>${esc(Mo.ZONE_NAMES[a])}</button>${locked[a] ? `<span class="why">A pad is here, so drones must fly here.</span><button class="btn" data-move="${a}">Move the pad</button>` : ''}</div>`).join('');
+  return `<section class="rc"><div class="hd"><h3>${esc(Mo.CARDS[card].title)}</h3>${last ? `<p class="last">${esc(last)}</p>` : ''}</div><div class="ch">${Mo.CARDS[card].choices.map(([v, w], i) => cardBtn(card, i, w, R[card] === v, v === 'none' && R[card] !== 'none')).join('')}</div></section>`; }
+function zonesCard() { const locked = Mo.lockedAreas(S.pads), areas = ['school', 'lake', 'planes'];
+  const sw = areas.map((a) => `<button class="cb${R.zones[a] ? ' on' : ''}" data-zone="${a}" aria-pressed="${R.zones[a]}"${locked[a] ? ' disabled' : ''}><span class="tg"></span>${esc(Mo.ZONE_NAMES[a])}</button>`).join('');
+  const why = areas.filter((a) => locked[a]).map((a) => `<div class="zrow"><span class="why"><b>${esc(Mo.ZONE_NAMES[a])}:</b> A pad is here, so drones must fly here.</span><button class="btn" data-move="${a}">Move the pad</button></div>`).join('');
   const extra = R.extra >= 6 ? `<div class="zrow"><span class="why">Extra no-fly squares: ${R.extra}</span><button class="btn" data-takeaway="1">Take them away</button></div>` : '';
-  return `<section class="rc"><h3>No-fly zones</h3>${rows}${extra}</section>`; }
+  return `<section class="rc"><div class="hd"><h3>No-fly zones</h3></div><div class="zones">${sw}</div>${why}${extra}</section>`; }
 function renderBoard() { board.innerHTML = `<div class="col"><h2>Rules you made before</h2>${zonesCard()}<div class="pair">${choiceCard('gap')}${choiceCard('heights')}</div>${choiceCard('way')}</div><div class="col"><h2>Rules for surprises</h2>${Mo.SURPRISE.map(surpriseCard).join('')}</div>`; }
 board.onclick = (e) => { const b = e.target.closest('button'); if (!b || b.disabled) return;
   if (b.dataset.zone) { R.zones[b.dataset.zone] = !R.zones[b.dataset.zone]; counts.decisions++; updateGlass(); renderBoard(); return; }
@@ -352,6 +353,8 @@ function clickCraft(c) { const t = c.cr.tag(`${c.kind === 'taxi' ? 'Sky taxi' : 
 
 // ---- every picture ---------------------------------------------------------------------------------------------------------------------------------
 s.tick = (t) => { town.tick(t); for (const c of C) c.cr.tick(t);
+  // the shared town's clouds drift at the height of this level's camera: a cloud that comes near the camera is hidden, so that it never fills the picture
+  const cp = cam.position; for (const cl of town.clouds.list) { const q = cl.p.getWorldPosition(wv); cl.p.visible = S.step === 'end' || Math.hypot(q.x - cp.x, q.y - cp.y, q.z - cp.z) > 90; }
   if (S.step === 'end') { const now = performance.now(), dt = Math.min(0.2, (now - (S.endLast || now)) / 1000) * SPEED; S.endLast = now; for (const c of C) if (c.kind !== 'em') c.tau += dt; }
   const run = S.run, part = S.part, u = S.u, r = run && run.rules;
   // market day
@@ -367,7 +370,7 @@ s.tick = (t) => { town.tick(t); for (const c of C) c.cr.tick(t);
   const next = part === 'afternoon' && run && r.pad === 'next' && u >= 5 && u < 7.5; walkerPad.group.visible = next;
   if (next) { const a = run.nearPad, b = padAt(run.closedIdx), k = clamp((u - 5) / 2.5), x = a[0] + (b[0] - a[0]) * k, z = a[2] + (b[2] - a[2]) * k; walkerPad.set(x + 3, Math.max(groundAt(x + 3, z), Math.min(a[1], b[1])), z, Math.atan2(b[0] - a[0], b[2] - a[2])); }
   // Drone 17's broken sensor
-  const broken = part === 'evening' && run; sensorLight.visible = broken && Math.sin(t * 13) > -0.2; sensorSign.hide = !broken; if (broken) sensorSign.pos.set(d17.cr.x, d17.cr.y + 9, d17.cr.z);
+  const broken = part === 'evening' && run; sensorLight.visible = broken && Math.sin(t * 13) > -0.2; sensorSign.hide = !broken || S.step === 'day' || S.step === 'rules'; if (broken) sensorSign.pos.set(d17.cr.x, d17.cr.y + 9, d17.cr.z);
   const help = broken && r.sensor === 'land'; walker17.group.visible = help;
   if (help) { const L = d17.landSpot, k = clamp((u - 0.6) / 1.9); walker17.set(L[0] + 9 - 6.5 * k, L[1], L[2] + 1, -Math.PI / 2); }
   // the plane on its way in, and the cleared path of the emergency drone

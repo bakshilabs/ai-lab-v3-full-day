@@ -38,6 +38,10 @@ Is it acceptable that "No path" takes 11 minutes, or should the line be longer, 
 ## The run
 
 - The "Waiting" sign has a small digital clock picture beside the word. The count "Waiting" shows the craft that are waiting at that moment.
+- Only craft that wait in the air carry a "Waiting" sign. Under "The whole sky" the craft come down to wait, and 23 signs covered the picture, so craft that came down have no sign; the count "Waiting" still counts them.
+- The yellow handles and the sign that names the width show only while the child chooses a path. During a run and on the result they are hidden, because they cannot be used then and yellow is only for things that can be clicked.
+- The emergency drone has a red and white ring under it on the sky screen, so that it can be told from the other craft at a glance. The brief did not say how it should stand out.
+- The run being shown again in the list is marked in pale blue, not yellow, because it cannot be clicked.
 - A craft that has already come down cannot be clicked, so under "The whole sky" only Taxi 7 can be clicked.
 - Under "The whole sky" the craft that came down dim their lights. No other craft dim.
 - Florence says one sentence at a time during a run: the latest thing that happened, except that her warning about Taxi 7 comes first while the ring is on. "The flight goes by faster this time." is said only during the first 3 seconds of the second run.

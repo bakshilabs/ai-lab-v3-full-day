@@ -50,6 +50,7 @@
   .trybtn.on { background: #dff1fb; box-shadow: inset 0 0 0 2px var(--ui-ink); transform: translateY(2px); cursor: default; }
   .pager { flex: none; display: flex; } .pager[hidden] { display: none; } .pg { margin-right: 0; margin-left: 6px; background: var(--ui-paper); } .pg:disabled { border-style: dashed; box-shadow: none; transform: translateY(2px); color: var(--ui-ink-soft); cursor: default; }
   .rbtns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+  @media (min-height: 700px) { .tried .chips { height: 88px; } }
   @media (max-width: 900px), (max-height: 640px) { .say { font-size: 17px; } .marks .btn { font-size: 17px; padding: 6px 10px; } .rrow { font-size: 15px; } .count { font-size: 17px; } .plate.width { font-size: 15px; } }
   @media (max-height: 700px) { .band { min-height: 0; padding-top: 8px; padding-bottom: 10px; } .say { font-size: 17px; padding: 9px 16px; } .rrow { padding: 4px 9px; } .bigmin b { font-size: 28px; } }
 </style>

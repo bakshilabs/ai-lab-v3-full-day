@@ -207,7 +207,7 @@ function placeRun(R) {
   const e = R.eAt(), h = R.eHeight(); E.set(e[0], eY(groundAt(e[0], e[1]) + (R.arrived ? 0 : 0) + h, 3.25), e[1], HEADING_E); E.setTilt(R.arrived ? 0 : 0.21 * (R.v / MD.E_FAST), 0);
 }
 function signs(R) {
-  for (const [i, k] of crafts.entries()) { const c = R.craft[i], show = !!R && c.waitingNow && c.waitT >= 1 && !R.touchdown; k.sign.hide = !show; if (!show) continue;
+  for (const [i, k] of crafts.entries()) { const c = R.craft[i], show = !!R && c.waitingNow && c.waitT >= 1 && !c.down && !R.touchdown;   // craft that came down to wait need no sign (QUESTIONS.md) k.sign.hide = !show; if (!show) continue;
     const sd = MD.sideOf([c.x, c.z]), sg = sd >= 0 ? 1 : -1, a = MD.at(MD.alongOf([c.x, c.z]) / MD.LEN, sd + sg * 5.5); k.sign.pos.set(a[0], c.y, a[1]); k.sign.el.classList.toggle('south', sg < 0); }
   const t7 = R.craft.find((c) => c.taxi7), warnOn = R.warnedAt !== null && !t7.clicked && !R.taxi7Passed && !R.touchdown;
   ring7.visible = warnOn; sign7.hide = !warnOn;
