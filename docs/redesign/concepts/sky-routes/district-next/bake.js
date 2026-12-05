@@ -65,6 +65,10 @@ function onCompile(sh) {
 #ifdef CLOUDS
 { float s = 0.0; for (int i = 0; i < 6; i++) { vec4 c = uClouds[i]; vec2 d = (vLW.xz - c.xy) / c.z; s = max(s, c.w * exp(-dot(d, d) * 2.5)); } diffuseColor.rgb *= 1.0 - s; }
 #endif
+`).replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+#ifdef HOLE
+  if (vLW.x > 33.0 && vLW.x < 57.0 && vLW.z > -39.0 && vLW.z < -27.0) discard;
+#endif
 `).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 #ifdef GLOWLEAF
   totalEmissiveRadiance += diffuseColor.rgb * 0.22 * (1.0 - min(1.0, uNight * 1.6));
@@ -95,7 +99,7 @@ function onCompile(sh) {
 }
 export function patch(mat, o = {}) {
   const d = mat.defines || (mat.defines = {});
-  for (const [k, def] of [['tint', 'TINT'], ['clouds', 'CLOUDS'], ['sway', 'SWAY'], ['glowLeaf', 'GLOWLEAF'], ['win', 'WIN'], ['winKey', 'WINKEY'], ['far', 'FAR'], ['pools', 'POOLS'], ['glassy', 'GLASSY'], ['direct', 'WINDIRECT']]) if (o[k]) d[def] = '';
+  for (const [k, def] of [['tint', 'TINT'], ['clouds', 'CLOUDS'], ['sway', 'SWAY'], ['glowLeaf', 'GLOWLEAF'], ['win', 'WIN'], ['winKey', 'WINKEY'], ['far', 'FAR'], ['pools', 'POOLS'], ['glassy', 'GLASSY'], ['direct', 'WINDIRECT'], ['hole', 'HOLE']]) if (o[k]) d[def] = '';
   if (o.horizon != null) { d.HORIZON = ''; mat.userData.horK = { value: o.horizon }; }
   if (o.pools) mat.userData.pools = o.pools;
   mat.userData.patched = true; mat.onBeforeCompile = onCompile; mat.customProgramCacheKey = () => 'sky:' + Object.keys(d).sort().join(','); mat.needsUpdate = true; return mat;

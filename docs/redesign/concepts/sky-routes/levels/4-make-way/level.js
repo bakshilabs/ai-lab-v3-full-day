@@ -73,7 +73,11 @@ const s = newScene(104, lookStreet); applyLook(s, lookStreet, { centre: [-3, -3]
 const town = buildDistrict(s.g, { hour: 17, minute: 30, night: lookStreet.night, people: true, pads: rec.pads, colour: rec.colour, traffic: false });   // no cars on the roads: the sky screen looks straight down (QUESTIONS.md)
 town.setClock(17, 30);
 for (const cell of rec.rules.painted) noFly(s.g, cell, { faint: true });
-const ROOF = { eye: [-48, 18, -1], at: [-57, 16.2, -9], fov: 48 }, SKY = { eye: [-3, 330, -2.9], at: [-3, 0, -3], fov: 26 };
+const ROOF = { eye: [-48, 18, -1], at: [-57, 16.2, -9], fov: 48 }, SKY = { eye: [-3, 330, 9.1], at: [-3, 0, 9], fov: 26 };
+// The director's decision 1: from straight above, the town spans the full width of the picture at every size, and the far land is cropped.
+// The picture shows 172 units across (the width of the plot), and never less than 64 units from top to bottom.
+const skyFov = () => { const a = Math.max(0.5, cam.aspect || 2), d = 330 - 16.5, w = 2 * Math.atan(86 / (d * a)), h = 2 * Math.atan(32 / d); return Math.max(w, h) * 180 / Math.PI; };
+const ESKY = 4.6, EK = { now: 1.3 };   // the emergency drone's size on the sky screen (decision 2: clearly the largest thing in the sky), and its size now
 Object.assign(s, ROOF, { still: false, minAspect: 1.9 });
 
 // the nurse on the hospital roof, clipping the box under the emergency drone
@@ -116,7 +120,8 @@ for (let r = 30; r <= 150; r += 30) flat(new THREE.RingGeometry(r - 0.3, r + 0.3
   const hm = new THREE.Mesh(new THREE.ShapeGeometry(shape), white); hm.rotation.x = -Math.PI / 2; hm.renderOrder = 5; h.add(hm); const door = new THREE.Mesh(new THREE.PlaneGeometry(1, 1.5), red); door.rotation.x = -Math.PI / 2; door.position.set(0, 0.05, 1.05); door.renderOrder = 6; h.add(door); }
 // the path: a band of pale blue light along the line with a bright edge on each side, and a round yellow handle in the middle of each edge
 const EDGE = { none: 0, narrow: 4, wide: 15, whole: 40 };   // how far each edge is drawn from the line; at "The whole sky" the light covers the whole plot
-const HANDLE = (p) => EDGE[p] + 4.5;                       // the middle of a handle, which sits just outside its edge (QUESTIONS.md)
+const HSIDE = { none: 4.5, narrow: 8.5, wide: 19.5, whole: 25 };   // the middle of a handle: just outside its edge, and for "The whole sky" inside the picture (QUESTIONS.md)
+const HANDLE = (p) => HSIDE[p];
 const bandMat = new THREE.MeshBasicMaterial({ color: '#9fd8ee', transparent: true, opacity: 0.35, depthWrite: false }), edgeMat = new THREE.MeshBasicMaterial({ color: brightC('#c9f1ff', 1.5), transparent: true, opacity: 0.95, depthWrite: false });
 const band = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), bandMat); band.rotation.set(-Math.PI / 2, 0, 0); band.renderOrder = 4; ov.add(band);
 const plot = new THREE.Mesh(new THREE.PlaneGeometry(176, 140), bandMat); plot.rotation.x = -Math.PI / 2; plot.position.set(-3, 16.5, -3); plot.renderOrder = 4; ov.add(plot);
@@ -127,8 +132,8 @@ const handles = [1, -1].map((sg) => { const g = group(ov, 0, 17.2, 0), rim = new
   for (const d of [-1.2, 0, 1.2]) { const grip = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 4.2), INKM); grip.rotation.set(-Math.PI / 2, 0, 0); grip.rotateZ(-Math.atan2(MD.U[1], MD.U[0])); grip.position.set(MD.U[0] * d, 0.1, MD.U[1] * d); grip.renderOrder = 9; g.add(grip); }
   return { g, sg }; });
 const haloE = group(ov, 0, 16.95, 0);
-{ const w = new THREE.Mesh(new THREE.CircleGeometry(6.2, 48), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.75, depthWrite: false })); w.rotation.x = -Math.PI / 2; w.renderOrder = 6; haloE.add(w);
-  const r = new THREE.Mesh(new THREE.RingGeometry(6.2, 7.6, 48), new THREE.MeshBasicMaterial({ color: brightC('#e5484d', 1.3), depthWrite: false })); r.rotation.x = -Math.PI / 2; r.renderOrder = 6; haloE.add(r); }
+{ const w = new THREE.Mesh(new THREE.CircleGeometry(7.6, 48), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.75, depthWrite: false })); w.rotation.x = -Math.PI / 2; w.renderOrder = 6; haloE.add(w);
+  const r = new THREE.Mesh(new THREE.RingGeometry(7.6, 9.2, 48), new THREE.MeshBasicMaterial({ color: brightC('#e5484d', 1.3), depthWrite: false })); r.rotation.x = -Math.PI / 2; r.renderOrder = 6; haloE.add(r); }
 const turnFlat = (m) => { m.rotation.set(-Math.PI / 2, 0, 0); m.rotateZ(-Math.atan2(MD.U[1], MD.U[0])); };
 function drawPath(path) {
   const w = EDGE[path], mid = MD.at(0.5);
@@ -137,7 +142,7 @@ function drawPath(path) {
   if (band.visible) { band.scale.set(MD.LEN * u, 2 * w, 1); turnFlat(band); band.position.set(um[0], 16.5, um[1]); }
   edges.forEach((m, i) => { m.visible = band.visible; if (!m.visible) return; const p = MD.at(u / 2, (i ? -1 : 1) * w); m.scale.set(MD.LEN * u, 0.8, 1); turnFlat(m); m.position.set(p[0], 16.6, p[1]); });
   for (const h of handles) { const p = MD.at(0.5, h.sg * HANDLE(path)); h.home = [p[0], p[1]]; if (!(drag.on === h && drag.moved) && !h.settling) h.g.position.set(p[0], 17.2, p[1]); h.g.visible = S.step === 'path'; }
-  widthSign.el.textContent = MD.PATH_NAME[path]; const sp = MD.at(0.3, -(EDGE[path] + 16)); widthSign.pos.set(sp[0], 17, sp[1]);
+  widthSign.el.textContent = MD.PATH_NAME[path]; const sp = MD.at(0.3, -Math.min(EDGE[path] + 12, 22)); widthSign.pos.set(sp[0], 17, sp[1]);
 }
 // Taxi 7's pulsing yellow ring, 18 units across
 const ring7 = new THREE.Mesh(new THREE.RingGeometry(7.9, 9, 64), new THREE.MeshBasicMaterial({ color: brightC('#ffdf3d', 1.3), transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide })); ring7.rotation.x = -Math.PI / 2; ring7.renderOrder = 9; ring7.visible = false; s.g.add(ring7);
@@ -145,13 +150,13 @@ const ring7 = new THREE.Mesh(new THREE.RingGeometry(7.9, 9, 64), new THREE.MeshB
 const ringE = new THREE.Mesh(new THREE.RingGeometry(2.7, 3.4, 48), new THREE.MeshBasicMaterial({ color: brightC('#ffdf3d', 1.3), transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide })); ringE.rotation.x = -Math.PI / 2; ringE.position.set(PAD[0], PAD[1] + 0.15, PAD[2]); s.g.add(ringE);
 
 // ---- trails: a fading ribbon 12 units long behind each craft, in the fleet's colour --------------------------------------------------------
-const TRAIL_N = 16, TRAIL_LEN = 12, TRAIL_W = 1.3, trailCol = new THREE.Color(COL).multiplyScalar(1.5);
+const TRAIL_N = 20, TRAIL_LEN = 16, TRAIL_W = 1.9, trailCol = new THREE.Color(COL).multiplyScalar(1.6), zipCol = new THREE.Color('#fff1c4').multiplyScalar(2.2), tcol = new THREE.Color();
 for (const k of crafts) { const geo = new THREE.BufferGeometry(), pos = new Float32Array((TRAIL_N + 1) * 2 * 3), col = new Float32Array((TRAIL_N + 1) * 2 * 4), idx = [];
   for (let i = 0; i < TRAIL_N; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 4)); geo.setIndex(idx);
   const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide })); m.frustumCulled = false; m.renderOrder = 6; m.visible = false; s.g.add(m); k.trail = m; k.hist = []; }
 function updateTrail(k, now) {
-  const h = k.hist, x = k.api.x, z = k.api.z, y = k.api.y - 1.2;
+  const h = k.hist, x = k.api.x, z = k.api.z, y = k.api.y - 1.2, zip = k.zip || 0; tcol.copy(trailCol).lerp(zipCol, zip);
   if (!h.length || Math.hypot(h[0][0] - x, h[0][2] - z) > 0.4) h.unshift([x, y, z, now]); else { h[0][1] = y; }
   // a point older than 5 seconds of the flight fades out, so that a craft that hovers loses its trail
   let len = 0, cut = h.length; for (let i = 1; i < h.length; i++) { len += Math.hypot(h[i][0] - h[i - 1][0], h[i][2] - h[i - 1][2]); if (len > TRAIL_LEN + 1) { cut = i + 1; break; } } h.length = Math.min(h.length, cut);
@@ -159,10 +164,10 @@ function updateTrail(k, now) {
   let total = 0; const acc = [0]; for (let i = 1; i < pts.length; i++) { total += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][2] - pts[i - 1][2]); acc.push(total); }
   for (let i = 0; i <= TRAIL_N; i++) { const d = Math.min(total, TRAIL_LEN) * i / TRAIL_N; let j = 1; while (j < pts.length - 1 && acc[j] < d) j++; const a = pts[Math.max(0, j - 1)], b = pts[Math.min(pts.length - 1, j)], seg = (acc[j] - acc[j - 1]) || 1, t = pts.length > 1 ? Math.min(1, Math.max(0, (d - acc[j - 1]) / seg)) : 0;
     const px = a[0] + (b[0] - a[0]) * t, pz = a[2] + (b[2] - a[2]) * t, py = a[1] + (b[1] - a[1]) * t, age = now - (a[3] + (b[3] - a[3]) * t);
-    let dx = b[0] - a[0], dz = b[2] - a[2]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; const w = TRAIL_W * (1 - i / TRAIL_N * 0.6);
+    let dx = b[0] - a[0], dz = b[2] - a[2]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; const w = TRAIL_W * (1 + 0.5 * zip) * (1 - i / TRAIL_N * 0.6);
     pos.setXYZ(i * 2, px - dz * w, py, pz + dx * w); pos.setXYZ(i * 2 + 1, px + dz * w, py, pz - dx * w);
-    const alpha = 0.75 * (1 - i / TRAIL_N) * Math.max(0, 1 - Math.max(0, age - 2) / 3) * (total > 0.5 ? 1 : 0);
-    for (const v of [i * 2, i * 2 + 1]) col.setXYZW(v, trailCol.r, trailCol.g, trailCol.b, alpha); }
+    const alpha = (0.85 + 0.15 * zip) * (1 - i / TRAIL_N) * Math.max(0, 1 - Math.max(0, age - 2 - 3 * zip) / 3) * (total > 0.5 ? 1 : 0);
+    for (const v of [i * 2, i * 2 + 1]) col.setXYZW(v, tcol.r, tcol.g, tcol.b, alpha); }
   pos.needsUpdate = true; col.needsUpdate = true;
 }
 
@@ -205,11 +210,21 @@ const HEADING_E = Math.atan2(MD.U[0], MD.U[1]);
 function placeIdle() { for (const k of crafts) { const p = k.c.pos(S.idleT); k.api.set(p[0], p[2], p[1], p[3]); k.api.setTilt(0.21, 0); } }
 // the roof: craft very near the camera are left out of the picture, so that none flies through it
 const nearCam = (k) => Math.hypot(k.api.x - ROOF.eye[0], k.api.y - ROOF.eye[1], k.api.z - ROOF.eye[2]) < 14;
+// The director's decision 3: seen only, never in the rule. The model moves a craft that makes way straight out to the side; on the screen it
+// bows up to 5 units towards Old Town on the way out and 5 units back towards the hospital on the way home, so its trail curls.
+const ZIP = 5;
+function zipOf(k, c) { const om = Math.hypot(c.off[0], c.off[1]);
+  if (c.down || c.clicked || om < 0.05) { k.peak = 0; k.zip = Math.max(0, (k.zip || 0) - 0.01); return [0, 0]; }
+  const leaving = c.held; if (leaving) k.peak = Math.max(0.05, Math.hypot(c.offTo[0], c.offTo[1])); const p = Math.min(1, om / (k.peak || om)), b = ZIP * Math.sin(Math.PI * p) * (leaving ? 1 : -1);
+  k.zip = Math.min(1, (k.zip || 0) + 0.08); return [MD.U[0] * b, MD.U[1] * b]; }
 function placeRun(R) {
-  for (const [i, k] of crafts.entries()) { const c = R.craft[i]; k.api.set(c.x, c.y, c.z, c.heading); const moving = Math.hypot(c.vx, c.vz) > 0.5; k.api.setTilt(moving ? 0.21 : 0, 0); if (R.path === 'whole') dim(k, c.down && !c.clicked); else dim(k, false); }
-  const e = R.eAt(), h = R.eHeight(); E.set(e[0], eY(groundAt(e[0], e[1]) + (R.arrived ? 0 : 0) + h, 3.25), e[1], HEADING_E); E.setTilt(R.arrived ? 0 : 0.21 * (R.v / MD.E_FAST), 0);
+  for (const [i, k] of crafts.entries()) { const c = R.craft[i], zb = zipOf(k, c), x = c.x + zb[0], z = c.z + zb[1]; let hd = c.heading;
+    if (k.zip > 0.05 && k.lastXZ) { const dx = x - k.lastXZ[0], dz = z - k.lastXZ[1]; if (Math.hypot(dx, dz) > 0.02) k.zhd = Math.atan2(dx, dz); if (k.zhd !== undefined) hd = k.zhd; }
+    k.lastXZ = [x, z]; k.api.set(x, c.y, z, hd); const moving = Math.hypot(c.vx, c.vz) > 0.5; k.api.setTilt(moving ? 0.21 : 0, 0); if (R.path === 'whole') dim(k, c.down && !c.clicked); else dim(k, false); }
+  const e = R.eAt(), h = R.eHeight(); E.set(e[0], eY(groundAt(e[0], e[1]) + h, EK.now), e[1], HEADING_E); E.setTilt(R.arrived ? 0 : 0.21 * (R.v / MD.E_FAST), 0);
 }
 function signs(R) {
+  if (S.dive) { for (const k of crafts) k.sign.hide = true; ring7.visible = false; sign7.hide = true; return; }
   for (const [i, k] of crafts.entries()) { const c = R.craft[i], show = !!R && c.waitingNow && c.waitT >= 1 && !c.down && !R.touchdown;   // craft that came down to wait need no sign (QUESTIONS.md) k.sign.hide = !show; if (!show) continue;
     const sd = MD.sideOf([c.x, c.z]), sg = sd >= 0 ? 1 : -1, a = MD.at(MD.alongOf([c.x, c.z]) / MD.LEN, sd + sg * 5.5); k.sign.pos.set(a[0], c.y, a[1]); k.sign.el.classList.toggle('south', sg < 0); }
   const t7 = R.craft.find((c) => c.taxi7), warnOn = R.warnedAt !== null && !t7.clicked && !R.taxi7Passed && !R.touchdown;
@@ -226,7 +241,8 @@ s.tick = (t) => {
   if (S.step === 'roof' || S.step === 'path') { S.idleT += real * SPEED; if (!S.gliding) placeIdle(); }
   if (S.step === 'roof') { for (const k of crafts) k.api.group.visible = !nearCam(k); const p = 1 + 0.08 * Math.sin(t * 5); ringE.scale.set(p, p, p); }
   if (S.running && S.run) stepRun(real);
-  if (S.step !== 'roof') { const now = S.run && S.running ? S.run.t : S.idleT; for (const k of crafts) { k.trail.visible = true; updateTrail(k, now + (S.trailBase || 0)); } }
+  if (S.step !== 'roof') { const now = S.run && S.running ? S.run.t : S.idleT; for (const k of crafts) { k.trail.visible = !S.dive; updateTrail(k, now + (S.trailBase || 0)); } }
+  Eshadow.scale.setScalar(EK.now / 3.25);
   if (man.waving) { man.inner.rotation.z = Math.sin(t * 9) * 0.06; }
   haloE.position.set(E.x, 16.95, E.z); haloE.visible = E.y > 17.3;   // the halo stays only while the emergency drone is above it
   drawInset();
@@ -241,14 +257,22 @@ function stepRun(real) {
     if (S.holdAt !== null && R.t >= S.holdAt) { S.heldAt = S.holdAt; break; }
     const f = factor(R), use = DT / f; if (budget < use * 0.5) break; budget -= use;
     if (!R.touchdown) { const before = R.arrived, nEv = R.events.length; R.step(DT); for (let q = nEv; q < R.events.length; q++) if (R.events[q].kind === 'stop') closeCall(R); if (R.arrived && !before) onArrived(); if (R.touchdown) onTouchdown(); }
-    else { S.after += DT; if (S.after >= 1.5) { finishRun(); return; } }
+    else { S.after += DT; if (S.after >= 1.0) { finishRun(); return; } }
   }
   placeRun(R); signs(R); talk(R);
   const n = MD.minutesOf(R.landedAt ?? R.t); setMinutes(n);
-  if (R.arrived && !R.touchdown && R.dropY <= 3 && insetEl.hidden) { insetEl.hidden = false; }
   rollCount($('cHand'), W.handCount, R.craft.filter((c) => c.clicked).length); rollCount($('cWait'), W.waitCount, R.craft.filter((c) => c.waitingNow && c.waitT >= 1).length);
 }
-function onArrived() { /* the minutes stop here: the medicine is above the Old Town stop */ }
+// The director's decision 4: when the emergency drone reaches Old Town the camera dives in 1 second to the green, where the landing, its dust,
+// the man at his gate and the parcel fill the picture; after the landing it rises back in 1 second for the result. The inset is gone.
+const CLOSE = { eye: [44, 3.4, 36.5], at: [36.5, 3, 27.5], fov: 40 };
+function onArrived() { diveIn(); }   // the minutes stop here: the medicine is above the Old Town stop
+async function diveIn() { S.dive = true; S.diveLook = false; s.minAspect = 1.9;
+  tw(1, (k) => { const e = ease(k); EK.now = ESKY + (1.3 - ESKY) * e; E.group.scale.setScalar(EK.now); setSize(1 - 0.6 * e); if (k > 0.55 && !S.diveLook) { S.diveLook = true; ov.visible = false; applyLook(s, lookStreet, { centre: [36, 27] }); } });
+  await glide(CLOSE, 1); }
+async function riseBack() { s.minAspect = 0.1; SKY.fov = skyFov();
+  tw(1, (k) => { const e = ease(k); EK.now = 1.3 + (ESKY - 1.3) * e; E.group.scale.setScalar(EK.now); setSize(0.4 + 0.6 * e); if (k > 0.45 && S.diveLook) { S.diveLook = false; ov.visible = true; applyLook(s, lookHigh, { centre: [-3, -3] }); } });
+  await glide(SKY, 1); S.dive = false; }
 function onTouchdown() { thud(true); landingFx(); busy(true); S.after = 0; for (const m of parcelParts) m.visible = false; man.box = B(man.inner, 0, 0.42, 0.55, 0.55, 0.85, 0.55, '#ffffff'); man.arms = ['up', 'fwd']; const box = man.box; buildMan(); man.inner.add(box); man.waving = 1; }
 
 // Florence says what is happening, one sentence at a time (QUESTIONS.md says how the sentences take turns)
@@ -274,12 +298,12 @@ function stepRoof() {
 async function rise() {
   S.rising = true; busy(true); beep(660); pressFx(E.body, [E.x, E.y, E.z], 1.3); ringE.visible = false; FEEL.riseAt = fnow(); nurse.setArms(['down', 'up']);
   const me = { fog0: lookStreet.haze, fog1: lookHigh.haze }; s.still = true;
-  tw(2.5, (k) => { const e = ease(k); setSize(0.4 + 0.6 * e); E.group.scale.setScalar(1.3 + (3.25 - 1.3) * e); E.set(PAD[0], eY(PAD[1], 1.3 + (3.25 - 1.3) * e), PAD[2], HEADING_E); if (s.scene.fog) s.scene.fog.density = me.fog0 + (me.fog1 - me.fog0) * e; if (k > 0.35) ov.visible = true; });
-  await glide(SKY, 2.5); S.rising = false;
-  applyLook(s, lookHigh, { centre: [-3, -3] }); s.minAspect = 1.25; Eshadow.visible = true; for (const k of crafts) { k.shadow.visible = true; k.api.group.visible = true; }
+  tw(2.5, (k) => { const e = ease(k); setSize(0.4 + 0.6 * e); EK.now = 1.3 + (ESKY - 1.3) * e; E.group.scale.setScalar(EK.now); E.set(PAD[0], eY(PAD[1], EK.now), PAD[2], HEADING_E); if (s.scene.fog) s.scene.fog.density = me.fog0 + (me.fog1 - me.fog0) * e; if (k > 0.35) ov.visible = true; });
+  SKY.fov = skyFov(); s.minAspect = 0.1; await glide(SKY, 2.5); S.rising = false;
+  applyLook(s, lookHigh, { centre: [-3, -3] }); Eshadow.visible = true; for (const k of crafts) { k.shadow.visible = true; k.api.group.visible = true; }
   stepPath(false);
 }
-function skyView() { Object.assign(s, SKY, { still: true, minAspect: 1.25 }); applyLook(s, lookHigh, { centre: [-3, -3] }); ov.visible = true; ringE.visible = false; setSize(1); E.group.scale.setScalar(3.25); Eshadow.visible = true; for (const k of crafts) { k.shadow.visible = true; k.api.group.visible = true; } }
+function skyView() { SKY.fov = skyFov(); Object.assign(s, SKY, { still: true, minAspect: 0.1 }); applyLook(s, lookHigh, { centre: [-3, -3] }); ov.visible = true; ringE.visible = false; setSize(1); EK.now = ESKY; E.group.scale.setScalar(ESKY); Eshadow.visible = true; for (const k of crafts) { k.shadow.visible = true; k.api.group.visible = true; } }
 
 // the four marks in the band of the page, and the fact Florence says when the width changes
 function marks() { const box = document.createElement('div'); box.className = 'marks'; for (const p of MD.PATHS) { const b = btn(MD.PATH_NAME[p], `sun${p === S.path ? ' on' : ''}`, () => choose(p, true)); b.dataset.path = p; b.setAttribute('aria-pressed', p === S.path); box.append(b); } return box; }
@@ -288,7 +312,7 @@ function stepPath(again) {
   setStepName('path'); busy(false); S.running = false; S.run = null; S.idleT = 0; S.trailBase = 0; S.said = ''; S.alerted = false; minsEl.hidden = true; insetEl.hidden = true;
   for (const k of crafts) { k.hist = []; k.sign.hide = true; dim(k, false); } ring7.visible = false; sign7.hide = true; widthSign.hide = false;
   for (const m of parcelParts) m.visible = true; resetMan();
-  E.set(PAD[0], eY(PAD[1], 3.25), PAD[2], HEADING_E); E.setTilt(0, 0); drawPath(S.path); placeIdle();
+  E.set(PAD[0], eY(PAD[1], EK.now), PAD[2], HEADING_E); E.setTilt(0, 0); drawPath(S.path); placeIdle();
   ui({ step: W.pathTitle, say: W.path, tray: [marks(), btn(W.send, 'sun big', send)] });
   void again;
 }
@@ -298,7 +322,7 @@ function resetMan() { man.arms = ['down', 'down']; man.waving = 0; buildMan(); }
 const rc = new THREE.Raycaster(), v2 = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -17.2), hitP = new THREE.Vector3();
 const groundPoint = (e) => { const r = canvas.getBoundingClientRect(); v2.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); rc.setFromCamera(v2, cam); return rc.ray.intersectPlane(plane, hitP) ? [hitP.x, hitP.z] : null; };
 const handleAt = (e) => { const r = canvas.getBoundingClientRect(); for (const h of handles) { const p = project(h.g.position.x, h.g.position.y, h.g.position.z, r), q = project(h.g.position.x + 4.5, h.g.position.y, h.g.position.z, r), rad = Math.max(30, Math.abs(q[0] - p[0]) * 1.6); if (Math.hypot(e.clientX - p[0], e.clientY - p[1]) < rad) return h; } return null; };
-const widthFrom = (pt) => { const d = Math.abs(MD.sideOf(pt)) - 4.5; return d < 2 ? 'none' : d < 9.5 ? 'narrow' : d < 27.5 ? 'wide' : 'whole'; };
+const widthFrom = (pt) => { const d = Math.abs(MD.sideOf(pt)); return d < 6.5 ? 'none' : d < 14 ? 'narrow' : d < 22.25 ? 'wide' : 'whole'; };
 const drag = { on: null, carrying: false, from: null, x: 0, y: 0, moved: false };
 canvas.addEventListener('pointerdown', (e) => { if (S.step !== 'path') return; const h = handleAt(e); if (!h) return; beep(600); pressFx(h.g, [h.g.position.x, 17.4, h.g.position.z], 1.6); drag.on = h; drag.from = S.path; drag.x = e.clientX; drag.y = e.clientY; drag.moved = false; try { canvas.setPointerCapture(e.pointerId); } catch (er) { /* fine */ } });
 canvas.addEventListener('pointermove', (e) => { if (S.step !== 'path') return; if (drag.on) { if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6) drag.moved = true; if (drag.moved) { const pt = groundPoint(e); if (pt) { choose(widthFrom(pt), false); followPointer(drag.on, pt); } } } if (drag.on || drag.carrying || handleAt(e)) view.classList.add('can'); });
@@ -330,13 +354,13 @@ const ICON_HAND = '<svg viewBox="0 0 38 32" aria-hidden="true"><circle cx="19" c
 const ICON_CLOCK = '<svg viewBox="0 0 38 32" aria-hidden="true"><rect x="2" y="4" width="34" height="24" rx="5" fill="#141a2c" stroke="#1f2a44" stroke-width="2.5"/><g fill="#ffd23d"><rect x="7" y="10" width="3" height="12"/><rect x="17.5" y="12" width="3" height="3"/><rect x="17.5" y="18" width="3" height="3"/><rect x="25" y="10" width="7" height="3"/><rect x="29" y="10" width="3" height="12"/></g></svg>';
 function countsBox() { const b = document.createElement('div'); b.className = 'counts'; b.innerHTML = `<div class="count">${ICON_HAND}<span id="cHand">${esc(fill(W.handCount, 0))}</span></div><div class="count">${ICON_CLOCK}<span id="cWait">${esc(fill(W.waitCount, 0))}</span></div>`; return b; }
 
-function finishRun() {
-  const R = S.run; S.running = false; insetEl.hidden = true; man.waving = 0; humOff(); const res0 = R.result(); if (markMed(res0.minutes) === 'g' && markAll(res0.delayed) === 'g') setTimeout(goodWave, 100); else chime();
+async function finishRun() {
+  const R = S.run; S.running = false; insetEl.hidden = true; humOff(); await riseBack(); man.waving = 0; const res0 = R.result(); if (markMed(res0.minutes) === 'g' && markAll(res0.delayed) === 'g') setTimeout(goodWave, 100); else chime();
   for (const k of crafts) k.sign.hide = true; ring7.visible = false; sign7.hide = true;
   const t = { path: R.path, R, result: R.result(), snapshot: snap(R) }; S.tries.push(t); S.shown = S.tries.length - 1; showResult();
 }
 // what a flight left behind: where every craft and the emergency drone stood at the end, so that an earlier flight can be shown again without flying
-const snap = (R) => ({ craft: R.craft.map((c) => [c.x, c.y, c.z, c.heading, c.down && !c.clicked && R.path === 'whole']), e: [MD.B[0], eY(groundAt(MD.B[0], MD.B[1]), 3.25), MD.B[1]] });
+const snap = (R) => ({ craft: R.craft.map((c) => [c.x, c.y, c.z, c.heading, c.down && !c.clicked && R.path === 'whole']), e: [MD.B[0], eY(groundAt(MD.B[0], MD.B[1]), ESKY), MD.B[1]] });
 function showSnap(sn) { crafts.forEach((k, i) => { const c = sn.craft[i]; k.api.set(c[0], c[1], c[2], c[3]); k.api.setTilt(0, 0); dim(k, c[4]); }); E.set(sn.e[0], sn.e[1], sn.e[2], HEADING_E); E.setTilt(0, 0); for (const m of parcelParts) m.visible = false; }
 
 // ---- the result ------------------------------------------------------------------------------------------------------------------------------------
@@ -348,9 +372,10 @@ function florenceSays(r) { const out = []; if (r.hand > 0) out.push(fill(W.saidH
 const MARKS = { g: '✓', f: '–', p: '✕' };
 const MARK_PATH = { g: 'M7 15.5 L12.5 21 L22 9.5', f: 'M8 15 H22', p: 'M9 9 L21 21 M21 9 L9 21' }, MARK_WORD = { g: 'tick', f: 'dash', p: 'cross' };
 // a mark that draws itself, 0.3 seconds, after the picture and the sentence of its row (LOOK-AND-FEEL-UPGRADE.md B3.4); r is the row's place in the order
-const markHtml = (m, r) => { const d = (r * 0.35 + 0.2) / SPEED; return `<i class="mark ${m}" role="img" aria-label="${MARK_WORD[m]}" style="animation-delay:${d}s"><svg viewBox="0 0 30 30"><path d="${MARK_PATH[m]}" style="animation-delay:${d}s;animation-duration:${0.3 / SPEED}s"/></svg></i>`; };
-const rowStyle = (r) => `style="--d0:${(r * 0.35) / SPEED}s;--d1:${(r * 0.35 + 0.1) / SPEED}s;--dur:${0.25 / SPEED}s"`;
-function markSounds(t) { const r = t.result; [markMed(r.minutes), markAll(r.delayed)].forEach((m, i) => setTimeout(() => { if (S.step !== 'result') return; if (m === 'g') beep(988, 0.12, 'triangle', 0.07); else if (m === 'f') beep(587, 0.1, 'triangle', 0.06); else beep(247, 0.16, 'sine', 0.07); }, ((i * 0.35 + 0.2) / SPEED) * 1000)); }
+const ROWGAP = 0.7;   // the director's decision 5: the result rows arrive 0.7 seconds apart, each with its sound
+const markHtml = (m, r) => { const d = (r * ROWGAP + 0.2) / SPEED; return `<i class="mark ${m}" role="img" aria-label="${MARK_WORD[m]}" style="animation-delay:${d}s"><svg viewBox="0 0 30 30"><path d="${MARK_PATH[m]}" style="animation-delay:${d}s;animation-duration:${0.3 / SPEED}s"/></svg></i>`; };
+const rowStyle = (r) => `style="--d0:${(r * ROWGAP) / SPEED}s;--d1:${(r * ROWGAP + 0.1) / SPEED}s;--dur:${0.3 / SPEED}s"`;
+function markSounds(t) { const r = t.result; [markMed(r.minutes), markAll(r.delayed)].forEach((m, i) => setTimeout(() => { if (S.step !== 'result') return; if (m === 'g') beep(988, 0.12, 'triangle', 0.07); else if (m === 'f') beep(587, 0.1, 'triangle', 0.06); else beep(247, 0.16, 'sine', 0.07); }, ((i * ROWGAP + 0.2) / SPEED) * 1000)); [0, 1].forEach((i) => setTimeout(() => { if (S.step === 'result') beep(392 + i * 98, 0.06, 'triangle', 0.04); }, (i * ROWGAP / SPEED) * 1000)); }
 const craftIcon = (kind, on) => kind === 'taxi'
   ? `<svg viewBox="0 0 15 15"><rect x="3.5" y="2" width="8" height="11" rx="3" fill="${on ? '#1f2a44' : '#fff'}" stroke="#1f2a44" stroke-width="1.6"/><line x1="0.5" y1="5" x2="14.5" y2="5" stroke="#1f2a44" stroke-width="1.4"/><line x1="0.5" y1="10" x2="14.5" y2="10" stroke="#1f2a44" stroke-width="1.4"/></svg>`
   : `<svg viewBox="0 0 15 15"><line x1="3" y1="3" x2="12" y2="12" stroke="#1f2a44" stroke-width="1.4"/><line x1="12" y1="3" x2="3" y2="12" stroke="#1f2a44" stroke-width="1.4"/>${[[3, 3], [12, 3], [3, 12], [12, 12]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.3" fill="#fff" stroke="#1f2a44" stroke-width="1.2"/>`).join('')}<rect x="4.5" y="4.5" width="6" height="6" rx="1.5" fill="${on ? '#1f2a44' : '#fff'}" stroke="#1f2a44" stroke-width="1.6"/></svg>`;
@@ -408,7 +433,7 @@ function rollCount(el, template, n) { if (!el || el.dataset.n === String(n)) ret
 // B2.3: a handle being dragged follows the pointer, leans into its movement and throws a shadow, and the four places it can land glow; let go, it is pulled on to its place and lands with a knock, a ring of dust and the note
 for (const h of handles) { const sh = flatMesh(new THREE.CircleGeometry(5.3, 40), '#0b1020', 0.35, { order: 6 }); sh.position.set(1.4, -0.35, 1.4); sh.visible = false; h.g.add(sh); h.shadow = sh;
   h.places = MD.PATHS.map(() => { const m = flatMesh(new THREE.RingGeometry(3.6, 4.6, 40), brightC('#fff3b0', 1.2), 0.0, { order: 7, add: true }); ov.add(m); return m; }); }
-function followPointer(h, pt) { const side = Math.max(4.5, Math.min(48, MD.sideOf(pt) * h.sg)), p = MD.at(0.5, h.sg * side), was = h.lastSide ?? side; h.lastSide = side; h.g.position.set(p[0], 18.2, p[1]); h.lean = Math.max(-0.35, Math.min(0.35, (side - was) * 0.06)); }
+function followPointer(h, pt) { const side = Math.max(4.5, Math.min(28, MD.sideOf(pt) * h.sg)), p = MD.at(0.5, h.sg * side), was = h.lastSide ?? side; h.lastSide = side; h.g.position.set(p[0], 18.2, p[1]); h.lean = Math.max(-0.35, Math.min(0.35, (side - was) * 0.06)); }
 async function settle(h, quiet) { const from = h.g.position.clone(); h.settling = true; drawPath(S.path); const to = h.home;
   await addFx(0.25, (k) => { const e = ease(k); h.g.position.set(from.x + (to[0] - from.x) * e, 17.2 + Math.sin(k * Math.PI) * 1.2 + (from.y - 17.2) * (1 - e), from.z + (to[1] - from.z) * e); });
   h.settling = false; h.lean = 0; drawPath(S.path); thud(true); setTimeout(() => beep(523, 0.08), 100); ringFx(ov, to[0], 17.05, to[1], 4, 11, '#e8dcc0', 0.5, { op: 0.8 }); if (!quiet || true) unrollPath(); }
@@ -445,7 +470,8 @@ const sweep = group(ov, TOWER[0], 16.4, TOWER[1]);
   const fan = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); fan.renderOrder = 3; sweep.add(fan);
   const line = new THREE.Mesh(new THREE.PlaneGeometry(135, 0.7), new THREE.MeshBasicMaterial({ color: '#eaf6ff', transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending })); line.rotation.x = -Math.PI / 2; line.position.x = 82.5; line.renderOrder = 3; sweep.add(line); }
 // Make Way! (3): the emergency drone's blue light pulses on the roofs below it
-const blueGlow = flatMesh(new THREE.CircleGeometry(11, 48), '#3f8cff', 0.3, { depthTest: false, add: true, order: 2 }); s.g.add(blueGlow);
+const blueGlow = flatMesh(new THREE.CircleGeometry(12, 48), '#3f8cff', 0.3, { depthTest: false, add: true, order: 2 }); s.g.add(blueGlow);
+const blueBeam = group(s.g, 0, 0, 0); for (const a of [0, Math.PI]) { const m = flatMesh(new THREE.CircleGeometry(24, 24, a, 0.75), '#5fa8ff', 0.42, { depthTest: false, add: true, order: 2 }); blueBeam.add(m); }
 // Make Way! (4): on the hospital roof, the dusk sky of small lights moves behind the nurse
 const skyLights = (() => { const n = 90, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), meta = []; const cols = [new THREE.Color('#ffffff'), new THREE.Color(COL), new THREE.Color('#ff5a5a'), new THREE.Color('#4fe3d0'), new THREE.Color('#ffe08a')];
   for (let i = 0; i < n; i++) { const r = 20 + Math.random() * 110, a = Math.random() * Math.PI * 2, h = 24 + Math.random() * 34, w = (0.04 + Math.random() * 0.08) * (Math.random() < 0.5 ? -1 : 1); meta.push({ r, a, h, w, tw: Math.random() * 6 }); const c = cols[i % cols.length].clone().multiplyScalar(1.6); col.set([c.r, c.g, c.b], i * 3); }
@@ -458,7 +484,7 @@ function feelTick() {
   if (!FEEL.shown) { FEEL.shown = true; requestAnimationFrame(() => { fadeEl.style.transition = `opacity ${0.4 / SPEED}s ease`; fadeEl.style.opacity = '0'; setTimeout(() => fadeEl.remove(), 400 / SPEED + 300); }); }
   for (const f of [...FEEL.fx]) { const k = Math.min(1, (t - f.t0) / f.dur); f.fn(k); if (k >= 1) { FEEL.fx.splice(FEEL.fx.indexOf(f), 1); f.res(); } }
   // B1.2 and B1.3: the camera drifts by half a degree over 9 seconds and back (not while a handle is held), and leans 6 per cent towards an important place
-  if (!S.rising) { const base = S.step === 'roof' ? ROOF : SKY, dragging = !!(drag.on || drag.carrying); if (!dragging) FEEL.drift = Math.sin(t * Math.PI * 2 / 18);
+  if (!S.rising && !S.dive) { if (S.step !== 'roof') { SKY.fov = skyFov(); s.fov = SKY.fov; } const base = S.step === 'roof' ? ROOF : SKY, dragging = !!(drag.on || drag.carrying); if (!dragging) FEEL.drift = Math.sin(t * Math.PI * 2 / 18);
     const eye = [...base.eye], at = [...base.at], dist = Math.hypot(at[0] - eye[0], at[1] - eye[1], at[2] - eye[2]), off = dist * Math.tan(0.5 * Math.PI / 180) * FEEL.drift, top = base === SKY;
     // from straight above the camera slides instead of turning, so that north stays up
     if (top) { eye[0] += off; at[0] += off; } else { at[0] += off; at[2] -= off * 0.4; }
@@ -475,7 +501,8 @@ function feelTick() {
   for (const h of handles) { const hov = S.step === 'path' && (drag.on === h || (hover === null && false)); h.g.scale.setScalar(swellOf(h.g) * (drag.on === h ? 1.12 : 1)); h.g.rotation.z = h.lean || 0; h.shadow.visible = drag.on === h && drag.moved; void hov;
     const show = S.step === 'path' && ((drag.on === h && drag.moved) || drag.carrying); h.places.forEach((m, j) => { const p = MD.at(0.5, h.sg * HANDLE(MD.PATHS[j])); m.position.set(p[0], 17.0, p[1]); m.material.opacity = show ? 0.45 + 0.25 * Math.sin(t * 6 + j) : 0; m.visible = show; }); }
   // Make Way! (3) and (4)
-  blueGlow.visible = onSky && E.y > 17.3 && (S.step === 'run' || S.step === 'path'); if (blueGlow.visible) { blueGlow.position.set(E.x, groundAt(E.x, E.z) + 0.5, E.z); blueGlow.material.opacity = 0.18 + 0.16 * (0.5 + 0.5 * Math.sin(t * 6.5)); const sc = 1 + 0.08 * Math.sin(t * 6.5); blueGlow.scale.set(sc, sc, 1); }
+  blueGlow.visible = onSky && E.y > 17.3 && (S.step === 'run' || S.step === 'path'); blueBeam.visible = blueGlow.visible && S.step === 'run'; if (blueBeam.visible) { blueBeam.position.set(E.x, groundAt(E.x, E.z) + 0.6, E.z); blueBeam.rotation.y = -t * Math.PI * 2 * 0.7; }
+  if (blueGlow.visible) { blueGlow.position.set(E.x, groundAt(E.x, E.z) + 0.5, E.z); blueGlow.material.opacity = 0.18 + 0.16 * (0.5 + 0.5 * Math.sin(t * 6.5)); const sc = 1 + 0.08 * Math.sin(t * 6.5); blueGlow.scale.set(sc, sc, 1); }
   const L = skyLights; L.pts.visible = S.step === 'roof' || S.rising; if (L.pts.visible) { const pos = L.pts.geometry.attributes.position; L.meta.forEach((m, i) => { const a = m.a + m.w * t; pos.setXYZ(i, L.centre[0] + Math.cos(a) * m.r, m.h + Math.sin(t * 0.7 + m.tw) * 1.5, L.centre[1] + Math.sin(a) * m.r); }); pos.needsUpdate = true; L.pts.material.opacity = S.rising ? Math.max(0, 1 - (t - (FEEL.riseAt ?? t)) / 1.2) : 1; }
 }
 

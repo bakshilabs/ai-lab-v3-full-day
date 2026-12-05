@@ -69,7 +69,7 @@ export function buildLand(g, { WIN, water, digitMat }) {
   { const geo = new THREE.RingGeometry(0.01, 900, 120, 36); geo.rotateX(-Math.PI / 2); const P = geo.attributes.position, col = new Float32Array(P.count * 3), a = new THREE.Color('#8fcf6a'), b = new THREE.Color('#a8d48a'), c = new THREE.Color();
     for (let i = 0; i < P.count; i++) { const rr = Math.hypot(P.getX(i), P.getZ(i)); c.copy(a).lerp(b, Math.max(0, Math.min(1, (rr - 100) / 200))); col.set([c.r, c.g, c.b], i * 3); }
     geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    const m = patch(new THREE.MeshLambertMaterial({ vertexColors: true }), { tint: true, clouds: true, horizon: 1, far: true });
+    const m = patch(new THREE.MeshLambertMaterial({ vertexColors: true }), { tint: true, clouds: true, horizon: 1, far: true, hole: true });
     const disc = new THREE.Mesh(geo, m); disc.position.set(CX, -0.08, CZ); disc.receiveShadow = true; disc.userData.keep = true; disc.name = 'ground-disc'; land.add(disc); land.userData.disc = disc; }
 
   // ---- 4. the roads go on, with their lines, a hedge on one side and roadside trees every 15 units on the other --------------------------------

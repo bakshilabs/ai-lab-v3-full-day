@@ -100,9 +100,9 @@ function mixCam(c) {
 s.camera = (c) => { tableView(c); moveCam(c); mixCam(c); };
 // the close view of a pad: it looks at the pad, its neighbours and what happens there, from 55 units away and 33 degrees up, so that the figures stand
 // more than 60 pixels tall in a window 1280 by 720; for the aeroplane and the herons it stands back a little and looks higher, so that they and the pad are both in the picture
-const CLOSEAT = { 1: { at: [-62, 6, -30], d: 56 }, 2: { at: [-33, 5, 16], d: 60 }, 3: { at: [-58, 2, 29], d: 56 }, 4: { at: [41, 9, 18], d: 64, up: 0.48 },
-  5: { at: [37, 10, -35], d: 64, up: 0.5 }, 6: { at: [37, 3, -44], d: 56 }, 7: { at: [42, 4, 17], d: 60 }, 8: { at: [50, 3, 28], d: 56 } };
-function closeView(n) { const o = CLOSEAT[n], up = o.up || 0.58, yaw = 0.12; CLOSE.at = [...o.at];
+const CLOSEAT = { 1: { at: [-62, 7, -31], d: 50, yaw: -0.9 }, 2: { at: [-32, 4, 17], d: 50, up: 0.5 }, 3: { at: [-59, 2, 29], d: 50 }, 4: { at: [43, 9, 18], d: 58, up: 0.45, yaw: 0.15 },
+  5: { at: [38, 9, -37], d: 50, up: 0.48, yaw: 0.7 }, 6: { at: [36, 3, -44], d: 50, yaw: 0.4 }, 7: { at: [41, 5, 15], d: 54 }, 8: { at: [50, 3, 28], d: 52 } };
+function closeView(n) { const o = CLOSEAT[n], up = o.up || 0.55, yaw = o.yaw ?? 0.12; CLOSE.at = [...o.at];
   CLOSE.eye = [o.at[0] + Math.sin(yaw) * Math.cos(up) * o.d, o.at[1] + Math.sin(up) * o.d, o.at[2] + Math.cos(yaw) * Math.cos(up) * o.d]; CLOSE.fov = 40; }
 // small effects that run by themselves for a fixed time and then go: sparks, rings of dust, the wave of light
 const FX = [];

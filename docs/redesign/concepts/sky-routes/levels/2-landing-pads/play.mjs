@@ -33,7 +33,7 @@ const save = async (p, dir, name, noWait) => { if (!noWait) await wordsReady(p);
 
 if (single) { for (const a of args.slice(args.indexOf('--at') + 1).filter((q) => q.includes('::'))) { const [name, query, ms = 5000] = a.split('::'); const p = await open(query); await p.waitForTimeout(+ms); await save(p, 'pictures/check', name); if (args.includes('--where')) console.log('   where', JSON.stringify(await p.evaluate(() => window.sky.where && window.sky.where()))); const f = await fitCheck(p); console.log('   fit', f.view, f.bad.length ? f.bad.join(' | ') : 'nothing cut or small'); await p.close(); } }
 else {
-  const p = await open(`speed=${speed}`), shot = async (name, ms = 1200) => { await p.waitForTimeout(ms / Math.min(1, speed)); await save(p, out, `${String(++n).padStart(2, '0')}-${name}`); if (/close|lean/.test(name)) console.log('   figures in pixels', JSON.stringify(await p.evaluate(() => window.sky.figPx()))); };
+  const p = await open(`speed=${speed}`), shot = async (name, ms = 1200) => { await p.waitForTimeout(ms / Math.min(1, speed)); const fig = /close|lean/.test(name) ? JSON.stringify(await p.evaluate(() => window.sky.figPx())) : ''; const t = Date.now(); await save(p, out, `${String(++n).padStart(2, '0')}-${name}`); if (fig) console.log('   figures in pixels', fig, 'picture took', Date.now() - t, 'ms'); };
   const spot = (name) => p.evaluate((q) => window.sky.spot(q), name), step = (name) => p.waitForFunction((s) => window.sky.step === s, name);
   const press = (words) => p.click(`button:text-is("${words}")`);
   // a real drag: press on the pad, move in small steps, and let go over the site. `hold` takes a picture while the pad is still held
@@ -49,7 +49,7 @@ else {
   await shot('opening', 4000);
   if (sitesArg) {   // the second check: other sites, one sending, and the rows printed
     const [a, b, c] = sitesArg.split('').map((d) => `site${d}`); await drag('tray0', a); await drag('tray1', b); await drag('tray2', c); console.log('   signs:', await signs()); await shot('placed', 800);
-    for (const q of [a, b, c]) { await send(q); await shot(`close-${q}`, 2300); } await shot('sending', 1500); await step('result'); await shot('result', 1500); await rows(`result for sites ${sitesArg}`);
+    for (const q of [a, b, c]) { await send(q); await shot(`close-${q}`, 1300); } await shot('sending', 1500); await step('result'); await shot('result', 1500); await rows(`result for sites ${sitesArg}`);
   } else {
     // a press on a pad, caught at once: the swell and the ring of sparks; then the same press becomes the first drag
     { const [x0, y0] = await spot('tray0'), [x1, y1] = await spot('site1'); await p.mouse.move(x0, y0); await p.mouse.down(); await save(p, out, `${String(++n).padStart(2, '0')}-press-swell-sparks`, true);

@@ -22,3 +22,17 @@ The brief was silent or a number did not come out in the places below. In each c
 18. **Counting.** The last button counts as a press that only moves on as soon as it is shown, because "Play again" reloads the page. "Back to my licence" is also counted each time it is pressed, which only happens on the try-again path. A decision is counted for: coming within 20 units of the Sky Tower, coming within 18 units of the middle of the Glass Towers, first flying over each place with people, any change of steering within 3 seconds of a warning, and each landing.
 19. **The label** in the top right says "This is a first build. Its words are placeholders.", as in City Streets.
 20. **The beam** is drawn from the pad's ground up to height 40, 3 wide, yellow and see-through, and not dimmed by the haze, with a yellow ring 6.4 across on the ground.
+21. **The landing approach.** When the landing begins, the drone is brought to a height between 6 and 8 above the pad, so that it stays in the landing picture and is not hidden behind the step title. Before this it could sit at the top edge of the picture.
+22. **The sample path.** The last point of the sample flight is at height 18, not 9, because at 9 the good sample flight was counted as low over the Hill Homes.
+
+The following were chosen while carrying out Part B of `LOOK-AND-FEEL-UPGRADE.md`, where it does not give a number.
+
+23. **People waving.** A crowd (Tower Square, the school, the Hill Homes) looks up and waves the first time on a flight that the drone passes within 22 units of it across the ground and 8 or more above it, unless the drone has already been low over that place. The distance 22 is my own choice.
+24. **The sound of a place disturbed** is a low kit beep, `beep(260)`, because the district has no sound for it.
+25. **The trails in the thirty** are white, 0.9 wide at the drone and thinning to nothing, at height 21.2 just below the drones. They stay 2 seconds after the drones stop and fade in 2 seconds.
+26. **The good-result wave of light** (B3.3) is not used, because this level has no ticks or good results; its reports have no marks.
+27. **The town's background sound** (`ambience`) is called only if the district exports it. It does not yet, because Part A is not in the district, so nothing plays there for now.
+28. **The other drones have no hum of their own.** Only the child's drone hums.
+29. **No slow motion in the thirty**, because it would push the longest wait past 12 seconds. Slow motion of 0.8 seconds is used only at a close call during a flight.
+30. **The pad's lights at a landing** are eight white dots round the pad lit one after another, laid out by the level, because the Hill Top green has no pad with lights of its own.
+31. **The white ring of a close call** is drawn twice: once by the district's `wobble()`, which runs on real time, and once by the level on its own clock, so that it slows with the slow motion and can be caught in a picture. A press on one of the thirty drones shows the same ring with larger sparks, because sparks at the usual size cannot be seen from the high camera.

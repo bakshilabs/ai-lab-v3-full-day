@@ -24,7 +24,10 @@ export const toLine = (p) => { const a = Math.max(0, Math.min(LEN, alongOf(p))),
 
 export const E_FAST = 6; export let E_SLOW = 2; export const setSlow = (v) => { E_SLOW = v; }; export const FLEET_SPEED = 3, DOWN_SPEED = 3, NEAR_SLOW = 8, NEAR_STOP = 6, PASS_BY = 20, MIN_PER_SEC = 1 / 2.75;
 // Timings tuned so that every case of the brief's table falls inside its range (the director's decision 6). See QUESTIONS.md.
-export const TUNE = { crossSpeed: 3, t7Speed: 3, t7Meet: 'none' };
+// The five crossers fly at 1.6 units a second and Taxi 7 at 2.2. Taxi 7 is timed to meet the emergency drone when it flies along a wide path,
+// so that a Taxi 7 nobody clicks holds it up. The emergency drone stops for any craft still in the air within 6 units ahead of it, and waits
+// half a second more after it has passed. A craft that has come down below 12 units no longer slows it.
+export const TUNE = { crossSpeed: 1.6, t7Speed: 2.2, t7Meet: 'wide', ahead: true, hold: 0.5, downQuiet: true };
 export const minutesOf = (sec) => Math.round(sec * MIN_PER_SEC);
 const HEIGHT = { one: 22, low: 18, high: 26 };
 
@@ -82,7 +85,7 @@ export function makeRun(path, fleet, groundAt = () => 0) {
   const reach = PATH_REACH[path], hasPath = path !== 'none', R = {
     path, t: 0, along: 0, v: E_FAST, landedAt: null, arrived: false, touchdown: false, warnedAt: null, taxi7Clicked: false, taxi7Passed: false,
     events: [], craft: fleet.list.map((c) => ({ ...c, tau: 0, off: [0, 0, 0], offTo: [0, 0, 0], held: false, released: false, down: false, clicked: false, waitT: 0, waited: false, prev: null, x: 0, z: 0, y: 0, heading: 0, vx: 0, vz: 0, waitingNow: false })),
-    stopBy: null, slowNow: false, minGap: Infinity,
+    stopBy: null, holdUntil: -1, slowNow: false, minGap: Infinity,
   };
   const say = (kind, extra = {}) => R.events.push({ t: R.t, kind, ...extra });
   const place = (c) => { const p = c.pos(c.tau); c.base = p; c.x = p[0] + c.off[0]; c.z = p[1] + c.off[1]; c.y = (c.down ? 0 : p[2]) + c.off[2]; c.heading = p[3]; };
@@ -137,15 +140,19 @@ export function makeRun(path, fleet, groundAt = () => 0) {
     if (!R.arrived) {
       let stop = null, slow = false;
       for (const c of R.craft) { if (c.ghost) continue; const dx = c.x - e[0], dz = c.z - e[1], dist = Math.hypot(dx, dz); R.minGap = Math.min(R.minGap, dist);
-        if (dist < NEAR_SLOW) slow = true;
-        if (dist < NEAR_STOP && (c.vx * dx + c.vz * dz) < -1e-6) stop = stop || c; }
-      R.v = stop ? 0 : slow ? E_SLOW : E_FAST;
+        const landed = c.down && c.y < 12; if (landed) R.minGapLanded = Math.min(R.minGapLanded ?? Infinity, dist);
+        if (dist < NEAR_SLOW && !(TUNE.downQuiet && landed)) slow = true;
+        const blocks = TUNE.ahead ? (!c.down && alongOf([c.x, c.z]) > R.along - 1) : (c.vx * dx + c.vz * dz) < -1e-6;
+        if (dist < NEAR_STOP && blocks) stop = stop || c; }
+      if (stop && R.stopBy !== stop.id) R.holdUntil = R.t + TUNE.hold;
+      const holding = !stop && R.holdUntil > R.t;
+      R.v = stop || holding ? 0 : slow ? E_SLOW : E_FAST;
       if (stop && R.stopBy !== stop.id) { if (stop.taxi7 && !t7.clicked && hasPath) say('taxi7wait'); else say('stop', { craft: stop.kind }); }
       if (!stop && slow && !R.slowNow) say('slow');
-      R.stopBy = stop ? stop.id : null; R.slowNow = slow && !stop;
+      R.stopBy = stop ? stop.id : holding ? R.stopBy : null; R.slowNow = slow && !stop;
       R.along = Math.min(LEN, R.along + R.v * dt);
       if (R.along >= LEN - 1e-9) { R.arrived = true; R.landedAt = R.t; R.dropY = 6; say('arrived'); }
-    } else { R.dropY -= 2 * dt; if (R.dropY <= 0) { R.dropY = 0; R.touchdown = true; say('touchdown'); } }
+    } else { R.dropY -= 3 * dt; if (R.dropY <= 0) { R.dropY = 0; R.touchdown = true; say('touchdown'); } }
   };
   R.result = () => { const seconds = R.landedAt ?? R.t, delayed = R.craft.filter((c) => c.waited).length, byHand = R.taxi7Clicked, hand = R.craft.filter((c) => c.clicked && !c.taxi7).length;
     return { path, seconds: +seconds.toFixed(2), minutes: minutesOf(seconds), delayed, byHand, hand, clicked: R.craft.filter((c) => c.clicked).map((c) => c.id), minGap: +R.minGap.toFixed(2) }; };

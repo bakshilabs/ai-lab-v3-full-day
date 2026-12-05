@@ -78,7 +78,9 @@ function takeOver(first) {
 }
 
 // ---- arrive and colour: the Depot roof ------------------------------------------------------------------------------------------------------
-const ROOF = { eye: toWorld(39, 10.5, 2), at: toWorld(39, 5, -7.5), fov: 42 };
+// the director's roof view (decision 2): an eye low over the front of the Depot roof, the four drones in the lower half and the Sky Tower with the fleet
+// circling it in the upper half, whole and clear of the title pill (the brief's view had eye (39, 10.5, 2), at (39, 5, -7.5), field of view 42)
+const ROOF = { eye: toWorld(43, 8, 6), at: toWorld(28.5, 12.5, -8), fov: 70 };
 const CORNERS = [[35.5, -9], [42.5, -9], [35.5, -5.5], [42.5, -5.5]];
 const roof = { picks: [], drones: [], rings: [], names: [], up: -1, ready: false, circling: [], circleColour: null, circleT: 0, square: [], people: [] };
 const ring = (parent, x, y, z, r1, r2) => { const m = new THREE.Mesh(new THREE.RingGeometry(r1, r2, 56), new THREE.MeshBasicMaterial({ color: YELLOW, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.renderOrder = 2; parent.add(m); return m; };

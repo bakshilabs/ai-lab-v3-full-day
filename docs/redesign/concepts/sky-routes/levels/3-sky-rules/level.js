@@ -83,7 +83,7 @@ const placeCamera = (now = performance.now()) => { const dx = EYE[0] - AT[0], dz
 const P = town.people;
 P.teacher.group.scale.setScalar(3); P.pilot.group.scale.setScalar(3);
 P.ranger.set(39, 0.5, -33, Math.PI / 2).point(51, -33); P.ranger.group.scale.setScalar(3);
-const SPEAK = { school: { at: [-26, 6, 23.5], side: 'right' }, lake: { at: [32, 6.5, -41], side: 'left' }, planes: { at: [63, 6.5, 17], side: 'right' } };
+const SPEAK = { school: { at: [-26, 6, 23.5], side: 'right' }, lake: { at: [14, 0, -2], side: 'left' }, planes: { at: [63, 6.5, 17], side: 'right' } };
 
 // ---- the cells: thin white lines on the ground, the always-closed glass, the outlines of the three areas ----------------------------------
 const key = (i, j) => `${i},${j}`, SKY = new Set(SKY_CELLS.map((c) => key(...c))), LOCKED = lockedCells(PADS);
@@ -110,7 +110,7 @@ function strips(segs, width, y0, op, colour = '#ffffff') {   // flat strips alon
 // the four cells that are always closed: grey-red glass, and one sign over each pair
 for (const [i, j] of CLOSED) { const [x, z] = cellMiddle(i, j), m = new THREE.Mesh(new THREE.BoxGeometry(12, 30, 12), new THREE.MeshBasicMaterial({ color: '#b8707a', transparent: true, opacity: 0.25, depthWrite: false, side: THREE.DoubleSide })); m.position.set(x, 15, z); m.renderOrder = 2; s.g.add(m); }
 // each sign is set where it covers no other sign from the build camera: the west one above the glass of (6, 4), the east one low on the glass of (13, 7)
-plate(s, W.closed, [-15, 44, -21], 'closed'); plate(s, W.closed, [73, 6, 15], 'closed');
+plate(s, W.closed, [-44, 40, -21], 'closed'); plate(s, W.closed, [73, 6, 15], 'closed');
 
 // ---- the three areas: a picture sign on a thin post 34 units high, and a name sign beneath it -------------------------------------------------
 const loader = (svg, cb) => { const img = new Image(); img.onload = () => cb(img); img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" '))}`; };
@@ -164,7 +164,7 @@ function touchCell(i, j, mode) { const k = key(i, j); if (LOCKED.has(k)) return 
   if (mode === 'paint' && !has) { paintCell(i, j, true); chimeUp(); } else if (mode === 'rub' && has) { paintCell(i, j, false); chimeDown(); } else return false;
   C.decisions++; if (!S.firstPainted && mode === 'paint') { S.firstPainted = true; says([W.firstPaint]); } refreshCount(); return true; }
 canvas.addEventListener('pointerdown', (e) => { if (S.step !== 'build' || e.button !== 0) return; const c = cellAt(e); if (!c) return; const k = key(...c);
-  { const [x, z] = cellMiddle(...c); sparks(x, groundAt(x, z) + 1, z); } if (LOCKED.has(k)) { sayLocked(...c); return; } drag = { mode: S.painted.has(k) ? 'rub' : 'paint', last: k }; touchCell(...c, drag.mode); try { canvas.setPointerCapture(e.pointerId); } catch (er) { /* no capture */ } });
+  { const [x, z] = cellMiddle(...c); sparks(x, groundAt(x, z) + 1, z); moment('press'); } if (LOCKED.has(k)) { sayLocked(...c); return; } drag = { mode: S.painted.has(k) ? 'rub' : 'paint', last: k }; touchCell(...c, drag.mode); try { canvas.setPointerCapture(e.pointerId); } catch (er) { /* no capture */ } });
 canvas.addEventListener('pointermove', (e) => { if (S.step !== 'build') { showHover(null); return; } const c = cellAt(e); showHover(c); canvas.style.cursor = c ? 'pointer' : '';
   if (drag && c && key(...c) !== drag.last) { drag.last = key(...c); touchCell(...c, drag.mode); } });
 const endDrag = () => { drag = null; }; canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag); canvas.addEventListener('pointerleave', () => { if (!drag) showHover(null); });
@@ -365,7 +365,9 @@ function tickEnd(now) { if (!endFleet.length) return; const period = Math.max(..
   for (const q of endFleet) { const st = q.f.tl.at(t), nx = q.f.tl.at(t + 0.15), p = st.p, dx = nx.p[0] - p[0], dz = nx.p[2] - p[2]; if (Math.hypot(dx, dz) > 0.02) q.heading = Math.atan2(dx, dz); q.c.group.visible = st.state !== 'landed' && !(st.before && t < q.f.leave - 0.05); q.c.set(p[0], p[1] + lift(q.f), p[2], q.heading ?? 0); } }
 
 // the moments of Part B, in the order they happened, so that the play script can take their pictures
-const moments = []; const moment = (name) => moments.push(name);
+const moments = []; let fxFrozen = null; const freezeOn = new Map();
+// for the play script only: sky.freezeOn(name, ms) stops every short effect, and every animation of the page, that long after the next moment of that name, until sky.unfreeze()
+const moment = (name) => { moments.push(name); if (freezeOn.has(name)) { const ms = freezeOn.get(name); freezeOn.delete(name); setTimeout(() => { fxFrozen = performance.now(); for (const a of document.getAnimations()) a.pause(); }, ms); } };
 // ---- feel (LOOK-AND-FEEL-UPGRADE.md, Part B): sounds that never start together, sparks, rings, rising glass, ribbons of light, the edge tint, fades ----
 // B5.6: when two loud sounds would start at once, the second waits a tenth of a second
 let lastLoud = 0; const loud = (fn) => (...a) => { const now = performance.now(), at = Math.max(now, lastLoud + 100); lastLoud = at; if (at <= now) fn(...a); else setTimeout(() => fn(...a), at - now); };
@@ -373,7 +375,7 @@ const sWhoosh = loud(whoosh), sAlert = loud(alert), sFlap = loud(flap), sBell = 
 const chimeUp = () => { beep(660, 0.07); setTimeout(() => beep(880, 0.09), 60); }, chimeDown = () => { beep(560, 0.07, 'sine'); setTimeout(() => beep(400, 0.09, 'sine'), 60); };
 // short-lived things in the picture, each run by the stage's clock
 const fx = []; const effect = (dur, fn, end) => { fx.push({ t0: performance.now(), dur, fn, end }); fn(0); };
-function tickFx(now) { for (let n = fx.length - 1; n >= 0; n--) { const e = fx[n], k = (now - e.t0) / 1000 * SPEED / e.dur; if (k >= 1) { e.fn(1); if (e.end) e.end(); fx.splice(n, 1); } else e.fn(k); } }
+function tickFx(now) { if (fxFrozen !== null) now = fxFrozen; for (let n = fx.length - 1; n >= 0; n--) { const e = fx[n], k = (now - e.t0) / 1000 * SPEED / e.dur; if (k >= 1) { e.fn(1); if (e.end) e.end(); fx.splice(n, 1); } else e.fn(k); } }
 const SPARK = new THREE.BoxGeometry(0.7, 0.7, 0.7), RING = new THREE.RingGeometry(0.8, 1, 56);
 // B2.1: a ring of eight sparks of the fleet's colour opens from a press and fades in 0.4 seconds
 function sparks(x, y, z) { const g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: hot(FC, 1.5), transparent: true, depthWrite: false }); g.position.set(x, y, z); s.g.add(g);
@@ -390,7 +392,7 @@ function riseGlass(nf, i, j) { const [x, z] = cellMiddle(i, j), g = new THREE.Gr
   for (const [dx, dz, w, d] of [[0, -6, 12.4, 0.35], [0, 6, 12.4, 0.35], [-6, 0, 0.35, 12.4], [6, 0, 0.35, 12.4]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.35, d), EDGE); m.position.set(dx, 0, dz); g.add(m); }
   const mat = EDGE.clone(); g.children.forEach((m) => { m.material = mat; });
   effect(0.5, (k) => { const up = Math.min(1, k / 0.6); nf.group.scale.y = Math.max(0.02, ease(up)); const sw = Math.min(1, k * 0.5 / 0.18); nf.group.scale.x = nf.group.scale.z = 1 + 0.15 * (1 - ease(sw)); g.position.y = groundAt(x, z) + 30 * ease(up); mat.opacity = k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4; },
-    () => { nf.group.scale.set(1, 1, 1); g.removeFromParent(); mat.dispose(); }); sparks(x, groundAt(x, z) + 1, z); }
+    () => { nf.group.scale.set(1, 1, 1); g.removeFromParent(); mat.dispose(); }); }
 function sinkGlass(nf) { effect(0.25, (k) => { nf.group.scale.y = Math.max(0.02, 1 - ease(k)); }, () => nf.dispose()); }
 // B6.1: the glass sheets of the heights shimmer once when they change, like a breeze over water
 function shimmerSheets() { effect(0.8, (k) => { for (const q of sheets) { q.m.material.opacity = 0.1 + 0.2 * Math.sin(k * Math.PI); q.m.position.y = q.y + 0.4 * Math.sin(k * Math.PI * 3) * (1 - k); } }); }
@@ -427,7 +429,8 @@ s.tick = (t) => { const now = performance.now(), dt = Math.min(0.5, (now - lastN
   tickTest(now); tickEnd(now); };
 // the place of a cell on the screen, for the play script; and the numbers of the result on show
 const cellSpot = (i, j) => { const [x, z] = cellMiddle(i, j); return project(x, groundAt(x, z), z, canvas.getBoundingClientRect()); };
-Object.defineProperty(window.sky, 'heldAt', { get: () => T.heldAt }); Object.defineProperty(window.sky, 'moments', { get: () => moments.slice() });   // a getter: Object.assign would copy only its first value
+Object.defineProperty(window.sky, 'heldAt', { get: () => T.heldAt }); Object.defineProperty(window.sky, 'moments', { get: () => moments.slice() }); Object.defineProperty(window.sky, 'frozen', { get: () => fxFrozen !== null });
+window.sky.freezeOn = (name, ms = 0) => { freezeOn.set(name, ms); }; window.sky.unfreeze = () => { if (fxFrozen === null) return; const d = performance.now() - fxFrozen; for (const e of fx) e.t0 += d; fxFrozen = null; for (const a of document.getAnimations()) a.play(); };   // a getter: Object.assign would copy only its first value
 Object.assign(window.sky, { cellSpot, hold: (k) => { T.holdK = k; T.heldAt = null; },
   test: () => { const t = S.tests[S.shown]; if (!t) return null; const r = t.R; return { rules: rulesRecord(t.rules), flown: r.flown, closeCalls: r.closeCalls.length, onTime: r.onTime, noWay: r.noWay, late: r.late, headOn: r.meetings.filter((m) => m.headOn).length, longestWave: +r.longestWave.toFixed(2), waves: r.waves.map((w) => +w.length.toFixed(2)), pins: r.pins.length, marks: rowsOf(r).map((q) => q.mark), florence: floSays(r, rowsOf(r)) }; },
   pins: () => pins.map((p) => ({ kind: p.kind, text: p.text })), tests: () => S.tests.length });

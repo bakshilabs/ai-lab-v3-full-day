@@ -39,7 +39,7 @@ if (args.includes('--feel')) {   // pictures for the checklist of LOOK-AND-FEEL-
   await p.waitForTimeout(9000); await at(p, '04-camera-half-way-up'); await p.close();
   // 2. the sweep, a drag held, the drop, and the carpet unrolling
   p = await open('at=path&speed=0.1'); await p.waitForTimeout(4000); await at(p, '05-sweep-from-the-sky-tower');
-  { const [x0, y0] = await p.evaluate(() => window.sky.craftSpot('handleNorth')), [x1, y1] = await p.evaluate(() => window.sky.spotAt(0.5, 15)); await p.mouse.move(x0, y0); await p.mouse.down(); await p.mouse.move(x0 + 3, y0 - 3, { steps: 2 }); await p.mouse.move(x1, y1, { steps: 10 }); await p.waitForTimeout(1500); await at(p, '06-drag-held-places-glowing');
+  { const [x0, y0] = await p.evaluate(() => window.sky.craftSpot('handleNorth')), [x1, y1] = await p.evaluate(() => window.sky.spotAt(0.5, 13)); await p.mouse.move(x0, y0); await p.mouse.down(); await p.mouse.move(x0 + 3, y0 - 3, { steps: 2 }); await p.mouse.move(x1, y1, { steps: 10 }); await p.waitForTimeout(1500); await at(p, '06-drag-held-places-glowing');
     const [x2, y2] = await p.evaluate(() => window.sky.spotAt(0.5, 21)); await p.mouse.move(x2, y2, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(3200); await at(p, '07-drop-dust-ring-and-carpet-unrolling'); }
   await p.close();
   // 3. a close call with no path, and the blue light under the emergency drone
@@ -81,7 +81,7 @@ else {
   await holdAt(17); await clickCraft('crosser4'); await goOn(); await holdAt(18.5); await shot('no-path-crosser-4-sent-down', 300); await goOn();
   await result('first run'); await shot('no-path-result', 1500);
   // 2. the whole sky
-  await press('Try a different path'); await step('path'); await stretch(45, 'whole'); await shot('whole-sky-stretched', 800);
+  await press('Try a different path'); await step('path'); await stretch(26, 'whole'); await shot('whole-sky-stretched', 800);
   await press('Send the emergency drone'); await step('run');
   await holdWhen(() => window.sky.S.run && window.sky.S.run.warnedAt !== null && window.sky.S.run.t >= window.sky.S.run.warnedAt + 1); await shot('whole-sky-taxi-7-ringed', 300); await clickCraft('taxi7'); await goOn();
   await holdAt(8); await shot('whole-sky-8-seconds', 300); await goOn();
@@ -93,7 +93,7 @@ else {
   const wide = await result('third run'); await shot('wide-path-result-three-runs', 1500);
   let other = null;
   if (again) {   // the second check: a narrow path and no click on Taxi 7
-    await press('Try a different path'); await step('path'); await stretch(6, 'narrow'); await shot('again-narrow-stretched', 800);
+    await press('Try a different path'); await step('path'); await stretch(10, 'narrow'); await shot('again-narrow-stretched', 800);
     await press('Send the emergency drone'); await step('run');
     await holdWhen(() => window.sky.S.run && window.sky.S.run.warnedAt !== null && window.sky.S.run.t >= window.sky.S.run.warnedAt + 2); await shot('again-narrow-taxi-7-not-clicked', 300); await goOn();
     other = await result('fourth run, narrow, Taxi 7 not clicked'); await shot('again-narrow-result', 1500);

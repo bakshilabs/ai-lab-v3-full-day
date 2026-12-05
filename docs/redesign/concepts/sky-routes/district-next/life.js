@@ -111,7 +111,7 @@ export function buildDogs(g) {
     vbox(body, 0, -0.45, 0.08, 0.3, 0.62, 0.08, col); for (const s of [-1, 1]) vbox(body, s * 0.12, 0.42, 0.06, 0.1, 0.84, 0.14, '#6d4c3a');
     for (const z of [-0.3, 0.3]) for (const s of [-1, 1]) vbox(body, s * 0.12, z, 0.1, 0.1, 0, 0.36, col);
     bake(body, { name: 'dog' }); return { p, body }; });
-  function tick(t, night = 0) { dogs.forEach(({ p, body }, k) => { const a = t * 0.55 + k * 2.6, cx = k ? -15 : -1, cz = k ? 21.5 : 14; const x = cx + Math.sin(a) * 4.2, z = cz + Math.sin(a * 2) * 2.2, dx = Math.cos(a) * 4.2, dz = Math.cos(a * 2) * 4.4;
+  function tick(t, night = 0) { dogs.forEach(({ p, body }, k) => { const a = t * 0.55 + k * 2.6, cx = k ? -15.5 : 3.8, cz = k ? 22 : 23.4; const x = cx + Math.sin(a) * 3.6, z = cz + Math.sin(a * 2) * 2.2, dx = Math.cos(a) * 3.6, dz = Math.cos(a * 2) * 4.4;
     p.position.set(x, 0, z); p.rotation.y = Math.atan2(dx, dz); body.position.y = Math.abs(Math.sin(t * 9 + k)) * 0.12; p.visible = night < 0.9; }); }
   tick(0); return { tick };
 }
