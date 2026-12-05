@@ -17,5 +17,5 @@ const five = [...AREAS.school, ...AREAS.lake, ...AREAS.planes];
 console.log('\nWith the five cells of the three areas closed:');
 for (const [n, b, lim] of [['west', S.west, 1.2], ['lakeside', S.lakeside, 1.35], ['oldTown', S.oldTown, 1.35]]) { const w = findWay(L, b, five);
   say(w && w.ratio < lim, `the way to stops.${n} has ratio ${w ? w.ratio.toFixed(3) : 'none'} (limit ${lim}); points ${w ? w.points.map((p) => '(' + p.map((v) => +v.toFixed(1)).join(', ') + ')').join(' ') : '-'}; areas crossed ${w ? JSON.stringify(areasCrossed(w.points)) : '-'}`); }
-console.log('\nHeights', JSON.stringify(HEIGHTS), ' ground at the Hill Top', groundAt(-57, -33), ' on the second step', groundAt(-63, -40 + 4), ' at the Depot', groundAt(39, -9));
+console.log('\nHeights', JSON.stringify(HEIGHTS), ' ground at the Hill Top', groundAt(-57, -33), ' on the second step', groundAt(-69, -36), ' at the Depot', groundAt(39, -9));
 console.log('Places', Object.keys(PLACES).length, Object.entries(PLACES).map(([k, p]) => `${k} (${p.x}, ${p.z})`).join('; '));

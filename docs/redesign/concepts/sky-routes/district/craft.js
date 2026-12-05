@@ -119,6 +119,8 @@ export function heron(parent, { size = 1 } = {}) {
   let flying = false;
   const api = craftOf(parent, { size, foot: 0.45, bob: 0, build: (body) => {
     b(body, 0, 0, 0.26, 0.7, 0.25, 0.3, '#eef0f2'); const neck = b(body, 0, 0.32, 0.12, 0.14, 0.45, 0.62, '#dfe3e8'); neck.rotation.x = 0.25;
+    // a small head and an orange beak on top of the neck, so that the bird reads as a heron and not as a block (see QUESTIONS.md)
+    b(body, 0, 0.44, 0.16, 0.24, 0.98, 0.15, '#eef0f2', { shadow: false }); b(body, 0, 0.7, 0.07, 0.34, 1.02, 0.06, '#e0803a', { shadow: false });
     const wings = [-1, 1].map((s) => { const pv = group(body, s * 0.12, 0.52, -0.05); const w = b(pv, s * 0.23, 0, 0.46, 0.5, -0.03, 0.06, '#aeb8c4'); return pv; });
     return { wings, tick: (t) => { wings.forEach((pv, k) => { const s = k ? 1 : -1; pv.rotation.z = flying ? s * Math.sin(t * 9) * 0.7 : s * -1.25; }); } }; } });
   api.fly = (on) => { flying = on; }; return api;

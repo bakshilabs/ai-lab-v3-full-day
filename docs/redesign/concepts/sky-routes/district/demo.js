@@ -15,7 +15,7 @@ const SHOTS = {
   'slant-15': { eye: [-110, 62, 96], at: [0, 8, -6], fov: 40, time: 15, view: 'high', noFly: true },
   'down-1730': { eye: [-3, 330, -2.9], at: [-3, 0, -3], fov: 26, time: 17.5, view: 'high' },
   'night-20': { eye: [0, 150, 118], at: [-3, 0, -3], fov: 40, time: 20, view: 'high' },
-  'craft': { eye: [1, 1.3, 112], at: [1, 3.4, 95], fov: 45, time: 12, view: 'street', craft: true },
+  'craft': { eye: [0, 1.6, 75], at: [0, 4.2, 96], fov: 45, time: 12, view: 'street', craft: true },
 };
 const name = SHOTS[QS.get('shot')] ? QS.get('shot') : 'high-12', shot = SHOTS[name], high = shot.view === 'high';
 const look = districtLook({ time: shot.time, view: shot.view });
@@ -33,14 +33,15 @@ if (shot.noFly) for (const list of Object.values(AREAS)) for (const cell of list
 // eight drones and two taxis of the orange fleet flying slow circles; drawn 2.5 times their size in a view from high up
 const size = high ? 2.5 : 1, fleet = [];
 if (!shot.craft) {
-  for (const [k, [cx, cz, r, y]] of [[-30, -8, 10, 18], [20, 12, 12, 22], [44, -30, 9, 26], [-52, 18, 10, 22], [-2, -44, 11, 18], [52, 26, 9, 22], [-12, 26, 12, 26], [36, -22, 8, 18]].entries()) fleet.push({ c: drone(s.g, { colour: 'orange', size }), cx, cz, r, y, w: 0.16 + (k % 3) * 0.03, a: k * 0.8 });
+  for (const [k, [cx, cz, r, y]] of [[-30, -8, 10, 18], [20, 12, 12, 22], [60, -14, 8, 26], [-52, 18, 10, 22], [-2, -44, 11, 18], [52, 26, 9, 22], [-12, 26, 12, 26], [36, -22, 8, 18]].entries()) fleet.push({ c: drone(s.g, { colour: 'orange', size }), cx, cz, r, y, w: 0.16 + (k % 3) * 0.03, a: k * 0.8 });
   for (const [k, [cx, cz, r, y]] of [[0, 4, 26, 22], [26, -2, 20, 26]].entries()) fleet.push({ c: taxi(s.g, { colour: 'orange', size }), cx, cz, r, y, w: -0.09, a: 1 + k * 2.5 });
 }
-// the craft side by side at size 1, standing on the land south of the town, with the nurse beside them for scale
+// the craft side by side at size 1, on the land south of the town, with the nurse beside them for scale. The camera looks south, away from
+// the town, so that the craft stand against the sky; screen left is east (+x).
 if (shot.craft) {
-  const n = nurse(s.g, { at: [-9, 0, 95], heading: 0.3 }).wave(1e6);
-  drone(s.g, { colour: 'orange' }).set(-6, 2.2, 95, 0.5); emergencyDrone(s.g).set(-2.6, 2.4, 95, 0.4); taxi(s.g, { colour: 'orange' }).set(1.8, 2.4, 95, 0.6);
-  heron(s.g).set(5.2, 0, 96, 0.8); aeroplane(s.g).set(11, 0, 93, 0.7);
+  const n = nurse(s.g, { at: [11, 0, 96], heading: Math.PI - 0.3 }).wave(1e6);
+  drone(s.g, { colour: 'orange' }).set(8, 2.4, 96, Math.PI - 0.5); emergencyDrone(s.g).set(4.2, 2.6, 96, Math.PI - 0.4); taxi(s.g, { colour: 'orange' }).set(-0.4, 2.6, 96, Math.PI - 0.6);
+  heron(s.g, { size: 1 }).set(-4.4, 0, 94, Math.PI / 2 + 0.3); aeroplane(s.g).set(-10, 0, 98, -Math.PI / 2 - 0.35);
   for (const p of [n]) fleet.push({ person: p });
 }
 const place = (f, t) => { const a = f.a + t * f.w, x = f.cx + Math.cos(a) * f.r, z = f.cz + Math.sin(a) * f.r, h = f.w > 0 ? Math.atan2(-Math.sin(a), Math.cos(a)) : Math.atan2(Math.sin(a), -Math.cos(a)); f.c.set(x, f.y, z, h); f.c.setTilt(0.12, 0); };
