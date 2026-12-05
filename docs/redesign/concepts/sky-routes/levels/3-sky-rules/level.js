@@ -224,7 +224,7 @@ function sendOneTaxi() {
 
 // ---- what happens in an area when it is flown over ---------------------------------------------------------------------------------------------
 const speech = {};
-function speak(name) { if (speech[name]) return; const sp = SPEAK[name], p = plate(s, W.speech[name], sp.at, `speech ${sp.side}`); speech[name] = p; }
+function speak(name) { if (speech[name]) return; const sp = SPEAK[name], p = plate(s, W.speech[name], sp.at, `speech to${sp.side}`); speech[name] = p; }
 function clearSigns() { for (const name of Object.keys(speech)) { const p = speech[name]; p.el.remove(); s.plates.splice(s.plates.indexOf(p), 1); delete speech[name]; } }
 const PLACE = { school: [-33, 8, 15], lake: [45, 4, -33], planes: [51, 10, 15] };
 function areaHappens(name, rate = 1, quiet = false) {
