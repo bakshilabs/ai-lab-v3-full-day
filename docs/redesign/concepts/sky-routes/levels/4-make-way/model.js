@@ -23,6 +23,8 @@ export const sideOf = (p) => (p[0] - A[0]) * N[0] + (p[1] - A[1]) * N[1];
 export const toLine = (p) => { const a = Math.max(0, Math.min(LEN, alongOf(p))), q = [A[0] + U[0] * a, A[1] + U[1] * a]; return Math.hypot(p[0] - q[0], p[1] - q[1]); };
 
 export const E_FAST = 6; export let E_SLOW = 2; export const setSlow = (v) => { E_SLOW = v; }; export const FLEET_SPEED = 3, DOWN_SPEED = 3, NEAR_SLOW = 8, NEAR_STOP = 6, PASS_BY = 20, MIN_PER_SEC = 1 / 2.75;
+// Timings tuned so that every case of the brief's table falls inside its range (the director's decision 6). See QUESTIONS.md.
+export const TUNE = { crossSpeed: 3, t7Speed: 3, t7Meet: 'none' };
 export const minutesOf = (sec) => Math.round(sec * MIN_PER_SEC);
 const HEIGHT = { one: 22, low: 18, high: 26 };
 
@@ -44,10 +46,10 @@ const TAXI_PAIRS = new Set(['AB', 'BH', 'ED', 'JM', 'LN']);
 export function makeFleet(rules, meet = null) {
   const heights = rules && rules.heights === 1 ? 1 : 2, painted = (rules && Array.isArray(rules.painted)) ? rules.painted : [], list = [], notes = [];
   // five crossers, to and fro between 26 units north and 26 units south of their place on the line, each timed to meet the emergency drone
-  CROSS_AT.forEach((f, k) => { const tf = meet ? meet[k] : f * LEN / E_FAST, travel = 52, north = CROSS_NORTH[k];
+  CROSS_AT.forEach((f, k) => { const tf = meet ? meet[k] : f * LEN / E_FAST, travel = 52, north = CROSS_NORTH[k], sp = k === 2 ? TUNE.t7Speed : TUNE.crossSpeed;
     // s is how far along its round trip (104 units) it is: the first half goes from its own side to the other side
-    const s0 = (((26 - FLEET_SPEED * tf) % 104) + 104) % 104;
-    const pos = (tau) => { const s = (s0 + FLEET_SPEED * tau) % 104, first = s < 52, d = first ? 26 - s : -26 + (s - 52), side = north ? d : -d, out = first === north; // out: going south
+    const s0 = (((26 - sp * tf) % 104) + 104) % 104;
+    const pos = (tau) => { const s = (s0 + sp * tau) % 104, first = s < 52, d = first ? 26 - s : -26 + (s - 52), side = north ? d : -d, out = first === north; // out: going south
       const near = Math.min(s, Math.abs(52 - s), 104 - s) / 3; const p = at(f, side), dir = (first ? -1 : 1) * (north ? 1 : -1);
       return [p[0], p[1], heightOf(heights, out, near), Math.atan2(N[0] * dir, N[1] * dir)]; };
     list.push({ id: `crosser${k + 1}`, kind: CROSS_KIND[k], role: 'crosser', place: f, pos, taxi7: k === 2 }); void travel; });
@@ -166,9 +168,9 @@ export function simulate(path, rules, clicks = [], dt = 1 / 60, groundAt, meet =
 // crosser k and those after it are left out. See QUESTIONS.md.
 const meetCache = new Map();
 export function meetTimes(rules, dt = 1 / 60) {
-  const key = JSON.stringify(rules || null) + E_SLOW; if (meetCache.has(key)) return meetCache.get(key);
+  const key = JSON.stringify(rules || null) + E_SLOW + JSON.stringify(TUNE); if (meetCache.has(key)) return meetCache.get(key);
   const meet = CROSS_AT.map((f) => f * LEN / E_FAST);
-  for (let k = 0; k < CROSS_AT.length; k++) { const fleet = makeFleet(rules, meet), R = makeRun('none', fleet);
+  for (let k = 0; k < CROSS_AT.length; k++) { const fleet = makeFleet(rules, meet), R = makeRun(k === 2 && TUNE.t7Meet !== 'none' ? TUNE.t7Meet : 'none', fleet);
     R.craft.forEach((c, i) => { if (c.role === 'crosser' && CROSS_AT.indexOf(c.place) >= k) c.ghost = true; });
     for (let n = 0; n < 200 * 60 && R.along < CROSS_AT[k] * LEN; n++) R.step(dt); meet[k] = R.t; }
   meetCache.set(key, meet); return meet;

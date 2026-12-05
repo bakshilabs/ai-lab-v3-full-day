@@ -33,7 +33,7 @@ const save = async (p, dir, name, noWait) => { if (!noWait) await wordsReady(p);
 
 if (single) { for (const a of args.slice(args.indexOf('--at') + 1).filter((q) => q.includes('::'))) { const [name, query, ms = 5000] = a.split('::'); const p = await open(query); await p.waitForTimeout(+ms); await save(p, 'pictures/check', name); if (args.includes('--where')) console.log('   where', JSON.stringify(await p.evaluate(() => window.sky.where && window.sky.where()))); const f = await fitCheck(p); console.log('   fit', f.view, f.bad.length ? f.bad.join(' | ') : 'nothing cut or small'); await p.close(); } }
 else {
-  const p = await open(`speed=${speed}`), shot = async (name, ms = 1200) => { await p.waitForTimeout(ms / Math.min(1, speed)); await save(p, out, `${String(++n).padStart(2, '0')}-${name}`); };
+  const p = await open(`speed=${speed}`), shot = async (name, ms = 1200) => { await p.waitForTimeout(ms / Math.min(1, speed)); await save(p, out, `${String(++n).padStart(2, '0')}-${name}`); if (/close|lean/.test(name)) console.log('   figures in pixels', JSON.stringify(await p.evaluate(() => window.sky.figPx()))); };
   const spot = (name) => p.evaluate((q) => window.sky.spot(q), name), step = (name) => p.waitForFunction((s) => window.sky.step === s, name);
   const press = (words) => p.click(`button:text-is("${words}")`);
   // a real drag: press on the pad, move in small steps, and let go over the site. `hold` takes a picture while the pad is still held
@@ -53,7 +53,7 @@ else {
   } else {
     // a press on a pad, caught at once: the swell and the ring of sparks; then the same press becomes the first drag
     { const [x0, y0] = await spot('tray0'), [x1, y1] = await spot('site1'); await p.mouse.move(x0, y0); await p.mouse.down(); await save(p, out, `${String(++n).padStart(2, '0')}-press-swell-sparks`, true);
-      await p.mouse.move(x0 + 4, y0 - 4, { steps: 2 }); await p.mouse.move(x1, y1, { steps: 14 }); await p.mouse.up(); }
+      await p.mouse.move(x0 + 4, y0 - 4, { steps: 2 }); await p.mouse.move(x1, y1, { steps: 12 }); for (let i = 0; i < 3; i++) { await p.waitForTimeout(220 / Math.min(1, speed)); const [x2, y2] = await spot('site1'); await p.mouse.move(x2, y2, { steps: 4 }); } await p.mouse.up(); }
     await shot('first-pad-lean-walk-draws', 900); console.log('   signs:', await signs()); await drag('tray1', 'site5', 'second-pad-held'); await drag('tray2', 'site8'); console.log('   signs:', await signs()); await shot('three-placed', 800);
     await send('site1'); await shot('close-push-in-half-way', 400); await shot('close-landing-dust-lights', 1050); await shot('close-hill-homes-collect', 1500); await shot('sent-hill-top-back', 2600);
     await send('site5'); await shot('close-herons-fly-up', 2300); await shot('sent-lake-jetty-back', 3000); await send('site8'); await shot('close-old-town-ears', 2200); await shot('sent-old-town-lane', 6500);
