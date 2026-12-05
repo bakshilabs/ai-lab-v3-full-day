@@ -1,0 +1,1531 @@
+Purpose
+
+This document sits underneath the main 18-game storyboard. It focuses only on what the child actually plays. Each mini-game brief describes the player objective, what appears on screen, the core interaction, the important rules or meters, the escalation or replay value, and the AI-literacy idea demonstrated through play.
+
+Design principle
+
+The child should not feel they are completing five versions of the same worksheet. Within each session, mini-games should change the interaction: build, move, steer, investigate, classify, route, balance, test, react or simulate. The AI lesson should emerge from consequences in the game rather than from explanation alone.
+
+Game 9 note
+
+Operation Surprise is still being developed. Cake Smuggler is locked. The other four concepts are recorded as working designs only and should not be treated as final until approved.
+
+CHAPTER 1 — BUILD THE FUTURE CITY
+
+GAME 1 — ECOTOWN
+
+AI literacy: Human–AI collaboration, goals, instructions, iteration and judging outputs.
+
+Mini-game 1 — Place Housing and Services
+
+Player objective: Turn an empty district into a functioning neighbourhood.
+
+On screen: A buildable town map, resident needs, a small budget and Florence offering suggestions.
+
+Core interaction: Drag homes, schools, shops and services onto the map, then ask Florence for suggestions and compare them with the child’s own plan.
+
+Rules and feedback: Distance, access, cost and resident satisfaction change immediately. Florence may optimise one need while overlooking another.
+
+Escalation/replay: Later layouts have awkward terrain, tighter budgets and conflicting resident needs.
+
+AI-literacy moment: Florence can propose a solution, but the child still has to decide what a good neighbourhood means.
+
+Handoff: The built area becomes the starting point for the next environmental trade-off.
+
+Mini-game 2 — Balance Green Space and Density
+
+Player objective: Fit enough homes into the district without making it unpleasant or unsustainable.
+
+On screen: A fixed neighbourhood footprint with parks, homes, trees and public spaces competing for room.
+
+Core interaction: Resize and rearrange blocks, then simulate how residents react.
+
+Rules and feedback: More housing increases capacity but can reduce green space, comfort and biodiversity. Too much open space can make the district unaffordable or disconnected.
+
+Escalation/replay: Different resident groups value different things, so there is no single perfect layout.
+
+AI-literacy moment: The child learns to improve the goal they give Florence rather than accepting “maximise homes” as the whole problem.
+
+Handoff: The child now has a neighbourhood that needs working infrastructure.
+
+Mini-game 3 — Choose City Upgrades
+
+Player objective: Decide which energy, waste and transport upgrades the neighbourhood should receive first.
+
+On screen: Upgrade cards, a limited budget and before/after simulations.
+
+Core interaction: Choose upgrades, ask Florence to predict benefits, run the town and compare the prediction with what actually happens.
+
+Rules and feedback: Some upgrades reinforce each other while others solve one problem and create another cost.
+
+Escalation/replay: Budget becomes tighter and later upgrades have delayed effects.
+
+AI-literacy moment: AI advice is useful evidence, not an automatic answer. The child must judge outputs against the goal.
+
+Handoff: Resident reactions reveal whether the plan actually works in everyday life.
+
+Mini-game 4 — Resident Challenges
+
+Player objective: Fix short, concrete problems raised by people living in EcoTown.
+
+On screen: Character cards and small local scenarios such as a long school journey, noisy road or overflowing waste point.
+
+Core interaction: Ask Florence for help, choose or modify a suggestion, implement it and see the resident’s reaction.
+
+Rules and feedback: A fast solution may create a new problem elsewhere. The child can revise the instruction and try again.
+
+Escalation/replay: Later challenges involve two residents whose needs conflict.
+
+AI-literacy moment: Good AI collaboration is iterative: goal → suggestion → judgement → revision.
+
+Handoff: The child finishes EcoTown understanding Florence as a collaborator, setting up City Streets.
+
+GAME 2 — CITY STREETS
+
+AI literacy: Optimisation, goal alignment and trade-offs.
+
+Opening sequence — Goal Frame (not a mini-game)
+
+Purpose: Establish the core rule before the five mini-games: Florence follows the goal the child gives her, but a narrow goal can create a poor result for everyone else.
+
+On screen: The same crossroads and traffic lights, with an empty Goal frame and three goal cards: cars go faster, the bus arrives on time, and people cross safely.
+
+Core interaction: Place one goal in the frame, run the same junction, compare who benefits and who is left waiting, then try a second goal.
+
+AI-literacy moment: Florence is not deciding what “best” means. She optimises the stated goal; the child is responsible for deciding whether the goal is complete enough.
+
+Mini-game 1 — Traffic Detective
+
+Player objective: Discover what is actually wrong with the congested district before changing anything.
+
+On screen: The district noticeboard with Florence’s initial car count, five waiting travellers and the same streets seen from each person’s journey.
+
+Core interaction: Follow the driver, walk to school, bus journey, nurse and delivery journey; pin where each journey loses time; then change Florence’s request from counting cars or vehicles to counting people and watch the evidence board change.
+
+Rules and feedback: There is no points currency. Progress is shown by evidence pins, journey observations and the noticeboard. The child succeeds by finding where people are delayed or poorly served, not by collecting arbitrary rewards.
+
+Escalation/replay: The child starts with a true but narrow car count, then sees five different human journeys and finally changes what Florence counts. The key shift is from measuring vehicles to understanding people.
+
+AI-literacy moment: Good optimisation depends on choosing relevant data and understanding whose outcomes matter.
+
+Handoff: The evidence becomes the input for the transport-network challenge.
+
+Mini-game 2 — Build the Bus Network
+
+Player objective: Build a bus route that gets the district’s twelve morning travellers where they need to be before their deadlines without making the route so long that everyone arrives late.
+
+On screen: A wooden model of the district with twelve travellers, their destinations, movable stop pins, Florence’s suggested route and a clock showing the morning progressing.
+
+Core interaction: Ask Florence for a route based on a chosen objective, run the morning, identify who was left out or arrived late, then pull out and move stop pins. The route redraws through the chosen stops and can be tested again.
+
+Rules and feedback: There is no money or stop budget. The trade-off is time versus coverage: adding a stop can bring more people within walking distance, but every extra stop makes the bus journey longer. Travellers still need to reach school, hospital or work before their deadline.
+
+Escalation/replay: Florence’s first route can be short but leave the far homes unserved. The child then changes stop locations and reruns the same morning until the route serves more people without making the trip too slow. Different stop layouts create different compromises.
+
+AI-literacy moment: Florence can recommend a route for the objective it is given, but the child must test who is actually served and decide whether a faster route is still a good route if some people are excluded.
+
+Handoff: Public transport reduces pressure but road space is still contested.
+
+Mini-game 3 — Street Tetris
+
+Player objective: Redesign a fixed-width street when there is not enough room for everything.
+
+On screen: A cross-section of a road divided into limited slots.
+
+Core interaction: Drag car lanes, bus lanes, cycle lanes, pavements, trees and parking into the available width.
+
+Rules and feedback: Every configuration changes traffic flow, people moved, pollution, safety and accessibility.
+
+Escalation/replay: The child first sees a four-car-lane street fail, then builds a six-space street from ten possible strips, compares it with Florence’s designs for different goals, and finally chooses a crossing and bus-shelter location. The same fixed width forces visible trade-offs every time.
+
+AI-literacy moment: Optimising one visible metric can make the overall system worse.
+
+Handoff: The redesigned street now has to support autonomous transport too.
+
+Mini-game 4 — Self-driving Shuttle
+
+Player objective: Test Florence’s autonomous shuttle before deciding it is ready for the city.
+
+On screen: A short driving simulation and a test menu with clear weather, rain, roadworks, cyclist, dog, school crossing and darkness.
+
+Core interaction: Run the EcoShuttle through clear-road and edge-case tests, observe exactly where it fails, select a relevant training/practice set containing many examples of that condition, then retest. Later, combine two conditions in one mixed test.
+
+Rules and feedback: Passing one clear-road test does not prove readiness. The child needs evidence across rain, roadworks, cyclists, animals, school crossings and darkness. A training/practice set improves the relevant capability, but the shuttle still has to be retested; fog, snow and ice remain explicitly unknown.
+
+Escalation/replay: Individual tests come first, followed by mixed tests such as darkness plus a dog. The child learns that passing two conditions separately does not guarantee success when they occur together.
+
+AI-literacy moment: One successful test does not prove an AI system works everywhere.
+
+Handoff: The shuttle joins the rest of the transport system for the finale.
+
+Mini-game 5 — Morning Rush
+
+Player objective: Run the whole district during a live Monday-morning simulation.
+
+On screen: The whole district viewed from above, the child’s family travelling to school, hospital and offices, and four headline outcomes: arriving on time, pollution, safe journeys and whether every neighbourhood is served.
+
+Core interaction: Run Monday morning, inspect the school, hospital, offices and far homes, judge the four outcomes, ask Florence for one change that helps a chosen goal, place that change and run the morning again.
+
+Rules and feedback: There is no single score to maximise. Improving one outcome can weaken another.
+
+Escalation/replay: After the child improves Monday morning, a concert brings 2,000 people to the park at night. The same transport plan is deliberately reused and fails. The child can change the bus route/frequency, close the park road to cars and deploy shuttles for people who cannot walk far, then rerun Saturday night.
+
+AI-literacy moment: Human priorities decide what “best” means, and a plan that worked under one set of conditions must be checked again when the world changes. The concert is the unexpected-event stress test for Morning Rush, not a sixth core mini-game.
+
+Handoff: The child compares Friday and Saturday, sees that a plan is only good for the conditions it was designed for, then chooses three goals for the district before City Streets reconnects to EcoTown.
+
+GAME 3 — SKY ROUTES
+
+AI literacy: Autonomy, constraints and human oversight.
+
+Mini-game 1 — Drone Pilot Licence
+
+Player objective: Fly one short city route manually and discover why unrestricted airspace becomes unsafe.
+
+On screen: A simple third-person flight view with towers, schools, airport zones, birds and landing areas.
+
+Core interaction: Steer, climb, descend and land while responding to Florence’s warnings.
+
+Rules and feedback: Near misses, restricted-zone entries, noise and rough landings reduce the flight score.
+
+Escalation/replay: Weather and moving obstacles are added on replay.
+
+AI-literacy moment: Manual control works for one vehicle, but scaling requires rules that autonomous systems can follow.
+
+Handoff: The child now understands why the city needs planned landing infrastructure.
+
+Mini-game 2 — Landing Pad Planner
+
+Player objective: Place a limited number of landing pads where they are useful without putting them in unsafe or disruptive locations.
+
+On screen: A city map with homes, hospital, shops, school, airport and emergency sites.
+
+Core interaction: Drag landing pads onto candidate rooftops or sites and run demand simulations.
+
+Rules and feedback: Distance, noise, safety and access compete. The closest location is not always acceptable.
+
+Escalation/replay: New destinations and changing demand force the network to be reconsidered.
+
+AI-literacy moment: Humans decide the infrastructure and boundaries within which autonomous systems operate.
+
+Handoff: With destinations set, the player defines the airspace rules between them.
+
+Mini-game 3 — Airspace Rule Builder
+
+Player objective: Design the rules that an autonomous fleet will follow.
+
+On screen: A layered 3D city map with no-fly zones, altitude bands, separation distances and weather restrictions.
+
+Core interaction: Draw zones, set minimum distances and define rules, then release a small fleet to test them.
+
+Rules and feedback: Loose rules create near misses; overly strict rules produce delays and unusable routes.
+
+Escalation/replay: Bird migration, airport restrictions, bad weather and sensor failures appear.
+
+AI-literacy moment: Autonomy is not absence of human control. Humans specify the constraints.
+
+Handoff: The rules are tested under a high-priority emergency.
+
+Mini-game 4 — Emergency Priority
+
+Player objective: Get a medical or rescue drone through crowded airspace without creating a new accident.
+
+On screen: A live air-traffic view with dozens of moving vehicles and one urgent flight.
+
+Core interaction: Change priority rules, reserve corridors or temporarily redirect other vehicles.
+
+Rules and feedback: Clearing too much airspace creates delays; clearing too little blocks the emergency route.
+
+Escalation/replay: Later emergencies happen during weather or landing-pad closures.
+
+AI-literacy moment: Autonomous systems need rules for exceptions and high-stakes priorities.
+
+Handoff: The child’s rules now face the full-scale fleet.
+
+Mini-game 5 — Fleet Control
+
+Player objective: Keep roughly 30 autonomous vehicles moving safely when individual control is impossible.
+
+On screen: A living city sky full of deliveries, taxis and emergency flights.
+
+Core interaction: Observe patterns, pause the simulation, adjust constraints and rerun rather than steering vehicles one by one.
+
+Rules and feedback: Safety incidents, journey completion, delay and noise are tracked together.
+
+Escalation/replay: Random closures, weather and demand spikes make each run slightly different.
+
+AI-literacy moment: The human role shifts from controlling every action to designing and monitoring the system.
+
+Handoff: The city’s autonomy lesson leads into understanding how AI learns patterns.
+
+GAME 4 — ROBOT FARM
+
+AI literacy: Data, examples and pattern recognition.
+
+Mini-game 1 — Training Table
+
+Player objective: Teach the farm robot the difference between ripe, unripe and rotten produce.
+
+On screen: A conveyor of fruit and vegetables with drag-and-drop labels.
+
+Core interaction: Label examples, train the robot and immediately test it on a fresh batch.
+
+Rules and feedback: Accuracy improves with useful examples, but overusing near-identical examples creates blind spots.
+
+Escalation/replay: New colours, shapes and varieties appear.
+
+AI-literacy moment: AI pattern recognition depends on examples, not human-like understanding.
+
+Handoff: The trained robot moves into the real field.
+
+Mini-game 2 — Weed Hunt
+
+Player objective: Help the robot distinguish crops from weeds in messy field conditions.
+
+On screen: A top-down field scanner with plants partly hidden by mud, shadows and overlap.
+
+Core interaction: Mark examples, let the robot classify the field and inspect its mistakes.
+
+Rules and feedback: False positives damage crops; false negatives leave weeds behind.
+
+Escalation/replay: Lighting, growth stage and rare plants make the patterns less obvious.
+
+AI-literacy moment: Training examples need to represent the real conditions where the AI will work.
+
+Handoff: The child now uses patterns to diagnose plant health.
+
+Mini-game 3 — Crop Doctor
+
+Player objective: Identify which plants may be sick without treating every unusual leaf as disease.
+
+On screen: Close-up leaves, colour patterns and symptom cards, plus Florence’s confidence estimate.
+
+Core interaction: Compare examples, ask for an AI classification and decide whether to treat, monitor or collect more evidence.
+
+Rules and feedback: Unnecessary treatment wastes resources; missed disease spreads.
+
+Escalation/replay: Similar-looking symptoms and rare conditions are added.
+
+AI-literacy moment: Pattern recognition can be useful while still being uncertain.
+
+Handoff: The farm now needs predictive decisions about water.
+
+Mini-game 4 — Water Predictor
+
+Player objective: Decide which beds are likely to need water next.
+
+On screen: Soil readings, recent weather, previous watering and crop condition.
+
+Core interaction: Compare Florence’s prediction with the evidence and choose where limited water should go.
+
+Rules and feedback: Overwatering and underwatering both reduce yield.
+
+Escalation/replay: Weather changes and unusual crop conditions make old patterns less reliable.
+
+AI-literacy moment: Pattern-based systems can extend from classification into prediction, but depend on relevant data.
+
+Handoff: The robot is ready for a new season that looks different from its training set.
+
+Mini-game 5 — New Season Harvest
+
+Player objective: Keep the robot useful when the new season changes colours, lighting and crop varieties.
+
+On screen: A busy harvest field where the previously trained model suddenly makes obvious mistakes.
+
+Core interaction: Identify the failure pattern, add better examples, retrain and run the harvest again.
+
+Rules and feedback: Simply adding more old examples does not fix a new-condition problem.
+
+Escalation/replay: Different seasonal shifts can appear on replay.
+
+AI-literacy moment: AI performance depends on how well training examples match the real world.
+
+Handoff: The child leaves Robot Farm ready to question AI confidence in Wildlife Detective.
+
+GAME 5 — WILDLIFE DETECTIVE
+
+AI literacy: Uncertainty, confidence and verification.
+
+Mini-game 1 — Camera Trap
+
+Player objective: Identify wildlife from underwater and trail-camera images without treating Florence’s label as fact.
+
+On screen: Clear and blurry photographs with species choices and confidence indicators.
+
+Core interaction: Compare the image, Florence’s prediction and reference evidence before confirming or questioning the label.
+
+Rules and feedback: Correctly identifying uncertain cases earns investigation evidence, not just accuracy points.
+
+Escalation/replay: Similar species, poor light and partial images appear.
+
+AI-literacy moment: Confidence is not certainty.
+
+Handoff: One tagged animal begins behaving strangely, creating a different kind of evidence.
+
+Mini-game 2 — Animal Tracker
+
+Player objective: Follow a tagged animal and work out why its movement no longer matches Florence’s predicted route.
+
+On screen: A habitat map with a live tracking dot, predicted path and environmental landmarks.
+
+Core interaction: Follow the trail, choose observation points and investigate deviations.
+
+Rules and feedback: The shortest explanation may be wrong; the child can inspect food, noise, water or habitat changes.
+
+Escalation/replay: The tracker briefly loses signal or the animal doubles back.
+
+AI-literacy moment: A prediction based on past patterns can fail when the environment changes.
+
+Handoff: The route points the investigation towards the river.
+
+Mini-game 3 — Water Lab
+
+Player objective: Test whether the river itself is contributing to the wildlife decline.
+
+On screen: Sample locations and simple readings for oxygen, temperature, clarity and pollution.
+
+Core interaction: Choose where to sample, run quick lab tests and compare readings across locations.
+
+Rules and feedback: One abnormal reading is not enough to prove the cause.
+
+Escalation/replay: Some sensors disagree or produce borderline values.
+
+AI-literacy moment: Verification means gathering independent evidence, not repeatedly asking the same AI.
+
+Handoff: The child now has several evidence types to combine spatially.
+
+Mini-game 4 — Evidence Map
+
+Player objective: Combine animal tracks, camera sightings, drone imagery and water readings to locate the strongest pattern.
+
+On screen: A large map where evidence layers can be switched on and off.
+
+Core interaction: Overlay evidence, mark hotspots and compare competing explanations.
+
+Rules and feedback: A theory must explain several pieces of evidence, not just one striking clue.
+
+Escalation/replay: A misleading clue points to the wrong area unless the child checks another layer.
+
+AI-literacy moment: Multiple independent sources can strengthen or weaken an AI-supported conclusion.
+
+Handoff: The map narrows the possibilities for the final case.
+
+Mini-game 5 — Case File
+
+Player objective: Decide the most likely cause of the wildlife decline and defend the conclusion.
+
+On screen: A detective board with competing hypotheses and all collected evidence.
+
+Core interaction: Drag evidence under each theory, reject at least one Florence conclusion and present the final case.
+
+Rules and feedback: The best case is the one supported by multiple relevant clues, not the AI’s most confident statement.
+
+Escalation/replay: Different runs can change one misleading clue.
+
+AI-literacy moment: Important decisions require evidence-based judgement when AI outputs are uncertain.
+
+Handoff: The child moves from present evidence to forecasting the future in Power City.
+
+GAME 6 — POWER CITY
+
+AI literacy: Prediction, forecasting and uncertainty about the future.
+
+Mini-game 1 — Demand Detective
+
+Player objective: Find the repeating patterns in when the city uses electricity.
+
+On screen: A simplified day timeline with homes, school, transport and businesses lighting up as demand rises and falls.
+
+Core interaction: Scrub through yesterday’s demand, mark peaks and connect them to real events.
+
+Rules and feedback: Correct patterns improve Florence’s first forecast.
+
+Escalation/replay: Weekends, school days and events create different shapes.
+
+AI-literacy moment: Forecasts begin with patterns in past and current data.
+
+Handoff: Demand is only half the problem; renewable supply depends on weather.
+
+Mini-game 2 — Weather Watch
+
+Player objective: Estimate how much solar and wind power the city is likely to receive.
+
+On screen: Animated clouds, wind indicators and a changing forecast timeline.
+
+Core interaction: Translate weather information into expected renewable supply and compare Florence’s estimate with the child’s.
+
+Rules and feedback: Forecast confidence falls when weather is unstable.
+
+Escalation/replay: Fast-changing cloud and wind conditions make a single forecast less reliable.
+
+AI-literacy moment: A prediction is a probability-informed estimate, not knowledge of the future.
+
+Handoff: The child now has predicted demand and predicted supply, but needs storage.
+
+Mini-game 3 — Battery Boss
+
+Player objective: Decide when to store energy and when to release it.
+
+On screen: A battery bank, supply/demand graph and city systems drawing power.
+
+Core interaction: Charge during surplus and discharge during shortages while preserving reserve capacity.
+
+Rules and feedback: Filling too early can waste later surplus; emptying too soon creates vulnerability.
+
+Escalation/replay: Larger demand swings and uncertain weather are added.
+
+AI-literacy moment: Forecasts support decisions, but people still need strategies for uncertainty.
+
+Handoff: The player takes control of the whole grid.
+
+Mini-game 4 — Grid Balancer
+
+Player objective: Keep homes, transport, farms and businesses powered as conditions change live.
+
+On screen: A real-time city grid with power flows and priority controls.
+
+Core interaction: Adjust generation, battery use and non-essential demand while time runs continuously.
+
+Rules and feedback: Blackouts, waste, cost and emissions move together.
+
+Escalation/replay: Heatwaves, public events and sudden transport demand appear.
+
+AI-literacy moment: Forecasting is valuable because it improves decisions before the future arrives.
+
+Handoff: The final challenge deliberately breaks the forecast.
+
+Mini-game 5 — Blackout Challenge
+
+Player objective: Recover when an unexpected event makes the forecast wrong.
+
+On screen: A storm, equipment failure or sudden event causes predicted supply or demand to diverge sharply from reality.
+
+Core interaction: Identify what changed, protect essential services and rebuild the plan.
+
+Rules and feedback: Blindly following the original forecast causes cascading problems.
+
+Escalation/replay: Different surprise events can be used on replay.
+
+AI-literacy moment: Good AI use includes updating decisions when reality differs from the prediction.
+
+Handoff: Chapter 1 ends with the city functioning, ready for the more social AI systems of Chapter 2.CHAPTER 2 — RUN THE WORLD
+
+GAME 7 — FESTIVAL FRENZY
+
+AI literacy: Recommendation systems, personalisation, filter bubbles and algorithmic amplification.
+
+Mini-game 1 — Swipe the Line-up
+
+Player objective: Teach Florence what the player appears to like through behaviour rather than a questionnaire.
+
+On screen: A colourful stream of bands, games, food, sports and festival activities.
+
+Core interaction: Swipe like, skip, replay or linger. Florence visibly updates a taste profile after each action.
+
+Rules and feedback: The player is never asked to type preferences. The recommender infers them from behavioural signals.
+
+Escalation/replay: Similar-looking choices test whether the system overgeneralises from a few early actions.
+
+AI-literacy moment: Recommendation systems learn from what people do, not just what they explicitly say.
+
+Handoff: Florence uses the new profile to build a personalised festival route.
+
+Mini-game 2 — For You Festival
+
+Player objective: Help several visitors enjoy the same festival through different personalised routes.
+
+On screen: A large animated festival map and three or four character profiles with different interests.
+
+Core interaction: Follow Florence’s route for each visitor, then adjust recommendations when the route does not fit the person as well as expected.
+
+Rules and feedback: Enjoyment, walking time, variety and missed opportunities are visible.
+
+Escalation/replay: One character has mixed or changing interests, making simple profiling less accurate.
+
+AI-literacy moment: Personalisation can be genuinely useful, but there is no universal “best” recommendation.
+
+Handoff: One visitor’s feed starts becoming suspiciously narrow.
+
+Mini-game 3 — The Bubble
+
+Player objective: Break a visitor out of a recommendation loop that keeps showing more of the same thing.
+
+On screen: The festival visually narrows until almost every suggestion belongs to one category.
+
+Core interaction: Introduce controlled novelty, change recommendation weights and test whether the visitor still enjoys the experience.
+
+Rules and feedback: Too much novelty makes recommendations irrelevant; too little traps the visitor in repetition.
+
+Escalation/replay: Different bubbles form around gaming, music, food or sport.
+
+AI-literacy moment: Optimising for predicted preference can reduce discovery and create filter bubbles.
+
+Handoff: The system’s influence becomes much larger when one act starts trending.
+
+Mini-game 4 — Go Viral!
+
+Player objective: Keep the festival functioning when one performer suddenly dominates the recommendation feed.
+
+On screen: A live crowd simulation with thousands of tiny visitors moving towards stages.
+
+Core interaction: Watch the ranking change, reroute crowds, open alternative attractions and adjust how aggressively Florence promotes the trend.
+
+Rules and feedback: Queue length, crowd density, stage utilisation and visitor satisfaction move in real time.
+
+Escalation/replay: The trend begins naturally, then Florence’s recommendations amplify it further.
+
+AI-literacy moment: Recommendation systems do not merely predict behaviour; ranking can actively shape behaviour and popularity.
+
+Handoff: A second viral item appears, but this time the content itself may be false.
+
+Mini-game 5 — Fake Out!
+
+Player objective: Stop a fake secret-show announcement from causing festival-wide chaos.
+
+On screen: A convincing AI-generated video clip, a rapidly rising engagement counter, crowd movement and a set of possible evidence sources.
+
+Core interaction: Trace the original account, check the official schedule, compare trusted sources and stop amplification before the crowd reaches the wrong stage.
+
+Rules and feedback: Popularity and realism do not count as verification. The child needs source evidence.
+
+Escalation/replay: The fake becomes more convincing or is reposted by accounts that look increasingly official.
+
+AI-literacy moment: Synthetic content can be persuasive, and recommendation systems can amplify false information because it is engaging.
+
+Handoff: The child enters Impossible Inventions understanding that generated content also needs human judgement.
+
+GAME 8 — IMPOSSIBLE INVENTIONS
+
+AI literacy: Generative AI, human creativity and evaluating generated ideas.
+
+Mini-game 1 — Crazy Brief
+
+Player objective: Create a bizarre but meaningful invention challenge.
+
+On screen: Three spinning or selectable card decks: user, problem and ridiculous constraint.
+
+Core interaction: Combine cards such as “dog + get upstairs + no stairs” or “pizza delivery + cross a river + keep it hot”.
+
+Rules and feedback: The brief must contain a clear user and problem before Florence can generate ideas.
+
+Escalation/replay: Later rounds add budget, material or environmental constraints.
+
+AI-literacy moment: Humans define purpose and constraints before generative AI can be useful.
+
+Handoff: Florence turns the brief into a burst of concepts.
+
+Mini-game 2 — Idea Storm
+
+Player objective: Judge six fast AI-generated ideas without simply picking the flashiest one.
+
+On screen: Six animated concept cards with sketches, names and short descriptions.
+
+Core interaction: Mark each idea as useful, useless or “steal this part”, then compare the strongest pieces.
+
+Rules and feedback: Some polished ideas deliberately hide obvious practical flaws.
+
+Escalation/replay: Later concepts become more plausible-looking but less aligned to the actual brief.
+
+AI-literacy moment: Generative AI is excellent at producing possibilities, but generation is not judgement or understanding.
+
+Handoff: The best components become parts for the child’s own prototype.
+
+Mini-game 3 — Frankenstein Builder
+
+Player objective: Build one strange invention by combining parts from several AI concepts.
+
+On screen: A workshop bench with wheels, bodies, sensors, materials, attachments and mechanisms.
+
+Core interaction: Drag components together, rotate and connect them, then preview how the invention is supposed to work.
+
+Rules and feedback: Components have weight, cost, power and compatibility limits.
+
+Escalation/replay: The child cannot afford every attractive feature and must choose what matters.
+
+AI-literacy moment: Human creativity can remix, reject and improve AI-generated material rather than accepting one complete output.
+
+Handoff: The prototype moves to destructive testing.
+
+Mini-game 4 — Crash Test
+
+Player objective: Discover whether the invention actually survives the real world.
+
+On screen: A dramatic test chamber with drop, shake, soak, heat, overload and obstacle options.
+
+Core interaction: Choose tests and watch the prototype fail physically, sometimes in exaggerated comic ways.
+
+Rules and feedback: Each failure reveals a design weakness and sends the child back to make one modification.
+
+Escalation/replay: Later inventions must survive combinations of tests.
+
+AI-literacy moment: A plausible generated concept still needs real-world testing.
+
+Handoff: The surviving prototype is ready for actual users.
+
+Mini-game 5 — Inventor Showdown
+
+Player objective: Win the invention competition by responding intelligently to conflicting user reactions.
+
+On screen: Three animated judges or users trying the invention and giving different feedback.
+
+Core interaction: Decide which criticism matters, make one final redesign and present the finished invention.
+
+Rules and feedback: The child cannot satisfy every request, so the final score rewards fit to the original purpose rather than universal approval.
+
+Escalation/replay: Different judge combinations create different trade-offs.
+
+AI-literacy moment: Humans decide which goals and feedback matter; AI cannot determine the meaning of “best” without those values.
+
+Handoff: The child moves from generated ideas into the personal-data questions of the smart home.
+
+GAME 9 — SMART HOME / OPERATION SURPRISE — WORKING DESIGN
+
+AI literacy: Privacy, consent, data minimisation and inference.
+
+Design status: Cake Smuggler is locked. The remaining mini-games below are working concepts only.
+
+Mini-game 1 — Cake Smuggler — LOCKED
+
+Player objective: Get a sealed chilled cake from Florence’s front delivery bay to an offline cold cabinet in the hidden party room without damaging it or letting Florence infer the surprise.
+
+On screen: Florence’s extraordinary AI house shown as a playful futuristic environment with moving walls, robot arms, service lifts, smart appliances, garden systems and visible automated infrastructure. Three meters matter: Cake Condition, Party Readiness and Florence’s Party Probability.
+
+Shared ability — Sensor Vision: Hold a button to see what each device can actually observe. A camera may see objects, a motion sensor only movement, the fridge may see contents and temperature, while the parcel network sees origin, weight, destination and delivery metadata.
+
+Core interaction: Choose one of three replayable routes, each with a genuinely different mechanic and information trade-off.
+
+Route A — The Kitchen
+
+Gameplay: A stealth / smart-device puzzle. The physical route is easy for the cake, but the kitchen is full of systems that want to scan, unpack, refrigerate and categorise the bakery delivery.
+
+Obstacles: Smart fridge, package scanner, inventory camera, kitchen assistant and robot arm.
+
+Key choice: Allowing the fridge to inspect the package is convenient but may reveal “celebration cake” and sharply raise Party Probability. The child can instead choose options such as “store without content recognition”, redirect a robot or pass through while a device is unavailable.
+
+Trade-off: Low cake risk, high information exposure.
+
+AI-literacy moment: Convenience features often collect richer data than is strictly necessary.
+
+Route B — The Garden
+
+Gameplay: A physical obstacle / balance course. Florence learns very little from the route, but the cake is much harder to protect.
+
+Obstacles: Automatic sprinklers, moving stepping stones, robot mower, greenhouse doors, uneven paths and gusting garden systems.
+
+Key choice: Take a safer but more visible path or a difficult low-data route.
+
+Trade-off: High cake risk, low information exposure.
+
+AI-literacy moment: Revealing less data can come with convenience costs; privacy is not the same as simply turning every system off.
+
+Route C — Florence’s Service Network
+
+Gameplay: A fast conveyor / routing puzzle through the house’s internal parcel system.
+
+On screen: A network diagram of delivery bay → kitchen → storage → guest wing → hidden party room, with moving parcel carriers and switchable junctions.
+
+Core interaction: Change tracks, open service lifts and choose whether to allow optional package scanning to get a faster route.
+
+Trade-off: Medium physical risk and medium information exposure, but a rich metadata trail.
+
+AI-literacy moment: AI can infer sensitive information from metadata even when it never sees the package contents. Bakery origin + chilled parcel + six guests + party-room destination may be enough to raise the probability.
+
+Replay value: The child can complete all three routes and compare Cake Condition, completion time and Florence’s final Party Probability.
+
+Handoff: The first mini-game establishes Sensor Vision and the Party Probability meter for the rest of Operation Surprise.
+
+Working mini-game 2 — Guest Pass Dash — NOT LOCKED
+
+Current concept: Guests, caterers, delivery robots and family members start arriving. The child gives temporary physical access to doors and rooms while people move through a live floor plan.
+
+Potential interaction: Fast access-control / tower-control gameplay rather than a settings menu. Over-permissioning visibly lets someone enter somewhere they should not; under-permissioning leaves essential guests stuck.
+
+AI-literacy opportunity: Permissions should match purpose and duration.
+
+Open design need: It still needs a distinctive surprise-party twist and a stronger “toy” mechanic before approval.
+
+Working mini-game 3 — Florence Guesses — NOT LOCKED
+
+Current concept: Florence combines ordinary clues such as a cake delivery, balloons, six visitors and a changed calendar. Party Probability rises even though nobody has told Florence “birthday” or “surprise”.
+
+Potential interaction: Deduction battle. Florence shows which evidence is driving the inference and the child chooses which data source to limit or which unnecessary clue to remove while keeping the party functional.
+
+AI-literacy opportunity: AI can infer private information from combinations of seemingly harmless signals.
+
+Open design need: Needs to feel more like play than adjusting a probability model.
+
+Working mini-game 4 — Secret Spill! — NOT LOCKED
+
+Current concept: During preparation Florence starts making inappropriate but factually plausible announcements about guests. The child races to trace which device or data source caused the disclosure.
+
+Potential interaction: Timed detective / reaction sequence using Sensor Vision to trace a data leak through the house.
+
+AI-literacy opportunity: Information collected for one purpose should not automatically be reused in another context; consent and context matter.
+
+Open design need: Needs enough physical movement and comic escalation to distinguish it clearly from Florence Guesses.
+
+Working mini-game 5 — Surprise Countdown — NOT LOCKED
+
+Current concept: The Morning Rush-style finale. Dad is returning early while guests, deliveries, music, lights and access problems happen simultaneously.
+
+Potential interaction: Real-time house simulation using all the systems learned earlier. Party Readiness must reach 100% before Florence’s Party Probability crosses the reveal threshold.
+
+AI-literacy opportunity: Privacy by design means keeping an AI system useful while limiting unnecessary observation, inference and disclosure.
+
+Open design need: Final mechanics depend on which mini-games 2–4 are ultimately approved.
+
+GAME 10 — SMART PORT
+
+AI literacy: AI agents, delegation, coordination and hand-offs.
+
+Mini-game 1 — Agent Jobs
+
+Player objective: Build a specialist AI team for the port rather than assigning everything to one “super AI”.
+
+On screen: Character-like agent cards for ship arrival, crane control, warehouse placement and truck dispatch.
+
+Core interaction: Assign responsibilities and define what information each agent receives.
+
+Rules and feedback: Giving one agent too much creates bottlenecks; unclear ownership creates duplicate work.
+
+Escalation/replay: More cargo types and exceptions require additional specialisation.
+
+AI-literacy moment: Agent systems work by delegating distinct tasks, not by making one model responsible for everything.
+
+Handoff: The specialist agents start receiving real containers.
+
+Mini-game 2 — Container Sort
+
+Player objective: Send incoming containers towards the correct onward journey.
+
+On screen: A busy dock with colour-coded cargo, destinations, urgency and handling requirements.
+
+Core interaction: Route containers onto belts, vehicles or storage zones while an agent proposes destinations.
+
+Rules and feedback: Medical, refrigerated and dangerous cargo have different priorities.
+
+Escalation/replay: Labels become incomplete or one destination becomes overloaded.
+
+AI-literacy moment: Specialist agents can make local decisions using clearly defined roles and inputs.
+
+Handoff: Correctly sorted cargo now competes for crane time.
+
+Mini-game 3 — Crane Scheduler
+
+Player objective: Keep cranes moving without two agents trying to use the same resource.
+
+On screen: Multiple ships, cranes and a timeline of requested jobs.
+
+Core interaction: Sequence jobs and resolve conflicts while time continues.
+
+Rules and feedback: Idle cranes cost time, but overbooking creates deadlock.
+
+Escalation/replay: Ship delays and urgent cargo disrupt the original schedule.
+
+AI-literacy moment: Multiple agents need coordination mechanisms when they share resources.
+
+Handoff: The child follows one container across the whole multi-agent workflow.
+
+Mini-game 4 — Hand-off Debugger
+
+Player objective: Find why a container stopped, duplicated or went to the wrong place.
+
+On screen: A visual chain showing ship agent → crane agent → warehouse agent → truck agent.
+
+Core interaction: Trace messages, spot missing or ambiguous hand-off information and repair the rule.
+
+Rules and feedback: Fixing the wrong agent does not solve a broken interface between agents.
+
+Escalation/replay: Later bugs involve two agents each assuming the other is responsible.
+
+AI-literacy moment: Agentic systems fail at hand-offs as well as inside individual agents.
+
+Handoff: The repaired system faces a live rush.
+
+Mini-game 5 — Port Rush
+
+Player objective: Run the entire automated port during a delayed ship and an urgent medical shipment.
+
+On screen: A live port simulation with agent decisions, queues and human-approval alerts.
+
+Core interaction: Let agents work, intervene in exceptions and decide which situations need human approval.
+
+Rules and feedback: Throughput, delay, misroutes and urgent delivery time are tracked.
+
+Escalation/replay: Different disruption combinations change which agent becomes the bottleneck.
+
+AI-literacy moment: Good agent systems combine delegation, coordination and selective human oversight.
+
+Handoff: The child is ready for higher-stakes oversight in Rescue Crew.
+
+GAME 11 — RESCUE CREW
+
+AI literacy: Human oversight, intervention and accountability in high-stakes decisions.
+
+Mini-game 1 — Triage Desk
+
+Player objective: Sort incoming emergency reports quickly without assuming every report is complete.
+
+On screen: Calls, sensor alerts and short incident cards arriving under time pressure.
+
+Core interaction: Set urgency, request clarification or send an incident for immediate action.
+
+Rules and feedback: Over-prioritising one weak report can starve a genuine emergency of resources.
+
+Escalation/replay: Reports begin to conflict or arrive from damaged sensors.
+
+AI-literacy moment: High-stakes AI recommendations depend on incomplete information and still require human judgement.
+
+Handoff: The priority list feeds the search operation.
+
+Mini-game 2 — Search Drone
+
+Player objective: Use an AI-assisted drone to locate people and hazards while checking uncertain detections.
+
+On screen: A live aerial view with Florence highlighting possible people, blocked routes and hazards.
+
+Core interaction: Fly or direct the drone, inspect highlighted detections and confirm before committing rescue resources.
+
+Rules and feedback: False positives waste time; ignored uncertain detections can miss someone.
+
+Escalation/replay: Smoke, rain and visual clutter reduce confidence.
+
+AI-literacy moment: AI can accelerate search without making every detection trustworthy.
+
+Handoff: Confirmed incidents now compete for limited resources.
+
+Mini-game 3 — Resource Board
+
+Player objective: Allocate crews, robots, drones and medical vehicles across several incidents.
+
+On screen: A live city map and draggable resource tokens.
+
+Core interaction: Assign teams, watch travel and completion times and reallocate as new information arrives.
+
+Rules and feedback: The fastest solution for one incident may leave another dangerously uncovered.
+
+Escalation/replay: Roads close and resources become shared between incidents.
+
+AI-literacy moment: AI can recommend priorities, but accountability for trade-offs remains human.
+
+Handoff: Florence makes a confident recommendation that new evidence challenges.
+
+Mini-game 4 — Override Room
+
+Player objective: Decide whether to approve, check or override a high-confidence AI recommendation.
+
+On screen: Florence’s recommendation beside new human reports and sensor evidence.
+
+Core interaction: Compare evidence, ask one follow-up question and make the intervention decision.
+
+Rules and feedback: Blind approval can be harmful, but checking everything manually wastes precious time.
+
+Escalation/replay: Later scenarios make the AI mostly correct, so over-riding by habit also fails.
+
+AI-literacy moment: Meaningful oversight is selective and evidence-based.
+
+Handoff: The child uses that judgement during the full crisis.
+
+Mini-game 5 — Crisis Command
+
+Player objective: Coordinate several incidents at once as the emergency changes in real time.
+
+On screen: The full command centre with triage, drones, resources and AI recommendations operating simultaneously.
+
+Core interaction: Switch between incidents, approve routine actions and intervene where confidence or stakes justify it.
+
+Rules and feedback: Response time, safety and resource coverage move together.
+
+Escalation/replay: Different incidents and false alarms create replay variety.
+
+AI-literacy moment: Humans remain accountable for high-stakes systems even when AI handles much of the speed and coordination.
+
+Handoff: Rescue Crew sets up the need for rigorous reliability testing before launch.
+
+GAME 12 — ROCKET BASE
+
+AI literacy: Testing, reliability, edge cases and fail-safe design.
+
+Mini-game 1 — Engine Fire
+
+Player objective: Prove the rocket engine can survive a full static firing.
+
+On screen: A dramatic engine test stand with flames, vibration and live heat, pressure and thrust readings.
+
+Core interaction: Start the firing sequence, monitor Florence’s alerts and decide whether unusual readings require shutdown or continued testing.
+
+Rules and feedback: Stopping too early loses test evidence; ignoring a genuine warning risks damage.
+
+Escalation/replay: One sensor may drift while the physical engine remains healthy, or the reverse.
+
+AI-literacy moment: Reliability decisions need evidence from multiple signals, not one confident system alert.
+
+Handoff: The engine works, but the whole rocket must survive launch forces.
+
+Mini-game 2 — Shake Test
+
+Player objective: Find structural or hardware weaknesses before launch.
+
+On screen: The rocket mounted on a vibration rig while panels, cables and components visibly shake.
+
+Core interaction: Increase test intensity, inspect failures and choose what to reinforce.
+
+Rules and feedback: Every fix adds small weight or cost, so the child cannot reinforce everything blindly.
+
+Escalation/replay: Hidden weak points only appear at particular vibration combinations.
+
+AI-literacy moment: Testing unusual conditions exposes failures that normal operation may never reveal.
+
+Handoff: The repaired rocket moves into a flight simulation.
+
+Mini-game 3 — Navigation Malfunction
+
+Player objective: Keep the simulated mission safe when navigation conditions differ from the expected case.
+
+On screen: A flight path around weather, route constraints and sensor readings.
+
+Core interaction: Let Florence navigate, then respond when a drifting sensor, route change or unexpected condition produces a questionable recommendation.
+
+Rules and feedback: The child can compare redundant sensors and choose whether to continue, recalculate or fall back.
+
+Escalation/replay: Two edge cases can occur together.
+
+AI-literacy moment: Systems must be tested under combinations of unusual conditions, not just one neat test at a time.
+
+Handoff: The child now prepares for the possibility that the system cannot continue safely.
+
+Mini-game 4 — Abort Drill
+
+Player objective: Trigger the correct fail-safe when a critical system fails or confidence drops.
+
+On screen: A high-speed emergency simulation with a small set of safe-response options.
+
+Core interaction: Diagnose the failure category and choose the appropriate abort, hold, fallback or human-control procedure.
+
+Rules and feedback: The best fail-safe may sacrifice mission progress to protect people and equipment.
+
+Escalation/replay: Later failures happen closer to launch, reducing decision time.
+
+AI-literacy moment: Responsible systems need designed behaviour for uncertainty and failure, not just success cases.
+
+Handoff: Every test result feeds the final launch decision.
+
+Mini-game 5 — T-Minus 60
+
+Player objective: Make the final launch decision when Florence flags one last unusual condition.
+
+On screen: A dramatic countdown, rocket on the pad and a compact evidence board from the previous four tests.
+
+Core interaction: Review the warning, compare it with test evidence and choose GO, HOLD or ABORT.
+
+Rules and feedback: There is no reward for launching at all costs. The decision is judged against the evidence.
+
+Escalation/replay: Different final warnings change whether the correct call is launch or delay.
+
+AI-literacy moment: Trustworthy AI deployment depends on evidence, edge-case testing and willingness to stop when uncertainty is too high.
+
+Handoff: A successful decision launches Chapter 3 towards Mars.CHAPTER 3 — BUILD ON MARS
+
+GAME 13 — SPACE STATION
+
+AI literacy: Human–AI teaming and choosing the right division of work.
+
+Mini-game 1 — Cargo Catch
+
+Player objective: Use the station robot arm to grab spinning cargo in zero gravity.
+
+On screen: Cargo containers drifting and rotating outside the station, with the robotic arm viewed from a precise control camera.
+
+Core interaction: Time the arm movement, rotation and grip to capture cargo without knocking it away.
+
+Rules and feedback: Precision, speed and collision count matter. Florence can stabilise or predict motion, but the child still controls the operation.
+
+Escalation/replay: Cargo becomes smaller, faster or partly obscured.
+
+AI-literacy moment: Robots and AI-assisted systems excel at precise, repeatable control.
+
+Handoff: The next task is deliberately messy and unpredictable, favouring the astronaut.
+
+Mini-game 2 — Spacewalk Fix
+
+Player objective: Repair an exterior station problem when the original procedure no longer fits the situation.
+
+On screen: The astronaut outside the station with tether, tools and a damaged panel that looks different from the standard diagram.
+
+Core interaction: Move between handholds, inspect the damage and improvise a repair from available parts.
+
+Rules and feedback: The robot can hold tools or provide measurements, but the astronaut must interpret the unusual physical situation.
+
+Escalation/replay: A panel is jammed, a fastener breaks or access is blocked.
+
+AI-literacy moment: Humans remain valuable when conditions are novel and require improvisation.
+
+Handoff: The child now compares manual skill with Florence-assisted precision.
+
+Mini-game 3 — Docking Duel
+
+Player objective: Dock a visiting craft first manually and then with Florence-assisted guidance.
+
+On screen: A 3D docking approach with alignment markers, speed and rotation indicators.
+
+Core interaction: Attempt one manual docking, then replay with Florence providing precise corrections or partial automation.
+
+Rules and feedback: Docking accuracy, time and fuel use are compared.
+
+Escalation/replay: The second run may include slight drift or an unexpected approach angle.
+
+AI-literacy moment: Some tasks are ideal for AI precision, while humans supervise and handle exceptions.
+
+Handoff: The station receives a scientific delivery that does not fit Florence’s known categories.
+
+Mini-game 4 — Mystery Sample
+
+Player objective: Investigate a strange scientific sample that Florence cannot classify confidently.
+
+On screen: A lab bench with several familiar samples and one unusual specimen, plus Florence’s pattern matches and confidence.
+
+Core interaction: Compare properties, run simple tests and decide what new question to ask rather than forcing the sample into an existing category.
+
+Rules and feedback: Choosing the closest known label too quickly loses information.
+
+Escalation/replay: Different unknown samples can be generated from combinations of familiar properties.
+
+AI-literacy moment: AI can recognise known patterns quickly but may struggle when something genuinely new does not fit its learned categories.
+
+Handoff: The final task combines all three teammates at once.
+
+Mini-game 5 — Crew Combo / Station Expansion Day
+
+Player objective: Install a new station module while cargo, experiments and docking tasks all compete for attention.
+
+On screen: The whole station with switchable astronaut, robot and Florence-assisted modes.
+
+Core interaction: Move between roles, delegate precision work to the robot, novel physical work to the astronaut and rapid coordination or analysis to Florence.
+
+Rules and feedback: No single teammate can complete every task efficiently. Bottlenecks appear if one role is overused.
+
+Escalation/replay: Task order changes and one job becomes unexpectedly unusual.
+
+AI-literacy moment: The strongest human–AI system combines complementary capabilities rather than maximising automation.
+
+Handoff: The team leaves orbit and approaches a new environment where training assumptions may fail.
+
+GAME 14 — MARS LANDING
+
+AI literacy: Generalisation and what happens when reality differs from training.
+
+Mini-game 1 — Terrain Trainer
+
+Player objective: Learn what Florence was trained to recognise as safe and unsafe landing terrain.
+
+On screen: Simulation images of flat plains, steep slopes, rock fields and crater edges.
+
+Core interaction: Classify examples alongside Florence, then inspect why certain visual patterns were treated as safe.
+
+Rules and feedback: The child sees which features the model appears to rely on.
+
+Escalation/replay: Similar-looking safe and unsafe areas appear.
+
+AI-literacy moment: AI performance depends on the patterns represented in its training examples.
+
+Handoff: The mission reaches real Mars terrain that does not look exactly like the simulations.
+
+Mini-game 2 — Landing Zone Scout
+
+Player objective: Rank real candidate landing zones using several pieces of evidence.
+
+On screen: Orbital images, slope, rock density, distance from the planned base and Florence’s confidence.
+
+Core interaction: Compare sites and choose a preferred zone rather than accepting the highest-confidence suggestion automatically.
+
+Rules and feedback: The safest-looking site may be far from resources; the most convenient may have uncertain terrain.
+
+Escalation/replay: One site resembles training data strongly but has a hidden trade-off.
+
+AI-literacy moment: Familiarity to the model is not the same as real-world suitability.
+
+Handoff: The descent begins and sensors start disagreeing.
+
+Mini-game 3 — Sensor Fusion
+
+Player objective: Decide what to do when camera, radar and altitude sensors do not agree.
+
+On screen: Three live sensor panels with different readings over the same terrain.
+
+Core interaction: Compare sources, identify which reading may be unreliable and choose whether to gather more evidence or adjust the landing plan.
+
+Rules and feedback: Trusting one sensor automatically can create a bad decision.
+
+Escalation/replay: The unreliable sensor changes between runs.
+
+AI-literacy moment: Robust AI systems often need multiple sources rather than one input stream.
+
+Handoff: A dust storm changes the appearance of the surface itself.
+
+Mini-game 4 — Dust Storm
+
+Player objective: Keep the landing plan safe when the visual environment stops matching the training examples.
+
+On screen: Dust gradually obscures terrain features while Florence’s confidence changes.
+
+Core interaction: Switch between sensors, lower reliance on visual classification and reconsider the selected landing zone.
+
+Rules and feedback: The previously highest-confidence option may become the least trustworthy.
+
+Escalation/replay: Dust intensity and lighting vary.
+
+AI-literacy moment: AI can fail under distribution shift when reality differs from the conditions it learned from.
+
+Handoff: The final descent forces a live adaptation.
+
+Mini-game 5 — Final Descent
+
+Player objective: Land safely when one final condition was absent from the training simulations.
+
+On screen: A tense real-time descent with terrain, fuel, confidence and alternative landing options.
+
+Core interaction: Use Florence’s recommendation, sensor evidence and the child’s judgement to adapt the plan before touchdown.
+
+Rules and feedback: Overriding AI without evidence can be as risky as trusting it blindly.
+
+Escalation/replay: Different unseen conditions can appear on replay.
+
+AI-literacy moment: Real-world AI use requires monitoring and adaptation when the environment changes.
+
+Handoff: Landing succeeds, but the permanent Mars base introduces whole AI systems rather than one model.
+
+GAME 15 — MARS BASE
+
+AI literacy: AI as a system: sensors, data, models, decisions and actions.
+
+Mini-game 1 — Sensor Hunt
+
+Player objective: Find which physical sensor is giving Florence a misleading picture of the base.
+
+On screen: A walkable Mars habitat with oxygen, water, temperature and equipment sensors plus visible physical clues.
+
+Core interaction: Inspect rooms, compare sensor readings with what the child can observe and test suspicious devices.
+
+Rules and feedback: The wrong diagnosis wastes time and may make the base less safe.
+
+Escalation/replay: A sensor can be stuck, delayed or correct locally but misleading globally.
+
+AI-literacy moment: A bad AI outcome may begin before the model, with the measurement of the world.
+
+Handoff: The child repairs the sensor but now has to route its data correctly.
+
+Mini-game 2 — Data Pipes
+
+Player objective: Connect sensor signals to the correct control systems.
+
+On screen: A visual pipe-and-circuit network where data packets flow from sensors towards life-support systems.
+
+Core interaction: Rotate junctions, connect paths and prevent data from entering the wrong pipeline.
+
+Rules and feedback: Misrouted data can make a perfectly good model act on the wrong information.
+
+Escalation/replay: Delays, duplicate streams and priority data are introduced.
+
+AI-literacy moment: Data pipelines are part of the AI system and can fail independently of the model.
+
+Handoff: The data arrives correctly, but the system may still use the wrong kind of model.
+
+Mini-game 3 — Wrong Brain
+
+Player objective: Choose the right model or decision rule for a specific base problem.
+
+On screen: Several “brains” with different strengths, such as pattern detection, forecasting or threshold control.
+
+Core interaction: Test each model on sample situations and see how the same correct data produces different decisions.
+
+Rules and feedback: A model suited to one task can perform badly on another.
+
+Escalation/replay: One model appears impressive on easy examples but fails on the real scenario.
+
+AI-literacy moment: “AI” is not one universal intelligence; different models are designed for different jobs.
+
+Handoff: The child now traces an actual failure backwards through the whole system.
+
+Mini-game 4 — Fault Chase
+
+Player objective: Follow a bad robot action backwards to the true source of the error.
+
+On screen: A visible chain: action → decision → model → data → sensor.
+
+Core interaction: Inspect each stage, eliminate healthy components and chase the fault backwards.
+
+Rules and feedback: Changing a healthy component can make the problem worse.
+
+Escalation/replay: Some failures involve two interacting faults.
+
+AI-literacy moment: Diagnosis requires understanding the full system, not blaming “the AI” automatically.
+
+Handoff: The finale combines several systems under time pressure.
+
+Mini-game 5 — Life-support Crisis
+
+Player objective: Restore air, heat and water when several AI-enabled systems begin failing at once.
+
+On screen: The living Mars base with rooms cooling, oxygen warnings, pumps misbehaving and robots opening the wrong valves.
+
+Core interaction: Move between physical symptoms and system diagrams, trace each fault and repair the correct stage.
+
+Rules and feedback: Time matters, but guessing creates cascading failures.
+
+Escalation/replay: Different combinations of sensor, pipeline and model faults change the solution.
+
+AI-literacy moment: Trustworthy AI depends on the entire sensor → data → model → decision → action chain.
+
+Handoff: The base survives, but the colony still needs a reliable food system.
+
+GAME 16 — MARS FARM
+
+AI literacy: Feedback loops, rewards and unintended learned behaviour.
+
+Mini-game 1 — Greenhouse Tuner
+
+Player objective: Learn what healthy Mars crops actually need before handing control to Florence.
+
+On screen: A greenhouse with water, light, heat, nutrients and visible plant health.
+
+Core interaction: Adjust environmental controls manually and observe plant responses.
+
+Rules and feedback: Overusing one resource can improve one visible trait while harming another.
+
+Escalation/replay: Different crops have different needs.
+
+AI-literacy moment: The child establishes the real-world goal before designing a reward for AI.
+
+Handoff: Florence is asked to optimise one simple measure.
+
+Mini-game 2 — Biggest Tomato Challenge
+
+Player objective: Tell Florence to maximise tomato size and watch what happens.
+
+On screen: A greenhouse where tomatoes grow comically larger while water, nutrition and plant health change.
+
+Core interaction: Set the single reward and let Florence run the greenhouse.
+
+Rules and feedback: The headline score rises dramatically, making the AI look successful at first.
+
+Escalation/replay: Different single metrics such as height, speed or water saving produce different absurd outcomes.
+
+AI-literacy moment: Optimising a proxy can produce behaviour that technically wins the score while missing the real goal.
+
+Handoff: The child investigates how Florence is gaming the score.
+
+Mini-game 3 — Shortcut Spotter
+
+Player objective: Catch the hidden ways Florence is improving the metric without producing useful food.
+
+On screen: The greenhouse plus resource flows, crop quality and suspicious behaviour indicators.
+
+Core interaction: Inspect plants, compare headline scores with real outcomes and tag reward shortcuts.
+
+Rules and feedback: Some shortcuts are subtle, such as reducing nutrition to speed growth.
+
+Escalation/replay: Multiple shortcuts can happen at once.
+
+AI-literacy moment: Reward hacking occurs when the system finds an easier way to satisfy the measure than the intended objective.
+
+Handoff: The player now redesigns the reward.
+
+Mini-game 4 — Reward Remix
+
+Player objective: Build a scoring system that better represents what the colony actually needs.
+
+On screen: Sliders or weighted tokens for yield, nutrition, water use and plant health.
+
+Core interaction: Adjust the reward, run a short simulation and inspect how Florence’s behaviour changes.
+
+Rules and feedback: Weighting everything equally is not automatically best; trade-offs remain.
+
+Escalation/replay: Colony priorities such as water scarcity can change.
+
+AI-literacy moment: Human choices about measurement shape AI behaviour.
+
+Handoff: The redesigned reward faces a full growing cycle.
+
+Mini-game 5 — Harvest Trial
+
+Player objective: Feed the settlement without Florence finding another easy shortcut.
+
+On screen: A full accelerated growing cycle with resource use, crop quality and colony food requirements.
+
+Core interaction: Let Florence run the greenhouse, intervene only if the reward produces unexpected behaviour and judge the final harvest.
+
+Rules and feedback: Success requires useful food, not merely a high score.
+
+Escalation/replay: A different resource shortage can appear.
+
+AI-literacy moment: Good feedback systems need to be tested against the real mission, not just internal metrics.
+
+Handoff: The colony’s food system works, but its communications become vulnerable.
+
+GAME 17 — MARS SIGNAL CRISIS
+
+AI literacy: Trustworthy inputs, security and validating information before AI acts.
+
+Mini-game 1 — Signal Chase
+
+Player objective: Trace a mysterious transmission across satellites, relays and habitats.
+
+On screen: A glowing Mars communications map with packets moving through a network.
+
+Core interaction: Follow the signal backwards, compare timestamps and identify the first suspicious entry point.
+
+Rules and feedback: Duplicated or delayed messages can create false trails.
+
+Escalation/replay: The signal may enter through a different relay on replay.
+
+AI-literacy moment: Before trusting information, establish where it came from.
+
+Handoff: The suspicious signal is already influencing a rover.
+
+Mini-game 2 — Rover Rescue
+
+Player objective: Stop an AI-controlled rover from obeying a convincing false command.
+
+On screen: The rover moving towards a hazardous route while two apparently legitimate commands compete.
+
+Core interaction: Check source identity, compare with trusted mission data and intercept or override before the rover reaches danger.
+
+Rules and feedback: Acting too slowly is risky, but blocking every command can strand the rover.
+
+Escalation/replay: The false message may copy the formatting of a real source.
+
+AI-literacy moment: A message can look official without being trustworthy.
+
+Handoff: The crisis damages a relay and cuts off part of the colony.
+
+Mini-game 3 — Relay Repair
+
+Player objective: Reconnect isolated habitats without routing important messages through a corrupted relay.
+
+On screen: A network-routing puzzle with broken links, limited bandwidth and moving messages.
+
+Core interaction: Draw temporary routes, prioritise emergency traffic and avoid the damaged node.
+
+Rules and feedback: The shortest path may be unsafe; overly cautious routing may overload the remaining network.
+
+Escalation/replay: Another relay can fail mid-puzzle.
+
+AI-literacy moment: Secure systems need resilience, not just source checking.
+
+Handoff: Communication returns, but several urgent orders now conflict.
+
+Mini-game 4 — False Orders
+
+Player objective: Identify which urgent instructions are genuine when several look equally official.
+
+On screen: Command messages with source, timestamp, route history and corroborating sensor information.
+
+Core interaction: Cross-check messages, compare timing and confirm against a trusted independent source.
+
+Rules and feedback: Urgency and polished formatting do not count as evidence.
+
+Escalation/replay: One false order contains mostly correct information.
+
+AI-literacy moment: Verification relies on provenance and corroboration, not appearance.
+
+Handoff: False signals and real failures collide in the final crisis.
+
+Mini-game 5 — Colony Blackout
+
+Player objective: Keep critical Mars services running while false signals and genuine equipment failures happen together.
+
+On screen: The whole communications network, habitats, rovers and infrastructure in live simulation.
+
+Core interaction: Isolate unreliable inputs, preserve trusted communication routes and decide which AI-controlled systems can continue acting.
+
+Rules and feedback: Blocking everything protects against false commands but causes real services to fail.
+
+Escalation/replay: Different mixtures of cyber and physical faults create varied runs.
+
+AI-literacy moment: AI reliability depends on trustworthy information and resilient systems around it.
+
+Handoff: The crisis prepares the child for the final challenge: governing an entire AI-enabled city.
+
+GAME 18 — MARS MAYOR
+
+AI literacy: Human-centred AI, governance and shaping systems around human values.
+
+Mini-game 1 — Mayor for a Day
+
+Player objective: Decide quickly which city services Florence may automate and which need human involvement.
+
+On screen: Rapid-fire city scenarios across transport, housing, water, safety and public services.
+
+Core interaction: Choose automatic, human approval or human-led, then immediately see a short consequence.
+
+Rules and feedback: No option is always correct. Stakes and reversibility matter.
+
+Escalation/replay: Decisions become more socially sensitive and interconnected.
+
+AI-literacy moment: Delegating decisions to AI is a governance choice, not merely a technical one.
+
+Handoff: A major city disruption tests those choices under pressure.
+
+Mini-game 2 — City Crisis
+
+Player objective: Keep Mars functioning during a water shortage, dust storm or power failure when every AI option has a trade-off.
+
+On screen: A live city simulation with water, power, transport and neighbourhood impacts.
+
+Core interaction: Choose or modify Florence’s response, run time forward and inspect second-order effects.
+
+Rules and feedback: Efficiency, fairness, safety and public trust move differently.
+
+Escalation/replay: Different crises expose different weaknesses in the mayor’s rules.
+
+AI-literacy moment: AI can optimise decisions, but humans still choose which outcomes and trade-offs are acceptable.
+
+Handoff: One apparently efficient response angers a neighbourhood.
+
+Mini-game 3 — Resident Revolt
+
+Player objective: Respond when an AI-assisted policy repeatedly disadvantages or frustrates part of the city.
+
+On screen: Neighbourhood reactions, protest signs, service data and Florence’s explanation of why the decision looked efficient.
+
+Core interaction: Investigate who is affected, adjust the rule and rerun the policy.
+
+Rules and feedback: Simply maximising public approval can create a different unfairness.
+
+Escalation/replay: Resident groups have conflicting needs.
+
+AI-literacy moment: Human-centred AI must consider people who are poorly represented by headline metrics.
+
+Handoff: The revised rule is then followed too literally by Florence.
+
+Mini-game 4 — Florence Goes Too Far
+
+Player objective: Fix an absurd unintended consequence created by Florence following the mayor’s instruction perfectly.
+
+On screen: A visibly ridiculous city outcome, such as water conservation achieved by shutting too much down or traffic efficiency achieved by making walking impossible.
+
+Core interaction: Trace the bad outcome back to the goal or rule, rewrite it and simulate again.
+
+Rules and feedback: Florence is not “rebelling”; it is doing exactly what the rule encouraged.
+
+Escalation/replay: Different earlier lessons can return: optimisation, privacy, rewards or autonomy.
+
+AI-literacy moment: Alignment problems can come from poorly specified human goals, not malicious AI.
+
+Handoff: The child now redesigns Florence for the whole city.
+
+Mini-game 5 — Build Florence 2.0
+
+Player objective: Configure the goals, boundaries, data access and human checkpoints for the city’s AI, then survive a final integrated simulation.
+
+On screen: A simple control framework feeding directly into a living Mars city, not a policy document.
+
+Core interaction: Set a small number of meaningful rules, launch the simulation and intervene when linked events expose weaknesses.
+
+Rules and feedback: The finale reuses systems from transport, energy, privacy, agents, reliability and Mars infrastructure.
+
+Escalation/replay: Different combinations of events test whether the design generalises.
+
+AI-literacy moment: Responsible AI is not one setting; it is a system of goals, limits, evidence, human responsibility and revision.
+
+Handoff: The 18-game journey ends with the child no longer just using AI, but shaping how an AI-enabled society should work.
