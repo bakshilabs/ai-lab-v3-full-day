@@ -360,8 +360,6 @@ s.tick = (t) => { town.tick(t); for (const c of C) c.cr.tick(t);
   const windy = part === 'afternoon' && S.running && u < 2.5, lean = part === 'afternoon' && S.running ? win(u, 0, 2.5, 0.4) : 0;
   streaks.hidden = !windy; windSign.hidden = !windy; for (const tr of trees) tr.rotation.z = -0.16 * lean * (1 + 0.15 * Math.sin(t * 6 + tr.position.x));
   if (sock) { if (lean > 0) { sock.rotation.y = Math.PI / 2; sock.rotation.x = -0.05; sock.rotation.z = Math.sin(t * 11) * 0.1; } else { sock.rotation.y = sockY; sock.rotation.x = 0; } }
-  if (windy && !streaks.dataset.set) { streaks.dataset.set = 1; const a = new THREE.Vector3(-3, 20, -3).project(cam), b = new THREE.Vector3(30, 20, -3).project(cam); streaks.style.transform = `rotate(${Math.atan2(-(b.y - a.y) * $('view').clientHeight, (b.x - a.x) * $('view').clientWidth)}rad)`; }
-  if (!windy) delete streaks.dataset.set;
   // the closed pad
   const closed = part === 'afternoon' && run && u >= 5 && u < 7.5; repair.visible = closed; repairSign.hide = !closed;
   for (const [n, p] of town.pads.entries()) p.setLights(!(closed && n === run.closedIdx));
@@ -376,7 +374,13 @@ s.tick = (t) => { town.tick(t); for (const c of C) c.cr.tick(t);
   if (S.planeEv && S.running && u >= S.planeEv.u0) { const k = clamp((u - S.planeEv.u0) / (S.planeEv.tE - S.planeEv.u0)); town.plane.craft.set(-20 + 56 * k, 22 - 5 * k, 15, Math.PI / 2); }
   const bandOn = part === 'evening' && r && r.way === 'wide' && S.clock >= 1049 && e29Frac(S.clock, 'wide') < 1; band.visible = bandOn;
   if (bandOn) { const p = d29.shown || e29Pos(), q = [36, 22, 27], from = [p[0], 22, p[2]], len = Math.max(0.1, Math.hypot(q[0] - from[0], q[2] - from[2])); band.position.set((from[0] + q[0]) / 2, 22, (from[2] + q[2]) / 2); band.rotation.y = Math.atan2(q[0] - from[0], q[2] - from[2]); band.scale.set(9, 1, len); }
-  layout(); };
+  layout(); dodge(); };
+// a sign (market day, closed for repair, the broken sensor) that a pin would cover is lifted above the pins, so that its words stay whole
+function dodge() { const pins = visiblePins().filter((p) => !p.hide && p.el.style.display !== 'none').map((p) => p.el.getBoundingClientRect());
+  for (const sg of [marketSign, repairSign, sensorSign]) { if (sg.hide || sg.el.style.display === 'none') { sg.lift = 0; sg.el.style.marginTop = ''; continue; }
+    const r = sg.el.getBoundingClientRect(), base = { top: r.top + (sg.lift || 0), bottom: r.bottom + (sg.lift || 0), left: r.left, right: r.right }; let lift = 0;
+    for (let k = 0; k < 6; k++) { const hit = pins.filter((q) => q.right > base.left && q.left < base.right && q.bottom > base.top - lift && q.top < base.bottom - lift); if (!hit.length) break; lift = base.bottom - Math.min(...hit.map((q) => q.top)) + 16; }
+    if (lift !== (sg.lift || 0)) { sg.lift = lift; sg.el.style.marginTop = lift ? `${-lift}px` : ''; } } }
 
 // ---- counting for the lessons -----------------------------------------------------------------------------------------------------------------------
 let waitFrom = null, held0 = 0, seenControl = false;

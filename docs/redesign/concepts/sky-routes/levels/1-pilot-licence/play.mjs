@@ -54,7 +54,7 @@ const cardText = (p) => p.evaluate(() => { const c = document.querySelector('.tr
 async function land(p, speedOf) { await p.waitForFunction(() => window.sky.state().phase === 'down'); await save(p, out, `${String(++n).padStart(2, '0')}-landing`); await p.evaluate((v) => window.sky.land(v), speedOf); }
 async function report(p, name, which) { await step(p, which); await waitSim(p, (await simT(p)) + 2.2); await save(p, out, `${String(++n).padStart(2, '0')}-${name}`); }
 
-const FLY1 = [[20, 20, -9], [16, 30, -30], [-9, 32, -32], [-40, 20, -33], [-57, 9, -33]], FLY2 = [[-40, 20, -33], [-9, 32, -30], [20, 24, -14], [39, 5, -9]];
+const FLY1 = [[20, 20, -9], [16, 30, -30], [-9, 32, -32], [-40, 20, -33], [-57, 18, -33]], FLY2 = [[-40, 20, -33], [-9, 32, -30], [20, 24, -14], [39, 5, -9]];
 if (single) { for (const a of args.slice(args.indexOf('--at') + 1).filter((q) => q.includes('::'))) { const [name, query, ms = 6000] = a.split('::'); const p = await open(query); await p.waitForTimeout(+ms); await save(p, 'pictures/check', name);
   console.log('   fit', JSON.stringify(await fitCheck(p))); await p.close(); } }
 else {

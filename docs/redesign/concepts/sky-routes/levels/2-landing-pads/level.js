@@ -147,7 +147,7 @@ function rings(t = performance.now() / 1000) {
   for (const st of sites) { if (!st) continue; const taken = S.pads.some((P) => P.site === st.n && P !== mover); st.ring.visible = st.fill.visible = !taken;
     const k = active ? 1 + Math.sin(t * 6) * 0.08 : 1; st.ring.scale.set(k, k, 1); st.ring.material.opacity = active ? 1 : 0.5; st.ring.material.color.copy(YELLOW).multiplyScalar(active ? 1.35 : 1); st.fill.material.opacity = active ? 0.45 : 0.22; st.name.hide = !active || taken; }
   for (const P of S.pads) { const on = S.step === 'send' && P.site && !P.sent && !S.locked && P !== mover; P.ring.visible = on; P.sendSign.hide = !on;
-    if (on) { const [x, y, z] = padAt(P), k = 1 + Math.sin(t * 5 + P.i) * 0.06; P.ring.position.set(x, y + 0.9, z); P.ring.scale.set(k, k, 1); P.sendSign.pos.set(x, y + 2, z - PADR - 1); } }
+    if (on) { const [x, y, z] = padAt(P), k = 1 + Math.sin(t * 5 + P.i) * 0.06; P.ring.position.set(x, y + 0.9, z); P.ring.scale.set(k, k, 1); const low = P.site === 5 || P.site === 6; P.sendSign.el.classList.toggle('under', low); P.sendSign.pos.set(x, y + 2, low ? z + PADR + 1 : z - PADR - 1); } }
 }
 
 // ---- moving the pads with the mouse ---------------------------------------------------------------------------------------------------------
