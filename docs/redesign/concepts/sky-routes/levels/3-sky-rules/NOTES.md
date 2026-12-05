@@ -44,4 +44,15 @@ WEAK
 
 NOTCHECKED
 
+## The proud test, round 1
+
+I looked at `pictures/play/sheet.jpg` and `pictures/feel/sheet.jpg` as a child of 8 to 12 would, and compared them with the owner's standard that the pictures and the experience should be immersive, stunning and the best of all the games so far.
+
+1. **Is the level long enough?** Yes. A child sends one sky taxi with no rules, paints no-fly squares, sets the gap and the heights, sends three tests of eight flights, reads each result, opens pins, shows earlier tests again and keeps the rules. The play sheet shows twenty steps, from `01-opening.jpg` to `20-end-later.jpg`.
+2. **Does it need more activities or scenes?** No. The three rule cards and the three tests give the child enough to try and compare, and adding a step would be a design decision that is not mine.
+3. **Are you proud of your work?** Not yet. Three moments of truth cannot be seen in their own pictures. The white ring of the close call is invisible in `feel/07-moment-close.jpg`, because the picture was taken when the ring was only about 2 units across. The dust ring of a landing cannot be seen in `feel/09-moment-landing.jpg` or `feel/16-moment-landing.jpg`, for the same reason. In `feel/10-moment-area.jpg`, Florence's box is empty, because the picture froze her new sentence at the very start of its fade-in.
+4. **Are you impressed by the experience a child will have?** Not yet. The town is now rich and full of life since the shared town's upgrade arrived (`play/01-opening.jpg`), and the ribbons hanging at the end are good (`feel/18-end-ribbons-hanging.jpg`). But the close call, which is the moment the child learns most from, is not yet clear enough.
+
+What stands in the way, and the repairs for round 2: the close-call ring is made larger (it opens to 14 units instead of 9) and faces the camera so that the red glass never hides it, and the Part B pictures are taken later in each moment (1.1 seconds into a close call, 0.8 seconds into a landing and 0.7 seconds into a flight over an area), so that each effect is caught at a size a child would see and Florence's sentence has faded in.
+
 PROUD
