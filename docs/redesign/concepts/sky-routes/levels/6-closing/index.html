@@ -72,7 +72,7 @@
   @keyframes swell { 0% { transform: scale(1); } 40% { transform: scale(1.15); } 100% { transform: scale(1); } }
   .spark { position: absolute; z-index: 6; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border: 2px solid var(--ui-ink); border-radius: 2px; pointer-events: none; animation: spark .4s ease-out forwards; }
   @keyframes spark { from { transform: translate(0, 0) scale(1); opacity: 1; } 55% { opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(.5); opacity: 0; } }
-  .dust { position: absolute; z-index: 6; width: 96px; height: 30px; margin: -15px 0 0 -48px; border: 4px solid rgba(255, 248, 228, .95); border-radius: 50%; pointer-events: none; animation: dust .5s ease-out forwards; }
+  .dust { position: absolute; z-index: 6; width: 96px; height: 30px; margin: -15px 0 0 -48px; border: 4px solid rgba(150, 120, 80, .7); border-radius: 50%; pointer-events: none; animation: dust .5s ease-out forwards; }
   @keyframes dust { from { transform: scale(.35); opacity: 1; } 50% { opacity: .9; } to { transform: scale(1.45); opacity: 0; } }
   /* B6: the rule book opens like a real book, and its lines write themselves in one after another */
   .book .cover { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 18px; background: var(--fleet); transform-origin: left center; animation: coverOpen .75s cubic-bezier(.5, .05, .3, 1) .08s forwards; pointer-events: none; }
