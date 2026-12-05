@@ -18,21 +18,23 @@ The child is the town's new sky planner and works from the top of the Sky Tower.
 
 The through-line is a number that grows: one drone flown by hand, then eight drones flown by rules, then twenty-four that must make way, then thirty for a whole day. Florence says this number at the start of each level.
 
-The human story is carried by five people the child meets in the opening and sees again in later levels: the nurse at the hospital, the teacher at the school, the ranger at Heron Lake, the pilot at the airfield and the grandmother at the Hill Homes. Each wants something from the sky. The child's rules are how the child looks after them. None of them has a name; each is called by their job.
+The human story is carried by five people who stand at their places on the town map and whom the child meets in the levels where they matter: the nurse at the hospital, the teacher at the school, the ranger at Heron Lake, the pilot at the airfield and the grandmother at the Hill Homes. Each wants something from the sky. The child's rules are how the child looks after them. None of them has a name; each is called by their job.
 
 ## 3. The order of the levels and their length
 
 | Step | Folder | Name on the screen | Minutes | What the child does |
 |---|---|---|---|---|
-| 0 | `levels/0-opening` | Welcome to Sky Routes | 4 | Rides in, goes up the tower, meets five people, chooses the fleet's colour |
+| 0 | `levels/0-opening` | Welcome to Sky Routes | 2 | Rides in, chooses the fleet's colour, sends a drone and a van to the hill |
 | 1 | `levels/1-pilot-licence` | Pilot Licence | 6 | Steers one drone by hand with the mouse |
 | 2 | `levels/2-landing-pads` | Landing Pads | 7 | Drags three landing pads on to a model of the town |
-| 3 | `levels/3-sky-rules` | Sky Rules | 8 | Paints no-fly zones, sets the gap and the heights, sends out eight drones |
+| 3 | `levels/3-sky-rules` | Sky Rules | 9 | Paints no-fly zones, sets the gap and the heights, sends out eight drones |
 | 4 | `levels/4-make-way` | Make Way! | 7 | Sets the width of a clear path for an urgent flight and helps one stray taxi by hand |
-| 5 | `levels/5-thirty-in-the-sky` | Thirty in the Sky | 9 | Watches thirty vehicles through a day, pauses, adds rules, runs the day again |
-| 6 | `levels/6-closing` | Your Rule Book | 3 | Sees the town at night flying by the child's rules, sorts four cards, waves a drone off to Robot Farm |
+| 5 | `levels/5-thirty-in-the-sky` | Thirty in the Sky | 10 | Sets off the morning, the afternoon and the evening of one day for thirty vehicles, and gives the autopilot the rules that turn out to be missing |
+| 6 | `levels/6-closing` | Your Rule Book | 3 | Sees the town at night flying by the child's rules, sorts five cards, waves a drone off to Robot Farm |
 
 That is 44 minutes of play. The rest of the hour is the teacher's discussion.
+
+**The game is not one fixed line.** Between the levels the child is on the town map (section 8a), chooses which open level to play, can go back to any level already played, and sees their own choices standing on the town. After the opening, Pilot Licence and Landing Pads are both open, in either order. Sky Rules opens when Landing Pads has been played. Make Way! opens when Sky Rules has been played. Thirty in the Sky opens when the four before it have been played, and Your Rule Book opens after it.
 
 The five mini-games differ on purpose. Do not make them more alike.
 
@@ -41,8 +43,8 @@ The five mini-games differ on purpose. Do not make them more alike.
 | 1 Pilot Licence | Steers continuously with the pointer | Behind the drone, low, moving fast | Quick, on the edge of the seat |
 | 2 Landing Pads | Drags three pieces on to a board | A tilted model of the town on a table, midday | Calm, think and try |
 | 3 Sky Rules | Paints squares, moves a slider | Low and slanted from the south-west, with the sky in glass layers | Careful, build then release |
-| 4 Make Way! | Stretches a band, then clicks a moving thing in time | Straight down, at dusk, like a radar screen | Tense, live |
-| 5 Thirty in the Sky | Watches, pauses, flips rule cards | A slow circle round the tower through a whole day | Grand, patient |
+| 4 Make Way! | Stretches a band, then clicks moving craft in time | Straight down, at dusk, like a radar screen | Tense, live |
+| 5 Thirty in the Sky | Sets off three parts of a day, chooses rule cards between them | A slow circle round the tower through a whole day | Grand, in three short acts |
 
 ## 4. The place: one town for every level
 
@@ -177,6 +179,7 @@ People come from the kit (`fig`, `FAMILY`, `familyGroup`). The family is the sam
 Every level uses the level kit in `docs/redesign/concepts/level-kit/` and never changes it: the page, the pills along the top, Florence's band under the picture, buttons, meters, result rows with the evidence before the mark, signs that follow a place in the picture, the yellow marks, the lighting effects and the three recorded sounds. The levels do not use the kit's fixed order of steps (`flow.js`); each level runs its own steps, as the City Streets parts do. `docs/redesign/concepts/city-streets/morning-rush/` is the example to read for how a level with its own steps uses the kit, how it sends its messages to the joined game and how it offers trying again.
 
 - The pill at the top left says `3 Sky Routes` and the level's name.
+- A level never opens with a screen that only has words and a button to start. Its first screen already has the thing the child acts on, live, and Florence's first words sit beside it.
 - Florence, one short instruction and the level's controls sit in the paper band under the picture. Nothing covers the action.
 - The label that says the words are placeholders is part of the page and always stays.
 - The smallest text anywhere is 14 pixels. A word is never shortened to fit: make the button, sign or card larger, or let the words wrap.
@@ -187,7 +190,7 @@ Every level uses the level kit in `docs/redesign/concepts/level-kit/` and never 
 
 ## 7. The record
 
-A level reads the child's earlier work from `localStorage` under the name `skyroutes.v1` and writes its own field. If the record or a field is missing or malformed, the level uses the ready-made value below and still plays by itself. Read and write inside small `try` blocks. A level writes only its own field and leaves the others as they are.
+A level reads the child's earlier work from `localStorage` under the name `skyroutes.v1` and writes its own field. If the record or a field is missing or malformed, the level uses the ready-made value below and still plays by itself. Read and write inside small `try` blocks. A level writes only its own field and leaves the others as they are. A level that is played again replaces its own field. Where Thirty in the Sky has been played, the town map and the closing use its copies (`fleet.rules`, `fleet.way`, `fleet.pads`) in place of `rules`, `way.path` and `pads`.
 
 | Field | Written by | Shape | Ready-made value |
 |---|---|---|---|
@@ -196,8 +199,8 @@ A level reads the child's earlier work from `localStorage` under the name `skyro
 | `pads` | Landing Pads | three different site numbers from 1 to 8, in the order placed | `[1, 3, 6]` |
 | `rules` | Sky Rules | `{ painted, zones, extra, gap, heights }`: `painted` is the list of painted cells `[i, j]`; `zones` is `{ school, lake, planes }`, each true when every cell of that area is painted; `extra` is the number of painted cells outside the three areas; `gap` is 1, 5 or 20; `heights` is 1 or 2 | `{ painted: [[4,7],[10,3],[11,3],[10,7],[11,7]], zones: { school: true, lake: true, planes: true }, extra: 0, gap: 5, heights: 2 }` |
 | `way` | Make Way! | `{ path, minutes, delayed, byHand }`: `path` is `'none'`, `'narrow'`, `'wide'` or `'whole'`; the minutes the urgent flight took; how many others waited; whether the child helped the stray taxi | `{ path: 'wide', minutes: 6, delayed: 7, byHand: true }` |
-| `fleet` | Thirty in the Sky | `{ wind, pad, sensor, days, first, last }`: `wind` is `'none'`, `'fly'`, `'land'` or `'slow'`; `pad` is `'none'`, `'wait'`, `'next'` or `'depot'`; `sensor` is `'none'`, `'fly'`, `'land'` or `'hover'`; `days` is how many days were run; `first` and `last` are `{ close, finished, late, noisy }` for the first day and for the day on show at the end | `{ wind: 'slow', pad: 'next', sensor: 'land', days: 2, first: { close: 6, finished: 30, late: 3, noisy: 2 }, last: { close: 0, finished: 30, late: 0, noisy: 0 } }` |
-| `whoDecides` | Closing | four entries, each `'people'` or `'autopilot'` | not read by anything |
+| `fleet` | Thirty in the Sky | `{ rush, wind, pad, sensor, runs, first, last, rules, way, pads }`: `rush` is `'none'`, `'all'`, `'one'` or `'groups'`; `wind` is `'none'`, `'fly'`, `'land'` or `'slow'`; `pad` is `'none'`, `'wait'`, `'next'` or `'depot'`; `sensor` is `'none'`, `'fly'`, `'land'` or `'hover'`; `runs` is how many parts of the day were run in all; `first` and `last` are `{ close, finished, late, noisy }` for the first whole day and for the day on show at the end; `rules`, `way` and `pads` are this level's own copies of the earlier rules as the child left them here (`rules` as `{ zones, extra, gap, heights }`, `way` as one of the four path names, `pads` as three site numbers) | `{ rush: 'groups', wind: 'slow', pad: 'next', sensor: 'land', runs: 6, first: { close: 8, finished: 30, late: 3, noisy: 3 }, last: { close: 0, finished: 30, late: 0, noisy: 0 }, rules: { zones: { school: true, lake: true, planes: true }, extra: 0, gap: 5, heights: 2 }, way: 'wide', pads: [1, 3, 6] }` |
+| `whoDecides` | Closing | five entries, each `'people'` or `'autopilot'` | not read by anything |
 | `done` | Closing | `true` | not read by anything in this game |
 
 How each choice leaves a mark that later levels show:
@@ -208,12 +211,36 @@ How each choice leaves a mark that later levels show:
 - **`rules`** stand in the sky in levels 4 and 5 and in the closing as faint red glass over the painted cells, and decide how the fleet flies: the gap, and one height or two.
 - **`way.path`** is the path that the fleet clears for the urgent flight in the evening of level 5.
 - **`fleet`** fills the rule book of the closing.
+- **All of them stand on the town map** between the levels (section 8a), so the child sees the town fill with their own work.
 
 ## 8. The opening and the closing
 
-The game opens with continuity, as City Streets does. The opening reuses the journey engine in `docs/redesign/concepts/city-streets/journey/` (`journey.js` and `world.js`, unchanged) with a new route file of its own. The child sees the world map with Eco Town and City Streets finished, presses one button, and the family rides the bus from the bridge of City Streets, round the north of Eco Town and up the road into Sky Routes. The sky clears and widens on the way and the first drones pass overhead. The bus stops at the foot of the Sky Tower at 9:00. The last picture of the journey is the first picture of the opening level. The opening's brief gives the route.
+The game opens with continuity, as City Streets does, but it starts with play. The opening reuses the journey engine in `docs/redesign/concepts/city-streets/journey/` with a new route file of its own. The child sees the world map with Eco Town and City Streets finished and presses one button; the whole journey after that press takes 12 seconds, not 20, and shows only the last stretch of road into Sky Routes, with drones passing overhead. The bus stops at the foot of the Sky Tower at 9:00, and within the first minute the child is choosing the fleet's colour with their own hand and sending a drone and a van to race up the hill. The opening then ends on the town map. It has no tour of places and no list to click through; the five people are met in the levels and on the map.
 
-The game closes at night. The final challenge of the briefs is level 5 itself: keep about thirty vehicles flying safely when the child can no longer steer them one by one. The closing shows its result as the town at night flying by the child's rules, puts the child's rules on one page as a rule book, and shows the first day and the last day of level 5 side by side. It then asks the teacher's question in large words for the class discussion: "Which rules did you give the autopilot, and what happened when a rule was missing?" The Sky Routes brief has no quiz, so there is none. In its place the child sorts four cards into "People decide" and "The autopilot decides", which is what the brief says the teacher should be able to see, and Florence answers each kindly whatever the child chose. Three jobs are named. The last picture hands on to game 4: a drone of the child's colour carries a box of seeds west towards Robot Farm, where the farm robots need to learn what a ripe tomato looks like. Nothing in the record is needed by game 4 yet; `colour` and `done` are there for it to read later.
+The game closes at night. The final challenge of the briefs is level 5 itself: keep about thirty vehicles flying safely when the child can no longer steer them one by one. The closing shows its result as the town at night flying by the child's rules, puts the child's rules on one page as a rule book, and shows the first day and the last day of level 5 side by side. It then asks the teacher's question in large words for the class discussion: "Which rules did you give the autopilot, and what happened when a rule was missing?" The Sky Routes brief has no quiz, so there is none. In its place the child sorts five cards into "People decide" and "The autopilot decides", which is what the brief says the teacher should be able to see, and Florence answers each kindly whatever the child chose. Three jobs are named. The last picture hands on to game 4: a drone of the child's colour carries a box of seeds west towards Robot Farm, where the farm robots need to learn what a ripe tomato looks like. Nothing in the record is needed by game 4 yet; `colour` and `done` are there for it to read later.
+
+## 8a. The town map between the levels
+
+The joined game's home is not a start screen with a line of squares. It is the town itself, seen from above as a map, and `game/BRIEF.md` gives it in full. Each level has a large sign standing at its own place in the town: Pilot Licence on the Depot roof, Landing Pads on the Hill Top green, Sky Rules at the Sky Tower, Make Way! on the hospital roof, Thirty in the Sky above the Sky Tower, and Your Rule Book on Tower Square. The child clicks a sign that is open to play that level, and comes back to the map when it ends. A level that has been played can be opened again at any time.
+
+The map is built from the record, so it shows the child's own choices and nobody else's: drones of the child's colour, the line of the child's first flight, the child's three pads, the child's no-fly zones, the child's clear path, and after Thirty in the Sky the full fleet flying by the child's rules. Each time the child comes back from a level, what that level added appears on the map while the child looks on.
+
+## 8b. Ten lessons from Eco Town and City Streets that every level must meet
+
+The owner asked on 5 December 2026 for the lessons in `docs/redesign/LESSONS-dynamic-and-linear.md` to be applied to Sky Routes. Every brief is written to meet them, and every builder's play script must count the ones that can be counted.
+
+1. A level has six or fewer presses that only move the story on. A press that causes something to happen in the town is not one of these.
+2. On the first run there is no stretch longer than 12 seconds in which the child has nothing to do. Tests are split into short pieces that the child sets off, or the child has something real to do while a test runs.
+3. No tap only moves the story on while pretending to be play. Every tap on the town is a decision or causes something that can be seen.
+4. Each of the five mini-games has a hands-on activity with at least five real decisions made on the place itself.
+5. What the child made is then tested in the town.
+6. What the child chose changes what happens.
+7. The child can try again without limit, earlier tries stay on show, and repeats play at twice the speed.
+8. The child chooses the order where the story allows, and can come back to any level, from the town map.
+9. The child's choices are kept in the record and stand on the town map and in later levels.
+10. Each level differs from the others in place, camera and activity, and the game starts with play: the child's first action in any level comes within 30 seconds of its opening.
+
+To let the play script count, every level keeps four numbers on `window.sky.counts`: `moveOn` (presses that only moved the story on), `decisions` (real decisions made on the place), `longestWait` (the longest stretch, in seconds at normal speed, in which no control on the page could be used), and `firstAction` (seconds from the level opening to the first moment a control could be used). Each brief says which presses count as moving on and which acts count as decisions. `play.mjs` prints the four numbers at the end, and a level is not finished until they are within the limits in its brief.
 
 ## 9. Sound and music
 
@@ -228,12 +255,12 @@ The game closes at night. The final challenge of the briefs is level 5 itself: k
 - three.js is loaded the way the kit loads it. Add no other library and no build step.
 - Every level honours these parts of its address: `?speed=N` plays everything that takes time N times as fast; `?at=<name>` opens a later step directly, for checking only, with the names the brief lists; `?fx=on` and `?plain` are the kit's own.
 - Every level tells the page that holds it when it ends. When the level is held in a frame and its address has `?next=<words>`, its last screen gets one yellow button with those words, and "Play again" is not shown. The level sends `{ skyRoutes: 'end', part: '<folder name>' }` with `postMessage` when its last screen shows, and `{ skyRoutes: 'next', part: '<folder name>' }` when that button is pressed. Opened by itself, the last screen has "Play again".
-- Every level puts `window.sky` on its page for the play script, with at least `step` (the name of the step on show), `record()` (the record as text) and whatever the brief lists.
+- Every level puts `window.sky` on its page for the play script, with at least `step` (the name of the step on show), `record()` (the record as text), `counts` (section 8b) and whatever the brief lists.
 - **Trying again is part of every level that runs a test.** After a result the child has one clear button to change something and run it again, as often as the child likes. Earlier tries stay listed under the result as buttons ("First try", "Second try" and so on) and can be shown again without running. A repeat plays at twice the speed, and Florence says so. What is on show when the child goes on is what is kept in the record. The list never shows a button that is cut: when there are more tries than fit in one row, two buttons "Earlier" and "More" turn to the other whole rows.
 - Each level's `play.mjs` plays the level from start to finish with the pre-installed Playwright Chromium (software WebGL, the launch flags of `docs/redesign/concepts/city-streets/district/shoot.mjs`), takes the sample path its brief gives, saves a numbered 1280 by 720 picture of every step into `pictures/play/`, prints one line for each picture and every page error, and starts and stops its own server on its own port. `node play.mjs --again` also takes the try-again path and saves into `pictures/play-again/`. `node play.mjs --size 1024x768` and `--size 1280x680` change the size. `node play.mjs --at "<name>::<address part>::<wait in ms>"` saves single pictures into `pictures/check/`. Do not install Playwright. The server serves `docs/redesign`.
 - The ports are: the district 8820, the opening 8821, Pilot Licence 8822, Landing Pads 8823, Sky Rules 8824, Make Way! 8825, Thirty in the Sky 8826, the closing 8827 and the joined game 8828.
 - The recording machine draws in software, at about one picture a second. Work out every timing from the clock and never from the number of pictures drawn. Run one recording at a time.
-- **The joined game** in `game/` is copied in shape from `docs/redesign/concepts/city-streets/game/` (`index.html`, `game.js`, `game.css`, `play.mjs`, `NOTES.md`): a start screen, a narrow bar with seven squares, each level in a frame exactly as it is, the hand-over on the `skyRoutes` messages, "Carry on" and "Start a new game", `?step=N` to open step N directly with the ready-made record of the steps before it, `&part=` to pass a piece of the level's own address, and its own number of finished steps under `skyroutes.game.v1`. The journey is inside step 0, so the game does not show it separately; `?step=0` and "Carry on" open the opening after its journey (`?journey=off` is passed on). The start screen shows the town from the Hill Top green at 9:00 looking east to the Sky Tower, with the family on the green and three drones in the air, the title "3 Sky Routes" and one yellow button, "Start". The joined game is built last, after every level has been played through.
+- **The joined game** in `game/` has its own brief, `game/BRIEF.md`. It holds each level in a frame exactly as it is, opens every level with `?next=Back to the town map`, listens for the `skyRoutes` messages, keeps its own list of finished steps under `skyroutes.game.v1`, and has `?step=N` to open step N directly with the ready-made record of the steps before it. It is built last, after every level has been played through.
 - A builder works in this order: read; build; check with short runs and no more than five pictures at full size; write `play.mjs`; write `NOTES.md` (what the level is, how to run it, what is still weak, what was not checked, decisions the brief did not cover); then stop and hand over, saying the exact command and what should be checked. A helper runs the full play-through and makes a contact sheet. The main session decides what happens next.
 
 ## 11. What a builder must not do
