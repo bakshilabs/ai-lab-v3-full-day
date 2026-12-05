@@ -57,8 +57,8 @@ else {
   // the waves played through without holds, pressing each next-wave button; at the first moment of each kind in want the short effects are frozen for a picture
   const playWaves = async (want) => { for (const [k, ms] of want) await p.evaluate(([a, b]) => window.sky.freezeOn(a, b), [k, ms]); await press('Send the first 3 flights'); await shot('camera-move-into-the-test', 500);
     const left = new Map(want);
-    for (;;) { const st = await p.evaluate(() => ({ step: window.sky.step, m: window.sky.moments, frozen: window.sky.frozen }));
-      if (st.frozen) { const k = [...st.m].reverse().find((q) => left.has(q)); left.delete(k); await shot(`moment-${k}`, 0); await p.evaluate(() => window.sky.unfreeze()); continue; }
+    for (;;) { const st = await p.evaluate(() => ({ step: window.sky.step, frozen: window.sky.frozen, k: window.sky.frozenFor }));
+      if (st.frozen) { const k = st.k; left.delete(k); await shot(`moment-${k}`, 0); await p.evaluate(() => window.sky.unfreeze()); continue; }
       if (st.step === 'result') break;
       for (const words of ['Send the next 3 flights', 'Send the last 2 flights']) { const b = p.locator(`button:text-is("${words}")`); if (await b.count() && await b.isVisible() && await b.isEnabled()) await b.click(); }
       await p.waitForTimeout(80); } };

@@ -118,7 +118,7 @@ else {
   if (careless) {   // a careless flight: low over Tower Square and straight at the Glass Towers, landed by holding "Come down" with the mouse
     const q = await open(`speed=${speed}&at=fly1`); const t1 = await simT(q);
     await flyMouse(q, [[22, 5, -14], [2, 4, -18], [-9, 6, -21], [-40, 11, -33], [-57, 9, -33]], [[6, 'careless-6s'], [11, 'careless-11s']], t1, '');
-    await q.waitForFunction(() => window.sky.state().phase === 'down'); const b = await q.waitForSelector('button:text-is("Come down")', { timeout: 30000 }), bb = await b.boundingBox();
+    await q.waitForFunction(() => window.sky.state().phase === 'down'); let bb = null; for (let i = 0; i < 100 && !bb; i++) { const b = await q.$('button:text-is("Come down"):visible'); bb = b && await b.boundingBox(); if (!bb) await q.waitForTimeout(150); } if (!bb) throw new Error('no Come down button on the careless flight');
     await q.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await q.mouse.down(); await q.waitForFunction(() => window.sky.state().phase !== 'down'); await q.mouse.up();
     await step(q, 'report1'); await waitSim(q, (await simT(q)) + 2.2); await save(q, out, `${String(++n).padStart(2, '0')}-careless-report`); const other = await cardText(q);
     console.log('   careless report:', other); console.log('   careless flight:', JSON.stringify(await q.evaluate(() => window.sky.flights())));

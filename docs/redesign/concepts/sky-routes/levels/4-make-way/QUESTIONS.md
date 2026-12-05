@@ -38,7 +38,7 @@ What was changed in the model, all in `TUNE` at the top of `model.js`: the five 
 - The craft fly while the child chooses a path. When "Send the emergency drone" is pressed they glide back to their starting places, so that every flight begins in the same way.
 - On the director's decision the sky screen is 172 units wide (and at least 64 units tall) at every window size, so the town fills the width and the far land is cropped. The result keeps the same picture: its rows sit in a band of about a third of the window, laid out in three columns.
 - On the director's decision the small picture of the Old Town green is gone. When the emergency drone reaches Old Town the camera dives in 1 second to the green, stays there for the landing (about 2 seconds of coming down and 1 second after touchdown), and rises back in 1 second for the result. During the dive the signs, the trails and the ring round the emergency drone are hidden, and the town changes to its street look.
-- The craft that make way curl off the path and back on: on screen only, each bows up to 5 units towards Old Town on its way out and 5 units back on its way home, and its trail brightens to a warm white while it does. The model still moves it straight out to the side.
+- The craft that make way curl off the path and back on: on screen only, each bows up to 7 units towards Old Town on its way out and 7 units back on its way home, and its trail brightens to a warm white while it does. The model still moves it straight out to the side.
 - The blue light under the emergency drone is a soft disc with two wedges of light that sweep round it.
 
 ## The run

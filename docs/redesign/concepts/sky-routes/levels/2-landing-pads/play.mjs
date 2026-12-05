@@ -38,7 +38,7 @@ else {
   const press = (words) => p.click(`button:text-is("${words}")`);
   // a real drag: press on the pad, move in small steps, and let go over the site. `hold` takes a picture while the pad is still held
   // the camera leans in while a pad is held, so the place to let go is found again on the way, as a child's eye would follow it
-  const still = () => p.waitForFunction(() => window.sky.camStill(), null, { timeout: 60000 });
+  const still = () => p.waitForFunction(() => window.sky.camStill(), null, { timeout: 240000 });
   const drag = async (from, to, hold) => { await still(); const [x0, y0] = await spot(from); await p.mouse.move(x0, y0); await p.mouse.down(); await p.mouse.move(x0 + 4, y0 - 4, { steps: 2 });
     let at = [x0 + 4, y0 - 4]; for (let i = 0; i < 4; i++) { const [x1, y1] = await spot(to); await p.mouse.move(x1, y1, { steps: i ? 4 : 12 }); at = [x1, y1]; await p.waitForTimeout(220 / Math.min(1, speed)); }
     if (hold) await shot(hold, 300); await p.mouse.up(); await p.waitForTimeout(400); };

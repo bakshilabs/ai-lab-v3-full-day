@@ -72,6 +72,15 @@ All pictures named here are in `pictures/feel/` unless another folder is given.
 - [x] The play script prints the same four counts as before the upgrade, within the brief's limits. See "The four counts" above.
 - [x] The notes say which sounds were heard by a person and which were not. None was heard by a person; see "What was not checked".
 
+## The proud test, round 1
+
+1. Is the level long enough? Yes. A child flies at least two runs and usually three, each about 25 to 40 seconds, between the roof, the sky screen and the result; with the dive to the green each run now ends in a scene of its own (`pictures/play/sheet.jpg`).
+2. Does it need more activities or scenes? No. The roof, the sky screen, the flight with its clicks, the dive to Old Town and the result are five scenes, and more would make the level longer than its place in the hour.
+3. Am I proud of my work? Not yet. I am proud of the roof (`pictures/play/01-roof.jpg`), of the sky screen that now fills the window (`pictures/play/02-sky-screen.jpg`) and of the landing seen close up (`pictures/feel/12-landing-dust-ring.jpg`). In round 1 the dive showed the painted no-fly boxes as a red wash over the green, and the man hid the landing; both were repaired in this round. Still standing in the way: the craft that curl off the path read only faintly (`pictures/feel/09b-zip-craft-curl-off-the-path.jpg`), and the wave of light after a good result is hard to see (`pictures/feel/14-wave-of-light.jpg`).
+4. Am I impressed by the experience a child will have? Not yet, for the same two reasons: the zip and the wave are the moments that should make a child feel the path opening and the town cheering.
+
+What was repaired for round 2: the curl of a craft that makes way is wider (7 units instead of 5) and its trail twice as wide while it curls; the wave of light is brighter.
+
 ## What is still weak
 
 - The town seen from straight above is small in the middle of the picture, and on the result screen it shrinks further, so the craft are tiny and the path's edges are the clearest thing. A child will see the idea, but not the detail of which craft moved aside.

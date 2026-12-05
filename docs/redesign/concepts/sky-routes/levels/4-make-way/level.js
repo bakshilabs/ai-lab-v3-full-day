@@ -165,7 +165,7 @@ function updateTrail(k, now) {
   let total = 0; const acc = [0]; for (let i = 1; i < pts.length; i++) { total += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][2] - pts[i - 1][2]); acc.push(total); }
   for (let i = 0; i <= TRAIL_N; i++) { const d = Math.min(total, TRAIL_LEN) * i / TRAIL_N; let j = 1; while (j < pts.length - 1 && acc[j] < d) j++; const a = pts[Math.max(0, j - 1)], b = pts[Math.min(pts.length - 1, j)], seg = (acc[j] - acc[j - 1]) || 1, t = pts.length > 1 ? Math.min(1, Math.max(0, (d - acc[j - 1]) / seg)) : 0;
     const px = a[0] + (b[0] - a[0]) * t, pz = a[2] + (b[2] - a[2]) * t, py = a[1] + (b[1] - a[1]) * t, age = now - (a[3] + (b[3] - a[3]) * t);
-    let dx = b[0] - a[0], dz = b[2] - a[2]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; const w = TRAIL_W * (1 + 0.5 * zip) * (1 - i / TRAIL_N * 0.6);
+    let dx = b[0] - a[0], dz = b[2] - a[2]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; const w = TRAIL_W * (1 + 1.0 * zip) * (1 - i / TRAIL_N * 0.6);
     pos.setXYZ(i * 2, px - dz * w, py, pz + dx * w); pos.setXYZ(i * 2 + 1, px + dz * w, py, pz - dx * w);
     const alpha = (0.85 + 0.15 * zip) * (1 - i / TRAIL_N) * Math.max(0, 1 - Math.max(0, age - 2 - 3 * zip) / 3) * (total > 0.5 ? 1 : 0);
     for (const v of [i * 2, i * 2 + 1]) col.setXYZW(v, tcol.r, tcol.g, tcol.b, alpha); }
@@ -212,8 +212,8 @@ function placeIdle() { for (const k of crafts) { const p = k.c.pos(S.idleT); k.a
 // the roof: craft very near the camera are left out of the picture, so that none flies through it
 const nearCam = (k) => Math.hypot(k.api.x - ROOF.eye[0], k.api.y - ROOF.eye[1], k.api.z - ROOF.eye[2]) < 14;
 // The director's decision 3: seen only, never in the rule. The model moves a craft that makes way straight out to the side; on the screen it
-// bows up to 5 units towards Old Town on the way out and 5 units back towards the hospital on the way home, so its trail curls.
-const ZIP = 5;
+// bows up to 7 units towards Old Town on the way out and 7 units back towards the hospital on the way home, so its trail curls.
+const ZIP = 7;
 function zipOf(k, c) { const om = Math.hypot(c.off[0], c.off[1]);
   if (c.down || c.clicked || om < 0.05) { k.peak = 0; k.zip = Math.max(0, (k.zip || 0) - 0.01); return [0, 0]; }
   const leaving = c.held; if (leaving) k.peak = Math.max(0.05, Math.hypot(c.offTo[0], c.offTo[1])); const p = Math.min(1, om / (k.peak || om)), b = ZIP * Math.sin(Math.PI * p) * (leaving ? 1 : -1);
@@ -448,7 +448,7 @@ function closeCall(R) { const t = fnow(); if (t - FEEL.lastClose < 2) return; FE
 // B3.5: a landing: the rotors slow, a ring of dust opens on the green, and the thud (in onTouchdown)
 function landingFx() { const x = E.x, z = E.z, g = groundAt(x, z); FEEL.landAt = fnow(); ringFx(s.g, x, g + 0.15, z, 1, 6.5, '#b8975f', 1.6, { op: 0.95 }); ringFx(s.g, x, g + 0.2, z, 0.5, 4, '#e8d6ae', 1.2, { op: 0.9 }); ringFx(ov, x, 16.95, z, 3, 15, '#f3e6c8', 0.9, { op: 0.8 }); addFx(1, (k) => { FEEL.eRate = 1 - 0.85 * k; }); }
 // B3.3: a good result: a wave of warm light in the fleet's colour runs outward from the Sky Tower in 1.2 s, the people it passes wave, and the ding
-function goodWave() { FEEL.waveAt = fnow(); chime(); ringFx(ov, TOWER[0], 16.45, TOWER[1], 2, 150, new THREE.Color(COL).multiplyScalar(1.4), 1.2, { op: 0.75, add: true, order: 3 });
+function goodWave() { FEEL.waveAt = fnow(); chime(); ringFx(ov, TOWER[0], 16.45, TOWER[1], 2, 150, new THREE.Color(COL).multiplyScalar(1.9), 1.2, { op: 0.95, add: true, order: 3 });
   const ppl = Object.values(town.people).flat(); for (const p of ppl) { const d = Math.hypot(p.group ? p.group.position.x - TOWER[0] : 0, p.group ? p.group.position.z - TOWER[1] : 0); setTimeout(() => { try { p.wave(2); } catch (er) { /* no wave */ } }, d / 150 * 1200 / SPEED); }
   man.waving = 1; setTimeout(() => { man.waving = 0; }, 2500 / SPEED); }
 // B5.2: the emergency drone hums while it flies

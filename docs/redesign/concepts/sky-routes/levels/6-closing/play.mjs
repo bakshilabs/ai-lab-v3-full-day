@@ -56,7 +56,7 @@ if (args.includes('--at')) {
   await now('01-first-picture-from-sky-blue');
   await at('02-night', 3500); await at('03-night-later', 900); await at('04-night-later', 900);
   await p.hover('.ring[data-k="zone"]', { force: true }); await at('05-ring-hover', 300);
-  await ring(p, 'pad'); await held('06-ring-press-sparks', 150); await at('07-sign-open', 900);
+  await ring(p, 'pad'); await p.waitForFunction(() => document.querySelector('.spark')); await held('06-ring-press-sparks', 150); await at('07-sign-open', 900);
   await ring(p, 'flight'); await at('08-flight-sign', 900);
   await press(p, 'Open my rule book'); await held('09-book-cover-opening', 330); await held('10-book-lines-writing', 1150); await at('11-book-open', 2600);
   await press(p, 'Next'); await held('12-book-closing', 170); await at('13-cards', 1600);
@@ -65,12 +65,12 @@ if (args.includes('--at')) {
     await now('14-drag-over-box'); await p.mouse.up(); await p.waitForFunction(() => document.querySelector('.wcard.land')); await held('15-drop-dust', 140); await p.waitForTimeout(600); }
   { const a = await p.locator('.wcard[data-card="2"]').boundingBox(); await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await p.mouse.down(); await p.mouse.move(a.x + a.width / 2 + 20, a.y - 40, { steps: 3 }); await p.mouse.move(W / 2, 120, { steps: 6 });
     await now('16-drag-away-from-boxes'); await p.mouse.up(); await now('17-wrong-drop-springs-back'); await p.waitForTimeout(700); }
-  await drag(p, 4, 'people'); await at('18-card-4-sliding', 900); await p.waitForFunction(() => document.querySelector('.wcard[data-slid]')); await held('18b-card-4-lands-with-dust', 140);   await drag(p, 2, 'people'); await p.waitForTimeout(500); await drag(p, 3, 'people'); await p.waitForTimeout(500); await drag(p, 5, 'autopilot');
-  await now('19-wave-of-light'); await at('20-wave-later', 150); await p.waitForSelector('button:text-is("Next")'); await at('21-all-placed', 800);
+  await drag(p, 4, 'people'); await at('18-card-4-sliding', 900); await p.waitForFunction(() => document.querySelector('.wcard[data-slid]')); await held('18b-card-4-lands-with-dust', 140);   await drag(p, 2, 'people'); await p.waitForTimeout(500); await drag(p, 3, 'people'); await p.waitForTimeout(500); await p.evaluate(() => { window.sky.freezeWave = 0.3; }); await drag(p, 5, 'autopilot');
+  await p.waitForSelector('button:text-is("Next")'); await at('19-wave-of-light', 400); await p.evaluate(() => { window.sky.freezeWave = 0.62; }); await at('20-wave-later', 300); await p.evaluate(() => { window.sky.freezeWave = null; window.sky.hideWave(); }); await p.waitForSelector('button:text-is("Next")'); await at('21-all-placed', 800);
   await press(p, 'Next'); await at('22-glide-half-way', 1100);
   await p.waitForFunction(() => document.querySelector('.ring[data-k="drone"]')); await at('23-hill', 1200);
   await p.hover('.ring[data-k="drone"]', { force: true }); await at('24-drone-hover', 500);
-  await ring(p, 'drone'); await held('25-drone-press-sparks', 150); await at('26-drone-going', 2500);
+  await ring(p, 'drone'); await p.waitForFunction(() => document.querySelector('.spark')); await held('25-drone-press-sparks', 150); await at('26-drone-going', 2500);
   await p.waitForFunction(() => window.sky.step === 'end', null, { timeout: 120000 }); await now('27-drone-is-a-star'); await at('28-farm-lights-answer', 2200);
   console.log('counts', JSON.stringify(await p.evaluate(() => window.sky.counts))); await p.close();
 } else if (args.includes('--compare')) {

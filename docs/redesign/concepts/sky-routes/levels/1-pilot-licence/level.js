@@ -136,9 +136,11 @@ const inTower = (x, y, z) => TOWERS.some((T) => { if (y > (T.sky ? 34.5 : T.top)
 const inTowerM = (x, y, z, m) => TOWERS.some((T) => { if (y > (T.sky ? 34.5 : T.top) + m) return false; const b = towerBox(T, y); return x > b.x1 - m && x < b.x2 + m && z > b.z1 - m && z < b.z2 + m; });
 const eyeFor = (a, u, d = 7) => { const h = camH + a; return [F.x - Math.sin(h) * d, F.y + 3 + u, F.z - Math.cos(h) * d]; };
 function clearTo(e) { for (let i = 1; i <= 24; i++) { const t = i / 24; if (inTowerM(F.x + (e[0] - F.x) * t, F.y + (e[1] - F.y) * t, F.z + (e[2] - F.z) * t, 1.6)) return false; } return true; }
+// a tower close to the eye fills the picture, so a place near one costs more: nothing beyond 10, rising to 1.2 at 5
+function nearTower(e) { let m = 0; for (const d of [10, 9, 8, 7, 6, 5]) { if (inTowerM(e[0], e[1], e[2], d)) m = (10 - d) * 0.24; else break; } return m; }
 const CANDS = [[0, 0], [0.45, 0], [-0.45, 0], [0, 5], [0.8, 3], [-0.8, 3], [0, 10], [1.2, 6], [-1.2, 6], [1.6, 9], [-1.6, 9], [0, 16]], CO = { a: 0, u: 0 };
 function followView(dt = 0) {
-  let best = null, bc = 1e9; for (const [a, u] of CANDS) { const cost = Math.abs(a) + u * 0.08 + 0.5 * Math.abs(a - CO.a) + 0.03 * Math.abs(u - CO.u); const e = eyeFor(a, u); if (cost < bc && clearTo(e) && !inTowerM(e[0], e[1], e[2], 4)) { best = [a, u]; bc = cost; } }
+  let best = null, bc = 1e9; for (const [a, u] of CANDS) { const e = eyeFor(a, u), cost = Math.abs(a) + u * 0.08 + 0.5 * Math.abs(a - CO.a) + 0.03 * Math.abs(u - CO.u) + nearTower(e); if (cost < bc && clearTo(e) && !inTowerM(e[0], e[1], e[2], 5)) { best = [a, u]; bc = cost; } }
   if (!best) best = [CO.a, 16]; const kk = 1 - Math.exp(-dt / 0.28); CO.a += (best[0] - CO.a) * kk; CO.u += (best[1] - CO.u) * kk;
   let e = eyeFor(CO.a, CO.u); if (!clearTo(e)) { for (let i = 20; i >= 3; i--) { const d = 7 * i / 20, q = eyeFor(CO.a, CO.u * i / 20, d); if (clearTo(q)) { e = q; break; } } }
   return { eye: e, at: [F.x + Math.sin(camH) * 10, F.y, F.z + Math.cos(camH) * 10], fov: 60 }; }
@@ -195,12 +197,12 @@ const ALT = `<svg viewBox="0 0 96 196"><rect x="0" y="186" width="96" height="10
   <rect x="45" y="${altY(40)}" width="6" height="${186 - altY(40)}" rx="3" fill="#e6e1d3"/><rect id="altFill" x="45" y="100" width="6" height="86" rx="3" fill="${COL}"/>
   <g id="altDrone">${droneSvg(COL, 40, 24).replace('<svg ', '<svg x="54" y="-12" ')}</g></svg>`;
 view.insertAdjacentHTML('beforeend', `<div id="hud">
+  <div class="wisp" id="wisp"></div><div class="tint" id="tint"></div>
   <div class="help l">${arrow(180)}<span>${esc(W.help.l)}</span></div><div class="help r"><span>${esc(W.help.r)}</span>${arrow(0)}</div>
   <div class="help u">${arrow(-90)}<span>${esc(W.help.u)}</span></div><div class="help d">${arrow(90)}<span>${esc(W.help.d)}</span></div>
   <div class="toBeam" id="toBeam">${arrow(0)}</div><div class="warn" id="warn"></div><div class="alt" id="alt">${ALT}</div>
   <div class="speed" id="speed"><div class="bar" id="speedBar"></div><span id="speedTick"><svg viewBox="0 0 26 26"><path d="M5 14l5 5 11-12" fill="none" stroke="#1c9a55" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
   <div class="speedlines" id="speedlines">${Array.from({ length: 16 }, (_, i) => `<i style="--a:${(i * 360 / 16 + (i % 3) * 7).toFixed(0)}deg;animation-delay:-${((i * 0.29) % 0.7).toFixed(2)}s"></i>`).join('')}</div>
-  <div class="wisp" id="wisp"></div><div class="tint" id="tint"></div>
   <div class="repCard" id="repCard"></div><div class="marks" id="marks"></div>
   <div class="count" id="count"></div><div class="streaks" id="streaks">${Array.from({ length: 9 }, (_, i) => `<i style="top:${12 + ((i * 37) % 76)}%;left:${(i * 53) % 100}%;animation-delay:-${(i * 0.37).toFixed(2)}s"></i>`).join('')}</div></div>`);
 // the level shows nothing until its first picture is drawn, and then fades in over 0.4 seconds from sky blue (B4.3); the band's words fade (B4.1)

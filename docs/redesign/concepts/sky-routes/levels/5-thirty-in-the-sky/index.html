@@ -94,6 +94,7 @@
   html, body { background: #8fc8f0; }                                                     /* B4.2: sky blue behind everything, never white */
   body:not(.ready) .app { opacity: 0; }                                                   /* B4.3: nothing shows until the first picture is drawn, then a fade of 0.4 s */
   body.ready .app { animation: appIn .4s ease both; } @keyframes appIn { from { opacity: 0; } }
+  .say:empty { visibility: hidden; }                                                      /* while a part starts and Florence has nothing to say, no empty box shows */
   .say p { animation: sayIn .4s ease both; } @keyframes sayIn { from { opacity: 0; } }      /* B4.1: Florence's words fade in, never flick */
   .tray > .btn, .brow > .btn { animation: btnIn .5s ease 2; } @keyframes btnIn { 50% { transform: scale(1.05); } }   /* B2.4: a new button pulses twice */
   .btn:active, .cb:active, .rb:active, .pg:active, .again:active { transform: translateY(2px); }

@@ -373,7 +373,8 @@ function tickEnd(now) { if (!endFleet.length) return; const period = Math.max(..
 // the moments of Part B, in the order they happened, so that the play script can take their pictures
 const moments = []; let fxFrozen = null; const freezeOn = new Map();
 // for the play script only: sky.freezeOn(name, ms) stops every short effect, and every animation of the page, that long after the next moment of that name, until sky.unfreeze()
-const moment = (name) => { moments.push(name); if (freezeOn.has(name)) { freezeAt = performance.now() + freezeOn.get(name); freezeOn.delete(name); } };
+let freezeName = null;   // which moment the next or present freeze belongs to (for the play script's picture names)
+const moment = (name) => { moments.push(name); if (freezeOn.has(name) && freezeAt === null && fxFrozen === null) { freezeAt = performance.now() + freezeOn.get(name); freezeName = name; freezeOn.delete(name); } };
 let freezeAt = null;   // the effects are stopped at exactly this time, however late the next picture is drawn
 // ---- feel (LOOK-AND-FEEL-UPGRADE.md, Part B): sounds that never start together, sparks, rings, rising glass, ribbons of light, the edge tint, fades ----
 // B5.6: when two loud sounds would start at once, the second waits a tenth of a second
@@ -437,7 +438,7 @@ s.tick = (t) => { const now = performance.now(), dt = Math.min(0.5, (now - lastN
   tickTest(now); tickEnd(now); };
 // the place of a cell on the screen, for the play script; and the numbers of the result on show
 const cellSpot = (i, j) => { const [x, z] = cellMiddle(i, j); return project(x, groundAt(x, z), z, canvas.getBoundingClientRect()); };
-Object.defineProperty(window.sky, 'heldAt', { get: () => T.heldAt }); Object.defineProperty(window.sky, 'moments', { get: () => moments.slice() }); Object.defineProperty(window.sky, 'frozen', { get: () => fxFrozen !== null }); Object.defineProperty(window.sky, 'effects', { get: () => fx.length });
+Object.defineProperty(window.sky, 'heldAt', { get: () => T.heldAt }); Object.defineProperty(window.sky, 'moments', { get: () => moments.slice() }); Object.defineProperty(window.sky, 'frozen', { get: () => fxFrozen !== null }); Object.defineProperty(window.sky, 'frozenFor', { get: () => freezeName }); Object.defineProperty(window.sky, 'effects', { get: () => fx.length });
 window.sky.freezeOn = (name, ms = 0) => { freezeOn.set(name, ms); }; window.sky.unfreeze = () => { if (fxFrozen === null) return; const d = performance.now() - fxFrozen; for (const e of fx) e.t0 += d; fxFrozen = null; for (const a of document.getAnimations()) a.play(); };   // a getter: Object.assign would copy only its first value
 Object.assign(window.sky, { cellSpot, hold: (k) => { T.holdK = k; T.heldAt = null; },
   test: () => { const t = S.tests[S.shown]; if (!t) return null; const r = t.R; return { rules: rulesRecord(t.rules), flown: r.flown, closeCalls: r.closeCalls.length, onTime: r.onTime, noWay: r.noWay, late: r.late, headOn: r.meetings.filter((m) => m.headOn).length, longestWave: +r.longestWave.toFixed(2), waves: r.waves.map((w) => +w.length.toFixed(2)), pins: r.pins.length, marks: rowsOf(r).map((q) => q.mark), florence: floSays(r, rowsOf(r)) }; },

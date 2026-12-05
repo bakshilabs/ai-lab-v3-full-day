@@ -363,7 +363,7 @@ function keepDay() { counts.moveOn++; let o = {}; try { const t = localStorage.g
   // the family stands 13 units in front of the camera, on the flat top of the hill, so that they are seen whole above the paper band
   if (!family) family = familyGroup(group(s.g, -54.2, 9, -30.2), 2.1);
   glide({ eye: [-66, 12.5, -36], at: [12, 14, -18], fov: 50 }, 2.5); chime(); }
-function clickCraft(c) { pressed(c); const t = c.cr.tag(`${c.kind === 'taxi' ? 'Sky taxi' : 'Drone'} ${c.k}. The autopilot is flying it by your rules.`); setTimeout(() => { if (t && t.el.isConnected && t.el.textContent.startsWith(c.kind === 'taxi' ? 'Sky taxi' : 'Drone')) c.cr.tag(null); }, 3000); }
+function clickCraft(c) { pressed(c); const t = c.tagPlate = c.cr.tag(`${c.kind === 'taxi' ? 'Sky taxi' : 'Drone'} ${c.k}. The autopilot is flying it by your rules.`); setTimeout(() => { if (t && t.el.isConnected && t.el.textContent.startsWith(c.kind === 'taxi' ? 'Sky taxi' : 'Drone')) c.cr.tag(null); }, 3000); }
 
 // ---- every picture ---------------------------------------------------------------------------------------------------------------------------------
 s.tick = (t) => { town.tick(t); for (const c of C) c.cr.tick(t);
@@ -391,7 +391,11 @@ s.tick = (t) => { town.tick(t); for (const c of C) c.cr.tick(t);
   if (S.planeEv && S.running && u >= S.planeEv.u0) { const k = clamp((u - S.planeEv.u0) / (S.planeEv.tE - S.planeEv.u0)); town.plane.craft.set(-20 + 56 * k, 22 - 5 * k, 15, Math.PI / 2); }
   const bandOn = part === 'evening' && r && r.way === 'wide' && S.clock >= 1049 && e29Frac(S.clock, 'wide') < 1; band.visible = bandOn;
   if (bandOn) { const p = d29.shown || e29Pos(), q = [36, 22, 27], from = [p[0], 22, p[2]], len = Math.max(0.1, Math.hypot(q[0] - from[0], q[2] - from[2])); band.position.set((from[0] + q[0]) / 2, 22, (from[2] + q[2]) / 2); band.rotation.y = Math.atan2(q[0] - from[0], q[2] - from[2]); band.scale.set(9, 1, len); }
-  layout(); dodge(); feelTick(t); };
+  layout(); dodge(); keepTags(); feelTick(t); };
+// a craft's small sign near the edge of the picture is moved sideways so that its words stay whole inside the picture
+function keepTags() { const v = $('view').getBoundingClientRect(); for (const c of C) { const t = c.tagPlate; if (!t || !t.el || !t.el.isConnected) continue;
+    const m = parseFloat(t.el.style.marginLeft) || 0, r = t.el.getBoundingClientRect(), L = r.left - m, R = r.right - m; let k = 0;
+    if (R > v.right - 10) k = v.right - 10 - R; if (L + k < v.left + 10) k = v.left + 10 - L; if (Math.abs(k - m) > 0.5) t.el.style.marginLeft = k ? `${k}px` : ''; } }
 // a sign (market day, closed for repair, the broken sensor) that a pin would cover is lifted above the pins, so that its words stay whole
 function dodge() { const pins = visiblePins().filter((p) => !p.hide && p.el.style.display !== 'none').map((p) => p.el.getBoundingClientRect());
   for (const sg of [marketSign, repairSign, sensorSign]) { if (sg.hide || sg.el.style.display === 'none') { sg.lift = 0; sg.el.style.marginTop = ''; continue; }
@@ -437,7 +441,7 @@ function moment(ev) { FEEL.last = ev.fx || ev.kind; lean(ev.x, ev.kind === 'clos
   if (ev.kind === 'close') { loud(() => whoosh()); const who = (ev.who || []).filter(Boolean); const p = who.length ? who.reduce((a, c) => a.map((v, i) => v + c.shown[i] / who.length), [0, 0, 0]) : [ev.x, 21, ev.z]; ring(p, '#ffffff', 2, 13, 0.6, 0.95, false); }
   if (ev.fx === 'school' || ev.fx === 'herons' || ev.fx === 'plane') redEdge(); }
 // B3.5: a landing is felt: the shadow closes up (the town's shadow does this), a ring of dust opens, the pad's lights run once and thud plays (softly, and not more than once in two seconds)
-function landed(c, p) { FEEL.last = 'landing'; ring([p[0], p[1] + 0.15, p[2]], '#d9c7a4', 1, 5.5, 0.6, 0.75);
+function landed(c, p) { FEEL.last = 'landing'; FEEL.lands = (FEEL.lands || 0) + 1; ring([p[0], p[1] + 0.15, p[2]], '#d9c7a4', 1, 5.5, 0.6, 0.75);
   if (c.padIdx >= 0 && Math.hypot(p[0] - padAt(c.padIdx)[0], p[2] - padAt(c.padIdx)[2]) < 7) { const pd = town.pads[c.padIdx]; pd.setLights(false); setTimeout(() => pd.setLights(true), 140); setTimeout(() => pd.setLights(false), 280); setTimeout(() => pd.setLights(true), 420); }
   const now = performance.now(); if (now - FEEL.lastThud > 2000) { FEEL.lastThud = now; loud(() => thud(true)); } }
 // B3.3: a good result: a wave of warm light of the fleet's colour runs outward from the Sky Tower in 1.2 seconds, the people it passes cheer, and the ding plays

@@ -125,7 +125,7 @@ async function arrive(direct) {
     // the cloud stands across the middle of the glide's arc, so that the camera passes through it for a moment (director's decision 5)
     const mid = fc.base.eye.map((v, i) => (v + ROOF.eye[i]) / 2), w = wisp(sky, mid[0] + 132, mid[1] + 16, mid[2] + 84);
     const veil = document.getElementById('cloudveil'), wc = toWorld(mid[0] + 132, mid[1] + 16, mid[2] + 84);
-    const fog = () => { const e = fc.base.eye, d = Math.hypot(e[0] - wc[0], e[1] - wc[1], e[2] - wc[2]); if (veil) veil.style.opacity = String(Math.min(0.92, Math.max(0, 1 - d / 11) * 1.7)); };
+    const fog = () => { const e = fc.base.eye, d = Math.hypot(e[0] - wc[0], e[1] - wc[1], e[2] - wc[2]); const o = Math.min(0.8, Math.max(0, 1 - d / 11) * 1.7); if (veil) veil.style.opacity = String(o); for (const n of roof.names) n.hide = o > 0.15; };
     extra.push(fog); await fc.glideTo(ROOF, 2.5, 16); extra.splice(extra.indexOf(fog), 1); if (veil) veil.style.opacity = '0'; w.removeFromParent(); }
   roof.ready = true; window.sky.ready = true;
 }
@@ -150,7 +150,7 @@ const TOWER = [12, -18], R = 10, HIGH = 16, RISE = 3;
 // the circling drones are drawn at 1.7 times the size, large enough that their colour reads from the roof
 function setCircle(colour) {
   const old = roof.circling.map((c) => ({ x: c.x, y: c.y, z: c.z, h: c.heading })); for (const c of roof.circling) c.dispose();
-  roof.circling = [0, 1, 2, 3].map((k) => { const c = drone(sky, { colour, size: 1.7 }); if (old[k]) c.set(old[k].x, old[k].y, old[k].z, old[k].h); else c.set(35 + k * 2.6, 4, -17, 0); c.from = [c.x, c.y, c.z]; return c; });
+  roof.circling = [0, 1, 2, 3].map((k) => { const c = drone(sky, { colour, size: 1.7 }); if (old[k]) c.set(old[k].x, old[k].y, old[k].z, old[k].h); else c.set(35 + k * 2.6, 4, -17, 0); c.trail?.(true, 9); c.from = [c.x, c.y, c.z]; return c; });
   if (!roof.circleColour) roof.circleT = 0;
   roof.circleColour = colour;
 }
@@ -249,7 +249,7 @@ function followView(what) {
   return { eye: [p[0] - fx * 11, p[1] + 5.5, p[2] - fz * 11], at: [p[0] + fx * 10, p[1] + 1, p[2] + fz * 10], fov: 54 };
 }
 function followTick() {
-  const t1 = performance.now(), dt = Math.min(0.25, (t1 - (rc.ft || t1)) / 1000) * SPEED; rc.ft = t1;
+  const t1 = performance.now(), dt = Math.min(1, (t1 - (rc.ft || t1)) / 1000) * SPEED; rc.ft = t1;
   const d = rc.drone; if (d) { const now = [d.x, d.z]; if (rc.last) { const k = Math.min(1, dt * 4), vx = (now[0] - rc.last[0]) / Math.max(dt, 1e-3), vz = (now[1] - rc.last[1]) / Math.max(dt, 1e-3); rc.vel = rc.vel ? [rc.vel[0] + (vx - rc.vel[0]) * k, rc.vel[1] + (vz - rc.vel[1]) * k] : [vx, vz]; } rc.last = now; }
   if (!rc.follow) return;
   const want = followView(rc.follow), W = (q) => toWorld(...q), k = 1 - Math.exp(-dt * 5);
@@ -273,7 +273,7 @@ function send(what) {
   if (rc.sent[what]) return; rc.sent[what] = true; counts.decisions++; beep(what === 'van' ? 440 : 620, 0.1); window.sky.ready = false;
   rc.rings[what].visible = false;
   { const o = what === 'van' ? rc.van : rc.drone.group, p = what === 'van' ? [rc.van.position.x, 1.2, rc.van.position.z] : [rc.drone.x, rc.drone.y, rc.drone.z]; swell(o); burst(p, FLEET[window.sky.colour || 'orange']); fc.leanAt(toWorld(...p)); }
-  if (what === 'drone') rc.hum = SND.hum('drone');
+  if (what === 'drone') { rc.hum = SND.hum('drone'); rc.drone.trail?.(true, 16); }   // the drone draws its way behind it in the fleet's colour (the district's trail)
   const arrived = (what === 'van' ? driveVan() : flyDrone()).then(() => { rc.done[what] = true; rc.gran.wave(2.5); landed(what); setTimeout(chime, 120); if (rc.done.van && rc.done.drone) finish(); });
   rc.queue.push({ what, arrived }); cameraWork();
 }

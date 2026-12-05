@@ -25,22 +25,61 @@ const disc = (p, r, h, mat, y = 0, seg = 32) => { const m = new THREE.Mesh(new T
 const SHADOW = new THREE.MeshBasicMaterial({ color: '#0b1430', transparent: true, opacity: 0.22, depthWrite: false });
 const RINGGEO = new THREE.RingGeometry(0.8, 1, 48);
 
+// ---- night, halos and pads: what the town's setNight and tick tell every craft and pad (LOOK-AND-FEEL-UPGRADE.md, A3.8, A5.6 and A6.1-2) -----
+const NIGHT = { v: 0 }, HALOS = new Set(), PADS = new Set();
+// setCraftNight(n): at dusk and at night (n from 0 to 1) the nose and tail lights grow to twice their size with a halo three times as wide, each craft
+// lays a faint pool of its fleet's colour on the ground, and the pads' ring and H glow under a soft cone of light. The town calls it from setNight.
+export function setCraftNight(n) { NIGHT.v = Math.max(0, Math.min(1, n)); for (const h of HALOS) h.update(); for (const p of PADS) p.night(NIGHT.v); }
+// tickPads(t): the pads' rim lights run round once a second. The town calls it from its tick.
+export function tickPads(t) { for (const p of PADS) p.tick(t); }
+const texCache = {};
+function softTex(kind) { if (texCache[kind]) return texCache[kind]; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  if (kind === 'ring') { g.addColorStop(0, 'rgba(255,255,255,0.05)'); g.addColorStop(0.55, 'rgba(255,255,255,0.12)'); g.addColorStop(0.86, 'rgba(255,255,255,0.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); }
+  else { g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,0.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); }
+  x.fillStyle = g; x.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return (texCache[kind] = t); }
+// a light that glows: the block, and an additive halo that grows at night
+function navLight(p, x, z, y, w, d, h, hex, k = 2.2, halo = 1) {
+  const m = blk(p, x, z, w, d, y, h, hex, { shadow: false, mat: hot(hex, k) }), sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: softTex('dot'), color: new THREE.Color(hex), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+  sp.position.set(x, y + h / 2, z); p.add(sp); const base = Math.max(w, d) * 2.6 * halo;
+  const it = { m, sp, update() { const n = NIGHT.v; m.scale.set(w * (1 + n), h * (1 + n), d * (1 + n)); sp.scale.setScalar(base * (1 + 2 * n)); sp.material.opacity = 0.35 + 0.65 * n; } };
+  HALOS.add(it); it.update(); m.userData.halo = it; return m;
+}
+
 // ---- the parts every craft shares --------------------------------------------------------------------------------------------------------
 // build(body) puts the meshes into `body`; spin is the list of rotor groups to turn; foot is the radius of the shadow disc at size 1
-function craftOf(parent, { size = 1, foot = 1, bob = 0.15, build }) {
+function craftOf(parent, { size = 1, foot = 1, bob = 0.15, build, glow = null, strobe = true }) {
   const outer = group(parent, 0, 0, 0), tilt = group(outer, 0, 0, 0), body = group(tilt, 0, 0, 0); outer.scale.setScalar(size);
-  const parts = build(body) || {}, spin = parts.spin || [];
+  const parts = build(body) || {}, spin = parts.spin || [], mine = [];
+  // a white light under the craft that flashes once a second
+  let flash = null; if (strobe) { tilt.remove(body); const bb = new THREE.Box3().setFromObject(body), lowY = bb.min.y; tilt.add(body); flash = navLight(body, 0, 0, lowY - 0.12, 0.2, 0.2, 0.12, '#ffffff', 2.6, 1.3); mine.push(flash.userData.halo); }
+  // a faint pool of the fleet's colour on the ground below, at dusk and at night
+  const pool = glow ? new THREE.Mesh(new THREE.CircleGeometry(foot * size * 2.6, 28), new THREE.MeshBasicMaterial({ map: softTex('dot'), color: new THREE.Color(glow), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })) : null;
+  if (pool) { pool.rotation.x = -Math.PI / 2; pool.renderOrder = 2; pool.visible = false; parent.add(pool); }
+  // the trail: a ribbon of the fleet's colour in two crossed strips that fades to nothing along its length; off until trail(true) is called
+  const TN = 40, trailPts = [], trailGeo = new THREE.BufferGeometry(), tpos = new Float32Array(TN * 4 * 3), tcol = new Float32Array(TN * 4 * 3), tidx = [];
+  for (let i = 0; i < TN - 1; i++) for (const o of [0, 2]) { const a = i * 4 + o, b = a + 1, c = a + 4, d = a + 5; tidx.push(a, c, b, b, c, d); }
+  trailGeo.setAttribute('position', new THREE.BufferAttribute(tpos, 3)); trailGeo.setAttribute('color', new THREE.BufferAttribute(tcol, 3)); trailGeo.setIndex(tidx);
+  const trailMesh = new THREE.Mesh(trailGeo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  trailMesh.frustumCulled = false; trailMesh.visible = false; parent.add(trailMesh); const trailCol = new THREE.Color(glow || '#ffffff'); let trailLen = 0;
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(foot * size, 28), SHADOW.clone()); shadow.rotation.x = -Math.PI / 2; shadow.renderOrder = 1; parent.add(shadow);
   const state = { x: 0, y: 0, z: 0, heading: 0, pitch: 0, roll: 0, hop: 0, tagged: null };
   const place = () => { outer.position.set(state.x, state.y + state.hop, state.z); outer.rotation.y = state.heading; tilt.rotation.set(state.pitch, 0, state.roll);
     const g = groundAt(state.x, state.z), above = Math.max(0, state.y - g); shadow.position.set(state.x, g + 0.06, state.z); shadow.material.opacity = 0.26 * Math.max(0.35, 1 - above / 60); shadow.scale.setScalar(1 + above / 80);
-    if (state.tagged) state.tagged.pos.set(state.x, state.y + 2.2 * size + 0.6, state.z); };
+    if (state.tagged) state.tagged.pos.set(state.x, state.y + 2.2 * size + 0.6, state.z);
+    if (pool) { const n = NIGHT.v; pool.visible = n > 0.05; pool.position.set(state.x, g + 0.08, state.z); pool.material.opacity = 0.55 * n * Math.max(0.25, 1 - above / 50); }
+    if (trailLen) { const l = trailPts[0]; if (!l || Math.hypot(l[0] - state.x, l[1] - state.y, l[2] - state.z) > 0.25) { trailPts.unshift([state.x, state.y, state.z]); let d = 0; for (let i = 1; i < trailPts.length; i++) { d += Math.hypot(trailPts[i][0] - trailPts[i - 1][0], trailPts[i][1] - trailPts[i - 1][1], trailPts[i][2] - trailPts[i - 1][2]); if (d > trailLen || i >= TN) { trailPts.length = i; break; } } drawTrail(); } } };
+  const drawTrail = () => { const n = trailPts.length, w = 0.32 * size; for (let i = 0; i < TN; i++) { const p = trailPts[Math.min(i, n - 1)] || [state.x, state.y, state.z], f = n > 1 ? Math.max(0, 1 - i / (n - 1)) : 0, ww = w * (0.4 + 0.6 * f), k = f * f * (0.6 + 0.8 * NIGHT.v);
+      tpos.set([p[0] - ww, p[1], p[2], p[0] + ww, p[1], p[2], p[0], p[1] - ww, p[2], p[0], p[1] + ww, p[2]], i * 12); for (let j = 0; j < 4; j++) tcol.set([trailCol.r * k, trailCol.g * k, trailCol.b * k], i * 12 + j * 3); }
+    trailGeo.attributes.position.needsUpdate = true; trailGeo.attributes.color.needsUpdate = true; };
   const api = {
     group: outer, body, size, parts,
     get x() { return state.x; }, get y() { return state.y; }, get z() { return state.z; }, get heading() { return state.heading; },
     set(x, y, z, heading = state.heading) { Object.assign(state, { x, y, z, heading }); place(); return api; },
     setTilt(pitch = 0, roll = 0) { state.pitch = pitch; state.roll = roll; place(); },
-    tick(t) { for (const [k, r] of spin.entries()) r.rotation.y = t * 22 * (k % 2 ? -1 : 1); body.position.y = Math.sin(t * 2.1 + size * 3.7) * bob; if (parts.tick) parts.tick(t); },
+    tick(t) { for (const [k, r] of spin.entries()) r.rotation.y = t * 22 * (k % 2 ? -1 : 1); body.position.y = Math.sin(t * 2.1 + size * 3.7) * bob; if (parts.tick) parts.tick(t);
+      if (flash) { const on = ((t + size * 0.37) % 1) < 0.09; flash.visible = on; flash.userData.halo.sp.visible = on; } },
+    // a ribbon of the fleet's colour behind the craft, `length` units long, that fades to nothing; trail(false) takes it away
+    trail(on = true, length = 14) { trailLen = on ? length : 0; trailMesh.visible = !!on; trailPts.length = 0; if (on) { trailPts.push([state.x, state.y, state.z]); drawTrail(); } return api; },
     // a close call: it rocks twice from side to side in 0.6 seconds while a ring of white light opens round it and fades
     wobble() { const ring = new THREE.Mesh(RINGGEO, softMat('#ffffff', 0.9, { side: THREE.DoubleSide })); ring.material.color.multiplyScalar(2.2); ring.rotation.x = -Math.PI / 2; parent.add(ring);
       ring.position.set(state.x, state.y, state.z); const roll0 = state.roll;
@@ -51,12 +90,20 @@ function craftOf(parent, { size = 1, foot = 1, bob = 0.15, build }) {
     // a small sign above it, made with the kit's plate
     tag(text) { if (state.tagged) { const s = cur; if (s) s.plates.splice(s.plates.indexOf(state.tagged), 1); state.tagged.el.remove(); state.tagged = null; } if (text == null || !cur) return null;
       state.tagged = plate(cur, text, [state.x, state.y + 2.2 * size + 0.6, state.z]); return state.tagged; },
-    dispose() { api.tag(null); outer.removeFromParent(); shadow.removeFromParent(); shadow.geometry.dispose(); },
+    dispose() { api.tag(null); outer.removeFromParent(); shadow.removeFromParent(); shadow.geometry.dispose(); if (pool) pool.removeFromParent(); trailMesh.removeFromParent(); trailGeo.dispose(); body.traverse((m) => { if (m.userData.halo) HALOS.delete(m.userData.halo); }); },
   };
   place(); return api;
 }
-// a rotor: a white disc at 0.35 that spins, with two white blades that show the spin
-function rotor(p, x, y, z, r) { const g = group(p, x, y, z); disc(g, r, 0.04, softMat('#ffffff', 0.35), 0); for (const a of [0, Math.PI / 2]) { const m = blk(g, 0, 0, r * 1.9, 0.12, 0.02, 0.05, WHITE, { shadow: false, mat: M(WHITE, { raw: true }) }); m.rotation.y = a; } disc(p, 0.1, 0.22, M(DARKARM, { raw: true }), y - 0.12).position.set(x, y - 0.01, z); return g; }
+// a rotor: a blurred disc, brighter at its rim, with two faint streaks that turn with it (never still blades)
+const ROTORGEO = new THREE.CircleGeometry(1, 32); ROTORGEO.rotateX(-Math.PI / 2);
+const STREAKGEO = new THREE.PlaneGeometry(1, 0.16); STREAKGEO.rotateX(-Math.PI / 2);
+let rotorMat = null, streakMat = null;
+function rotor(p, x, y, z, r) { const g = group(p, x, y, z);
+  rotorMat = rotorMat || new THREE.MeshBasicMaterial({ map: softTex('ring'), color: '#ffffff', transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide });
+  streakMat = streakMat || new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide });
+  const d = new THREE.Mesh(ROTORGEO, rotorMat); d.scale.setScalar(r); d.position.y = 0.03; d.renderOrder = 2; g.add(d);
+  for (const a of [0, Math.PI]) { const s = new THREE.Mesh(STREAKGEO, streakMat); s.scale.set(r * 0.95, 1, 1); s.position.set(Math.cos(a) * r * 0.48, 0.04, -Math.sin(a) * r * 0.48); s.rotation.y = a; s.renderOrder = 2; g.add(s); }
+  disc(p, 0.1, 0.22, M(DARKARM, { raw: true }), y - 0.12).position.set(x, y - 0.01, z); return g; }
 
 // ---- the delivery drone --------------------------------------------------------------------------------------------------------------------
 // A white body 1.4 wide, 0.5 high and 1.4 long; four dark arms to four rotors of radius 0.6; a stripe of the fleet's colour along its top;
@@ -65,20 +112,20 @@ function droneBody(body, { colour, parcel = true, cross = false, stripe }) {
   b(body, 0, 0, 1.4, 1.4, 0, 0.5, WHITE); b(body, 0, 0, 0.36, 1.42, 0.5, 0.06, stripe || colour, { shadow: false });
   for (const a of [Math.PI / 4, -Math.PI / 4]) { const arm = blk(body, 0, 0, 2.5, 0.14, 0.3, 0.12, DARKARM, { mat: M(DARKARM, { raw: true }) }); arm.rotation.y = a; }
   const spin = []; for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) spin.push(rotor(body, sx * 0.88, 0.52, sz * 0.88, 0.6));
-  blk(body, 0, 0.6, 0.28, 0.24, 0.4, 0.22, '#3ddc84', { shadow: false, mat: hot('#3ddc84', 2.2) });   // the nose light, green, raised above the top so that it shows from above too
-  blk(body, 0, -0.6, 0.28, 0.24, 0.4, 0.22, '#ff4d4d', { shadow: false, mat: hot('#ff4d4d', 2.2) });  // the tail light, red
+  navLight(body, 0, 0.6, 0.4, 0.28, 0.24, 0.22, '#3ddc84');   // the nose light, green, raised above the top so that it shows from above too
+  navLight(body, 0, -0.6, 0.4, 0.28, 0.24, 0.22, '#ff4d4d');  // the tail light, red
   if (parcel) { b(body, 0, 0, 0.8, 0.8, -0.82, 0.8, cross ? '#ffffff' : '#c9a36b'); if (!cross) b(body, 0, 0, 0.82, 0.12, -0.5, 0.06, '#9b7a4a', { shadow: false });
     if (cross) for (const [x, z, ry] of [[0, 0.41, 0], [0, -0.41, 0], [0.41, 0, Math.PI / 2], [-0.41, 0, Math.PI / 2]]) { const c = group(body, x, -0.42, z); c.rotation.y = ry; blk(c, 0, 0, 0.5, 0.03, -0.1, 0.16, RED, { shadow: false, mat: M(RED, { raw: true }) }); blk(c, 0, 0, 0.16, 0.03, -0.27, 0.5, RED, { shadow: false, mat: M(RED, { raw: true }) }); } }
   return { spin };
 }
 export function drone(parent, { colour = 'orange', size = 1, parcel = true } = {}) {
   const col = colour.startsWith('#') ? colour : fleetColour(colour);
-  return craftOf(parent, { size, foot: 1.1, build: (body) => droneBody(body, { colour: col, parcel }) });
+  return craftOf(parent, { size, foot: 1.1, glow: col, build: (body) => droneBody(body, { colour: col, parcel }) });
 }
 // The emergency drone: a delivery drone 1.3 times as big, white, with a box marked with a red cross and a blue light that flashes twice a second.
 // It never takes the fleet's colour.
 export function emergencyDrone(parent, { size = 1 } = {}) {
-  return craftOf(parent, { size: size * 1.3, foot: 1.1, build: (body) => { const parts = droneBody(body, { colour: RED, stripe: RED, parcel: true, cross: true });
+  return craftOf(parent, { size: size * 1.3, foot: 1.1, glow: '#3d7bff', build: (body) => { const parts = droneBody(body, { colour: RED, stripe: RED, parcel: true, cross: true });
     const on = hot('#3d7bff', 3), off = M('#2a3c6e', { raw: true }), light = blk(body, 0, 0.2, 0.34, 0.34, 0.56, 0.24, '#3d7bff', { shadow: false, mat: on });
     parts.tick = (t) => { light.material = (t * 2) % 1 < 0.5 ? on : off; }; return parts; } });
 }
@@ -87,14 +134,14 @@ export function emergencyDrone(parent, { size = 1 } = {}) {
 // A white pod 2.4 long, 1.6 wide and 1.4 high with a glass front, four rotors on booms 4 units across, a stripe of the fleet's colour, and one passenger with a face.
 export function taxi(parent, { colour = 'orange', size = 1 } = {}) {
   const col = colour.startsWith('#') ? colour : fleetColour(colour);
-  return craftOf(parent, { size, foot: 1.7, build: (body) => {
+  return craftOf(parent, { size, foot: 1.7, glow: col, build: (body) => {
     b(body, 0, -0.35, 1.6, 1.7, 0, 1.4, WHITE); b(body, 0, 0.85, 1.6, 0.7, 0, 0.45, WHITE);                       // the back of the pod, and the floor under the glass
     blk(body, 0, 0.85, 1.5, 0.7, 0.45, 0.9, '#7fd0e8', { shadow: false, mat: softMat('#7fd0e8', 0.42) });         // the glass front
     for (const s of [-1, 1]) b(body, s * 0.81, -0.35, 0.04, 1.7, 0.45, 0.28, col, { shadow: false }); b(body, 0, -0.35, 1.62, 0.5, 1.4, 0.06, col, { shadow: false });   // the stripe
     fig(body, 0, 0.45, 0.62, { k: 0.6, sit: true, shirt: '#5aa9e6', legs: '#2b3a55', skin: SKIN[1], hair: HAIR[0] });   // the passenger sits behind the glass front
     for (const z of [-0.6, 0.6]) b(body, 0, z, 4.0, 0.16, 1.2, 0.14, DARKARM);                                     // the booms, 4 units across
     const spin = []; for (const [sx, sz] of [[-2, -0.6], [2, -0.6], [2, 0.6], [-2, 0.6]]) spin.push(rotor(body, sx, 1.42, sz, 0.75));
-    blk(body, 0, 1.22, 0.3, 0.06, 0.2, 0.18, '#3ddc84', { shadow: false, mat: hot('#3ddc84', 2.2) }); blk(body, 0, -1.22, 0.3, 0.06, 0.6, 0.18, '#ff4d4d', { shadow: false, mat: hot('#ff4d4d', 2.2) });
+    navLight(body, 0, 1.22, 0.2, 0.3, 0.06, 0.18, '#3ddc84'); navLight(body, 0, -1.22, 0.6, 0.3, 0.06, 0.18, '#ff4d4d');
     for (const s of [-1, 1]) b(body, s * 0.6, 0, 0.12, 2.2, -0.25, 0.12, DARKARM);                                 // skids
     return { spin }; } });
 }
@@ -117,7 +164,7 @@ export function aeroplane(parent, { size = 1 } = {}) {
 // A white-grey bird of four blocks, 1.2 across, whose wings flap. Standing, its wings lie folded along its back.
 export function heron(parent, { size = 1 } = {}) {
   let flying = false;
-  const api = craftOf(parent, { size, foot: 0.45, bob: 0, build: (body) => {
+  const api = craftOf(parent, { size, foot: 0.45, bob: 0, strobe: false, build: (body) => {
     b(body, 0, 0, 0.26, 0.7, 0.25, 0.3, '#eef0f2'); const neck = b(body, 0, 0.32, 0.12, 0.14, 0.45, 0.62, '#dfe3e8'); neck.rotation.x = 0.25;
     // a small head and an orange beak on top of the neck, so that the bird reads as a heron and not as a block (see QUESTIONS.md)
     b(body, 0, 0.44, 0.16, 0.24, 0.98, 0.15, '#eef0f2', { shadow: false }); b(body, 0, 0.7, 0.07, 0.34, 1.02, 0.06, '#e0803a', { shadow: false });
@@ -131,9 +178,21 @@ export function heron(parent, { size = 1 } = {}) {
 export function pad(parent, { at = [0, 0, 0], colour = 'orange', lights = true } = {}) {
   const g = group(parent, at[0], at[1], at[2]), col = colour.startsWith('#') ? colour : fleetColour(colour);
   const rimMat = M(col, { raw: true }), rim = disc(g, 2.5, 0.28, rimMat, 0, 40); disc(g, 2.1, 0.3, M('#fbfbf6', { raw: true }), 0, 40);
-  const H = M(NAVY, { raw: true }); for (const x of [-0.75, 0.75]) blk(g, x, 0, 0.36, 2.0, 0.3, 0.02, NAVY, { shadow: false, mat: H }); blk(g, 0, 0, 1.2, 0.36, 0.3, 0.02, NAVY, { shadow: false, mat: H });
-  const on = hot('#3ddc84', 2.4), off = M('#2e7b4a', { raw: true }), bulbs = [[0, 2.3], [2.3, 0], [0, -2.3], [-2.3, 0]].map(([x, z]) => blk(g, x, z, 0.26, 0.26, 0.28, 0.12, '#3ddc84', { shadow: false, mat: lights ? on : off }));
-  return { group: g, at, setColour(c) { rim.material = M(c.startsWith('#') ? c : fleetColour(c), { raw: true }); }, setLights(v) { for (const m of bulbs) m.material = v ? on : off; }, dispose() { g.removeFromParent(); } };
+  const H = new THREE.MeshLambertMaterial({ color: NAVY }); for (const x of [-0.75, 0.75]) blk(g, x, 0, 0.36, 2.0, 0.3, 0.02, NAVY, { shadow: false, mat: H }); blk(g, 0, 0, 1.2, 0.36, 0.3, 0.02, NAVY, { shadow: false, mat: H });
+  // eight rim lights that light one after another round the rim once a second, a painted ring and the H that glow softly at dusk and at night,
+  // and at night a soft cone of pale light rising 6 units above the pad
+  const on = hot('#3ddc84', 2.6), dim = hot('#3ddc84', 0.9), off = M('#2e7b4a', { raw: true });
+  const bulbs = Array.from({ length: 8 }, (_, k) => { const a = k / 8 * Math.PI * 2; return blk(g, Math.sin(a) * 2.3, Math.cos(a) * 2.3, 0.26, 0.26, 0.28, 0.12, '#3ddc84', { shadow: false, mat: lights ? on : off }); });
+  const ringMat = new THREE.MeshLambertMaterial({ color: '#f4f1e6', emissive: new THREE.Color('#dff3ff'), emissiveIntensity: 0 }), ring = new THREE.Mesh(new THREE.RingGeometry(1.55, 1.75, 40), ringMat); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.305; g.add(ring);
+  H.emissive = new THREE.Color('#9fd0ff'); H.emissiveIntensity = 0;
+  const coneGeo = new THREE.CylinderGeometry(2.0, 2.4, 6, 32, 1, true); coneGeo.translate(0, 3.3, 0); const cc = new Float32Array(coneGeo.attributes.position.count * 3);
+  for (let i = 0; i < coneGeo.attributes.position.count; i++) { const k = 1 - (coneGeo.attributes.position.getY(i) - 0.3) / 6; cc.set([k * 0.8, k * 0.9, k], i * 3); } coneGeo.setAttribute('color', new THREE.BufferAttribute(cc, 3));
+  const cone = new THREE.Mesh(coneGeo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); cone.visible = false; g.add(cone);
+  let lit = lights;
+  const me = { tick(t) { if (!lit) return; const k = Math.floor(t * 8) % 8; bulbs.forEach((m, i) => { m.material = i === k || i === (k + 7) % 8 ? on : dim; }); },
+    night(n) { ringMat.emissiveIntensity = 0.9 * n; H.emissiveIntensity = 0.8 * n; cone.visible = n > 0.3; cone.material.opacity = 0.3 * Math.min(1, (n - 0.3) / 0.5); } };
+  PADS.add(me); me.night(NIGHT.v);
+  return { group: g, at, setColour(c) { rim.material = M(c.startsWith('#') ? c : fleetColour(c), { raw: true }); }, setLights(v) { lit = !!v; for (const m of bulbs) m.material = v ? on : off; }, dispose() { PADS.delete(me); g.removeFromParent(); } };
 }
 // A sky taxi stop: a teal shelter 3 by 2 and 2.5 tall with a bench, and a round sign with a taxi on it. The shelter stands just north of the
 // stop's point and faces south, so that the point itself stays free for a taxi to land on (see QUESTIONS.md).

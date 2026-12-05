@@ -36,18 +36,16 @@ for (const c of town.clouds.list) c.p.visible = false;
 // red glass, so in this night picture its colour is dimmed to match the night light; the rim on the ground is left as it is (QUESTIONS.md, 15)
 for (const cell of E.rules.painted) noFly(s.g, cell, { faint: true }).group.traverse((o) => { if (o.isMesh && o.material && o.material.map && o.material.transparent) o.material.color.setScalar(0.4); });
 
-// ---- B6 (1): stars over the night town, the moon low in the south-west, and the moon's light on Heron Lake -----------------------------------------
-// The stars and the moon sit on a ball round the camera, so they are always far away. The same stars and moon are seen from the Hill Top green.
+// ---- B6 (1): more stars over the night town, and light on Heron Lake (the shared sky gives the moon) -----------------------------------------
+// The stars sit on a ball round the camera, so they are always far away; the same stars are seen from the Hill Top green.
 let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 const sky3 = new THREE.Group(); s.scene.add(sky3);
 { const N = 1100, pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) { const y = 0.03 + Math.pow(rnd(), 0.8) * 0.97, a = rnd() * Math.PI * 2, r = Math.sqrt(1 - y * y), k = 0.55 + rnd() * 0.45; pos.set([r * Math.cos(a) * 330, y * 330, r * Math.sin(a) * 330], i * 3); col.set([k, k, k * (0.9 + rnd() * 0.1)], i * 3); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   sky3.add(new THREE.Points(g, new THREE.PointsMaterial({ size: 2.4, sizeAttenuation: false, vertexColors: true, fog: false, transparent: true, depthWrite: false })));
-  const moonDir = new THREE.Vector3(-0.68, 0.3, 0.68).normalize(), moon = new THREE.Mesh(new THREE.CircleGeometry(8, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color('#fff2d2').multiplyScalar(1.7), fog: false }));
-  moon.position.copy(moonDir).multiplyScalar(320); moon.lookAt(0, 0, 0); sky3.add(moon);
-  const halo = new THREE.Mesh(new THREE.CircleGeometry(20, 48), new THREE.MeshBasicMaterial({ color: '#8c9ad8', transparent: true, opacity: 0.22, fog: false, depthWrite: false }));
-  halo.position.copy(moonDir).multiplyScalar(322); halo.lookAt(0, 0, 0); sky3.add(halo); }
+  // The shared sky now has its own moon (south-east at 20:00), so this level no longer adds one (QUESTIONS.md, 22)
+}
 const lake = PLACES.lake, glints = [];
 { const gm = group(s.g, lake.x, -0.2, lake.z);
   for (let k = 0; k < 9; k++) { const w = lake.w * (0.16 + 0.34 * Math.sin((k + 1) / 10 * Math.PI)), m = new THREE.Mesh(new THREE.PlaneGeometry(w, 0.42), new THREE.MeshBasicMaterial({ color: new THREE.Color('#fff1cf').multiplyScalar(1.5), transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending }));
@@ -193,7 +191,7 @@ function camTick(dt) {
 }
 // B5: the world's sound. One soft hum follows the nearest craft, louder as it nears the camera; ambience runs under everything when the town has it
 let fleetHum = null;
-addEventListener('pointerdown', () => { setTimeout(() => { if (!fleetHum) fleetHum = SS.hum('drone'); if (typeof SS.ambience === 'function') { try { SS.ambience(true); } catch (e) { /* none */ } } }, 30); }, { once: true });
+addEventListener('pointerdown', () => { setTimeout(() => { if (!fleetHum) fleetHum = SS.hum('drone'); if (typeof SS.ambience === 'function') { try { SS.ambience(20); } catch (e) { /* none */ } } }, 30); }, { once: true });
 let frames = 0;
 s.tick = (t, dt) => {
   T += dt * SPEED; camTick(dt);
@@ -221,7 +219,9 @@ const dayBoard = (title, d) => { const lines = BK.dayLines(d), keys = ['close', 
 const waveMesh = new THREE.Mesh(new THREE.RingGeometry(0.93, 1, 160), new THREE.MeshBasicMaterial({ color: new THREE.Color(COL).lerp(new THREE.Color('#fff1c4'), 0.7).multiplyScalar(1.6), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
 waveMesh.rotation.x = -Math.PI / 2; waveMesh.visible = false; s.g.add(waveMesh);
 function lightWave() { waveMesh.position.set(tow.x, 9.5, tow.z); waveMesh.visible = true; leanTo([tow.x, tow.y, tow.z]);
-  tw(1.2, (k) => { waveMesh.scale.setScalar(3 + 140 * ease(k)); waveMesh.material.opacity = 0.9 * Math.min(1, k * 6) * (1 - k); if (k >= 1) waveMesh.visible = false; }); }
+  // sky.freezeWave holds the wave at one moment, for the checklist pictures only (play.mjs --feel); the game never sets it
+  tw(1.2, (k0) => { const k = sky.freezeWave == null ? k0 : sky.freezeWave; waveMesh.scale.setScalar(3 + 140 * ease(k)); waveMesh.material.opacity = 0.9 * Math.min(1, k * 6) * (1 - k); if (k0 >= 1 && sky.freezeWave == null) waveMesh.visible = false; }); }
+sky.hideWave = () => { waveMesh.visible = false; };
 
 // ---- the steps ------------------------------------------------------------------------------------------------------------------------------
 const moveOn = (fn) => () => { counts.moveOn++; beep(520); fn(); };
@@ -327,7 +327,12 @@ async function stepJobs() {
   for (const e of EMG) e.group.scale.setScalar(1); beadK = 0.42;
   // the line of the first flight is drawn for the high view; from among the people it would pass the camera as a thick bar, so it is hidden here (QUESTIONS.md, 16)
   if (lineTube) lineTube.visible = false;
-  for (const o of town.group.children) if (o.type === 'Group' && Math.hypot(o.position.x + 52.6, o.position.z + 37.4) < 0.5 && Math.abs(o.position.y - 9) < 0.5) o.visible = false;
+  // Since the town's upgrade, the tower's turning beam reaches the Hill Top green and sweeps through this camera as a white bar, and the pale cone
+  // over the family's pad washes the family out. Both are taken out of this picture only (QUESTIONS.md, 28)
+  town.group.traverse((o) => { if (o.isMesh && o.material && o.material.blending === THREE.AdditiveBlending && o.geometry && (o.geometry.type === 'ConeGeometry' || (o.geometry.type === 'CylinderGeometry' && o.parent && Math.hypot(o.parent.position.x + 58, o.parent.position.z + 34) < 8))) o.userData.cut = true; });
+  { const cut = []; town.group.traverse((o) => { if (o.userData.cut) cut.push(o); }); cut.forEach((o) => o.removeFromParent()); }
+  if (town.hillTree) town.hillTree.visible = false;
+  else for (const o of town.group.children) if (o.type === 'Group' && Math.hypot(o.position.x + 52.6, o.position.z + 37.4) < 0.5 && Math.abs(o.position.y - 9) < 0.5) o.visible = false;
   // the family on the Hill Top green, seen from behind, with the grandmother beside them, all looking south-west. The child stands at the place nearest
   // the camera, so that a grown-up does not hide the child (QUESTIONS.md, 9)
   const SW = -Math.PI / 4, fam = [child(s.g, { ...FAMILY[0], pack: '#ffd257' }, { at: [-56.4, 9, -34.6], heading: SW }), child(s.g, FAMILY[1], { at: [-58, 9, -34], heading: SW }), child(s.g, FAMILY[2], { at: [-59.4, 9, -34.8], heading: SW })];
