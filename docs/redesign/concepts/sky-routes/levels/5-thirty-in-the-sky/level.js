@@ -77,6 +77,7 @@ for (let k = 1; k <= 30; k++) {
   const shadow = s.g.children[s.g.children.length - 1];
   const c = { k, kind, cr, shadow, tau: 0, delay: k <= 20 ? 0.4 * k : k <= 28 ? 0.4 * (k - 20) : 0, v: kind === 'taxi' ? 3.5 : 4.5, padIdx: k <= 12 ? Math.floor((k - 1) / 4) : -1,
     hd: 0, off: [0, 0, 0], offT: 0, offD: 1, st: null, shown: null, ovW: 0, wobbleTill: 0, base: cr.group.scale.x, swell: 1 };
+  c.halo = []; if (kind === 'em') cr.body.traverse((o) => { if (o.isSprite && o.scale.x > 3) c.halo.push(o); });   // the emergency drone's dusk halo, made smaller only while the camera is beside it on the hospital roof
   if (cr.trail) cr.trail(true, 24);   // the shared town's trail of the fleet's colour: thin and plain by day, glowing at dusk; 24 of the 30 units the town allows (QUESTIONS.md 42, 49)
   c.pick = hitBox(s, cr.group, 0, -0.9, 0, 3.2, 2.6, 3.2, () => !S.boardOpen && S.step !== 'end', () => clickCraft(c));
   C.push(c);
@@ -178,7 +179,7 @@ function layout() { let p; const now = performance.now(), dt = Math.min(0.2, (no
     if (S.running && c.kind !== 'em') { const E = [c.A, c.B].find((e) => e && flat2(p, e[0], e[2]) < 1.5), up = E ? p[1] - E[1] : 9; if (up > 1) c.up = true; else if (up < 0.1 && c.up) { c.up = false; landed(c, p); } }
     if (FEEL.hover === c) p = [p[0], p[1] + 0.3, p[2]];
     c.cr.set(p[0], p[1], p[2], c.hd); const cp = cam.position, d = Math.hypot(p[0] - cp.x, p[1] - cp.y, p[2] - cp.z);
-    c.cr.group.scale.setScalar(c.swell * (S.step === 'end' ? 1.4 : c.base * clamp(d / 105, 0.7, 1.8)));   /* the last picture: about the size of hilltop-19's craft */   // a far craft is drawn larger, so that every craft is about 30 pixels across or more
+    c.cr.group.scale.setScalar(c.swell * (S.step === 'end' ? 1.4 : c.base * clamp(d / 105, S.nearView ? 0.4 : 0.7, 1.8)));   /* the last picture: about the size of hilltop-19's craft */   // a far craft is drawn larger, so that every craft is about 30 pixels across or more
     if (now > c.wobbleTill) c.cr.setTilt(mv > 0.02 && p[1] > 6 ? 0.16 : 0, 0); c.shown = FEEL.hover === c ? [p[0], p[1] - 0.3, p[2]] : p;
   } }
 
@@ -453,10 +454,10 @@ function setRig(to) { const v = rigK(); Object.assign(rig, { from: v, to, t0: pe
 // The three low views are placed by hand (the director, after the review): the market street with its stallholders looking up as the extra parcels
 // fly over, the repair crew at the closed pad, and the hospital roof with its nurses as the emergency drone lifts off in its blue light. People stand
 // 6 to 10 units from the camera, so that they are more than 100 pixels tall, and nothing stands between the camera and them.
-const stallholders = [[30, 1.5, Math.PI - 0.6], [33.4, 1.7, Math.PI - 0.2], [37, 1.5, Math.PI + 0.3]].map(([x, z, h]) => baker(s.g, { at: [x, 0, z], heading: h }).lookUp(true));
+const stallholders = [[27, 1.4, -2.1], [29.6, 1.9, -2.35], [32.6, 1.3, -2.55]].map(([x, z, h]) => baker(s.g, { at: [x, 0, z], heading: h }).lookUp(true));
 const roofNurses = [[-62, -4.2, -1.3], [-62.2, -10.2, -1.85]].map(([x, z, h]) => nurse(s.g, { at: [x, 15, z], heading: h }).lookUp(true));
 function chooseCut(run) {
-  if (run.part === 'morning') return { u: 5.6, eye: [25, 2.4, -2], at: [36, 3.6, 2] };
+  if (run.part === 'morning') return { u: 5.6, eye: [22, 2.9, -1.2], at: [33, 3.9, 1.5] };
   if (run.part === 'afternoon') { const p = padAt(run.closedIdx); return { u: 5.4, T: p, at: [p[0], p[1] + 2.2, p[2]], near: true }; }
   return { u: 5.2, eye: [-70, 17.6, -7], at: [-56, 18.6, -7] }; }
 // where the low camera stands: 12 to 16 units from the place at a child's eye height, on open ground (never inside a building or under a roof), never
@@ -492,6 +493,7 @@ function camera(t) { if (S.step === 'end') return; stepCut(8); const idle = !S.r
   if (k > 0) { const P = FEEL.lean.p; eye = eye.map((v, i) => v + (P[i] - v) * k); at = at.map((v, i) => v + (P[i] - v) * k); }
   // the cut jumps (a glide from the high circle to street level would pass through towers); a quick dip of the picture hides each jump
   let fov = 40 + 4 * q; const cv = cutView(eye); if (cv) { const [w, E, A] = cv; if (w >= 0.5) { eye = E; at = A; fov = 50; } }
+  const near = S.nearView = !!(cv && cv[0] >= 0.5);   // in a low view a craft close by is drawn nearer its true size, so it does not fill the picture for (const c of C) for (const h of c.halo) h.scale.setScalar(near ? 1.2 : 3.4);
   const dip = cv ? Math.max(0, 1 - Math.abs(cv[0] - 0.5) / 0.5) : 0; if (!dipEl.isConnected) $('view').append(dipEl); dipEl.style.opacity = (dip * dip * 0.92).toFixed(3);
   s.eye = eye; s.at = at; s.fov = fov; }
 const dipEl = Object.assign(document.createElement('div'), { className: 'dip' });

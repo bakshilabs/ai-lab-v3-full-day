@@ -279,6 +279,13 @@ function spreadPins() { if (!pins.length) return; const r = canvas.getBoundingCl
       const mv = [[l - x, 0], [rr - x, 0], [0, t - y], [0, bb - y]].sort((u, v) => Math.hypot(...u) - Math.hypot(...v))[0]; off[a][0] += mv[0]; off[a][1] += mv[1]; } }
   pins.forEach((p, n) => { const tr = `${Math.round(off[n][0])}px ${Math.round(off[n][1])}px`; p.el.style.translate = tr; if (pinSay && pinSay.of === p) pinSay.el.style.translate = tr; }); }
 
+// the number sign of a flight never sits on a place sign (coordinator, 6 Dec 2026): it is moved to the nearest clear edge of that sign
+function clearNums() { if (!flights.length) return; const signs = [...document.querySelectorAll('#plates .plate.area, #plates .plate.closed')].map((el) => el.getBoundingClientRect()).filter((b) => b.width);
+  for (const q of flights) { const el = q.num && q.num.el; if (!el) continue; el.style.translate = ''; if (q.num.hide || el.style.display === 'none') continue; const b = el.getBoundingClientRect(); if (!b.width) continue;
+    let dx = 0, dy = 0; for (const g of signs) { const l = g.left - b.width / 2 - 4, rr = g.right + b.width / 2 + 4, t = g.top - b.height / 2 - 4, bb = g.bottom + b.height / 2 + 4, x = (b.left + b.right) / 2 + dx, y = (b.top + b.bottom) / 2 + dy;
+      if (x <= l || x >= rr || y <= t || y >= bb) continue; const mv = [[l - x, 0], [rr - x, 0], [0, t - y], [0, bb - y]].sort((u, v) => Math.hypot(...u) - Math.hypot(...v))[0]; dx += mv[0]; dy += mv[1]; }
+    if (dx || dy) el.style.translate = `${Math.round(dx)}px ${Math.round(dy)}px`; } }
+
 const nextWords = ['Send the first 3 flights', 'Send the next 3 flights', 'Send the last 2 flights'];
 const T = { on: false, t: 0, waves: [], holdK: null, heldAt: null, idle: 0, lastReal: 0, events: [] };
 function startTest() {
@@ -415,7 +422,17 @@ function glassEdges(g, colour, w = 0.32, h = GLASS_H) { const mat = colour === E
 function clearGlass(nf) { const box = nf.group.children[0], rims = nf.group.children.slice(1); box.material.opacity = GLASS_OP; box.scale.y = GLASS_H / (box.geometry.parameters.height || GLASS_H); box.position.y = GLASS_H / 2; nf.fill = box.material;   // half the opacity and two thirds of the height (review, 6 Dec 2026)
  
   for (const m of rims) if (m.material && m.geometry && m.geometry.type !== 'PlaneGeometry') m.material = edgeMat;   // the faint floor tint is kept   // the district's ground outline, made the same bright red
-  glassEdges(nf.group, EDGE_RED); return nf; }
+  glassEdges(nf.group, EDGE_RED); paintedMark(nf); return nf; }
+// a painted square must read at a glance (coordinator, 6 Dec 2026): a bright thick rim on the ground and a light red hatch on its floor
+let hatchTex = null;
+function paintedMark(nf) { const [i, j] = nf.cell, [x, z] = cellMiddle(i, j), y0 = groundAt(x, z) - nf.group.position.y;
+  if (!hatchTex) { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.strokeStyle = 'rgba(255,60,72,1)'; g.lineWidth = 9;
+    for (let k = -64; k <= 128; k += 21) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k - 64, 64); g.stroke(); } hatchTex = new THREE.CanvasTexture(c); hatchTex.wrapS = hatchTex.wrapT = THREE.RepeatWrapping; hatchTex.repeat.set(3, 3); hatchTex.colorSpace = THREE.SRGBColorSpace; }
+  const hatch = new THREE.Mesh(new THREE.PlaneGeometry(11.2, 11.2), new THREE.MeshBasicMaterial({ map: hatchTex, transparent: true, opacity: 0.42, depthWrite: false, toneMapped: false }));
+  hatch.rotation.x = -Math.PI / 2; hatch.position.y = y0 + 0.12; hatch.renderOrder = 3; nf.group.add(hatch);
+  for (const [dx, dz, w, d] of [[0, -5.5, 12, 1], [0, 5.5, 12, 1], [-5.5, 0, 1, 12], [5.5, 0, 1, 12]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.45, d), groundRimMat); m.position.set(dx, y0 + 0.22, dz); m.renderOrder = 4; nf.group.add(m); } }
+// the ground rim shows through a building standing in the square, so the painted square can always be seen
+const groundRimMat = new THREE.MeshBasicMaterial({ color: EDGE_RED, toneMapped: false, depthTest: false, transparent: true, opacity: 0.9 });
 function pulseGlass(nf) { if (!nf.fill || nf.pulsing) return; nf.pulsing = true; const f = nf.fill; effect(0.7, (k) => { f.opacity = GLASS_OP + 0.9 * Math.sin(Math.PI * k); }, () => { f.opacity = GLASS_OP; nf.pulsing = false; }); }
 function turnedAway(q, p) { if (p[1] > 31) return; q.near = q.near || new Set();
   for (const [k, nf] of S.painted) { if (q.near.has(k)) continue; const [i, j] = k.split(',').map(Number), [x, z] = cellMiddle(i, j), dx = Math.max(0, Math.abs(p[0] - x) - 6), dz = Math.max(0, Math.abs(p[2] - z) - 6);
@@ -479,7 +496,7 @@ let lastNow = performance.now();
 s.tick = (t) => { const now = performance.now(), dt = Math.min(0.5, (now - lastNow) / 1000); lastNow = now; town.tick(t); demo.a.tick(t); demo.b.tick(t); if (oneTaxi) oneTaxi.tick(t); for (const q of flights) q.c.tick(t); for (const q of endFleet) q.c.tick(t);
   if (!drag && !document.querySelector('.slider.drag')) CAM.driftT += dt * SPEED;
   if (!ending) { tickNear(now); const k = Math.min(1, (now - CAM.t0) / 1000 * SPEED / 2.5); swing = CAM.from + (CAM.to - CAM.from) * ease(k); placeCamera(now); placeCut(); }
-  spreadPins();
+  spreadPins(); clearNums();
   tickFx(now);
   tickTest(now); tickEnd(now); };
 // the place of a cell on the screen, for the play script; and the numbers of the result on show
