@@ -252,9 +252,9 @@ function unclutter() { const r = canvas.getBoundingClientRect(); if (!r.width) r
   // Each post may stand from 9 above what it stands on to 36 above the brief's height, in steps of 3. The heights are chosen together, a few times over, so that
   // as few things as possible are covered, and among equal choices the one nearest the brief's height wins (the brief asks for a post to be raised; QUESTIONS.md, question 1)
   const opts = signs.map((sg) => { const h0 = LEVELS[sg.i].sign[1], list = []; for (let h = LEVELS[sg.i].base + 9; h <= h0 + 36; h += 3) list.push(h); if (!list.includes(h0)) list.push(h0);
-    return list.flatMap((h) => [0, -4, 4, -8, 8].map((dx) => ({ h, dx, b: boxAt(sg, h, dx), d: Math.abs(h - h0) + (h < h0 ? 2 : 0) + Math.abs(dx) * 2 }))); });
+    return list.flatMap((h) => [0, -4, 4, -8, 8, -12, 12, -16, 16].map((dx) => ({ h, dx, b: boxAt(sg, h, dx), d: Math.abs(h - h0) + (h < h0 ? 2 : 0) + Math.abs(dx) * 2 }))); });
   const pick = signs.map((sg, k) => opts[k].find((o) => o.h === LEVELS[sg.i].sign[1] && o.dx === 0));
-  const cost = (k, o) => own(signs[k], o.b).length * 100 + signs.reduce((n, _, m) => n + (m !== k && hitsSign(o.b, pick[m].b) ? 100 : 0), 0) + o.d;
+  const cost = (k, o) => own(signs[k], o.b).reduce((n, w) => n + (w === 'the edge' ? 400 : 100), 0) + signs.reduce((n, _, m) => n + (m !== k && hitsSign(o.b, pick[m].b) ? 100 : 0), 0) + o.d;
   // a few starts from different heights, each improved sign by sign, and the best whole layout kept (a fixed sequence, so every load gives the same layout)
   const descend = () => { for (let round = 0; round < 6; round++) for (let k = 0; k < signs.length; k++) { let best = pick[k], bc = cost(k, best); for (const o of opts[k]) { const c = cost(k, o); if (c < bc) { bc = c; best = o; } } pick[k] = best; } return pick.reduce((n, o, k) => n + cost(k, o), 0); };
   let bestAll = [...pick], bestCost = descend(); bestAll = [...pick]; let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };

@@ -196,7 +196,7 @@ function buildRace() {
   // the family on the Hill Top green at the end (independent review, 6 December 2026): they stand in front of the landing place, towards the camera of
   // the arrival on the hill, facing the grandmother and the drone, drawn a little smaller than the grandmother so that they never hide the drone
   rc.family = group(sky, 0, 0, 0); rc.family.visible = false;
-  [[-59.2, -38.8, 0], [-59.6, -37.3, 1], [-58.6, -40.2, 2]].forEach(([x, z, i]) => { const f = fig(rc.family, x, groundAt(x, z) + 0.06, z, { ...FAMILY[i], turn: Math.atan2(GRAN[0] + 2 - x, GRAN[2] - 1 - z), arms: i === 0 ? ['up', 'down'] : ['down', 'down'] }); f.scale.multiplyScalar(1.9); });
+  [[-59.2, -38.8, 0], [-58.5, -37.4, 1], [-58.6, -40.2, 2]].forEach(([x, z, i]) => { const f = fig(rc.family, x, groundAt(x, z) + 0.06, z, { ...FAMILY[i], turn: Math.atan2(GRAN[0] + 2 - x, GRAN[2] - 1 - z), arms: i === 0 ? ['up', 'down'] : ['down', 'down'] }); f.scale.multiplyScalar(1.9); });
   rc.flag = pennant(sky, -53.5, 9, -36.5); extra.push((t) => rc.flag.tick(t));     // the hill's pennant (B6 4)
   // the two edge tags: the counter of the one not followed, at the edge of the picture with a pointer towards it
   const host = document.getElementById('plates');
