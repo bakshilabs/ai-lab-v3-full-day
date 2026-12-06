@@ -91,7 +91,7 @@ const LEVEL = {
     if (second) { await press('Move the pads and try again'); await step('send'); await drag('site5', `site${second[0]}`); await drag('site8', `site${second[1]}`);
       for (const s of [first[0], ...second]) await send(`site${s}`); await step('result'); }
     await p.waitForTimeout(1500); await press('Keep these pads'); await step('built'); await p.waitForTimeout(10000); },
-  async 3(p, { f, ox, oy }) { const M = mouseIn(p, ox, oy), press = async (w) => { await pressIn(f)(w); await p.waitForTimeout(250); }, step = (s) => until(f, (q) => window.sky.step === q, s);
+  async 3(p, { f, ox, oy }, short = false) { const M = mouseIn(p, ox, oy), press = async (w) => { await pressIn(f)(w); await p.waitForTimeout(250); }, step = (s) => until(f, (q) => window.sky.step === q, s);
     const spot1 = (i, j) => f.evaluate(([a, b]) => window.sky.cellSpot(a, b), [i, j]);
     // the camera of Sky Rules glides between its steps: a square is pressed only once its place on the screen has stopped moving
     const spot = async (i, j) => { let a = await spot1(i, j); for (let k = 0; k < 60; k++) { await p.waitForTimeout(300); const b = await spot1(i, j); if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.5) return b; a = b; } return a; };
@@ -104,10 +104,12 @@ const LEVEL = {
     await p.waitForTimeout(4000); await save(p, 'sky-rules-start');
     await press('Send one sky taxi with no rules'); await p.waitForTimeout(6000);
     await paint([4, 7]); await waves(); await p.waitForTimeout(1500);
+    // played again after Thirty in the Sky: only the school's square is closed, and these rules are kept
+    if (short) { await press('Keep these rules'); await step('end'); await p.waitForTimeout(4000); return; }
     await press('Change my rules and test again'); await step('build'); await paint([10, 3], [11, 3]); await paint([10, 7], [11, 7]); await paint([7, 6], [7, 7]); await paint([8, 6], [8, 7]); await dragGap(20); await heights(2); await waves(); await p.waitForTimeout(1500);
     await press('Change my rules and test again'); await step('build'); await paint([7, 6], [7, 7]); await paint([8, 6], [8, 7]); await dragGap(5); await waves(); await p.waitForTimeout(1500);
     await press('Keep these rules'); await step('end'); await p.waitForTimeout(6000); },
-  async 4(p, { f, ox, oy }) { const M = mouseIn(p, ox, oy), press = pressIn(f), step = (s) => until(f, (q) => window.sky.step === q, s), spot = (name) => f.evaluate((q) => window.sky.craftSpot(q), name);
+  async 4(p, { f, ox, oy }, short = false) { const M = mouseIn(p, ox, oy), press = pressIn(f), step = (s) => until(f, (q) => window.sky.step === q, s), spot = (name) => f.evaluate((q) => window.sky.craftSpot(q), name);
     const holdWhen = async (test) => { await f.waitForFunction(test, null, { polling: 50, timeout: T }); await f.evaluate(() => { const S = window.sky.S; S.heldAt = null; S.holdAt = S.run.t; }); await until(f, () => window.sky.S.heldAt !== null || window.sky.step !== 'run'); };
     const holdAt = async (sec) => { await f.evaluate((t) => { window.sky.S.heldAt = null; window.sky.S.holdAt = t; }, sec); await until(f, () => window.sky.S.heldAt !== null || window.sky.step !== 'run'); };
     const goOn = () => f.evaluate(() => { window.sky.S.holdAt = null; window.sky.S.heldAt = null; });
@@ -117,6 +119,8 @@ const LEVEL = {
     await p.waitForTimeout(6000); await save(p, 'make-way-start');
     await clickCraft('emergency'); await step('path'); await p.waitForTimeout(2500);
     await press('Send the emergency drone'); await step('run'); await holdAt(17); await clickCraft('crosser4'); await goOn(); await step('result'); await p.waitForTimeout(1500);
+    // played again after Thirty in the Sky: the first path is kept
+    if (short) { await press('Keep this path'); await step('end'); await p.waitForTimeout(2500); return; }
     await press('Try a different path'); await step('path'); await stretch(26); await press('Send the emergency drone'); await step('run'); await holdWhen(warned); await clickCraft('taxi7'); await goOn(); await step('result'); await p.waitForTimeout(1500);
     await press('Try a different path'); await step('path'); await stretch(17); await press('Send the emergency drone'); await step('run'); await holdWhen(warned); await clickCraft('taxi7'); await goOn(); await step('result'); await p.waitForTimeout(1500);
     await press('Keep this path'); await step('end'); await p.waitForTimeout(2500); },
@@ -169,6 +173,9 @@ if (from === 1 && to === 7) {
   // Landing Pads again from the map: the pads go to 1, 3 and 7 and are kept; the map must show the pad moved
   await clickSign(p, 2); await play(p, 2, 2, (q, ctx) => LEVEL[2](q, ctx, [[1, 3, 7]])); await mapShot(p, 'after-landing-pads-again');
   const pads = await p.evaluate(() => JSON.parse(localStorage.getItem('skyroutes.v1')).pads); console.log(`   pads after playing again: ${JSON.stringify(pads)} ${JSON.stringify(pads) === '[1,3,7]' ? '(right)' : '(NOT 1, 3 and 7)'}`); const shownPads = await p.evaluate(() => window.game.padsShown()); console.log(`   pads on the map: ${JSON.stringify(shownPads)} ${JSON.stringify(shownPads) === '[1,3,7]' ? '(the newest choice)' : '(NOT the newest choice)'}`);
+  for (const [i, pos, name, read] of [[3, 4, 'sky-rules', () => [JSON.stringify(window.game.newest()), localStorage.getItem('skyroutes.v1').match(/"rules":\{[^}]*\}[^}]*\}/)?.[0]]], [4, 5, 'make-way', () => [JSON.stringify(window.game.newest()), JSON.parse(localStorage.getItem('skyroutes.v1')).way.path, JSON.parse(localStorage.getItem('skyroutes.v1')).fleet.way]]]) {
+    await clickSign(p, i); await play(p, i, pos, (q, ctx) => LEVEL[i](q, ctx, true)); await mapShot(p, `after-${name}-again`);
+    console.log(`   after ${name} again, newest and record: ${JSON.stringify(await p.evaluate(read))}`); }
   await p.close();
   // a sign that is not open, clicked in a game where only the opening has been played
   const q = await openGame('map=0'); shown = 0; await mapShot(q, 'only-the-opening-played'); // the sign's words stay 3 seconds, and a picture can take longer than that on this machine, so for this picture only a wait of 3 seconds is made a minute
