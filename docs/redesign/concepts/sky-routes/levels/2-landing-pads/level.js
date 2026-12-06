@@ -136,9 +136,9 @@ s.camera = (c) => { tableView(c); moveCam(c); mixCam(c); };
 const CLOSEAT = { 1: { at: [-62, 6, -30], d: 48, up: 0.7, yaw: -0.8 }, 2: { at: [-31, 5, 16], d: 44, up: 0.4 }, 3: { at: [-59, 2, 29], d: 50 }, 4: { at: [48, 9, 18], d: 60, up: 0.42, yaw: 0.1 },
   5: { at: [43, 11, -34], d: 40, up: 0.3, yaw: 2.84 }, 6: { at: [37, 3, -42], d: 48, up: 0.45, yaw: 2.85 }, 7: { at: [41, 5, 15], d: 54 }, 8: { at: [50, 3, 28], d: 52 } };
 // after the review (the director's decision 2): the view is low, down among the people, at a little over half the old height and a narrower angle, so that the people stand about 100 pixels tall
-const LOWAT = { 1: { low: 0.8, d: 1 }, 8: { yaw: -0.45 } };   // the hilltop is ringed by tall trees and a tower, so its view stays higher; Old Town lane is seen from the south-west, past its trees
-function closeView(n) { const o = CLOSEAT[n], lo = LOWAT[n] || {}, up = (o.up || 0.55) * (lo.low || 0.55), yaw = lo.yaw ?? o.yaw ?? 0.12, d = o.d * (lo.d || 0.9); CLOSE.at = [o.at[0], o.at[1] * 0.6, o.at[2]];
-  CLOSE.eye = [o.at[0] + Math.sin(yaw) * Math.cos(up) * d, o.at[1] * 0.6 + Math.sin(up) * d, o.at[2] + Math.cos(yaw) * Math.cos(up) * d]; CLOSE.fov = 30; }
+const LOWAT = { 1: { low: 0.8, d: 1.05, yaw: -1.25, aty: 1 }, 8: { yaw: -0.45 } };   // the hilltop is ringed by tall trees and a tower, so its view stays higher; Old Town lane is seen from the south-west, past its trees
+function closeView(n) { const o = CLOSEAT[n], lo = LOWAT[n] || {}, up = (o.up || 0.55) * (lo.low || 0.55), yaw = lo.yaw ?? o.yaw ?? 0.12, d = o.d * (lo.d || 0.9); const ay = o.at[1] * (lo.aty || 0.6); CLOSE.at = [o.at[0], ay, o.at[2]];
+  CLOSE.eye = [o.at[0] + Math.sin(yaw) * Math.cos(up) * d, ay + Math.sin(up) * d, o.at[2] + Math.cos(yaw) * Math.cos(up) * d]; CLOSE.fov = 30; }
 // small effects that run by themselves for a fixed time and then go: sparks, rings of dust, the wave of light
 const FX = [];
 function fx(dur, made, step) { FX.push({ o: made, t0: now(), dur, step }); step(0, made); }
