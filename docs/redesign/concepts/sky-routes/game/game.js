@@ -5,7 +5,7 @@
 // this page reads it each time the map shows, empties it for a new game, and fills it with the ready-made record of DIRECTION.md section 7 for "?step=" and "?map=".
 // Nothing is sent anywhere. EVERY WORD BELOW IS A PLACEHOLDER, taken from the brief.
 import { $, btn, ui, esc, setPlace, PLACEHOLDER } from '../../level-kit/shell.js';
-import { THREE, newScene, setScene, start, QS, SPEED, cam, view, canvas, glide, tw, ease, plate, project, fit } from '../../level-kit/stage.js';
+import { THREE, newScene, setScene, start, QS, SPEED, cam, view, canvas, glide, tw, ease, plate, project, fit, resize } from '../../level-kit/stage.js';
 import { beep, chime, jingle } from '../../level-kit/sound.js';
 import { buildDistrict, districtLook, applyLook } from '../district/district.js';
 import { drone, taxi, pad, noFly, fleetColour } from '../district/craft.js';
@@ -100,7 +100,7 @@ $('view').insertAdjacentHTML('beforeend', `<div class="corner" id="corner"></div
 const app = document.querySelector('.app');
 
 // ---- the town map ----------------------------------------------------------------------------------------------------------------------------
-const EYE = [0, 150, 118], AT = [-3, 0, QS.has("atz") ? +QS.get("atz") : -3], FOV = 40;   // atz: for checking only
+const EYE = [0, 150, 118], AT = [-3, 0, -3], FOV = 40;
 let map = null, town = null, signs = [], folk = [], layers = {}, lookNow = 9, busy = false, swayOn = true, reasonP = null, reasonT = 0;
 const hot = (hex, k) => new THREE.Color(hex).multiplyScalar(k);
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
@@ -237,13 +237,13 @@ function setTime(t) { lookNow = t; const look = districtLook({ time: t, view: 'h
 
 // No sign may cover another sign, a pad site or a face from this camera: where two would, the post of the later sign is raised (brief). Worked out
 // on the screen at the camera's middle position each time the map shows, because the picture's shape depends on the window
-function unclutter() { const r = canvas.getBoundingClientRect(); if (!r.width) return; const save = [...map.eye]; map.eye = [...EYE]; fit();
+function unclutter() { if (!map || playing >= 0) return; resize(); const r = canvas.getBoundingClientRect(); if (r.width < 100 || r.height < 100) return; const save = [...map.eye]; map.eye = [...EYE]; fit();
   const up = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion), P = (p) => project(p[0], p[1], p[2], r);
   // what a sign must not cover: the pads that stand in the town, the five faces, and the pills and buttons that lie over the top of the picture
   const blockers = [...padsOf(readRecord()).map((n) => ({ c: P(SITES[n - 1].at), r: 13, name: `pad ${n}` })), ...folk.map((f) => ({ c: P(f.head), r: 10, name: f.name }))];
-  const rects = [...document.querySelectorAll('.top .step, .top .trial, #corner .btn')].map((el) => { const q = el.getBoundingClientRect(); return { box: [q.left - 6, q.top - 6, q.right + 6, q.bottom + 6], name: el.textContent.slice(0, 20) }; });
-  const boxAt = (sg, y, dx) => { const x0 = LEVELS[sg.i].sign[0] + dx, z0 = sg.root.position.z, c = P([x0, y, z0]), e = P([x0 + up.x * 8.3, y + up.y * 8.3, z0 + up.z * 8.3]), rad = Math.hypot(e[0] - c[0], e[1] - c[1]), w = LEVELS[sg.i].name.length * 10 + 40;
-    return { c, rad, disc: [c[0] - rad, c[1] - rad, c[0] + rad, c[1] + rad], strip: [c[0] - w / 2, c[1] + rad + 2, c[0] + w / 2, c[1] + rad + 40] }; };
+  const rects = [...document.querySelectorAll('.top .step, .top .trial, #corner .btn, .plate.mark')].filter((el) => el.style.display !== 'none' && el.getBoundingClientRect().width).map((el) => { const q = el.getBoundingClientRect(); return { box: [q.left - 6, q.top - 6, q.right + 6, q.bottom + 6], name: el.textContent.slice(0, 20) }; });
+  const boxAt = (sg, y, dx) => { const x0 = LEVELS[sg.i].sign[0] + dx, z0 = sg.root.position.z, c = P([x0, y, z0]), e = P([x0 + up.x * 8.3, y + up.y * 8.3, z0 + up.z * 8.3]), rad = Math.hypot(e[0] - c[0], e[1] - c[1]), w = Math.max(sg.strip.el.offsetWidth || 0, LEVELS[sg.i].name.length * 10 + 40) + 8, sh = Math.max(sg.strip.el.offsetHeight || 0, 36);
+    return { c, rad, disc: [c[0] - rad, c[1] - rad, c[0] + rad, c[1] + rad], strip: [c[0] - w / 2, c[1] + rad + 2, c[0] + w / 2, c[1] + rad + 4 + sh] }; };
   const meet = (p, q) => !(p[2] < q[0] || p[0] > q[2] || p[3] < q[1] || p[1] > q[3]);
   const hitsCircle = (b, o) => Math.hypot(b.c[0] - o.c[0], b.c[1] - o.c[1]) < b.rad + o.r || meet(b.strip, [o.c[0] - o.r, o.c[1] - o.r, o.c[0] + o.r, o.c[1] + o.r]);
   const hitsSign = (a, b) => Math.hypot(a.c[0] - b.c[0], a.c[1] - b.c[1]) < a.rad + b.rad + 4 || meet(a.strip, b.disc) || meet(b.strip, a.disc) || meet(a.strip, b.strip);
@@ -262,7 +262,10 @@ function unclutter() { const r = canvas.getBoundingClientRect(); if (!r.width) r
   bestAll.forEach((o, k) => { pick[k] = o; });
   const moved = [], why = {}; signs.forEach((sg, k) => { sg.place(pick[k].h, pick[k].dx); const h0 = LEVELS[sg.i].sign[1]; if (pick[k].h !== h0 || pick[k].dx) moved.push([LEVELS[sg.i].name, `height ${h0} to ${pick[k].h}`, `east ${pick[k].dx}`]);
     const f = [...own(sg, pick[k].b), ...signs.filter((o, m) => m !== k && hitsSign(pick[k].b, pick[m].b)).map((o) => LEVELS[o.i].name)]; if (f.length) why[LEVELS[sg.i].name] = f; });
-  window.game.dbg = { at: [...map.at], eye: [...map.eye], aspect: cam.aspect, fov: cam.fov, tower: P([12, 36, -18]), rect: [r.top, r.bottom] }; map.eye = save; fit(); window.game.moved = moved; window.game.why = why; }
+  map.eye = save; fit(); window.game.moved = moved; window.game.why = why; }
+
+// the signs are placed again whenever the picture changes size (the view is only 4 pixels high while a level plays)
+new ResizeObserver(() => { if (map && playing < 0) requestAnimationFrame(unclutter); }).observe(view);
 
 // ---- showing the map, and the arrival of what a level added ----------------------------------------------------------------------------------
 function showMap(before = null, playedBefore = null) {
@@ -280,7 +283,7 @@ function showMap(before = null, playedBefore = null) {
     for (const name of changed) { layers[name].dispose(); layers[name] = MAKERS[name](map, rec); layers[name].show(0); }
     tw(2, (k) => { for (const name of changed) layers[name].show(k); if (t0 !== t1) setTime(t0 + (t1 - t0) * ease(k)); }).then(() => finishArrival(rec));
   }, 800 / SPEED); }
-function finishArrival(rec) { busy = false; for (const L of Object.values(layers)) L.show(1); setTime(timeOf(played)); for (const sg of signs) styleSign(sg, rec.colour); window.game.arriving = false; window.game.mapShown++; }
+function finishArrival(rec) { busy = false; for (const L of Object.values(layers)) L.show(1); setTime(timeOf(played)); for (const sg of signs) styleSign(sg, rec.colour); requestAnimationFrame(() => requestAnimationFrame(unclutter)); window.game.arriving = false; window.game.mapShown++; }
 
 // the two quiet buttons at the top right of the map
 // "AI Lab start page" goes four folders up, as City Streets does; on the AI Lab site that is where the start page is expected (not tried on the site)

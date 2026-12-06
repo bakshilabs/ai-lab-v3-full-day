@@ -59,6 +59,7 @@ const skipJourney = QS.get('journey') === 'off' || QS.get('at') === 'colour' || 
 let took = false;
 const JR = buildJourney({ tell: (what) => { if (what === 'end') setTimeout(() => takeOver('arrive'), 0); /* the engine's own 'next' is not passed on: the level goes on */ } });
 const { api, s, sky, town, theBus, crossers, J } = JR;
+let crossersOff = false;
 counts.firstAction = Math.round(performance.now() / 100) / 10;       // the button "Set off for Sky Routes" is on the page from here
 { const go = api.setOff; let counted = false; const watch = () => { if (!counted && api.going && !skipJourney && !QS.has('at')) { counted = true; counts.moveOn++; step = 'journey'; waited(api.TIMES.end); } if (!took) requestAnimationFrame(watch); }; requestAnimationFrame(watch); }
 // the longest wait is the 12 seconds of the journey: the drones can be clicked from the moment the glide to the roof begins (director's decision 1)
@@ -71,7 +72,8 @@ function takeOver(first) {
   if (took) return; took = true;
   s.still = true; $('label').textContent = PLACEHOLDER;      // the journey's own label gives way to the kit's label of a trial level
   fc = makeCamera(s);                                         // the camera from here on: a base view with a slow drift and a lean (feel.js)
-  s.tick = (t, dt) => { elapsed += dt; town.tick(t); J.world.tick(t); crossers.at(api.TIMES.end + elapsed, t); for (const f of extra) f(t, dt); fc.tick(dt); };
+  // the craft that cross the sky at the end of the journey fly on over the roof, and are taken away when the race begins, because their lines pass over the hill
+  s.tick = (t, dt) => { elapsed += dt; town.tick(t); J.world.tick(t); if (!crossersOff) crossers.at(api.TIMES.end + elapsed, t); for (const f of extra) f(t, dt); fc.tick(dt); };
   for (const p of s.plates) p.hide = true;                  // the signs of the map
   if (theBus.fam) for (const f of theBus.fam) f.visible = false;
   buildRoof(); buildRace();
@@ -196,7 +198,7 @@ function buildRace() {
   // the family on the Hill Top green at the end (independent review, 6 December 2026): they stand in front of the landing place, towards the camera of
   // the arrival on the hill, facing the grandmother and the drone, drawn a little smaller than the grandmother so that they never hide the drone
   rc.family = group(sky, 0, 0, 0); rc.family.visible = false;
-  [[-59.2, -38.8, 0], [-58.5, -37.4, 1], [-58.6, -40.2, 2]].forEach(([x, z, i]) => { const f = fig(rc.family, x, groundAt(x, z) + 0.06, z, { ...FAMILY[i], turn: Math.atan2(GRAN[0] + 2 - x, GRAN[2] - 1 - z), arms: i === 0 ? ['up', 'down'] : ['down', 'down'] }); f.scale.multiplyScalar(1.9); });
+  [[-59.0, -37.9, 0], [-58.6, -36.7, 1], [-58.0, -38.5, 2]].forEach(([x, z, i]) => { const f = fig(rc.family, x, groundAt(x, z) + 0.06, z, { ...FAMILY[i], turn: Math.atan2(GRAN[0] + 2 - x, GRAN[2] - 1 - z), arms: i === 0 ? ['up', 'down'] : ['down', 'down'] }); f.scale.multiplyScalar(1.9); });
   rc.flag = pennant(sky, -53.5, 9, -36.5); extra.push((t) => rc.flag.tick(t));     // the hill's pennant (B6 4)
   // the two edge tags: the counter of the one not followed, at the edge of the picture with a pointer towards it
   const host = document.getElementById('plates');
@@ -204,6 +206,7 @@ function buildRace() {
 }
 
 async function race(direct, colour) {
+  crossersOff = true; for (const o of crossers.list) o.c.group.visible = false;
   step = 'race'; colour = colour || 'orange'; window.sky.ready = false; window.sky.colour = colour;
   ui({ step: WORDS.raceT, say: WORDS.race, tray: [] });
   roof.ready = false;

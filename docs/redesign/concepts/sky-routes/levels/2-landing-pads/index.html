@@ -21,6 +21,8 @@
   .plate.site { font-size: 16px; padding: 4px 9px 5px; }
   /* the fixed sign at the Depot and the four speech signs stand on the floor beside the board, each joined by a thin line to its building or speaker */
   .plate.depot { white-space: normal; width: 300px; line-height: 1.2; font-size: 16px; text-align: center; transform: translate(0, -50%); }
+  /* a drag across the board must not select the words of the signs */
+  .plate, .view { -webkit-user-select: none; user-select: none; }
   .plate.send { font-size: 18px; padding: 7px 14px 8px; }
   /* by the lake the sign hangs below its pad, so that it does not cover the sign of the Lakeside Homes */
   .plate.send.under { transform: translate(-50%, 8px); }

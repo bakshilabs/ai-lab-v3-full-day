@@ -41,3 +41,6 @@
 .bar .note { margin-left: auto; color: #c9d0e0; font-size: 14px; }
 .app.asleep .view { flex: none; width: 4px; height: 4px; }
 .top .step { margin: 0 auto 0 0; }
+
+/* while a level plays, the map's own buttons are put away */
+.app.asleep #corner, .app.asleep #ask { display: none; }

@@ -9,7 +9,7 @@
 // each time it shows, one at the start and one at the end of each level, prints the record after each level and every page error, and prints the four counts
 // of the whole game. It ends with the contact sheet pictures/play/sheet.jpg.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
-const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
+const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.json': 'application/json' };
 const args = process.argv.slice(2), opt = (name, d) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : d; };
 const PORT = +opt('--port', 8860), size = opt('--size', '1280x720'), [W, H] = size.split('x').map(Number), from = +opt('--from', 1), to = +opt('--to', 7), journey = args.includes('--journey');
@@ -92,7 +92,9 @@ const LEVEL = {
       for (const s of [first[0], ...second]) await send(`site${s}`); await step('result'); }
     await p.waitForTimeout(1500); await press('Keep these pads'); await step('built'); await p.waitForTimeout(10000); },
   async 3(p, { f, ox, oy }) { const M = mouseIn(p, ox, oy), press = async (w) => { await pressIn(f)(w); await p.waitForTimeout(250); }, step = (s) => until(f, (q) => window.sky.step === q, s);
-    const spot = (i, j) => f.evaluate(([a, b]) => window.sky.cellSpot(a, b), [i, j]);
+    const spot1 = (i, j) => f.evaluate(([a, b]) => window.sky.cellSpot(a, b), [i, j]);
+    // the camera of Sky Rules glides between its steps: a square is pressed only once its place on the screen has stopped moving
+    const spot = async (i, j) => { let a = await spot1(i, j); for (let k = 0; k < 60; k++) { await p.waitForTimeout(300); const b = await spot1(i, j); if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.5) return b; a = b; } return a; };
     const paint = async (...cells) => { const pts = []; for (const [i, j] of cells) pts.push(await spot(i, j)); await M.move(pts[0][0], pts[0][1]); await M.down(); for (const [x, y] of pts.slice(1)) await M.move(x, y, { steps: 8 }); await M.up(); await p.waitForTimeout(350); };
     const dragGap = async (g) => { const sl = await f.locator('.slider').boundingBox(), k = await f.locator('.slider .knob').boundingBox(), at = { 1: 0.166, 5: 0.5, 20: 0.834 }[g];
       await p.mouse.move(k.x + k.width / 2, k.y + k.height / 2); await p.mouse.down(); await p.mouse.move(sl.x + sl.width * at, sl.y + sl.height / 2, { steps: 12 }); await p.mouse.up(); await p.waitForTimeout(300); };

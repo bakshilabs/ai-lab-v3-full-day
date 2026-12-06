@@ -61,7 +61,8 @@
   .zones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .zones .cb { display: flex; align-items: center; gap: 8px; text-align: left; }
   .desk .zones .cb.on { padding: 4px 8px; } .desk .zones .cb.on::after { display: none; }   /* the red switch already shows that a zone is on */
-  @media (max-width: 1100px) { .pair { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 1100px) { .pair { grid-template-columns: minmax(0, 1fr); } .zones .cb { flex-direction: column; justify-content: center; gap: 4px; text-align: center; } }
+  @media (max-height: 700px) { .desk .cb { min-height: 46px; } .board .col { gap: 6px; } .desk .hd { margin-bottom: 3px; } .desk .rc { padding: 4px 8px 6px; } }
   .zrow { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
   .zrow span.why { flex: 1 1 auto; font: 600 15px/1.2 var(--ui-body); color: #fff; } .zrow span.why b { color: var(--lamp); }
   .board .zrow .btn { flex: none; min-height: 56px; padding: 4px 16px; font-size: 17px; color: var(--ui-ink); }

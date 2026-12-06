@@ -118,6 +118,7 @@
   body.result .say p, body.result .rrow p { display: inline; } body.result .say p + p::before, body.result .rrow p + p::before { content: ' '; }   /* fewer lines: the sentences run on (review, 6 Dec 2026) */
   body.result .btns { align-self: stretch; justify-content: center; } body.result .btns .btn { min-height: 54px; white-space: normal; line-height: 1.15; }
   body.result .say { padding: 4px 12px 5px; font-size: 16px; }
+  .say:empty { visibility: hidden; }   /* no empty bubble between Florence's sentences */
   body.result .resgrid { grid-template-columns: minmax(0, 1fr) 250px; gap: 8px; }
   body.result .rows { gap: 2px; padding: 3px 10px; }
   body.result .rrow { font: 700 17px/1.18 var(--ui-body); grid-template-columns: 118px minmax(0, 1fr) 34px; gap: 8px; }

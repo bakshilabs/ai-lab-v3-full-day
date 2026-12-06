@@ -15,7 +15,7 @@ This level is the opening of Sky Routes. It starts on the world map, where the f
 
 ## The director's decisions of 5 December 2026, as carried out
 
-1. **The longest wait.** The drones can be clicked as soon as the glide to the roof begins, so the longest wait is the 12 seconds of the journey. In the race, the van's ride is 8.5 seconds and the camera stays 1 second on an arrival before it glides back in 1.4 seconds, so no wait in the race passes 12 seconds.
+1. **The longest wait.** The drones can be clicked as soon as the glide to the roof begins, so the longest wait is the 12 seconds of the journey. In the race, the van's ride is 5.5 seconds (it plays at double speed since the independent review) and the camera stays 1 second on an arrival before it glides back in 1.4 seconds, so no wait in the race passes 12 seconds.
 2. **The roof view.** The four drones are in the lower half of the picture and the Sky Tower, the circling fleet and the ribbon in the upper half (`pictures/feel/03-roof-arrived.jpg`). The circle was lowered to height 16 and drawn smaller, the circling drones are drawn larger and leave a short trail, and the ribbon is thick and stays lit long enough to be pictured (`pictures/feel/06-ribbon-round-the-tower.jpg`). The four drones on the roof are smaller than in the brief's view, because no view from the roof shows both at a good size (see `QUESTIONS.md`, section 9).
 3. **The race cameras.** The race opens on a wide view reached in a 2 second glide (`pictures/feel/08-race-wide-view-both-ways.jpg`). The camera rides 10 behind and 5 above the drone (`pictures/feel/10-following-the-drone-over-the-town.jpg`) and behind the van at street height (`pictures/feel/16-following-the-van-the-drone-tag-at-the-edge.jpg`). Whichever is sent second is followed second, and the other's counter is then a tag at the edge of the picture with a pointer towards it (`pictures/play-van-first/`). Both orders are played by the script. The counters end at 14 and 2.
 4. **The sparks** open in front of the thing pressed and are drawn over everything else, large enough to see at 1280 by 720 (`pictures/feel/05-press-swell-and-sparks.jpg`, `pictures/feel/09-send-drone-swell-and-sparks.jpg`).
@@ -26,15 +26,36 @@ The shared town's `traffic` option has landed, and this level keeps it on, so bu
 
 ## The four counts
 
-COUNTS
+These are the four counts of the last runs, on 6 December 2026. The script prints them at the end of each run, in seconds at normal speed.
+
+- **Presses to move on:** 2 in every run (the press that sets off from the map and the press of "This is our colour").
+- **Real decisions:** 4 in every run (the two colours tried on the roof, then sending the drone and sending the van, in the order the child chooses).
+- **Longest wait:** 12 seconds in every run at 1280 by 720, 1024 by 768 and 1280 by 680, with the drone first and with the van first. It is the journey, which the brief sets at 12 seconds; no wait in the race is longer.
+- **Seconds to the first action after arriving:** between 1.9 and 3.7 seconds in the runs, because the drones can be clicked as soon as the glide to the roof begins. The number changes from run to run with the speed of the software drawing.
 
 ## What was checked and what was not
 
-CHECKED
+I checked these things in pictures and in the script's output.
+
+- Every run (the sample path, the van first, the repeat, 1024 by 768, 1280 by 680 and the look and feel) ended with no page errors, and the script found every word whole and at least 14 pixels high, including the new time board.
+- I looked at every contact sheet, and at full size at the depot roof, the 11-second picture of the journey and the last picture of the hill.
+- The repeat run opens again at double speed and keeps the second colour (pink) in the record.
+
+I did not check these things.
+
+- I heard no sound; everything about sound comes from reading the code.
+- I did not play the level with a real mouse; the script moves the pointer and clicks on the places the level reports.
+- The pictures are still frames, so smoothness of movement on a classroom computer has not been seen; the software drawing here is slow.
+- I did not check sizes other than the three in the rules.
 
 ## What is still weak
 
-WEAK
+- **The van ends half inside one of the Hill Homes.** The brief's road for the van ends there, and I may not change the road (`QUESTIONS.md`, section 9). It shows in the last picture of every run, to the left of the family.
+- **The roof view is a compromise.** The four drones are smaller than in the brief's view, because no camera on the roof shows both the drones and the tower with its fleet at a good size.
+- **The family on the roof and on the hill are drawn larger than their true size** (1.4 and 1.9 times), so that they reach the size the review asks for. A careful eye could notice that they are larger than the crew member beside them on the roof.
+- **A circling drone of the fleet sometimes passes close to the camera of the hill** at the end and is cut by the right edge of the picture. It is not in the pictures of the script's runs, but it appeared in two of my test pictures.
+- **In the wide view of the race at 1024 by 768**, the grandmother's sign and the drone's counter touch when the drone has landed and the camera is back on the wide view.
+- **The craft at the end of the journey are small** against the tall towers, about 25 pixels across. They read as a busy sky, but no single drone is striking.
 
 ## Decisions the brief did not cover
 
@@ -46,7 +67,8 @@ Each of these is written out, with the reason, in `QUESTIONS.md`.
 - The engine is a copy with only its four times changed.
 - Where the family, the drones' names, the counters and the grandmother's sign stand. In the view of the hill at the end, her sign moves to her other side so that it does not cover the landed drone.
 - The counters say "1 minute"; "Play again" is plain, reloads from the map at double speed; the kit's placeholder label follows the journey's label; the family wear no yellow.
-- The roof view, the race cameras, the van's ride of 8.5 seconds, the edge tags, the sparks and the cloud (section 9).
+- The repairs asked for by the independent review: the closer map, the craft at the end of the journey, the family on the roof and on the hill, the time board, the van at double speed, the wider bubble and the corner label (section 10).
+- The roof view, the race cameras, the van's ride (now 5.5 seconds), the edge tags, the sparks and the cloud (section 9).
 
 ## Sound
 

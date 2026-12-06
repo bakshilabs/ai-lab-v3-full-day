@@ -51,15 +51,15 @@ The second check (`--vary`) starts from the kept rules and changes one rule at a
 
 Each line has a picture in `pictures/feel/` (sheet: `pictures/feel/sheet.jpg`). The pictures are taken at three tenths of normal speed, and the short effects are frozen for a moment while each picture is taken; the freeze exists only for the play script.
 
-- [x] **A camera move caught half-way, and no change of step is a cut.** `06-camera-move-into-the-test.jpg`, `13-camera-move-back-to-the-cards.jpg` and `15-camera-move-into-the-test.jpg` show the glide between the painting view and the close view.
+- [x] **A camera move caught half-way, and no change of step is a cut.** `06-camera-move-into-the-test.jpg`, `14-camera-move-back-to-the-cards.jpg` and `16-camera-move-into-the-test.jpg` show the glide between the painting view and the close view.
 - [x] **A press on a thing in the town shows the swell and the ring of sparks.** `03-press-sparks-and-glass-rising.jpg`.
 - [ ] **A drag with tilt, shadow and glowing places, a drop with a dust ring, and a wrong drop springing back.** This level has nothing that is dragged and dropped into the town; the only drag is the gap slider's knob in the band. The glowing places of a drag are the yellow outline of the square under the pointer.
 - [x] **A close call with the white ring and the camera's lean.** `07-moment-close.jpg`.
-- [x] **A good result with the wave of light across the town.** `17-light-wave-from-the-sky-tower.jpg`.
-- [x] **Result rows with the first row whole and the next arriving.** `11-result-rows-arriving.jpg`, then `12-result-rows-all-in.jpg`.
-- [ ] **A landing with its dust ring and the pad's lights running.** The dust ring is in `09-moment-landing.jpg` and `16-moment-landing.jpg`. The pad's lights do not run, because the shared town gives pads no lights to drive, and I may not change it.
+- [x] **A good result with the wave of light across the town.** `19-light-wave-from-the-sky-tower.jpg` (the wave is now white and pale blue).
+- [x] **Result rows with the first row whole and the next arriving.** `12-result-rows-arriving.jpg`, then `13-result-rows-all-in.jpg`.
+- [ ] **A landing with its dust ring and the pad's lights running.** The dust ring is in `10-moment-landing.jpg` and `17-moment-landing.jpg`. The pad's lights do not run, because the shared town gives pads no lights to drive, and I may not change it.
 - [x] **The first picture fades in from sky blue, and no picture is white or blank.** `01-fade-in-held-at-sky-blue.jpg` and `02-fade-in-half-way.jpg`; the page behind everything is sky blue.
-- [x] **Each moment of wonder is caught in one picture.** The glass of the heights shimmering: `05-heights-shimmer.jpg`. Each flight's ribbon of light: `08-moment-dance.jpg` and `16-moment-landing.jpg`. The head-on half-turn, like a dance step: `08-moment-dance.jpg`. The eight ribbons hanging over the town at the end: `18-end-ribbons-hanging.jpg`. The painted glass rising with a line of light: `03-press-sparks-and-glass-rising.jpg` and `04-glass-risen.jpg`. A place disturbed, with the red tint round the edge: `10-moment-area.jpg`.
+- [x] **Each moment of wonder is caught in one picture.** The glass of the heights shimmering: `05-heights-shimmer.jpg`. Each flight's ribbon of light: `08-moment-dance.jpg` and `17-moment-landing.jpg`. The head-on half-turn, like a dance step: `08-moment-dance.jpg`. The eight ribbons hanging over the town at the end: `20-end-ribbons-hanging.jpg`. The painted glass rising with a line of light: `03-press-sparks-and-glass-rising.jpg` and `04-glass-risen.jpg`. A place disturbed, with the red tint round the edge: `11-moment-area.jpg`. Added after the review: the low view of the ranger when a flight first crosses the lake, `09-moment-cut.jpg`, and a painted cell pulsing as a flight is turned away beside it, `18-moment-turned.jpg`.
 - [x] **The four counts are the same as before, within the limits.** Yes; see above.
 - [x] **The notes say which sounds were heard by a person.** None were; see "Sounds".
 
@@ -73,11 +73,12 @@ No sound in this level was heard by a person. The sounds are the kit's and the d
 
 - The heron picture sign is under the step title in the painting view (`QUESTIONS.md`, item 2a).
 - With a gap of 20 and one height, the first wave takes 13.5 to 14 seconds (`QUESTIONS.md`, item 11b).
-- The craft are drawn at the brief's size of 2.5. In the close view they are clear but small, and I did not make them larger because the gap of "1 drone long" is tied to their length (`QUESTIONS.md`, item 11a).
-- At the result of the first test, several pins gather round the school and the lake. Each is a real event and each can be clicked, but together they look busy.
-- In the second test, the "Waiting" signs of flights held on the same roof stand in a column, one above the other.
-- The red glass of the school is tall and stands in the middle of the picture in the close view, so it hides part of the town behind it. That is the brief's height for the glass.
-- The light wave of a good result is a warm orange in the fleet's colour, close to the yellow kept for things to click.
+- The landings at the Lakeside stop (behind the Sky Tower) and at the West stop (below the picture in the close view) cannot be seen, so their dust rings are lost. The camera is the director's and stays as it is.
+- In the second test, the "Waiting" signs of flights held on the same roof stand in a column, one above the other, and the number signs of craft parked side by side touch each other.
+- In the low view of the lake, a sky taxi on its way to the Lakeside stop can pass very close to the camera and cover part of the right side of the picture for a moment (`feel/09-moment-cut.jpg`).
+- In the low view of the school, a tree covers the right quarter of the picture.
+- The town's light is still a little hazy compared with `district/pictures/high-12.jpg`. The shared town's builder is changing the day light and the glass; this level has not yet been run against that round, because its README did not yet record it.
+- At 1024 by 768 the band is 282 pixels high while painting and 274 pixels at the result, a little over a third of the window. At 1280 by 720 both are within a third (237 and 238 pixels).
 - No sound has been heard by a person.
 
 ## What I did not check
@@ -100,4 +101,24 @@ I looked at `pictures/play/sheet.jpg` and `pictures/feel/sheet.jpg` as a child o
 
 What stands in the way, and the repairs for round 2: the close-call ring is made larger (it opens to 14 units instead of 9) and faces the camera so that the red glass never hides it, and the Part B pictures are taken later in each moment (1.1 seconds into a close call, 0.8 seconds into a landing and 0.7 seconds into a flight over an area), so that each effect is caught at a size a child would see and Florence's sentence has faded in.
 
-PROUD
+## The proud test, round 2
+
+The repairs of round 1 were made: the close-call ring is larger and faces the camera (`feel/07-moment-close.jpg`), and Florence's sentence is whole in each frozen picture (`feel/11-moment-area.jpg`). Then the director's three points arrived, so I answered again only after them.
+
+1. **Is the level long enough?** Yes, as in round 1 (`play/sheet.jpg`, twenty steps).
+2. **Does it need more activities or scenes?** No.
+3. **Am I proud of it?** Not yet. The haze greyed the colours, the glass was thick and pink, the band had many lines and small buttons, and the craft were small.
+4. **Am I impressed by the experience?** Not yet, for the same reasons.
+
+## The proud test, round 3 (the director's three points)
+
+Round 3 cut the haze to a quarter on this level's camera, made the glass clear with crisp red edges, put the three rules on one control desk with large picture buttons and a lamp on the chosen setting, made "Send the first 3 flights" the largest button, made the result rows larger with their pictures first, and drew the craft 1.6 times larger. Then the independent review arrived and asked for more of the same, so the answers are given after round 4.
+
+## The proud test, round 4 (the review and the director after the review)
+
+What changed: the glass is two thirds as high and half as dense with a bright top rim; the pins are pushed at least 50 pixels apart and show one pin's words at a time; the place signs are hidden while the result's pins are on show; the craft are the shared town's large craft with a light in the fleet's colour and a short glowing trail; the camera glides for two seconds to the teacher or the ranger when a flight first crosses the school or the lake; the band has two rows; and the wave of light of a good result is white and pale blue. The words and the steps are the same, and the four counts are in their limits.
+
+1. **Is the level long enough?** Yes. The play sheet (`pictures/play/sheet.jpg`) still shows twenty steps, and the two low views add two short scenes among the people (`feel/09-moment-cut.jpg`, `check/r4-low-school.jpg`).
+2. **Does it need more activities or scenes?** No. Adding one would be a design decision, and the level already gives the child three rules to try and as many tests as they like.
+3. **Am I proud of it?** Yes, with the limits listed under "What is still weak". I am proud of the painting view, where the desk reads as one clear set of controls and the town fills the picture (`check/r4-build.jpg`); of the low view of the teacher before the school with its bell (`check/r4-low-school.jpg`); of the clear red glass over the real town at the result (`feel/19-light-wave-from-the-sky-tower.jpg`); and of the result card, which is one line of Florence's words over three rows that can be read at a glance (`play/07-result-first-test.jpg`).
+4. **Am I impressed by the experience?** Yes. A child paints glass on a living town, watches large lit craft draw ribbons across it, is taken down among the people when a flight disturbs them, and then sees on one compact card what their rules did (`feel/sheet.jpg`). It is not yet as rich as it could be, for the reasons under "What is still weak", above all the haze and the landings that happen out of sight; those wait on the shared town and the director's camera.

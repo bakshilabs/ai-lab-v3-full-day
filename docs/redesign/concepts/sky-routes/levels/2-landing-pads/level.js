@@ -380,14 +380,18 @@ async function walk(g, to, yEnd, sec) {
 }
 function clockTo(min) { S.clockMin = min; const h = 12 + Math.floor(min / 60), m = min % 60; town.setClock(h, m); }
 function clickSend(P) { if (S.step !== 'send' || !P.site || P.sent || S.locked || S.sending) return; send(P); }
+/* for checking only: a picture takes 4 to 8 seconds on the test machine, longer than the low view, so the play script can hold the low view with
+   window.sky.holdClose(true) before the press and let it go with holdClose(false); the time it was held is not counted in the longest wait */
+let CLOSEHOLD = false; const untilFree = async (P) => { while (CLOSEHOLD && P.holdMe) await new Promise((r) => setTimeout(r, 100)); };
 async function send(P) {
   const me = stage.run, f = F(), st = sites[P.site], [x, y, z] = [st.x, st.y, st.z], top = y + 0.75, n = P.site;
-  clearPreview(P); P.sent = true; P.busy = true; beep(700, 0.08); pressFx(P); let hm = null; try { hm = SKY.hum('drone'); hm.near(0.35); } catch (e) { /* no sound */ } const m0 = S.clockMin; tw(5 * f, (k) => clockTo(m0 + Math.round(20 * k)));
+  clearPreview(P); P.sent = true; P.busy = true; P.holdMe = CLOSEHOLD;   /* only a pad sent while the hold is on is held */
+   beep(700, 0.08); pressFx(P); let hm = null; try { hm = SKY.hum('drone'); hm.near(0.35); } catch (e) { /* no sound */ } const m0 = S.clockMin; tw(5 * f, (k) => clockTo(m0 + Math.round(20 * k)));
   const last = S.pads.every((Q) => Q.sent); if (last) { S.locked = true; S.sentAt = performance.now(); }
   // the low view (the director's decision 2 after the review): it glides in from 0.4 to 1 second, holds about 2 seconds while the first drones land
   // and the people there react, and glides back to the table from 3 to 3.6 seconds; at double speed every time is halved
   S.sending = P; closeView(n); wait(0.4 * f).then(() => { if (me === stage.run && S.sending === P) return tw(0.6 * f, (k) => { if (S.sending === P) CLOSE.k = Math.max(CLOSE.k, k); }); });
-  wait(3 * f).then(() => { if (me === stage.run && S.sending === P) return tw(0.6 * f, (k) => { if (S.sending === P) CLOSE.k = Math.min(CLOSE.k, 1 - k); }); });
+  wait(3 * f).then(async () => { await untilFree(P); if (me === stage.run && S.sending === P) return tw(0.6 * f, (k) => { if (S.sending === P) CLOSE.k = Math.min(CLOSE.k, 1 - k); }); });
   rings();
   // the four drones
   const L = POINTS.launch;
@@ -404,6 +408,7 @@ async function send(P) {
   for (const id of Object.keys(Mo.SITES[n].serves)) { const g = groups[id], dir = Math.atan2(g.x - x, g.z - z), edge = [x + Math.sin(dir) * (PADR - 0.5), y, z + Math.cos(dir) * (PADR - 0.5)];
     wait(0.4 * f).then(() => { if (me === stage.run) walk(g, edge, top, 4.4 * f); }); }
   await wait(5 * f); try { hm && hm.stop(); } catch (e) { /* fine */ } if (me !== stage.run) return;
+  { const t0 = performance.now(); await untilFree(P); if (S.locked) S.sentAt += performance.now() - t0; } if (me !== stage.run) return;
   CLOSE.k = 0; S.sending = null; if (speech[n]) bubble(n, false);
   P.busy = false; says([Mo.sentWords(n)]);
   if (S.pads.every((Q) => Q.sent && !Q.busy)) finish(me);
@@ -551,7 +556,7 @@ function built(list) {
     tb.board.position.y = -45 * part(0.12, 0.6) ** 2;
     const fo = 1 - part(0.1, 0.5); for (const fl of tb.floors) { fl.material.opacity = fo; fl.visible = fo > 0.01; }
     for (const m of tb.outer) { const r = part(0.3, 0.85); m.visible = r > 0; m.position.y = m.userData.y0 - 14 * (1 - ease(r)); }
-    for (const c of tb.clouds) c.visible = e > 0.55; tb.room.warm.intensity = 1.1 * fo; folk.forEach((q, i) => { q.group.position.y = ROOMFOLK[i][1][1] - 110 * (1 - fo); q.group.visible = fo > 0.02; }); };   /* the people sink away with the room */
+    for (const c of tb.clouds) c.visible = e > 0.55; tb.room.warm.intensity = 1.1 * fo; const fp = part(0.01, 0.2); folk.forEach((q, i) => { q.group.position.y = ROOMFOLK[i][1][1] - 110 * fp; q.group.visible = fo > 0.02; }); };   /* the people sink away with the room */
   tw(3.2, (k0) => { if (held == null) frame(k0); });
   (async () => { await wait(2.2); if (me !== stage.run) return;
     const land = P0[1] + 0.3 + 0.85; await flyTo(d, [[P0[0] - 6, P0[1] + 10, P0[2] - 6], [P0[0], P0[1] + 4, P0[2]], [P0[0], land, P0[2]]], 14); if (me !== stage.run) return;
@@ -576,8 +581,12 @@ function keepIn() { const vw = view.clientWidth, vh = view.clientHeight;
     { const q = hit(el.getBoundingClientRect()); if (q) { const r1 = el.getBoundingClientRect(), d2 = q.right + 8 - r1.left; if (r1.right + d2 < v.right - 8) el.style.marginLeft = `${Math.round(dx + d2)}px`; } }
     const r2 = el.getBoundingClientRect(), talk = Object.values(speech).some((sp) => { if (sp.hide) return false; const q = sp.el.getBoundingClientRect(); return q.width && r2.left < q.right && r2.right > q.left && r2.top < q.bottom && r2.bottom > q.top; });
     el.style.visibility = r2.bottom > v.bottom - 4 || r2.top < v.top || hit(r2) || talk ? 'hidden' : ''; } for (const el of floorSigns()) { if (el.style.display === 'none') continue; const left = parseFloat(el.style.left) || 0, w = el.offsetWidth, toLeft = el.classList.contains('to-left'), mid = el.classList.contains('up');
-  const a = mid ? left - w / 2 : toLeft ? left - w : left, shift = Math.min(0, vw - 10 - (a + w)) + Math.max(0, 10 - a); el.style.marginLeft = `${Math.round(shift)}px`; } }
-s.tick = (t) => { S.tt = t; leanTick(now()); speechTick(); depotSign.hide = CLOSE.k > 0.2; depotLine.visible = !depotSign.hide; keepIn(); runFx(); padsTick(now()); town.tick(t); for (const g of Object.values(groups)) for (const f of g.figs) f.tick(t); for (const f of roomPeople) f.tick(t); for (const d of flying) d.tick(t); rings(t); limitSigns(); };
+  const a = mid ? left - w / 2 : toLeft ? left - w : left, shift = Math.min(0, vw - 10 - (a + w)) + Math.max(0, 10 - a); el.style.marginLeft = `${Math.round(shift)}px`; }
+  /* two 'Send parcels here' signs that would overlap: the lower one steps sideways, away from the other, so that it never comes down over its own pad */
+  const ss = S.pads.map((P) => P.sendSign).filter((q) => !q.hide); for (const q of ss) q.el.style.translate = '';   /* the kit's nod animates margin-top, so the step uses translate */
+  ss.sort((a, b) => a.el.getBoundingClientRect().top - b.el.getBoundingClientRect().top).forEach((q, i, all) => { for (const o of all.slice(0, i)) { const A = o.el.getBoundingClientRect(), B = q.el.getBoundingClientRect();
+    if (A.left < B.right && A.right > B.left && A.top < B.bottom && A.bottom > B.top) { const dx = B.left + B.width / 2 >= A.left + A.width / 2 ? A.right - B.left + 6 : -(B.right - A.left + 6); q.el.style.translate = `${Math.round((parseFloat(q.el.style.translate) || 0) + dx)}px 0`; } } }); }
+s.tick = (t) => { S.tt = t; if (S.step !== 'result') flagG.visible = false; leanTick(now()); speechTick(); depotSign.hide = CLOSE.k > 0.2; depotLine.visible = !depotSign.hide; keepIn(); runFx(); padsTick(now()); town.tick(t); for (const g of Object.values(groups)) for (const f of g.figs) f.tick(t); for (const f of roomPeople) f.tick(t); for (const d of flying) d.tick(t); rings(t); limitSigns(); };
 // after the review: at most four signs on show at once. Speech comes first, then 'Send parcels here', then the name of the ring under a held pad,
 // then the walk signs (one that has just changed or is under the pointer before the others), and the Depot sign last
 function limitSigns() { let room = 4; const keep = (el, on) => { const ok = on && room > 0; if (ok) room--; el.style.visibility = ok ? '' : 'hidden'; };
@@ -596,6 +605,7 @@ window.sky.spotAt = (x, y, z) => spotOf(x, y, z);
 // for checking: whether the camera is back in the table view, and how tall the neighbours' figures stand in the picture, in pixels
 window.sky.camStill = () => CLOSE.k < 0.01 && LEANP.k < 0.01 && !S.sending;
 window.sky.sentSites = () => S.pads.filter((P) => P.sent).map((P) => P.site);
+window.sky.holdClose = (on) => { CLOSEHOLD = !!on; };
 window.sky.state = () => ({ step: S.step, sel: S.sel ? S.sel.site : null, held: !!S.held, sending: !!S.sending, locked: !!S.locked, busy: S.pads.map((P) => P.busy), close: CLOSE.k, lean: LEANP.k });
 window.sky.figPx = () => Object.fromEntries(Object.values(groups).map((g) => { const b = new THREE.Box3().setFromObject(g.figs[0].group), c = b.getCenter(new THREE.Vector3()); return [g.h.id, Math.round(Math.abs(spotOf(c.x, b.min.y, c.z)[1] - spotOf(c.x, b.max.y, c.z)[1]))]; }));
 window.sky.where = () => ({ fov: Math.round(cam.fov * 10) / 10, groups: Object.fromEntries(Object.values(groups).map((g) => [g.h.id, spotOf(g.x, g.y, g.z)])), sites: sites.filter(Boolean).map((st) => [st.n, ...spotOf(st.x, st.y, st.z)]) });

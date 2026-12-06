@@ -477,7 +477,7 @@ function stepCut(budget) { const c = S.cut; if (!c || !c.gen || c.eye) return; c
 function cutView(eye) { const c = S.cut; if (!c || !S.running || c.run !== S.run) return null; const r = 0.4, u0 = c.u - 0.5, k = win(S.u, u0, u0 + 2 - r, r); if (k <= 0) return null;
   if (!c.eye) stepCut(1e9);
   return [k, c.eye, c.at]; }
-function camera(t) { if (S.step === 'end') return; stepCut(6); const idle = !S.running && !S.boardOpen; FEEL.idle += ((idle ? 1 : 0) - FEEL.idle) * 0.05;
+function camera(t) { if (S.step === 'end') return; stepCut(8); const idle = !S.running && !S.boardOpen; FEEL.idle += ((idle ? 1 : 0) - FEEL.idle) * 0.05;
   const th = theta + FEEL.idle * (0.5 * Math.PI / 180) * Math.sin(t * Math.PI * 2 / 18);   // B1.2: half a degree over 9 seconds and back
   const q = rigK(), R0 = CAM_R + (78 - CAM_R) * q, H0 = CAM_H + (34 - CAM_H) * q, ahead = 14 - 8 * q;
   let eye = [CEN[0] + R0 * Math.sin(th), H0, CEN[2] + R0 * Math.cos(th)], at = [CEN[0] - ahead * Math.sin(th), CEN[1] + 4 * q, CEN[2] - ahead * Math.cos(th)]; const k = 0.06 * leanK();

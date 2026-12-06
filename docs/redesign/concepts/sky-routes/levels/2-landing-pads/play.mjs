@@ -51,24 +51,24 @@ else {
   await shot('opening', 4000);
   if (sitesArg) {   // the second check: other sites, one sending, and the rows printed
     const [a, b, c] = sitesArg.split('').map((d) => `site${d}`); await drag('tray0', a); await drag('tray1', b); await drag('tray2', c); console.log('   signs:', await signs()); await shot('placed', 800);
-    for (const q of [a, b, c]) { await send(q); await shot(`close-${q}`, 1300); } await shot('sending', 1500); await step('result'); await shot('result', 1500); await rows(`result for sites ${sitesArg}`);
+    for (const q of [a, b, c]) { await p.evaluate(() => window.sky.holdClose(true)); await send(q); await shot(`close-${q}-held`, 1300); await p.evaluate(() => window.sky.holdClose(false)); } await shot('sending', 1500); await step('result'); await shot('result', 1500); await rows(`result for sites ${sitesArg}`);
   } else {
     // a press on a pad, caught at once: the swell and the ring of sparks; then the same press becomes the first drag
     { const [x0, y0] = await spot('tray0'), [x1, y1] = await spot('site1'); await p.mouse.move(x0, y0); await p.mouse.down(); await save(p, out, `${String(++n).padStart(2, '0')}-press-swell-sparks`, true);
       await p.mouse.move(x0 + 4, y0 - 4, { steps: 2 }); await p.mouse.move(x1, y1, { steps: 12 }); for (let i = 0; i < 3; i++) { await p.waitForTimeout(220 / Math.min(1, speed)); const [x2, y2] = await spot('site1'); await p.mouse.move(x2, y2, { steps: 4 }); } await p.mouse.up(); }
     await shot('first-pad-lean-walk-draws', 900); console.log('   signs:', await signs()); await drag('tray1', 'site5', 'second-pad-held'); await drag('tray2', 'site8'); console.log('   signs:', await signs()); await shot('three-placed', 800);
-    await send('site1'); await shot('close-push-in-half-way', 400); await shot('close-landing-dust-lights', 1050); await shot('sent-hill-top-back', 2600);
-    await send('site5'); await shot('close-herons-fly-up', 2300); await shot('sent-lake-jetty-back', 3000); await send('site8'); await shot('close-old-town-ears', 2200); await shot('sent-old-town-lane', 6500);
+    await p.evaluate(() => window.sky.holdClose(true)); await send('site1'); await shot('close-landing-dust-lights-held', 1050); await p.evaluate(() => window.sky.holdClose(false));; await shot('sent-hill-top-back', 2600);
+    await p.evaluate(() => window.sky.holdClose(true)); await send('site5'); await shot('close-herons-fly-up-held', 2300); await p.evaluate(() => window.sky.holdClose(false));; await shot('sent-lake-jetty-back', 3000); await p.evaluate(() => window.sky.holdClose(true)); await send('site8'); await shot('close-old-town-ears-held', 2200); await p.evaluate(() => window.sky.holdClose(false));; await shot('sent-old-town-lane', 6500);
     await step('result'); await save(p, out, `${String(++n).padStart(2, '0')}-rows-arriving`, true); await shot('result-first-try', 1500); await rows('first try');
     await press('Move the pads and try again'); await step('send');
     // a wrong drop: the pad let go where it does not fit springs back
     { const [x0, y0] = await spot('site8'), [x1, y1] = await p.evaluate(() => window.sky.spotAt(-6, 0, 40)); await p.mouse.move(x0, y0); await p.mouse.down(); await p.mouse.move(x0 + 4, y0 - 4, { steps: 2 }); await p.mouse.move(x1, y1, { steps: 10 }); await p.mouse.up(); await save(p, out, `${String(++n).padStart(2, '0')}-wrong-drop-springs-back`, true); await p.waitForTimeout(600); }
     await drag('site5', 'site6'); await drag('site8', 'site3'); console.log('   signs:', await signs()); await shot('pads-moved', 800);
-    const t0 = Date.now(); await send('site1'); await send('site6'); await shot('close-lakeside-again', 1100); await send('site3'); await shot('sent-all-three-again', 1000);
+    const t0 = Date.now(); await send('site1'); await p.evaluate(() => window.sky.holdClose(true)); await send('site6'); await shot('close-lakeside-again-held', 1100); await p.evaluate(() => window.sky.holdClose(false));; await send('site3'); await shot('sent-all-three-again', 1000);
     await step('result'); console.log('   the second sending took', Date.now() - t0, 'ms on this machine, with one stop for a picture'); await save(p, out, `${String(++n).padStart(2, '0')}-good-wave`, true); await shot('result-second-try', 1500); await rows('second try');
     if (again) {
       await press('Move the pads and try again'); await step('send'); await drag('site6', 'site7'); await shot('again-market-hall', 800);
-      await send('site1'); await send('site7'); await shot('again-close-market-hall', 1100); await send('site3'); await step('result'); await shot('again-result-third-try', 1500); await rows('third try');
+      await send('site1'); await p.evaluate(() => window.sky.holdClose(true)); await send('site7'); await shot('again-close-market-hall-held', 1100); await p.evaluate(() => window.sky.holdClose(false));; await send('site3'); await step('result'); await shot('again-result-third-try', 1500); await rows('third try');
       await press('Second try'); await shot('again-second-try-shown', 2000); await rows('second try shown again');
     }
     await press('Keep these pads'); await step('built'); /* a picture takes 4 to 8 seconds here, longer than the whole 3.2-second move, so the three pictures of the move are drawn and held at fixed points of it

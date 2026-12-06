@@ -36,8 +36,11 @@ const GOOD = 'rush=groups&wind=slow&pad=next&sensor=land';
   const p = await open('speed=0.05&at=afternoon'); await shot(p, '05-camera-before-the-move');
   await press(p, 'Run the morning again'); await p.waitForTimeout(9000); await shot(p, '06-camera-move-part-way');
   await p.waitForFunction(() => !window.sky.S.camFrom); await shot(p, '07-camera-move-ended');
-  // B3.1: a close call in the same slow morning
-  await last(p, 'close'); await shot(p, '08-close-call-white-ring-and-lean');
+  await p.close(); }
+
+{ // B3.1: a close call, in the afternoon's strong wind (the level at 0.1 of its speed); in a morning run again the close calls come just as the camera
+  // has cut down to the street for the noisy moment, where the ring in the air cannot be seen
+  const p = await open('speed=0.1&at=afternoon'); await press(p, 'Start the afternoon'); await last(p, 'close'); await shot(p, '08-close-call-white-ring-and-lean');
   await p.close(); }
 
 { // B3.5: a landing, in a first morning (a morning run again plays at double speed and its craft stay in the air); the level at 0.1 of its speed

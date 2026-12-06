@@ -243,13 +243,13 @@ function areaHappens(name, rate = 1, quiet = false) {
 
 // the low view: when a flight first crosses the school or the lake, the camera glides down to the teacher or the ranger looking up, for two seconds
 // (one at double speed), and back. The test goes on while it is there, so no wave is made longer (director after the review, item 2)
-const LOW = { school: { eye: [-36.5, 3.2, 29.5], at: [-33, 7, 12] }, lake: { eye: [56, 3, -34], at: [39, 7.5, -31] } };   // the teacher before the school and its bell, and the ranger on the jetty before the Sky Tower, each about 200 pixels tall
+const LOW = { school: { eye: [-36.5, 3.2, 29.5], at: [-33, 7, 12] }, lake: { eye: [63, 4, -35], at: [39, 8.5, -32] } };   // the teacher before the school and its bell, and the ranger on the jetty before the Sky Tower, each about 200 pixels tall
 if (QS.get('low')) { const v = QS.get('low').split(',').map(Number); LOW.school = { eye: v.slice(0, 3), at: v.slice(3, 6) }; LOW.lake = { eye: v.slice(6, 9), at: v.slice(9, 12) }; }   // ?low= tries other low views, for checking only
 let cut = null;
-function cutTo(name, rate = 1) { if (!LOW[name] || cut) return; const me = { name, w: 0 }; cut = me; document.body.classList.add('cut'); areaSigns(false); moment('cut');
-  effect(2 / rate, (k) => { if (cut !== me) return; me.w = k < 0.22 ? ease(k / 0.22) : k < 0.78 ? 1 : 1 - ease((k - 0.78) / 0.22); }, () => { if (cut === me) { cut = null; document.body.classList.remove('cut'); areaSigns(S.step !== 'result'); } }); }
+function cutTo(name, rate = 1) { if (!LOW[name] || cut) return; const me = { name, w: 0 }; cut = me; document.body.classList.add('cut'); areaSigns(false);
+  effect(2 / rate, (k) => { if (cut !== me) return; me.w = k < 0.22 ? ease(k / 0.22) : k < 0.78 ? 1 : 1 - ease((k - 0.78) / 0.22); if (k >= 0.3 && !me.told) { me.told = true; moment('cut'); } }, () => { if (cut === me) { cut = null; document.body.classList.remove('cut'); areaSigns(S.step !== 'result'); } }); }
 const endCut = () => { if (QS.get('lowhold')) return; cut = null; document.body.classList.remove('cut'); };
-const placeCut = () => { if (!cut || !cut.w) return; const L = LOW[cut.name], w = cut.w; s.eye = s.eye.map((v, n) => v + (L.eye[n] - v) * w); s.at = s.at.map((v, n) => v + (L.at[n] - v) * w); };
+const placeCut = () => { for (const p of pins) p.post.visible = !cut; if (!cut || !cut.w) return; const L = LOW[cut.name], w = cut.w; s.eye = s.eye.map((v, n) => v + (L.eye[n] - v) * w); s.at = s.at.map((v, n) => v + (L.at[n] - v) * w); };
 
 // ---- the test: eight flights in three waves ---------------------------------------------------------------------------------------------------
 const lift = (f) => (f.craft === 'taxi' ? 0.7 : 2.1) * CK;   // the craft stands on its skids or its parcel, so its middle is a little above the point
@@ -270,9 +270,9 @@ function addPin(pin) {
   p.el.addEventListener('pointerleave', () => { if (pinSay && pinSay.of === p && !pinSay.sticky) closePinSay(); });
   p.el.addEventListener('click', (e) => { e.stopPropagation(); const was = pinSay && pinSay.of === p && pinSay.sticky; if (was) { closePinSay(); return; } beep(660, 0.06); open(true); });
   return p; }
-// the pins never overlap: each frame they are pushed apart on the screen until their middles are at least 50 pixels apart, and clear of the speech signs
+// the pins never overlap: each frame they are pushed apart on the screen until their middles are at least 50 pixels apart, and clear of the speech, place and closed signs
 function spreadPins() { if (!pins.length) return; const r = canvas.getBoundingClientRect(), MIN = 50, pt = pins.map((p) => project(p.pos.x, p.pos.y, p.pos.z, r)), off = pins.map(() => [0, 0]);
-  const boxes = Object.values(speech).map((q) => { const b = q.el.getBoundingClientRect(); return b.width ? [b.left - 26, b.top - 26, b.right + 26, b.bottom + 26] : null; }).filter(Boolean);
+  const boxes = [...Object.values(speech).map((q) => q.el), ...document.querySelectorAll('#plates .plate.area, #plates .plate.closed')].map((el) => { const b = el.getBoundingClientRect(); return b.width ? [b.left - 26, b.top - 26, b.right + 26, b.bottom + 26] : null; }).filter(Boolean);
   for (let it = 0; it < 16; it++) { for (let a = 0; a < pins.length; a++) for (let b = a + 1; b < pins.length; b++) { const dx = pt[a][0] + off[a][0] - pt[b][0] - off[b][0], dy = pt[a][1] + off[a][1] - pt[b][1] - off[b][1], d = Math.hypot(dx, dy);
       if (d >= MIN) continue; const ux = d > 0.5 ? dx / d : (a % 2 ? 1 : -1), uy = d > 0.5 ? dy / d : 0, m = (MIN - d) / 2 + 0.5; off[a][0] += ux * m; off[a][1] += uy * m; off[b][0] -= ux * m; off[b][1] -= uy * m; }
     for (let a = 0; a < pins.length; a++) for (const [l, t, rr, bb] of boxes) { const x = pt[a][0] + off[a][0], y = pt[a][1] + off[a][1]; if (x <= l || x >= rr || y <= t || y >= bb) continue;
@@ -412,9 +412,9 @@ let freezeAt = null;   // the effects are stopped at exactly this time, however 
 function glassEdges(g, colour, w = 0.32, h = GLASS_H) { const mat = colour === EDGE_RED ? edgeMat : new THREE.MeshBasicMaterial({ color: colour, toneMapped: false });
   for (const [dx, dz] of [[-6, -6], [6, -6], [-6, 6], [6, 6]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), mat); m.position.set(dx, h / 2, dz); g.add(m); }
   for (const [dx, dz, a, b] of [[0, -6, 12, w], [0, 6, 12, w], [-6, 0, w, 12], [6, 0, w, 12]]) { const t = w * 1.7, m = new THREE.Mesh(new THREE.BoxGeometry(a === w ? t : a, t, b === w ? t : b), colour === EDGE_RED ? rimMat : mat); m.position.set(dx, h, dz); g.add(m); } }   // the top rim a little thicker and brighter
-function clearGlass(nf) { const box = nf.group.children[0], rims = nf.group.children.slice(1); box.material.opacity = GLASS_OP; box.scale.y = GLASS_H / 30; box.position.y = GLASS_H / 2; nf.fill = box.material;   // half the opacity and two thirds of the height (review, 6 Dec 2026)
+function clearGlass(nf) { const box = nf.group.children[0], rims = nf.group.children.slice(1); box.material.opacity = GLASS_OP; box.scale.y = GLASS_H / (box.geometry.parameters.height || GLASS_H); box.position.y = GLASS_H / 2; nf.fill = box.material;   // half the opacity and two thirds of the height (review, 6 Dec 2026)
  
-  for (const m of rims) if (m.material) m.material = edgeMat;   // the district's ground outline, made the same bright red
+  for (const m of rims) if (m.material && m.geometry && m.geometry.type !== 'PlaneGeometry') m.material = edgeMat;   // the faint floor tint is kept   // the district's ground outline, made the same bright red
   glassEdges(nf.group, EDGE_RED); return nf; }
 function pulseGlass(nf) { if (!nf.fill || nf.pulsing) return; nf.pulsing = true; const f = nf.fill; effect(0.7, (k) => { f.opacity = GLASS_OP + 0.9 * Math.sin(Math.PI * k); }, () => { f.opacity = GLASS_OP; nf.pulsing = false; }); }
 function turnedAway(q, p) { if (p[1] > 31) return; q.near = q.near || new Set();
