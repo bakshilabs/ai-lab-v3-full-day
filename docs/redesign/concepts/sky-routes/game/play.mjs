@@ -171,10 +171,12 @@ if (from === 1 && to === 7) {
   await clickSign(q, 4); await q.waitForTimeout(700);
   console.log('   words of the locked sign:', await q.evaluate(() => [...document.querySelectorAll('.plate.reason')].filter((e) => e.style.display !== 'none').map((e) => e.textContent).join(' | ')));
   await save(q, 'map-locked-sign-clicked');
-  // the pointer rested on the nurse
-  const [x, y] = await q.evaluate(() => window.game.personSpot('nurse')); await q.mouse.move(x, y, { steps: 6 }); await q.waitForTimeout(800); await save(q, 'map-pointer-on-the-nurse');
-  console.log('   words of the nurse:', await q.evaluate(() => [...document.querySelectorAll('.plate.speech')].filter((e) => e.style.display !== 'none').map((e) => e.textContent).join(' | ')));
   await q.close();
+  // the pointer rested on the nurse, in a fresh page so that the locked sign's words (kept a minute above) are not in the picture
+  const n = await openGame('map=0'); await n.waitForFunction(() => window.game.mapShown >= 1 && !window.game.arriving && window.game.playing < 0, null, { timeout: T }); await n.waitForTimeout(1500);
+  const [x, y] = await n.evaluate(() => window.game.personSpot('nurse')); await n.mouse.move(x, y, { steps: 6 }); await n.waitForTimeout(800); await save(n, 'map-pointer-on-the-nurse');
+  console.log('   words of the nurse:', await n.evaluate(() => [...document.querySelectorAll('.plate.speech')].filter((e) => e.style.display !== 'none').map((e) => `${e.textContent} (${['under', 'right', 'left'].find((c) => e.classList.contains(c)) || 'above'})`).join(' | ')));
+  await n.close();
 } else await p.close();
 
 // the contact sheet: every picture of this run, small, in order

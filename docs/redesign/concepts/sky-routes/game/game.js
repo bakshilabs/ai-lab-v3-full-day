@@ -216,7 +216,7 @@ const PEOPLE = { nurse: [-52.6, 15, -4.2, 0.3], teacher: [-33.5, 0, 15.8, 0.4], 
 const HID = new THREE.MeshBasicMaterial({ visible: false });
 function placePeople(s) { for (const [name, [x, y, z, h]] of Object.entries(PEOPLE)) { const p = town.people[name]; if (!p) continue; p.set(x, y, z, h); p.group.scale.setScalar(3); if (name === 'ranger') p.setArms(['down', 'down']);
   const box = new THREE.Mesh(new THREE.BoxGeometry(4.5, 8, 4.5), HID); box.position.set(x, y + 4, z); s.g.add(box);
-  const say = plate(s, W.people[name], [x, y + 8, z], 'speech'); say.hide = true; folk.push({ name, box, say, head: [x, y + 5.6, z] }); } }
+  const say = plate(s, W.people[name], [x, y + 2.4, z], 'speech'); say.hide = true; folk.push({ name, box, say, head: [x, y + 5.6, z] }); } }
 
 // ---- building the map -------------------------------------------------------------------------------------------------------------------
 function makeMap() { const look = districtLook({ time: 9, view: 'high' }), s = newScene(108, look); applyLook(s, look, { centre: [-3, -3] });
@@ -269,7 +269,8 @@ function unclutter() { if (!map || playing >= 0) return; resize(); const r = can
       if (clear) { L.label.pos.set(q.x, q.y + dy, q.z); break; } if (t === tries[tries.length - 1][0] && dy === tries[tries.length - 1][1]) { const m = L.curve.getPointAt(0.5); L.label.pos.set(m.x, m.y + 3, m.z); why['Your first flight'] = ['no free place on its line']; } } }
   const moved = []; signs.forEach((sg, k) => { sg.place(pick[k].h, pick[k].dx); const h0 = LEVELS[sg.i].sign[1]; if (pick[k].h !== h0 || pick[k].dx) moved.push([LEVELS[sg.i].name, `height ${h0} to ${pick[k].h}`, `east ${pick[k].dx}`]);
     const f = [...own(sg, pick[k].b), ...signs.filter((o, m) => m !== k && hitsSign(pick[k].b, pick[m].b)).map((o) => LEVELS[o.i].name)]; if (f.length) why[LEVELS[sg.i].name] = f; });
-  map.eye = save; fit(); window.game.moved = moved; window.game.why = why; }
+  signBoxes = pick.flatMap((o) => [o.b.disc, o.b.strip]); map.eye = save; fit(); window.game.moved = moved; window.game.why = why; }
+let signBoxes = [];
 
 // the signs are placed again whenever the picture changes size (the view is only 4 pixels high while a level plays)
 new ResizeObserver(() => { if (map && playing < 0) requestAnimationFrame(unclutter); }).observe(view);
@@ -304,7 +305,20 @@ const aim = (e) => { const r = canvas.getBoundingClientRect(); v2.set((e.clientX
 const signUnder = () => { let best = null, bd = Infinity; for (const sg of signs) { const h = ray.intersectObject(sg.disc, false)[0]; if (h && h.distance < bd) { bd = h.distance; best = sg; } } return best; };
 const personUnder = () => { let best = null, bd = Infinity; for (const f of folk) { const h = ray.intersectObject(f.box, false)[0]; if (h && h.distance < bd) { bd = h.distance; best = f; } } return best; };
 canvas.addEventListener('pointermove', (e) => { if (!map || playing >= 0) return; aim(e); const sg = signUnder(), f = sg ? null : personUnder(); view.style.cursor = sg ? 'pointer' : '';
-  for (const p of folk) p.say.hide = p !== f; });
+  for (const p of folk) { if (p === f && p.say.hide) placeSpeech(p); p.say.hide = p !== f; } });
+// a person's speech sign stands above the head, below the feet or to one side, wherever it covers the least of the signs while staying inside the picture
+// (above wins when nothing is covered); its tail always touches the person, so it never floats away from who is speaking
+function placeSpeech(f) { const r = canvas.getBoundingClientRect(), el = f.say.el, [x, y, z] = f.head, w = (el.offsetWidth || 250) + 6, h = (el.offsetHeight || 70) + 14;
+  const over = (p, q) => Math.max(0, Math.min(p[2], q[2]) - Math.max(p[0], q[0])) * Math.max(0, Math.min(p[3], q[3]) - Math.max(p[1], q[1]));
+  const c = project(x, y, z, r), ways = [];
+  for (const up of [22]) ways.push(['', 0, -up, (cx, cy) => [cx - w / 2, cy - h, cx + w / 2, cy]]);
+  for (const down of [25]) ways.push(['under', 0, down, (cx, cy) => [cx - w / 2, cy, cx + w / 2, cy + h]]);
+  for (const side of [28]) for (const dy of [0]) { ways.push(['right', side, dy, (cx, cy) => [cx, cy - h / 2, cx + w, cy + h / 2]]); ways.push(['left', -side, dy, (cx, cy) => [cx - w, cy - h / 2, cx, cy + h / 2]]); }
+  let best = null, bc = Infinity;
+  ways.forEach(([cls, dx, dy, box], k) => { const b = box(c[0] + dx, c[1] + dy); if (b[0] < r.left + 4 || b[2] > r.right - 4 || b[1] < r.top + 4 || b[3] > r.bottom - 4) return;
+    const cost = signBoxes.reduce((n, q) => n + over(b, q), 0) + k; if (cost < bc) { bc = cost; best = [cls, dx, dy]; } });
+  if (!best) best = ['', 0, -22];
+  el.classList.remove('under', 'right', 'left'); if (best[0]) el.classList.add(best[0]); f.say.pos.set(x, y, z); el.style.marginLeft = `${best[1]}px`; el.style.marginTop = `${best[2]}px`; f.say.way = best[0] || 'above'; }
 canvas.addEventListener('pointerleave', () => { for (const p of folk) p.say.hide = true; view.style.cursor = ''; });
 canvas.addEventListener('click', (e) => { if (!map || playing >= 0) return; aim(e); const sg = signUnder(); if (sg) clickSign(sg.i); });
 const counts = { moveOn: 0, decisions: 0, longestWait: 0, firstAction: 0 };

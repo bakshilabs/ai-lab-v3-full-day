@@ -51,3 +51,11 @@ On the sample path, Pilot Licence writes into `licence.path` the points of the f
 ## 12. The line of the first flight is hard to see on the map
 
 The line runs high over the middle of the town, where the signs of Sky Rules, Thirty in the Sky and Your Rule Book also stand, so much of it is behind the signs. Its label now slides along the line to the first place that no sign covers. A thicker line, or one drawn lower, would be a decision for the director.
+
+## 13. The Sky Tower's beam on the night map
+
+At night the shared town turns a pale beam from the Sky Tower (`district/district.js`, the beam). From the map's high camera it reads as a large pale tube lying across the town beside the Your Rule Book sign (`pictures/play/18-map-after-thirty-in-the-sky.jpg`). It belongs to the shared town, so I have not changed it. Should the map hide the beam, or should the shared town make it fainter when seen from high above?
+
+## 14. People who stand beside a sign
+
+The nurse and the grandmother stand right beside the Make Way! and Landing Pads signs, so wherever their speech sign is placed while the pointer rests on them, it covers part of a sign until the pointer moves on. The game now puts it where it covers least. Moving the people or the signs further apart would be a change to the brief's places.

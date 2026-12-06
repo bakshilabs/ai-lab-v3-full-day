@@ -54,3 +54,14 @@ Added up over the map and the seven levels: 11 presses that only move on (moveOn
 - The signs had to move away from the brief's places, and they are placed again each time the map shows, so a sign can stand in a slightly different place after a level changes what is on the town.
 - The level's own top row (its chip and name) shows under the game's bar, so the number 3 and the level's name appear twice while a level is played.
 - When the pointer rests on the nurse, her speech sign can cover part of the Make Way! sign until the pointer moves on.
+
+## The proud test, round 1
+
+I answered these looking at the contact sheet of the fifth full play-through (`pictures/play/sheet.jpg` as it was then), as a child of 8 to 12 would see it, against the owner's standard that the game should be immersive, stunning and the best so far.
+
+1. **Is it long enough?** Yes. The map is the child's home between the levels, not a level of its own; it takes a few seconds each visit and leads into seven parts that together run from the opening race to the rule book (pictures 01 to 21).
+2. **Does it need more activities or scenes?** No. Every map visit has one clear thing to do, a yellow sign, and every return shows what the child changed arriving on the town (pictures 06, 09, 12, 15 and 18). More on the map would be a design decision and would slow the child down.
+3. **Am I proud of my work?** Not yet. I am proud of the day map: the warm town, the signs that cover nothing, the child's pads, red glass and first flight glowing on it (pictures 06 and 12). Two things stood in the way. When the pointer rested on the nurse, her speech sign lay under the words of the locked sign and was cut off (picture 27), and I could repair that. The night map is dark, the town and its marks sit in the top half with empty dark land below, and the Sky Tower's turning beam looks like a pale tube from this height (picture 18); these come from the brief's camera and night look and from the shared town, so they are not mine to change, and they are in `QUESTIONS.md` (questions 10 and 13).
+4. **Am I impressed by the experience a child will have?** Partly. The day map is beautiful and the arrivals make every return feel earned, but the last map of the game, at night, is the weakest picture of the map, and I could not check the sway, the arrival animation or the music in this container.
+
+**Repaired for round 2.** A person's speech sign now stands where it covers least of the signs, above the head, below the feet or to one side, with its tail always touching the person (`game.js`, `placeSpeech`). The play script now rests the pointer on the nurse in a fresh page, so the locked sign's words, which the script keeps for a minute only to photograph them, no longer lie over her speech. I checked the nurse, the teacher and the grandmother with test pictures before playing the whole game again.
