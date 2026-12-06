@@ -14,7 +14,8 @@ import { findWay } from '../district/routes.js';
 import { playFor, stop as stopMusic } from '../../game/music.js';
 
 // ---- the levels ------------------------------------------------------------------------------------------------------------------------------
-// sign: where the sign stands (brief's table), base: the height of what the post stands on, pic: the picture on the sign, needs: the levels that open it,
+// sign: where the sign stands (brief's table; Thirty in the Sky now stands on Tower Square at the tower's foot, because from the closer camera the top of the
+// Sky Tower is out of the picture, director's answer 1), base: the height of what the post stands on, pic: the picture on the sign, needs: the levels that open it,
 // why: what a locked sign says, writes: the fields of the record that the level writes
 export const LEVELS = [
   { id: '0-opening', name: 'Welcome to Sky Routes', writes: ['colour'] },
@@ -22,7 +23,7 @@ export const LEVELS = [
   { id: '2-landing-pads', name: 'Landing Pads', writes: ['pads'], sign: [-57, 26, -33], base: 9, pic: 'pad', needs: [0], why: '' },
   { id: '3-sky-rules', name: 'Sky Rules', writes: ['rules'], sign: [-4, 30, -30], base: 0, pic: 'rules', needs: [2], why: 'First play Landing Pads.' },
   { id: '4-make-way', name: 'Make Way!', writes: ['way'], sign: [-57, 32, -9], base: 15, pic: 'urgent', needs: [3], why: 'First play Sky Rules.' },
-  { id: '5-thirty-in-the-sky', name: 'Thirty in the Sky', writes: ['fleet'], sign: [12, 50, -18], base: 36, pic: 'many', needs: [1, 2, 3, 4], why: 'First play the four other games.' },
+  { id: '5-thirty-in-the-sky', name: 'Thirty in the Sky', writes: ['fleet'], sign: [12, 14, -12], base: 0, pic: 'many', needs: [1, 2, 3, 4], why: 'First play the four other games.' },
   { id: '6-closing', name: 'Your Rule Book', writes: ['whoDecides', 'done'], sign: [24, 22, -24], base: 0, pic: 'book', needs: [5], why: 'First play Thirty in the Sky.' },
 ];
 const N = LEVELS.length, page = (i) => `../levels/${LEVELS[i].id}/index.html`;
@@ -137,7 +138,7 @@ function signTexture(kind, locked, col, asImage = false) {
 // grey with a small lock when it is not open yet
 function makeSign(s, i) {
   const L = LEVELS[i], root = new THREE.Group(); root.position.set(...L.sign); s.g.add(root);
-  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 1, 8), new THREE.MeshLambertMaterial({ color: '#f6f3ea' })); post.castShadow = true; s.g.add(post);
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 1, 8), new THREE.MeshLambertMaterial({ color: '#2b3550' })); post.castShadow = true; s.g.add(post);
   const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.3, 16), new THREE.MeshLambertMaterial({ color: '#1f2a44' })); s.g.add(foot);
   const strip = plate(s, '', [0, 0, 0], 'sign'); strip.el.onclick = () => clickSign(i);
   const sg = { i, root, post, foot, strip, y: L.sign[1], state: '', pics: {} };
@@ -186,7 +187,7 @@ function bandLayer(s, r) { const w = wayOf(r); if (!w) return none(); const A = 
   // the dashed line, always
   const dash = new THREE.Group(); g.add(dash); const dm = glowMat('#dff3ff', 1.4, 0.95); for (let d = 0; d < L - 1; d += 5) { const m = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.2, 0.7), dm); m.position.set(A[0] + Math.cos(ang) * (d + 1.3), 0.7, A[2] + Math.sin(ang) * (d + 1.3)); m.rotation.y = -ang; dash.add(m); parts.push({ m, at: d / L }); }
   let band = null, ring = null;
-  if (w === 'narrow' || w === 'wide') { const width = REACH[w] * 2, mat = glowMat('#9fdcff', 1.0, 0.5); mat.map = softTex(); band = new THREE.Mesh(new THREE.PlaneGeometry(1, width), mat); band.userData.markGlow = 0.5; band.rotation.set(-Math.PI / 2, 0, -ang); band.position.y = 0.45; g.add(band); }
+  if (w === 'narrow' || w === 'wide') { const width = REACH[w] * 2, mat = glowMat('#9fdcff', 1.0, 0.5); mat.map = softTex(); band = new THREE.Mesh(new THREE.PlaneGeometry(1, width), mat); band.userData.markGlow = 0.5; band.userData.nightGlow = 0.34; band.rotation.set(-Math.PI / 2, 0, -ang); band.position.y = 0.45; g.add(band); }
   if (w === 'whole') { const curve = new THREE.EllipseCurve(-3, -3, 84, 63), pts = curve.getPoints(160).map((p) => new THREE.Vector3(p.x, 1.2, p.y)), geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 160, 0.9, 6, true);
     ring = new THREE.Mesh(geo, glowMat('#9fdcff', 1.5, 0.9)); g.add(ring); }
   return { show(k) { const e = ease(clamp01(k)); for (const p of parts) p.m.visible = p.at <= e + 0.001 && k > 0;
@@ -221,7 +222,9 @@ const MAKERS = { pads: padsLayer, glass: glassLayer, line: lineLayer, band: band
 const keyOf = (r, name) => JSON.stringify(name === 'pads' ? [padsOf(r), r.colour] : name === 'glass' ? glassOf(r) : name === 'line' ? [pathOf(r), r.colour] : name === 'band' ? wayOf(r) : [r.colour, !!r.fleet, padsOf(r), glassOf(r), rulesOf(r) && rulesOf(r).heights]);
 
 // ---- the five people at three times their size -------------------------------------------------------------------------------------------
-const PEOPLE = { nurse: [-52.6, 15, -4.2, 0.3], teacher: [-33.5, 0, 15.8, 0.4], ranger: [39.5, 0.5, -30.8, 0.2], pilot: [59.5, 0, 13.8, -0.4], grandmother: [-61.6, 9, -28.4, 0.3] };
+// moved from the brief's places so that each stands at least a sign's width from every sign (director's answer 3): the nurse in front of the hospital,
+// the teacher at the school gate, the ranger on the lake's near shore (she must stand by the lake for her words, so she is nearer the Pilot Licence sign than the others), the pilot by the meadow, and the grandmother at the taxi stop below her hill
+const PEOPLE = { nurse: [-52, 0, 22, 0.3], teacher: [-33, 0, 26, 0.4], ranger: [52, 0, -27, 0.2], pilot: [58, 0, 30, -0.4], grandmother: [-63, 0, 24, 0.3] };
 const HID = new THREE.MeshBasicMaterial({ visible: false });
 function placePeople(s) { for (const [name, [x, y, z, h]] of Object.entries(PEOPLE)) { const p = town.people[name]; if (!p) continue; p.set(x, y, z, h); p.group.scale.setScalar(3); if (name === 'ranger') p.setArms(['down', 'down']);
   const box = new THREE.Mesh(new THREE.BoxGeometry(4.5, 8, 4.5), HID); box.position.set(x, y + 4, z); s.g.add(box);
@@ -230,7 +233,7 @@ function placePeople(s) { for (const [name, [x, y, z, h]] of Object.entries(PEOP
 // ---- building the map -------------------------------------------------------------------------------------------------------------------
 function makeMap() { const look = districtLook({ time: 9, view: 'high' }), s = newScene(108, look); applyLook(s, look, { centre: [-3, -3] });
   town = buildDistrict(s.g, { hour: 9, minute: 0, night: look.night, people: true, pads: [], colour: 'orange', stops: true });
-  Object.assign(s, { eye: [...EYE], at: [...AT], fov: FOV, still: true, minAspect: 1.9, bloom: look.bloom });
+  Object.assign(s, { eye: [...EYE], at: [...AT], fov: FOV, still: true, minAspect: 2.4, bloom: look.bloom });   // a narrower window sees more above and below, never less of the town's width
   placePeople(s); for (let i = 1; i < N; i++) signs.push(makeSign(s, i));
   reasonP = plate(s, '', [0, 0, 0], 'reason'); reasonP.hide = true;
   const up = new THREE.Vector3(), v = new THREE.Vector3();
@@ -245,23 +248,24 @@ function setTime(t) { lookNow = t; const look = districtLook({ time: t, view: 'h
 // director's answer 2: at dusk and at night the map stays clear. The no-fly glass fades to its bright outline, the Sky Tower's beam is hidden on the map
 // (only here; the town keeps it everywhere else), and the child's pads and path glow brighter than anything else
 function clearDark(night) { const n = clamp01(night * 1.6);
-  map.g.traverse((o) => { if (o.userData.glass) o.material.opacity = o.userData.glass.op * (1 - 0.9 * n); if (o.userData.markGlow) o.material.opacity = Math.min(1, o.userData.markGlow * (1 + 0.8 * n)); });
+  map.g.traverse((o) => { if (o.userData.glass) o.material.opacity = o.userData.glass.op * (1 - 0.9 * n); if (o.userData.markGlow) o.material.opacity = o.userData.nightGlow !== undefined ? o.userData.markGlow + (o.userData.nightGlow - o.userData.markGlow) * n : Math.min(1, o.userData.markGlow * (1 + 0.8 * n)); });
+  // the wide band of the hospital's path is a wash of pale light; at night it is kept fainter, so that it does not hide the town under it
   town.group.traverse((o) => { if (o.isMesh && o.geometry && o.geometry.type === 'ConeGeometry' && o.material && o.material.blending === THREE.AdditiveBlending && o.geometry.parameters && o.geometry.parameters.height >= 60) o.visible = false; }); }
 
 // Signs (director's answer 3): no two signs touch, and no sign covers a built pad, the buttons at the top or the edge of the picture. Each sign stands over its own
 // place; where two would touch, a sign is nudged: its post made taller or shorter, or moved a little to the side. Worked out on the screen at the camera's
 // middle position each time the map shows, because the picture's shape depends on the window. The people are not blockers: they were moved instead (answer 3)
 function unclutter() { if (!map || playing >= 0) return; resize(); const r = canvas.getBoundingClientRect(); if (r.width < 100 || r.height < 100) return; const save = [...map.eye]; map.eye = [...EYE]; fit();
-  const P = (p) => project(p[0], p[1], p[2], r), GAP = 8;
-  const blockers = padsOf(readRecord()).map((n) => { const c = P(SITES[n - 1].at), e = P([SITES[n - 1].at[0] + 4.5, SITES[n - 1].at[1], SITES[n - 1].at[2]]), rr = Math.max(14, Math.abs(e[0] - c[0])); return { box: [c[0] - rr, c[1] - rr * 0.7, c[0] + rr, c[1] + rr * 0.7], name: `pad ${n}` }; });
+  const P = (p) => project(p[0], p[1], p[2], r), GAP = 16;
+  const blockers = [...padsOf(readRecord()).map((n) => { const c = P(SITES[n - 1].at), e = P([SITES[n - 1].at[0] + 4.5, SITES[n - 1].at[1], SITES[n - 1].at[2]]), rr = Math.max(14, Math.abs(e[0] - c[0])); return { box: [c[0] - rr, c[1] - rr * 0.7, c[0] + rr, c[1] + rr * 0.7], name: `pad ${n}` }; }), ...folk.map((f) => { const c = P(f.head); return { box: [c[0] - 16, c[1] - 22, c[0] + 16, c[1] + 30], name: f.name }; })];
   const rects = [...document.querySelectorAll('.top .step, .top .trial, #corner .btn')].filter((el) => el.style.display !== 'none' && el.getBoundingClientRect().width).map((el) => { const q = el.getBoundingClientRect(); return { box: [q.left - 6, q.top - 6, q.right + 6, q.bottom + 6], name: el.textContent.slice(0, 20) }; });
   const meet = (p, q, g = 0) => !(p[2] + g < q[0] || p[0] - g > q[2] || p[3] + g < q[1] || p[1] - g > q[3]);
   const boxAt = (sg, y, dx) => { const L = LEVELS[sg.i], c = P([L.sign[0] + dx, y, L.sign[2]]), w = sg.strip.el.offsetWidth || 200, h = sg.strip.el.offsetHeight || 70; return { c, box: [c[0] - w / 2, c[1] - h, c[0] + w / 2, c[1]] }; };
   const own = (b) => [...blockers.filter((o) => meet(b.box, o.box)).map((o) => o.name), ...rects.filter((o) => meet(b.box, o.box)).map((o) => o.name),
     ...(b.box[1] < r.top + 4 || b.box[3] > r.bottom - 4 || b.box[0] < r.left + 4 || b.box[2] > r.right - 4 ? ['the edge'] : [])];
-  // each post may be from 6 to 40 high, in steps of 2, and stand up to 16 to either side; short posts over the sign's own place are preferred
-  const opts = signs.map((sg) => { const L = LEVELS[sg.i], want = L.base + 14, list = []; for (let h = L.base + 6; h <= L.base + 40; h += 2) list.push(h);
-    return list.flatMap((h) => [0, -4, 4, -8, 8, -12, 12, -16, 16].map((dx) => ({ h, dx, b: boxAt(sg, h, dx), d: Math.abs(h - want) * 0.6 + Math.abs(dx) * 1.5 }))); });
+  // each post may be from 6 to 50 high, in steps of 2, and stand up to 24 to either side; short posts over the sign's own place are preferred
+  const opts = signs.map((sg) => { const L = LEVELS[sg.i], want = L.base + 14, list = []; for (let h = L.base + 6; h <= L.base + 50; h += 2) list.push(h);
+    return list.flatMap((h) => [0, -4, 4, -8, 8, -12, 12, -16, 16, -20, 20, -24, 24].map((dx) => ({ h, dx, b: boxAt(sg, h, dx), d: Math.abs(h - want) * 0.6 + Math.abs(dx) * 1.5 }))); });
   const pick = signs.map((sg, k) => opts[k].find((o) => o.h === LEVELS[sg.i].base + 14 && o.dx === 0));
   const cost = (k, o) => own(o.b).reduce((n, w) => n + (w === 'the edge' ? 400 : 100), 0) + signs.reduce((n, _, m) => n + (m !== k && meet(o.b.box, pick[m].b.box, GAP) ? 100 : 0), 0) + o.d;
   // a few starts from different heights, each improved sign by sign, and the best whole layout kept (a fixed sequence, so every load gives the same layout)
@@ -280,7 +284,7 @@ function unclutter() { if (!map || playing >= 0) return; resize(); const r = can
   const moved = []; signs.forEach((sg, k) => { sg.place(pick[k].h, pick[k].dx); moved.push([LEVELS[sg.i].name, `post ${pick[k].h - LEVELS[sg.i].base}`, `east ${pick[k].dx}`]);
     const f = [...own(pick[k].b), ...signs.filter((o, m) => m !== k && meet(pick[k].b.box, pick[m].b.box, GAP)).map((o) => LEVELS[o.i].name)]; if (f.length) why[LEVELS[sg.i].name] = f; });
   // the people stand at least a sign's width away from every sign (answer 3); any that does not is reported, so that it can be moved
-  const near = {}; for (const f of folk) { const c = P(f.head); for (const o of pick) { const b = o.b.box, w = b[2] - b[0], dx = Math.max(b[0] - c[0], 0, c[0] - b[2]), dy = Math.max(b[1] - c[1], 0, c[1] - b[3]); if (Math.hypot(dx, dy) < w) (near[f.name] = near[f.name] || []).push(LEVELS[signs[pick.indexOf(o)].i].name); } }
+  const near = {}; for (const f of folk) { const c = P(f.head); for (const o of pick) { const b = o.b.box, w = b[2] - b[0], dx = Math.max(b[0] - c[0], 0, c[0] - b[2]), dy = Math.max(b[1] - c[1], 0, c[1] - b[3]), d = Math.hypot(dx, dy); if (d < w) (near[f.name] = near[f.name] || []).push(`${LEVELS[signs[pick.indexOf(o)].i].name} ${Math.round(d)} of ${Math.round(w)}`); } }
   signBoxes = pick.map((o) => o.b.box); map.eye = save; fit(); window.game.moved = moved; window.game.why = why; window.game.near = near; }
 let signBoxes = [];
 

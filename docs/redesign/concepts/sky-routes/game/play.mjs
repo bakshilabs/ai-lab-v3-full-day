@@ -144,7 +144,12 @@ const LEVEL = {
 async function play(p, i, pos, run = LEVEL[i]) { const ctx = await frameOf(p, i); const t0 = Date.now(); await run(p, ctx);
   const c = await ctx.f.evaluate(() => window.sky.counts || null).catch(() => null); levelCounts.push([NAMES[pos - 1], c]);
   await save(p, `${NAMES[pos - 1]}-end`); console.log(`   ${NAMES[pos - 1]} took ${Math.round((Date.now() - t0) / 1000)} s on this machine; its counts ${JSON.stringify(c)}`);
-  await ctx.f.click('button:text-is("Back to the town map")', { force: true, timeout: T }); console.log(`   record after ${NAMES[pos - 1]}: ${await record(p)}`); }
+  // the arrival of what the level added is held half-way for one picture (director's answer 6), then let go
+  const k0 = await p.evaluate(() => { window.game.hold = true; window.game.halfway = false; return window.game.mapShown; });
+  await ctx.f.click('button:text-is("Back to the town map")', { force: true, timeout: T }); console.log(`   record after ${NAMES[pos - 1]}: ${await record(p)}`);
+  const how = await p.waitForFunction((k) => (window.game.halfway ? 'held' : window.game.mapShown > k && !window.game.arriving ? 'none' : false), k0, { timeout: T }).then((h) => h.jsonValue());
+  if (how === 'held') { await p.waitForTimeout(800); await save(p, `arrival-${NAMES[pos - 1]}`); } else console.log(`   no arrival after ${NAMES[pos - 1]} (nothing on the map changed)`);
+  await p.evaluate(() => { window.game.hold = false; }); }
 
 const t00 = Date.now();
 const p = await openGame(from > 1 ? `map=${ORDER[from - 2]}` : '');
