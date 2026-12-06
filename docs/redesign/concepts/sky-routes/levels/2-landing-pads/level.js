@@ -175,7 +175,7 @@ const SPEAK = {
   2: { head: [-24.5, 6.6, 19], at: [-86, -0.6, 60], cls: 'to-left' },
   8: { head: () => [groups.old.x - 3.5, groups.old.y + 6.6, groups.old.z], at: [88, -0.6, 60], cls: 'to-right' },
   4: { head: [64, 6.6, 18.5], at: [97, -0.6, 28], cls: 'to-right' },
-  5: { head: [28.5, 6.6, -30.5], at: [95, -0.6, -72], cls: 'to-right' },
+  5: { head: [28.5, 6.6, -30.5], at: [112, -0.6, -72], cls: 'to-right' },
 };
 const speech = {};
 for (const n of [2, 8, 4, 5]) { const o = SPEAK[n], head = typeof o.head === 'function' ? o.head() : o.head, p = plate(s, Mo.SPEECH[n].text, o.at, `speech ${o.cls}`); p.hide = true; p.line = leader(head, o.at); p.line.visible = false; speech[n] = p; }
@@ -500,7 +500,8 @@ function keepIn() { const vw = view.clientWidth, vh = view.clientHeight;
     el.style.marginLeft = dx ? `${Math.round(dx)}px` : ''; const hit = (a) => pills.find((q) => a.left < q.right && a.right > q.left && a.top < q.bottom && a.bottom > q.top);
     /* a sign that would sit under a pill at the top steps to the pill's right, beside its own neighbours, instead of going out of sight */
     { const q = hit(el.getBoundingClientRect()); if (q) { const r1 = el.getBoundingClientRect(), d2 = q.right + 8 - r1.left; if (r1.right + d2 < v.right - 8) el.style.marginLeft = `${Math.round(dx + d2)}px`; } }
-    const r2 = el.getBoundingClientRect(); el.style.visibility = r2.bottom > v.bottom - 4 || r2.top < v.top || hit(r2) ? 'hidden' : ''; } for (const el of floorSigns()) { if (el.style.display === 'none') continue; const left = parseFloat(el.style.left) || 0, w = el.offsetWidth, toLeft = el.classList.contains('to-left'), mid = el.classList.contains('up');
+    const r2 = el.getBoundingClientRect(), talk = Object.values(speech).some((sp) => { if (sp.hide) return false; const q = sp.el.getBoundingClientRect(); return q.width && r2.left < q.right && r2.right > q.left && r2.top < q.bottom && r2.bottom > q.top; });
+    el.style.visibility = r2.bottom > v.bottom - 4 || r2.top < v.top || hit(r2) || talk ? 'hidden' : ''; } for (const el of floorSigns()) { if (el.style.display === 'none') continue; const left = parseFloat(el.style.left) || 0, w = el.offsetWidth, toLeft = el.classList.contains('to-left'), mid = el.classList.contains('up');
   const a = mid ? left - w / 2 : toLeft ? left - w : left, shift = Math.min(0, vw - 10 - (a + w)) + Math.max(0, 10 - a); el.style.marginLeft = `${Math.round(shift)}px`; } }
 s.tick = (t) => { S.tt = t; leanTick(now()); speechTick(); depotSign.hide = CLOSE.k > 0.2; depotLine.visible = !depotSign.hide; keepIn(); runFx(); padsTick(now()); town.tick(t); for (const g of Object.values(groups)) for (const f of g.figs) f.tick(t); for (const d of flying) d.tick(t); rings(t); };
 // decision 6: Florence's new words fade in over her old ones, so that her box is never empty; the old words stay on top while they fade out
