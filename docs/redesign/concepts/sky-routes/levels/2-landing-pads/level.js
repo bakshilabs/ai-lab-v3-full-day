@@ -287,10 +287,45 @@ const padOn = (n) => S.pads.find((P) => P.site === n);
 function spot(name) { const m = /^tray(\d)$/.exec(name), q = /^site(\d)$/.exec(name); if (m) { const t = TRAY[+m[1]]; return spotOf(t[0], t[1] + 0.8, t[2]); } if (q) { const st = sites[+q[1]]; return st ? spotOf(st.x, st.y + 0.5, st.z) : null; } return null; }
 
 // rings: pale while nothing is held; while a pad is held (dragged or picked by a click) every free ring glows, pulses and shows its name
+// after the played review: a ring that a building hides from the table view (the Hill Top green, behind the hospital) is drawn through the building
+// while a pad is held, so that it can always be seen; this is worked out once, from the camera, the first time a pad is held
+let hiddenRings = null;
+function findHiddenRings() { hiddenRings = new Set(); s.g.updateMatrixWorld(true); const no = new Set([held]); for (const st of sites) if (st) { no.add(st.ring); no.add(st.fill); } for (const P of S.pads) { P.p.group.traverse((q) => no.add(q)); no.add(P.ring); }
+  const meshes = []; s.g.traverse((o) => { const m = o.material; if (o.isMesh && !no.has(o) && m && !(m.transparent && m.opacity < 0.3)) meshes.push(o); });
+  const rc = new THREE.Raycaster(), E = cam.position.clone();
+  for (const st of sites) { if (!st) continue; let blocked = 0; for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, p = new THREE.Vector3(st.x + Math.sin(a) * 3.1, st.y + 0.15, st.z + Math.cos(a) * 3.1), dir = E.clone().sub(p), L = dir.length(); rc.set(p, dir.normalize()); rc.near = 0.05; rc.far = L; if (rc.intersectObjects(meshes, false).length) blocked++; }
+    if (blocked >= 2) hiddenRings.add(st.n); } }
+// the screen box of a flat disc of radius R round a point, in the page's pixels
+function discBox(x, y, z, R) { const p = [spotOf(x, y, z), spotOf(x + R, y, z), spotOf(x - R, y, z), spotOf(x, y, z + R), spotOf(x, y, z - R)]; const xs = p.map((q) => q[0]), ys = p.map((q) => q[1]);
+  return { l: Math.min(...xs), r: Math.max(...xs), t: Math.min(...ys), b: Math.max(...ys), cx: p[0][0], cy: p[0][1] }; }
+const hits = (a, b, m = 0) => a.l < b.r + m && a.r > b.l - m && a.t < b.b + m && a.b > b.t - m;
+// after the played review: each name stands beside its ring, never on a ring, on the held pad, on another name or under a sign; the ring the held pad
+// would land on is named first, then the rings nearest the pad. A name with no free place beside its ring stays out of sight
+function placeNames(active, mover) { const cr = canvas.getBoundingClientRect(), V = { l: cr.left + 4, t: cr.top + 4, r: cr.right - 4, b: cr.bottom - 4 };
+  const free = sites.filter((st) => st && !st.name.hide); if (!active || !free.length) return;
+  const rb = {}; for (const st of sites) if (st && st.ring.visible) rb[st.n] = discBox(st.x, st.y + 0.12, st.z, 3.6);
+  const pad = mover ? discBox(mover.base[0], mover.base[1] + 0.3, mover.base[2], PADR) : null; const pc = pad ? [pad.cx, pad.cy] : [0, 0];
+  const signs = [...document.querySelectorAll('.top > *, .plate.nb, .plate.depot')].filter((q) => q.style.visibility !== 'hidden' && q.style.display !== 'none').map((q) => { const r = q.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; }).filter((q) => q.r > q.l);
+  free.forEach((st) => { st.pri = st === S.target ? -1 : Math.hypot(rb[st.n].cx - pc[0], rb[st.n].cy - pc[1]); }); free.sort((a, b) => a.pri - b.pri);
+  const done = [];
+  for (const st of free) { const el = st.name.el; if (el.offsetWidth) { st.w = el.offsetWidth; st.h = el.offsetHeight; } const w = st.w || 120, h = st.h || 30, R = rb[st.n], g = 8;
+    const order = { [RIGHT]: ['r', 'l', 'u', 'd'], [LEFT]: ['l', 'r', 'u', 'd'] }[NAME_AT[st.n]] || (st.n === 2 ? ['u', 'r', 'l', 'd'] : ['d', 'r', 'l', 'u']);
+    const out = (side, far) => { const B = far && pad ? { l: Math.min(R.l, pad.l), r: Math.max(R.r, pad.r), t: Math.min(R.t, pad.t), b: Math.max(R.b, pad.b) } : R;
+      return side === 'r' ? [B.r + g, R.cy - h / 2] : side === 'l' ? [B.l - g - w, R.cy - h / 2] : side === 'u' ? [R.cx - w / 2, B.t - g - h] : [R.cx - w / 2, B.b + g]; };
+    const tries = [...order.map((q) => out(q, false)), ...order.map((q) => out(q, true))];
+    const ok = (x, y, strict) => { const b = { l: x, t: y, r: x + w, b: y + h }; if (b.l < V.l || b.r > V.r || b.t < V.t || b.b > V.b) return false; if (pad && hits(b, pad, 4)) return false;
+      if (Object.values(rb).some((q) => hits(b, q, 3)) || done.some((q) => hits(b, q, 4))) return false; return !strict || !signs.some((q) => hits(b, q, 2)); };
+    const at = tries.find(([x, y]) => ok(x, y, true)) || tries.find(([x, y]) => ok(x, y, false));
+    if (!at) { el.style.visibility = 'hidden'; st.nameOff = true; continue; } st.nameOff = false;
+    el.style.transform = `translate(${Math.round(at[0] - R.cx)}px, ${Math.round(at[1] - R.cy)}px)`; done.push({ l: at[0], t: at[1], r: at[0] + w, b: at[1] + h }); } }
 function rings(t = performance.now() / 1000) {
-  const active = !!(S.held || S.sel), mover = S.held || S.sel;
+  const active = !!(S.held || S.sel), mover = S.held || S.sel; if (active && !hiddenRings) findHiddenRings();
+  if (!S.held && !S.sel) S.target = null;
   for (const st of sites) { if (!st) continue; const taken = S.pads.some((P) => P.site === st.n && P !== mover); st.ring.visible = st.fill.visible = !taken;
-    const k = active ? 1 + Math.sin(t * 6) * 0.08 : 1; st.ring.scale.set(k, k, 1); st.ring.material.opacity = active ? 1 : 0.5; st.ring.material.color.copy(YELLOW).multiplyScalar(active ? 1.35 : 1); st.fill.material.opacity = active ? 0.45 : 0.22; st.name.hide = !active || taken; }
+    const tg = active && S.target === st, k = tg ? 1.3 : active ? 1 + Math.sin(t * 6) * 0.08 : 1; st.ring.scale.set(k, k, 1); st.ring.material.opacity = active ? 1 : 0.5; st.ring.material.color.copy(YELLOW).multiplyScalar(active ? 1.35 : 1); if (tg) st.ring.material.color.lerp(new THREE.Color('#ffffff'), 0.45);
+    st.fill.material.opacity = tg ? 0.75 : active ? 0.45 : 0.22; st.name.hide = !active || taken;
+    const through = active && hiddenRings && hiddenRings.has(st.n) && !(S.held && tg); st.ring.material.depthTest = st.fill.material.depthTest = !through; }
+  placeNames(active, mover);
   for (const P of S.pads) { const on = S.step === 'send' && P.site && !P.sent && !S.locked && !S.sending && P !== mover; P.ring.visible = on; P.sendSign.hide = !on;
     if (on) { const [x, y, z] = padAt(P), k = 1 + Math.sin(t * 5 + P.i) * 0.06; P.ring.position.set(x, y + 0.9, z); P.ring.scale.set(k, k, 1); const side = P.site === 6 && S.pads.some((Q) => Q.site === 5), low = !side && (P.site === 5 || P.site === 6); /* with pads on both 5 and 6, the sign of 6 stands to the right of its pad so the two signs do not stack */ P.sendSign.el.classList.toggle('under', low); P.sendSign.pos.set(side ? x + PADR + 7 : x, y + 2, side ? z + 2 : low ? z + PADR + 1 : z - PADR - 1); } }
 }
@@ -309,7 +344,7 @@ let press = null;
 canvas.addEventListener('pointerdown', (e) => { if (!S.air) { S.air = true; try { SKY.ambience(12); } catch (er) { /* no sound */ } }   // the shared town's quiet bed of open air, after the first press
   if (e.button !== 0 || S.locked || !(S.step === 'place' || S.step === 'send')) return; rayAt(e); press = { x: e.clientX, y: e.clientY, P: padUnder(e), drag: false }; if (press.P && movable(press.P)) { pressFx(press.P); beep(600, 0.05); } try { canvas.setPointerCapture(e.pointerId); } catch (er) { /* fine */ } });
 canvas.addEventListener('pointermove', (e) => {
-  rayAt(e); hotGroup(e); if (!press) { const P = (S.step === 'place' || S.step === 'send') && !S.locked ? padUnder(e) : null; S.hover = P; view.classList.toggle('point', !!P || !!(S.sel && siteUnder(S.sel))); return; }
+  rayAt(e); hotGroup(e); if (!press) { const P = (S.step === 'place' || S.step === 'send') && !S.locked ? padUnder(e) : null; S.hover = P; if (S.sel) S.target = siteUnder(S.sel); view.classList.toggle('point', !!P || !!S.target); return; }
   if (!press.drag && press.P && movable(press.P) && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6) { press.drag = true; if (S.sel) unselect(); S.held = press.P; S.held.anim++; S.hover = null; view.classList.add('grabbing'); whoosh(); }
   if (press.drag) { press.lastE = { clientX: e.clientX, clientY: e.clientY }; dragAt(press.lastE); }
 });
@@ -330,14 +365,16 @@ function leanTick(t) { const dt = Math.min(0.1, t - (leanT || t)); leanT = t; co
   LEANP.k = Math.max(0, Math.min(1, LEANP.k + (want ? dt / 0.35 : -dt / 0.8)));
   if (press && press.drag && press.lastE && S.held) dragAt(press.lastE); }
 canvas.addEventListener('pointerup', (e) => { if (!press) return; const pr = press; press = null; rayAt(e); view.classList.remove('grabbing');
-  if (pr.drag) { const P = S.held; S.held = null; held.visible = false; const st = siteUnder(P); if (st) placeOn(P, st.n); else if (trayUnder() && P.site) toTray(P); else springBack(P); return; }
+  if (pr.drag) { const P = S.held; S.held = null; held.visible = false; const st = siteUnder(P); S.target = null; if (st) placeOn(P, st.n); else if (trayUnder() && P.site) toTray(P); else { springBack(P); missed(); } return; }
   const P = padUnder(e);
   if (P && S.step === 'send' && P.site && !P.sent && !S.locked && !S.sel) { clickSend(P); return; }
   if (P && movable(P)) { if (S.sel === P) unselect(); else { if (S.sel) unselect(); S.sel = P; glide(P, [...padAt(P)].map((v, k) => (k === 1 ? v + 2 : v)), 0.15); } return; }
-  if (S.sel) { const sel = S.sel, st = siteUnder(sel); unselect(); if (st) placeOn(sel, st.n); else if (trayUnder() && sel.site) toTray(sel); }
+  if (S.sel) { const sel = S.sel, st = siteUnder(sel); unselect(); S.target = null; if (st) placeOn(sel, st.n); else if (trayUnder() && sel.site) toTray(sel); else missed(); }
 });
 function unselect() { const P = S.sel; S.sel = null; if (P) glide(P, padAt(P), 0.15); }
 // let go where it does not fit: back along a curve with a lower, softer note
+// after the played review: a pad let go away from every ring goes back, and Florence says how to place it, both ways (placeholder words, QUESTIONS.md 41)
+function missed() { says([S.step === 'send' ? 'That pad went back. To move a pad, let go of it over a yellow ring. To send its parcels, click it.' : 'That pad went back. Let go of a pad over a yellow ring. Or click a pad, then click a yellow ring.']); }
 function springBack(P) { beep(330, 0.08, 'sine', 0.05); glide(P, padAt(P), 0.38, 3); }
 // set down on a site: the last stretch down, a soft knock, a small ring of dust and the note
 function setDown(P, note) { const id = P.anim + 1; glide(P, padAt(P), P.base[1] - padAt(P)[1] > 1 || Math.hypot(P.base[0] - padAt(P)[0], P.base[2] - padAt(P)[2]) > 1 ? 0.22 : 0.12, 0).then((ok) => {
@@ -356,7 +393,7 @@ function placeOn(P, n) {
   says(words);
 }
 function toTray(P) { if (P.sent) clearSent(P); clearPreview(P); P.site = 0; P.seq = 0; setDown(P, () => beep(380, 0.08)); setSigns(); if (S.step === 'send') { S.step = 'place'; setStep('Place 3 landing pads'); }
-  says(['People walk to a pad to collect their parcels, and everybody would like a short walk. Drag each pad on to a yellow ring.']); }
+  says(['People walk to a pad to collect their parcels, and everybody would like a short walk. Drag each pad on to a yellow ring, or click a pad and then click a ring.']); }
 function toSend() { flagG.visible = false; S.step = 'send'; setStep('Send the parcels'); }
 
 // ---- sending the parcels ---------------------------------------------------------------------------------------------------------------------
@@ -529,7 +566,7 @@ function again() { beep(520, 0.06); $('view').parentElement.classList.remove('lp
   clearScene(); for (const P of S.pads) { for (const b of P.parcels) b.removeFromParent(); P.parcels = []; P.sent = false; P.busy = false; P.anim++; putPad(P); }
   setSigns(); const all = placed().length === 3; S.step = all ? 'send' : 'place';
   const words = []; if (!S.saidFaster) { words.push('The drones fly faster this time.'); S.saidFaster = true; }
-  words.push(all ? 'All 3 pads are placed. Now send the parcels: click each pad to send its drones. You can still move a pad first.' : 'People walk to a pad to collect their parcels, and everybody would like a short walk. Drag each pad on to a yellow ring.');
+  words.push(all ? 'All 3 pads are placed. Now send the parcels: click each pad to send its drones. You can still move a pad first.' : 'People walk to a pad to collect their parcels, and everybody would like a short walk. Drag each pad on to a yellow ring, or click a pad and then click a ring.');
   ui({ step: all ? 'Send the parcels' : 'Place 3 landing pads', say: words, tray: [] }); rings(); }
 
 // ---- keeping the pads, and the built town ---------------------------------------------------------------------------------------------------------
@@ -623,7 +660,7 @@ s.tick = (t) => { S.tt = t; if (S.step !== 'result') flagG.visible = false; lean
 function limitSigns() { let room = 4; const keep = (el, on) => { const ok = on && room > 0; if (ok) room--; el.style.visibility = ok ? '' : 'hidden'; };
   for (const p of Object.values(speech)) if (!p.hide) keep(p.el, true);
   for (const P of S.pads) if (!P.sendSign.hide) keep(P.sendSign.el, true);
-  for (const st of sites) if (st && !st.name.hide) keep(st.name.el, true);
+  for (const st of sites.filter((q) => q && !q.name.hide).sort((a, b) => (a.pri ?? 0) - (b.pri ?? 0))) keep(st.name.el, !st.nameOff);   /* the ring under the held pad, then the nearest */
   const tnow = performance.now(), gs = Object.values(groups).filter((g) => g.sign.el.style.visibility !== 'hidden'), rank = (g) => (tnow < (g.fresh || 0) ? 2 : 0) + (S.hotG === g ? 1 : 0);
   gs.sort((a, b) => rank(b) - rank(a)); for (const g of gs) keep(g.sign.el, true);
   if (!depotSign.hide) { keep(depotSign.el, true); depotLine.visible = depotSign.el.style.visibility !== 'hidden'; } }
@@ -643,7 +680,7 @@ window.sky.where = () => ({ fov: Math.round(cam.fov * 10) / 10, groups: Object.f
 const AT_STEP = QS.get('at'), PADS = (QS.get('pads') || '').split('').map(Number).filter((n) => n >= 1 && n <= 8).slice(0, 3);
 const TRIED = (QS.get('tried') || '').split(',').map((t) => t.split('').map(Number).filter((n) => n >= 1 && n <= 8)).filter((t) => t.length === 3);
 for (const t of TRIED) S.tries.push({ sites: t });
-const opening = ['A drone needs a safe place to land. The town can build 3 landing pads. There are 4 neighbourhoods, and 8 places a pad could go.', 'People walk to a pad to collect their parcels, and everybody would like a short walk. Drag each pad on to a yellow ring.'];
+const opening = ['A drone needs a safe place to land. The town can build 3 landing pads. There are 4 neighbourhoods, and 8 places a pad could go.', 'People walk to a pad to collect their parcels, and everybody would like a short walk. Drag each pad on to a yellow ring, or click a pad and then click a ring.'];
 if (AT_STEP === 'built' && PADS.length === 3) built(PADS);
 else if ((AT_STEP === 'send' || AT_STEP === 'result') && PADS.length === 3) {
   arrange(PADS); toSend(); ui({ step: 'Send the parcels', say: ['All 3 pads are placed. Now send the parcels: click each pad to send its drones. You can still move a pad first.'], tray: [] });

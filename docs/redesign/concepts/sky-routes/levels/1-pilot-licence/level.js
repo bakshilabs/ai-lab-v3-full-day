@@ -127,7 +127,8 @@ const sWait = (sec) => sTw(sec, () => {});
 function runTws() { for (const t of [...stws]) { const k = Math.min(1, (simT - t.t0) / t.d); t.fn(k); if (k >= 1) { stws.splice(stws.indexOf(t), 1); t.res(); } } }
 const timers = []; const after = (sec, fn) => timers.push({ at: simT + sec, fn });
 // whether a press is held anywhere on the page: the button after a landing waits until it is let go (REVIEW-played.md fault 11)
-let pressHeld = false; addEventListener('pointerdown', () => { pressHeld = true; }, true); for (const ev of ['pointerup', 'pointercancel', 'blur']) addEventListener(ev, () => { pressHeld = false; }, true);
+let pressHeld = false, lastUp = 0; addEventListener('pointerdown', () => { pressHeld = true; }, true); for (const ev of ['pointerup', 'pointercancel', 'blur']) addEventListener(ev, () => { pressHeld = false; lastUp = performance.now(); }, true);
+const pressQuiet = () => !pressHeld && performance.now() - lastUp > 700;   // no press held, and none let go in the last 0.7 seconds (a child tapping)
 let flow = 0;   // goes up by one whenever a new step starts, so that an older step's waits stop quietly
 
 // ---- the camera: fixed views, and the view behind the drone ----------------------------------------------------------------------------
@@ -498,7 +499,7 @@ function report(which) {
 }
 // the buttons after a landing come about a second later, and only once no press is held, so that a child still holding or tapping "Come down"
 // cannot press the next button by accident (REVIEW-played.md fault 11)
-function trayLater(make, id) { const wait = () => { if (id !== flow) return; if (pressHeld) { after(0.1, wait); return; } setTray(make()); evt('trayShown'); }; after(1.2, wait); }
+function trayLater(make, id) { const wait = () => { if (id !== flow) return; if (!pressQuiet()) { after(0.1, wait); return; } setTray(make()); evt('trayShown'); }; after(1.2, wait); }
 // Try the landing again (REVIEW-played.md fault 12): after a bumpy landing the drone rises from the pad back to where the landing began and the
 // child holds "Come down" again; the new landing replaces the old one in the same flight's report. The words are the landing's own (QUESTIONS.md 41).
 async function landAgain(which) {
