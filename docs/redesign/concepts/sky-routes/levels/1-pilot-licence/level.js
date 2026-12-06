@@ -558,7 +558,11 @@ function lookFlight(i) {
   ui({ step: W.report, say: [W.report1[0]], tray: [reportCard(fl), btn(W.back, 'sun', () => { C.moveOn++; beep(520); endStep(); })] });
 }
 function writeLicence() { const fl = flights[shown]; if (!fl) return;
-  const p = fl.path, n = Math.min(60, p.length), path = n < 2 ? p.map((q) => q.map(Math.round)) : Array.from({ length: n }, (_, k) => p[Math.round(k * (p.length - 1) / (n - 1))].map(Math.round));
+  // the town map draws licence.path as "Your first flight": the newest flight out from the Depot to the Hill Top green (the first flight, or a
+  // first flight flown again), without the points where the drone only rises or comes down in place, thinned to at most 60 points
+  const out = [...flights].reverse().find((f) => f.kind === 'out' || f.kind === 'again') || fl, raw = out.path, flat = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]) < 1.5;
+  let i0 = 0, i1 = raw.length - 1; while (i0 < i1 && flat(raw[i0 + 1], raw[0])) i0++; while (i1 > i0 && flat(raw[i1 - 1], raw[raw.length - 1])) i1--;
+  const p = raw.length ? [raw[0], ...raw.slice(i0 + 1, i1), raw[raw.length - 1]].filter((q, k, a) => k === 0 || q !== a[k - 1]) : [], n = Math.min(60, p.length), path = n < 2 ? p.map((q) => q.map(Math.round)) : Array.from({ length: n }, (_, k) => p[Math.round(k * (p.length - 1) / (n - 1))].map(Math.round));
   try { const r = readRec(); r.licence = { flights: flights.length, closeCalls: fl.close.length, lowOverPeople: fl.low.length, landing: fl.landing || 'gentle', path }; localStorage.setItem(REC, JSON.stringify(r)); } catch (e) { /* the level still plays */ } }
 
 // ---- the brief ---------------------------------------------------------------------------------------------------------------------------------------
