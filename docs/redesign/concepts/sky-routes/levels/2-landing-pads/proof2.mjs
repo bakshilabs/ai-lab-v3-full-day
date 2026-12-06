@@ -58,7 +58,7 @@ if (!only || only === 'A') {
   await drag(p, 'tray2', 'site3', [{ at: 0.5, name: 'third-drag-half-way-names-and-lines' }]);
   await shot(p, 'all-placed-send-buttons-1-5-3', 1500);
   // moving a placed pad by two clicks: the pad on the jetty, then the Old Town lane
-  { await still(p); const [x, y] = await spot(p, 'site5'); const c0 = await pose(p); await clickAt(p, x, y); await shot(p, 'clicked-the-jetty-pad-picked-up', 900);
+  { await still(p); const [x, y] = await spot(p, 'site5'); await clickAt(p, x, y); const c0 = await pose(p); await shot(p, 'clicked-the-jetty-pad-picked-up', 900);
     const [x1, y1] = await spot(p, 'site8'); await p.mouse.move(x1, y1, { steps: 12 }); await shot(p, 'pointer-on-the-old-town-ring', 700); const moved = !same(c0, await pose(p)); if (moved) faults++;
     await p.mouse.click(x1, y1); await p.waitForTimeout(1500); console.log(`   click the jetty pad, click Old Town lane: camera ${moved ? 'MOVED' : 'still'}; pads now ${JSON.stringify(await p.evaluate(() => window.sky.padSites()))}`); await shot(p, 'moved-by-two-clicks-send-buttons-1-8-3', 1200); }
   // a placed pad dragged to another ring in the send step

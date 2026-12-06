@@ -299,7 +299,14 @@ function layoutPins() { const view = $('view'), vr = view.getBoundingClientRect(
     const prev = p.off || [0, 0]; let off = !hit(at(prev)) ? prev : PIN_STEPS.find((o) => !hit(at(o))) || PIN_STEPS.reduce((m, o) => (cost(at(o)) < cost(at(m)) ? o : m), [0, 0]);
     if (off !== prev && !hit(at([0, 0]))) off = [0, 0];
     p.off = off; box.push(at(off)); p.el.style.marginLeft = `${off[0]}px`; p.el.style.marginTop = `${off[1] - 12}px`;
-    if (sentenceOf === p && !sentence.hide) { sentence.el.style.marginLeft = `${off[0]}px`; sentence.el.style.marginTop = `${off[1] - 78}px`; } } }
+    if (sentenceOf === p && !sentence.hide) placeSentence(ax, ay, off, box.slice(0, hard), W, H); } }
+/* the sentence of an open pin stands above its pin, or below it or beside it when above would lie under the title, the chips or the surprise card
+   (REVIEW-played.md, second play) */
+function placeSentence(ax, ay, off, hardBox, W, H) { const el = sentence.el, w = el.offsetWidth, h = el.offsetHeight;
+  const tries = [[off[0], off[1] - 78], [off[0], off[1] + 14 + h], [off[0] - w / 2 - 40, off[1] - 30], [off[0] + w / 2 + 40, off[1] - 30], [off[0], off[1] - 78 - 70]];
+  const rect = ([mx, my]) => [ax + mx - w / 2, ay + my - h, ax + mx + w / 2, ay + my];
+  const bad = (r) => r[0] < 4 || r[2] > W - 4 || r[1] < 4 || r[3] > H - 4 || hardBox.some((q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
+  const m = tries.find((t) => !bad(rect(t))) || tries[0]; el.style.marginLeft = `${m[0]}px`; el.style.marginTop = `${m[1]}px`; }
 const NOTES = [marketSign, repairSign, sensorSign];
 function keepNotes(box, W, H) { const top = [...document.querySelectorAll('.top .chip, .top .step, .top .trial')].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect()), vr = $('view').getBoundingClientRect();
   for (const n of NOTES) { const el = n.el; if (n.hide || el.style.display === 'none') { el.style.marginLeft = el.style.marginTop = '0px'; continue; } const ax = parseFloat(el.style.left), ay = parseFloat(el.style.top); if (!isFinite(ax)) continue;
