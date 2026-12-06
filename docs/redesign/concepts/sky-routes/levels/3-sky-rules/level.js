@@ -208,10 +208,10 @@ let taxiBusy = 0;
 function stepBuild(first = false) {
   fadePlates(); S.step = 'build'; document.body.className = 'build'; ending = false; nearTowards(0); demoVisible(true); showGap(S.gap); showSheets(S.heights); clearSigns(); clearFlights(); clearPins();
   const rules = document.createElement('div'); rules.className = 'rules'; const desk = document.createElement('div'); desk.className = 'desk'; desk.append(zonesCard(), gapCard(), heightsCard());   // the three rules on one control desk (director, round 3)
-  rules.append(desk, btn('Send one sky taxi with no rules', 'solo', sendOneTaxi), btn('Send the first 3 flights', 'sun send', () => startTest()));
-  // the yellow button closes the row of cards, so that Florence's words can use the whole width above them
+  rules.append(desk);
+  // the two send buttons stand beside Florence's words, so that the desk has the whole width below them (director, round 3)
   const main = document.createElement('div'); main.className = 'main'; main.append(rules);
-  const btns = document.createElement('div'); btns.className = 'btns';
+  const btns = document.createElement('div'); btns.className = 'btns sendrow'; btns.append(btn('Send one sky taxi with no rules', 'solo', sendOneTaxi), btn('Send the first 3 flights', 'sun send', () => startTest()));
   ui({ step: 'Sky Rules', say: first || !S.tests.length ? W.open : [W.open[2]], tray: [btns, main] }); }
 
 // "Send one sky taxi with no rules": one sky taxi from the launch point straight to the West stop at height 22 in 6 seconds. It is a help, not a gate

@@ -15,7 +15,7 @@
   .band { min-height: 0; padding: 6px 12px 8px 4px; grid-template-columns: 92px minmax(0, 1fr); }
   .band .flo { width: 88px; height: 116px; }
   .right { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "say btns" "main main"; gap: 6px 12px; align-items: center; }
-  .say { grid-area: say; max-width: none; font-size: 17px; align-self: center; line-height: 1.25; padding: 6px 14px 7px; }
+  .say { grid-area: say; max-width: none; font-size: 16px; align-self: center; line-height: 1.25; padding: 6px 14px 7px; }
   .say p + p { margin-top: 2px; }
   .say:empty { visibility: hidden; min-height: 44px; }
   .tray { display: contents; }
@@ -25,8 +25,8 @@
   .btn { min-height: 56px; }
   /* the rules as one control desk (director, round 3): the three rules share one panel, divided only by space and a faint rule, with large
      picture buttons; the chosen setting is yellow, pressed in and marked; the "Send" button is the largest thing in the band */
-  .rules { display: grid; grid-template-columns: minmax(0, 1fr) 132px 176px; gap: 10px; align-items: stretch; }
-  .desk { display: grid; grid-template-columns: minmax(0, 0.5fr) minmax(0, 1.62fr) minmax(0, 1.18fr); background: #fff; border: 3px solid var(--ui-ink); border-radius: 16px; box-shadow: var(--ui-shadow-rest); }
+  .rules { display: block; }
+  .desk { display: grid; grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.62fr) minmax(0, 1.36fr); background: #fff; border: 3px solid var(--ui-ink); border-radius: 16px; box-shadow: var(--ui-shadow-rest); }
   .rule { display: flex; flex-direction: column; gap: 5px; padding: 6px 10px 8px; min-width: 0; }
   .rule + .rule { border-left: 2px solid var(--ui-paper-dim); }
   .rule h3 { margin: 0; font: 800 17px/1.1 var(--ui-display); }
@@ -34,8 +34,9 @@
   .rule .count { display: flex; align-items: center; gap: 6px; font: 800 16px/1.15 var(--ui-body); }
   .rule .count svg { width: 30px; height: 30px; flex: none; }
   .rule .btn { min-height: 50px; padding: 4px 14px; font-size: 17px; }
-  .solo { align-self: stretch; white-space: normal; line-height: 1.15; font-size: 17px; padding: 6px 10px; }
-  .rules > .btn.send { align-self: stretch; min-height: 100%; white-space: normal; line-height: 1.12; padding: 8px 10px; font-size: 22px; border-width: 4px; }
+  .btns.sendrow { flex-direction: row; align-items: stretch; } .btns.sendrow .btn { white-space: normal; line-height: 1.12; }
+  .solo { width: 150px; font-size: 17px; padding: 6px 10px; }
+  .btn.send { width: 230px; min-height: 76px; padding: 8px 12px; font-size: 23px; border-width: 4px; }
   /* the slider of the gap: a track with a yellow knob that snaps to three stops, each stop a large picture button */
   .slider { position: relative; height: 30px; margin: 0 4px; touch-action: none; cursor: pointer; }
   .slider .track { position: absolute; left: 16.6%; right: 16.6%; top: 10px; height: 10px; background: var(--ui-paper-dim); border: 2px solid var(--ui-ink); border-radius: 6px; }
@@ -94,10 +95,10 @@
   /* the result is one compact card no taller than a third of the window: Florence's words and the rows on the left, the list of tests and the
      two buttons beside them. The rows are large enough to read at a glance, with their pictures first (director, round 3) */
   body.result .band { padding-top: 5px; padding-bottom: 6px; }
-  body.result .right { grid-template-columns: minmax(0, 1fr) 226px; grid-template-areas: "say btns" "main btns"; gap: 5px 10px; align-items: start; }
+  body.result .right { grid-template-columns: minmax(0, 1fr) 204px; grid-template-areas: "say btns" "main btns"; gap: 5px 10px; align-items: start; }
   body.result .btns { align-self: stretch; justify-content: center; } body.result .btns .btn { min-height: 54px; white-space: normal; line-height: 1.15; }
   body.result .say { padding: 4px 12px 5px; font-size: 16px; }
-  body.result .resgrid { grid-template-columns: minmax(0, 1fr) 196px; gap: 8px; }
+  body.result .resgrid { grid-template-columns: minmax(0, 1fr) 250px; gap: 8px; }
   body.result .rows { gap: 3px; padding: 5px 10px; }
   body.result .rrow { font: 700 17px/1.18 var(--ui-body); grid-template-columns: 118px minmax(0, 1fr) 34px; gap: 8px; }
   body.result .rrow + .rrow { padding-top: 3px; }
@@ -111,7 +112,7 @@
   body.result .rrow .mark { width: 32px; height: 32px; font-size: 21px; }
   body.result .tried > b { font-size: 17px; margin-bottom: 6px; }
   body.result .trybtn { height: 36px; font-size: 16px; }
-  body.result .tried .chips { height: 88px; }
+  body.result .tried .chips { height: 44px; }
   body.result .tried .shown { font: 700 16px/1.25 var(--ui-body); }
   /* ---- feel (LOOK-AND-FEEL-UPGRADE.md, Part B) ---- */
   html, body { background: #8fc8f0; }
@@ -128,7 +129,7 @@
   .edgetint.on { animation: tintpulse .9s ease-in-out; } @keyframes tintpulse { 35% { opacity: 1; } }
   .skyfade { position: absolute; inset: 0; background: #8fc8f0; z-index: 9; pointer-events: none; transition: opacity .4s ease-out; } .skyfade.gone { opacity: 0; }
   /* ---- smaller windows ---- */
-  @media (max-width: 1100px) { .rules { grid-template-columns: minmax(0, 1fr) 118px 150px; gap: 6px; } .rule { padding: 6px 8px 8px; } .stop svg, .pick svg { width: 64px; } .rules > .btn.send { font-size: 20px; } .solo { font-size: 16px; } .rrow { grid-template-columns: 100px minmax(0, 1fr) 28px; font-size: 15px; } }
+  @media (max-width: 1100px) { .rule { padding: 6px 8px 8px; } .stop svg, .pick svg { width: 64px; } .btn.send { width: 190px; font-size: 20px; } .solo { width: 128px; font-size: 16px; } .rrow { grid-template-columns: 100px minmax(0, 1fr) 28px; font-size: 15px; } }
   @media (max-width: 900px), (max-height: 640px) { .say { font-size: 16px; } .btn { min-height: 56px; } .band { grid-template-columns: 84px minmax(0, 1fr); min-height: 0; } }
 </style>
 </head>
