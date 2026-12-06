@@ -60,10 +60,12 @@ function craftOf(parent, { size = 1, foot = 1, bob = 0.15, build, glow = null, s
   const pool = glow ? new THREE.Mesh(new THREE.CircleGeometry(foot * size * 2.6, 28), new THREE.MeshBasicMaterial({ map: softTex('dot'), color: new THREE.Color(glow), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })) : null;
   if (pool) { pool.rotation.x = -Math.PI / 2; pool.renderOrder = 2; pool.visible = false; parent.add(pool); }
   // the trail: a ribbon of the fleet's colour in two crossed strips that fades to nothing along its length; off until trail(true) is called
-  const TN = 40, trailPts = [], trailGeo = new THREE.BufferGeometry(), tpos = new Float32Array(TN * 4 * 3), tcol = new Float32Array(TN * 4 * 3), tidx = [];
+  const TN = 120, trailPts = [], trailGeo = new THREE.BufferGeometry(), tpos = new Float32Array(TN * 4 * 3), tcol = new Float32Array(TN * 4 * 4), tidx = [];
   for (let i = 0; i < TN - 1; i++) for (const o of [0, 2]) { const a = i * 4 + o, b = a + 1, c = a + 4, d = a + 5; tidx.push(a, c, b, b, c, d); }
-  trailGeo.setAttribute('position', new THREE.BufferAttribute(tpos, 3)); trailGeo.setAttribute('color', new THREE.BufferAttribute(tcol, 3)); trailGeo.setIndex(tidx);
+  trailGeo.setAttribute('position', new THREE.BufferAttribute(tpos, 3)); trailGeo.setAttribute('color', new THREE.BufferAttribute(tcol, 4)); trailGeo.setIndex(tidx);
   const trailMesh = new THREE.Mesh(trailGeo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  // by day (NIGHT.v under 0.3) the trail is a thin ribbon of the fleet's own colour drawn normally, below the bloom's threshold; at dusk and night it glows
+  let trailDay = null, parked = false; const DAYK = 0.6;
   trailMesh.frustumCulled = false; trailMesh.visible = false; parent.add(trailMesh); const trailCol = new THREE.Color(glow || '#ffffff'); let trailLen = 0;
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(foot * size, 28), SHADOW.clone()); shadow.rotation.x = -Math.PI / 2; shadow.renderOrder = 1; parent.add(shadow);
   const state = { x: 0, y: 0, z: 0, heading: 0, pitch: 0, roll: 0, hop: 0, tagged: null };
@@ -71,9 +73,15 @@ function craftOf(parent, { size = 1, foot = 1, bob = 0.15, build, glow = null, s
     const g = groundAt(state.x, state.z), above = Math.max(0, state.y - g); shadow.position.set(state.x, g + 0.06, state.z); shadow.material.opacity = 0.26 * Math.max(0.35, 1 - above / 60); shadow.scale.setScalar(1 + above / 80);
     if (state.tagged) state.tagged.pos.set(state.x, state.y + 2.2 * size + 0.6, state.z);
     if (pool) { const n = NIGHT.v; pool.visible = n > 0.05; pool.position.set(state.x, g + 0.08, state.z); pool.material.opacity = 0.55 * n * Math.max(0.25, 1 - above / 50); }
-    if (trailLen) { const l = trailPts[0]; if (!l || Math.hypot(l[0] - state.x, l[1] - state.y, l[2] - state.z) > 0.25) { trailPts.unshift([state.x, state.y, state.z]); let d = 0; for (let i = 1; i < trailPts.length; i++) { d += Math.hypot(trailPts[i][0] - trailPts[i - 1][0], trailPts[i][1] - trailPts[i - 1][1], trailPts[i][2] - trailPts[i - 1][2]); if (d > trailLen || i >= TN) { trailPts.length = i; break; } } drawTrail(); } } };
-  const drawTrail = () => { const n = trailPts.length, w = 0.32 * size; for (let i = 0; i < TN; i++) { const p = trailPts[Math.min(i, n - 1)] || [state.x, state.y, state.z], f = n > 1 ? Math.max(0, 1 - i / (n - 1)) : 0, ww = w * (0.4 + 0.6 * f), k = f * f * (0.6 + 0.8 * NIGHT.v);
-      tpos.set([p[0] - ww, p[1], p[2], p[0] + ww, p[1], p[2], p[0], p[1] - ww, p[2], p[0], p[1] + ww, p[2]], i * 12); for (let j = 0; j < 4; j++) tcol.set([trailCol.r * k, trailCol.g * k, trailCol.b * k], i * 12 + j * 3); }
+    parked = above < 2.2; if (trailLen) trailMesh.visible = !parked;
+    if (trailLen && parked) trailPts.length = 0;
+    if (trailLen && !parked) { const l = trailPts[0]; if (!l || Math.hypot(l[0] - state.x, l[1] - state.y, l[2] - state.z) > 0.25) { trailPts.unshift([state.x, state.y, state.z]); let d = 0; for (let i = 1; i < trailPts.length; i++) { d += Math.hypot(trailPts[i][0] - trailPts[i - 1][0], trailPts[i][1] - trailPts[i - 1][1], trailPts[i][2] - trailPts[i - 1][2]); if (d > trailLen || i >= TN) { trailPts.length = i; break; } } drawTrail(); } } };
+  const drawTrail = () => { const day = NIGHT.v < 0.3;
+    if (day !== trailDay) { trailDay = day; trailMesh.material.blending = day ? THREE.NormalBlending : THREE.AdditiveBlending; trailMesh.material.needsUpdate = true; }
+    const n = trailPts.length, w = (day ? 0.13 : 0.32) * size; for (let i = 0; i < TN; i++) { const p = trailPts[Math.min(i, n - 1)] || [state.x, state.y, state.z], f = n > 1 ? Math.max(0, 1 - i / (n - 1)) : 0, ww = w * (day ? 0.6 + 0.4 * f : 0.4 + 0.6 * f), k = f * f * (0.6 + 0.8 * NIGHT.v);
+      tpos.set([p[0] - ww, p[1], p[2], p[0] + ww, p[1], p[2], p[0], p[1] - ww, p[2], p[0], p[1] + ww, p[2]], i * 12);
+      const c = day ? [trailCol.r * DAYK, trailCol.g * DAYK, trailCol.b * DAYK, 0.85 * f] : [trailCol.r * k, trailCol.g * k, trailCol.b * k, 1];
+      for (let j = 0; j < 4; j++) tcol.set(c, i * 16 + j * 4); }
     trailGeo.attributes.position.needsUpdate = true; trailGeo.attributes.color.needsUpdate = true; };
   const api = {
     group: outer, body, size, parts,
@@ -81,9 +89,10 @@ function craftOf(parent, { size = 1, foot = 1, bob = 0.15, build, glow = null, s
     set(x, y, z, heading = state.heading) { Object.assign(state, { x, y, z, heading }); place(); return api; },
     setTilt(pitch = 0, roll = 0) { state.pitch = pitch; state.roll = roll; place(); },
     tick(t) { for (const [k, r] of spin.entries()) r.rotation.y = t * 22 * (k % 2 ? -1 : 1); body.position.y = Math.sin(t * 2.1 + size * 3.7) * bob; if (parts.tick) parts.tick(t);
-      if (flash) { const on = ((t + size * 0.37) % 1) < 0.09; flash.visible = on; flash.userData.halo.sp.visible = on; } },
+      if (flash) { const on = ((t + size * 0.37) % 1) < 0.09; flash.visible = on; flash.userData.halo.sp.visible = on && !(high && NIGHT.v < 0.3); }
+      if (beacon) beacon.update(); if (trailLen && (NIGHT.v < 0.3) !== trailDay) drawTrail(); },
     // a ribbon of the fleet's colour behind the craft, `length` units long, that fades to nothing; trail(false) takes it away
-    trail(on = true, length = 14) { trailLen = on ? length : 0; trailMesh.visible = !!on; trailPts.length = 0; if (on) { trailPts.push([state.x, state.y, state.z]); drawTrail(); } return api; },
+    trail(on = true, length = 14) { trailLen = on ? Math.min(30, length) : 0; trailMesh.visible = !!on; trailPts.length = 0; if (on) { trailPts.push([state.x, state.y, state.z]); drawTrail(); } return api; },
     // a close call: it rocks twice from side to side in 0.6 seconds while a ring of white light opens round it and fades
     wobble() { const ring = new THREE.Mesh(RINGGEO, softMat('#ffffff', 0.9, { side: THREE.DoubleSide })); ring.material.color.multiplyScalar(2.2); ring.rotation.x = -Math.PI / 2; parent.add(ring);
       ring.position.set(state.x, state.y, state.z); const roll0 = state.roll;
@@ -96,9 +105,16 @@ function craftOf(parent, { size = 1, foot = 1, bob = 0.15, build, glow = null, s
       state.tagged = plate(cur, text, [state.x, state.y + 2.2 * size + 0.6, state.z]); return state.tagged; },
     dispose() { api.tag(null); outer.removeFromParent(); shadow.removeFromParent(); shadow.geometry.dispose(); if (pool) pool.removeFromParent(); trailMesh.removeFromParent(); trailGeo.dispose(); body.traverse((m) => { if (m.userData.halo) HALOS.delete(m.userData.halo); }); },
   };
-  if (high && glow) { const bc = new THREE.Sprite(new THREE.SpriteMaterial({ map: softTex('dot'), color: new THREE.Color(glow), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.95 }));
-    bc.position.set(0, 1.0, 0); bc.scale.setScalar(3.4); body.add(bc); }
-  place(); if (high) api.trail(true, 10); return api;
+  // the light on a high craft: by day a small crisp spot of the fleet's own colour, kept under the bloom's threshold (no halo, never white);
+  // at dusk and at night a glowing halo of that colour comes up with NIGHT.v. Parked on a pad (less than 2.2 above the ground) it is dim.
+  let beacon = null;
+  if (high && glow) { const dayMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(glow).multiplyScalar(DAYK) }), spot = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 8), dayMat);
+    spot.position.set(0, 1.0, 0); body.add(spot);
+    const bc = new THREE.Sprite(new THREE.SpriteMaterial({ map: softTex('dot'), color: new THREE.Color(glow), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
+    bc.position.set(0, 1.0, 0); bc.scale.setScalar(3.4); body.add(bc);
+    beacon = { update() { const n = NIGHT.v, glowOn = n >= 0.3; bc.visible = glowOn; bc.material.opacity = 0.95 * Math.min(1, (n - 0.3) / 0.3) * (parked ? 0.3 : 1);
+      dayMat.color.set(glow).multiplyScalar(parked ? DAYK * 0.45 : DAYK); } }; }
+  place(); if (beacon) beacon.update(); if (high) api.trail(true, 10); return api;
 }
 // a rotor: a blurred disc, brighter at its rim, with two faint streaks that turn with it (never still blades)
 const ROTORGEO = new THREE.CircleGeometry(1, 32); ROTORGEO.rotateX(-Math.PI / 2);

@@ -166,8 +166,11 @@ if (from === 1 && to === 7) {
   const pads = await p.evaluate(() => JSON.parse(localStorage.getItem('skyroutes.v1')).pads); console.log(`   pads after playing again: ${JSON.stringify(pads)} ${JSON.stringify(pads) === '[1,3,7]' ? '(right)' : '(NOT 1, 3 and 7)'}`);
   await p.close();
   // a sign that is not open, clicked in a game where only the opening has been played
-  const q = await openGame('map=0'); shown = 0; await mapShot(q, 'only-the-opening-played'); await clickSign(q, 4); await q.waitForTimeout(700); await save(q, 'map-locked-sign-clicked');
+  const q = await openGame('map=0'); shown = 0; await mapShot(q, 'only-the-opening-played'); // the sign's words stay 3 seconds, and a picture can take longer than that on this machine, so for this picture only a wait of 3 seconds is made a minute
+  await q.evaluate(() => { const st = window.setTimeout; window.setTimeout = (fn, ms, ...a) => st(fn, ms === 3000 ? 60000 : ms, ...a); });
+  await clickSign(q, 4); await q.waitForTimeout(700);
   console.log('   words of the locked sign:', await q.evaluate(() => [...document.querySelectorAll('.plate.reason')].filter((e) => e.style.display !== 'none').map((e) => e.textContent).join(' | ')));
+  await save(q, 'map-locked-sign-clicked');
   // the pointer rested on the nurse
   const [x, y] = await q.evaluate(() => window.game.personSpot('nurse')); await q.mouse.move(x, y, { steps: 6 }); await q.waitForTimeout(800); await save(q, 'map-pointer-on-the-nurse');
   console.log('   words of the nurse:', await q.evaluate(() => [...document.querySelectorAll('.plate.speech')].filter((e) => e.style.display !== 'none').map((e) => e.textContent).join(' | ')));

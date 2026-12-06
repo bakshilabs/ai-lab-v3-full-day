@@ -6,7 +6,7 @@ import { THREE, newScene, setScene, start, tw, glide, plate, hitBox, QS, SPEED, 
 import { B, group, familyGroup } from '../../../level-kit/blocks.js';
 import { chime, beep } from '../../../level-kit/sound.js';
 import { buildDistrict, districtLook, applyLook } from '../../district/district.js';
-import { drone, emergencyDrone, taxi, noFly, crew, fleetColour } from '../../district/craft.js';
+import { drone, emergencyDrone, taxi, noFly, crew, nurse, baker, fleetColour } from '../../district/craft.js';
 import { findWay } from '../../district/routes.js';
 import { groundAt, SITES, POINTS, toSquare, kindAt } from '../../district/layout.js';
 import { alert as ping, whoosh, urgent, flap, thud, hum, wind as windSound, ambience } from '../../district/sky-sound.js';
@@ -245,7 +245,7 @@ async function runPart(part, { instant = false } = {}) {
   if (!instant) try { ambience(c0 / 60); } catch (e) { /* no sound */ }   // B5.1: the shared bed of open air, at the part's time
   S.run = run; S.part = part; S.u = 0; S.clock = c0; S.dur = repeat ? 5 : 10; town.plane.park(); S.planeEv = null; town.herons.settle();
   computeRoutes(); prepPart(run); smooth(instant ? 0.01 : 0.8); setTime(c0); if (instant || !S.camFrom) setTheta(thetaOf(c0));
-  if (!instant) { setRig(1); S.cut = { run, ...chooseCut(run) }; S.cut.gen = cutEyeGen(S.cut.T, s.eye, S.cut.at); S.cut.t0 = performance.now(); }
+  if (!instant) { setRig(1); S.cut = { run, ...chooseCut(run) }; if (!S.cut.eye) { S.cut.gen = cutEyeGen(S.cut.T, s.eye, S.cut.at, S.cut.near); S.cut.t0 = performance.now(); } }
   for (const c of C) c.up = false; S.running = true;
   if (instant) for (let k = 1; k <= 100; k++) advance(k / 10, true);
   else await runClock(S.dur, (k) => advance(k * 10, false));
@@ -449,16 +449,20 @@ const rigK = () => rig.from + (rig.to - rig.from) * ease(clamp((performance.now(
 function setRig(to) { const v = rigK(); Object.assign(rig, { from: v, to, t0: performance.now() }); }
 /* One low cut in each run (DIRECTOR-AFTER-REVIEW.md, point 2): for two seconds of the part's clock (one second on a faster repeat, since the clock then
    runs twice as fast) the camera comes down among the people at the moment that matters, then goes back up. The clock does not stop, so no wait grows. */
-function chooseCut(run) { const nz = run.events.find((e) => e.kind === 'noisy');
-  if (nz) { const g = groundAt(nz.x, nz.z); return { u: nz.u, T: [nz.x, g, nz.z], at: [nz.x, g + 3.5, nz.z] }; }
-  if (run.part === 'morning') return { u: 5, T: [39, 0, -3.5], at: [39, 3.5, -7] };                                  // the crew beside the Depot as thirty extra parcels arrive
-  if (run.part === 'afternoon') { const p = padAt(run.closedIdx); return { u: 5, T: p, at: [p[0], p[1] + 3.5, p[2]] }; }                   // the repair crew at the closed pad
-  return { u: 5, T: [-53.4, 0, -3.5], at: [-54, 3.8, -4.5] }; }
+// The three low views are placed by hand (the director, after the review): the market street with its stallholders looking up as the extra parcels
+// fly over, the repair crew at the closed pad, and the hospital roof with its nurses as the emergency drone lifts off in its blue light. People stand
+// 6 to 10 units from the camera, so that they are more than 100 pixels tall, and nothing stands between the camera and them.
+const stallholders = [[29.5, 2.4, Math.PI - 0.5], [33.5, 2.6, Math.PI], [37.5, 2.4, Math.PI + 0.4]].map(([x, z, h]) => baker(s.g, { at: [x, 0, z], heading: h }).lookUp(true));
+const roofNurses = [[-52.3, -3.9, -2.2], [-52.6, -10.4, -1.2]].map(([x, z, h]) => nurse(s.g, { at: [x, 15, z], heading: h }).lookUp(true));
+function chooseCut(run) {
+  if (run.part === 'morning') return { u: 5.6, eye: [26.5, 1.9, -1.4], at: [34.5, 5.2, 2.2] };
+  if (run.part === 'afternoon') { const p = padAt(run.closedIdx); return { u: 5.4, T: p, at: [p[0], p[1] + 2.2, p[2]], near: true }; }
+  return { u: 5.2, eye: [-44.5, 17.3, -5.2], at: [-56, 18.8, -7.6] }; }
 // where the low camera stands: 12 to 16 units from the place at a child's eye height, on open ground (never inside a building or under a roof), never
 // looking through the red glass of a no-fly square, and where it can see the people at the place, or at least the air just above them; among the
 // spots that pass, the one nearest the high camera's side is taken, so that the picture keeps the same side of the town
 const cutRay = new THREE.Raycaster();
-function* cutEyeGen(T, eye, A) { const base = Math.atan2(eye[0] - T[0], eye[2] - T[2]), closed = Mo.closedCells(R); cutRay.camera = cam;
+function* cutEyeGen(T, eye, A, near = false) { const base = Math.atan2(eye[0] - T[0], eye[2] - T[2]), closed = Mo.closedCells(R); cutRay.camera = cam;
   const inGlass = (px, pz) => closed.some(([i, j]) => Math.abs(px - (12 * i - 81)) < 6.8 && Math.abs(pz - (12 * j - 69)) < 6.8);
   const solid = (o, d, far) => { cutRay.set(o, d); cutRay.far = far; try { return cutRay.intersectObject(town.group, true).some((h) => h.object.visible !== false && h.object.material && !h.object.material.transparent); } catch (e) { return false; } };
   const clear = (E, y) => { const o = new THREE.Vector3(...E), d = new THREE.Vector3(T[0], T[1] + y, T[2]).sub(o), len = d.length(); return !solid(o, d.normalize(), len - 3); };
@@ -468,8 +472,8 @@ function* cutEyeGen(T, eye, A) { const base = Math.atan2(eye[0] - T[0], eye[2] -
     for (const sx of [-1.4, 0, 1.4]) for (const sy of [-0.7, 0, 0.7]) { const d = f.clone().addScaledVector(r, sx * t).addScaledVector(u, sy * t).normalize(); if (!solid(o, d, len * 0.6)) n++; }
     return n / 9; };
   let best = null, bs = -Infinity;
-  for (const dist of [11, 15, 19]) for (let n = 0; n < 16; n++) { const a = base + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * Math.PI / 8, x = T[0] + Math.sin(a) * dist, z = T[2] + Math.cos(a) * dist;
-    const sq = toSquare(x, z); if (!['grass', 'road', 'park', 'square', 'meadow', 'fields'].includes(kindAt(sq.c, sq.r))) continue;
+  for (const dist of near ? [7, 8.5, 10] : [11, 15, 19]) for (let n = 0; n < 16; n++) { const a = base + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * Math.PI / 8, x = T[0] + Math.sin(a) * dist, z = T[2] + Math.cos(a) * dist;
+    const sq = toSquare(x, z); if (!['grass', 'road', 'park', 'square', 'meadow', 'fields', 'hill'].includes(kindAt(sq.c, sq.r))) continue;
     let through = false; for (let f = 0; f <= 1.001 && !through; f += 0.05) through = inGlass(x + (T[0] - x) * f * 0.85, z + (T[2] - z) * f * 0.85); if (through) continue;
     for (const lift of [1.8, 3.2]) { const E = [x, Math.max(groundAt(x, z), T[1]) + lift, z];
       if (solid(new THREE.Vector3(x, 80, z), new THREE.Vector3(0, -1, 0), 80 - E[1] - 0.3)) continue;
