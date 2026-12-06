@@ -225,7 +225,8 @@ const school = (on) => { for (const k of playground) k.coverEars(on); teacherFig
 // joined by a thin dark line to the head of the one who speaks it (QUESTIONS.md 7)
 const INK = new THREE.MeshBasicMaterial({ color: '#1f2a44' });
 function leader(a, b) { const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), m = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, d.length(), 6), INK);
-  m.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); s.g.add(m); return m; }
+  m.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); m.userData.L0 = d.length(); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); s.g.add(m); return m; }
+function moveLeader(m, a, b) { const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]); m.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); m.scale.y = d.length() / m.userData.L0; m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); }
 const SPEAK = {
   2: { head: [-24.5, 6.6, 19], at: [-86, -0.6, 60], cls: 'to-left' },
   8: { head: () => [groups.old.x - 3.5, groups.old.y + 6.6, groups.old.z], at: [88, -0.6, 60], cls: 'to-right' },
@@ -648,12 +649,26 @@ function keepIn() { const vw = view.clientWidth, vh = view.clientHeight;
     /* a sign that would sit under a pill at the top steps to the pill's right, beside its own neighbours, instead of going out of sight */
     { const q = hit(el.getBoundingClientRect()); if (q) { const r1 = el.getBoundingClientRect(), d2 = q.right + 8 - r1.left; if (r1.right + d2 < v.right - 8) el.style.marginLeft = `${Math.round(dx + d2)}px`; } }
     const r2 = el.getBoundingClientRect(), talk = Object.values(speech).some((sp) => { if (sp.hide) return false; const q = sp.el.getBoundingClientRect(); return q.width && r2.left < q.right && r2.right > q.left && r2.top < q.bottom && r2.bottom > q.top; });
-    el.style.visibility = r2.bottom > v.bottom - 4 || r2.top < v.top || hit(r2) || talk ? 'hidden' : ''; } for (const el of floorSigns()) { if (el.style.display === 'none') continue; const left = parseFloat(el.style.left) || 0, w = el.offsetWidth, toLeft = el.classList.contains('to-left'), mid = el.classList.contains('up');
+    el.style.visibility = r2.bottom > v.bottom - 4 || r2.top < v.top || hit(r2) || talk ? 'hidden' : ''; }
+  /* after the played review: on the result a speech sign on the floor never covers a flag; it steps back across the floor, with its line, until it is clear */
+  if (flagG.visible) { const fr = flags.map((F) => { const bx = new THREE.Box3().setFromObject(F.g), xs = [], ys = []; for (const X of [bx.min.x, bx.max.x]) for (const Y of [bx.min.y, bx.max.y]) for (const Z of [bx.min.z, bx.max.z]) { const q = spotOf(X, Y, Z); xs.push(q[0]); ys.push(q[1]); } return { l: Math.min(...xs), r: Math.max(...xs), t: Math.min(...ys), b: Math.max(...ys) }; });
+    for (const [n, p] of Object.entries(speech)) { if (p.up || p.hide) continue; const o = SPEAK[n], w = p.el.offsetWidth, h = p.el.offsetHeight; if (!w) continue; const at = [...o.at];
+      for (let k = 0; k < 16; k++) { const [ax, ay] = spotOf(...at), l = o.cls === 'to-left' ? ax - w : ax, b = { l, r: l + w, t: ay - h / 2, b: ay + h / 2 }; if (!fr.some((q) => hits(b, q, 6))) break; at[2] -= 3; }
+      p.pos.set(...at); moveLeader(p.line, headOf(n), at); } }
+  else for (const [n, p] of Object.entries(speech)) if (!p.up && p.pos.z !== SPEAK[n].at[2]) { p.pos.set(...SPEAK[n].at); moveLeader(p.line, headOf(n), SPEAK[n].at); }
+  for (const el of floorSigns()) { if (el.style.display === 'none') continue; const left = parseFloat(el.style.left) || 0, w = el.offsetWidth, toLeft = el.classList.contains('to-left'), mid = el.classList.contains('up');
   const a = mid ? left - w / 2 : toLeft ? left - w : left, shift = Math.min(0, vw - 10 - (a + w)) + Math.max(0, 10 - a); el.style.marginLeft = `${Math.round(shift)}px`; }
-  /* two 'Send parcels here' signs that would overlap: the lower one steps sideways, away from the other, so that it never comes down over its own pad */
-  const ss = S.pads.map((P) => P.sendSign).filter((q) => !q.hide); for (const q of ss) q.el.style.translate = '';   /* the kit's nod animates margin-top, so the step uses translate */
-  ss.sort((a, b) => a.el.getBoundingClientRect().top - b.el.getBoundingClientRect().top).forEach((q, i, all) => { for (const o of all.slice(0, i)) { const A = o.el.getBoundingClientRect(), B = q.el.getBoundingClientRect();
-    if (A.left < B.right && A.right > B.left && A.top < B.bottom && A.bottom > B.top) { const dx = B.left + B.width / 2 >= A.left + A.width / 2 ? A.right - B.left + 6 : -(B.right - A.left + 6); q.el.style.translate = `${Math.round((parseFloat(q.el.style.translate) || 0) + dx)}px 0`; } } }); }
+  /* after the played review: a 'Send parcels here' sign never covers a pad or its yellow ring, nor another such sign. From where it stands it first rises
+     a little at a time; if that does not clear it, it stands to the right of its own pad, then to the left, then below it */
+  const ss = S.pads.filter((P) => !P.sendSign.hide); for (const P of ss) P.sendSign.el.style.translate = '';   /* the kit's nod animates margin-top, so the step uses translate */
+  if (ss.length) { const cr = canvas.getBoundingClientRect(), pills = [...document.querySelectorAll('.top > *')].map((q) => { const r = q.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; });
+    const shrink = (q, k) => { const w = (q.r - q.l) * k, h = (q.b - q.t) * k; return { l: q.l + w, r: q.r - w, t: q.t + h, b: q.b - h, cx: q.cx, cy: q.cy }; };
+    const discs = new Map(S.pads.filter((P) => P.site).map((P) => { const [x, y, z] = padAt(P); return [P, shrink(discBox(x, y + 0.6, z, P.ring.visible ? 8.6 : PADR), 0.1)]; }));
+    const done = []; ss.sort((a, b) => discs.get(a).t - discs.get(b).t);
+    for (const P of ss) { const r0 = P.sendSign.el.getBoundingClientRect(), B0 = { l: r0.left, t: r0.top, r: r0.right, b: r0.bottom }, own = discs.get(P), mid = (B0.t + B0.b) / 2;
+      const tries = []; for (let dy = 0; dy >= -160; dy -= 8) tries.push([0, dy]); tries.push([own.r + 8 - B0.l, own.cy - mid], [own.l - 8 - B0.r, own.cy - mid], [own.cx - (B0.l + B0.r) / 2, own.b + 8 - B0.t]);
+      const clear = ([dx, dy]) => { const b = { l: B0.l + dx, r: B0.r + dx, t: B0.t + dy, b: B0.b + dy }; return b.l > cr.left + 4 && b.r < cr.right - 4 && b.t > cr.top + 4 && b.b < cr.bottom - 4 && ![...discs.values()].some((q) => hits(b, q, 2)) && !done.some((q) => hits(b, q, 4)) && !pills.some((q) => hits(b, q, 2)); };
+      const at = tries.find(clear) || [0, 0]; P.sendSign.el.style.translate = `${Math.round(at[0])}px ${Math.round(at[1])}px`; done.push({ l: B0.l + at[0], r: B0.r + at[0], t: B0.t + at[1], b: B0.b + at[1] }); } } }
 s.tick = (t) => { S.tt = t; if (S.step !== 'result') flagG.visible = false; leanTick(now()); speechTick(); depotSign.hide = CLOSE.k > 0.2; depotLine.visible = !depotSign.hide; keepIn(); runFx(); padsTick(now()); town.tick(t); for (const g of Object.values(groups)) for (const f of g.figs) f.tick(t); for (const f of roomPeople) f.tick(t); for (const d of flying) d.tick(t); rings(t); limitSigns(); };
 // after the review: at most four signs on show at once. Speech comes first, then 'Send parcels here', then the name of the ring under a held pad,
 // then the walk signs (one that has just changed or is under the pointer before the others), and the Depot sign last
@@ -670,6 +685,16 @@ function limitSigns() { let room = 4; const keep = (el, on) => { const ok = on &
     const g = document.createElement('div'); g.className = 'ghost'; g.setAttribute('aria-hidden', 'true'); g.append(...gone.map((q) => q.cloneNode(true))); box.append(g); setTimeout(() => g.remove(), 450); }).observe(box, { childList: true }); }
 setScene(s); start(); setSigns(); rings();
 window.sky.spotAt = (x, y, z) => spotOf(x, y, z);
+// for checking only (after the played review): where a pad is drawn, in the page's pixels, and every overlap of a name, a 'Send parcels here' sign or a speech sign
+// with what it must not cover (a ring, the held pad, another pad or its yellow ring, a flag)
+window.sky.padPx = (i) => { const P = S.pads[i]; return spotOf(P.base[0], P.base[1] + 0.3, P.base[2]); };
+window.sky.clashes = () => { const out = [], box = (el) => { const r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; }, shown = (el) => el.style.display !== 'none' && el.style.visibility !== 'hidden' && el.offsetWidth;
+  const mover = S.held || S.sel, pad = mover ? discBox(mover.base[0], mover.base[1] + 0.3, mover.base[2], PADR * 0.85) : null;
+  for (const st of sites) { if (!st || !shown(st.name.el)) continue; const b = box(st.name.el); if (pad && hits(b, pad)) out.push(`name ${st.name.el.textContent} on the held pad`);
+    for (const o of sites) if (o && o.ring.visible && hits(b, discBox(o.x, o.y + 0.12, o.z, 3.0))) out.push(`name ${st.name.el.textContent} on the ring of ${o.name.el.textContent}`); }
+  for (const P of S.pads) { if (!shown(P.sendSign.el)) continue; const b = box(P.sendSign.el); for (const Q of S.pads) if (Q.site) { const [x, y, z] = padAt(Q); if (hits(b, discBox(x, y + 0.6, z, PADR * 0.85))) out.push(`send sign of ${sites[P.site].name.el.textContent} on the pad at ${sites[Q.site].name.el.textContent}`); } }
+  if (flagG.visible) for (const p of Object.values(speech)) { if (p.hide || !shown(p.el)) continue; const b = box(p.el); for (const F of flags) { const bx = new THREE.Box3().setFromObject(F.g), c = [spotOf(bx.min.x, bx.max.y, bx.max.z), spotOf(bx.max.x, bx.min.y, bx.max.z)]; if (hits(b, { l: c[0][0], t: c[0][1], r: c[1][0], b: c[1][1] })) out.push(`speech '${p.el.textContent}' on flag ${F.i + 1}`); } }
+  return out; };
 // for checking: whether the camera is back in the table view, and how tall the neighbours' figures stand in the picture, in pixels
 window.sky.camStill = () => CLOSE.k < 0.01 && LEANP.k < 0.01 && !S.sending;
 window.sky.sentSites = () => S.pads.filter((P) => P.sent).map((P) => P.site);

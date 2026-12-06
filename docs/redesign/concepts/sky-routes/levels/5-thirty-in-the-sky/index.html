@@ -69,8 +69,8 @@
   /* REVIEW-played.md, fault 6: with one or two notes about pads the left column grew past the board. The notes are tighter, the keys of that column a little lower,
      and the board scrolls as a last resort, so that every row can always be reached. */
   .board { overflow-y: auto; overscroll-behavior: contain; }
-  .board.tight .zrow { margin-top: 5px; } .board.tight .zrow .btn { min-height: 42px; padding: 2px 14px; font-size: 16px; }
-  .board.tight .col:first-child .cb { min-height: 44px; } .board.tight .col:first-child { gap: 6px; } .board.tight .col:first-child .rc { padding: 4px 8px 6px; }
+  .board.tight .zrow { margin-top: 4px; } .board.tight .zrow .btn { min-height: 38px; padding: 2px 14px; font-size: 16px; } .board.tight .zrow span.why { line-height: 1.15; }
+  .board.tight .col:first-child .cb { min-height: 40px; } .board.tight [data-card=gap] .cb { min-height: 38px; } .board.tight .col:first-child { gap: 6px; } .board.tight .col:first-child .rc { padding: 4px 8px 6px; }
   .tg { flex: none; position: relative; width: 40px; height: 22px; border: 2px solid var(--keyline); border-radius: 12px; background: #1b2440; }
   .tg::after { content: ''; position: absolute; top: 1px; left: 1px; width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 2px solid var(--keyline); }
   .on .tg { background: #e5484d; } .on .tg::after { left: 18px; }
@@ -83,7 +83,8 @@
   .spot .cb { min-height: 60px; font-size: 16px; padding: 4px 8px; } .spot .cb.on { padding: 4px 26px 4px 8px; }
   @keyframes spotIn { from { opacity: 0; transform: translateY(10px) scale(.96); } }
   .boarding .say { display: none; }
-  .boarding .band { min-height: 0; padding-top: 6px; padding-bottom: 6px; grid-template-columns: 56px minmax(0, 1fr); } .boarding .flo { width: 56px; height: 73px; }
+  .boarding .band { min-height: 0; padding-top: 5px; padding-bottom: 5px; grid-template-columns: 46px minmax(0, 1fr); } .boarding .flo { width: 46px; height: 60px; }
+  .boarding .tray .btn { min-height: 48px; padding-top: 4px; padding-bottom: 4px; }   /* the band is kept low while the desk is open, so that every rule fits above it (REVIEW-played.md, fault 6) */
 
   /* the day board: the four counts with their pictures, sentences and marks take the place of the live counts in the band, so the band keeps its height
      and the picture is never made smaller; the rows of runs are a tab of the band (below) */

@@ -35,6 +35,9 @@ const W = {
   speech: { school: 'We cannot hear the lesson.', lake: 'The herons have flown off their nests.', planes: 'I had to climb away from a drone.' },
   names: { school: 'The school', lake: 'Heron Lake', planes: "The aeroplanes' way in" }, padHere: 'A pad is here, so drones must fly here.',
   locked: 'Drones must be able to land here.', closed: 'Always closed',
+  // placeholder sentences added after the played review (6 Dec 2026), not from the brief: what "Always closed" means, and why a place with a pad cannot be closed
+  closedWhy: ['No drone may fly over these tall towers.', 'No drone may fly over the runway.'],
+  padWhy: { school: 'One of your landing pads is on the school roof, so the school cannot be closed to drones.', lake: 'One of your landing pads is at Heron Lake, so the lake cannot be closed to drones.', planes: "One of your landing pads is in the aeroplanes' way in, so it cannot be closed to drones." },
   res: { area: 'The autopilot flew over a place it should keep away from, because no rule told it not to.', close: 'The gap rule let flights come very close to each other.', headOn: 'Flights going out and flights coming back met at the same height.', big: 'With a very big gap, flights spend a long time waiting for each other.', long: 'Some no-fly zones are where nobody needed them, so flights had a long way round.', all: 'Every flight kept to your rules, and every flight was safe and on time. The autopilot flew them. You decided how.' },
   end: 'These are the rules of the sky over Sky Routes now. Every drone will follow them.',
 };
@@ -122,7 +125,7 @@ function strips(segs, width, y0, op, colour = '#ffffff') {   // flat strips alon
 // the four cells that are always closed: grey-red glass, and one sign over each pair
 for (const [i, j] of CLOSED) { const [x, z] = cellMiddle(i, j), g = new THREE.Group(), m = new THREE.Mesh(new THREE.BoxGeometry(12, GLASS_H, 12), new THREE.MeshBasicMaterial({ color: '#b8707a', transparent: true, opacity: 0.06, depthWrite: false, side: THREE.DoubleSide })); g.position.set(x, groundAt(x, z), z); m.position.y = GLASS_H / 2; m.renderOrder = 2; g.add(m); glassEdges(g, '#9a4f5a', 0.28); s.g.add(g); }
 // each sign is set where it covers no other sign from the build camera: the west one above the glass of (6, 4), the east one low on the glass of (13, 7)
-plate(s, W.closed, [-9, 0, -21], 'closed'); plate(s, W.closed, [73, 6, 15], 'closed');
+for (const [k, at] of [[-9, 0, -21], [73, 6, 15]].entries()) { const p = plate(s, '', at, 'closed'); p.el.innerHTML = `${esc(W.closed)}<em>${esc(W.closedWhy[k])}</em>`; }
 
 // ---- the three areas: a picture sign on a thin post 34 units high, and a name sign beneath it -------------------------------------------------
 const loader = (svg, cb) => { const img = new Image(); img.onload = () => cb(img); img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" '))}`; };
@@ -215,7 +218,7 @@ function stepBuild(first = false) {
   // the two send buttons stand beside Florence's words, so that the desk has the whole width below them (director, round 3)
   const main = document.createElement('div'); main.className = 'main'; main.append(rules);
   const btns = document.createElement('div'); btns.className = 'btns sendrow'; btns.append(btn('Send one sky taxi with no rules', 'solo', sendOneTaxi), btn('Send the first 3 flights', 'sun send', () => startTest()));
-  ui({ step: 'Sky Rules', say: first || !S.tests.length ? W.open : [W.open[2]], tray: [btns, main] }); }
+  ui({ step: 'Sky Rules', say: [...(first || !S.tests.length ? W.open : [W.open[2]]), ...Object.keys(AREAS).filter(padIn).map((n) => W.padWhy[n])], tray: [btns, main] }); }
 
 // "Send one sky taxi with no rules": one sky taxi from the launch point straight to the West stop at height 22 in 6 seconds. It is a help, not a gate
 let oneTaxi = null;

@@ -356,7 +356,7 @@ function openBoard() { if (S.running || S.busy) return; saved = { step: S.step, 
 function closeBoard() { S.boardOpen = false; board.hidden = true; app.classList.remove('boarding'); S.step = saved.step; setStep(saved.title); $('say').innerHTML = saved.say; $('tray').replaceChildren(...saved.tray); showCounts(saved.cnt);
   if (saved.day) { app.classList.add('day'); renderDay(); } else if (saved.spot) showSpot(saved.spot.run); }
 const cardBtn = (card, i, words, on, dis = false) => `<button class="cb${on ? ' on' : ''}" data-card="${card}" data-i="${i}" aria-pressed="${on}"${dis ? ' disabled' : ''}>${esc(words)}</button>`;
-const choiceCard = (card) => `<section class="rc"><div class="hd">${PIC[card]}<h3>${esc(Mo.CARDS[card].title)}</h3></div><div class="ch">${Mo.CARDS[card].choices.map(([v, w], i) => cardBtn(card, i, w, R[card] === v)).join('')}</div></section>`;
+const choiceCard = (card) => `<section class="rc" data-card="${card}"><div class="hd">${PIC[card]}<h3>${esc(Mo.CARDS[card].title)}</h3></div><div class="ch">${Mo.CARDS[card].choices.map(([v, w], i) => cardBtn(card, i, w, R[card] === v)).join('')}</div></section>`;
 function surpriseCard(card) { const part = Mo.CARDS[card].part, r = S.runs[part][S.runs[part].length - 1], last = r ? Mo.lastTime(r.events.filter((e) => e.card === card)) : '';
   return `<section class="rc"><div class="hd">${PIC[card]}<h3>${esc(Mo.CARDS[card].title)}</h3>${last ? `<p class="last">${esc(last)}</p>` : ''}</div><div class="ch">${Mo.CARDS[card].choices.map(([v, w], i) => cardBtn(card, i, w, R[card] === v, v === 'none' && R[card] !== 'none')).join('')}</div></section>`; }
 function zonesCard() { const locked = Mo.lockedAreas(S.pads), areas = ['school', 'lake', 'planes'];
