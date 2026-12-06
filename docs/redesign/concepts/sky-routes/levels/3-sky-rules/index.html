@@ -25,17 +25,17 @@
   .btn { min-height: 56px; }
   /* the rules as one control desk (director, round 3): the three rules share one panel, divided only by space and a faint rule, with large
      picture buttons; the chosen setting is yellow, pressed in and marked; the "Send" button is the largest thing in the band */
-  .rules { display: grid; grid-template-columns: minmax(0, 1fr) 150px 196px; gap: 10px; align-items: stretch; }
-  .desk { display: grid; grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.4fr) minmax(0, 1.22fr); background: #fff; border: 3px solid var(--ui-ink); border-radius: 16px; box-shadow: var(--ui-shadow-rest); }
-  .rule { display: flex; flex-direction: column; gap: 6px; padding: 7px 12px 9px; min-width: 0; }
+  .rules { display: grid; grid-template-columns: minmax(0, 1fr) 132px 176px; gap: 10px; align-items: stretch; }
+  .desk { display: grid; grid-template-columns: minmax(0, 0.5fr) minmax(0, 1.62fr) minmax(0, 1.18fr); background: #fff; border: 3px solid var(--ui-ink); border-radius: 16px; box-shadow: var(--ui-shadow-rest); }
+  .rule { display: flex; flex-direction: column; gap: 5px; padding: 6px 10px 8px; min-width: 0; }
   .rule + .rule { border-left: 2px solid var(--ui-paper-dim); }
   .rule h3 { margin: 0; font: 800 17px/1.1 var(--ui-display); }
   .zrow { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 6px; flex: 1; }
-  .rule .count { display: flex; align-items: center; gap: 8px; font: 800 17px/1.15 var(--ui-body); }
-  .rule .count svg { width: 34px; height: 34px; flex: none; }
+  .rule .count { display: flex; align-items: center; gap: 6px; font: 800 16px/1.15 var(--ui-body); }
+  .rule .count svg { width: 30px; height: 30px; flex: none; }
   .rule .btn { min-height: 50px; padding: 4px 14px; font-size: 17px; }
   .solo { align-self: stretch; white-space: normal; line-height: 1.15; font-size: 17px; padding: 6px 10px; }
-  .rules > .btn.send { align-self: stretch; min-height: 100%; white-space: normal; line-height: 1.12; padding: 8px 12px; font-size: 23px; border-width: 4px; }
+  .rules > .btn.send { align-self: stretch; min-height: 100%; white-space: normal; line-height: 1.12; padding: 8px 10px; font-size: 22px; border-width: 4px; }
   /* the slider of the gap: a track with a yellow knob that snaps to three stops, each stop a large picture button */
   .slider { position: relative; height: 30px; margin: 0 4px; touch-action: none; cursor: pointer; }
   .slider .track { position: absolute; left: 16.6%; right: 16.6%; top: 10px; height: 10px; background: var(--ui-paper-dim); border: 2px solid var(--ui-ink); border-radius: 6px; }
@@ -43,9 +43,9 @@
   .slider .knob { position: absolute; top: -2px; width: 34px; height: 34px; margin-left: -17px; background: var(--ui-sun); border: 3px solid var(--ui-ink); border-radius: 50%; box-shadow: 0 3px 0 var(--ui-ink); transition: left .15s; cursor: grab; }
   .slider.drag .knob { transition: none; cursor: grabbing; }
   .stops { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; flex: 1; }
-  .stop, .pick { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 64px; padding: 4px 4px 6px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 12px; box-shadow: 0 4px 0 var(--ui-ink); font: 700 16px/1.12 var(--ui-body); text-align: center; color: var(--ui-ink); cursor: pointer; }
-  .stop svg { width: 84px; height: 22px; flex: none; }
-  .pick svg { width: 84px; height: 36px; flex: none; }
+  .stop, .pick { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 58px; padding: 3px 4px 5px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 12px; box-shadow: 0 4px 0 var(--ui-ink); font: 700 16px/1.12 var(--ui-body); text-align: center; color: var(--ui-ink); cursor: pointer; }
+  .stop svg { width: 80px; height: 20px; flex: none; }
+  .pick svg { width: 76px; height: 28px; flex: none; }
   .stop.on, .pick.on { background: var(--ui-sun); transform: translateY(3px); box-shadow: 0 1px 0 var(--ui-ink), inset 0 0 0 2px var(--ui-ink); font-weight: 800; }
   .stop.on::after, .pick.on::after { content: ''; position: absolute; top: 6px; right: 6px; width: 12px; height: 12px; background: var(--ui-ink); border-radius: 50%; }   /* a lamp lit on the chosen setting */
   /* the two picture buttons of the heights */
@@ -97,21 +97,21 @@
   body.result .right { grid-template-columns: minmax(0, 1fr) 226px; grid-template-areas: "say btns" "main btns"; gap: 5px 10px; align-items: start; }
   body.result .btns { align-self: stretch; justify-content: center; } body.result .btns .btn { min-height: 54px; white-space: normal; line-height: 1.15; }
   body.result .say { padding: 4px 12px 5px; font-size: 16px; }
-  body.result .resgrid { grid-template-columns: minmax(0, 2.25fr) minmax(210px, 1fr); gap: 8px; }
+  body.result .resgrid { grid-template-columns: minmax(0, 1fr) 196px; gap: 8px; }
   body.result .rows { gap: 3px; padding: 5px 10px; }
-  body.result .rrow { font: 700 17px/1.2 var(--ui-body); grid-template-columns: 132px minmax(0, 1fr) 36px; gap: 10px; }
+  body.result .rrow { font: 700 17px/1.18 var(--ui-body); grid-template-columns: 118px minmax(0, 1fr) 34px; gap: 8px; }
   body.result .rrow + .rrow { padding-top: 3px; }
   body.result .rrow .pic { gap: 1px; } body.result .rrow .pic b { font: 800 15px/1.1 var(--ui-display); }
-  body.result .rrow .pic span { min-height: 34px; gap: 3px; align-items: center; }
-  body.result .rrow .pic svg { width: 32px; height: 32px; }
-  body.result .rrow .pic .ic { width: 38px; height: 36px; } body.result .rrow .pic .ic svg { left: 3px; } body.result .rrow .pic .ic svg.over { width: 22px; height: 14px; left: 8px; bottom: 25px; }
-  body.result .rrow .pic .pinmini { width: 28px; height: 28px; font-size: 17px; border-width: 3px; }
+  body.result .rrow .pic span { min-height: 30px; gap: 2px; align-items: center; }
+  body.result .rrow .pic svg { width: 29px; height: 29px; }
+  body.result .rrow .pic .ic { width: 36px; height: 31px; } body.result .rrow .pic .ic svg { left: 3px; } body.result .rrow .pic .ic svg.over { width: 22px; height: 14px; left: 8px; bottom: 21px; }
+  body.result .rrow .pic .pinmini { width: 26px; height: 26px; font-size: 16px; border-width: 3px; }
   body.result .rrow .pic .none { width: 34px; height: 28px; }
-  body.result .rrow .mbar i { width: 12px; height: 26px; }
-  body.result .rrow .mark { width: 34px; height: 34px; font-size: 22px; }
+  body.result .rrow .mbar i { width: 11px; height: 22px; }
+  body.result .rrow .mark { width: 32px; height: 32px; font-size: 21px; }
   body.result .tried > b { font-size: 17px; margin-bottom: 6px; }
   body.result .trybtn { height: 36px; font-size: 16px; }
-  body.result .tried .chips { height: 44px; }
+  body.result .tried .chips { height: 88px; }
   body.result .tried .shown { font: 700 16px/1.25 var(--ui-body); }
   /* ---- feel (LOOK-AND-FEEL-UPGRADE.md, Part B) ---- */
   html, body { background: #8fc8f0; }

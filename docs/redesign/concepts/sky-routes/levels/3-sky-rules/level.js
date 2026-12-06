@@ -65,6 +65,7 @@ const look = districtLook({ time: 15, view: 'high' });
 const s = newScene(104, look);
 applyLook(s, look, { centre: [0, -6] });
 if (s.scene.fog) { s.scene.userData.hazeBase = look.haze * 0.25; s.scene.fog.density = s.scene.userData.hazeBase; } s.bloom = 0.3;   // the haze cut on this level's camera, so that the town keeps its colours (director, round 3)
+const EDGE_RED = new THREE.Color('#ff2a36').multiplyScalar(1.15), edgeMat = new THREE.MeshBasicMaterial({ color: EDGE_RED, toneMapped: false });   // the bright red of the zones' edges
 const CRAFT = 4, CK = CRAFT / 2.5;   // drones and taxis 1.6 times the brief's size, so that the flights are easy to see (director, round 3)
 const town = buildDistrict(s.g, { hour: 15, minute: 0, night: look.night, pads: PADS, colour: COLOUR, people: true });
 // the brief's line of sight, from the south-west, low and slanted. While the child paints, the camera stands far enough back for every square to be in the picture;
@@ -357,7 +358,7 @@ function showTest(test) { taxiBusy++; clearFlights(); clearPins(); clearSigns();
   setPainted(test.rules.painted); S.gap = test.rules.gap; S.heights = test.rules.heights; showSheets(S.heights); showGap(S.gap); R = test.R;
   for (const pin of test.R.pins) addPin(pin); for (const name of Object.keys(test.R.firsts)) areaHappens(name, 1, true); }
 // the list follows DIRECTION.md section 10: whole rows of 38 pixels, and "Earlier" and "More" turn to the other rows
-function showOn() { const box = document.querySelector('.tried .chips'); if (!box) return; const pager = document.querySelector('.tried .pager'), [up, down] = pager.querySelectorAll('.pg'), on = box.querySelector('.trybtn.on'), ROW = 38;
+function showOn() { const box = document.querySelector('.tried .chips'); if (!box) return; const pager = document.querySelector('.tried .pager'), [up, down] = pager.querySelectorAll('.pg'), on = box.querySelector('.trybtn.on'), ROW = 44;
   if (box.scrollHeight > box.clientHeight + 4) pager.hidden = false; const max = () => Math.max(0, Math.ceil((box.scrollHeight - box.clientHeight) / ROW) * ROW), go = (top) => { box.scrollTop = Math.max(0, Math.min(max(), Math.round(top / ROW) * ROW)); up.disabled = box.scrollTop <= 0; down.disabled = box.scrollTop >= max() - 2; };
   go(on && on.offsetTop + ROW > box.clientHeight ? on.offsetTop - box.clientHeight + ROW : 0); for (const b of [up, down]) b.onclick = () => { beep(500, 0.06); go(box.scrollTop + (+b.dataset.d) * Math.max(ROW, Math.floor(box.clientHeight / ROW) * ROW)); }; }
 
@@ -384,7 +385,6 @@ let freezeName = null;   // which moment the next or present freeze belongs to (
 const moment = (name) => { moments.push(name); if (freezeOn.has(name) && freezeAt === null && fxFrozen === null) { freezeAt = performance.now() + freezeOn.get(name); freezeName = name; freezeOn.delete(name); } };
 let freezeAt = null;   // the effects are stopped at exactly this time, however late the next picture is drawn
 // ---- the glass of the zones, as clear tinted glass with crisp red edges (director, round 3) ----------------------------------------------------
-const EDGE_RED = new THREE.Color('#ff2a36').multiplyScalar(1.15), edgeMat = new THREE.MeshBasicMaterial({ color: EDGE_RED, toneMapped: false });
 function glassEdges(g, colour, w = 0.32) { const mat = colour === EDGE_RED ? edgeMat : new THREE.MeshBasicMaterial({ color: colour, toneMapped: false });
   for (const [dx, dz] of [[-6, -6], [6, -6], [-6, 6], [6, 6]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 30, w), mat); m.position.set(dx, 15, dz); g.add(m); }
   for (const [dx, dz, a, b] of [[0, -6, 12, w], [0, 6, 12, w], [-6, 0, w, 12], [6, 0, w, 12]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(a, w, b), mat); m.position.set(dx, 30, dz); g.add(m); } }
