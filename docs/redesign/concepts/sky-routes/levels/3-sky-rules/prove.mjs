@@ -17,7 +17,10 @@ const overlaps = () => p.evaluate(() => { globalThis.DIAG = true; const els = [.
   const box = els.map((e) => ({ e, r: e.getBoundingClientRect() })).filter((q) => q.r.width > 0 && q.r.bottom > 0 && q.r.top < innerHeight), bad = [];
   for (let a = 0; a < box.length; a++) for (let b = a + 1; b < box.length; b++) { const A = box[a].r, B = box[b].r; if (A.left < B.right - 1 && B.left < A.right - 1 && A.top < B.bottom - 1 && B.top < A.bottom - 1) bad.push(`"${box[a].e.textContent.trim().slice(0, 22) || box[a].e.className}" on "${box[b].e.textContent.trim().slice(0, 22) || box[b].e.className}"` + (globalThis.DIAG ? ` [${[A.left,A.top,A.right,A.bottom].map(Math.round)}|${[B.left,B.top,B.right,B.bottom].map(Math.round)}]` : '')); }
   return { shown: box.length, bad }; });
-const shot = async (name, ms = 600) => { await p.waitForTimeout(ms); const f = path.join(out, `${String(++n).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 84, timeout: 240000 }); const o = await overlaps(); console.log(`${path.basename(f)}  ${o.shown} cards and labels on show, ${o.bad.length ? 'OVERLAP ' + o.bad.join(' | ') : 'none lying on another'}`); };
+const shot = async (name, ms = 600) => { await p.waitForTimeout(ms); const f = path.join(out, `${String(++n).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 84, timeout: 240000 }); const o = await overlaps(); const lk = await p.evaluate(() => { const s = window.sky, c = []; for (const i of [10, 11]) for (const x of [12 * i - 87, 12 * i - 75]) for (const z of [-39, -27]) for (const y of [0, 20]) c.push(s.proj(x, y, z));
+    const L = [Math.min(...c.map((v) => v[0])), Math.min(...c.map((v) => v[1])), Math.max(...c.map((v) => v[0])), Math.max(...c.map((v) => v[1]))], g = document.querySelector('#plates .plate.gapw');
+    if (!g || getComputedStyle(g).display === 'none' || +getComputedStyle(g).opacity < 0.05) return 'gap label not shown'; const r = g.getBoundingClientRect(); return (r.right > L[0] && r.left < L[2] && r.bottom > L[1] && r.top < L[3]) ? 'GAP LABEL OVER HERON LAKE' : `gap label "${g.textContent}" clear of Heron Lake`; });
+  console.log(`${path.basename(f)}  ${o.shown} cards and labels on show, ${o.bad.length ? 'OVERLAP ' + o.bad.join(' | ') : 'none lying on another'}; ${lk}`); };
 const centre = async (sel) => { const b = await p.locator(sel).first().boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
 const clickAt = async (x, y) => { await p.mouse.move(x, y, { steps: 6 }); await p.mouse.down(); await p.mouse.up(); await p.waitForTimeout(300); };
 const press = async (words) => { const [x, y] = await centre(`button:text-is("${words}")`); await clickAt(x, y); };
@@ -31,6 +34,7 @@ await p.mouse.down(); await p.mouse.move(LAKE_B[0], LAKE_B[1], { steps: 10 }); a
 console.log('   no-fly squares after the drag over Heron Lake:', await count()); await shot('heron-lake-painted', 900);
 await p.mouse.move(...SCHOOL, { steps: 6 }); await p.mouse.down(); await shot('school-square-pressed', 30); await p.mouse.up(); console.log('   no-fly squares after pressing the school square:', await count());
 await p.waitForTimeout(2600);
+{ const [x, y] = await centre('.stop[data-g="20"], button:text-is("20 drones long")'); await clickAt(x, y); } await shot('gap-of-20', 1500);
 { const [x, y] = await centre('.stop[data-g="5"], button:text-is("5 drones long")'); await clickAt(x, y); } await shot('gap-of-5', 500);
 await press('Send the first 3 flights');
 for (const [w, next] of [[1, 'Send the next 3 flights'], [2, 'Send the last 2 flights'], [3, null]]) {

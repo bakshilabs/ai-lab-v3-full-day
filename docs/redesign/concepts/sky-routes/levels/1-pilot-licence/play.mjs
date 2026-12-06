@@ -98,10 +98,10 @@ else if (repairsRun) {
   // a small red ring drawn where the pointer is, only in these proof pictures
   const ring = (p, x, y) => p.evaluate(([a, b]) => { let r = document.getElementById('proofPointer'); if (!r) { r = document.createElement('div'); r.id = 'proofPointer'; r.style.cssText = 'position:fixed;z-index:99;width:26px;height:26px;margin:-13px 0 0 -13px;border:4px solid #e0245e;border-radius:50%;pointer-events:none'; document.body.appendChild(r); } r.style.left = `${a}px`; r.style.top = `${b}px`; }, [x, y]);
   // the level's clock is held while the picture is taken, so that the picture and the line printed for it show the same moment
-  const shot = async (p, name) => { fs.mkdirSync(path.join(here, 'pictures/repairs'), { recursive: true }); const file = path.join(here, 'pictures/repairs', `${name}.jpg`); await p.evaluate(() => window.sky.pause(true)); await p.waitForTimeout(250);
+  const shot = async (p, name) => { const RD = W === 1280 && H === 720 ? 'pictures/repairs' : `pictures/repairs-${W}x${H}`; fs.mkdirSync(path.join(here, RD), { recursive: true }); const file = path.join(here, RD, `${name}.jpg`); await p.evaluate(() => window.sky.pause(true)); await p.waitForTimeout(250);
     await p.screenshot({ path: file, type: 'jpeg', quality: 84, timeout: 240000 });
     const st = await p.evaluate(() => ({ ...window.sky.state(), say: document.getElementById('say').textContent, title: document.getElementById('step').textContent, tray: [...document.querySelectorAll('.tray button')].map((b) => b.textContent) }));
-    console.log(`pictures/repairs/${name}.jpg`, fs.statSync(file).size, 'bytes', st.step, st.phase, `t=${st.t.toFixed(1)}`, `| title "${st.title}" | Florence "${st.say}" | buttons ${JSON.stringify(st.tray)}`); await p.evaluate(() => window.sky.pause(false)); return st; };
+    console.log(`${RD}/${name}.jpg`, fs.statSync(file).size, 'bytes', st.step, st.phase, `t=${st.t.toFixed(1)}`, `| title "${st.title}" | Florence "${st.say}" | buttons ${JSON.stringify(st.tray)}`); console.log('   fit', JSON.stringify(await fitCheck(p))); await p.evaluate(() => window.sky.pause(false)); return st; };
   const centre = async (p, words) => { for (let i = 0; i < 200; i++) { const b = await p.$(`button:text-is("${words}"):visible`), bb = b && await b.boundingBox(); if (bb) return [bb.x + bb.width / 2, bb.y + bb.height / 2]; await p.waitForTimeout(100); } throw new Error(`no button ${words}`); };
   const clickReal = async (p, words) => { const [x, y] = await centre(p, words); await p.mouse.move(x, y, { steps: 4 }); await p.mouse.down(); await p.waitForTimeout(90); await p.mouse.up(); return [x, y]; };
   // steers with the real pointer towards w until done(state) is true
@@ -132,13 +132,25 @@ else if (repairsRun) {
   await p.mouse.up(); // then tap quickly at the same place five times, as a child might
   for (let i = 0; i < 5; i++) { await p.waitForTimeout(250); await p.mouse.down(); await p.waitForTimeout(80); await p.mouse.up(); }
   console.log('   step after the taps:', await p.evaluate(() => window.sky.step), '(report1 means no button was pressed by accident)');
-  await p.waitForSelector('.tray button:visible'); await p.waitForTimeout(400); under = await p.evaluate(([a, b]) => { const e = document.elementFromPoint(a, b); return e ? `${e.tagName} ${e.textContent.slice(0, 40)}` : 'nothing'; }, [cx, cy]);
+  await p.waitForSelector('.tray button:visible'); await p.waitForTimeout(400);
+  const tenClicks = async (pg, x, y) => { for (let i = 0; i < 10; i++) { await pg.mouse.down(); await pg.waitForTimeout(60); await pg.mouse.up(); await pg.waitForTimeout(90); } };
+  await tenClicks(p, cx, cy); console.log('   step after ten quick clicks on the place of "Come down" with the buttons shown:', await p.evaluate(() => window.sky.step));
+  under = await p.evaluate(([a, b]) => { const e = document.elementFromPoint(a, b); return e ? `${e.tagName}.${e.className} ${e.textContent.slice(0, 40)}` : 'nothing'; }, [cx, cy]);
   await shot(p, 'r07-c-buttons-come-once-the-press-is-let-go'); console.log('   under the pointer when the buttons came:', under); console.log('   report:', await cardText(p));
   // 3. try the landing again with the real mouse, landing slowly by pressing and letting go
   await clickReal(p, 'Land gently'); await p.waitForFunction(() => window.sky.state().phase === 'down'); await waitSim(p, (await simT(p)) + 0.3); await shot(p, 'r08-d-landing-again-the-drone-back-over-the-pad');
   [cx, cy] = await centre(p, 'Come down'); await p.mouse.move(cx, cy, { steps: 3 }); await ring(p, cx, cy); let down = false;
   for (let i = 0; i < 600; i++) { const s2 = await p.evaluate(() => window.sky.state()); if (s2.phase !== 'down') break; if (!down && s2.vy < 0.9) { await p.mouse.down(); down = true; } else if (down && s2.vy > 1.3) { await p.mouse.up(); down = false; } await p.waitForTimeout(40); }
   if (down) await p.mouse.up(); await step(p, 'report1'); await p.waitForSelector('.tray button:visible'); await waitSim(p, (await simT(p)) + 0.5); await shot(p, 'r09-d-report-after-the-second-try-gentle'); console.log('   report:', await cardText(p));
+  await tenClicks(p, cx, cy); console.log('   step after ten more quick clicks there:', await p.evaluate(() => window.sky.step));
+  // the flight back, landed by holding "Come down", then ten quick clicks on its place: "Show me thirty" must not be pressed
+  await clickReal(p, 'Fly back to the Depot'); await p.waitForFunction(() => window.sky.state().phase === 'fly');
+  await steer(p, [-9, 32, -30], (s2) => s2.x > -12); await steer(p, [20, 24, -14], (s2) => s2.x > 16); await steer(p, [39, 6, -9], () => false, 90000);
+  await p.waitForFunction(() => window.sky.state().phase === 'down'); [cx, cy] = await centre(p, 'Come down'); await p.mouse.move(cx, cy, { steps: 3 }); await ring(p, cx, cy); await p.mouse.down();
+  await p.waitForFunction(() => window.sky.state().phase === 'landed' || window.sky.step === 'report2', null, { timeout: 30000 }); await p.mouse.up();
+  await tenClicks(p, cx, cy); await p.waitForSelector('button:text-is("Show me thirty"):visible'); await tenClicks(p, cx, cy);
+  console.log('   step after twenty quick clicks on the place of "Come down" after the flight back:', await p.evaluate(() => window.sky.step), '(report2 means "Show me thirty" was not pressed)');
+  await shot(p, 'r09b-c-show-me-thirty-away-from-come-down');
   console.log('   flights:', JSON.stringify(await p.evaluate(() => window.sky.flights())));
   let pr = await readProbe(p); console.log(`   probe of the first flight: ${pr.samples} samples, Florence's box empty ${pr.empty.length} times ${JSON.stringify(pr.empty.slice(0, 5))}, arrow shown ${pr.arrows} times and under the gauge ${pr.overlap} times`);
   const c = await p.evaluate(() => window.sky.counts); console.log(`   moveOn ${c.moveOn}, decisions ${c.decisions}, longestWait ${c.longestWait} s, firstAction ${c.firstAction} s`); await p.close();

@@ -17,7 +17,7 @@
 .plate.count.bump { animation: bump 0.3s ease-out; } @keyframes bump { 40% { scale: 1.15; } }
 /* B2 4 and B4 1: buttons sink 2 pixels when pressed and pulse twice when they appear; the band's words fade in and never flick */
 .tray .btn { animation: pulse2 0.5s ease-in-out 2; } .tray .btn:active { translate: 0 2px; } @keyframes pulse2 { 50% { scale: 1.06; } }
-.say p, .step { animation: fadein 0.4s ease both; } @keyframes fadein { from { opacity: 0; } }
+.step { animation: fadein 0.4s ease both; }   /* Florence's words are not faded in: on a slow frame they showed as an empty box (played review, second play) */ @keyframes fadein { from { opacity: 0; } }
 /* B4 2 and 3: the page behind everything is sky blue, and the level fades in from sky blue once its first picture is drawn */
 html, body { background: #8fc8f0; }
 #skyveil { position: fixed; inset: 0; background: #8fc8f0; z-index: 50; pointer-events: none; transition: opacity 0.4s ease; } #skyveil.gone { opacity: 0; }

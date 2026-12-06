@@ -127,12 +127,12 @@ s.camera = (c) => tableView(c);
 const now = () => performance.now() / 1000 * SPEED;
 const camFx = { drift: 0, last: 0, to: null, k: 0 };
 function lean(p) { camFx.to = p; const me = stage.run; tw(0.4, (k) => { camFx.k = ease(k); }).then(() => { if (me === stage.run) tw(0.8, (k) => { camFx.k = 1 - ease(k); }); }); }
-function moveCam(c, eye = EYE, at = AT) { const t = now(), dt = Math.min(0.1, t - (camFx.last || t)); camFx.last = t; if (!S.held && !S.sel) camFx.drift += dt;
+function moveCam(c, eye = EYE, at = AT) { const t = now(), dt = Math.min(0.1, t - (camFx.last || t)); camFx.last = t; if (!holding()) camFx.drift += dt;
   const a = 0.5 * Math.PI / 180 * Math.sin(camFx.drift * Math.PI / 9), dx = eye[0] - at[0], dz = eye[2] - at[2], lx = camFx.to ? (camFx.to[0] - at[0]) * 0.06 * camFx.k : 0, lz = camFx.to ? (camFx.to[2] - at[2]) * 0.06 * camFx.k : 0;
   c.position.set(at[0] + dx * Math.cos(a) + dz * Math.sin(a) + lx, eye[1], at[2] - dx * Math.sin(a) + dz * Math.cos(a) + lz); camFx.look = [at[0] + lx, at[1], at[2] + lz]; c.lookAt(...camFx.look); c.updateMatrixWorld(); }
 // the camera's two moves in from the table view (the director's decisions 1 and 2):
 // CLOSE: while a pad's parcels are sent, the camera pushes in to a close view of that pad and its neighbourhood, holds there, and eases back;
-// LEANP: while a pad is held, and for a moment after it is set down, the camera leans a third of the way in towards that part of the table
+// LEANP: for a moment after a pad is set down, the camera leans a third of the way in towards that part of the table (no longer while a pad is held: see FROZE)
 const CLOSE = { k: 0, eye: [0, 0, 0], at: [0, 0, 0], fov: 40 }, LEANP = { k: 0, p: null, want: null, until: -9 };
 const VA = new THREE.Vector3(), VB = new THREE.Vector3();
 function mixCam(c) {
@@ -140,7 +140,14 @@ function mixCam(c) {
   if (LEANP.k > 0.001 && LEANP.p) { const e = ease(LEANP.k); VB.set(...LEANP.p); c.position.lerp(VB, e / 3); VA.lerp(VB, e * 0.4); }
   if (CLOSE.k > 0.001) { const e = ease(CLOSE.k); c.position.lerp(VB.set(...CLOSE.eye), e); VA.lerp(VB.set(...CLOSE.at), e); fov += (CLOSE.fov - fov) * e; off *= 1 - e; }
   c.lookAt(VA); c.fov = fov; if (off > 0.5) c.setViewOffset(w, h, 0, off, w, h); else c.clearViewOffset(); c.updateProjectionMatrix(); c.updateMatrixWorld(); }
-s.camera = (c) => { tableView(c); moveCam(c); mixCam(c); };
+// the second played review: from the moment a pad is pressed until it is let go (or, after a click, until it is put down), the camera holds completely
+// still, so that the ring the child is aiming at never moves away under the pointer. The pose at the press is kept and given back on every frame
+const holding = () => !!(S.held || S.sel || (press && press.P && movable(press.P)));
+let FROZE = null;
+s.camera = (c) => { const hold = holding(), w = view.clientWidth || 1, h = view.clientHeight || 1;
+  if (hold && FROZE && FROZE.w === w && FROZE.h === h) { c.position.copy(FROZE.p); c.quaternion.copy(FROZE.q); c.fov = FROZE.fov; if (FROZE.off > 0.5) c.setViewOffset(w, h, 0, FROZE.off, w, h); else c.clearViewOffset(); c.updateProjectionMatrix(); c.updateMatrixWorld(); return; }
+  tableView(c); moveCam(c); mixCam(c);
+  FROZE = hold ? { p: c.position.clone(), q: c.quaternion.clone(), fov: c.fov, off: c.view && c.view.enabled ? c.view.offsetY : 0, w, h } : null; };
 // the close view of a pad: it looks at the pad, its neighbours and what happens there, from 55 units away and 33 degrees up, so that the figures stand
 // more than 60 pixels tall in a window 1280 by 720; for the aeroplane and the herons it stands back a little and looks higher, so that they and the pad are both in the picture
 const CLOSEAT = { 1: { at: [-62, 6, -30], d: 48, up: 0.7, yaw: -0.8 }, 2: { at: [-31, 5, 16], d: 44, up: 0.4 }, 3: { at: [-59, 2, 29], d: 50 }, 4: { at: [48, 9, 18], d: 60, up: 0.42, yaw: 0.1 },
@@ -305,24 +312,54 @@ function discBox(x, y, z, R) { const p = [spotOf(x, y, z), spotOf(x + R, y, z), 
   return { l: Math.min(...xs), r: Math.max(...xs), t: Math.min(...ys), b: Math.max(...ys), cx: p[0][0], cy: p[0][1] }; }
 const hits = (a, b, m = 0) => a.l < b.r + m && a.r > b.l - m && a.t < b.b + m && a.b > b.t - m;
 // after the played review: each name stands beside its ring, never on a ring, on the held pad, on another name or under a sign; the ring the held pad
-// would land on is named first, then the rings nearest the pad. A name with no free place beside its ring stays out of sight
-function placeNames(active, mover) { const cr = canvas.getBoundingClientRect(), V = { l: cr.left + 4, t: cr.top + 4, r: cr.right - 4, b: cr.bottom - 4 };
-  const free = sites.filter((st) => st && !st.name.hide); if (!active || !free.length) return;
+// would land on is named first, then the rings nearest the pad.
+// The second played review: every free ring's name shows while a pad is held. A name stands right beside its ring when there is room; when there is not,
+// it stands further out and a thin line joins it to its ring. A name always stands over the board, never in the sky or out over the room, and once it
+// has a good place it keeps it while that place stays good, so that the names do not jump about while the pad moves.
+const NAME_SVG = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); NAME_SVG.setAttribute('class', 'name-lines'); NAME_SVG.setAttribute('aria-hidden', 'true');
+NAME_SVG.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible'; view.insertBefore(NAME_SVG, document.getElementById('plates'));
+const NR = new THREE.Raycaster(), NV = new THREE.Vector2(), NPL = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.6), NH = new THREE.Vector3();
+// whether a point of the page lies over the board: the line of sight through it meets the board's top inside its oval (centre x -3, radii 88 and 70);
+// with `table`, over the table round the board is good enough (its top runs from x -120 to 114 and z -106 to 102)
+function overBoard(px, py, table = false) { const r = canvas.getBoundingClientRect(); NV.set((px - r.left) / r.width * 2 - 1, -((py - r.top) / r.height) * 2 + 1); NR.setFromCamera(NV, cam);
+  if (!NR.ray.intersectPlane(NPL, NH)) return false; if (((NH.x + 3) / 86) ** 2 + (NH.z / 68) ** 2 <= 1) return true; return table && Math.abs(NH.x + 3) < 112 && Math.abs(NH.z + 2) < 98; }
+// the point where the line from the middle of a ring towards (x, y) leaves the ring's screen oval
+function ringEdge(R, x, y) { const ax = Math.max(4, (R.r - R.l) / 2), ay = Math.max(3, (R.b - R.t) / 2), dx = x - R.cx, dy = y - R.cy, L = Math.hypot(dx / ax, dy / ay) || 1; return [R.cx + dx / L, R.cy + dy / L]; }
+// the nearest point of a box to (x, y)
+const nearIn = (b, x, y) => [Math.max(b.l, Math.min(b.r, x)), Math.max(b.t, Math.min(b.b, y))];
+const segHits = (a, b, box, m = 2) => { for (let k = 1; k < 16; k++) { const x = a[0] + (b[0] - a[0]) * k / 16, y = a[1] + (b[1] - a[1]) * k / 16; if (x > box.l - m && x < box.r + m && y > box.t - m && y < box.b + m) return true; } return false; };
+function placeNames(active, mover) { const cr = canvas.getBoundingClientRect(), vr = view.getBoundingClientRect(), V = { l: cr.left + 4, t: cr.top + 4, r: cr.right - 4, b: cr.bottom - 4 };
+  const free = sites.filter((st) => st && !st.name.hide); const lines = [];
+  if (!active || !free.length) { for (const st of sites) if (st) st.nameAt = null; if (NAME_SVG.childElementCount) NAME_SVG.replaceChildren(); return; }
   const rb = {}; for (const st of sites) if (st && st.ring.visible) rb[st.n] = discBox(st.x, st.y + 0.12, st.z, 3.6);
   const pad = mover ? discBox(mover.base[0], mover.base[1] + 0.3, mover.base[2], PADR) : null; const pc = pad ? [pad.cx, pad.cy] : [0, 0];
-  const signs = [...document.querySelectorAll('.top > *, .plate.nb, .plate.depot')].filter((q) => q.style.visibility !== 'hidden' && q.style.display !== 'none').map((q) => { const r = q.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; }).filter((q) => q.r > q.l);
+  const signs = [...document.querySelectorAll('.top > *, .plate.speech')].filter((q) => q.style.visibility !== 'hidden' && q.style.display !== 'none').map((q) => { const r = q.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; }).filter((q) => q.r > q.l);
   free.forEach((st) => { st.pri = st === S.target ? -1 : Math.hypot(rb[st.n].cx - pc[0], rb[st.n].cy - pc[1]); }); free.sort((a, b) => a.pri - b.pri);
   const done = [];
-  for (const st of free) { const el = st.name.el; if (el.offsetWidth) { st.w = el.offsetWidth; st.h = el.offsetHeight; } const w = st.w || 120, h = st.h || 30, R = rb[st.n], g = 8;
+  for (const st of free) { const el = st.name.el; if (el.offsetWidth) { st.w = el.offsetWidth; st.h = el.offsetHeight; } const w = st.w || 120, h = st.h || 30, R = rb[st.n], A = spotOf(st.x, st.y + 0.3, st.z);
     const order = { [RIGHT]: ['r', 'l', 'u', 'd'], [LEFT]: ['l', 'r', 'u', 'd'] }[NAME_AT[st.n]] || (st.n === 2 ? ['u', 'r', 'l', 'd'] : ['d', 'r', 'l', 'u']);
-    const out = (side, far) => { const B = far && pad ? { l: Math.min(R.l, pad.l), r: Math.max(R.r, pad.r), t: Math.min(R.t, pad.t), b: Math.max(R.b, pad.b) } : R;
-      return side === 'r' ? [B.r + g, R.cy - h / 2] : side === 'l' ? [B.l - g - w, R.cy - h / 2] : side === 'u' ? [R.cx - w / 2, B.t - g - h] : [R.cx - w / 2, B.b + g]; };
-    const tries = [...order.map((q) => out(q, false)), ...order.map((q) => out(q, true))];
-    const ok = (x, y, strict) => { const b = { l: x, t: y, r: x + w, b: y + h }; if (b.l < V.l || b.r > V.r || b.t < V.t || b.b > V.b) return false; if (pad && hits(b, pad, 4)) return false;
-      if (Object.values(rb).some((q) => hits(b, q, 3)) || done.some((q) => hits(b, q, 4))) return false; return !strict || !signs.some((q) => hits(b, q, 2)); };
-    const at = tries.find(([x, y]) => ok(x, y, true)) || tries.find(([x, y]) => ok(x, y, false));
-    if (!at) { el.style.visibility = 'hidden'; st.nameOff = true; continue; } st.nameOff = false;
-    el.style.transform = `translate(${Math.round(at[0] - R.cx)}px, ${Math.round(at[1] - R.cy)}px)`; done.push({ l: at[0], t: at[1], r: at[0] + w, b: at[1] + h }); } }
+    const diag = ['ur', 'ul', 'dr', 'dl'];
+    const out = (side, g) => { const d = g * 0.7; return { r: [R.r + g, R.cy - h / 2], l: [R.l - g - w, R.cy - h / 2], u: [R.cx - w / 2, R.t - g - h], d: [R.cx - w / 2, R.b + g],
+      ur: [R.r + d, R.t - d - h], ul: [R.l - d - w, R.t - d - h], dr: [R.r + d, R.b + d], dl: [R.l - d - w, R.b + d] }[side]; };
+    const tries = []; for (const g of [8, 30, 56, 86, 120, 160]) for (const q of [...order, ...diag]) tries.push(out(q, g));
+    const lineOf = (x, y) => { const b = { l: x, t: y, r: x + w, b: y + h }, c = nearIn(b, R.cx, R.cy), e = ringEdge(R, c[0], c[1]); return Math.hypot(c[0] - e[0], c[1] - e[1]) > 14 ? [e, c] : null; };
+    const ok = (x, y, strict, table = false) => { const b = { l: x, t: y, r: x + w, b: y + h }; if (b.l < V.l || b.r > V.r || b.t < V.t || b.b > V.b) return false; if (pad && hits(b, pad, 4)) return false;
+      if (![[b.l, b.t], [b.r, b.t], [b.l, b.b], [b.r, b.b]].every(([px, py]) => overBoard(px, py, table))) return false;   /* never in the sky */
+      if (lines.some((M) => segHits(M[0], M[1], b, 3))) return false;   /* never across another name's line */
+      if (Object.values(rb).some((q) => hits(b, q, 3)) || done.some((q) => hits(b, q, 4))) return false; if (strict && signs.some((q) => hits(b, q, 2))) return false;
+      const L = lineOf(x, y); if (L) { if (pad && segHits(L[0], L[1], pad, 2)) return false; if (done.some((q) => segHits(L[0], L[1], q, 2))) return false;
+        if (Object.entries(rb).some(([n, q]) => +n !== st.n && segHits(L[0], L[1], q, 1))) return false; if (lines.some((M) => crosses(M, L))) return false; }
+      return true; };
+    const keepAt = st.nameAt ? [R.cx + st.nameAt[0], R.cy + st.nameAt[1]] : null;
+    const at = (keepAt && ok(...keepAt, true, true) ? keepAt : null) || tries.find(([x, y]) => ok(x, y, true)) || tries.find(([x, y]) => ok(x, y, true, true)) || tries.find(([x, y]) => ok(x, y, false, true));
+    if (!at) { el.style.visibility = 'hidden'; st.nameOff = true; st.nameAt = null; continue; } st.nameOff = false; st.nameAt = [at[0] - R.cx, at[1] - R.cy];
+    el.style.transform = `translate(${Math.round(at[0] - A[0])}px, ${Math.round(at[1] - A[1])}px)`; done.push({ l: at[0], t: at[1], r: at[0] + w, b: at[1] + h });
+    const L = lineOf(...at); if (L) lines.push(L); }
+  const svg = lines.map(([a, b]) => { const ax = a[0] - vr.left, ay = a[1] - vr.top, bx = b[0] - vr.left, by = b[1] - vr.top;
+    return `<line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.85"/><line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="#1d2a44" stroke-width="2.2" stroke-linecap="round"/><circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="3.2" fill="#1d2a44" stroke="#ffffff" stroke-width="1.5"/>`; }).join('');
+  if (NAME_SVG.innerHTML !== svg) NAME_SVG.innerHTML = svg; S.nameLines = lines.length; }
+// whether two lines cross
+function crosses([a, b], [c, d]) { const o = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])); return o(a, b, c) !== o(a, b, d) && o(c, d, a) !== o(c, d, b); }
 function rings(t = performance.now() / 1000) {
   const active = !!(S.held || S.sel), mover = S.held || S.sel; if (active && !hiddenRings) findHiddenRings();
   if (!S.held && !S.sel) S.target = null;
@@ -370,21 +407,25 @@ function dragAt(e) { rayAt(e); const st = siteUnder(S.held), lift = 4; S.target 
     held.visible = true; held.position.set(q[0], y + 0.15, q[1]); } }
 // the lean while placing: in over about a third of a second towards the held pad (or the pad just set down, for 1.8 seconds), and out again
 let leanT = 0;
-function leanTick(t) { const dt = Math.min(0.1, t - (leanT || t)); leanT = t; const P = S.held || S.sel, want = P ? [P.base[0], P.base[1], P.base[2]] : t < LEANP.until ? LEANP.want : null;
+function leanTick(t) { const dt = Math.min(0.1, t - (leanT || t)); leanT = t;
+  /* the second played review: no lean at all while a pad is held; the lean keeps its value, so that the camera does not jump when the pad is let go */
+  if (holding()) { LEANP.until = -9; if (press && press.drag && press.lastE && S.held) dragAt(press.lastE); return; }
+  const want = t < LEANP.until ? LEANP.want : null;
   if (want) { LEANP.p = LEANP.p ? LEANP.p.map((v, i) => v + (want[i] - v) * Math.min(1, dt * 2.5)) : [...want]; }
   LEANP.k = Math.max(0, Math.min(1, LEANP.k + (want ? dt / 0.35 : -dt / 0.8)));
   if (press && press.drag && press.lastE && S.held) dragAt(press.lastE); }
 canvas.addEventListener('pointerup', (e) => { if (!press) return; const pr = press; press = null; rayAt(e); view.classList.remove('grabbing');
   if (pr.drag) { const P = S.held; S.held = null; held.visible = false; const st = siteUnder(P); S.target = null; if (st) placeOn(P, st.n); else if (trayUnder() && P.site) toTray(P); else { springBack(P); missed(); } return; }
   const P = padUnder(e);
-  if (P && S.step === 'send' && P.site && !P.sent && !S.locked && !S.sel) { clickSend(P); return; }
+  /* the second played review: a click on a placed pad no longer sends its parcels; it picks the pad up, the same as in the tray, and a click on a ring moves it.
+     Its parcels are sent with its own 'Send parcels here' button */
   if (P && movable(P)) { if (S.sel === P) unselect(); else { if (S.sel) unselect(); S.sel = P; glide(P, [...padAt(P)].map((v, k) => (k === 1 ? v + 2 : v)), 0.15); says(['Now click a yellow ring to put this pad there.']); } return; }   /* placeholder words, QUESTIONS.md 41 */
   if (S.sel) { const sel = S.sel, st = siteUnder(sel); unselect(); S.target = null; if (st) placeOn(sel, st.n); else if (trayUnder() && sel.site) toTray(sel); else missed(); }
 });
 function unselect() { const P = S.sel; S.sel = null; if (P) glide(P, padAt(P), 0.15); }
 // let go where it does not fit: back along a curve with a lower, softer note
 // after the played review: a pad let go away from every ring goes back, and Florence says how to place it, both ways (placeholder words, QUESTIONS.md 41)
-function missed() { says([S.step === 'send' ? 'That pad went back. To move a pad, let go of it over a yellow ring. To send its parcels, click it.' : 'That pad went back. Let go of a pad over a yellow ring. Or click a pad, then click a yellow ring.']); }
+function missed() { says([S.step === 'send' ? 'That pad went back. To move a pad, let go of it over a yellow ring, or click it and then click a ring. To send its parcels, click \u201cSend parcels here\u201d.' : 'That pad went back. Let go of a pad over a yellow ring. Or click a pad, then click a yellow ring.']); }
 function springBack(P) { beep(330, 0.08, 'sine', 0.05); glide(P, padAt(P), 0.38, 3); }
 // set down on a site: the last stretch down, a soft knock, a small ring of dust and the note
 function setDown(P, note) { const id = P.anim + 1; glide(P, padAt(P), P.base[1] - padAt(P)[1] > 1 || Math.hypot(P.base[0] - padAt(P)[0], P.base[2] - padAt(P)[2]) > 1 ? 0.22 : 0.12, 0).then((ok) => {
@@ -399,7 +440,7 @@ function placeOn(P, n) {
   for (const g of Object.values(groups)) if (before[g.h.id].n > Mo.SHORT && after[g.h.id].n <= Mo.SHORT) cheerOnce(g); { const st = sites[n]; roomPoint(st.x, st.z); }
   const better = Object.keys(Mo.SITES[n].serves).filter((id) => after[id].n < before[id].n && after[id].from === n); if (better.length) preview(P, better);
   const words = [Mo.placeSentence(n, before, after)];
-  if (placed().length === 3) { words.push('All 3 pads are placed. Now send the parcels: click each pad to send its drones. You can still move a pad first.'); toSend(); }
+  if (placed().length === 3) { words.push('All 3 pads are placed. Now send the parcels: click \u201cSend parcels here\u201d beside each pad. To move a pad first, drag it, or click it and then click a ring.'); toSend(); }
   says(words);
 }
 function toTray(P) { if (P.sent) clearSent(P); clearPreview(P); P.site = 0; P.seq = 0; setDown(P, () => beep(380, 0.08)); setSigns(); if (S.step === 'send') { S.step = 'place'; setStep('Place 3 landing pads'); }
@@ -576,7 +617,7 @@ function again() { beep(520, 0.06); $('view').parentElement.classList.remove('lp
   clearScene(); for (const P of S.pads) { for (const b of P.parcels) b.removeFromParent(); P.parcels = []; P.sent = false; P.busy = false; P.anim++; putPad(P); }
   setSigns(); const all = placed().length === 3; S.step = all ? 'send' : 'place';
   const words = []; if (!S.saidFaster) { words.push('The drones fly faster this time.'); S.saidFaster = true; }
-  words.push(all ? 'All 3 pads are placed. Now send the parcels: click each pad to send its drones. You can still move a pad first.' : 'People walk to a pad to collect their parcels, and everybody would like a short walk. Drag each pad on to a yellow ring, or click a pad and then click a ring.');
+  words.push(all ? 'All 3 pads are placed. Now send the parcels: click \u201cSend parcels here\u201d beside each pad. To move a pad first, drag it, or click it and then click a ring.' : 'People walk to a pad to collect their parcels, and everybody would like a short walk. Drag each pad on to a yellow ring, or click a pad and then click a ring.');
   ui({ step: all ? 'Send the parcels' : 'Place 3 landing pads', say: words, tray: [] }); rings(); }
 
 // ---- keeping the pads, and the built town ---------------------------------------------------------------------------------------------------------
@@ -672,23 +713,27 @@ function keepIn() { const vw = view.clientWidth, vh = view.clientHeight;
   const a = mid ? left - w / 2 : toLeft ? left - w : left, shift = Math.min(0, vw - 10 - (a + w)) + Math.max(0, 10 - a); el.style.marginLeft = `${Math.round(shift)}px`; }
   /* after the played review: a 'Send parcels here' sign never covers a pad, another such sign or a walk sign, and it stays right beside its own pad:
      just above it, else just to its right, its left or below it, else a little higher; the first of these places that is clear wins */
-  const ss = S.pads.filter((P) => !P.sendSign.hide); for (const P of ss) P.sendSign.el.style.translate = '';   /* the kit's nod animates margin-top, so the step uses translate */
+  const ss = holding() ? [] : S.pads.filter((P) => !P.sendSign.hide); for (const P of S.pads) P.sendSign.el.style.translate = '';   /* the kit's nod animates margin-top, so the step uses translate */
   if (ss.length) { const cr = canvas.getBoundingClientRect(), rect = (q) => { const r = q.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; };
     const other = [...document.querySelectorAll('.top > *, .plate.nb')].filter((q) => q.style.visibility !== 'hidden' && q.style.display !== 'none').map(rect).filter((q) => q.r > q.l);
-    const discs = new Map(S.pads.filter((P) => P.site).map((P) => { const [x, y, z] = padAt(P); return [P, discBox(x, y + 0.6, z, PADR)]; }));
+    /* the second played review: every pad counts, wherever it is drawn now (lifted, gliding or still in the tray), with a little room round its rim */
+    const discs = new Map(S.pads.map((P) => [P, discBox(P.base[0], P.base[1] + 0.6, P.base[2], PADR * 1.08)]));
     const done = []; ss.sort((a, b) => discs.get(a).t - discs.get(b).t);
     for (const P of ss) { const B0 = rect(P.sendSign.el), w = B0.r - B0.l, h = B0.b - B0.t, own = discs.get(P);
-      const spots = [[own.cx - w / 2, own.t - 4 - h], [own.r + 6, own.cy - h / 2], [own.l - 6 - w, own.cy - h / 2], [own.cx - w / 2, own.b + 4]]; for (let k = 1; k <= 5; k++) spots.push([own.cx - w / 2, own.t - 4 - h - k * 12]);
+      const spots = []; for (const g of [4, 18, 36, 60]) spots.push([own.cx - w / 2, own.t - g - h], [own.r + g, own.cy - h / 2], [own.l - g - w, own.cy - h / 2], [own.cx - w / 2, own.b + g],
+        [own.r + g * 0.5, own.t - g * 0.5 - h], [own.l - g * 0.5 - w, own.t - g * 0.5 - h], [own.r + g * 0.5, own.b + g * 0.5], [own.l - g * 0.5 - w, own.b + g * 0.5]);
       const clear = ([x, y]) => { const b = { l: x, r: x + w, t: y, b: y + h }; return b.l > cr.left + 4 && b.r < cr.right - 4 && b.t > cr.top + 4 && b.b < cr.bottom - 4 && ![...discs.values()].some((q) => hits(b, q, 1)) && !done.some((q) => hits(b, q, 4)) && !other.some((q) => hits(b, q, 2)); };
-      const at = spots.find(clear) || spots.find(([x, y]) => { const b = { l: x, r: x + w, t: y, b: y + h }; return ![...discs.values()].some((q) => hits(b, q, 1)) && !done.some((q) => hits(b, q, 4)); }) || spots[0];
+      const at = spots.find(clear) || spots.find(([x, y]) => { const b = { l: x, r: x + w, t: y, b: y + h }; return b.l > cr.left + 4 && b.r < cr.right - 4 && b.t > cr.top + 4 && b.b < cr.bottom - 4 && ![...discs.values()].some((q) => hits(b, q, 1)) && !done.some((q) => hits(b, q, 4)); }) || spots[0];
       const nod = parseFloat(getComputedStyle(P.sendSign.el).marginTop) || 0; P.sendSign.el.style.translate = `${Math.round(at[0] - B0.l)}px ${Math.round(at[1] - B0.t + nod)}px`;   /* the nod still shows */ done.push({ l: at[0], r: at[0] + w, t: at[1], b: at[1] + h }); } } }
 s.tick = (t) => { S.tt = t; if (S.step !== 'result') flagG.visible = false; leanTick(now()); speechTick(); depotSign.hide = CLOSE.k > 0.2; depotLine.visible = !depotSign.hide; keepIn(); runFx(); padsTick(now()); town.tick(t); for (const g of Object.values(groups)) for (const f of g.figs) f.tick(t); for (const f of roomPeople) f.tick(t); for (const d of flying) d.tick(t); rings(t); limitSigns(); };
 // after the review: at most four signs on show at once. Speech comes first, then 'Send parcels here', then the name of the ring under a held pad,
 // then the walk signs (one that has just changed or is under the pointer before the others), and the Depot sign last
 function limitSigns() { let room = 4; const keep = (el, on) => { const ok = on && room > 0; if (ok) room--; el.style.visibility = ok ? '' : 'hidden'; };
   for (const p of Object.values(speech)) if (!p.hide) keep(p.el, true);
-  for (const P of S.pads) if (!P.sendSign.hide) keep(P.sendSign.el, true);
-  for (const st of sites.filter((q) => q && !q.name.hide).sort((a, b) => (a.pri ?? 0) - (b.pri ?? 0))) keep(st.name.el, !st.nameOff);   /* the ring under the held pad, then the nearest */
+  const hold = holding(); for (const P of S.pads) if (!P.sendSign.hide) keep(P.sendSign.el, !hold);   /* the second played review: no 'Send parcels here' while a pad is held */
+  /* the second played review: while a pad is held, every free ring's name shows, whatever else is on show; the walk signs and the Depot wait */
+  for (const st of sites) if (st && !st.name.hide) st.name.el.style.visibility = st.nameOff ? 'hidden' : '';
+  if (hold && sites.some((st) => st && !st.name.hide)) room = 0;
   const tnow = performance.now(), gs = Object.values(groups).filter((g) => g.sign.el.style.visibility !== 'hidden'), rank = (g) => (tnow < (g.fresh || 0) ? 2 : 0) + (S.hotG === g ? 1 : 0);
   gs.sort((a, b) => rank(b) - rank(a)); for (const g of gs) keep(g.sign.el, true);
   if (!depotSign.hide) { keep(depotSign.el, true); depotLine.visible = depotSign.el.style.visibility !== 'hidden'; } }
@@ -701,15 +746,21 @@ window.sky.spotAt = (x, y, z) => spotOf(x, y, z);
 // for checking only (after the played review): where a pad is drawn, in the page's pixels, and every overlap of a name, a 'Send parcels here' sign or a speech sign
 // with what it must not cover (a ring, the held pad, another pad or its yellow ring, a flag)
 window.sky.padPx = (i) => { const P = S.pads[i]; return spotOf(P.base[0], P.base[1] + 0.3, P.base[2]); };
+window.sky.names = () => sites.filter((st) => st && !st.name.hide).map((st) => ({ n: st.n, shown: st.name.el.style.visibility !== 'hidden', line: !!(st.nameAt && Math.hypot(...st.nameAt) > 0) }));
+window.sky.lines = () => NAME_SVG.querySelectorAll('circle').length;
+window.sky.sendPx = (n) => { const P = S.pads.find((Q) => Q.site === n); if (!P || P.sendSign.hide || P.sendSign.el.style.visibility === 'hidden') return null; const r = P.sendSign.el.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; };
+window.sky.camPose = () => [...cam.position.toArray(), ...cam.quaternion.toArray(), cam.fov].map((v) => Math.round(v * 1e4) / 1e4);
 window.sky.clashes = () => { const out = [], box = (el) => { const r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; }, shown = (el) => el.style.display !== 'none' && el.style.visibility !== 'hidden' && el.offsetWidth;
   const mover = S.held || S.sel, pad = mover ? discBox(mover.base[0], mover.base[1] + 0.3, mover.base[2], PADR * 0.85) : null;
-  for (const st of sites) { if (!st || !shown(st.name.el)) continue; const b = box(st.name.el); if (pad && hits(b, pad)) out.push(`name ${st.name.el.textContent} on the held pad`);
+  for (const st of sites) { if (!st) continue; if (mover && !st.name.hide && !shown(st.name.el)) out.push(`name ${st.name.el.textContent} missing`); if (!shown(st.name.el)) continue; const b = box(st.name.el); if (pad && hits(b, pad)) out.push(`name ${st.name.el.textContent} on the held pad`);
+    if (![[b.l, b.t], [b.r, b.t], [b.l, b.b], [b.r, b.b]].every(([x, y]) => overBoard(x, y, true))) out.push(`name ${st.name.el.textContent} not over the board or the table`);
     for (const o of sites) if (o && o.ring.visible && hits(b, discBox(o.x, o.y + 0.12, o.z, 3.0))) out.push(`name ${st.name.el.textContent} on the ring of ${o.name.el.textContent}`); }
-  for (const P of S.pads) { if (!shown(P.sendSign.el)) continue; const b = box(P.sendSign.el); for (const Q of S.pads) if (Q.site) { const [x, y, z] = padAt(Q); if (hits(b, discBox(x, y + 0.6, z, PADR * 0.85))) out.push(`send sign of ${sites[P.site].name.el.textContent} on the pad at ${sites[Q.site].name.el.textContent}`); } }
+  for (const P of S.pads) { if (P.sendSign.hide || !shown(P.sendSign.el)) continue; if (mover) out.push('a send sign shows while a pad is held'); const b = box(P.sendSign.el); for (const Q of S.pads) { const [x, y, z] = Q.base; if (hits(b, discBox(x, y + 0.6, z, PADR * 0.95))) out.push(`send sign of ${sites[P.site].name.el.textContent} on the pad ${Q.site ? `at ${sites[Q.site].name.el.textContent}` : 'in the tray'}`); } }
   if (flagG.visible) for (const p of Object.values(speech)) { if (p.hide || !shown(p.el)) continue; const b = box(p.el); for (const F of flags) { const bx = new THREE.Box3().setFromObject(F.g), c = [spotOf(bx.min.x, bx.max.y, bx.max.z), spotOf(bx.max.x, bx.min.y, bx.max.z)]; if (hits(b, { l: c[0][0], t: c[0][1], r: c[1][0], b: c[1][1] })) out.push(`speech '${p.el.textContent}' on flag ${F.i + 1}`); } for (const q of Object.values(speech)) if (q !== p && !q.hide && shown(q.el) && hits(b, box(q.el))) out.push(`speech '${p.el.textContent}' on speech '${q.el.textContent}'`); }
   return out; };
 // for checking: whether the camera is back in the table view, and how tall the neighbours' figures stand in the picture, in pixels
 window.sky.camStill = () => CLOSE.k < 0.01 && LEANP.k < 0.01 && !S.sending;
+window.sky.padSites = () => S.pads.map((P) => P.site);
 window.sky.sentSites = () => S.pads.filter((P) => P.sent).map((P) => P.site);
 window.sky.holdClose = (on) => { CLOSEHOLD = !!on; if (!on) for (const Q of S.pads) Q.holdMe = false; };   /* letting go frees every held pad at once, so a quick hold for the next pad cannot catch the last one */
 window.sky.state = () => ({ step: S.step, sel: S.sel ? S.sel.site : null, held: !!S.held, sending: !!S.sending, locked: !!S.locked, busy: S.pads.map((P) => P.busy), close: CLOSE.k, lean: LEANP.k });
@@ -721,7 +772,7 @@ for (const t of TRIED) S.tries.push({ sites: t });
 const opening = ['A drone needs a safe place to land. The town can build 3 landing pads. There are 4 neighbourhoods, and 8 places a pad could go.', 'People walk to a pad to collect their parcels, and everybody would like a short walk. Drag each pad on to a yellow ring, or click a pad and then click a ring.'];
 if (AT_STEP === 'built' && PADS.length === 3) built(PADS);
 else if ((AT_STEP === 'send' || AT_STEP === 'result') && PADS.length === 3) {
-  arrange(PADS); toSend(); ui({ step: 'Send the parcels', say: ['All 3 pads are placed. Now send the parcels: click each pad to send its drones. You can still move a pad first.'], tray: [] });
+  arrange(PADS); toSend(); ui({ step: 'Send the parcels', say: ['All 3 pads are placed. Now send the parcels: click \u201cSend parcels here\u201d beside each pad. To move a pad first, drag it, or click it and then click a ring.'], tray: [] });
   if (AT_STEP === 'result') { endState(PADS); S.tries.push({ sites: PADS }); S.shown = S.tries.length - 1; showResult(); }
 } else if (S.tries.length) { S.shown = S.tries.length - 1; arrange(S.tries[S.shown].sites); endState(S.tries[S.shown].sites); showResult(); }
 else ui({ step: 'Place 3 landing pads', say: opening, tray: [] });

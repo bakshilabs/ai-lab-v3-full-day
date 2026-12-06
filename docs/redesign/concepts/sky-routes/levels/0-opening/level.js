@@ -4,7 +4,7 @@
 // written in the town's own positions (as in the brief) and put into the world with toWorld() only for the camera and the signs.
 // EVERY WORD ON SCREEN IS A PLACEHOLDER and is copied from BRIEF.md.
 import { THREE, tw, wait, ease, plate, hitBox, project, QS, SPEED, canvas, hover, cam } from '../../../level-kit/stage.js';
-import { ui, btn, $, PLACEHOLDER } from '../../../level-kit/shell.js';
+import { ui, btn, $, PLACEHOLDER, says } from '../../../level-kit/shell.js';
 import { blk, group, fig, FAMILY, M } from '../../../level-kit/blocks.js';
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { drone, flyTo, grandmother, crew, FLEET } from '../../district/craft.js';
@@ -29,6 +29,8 @@ const WORDS = {
   van: (n) => `Van: ${n} ${n === 1 ? 'minute' : 'minutes'}`,       // "1 minute" for one (see QUESTIONS.md)
   drone: (n) => `Drone: ${n} ${n === 1 ? 'minute' : 'minutes'}`,
   again: 'Play again',
+  // played review, second play (6 December 2026): said when the child clicks while the other one is still on its way (a placeholder, like every word here)
+  wait: (a, b) => `Wait until the ${a} has arrived. Then click the ${b}.`,
 };
 const YELLOW = '#ffdf3d';
 const COLOURS = ['orange', 'teal', 'pink', 'purple'];
@@ -54,6 +56,15 @@ requestAnimationFrame(() => requestAnimationFrame(() => { const v = document.get
 // a white veil over the picture (not over the band) for the moment the camera is inside the cloud on the glide to the roof (director's decision 5)
 { const v = document.createElement('div'); v.id = 'cloudveil'; const host = document.getElementById('view'); if (host) host.append(v); }
 window.addEventListener('pointerdown', () => { try { if (SND.ambience) SND.ambience(); } catch (e) { /* no sound */ } }, { once: true });
+
+// ---- the band keeps one height for the whole level -------------------------------------------------------------------------------------------
+// played review, second play (6 December 2026): the picture shrank when Florence's words grew, so things moved under the pointer. The band is given the
+// height that the longest words of the level need, once, at the start and when the window changes size, so that the picture never changes size in play
+function fixBand() { const band = document.querySelector('.band'), say = $('say'); if (!band || !say) return; const keep = say.innerHTML;
+  band.style.height = ''; let h = band.getBoundingClientRect().height;
+  for (const ps of [[...WORDS.arrive, WORDS.chosen('purple')], [...WORDS.race, WORDS.wait('drone', 'van')], WORDS.raced]) { says(ps); h = Math.max(h, band.getBoundingClientRect().height); }
+  say.innerHTML = keep; band.style.height = `${Math.ceil(h)}px`; }
+fixBand(); try { document.fonts.ready.then(fixBand); } catch (e) { /* the first measure stands */ } addEventListener('resize', fixBand);
 
 // ---- the journey ----------------------------------------------------------------------------------------------------------------------------
 const skipJourney = QS.get('journey') === 'off' || QS.get('at') === 'colour' || QS.get('at') === 'race';
@@ -303,9 +314,14 @@ async function cameraWork() { if (rc.busy) return; rc.busy = true; rc.ready = fa
     if (rc.done.van && rc.done.drone) { waited(now() - rc.blockT0); rc.blockT0 = now(); rc.follow = null; fc.gliding = false; rc.plates.gran.pos.set(...toWorld(GRAN[0], GRAN[1] + 7.2, GRAN[2])); rc.plates.gran.el.className = 'plate speech'; endBoard(); await fc.glideTo(HILL, BACK); break; }   // seen from the north-west, her sign moves to her other side so that it no longer covers the landed drone   // the end words and Play again are already there
     if (rc.sent.van && rc.sent.drone) continue;
     rc.follow = null; fc.gliding = false; await fc.glideTo(WIDE, BACK); }
-  if (!(rc.done.van && rc.done.drone)) { rc.follow = null; fc.gliding = false; rc.ready = true; window.sky.ready = true; }
+  if (!(rc.done.van && rc.done.drone)) { rc.follow = null; fc.gliding = false; rc.ready = true; window.sky.ready = true; if (rc.toldWait) { rc.toldWait = false; ui({ step: WORDS.raceT, say: WORDS.race, tray: [] }); } }
   if (!(rc.done.van && rc.done.drone)) waited(now() - rc.blockT0); rc.busy = false; }
 
+// a click in the race while the camera is busy with the one sent first: Florence says to wait, and the words go back when the other can be clicked
+canvas.addEventListener('click', () => { if (step !== 'race' || rc.ready || !rc.busy || (rc.sent.van && rc.sent.drone)) return;
+  const other = rc.sent.van ? 'drone' : 'van', going = other === 'van' ? 'drone' : 'van';
+  if (rc.done[going]) { send(other); return; }     // the first has arrived and the camera is gliding back: the click sends the other at once
+  rc.toldWait = true; ui({ step: WORDS.raceT, say: [...WORDS.race, WORDS.wait(going, other)], tray: [] }); });
 function send(what) {
   if (rc.sent[what]) return; rc.sent[what] = true; counts.decisions++; beep(what === 'van' ? 440 : 620, 0.1); window.sky.ready = false;
   rc.rings[what].visible = false;

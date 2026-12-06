@@ -86,3 +86,11 @@ These repair faults 7, 8, 9 and 18 of `../../REVIEW-played.md`. They are repairs
 - **Each colour answers a click on its own drone and on its name.** The four drones' click boxes overlapped from the roof view, so a click on the middle of the teal drone could reach the purple drone's box first. A click now chooses the drone whose middle, or the middle of its ring, is nearest the pointer on the screen. Each name sign can also be clicked and chooses its own drone.
 - **Florence's box is never shown empty.** In this level's own runs the box was never empty during the bus ride. A rule in `level.css` now hides the box whenever it holds no words, for example while the page loads.
 - **The world map's names.** The map is drawn by the journey in this folder. "Operation Surprise" now stands further west and "Rescue Crew" a little further east, so that neither touches "Wildlife Detective" and its figure 5 is whole.
+
+## 13. Repairs from the reviewer's second play (6 December 2026)
+
+These are repairs only. The proof is a fresh start of the joined game with the bus ride and real mouse clicks at 1280 by 720, in `pictures/played-repairs-2/` with a contact sheet `sheet.jpg`.
+
+- **Florence's words from the first moving frame.** The box was not empty in the page: her words faded in from nothing over 0.4 seconds, and on a slow frame at the start of the ride the box showed blank. Her words now appear at once, without the fade.
+- **The picture keeps one size.** At the start and whenever the window changes size, the band is given the height that the level's longest words need, so the picture no longer shrinks when a third line appears. At 1280 by 720 the picture is now 478 pixels high throughout, which is about 50 pixels less than before on the steps with short words.
+- **A click while the other one is on its way.** If the child clicks while the van or the drone is still on its way, Florence adds the placeholder sentence "Wait until the van has arrived. Then click the drone." (or the other way round), and her words go back when the other can be clicked. A click after the first has arrived, while the camera glides back, sends the other at once.

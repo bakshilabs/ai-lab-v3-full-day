@@ -148,10 +148,11 @@ const showSheets = (h) => { for (const q of sheets) q.m.visible = h === 2 ? q.y 
 
 // ---- the gap shown in the picture: two drones above the Depot at height 30 that far apart, with a thin line and the words between them ---------
 const DEMO_W = 7.4 * CK;   // the width of a drone at size 2.5, rotor to rotor; the gap is the space between them (QUESTIONS.md)
-const demo = { a: drone(s.g, { colour: COLOUR, size: CRAFT / 1.6, high: true }), b: drone(s.g, { colour: COLOUR, size: CRAFT / 1.6, high: true }), line: null, words: plate(s, '', [39, 18, -9], 'gapw') };
+const DX = -63, DZ = -9;   // the gap's two drones hang in the sky over the hills on the left, clear of Heron Lake and of every sign (played review, 6 Dec 2026; they were over the lake)
+const demo = { a: drone(s.g, { colour: COLOUR, size: CRAFT / 1.6, high: true }), b: drone(s.g, { colour: COLOUR, size: CRAFT / 1.6, high: true }), line: null, words: plate(s, '', [DX, 18, DZ], 'gapw') };
 demo.line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: INK })); s.g.add(demo.line);
-function showGap(gap) { const d = { 1: 2, 5: 10, 20: 40 }[gap] * CK, half = (d + DEMO_W) / 2, y = 30, z = -9; demo.a.set(39 - half, y, z, Math.PI / 2); demo.b.set(39 + half, y, z, -Math.PI / 2);
-  const a = demo.line.geometry.attributes.position; a.setXYZ(0, 39 - d / 2, y + 0.4, z); a.setXYZ(1, 39 + d / 2, y + 0.4, z); a.needsUpdate = true; demo.line.geometry.computeBoundingSphere(); demo.words.pos.set(39, y - 12, z); /* the words sit just under the line, between the drones */ demo.words.el.textContent = GAP_WORDS[gap]; }
+function showGap(gap) { const d = { 1: 2, 5: 10, 20: 40 }[gap] * CK, half = (d + DEMO_W) / 2, y = 30, z = DZ; demo.a.set(DX - half, y, z, Math.PI / 2); demo.b.set(DX + half, y, z, -Math.PI / 2);
+  const a = demo.line.geometry.attributes.position; a.setXYZ(0, DX - d / 2, y + 0.4, z); a.setXYZ(1, DX + d / 2, y + 0.4, z); a.needsUpdate = true; demo.line.geometry.computeBoundingSphere(); demo.words.pos.set(DX, y - 12, z); /* the words sit just under the line, between the drones */ demo.words.el.textContent = GAP_WORDS[gap]; }
 const demoVisible = (on) => { for (const c of [demo.a, demo.b]) { c.group.visible = on; } demo.line.visible = on; demo.words.hide = !on; };
 
 // ---- the rules as the child sets them ---------------------------------------------------------------------------------------------------------

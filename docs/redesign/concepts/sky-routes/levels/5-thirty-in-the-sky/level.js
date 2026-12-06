@@ -240,11 +240,13 @@ async function runPart(part, { instant = false } = {}) {
   if (S.busy) return; S.busy = true;
   const list = S.runs[part], i = list.length, repeat = i > 0, [c0, c1] = Mo.PART_CLOCK[part], closedIdx = part === 'afternoon' ? i % 3 : -1, cp = closedIdx >= 0 ? padAt(closedIdx) : [0, 0, 0];
   const run = { part, i, rules: snapRules(), events: Mo.partEvents(part, R, [cp[0], cp[2]]).map((e) => ({ ...e, u: (e.min - c0) / (c1 - c0) * 10 })), clock: c0, closedIdx, pins: [] };
-  showPinsOf(part, -1); list.push(run); S.shown[part] = i; S.totalRuns++; behindN = 0; if (!instant) hideSpot();
+  for (const p of PARTS) showPinsOf(p, -1); sentence.hide = true; sentenceOf = null;   /* only this run's pins stand, and a note left open from an earlier part closes (REVIEW-played.md, second play) */
+  list.push(run); S.shown[part] = i; S.totalRuns++; behindN = 0; if (!instant) hideSpot();
   if (!instant) { S.step = `${part}-run`; ui({ step: 'Thirty in the Sky', say: repeat && !S.saidFaster ? ['This part goes by faster now.'] : ['Craft in the sky today: 30. Nobody can steer thirty by hand, so the autopilot flies them all by your rules.'], tray: [] });   /* Florence's box is never empty (REVIEW-played.md, fault 9): until the part's first beat she keeps the opening's own first sentence */ if (repeat) S.saidFaster = true; showCounts(true);
     S.camFrom = Math.abs(theta - thetaOf(c0)) > 0.01 ? { a: theta, t0: performance.now() } : null; }   // B1.1: the camera glides to the part's view over its first 1.2 seconds, so that no wait is added
   if (!instant) try { ambience(c0 / 60); } catch (e) { /* no sound */ }   // B5.1: the shared bed of open air, at the part's time
   S.run = run; S.part = part; S.u = 0; S.clock = c0; S.dur = repeat ? 8 : 10;   /* a repeat was 5 seconds, too short to watch (REVIEW-played.md, fault 15); 8 keeps it a little faster, as Florence says */ town.plane.park(); S.planeEv = null; town.herons.settle();
+  if (!instant) { const d0 = countsNow(); for (const b of cntEl.querySelectorAll('.cnt')) { shownCount[b.dataset.k] = d0[b.dataset.k]; rollCount(b, b.dataset.k, d0[b.dataset.k]); } }   // the counts start from nothing with the run, at once, never counting down
   computeRoutes(); prepPart(run); smooth(instant ? 0.01 : 0.8); setTime(c0); if (instant || !S.camFrom) setTheta(thetaOf(c0));
   if (!instant) { setRig(1); S.cut = { run, ...chooseCut(run) }; if (!S.cut.eye) { S.cut.gen = cutEyeGen(S.cut.T, s.eye, S.cut.at, S.cut.near); S.cut.t0 = performance.now(); } }
   for (const c of C) c.up = false; S.running = true;
@@ -278,18 +280,19 @@ const sentence = plate(s, '', [0, 0, 0], 'sentence'); sentence.hide = true; let 
 function makePin(ev, run) { const p = plate(s, '', [ev.x, pinY(ev), ev.z], `pin k-${ev.kind}`); p.el.innerHTML = ICON[ev.kind]; p.ev = ev; p.part = run.part; p.el.setAttribute('role', 'button'); p.el.setAttribute('aria-label', ev.text);
   p.el.onclick = (e) => { e.stopPropagation(); openSentence(p); }; run.pins.push(p); fan(); }
 function openSentence(p) { if (sentenceOf === p && !sentence.hide) { sentence.hide = true; sentenceOf = null; return; } sentenceOf = p; sentence.el.textContent = p.ev.text; sentence.pos.copy(p.pos); sentence.el.style.marginLeft = p.el.style.marginLeft; sentence.el.style.marginTop = `${(p.off ? p.off[1] : 0) - 78}px`; sentence.hide = false; }
-const visiblePins = () => PARTS.flatMap((part) => { const r = S.runs[part][S.shown[part]]; return r ? r.pins : []; });
+const visiblePins = () => { const r = runNow(); if (r) return r.pins; return PARTS.flatMap((part) => { const q = S.runs[part][S.shown[part]]; return q ? q.pins : []; }); };
 function showPinsOf(part, i) { for (const r of S.runs[part]) for (const p of r.pins) p.hide = r.i !== i; if (sentenceOf && sentenceOf.hide) { sentence.hide = true; sentenceOf = null; } fan(); }
 function fan() { /* the pins are spread each frame by layoutPins */ }
 /* REVIEW-played.md, fault 15: pins overlapped each other and hid under the title and the surprise card. Each frame every pin shown is given the nearest
    free place on the screen: its own spot if that is clear, else a step of 64 pixels sideways or downwards, never over the title, the chip, the note
    in the corner, the surprise card, the tab or another pin. A pin keeps its place from the frame before while that place stays clear, so it never jitters. */
-const PIN_STEPS = [[0, 0]]; for (const r of [64, 128, 192, 256]) PIN_STEPS.push([r, 0], [-r, 0], [0, r], [r, r], [-r, r], [0, -r], [r, -r], [-r, -r], [r / 2, r], [-r / 2, r], [r, r / 2], [-r, r / 2]);
+const PIN_STEPS = [[0, 0]]; for (const r of [64, 128, 192, 256, 320, 384]) PIN_STEPS.push([r, 0], [-r, 0], [0, r], [r, r], [-r, r], [0, -r], [r, -r], [-r, -r], [r / 2, r], [-r / 2, r], [r, r / 2], [-r, r / 2]);
 function layoutPins() { const view = $('view'), vr = view.getBoundingClientRect(), W = vr.width, H = vr.height, box = [];
   const rel = (el, pad = 6) => { if (!el || el.hidden || !el.isConnected || el.offsetParent === null) return; const q = el.getBoundingClientRect(); if (q.width) box.push([q.left - vr.left - pad, q.top - vr.top - pad, q.right - vr.left + pad, q.bottom - vr.top + pad]); };
   for (const el of document.querySelectorAll('.top .chip, .top .step, .top .trial, .spot, .daycard, .windsign')) rel(el);
+  keepNotes(box, W, H); const hard = box.length;   // the notes in the town are kept whole in the picture and clear of the title (REVIEW-played.md, second play), then pins keep clear of them too
   const hit = (r) => r[0] < 4 || r[2] > W - 4 || r[1] < 4 || r[3] > H - 4 || box.some((b) => r[0] < b[2] && r[2] > b[0] && r[1] < b[3] && r[3] > b[1]);
-  const cost = (r) => (r[0] < 4 || r[2] > W - 4 || r[1] < 4 || r[3] > H - 4 ? 1e6 : 0) + box.reduce((t, b) => t + Math.max(0, Math.min(r[2], b[2]) - Math.max(r[0], b[0])) * Math.max(0, Math.min(r[3], b[3]) - Math.max(r[1], b[1])), 0);
+  const cost = (r) => (r[0] < 4 || r[2] > W - 4 || r[1] < 4 || r[3] > H - 4 ? 1e7 : 0) + box.reduce((t, b, j) => t + (j < hard ? 1000 : 1) * Math.max(0, Math.min(r[2], b[2]) - Math.max(r[0], b[0])) * Math.max(0, Math.min(r[3], b[3]) - Math.max(r[1], b[1])), 0);   /* on a crowded day a pin may touch another pin, but never the title, the chips, the card or a note */
   const pins = visiblePins().filter((p) => !p.hide && p.el.style.display !== 'none').sort((a, b) => parseFloat(a.el.style.left) - parseFloat(b.el.style.left));
   for (const p of pins) { const ax = parseFloat(p.el.style.left), ay = parseFloat(p.el.style.top); if (!isFinite(ax)) continue;
     const at = ([dx, dy]) => [ax + dx - 31, ay + dy - 72, ax + dx + 31, ay + dy + 6];
@@ -297,17 +300,31 @@ function layoutPins() { const view = $('view'), vr = view.getBoundingClientRect(
     if (off !== prev && !hit(at([0, 0]))) off = [0, 0];
     p.off = off; box.push(at(off)); p.el.style.marginLeft = `${off[0]}px`; p.el.style.marginTop = `${off[1] - 12}px`;
     if (sentenceOf === p && !sentence.hide) { sentence.el.style.marginLeft = `${off[0]}px`; sentence.el.style.marginTop = `${off[1] - 78}px`; } } }
+const NOTES = [marketSign, repairSign, sensorSign];
+function keepNotes(box, W, H) { const top = [...document.querySelectorAll('.top .chip, .top .step, .top .trial')].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect()), vr = $('view').getBoundingClientRect();
+  for (const n of NOTES) { const el = n.el; if (n.hide || el.style.display === 'none') { el.style.marginLeft = el.style.marginTop = '0px'; continue; } const ax = parseFloat(el.style.left), ay = parseFloat(el.style.top); if (!isFinite(ax)) continue;
+    const w = el.offsetWidth, h = el.offsetHeight; let l = ax - w / 2, t = ay - h; const dx = Math.max(8 - l, Math.min(0, W - 8 - (l + w))); l += dx;
+    if (t < 8) t = 8; for (const q of top) { const b = [q.left - vr.left - 6, q.top - vr.top - 6, q.right - vr.left + 6, q.bottom - vr.top + 6]; if (l < b[2] && l + w > b[0] && t < b[3] && t + h > b[1]) t = b[3]; }
+    const sp = spot.hidden || !spot.isConnected ? null : spot.getBoundingClientRect(); if (sp && sp.width) { const q = [sp.left - vr.left - 6, sp.top - vr.top - 6, sp.right - vr.left + 6, sp.bottom - vr.top + 6]; if (l < q[2] && l + w > q[0] && t < q[3] && t + h > q[1]) t = q[1] - h; }   // a note never lies under the surprise card: it stands just above it
+    t = Math.max(8, Math.min(t, H - h - 8)); el.style.marginLeft = `${Math.round(l - (ax - w / 2))}px`; el.style.marginTop = `${Math.round(t - (ay - h))}px`; box.push([l - 6, t - 6, l + w + 6, t + h + 6]); } }
 function pulse(kind) { const k = kind === 'finished' ? 'depot' : kind; for (const p of visiblePins()) if (p.ev.kind === k) { p.el.classList.remove('pulse'); void p.el.offsetWidth; p.el.classList.add('pulse'); } }
 
 // ---- the four counts -------------------------------------------------------------------------------------------------------------------------------
 const KINDS = ['close', 'finished', 'late', 'noisy'];
 const dayNow = () => Mo.dayCounts(PARTS.map((p) => S.runs[p][S.runs[p].length - 1]));
+/* REVIEW-played.md, second play, new fault 1: after "Run the whole day again" Florence said "A calm morning" while the counts still added in the old
+   afternoon and evening. While a part runs and after it, the close calls, late flights and noisy moments count only the run now happening, so they always
+   agree with what Florence says about that part and with the pins that stand. Journeys finished count up through the day so far: the latest run of each
+   earlier part, then this run, never a later part of an older day. The whole day's board still shows the whole day. */
+const runNow = () => S.run && !S.boardOpen && S.step !== 'day' ? S.run : null;
+function countsNow() { const r = runNow(); if (!r) return dayNow(); const k = PARTS.indexOf(r.part), d = Mo.dayCounts(PARTS.map((p, j) => (j < k ? S.runs[p][S.runs[p].length - 1] : j === k ? r : null))), own = Mo.dayCounts([r]);
+  return { close: own.close, finished: d.finished, late: own.late, noisy: own.noisy }; }
 const firstDay = () => Mo.dayCounts(PARTS.map((p) => S.runs[p][0]));   // "Your first day" in the Rule Book: the first run of each part, whenever the whole day is first opened (REVIEW-played.md, fault 5)
 const cntEl = document.createElement('div'); cntEl.className = 'counts'; cntEl.hidden = true;
 cntEl.innerHTML = KINDS.map((k) => `<button class="cnt" data-k="${k}">${ICON[k]}<span></span></button>`).join('');
 cntEl.onclick = (e) => { const b = e.target.closest('.cnt'); if (b) pulse(b.dataset.k); };
 $('say').before(cntEl);
-function refreshCounts() { const d = dayNow(); for (const b of cntEl.querySelectorAll('.cnt')) rollCount(b, b.dataset.k, d[b.dataset.k]); }
+function refreshCounts() { const d = countsNow(); for (const b of cntEl.querySelectorAll('.cnt')) rollCount(b, b.dataset.k, d[b.dataset.k]); }
 const showCounts = (on) => { cntEl.hidden = !on; };
 refreshCounts();
 
@@ -354,7 +371,7 @@ let saved = null;
 function openBoard() { if (S.running || S.busy) return; saved = { step: S.step, title: $('step').textContent, say: $('say').innerHTML, tray: [...$('tray').children], cnt: !cntEl.hidden, day: app.classList.contains('day') };
   S.boardOpen = true; S.step = 'rules'; saved.spot = spotOf; hideSpot(); board.hidden = false; app.classList.add('boarding'); app.classList.remove('day'); showCounts(false); sentence.hide = true; renderBoard();
   ui({ step: saved.title, say: [], tray: [btn('Back to the sky', 'sun', closeBoard)] }); }
-function closeBoard() { S.boardOpen = false; board.hidden = true; app.classList.remove('boarding'); S.step = saved.step; setStep(saved.title); $('say').innerHTML = saved.say; $('tray').replaceChildren(...saved.tray); showCounts(saved.cnt);
+function closeBoard() { S.moved = null; S.boardOpen = false; board.hidden = true; app.classList.remove('boarding'); S.step = saved.step; setStep(saved.title); $('say').innerHTML = saved.say; $('tray').replaceChildren(...saved.tray); showCounts(saved.cnt);
   if (saved.day) { app.classList.add('day'); renderDay(); } else if (saved.spot) showSpot(saved.spot.run); }
 const cardBtn = (card, i, words, on, dis = false) => `<button class="cb${on ? ' on' : ''}" data-card="${card}" data-i="${i}" aria-pressed="${on}"${dis ? ' disabled' : ''}>${esc(words)}</button>`;
 const choiceCard = (card) => `<section class="rc" data-card="${card}"><div class="hd">${PIC[card]}<h3>${esc(Mo.CARDS[card].title)}</h3></div><div class="ch">${Mo.CARDS[card].choices.map(([v, w], i) => cardBtn(card, i, w, R[card] === v)).join('')}</div></section>`;
@@ -364,8 +381,14 @@ function zonesCard() { const locked = Mo.lockedAreas(S.pads), areas = ['school',
   const sw = areas.map((a) => `<button class="cb${R.zones[a] ? ' on' : ''}" data-zone="${a}" aria-pressed="${R.zones[a]}"${locked[a] ? ' disabled' : ''}><span class="tg"></span>${esc(Mo.ZONE_NAMES[a])}</button>`).join('');
   const why = areas.filter((a) => locked[a]).map((a) => `<div class="zrow"><span class="why"><b>${esc(Mo.ZONE_NAMES[a])}:</b> A pad is here, so drones must fly here.</span><button class="btn" data-move="${a}">Move the pad</button></div>`).join('');
   const extra = R.extra >= 6 ? `<div class="zrow"><span class="why">Extra no-fly squares: ${R.extra}</span><button class="btn" data-takeaway="1">Take them away</button></div>` : '';
-  return `<section class="rc"><div class="hd">${PIC.zones}<h3>No-fly zones</h3></div><div class="zones">${sw}</div>${why}${extra}</section>`; }
-function renderBoard() { board.classList.toggle('tight', Object.values(Mo.lockedAreas(S.pads)).some(Boolean)); board.innerHTML = `<div class="col"><h2>Rules you made before</h2>${zonesCard()}<div class="pair">${choiceCard('gap')}${choiceCard('heights')}</div>${choiceCard('way')}</div><div class="col"><h2>Rules for surprises</h2>${Mo.SURPRISE.map(surpriseCard).join('')}</div>`; }
+  const moved = S.moved ? `<div class="zrow"><span class="why">${esc(S.moved)}</span></div>` : '';
+  return `<section class="rc"><div class="hd">${PIC.zones}<h3>No-fly zones</h3></div><div class="zones">${sw}</div>${why}${moved}${extra}</section>`; }
+function renderBoard() { board.classList.toggle('tight', Object.values(Mo.lockedAreas(S.pads)).some(Boolean) || !!S.moved); board.innerHTML = `<div class="col"><h2>Rules you made before</h2>${zonesCard()}<div class="pair">${choiceCard('gap')}${choiceCard('heights')}</div>${choiceCard('way')}</div><div class="col"><h2>Rules for surprises</h2>${Mo.SURPRISE.map(surpriseCard).join('')}</div>`; fitBoard(); }
+/* REVIEW-played.md, second play: after a run each surprise gains a line "Last time: ..." and the bottom row was cut. The board now steps down, one level
+   at a time, until every row shows without scrolling: the "Last time" line beside its title, then lower keys and no column titles, then the smallest
+   size (no word smaller than 14 pixels). */
+function fitBoard() { if (board.hidden) return; for (let f = 0; f <= 3; f++) { for (let g = 1; g <= 3; g++) board.classList.toggle(`fit${g}`, g <= f); if (board.scrollHeight <= board.clientHeight + 1) return; } }
+addEventListener('resize', () => { if (!board.hidden) fitBoard(); });
 board.onclick = (e) => { const b = e.target.closest('button'); if (!b || b.disabled) return;
   if (b.dataset.zone) { R.zones[b.dataset.zone] = !R.zones[b.dataset.zone]; counts.decisions++; updateGlass(); renderBoard(); return; }
   if (b.dataset.move) { movePad(b.dataset.move); return; }
@@ -374,10 +397,14 @@ board.onclick = (e) => { const b = e.target.closest('button'); if (!b || b.disab
 function setRule(card, v) { if (Mo.SURPRISE.includes(card) && v === 'none' && R[card] !== 'none') return false; R[card] = v; counts.decisions++; if (!board.hidden) renderBoard(); return true; }
 // "Move the pad": the board closes, the pad is seen to fly to its new site, the switch turns on, and the board opens again
 async function movePad(area) { const site = Mo.lockedAreas(S.pads)[area], idx = S.pads.indexOf(site), to = Mo.moveTarget(area, S.pads); if (!to) return; counts.decisions++;
-  board.hidden = true; S.boardOpen = false; setTray([]); const g = town.pads[idx].group, a = SITES[site - 1].at, b = SITES[to - 1].at;
+  board.hidden = true; S.boardOpen = false; app.classList.remove('boarding'); setTray([]); const g = town.pads[idx].group, a = SITES[site - 1].at, b = SITES[to - 1].at;
+  /* REVIEW-played.md, second play: Florence says in one sentence what moved and why (placeholder words, like every word in this trial level) */
+  const the = (nm) => (nm.startsWith('The ') ? `the ${nm.slice(4)}` : `the ${nm}`), zone = { school: 'the school', lake: 'Heron Lake', planes: "the aeroplanes' way in" }[area];
+  S.moved = `The pad has moved from ${the(SITES[site - 1].name)} to ${the(SITES[to - 1].name)}, so ${zone} can be a no-fly zone again.`; says([S.moved]);
   S.pads[idx] = to; town.pads[idx].n = to; town.pads[idx].site = SITES[to - 1]; computeRoutes(); smooth(2.5);
   await tw(2.5, (k) => { const e = ease(k); g.position.set(a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e + Math.sin(Math.PI * k) * 14, a[2] + (b[2] - a[2]) * e); });
-  R.zones[area] = true; updateGlass(); chime(); S.boardOpen = true; board.hidden = false; renderBoard(); setTray([btn('Back to the sky', 'sun', closeBoard)]); }
+  R.zones[area] = true; updateGlass(); chime(); await new Promise((r) => setTimeout(r, 1800 / SPEED));
+  S.boardOpen = true; app.classList.add('boarding'); board.hidden = false; renderBoard(); setTray([btn('Back to the sky', 'sun', closeBoard)]); }
 const setTray = (els) => $('tray').replaceChildren(...els);
 /* The surprise that has just happened (REVIEW-independent.md, Thirty in the Sky): when a part ends with a pin that a surprise rule could have prevented,
    that one rule stands as a single large key card of the control desk over the place where it happened, with its three choices. The full board stays

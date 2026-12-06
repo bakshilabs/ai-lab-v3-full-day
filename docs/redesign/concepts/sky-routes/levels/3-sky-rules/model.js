@@ -167,8 +167,8 @@ export function runTest(rules, pads = [1, 3, 6]) {
     f.late = f.waits >= 3 - 1e-9 || f.ratio > 1.5;
     // a pin for every wait (the waits on the ground before take-off are one pin); the half circle of a head-on meeting has its own pin above
     const ground = f.ins.filter((q) => q.kind === 'ground').reduce((s, q) => s + q.dur, 0);
-    if (ground) { const p = f.path.pos(0); pins.push({ kind: 'wait', at: [p[0], p[1], p[2]], wave: f.wave, t: f.leave, text: `Flight ${f.n} waited here for ${ground} seconds.`, a: f.n, s: ground }); }
-    let shift = 0; for (const q of [...f.ins].sort((a, b) => a.tau - b.tau)) { if (q.kind === 'hover') { const p = f.path.pos(q.tau); pins.push({ kind: 'wait', at: p, wave: f.wave, t: f.leave + q.tau + shift, text: `Flight ${f.n} waited here for ${q.dur} seconds.`, a: f.n, s: q.dur }); } shift += q.dur; }
+    if (ground) { const p = f.path.pos(0); pins.push({ kind: 'wait', at: [p[0], p[1], p[2]], wave: f.wave, t: f.leave, text: `Flight ${f.n} waited here for ${ground} ${ground === 1 ? 'second' : 'seconds'}.`, a: f.n, s: ground }); }
+    let shift = 0; for (const q of [...f.ins].sort((a, b) => a.tau - b.tau)) { if (q.kind === 'hover') { const p = f.path.pos(q.tau); pins.push({ kind: 'wait', at: p, wave: f.wave, t: f.leave + q.tau + shift, text: `Flight ${f.n} waited here for ${q.dur} ${q.dur === 1 ? 'second' : 'seconds'}.`, a: f.n, s: q.dur }); } shift += q.dur; }
   }
   // the three areas: the first flight of the whole test (by wave, then by time) to enter each one
   const AREA_PIN = { school: (n) => `Flight ${n} flew over the school here.`, lake: (n) => `Flight ${n} flew over Heron Lake here.`, planes: (n) => `Flight ${n} met an aeroplane here.` };

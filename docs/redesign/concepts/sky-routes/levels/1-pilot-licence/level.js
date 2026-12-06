@@ -22,7 +22,7 @@ const chime = () => sfx(chime0), jingle = () => sfx(jingle0);
 const ambience = (on) => { try { if (typeof SKS.ambience === 'function') SKS.ambience(10, on); } catch (e) { /* the town's quiet air is not there yet */ } };
 
 const PART = '1-pilot-licence', AT = QS.get('at'), NEXT = QS.get('next'), FRAMED = window.parent !== window;
-setPlace({ number: 3, town: 'Sky Routes', level: 'Pilot Licence', label: 'This is a first build. Its words are placeholders.' });
+setPlace({ number: 3, town: 'Sky Routes', level: 'Pilot Licence', label: 'This is a trial level. Its words are placeholders.' });
 
 // ---- the words of the brief, word for word ----------------------------------------------------------------------------------------------
 const W = {
@@ -435,11 +435,11 @@ const landView = () => { const [tx, ty, tz] = F.target, D = 18, ey = ty + 7.5, a
     if (ok) return { eye: e, at, fov: 48 }; }
   return { eye: [tx, ty + 9, tz + 16], at, fov: 48 }; };
 function holdToLand() {
-  const b = btn(W.comeDown, 'sun big hold', null); b.onclick = null;
+  const b = btn(W.comeDown, 'sun big hold', null); b.onclick = null; F.cdBtn = b;
   const on = (e) => { e.preventDefault(); F.down = true; if (e.pointerId !== undefined) try { b.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } };
   const off = () => { F.down = false; };
   b.addEventListener('pointerdown', on); for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, off); b.addEventListener('contextmenu', (e) => e.preventDefault());
-  setTray([b]); F.phase = 'down'; F.vy = 0; show(hud('speed'), true); live(true);
+  setTray([b]); F.cdW = b.getBoundingClientRect().width || F.cdW || 0; F.phase = 'down'; F.vy = 0; show(hud('speed'), true); live(true);
 }
 function downStep(dt) {
   if (F.landTo != null) F.vy = Math.min(F.landTo, F.vy + 2.5 * dt); else if (F.down) F.vy = Math.min(6, F.vy + 2.5 * dt); else F.vy = Math.max(0, F.vy - 6 * dt);
@@ -505,7 +505,10 @@ function report(which) {
 }
 // the buttons after a landing come about a second later, and only once no press is held, so that a child still holding or tapping "Come down"
 // cannot press the next button by accident (REVIEW-played.md fault 11)
-function trayLater(make, id) { const wait = () => { if (id !== flow) return; if (!pressQuiet()) { after(0.1, wait); return; } setTray(make()); evt('trayShown'); }; after(1.2, wait); }
+function trayLater(make, id) { const wait = () => { if (id !== flow) return; if (!pressQuiet()) { after(0.1, wait); return; } setTray(keepClear(make())); evt('trayShown'); }; after(1.2, wait); }
+// The buttons after a landing stand to the left of the place where "Come down" was, with an empty space where it stood, so that a child who
+// keeps clicking that place presses nothing (REVIEW-played.md, second play). The space is as wide as "Come down" was, plus a gap.
+function keepClear(els) { const w = F.cdW || 0; if (!w) return els; const sp = document.createElement('div'); sp.className = 'cdGap'; sp.style.cssText = `width:${w + 24}px;height:8px;grid-row:1 / span ${els.length}`; return [...els, sp]; }
 // Try the landing again (REVIEW-played.md fault 12): after a bumpy landing the drone rises from the pad back to where the landing began and the
 // child holds "Come down" again; the new landing replaces the old one in the same flight's report. The words are the landing's own (QUESTIONS.md 41).
 async function landAgain(which) {

@@ -42,9 +42,9 @@ else {
   const drag = async (from, to, hold) => { await still(); const [x0, y0] = await spot(from); await p.mouse.move(x0, y0); await p.mouse.down(); await p.mouse.move(x0 + 4, y0 - 4, { steps: 2 });
     let at = [x0 + 4, y0 - 4]; for (let i = 0; i < 4; i++) { const [x1, y1] = await spot(to); await p.mouse.move(x1, y1, { steps: i ? 4 : 12 }); at = [x1, y1]; await p.waitForTimeout(220 / Math.min(1, speed)); }
     if (hold) await shot(hold, 300); await p.mouse.up(); await p.waitForTimeout(400); };
-  // a click on a placed pad sends its parcels; the camera then pushes in, holds and comes back, and the next pad is sent once it is back
+  // a click on a pad's 'Send parcels here' button sends its parcels; the camera then pushes in, holds and comes back, and the next pad is sent once it is back
   const send = async (site) => { const n = +site.replace('site', '');
-    for (let k = 0; k < 4; k++) { await still(); const [x, y] = await spot(site); await p.mouse.click(x, y);
+    for (let k = 0; k < 20; k++) { await still(); const q = await p.evaluate((m) => window.sky.sendPx(m), n); if (!q) { await p.waitForTimeout(500); continue; } const [x, y] = q; await p.mouse.click(x, y);
       try { await p.waitForFunction((q) => window.sky.sentSites().includes(q), n, { timeout: 8000 }); return; } catch (e) { console.log(`   the click on ${site} did not send its parcels; clicking again (${k + 1})`, JSON.stringify(await p.evaluate(([cx, cy]) => { const el = document.elementFromPoint(cx, cy); return { under: el ? `${el.tagName}.${el.className}` : null, state: window.sky.state && window.sky.state() }; }, [x, y]))); } } };
   const rows = async (label) => { const r = await p.evaluate(() => [...document.querySelectorAll('.rrow')].map((q) => `${q.querySelector('b').textContent}: ${q.querySelector('p').textContent} [${q.querySelector('.mark').getAttribute('aria-label')}]`)); console.log(`   ${label}`); for (const q of r) console.log(`     ${q}`); return r; };
   const signs = () => p.evaluate(() => [...document.querySelectorAll('.plate.nb')].map((q) => q.textContent).join('; '));
