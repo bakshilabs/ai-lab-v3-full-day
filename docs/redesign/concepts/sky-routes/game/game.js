@@ -162,9 +162,12 @@ const none = () => ({ show() {}, dispose() {} });
 
 function padsLayer(s, r) { const list = padsOf(r), col = okColour(r.colour) ? r.colour : 'orange'; if (!list.length) return none();
   const items = list.map((n) => { const site = SITES[n - 1], p = pad(s.g, { at: site.at, colour: col }); p.group.scale.setScalar(1.25);
-    const halo = new THREE.Mesh(new THREE.RingGeometry(3.2, 5.4, 40), glowMat(fleetColour(col), 1.2, 0.55)); halo.rotation.x = -Math.PI / 2; halo.position.y = 0.4; halo.userData.markGlow = 0.55; p.group.add(halo); return { p, site }; });
-  return { show(k) { items.forEach(({ p, site }, n) => { const kk = clamp01(k * (items.length + 1) - n * 1.0); p.group.visible = kk > 0; p.group.position.y = site.at[1] + (1 - ease(kk)) * 26; }); },
-    dispose() { for (const { p } of items) p.dispose(); } }; }
+    const halo = new THREE.Mesh(new THREE.RingGeometry(3.2, 5.4, 40), glowMat(fleetColour(col), 1.2, 0.55)); halo.rotation.x = -Math.PI / 2; halo.position.y = 0.4; halo.userData.markGlow = 0.55; p.group.add(halo);
+    const pulse = new THREE.Mesh(new THREE.RingGeometry(0.86, 1, 48), glowMat(fleetColour(col), 1.6, 0.9)); pulse.rotation.x = -Math.PI / 2; pulse.position.set(site.at[0], site.at[1] + 0.6, site.at[2]); pulse.visible = false; s.g.add(pulse); return { p, site, pulse }; });
+  return { show(k) { items.forEach(({ p, site }, n) => { const kk = clamp01(k * (items.length + 1) - n * 1.0); p.group.visible = kk > 0; p.group.position.y = site.at[1] + (1 - ease(kk)) * 26; }); arrivalRings(items.map((o) => o.pulse), k); },
+    dispose() { for (const { p, pulse } of items) { p.dispose(); pulse.removeFromParent(); } } }; }
+// while a mark arrives, a ring of light spreads from where it lands: widest and brightest half-way, gone when the arrival ends
+function arrivalRings(list, k) { const on = k > 0 && k < 1, w = Math.sin(Math.PI * clamp01(k)); for (const m of list) { m.visible = on; m.scale.setScalar(4 + 12 * w); m.material.opacity = 0.9 * w; } }
 
 function glassLayer(s, r) { const cells = glassOf(r); if (!cells.length) return none(); const items = cells.map((c) => noFly(s.g, c, { faint: true })); for (const n of items) n.group.traverse((o) => { if (o.isMesh && o.material && o.material.transparent) o.userData.glass = { op: o.material.opacity }; });
   return { show(k) { const e = Math.max(0.001, ease(clamp01(k))); for (const n of items) { n.group.scale.y = e; n.group.visible = k > 0; } }, dispose() { for (const n of items) n.dispose(); } }; }
@@ -206,12 +209,12 @@ function fleetLayer(s, r) { if (!okColour(r.colour)) return none(); const col = 
   const craft = []; for (let k = 0; k < n; k++) { const isTaxi = n === 8 ? k >= 6 : k % 5 === 4, before = new Set(s.g.children), c = isTaxi ? taxi(s.g, { colour: col, size: CRAFT / 1.6, high: true }) : drone(s.g, { colour: col, size: CRAFT / 1.6, high: true });
     c.pools = s.g.children.filter((o) => !before.has(o) && o.isMesh && o.geometry && o.geometry.type === 'CircleGeometry'); c.group.traverse((o) => { if (o.isSprite) SMALL.add(o); });
     const lp = loops[k % loops.length]; craft.push({ c, lp, off: (k / n) * lp.total * 1.7 + (k % 3) * 9, speed: isTaxi ? 6 : 7.5, heading: 0, first: n === 30 && k >= 8 }); }
-  let grow = 1;
+  let grow = 1; const pulse = new THREE.Mesh(new THREE.RingGeometry(0.86, 1, 48), glowMat(fleetColour(col), 1.6, 0.9)); pulse.rotation.x = -Math.PI / 2; pulse.position.set(A[0], A[1] + 0.6, A[2]); pulse.visible = false; s.g.add(pulse);
   return { tick(t, dt) { for (const f of craft) { const d = f.off + t * f.speed * SPEED, p = at(f.lp, d), q = at(f.lp, d + 2), dx = q[0] - p[0], dz = q[2] - p[2];
       if (Math.hypot(dx, dz) > 0.2) { const want = Math.atan2(dx, dz); let e = want - f.heading; e = Math.atan2(Math.sin(e), Math.cos(e)); f.heading += e * Math.min(1, dt * 4); }
       f.c.set(p[0], p[1], p[2], f.heading); f.c.setTilt(Math.hypot(dx, dz) > 0.2 ? 0.16 : 0, 0); f.c.tick(t); for (const o of f.c.pools) o.visible = false; } },
-    show(k) { grow = k; craft.forEach((f, idx) => { const base = n === 30 ? (idx < 8 ? 0 : (idx - 8) / 22) : idx / 8 * 0.6, kk = n === 30 && idx < 8 && k > 0 ? 1 : clamp01((k - base * 0.7) * 3.3); f.c.group.visible = kk > 0.01; f.c.group.scale.setScalar(CRAFT * Math.max(0.01, ease(kk))); }); },
-    dispose() { for (const f of craft) { f.c.group.traverse((o) => SMALL.delete(o)); f.c.dispose(); } } }; }
+    show(k) { grow = k; craft.forEach((f, idx) => { const base = n === 30 ? (idx < 8 ? 0 : (idx - 8) / 22) : idx / 8 * 0.6, kk = n === 30 && idx < 8 && k > 0 ? 1 : clamp01((k - base * 0.7) * 3.3); f.c.group.visible = kk > 0.01; f.c.group.scale.setScalar(CRAFT * Math.max(0.01, ease(kk)) * (k < 1 ? 1 + Math.sin(Math.PI * clamp01(k)) : 1)); }); arrivalRings([pulse], k); },
+    dispose() { pulse.removeFromParent(); for (const f of craft) { f.c.group.traverse((o) => SMALL.delete(o)); f.c.dispose(); } } }; }
 // the craft on the map are smaller than in the levels, and their lights are kept small (director's answer 2): each light the town grows at night is made
 // a third of that size again whenever the town sets it
 const CRAFT = 1.9, SMALL = new Set();
@@ -267,6 +270,10 @@ function unclutter() { if (!map || playing >= 0) return; resize(); const r = can
   const opts = signs.map((sg) => { const L = LEVELS[sg.i], want = L.base + 14, list = []; for (let h = L.base + 6; h <= L.base + 50; h += 2) list.push(h);
     return list.flatMap((h) => [0, -4, 4, -8, 8, -12, 12, -16, 16, -20, 20, -24, 24].map((dx) => ({ h, dx, b: boxAt(sg, h, dx), d: Math.abs(h - want) * 0.6 + Math.abs(dx) * 1.5 }))); });
   const pick = signs.map((sg, k) => opts[k].find((o) => o.h === LEVELS[sg.i].base + 14 && o.dx === 0));
+  const ribbon = layers.line && layers.line.curve ? Array.from({ length: 48 }, (_, k) => { const q = layers.line.curve.getPointAt(k / 47); return P([q.x, q.y, q.z]); }) : [];
+  const hides = (b) => ribbon.reduce((n, c) => n + (c[0] > b.box[0] && c[0] < b.box[2] && c[1] > b.box[1] && c[1] < b.box[3] ? 1 : 0), 0);
+  // the ribbon of the first flight runs under the signs, so a sign is nudged a little to leave as much of it showing as it can
+  for (const list of opts) for (const o of list) o.d += hides(o.b) * 4;
   const cost = (k, o) => own(o.b).reduce((n, w) => n + (w === 'the edge' ? 400 : 100), 0) + signs.reduce((n, _, m) => n + (m !== k && meet(o.b.box, pick[m].b.box, GAP) ? 100 : 0), 0) + o.d;
   // a few starts from different heights, each improved sign by sign, and the best whole layout kept (a fixed sequence, so every load gives the same layout)
   const descend = () => { for (let round = 0; round < 6; round++) for (let k = 0; k < signs.length; k++) { let best = pick[k], bc = cost(k, best); for (const o of opts[k]) { const c = cost(k, o); if (c < bc) { bc = c; best = o; } } pick[k] = best; } return pick.reduce((n, o, k) => n + cost(k, o), 0); };
@@ -276,11 +283,13 @@ function unclutter() { if (!map || playing >= 0) return; resize(); const r = can
   const why = {};
   // the label "Your first flight" slides along its own line to the first place that no sign, button or pill covers (the middle first)
   const L = layers.line; if (L && L.curve) { const el = L.label.el, lw = (el.offsetWidth || 140) + 8, lh = (el.offsetHeight || 30) + 6; let found = false;
-    const tries = []; for (const dy of [3, -3, 7]) for (let d = 0; d <= 0.4501; d += 0.05) for (const t of d ? [0.5 - d, 0.5 + d] : [0.5]) tries.push([t, dy]);
+    const tries = []; for (const dy of [3, -3, 7, 12]) for (let d = 0; d <= 0.4801; d += 0.04) for (const t of d ? [0.5 - d, 0.5 + d] : [0.5]) tries.push([t, dy]); let least = null;
     for (const [t, dy] of tries) { const q = L.curve.getPointAt(t), c = P([q.x, q.y + dy, q.z]), box = [c[0] - lw / 2, c[1] - lh, c[0] + lw / 2, c[1]];
-      const clear = box[0] > r.left + 4 && box[2] < r.right - 4 && box[1] > r.top + 4 && box[3] < r.bottom - 4 && !pick.some((o) => meet(box, o.b.box)) && !rects.some((o) => meet(box, o.box)) && !blockers.some((o) => meet(box, o.box));
+      const inside = box[0] > r.left + 4 && box[2] < r.right - 4 && box[1] > r.top + 4 && box[3] < r.bottom - 4, hit = pick.filter((o) => meet(box, o.b.box, 6)).length + rects.filter((o) => meet(box, o.box)).length + blockers.filter((o) => meet(box, o.box)).length, clear = inside && !hit;
+      if (inside && (!least || hit < least.hit)) least = { hit, q, dy };
       if (clear) { L.label.pos.set(q.x, q.y + dy, q.z); found = true; break; } }
-    if (!found) { const m = L.curve.getPointAt(0.5); L.label.pos.set(m.x, m.y + 3, m.z); why['Your first flight'] = ['no free place on its line']; } }
+    if (!found) { const m = least ? least.q : L.curve.getPointAt(0.5), dy = least ? least.dy : 3; L.label.pos.set(m.x, m.y + dy, m.z); why['Your first flight'] = ['no free place on its line; put where least covers it, in front of the signs']; }
+    el.classList.toggle('front', !found); }
   const moved = []; signs.forEach((sg, k) => { sg.place(pick[k].h, pick[k].dx); moved.push([LEVELS[sg.i].name, `post ${pick[k].h - LEVELS[sg.i].base}`, `east ${pick[k].dx}`]);
     const f = [...own(pick[k].b), ...signs.filter((o, m) => m !== k && meet(pick[k].b.box, pick[m].b.box, GAP)).map((o) => LEVELS[o.i].name)]; if (f.length) why[LEVELS[sg.i].name] = f; });
   // the people stand at least a sign's width away from every sign (answer 3); any that does not is reported, so that it can be moved

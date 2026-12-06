@@ -59,3 +59,11 @@ At night the shared town turns a pale beam from the Sky Tower (`district/distric
 ## 14. People who stand beside a sign
 
 The nurse and the grandmother stand right beside the Make Way! and Landing Pads signs, so wherever their speech sign is placed while the pointer rests on them, it covers part of a sign until the pointer moves on. The game now puts it where it covers least. Moving the people or the signs further apart would be a change to the brief's places.
+
+## Answers from the director to questions 10 to 14 (carried out)
+
+The director answered questions 10 to 14 after looking at the contact sheet, and the answers have been built (`NOTES.md`, "The director's rework"). For question 10, the camera is lower and closer, so the town fills the picture at every time of day, and it drifts very slowly. For question 11, the Pilot Licence builder is asked to store the first flight out, without the hovering, in `licence.path`; the map draws whatever it holds and trims runs of points that do not move. For question 12, the line is now a thick glowing ribbon in the fleet's colour. For question 13, the Sky Tower's beam is hidden on the map only. For question 14, the people were moved and the signs' places were kept.
+
+## 15. Landing Pads played again after Thirty in the Sky
+
+The brief says that where `fleet` holds copies of the pads, the map uses those. So when the child plays Landing Pads again after Thirty in the Sky and moves a pad, Landing Pads writes the new pads into `pads`, but the map keeps showing `fleet.pads`, and no pad moves (in run 8 the record went from pads 1, 6 and 3 to 1, 3 and 7, and the map did not change). The brief's play script asks for a picture of the map "with the pad moved". Should the map use the newer of the two, or should the child be told that the fleet keeps the pads it flew with?
