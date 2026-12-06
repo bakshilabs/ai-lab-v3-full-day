@@ -61,7 +61,7 @@
   .pager { flex: none; display: flex; flex-direction: column; } .pager[hidden] { display: none; } .pg { margin: 0 0 4px; height: 30px; background: var(--ui-paper); } .pg:disabled { border-style: dashed; box-shadow: none; color: var(--ui-ink-soft); cursor: default; }
   .tried .shown { margin: 0; font: 700 15px/1.25 var(--ui-body); }
   .view.grab canvas { cursor: grab; } .view.grabbing canvas { cursor: grabbing; } .view.point canvas { cursor: pointer; }
-  @media (max-width: 1100px) { .plate.depot { width: 230px; font-size: 15px; } .app.lpres .right { grid-template-columns: minmax(0, 1fr) 236px; } .side .btn { font-size: 17px; padding: 6px 8px; } .rows { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: 6px; }
+  @media (max-width: 1100px) { .plate.depot { width: 230px; font-size: 15px; } .wk { white-space: normal; } .pic.walks { flex: 1 1 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); } .app.lpres .right { grid-template-columns: minmax(0, 1fr) 236px; } .side .btn { font-size: 17px; padding: 6px 8px; } .rows { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.15fr); gap: 6px; }
     /* a narrow window: Florence a little smaller on the result screen, so the cards are wider and the band lower (decision 4) */
     .app.lpres .flo { width: 64px; height: 84px; } .app.lpres .band { grid-template-columns: 64px minmax(0, 1fr); } .app.lpres .right { grid-template-columns: minmax(0, 1fr) 220px; } }
   /* Part B of the look and feel: the page behind everything is sky blue, and the level fades in from it once its first picture is drawn */

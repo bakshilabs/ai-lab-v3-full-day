@@ -114,11 +114,12 @@
   /* the result is one compact card no taller than a third of the window: Florence's words and the rows on the left, the list of tests and the
      two buttons beside them. The rows are large enough to read at a glance, with their pictures first (director, round 3) */
   body.result .band { padding-top: 5px; padding-bottom: 6px; }
-  body.result .right { grid-template-columns: minmax(0, 1fr) 204px; grid-template-areas: "say btns" "main btns"; gap: 5px 10px; align-items: start; }
+  body.result .right { grid-template-columns: minmax(0, 1fr) 204px; grid-template-areas: "say say" "main btns"; gap: 5px 10px; align-items: start; }
+  body.result .say p, body.result .rrow p { display: inline; } body.result .say p + p::before, body.result .rrow p + p::before { content: ' '; }   /* fewer lines: the sentences run on (review, 6 Dec 2026) */
   body.result .btns { align-self: stretch; justify-content: center; } body.result .btns .btn { min-height: 54px; white-space: normal; line-height: 1.15; }
   body.result .say { padding: 4px 12px 5px; font-size: 16px; }
   body.result .resgrid { grid-template-columns: minmax(0, 1fr) 250px; gap: 8px; }
-  body.result .rows { gap: 3px; padding: 5px 10px; }
+  body.result .rows { gap: 2px; padding: 3px 10px; }
   body.result .rrow { font: 700 17px/1.18 var(--ui-body); grid-template-columns: 118px minmax(0, 1fr) 34px; gap: 8px; }
   body.result .rrow + .rrow { padding-top: 3px; }
   body.result .rrow .pic { gap: 1px; } body.result .rrow .pic b { font: 800 15px/1.1 var(--ui-display); }
@@ -148,6 +149,8 @@
   .edgetint.on { animation: tintpulse .9s ease-in-out; } @keyframes tintpulse { 35% { opacity: 1; } }
   .skyfade { position: absolute; inset: 0; background: #8fc8f0; z-index: 9; pointer-events: none; transition: opacity .4s ease-out; } .skyfade.gone { opacity: 0; }
   /* ---- smaller windows ---- */
+  @media (max-width: 1100px) { body.build .right { grid-template-columns: minmax(0, 1fr) 172px; } body.build .desk { grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.5fr) minmax(0, 1.3fr); } body.build .stop span { white-space: normal; } body.build .btn.send { font-size: 20px; }
+    body.result .right { grid-template-columns: minmax(0, 1fr) 176px; } body.result .resgrid { grid-template-columns: minmax(0, 1fr) 196px; } body.result .rrow { grid-template-columns: 118px minmax(0, 1fr) 32px; font-size: 16px; } }
   @media (max-width: 1100px) { .rule { padding: 6px 8px 8px; } .stop svg, .pick svg { width: 64px; } .btn.send { width: 190px; font-size: 20px; } .solo { width: 128px; font-size: 16px; } .rrow { grid-template-columns: 100px minmax(0, 1fr) 28px; font-size: 15px; } }
   @media (max-width: 900px), (max-height: 640px) { .say { font-size: 16px; } .btn { min-height: 56px; } .band { grid-template-columns: 84px minmax(0, 1fr); min-height: 0; } }
 </style>

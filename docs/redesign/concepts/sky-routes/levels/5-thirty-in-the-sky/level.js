@@ -474,8 +474,11 @@ function camera(t) { if (S.step === 'end') return; const idle = !S.running && !S
   const q = rigK(), R0 = CAM_R + (78 - CAM_R) * q, H0 = CAM_H + (34 - CAM_H) * q, ahead = 14 - 8 * q;
   let eye = [CEN[0] + R0 * Math.sin(th), H0, CEN[2] + R0 * Math.cos(th)], at = [CEN[0] - ahead * Math.sin(th), CEN[1] + 4 * q, CEN[2] - ahead * Math.cos(th)]; const k = 0.06 * leanK();
   if (k > 0) { const P = FEEL.lean.p; eye = eye.map((v, i) => v + (P[i] - v) * k); at = at.map((v, i) => v + (P[i] - v) * k); }
-  let fov = 40 + 4 * q; const cv = cutView(eye); if (cv) { const [w, E, A] = cv; eye = lerp3(eye, E, w); at = lerp3(at, A, w); fov += (50 - fov) * w; }
+  // the cut jumps (a glide from the high circle to street level would pass through towers); a quick dip of the picture hides each jump
+  let fov = 40 + 4 * q; const cv = cutView(eye); if (cv) { const [w, E, A] = cv; if (w >= 0.5) { eye = E; at = A; fov = 50; } }
+  const dip = cv ? Math.max(0, 1 - Math.abs(cv[0] - 0.5) / 0.5) : 0; if (!dipEl.isConnected) $('view').append(dipEl); dipEl.style.opacity = (dip * dip * 0.92).toFixed(3);
   s.eye = eye; s.at = at; s.fov = fov; }
+const dipEl = Object.assign(document.createElement('div'), { className: 'dip' });
 // small things that open and fade: sparks (B2.1), the white ring of a close call (B3.1), dust rings of landings (B3.5) and the day's wave of light (B3.3)
 const fxList = [];
 const SPARK = new THREE.BoxGeometry(1.3, 1.3, 1.3), RING = new THREE.RingGeometry(0.82, 1, 40);

@@ -71,6 +71,7 @@
   /* the surprise card: one panel of the desk, standing above the place where the surprise happened */
   .spot { position: absolute; z-index: 4; width: min(520px, calc(100% - 20px)); max-height: 33.3vh; overflow: hidden; border-width: 4px; box-shadow: 0 6px 0 var(--keyline), 0 0 0 3px rgba(255, 200, 61, .5); animation: spotIn .35s ease both; }
   .spot[hidden] { display: none; }
+  .dip { position: absolute; inset: 0; z-index: 3; background: #0b1630; opacity: 0; pointer-events: none; }
   .spot .hd .ico { width: 36px; height: 36px; } .spot h3 { font-size: 19px; }
   .spot .ch { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .spot .cb { min-height: 60px; font-size: 16px; padding: 4px 8px; } .spot .cb.on { padding: 4px 26px 4px 8px; }

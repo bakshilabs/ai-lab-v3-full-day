@@ -565,8 +565,9 @@ function feelTick() {
 setScene(s); start(); drawPath('none');
 const AT = QS.get('at'), TRIED = (QS.get('tried') || '').split(',').filter((p) => MD.PATHS.includes(p));
 function preRun(path, hand) { const r = MD.simulate(path, rec.rules, hand ? [{ id: 'taxi7', afterWarn: 1.5 }] : [], DT, groundAt, MD.meetTimes(rec.rules)); S.runs++; return { path, R: r.run, result: r.run.result(), snapshot: snap(r.run) }; }
-if (AT === 'path' || AT === 'result' || TRIED.length) {
+if (AT === 'path' || AT === 'run' || AT === 'result' || TRIED.length) {
   skyView(); counts.firstAction = +(performance.now() / 1000).toFixed(1);
   if (AT === 'path') stepPath(false);
+  else if (AT === 'run') { stepPath(false); if (MD.PATHS.includes(QS.get('path'))) choose(QS.get('path'), false); send(); }   // for the fit check of the band during a flight
   else { for (const p of TRIED) S.tries.push(preRun(p, true)); if (AT === 'result' || !TRIED.length) { const p = MD.PATHS.includes(QS.get('path')) ? QS.get('path') : 'wide'; S.tries.push(preRun(p, QS.get('hand') === '1')); } S.shown = S.tries.length - 1; showResult(); }
 } else stepRoof();

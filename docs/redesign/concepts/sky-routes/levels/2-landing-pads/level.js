@@ -135,8 +135,10 @@ s.camera = (c) => { tableView(c); moveCam(c); mixCam(c); };
 // more than 60 pixels tall in a window 1280 by 720; for the aeroplane and the herons it stands back a little and looks higher, so that they and the pad are both in the picture
 const CLOSEAT = { 1: { at: [-62, 6, -30], d: 48, up: 0.7, yaw: -0.8 }, 2: { at: [-31, 5, 16], d: 44, up: 0.4 }, 3: { at: [-59, 2, 29], d: 50 }, 4: { at: [48, 9, 18], d: 60, up: 0.42, yaw: 0.1 },
   5: { at: [43, 11, -34], d: 40, up: 0.3, yaw: 2.84 }, 6: { at: [37, 3, -42], d: 48, up: 0.45, yaw: 2.85 }, 7: { at: [41, 5, 15], d: 54 }, 8: { at: [50, 3, 28], d: 52 } };
-function closeView(n) { const o = CLOSEAT[n], up = o.up || 0.55, yaw = o.yaw ?? 0.12; CLOSE.at = [...o.at];
-  CLOSE.eye = [o.at[0] + Math.sin(yaw) * Math.cos(up) * o.d, o.at[1] + Math.sin(up) * o.d, o.at[2] + Math.cos(yaw) * Math.cos(up) * o.d]; CLOSE.fov = 40; }
+// after the review (the director's decision 2): the view is low, down among the people, at a little over half the old height and a narrower angle, so that the people stand about 100 pixels tall
+const LOWAT = { 1: { low: 0.8, d: 1 }, 8: { yaw: -0.45 } };   // the hilltop is ringed by tall trees and a tower, so its view stays higher; Old Town lane is seen from the south-west, past its trees
+function closeView(n) { const o = CLOSEAT[n], lo = LOWAT[n] || {}, up = (o.up || 0.55) * (lo.low || 0.55), yaw = lo.yaw ?? o.yaw ?? 0.12, d = o.d * (lo.d || 0.9); CLOSE.at = [o.at[0], o.at[1] * 0.6, o.at[2]];
+  CLOSE.eye = [o.at[0] + Math.sin(yaw) * Math.cos(up) * d, o.at[1] * 0.6 + Math.sin(up) * d, o.at[2] + Math.cos(yaw) * Math.cos(up) * d]; CLOSE.fov = 30; }
 // small effects that run by themselves for a fixed time and then go: sparks, rings of dust, the wave of light
 const FX = [];
 function fx(dur, made, step) { FX.push({ o: made, t0: now(), dur, step }); step(0, made); }
@@ -181,10 +183,8 @@ Mo.HOODS.forEach((h, n) => {
 });
 // the people in the room (the director's decision 1 after the review): two grown-ups stand behind the table, at about 150 pixels from the table top to the top of the head,
 // with a child between them; they react to what the child does at the table. Only two grown-ups fit at that size: see QUESTIONS.md 27.
-const roomPeople = [
-  child(s.g, { ...LOOKS.grandmother, k: 41 }, { at: [-84, -34, -112], heading: 0.25 }),
-  child(s.g, { k: 32, shirt: '#19b5a5', legs: '#2b3a55', skin: '#c98d5e', hair: '#1f2a44' }, { at: [40, -34, -118], heading: -0.05 }),
-  child(s.g, { ...LOOKS.crew, k: 43 }, { at: [96, -34, -110], heading: -0.3 })];
+const ROOMFOLK = [[{ ...LOOKS.grandmother, k: 41 }, [-84, -34, -112], 0.25], [{ k: 32, shirt: '#19b5a5', legs: '#2b3a55', skin: '#c98d5e', hair: '#1f2a44' }, [40, -34, -118], -0.05], [{ ...LOOKS.crew, k: 43 }, [96, -34, -110], -0.3]];
+const roomPeople = ROOMFOLK.map(([lk, at, heading]) => child(s.g, lk, { at, heading }));
 function roomReact(kind, i = -1) { const me = stage.run, who = i >= 0 ? [roomPeople[i]] : roomPeople;
   for (const f of who) { if (kind === 'wave') f.wave(2.2); else if (kind === 'cheer') { f.setArms(['up', 'up']); } else if (kind === 'worry') f.setArms(['ears', 'ears']); else if (kind === 'shrug') f.setArms(['fwd', 'fwd']); else f.setArms(['down', 'down']); }
   if (kind !== 'wave') wait(kind === 'worry' ? 1.6 : 2.4).then(() => { if (me === stage.run) for (const f of who) f.setArms(['down', 'down']); }); }
@@ -459,12 +459,12 @@ function rowsHtml(sites) { const r = Mo.results(sites);
 // (a circle with a tick, a rounded square with a dash, an eight-sided sign with a cross) and the check's name, as in the result cards
 const FLAGCOL = { g: '#1c7a45', f: '#5d6577', p: '#b3243a' };
 const flagG = new THREE.Group(); flagG.visible = false; s.g.add(flagG);
-const flags = [-52, -4, 44].map((x, i) => { const g = new THREE.Group(); g.position.set(x, -2.6, 95 - Math.abs(i - 1) * 2); flagG.add(g);
+const flags = [-62, -16, 30].map((x, i) => { const g = new THREE.Group(); g.position.set(x, -2.6, 95 - Math.abs(i - 1) * 2); flagG.add(g);
   const wood = new THREE.MeshLambertMaterial({ color: '#7a4a26' });
   const base = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.6, 1.2, 16), wood); base.position.y = 0.6; g.add(base);
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 15, 8), new THREE.MeshLambertMaterial({ color: '#efe6d6' })); pole.position.y = 7.5; g.add(pole);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 11, 8), new THREE.MeshLambertMaterial({ color: '#efe6d6' })); pole.position.y = 5.5; g.add(pole);
   const cv = document.createElement('canvas'); cv.width = 512; cv.height = 200; const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-  const cloth = new THREE.Mesh(new THREE.PlaneGeometry(19.5, 7.6), new THREE.MeshBasicMaterial({ map: tex, transparent: true, fog: false })); cloth.position.set(10.2, 10.8, 0); g.add(cloth);
+  const cloth = new THREE.Mesh(new THREE.PlaneGeometry(19.5, 7.6), new THREE.MeshBasicMaterial({ map: tex, transparent: true, fog: false })); cloth.position.set(10.2, 7.2, 0); g.add(cloth);
   return { g, cv, tex, cloth, i }; });
 function drawFlag(F, name, mark) { const c = F.cv.getContext('2d'), W = 512, H = 200; c.clearRect(0, 0, W, H);
   c.fillStyle = '#fffaf0'; c.strokeStyle = '#1f2a44'; c.lineWidth = 10; c.beginPath(); c.roundRect(6, 6, W - 12, H - 12, 22); c.fill(); c.stroke();
@@ -523,7 +523,9 @@ function built(list) {
   b.camera = (c) => tableView(c, cv.eye, cv.at, cv.fov, cv.k);
   const d = drone(b.g, { colour, parcel: false }), carried = parcelBox(d.body, 0, -0.82, 0, 1); d.set(P0[0] - 24, P0[1] + 22, P0[2] - 26, 0);
   const visitor = child(b.g, { k: 1.16, ...ADULTS[4] }, { at: [P0[0] - 7, P0[1], P0[2] + 4], heading: Math.PI / 2 });
-  b.tick = (t) => { runFx(); t2.tick(t); d.tick(t); visitor.tick(t); };
+  /* the same three people stand in the room behind the table when the dive begins, and go with the room */
+  const folk = ROOMFOLK.map(([lk, at, heading]) => child(b.g, lk, { at, heading }));
+  b.tick = (t) => { runFx(); t2.tick(t); d.tick(t); visitor.tick(t); for (const q of folk) q.tick(t); };
   setScene(b);
   const nextWords = window.parent !== window && QS.get('next');
   const last = nextWords ? btn(nextWords, 'sun', () => { counts.moveOn++; try { window.parent.postMessage({ skyRoutes: 'next', part: PART }, '*'); } catch (e) { /* fine */ } })
@@ -537,7 +539,8 @@ function built(list) {
   (async () => { for (let i = 0; i < 3; i++) await new Promise((r) => requestAnimationFrame(r)); if (me !== stage.run) return;
   /* for checking only: ?dive=0.6 holds the dive at that point of its move, so that a picture can show it */
   const HOLD = QS.get('dive') != null ? Math.min(1, Math.max(0, Number(QS.get('dive')))) : null;
-  tw(3.2, (k0) => { const k = HOLD ?? k0, e = ease(k), part = (a, z) => Math.min(1, Math.max(0, (e - a) / (z - a))), eH = ease(part(0, 0.7)), eV = ease(part(0.5, 1)), mix = (p, q, w) => p.map((v, i) => v + (q[i] - v) * w);
+  /* for checking only: window.sky.diveAt(k) draws the dive at point k of its move and holds it there, until diveAt(null) lets it finish; a picture takes longer than the move */
+  let held = null; window.sky.diveAt = (k) => { held = k; frame(k == null ? 1 : k); }; const frame = (k0) => { const k = HOLD ?? k0, e = ease(k), part = (a, z) => Math.min(1, Math.max(0, (e - a) / (z - a))), eH = ease(part(0, 0.7)), eV = ease(part(0.5, 1)), mix = (p, q, w) => p.map((v, i) => v + (q[i] - v) * w);
     /* across the town the camera heads for a spot above the pad's side of the hill (B), and comes down from there along a slant to its last spot,
        so that it comes down through the open air in front of the trees beside its last spot and not through their crowns */
     const B = [P0[0] + 4, P0[2] + 5], hx = (i, j) => EYE[i] + (B[j] - EYE[i]) * eH + (to.eye[i] - B[j]) * eV;
@@ -547,7 +550,8 @@ function built(list) {
     tb.board.position.y = -45 * part(0.12, 0.6) ** 2;
     const fo = 1 - part(0.1, 0.5); for (const fl of tb.floors) { fl.material.opacity = fo; fl.visible = fo > 0.01; }
     for (const m of tb.outer) { const r = part(0.3, 0.85); m.visible = r > 0; m.position.y = m.userData.y0 - 14 * (1 - ease(r)); }
-    for (const c of tb.clouds) c.visible = e > 0.55; });
+    for (const c of tb.clouds) c.visible = e > 0.55; tb.room.warm.intensity = 1.1 * fo; for (const q of folk) q.group.visible = fo > 0.3; };
+  tw(3.2, (k0) => { if (held == null) frame(k0); });
   (async () => { await wait(2.2); if (me !== stage.run) return;
     const land = P0[1] + 0.3 + 0.85; await flyTo(d, [[P0[0] - 6, P0[1] + 10, P0[2] - 6], [P0[0], P0[1] + 4, P0[2]], [P0[0], land, P0[2]]], 14); if (me !== stage.run) return;
     carried.removeFromParent(); SKY.thud(); dust(P0[0], P0[1] + 0.3, P0[2], b.g, 2.5); const parcel = parcelBox(b.g, P0[0] - 1.4, P0[1] + 0.3, P0[2] + 0.6, 1); await wait(0.4); if (me !== stage.run) return;
@@ -604,6 +608,7 @@ else if ((AT_STEP === 'send' || AT_STEP === 'result') && PADS.length === 3) {
   if (AT_STEP === 'result') { endState(PADS); S.tries.push({ sites: PADS }); S.shown = S.tries.length - 1; showResult(); }
 } else if (S.tries.length) { S.shown = S.tries.length - 1; arrange(S.tries[S.shown].sites); endState(S.tries[S.shown].sites); showResult(); }
 else ui({ step: 'Place 3 landing pads', say: opening, tray: [] });
+if (QS.has('close')) { const n = +QS.get('close'); closeView(n); CLOSE.k = 1; }   // for checking only: holds the low view of a place, as while its drones land
 if (QS.has('hold')) { S.sel = S.pads[+QS.get('hold') || 0]; putPad(S.sel, padAt(S.sel), 2); }   // for checking only: shows the rings and names as while a pad is held
 counts.firstAction = Math.round(performance.now() / 100) / 10;
 requestAnimationFrame(() => requestAnimationFrame(() => { const f = document.getElementById('skyfade'); if (f) f.classList.add('gone'); }));
