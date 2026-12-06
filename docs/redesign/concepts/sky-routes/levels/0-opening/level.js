@@ -171,7 +171,9 @@ function confirm() { if (roof.up < 0 || step !== 'colour') return; const colour 
 // the two, the camera glides back to the wide view so that the other can be clicked. While one is followed, the other's counter is a tag at the edge
 // of the picture, pointing towards it.
 const WIDE = { eye: toWorld(14, 38, 46), at: toWorld(-10, 2, -19), fov: 60 };   // wide enough that the hill and the Depot keep clear of the edges at 1024 by 768 too
-const VAN_WAY = [[30, -3], [28, 1.5], [-36, 1.5], [-36, -42], [-50, -42]];
+// director's decision after the review (6 December 2026): the van stops at the kerb of Hill Road on the last road square before the homes and nearest the
+// Hill Top green (column 8, row 6), on the side towards the green, and its parcel hops up to the grandmother
+const VAN_WAY = [[30, -3], [28, 1.5], [-37.6, 1.5], [-37.6, -29.5]];
 const SITE1 = SITES[0].at, GRAN = [-61, 9, -31];          // she stands beside the landing place of site 1 (see QUESTIONS.md)
 // independent review (6 December 2026): the van's ride plays at double speed, 5.5 seconds in place of 11, while its sign counts quickly up to 14 minutes
 const DUR = { drone: 5, van: 5.5 };
@@ -260,7 +262,8 @@ function followView(what) {
   const v = rc.van, h = v.rotation.y, fx = Math.cos(h), fz = -Math.sin(h), p = [v.position.x, v.position.y, v.position.z];
   // on the last stretch up among the Hill Homes the roofs would fill a camera behind the van, so the camera eases out to the arrival on the hill instead
   if (rc.kVan > 0.8) return HILL_T;
-  return { eye: [p[0] - fx * 11, p[1] + 5.5, p[2] - fz * 11], at: [p[0] + fx * 10, p[1] + 1, p[2] + fz * 10], fov: 54 };
+  // the camera rides 8 above the road (it was 5.5), so that lamps and the corners of buildings pass under it and not in front of it (director, 6 December 2026)
+  return { eye: [p[0] - fx * 11, p[1] + 8, p[2] - fz * 11], at: [p[0] + fx * 10, p[1] + 1, p[2] + fz * 10], fov: 54 };
 }
 function followTick() {
   const t1 = performance.now(), dt = Math.min(1, (t1 - (rc.ft || t1)) / 1000) * SPEED; rc.ft = t1;
@@ -295,7 +298,12 @@ function send(what) {
 // their size grows with the distance from the camera, so that they read the same at the roof and in the wide view of the race
 function burst(p, hex) { const e = s.eye.map((v, i) => v - toWorld(...p)[i]), l = Math.hypot(...e), q = p.map((v, i) => v + e[i] / l * 2.2), d = l - 2.2; sparks(sky, q[0], q[1], q[2], hex, Math.max(2.6, d * 0.08), Math.max(0.5, d * 0.028), 0.7, 12, true); }
 // a landing is felt (B3 5): the rotors slow, a ring of dust opens, the thud; the drone's arrival also streams the pennant and sends birds up from the ridge (B6 4)
-function landed(what) { SND.thud(true);
+// the van's parcel hops from its back door up the hill to the grandmother's feet, in the second the camera stays on the arrival
+function parcelHop() { const v = rc.van, box = group(sky, 0, 0, 0); blk(box, 0, 0, 1.1, 1.1, 0, 0.9, '#c9a36b'); blk(box, 0, 0, 1.14, 0.18, 0.88, 0.04, '#9b7a4a', { shadow: false });
+  const a = [v.position.x, v.position.y + 1.6, v.position.z + 2.6], b = [GRAN[0] + 1.4, GRAN[1], GRAN[2] + 0.6], top = Math.max(a[1], b[1]) + 5;
+  box.position.set(...a); rc.parcel = box;
+  return tw(0.9, (k) => { const e = ease(k); box.position.set(a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * k + (top - Math.max(a[1], b[1])) * 4 * k * (1 - k), a[2] + (b[2] - a[2]) * e); box.rotation.y = k * Math.PI; }); }
+function landed(what) { SND.thud(true); if (what === 'van') parcelHop();
   if (what === 'drone') { if (rc.hum) { rc.hum.stop(); rc.hum = null; } tw(1.0, (k) => { rc.spin = 1 - 0.85 * k; }); dust(sky, SITE1[0], SITE1[1], SITE1[2], 5); fc.leanAt(toWorld(...SITE1)); rc.flag.wave(); flock(sky, -55, 11, -38, 12); setTimeout(() => SND.flap(), 240); }
   else dust(sky, rc.van.position.x, rc.van.position.y, rc.van.position.z, 4);
 }
