@@ -14,11 +14,13 @@ Serve `docs/redesign` and open `concepts/sky-routes/levels/2-landing-pads/index.
 
 For checking only, the address takes `?at=send|result|built&pads=NNN`, `?tried=NNN,NNN` and `?hold=0` (a pad held, so that the rings and names show). `?speed=2` plays everything faster.
 
+- `node proof.mjs` makes the proof pictures for the repairs after the played review, at 1280 by 720, in `pictures/review-repairs/`. Every press, move, release and click in it is a real mouse action at a pixel position; it asks the page only where things are and whether any sign covers what it must not. It draws a small arrow where the mouse is, because a screenshot does not show the pointer.
+
 The contact sheets are listed below, under "The contact sheets".
 
 ## The four counts
 
-In the run of round 3 (6 December 2026), the sample path printed `moveOn` 1, `decisions` 5, `longestWait` 9.6 seconds and `firstAction` 1.5 seconds. The limits are 6 or fewer, 5 or more, 12 or less and under 30, so all four are within them. `--again` printed 1, 6, 9.8 and 1.2; the slow-motion run printed 1, 5, 9.2 and 1.2; `--sites 247` printed 0, 3, 9.6 and 1.2; and `--sites 568` printed 0, 3, 9.7 and 1.2. The time a low view is held for a picture (a check-only hold, see `QUESTIONS.md` item 34) is not counted in the longest wait. Every run ended with no page error, and the fit check found nothing cut or small at 1280 by 720, 1280 by 680 and 1024 by 768.
+In the run after the repairs for the played review (6 December 2026), the sample path printed `moveOn` 1, `decisions` 5, `longestWait` 9.6 seconds and `firstAction` 1.3 seconds. The limits are 6 or fewer, 5 or more, 12 or less and under 30, so all four are within them. `--again` printed 1, 6, 9.6 and 1.3; the slow-motion run printed 1, 5, 9.2 and 1.4; `--sites 247` printed 0, 3, 9.7 and 1.4; and `--sites 568` printed 0, 3, 9.4 and 1.6. The time a low view is held for a picture (a check-only hold, see `QUESTIONS.md` item 34) is not counted in the longest wait. Every run ended with no page error, and the fit check found nothing cut or small at 1280 by 720, 1280 by 680 and 1024 by 768.
 
 ## The brief's "finished" checklist
 
@@ -77,6 +79,16 @@ The director accepted both reservations of round 2 and decided how to repair the
 - **Question 15.** Only the pad's own lights run; the level's halos are dropped.
 - **The band** at 26 to 28 per cent was accepted by the director, and no words changed.
 
+## The repairs after the played review (6 December 2026)
+
+The independent reviewer who played the joined game found three faults in this level (REVIEW-played.md, faults 1, 3 and 13). The repairs are described in `QUESTIONS.md` items 40 to 43, and the proof pictures are in `pictures/review-repairs/` with the sheet `pictures/review-repairs/sheet.jpg`. In short:
+
+- The closing camera searches for a clear view round the first pad. The six sites that can come first in a set of three were each pictured at the end (two of them, sets 8-3-2 and the reviewer's 3-2-4, by playing the whole level with the mouse), and none has a tree or building in front of the camera.
+- The held pad stays under the pointer (2 to 3 pixels away in every proof picture) and comes forward in front of a building that would hide it. The ring it would land on swells and turns paler. Names stand beside their rings and never on a ring, on the held pad or on another name. The Hill Top green ring shows through the hospital. A missed drop or a missed click makes Florence say how to place a pad, and the opening says that a click on a pad and then on a ring also works. These words are placeholders.
+- On the result a speech sign moves back across the floor until it covers no flag and no other speech sign, and a "Send parcels here" sign stands beside its own pad without covering any pad or another sign.
+- Proof pictures 01 to 14 were taken after the last change. Pictures 15 to 25 were taken one change earlier, before speech signs were also kept off each other on the result; that change touches only the speech signs on the floor, and the check found no overlap in those pictures.
+- A check in the page (`window.sky.clashes()`) looks for every such overlap; it found none in any proof picture, nor on four results at each of the three window sizes.
+
 ## The contact sheets
 
 - `pictures/play/sheet.jpg`: the sample path, all 23 pictures.
@@ -85,6 +97,7 @@ The director accepted both reservations of round 2 and decided how to repair the
 - `pictures/moments/sheet.jpg`: the slow-motion run.
 - `pictures/check/sheet-fit.jpg`: the opening, two results and the end at 1024 by 768, 1280 by 680 and 1280 by 720.
 - `pictures/check/sheet-low-views.jpg`: the low view of each of the eight places.
+- `pictures/review-repairs/sheet.jpg`: the proofs of the repairs after the played review.
 
 ## The proud test, round 3 (after the director's decisions)
 
@@ -104,7 +117,9 @@ I cannot honestly give a plain yes to questions 3 and 4 while those points stand
 
 ## What is still weak
 
-- At 1024 by 768 the speech sign "It is too loud by our windows." sits partly over the "Safe sky" flag on a result with crosses, and the grandmother and her friend are cut by the right edge of the picture.
+- At 1024 by 768 the grandmother and her friend are cut by the right edge of the picture.
+- When a pad is held over the Hill Top green, the hospital hides the ring under it; the name "Hill Top green" and the pad itself show where it will land. The held pad, seen from the table, is thin and edge-on when it is far back on the hill.
+- In the table view the pads are small, so a "Send parcels here" sign that stands to the side of its pad can be read as belonging to a neighbouring pad.
 - The people's reactions (pointing, covering ears, shrugging, cheering) last 1.4 to 2.4 seconds, and the pictures on this machine take 4 to 8 seconds each, so no picture of this round catches one.
 - The low view of the Hill Top stays higher than the others, because the hospital and trees close it in.
 - The figures on the model itself are still small in the table view; their reactions read only in the low views.
@@ -114,7 +129,7 @@ I cannot honestly give a plain yes to questions 3 and 4 while those points stand
 
 - I heard no sound, so I did not check the sounds of the room, the drones or the cheer.
 - I did not see the low views move: on this machine they can be pictured only when held, so their smoothness and their two-second length were not seen by eye.
-- I did not play the click-then-click way or taking a pad back to the tray from start to end in a script.
+- I played the click-then-click way once in the proof, but not taking a pad back to the tray.
 - I did not check the level inside the joined game, or the `?next=` button.
 - I did not measure the frame rate.
 - I did not catch the passing drones in the window or the drift of its clouds in a picture; both were written and run with no page error, but not seen.
