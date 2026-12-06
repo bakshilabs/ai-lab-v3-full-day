@@ -74,7 +74,7 @@ else {
     // the race (director's decision 3): the one sent first is followed; the camera comes back to the wide view; the other is sent and followed
     const [a, b] = order === 'van' ? ['van', 'drone'] : ['drone', 'van'], k = { van: 'kVan', drone: 'kDrone' };
     await clickAt(a); await until((n) => window.sky.race[n] > 0.5, k[a]); await shot(`race-following-the-${a}`, 0);
-    await until((n) => window.sky.race.done[n], a); await shot(`race-${a}-arrived`, 500);
+    await until((n) => window.sky.race.done[n], a); await shot(`race-${a}-arrived`, 0);
     await until(() => window.sky.ready); await shot(`race-wide-again-the-${b}-to-send`, 300);
     await clickAt(b); await until((n) => window.sky.race[n] > 0.5, k[b]); await shot(`race-following-the-${b}-with-the-${a}-tag-at-the-edge`, 0);
     await until(() => window.sky.step === 'end'); await until(() => !window.sky.race.busy); await shot('both-arrived', 800);

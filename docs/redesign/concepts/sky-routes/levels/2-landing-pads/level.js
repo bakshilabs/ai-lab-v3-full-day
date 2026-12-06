@@ -472,7 +472,10 @@ function built(list) {
   /* for checking only: ?dive=0.6 holds the dive at that point of its move, so that a picture can show it */
   const HOLD = QS.get('dive') != null ? Math.min(1, Math.max(0, Number(QS.get('dive')))) : null;
   tw(3.2, (k0) => { const k = HOLD ?? k0, e = ease(k), part = (a, z) => Math.min(1, Math.max(0, (e - a) / (z - a))), eH = ease(part(0, 0.7)), eV = ease(part(0.5, 1)), mix = (p, q, w) => p.map((v, i) => v + (q[i] - v) * w);
-    cv.eye = [EYE[0] + (to.eye[0] - EYE[0]) * eH, EYE[1] + (to.eye[1] - EYE[1]) * eV + 30 * Math.sin(Math.PI * Math.min(1, part(0, 0.5) * 0.5 + part(0.5, 1) * 0.5)) * (1 - eV), EYE[2] + (to.eye[2] - EYE[2]) * eH];
+    /* across the town the camera heads for a spot above the pad's side of the hill (B), and comes down from there along a slant to its last spot,
+       so that it comes down through the open air in front of the trees beside its last spot and not through their crowns */
+    const B = [P0[0] + 4, P0[2] + 5], hx = (i, j) => EYE[i] + (B[j] - EYE[i]) * eH + (to.eye[i] - B[j]) * eV;
+    cv.eye = [hx(0, 0), EYE[1] + (to.eye[1] - EYE[1]) * eV + 30 * Math.sin(Math.PI * Math.min(1, part(0, 0.5) * 0.5 + part(0.5, 1) * 0.5)) * (1 - eV), hx(2, 1)];
     cv.at = mix(AT, to.at, ease(part(0, 0.85))); cv.fov = 40 + (48 - 40) * e; cv.k = 1 - e; b.scene.fog.density = look.haze + (lk.haze - look.haze) * e;
     // the table's rim falls away, the dark floor fades and the sky opens, the land beyond the town rises into place, and the clouds come back
     tb.board.position.y = -45 * part(0.12, 0.6) ** 2;

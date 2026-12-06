@@ -69,6 +69,7 @@ const town = buildDistrict(s.g, { hour: 15, minute: 0, night: look.night, pads: 
 // while the child watches a test and judges its result, it comes in along the same line so that the town fills the width (coordinator, 5 Dec 2026)
 const FAR = { eye: [-98, 50, 96], at: [-2, 5, 2] }, NEAR = { eye: [-84, 48, 72], at: [6, 9, -14] };
 if (QS.get('far')) { const v = QS.get('far').split(',').map(Number); FAR.eye = v.slice(0, 3); FAR.at = v.slice(3, 6); }   // ?far=ex,ey,ez,ax,ay,az tries another painting camera, for checking only
+if (QS.get('near')) { const v = QS.get('near').split(',').map(Number); NEAR.eye = v.slice(0, 3); NEAR.at = v.slice(3, 6); }   // ?near= the same for the close view, for checking only
 const EYE = [...FAR.eye], AT = [...FAR.at];
 Object.assign(s, { eye: [...EYE], at: [...AT], fov: 40, still: true, minAspect: 1.6 });
 const NEARC = { from: 0, to: 0, t0: 0, k: 0 };
@@ -394,7 +395,7 @@ function sparks(x, y, z) { const g = new THREE.Group(), mat = new THREE.MeshBasi
 function ring(at, { colour = '#ffffff', from = 1, to = 8, dur = 0.6, op = 0.9, face = false, over = false } = {}) { const mat = new THREE.MeshBasicMaterial({ color: colour, transparent: true, depthWrite: false, depthTest: !face && !over, side: THREE.DoubleSide }), m = new THREE.Mesh(RING, mat);
   m.rotation.x = -Math.PI / 2; m.position.set(at[0], at[1], at[2]); m.renderOrder = face || over ? 9 : 6; s.g.add(m);   // a ring that faces the camera is seen whole, even behind the red glass
   effect(dur, (k) => { if (face) m.quaternion.copy(cam.quaternion); m.scale.setScalar(from + (to - from) * ease(k)); mat.opacity = op * (1 - k); }, () => { m.removeFromParent(); mat.dispose(); }); return m; }
-let lastDust = null; const dust = (p) => (lastDust = [p[0], p[1], p[2]], ring([p[0], Math.max(p[1], groundAt(p[0], p[2])) + 0.4, p[2]], { colour: '#c9955a', from: 1, to: 10, dur: 0.9, op: 0.95, over: true }));   // on the pad itself, which is often a roof
+let lastDust = null; const dust = (p) => (lastDust = [p[0], p[1], p[2]], ring([p[0], Math.max(p[1], groundAt(p[0], p[2])) + 0.4, p[2]], { colour: '#c9955a', from: 1.5, to: 16, dur: 1.1, op: 0.95 }));   // on the pad itself, which is often a roof
 // B2.5: painted glass rises with a rising chime, swells to 1.15 and settles, and a line of light runs up its edges; rubbing out sinks it
 const EDGE = new THREE.MeshBasicMaterial({ color: hot('#ffd9dc', 1.6), transparent: true, depthWrite: false });
 function riseGlass(nf, i, j) { const [x, z] = cellMiddle(i, j), g = new THREE.Group(); g.position.set(x, groundAt(x, z), z); s.g.add(g);

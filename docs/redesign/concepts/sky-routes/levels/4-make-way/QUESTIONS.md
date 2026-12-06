@@ -78,7 +78,23 @@ What was changed in the model, all in `TUNE` at the top of `model.js`: the five 
 
 ## Questions from the proud test (6 December 2026)
 
-These need a decision of direction, so they were not done.
+These needed a decision of direction. The director answered both on 6 December 2026 and allowed one more round to carry the answers out; see "The director's answers (6 December 2026)" below.
 
 - From straight above the dusk town is very busy: 24 craft with lights, trails and rings, the street lamps and the no-fly boxes all show at once, so a child takes a moment to find the craft that matter. Should the craft that are far from the path be drawn quieter from above (for example without their trails), or should the evening be a little lighter?
 - With "The whole sky" the pale path covers the whole town, and that run is the least beautiful picture of the level. Should "The whole sky" be drawn another way, for example as only the edge of the town glowing, with the town itself left clear?
+
+## The director's answers (6 December 2026), and the choices made in carrying them out
+
+The director's five answers are listed in `NOTES.md`. These are the choices the answers left to the builder.
+
+- The tilted camera looks down at 58 degrees from the horizon. It looks across the path, from its south side, turned about 21 degrees west of due south, so that the path runs straight across the picture from the hospital on the left to Old Town on the right. A view from due south was tried first, but it put the hospital under the sign in the top left corner.
+- The camera is placed by a short search each time the window changes size: it moves back until the hospital, Old Town, the two ends of the path, the widest path and the two places where the handles can go all fit, with a small margin, between the bottom of the picture and about two thirds of the way up. The top third is left for the signs and for the town beyond the path.
+- The street lamps' bulbs and their lights are cut to a quarter on the sky screen, and the pools of lamplight on the roads to a tenth, because a quarter still left large orange patches on the roads under the tilted camera. The light from the sky tower is off on the sky screen. Everything is put back when the camera dives to the green or returns to the roof.
+- The district's painted no-fly boxes are not shown. The level draws its own: a dim deep red outline of each box with a fill of 7 per cent opacity. This was done inside the level, because the district must not be changed.
+- The rings round the sky tower and the faint line on the north side of the path were removed, and so was the dark wash that used to dim the town under the sky screen.
+- A craft "matters" when the rule can move it (a crosser, or one of the two neighbours next to the path), when it is closer to the line than the shown path's half width plus 3 units, or when it is held, clicked or waiting in the air. Those craft are drawn at full brightness with a trail; every other craft is drawn at half brightness with no trail. Taxi 7's ring and sign are unchanged.
+- The emergency drone's blue light that swept round over the roofs is off. A small pulsing blue disc stays on the ground under it (radius 6.5 instead of 12), because with the tilted camera the larger disc looked like a separate blue shape beneath the drone.
+- Craft are drawn 1.6 times their real size and the emergency drone 2.5 times. The red and white ring under the emergency drone was made smaller to match (0.62 of its size before). Trails are 1.0 unit wide instead of 1.9. The trail of a craft that curls off the path is now only a little wider and a little brighter than an ordinary trail; before, it doubled in width and turned almost white, which made the curls in a narrow path the brightest things in the picture.
+- "The whole sky" is shown by a pale blue border 4 pixels wide round the edge of the town picture, with a soft glow inside it, while that path is chosen or shown. The craft come down to their waiting height as the model already sent them, and a craft that has come down dims to 0.7 of its colour and its lights pulse slowly. They have no trail.
+- Three pictures of the feel script keep their old names although what they show changed: `05-sweep-from-the-sky-tower.jpg` no longer shows a sweep, because the sweep is off on the sky screen; `11-blue-light-on-the-roofs.jpg` shows only the small blue disc; and `09b` and `11b` show the quieter curls. The names were kept so that earlier notes still point to the same moments.
+

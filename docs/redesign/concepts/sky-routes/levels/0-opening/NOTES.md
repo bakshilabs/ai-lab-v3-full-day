@@ -62,3 +62,14 @@ I judged this round from the contact sheets of the runs after the director's dec
 4. **Am I impressed by the experience a child will have?** Mostly. The ride behind the drone over the town and its landing beside the grandmother are the best moments (`pictures/feel/09-following-the-drone-over-the-town.jpg`, `pictures/feel/11-landing-dust-pennant-wave.jpg`), and the ribbon shows the fleet's colour (`pictures/play/07-chose-teal.jpg`, `pictures/play/08-chose-orange.jpg`). But the three faults above spoil three moments.
 
 What I repaired for round 2: the cloud is now puffs round the camera's path with the town showing through the middle; in the last view the grandmother's sign moves to her other side and the camera is moved a little so that the sign fits at 1024 by 768 too; the van has two back doors with windows, tail lights and a bumper.
+
+## The proud test, round 2
+
+I ran every script again after the repairs of round 1 and looked at all six contact sheets.
+
+1. **Is the level long enough?** Yes, for the same reason as in round 1 (`pictures/play/sheet.jpg`).
+2. **Does it need more activities or scenes?** No, for the same reason as in round 1.
+3. **Am I proud of my work?** Not yet. The repairs worked: the camera now passes through puffs of cloud with the town showing between them (`pictures/feel/01-glide-to-roof-through-the-cloud.jpg`), the grandmother, the landed drone and the van all show clearly in the last view (`pictures/feel/16-van-arrived-on-the-hill.jpg`), and the van reads as a van from behind. But the runs showed two new faults. At 1024 by 768 the drone's counter in the wide view of the race was cut by the right edge of the picture, and in the run with the van sent first, the picture of the van's arrival was taken while the camera was already gliding away, so it showed neither the van nor the grandmother. The van still ends half inside a Hill Home, which I cannot repair.
+4. **Am I impressed by the experience a child will have?** Mostly, for the same reasons; the two new faults are small but a child at 1024 by 768 would see the cut counter.
+
+What I repaired for round 3: the race's wide view has a lens of 60 degrees instead of 56, so that the drone's counter fits at 1024 by 768; and the script takes the picture of each arrival as soon as it happens, instead of half a second later.

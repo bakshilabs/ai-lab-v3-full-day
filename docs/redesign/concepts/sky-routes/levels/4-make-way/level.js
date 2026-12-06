@@ -180,7 +180,7 @@ const ring7 = new THREE.Mesh(new THREE.RingGeometry(7.9, 9, 64), new THREE.MeshB
 const ringE = new THREE.Mesh(new THREE.RingGeometry(2.7, 3.4, 48), new THREE.MeshBasicMaterial({ color: brightC('#ffdf3d', 1.3), transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide })); ringE.rotation.x = -Math.PI / 2; ringE.position.set(PAD[0], PAD[1] + 0.15, PAD[2]); s.g.add(ringE);
 
 // ---- trails: a fading ribbon 12 units long behind each craft, in the fleet's colour --------------------------------------------------------
-const TRAIL_N = 20, TRAIL_LEN = 16, TRAIL_W = 1.0, trailCol = new THREE.Color(COL).multiplyScalar(1.6), zipCol = new THREE.Color('#fff1c4').multiplyScalar(2.2), tcol = new THREE.Color();
+const TRAIL_N = 20, TRAIL_LEN = 16, TRAIL_W = 1.0, trailCol = new THREE.Color(COL).multiplyScalar(1.6), zipCol = new THREE.Color('#ffd9a0').multiplyScalar(1.35), tcol = new THREE.Color();
 for (const k of crafts) { const geo = new THREE.BufferGeometry(), pos = new Float32Array((TRAIL_N + 1) * 2 * 3), col = new Float32Array((TRAIL_N + 1) * 2 * 4), idx = [];
   for (let i = 0; i < TRAIL_N; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 4)); geo.setIndex(idx);
@@ -194,7 +194,7 @@ function updateTrail(k, now) {
   let total = 0; const acc = [0]; for (let i = 1; i < pts.length; i++) { total += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][2] - pts[i - 1][2]); acc.push(total); }
   for (let i = 0; i <= TRAIL_N; i++) { const d = Math.min(total, TRAIL_LEN) * i / TRAIL_N; let j = 1; while (j < pts.length - 1 && acc[j] < d) j++; const a = pts[Math.max(0, j - 1)], b = pts[Math.min(pts.length - 1, j)], seg = (acc[j] - acc[j - 1]) || 1, t = pts.length > 1 ? Math.min(1, Math.max(0, (d - acc[j - 1]) / seg)) : 0;
     const px = a[0] + (b[0] - a[0]) * t, pz = a[2] + (b[2] - a[2]) * t, py = a[1] + (b[1] - a[1]) * t, age = now - (a[3] + (b[3] - a[3]) * t);
-    let dx = b[0] - a[0], dz = b[2] - a[2]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; const w = TRAIL_W * (1 + 1.0 * zip) * (1 - i / TRAIL_N * 0.6);
+    let dx = b[0] - a[0], dz = b[2] - a[2]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; const w = TRAIL_W * (1 + 0.35 * zip) * (1 - i / TRAIL_N * 0.6);
     pos.setXYZ(i * 2, px - dz * w, py, pz + dx * w); pos.setXYZ(i * 2 + 1, px + dz * w, py, pz - dx * w);
     const alpha = (0.85 + 0.15 * zip) * (1 - i / TRAIL_N) * Math.max(0, 1 - Math.max(0, age - 2 - 3 * zip) / 3) * (total > 0.5 ? 1 : 0);
     for (const v of [i * 2, i * 2 + 1]) col.setXYZW(v, tcol.r, tcol.g, tcol.b, alpha); }
@@ -508,7 +508,7 @@ const sweep = group(ov, TOWER[0], 16.4, TOWER[1]);
 // Make Way! (3): the emergency drone's blue light pulses on the roofs below it
 // the warm light of the porch lamps on the Old Town green, which comes up only while the camera is down there, so that the man and the landing can be seen at dusk
 const greenLamp = new THREE.PointLight('#ffc98a', 0, 30, 1.6); greenLamp.position.set(39, 7, 31); s.g.add(greenLamp);
-const blueGlow = flatMesh(new THREE.CircleGeometry(12, 48), '#3f8cff', 0.3, { depthTest: false, add: true, order: 2 }); s.g.add(blueGlow);
+const blueGlow = flatMesh(new THREE.CircleGeometry(6.5, 48), '#3f8cff', 0.3, { depthTest: false, add: true, order: 2 }); s.g.add(blueGlow);
 const blueBeam = group(s.g, 0, 0, 0); for (const a of [0, Math.PI]) { const m = flatMesh(new THREE.CircleGeometry(24, 24, a, 0.75), '#5fa8ff', 0.42, { depthTest: false, add: true, order: 2 }); blueBeam.add(m); }
 // Make Way! (4): on the hospital roof, the dusk sky of small lights moves behind the nurse
 const skyLights = (() => { const n = 90, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), meta = []; const cols = [new THREE.Color('#ffffff'), new THREE.Color(COL), new THREE.Color('#ff5a5a'), new THREE.Color('#4fe3d0'), new THREE.Color('#ffe08a')];
@@ -528,7 +528,7 @@ town.group.traverse((m) => { const ms = m.material ? [].concat(m.material) : [];
 let quiet = null;
 function quietTown(on) { for (const b of LAMPS.beam) if (on) b.visible = false; else if (quiet) b.visible = true; if (quiet === on) return; quiet = on; const k = on ? 0.25 : 1;
   for (const l of LAMPS.lights) { if (on) { l.userData.full = l.intensity; l.intensity *= k; } else if (l.userData.full !== undefined) l.intensity = l.userData.full; }
-  for (const [m, c] of LAMPS.heads) m.emissive.copy(c).multiplyScalar(k); for (const [m, c] of LAMPS.pools) m.userData.pools.uPoolCol.value.copy(c).multiplyScalar(k); }
+  for (const [m, c] of LAMPS.heads) m.emissive.copy(c).multiplyScalar(k); for (const [m, c] of LAMPS.pools) m.userData.pools.uPoolCol.value.copy(c).multiplyScalar(on ? 0.1 : 1); }
 function feelTick() {
   const t = fnow();
   if (!FEEL.shown) { FEEL.shown = true; requestAnimationFrame(() => { fadeEl.style.transition = `opacity ${0.4 / SPEED}s ease`; fadeEl.style.opacity = '0'; setTimeout(() => fadeEl.remove(), 400 / SPEED + 300); }); }
@@ -554,7 +554,7 @@ function feelTick() {
     const show = S.step === 'path' && ((drag.on === h && drag.moved) || drag.carrying); h.places.forEach((m, j) => { const p = MD.at(0.5, h.sg * HANDLE(MD.PATHS[j])); m.position.set(p[0], 17.0, p[1]); m.material.opacity = show ? 0.45 + 0.25 * Math.sin(t * 6 + j) : 0; m.visible = show; }); }
   // Make Way! (3) and (4)
   blueGlow.visible = onSky && !S.dive && E.y > 17.3 && (S.step === 'run' || S.step === 'path'); greenLamp.intensity += ((S.dive ? 70 : 0) - greenLamp.intensity) * 0.25; blueBeam.visible = false; if (blueBeam.visible) { blueBeam.position.set(E.x, groundAt(E.x, E.z) + 0.6, E.z); blueBeam.rotation.y = -t * Math.PI * 2 * 0.7; }
-  if (blueGlow.visible) { blueGlow.position.set(E.x, groundAt(E.x, E.z) + 0.5, E.z); blueGlow.material.opacity = 0.18 + 0.16 * (0.5 + 0.5 * Math.sin(t * 6.5)); const sc = 1 + 0.08 * Math.sin(t * 6.5); blueGlow.scale.set(sc, sc, 1); }
+  if (blueGlow.visible) { blueGlow.position.set(E.x, groundAt(E.x, E.z) + 0.5, E.z); blueGlow.material.opacity = 0.14 + 0.14 * (0.5 + 0.5 * Math.sin(t * 6.5)); const sc = 1 + 0.08 * Math.sin(t * 6.5); blueGlow.scale.set(sc, sc, 1); }
   quietTown(onSky && !S.dive);
   const pathNow = (S.step === 'result' || S.step === 'end') && S.tries[S.shown] ? S.tries[S.shown].path : S.path; wholeEdge.hidden = !(onSky && !S.dive && !S.rising && pathNow === 'whole');
   const L = skyLights; L.pts.visible = S.step === 'roof' || S.rising; if (L.pts.visible) { const pos = L.pts.geometry.attributes.position; L.meta.forEach((m, i) => { const a = m.a + m.w * t; pos.setXYZ(i, L.centre[0] + Math.cos(a) * m.r, m.h + Math.sin(t * 0.7 + m.tw) * 1.5, L.centre[1] + Math.sin(a) * m.r); }); pos.needsUpdate = true; L.pts.material.opacity = S.rising ? Math.max(0, 1 - (t - (FEEL.riseAt ?? t)) / 1.2) : 1; }

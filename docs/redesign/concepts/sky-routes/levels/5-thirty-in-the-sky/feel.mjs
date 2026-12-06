@@ -42,8 +42,9 @@ const GOOD = 'rush=groups&wind=slow&pad=next&sensor=land';
 { // B3.5: a landing, in a first morning (a morning run again plays at double speed and its craft stay in the air); the level at 0.1 of its speed
   const p = await open('speed=0.1'); await press(p, 'Start the morning'); await p.waitForFunction(() => (window.sky.feel.lands || 0) > 0, null, { timeout: 900000 }); await shot(p, '09-landing-dust-ring-and-pad-lights'); await p.close(); }
 
-{ // B3.2: a place disturbed: the pad on the school roof (pads 2, 3, 6); the red edge slowed to 0.05
-  const p = await open('speed=0.05', { pads: [2, 3, 6], rate: 0.05 }); await press(p, 'Start the morning'); await last(p, 'school'); await p.waitForTimeout(1500); await shot(p, '10-school-disturbed-red-edge'); await p.close(); }
+{ // B3.2: a place disturbed: the pad on the school roof (pads 2, 3, 6); the level and its red edge slowed to 0.05
+  // the browser's slower animation rate also slows the level's own clock, so the level keeps speed=1 here (the two together would be 400 times slower)
+  const p = await open('speed=1', { pads: [2, 3, 6], rate: 0.05 }); await press(p, 'Start the morning'); await last(p, 'school'); await p.waitForTimeout(1500); await shot(p, '10-school-disturbed-red-edge'); await p.close(); }
 
 { // B3.4: the day's rows arriving (the arrival slowed to 0.1)
   const p = await open(`speed=1&at=day&${GOOD}`, { rate: 0.1 }); await p.waitForTimeout(3500); await shot(p, '11-rows-arriving'); await p.close(); }

@@ -172,7 +172,10 @@ function placeMarks() {
     // the sign stands above its ring, or below, right or left of it, wherever it covers the fewest other rings and the sign "Your first flight" (QUESTIONS.md, 19)
     for (const sd of SIDES) costs[sd] = signCost(signAt(q, sd, sw, sh), sw, sh, q);
     const best = SIDES.reduce((a, sd) => (costs[sd] < costs[a] ? sd : a), side); if (costs[best] < costs[side]) side = best;
-    const r = signAt(q, side, sw, sh); signEl.style.left = `${r.x}px`; signEl.style.top = `${r.y}px`; signEl.hidden = !ringsOn; }
+    const r = signAt(q, side, sw, sh); signEl.style.left = `${r.x}px`; signEl.style.top = `${r.y}px`; signEl.hidden = !ringsOn;
+    // where no side is free and the open sign would lie over the sign "Your first flight", that one steps aside (is hidden) while the sign is open
+    if (flightPlate && !flightPlate.hidden) { const pw = flightPlate.offsetWidth, ph = flightPlate.offsetHeight, px = parseFloat(flightPlate.style.left) - pw / 2, py = parseFloat(flightPlate.style.top) - ph;
+      if (px < r.x + sw && px + pw > r.x && py < r.y + sh && py + ph > r.y) flightPlate.hidden = true; } }
 }
 const SIDES = ['above', 'below', 'right', 'left']; let side = 'above';
 function signAt(q, sd, sw, sh) { const w = view.clientWidth, h = view.clientHeight;
