@@ -8,17 +8,17 @@ Serve `docs/redesign` and open `concepts/sky-routes/levels/2-landing-pads/index.
 
 - `node play.mjs` plays the brief's sample path with real mouse drags and clicks, and saves pictures in `pictures/play/`.
 - `node play.mjs --again` adds a third try (site 7 in place of site 6), shows the second try again and keeps it, with pictures in `pictures/play-again/`.
-- `node play.mjs --sites 247` is the second check: the pads go to sites 2, 4 and 7, the parcels are sent once, and the result rows are printed (`pictures/sites-247/`).
+- `node play.mjs --sites 247` (or `--sites 568`) is the second check: the pads go to those three sites, the parcels are sent once, and the result rows are printed (`pictures/sites-247/`).
 - `node play.mjs --speed 0.25` plays the sample path in slow motion, so that the short moments of Part B can be caught in pictures (`pictures/moments/`).
 - `node play.mjs --size 1024x768 --at "name::at=result&pads=845&tried=258,136,247::8000"` saves single pictures of later steps in `pictures/check/` and checks the fit.
 
 For checking only, the address takes `?at=send|result|built&pads=NNN`, `?tried=NNN,NNN` and `?hold=0` (a pad held, so that the rings and names show). `?speed=2` plays everything faster.
 
-The contact sheet of the sample path is `pictures/play/sheet.jpg`.
+The contact sheets are listed below, under "The contact sheets".
 
 ## The four counts
 
-In the last run after Part B, the sample path printed `moveOn` 1, `decisions` 5, `longestWait` 9.9 seconds and `firstAction` 1 second (before Part B: 1, 5, 9.3 and 0.7); the limits are 6 or fewer, 5 or more, 12 or less and under 30. `moveOn` is 1 because the sample path ends on "Keep these pads" and the picture of `built`, and does not press the last button. The longest wait is measured from the last click that sends parcels to the result, and so includes the 5 seconds of the sending and the 4 seconds of the walk to the Depot. `--again` printed 1, 6, 9.9 and 1.4, and `--sites 247` printed 0, 3, 9.6 and 1.1. The longest wait varies by about half a second from run to run on this machine.
+In the run after the repairs from the independent review (6 December 2026), the sample path printed `moveOn` 1, `decisions` 5, `longestWait` 9.7 seconds and `firstAction` 3.2 seconds. The limits are 6 or fewer, 5 or more, 12 or less and under 30, so all four are within them. `--again` printed 1, 6, 10.1 and 1.6; the slow-motion run printed 1, 5, 9.4 and 1.5; `--sites 247` printed 0, 3, 9.5 and 1.6; and `--sites 568` printed 0, 3, 9.7 and 1.6. The time a low view is held for a picture (a check-only hold, see `QUESTIONS.md` item 34) is not counted in the longest wait. Every run ended with no page error.
 
 ## The brief's "finished" checklist
 
@@ -54,20 +54,49 @@ Each line of Part B's checklist, with the picture for it. The pictures in `pictu
 
 They are listed with what I did in `QUESTIONS.md`, numbers 1 to 17. In short: the board's size and place; the camera's window moved down and its angle widened to fit the band; the large pads left at the brief's size; the groups moved a little so that no figure stands on a pad; the site names, group signs, speech signs and Depot sign placed by hand, the last two on the floor with lines; which groups walk to the Depot; sending by click in `send`; Florence's words when a pad goes back to the tray; walkers climbing to roof pads; and, for Part B, the level's own rim lights, the drawn walk on placing and the shape of the wave of light.
 
+## The repairs after the independent review (6 December 2026)
+
+The reviewer ranked this level the weakest of Sky Routes: a small model on a flat blue background with no room and no people. I carried out every repair in `../../DIRECTOR-AFTER-REVIEW.md`, and each is listed with its details in `QUESTIONS.md`, items 27 to 35. The shared town's round of day light and no-fly glass, recorded in the district README at 01:09 on 6 December, is in every picture below.
+
+- **The room at the top of the Sky Tower.** The model now stands on a wooden table in a warm room with a light wall, a large window on to the sky and the town, and warm light from the left. Three people stand behind the table: the grandmother, a friend and a crew member. They react: the nearer grown-up points to a place when a pad is set down, they cover their ears or look worried when a pad disturbs someone, they shrug at a result with crosses and cheer at one with all ticks. Pictures: `pictures/play/01-opening.jpg`, `05-three-placed.jpg` and `19-result-second-try.jpg`.
+- **The model at about 70 per cent of the width.** The camera is lower and closer, and the board fills about 70 per cent of the window at 1280 by 720 (`01-opening.jpg`).
+- **Two-second low views when a place's drones land.** When a pad is sent, the camera glides down to the people of that place for about two seconds while the first drone lands and they react, and then glides back to the table. Pictures: `06-close-landing-dust-lights-held.jpg` (Hill Top), `08-close-herons-fly-up-held.jpg` (the lake), `10-close-old-town-ears-held.jpg` (Old Town), `16-close-lakeside-again-held.jpg`, and the eight places in `pictures/check/sheet-low-views.jpg`. The figures are about 100 to 175 pixels tall in these views.
+- **At most four signs.** Never more than four signs show at once, in the order speech, "Send parcels here", site names, then the walk signs that have just changed or are under the mouse, then the Depot sign.
+- **The three checks as small flags on the table.** On the result, three small flags pop up one after another at the front of the table, each with its name and the tick, dash or cross as a shape. They are hidden on every other step (`13-result-first-try.jpg` and `19-result-second-try.jpg`).
+- **The corner label.** It now reads "This is a trial level. Its words are placeholders."
+- **The four identical pictures of the closing flight.** The flight was fine; each picture takes 4 to 8 seconds on this machine and the flight takes 3.2 seconds, so all four were taken after it had ended. The play script now holds the flight at three points for the pictures (`20-built-rise-held.jpg`, `21-built-over-the-roofs-held.jpg`, `22-built-dive-down-held.jpg`) and then lets it end (`23-built-end.jpg`). The last two look alike because 0.85 of the way is close to the end.
+- **Repairs found in the pictures.** Overlapping "Send parcels here" signs now step sideways; signs can no longer be selected as blue text by a drag; the flags no longer stay after "Move the pads and try again"; the walk card no longer cuts "12 minutes" at 1024 by 768; and a race in the check-only hold that stopped the `--sites` runs is repaired.
+
+## The contact sheets
+
+- `pictures/play/sheet.jpg`: the sample path, all 23 pictures.
+- `pictures/play-again/sheet.jpg`: the path with a third try and the second try shown again and kept.
+- `pictures/sites-sheet.jpg`: the two second checks, sites 2, 4 and 7, and sites 5, 6 and 8, each giving three crosses for different reasons.
+- `pictures/moments/sheet.jpg`: the slow-motion run.
+- `pictures/check/sheet-low-views.jpg`: the low view of each of the eight places.
+
+## The proud test, round 2 (after the independent review)
+
+1. **Is the level long enough?** Yes. The child places three pads, sends the parcels and sees a low view at each place, reads the result on the table and in the band, moves the pads and tries again as often as they like, and ends with the flight over the roofs. The sample path takes 5 decisions and the path with a third try takes 6 (`pictures/play/sheet.jpg`).
+2. **Does it need more activities or scenes?** No. The low views add a scene to every sending without adding a step, and adding activities would be a change to the steps, which is not mine to make.
+3. **Am I proud of my work?** Yes, with two reservations. The level is now a scene in a room with people, warm light and a model that fills the window, and each sending visits real people in the town (`06`, `08` and `10` on the sheet). The reservations: the people behind the table show mostly their heads and shoulders, because the table hides their bodies, so they read as large faces peering over the model rather than as people doing something; and the window behind them is a painted picture rather than the real town.
+4. **Am I impressed by the experience a child will have?** Mostly. The low views and the cheer at the good result are the strongest moments. It is held back by the band, which takes about 26 per cent of the window at 1280 by 720 with one try and about 28 per cent on the result, above the 25 per cent the direction hopes for, and by the figures on the table, which are still small until the camera goes down to them.
+
+I cannot honestly give a plain yes to questions 3 and 4 while those points stand, and the changes that would remove them (moving the people round the table, a real window view, shorter words in the band) are decisions of story, look or words, which are in `QUESTIONS.md` for the director.
+
 ## What is still weak
 
-- The figures are only about 15 pixels tall at the brief's camera, so their reactions (cheering, covering ears, shrugging, jumping) are hard to read.
-- On the result screen the band takes nearly half the window and the model is small.
-- Several Part B effects are small at this camera: the sparks, the dust rings, the rim lights and the drawn walk of the Hill Homes. They are there but do not catch the eye the way the owner's standard asks.
-- The walkers at 3 times their size pass through buildings.
-- The dive at the end passes very close over the hospital roof on its way to the Hill Top pad.
-- The shared town's upgrade (Part A) was not in when this was built. When it comes, the level's own rim lights may double the shared pad's lights (question 15), and the way the level hides the land beyond the town for the table may need checking again.
+- Only two of the room's people reach about 150 pixels; the child is about 100. Their bodies are hidden by the table, so their reactions are carried mostly by arms and heads.
+- The window is a painted picture of sky and town, not the real town.
+- The band is above 25 per cent of the window (about 26 per cent on the table, 28 per cent on the result at 1280 by 720, and about 31 per cent on the result at 1024 by 768). It cannot go lower without changing words.
+- The low view of the Hill Top stays higher than the others, because the hospital and trees close it in.
+- The figures on the model itself are still small in the table view; their reactions read only in the low views.
+- The level's own rim lights may double the shared pad's lights (question 15).
 
 ## What I did not check
 
-- I heard no sound.
+- I heard no sound, so I did not check the sounds of the room, the drones or the cheer.
+- I did not see the low views move: on this machine they can be pictured only when held, so their smoothness and their two-second length were not seen by eye.
 - I did not play the click-then-click way or taking a pad back to the tray from start to end in a script.
 - I did not check the level inside the joined game, or the `?next=` button.
-- I did not take pictures of the camera's drift, the hover glow, or the fade-in from sky blue.
 - I did not measure the frame rate.
-- Two pictures of the play-through (`10` and `15`) caught Florence's box empty, at the moment her new words were fading in over 0.4 seconds. The words are there a moment later.

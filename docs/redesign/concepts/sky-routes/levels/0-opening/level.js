@@ -178,9 +178,9 @@ const SITE1 = SITES[0].at, GRAN = [-61, 9, -31];          // she stands beside t
 // independent review (6 December 2026): the van's ride plays at double speed, 5.5 seconds in place of 11, while its sign counts quickly up to 14 minutes
 const DUR = { drone: 5, van: 5.5 };
 const HOLD = 1.0, BACK = 1.4;
-// the arrival on the hill, seen from the east above Hill Road, so that the van at the kerb, its parcel's hop, the green, the grandmother, the drone
+// the arrival on the hill, seen from the south, so that the van at the kerb, its parcel's hop, the green, the grandmother, the drone
 // and the family are all in one picture (it was seen from the north-west while the van's road ended among the Hill Homes)
-const HILL_T = { eye: [-18, 24, -24], at: [-50, 6, -33], fov: 46 }, HILL = { eye: toWorld(...HILL_T.eye), at: toWorld(...HILL_T.at), fov: HILL_T.fov };   // the arrival on the hill, seen from the north-west: the green, the grandmother, the drone, the van                              // the camera stays on an arrival for 1 second, and glides back to the wide view in 1.4
+const HILL_T = { eye: [-40, 32, -8], at: [-47, 5, -32], fov: 52 }, HILL = { eye: toWorld(...HILL_T.eye), at: toWorld(...HILL_T.at), fov: HILL_T.fov };   // the arrival on the hill, seen from the north-west: the green, the grandmother, the drone, the van                              // the camera stays on an arrival for 1 second, and glides back to the wide view in 1.4
 const rc = { van: null, drone: null, sent: { van: false, drone: false }, done: { van: false, drone: false }, kVan: 0, kDrone: 0, plates: {}, rings: {}, edge: {}, follow: null, queue: [], busy: false, blockT0: 0 };
 
 function buildRace() {
@@ -282,7 +282,7 @@ const now = () => performance.now() / 1000 * SPEED;       // the animation clock
 async function cameraWork() { if (rc.busy) return; rc.busy = true; rc.ready = false; rc.blockT0 = now();
   while (rc.queue.length) { const q = rc.queue.shift(); startFollow(q.what); await q.arrived; await wait(HOLD);
     if (rc.queue.length) continue;
-    if (rc.done.van && rc.done.drone) { waited(now() - rc.blockT0); rc.blockT0 = now(); rc.follow = null; fc.gliding = false; rc.plates.gran.pos.set(...toWorld(GRAN[0] - 0.6, GRAN[1] + 5.9, GRAN[2] + 1.0)); rc.plates.gran.el.className = 'plate speech side left'; endBoard(); await fc.glideTo(HILL, BACK); break; }   // seen from the north-west, her sign moves to her other side so that it no longer covers the landed drone   // the end words and Play again are already there
+    if (rc.done.van && rc.done.drone) { waited(now() - rc.blockT0); rc.blockT0 = now(); rc.follow = null; fc.gliding = false; rc.plates.gran.pos.set(...toWorld(GRAN[0], GRAN[1] + 7.2, GRAN[2])); rc.plates.gran.el.className = 'plate speech'; endBoard(); await fc.glideTo(HILL, BACK); break; }   // seen from the north-west, her sign moves to her other side so that it no longer covers the landed drone   // the end words and Play again are already there
     if (rc.sent.van && rc.sent.drone) continue;
     rc.follow = null; fc.gliding = false; await fc.glideTo(WIDE, BACK); }
   if (!(rc.done.van && rc.done.drone)) { rc.follow = null; fc.gliding = false; rc.ready = true; window.sky.ready = true; }
