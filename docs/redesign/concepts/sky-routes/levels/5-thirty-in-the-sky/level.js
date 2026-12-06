@@ -32,6 +32,9 @@ const S = { step: 'morning', pads: [...rec.pads], part: null, run: null, u: 0, c
 let lookT = 8, look = districtLook({ time: 8, view: 'high' });
 const s = newScene(110, { haze: look.haze, skies: look.skies });
 applyLook(s, look, { centre: [-3, -3], half: 110 });
+// no glow by day, so that the thirty craft read as separate crisp lights over a clear town; the glow comes back as the evening darkens
+function dayBloom(night) { return 0.06 + 0.5 * clamp((night - 0.25) / 0.75); }
+s.bloom = dayBloom(look.night);
 const town = buildDistrict(s.g, { hour: 8, minute: 0, night: look.night, pads: S.pads, colour: rec.colour });
 const CEN = [-3, 6, -3];
 const thetaOf = (cm) => (cm <= 720 ? (cm - 480) / 240 * Math.PI / 2 : cm <= 960 ? Math.PI / 2 + (cm - 720) / 240 * Math.PI / 2 : Math.PI + (cm - 960) / 180 * Math.PI / 2);
@@ -181,7 +184,7 @@ function layout() { let p; const now = performance.now(), dt = Math.min(0.2, (no
 
 // the look of the day, by the clock: the sky, the sun, the windows and the Sky Tower's figures
 function setTime(cm) { const h = Math.floor(cm / 60), mi = Math.floor(cm % 60); if (h !== S.h || mi !== S.mi) { town.setClock(h, mi); S.h = h; S.mi = mi; }
-  const t = cm / 60; if (Math.abs(t - lookT) >= 0.1) { lookT = t; look = districtLook({ time: t, view: 'high' }); applyLook(s, look, { centre: [-3, -3], half: 110 }); town.setNight(look.night); } }
+  const t = cm / 60; if (Math.abs(t - lookT) >= 0.1) { lookT = t; look = districtLook({ time: t, view: 'high' }); applyLook(s, look, { centre: [-3, -3], half: 110 }); town.setNight(look.night); s.bloom = dayBloom(look.night); } }
 
 // ---- steering a craft to a line of the table, and what happens there ------------------------------------------------------------------------
 const HOLD = { close: 0.6, late: 1.2, noisy: 1.2, depot: 0.8 };
@@ -382,7 +385,7 @@ function keepDay() { counts.moveOn++; let o = {}; try { const t = localStorage.g
   ui({ step: 'Your sky', say: ['You are not flying any of them. You wrote the rules, you watched, and you added a rule when one was missing. That is your job, and the autopilot cannot do it.'], tray: [last] });
   S.part = 'end'; S.run = null; S.endT0 = performance.now(); C.filter((c) => c.kind !== 'em').forEach((c, k) => { c.loop = { cx: -40 + (k % 6) * 18 + Math.sin(k) * 4, cz: -34 + Math.floor(k / 6) * 13, r: 5 + (k % 4) * 1.5, y: [18, 22, 26][k % 3], w: (k % 2 ? 1 : -1) * (0.18 + (k % 5) * 0.02), a: k * 1.3 }; });
   for (const c of C) { c.shadow.visible = false; if (c.cr.trail) c.cr.trail(true, 16); } smooth(1.5);
-  const l = districtLook({ time: 19, view: 'street' }); lookT = 19; applyLook(s, l, { centre: [-3, -3], half: 110 }); town.setNight(l.night); town.setClock(19, 0);
+  const l = districtLook({ time: 19, view: 'street' }); lookT = 19; applyLook(s, l, { centre: [-3, -3], half: 110 }); town.setNight(l.night); s.bloom = dayBloom(l.night); town.setClock(19, 0);
   // the family stands 13 units in front of the camera, on the flat top of the hill, so that they are seen whole above the paper band
   if (!family) family = familyGroup(group(s.g, -54.2, 9, -30.2), 2.1);
   glide({ eye: [-66, 12.5, -36], at: [12, 14, -18], fov: 50 }, 2.5); chime(); try { ambience(19); } catch (e) { /* no sound */ } }
