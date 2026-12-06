@@ -15,7 +15,7 @@ The play script is run from this folder. It uses port 8822 and the pre-installed
 
 ## The four counts
 
-The last full run printed `moveOn 2, decisions 12, longestWait 10.2 s, firstAction 3.1 s`. The first action is the press on "Take off"; the script waits for the brief's words to be shown before pressing, so a child can press sooner. The run with `--again` is given in the proud test below. All are within the brief's limits.
+The last full run, with the district's traffic and the town's background sound, printed `moveOn 2, decisions 13, longestWait 10.2 s, firstAction 3 s`. The run with `--again` printed `moveOn 4, decisions 17, longestWait 10.2 s, firstAction 3.9 s`. The first action is the press on "Take off". The script waits until the brief's words are shown before it presses, so a child can press sooner. All four counts are within the brief's limits.
 
 The thirty drones gave 36 close calls on every run.
 
@@ -102,6 +102,24 @@ After the repairs, every script was run again and the contact sheets were renewe
    - The same thirty that a child cannot follow (`f13`) set up the autopilot in the next level.
 
    The judgement has limits. No person has heard the sounds or flown it by hand, and it was seen only in the slow software renderer.
+
+## The proud test, round 3
+
+Part A arrived during round 2: the district's traffic and the town's background sound. I started the background sound on take-off (QUESTIONS.md 40) and ran every script again: the play-through with the careless flight, `--again`, `--feel`, and the fit checks at 1280x680 and 1024x768.
+
+- All runs ended with no page errors.
+- All 16 fit checks found nothing cut, nothing scrolling and no text under 14 px.
+- The careless report still differs from the sample report.
+- The thirty still gave 36 close calls.
+- All four contact sheets were renewed.
+
+1. Is the level long enough? Yes, as in rounds 1 and 2.
+2. Does it need more activities or scenes? No, as in rounds 1 and 2.
+3. Am I proud of my work? Yes. The pictures of round 2 still hold, and the town is now alive under the drone:
+   - The buses wait at the Depot (`pictures/play/01-brief.jpg`).
+   - Cars and cyclists move on Tower Road (`pictures/feel/f04-people-wave-up-at-a-high-quiet-drone.jpg`).
+   - On the flight back, the camera keeps clear of the Sky Tower and shows the whole of Tower Square and Market Row ahead (`pictures/play/09-fly2-15s.jpg`).
+4. Am I impressed by the experience a child will have? Yes, from the pictures, with the same limits as in round 2: nobody has heard the sound or flown by hand.
 
 ## What is still weak
 

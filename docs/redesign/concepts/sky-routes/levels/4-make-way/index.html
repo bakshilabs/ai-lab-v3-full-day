@@ -23,6 +23,9 @@
   #mins { position: absolute; left: 50%; top: 72px; transform: translateX(-50%); z-index: 3; display: flex; align-items: baseline; gap: 10px; padding: 4px 16px 6px; background: #141a2c; border: 3px solid var(--ui-ink); border-radius: 12px; box-shadow: 0 4px 0 var(--ui-ink); color: #f6efe0; font: 800 20px/1 var(--ui-display); white-space: nowrap; pointer-events: none; }
   #mins b { color: #ffd23d; font: 800 40px/1 ui-monospace, Menlo, Consolas, monospace; text-shadow: 0 0 10px rgba(255, 200, 60, .7); }
   #mins[hidden] { display: none; }
+  /* "The whole sky": a thin bright border of the path's colour round the edge of the picture (the director's answer of 6 December 2026) */
+  #wholeEdge { position: absolute; inset: 0; z-index: 2; pointer-events: none; border: 4px solid #c9f1ff; box-shadow: inset 0 0 22px rgba(159, 216, 238, .75), 0 0 0 1px rgba(159, 216, 238, .6); }
+  #wholeEdge[hidden] { display: none; }
   /* the small picture of the Old Town green */
   #inset { position: absolute; right: 16px; top: 92px; z-index: 4; width: 320px; height: 180px; border: 3px solid var(--ui-ink); border-radius: 12px; box-shadow: 0 5px 0 var(--ui-shade); background: #2a3a78; pointer-events: none; }
   #inset[hidden] { display: none; }

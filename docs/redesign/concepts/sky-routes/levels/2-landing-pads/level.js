@@ -469,7 +469,9 @@ function built(list) {
   // only then does it drop almost straight down to the pad
   // it starts once the new scene has drawn three frames, so that the first heavy frame of the full-size town does not swallow the start of the move
   (async () => { for (let i = 0; i < 3; i++) await new Promise((r) => requestAnimationFrame(r)); if (me !== stage.run) return;
-  tw(3.2, (k) => { const e = ease(k), part = (a, z) => Math.min(1, Math.max(0, (e - a) / (z - a))), eH = ease(part(0, 0.7)), eV = ease(part(0.5, 1)), mix = (p, q, w) => p.map((v, i) => v + (q[i] - v) * w);
+  /* for checking only: ?dive=0.6 holds the dive at that point of its move, so that a picture can show it */
+  const HOLD = QS.get('dive') != null ? Math.min(1, Math.max(0, Number(QS.get('dive')))) : null;
+  tw(3.2, (k0) => { const k = HOLD ?? k0, e = ease(k), part = (a, z) => Math.min(1, Math.max(0, (e - a) / (z - a))), eH = ease(part(0, 0.7)), eV = ease(part(0.5, 1)), mix = (p, q, w) => p.map((v, i) => v + (q[i] - v) * w);
     cv.eye = [EYE[0] + (to.eye[0] - EYE[0]) * eH, EYE[1] + (to.eye[1] - EYE[1]) * eV + 30 * Math.sin(Math.PI * Math.min(1, part(0, 0.5) * 0.5 + part(0.5, 1) * 0.5)) * (1 - eV), EYE[2] + (to.eye[2] - EYE[2]) * eH];
     cv.at = mix(AT, to.at, ease(part(0, 0.85))); cv.fov = 40 + (48 - 40) * e; cv.k = 1 - e; b.scene.fog.density = look.haze + (lk.haze - look.haze) * e;
     // the table's rim falls away, the dark floor fades and the sky opens, the land beyond the town rises into place, and the clouds come back
@@ -495,7 +497,10 @@ function keepIn() { const vw = view.clientWidth, vh = view.clientHeight;
   const only = CLOSE.k > 0.2 && S.sending ? Mo.SITES[S.sending.site].serves : null; const pills = [...document.querySelectorAll('.top > *')].map((q) => q.getBoundingClientRect());   // a sign that would sit under a pill at the top waits out of sight
   for (const [id, g] of Object.entries(groups)) { const el = g.sign.el; el.style.marginLeft = ''; if (only && !(id in only)) { el.style.visibility = 'hidden'; continue; }
     el.style.marginTop = ''; { const r0 = el.getBoundingClientRect(); for (const sp of Object.values(speech)) { if (sp.hide || !sp.up) continue; const q = sp.el.getBoundingClientRect(); if (q.width && r0.left < q.right && r0.right > q.left && r0.top < q.bottom && r0.bottom > q.top) el.style.marginTop = `${Math.round(q.bottom - r0.top + 6)}px`; } } const r = el.getBoundingClientRect(), v = view.getBoundingClientRect(), dx = Math.max(0, v.left + 8 - r.left) + Math.min(0, v.right - 8 - r.right);
-    el.style.marginLeft = dx ? `${Math.round(dx)}px` : ''; el.style.visibility = r.bottom > v.bottom - 4 || r.top < v.top || pills.some((q) => r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top) ? 'hidden' : ''; } for (const el of floorSigns()) { if (el.style.display === 'none') continue; const left = parseFloat(el.style.left) || 0, w = el.offsetWidth, toLeft = el.classList.contains('to-left'), mid = el.classList.contains('up');
+    el.style.marginLeft = dx ? `${Math.round(dx)}px` : ''; const hit = (a) => pills.find((q) => a.left < q.right && a.right > q.left && a.top < q.bottom && a.bottom > q.top);
+    /* a sign that would sit under a pill at the top steps to the pill's right, beside its own neighbours, instead of going out of sight */
+    { const q = hit(el.getBoundingClientRect()); if (q) { const r1 = el.getBoundingClientRect(), d2 = q.right + 8 - r1.left; if (r1.right + d2 < v.right - 8) el.style.marginLeft = `${Math.round(dx + d2)}px`; } }
+    const r2 = el.getBoundingClientRect(); el.style.visibility = r2.bottom > v.bottom - 4 || r2.top < v.top || hit(r2) ? 'hidden' : ''; } for (const el of floorSigns()) { if (el.style.display === 'none') continue; const left = parseFloat(el.style.left) || 0, w = el.offsetWidth, toLeft = el.classList.contains('to-left'), mid = el.classList.contains('up');
   const a = mid ? left - w / 2 : toLeft ? left - w : left, shift = Math.min(0, vw - 10 - (a + w)) + Math.max(0, 10 - a); el.style.marginLeft = `${Math.round(shift)}px`; } }
 s.tick = (t) => { S.tt = t; leanTick(now()); speechTick(); depotSign.hide = CLOSE.k > 0.2; depotLine.visible = !depotSign.hide; keepIn(); runFx(); padsTick(now()); town.tick(t); for (const g of Object.values(groups)) for (const f of g.figs) f.tick(t); for (const d of flying) d.tick(t); rings(t); };
 // decision 6: Florence's new words fade in over her old ones, so that her box is never empty; the old words stay on top while they fade out

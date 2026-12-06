@@ -73,12 +73,36 @@ const lookStreet = districtLook({ time: 17.5, view: 'street' }), lookHigh = dist
 const s = newScene(104, lookStreet); applyLook(s, lookStreet, { centre: [-3, -3] });
 const town = buildDistrict(s.g, { hour: 17, minute: 30, night: lookStreet.night, people: true, pads: rec.pads, colour: rec.colour });   // the district's buses, cars and cyclists drive as usual (QUESTIONS.md)
 town.setClock(17, 30);
-const NOFLY = rec.rules.painted.map((cell) => noFly(s.g, cell, { faint: true }));   // hidden during the dive, where their tall boxes would wash the green in red
-const ROOF = { eye: [-48, 18, -1], at: [-57, 16.2, -9], fov: 48 }, SKY = { eye: [-3, 330, 9.1], at: [-3, 0, 9], fov: 26 };
-// The director's decision 1: from straight above, the town spans the full width of the picture at every size, and the far land is cropped.
-// The picture shows 172 units across (the width of the plot), and never less than 64 units from top to bottom.
-const skyFov = () => { const a = Math.max(0.5, cam.aspect || 2), d = 330 - 16.5, w = 2 * Math.atan(86 / (d * a)), h = 2 * Math.atan(32 / d); return Math.max(w, h) * 180 / Math.PI; };
-const ESKY = 4.6, EK = { now: 1.3 };   // the emergency drone's size on the sky screen (decision 2: clearly the largest thing in the sky), and its size now
+// the no-fly places the child painted in step 3: on this screen a dim deep red outline with a faint fill (the director's answer of 6 December 2026); hidden during the dive
+const NOFLY = rec.rules.painted.map((cell) => { const [i, j] = cell, g = group(s.g, 12 * i - 81, 0, 12 * j - 69), geo = new THREE.BoxGeometry(12, 30, 12); geo.translate(0, 15, 0);
+  const fillM = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: '#7a1424', transparent: true, opacity: 0.07, depthWrite: false })); fillM.renderOrder = 2; g.add(fillM);
+  const line = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: '#a3243a', transparent: true, opacity: 0.55, depthWrite: false })); line.renderOrder = 2; g.add(line);
+  return { group: g, cell }; });
+void noFly;
+const ROOF = { eye: [-48, 18, -1], at: [-57, 16.2, -9], fov: 48 }, SKY = { eye: [-10, 120, 80], at: [-10, 12, 9], fov: 34 };
+// The director's answer of 6 December 2026: the sky screen is a high tilted view from the south, 58 degrees down from the horizon, framed so that
+// the whole emergency path, with the farthest places of its handles, fits with a small margin at every window size; the town below reads as a town.
+// The camera stands on the south side of the path, square to it (21 degrees west of due south), so that the path runs across the picture from the
+// hospital on the left to Old Town on the right, and the signs at the top of the picture do not cover either end.
+const SKY_EL = 58 * Math.PI / 180, SKY_H = [-MD.N[0], -MD.N[1]], SKY_DIR = [SKY_H[0] * Math.cos(SKY_EL), Math.sin(SKY_EL), SKY_H[1] * Math.cos(SKY_EL)],
+  SKY_RIGHT = [SKY_H[1], 0, -SKY_H[0]], SKY_UP = [-SKY_H[0] * Math.sin(SKY_EL), Math.cos(SKY_EL), -SKY_H[1] * Math.sin(SKY_EL)], fitCam = new THREE.PerspectiveCamera(34, 2, 1, 2000), fitV = new THREE.Vector3();
+const FIT = (() => { const pts = []; for (const [f, side] of [[-0.08, 0], [1.08, 0], [0, 12], [0, -12], [1, 12], [1, -12], [0.5, 31], [0.5, -31], [0.25, 18], [0.75, -18]]) { const p = MD.at(f, side); pts.push([p[0], 17.2, p[1]]); } pts.push([MD.B[0], 0, MD.B[1]], [MD.A[0], 15, MD.A[1]]); return pts; })();
+function skyFrame() {
+  const a = Math.max(0.5, cam.aspect || 2); fitCam.aspect = a; fitCam.fov = SKY.fov; fitCam.updateProjectionMatrix();
+  let T = [MD.at(0.5)[0], 12, MD.at(0.5)[1]];
+  const place = (d) => { fitCam.position.set(T[0] + SKY_DIR[0] * d, T[1] + SKY_DIR[1] * d, T[2] + SKY_DIR[2] * d); fitCam.lookAt(T[0], T[1], T[2]); fitCam.updateMatrixWorld(); };
+  const box = () => { let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const q of FIT) { fitV.set(q[0], q[1], q[2]).project(fitCam); x0 = Math.min(x0, fitV.x); x1 = Math.max(x1, fitV.x); y0 = Math.min(y0, fitV.y); y1 = Math.max(y1, fitV.y); } return [x0, x1, y0, y1]; };
+  let d = 120;
+  for (let pass = 0; pass < 3; pass++) {
+    // what must show sits between 0.94 of the way to each side, 0.94 of the way down and 0.66 of the way up, below the signs at the top
+    let lo = 20, hi = 900; for (let i = 0; i < 28; i++) { d = (lo + hi) / 2; place(d); const [x0, x1, y0, y1] = box(); if (x1 - x0 < 1.88 && y1 - y0 < 1.6) hi = d; else lo = d; } d = hi; place(d);
+    // move the point looked at so that the box sits in that space: across by its offset from the middle, and up or down to its own middle at -0.14
+    const [x0, x1, y0, y1] = box(), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2 + 0.14, hh = Math.tan(SKY.fov * Math.PI / 360) * d, hw = hh * a;
+    for (let q = 0; q < 3; q++) T[q] += cx * hw * SKY_RIGHT[q] + cy * hh * SKY_UP[q];
+  }
+  place(d); SKY.at = [...T]; SKY.eye = [fitCam.position.x, fitCam.position.y, fitCam.position.z]; return SKY;
+}
+const ESKY = 2.5, EK = { now: 1.3 };   // the emergency drone's size on the sky screen (decision 2: clearly the largest thing in the sky), and its size now
 Object.assign(s, ROOF, { still: false, minAspect: 1.9 });
 
 // the nurse on the hospital roof, clipping the box under the emergency drone
@@ -100,19 +124,24 @@ const PAD = [-57, 15, -9], CLEAR = 0.85;   // the box hangs 0.82 below the drone
 const eY = (h, k) => h + CLEAR * k;
 const parcelParts = E.body.children.filter((m) => m.position.y < -0.1);
 const crafts = FLEET.list.map((c) => { const api = c.kind === 'taxi' ? taxi(s.g, { colour: rec.colour, size: 2.5 }) : drone(s.g, { colour: rec.colour, size: 2.5 }); return { c, api, shadow: shadowOf() }; });
+// each craft gets its own copies of its materials, so that it can be drawn at half brightness without changing any other craft
+for (const k of crafts) { k.base = []; k.api.group.traverse((m) => { if (!m.isMesh || !m.material || Array.isArray(m.material)) return; m.material = m.material.clone(); if (m.material.color) k.base.push([m.material, m.material.color.clone(), m.material.opacity]); }); }
 const hotMats = (api) => { const list = []; api.group.traverse((m) => { if (m.material && m.material.isMeshBasicMaterial && !m.material.transparent && (m.material.color.r > 1 || m.material.color.g > 1 || m.material.color.b > 1)) list.push([m.material, m.material.color.clone()]); }); return list; };
 for (const k of crafts) k.hot = hotMats(k.api);
 const dim = (k, on) => { k.dimmed = on; };   // the colours are set in feelTick, which also brightens a craft under the sweep or the pointer
 const glowTo = (k, f) => { if (Math.abs((k.glow ?? 1) - f) < 0.02) return; k.glow = f; for (const [m, c] of k.hot) m.color.copy(c).multiplyScalar(f); };
+// the body of a craft at a share of its brightness (the lights are set by glowTo)
+const bodyTo = (k, f) => { if (Math.abs((k.body ?? 1) - f) < 0.02) return; k.body = f; for (const [m, c, op] of k.base) { if (k.hot.some((h) => h[0] === m)) continue; m.color.copy(c).multiplyScalar(f); if (m.transparent) m.opacity = op * (0.35 + 0.65 * f); } };
+// The director's answer of 6 December 2026: the craft that matter to the story (the crossers, the two neighbours beside the line, any craft the chosen path
+// will move, and any craft that is waiting or was sent down) are drawn fully bright with trails; every other craft at half brightness with no trail.
+const REACH_SHOWN = { none: 0, narrow: 4, wide: 15, whole: 0 };
+const matters = (k, c) => k.c.role !== 'other' || (k.c.minToLine ?? 99) < REACH_SHOWN[S.path] + 3 || (c && (c.held || c.clicked || (c.waitingNow && !c.down)));
 
 // ---- the sky screen's own marks: the dark wash, the rings, the north line, the emergency line, the path and its handles ------------------------
 const ov = group(s.g, 0, 0, 0); ov.visible = false;
 const flat = (geo, colour, op, y, o = {}) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: colour, transparent: op < 1, opacity: op, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = y; m.renderOrder = o.order ?? 3; ov.add(m); return m; };
 const brightC = (hex, k) => new THREE.Color(hex).multiplyScalar(k);
-flat(new THREE.PlaneGeometry(900, 900), '#14213d', 0.35, 0.25, { order: 1 }).position.set(-3, 0.25, -3);   // the dark blue wash over the ground
-const TOWER = [12, -18];
-for (let r = 30; r <= 150; r += 30) flat(new THREE.RingGeometry(r - 0.3, r + 0.3, 128), '#dce8ff', 0.4, 16.2).position.set(TOWER[0], 16.2, TOWER[1]);
-{ const m = flat(new THREE.PlaneGeometry(0.6, 150), '#dce8ff', 0.4, 16.2); m.position.set(TOWER[0], 16.2, TOWER[1] - 75); }   // the thin line to the north
+const TOWER = [12, -18];   // the director's answer of 6 December 2026: no dark wash, no rings and no north line, so that the town keeps its dusk colours
 // the emergency line: a white dashed line with a small red cross at its start and a small house at its end
 { const mat = new THREE.MeshBasicMaterial({ color: brightC('#ffffff', 1.6) }); for (let d = 1; d < MD.LEN - 1; d += 5) { const len = Math.min(3, MD.LEN - 1 - d), m = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.9), mat), p = MD.at((d + len / 2) / MD.LEN); m.rotation.set(-Math.PI / 2, 0, 0); m.rotateZ(-Math.atan2(MD.U[1], MD.U[0])); m.position.set(p[0], 16.8, p[1]); m.renderOrder = 5; ov.add(m); } }
 { const red = new THREE.MeshBasicMaterial({ color: brightC('#e5484d', 1.3) }), white = new THREE.MeshBasicMaterial({ color: '#ffffff' });
@@ -125,20 +154,20 @@ const HSIDE = { none: 4.5, narrow: 8.5, wide: 19.5, whole: 25 };   // the middle
 const HANDLE = (p) => HSIDE[p];
 const bandMat = new THREE.MeshBasicMaterial({ color: '#9fd8ee', transparent: true, opacity: 0.35, depthWrite: false }), edgeMat = new THREE.MeshBasicMaterial({ color: brightC('#c9f1ff', 1.5), transparent: true, opacity: 0.95, depthWrite: false });
 const band = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), bandMat); band.rotation.set(-Math.PI / 2, 0, 0); band.renderOrder = 4; ov.add(band);
-const plot = new THREE.Mesh(new THREE.PlaneGeometry(176, 140), bandMat); plot.rotation.x = -Math.PI / 2; plot.position.set(-3, 16.5, -3); plot.renderOrder = 4; ov.add(plot);
+const plot = { visible: false };   // the director's answer of 6 December 2026: "The whole sky" no longer covers the town in pale blue; a thin border round the picture shows it
 const edges = [1, -1].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), edgeMat); m.rotation.set(-Math.PI / 2, 0, 0); m.renderOrder = 4; ov.add(m); return m; });
 const YEL = new THREE.MeshBasicMaterial({ color: brightC('#ffdf3d', 1.25) }), INKM = new THREE.MeshBasicMaterial({ color: '#1f2a44' });
 const handles = [1, -1].map((sg) => { const g = group(ov, 0, 17.2, 0), rim = new THREE.Mesh(new THREE.CircleGeometry(5.3, 40), INKM); rim.rotation.x = -Math.PI / 2; rim.renderOrder = 7; g.add(rim);
   const top = new THREE.Mesh(new THREE.CircleGeometry(4.5, 40), YEL); top.rotation.x = -Math.PI / 2; top.position.y = 0.05; top.renderOrder = 8; g.add(top);
   for (const d of [-1.2, 0, 1.2]) { const grip = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 4.2), INKM); grip.rotation.set(-Math.PI / 2, 0, 0); grip.rotateZ(-Math.atan2(MD.U[1], MD.U[0])); grip.position.set(MD.U[0] * d, 0.1, MD.U[1] * d); grip.renderOrder = 9; g.add(grip); }
   return { g, sg }; });
-const haloE = group(ov, 0, 16.95, 0);
+const haloE = group(ov, 0, 16.95, 0); haloE.scale.setScalar(0.62);
 { const w = new THREE.Mesh(new THREE.CircleGeometry(7.6, 48), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.75, depthWrite: false })); w.rotation.x = -Math.PI / 2; w.renderOrder = 6; haloE.add(w);
   const r = new THREE.Mesh(new THREE.RingGeometry(7.6, 9.2, 48), new THREE.MeshBasicMaterial({ color: brightC('#e5484d', 1.3), depthWrite: false })); r.rotation.x = -Math.PI / 2; r.renderOrder = 6; haloE.add(r); }
 const turnFlat = (m) => { m.rotation.set(-Math.PI / 2, 0, 0); m.rotateZ(-Math.atan2(MD.U[1], MD.U[0])); };
 function drawPath(path) {
   const w = EDGE[path], mid = MD.at(0.5);
-  band.visible = path === 'narrow' || path === 'wide'; plot.visible = path === 'whole';
+  band.visible = path === 'narrow' || path === 'wide'; plot.visible = false; wholeEdge.hidden = path !== 'whole';
   const u = Math.max(0.001, FEEL.unroll), um = MD.at(u / 2); void mid;
   if (band.visible) { band.scale.set(MD.LEN * u, 2 * w, 1); turnFlat(band); band.position.set(um[0], 16.5, um[1]); }
   edges.forEach((m, i) => { m.visible = band.visible; if (!m.visible) return; const p = MD.at(u / 2, (i ? -1 : 1) * w); m.scale.set(MD.LEN * u, 0.8, 1); turnFlat(m); m.position.set(p[0], 16.6, p[1]); });
@@ -151,7 +180,7 @@ const ring7 = new THREE.Mesh(new THREE.RingGeometry(7.9, 9, 64), new THREE.MeshB
 const ringE = new THREE.Mesh(new THREE.RingGeometry(2.7, 3.4, 48), new THREE.MeshBasicMaterial({ color: brightC('#ffdf3d', 1.3), transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide })); ringE.rotation.x = -Math.PI / 2; ringE.position.set(PAD[0], PAD[1] + 0.15, PAD[2]); s.g.add(ringE);
 
 // ---- trails: a fading ribbon 12 units long behind each craft, in the fleet's colour --------------------------------------------------------
-const TRAIL_N = 20, TRAIL_LEN = 16, TRAIL_W = 1.9, trailCol = new THREE.Color(COL).multiplyScalar(1.6), zipCol = new THREE.Color('#fff1c4').multiplyScalar(2.2), tcol = new THREE.Color();
+const TRAIL_N = 20, TRAIL_LEN = 16, TRAIL_W = 1.0, trailCol = new THREE.Color(COL).multiplyScalar(1.6), zipCol = new THREE.Color('#fff1c4').multiplyScalar(2.2), tcol = new THREE.Color();
 for (const k of crafts) { const geo = new THREE.BufferGeometry(), pos = new Float32Array((TRAIL_N + 1) * 2 * 3), col = new Float32Array((TRAIL_N + 1) * 2 * 4), idx = [];
   for (let i = 0; i < TRAIL_N; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 4)); geo.setIndex(idx);
@@ -178,6 +207,7 @@ const CLOCK_SVG = '<svg viewBox="0 0 20 16" aria-hidden="true"><rect x="1" y="1"
 for (const k of crafts) { k.sign = plate(s, '', [0, 0, 0], 'ws'); k.sign.el.innerHTML = `${CLOCK_SVG}Waiting`; k.sign.hide = true; }
 const sign7 = plate(s, 'Taxi 7', [0, 0, 0], 't7'); sign7.hide = true;
 const widthSign = plate(s, MD.PATH_NAME.none, [0, 0, 0], 'width south'); widthSign.hide = true;
+const wholeEdge = document.createElement('div'); wholeEdge.id = 'wholeEdge'; wholeEdge.hidden = true; view.append(wholeEdge);   // the thin bright border of "The whole sky"
 const minsEl = document.createElement('div'); minsEl.id = 'mins'; minsEl.hidden = true; view.append(minsEl);
 const setMinutes = (n, now) => { if (minsEl.dataset.n === String(n)) return; const from = minsEl.dataset.n === undefined || now ? n : +minsEl.dataset.n; minsEl.dataset.n = n; minsEl.innerHTML = `<b>${from}</b>${n === 1 ? 'minute' : 'minutes'}`; rollTo(minsEl.querySelector('b'), from, n, (v) => String(v)); };
 
@@ -206,7 +236,8 @@ function spotOf(name) {
 
 // ---- moving everything: the idle sky before a flight, and the flight itself --------------------------------------------------------------------
 const SIZE = { now: 1 };   // the craft's share of their sky-screen size: 1 / 2.5 on the roof, 1 on the sky screen
-const setSize = (k) => { SIZE.now = k; for (const c of crafts) c.api.group.scale.setScalar(2.5 * k); };
+const SKY_K = 1.6;   // the director's answer of 6 December 2026: craft at 1.6 times their size on the sky screen, so that 24 fit without clumps
+const setSize = (k) => { SIZE.now = k; for (const c of crafts) c.api.group.scale.setScalar(1 + (SKY_K - 1) * (k - 0.4) / 0.6); };
 const HEADING_E = Math.atan2(MD.U[0], MD.U[1]);
 function placeIdle() { for (const k of crafts) { const p = k.c.pos(S.idleT); k.api.set(p[0], p[2], p[1], p[3]); k.api.setTilt(0.21, 0); } }
 // the roof: craft very near the camera are left out of the picture, so that none flies through it
@@ -242,7 +273,7 @@ s.tick = (t) => {
   if (S.step === 'roof' || S.step === 'path') { S.idleT += real * SPEED; if (!S.gliding) placeIdle(); }
   if (S.step === 'roof') { for (const k of crafts) k.api.group.visible = !nearCam(k); const p = 1 + 0.08 * Math.sin(t * 5); ringE.scale.set(p, p, p); }
   if (S.running && S.run) stepRun(real);
-  if (S.step !== 'roof') { const now = S.run && S.running ? S.run.t : S.idleT; for (const k of crafts) { k.trail.visible = !S.dive; updateTrail(k, now + (S.trailBase || 0)); } }
+  if (S.step !== 'roof') { const now = S.run && S.running ? S.run.t : S.idleT; for (const [i, k] of crafts.entries()) { const c = S.run && S.running ? S.run.craft[i] : null; k.trail.visible = !S.dive && matters(k, c) && !(c && c.down); updateTrail(k, now + (S.trailBase || 0)); } }
   Eshadow.scale.setScalar(EK.now / 3.25);
   if (man.waving) { man.inner.rotation.z = Math.sin(t * 9) * 0.06; }
   haloE.position.set(E.x, 16.95, E.z); haloE.visible = E.y > 17.3;   // the halo stays only while the emergency drone is above it
@@ -271,7 +302,7 @@ function onArrived() { diveIn(); }   // the minutes stop here: the medicine is a
 async function diveIn() { S.dive = true; S.diveLook = false; s.minAspect = 1.9;
   tw(1, (k) => { const e = ease(k); EK.now = ESKY + (1.3 - ESKY) * e; E.group.scale.setScalar(EK.now); setSize(1 - 0.6 * e); if (k > 0.55 && !S.diveLook) { S.diveLook = true; ov.visible = false; for (const n of NOFLY) n.group.visible = false; applyLook(s, lookStreet, { centre: [36, 27] }); } });
   await glide(CLOSE, 1); }
-async function riseBack() { s.minAspect = 0.1; SKY.fov = skyFov();
+async function riseBack() { s.minAspect = 0.1; skyFrame();
   tw(1, (k) => { const e = ease(k); EK.now = 1.3 + (ESKY - 1.3) * e; E.group.scale.setScalar(EK.now); setSize(0.4 + 0.6 * e); if (k > 0.45 && S.diveLook) { S.diveLook = false; ov.visible = true; for (const n of NOFLY) n.group.visible = true; applyLook(s, lookHigh, { centre: [-3, -3] }); } });
   await glide(SKY, 1); S.dive = false; }
 function onTouchdown() { WAITS.push('(touchdown)'); thud(true); landingFx(); busy(true); S.after = 0; for (const m of parcelParts) m.visible = false; man.box = B(man.inner, 0, 0.42, 0.55, 0.55, 0.85, 0.55, '#ffffff'); man.arms = ['up', 'fwd']; const box = man.box; buildMan(); man.inner.add(box); man.waving = 1; }
@@ -300,12 +331,12 @@ async function rise() {
   S.rising = true; busy(true); beep(660); pressFx(E.body, [E.x, E.y, E.z], 1.3); ringE.visible = false; FEEL.riseAt = fnow(); nurse.setArms(['down', 'up']);
   const me = { fog0: lookStreet.haze, fog1: lookHigh.haze }; s.still = true;
   tw(2.5, (k) => { const e = ease(k); setSize(0.4 + 0.6 * e); EK.now = 1.3 + (ESKY - 1.3) * e; E.group.scale.setScalar(EK.now); E.set(PAD[0], eY(PAD[1], EK.now), PAD[2], HEADING_E); if (s.scene.fog) s.scene.fog.density = me.fog0 + (me.fog1 - me.fog0) * e; if (k > 0.35) ov.visible = true; });
-  SKY.fov = skyFov(); s.minAspect = 0.1; await glide(SKY, 2.5); S.rising = false;
+  skyFrame(); s.minAspect = 0.1; await glide(SKY, 2.5); S.rising = false;
   applyLook(s, lookHigh, { centre: [-3, -3] }); Eshadow.visible = true; for (const k of crafts) { k.shadow.visible = true; k.api.group.visible = true; }
   try { renderer.compile(s.scene, cam); } catch (er) { /* the first dive may then pause while it is drawn for the first time */ }   // everything is made ready to draw now, not at the first landing
   stepPath(false);
 }
-function skyView() { SKY.fov = skyFov(); Object.assign(s, SKY, { still: true, minAspect: 0.1 }); applyLook(s, lookHigh, { centre: [-3, -3] }); ov.visible = true; ringE.visible = false; setSize(1); EK.now = ESKY; E.group.scale.setScalar(ESKY); Eshadow.visible = true; for (const k of crafts) { k.shadow.visible = true; k.api.group.visible = true; } }
+function skyView() { skyFrame(); Object.assign(s, SKY, { still: true, minAspect: 0.1 }); applyLook(s, lookHigh, { centre: [-3, -3] }); ov.visible = true; ringE.visible = false; setSize(1); EK.now = ESKY; E.group.scale.setScalar(ESKY); Eshadow.visible = true; for (const k of crafts) { k.shadow.visible = true; k.api.group.visible = true; } }
 
 // the four marks in the band of the page, and the fact Florence says when the width changes
 function marks() { const box = document.createElement('div'); box.className = 'marks'; for (const p of MD.PATHS) { const b = btn(MD.PATH_NAME[p], `sun${p === S.path ? ' on' : ''}`, () => choose(p, true)); b.dataset.path = p; b.setAttribute('aria-pressed', p === S.path); box.append(b); } return box; }
@@ -486,30 +517,46 @@ const skyLights = (() => { const n = 90, pos = new Float32Array(n * 3), col = ne
   const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 4.5, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending })); pts.frustumCulled = false; s.g.add(pts);
   return { pts, meta, centre: [-160, -95] }; })();
 
+// The director's answer of 6 December 2026: on the sky screen the street lamps are small warm points (their glow and their pools of light at a quarter),
+// and the Sky Tower's turning beam is off. On the roof and on the green they are as the town draws them.
+const LAMPS = { heads: [], pools: [], beam: [], lights: [] };
+town.group.traverse((m) => { const ms = m.material ? [].concat(m.material) : [];
+  for (const mt of ms) { if (mt.emissive && mt.defines && 'WINDIRECT' in mt.defines && !LAMPS.heads.some((h) => h[0] === mt)) LAMPS.heads.push([mt, mt.emissive.clone()]);
+    if (mt.userData && mt.userData.pools && mt.userData.pools.uPoolCol && !LAMPS.pools.some((h) => h[0] === mt)) LAMPS.pools.push([mt, mt.userData.pools.uPoolCol.value.clone()]);
+    if (m.geometry && m.geometry.type === 'ConeGeometry' && mt.blending === THREE.AdditiveBlending) LAMPS.beam.push(m); }
+  if (m.isPointLight && m.color.getHexString() === 'ffcf9a') LAMPS.lights.push(m); });
+let quiet = null;
+function quietTown(on) { for (const b of LAMPS.beam) if (on) b.visible = false; else if (quiet) b.visible = true; if (quiet === on) return; quiet = on; const k = on ? 0.25 : 1;
+  for (const l of LAMPS.lights) { if (on) { l.userData.full = l.intensity; l.intensity *= k; } else if (l.userData.full !== undefined) l.intensity = l.userData.full; }
+  for (const [m, c] of LAMPS.heads) m.emissive.copy(c).multiplyScalar(k); for (const [m, c] of LAMPS.pools) m.userData.pools.uPoolCol.value.copy(c).multiplyScalar(k); }
 function feelTick() {
   const t = fnow();
   if (!FEEL.shown) { FEEL.shown = true; requestAnimationFrame(() => { fadeEl.style.transition = `opacity ${0.4 / SPEED}s ease`; fadeEl.style.opacity = '0'; setTimeout(() => fadeEl.remove(), 400 / SPEED + 300); }); }
   for (const f of [...FEEL.fx]) { const k = Math.min(1, (t - f.t0) / f.dur); f.fn(k); if (k >= 1) { FEEL.fx.splice(FEEL.fx.indexOf(f), 1); f.res(); } }
   // B1.2 and B1.3: the camera drifts by half a degree over 9 seconds and back (not while a handle is held), and leans 6 per cent towards an important place
-  if (!S.rising && !S.dive) { if (S.step !== 'roof') { SKY.fov = skyFov(); s.fov = SKY.fov; } const base = S.step === 'roof' ? ROOF : SKY, dragging = !!(drag.on || drag.carrying); if (!dragging) FEEL.drift = Math.sin(t * Math.PI * 2 / 18);
+  if (!S.rising && !S.dive) { if (S.step !== 'roof') { skyFrame(); s.fov = SKY.fov; } const base = S.step === 'roof' ? ROOF : SKY, dragging = !!(drag.on || drag.carrying); if (!dragging) FEEL.drift = Math.sin(t * Math.PI * 2 / 18);
     const eye = [...base.eye], at = [...base.at], dist = Math.hypot(at[0] - eye[0], at[1] - eye[1], at[2] - eye[2]), off = dist * Math.tan(0.5 * Math.PI / 180) * FEEL.drift, top = base === SKY;
-    // from straight above the camera slides instead of turning, so that north stays up
+    // on the sky screen the camera slides instead of turning, so that the path keeps its place
     if (top) { eye[0] += off; at[0] += off; } else { at[0] += off; at[2] -= off * 0.4; }
     if (FEEL.lean && !dragging) { const q = t - FEEL.lean.t0, k = q < 0.4 ? ease(q / 0.4) : q < 1.2 ? 1 - ease((q - 0.4) / 0.8) : 0; if (q >= 1.2) FEEL.lean = null; const p = FEEL.lean ? FEEL.lean.p : eye; if (top) { const dx = (p[0] - eye[0]) * 0.06 * k, dz = (p[2] - eye[2]) * 0.06 * k; eye[0] += dx; at[0] += dx; eye[2] += dz; at[2] += dz; eye[1] += (p[1] - eye[1]) * 0.06 * k; } else for (let i = 0; i < 3; i++) { eye[i] += (p[i] - eye[i]) * 0.06 * k; at[i] += (p[i] - at[i]) * 0.06 * k; } }
     s.eye = eye; s.at = at; }
   // B2.1 and B2.2: swelling after a press, and lifting under the pointer
   const onSky = ov.visible && S.step !== 'roof', running = S.step === 'run' && S.running;
   E.body.scale.setScalar(swellOf(E.body)); if (S.step === 'roof' && !S.rising) { const want = hover && hover.mesh && hover.mesh.parent && Math.hypot(hover.mesh.position.x - PAD[0], hover.mesh.position.z - PAD[2]) < 1 ? 0.3 / 1.3 : 0; E.body.position.y = want; ringE.material.opacity = want ? 1 : 0.95; ringE.material.color.copy(brightC('#ffdf3d', want ? 1.7 : 1.3)); }
-  const th = -t * Math.PI * 2 / 4; sweep.rotation.y = th; sweep.visible = onSky; const ang = -th;
+  sweep.visible = false;   // the director's answer of 6 December 2026: no sweeping wedges on the sky screen
   for (const [i, k] of crafts.entries()) { k.api.body.scale.setScalar(swellOf(k.api.body)); const hov = running && hover && k.hit === hover;
     if (hov) k.api.group.position.y += 0.3;
-    let g = 1; if (onSky) { let rel = (ang - Math.atan2(k.api.z - TOWER[1], k.api.x - TOWER[0])) % (Math.PI * 2); if (rel < 0) rel += Math.PI * 2; if (rel < 0.7) g += 0.9 * (1 - rel / 0.7); }
-    glowTo(k, (k.dimmed ? 0.3 : 1) * g * (hov ? 1.4 : 1)); void i; }
+    const c = S.run && (S.step === 'run' || S.step === 'result') ? S.run.craft[i] : null, important = !onSky || matters(k, c);
+    // "The whole sky": a craft that has come down settles with its lights at a slow pulse, so that the town falls still
+    const settled = k.dimmed, pulse = 0.22 + 0.16 * (0.5 + 0.5 * Math.sin(t * 1.6 + i * 0.7));
+    glowTo(k, (settled ? pulse : important ? 1 : 0.5) * (hov ? 1.4 : 1)); bodyTo(k, settled ? 0.7 : important ? 1 : 0.5); }
   for (const h of handles) { const hov = S.step === 'path' && (drag.on === h || (hover === null && false)); h.g.scale.setScalar(swellOf(h.g) * (drag.on === h ? 1.12 : 1)); h.g.rotation.z = h.lean || 0; h.shadow.visible = drag.on === h && drag.moved; void hov;
     const show = S.step === 'path' && ((drag.on === h && drag.moved) || drag.carrying); h.places.forEach((m, j) => { const p = MD.at(0.5, h.sg * HANDLE(MD.PATHS[j])); m.position.set(p[0], 17.0, p[1]); m.material.opacity = show ? 0.45 + 0.25 * Math.sin(t * 6 + j) : 0; m.visible = show; }); }
   // Make Way! (3) and (4)
-  blueGlow.visible = onSky && !S.dive && E.y > 17.3 && (S.step === 'run' || S.step === 'path'); greenLamp.intensity += ((S.dive ? 70 : 0) - greenLamp.intensity) * 0.25; blueBeam.visible = blueGlow.visible && S.step === 'run'; if (blueBeam.visible) { blueBeam.position.set(E.x, groundAt(E.x, E.z) + 0.6, E.z); blueBeam.rotation.y = -t * Math.PI * 2 * 0.7; }
+  blueGlow.visible = onSky && !S.dive && E.y > 17.3 && (S.step === 'run' || S.step === 'path'); greenLamp.intensity += ((S.dive ? 70 : 0) - greenLamp.intensity) * 0.25; blueBeam.visible = false; if (blueBeam.visible) { blueBeam.position.set(E.x, groundAt(E.x, E.z) + 0.6, E.z); blueBeam.rotation.y = -t * Math.PI * 2 * 0.7; }
   if (blueGlow.visible) { blueGlow.position.set(E.x, groundAt(E.x, E.z) + 0.5, E.z); blueGlow.material.opacity = 0.18 + 0.16 * (0.5 + 0.5 * Math.sin(t * 6.5)); const sc = 1 + 0.08 * Math.sin(t * 6.5); blueGlow.scale.set(sc, sc, 1); }
+  quietTown(onSky && !S.dive);
+  const pathNow = (S.step === 'result' || S.step === 'end') && S.tries[S.shown] ? S.tries[S.shown].path : S.path; wholeEdge.hidden = !(onSky && !S.dive && !S.rising && pathNow === 'whole');
   const L = skyLights; L.pts.visible = S.step === 'roof' || S.rising; if (L.pts.visible) { const pos = L.pts.geometry.attributes.position; L.meta.forEach((m, i) => { const a = m.a + m.w * t; pos.setXYZ(i, L.centre[0] + Math.cos(a) * m.r, m.h + Math.sin(t * 0.7 + m.tw) * 1.5, L.centre[1] + Math.sin(a) * m.r); }); pos.needsUpdate = true; L.pts.material.opacity = S.rising ? Math.max(0, 1 - (t - (FEEL.riseAt ?? t)) / 1.2) : 1; }
 }
 
