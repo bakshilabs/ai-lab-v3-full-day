@@ -37,3 +37,4 @@ html, body { background: #8fc8f0; }
 @media (max-width: 900px), (max-height: 640px) { .timeboard { font-size: 15px; top: 72px; } }
 /* independent review: Florence's bubble is about 60 per cent of the band wide */
 .band .say { flex: 0 1 60vw; max-width: none; } .band .tray { flex: 1 1 180px; }
+#say:empty { visibility: hidden; }   /* played review (6 December 2026): Florence's box is never shown empty, for example while the page loads */

@@ -75,7 +75,10 @@ const HIGH_VIEW = { eye: [-9, 88, 76], at: [-9, 0, -17], fov: 40 }, BRIEF_VIEW =
 // the towers that cannot be flown through: the Sky Tower (its shaft, and its control room from 29.6 up) and the three Glass Towers with their trims
 const TOWERS = [{ id: 'sky', sky: true, x: ST.x, z: ST.z, top: 36 },
   ...[[-12.6, -17.3, 4.6, 4.4, 22], [-5, -25.4, 4, 3.2, 28], [-6.5, -17, 4.4, 3.8, 25]].map(([x, z, w, d, h], i) => ({ id: `glass${i}`, x1: x - w / 2 - 0.2, x2: x + w / 2 + 0.2, z1: z - d / 2 - 0.2, z2: z + d / 2 + 0.2, top: h + 1.7 }))];
-const towerBox = (T, y) => { if (!T.sky) return T; const h = y > 28.5 ? 4.9 : 2.25; return { x1: T.x - h, x2: T.x + h, z1: T.z - h, z2: T.z + h }; };
+// the three wind turbines of North Fields (district.js): a mast 1.1 wide, and from height 9.8 up to 22 the turning blades, 12 across, just south of the mast.
+// The drone is pushed round them like a tower, but they are not counted as close calls and the camera does not avoid them (REVIEW-played.md fault 12).
+const TURBINES = PLACES.northFields.turbines.map(([c, r], i) => { const w = town.toWorld ? town.toWorld(c, r) : null; return w && { id: `turbine${i}`, turb: true, x: w.x, z: w.z, top: 22.3 }; }).filter(Boolean);
+const towerBox = (T, y) => { if (T.turb) return y > 9.8 ? { x1: T.x - 6.2, x2: T.x + 6.2, z1: T.z - 0.8, z2: T.z + 2.2 } : { x1: T.x - 0.8, x2: T.x + 0.8, z1: T.z - 0.8, z2: T.z + 0.8 }; if (!T.sky) return T; const h = y > 28.5 ? 4.9 : 2.25; return { x1: T.x - h, x2: T.x + h, z1: T.z - h, z2: T.z + h }; };
 // the roofs that the drone keeps 2 units above: every home of the town, the hospital, the Depot, Market Row, the school and the fire station
 const HILL = new Set(HILL_HOMES.map(([c, r]) => `${c},${r}`)), ROOF = new Map();
 for (const h of town.homes) ROOF.set(`${h.c},${h.r}`, h.y + (HILL.has(`${h.c},${h.r}`) ? 4 : 5));
@@ -115,7 +118,7 @@ const SUN = new THREE.Color('#ffdf3d').multiplyScalar(1.3);
 const beam = new THREE.Group(); s.g.add(beam); beam.visible = false;
 const beamCol = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 1, 24, 1, true), new THREE.MeshBasicMaterial({ color: SUN, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide, fog: false })); beam.add(beamCol);
 const beamRing = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.32, 10, 48), new THREE.MeshBasicMaterial({ color: SUN, fog: false })); beamRing.rotation.x = -Math.PI / 2; beamRing.position.y = 0.45; beam.add(beamRing);
-function showBeam(at) { beam.visible = !!at; if (!at) return; beam.position.set(at[0], at[1], at[2]); const h = 40 - at[1]; beamCol.scale.set(1, h, 1); beamCol.position.y = h / 2; }
+function showBeam(at, faint = false) { beam.visible = !!at; if (!at) return; beamCol.material.opacity = faint ? 0.16 : 0.6; beam.position.set(at[0], at[1], at[2]); const h = 40 - at[1]; beamCol.scale.set(1, h, 1); beamCol.position.y = h / 2; }
 
 // ---- the level's clock ---------------------------------------------------------------------------------------------------------------------
 const STEP = 1 / 60; let simT = 0, acc = 0, lastNow = null; const stws = [];
@@ -123,6 +126,8 @@ const sTw = (sec, fn) => new Promise((res) => stws.push({ t0: simT, d: Math.max(
 const sWait = (sec) => sTw(sec, () => {});
 function runTws() { for (const t of [...stws]) { const k = Math.min(1, (simT - t.t0) / t.d); t.fn(k); if (k >= 1) { stws.splice(stws.indexOf(t), 1); t.res(); } } }
 const timers = []; const after = (sec, fn) => timers.push({ at: simT + sec, fn });
+// whether a press is held anywhere on the page: the button after a landing waits until it is let go (REVIEW-played.md fault 11)
+let pressHeld = false; addEventListener('pointerdown', () => { pressHeld = true; }, true); for (const ev of ['pointerup', 'pointercancel', 'blur']) addEventListener(ev, () => { pressHeld = false; }, true);
 let flow = 0;   // goes up by one whenever a new step starts, so that an older step's waits stop quietly
 
 // ---- the camera: fixed views, and the view behind the drone ----------------------------------------------------------------------------
@@ -236,8 +241,10 @@ const newFlight = (kind) => ({ kind, path: [], close: [], low: [], lowAt: {}, la
 function placeMe() { me.set(F.x, F.y, F.z, F.h); }
 placeMe();
 const dz = (v, z) => (Math.abs(v) <= z ? 0 : Math.sign(v) * (Math.abs(v) - z) / (1 - z));
-const showBase = () => { says(F.base); F.tellUntil = 0; };
-function tell(text, sec) { says([text]); F.tellUntil = simT + sec; }
+// Florence's box is never empty (REVIEW-played.md fault 9): the same words are not written again, so they never fade out and back in
+const sayOnce = (ps) => { if ($('say').textContent !== ps.join('')) says(ps); };
+const showBase = () => { if (F.base && F.base.length) sayOnce(F.base); F.tellUntil = 0; };
+function tell(text, sec) { if (text) sayOnce([text]); F.tellUntil = simT + sec; }
 
 // a close call (B3.1): time slows to four tenths for 0.8 seconds, the camera leans towards the other thing, the white ring opens and both craft wobble
 function closeCall(id, at, other, toward) { const fl = F.flight; if (!fl || fl.close.some((c) => c.id === id)) return; fl.close.push({ id, at: at.map((v) => +v.toFixed(1)) }); me.wobble(); if (other) other.wobble(); closeRing([F.x, F.y, F.z]); whoosh();
@@ -286,18 +293,18 @@ function flyStep(dt) {
 // within 3 units of a tower wall and lower than 2 above its top: pushed gently round it, and turned along the wall. Never a crash, never a stop
 function towersPush(dt) {
   let nx = 0, nz = 0, any = false;
-  for (const T of TOWERS) { if (F.y >= T.top + 2) continue; const b = towerBox(T, F.y);
+  for (const T of [...TOWERS, ...TURBINES]) { if (F.y >= T.top + 2) continue; const b = towerBox(T, F.y);
     let qx = clamp(F.x, b.x1, b.x2), qz = clamp(F.z, b.z1, b.z2), ux = F.x - qx, uz = F.z - qz, d = Math.hypot(ux, uz);
     if (d >= 3) continue;
     if (d < 1e-4) { const o = [[F.x - b.x1, -1, 0], [b.x2 - F.x, 1, 0], [F.z - b.z1, 0, -1], [b.z2 - F.z, 0, 1]].sort((p, q) => p[0] - q[0])[0]; ux = o[1]; uz = o[2];
       if (ux) { F.x = (ux < 0 ? b.x1 : b.x2) + ux * 1.2; } else { F.z = (uz < 0 ? b.z1 : b.z2) + uz * 1.2; } d = 1.2; }
     else { ux /= d; uz /= d; const k = (3 - d) * Math.min(1, dt * 6); F.x += ux * k; F.z += uz * k;
       qx = clamp(F.x, b.x1, b.x2); qz = clamp(F.z, b.z1, b.z2); const d2 = Math.hypot(F.x - qx, F.z - qz); if (d2 < 1.2) { F.x = qx + ux * 1.2; F.z = qz + uz * 1.2; } }
-    nx += ux * (3 - d); nz += uz * (3 - d); any = true; closeCall(T.id, [F.x, F.y, F.z], null, [(b.x1 + b.x2) / 2, F.y, (b.z1 + b.z2) / 2]); }
+    nx += ux * (3 - d); nz += uz * (3 - d); any = true; if (!T.turb) closeCall(T.id, [F.x, F.y, F.z], null, [(b.x1 + b.x2) / 2, F.y, (b.z1 + b.z2) / 2]); }
   if (!any) return; const n = Math.hypot(nx, nz) || 1; nx /= n; nz /= n; const fx = Math.sin(F.h), fz = Math.cos(F.h);
   if (fx * nx + fz * nz < 0.2) { let tx = -nz, tz = nx; if (tx * fx + tz * fz < 0) { tx = -tx; tz = -tz; } F.h = wrap(F.h + wrap(Math.atan2(tx, tz) - F.h) * Math.min(1, dt * 4)); }
 }
-function trackPath() { const p = F.flight.path, l = p[p.length - 1]; if (!l || Math.hypot(F.x - l[0], F.y - l[1], F.z - l[2]) > 1) p.push([+F.x.toFixed(2), +F.y.toFixed(2), +F.z.toFixed(2)]); }
+function trackPath() { if (F.reland) return; const p = F.flight.path, l = p[p.length - 1]; if (!l || Math.hypot(F.x - l[0], F.y - l[1], F.z - l[2]) > 1) p.push([+F.x.toFixed(2), +F.y.toFixed(2), +F.z.toFixed(2)]); }
 function watch(dt) {
   if (!F.seen.has('sky') && Math.hypot(F.x - ST.x, F.z - ST.z) < 20) { F.seen.add('sky'); decide('passing the Sky Tower'); }
   if (!F.seen.has('glass') && Math.hypot(F.x + 9, F.z + 21) < 18) { F.seen.add('glass'); decide('over or round the Glass Towers'); }
@@ -312,7 +319,9 @@ function watch(dt) {
   if (!ev.em && (back ? F.dist >= 63 : F.x < -24)) { ev.em = 1; emergency(); }
   if (F.wind && !ev.herons && F.x < 0) { ev.herons = 1; heronFlock(); }
   const dT = Math.hypot(F.x - F.target[0], F.z - F.target[2]);
-  if (dT < 30 && !F.seen.has('near')) { F.seen.add('near'); F.base = [W.nearly]; if (!F.tellUntil) showBase(); }
+  // "Nearly there" only while the drone is near and heading towards the goal (REVIEW-played.md fault 12); otherwise the flight's own words
+  const toGoal = dT > 1e-6 ? ((F.target[0] - F.x) * Math.sin(F.h) + (F.target[2] - F.z) * Math.cos(F.h)) / dT : 1, nearNow = dT < 30 && (F.nearOn ? toGoal > 0.1 : toGoal > 0.5);
+  if (nearNow !== !!F.nearOn) { F.nearOn = nearNow; if (nearNow) F.seen.add('near'); F.base = nearNow ? [W.nearly] : (F.flyBase || F.base); if (!F.tellUntil) showBase(); }
   if (dT < 6) approach();
 }
 
@@ -370,7 +379,7 @@ const FIVE = [[[39, -9], [-57, -9], 20, 6, 0], [[36, -45], [-60, 27], 22, 7, 2],
 function segBoxDist(a, b, B2) { let m = 1e9; for (let k = 0; k <= 100; k++) { const t = k / 100, x = a[0] + (b[0] - a[0]) * t, z = a[2] + (b[2] - a[2]) * t; m = Math.min(m, Math.hypot(x - clamp(x, B2.x1, B2.x2), z - clamp(z, B2.z1, B2.z2))); } return m; }
 function bendRound(pts, h) {
   for (let pass = 0; pass < 4; pass++) { let changed = false;
-    for (let k = 1; k < pts.length && !changed; k++) for (const T of TOWERS) { if (h >= T.top + 2) continue; const b = towerBox(T, h); if (segBoxDist(pts[k - 1], pts[k], b) >= 4) continue;
+    for (let k = 1; k < pts.length && !changed; k++) for (const T of [...TOWERS, ...TURBINES]) { if (h >= T.top + 2) continue; const b = towerBox(T, h); if (segBoxDist(pts[k - 1], pts[k], b) >= 4) continue;
       const a = pts[k - 1], c = pts[k], cx = (b.x1 + b.x2) / 2, cz = (b.z1 + b.z2) / 2, dx = c[0] - a[0], dzz = c[2] - a[2], l = Math.hypot(dx, dzz), t = clamp(((cx - a[0]) * dx + (cz - a[2]) * dzz) / (l * l), 0, 1);
       const qx = a[0] + dx * t, qz = a[2] + dzz * t; let nx = qx - cx, nz = qz - cz; const nl = Math.hypot(nx, nz); if (nl < 1e-3) { nx = -dzz / l; nz = dx / l; } else { nx /= nl; nz /= nl; }
       const half = Math.max(b.x2 - b.x1, b.z2 - b.z1) / 2 * Math.SQRT2; pts.splice(k, 0, [cx + nx * (half + 8), h, cz + nz * (half + 8)]); changed = true; break; }
@@ -391,11 +400,12 @@ async function takeOff(kind) {
   try { if (typeof SKS.ambience === 'function') SKS.ambience(10); } catch (e) { /* no sound is fine */ }
   const id = ++flow, back = kind === 'back', from = back ? SITE1 : LAUNCH; sky.step = kind === 'back' ? 'fly2' : kind === 'again' ? 'again' : 'fly1';
   clearOthers(); clearLines(); hudOff(); parkEmergency();
-  Object.assign(F, { waved: new Set(), lastY: 0, kind, phase: 'rise', target: back ? LAUNCH : SITE1, wind: kind === 'again', dist: 0, ev: {}, seen: new Set(), lowT: {}, warnAt: -99, warnIn: null, returning: false, down: false, landTo: null, vy: 0, flight: newFlight(kind), base: [], tellUntil: 0, helpUntil: 0, warnUntil: 0, sp: 7, rate: 0 });
+  Object.assign(F, { waved: new Set(), lastY: 0, kind, phase: 'rise', target: back ? LAUNCH : SITE1, wind: kind === 'again', dist: 0, ev: {}, seen: new Set(), lowT: {}, warnAt: -99, warnIn: null, returning: false, down: false, landTo: null, vy: 0, flight: newFlight(kind), reland: null, base: [], tellUntil: 0, helpUntil: 0, warnUntil: 0, sp: 7, rate: 0 });
   F.restOff = back ? 0.17 : 0.97; parcel.visible = !back; parcel.position.y = 0; if (!back) glasses.visible = false;
   F.x = from[0]; F.z = from[2]; F.y = from[1] + (back ? 0.1 + padH(SITE1) : 0) + F.restOff; F.h = back ? Math.PI / 2 : -Math.PI / 2; camH = F.h; placeMe();
   showBeam(F.target); setHaze(LOOK.haze); evt('takeoff');
-  ui({ step: back ? W.fly2Step : W.fly1Step, say: [], tray: [] }); live(false);
+  F.flyBase = back ? [W.fly2] : kind === 'again' ? [W.wind, W.fly1] : [W.fly1]; F.base = F.flyBase; F.nearOn = false;
+  ui({ step: back ? W.fly2Step : W.fly1Step, say: F.base, tray: [] }); live(false);
   if (back) fivePilots(simT);
   if (!F.hum) { F.hum = hum('drone'); if (F.hum) F.hum.near(0.9); } ambience(true); ROT.rate = 1;
   if (kind === 'again') { wind(true); }
@@ -403,17 +413,21 @@ async function takeOff(kind) {
   const y0 = F.y, y1 = from[1] + 7;
   camGo(followView, 2, 'follow'); await sTw(2, (k) => { F.y = y0 + (y1 - y0) * ease(k); F.flight && trackPath(); me.set(F.x, F.y, F.z, F.h); me.setTilt(0, 0); });
   if (id !== flow) return;
-  F.base = back ? [W.fly2] : kind === 'again' ? [W.wind, W.fly1] : [W.fly1]; showBase();
   F.phase = 'fly'; F.helpUntil = simT + 6; live(true); evt('fly');
 }
 const padH = (site) => (site === SITE1 && PADS.includes(1) ? 0.3 : 0);
 async function approach() {
-  const id = flow, [tx, ty, tz] = F.target, a = [F.x, F.y, F.z], y1 = clamp(F.y, ty + 6, ty + 8);   // between 6 and 8 above the pad, so the drone is in the picture (QUESTIONS.md 21) F.phase = 'approach'; live(false); F.held = false;
+  const id = flow, [tx, ty, tz] = F.target, a = [F.x, F.y, F.z], y1 = clamp(F.y, ty + 6, ty + 8);   // between 6 and 8 above the pad, so the drone is in the picture (QUESTIONS.md 21)
+  if (F.phase !== 'fly') return; F.phase = 'approach'; live(false); F.held = false;   // once only: this line had slipped into the comment above
   if (F.auto) { F.auto = null; if (F.autoDone) F.autoDone(); F.autoDone = null; }
-  evt('approach'); hudOff(); show(hud('alt'), true); setStep(W.landStep); F.base = [W.land]; showBase();
-  const land = { eye: [tx, ty + 4, tz + 16], at: [tx, ty + 4, tz], fov: 45 };
-  camGo(land, 1); await sTw(1, (k) => { const e = ease(k); F.x = a[0] + (tx - a[0]) * e; F.y = a[1] + (y1 - a[1]) * e; F.z = a[2] + (tz - a[2]) * e; me.set(F.x, F.y, F.z, F.h); me.setTilt(TILT * (1 - k), 0); trackPath(); });
-  if (id !== flow) return;
+  evt('approach'); hudOff(); show(hud('alt'), true); setStep(W.landStep); F.base = [W.land]; showBase(); showBeam(F.target, true);
+  camGo(landView(), 1); await sTw(1, (k) => { const e = ease(k); F.x = a[0] + (tx - a[0]) * e; F.y = a[1] + (y1 - a[1]) * e; F.z = a[2] + (tz - a[2]) * e; me.set(F.x, F.y, F.z, F.h); me.setTilt(TILT * (1 - k), 0); trackPath(); });
+  if (id !== flow) return; holdToLand();
+}
+// The landing view looks at a point half-way between the pad and the hovering drone, from further and higher, so that the drone stands in the
+// lower half of the picture, clear of the step title, and the beam is faint while the child comes down (REVIEW-played.md fault 10).
+const landView = () => { const [tx, ty, tz] = F.target; return { eye: [tx, ty + 6.5, tz + 21], at: [tx, ty + 3.6, tz], fov: 48 }; };
+function holdToLand() {
   const b = btn(W.comeDown, 'sun big hold', null); b.onclick = null;
   const on = (e) => { e.preventDefault(); F.down = true; if (e.pointerId !== undefined) try { b.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } };
   const off = () => { F.down = false; };
@@ -434,7 +448,9 @@ async function touch(v) {
   sTw(1.5, (k) => { ROT.rate = 1 - ease(k); });   // the rotors slow to a stop
   if (!gentle) { me.bounce(); if (parcel.visible) sTw(0.6, (k) => { parcel.position.y = Math.abs(Math.sin(k * Math.PI * 2)) * 0.35 * (1 - k); }); }
   if (F.touchRes) { F.touchRes(); F.touchRes = null; }
-  flights.push(fl); shown = flights.length - 1; showBeam(null);
+  showBeam(null);
+  if (F.reland) { const which = F.reland; F.reland = null; await sWait(1.2); if (id !== flow) return; report(which); return; }
+  flights.push(fl); shown = flights.length - 1;
   if (fl.kind !== 'back') { await sWait(0.5); if (id !== flow) return; parcel.visible = false; granny.setArms(['fwd', 'fwd']); await sWait(0.6); if (id !== flow) return; glasses.visible = true; granny.wave(1.4); chime(); await sWait(0.9); }
   else { crewMan.setArms(['up', 'up']); await sWait(1); }
   if (id !== flow) return; report(fl.kind === 'back' ? 'second' : fl.kind === 'again' ? 'again' : 'first');
@@ -471,10 +487,28 @@ function report(which) {
   clearLines(); drawFlight(fl); if (which === 'second') drawOthers(fl);
   toHigh(2); writeLicence(); evt('report');
   const card = reportCard(fl), rc = hud('repCard'); rc.replaceChildren(card); show(rc, true);
-  if (which === 'first') ui({ step: W.report1Step, say: W.report1, tray: [btn(W.flyBack, 'sun', () => { beep(620); takeOff('back'); })] });
-  else if (which === 'second') ui({ step: W.report2Step, say: W.report2, tray: [btn(W.showThirty, 'sun', () => { beep(620); thirty(); })] });
-  else ui({ step: W.report, say: [W.report1[0]], tray: [btn(W.back, 'sun', () => { C.moveOn++; beep(520); endStep(); })] });
-  live(true);
+  const make = () => { const again = fl.landing === 'bumpy' ? [btn(W.landStep, '', () => { beep(620); landAgain(which); })] : [];
+    if (which === 'first') return [...again, btn(W.flyBack, 'sun', () => { beep(620); takeOff('back'); })];
+    if (which === 'second') return [...again, btn(W.showThirty, 'sun', () => { beep(620); thirty(); })];
+    return [...again, btn(W.back, 'sun', () => { C.moveOn++; beep(520); endStep(); })]; };
+  if (which === 'first') ui({ step: W.report1Step, say: W.report1, tray: [] });
+  else if (which === 'second') ui({ step: W.report2Step, say: W.report2, tray: [] });
+  else ui({ step: W.report, say: [W.report1[0]], tray: [] });
+  trayLater(make, flow); live(true);
+}
+// the buttons after a landing come about a second later, and only once no press is held, so that a child still holding or tapping "Come down"
+// cannot press the next button by accident (REVIEW-played.md fault 11)
+function trayLater(make, id) { const wait = () => { if (id !== flow) return; if (pressHeld) { after(0.1, wait); return; } setTray(make()); evt('trayShown'); }; after(1.2, wait); }
+// Try the landing again (REVIEW-played.md fault 12): after a bumpy landing the drone rises from the pad back to where the landing began and the
+// child holds "Come down" again; the new landing replaces the old one in the same flight's report. The words are the landing's own (QUESTIONS.md 41).
+async function landAgain(which) {
+  const id = ++flow, fl = flights[shown], [tx, ty, tz] = F.target; sky.step = 'land'; clearLines(); clearOthers(); hudOff(); setHaze(LOOK.haze);
+  F.flight = fl; F.reland = which; F.phase = 'approach'; F.down = false; F.vy = 0; F.landTo = null; live(false);
+  showBeam(F.target, true); show(hud('alt'), true); ROT.rate = 1; if (!F.hum) { F.hum = hum('drone'); if (F.hum) F.hum.near(0.9); }
+  F.base = [W.land]; ui({ step: W.landStep, say: F.base, tray: [] }); evt('landAgain');
+  const y0 = F.y, y1 = ty + 7; camGo(landView(), 1.5);
+  await sTw(1.5, (k) => { F.y = y0 + (y1 - y0) * ease(k); me.set(F.x, F.y, F.z, F.h); });
+  if (id !== flow) return; holdToLand();
 }
 
 // ---- thirty drones, thirty pilots -----------------------------------------------------------------------------------------------------------
@@ -520,7 +554,7 @@ function thirtyFrame(dt) {
   if (TH.roll) { const k = clamp((simT - TH.roll.t0) / 0.3, 0, 1), v = Math.round(TH.roll.from + (TH.roll.to - TH.roll.from) * ease(k)); el.textContent = W.count(v);
     if (k >= 1) { TH.shownN = TH.roll.to; TH.roll = null; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); } } }
 async function thirty() {
-  const id = ++flow; sky.step = 'thirty'; clearLines(); clearOthers(); hudOff(); setTray([]); says([W.report2[0]]); live(false); camSet(HIGH_VIEW); setHaze(HIGH.haze);
+  const id = ++flow; sky.step = 'thirty'; clearLines(); clearOthers(); hudOff(); setTray([]); setStep(W.briefStep); says([W.report2[0]]); live(false); camSet(HIGH_VIEW); setHaze(HIGH.haze);
   for (const d of TH.list) d.c.dispose(); TH.list = []; TH.k = 0; TH.n = 0; TH.shownN = 0; TH.roll = null; TH.endAt = null; TH.near.clear(); clearTrails();
   TL.forEach(([i, j, f], di) => { const a = TP[i], b = TP[j], c = drone(s.g, { colour: GREY, size: 2.5, parcel: false }), d = { a, b, f, L: Math.hypot(b[0] - a[0], b[1] - a[1]), c, tagUntil: 0, lift: 0, pos: null, col: trailColour(di) };
     c.setTilt(TILT, 0); d.pick = hitBox(s, c.group, 0, -0.6, 0, 2.6, 1.8, 2.6, () => sky.step === 'thirty', () => { c.tag(W.flownBy); d.tagUntil = simT + 2.5; beep(700, 0.06); pressed(d); }); d.trail = newTrail(d.col); TH.list.push(d); });
@@ -620,7 +654,10 @@ function hudFrame() {
   const tb = hud('toBeam'); let seen = false;
   if (flying && beam.visible) { for (const y of [F.target[1], (F.target[1] + 40) / 2, 40, F.y]) { v3.set(F.target[0], y, F.target[2]).project(cam); if (v3.z < 1 && Math.abs(v3.x) < 0.94 && Math.abs(v3.y) < 0.94) { seen = true; break; } }
     if (!seen) { v3.set(F.target[0], F.y, F.target[2]).applyMatrix4(cam.matrixWorldInverse); let a = Math.atan2(v3.y, v3.x); if (v3.z > 0 && Math.abs(v3.x) < 1) a = v3.x >= 0 ? 0 : Math.PI;
-      const cx = w / 2 + Math.cos(a) * (w / 2 - 52), cy = clamp(h / 2 - Math.sin(a) * (h / 2 - 52), 120, h - 52); tb.style.left = `${cx}px`; tb.style.top = `${cy}px`; tb.firstElementChild.style.transform = `rotate(${(-a * 180 / Math.PI).toFixed(1)}deg)`; } }
+      let cx = w / 2 + Math.cos(a) * (w / 2 - 52), cy = clamp(h / 2 - Math.sin(a) * (h / 2 - 52), 120, h - 52);
+      // never under the height gauge (REVIEW-played.md fault 10): moved below it or to its left, whichever is the smaller move
+      const g = hud('alt'); if (g.offsetWidth) { const gl = g.offsetLeft - 44, gb = g.offsetTop + g.offsetHeight + 44; if (cx > gl && cy < gb) { if (gb <= h - 52 && gb - cy <= cx - gl) cy = gb; else cx = gl; } }
+      tb.style.left = `${cx}px`; tb.style.top = `${cy}px`; tb.firstElementChild.style.transform = `rotate(${(-a * 180 / Math.PI).toFixed(1)}deg)`; } }
   show(tb, flying && beam.visible && !seen);
   // the speed sign beside the drone while it comes down
   const sp = hud('speed'); if (F.phase === 'down') { v3.set(F.x, F.y, F.z).project(cam); sp.style.left = `${((v3.x + 1) / 2 * w + 60).toFixed(0)}px`; sp.style.top = `${((1 - v3.y) / 2 * h).toFixed(0)}px`;

@@ -35,7 +35,8 @@
 .plate.speech.right::after { left: -11px; top: 50%; bottom: auto; margin: -8px 0 0; border: 8px solid transparent; border-left: 0; border-right-color: var(--ui-ink); }
 .plate.speech.left { transform: translate(-100%, -50%); }
 .plate.speech.left::after { left: auto; right: -11px; top: 50%; bottom: auto; margin: -8px 0 0; border: 8px solid transparent; border-right: 0; border-left-color: var(--ui-ink); }
-.plate.flightname.front { z-index: 4; }
+/* the label of the first flight is always drawn in front of the signs, so that it never slides under one while the camera drifts */
+.plate.flightname { z-index: 4; }
 .plate.flightname { font-size: 15px; padding: 4px 10px 5px; background: rgba(255, 250, 240, 0.94); color: var(--ui-ink); }
 
 /* While a level is played it fills the page under a narrow bar that holds only the "Town map" button (the level says the rest); the map behind it is put to sleep */

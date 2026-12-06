@@ -38,7 +38,7 @@ const W = {
     C: 'Your pads are built. Sky Rules is open at the Sky Tower, and your Pilot Licence is waiting at the Depot.',
     D: 'Your pads are built and you can fly. Now the drones need rules. Click the sign at the Sky Tower.',
     E: 'Your rules are in the sky. An urgent job is waiting at the hospital.',
-    F: 'Everything is ready for the full fleet. Click the sign above the Sky Tower.',
+    F: 'Everything is ready for the full fleet. Click the sign at the Sky Tower.',
     G: 'The hospital has its path. Your Pilot Licence is still waiting at the Depot.',
     H: 'Thirty craft are flying by your rules. Your rule book is ready on Tower Square.',
     I: 'Sky Routes is finished. You can play any part again, and what you change will change the town.',
@@ -73,11 +73,23 @@ const READY = {
 // the record as it stands when levels 0 to n-1 are done: their ready-made fields, and nothing of the later levels
 const readyBefore = (n) => { const r = {}; LEVELS.slice(0, n).forEach((l) => l.writes.forEach((k) => { r[k] = JSON.parse(JSON.stringify(READY[k])); })); return r; };
 
-// ---- reading the record for the map (where `fleet` holds copies of the rules, the path and the pads, those are used) ---------------------------
+// ---- reading the record for the map ----------------------------------------------------------------------------------------------------------
+// The map always shows the child's newest choice (the director's answer to question 15). Thirty in the Sky keeps its own copies of the pads, the
+// rules and the path (`fleet.pads`, `fleet.rules`, `fleet.way`); when the child plays Landing Pads, Sky Rules or Make Way! again afterwards, their own
+// field is the newer one. So the game notes, each time a level ends, which of the two it changed, in `skyroutes.newest.v1` ('own' or 'fleet'); with
+// no note, the copy is used where there is one, as the brief says
+const NEWEST = 'skyroutes.newest.v1';
+let newest = (() => { try { const v = JSON.parse(localStorage.getItem(NEWEST) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } })();
+const saveNewest = () => { try { localStorage.setItem(NEWEST, JSON.stringify(newest)); } catch (e) { /* the map then uses the copies */ } };
+const clearNewest = () => { newest = {}; saveNewest(); };
+const FIELDS = { pads: [(a) => a.pads, (a) => a.fleet && a.fleet.pads], rules: [(a) => a.rules, (a) => a.fleet && a.fleet.rules], way: [(a) => a.way, (a) => a.fleet && a.fleet.way] };
+function noteNewest(before, after) { const j = (v) => JSON.stringify(v === undefined ? null : v);
+  for (const [k, [own, copy]] of Object.entries(FIELDS)) { if (j(copy(before)) !== j(copy(after))) newest[k] = 'fleet'; else if (j(own(before)) !== j(own(after))) newest[k] = 'own'; } saveNewest(); }
+const useOwn = (r, k) => ((r.__newest || newest)[k] === 'own');
 const okColour = (c) => ['orange', 'teal', 'pink', 'purple'].includes(c);
-const padsOf = (r) => { const p = r.fleet && Array.isArray(r.fleet.pads) ? r.fleet.pads : r.pads; return Array.isArray(p) ? p.filter((n) => Number.isInteger(n) && n >= 1 && n <= 8).slice(0, 3) : []; };
-const rulesOf = (r) => { const base = r.rules && typeof r.rules === 'object' ? r.rules : null, copy = r.fleet && r.fleet.rules && typeof r.fleet.rules === 'object' ? r.fleet.rules : null; if (!base && !copy) return null; return { ...(base || {}), ...(copy || {}) }; };
-const wayOf = (r) => { const w = r.fleet && typeof r.fleet.way === 'string' ? r.fleet.way : r.way && r.way.path; return ['none', 'narrow', 'wide', 'whole'].includes(w) ? w : null; };
+const padsOf = (r) => { const p = !useOwn(r, 'pads') && r.fleet && Array.isArray(r.fleet.pads) ? r.fleet.pads : r.pads; return Array.isArray(p) ? p.filter((n) => Number.isInteger(n) && n >= 1 && n <= 8).slice(0, 3) : []; };
+const rulesOf = (r) => { const base = r.rules && typeof r.rules === 'object' ? r.rules : null, copy = !(useOwn(r, 'rules') && base) && r.fleet && r.fleet.rules && typeof r.fleet.rules === 'object' ? r.fleet.rules : null; if (!base && !copy) return null; return { ...(base || {}), ...(copy || {}) }; };
+const wayOf = (r) => { const w = !(useOwn(r, 'way') && r.way && r.way.path) && r.fleet && typeof r.fleet.way === 'string' ? r.fleet.way : r.way && r.way.path; return ['none', 'narrow', 'wide', 'whole'].includes(w) ? w : null; };
 // the cells that carry glass: the painted cells as Sky Rules wrote them. Thirty in the Sky keeps no list of painted cells, only which areas are whole, so
 // when its copy says an area is not whole, that area's cells are left out (QUESTIONS.md, question 2)
 function glassOf(r) { const ru = rulesOf(r); if (!ru) return []; const zones = ru.zones || {}, inArea = (c) => Object.entries(AREAS).find(([, cells]) => cells.some((a) => a[0] === c[0] && a[1] === c[1]));
@@ -324,7 +336,7 @@ function finishArrival(rec) { busy = false; for (const L of Object.values(layers
 // "AI Lab start page" goes four folders up, as City Streets does; on the AI Lab site that is where the start page is expected (not tried on the site)
 function corner() { $('corner').replaceChildren(btn(W.reset, 'quiet', askReset), btn(W.hub, 'quiet', () => { location.href = new URL('../../../../', location.href).href; })); }
 function askReset() { const a = $('ask'); a.hidden = false; a.querySelector('.row').replaceChildren(btn(W.resetYes, '', newGame), btn(W.resetNo, 'sun', () => { a.hidden = true; })); }
-function newGame() { $('ask').hidden = true; played = []; saveGame(); writeRecord(null); open(0, '', true); }
+function newGame() { $('ask').hidden = true; played = []; saveGame(); writeRecord(null); clearNewest(); open(0, '', true); }
 
 // ---- clicking in the picture: the signs, and the people under the pointer -------------------------------------------------------------------
 const ray = new THREE.Raycaster(), v2 = new THREE.Vector2();
@@ -348,7 +360,7 @@ function placeSpeech(f) { const r = canvas.getBoundingClientRect(), el = f.say.e
 canvas.addEventListener('pointerleave', () => { for (const p of folk) p.say.hide = true; view.style.cursor = ''; });
 const counts = { moveOn: 0, decisions: 0, longestWait: 0, firstAction: 0 };
 function clickSign(i) { if (playing >= 0 || leaving) return; const sg = signs[i - 1];
-  if (!isOpen(i) && !has(i)) { beep(300, 0.08); reasonP.el.textContent = LEVELS[i].why; reasonP.sign = sg; reasonP.hide = false; clearTimeout(reasonT); reasonT = setTimeout(() => { reasonP.hide = true; }, 3000); return; }
+  if (!isOpen(i) && !has(i)) { beep(300, 0.08); reasonP.hide = true; /* Florence says which job opens it (review repair c); the plate under the sign said the same and covered the sign beside it */ ui({ step: W.title, say: LEVELS[i].why, tray: [], over: '' }); return; }
   counts.decisions++; beep(660, 0.08); leaving = true; swayOn = false; reasonP.hide = true; const p = sg.root.position, mix = (a, b, k) => a.map((v, n) => v + (b[n] - v) * k);
   glide({ eye: mix(map.eye, [p.x, p.y, p.z], 0.45), at: [p.x, p.y - 4, p.z], fov: FOV }, 1).then(() => { leaving = false; open(i); }); }
 let leaving = false;
@@ -371,7 +383,7 @@ function bar() { const el = $('bar'); el.innerHTML = `<button type="button" data
   el.querySelector('[data-back]').onclick = leave; }
 function levelEnded() { if (playing < 0) return; if (ended !== playing) { ended = playing; if (!has(playing)) { played.push(playing); played.sort(); saveGame(); } } }
 // back to the town map: the frame is taken away, and the map shows what the level added
-function leave() { if (playing < 0) return; playing = -1; if (tidier) tidier.disconnect(); tidier = null; frame = null; showMap(snap, snapList); music(); }
+function leave() { if (playing < 0) return; playing = -1; if (tidier) tidier.disconnect(); tidier = null; frame = null; if (snap) { snap.__newest = { ...newest }; noteNewest(snap, readRecord()); } showMap(snap, snapList); music(); }
 addEventListener('message', (e) => { if (!frame || e.source !== frame.contentWindow || !e.data || typeof e.data !== 'object') return;
   if (e.data.skyRoutes === 'end') levelEnded(); else if (e.data.skyRoutes === 'next') { levelEnded(); leave(); } });
 // an empty scene that costs nothing to draw, behind a level while it is played
@@ -386,13 +398,13 @@ function hearPress(f) { try { f.contentWindow.addEventListener('pointerdown', fi
 
 // ---- the beginning -------------------------------------------------------------------------------------------------------------------------
 const jump = QS.has('step') ? Math.floor(+QS.get('step')) : NaN, mapAt = QS.has('map') ? Math.floor(+QS.get('map')) : NaN;
-window.game = { LEVELS, READY, counts, mapShown: 0, arriving: false, hold: false, halfway: false, raised: [], record: () => { try { return localStorage.getItem(RECORD); } catch (e) { return 'cannot be read'; } },
+window.game = { LEVELS, READY, counts, padsShown: () => padsOf(readRecord()), newest: () => ({ ...newest }), mapShown: 0, arriving: false, hold: false, halfway: false, raised: [], record: () => { try { return localStorage.getItem(RECORD); } catch (e) { return 'cannot be read'; } },
   get played() { return [...played]; }, get playing() { return playing; }, get ended() { return ended; }, get frame() { return frame; }, get busy() { return busy || leaving; },
   // where things are on the page, for the script that plays the game through
   signSpot: (i) => { const q = signs[i - 1].strip.el.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; },
   personSpot: (name) => { const f = folk.find((p) => p.name === name), r = canvas.getBoundingClientRect(); return project(f.head[0], f.head[1] - 1.5, f.head[2], r); },
   open, leave, showMap };
-if (jump >= 0 && jump < N) { played = Array.from({ length: jump }, (_, k) => k); saveGame(); writeRecord(readyBefore(jump)); setScene(empty); open(jump, QS.get('part') || '', jump === 0); }
-else if (mapAt >= 0 && mapAt < N) { played = Array.from({ length: mapAt + 1 }, (_, k) => k); saveGame(); writeRecord(readyBefore(mapAt + 1)); showMap(); }
-else { const list = readGame(); if (!list || !list.includes(0)) { if (!list) writeRecord(null); played = []; saveGame(); setScene(empty); open(0, '', true); } else showMap(); }
+if (jump >= 0 && jump < N) { played = Array.from({ length: jump }, (_, k) => k); saveGame(); writeRecord(readyBefore(jump)); clearNewest(); setScene(empty); open(jump, QS.get('part') || '', jump === 0); }
+else if (mapAt >= 0 && mapAt < N) { played = Array.from({ length: mapAt + 1 }, (_, k) => k); saveGame(); writeRecord(readyBefore(mapAt + 1)); clearNewest(); showMap(); }
+else { const list = readGame(); if (!list || !list.includes(0)) { if (!list) { writeRecord(null); clearNewest(); } played = []; saveGame(); setScene(empty); open(0, '', true); } else showMap(); }
 start();

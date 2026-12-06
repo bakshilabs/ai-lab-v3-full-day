@@ -45,6 +45,8 @@ const W = {
   saidT7no: "Taxi 7's radio was broken, so the rule could not move it. The emergency drone had to wait for it.",
   keep: 'Keep this path', again: 'Try a different path', tried: 'Paths you have tried', earlier: 'Earlier', more: 'More',
   endTitle: 'Your rule for emergencies', end: 'From now on, when an emergency drone takes off, the autopilot will clear the path you chose.', play: 'Play again',
+  // the brief gives one ending, which does not fit "No path" (REVIEW-played.md, fault 16); these two are placeholders for the director (QUESTIONS.md)
+  endTitleNone: 'No rule for emergencies', endNone: 'You kept no path. From now on, when an emergency drone takes off, the others will not move aside, and it will stop for everyone who crosses its line.',
   checkMedicine: 'The medicine', checkEveryone: 'Everyone else',
 };
 const fill = (s, n) => s.replace('{n}', n);
@@ -443,7 +445,7 @@ function keep() {
   const t = S.tries[S.shown]; counts.moveOn++; MD.writeWay(store || { getItem: () => null, setItem: () => {} }, { path: t.path, minutes: t.result.minutes, delayed: t.result.delayed, byHand: t.result.byHand });
   setStepName('end'); jingle(); try { if (framed) window.parent.postMessage({ skyRoutes: 'end', part: PART }, '*'); } catch (e) { /* played by itself */ }
   const tray = [btn(W.play, framed && NEXT ? '' : 'sun', () => { counts.moveOn++; location.reload(); })]; if (framed && NEXT) tray.splice(0, 1, btn(NEXT, 'sun', () => { counts.moveOn++; window.parent.postMessage({ skyRoutes: 'next', part: PART }, '*'); }));
-  ui({ step: W.endTitle, say: [W.end], tray });
+  const none = t.path === 'none'; ui({ step: none ? W.endTitleNone : W.endTitle, say: [none ? W.endNone : W.end], tray });
 }
 
 // ---- feel (LOOK-AND-FEEL-UPGRADE.md, Part B): every effect here is seen or heard only; none changes a rule, a word, a step or a count -------------
@@ -565,9 +567,9 @@ function feelTick() {
 setScene(s); start(); drawPath('none');
 const AT = QS.get('at'), TRIED = (QS.get('tried') || '').split(',').filter((p) => MD.PATHS.includes(p));
 function preRun(path, hand) { const r = MD.simulate(path, rec.rules, hand ? [{ id: 'taxi7', afterWarn: 1.5 }] : [], DT, groundAt, MD.meetTimes(rec.rules)); S.runs++; return { path, R: r.run, result: r.run.result(), snapshot: snap(r.run) }; }
-if (AT === 'path' || AT === 'run' || AT === 'result' || TRIED.length) {
+if (AT === 'path' || AT === 'run' || AT === 'result' || AT === 'end' || TRIED.length) {
   skyView(); counts.firstAction = +(performance.now() / 1000).toFixed(1);
   if (AT === 'path') stepPath(false);
   else if (AT === 'run') { stepPath(false); if (MD.PATHS.includes(QS.get('path'))) choose(QS.get('path'), false); send(); }   // for the fit check of the band during a flight
-  else { for (const p of TRIED) S.tries.push(preRun(p, true)); if (AT === 'result' || !TRIED.length) { const p = MD.PATHS.includes(QS.get('path')) ? QS.get('path') : 'wide'; S.tries.push(preRun(p, QS.get('hand') === '1')); } S.shown = S.tries.length - 1; showResult(); }
+  else { for (const p of TRIED) S.tries.push(preRun(p, true)); if (AT === 'result' || AT === 'end' || !TRIED.length) { const p = MD.PATHS.includes(QS.get('path')) ? QS.get('path') : 'wide'; S.tries.push(preRun(p, QS.get('hand') === '1')); } S.shown = S.tries.length - 1; showResult(); if (AT === 'end') keep(); }   // at=end: for the pictures of each closing
 } else stepRoof();

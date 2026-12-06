@@ -241,10 +241,10 @@ async function runPart(part, { instant = false } = {}) {
   const list = S.runs[part], i = list.length, repeat = i > 0, [c0, c1] = Mo.PART_CLOCK[part], closedIdx = part === 'afternoon' ? i % 3 : -1, cp = closedIdx >= 0 ? padAt(closedIdx) : [0, 0, 0];
   const run = { part, i, rules: snapRules(), events: Mo.partEvents(part, R, [cp[0], cp[2]]).map((e) => ({ ...e, u: (e.min - c0) / (c1 - c0) * 10 })), clock: c0, closedIdx, pins: [] };
   showPinsOf(part, -1); list.push(run); S.shown[part] = i; S.totalRuns++; behindN = 0; if (!instant) hideSpot();
-  if (!instant) { S.step = `${part}-run`; ui({ step: 'Thirty in the Sky', say: repeat && !S.saidFaster ? ['This part goes by faster now.'] : [], tray: [] }); if (repeat) S.saidFaster = true; showCounts(true);
+  if (!instant) { S.step = `${part}-run`; ui({ step: 'Thirty in the Sky', say: repeat && !S.saidFaster ? ['This part goes by faster now.'] : ['Craft in the sky today: 30. Nobody can steer thirty by hand, so the autopilot flies them all by your rules.'], tray: [] });   /* Florence's box is never empty (REVIEW-played.md, fault 9): until the part's first beat she keeps the opening's own first sentence */ if (repeat) S.saidFaster = true; showCounts(true);
     S.camFrom = Math.abs(theta - thetaOf(c0)) > 0.01 ? { a: theta, t0: performance.now() } : null; }   // B1.1: the camera glides to the part's view over its first 1.2 seconds, so that no wait is added
   if (!instant) try { ambience(c0 / 60); } catch (e) { /* no sound */ }   // B5.1: the shared bed of open air, at the part's time
-  S.run = run; S.part = part; S.u = 0; S.clock = c0; S.dur = repeat ? 5 : 10; town.plane.park(); S.planeEv = null; town.herons.settle();
+  S.run = run; S.part = part; S.u = 0; S.clock = c0; S.dur = repeat ? 8 : 10;   /* a repeat was 5 seconds, too short to watch (REVIEW-played.md, fault 15); 8 keeps it a little faster, as Florence says */ town.plane.park(); S.planeEv = null; town.herons.settle();
   computeRoutes(); prepPart(run); smooth(instant ? 0.01 : 0.8); setTime(c0); if (instant || !S.camFrom) setTheta(thetaOf(c0));
   if (!instant) { setRig(1); S.cut = { run, ...chooseCut(run) }; if (!S.cut.eye) { S.cut.gen = cutEyeGen(S.cut.T, s.eye, S.cut.at, S.cut.near); S.cut.t0 = performance.now(); } }
   for (const c of C) c.up = false; S.running = true;
@@ -277,16 +277,31 @@ const pinY = (ev) => (ev.kind === 'close' ? 21 : ev.kind === 'late' ? 22 : ev.ki
 const sentence = plate(s, '', [0, 0, 0], 'sentence'); sentence.hide = true; let sentenceOf = null;
 function makePin(ev, run) { const p = plate(s, '', [ev.x, pinY(ev), ev.z], `pin k-${ev.kind}`); p.el.innerHTML = ICON[ev.kind]; p.ev = ev; p.part = run.part; p.el.setAttribute('role', 'button'); p.el.setAttribute('aria-label', ev.text);
   p.el.onclick = (e) => { e.stopPropagation(); openSentence(p); }; run.pins.push(p); fan(); }
-function openSentence(p) { if (sentenceOf === p && !sentence.hide) { sentence.hide = true; sentenceOf = null; return; } sentenceOf = p; sentence.el.textContent = p.ev.text; sentence.pos.copy(p.pos); sentence.el.style.marginLeft = p.el.style.marginLeft; sentence.hide = false; }
+function openSentence(p) { if (sentenceOf === p && !sentence.hide) { sentence.hide = true; sentenceOf = null; return; } sentenceOf = p; sentence.el.textContent = p.ev.text; sentence.pos.copy(p.pos); sentence.el.style.marginLeft = p.el.style.marginLeft; sentence.el.style.marginTop = `${(p.off ? p.off[1] : 0) - 78}px`; sentence.hide = false; }
 const visiblePins = () => PARTS.flatMap((part) => { const r = S.runs[part][S.shown[part]]; return r ? r.pins : []; });
 function showPinsOf(part, i) { for (const r of S.runs[part]) for (const p of r.pins) p.hide = r.i !== i; if (sentenceOf && sentenceOf.hide) { sentence.hide = true; sentenceOf = null; } fan(); }
-function fan() { const groups = new Map(); for (const p of visiblePins()) { const k = `${Math.round(p.ev.x / 3)},${Math.round(p.ev.z / 3)}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); }
-  for (const list of groups.values()) list.forEach((p, j) => { p.el.style.marginLeft = `${(j - (list.length - 1) / 2) * 62}px`; }); }
+function fan() { /* the pins are spread each frame by layoutPins */ }
+/* REVIEW-played.md, fault 15: pins overlapped each other and hid under the title and the surprise card. Each frame every pin shown is given the nearest
+   free place on the screen: its own spot if that is clear, else a step of 64 pixels sideways or downwards, never over the title, the chip, the note
+   in the corner, the surprise card, the tab or another pin. A pin keeps its place from the frame before while that place stays clear, so it never jitters. */
+const PIN_STEPS = [[0, 0]]; for (const r of [64, 128, 192]) PIN_STEPS.push([r, 0], [-r, 0], [0, r], [r, r], [-r, r], [0, -r], [r, -r], [-r, -r]);
+function layoutPins() { const view = $('view'), vr = view.getBoundingClientRect(), W = vr.width, H = vr.height, box = [];
+  const rel = (el, pad = 6) => { if (!el || el.hidden || !el.isConnected || el.offsetParent === null) return; const q = el.getBoundingClientRect(); if (q.width) box.push([q.left - vr.left - pad, q.top - vr.top - pad, q.right - vr.left + pad, q.bottom - vr.top + pad]); };
+  for (const el of document.querySelectorAll('.top .chip, .top .step, .top .trial, .spot, .daycard, .windsign')) rel(el);
+  const hit = (r) => r[0] < 4 || r[2] > W - 4 || r[1] < 4 || r[3] > H - 4 || box.some((b) => r[0] < b[2] && r[2] > b[0] && r[1] < b[3] && r[3] > b[1]);
+  const pins = visiblePins().filter((p) => !p.hide && p.el.style.display !== 'none').sort((a, b) => parseFloat(a.el.style.left) - parseFloat(b.el.style.left));
+  for (const p of pins) { const ax = parseFloat(p.el.style.left), ay = parseFloat(p.el.style.top); if (!isFinite(ax)) continue;
+    const at = ([dx, dy]) => [ax + dx - 31, ay + dy - 72, ax + dx + 31, ay + dy + 6];
+    const prev = p.off || [0, 0]; let off = !hit(at(prev)) ? prev : PIN_STEPS.find((o) => !hit(at(o))) || prev;
+    if (off !== prev && !hit(at([0, 0]))) off = [0, 0];
+    p.off = off; box.push(at(off)); p.el.style.marginLeft = `${off[0]}px`; p.el.style.marginTop = `${off[1] - 12}px`;
+    if (sentenceOf === p && !sentence.hide) { sentence.el.style.marginLeft = `${off[0]}px`; sentence.el.style.marginTop = `${off[1] - 78}px`; } } }
 function pulse(kind) { const k = kind === 'finished' ? 'depot' : kind; for (const p of visiblePins()) if (p.ev.kind === k) { p.el.classList.remove('pulse'); void p.el.offsetWidth; p.el.classList.add('pulse'); } }
 
 // ---- the four counts -------------------------------------------------------------------------------------------------------------------------------
 const KINDS = ['close', 'finished', 'late', 'noisy'];
 const dayNow = () => Mo.dayCounts(PARTS.map((p) => S.runs[p][S.runs[p].length - 1]));
+const firstDay = () => Mo.dayCounts(PARTS.map((p) => S.runs[p][0]));   // "Your first day" in the Rule Book: the first run of each part, whenever the whole day is first opened (REVIEW-played.md, fault 5)
 const cntEl = document.createElement('div'); cntEl.className = 'counts'; cntEl.hidden = true;
 cntEl.innerHTML = KINDS.map((k) => `<button class="cnt" data-k="${k}">${ICON[k]}<span></span></button>`).join('');
 cntEl.onclick = (e) => { const b = e.target.closest('.cnt'); if (b) pulse(b.dataset.k); };
@@ -306,7 +321,7 @@ function afterPart(run) { const part = run.part, next = NEXT[part], allRun = PAR
   ui({ step: 'Thirty in the Sky', say: Mo.partEndWords(run), tray: [first, btn(`Run the ${part} again`, '', () => runPart(part)), btn('My rules', '', openBoard)] }); }
 
 // the day board, in the band
-function openDay() { hideSpot(); FEEL.rows = false; FEEL.waved = false; S.step = 'day'; S.seenDay = true; S.flow = null; if (!S.first) S.first = dayNow(); for (const p of PARTS) { S.shown[p] = S.runs[p].length - 1; showPinsOf(p, S.shown[p]); S.page[p] = null; }
+function openDay() { hideSpot(); FEEL.rows = false; FEEL.waved = false; S.step = 'day'; S.seenDay = true; S.flow = null; S.first = firstDay(); for (const p of PARTS) { S.shown[p] = S.runs[p].length - 1; showPinsOf(p, S.shown[p]); S.page[p] = null; }
   showCounts(false); app.classList.add('day'); renderDay(); }
 function renderDay(line = null) { const d = dayNow(), good = KINDS.every((k) => Mo.MARKS[k](d[k]) === 'g');
   const say = line ? [line] : [good ? 'Thirty craft flew all day. Nobody steered them, and nothing went wrong, because your rules covered everything the day brought.' : 'That was the day. Each pin shows where a rule was missing, too loose or too strict. You can change your rules and run any part again.'];
@@ -316,7 +331,7 @@ function renderDay(line = null) { const d = dayNow(), good = KINDS.every((k) => 
   $('say').before(dcs);
   const box = document.createElement('div'); box.className = 'daycard' + (S.dayOpen ? '' : ' shut');
   // a compact tab that opens on a press (the director, after the review): shut, it is one small key with a picture of three rows of tries
-  box.innerHTML = `<button class="dtab" aria-expanded="${!!S.dayOpen}" aria-label="Mornings, Afternoons, Evenings"><svg viewBox="0 0 40 28" aria-hidden="true"><g fill="currentColor"><rect x="2" y="3" width="8" height="5" rx="1.5"/><rect x="12" y="3" width="8" height="5" rx="1.5"/><rect x="2" y="11.5" width="8" height="5" rx="1.5"/><rect x="12" y="11.5" width="8" height="5" rx="1.5"/><rect x="22" y="11.5" width="8" height="5" rx="1.5"/><rect x="2" y="20" width="8" height="5" rx="1.5"/></g><path class="chev" d="M31 9 l4 -4 l4 4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` + PARTS.map((p) => `<div class="drow" data-part="${p}"><b>${{ morning: 'Mornings', afternoon: 'Afternoons', evening: 'Evenings' }[p]}</b><button class="pg" data-d="-1" hidden>Earlier</button><div class="rbs"></div><button class="pg" data-d="1" hidden>More</button><button class="btn again" data-again="${p}">Run the ${p} again</button></div>`).join('');
+  box.innerHTML = `<button class="dtab" aria-expanded="${!!S.dayOpen}"><svg viewBox="0 0 40 28" aria-hidden="true"><g fill="currentColor"><rect x="2" y="3" width="8" height="5" rx="1.5"/><rect x="12" y="3" width="8" height="5" rx="1.5"/><rect x="2" y="11.5" width="8" height="5" rx="1.5"/><rect x="12" y="11.5" width="8" height="5" rx="1.5"/><rect x="22" y="11.5" width="8" height="5" rx="1.5"/><rect x="2" y="20" width="8" height="5" rx="1.5"/></g><path class="chev" d="M31 9 l4 -4 l4 4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Mornings, Afternoons, Evenings</span></button>` + PARTS.map((p) => `<div class="drow" data-part="${p}"><b>${{ morning: 'Mornings', afternoon: 'Afternoons', evening: 'Evenings' }[p]}</b><button class="pg" data-d="-1" hidden>Earlier</button><div class="rbs"></div><button class="pg" data-d="1" hidden>More</button><button class="btn again" data-again="${p}">Run the ${p} again</button></div>`).join('');
   $('view').append(box);
   const row1 = document.createElement('div'); row1.className = 'brow'; row1.append(btn('Keep this day', 'sun', keepDay), btn('Run the whole day again', '', () => { S.flow = 'again'; app.classList.remove('day'); runPart('morning'); }), btn('My rules', '', openBoard));
   ui({ step: 'The whole day', say, tray: [row1] });
@@ -349,7 +364,7 @@ function zonesCard() { const locked = Mo.lockedAreas(S.pads), areas = ['school',
   const why = areas.filter((a) => locked[a]).map((a) => `<div class="zrow"><span class="why"><b>${esc(Mo.ZONE_NAMES[a])}:</b> A pad is here, so drones must fly here.</span><button class="btn" data-move="${a}">Move the pad</button></div>`).join('');
   const extra = R.extra >= 6 ? `<div class="zrow"><span class="why">Extra no-fly squares: ${R.extra}</span><button class="btn" data-takeaway="1">Take them away</button></div>` : '';
   return `<section class="rc"><div class="hd">${PIC.zones}<h3>No-fly zones</h3></div><div class="zones">${sw}</div>${why}${extra}</section>`; }
-function renderBoard() { board.innerHTML = `<div class="col"><h2>Rules you made before</h2>${zonesCard()}<div class="pair">${choiceCard('gap')}${choiceCard('heights')}</div>${choiceCard('way')}</div><div class="col"><h2>Rules for surprises</h2>${Mo.SURPRISE.map(surpriseCard).join('')}</div>`; }
+function renderBoard() { board.classList.toggle('tight', Object.values(Mo.lockedAreas(S.pads)).some(Boolean)); board.innerHTML = `<div class="col"><h2>Rules you made before</h2>${zonesCard()}<div class="pair">${choiceCard('gap')}${choiceCard('heights')}</div>${choiceCard('way')}</div><div class="col"><h2>Rules for surprises</h2>${Mo.SURPRISE.map(surpriseCard).join('')}</div>`; }
 board.onclick = (e) => { const b = e.target.closest('button'); if (!b || b.disabled) return;
   if (b.dataset.zone) { R.zones[b.dataset.zone] = !R.zones[b.dataset.zone]; counts.decisions++; updateGlass(); renderBoard(); return; }
   if (b.dataset.move) { movePad(b.dataset.move); return; }
@@ -380,7 +395,7 @@ function placeSpot() { if (!spotOf || spot.hidden) return; const v = new THREE.V
 
 // ---- the end ----------------------------------------------------------------------------------------------------------------------------------------
 function keepDay() { counts.moveOn++; let o = {}; try { const t = localStorage.getItem('skyroutes.v1'); const v = t ? JSON.parse(t) : null; if (v && typeof v === 'object') o = v; } catch (e) { o = {}; }
-  o.fleet = Mo.fleetField(R, S.pads, S.totalRuns, S.first || dayNow(), dayNow()); try { localStorage.setItem('skyroutes.v1', JSON.stringify(o)); } catch (e) { /* the level still plays */ }
+  o.fleet = Mo.fleetField(R, S.pads, S.totalRuns, firstDay(), dayNow()); try { localStorage.setItem('skyroutes.v1', JSON.stringify(o)); } catch (e) { /* the level still plays */ }
   S.step = 'end'; hideSpot(); app.classList.remove('day'); app.classList.add('ending'); showCounts(false); sentence.hide = true; for (const p of PARTS) showPinsOf(p, -1);
   const framed = window.parent !== window, next = QS.get('next'); try { if (framed) window.parent.postMessage({ skyRoutes: 'end', part: '5-thirty-in-the-sky' }, '*'); } catch (e) { /* played by itself */ }
   const last = framed && next ? btn(next, 'sun', () => { counts.moveOn++; window.parent.postMessage({ skyRoutes: 'next', part: '5-thirty-in-the-sky' }, '*'); }) : btn('Play again', 'sun', () => { counts.moveOn++; location.href = location.pathname; });
@@ -394,7 +409,7 @@ function keepDay() { counts.moveOn++; let o = {}; try { const t = localStorage.g
 function clickCraft(c) { pressed(c); const t = c.tagPlate = c.cr.tag(`${c.kind === 'taxi' ? 'Sky taxi' : 'Drone'} ${c.k}. The autopilot is flying it by your rules.`); setTimeout(() => { if (t && t.el.isConnected && t.el.textContent.startsWith(c.kind === 'taxi' ? 'Sky taxi' : 'Drone')) c.cr.tag(null); }, 3000); }
 
 // ---- every picture ---------------------------------------------------------------------------------------------------------------------------------
-s.tick = (t) => { town.tick(t); for (const c of C) c.cr.tick(t);
+s.tick = (t) => { town.tick(t); for (const c of C) c.cr.tick(t); layoutPins();
   // the shared town's clouds drift at the height of this level's camera: a cloud that comes near the camera is hidden, so that it never fills the picture
   const cp = cam.position; for (const cl of town.clouds.list) { const q = cl.p.getWorldPosition(wv); cl.p.visible = Math.hypot(q.x - cp.x, q.y - cp.y, q.z - cp.z) > 90; }
   if (S.step === 'end') { endLook(cp); const now = performance.now(), dt = Math.min(0.2, (now - (S.endLast || now)) / 1000) * SPEED; S.endLast = now; for (const c of C) if (c.kind !== 'em') c.tau += dt; }

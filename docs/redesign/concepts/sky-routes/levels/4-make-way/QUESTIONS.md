@@ -100,3 +100,9 @@ The director's five answers are listed in `NOTES.md`. These are the choices the 
 - From the independent review: the path's fill is 15 per cent instead of 35 and its two edges are a little wider; the white disc under the emergency drone is fainter (0.45 instead of 0.75) and its ring pulses gently; the minutes counter sits in the band beside the two counts during the flight and is hidden on the result and the last screen, because the first result row shows the same minutes; its figures and the figures in that row are pale blue, because yellow is kept for things to click. The review's "radar screen" look was not made, because the director asked for a real dusk town.
 - `index.html?at=run&path=narrow` opens a flight straight away. It is only for the fit check of the band during a flight, in the same way as `at=path` and `at=result`.
 
+## The closing words for "No path" (repair of fault 16 in `../../REVIEW-played.md`)
+
+The brief gives one closing for every choice: the title "Your rule for emergencies" and the words "From now on, when an emergency drone takes off, the autopilot will clear the path you chose." When the child keeps "No path", there is no rule and no path, so Florence's words were not true. For "No path" only, the closing now has a placeholder title, "No rule for emergencies", and placeholder words drawn from the level's own result sentence for no path: "You kept no path. From now on, when an emergency drone takes off, the others will not move aside, and it will stop for everyone who crosses its line." The other three choices keep the brief's words. The director should give the final words. `index.html?at=end&path=none` opens the closing of a choice, for the pictures `pictures/check/end-none.jpg`, `end-narrow.jpg`, `end-wide.jpg` and `end-whole.jpg`.
+
+The reviewer also found that "Paths you have tried" was empty on a replay. Each play of the level starts a fresh list, as the brief describes, so this was not changed.
+

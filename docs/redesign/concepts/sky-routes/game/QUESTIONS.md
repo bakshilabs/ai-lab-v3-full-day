@@ -67,3 +67,5 @@ The director answered questions 10 to 14 after looking at the contact sheet, and
 ## 15. Landing Pads played again after Thirty in the Sky
 
 The brief says that where `fleet` holds copies of the pads, the map uses those. So when the child plays Landing Pads again after Thirty in the Sky and moves a pad, Landing Pads writes the new pads into `pads`, but the map keeps showing `fleet.pads`, and no pad moves (in run 8 the record went from pads 1, 6 and 3 to 1, 3 and 7, and the map did not change). The brief's play script asks for a picture of the map "with the pad moved". Should the map use the newer of the two, or should the child be told that the fleet keeps the pads it flew with?
+
+**Answered (director):** the map always shows the child's newest choice. This is built (`NOTES.md`, "Repairs after the independent reviewer's play").

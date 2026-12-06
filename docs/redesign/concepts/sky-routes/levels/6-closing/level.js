@@ -219,10 +219,14 @@ function circle() { const a = camT / 120 * Math.PI * 2; s.eye = [CX + R * Math.s
 // The camera (B1). 'circle': the brief's slow circle. 'stopping': the circle slows to a stop over 1.2 seconds instead of stopping dead.
 // 'glide': the kit's glide moves it. 'still': it holds its place and drifts by half a degree over 9 seconds and back, except while a card is dragged.
 // A lean moves it 6 per cent of the way towards a place in 0.4 seconds and back in 0.8, whenever something important happens there.
+let nearRing = false, holdK = 1;
+addEventListener('pointermove', (e) => { const r0 = view.getBoundingClientRect(); nearRing = ringsOn && RINGS.some((r) => !r.el.hidden && Math.hypot(parseFloat(r.el.style.left) + r0.left - e.clientX, parseFloat(r.el.style.top) + r0.top - e.clientY) < 90); });
 let mode = 'circle', circRate = 1, base = null, idle = 0, dragging = false, lean = null;
 const leanTo = (p) => { lean = { p, t: 0 }; };
 function camTick(dt) {
-  if (mode === 'circle' || mode === 'stopping') { camT += dt * SPEED * circRate; circle(); if (mode === 'stopping' && circRate <= 0) { mode = 'still'; base = [...s.eye]; idle = 0; } }
+  // REVIEW-played.md, fault 19: while the pointer is near a ring, the circle slows to a stop in about half a second, so the rings stay still under the hand and can be clicked; it goes on when the pointer leaves
+  holdK += ((nearRing ? 0 : 1) - holdK) * Math.min(1, dt * 6);
+  if (mode === 'circle' || mode === 'stopping') { camT += dt * SPEED * circRate * holdK; circle(); if (mode === 'stopping' && circRate <= 0) { mode = 'still'; base = [...s.eye]; idle = 0; } }
   if (mode === 'still' && base) { if (!dragging) idle += dt * SPEED; const th = 0.5 * Math.PI / 180 * (0.5 - 0.5 * Math.cos(idle / 18 * Math.PI * 2)), c = Math.cos(th), sn = Math.sin(th), dx = base[0] - s.at[0], dz = base[2] - s.at[2];
     s.eye = [s.at[0] + dx * c - dz * sn, base[1], s.at[2] + dx * sn + dz * c]; }
   if (lean && mode !== 'glide') { lean.t += dt * SPEED; const t = lean.t, k = t < 0.4 ? 0.06 * ease(t / 0.4) : t < 1.2 ? 0.06 * (1 - ease((t - 0.4) / 0.8)) : -1;
@@ -265,6 +269,8 @@ const RULE_ICONS = [
   S(`<circle cx="12" cy="12" r="10" fill="#c9c9cf" ${ST2}/><path d="M7.5 7.5l9 9M16.5 7.5l-9 9" stroke="#e5484d" stroke-width="3" stroke-linecap="round"/>`),
   S(`<path d="M12 2.5L22 20.5H2z" fill="#ffdf3d" ${ST2} stroke-linejoin="round"/><rect x="11" y="8.5" width="2" height="6.5" rx="1" fill="${INK}"/><circle cx="12" cy="17.6" r="1.3" fill="${INK}"/>`),
 ];
+// REVIEW-played.md, fault 5: where the first day and the last day have the same four numbers, one board and a sentence say so, instead of two equal boards that look as if they differed
+const sameDays = (f, l) => ['close', 'finished', 'late', 'noisy'].every((k) => f[k] === l[k]);
 const dayBoard = (title, d) => { const lines = BK.dayLines(d), keys = ['close', 'finished', 'late', 'noisy']; return `<div class="day"><b>${esc(title)}</b><ul>${lines.map((l, i) => `<li>${ICONS[keys[i]]}<span>${esc(l)}</span></li>`).join('')}</ul></div>`; };
 
 // ---- B3.3: a wave of warm light in the fleet's colour that runs outward across the town from the Sky Tower in 1.2 seconds -----------------------
@@ -289,7 +295,7 @@ function stepBook() {
   // B6 (2): the book opens like a real book (its cover swings open with a soft paper sound), and its lines write themselves in one after another
   bookEl.innerHTML = `<div class="cover" aria-hidden="true"><span class="badge">${droneSvg(COL)}</span><b>The Sky Rules of Sky Routes</b></div><div class="bhead"><span class="badge">${droneSvg(COL)}</span><h2>The Sky Rules of Sky Routes<small>Written by the town's sky planner.</small></h2></div>
     <ol>${BK.bookLines(E).map((l, i) => `<li style="--i:${i}"><span class="ri">${RULE_ICONS[i] || ''}</span>${esc(l)}</li>`).join('')}</ol>
-    <div class="days">${dayBoard('Your first day', E.fleet.first)}${dayBoard('Your last day', E.fleet.last)}</div>`;
+    <div class="days">${sameDays(E.fleet.first, E.fleet.last) ? `${dayBoard('Your day', E.fleet.last)}<p class="same">Your first day and your last day went the same way.</p>` : `${dayBoard('Your first day', E.fleet.first)}${dayBoard('Your last day', E.fleet.last)}`}</div>`;
   ov.append(bookEl); setTimeout(() => paper(0.42, 1300, 2600, 0.06), 120);
   { const cv = bookEl.querySelector('.cover'); cv.addEventListener('animationend', () => { cv.style.display = 'none'; }); }
   for (let i = 0; i < 9; i++) setTimeout(() => paper(0.12, 2800, 3600, 0.012), 700 + i * 140);

@@ -316,10 +316,12 @@ canvas.addEventListener('pointermove', (e) => {
 // the neighbourhood under the pointer (within 70 pixels of its middle) shows its walk sign first
 function hotGroup(e) { const r = view.getBoundingClientRect(); let best = null, bd = 70; for (const g of Object.values(groups)) { const v = new THREE.Vector3(g.x, g.y + 2, g.z).project(cam), d = Math.hypot((v.x + 1) / 2 * r.width + r.left - e.clientX, (1 - v.y) / 2 * r.height + r.top - e.clientY); if (d < bd) { bd = d; best = g; } } S.hotG = best; }
 // the held pad follows the pointer; this runs on every move and on every frame, so that the pad stays under the pointer while the camera leans in
-function dragAt(e) { rayAt(e); const st = siteUnder(S.held), lift = 4; let q = onPlane(lift); if (q) { const g = groundAt(q[0], q[1]); q = onPlane(g + lift) || q; }
-  if (q) { // within 9 units of a free site the pad is pulled on to it; it tilts into its movement
-    if (st) { const d = Math.hypot(q[0] - st.x, q[1] - st.z), pull = Math.min(1, Math.max(0, 1 - d / 9)) ** 0.6; q = [q[0] + (st.x - q[0]) * pull, q[1] + (st.z - q[1]) * pull]; }
-    const y = (st ? st.y : groundAt(q[0], q[1])), P = S.held, was = P.base; putPad(P, [q[0], y, q[1]], lift); P.tilt = [Math.max(-0.35, Math.min(0.35, P.tilt[0] + (q[0] - was[0]) * 0.04)), Math.max(-0.35, Math.min(0.35, P.tilt[1] + (q[1] - was[2]) * 0.04))];
+function dragAt(e) { rayAt(e); const st = siteUnder(S.held), lift = 4; S.target = st;
+  /* after the played review: the pad is no longer pulled on to a ring; it stays exactly under the pointer at the height it would land at, and the ring it
+     would land on lights up instead (see rings()). The height and the point under the pointer are worked out together, a few times over, on a slope */
+  let y = st ? st.y : 0, q = onPlane(y + lift); if (!st) for (let k = 0; k < 4 && q; k++) { y = groundAt(q[0], q[1]); q = onPlane(y + lift) || q; }
+  if (q) { // it tilts into its movement
+    const P = S.held, was = P.base; putPad(P, [q[0], y, q[1]], lift); P.tilt = [Math.max(-0.35, Math.min(0.35, P.tilt[0] + (q[0] - was[0]) * 0.04)), Math.max(-0.35, Math.min(0.35, P.tilt[1] + (q[1] - was[2]) * 0.04))];
     held.visible = true; held.position.set(q[0], y + 0.15, q[1]); } }
 // the lean while placing: in over about a third of a second towards the held pad (or the pad just set down, for 1.8 seconds), and out again
 let leanT = 0;
@@ -532,17 +534,34 @@ function again() { beep(520, 0.06); $('view').parentElement.classList.remove('lp
 
 // ---- keeping the pads, and the built town ---------------------------------------------------------------------------------------------------------
 function keep() { counts.moveOn++; const list = S.tries[S.shown].sites; writePads(list); built(list); }
+// the last spot of the dive of "Your pads are built" (after the played review): spots round the pad are tried in turn, lowest and nearest the old
+// direction first, and the first one wins where nothing at all stands between the camera and the pad, its rim and the visitor's last spot, nothing
+// stands within 5 units in front of the lens anywhere in the picture, and the camera's way down from above is open
+function clearEye(root, skip, P0) {
+  root.updateMatrixWorld(true); const no = new Set(); for (const o of skip) if (o) o.traverse((q) => no.add(q));
+  const meshes = []; const walk = (o) => { if (!o.visible || no.has(o)) return; const m = o.material; if (o.isMesh && m && m.visible !== false && !(m.transparent && m.opacity < 0.3)) meshes.push(o); for (const c of o.children) walk(c); }; walk(root);
+  const rc = new THREE.Raycaster(), V = (a) => new THREE.Vector3(...a), T = V([P0[0], P0[1] + 1.5, P0[2]]);
+  const marks = [T, V([P0[0] + 3.2, P0[1] + 0.6, P0[2]]), V([P0[0] - 3.2, P0[1] + 0.6, P0[2]]), V([P0[0], P0[1] + 0.6, P0[2] + 3.2]), V([P0[0], P0[1] + 0.6, P0[2] - 3.2]), V([P0[0] - 2.6, P0[1] + 2, P0[2] + 1.6])];
+  const open = (a, b, near = 0.05) => { const dir = b.clone().sub(a), L = dir.length(); rc.set(a, dir.normalize()); rc.near = near; rc.far = L; return !rc.intersectObjects(meshes, false).length; };
+  const lens = new THREE.PerspectiveCamera(48, cam.aspect, 0.1, 400), base = Math.atan2(10, 12);
+  const clear = (E) => { if (!marks.every((m) => open(m, E))) return false; const top = V([P0[0] + (E.x - P0[0]) * 0.4, E.y + 22, P0[2] + (E.z - P0[2]) * 0.4]); if (!open(E, top)) return false;
+    lens.position.copy(E); lens.lookAt(T); lens.updateMatrixWorld(true); for (let i = 0; i <= 4; i++) for (let j = 0; j <= 4; j++) { rc.setFromCamera(new THREE.Vector2(i / 2 - 1, j / 2 - 1), lens); rc.near = 0.1; rc.far = 5; if (rc.intersectObjects(meshes, false).length) return false; } return true; };
+  const turns = [0, 20, -20, 40, -40, 60, -60, 80, -80, 100, -100, 130, -130, 160, -160, 180];
+  for (const h of [4, 6, 8, 11, 14, 18]) for (const dk of turns) for (const r of [15.6, 13, 18]) { const a = base + dk * Math.PI / 180, E = V([P0[0] + Math.sin(a) * r, P0[1] + h, P0[2] + Math.cos(a) * r]); if (clear(E)) { window.sky.eyeFound = { h, dk, r }; return E.toArray(); } }
+  window.sky.eyeFound = null; return [P0[0] + 10, P0[1] + 24, P0[2] + 12]; }
 function built(list) {
   S.step = 'built'; flagG.visible = false; $('view').parentElement.classList.remove('lpres'); jingle();
   const lk = districtLook({ time: 13, view: 'street' }), b = newScene(108, lk); applyLook(b, lk, { centre: [-3, -3], half: 108 });
   const t2 = buildDistrict(b.g, { hour: 13, minute: 0, night: lk.night, people: true, pads: list, colour, stops: true }); t2.setClock(13, 0); b.scene.fog.density = look.haze; const tb = makeTable(t2, b.g);
   const n = Mo.BUILT_ORDER.find((q) => list.includes(q)), st = sites[n], P0 = [st.x, st.y, st.z];
-  const to = { eye: [P0[0] + 10, P0[1] + 4, P0[2] + 12], at: [P0[0], P0[1] + 1.5, P0[2]], fov: 48 }, F0 = cam.fov, cv = { eye: [...EYE], at: [...AT], fov: F0, k: 1 };
-  b.camera = (c) => tableView(c, cv.eye, cv.at, cv.fov, cv.k);
   const d = drone(b.g, { colour, parcel: false }), carried = parcelBox(d.body, 0, -0.82, 0, 1); d.set(P0[0] - 24, P0[1] + 22, P0[2] - 26, 0);
   const visitor = child(b.g, { k: 1.16, ...ADULTS[4] }, { at: [P0[0] - 7, P0[1], P0[2] + 4], heading: Math.PI / 2 });
   /* the same three people stand in the room behind the table when the dive begins, and go with the room */
   const folk = ROOMFOLK.map(([lk, at, heading]) => child(b.g, lk, { at, heading }));
+  /* after the played review: the last spot of the dive is searched for, so that no tree, roof or wall stands in front of the camera or between it and the pad */
+  const E1 = clearEye(b.g, [d.group, visitor.group, ...folk.map((q) => q.group), tb.board, tb.room.group, ...tb.clouds, ...tb.outer], P0);
+  const to = { eye: E1, at: [P0[0], P0[1] + 1.5, P0[2]], fov: 48 }, F0 = cam.fov, cv = { eye: [...EYE], at: [...AT], fov: F0, k: 1 };
+  b.camera = (c) => tableView(c, cv.eye, cv.at, cv.fov, cv.k);
   b.tick = (t) => { runFx(); t2.tick(t); d.tick(t); visitor.tick(t); for (const q of folk) q.tick(t); };
   setScene(b);
   const nextWords = window.parent !== window && QS.get('next');
@@ -561,7 +580,7 @@ function built(list) {
   let held = null; window.sky.diveAt = (k) => { held = k; frame(k == null ? 1 : k); }; const frame = (k0) => { const k = HOLD ?? k0, e = ease(k), part = (a, z) => Math.min(1, Math.max(0, (e - a) / (z - a))), eH = ease(part(0, 0.7)), eV = ease(part(0.5, 1)), mix = (p, q, w) => p.map((v, i) => v + (q[i] - v) * w);
     /* across the town the camera heads for a spot above the pad's side of the hill (B), and comes down from there along a slant to its last spot,
        so that it comes down through the open air in front of the trees beside its last spot and not through their crowns */
-    const B = [P0[0] + 4, P0[2] + 5], hx = (i, j) => EYE[i] + (B[j] - EYE[i]) * eH + (to.eye[i] - B[j]) * eV;
+    const B = [P0[0] + (E1[0] - P0[0]) * 0.4, P0[2] + (E1[2] - P0[2]) * 0.4], hx = (i, j) => EYE[i] + (B[j] - EYE[i]) * eH + (to.eye[i] - B[j]) * eV;
     cv.eye = [hx(0, 0), EYE[1] + (to.eye[1] - EYE[1]) * eV + 30 * Math.sin(Math.PI * Math.min(1, part(0, 0.5) * 0.5 + part(0.5, 1) * 0.5)) * (1 - eV), hx(2, 1)];
     cv.at = mix(AT, to.at, ease(part(0, 0.85))); cv.fov = F0 + (48 - F0) * e; cv.k = 1 - e; b.scene.fog.density = look.haze + (lk.haze - look.haze) * e;
     // the table's rim falls away, the dark floor fades and the sky opens, the land beyond the town rises into place, and the clouds come back

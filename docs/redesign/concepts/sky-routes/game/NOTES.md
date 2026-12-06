@@ -53,8 +53,6 @@ After the rework the day map (`?map=2`) and the night map (`?map=6`) were also p
 
 - The signs still stand mostly in the top half of the picture, over the middle and back of the town, because that is where their places are; they cover parts of the ribbon of the first flight, although they are now nudged to leave as much of it showing as they can, and its label always finds a free place (pictures 27 and 30).
 - Some people stand nearer a sign than a sign's width, measured on the screen: at 1280 by 720 the ranger is about 30 pixels from the Pilot Licence sign, because she must stand by the lake for her words, and the nurse and the teacher are a little under a sign's width from the Make Way! sign. The game reports this in `window.game.near`.
-- Thirty in the Sky's sign stands at the foot of the Sky Tower and not above it, because the closer camera does not show the tower's top; Florence's words before it still say "Click the sign above the Sky Tower" (picture 20).
-- Playing Landing Pads again after Thirty in the Sky does not move a pad on the map, because the brief says the map uses Thirty in the Sky's own copy of the pads; the brief's play script expects a picture with the pad moved (`QUESTIONS.md`, question 15).
 - Sound, the slow drift of the camera and the smoothness of the arrivals could not be checked in this container.
 
 ## The proud test, round 1
@@ -95,3 +93,11 @@ I answered from the contact sheet of run 8 (`pictures/play/sheet.jpg`), made aft
 4. **Am I impressed by the experience a child will have?** Yes, from what I can see in pictures. The journey from the bright morning town to the glowing night town with the child's own marks on it is a real reward. I could not watch the movement or hear the sound, so the owner should play it.
 
 I stopped after this round, because every answer is yes and the remaining weak points are small or need a decision from the director (question 15).
+
+## Repairs after the independent reviewer's play (faults 2, 17 and 18, and play 3)
+
+- **The map always shows the newest choice** (the director's answer to question 15). Each time a level ends, the game notes whether it changed the child's own pads, rules or path or Thirty in the Sky's copies of them (`skyroutes.newest.v1`), and the map reads whichever is newer. With no note, the copies are used where there are any, as before. A new game, `?map=N` and `?step=N` clear the note. Proof: in a `?map=5` game, Landing Pads, Sky Rules and Make Way! were each opened again from their signs, a different choice was written to the record from inside the level's frame as the level writes it, and the level's "next" was sent. The pads moved from 1, 3 and 6 to 2, 5 and 8; the glass over the lake and the airfield went, leaving only the school's; and the wide band became the dashed line alone (`pictures/repairs/01` to `06`, and `cmp-rules.jpg`, `cmp-way.jpg`). These were not real plays of the levels, because their builders are repairing them now. The full run will replay Landing Pads for real and print whether the map shows the newest pads.
+- **Florence's words before Thirty in the Sky** now say "Click the sign at the Sky Tower."
+- **A locked sign** now makes Florence say which job opens it, for example "First play Sky Rules." (`pictures/repairs/07-locked-sign-florence.jpg`). The small plate under the sign that said the same words was removed, because it covered the sign beside it and said the same thing twice.
+- **The label "Your first flight"** is always drawn in front of the signs, so it can never slide under one while the camera drifts. It still looks for a free place first (`pictures/repairs/08-first-flight-label-night.jpg`).
+- **The world map's two overlapping names** are not in this folder. The journey of the opening (`levels/0-opening/journey/streets-to-sky.js`) imports the world from `city-streets/journey/world.js`, where "Wildlife Detective" and "Operation Surprise" are placed.

@@ -71,7 +71,7 @@ const CRAFT = 4, CK = CRAFT / 2.5;   // drones and taxis 1.6 times the brief's s
 const town = buildDistrict(s.g, { hour: 15, minute: 0, night: look.night, pads: PADS, colour: COLOUR, people: true });
 // the brief's line of sight, from the south-west, low and slanted. While the child paints, the camera stands far enough back for every square to be in the picture;
 // while the child watches a test and judges its result, it comes in along the same line so that the town fills the width (coordinator, 5 Dec 2026)
-const FAR = { eye: [-98, 50, 96], at: [-2, 5, 2] }, NEAR = { eye: [-84, 48, 72], at: [6, 9, -14] };
+const FAR = { eye: [-20, 78, 112], at: [0, 0, -14] }, NEAR = { eye: [-16, 64, 92], at: [4, 6, -18] };   // from the south and a little higher, so that the plot lies across the width and Heron Lake is large enough to paint (played review, 6 Dec 2026)
 if (QS.get('far')) { const v = QS.get('far').split(',').map(Number); FAR.eye = v.slice(0, 3); FAR.at = v.slice(3, 6); }   // ?far=ex,ey,ez,ax,ay,az tries another painting camera, for checking only
 if (QS.get('near')) { const v = QS.get('near').split(',').map(Number); NEAR.eye = v.slice(0, 3); NEAR.at = v.slice(3, 6); }   // ?near= the same for the close view, for checking only
 const EYE = [...FAR.eye], AT = [...FAR.at];
@@ -136,7 +136,8 @@ function pictureSign(svg, x, z) {
   return sp; }
 const SIGN_AT = { school: [-38, 10], lake: [47, -30], planes: [57, 21] } /* inside each area, where the signs cover no other sign (QUESTIONS.md) */, SIGN_PIC = { school: SVG.bell, lake: SVG.heron, planes: SVG.plane };
 const padIn = (name) => PADS.some((n) => SITES[n - 1] && AREAS[name].some((c) => c[0] === SITES[n - 1].cell[0] && c[1] === SITES[n - 1].cell[1]));
-for (const name of Object.keys(AREAS)) { const [x, z] = SIGN_AT[name]; pictureSign(SIGN_PIC[name], x, z); const p = plate(s, '', [x, 33.4, z], 'area'); /* it hangs from just beneath the picture sign */ p.el.innerHTML = `${esc(W.names[name])}${padIn(name) ? `<em>${esc(W.padHere)}</em>` : ''}`; }
+const AREA_PAIRS = [];
+for (const name of Object.keys(AREAS)) { const [x, z] = SIGN_AT[name]; const sp = pictureSign(SIGN_PIC[name], x, z); const p = plate(s, '', [x, 33.4, z], 'area'); AREA_PAIRS.push({ sp, plate: p }); /* it hangs from just beneath the picture sign */ p.el.innerHTML = `${esc(W.names[name])}${padIn(name) ? `<em>${esc(W.padHere)}</em>` : ''}`; }
 
 // ---- the height sheets: very faint glass over the whole plot, one at 22 or two at 18 and 26 ------------------------------------------------
 const sheets = [18, 22, 26].map((y) => { const m = new THREE.Mesh(new THREE.CircleGeometry(1, 72), new THREE.MeshBasicMaterial({ color: '#8fc8f0', transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.scale.set(84, 63, 1); m.position.set(-3, y, -3); m.renderOrder = 3; s.g.add(m); return { y, m }; });
@@ -265,14 +266,14 @@ function addPin(pin) {
   const p = plate(s, '', [at[0], y, at[2]], 'pin'); p.el.innerHTML = PIN_FACE[pin.kind] || '!'; p.el.title = ''; p.el.setAttribute('role', 'button'); p.el.dataset.kind = pin.kind;
   Object.assign(p, { post, at, home: pin.at, y, text: pin.text, kind: pin.kind }); pins.push(p);
   // one pin's words at a time: the pin under the pointer shows its words, and a click keeps them until another pin is clicked or the same one again (review, 6 Dec 2026)
-  const open = (sticky) => { closePinSay(); pinSay = plate(s, p.text, [p.at[0], p.y, p.at[2]], 'pinsay'); pinSay.of = p; pinSay.sticky = sticky; p.el.classList.add('open'); spreadPins(); };
+  const open = (sticky) => { closePinSay(); pinSay = plate(s, p.text, [p.at[0], p.y, p.at[2]], 'pinsay'); pinSay.of = p; pinSay.sticky = sticky; p.el.classList.add('open'); spreadPins(clearNums(untangle())); };
   p.el.addEventListener('pointerenter', () => { if (pinSay && pinSay.sticky) return; open(false); });
   p.el.addEventListener('pointerleave', () => { if (pinSay && pinSay.of === p && !pinSay.sticky) closePinSay(); });
   p.el.addEventListener('click', (e) => { e.stopPropagation(); const was = pinSay && pinSay.of === p && pinSay.sticky; if (was) { closePinSay(); return; } beep(660, 0.06); open(true); });
   return p; }
 // the pins never overlap: each frame they are pushed apart on the screen until their middles are at least 50 pixels apart, and clear of the speech, place and closed signs
-function spreadPins() { if (!pins.length) return; const r = canvas.getBoundingClientRect(), MIN = 50, pt = pins.map((p) => project(p.pos.x, p.pos.y, p.pos.z, r)), off = pins.map(() => [0, 0]);
-  const boxes = [...Object.values(speech).map((q) => q.el), ...document.querySelectorAll('#plates .plate.area, #plates .plate.closed')].map((el) => { const b = el.getBoundingClientRect(); return b.width ? [b.left - 26, b.top - 26, b.right + 26, b.bottom + 26] : null; }).filter(Boolean);
+function spreadPins(avoid = []) { if (!pins.length) return; const r = canvas.getBoundingClientRect(), MIN = 50, pt = pins.map((p) => project(p.pos.x, p.pos.y, p.pos.z, r)), off = pins.map(() => [0, 0]);
+  const boxes = avoid.map((q) => [q[0] - 26, q[1] - 26, q[2] + 26, q[3] + 26]);
   for (let it = 0; it < 16; it++) { for (let a = 0; a < pins.length; a++) for (let b = a + 1; b < pins.length; b++) { const dx = pt[a][0] + off[a][0] - pt[b][0] - off[b][0], dy = pt[a][1] + off[a][1] - pt[b][1] - off[b][1], d = Math.hypot(dx, dy);
       if (d >= MIN) continue; const ux = d > 0.5 ? dx / d : (a % 2 ? 1 : -1), uy = d > 0.5 ? dy / d : 0, m = (MIN - d) / 2 + 0.5; off[a][0] += ux * m; off[a][1] += uy * m; off[b][0] -= ux * m; off[b][1] -= uy * m; }
     for (let a = 0; a < pins.length; a++) for (const [l, t, rr, bb] of boxes) { const x = pt[a][0] + off[a][0], y = pt[a][1] + off[a][1]; if (x <= l || x >= rr || y <= t || y >= bb) continue;
@@ -280,11 +281,33 @@ function spreadPins() { if (!pins.length) return; const r = canvas.getBoundingCl
   pins.forEach((p, n) => { const tr = `${Math.round(off[n][0])}px ${Math.round(off[n][1])}px`; p.el.style.translate = tr; if (pinSay && pinSay.of === p) pinSay.el.style.translate = tr; }); }
 
 // the number sign of a flight never sits on a place sign (coordinator, 6 Dec 2026): it is moved to the nearest clear edge of that sign
-function clearNums() { if (!flights.length) return; const signs = [...document.querySelectorAll('#plates .plate.area, #plates .plate.closed')].map((el) => el.getBoundingClientRect()).filter((b) => b.width);
+function clearNums(avoid) { if (!flights.length) return avoid; const placed = [...avoid];
   for (const q of flights) { const el = q.num && q.num.el; if (!el) continue; el.style.translate = ''; if (q.num.hide || el.style.display === 'none') continue; const b = el.getBoundingClientRect(); if (!b.width) continue;
-    let dx = 0, dy = 0; for (const g of signs) { const l = g.left - b.width / 2 - 4, rr = g.right + b.width / 2 + 4, t = g.top - b.height / 2 - 4, bb = g.bottom + b.height / 2 + 4, x = (b.left + b.right) / 2 + dx, y = (b.top + b.bottom) / 2 + dy;
-      if (x <= l || x >= rr || y <= t || y >= bb) continue; const mv = [[l - x, 0], [rr - x, 0], [0, t - y], [0, bb - y]].sort((u, v) => Math.hypot(...u) - Math.hypot(...v))[0]; dx += mv[0]; dy += mv[1]; }
-    if (dx || dy) el.style.translate = `${Math.round(dx)}px ${Math.round(dy)}px`; } }
+    const [dx, dy] = pushOut([b.left, b.top, b.right, b.bottom], placed, 4); if (dx || dy) el.style.translate = `${Math.round(dx)}px ${Math.round(dy)}px`; placed.push([b.left + dx, b.top + dy, b.right + dx, b.bottom + dy]); }
+  return placed; }
+// ---- no card, note or label ever lies on another (played review, 6 Dec 2026) ------------------------------------------------------------------
+// Each frame the picture signs and the title band are fixed; then the place names, the "Always closed" signs, the gap's words, the notes and the
+// "must be able to land" sign are each moved the shortest way clear of everything placed before them; then the flights' numbers; then the pins.
+function pushOut(rect, boxes, pad) { let dx = 0, dy = 0;
+  for (let it = 0; it < 10; it++) { let moved = false;
+    for (const q of boxes) { const l = q[0] - pad, t = q[1] - pad, rr = q[2] + pad, bb = q[3] + pad, x0 = rect[0] + dx, y0 = rect[1] + dy, x1 = rect[2] + dx, y1 = rect[3] + dy;
+      if (x1 <= l || x0 >= rr || y1 <= t || y0 >= bb) continue;
+      const mv = [[l - x1, 0], [rr - x0, 0], [0, t - y1], [0, bb - y0]].sort((u, v) => Math.hypot(...u) - Math.hypot(...v))[0]; dx += mv[0]; dy += mv[1]; moved = true; }
+    if (!moved) break; }
+  return [dx, dy]; }
+const shownPlate = (el) => el.style.display !== 'none' && getComputedStyle(el).display !== 'none' && +getComputedStyle(el).opacity > 0.05;
+function spriteBox(sp) { if (!sp.visible) return null; const r = canvas.getBoundingClientRect(), p = sp.position, h = sp.scale.y / 2, t = project(p.x, p.y + h, p.z, r), b = project(p.x, p.y - h, p.z, r), c = project(p.x, p.y, p.z, r), w = Math.abs(b[1] - t[1]);
+  return [c[0] - w / 2, Math.min(t[1], b[1]), c[0] + w / 2, Math.max(t[1], b[1])]; }
+const UNTANGLE = ['area', 'closed', 'gapw', 'speech', 'locked'];
+function untangle() { const fixed = [...document.querySelectorAll('.top > *')].map((el) => { const b = el.getBoundingClientRect(); return b.width ? [b.left, b.top, b.right, b.bottom] : null; }).filter(Boolean);
+  const own = new Map(AREA_PAIRS.map((q) => [q.plate.el, q.sp])), sprites = AREA_PAIRS.map((q) => ({ sp: q.sp, box: spriteBox(q.sp) })).filter((q) => q.box);
+  for (const q of sprites) fixed.push(q.box);
+  if (S.step === 'build') { const r = canvas.getBoundingClientRect(); for (const cells of Object.values(AREAS)) for (const [i, j] of cells) { const x0 = 12 * i - 87, z0 = 12 * j - 75, y = groundAt(x0 + 6, z0 + 6), c = [[x0, z0], [x0 + 12, z0], [x0 + 12, z0 + 12], [x0, z0 + 12]].map(([x, z]) => project(x, y, z, r));
+    fixed.push([Math.min(...c.map((v) => v[0])), Math.min(...c.map((v) => v[1])), Math.max(...c.map((v) => v[0])), Math.max(...c.map((v) => v[1]))]); } }   // nothing covers a square the child may want to paint
+  for (const cls of UNTANGLE) for (const el of document.querySelectorAll(`#plates .plate.${cls.split(' ').join('.')}`)) { el.style.translate = ''; if (!shownPlate(el)) continue; const b = el.getBoundingClientRect(); if (!b.width) continue;
+    const mine = own.get(el), against = fixed.filter((q) => !mine || !sprites.some((o) => o.sp === mine && o.box === q));   // a place's name hangs from its own picture sign
+    const [dx, dy] = pushOut([b.left, b.top, b.right, b.bottom], against, 5); if (dx || dy) el.style.translate = `${Math.round(dx)}px ${Math.round(dy)}px`; fixed.push([b.left + dx, b.top + dy, b.right + dx, b.bottom + dy]); }
+  return fixed; }
 
 const nextWords = ['Send the first 3 flights', 'Send the next 3 flights', 'Send the last 2 flights'];
 const T = { on: false, t: 0, waves: [], holdK: null, heldAt: null, idle: 0, lastReal: 0, events: [] };
@@ -496,14 +519,14 @@ let lastNow = performance.now();
 s.tick = (t) => { const now = performance.now(), dt = Math.min(0.5, (now - lastNow) / 1000); lastNow = now; town.tick(t); demo.a.tick(t); demo.b.tick(t); if (oneTaxi) oneTaxi.tick(t); for (const q of flights) q.c.tick(t); for (const q of endFleet) q.c.tick(t);
   if (!drag && !document.querySelector('.slider.drag')) CAM.driftT += dt * SPEED;
   if (!ending) { tickNear(now); const k = Math.min(1, (now - CAM.t0) / 1000 * SPEED / 2.5); swing = CAM.from + (CAM.to - CAM.from) * ease(k); placeCamera(now); placeCut(); }
-  spreadPins(); clearNums();
+  spreadPins(clearNums(untangle()));
   tickFx(now);
   tickTest(now); tickEnd(now); };
 // the place of a cell on the screen, for the play script; and the numbers of the result on show
 const cellSpot = (i, j) => { const [x, z] = cellMiddle(i, j); return project(x, groundAt(x, z), z, canvas.getBoundingClientRect()); };
 Object.defineProperty(window.sky, 'heldAt', { get: () => T.heldAt }); Object.defineProperty(window.sky, 'moments', { get: () => moments.slice() }); Object.defineProperty(window.sky, 'frozen', { get: () => fxFrozen !== null }); Object.defineProperty(window.sky, 'frozenFor', { get: () => freezeName }); Object.defineProperty(window.sky, 'lastDust', { get: () => lastDust && project(...lastDust, canvas.getBoundingClientRect()).map(Math.round).concat(lastDust.map(Math.round)) }); Object.defineProperty(window.sky, 'effects', { get: () => fx.length });
 window.sky.freezeOn = (name, ms = 0) => { freezeOn.set(name, ms); }; window.sky.unfreeze = () => { if (fxFrozen === null) return; const d = performance.now() - fxFrozen; for (const e of fx) e.t0 += d; fxFrozen = null; for (const a of document.getAnimations()) a.play(); };   // a getter: Object.assign would copy only its first value
-Object.assign(window.sky, { root: s.g, THREE, cellSpot, hold: (k) => { T.holdK = k; T.heldAt = null; },
+Object.assign(window.sky, { root: s.g, THREE, cellSpot, proj: (x, y, z) => project(x, y, z, canvas.getBoundingClientRect()), groundAt, hold: (k) => { T.holdK = k; T.heldAt = null; },
   test: () => { const t = S.tests[S.shown]; if (!t) return null; const r = t.R; return { rules: rulesRecord(t.rules), flown: r.flown, closeCalls: r.closeCalls.length, onTime: r.onTime, noWay: r.noWay, late: r.late, headOn: r.meetings.filter((m) => m.headOn).length, longestWave: +r.longestWave.toFixed(2), waves: r.waves.map((w) => +w.length.toFixed(2)), pins: r.pins.length, marks: rowsOf(r).map((q) => q.mark), florence: floSays(r, rowsOf(r)) }; },
   pins: () => pins.map((p) => ({ kind: p.kind, text: p.text })), tests: () => S.tests.length });
 

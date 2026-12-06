@@ -138,6 +138,10 @@ What was repaired for round 5: the play script can now stop the effects' clock h
 3. Am I proud of my work? Yes, and now of the sky screen too. These are the pictures I am proud of: the sunset on the hospital roof (`pictures/feel/01-first-picture-fading-in.jpg`); the dusk town seen at a tilt, with the path running straight across it from the red cross to Old Town and the yellow handles above it (`pictures/play/02-sky-screen.jpg`); the narrow path with Taxi 7 in its yellow ring, the craft near the path bright and the others quiet (`pictures/play-again/14-again-narrow-taxi-7-not-clicked.jpg`); "The whole sky" as a still town with every craft settled and a pale border round the picture (`pictures/play/09-whole-sky-8-seconds.jpg`); the landing in warm light (`pictures/feel/12-landing-dust-ring.jpg`); and the band during a flight at 1024x768 (`pictures/check/fit-1024x768-run.jpg`).
 4. Am I impressed by the experience a child will have? Yes, with two reservations that I list under "What is still weak". The sky screen now reads at a glance: a child sees a town, a line from the hospital to the man's house, and the few craft that matter, and the choice of "The whole sky" is now shown by its effect, a town that falls still.
 
+## Repair after the played review (6 December 2026)
+
+Fault 16 of `../../REVIEW-played.md`: on a replay where the child kept "No path", the closing still said that the autopilot would clear the path the child chose. "No path" now has its own placeholder closing (see `QUESTIONS.md`), and the other three choices keep the brief's words. All four closings were pictured at 1280x720 and fit: `pictures/check/end-none.jpg`, `end-narrow.jpg`, `end-wide.jpg` and `end-whole.jpg`, together in `pictures/check/end-sheet.jpg`.
+
 ## What is still weak
 
 - The emergency drone's blue light lies on the ground under it, so with the tilted camera it shows a little below the drone rather than round it (`pictures/play/04-no-path-15-seconds.jpg`). It is now small, but a child may read it as a second shape.

@@ -45,7 +45,8 @@ const waited = (sec) => { counts.longestWait = Math.max(counts.longestWait, Math
 let step = 'map';
 window.sky = { get step() { return step; }, record: () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }, counts, get cam() { return fc; }, get race() { return rc; },
   // for the play script: where a thing that can be clicked is on the page, in pixels
-  where: (name) => { const r = canvas.getBoundingClientRect(), p = spots[name]; return p ? project(...toWorld(...p()), r) : null; }, ready: false };
+  where: (name) => { const r = canvas.getBoundingClientRect(), p = spots[name]; return p ? project(...toWorld(...p()), r) : null; },
+  at: (x, y, z) => project(...toWorld(x, y, z), canvas.getBoundingClientRect()), ready: false };
 const spots = {};
 
 // ---- the page fades in from sky blue once its first picture is drawn (B4), and the air's sound runs under everything once the child has pressed (B5)
@@ -86,7 +87,7 @@ function takeOver(first) {
 // circling it in the upper half, whole and clear of the title pill (the brief's view had eye (39, 10.5, 2), at (39, 5, -7.5), field of view 42)
 const ROOF = { eye: toWorld(48.7, 9.4, 0.9), at: toWorld(35.85, 10.8, -14.36), fov: 74 };
 const CORNERS = [[35.5, -9], [42.5, -9], [35.5, -5.5], [42.5, -5.5]];
-const roof = { picks: [], drones: [], rings: [], names: [], up: -1, ready: false, circling: [], circleColour: null, circleT: 0, square: [], people: [] };
+const roof = { hov: -1, picks: [], drones: [], rings: [], names: [], up: -1, ready: false, circling: [], circleColour: null, circleT: 0, square: [], people: [] };
 const ring = (parent, x, y, z, r1, r2) => { const m = new THREE.Mesh(new THREE.RingGeometry(r1, r2, 56), new THREE.MeshBasicMaterial({ color: YELLOW, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.renderOrder = 2; parent.add(m); return m; };
 
 function buildRoof() {
@@ -108,13 +109,20 @@ function buildRoof() {
     // from the director's roof view (from the east) the four drones make a diamond on the screen: pink on the left, orange at the top, teal on the
     // right and purple at the bottom. Each name stands on the free side of its drone, so that no name covers a drone or falls under the band
     const NAME = [[[35.5, 8.7, -9], ''], [[44.3, 5.1, -9], 'side right'], [[35.5, 5.1, -3.7], 'side left'], [[44.3, 5.1, -5.5], 'side right']][i];
-    roof.names.push(plate(s, WORDS.names[COLOURS[i]], toWorld(...NAME[0]), NAME[1]));
-    // low boxes, so that a click on a drone of the back row never lands on the box of the drone in front of it
-    roof.picks[i] = hitBox(s, sky, x, 4.9, z, 3.0, 1.7, 3.0, () => roof.ready && step === 'colour', () => choose(i)); c.lift = 0;
+    const nm = plate(s, WORDS.names[COLOURS[i]], toWorld(...NAME[0]), NAME[1]); roof.names.push(nm);
+    // played review (6 December 2026): each name can be clicked too, and chooses its own drone
+    nm.el.style.pointerEvents = 'auto'; nm.el.style.cursor = 'pointer'; nm.el.addEventListener('click', () => { if (roof.ready && step === 'colour') choose(i); });
+    c.lift = 0;
     spots[COLOURS[i]] = () => [x, 6, z]; });
   for (const p of roof.names) p.hide = true;
+  // played review (6 December 2026): a click chooses the drone whose middle or ring is nearest the pointer on the screen, so that a click on the middle
+  // of the teal drone can never choose the purple drone in front of it (the boxes of the four drones overlapped from this view)
+  const view = document.getElementById('view');
+  canvas.addEventListener('pointermove', (e) => { roof.hov = roofPick(e); if (roof.hov >= 0) view.classList.add('can'); });
+  canvas.addEventListener('pointerleave', () => { roof.hov = -1; });
+  canvas.addEventListener('click', (e) => { const i = roofPick(e); if (i >= 0) choose(i); });
   // a drone the pointer rests on lifts 0.3 and its ring brightens (B2)
-  extra.push((t, dt) => { roof.drones.forEach((c, i) => { const on = roof.ready && hover === roof.picks[i] && i !== roof.up && !c.moving, was = c.lift; c.lift += ((on ? 0.3 : 0) - c.lift) * Math.min(1, dt * 12);
+  extra.push((t, dt) => { roof.drones.forEach((c, i) => { const on = roof.ready && step === 'colour' && roof.hov === i && i !== roof.up && !c.moving, was = c.lift; c.lift += ((on ? 0.3 : 0) - c.lift) * Math.min(1, dt * 12);
       roof.rings[i].material.color.set(YELLOW).multiplyScalar(on ? 1.45 : 1); if (!c.moving && i !== roof.up && Math.abs(c.lift - was) > 1e-4) c.set(c.base[0], c.base[1] + c.lift, c.base[2], c.heading);
       if (i === roof.up || c.moving || c.lift > 0.01) c.tick(t); }); circleTick(t, dt); });
 }
@@ -133,6 +141,13 @@ async function arrive(direct) {
     extra.push(fog); await fc.glideTo(ROOF, 2.5, 16); extra.splice(extra.indexOf(fog), 1); if (veil) veil.style.opacity = '0'; w.removeFromParent(); }
   roof.ready = true; window.sky.ready = true;
 }
+// which of the four drones a click is for: the nearest on the screen, measured to the drone's middle and to the middle of its ring, within about one
+// and a half ring widths, so that empty roof far from every drone chooses nothing
+function roofPick(e) { if (!(roof.ready && step === 'colour')) return -1; const r = canvas.getBoundingClientRect(), mx = e.clientX, my = e.clientY; let best = -1, bd = Infinity;
+  roof.drones.forEach((c, i) => { const [x, y, z] = c.base, P = (a, b, q) => project(...toWorld(a, b, q), r), m = P(x, y + 0.2, z), g = P(x, 5.07, z), e1 = P(x + 1.62, 5.07, z), e2 = P(x, 5.07, z + 1.62);
+    const rad = Math.max(Math.hypot(e1[0] - g[0], e1[1] - g[1]), Math.hypot(e2[0] - g[0], e2[1] - g[1])), d = Math.min(Math.hypot(mx - m[0], my - m[1]), Math.hypot(mx - g[0], my - g[1]));
+    if (d < rad * 1.5 && d < bd) { bd = d; best = i; } });
+  return best; }
 // the family hop down from the top deck to the square, one after another
 function hop(list) { list.forEach((f, i) => { const y0 = f.position.y; f.position.y = 2.8; tw(0.5 + i * 0.15, (k) => { const e = Math.min(1, k); f.position.y = y0 + (1 - e) * 2.8 * (1 - e) + Math.sin(e * Math.PI) * 0.7; }); }); }
 
@@ -173,7 +188,10 @@ function confirm() { if (roof.up < 0 || step !== 'colour') return; const colour 
 const WIDE = { eye: toWorld(14, 38, 46), at: toWorld(-10, 2, -19), fov: 60 };   // wide enough that the hill and the Depot keep clear of the edges at 1024 by 768 too
 // director's decision after the review (6 December 2026): the van stops at the kerb of Hill Road on the last road square before the homes and nearest the
 // Hill Top green (column 8, row 6), on the side towards the green, and its parcel hops up to the grandmother
-const VAN_WAY = [[30, -3], [28, 1.5], [-37.6, 1.5], [-37.6, -29.5]];
+// played review (6 December 2026): the van waits on the open road just west of the crossing below the Sky Tower, in plain sight of the wide view, and
+// not in the Depot yard, where the shop roofs hid it when Florence asks the child to click it
+const VAN0 = [15, 1.5];
+const VAN_WAY = [VAN0, [-37.6, 1.5], [-37.6, -29.5]];
 const SITE1 = SITES[0].at, GRAN = [-61, 9, -31];          // she stands beside the landing place of site 1 (see QUESTIONS.md)
 // independent review (6 December 2026): the van's ride plays at double speed, 5.5 seconds in place of 11, while its sign counts quickly up to 14 minutes
 const DUR = { drone: 5, van: 5.5 };
@@ -184,7 +202,7 @@ const HILL_T = { eye: [-40, 32, -8], at: [-47, 5, -32], fov: 52 }, HILL = { eye:
 const rc = { van: null, drone: null, sent: { van: false, drone: false }, done: { van: false, drone: false }, kVan: 0, kDrone: 0, plates: {}, rings: {}, edge: {}, follow: null, queue: [], busy: false, blockT0: 0 };
 
 function buildRace() {
-  const v = group(sky, 30, 0, -3); rc.van = v; v.visible = false;
+  const v = group(sky, VAN0[0], 0, VAN0[1]); rc.van = v; v.visible = false;
   // a white block van 5 long, nose along +x before it is turned: the box, the cab with its windscreen, four wheels and a parcel painted on each side
   const W = '#fbfbf6', dark = '#2a2f3c';
   blk(v, -0.5, 0, 4.0, 2.2, 0.45, 2.3, W); blk(v, 2.0, 0, 1.0, 2.1, 0.45, 1.6, W); blk(v, 2.48, 0, 0.06, 1.7, 1.25, 0.65, '#9fd0f2', { shadow: false });
@@ -193,9 +211,9 @@ function buildRace() {
   // its back, which the camera sees while it rides behind: two doors with windows, tail lights and a bumper, so that it reads as a van and not a box
   blk(v, -2.52, 0, 0.04, 0.06, 0.6, 2.05, dark, { shadow: false }); for (const sd of [-1, 1]) { blk(v, -2.52, sd * 0.52, 0.04, 0.72, 1.75, 0.7, '#9fd0f2', { shadow: false }); blk(v, -2.52, sd * 0.92, 0.04, 0.22, 0.85, 0.4, '#e0453a', { shadow: false }); blk(v, -2.52, sd * 0.2, 0.06, 0.08, 1.3, 0.22, dark, { shadow: false }); }
   blk(v, -2.6, 0, 0.16, 2.25, 0.4, 0.26, dark, { shadow: false });
-  v.rotation.y = -Math.PI / 2;     // facing south, out of the yard
-  rc.rings.van = ring(sky, 30, 0.12, -3, 3.6, 4.3); rc.rings.van.visible = false;
-  rc.vanPick = hitBox(s, sky, 30, 0, -3, 8, 5, 8, () => step === 'race' && rc.ready && !rc.sent.van, () => send('van'));
+  v.rotation.y = Math.PI;     // facing west, along the road it will take
+  rc.rings.van = ring(sky, VAN0[0], 0.12, VAN0[1], 3.6, 4.3); rc.rings.van.visible = false;
+  rc.vanPick = hitBox(s, sky, VAN0[0], 0, VAN0[1], 9, 5, 9, () => step === 'race' && rc.ready && !rc.sent.van, () => send('van'));
   spots.van = () => [v.position.x, v.position.y + 1.2, v.position.z];
   rc.gran = grandmother(sky, { at: GRAN, heading: Math.atan2(39 - GRAN[0], -9 - GRAN[2]) }); rc.gran.group.scale.setScalar(3); rc.gran.group.visible = false;
   extra.push((t) => rc.gran.tick(t));

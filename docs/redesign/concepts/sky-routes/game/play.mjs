@@ -168,13 +168,13 @@ console.log(`levels played: ${JSON.stringify(g.played)}; the whole run took ${Ma
 if (from === 1 && to === 7) {
   // Landing Pads again from the map: the pads go to 1, 3 and 7 and are kept; the map must show the pad moved
   await clickSign(p, 2); await play(p, 2, 2, (q, ctx) => LEVEL[2](q, ctx, [[1, 3, 7]])); await mapShot(p, 'after-landing-pads-again');
-  const pads = await p.evaluate(() => JSON.parse(localStorage.getItem('skyroutes.v1')).pads); console.log(`   pads after playing again: ${JSON.stringify(pads)} ${JSON.stringify(pads) === '[1,3,7]' ? '(right)' : '(NOT 1, 3 and 7)'}`);
+  const pads = await p.evaluate(() => JSON.parse(localStorage.getItem('skyroutes.v1')).pads); console.log(`   pads after playing again: ${JSON.stringify(pads)} ${JSON.stringify(pads) === '[1,3,7]' ? '(right)' : '(NOT 1, 3 and 7)'}`); const shownPads = await p.evaluate(() => window.game.padsShown()); console.log(`   pads on the map: ${JSON.stringify(shownPads)} ${JSON.stringify(shownPads) === '[1,3,7]' ? '(the newest choice)' : '(NOT the newest choice)'}`);
   await p.close();
   // a sign that is not open, clicked in a game where only the opening has been played
   const q = await openGame('map=0'); shown = 0; await mapShot(q, 'only-the-opening-played'); // the sign's words stay 3 seconds, and a picture can take longer than that on this machine, so for this picture only a wait of 3 seconds is made a minute
   await q.evaluate(() => { const st = window.setTimeout; window.setTimeout = (fn, ms, ...a) => st(fn, ms === 3000 ? 60000 : ms, ...a); });
   await clickSign(q, 4); await q.waitForTimeout(700);
-  console.log('   words of the locked sign:', await q.evaluate(() => [...document.querySelectorAll('.plate.reason')].filter((e) => e.style.display !== 'none').map((e) => e.textContent).join(' | ')));
+  console.log('   Florence after the locked sign:', await q.evaluate(() => document.body.innerText.includes('First play Sky Rules.') ? 'First play Sky Rules.' : 'NOT SAID'));
   await save(q, 'map-locked-sign-clicked');
   await q.close();
   // the pointer rested on the nurse, in a fresh page so that the locked sign's words (kept a minute above) are not in the picture

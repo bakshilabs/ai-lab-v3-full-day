@@ -35,6 +35,7 @@
   .book .day { padding: 6px 10px 7px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 12px; }
   .book .day b { display: block; margin-bottom: 4px; font: 800 20px/1.1 var(--ui-display); }
   .book .day ul { display: grid; grid-template-columns: 1fr; gap: 1px; margin: 0; padding: 0; list-style: none; font: 700 17px/1.2 var(--ui-body); }
+  .book .same { margin: 0; padding: 8px 10px; font: 700 17px/1.3 var(--ui-body); }
   .book .day li { display: flex; align-items: center; gap: 6px; } .book .day svg { width: 24px; height: 24px; flex: none; }
   .book ol li .ri { display: inline-block; width: 1.4em; height: 1.4em; margin-right: .45em; vertical-align: -.36em; } .book ol li .ri svg { width: 100%; height: 100%; display: block; }
   /* the director's decision (QUESTIONS.md, 30): where a book 720 wide cannot hold its lines at 16 pixels, it is made larger, wide, with the two days beside the rules */
@@ -64,9 +65,9 @@
   .wcard.land::after { content: ''; position: absolute; left: 50%; bottom: -24px; width: 104px; height: 24px; margin-left: -52px; border: 4px solid rgba(150, 120, 80, .75); border-radius: 50%; pointer-events: none; animation: dust .5s ease-out forwards; }
   .dbox.hot { background: var(--ui-sun); cursor: pointer; outline: 4px dashed var(--ui-ink); outline-offset: -12px; }
   /* ---- the three jobs, in the band ---- */
-  .jobs { flex: 1 1 0; min-width: 0; } .jobs > b { display: block; margin-bottom: 5px; font: 800 17px/1.1 var(--ui-display); }
+  .jobs { flex: 1 1 0; min-width: 0; } .jobs > b { display: block; margin-bottom: 5px; font: 800 18px/1.1 var(--ui-display); }
   .jobs .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-  .job { padding: 6px 10px 7px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 12px; font: 600 15px/1.25 var(--ui-body); } .job b { font-family: var(--ui-display); font-weight: 800; }
+  .job { padding: 6px 10px 7px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 12px; font: 600 17px/1.25 var(--ui-body); } .job b { font-family: var(--ui-display); font-weight: 800; }
   .band.jobsband .say { flex-basis: 100%; max-width: none; } .band.jobsband .tray { flex: 1 1 100%; justify-content: space-between; flex-wrap: nowrap; align-items: end; } .band.jobsband .tray .btn { flex: none; }
   .band.jobsband { min-height: 0; } .band.jobsband .flo { height: 140px; width: 108px; }
 
