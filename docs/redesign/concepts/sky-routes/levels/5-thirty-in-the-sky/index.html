@@ -50,7 +50,7 @@
   .desk .hd .ico { flex: none; width: 28px; height: 28px; padding: 3px; border-radius: 9px; background: var(--lamp); stroke: var(--keyline); } .desk .hd .ico .f { fill: var(--keyline); }
   .desk h3 { margin: 0; font: 800 17px/1.15 var(--ui-display); color: #fff; }
   .desk .last { flex: 1 1 100%; margin: 0; font: 600 15px/1.2 var(--ui-body); color: #c9d3ea; }
-  .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }   /* one card a row, so that every key of the gap and the heights is wide enough for its tick */
   .ch { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
   .desk .cb { position: relative; min-height: 54px; padding: 3px 6px; color: #fff; background: linear-gradient(#45598a, var(--key)); border: 3px solid var(--keyline); border-radius: 12px; box-shadow: 0 4px 0 var(--keyline); font: 700 15px/1.12 var(--ui-body); cursor: pointer; }
   .desk .cb:hover:not(:disabled) { background: linear-gradient(#5168a0, #43568a); }
@@ -101,6 +101,15 @@
   .daycard .rb.on { background: var(--ui-sun); }
   .daycard .pg[hidden] { display: none; }
   .daycard .pg:disabled { opacity: .45; cursor: default; }
+  .daycard.shut { padding: 6px 8px 4px; } .daycard.shut .drow { display: none; }
+  .dtab { align-self: flex-start; display: flex; align-items: center; justify-content: center; width: 72px; height: 46px; padding: 0; color: var(--ui-ink); background: #fff; border: 3px solid var(--ui-ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ui-ink); cursor: pointer; }
+  .dtab:hover { background: var(--ui-sun); } .dtab svg { width: 46px; height: 32px; } .daycard:not(.shut) .dtab .chev { transform: rotate(180deg); transform-origin: 35px 7px; }
+  /* one height for the band on every screen of the day (the director, after the review): the town's picture keeps the same size before, during and after
+     a part and on the whole day; the rule desk and the last picture keep their own bands */
+  .app:not(.boarding):not(.ending) .band { height: var(--bandH, 206px); min-height: 0; align-content: center; }
+  .app:not(.boarding):not(.ending) .say { flex-basis: 400px; font-size: 18px; }
+  @media (max-height: 700px) { .app { --bandH: 198px; } }
+  @media (max-width: 1100px) { .app { --bandH: 226px; } }
   .daycard .again { flex: none; min-height: 42px; padding: 4px 14px; font-size: 17px; box-shadow: 0 3px 0 var(--ui-ink); }
   .brow { display: flex; flex-wrap: wrap; gap: 8px 10px; }
   .brow .btn { font-size: 19px; min-height: 50px; padding: 6px 16px; }

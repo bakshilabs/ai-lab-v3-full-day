@@ -95,3 +95,14 @@ I ran every script again after the repairs of round 1 and looked at all six cont
 4. **Am I impressed by the experience a child will have?** Mostly, for the same reasons; the two new faults are small but a child at 1024 by 768 would see the cut counter.
 
 What I repaired for round 3: the race's wide view has a lens of 60 degrees instead of 56, so that the drone's counter fits at 1024 by 768; and the script takes the picture of each arrival as soon as it happens, instead of half a second later.
+
+## The proud test, round 3
+
+This round carried out the repairs that the independent review asked for (`../../REVIEW-independent.md`, the opening's section), after the shared town's warmer day light had landed (`../../district/README.md`, "The round after the independent review"). I ran every script again and looked at all six contact sheets, and at full size at the depot roof, the end of the journey and the last picture of the hill.
+
+1. **Is the level long enough?** Yes. It still has its three parts, and the van's ride is now shorter, so the race moves faster without losing a step (`pictures/play/sheet.jpg`).
+2. **Does it need more activities or scenes?** No. The review asked for none, and any more would change the steps.
+3. **Am I proud of my work?** Not yet. The review's repairs worked: the island fills most of the first picture of the journey; seven drones and a sky taxi cross the sky at the end of it (`pictures/play/05-journey-11s.jpg`); the family stand on the depot roof (`pictures/play/06-depot-roof.jpg`) and on the Hill Top green at the end; the two times are on one board at the top left; and Florence's bubble is wider. But the runs showed two faults that I had caused or uncovered. The craft that cross the sky at the end of the journey flew on through the race, and one of them passed in front of the grandmother on the hill in the run with the van first. And in the wide view after the drone has landed, the drone's counter lay over the grandmother's sign.
+4. **Am I impressed by the experience a child will have?** Mostly. The family are now part of the story from the bus to the hill, and the van's ride no longer drags, but the two faults above are seen by a child.
+
+What I repaired for round 4: the crossing craft are taken away when the race begins; and once the drone has landed, its counter in the wide view stands to its right, clear of the grandmother's sign, which is to her left.

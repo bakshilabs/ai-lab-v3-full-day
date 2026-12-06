@@ -69,6 +69,7 @@ else {
   await runTo('Run the evening again', 'evening', [], []); await shot('evening-sensor-rule', 1500);
   await press('See the whole day'); await step('day'); await shot('whole-day', 1500); await fit('the day board'); console.log('day counts', JSON.stringify(await p.evaluate(() => window.sky.day())));
   if (again) {
+    await p.click('.dtab'); await shot('tries-tab-opened', 1200);   // the tries are a compact tab that opens on a press
     await p.click('.drow[data-part="afternoon"] .rb:text-is("First")', { force: true }); await shot('first-afternoon-shown', 1500);
     await press('Run the whole day again'); await step('after-morning'); await press('Start the afternoon'); await step('after-afternoon'); await press('Start the evening'); await step('after-evening'); await shot('whole-day-again-ends', 1500);
     await press('See the whole day'); await step('day'); await shot('whole-day-after-again', 1500); }

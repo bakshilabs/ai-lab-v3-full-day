@@ -238,7 +238,8 @@ async function race(direct, colour) {
 // the counters stand above the van and the drone; the one not followed becomes a tag at the edge of the picture
 function placeCounters() { const v = rc.van, d = rc.drone; if (!v || !d) return;
   if (rc.plates.gran) rc.plates.gran.hide = !!rc.follow;
-  rc.plates.van.pos.set(...toWorld(v.position.x, v.position.y + 3.4, v.position.z)); rc.plates.drone.pos.set(...toWorld(d.x, d.y + 3.4, d.z));
+  rc.plates.van.pos.set(...toWorld(v.position.x, v.position.y + 3.4, v.position.z)); { const side = rc.done.drone && !rc.follow;   // once landed, in the wide view its counter stands to the right of the drone, clear of the grandmother's sign, which is to her left
+    rc.plates.drone.pos.set(...toWorld(d.x + (side ? 1.5 : 0), d.y + (side ? 1 : 3.4), d.z)); rc.plates.drone.el.classList.toggle('side', side); rc.plates.drone.el.classList.toggle('right', side); }
   for (const what of ['van', 'drone']) { const el = rc.edge[what], other = rc.follow && rc.follow !== what; rc.plates[what].hide = !!other || !!rc.ended; el.style.display = other ? '' : 'none'; if (!other) continue;
     el.firstChild.textContent = rc.plates[what].el.textContent;
     const host = document.getElementById('view'), w = host.clientWidth, h = host.clientHeight, p = new THREE.Vector3(...(what === 'van' ? toWorld(v.position.x, v.position.y + 1.5, v.position.z) : toWorld(d.x, d.y, d.z))).project(cam);

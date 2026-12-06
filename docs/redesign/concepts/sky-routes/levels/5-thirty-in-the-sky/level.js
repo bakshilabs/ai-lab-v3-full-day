@@ -296,7 +296,7 @@ refreshCounts();
 
 // ---- the screens ----------------------------------------------------------------------------------------------------------------------------------
 const app = document.querySelector('.app');
-function showFirst() { S.step = 'morning'; showCounts(true);
+function showFirst() { S.step = 'morning'; showCounts(false);   // the four counts are all 0 here; they appear when the morning starts, so the band keeps one height without cutting Florence's three lines
   ui({ step: 'Thirty in the Sky', say: ['Craft in the sky today: 30. Nobody can steer thirty by hand, so the autopilot flies them all by your rules.', 'Today will bring things your rules have not met yet. Start the morning and watch what the autopilot does.', 'You can open your rules at any time when nothing is flying.'],
     tray: [btn('Start the morning', 'sun', () => runPart('morning')), btn('My rules', '', openBoard)] }); }
 function afterPart(run) { const part = run.part, next = NEXT[part], allRun = PARTS.every((p) => S.runs[p].length), toDay = part === 'evening' || (S.seenDay && S.flow !== 'again' && allRun);
@@ -313,12 +313,13 @@ function renderDay(line = null) { const d = dayNow(), good = KINDS.every((k) => 
   const dcs = document.createElement('div'); dcs.className = 'dcounts';
   dcs.innerHTML = KINDS.map((k) => { const m = Mo.MARKS[k](d[k]); return `<div class="dc">${ICON[k]}<span>${esc(Mo.COUNT_SENTENCE[k](d[k]))}</span><i class="mark ${m}">${{ g: '✓', f: '–', p: '✕' }[m]}</i></div>`; }).join('');
   $('say').before(dcs);
-  const box = document.createElement('div'); box.className = 'daycard';
-  box.innerHTML = PARTS.map((p) => `<div class="drow" data-part="${p}"><b>${{ morning: 'Mornings', afternoon: 'Afternoons', evening: 'Evenings' }[p]}</b><button class="pg" data-d="-1" hidden>Earlier</button><div class="rbs"></div><button class="pg" data-d="1" hidden>More</button><button class="btn again" data-again="${p}">Run the ${p} again</button></div>`).join('');
+  const box = document.createElement('div'); box.className = 'daycard' + (S.dayOpen ? '' : ' shut');
+  // a compact tab that opens on a press (the director, after the review): shut, it is one small key with a picture of three rows of tries
+  box.innerHTML = `<button class="dtab" aria-expanded="${!!S.dayOpen}" aria-label="Mornings, Afternoons, Evenings"><svg viewBox="0 0 40 28" aria-hidden="true"><g fill="currentColor"><rect x="2" y="3" width="8" height="5" rx="1.5"/><rect x="12" y="3" width="8" height="5" rx="1.5"/><rect x="2" y="11.5" width="8" height="5" rx="1.5"/><rect x="12" y="11.5" width="8" height="5" rx="1.5"/><rect x="22" y="11.5" width="8" height="5" rx="1.5"/><rect x="2" y="20" width="8" height="5" rx="1.5"/></g><path class="chev" d="M31 9 l4 -4 l4 4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` + PARTS.map((p) => `<div class="drow" data-part="${p}"><b>${{ morning: 'Mornings', afternoon: 'Afternoons', evening: 'Evenings' }[p]}</b><button class="pg" data-d="-1" hidden>Earlier</button><div class="rbs"></div><button class="pg" data-d="1" hidden>More</button><button class="btn again" data-again="${p}">Run the ${p} again</button></div>`).join('');
   $('view').append(box);
   const row1 = document.createElement('div'); row1.className = 'brow'; row1.append(btn('Keep this day', 'sun', keepDay), btn('Run the whole day again', '', () => { S.flow = 'again'; app.classList.remove('day'); runPart('morning'); }), btn('My rules', '', openBoard));
   ui({ step: 'The whole day', say, tray: [row1] });
-  box.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const part = b.closest('.drow').dataset.part;
+  box.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.classList.contains('dtab')) { S.dayOpen = !S.dayOpen; box.classList.toggle('shut', !S.dayOpen); b.setAttribute('aria-expanded', String(S.dayOpen)); beep(700, 0.05); fillRows(); return; } const part = b.closest('.drow').dataset.part;
     if (b.dataset.again) { app.classList.remove('day'); runPart(part); return; }
     if (b.classList.contains('pg')) { S.page[part] = (S.page[part] ?? 0) + +b.dataset.d; fillRows(); return; }
     const i = +b.dataset.i; S.shown[part] = i; showPinsOf(part, i); renderDay(Mo.runLine(S.runs[part][i])); };
@@ -379,7 +380,7 @@ function placeSpot() { if (!spotOf || spot.hidden) return; const v = new THREE.V
 // ---- the end ----------------------------------------------------------------------------------------------------------------------------------------
 function keepDay() { counts.moveOn++; let o = {}; try { const t = localStorage.getItem('skyroutes.v1'); const v = t ? JSON.parse(t) : null; if (v && typeof v === 'object') o = v; } catch (e) { o = {}; }
   o.fleet = Mo.fleetField(R, S.pads, S.totalRuns, S.first || dayNow(), dayNow()); try { localStorage.setItem('skyroutes.v1', JSON.stringify(o)); } catch (e) { /* the level still plays */ }
-  S.step = 'end'; hideSpot(); app.classList.remove('day'); showCounts(false); sentence.hide = true; for (const p of PARTS) showPinsOf(p, -1);
+  S.step = 'end'; hideSpot(); app.classList.remove('day'); app.classList.add('ending'); showCounts(false); sentence.hide = true; for (const p of PARTS) showPinsOf(p, -1);
   const framed = window.parent !== window, next = QS.get('next'); try { if (framed) window.parent.postMessage({ skyRoutes: 'end', part: '5-thirty-in-the-sky' }, '*'); } catch (e) { /* played by itself */ }
   const last = framed && next ? btn(next, 'sun', () => { counts.moveOn++; window.parent.postMessage({ skyRoutes: 'next', part: '5-thirty-in-the-sky' }, '*'); }) : btn('Play again', 'sun', () => { counts.moveOn++; location.href = location.pathname; });
   ui({ step: 'Your sky', say: ['You are not flying any of them. You wrote the rules, you watched, and you added a rule when one was missing. That is your job, and the autopilot cannot do it.'], tray: [last] });
@@ -452,12 +453,12 @@ function setRig(to) { const v = rigK(); Object.assign(rig, { from: v, to, t0: pe
 // The three low views are placed by hand (the director, after the review): the market street with its stallholders looking up as the extra parcels
 // fly over, the repair crew at the closed pad, and the hospital roof with its nurses as the emergency drone lifts off in its blue light. People stand
 // 6 to 10 units from the camera, so that they are more than 100 pixels tall, and nothing stands between the camera and them.
-const stallholders = [[29.5, 2.4, Math.PI - 0.5], [33.5, 2.6, Math.PI], [37.5, 2.4, Math.PI + 0.4]].map(([x, z, h]) => baker(s.g, { at: [x, 0, z], heading: h }).lookUp(true));
-const roofNurses = [[-52.3, -3.9, -2.2], [-52.6, -10.4, -1.2]].map(([x, z, h]) => nurse(s.g, { at: [x, 15, z], heading: h }).lookUp(true));
+const stallholders = [[30, 1.5, Math.PI - 0.6], [33.4, 1.7, Math.PI - 0.2], [37, 1.5, Math.PI + 0.3]].map(([x, z, h]) => baker(s.g, { at: [x, 0, z], heading: h }).lookUp(true));
+const roofNurses = [[-62, -4.2, -1.3], [-62.2, -10.2, -1.85]].map(([x, z, h]) => nurse(s.g, { at: [x, 15, z], heading: h }).lookUp(true));
 function chooseCut(run) {
-  if (run.part === 'morning') return { u: 5.6, eye: [26.5, 1.9, -1.4], at: [34.5, 5.2, 2.2] };
+  if (run.part === 'morning') return { u: 5.6, eye: [25, 2.4, -2], at: [36, 3.6, 2] };
   if (run.part === 'afternoon') { const p = padAt(run.closedIdx); return { u: 5.4, T: p, at: [p[0], p[1] + 2.2, p[2]], near: true }; }
-  return { u: 5.2, eye: [-44.5, 17.3, -5.2], at: [-56, 18.8, -7.6] }; }
+  return { u: 5.2, eye: [-70, 17.6, -7], at: [-56, 18.6, -7] }; }
 // where the low camera stands: 12 to 16 units from the place at a child's eye height, on open ground (never inside a building or under a roof), never
 // looking through the red glass of a no-fly square, and where it can see the people at the place, or at least the air just above them; among the
 // spots that pass, the one nearest the high camera's side is taken, so that the picture keeps the same side of the town
