@@ -29,7 +29,7 @@ await shot('opening-with-a-pad-on-the-school-roof');
 await p.mouse.move(LAKE_A[0], LAKE_A[1], { steps: 10 }); await shot('pointer-over-heron-lake', 500);
 await p.mouse.down(); await p.mouse.move(LAKE_B[0], LAKE_B[1], { steps: 10 }); await p.mouse.up(); await p.mouse.move(640, 430, { steps: 6 });
 console.log('   no-fly squares after the drag over Heron Lake:', await count()); await shot('heron-lake-painted', 900);
-await clickAt(...SCHOOL); console.log('   no-fly squares after pressing the school square:', await count()); await shot('school-square-pressed', 400);
+await p.mouse.move(...SCHOOL, { steps: 6 }); await p.mouse.down(); await shot('school-square-pressed', 30); await p.mouse.up(); console.log('   no-fly squares after pressing the school square:', await count());
 await p.waitForTimeout(2600);
 { const [x, y] = await centre('.stop[data-g="5"], button:text-is("5 drones long")'); await clickAt(x, y); } await shot('gap-of-5', 500);
 await press('Send the first 3 flights');

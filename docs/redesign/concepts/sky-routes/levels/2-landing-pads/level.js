@@ -378,7 +378,7 @@ canvas.addEventListener('pointerup', (e) => { if (!press) return; const pr = pre
   if (pr.drag) { const P = S.held; S.held = null; held.visible = false; const st = siteUnder(P); S.target = null; if (st) placeOn(P, st.n); else if (trayUnder() && P.site) toTray(P); else { springBack(P); missed(); } return; }
   const P = padUnder(e);
   if (P && S.step === 'send' && P.site && !P.sent && !S.locked && !S.sel) { clickSend(P); return; }
-  if (P && movable(P)) { if (S.sel === P) unselect(); else { if (S.sel) unselect(); S.sel = P; glide(P, [...padAt(P)].map((v, k) => (k === 1 ? v + 2 : v)), 0.15); } return; }
+  if (P && movable(P)) { if (S.sel === P) unselect(); else { if (S.sel) unselect(); S.sel = P; glide(P, [...padAt(P)].map((v, k) => (k === 1 ? v + 2 : v)), 0.15); says(['Now click a yellow ring to put this pad there.']); } return; }   /* placeholder words, QUESTIONS.md 41 */
   if (S.sel) { const sel = S.sel, st = siteUnder(sel); unselect(); S.target = null; if (st) placeOn(sel, st.n); else if (trayUnder() && sel.site) toTray(sel); else missed(); }
 });
 function unselect() { const P = S.sel; S.sel = null; if (P) glide(P, padAt(P), 0.15); }

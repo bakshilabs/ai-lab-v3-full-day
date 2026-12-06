@@ -32,11 +32,11 @@ Each line below is the brief's own line, followed by what the last runs on 6 Dec
 
 ## The four counts
 
-These are the numbers printed by the last runs on 6 December 2026. The limits are 6 or fewer moves on, 5 or more decisions, a longest wait of 12 seconds or less, and a first action in under 30 seconds. All three runs are within every limit.
+These are the numbers printed by the last runs on 6 December 2026, after the repairs from the played review. The limits are 6 or fewer moves on, 5 or more decisions, a longest wait of 12 seconds or less, and a first action in under 30 seconds. All three runs are within every limit.
 
-- `node play.mjs` printed 2 moves on, 5 decisions, a longest wait of 10.6 seconds and a first action after 3.0 seconds.
-- `node play.mjs --bad` printed 2 moves on, 6 decisions, a longest wait of 10.7 seconds and a first action after 2.4 seconds.
-- `node play.mjs --again` printed 3 moves on, 5 decisions, a longest wait of 10.4 seconds and a first action after 2.5 seconds.
+- `node play.mjs` printed 2 moves on, 5 decisions, a longest wait of 10.5 seconds and a first action after 2.1 seconds.
+- `node play.mjs --bad` printed 2 moves on, 6 decisions, a longest wait of 10.5 seconds and a first action after 1.9 seconds.
+- `node play.mjs --again` printed 3 moves on, 5 decisions, a longest wait of 10.3 seconds and a first action after 1.4 seconds.
 
 ## Part B: the feel
 
@@ -85,3 +85,13 @@ This round carried out the director's three points. The craft no longer glare by
 2. **Does it need more activities or scenes?** No. Each part now has a low scene that matches what Florence says at that moment (`pictures/check/r6-cut-sheet.jpg`).
 3. **Am I proud of it?** Yes. The daytime town is clear and warm with thirty separate craft over it (`pictures/play/10-afternoon-at-7-seconds.jpg`), the evening scene on the hospital roof finally shows the emergency drone (`pictures/play/16-evening-at-6-seconds.jpg`), and the screens are tidier. The busy awnings in the morning view and the crowd of pins behind the evening view are what I like least.
 4. **Am I impressed by the experience a child will have?** Yes, from the pictures. I have still not seen it move at full speed or heard it.
+
+## Repairs after the played review (6 December 2026)
+
+These repairs answer faults 5, 6, 9 and 15 of `sky-routes/REVIEW-played.md`. No step or rule was changed, and no new words were written. They are items 53 to 58 in QUESTIONS.md. The proof is `pictures/mouse/sheet.jpg`, made from real mouse play of the joined game at 1280 by 720 with two pads in no-fly zones.
+
+- "Your first day" now comes from the first run of each part, and "Your last day" from the latest run of each. Both are kept in `skyroutes.v1` under `fleet.first` and `fleet.last`, each `{close, finished, late, noisy}`. In the mouse play they were 9, 30, 3, 5 and 7, 30, 3, 4.
+- The rule board shows every row with both pad notes showing: nothing is cut and nothing needs scrolling at all three sizes inside the game.
+- Florence's box has words at the start of every run, the first time and on repeats.
+- No pin sits under the title, the chips or the card, and no two pins overlap, at the end of the morning, at the end of the afternoon, on the whole day, and with the tab open. The tab now shows its words.
+- Each part runs for 10 seconds and a repeat for 8.
