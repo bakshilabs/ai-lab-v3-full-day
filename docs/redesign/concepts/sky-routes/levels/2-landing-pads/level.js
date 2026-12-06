@@ -516,6 +516,7 @@ window.sky.spotAt = (x, y, z) => spotOf(x, y, z);
 // for checking: whether the camera is back in the table view, and how tall the neighbours' figures stand in the picture, in pixels
 window.sky.camStill = () => CLOSE.k < 0.01 && LEANP.k < 0.01 && !S.sending;
 window.sky.sentSites = () => S.pads.filter((P) => P.sent).map((P) => P.site);
+window.sky.state = () => ({ step: S.step, sel: S.sel ? S.sel.site : null, held: !!S.held, sending: !!S.sending, locked: !!S.locked, busy: S.pads.map((P) => P.busy), close: CLOSE.k, lean: LEANP.k });
 window.sky.figPx = () => Object.fromEntries(Object.values(groups).map((g) => { const b = new THREE.Box3().setFromObject(g.figs[0].group), c = b.getCenter(new THREE.Vector3()); return [g.h.id, Math.round(Math.abs(spotOf(c.x, b.min.y, c.z)[1] - spotOf(c.x, b.max.y, c.z)[1]))]; }));
 window.sky.where = () => ({ fov: Math.round(cam.fov * 10) / 10, groups: Object.fromEntries(Object.values(groups).map((g) => [g.h.id, spotOf(g.x, g.y, g.z)])), sites: sites.filter(Boolean).map((st) => [st.n, ...spotOf(st.x, st.y, st.z)]) });
 const AT_STEP = QS.get('at'), PADS = (QS.get('pads') || '').split('').map(Number).filter((n) => n >= 1 && n <= 8).slice(0, 3);

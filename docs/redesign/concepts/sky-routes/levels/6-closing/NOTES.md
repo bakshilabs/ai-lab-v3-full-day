@@ -26,14 +26,12 @@ The level was not played by a person, and nobody but the builder has looked at t
 
 ## What is weak
 
-- The town is small in the frame of the night screen. The brief's circling camera (a radius of 150, a height of 95) keeps the whole town in view but leaves a lot of dark land round it. I left it as the brief gives it and proposed a closer circle in `QUESTIONS.md`, point 21.
-- The red glass of the no-fly squares is dimmed in this level, but the five squares of the sample record still read as tall red blocks, the strongest colour in the night town.
-- From the circling camera the drones read mostly as small white crosses; the child's colour shows chiefly in their trails and on the line of the first flight.
+- The Sky Tower's turning beam is kept at about a seventh of its strength in this level, but from the closer camera it still shows as a faint pale tube when it swings near the camera (`QUESTIONS.md`, point 28). The director may want it hidden in the high view.
 - The hospital's lit windows show a speckled pattern in these pictures. That is the shared town's window look as the software renderer draws it; I did not change it.
-- The seed drone's star at the end is small: it reads as one more star, as Part B asks, but a child has to be watching it to see it happen.
-- The rule book's lines are at the 14-pixel minimum at all three sizes, because the nine lines and two boards only just fit above the band.
-- With a gap of 1, the brief's sentence reads "1 drones' length" (`QUESTIONS.md`, point 17).
-- Three things from Part A of the upgrade are softened on this level's own screens only: the tower's turning beam is dimmed, the pale cone over the family's pad and the Hill Top flagpole are taken out of the last picture (`QUESTIONS.md`, point 28).
+- With the closer camera the rings sit nearer one another on the page. Rings that come closer than 62 pixels are pushed apart, and the sign "Your first flight" moves below its line or steps aside while an open sign lies over it, so nothing is covered; the price is that a ring can sit a little off the exact place it marks.
+- The director's message says the gap sentence for 5 and 20 stays "drones' lengths" as the brief has it, but the brief says "drones' length", so I kept the brief's words (`QUESTIONS.md`, point 17).
+- No sound has been heard by a person, including the new quiet landing sound.
+- Three things from Part A of the upgrade are softened on this level's own screens only: the tower's turning beam is dimmed, and the pale cone over the family's pad and the Hill Top flagpole are taken out of the last picture (`QUESTIONS.md`, point 28).
 
 ## The checklist for Part B
 
@@ -45,7 +43,7 @@ Part B of `../../LOOK-AND-FEEL-UPGRADE.md` was applied in this folder after Part
 - [ ] A close call is caught with the white ring and the camera's lean. This does not apply: the closing has no test and no close call.
 - [x] A good result is caught with the wave of light crossing the town: `19-wave-of-light.jpg` and `20-wave-later.jpg`, when the fifth card is placed (`QUESTIONS.md`, point 23).
 - [ ] Result rows are caught with the first row whole and the next arriving. This does not apply: the closing has no result rows. The rule book's lines writing themselves in one after another are the nearest thing (`10-book-lines-writing.jpg`).
-- [~] A landing is caught with its dust ring and the pad's lights running. The far fleet's landings show a ring of dust and the pads' own running lights (`02-night.jpg`, `03-night-later.jpg`), but they are small from the circling camera, and there is no landing sound (`QUESTIONS.md`, point 24).
+- [x] A landing is caught with its dust ring and the pad's lights running. The far fleet's landings show a ring of dust and the pads' own running lights (`02-night.jpg`, `03-night-later.jpg`), and since round 3 each landing plays the kit's soft landing sound, quietly (`QUESTIONS.md`, point 24).
 - [x] The level's first picture fades in from sky blue, and no picture of the play-through is white or blank: `01-first-picture-from-sky-blue.jpg`, and every picture in `pictures/play/sheet.jpg`.
 - [x] Each of the level's moments of wonder is caught in one picture: (1) the night town turning under stars, with light on Heron Lake, `02-night.jpg` to `04-night-later.jpg` (the moon of the shared sky is in the south-east, behind this camera, `QUESTIONS.md`, point 22); (2) the rule book opening like a real book and its lines writing themselves in, `09-book-cover-opening.jpg`, `10-book-lines-writing.jpg` and `11-book-open.jpg`; (3) the seed drone's light becoming one more star, and the lights of Robot Farm coming on in answer, `27-drone-is-a-star.jpg` and `28-farm-lights-answer.jpg`.
 - [x] The play script prints the same four counts as before the upgrade, within the brief's limits: moveOn 3, decisions 5, longestWait 6 seconds and firstAction 0 seconds, in both `node play.mjs` and `node play.mjs --feel`.
@@ -75,7 +73,7 @@ What was repaired for round 2: the flagpole and its pennant are taken out of the
 
 ## Sounds
 
-No sound in this level has been heard by a person. The sounds are made in the browser and no picture can test them. They are: the shared town's night ambience (`ambience(20)`, after the child's first press), one soft hum that follows the nearest craft, the kit's note on each press, a soft knock and the note on each card that lands, a lower softer note when a card springs back, a soft paper sound when the rule book opens and closes and a fainter one as each of its lines writes itself in, the kit's chime with the wave of light, the seed drone's hum fading as it goes, the kit's closing jingle, and one soft high note when the last light at Robot Farm comes on.
+No sound in this level has been heard by a person. The sounds are made in the browser and no picture can test them. They are: the shared town's night ambience (`ambience(20)`, after the child's first press), one soft hum that follows the nearest craft, the kit's soft landing sound, quietly and at most once in 0.9 seconds, when a craft of the far fleet lands, the kit's note on each press, a soft knock and the note on each card that lands, a lower softer note when a card springs back, a soft paper sound when the rule book opens and closes and a fainter one as each of its lines writes itself in, the kit's chime with the wave of light, the seed drone's hum fading as it goes, the kit's closing jingle, and one soft high note when the last light at Robot Farm comes on.
 
 ## Decisions the brief did not cover
 

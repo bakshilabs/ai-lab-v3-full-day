@@ -64,6 +64,8 @@ const heightPic = (two) => two
 const look = districtLook({ time: 15, view: 'high' });
 const s = newScene(104, look);
 applyLook(s, look, { centre: [0, -6] });
+if (s.scene.fog) { s.scene.userData.hazeBase = look.haze * 0.25; s.scene.fog.density = s.scene.userData.hazeBase; } s.bloom = 0.3;   // the haze cut on this level's camera, so that the town keeps its colours (director, round 3)
+const CRAFT = 4, CK = CRAFT / 2.5;   // drones and taxis 1.6 times the brief's size, so that the flights are easy to see (director, round 3)
 const town = buildDistrict(s.g, { hour: 15, minute: 0, night: look.night, pads: PADS, colour: COLOUR, people: true });
 // the brief's line of sight, from the south-west, low and slanted. While the child paints, the camera stands far enough back for every square to be in the picture;
 // while the child watches a test and judges its result, it comes in along the same line so that the town fills the width (coordinator, 5 Dec 2026)
@@ -116,7 +118,7 @@ function strips(segs, width, y0, op, colour = '#ffffff') {   // flat strips alon
         if (own.has(key(i + di, j + dj))) continue; for (let t = 0; t < 12; t += 2.4) { const t1 = Math.min(12, t + 1.5), dx = (b[0] - a[0]) / 12, dz = (b[1] - a[1]) / 12; segs.push([a[0] + dx * t, a[1] + dz * t, a[0] + dx * t1, a[1] + dz * t1]); } } } }
   strips(segs, 0.4, 0.2, 0.95); }
 // the four cells that are always closed: grey-red glass, and one sign over each pair
-for (const [i, j] of CLOSED) { const [x, z] = cellMiddle(i, j), m = new THREE.Mesh(new THREE.BoxGeometry(12, 30, 12), new THREE.MeshBasicMaterial({ color: '#b8707a', transparent: true, opacity: 0.25, depthWrite: false, side: THREE.DoubleSide })); m.position.set(x, 15, z); m.renderOrder = 2; s.g.add(m); }
+for (const [i, j] of CLOSED) { const [x, z] = cellMiddle(i, j), g = new THREE.Group(), m = new THREE.Mesh(new THREE.BoxGeometry(12, 30, 12), new THREE.MeshBasicMaterial({ color: '#b8707a', transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide })); g.position.set(x, groundAt(x, z), z); m.position.y = 15; m.renderOrder = 2; g.add(m); glassEdges(g, '#9a4f5a', 0.28); s.g.add(g); }
 // each sign is set where it covers no other sign from the build camera: the west one above the glass of (6, 4), the east one low on the glass of (13, 7)
 plate(s, W.closed, [-9, 0, -21], 'closed'); plate(s, W.closed, [73, 6, 15], 'closed');
 
@@ -138,10 +140,10 @@ const sheets = [18, 22, 26].map((y) => { const m = new THREE.Mesh(new THREE.Circ
 const showSheets = (h) => { for (const q of sheets) q.m.visible = h === 2 ? q.y !== 22 : q.y === 22; };
 
 // ---- the gap shown in the picture: two drones above the Depot at height 30 that far apart, with a thin line and the words between them ---------
-const DEMO_W = 7.4;   // the width of a drone at size 2.5, rotor to rotor; the gap is the space between them (QUESTIONS.md)
-const demo = { a: drone(s.g, { colour: COLOUR, size: 2.5 }), b: drone(s.g, { colour: COLOUR, size: 2.5 }), line: null, words: plate(s, '', [39, 18, -9], 'gapw') };
+const DEMO_W = 7.4 * CK;   // the width of a drone at size 2.5, rotor to rotor; the gap is the space between them (QUESTIONS.md)
+const demo = { a: drone(s.g, { colour: COLOUR, size: CRAFT }), b: drone(s.g, { colour: COLOUR, size: CRAFT }), line: null, words: plate(s, '', [39, 18, -9], 'gapw') };
 demo.line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: INK })); s.g.add(demo.line);
-function showGap(gap) { const d = { 1: 2, 5: 10, 20: 40 }[gap], half = (d + DEMO_W) / 2, y = 30, z = -9; demo.a.set(39 - half, y, z, Math.PI / 2); demo.b.set(39 + half, y, z, -Math.PI / 2);
+function showGap(gap) { const d = { 1: 2, 5: 10, 20: 40 }[gap] * CK, half = (d + DEMO_W) / 2, y = 30, z = -9; demo.a.set(39 - half, y, z, Math.PI / 2); demo.b.set(39 + half, y, z, -Math.PI / 2);
   const a = demo.line.geometry.attributes.position; a.setXYZ(0, 39 - d / 2, y + 0.4, z); a.setXYZ(1, 39 + d / 2, y + 0.4, z); a.needsUpdate = true; demo.line.geometry.computeBoundingSphere(); demo.words.pos.set(39, y - 12, z); /* the words sit just under the line, between the drones */ demo.words.el.textContent = GAP_WORDS[gap]; }
 const demoVisible = (on) => { for (const c of [demo.a, demo.b]) { c.group.visible = on; } demo.line.visible = on; demo.words.hide = !on; };
 
@@ -151,7 +153,7 @@ window.sky = { get step() { return S.step; }, counts: { moveOn: 0, decisions: 0,
 const C = window.sky.counts;
 const paintedList = () => [...S.painted.keys()].map((k) => k.split(',').map(Number)).sort((a, b) => a[1] - b[1] || a[0] - b[0]);
 function paintCell(i, j, on, quiet = false) { const k = key(i, j);
-  if (on && !S.painted.has(k)) { const nf = noFly(s.g, [i, j]); S.painted.set(k, nf); if (!quiet) riseGlass(nf, i, j); }
+  if (on && !S.painted.has(k)) { const nf = clearGlass(noFly(s.g, [i, j])); S.painted.set(k, nf); if (!quiet) riseGlass(nf, i, j); }
   else if (!on && S.painted.has(k)) { const nf = S.painted.get(k); S.painted.delete(k); if (quiet) nf.dispose(); else sinkGlass(nf); } }
 const setPainted = (list) => { for (const k of [...S.painted.keys()]) paintCell(...k.split(',').map(Number), false, true); for (const c of list) paintCell(c[0], c[1], true, true); };
 
@@ -204,7 +206,8 @@ function zonesCard() {
 let taxiBusy = 0;
 function stepBuild(first = false) {
   fadePlates(); S.step = 'build'; document.body.className = 'build'; ending = false; nearTowards(0); demoVisible(true); showGap(S.gap); showSheets(S.heights); clearSigns(); clearFlights(); clearPins();
-  const rules = document.createElement('div'); rules.className = 'rules'; rules.append(zonesCard(), gapCard(), heightsCard(), btn('Send one sky taxi with no rules', 'solo', sendOneTaxi), btn('Send the first 3 flights', 'sun', () => startTest()));
+  const rules = document.createElement('div'); rules.className = 'rules'; const desk = document.createElement('div'); desk.className = 'desk'; desk.append(zonesCard(), gapCard(), heightsCard());   // the three rules on one control desk (director, round 3)
+  rules.append(desk, btn('Send one sky taxi with no rules', 'solo', sendOneTaxi), btn('Send the first 3 flights', 'sun send', () => startTest()));
   // the yellow button closes the row of cards, so that Florence's words can use the whole width above them
   const main = document.createElement('div'); main.className = 'main'; main.append(rules);
   const btns = document.createElement('div'); btns.className = 'btns';
@@ -214,7 +217,7 @@ function stepBuild(first = false) {
 let oneTaxi = null;
 function sendOneTaxi() {
   if (S.step !== 'build') return; const me = ++taxiBusy; beep(560, 0.08); clearSigns(); T.heldAt = null;
-  if (!oneTaxi) oneTaxi = taxi(s.g, { colour: COLOUR, size: 2.5 }); const L = POINTS.launch, D = POINTS.stops.west, lift = 0.7;
+  if (!oneTaxi) oneTaxi = taxi(s.g, { colour: COLOUR, size: CRAFT }); const L = POINTS.launch, D = POINTS.stops.west, lift = 0.7 * CK;
   const path = [[L[0], L[1], L[2]], [L[0], 22, L[2]], [D[0], 22, D[2]], [D[0], D[1], D[2]]], lens = [22 - L[1], Math.hypot(D[0] - L[0], D[2] - L[2]), 22 - D[1]], total = lens.reduce((a, b) => a + b, 0);
   oneTaxi.group.visible = true; const heading = Math.atan2(D[0] - L[0], D[2] - L[2]); let told = false; const t0 = performance.now();
   const step = () => { if (me !== taxiBusy || S.step !== 'build') { oneTaxi.group.visible = false; return; } let el = (performance.now() - t0) / 1000 * SPEED; if (T.holdK != null && el >= T.holdK) { el = T.holdK; T.heldAt = T.holdK; } const k = Math.min(1, el / 6); let d = k * total, seg = 0; while (seg < 2 && d > lens[seg]) { d -= lens[seg]; seg++; }
@@ -236,17 +239,18 @@ function areaHappens(name, rate = 1, quiet = false) {
   if (name === 'planes') { sAlert(); town.plane.climbAway(8 / rate); } }
 
 // ---- the test: eight flights in three waves ---------------------------------------------------------------------------------------------------
-const lift = (f) => (f.craft === 'taxi' ? 0.7 : 2.1);   // the craft stands on its skids or its parcel, so its middle is a little above the point
+const lift = (f) => (f.craft === 'taxi' ? 0.7 : 2.1) * CK;   // the craft stands on its skids or its parcel, so its middle is a little above the point
 let flights = [], pins = [], pinSay = null, R = null;
 function clearFlights() { for (const f of flights) { if (f.hum) f.hum.stop(); if (f.trail) f.trail.mesh.removeFromParent(); f.c.dispose(); f.num.el.remove(); s.plates.splice(s.plates.indexOf(f.num), 1); f.line.removeFromParent(); } flights = []; }
 function clearPins() { for (const p of pins) { p.el.remove(); s.plates.splice(s.plates.indexOf(p), 1); p.post.removeFromParent(); } pins = []; closePinSay(); }
 function closePinSay() { if (pinSay) { pinSay.el.remove(); s.plates.splice(s.plates.indexOf(pinSay), 1); pinSay = null; } for (const p of pins) p.el.classList.remove('open'); }
 const PIN_FACE = { close: '!', headon: SVG.headOn, wait: SVG.clock, school: SVG.bell, lake: SVG.heron, planes: SVG.plane };
 function addPin(pin) {
-  let y = pin.at[1] + 1.5; for (const q of pins) if (Math.hypot(q.at[0] - pin.at[0], q.at[2] - pin.at[2]) < 4 && Math.abs(q.y - y) < 5) y = q.y + 5.5;   // pins at one place stand one above the other
-  const g = groundAt(pin.at[0], pin.at[2]), post = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, y - g, 6), new THREE.MeshBasicMaterial({ color: '#ffffff' })); post.position.set(pin.at[0], (y + g) / 2, pin.at[2]); s.g.add(post);
-  const p = plate(s, '', [pin.at[0], y, pin.at[2]], 'pin'); p.el.innerHTML = PIN_FACE[pin.kind] || '!'; p.el.title = ''; p.el.setAttribute('role', 'button'); p.el.dataset.kind = pin.kind;
-  Object.assign(p, { post, at: pin.at, y, text: pin.text, kind: pin.kind }); pins.push(p);
+  const y = pin.at[1] + 1.5, same = pins.filter((q) => Math.hypot(q.home[0] - pin.at[0], q.home[2] - pin.at[2]) < 4).length, side = same ? (same % 2 ? 1 : -1) * Math.ceil(same / 2) * 7 : 0;   // pins at one place stand side by side across the picture
+  const at = [pin.at[0] + 0.69 * side, pin.at[1], pin.at[2] + 0.72 * side];
+  const g = groundAt(at[0], at[2]), post = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, Math.max(0.5, y - g), 6), new THREE.MeshBasicMaterial({ color: '#ffffff' })); post.position.set(at[0], (y + g) / 2, at[2]); s.g.add(post);
+  const p = plate(s, '', [at[0], y, at[2]], 'pin'); p.el.innerHTML = PIN_FACE[pin.kind] || '!'; p.el.title = ''; p.el.setAttribute('role', 'button'); p.el.dataset.kind = pin.kind;
+  Object.assign(p, { post, at, home: pin.at, y, text: pin.text, kind: pin.kind }); pins.push(p);
   p.el.addEventListener('click', (e) => { e.stopPropagation(); const was = pinSay && pinSay.of === p; closePinSay(); if (was) return; beep(660, 0.06); pinSay = plate(s, p.text, [p.at[0], p.y, p.at[2]], 'pinsay'); pinSay.of = p; p.el.classList.add('open'); });
   return p; }
 
@@ -258,7 +262,7 @@ function startTest() {
   const rules = { painted: paintedList(), gap: S.gap, heights: S.heights }; R = runTest(rules, PADS);
   S.rate = S.tests.length ? 2 : 1; fadePlates(); S.step = 'test'; document.body.className = 'test'; demoVisible(false); showHover(null);
   // a craft and its number sign for every flight, and the line of its way ahead of it
-  flights = R.flights.map((f) => { const c = f.craft === 'taxi' ? taxi(s.g, { colour: COLOUR, size: 2.5 }) : drone(s.g, { colour: COLOUR, size: 2.5 }); c.group.visible = false;
+  flights = R.flights.map((f) => { const c = f.craft === 'taxi' ? taxi(s.g, { colour: COLOUR, size: CRAFT }) : drone(s.g, { colour: COLOUR, size: CRAFT }); c.group.visible = false;
     const num = plate(s, '', [f.from[0], f.from[1] + 8, f.from[2]], 'num'); num.hide = true; num.el.textContent = String(f.n);
     const pts = f.path ? [f.from, ...f.path.cruisePts, f.to] : [f.from], geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(new Array((pts.length + 1) * 3).fill(0), 3));
     const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: FC })); line.visible = false; line.frustumCulled = false; s.g.add(line);
@@ -309,12 +313,13 @@ function tickTest(now) {
     const dx = nx.p[0] - p[0], dz = nx.p[2] - p[2], moving = Math.hypot(dx, dz) > 0.02; let h = q.heading ?? Math.atan2(f.to[0] - f.from[0], f.to[2] - f.from[2]);
     if (moving) { const want = Math.atan2(dx, dz); let d = want - h; d = Math.atan2(Math.sin(d), Math.cos(d)); h += d * Math.min(1, real * SPEED * S.rate * 6); } q.heading = h;
     const dn = T.dances.find((d) => (d.a === f.n || d.b === f.n) && d.w === q.wave && Math.abs(tw - d.t) < 0.6), spin = dn ? (dn.a === f.n ? 1 : -1) * Math.PI * Math.sin(Math.PI * (tw - dn.t + 0.6) / 1.2) : 0;   // Part B6.3: a half-turn as they pass
+    turnedAway(q, p);
     q.c.set(p[0], p[1] + lift(f), p[2], h + spin); trailAdd(q, p, wave); humNear(q, p); q.c.setTilt(moving && p[1] > Math.min(f.from[1], f.to[1]) + 1 ? 0.21 : 0, 0);
     q.num.pos.set(p[0], p[1] + 8, p[2]); q.num.hide = false; setWaiting(q, st.state === 'waiting' || (st.state === 'ground' && !!st.q));
     // the line of its way, ahead of it
     const pts = q.pts; let best = 1, bd = Infinity; for (let k = 1; k < pts.length; k++) { const a = pts[k - 1], b = pts[k], ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l2 = ab[0] ** 2 + ab[1] ** 2 + ab[2] ** 2 || 1, u = Math.max(0, Math.min(1, ((p[0] - a[0]) * ab[0] + (p[1] - a[1]) * ab[1] + (p[2] - a[2]) * ab[2]) / l2)), d = Math.hypot(a[0] + ab[0] * u - p[0], a[1] + ab[1] * u - p[1], a[2] + ab[2] * u - p[2]); if (d < bd - 1e-6) { bd = d; best = k; } }
     const arr = q.line.geometry.attributes.position, rest = [p, ...pts.slice(best)]; rest.forEach((v, k) => arr.setXYZ(k, v[0], v[1] + 0.2, v[2])); arr.needsUpdate = true; q.line.geometry.setDrawRange(0, rest.length); q.line.visible = true; }
-  for (const q of flights) if (q.trail) { const v = T.waves.find((x) => x.w === q.wave), endT = v.start + R.waves[v.w - 1].length, k = (T.t - endT) / 0.6; q.trail.mesh.material.opacity = k <= 0 ? 0.6 : Math.max(0, 0.6 * (1 - k)); q.trail.mesh.visible = k < 1; }
+  for (const q of flights) if (q.trail) { const v = T.waves.find((x) => x.w === q.wave), endT = v.start + R.waves[v.w - 1].length, k = (T.t - endT) / 0.6; q.trail.mesh.material.opacity = k <= 0 ? 0.8 : Math.max(0, 0.8 * (1 - k)); q.trail.mesh.visible = k < 1; }
   // the result, when the last wave has landed
   const allSent = T.waves.length === 3, landed = allSent && T.t >= Math.max(...T.waves.map((v) => v.start + R.waves[v.w - 1].length)) + 0.2;
   swingTowards(T.waves.some((v) => T.t < v.start + R.waves[v.w - 1].length) ? 7 : 0);
@@ -366,7 +371,7 @@ function keepRules() {
   ui({ step: 'Your Sky Rules', say: [W.end], tray: [btns] });
   // six craft of the fleet fly their ways at the heights of the child's rules, past the red glass of the child's zones
   ending = true; swing = 0; CAM.from = CAM.to = 0; glide({ eye: [-60, 30, 60], at: [10, 20, -10], fov: 45 }, 2);
-  const r = test.R; endFleet = r.flights.filter((f) => f.flew && f.wave <= 2).slice(0, 6).map((f) => ({ f, c: f.craft === 'taxi' ? taxi(s.g, { colour: COLOUR, size: 2.5 }) : drone(s.g, { colour: COLOUR, size: 2.5 }), heading: null }));
+  const r = test.R; endFleet = r.flights.filter((f) => f.flew && f.wave <= 2).slice(0, 6).map((f) => ({ f, c: f.craft === 'taxi' ? taxi(s.g, { colour: COLOUR, size: CRAFT }) : drone(s.g, { colour: COLOUR, size: CRAFT }), heading: null }));
   if (rowsOf(r).every((q) => q.mark === 'g')) hangRibbons(r);   // Part B6.4
   endT0 = performance.now(); }
 function tickEnd(now) { if (!endFleet.length) return; const period = Math.max(...endFleet.map((q) => q.f.tl.end)) + 1.5, t = ((now - endT0) / 1000 * SPEED) % period;
@@ -378,6 +383,19 @@ const moments = []; let fxFrozen = null; const freezeOn = new Map();
 let freezeName = null;   // which moment the next or present freeze belongs to (for the play script's picture names)
 const moment = (name) => { moments.push(name); if (freezeOn.has(name) && freezeAt === null && fxFrozen === null) { freezeAt = performance.now() + freezeOn.get(name); freezeName = name; freezeOn.delete(name); } };
 let freezeAt = null;   // the effects are stopped at exactly this time, however late the next picture is drawn
+// ---- the glass of the zones, as clear tinted glass with crisp red edges (director, round 3) ----------------------------------------------------
+const EDGE_RED = new THREE.Color('#ff2a36').multiplyScalar(1.15), edgeMat = new THREE.MeshBasicMaterial({ color: EDGE_RED, toneMapped: false });
+function glassEdges(g, colour, w = 0.32) { const mat = colour === EDGE_RED ? edgeMat : new THREE.MeshBasicMaterial({ color: colour, toneMapped: false });
+  for (const [dx, dz] of [[-6, -6], [6, -6], [-6, 6], [6, 6]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 30, w), mat); m.position.set(dx, 15, dz); g.add(m); }
+  for (const [dx, dz, a, b] of [[0, -6, 12, w], [0, 6, 12, w], [-6, 0, w, 12], [6, 0, w, 12]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(a, w, b), mat); m.position.set(dx, 30, dz); g.add(m); } }
+function clearGlass(nf) { const box = nf.group.children[0], rims = nf.group.children.slice(1); box.material.opacity = 0.32; nf.fill = box.material;
+  for (const m of rims) if (m.material) m.material = edgeMat;   // the district's ground outline, made the same bright red
+  glassEdges(nf.group, EDGE_RED); return nf; }
+function pulseGlass(nf) { if (!nf.fill || nf.pulsing) return; nf.pulsing = true; const f = nf.fill; effect(0.7, (k) => { f.opacity = 0.32 + 1.4 * Math.sin(Math.PI * k); }, () => { f.opacity = 0.32; nf.pulsing = false; }); }
+function turnedAway(q, p) { if (p[1] > 31) return; q.near = q.near || new Set();
+  for (const [k, nf] of S.painted) { if (q.near.has(k)) continue; const [i, j] = k.split(',').map(Number), [x, z] = cellMiddle(i, j), dx = Math.max(0, Math.abs(p[0] - x) - 6), dz = Math.max(0, Math.abs(p[2] - z) - 6);
+    if (Math.hypot(dx, dz) < 2.5) { q.near.add(k); pulseGlass(nf); moment('turned'); } } }
+
 // ---- feel (LOOK-AND-FEEL-UPGRADE.md, Part B): sounds that never start together, sparks, rings, rising glass, ribbons of light, the edge tint, fades ----
 // B5.6: when two loud sounds would start at once, the second waits a tenth of a second
 let lastLoud = 0; const loud = (fn) => (...a) => { const now = performance.now(), at = Math.max(now, lastLoud + 100); lastLoud = at; if (at <= now) fn(...a); else setTimeout(() => fn(...a), at - now); };
@@ -419,9 +437,9 @@ const veil = document.createElement('div'); veil.className = 'skyfade'; view.app
 const fadeIn = () => { const go = () => requestAnimationFrame(() => requestAnimationFrame(() => { veil.classList.add('gone'); setTimeout(() => veil.remove(), 600 / SPEED); }));
   if (QS.get('veil') === 'hold') window.sky.unveil = go; else go(); };   // ?veil=hold keeps the sky blue until sky.unveil(), for the play script's picture of the fade only
 // B6.2: each flight draws its way behind it as a ribbon of light that stays until its wave ends
-function ribbonGeo(pts) { const pos = [], idx = []; pts.forEach((p, n) => { pos.push(p[0], p[1] - 0.45, p[2], p[0], p[1] + 0.45, p[2]); if (n) idx.push(2 * n - 2, 2 * n - 1, 2 * n, 2 * n - 1, 2 * n + 1, 2 * n); });
+function ribbonGeo(pts) { const pos = [], idx = []; pts.forEach((p, n) => { pos.push(p[0], p[1] - 0.8, p[2], p[0], p[1] + 0.8, p[2]); if (n) idx.push(2 * n - 2, 2 * n - 1, 2 * n, 2 * n - 1, 2 * n + 1, 2 * n); });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return g; }
-const ribbonMat = () => new THREE.MeshBasicMaterial({ color: hot(FC, 1.35), transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide });
+const ribbonMat = () => new THREE.MeshBasicMaterial({ color: hot(FC, 1.35), transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide });
 function trailAdd(q, p) { if (!q.trail) { q.trail = { pts: [], mesh: new THREE.Mesh(new THREE.BufferGeometry(), ribbonMat()) }; q.trail.mesh.frustumCulled = false; q.trail.mesh.renderOrder = 5; s.g.add(q.trail.mesh); }
   const t = q.trail, last = t.pts[t.pts.length - 1]; if (last && Math.hypot(p[0] - last[0], p[1] - last[1], p[2] - last[2]) < 1.2) return; if (t.pts.length > 600) return;
   t.pts.push([p[0], p[1] + lift(q.f), p[2]]); if (t.pts.length > 1) { t.mesh.geometry.dispose(); t.mesh.geometry = ribbonGeo(t.pts); } }
