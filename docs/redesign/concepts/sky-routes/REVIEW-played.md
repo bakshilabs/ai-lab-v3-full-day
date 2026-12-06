@@ -125,3 +125,93 @@ These are repairs only. None of them is new design.
 8. Never show Florence's box empty.
 9. At the landing in Pilot Licence, keep the drone visible, and do not put the next button under the pointer the moment "Come down" goes away.
 10. Clear the smaller overlaps and small words: the note over "Short walk", "Kept away", the pins under the title, the two names on the world map, the job text in the Rule Book, and the titles and corner note that do not match.
+
+---
+
+# Second play, after repairs
+
+Date: 6 December 2026, later the same day.
+
+The builders said they had repaired the faults above. I did not read their notes and did not take their word. I played again with the real mouse at 1280 by 720, with no play scripts and no test hooks, and I changed no game file.
+
+## What I did this time
+
+I started a new game with the bus ride and played straight through to the end: the opening, Landing Pads, Pilot Licence, Sky Rules, Make Way!, Thirty in the Sky and Your Rule Book. On the way I tried to bring back each of my nineteen faults. I was careless inside Landing Pads (drops off the table, clicks on empty places, leaving half-way), inside Pilot Licence (not steering, holding "Come down" all the way, clicking again and again where the button had been, leaving in mid-flight) and inside Sky Rules (sending the test taxi twice at once, sending every flight with no rules, leaving half-way).
+
+Then, from the finished map, I played Make Way!, Sky Rules and Landing Pads again with different choices and looked at the map after each. Last, I played Thirty in the Sky again to its very end, and opened the Rule Book again.
+
+Nothing crashed, nothing stuck, and the browser reported no errors. The same limits apply as before: I heard no sound, and my container draws about one picture each second, so I cannot judge smooth movement, and the parts that happen in real time are harder for me than for a child.
+
+## The nineteen faults
+
+1. **The closing picture of Landing Pads inside a tree: repaired.** I kept the same three pads as the first time (West Homes green, the school roof and the meadow) and the picture is now clear and charming: a neighbour collects a parcel from the pad (picture `second-pads-built-same-pads-as-before-no-tree.jpg`). With another set of pads the picture was clear too (`second-pads-built-clear-view.jpg`).
+
+2. **The finished map did not change: repaired.** After I replayed Make Way! and kept "The whole sky", the great ring of light appeared on the map (`second-map-before-replays.jpg` and `second-map-after-replaying-make-way-ring-appears.jpg`). After I replayed Sky Rules and kept no no-fly squares, the red glass over the school was gone (`second-map-after-replaying-sky-rules-glass-gone.jpg`). After I replayed Landing Pads, the pads on the map moved to the new places (`second-map-after-replaying-landing-pads.jpg`). What Florence says on the finished map is now true.
+
+3. **Placing the pads: partly repaired.** What is better: Florence now speaks after a miss ("That pad went back. Let go of a pad over a yellow ring. Or click a pad, then click a yellow ring."), the first screen tells the child about clicking, the held pad stays under the pointer, the rings can be seen, the names no longer lie on the rings or on each other, and by clicking a pad and then a ring I placed a pad on the Hill Top green at the first try. What is still wrong: the camera still swings a long way while a pad is held, and I missed all three of my drags because the ring had moved by the time I let go. Some of that is my slow container, but the swing is large. Only four of the names are shown at a time, so some rings have no name, and some names now stand far from their rings with nothing to join them, so I could not tell which ring was "The meadow" or "Lakeside green" (`second-pads-labels-far-from-rings.jpg`). Once, while I held a pad, the name "West Homes green" floated in the sky beside the pad, far from its place (`second-pads-label-floats-in-sky.jpg`).
+
+4. **The crowded cards of Sky Rules: repaired, with one small thing left.** The cards stand apart, every word can be read, and "Always closed" is now explained ("No drone may fly over these tall towers." and "No drone may fly over the runway."). I painted Heron Lake without trouble (`second-rules-cards-clear-lake-painted.jpg`). The label "1 drone long" still floats over the lake. I did not test Sky Rules with a pad on the school roof, so I cannot say what the school card says in that case; the rules board in Thirty in the Sky does now say it plainly.
+
+5. **"Your first day" equal to "Your last day": repaired.** On the straight play the Rule Book showed 9 close calls, 3 late flights and 3 noisy moments for the first day and none for the last (`second-rulebook-first-and-last-day-differ.jpg`). On the replay I ran the morning twice before opening the whole day, which is the case that failed before, and the first day kept the numbers of my very first runs (16 close calls, 8 late, 3 noisy) while the last day showed 14, 13 and 2 (`second-rulebook-first-day-kept-after-rerun.jpg`).
+
+6. **The rules board cut off at the bottom: partly repaired.** With two notes about pads showing, the board now lays itself out differently and every row fits (`second-thirty-rules-board-with-pad-notes-fits.jpg`). But when I came back to the board after a run, each surprise had gained a line "Last time: ..." and the bottom row, "When a drone's sensor breaks", was cut through its buttons (`second-thirty-rules-board-bottom-row-cut.jpg`). The board now moves with the mouse wheel, so the row can be reached, but nothing on the screen shows that it moves.
+
+7. **The hidden van: repaired.** The van stands in plain sight on the road with its ring and its label (`second-van-visible.jpg`).
+
+8. **The colour choice: repaired.** A click on the middle of the teal drone chose teal, and clicks on the names "Pink" and "Teal" chose those colours.
+
+9. **Florence's empty box: partly repaired.** The box was still empty at the start of the bus ride, which is the first moving picture a child sees (`second-bus-ride-empty-speech-box.jpg`). I did not see it empty again in Pilot Licence or on repeats in Thirty in the Sky.
+
+10. **The landing in Pilot Licence: repaired.** The light is paler, the drone can be seen all the way down, and the arrow now sits below the height gauge (`second-pilot-landing-drone-visible.jpg`).
+
+11. **The next button under the pointer: partly repaired.** The next button now comes a few seconds after the landing, so a child who lets go is safe. A child who keeps clicking in the same place still presses it: my careless clicks pressed "Show me thirty".
+
+12. **The smaller things in Pilot Licence: partly repaired.** There is now a button "Land gently" on the flight report, so a bumpy landing can be tried again (`second-pilot-land-gently-button.jpg`). The title during the thirty drones no longer says six. The corner note still says "This is a first build" in this part and "trial level" in every other part. I did not hear "Nearly there" said at a wrong moment this time, and I did not manage to fly at a turbine, so I cannot say whether those two are repaired.
+
+13. **Landing Pads results: partly repaired.** The note "We cannot hear the lesson." no longer lies on the "Short walk" flag (`second-pads-result-note-clear-of-flag.jpg`). The buttons "Send parcels here" still cover two of the three pads, and they also covered the pad I was holding. Florence says "You can still move a pad first", but a click on a pad sends its parcels, so a placed pad can only be moved by dragging, which is the hard way.
+
+14. **Sky Rules results: repaired.** "Kept away" stands clear above its pictures and the rows are easy to read (`second-rules-results-clear.jpg`).
+
+15. **Thirty in the Sky: partly repaired.** The tab at the bottom left now has words ("Mornings, Afternoons, Evenings"). In an ordinary run the pins stand clear of the title and the card (`second-thirty-pins-clear.jpg`). Not repaired: each part of the day still passes in about ten seconds; only one surprise card is shown after a part even when two surprises happened; "Move the pad" still moves a pad with no words and no say in where (it also switched the school's no-fly zone on by itself); and on a bad day with many pins, some pins still sit under the title and behind the card (`second-thirty-evening-many-pins-label-cut.jpg`).
+
+16. **Make Way! closing words on a replay: not repaired as far as I could see.** I did not choose "No path" again, but the closing sentence is the same sentence as before, and "Paths you have tried" still forgets the tries of the earlier visit.
+
+17. **Locked signs and the "Your first flight" label: repaired.** A locked sign now answers ("First play Landing Pads.", `second-locked-sign-speaks.jpg`), and the label stands clear of the signs.
+
+18. **The world map names: repaired** (`second-world-map-names-clear.jpg`).
+
+19. **Your Rule Book rings and job text: repaired.** The camera is almost still, so the rings were easy to click, and the job text keeps its size. A card dropped in the wrong box now gets a reason from Florence ("In Sky Routes, you decided that. You painted the no-fly zones."), which is better than before.
+
+The known fault that Florence said the sign was "above the Sky Tower" is also gone; she now says "at the Sky Tower".
+
+## New faults
+
+1. **Florence says a part of the day was calm when the screen says it was not.** In Thirty in the Sky, after I had given a rule for every surprise and pressed "Run the whole day again", the morning ended with Florence saying "A calm morning. Your rules were ready for everything." while the counters beside her read "Close calls: 6", "Late flights: 3" and "Noisy moments: 2", and ten pins stood on the town (`second-thirty-calm-morning-but-six-close-calls.jpg`). The counters and pins were still adding in the old afternoon and evening. A child cannot know that, and to a child Florence looks wrong, which the project's rules forbid. To see it: finish a whole day with no surprise rules, give a rule for each surprise in "My rules", press "Run the whole day again" and look at the screen when the morning ends.
+
+2. **In the evening of Thirty in the Sky, the label "Drone 17: sensor broken" is cut through by the top bar,** and a note left open from the afternoon ("This drone waited for the closed pad to open.") lies half under the surprise card (`second-thirty-evening-label-cut-note-under-card.jpg`).
+
+3. **In Landing Pads, names far from their rings and a name floating in the sky,** as described under fault 3. These came with the repair that stopped the names overlapping.
+
+4. **The rules board moves only with the mouse wheel and gives no sign that it moves,** as described under fault 6.
+
+5. **In the opening, the picture shrinks when Florence's words grow.** After I chose a colour, a third line of words appeared, the picture became shorter, and everything in it moved up, so my next click on a name missed. This is small. I also had to click the drone a second time in the race; my first click came while the van was still driving, and nothing told me to wait.
+
+## The four answers of the proud test, again
+
+**1. Is it long enough?** Yes. I would still like the three parts of the day in Thirty in the Sky to last longer, because they are over before a child can watch the rules at work.
+
+**2. Does it need more activities or scenes?** No.
+
+**3. Would I be proud of this work if it were mine?** Nearly, but not yet, so my honest answer is still no. The three things that shamed the game the first time are gone: the picture inside a tree, the map that did not change, and the screens where words lay on words. What stops me now is small but real. Florence says "calm" beside a counter that says six close calls, and Florence must never look wrong. The very first moving scene still shows her box empty. Dragging a pad still chases a camera that will not keep still, though clicking now works well and the game says so. When those are put right I would say yes.
+
+**4. Am I impressed by the experience a child will have?** Yes, and more than the first time. The whole game now holds together: each choice shows on the map, going back in changes the town as Florence promises, the Rule Book tells the true story of the first day and the last, and the new closing picture of Landing Pads is a pleasure. I still cannot judge sound or smooth movement, and the owner must play it for those.
+
+## Repairs still to make, most important first
+
+1. In Thirty in the Sky, make Florence's words, the counters and the pins after a rerun all speak about the same thing, so that she never says "calm" beside close calls.
+2. Never show Florence's box empty on the bus ride.
+3. In Landing Pads, keep the camera much steadier while a pad is held, give every ring its name and keep each name beside its ring, and let a child move a placed pad without the "Send parcels here" buttons in the way.
+4. In Thirty in the Sky, let "Move the pad" say where the pad went, keep labels and pins clear of the top bar, the title and the card, close an old note when a new part begins, and make the rules board show every row or show plainly that it moves.
+5. Let each part of the day in Thirty in the Sky last long enough to watch.
+6. Make the corner note in Pilot Licence match the other parts, and keep the next button away from the place where "Come down" was pressed.
+7. Move the label "1 drone long" off Heron Lake, and keep the opening picture the same size when Florence's words grow.
