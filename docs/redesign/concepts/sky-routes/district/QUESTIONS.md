@@ -81,6 +81,15 @@ The brief says that the builder of the shared town makes no design decisions. Wh
 57. **Shadows in the wide views from above.** From 420 units up the edge of the 110 units of shadow showed as a faint square at dusk. For the views from 420 units only, the demo stretches the shadows to 320 units each way. A level's own camera, including the straight-down camera of Make Way! at 330 units with a narrow view, never sees beyond 110 units, so `applyLook` is unchanged.
 58. **The birds' bodies.** Seen from the street, the birds' wings read as loose dark sticks. Each bird now has a small body between its wings, so the flock reads as birds in a V.
 
+## Choices made after the independent review (6 December 2026)
+
+59. **How low the day suns go.** The review asks for about 30 degrees. I set 28 degrees at 9:00, 30 at 10:00 and 32 at 12:00, and kept each bearing as it was except 10:00, which moved from 150 to 155 degrees so that the sun still turns through the morning. The 15:00 and later rows are unchanged.
+60. **Softer shadows.** The kit's renderer already uses soft shadow edges, and the kit may not be changed, so the shadows are softer only in that the fill light is lighter on them. I did not blur them further.
+61. **Stronger colour.** I made it stronger by weakening the sky's fill light (from 1.3 to 1.1 in the morning and from 1.2 to 1.05 at noon) and warming the ground light, not by changing any colour in `COLOURS`, so the three greens of grass, fields and trees stay the ones the direction gives.
+62. **Less haze.** The haze is 0.65 times its old density by day, rising back to its full density between 15:00 and 17:30, so that dusk and night look as they did. Far land still turns paler and bluer through the horizon tint in `bake.js`.
+63. **The no-fly rim colour.** A bright light red (`#ff6b70`), because the rim must be crisp and bright but nothing may be yellow, and white would read as a road line. The floor is tinted with the zone's red at a low opacity.
+64. **The light on a high craft.** A glowing dot of the fleet's colour sits just above the body, 3.4 units across; the trail is 10 units long, as "short" in the review.
+
 ## Questions for the director after Part A
 
 54. **South road picture.** In `south-road-9`, at the camera the upgrade gives, City Streets lies about 80 degrees to the left of where the camera looks, so the picture cannot show it or its clock tower. Should the camera turn east a little, or is Eco Town alone enough in that picture?

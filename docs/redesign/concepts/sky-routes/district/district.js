@@ -26,10 +26,12 @@ const mixList = (a, b, t) => a.map((c, i) => mix(c, b[i], t));
 // ---- the look: sky, haze and light for each time (LOOK-AND-FEEL-UPGRADE.md, A5) ---------------------------------------------------------
 // each row: the time, the sky (top, middle, horizon), the glow near the sun, the sun or moon (colour, power, height above the horizon in degrees,
 // compass bearing in degrees), the light from the sky and from the ground with its power, and the haze colour. 16:00 holds the 15:00 row.
+// After the independent review (DIRECTOR-AFTER-REVIEW.md, point 5) the 9:00, 10:00 and 12:00 suns are low (28 to 32 degrees) and warm, the fill
+// light is weaker so that colours and shading are stronger, and the daytime haze is about a third thinner up to 15:00.
 const LOOKS = [
-  [9, ['#2a7fd6', '#86c4f2', '#f3f8ff'], '#fff1d2', '#fff0cf', 3.4, 32, 135, '#cfe6ff', '#b8d98a', 1.3, '#e4f1ff'],
-  [10, ['#2a7fd6', '#86c4f2', '#f3f8ff'], '#fff1d2', '#fff0cf', 3.4, 42, 150, '#cfe6ff', '#b8d98a', 1.3, '#e4f1ff'],
-  [12, ['#2f86d8', '#8fc8f0', '#eaf6ff'], '#fff1d2', '#fffaf0', 3.6, 58, 190, '#cfe6ff', '#b8d98a', 1.2, '#e4f1ff'],
+  [9, ['#2a7fd6', '#86c4f2', '#f6f4ec'], '#ffe6bf', '#ffdca6', 3.7, 28, 135, '#cfe2ff', '#c4d98a', 1.1, '#e2eefc'],
+  [10, ['#2a7fd6', '#86c4f2', '#f6f4ec'], '#ffe6bf', '#ffe0ae', 3.7, 30, 155, '#cfe2ff', '#c4d98a', 1.1, '#e2eefc'],
+  [12, ['#2f86d8', '#8fc8f0', '#f2f4ee'], '#ffe8c4', '#ffe4b6', 3.8, 32, 190, '#cfe2ff', '#c4d98a', 1.05, '#e2eefc'],
   [15, ['#3a88d2', '#9ccaf0', '#fff0d8'], '#ffe9c8', '#ffe2b0', 3.3, 38, 225, '#d6e6ff', '#c8d490', 1.2, '#f3ecd8'],
   [16, ['#3a88d2', '#9ccaf0', '#fff0d8'], '#ffe9c8', '#ffe2b0', 3.3, 38, 225, '#d6e6ff', '#c8d490', 1.2, '#f3ecd8'],
   [17.5, ['#27306f', '#8a5aa6', '#ff9a5c'], '#ffd08a', '#ff9b57', 2.2, 9, 270, '#6f78c8', '#3a3f6a', 1.0, '#c98aa0'],
@@ -48,7 +50,7 @@ export function districtLook({ time = 9, view = 'street' } = {}) {
   const night = t <= 16 ? 0 : t <= 17.5 ? 0.6 * (t - 16) / 1.5 : 0.6 + 0.4 * (t - 17.5) / 2.5, cl = byList(s, CLOUD_LOOK);
   return {
     time: t, view, skies: [sky, sky, sky], sky, glowColour: mix(A[2], Bq[2], f),
-    haze: view === 'high' ? 0.0008 : 0.0020, hazeColour: mix(A[10], Bq[10], f),
+    haze: (view === 'high' ? 0.0008 : 0.0020) * (t <= 15 ? 0.65 : t >= 17.5 ? 1 : 0.65 + 0.35 * (t - 15) / 2.5), hazeColour: mix(A[10], Bq[10], f),
     sun: [d.x, d.y, d.z], sunColour: mix(A[3], Bq[3], f), sunPower: A[4] + (Bq[4] - A[4]) * f,
     skyLight: mix(A[7], Bq[7], f), groundLight: mix(A[8], Bq[8], f), lightPower: A[9] + (Bq[9] - A[9]) * f,
     bloom: by(s, 0.45, 0.6, 0.9), night, clouds: { top: cl[0], side: cl[1], belly: cl[2] },

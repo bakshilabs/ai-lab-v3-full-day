@@ -69,11 +69,12 @@ const FCOL = new THREE.Color(fleetColour(rec.colour));
 const C = [];
 for (let k = 1; k <= 30; k++) {
   const kind = k <= 20 ? 'drone' : k <= 28 ? 'taxi' : 'em';
-  const cr = kind === 'drone' ? drone(s.g, { colour: rec.colour, size: 2.5 }) : kind === 'taxi' ? taxi(s.g, { colour: rec.colour, size: 2.5 }) : emergencyDrone(s.g, { size: 2.5 });
+  // high: the shared town draws a craft for a high camera 1.6 times its size, with a bright light of the fleet's colour and a glowing trail (DIRECTOR-AFTER-REVIEW.md, point 3)
+  const cr = kind === 'drone' ? drone(s.g, { colour: rec.colour, size: 2.5, high: true }) : kind === 'taxi' ? taxi(s.g, { colour: rec.colour, size: 2.5, high: true }) : emergencyDrone(s.g, { size: 2.5, high: true });
   const shadow = s.g.children[s.g.children.length - 1];
   const c = { k, kind, cr, shadow, tau: 0, delay: k <= 20 ? 0.4 * k : k <= 28 ? 0.4 * (k - 20) : 0, v: kind === 'taxi' ? 3.5 : 4.5, padIdx: k <= 12 ? Math.floor((k - 1) / 4) : -1,
-    hd: 0, off: [0, 0, 0], offT: 0, offD: 1, st: null, shown: null, ovW: 0, wobbleTill: 0 };
-  if (cr.trail) cr.trail(true, 8);   // the shared town's trail of the fleet's colour, 8 units long while the parts run and 16 in the last picture
+    hd: 0, off: [0, 0, 0], offT: 0, offD: 1, st: null, shown: null, ovW: 0, wobbleTill: 0, base: cr.group.scale.x, swell: 1 };
+  if (cr.trail) cr.trail(true, 16);   // the shared town's glowing trail of the fleet's colour, as long as the town lets it be (QUESTIONS.md 42)
   c.pick = hitBox(s, cr.group, 0, -0.9, 0, 3.2, 2.6, 3.2, () => !S.boardOpen && S.step !== 'end', () => clickCraft(c));
   C.push(c);
 }
@@ -173,7 +174,9 @@ function layout() { let p; const now = performance.now(), dt = Math.min(0.2, (no
     // a landing: a craft that was at least 1 unit up comes down to within 0.1 of the height of one of its ends, close above it
     if (S.running && c.kind !== 'em') { const E = [c.A, c.B].find((e) => e && flat2(p, e[0], e[2]) < 1.5), up = E ? p[1] - E[1] : 9; if (up > 1) c.up = true; else if (up < 0.1 && c.up) { c.up = false; landed(c, p); } }
     if (FEEL.hover === c) p = [p[0], p[1] + 0.3, p[2]];
-    c.cr.set(p[0], p[1], p[2], c.hd); if (now > c.wobbleTill) c.cr.setTilt(mv > 0.02 && p[1] > 6 ? 0.16 : 0, 0); c.shown = FEEL.hover === c ? [p[0], p[1] - 0.3, p[2]] : p;
+    c.cr.set(p[0], p[1], p[2], c.hd); const cp = cam.position, d = Math.hypot(p[0] - cp.x, p[1] - cp.y, p[2] - cp.z);
+    c.cr.group.scale.setScalar(c.swell * (S.step === 'end' ? 1.4 : c.base * clamp(d / 105, 1, 1.8)));   /* the last picture: about the size of hilltop-19's craft */   // a far craft is drawn larger, so that every craft is about 30 pixels across or more
+    if (now > c.wobbleTill) c.cr.setTilt(mv > 0.02 && p[1] > 6 ? 0.16 : 0, 0); c.shown = FEEL.hover === c ? [p[0], p[1] - 0.3, p[2]] : p;
   } }
 
 // the look of the day, by the clock: the sky, the sun, the windows and the Sky Tower's figures
@@ -233,12 +236,13 @@ async function runPart(part, { instant = false } = {}) {
   if (S.busy) return; S.busy = true;
   const list = S.runs[part], i = list.length, repeat = i > 0, [c0, c1] = Mo.PART_CLOCK[part], closedIdx = part === 'afternoon' ? i % 3 : -1, cp = closedIdx >= 0 ? padAt(closedIdx) : [0, 0, 0];
   const run = { part, i, rules: snapRules(), events: Mo.partEvents(part, R, [cp[0], cp[2]]).map((e) => ({ ...e, u: (e.min - c0) / (c1 - c0) * 10 })), clock: c0, closedIdx, pins: [] };
-  showPinsOf(part, -1); list.push(run); S.shown[part] = i; S.totalRuns++; behindN = 0;
+  showPinsOf(part, -1); list.push(run); S.shown[part] = i; S.totalRuns++; behindN = 0; if (!instant) hideSpot();
   if (!instant) { S.step = `${part}-run`; ui({ step: 'Thirty in the Sky', say: repeat && !S.saidFaster ? ['This part goes by faster now.'] : [], tray: [] }); if (repeat) S.saidFaster = true; showCounts(true);
     S.camFrom = Math.abs(theta - thetaOf(c0)) > 0.01 ? { a: theta, t0: performance.now() } : null; }   // B1.1: the camera glides to the part's view over its first 1.2 seconds, so that no wait is added
   if (!instant) try { ambience(c0 / 60); } catch (e) { /* no sound */ }   // B5.1: the shared bed of open air, at the part's time
   S.run = run; S.part = part; S.u = 0; S.clock = c0; S.dur = repeat ? 5 : 10; town.plane.park(); S.planeEv = null; town.herons.settle();
   computeRoutes(); prepPart(run); smooth(instant ? 0.01 : 0.8); setTime(c0); if (instant || !S.camFrom) setTheta(thetaOf(c0));
+  if (!instant) { setRig(1); S.cut = { run, ...chooseCut(run) }; }
   for (const c of C) c.up = false; S.running = true;
   if (instant) for (let k = 1; k <= 100; k++) advance(k / 10, true);
   else await runClock(S.dur, (k) => advance(k * 10, false));
@@ -254,6 +258,17 @@ const ICON = {
   depot: '<svg viewBox="0 0 24 24" class="ico"><path d="M3.5 8.5 12 4l8.5 4.5v10L12 23l-8.5-4.5z"/><path d="M3.5 8.5 12 13l8.5-4.5M12 13v10M7.7 6.2l8.5 4.6"/></svg>',
 };
 ICON.finished = ICON.depot;
+// the pictures on the keys of the control desk, one for each rule
+const PIC = {
+  zones: '<svg viewBox="0 0 24 24" class="ico"><circle cx="12" cy="12" r="9.5"/><path d="M5.3 5.3 18.7 18.7"/></svg>',
+  gap: '<svg viewBox="0 0 24 24" class="ico"><rect class="f" x="1.5" y="9" width="5" height="5" rx="1.2"/><rect class="f" x="17.5" y="9" width="5" height="5" rx="1.2"/><path d="M8.5 11.5h7M13 9l2.5 2.5L13 14M11 9l-2.5 2.5L11 14"/></svg>',
+  heights: '<svg viewBox="0 0 24 24" class="ico"><path d="M2 17h14M8 7h14M18 14l-2 3 2 3M6 4l2 3-2 3"/></svg>',
+  way: '<svg viewBox="0 0 24 24" class="ico"><rect class="f" x="9.5" y="3" width="5" height="18" rx="1"/><rect class="f" x="3" y="9.5" width="18" height="5" rx="1"/></svg>',
+  rush: ICON.depot,
+  wind: '<svg viewBox="0 0 24 24" class="ico"><path d="M2 8h12a3 3 0 1 0-3-3M2 13h17a3 3 0 1 1-3 3M2 18h8"/></svg>',
+  pad: '<svg viewBox="0 0 24 24" class="ico"><circle cx="12" cy="12" r="9.5"/><path d="M8.5 7.5v9M15.5 7.5v9M8.5 12h7"/></svg>',
+  sensor: '<svg viewBox="0 0 24 24" class="ico"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/><path d="M14 2.5 10 8l4 3-3.5 10.5"/></svg>',
+};
 const pinY = (ev) => (ev.kind === 'close' ? 21 : ev.kind === 'late' ? 22 : ev.kind === 'depot' ? 7 : ev.fx === 'ring' ? padAt(S.run.closedIdx)[1] + 6 : ev.fx === 'school' ? 14 : 13) + 3.5;
 const sentence = plate(s, '', [0, 0, 0], 'sentence'); sentence.hide = true; let sentenceOf = null;
 function makePin(ev, run) { const p = plate(s, '', [ev.x, pinY(ev), ev.z], `pin k-${ev.kind}`); p.el.innerHTML = ICON[ev.kind]; p.ev = ev; p.part = run.part; p.el.setAttribute('role', 'button'); p.el.setAttribute('aria-label', ev.text);
@@ -282,12 +297,12 @@ function showFirst() { S.step = 'morning'; showCounts(true);
   ui({ step: 'Thirty in the Sky', say: ['Craft in the sky today: 30. Nobody can steer thirty by hand, so the autopilot flies them all by your rules.', 'Today will bring things your rules have not met yet. Start the morning and watch what the autopilot does.', 'You can open your rules at any time when nothing is flying.'],
     tray: [btn('Start the morning', 'sun', () => runPart('morning')), btn('My rules', '', openBoard)] }); }
 function afterPart(run) { const part = run.part, next = NEXT[part], allRun = PARTS.every((p) => S.runs[p].length), toDay = part === 'evening' || (S.seenDay && S.flow !== 'again' && allRun);
-  S.step = `after-${part}`; showCounts(true);
+  S.step = `after-${part}`; showCounts(true); setRig(0); showSpot(run);
   const first = toDay ? btn('See the whole day', 'sun', () => { counts.moveOn++; openDay(); }) : btn(`Start the ${next}`, 'sun', () => runPart(next));
   ui({ step: 'Thirty in the Sky', say: Mo.partEndWords(run), tray: [first, btn(`Run the ${part} again`, '', () => runPart(part)), btn('My rules', '', openBoard)] }); }
 
 // the day board, in the band
-function openDay() { FEEL.rows = false; FEEL.waved = false; S.step = 'day'; S.seenDay = true; S.flow = null; if (!S.first) S.first = dayNow(); for (const p of PARTS) { S.shown[p] = S.runs[p].length - 1; showPinsOf(p, S.shown[p]); S.page[p] = null; }
+function openDay() { hideSpot(); FEEL.rows = false; FEEL.waved = false; S.step = 'day'; S.seenDay = true; S.flow = null; if (!S.first) S.first = dayNow(); for (const p of PARTS) { S.shown[p] = S.runs[p].length - 1; showPinsOf(p, S.shown[p]); S.page[p] = null; }
   showCounts(false); app.classList.add('day'); renderDay(); }
 function renderDay(line = null) { const d = dayNow(), good = KINDS.every((k) => Mo.MARKS[k](d[k]) === 'g');
   const say = line ? [line] : [good ? 'Thirty craft flew all day. Nobody steered them, and nothing went wrong, because your rules covered everything the day brought.' : 'That was the day. Each pin shows where a rule was missing, too loose or too strict. You can change your rules and run any part again.'];
@@ -313,22 +328,22 @@ function fillRows() { for (const row of document.querySelectorAll('.drow')) { co
   pe.hidden = pm.hidden = pages <= 1; pe.disabled = S.page[part] === 0; pm.disabled = S.page[part] === pages - 1; } }
 
 // ---- the rule board -----------------------------------------------------------------------------------------------------------------------------
-const board = document.createElement('div'); board.className = 'board'; board.hidden = true; $('view').append(board);
+const board = document.createElement('div'); board.className = 'board desk'; board.hidden = true; $('view').append(board);
 let saved = null;
 function openBoard() { if (S.running || S.busy) return; saved = { step: S.step, title: $('step').textContent, say: $('say').innerHTML, tray: [...$('tray').children], cnt: !cntEl.hidden, day: app.classList.contains('day') };
-  S.boardOpen = true; S.step = 'rules'; board.hidden = false; app.classList.add('boarding'); app.classList.remove('day'); showCounts(false); sentence.hide = true; renderBoard();
+  S.boardOpen = true; S.step = 'rules'; saved.spot = spotOf; hideSpot(); board.hidden = false; app.classList.add('boarding'); app.classList.remove('day'); showCounts(false); sentence.hide = true; renderBoard();
   ui({ step: saved.title, say: [], tray: [btn('Back to the sky', 'sun', closeBoard)] }); }
 function closeBoard() { S.boardOpen = false; board.hidden = true; app.classList.remove('boarding'); S.step = saved.step; setStep(saved.title); $('say').innerHTML = saved.say; $('tray').replaceChildren(...saved.tray); showCounts(saved.cnt);
-  if (saved.day) { app.classList.add('day'); renderDay(); } }
+  if (saved.day) { app.classList.add('day'); renderDay(); } else if (saved.spot) showSpot(saved.spot.run); }
 const cardBtn = (card, i, words, on, dis = false) => `<button class="cb${on ? ' on' : ''}" data-card="${card}" data-i="${i}" aria-pressed="${on}"${dis ? ' disabled' : ''}>${esc(words)}</button>`;
-const choiceCard = (card) => `<section class="rc"><div class="hd"><h3>${esc(Mo.CARDS[card].title)}</h3></div><div class="ch">${Mo.CARDS[card].choices.map(([v, w], i) => cardBtn(card, i, w, R[card] === v)).join('')}</div></section>`;
+const choiceCard = (card) => `<section class="rc"><div class="hd">${PIC[card]}<h3>${esc(Mo.CARDS[card].title)}</h3></div><div class="ch">${Mo.CARDS[card].choices.map(([v, w], i) => cardBtn(card, i, w, R[card] === v)).join('')}</div></section>`;
 function surpriseCard(card) { const part = Mo.CARDS[card].part, r = S.runs[part][S.runs[part].length - 1], last = r ? Mo.lastTime(r.events.filter((e) => e.card === card)) : '';
-  return `<section class="rc"><div class="hd"><h3>${esc(Mo.CARDS[card].title)}</h3>${last ? `<p class="last">${esc(last)}</p>` : ''}</div><div class="ch">${Mo.CARDS[card].choices.map(([v, w], i) => cardBtn(card, i, w, R[card] === v, v === 'none' && R[card] !== 'none')).join('')}</div></section>`; }
+  return `<section class="rc"><div class="hd">${PIC[card]}<h3>${esc(Mo.CARDS[card].title)}</h3>${last ? `<p class="last">${esc(last)}</p>` : ''}</div><div class="ch">${Mo.CARDS[card].choices.map(([v, w], i) => cardBtn(card, i, w, R[card] === v, v === 'none' && R[card] !== 'none')).join('')}</div></section>`; }
 function zonesCard() { const locked = Mo.lockedAreas(S.pads), areas = ['school', 'lake', 'planes'];
   const sw = areas.map((a) => `<button class="cb${R.zones[a] ? ' on' : ''}" data-zone="${a}" aria-pressed="${R.zones[a]}"${locked[a] ? ' disabled' : ''}><span class="tg"></span>${esc(Mo.ZONE_NAMES[a])}</button>`).join('');
   const why = areas.filter((a) => locked[a]).map((a) => `<div class="zrow"><span class="why"><b>${esc(Mo.ZONE_NAMES[a])}:</b> A pad is here, so drones must fly here.</span><button class="btn" data-move="${a}">Move the pad</button></div>`).join('');
   const extra = R.extra >= 6 ? `<div class="zrow"><span class="why">Extra no-fly squares: ${R.extra}</span><button class="btn" data-takeaway="1">Take them away</button></div>` : '';
-  return `<section class="rc"><div class="hd"><h3>No-fly zones</h3></div><div class="zones">${sw}</div>${why}${extra}</section>`; }
+  return `<section class="rc"><div class="hd">${PIC.zones}<h3>No-fly zones</h3></div><div class="zones">${sw}</div>${why}${extra}</section>`; }
 function renderBoard() { board.innerHTML = `<div class="col"><h2>Rules you made before</h2>${zonesCard()}<div class="pair">${choiceCard('gap')}${choiceCard('heights')}</div>${choiceCard('way')}</div><div class="col"><h2>Rules for surprises</h2>${Mo.SURPRISE.map(surpriseCard).join('')}</div>`; }
 board.onclick = (e) => { const b = e.target.closest('button'); if (!b || b.disabled) return;
   if (b.dataset.zone) { R.zones[b.dataset.zone] = !R.zones[b.dataset.zone]; counts.decisions++; updateGlass(); renderBoard(); return; }
@@ -343,16 +358,29 @@ async function movePad(area) { const site = Mo.lockedAreas(S.pads)[area], idx = 
   await tw(2.5, (k) => { const e = ease(k); g.position.set(a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e + Math.sin(Math.PI * k) * 14, a[2] + (b[2] - a[2]) * e); });
   R.zones[area] = true; updateGlass(); chime(); S.boardOpen = true; board.hidden = false; renderBoard(); setTray([btn('Back to the sky', 'sun', closeBoard)]); }
 const setTray = (els) => $('tray').replaceChildren(...els);
+/* The surprise that has just happened (REVIEW-independent.md, Thirty in the Sky): when a part ends with a pin that a surprise rule could have prevented,
+   that one rule stands as a single large key card of the control desk over the place where it happened, with its three choices. The full board stays
+   behind "My rules". The card uses the board's own words and choices; the child may use it or leave it, so no step is added. */
+const spot = document.createElement('div'); spot.className = 'spot desk'; spot.hidden = true; let spotOf = null;
+const SPOT_AT = { rush: () => [39, 13, -13], wind: () => (sock ? sock.getWorldPosition(new THREE.Vector3()).toArray().map((v, i) => v + (i === 1 ? 10 : 0)) : [55, 14, 12]), pad: (run) => { const p = padAt(run.closedIdx); return [p[0], p[1] + 9, p[2]]; }, sensor: () => [d17.cr.x, d17.cr.y + 4, d17.cr.z] };
+function showSpot(run) { const ev = [...run.events].reverse().find((e) => Mo.SURPRISE.includes(e.card)); if (!ev) return hideSpot(); spotOf = { card: ev.card, run, at: SPOT_AT[ev.card](run) }; renderSpot(); $('view').append(spot); spot.hidden = false; }
+function renderSpot() { const card = spotOf.card, r = spotOf.run, last = Mo.lastTime(r.events.filter((e) => e.card === card));
+  spot.innerHTML = `<div class="hd">${PIC[card]}<h3>${esc(Mo.CARDS[card].title)}</h3>${last ? `<p class="last">${esc(last)}</p>` : ''}</div><div class="ch">${Mo.CARDS[card].choices.filter(([v]) => v !== 'none').map(([v, w]) => { const i = Mo.CARDS[card].choices.findIndex(([q]) => q === v); return cardBtn(card, i, w, R[card] === v); }).join('')}</div>`; }
+function hideSpot() { spotOf = null; spot.hidden = true; spot.remove(); }
+spot.onclick = (e) => { const b = e.target.closest('button'); if (!b || b.disabled) return; const card = b.dataset.card, [v] = Mo.CARDS[card].choices[+b.dataset.i]; if (R[card] !== v) setRule(card, v); renderSpot(); };
+// each picture: the card stands above its place, kept whole inside the picture
+function placeSpot() { if (!spotOf || spot.hidden) return; const v = new THREE.Vector3(...spotOf.at).project(cam), V = $('view'), w = V.clientWidth, h = V.clientHeight, sw = spot.offsetWidth, sh = spot.offsetHeight;
+  const x = clamp((v.x + 1) / 2 * w - sw / 2, 10, w - sw - 10), y = clamp((1 - v.y) / 2 * h - sh - 18, 70, h - sh - 10); spot.style.left = `${Math.round(x)}px`; spot.style.top = `${Math.round(y)}px`; }
 
 // ---- the end ----------------------------------------------------------------------------------------------------------------------------------------
 function keepDay() { counts.moveOn++; let o = {}; try { const t = localStorage.getItem('skyroutes.v1'); const v = t ? JSON.parse(t) : null; if (v && typeof v === 'object') o = v; } catch (e) { o = {}; }
   o.fleet = Mo.fleetField(R, S.pads, S.totalRuns, S.first || dayNow(), dayNow()); try { localStorage.setItem('skyroutes.v1', JSON.stringify(o)); } catch (e) { /* the level still plays */ }
-  S.step = 'end'; app.classList.remove('day'); showCounts(false); sentence.hide = true; for (const p of PARTS) showPinsOf(p, -1);
+  S.step = 'end'; hideSpot(); app.classList.remove('day'); showCounts(false); sentence.hide = true; for (const p of PARTS) showPinsOf(p, -1);
   const framed = window.parent !== window, next = QS.get('next'); try { if (framed) window.parent.postMessage({ skyRoutes: 'end', part: '5-thirty-in-the-sky' }, '*'); } catch (e) { /* played by itself */ }
   const last = framed && next ? btn(next, 'sun', () => { counts.moveOn++; window.parent.postMessage({ skyRoutes: 'next', part: '5-thirty-in-the-sky' }, '*'); }) : btn('Play again', 'sun', () => { counts.moveOn++; location.href = location.pathname; });
   ui({ step: 'Your sky', say: ['You are not flying any of them. You wrote the rules, you watched, and you added a rule when one was missing. That is your job, and the autopilot cannot do it.'], tray: [last] });
   S.part = 'end'; S.run = null; S.endT0 = performance.now(); C.filter((c) => c.kind !== 'em').forEach((c, k) => { c.loop = { cx: -40 + (k % 6) * 18 + Math.sin(k) * 4, cz: -34 + Math.floor(k / 6) * 13, r: 5 + (k % 4) * 1.5, y: [18, 22, 26][k % 3], w: (k % 2 ? 1 : -1) * (0.18 + (k % 5) * 0.02), a: k * 1.3 }; });
-  for (const c of C) { c.cr.group.scale.setScalar(1); c.shadow.visible = false; if (c.cr.trail) c.cr.trail(true, 16); } smooth(1.5);
+  for (const c of C) { c.shadow.visible = false; if (c.cr.trail) c.cr.trail(true, 16); } smooth(1.5);
   const l = districtLook({ time: 19, view: 'street' }); lookT = 19; applyLook(s, l, { centre: [-3, -3], half: 110 }); town.setNight(l.night); town.setClock(19, 0);
   // the family stands 13 units in front of the camera, on the flat top of the hill, so that they are seen whole above the paper band
   if (!family) family = familyGroup(group(s.g, -54.2, 9, -30.2), 2.1);
@@ -385,7 +413,7 @@ s.tick = (t) => { town.tick(t); for (const c of C) c.cr.tick(t);
   if (S.planeEv && S.running && u >= S.planeEv.u0) { const k = clamp((u - S.planeEv.u0) / (S.planeEv.tE - S.planeEv.u0)); town.plane.craft.set(-20 + 56 * k, 22 - 5 * k, 15, Math.PI / 2); }
   const bandOn = part === 'evening' && r && r.way === 'wide' && S.clock >= 1049 && e29Frac(S.clock, 'wide') < 1; band.visible = bandOn;
   if (bandOn) { const p = d29.shown || e29Pos(), q = [36, 22, 27], from = [p[0], 22, p[2]], len = Math.max(0.1, Math.hypot(q[0] - from[0], q[2] - from[2])); band.position.set((from[0] + q[0]) / 2, 22, (from[2] + q[2]) / 2); band.rotation.y = Math.atan2(q[0] - from[0], q[2] - from[2]); band.scale.set(9, 1, len); }
-  layout(); dodge(); keepTags(); feelTick(t); };
+  layout(); dodge(); keepTags(); feelTick(t); placeSpot(); };
 // a craft's small sign near the edge of the picture is moved sideways so that its words stay whole inside the picture
 function keepTags() { const v = $('view').getBoundingClientRect(); for (const c of C) { const t = c.tagPlate; if (!t || !t.el || !t.el.isConnected) continue;
     const m = parseFloat(t.el.style.marginLeft) || 0, r = t.el.getBoundingClientRect(), L = r.left - m, R = r.right - m; let k = 0;
@@ -409,11 +437,29 @@ function loud(fn) { const now = performance.now(), wait = Math.max(0, FEEL.lastL
 // B1.3: the camera leans 6 per cent of the way to a place in 0.4 seconds and eases back in 0.8
 function lean(x, y, z) { FEEL.lean = { p: [x, y, z], t0: performance.now() }; }
 function leanK() { const L = FEEL.lean; if (!L) return 0; const t = (performance.now() - L.t0) / 1000 * SPEED; if (t >= 1.2) { FEEL.lean = null; return 0; } return t < 0.4 ? ease(t / 0.4) : 1 - ease((t - 0.4) / 0.8); }
+/* Two circles for the camera (REVIEW-independent.md, Thirty in the Sky, and DIRECTOR-AFTER-REVIEW.md, points 2 and 7). While a part runs it flies the low
+   circle, 78 out and 34 up, so that the Sky Tower is in the middle distance and the craft pass close in front of it; when the part ends it glides up in
+   1.2 seconds to the high circle, 104 out and 66 up, so that every pin of the part can be seen. The buttons do not wait for either glide. */
+const rig = { from: 0, to: 0, t0: 0 };
+const rigK = () => rig.from + (rig.to - rig.from) * ease(clamp((performance.now() - rig.t0) / 1000 * SPEED / 1.2));
+function setRig(to) { const v = rigK(); Object.assign(rig, { from: v, to, t0: performance.now() }); }
+/* One low cut in each run (DIRECTOR-AFTER-REVIEW.md, point 2): for two seconds of the part's clock (one second on a faster repeat, since the clock then
+   runs twice as fast) the camera comes down among the people at the moment that matters, then goes back up. The clock does not stop, so no wait grows. */
+function chooseCut(run) { const nz = run.events.find((e) => e.kind === 'noisy');
+  if (nz) { const g = groundAt(nz.x, nz.z); return { u: nz.u, T: [nz.x, g, nz.z], at: [nz.x, g + 6, nz.z] }; }
+  if (run.part === 'morning') return { u: 5, T: [39, 0, -3.5], eye: [39, 4.2, 13], at: [39, 5.5, -9] };                                  // the crew beside the Depot as thirty extra parcels arrive
+  if (run.part === 'afternoon') { const p = padAt(run.closedIdx); return { u: 5, T: p, at: [p[0], p[1] + 3.5, p[2]] }; }                   // the repair crew at the closed pad
+  return { u: 5, T: [-53.4, 0, -3.5], eye: [-43, 3.6, 9], at: [-55.5, 8.5, -6] }; }                                                          // the nurse as the emergency drone takes off
+function cutView(eye) { const c = S.cut; if (!c || !S.running || c.run !== S.run) return null; const r = 0.4, u0 = c.u - 0.5, k = win(S.u, u0, u0 + 2 - r, r); if (k <= 0) return null;
+  if (!c.eye) { const T = c.T, dx = eye[0] - T[0], dz = eye[2] - T[2], n = Math.hypot(dx, dz) || 1, x = T[0] + dx / n * 16, z = T[2] + dz / n * 16; c.eye = [x, Math.max(groundAt(x, z), T[1]) + 4.5, z]; }
+  return [k, c.eye, c.at]; }
 function camera(t) { if (S.step === 'end') return; const idle = !S.running && !S.boardOpen; FEEL.idle += ((idle ? 1 : 0) - FEEL.idle) * 0.05;
   const th = theta + FEEL.idle * (0.5 * Math.PI / 180) * Math.sin(t * Math.PI * 2 / 18);   // B1.2: half a degree over 9 seconds and back
-  let eye = [CEN[0] + CAM_R * Math.sin(th), CAM_H, CEN[2] + CAM_R * Math.cos(th)], at = atOf(th); const k = 0.06 * leanK();
+  const q = rigK(), R0 = CAM_R + (78 - CAM_R) * q, H0 = CAM_H + (34 - CAM_H) * q, ahead = 14 - 8 * q;
+  let eye = [CEN[0] + R0 * Math.sin(th), H0, CEN[2] + R0 * Math.cos(th)], at = [CEN[0] - ahead * Math.sin(th), CEN[1] + 4 * q, CEN[2] - ahead * Math.cos(th)]; const k = 0.06 * leanK();
   if (k > 0) { const P = FEEL.lean.p; eye = eye.map((v, i) => v + (P[i] - v) * k); at = at.map((v, i) => v + (P[i] - v) * k); }
-  s.eye = eye; s.at = at; }
+  let fov = 40 + 4 * q; const cv = cutView(eye); if (cv) { const [w, E, A] = cv; eye = lerp3(eye, E, w); at = lerp3(at, A, w); fov += (50 - fov) * w; }
+  s.eye = eye; s.at = at; s.fov = fov; }
 // small things that open and fade: sparks (B2.1), the white ring of a close call (B3.1), dust rings of landings (B3.5) and the day's wave of light (B3.3)
 const fxList = [];
 const SPARK = new THREE.BoxGeometry(1.3, 1.3, 1.3), RING = new THREE.RingGeometry(0.82, 1, 40);
@@ -423,7 +469,7 @@ function ring(p, colour, r0, r1, d, op = 0.9, flat = true) { const m = new THREE
   fxList.push({ m, t0: performance.now(), d, f: (k) => { m.scale.setScalar(r0 + (r1 - r0) * ease(k)); m.material.opacity = op * (1 - k); if (!flat) m.lookAt(cam.position); } }); return m; }
 function stepFx() { const now = performance.now(); for (let i = fxList.length - 1; i >= 0; i--) { const f = fxList[i], k = clamp((now - f.t0) / 1000 * SPEED / f.d); f.f(k); if (k >= 1) { f.m.removeFromParent(); f.m.material.dispose(); fxList.splice(i, 1); } } }
 // B2.1: a press on a craft: the note, a swell to 1.15 that settles in 0.18 seconds, and eight sparks of the fleet's colour
-function pressed(c) { beep(700, 0.07); const g = c.cr.group, s0 = g.scale.x; tw(0.18, (k) => g.scale.setScalar(s0 * (1 + 0.15 * Math.sin(Math.PI * k)))).then(() => g.scale.setScalar(s0)); sparks(c.shown || basePos(c), FCOL); }
+function pressed(c) { beep(700, 0.07); tw(0.18, (k) => { c.swell = 1 + 0.15 * Math.sin(Math.PI * k); }).then(() => { c.swell = 1; }); sparks(c.shown || basePos(c), FCOL); }
 // B2.2: a craft under the pointer brightens (a soft halo of the fleet's colour) and lifts 0.3, and the pointer is a hand (the kit does the hand)
 const halo = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshBasicMaterial({ color: FCOL, transparent: true, opacity: 0.28, depthWrite: false, blending: THREE.AdditiveBlending })); halo.visible = false; s.g.add(halo);
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();

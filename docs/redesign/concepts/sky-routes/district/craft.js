@@ -9,6 +9,9 @@
 //   tag(text)                 a small sign above it, made with the kit's plate; tag(null) takes it away
 //   dispose()
 // Every craft keeps a soft dark disc on the ground straight below it (groundAt from the layout), so that its height can be read.
+// drone, taxi and emergencyDrone also take { high: true } for a camera high above the town (DIRECTOR-AFTER-REVIEW.md, point 3): the craft is drawn
+// 1.6 times its size, carries a bright light of its fleet's colour on top, and leaves a short glowing trail (10 units; trail() still changes it).
+// Only the drawing grows: a gap of "one drone long" is still shown by the level's gap marker, not by the craft's drawn size.
 // The parent is taken to stand at the world's origin without a turn, as the kit's scene group does.
 import { B, M, blk, group, fig, SKIN, HAIR, THREE } from '../../level-kit/blocks.js';
 import { tw, plate, cur, SPEED } from '../../level-kit/stage.js';
@@ -47,7 +50,8 @@ function navLight(p, x, z, y, w, d, h, hex, k = 2.2, halo = 1) {
 
 // ---- the parts every craft shares --------------------------------------------------------------------------------------------------------
 // build(body) puts the meshes into `body`; spin is the list of rotor groups to turn; foot is the radius of the shadow disc at size 1
-function craftOf(parent, { size = 1, foot = 1, bob = 0.15, build, glow = null, strobe = true }) {
+function craftOf(parent, { size = 1, foot = 1, bob = 0.15, build, glow = null, strobe = true, high = false }) {
+  if (high) size *= 1.6;
   const outer = group(parent, 0, 0, 0), tilt = group(outer, 0, 0, 0), body = group(tilt, 0, 0, 0); outer.scale.setScalar(size);
   const parts = build(body) || {}, spin = parts.spin || [], mine = [];
   // a white light under the craft that flashes once a second
@@ -92,7 +96,9 @@ function craftOf(parent, { size = 1, foot = 1, bob = 0.15, build, glow = null, s
       state.tagged = plate(cur, text, [state.x, state.y + 2.2 * size + 0.6, state.z]); return state.tagged; },
     dispose() { api.tag(null); outer.removeFromParent(); shadow.removeFromParent(); shadow.geometry.dispose(); if (pool) pool.removeFromParent(); trailMesh.removeFromParent(); trailGeo.dispose(); body.traverse((m) => { if (m.userData.halo) HALOS.delete(m.userData.halo); }); },
   };
-  place(); return api;
+  if (high && glow) { const bc = new THREE.Sprite(new THREE.SpriteMaterial({ map: softTex('dot'), color: new THREE.Color(glow), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.95 }));
+    bc.position.set(0, 1.0, 0); bc.scale.setScalar(3.4); body.add(bc); }
+  place(); if (high) api.trail(true, 10); return api;
 }
 // a rotor: a blurred disc, brighter at its rim, with two faint streaks that turn with it (never still blades)
 const ROTORGEO = new THREE.CircleGeometry(1, 32); ROTORGEO.rotateX(-Math.PI / 2);
@@ -118,23 +124,23 @@ function droneBody(body, { colour, parcel = true, cross = false, stripe }) {
     if (cross) for (const [x, z, ry] of [[0, 0.41, 0], [0, -0.41, 0], [0.41, 0, Math.PI / 2], [-0.41, 0, Math.PI / 2]]) { const c = group(body, x, -0.42, z); c.rotation.y = ry; blk(c, 0, 0, 0.5, 0.03, -0.1, 0.16, RED, { shadow: false, mat: M(RED, { raw: true }) }); blk(c, 0, 0, 0.16, 0.03, -0.27, 0.5, RED, { shadow: false, mat: M(RED, { raw: true }) }); } }
   return { spin };
 }
-export function drone(parent, { colour = 'orange', size = 1, parcel = true } = {}) {
+export function drone(parent, { colour = 'orange', size = 1, parcel = true, high = false } = {}) {
   const col = colour.startsWith('#') ? colour : fleetColour(colour);
-  return craftOf(parent, { size, foot: 1.1, glow: col, build: (body) => droneBody(body, { colour: col, parcel }) });
+  return craftOf(parent, { size, foot: 1.1, glow: col, high, build: (body) => droneBody(body, { colour: col, parcel }) });
 }
 // The emergency drone: a delivery drone 1.3 times as big, white, with a box marked with a red cross and a blue light that flashes twice a second.
 // It never takes the fleet's colour.
-export function emergencyDrone(parent, { size = 1 } = {}) {
-  return craftOf(parent, { size: size * 1.3, foot: 1.1, glow: '#3d7bff', build: (body) => { const parts = droneBody(body, { colour: RED, stripe: RED, parcel: true, cross: true });
+export function emergencyDrone(parent, { size = 1, high = false } = {}) {
+  return craftOf(parent, { size: size * 1.3, foot: 1.1, glow: '#3d7bff', high, build: (body) => { const parts = droneBody(body, { colour: RED, stripe: RED, parcel: true, cross: true });
     const on = hot('#3d7bff', 3), off = M('#2a3c6e', { raw: true }), light = blk(body, 0, 0.2, 0.34, 0.34, 0.56, 0.24, '#3d7bff', { shadow: false, mat: on });
     parts.tick = (t) => { light.material = (t * 2) % 1 < 0.5 ? on : off; }; return parts; } });
 }
 
 // ---- the sky taxi ----------------------------------------------------------------------------------------------------------------------------
 // A white pod 2.4 long, 1.6 wide and 1.4 high with a glass front, four rotors on booms 4 units across, a stripe of the fleet's colour, and one passenger with a face.
-export function taxi(parent, { colour = 'orange', size = 1 } = {}) {
+export function taxi(parent, { colour = 'orange', size = 1, high = false } = {}) {
   const col = colour.startsWith('#') ? colour : fleetColour(colour);
-  return craftOf(parent, { size, foot: 1.7, glow: col, build: (body) => {
+  return craftOf(parent, { size, foot: 1.7, glow: col, high, build: (body) => {
     b(body, 0, -0.35, 1.6, 1.7, 0, 1.4, WHITE); b(body, 0, 0.85, 1.6, 0.7, 0, 0.45, WHITE);                       // the back of the pod, and the floor under the glass
     blk(body, 0, 0.85, 1.5, 0.7, 0.45, 0.9, '#7fd0e8', { shadow: false, mat: softMat('#7fd0e8', 0.42) });         // the glass front
     for (const s of [-1, 1]) b(body, s * 0.81, -0.35, 0.04, 1.7, 0.45, 0.28, col, { shadow: false }); b(body, 0, -0.35, 1.62, 0.5, 1.4, 0.06, col, { shadow: false });   // the stripe
@@ -218,13 +224,19 @@ function stripes(op) { if (stripeTex[op]) return stripeTex[op]; const c = docume
   for (let k = -128; k <= 256; k += 42) { x.beginPath(); x.moveTo(k, 128); x.lineTo(k + 128, 0); x.stroke(); }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return (stripeTex[op] = t); }
 export function noFly(parent, cell, { faint = false } = {}) {
-  const [i, j] = cell, x = 12 * i - 81, z = 12 * j - 69, g = group(parent, x, 0, z), op = faint ? 0.12 : 0.28;
-  const tex = stripes(op).clone(); tex.needsUpdate = true; tex.repeat.set(2, 5);
+  // after the independent review (DIRECTOR-AFTER-REVIEW.md, point 4): half the opacity it had, two thirds of its height (20 in place of 30), and a
+  // crisp bright rim on the ground and at the top, so that the town inside can plainly be seen; the floor square keeps a faint tint
+  const H = 20, [i, j] = cell, x = 12 * i - 81, z = 12 * j - 69, g = group(parent, x, 0, z), op = faint ? 0.06 : 0.14;
+  const tex = stripes(op).clone(); tex.needsUpdate = true; tex.repeat.set(2, 10 / 3);
   const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide, color: '#ffffff' });
-  const box = new THREE.Mesh(new THREE.BoxGeometry(12, 30, 12), mat); box.position.y = 15; box.renderOrder = 2; g.add(box);
-  const rimMat = M(RED, { raw: true }), seg = 1;
-  for (let s = -6; s < 6; s += seg) for (const [dx, dz, w, d] of [[s + seg / 2, -5.85, seg, 0.3], [s + seg / 2, 5.85, seg, 0.3], [-5.85, s + seg / 2, 0.3, seg], [5.85, s + seg / 2, 0.3, seg]]) blk(g, dx, dz, w, d, groundAt(x + dx, z + dz) + 0.02, 0.08, RED, { shadow: false, mat: rimMat });
-  return { group: g, cell, dispose() { g.removeFromParent(); mat.dispose(); tex.dispose(); } };
+  const box = new THREE.Mesh(new THREE.BoxGeometry(12, H, 12), mat); box.position.y = H / 2; box.renderOrder = 2; g.add(box);
+  const floorMat = new THREE.MeshBasicMaterial({ color: RED, transparent: true, opacity: faint ? 0.08 : 0.16, depthWrite: false });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(11.6, 11.6), floorMat); floor.rotation.x = -Math.PI / 2; floor.position.y = groundAt(x, z) + 0.05; floor.renderOrder = 2; g.add(floor);
+  const RIM = '#ff6b70', rimMat = M(RIM, { raw: true }), seg = 1, top = groundAt(x, z) + H;
+  for (let s = -6; s < 6; s += seg) for (const [dx, dz, w, d] of [[s + seg / 2, -5.85, seg, 0.3], [s + seg / 2, 5.85, seg, 0.3], [-5.85, s + seg / 2, 0.3, seg], [5.85, s + seg / 2, 0.3, seg]]) {
+    blk(g, dx, dz, w, d, groundAt(x + dx, z + dz) + 0.02, 0.12, RIM, { shadow: false, mat: rimMat });
+    blk(g, dx, dz, w, d, top - 0.12, 0.24, RIM, { shadow: false, mat: rimMat }); }
+  return { group: g, cell, dispose() { g.removeFromParent(); mat.dispose(); tex.dispose(); floorMat.dispose(); } };
 }
 
 // ---- flying a craft --------------------------------------------------------------------------------------------------------------------------

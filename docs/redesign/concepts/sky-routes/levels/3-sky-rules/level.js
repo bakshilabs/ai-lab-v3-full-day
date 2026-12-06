@@ -66,7 +66,8 @@ const s = newScene(104, look);
 applyLook(s, look, { centre: [0, -6] });
 if (s.scene.fog) { s.scene.userData.hazeBase = look.haze * 0.25; s.scene.fog.density = s.scene.userData.hazeBase; } s.bloom = 0.3;   // the haze cut on this level's camera, so that the town keeps its colours (director, round 3)
 const EDGE_RED = new THREE.Color('#ff2a36').multiplyScalar(1.15), edgeMat = new THREE.MeshBasicMaterial({ color: EDGE_RED, toneMapped: false });   // the bright red of the zones' edges
-const CRAFT = 4, CK = CRAFT / 2.5;   // drones and taxis 1.6 times the brief's size, so that the flights are easy to see (director, round 3)
+const GLASS_H = 20, GLASS_OP = 0.16, rimMat = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff6670').multiplyScalar(1.3), toneMapped: false });   // the glass of the zones: two thirds of 30 high, half as dense, with a bright top rim (review, 6 Dec 2026)
+const CRAFT = 4, CK = CRAFT / 2.5;   // drones and taxis 1.6 times the brief's size, with the shared town's bright light in the fleet's colour (its `high` craft), so that the flights are easy to see (director, round 3)
 const town = buildDistrict(s.g, { hour: 15, minute: 0, night: look.night, pads: PADS, colour: COLOUR, people: true });
 // the brief's line of sight, from the south-west, low and slanted. While the child paints, the camera stands far enough back for every square to be in the picture;
 // while the child watches a test and judges its result, it comes in along the same line so that the town fills the width (coordinator, 5 Dec 2026)
@@ -119,18 +120,19 @@ function strips(segs, width, y0, op, colour = '#ffffff') {   // flat strips alon
         if (own.has(key(i + di, j + dj))) continue; for (let t = 0; t < 12; t += 2.4) { const t1 = Math.min(12, t + 1.5), dx = (b[0] - a[0]) / 12, dz = (b[1] - a[1]) / 12; segs.push([a[0] + dx * t, a[1] + dz * t, a[0] + dx * t1, a[1] + dz * t1]); } } } }
   strips(segs, 0.4, 0.2, 0.95); }
 // the four cells that are always closed: grey-red glass, and one sign over each pair
-for (const [i, j] of CLOSED) { const [x, z] = cellMiddle(i, j), g = new THREE.Group(), m = new THREE.Mesh(new THREE.BoxGeometry(12, 30, 12), new THREE.MeshBasicMaterial({ color: '#b8707a', transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide })); g.position.set(x, groundAt(x, z), z); m.position.y = 15; m.renderOrder = 2; g.add(m); glassEdges(g, '#9a4f5a', 0.28); s.g.add(g); }
+for (const [i, j] of CLOSED) { const [x, z] = cellMiddle(i, j), g = new THREE.Group(), m = new THREE.Mesh(new THREE.BoxGeometry(12, GLASS_H, 12), new THREE.MeshBasicMaterial({ color: '#b8707a', transparent: true, opacity: 0.06, depthWrite: false, side: THREE.DoubleSide })); g.position.set(x, groundAt(x, z), z); m.position.y = GLASS_H / 2; m.renderOrder = 2; g.add(m); glassEdges(g, '#9a4f5a', 0.28); s.g.add(g); }
 // each sign is set where it covers no other sign from the build camera: the west one above the glass of (6, 4), the east one low on the glass of (13, 7)
 plate(s, W.closed, [-9, 0, -21], 'closed'); plate(s, W.closed, [73, 6, 15], 'closed');
 
 // ---- the three areas: a picture sign on a thin post 34 units high, and a name sign beneath it -------------------------------------------------
 const loader = (svg, cb) => { const img = new Image(); img.onload = () => cb(img); img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" '))}`; };
+const AREA_SIGNS = [], areaSigns = (on) => { for (const m of AREA_SIGNS) m.visible = on; };   // hidden while the result's pins are on show (review, 6 Dec 2026)
 function pictureSign(svg, x, z) {
   const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
   const paint = (img) => { g.clearRect(0, 0, 256, 256); g.fillStyle = '#ffffff'; g.strokeStyle = INK; g.lineWidth = 12; g.beginPath(); g.roundRect(8, 8, 240, 240, 40); g.fill(); g.stroke(); if (img) g.drawImage(img, 28, 28, 200, 200); tex.needsUpdate = true; };
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; paint(null); loader(svg, paint);
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, toneMapped: false })); sp.scale.set(10, 10, 1); sp.position.set(x, 34 + 5, z); s.g.add(sp);
-  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 34, 8), new THREE.MeshLambertMaterial({ color: '#f4f1e6' })); post.position.set(x, 17, z); post.castShadow = true; s.g.add(post);
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 34, 8), new THREE.MeshLambertMaterial({ color: '#f4f1e6' })); post.position.set(x, 17, z); post.castShadow = true; s.g.add(post); AREA_SIGNS.push(sp, post);
   return sp; }
 const SIGN_AT = { school: [-38, 10], lake: [47, -30], planes: [57, 21] } /* inside each area, where the signs cover no other sign (QUESTIONS.md) */, SIGN_PIC = { school: SVG.bell, lake: SVG.heron, planes: SVG.plane };
 const padIn = (name) => PADS.some((n) => SITES[n - 1] && AREAS[name].some((c) => c[0] === SITES[n - 1].cell[0] && c[1] === SITES[n - 1].cell[1]));
@@ -142,7 +144,7 @@ const showSheets = (h) => { for (const q of sheets) q.m.visible = h === 2 ? q.y 
 
 // ---- the gap shown in the picture: two drones above the Depot at height 30 that far apart, with a thin line and the words between them ---------
 const DEMO_W = 7.4 * CK;   // the width of a drone at size 2.5, rotor to rotor; the gap is the space between them (QUESTIONS.md)
-const demo = { a: drone(s.g, { colour: COLOUR, size: CRAFT }), b: drone(s.g, { colour: COLOUR, size: CRAFT }), line: null, words: plate(s, '', [39, 18, -9], 'gapw') };
+const demo = { a: drone(s.g, { colour: COLOUR, size: CRAFT / 1.6, high: true }), b: drone(s.g, { colour: COLOUR, size: CRAFT / 1.6, high: true }), line: null, words: plate(s, '', [39, 18, -9], 'gapw') };
 demo.line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: INK })); s.g.add(demo.line);
 function showGap(gap) { const d = { 1: 2, 5: 10, 20: 40 }[gap] * CK, half = (d + DEMO_W) / 2, y = 30, z = -9; demo.a.set(39 - half, y, z, Math.PI / 2); demo.b.set(39 + half, y, z, -Math.PI / 2);
   const a = demo.line.geometry.attributes.position; a.setXYZ(0, 39 - d / 2, y + 0.4, z); a.setXYZ(1, 39 + d / 2, y + 0.4, z); a.needsUpdate = true; demo.line.geometry.computeBoundingSphere(); demo.words.pos.set(39, y - 12, z); /* the words sit just under the line, between the drones */ demo.words.el.textContent = GAP_WORDS[gap]; }
@@ -206,7 +208,7 @@ function zonesCard() {
   card.querySelector('.zrow').append(btn('Rub out all', '', () => { if (!S.painted.size) return; for (const k of [...S.painted.keys()]) paintCell(...k.split(',').map(Number), false); C.decisions++; chimeDown(); refreshCount(); })); return card; }
 let taxiBusy = 0;
 function stepBuild(first = false) {
-  fadePlates(); S.step = 'build'; document.body.className = 'build'; ending = false; nearTowards(0); demoVisible(true); showGap(S.gap); showSheets(S.heights); clearSigns(); clearFlights(); clearPins();
+  fadePlates(); endCut(); areaSigns(true); S.step = 'build'; document.body.className = 'build'; ending = false; nearTowards(0); demoVisible(true); showGap(S.gap); showSheets(S.heights); clearSigns(); clearFlights(); clearPins();
   const rules = document.createElement('div'); rules.className = 'rules'; const desk = document.createElement('div'); desk.className = 'desk'; desk.append(zonesCard(), gapCard(), heightsCard());   // the three rules on one control desk (director, round 3)
   rules.append(desk);
   // the two send buttons stand beside Florence's words, so that the desk has the whole width below them (director, round 3)
@@ -218,14 +220,14 @@ function stepBuild(first = false) {
 let oneTaxi = null;
 function sendOneTaxi() {
   if (S.step !== 'build') return; const me = ++taxiBusy; beep(560, 0.08); clearSigns(); T.heldAt = null;
-  if (!oneTaxi) oneTaxi = taxi(s.g, { colour: COLOUR, size: CRAFT }); const L = POINTS.launch, D = POINTS.stops.west, lift = 0.7 * CK;
+  if (!oneTaxi) oneTaxi = taxi(s.g, { colour: COLOUR, size: CRAFT / 1.6, high: true }); const L = POINTS.launch, D = POINTS.stops.west, lift = 0.7 * CK;
   const path = [[L[0], L[1], L[2]], [L[0], 22, L[2]], [D[0], 22, D[2]], [D[0], D[1], D[2]]], lens = [22 - L[1], Math.hypot(D[0] - L[0], D[2] - L[2]), 22 - D[1]], total = lens.reduce((a, b) => a + b, 0);
   oneTaxi.group.visible = true; const heading = Math.atan2(D[0] - L[0], D[2] - L[2]); let told = false; const t0 = performance.now();
-  const step = () => { if (me !== taxiBusy || S.step !== 'build') { oneTaxi.group.visible = false; return; } let el = (performance.now() - t0) / 1000 * SPEED; if (T.holdK != null && el >= T.holdK) { el = T.holdK; T.heldAt = T.holdK; } const k = Math.min(1, el / 6); let d = k * total, seg = 0; while (seg < 2 && d > lens[seg]) { d -= lens[seg]; seg++; }
+  const step = () => { if (me !== taxiBusy || S.step !== 'build') { if (me === taxiBusy || S.step !== 'build') { oneTaxi.trail(false); oneTaxi.glowOn = false; } oneTaxi.group.visible = false; return; } let el = (performance.now() - t0) / 1000 * SPEED; if (T.holdK != null && el >= T.holdK) { el = T.holdK; T.heldAt = T.holdK; } const k = Math.min(1, el / 6); let d = k * total, seg = 0; while (seg < 2 && d > lens[seg]) { d -= lens[seg]; seg++; }
     const a = path[seg], b = path[seg + 1], f = lens[seg] ? Math.min(1, d / lens[seg]) : 1, p = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
-    oneTaxi.set(p[0], p[1] + lift, p[2], heading); oneTaxi.setTilt(seg === 1 ? 0.2 : 0, 0);
+    oneTaxi.set(p[0], p[1] + lift, p[2], heading); oneTaxi.setTilt(seg === 1 ? 0.2 : 0, 0); if (!oneTaxi.glowOn && k > 0) { oneTaxi.trail(true, 16); oneTaxi.glowOn = true; }
     const [i, j] = cellOf(p[0], p[2]); if (!told && seg === 1 && AREA_OF.get(key(i, j)) === 'school') { told = true; areaHappens('school', 1); says([W.taxiSay]); }
-    if (k < 1) requestAnimationFrame(step); else { sThud(true); dust(path[3]); moment('landing'); setTimeout(() => { if (me === taxiBusy && oneTaxi) oneTaxi.group.visible = false; }, 1500 / SPEED); } };
+    if (k < 1) requestAnimationFrame(step); else { oneTaxi.trail(false); oneTaxi.glowOn = false; sThud(true); dust(path[3]); moment('landing'); setTimeout(() => { if (me === taxiBusy && oneTaxi) oneTaxi.group.visible = false; }, 1500 / SPEED); } };
   requestAnimationFrame(step); }
 
 // ---- what happens in an area when it is flown over ---------------------------------------------------------------------------------------------
@@ -234,10 +236,20 @@ function speak(name) { if (speech[name]) return; const sp = SPEAK[name], p = pla
 function clearSigns() { for (const name of Object.keys(speech)) { const p = speech[name]; p.el.remove(); s.plates.splice(s.plates.indexOf(p), 1); delete speech[name]; } }
 const PLACE = { school: [-33, 8, 15], lake: [45, 4, -33], planes: [51, 10, 15] };
 function areaHappens(name, rate = 1, quiet = false) {
-  speak(name); if (quiet) return; leanTo(PLACE[name]); edgeTint(); moment('area');
+  speak(name); if (quiet) return; leanTo(PLACE[name]); edgeTint(); moment('area'); cutTo(name, rate);
   if (name === 'school') { sBell(); for (const c of town.children) c.coverEars(true); setTimeout(() => { for (const c of town.children) c.coverEars(false); }, 5000 / SPEED / rate); }
   if (name === 'lake') { sFlap(); town.herons.flyUp(); }
   if (name === 'planes') { sAlert(); town.plane.climbAway(8 / rate); } }
+
+// the low view: when a flight first crosses the school or the lake, the camera glides down to the teacher or the ranger looking up, for two seconds
+// (one at double speed), and back. The test goes on while it is there, so no wave is made longer (director after the review, item 2)
+const LOW = { school: { eye: [-25.7, 3.5, 34.2], at: [-36, 10, 9] }, lake: { eye: [58, 3, -24], at: [38, 10, -34] } };
+if (QS.get('low')) { const v = QS.get('low').split(',').map(Number); LOW.school = { eye: v.slice(0, 3), at: v.slice(3, 6) }; LOW.lake = { eye: v.slice(6, 9), at: v.slice(9, 12) }; }   // ?low= tries other low views, for checking only
+let cut = null;
+function cutTo(name, rate = 1) { if (!LOW[name] || cut) return; const me = { name, w: 0 }; cut = me; document.body.classList.add('cut'); moment('cut');
+  effect(2 / rate, (k) => { if (cut !== me) return; me.w = k < 0.22 ? ease(k / 0.22) : k < 0.78 ? 1 : 1 - ease((k - 0.78) / 0.22); }, () => { if (cut === me) { cut = null; document.body.classList.remove('cut'); } }); }
+const endCut = () => { if (QS.get('lowhold')) return; cut = null; document.body.classList.remove('cut'); };
+const placeCut = () => { if (!cut || !cut.w) return; const L = LOW[cut.name], w = cut.w; s.eye = s.eye.map((v, n) => v + (L.eye[n] - v) * w); s.at = s.at.map((v, n) => v + (L.at[n] - v) * w); };
 
 // ---- the test: eight flights in three waves ---------------------------------------------------------------------------------------------------
 const lift = (f) => (f.craft === 'taxi' ? 0.7 : 2.1) * CK;   // the craft stands on its skids or its parcel, so its middle is a little above the point
@@ -252,8 +264,20 @@ function addPin(pin) {
   const g = groundAt(at[0], at[2]), post = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, Math.max(0.5, y - g), 6), new THREE.MeshBasicMaterial({ color: '#ffffff' })); post.position.set(at[0], (y + g) / 2, at[2]); s.g.add(post);
   const p = plate(s, '', [at[0], y, at[2]], 'pin'); p.el.innerHTML = PIN_FACE[pin.kind] || '!'; p.el.title = ''; p.el.setAttribute('role', 'button'); p.el.dataset.kind = pin.kind;
   Object.assign(p, { post, at, home: pin.at, y, text: pin.text, kind: pin.kind }); pins.push(p);
-  p.el.addEventListener('click', (e) => { e.stopPropagation(); const was = pinSay && pinSay.of === p; closePinSay(); if (was) return; beep(660, 0.06); pinSay = plate(s, p.text, [p.at[0], p.y, p.at[2]], 'pinsay'); pinSay.of = p; p.el.classList.add('open'); });
+  // one pin's words at a time: the pin under the pointer shows its words, and a click keeps them until another pin is clicked or the same one again (review, 6 Dec 2026)
+  const open = (sticky) => { closePinSay(); pinSay = plate(s, p.text, [p.at[0], p.y, p.at[2]], 'pinsay'); pinSay.of = p; pinSay.sticky = sticky; p.el.classList.add('open'); spreadPins(); };
+  p.el.addEventListener('pointerenter', () => { if (pinSay && pinSay.sticky) return; open(false); });
+  p.el.addEventListener('pointerleave', () => { if (pinSay && pinSay.of === p && !pinSay.sticky) closePinSay(); });
+  p.el.addEventListener('click', (e) => { e.stopPropagation(); const was = pinSay && pinSay.of === p && pinSay.sticky; if (was) { closePinSay(); return; } beep(660, 0.06); open(true); });
   return p; }
+// the pins never overlap: each frame they are pushed apart on the screen until their middles are at least 50 pixels apart, and clear of the speech signs
+function spreadPins() { if (!pins.length) return; const r = canvas.getBoundingClientRect(), MIN = 50, pt = pins.map((p) => project(p.pos.x, p.pos.y, p.pos.z, r)), off = pins.map(() => [0, 0]);
+  const boxes = Object.values(speech).map((q) => { const b = q.el.getBoundingClientRect(); return b.width ? [b.left - 26, b.top - 26, b.right + 26, b.bottom + 26] : null; }).filter(Boolean);
+  for (let it = 0; it < 16; it++) { for (let a = 0; a < pins.length; a++) for (let b = a + 1; b < pins.length; b++) { const dx = pt[a][0] + off[a][0] - pt[b][0] - off[b][0], dy = pt[a][1] + off[a][1] - pt[b][1] - off[b][1], d = Math.hypot(dx, dy);
+      if (d >= MIN) continue; const ux = d > 0.5 ? dx / d : (a % 2 ? 1 : -1), uy = d > 0.5 ? dy / d : 0, m = (MIN - d) / 2 + 0.5; off[a][0] += ux * m; off[a][1] += uy * m; off[b][0] -= ux * m; off[b][1] -= uy * m; }
+    for (let a = 0; a < pins.length; a++) for (const [l, t, rr, bb] of boxes) { const x = pt[a][0] + off[a][0], y = pt[a][1] + off[a][1]; if (x <= l || x >= rr || y <= t || y >= bb) continue;
+      const mv = [[l - x, 0], [rr - x, 0], [0, t - y], [0, bb - y]].sort((u, v) => Math.hypot(...u) - Math.hypot(...v))[0]; off[a][0] += mv[0]; off[a][1] += mv[1]; } }
+  pins.forEach((p, n) => { const tr = `${Math.round(off[n][0])}px ${Math.round(off[n][1])}px`; p.el.style.translate = tr; if (pinSay && pinSay.of === p) pinSay.el.style.translate = tr; }); }
 
 const nextWords = ['Send the first 3 flights', 'Send the next 3 flights', 'Send the last 2 flights'];
 const T = { on: false, t: 0, waves: [], holdK: null, heldAt: null, idle: 0, lastReal: 0, events: [] };
@@ -261,9 +285,9 @@ function startTest() {
   if (S.step !== 'build') return; taxiBusy++; if (oneTaxi) oneTaxi.group.visible = false; closePinSay(); clearSigns(); clearPins(); clearFlights();
   for (const c of town.children) c.coverEars(false); town.herons.settle(); town.plane.park();
   const rules = { painted: paintedList(), gap: S.gap, heights: S.heights }; R = runTest(rules, PADS);
-  S.rate = S.tests.length ? 2 : 1; fadePlates(); S.step = 'test'; document.body.className = 'test'; demoVisible(false); showHover(null);
+  S.rate = S.tests.length ? 2 : 1; fadePlates(); endCut(); S.step = 'test'; document.body.className = 'test'; demoVisible(false); showHover(null);
   // a craft and its number sign for every flight, and the line of its way ahead of it
-  flights = R.flights.map((f) => { const c = f.craft === 'taxi' ? taxi(s.g, { colour: COLOUR, size: CRAFT }) : drone(s.g, { colour: COLOUR, size: CRAFT }); c.group.visible = false;
+  flights = R.flights.map((f) => { const c = f.craft === 'taxi' ? taxi(s.g, { colour: COLOUR, size: CRAFT / 1.6, high: true }) : drone(s.g, { colour: COLOUR, size: CRAFT / 1.6, high: true }); c.group.visible = false;
     const num = plate(s, '', [f.from[0], f.from[1] + 8, f.from[2]], 'num'); num.hide = true; num.el.textContent = String(f.n);
     const pts = f.path ? [f.from, ...f.path.cruisePts, f.to] : [f.from], geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(new Array((pts.length + 1) * 3).fill(0), 3));
     const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: FC })); line.visible = false; line.frustumCulled = false; s.g.add(line);
@@ -308,13 +332,13 @@ function tickTest(now) {
     if (!f.flew) { q.c.group.visible = true; q.c.set(f.from[0], f.from[1] + lift(f), f.from[2], q.c.heading); q.num.pos.set(f.from[0], f.from[1] + 8, f.from[2]); q.num.hide = false; continue; }
     const tw = T.t - wave.start, st = f.tl.at(tw), nx = f.tl.at(tw + 0.15), p = st.p;
     if (st.before && tw < f.leave - 0.05) { q.c.group.visible = false; q.num.hide = true; flying++; continue; }
-    if (st.state === 'landed') { if (q.hum) { q.hum.stop(); q.hum = null; } if (!q.landed) { q.landed = true; sThud(true); q.line.visible = false; dust(p); moment('landing'); q.landT = T.t; } const atLaunch = Math.abs(f.to[0] - POINTS.launch[0]) < 0.1 && Math.abs(f.to[2] - POINTS.launch[2]) < 0.1;
+    if (st.state === 'landed') { if (q.hum) { q.hum.stop(); q.hum = null; } if (!q.landed) { q.landed = true; q.c.trail(false); sThud(true); q.line.visible = false; dust(p); moment('landing'); q.landT = T.t; } const atLaunch = Math.abs(f.to[0] - POINTS.launch[0]) < 0.1 && Math.abs(f.to[2] - POINTS.launch[2]) < 0.1;
       if (atLaunch && T.t - q.landT > 0.8) { q.c.group.visible = false; q.num.hide = true; } else { q.c.set(p[0], p[1] + lift(f), p[2], q.c.heading); q.num.pos.set(p[0], p[1] + 8, p[2]); q.num.hide = false; } q.c.setTilt(0, 0); setWaiting(q, false); continue; }
     flying++; q.c.group.visible = true;
     const dx = nx.p[0] - p[0], dz = nx.p[2] - p[2], moving = Math.hypot(dx, dz) > 0.02; let h = q.heading ?? Math.atan2(f.to[0] - f.from[0], f.to[2] - f.from[2]);
     if (moving) { const want = Math.atan2(dx, dz); let d = want - h; d = Math.atan2(Math.sin(d), Math.cos(d)); h += d * Math.min(1, real * SPEED * S.rate * 6); } q.heading = h;
     const dn = T.dances.find((d) => (d.a === f.n || d.b === f.n) && d.w === q.wave && Math.abs(tw - d.t) < 0.6), spin = dn ? (dn.a === f.n ? 1 : -1) * Math.PI * Math.sin(Math.PI * (tw - dn.t + 0.6) / 1.2) : 0;   // Part B6.3: a half-turn as they pass
-    turnedAway(q, p);
+    turnedAway(q, p); if (!q.glowTrail) { q.c.set(p[0], p[1] + lift(f), p[2], h); q.c.trail(true, 16); q.glowTrail = true; }   // the short glowing trail of the shared town, behind each craft in the air
     q.c.set(p[0], p[1] + lift(f), p[2], h + spin); trailAdd(q, p, wave); humNear(q, p); q.c.setTilt(moving && p[1] > Math.min(f.from[1], f.to[1]) + 1 ? 0.21 : 0, 0);
     q.num.pos.set(p[0], p[1] + 8, p[2]); q.num.hide = false; setWaiting(q, st.state === 'waiting' || (st.state === 'ground' && !!st.q));
     // the line of its way, ahead of it
@@ -343,7 +367,7 @@ function floSays(r, rows) { const out = []; if (Object.values(r.flown).some(Bool
   if (r.rules.gap === 20 && r.late.length) out.push(W.res.big); if (r.longWay) out.push(W.res.long); if (rows.every((q) => q.mark === 'g')) out.push(W.res.all); return out; }
 function finishTest() { const test = { rules: R.rules, R }; S.tests.push(test); S.shown = S.tests.length - 1; swingTowards(0); for (const q of flights) q.line.visible = false; stepResult(true); }
 function stepResult(fresh = false) {
-  fadePlates(); S.step = 'result'; document.body.className = 'result'; ending = false; demoVisible(false); const test = S.tests[S.shown], r = test.R, rows = rowsOf(r);
+  fadePlates(); endCut(); areaSigns(false); S.step = 'result'; document.body.className = 'result'; ending = false; demoVisible(false); const test = S.tests[S.shown], r = test.R, rows = rowsOf(r);
   const main = document.createElement('div'); main.className = 'main';
   main.innerHTML = `<div class="resgrid"><div class="rows">${rows.map((q, k) => `<div class="rrow${fresh ? ' arrive' : ''}" style="--k:${k}"><div class="pic"><b>${esc(q.check)}</b><span>${q.pic}</span></div><div>${q.text.map((x) => `<p>${esc(x)}</p>`).join('')}</div><i class="mark ${q.mark}">${MARK[q.mark]}</i></div>`).join('')}</div>
     <div class="tried"><b>Rules you have tried</b><div class="tryrow"><div class="chips">${S.tests.map((t, k) => `<button class="trybtn${k === S.shown ? ' on' : ''}" data-t="${k}" aria-pressed="${k === S.shown}">${esc(testName(k))}</button>`).join('')}</div><div class="pager" hidden><button class="pg" data-d="-1">▲ Earlier</button><button class="pg" data-d="1">▼ More</button></div></div><p class="shown">${esc(rulesLine(test.rules))}</p></div></div>`;
@@ -365,14 +389,14 @@ function showOn() { const box = document.querySelector('.tried .chips'); if (!bo
 // ---- the end ---------------------------------------------------------------------------------------------------------------------------------------
 let endFleet = [], endT0 = 0;
 function keepRules() {
-  C.moveOn++; const test = S.tests[S.shown]; writeRules(test.rules); fadePlates(); S.step = 'end'; document.body.className = 'end'; jingle(); closePinSay(); clearPins(); clearSigns(); clearFlights(); demoVisible(false);
+  C.moveOn++; const test = S.tests[S.shown]; writeRules(test.rules); fadePlates(); S.step = 'end'; document.body.className = 'end'; areaSigns(true); jingle(); closePinSay(); clearPins(); clearSigns(); clearFlights(); demoVisible(false);
   const framed = window.parent !== window, next = QS.get('next'); try { if (framed) window.parent.postMessage({ skyRoutes: 'end', part: PART }, '*'); } catch (e) { /* played by itself */ }
   const btns = document.createElement('div'); btns.className = 'btns';
   if (framed && next) btns.append(btn(next, 'sun', () => { C.moveOn++; window.parent.postMessage({ skyRoutes: 'next', part: PART }, '*'); })); else btns.append(btn('Play again', 'sun', () => { C.moveOn++; location.reload(); }));
   ui({ step: 'Your Sky Rules', say: [W.end], tray: [btns] });
   // six craft of the fleet fly their ways at the heights of the child's rules, past the red glass of the child's zones
   ending = true; swing = 0; CAM.from = CAM.to = 0; glide({ eye: [-60, 30, 60], at: [10, 20, -10], fov: 45 }, 2);
-  const r = test.R; endFleet = r.flights.filter((f) => f.flew && f.wave <= 2).slice(0, 6).map((f) => ({ f, c: f.craft === 'taxi' ? taxi(s.g, { colour: COLOUR, size: CRAFT }) : drone(s.g, { colour: COLOUR, size: CRAFT }), heading: null }));
+  const r = test.R; endFleet = r.flights.filter((f) => f.flew && f.wave <= 2).slice(0, 6).map((f) => ({ f, c: f.craft === 'taxi' ? taxi(s.g, { colour: COLOUR, size: CRAFT / 1.6, high: true }) : drone(s.g, { colour: COLOUR, size: CRAFT / 1.6, high: true }), heading: null }));
   if (rowsOf(r).every((q) => q.mark === 'g')) hangRibbons(r);   // Part B6.4
   endT0 = performance.now(); }
 function tickEnd(now) { if (!endFleet.length) return; const period = Math.max(...endFleet.map((q) => q.f.tl.end)) + 1.5, t = ((now - endT0) / 1000 * SPEED) % period;
@@ -385,13 +409,14 @@ let freezeName = null;   // which moment the next or present freeze belongs to (
 const moment = (name) => { moments.push(name); if (freezeOn.has(name) && freezeAt === null && fxFrozen === null) { freezeAt = performance.now() + freezeOn.get(name); freezeName = name; freezeOn.delete(name); } };
 let freezeAt = null;   // the effects are stopped at exactly this time, however late the next picture is drawn
 // ---- the glass of the zones, as clear tinted glass with crisp red edges (director, round 3) ----------------------------------------------------
-function glassEdges(g, colour, w = 0.32) { const mat = colour === EDGE_RED ? edgeMat : new THREE.MeshBasicMaterial({ color: colour, toneMapped: false });
-  for (const [dx, dz] of [[-6, -6], [6, -6], [-6, 6], [6, 6]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 30, w), mat); m.position.set(dx, 15, dz); g.add(m); }
-  for (const [dx, dz, a, b] of [[0, -6, 12, w], [0, 6, 12, w], [-6, 0, w, 12], [6, 0, w, 12]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(a, w, b), mat); m.position.set(dx, 30, dz); g.add(m); } }
-function clearGlass(nf) { const box = nf.group.children[0], rims = nf.group.children.slice(1); box.material.opacity = 0.32; nf.fill = box.material;
+function glassEdges(g, colour, w = 0.32, h = GLASS_H) { const mat = colour === EDGE_RED ? edgeMat : new THREE.MeshBasicMaterial({ color: colour, toneMapped: false });
+  for (const [dx, dz] of [[-6, -6], [6, -6], [-6, 6], [6, 6]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), mat); m.position.set(dx, h / 2, dz); g.add(m); }
+  for (const [dx, dz, a, b] of [[0, -6, 12, w], [0, 6, 12, w], [-6, 0, w, 12], [6, 0, w, 12]]) { const t = w * 1.7, m = new THREE.Mesh(new THREE.BoxGeometry(a === w ? t : a, t, b === w ? t : b), colour === EDGE_RED ? rimMat : mat); m.position.set(dx, h, dz); g.add(m); } }   // the top rim a little thicker and brighter
+function clearGlass(nf) { const box = nf.group.children[0], rims = nf.group.children.slice(1); box.material.opacity = GLASS_OP; box.scale.y = GLASS_H / 30; box.position.y = GLASS_H / 2; nf.fill = box.material;   // half the opacity and two thirds of the height (review, 6 Dec 2026)
+ 
   for (const m of rims) if (m.material) m.material = edgeMat;   // the district's ground outline, made the same bright red
   glassEdges(nf.group, EDGE_RED); return nf; }
-function pulseGlass(nf) { if (!nf.fill || nf.pulsing) return; nf.pulsing = true; const f = nf.fill; effect(0.7, (k) => { f.opacity = 0.32 + 1.4 * Math.sin(Math.PI * k); }, () => { f.opacity = 0.32; nf.pulsing = false; }); }
+function pulseGlass(nf) { if (!nf.fill || nf.pulsing) return; nf.pulsing = true; const f = nf.fill; effect(0.7, (k) => { f.opacity = GLASS_OP + 0.9 * Math.sin(Math.PI * k); }, () => { f.opacity = GLASS_OP; nf.pulsing = false; }); }
 function turnedAway(q, p) { if (p[1] > 31) return; q.near = q.near || new Set();
   for (const [k, nf] of S.painted) { if (q.near.has(k)) continue; const [i, j] = k.split(',').map(Number), [x, z] = cellMiddle(i, j), dx = Math.max(0, Math.abs(p[0] - x) - 6), dz = Math.max(0, Math.abs(p[2] - z) - 6);
     if (Math.hypot(dx, dz) < 2.5) { q.near.add(k); pulseGlass(nf); moment('turned'); } } }
@@ -419,7 +444,7 @@ const EDGE = new THREE.MeshBasicMaterial({ color: hot('#ffd9dc', 1.6), transpare
 function riseGlass(nf, i, j) { const [x, z] = cellMiddle(i, j), g = new THREE.Group(); g.position.set(x, groundAt(x, z), z); s.g.add(g);
   for (const [dx, dz, w, d] of [[0, -6, 12.4, 0.35], [0, 6, 12.4, 0.35], [-6, 0, 0.35, 12.4], [6, 0, 0.35, 12.4]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.35, d), EDGE); m.position.set(dx, 0, dz); g.add(m); }
   const mat = EDGE.clone(); g.children.forEach((m) => { m.material = mat; });
-  effect(0.5, (k) => { const up = Math.min(1, k / 0.6); nf.group.scale.y = Math.max(0.02, ease(up)); const sw = Math.min(1, k * 0.5 / 0.18); nf.group.scale.x = nf.group.scale.z = 1 + 0.15 * (1 - ease(sw)); g.position.y = groundAt(x, z) + 30 * ease(up); mat.opacity = k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4; },
+  effect(0.5, (k) => { const up = Math.min(1, k / 0.6); nf.group.scale.y = Math.max(0.02, ease(up)); const sw = Math.min(1, k * 0.5 / 0.18); nf.group.scale.x = nf.group.scale.z = 1 + 0.15 * (1 - ease(sw)); g.position.y = groundAt(x, z) + GLASS_H * ease(up); mat.opacity = k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4; },
     () => { nf.group.scale.set(1, 1, 1); g.removeFromParent(); mat.dispose(); }); }
 function sinkGlass(nf) { effect(0.25, (k) => { nf.group.scale.y = Math.max(0.02, 1 - ease(k)); }, () => nf.dispose()); }
 // B6.1: the glass sheets of the heights shimmer once when they change, like a breeze over water
@@ -427,9 +452,9 @@ function shimmerSheets() { effect(0.8, (k) => { for (const q of sheets) { q.m.ma
 // B3.2: a soft red tint pulses once round the edge of the picture
 const tint = document.createElement('div'); tint.className = 'edgetint'; view.append(tint);
 const edgeTint = () => { tint.classList.remove('on'); void tint.offsetWidth; tint.classList.add('on'); };
-// B3.3: a wave of warm light in the fleet's colour runs outward from the Sky Tower in 1.2 seconds, and the people it passes wave
+// B3.3: a wave of white and pale blue light runs outward from the Sky Tower in 1.2 seconds, and the people it passes wave
 const SKY_TOWER = [12, 0.4, -18];
-function lightWave() { ring(SKY_TOWER, { colour: hot(FC, 1.25), from: 2, to: 125, dur: 1.2, op: 0.7 });
+function lightWave() { ring(SKY_TOWER, { colour: hot('#e4f4ff', 1.3), from: 2, to: 125, dur: 1.2, op: 0.75 });   // white and pale blue, never the yellow of things to click (review, 6 Dec 2026)
   const all = [...town.children, ...Object.values(town.people)]; for (const c of all) { if (!c || !c.wave || !c.group) continue; const p = c.group.getWorldPosition(new THREE.Vector3()), d = Math.hypot(p.x - SKY_TOWER[0], p.z - SKY_TOWER[2]); setTimeout(() => c.wave(2), d / 125 * 1200 / SPEED); } }
 // B4: the signs fade in at each change of step, and the level's first picture fades in from the sky blue
 const fadePlates = () => { const el = document.getElementById('plates'); if (el && el.animate) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400 / SPEED, easing: 'ease-out' }); };
@@ -453,7 +478,8 @@ function humNear(q, p) { if (!q.hum) q.hum = hum(q.f.craft); const d = Math.hypo
 let lastNow = performance.now();
 s.tick = (t) => { const now = performance.now(), dt = Math.min(0.5, (now - lastNow) / 1000); lastNow = now; town.tick(t); demo.a.tick(t); demo.b.tick(t); if (oneTaxi) oneTaxi.tick(t); for (const q of flights) q.c.tick(t); for (const q of endFleet) q.c.tick(t);
   if (!drag && !document.querySelector('.slider.drag')) CAM.driftT += dt * SPEED;
-  if (!ending) { tickNear(now); const k = Math.min(1, (now - CAM.t0) / 1000 * SPEED / 2.5); swing = CAM.from + (CAM.to - CAM.from) * ease(k); placeCamera(now); }
+  if (!ending) { tickNear(now); const k = Math.min(1, (now - CAM.t0) / 1000 * SPEED / 2.5); swing = CAM.from + (CAM.to - CAM.from) * ease(k); placeCamera(now); placeCut(); }
+  spreadPins();
   tickFx(now);
   tickTest(now); tickEnd(now); };
 // the place of a cell on the screen, for the play script; and the numbers of the result on show
@@ -474,3 +500,4 @@ if (AT_STEP === 'result' || AT_STEP === 'end') {
   Object.assign(NEARC, { from: 1, to: 1, k: 1 }); S.shown = S.tests.length - 1; showTest(S.tests[S.shown]); stepResult(); if (AT_STEP === 'end') keepRules();
 } else stepBuild(true);
 C.firstAction = +((performance.now() - T0) / 1000).toFixed(2);
+if (QS.get('lowhold')) { cut = { name: QS.get('lowhold'), w: 1 }; document.body.classList.add('cut'); }   // ?lowhold=school holds a low view, for checking only

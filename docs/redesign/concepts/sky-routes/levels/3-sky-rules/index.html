@@ -52,6 +52,18 @@
   /* the two picture buttons of the heights */
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: 1; }
   .stop:focus-visible, .pick:focus-visible, .knob:focus-visible { outline: 4px solid #2a6fdb; outline-offset: 2px; }
+  /* the band in two rows (review, 6 Dec 2026): Florence's words across the whole width, and below them the desk with the two send buttons beside it */
+  body.build .right { grid-template-columns: minmax(0, 1fr) 236px; grid-template-areas: "say say" "main btns"; align-items: stretch; gap: 6px 10px; }
+  body.build .say p { display: inline; } body.build .say p + p::before { content: ' '; }
+  body.build .btns.sendrow { flex-direction: column-reverse; justify-content: stretch; gap: 8px; }
+  body.build .btns.sendrow .btn { width: auto; flex: 1 1 auto; }
+  body.build .btn.send { flex: 1.5 1 auto; min-height: 74px; }
+  body.build .solo { min-height: 50px; font-size: 16px; padding: 4px 10px; }
+  body.build .desk { height: 100%; }
+  /* the low view of the school or the lake: the signs step back, all but the speech signs */
+  #plates .plate { transition: opacity .25s; } body.cut #plates .plate:not(.speech) { opacity: 0; }
+  /* while result pins are on show, the three place signs step back (review, 6 Dec 2026) */
+  body.result #plates .plate.area { display: none; }
   /* ---- the result: three rows with the picture first, and the list of tests beside them ---- */
   .resgrid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(250px, 1fr); gap: 10px 14px; align-items: start; }
   .rows { display: flex; flex-direction: column; gap: 4px; padding: 6px 10px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 14px; }

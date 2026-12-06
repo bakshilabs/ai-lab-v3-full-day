@@ -152,7 +152,7 @@ const TOWER = [12, -18];   // the director's answer of 6 December 2026: no dark 
 const EDGE = { none: 0, narrow: 4, wide: 15, whole: 40 };   // how far each edge is drawn from the line; at "The whole sky" the light covers the whole plot
 const HSIDE = { none: 4.5, narrow: 8.5, wide: 19.5, whole: 25 };   // the middle of a handle: just outside its edge, and for "The whole sky" inside the picture (QUESTIONS.md)
 const HANDLE = (p) => HSIDE[p];
-const bandMat = new THREE.MeshBasicMaterial({ color: '#9fd8ee', transparent: true, opacity: 0.35, depthWrite: false }), edgeMat = new THREE.MeshBasicMaterial({ color: brightC('#c9f1ff', 1.5), transparent: true, opacity: 0.95, depthWrite: false });
+const bandMat = new THREE.MeshBasicMaterial({ color: '#9fd8ee', transparent: true, opacity: 0.15, depthWrite: false }), edgeMat = new THREE.MeshBasicMaterial({ color: brightC('#c9f1ff', 1.5), transparent: true, opacity: 0.95, depthWrite: false });
 const band = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), bandMat); band.rotation.set(-Math.PI / 2, 0, 0); band.renderOrder = 4; ov.add(band);
 const plot = { visible: false };   // the director's answer of 6 December 2026: "The whole sky" no longer covers the town in pale blue; a thin border round the picture shows it
 const edges = [1, -1].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), edgeMat); m.rotation.set(-Math.PI / 2, 0, 0); m.renderOrder = 4; ov.add(m); return m; });
@@ -162,7 +162,7 @@ const handles = [1, -1].map((sg) => { const g = group(ov, 0, 17.2, 0), rim = new
   for (const d of [-1.2, 0, 1.2]) { const grip = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 4.2), INKM); grip.rotation.set(-Math.PI / 2, 0, 0); grip.rotateZ(-Math.atan2(MD.U[1], MD.U[0])); grip.position.set(MD.U[0] * d, 0.1, MD.U[1] * d); grip.renderOrder = 9; g.add(grip); }
   return { g, sg }; });
 const haloE = group(ov, 0, 16.95, 0); haloE.scale.setScalar(0.62);
-{ const w = new THREE.Mesh(new THREE.CircleGeometry(7.6, 48), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.75, depthWrite: false })); w.rotation.x = -Math.PI / 2; w.renderOrder = 6; haloE.add(w);
+{ const w = new THREE.Mesh(new THREE.CircleGeometry(7.6, 48), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.45, depthWrite: false })); w.rotation.x = -Math.PI / 2; w.renderOrder = 6; haloE.add(w);
   const r = new THREE.Mesh(new THREE.RingGeometry(7.6, 9.2, 48), new THREE.MeshBasicMaterial({ color: brightC('#e5484d', 1.3), depthWrite: false })); r.rotation.x = -Math.PI / 2; r.renderOrder = 6; haloE.add(r); }
 const turnFlat = (m) => { m.rotation.set(-Math.PI / 2, 0, 0); m.rotateZ(-Math.atan2(MD.U[1], MD.U[0])); };
 function drawPath(path) {
@@ -170,7 +170,7 @@ function drawPath(path) {
   band.visible = path === 'narrow' || path === 'wide'; plot.visible = false; wholeEdge.hidden = path !== 'whole';
   const u = Math.max(0.001, FEEL.unroll), um = MD.at(u / 2); void mid;
   if (band.visible) { band.scale.set(MD.LEN * u, 2 * w, 1); turnFlat(band); band.position.set(um[0], 16.5, um[1]); }
-  edges.forEach((m, i) => { m.visible = band.visible; if (!m.visible) return; const p = MD.at(u / 2, (i ? -1 : 1) * w); m.scale.set(MD.LEN * u, 0.8, 1); turnFlat(m); m.position.set(p[0], 16.6, p[1]); });
+  edges.forEach((m, i) => { m.visible = band.visible; if (!m.visible) return; const p = MD.at(u / 2, (i ? -1 : 1) * w); m.scale.set(MD.LEN * u, 1.1, 1); turnFlat(m); m.position.set(p[0], 16.6, p[1]); });
   for (const h of handles) { const p = MD.at(0.5, h.sg * HANDLE(path)); h.home = [p[0], p[1]]; if (!(drag.on === h && drag.moved) && !h.settling) h.g.position.set(p[0], 17.2, p[1]); h.g.visible = S.step === 'path'; }
   widthSign.el.textContent = MD.PATH_NAME[path]; const sp = MD.at(0.3, -Math.min(EDGE[path] + 12, 22)); widthSign.pos.set(sp[0], 17, sp[1]);
 }
@@ -208,7 +208,8 @@ for (const k of crafts) { k.sign = plate(s, '', [0, 0, 0], 'ws'); k.sign.el.inne
 const sign7 = plate(s, 'Taxi 7', [0, 0, 0], 't7'); sign7.hide = true;
 const widthSign = plate(s, MD.PATH_NAME.none, [0, 0, 0], 'width south'); widthSign.hide = true;
 const wholeEdge = document.createElement('div'); wholeEdge.id = 'wholeEdge'; wholeEdge.hidden = true; view.append(wholeEdge);   // the thin bright border of "The whole sky"
-const minsEl = document.createElement('div'); minsEl.id = 'mins'; minsEl.hidden = true; view.append(minsEl);
+// the minutes sit in the band beside the two counts while the emergency drone flies (independent review); the result's first row shows them after the flight
+const minsEl = document.createElement('div'); minsEl.id = 'mins'; minsEl.hidden = true;
 const setMinutes = (n, now) => { if (minsEl.dataset.n === String(n)) return; const from = minsEl.dataset.n === undefined || now ? n : +minsEl.dataset.n; minsEl.dataset.n = n; minsEl.innerHTML = `<b>${from}</b>${n === 1 ? 'minute' : 'minutes'}`; rollTo(minsEl.querySelector('b'), from, n, (v) => String(v)); };
 
 // ---- the small picture of the Old Town green (a second renderer, 320 pixels wide) --------------------------------------------------------------
@@ -276,7 +277,7 @@ s.tick = (t) => {
   if (S.step !== 'roof') { const now = S.run && S.running ? S.run.t : S.idleT; for (const [i, k] of crafts.entries()) { const c = S.run && S.running ? S.run.craft[i] : null; k.trail.visible = !S.dive && matters(k, c) && !(c && c.down); updateTrail(k, now + (S.trailBase || 0)); } }
   Eshadow.scale.setScalar(EK.now / 3.25);
   if (man.waving) { man.inner.rotation.z = Math.sin(t * 9) * 0.06; }
-  haloE.position.set(E.x, 16.95, E.z); haloE.visible = E.y > 17.3;   // the halo stays only while the emergency drone is above it
+  haloE.position.set(E.x, 16.95, E.z); haloE.visible = E.y > 17.3; haloE.scale.setScalar(0.62 * (1 + 0.09 * Math.sin(fnow() * 5)));   // the ring pulses (independent review)   // the halo stays only while the emergency drone is above it
   drawInset();
 };
 
@@ -385,7 +386,7 @@ const followHits = () => { for (const [i, k] of crafts.entries()) if (k.hit) { c
 const tick0 = s.tick; s.tick = (t, dt) => { tick0(t, dt); followHits(); feelTick(); };
 const ICON_HAND = '<svg viewBox="0 0 38 32" aria-hidden="true"><circle cx="19" cy="9" r="5" fill="#fff" stroke="#1f2a44" stroke-width="2.5"/><g stroke="#1f2a44" stroke-width="2.5"><line x1="8" y1="9" x2="30" y2="9"/></g><circle cx="7" cy="9" r="3" fill="#fff" stroke="#1f2a44" stroke-width="2"/><circle cx="31" cy="9" r="3" fill="#fff" stroke="#1f2a44" stroke-width="2"/><path d="M19 17 v10 M14 22 l5 6 l5 -6" fill="none" stroke="#1f2a44" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ICON_CLOCK = '<svg viewBox="0 0 38 32" aria-hidden="true"><rect x="2" y="4" width="34" height="24" rx="5" fill="#141a2c" stroke="#1f2a44" stroke-width="2.5"/><g fill="#ffd23d"><rect x="7" y="10" width="3" height="12"/><rect x="17.5" y="12" width="3" height="3"/><rect x="17.5" y="18" width="3" height="3"/><rect x="25" y="10" width="7" height="3"/><rect x="29" y="10" width="3" height="12"/></g></svg>';
-function countsBox() { const b = document.createElement('div'); b.className = 'counts'; b.innerHTML = `<div class="count">${ICON_HAND}<span id="cHand">${esc(fill(W.handCount, 0))}</span></div><div class="count">${ICON_CLOCK}<span id="cWait">${esc(fill(W.waitCount, 0))}</span></div>`; return b; }
+function countsBox() { const row = document.createElement('div'); row.className = 'countsRow'; const b = document.createElement('div'); b.className = 'counts'; b.innerHTML = `<div class="count">${ICON_HAND}<span id="cHand">${esc(fill(W.handCount, 0))}</span></div><div class="count">${ICON_CLOCK}<span id="cWait">${esc(fill(W.waitCount, 0))}</span></div>`; row.append(minsEl, b); return row; }
 
 async function finishRun() {
   const R = S.run, T0 = performance.now(), ms = () => Math.round(performance.now() - T0); S.running = false; insetEl.hidden = true; humOff(); await riseBack(); WAITS.push(`(rise back ${ms()} ms)`); man.waving = 0; const res0 = R.result(); if (markMed(res0.minutes) === 'g' && markAll(res0.delayed) === 'g') setTimeout(goodWave, 100); else chime();
@@ -429,7 +430,7 @@ function pageList() { const box = document.querySelector('.tried .chips'); if (!
   up.onclick = () => go(box.scrollTop - ROW); down.onclick = () => go(box.scrollTop + ROW); go(on ? on.offsetTop - 0 : 0); }
 // After a flight the camera's rise back from the green is the change of step, so the result needs no cross-fade of its own there.
 function showResult(fade = true) {
-  if (fade) crossfade(); const t = S.tries[S.shown]; setStepName('result'); busy(false); S.path = t.path; drawPath(t.path); widthSign.hide = true; showSnap(t.snapshot); minsEl.hidden = false; setMinutes(t.result.minutes);
+  if (fade) crossfade(); const t = S.tries[S.shown]; setStepName('result'); busy(false); S.path = t.path; drawPath(t.path); widthSign.hide = true; showSnap(t.snapshot); minsEl.hidden = true; setMinutes(t.result.minutes);
   for (const k of crafts) { k.sign.hide = true; k.hist = []; } ring7.visible = false; sign7.hide = true; insetEl.hidden = true; resetMan();
   const res = document.createElement('div'); res.className = 'rows'; res.style.display = 'contents'; res.innerHTML = resultRows(t);
   const btns = document.createElement('div'); btns.className = 'rbtns'; btns.append(btn(W.again, '', () => { beep(480); crossfade(); stepPath(true); }), btn(W.keep, 'sun', keep));

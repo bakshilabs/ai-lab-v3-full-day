@@ -32,14 +32,10 @@ Object.assign(s, { eye: [-3, 64, 97], at: [-3, 16, -3], fov: 40, still: true, mi
 // The town's block clouds drift at heights 70 to 90 in lanes that the circling camera of this level passes through, so here they are left out (QUESTIONS.md, 7)
 for (const c of town.clouds.list) c.p.visible = false;
 // the faint red glass of the child's zones
-// The director's decision (QUESTIONS.md, 15): at night the no-fly zones are a dim deep red outline with a faint glass, well below the brightness of
-// the child's paths and the fleet's lights. The shared glass is dimmed and tinted here, its rim on the ground is a dim deep red, and the edges of
-// each zone's box are drawn as a dim deep red outline.
-const ZONE_RED = new THREE.Color('#5a1018'), zoneRim = new THREE.MeshBasicMaterial({ color: new THREE.Color('#4a0d13') }), zoneLine = new THREE.LineBasicMaterial({ color: ZONE_RED, transparent: true, opacity: 0.5, depthWrite: false });
-for (const cell of E.rules.painted) { const z = noFly(s.g, cell, { faint: true }); const meshes = []; z.group.traverse((o) => { if (o.isMesh) meshes.push(o); });
-  for (const o of meshes) { if (o.material && o.material.map && o.material.transparent) { o.material.color.set('#8a2a30').multiplyScalar(0.4);
-      const edge = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry), zoneLine); edge.position.copy(o.position); edge.renderOrder = 3; o.parent.add(edge); }
-    else o.material = zoneRim; } }
+// The director's decisions (QUESTIONS.md, 15, and DIRECTOR-AFTER-REVIEW.md, 4) and the independent review: a faint tint with a crisp glowing rim on
+// the ground and at the top. The shared noFly now draws this, with its rims and its faint floor; this level keeps those as they are and only dims the
+// glass's colour, because the glass is unlit and at night it would otherwise be brighter than the child's paths and the fleet's lights.
+for (const cell of E.rules.painted) noFly(s.g, cell, { faint: true }).group.traverse((o) => { if (o.isMesh && o.material && o.material.map && o.material.transparent) o.material.color.set('#c0303a').multiplyScalar(0.3); });
 
 // Since the town's upgrade the Sky Tower sends out a pale turning beam at night. Seen from this level's high camera it is a wide white wedge over the
 // middle of the town and hides craft and rings, so here it is kept at about a fifth of its strength (QUESTIONS.md, 28)
@@ -256,6 +252,19 @@ const ICONS = {
   late: `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3" fill="${INK}"/><g fill="#ffdf3d"><rect x="5" y="8.5" width="2.4" height="7" rx="1"/><rect x="9" y="8.5" width="2.4" height="7" rx="1"/><circle cx="13" cy="10" r="1"/><circle cx="13" cy="14" r="1"/><rect x="15" y="8.5" width="2.4" height="7" rx="1"/><rect x="18.6" y="8.5" width="1.4" height="7" rx=".7"/></g></svg>`,
   noisy: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20c2 1.5 5 1 5.6-2 .4-2 2.4-2.6 3.4-4.6C19 9.8 17 4 11.8 4 8 4 5.6 6.8 5.6 10.2" fill="#f2c9a0" stroke="${INK}" stroke-width="2" stroke-linecap="round"/><path d="M9 10.5c0-1.8 1.2-3 2.8-3s2.8 1.2 2.6 3c-.2 1.4-1.6 1.8-1.8 3.2" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/><path d="M2.5 13.5l2-1M2.5 17l2.4-.2" stroke="#e5484d" stroke-width="2" stroke-linecap="round"/></svg>`,
 };
+// the independent review: each line of the rule book has a small picture of what its rule is about, in the same order as BK.bookLines
+const S = (body) => `<svg viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`, ST2 = `stroke="${INK}" stroke-width="2"`;
+const RULE_ICONS = [
+  S(`<circle cx="12" cy="12" r="10" fill="#ff8a2a" ${ST2}/><path d="M8.5 7v10M15.5 7v10M8.5 12h7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`),
+  S(`<rect x="3" y="3" width="18" height="18" rx="2" fill="#ffd9dc" stroke="#e5484d" stroke-width="2.4"/><path d="M5 19L19 5" stroke="#e5484d" stroke-width="2.4"/>`),
+  S(`<circle cx="4.5" cy="12" r="3" fill="#3f78b5" ${ST2}/><circle cx="19.5" cy="12" r="3" fill="#3f78b5" ${ST2}/><path d="M8.5 12h7M10.5 9.5L8.2 12l2.3 2.5M13.5 9.5l2.3 2.5-2.3 2.5" fill="none" ${ST2} stroke-linecap="round" stroke-linejoin="round"/>`),
+  S(`<path d="M7 20V5M3.5 8.5L7 4.5l3.5 4M17 4v15M13.5 15.5L17 19.5l3.5-4" fill="none" ${ST2} stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`),
+  S(`<circle cx="12" cy="12" r="10" fill="#fff" ${ST2}/><path d="M12 6.5v11M6.5 12h11" stroke="#e5484d" stroke-width="3.4"/>`),
+  S(`<rect x="2.5" y="12" width="9" height="8" fill="#d9a066" ${ST2}/><rect x="12.5" y="12" width="9" height="8" fill="#d9a066" ${ST2}/><rect x="7.5" y="4" width="9" height="8" fill="#e8b97e" ${ST2}/>`),
+  S(`<path d="M3 8h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 18h7" fill="none" ${ST2} stroke-width="2.2" stroke-linecap="round"/>`),
+  S(`<circle cx="12" cy="12" r="10" fill="#c9c9cf" ${ST2}/><path d="M7.5 7.5l9 9M16.5 7.5l-9 9" stroke="#e5484d" stroke-width="3" stroke-linecap="round"/>`),
+  S(`<path d="M12 2.5L22 20.5H2z" fill="#ffdf3d" ${ST2} stroke-linejoin="round"/><rect x="11" y="8.5" width="2" height="6.5" rx="1" fill="${INK}"/><circle cx="12" cy="17.6" r="1.3" fill="${INK}"/>`),
+];
 const dayBoard = (title, d) => { const lines = BK.dayLines(d), keys = ['close', 'finished', 'late', 'noisy']; return `<div class="day"><b>${esc(title)}</b><ul>${lines.map((l, i) => `<li>${ICONS[keys[i]]}<span>${esc(l)}</span></li>`).join('')}</ul></div>`; };
 
 // ---- B3.3: a wave of warm light in the fleet's colour that runs outward across the town from the Sky Tower in 1.2 seconds -----------------------
@@ -279,7 +288,7 @@ function stepBook() {
   bookEl = document.createElement('div'); bookEl.className = 'book'; bookEl.style.setProperty('--fleet', COL);
   // B6 (2): the book opens like a real book (its cover swings open with a soft paper sound), and its lines write themselves in one after another
   bookEl.innerHTML = `<div class="cover" aria-hidden="true"><span class="badge">${droneSvg(COL)}</span><b>The Sky Rules of Sky Routes</b></div><div class="bhead"><span class="badge">${droneSvg(COL)}</span><h2>The Sky Rules of Sky Routes<small>Written by the town's sky planner.</small></h2></div>
-    <ol>${BK.bookLines(E).map((l, i) => `<li style="--i:${i}">${esc(l)}</li>`).join('')}</ol>
+    <ol>${BK.bookLines(E).map((l, i) => `<li style="--i:${i}"><span class="ri">${RULE_ICONS[i] || ''}</span>${esc(l)}</li>`).join('')}</ol>
     <div class="days">${dayBoard('Your first day', E.fleet.first)}${dayBoard('Your last day', E.fleet.last)}</div>`;
   ov.append(bookEl); setTimeout(() => paper(0.42, 1300, 2600, 0.06), 120);
   { const cv = bookEl.querySelector('.cover'); cv.addEventListener('animationend', () => { cv.style.display = 'none'; }); }
@@ -393,6 +402,9 @@ async function stepJobs() {
   // the camera, so that a grown-up does not hide the child (QUESTIONS.md, 9)
   const SW = -Math.PI / 4, fam = [child(s.g, { ...FAMILY[0], pack: '#ffd257' }, { at: [-56.4, 9, -34.6], heading: SW }), child(s.g, FAMILY[1], { at: [-58, 9, -34], heading: SW }), child(s.g, FAMILY[2], { at: [-59.4, 9, -34.8], heading: SW })];
   const gran = town.people.grandmother; if (gran) gran.set(-61.2, 9, -35.6, SW);
+  // the independent review: two of them are turned to the side, so that the camera sees their faces in profile looking up at the sky, the parent
+  // towards the child and the grandmother towards the family
+  fam[1].set(-58, 9, -34, SW - Math.PI / 2).lookUp(true); if (gran) { gran.set(-61.2, 9, -35.6, SW + Math.PI / 2); if (gran.lookUp) gran.lookUp(true); }
   // the drone of the child's colour with its box of seeds, on the grass in front of them and a little to the left as the camera sees it, so that nobody hides it
   const d = drone(s.g, { colour: E.colour, size: 1 }), D0 = [-59.5, 10.1, -29.5]; d.set(...D0, SW);
   // The family is seen from behind at night, so a warm lamp light from the camera's side falls on their backs and raised arms (QUESTIONS.md, 20)
@@ -412,7 +424,8 @@ async function stepJobs() {
   ui({ step: 'On to Robot Farm', say: 'The farm robots at Robot Farm have asked for help. They need to learn what a ripe tomato looks like. Click your drone to send them a box of seeds.', tray: [] }); soft(); setTrayJobs([]);
   counts.longestWait = Math.max(counts.longestWait, 2.5);
   mode = 'glide'; lean = null;
-  await glide({ eye: [-48, 12.5, -40], at: [-90, 9, 0], fov: 50 }, 2.5);
+  // the independent review: the camera is a little closer to the family than the brief's, so that they are about 120 pixels tall
+  await glide({ eye: [-50.4, 12.1, -38.6], at: [-90, 9, 0], fov: 50 }, 2.5);
   base = [...s.eye]; idle = 0; mode = 'still';
   // the drone's yellow ring
   const ring = document.createElement('button'); ring.className = 'ring big'; ring.dataset.k = 'drone'; ring.setAttribute('aria-label', 'Your drone'); ov.append(ring);

@@ -58,8 +58,8 @@ for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (keepSky(c, r))
 
 export function buildJourney({ tell = () => {}, onTick = null } = {}) {
   const J = makeJourney({ from: 'roads', to: 'sky', done: ['eco', 'roads'], place: PLACE, label: W.label, words: W, tell,
-    looks: LOOKS, sunDir: LOOK.sun, map: { at: [-125, 0, -78], dist: 540, el: 66, fov: 40 }, mapHalf: 340, stop: STOP, path: PATH, turn: 6, end: END,
-    signs: { roads: [30, 40, -62], eco: [-150, 30, -4], power: [-330, 26, -34], sky: [-250, 30, -150], fest: [-81, 22, -40], resc: [-70, 18, 72], surp: [-215, 16, 78], inv: [-38, 18, -146], rock: [34, 30, -162], port: [60, 24, 70], wild: [-140, 24, 92], robot: [-330, 20, 50] },
+    looks: LOOKS, sunDir: LOOK.sun, map: { at: [-120, 0, -80], dist: 450, el: 66, fov: 40 }, mapHalf: 340, stop: STOP, path: PATH, turn: 6, end: END,
+    signs: { roads: [30, 40, -62], eco: [-150, 30, -4], power: [-330, 26, -34], sky: [-250, 30, -150], fest: [-81, 22, -40], resc: [-70, 18, 56], surp: [-215, 16, 58], inv: [-38, 18, -146], rock: [34, 30, -162], port: [52, 24, 50], wild: [-140, 24, 70], robot: [-330, 20, 50] },
     modelled, clear });
   const g = J.g, s = J.s;
   s.hemi.color.set(LOOK.skyLight); s.hemi.groundColor.set(LOOK.groundLight);
