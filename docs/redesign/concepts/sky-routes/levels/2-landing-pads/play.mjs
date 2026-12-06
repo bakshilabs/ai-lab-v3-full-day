@@ -71,7 +71,10 @@ else {
       await send('site1'); await send('site7'); await shot('again-close-market-hall', 1100); await send('site3'); await step('result'); await shot('again-result-third-try', 1500); await rows('third try');
       await press('Second try'); await shot('again-second-try-shown', 2000); await rows('second try shown again');
     }
-    await press('Keep these pads'); await step('built'); await shot('built-rise', 700); await shot('built-over-the-roofs', 800); await shot('built-dive-down', 700); await shot('built-end', 8000);
+    await press('Keep these pads'); await step('built'); /* a picture takes 4 to 8 seconds here, longer than the whole 3.2-second move, so the three pictures of the move are drawn and held at fixed points of it
+       with window.sky.diveAt (their names say 'held'); then the move is let go to finish, and the last picture is taken after the parcel is collected */
+    await p.waitForFunction(() => window.sky.diveAt); for (const [name, k] of [['built-rise-held', 0.3], ['built-over-the-roofs-held', 0.6], ['built-dive-down-held', 0.85]]) { await p.evaluate((q) => window.sky.diveAt(q), k); await shot(name, 300); }
+    await p.evaluate(() => window.sky.diveAt(null)); await shot('built-end', 8000);
   }
   console.log('counts', JSON.stringify(await p.evaluate(() => window.sky.counts)));
   console.log('record skyroutes.v1:', await p.evaluate(() => window.sky.record())); const f = await fitCheck(p); console.log('   fit at the end', f.view, f.bad.length ? f.bad.join(' | ') : 'nothing cut or small'); await p.close(); }

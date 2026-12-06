@@ -242,7 +242,7 @@ async function runPart(part, { instant = false } = {}) {
   if (!instant) try { ambience(c0 / 60); } catch (e) { /* no sound */ }   // B5.1: the shared bed of open air, at the part's time
   S.run = run; S.part = part; S.u = 0; S.clock = c0; S.dur = repeat ? 5 : 10; town.plane.park(); S.planeEv = null; town.herons.settle();
   computeRoutes(); prepPart(run); smooth(instant ? 0.01 : 0.8); setTime(c0); if (instant || !S.camFrom) setTheta(thetaOf(c0));
-  if (!instant) { setRig(1); S.cut = { run, ...chooseCut(run) }; }
+  if (!instant) { setRig(1); S.cut = { run, ...chooseCut(run) }; S.cut.gen = cutEyeGen(S.cut.T, s.eye, S.cut.at); S.cut.t0 = performance.now(); }
   for (const c of C) c.up = false; S.running = true;
   if (instant) for (let k = 1; k <= 100; k++) advance(k / 10, true);
   else await runClock(S.dur, (k) => advance(k * 10, false));
@@ -447,29 +447,37 @@ function setRig(to) { const v = rigK(); Object.assign(rig, { from: v, to, t0: pe
 /* One low cut in each run (DIRECTOR-AFTER-REVIEW.md, point 2): for two seconds of the part's clock (one second on a faster repeat, since the clock then
    runs twice as fast) the camera comes down among the people at the moment that matters, then goes back up. The clock does not stop, so no wait grows. */
 function chooseCut(run) { const nz = run.events.find((e) => e.kind === 'noisy');
-  if (nz) { const g = groundAt(nz.x, nz.z); return { u: nz.u, T: [nz.x, g, nz.z], at: [nz.x, g + 5.5, nz.z] }; }
-  if (run.part === 'morning') return { u: 5, T: [39, 0, -3.5], at: [39, 5.5, -9] };                                  // the crew beside the Depot as thirty extra parcels arrive
+  if (nz) { const g = groundAt(nz.x, nz.z); return { u: nz.u, T: [nz.x, g, nz.z], at: [nz.x, g + 3.5, nz.z] }; }
+  if (run.part === 'morning') return { u: 5, T: [39, 0, -3.5], at: [39, 3.5, -7] };                                  // the crew beside the Depot as thirty extra parcels arrive
   if (run.part === 'afternoon') { const p = padAt(run.closedIdx); return { u: 5, T: p, at: [p[0], p[1] + 3.5, p[2]] }; }                   // the repair crew at the closed pad
-  return { u: 5, T: [-53.4, 0, -3.5], at: [-55.5, 8.5, -6] }; }
+  return { u: 5, T: [-53.4, 0, -3.5], at: [-54, 3.8, -4.5] }; }
 // where the low camera stands: 12 to 16 units from the place at a child's eye height, on open ground (never inside a building or under a roof), never
 // looking through the red glass of a no-fly square, and where it can see the people at the place, or at least the air just above them; among the
 // spots that pass, the one nearest the high camera's side is taken, so that the picture keeps the same side of the town
 const cutRay = new THREE.Raycaster();
-function cutEye(T, eye) { const base = Math.atan2(eye[0] - T[0], eye[2] - T[2]), closed = Mo.closedCells(R); cutRay.camera = cam;
+function* cutEyeGen(T, eye, A) { const base = Math.atan2(eye[0] - T[0], eye[2] - T[2]), closed = Mo.closedCells(R); cutRay.camera = cam;
   const inGlass = (px, pz) => closed.some(([i, j]) => Math.abs(px - (12 * i - 81)) < 6.8 && Math.abs(pz - (12 * j - 69)) < 6.8);
   const solid = (o, d, far) => { cutRay.set(o, d); cutRay.far = far; try { return cutRay.intersectObject(town.group, true).some((h) => h.object.visible !== false && h.object.material && !h.object.material.transparent); } catch (e) { return false; } };
   const clear = (E, y) => { const o = new THREE.Vector3(...E), d = new THREE.Vector3(T[0], T[1] + y, T[2]).sub(o), len = d.length(); return !solid(o, d.normalize(), len - 3); };
+  // how much of the picture is open: nine rays across the view; a ray that meets a wall in the near half of the way to the place counts as blocked
+  const open = (E, A) => { const o = new THREE.Vector3(...E), f = new THREE.Vector3(...A).sub(o), len = f.length(); f.normalize();
+    const r = new THREE.Vector3().crossVectors(f, new THREE.Vector3(0, 1, 0)).normalize(), u = new THREE.Vector3().crossVectors(r, f), t = Math.tan(25 * Math.PI / 180); let n = 0;
+    for (const sx of [-1.4, 0, 1.4]) for (const sy of [-0.7, 0, 0.7]) { const d = f.clone().addScaledVector(r, sx * t).addScaledVector(u, sy * t).normalize(); if (!solid(o, d, len * 0.6)) n++; }
+    return n / 9; };
   let best = null, bs = -Infinity;
-  for (const dist of [12, 16]) for (let n = 0; n < 16; n++) { const a = base + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * Math.PI / 8, x = T[0] + Math.sin(a) * dist, z = T[2] + Math.cos(a) * dist, E = [x, Math.max(groundAt(x, z), T[1]) + 1.8, z];
+  for (const dist of [11, 15, 19]) for (let n = 0; n < 16; n++) { const a = base + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * Math.PI / 8, x = T[0] + Math.sin(a) * dist, z = T[2] + Math.cos(a) * dist;
     const sq = toSquare(x, z); if (!['grass', 'road', 'park', 'square', 'meadow', 'fields'].includes(kindAt(sq.c, sq.r))) continue;
     let through = false; for (let f = 0; f <= 1.001 && !through; f += 0.05) through = inGlass(x + (T[0] - x) * f * 0.85, z + (T[2] - z) * f * 0.85); if (through) continue;
-    if (solid(new THREE.Vector3(x, 80, z), new THREE.Vector3(0, -1, 0), 80 - E[1] - 0.3)) continue;
-    const sc = (clear(E, 1.5) ? 4 : 0) + (clear(E, 6) ? 2 : 0) - n * 0.12 - (dist > 12 ? 0.5 : 0); if (sc > bs) { bs = sc; best = E; } }
+    for (const lift of [1.8, 3.2]) { const E = [x, Math.max(groundAt(x, z), T[1]) + lift, z];
+      if (solid(new THREE.Vector3(x, 80, z), new THREE.Vector3(0, -1, 0), 80 - E[1] - 0.3)) continue;
+      yield; const sc = 8 * open(E, A) + (clear(E, 1.5) ? 3 : 0) + (clear(E, 6) ? 1 : 0) - n * 0.08 - (dist - 11) * 0.06 - (lift > 2 ? 0.4 : 0); if (sc > bs) { bs = sc; best = E; } } }
   S.cutScore = bs; return best || [T[0], T[1] + 3, T[2] + 18]; }
+// the search runs a few spots in each frame (stepCut, called by the tick), so that pressing a start button never stalls the picture
+function stepCut(budget) { const c = S.cut; if (!c || !c.gen || c.eye) return; const t0 = performance.now(); for (;;) { const r = c.gen.next(); if (r.done) { c.eye = r.value; c.gen = null; S.cutMs = Math.round(performance.now() - c.t0); return; } if (performance.now() - t0 > budget) return; } }
 function cutView(eye) { const c = S.cut; if (!c || !S.running || c.run !== S.run) return null; const r = 0.4, u0 = c.u - 0.5, k = win(S.u, u0, u0 + 2 - r, r); if (k <= 0) return null;
-  if (!c.eye) c.eye = cutEye(c.T, eye);
+  if (!c.eye) stepCut(1e9);
   return [k, c.eye, c.at]; }
-function camera(t) { if (S.step === 'end') return; const idle = !S.running && !S.boardOpen; FEEL.idle += ((idle ? 1 : 0) - FEEL.idle) * 0.05;
+function camera(t) { if (S.step === 'end') return; stepCut(6); const idle = !S.running && !S.boardOpen; FEEL.idle += ((idle ? 1 : 0) - FEEL.idle) * 0.05;
   const th = theta + FEEL.idle * (0.5 * Math.PI / 180) * Math.sin(t * Math.PI * 2 / 18);   // B1.2: half a degree over 9 seconds and back
   const q = rigK(), R0 = CAM_R + (78 - CAM_R) * q, H0 = CAM_H + (34 - CAM_H) * q, ahead = 14 - 8 * q;
   let eye = [CEN[0] + R0 * Math.sin(th), H0, CEN[2] + R0 * Math.cos(th)], at = [CEN[0] - ahead * Math.sin(th), CEN[1] + 4 * q, CEN[2] - ahead * Math.cos(th)]; const k = 0.06 * leanK();

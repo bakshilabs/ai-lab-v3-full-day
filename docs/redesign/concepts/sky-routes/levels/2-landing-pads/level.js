@@ -384,9 +384,10 @@ async function send(P) {
   const me = stage.run, f = F(), st = sites[P.site], [x, y, z] = [st.x, st.y, st.z], top = y + 0.75, n = P.site;
   clearPreview(P); P.sent = true; P.busy = true; beep(700, 0.08); pressFx(P); let hm = null; try { hm = SKY.hum('drone'); hm.near(0.35); } catch (e) { /* no sound */ } const m0 = S.clockMin; tw(5 * f, (k) => clockTo(m0 + Math.round(20 * k)));
   const last = S.pads.every((Q) => Q.sent); if (last) { S.locked = true; S.sentAt = performance.now(); }
-  // the close view: in over 0.8 seconds, held while the drones land and the neighbours collect, and out again over the last 0.8 seconds of the sending
-  S.sending = P; closeView(n); tw(0.8 * f, (k) => { if (S.sending === P) CLOSE.k = Math.max(CLOSE.k, k); });
-  wait(4.2 * f).then(() => { if (me === stage.run) return tw(0.8 * f, (k) => { if (S.sending === P) CLOSE.k = 1 - k; }); });
+  // the low view (the director's decision 2 after the review): it glides in from 0.4 to 1 second, holds about 2 seconds while the first drones land
+  // and the people there react, and glides back to the table from 3 to 3.6 seconds; at double speed every time is halved
+  S.sending = P; closeView(n); wait(0.4 * f).then(() => { if (me === stage.run && S.sending === P) return tw(0.6 * f, (k) => { if (S.sending === P) CLOSE.k = Math.max(CLOSE.k, k); }); });
+  wait(3 * f).then(() => { if (me === stage.run && S.sending === P) return tw(0.6 * f, (k) => { if (S.sending === P) CLOSE.k = Math.min(CLOSE.k, 1 - k); }); });
   rings();
   // the four drones
   const L = POINTS.launch;
@@ -550,7 +551,7 @@ function built(list) {
     tb.board.position.y = -45 * part(0.12, 0.6) ** 2;
     const fo = 1 - part(0.1, 0.5); for (const fl of tb.floors) { fl.material.opacity = fo; fl.visible = fo > 0.01; }
     for (const m of tb.outer) { const r = part(0.3, 0.85); m.visible = r > 0; m.position.y = m.userData.y0 - 14 * (1 - ease(r)); }
-    for (const c of tb.clouds) c.visible = e > 0.55; tb.room.warm.intensity = 1.1 * fo; for (const q of folk) q.group.visible = fo > 0.3; };
+    for (const c of tb.clouds) c.visible = e > 0.55; tb.room.warm.intensity = 1.1 * fo; folk.forEach((q, i) => { q.group.position.y = ROOMFOLK[i][1][1] - 110 * (1 - fo); q.group.visible = fo > 0.02; }); };   /* the people sink away with the room */
   tw(3.2, (k0) => { if (held == null) frame(k0); });
   (async () => { await wait(2.2); if (me !== stage.run) return;
     const land = P0[1] + 0.3 + 0.85; await flyTo(d, [[P0[0] - 6, P0[1] + 10, P0[2] - 6], [P0[0], P0[1] + 4, P0[2]], [P0[0], land, P0[2]]], 14); if (me !== stage.run) return;
