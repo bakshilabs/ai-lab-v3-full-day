@@ -403,7 +403,7 @@ function endLook(cp) { if (!S.endGlass) { S.endGlass = true; for (const g of gla
     for (const pd of town.pads.values()) { const w = pd.group.getWorldPosition(new THREE.Vector3()); if (Math.hypot(w.x + 66, w.z + 36) < 20) pd.group.traverse((m) => { if (m.isMesh && m.material.blending === THREE.AdditiveBlending && m.geometry.type === 'CylinderGeometry') m.scale.setScalar(0); }); } }
   for (const c of C) if (c.shown) c.cr.group.visible = Math.hypot(c.shown[0] - cp.x, c.shown[1] - cp.y, c.shown[2] - cp.z) > 16; }
 // ---- the feel (LOOK-AND-FEEL-UPGRADE.md, part B): the camera breathes and leans, presses answer, landings are felt, the day ends in a wave of light ----
-const FEEL = { lean: null, idle: 0, hover: null, lastThud: 0, lastLoud: 0, rows: false, waved: false };
+const FEEL = { seen: {}, lean: null, idle: 0, hover: null, lastThud: 0, lastLoud: 0, rows: false, waved: false };
 // B5.6: no two loud sounds start at the same instant; the second waits a tenth of a second
 function loud(fn) { const now = performance.now(), wait = Math.max(0, FEEL.lastLoud + 100 - now); FEEL.lastLoud = now + wait; if (wait) setTimeout(fn, wait); else fn(); }
 // B1.3: the camera leans 6 per cent of the way to a place in 0.4 seconds and eases back in 0.8
@@ -433,15 +433,15 @@ $('c').addEventListener('pointerleave', () => { FEEL.hover = null; });
 // B3.1 and B3.2: the moment something goes wrong
 const edge = document.createElement('div'); edge.className = 'edge'; $('view').append(edge);
 function redEdge() { edge.classList.remove('go'); void edge.offsetWidth; edge.classList.add('go'); }
-function moment(ev) { FEEL.last = ev.fx || ev.kind; lean(ev.x, ev.kind === 'close' ? 21 : 12, ev.z);
+function moment(ev) { FEEL.last = ev.fx || ev.kind; FEEL.seen[FEEL.last] = (FEEL.seen[FEEL.last] || 0) + 1; lean(ev.x, ev.kind === 'close' ? 21 : 12, ev.z);
   if (ev.kind === 'close') { loud(() => whoosh()); const who = (ev.who || []).filter(Boolean); const p = who.length ? who.reduce((a, c) => a.map((v, i) => v + c.shown[i] / who.length), [0, 0, 0]) : [ev.x, 21, ev.z]; ring(p, '#ffffff', 2, 13, 0.6, 0.95, false); }
   if (ev.fx === 'school' || ev.fx === 'herons' || ev.fx === 'plane') redEdge(); }
 // B3.5: a landing is felt: the shadow closes up (the town's shadow does this), a ring of dust opens, the pad's lights run once and thud plays (softly, and not more than once in two seconds)
-function landed(c, p) { FEEL.last = 'landing'; FEEL.lands = (FEEL.lands || 0) + 1; ring([p[0], p[1] + 0.15, p[2]], '#d9c7a4', 1, 5.5, 0.6, 0.75);
+function landed(c, p) { FEEL.lands = (FEEL.lands || 0) + 1; ring([p[0], p[1] + 0.15, p[2]], '#d9c7a4', 1, 5.5, 0.6, 0.75);
   if (c.padIdx >= 0 && Math.hypot(p[0] - padAt(c.padIdx)[0], p[2] - padAt(c.padIdx)[2]) < 7) { const pd = town.pads[c.padIdx]; pd.setLights(false); setTimeout(() => pd.setLights(true), 140); setTimeout(() => pd.setLights(false), 280); setTimeout(() => pd.setLights(true), 420); }
   const now = performance.now(); if (now - FEEL.lastThud > 2000) { FEEL.lastThud = now; loud(() => thud(true)); } }
 // B3.3: a good result: a wave of warm light of the fleet's colour runs outward from the Sky Tower in 1.2 seconds, the people it passes cheer, and the ding plays
-function goodWave() { FEEL.last = 'wave'; const T = town.places.skyTower ? [town.places.skyTower.x, 0.4, town.places.skyTower.z] : [-3, 0.4, -3]; ring(T, FCOL, 2, 120, 1.2, 0.7); ring([T[0], 0.5, T[2]], '#fff1c4', 1, 100, 1.2, 0.45);
+function goodWave() { FEEL.last = 'wave'; FEEL.seen.wave = (FEEL.seen.wave || 0) + 1; const T = town.places.skyTower ? [town.places.skyTower.x, 0.4, town.places.skyTower.z] : [-3, 0.4, -3]; ring(T, FCOL, 2, 120, 1.2, 0.7); ring([T[0], 0.5, T[2]], '#fff1c4', 1, 100, 1.2, 0.45);
   for (const p of [...Object.values(town.people).flat(), ...town.children]) { const d = Math.hypot(worldX(p) - T[0], worldZ(p) - T[2]); setTimeout(() => { if (p.wave) p.wave(); }, d / 120 * 1200 / SPEED); }
   setTimeout(() => chime(), 300); }
 // B3.4: the day's result rows arrive one at a time: the picture, then the sentence, then the mark, which draws itself with its own small sound

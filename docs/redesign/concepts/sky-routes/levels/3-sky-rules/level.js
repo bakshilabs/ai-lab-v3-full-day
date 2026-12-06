@@ -384,17 +384,17 @@ const sWhoosh = loud(whoosh), sAlert = loud(alert), sFlap = loud(flap), sBell = 
 const chimeUp = () => { beep(660, 0.07); setTimeout(() => beep(880, 0.09), 60); }, chimeDown = () => { beep(560, 0.07, 'sine'); setTimeout(() => beep(400, 0.09, 'sine'), 60); };
 // short-lived things in the picture, each run by the stage's clock
 const fx = []; const effect = (dur, fn, end) => { fx.push({ t0: fxFrozen !== null ? fxFrozen : performance.now(), dur, fn, end }); fn(0); };
-function tickFx(now) { if (freezeAt !== null && now >= freezeAt) { fxFrozen = freezeAt; freezeAt = null; for (const a of document.getAnimations()) a.pause(); } if (fxFrozen !== null) now = fxFrozen; for (let n = fx.length - 1; n >= 0; n--) { const e = fx[n], k = Math.max(0, (now - e.t0) / 1000 * SPEED / e.dur); if (k >= 1) { e.fn(1); if (e.end) e.end(); fx.splice(n, 1); } else e.fn(k); } }
+function tickFx(now) { if (freezeAt !== null && now >= freezeAt) { fxFrozen = freezeAt; freezeAt = null; for (const a of document.getAnimations()) { if (a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('#say')) a.finish(); else a.pause(); } } if (fxFrozen !== null) now = fxFrozen; for (let n = fx.length - 1; n >= 0; n--) { const e = fx[n], k = Math.max(0, (now - e.t0) / 1000 * SPEED / e.dur); if (k >= 1) { e.fn(1); if (e.end) e.end(); fx.splice(n, 1); } else e.fn(k); } }
 const SPARK = new THREE.BoxGeometry(1.4, 1.4, 1.4), RING = new THREE.RingGeometry(0.62, 1, 56);   /* sized for this level's far camera */
 // B2.1: a ring of eight sparks of the fleet's colour opens from a press and fades in 0.4 seconds
 function sparks(x, y, z) { const g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: hot(FC, 1.5), transparent: true, depthWrite: false }); g.position.set(x, y, z); s.g.add(g);
   const bits = Array.from({ length: 8 }, (_, n) => { const m = new THREE.Mesh(SPARK, mat); m.userData.a = n * Math.PI / 4; g.add(m); return m; });
   effect(0.4, (k) => { const r = 1.5 + 8 * ease(k); for (const m of bits) { m.position.set(Math.cos(m.userData.a) * r, 0.6 * Math.sin(k * Math.PI), Math.sin(m.userData.a) * r); m.scale.setScalar(1 - 0.6 * k); } mat.opacity = 1 - k; }, () => { g.removeFromParent(); mat.dispose(); }); }
 // a flat ring that opens and fades: a close call (white), the dust of a landing, the wave of light of a good result
-function ring(at, { colour = '#ffffff', from = 1, to = 8, dur = 0.6, op = 0.9, face = false } = {}) { const mat = new THREE.MeshBasicMaterial({ color: colour, transparent: true, depthWrite: false, depthTest: !face, side: THREE.DoubleSide }), m = new THREE.Mesh(RING, mat);
-  m.rotation.x = -Math.PI / 2; m.position.set(at[0], at[1], at[2]); m.renderOrder = face ? 9 : 6; s.g.add(m);   // a ring that faces the camera is seen whole, even behind the red glass
+function ring(at, { colour = '#ffffff', from = 1, to = 8, dur = 0.6, op = 0.9, face = false, over = false } = {}) { const mat = new THREE.MeshBasicMaterial({ color: colour, transparent: true, depthWrite: false, depthTest: !face && !over, side: THREE.DoubleSide }), m = new THREE.Mesh(RING, mat);
+  m.rotation.x = -Math.PI / 2; m.position.set(at[0], at[1], at[2]); m.renderOrder = face || over ? 9 : 6; s.g.add(m);   // a ring that faces the camera is seen whole, even behind the red glass
   effect(dur, (k) => { if (face) m.quaternion.copy(cam.quaternion); m.scale.setScalar(from + (to - from) * ease(k)); mat.opacity = op * (1 - k); }, () => { m.removeFromParent(); mat.dispose(); }); return m; }
-const dust = (p) => ring([p[0], groundAt(p[0], p[2]) + 0.3, p[2]], { colour: '#f1e7cf', from: 0.8, to: 6, dur: 0.5, op: 0.9 });
+const dust = (p) => ring([p[0], Math.max(p[1], groundAt(p[0], p[2])) + 0.4, p[2]], { colour: '#c9955a', from: 1, to: 10, dur: 0.9, op: 0.95, over: true });   // on the pad itself, which is often a roof
 // B2.5: painted glass rises with a rising chime, swells to 1.15 and settles, and a line of light runs up its edges; rubbing out sinks it
 const EDGE = new THREE.MeshBasicMaterial({ color: hot('#ffd9dc', 1.6), transparent: true, depthWrite: false });
 function riseGlass(nf, i, j) { const [x, z] = cellMiddle(i, j), g = new THREE.Group(); g.position.set(x, groundAt(x, z), z); s.g.add(g);

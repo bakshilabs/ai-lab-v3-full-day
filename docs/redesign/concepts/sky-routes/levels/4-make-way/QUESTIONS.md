@@ -74,3 +74,11 @@ What was changed in the model, all in `TUNE` at the top of `model.js`: the five 
 ## The play script
 
 - `play.mjs` holds the level's own clock while it clicks a moving craft, because software drawing in the test browser draws only about one picture a second.
+- `play.mjs` can also hold the effects' clock (`feel.fxHold`) half a second after the landing, so that the picture of the landing shows its dust rings. The level never sets it in play.
+
+## Questions from the proud test (6 December 2026)
+
+These need a decision of direction, so they were not done.
+
+- From straight above the dusk town is very busy: 24 craft with lights, trails and rings, the street lamps and the no-fly boxes all show at once, so a child takes a moment to find the craft that matter. Should the craft that are far from the path be drawn quieter from above (for example without their trails), or should the evening be a little lighter?
+- With "The whole sky" the pale path covers the whole town, and that run is the least beautiful picture of the level. Should "The whole sky" be drawn another way, for example as only the edge of the town glowing, with the town itself left clear?

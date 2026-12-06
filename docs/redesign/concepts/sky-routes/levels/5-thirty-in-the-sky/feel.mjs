@@ -17,8 +17,8 @@ const open = async (query, { pads = [1, 3, 6], rate = 1, wait = true } = {}) => 
   if (rate !== 1) { const cdp = await p.context().newCDPSession(p); await cdp.send('Animation.enable'); await cdp.send('Animation.setPlaybackRate', { playbackRate: rate }); }
   await p.goto(`${URL}?${query}`, { waitUntil: wait ? 'load' : 'commit' }); if (wait) await p.waitForFunction(() => window.sky && window.sky.step); return p; };
 const shot = async (p, name) => { const f = path.join(out, `${name}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 84, timeout: 240000 }); console.log(`pictures/feel/${name}.jpg`, fs.statSync(f).size, 'bytes', await p.evaluate(() => window.sky && window.sky.step).catch(() => 'not ready')); };
-const press = (p, words) => p.click(`button:text-is("${words}")`, { force: true });
-const last = (p, what) => p.evaluate(() => { window.sky.feel.last = null; }).then(() => p.waitForFunction((w) => window.sky.feel.last === w, what, { timeout: 400000 }));
+const press = (p, words) => p.waitForFunction((w) => [...document.querySelectorAll('button')].some((x) => x.textContent === w && !x.disabled), words).then(() => p.evaluate((w) => [...document.querySelectorAll('button')].find((x) => x.textContent === w).click(), words));   // pressed through the page, because a button still arriving can be outside the window for the pointer
+const last = (p, what) => p.evaluate((w) => window.sky.feel.seen[w] || 0, what).then((n) => p.waitForFunction(([w, k]) => (window.sky.feel.seen[w] || 0) > k, [what, n], { timeout: 900000 }));   // counts each kind, so that a landing in between does not hide the moment
 const GOOD = 'rush=groups&wind=slow&pad=next&sensor=land';
 
 { // B4: before the first picture the page is sky blue; then it fades in (the fade slowed to a tenth)
@@ -35,9 +35,12 @@ const GOOD = 'rush=groups&wind=slow&pad=next&sensor=land';
   const p = await open('speed=0.05&at=afternoon'); await shot(p, '05-camera-before-the-move');
   await press(p, 'Run the morning again'); await p.waitForTimeout(9000); await shot(p, '06-camera-move-part-way');
   await p.waitForFunction(() => !window.sky.S.camFrom); await shot(p, '07-camera-move-ended');
-  // B3.1: a close call, and B3.5: a landing, in the same slow morning
+  // B3.1: a close call in the same slow morning
   await last(p, 'close'); await shot(p, '08-close-call-white-ring-and-lean');
-  const n = await p.evaluate(() => window.sky.feel.lands || 0); await p.waitForFunction((k) => (window.sky.feel.lands || 0) > k, n, { timeout: 900000 }); await shot(p, '09-landing-dust-ring-and-pad-lights'); await p.close(); }
+  await p.close(); }
+
+{ // B3.5: a landing, in a first morning (a morning run again plays at double speed and its craft stay in the air); the level at 0.1 of its speed
+  const p = await open('speed=0.1'); await press(p, 'Start the morning'); await p.waitForFunction(() => (window.sky.feel.lands || 0) > 0, null, { timeout: 900000 }); await shot(p, '09-landing-dust-ring-and-pad-lights'); await p.close(); }
 
 { // B3.2: a place disturbed: the pad on the school roof (pads 2, 3, 6); the red edge slowed to 0.05
   const p = await open('speed=0.05', { pads: [2, 3, 6], rate: 0.05 }); await press(p, 'Start the morning'); await last(p, 'school'); await p.waitForTimeout(1500); await shot(p, '10-school-disturbed-red-edge'); await p.close(); }
@@ -47,7 +50,7 @@ const GOOD = 'rush=groups&wind=slow&pad=next&sensor=land';
 
 { // B3.3: the wave of light from the Sky Tower when every mark is a tick (the level at 0.05 of its speed)
   const p = await open(`speed=0.05&at=day&${GOOD}`);
-  await p.waitForFunction(() => window.sky.feel.last === 'wave'); await p.waitForTimeout(2500); await shot(p, '12-good-result-wave-of-light'); await p.close(); }
+  await p.waitForFunction(() => (window.sky.feel.seen.wave || 0) > 0); await p.waitForTimeout(2500); await shot(p, '12-good-result-wave-of-light'); await p.close(); }
 
 { // B6: the evening, late in its part, with the windows and the lamps lit
   const p = await open('speed=1&at=evening'); await p.evaluate(() => { window.sky.S.holdAt = 0.9; }); await press(p, 'Start the evening'); await p.waitForFunction(() => window.sky.S.heldAt === 0.9);

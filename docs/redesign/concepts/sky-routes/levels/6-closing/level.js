@@ -27,18 +27,23 @@ const ov = document.createElement('div'); ov.id = 'ov'; view.append(ov);
 const lookHigh = districtLook({ time: 20, view: 'high' }), lookStreet = districtLook({ time: 20, view: 'street' });
 const s = newScene(104, lookHigh); applyLook(s, lookHigh, { centre: [-3, -3] });
 const town = buildDistrict(s.g, { hour: 20, minute: 0, night: 1, people: true, pads: E.pads, colour: E.colour });
-Object.assign(s, { eye: [-3, 95, 147], at: [-3, 6, -3], fov: 40, still: true, minAspect: 1.7 });
+Object.assign(s, { eye: [-3, 64, 97], at: [-3, 16, -3], fov: 40, still: true, minAspect: 1.7 });
 
 // The town's block clouds drift at heights 70 to 90 in lanes that the circling camera of this level passes through, so here they are left out (QUESTIONS.md, 7)
 for (const c of town.clouds.list) c.p.visible = false;
 // the faint red glass of the child's zones
-// The shared glass is unlit, so at night it shone as brightly as by day and read as the brightest thing in the town. The brief asks for faint
-// red glass, so in this night picture its colour is dimmed to match the night light; the rim on the ground is left as it is (QUESTIONS.md, 15)
-for (const cell of E.rules.painted) noFly(s.g, cell, { faint: true }).group.traverse((o) => { if (o.isMesh && o.material && o.material.map && o.material.transparent) o.material.color.setScalar(0.4); });
+// The director's decision (QUESTIONS.md, 15): at night the no-fly zones are a dim deep red outline with a faint glass, well below the brightness of
+// the child's paths and the fleet's lights. The shared glass is dimmed and tinted here, its rim on the ground is a dim deep red, and the edges of
+// each zone's box are drawn as a dim deep red outline.
+const ZONE_RED = new THREE.Color('#5a1018'), zoneRim = new THREE.MeshBasicMaterial({ color: new THREE.Color('#4a0d13') }), zoneLine = new THREE.LineBasicMaterial({ color: ZONE_RED, transparent: true, opacity: 0.5, depthWrite: false });
+for (const cell of E.rules.painted) { const z = noFly(s.g, cell, { faint: true }); const meshes = []; z.group.traverse((o) => { if (o.isMesh) meshes.push(o); });
+  for (const o of meshes) { if (o.material && o.material.map && o.material.transparent) { o.material.color.set('#8a2a30').multiplyScalar(0.4);
+      const edge = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry), zoneLine); edge.position.copy(o.position); edge.renderOrder = 3; o.parent.add(edge); }
+    else o.material = zoneRim; } }
 
 // Since the town's upgrade the Sky Tower sends out a pale turning beam at night. Seen from this level's high camera it is a wide white wedge over the
-// middle of the town and hides craft and rings, so here it is kept at about a third of its strength (QUESTIONS.md, 28)
-town.group.traverse((o) => { if (o.isMesh && o.geometry && o.geometry.type === 'ConeGeometry' && o.material && o.material.blending === THREE.AdditiveBlending) o.material.opacity = 0.07; });
+// middle of the town and hides craft and rings, so here it is kept at about a fifth of its strength (QUESTIONS.md, 28)
+town.group.traverse((o) => { if (o.isMesh && o.geometry && o.geometry.type === 'ConeGeometry' && o.material && o.material.blending === THREE.AdditiveBlending) o.material.opacity = 0.03; });
 // ---- B6 (1): more stars over the night town, and light on Heron Lake (the shared sky gives the moon) -----------------------------------------
 // The stars sit on a ball round the camera, so they are always far away; the same stars are seen from the Hill Top green.
 let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -64,7 +69,7 @@ function legs(a, b, h, sp) {
   for (let k = 1; k < pts.length; k++) out.push({ p: pts[k - 1], q: pts[k], d: Math.max(0.05, Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][2] - pts[k - 1][2]) / sp) });
   out.push({ p: Bp, q: b, d: 1 }, { p: b, q: b, d: 3 }); return out;
 }
-const jobs = [];
+const NIGHT_K = 1.6, jobs = [];
 E.pads.forEach((n, k) => { for (let m = 0; m < 4; m++) jobs.push(['d', L, SITES[n - 1].at]); });
 for (let m = 0; m < 4; m++) jobs.push(['d', L, POINTS.hospitalPad]);
 for (const [x, z] of [[-12, -48], [6, -36], [60, -18], [66, -3]]) jobs.push(['d', L, ground(x, z)]);
@@ -72,9 +77,11 @@ for (const st of [ST.west, ST.west, ST.lakeside, ST.lakeside, ST.oldTown, ST.old
 jobs.push(['t', ST.west, ST.oldTown], ['t', ST.lakeside, ST.oldTown]);
 const CRAFT = jobs.map(([kind, a, b], k) => {
   const sp = kind === 'd' ? 4.5 : 3.5, segs = [...legs(a, b, HT[0], sp), ...legs(b, a, HT[1], sp)], total = segs.reduce((v, q) => v + q.d, 0);
-  const c = kind === 'd' ? drone(s.g, { colour: E.colour, size: 2.5 }) : taxi(s.g, { colour: E.colour, size: 2.5 });
+  const c = kind === 'd' ? drone(s.g, { colour: E.colour, size: 2.5 }) : taxi(s.g, { colour: E.colour, size: 2.5 }); c.group.scale.setScalar(NIGHT_K);
   return { c, b, sp, segs, total, off: ((k + 1) * 0.618034 % 1) * total + 0.4 * (k + 1), heading: 0 };
 });
+// The director's decision (QUESTIONS.md, 29): from the high camera every craft is drawn 1.6 times larger, with its own light in the fleet's colour
+// and a short glowing trail, so that the craft read as craft and not as small white crosses. On the hill they go back to their own size.
 const segAt = (cr, t) => { let u = ((t + cr.off) % cr.total + cr.total) % cr.total; for (let i = 0; i < cr.segs.length; i++) { if (u <= cr.segs[i].d) return i; u -= cr.segs[i].d; } return 0; };
 // B3.5: a landing is felt. Where a craft touches down a pale ring of dust opens on the pad (without a sound, as thirty craft land all the time far below)
 const DUST = Array.from({ length: 16 }, () => { const m = new THREE.Mesh(new THREE.RingGeometry(0.72, 1, 40), new THREE.MeshBasicMaterial({ color: new THREE.Color('#fff0cc').multiplyScalar(1.4), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
@@ -83,22 +90,29 @@ let dustI = 0; const puff = (p, k) => { const d = DUST[dustI++ % DUST.length]; d
 function dustTick(dt) { for (const d of DUST) if (d.t >= 0) { d.t += dt * SPEED; const u = d.t / 0.7; if (u >= 1) { d.t = -1; d.m.visible = false; } else { d.m.scale.setScalar(d.k * (0.5 + 2.6 * ease(u))); d.m.material.opacity = 0.85 * (1 - u); } } }
 const posAt = (cr, t) => { let u = ((t + cr.off) % cr.total + cr.total) % cr.total; for (const q of cr.segs) { if (u <= q.d) { const k = u / q.d; return [q.p[0] + (q.q[0] - q.p[0]) * k, q.p[1] + (q.q[1] - q.p[1]) * k, q.p[2] + (q.q[2] - q.p[2]) * k]; } u -= q.d; } return cr.segs[0].p; };
 // emergency drones 29 and 30 stand on the hospital roof, beside the pad
-const EMG = [emergencyDrone(s.g, { size: 2.5 }).set(-61, 15, -4.5, 0), emergencyDrone(s.g, { size: 2.5 }).set(-53, 15, -4.5, 0)];
+const EMG = [emergencyDrone(s.g, { size: 2.5 }).set(-61, 15, -4.5, 0), emergencyDrone(s.g, { size: 2.5 }).set(-53, 15, -4.5, 0)]; for (const e of EMG) e.group.scale.setScalar(NIGHT_K);
 // trails 8 units long in the fleet's colour: eight glowing beads behind each moving craft, one unit apart
 const BEADS = 8, trailMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(COL).multiplyScalar(1.7) });
 const trail = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), trailMat, CRAFT.length * BEADS); trail.frustumCulled = false; s.g.add(trail);
 const dummy = new THREE.Object3D(), TILT = 12 * Math.PI / 180; let beadK = 1.05;
+// the craft's own lights and short glowing trails (QUESTIONS.md, 29): a soft glow of the fleet's colour on each craft, and smaller fading glows on
+// the first four beads of its trail; made once the glow picture exists (below), and hidden on the hill
+const GLOW_T = 4; let glows = null;
+// B5 and the director's decision (QUESTIONS.md, 24): the far fleet's landings use the kit's soft landing sound, quietly, at most one in 0.9 seconds
+let lastLand = 0; const landSound = () => { if (beadK < 0.5) return; const n = performance.now(); if (n - lastLand < 900) return; lastLand = n; SS.thud(true); };
 function flyAll(T) {
   CRAFT.forEach((cr, ci) => {
     if (cr.gone) return;
-    const si = segAt(cr, T); if (cr.si !== undefined && si !== cr.si && cr.segs[si].d === 3) puff(cr.segs[si].p, beadK > 0.5 ? 2.5 : 1); cr.si = si;
+    const si = segAt(cr, T); if (cr.si !== undefined && si !== cr.si && cr.segs[si].d === 3) { puff(cr.segs[si].p, beadK > 0.5 ? 2.5 : 1); landSound(); } cr.si = si;
     const p = posAt(cr, T), p0 = posAt(cr, T - 0.5), p1 = posAt(cr, T + 0.5), dx = p1[0] - p0[0], dz = p1[2] - p0[2], moving = Math.hypot(dx, dz) > 0.3;
     if (moving) cr.heading = Math.atan2(dx, dz); cr.c.set(p[0], p[1], p[2], cr.heading); cr.c.setTilt(moving ? TILT : 0, 0);
     let prev = p;
     for (let i = 1; i <= BEADS; i++) { const q = posAt(cr, T - i / cr.sp), step = Math.hypot(q[0] - prev[0], q[1] - prev[1], q[2] - prev[2]), k = step > 0.3 ? beadK * (1 - (i - 1) / BEADS) : 0;
-      dummy.position.set(q[0], q[1] + 0.9, q[2]); dummy.scale.setScalar(Math.max(0.0001, k)); dummy.updateMatrix(); trail.setMatrixAt(ci * BEADS + i - 1, dummy.matrix); prev = q; }
+      dummy.position.set(q[0], q[1] + 0.9, q[2]); dummy.scale.setScalar(Math.max(0.0001, k)); dummy.updateMatrix(); trail.setMatrixAt(ci * BEADS + i - 1, dummy.matrix);
+      if (glows && i <= GLOW_T) glows.tail.setXYZ(ci * GLOW_T + i - 1, k > 0 ? q[0] : 0, k > 0 ? q[1] + 0.9 : -999, k > 0 ? q[2] : 0); prev = q; }
+    if (glows) glows.head.setXYZ(ci, p[0], p[1] + 0.3, p[2]);
   });
-  trail.instanceMatrix.needsUpdate = true;
+  trail.instanceMatrix.needsUpdate = true; if (glows) { glows.head.needsUpdate = true; glows.tail.needsUpdate = true; }
 }
 
 // ---- the line of the child's first flight -----------------------------------------------------------------------------------------------------
@@ -140,9 +154,21 @@ const v3 = new THREE.Vector3();
 const toPage = (p) => { v3.set(p[0], p[1], p[2]).project(cam); const w = view.clientWidth, h = view.clientHeight; return { x: (v3.x + 1) / 2 * w, y: (1 - v3.y) / 2 * h, ok: v3.z < 1 && Math.abs(v3.x) < 1.05 && Math.abs(v3.y) < 1.05 }; };
 let ringsOn = true;
 function placeMarks() {
-  for (const r of RINGS) { const q = toPage(r.at); r.el.style.left = `${q.x}px`; r.el.style.top = `${q.y}px`; r.el.hidden = !ringsOn || !q.ok; }
-  if (flightPlate) { const q = toPage([lineMid[0], lineMid[1] + 1, lineMid[2]]); flightPlate.style.left = `${q.x}px`; flightPlate.style.top = `${Math.max(116, q.y - 30)}px`; flightPlate.hidden = !ringsOn || !q.ok; }
-  if (openRing && !signEl.hidden) { const q = toPage(openRing.at), sw = signEl.offsetWidth, sh = signEl.offsetHeight, costs = {};
+  const qs = RINGS.map((r) => toPage(r.at));
+  // two rings never sit on top of each other: where two come closer than 62 pixels on the page (seen from some sides, the ring over a zone stands
+  // just above the hospital's), they are pushed apart along the line between them, each by half of what is missing (QUESTIONS.md, 21)
+  for (let n = 0; n < 3; n++) for (let i = 0; i < qs.length; i++) for (let j = i + 1; j < qs.length; j++) { const a = qs[i], c = qs[j]; if (!a.ok || !c.ok) continue;
+    let dx = c.x - a.x, dy = c.y - a.y; const d = Math.hypot(dx, dy); if (d >= 62) continue; if (d < 0.01) { dx = 1; dy = 0; } const k = (62 - d) / 2 / Math.max(d, 1);
+    a.x -= dx * k; a.y -= dy * k; c.x += dx * k; c.y += dy * k; }
+  RINGS.forEach((r, i) => { const q = qs[i]; r.el.style.left = `${q.x}px`; r.el.style.top = `${q.y}px`; r.el.hidden = !ringsOn || !q.ok; });
+  if (flightPlate) { const q = toPage([lineMid[0], lineMid[1] + 1, lineMid[2]]), pw = flightPlate.offsetWidth, ph = flightPlate.offsetHeight;
+    // the plate stands above its place on the line; when a ring would be under it there (the closer camera brings the Sky Tower's ring near it),
+    // it stands below the line instead, or to one side, so that no ring is covered (QUESTIONS.md, 21)
+    const under = (x, y) => RINGS.some((o) => !o.el.hidden && Math.abs(parseFloat(o.el.style.left) - x) < pw / 2 + 30 && parseFloat(o.el.style.top) > y - ph - 30 && parseFloat(o.el.style.top) < y + 30);
+    const spots = [[q.x, Math.max(116, q.y - 30)], [q.x, Math.max(116, q.y + 30 + ph)], [q.x - pw / 2 - 40, Math.max(116, q.y - 10)], [q.x + pw / 2 + 40, Math.max(116, q.y - 10)]];
+    const [px, py] = spots.find(([x, y]) => !under(x, y)) || spots[0];
+    flightPlate.style.left = `${px}px`; flightPlate.style.top = `${py}px`; flightPlate.hidden = !ringsOn || !q.ok; }
+  if (openRing && !signEl.hidden) { const q = { x: parseFloat(openRing.el.style.left), y: parseFloat(openRing.el.style.top) }, sw = signEl.offsetWidth, sh = signEl.offsetHeight, costs = {};
     // the sign stands above its ring, or below, right or left of it, wherever it covers the fewest other rings and the sign "Your first flight" (QUESTIONS.md, 19)
     for (const sd of SIDES) costs[sd] = signCost(signAt(q, sd, sw, sh), sw, sh, q);
     const best = SIDES.reduce((a, sd) => (costs[sd] < costs[a] ? sd : a), side); if (costs[best] < costs[side]) side = best;
@@ -179,12 +205,18 @@ const glowTex = (() => { const c = document.createElement('canvas'); c.width = c
 { for (let k = 0; k < 7; k++) { const x = -128 - k * 8.5, z = 62 + k * 4.4, m = new THREE.MeshBasicMaterial({ color: DARKC.clone() }); b(farm, x, z, 0.5, 0.5, 0, 8.5, '#3a3440'); B(farm, x, z, 1.5, 1.5, 8.5, 1.2, '#2b2731', { mat: m, shadow: false });
     const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute([x, 9.1, z], 3)); const glow = new THREE.Points(gg, new THREE.PointsMaterial({ map: glowTex, size: 26, sizeAttenuation: false, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); glow.visible = false; farm.add(glow);
     answer.push([m, WARMC, glow]); }
+  { const tint = (a) => { const c = new THREE.Color(COL); return new THREE.Color(c.r * a + (1 - a), c.g * a + (1 - a), c.b * a + (1 - a)); };
+    const mk = (n, size, op, col) => { const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3).fill(-999), 3));
+      const pts = new THREE.Points(gg, new THREE.PointsMaterial({ map: glowTex, color: col, size, sizeAttenuation: true, transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); pts.frustumCulled = false; s.g.add(pts); return pts; };
+    const head = mk(CRAFT.length, 9, 1, tint(0.85).multiplyScalar(1.15)), tail = mk(CRAFT.length * GLOW_T, 4.5, 0.85, tint(0.95));
+    glows = { head: head.geometry.attributes.position, tail: tail.geometry.attributes.position, objs: [head, tail] }; }
   const roof = new THREE.MeshBasicMaterial({ color: DARKC.clone() }); b(farm, -172, 90, 20, 7, 0, 3, '#3a4650'); B(farm, -172, 90, 20.6, 7.6, 3, 1.8, '#2b2731', { mat: roof, shadow: false }); answer.push([roof, ROOFC]); }
 
 // ---- the clock of the scene and the camera ------------------------------------------------------------------------------------------------------
 let T = 0, camT = 0, circling = true, dronePlay = null;
-const R = 150, CX = -3, CZ = -3;
-function circle() { const a = camT / 120 * Math.PI * 2; s.eye = [CX + R * Math.sin(a), 95, CZ + R * Math.cos(a)]; s.at = [-3, 6, -3]; s.fov = 40; }
+// The director's decision (QUESTIONS.md, 21): a closer circle, closer still than the proposed radius of 120 at a height of 76: a radius of 100 at a height of 64, so that the lit town fills the width
+const R = 100, H = 64, CX = -3, CZ = -3;
+function circle() { const a = camT / 120 * Math.PI * 2; s.eye = [CX + R * Math.sin(a), H, CZ + R * Math.cos(a)]; s.at = [-3, 16, -3]; s.fov = 40; }
 // The camera (B1). 'circle': the brief's slow circle. 'stopping': the circle slows to a stop over 1.2 seconds instead of stopping dead.
 // 'glide': the kit's glide moves it. 'still': it holds its place and drifts by half a degree over 9 seconds and back, except while a card is dragged.
 // A lean moves it 6 per cent of the way towards a place in 0.4 seconds and back in 0.8, whenever something important happens there.
@@ -247,6 +279,7 @@ function stepBook() {
     <ol>${BK.bookLines(E).map((l, i) => `<li style="--i:${i}">${esc(l)}</li>`).join('')}</ol>
     <div class="days">${dayBoard('Your first day', E.fleet.first)}${dayBoard('Your last day', E.fleet.last)}</div>`;
   ov.append(bookEl); setTimeout(() => paper(0.42, 1300, 2600, 0.06), 120);
+  { const cv = bookEl.querySelector('.cover'); cv.addEventListener('animationend', () => { cv.style.display = 'none'; }); }
   for (let i = 0; i < 9; i++) setTimeout(() => paper(0.12, 2800, 3600, 0.012), 700 + i * 140);
   // the page closes softly before the cards come (B4.1); the button is used once
   const next = btn('Next', 'sun', moveOn(() => { next.disabled = true; if (!bookEl) return stepWho(); bookEl.classList.add('closing'); paper(0.3, 2600, 1400, 0.05); setTimeout(stepWho, 340); }));
@@ -254,10 +287,15 @@ function stepBook() {
   $('say').innerHTML = `<p>${esc('These are the rules you gave the autopilot. It flew every drone. You decided how.')}</p><div class="q"><small>To talk about together</small><strong>${esc('Which rules did you give the autopilot, and what happened when a rule was missing?')}</strong></div>`;
   soft(); fitBook(); requestAnimationFrame(fitBook);
 }
-// The page sits under the pills at the top and is never taller than the picture: its words grow smaller, down to 14 pixels at the least, until it fits
+// The page sits under the pills at the top and is never taller than the picture. The director's decision (QUESTIONS.md, 30): its lines stay at
+// 16 pixels or more, and the book is made larger until they fit; only if the widest book still does not fit do they grow smaller, never below 14
 function fitBook() { if (!bookEl || !bookEl.isConnected) return; const vh = view.clientHeight, top = Math.round($('step').getBoundingClientRect().bottom - view.getBoundingClientRect().top) + 8;
-  bookEl.classList.remove('tight'); let k = 1; bookEl.style.setProperty('--k', k); bookEl.style.top = `${top}px`;
-  while (bookEl.offsetHeight > vh - top - 10 && k > 0.83) { k = Math.max(0.83, k - 0.03); bookEl.style.setProperty('--k', k); }
+  bookEl.classList.remove('tight'); let k = 1; bookEl.style.setProperty('--k', k); bookEl.style.top = `${top}px`; const tall = () => bookEl.offsetHeight > vh - top - 10;
+  const K16 = 16 / 17, K14 = 14 / 17;
+  // first the book as it was, 720 wide; then larger, 1040 wide with the two days beside the rules (or as wide as the picture allows)
+  for (const [bw, wide] of [[720, false], [1040, true]]) { bookEl.style.setProperty('--bw', `${bw}px`); bookEl.classList.toggle('wide', wide); k = 1; bookEl.style.setProperty('--k', k);
+    while (tall() && k > K16) { k = Math.max(K16, k - 0.02); bookEl.style.setProperty('--k', k); } if (!tall()) break; }
+  while (tall() && k > K14) { k = Math.max(K14, k - 0.02); bookEl.style.setProperty('--k', k); }
   if (bookEl.offsetHeight > vh - top - 10) bookEl.classList.add('tight');
   bookEl.style.top = `${bookEl.offsetHeight > vh - top - 10 ? Math.max(8, (vh - bookEl.offsetHeight) / 2) : top}px`; }
 new ResizeObserver(() => fitBook()).observe(view);
@@ -332,7 +370,7 @@ async function stepJobs() {
   // From among the people craft are drawn at size 1 (DIRECTION.md section 5). The drones that land on a pad where the family stands are taken out of
   // this picture, and the one tree of the Hill Top green that stands between the camera and the family is hidden (QUESTIONS.md, 8)
   for (const cr of CRAFT) { if (Math.hypot(cr.b[0] + 58, cr.b[2] + 34) < 6) { cr.gone = true; cr.c.dispose(); for (let i = 0; i < BEADS; i++) { dummy.scale.setScalar(0.0001); dummy.updateMatrix(); trail.setMatrixAt(CRAFT.indexOf(cr) * BEADS + i, dummy.matrix); } } else cr.c.group.scale.setScalar(1); }
-  for (const e of EMG) e.group.scale.setScalar(1); beadK = 0.42;
+  for (const e of EMG) e.group.scale.setScalar(1); beadK = 0.42; if (glows) for (const o of glows.objs) o.visible = false;
   // the line of the first flight is drawn for the high view; from among the people it would pass the camera as a thick bar, so it is hidden here (QUESTIONS.md, 16)
   if (lineTube) lineTube.visible = false;
   // Since the town's upgrade, the tower's turning beam reaches the Hill Top green and sweeps through this camera as a white bar, and the pale cone
@@ -358,8 +396,8 @@ async function stepJobs() {
   const lamp = new THREE.PointLight('#ffd9a8', 70, 20, 2); lamp.position.set(-57, 14, -38); s.g.add(lamp);
   // B6 (3): the drone's light, which stays the same size on the page as the drone grows small, and becomes one more star
   const starG = new THREE.BufferGeometry(); starG.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3));
-  const starM = new THREE.PointsMaterial({ color: new THREE.Color('#fff4dc').multiplyScalar(1.6), size: 6, sizeAttenuation: false, fog: false, transparent: true, opacity: 0, depthWrite: false }), star = new THREE.Points(starG, starM); star.frustumCulled = false; s.g.add(star);
-  const haloM = new THREE.PointsMaterial({ color: '#ffe7b0', size: 18, sizeAttenuation: false, fog: false, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, map: (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.25)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })() }), halo = new THREE.Points(starG, haloM); halo.frustumCulled = false; s.g.add(halo);
+  const starM = new THREE.PointsMaterial({ color: new THREE.Color('#fff4dc').multiplyScalar(1.6), size: 12, sizeAttenuation: false, fog: false, transparent: true, opacity: 0, depthWrite: false }), star = new THREE.Points(starG, starM); star.frustumCulled = false; s.g.add(star);
+  const haloM = new THREE.PointsMaterial({ color: '#ffe7b0', size: 44, sizeAttenuation: false, fog: false, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, map: (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.25)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })() }), halo = new THREE.Points(starG, haloM); halo.frustumCulled = false; s.g.add(halo);
   const people = [...fam, gran].filter(Boolean); let lift = 0, liftTo = 0, flying = false, starOn = 0, droneHum = null;
   const prevTick = s.tick; s.tick = (t, dt) => { prevTick(t, dt); for (const p of fam) p.tick(t); d.tick(t);
     // B2.2: the drone lifts 0.3 units while the pointer rests on its ring

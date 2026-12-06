@@ -171,7 +171,7 @@ const VAN_WAY = [[30, -3], [28, 1.5], [-36, 1.5], [-36, -42], [-50, -42]];
 const SITE1 = SITES[0].at, GRAN = [-61, 9, -31];          // she stands beside the landing place of site 1 (see QUESTIONS.md)
 const DUR = { drone: 5, van: 8.5 };                          // the van's ride is 8.5 seconds so that no wait passes 12 (decision 3); its counter still runs to 14
 const HOLD = 1.0, BACK = 1.4;
-const HILL_T = { eye: [-78, 22, -50], at: [-53, 7, -37], fov: 42 }, HILL = { eye: toWorld(...HILL_T.eye), at: toWorld(...HILL_T.at), fov: HILL_T.fov };   // the arrival on the hill, seen from the north-west: the green, the grandmother, the drone, the van                              // the camera stays on an arrival for 1 second, and glides back to the wide view in 1.4
+const HILL_T = { eye: [-79.8, 22, -46.4], at: [-54.8, 7, -33.4], fov: 42 }, HILL = { eye: toWorld(...HILL_T.eye), at: toWorld(...HILL_T.at), fov: HILL_T.fov };   // the arrival on the hill, seen from the north-west: the green, the grandmother, the drone, the van                              // the camera stays on an arrival for 1 second, and glides back to the wide view in 1.4
 const rc = { van: null, drone: null, sent: { van: false, drone: false }, done: { van: false, drone: false }, kVan: 0, kDrone: 0, plates: {}, rings: {}, edge: {}, follow: null, queue: [], busy: false, blockT0: 0 };
 
 function buildRace() {
@@ -181,6 +181,9 @@ function buildRace() {
   blk(v, -0.5, 0, 4.0, 2.2, 0.45, 2.3, W); blk(v, 2.0, 0, 1.0, 2.1, 0.45, 1.6, W); blk(v, 2.48, 0, 0.06, 1.7, 1.25, 0.65, '#9fd0f2', { shadow: false });
   for (const x of [-1.6, 1.7]) for (const z of [-1.05, 1.05]) blk(v, x, z, 0.9, 0.3, 0, 0.9, dark);
   for (const sd of [-1, 1]) { blk(v, -0.5, sd * 1.11, 1.3, 0.04, 0.95, 1.2, '#c9a36b', { shadow: false, mat: M('#c9a36b', { raw: true }) }); blk(v, -0.5, sd * 1.13, 1.32, 0.04, 1.47, 0.16, '#9b7a4a', { shadow: false, mat: M('#9b7a4a', { raw: true }) }); }
+  // its back, which the camera sees while it rides behind: two doors with windows, tail lights and a bumper, so that it reads as a van and not a box
+  blk(v, -2.52, 0, 0.04, 0.06, 0.6, 2.05, dark, { shadow: false }); for (const sd of [-1, 1]) { blk(v, -2.52, sd * 0.52, 0.04, 0.72, 1.75, 0.7, '#9fd0f2', { shadow: false }); blk(v, -2.52, sd * 0.92, 0.04, 0.22, 0.85, 0.4, '#e0453a', { shadow: false }); blk(v, -2.52, sd * 0.2, 0.06, 0.08, 1.3, 0.22, dark, { shadow: false }); }
+  blk(v, -2.6, 0, 0.16, 2.25, 0.4, 0.26, dark, { shadow: false });
   v.rotation.y = -Math.PI / 2;     // facing south, out of the yard
   rc.rings.van = ring(sky, 30, 0.12, -3, 3.6, 4.3); rc.rings.van.visible = false;
   rc.vanPick = hitBox(s, sky, 30, 0, -3, 8, 5, 8, () => step === 'race' && rc.ready && !rc.sent.van, () => send('van'));

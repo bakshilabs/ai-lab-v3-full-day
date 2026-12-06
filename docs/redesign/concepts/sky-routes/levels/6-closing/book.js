@@ -100,7 +100,7 @@ export function bookLines(e) {
   return [
     `Drones land at ${list(e.pads.map(siteName))}.`,
     on.length ? `Drones do not fly over ${list(on)}.` : 'Drones may fly anywhere.',
-    `Drones keep a gap of ${e.rules.gap} drones' length.`,
+    (e.rules.gap === 1 ? 'Drones keep a gap of 1 drone\'s length.' : `Drones keep a gap of ${e.rules.gap} drones' length.`),
     e.rules.heights === 2 ? 'Drones going out fly low, and drones coming back fly high.' : 'Every drone flies at the same height.',
     e.path === 'none' ? 'For an emergency drone, nobody moves aside.' : `For an emergency drone, the others clear ${CLEAR[e.path]}.`,
     f.rush === 'none' ? 'When lots of parcels come at once: no rule yet.' : `When lots of parcels come at once, ${{ groups: 'drones go out in small groups', all: 'every drone goes out at once', one: 'drones go out one at a time' }[f.rush]}.`,

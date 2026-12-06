@@ -20,9 +20,9 @@ The child clicks the emergency drone on the hospital roof, and the camera rises 
 
 ## The four counts
 
-After the director's decisions, `node play.mjs` printed `moveOn` 1, `decisions` 5, `longestWait` 4.9 seconds and `firstAction` 1.5 seconds. The brief's limits are at most 6, at least 5, at most 12 and under 30, so all four are within them. The longest wait grew from 2.9 to 4.9 seconds because of the dive to the green and the rise back.
+In the last round `node play.mjs` printed `moveOn` 1, `decisions` 5, `longestWait` 4.0 seconds and `firstAction` 3.0 seconds. The brief's limits are at most 6, at least 5, at most 12 and under 30, so all four are within them. The script also prints every wait; after each flight the result appears about 1.2 to 1.8 seconds after the landing, and the longest wait is the camera's rise from the roof to the sky screen.
 
-`node play.mjs --again` printed 1, 6, 6.2 and 1.8, and its second check printed: "the sample path's kept run took 6 minutes with 7 made to wait; the narrow run without Taxi 7 took 10 minutes with 4 made to wait: DIFFERENT".
+`node play.mjs --again` printed 1, 6, 3.9 and 2.7, and its second check printed: "the sample path's kept run took 6 minutes with 7 made to wait; the narrow run without Taxi 7 took 10 minutes with 4 made to wait: DIFFERENT".
 
 ## What was checked
 
@@ -48,13 +48,13 @@ All of them are listed, with their reasons, in `QUESTIONS.md`. The largest are t
 4. At Old Town the camera dives in 1 second to the green, stays there for the landing, its dust ring and the man waiting at his gate, and rises back in 1 second for the result. The small picture is gone. Pictures: `pictures/feel/11c-dive-to-the-green.jpg` and `pictures/feel/12-landing-dust-ring.jpg`.
 5. The result rows arrive 0.7 seconds apart, each with a soft note. Picture: `pictures/feel/16-first-row-whole-next-arriving.jpg`.
 6. The model's timings were tuned, and `node check.mjs` prints "5 of the 5 rows of the table are inside their ranges, with the right number made to wait."
-7. The district's notes do not yet describe `traffic`, so the town from above has not changed and the level still passes `traffic: false`.
+7. The town's upgrade has landed: its notes now describe `traffic`, and the level now uses the district's default, so buses, cars and cyclists move on the streets. The town from above was checked again in every picture of `pictures/play/`; it is now a dusk town of dark roofs, lit streets and glowing craft (`pictures/play/02-sky-screen.jpg`).
 
 ## The look and feel upgrade (Part B)
 
-Part B of `../../LOOK-AND-FEEL-UPGRADE.md` was carried out in this folder only. The district was not changed. The district's notes do not yet describe a `traffic` option, so the level passes `traffic: false` and nothing changes until that option arrives.
+Part B of `../../LOOK-AND-FEEL-UPGRADE.md` was carried out in this folder only. The district was not changed. The level now uses the district's `traffic` default.
 
-What was added: the first picture fades in from sky blue; every press makes the thing swell and throws a ring of small sparks; buttons sink when pressed and pulse once when they first appear; the camera glides between the roof and the sky screen and leans a little on a close call; the yellow handles tilt and cast a shadow while dragged, the four places they can go glow, and a drop raises a ring of dust and unrolls the path from the hospital; a close call shows a white ring and slows the run for 0.8 seconds; the landing in the small picture raises a ring of dust; a result with two ticks sends a wave of orange light across the town; the result rows arrive one after another, their numbers roll up and their marks draw themselves; and the change from the sky screen to the result is now the camera's rise back from the green (a cross-fade is still used for "Try a different path" and when an earlier try is shown again).
+What was added: the first picture fades in from sky blue; every press makes the thing swell and throws a ring of small sparks; buttons sink when pressed and pulse once when they first appear; the camera glides between the roof and the sky screen and leans a little on a close call; the yellow handles tilt and cast a shadow while dragged, the four places they can go glow, and a drop raises a ring of dust and unrolls the path from the hospital; a close call shows a white ring and slows the run for 0.8 seconds; the landing on the green, seen after the camera dives down to it, raises two rings of dust; a result with two ticks sends a wave of orange light across the town; the result rows arrive one after another, their numbers roll up and their marks draw themselves; and the change from the sky screen to the result is now the camera's rise back from the green (a cross-fade is still used for "Try a different path" and when an earlier try is shown again).
 
 ### The checklist, with one picture for each line
 
@@ -101,13 +101,26 @@ What was repaired for round 3: the level now uses the town's traffic (the distri
 
 What was repaired for round 4: the blue light under the emergency drone is hidden while the camera is down on the green, and a warm porch lamp lights the green only while the camera is there.
 
+## The proud test, round 4
+
+1. Is the level long enough? Yes, as before.
+2. Does it need more activities or scenes? No, as before.
+3. Am I proud of my work? Not yet. The landing is now the warm scene it should be: the man on the green waves both arms in the lamplight, and the emergency drone with its red crosses comes down beside the bus stop (`pictures/feel/11c-dive-to-the-green.jpg`). The waits stay short (3.9 seconds in the sample play, 4.5 in the second). But two things still stood in the way. The dust ring of the landing had already faded by the time the picture was taken, because the effects run on their own clock and the test browser is slow, so the picture could not prove the ring. And the second play showed a real fault on the result panel: with four tries, the list of tries was scrolled by the old row height, so the top of the shown try was cut and half of the next try showed below it (`pictures/play-again/16-again-wide-shown-again.jpg` of round 4).
+4. Am I impressed by the experience a child will have? Not yet, while a list on the result can show half a button.
+
+What was repaired for round 5: the play script can now stop the effects' clock half a second after touchdown for its picture, in the same way as it already stops the run's clock, and the level never sets it in play; the picture now shows two dust rings round the drone, about 380 pixels across (`pictures/feel/12-landing-dust-ring.jpg`). The list of tries now measures the height of one of its rows instead of assuming the height used before the result panel was made compact, and each row has 4 pixels more room so that a button's shadow is not cut.
+
+## The proud test, round 5 (the last round)
+
+1. Is the level long enough? Yes. A child flies two or three runs of 25 to 40 seconds each, every one ending in its own landing on the green and its own result, and may try further paths (`pictures/play-again/sheet.jpg` shows four runs).
+2. Does it need more activities or scenes? No. The roof at sunset, the sky screen with its handles, the flight with its clicks, the dive to Old Town and the result are five scenes, and each is used every run.
+3. Am I proud of my work? Yes, and these are the pictures I am proud of: the sunset on the hospital roof with the drone on its yellow ring (`pictures/feel/01-first-picture-fading-in.jpg`); the lit dusk town from above with its glowing craft and the path being dragged out (`pictures/feel/06-drag-held-places-glowing.jpg`); the craft curling off the path in bright arcs ahead of the emergency drone (`pictures/feel/09b-zip-craft-curl-off-the-path.jpg`); the landing in warm light, with the man waving both arms and two rings of dust round the drone (`pictures/feel/12-landing-dust-ring.jpg`); and the compact result, where the two rows, the list of tries and the two buttons now sit whole at every size (`pictures/play-again/16-again-wide-shown-again.jpg`, `pictures/check/fit-1024x768-result.jpg`). Every count is inside its limit and no wait is longer than 4 seconds.
+4. Am I impressed by the experience a child will have? Not fully, and this is the honest answer after five rounds. The roof, the drag of the path, the curl and the landing are moments a child will enjoy. But from straight above the dusk town is very busy, with 24 craft and all their lights, trails and rings, the street lamps and the no-fly boxes showing at once, so the eye takes a moment to find the craft that matter (`pictures/play/04-no-path-15-seconds.jpg`). And the run with "The whole sky" turns the whole town pale blue, which is the least beautiful picture of the level (`pictures/play/10-whole-sky-result.jpg`). Changing either needs a decision of direction (fewer craft or quieter lights from above, or another way to draw "The whole sky"), so both are written in `QUESTIONS.md` and were not done.
+
 ## What is still weak
 
-- The town seen from straight above is small in the middle of the picture, and on the result screen it shrinks further, so the craft are tiny and the path's edges are the clearest thing. A child will see the idea, but not the detail of which craft moved aside.
-- Since the shared town's upgrade (Part A, built at the same time by another builder) the land round the town looks olive green from above, the town sits in it as a paler square, and large bright green slabs show at the left and right edges of the result pictures. These come from the district, not from this level, but they make the sky screen look flat and the result screens look unfinished. The district should be checked again from straight above once Part A is finished.
-- The emergency drone is easy to find only because of its red and white ring; the drone itself is no bigger than a taxi from above.
-- The craft leave the path with their trails, but the trails do not visibly curl, so the "zip opening ahead of the emergency drone" of Part B reads only weakly.
-- The landing is too small in the small picture for its dust ring to be seen.
-- The second row's mark in picture 16 is arriving, but its words were already whole; the rows arrive quickly at full speed and the difference may be hard to notice.
-- "No path" and "Wide path" without Taxi 7 are outside the brief's ranges, as written in `QUESTIONS.md`.
-- The sounds have not been heard by anyone.
+- From straight above the dusk town is busy: 24 craft with lights, trails and rings, the lamplight of the streets, the painted no-fly boxes and the rings of the sky screen all show at once. The emergency drone, the path and the yellow handles stand out, but a child may need a moment to find Taxi 7 before its yellow ring appears.
+- When "The whole sky" is chosen, the pale path covers the whole town, so that run is the least beautiful of the three from above (`pictures/play/10-whole-sky-result.jpg`). This is what the path means, so it was not changed.
+- The craft that make way curl off the path clearly, but only for a moment; at full speed on a real computer the curl lasts about a second.
+- "No path" and "Wide path" without Taxi 7 were outside the brief's ranges before the tuning; they are now inside, but the tuned numbers in `QUESTIONS.md` need the director's agreement.
+- The sounds have not been heard by anyone, the level has not been played with a real mouse by a person, it has not been seen on a computer with a graphics card, and it has not been tried inside the joined game.

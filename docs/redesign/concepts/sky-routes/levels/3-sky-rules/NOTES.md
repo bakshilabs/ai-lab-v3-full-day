@@ -22,15 +22,48 @@ Each command is run from this folder, one at a time, because they all use port 8
 - `node play.mjs --size 1024x768 --at "name::at=result&paint=4.7&gap=1&heights=1::4000"` takes single pictures with a check of the fit (`pictures/check/`).
 - `node sheet.mjs pictures/play 4` makes `pictures/play/sheet.jpg`, and the same for the other folders.
 
-COUNTS-AND-RESULTS
+## The four counts and the results
+
+The sample path (`node play.mjs`) prints `moveOn` 1, `decisions` 16, `longestWait` 10 seconds and `firstAction` about 3 seconds, so all four are within the brief's limits (6 or fewer, 5 or more, 12 or less, and under 30). `moveOn` is 1 rather than the brief's 2 because the script stops on the last screen without pressing its last button. `--again` prints the same counts. `--vary` prints `longestWait` 12 seconds: that is its test with everyone at one height and a gap of 5, which the model gives as 11.9 seconds.
+
+The three tests of the sample path give these marks: the first test gives a cross, a cross and a tick (the lake and the aeroplanes flown over, 4 close calls, all on time); the second gives a tick, a tick and a cross (4 of 8 on time, with a gap of 20); and the third gives three ticks. The record saved at the end is `{"colour":"orange","pads":[1,3,6],"rules":{"painted":[[10,3],[11,3],[4,7],[10,7],[11,7]],"zones":{"school":true,"lake":true,"planes":true},"extra":0,"gap":5,"heights":2}}`.
+
+The second check (`--vary`) starts from the kept rules and changes one rule at a time with the mouse: it rubs out two squares of the aeroplanes' way in, sets the gap back to 1, puts everyone at one height, and paints a wall of no-fly squares across the middle of the town. All 4 of the 4 changed sets of rules gave a different result from the sample rules: a cross for the aeroplanes, 2 close calls, 5 of 8 on time with two head-on meetings, and longer ways round with different wave lengths.
+
+`node check-model.mjs` says yes to every line of "What to expect". The flying speed is now 29 units a second instead of 28, because the second check found a wave of 12.04 seconds at 28 (see `QUESTIONS.md`, item 11b, which also explains why waves with a gap of 20 can still be longer than 12 seconds).
 
 ## The brief's checklist
 
-CHECKLIST
+- **The level opens ready to paint.** Yes: `play/01-opening.jpg`; the first press is possible at once.
+- **Painting by click and drag works, and closed squares say why.** Yes: `play/03-school-painted.jpg` is a click, the second rules in `play/09-second-rules.jpg` were painted with a drag, and `play-again/` holds a press on a square that cannot be painted, with its sign.
+- **The areas can be found at a glance, and no sign covers an area square or a face.** Yes, with one exception that needs the director: the heron picture sign stands under the step title in the painting view (`QUESTIONS.md`, item 2a). Every other sign was measured clear of every other sign at all three sizes.
+- **The numbers come out as written.** Yes: `node check-model.mjs` says yes to every line.
+- **Changing any rule changes the result.** Yes: 4 of 4 in `--vary` (`pictures/vary/`).
+- **Every event leaves a pin that can be clicked.** Yes: close calls, waits, head-on meetings and flights over an area each leave a pin; `play/08-pin-open.jpg` shows one opened.
+- **No wave is longer than 12 seconds.** Yes on the sample path and the second check. No for some rules with a gap of 20, which needs the director (`QUESTIONS.md`, item 11b).
+- **Trying again works without limit, and repeats are twice as fast.** Yes: three tests in a row, with earlier tests shown again in `play-again/`; a repeat run is played at double speed.
+- **The counts are within their limits.** Yes, as above.
+- **Everything fits at the three sizes with no text under 14 pixels.** Yes: `pictures/check/` holds the build, result and end steps at 1280 by 720, 1024 by 768 and 1280 by 680, and the fit check printed "nothing cut or small" for each.
+- **The words are exact.** Yes, as far as I could check by reading them against the brief.
+- **`play.mjs` and `play.mjs --again` run with no page error.** Yes, and so do `--vary` and `--feel`.
 
 ## Part B's checklist
 
-PARTB
+Each line has a picture in `pictures/feel/` (sheet: `pictures/feel/sheet.jpg`). The pictures are taken at three tenths of normal speed, and the short effects are frozen for a moment while each picture is taken; the freeze exists only for the play script.
+
+- [x] **A camera move caught half-way, and no change of step is a cut.** `06-camera-move-into-the-test.jpg`, `13-camera-move-back-to-the-cards.jpg` and `15-camera-move-into-the-test.jpg` show the glide between the painting view and the close view.
+- [x] **A press on a thing in the town shows the swell and the ring of sparks.** `03-press-sparks-and-glass-rising.jpg`.
+- [ ] **A drag with tilt, shadow and glowing places, a drop with a dust ring, and a wrong drop springing back.** This level has nothing that is dragged and dropped into the town; the only drag is the gap slider's knob in the band. The glowing places of a drag are the yellow outline of the square under the pointer.
+- [x] **A close call with the white ring and the camera's lean.** `07-moment-close.jpg`.
+- [x] **A good result with the wave of light across the town.** `17-light-wave-from-the-sky-tower.jpg`.
+- [x] **Result rows with the first row whole and the next arriving.** `11-result-rows-arriving.jpg`, then `12-result-rows-all-in.jpg`.
+- [ ] **A landing with its dust ring and the pad's lights running.** The dust ring is in `09-moment-landing.jpg` and `16-moment-landing.jpg`. The pad's lights do not run, because the shared town gives pads no lights to drive, and I may not change it.
+- [x] **The first picture fades in from sky blue, and no picture is white or blank.** `01-fade-in-held-at-sky-blue.jpg` and `02-fade-in-half-way.jpg`; the page behind everything is sky blue.
+- [x] **Each moment of wonder is caught in one picture.** The glass of the heights shimmering: `05-heights-shimmer.jpg`. Each flight's ribbon of light: `08-moment-dance.jpg` and `16-moment-landing.jpg`. The head-on half-turn, like a dance step: `08-moment-dance.jpg`. The eight ribbons hanging over the town at the end: `18-end-ribbons-hanging.jpg`. The painted glass rising with a line of light: `03-press-sparks-and-glass-rising.jpg` and `04-glass-risen.jpg`. A place disturbed, with the red tint round the edge: `10-moment-area.jpg`.
+- [x] **The four counts are the same as before, within the limits.** Yes; see above.
+- [x] **The notes say which sounds were heard by a person.** None were; see "Sounds".
+
+Not built, because the shared town gives no way to drive them: the pad's rim lights, rotors slowing on landing, flags lifting in the wave of light, the ambient sound, and the school bell on the hour.
 
 ## Sounds
 
@@ -38,11 +71,23 @@ No sound in this level was heard by a person. The sounds are the kit's and the d
 
 ## What is still weak
 
-WEAK
+- The heron picture sign is under the step title in the painting view (`QUESTIONS.md`, item 2a).
+- With a gap of 20 and one height, the first wave takes 13.5 to 14 seconds (`QUESTIONS.md`, item 11b).
+- The craft are drawn at the brief's size of 2.5. In the close view they are clear but small, and I did not make them larger because the gap of "1 drone long" is tied to their length (`QUESTIONS.md`, item 11a).
+- At the result of the first test, several pins gather round the school and the lake. Each is a real event and each can be clicked, but together they look busy.
+- In the second test, the "Waiting" signs of flights held on the same roof stand in a column, one above the other.
+- The red glass of the school is tall and stands in the middle of the picture in the close view, so it hides part of the town behind it. That is the brief's height for the glass.
+- The light wave of a good result is a warm orange in the fleet's colour, close to the yellow kept for things to click.
+- No sound has been heard by a person.
 
 ## What I did not check
 
-NOTCHECKED
+- I did not hear any sound.
+- I did not play the level in the joined game, only on its own page.
+- I did not test a touch screen; the level is played with a mouse.
+- I checked that the words match the brief by reading them, not with a script.
+- I checked the second check with four changed sets of rules and the model with thirty, not every possible set of squares.
+- I did not check the frame rate on a classroom computer; the pictures are made with software drawing, which is much slower.
 
 ## The proud test, round 1
 

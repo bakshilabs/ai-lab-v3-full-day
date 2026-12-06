@@ -51,3 +51,14 @@ Each of these is written out, with the reason, in `QUESTIONS.md`.
 ## Sound
 
 No sound was heard by a person. Everything about sound is from the code only: the kit's note on each press, the drone's hum, a soft knock on each landing, the birds' wings and the kit's chime and jingle. The level calls `ambience` only if `sky-sound.js` has it.
+
+## The proud test, round 1
+
+I judged this round from the contact sheets of the runs after the director's decisions (the sample path, the van first, the repeat, the two other sizes and the look and feel), looking at them as a child of 8 to 12 would.
+
+1. **Is the level long enough?** Yes, for what it is. It is the opening of Sky Routes, and the brief gives it three short parts: the journey, the colour of the fleet and the race. All three play in full, with no wait over 12 seconds at normal speed (`pictures/play/sheet.jpg`).
+2. **Does it need more activities or scenes?** No. Within its brief it does not need more: the journey, the roof and the race each have their own place and camera. Anything more would change the steps, which is not mine to decide.
+3. **Am I proud of my work?** Not yet. Three things stood in the way. The cloud on the way to the roof was a white frame, not a cloud; the grandmother's sign covered the landed drone in the last view of the hill; and from behind, the van read as a plain white box. One more thing stands in the way that I cannot repair: the brief's road for the van ends inside one of the Hill Homes, so the van stands half inside a house at the end (`QUESTIONS.md`, section 9).
+4. **Am I impressed by the experience a child will have?** Mostly. The ride behind the drone over the town and its landing beside the grandmother are the best moments (`pictures/feel/09-following-the-drone-over-the-town.jpg`, `pictures/feel/11-landing-dust-pennant-wave.jpg`), and the ribbon shows the fleet's colour (`pictures/play/07-chose-teal.jpg`, `pictures/play/08-chose-orange.jpg`). But the three faults above spoil three moments.
+
+What I repaired for round 2: the cloud is now puffs round the camera's path with the town showing through the middle; in the last view the grandmother's sign moves to her other side and the camera is moved a little so that the sign fits at 1024 by 768 too; the van has two back doors with windows, tail lights and a bumper.
