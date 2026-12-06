@@ -211,6 +211,9 @@ function zonesCard() {
   const card = document.createElement('div'); card.className = 'rule'; card.innerHTML = `<h3>No-fly zones</h3><div class="zrow"><div class="count">${SVG.glass}<span></span></div></div>`; countEl = card.querySelector('.count span'); shownCount = S.painted.size; countEl.textContent = `No-fly squares: ${shownCount}`;
   card.querySelector('.zrow').append(btn('Rub out all', '', () => { if (!S.painted.size) return; for (const k of [...S.painted.keys()]) paintCell(...k.split(',').map(Number), false); C.decisions++; chimeDown(); refreshCount(); })); return card; }
 let taxiBusy = 0;
+// while the child paints, the band under the town keeps its height, so that the town never jumps under the pointer when Florence's words change (played review, 6 Dec 2026)
+{ const sy = $('say'); new MutationObserver(() => { if (S.step !== 'build') { sy.style.minHeight = ''; return; } sy.style.minHeight = ''; const h = sy.offsetHeight; sy.style.minHeight = Math.max(h, sy.dataset.keep && sy.dataset.step === 'build' ? +sy.dataset.keep : 0) + 'px'; sy.dataset.keep = parseFloat(sy.style.minHeight); sy.dataset.step = 'build'; })
+  .observe(sy, { childList: true }); new MutationObserver(() => { if (document.body.className !== 'build') { sy.style.minHeight = ''; sy.dataset.keep = 0; sy.dataset.step = ''; } }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); }
 function stepBuild(first = false) {
   fadePlates(); endCut(); areaSigns(true); S.step = 'build'; document.body.className = 'build'; ending = false; nearTowards(0); demoVisible(true); showGap(S.gap); showSheets(S.heights); clearSigns(); clearFlights(); clearPins();
   const rules = document.createElement('div'); rules.className = 'rules'; const desk = document.createElement('div'); desk.className = 'desk'; desk.append(zonesCard(), gapCard(), heightsCard());   // the three rules on one control desk (director, round 3)
@@ -275,29 +278,32 @@ function addPin(pin) {
   p.el.addEventListener('click', (e) => { e.stopPropagation(); const was = pinSay && pinSay.of === p && pinSay.sticky; if (was) { closePinSay(); return; } beep(660, 0.06); open(true); });
   return p; }
 // the pins never overlap: each frame they are pushed apart on the screen until their middles are at least 50 pixels apart, and clear of the speech, place and closed signs
-function spreadPins(avoid = []) { if (!pins.length) return; const r = canvas.getBoundingClientRect(), MIN = 50, pt = pins.map((p) => project(p.pos.x, p.pos.y, p.pos.z, r)), off = pins.map(() => [0, 0]);
-  const boxes = avoid.map((q) => [q[0] - 26, q[1] - 26, q[2] + 26, q[3] + 26]);
-  for (let it = 0; it < 16; it++) { for (let a = 0; a < pins.length; a++) for (let b = a + 1; b < pins.length; b++) { const dx = pt[a][0] + off[a][0] - pt[b][0] - off[b][0], dy = pt[a][1] + off[a][1] - pt[b][1] - off[b][1], d = Math.hypot(dx, dy);
-      if (d >= MIN) continue; const ux = d > 0.5 ? dx / d : (a % 2 ? 1 : -1), uy = d > 0.5 ? dy / d : 0, m = (MIN - d) / 2 + 0.5; off[a][0] += ux * m; off[a][1] += uy * m; off[b][0] -= ux * m; off[b][1] -= uy * m; }
-    for (let a = 0; a < pins.length; a++) for (const [l, t, rr, bb] of boxes) { const x = pt[a][0] + off[a][0], y = pt[a][1] + off[a][1]; if (x <= l || x >= rr || y <= t || y >= bb) continue;
-      const mv = [[l - x, 0], [rr - x, 0], [0, t - y], [0, bb - y]].sort((u, v) => Math.hypot(...u) - Math.hypot(...v))[0]; off[a][0] += mv[0]; off[a][1] += mv[1]; } }
-  pins.forEach((p, n) => { const tr = `${Math.round(off[n][0])}px ${Math.round(off[n][1])}px`; p.el.style.translate = tr; if (pinSay && pinSay.of === p) pinSay.el.style.translate = tr; }); }
+function spreadPins(avoid = []) { if (!pins.length) return; const placed = [...avoid];
+  // each pin in turn is measured as a whole box and moved the shortest way clear of every sign, note, number and pin already placed (played review, 6 Dec 2026)
+  for (const p of pins) { p.el.style.translate = ''; if (p.el.style.display === 'none') continue; const b = p.el.getBoundingClientRect(); if (!b.width) continue;
+    const [dx, dy] = pushOut([b.left, b.top, b.right, b.bottom], placed, 10); p.el.style.translate = `${Math.round(dx)}px ${Math.round(dy)}px`; placed.push([b.left + dx, b.top + dy, b.right + dx, b.bottom + dy]); }
+  if (pinSay && pinSay.el.style.display !== 'none') { const el = pinSay.el; el.style.translate = pinSay.of.el.style.translate; const b = el.getBoundingClientRect();
+    if (b.width) { const [dx, dy] = pushOut([b.left, b.top, b.right, b.bottom], placed, 4), t = (pinSay.of.el.style.translate || '0px 0px').split(' ').map(parseFloat);
+      el.style.translate = `${Math.round((t[0] || 0) + dx)}px ${Math.round((t[1] || 0) + dy)}px`; } } }
 
 // the number sign of a flight never sits on a place sign (coordinator, 6 Dec 2026): it is moved to the nearest clear edge of that sign
 function clearNums(avoid) { if (!flights.length) return avoid; const placed = [...avoid];
   for (const q of flights) { const el = q.num && q.num.el; if (!el) continue; el.style.translate = ''; if (q.num.hide || el.style.display === 'none') continue; const b = el.getBoundingClientRect(); if (!b.width) continue;
-    const [dx, dy] = pushOut([b.left, b.top, b.right, b.bottom], placed, 4); if (dx || dy) el.style.translate = `${Math.round(dx)}px ${Math.round(dy)}px`; placed.push([b.left + dx, b.top + dy, b.right + dx, b.bottom + dy]); }
+    const [dx, dy] = pushOut([b.left, b.top, b.right, b.bottom], placed, 10); if (dx || dy) el.style.translate = `${Math.round(dx)}px ${Math.round(dy)}px`; placed.push([b.left + dx - 8, b.top + dy - 8, b.right + dx + 8, b.bottom + dy + 8]); }   // a number moves with its drone, so it is given room for the next frame
   return placed; }
 // ---- no card, note or label ever lies on another (played review, 6 Dec 2026) ------------------------------------------------------------------
 // Each frame the picture signs and the title band are fixed; then the place names, the "Always closed" signs, the gap's words, the notes and the
 // "must be able to land" sign are each moved the shortest way clear of everything placed before them; then the flights' numbers; then the pins.
-function pushOut(rect, boxes, pad) { let dx = 0, dy = 0;
-  for (let it = 0; it < 10; it++) { let moved = false;
-    for (const q of boxes) { const l = q[0] - pad, t = q[1] - pad, rr = q[2] + pad, bb = q[3] + pad, x0 = rect[0] + dx, y0 = rect[1] + dy, x1 = rect[2] + dx, y1 = rect[3] + dy;
-      if (x1 <= l || x0 >= rr || y1 <= t || y0 >= bb) continue;
-      const mv = [[l - x1, 0], [rr - x0, 0], [0, t - y1], [0, bb - y0]].sort((u, v) => Math.hypot(...u) - Math.hypot(...v))[0]; dx += mv[0]; dy += mv[1]; moved = true; }
-    if (!moved) break; }
-  return [dx, dy]; }
+function pushOut(rect, boxes, pad) {   // the smallest move (made of whole edges of the other boxes) that leaves this box clear of all of them and inside the picture
+  const P = boxes.map((q) => [q[0] - pad, q[1] - pad, q[2] + pad, q[3] + pad]), [x0, y0, x1, y1] = rect, cr = canvas.getBoundingClientRect();
+  const free = (dx, dy) => { if (x0 + dx < cr.left + 2 || x1 + dx > cr.right - 2 || y0 + dy < cr.top + 2 || y1 + dy > cr.bottom - 2) return false;
+    for (const q of P) if (!(x1 + dx <= q[0] || x0 + dx >= q[2] || y1 + dy <= q[1] || y0 + dy >= q[3])) return false; return true; };
+  if (free(0, 0)) return [0, 0];
+  const xs = [0], ys = [0]; for (const q of P) { xs.push(q[0] - x1, q[2] - x0); ys.push(q[1] - y1, q[3] - y0); }
+  xs.push(cr.left + 2 - x0, cr.right - 2 - x1); ys.push(cr.top + 2 - y0, cr.bottom - 2 - y1);
+  const c = []; for (const dx of xs) for (const dy of ys) c.push([dx, dy, dx * dx + dy * dy]); c.sort((u, v) => u[2] - v[2]);
+  for (const [dx, dy] of c) if (free(dx, dy)) return [dx, dy];
+  return [0, 0]; }
 const shownPlate = (el) => el.style.display !== 'none' && getComputedStyle(el).display !== 'none' && +getComputedStyle(el).opacity > 0.05;
 function spriteBox(sp) { if (!sp.visible) return null; const r = canvas.getBoundingClientRect(), p = sp.position, h = sp.scale.y / 2, t = project(p.x, p.y + h, p.z, r), b = project(p.x, p.y - h, p.z, r), c = project(p.x, p.y, p.z, r), w = Math.abs(b[1] - t[1]);
   return [c[0] - w / 2, Math.min(t[1], b[1]), c[0] + w / 2, Math.max(t[1], b[1])]; }
@@ -522,14 +528,14 @@ let lastNow = performance.now();
 s.tick = (t) => { const now = performance.now(), dt = Math.min(0.5, (now - lastNow) / 1000); lastNow = now; town.tick(t); demo.a.tick(t); demo.b.tick(t); if (oneTaxi) oneTaxi.tick(t); for (const q of flights) q.c.tick(t); for (const q of endFleet) q.c.tick(t);
   if (!drag && !document.querySelector('.slider.drag')) CAM.driftT += dt * SPEED;
   if (!ending) { tickNear(now); const k = Math.min(1, (now - CAM.t0) / 1000 * SPEED / 2.5); swing = CAM.from + (CAM.to - CAM.from) * ease(k); placeCamera(now); placeCut(); }
-  spreadPins(clearNums(untangle()));
+  queueMicrotask(() => spreadPins(clearNums(untangle())));   // after the stage has placed every sign for this frame, before it is painted
   tickFx(now);
   tickTest(now); tickEnd(now); };
 // the place of a cell on the screen, for the play script; and the numbers of the result on show
 const cellSpot = (i, j) => { const [x, z] = cellMiddle(i, j); return project(x, groundAt(x, z), z, canvas.getBoundingClientRect()); };
 Object.defineProperty(window.sky, 'heldAt', { get: () => T.heldAt }); Object.defineProperty(window.sky, 'moments', { get: () => moments.slice() }); Object.defineProperty(window.sky, 'frozen', { get: () => fxFrozen !== null }); Object.defineProperty(window.sky, 'frozenFor', { get: () => freezeName }); Object.defineProperty(window.sky, 'lastDust', { get: () => lastDust && project(...lastDust, canvas.getBoundingClientRect()).map(Math.round).concat(lastDust.map(Math.round)) }); Object.defineProperty(window.sky, 'effects', { get: () => fx.length });
 window.sky.freezeOn = (name, ms = 0) => { freezeOn.set(name, ms); }; window.sky.unfreeze = () => { if (fxFrozen === null) return; const d = performance.now() - fxFrozen; for (const e of fx) e.t0 += d; fxFrozen = null; for (const a of document.getAnimations()) a.play(); };   // a getter: Object.assign would copy only its first value
-Object.assign(window.sky, { root: s.g, THREE, cellSpot, proj: (x, y, z) => project(x, y, z, canvas.getBoundingClientRect()), groundAt, hold: (k) => { T.holdK = k; T.heldAt = null; },
+Object.assign(window.sky, { root: s.g, THREE, cellSpot, proj: (x, y, z) => project(x, y, z, canvas.getBoundingClientRect()), groundAt, painted: () => [...S.painted.keys()], pick: (x, y) => cellAt({ clientX: x, clientY: y }), hold: (k) => { T.holdK = k; T.heldAt = null; },
   test: () => { const t = S.tests[S.shown]; if (!t) return null; const r = t.R; return { rules: rulesRecord(t.rules), flown: r.flown, closeCalls: r.closeCalls.length, onTime: r.onTime, noWay: r.noWay, late: r.late, headOn: r.meetings.filter((m) => m.headOn).length, longestWave: +r.longestWave.toFixed(2), waves: r.waves.map((w) => +w.length.toFixed(2)), pins: r.pins.length, marks: rowsOf(r).map((q) => q.mark), florence: floSays(r, rowsOf(r)) }; },
   pins: () => pins.map((p) => ({ kind: p.kind, text: p.text })), tests: () => S.tests.length });
 

@@ -97,9 +97,11 @@ else if (repairsRun) {
   const readProbe = (p) => p.evaluate(() => window.__probe);
   // a small red ring drawn where the pointer is, only in these proof pictures
   const ring = (p, x, y) => p.evaluate(([a, b]) => { let r = document.getElementById('proofPointer'); if (!r) { r = document.createElement('div'); r.id = 'proofPointer'; r.style.cssText = 'position:fixed;z-index:99;width:26px;height:26px;margin:-13px 0 0 -13px;border:4px solid #e0245e;border-radius:50%;pointer-events:none'; document.body.appendChild(r); } r.style.left = `${a}px`; r.style.top = `${b}px`; }, [x, y]);
-  const shot = async (p, name) => { fs.mkdirSync(path.join(here, 'pictures/repairs'), { recursive: true }); const file = path.join(here, 'pictures/repairs', `${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 84, timeout: 240000 });
+  // the level's clock is held while the picture is taken, so that the picture and the line printed for it show the same moment
+  const shot = async (p, name) => { fs.mkdirSync(path.join(here, 'pictures/repairs'), { recursive: true }); const file = path.join(here, 'pictures/repairs', `${name}.jpg`); await p.evaluate(() => window.sky.pause(true)); await p.waitForTimeout(250);
+    await p.screenshot({ path: file, type: 'jpeg', quality: 84, timeout: 240000 });
     const st = await p.evaluate(() => ({ ...window.sky.state(), say: document.getElementById('say').textContent, title: document.getElementById('step').textContent, tray: [...document.querySelectorAll('.tray button')].map((b) => b.textContent) }));
-    console.log(`pictures/repairs/${name}.jpg`, fs.statSync(file).size, 'bytes', st.step, st.phase, `t=${st.t.toFixed(1)}`, `| title "${st.title}" | Florence "${st.say}" | buttons ${JSON.stringify(st.tray)}`); return st; };
+    console.log(`pictures/repairs/${name}.jpg`, fs.statSync(file).size, 'bytes', st.step, st.phase, `t=${st.t.toFixed(1)}`, `| title "${st.title}" | Florence "${st.say}" | buttons ${JSON.stringify(st.tray)}`); await p.evaluate(() => window.sky.pause(false)); return st; };
   const centre = async (p, words) => { for (let i = 0; i < 200; i++) { const b = await p.$(`button:text-is("${words}"):visible`), bb = b && await b.boundingBox(); if (bb) return [bb.x + bb.width / 2, bb.y + bb.height / 2]; await p.waitForTimeout(100); } throw new Error(`no button ${words}`); };
   const clickReal = async (p, words) => { const [x, y] = await centre(p, words); await p.mouse.move(x, y, { steps: 4 }); await p.mouse.down(); await p.waitForTimeout(90); await p.mouse.up(); return [x, y]; };
   // steers with the real pointer towards w until done(state) is true
@@ -112,13 +114,13 @@ else if (repairsRun) {
 
   // 1. the first flight, every press with the real mouse
   const p = await open(`speed=${speed}`); await probe(p); await p.waitForTimeout(4000);
-  await clickReal(p, 'Take off'); await p.waitForFunction(() => window.sky.state().phase === 'rise'); await waitSim(p, (await simT(p)) + 0.5); await shot(p, 'r01-a-take-off-florence-speaks-at-once');
+  await p.evaluate(() => window.sky.pauseAfter('takeoff', 0.5)); await clickReal(p, 'Take off'); await p.waitForFunction(() => window.sky.paused(), null, { polling: 40 }); await shot(p, 'r01-a-take-off-florence-speaks-at-once');
   await p.waitForFunction(() => window.sky.state().phase === 'fly');
   let st = await steer(p, [20, 20, -9], (s2) => s2.x < 22); st = await steer(p, [16, 30, -30], (s2) => s2.z < -26); st = await steer(p, [-9, 32, -32], (s2) => s2.x < -5);
   st = await steer(p, [-54, 20, -31], (s2) => toGoal(s2).d < 24); await p.waitForFunction(() => /Nearly there/.test(document.getElementById('say').textContent), null, { timeout: 20000 }); await shot(p, 'r02-d-nearly-there-while-flying-towards-the-ring');
   // turn hard away: pointer at the far left of the picture, in the middle
   const r = st.rect; await p.mouse.move(Math.round(r.left + 4), Math.round(r.top + r.height / 2), { steps: 3 });
-  await p.waitForFunction(() => !/Nearly there/.test(document.getElementById('say').textContent) || window.sky.state().phase !== 'fly', null, { timeout: 20000 }); st = await shot(p, 'r03-d-turned-away-florence-back-to-the-flight-words'); console.log('   heading towards the ring when the words changed:', toGoal(st).dot.toFixed(2), 'distance', toGoal(st).d.toFixed(1));
+  await p.waitForFunction(() => !/Nearly there/.test(document.getElementById('say').textContent) || window.sky.state().phase !== 'fly', null, { timeout: 20000 }); st = await shot(p, 'r03-d-turned-away-florence-back-to-the-flight-words'); console.log('   heading towards the ring at this picture:', toGoal(st).dot.toFixed(2), 'distance', toGoal(st).d.toFixed(1));
   // keep turning until the arrow to the ring stands at the right-hand edge, by the height gauge
   for (let i = 0; i < 150; i++) { const a = await p.evaluate(() => { const tb = document.getElementById('toBeam'); return getComputedStyle(tb).display !== 'none' ? tb.getBoundingClientRect() : null; }); if (a && a.left > W - 260 && a.top < 380) break; await p.waitForTimeout(100); }
   await shot(p, 'r04-b-arrow-at-the-right-edge-clear-of-the-gauge');

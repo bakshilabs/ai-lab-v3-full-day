@@ -427,7 +427,13 @@ async function approach() {
 }
 // The landing view looks at a point half-way between the pad and the hovering drone, from further and higher, so that the drone stands in the
 // lower half of the picture, clear of the step title, and the beam is faint while the child comes down (REVIEW-played.md fault 10).
-const landView = () => { const [tx, ty, tz] = F.target; return { eye: [tx, ty + 6.5, tz + 21], at: [tx, ty + 3.6, tz], fov: 48 }; };
+// The eye looks from the south when it can; where the hill or a building stands in the way it turns to the first clear side (the Hill Top green
+// stands on a hill, whose side filled the lower half of the picture).
+const landView = () => { const [tx, ty, tz] = F.target, D = 18, ey = ty + 7.5, at = [tx, ty + 4.2, tz];
+  for (const deg of [0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180]) { const a = deg * Math.PI / 180, e = [tx + Math.sin(a) * D, ey, tz + Math.cos(a) * D];
+    let ok = !inTowerM(e[0], e[1], e[2], 2); for (let i = 0; i <= 20 && ok; i++) { const t = i / 20, x = e[0] + (tx - e[0]) * t, y = e[1] + (ty + 0.5 - e[1]) * t, z = e[2] + (tz - e[2]) * t; if (groundAt(x, z) > y - (i === 0 ? 2.5 : 0.4)) ok = false; }
+    if (ok) return { eye: e, at, fov: 48 }; }
+  return { eye: [tx, ty + 9, tz + 16], at, fov: 48 }; };
 function holdToLand() {
   const b = btn(W.comeDown, 'sun big hold', null); b.onclick = null;
   const on = (e) => { e.preventDefault(); F.down = true; if (e.pointerId !== undefined) try { b.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } };

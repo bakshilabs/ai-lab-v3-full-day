@@ -296,6 +296,10 @@ function findHiddenRings() { hiddenRings = new Set(); s.g.updateMatrixWorld(true
   const rc = new THREE.Raycaster(), E = cam.position.clone();
   for (const st of sites) { if (!st) continue; let blocked = 0; for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, p = new THREE.Vector3(st.x + Math.sin(a) * 3.1, st.y + 0.15, st.z + Math.cos(a) * 3.1), dir = E.clone().sub(p), L = dir.length(); rc.set(p, dir.normalize()); rc.near = 0.05; rc.far = L; if (rc.intersectObjects(meshes, false).length) blocked++; }
     if (blocked >= 2) hiddenRings.add(st.n); } }
+// everything in the town that can stand in front of a held pad: the buildings, trees and ground, but not the pads, rings and signs of the level
+const OCC = new THREE.Raycaster(); let occList = null;
+function occluders() { if (occList) return occList; s.g.updateMatrixWorld(true); const no = new Set([held, flagG]); for (const st of sites) if (st) { no.add(st.ring); no.add(st.fill); } for (const P of S.pads) { P.p.group.traverse((q) => no.add(q)); no.add(P.ring); }
+  const out = []; const walk = (o) => { if (no.has(o) || !o.visible) return; const m = o.material; if ((o.isMesh || o.isInstancedMesh) && m && !(m.transparent && m.opacity < 0.3)) out.push(o); for (const c of o.children) walk(c); }; walk(s.g); occList = out; return out; }
 // the screen box of a flat disc of radius R round a point, in the page's pixels
 function discBox(x, y, z, R) { const p = [spotOf(x, y, z), spotOf(x + R, y, z), spotOf(x - R, y, z), spotOf(x, y, z + R), spotOf(x, y, z - R)]; const xs = p.map((q) => q[0]), ys = p.map((q) => q[1]);
   return { l: Math.min(...xs), r: Math.max(...xs), t: Math.min(...ys), b: Math.max(...ys), cx: p[0][0], cy: p[0][1] }; }
@@ -357,7 +361,12 @@ function dragAt(e) { rayAt(e); const st = siteUnder(S.held), lift = 4; S.target 
      would land on lights up instead (see rings()). The height and the point under the pointer are worked out together, a few times over, on a slope */
   let y = st ? st.y : 0, q = onPlane(y + lift); if (!st) for (let k = 0; k < 4 && q; k++) { y = groundAt(q[0], q[1]); q = onPlane(y + lift) || q; }
   if (q) { // it tilts into its movement
-    const P = S.held, was = P.base; putPad(P, [q[0], y, q[1]], lift); P.tilt = [Math.max(-0.35, Math.min(0.35, P.tilt[0] + (q[0] - was[0]) * 0.04)), Math.max(-0.35, Math.min(0.35, P.tilt[1] + (q[1] - was[2]) * 0.04))];
+    const P = S.held, was = P.base; let at = [q[0], y, q[1]];
+    /* where a building or a tree stands between the eye and that point, the pad comes forward along the same line of sight until it is in front of it,
+       so that it is always seen, still exactly under the pointer */
+    { const want = new THREE.Vector3(q[0], y + lift, q[1]), o = ray.ray.origin, L = want.distanceTo(o); OCC.ray.copy(ray.ray); OCC.near = 0.1; OCC.far = L; const h = OCC.intersectObjects(occluders(), false)[0];
+      if (h) { const k = Math.max(1, h.distance - 3), p2 = o.clone().addScaledVector(ray.ray.direction, k); at = [p2.x, p2.y - lift, p2.z]; } }
+    putPad(P, at, lift); P.tilt = [Math.max(-0.35, Math.min(0.35, P.tilt[0] + (q[0] - was[0]) * 0.04)), Math.max(-0.35, Math.min(0.35, P.tilt[1] + (q[1] - was[2]) * 0.04))];
     held.visible = true; held.position.set(q[0], y + 0.15, q[1]); } }
 // the lean while placing: in over about a third of a second towards the held pad (or the pad just set down, for 1.8 seconds), and out again
 let leanT = 0;
@@ -653,22 +662,24 @@ function keepIn() { const vw = view.clientWidth, vh = view.clientHeight;
   /* after the played review: on the result a speech sign on the floor never covers a flag; it steps back across the floor, with its line, until it is clear */
   if (flagG.visible) { const fr = flags.map((F) => { const bx = new THREE.Box3().setFromObject(F.g), xs = [], ys = []; for (const X of [bx.min.x, bx.max.x]) for (const Y of [bx.min.y, bx.max.y]) for (const Z of [bx.min.z, bx.max.z]) { const q = spotOf(X, Y, Z); xs.push(q[0]); ys.push(q[1]); } return { l: Math.min(...xs), r: Math.max(...xs), t: Math.min(...ys), b: Math.max(...ys) }; });
     for (const [n, p] of Object.entries(speech)) { if (p.up || p.hide) continue; const o = SPEAK[n], w = p.el.offsetWidth, h = p.el.offsetHeight; if (!w) continue; const at = [...o.at];
-      for (let k = 0; k < 16; k++) { const [ax, ay] = spotOf(...at), l = o.cls === 'to-left' ? ax - w : ax, b = { l, r: l + w, t: ay - h / 2, b: ay + h / 2 }; if (!fr.some((q) => hits(b, q, 6))) break; at[2] -= 3; }
+      const vr = view.getBoundingClientRect();
+      for (let k = 0; k < 16; k++) { const [ax, ay] = spotOf(...at), l0 = (o.cls === 'to-left' ? ax - w : ax) - vr.left, l = vr.left + l0 + Math.min(0, vw - 10 - (l0 + w)) + Math.max(0, 10 - l0), b = { l, r: l + w, t: ay - h / 2, b: ay + h / 2 };   /* the same slide inwards as below */ if (!fr.some((q) => hits(b, q, 6))) break; at[2] -= 3; }
       p.pos.set(...at); moveLeader(p.line, headOf(n), at); } }
   else for (const [n, p] of Object.entries(speech)) if (!p.up && p.pos.z !== SPEAK[n].at[2]) { p.pos.set(...SPEAK[n].at); moveLeader(p.line, headOf(n), SPEAK[n].at); }
   for (const el of floorSigns()) { if (el.style.display === 'none') continue; const left = parseFloat(el.style.left) || 0, w = el.offsetWidth, toLeft = el.classList.contains('to-left'), mid = el.classList.contains('up');
   const a = mid ? left - w / 2 : toLeft ? left - w : left, shift = Math.min(0, vw - 10 - (a + w)) + Math.max(0, 10 - a); el.style.marginLeft = `${Math.round(shift)}px`; }
-  /* after the played review: a 'Send parcels here' sign never covers a pad or its yellow ring, nor another such sign. From where it stands it first rises
-     a little at a time; if that does not clear it, it stands to the right of its own pad, then to the left, then below it */
+  /* after the played review: a 'Send parcels here' sign never covers a pad, another such sign or a walk sign, and it stays right beside its own pad:
+     just above it, else just to its right, its left or below it, else a little higher; the first of these places that is clear wins */
   const ss = S.pads.filter((P) => !P.sendSign.hide); for (const P of ss) P.sendSign.el.style.translate = '';   /* the kit's nod animates margin-top, so the step uses translate */
-  if (ss.length) { const cr = canvas.getBoundingClientRect(), pills = [...document.querySelectorAll('.top > *')].map((q) => { const r = q.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; });
-    const shrink = (q, k) => { const w = (q.r - q.l) * k, h = (q.b - q.t) * k; return { l: q.l + w, r: q.r - w, t: q.t + h, b: q.b - h, cx: q.cx, cy: q.cy }; };
-    const discs = new Map(S.pads.filter((P) => P.site).map((P) => { const [x, y, z] = padAt(P); return [P, shrink(discBox(x, y + 0.6, z, P.ring.visible ? 8.6 : PADR), 0.1)]; }));
+  if (ss.length) { const cr = canvas.getBoundingClientRect(), rect = (q) => { const r = q.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; };
+    const other = [...document.querySelectorAll('.top > *, .plate.nb')].filter((q) => q.style.visibility !== 'hidden' && q.style.display !== 'none').map(rect).filter((q) => q.r > q.l);
+    const discs = new Map(S.pads.filter((P) => P.site).map((P) => { const [x, y, z] = padAt(P); return [P, discBox(x, y + 0.6, z, PADR)]; }));
     const done = []; ss.sort((a, b) => discs.get(a).t - discs.get(b).t);
-    for (const P of ss) { const r0 = P.sendSign.el.getBoundingClientRect(), B0 = { l: r0.left, t: r0.top, r: r0.right, b: r0.bottom }, own = discs.get(P), mid = (B0.t + B0.b) / 2;
-      const tries = []; for (let dy = 0; dy >= -160; dy -= 8) tries.push([0, dy]); tries.push([own.r + 8 - B0.l, own.cy - mid], [own.l - 8 - B0.r, own.cy - mid], [own.cx - (B0.l + B0.r) / 2, own.b + 8 - B0.t]);
-      const clear = ([dx, dy]) => { const b = { l: B0.l + dx, r: B0.r + dx, t: B0.t + dy, b: B0.b + dy }; return b.l > cr.left + 4 && b.r < cr.right - 4 && b.t > cr.top + 4 && b.b < cr.bottom - 4 && ![...discs.values()].some((q) => hits(b, q, 2)) && !done.some((q) => hits(b, q, 4)) && !pills.some((q) => hits(b, q, 2)); };
-      const at = tries.find(clear) || [0, 0]; P.sendSign.el.style.translate = `${Math.round(at[0])}px ${Math.round(at[1])}px`; done.push({ l: B0.l + at[0], r: B0.r + at[0], t: B0.t + at[1], b: B0.b + at[1] }); } } }
+    for (const P of ss) { const B0 = rect(P.sendSign.el), w = B0.r - B0.l, h = B0.b - B0.t, own = discs.get(P);
+      const spots = [[own.cx - w / 2, own.t - 4 - h], [own.r + 6, own.cy - h / 2], [own.l - 6 - w, own.cy - h / 2], [own.cx - w / 2, own.b + 4]]; for (let k = 1; k <= 5; k++) spots.push([own.cx - w / 2, own.t - 4 - h - k * 12]);
+      const clear = ([x, y]) => { const b = { l: x, r: x + w, t: y, b: y + h }; return b.l > cr.left + 4 && b.r < cr.right - 4 && b.t > cr.top + 4 && b.b < cr.bottom - 4 && ![...discs.values()].some((q) => hits(b, q, 1)) && !done.some((q) => hits(b, q, 4)) && !other.some((q) => hits(b, q, 2)); };
+      const at = spots.find(clear) || spots.find(([x, y]) => { const b = { l: x, r: x + w, t: y, b: y + h }; return ![...discs.values()].some((q) => hits(b, q, 1)) && !done.some((q) => hits(b, q, 4)); }) || spots[0];
+      const nod = parseFloat(getComputedStyle(P.sendSign.el).marginTop) || 0; P.sendSign.el.style.translate = `${Math.round(at[0] - B0.l)}px ${Math.round(at[1] - B0.t + nod)}px`;   /* the nod still shows */ done.push({ l: at[0], r: at[0] + w, t: at[1], b: at[1] + h }); } } }
 s.tick = (t) => { S.tt = t; if (S.step !== 'result') flagG.visible = false; leanTick(now()); speechTick(); depotSign.hide = CLOSE.k > 0.2; depotLine.visible = !depotSign.hide; keepIn(); runFx(); padsTick(now()); town.tick(t); for (const g of Object.values(groups)) for (const f of g.figs) f.tick(t); for (const f of roomPeople) f.tick(t); for (const d of flying) d.tick(t); rings(t); limitSigns(); };
 // after the review: at most four signs on show at once. Speech comes first, then 'Send parcels here', then the name of the ring under a held pad,
 // then the walk signs (one that has just changed or is under the pointer before the others), and the Depot sign last

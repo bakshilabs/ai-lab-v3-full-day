@@ -15,7 +15,7 @@ The play script is run from this folder. It uses port 8822 and the pre-installed
 
 ## The four counts
 
-The last full run, with the district's traffic and the town's background sound, printed `moveOn 2, decisions 13, longestWait 10.2 s, firstAction 3 s`. The run with `--again` printed `moveOn 4, decisions 17, longestWait 10.2 s, firstAction 3.9 s`. The first action is the press on "Take off". The script waits until the brief's words are shown before it presses, so a child can press sooner. All four counts are within the brief's limits.
+The last full run (6 December 2026, after the repairs of the independent play) printed `moveOn 2, decisions 12, longestWait 10.2 s, firstAction 1.3 s`. The run with `--again` printed `moveOn 4, decisions 17, longestWait 10.2 s, firstAction 1.6 s`. The first action is the press on "Take off". All four counts are within the brief's limits.
 
 The thirty drones gave 36 close calls on every run.
 
@@ -128,6 +128,21 @@ The town map of the joined game draws `licence.path` from the record as "Your fi
 The level now stores the newest flight out from the Depot to the Hill Top green as `licence.path`. If a first flight is flown again, the newest one is stored. The points where the drone only rises or comes down in place are left out, and the path is thinned to at most 60 points. Everything else in the record is as before.
 
 One run of `node play.mjs --no-careless` checked this. It stored 60 points, starting at the Depot pad (39, 6, −9) and ending on the Hill Top green (−57, 10, −33), with no page errors.
+
+## Repairs after the independent play (6 December 2026)
+
+An independent reviewer played the joined game with the mouse (`../../REVIEW-played.md`, faults 9 to 12). These repairs make no new design and use only the brief's words; the choices are QUESTIONS.md 41 to 47.
+
+- **Florence's box is never empty.** Each flight's words now appear at the press of the take-off button, not 2 seconds later, and the same words are no longer written again (which made them fade out and in). A probe that read the box every 100 milliseconds through a whole flight, two landings, two reports and the thirty found it empty 0 times out of about 250 readings.
+- **A line of code had slipped into a comment** at the start of the landing, so the drone stayed in the flying state for the first second of every landing and the landing was started again on every picture of that second. It is repaired; the landing now starts once.
+- **The landing view** shows the whole drone below the step title, with the beam faint while the child comes down (picture `r05`). The arrow to the ring stayed clear of the height gauge in all 30 to 47 readings in which it was shown (picture `r04`).
+- **The button after a landing** waits about a second and until the mouse button has been let go and still for 0.7 seconds. With the real mouse held on "Come down" through the landing and 3 seconds more, nothing was under the pointer (picture `r06`); five quick taps after letting go pressed nothing; the buttons came only afterwards (picture `r07`).
+- **"Nearly there"** is said only while flying towards the ring (pictures `r02` and `r03`).
+- **The turbines**: a flight steered with the real mouse straight at the middle turbine at height 12 went round it, never inside it, at 2.6 units at the nearest (pictures `r10` and `r11`).
+- **The title during the thirty** shows "Pilot Licence" instead of "Six pilots, six drones" (picture `r12`).
+- **Trying the landing again**: after a bumpy landing, "Land gently" lifts the drone back over the pad and the child lands again; a gentle second landing with the real mouse, pressing and letting go, changed the report's last row to "You landed gently." (pictures `r08` and `r09`).
+
+Run `node play.mjs --repairs` for these pictures (in `pictures/repairs/`, with `sheet.jpg`); every press in it is the real mouse at 1280 by 720, and a small red ring in pictures `r06` to `r09` marks where the pointer is (it is drawn only by the play script). Not checked: the repairs inside the joined game itself (only the level on its own), and sizes other than 1280 by 720 for the report with two buttons.
 
 ## What is still weak
 

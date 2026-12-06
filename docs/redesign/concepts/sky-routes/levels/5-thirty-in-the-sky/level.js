@@ -284,15 +284,16 @@ function fan() { /* the pins are spread each frame by layoutPins */ }
 /* REVIEW-played.md, fault 15: pins overlapped each other and hid under the title and the surprise card. Each frame every pin shown is given the nearest
    free place on the screen: its own spot if that is clear, else a step of 64 pixels sideways or downwards, never over the title, the chip, the note
    in the corner, the surprise card, the tab or another pin. A pin keeps its place from the frame before while that place stays clear, so it never jitters. */
-const PIN_STEPS = [[0, 0]]; for (const r of [64, 128, 192]) PIN_STEPS.push([r, 0], [-r, 0], [0, r], [r, r], [-r, r], [0, -r], [r, -r], [-r, -r]);
+const PIN_STEPS = [[0, 0]]; for (const r of [64, 128, 192, 256]) PIN_STEPS.push([r, 0], [-r, 0], [0, r], [r, r], [-r, r], [0, -r], [r, -r], [-r, -r], [r / 2, r], [-r / 2, r], [r, r / 2], [-r, r / 2]);
 function layoutPins() { const view = $('view'), vr = view.getBoundingClientRect(), W = vr.width, H = vr.height, box = [];
   const rel = (el, pad = 6) => { if (!el || el.hidden || !el.isConnected || el.offsetParent === null) return; const q = el.getBoundingClientRect(); if (q.width) box.push([q.left - vr.left - pad, q.top - vr.top - pad, q.right - vr.left + pad, q.bottom - vr.top + pad]); };
   for (const el of document.querySelectorAll('.top .chip, .top .step, .top .trial, .spot, .daycard, .windsign')) rel(el);
   const hit = (r) => r[0] < 4 || r[2] > W - 4 || r[1] < 4 || r[3] > H - 4 || box.some((b) => r[0] < b[2] && r[2] > b[0] && r[1] < b[3] && r[3] > b[1]);
+  const cost = (r) => (r[0] < 4 || r[2] > W - 4 || r[1] < 4 || r[3] > H - 4 ? 1e6 : 0) + box.reduce((t, b) => t + Math.max(0, Math.min(r[2], b[2]) - Math.max(r[0], b[0])) * Math.max(0, Math.min(r[3], b[3]) - Math.max(r[1], b[1])), 0);
   const pins = visiblePins().filter((p) => !p.hide && p.el.style.display !== 'none').sort((a, b) => parseFloat(a.el.style.left) - parseFloat(b.el.style.left));
   for (const p of pins) { const ax = parseFloat(p.el.style.left), ay = parseFloat(p.el.style.top); if (!isFinite(ax)) continue;
     const at = ([dx, dy]) => [ax + dx - 31, ay + dy - 72, ax + dx + 31, ay + dy + 6];
-    const prev = p.off || [0, 0]; let off = !hit(at(prev)) ? prev : PIN_STEPS.find((o) => !hit(at(o))) || prev;
+    const prev = p.off || [0, 0]; let off = !hit(at(prev)) ? prev : PIN_STEPS.find((o) => !hit(at(o))) || PIN_STEPS.reduce((m, o) => (cost(at(o)) < cost(at(m)) ? o : m), [0, 0]);
     if (off !== prev && !hit(at([0, 0]))) off = [0, 0];
     p.off = off; box.push(at(off)); p.el.style.marginLeft = `${off[0]}px`; p.el.style.marginTop = `${off[1] - 12}px`;
     if (sentenceOf === p && !sentence.hide) { sentence.el.style.marginLeft = `${off[0]}px`; sentence.el.style.marginTop = `${off[1] - 78}px`; } } }

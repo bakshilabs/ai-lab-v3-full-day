@@ -13,9 +13,9 @@ await p.addInitScript(() => { try { localStorage.setItem('skyroutes.v1', JSON.st
 await p.goto(`http://localhost:${PORT}/concepts/sky-routes/levels/3-sky-rules/index.html?fx=on`); await p.waitForTimeout(6000);
 let n = 0;
 // every card, note, sign and label on show, and any two that lie on each other (or on the title band at the top)
-const overlaps = () => p.evaluate(() => { const els = [...document.querySelectorAll('#plates .plate'), ...document.querySelectorAll('.top > *')].filter((e) => { const cs = getComputedStyle(e); return cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > 0.05; });
+const overlaps = () => p.evaluate(() => { globalThis.DIAG = true; const els = [...document.querySelectorAll('#plates .plate'), ...document.querySelectorAll('.top > *')].filter((e) => { const cs = getComputedStyle(e); return cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > 0.05; });
   const box = els.map((e) => ({ e, r: e.getBoundingClientRect() })).filter((q) => q.r.width > 0 && q.r.bottom > 0 && q.r.top < innerHeight), bad = [];
-  for (let a = 0; a < box.length; a++) for (let b = a + 1; b < box.length; b++) { const A = box[a].r, B = box[b].r; if (A.left < B.right - 1 && B.left < A.right - 1 && A.top < B.bottom - 1 && B.top < A.bottom - 1) bad.push(`"${box[a].e.textContent.trim().slice(0, 22)}" on "${box[b].e.textContent.trim().slice(0, 22)}"`); }
+  for (let a = 0; a < box.length; a++) for (let b = a + 1; b < box.length; b++) { const A = box[a].r, B = box[b].r; if (A.left < B.right - 1 && B.left < A.right - 1 && A.top < B.bottom - 1 && B.top < A.bottom - 1) bad.push(`"${box[a].e.textContent.trim().slice(0, 22) || box[a].e.className}" on "${box[b].e.textContent.trim().slice(0, 22) || box[b].e.className}"` + (globalThis.DIAG ? ` [${[A.left,A.top,A.right,A.bottom].map(Math.round)}|${[B.left,B.top,B.right,B.bottom].map(Math.round)}]` : '')); }
   return { shown: box.length, bad }; });
 const shot = async (name, ms = 600) => { await p.waitForTimeout(ms); const f = path.join(out, `${String(++n).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 84, timeout: 240000 }); const o = await overlaps(); console.log(`${path.basename(f)}  ${o.shown} cards and labels on show, ${o.bad.length ? 'OVERLAP ' + o.bad.join(' | ') : 'none lying on another'}`); };
 const centre = async (sel) => { const b = await p.locator(sel).first().boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
@@ -29,7 +29,7 @@ await shot('opening-with-a-pad-on-the-school-roof');
 await p.mouse.move(LAKE_A[0], LAKE_A[1], { steps: 10 }); await shot('pointer-over-heron-lake', 500);
 await p.mouse.down(); await p.mouse.move(LAKE_B[0], LAKE_B[1], { steps: 10 }); await p.mouse.up(); await p.mouse.move(640, 430, { steps: 6 });
 console.log('   no-fly squares after the drag over Heron Lake:', await count()); await shot('heron-lake-painted', 900);
-await clickAt(...SCHOOL); await shot('school-square-pressed', 400);
+await clickAt(...SCHOOL); console.log('   no-fly squares after pressing the school square:', await count()); await shot('school-square-pressed', 400);
 await p.waitForTimeout(2600);
 { const [x, y] = await centre('.stop[data-g="5"], button:text-is("5 drones long")'); await clickAt(x, y); } await shot('gap-of-5', 500);
 await press('Send the first 3 flights');

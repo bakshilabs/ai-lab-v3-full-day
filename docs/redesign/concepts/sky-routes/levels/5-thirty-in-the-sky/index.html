@@ -71,6 +71,9 @@
   .board { overflow-y: auto; overscroll-behavior: contain; }
   .board.tight .zrow { margin-top: 4px; } .board.tight .zrow .btn { min-height: 38px; padding: 2px 14px; font-size: 16px; } .board.tight .zrow span.why { line-height: 1.15; }
   .board.tight .col:first-child .cb { min-height: 40px; } .board.tight [data-card=gap] .cb { min-height: 38px; } .board.tight .col:first-child { gap: 6px; } .board.tight .col:first-child .rc { padding: 4px 8px 6px; }
+  /* with a note about a pad, on a wide screen, the gap and the heights stand side by side again; their keys are then narrow enough that the words wrap, and the tick keeps its room */
+  @media (min-width: 1101px) { .board.tight { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); } .board.tight .pair { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); } .board.tight .pair .cb { min-height: 46px; } }
+  @media (max-width: 1100px) { .board.tight h2 { display: none; } }   /* on a narrow screen the two column titles give way, so that every rule fits */
   .tg { flex: none; position: relative; width: 40px; height: 22px; border: 2px solid var(--keyline); border-radius: 12px; background: #1b2440; }
   .tg::after { content: ''; position: absolute; top: 1px; left: 1px; width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 2px solid var(--keyline); }
   .on .tg { background: #e5484d; } .on .tg::after { left: 18px; }
@@ -126,7 +129,7 @@
   body:not(.ready) .app { opacity: 0; }                                                   /* B4.3: nothing shows until the first picture is drawn, then a fade of 0.4 s */
   body.ready .app { animation: appIn .4s ease both; } @keyframes appIn { from { opacity: 0; } }
   .say:empty { visibility: hidden; }                                                      /* while a part starts and Florence has nothing to say, no empty box shows */
-  .say p { animation: sayIn .4s ease both; } @keyframes sayIn { from { opacity: 0; } }      /* B4.1: Florence's words fade in, never flick */
+  .say p { animation: sayIn .4s ease both; } @keyframes sayIn { from { opacity: .45; } }      /* B4.1: Florence's words fade in, never flick; they start part-visible so the box never looks empty while new words replace old ones (REVIEW-played.md, fault 9) */
   .tray > .btn, .brow > .btn { animation: btnIn .5s ease 2; } @keyframes btnIn { 50% { transform: scale(1.05); } }   /* B2.4: a new button pulses twice */
   .btn:active, .cb:active, .rb:active, .pg:active, .again:active { transform: translateY(2px); }
   .counts .cnt.swell { animation: swell .3s ease; } @keyframes swell { 50% { transform: scale(1.08); } }   /* B2.6 */
