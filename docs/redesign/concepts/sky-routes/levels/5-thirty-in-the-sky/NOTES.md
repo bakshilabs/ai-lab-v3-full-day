@@ -34,9 +34,9 @@ Each line below is the brief's own line, followed by what the last runs on 6 Dec
 
 These are the numbers printed by the last runs on 6 December 2026. The limits are 6 or fewer moves on, 5 or more decisions, a longest wait of 12 seconds or less, and a first action in under 30 seconds. All three runs are within every limit.
 
-- `node play.mjs` printed 2 moves on, 5 decisions, a longest wait of 10.5 seconds and a first action after 2.1 seconds.
-- `node play.mjs --bad` printed 2 moves on, 6 decisions, a longest wait of 10.7 seconds and a first action after 2.1 seconds.
-- `node play.mjs --again` printed 3 moves on, 5 decisions, a longest wait of 10.3 seconds and a first action after 1.9 seconds.
+- `node play.mjs` printed 2 moves on, 5 decisions, a longest wait of 10.6 seconds and a first action after 3.0 seconds.
+- `node play.mjs --bad` printed 2 moves on, 6 decisions, a longest wait of 10.7 seconds and a first action after 2.4 seconds.
+- `node play.mjs --again` printed 3 moves on, 5 decisions, a longest wait of 10.4 seconds and a first action after 2.5 seconds.
 
 ## Part B: the feel
 
@@ -56,21 +56,17 @@ Each line is a line of Part B's checklist, with the picture that shows it. The p
 
 ## What I did and did not check
 
-I checked the following myself. I ran `play.mjs`, `play.mjs --bad`, `play.mjs --again`, `check.mjs` and `feel.mjs` to the end with no page error, after the shared town's README recorded its round after the independent review. I looked at the contact sheet of each run, and at the pictures of the low cuts, the close call, the press and the rule board at full size. I ran the fit check of the rule board at 1280 by 720, 1280 by 680 and 1024 by 768 after repairing two faults it found (the bottom card was cut at 680 pixels high, and the words "The aeroplanes' way in" ran out of their key at 1024 pixels wide); all three sizes now print nothing small and nothing cut. I took a picture of the low cut in each part at its full weight; they are together in `pictures/check/r5-cut-sheet.jpg`.
+I checked the following myself. I ran `play.mjs`, `play.mjs --bad`, `play.mjs --again`, `check.mjs` and `feel.mjs` to the end with no page error, after the shared town's README recorded its round after the independent review. I looked at the contact sheet of each run, and at the pictures of the low cuts, the close call, the press and the rule board at full size. I ran the fit check of the rule board at 1280 by 720, 1280 by 680 and 1024 by 768 after repairing two faults it found (the bottom card was cut at 680 pixels high, and the words "The aeroplanes' way in" ran out of their key at 1024 pixels wide); all three sizes now print nothing small and nothing cut. I took a picture of the low cut in each part at its full weight; they are together in `pictures/check/r6-cut-sheet.jpg`, with the first screen and the opened tab of tries.
 
 I did not check the following. I did not hear any sound. I did not see the level move at full speed on a real machine: the recording machine draws about one picture a second, so smooth movement, the speed of the dip at a low cut, and whether the search for the low camera spot ever makes a frame stutter were judged from the code and slowed pictures only. I did not play the level by hand with a mouse. I did not check the level inside the joined game.
 
 ## What is still weak
 
-- The evening's low cut shows a dusk street by the hospital with the nurse, but not the emergency drone taking off from the roof, which is what the band's words say at that moment (`pictures/play/16-evening-at-6-seconds.jpg`). From a child's eye height the roof is too high to be in the same picture as the people.
-- The people in the low cuts are close to the size the director asked for (at least 100 pixels tall) but not always above it; in the morning and afternoon cuts they are about 70 to 100 pixels tall.
-- The low cut is a jump with a short dip rather than a glide. It is clean, but a glide that flew round the towers would feel more like flying down among the people.
-- By day the bright light of each craft (the shared town's `high` drawing) blooms into large yellow patches where several craft sit together on a pad, for example on the first screen. That light belongs to the shared town, so I did not change it.
-- The trails behind the craft are short, about 10 to 13 units, because the shared town keeps at most 40 points of trail. The sky looks busy by day, but it is not yet streaked with light.
-- The sparks of a press are hard to see in a still picture, and the craft's small sign did not show in the press picture.
-- The band grows taller on the screens after a part, when Florence's two lines and the three buttons are on show, so the town is a little shorter there than during a run.
-- The tab with the tries of each part covers part of the lower left of the town on the whole-day screen.
-- On the 1280-wide rule desk, the tick on the key "5 drones long" touches the word "drones", because that key is narrow; the words are not cut and can be read.
+- The morning's low view in Market Row has large stallholders with faces, but the stalls' awnings fill the upper right of the picture and no craft can be seen in the sky above them at that moment (`pictures/check/r6-cut-morning-1280x720.jpg`).
+- The evening's low view shows the two nurses on the hospital roof and the emergency drone on its pad with its blue light, but at the moment of the picture the drone has only begun to lift, and many yellow pins crowd the sky behind it (`pictures/check/r6-cut-evening-1280x720.jpg`). The pins can be pressed, so they are allowed to be yellow, but there are many.
+- The low cut is a jump with a short dip rather than a glide.
+- The sparks of a press are hard to see in a still picture.
+- The trails by day are thin and plain, as the shared town now draws them; they read as fine lines of the fleet's colour rather than as streaks of light.
 
 ## The proud test, round 1 after the independent review (6 December 2026)
 
@@ -80,3 +76,12 @@ This round carried out every repair asked for in the Thirty in the Sky section o
 2. **Does it need more activities or scenes?** No. The low cuts give each part a scene among the people: the market street in the morning (`pictures/play/03-morning-at-6-seconds.jpg`), the repair crew at the closed pad in the afternoon (`pictures/check/r5-cut-afternoon-1280x720.jpg`) and the dusk street by the hospital in the evening (`pictures/play-bad/20-evening-at-6-seconds.jpg`). More steps would be a change to the brief, which is not mine to make.
 3. **Am I proud of it?** Yes, with the reservations listed under "What is still weak". The craft now read as a fleet in a big sky (`pictures/feel/08-close-call-white-ring-and-lean.jpg`), the rule board looks like a desk and not a form (`pictures/play/06-board.jpg`), and the last picture at dusk is grand (`pictures/play/20-end.jpg`). The evening's low cut, which misses the emergency drone, is the part I am least proud of.
 4. **Am I impressed by the experience a child will have?** Yes, from the pictures. The day moves from bright morning to dusk, the child's rules visibly change what the thirty craft do (compare `pictures/play/04-morning-ends.jpg` with `08-calm-morning.jpg`), and the end puts the child's family in front of the town their rules ran. I have not seen it move at full speed or heard it, so this answer rests on slowed pictures and the code.
+
+## The proud test, round 2 after the independent review (6 December 2026)
+
+This round carried out the director's three points. The craft no longer glare by day: the level's glow is 0.06 by day and the shared town's repaired craft light is used, with trails of 24 units (QUESTIONS.md, item 49; compare `pictures/play/10-afternoon-at-7-seconds.jpg` with the same picture of round 1). The low views are placed by hand: stallholders in Market Row, the repair crew at the closed pad, and nurses on the hospital roof with the emergency drone, with people 120 to 200 pixels tall (item 48; `pictures/check/r6-cut-sheet.jpg`). The tick on "5 drones long" has room (`pictures/play/06-board.jpg`), the tries are a compact tab that opens on a press (item 50; `pictures/play-again/19-whole-day.jpg` and `20-tries-tab-opened.jpg`), and the band keeps one height (item 51). No word, step or rule was changed. Every run ended with no page error, every check passed, and the fit check printed nothing small and nothing cut at all three sizes.
+
+1. **Is the level long enough?** Yes. The counts are unchanged in kind (five or six decisions in each play-through), and the day still runs in three parts that can be played again (`pictures/play/sheet.jpg`).
+2. **Does it need more activities or scenes?** No. Each part now has a low scene that matches what Florence says at that moment (`pictures/check/r6-cut-sheet.jpg`).
+3. **Am I proud of it?** Yes. The daytime town is clear and warm with thirty separate craft over it (`pictures/play/10-afternoon-at-7-seconds.jpg`), the evening scene on the hospital roof finally shows the emergency drone (`pictures/play/16-evening-at-6-seconds.jpg`), and the screens are tidier. The busy awnings in the morning view and the crowd of pins behind the evening view are what I like least.
+4. **Am I impressed by the experience a child will have?** Yes, from the pictures. I have still not seen it move at full speed or heard it.
