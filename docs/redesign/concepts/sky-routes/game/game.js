@@ -100,15 +100,16 @@ $('view').insertAdjacentHTML('beforeend', `<div class="corner" id="corner"></div
 const app = document.querySelector('.app');
 
 // ---- the town map ----------------------------------------------------------------------------------------------------------------------------
-const EYE = [0, 150, 118], AT = [-3, 0, -3], FOV = 40;
+// director's answer 1: lower and closer than the brief's first camera, modelled on the closing level's night view (radius about 100, height 64)
+const EYE = [-3, 64, 97], AT = [-3, 12, -3], FOV = 40;
 let map = null, town = null, signs = [], folk = [], layers = {}, lookNow = 9, busy = false, swayOn = true, reasonP = null, reasonT = 0;
 const hot = (hex, k) => new THREE.Color(hex).multiplyScalar(k);
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 
 // the pictures on the signs, drawn once on a canvas: kind is the picture, locked draws it pale with a padlock
-function signTexture(kind, locked, col) {
+function signTexture(kind, locked, col, asImage = false) {
   const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), NAVY = '#1f2a44', R = (a, b, w, h, f) => { x.fillStyle = f; x.fillRect(a, b, w, h); };
-  x.fillStyle = locked ? '#eef0f3' : '#fffaf0'; x.beginPath(); x.arc(128, 128, 128, 0, 7); x.fill();
+  x.fillStyle = locked ? '#eef0f3' : '#fffaf0'; x.beginPath(); x.arc(128, 128, 128, 0, 7); x.fill(); if (asImage) { x.strokeStyle = '#1f2a44'; x.lineWidth = 10; x.stroke(); }
   x.save(); if (locked) x.globalAlpha = 0.32;
   const droneAt = (cx, cy, s, stripe) => { x.save(); x.translate(cx, cy); x.scale(s, s);
     x.strokeStyle = NAVY; x.lineWidth = 9; x.beginPath(); x.moveTo(-46, -30); x.lineTo(46, 30); x.moveTo(46, -30); x.lineTo(-46, 30); x.stroke();
@@ -126,31 +127,29 @@ function signTexture(kind, locked, col) {
     x.fillStyle = '#ffffff'; x.beginPath(); x.moveTo(50, 80); x.lineTo(124, 94); x.lineTo(124, 194); x.lineTo(50, 182); x.fill(); x.beginPath(); x.moveTo(206, 80); x.lineTo(132, 94); x.lineTo(132, 194); x.lineTo(206, 182); x.fill();
     x.strokeStyle = '#9aa3b5'; x.lineWidth = 5; for (let k = 0; k < 5; k++) { x.beginPath(); x.moveTo(62, 108 + k * 16); x.lineTo(112, 116 + k * 16); x.stroke(); x.beginPath(); x.moveTo(144, 116 + k * 16); x.lineTo(194, 108 + k * 16); x.stroke(); } }
   x.restore();
+  if (asImage) return c.toDataURL('image/png');
   if (locked) { x.fillStyle = '#7d8696'; x.lineWidth = 12; x.strokeStyle = '#7d8696'; x.beginPath(); x.arc(128, 116, 26, Math.PI, 0); x.stroke(); x.fillRect(90, 116, 76, 60); x.fillStyle = '#eef0f3'; x.beginPath(); x.arc(128, 140, 9, 0, 7); x.fill(); x.fillRect(124, 140, 8, 20); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 
-// a level's sign: a round disc 16 across on a post, turned to the camera, with its name on a paper strip below (an HTML plate that can be clicked)
-const RIM = { open: hot('#ffd257', 1.7), locked: new THREE.Color('#cfd5dc') };
+// a level's sign (director's answer 3): a plate at least 64 pixels high with its picture and its name, standing on a thin post over its own place in
+// the town. The plate is an HTML plate that can be clicked; its post is in the town. Yellow when the job is open, white with a tick when it is done,
+// grey with a small lock when it is not open yet
 function makeSign(s, i) {
-  const L = LEVELS[i], root = new THREE.Group(), face = new THREE.Group(); root.position.set(...L.sign); s.g.add(root); root.add(face);
-  const disc = new THREE.Mesh(new THREE.CircleGeometry(7.3, 48), new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }));
-  const rimMat = new THREE.MeshBasicMaterial({ color: RIM.open, toneMapped: false }), rim = new THREE.Mesh(new THREE.RingGeometry(7.1, 8.3, 64), rimMat); rim.position.z = -0.05;
-  const back = new THREE.Mesh(new THREE.CircleGeometry(8.6, 48), new THREE.MeshBasicMaterial({ color: '#1f2a44' })); back.position.z = -0.1;
-  face.add(back, rim, disc);
-  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 1, 10), new THREE.MeshLambertMaterial({ color: '#f6f3ea' })); post.castShadow = true; s.g.add(post);
-  const strip = plate(s, '', [0, 0, 0], 'sname'); strip.el.onclick = () => clickSign(i);
-  const sg = { i, root, face, disc, rimMat, post, strip, y: L.sign[1], state: '', tex: {} };
-  sg.place = (y, dx = 0) => { sg.y = y; sg.dx = dx; root.position.set(L.sign[0] + dx, y, L.sign[2]); const h = y - 8 - L.base; post.scale.y = Math.max(0.1, h); post.position.set(L.sign[0] + dx, L.base + h / 2, L.sign[2]); };
+  const L = LEVELS[i], root = new THREE.Group(); root.position.set(...L.sign); s.g.add(root);
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 1, 8), new THREE.MeshLambertMaterial({ color: '#f6f3ea' })); post.castShadow = true; s.g.add(post);
+  const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.3, 16), new THREE.MeshLambertMaterial({ color: '#1f2a44' })); s.g.add(foot);
+  const strip = plate(s, '', [0, 0, 0], 'sign'); strip.el.onclick = () => clickSign(i);
+  const sg = { i, root, post, foot, strip, y: L.sign[1], state: '', pics: {} };
+  sg.place = (y, dx = 0) => { sg.y = y; sg.dx = dx; root.position.set(L.sign[0] + dx, y, L.sign[2]); strip.pos.copy(root.position); const h = y - L.base; post.scale.y = Math.max(0.1, h); post.position.set(L.sign[0] + dx, L.base + h / 2, L.sign[2]); foot.position.set(L.sign[0] + dx, L.base + 0.15, L.sign[2]); };
   sg.place(L.sign[1]); return sg;
 }
 function styleSign(sg, colour) {
   const i = sg.i, state = has(i) ? 'played' : isOpen(i) ? 'open' : 'locked', col = fleetColour(okColour(colour) ? colour : 'orange'), key = `${state}${col}`;
   if (sg.key === key) return; sg.key = key; sg.state = state;
-  if (!sg.tex[key]) sg.tex[key] = signTexture(LEVELS[i].pic, state === 'locked', col);
-  sg.disc.material.map = sg.tex[key]; sg.disc.material.needsUpdate = true;
-  sg.rimMat.color.copy(state === 'open' ? RIM.open : state === 'locked' ? RIM.locked : hot(col, 1.15));
-  sg.strip.el.className = `plate sname ${state}`; sg.strip.el.innerHTML = `${esc(LEVELS[i].name)}${state === 'played' ? '<i class="tick" aria-label="played"></i>' : state === 'locked' ? '<i class="lock" aria-hidden="true"></i>' : ''}`;
+  if (!sg.pics[key]) sg.pics[key] = signTexture(LEVELS[i].pic, state === 'locked', col, true);
+  sg.strip.el.className = `plate sign ${state}`;
+  sg.strip.el.innerHTML = `<img alt="" src="${sg.pics[key]}"><span class="nm">${esc(LEVELS[i].name)}</span>${state === 'played' ? '<i class="tick" aria-label="played"></i>' : state === 'locked' ? '<i class="lock" aria-hidden="true"></i>' : ''}`;
 }
 
 // ---- the marks of the child's choices, each a layer with show(k) from 0 to 1 for its arrival ----------------------------------------------------
@@ -162,19 +161,24 @@ const none = () => ({ show() {}, dispose() {} });
 
 function padsLayer(s, r) { const list = padsOf(r), col = okColour(r.colour) ? r.colour : 'orange'; if (!list.length) return none();
   const items = list.map((n) => { const site = SITES[n - 1], p = pad(s.g, { at: site.at, colour: col }); p.group.scale.setScalar(1.25);
-    const halo = new THREE.Mesh(new THREE.RingGeometry(3.2, 5.4, 40), glowMat(fleetColour(col), 1.2, 0.55)); halo.rotation.x = -Math.PI / 2; halo.position.y = 0.4; p.group.add(halo); return { p, site }; });
+    const halo = new THREE.Mesh(new THREE.RingGeometry(3.2, 5.4, 40), glowMat(fleetColour(col), 1.2, 0.55)); halo.rotation.x = -Math.PI / 2; halo.position.y = 0.4; halo.userData.markGlow = 0.55; p.group.add(halo); return { p, site }; });
   return { show(k) { items.forEach(({ p, site }, n) => { const kk = clamp01(k * (items.length + 1) - n * 1.0); p.group.visible = kk > 0; p.group.position.y = site.at[1] + (1 - ease(kk)) * 26; }); },
     dispose() { for (const { p } of items) p.dispose(); } }; }
 
-function glassLayer(s, r) { const cells = glassOf(r); if (!cells.length) return none(); const items = cells.map((c) => noFly(s.g, c, { faint: true }));
+function glassLayer(s, r) { const cells = glassOf(r); if (!cells.length) return none(); const items = cells.map((c) => noFly(s.g, c, { faint: true })); for (const n of items) n.group.traverse((o) => { if (o.isMesh && o.material && o.material.transparent) o.userData.glass = { op: o.material.opacity }; });
   return { show(k) { const e = Math.max(0.001, ease(clamp01(k))); for (const n of items) { n.group.scale.y = e; n.group.visible = k > 0; } }, dispose() { for (const n of items) n.dispose(); } }; }
 
-function lineLayer(s, r) { const pts = pathOf(r); if (pts.length < 2) return none(); const col = fleetColour(okColour(r.colour) ? r.colour : 'orange');
-  const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(p[0], p[1], p[2]))), seg = Math.max(24, pts.length * 6), geo = new THREE.TubeGeometry(curve, seg, 0.55, 8, false);
-  const tube = new THREE.Mesh(geo, glowMat(col, 1.6, 0.95)); s.g.add(tube); const total = geo.index.count, mid = curve.getPointAt(0.5);
+// the first flight (director's answer 4): a thick glowing ribbon in the fleet's colour over the roofs (the signs, being plates, always stand over it).
+// Whatever licence.path holds is drawn; a run of points that do not move (hovering) is trimmed to one point
+const trimPath = (pts) => pts.filter((p, k, a) => k === 0 || Math.hypot(p[0] - a[k - 1][0], p[1] - a[k - 1][1], p[2] - a[k - 1][2]) > 0.01).reduce((out, p) => { const q = out[out.length - 1]; if (!q || Math.hypot(p[0] - q[0], p[2] - q[2]) > 2.5) out.push(p); return out; }, []);
+function lineLayer(s, r) { const pts = trimPath(pathOf(r)); if (pts.length < 2) return none(); const col = fleetColour(okColour(r.colour) ? r.colour : 'orange');
+  const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(p[0], Math.max(p[1], 16), p[2]))), seg = Math.max(60, pts.length * 8);
+  const geo = new THREE.TubeGeometry(curve, seg, 0.85, 10, false), tube = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: hot(col, 2.1), toneMapped: false })); s.g.add(tube);
+  const hgeo = new THREE.TubeGeometry(curve, seg, 2.2, 10, false), halo = new THREE.Mesh(hgeo, glowMat(col, 1.0, 0.32)); s.g.add(halo);
+  const total = geo.index.count, htotal = hgeo.index.count, mid = curve.getPointAt(0.5);
   const label = plate(s, W.firstFlight, [mid.x, mid.y + 3, mid.z], 'flightname');
-  return { curve, label, show(k) { geo.setDrawRange(0, Math.floor(total * clamp01(k) / 48) * 48); tube.visible = k > 0; label.hide = k < 0.95; },
-    dispose() { tube.removeFromParent(); geo.dispose(); label.el.remove(); s.plates.splice(s.plates.indexOf(label), 1); } }; }
+  return { curve, label, show(k) { const e = clamp01(k); geo.setDrawRange(0, Math.floor(total * e / 60) * 60); hgeo.setDrawRange(0, Math.floor(htotal * e / 60) * 60); tube.visible = halo.visible = k > 0; label.hide = k < 0.95; },
+    dispose() { tube.removeFromParent(); halo.removeFromParent(); geo.dispose(); hgeo.dispose(); label.el.remove(); s.plates.splice(s.plates.indexOf(label), 1); } }; }
 
 const REACH = { none: 0, narrow: 4, wide: 15 };
 function bandLayer(s, r) { const w = wayOf(r); if (!w) return none(); const A = POINTS.hospitalPad, Bp = POINTS.stops.oldTown, dx = Bp[0] - A[0], dz = Bp[2] - A[2], L = Math.hypot(dx, dz), ang = Math.atan2(dz, dx);
@@ -182,7 +186,7 @@ function bandLayer(s, r) { const w = wayOf(r); if (!w) return none(); const A = 
   // the dashed line, always
   const dash = new THREE.Group(); g.add(dash); const dm = glowMat('#dff3ff', 1.4, 0.95); for (let d = 0; d < L - 1; d += 5) { const m = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.2, 0.7), dm); m.position.set(A[0] + Math.cos(ang) * (d + 1.3), 0.7, A[2] + Math.sin(ang) * (d + 1.3)); m.rotation.y = -ang; dash.add(m); parts.push({ m, at: d / L }); }
   let band = null, ring = null;
-  if (w === 'narrow' || w === 'wide') { const width = REACH[w] * 2, mat = glowMat('#9fdcff', 1.0, 0.5); mat.map = softTex(); band = new THREE.Mesh(new THREE.PlaneGeometry(1, width), mat); band.rotation.set(-Math.PI / 2, 0, -ang); band.position.y = 0.45; g.add(band); }
+  if (w === 'narrow' || w === 'wide') { const width = REACH[w] * 2, mat = glowMat('#9fdcff', 1.0, 0.5); mat.map = softTex(); band = new THREE.Mesh(new THREE.PlaneGeometry(1, width), mat); band.userData.markGlow = 0.5; band.rotation.set(-Math.PI / 2, 0, -ang); band.position.y = 0.45; g.add(band); }
   if (w === 'whole') { const curve = new THREE.EllipseCurve(-3, -3, 84, 63), pts = curve.getPoints(160).map((p) => new THREE.Vector3(p.x, 1.2, p.y)), geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 160, 0.9, 6, true);
     ring = new THREE.Mesh(geo, glowMat('#9fdcff', 1.5, 0.9)); g.add(ring); }
   return { show(k) { const e = ease(clamp01(k)); for (const p of parts) p.m.visible = p.at <= e + 0.001 && k > 0;
@@ -198,14 +202,19 @@ function fleetLayer(s, r) { if (!okColour(r.colour)) return none(); const col = 
   const loops = dests.map((B) => { const h1 = two ? 18 : 22, h2 = two ? 26 : 22, o = way(A, B), back = way(B, A), pts = [[A[0], A[1] + 1.5, A[2]], [A[0], h1, A[2]], ...o.slice(1, -1).map((p) => [p[0], h1, p[2]]), [B[0], h1, B[2]], [B[0], B[1] + 1.8, B[2]], [B[0], h2, B[2]], ...back.slice(1, -1).map((p) => [p[0], h2, p[2]]), [A[0], h2, A[2]], [A[0], A[1] + 1.5, A[2]]];
     const len = [0]; for (let k = 1; k < pts.length; k++) len.push(len[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1], pts[k][2] - pts[k - 1][2])); return { pts, len, total: len[len.length - 1] }; });
   const at = (lp, d) => { d = ((d % lp.total) + lp.total) % lp.total; let k = 1; while (k < lp.len.length - 1 && lp.len[k] < d) k++; const a = lp.pts[k - 1], b = lp.pts[k], f = (d - lp.len[k - 1]) / Math.max(1e-6, lp.len[k] - lp.len[k - 1]); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; };
-  const craft = []; for (let k = 0; k < n; k++) { const isTaxi = n === 8 ? k >= 6 : k % 5 === 4, c = isTaxi ? taxi(s.g, { colour: col, size: 2.5 / 1.6, high: true }) : drone(s.g, { colour: col, size: 2.5 / 1.6, high: true });
+  const craft = []; for (let k = 0; k < n; k++) { const isTaxi = n === 8 ? k >= 6 : k % 5 === 4, before = new Set(s.g.children), c = isTaxi ? taxi(s.g, { colour: col, size: CRAFT / 1.6, high: true }) : drone(s.g, { colour: col, size: CRAFT / 1.6, high: true });
+    c.pools = s.g.children.filter((o) => !before.has(o) && o.isMesh && o.geometry && o.geometry.type === 'CircleGeometry'); c.group.traverse((o) => { if (o.isSprite) SMALL.add(o); });
     const lp = loops[k % loops.length]; craft.push({ c, lp, off: (k / n) * lp.total * 1.7 + (k % 3) * 9, speed: isTaxi ? 6 : 7.5, heading: 0, first: n === 30 && k >= 8 }); }
   let grow = 1;
   return { tick(t, dt) { for (const f of craft) { const d = f.off + t * f.speed * SPEED, p = at(f.lp, d), q = at(f.lp, d + 2), dx = q[0] - p[0], dz = q[2] - p[2];
       if (Math.hypot(dx, dz) > 0.2) { const want = Math.atan2(dx, dz); let e = want - f.heading; e = Math.atan2(Math.sin(e), Math.cos(e)); f.heading += e * Math.min(1, dt * 4); }
-      f.c.set(p[0], p[1], p[2], f.heading); f.c.setTilt(Math.hypot(dx, dz) > 0.2 ? 0.16 : 0, 0); f.c.tick(t); } },
-    show(k) { grow = k; craft.forEach((f, idx) => { const base = n === 30 ? (idx < 8 ? 0 : (idx - 8) / 22) : idx / 8 * 0.6, kk = n === 30 && idx < 8 && k > 0 ? 1 : clamp01((k - base * 0.7) * 3.3); f.c.group.visible = kk > 0.01; f.c.group.scale.setScalar(2.5 * Math.max(0.01, ease(kk))); }); },
-    dispose() { for (const f of craft) f.c.dispose(); } }; }
+      f.c.set(p[0], p[1], p[2], f.heading); f.c.setTilt(Math.hypot(dx, dz) > 0.2 ? 0.16 : 0, 0); f.c.tick(t); for (const o of f.c.pools) o.visible = false; } },
+    show(k) { grow = k; craft.forEach((f, idx) => { const base = n === 30 ? (idx < 8 ? 0 : (idx - 8) / 22) : idx / 8 * 0.6, kk = n === 30 && idx < 8 && k > 0 ? 1 : clamp01((k - base * 0.7) * 3.3); f.c.group.visible = kk > 0.01; f.c.group.scale.setScalar(CRAFT * Math.max(0.01, ease(kk))); }); },
+    dispose() { for (const f of craft) { f.c.group.traverse((o) => SMALL.delete(o)); f.c.dispose(); } } }; }
+// the craft on the map are smaller than in the levels, and their lights are kept small (director's answer 2): each light the town grows at night is made
+// a third of that size again whenever the town sets it
+const CRAFT = 1.9, SMALL = new Set();
+function keepLightsSmall() { for (const o of SMALL) { if (o.userData.small !== o.scale.x) { o.scale.multiplyScalar(0.35); o.userData.small = o.scale.x; } } }
 
 const MAKERS = { pads: padsLayer, glass: glassLayer, line: lineLayer, band: bandLayer, fleet: fleetLayer };
 // which layers a change of the record touches
@@ -226,35 +235,35 @@ function makeMap() { const look = districtLook({ time: 9, view: 'high' }), s = n
   reasonP = plate(s, '', [0, 0, 0], 'reason'); reasonP.hide = true;
   const up = new THREE.Vector3(), v = new THREE.Vector3();
   s.tick = (t, dt) => { town.tick(t); if (layers.fleet && layers.fleet.tick) layers.fleet.tick(t, dt);
-    if (swayOn) { const a = (3 * Math.PI / 180) * Math.sin(t * 2 * Math.PI / 40), ox = EYE[0] - AT[0], oz = EYE[2] - AT[2]; s.eye = [AT[0] + ox * Math.cos(a) + oz * Math.sin(a), EYE[1], AT[2] - ox * Math.sin(a) + oz * Math.cos(a)]; }
+    if (swayOn) { const a = (4 * Math.PI / 180) * Math.sin(t * 2 * Math.PI / 90), ox = EYE[0] - AT[0], oz = EYE[2] - AT[2]; s.eye = [AT[0] + ox * Math.cos(a) + oz * Math.sin(a), EYE[1], AT[2] - ox * Math.sin(a) + oz * Math.cos(a)]; }
     up.set(0, 1, 0).applyQuaternion(cam.quaternion);
-    for (const sg of signs) { sg.face.quaternion.copy(cam.quaternion); if (sg.state === 'open') sg.face.rotateX(Math.sin(t * 2.4 + sg.i) * 0.12); v.copy(sg.root.position).addScaledVector(up, -8.9); sg.strip.pos.copy(v); }
-    if (reasonP.sign) reasonP.pos.copy(reasonP.sign.root.position); };
+    if (reasonP.sign) reasonP.pos.copy(reasonP.sign.root.position); keepLightsSmall(); };
   return s; }
 
 // the look at a time of day, put on the map at once
-function setTime(t) { lookNow = t; const look = districtLook({ time: t, view: 'high' }); applyLook(map, look, { centre: [-3, -3] }); town.setNight(look.night); const h = Math.floor(t); town.setClock(h, Math.round((t - h) * 60)); }
+function setTime(t) { lookNow = t; const look = districtLook({ time: t, view: 'high' }); applyLook(map, look, { centre: [-3, -3] }); town.setNight(look.night); const h = Math.floor(t); town.setClock(h, Math.round((t - h) * 60)); clearDark(look.night); }
+// director's answer 2: at dusk and at night the map stays clear. The no-fly glass fades to its bright outline, the Sky Tower's beam is hidden on the map
+// (only here; the town keeps it everywhere else), and the child's pads and path glow brighter than anything else
+function clearDark(night) { const n = clamp01(night * 1.6);
+  map.g.traverse((o) => { if (o.userData.glass) o.material.opacity = o.userData.glass.op * (1 - 0.9 * n); if (o.userData.markGlow) o.material.opacity = Math.min(1, o.userData.markGlow * (1 + 0.8 * n)); });
+  town.group.traverse((o) => { if (o.isMesh && o.geometry && o.geometry.type === 'ConeGeometry' && o.material && o.material.blending === THREE.AdditiveBlending && o.geometry.parameters && o.geometry.parameters.height >= 60) o.visible = false; }); }
 
-// No sign may cover another sign, a pad site or a face from this camera: where two would, the post of the later sign is raised (brief). Worked out
-// on the screen at the camera's middle position each time the map shows, because the picture's shape depends on the window
+// Signs (director's answer 3): no two signs touch, and no sign covers a built pad, the buttons at the top or the edge of the picture. Each sign stands over its own
+// place; where two would touch, a sign is nudged: its post made taller or shorter, or moved a little to the side. Worked out on the screen at the camera's
+// middle position each time the map shows, because the picture's shape depends on the window. The people are not blockers: they were moved instead (answer 3)
 function unclutter() { if (!map || playing >= 0) return; resize(); const r = canvas.getBoundingClientRect(); if (r.width < 100 || r.height < 100) return; const save = [...map.eye]; map.eye = [...EYE]; fit();
-  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion), P = (p) => project(p[0], p[1], p[2], r);
-  // what a sign must not cover: the pads that stand in the town, the five faces, and the pills and buttons that lie over the top of the picture
-  const blockers = [...padsOf(readRecord()).map((n) => ({ c: P(SITES[n - 1].at), r: 13, name: `pad ${n}` })), ...folk.map((f) => ({ c: P(f.head), r: 10, name: f.name }))];
+  const P = (p) => project(p[0], p[1], p[2], r), GAP = 8;
+  const blockers = padsOf(readRecord()).map((n) => { const c = P(SITES[n - 1].at), e = P([SITES[n - 1].at[0] + 4.5, SITES[n - 1].at[1], SITES[n - 1].at[2]]), rr = Math.max(14, Math.abs(e[0] - c[0])); return { box: [c[0] - rr, c[1] - rr * 0.7, c[0] + rr, c[1] + rr * 0.7], name: `pad ${n}` }; });
   const rects = [...document.querySelectorAll('.top .step, .top .trial, #corner .btn')].filter((el) => el.style.display !== 'none' && el.getBoundingClientRect().width).map((el) => { const q = el.getBoundingClientRect(); return { box: [q.left - 6, q.top - 6, q.right + 6, q.bottom + 6], name: el.textContent.slice(0, 20) }; });
-  const boxAt = (sg, y, dx) => { const x0 = LEVELS[sg.i].sign[0] + dx, z0 = sg.root.position.z, c = P([x0, y, z0]), e = P([x0 + up.x * 8.3, y + up.y * 8.3, z0 + up.z * 8.3]), rad = Math.hypot(e[0] - c[0], e[1] - c[1]), w = Math.max(sg.strip.el.offsetWidth || 0, LEVELS[sg.i].name.length * 10 + 40) + 8, sh = Math.max(sg.strip.el.offsetHeight || 0, 36);
-    return { c, rad, disc: [c[0] - rad, c[1] - rad, c[0] + rad, c[1] + rad], strip: [c[0] - w / 2, c[1] + rad + 2, c[0] + w / 2, c[1] + rad + 4 + sh] }; };
-  const meet = (p, q) => !(p[2] < q[0] || p[0] > q[2] || p[3] < q[1] || p[1] > q[3]);
-  const hitsCircle = (b, o) => Math.hypot(b.c[0] - o.c[0], b.c[1] - o.c[1]) < b.rad + o.r || meet(b.strip, [o.c[0] - o.r, o.c[1] - o.r, o.c[0] + o.r, o.c[1] + o.r]);
-  const hitsSign = (a, b) => Math.hypot(a.c[0] - b.c[0], a.c[1] - b.c[1]) < a.rad + b.rad + 4 || meet(a.strip, b.disc) || meet(b.strip, a.disc) || meet(a.strip, b.strip);
-  const own = (sg, b) => [...blockers.filter((o) => hitsCircle(b, o)).map((o) => o.name), ...rects.filter((o) => meet(b.disc, o.box) || meet(b.strip, o.box)).map((o) => o.name),
-    ...(b.c[1] - b.rad < r.top + 4 || b.strip[3] > r.bottom - 4 || b.strip[0] < r.left + 4 || b.strip[2] > r.right - 4 ? ['the edge'] : [])];
-  // Each post may stand from 9 above what it stands on to 36 above the brief's height, in steps of 3. The heights are chosen together, a few times over, so that
-  // as few things as possible are covered, and among equal choices the one nearest the brief's height wins (the brief asks for a post to be raised; QUESTIONS.md, question 1)
-  const opts = signs.map((sg) => { const h0 = LEVELS[sg.i].sign[1], list = []; for (let h = LEVELS[sg.i].base + 9; h <= h0 + 36; h += 3) list.push(h); if (!list.includes(h0)) list.push(h0);
-    return list.flatMap((h) => [0, -4, 4, -8, 8, -12, 12, -16, 16].map((dx) => ({ h, dx, b: boxAt(sg, h, dx), d: Math.abs(h - h0) + (h < h0 ? 2 : 0) + Math.abs(dx) * 2 }))); });
-  const pick = signs.map((sg, k) => opts[k].find((o) => o.h === LEVELS[sg.i].sign[1] && o.dx === 0));
-  const cost = (k, o) => own(signs[k], o.b).reduce((n, w) => n + (w === 'the edge' ? 400 : 100), 0) + signs.reduce((n, _, m) => n + (m !== k && hitsSign(o.b, pick[m].b) ? 100 : 0), 0) + o.d;
+  const meet = (p, q, g = 0) => !(p[2] + g < q[0] || p[0] - g > q[2] || p[3] + g < q[1] || p[1] - g > q[3]);
+  const boxAt = (sg, y, dx) => { const L = LEVELS[sg.i], c = P([L.sign[0] + dx, y, L.sign[2]]), w = sg.strip.el.offsetWidth || 200, h = sg.strip.el.offsetHeight || 70; return { c, box: [c[0] - w / 2, c[1] - h, c[0] + w / 2, c[1]] }; };
+  const own = (b) => [...blockers.filter((o) => meet(b.box, o.box)).map((o) => o.name), ...rects.filter((o) => meet(b.box, o.box)).map((o) => o.name),
+    ...(b.box[1] < r.top + 4 || b.box[3] > r.bottom - 4 || b.box[0] < r.left + 4 || b.box[2] > r.right - 4 ? ['the edge'] : [])];
+  // each post may be from 6 to 40 high, in steps of 2, and stand up to 16 to either side; short posts over the sign's own place are preferred
+  const opts = signs.map((sg) => { const L = LEVELS[sg.i], want = L.base + 14, list = []; for (let h = L.base + 6; h <= L.base + 40; h += 2) list.push(h);
+    return list.flatMap((h) => [0, -4, 4, -8, 8, -12, 12, -16, 16].map((dx) => ({ h, dx, b: boxAt(sg, h, dx), d: Math.abs(h - want) * 0.6 + Math.abs(dx) * 1.5 }))); });
+  const pick = signs.map((sg, k) => opts[k].find((o) => o.h === LEVELS[sg.i].base + 14 && o.dx === 0));
+  const cost = (k, o) => own(o.b).reduce((n, w) => n + (w === 'the edge' ? 400 : 100), 0) + signs.reduce((n, _, m) => n + (m !== k && meet(o.b.box, pick[m].b.box, GAP) ? 100 : 0), 0) + o.d;
   // a few starts from different heights, each improved sign by sign, and the best whole layout kept (a fixed sequence, so every load gives the same layout)
   const descend = () => { for (let round = 0; round < 6; round++) for (let k = 0; k < signs.length; k++) { let best = pick[k], bc = cost(k, best); for (const o of opts[k]) { const c = cost(k, o); if (c < bc) { bc = c; best = o; } } pick[k] = best; } return pick.reduce((n, o, k) => n + cost(k, o), 0); };
   let bestAll = [...pick], bestCost = descend(); bestAll = [...pick]; let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -262,14 +271,17 @@ function unclutter() { if (!map || playing >= 0) return; resize(); const r = can
   bestAll.forEach((o, k) => { pick[k] = o; });
   const why = {};
   // the label "Your first flight" slides along its own line to the first place that no sign, button or pill covers (the middle first)
-  const L = layers.line; if (L && L.curve) { const el = L.label.el, lw = (el.offsetWidth || 140) + 8, lh = (el.offsetHeight || 30) + 6;
-    const tries = []; for (const dy of [3, -5, 9]) for (let d = 0; d <= 0.4001; d += 0.05) for (const t of d ? [0.5 - d, 0.5 + d] : [0.5]) tries.push([t, dy]);
+  const L = layers.line; if (L && L.curve) { const el = L.label.el, lw = (el.offsetWidth || 140) + 8, lh = (el.offsetHeight || 30) + 6; let found = false;
+    const tries = []; for (const dy of [3, -3, 7]) for (let d = 0; d <= 0.4501; d += 0.05) for (const t of d ? [0.5 - d, 0.5 + d] : [0.5]) tries.push([t, dy]);
     for (const [t, dy] of tries) { const q = L.curve.getPointAt(t), c = P([q.x, q.y + dy, q.z]), box = [c[0] - lw / 2, c[1] - lh, c[0] + lw / 2, c[1]];
-      const clear = box[0] > r.left + 4 && box[2] < r.right - 4 && box[1] > r.top + 4 && box[3] < r.bottom - 4 && !pick.some((o) => meet(box, o.b.disc) || meet(box, o.b.strip)) && !rects.some((o) => meet(box, o.box)) && !blockers.some((o) => meet(box, [o.c[0] - o.r, o.c[1] - o.r, o.c[0] + o.r, o.c[1] + o.r]));
-      if (clear) { L.label.pos.set(q.x, q.y + dy, q.z); break; } if (t === tries[tries.length - 1][0] && dy === tries[tries.length - 1][1]) { const m = L.curve.getPointAt(0.5); L.label.pos.set(m.x, m.y + 3, m.z); why['Your first flight'] = ['no free place on its line']; } } }
-  const moved = []; signs.forEach((sg, k) => { sg.place(pick[k].h, pick[k].dx); const h0 = LEVELS[sg.i].sign[1]; if (pick[k].h !== h0 || pick[k].dx) moved.push([LEVELS[sg.i].name, `height ${h0} to ${pick[k].h}`, `east ${pick[k].dx}`]);
-    const f = [...own(sg, pick[k].b), ...signs.filter((o, m) => m !== k && hitsSign(pick[k].b, pick[m].b)).map((o) => LEVELS[o.i].name)]; if (f.length) why[LEVELS[sg.i].name] = f; });
-  signBoxes = pick.flatMap((o) => [o.b.disc, o.b.strip]); map.eye = save; fit(); window.game.moved = moved; window.game.why = why; }
+      const clear = box[0] > r.left + 4 && box[2] < r.right - 4 && box[1] > r.top + 4 && box[3] < r.bottom - 4 && !pick.some((o) => meet(box, o.b.box)) && !rects.some((o) => meet(box, o.box)) && !blockers.some((o) => meet(box, o.box));
+      if (clear) { L.label.pos.set(q.x, q.y + dy, q.z); found = true; break; } }
+    if (!found) { const m = L.curve.getPointAt(0.5); L.label.pos.set(m.x, m.y + 3, m.z); why['Your first flight'] = ['no free place on its line']; } }
+  const moved = []; signs.forEach((sg, k) => { sg.place(pick[k].h, pick[k].dx); moved.push([LEVELS[sg.i].name, `post ${pick[k].h - LEVELS[sg.i].base}`, `east ${pick[k].dx}`]);
+    const f = [...own(pick[k].b), ...signs.filter((o, m) => m !== k && meet(pick[k].b.box, pick[m].b.box, GAP)).map((o) => LEVELS[o.i].name)]; if (f.length) why[LEVELS[sg.i].name] = f; });
+  // the people stand at least a sign's width away from every sign (answer 3); any that does not is reported, so that it can be moved
+  const near = {}; for (const f of folk) { const c = P(f.head); for (const o of pick) { const b = o.b.box, w = b[2] - b[0], dx = Math.max(b[0] - c[0], 0, c[0] - b[2]), dy = Math.max(b[1] - c[1], 0, c[1] - b[3]); if (Math.hypot(dx, dy) < w) (near[f.name] = near[f.name] || []).push(LEVELS[signs[pick.indexOf(o)].i].name); } }
+  signBoxes = pick.map((o) => o.b.box); map.eye = save; fit(); window.game.moved = moved; window.game.why = why; window.game.near = near; }
 let signBoxes = [];
 
 // the signs are placed again whenever the picture changes size (the view is only 4 pixels high while a level plays)
@@ -281,15 +293,17 @@ function showMap(before = null, playedBefore = null) {
   app.classList.remove('asleep'); $('play').hidden = true; $('hold').replaceChildren(); setScene(map); Object.assign(map, { eye: [...EYE], at: [...AT], fov: FOV }); swayOn = true;
   for (const L of Object.values(layers)) L.dispose(); layers = {};
   setTime(timeOf(oldList)); for (const sg of signs) styleSign(sg, old.colour);
-  for (const [name, make] of Object.entries(MAKERS)) { layers[name] = make(map, old); layers[name].show(1); }
+  for (const [name, make] of Object.entries(MAKERS)) { layers[name] = make(map, old); layers[name].show(1); } clearDark(districtLook({ time: lookNow, view: 'high' }).night);
   requestAnimationFrame(unclutter); corner(); ui({ step: W.title, say: florence(played), tray: [], over: '' });
   if (!before) { finishArrival(rec); return; }
   const changed = Object.keys(MAKERS).filter((name) => keyOf(old, name) !== keyOf(rec, name)), t0 = lookNow, t1 = timeOf(played);
   if (!changed.length && t0 === t1) { finishArrival(rec); return; }
   busy = true; window.game.arriving = true; const me = map;
   setTimeout(() => { if (map !== me || !busy) return; chime();
-    for (const name of changed) { layers[name].dispose(); layers[name] = MAKERS[name](map, rec); layers[name].show(0); }
-    tw(2, (k) => { for (const name of changed) layers[name].show(k); if (t0 !== t1) setTime(t0 + (t1 - t0) * ease(k)); }).then(() => finishArrival(rec));
+    for (const name of changed) { layers[name].dispose(); layers[name] = MAKERS[name](map, rec); layers[name].show(0); } clearDark(districtLook({ time: t0, view: 'high' }).night);
+    const step = (k) => { for (const name of changed) layers[name].show(k); if (t0 !== t1) setTime(t0 + (t1 - t0) * ease(k)); };
+    const held = () => new Promise((go) => { if (!window.game.hold) return go(); window.game.halfway = true; const w = () => { if (!window.game.hold || map !== me) { window.game.halfway = false; go(); } else setTimeout(w, 100); }; w(); });
+    tw(1.3, (k) => step(k * 0.5)).then(held).then(() => tw(1.3, (k) => step(0.5 + k * 0.5))).then(() => finishArrival(rec));
   }, 800 / SPEED); }
 function finishArrival(rec) { busy = false; for (const L of Object.values(layers)) L.show(1); setTime(timeOf(played)); for (const sg of signs) styleSign(sg, rec.colour); requestAnimationFrame(() => requestAnimationFrame(unclutter)); window.game.arriving = false; window.game.mapShown++; }
 
@@ -302,9 +316,8 @@ function newGame() { $('ask').hidden = true; played = []; saveGame(); writeRecor
 // ---- clicking in the picture: the signs, and the people under the pointer -------------------------------------------------------------------
 const ray = new THREE.Raycaster(), v2 = new THREE.Vector2();
 const aim = (e) => { const r = canvas.getBoundingClientRect(); v2.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(v2, cam); };
-const signUnder = () => { let best = null, bd = Infinity; for (const sg of signs) { const h = ray.intersectObject(sg.disc, false)[0]; if (h && h.distance < bd) { bd = h.distance; best = sg; } } return best; };
 const personUnder = () => { let best = null, bd = Infinity; for (const f of folk) { const h = ray.intersectObject(f.box, false)[0]; if (h && h.distance < bd) { bd = h.distance; best = f; } } return best; };
-canvas.addEventListener('pointermove', (e) => { if (!map || playing >= 0) return; aim(e); const sg = signUnder(), f = sg ? null : personUnder(); view.style.cursor = sg ? 'pointer' : '';
+canvas.addEventListener('pointermove', (e) => { if (!map || playing >= 0) return; aim(e); const f = personUnder();
   for (const p of folk) { if (p === f && p.say.hide) placeSpeech(p); p.say.hide = p !== f; } });
 // a person's speech sign stands above the head, below the feet or to one side, wherever it covers the least of the signs while staying inside the picture
 // (above wins when nothing is covered); its tail always touches the person, so it never floats away from who is speaking
@@ -320,7 +333,6 @@ function placeSpeech(f) { const r = canvas.getBoundingClientRect(), el = f.say.e
   if (!best) best = ['', 0, -22];
   el.classList.remove('under', 'right', 'left'); if (best[0]) el.classList.add(best[0]); f.say.pos.set(x, y, z); el.style.marginLeft = `${best[1]}px`; el.style.marginTop = `${best[2]}px`; f.say.way = best[0] || 'above'; }
 canvas.addEventListener('pointerleave', () => { for (const p of folk) p.say.hide = true; view.style.cursor = ''; });
-canvas.addEventListener('click', (e) => { if (!map || playing >= 0) return; aim(e); const sg = signUnder(); if (sg) clickSign(sg.i); });
 const counts = { moveOn: 0, decisions: 0, longestWait: 0, firstAction: 0 };
 function clickSign(i) { if (playing >= 0 || leaving) return; const sg = signs[i - 1];
   if (!isOpen(i) && !has(i)) { beep(300, 0.08); reasonP.el.textContent = LEVELS[i].why; reasonP.sign = sg; reasonP.hide = false; clearTimeout(reasonT); reasonT = setTimeout(() => { reasonP.hide = true; }, 3000); return; }
@@ -341,7 +353,8 @@ function open(i, extra = '', whole = false) { playing = i; ended = -1; snap = re
 // a level's last screen must not offer "Play again" inside the game: any button with exactly those words is put out of sight (the levels are not changed)
 function tidy(f) { if (f !== frame) return; try { const d = f.contentDocument, hide = () => { for (const b of d.querySelectorAll('button')) if (b.textContent.trim() === 'Play again' && b.style.display !== 'none') b.style.display = 'none'; };
   tidier = new f.contentWindow.MutationObserver(hide); tidier.observe(d.documentElement, { childList: true, subtree: true, characterData: true }); hide(); } catch (e) { /* the level is left as it is */ } }
-function bar() { const el = $('bar'); el.innerHTML = `<button type="button" data-back>${esc(W.back)}</button><b class="n">3</b><span class="game">${esc(W.title)}</span><span class="where">${esc(LEVELS[Math.max(0, playing)].name)}</span><span class="note">${esc(W.note)}</span>`;
+// the level shows its own chip, name and placeholder note, so the bar above it holds only the "Town map" button (director's answer 5)
+function bar() { const el = $('bar'); el.innerHTML = `<button type="button" data-back>${esc(W.back)}</button>`;
   el.querySelector('[data-back]').onclick = leave; }
 function levelEnded() { if (playing < 0) return; if (ended !== playing) { ended = playing; if (!has(playing)) { played.push(playing); played.sort(); saveGame(); } } }
 // back to the town map: the frame is taken away, and the map shows what the level added
@@ -360,10 +373,10 @@ function hearPress(f) { try { f.contentWindow.addEventListener('pointerdown', fi
 
 // ---- the beginning -------------------------------------------------------------------------------------------------------------------------
 const jump = QS.has('step') ? Math.floor(+QS.get('step')) : NaN, mapAt = QS.has('map') ? Math.floor(+QS.get('map')) : NaN;
-window.game = { LEVELS, READY, counts, mapShown: 0, arriving: false, raised: [], record: () => { try { return localStorage.getItem(RECORD); } catch (e) { return 'cannot be read'; } },
+window.game = { LEVELS, READY, counts, mapShown: 0, arriving: false, hold: false, halfway: false, raised: [], record: () => { try { return localStorage.getItem(RECORD); } catch (e) { return 'cannot be read'; } },
   get played() { return [...played]; }, get playing() { return playing; }, get ended() { return ended; }, get frame() { return frame; }, get busy() { return busy || leaving; },
   // where things are on the page, for the script that plays the game through
-  signSpot: (i) => { const sg = signs[i - 1], r = canvas.getBoundingClientRect(); return project(sg.root.position.x, sg.root.position.y, sg.root.position.z, r); },
+  signSpot: (i) => { const q = signs[i - 1].strip.el.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; },
   personSpot: (name) => { const f = folk.find((p) => p.name === name), r = canvas.getBoundingClientRect(); return project(f.head[0], f.head[1] - 1.5, f.head[2], r); },
   open, leave, showMap };
 if (jump >= 0 && jump < N) { played = Array.from({ length: jump }, (_, k) => k); saveGame(); writeRecord(readyBefore(jump)); setScene(empty); open(jump, QS.get('part') || '', jump === 0); }

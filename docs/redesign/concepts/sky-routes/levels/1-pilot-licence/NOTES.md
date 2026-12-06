@@ -121,6 +121,14 @@ Part A arrived during round 2: the district's traffic and the town's background 
    - On the flight back, the camera keeps clear of the Sky Tower and shows the whole of Tower Square and Market Row ahead (`pictures/play/09-fly2-15s.jpg`).
 4. Am I impressed by the experience a child will have? Yes, from the pictures, with the same limits as in round 2: nobody has heard the sound or flown by hand.
 
+## A repair for the joined game (6 December 2026)
+
+The town map of the joined game draws `licence.path` from the record as "Your first flight". Until now the level stored the flight back to the Depot there, and that path ended in a long run of points where the drone was only coming down in place.
+
+The level now stores the newest flight out from the Depot to the Hill Top green as `licence.path`. If a first flight is flown again, the newest one is stored. The points where the drone only rises or comes down in place are left out, and the path is thinned to at most 60 points. Everything else in the record is as before.
+
+One run of `node play.mjs --no-careless` checked this. It stored 60 points, starting at the Depot pad (39, 6, −9) and ending on the Hill Top green (−57, 10, −33), with no page errors.
+
 ## What is still weak
 
 - Nobody has listened to the background sound together with the drone's hum, so how loud they are together is not known.
