@@ -144,6 +144,10 @@ An independent reviewer played the joined game with the mouse (`../../REVIEW-pla
 
 Run `node play.mjs --repairs` for these pictures (in `pictures/repairs/`, with `sheet.jpg`); every press in it is the real mouse at 1280 by 720, and a small red ring in pictures `r06` to `r09` marks where the pointer is (it is drawn only by the play script). Not checked: the repairs inside the joined game itself (only the level on its own), and sizes other than 1280 by 720 for the report with two buttons.
 
+## Second round of repairs after the independent play (6 December 2026)
+
+The reviewer played again and could still press "Show me thirty" by clicking again and again where "Come down" had been. The buttons after a landing now stand one above the other, left of an empty space where "Come down" stood (QUESTIONS.md 48). With the real mouse, after the first landing, ten quick clicks on that place with the buttons showing, and ten more after the second try at the landing, left the step at the first report. After the flight back, twenty quick clicks there left the step at the second report: "Show me thirty" was not pressed (pictures `r07` and `r09b`; under the pointer was the empty space). The corner note now reads "This is a trial level. Its words are placeholders." (QUESTIONS.md 49).
+
 ## What is still weak
 
 - Nobody has listened to the background sound together with the drone's hum, so how loud they are together is not known.
