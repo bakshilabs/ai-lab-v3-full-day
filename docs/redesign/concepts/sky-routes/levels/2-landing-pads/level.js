@@ -64,16 +64,25 @@ function makeRoom(parent) {
   const mat = (o) => { const m = new THREE.MeshLambertMaterial({ transparent: true, fog: false, ...o }); return m; };
   const box = (w, h, d, x, y, z, m, cast = false) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.receiveShadow = true; b.castShadow = cast; g.add(b); fade.push(b); return b; };
   const grain = patTex('board').clone(); grain.wrapS = grain.wrapT = THREE.RepeatWrapping; grain.repeat.set(30, 22); grain.needsUpdate = true;
-  // the table: a top of warm dark wood, a little wider than the board, on four thick legs; its top is 32 units above the floor (people are about 74 tall)
-  const top = mat({ color: '#a86d3c', map: grain }); box(276, 5, 204, -3, -5.1, -2, top); box(280, 2.2, 208, -3, -2.9, -2, mat({ color: '#8a5530' }));
-  for (const [x, z] of [[-134, -98], [128, -98], [-134, 94], [128, 94]]) box(9, 29, 9, x, -21, z, mat({ color: '#7a4a28' }));
+  // the table: a top of quiet mid-brown wood, a little wider than the board, on four thick legs; its top is 32 units above the floor.
+  // Round 3 (the director's decision 2): the room's orange is toned down a step, so that the model is the brightest and most colourful thing
+  const top = mat({ color: '#94785e', map: grain }); box(230, 5, 204, -3, -5.1, -2, top); box(234, 2.2, 208, -3, -2.9, -2, mat({ color: '#7c6350' }));
+  for (const [x, z] of [[-111, -98], [105, -98], [-111, 94], [105, 94]]) box(9, 19, 9, x, -16, z, mat({ color: '#6c5646' }));   /* round 3: a table at the people's waist height */
   // the floor of the room: long pale boards
   const fl = patTex('board').clone(); fl.wrapS = fl.wrapT = THREE.RepeatWrapping; fl.repeat.set(40, 40); fl.needsUpdate = true;
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600), mat({ color: '#c99b66', map: fl })); floor.rotation.x = -Math.PI / 2; floor.position.set(0, -34, -200); floor.receiveShadow = true; g.add(floor); fade.push(floor);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600), mat({ color: '#cdbfa8', map: fl })); floor.rotation.x = -Math.PI / 2; floor.position.set(0, -24, -200); floor.receiveShadow = true; g.add(floor); fade.push(floor);
   // the wall with its wide window: the window shows the sky and, far below, the roofs and fields of the town
-  const wall = mat({ color: '#efe1c6' }), wz = -232, wx0 = -205, wx1 = 205, wy0 = 2, wy1 = 196;
-  box(900, 40, 4, 0, -18, wz, wall); box(900, 120, 4, 0, wy1 + 60, wz, wall); box(400, 260, 4, wx0 - 200, 80, wz, wall); box(400, 260, 4, wx1 + 200, 80, wz, wall);
+  const wall = mat({ color: '#ece7dd' }), wz = -232, wx0 = -205, wx1 = 205, wy0 = 2, wy1 = 196;
+  box(900, 30, 4, 0, -13, wz, wall); box(900, 120, 4, 0, wy1 + 60, wz, wall); box(400, 260, 4, wx0 - 200, 80, wz, wall); box(400, 260, 4, wx1 + 200, 80, wz, wall);
   const view = new THREE.Mesh(new THREE.PlaneGeometry(wx1 - wx0, wy1 - wy0), new THREE.MeshBasicMaterial({ map: windowPicture(), transparent: true, fog: false })); view.position.set(0, (wy0 + wy1) / 2, wz - 1); g.add(view); fade.push(view);
+  // round 3 (the director's decision 2): a few soft clouds drift slowly across the window, and now and then one or two small drones pass far off
+  const ct = cloudPicture(); ct.wrapS = THREE.RepeatWrapping; ct.repeat.set(1, 1);
+  const cl = new THREE.Mesh(new THREE.PlaneGeometry(wx1 - wx0, wy1 - wy0), new THREE.MeshBasicMaterial({ map: ct, transparent: true, depthWrite: false, fog: false })); cl.position.set(0, (wy0 + wy1) / 2, wz - 0.6); g.add(cl); fade.push(cl);
+  const far = [0, 1].map((i) => { const d = drone(g, { colour: i ? 'teal' : 'orange', size: 4, parcel: true }); d.group.visible = false; return { d, t0: 6 + i * 11, y: 150 - i * 34, dir: i ? -1 : 1 }; });
+  let last = performance.now();
+  cl.onBeforeRender = () => { const n = performance.now(), dt = Math.min(0.1, (n - last) / 1000) * SPEED; last = n; ct.offset.x = (ct.offset.x + dt * 0.006) % 1;
+    const sec = n / 1000 * SPEED, on = cl.material.opacity > 0.5;
+    for (const q of far) { const k = ((sec + q.t0) % 22) / 9; const vis = on && k < 1; q.d.group.visible = vis; if (vis) { const x = q.dir * (-(wx1 - wx0) / 2 + 10 + k * (wx1 - wx0 - 20)); q.d.set(x, q.y + Math.sin(k * 6) * 3, wz + 1.5, q.dir > 0 ? Math.PI / 2 : -Math.PI / 2); q.d.tick(sec); } } };
   const frameM = mat({ color: '#fbf6ec' }); box(wx1 - wx0 + 12, 6, 8, 0, wy0 - 1, wz + 3, frameM); box(wx1 - wx0 + 12, 6, 8, 0, wy1 + 1, wz + 3, frameM);
   for (let i = 0; i <= 4; i++) box(5, wy1 - wy0, 7, wx0 + (wx1 - wx0) * i / 4, (wy0 + wy1) / 2, wz + 3, frameM);
   box(wx1 - wx0 + 30, 3, 18, 0, wy0 - 4, wz + 9, mat({ color: '#e7d7b8' }));
@@ -81,16 +90,17 @@ function makeRoom(parent) {
   const warm = new THREE.DirectionalLight('#ffc78a', 1.1); warm.position.set(-320, 160, 60); warm.target.position.set(0, 0, -20); g.add(warm); g.add(warm.target);
   return { group: g, fade, warm };
 }
-// the picture in the window: a deep sky with soft clouds, the far hills, and the town's roofs below
+// the picture in the window (round 3, the director's decision 2): a soft blue sky seen from a high room, the light warmer near the horizon, and far blue-green hills at the bottom
 function windowPicture() { const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const x = c.getContext('2d');
-  const sky = x.createLinearGradient(0, 0, 0, 512); sky.addColorStop(0, '#4f9be6'); sky.addColorStop(0.55, '#9fd0f2'); sky.addColorStop(1, '#ffe9c6'); x.fillStyle = sky; x.fillRect(0, 0, 1024, 512);
-  const sun = x.createRadialGradient(170, 300, 0, 170, 300, 260); sun.addColorStop(0, 'rgba(255,236,200,0.9)'); sun.addColorStop(1, 'rgba(255,236,200,0)'); x.fillStyle = sun; x.fillRect(0, 0, 1024, 512);
-  x.fillStyle = 'rgba(255,255,255,0.85)'; for (const [cx, cy, w] of [[300, 90, 150], [640, 60, 200], [880, 130, 120], [120, 150, 90]]) for (let k = 0; k < 5; k++) x.fillRect(cx + (k - 2) * w * 0.22 - w * 0.2, cy - (k % 2) * 14 - (k === 2 ? 14 : 0), w * 0.42, 26 + (k === 2 ? 14 : 0));
-  x.fillStyle = '#8fb8a6'; x.beginPath(); x.moveTo(0, 360); for (let i = 0; i <= 16; i++) x.lineTo(i * 64, 340 - Math.abs(Math.sin(i * 1.3)) * 40); x.lineTo(1024, 512); x.lineTo(0, 512); x.fill();
-  x.fillStyle = '#6fa86a'; x.fillRect(0, 392, 1024, 120);
-  const fields = ['#86bf5c', '#a7cf6a', '#5f9e4f', '#c9d98a']; for (let i = 0; i < 26; i++) { x.fillStyle = fields[i % 4]; x.fillRect((i * 97) % 1024, 400 + (i * 37) % 100, 70 + (i * 13) % 60, 18 + (i * 7) % 20); }
-  const roofs = ['#e5484d', '#2bb3a3', '#ff8a2a', '#5aa9e6', '#f4f1e6', '#8a63e6']; for (let i = 0; i < 40; i++) { const bx = (i * 53 + 20) % 1000, by = 410 + (i * 29) % 80, bw = 20 + (i * 11) % 22, bh = 12 + (i * 5) % 14; x.fillStyle = '#f4efe4'; x.fillRect(bx, by, bw, bh); x.fillStyle = roofs[i % 6]; x.fillRect(bx - 2, by - 6, bw + 4, 7); }
-  x.fillStyle = '#dfe9f2'; x.fillRect(470, 300, 34, 110); x.fillStyle = '#b8cfe0'; x.fillRect(470, 300, 10, 110);
+  const sky = x.createLinearGradient(0, 0, 0, 512); sky.addColorStop(0, '#5d9fe0'); sky.addColorStop(0.6, '#a9d2f0'); sky.addColorStop(0.9, '#e4eef2'); sky.addColorStop(1, '#eef1ea'); x.fillStyle = sky; x.fillRect(0, 0, 1024, 512);
+  const sun = x.createRadialGradient(150, 360, 0, 150, 360, 300); sun.addColorStop(0, 'rgba(255,240,214,0.55)'); sun.addColorStop(1, 'rgba(255,240,214,0)'); x.fillStyle = sun; x.fillRect(0, 0, 1024, 512);
+  const hills = (base, amp, f, ph, col) => { x.fillStyle = col; x.beginPath(); x.moveTo(0, 512); for (let i = 0; i <= 64; i++) { const px = i * 16; x.lineTo(px, base - amp * (0.55 + 0.45 * Math.sin(px * f + ph)) - amp * 0.3 * Math.sin(px * f * 2.7 + ph * 2)); } x.lineTo(1024, 512); x.fill(); };
+  hills(468, 46, 0.006, 1.2, '#b7cfd6'); hills(494, 34, 0.009, 4.1, '#9cbcbf');
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+// the clouds in the window, on their own layer so that they can drift: soft, rounded and few
+function cloudPicture() { const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const x = c.getContext('2d');
+  const puff = (cx, cy, r) => { const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, 'rgba(255,255,255,0.95)'); g.addColorStop(0.6, 'rgba(255,255,255,0.75)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill(); };
+  for (const [cx, cy, w] of [[180, 110, 1], [560, 70, 1.3], [860, 180, 0.8]]) for (const [dx, dy, r] of [[-60, 10, 42], [-20, -12, 54], [30, -4, 50], [72, 12, 38], [0, 18, 46]]) puff(cx + dx * w, cy + dy * w, r * w);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
 function radial(stops) { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), g = x.createRadialGradient(128, 128, 0, 128, 128, 128);
   for (const [o, col] of stops) g.addColorStop(o, col); x.fillStyle = g; x.fillRect(0, 0, 256, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
@@ -100,7 +110,7 @@ town.setClock(12, 0);
 // ---- the camera: one view for placing and testing (eye, look-at and angle from the brief) ---------------------------------------------------
 // The band under the picture leaves a wide, low window. So that the tray at the front is not cut off, the picture's window is moved down
 // (the eye and the angle stay as the brief gives them), and only in a window too low for that is the angle widened (QUESTIONS.md 2).
-const EYE = [0, 52, 215], AT = [-3, 6, 0];   // after the review: lower and nearer, so that the model fills three quarters of the width and the room shows behind it
+const EYE = [0, 66, 200], AT = [-3, 4, -2];   /* round 3: a little higher and nearer, so that the model is the hero */ //   // after the review: lower and nearer, so that the model fills three quarters of the width and the room shows behind it
 // what must be in the picture: the front of the tray 8 pixels above the bottom, and the signs of the four groups at least 124 pixels below the top,
 // so that the pills along the top never cover them; the angle widens from 40 only as far as that needs
 const TOPS = () => Object.values(groups || {}).filter((g) => g.signAt === 'above').map((g) => [g.x, g.y + 7.4, g.z]);
@@ -108,8 +118,8 @@ function tableView(c, pos = EYE, at = AT, fov = 40, k = 1) {
   // the angle starts at 26 degrees and widens only as far as needed to keep the tray at the front and both sides of the model in the picture
   c.clearViewOffset(); c.position.set(...pos); c.up.set(0, 1, 0); c.lookAt(...at); const w = view.clientWidth || 1, h = view.clientHeight || 1, mb = 2 * 8 / h; let f = k < 1 ? fov : 26;
   for (let n = 0; n < 120 && k >= 1; n++) { c.fov = f; c.updateProjectionMatrix(); c.updateMatrixWorld();
-    const yF = V.set(0, -0.6, 80).project(c).y, xL = V.set(-93, 0, 30).project(c).x, xR = V.set(87, 0, 30).project(c).x;
-    if (yF >= -1 + mb && xL >= -0.86 && xR <= 0.86) break; f += 0.25; }
+    const yF = V.set(0, -2.6, 86).project(c).y, xL = V.set(-93, 0, 30).project(c).x, xR = V.set(87, 0, 30).project(c).x;
+    if (yF >= -1 + mb && xL >= -0.92 && xR <= 0.92) break; f += 0.25; }
   c.fov = k < 1 ? fov : f; c.updateProjectionMatrix(); c.updateMatrixWorld();
 }
 s.camera = (c) => tableView(c);
@@ -183,12 +193,14 @@ Mo.HOODS.forEach((h, n) => {
 });
 // the people in the room (the director's decision 1 after the review): two grown-ups stand behind the table, at about 150 pixels from the table top to the top of the head,
 // with a child between them; they react to what the child does at the table. Only two grown-ups fit at that size: see QUESTIONS.md 27.
-const ROOMFOLK = [[{ ...LOOKS.grandmother, k: 41 }, [-84, -34, -112], 0.25], [{ k: 32, shirt: '#19b5a5', legs: '#2b3a55', skin: '#c98d5e', hair: '#1f2a44' }, [40, -34, -118], -0.05], [{ ...LOOKS.crew, k: 43 }, [96, -34, -110], -0.3]];
+// Round 3 (the director's decision 1): they stand at the two ends of the table, turned three quarters towards the model, seen from about the waist up,
+// with heads no wider than about 90 pixels: the grandmother and the friend at the right end, the crew member at the left (the left end has the signs of the Hill Homes and the West Homes). Nobody stands behind the middle.
+const ROOMFOLK = [[{ ...LOOKS.grandmother, k: 28 }, [141, -24, -84], -1.0], [{ k: 23, shirt: '#19b5a5', legs: '#2b3a55', skin: '#c98d5e', hair: '#1f2a44' }, [133, -24, -42], -1.15], [{ ...LOOKS.crew, k: 29 }, [-146, -24, -86], 1.0]];
 const roomPeople = ROOMFOLK.map(([lk, at, heading]) => child(s.g, lk, { at, heading }));
 function roomReact(kind, i = -1) { const me = stage.run, who = i >= 0 ? [roomPeople[i]] : roomPeople;
   for (const f of who) { if (kind === 'wave') f.wave(2.2); else if (kind === 'cheer') { f.setArms(['up', 'up']); } else if (kind === 'worry') f.setArms(['ears', 'ears']); else if (kind === 'shrug') f.setArms(['fwd', 'fwd']); else f.setArms(['down', 'down']); }
   if (kind !== 'wave') wait(kind === 'worry' ? 1.6 : 2.4).then(() => { if (me === stage.run) for (const f of who) f.setArms(['down', 'down']); }); }
-function roomPoint(x, z) { const f = x < 10 ? roomPeople[0] : roomPeople[2], me = stage.run; f.point(x, z); wait(1.4).then(() => { if (me === stage.run) { f.setArms(['down', 'down']); f.set(...f.group.position.toArray(), f === roomPeople[0] ? 0.25 : -0.3); } }); }
+function roomPoint(x, z) { const f = x < 10 ? roomPeople[2] : roomPeople[0], me = stage.run; f.point(x, z); wait(1.4).then(() => { if (me === stage.run) { f.setArms(['down', 'down']); f.set(...f.group.position.toArray(), ROOMFOLK[roomPeople.indexOf(f)][2]); } }); }
 const playground = [];
 for (let i = 0; i < 8; i++) { const x = -37.6 + (i % 4) * 3.2 + (i > 3 ? 1.4 : 0), z = i > 3 ? 20.2 : 17.6; playground.push(child(s.g, kidLook(i), { at: [x, 0, z], heading: 0 })); }
 const teacherFig = child(s.g, { ...LOOKS.teacher, k: BIG }, { at: [-24.5, 0, 19], heading: -0.3 });
@@ -248,7 +260,7 @@ const HALO = new THREE.CircleGeometry(1, 24);
 for (let i = 0; i < 3; i++) { const p = pad(s.g, { at: TRAY[i], colour }); p.group.scale.setScalar(PADK);
   // the shared pad's own eight rim lights (decision 7) run while the pad stands on a site and are off in the tray; over each one the level lays a soft halo
   // about 12 pixels across in the table view, so that the running lights read from the table (decision 3), and a soft glow while the pointer rests on the pad
-  p.setLights(false); const bulbs = []; for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, m = {}; bulbs.push(m);
+  p.setLights(false); const bulbs = []; for (let k = 0; k < 0; k++) {   /* round 3 (question 15): the pad's own lights only; the level's halos are dropped */ const a = k / 8 * Math.PI * 2, m = {}; bulbs.push(m);
     const halo = new THREE.Mesh(HALO, new THREE.MeshBasicMaterial({ color: '#7dffb0', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); halo.rotation.x = -Math.PI / 2; halo.position.set(Math.sin(a) * 2.3, 0.46, Math.cos(a) * 2.3); halo.renderOrder = 6; p.group.add(halo); m.halo = halo; }
   const glow = new THREE.Mesh(new THREE.CircleGeometry(2.5, 40), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); glow.rotation.x = -Math.PI / 2; glow.position.y = 0.33; p.group.add(glow); p.bulbs = bulbs; p.glow = glow;
   const ring = new THREE.Mesh(new THREE.RingGeometry(7.2, 8.4, 56), ringMat()); ring.rotation.x = -Math.PI / 2; ring.renderOrder = 3; ring.visible = false; s.g.add(ring);
@@ -465,7 +477,7 @@ function rowsHtml(sites) { const r = Mo.results(sites);
 // (a circle with a tick, a rounded square with a dash, an eight-sided sign with a cross) and the check's name, as in the result cards
 const FLAGCOL = { g: '#1c7a45', f: '#5d6577', p: '#b3243a' };
 const flagG = new THREE.Group(); flagG.visible = false; s.g.add(flagG);
-const flags = [-62, -16, 30].map((x, i) => { const g = new THREE.Group(); g.position.set(x, -2.6, 95 - Math.abs(i - 1) * 2); flagG.add(g);
+const flags = [-62, -16, 30].map((x, i) => { const g = new THREE.Group(); g.position.set(x, -2.6, 84 - Math.abs(i - 1) * 2); flagG.add(g);
   const wood = new THREE.MeshLambertMaterial({ color: '#7a4a26' });
   const base = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.6, 1.2, 16), wood); base.position.y = 0.6; g.add(base);
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 11, 8), new THREE.MeshLambertMaterial({ color: '#efe6d6' })); pole.position.y = 5.5; g.add(pole);

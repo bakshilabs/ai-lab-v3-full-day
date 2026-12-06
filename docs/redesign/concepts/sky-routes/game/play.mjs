@@ -84,7 +84,7 @@ const LEVEL = {
     const spot = (name) => f.evaluate((q) => window.sky.spot(q), name), still = () => until(f, () => window.sky.camStill());
     const drag = async (a, b) => { await still(); const [x0, y0] = await spot(a); await M.move(x0, y0); await M.down(); await M.move(x0 + 4, y0 - 4, { steps: 2 });
       for (let i = 0; i < 4; i++) { const [x1, y1] = await spot(b); await M.move(x1, y1, { steps: i ? 4 : 12 }); await p.waitForTimeout(220); } await M.up(); await p.waitForTimeout(400); };
-    const send = async (site) => { const k = +site.replace('site', ''); for (let t = 0; t < 4; t++) { await still(); const [x, y] = await spot(site); await M.click(x, y); try { await f.waitForFunction((q) => window.sky.sentSites().includes(q), k, { timeout: 8000 }); return; } catch (e) { console.log(`   the click on ${site} did not send its parcels; clicking again`); } } };
+    const send = async (site) => { const k = +site.replace('site', ''); for (let t = 0; t < 4; t++) { await still(); const [x, y] = await spot(site); await M.click(x, y); try { await f.waitForFunction((q) => window.sky.sentSites().includes(q), k, { timeout: 45000 }); return; } catch (e) { console.log(`   the click on ${site} did not send its parcels; clicking again`); } } };
     await p.waitForTimeout(4000); await save(p, sites.length === 1 ? 'landing-pads-again-start' : 'landing-pads-start');
     const [first, second] = sites; await drag('tray0', `site${first[0]}`); await drag('tray1', `site${first[1]}`); await drag('tray2', `site${first[2]}`);
     for (const s of first) await send(`site${s}`); await step('result');

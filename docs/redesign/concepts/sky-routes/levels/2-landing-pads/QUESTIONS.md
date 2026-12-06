@@ -79,3 +79,13 @@ These carry out `../../DIRECTOR-AFTER-REVIEW.md` and the Landing Pads part of `.
 34. **The low views in the play pictures.** For the same reason as item 33, the two-second low view of a place had already ended before the slow screenshot was taken, so the play pictures showed the table instead. A check-only call, `window.sky.holdClose(true)`, now keeps the low view of a pad that is sent while the hold is on until the picture has been taken; the held time is not counted in the longest wait. A child never meets the hold.
 
 35. **Two small repairs found in the pictures.** When two "Send parcels here" signs overlap, the later one now steps sideways (stepping it down covered its own pad and blocked a drag). The signs and the scene can no longer be selected as blue text when the child drags across them.
+
+## Round 3, after the director's decisions on the two reservations (6 December 2026)
+
+36. **The people at the ends of the table.** As the director decided, nobody stands behind the middle of the model. The grandmother and her friend stand at the right end and the crew member at the left end, turned three quarters towards the model and seen from about the waist up. I put the pair at the right end because the left end already carries the signs of the Hill Homes and the West Homes, which covered the friend's face in a test picture. So that they are seen from the waist up at natural proportions, the table is now at their waist height (the floor was raised from 34 to 24 units below the table top, and the table legs shortened), and the people are smaller (heads about 75 to 85 pixels wide at 1280 by 720). The table is narrower (230 units instead of 276), so that its ends and the people come into the picture. The nearer person of each end points when a pad is set down.
+
+37. **The window.** The window now shows a soft blue sky that grows paler and warmer towards the horizon, two layers of far blue-green hills, three soft clouds on their own layer that drift slowly across, and, every 22 seconds or so, one orange and one teal drone passing far off. The patterned fields and roofs are gone. The room's colours are toned down a step: the table top is a quieter mid-brown, the floor and wall paler and greyer. The warm light from the left is kept.
+
+38. **The camera.** It is a little higher and nearer (eye at 0, 66, 200 instead of 0, 52, 215), and the model may now reach 92 per cent of the half-width on each side instead of 86. The flags on the result moved back from 95 to 84 units in front of the centre, and the camera's fit now keeps the bottom of the flags in the picture.
+
+39. **Question 15.** The level's own halos over the rim lights are dropped; only the pad's own lights run.

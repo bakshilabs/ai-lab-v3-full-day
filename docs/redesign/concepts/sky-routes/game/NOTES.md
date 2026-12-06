@@ -1,0 +1,56 @@
+# Sky Routes, the joined game: notes
+
+## What is built
+
+The joined game is the town map of Sky Routes, built from `game/BRIEF.md`. It is in `index.html`, `game.js` and `game.css` in this folder, and it loads the seven parts from `../levels/` as they are, each in a frame. Nothing in `levels/`, `district/` or `level-kit/` was changed.
+
+- **A new game** opens on the opening (the whole page, with no bar). When the race ends, the button "Back to the town map" takes the child to the map, and from then on the map is the child's home between levels.
+- **The map** is the shared town itself (`district/`), seen from the brief's camera, with its soft shadows, haze and glow. The light follows the brief's times: morning after the opening, later in the day as more levels are played, and night when Thirty in the Sky has been played. The camera sways gently.
+- **The signs.** Each level has a round sign on a post with its picture and, beneath it, its name on a paper strip. An open sign that has not been played has a glowing yellow rim and nods; a played sign has a rim of the fleet's colour and a tick; a sign that is not open yet is grey with a padlock, and when clicked it says why for 3 seconds. Clicking an open or played sign glides the camera towards it for one second and opens the level under a narrow bar ("Town map", the number 3, Sky Routes, the level's name and "The words are placeholders."). The signs are placed so that none covers another sign, a built pad, a face or the buttons at the top; see `QUESTIONS.md`, question 1, for how far they moved from the brief.
+- **The child's marks**, read again from the record `skyroutes.v1` every time the map shows: the pads on the chosen sites with a glowing ring in the fleet's colour; the red glass over the no-fly squares; the line of the first flight with its label; the path from the hospital as a band of pale blue light of the chosen width, or a pale blue edge round the town for "the whole sky", or only the dashed line for "no path"; and the fleet, eight craft at first and thirty when Thirty in the Sky has been played, flying between the Depot and the pads around the red glass.
+- **Arrival of new marks.** When the child comes back from a level, the map first shows the town as it was, then after a moment a chime plays and what the level changed arrives over two seconds: pads drop into place, the glass rises, the line draws itself, the band unrolls, the new craft appear, and the light moves on to the new time of day.
+- **The five people** stand at their places at three times their size. Resting the pointer on one opens their speech sign, with no click.
+- **Florence** speaks in the band under the map, with the brief's words for each state of the game.
+- **Two quiet buttons** at the top right: "Start a new game" (it asks first) and "AI Lab start page".
+- **Music** starts after the child's first press, on the map or in a level: Flowerbed Fields on the map and in steps 0 to 3 and 6, Summer Sunday in steps 4 and 5. The owner has not chosen music for Sky Routes; these are reused from the Eco Town game without change, and the loudness cannot be lowered (`QUESTIONS.md`, question 4).
+- **Addresses for checking:** `?step=N` opens level N with everything before it played and the ready-made record; `?map=N` opens the map with levels 0 to N played; `&part=` is passed to the level; `?journey=off` leaves out the bus ride of the opening.
+
+The record passes from level to level when the game is served from one place: every level reads and writes `skyroutes.v1` in the browser's local storage of the same address, and the play-through printed the record growing after every level (the pads, the licence, the rules, the path, the fleet, and finally who decides and done).
+
+## How to run it
+
+Serve `docs/redesign` and open `concepts/sky-routes/game/index.html`. To play the whole game with the sample paths and make the pictures:
+
+    cd docs/redesign/concepts/sky-routes/game
+    node play.mjs                      # the whole game, about 35 minutes on this machine
+    node play.mjs --from 6 --to 7      # part of it, with the ready-made record before it
+    node play.mjs --size 1024x768      # another window
+
+It uses port 8860 and the pre-installed Playwright Chromium. The contact sheet is `pictures/play/sheet.jpg`.
+
+## The four counts of the whole game (first complete play-through)
+
+Added up over the map and the seven levels: 11 presses that only move on (moveOn), 59 real decisions, a longest wait of 12 seconds (in Thirty in the Sky), and a first action possible after at most 3.6 seconds in any level (on the map it is possible at once). On the map itself every click is a choice of what to play, so the map adds no moveOn and 6 decisions. Each level's own counts were: the opening 1, 4, 8.3 s, 3.6 s; Landing Pads 1, 5, 9.9 s, 3.1 s; Pilot Licence 2, 13, 10.2 s, 2.9 s; Sky Rules 1, 16, 8 s, 2.15 s; Make Way! 1, 5, 3.1 s, 3.4 s; Thirty in the Sky 2, 5, 12 s, 2.5 s; Your Rule Book 3, 5, 6 s, 0 s.
+
+## What I checked
+
+- The whole game was played from the opening to the end in the brief's order, with the sample path of every level's own play script, with no page errors. Landing Pads was then played again from the map with pads 1, 3 and 7, and the record and the map showed the pad moved to site 7.
+- In a `?map=0` game the locked sign of Make Way! was clicked and said "First play Sky Rules.", and the nurse's speech sign opened when the pointer rested on her.
+- Every map picture was checked by the script for signs covering a pad, a face, another sign or the buttons, and for words cut, past the window or under 14 pixels on the game's own page. I looked at the map pictures at full size at 1280 by 720 and the day map at 1024 by 768.
+- Each level's last screen inside the game shows "Back to the town map" and not "Play again".
+
+## What I did not check
+
+- Sound and music: there is no sound in this container, so I have not heard whether the music starts, changes between levels or is too loud.
+- Smooth movement: the software renderer here draws a few frames a second, so the sway, the arrival of marks and the glide to a sign were judged only from still pictures.
+- The "AI Lab start page" button on the live site.
+- Every level's own words inside the game: each level checks its own words with its own script; this script checks only the game's own page.
+- Other builders were reworking the levels while I ran the game, so a level may have changed after my last run.
+
+## What is still weak
+
+- The night map is dark and the lower third of the picture is open land, so the town and its marks are small at the top of the picture (`QUESTIONS.md`, question 10).
+- The line of the first flight is thin and much of it is behind the signs (`QUESTIONS.md`, questions 11 and 12).
+- The signs had to move away from the brief's places, and they are placed again each time the map shows, so a sign can stand in a slightly different place after a level changes what is on the town.
+- The level's own top row (its chip and name) shows under the game's bar, so the number 3 and the level's name appear twice while a level is played.
+- When the pointer rests on the nurse, her speech sign can cover part of the Make Way! sign until the pointer moves on.
