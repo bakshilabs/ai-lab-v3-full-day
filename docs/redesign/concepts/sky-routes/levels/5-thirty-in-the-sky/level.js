@@ -77,7 +77,7 @@ for (let k = 1; k <= 30; k++) {
   const shadow = s.g.children[s.g.children.length - 1];
   const c = { k, kind, cr, shadow, tau: 0, delay: k <= 20 ? 0.4 * k : k <= 28 ? 0.4 * (k - 20) : 0, v: kind === 'taxi' ? 3.5 : 4.5, padIdx: k <= 12 ? Math.floor((k - 1) / 4) : -1,
     hd: 0, off: [0, 0, 0], offT: 0, offD: 1, st: null, shown: null, ovW: 0, wobbleTill: 0, base: cr.group.scale.x, swell: 1 };
-  if (cr.trail) cr.trail(true, 16);   // the shared town's glowing trail of the fleet's colour, as long as the town lets it be (QUESTIONS.md 42)
+  if (cr.trail) cr.trail(true, 24);   // the shared town's trail of the fleet's colour: thin and plain by day, glowing at dusk; 24 of the 30 units the town allows (QUESTIONS.md 42, 49)
   c.pick = hitBox(s, cr.group, 0, -0.9, 0, 3.2, 2.6, 3.2, () => !S.boardOpen && S.step !== 'end', () => clickCraft(c));
   C.push(c);
 }
@@ -385,7 +385,7 @@ function keepDay() { counts.moveOn++; let o = {}; try { const t = localStorage.g
   const last = framed && next ? btn(next, 'sun', () => { counts.moveOn++; window.parent.postMessage({ skyRoutes: 'next', part: '5-thirty-in-the-sky' }, '*'); }) : btn('Play again', 'sun', () => { counts.moveOn++; location.href = location.pathname; });
   ui({ step: 'Your sky', say: ['You are not flying any of them. You wrote the rules, you watched, and you added a rule when one was missing. That is your job, and the autopilot cannot do it.'], tray: [last] });
   S.part = 'end'; S.run = null; S.endT0 = performance.now(); C.filter((c) => c.kind !== 'em').forEach((c, k) => { c.loop = { cx: -40 + (k % 6) * 18 + Math.sin(k) * 4, cz: -34 + Math.floor(k / 6) * 13, r: 5 + (k % 4) * 1.5, y: [18, 22, 26][k % 3], w: (k % 2 ? 1 : -1) * (0.18 + (k % 5) * 0.02), a: k * 1.3 }; });
-  for (const c of C) { c.shadow.visible = false; if (c.cr.trail) c.cr.trail(true, 16); } smooth(1.5);
+  for (const c of C) { c.shadow.visible = false; if (c.cr.trail) c.cr.trail(true, 24); } smooth(1.5);
   const l = districtLook({ time: 19, view: 'street' }); lookT = 19; applyLook(s, l, { centre: [-3, -3], half: 110 }); town.setNight(l.night); s.bloom = dayBloom(l.night); town.setClock(19, 0);
   // the family stands 13 units in front of the camera, on the flat top of the hill, so that they are seen whole above the paper band
   if (!family) family = familyGroup(group(s.g, -54.2, 9, -30.2), 2.1);
