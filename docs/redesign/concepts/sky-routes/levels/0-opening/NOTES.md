@@ -31,7 +31,7 @@ These are the four counts of the last runs, on 6 December 2026. The script print
 - **Presses to move on:** 2 in every run (the press that sets off from the map and the press of "This is our colour").
 - **Real decisions:** 4 in every run (the two colours tried on the roof, then sending the drone and sending the van, in the order the child chooses).
 - **Longest wait:** 12 seconds in every run at 1280 by 720, 1024 by 768 and 1280 by 680, with the drone first and with the van first. It is the journey, which the brief sets at 12 seconds; no wait in the race is longer.
-- **Seconds to the first action after arriving:** between 1.9 and 3.7 seconds in the runs, because the drones can be clicked as soon as the glide to the roof begins. The number changes from run to run with the speed of the software drawing.
+- **Seconds to the first action after arriving:** between 2.0 and 2.9 seconds in the last runs, because the drones can be clicked as soon as the glide to the roof begins. The number changes from run to run with the speed of the software drawing.
 
 ## What was checked and what was not
 
@@ -53,8 +53,8 @@ I did not check these things.
 - **The van ends half inside one of the Hill Homes.** The brief's road for the van ends there, and I may not change the road (`QUESTIONS.md`, section 9). It shows in the last picture of every run, to the left of the family.
 - **The roof view is a compromise.** The four drones are smaller than in the brief's view, because no camera on the roof shows both the drones and the tower with its fleet at a good size.
 - **The family on the roof and on the hill are drawn larger than their true size** (1.4 and 1.9 times), so that they reach the size the review asks for. A careful eye could notice that they are larger than the crew member beside them on the roof.
-- **A circling drone of the fleet sometimes passes close to the camera of the hill** at the end and is cut by the right edge of the picture. It is not in the pictures of the script's runs, but it appeared in two of my test pictures.
-- **In the wide view of the race at 1024 by 768**, the grandmother's sign and the drone's counter touch when the drone has landed and the camera is back on the wide view.
+- **In the repeat at double speed, the picture called "following the van" is taken after the van has already arrived** (`pictures/play-again/27-...`), because the software drawing here is slower than the ride. A child playing on a real computer sees the ride; the picture does not show it.
+- **In the camera behind the van, a street lamp and the corner of a building sometimes pass close in front of it** (`pictures/feel/15-following-the-van-the-drone-tag-at-the-edge.jpg`). It lasts a moment, but it is not a clean picture.
 - **The craft at the end of the journey are small** against the tall towers, about 25 pixels across. They read as a busy sky, but no single drone is striking.
 
 ## Decisions the brief did not cover
@@ -94,7 +94,7 @@ I ran every script again after the repairs of round 1 and looked at all six cont
 3. **Am I proud of my work?** Not yet. The repairs worked: the camera now passes through puffs of cloud with the town showing between them (`pictures/feel/01-glide-to-roof-through-the-cloud.jpg`), the grandmother, the landed drone and the van all show clearly in the last view (`pictures/feel/16-van-arrived-on-the-hill.jpg`), and the van reads as a van from behind. But the runs showed two new faults. At 1024 by 768 the drone's counter in the wide view of the race was cut by the right edge of the picture, and in the run with the van sent first, the picture of the van's arrival was taken while the camera was already gliding away, so it showed neither the van nor the grandmother. The van still ends half inside a Hill Home, which I cannot repair.
 4. **Am I impressed by the experience a child will have?** Mostly, for the same reasons; the two new faults are small but a child at 1024 by 768 would see the cut counter.
 
-What I repaired for round 3: the race's wide view has a lens of 60 degrees instead of 56, so that the drone's counter fits at 1024 by 768; and the script takes the picture of each arrival as soon as it happens, instead of half a second later.
+What I repaired for round 3: the race's wide view has a field of view of 60 degrees instead of 56, so that the drone's counter fits at 1024 by 768; and the script takes the picture of each arrival as soon as it happens, instead of half a second later.
 
 ## The proud test, round 3
 
@@ -106,3 +106,12 @@ This round carried out the repairs that the independent review asked for (`../..
 4. **Am I impressed by the experience a child will have?** Mostly. The family are now part of the story from the bus to the hill, and the van's ride no longer drags, but the two faults above are seen by a child.
 
 What I repaired for round 4: the crossing craft are taken away when the race begins; and once the drone has landed, its counter in the wide view stands to its right, clear of the grandmother's sign, which is to her left.
+
+## The proud test, round 4
+
+I ran every script again after the two repairs of round 3 (the sample path, the van first, the repeat, 1024 by 768, 1280 by 680 and the look and feel), one after another, and looked at all six contact sheets. Every run ended with no page errors and every word whole and at least 14 pixels high.
+
+1. **Is the level long enough?** Yes. The journey, the colour of the fleet and the race all play in full, and the longest wait is the 12 seconds of the journey (`pictures/play/sheet.jpg`).
+2. **Does it need more activities or scenes?** No. Each of its three parts has its own place and camera, and the review asked for no more.
+3. **Am I proud of my work?** Yes. The first picture of the journey shows the island large (`pictures/play/02-journey-0s.jpg`); the end of the journey has a busy sky between the towers (`pictures/play/05-journey-11s.jpg`); the family stand on the depot roof beside the four drones (`pictures/play/06-depot-roof.jpg`); in the wide view the grandmother's sign and the drone's time stand side by side (`pictures/play/12-race-wide-again-the-van-to-send.jpg`); and the last picture has the family, the grandmother and the landed drone together on the green, with the two times on one board (`pictures/play/14-both-arrived.jpg`, `pictures/play-van-first/14-both-arrived.jpg`). One thing that I cannot repair remains: the van's road in the brief ends against one of the Hill Homes (`QUESTIONS.md`, section 9).
+4. **Am I impressed by the experience a child will have?** Yes. Within half a minute of arriving the child has chosen a colour that the whole fleet takes on, sent a drone and flown with it over the town to the grandmother, and the van's slow road is felt in the minutes racing up on its sign (`pictures/feel/09-following-the-drone-over-the-town.jpg`, `pictures/feel/11-landing-dust-pennant-wave.jpg`, `pictures/feel/15-following-the-van-the-drone-tag-at-the-edge.jpg`).

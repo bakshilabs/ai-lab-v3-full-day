@@ -43,3 +43,11 @@ The brief gives port 8828. The instruction I was given later said to use ports f
 ## 10. The bottom of the map is empty land at night
 
 From the brief's camera the town fills the upper part of the picture and the lower third is open land, which at night is a dark area. I kept the camera as written. A camera a little further north, or a little lower, would make the town larger in the picture; that is a decision for the director.
+
+## 11. Which flight is "Your first flight"?
+
+On the sample path, Pilot Licence writes into `licence.path` the points of the flight back to the Depot (from the Hill Top green to the Depot), not the first flight out, and the end of the list is many points of hovering above the Depot pad. The map draws whatever `licence.path` holds and labels it "Your first flight". If the line should be the first flight, Pilot Licence would have to write that flight's points; this is for the director and the Pilot Licence builder, not something the game can change.
+
+## 12. The line of the first flight is hard to see on the map
+
+The line runs high over the middle of the town, where the signs of Sky Rules, Thirty in the Sky and Your Rule Book also stand, so much of it is behind the signs. Its label now slides along the line to the first place that no sign covers. A thicker line, or one drawn lower, would be a decision for the director.

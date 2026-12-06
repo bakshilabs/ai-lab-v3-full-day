@@ -171,9 +171,9 @@ function glassLayer(s, r) { const cells = glassOf(r); if (!cells.length) return 
 
 function lineLayer(s, r) { const pts = pathOf(r); if (pts.length < 2) return none(); const col = fleetColour(okColour(r.colour) ? r.colour : 'orange');
   const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(p[0], p[1], p[2]))), seg = Math.max(24, pts.length * 6), geo = new THREE.TubeGeometry(curve, seg, 0.55, 8, false);
-  const tube = new THREE.Mesh(geo, glowMat(col, 1.6, 0.95)); s.g.add(tube); const total = geo.index.count, mid = curve.getPoint(0.5);
-  const label = plate(s, W.firstFlight, [mid.x, mid.y + 3, mid.z], 'mark');
-  return { show(k) { geo.setDrawRange(0, Math.floor(total * clamp01(k) / 48) * 48); tube.visible = k > 0; label.hide = k < 0.95; },
+  const tube = new THREE.Mesh(geo, glowMat(col, 1.6, 0.95)); s.g.add(tube); const total = geo.index.count, mid = curve.getPointAt(0.5);
+  const label = plate(s, W.firstFlight, [mid.x, mid.y + 3, mid.z], 'flightname');
+  return { curve, label, show(k) { geo.setDrawRange(0, Math.floor(total * clamp01(k) / 48) * 48); tube.visible = k > 0; label.hide = k < 0.95; },
     dispose() { tube.removeFromParent(); geo.dispose(); label.el.remove(); s.plates.splice(s.plates.indexOf(label), 1); } }; }
 
 const REACH = { none: 0, narrow: 4, wide: 15 };
@@ -241,7 +241,7 @@ function unclutter() { if (!map || playing >= 0) return; resize(); const r = can
   const up = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion), P = (p) => project(p[0], p[1], p[2], r);
   // what a sign must not cover: the pads that stand in the town, the five faces, and the pills and buttons that lie over the top of the picture
   const blockers = [...padsOf(readRecord()).map((n) => ({ c: P(SITES[n - 1].at), r: 13, name: `pad ${n}` })), ...folk.map((f) => ({ c: P(f.head), r: 10, name: f.name }))];
-  const rects = [...document.querySelectorAll('.top .step, .top .trial, #corner .btn, .plate.mark')].filter((el) => el.style.display !== 'none' && el.getBoundingClientRect().width).map((el) => { const q = el.getBoundingClientRect(); return { box: [q.left - 6, q.top - 6, q.right + 6, q.bottom + 6], name: el.textContent.slice(0, 20) }; });
+  const rects = [...document.querySelectorAll('.top .step, .top .trial, #corner .btn')].filter((el) => el.style.display !== 'none' && el.getBoundingClientRect().width).map((el) => { const q = el.getBoundingClientRect(); return { box: [q.left - 6, q.top - 6, q.right + 6, q.bottom + 6], name: el.textContent.slice(0, 20) }; });
   const boxAt = (sg, y, dx) => { const x0 = LEVELS[sg.i].sign[0] + dx, z0 = sg.root.position.z, c = P([x0, y, z0]), e = P([x0 + up.x * 8.3, y + up.y * 8.3, z0 + up.z * 8.3]), rad = Math.hypot(e[0] - c[0], e[1] - c[1]), w = Math.max(sg.strip.el.offsetWidth || 0, LEVELS[sg.i].name.length * 10 + 40) + 8, sh = Math.max(sg.strip.el.offsetHeight || 0, 36);
     return { c, rad, disc: [c[0] - rad, c[1] - rad, c[0] + rad, c[1] + rad], strip: [c[0] - w / 2, c[1] + rad + 2, c[0] + w / 2, c[1] + rad + 4 + sh] }; };
   const meet = (p, q) => !(p[2] < q[0] || p[0] > q[2] || p[3] < q[1] || p[1] > q[3]);
@@ -260,7 +260,14 @@ function unclutter() { if (!map || playing >= 0) return; resize(); const r = can
   let bestAll = [...pick], bestCost = descend(); bestAll = [...pick]; let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   for (let start = 0; start < 40 && bestCost >= 100; start++) { opts.forEach((list, k) => { pick[k] = list[Math.floor(rnd() * list.length)]; }); const c = descend(); if (c < bestCost) { bestCost = c; bestAll = [...pick]; } }
   bestAll.forEach((o, k) => { pick[k] = o; });
-  const moved = [], why = {}; signs.forEach((sg, k) => { sg.place(pick[k].h, pick[k].dx); const h0 = LEVELS[sg.i].sign[1]; if (pick[k].h !== h0 || pick[k].dx) moved.push([LEVELS[sg.i].name, `height ${h0} to ${pick[k].h}`, `east ${pick[k].dx}`]);
+  const why = {};
+  // the label "Your first flight" slides along its own line to the first place that no sign, button or pill covers (the middle first)
+  const L = layers.line; if (L && L.curve) { const el = L.label.el, lw = (el.offsetWidth || 140) + 8, lh = (el.offsetHeight || 30) + 6;
+    const tries = []; for (const dy of [3, -5, 9]) for (let d = 0; d <= 0.4001; d += 0.05) for (const t of d ? [0.5 - d, 0.5 + d] : [0.5]) tries.push([t, dy]);
+    for (const [t, dy] of tries) { const q = L.curve.getPointAt(t), c = P([q.x, q.y + dy, q.z]), box = [c[0] - lw / 2, c[1] - lh, c[0] + lw / 2, c[1]];
+      const clear = box[0] > r.left + 4 && box[2] < r.right - 4 && box[1] > r.top + 4 && box[3] < r.bottom - 4 && !pick.some((o) => meet(box, o.b.disc) || meet(box, o.b.strip)) && !rects.some((o) => meet(box, o.box)) && !blockers.some((o) => meet(box, [o.c[0] - o.r, o.c[1] - o.r, o.c[0] + o.r, o.c[1] + o.r]));
+      if (clear) { L.label.pos.set(q.x, q.y + dy, q.z); break; } if (t === tries[tries.length - 1][0] && dy === tries[tries.length - 1][1]) { const m = L.curve.getPointAt(0.5); L.label.pos.set(m.x, m.y + 3, m.z); why['Your first flight'] = ['no free place on its line']; } } }
+  const moved = []; signs.forEach((sg, k) => { sg.place(pick[k].h, pick[k].dx); const h0 = LEVELS[sg.i].sign[1]; if (pick[k].h !== h0 || pick[k].dx) moved.push([LEVELS[sg.i].name, `height ${h0} to ${pick[k].h}`, `east ${pick[k].dx}`]);
     const f = [...own(sg, pick[k].b), ...signs.filter((o, m) => m !== k && hitsSign(pick[k].b, pick[m].b)).map((o) => LEVELS[o.i].name)]; if (f.length) why[LEVELS[sg.i].name] = f; });
   map.eye = save; fit(); window.game.moved = moved; window.game.why = why; }
 
