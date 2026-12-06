@@ -16,7 +16,7 @@ import { makeJourney } from './engine.js';
 import { makeCrossers } from './crossers.js';
 
 export const W = {
-  label: 'This is a trial of the journey into Sky Routes. Its words are placeholders.',
+  label: 'This is a trial level. Its words are placeholders.',
   done: 'Finished', next: 'Next', you: 'Your family',
   mapT: 'The world map', map: ['You have finished City Streets. Well done! Your family is going to the next town, Sky Routes.'], go: 'Set off for Sky Routes',
   // the brief gives one title and one sentence for everything after the press

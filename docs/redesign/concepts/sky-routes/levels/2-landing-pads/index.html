@@ -28,27 +28,31 @@
   .plate.speech.to-left { transform: translate(-100%, -50%); } .plate.speech.to-right { transform: translate(0, -50%); }
   /* the result (decision 4): a compact panel no taller than a third of the window. Florence's words run along the top; under them the three checks stand
      side by side as cards, the walk card wider; the two buttons and the list of tries stand on the right beside both */
-  .app.lpres .band { align-items: start; min-height: 0; padding-top: 8px; padding-bottom: 8px; }
+  .app.lpres .band { align-items: start; min-height: 0; padding-top: 5px; padding-bottom: 5px; }
   .app.lpres .flo { width: 96px; height: 125px; } .app.lpres .band { grid-template-columns: 96px minmax(0, 1fr); }
-  .app.lpres .right { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 6px 12px; align-items: start; }
-  .app.lpres .say { grid-column: 1; grid-row: 1; max-width: none; padding: 5px 14px 6px; font-size: 16px; line-height: 1.25; border-radius: 16px 16px 16px 6px; }
+  .app.lpres .right { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 4px 10px; align-items: start; }
+  .app.lpres .say { grid-column: 1; grid-row: 1; max-width: none; padding: 3px 12px 4px; font-size: 15px; line-height: 1.2; border-radius: 16px 16px 16px 6px; }
   .app.lpres .say p + p { margin-top: 2px; }
   .app.lpres .tray, .lpbox { display: contents; }
-  .rows { grid-column: 1; grid-row: 2; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, 1.25fr); gap: 8px; min-width: 0; align-items: stretch; }
+  .rows { grid-column: 1; grid-row: 2; display: grid; grid-template-columns: minmax(0, 2.15fr) minmax(0, 1fr) minmax(0, 1.15fr); gap: 8px; min-width: 0; align-items: stretch; }
   .side { grid-column: 2; grid-row: 1 / span 2; display: grid; gap: 6px; min-width: 0; }
-  .rrow { display: grid; grid-template-columns: minmax(0, 1fr) 28px; grid-template-areas: "b b" "rb mark"; gap: 3px 6px; align-items: end; padding: 4px 8px 6px 10px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 12px; }
-  .rrow > b { grid-area: b; font: 800 16px/1.1 var(--ui-display); }
-  .rrow .rb { grid-area: rb; display: flex; flex-wrap: wrap; gap: 3px 10px; align-items: center; align-self: start; }
+  .rrow { display: grid; grid-template-columns: minmax(0, 1fr) 24px; grid-template-areas: "b mark" "rb rb"; gap: 2px 6px; align-items: center; padding: 3px 8px 4px 10px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 12px; }
+  .rrow > b { grid-area: b; font: 800 16px/1.05 var(--ui-display); }
+  .rrow .rb { grid-area: rb; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: center; align-self: start; }
   .rrow .rb > p { flex: 1 1 130px; margin: 0; font: 600 15px/1.22 var(--ui-body); }
-  .rrow .mark { grid-area: mark; width: 26px; height: 26px; font-size: 17px; }
+  .rrow .mark { grid-area: mark; width: 24px; height: 24px; font-size: 16px; }
+  /* after the review (the band no more than a quarter of the height): in the two narrow cards the small picture stands in the title row, so the sentence has the card's whole width */
+  .rrow:not(.wide) { grid-template-columns: auto minmax(0, 1fr) 24px; grid-template-areas: "b pic mark" "p p p"; } .rrow:not(.wide) .rb { display: contents; }
+  .rrow:not(.wide) .pic { grid-area: pic; min-width: 0; } .rrow:not(.wide) .rb > p { grid-area: p; align-self: start; }
+  .rrow .rb > p { line-height: 1.15; } .rrow { row-gap: 1px; padding-top: 2px; padding-bottom: 3px; }
   .pic { flex: none; display: flex; flex-wrap: wrap; gap: 3px 8px; align-items: center; min-width: 34px; }
-  .pic.walks { display: grid; grid-template-columns: repeat(2, auto); gap: 2px 10px; }
+  .pic.walks { display: grid; grid-template-columns: repeat(2, auto); gap: 1px 8px; }
   .wk { display: flex; align-items: center; gap: 4px; font: 700 14px/1.05 var(--ui-body); white-space: nowrap; }
-  .wk svg { width: 13px; height: 20px; flex: none; } .wk b { display: block; font: 800 14px/1.05 var(--ui-display); }
+  .wk svg { width: 11px; height: 16px; flex: none; } .wk b { display: inline; margin-right: 4px; font: 800 14px/1.05 var(--ui-display); }
   .wk.long em { font-style: normal; text-decoration: underline 2px; }
-  .pic svg.ic { width: 30px; height: 26px; } .pic svg.ic.none { opacity: .45; }
+  .pic svg.ic { width: 26px; height: 22px; } .pic svg.ic.none { opacity: .45; }
   .side .btns { display: flex; gap: 6px; }
-  .side .btn { flex: 1 1 0; min-height: 52px; padding: 6px 10px; white-space: normal; line-height: 1.1; font-size: 18px; }
+  .side .btn { flex: 1 1 0; min-height: 48px; padding: 4px 8px; white-space: normal; line-height: 1.05; font-size: 17px; }
   .tried > b { display: block; margin-bottom: 3px; font: 800 16px/1.15 var(--ui-display); }
   .tryrow { display: flex; gap: 8px; align-items: flex-start; }
   .tried .chips { position: relative; flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-content: flex-start; height: 40px; overflow: hidden; }

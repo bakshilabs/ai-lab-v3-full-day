@@ -25,7 +25,7 @@ const open = async (query) => { const p = await browser.newPage({ viewport: { wi
   await p.goto(`${URL}?fx=on${query ? '&' + query : ''}`); await p.waitForFunction(() => window.sky && window.journey, null, { timeout: 300000 }); return p; };
 // every word on the page that is in sight: is any of it cut by the edge of the window or of its box, or smaller than 14 pixels?
 const checkWords = (p, name) => p.evaluate(() => { const bad = [], vw = innerWidth, vh = innerHeight;
-  for (const el of document.querySelectorAll('.step, .chip, .trial, .say p, .btn, .plate')) { const st = getComputedStyle(el), r = el.getBoundingClientRect(); if (st.display === 'none' || st.visibility === 'hidden' || !r.width || !el.textContent.trim()) continue;
+  for (const el of document.querySelectorAll('.step, .chip, .trial, .say p, .btn, .plate, .timeboard')) { const st = getComputedStyle(el), r = el.getBoundingClientRect(); if (st.display === 'none' || st.visibility === 'hidden' || !r.width || !el.textContent.trim()) continue;
     const px = parseFloat(st.fontSize); if (px < 14) bad.push(`${el.textContent.trim().slice(0, 40)} is ${px} px`);
     if (r.left < -1 || r.right > vw + 1 || r.bottom > vh + 1 || (r.top < -1 && !el.classList.contains('plate'))) bad.push(`${el.textContent.trim().slice(0, 40)} goes past the window`);
     if (el.scrollWidth > el.clientWidth + 1 && !el.classList.contains('plate')) bad.push(`${el.textContent.trim().slice(0, 40)} is cut`); }

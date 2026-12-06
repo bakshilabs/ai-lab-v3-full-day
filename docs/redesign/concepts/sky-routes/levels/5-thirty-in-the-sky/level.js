@@ -8,7 +8,7 @@ import { chime, beep } from '../../../level-kit/sound.js';
 import { buildDistrict, districtLook, applyLook } from '../../district/district.js';
 import { drone, emergencyDrone, taxi, noFly, crew, fleetColour } from '../../district/craft.js';
 import { findWay } from '../../district/routes.js';
-import { groundAt, SITES, POINTS } from '../../district/layout.js';
+import { groundAt, SITES, POINTS, toSquare, kindAt } from '../../district/layout.js';
 import { alert as ping, whoosh, urgent, flap, thud, hum, wind as windSound, ambience } from '../../district/sky-sound.js';
 import * as Mo from './model.js';
 
@@ -175,7 +175,7 @@ function layout() { let p; const now = performance.now(), dt = Math.min(0.2, (no
     if (S.running && c.kind !== 'em') { const E = [c.A, c.B].find((e) => e && flat2(p, e[0], e[2]) < 1.5), up = E ? p[1] - E[1] : 9; if (up > 1) c.up = true; else if (up < 0.1 && c.up) { c.up = false; landed(c, p); } }
     if (FEEL.hover === c) p = [p[0], p[1] + 0.3, p[2]];
     c.cr.set(p[0], p[1], p[2], c.hd); const cp = cam.position, d = Math.hypot(p[0] - cp.x, p[1] - cp.y, p[2] - cp.z);
-    c.cr.group.scale.setScalar(c.swell * (S.step === 'end' ? 1.4 : c.base * clamp(d / 105, 1, 1.8)));   /* the last picture: about the size of hilltop-19's craft */   // a far craft is drawn larger, so that every craft is about 30 pixels across or more
+    c.cr.group.scale.setScalar(c.swell * (S.step === 'end' ? 1.4 : c.base * clamp(d / 105, 0.7, 1.8)));   /* the last picture: about the size of hilltop-19's craft */   // a far craft is drawn larger, so that every craft is about 30 pixels across or more
     if (now > c.wobbleTill) c.cr.setTilt(mv > 0.02 && p[1] > 6 ? 0.16 : 0, 0); c.shown = FEEL.hover === c ? [p[0], p[1] - 0.3, p[2]] : p;
   } }
 
@@ -362,7 +362,8 @@ const setTray = (els) => $('tray').replaceChildren(...els);
    that one rule stands as a single large key card of the control desk over the place where it happened, with its three choices. The full board stays
    behind "My rules". The card uses the board's own words and choices; the child may use it or leave it, so no step is added. */
 const spot = document.createElement('div'); spot.className = 'spot desk'; spot.hidden = true; let spotOf = null;
-const SPOT_AT = { rush: () => [39, 13, -13], wind: () => (sock ? sock.getWorldPosition(new THREE.Vector3()).toArray().map((v, i) => v + (i === 1 ? 10 : 0)) : [55, 14, 12]), pad: (run) => { const p = padAt(run.closedIdx); return [p[0], p[1] + 9, p[2]]; }, sensor: () => [d17.cr.x, d17.cr.y + 4, d17.cr.z] };
+// the card stands just below its place on the screen, so that the pins, which stand above their places, stay clear
+const SPOT_AT = { rush: () => [39, 5, -13], wind: () => (sock ? sock.getWorldPosition(new THREE.Vector3()).toArray() : [55, 4, 12]), pad: (run) => padAt(run.closedIdx), sensor: () => [d17.cr.x, d17.cr.y, d17.cr.z] };
 function showSpot(run) { const ev = [...run.events].reverse().find((e) => Mo.SURPRISE.includes(e.card)); if (!ev) return hideSpot(); spotOf = { card: ev.card, run, at: SPOT_AT[ev.card](run) }; renderSpot(); $('view').append(spot); spot.hidden = false; }
 function renderSpot() { const card = spotOf.card, r = spotOf.run, last = Mo.lastTime(r.events.filter((e) => e.card === card));
   spot.innerHTML = `<div class="hd">${PIC[card]}<h3>${esc(Mo.CARDS[card].title)}</h3>${last ? `<p class="last">${esc(last)}</p>` : ''}</div><div class="ch">${Mo.CARDS[card].choices.filter(([v]) => v !== 'none').map(([v, w]) => { const i = Mo.CARDS[card].choices.findIndex(([q]) => q === v); return cardBtn(card, i, w, R[card] === v); }).join('')}</div>`; }
@@ -370,7 +371,7 @@ function hideSpot() { spotOf = null; spot.hidden = true; spot.remove(); }
 spot.onclick = (e) => { const b = e.target.closest('button'); if (!b || b.disabled) return; const card = b.dataset.card, [v] = Mo.CARDS[card].choices[+b.dataset.i]; if (R[card] !== v) setRule(card, v); renderSpot(); };
 // each picture: the card stands above its place, kept whole inside the picture
 function placeSpot() { if (!spotOf || spot.hidden) return; const v = new THREE.Vector3(...spotOf.at).project(cam), V = $('view'), w = V.clientWidth, h = V.clientHeight, sw = spot.offsetWidth, sh = spot.offsetHeight;
-  const x = clamp((v.x + 1) / 2 * w - sw / 2, 10, w - sw - 10), y = clamp((1 - v.y) / 2 * h - sh - 18, 70, h - sh - 10); spot.style.left = `${Math.round(x)}px`; spot.style.top = `${Math.round(y)}px`; }
+  const x = clamp((v.x + 1) / 2 * w - sw / 2, 10, w - sw - 10), y = clamp((1 - v.y) / 2 * h + 34, 70, h - sh - 10); spot.style.left = `${Math.round(x)}px`; spot.style.top = `${Math.round(y)}px`; }
 
 // ---- the end ----------------------------------------------------------------------------------------------------------------------------------------
 function keepDay() { counts.moveOn++; let o = {}; try { const t = localStorage.getItem('skyroutes.v1'); const v = t ? JSON.parse(t) : null; if (v && typeof v === 'object') o = v; } catch (e) { o = {}; }
@@ -446,12 +447,27 @@ function setRig(to) { const v = rigK(); Object.assign(rig, { from: v, to, t0: pe
 /* One low cut in each run (DIRECTOR-AFTER-REVIEW.md, point 2): for two seconds of the part's clock (one second on a faster repeat, since the clock then
    runs twice as fast) the camera comes down among the people at the moment that matters, then goes back up. The clock does not stop, so no wait grows. */
 function chooseCut(run) { const nz = run.events.find((e) => e.kind === 'noisy');
-  if (nz) { const g = groundAt(nz.x, nz.z); return { u: nz.u, T: [nz.x, g, nz.z], at: [nz.x, g + 6, nz.z] }; }
-  if (run.part === 'morning') return { u: 5, T: [39, 0, -3.5], eye: [39, 4.2, 13], at: [39, 5.5, -9] };                                  // the crew beside the Depot as thirty extra parcels arrive
+  if (nz) { const g = groundAt(nz.x, nz.z); return { u: nz.u, T: [nz.x, g, nz.z], at: [nz.x, g + 5.5, nz.z] }; }
+  if (run.part === 'morning') return { u: 5, T: [39, 0, -3.5], at: [39, 5.5, -9] };                                  // the crew beside the Depot as thirty extra parcels arrive
   if (run.part === 'afternoon') { const p = padAt(run.closedIdx); return { u: 5, T: p, at: [p[0], p[1] + 3.5, p[2]] }; }                   // the repair crew at the closed pad
-  return { u: 5, T: [-53.4, 0, -3.5], eye: [-43, 3.6, 9], at: [-55.5, 8.5, -6] }; }                                                          // the nurse as the emergency drone takes off
+  return { u: 5, T: [-53.4, 0, -3.5], at: [-55.5, 8.5, -6] }; }
+// where the low camera stands: 12 to 16 units from the place at a child's eye height, on open ground (never inside a building or under a roof), never
+// looking through the red glass of a no-fly square, and where it can see the people at the place, or at least the air just above them; among the
+// spots that pass, the one nearest the high camera's side is taken, so that the picture keeps the same side of the town
+const cutRay = new THREE.Raycaster();
+function cutEye(T, eye) { const base = Math.atan2(eye[0] - T[0], eye[2] - T[2]), closed = Mo.closedCells(R); cutRay.camera = cam;
+  const inGlass = (px, pz) => closed.some(([i, j]) => Math.abs(px - (12 * i - 81)) < 6.8 && Math.abs(pz - (12 * j - 69)) < 6.8);
+  const solid = (o, d, far) => { cutRay.set(o, d); cutRay.far = far; try { return cutRay.intersectObject(town.group, true).some((h) => h.object.visible !== false && h.object.material && !h.object.material.transparent); } catch (e) { return false; } };
+  const clear = (E, y) => { const o = new THREE.Vector3(...E), d = new THREE.Vector3(T[0], T[1] + y, T[2]).sub(o), len = d.length(); return !solid(o, d.normalize(), len - 3); };
+  let best = null, bs = -Infinity;
+  for (const dist of [12, 16]) for (let n = 0; n < 16; n++) { const a = base + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * Math.PI / 8, x = T[0] + Math.sin(a) * dist, z = T[2] + Math.cos(a) * dist, E = [x, Math.max(groundAt(x, z), T[1]) + 1.8, z];
+    const sq = toSquare(x, z); if (!['grass', 'road', 'park', 'square', 'meadow', 'fields'].includes(kindAt(sq.c, sq.r))) continue;
+    let through = false; for (let f = 0; f <= 1.001 && !through; f += 0.05) through = inGlass(x + (T[0] - x) * f * 0.85, z + (T[2] - z) * f * 0.85); if (through) continue;
+    if (solid(new THREE.Vector3(x, 80, z), new THREE.Vector3(0, -1, 0), 80 - E[1] - 0.3)) continue;
+    const sc = (clear(E, 1.5) ? 4 : 0) + (clear(E, 6) ? 2 : 0) - n * 0.12 - (dist > 12 ? 0.5 : 0); if (sc > bs) { bs = sc; best = E; } }
+  S.cutScore = bs; return best || [T[0], T[1] + 3, T[2] + 18]; }
 function cutView(eye) { const c = S.cut; if (!c || !S.running || c.run !== S.run) return null; const r = 0.4, u0 = c.u - 0.5, k = win(S.u, u0, u0 + 2 - r, r); if (k <= 0) return null;
-  if (!c.eye) { const T = c.T, dx = eye[0] - T[0], dz = eye[2] - T[2], n = Math.hypot(dx, dz) || 1, x = T[0] + dx / n * 16, z = T[2] + dz / n * 16; c.eye = [x, Math.max(groundAt(x, z), T[1]) + 4.5, z]; }
+  if (!c.eye) c.eye = cutEye(c.T, eye);
   return [k, c.eye, c.at]; }
 function camera(t) { if (S.step === 'end') return; const idle = !S.running && !S.boardOpen; FEEL.idle += ((idle ? 1 : 0) - FEEL.idle) * 0.05;
   const th = theta + FEEL.idle * (0.5 * Math.PI / 180) * Math.sin(t * Math.PI * 2 / 18);   // B1.2: half a degree over 9 seconds and back

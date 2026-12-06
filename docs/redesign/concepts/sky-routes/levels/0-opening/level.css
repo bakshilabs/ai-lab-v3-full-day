@@ -30,3 +30,10 @@ html, body { background: #8fc8f0; }
 .plate.edge .tip { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-origin: 0 0; }
 .plate.edge .tip::after { content: ''; position: absolute; left: var(--r, 60px); top: -10px; border: 10px solid transparent; border-left: 14px solid var(--ui-ink, #1f2a44); border-right: 0; }
 @media (max-width: 900px), (max-height: 640px) { .plate.edge { font-size: 15px; } }
+
+/* independent review (6 December 2026): the two times at the end stand together on one small board at the top left, a line for each */
+.timeboard { position: absolute; left: 16px; top: 80px; z-index: 3; padding: 8px 14px 9px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 12px; box-shadow: var(--ui-shadow-rest); font: 700 17px/1.35 var(--ui-body); color: var(--ui-ink); animation: fadein 0.4s ease both; }
+.timeboard p { margin: 0; }
+@media (max-width: 900px), (max-height: 640px) { .timeboard { font-size: 15px; top: 72px; } }
+/* independent review: Florence's bubble is about 60 per cent of the band wide */
+.band .say { flex: 0 1 60vw; max-width: none; } .band .tray { flex: 1 1 180px; }

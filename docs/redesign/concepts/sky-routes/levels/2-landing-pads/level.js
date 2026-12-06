@@ -14,7 +14,7 @@ const { bell, alert: alertSound, flap, whoosh } = SKY;
 import * as Mo from './model.js';
 
 const PART = '2-landing-pads', KEY = 'skyroutes.v1';
-setPlace({ number: 3, town: 'Sky Routes', level: 'Landing Pads', label: 'This is a first build. Its words are placeholders.' });
+setPlace({ number: 3, town: 'Sky Routes', level: 'Landing Pads', label: 'This is a trial level. Its words are placeholders.' });
 
 // ---- the record ------------------------------------------------------------------------------------------------------------------------------
 const readRec = () => { try { const r = JSON.parse(localStorage.getItem(KEY) || '{}'); return r && typeof r === 'object' && !Array.isArray(r) ? r : {}; } catch (e) { return {}; } };
@@ -54,12 +54,44 @@ function makeTable(tn, parent) {
   const top = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.2, 96), new THREE.MeshLambertMaterial({ color: '#d9b98a', map: wood })); top.scale.set(88, 1, 70); top.position.set(-3, -0.69, 0); top.receiveShadow = true; board.add(top);
   const shade = new THREE.Mesh(new THREE.CircleGeometry(1, 96), new THREE.MeshBasicMaterial({ map: radial([[0, 'rgba(40,24,8,0)'], [0.62, 'rgba(40,24,8,0)'], [1, 'rgba(40,24,8,0.42)']]), transparent: true, depthWrite: false }));
   shade.rotation.x = -Math.PI / 2; shade.scale.set(90, 72, 1); shade.position.set(-3, -0.57, 0); shade.renderOrder = 1; board.add(shade);
-  // the floor: dark blue, a little lighter in a wide pool round the board, as under a lamp
-  const fm = new THREE.MeshLambertMaterial({ color: '#ffffff', map: radial([[0, '#4a5d86'], [0.28, '#3a4b72'], [0.7, '#243253'], [1, '#1a2440']]), transparent: true });
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), fm); floor.rotation.x = -Math.PI / 2; floor.position.set(-3, -2.6, 0); floor.receiveShadow = true; parent.add(floor);
-  const far = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), new THREE.MeshLambertMaterial({ color: '#1a2440', transparent: true })); far.rotation.x = -Math.PI / 2; far.position.y = -2.7; parent.add(far);
-  return { outer, clouds, board, floors: [floor, far] };
+  // the room at the top of the Sky Tower (the director's decision 1 after the review): the board lies on a wide wooden table; behind it a wall with a wide window
+  // that shows the sky and the town; warm light comes in from the left. Everything of the room fades as the dive of "Your pads are built" begins.
+  const room = makeRoom(parent);
+  return { outer, clouds, board, floors: room.fade, room };
 }
+function makeRoom(parent) {
+  const g = new THREE.Group(); parent.add(g); const fade = [];
+  const mat = (o) => { const m = new THREE.MeshLambertMaterial({ transparent: true, fog: false, ...o }); return m; };
+  const box = (w, h, d, x, y, z, m, cast = false) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.receiveShadow = true; b.castShadow = cast; g.add(b); fade.push(b); return b; };
+  const grain = patTex('board').clone(); grain.wrapS = grain.wrapT = THREE.RepeatWrapping; grain.repeat.set(30, 22); grain.needsUpdate = true;
+  // the table: a top of warm dark wood, a little wider than the board, on four thick legs; its top is 32 units above the floor (people are about 74 tall)
+  const top = mat({ color: '#a86d3c', map: grain }); box(276, 5, 204, -3, -5.1, -2, top); box(280, 2.2, 208, -3, -2.9, -2, mat({ color: '#8a5530' }));
+  for (const [x, z] of [[-134, -98], [128, -98], [-134, 94], [128, 94]]) box(9, 29, 9, x, -21, z, mat({ color: '#7a4a28' }));
+  // the floor of the room: long pale boards
+  const fl = patTex('board').clone(); fl.wrapS = fl.wrapT = THREE.RepeatWrapping; fl.repeat.set(40, 40); fl.needsUpdate = true;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600), mat({ color: '#c99b66', map: fl })); floor.rotation.x = -Math.PI / 2; floor.position.set(0, -34, -200); floor.receiveShadow = true; g.add(floor); fade.push(floor);
+  // the wall with its wide window: the window shows the sky and, far below, the roofs and fields of the town
+  const wall = mat({ color: '#efe1c6' }), wz = -232, wx0 = -205, wx1 = 205, wy0 = 2, wy1 = 196;
+  box(900, 40, 4, 0, -18, wz, wall); box(900, 120, 4, 0, wy1 + 60, wz, wall); box(400, 260, 4, wx0 - 200, 80, wz, wall); box(400, 260, 4, wx1 + 200, 80, wz, wall);
+  const view = new THREE.Mesh(new THREE.PlaneGeometry(wx1 - wx0, wy1 - wy0), new THREE.MeshBasicMaterial({ map: windowPicture(), transparent: true, fog: false })); view.position.set(0, (wy0 + wy1) / 2, wz - 1); g.add(view); fade.push(view);
+  const frameM = mat({ color: '#fbf6ec' }); box(wx1 - wx0 + 12, 6, 8, 0, wy0 - 1, wz + 3, frameM); box(wx1 - wx0 + 12, 6, 8, 0, wy1 + 1, wz + 3, frameM);
+  for (let i = 0; i <= 4; i++) box(5, wy1 - wy0, 7, wx0 + (wx1 - wx0) * i / 4, (wy0 + wy1) / 2, wz + 3, frameM);
+  box(wx1 - wx0 + 30, 3, 18, 0, wy0 - 4, wz + 9, mat({ color: '#e7d7b8' }));
+  // warm light from the left side of the room, as from a low afternoon window
+  const warm = new THREE.DirectionalLight('#ffc78a', 1.1); warm.position.set(-320, 160, 60); warm.target.position.set(0, 0, -20); g.add(warm); g.add(warm.target);
+  return { group: g, fade, warm };
+}
+// the picture in the window: a deep sky with soft clouds, the far hills, and the town's roofs below
+function windowPicture() { const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const x = c.getContext('2d');
+  const sky = x.createLinearGradient(0, 0, 0, 512); sky.addColorStop(0, '#4f9be6'); sky.addColorStop(0.55, '#9fd0f2'); sky.addColorStop(1, '#ffe9c6'); x.fillStyle = sky; x.fillRect(0, 0, 1024, 512);
+  const sun = x.createRadialGradient(170, 300, 0, 170, 300, 260); sun.addColorStop(0, 'rgba(255,236,200,0.9)'); sun.addColorStop(1, 'rgba(255,236,200,0)'); x.fillStyle = sun; x.fillRect(0, 0, 1024, 512);
+  x.fillStyle = 'rgba(255,255,255,0.85)'; for (const [cx, cy, w] of [[300, 90, 150], [640, 60, 200], [880, 130, 120], [120, 150, 90]]) for (let k = 0; k < 5; k++) x.fillRect(cx + (k - 2) * w * 0.22 - w * 0.2, cy - (k % 2) * 14 - (k === 2 ? 14 : 0), w * 0.42, 26 + (k === 2 ? 14 : 0));
+  x.fillStyle = '#8fb8a6'; x.beginPath(); x.moveTo(0, 360); for (let i = 0; i <= 16; i++) x.lineTo(i * 64, 340 - Math.abs(Math.sin(i * 1.3)) * 40); x.lineTo(1024, 512); x.lineTo(0, 512); x.fill();
+  x.fillStyle = '#6fa86a'; x.fillRect(0, 392, 1024, 120);
+  const fields = ['#86bf5c', '#a7cf6a', '#5f9e4f', '#c9d98a']; for (let i = 0; i < 26; i++) { x.fillStyle = fields[i % 4]; x.fillRect((i * 97) % 1024, 400 + (i * 37) % 100, 70 + (i * 13) % 60, 18 + (i * 7) % 20); }
+  const roofs = ['#e5484d', '#2bb3a3', '#ff8a2a', '#5aa9e6', '#f4f1e6', '#8a63e6']; for (let i = 0; i < 40; i++) { const bx = (i * 53 + 20) % 1000, by = 410 + (i * 29) % 80, bw = 20 + (i * 11) % 22, bh = 12 + (i * 5) % 14; x.fillStyle = '#f4efe4'; x.fillRect(bx, by, bw, bh); x.fillStyle = roofs[i % 6]; x.fillRect(bx - 2, by - 6, bw + 4, 7); }
+  x.fillStyle = '#dfe9f2'; x.fillRect(470, 300, 34, 110); x.fillStyle = '#b8cfe0'; x.fillRect(470, 300, 10, 110);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
 function radial(stops) { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), g = x.createRadialGradient(128, 128, 0, 128, 128, 128);
   for (const [o, col] of stops) g.addColorStop(o, col); x.fillStyle = g; x.fillRect(0, 0, 256, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
 makeTable(town, s.g);
@@ -68,16 +100,17 @@ town.setClock(12, 0);
 // ---- the camera: one view for placing and testing (eye, look-at and angle from the brief) ---------------------------------------------------
 // The band under the picture leaves a wide, low window. So that the tray at the front is not cut off, the picture's window is moved down
 // (the eye and the angle stay as the brief gives them), and only in a window too low for that is the angle widened (QUESTIONS.md 2).
-const EYE = [0, 150, 118], AT = [-3, 0, -3];
+const EYE = [0, 52, 215], AT = [-3, 6, 0];   // after the review: lower and nearer, so that the model fills three quarters of the width and the room shows behind it
 // what must be in the picture: the front of the tray 8 pixels above the bottom, and the signs of the four groups at least 124 pixels below the top,
 // so that the pills along the top never cover them; the angle widens from 40 only as far as that needs
 const TOPS = () => Object.values(groups || {}).filter((g) => g.signAt === 'above').map((g) => [g.x, g.y + 7.4, g.z]);
 function tableView(c, pos = EYE, at = AT, fov = 40, k = 1) {
-  c.clearViewOffset(); c.position.set(...pos); c.up.set(0, 1, 0); c.lookAt(...at); const w = view.clientWidth || 1, h = view.clientHeight || 1, mb = 2 * 8 / h, mt = 2 * 134 / h; let f = fov, yF = 0;
-  for (let n = 0; n < 80; n++) { c.fov = f; c.updateProjectionMatrix(); c.updateMatrixWorld();
-    yF = V.set(0, -0.6, 77).project(c).y; const yT = Math.max(V.set(-3, 0, -73).project(c).y, ...TOPS().map((q) => V.set(...q).project(c).y + mt));
-    if (k < 1 || yT - Math.min(yF, -1 + mb) <= 2) break; f += 0.25; }
-  const up = Math.max(0, -1 + mb - yF) * k; if (up > 0) c.setViewOffset(w, h, 0, up * h / 2, w, h);
+  // the angle starts at 26 degrees and widens only as far as needed to keep the tray at the front and both sides of the model in the picture
+  c.clearViewOffset(); c.position.set(...pos); c.up.set(0, 1, 0); c.lookAt(...at); const w = view.clientWidth || 1, h = view.clientHeight || 1, mb = 2 * 8 / h; let f = k < 1 ? fov : 26;
+  for (let n = 0; n < 120 && k >= 1; n++) { c.fov = f; c.updateProjectionMatrix(); c.updateMatrixWorld();
+    const yF = V.set(0, -0.6, 80).project(c).y, xL = V.set(-93, 0, 30).project(c).x, xR = V.set(87, 0, 30).project(c).x;
+    if (yF >= -1 + mb && xL >= -0.86 && xR <= 0.86) break; f += 0.25; }
+  c.fov = k < 1 ? fov : f; c.updateProjectionMatrix(); c.updateMatrixWorld();
 }
 s.camera = (c) => tableView(c);
 // the camera drifts by half a degree and back every 18 seconds while nothing is being dragged, and leans towards a place where something happens
@@ -146,6 +179,16 @@ Mo.HOODS.forEach((h, n) => {
   const sign = plate(s, '', signAt === 'left' ? [cx - 5.5, y + 3, cz] : signAt === 'below' ? [cx, y, cz + 2.5] : [cx, y + 7.4, cz], `nb ${signAt}`);
   groups[h.id] = { h, figs, sign, signAt, x: cx, z: cz, y, pose: 'down', look: [ADULTS[2 * n], kidLook(n + 2), ADULTS[2 * n + 1]], base: figs.map((f) => f.group.position.toArray()), shownN: null, roll: 0 };
 });
+// the people in the room (the director's decision 1 after the review): two grown-ups stand behind the table, at about 150 pixels from the table top to the top of the head,
+// with a child between them; they react to what the child does at the table. Only two grown-ups fit at that size: see QUESTIONS.md 27.
+const roomPeople = [
+  child(s.g, { ...LOOKS.grandmother, k: 41 }, { at: [-84, -34, -112], heading: 0.25 }),
+  child(s.g, { k: 32, shirt: '#19b5a5', legs: '#2b3a55', skin: '#c98d5e', hair: '#1f2a44' }, { at: [40, -34, -118], heading: -0.05 }),
+  child(s.g, { ...LOOKS.crew, k: 43 }, { at: [96, -34, -110], heading: -0.3 })];
+function roomReact(kind, i = -1) { const me = stage.run, who = i >= 0 ? [roomPeople[i]] : roomPeople;
+  for (const f of who) { if (kind === 'wave') f.wave(2.2); else if (kind === 'cheer') { f.setArms(['up', 'up']); } else if (kind === 'worry') f.setArms(['ears', 'ears']); else if (kind === 'shrug') f.setArms(['fwd', 'fwd']); else f.setArms(['down', 'down']); }
+  if (kind !== 'wave') wait(kind === 'worry' ? 1.6 : 2.4).then(() => { if (me === stage.run) for (const f of who) f.setArms(['down', 'down']); }); }
+function roomPoint(x, z) { const f = x < 10 ? roomPeople[0] : roomPeople[2], me = stage.run; f.point(x, z); wait(1.4).then(() => { if (me === stage.run) { f.setArms(['down', 'down']); f.set(...f.group.position.toArray(), f === roomPeople[0] ? 0.25 : -0.3); } }); }
 const playground = [];
 for (let i = 0; i < 8; i++) { const x = -37.6 + (i % 4) * 3.2 + (i > 3 ? 1.4 : 0), z = i > 3 ? 20.2 : 17.6; playground.push(child(s.g, kidLook(i), { at: [x, 0, z], heading: 0 })); }
 const teacherFig = child(s.g, { ...LOOKS.teacher, k: BIG }, { at: [-24.5, 0, 19], heading: -0.3 });
@@ -156,7 +199,7 @@ const WALKER_SVG = '<svg viewBox="0 0 15 22" aria-hidden="true"><circle cx="8.5"
 function setSigns() { const w = Mo.walks(placedSites());
   for (const g of Object.values(groups)) { const n = w[g.h.id].n, from = g.shownN == null ? n : g.shownN, id = ++g.roll; g.shownN = n;
     const draw = (v) => { g.sign.el.innerHTML = `<span>${esc(g.h.name)}:</span><span>${WALKER_SVG}${esc(Mo.walkWords(v))}</span>`; };
-    if (from === n) { draw(n); continue; }
+    if (from === n) { draw(n); continue; } g.fresh = performance.now() + 3000 / SPEED;
     const t0 = performance.now(), step = () => { if (g.roll !== id) return; const k = Math.min(1, (performance.now() - t0) / 300 * SPEED); draw(Math.round(from + (n - from) * ease(k))); if (k < 1) requestAnimationFrame(step); }; step();
     g.sign.el.classList.remove('swell'); void g.sign.el.offsetWidth; g.sign.el.classList.add('swell'); } }
 function pose(g, p) { g.pose = p; for (const f of g.figs) if (p === 'ears') f.coverEars(true); else f.setArms(p === 'cheer' ? ['up', 'up'] : p === 'shrug' ? ['fwd', 'fwd'] : ['down', 'down']); }
@@ -254,10 +297,12 @@ let press = null;
 canvas.addEventListener('pointerdown', (e) => { if (!S.air) { S.air = true; try { SKY.ambience(12); } catch (er) { /* no sound */ } }   // the shared town's quiet bed of open air, after the first press
   if (e.button !== 0 || S.locked || !(S.step === 'place' || S.step === 'send')) return; rayAt(e); press = { x: e.clientX, y: e.clientY, P: padUnder(e), drag: false }; if (press.P && movable(press.P)) { pressFx(press.P); beep(600, 0.05); } try { canvas.setPointerCapture(e.pointerId); } catch (er) { /* fine */ } });
 canvas.addEventListener('pointermove', (e) => {
-  rayAt(e); if (!press) { const P = (S.step === 'place' || S.step === 'send') && !S.locked ? padUnder(e) : null; S.hover = P; view.classList.toggle('point', !!P || !!(S.sel && siteUnder(S.sel))); return; }
+  rayAt(e); hotGroup(e); if (!press) { const P = (S.step === 'place' || S.step === 'send') && !S.locked ? padUnder(e) : null; S.hover = P; view.classList.toggle('point', !!P || !!(S.sel && siteUnder(S.sel))); return; }
   if (!press.drag && press.P && movable(press.P) && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6) { press.drag = true; if (S.sel) unselect(); S.held = press.P; S.held.anim++; S.hover = null; view.classList.add('grabbing'); whoosh(); }
   if (press.drag) { press.lastE = { clientX: e.clientX, clientY: e.clientY }; dragAt(press.lastE); }
 });
+// the neighbourhood under the pointer (within 70 pixels of its middle) shows its walk sign first
+function hotGroup(e) { const r = view.getBoundingClientRect(); let best = null, bd = 70; for (const g of Object.values(groups)) { const v = new THREE.Vector3(g.x, g.y + 2, g.z).project(cam), d = Math.hypot((v.x + 1) / 2 * r.width + r.left - e.clientX, (1 - v.y) / 2 * r.height + r.top - e.clientY); if (d < bd) { bd = d; best = g; } } S.hotG = best; }
 // the held pad follows the pointer; this runs on every move and on every frame, so that the pad stays under the pointer while the camera leans in
 function dragAt(e) { rayAt(e); const st = siteUnder(S.held), lift = 4; let q = onPlane(lift); if (q) { const g = groundAt(q[0], q[1]); q = onPlane(g + lift) || q; }
   if (q) { // within 9 units of a free site the pad is pulled on to it; it tilts into its movement
@@ -290,7 +335,7 @@ function placeOn(P, n) {
   clearPreview(P); P.site = n; if (!P.seq) P.seq = ++S.seqN; counts.decisions++;
   const pitch = 520 + 90 * placed().length; setDown(P, () => beep(pitch, 0.1));
   const after = Mo.walks(placedSites()); setSigns();
-  for (const g of Object.values(groups)) if (before[g.h.id].n > Mo.SHORT && after[g.h.id].n <= Mo.SHORT) cheerOnce(g);
+  for (const g of Object.values(groups)) if (before[g.h.id].n > Mo.SHORT && after[g.h.id].n <= Mo.SHORT) cheerOnce(g); { const st = sites[n]; roomPoint(st.x, st.z); }
   const better = Object.keys(Mo.SITES[n].serves).filter((id) => after[id].n < before[id].n && after[id].from === n); if (better.length) preview(P, better);
   const words = [Mo.placeSentence(n, before, after)];
   if (placed().length === 3) { words.push('All 3 pads are placed. Now send the parcels: click each pad to send its drones. You can still move a pad first.'); toSend(); }
@@ -298,7 +343,7 @@ function placeOn(P, n) {
 }
 function toTray(P) { if (P.sent) clearSent(P); clearPreview(P); P.site = 0; P.seq = 0; setDown(P, () => beep(380, 0.08)); setSigns(); if (S.step === 'send') { S.step = 'place'; setStep('Place 3 landing pads'); }
   says(['People walk to a pad to collect their parcels, and everybody would like a short walk. Drag each pad on to a yellow ring.']); }
-function toSend() { S.step = 'send'; setStep('Send the parcels'); }
+function toSend() { flagG.visible = false; S.step = 'send'; setStep('Send the parcels'); }
 
 // ---- sending the parcels ---------------------------------------------------------------------------------------------------------------------
 const F = () => (S.tries.length ? 0.5 : 1);   // from the second try on, everything takes half as long
@@ -367,9 +412,9 @@ const pathLen = (pts) => { let l = 0; for (let k = 1; k < pts.length; k++) l += 
 // what happens at a site when the first drone lands there
 function landed(n, f) {
   const st = sites[n];
-  if (n === 2) { school(true); bell(); bubble(2, true); say(2, true); lean([st.x, 0, st.z]); hurt(); }
-  else if (n === 8) { pose(groups.old, 'ears'); bubble(8, true); say(8, true); whoosh(); lean([st.x, 0, st.z]); hurt(); }
-  else if (n === 5) { town.herons.flyUp(); flap(); bubble(5, true); say(5, true); lean([st.x, 0, st.z]); hurt(); }
+  if (n === 2) { roomReact('worry'); school(true); bell(); bubble(2, true); say(2, true); lean([st.x, 0, st.z]); hurt(); }
+  else if (n === 8) { roomReact('worry'); pose(groups.old, 'ears'); bubble(8, true); say(8, true); whoosh(); lean([st.x, 0, st.z]); hurt(); }
+  else if (n === 5) { roomReact('worry'); town.herons.flyUp(); flap(); bubble(5, true); say(5, true); lean([st.x, 0, st.z]); hurt(); }
   else if (n !== 4) for (const id of Object.keys(Mo.SITES[n].serves)) if (groups[id].pose !== 'ears') { pose(groups[id], 'cheer'); jump(groups[id]); }
 }
 // the aeroplane comes in along the meadow's dotted line (the path of the town's own landing), and climbs away as the first drone comes down across it
@@ -410,13 +455,34 @@ function rowsHtml(sites) { const r = Mo.results(sites);
   const pic = (row) => row === r.walk ? row.walks.map((w) => `<span class="wk${w.long ? ' long' : ''}">${WALKER_SVG}<span><b>${esc(w.name)}</b><em>${esc(Mo.minutes(w.n))}</em></span></span>`).join('')
     : row === r.quiet ? row.loud.map(() => EAR).join('') : row.unsafe.map((n) => (n === 4 ? PLANE : HERON)).join('');
   return [r.walk, r.quiet, r.safe].map((row) => `<div class="rrow${row === r.walk ? ' wide' : ''}"><b>${esc(row.check)}</b><div class="rb"><span class="pic${row === r.walk ? ' walks' : ''}">${pic(row)}</span><p>${esc(row.text)}</p></div><i class="mark ${row.mark}" role="img" aria-label="${MARKWORD[row.mark]}">${MARK[row.mark]}</i></div>`).join(''); }
+// the director's decision 7 after the review: the three checks stand as small flags on the table in front of the board, each with its mark's shape
+// (a circle with a tick, a rounded square with a dash, an eight-sided sign with a cross) and the check's name, as in the result cards
+const FLAGCOL = { g: '#1c7a45', f: '#5d6577', p: '#b3243a' };
+const flagG = new THREE.Group(); flagG.visible = false; s.g.add(flagG);
+const flags = [-52, -4, 44].map((x, i) => { const g = new THREE.Group(); g.position.set(x, -2.6, 95 - Math.abs(i - 1) * 2); flagG.add(g);
+  const wood = new THREE.MeshLambertMaterial({ color: '#7a4a26' });
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.6, 1.2, 16), wood); base.position.y = 0.6; g.add(base);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 15, 8), new THREE.MeshLambertMaterial({ color: '#efe6d6' })); pole.position.y = 7.5; g.add(pole);
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 200; const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const cloth = new THREE.Mesh(new THREE.PlaneGeometry(19.5, 7.6), new THREE.MeshBasicMaterial({ map: tex, transparent: true, fog: false })); cloth.position.set(10.2, 10.8, 0); g.add(cloth);
+  return { g, cv, tex, cloth, i }; });
+function drawFlag(F, name, mark) { const c = F.cv.getContext('2d'), W = 512, H = 200; c.clearRect(0, 0, W, H);
+  c.fillStyle = '#fffaf0'; c.strokeStyle = '#1f2a44'; c.lineWidth = 10; c.beginPath(); c.roundRect(6, 6, W - 12, H - 12, 22); c.fill(); c.stroke();
+  const cx = 100, cy = H / 2, r = 62; c.fillStyle = FLAGCOL[mark]; c.beginPath();
+  if (mark === 'g') c.arc(cx, cy, r, 0, Math.PI * 2); else if (mark === 'f') c.roundRect(cx - r, cy - r, 2 * r, 2 * r, 26); else for (let k = 0; k < 8; k++) { const a = Math.PI / 8 + k * Math.PI / 4; c[k ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * r * 1.08, cy + Math.sin(a) * r * 1.08); }
+  c.closePath(); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 15; c.lineCap = c.lineJoin = 'round'; c.beginPath();
+  if (mark === 'g') { c.moveTo(cx - 28, cy + 2); c.lineTo(cx - 8, cy + 22); c.lineTo(cx + 30, cy - 20); } else if (mark === 'f') { c.moveTo(cx - 28, cy); c.lineTo(cx + 28, cy); } else { c.moveTo(cx - 24, cy - 24); c.lineTo(cx + 24, cy + 24); c.moveTo(cx + 24, cy - 24); c.lineTo(cx - 24, cy + 24); }
+  c.stroke(); c.fillStyle = '#1f2a44'; c.font = '800 64px "Bricolage", "Inter", system-ui, sans-serif'; c.textBaseline = 'middle'; c.fillText(name, 186, cy + 4, W - 210); F.tex.needsUpdate = true; }
+function setFlags(sites) { const r = Mo.results(sites); [r.walk, r.quiet, r.safe].forEach((row, i) => drawFlag(flags[i], row.check, row.mark));
+  const me = stage.run; flagG.visible = true; flags.forEach((F, i) => { F.g.scale.setScalar(0.01); wait((0.25 + i * 0.35)).then(() => { if (me !== stage.run) return; tw(0.3, (k) => F.g.scale.setScalar(Math.max(0.01, ease(k)))); }); });
+  roomReact(r.allGood ? 'cheer' : 'shrug'); }
 function showResult() {
   S.step = 'result'; S.locked = false; rings(); const t = S.tries[S.shown]; $('view').parentElement.classList.add('lpres');
   const box = document.createElement('div'); box.className = 'lpbox';
   box.innerHTML = `<div class="rows">${rowsHtml(t.sites)}</div><div class="side"><div class="btns"></div><div class="tried"><b>Pads you have tried</b><div class="tryrow"><div class="chips">${S.tries.map((q, i) => `<button class="trybtn${i === S.shown ? ' on' : ''}" data-t="${i}" aria-pressed="${i === S.shown}">${esc(Mo.tryName(i))}</button>`).join('')}</div><div class="pager" hidden><button class="pg" data-d="-1">Earlier</button><button class="pg" data-d="1">More</button></div></div><p class="shown">${esc(Mo.siteList(t.sites))}</p></div></div>`;
   box.querySelector('.btns').append(btn('Keep these pads', 'sun', keep), btn('Move the pads and try again', '', again));
   for (const b of box.querySelectorAll('.trybtn')) b.onclick = () => { const i = +b.dataset.t; if (i === S.shown) return; beep(560, 0.06); showTry(i); };
-  ui({ step: 'What happened', say: Mo.resultSay(t.sites), tray: [box], wide: true });
+  ui({ step: 'What happened', say: Mo.resultSay(t.sites), tray: [box], wide: true }); setFlags(t.sites);
   requestAnimationFrame(pager); chime();
   // the rows arrive one at a time, 0.35 seconds apart: the picture, then the sentence, then the mark, which draws itself with its own small sound
   const run = stage.run; document.querySelectorAll('.rrow').forEach((row, i) => { setTimeout(() => { if (run !== stage.run) return; row.classList.add('in');
@@ -449,11 +515,11 @@ function again() { beep(520, 0.06); $('view').parentElement.classList.remove('lp
 // ---- keeping the pads, and the built town ---------------------------------------------------------------------------------------------------------
 function keep() { counts.moveOn++; const list = S.tries[S.shown].sites; writePads(list); built(list); }
 function built(list) {
-  S.step = 'built'; $('view').parentElement.classList.remove('lpres'); jingle();
+  S.step = 'built'; flagG.visible = false; $('view').parentElement.classList.remove('lpres'); jingle();
   const lk = districtLook({ time: 13, view: 'street' }), b = newScene(108, lk); applyLook(b, lk, { centre: [-3, -3], half: 108 });
   const t2 = buildDistrict(b.g, { hour: 13, minute: 0, night: lk.night, people: true, pads: list, colour, stops: true }); t2.setClock(13, 0); b.scene.fog.density = look.haze; const tb = makeTable(t2, b.g);
   const n = Mo.BUILT_ORDER.find((q) => list.includes(q)), st = sites[n], P0 = [st.x, st.y, st.z];
-  const to = { eye: [P0[0] + 10, P0[1] + 4, P0[2] + 12], at: [P0[0], P0[1] + 1.5, P0[2]], fov: 48 }, cv = { eye: [...EYE], at: [...AT], fov: 40, k: 1 };
+  const to = { eye: [P0[0] + 10, P0[1] + 4, P0[2] + 12], at: [P0[0], P0[1] + 1.5, P0[2]], fov: 48 }, F0 = cam.fov, cv = { eye: [...EYE], at: [...AT], fov: F0, k: 1 };
   b.camera = (c) => tableView(c, cv.eye, cv.at, cv.fov, cv.k);
   const d = drone(b.g, { colour, parcel: false }), carried = parcelBox(d.body, 0, -0.82, 0, 1); d.set(P0[0] - 24, P0[1] + 22, P0[2] - 26, 0);
   const visitor = child(b.g, { k: 1.16, ...ADULTS[4] }, { at: [P0[0] - 7, P0[1], P0[2] + 4], heading: Math.PI / 2 });
@@ -476,7 +542,7 @@ function built(list) {
        so that it comes down through the open air in front of the trees beside its last spot and not through their crowns */
     const B = [P0[0] + 4, P0[2] + 5], hx = (i, j) => EYE[i] + (B[j] - EYE[i]) * eH + (to.eye[i] - B[j]) * eV;
     cv.eye = [hx(0, 0), EYE[1] + (to.eye[1] - EYE[1]) * eV + 30 * Math.sin(Math.PI * Math.min(1, part(0, 0.5) * 0.5 + part(0.5, 1) * 0.5)) * (1 - eV), hx(2, 1)];
-    cv.at = mix(AT, to.at, ease(part(0, 0.85))); cv.fov = 40 + (48 - 40) * e; cv.k = 1 - e; b.scene.fog.density = look.haze + (lk.haze - look.haze) * e;
+    cv.at = mix(AT, to.at, ease(part(0, 0.85))); cv.fov = F0 + (48 - F0) * e; cv.k = 1 - e; b.scene.fog.density = look.haze + (lk.haze - look.haze) * e;
     // the table's rim falls away, the dark floor fades and the sky opens, the land beyond the town rises into place, and the clouds come back
     tb.board.position.y = -45 * part(0.12, 0.6) ** 2;
     const fo = 1 - part(0.1, 0.5); for (const fl of tb.floors) { fl.material.opacity = fo; fl.visible = fo > 0.01; }
@@ -506,7 +572,16 @@ function keepIn() { const vw = view.clientWidth, vh = view.clientHeight;
     const r2 = el.getBoundingClientRect(), talk = Object.values(speech).some((sp) => { if (sp.hide) return false; const q = sp.el.getBoundingClientRect(); return q.width && r2.left < q.right && r2.right > q.left && r2.top < q.bottom && r2.bottom > q.top; });
     el.style.visibility = r2.bottom > v.bottom - 4 || r2.top < v.top || hit(r2) || talk ? 'hidden' : ''; } for (const el of floorSigns()) { if (el.style.display === 'none') continue; const left = parseFloat(el.style.left) || 0, w = el.offsetWidth, toLeft = el.classList.contains('to-left'), mid = el.classList.contains('up');
   const a = mid ? left - w / 2 : toLeft ? left - w : left, shift = Math.min(0, vw - 10 - (a + w)) + Math.max(0, 10 - a); el.style.marginLeft = `${Math.round(shift)}px`; } }
-s.tick = (t) => { S.tt = t; leanTick(now()); speechTick(); depotSign.hide = CLOSE.k > 0.2; depotLine.visible = !depotSign.hide; keepIn(); runFx(); padsTick(now()); town.tick(t); for (const g of Object.values(groups)) for (const f of g.figs) f.tick(t); for (const d of flying) d.tick(t); rings(t); };
+s.tick = (t) => { S.tt = t; leanTick(now()); speechTick(); depotSign.hide = CLOSE.k > 0.2; depotLine.visible = !depotSign.hide; keepIn(); runFx(); padsTick(now()); town.tick(t); for (const g of Object.values(groups)) for (const f of g.figs) f.tick(t); for (const f of roomPeople) f.tick(t); for (const d of flying) d.tick(t); rings(t); limitSigns(); };
+// after the review: at most four signs on show at once. Speech comes first, then 'Send parcels here', then the name of the ring under a held pad,
+// then the walk signs (one that has just changed or is under the pointer before the others), and the Depot sign last
+function limitSigns() { let room = 4; const keep = (el, on) => { const ok = on && room > 0; if (ok) room--; el.style.visibility = ok ? '' : 'hidden'; };
+  for (const p of Object.values(speech)) if (!p.hide) keep(p.el, true);
+  for (const P of S.pads) if (!P.sendSign.hide) keep(P.sendSign.el, true);
+  for (const st of sites) if (st && !st.name.hide) keep(st.name.el, true);
+  const tnow = performance.now(), gs = Object.values(groups).filter((g) => g.sign.el.style.visibility !== 'hidden'), rank = (g) => (tnow < (g.fresh || 0) ? 2 : 0) + (S.hotG === g ? 1 : 0);
+  gs.sort((a, b) => rank(b) - rank(a)); for (const g of gs) keep(g.sign.el, true);
+  if (!depotSign.hide) { keep(depotSign.el, true); depotLine.visible = depotSign.el.style.visibility !== 'hidden'; } }
 // decision 6: Florence's new words fade in over her old ones, so that her box is never empty; the old words stay on top while they fade out
 { const box = $('say'); new MutationObserver((recs) => { const gone = recs.flatMap((r) => [...r.removedNodes]).filter((q) => q.nodeType === 1 && !q.classList.contains('ghost')); if (!gone.length) return;
     const now2 = [...box.children].filter((q) => !q.classList.contains('ghost')); if (gone.map((q) => q.textContent).join('|') === now2.map((q) => q.textContent).join('|')) { now2.forEach((q) => q.classList.add('same')); return; }

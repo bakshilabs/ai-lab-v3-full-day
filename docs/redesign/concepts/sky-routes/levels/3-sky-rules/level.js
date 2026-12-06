@@ -243,11 +243,11 @@ function areaHappens(name, rate = 1, quiet = false) {
 
 // the low view: when a flight first crosses the school or the lake, the camera glides down to the teacher or the ranger looking up, for two seconds
 // (one at double speed), and back. The test goes on while it is there, so no wave is made longer (director after the review, item 2)
-const LOW = { school: { eye: [-25.7, 3.5, 34.2], at: [-36, 10, 9] }, lake: { eye: [58, 3, -24], at: [38, 10, -34] } };
+const LOW = { school: { eye: [-36.5, 3.2, 29.5], at: [-33, 7, 12] }, lake: { eye: [56, 3, -34], at: [39, 7.5, -31] } };   // the teacher before the school and its bell, and the ranger on the jetty before the Sky Tower, each about 200 pixels tall
 if (QS.get('low')) { const v = QS.get('low').split(',').map(Number); LOW.school = { eye: v.slice(0, 3), at: v.slice(3, 6) }; LOW.lake = { eye: v.slice(6, 9), at: v.slice(9, 12) }; }   // ?low= tries other low views, for checking only
 let cut = null;
-function cutTo(name, rate = 1) { if (!LOW[name] || cut) return; const me = { name, w: 0 }; cut = me; document.body.classList.add('cut'); moment('cut');
-  effect(2 / rate, (k) => { if (cut !== me) return; me.w = k < 0.22 ? ease(k / 0.22) : k < 0.78 ? 1 : 1 - ease((k - 0.78) / 0.22); }, () => { if (cut === me) { cut = null; document.body.classList.remove('cut'); } }); }
+function cutTo(name, rate = 1) { if (!LOW[name] || cut) return; const me = { name, w: 0 }; cut = me; document.body.classList.add('cut'); areaSigns(false); moment('cut');
+  effect(2 / rate, (k) => { if (cut !== me) return; me.w = k < 0.22 ? ease(k / 0.22) : k < 0.78 ? 1 : 1 - ease((k - 0.78) / 0.22); }, () => { if (cut === me) { cut = null; document.body.classList.remove('cut'); areaSigns(S.step !== 'result'); } }); }
 const endCut = () => { if (QS.get('lowhold')) return; cut = null; document.body.classList.remove('cut'); };
 const placeCut = () => { if (!cut || !cut.w) return; const L = LOW[cut.name], w = cut.w; s.eye = s.eye.map((v, n) => v + (L.eye[n] - v) * w); s.at = s.at.map((v, n) => v + (L.at[n] - v) * w); };
 
@@ -500,4 +500,4 @@ if (AT_STEP === 'result' || AT_STEP === 'end') {
   Object.assign(NEARC, { from: 1, to: 1, k: 1 }); S.shown = S.tests.length - 1; showTest(S.tests[S.shown]); stepResult(); if (AT_STEP === 'end') keepRules();
 } else stepBuild(true);
 C.firstAction = +((performance.now() - T0) / 1000).toFixed(2);
-if (QS.get('lowhold')) { cut = { name: QS.get('lowhold'), w: 1 }; document.body.classList.add('cut'); }   // ?lowhold=school holds a low view, for checking only
+if (QS.get('lowhold')) { cut = { name: QS.get('lowhold'), w: 1 }; document.body.classList.add('cut'); areaSigns(false); }   // ?lowhold=school holds a low view, for checking only

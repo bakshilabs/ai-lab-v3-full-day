@@ -95,7 +95,9 @@ function buildRoof() {
   // the family on the Depot roof, seen from behind and to the side, and the crew member waving to them (see QUESTIONS.md: z -4.3 in place of -3.5)
   // with the director's roof view from the east (decision 2) they stand at the back right-hand corner of the roof, facing west towards the drones, so that
   // they are seen from behind and never stand in front of a drone (the brief had them at (39, 5, -3.5))
-  roof.people = [[-11.0, 1], [-12.2, 0], [-13.4, 2]].map(([z, i]) => fig(sky, 43.9, 5.06, z, { ...FAMILY[i], turn: -Math.PI / 2, arms: i === 0 ? ['down', 'up'] : ['down', 'down'] }));
+  // independent review (6 December 2026): the family stands at least 80 pixels tall in this picture, so they stand 1.2 units nearer the camera along the
+  // right-hand edge and are drawn 1.4 times their size, as the craft are drawn larger from a high camera (director's decision 3)
+  roof.people = [[-9.9, 1], [-10.9, 0], [-11.9, 2]].map(([z, i]) => { const f = fig(sky, 44.1, 5.06, z, { ...FAMILY[i], turn: -Math.PI / 2, arms: i === 0 ? ['down', 'up'] : ['down', 'down'] }); f.scale.multiplyScalar(1.4); return f; });
   roof.crew = crew(sky, { at: [39, 5.06, -11.5], heading: 0 }).wave(3600);
   extra.push((t) => roof.crew.tick(t));
   // the four drones on the corner launch circles, each with a yellow ring and its name under it
@@ -169,7 +171,8 @@ function confirm() { if (roof.up < 0 || step !== 'colour') return; const colour 
 const WIDE = { eye: toWorld(14, 38, 46), at: toWorld(-10, 2, -19), fov: 60 };   // wide enough that the hill and the Depot keep clear of the edges at 1024 by 768 too
 const VAN_WAY = [[30, -3], [28, 1.5], [-36, 1.5], [-36, -42], [-50, -42]];
 const SITE1 = SITES[0].at, GRAN = [-61, 9, -31];          // she stands beside the landing place of site 1 (see QUESTIONS.md)
-const DUR = { drone: 5, van: 8.5 };                          // the van's ride is 8.5 seconds so that no wait passes 12 (decision 3); its counter still runs to 14
+// independent review (6 December 2026): the van's ride plays at double speed, 5.5 seconds in place of 11, while its sign counts quickly up to 14 minutes
+const DUR = { drone: 5, van: 5.5 };
 const HOLD = 1.0, BACK = 1.4;
 const HILL_T = { eye: [-79.8, 22, -46.4], at: [-54.8, 7, -33.4], fov: 42 }, HILL = { eye: toWorld(...HILL_T.eye), at: toWorld(...HILL_T.at), fov: HILL_T.fov };   // the arrival on the hill, seen from the north-west: the green, the grandmother, the drone, the van                              // the camera stays on an arrival for 1 second, and glides back to the wide view in 1.4
 const rc = { van: null, drone: null, sent: { van: false, drone: false }, done: { van: false, drone: false }, kVan: 0, kDrone: 0, plates: {}, rings: {}, edge: {}, follow: null, queue: [], busy: false, blockT0: 0 };
@@ -190,6 +193,10 @@ function buildRace() {
   spots.van = () => [v.position.x, v.position.y + 1.2, v.position.z];
   rc.gran = grandmother(sky, { at: GRAN, heading: Math.atan2(39 - GRAN[0], -9 - GRAN[2]) }); rc.gran.group.scale.setScalar(3); rc.gran.group.visible = false;
   extra.push((t) => rc.gran.tick(t));
+  // the family on the Hill Top green at the end (independent review, 6 December 2026): they stand in front of the landing place, towards the camera of
+  // the arrival on the hill, facing the grandmother and the drone, drawn a little smaller than the grandmother so that they never hide the drone
+  rc.family = group(sky, 0, 0, 0); rc.family.visible = false;
+  [[-59.2, -38.8, 0], [-59.6, -37.3, 1], [-58.6, -40.2, 2]].forEach(([x, z, i]) => { const f = fig(rc.family, x, groundAt(x, z) + 0.06, z, { ...FAMILY[i], turn: Math.atan2(GRAN[0] + 2 - x, GRAN[2] - 1 - z), arms: i === 0 ? ['up', 'down'] : ['down', 'down'] }); f.scale.multiplyScalar(1.9); });
   rc.flag = pennant(sky, -53.5, 9, -36.5); extra.push((t) => rc.flag.tick(t));     // the hill's pennant (B6 4)
   // the two edge tags: the counter of the one not followed, at the edge of the picture with a pointer towards it
   const host = document.getElementById('plates');
@@ -229,7 +236,7 @@ async function race(direct, colour) {
 function placeCounters() { const v = rc.van, d = rc.drone; if (!v || !d) return;
   if (rc.plates.gran) rc.plates.gran.hide = !!rc.follow;
   rc.plates.van.pos.set(...toWorld(v.position.x, v.position.y + 3.4, v.position.z)); rc.plates.drone.pos.set(...toWorld(d.x, d.y + 3.4, d.z));
-  for (const what of ['van', 'drone']) { const el = rc.edge[what], other = rc.follow && rc.follow !== what; rc.plates[what].hide = !!other; el.style.display = other ? '' : 'none'; if (!other) continue;
+  for (const what of ['van', 'drone']) { const el = rc.edge[what], other = rc.follow && rc.follow !== what; rc.plates[what].hide = !!other || !!rc.ended; el.style.display = other ? '' : 'none'; if (!other) continue;
     el.firstChild.textContent = rc.plates[what].el.textContent;
     const host = document.getElementById('view'), w = host.clientWidth, h = host.clientHeight, p = new THREE.Vector3(...(what === 'van' ? toWorld(v.position.x, v.position.y + 1.5, v.position.z) : toWorld(d.x, d.y, d.z))).project(cam);
     // always on the edge of a frame that keeps clear of the pills at the top: along the line from the middle of the picture towards the one not followed
@@ -266,7 +273,7 @@ const now = () => performance.now() / 1000 * SPEED;       // the animation clock
 async function cameraWork() { if (rc.busy) return; rc.busy = true; rc.ready = false; rc.blockT0 = now();
   while (rc.queue.length) { const q = rc.queue.shift(); startFollow(q.what); await q.arrived; await wait(HOLD);
     if (rc.queue.length) continue;
-    if (rc.done.van && rc.done.drone) { waited(now() - rc.blockT0); rc.blockT0 = now(); rc.follow = null; fc.gliding = false; rc.plates.gran.pos.set(...toWorld(GRAN[0] - 0.7, GRAN[1] + 5.2, GRAN[2] + 1.3)); rc.plates.gran.el.className = 'plate speech side right'; await fc.glideTo(HILL, BACK); break; }   // seen from the north-west, her sign moves to her other side so that it no longer covers the landed drone   // the end words and Play again are already there
+    if (rc.done.van && rc.done.drone) { waited(now() - rc.blockT0); rc.blockT0 = now(); rc.follow = null; fc.gliding = false; rc.plates.gran.pos.set(...toWorld(GRAN[0] - 0.7, GRAN[1] + 5.9, GRAN[2] + 1.3)); rc.plates.gran.el.className = 'plate speech side right'; endBoard(); await fc.glideTo(HILL, BACK); break; }   // seen from the north-west, her sign moves to her other side so that it no longer covers the landed drone   // the end words and Play again are already there
     if (rc.sent.van && rc.sent.drone) continue;
     rc.follow = null; fc.gliding = false; await fc.glideTo(WIDE, BACK); }
   if (!(rc.done.van && rc.done.drone)) { rc.follow = null; fc.gliding = false; rc.ready = true; window.sky.ready = true; }
@@ -304,6 +311,10 @@ function driveVan() { const v = rc.van, pts = VAN_WAY, segs = []; let L = 0; for
 // a counter that changes swells once (B2 6)
 function setCount(p, text) { if (p.el.textContent === text) return; p.el.textContent = text; p.el.classList.remove('bump'); void p.el.offsetWidth; p.el.classList.add('bump'); }
 
+// at the end the two counters become one small board at the top left, with a line for each (independent review, 6 December 2026)
+function endBoard() { rc.plates.van.hide = rc.plates.drone.hide = true; rc.ended = true; rc.family.visible = true;
+  const b = document.createElement('div'); b.className = 'timeboard'; for (const p of [rc.plates.drone, rc.plates.van]) { const l = document.createElement('p'); l.textContent = p.el.textContent; b.append(l); }
+  document.getElementById('view').append(b); }
 function finish() {
   step = 'end'; jingle();
   const next = QS.get('next'), tray = framed && next ? [btn(next, 'sun', () => { counts.moveOn++; tell('next'); })] : framed ? [] : [btn(WORDS.again, '', playAgain)];
