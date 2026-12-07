@@ -44,8 +44,8 @@ if (only !== 'closing') {
 }
 if (only !== 'opening') {
   await open('closing.html'); console.log('the closing built the district at better =', await p.evaluate(() => window.part.better), 'from the record', await record());
-  await shot('ride-home', 2500); await click('Look at the street'); await step('street'); await shot('street-laid-out', 1800); await click('Next'); await step('side'); await shot('what-you-did', 1800);
-  await click('Go to the bridge'); await step('goals'); await shot('goal-board-empty', 1500); await tap('goal', 'safe'); await shot('one-goal', 900); await tap('goal', 'air'); await tap('goal', 'hospital'); await shot('three-goals', 900);
+  await shot('ride-home', 2500); await click('Look at the street'); await step('street'); await shot('street-laid-out', 1800); await click('Next'); await step('debrief'); await shot('mission-debrief', 1800);
+  await click("Florence's three questions"); await step('q1'); await click('Skip the questions'); await step('goals');   // 7 Dec 2026: the debrief replaced the third look; the questions are skipped here (../game/pictures/debrief/ has them) await shot('goal-board-empty', 1500); await tap('goal', 'safe'); await shot('one-goal', 900); await tap('goal', 'air'); await tap('goal', 'hospital'); await shot('three-goals', 900);
   await tap('goal', 'air'); await shot('one-taken-back', 900); await tap('goal', 'air'); await p.waitForTimeout(600);
   await click('Put these goals on the bridge'); await shot('goals-go-up', 2600 * speed + 800); await step('end'); await shot('district-open', 1500); console.log('the record after the closing:', await record());
   // the same closing after an hour in which the child changed little: the street is still mostly for cars, and the town is less bright and less green

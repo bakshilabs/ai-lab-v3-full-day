@@ -2,7 +2,7 @@
 // The child follows five people through the same quarter of an hour, pins on the noticeboard where each journey went wrong,
 // and then asks Florence to count cars, vehicles or people. Florence counts exactly what she is asked to count.
 // The part happens before the child has changed anything, so the shared district is car town (better is 0).
-// It reads nothing from the record of the game and writes nothing. Every word on the screen is a placeholder.
+// It reads nothing from the record of the game. It writes one thing: the words the child asks Florence to count (detective.asked, 7 Dec 2026). Every word on the screen is a placeholder.
 import { B, blk, group, place, THREE } from '../../level-kit/blocks.js';
 import { newScene, setScene, start, plate, glowMarks, hitBox, tw, wait, ease, back, project, canvas, QS, SPEED } from '../../level-kit/stage.js';
 import { $, ui, btn, says, setPlace, meter, sentenceRow, esc } from '../../level-kit/shell.js';
@@ -227,10 +227,14 @@ const many = (n, w) => `${n} ${UNIT[w][n === 1 ? 0 : 1]}`, totalPlate = plate(s,
 // a strip under the plan says what Florence counts at each of the child's five pins. It stands clear of the plan, so it covers nothing
 const stripDraw = (w) => (k, W, H) => { rr(k, 0, 0, W, H, 18, '#ffffff', INK, 8); text(k, `${['Cars', 'Vehicles', 'People'][w]} at your pins:`, 26, H * 0.66, H * 0.36); let x = 470; for (const j of JOURNEYS) if (j.pinned) { k.drawImage(pinCanvas(j.pin, 96), x, (H - 96) / 2, 96, 96); text(k, String(j.pinned[3][w]), x + 108, H * 0.7, H * 0.5); x += 226; } };
 const strip = sign(g, BX + 0.02, BY - 0.42, BZ, BW, 0.56, () => {}, { ry: PI / 2, px: PW / BW, tint: '#e9e5da' }); strip.visible = false;
+// The Mission Debrief (7 Dec 2026, docs/redesign/DEBRIEF-AND-QUIZ.md, game 2) needs to know what the child asked Florence to count: each word chosen is added, in order,
+// to the record of the game as detective.asked. This is the only thing this part writes, and the part plays the same without it
+const askedFor = (word) => { try { const KEY = 'citystreets.v1', r = JSON.parse(localStorage.getItem(KEY) || '{}'), rec = r && typeof r === 'object' && !Array.isArray(r) ? r : {}; const asked = rec.detective && Array.isArray(rec.detective.asked) && td.askedOnce ? rec.detective.asked : [];
+  td.askedOnce = true; rec.detective = { asked: [...asked, word] }; localStorage.setItem(KEY, JSON.stringify(rec)); } catch (e) { /* the part plays without the record */ } };
 const pinMeshes = []; function countStep() { td.state = 'count'; for (const m of pinMeshes) tw(0.6, (k) => m.scale.setScalar(1 - 0.42 * ease(k))); show({}); sunAt(-6, 10); setCam(VIEW.count, false, 1.6); const words = [undefined], tried = {}; let busy = false;
   strip.visible = false;
   const tally = document.createElement('div'); tally.className = 'tally'; tally.dataset.alive = 'panel';
-  const pick = async (gap, w) => { if (busy) return; busy = true; td.want = ''; words[0] = w; mode = SENTENCE[1][w]; strip.visible = false; draw();
+  const pick = async (gap, w) => { if (busy) return; busy = true; td.want = ''; words[0] = w; mode = SENTENCE[1][w]; askedFor(mode); strip.visible = false; draw();
     for (const [n, total] of STAGES[w].entries()) { planSign.paint(drawPlan(mode, n)); totalPlate.hide = false; totalPlate.el.textContent = many(total, w); beep(440 + n * 70, 0.09); if (n === (w === 2 ? 3 : 1) && w) { note(`fill-${w}`); await until(() => !td.hold); } await wait(n === STAGES[w].length - 1 ? 0.5 : 1.1); }
     tried[w] = true; strip.paint(stripDraw(w)); strip.visible = true; if (w === 2) chime(); busy = false; draw(); };
   const draw = () => { const [sen, row] = sentenceRow(SENTENCE, words, 0, () => {}, pick), w = words[0]; sen.style.flexBasis = 'auto'; tally.innerHTML = [0, 1, 2].map((q) => `<span class="${tried[q] ? 'on' : ''}"><b>${tried[q] ? STAGES[q][STAGES[q].length - 1] : '?'}</b> ${UNIT[q][1]}</span>`).join('');

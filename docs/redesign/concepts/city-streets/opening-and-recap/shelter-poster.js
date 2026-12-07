@@ -62,7 +62,7 @@ const farPic = (served) => `<svg class="cs-far" viewBox="0 0 220 96" aria-hidden
 // the goal card the child gave Florence in the opening
 const goalPic = (id, w = 120) => img(cardPic(id, w), 'cs-goal');
 // the change the child kept in the morning rush, on a paper slip, and the concert settings when there are any
-const rushPic = (rush, big) => `<span class="cs-slips"><span class="cs-slip"><small>Monday</small><b>${esc(rush.change)}</b></span>${big && rush.concert.length ? `<span class="cs-slip is-concert"><small>Saturday night</small>${rush.concert.map((c) => `<b>${esc(c)}</b>`).join('')}</span>` : ''}</span>`;
+const rushPic = (rush, big) => `<span class="cs-slips"><span class="cs-slip"><b>${esc(rush.change)}</b></span>${big && rush.concert.length ? `<span class="cs-slip is-concert">${rush.concert.map((c) => `<b>${esc(c)}</b>`).join('')}</span>` : ''}</span>`;
 
 // ---- the Mission Debrief: three headings, always in this order ------------------------------------------------------------------------------------------------
 // say gives the closing's own sentences for the street and the shuttle, so that the board and the ride home say the same thing

@@ -309,7 +309,7 @@ function stepBook() {
   soft();
 }
 function stepQuestions(n) {
-  sky.step = `q${n + 1}`; document.querySelector('.band').classList.remove('bookband'); MD.placeQuestions(dctx); turnAgain();
+  sky.step = `q${n + 1}`; ringsOn = false; signEl.hidden = true; openRing = null; document.querySelector('.band').classList.remove('bookband'); MD.placeQuestions(dctx); turnAgain();
   MD.ask(dctx, n, (thanked) => { MD.close(); stepJobs(thanked); });
 }
 

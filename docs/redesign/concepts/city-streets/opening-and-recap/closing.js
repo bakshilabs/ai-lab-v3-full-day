@@ -106,9 +106,10 @@ const RIDE = { faces: () => [fromBus(theBus, 10.2, 4.6, -0.8), fromBus(theBus, 1
 function rideCam() { if (!ride) return; const [e, a, fov] = RIDE[ride](); s.eye = e; s.at = a; s.fov = fov; s.sun.position.set(e[0] + L.sun[0], L.sun[1], L.sun[2]); s.sun.target.position.set(e[0], 0, 0); if (ride === 'street') spacePlates.forEach((p) => { p.pos.x = theBus.position.x - 12; }); }
 
 // ---- the steps ------------------------------------------------------------------------------------------------------------------------------------
+const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);   // repair 7 Dec 2026: a count at the start of a sentence begins with a capital letter
 const say = { street: () => { const parts = KINDS.filter((k) => kind(k)).map((k) => `${NUM[kind(k)]} ${kind(k) === 1 ? ONE[k] : MANY[k]}`); return `This is Cross Street as you laid it out: ${parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0]}.`; },
   route: () => `Your bus route has ${NUM[route.stops.length] || route.stops.length} stop${route.stops.length === 1 ? '' : 's'}, and it ${route.servesFarHomes ? 'reaches' : 'does not reach'} the far homes.`,
-  shuttle: () => `The shuttle passed ${NUM[shuttle.passed.length] || shuttle.passed.length} of your tests.${shuttle.untested.length ? ` ${shuttle.untested.length === 1 ? 'One situation is' : `${NUM[shuttle.untested.length] || shuttle.untested.length} situations are`} still untested.` : ''}`,
+  shuttle: () => `The shuttle passed ${NUM[shuttle.passed.length] || shuttle.passed.length} of your tests.${shuttle.untested.length ? ` ${shuttle.untested.length === 1 ? 'One situation is' : `${cap(NUM[shuttle.untested.length] || String(shuttle.untested.length))} situations are`} still untested.` : ''}`,
   rush: () => `In the morning rush you made one change: ${rush.change}.${rush.concert.length ? ' When the concert came, you changed the plan again.' : ''}` };
 // 1. the ride home, in three looks: the family's faces, the street from above the deck, and the way ahead to the bridge from behind the family
 function stepRide() { G.step = 'ride'; ride = 'faces'; busV = 1.25; ui({ step: 'The ride home', say: ['Look at Cross Street now. You chose what mattered here, and I helped you do it.', 'It is 6:00 in the evening, and we are riding home to Eco Town.'], tray: [btn('Look at the street', 'sun', lookStreet)] }); }
@@ -135,7 +136,7 @@ async function lookSide() { if (busy) return; busy = true; beep(520, 0.1); await
 function showDebrief() { closeBoard(); G.step = 'debrief'; document.body.classList.add('debrief');
   shownBoard = dqBoard({ title: 'Mission Debrief', frame: shelter(D.goal), columns: columns(D, say), cls: 'cs-board' });
   ui({ step: '', say: [DQ.say], tray: [btn(DQ.three, 'sun', () => ask(0))] }); }
-async function ask(n) { closeBoard(); document.body.classList.add('quiz'); const qs = questions(D); quiz.length = Math.min(quiz.length, n); let skipped = false;
+async function ask(n) { closeBoard(); document.body.classList.add('quiz'); ui({ step: '', say: [], tray: [] }); const qs = questions(D); quiz.length = Math.min(quiz.length, n); let skipped = false;
   for (let k = n; k < 3; k++) { G.step = `q${k + 1}`; const p = question({ ...qs[k], number: k + 1, of: 3, lead: k === 0 ? DQ.lead : undefined, cls: 'cs-q',
       reward: (i, el) => { lamp(el, 'green'); clap(); } });
     const scr = $('view').querySelector('.dq-q.cs-q'); if (scr) { questionCase(scr, D.goal); for (const t of scr.querySelectorAll('.cs-gf')) toy(t); }

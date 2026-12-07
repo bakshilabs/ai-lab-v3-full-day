@@ -16,7 +16,7 @@ import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush,
 // page is the part's own page, which is loaded from the part's own folder as it is. writes is what the part adds to the record
 export const STEPS = [
   { id: 'opening', name: 'The town opens', page: '../opening-and-recap/index.html', writes: ['goal'] },
-  { id: 'traffic-detective', name: 'Traffic Detective', page: '../traffic-detective/index.html', writes: [] },
+  { id: 'traffic-detective', name: 'Traffic Detective', page: '../traffic-detective/index.html', writes: ['detective'] },
   { id: 'build-the-network', name: 'Plan the Bus Route', page: '../build-the-network/index.html', writes: ['route'] },
   { id: 'redesign-the-street', name: 'Redesign the Street', page: '../redesign-the-street/index.html', writes: ['street'] },
   { id: 'shuttle-test', name: 'The Shuttle Test', page: '../shuttle-test/index.html', writes: ['shuttle'] },
@@ -70,6 +70,7 @@ const writeRecord = (r) => { try { if (r) localStorage.setItem(RECORD, JSON.stri
 // the shuttle that passed everything it was tested on, and the far-homes bus stop with the three settings at the park gate
 export const READY = {
   goal: 'crossing',
+  detective: { asked: ['cars', 'vehicles', 'people'] },   // 7 Dec 2026: what the child asked Florence to count, for the Mission Debrief's second question
   route: { stops: ['Shops', 'School', 'Crossroads', 'Far homes', 'Offices'], servesFarHomes: true },
   street: ['walking', 'trees', 'cars', 'cars', 'bus', 'walking'],
   shuttle: { passed: ['clear', 'rain', 'cones', 'cyclist', 'dog', 'crossing', 'dark', 'dog+dark', 'cyclist+rain'], notPassed: [], untested: ['fog', 'snow', 'ice'] },

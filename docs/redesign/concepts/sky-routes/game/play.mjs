@@ -138,9 +138,15 @@ const LEVEL = {
       await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await p.mouse.down(); await p.mouse.move(a.x + a.width / 2 + 10, a.y + a.height / 2 + 10, { steps: 2 }); await p.mouse.move(b.x + b.width / 2, b.y + b.height * 0.6, { steps: 10 }); await p.mouse.up(); await p.waitForTimeout(500); };
     await f.waitForFunction(() => window.ready, null, { timeout: T }); await p.waitForTimeout(4000); await save(p, 'rule-book-start');
     if (await f.locator('.ring[data-k="pad"]').count()) await ring('pad'); await p.waitForTimeout(1200); if (await f.locator('.ring[data-k="flight"]').count()) await ring('flight'); await p.waitForTimeout(1200);
-    await press('Open my rule book'); await p.waitForTimeout(3200); await press('Next'); await p.waitForTimeout(1500);
+    // since the Mission Debrief (DEBRIEF-AND-QUIZ.md, game 3): the night, then "Who decides?", then the rule book as the debrief, then Florence's three questions, then the jobs
+    await press('Next'); await p.waitForTimeout(1500);
     await drag(1, 'people'); await drag(4, 'people'); await p.waitForTimeout(2400); await drag(2, 'people'); await drag(3, 'people'); await drag(5, 'autopilot');
-    await f.waitForSelector('button:text-is("Next")', { timeout: T }); await p.waitForTimeout(1200); await press('Next'); await f.waitForFunction(() => document.querySelector('.ring[data-k="drone"]'), null, { timeout: T }); await p.waitForTimeout(1500);
+    await f.waitForSelector('button:text-is("Next")', { timeout: T }); await p.waitForTimeout(1200); await press('Next'); await until(f, () => window.sky.step === 'debrief'); await p.waitForTimeout(3200); await save(p, 'rule-book-debrief');
+    await press("Florence's three questions");
+    for (let k = 1; k <= 3; k++) { await until(f, (q) => window.sky.step === q && document.querySelector('.dq-ans'), `q${k}`); await p.waitForTimeout(800); const a = f.locator('.dq-ans').first(), bb = await a.boundingBox();
+      await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2, { steps: 4 }); await p.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.waitForTimeout(1600); if (k === 2) await save(p, 'rule-book-question2');
+      await press(k < 3 ? 'Next question' : 'Go on'); }
+    await f.waitForFunction(() => document.querySelector('.ring[data-k="drone"]'), null, { timeout: T }); await p.waitForTimeout(1500);
     await ring('drone'); await until(f, () => window.sky.step === 'end'); await p.waitForTimeout(1500); },
 };
 

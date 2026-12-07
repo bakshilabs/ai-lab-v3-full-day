@@ -101,9 +101,10 @@ function fitBook(ctx, b) { const { view } = ctx, el = b.el, book = el.querySelec
   el.style.top = `${Math.max(8, view.clientHeight - book.offsetHeight - 8)}px`; }
 
 let shown = null, ro = null;
+const setup = (ctx) => use({ into: ctx.ov, say: says, tray: (els) => setTray(els), button: (label, kind, fn) => btn(label, kind === 'sun' ? 'sun' : '', fn), note: () => beep(560, 0.09), ding: chime });
 export function close() { if (shown) shown.close(); shown = null; if (ro) ro.disconnect(); ro = null; document.body.classList.remove('debrief', 'quiz'); }
 export function debrief(ctx, onQuestions) {
-  close(); use({ into: ctx.ov, say: says, tray: (els) => setTray(els), button: (label, kind, fn) => btn(label, kind === 'sun' ? 'sun' : '', fn), note: () => beep(560, 0.09), ding: chime });
+  close(); setup(ctx);
   document.body.classList.add('debrief');
   shown = board({ title: W.title, frame: bookFrame(ctx), columns: cardsOf(ctx), cls: 'sr-board' });
   fitBook(ctx, shown); requestAnimationFrame(() => shown && fitBook(ctx, shown)); ro = new ResizeObserver(() => shown && fitBook(ctx, shown)); ro.observe(ctx.view);
@@ -145,7 +146,7 @@ function qs(ctx) { const { E, rec, P, COL, dayBoard, sameDays, RULE_ICONS } = ct
 
 // Asks the questions from number n (0, 1 or 2), keeps the answer clicked first for each in the record's quiz (or 'skipped'), and then calls onEnd(thanked):
 // thanked is true when the child went through all three, so that Florence can say her thanks in the farewell. Nothing is counted or shown as a result
-export async function ask(ctx, n, onEnd) { close(); document.body.classList.add('quiz'); const list = qs(ctx), quiz = [];
+export async function ask(ctx, n, onEnd) { close(); setup(ctx); document.body.classList.add('quiz'); const list = qs(ctx), quiz = [];
   try { const q = BK.stored().quiz; if (Array.isArray(q)) quiz.push(...q.slice(0, n)); } catch (e) { /* none */ }
   while (quiz.length < n) quiz.push('skipped');
   for (let k = n; k < 3; k++) { const q = list[k]; ui({ step: '', say: [], tray: [] }); if (ctx.onQuestion) ctx.onQuestion(k);
