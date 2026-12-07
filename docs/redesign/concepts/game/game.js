@@ -61,12 +61,13 @@ const done = new Set(); try { for (const i of JSON.parse(localStorage.getItem(KE
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...done])); } catch (e) { /* the game goes on without it */ } };
 // The record of each level for the Mission Debrief: what the level sent with its end message (../level-kit/flow.js), the newest one for each level.
 // It is kept on this device only, replaced when a level is played again and emptied by "Start a new town". ?record=sample, poor or none uses a ready-made record instead
-// (records.js) and leaves the device's memory alone. The child's answers to the three questions are not kept anywhere
+// (records.js) and leaves the device's memory alone. The child's first answers to the three questions are kept on this device too (owner, 7 Dec 2026: no name is asked, so this is fine)
 const REC_KEY = 'eco-town-record-1', REC_Q = QS.get('record');
 let records = Array(6).fill(null); try { const r = JSON.parse(localStorage.getItem(REC_KEY) || 'null'); if (Array.isArray(r)) records = LEVELS.map((_, i) => (r[i] && typeof r[i] === 'object' ? r[i] : null)); } catch (e) { /* no record, and the debrief says so */ }
 if (REC_Q === 'sample') records = SAMPLE.map((r) => r); else if (REC_Q === 'poor') records = POOR.map((r) => r); else if (REC_Q === 'none') records = Array(6).fill(null);
 const saveRecords = () => { if (REC_Q) return; try { localStorage.setItem(REC_KEY, JSON.stringify(records)); } catch (e) { /* the debrief uses what is in memory */ } };
-const quiz = [];   // the answer clicked first for each question, or 'skipped', in memory only
+const quiz = [];   // the answer clicked first for each question, or 'skipped'; kept on this device
+const QUIZ_KEY = 'eco-town-quiz-1', saveQuiz = () => { if (REC_Q) return; try { localStorage.setItem(QUIZ_KEY, JSON.stringify(quiz)); } catch (e) { /* the game goes on without it */ } };
 const shown = new Set(done);                                    // the places that the town already shows as built
 const nextOf = () => LEVELS.findIndex((_, i) => !done.has(i));   // the first level that is not done, or -1 when all six are done
 let town = null, playing = -1, frame = null;
@@ -93,7 +94,7 @@ function band(arrived = -1, busy = false) { const n = nextOf(), count = done.siz
   // on the AI Lab site (eco-town/concepts/game/ under the start page) one more button goes back to the start page (owner, 25 Nov 2026)
   const hub = ONSITE ? [btn(W.hub, 'small', () => { location.href = new URL('../../../', location.href).href; })] : [];
   document.body.classList.add('home'); ui({ stepHtml: titleHtml, say, tray: [prog, ...hub, ...(count ? [fresh] : []), go], over: '' }); }
-function askReset() { ui({ stepHtml: titleHtml, say: W.resetAsk, tray: [btn(W.resetNo, 'sun', () => band()), btn(W.resetYes, '', () => { done.clear(); shown.clear(); save(); records = Array(6).fill(null); saveRecords(); home(); })], over: '' }); }
+function askReset() { ui({ stepHtml: titleHtml, say: W.resetAsk, tray: [btn(W.resetNo, 'sun', () => band()), btn(W.resetYes, '', () => { done.clear(); shown.clear(); save(); records = Array(6).fill(null); saveRecords(); quiz.length = 0; saveQuiz(); home(); })], over: '' }); }
 // the town by day, with the places that are done already built
 function home() { town = setScene(makeTown({ built: shown, next: nextOf(), onPick: (i) => open(i) })); signs(); band(); }
 
@@ -133,7 +134,7 @@ function debrief() { closeBoard(); document.body.classList.add('debrief'); shown
 async function ask(n) { closeBoard(); document.body.classList.add('quiz'); const qs = questions(records, names); quiz.length = Math.min(quiz.length, n);
   for (let k = n; k < 3; k++) { const q = qs[k]; ui({ stepHtml: '', say: [], tray: [], over: '' });
     const a = await question({ number: k + 1, of: 3, ...q, lead: k === 0 ? W.qLead : undefined, cls: 'et-q', reward: (i, el) => { if (town && town.flash) town.flash(q.place); if (q.pulse) q.pulse(el, i); } });
-    quiz[k] = a; if (a === 'skipped') { for (let j = k + 1; j < 3; j++) quiz[j] = 'skipped'; return jobs(false); } }
+    quiz[k] = a; if (a === 'skipped') { for (let j = k + 1; j < 3; j++) quiz[j] = 'skipped'; saveQuiz(); return jobs(false); } saveQuiz(); }
   jobs(true); }
 function jobs(thanked = false) { closeBoard(); town.aboveCards(); ui({ step: W.jobsTitle, say: [...(thanked ? [W.thanks] : []), W.jobsLine, W.breakLine], tray: [btn(W.back, '', home)],
   over: W.jobs.map(([who, what], k) => `<div class="card job">${JOBPIC[k]}<p><b>${esc(who.replace(/^An? /, '').replace(/^./, (c) => c.toUpperCase()))}</b>${esc(who)} ${esc(what)}</p></div>`).join('') }); }
