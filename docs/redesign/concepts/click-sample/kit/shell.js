@@ -28,7 +28,8 @@ export function setPlace({ number = 1, town = 'Eco Town', level = '', label = PL
 // ==== What can be pressed, and less clutter (docs/redesign/CLICKABLE-AND-CLUTTER.md; click sample on the Land level, 7 Dec 2026) ====
 let PLACE = { number: 1, town: 'Eco Town', level: '' };
 // The level's title shows as plain words for about three seconds when the level starts, and then fades away (pressable.js). The flow calls it at the start of the level
-export function showTitle() { pTitle($('view'), PLACE.town, PLACE.level, 3000); }
+// ?titlems= is for the recording machine only, which draws so slowly that three seconds pass before its first picture
+export function showTitle() { pTitle($('view'), PLACE.town, PLACE.level, +new URLSearchParams(location.search).get('titlems') || 3000); }
 // The small controls fold into one round button in the corner (pressable.js). In a level opened by itself the only control is the music, with the game's own
 // words "Music on" and "Music off"; the level's name sits beside it as plain words. In the whole game the way back to the town would join it here
 const CORNER = { musicOn: 'Music on', musicOff: 'Music off' };
@@ -45,6 +46,12 @@ watchPressable({ press: PRESS, next: NEXT, off: (el) => el.classList.contains('u
 // a press plays its sound. Buttons that already play a sound of the level's own (the look buttons, the word buttons, the flag colours, the "Here" signs) keep theirs
 document.addEventListener('click', (e) => { const b = e.target.closest('.btn:not(.lookchip), button.tok:not(.used), .press-corner-btn'); if (b && !b.disabled) beep(620, 0.05); }, true);
 
+// Florence breathes: frames 0 to 3 of her sheet, three each second
+{ let n = 0; setInterval(() => { n = (n + 1) % 4; $('flo').style.setProperty('--col', n); }, 333); }
+
+// ---- the band: the title of the step, Florence's words, and the buttons beside them -------------------------------------
+// cls: 'sun' is the yellow button for the one thing to do next, 'sun big' is the test button, and '' is a quiet button
+export const btn = (label, cls, fn) => { const b = document.createElement('button'); b.className = `btn ${cls}`; b.textContent = label; b.onclick = fn; return b; };
 // Click sample (7 Dec 2026): instructions that only repeat what a button already says are removed. A level lists them in CUT, word for word; a listed sentence is
 // taken out whole wherever Florence would say it, and no other word is changed
 export const CUT = [];
