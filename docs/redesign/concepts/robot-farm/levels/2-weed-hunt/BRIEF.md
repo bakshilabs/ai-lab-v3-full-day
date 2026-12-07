@@ -35,7 +35,7 @@ Traits: leaf (feathery, round, spiky, heart, long), tone (green, dark, brown) an
 **Results that must come out:**
 - With tags only on the six sunny plants, rightly labelled: every sunny test plant is right; the two muddy carrots, the muddy lettuce and the muddy kale are pulled; the two shaded thistles and the shaded bindweed are left standing; and Mina's pumpkin is pulled. That is 11 of 18 right.
 - With twelve tags (the six sunny plants, Mina's pumpkin, a muddy carrot, a muddy lettuce, a muddy thistle, a shaded thistle and a shaded carrot, all rightly labelled) no plant is treated wrongly, and Digby asks about no more than three.
-- With no tag in the mud, at least two crops are pulled there, whatever else is tagged.
+- With no brown example at all (the dock not tagged and no muddy plant tagged), Digby is not sure about the dock, and stops to ask.
 
 ## Step by step
 

@@ -11,6 +11,8 @@ body.home .step small { display: block; margin-top: 5px; font: 700 17px/1 var(--
 .plate.lv small { margin-top: 3px; font-size: 13px; }
 .plate.lv .mark { width: 24px; height: 24px; font-size: 15px; font-style: normal; }
 .plate.lv:hover { outline: 4px solid var(--ui-sun); outline-offset: 2px; }
+/* every sign over a place can be clicked, so each has the hard ink shadow of a button and rises under the mouse (button colour rule, 7 Dec 2026); the next place stays yellow */
+.plate.lv { box-shadow: 0 5px 0 var(--ui-ink); } .plate.lv:hover { box-shadow: 0 7px 0 var(--ui-ink); margin-top: -2px; } .plate.lv.on { background: var(--ui-sun); }
 .plate.lv.off { pointer-events: none; }
 /* the six squares come from tokens.css (.ui-progress); here they only get a caption */
 .prog { display: flex; align-items: center; gap: 10px; font: 700 16px/1.2 var(--ui-body); color: var(--ui-ink-soft); }

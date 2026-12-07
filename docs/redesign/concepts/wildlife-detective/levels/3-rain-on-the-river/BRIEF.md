@@ -1,6 +1,6 @@
 # Step 3: Rain on the River
 
-About 8 minutes. Port 8874. Every word below is a placeholder.
+About 7 minutes. Port 8874. Every word below is a placeholder.
 
 ## What this level is for
 

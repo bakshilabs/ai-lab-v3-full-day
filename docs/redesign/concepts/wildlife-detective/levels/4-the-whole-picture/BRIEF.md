@@ -1,6 +1,6 @@
 # Step 4: The Whole Picture
 
-About 8 minutes. Port 8875. Every word below is a placeholder.
+About 7 minutes. Port 8875. Every word below is a placeholder.
 
 ## What this level is for
 
@@ -29,7 +29,7 @@ Four yellow switches stand in the band, each with a picture and a name. Each one
 2. **Switch the layers on.** Florence: "Here is the whole reserve. Switch on each kind of evidence and look." The child clicks the four switches in any order; each layer arrives over one second with its own soft sound. Any layer can be switched off and on again at any time. Florence says one sentence for each as it first comes on, for example for the water: "The oxygen is low at the pool and on the line just below it."
 3. **Something in Spotter's picture cannot be right.** When Spotter's layer has been seen, Florence says: "Spotter has named every patch of ground. Look closely. Is every name right? Click any patch to fly down and look." Every patch is clickable. A patch shows a thin yellow edge under the pointer.
    - The wood: a low look among dripping alders, with Hoot on a branch. It is a wood.
-   - The reeds: a low look along the boardwalk, with Pip. They are reeds.
+   - The reeds: a low look along the boardwalk, with Nib. They are reeds.
    - The Wildflower Meadow: a low look through wet flowers, with the two deer. It is a meadow.
    - The Old Pipe's "Pollution": a low look at the orange stain, bright and ugly, running into clear water in which small fish swim. Florence: "Spotter is quite sure that this is pollution. The stain is certainly orange. Remember what the water said here." (If the point below the pipe was not tested in level 3, she says: "We did not test the water here.")
    - The "meadow" on the pool: a low look from the angler's jetty. It is a thick, flat green carpet lying on the water. A coot walks across it. The ranger pushes a pole through it, and dark water wells up. Florence: "Spotter was very sure that this is meadow grass. It is lying on the water of Kingfisher Pool." This is the level's reveal.

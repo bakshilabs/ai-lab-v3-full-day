@@ -1,6 +1,6 @@
 # Step 2: Follow Ripple
 
-About 8 minutes. Port 8873. Every word below is a placeholder.
+About 7 minutes. Port 8873. Every word below is a placeholder.
 
 ## What this level is for
 

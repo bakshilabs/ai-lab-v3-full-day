@@ -1,6 +1,6 @@
 # Step 1: Night Cameras
 
-About 8 minutes. Port 8872. Every word below is a placeholder.
+About 7 minutes. Port 8872. Every word below is a placeholder.
 
 ## What this level is for
 
@@ -41,7 +41,7 @@ Photographs 6 and 8 are a pair: the same answer with the same sureness, of which
    - At the Footbridge, Dart the mink slips along the stones beside the measuring stick and is plainly half its first band long; small paw prints are in the mud.
    - At the angler's jetty, the ranger hooks the dark shape with a pole and lifts the end of a mossy branch out of the water.
    - At the Upper Riffle, trout flick over the stones and Flash dives from a branch and comes up with a fish.
-   - At the Reedbeds, Pip the vole sits up on the boardwalk's edge and eats a reed.
+   - At the Reedbeds, Nib the vole sits up on the boardwalk's edge and eats a reed.
    - At Kingfisher Bank, the perch is empty and a spider's web hangs across the nest hole.
 6. **The wall changes.** Back in the Hide, each print for a visited place gets a small dawn photograph of the truth clipped to it, with its name in the child's colour ("A branch", "A mink"). Where the truth differs from the child's answer, Florence says so plainly and kindly: "You agreed that this was a pike. At the jetty we found a branch." The child clicks the print to pin the new answer.
 7. **The result.** The wall arranges itself into two rows under two headings, "Spotter was very sure" (five prints) and "Spotter was not sure" (three prints). Each print shows Spotter's label, the truth as far as it is known, and only then a tick, a cross or a dash for "cannot tell". Florence reads the wall, with numbers taken from it: "Spotter was very sure five times. It was right three times, wrong once, and once nobody can tell. Spotter was not sure three times. It was right once and wrong twice. Being very sure did not make it right." Then the ranger: "Plenty of fish at the Upper Riffle. Not one in the pool, as far as we can see. And Ripple did not come to the pool last night." One yellow button: "Go to the reserve map".
