@@ -1,0 +1,243 @@
+[
+ {
+  "scene": "hall",
+  "errorsOff": 0,
+  "sameWords": true,
+  "toys": 51,
+  "reachable": 46,
+  "unreachable": [
+   "furniture furniture 40",
+   "furniture furniture 65",
+   "furniture furniture 66",
+   "furniture furniture 67"
+  ],
+  "hoverOk": 46,
+  "hoverNo": [],
+  "clickOk": 46,
+  "clickNo": [],
+  "kinds": {
+   "sign": 9,
+   "furniture": 15,
+   "building": 3,
+   "lamp": 4,
+   "family": 3,
+   "person": 2,
+   "tree": 2,
+   "shuttle": 1,
+   "clock": 1,
+   "label": 4,
+   "florence": 1,
+   "panel": 1
+  },
+  "outside": 1,
+  "grid": {
+   "toy": 95,
+   "sky": 24,
+   "ground": 44,
+   "paper": 26,
+   "control": 3
+  },
+  "gridNone": 0,
+  "open": {
+   "ground": true,
+   "sky": true,
+   "paper": true
+  },
+  "special": "clock (clock 64)",
+  "unchanged": true,
+  "rest": {
+   "reacting": 0,
+   "wraps": 0,
+   "pieces": 0,
+   "dom": 0
+  },
+  "look": {
+   "n": 215,
+   "mean": 0.666,
+   "max": 5.1
+  },
+  "nods": 1,
+  "errors": [],
+  "ok": true
+ },
+ {
+  "scene": "board",
+  "errorsOff": 0,
+  "sameWords": true,
+  "toys": 50,
+  "reachable": 46,
+  "unreachable": [
+   "furniture furniture 65",
+   "furniture furniture 66",
+   "furniture furniture 67"
+  ],
+  "hoverOk": 46,
+  "hoverNo": [],
+  "clickOk": 46,
+  "clickNo": [],
+  "kinds": {
+   "sign": 9,
+   "furniture": 16,
+   "building": 3,
+   "lamp": 4,
+   "family": 3,
+   "person": 2,
+   "tree": 2,
+   "shuttle": 1,
+   "clock": 1,
+   "label": 3,
+   "florence": 1,
+   "panel": 1
+  },
+  "outside": 1,
+  "grid": {
+   "toy": 86,
+   "sky": 24,
+   "ground": 43,
+   "paper": 21,
+   "control": 18
+  },
+  "gridNone": 0,
+  "open": {
+   "ground": true,
+   "sky": true,
+   "paper": true
+  },
+  "special": "clock (clock 64)",
+  "unchanged": true,
+  "rest": {
+   "reacting": 0,
+   "wraps": 0,
+   "pieces": 0,
+   "dom": 0
+  },
+  "look": {
+   "n": 148,
+   "mean": 0.541,
+   "max": 1.3
+  },
+  "nods": 1,
+  "errors": [],
+  "ok": true
+ },
+ {
+  "scene": "bay",
+  "errorsOff": 0,
+  "sameWords": true,
+  "toys": 50,
+  "reachable": 14,
+  "unreachable": [
+   "lamp lamp 17",
+   "lamp lamp 18",
+   "family family 27",
+   "furniture furniture 66",
+   "furniture furniture 67",
+   "furniture furniture 68",
+   "furniture furniture 69",
+   "furniture furniture 70"
+  ],
+  "hoverOk": 14,
+  "hoverNo": [],
+  "clickOk": 14,
+  "clickNo": [],
+  "kinds": {
+   "building": 2,
+   "family": 2,
+   "shuttle": 1,
+   "furniture": 2,
+   "sign": 1,
+   "clock": 1,
+   "label": 3,
+   "florence": 1,
+   "panel": 1
+  },
+  "outside": 28,
+  "grid": {
+   "toy": 104,
+   "sky": 31,
+   "task": 12,
+   "ground": 16,
+   "paper": 16,
+   "control": 13
+  },
+  "gridNone": 0,
+  "open": {
+   "ground": true,
+   "sky": true,
+   "paper": true
+  },
+  "special": "clock (clock 64)",
+  "unchanged": true,
+  "rest": {
+   "reacting": 0,
+   "wraps": 0,
+   "pieces": 0,
+   "dom": 0
+  },
+  "look": {
+   "n": 52,
+   "mean": 0.454,
+   "max": 1.4
+  },
+  "nods": 0,
+  "errors": [],
+  "ok": true
+ },
+ {
+  "scene": "plate",
+  "errorsOff": 0,
+  "sameWords": true,
+  "toys": 51,
+  "reachable": 10,
+  "unreachable": [
+   "furniture furniture 65",
+   "furniture furniture 66",
+   "furniture furniture 68",
+   "furniture furniture 69",
+   "furniture furniture 70"
+  ],
+  "hoverOk": 10,
+  "hoverNo": [],
+  "clickOk": 10,
+  "clickNo": [],
+  "kinds": {
+   "building": 1,
+   "shuttle": 1,
+   "sign": 1,
+   "furniture": 2,
+   "label": 3,
+   "florence": 1,
+   "panel": 1
+  },
+  "outside": 36,
+  "grid": {
+   "toy": 140,
+   "sky": 2,
+   "ground": 21,
+   "paper": 25,
+   "control": 4
+  },
+  "gridNone": 0,
+  "open": {
+   "ground": true,
+   "sky": true,
+   "paper": true
+  },
+  "special": "sign (sign 45)",
+  "unchanged": true,
+  "rest": {
+   "reacting": 0,
+   "wraps": 0,
+   "pieces": 0,
+   "dom": 0
+  },
+  "look": {
+   "n": 40,
+   "mean": 0.395,
+   "max": 1
+  },
+  "nods": 1,
+  "errors": [],
+  "ok": true
+ }
+]

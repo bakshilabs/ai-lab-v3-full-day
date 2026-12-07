@@ -192,7 +192,7 @@ if (!OFF) {
   function reach3d(o) { const r = canvas.getBoundingClientRect(), vr = view.getBoundingClientRect(), b = o.userData.alive.lbox; if (!b) return null; o.updateMatrixWorld(true);
     for (const fx of [0.5, 0.3, 0.7, 0.15, 0.85]) for (const fy of [0.5, 0.3, 0.75, 0.9, 0.12]) for (const fz of [0.5, 0.2, 0.8]) { const w = new THREE.Vector3(b.min.x + (b.max.x - b.min.x) * fx, b.min.y + (b.max.y - b.min.y) * fy, b.min.z + (b.max.z - b.min.z) * fz).applyMatrix4(o.matrixWorld).project(cam);
       if (w.z > 1 || w.z < -1) continue; const x = r.left + (w.x + 1) / 2 * r.width, y = r.top + (1 - w.y) / 2 * r.height; if (x < vr.left + 2 || x > vr.right - 2 || y < vr.top + 2 || y > vr.bottom - 2) continue;
-      const ow = ownerAt(x, y); if (ow.type === 'toy' && ow.o === o) return [Math.round(x), Math.round(y)]; } return null; }
+      const ow = ownerAt(x, y); if (ow.type === 'toy' && ow.o === o && ![[0, -12], [0, 12], [-12, 0], [12, 0]].some(([dx, dy]) => { const e = document.elementFromPoint(x + dx, y + dy); return e && e.closest(CONTROL); })) return [Math.round(x), Math.round(y)]; } return null; }   /* the scan keeps 12 pixels away from a real button, which may nod over the place */
   // whether any part of a thing's box is inside the picture and in front of the camera (a thing behind the camera or outside the frame is not on show)
   // how tall the thing stands in the picture, in pixels (the sample pictures choose the largest thing of each kind)
   function sizeOnScreen(o) { const b = o.userData.alive.lbox; if (!b) return 0; const r = canvas.getBoundingClientRect(); let y0 = Infinity, y1 = -Infinity, x0 = Infinity, x1 = -Infinity;
