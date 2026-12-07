@@ -98,8 +98,8 @@ if (!OFF) {
     if (!all || all.n !== P.children.length) { P.updateMatrixWorld(true); const pinv = new THREE.Matrix4().copy(P.matrixWorld).invert(); all = { n: P.children.length, list: P.children.filter((m) => !m.userData.alive && !m.userData.aliveWrap).map((m) => { const b = new THREE.Box3().setFromObject(m).applyMatrix4(pinv); return { m, b }; }) }; boxesOf.set(P, all); }
     const own = a.box.clone().applyMatrix4(o.matrix), grown = own.clone().expandByScalar(0.6), c = new THREE.Vector3(), s = new THREE.Vector3(), gs = grown.getSize(new THREE.Vector3());
     a.blocks = all.list.filter(({ m, b }) => m.visible && !b.isEmpty() && own.containsPoint(b.getCenter(c)) && (b.getSize(s), s.x <= gs.x && s.y <= gs.y && s.z <= gs.z)).map(({ m }) => m); return a.blocks; }
-  // how large a thing's movements are: a thing taller than 12 units uses half; the tag may say otherwise (the clock tower and the tall blocks use a third)
-  function sizeOf(o) { const a = o.userData.alive, s = a.lbox.getSize(new THREE.Vector3()), sc = new THREE.Vector3().setFromMatrixScale(o.matrixWorld); return { h: s.y * sc.y, sy: sc.y, amp: (a.amp ?? (s.y * sc.y > 12 ? 0.5 : 1)) * RM() }; }
+  // how large a thing's movements are: a thing taller than 12 units uses 0.7 (so that its movement still shows in a still picture); the tag may say otherwise (the clock tower and the tall blocks use a third)
+  function sizeOf(o) { const a = o.userData.alive, s = a.lbox.getSize(new THREE.Vector3()), sc = new THREE.Vector3().setFromMatrixScale(o.matrixWorld); return { h: s.y * sc.y, sy: sc.y, amp: (a.amp ?? (s.y * sc.y > 12 ? 0.7 : 1)) * RM() }; }
   function react(o, mode, local, extra = {}) { const a = o.userData.alive, K = KINDS[a.kind]; let list = mode === 'click' ? K.click : K.hover; if (a.cone) list = mode === 'click' ? CONE.click : CONE.hover; if (!list) return null;
     // a thing that does not move (the water) only shows its piece
     if (!list.length) { if (scan) scan.reactions.push({ name: nameOf(o), kind: a.kind, mode, moved: !!(KINDS[a.kind].piece || KINDS[a.kind].hoverPiece), sound: null, piece: true }); return null; }
