@@ -350,7 +350,7 @@ function placeNames(active, mover) { const cr = canvas.getBoundingClientRect(), 
     const tries = []; for (const g of [8, 30, 56, 86, 120, 160, 210, 270]) for (const q of [...order, ...diag]) tries.push(out(q, g));
     const lineOf = (x, y) => { const b = { l: x, t: y, r: x + w, b: y + h }, c = nearIn(b, R.cx, R.cy), e = ringEdge(R, c[0], c[1]); return Math.hypot(c[0] - e[0], c[1] - e[1]) > 2 ? [e, c] : null; };   /* the third played review: every name is joined to its ring by a line, however near it stands */
     const ok = (x, y, strict, table = false, loose = false) => { const b = { l: x, t: y, r: x + w, b: y + h }; if (b.l < V.l || b.r > V.r || b.t < V.t || b.b > V.b) return false; if (pad && hits(b, pad, 4)) return false;
-      if (![[b.l, b.t], [b.r, b.t], [b.l, b.b], [b.r, b.b]].every(([px, py]) => overBoard(px, py, table))) return false;   /* never in the sky */
+      if (![[b.l - 4, b.t - 4], [b.r + 4, b.t - 4], [b.l - 4, b.b + 4], [b.r + 4, b.b + 4]].every(([px, py]) => overBoard(px, py, table))) return false;   /* never in the sky, with a little room to spare */
       if (!loose && lines.some((M) => segHits(M[0], M[1], b, 3))) return false;   /* never across another name's line */
       if (Object.values(rb).some((q) => hits(b, q, 3)) || done.some((q) => hits(b, q, 4))) return false; if (strict && signs.some((q) => hits(b, q, 2))) return false;
       const L = lineOf(x, y); if (L) { if (pad && segHits(L[0], L[1], pad, 2)) return false; if (done.some((q) => segHits(L[0], L[1], q, 2))) return false;
