@@ -46,7 +46,7 @@
 .live .dots i, .rc .dots i { width: 8px; height: 16px; border: 2px solid var(--ui-ink); border-radius: 4px 4px 1px 1px; box-sizing: border-box; display: inline-block; }
 .dots { display: inline-flex; gap: 2px; vertical-align: -2px; } .dots.did i { background: var(--ui-ink); } .dots.wait i { border-style: dotted; background: #fff; }
 /* the three results side by side, over the bottom of the picture: the goal on the left of each card and what happened on the right */
-.over .rc { pointer-events: auto; display: grid; grid-template-columns: 132px 1fr; gap: 4px 12px; align-items: center; padding: 8px 12px 9px; }
+.over .rc { pointer-events: auto; cursor: default; display: grid; grid-template-columns: 132px 1fr; gap: 4px 12px; align-items: center; padding: 8px 12px 9px; }
 .rc .rl { display: grid; gap: 6px; justify-items: start; }
 .rc .rh { display: grid; gap: 4px; font: 800 17px/1.1 var(--ui-display); }
 .rc .rh canvas { width: 64px; height: 32px; border: 2px solid var(--ui-ink); border-radius: 6px; background: #fffdf0; }

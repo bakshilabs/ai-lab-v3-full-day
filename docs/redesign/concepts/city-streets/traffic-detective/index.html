@@ -18,6 +18,7 @@
   /* The three photographs of a journey. They lie over the bottom of the picture, and the noticeboard stays in view above them. */
   .over.photos { grid-template-columns: repeat(3, 336px); justify-content: center; }
   .over .card.photo { cursor: pointer; padding: 7px 8px 8px; gap: 3px; }
+  .over .card.photo { box-shadow: 0 5px 0 var(--ui-ink); } .over .card.photo:hover { box-shadow: 0 8px 0 var(--ui-ink); background: #fff; } .over .card.photo:active { box-shadow: 0 1px 0 var(--ui-ink); } /* a photograph can be clicked, so it looks pressable (7 Dec 2026) */
   .card.photo img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: 3px solid var(--ui-ink); border-radius: 10px; background: #c9bda6; }
   .card.photo b { font: 800 21px/1.15 var(--ui-display); }
   .card.photo span { font: 700 17px/1.25 var(--ui-body); }
