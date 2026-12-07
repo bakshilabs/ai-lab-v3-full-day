@@ -85,14 +85,28 @@ The yellow knob of the Sky Rules slider, the yellow choices in Sky Rules and Mak
 
 ## Results of the scans
 
-RESULTS-PLACEHOLDER
+Each game was played through by its own play-through script, with the scanner loaded, once on the code as it was before the repair and once on the code as it is now. The numbers below count the different kinds of problem element on each page (one line in the summary for each kind), not every time one was seen.
+
+Before the repair, the scans found 54 kinds of problem element across the Eco Town pages (4 in Land, 7 in Homes, 6 in Getting around, 4 in Food, 7 in Power, 4 in School, 4 on the joined game's start and 14 while playing through the joined game), 39 in City Streets and 24 in Sky Routes. The commonest by far was the yellow step name at the top of every screen.
+
+After the repair, the scans found no problem element in any of the three games: none in any Eco Town level, none in the joined Eco Town game, none in City Streets and none in Sky Routes.
+
+The play-throughs also show that nothing else broke. Every Eco Town level and the joined game played to its end without an error on the page. The City Streets play-through made all 17 of its pictures with no errors on the page. The Sky Routes play-through played all seven levels, went back into three of them from the town map, and reported no errors on the page and every word on the game's own page whole and at least 14 pixels high. The repair changes only colours, shadows and cursors, none of which moves or resizes anything, so no words were cut.
 
 ## Pictures
 
 The before-and-after contact sheets are in `docs/redesign/button-colour/`:
 
-SHEETS-PLACEHOLDER
+- `eco-town-before-after.jpg`: eight pairs from Land, Homes, Getting around, Food, Power, School and the joined game's town map.
+- `city-streets-before-after.jpg`: pairs from the start screen, the journey and the start and end of each part.
+- `sky-routes-before-after.jpg`: seven pairs from the opening, the town map and each level.
+
+Some of the changed elements appear only for a moment during play (for example a pressed try button or a dragged card), so not every change can be seen in these pictures. The scans are the proof for those.
 
 ## What remains
 
-REMAINS-PLACEHOLDER
+- In the Food and Power levels, Florence's words say "the yellow sign" and "the yellow tag". The words could not be changed in this work, so those navy signs keep a yellow edge. When the words are next written, they should no longer call the sign yellow, and the yellow edge can then go.
+- The locked signs on the Sky Routes map stay grey, as the director asked. They look like signs that cannot be used, which is right.
+- One lane colour key in a City Streets picture is a sandy yellow, because it matches the colour of the pavement in the 3D picture. It is a key, not a label, and it was left as it is.
+- Other agents are adding sound and music to Sky Routes and hover reactions to City Streets at the same time as this work. This work changed only styles and colours in those games, and re-read each file before editing it. Anything those agents add later should follow the same rule: a thing that only reacts to the mouse must not look like a button and must not be yellow.
+- Every later game should use the kit's calm step name and labels and keep yellow for things the child can click.

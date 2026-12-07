@@ -108,4 +108,4 @@ if (media && !media.__skyNoted) { const pl = media.play; media.play = function (
 let downAt = -1e9;
 window.addEventListener('pointerdown', (e) => { const b = e.target && e.target.closest && e.target.closest('button'); if (b) downAt = performance.now(); }, true);
 window.addEventListener('click', (e) => { const b = e.target && e.target.closest && e.target.closest('button'); if (!b || b.disabled || b.classList.contains('hold')) return;
-  const now = performance.now(), t0 = now - downAt < 3000 ? downAt : now; setTimeout(() => { if (lastStart >= t0 - 5) return; beep(620, 0.06); }, 60); });
+  const now = performance.now(), t0 = now - downAt < 3000 ? downAt : now; setTimeout(() => { if (lastStart >= t0 - 5) return; beep(620, 0.06); }, 60); }, true); // seen before the button's own work, which may disable or replace it
