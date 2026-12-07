@@ -48,7 +48,7 @@ The builder followed `../ALIVE-PLAN.md`. Where the plan was silent, or could not
 
 22. **A thing taller than 12 units moves a little further** (a strength of 0.7 instead of 0.5), so that a tall building still shows its movement in a still picture. The clock tower and the tall blocks keep their own smaller strength of a third.
 
-23. **A thing far from the camera hops higher,** up to twice the usual height, in proportion to how small it looks on the screen. This is for the high camera of Morning Rush and the far views of the model, where a hop of normal height could not be seen. The glint of a structure grows in the same way.
+23. **A thing far from the camera hops higher,** up to twice the usual height, and always at least 14 pixels on the screen, but never more than one and a half times its own height. This is for the high camera of Morning Rush, the far views of the model and the world map of the journey, where a hop of normal height could not be seen. The flashes, rings, falling leaves and glints grow with distance in the same way, up to eight times their size near the camera (it was three).
 
 24. **The scan never clicks within 12 pixels of a control.** A tappable label nods when the pointer is over it, and its nod can move it over a pixel the scan had chosen beside it; the click then reached the label and opened the next step of the part. This rule is only in the scan; the game itself is unchanged.
 

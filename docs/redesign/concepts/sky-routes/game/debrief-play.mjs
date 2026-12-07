@@ -28,6 +28,10 @@ async function openClosing(size, part, change) { const [W, H] = size.split('x').
 async function click(p, loc) { await loc.waitFor({ state: 'visible', timeout: T }); const b = await loc.boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 5 }); await p.waitForTimeout(250); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2); }
 const press = (p, f, words) => click(p, f.locator(`button:text-is("${words}")`).last());
 const answer = (p, f, i) => click(p, f.locator('.dq-ans').nth(i));
+// the time from the mouse press to the moment the farewell's title shows, measured inside the page so that a slow software renderer does not count
+const watchFarewell = (f) => f.evaluate(() => { window.__c = 0; window.__t = 0; addEventListener('pointerup', () => { window.__c = performance.now(); }, { capture: true, once: true });
+  new MutationObserver(() => { if (!window.__t && document.getElementById('step').textContent.includes('Robot Farm')) window.__t = performance.now(); }).observe(document.getElementById('step'), { childList: true, characterData: true, subtree: true }); });
+const farewellMs = (f) => f.evaluate(() => Math.round(window.__t - window.__c));
 const step = (f, s) => f.waitForFunction((q) => window.sky.step === q, s, { timeout: T });
 const say = (f) => f.evaluate(() => document.getElementById('say').innerText.replace(/\s+/g, ' ').trim());
 
@@ -44,7 +48,8 @@ const check = (f, name) => f.evaluate(() => { const bad = [], words = [], yellow
     for (const k of b.querySelectorAll('.sr-book, .dq-ev, .dq-side')) { const q = k.getBoundingClientRect(); for (const [n, o] of [['the placeholder label', lab], ['the corner chip', chip]]) if (q.left < o.right && q.right > o.left && q.top < o.bottom && q.bottom > o.top) bad.push(`${k.className} covers ${n}`); } }
   return { bad, yellow, text: words.join(' | ') }; }).then(({ bad, yellow, text }) => {
   for (const b of bad) { problems.push(`${name}: ${b}`); console.log(`   PROBLEM ${b}`); } for (const y of yellow) { problems.push(`${name}: yellow on something that cannot be clicked: ${y}`); console.log(`   YELLOW ${y}`); }
-  const m = text.match(/\b(score|scores|right|wrong|correct|incorrect|points?)\b|[✓✔✕✗★☆]|\b\d+\s*(of|out of)\s*3\b/gi); if (m) { hits.push(`${name}: ${[...new Set(m)].join(', ')}`); console.log(`   WORDS FOUND ${[...new Set(m)].join(', ')}`); } });
+  // "Question 1 of 3" shows the place only, and "There is no score." is the plan's own sentence before the first question; both are left out of the search and named in the report
+  const m = text.replace(/Question \d of 3/g, '').replace(/There is no score\./g, '').match(/\b(score|scores|right|wrong|correct|incorrect|points?)\b|[✓✔✕✗★☆]|\b\d+\s*(of|out of)\s*3\b/gi); if (m) { hits.push(`${name}: ${[...new Set(m)].join(', ')}`); console.log(`   WORDS FOUND ${[...new Set(m)].join(', ')}`); } });
 async function save(p, f, name) { const file = path.join(OUT, `${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 84 }); shots.push(file); console.log(`pictures/debrief/${name}.jpg`); await check(f, name); }
 
 const RUNS = {
@@ -68,7 +73,7 @@ const RUNS = {
     await answer(p, f, 2); await p.waitForTimeout(1300); await save(p, f, 'sample-11-q2-second-other-meant'); console.log('   Florence:', await say(f));
     await press(p, f, 'Next question'); await step(f, 'q3'); await p.waitForTimeout(900); await save(p, f, 'sample-12-q3-asked');
     await answer(p, f, 2); await p.waitForTimeout(700); await save(p, f, 'sample-13-q3-other-hint');
-    const g0 = Date.now(); await press(p, f, 'Go on'); await step(f, 'jobs'); console.log(`   "Go on" after a hint reached the farewell in ${Date.now() - g0} ms`);
+    await watchFarewell(f); await press(p, f, 'Go on'); await step(f, 'jobs'); console.log(`   "Go on" after a hint reached the farewell ${await farewellMs(f)} ms after the press`);
     await p.waitForTimeout(3200); await save(p, f, 'sample-14-farewell'); console.log('   Florence:', await say(f));
     const rec = await f.evaluate(() => JSON.parse(localStorage.getItem('skyroutes.v1'))); console.log('   quiz kept:', JSON.stringify(rec.quiz), 'whoDecides:', JSON.stringify(rec.whoDecides));
     if (JSON.stringify(rec.quiz) !== '[0,1,2]') problems.push(`sample: quiz kept as ${JSON.stringify(rec.quiz)}, not [0,1,2]`);
@@ -78,7 +83,7 @@ const RUNS = {
   async poor() { const { p, f } = await openClosing('1280x720', 'record=poor&at=debrief'); await step(f, 'debrief'); await p.waitForTimeout(3200); await save(p, f, 'poor-01-debrief');
     await press(p, f, "Florence's three questions"); await step(f, 'q1'); await p.waitForTimeout(900); await save(p, f, 'poor-02-q1-asked');
     await answer(p, f, 2); await p.waitForTimeout(700); await save(p, f, 'poor-03-q1-other-hint');
-    const g0 = Date.now(); await press(p, f, 'Skip the questions'); await step(f, 'jobs'); console.log(`   "Skip the questions" reached the farewell in ${Date.now() - g0} ms`); await p.waitForTimeout(3000); await save(p, f, 'poor-04-after-skip');
+    await watchFarewell(f); await press(p, f, 'Skip the questions'); await step(f, 'jobs'); console.log(`   "Skip the questions" reached the farewell ${await farewellMs(f)} ms after the press`); await p.waitForTimeout(3000); await save(p, f, 'poor-04-after-skip');
     console.log('   Florence:', await say(f)); const rec = await f.evaluate(() => JSON.parse(localStorage.getItem('skyroutes.v1'))); console.log('   quiz kept:', JSON.stringify(rec.quiz));
     if (JSON.stringify(rec.quiz) !== '["skipped","skipped","skipped"]') problems.push(`poor: quiz kept as ${JSON.stringify(rec.quiz)}`);
     // the poor record's questions 2 and 3, answered as Florence was looking for
@@ -91,7 +96,7 @@ const RUNS = {
     await step(f, 'jobs'); await p.waitForTimeout(2500); await save(p, f, 'none-08-farewell-thanks'); console.log('   Florence:', await say(f)); await p.close(); },
   // a level skipped: the stored record has no Make Way! (its field and Thirty in the Sky's copy of the path are taken out)
   async skipped() { const { p, f } = await openClosing('1280x720', 'at=debrief', (r) => { delete r.way; if (r.fleet) delete r.fleet.way; }); await step(f, 'debrief'); await p.waitForTimeout(3200); await save(p, f, 'skipped-01-make-way-not-played-debrief');
-    await press(p, f, "Florence's three questions"); await step(f, 'q1'); await press(p, f, 'Next question').catch(() => {});
+    await press(p, f, "Florence's three questions"); await step(f, 'q1');
     await answer(p, f, 0); await p.waitForTimeout(400); await press(p, f, 'Next question'); await step(f, 'q2'); await answer(p, f, 0); await p.waitForTimeout(400); await press(p, f, 'Next question'); await step(f, 'q3'); await p.waitForTimeout(900);
     await save(p, f, 'skipped-02-q3-asked'); await answer(p, f, 0); await p.waitForTimeout(1300); await save(p, f, 'skipped-03-q3-meant'); console.log('   Florence:', await say(f)); await p.close(); },
   // Make Way! played again with a different choice: the record holds the newest choice, a narrow path, and the board shows it

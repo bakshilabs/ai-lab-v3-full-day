@@ -16,7 +16,7 @@ const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
 await new Promise((res) => srv.listen(PORT, res));
 const b = await chromium.launch(); let errors = 0, p, F;
-const LONG = 600000;
+const LONG = 150000;
 async function page(w, h) { if (p) await p.close(); p = await b.newPage({ viewport: { width: w, height: h } }); p.setDefaultTimeout(LONG);
   p.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); }); p.on('console', (m) => { if (m.type() === 'error') { errors++; console.log('CONSOLE ERROR', m.text()); } }); }
 const shot = async (name, wait = 900) => { await p.waitForTimeout(wait); const file = path.join(out, `${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 86 }); console.log(name, Math.round(fs.statSync(file).size / 1024), 'KB'); await audit(name); };
@@ -76,6 +76,10 @@ try {
   if (MODE === 'sizes') for (const [w, h] of [[1024, 768], [1366, 768], [1920, 1080]]) { const tag = `size-${w}x${h}`; await inGame(w, h); await shot(`${tag}-debrief`, 1500);
     await press("Florence's three questions"); await step('q1'); await shot(`${tag}-q1`); await answer(0); await shot(`${tag}-q1-meant`, 1300); await press('Next question'); await step('q2'); await shot(`${tag}-q2`);
     await answer(1); await shot(`${tag}-q2-hint`, 600); await answer(2); await press('Next question'); await step('q3'); await shot(`${tag}-q3`); await answer(0); await press('Go on'); await step('goals'); }
-  if (MODE === 'poor') { await alone(1280, 720, (await import('../opening-and-recap/shelter-poster.js').catch(() => null))?.POOR || null); }
+  if (MODE === 'poor') { const POOR = { goal: 'cars', detective: { asked: ['cars'] }, route: { stops: ['Shops', 'Crossroads', 'Offices'], servesFarHomes: false }, street: ['walking', 'parking', 'cars', 'cars', 'parking', 'walking'],
+      shuttle: { passed: ['clear', 'cones', 'cyclist'], notPassed: ['rain', 'dog', 'crossing', 'dark'], untested: ['fog', 'snow', 'ice'] }, rush: { change: 'Longer green lights on Cross Street', concert: [] } };   // the same as POOR in shelter-poster.js
+    await alone(1280, 720, POOR); await shot('poor-01-debrief', 1500);
+    // Redesign the Street played again with a different street: the part writes the new street over the old one, and the debrief shows the new one
+    await alone(1280, 720, { ...POOR, street: ['walking', 'trees', 'bikes', 'bus', 'trees', 'walking'] }); await shot('poor-02-debrief-after-street-played-again', 1500); }
 } catch (e) { errors++; console.log('FAILED:', e.message.split('\n')[0]); try { await p.screenshot({ path: path.join(out, `failed-${MODE}.jpg`) }); } catch (x) { /* none */ } }
 console.log(`DONE ${MODE}: ${errors} page errors`); await b.close(); srv.close(); process.exit(errors ? 1 : 0);

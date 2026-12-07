@@ -91,3 +91,24 @@ No sound in this level has been heard by a person. The sounds are made in the br
 ## Decisions the brief did not cover
 
 These are all written out in `QUESTIONS.md`. In short: a sample path for the first flight was added to the sample record; the poor record's colour, licence and days were chosen; painted squares are rebuilt from `fleet.rules` when needed; "the meadow" is lowercased inside a sentence; where the rings go and how they are drawn; the heights of taxis 27 and 28; the clouds are hidden; on the last screen the craft are drawn at size 1, the drones that would land on the family are left out, one tree is hidden and the line of the first flight is hidden; who stands where in the family and where the drone stands; how the far barns and windmill look; the pictures beside the four counts and the drone badge; when the message "end" is sent; how the rule book is sized and Florence's box widened; `--compare` and `--frame` instead of `--again`; and the night look of the faint glass.
+
+## The Mission Debrief and Florence's three questions (7 December 2026)
+
+This was added from `docs/redesign/DEBRIEF-AND-QUIZ.md` (section 2 and the Sky Routes part of section 4). Every word of it is a placeholder from that plan.
+
+- **The order of the closing is now** the town at night, "Who decides?", the rule book as the Mission Debrief, Florence's three questions, and the jobs with the drone sent on. "Who decides?" itself is unchanged.
+- **The debrief** is drawn in `mission-debrief.js` and `mission-debrief.css`, on the shared code in `../../../debrief/` (which was not changed). It is the rule book page with a plain line "Mission Debrief" above its fleet-coloured title, a cover that swings open, a ribbon and a stitched spine. Under "What happened" are the two day boards, under "The important trade-off" are the two cards made from `way` with "but" between them, and under "What you did" are the nine rules, which have no yellow and cannot be clicked. The boards and the two cards are evidence cards. The page picks the largest words that fit: the three headings side by side, or the first two at the left with the rules at the right, or the rules across the foot in two columns. The question for the class stays in Florence's band.
+- **The three questions** use the shared `question()`. Their rewards and movements are those of the plan: three drones of the child's colour loop once over the page; the red glass of the child's zones glows once in the town; the two drones on the child's slip move apart to the child's gap; the stray taxi is guided back on to its path.
+- **The record** gains `quiz`, the answer clicked first for each question or `'skipped'`. No other level had to record anything new.
+- **Addresses for checking:** `?at=debrief` (or `?at=book`), `?at=q1`, `?at=q2`, `?at=q3`, and `?record=none` beside `sample` and `poor`.
+
+Where the plan could not be followed word for word:
+
+- The night's button "Open my rule book" now leads to "Who decides?", so it says "Next", and Florence's line "Then open your rule book." was left out of the night's words.
+- The plan's sizes ask for the three headings side by side. At 1280 by 720 inside the game the page cannot hold them that way with the sentences at 16 pixels, so the page chooses the layout that fits (see above). At 1024 by 768 and 1920 by 1080 they stand side by side.
+- A rule from a level that was not played is written as "You did not play {level} this time.", once for each such level, so that the rule book never shows a rule the child did not make.
+- When Sky Rules was not played, the second question's own slip uses the ready-made gap of 5, and Florence leaves out "That is your own rule."
+- The plan puts the word "but" between the two trade-off cards and also starts the second card's sentence with "but". Both are kept as written, so "but" is read twice.
+- "Skip the questions" stands at the left of the buttons, to the right of Florence's words, as in Eco Town, not at the far left of the band.
+
+The level's own older script `play.mjs` still follows the old order and was not updated; the new checks are in `../../game/debrief-play.mjs`.

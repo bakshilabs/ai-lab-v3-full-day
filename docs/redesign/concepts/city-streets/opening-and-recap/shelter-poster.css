@@ -8,6 +8,7 @@
 body.debrief .band, body.quiz .band { grid-template-columns: 96px minmax(0, 1fr); min-height: 140px; padding-top: 8px; padding-bottom: 10px; }
 body.debrief .flo, body.quiz .flo { width: 96px; height: 125px; }
 body.debrief .tray .btn.sun { margin-left: auto; }
+body.debrief .tray { flex: 0 0 auto; } body.debrief .say { flex: 1 1 360px; max-width: none; }   /* Florence's sentence takes the width it needs, so that the band stays low */
 body.quiz .say { font-size: 21px; }                                    /* Florence's question is never smaller than 20 pixels */
 body.debrief .top .step:empty, body.quiz .top .step:empty { display: none; }
 body.debrief .top .trial, body.quiz .top .trial { max-width: none; white-space: nowrap; }   /* the placeholder label on one line, so that the shelter's rail stays clear of it */
@@ -16,7 +17,7 @@ body.debrief .top .trial, body.quiz .top .trial { max-width: none; white-space: 
 .dq-board.cs-board { top: 58px; bottom: 24px; align-items: flex-start; }
 .cs-shelter { position: relative; width: min(1100px, 100%); max-height: 100%; margin-top: 12px; display: flex; flex-direction: column; }
 .cs-rail { position: absolute; z-index: 3; left: -14px; right: -14px; top: -16px; height: 18px; border: 3px solid var(--ui-ink); border-radius: 6px; background: linear-gradient(#25b8b8, #16a3a3 55%, #0f7f86); box-shadow: 0 4px 0 rgba(31, 42, 68, .35); }
-.cs-flag { position: absolute; right: 128px; top: -9px; padding: 4px 12px 5px; background: #16a3a3; color: #fff; border: 3px solid var(--ui-ink); border-radius: 10px; font: 800 15px/1 var(--ui-display); white-space: nowrap; }
+.cs-flag { position: absolute; right: 128px; top: 1px; padding: 4px 12px 5px; background: #16a3a3; color: #fff; border: 3px solid var(--ui-ink); border-radius: 10px; font: 800 15px/1 var(--ui-display); white-space: nowrap; }
 .cs-posts { position: absolute; z-index: 0; left: 5%; right: 5%; top: 0; height: 1400px; display: flex; justify-content: space-between; pointer-events: none; }
 .cs-posts i { width: 18px; height: 100%; background: linear-gradient(90deg, #5d6678, #9aa3b5 45%, #4f586a); border: 3px solid var(--ui-ink); border-top: 0; pointer-events: auto; }
 /* the case: dark metal round a pane of glass, with a soft reflection across its top corner; the poster is pinned inside it */
@@ -26,7 +27,7 @@ body.debrief .top .trial, body.quiz .top .trial { max-width: none; white-space: 
 .cs-poster .dq-title { font-size: 26px; }
 .cs-poster .dq-head { font-size: 19px; margin-bottom: 12px; }
 /* the Goal frame hangs from the rail at the right: the goal card of the morning in a frame, with its lamp, as the signal box had it in the opening */
-.cs-gf { position: absolute; z-index: 4; right: 26px; top: -20px; display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 4px; background: #3a4258; border: 3px solid var(--ui-ink); border-radius: 10px; }
+.cs-gf { position: absolute; z-index: 4; right: 26px; top: -12px; display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 4px; background: #3a4258; border: 3px solid var(--ui-ink); border-radius: 10px; }
 .cs-gfcard { display: block; width: 58px; } .cs-gfcard img { display: block; width: 58px; height: auto; border-radius: 4px; }
 .cs-gfempty { display: block; width: 54px; height: 50px; border: 2px dashed #c9d0e0; border-radius: 4px; }
 .cs-lamp { display: block; width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--ui-ink); background: #e0962a; box-shadow: 0 0 10px 2px rgba(255, 170, 60, .6); transition: background 300ms, box-shadow 300ms; }
@@ -36,16 +37,17 @@ body.debrief .top .trial, body.quiz .top .trial { max-width: none; white-space: 
 /* ---- the pictures on the cards, made from the record ------------------------------------------------------------------------------------------------- */
 .cs-board .dq-card .dq-pic { display: flex; justify-content: center; }
 /* the cards of "What happened" and "What you did" lay their picture beside their sentence, so that the poster fits a laptop screen; the trade-off keeps its pair */
-.cs-board .dq-cols.dq-n3 { grid-template-columns: minmax(0, 1.1fr) minmax(410px, 1fr) minmax(0, 1fr); gap: 14px; }
+.cs-board .dq-cols.dq-n3 { grid-template-columns: minmax(0, 1.1fr) minmax(420px, 1fr) minmax(0, 1fr); gap: 14px; }
 .cs-board .dq-card[data-card="street"], .cs-board .dq-card[data-card="goal"] { flex-direction: row; align-items: center; gap: 10px; }
-.cs-board .dq-card[data-card="street"] > .dq-pic, .cs-board .dq-card[data-card="goal"] > .dq-pic { flex: 0 0 44%; min-width: 0; }
+.cs-board .dq-card[data-card="street"] > .dq-pic { flex: 0 0 37%; min-width: 0; } .cs-board .dq-card[data-card="goal"] > .dq-pic { flex: 0 0 40%; min-width: 0; }
 .cs-board .dq-card[data-card="street"] > .dq-text, .cs-board .dq-card[data-card="goal"] > .dq-text { flex: 1 1 0; min-width: 0; }
-.cs-board .dq-card[data-card="shuttle"] .cs-group { flex-wrap: nowrap; align-items: flex-start; }
-.cs-board .dq-card[data-card="shuttle"] .cs-group small { width: 62px; padding-top: 4px; }
+.cs-board .dq-card[data-card="shuttle"] .cs-tests { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 8px; align-items: start; }
+.cs-board .dq-card[data-card="shuttle"] .cs-group { display: contents; }
+.cs-board .dq-card[data-card="shuttle"] .cs-group small { width: auto; white-space: nowrap; padding-top: 4px; }
 .cs-board .dq-cards { gap: 10px; }
 /* Cross Street: six bands in the colours of the scene */
 .cs-street { display: flex; flex-direction: column; width: 100%; border: 2px solid var(--ui-ink); border-radius: 6px; overflow: hidden; }
-.cs-lane { display: flex; align-items: center; justify-content: center; height: 21px; color: #fff; }
+.cs-lane { display: flex; align-items: center; justify-content: center; height: 20px; color: #fff; }
 .cs-lane b { font: 800 14px/1 var(--ui-display); }
 .cs-lane.k-cars { background: #5f6676; } .cs-lane.k-parking { background: repeating-linear-gradient(90deg, #727a8c 0 26px, #f1efe8 26px 28px); }
 .cs-lane.k-bus { background: #c0664e; } .cs-lane.k-bikes { background: #3f9e6e; }
@@ -69,7 +71,7 @@ body.debrief .top .trial, body.quiz .top .trial { max-width: none; white-space: 
 .cs-stop b { font: 700 15px/1.2 var(--ui-body); }
 .cs-far { display: block; width: 100%; max-width: 220px; height: auto; }
 /* the goal card and the paper slips of the morning rush */
-.cs-goal { display: block; height: auto; border-radius: 8px; }
+.cs-goal { display: block; height: auto; max-width: 100%; border-radius: 8px; }
 .cs-slips { display: flex; flex-direction: column; gap: 8px; width: 100%; }
 .cs-slip { display: flex; flex-direction: column; gap: 2px; padding: 6px 9px; background: #fffef8; border: 2px solid var(--ui-ink-soft); border-radius: 6px; box-shadow: 2px 3px 0 var(--ui-paper-dim); transform: rotate(-1deg); }
 .cs-slip small { font: 700 14px/1.1 var(--ui-body); color: var(--ui-ink-soft); }
@@ -87,7 +89,8 @@ body.debrief .top .trial, body.quiz .top .trial { max-width: none; white-space: 
 .cs-q .dq-ev, .cs-q .dq-side { align-self: start; }    /* the poster and the answers stand high, so that the family on the bus can be seen below them */
 .cs-q .dq-ev { position: relative; background: #fffdf6; border: 8px solid #2f3a55; outline: 3px solid var(--ui-ink); border-top: 10px solid #16a3a3; border-radius: 10px; padding: 16px 16px 14px; }
 .cs-q .dq-ev.is-glow { box-shadow: 0 0 0 9px var(--dq-teal), 0 0 26px 12px var(--dq-teal-soft); }
-.cs-q .cs-gf { top: -34px; right: 14px; }
+.cs-q .cs-gf { top: -24px; right: 14px; }
+.cs-q .dq-ev { padding-top: 46px; }   /* the Goal frame hangs in the poster's top margin, clear of the evidence */
 .cs-q .dq-place { padding: 4px 10px 5px; background: rgba(255, 253, 246, .94); border-radius: 8px; }
 .cs-gap { display: block; padding: 8px 10px; border: 3px dashed var(--ui-ink-soft); border-radius: 8px; font: 600 18px/1.3 var(--ui-body); color: var(--ui-ink-soft); }
 .cs-q1 { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
@@ -112,13 +115,18 @@ body.debrief .top .trial, body.quiz .top .trial { max-width: none; white-space: 
 .cs-q3 .cs-tests { gap: 8px; }
 .cs-tile.cs-tip { animation: cs-tip 800ms ease-in-out both; transform-origin: 50% 100%; }
 @keyframes cs-tip { 45% { transform: perspective(200px) rotateX(38deg); } }
-.cs-q .dq-picans .dq-pic { padding: 6px 10px; }
+.cs-q .dq-picans .dq-pic { padding: 6px 10px; display: flex; justify-content: center; }
+.cs-q .dq-answers.dq-pictures { gap: 10px; }
+.cs-q .dq-picans .cs-count { width: auto; height: 54px; max-width: 100%; }   /* each picture answer stays low, so that all three stand beside the poster */
 
 /* the smaller screens: 1280 by 720, 1366 by 768 and 1024 by 768, and the same inside the whole game, where the bar takes 40 pixels */
 @media (max-height: 800px) {
   .cs-poster .dq-title { font-size: 22px; } .dq-sheet.cs-poster { padding: 5px 14px 9px; gap: 2px; } .cs-poster .dq-head { margin-bottom: 9px; } .cs-board .dq-cards { gap: 8px; }
-  .cs-lane { height: 19px; }
+  .cs-lane { height: 18px; }
 }
+/* a narrow screen (1024 by 768): the first column takes a little more of the width, because its sentences are the longest */
+@media (max-width: 1100px) { .cs-board .dq-cols.dq-n3 { grid-template-columns: minmax(0, 1.3fr) minmax(420px, 1fr) minmax(0, 1.05fr); gap: 10px; } .cs-board .cs-slip { padding: 4px 7px; } .cs-board .dq-card[data-card="goal"] > .dq-pic { flex-basis: 34%; } .cs-board .dq-card[data-card="street"] > .dq-pic { flex-basis: 40%; }
+  .dq-board.cs-board { top: 52px; } .cs-shelter { margin-top: 10px; } .cs-poster .dq-title { font-size: 20px; } .cs-poster .dq-head { margin-bottom: 8px; } .cs-board .dq-cards { gap: 6px; } }
 @media (min-height: 900px) {
   .cs-poster .dq-title { font-size: 30px; } .cs-poster .dq-head { font-size: 22px; } .cs-board .dq-text { font-size: 18px; } .cs-lane { height: 25px; } .cs-lane b { font-size: 16px; } .cs-stop b { font-size: 17px; } .cs-group small { font-size: 15px; }
 }

@@ -119,10 +119,10 @@ function loop(ctx, el) { const r = el.getBoundingClientRect(), v = ctx.ov.getBou
   box.style.left = `${r.left - v.left + r.width / 2}px`; box.style.top = `${r.top - v.top + r.height / 2}px`; box.style.setProperty('--r', `${Math.min(r.width, r.height) * 0.42}px`);
   box.innerHTML = [0, 1, 2].map((k) => `<span style="animation-delay:${k * 0.18}s"><i>${droneIcon(ctx.COL)}</i></span>`).join(''); ctx.ov.append(box); setTimeout(() => box.remove(), 3000); }
 function qs(ctx) { const { E, rec, P, COL, dayBoard, sameDays, RULE_ICONS } = ctx, f = E.fleet;
-  const days = P.fleet ? (sameDays(f.first, f.last) ? dayBoard('Your day', f.last) : `${dayBoard('Your first day', f.first)}${dayBoard('Your last day', f.last)}`)
+  const same = P.fleet && sameDays(f.first, f.last), days = P.fleet ? (same ? `${dayBoard('Your day', f.last)}<p class="sr-same">${esc('Your first day and your last day went the same way.')}</p>` : `${dayBoard('Your first day', f.first)}${dayBoard('Your last day', f.last)}`)
     : `<span class="sr-gapcard">${esc(W.notPlayed(NAME.fleet))}</span><span class="sr-gapcard">${esc(W.notPlayed(NAME.fleet))}</span>`;
   const q1 = { ask: 'Thirty drones flew by themselves all day. Why did they need your rules?', kind: 'words',
-    evidence: { pic: `<div class="sr-q1">${days}</div>`, move: () => ctx.zones() },
+    evidence: { pic: `<div class="sr-q1${same ? ' is-one' : ''}">${days}</div>`, move: () => ctx.zones() },
     answers: [{ text: 'The rules told them where not to fly and how far apart to stay.' }, { text: 'Without rules the drones could not take off.' }, { text: 'The rules made the drones fly faster.' }], right: 0,
     yes: () => { const base = 'Yes. The autopilot flew every drone, inside the rules you gave it.'; if (!P.fleet) return base; const n = f.first.close, m = f.last.close;
       return n === m ? `${base} Both days had ${n} ${calls(n)}.` : `${base} Your first day had ${n} ${calls(n)}, and your last day had ${m}.`; },
@@ -138,7 +138,7 @@ function qs(ctx) { const { E, rec, P, COL, dayBoard, sameDays, RULE_ICONS } = ct
     pulse: () => { const s = document.querySelector('.dq-picans .sr-slip.is-rule'); if (s) { s.classList.remove('apart'); void s.offsetWidth; s.classList.add('apart'); } } };
   const way = P.way ? rec.way : null, path = way ? way.path : 'none';
   const q3 = { ask: 'The autopilot flies every drone. When does a person need to step in?', kind: 'words',
-    evidence: { pic: `<div class="sr-q3">${taxiPic(path, COL)}${P.way ? '' : `<span class="sr-gapcard">${esc(W.notPlayed(NAME.way))}</span>`}</div>`, move: (el) => { const s = el.querySelector('.sr-taxi'); if (s) { s.classList.remove('back'); void s.getBoundingClientRect(); s.classList.add('back'); } } },
+    evidence: { pic: `<div class="sr-q3">${P.way ? '' : `<span class="sr-gapcard">${esc(W.notPlayed(NAME.way))}</span>`}${taxiPic(path, COL)}</div>`, move: (el) => { const s = el.querySelector('.sr-taxi'); if (s) { s.classList.remove('back'); void s.getBoundingClientRect(); s.classList.add('back'); } } },
     answers: [{ text: 'When something happens that no rule covers.' }, { text: 'Every time a drone turns.' }, { text: 'Never. The autopilot can decide everything.' }], right: 0,
     yes: () => (way && way.byHand ? 'Yes. In Make Way! a taxi strayed, no rule covered it, and you guided it yourself.' : 'Yes. In Make Way! a taxi strayed and no rule covered it. That is a moment for a person.'),
     hint: 'Think of the stray taxi. Did any of your rules cover it?' };

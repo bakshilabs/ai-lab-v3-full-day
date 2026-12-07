@@ -125,3 +125,7 @@ I proved it with `proof4.mjs` (in my scratchpad), at 1280 by 720, 1024 by 768 an
 **A music button on the town map (the review's point 7, and the coordinator's repair 2).** The map's corner now has a third button, in the same white look as "Start a new game" and "AI Lab start page". It says "Music on" or "Music off", the same words as the bar above a level, and it changes the same setting. Real mouse clicks at its pixel position at all three sizes turned it from "Music on" to "Music off" and back, and the game's music setting changed with it. At 1280 by 720, music switched off on the map was still off in the bar inside Thirty in the Sky and on the map after "Town map" (`pictures/repairs-3/1280x720-map-after-level-music-off.jpg`).
 
 Not checked: a live arrival on the map while the label is moving, and the sound itself.
+
+## The Mission Debrief and Florence's three questions (7 December 2026)
+
+The closing level now ends with the Mission Debrief and Florence's three questions (`../levels/6-closing/NOTES.md` says how). `play.mjs` plays the new order, and `debrief-play.mjs` checks the debrief and the questions inside the game with real mouse clicks, with the sample, poor and empty records, a record with Make Way! skipped, a record with Make Way! played again, and at the four screen sizes. Its pictures and contact sheet are in `pictures/debrief/`.
