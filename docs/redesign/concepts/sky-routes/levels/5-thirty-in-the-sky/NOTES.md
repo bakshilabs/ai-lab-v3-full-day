@@ -32,11 +32,11 @@ Each line below is the brief's own line, followed by what the last runs on 6 Dec
 
 ## The four counts
 
-These are the numbers printed by the last runs on 6 December 2026, after the second repairs from the played review. The limits are 6 or fewer moves on, 5 or more decisions, a longest wait of 12 seconds or less, and a first action in under 30 seconds. All three runs are within every limit.
+These are the numbers printed by the last runs on 6 December 2026, after the repairs from the third play of the played review. The limits are 6 or fewer moves on, 5 or more decisions, a longest wait of 12 seconds or less, and a first action in under 30 seconds. All three runs are within every limit.
 
-- `node play.mjs` printed 2 moves on, 5 decisions, a longest wait of 10.1 seconds and a first action after 1.9 seconds.
-- `node play.mjs --bad` printed 2 moves on, 6 decisions, a longest wait of 10.4 seconds and a first action after 1.6 seconds.
-- `node play.mjs --again` printed 3 moves on, 5 decisions, a longest wait of 10.4 seconds and a first action after 1.4 seconds.
+- `node play.mjs` printed 2 moves on, 5 decisions, a longest wait of 10.6 seconds and a first action after 2.2 seconds.
+- `node play.mjs --bad` printed 2 moves on, 6 decisions, a longest wait of 10.5 seconds and a first action after 2.2 seconds.
+- `node play.mjs --again` printed 3 moves on, 5 decisions, a longest wait of 10.4 seconds and a first action after 2.0 seconds.
 
 ## Part B: the feel
 
