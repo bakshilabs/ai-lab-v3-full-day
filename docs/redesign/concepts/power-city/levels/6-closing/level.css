@@ -1,0 +1,73 @@
+/* The closing of Power City: the things over the picture and in the band. Yellow fill is only on things the child can click. */
+html, body { background: #161a30; }
+:root { --child: #5fe3b0; --amber: #ffb469; --night: #1c2140; }
+.band { height: 206px; min-height: 206px; align-items: center; }
+@media (max-width: 1100px) { .band { height: 246px; min-height: 246px; } }
+.say { flex: 1 1 420px; max-width: 700px; font-size: 18px; line-height: 1.28; padding: 10px 18px 11px; }
+.say p { animation: fadeUp .35s ease both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+#step { display: none; }
+#ov { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+#ov > * { position: absolute; }
+
+/* a yellow ring in the picture: the only yellow, and only while it can be clicked */
+.ring { width: 60px; height: 60px; margin: -30px 0 0 -30px; padding: 0; appearance: none; border-radius: 50%; border: 10px solid var(--ui-sun); background: rgba(255, 248, 225, .12);
+  box-shadow: 0 0 0 3px var(--ui-ink), inset 0 0 0 3px var(--ui-ink), 0 5px 0 3px rgba(31, 42, 68, .8), 0 0 22px 4px rgba(255, 230, 140, .35); pointer-events: auto; cursor: pointer; z-index: 4;
+  transition: transform .12s, border-width .12s, opacity .4s; animation: nod 2.2s ease-in-out infinite; }
+.ring.big { width: 72px; height: 72px; margin: -36px 0 0 -36px; border-width: 11px; }
+.ring:hover { transform: translateY(-2px) scale(1.06); border-width: 12px; animation: none; }
+.ring:active { transform: translateY(3px) scale(.98); }
+.ring.gone { opacity: 0; pointer-events: none; animation: none; }
+@keyframes nod { 0%, 100% { translate: 0 0; } 50% { translate: 0 -3px; } }
+.rname { padding: 3px 9px 4px; background: rgba(250, 246, 236, .96); border: 2px solid #8a7a5c; border-radius: 8px; font: 700 16px/1.15 var(--ui-body); color: var(--ui-ink); white-space: nowrap; pointer-events: auto; z-index: 3; transition: opacity .4s; }
+@media (max-width: 1100px) { .rname { white-space: normal; max-width: 112px; text-align: center; font-size: 15px; } }
+.rname.lit { border-color: var(--child); box-shadow: 0 0 12px color-mix(in srgb, var(--child) 70%, transparent); }
+.rname.wig { animation: wig .4s ease; } @keyframes wig { 30% { rotate: -3deg; } 70% { rotate: 3deg; } }
+.rname.gone { opacity: 0; pointer-events: none; }
+
+/* the round pictures: a picture of the child's own shift, or a town answering. They are not buttons: they lift and play again when clicked */
+.port { display: flex; flex-direction: column; align-items: center; pointer-events: auto; z-index: 3; transform-origin: 50% 100%; transition: opacity .5s; cursor: default; }
+.port .lens { position: relative; border-radius: 50%; overflow: hidden; border: 5px solid #c8963e; box-shadow: 0 0 0 3px #4a2e14, 0 6px 16px rgba(0, 0, 0, .5), 0 0 26px color-mix(in srgb, var(--child) 45%, transparent); background: #0e1226; transition: width .6s ease, height .6s ease; }
+.port canvas { display: block; width: 100%; height: 100%; }
+.port .cap { margin-top: 6px; max-width: 210px; padding: 4px 9px 5px; background: rgba(250, 246, 236, .96); border: 2px solid #8a7a5c; border-radius: 8px; font: 600 14px/1.25 var(--ui-body); color: var(--ui-ink); text-align: center; }
+.port.open { animation: popIn .55s cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes popIn { from { transform: scale(.2); opacity: 0; } to { transform: none; opacity: 1; } }
+.port.lift { animation: liftP .35s ease; } @keyframes liftP { 40% { translate: 0 -6px; rotate: -2deg; } 80% { rotate: 1deg; } }
+.port.gone { opacity: 0; pointer-events: none; }
+
+/* the keeper's lantern ring and the counter */
+.count { display: flex; align-items: center; gap: 8px; padding: 9px 14px; background: #fff; border: 2px solid #c9c1ad; border-radius: 12px; font: 700 18px/1.1 var(--ui-body); color: var(--ui-ink); white-space: nowrap; }
+.count i { display: inline-flex; gap: 3px; } .count i b { width: 13px; height: 13px; border-radius: 50%; border: 2px solid #8a7a5c; background: #efe8d8; }
+.count i b.on { background: var(--child); border-color: #1f2a44; box-shadow: 0 0 6px var(--child); }
+.count.bump { animation: bump .4s ease; } @keyframes bump { 40% { transform: scale(1.06); } }
+
+/* the cards of the people who do this work: not buttons, no yellow, no button shadow */
+.jobs { display: flex; gap: 10px; flex: 1 1 auto; min-width: 0; }
+.job { flex: 1 1 0; min-width: 0; display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px 9px; background: #fbf7ec; border: 2px solid #c9b994; border-radius: 12px; font: 600 15px/1.27 var(--ui-body); color: var(--ui-ink); transition: transform .2s; cursor: default; }
+.job svg { flex: none; width: 46px; height: 46px; }
+.job:hover { transform: translateY(-3px) rotate(-.6deg); }
+.job.tilt { animation: tilt .45s ease; } @keyframes tilt { 30% { transform: rotate(-2deg) translateY(-3px); } 70% { transform: rotate(1.5deg); } }
+/* with the job cards, Florence's words take the first row and the cards with the button the second, so that nothing is squeezed */
+.band.jobsband { height: auto; min-height: 206px; padding-top: 8px; padding-bottom: 10px; }
+.band.jobsband .say { flex: 1 1 100%; max-width: 900px; font-size: 17px; padding: 7px 16px 8px; }
+.band.jobsband .tray { flex: 1 1 100%; min-width: 0; flex-wrap: nowrap; align-items: stretch; justify-content: flex-start; }
+.band.jobsband .tray > .btn { align-self: center; flex: none; }
+@media (max-width: 1100px) { .band.jobsband .say { font-size: 16px; } .job { font-size: 14px; } .job svg { width: 36px; height: 36px; } }
+
+/* the end of the chapter, over the world map */
+/* (it sits over the empty sea at the bottom right, so that no town is under it) */
+.chapter { right: 18px; bottom: 18px; max-width: min(420px, 36%); font-size: 24px !important; padding: 12px 20px 14px; background: rgba(20, 24, 48, .82); border: 2px solid color-mix(in srgb, var(--child) 70%, white); border-radius: 18px; box-shadow: 0 0 30px color-mix(in srgb, var(--child) 40%, transparent);
+  font: 800 30px/1.2 var(--ui-display); color: #fff; text-align: center; pointer-events: auto; animation: chap 1.2s ease both; max-width: 80%; }
+.chapter.wig { animation: wig .4s ease; }
+@keyframes chap { from { opacity: 0; transform: translate(-50%, -12px); } to { opacity: 1; transform: translateX(-50%); } }
+.mname { transform: translate(-50%, -50%); padding: 2px 8px 3px; background: rgba(250, 246, 236, .94); border: 2px solid #8a7a5c; border-radius: 7px; font: 700 14px/1.15 var(--ui-body); color: var(--ui-ink); white-space: nowrap; pointer-events: auto; }
+.mname.lit { border-color: var(--child); box-shadow: 0 0 10px color-mix(in srgb, var(--child) 70%, transparent); }
+.mname.dusk { background: rgba(60, 64, 96, .8); color: #e6e8f4; border-color: #6a6e90; }
+.mname.wig { animation: wigM .4s ease; } @keyframes wigM { 30% { rotate: -3deg; } 70% { rotate: 3deg; } }
+
+.flo.hop { animation: hop .5s ease; } @keyframes hop { 40% { transform: translateY(-14px) rotate(-4deg); } 70% { transform: translateY(0) rotate(2deg); } }
+.say.lift { animation: liftA .3s ease; } @keyframes liftA { 50% { translate: 0 -3px; } }
+.tray > .btn { animation: twice .45s ease-in-out .15s 2; } @keyframes twice { 50% { transform: scale(1.04); } }
+#fade { position: fixed; inset: 0; z-index: 50; background: #161a30; pointer-events: none; transition: opacity .8s ease; }
+#fade.gone { opacity: 0; }
+#fade.in { opacity: 1; transition: opacity .6s ease; }

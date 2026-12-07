@@ -1,0 +1,97 @@
+{"start":{"storage":"state/p1-3.json"}}
+{"w":4000}
+{"e":"JSON.stringify(window.game.targets())"}
+{"c":[830,307]}
+{"until":"window.farm && farm.step","sec":40}
+{"w":3000}
+{"s":"p1-128-water-first"}
+{"mark":1}
+{"c":[690,248]}
+{"w":1300}
+{"s":"p1-129-water-probe-bed2-lean"}
+{"w":2500}
+{"s":"p1-130-water-probe-bed2"}
+{"buttons":1}
+{"c":[690,248]}
+{"w":1500}
+{"s":"p1-131-water-bed2-clicked-again"}
+{"mark":1}
+{"cb":"Do not water it"}
+{"w":1500}
+{"c":[1000,308]}
+{"w":4200}
+{"s":"p1-132-water-probe-bed6"}
+{"c":[1000,308]}
+{"w":1200}
+{"cb":"Water this bed tomorrow"}
+{"w":1500}
+{"c":[630,308]}
+{"w":4200}
+{"s":"p1-133-water-probe-bed5"}
+{"c":[400,250]}
+{"w":4200}
+{"c":[935,250]}
+{"w":4200}
+{"c":[270,308]}
+{"w":4200}
+{"s":"p1-134-water-all-probed"}
+{"c":[207,238]}
+{"w":1800}
+{"s":"p1-135-water-flag-card"}
+{"mark":1}
+{"cb":"Do not water it"}
+{"w":1200}
+{"s":"p1-136-water-after-card-choice"}
+{"cb":"Let tomorrow come"}
+{"w":3000}
+{"s":"p1-137-water-not-all-checked"}
+{"c":[210,239]}
+{"w":1500}
+{"cb":"Water this bed tomorrow"}
+{"w":1200}
+{"c":[370,246]}
+{"w":4500}
+{"s":"p1-138-water-bed1"}
+{"ef":"JSON.stringify(farm.step)"}
+{"cb":"Let tomorrow come"}
+{"w":2500}
+{"s":"p1-139-water-night"}
+{"w":4000}
+{"s":"p1-140-water-sunday-1"}
+{"w":5000}
+{"s":"p1-141-water-sunday-2"}
+{"w":7000}
+{"s":"p1-142-water-sunday-3"}
+{"w":7000}
+{"s":"p1-143-water-sunday-4"}
+{"mark":1}
+{"cb":"Help Drip learn"}
+{"w":3500}
+{"s":"p1-144-water-learn-1"}
+{"w":5000}
+{"s":"p1-145-water-learn-2"}
+{"mark":1}
+{"cb":"The colour of the bed's frame"}
+{"w":3500}
+{"s":"p1-146-water-colour-on"}
+{"cb":"The weather"}
+{"w":3500}
+{"s":"p1-147-water-colour-only"}
+{"cb":"The soil probe"}
+{"w":3500}
+{"s":"p1-148-water-probe-and-colour"}
+{"c":[641,236]}
+{"w":4500}
+{"s":"p1-149-water-sunday-probe-bed2"}
+{"cb":"Let tomorrow come"}
+{"w":3000}
+{"s":"p1-150-water-after-go-1"}
+{"w":6000}
+{"s":"p1-151-water-after-go-2"}
+{"w":8000}
+{"s":"p1-152-water-after-go-3"}
+{"ef":"JSON.stringify(farm.step)"}
+{"buttons":1}
+{"words":"water result"}
+{"info":1}
+{"end":1}

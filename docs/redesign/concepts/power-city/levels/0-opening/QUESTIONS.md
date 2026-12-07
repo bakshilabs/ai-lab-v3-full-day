@@ -1,0 +1,22 @@
+# Power City, the opening: choices the builder made where the brief was silent
+
+Each choice below is the smallest thing that made the brief work. The director may change any of them.
+
+1. **The journey and the square are one scene.** The world map is placed beside the real city at the map's scale, so that the camera can dive from the map into the city without a cut. The tram on the map is the same tram that the family rides.
+2. **The tram is the level's own tram with glass windows**, so that the arrival can be seen from inside it over the family's shoulders. The family sit on the two front benches and Tilly drives. Its front lamps are white and its back lamps are red.
+3. **The square's camera looks about 3 degrees higher than the shared opening view** (it looks at a point 7 units up instead of 5.6). The eye stays where the brief puts it. Without this, the halls hide all the sky, and the orange band, the pollution that crosses it and the stadium's beams cannot be seen.
+4. **The orange band of the sky is the level's own**: a wide curtain far beyond the city, glowing from low down up to about 35 degrees, because the halls round the square hide the sky below about 25 degrees. When the Old Engine starts, the band turns a dull grey-brown under the pollution.
+5. **Each district shows one large change in the fixed picture**, because most of them lie behind the camera or behind the halls. Homes: warm window light pours over Amara, the cart and the left of the square, and the sky over the homes glows. Shops: pink and teal shop-sign light washes the square's floor from behind the camera. Trams: the resting tram's headlight sweeps across the square and its bell rings. Glasshouses: a pink glow rises beyond the Big Wheel. Stadium: three floodlight beams rise over the Jar Hall. Big Wheel: the wheel's own lights and a warm glow round its hub. In every case the beads also run along the district's light line.
+6. **The six signs stand in one row near the bottom of the picture**, in the order of their districts from west to east, each leaning a little towards its own side, with its name under it. An earlier layout, with each sign leaning in from the edge of the picture, covered the clock, the Jar Hall and the wheel.
+7. **The lanterns' names stand above the lanterns**, so that they do not touch the signs below.
+8. **Amara is about 150 pixels tall and her legs are hidden by the edge of the picture.** The brief asks for 200 pixels with the camera at 2.2 units high; a whole person 200 pixels tall would stand so near that her feet fall out of the picture, so her lower legs are out of sight. She is lit by her own lantern.
+9. **The Forecaster's cart stands at the left, behind and beside Amara**, far enough out that its wheels show. At the end Amara walks to its right side and a little behind it, so that it stands clear of her when the sheet comes off. A soft glow round its eye makes the eye read at that size.
+10. **The family is about 150 pixels tall at the right**, so that none of them is cut by the edge of the picture.
+11. **The words on the map's signs reuse "Finished" and "Next"** from the Sky Routes journey. The step title in the corner chip is the game's name and "Welcome to Power City"; no other words were invented.
+12. **Before the colour is chosen, the city's colour is a pale neutral cream.**
+13. **The hospital is lit a little from the start**, as if by its own battery, so that the left of the picture is not black.
+14. **The second opening is counted in its own small record** (`powercity.opening.opened`), so that "Skip the ride" shows from the second opening without changing `powercity.v1`.
+15. **When the level is played alone, "Go to the city map" opens the level again**, because there is no city map yet. Inside the joined game it sends the message `{ powerCity: 'next', part: '0-opening', level: 0 }` and shows the words given in `?next=`.
+16. **Music is left to the joined game**, as in Sky Routes, where the game plays each level's piece. The level alone plays its own sounds.
+17. **A colour clicked twice is one decision.** The counts treat only a change of colour as a decision.
+18. **The level's own things answer the pointer**: a lit sign wobbles and clicks, a lantern whose colour can no longer be changed swings and rings, the two people on the quay cheer, and a puff of pollution sags with a puff of sound. Everything else that answers is the shared city's.

@@ -1,0 +1,85 @@
+/* Rain on the River: what this level adds to the kit's page. Every size of words is 14 pixels or more. Yellow is kept for what can be clicked. */
+html, body { background: #9aa7b3; }
+#rainveil { position: fixed; inset: 0; z-index: 60; pointer-events: none; background: linear-gradient(#8f9cab, #c3cbd3 60%, #a9b6a6); transition: opacity 0.7s ease; }
+#rainveil.gone { opacity: 0; }
+
+/* ---- the band: Florence's words with the buttons under them, and the tray on the right ---- */
+.band .right { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "say tray" "acts tray"; align-items: start; gap: 8px 16px; }
+.band .say { grid-area: say; max-width: none; }
+.band .tray { grid-area: tray; align-self: center; flex-wrap: nowrap; }
+#acts { grid-area: acts; display: flex; flex-wrap: wrap; gap: 10px 12px; }
+#acts:empty { display: none; }
+#say:empty { visibility: hidden; }
+.band .tray:empty { display: none; }
+#acts .btn { animation: pulse2 0.5s ease-in-out 2; } @keyframes pulse2 { 50% { scale: 1.05; } }
+#acts .btn.chosen { outline: 4px solid var(--ui-ink); outline-offset: 2px; }
+/* a button with a small picture beside its words (the three checks on Buoy 3) */
+.btn.pic { display: inline-flex; align-items: center; gap: 10px; text-align: left; max-width: 300px; white-space: normal; line-height: 1.2; }
+.btn.pic svg { flex: none; width: 40px; height: 40px; fill: none; stroke: var(--ui-ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.btn.done-check { background: #fff; box-shadow: 0 3px 0 rgba(31, 42, 68, 0.45); cursor: default; }
+.btn.done-check::after { content: " ✓"; font-weight: 900; }
+
+/* ---- the pile of evidence in the top right: four small pictures; the photograph, the paw print and the tube fill in when their levels are done (not a score) ---- */
+.top .evid { display: flex; gap: 4px; align-items: center; margin-left: auto; padding: 5px 9px; background: var(--ui-paper); border: 3px solid var(--ui-ink); border-radius: 999px; box-shadow: var(--ui-shadow-rest); }
+.top .evid svg { width: 30px; height: 30px; fill: none; stroke: #9aa2b4; stroke-width: 2; stroke-dasharray: 2.5 2.5; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.3s; }
+.top .evid svg.on { stroke: var(--c); stroke-dasharray: none; stroke-width: 2.6; }
+.top .evid svg.new { animation: evpop 0.9s ease 2; } @keyframes evpop { 50% { transform: scale(1.35); } }
+.top .step:empty { flex: 1; }
+
+/* ---- what a person says: a white speech sign whose words wrap, with a tail pointing down to the speaker ---- */
+.plate.speech { white-space: normal; width: max-content; max-width: 270px; font: 700 18px/1.3 var(--ui-body); padding: 9px 14px 10px; background: #fff; transform: translate(calc(-50% + var(--shift, 0px)), calc(-100% - 12px + var(--shifty, 0px))); }
+.plate.speech::after { content: ""; position: absolute; left: calc(50% - var(--shift, 0px)); bottom: -12px; margin-left: -9px; border: 9px solid transparent; border-top-color: var(--ui-ink); border-bottom: 0; }
+.plate.speech .who { display: block; font: 800 14px/1.1 var(--ui-display); color: #2f4f7a; margin-bottom: 3px; }
+
+/* ---- signs in the scene that are not buttons: names under the rack's slots, the warmth on each cap, "Not tested", the name on a bottle ---- */
+.plate.slot { font: 700 14px/1.2 var(--ui-body); white-space: normal; width: max-content; max-width: 118px; text-align: center; padding: 4px 8px 5px; transform: translate(-50%, 0); box-shadow: 0 3px 0 var(--ui-shade); }
+.plate.cap { font: 800 15px/1 var(--ui-display); padding: 4px 7px 5px; background: #26323c; color: #fff; border-color: #26323c; border-radius: 8px; box-shadow: none; transform: translate(-50%, -100%); }
+/* the names of the three bands beside the rack: not clickable, so white with a coloured edge, never yellow */
+.plate.bandname { font: 700 14px/1.15 var(--ui-body); padding: 3px 8px 4px; background: #fff; border-left: 8px solid #5fae7a; box-shadow: none; transform: translate(0, -50%); white-space: nowrap; }
+.plate.bandname.b2 { border-left-color: #9fbf8a; } .plate.bandname.b1 { border-left-color: #c98d86; }
+.plate.untested { font: 700 14px/1.15 var(--ui-body); color: var(--ui-ink-soft); background: #f2f2ee; border: 2px dashed var(--ui-ink-soft); box-shadow: none; transform: translate(-50%, -50%); white-space: normal; width: 64px; text-align: center; padding: 4px; }
+.plate.written { font: italic 700 16px/1.15 Georgia, 'Times New Roman', serif; color: #1f2a44; background: #f4efe2; border: 2px solid #8a7a5a; border-radius: 6px; box-shadow: 0 3px 0 rgba(31, 42, 68, 0.35); white-space: normal; width: max-content; max-width: 190px; text-align: center; transform: translate(-50%, -100%) rotate(-3deg); animation: write 0.9s steps(12) both; }
+@keyframes write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+/* the buoys' readings: violet and dotted, because they are machine guesses */
+.plate.guess { font: 700 15px/1.2 var(--ui-body); color: #3b2f5e; background: #fbf9ff; border: 3px dotted #8b5cf6; border-radius: 12px; box-shadow: 0 3px 0 rgba(59, 47, 94, 0.3); white-space: normal; width: max-content; max-width: 150px; text-align: center; padding: 4px 9px 5px; transform: translate(-50%, -100%); }
+.plate.guess b { display: block; font: 800 17px/1.1 var(--ui-display); color: #6d3fe0; }
+.plate.guess .again { display: block; font: 800 15px/1.2 var(--ui-display); color: #6d3fe0; animation: blink 0.5s ease 2; }
+.plate.guess.blink { animation: blink 0.45s ease 2; } @keyframes blink { 50% { background: #e4d8ff; } }
+.plate.guess.poor b { color: #8a1c48; }
+
+/* ---- targets in the scene: yellow rings, yellow plates under things to drag, and their names beside them ---- */
+#targets { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+#targets > * { pointer-events: auto; }
+#targets svg.posts { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+#targets svg.posts line { stroke: #f4f6f8; stroke-width: 3; stroke-linecap: round; }
+#targets svg.posts line.shade { stroke: rgba(31, 42, 68, 0.6); stroke-width: 6; }
+#targets svg.posts circle { fill: #f4f6f8; stroke: rgba(31, 42, 68, 0.7); stroke-width: 2; }
+.ring { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; border: 7px solid #ffdf3d; background: rgba(255, 223, 61, 0.16); box-shadow: 0 0 0 3px rgba(31, 42, 68, 0.65), inset 0 0 0 3px rgba(31, 42, 68, 0.45), 0 0 18px rgba(255, 223, 61, 0.55); cursor: pointer; padding: 0; transition: transform 0.12s, background 0.12s; animation: breathe 1.8s ease-in-out infinite; }
+@keyframes breathe { 50% { box-shadow: 0 0 0 3px rgba(31, 42, 68, 0.65), inset 0 0 0 3px rgba(31, 42, 68, 0.45), 0 0 28px rgba(255, 223, 61, 0.85); } }
+.ring:hover { background: rgba(255, 223, 61, 0.34); transform: translate(-50%, calc(-50% - 2px)) scale(1.04); }
+.ring:active { transform: translate(-50%, calc(-50% + 2px)); }
+.ring.snap { background: rgba(255, 223, 61, 0.5); transform: translate(-50%, -50%) scale(1.12); }
+.ring.done { border: 5px dotted var(--c); background: transparent; cursor: default; animation: none; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.8); pointer-events: none; }
+/* the plate under a thing to drag (the dipper, a bottle, the buoy): a filled yellow plate with a grip */
+.grip { position: absolute; transform: translate(-50%, -50%); width: 74px; height: 74px; border-radius: 18px; background: #ffdf3d; border: 3px solid var(--ui-ink); box-shadow: 0 6px 0 var(--ui-ink), 0 0 20px rgba(255, 223, 61, 0.7); cursor: grab; padding: 0; display: grid; place-items: center; touch-action: none; transition: background 0.1s; }
+.grip svg { width: 46px; height: 46px; fill: none; stroke: var(--ui-ink); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.grip:hover { background: #ffe873; }
+.grip.held { cursor: grabbing; background: #ffe873; box-shadow: 0 2px 0 var(--ui-ink), 0 0 26px rgba(255, 223, 61, 0.9); }
+.grip.chosen { outline: 4px dashed var(--ui-ink); outline-offset: 4px; }
+.tlabel { position: absolute; padding: 7px 12px 8px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 12px; box-shadow: 0 4px 0 var(--ui-ink); font: 800 17px/1.2 var(--ui-display); color: var(--ui-ink); white-space: nowrap; width: max-content; cursor: pointer; transition: transform 0.1s; }
+.tlabel:hover { transform: translateY(-2px); }
+.tlabel.quiet { cursor: default; box-shadow: 0 3px 0 rgba(31, 42, 68, 0.4); }
+.tlabel.done { opacity: 0.85; cursor: default; box-shadow: none; border-style: dotted; }
+.tlabel.done::after { content: " ✓"; }
+/* a thing being dragged: a small picture that follows the pointer only when the 3D thing cannot (never used over a target) */
+.dragging, .dragging * { cursor: grabbing !important; }
+
+/* ---- the look down the clearness tube: a round window that opens over the picture for a moment ---- */
+#peek { position: absolute; z-index: 5; left: 50%; top: 46%; width: 260px; height: 260px; transform: translate(-50%, -50%) scale(0.6); border-radius: 50%; border: 8px solid #2a3440; box-shadow: 0 10px 0 rgba(31, 42, 68, 0.5), 0 0 0 4px #fff; overflow: hidden; opacity: 0; transition: opacity 0.35s, transform 0.35s; pointer-events: none; background: #cfe7ea; }
+#peek.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+#peek .disc { position: absolute; left: 50%; top: 50%; width: 150px; height: 150px; margin: -75px 0 0 -75px; border-radius: 50%; background: conic-gradient(#f4f4f0 0 25%, #15181c 0 50%, #f4f4f0 0 75%, #15181c 0); border: 4px solid #15181c; }
+#peek .water { position: absolute; inset: 0; }
+
+/* in a narrow window Florence's words keep at least 300 pixels; the buttons wrap instead */
+@media (max-width: 1100px) { .band .right { grid-template-columns: minmax(300px, 1fr) auto; } .btn.pic { max-width: 250px; } }
+@media (max-width: 900px), (max-height: 640px) { .plate.speech { font-size: 16px; max-width: 280px; } .tlabel { font-size: 16px; } .plate.slot { max-width: 100px; } }

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power City: Battery Boss</title>
+<!-- Step 3 of Power City, built from levels/3-battery-boss/BRIEF.md on the shared city (../../city/) and the level kit.
+     Every word on the page is a placeholder. index.html?speed=4 plays the animations faster, for checking only.
+     ?next=<words> names the last button inside the joined game. -->
+<link rel="stylesheet" href="../../../../ui/tokens.css">
+<link rel="stylesheet" href="../../../level-kit/kit.css">
+<style>
+  html, body { background: #2a2230; }
+  :root { --child: #5fe3b0; --amber: #ffb469; --copper: #a8592c; --copper-dk: #5a2e18; --pale: rgba(250, 247, 238, .92); }
+  /* the band keeps one height in every step, so that the picture never changes size when Florence's words grow */
+  .band { height: 200px; min-height: 200px; align-items: center; }
+  @media (max-width: 1100px) { .band { height: 240px; min-height: 240px; } }
+  .say { flex: 1 1 420px; max-width: 780px; font-size: 18px; line-height: 1.27; padding: 10px 18px 11px; }
+  .say p { animation: fadeUp .35s ease both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .tray { flex: 1 1 300px; }
+  /* no step titles in this level: the middle of the top line holds the names of the two stacks on the cards */
+  #step { display: none; }
+  .legend { margin: 0 auto; display: flex; gap: 8px; align-items: center; padding: 6px 12px; background: var(--ui-paper); border: 2px solid #b9b09a; border-radius: 12px; font: 700 15px/1.15 var(--ui-body); color: var(--ui-ink); pointer-events: auto; white-space: nowrap; }
+  .legend span { display: flex; gap: 6px; align-items: center; }
+  .legend svg { width: 22px; height: 22px; flex: none; }
+  .legend.wig { animation: wig .4s ease; }
+  @keyframes wig { 30% { transform: rotate(-2deg); } 70% { transform: rotate(2deg); } }
+  @media (max-width: 1100px) { .legend { font-size: 14px; padding: 5px 9px; gap: 6px; } .trial { max-width: 190px; } }
+
+  /* ---- the row of the eight windows of the day, and what hangs under them ---- */
+  #ov { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+  #ov > * { position: absolute; left: 0; top: 0; }
+  .beam { height: 10px; background: linear-gradient(#c97a45, #7a3a1c); border-radius: 3px; box-shadow: 0 3px 8px rgba(0, 0, 0, .35); }
+  .panel { display: flex; flex-direction: column; align-items: stretch; gap: 3px; padding: 4px; border-radius: 10px; background: linear-gradient(#e8b27c, #a35a2c); border: 2px solid var(--copper-dk); box-shadow: 0 0 22px rgba(255, 214, 160, .38), inset 0 1px 0 rgba(255, 255, 255, .5); pointer-events: auto; cursor: default; transition: box-shadow .25s, transform .2s, filter .25s; }
+  .panel svg { display: block; width: 100%; height: 30px; border-radius: 6px; border: 1.5px solid rgba(40, 20, 10, .6); }
+  .panel b { display: block; text-align: center; padding: 1px 2px 2px; border-radius: 5px; background: #fff8ea; font: 700 14px/1.1 var(--ui-body); color: var(--ui-ink); white-space: nowrap; }
+  .panel:hover { filter: brightness(1.12); box-shadow: 0 0 30px rgba(255, 226, 180, .6), inset 0 1px 0 rgba(255, 255, 255, .6); }
+  .panel.now { filter: brightness(1.25); box-shadow: 0 0 0 3px var(--child), 0 0 34px var(--child); transform: translateY(-2px); }
+  .panel.flash { animation: pflash .5s ease; }
+  @keyframes pflash { 40% { filter: brightness(1.5); transform: translateY(-3px); } }
+  .chain { width: 3px; background: repeating-linear-gradient(#c97a45 0 4px, #6a3418 4px 6px); }
+  /* the pale card of the Forecaster's guess: two small stacks, the sun and wind that fill and the city that empties */
+  .card2 { display: flex; justify-content: space-around; align-items: center; padding: 4px 4px; background: var(--pale); border: 2px dashed #8f97a8; border-radius: 9px; pointer-events: auto; transform-origin: 50% 0; transition: transform .2s; box-shadow: 0 3px 8px rgba(0, 0, 0, .25); }
+  .card2:hover { transform: translateY(-3px) rotate(-2deg); }
+  .card2.ruffle { animation: ruffle .45s ease; }
+  @keyframes ruffle { 30% { transform: rotate(3deg); } 65% { transform: rotate(-2deg); } }
+  .card2.sway { animation: sway 2.6s ease-in-out infinite; }
+  @keyframes sway { 0%, 100% { transform: rotate(-2.2deg); } 50% { transform: rotate(2.2deg); } }
+  .stk { position: relative; display: flex; align-items: flex-end; gap: 3px; }
+  .pips { display: flex; flex-direction: column-reverse; gap: 1px; }
+  .pips i { display: block; width: 10px; height: 3px; border-radius: 1px; background: rgba(31, 42, 68, .1); }
+  .pips.f i.on { background: color-mix(in srgb, var(--child) 70%, white); box-shadow: 0 0 0 .5px rgba(31, 42, 68, .45); }
+  .pips.e i.on { background: color-mix(in srgb, var(--amber) 80%, white); box-shadow: 0 0 0 .5px rgba(31, 42, 68, .45); }
+  .stk .n { display: flex; flex-direction: column; align-items: center; gap: 1px; font: 800 15px/1 var(--ui-display); color: var(--ui-ink); }
+  .stk .n svg { width: 15px; height: 15px; }
+  .softband { position: absolute; left: -5px; width: 22px; border-radius: 6px; background: rgba(255, 255, 255, .85); filter: blur(3px); animation: breathe 2.2s ease-in-out infinite; pointer-events: none; }
+  @keyframes breathe { 50% { opacity: .55; } }
+  .ns { padding: 1px 8px 2px; background: rgba(255, 255, 255, .88); border-radius: 10px; box-shadow: 0 0 10px rgba(255, 255, 255, .8); font: italic 700 14px/1.15 var(--ui-body); color: var(--ui-ink); white-space: nowrap; animation: sway 2.6s ease-in-out infinite; transform-origin: 50% 100%; }
+  /* the yellow hooks: a ring with a dark edge that can be clicked when it is empty */
+  .hook { padding: 0; appearance: none; border-radius: 50%; border: 9px solid var(--ui-sun); background: rgba(255, 250, 230, .12); box-shadow: 0 0 0 3px var(--ui-ink), inset 0 0 0 3px var(--ui-ink), 0 5px 0 3px rgba(31, 42, 68, .85); pointer-events: auto; cursor: pointer; transition: transform .12s, border-width .12s; }
+  .hook:hover { transform: translateY(-2px); border-width: 11px; } .hook:active { transform: translateY(3px); }
+  .hook.target { animation: tgt 1s ease-in-out infinite; }
+  @keyframes tgt { 50% { box-shadow: 0 0 0 3px var(--ui-ink), inset 0 0 0 3px var(--ui-ink), 0 5px 0 3px rgba(31, 42, 68, .85), 0 0 0 10px rgba(255, 210, 87, .55); } }
+  .hook.near { transform: scale(1.12); }
+  .hook.off { border: 3px dashed rgba(255, 248, 230, .75); background: rgba(30, 24, 30, .25); box-shadow: none; cursor: default; pointer-events: none; }
+  /* the three big jobs: round plates with a picture and small jars; their names stand beside them */
+  .job { display: grid; place-items: center; padding: 0; border-radius: 50%; background: var(--ui-sun); border: 3px solid var(--ui-ink); box-shadow: 0 5px 0 var(--ui-ink); cursor: grab; touch-action: none; user-select: none; pointer-events: auto; z-index: 5; transition: box-shadow .15s, background .2s; }
+  .job svg { width: 100%; height: 100%; pointer-events: none; }
+  .job:hover:not(.off):not(.drag) { background: #ffdc78; box-shadow: 0 8px 0 var(--ui-ink); margin-top: -3px; }
+  .job.sel { outline: 4px solid var(--ui-ink); outline-offset: 3px; background: #ffdc78; }
+  .job.drag { z-index: 30; cursor: grabbing; box-shadow: 0 16px 24px rgba(0, 0, 0, .4); }
+  .job.glide { transition: left .38s ease, top .38s ease, box-shadow .15s; }
+  .job.off { background: #efe6d2; box-shadow: 0 0 0 0 transparent; border-style: solid; cursor: default; }
+  .job.active { box-shadow: 0 0 0 5px var(--child), 0 0 28px 8px var(--child); background: #fff1c8; }
+  .job.nod { animation: jnod 1.4s ease-in-out infinite; }
+  @keyframes jnod { 50% { margin-top: -5px; } }
+  .jname { max-width: 110px; padding: 2px 6px 3px; background: var(--ui-paper); border: 2px solid #b9b09a; border-radius: 7px; font: 700 14px/1.12 var(--ui-body); color: var(--ui-ink); text-align: center; z-index: 4; transition: left .38s ease, top .38s ease; }
+  .jname.lift { animation: lift .3s ease; }
+  /* the tide tubes: the pale guess on the left, the bright real day on the right */
+  .tube { border-radius: 12px 12px 7px 7px; background: linear-gradient(90deg, rgba(14, 30, 42, .78), rgba(32, 58, 72, .7) 45%, rgba(14, 30, 42, .8)); border: 2px solid #eaf6f8; box-shadow: 0 0 12px rgba(190, 240, 255, .35), 0 3px 6px rgba(0, 0, 0, .35); pointer-events: auto; overflow: hidden; transition: transform .15s; }
+  .tube:hover { transform: scaleX(1.12); box-shadow: 0 0 18px rgba(220, 250, 255, .7); }
+  .tube .pf, .tube .rf { position: absolute; bottom: 0; width: calc(50% - 2px); transition: height .35s ease; }
+  .tube .pf { left: 1px; background: linear-gradient(rgba(255, 255, 255, .95), rgba(240, 238, 230, .72)); border-top: 2px solid #fff; }
+  .tube .rf { right: 1px; height: 0; background: linear-gradient(color-mix(in srgb, var(--child) 55%, white), var(--child)); box-shadow: 0 0 10px var(--child); border-top: 2px solid #ffffff; }
+  .tube .ticks { position: absolute; inset: 0; background: repeating-linear-gradient(to top, transparent 0 calc(10% - 1px), rgba(255, 255, 255, .55) calc(10% - 1px) 10%); -webkit-mask: linear-gradient(90deg, #000 0 5px, transparent 5px calc(100% - 5px), #000 calc(100% - 5px)); mask: linear-gradient(90deg, #000 0 5px, transparent 5px calc(100% - 5px), #000 calc(100% - 5px)); pointer-events: none; }
+  .tube .shine { position: absolute; left: 4px; top: 6px; bottom: 6px; width: 3px; border-radius: 2px; background: rgba(255, 255, 255, .45); pointer-events: none; }
+  .tube.ring { animation: tring .45s ease; }
+  @keyframes tring { 25% { transform: rotate(4deg); } 60% { transform: rotate(-3deg); } }
+  /* the sparks above a tube where light is wasted, and the puff under it where the Old Engine has to help; pale for the guess, bright for the real day */
+  .spk, .puf { display: flex; gap: 3px; pointer-events: auto; }
+  .spk i, .puf i { display: flex; align-items: center; gap: 2px; padding: 1px 5px 1px 3px; border-radius: 9px; font: 800 14px/1.1 var(--ui-display); font-style: normal; color: var(--ui-ink); animation: pop .3s var(--ui-ease-pop) both; }
+  .spk i svg, .puf i svg { width: 14px; height: 14px; }
+  .spk i.g { background: rgba(255, 255, 255, .86); border: 1.5px dashed #8f97a8; }
+  .spk i.r { background: color-mix(in srgb, var(--child) 70%, white); border: 1.5px solid var(--ui-ink); box-shadow: 0 0 10px var(--child); }
+  .puf i.g { background: rgba(226, 218, 206, .9); border: 1.5px dashed #8a7d6c; }
+  .puf i.r { background: #6e6253; color: #fff; border: 1.5px solid #2c241c; }
+  .spk i.g svg { animation: twinkle 1.2s ease-in-out infinite; }
+  @keyframes twinkle { 50% { transform: scale(.8) rotate(20deg); opacity: .7; } }
+  @keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+  /* ---- the band ---- */
+  .clockbox { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 18px 10px; background: #fff; border: 2px solid #c9c1ad; border-radius: 14px; }
+  .clockbox b { font: 800 46px/1 var(--ui-display); font-variant-numeric: tabular-nums; letter-spacing: .02em; color: var(--ui-ink); }
+  .thumbs { display: flex; gap: 8px; align-items: center; }
+  .thumb { display: block; width: 108px; height: 54px; padding: 3px; background: #fff; border: 2px solid #c9c1ad; border-radius: 9px; }
+  .thumb:hover { transform: translateY(-2px) rotate(-1.5deg); }
+  .paper { display: flex; flex-direction: column; gap: 5px; padding: 9px 13px 10px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 16px; flex: 1 1 360px; max-width: 470px; }
+  .paper .res { display: grid; grid-template-columns: 1fr 30px; gap: 8px; align-items: center; font: 600 16px/1.25 var(--ui-body); animation: rowIn .35s ease both; animation-delay: calc(var(--i, 0) * .6s); }
+  .paper .res + .res { border-top: 2px solid var(--ui-paper-dim); padding-top: 5px; }
+  .paper.done .res { animation: none; }
+  @keyframes rowIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+  .col { display: flex; flex-direction: column; gap: 10px; flex: none; }
+  .band.res .say { flex: 0 1 380px; font-size: 18px; }
+  .band.res .tray { flex: 1 1 0; flex-wrap: nowrap; min-width: 0; }
+  .band.res .paper { flex: 1 1 auto; min-width: 0; }
+  @media (max-width: 1100px) { .band.res .say { flex-basis: 280px; font-size: 16px; } .band.res .paper .res { font-size: 15px; } .band.res .col .btn { font-size: 18px; padding: 8px 12px; } }
+  .flo.hop { animation: hop .5s ease; } .flo.lean { animation: lean .4s ease; }
+  .clockbox.shake { animation: shake .4s ease; } .lift { animation: lift .3s ease; }
+  @keyframes hop { 40% { transform: translateY(-14px) rotate(-4deg); } 70% { transform: translateY(0) rotate(2deg); } }
+  @keyframes lean { 50% { transform: rotate(-5deg); } }
+  @keyframes shake { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+  @keyframes lift { 50% { transform: translateY(-3px); } }
+  .tray > .btn, .col > .btn { animation: twice .45s ease-in-out .15s 2; } @keyframes twice { 50% { transform: scale(1.05); } }
+  #fade { position: fixed; inset: 0; z-index: 50; background: #2a2230; pointer-events: none; transition: opacity .6s ease; }
+  #fade.gone { opacity: 0; }
+</style>
+</head>
+<body>
+<div id="fade"></div>
+<script type="module" src="level.js"></script>
+</body>
+</html>

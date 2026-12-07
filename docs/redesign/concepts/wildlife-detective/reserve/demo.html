@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riverbend Reserve: look sample</title>
+<!-- The look sample of the shared reserve of Wildlife Detective. It shows the reserve only, with no words. demo.html?shot=<name> chooses one of the
+     sample views that shoot.mjs saves (the names are in demo.js). -->
+<link rel="stylesheet" href="../../../ui/tokens.css">
+<link rel="stylesheet" href="../../level-kit/kit.css">
+<style>
+  /* This page shows a picture only, so the band and the pills of the kit's page are put out of sight. The kit itself is not changed. */
+  .band, .top, .first, .over { display: none !important; }
+  .fps { position: absolute; left: 12px; bottom: 12px; }
+</style>
+</head>
+<body>
+<script type="module" src="demo.js"></script>
+</body>
+</html>

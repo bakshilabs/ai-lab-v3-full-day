@@ -1,0 +1,492 @@
+// Blackout Challenge, step 5 of Power City and its final challenge (levels/5-blackout-challenge/BRIEF.md), built on the shared city (../../city/)
+// and the level kit. In the glass Watch Room at the top of the Grid Hall, through a storm night, the child asks which places could wait, finds
+// what is different between the Forecaster's pale guessed city and the real one, asks for a new guess, decides what waits in each part of the
+// night, catches a stuck gauge by going to look at the jars, and brings the city back at first light. Every number comes from night.js; every
+// word on the screen is a placeholder from the brief, and the few words the brief does not give are listed in QUESTIONS.md.
+import { $, ui, btn, says, setPlace, esc } from '../../../level-kit/shell.js';
+import { THREE, setScene, start, QS, cam, view, canvas } from '../../../level-kit/stage.js';
+import { beep, chime, jingle } from '../../../level-kit/sound.js';
+import { COLOURS, PLACES } from '../../city/city.js';
+import { U } from '../../city/mats.js';
+import * as N from './night.js';
+import { makeScene } from './scene.js';
+
+const PART = '5-blackout-challenge', LEVEL = 5, NEXT = QS.get('next'), FRAMED = window.parent !== window, SPEED = +QS.get('speed') || 1;
+setPlace({ number: 6, town: 'Power City,', level: 'Blackout Challenge', label: 'This is a trial level. Its words are placeholders.' });
+
+// ---- the record powercity.v1 -------------------------------------------------------------------------------------------------------------
+const REC = 'powercity.v1';
+const readRec = () => { try { const r = JSON.parse(localStorage.getItem(REC) || '{}'); return r && typeof r === 'object' && !Array.isArray(r) ? r : {}; } catch (e) { return {}; } };
+const writeRec = (fn) => { try { const r = readRec(); fn(r); localStorage.setItem(REC, JSON.stringify(r)); } catch (e) { /* the level still plays */ } };
+const R0 = readRec(), CNAME = typeof R0.colour === 'string' ? R0.colour : 'mint';
+const COL = COLOURS[CNAME] || (/^#[0-9a-f]{6}$/i.test(CNAME) ? CNAME : COLOURS.mint);
+const FIT = R0.demand && R0.demand.fit === 'loose' ? 'loose' : 'close';
+document.documentElement.style.setProperty('--child', COL);
+
+// ---- the words of the brief (and, marked "added", the few it does not give; QUESTIONS.md) ---------------------------------------------------
+const W = {
+  s1a: 'This is the Watch Room. The Forecaster\'s best guess for tonight is a windy night and an easy one: the wind fills 5 jars in every part of the night, and the city uses 5.',
+  s1b: 'A keeper gets ready all the same. Which places could wait, if they had to? Click a place to ask the people there.',
+  ask: { hospital: 'Nurse Bao says the hospital can never wait. People there need its machines all night.', homes: 'The family say it is a cold, stormy night. Homes need their heating and their lights.',
+    water: 'The pump keeper says the pumps keep water in every tap and in the fire hoses. They cannot wait.', trams: 'Tilly says the trams can wait for part of the night. They need 3 parts of the night to charge, or the first tram will be late.',
+    glasshouses: 'Nell says the plants can wait. They will grow a little less.', wheel: 'The wheel is closed in the storm. Only its lights are on, and they can wait.' },
+  canWait: (n) => `Places that can wait: ${n} of 3`,
+  begin: 'Three places can wait and three can never wait. The night begins.',
+  part0: 'The wind fills 5 jars and the city uses 5, as the Forecaster guessed. The jars stay at 7.',   // added
+  flicker: 'The lights flickered. The real night is not the guessed night. Press \'Show the guess\' and look for what is different. Look out of both windows.',
+  showB: 'Show the guess',
+  turbines: 'Yes. The guess has the turbines turning. The real wind has grown into a storm, and the turbines have stopped to keep themselves safe. The weather changed.',
+  stadium: 'Yes. The guess has the stadium dark. The match has gone on late, and the floodlights are still on. People did something new.',
+  dara: 'Coach Dara says the match can be finished tomorrow afternoon if the lights must go off. The way out has its own lamps.',
+  same: { hospital: 'The hospital is the same', homes: 'The homes are the same', glasshouses: 'The glasshouses are the same', jarHall: 'The Jar Hall is the same' },
+  sameEnd: ' in the guess and in the real night. Look for a place where the pale picture and the real picture do not match.',
+  diffs: (n) => `Differences found: ${n} of 2`,
+  askAgain: 'Nothing is filling the jars. The old guess is no use now. Ask the Forecaster to guess again, now that it knows about the storm.',
+  fcB: 'Ask the Forecaster again',
+  newGuess: 'The new best guess is that the storm eases at about 3:00. The Forecaster is not sure. It could be any time from 3:00 to 5:00.',
+  decide: 'Click a place to ask it to wait, or to bring it back.',   // added
+  sum: (j, n) => `The jars hold ${j}. This part will use ${n}.`,
+  runOut: 'The jars will run out during this part, unless something else waits or the Old Engine helps.',
+  engStart: 'Start the Old Engine', engStop: 'Stop the Old Engine',
+  goB: 'Let the night go on', waiting: 'Waiting',
+  storm: (n) => `The storm goes on. Nothing is filling the jars, and the city is using ${n}.`,   // added
+  dark: 'The jars have run out. The homes are dark, and the hospital is running on its own battery.',   // added
+  engineRun: 'The Old Engine is making 1 jar, and pollution with it.',   // added
+  gauge: 'The gauge on the wall says 10 jars. A moment ago the jars were lower, and nothing has filled them since. That does not fit. A gauge is a machine, and lightning can make a machine stick. Let us look at the jars ourselves.',
+  gaugeB: 'Look at the jars', jarsAsk: 'Click the highest jar that is still glowing.', noneB: 'None are glowing',
+  mended: (j) => `The jars hold ${j}, not 10. You checked the machine with your own eyes.`,
+  wrongJar: 'Look again. Count the jars that are glowing, from the left.',
+  notYet: (j) => `The new guess said the storm might ease at about 3:00. It has not eased yet. That is still inside the 'not sure' band. The jars hold ${j}.`,
+  dawn: 'The wind is back, at the late end of the Forecaster\'s band. Bring the city back. Click each place that is waiting.',
+  strip: 'Here is your night, from 21:00 to first light.',   // added
+  nell: 'Nell says the plants had a dark night and will be a day late.', daraAfter: 'Coach Dara says the match will be finished tomorrow.',
+  last: 'The Forecaster guessed an easy night. The real night was a storm. You saw the difference, and you changed the plan.',
+  tryB: 'Try the night again', keepB: 'Keep this night', mapB: 'Back to the city map',
+  toEast: 'Look out of the east window', toWest: 'Look out of the west window', notSure: 'not sure', jarsWord: 'jars',
+  // the names that stand beside the rings (added: the brief asks for a name beside each ring and does not give them)
+  names: { hospital: 'Hospital', homes: 'Homes', water: 'Water tower', trams: 'Tram depot', glasshouses: 'Glasshouses', wheel: 'Big Wheel', turbines: 'Turbines', stadium: 'Stadium', jarHall: 'Jar Hall' },
+};
+
+// ---- the counts (BUILDER-RULES.md, "Proof by a real mouse") ---------------------------------------------------------------------------------
+const T0 = performance.now(), C = { moveOn: 0, decisions: 0, longestWait: 0, firstAction: null }; let busyAt = 0;
+const acted = () => { if (C.firstAction == null) C.firstAction = +((performance.now() - T0) / 1000).toFixed(1); };
+const busy = (on) => { if (on) busyAt = performance.now(); else if (busyAt) { C.longestWait = Math.max(C.longestWait, +((performance.now() - busyAt) / 1000).toFixed(1)); busyAt = 0; } };
+const decide = (what) => { C.decisions++; pc.log.push(what); acted(); };
+const moveOn = (what) => { C.moveOn++; pc.log.push(`(on) ${what}`); acted(); };
+const sleep = (sec) => new Promise((r) => setTimeout(r, sec * 1000 / SPEED));
+const until = (fn) => new Promise((r) => { const f = () => (fn() ? r() : setTimeout(f, 40)); f(); });
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+// ---- the scene ---------------------------------------------------------------------------------------------------------------------------------
+const SC = makeScene(COL), { s, city, cams } = SC, snd = city.snd;
+city.lightAll(1, true); city.light('school', 0.25, true); city.light('terraces', 0.1, true); city.light('workshops', 0.4, true); city.light('shops', 0.8, true);
+city.setWind(1); city.setRain(0.35); city.setWet(0.6); city.flow('ridge', 5);
+SC.setGuess(false);
+
+// one number of jars, held here; everything reads it. The stuck gauge is the only thing allowed to differ (BRIEF.md, "three things", 1)
+let J = N.START, gaugeStuck = false;
+const setJ = (v, now = false) => { J = clamp(Math.round(v), 0, 10); city.setJars(J, now); drawGauge(); };
+
+// ---- the overlay over the picture ---------------------------------------------------------------------------------------------------------------
+const OV = document.createElement('div'); OV.id = 'ov'; view.append(OV);
+const el = (cls, html = '', tag = 'div', parent = OV) => { const e = document.createElement(tag); e.className = cls; if (html) e.innerHTML = html; parent.append(e); return e; };
+const nudge = (e, cls, ms = 450) => { e.classList.remove(cls); void e.offsetWidth; e.classList.add(cls); setTimeout(() => e.classList.remove(cls), ms); };
+
+// the night ribbon across the top of both windows: five parts, each with a pale mark for the wind guessed and a bright mark for the real wind
+const RIB = el('ribbon'); const ribParts = N.HOURS.map((h, i) => { const p = el('rpart', `<b>${esc(N.hourText(h))}</b><span class="marks"><i class="pm"></i><i class="bm"></i></span>`, 'div', RIB); p.dataset.i = i; return p; });
+const NSB = el('nsband', `<span>${esc(W.notSure)}</span>`, 'div', RIB);
+const pale = ['wind', 'wind', 'wind', 'wind', 'wind'], bright = [null, null, null, null, null]; let nowPart = 0, bandWide = FIT === 'loose';
+const WIND_SVG = (cls) => `<svg viewBox="0 0 40 26" class="${cls}"><path d="M3 8h20a4 4 0 1 0-4-4M3 14h28a4 4 0 1 1-4 4M3 20h14" fill="none" stroke-width="3" stroke-linecap="round"/></svg>`;
+const STILL_SVG = (cls) => `<svg viewBox="0 0 40 26" class="${cls}"><path d="M20 24V9" stroke-width="3" stroke-linecap="round"/><path d="M20 9V1M20 9l-7 4M20 9l7 4" stroke-width="2.4" stroke-linecap="round"/><path d="M6 4l4 4M34 4l-4 4" stroke-width="2" stroke-linecap="round" opacity=".7"/></svg>`;
+function drawRibbon() {
+  ribParts.forEach((p, i) => { const pm = p.querySelector('.pm'), bm = p.querySelector('.bm'); const pv = pale[i];
+    const ph = pv === 'none' ? STILL_SVG('pale') : WIND_SVG(`pale${pv === 'unsure' ? ' sway' : ''}`); if (pm.dataset.v !== pv) { pm.innerHTML = ph; pm.dataset.v = pv; nudge(pm, 'pop', 400); }
+    const bv = bright[i] || ''; if (bm.dataset.v !== bv) { bm.innerHTML = !bv ? '' : bv === 'none' ? STILL_SVG('real') : WIND_SVG('real'); bm.dataset.v = bv; if (bv) nudge(bm, 'pop', 400); }
+    p.classList.toggle('now', i === nowPart); });
+  const unsure = pale[3] === 'unsure'; NSB.hidden = !unsure;
+  if (unsure) { const a = ribParts[3].getBoundingClientRect(), b = ribParts[4].getBoundingClientRect(), r = RIB.getBoundingClientRect(), pad = bandWide ? 16 : 4; NSB.style.left = `${a.left - r.left - pad}px`; NSB.style.width = `${b.right - a.left + pad * 2}px`; }
+}
+RIB.addEventListener('click', (e) => { const p = e.target.closest('.rpart'); if (p) { nudge(p, 'wig', 420); snd.rustle(); } });
+RIB.addEventListener('pointerover', (e) => { const p = e.target.closest('.rpart'); if (p && !p.classList.contains('lift')) nudge(p, 'lift', 300); });
+
+// the strip of wall between the windows, with the jar gauge and the switch plate of the Old Engine (seen at the edge of both views)
+const WALL = el('wall', `<div class="gauge"><svg viewBox="0 0 100 60" class="dial"><path d="M10 54a40 40 0 0 1 80 0" fill="none" stroke="#5a3a1c" stroke-width="5"/><g class="ticks"></g><line class="needle" x1="50" y1="54" x2="50" y2="18" stroke="#2a1d14" stroke-width="3.5" stroke-linecap="round"/><circle cx="50" cy="54" r="5" fill="#2a1d14"/></svg><b class="gnum">7</b><small>${esc(W.jarsWord)}</small></div><button class="engplate" type="button"></button>`);
+{ const tk = WALL.querySelector('.ticks'); for (let k = 0; k <= 10; k++) { const a = Math.PI * (1 - k / 10), x1 = 50 + Math.cos(a) * 40, y1 = 54 - Math.sin(a) * 40, x2 = 50 + Math.cos(a) * 33, y2 = 54 - Math.sin(a) * 33; tk.innerHTML += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#5a3a1c" stroke-width="${k % 5 ? 1.6 : 3}"/>`; } }
+const GAUGE = WALL.querySelector('.gauge'), GNUM = WALL.querySelector('.gnum'), NEEDLE = WALL.querySelector('.needle'), ENG = WALL.querySelector('.engplate');
+let gaugeShown = J;
+function drawGauge() { const v = gaugeStuck ? 10 : J; if (GNUM.textContent !== String(v)) { GNUM.textContent = String(v); nudge(GAUGE, 'jump', 500); } NEEDLE.style.transform = `rotate(${v * 18 - 90}deg)`; gaugeShown = v; }
+GAUGE.addEventListener('pointerenter', () => nudge(GAUGE, 'quiver', 500));
+const GRING = el('ring gring', '', 'button'); GRING.type = 'button'; const GNAME = el('rname gname'); GNAME.textContent = W.gaugeB;
+
+// rings on places in the picture: a yellow ring at least 64 pixels across with its name beside it; each is anchored to a point in the city
+const RING = {};
+const ANCHOR = {
+  hospital: { at: [-21, 15.8, -10.5], view: 'west' }, homes: { at: [-31, 12.5, 22], view: 'west' }, turbines: { at: [-70.5, 34, 0], view: 'west' },
+  water: { at: [48, 19.5, 24], view: 'east' }, trams: { at: [37, 7.5, 31], view: 'east' }, glasshouses: { at: [46, 6.5, 9], view: 'east' }, wheel: { at: [24, 14.5, 6], view: 'east' },
+  stadium: { at: [42, 15, -27], view: 'east' }, /* between the floodlight masts, since the Jar Hall's roof hides the pitch itself */ jarHall: { at: [30, 15.5, -8], view: 'east' },
+};
+for (const id of Object.keys(ANCHOR)) { const r = el('ring', '', 'button'); r.type = 'button'; r.dataset.place = id; r.setAttribute('aria-label', W.names[id]); const n = el('rname'); n.textContent = W.names[id]; n.dataset.place = id;
+  const bow = el('bow', `<svg viewBox="0 0 40 30"><path d="M20 15 4 5v20zM20 15l16-10v20z" fill="var(--child)" stroke="#1f2a44" stroke-width="2" stroke-linejoin="round"/><path d="M20 15l-5 14M20 15l5 14" stroke="var(--child)" stroke-width="4" stroke-linecap="round"/><circle cx="20" cy="15" r="4" fill="var(--child)" stroke="#1f2a44" stroke-width="2"/></svg>`);
+  const tag = el('wtag'); tag.textContent = W.waiting; const done = el('found');
+  RING[id] = { r, n, bow, tag, done, on: false, ...ANCHOR[id] }; r.addEventListener('click', () => onRing(id)); bow.addEventListener('click', () => { nudge(bow, 'wig'); snd.rustle(); }); tag.addEventListener('click', () => { nudge(tag, 'wig'); snd.rustle(); }); }
+const setRings = (ids) => { for (const [id, R] of Object.entries(RING)) R.on = ids.includes(id); };
+
+// the round picture of a place's person, beside the place
+const PIC = el('pic', '<canvas width="192" height="192"></canvas>'); const PICCV = PIC.querySelector('canvas'); let picWho = null, picAt = null, picUntil = 0, picAction = '';
+const showPic = (who, at, sec = 7, action = '') => { picWho = who; picAt = at; picUntil = performance.now() + sec * 1000; picAction = action; nudge(PIC, 'pop', 400); };
+PIC.addEventListener('click', () => { nudge(PIC, 'wig'); snd.hello(); picAction = 'cheer'; setTimeout(() => { picAction = ''; }, 2500); });
+
+// the Forecaster's tray carries the yellow button "Ask the Forecaster again"
+const FCB = el('fcb', esc(W.fcB), 'button'); FCB.type = 'button'; FCB.hidden = true;
+// the jars, close: a thin yellow ring on each, and a yellow plate on the floor
+const JR = Array.from({ length: 10 }, (_, k) => { const r = el('ring jring', '', 'button'); r.type = 'button'; r.dataset.jar = k; r.setAttribute('aria-label', `Jar ${k + 1}`); r.addEventListener('click', () => onJar(k)); return r; });
+const NONE = el('noneplate', esc(W.noneB), 'button'); NONE.type = 'button'; NONE.addEventListener('click', () => onJar(-1));
+// the flash of lightning in the room, raindrops on the glass that run from the pointer, the strip of small pictures, and the earlier strips
+const FLASH = el('flash'); const DROPS = el('drops', '', 'canvas'); const STRIP = el('strip'); STRIP.hidden = true; const OLD = el('old'); OLD.hidden = true;
+
+// ---- the band --------------------------------------------------------------------------------------------------------------------------------
+const CLOCK = document.createElement('div'); CLOCK.className = 'clockbox'; CLOCK.innerHTML = '<b>21:00</b><small></small>'; const dClock = CLOCK.querySelector('b'), dCount = CLOCK.querySelector('small');
+CLOCK.addEventListener('click', () => { nudge(CLOCK, 'shake'); snd.tick(); }); CLOCK.addEventListener('pointerenter', () => nudge(CLOCK, 'lift', 300));
+let sayParas = [W.s1a], sumLine = '', counter = '', buttons = [], resultEl = null;
+function band() { const sumP = sumLine ? `<p class="sum">${esc(sumLine)}</p>` : ''; $('say').innerHTML = sayParas.filter(Boolean).map((p) => `<p>${esc(p)}</p>`).join('') + sumP;
+  dCount.textContent = counter; dCount.hidden = !counter; const col = document.createElement('div'); col.className = buttons.length > 2 ? 'col three' : 'col'; col.append(...buttons);
+  const tray = $('tray'); tray.className = 'tray'; tray.replaceChildren(...(resultEl ? [resultEl] : []), CLOCK, col); }
+const say = (...ps) => { sayParas = ps; band(); };
+const setButtons = (bs) => { buttons = bs; band(); };
+// a yellow button; the newest one waits half a second before it can be pressed, so that nothing appears under a pointer that is pressing
+const B = (label, fn, cls = 'sun') => { const b = btn(label, cls, () => { if (b.dataset.armed !== '1') return; fn(b); }); b.dataset.armed = '0'; setTimeout(() => { b.dataset.armed = '1'; }, 500 / SPEED); return b; };
+$('flo').addEventListener('click', () => { nudge($('flo'), 'hop', 520); snd.hello(); }); $('flo').addEventListener('pointerenter', () => nudge($('flo'), 'lean', 420));
+$('say').addEventListener('click', () => { nudge($('say'), 'lift', 300); snd.click(); });
+
+// ---- the cameras: the two windows, the turn between them, the jars and the cuts -------------------------------------------------------------
+let viewNow = 'east', camMode = 'window', canTurn = false, turnT = 1; const seen = new Set(['east']);
+cams.set(cams.E0);
+async function turn(to) { if (camMode !== 'window' || viewNow === to) return; camMode = 'turning'; const EAST = step === 'newguess' ? cams.E1 : cams.E0, a = to === 'east' ? cams.W0 : EAST, b = to === 'east' ? EAST : cams.W0; const d = 1.5;
+  snd.whoosh(); const t0 = performance.now(); await until(() => { const k = Math.min(1, (performance.now() - t0) / (d * 1000 / SPEED)); cams.between(a, b, k); turnT = to === 'east' ? k : 1 - k; return k >= 1; });
+  viewNow = to; seen.add(to); camMode = 'window'; turnT = to === 'east' ? 1 : 0; onTurned(); }
+function turnButton() { return B(viewNow === 'east' ? W.toWest : W.toEast, () => { if (!canTurn || camMode !== 'window') return; snd.click(); turn(viewNow === 'east' ? 'west' : 'east').then(refreshButtons); }, 'sun turnb'); }
+let onTurned = () => {};
+async function glideTo(target, d = 1.5) { const from = { ...cams.now, eye: [...cams.now.eye] }; camMode = 'moving'; const t0 = performance.now();
+  await until(() => { const k = Math.min(1, (performance.now() - t0) / (d * 1000 / SPEED)); cams.between(from, target, k); return k >= 1; }); }
+// a short cut of 2 seconds to a low, close view of people, and back
+async function cut(name, sec = 2, during) { const back = { ...cams.now, eye: [...cams.now.eye] }, mode = camMode; camMode = 'cut'; city.setAlive(false); cams.set(cams.CUTS[name]); if (during) during();
+  await sleep(sec); cams.set(back); camMode = mode; city.setAlive(true); }
+
+// ---- the state of the night ---------------------------------------------------------------------------------------------------------------------
+let step = 'ask', part = 0, tryNo = 0; const asked = new Set(), tied = new Set(), found = new Set();
+let waits = { trams: false, glasshouses: false, wheel: false, stadium: false }, engineOn = false, guessOn = false, newGuess = false;
+let tryWaits = [], tryEngine = [], tryParts = [], darkNow = false, hospitalBattery = false, strips = [], curStrip = [];
+const tries = [];
+const hourNow = { h: 21, m: 0 };
+const setClock = (h) => { const hh = ((Math.floor(h) % 24) + 24) % 24, mm = Math.min(59, Math.floor((h - Math.floor(h)) * 60 + 1e-6)); hourNow.h = hh; hourNow.m = mm; const txt = `${hh}:${String(mm).padStart(2, '0')}`; if (dClock.textContent !== txt) dClock.textContent = txt; };
+let skyHour = 21, stormK = 0.35;
+const setSky = (h, storm = stormK) => { skyHour = h; stormK = storm; city.setHour(((h % 24) + 24) % 24, { storm }); };
+setSky(21, 0.35); setClock(21);
+
+// the lights of the places, from what waits and whether the jars have run out
+// whether a place is on: at first light a place is on once the child has brought it back; before that, a place that can wait is on unless it waits
+// or the jars have run out, the homes are on unless the jars have run out, and the hospital is on the city's power unless it uses its own battery
+const isOn = (id) => { if (step === 'dawn' || step === 'dawnrun') return !backOn.has(id); if (id === 'homes') return !darkNow; if (id === 'hospital') return !hospitalBattery; if (id === 'stadium') return part <= 1 && !waits.stadium && !darkNow; return !waits[id] && !darkNow; };
+function lights(now = false) {
+  city.light('trams', isOn('trams') ? 1 : 0.06, now); city.light('glasshouses', isOn('glasshouses') ? 1 : 0.04, now); city.light('wheel', isOn('wheel') ? 1 : 0.05, now); city.light('stadium', isOn('stadium') ? 1 : 0, now);
+  const homes = isOn('homes'); city.light('homes', homes ? 1 : 0.03, now); city.light('bakery', homes ? 0.7 : 0.05, now); city.light('school', homes ? 0.25 : 0.02, now); SC.setBay(homes ? 1 : 0);
+  // in a dark part the whole city goes dark, the blocks of homes and workshops, the shops and the square's lamps too, all but the hospital (QUESTIONS.md)
+  city.light('workshops', homes ? 1 : 0.04, now); city.light('shops', homes ? 1 : 0.05, now); city.light('square', homes ? 1 : 0.05, now);
+  const hosp = isOn('hospital'); city.light('hospital', hosp ? 1 : 0.22, now); SC.setBattery(hosp ? 0 : 1);
+  for (const [id, R] of Object.entries(RING)) R.waiting = (id in waits) && waits[id] && (id !== 'stadium' || part === 1);
+}
+// the beads of light: from the ridge while the wind blows, from the jars while they empty, and out to every place that is on
+let windNow = 1;
+function flows(run = false, use = 0) {
+  city.flow('ridge', windNow > 0.5 ? 5 : 0); city.flow('jars', run && use > 0 && J > 0 ? clamp(use * 1.6, 2, 10) : run ? 0 : 1.2); city.flow('engine', engineOn && run ? 4 : 0, 'engine');
+  const amt = run ? 3 : 1.6;
+  city.flow('homes', isOn('homes') ? amt + 1 : 0); city.flow('hospital', isOn('hospital') ? amt : 0); city.flow('water', amt); city.flow('school', 0); city.flow('shops', darkNow ? 0 : 1);
+  city.flow('trams', isOn('trams') ? amt : 0); city.flow('glasshouses', isOn('glasshouses') ? amt : 0); city.flow('wheel', isOn('wheel') ? amt : 0); city.flow('stadium', isOn('stadium') ? amt + 2 : 0); city.flow('square', darkNow ? 0 : 1);
+  snd.tinkle(run ? 3 : 1);
+}
+
+// ---- lightning: far off from 23:00, lighting the whole room white for an instant, with thunder two seconds after -------------------------------
+let nextBolt = Infinity;
+function bolt(near = false, at = null) { city.flash(at || [(Math.random() - 0.5) * 260, (Math.random() < 0.5 ? -1 : 1) * (120 + Math.random() * 60)]); FLASH.classList.remove('go'); void FLASH.offsetWidth; FLASH.classList.add('go'); if (near) FLASH.classList.add('near'); else FLASH.classList.remove('near'); snd.thunder(2); }
+function stormLevel(k) { windNow = 0; city.setWind(0); city.setRain(k); city.setWet(1); snd.wind(0.6 + 0.4 * k); snd.rain(0.5 + 0.5 * k); }
+
+// ---- step 1 and 2: asking the places which could wait ---------------------------------------------------------------------------------------------
+const PERSON = { hospital: 'bao', homes: 'family', water: 'pump', trams: 'tilly', glasshouses: 'nell', wheel: 'wheel', stadium: 'dara' };
+let s1bShown = false;
+function askWords(extra) { return seen.has('west') && seen.has('east') ? [extra] : [extra, W.s1b]; }
+function onRing(id) {
+  const R = RING[id]; if (!R.on || camMode !== 'window') { nudge(R.r, 'wig'); return; }
+  if (step === 'ask' || step === 'part0') return askPlace(id);
+  if (step === 'differences') return lookDiff(id);
+  if (step === 'decide') return toggleWait(id);
+  if (step === 'dawn') return bringBack(id);
+}
+function askPlace(id) {
+  const R = RING[id]; decide(`asked ${id}`); showPic(PERSON[id], id); snd.hello();
+  if (!asked.has(id)) { asked.add(id); if (N.WAITABLE.includes(id)) { tied.add(id); beep(660, 0.12, 'triangle', 0.07); nudge(R.bow, 'pop', 500); } }
+  if (step === 'ask') { counter = W.canWait(tied.size); say(...askWords(W.ask[id])); if (tied.size === 3 && !beginT) beginT = setTimeout(beginNight, 1000 / SPEED); }
+  else say(W.ask[id], W.part0);
+}
+let beginT = 0;
+onTurned = () => { if (step === 'ask' && s1bShown && sayParas.length === 2 && seen.has('west') && seen.has('east')) say(sayParas[0]); };
+
+async function beginNight() {
+  step = 'part0'; busy(true); say(W.begin, W.part0); counter = W.canWait(3); band(); canTurn = false; refreshButtons();
+  nowPart = 0; drawRibbon(); flows(true, 0);
+  await runClock(21, 23, 8); bright[0] = 'wind'; drawRibbon(); beep(520, 0.1);
+  curStrip = [snapPic()]; tryParts = [{ end: 7, dark: false }];
+  // 23:00: three seconds in, lightning strikes far off, every light flickers, a cut to the family at their window, and the night stops
+  part = 1; nowPart = 1; drawRibbon(); setRings([]); counter = '';
+  setSky(23, 0.75); stormLevel(0.8); city.setTurbineGlow(0); SC.feather(0);
+  await runClock(23, 23.75, 3);
+  bolt(true, [-150, -40]); flicker(); say(W.flicker);
+  await cut('family', 2, () => { SC.setBay(0.15); setTimeout(() => SC.setBay(1), 260); setTimeout(() => SC.setBay(0.3), 520); setTimeout(() => SC.setBay(1), 700); });
+  // the real night: the wind has grown into a storm, and the turbines have stopped with their blades edge-on
+  turbinesStop(); busy(false);
+  step = 'differences'; counter = W.diffs(0); setRings(['turbines', 'hospital', 'homes', 'stadium', 'glasshouses', 'jarHall']); canTurn = true; nextBolt = performance.now() + 6000; refreshButtons(); band();
+}
+function flicker() { const was = U.uLit.value.slice(); for (let i = 0; i < was.length; i++) U.uLit.value[i] = 0.12; setTimeout(() => { for (let i = 0; i < was.length; i++) U.uLit.value[i] = was[i] * 0.6; }, 160); setTimeout(() => { for (let i = 0; i < was.length; i++) U.uLit.value[i] = 0.15; }, 300); setTimeout(() => { for (let i = 0; i < was.length; i++) U.uLit.value[i] = was[i]; }, 460); snd.lightsOut(); }
+let featherK = 0, featherWant = 0;
+function turbinesStop() { featherWant = 1; city.setWind(0); for (const t of city.turbines) t.speed(0); snd.whoosh(); }
+async function runClock(from, to, sec) { const t0 = performance.now(), d = sec * 1000 / SPEED; await until(() => { const k = Math.min(1, (performance.now() - t0) / d); const h = from + (to - from) * k; setClock(h); setSky(h, stormK); return k >= 1; }); }
+
+// ---- step 3: finding what is different -------------------------------------------------------------------------------------------------------
+function toggleGuess() { guessOn = !guessOn; decide(guessOn ? 'showed the guess' : 'hid the guess'); snd.rustle(); applyGuess(); refreshButtons(); }
+function applyGuess() { const p = part; const mark = pale[p] || 'wind'; SC.setGuess(guessOn, { spin: mark === 'none' ? 0 : mark === 'unsure' ? 0.5 : 1, unsure: mark === 'unsure' ? 1 : 0 }); F_look(); }
+function lookDiff(id) {
+  if (found.has(id)) return;
+  if (id === 'turbines') { found.add(id); decide('found the turbines'); bright[1] = 'none'; drawRibbon(); beep(660, 0.12, 'triangle', 0.07); say(W.turbines); }
+  else if (id === 'stadium') { found.add(id); decide('found the stadium'); beep(660, 0.12, 'triangle', 0.07); showPic('dara', 'stadium', 9); say(W.stadium, W.dara); }
+  else { decide(`looked at ${id}, the same`); beep(330, 0.08); say(W.same[id] + W.sameEnd); return; }
+  RING[id].found = true; counter = W.diffs(found.size); band();
+  if (found.size === 2) setTimeout(() => { if (step !== 'differences') return; step = 'newguess'; setRings([]); say(sayParas[sayParas.length - 1], W.askAgain); FCB.hidden = false; refreshButtons();
+    // in the east window the eye steps back from the glass, so that the Forecaster's cart comes into the picture
+    if (viewNow === 'east' && camMode === 'window') glideTo(cams.E1, 1.2).then(() => { camMode = 'window'; refreshButtons(); }); }, 2600 / SPEED);
+}
+function F_look() { if (guessOn) SC.F.eyeOn(1.2); else SC.F.eyeOn(0.8); }
+
+// ---- step 4: a new guess -----------------------------------------------------------------------------------------------------------------
+FCB.addEventListener('click', async () => { if (step !== 'newguess' || camMode !== 'window' || FCB.dataset.busy) return; FCB.dataset.busy = '1'; moveOn('asked the Forecaster again'); busy(true);
+  snd.tick(); SC.F.print(1.2, 1.6); SC.F.poke(); FCB.classList.add('off'); await sleep(0.8);
+  for (const [i, v] of [[1, 'none'], [2, 'none'], [3, 'unsure'], [4, 'wind']]) { pale[i] = v; drawRibbon(); snd.tick(); await sleep(0.35); }
+  newGuess = true; FCB.hidden = true; applyGuess(); await sleep(0.6); await glideTo(cams.E0, 1.2); camMode = 'window'; busy(false); decideStep(W.newGuess); });
+
+// ---- step 5: what waits -----------------------------------------------------------------------------------------------------------------------
+// Florence's words while the child decides: the step's own sentence first, then how to decide, or the warning when the jars would run out
+let lead = '';
+function decideStep(first) { step = 'decide'; lead = first; const ids = ['trams', 'glasshouses', 'wheel'].concat(part === 1 ? ['stadium'] : []); setRings(ids); canTurn = true; counter = ''; updateSum(); refreshButtons(); }
+function toggleWait(id) { if (!(id in waits)) return; waits[id] = !waits[id]; decide(`${id} ${waits[id] ? 'waits' : 'comes back'} at ${N.hourText(N.HOURS[part])}`);
+  if (waits[id]) { snd.lightsOut(); nudge(RING[id].tag, 'pop', 400); } else { snd.lightOn(); } beep(waits[id] ? 440 : 620, 0.1); lights(); flows(); updateSum(); }
+function updateSum() { const use = N.netUse(part, waits, engineOn); sumLine = W.sum(J, use); say(lead, use > J ? W.runOut : W.decide); }
+ENG.addEventListener('click', () => { if (step !== 'decide' || camMode !== 'window') { nudge(ENG, 'wig'); snd.click(); return; } engineOn = !engineOn; decide(engineOn ? 'started the Old Engine' : 'stopped the Old Engine');
+  if (engineOn) { snd.cough(); city.engine.cough(); city.setEngine(0.5); } else { snd.engine(false); city.setEngine(0); snd.lightsOut(); } drawEngine(); updateSum(true); });
+function drawEngine() { ENG.textContent = engineOn ? W.engStop : W.engStart; ENG.classList.toggle('off', step !== 'decide' || camMode !== 'window'); }
+
+// ---- step 6: a part runs --------------------------------------------------------------------------------------------------------------------
+let cutting = null;
+async function runPart() {
+  if (step !== 'decide') return; moveOn(`let the night go on at ${N.hourText(N.HOURS[part])}`); step = 'run'; busy(true); setRings([]); canTurn = false; guessOn = false; applyGuess(); refreshButtons();
+  const i = part, w = { ...waits }, e = engineOn, R = N.runPart(i, J, w, e), dur = (tryNo ? 4 : 8), start = J;
+  tryWaits[i] = w; tryEngine[i] = e; sumLine = '';
+  say(W.storm(R.use) + (e ? ' ' + W.engineRun : '')); flows(true, R.use); snd.jarTone(J / 10);
+  if (e) { city.setEngine(1); snd.engine(true); city.flow('engine', 5, 'engine'); }
+  const h0 = N.HOURS[i], t0 = performance.now(), d = dur * 1000 / SPEED; let wentDark = false, cutDone = false;
+  await until(() => { const k = Math.min(1, (performance.now() - t0) / d); const h = h0 + 2 * k; setClock(h); setSky(h, stormK);
+    // the jars fall steadily; in a dark part they reach the bottom half-way and the homes go dark with a falling sigh
+    const v = R.dark ? Math.max(0, start - start * Math.min(1, k * 2)) : start - R.use * k; city.setJars(clamp(v, 0, 10)); snd.jarTone(clamp(v, 0, 10) / 10);
+    // (the cut to Nurse Bao at the hospital's door comes half a second after the homes go dark, while the part goes on)
+    if (R.dark && k >= 0.5 && !wentDark) { wentDark = true; darkNow = true; hospitalBattery = true; lights(); flows(true, 0); snd.lightsOut(); say(W.dark + (e ? ' ' + W.engineRun : ''));
+      setTimeout(() => { if (cutDone) return; cutDone = true; cutting = cut('bao', tryNo ? 1.2 : 2, () => { SC.BAO.pose('hold').smile(3); }).then(() => SC.BAO.pose('stand')); }, 500 / SPEED); }
+    return k >= 1; });
+  await cutting; cutting = null;
+  setJ(R.end, false); snd.jarTone(null); snd.tinkle(0); if (e) { city.setEngine(0.15); snd.engine(false); }
+  tryParts[i] = { end: R.end, dark: R.dark }; bright[i] = 'none'; nowPart = i + 1; drawRibbon(); curStrip[i] = snapPic(); beep(392 * Math.pow(2, J / 10), 0.12, 'triangle', 0.05);
+  busy(false);
+  if (i === 1) return gaugeStep();
+  if (i === 2) return notYetStep();
+  return dawnStep();
+}
+// at the start of the next part the jars are as they are, and a place that was dark comes back unless the jars run out again
+function nextPart() { part++; darkNow = false; hospitalBattery = false; lights(); flows(); }
+
+// ---- step 7: the stuck gauge ------------------------------------------------------------------------------------------------------------------
+let gaugeArmed = false;
+async function gaugeStep() { nextPart(); step = 'gauge'; bolt(true, [80, -60]); gaugeStuck = true; drawGauge(); say(W.gauge); gaugeArmed = true; canTurn = true; refreshButtons(); }
+GRING.addEventListener('click', async () => { if (step !== 'gauge' || !gaugeArmed || camMode !== 'window') return; gaugeArmed = false; moveOn('look at the jars'); busy(true);
+  canTurn = false; refreshButtons(); say(W.gauge); if (viewNow === 'west') await turn('east'); await glideTo(cams.JARS, 1.5); camMode = 'jars'; step = 'jars'; busy(false); say(W.jarsAsk); });
+async function onJar(k) { if (step !== 'jars') return; const right = J === 0 ? k === -1 : k === J - 1; decide(`clicked jar ${k + 1}${right ? ' (right)' : ''}`);
+  if (k >= 0) { city.jars[k].poke(); snd.chime(city.jars[k].fill); }
+  if (!right) { beep(300, 0.1); say(W.wrongJar, W.jarsAsk); return; }
+  step = 'mend'; busy(true); beep(660, 0.12, 'triangle', 0.07); await glideTo(cams.E0, 1.5); camMode = 'window'; viewNow = 'east';
+  glassTap(); gaugeStuck = false; drawGauge(); busy(false); decideStep(W.mended(J)); }
+function glassTap() { nudge(GAUGE, 'tap', 600); snd.plink(); setTimeout(() => snd.click(), 120); }
+
+// ---- step 8: not yet ----------------------------------------------------------------------------------------------------------------------
+function notYetStep() { nextPart(); guessOn = true; applyGuess(); decideStep(W.notYet(J)); }
+
+// ---- step 9: first light ----------------------------------------------------------------------------------------------------------------------
+let backOn = new Set();
+async function dawnStep() {
+  // what is waiting or dark when the storm ends: the places that waited in the 3:00 part, or everything if the jars ran out in it
+  const last = tryParts[3] || { dark: false }; backOn = new Set();
+  for (const k of ['trams', 'glasshouses', 'wheel']) if (waits[k] || last.dark) backOn.add(k);
+  if (last.dark) { backOn.add('homes'); backOn.add('hospital'); }
+  part = 4; darkNow = false; hospitalBattery = false; step = 'dawnrun'; lights(); flows(); busy(true); canTurn = false; refreshButtons(); nowPart = 4; drawRibbon();
+  // the rain thins, the sky turns grey and then rose behind the ridge, and the turbines turn their blades to the wind and start, one at a time
+  const t0 = performance.now(), d = (tryNo ? 3 : 6) * 1000 / SPEED; let started = 0; featherWant = 0;
+  say(W.dawn); snd.rain(0.3); snd.wind(0.5);
+  await until(() => { const k = Math.min(1, (performance.now() - t0) / d); const h = 5 + 0.75 * k; setClock(h); setSky(h, 0.75 - 0.6 * k); city.setRain(0.8 - 0.65 * k);
+    const n = Math.floor(k * 6.99); while (started < n) { const tb = city.turbines[started]; tb.speed(0.85); tb.poke(); snd.whoosh(); started++; } city.setTurbineGlow(k); return k >= 1; });
+  windNow = 1; city.setWind(0.85); city.flow('ridge', 7); bright[4] = 'wind'; drawRibbon(); snd.wind(0.35); busy(false);
+  // every place that is waiting or dark carries a yellow ring; the child clicks them in any order. The engine is stopped at first light (QUESTIONS.md)
+  if (engineOn) { engineOn = false; city.setEngine(0); snd.engine(false); drawEngine(); }
+  waits.stadium = false; lights(); flows(); step = 'dawn'; setRings([...backOn]); canTurn = true; refreshButtons();
+  if (!backOn.size) return firstTram();
+}
+function bringBack(id) { if (!backOn.has(id)) return; backOn.delete(id); decide(`brought back ${id}`); snd.lightOn(); beep(660, 0.12, 'triangle', 0.07);
+  if (id in waits) waits[id] = false; lights(); flows(); RING[id].on = false; showPic(PERSON[id], id, 4, 'cheer'); setRings([...backOn]);
+  if (!backOn.size) { step = 'tram'; setTimeout(firstTram, 900 / SPEED); } }
+// the trams charged in 21:00, in each storm part in which they ran, and at 5:00
+async function firstTram() {
+  step = 'tram'; busy(true); canTurn = false; refreshButtons(); backOn = new Set(); lights(); flows();
+  const Nn = N.night(tryWaits, tryEngine), onTime = Nn.tramHour === 6;
+  setClock(onTime ? 6 : 7); SC.setTram(onTime); city.stopClock.set(onTime ? 6 : 7, 0); setSky(5.95, 0.15); city.setRain(0.1);
+  await cut('tilly', tryNo ? 1.2 : 2, () => { SC.tilly.pose(onTime ? 'stand' : 'arms').smile(onTime ? 3 : 0); if (onTime) { SC.tilly.wave(2); city.runners[0].t.ring(); snd.bell(); } });
+  curStrip[4] = snapPic(); busy(false); resultStep(Nn);
+}
+
+// ---- step 10 and 11: the strip of small pictures, the result, and keep or try again ------------------------------------------------------------
+const MARK = { g: '✓', f: '–', p: '✕' }, MNAME = { g: 'good', f: 'some', p: 'not good' };
+function snapPic() { const cv = document.createElement('canvas'); cv.width = 384; cv.height = 216; SC.snapshot(cv); try { return cv.toDataURL('image/jpeg', 0.78); } catch (e) { return ''; } }
+// each small picture is the city at the end of its part, with that hour in figures beneath (the last one at first light, when the first tram leaves)
+const ENDS = [23, 1, 3, 5, 6];
+function stripHtml(pics, small = false, tram = 6) { return pics.map((src, i) => `<figure class="${small ? 'sm' : ''}"><img alt="The city at ${esc(N.hourText(i === 4 ? tram : ENDS[i]))}" src="${src}"><figcaption>${esc(N.hourText(i === 4 ? tram : ENDS[i]))}</figcaption></figure>`).join(''); }
+let lastN = null;
+async function resultStep(Nn) {
+  step = 'result'; lastN = Nn; setRings([]); canTurn = false; sumLine = ''; counter = '';
+  STRIP.innerHTML = stripHtml(curStrip, false, Nn.tramHour); STRIP.hidden = false; nudge(STRIP, 'drop', 900); chime(); say(W.strip); refreshButtons();
+  STRIP.querySelectorAll('figure').forEach((f) => f.addEventListener('click', () => { nudge(f, 'lift', 300); snd.click(); }));
+  const rows = N.rows(Nn); const paper = document.createElement('div'); paper.className = 'paper';
+  paper.innerHTML = rows.map((r, i) => `<div class="res" style="--i:${i}"><span>${esc(r.text)}</span><i class="mark ${r.mark}" aria-label="${MNAME[r.mark]}">${MARK[r.mark]}</i></div>`).join('');
+  await sleep(1.6); resultEl = paper; band();
+  const people = []; if (Nn.lampsWaitedAll) people.push(W.nell); if (Nn.stadiumWaited) people.push(W.daraAfter);
+  await sleep(2.4); say(...people, W.last);
+  const t = { waits: tryWaits.slice(1, 4).map((w) => ({ ...w })), engine: tryEngine.slice(1, 4).map(Boolean), jars: Nn.jars, dark: Nn.dark.map((i) => N.HOURS[i]), tram: Nn.tramHour, engineParts: Nn.engineParts, pics: curStrip.slice() };
+  tries.push(t); writeRec((r) => { r.night = { ...(r.night || {}), tries: tries.map(slim) }; });
+  await sleep(0.6); step = 'choose'; paper.classList.add('done'); setButtons([B(W.tryB, tryAgain), B(W.keepB, keepNight)]);
+}
+const slim = (t) => ({ waits: t.waits, engine: t.engine, jars: t.jars, dark: t.dark, tram: t.tram, engineParts: t.engineParts, pics: t.pics });
+async function tryAgain() {
+  if (step !== 'choose') return; step = 'again'; decide('try the night again'); busy(true); resultEl = null; setButtons([]);
+  // the strip goes small to the edge and stays on show; the night starts again at 23:00 with the ribbons tied and the differences found
+  strips.push(curStrip.slice()); STRIP.hidden = true; OLD.innerHTML = strips.slice(-2).map((p) => `<div class="oldrow">${stripHtml(p, true)}</div>`).join(''); OLD.hidden = false;
+  OLD.querySelectorAll('.oldrow').forEach((r) => r.addEventListener('click', () => { nudge(r, 'lift', 300); snd.click(); }));
+  tryNo++; part = 1; nowPart = 1; for (let i = 2; i < 5; i++) bright[i] = null; drawRibbon();
+  waits = { trams: false, glasshouses: false, wheel: false, stadium: false }; engineOn = false; city.setEngine(0); darkNow = false; hospitalBattery = false; tryWaits = []; tryEngine = []; tryParts = [tryParts[0]]; curStrip = [curStrip[0]];
+  setJ(N.START, true); featherWant = 1; city.setWind(0); for (const t of city.turbines) t.speed(0); city.setTurbineGlow(0); city.flow('ridge', 0); windNow = 0;
+  setSky(23, 0.75); stormLevel(0.8); setClock(23); lights(true); flows(); drawEngine(); busy(false);
+  decideStep(W.newGuess);
+}
+function keepNight() {
+  if (step !== 'choose') return; step = 'end'; decide('keep this night'); jingle(); const t = tries[tries.length - 1], kept = tries.length - 1;
+  const waited = []; for (const k of ['trams', 'glasshouses', 'wheel', 'stadium']) if (t.waits.some((w) => w && w[k])) waited.push(k);
+  writeRec((r) => { r.night = { tries: tries.map(slim), kept, waits: t.waits, engine: t.engine, ranOut: t.dark.length > 0, dark: t.dark, tramOnTime: t.tram === 6, tram: t.tram, engineUsed: t.engineParts > 0, waited, strip: t.pics };
+    const d = Array.isArray(r.done) ? r.done : []; if (!d.includes(LEVEL)) d.push(LEVEL); r.done = d; });
+  try { if (FRAMED) window.parent.postMessage({ powerCity: 'end', part: PART, level: LEVEL }, '*'); } catch (e) { /* played by itself */ }
+  setButtons([]); setTimeout(() => setButtons([B(NEXT || W.mapB, () => { moveOn('back to the city map'); try { if (FRAMED) window.parent.postMessage({ powerCity: 'next', part: PART, level: LEVEL }, '*'); else location.reload(); } catch (e) { location.reload(); } })]), 700);
+}
+
+// ---- the buttons in the band, from the step -----------------------------------------------------------------------------------------------
+function refreshButtons() {
+  const bs = []; const still = camMode === 'window';
+  if (canTurn && ['ask', 'differences', 'newguess', 'decide', 'gauge', 'dawn'].includes(step)) { const tb = turnButton(); if (!still) tb.disabled = true;
+    // the turn button nods until the child has looked out of both windows, and when what is needed is out of the other window
+    const need = (step === 'ask' && !(seen.has('west') && seen.has('east'))) || (step === 'newguess' && viewNow === 'west') || (step === 'gauge' && false); if (need) tb.classList.add('nod'); bs.push(tb); }
+  if (['differences', 'newguess', 'decide'].includes(step)) { const g = B(W.showB, toggleGuess, `sun gsw${guessOn ? ' pressed' : ''}`); g.setAttribute('aria-pressed', String(guessOn)); bs.push(g); }
+  if (step === 'decide') bs.push(B(W.goB, runPart, 'sun big'));
+  drawEngine(); buttons = bs; band();
+}
+
+// ---- everything else answers the pointer (DIRECTION.md section 10; BRIEF.md "Aliveness") ------------------------------------------------------
+// raindrops on the glass that run away from the pointer
+const dctx = DROPS.getContext('2d'); const drops = Array.from({ length: 70 }, (_, i) => ({ x: Math.random(), y: Math.random(), r: 1.5 + Math.random() * 3.2, v: 0.02 + Math.random() * 0.06, ox: 0, oy: 0 })); let ptr = null;
+view.addEventListener('pointermove', (e) => { const r = view.getBoundingClientRect(); ptr = [e.clientX - r.left, e.clientY - r.top]; });
+view.addEventListener('pointerleave', () => { ptr = null; });
+function drawDrops(dt) { const w = view.clientWidth, h = view.clientHeight; if (DROPS.width !== w || DROPS.height !== h) { DROPS.width = w; DROPS.height = h; } dctx.clearRect(0, 0, w, h);
+  const k = camMode === 'window' || camMode === 'turning' ? Math.min(1, stormK * 1.2) : 0; if (k < 0.05) return;
+  for (const d of drops) { d.y += d.v * dt * (0.5 + k); if (d.y > 1.05) { d.y = -0.05; d.x = Math.random(); }
+    let px = d.x * w + d.ox, py = d.y * h + d.oy; if (ptr) { const dx = px - ptr[0], dy = py - ptr[1], dd = Math.hypot(dx, dy); if (dd < 70) { d.ox += dx / (dd + 1) * (70 - dd) * dt * 6; d.oy += dy / (dd + 1) * (70 - dd) * dt * 3; } }
+    d.ox *= Math.pow(0.6, dt); d.oy *= Math.pow(0.6, dt); px = d.x * w + d.ox; py = d.y * h + d.oy;
+    const g = dctx.createRadialGradient(px - d.r * 0.3, py - d.r * 0.3, 0.3, px, py, d.r); g.addColorStop(0, `rgba(235,248,255,${0.55 * k})`); g.addColorStop(1, `rgba(150,190,215,${0.12 * k})`);
+    dctx.fillStyle = g; dctx.beginPath(); dctx.ellipse(px, py, d.r * 0.8, d.r, 0, 0, Math.PI * 2); dctx.fill(); dctx.fillStyle = `rgba(200,225,240,${0.18 * k})`; dctx.fillRect(px - 0.6, py - d.r * 5, 1.2, d.r * 4); } }
+// far lightning answers a click on the sky
+const sray = new THREE.Raycaster(), sv = new THREE.Vector2();
+canvas.addEventListener('click', (e) => { if (camMode !== 'window' || stormK < 0.3) return; const r = canvas.getBoundingClientRect(); sv.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); sray.setFromCamera(sv, cam);
+  if (sray.ray.direction.y > -0.02 || e.clientY - r.top < r.height * 0.3) { const d = sray.ray.direction; city.flash([cam.position.x + d.x * 220, cam.position.z + d.z * 220]); snd.thunder(2); } });
+// before the storm the sky answers with a gust that shakes the raindrops on the glass
+canvas.addEventListener('click', (e) => { if (camMode !== 'window' || stormK >= 0.3) return; const r = canvas.getBoundingClientRect(); sv.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); sray.setFromCamera(sv, cam);
+  if (sray.ray.direction.y > -0.02 || e.clientY - r.top < r.height * 0.3) { snd.whoosh(); for (const d of drops) { d.ox += (Math.random() - 0.5) * 30; d.oy += Math.random() * 14; } } });
+// Amara's lantern swings when she is pointed at or clicked (the city makes her wave and smile)
+// the gauge's needle quivers, the switch plate and the wall answer
+WALL.addEventListener('click', (e) => { if (e.target.closest('.engplate')) return; nudge(GAUGE, 'quiver', 500); snd.tick(); });
+
+// ---- every picture: rings, tags, the wall, the Forecaster's button, the jars' rings, the round picture -----------------------------------------
+const v3 = new THREE.Vector3(); const proj = (p) => { v3.set(p[0], p[1], p[2]).project(cam); return [(v3.x + 1) / 2 * view.clientWidth, (1 - v3.y) / 2 * view.clientHeight, v3.z]; };
+function placeOver(t, dt) {
+  const w = view.clientWidth, h = view.clientHeight, steady = camMode === 'window', inView = (q) => q[2] < 1 && q[0] > 30 && q[0] < w - 30 && q[1] > 80 && q[1] < h - 20;
+  for (const [id, R] of Object.entries(RING)) { const vis = steady && R.view === viewNow; const q = proj(R.at); const ok = vis && inView(q) && step !== 'newguess'; /* from the middle of the room the places sit behind the sill, so no marks float over the floor */
+    const showRing = ok && R.on && !(step === 'differences' && R.found); R.r.hidden = !showRing; R.n.hidden = !showRing; R.r.classList.toggle('off', !showRing);
+    R.q = showRing ? q : null; if (showRing) R.r.style.transform = `translate(${q[0] - 34}px, ${q[1] - 34}px)`;
+    const bowOn = ok && tied.has(id) && step !== 'result' && step !== 'choose'; R.bow.hidden = !bowOn; if (bowOn) R.bow.style.transform = `translate(${q[0] - 20}px, ${q[1] - (showRing ? 66 : 38)}px)`;
+    const tagOn = ok && R.waiting && ['decide', 'run', 'gauge', 'dawn', 'dawnrun'].includes(step); R.tag.hidden = !tagOn; if (tagOn) R.tag.style.transform = `translate(calc(${q[0]}px - 50%), ${q[1] + (showRing ? 38 : 8)}px)`;
+    const foundOn = ok && R.found && step === 'differences'; R.done.hidden = !foundOn; if (foundOn) R.done.style.transform = `translate(${q[0] - 30}px, ${q[1] - 30}px)`; }
+  // each ring's name goes on the right of its ring, or on the left when the right would leave the picture or touch another ring or name
+  const shownR = Object.values(RING).filter((R) => R.q), taken = [];
+  const clash = (a) => a[0] < 8 || a[1] > w - 8 || shownR.some((o) => a[0] < o.q[0] + 36 && o.q[0] - 36 < a[1] && a[2] < o.q[1] + 36 && o.q[1] - 36 < a[3]) || taken.some((b) => a[0] < b[1] && b[0] < a[1] && a[2] < b[3] && b[2] < a[3]);
+  for (const R of shownR.sort((a, b) => b.q[0] - a.q[0])) { const nw = R.n.offsetWidth || 110, q = R.q, rt = [q[0] + 40, q[0] + 40 + nw, q[1] - 14, q[1] + 14], lf = [q[0] - 40 - nw, q[0] - 40, q[1] - 14, q[1] + 14];
+    const nb = !clash(rt) ? rt : !clash(lf) ? lf : (rt[1] > w - 8 ? lf : rt); taken.push(nb); R.n.style.transform = `translate(${nb[0]}px, ${q[1] - 14}px)`; }
+  // the wall strip slides with the turn: at the right edge of the west view and the left edge of the east view
+  const wallOn = camMode === 'window' || camMode === 'turning'; WALL.hidden = !wallOn; if (wallOn) { const x = (1 - turnT) * (w - WALL.offsetWidth) ; WALL.style.transform = `translateX(${x}px)`; }
+  const gOn = steady && step === 'gauge' && gaugeArmed; GRING.hidden = !gOn; GNAME.hidden = !gOn;
+  if (gOn) { const r = GAUGE.getBoundingClientRect(), vr = view.getBoundingClientRect(), cx = r.left - vr.left + r.width / 2, cy = r.top - vr.top + r.height / 2;
+    // the ring goes round the whole gauge, as a rounded frame, so that the number it shows stays in plain sight
+    const gw = r.width + 20, gh = r.height + 20; GRING.style.width = `${gw}px`; GRING.style.height = `${gh}px`; GRING.style.transform = `translate(${cx - gw / 2}px, ${cy - gh / 2}px)`; const right = cx < w / 2; GNAME.style.transform = right ? `translate(${cx + gw / 2 + 10}px, ${cy - 14}px)` : `translate(calc(${cx - gw / 2 - 10}px - 100%), ${cy - 14}px)`; }
+  // the Forecaster's button stands on its tray, kept inside the picture
+  const fcOn = step === 'newguess' && steady && viewNow === 'east'; FCB.hidden = !fcOn;
+  if (fcOn) { const tp = SC.F.root.localToWorld(new THREE.Vector3(0, 1.5, 0.7)); const q = proj([tp.x, tp.y, tp.z]); const bw = FCB.offsetWidth, bh = FCB.offsetHeight; FCB.style.transform = `translate(${clamp(q[0] - bw / 2, 8, w - bw - 8)}px, ${clamp(q[1] - bh / 2, 90, h - bh - 8)}px)`; }
+  // the jars close up
+  const jOn = camMode === 'jars' && step === 'jars'; JR.forEach((r, k) => { r.hidden = !jOn; if (jOn) { const wp = new THREE.Vector3(); city.jars[k].root.getWorldPosition(wp); const q = proj([wp.x, wp.y + 3.0, wp.z]); r.style.transform = `translate(${q[0] - 32}px, ${q[1] - 32}px)`; } });
+  NONE.hidden = !jOn; if (jOn) { const wp = new THREE.Vector3(); city.jars[0].root.getWorldPosition(wp); const q = proj([wp.x - 0.2, 0.2, wp.z + 1.6]); NONE.style.transform = `translate(${clamp(q[0], 8, w - 220)}px, ${clamp(q[1] + 6, 90, h - 56)}px)`; }
+  // the round picture of the person, beside the place (or over the stadium at the left), while it lasts
+  const picOn = picWho && performance.now() < picUntil && steady && RING[picAt] && RING[picAt].view === viewNow; PIC.hidden = !picOn;
+  if (picOn) { SC.portrait(picWho, PICCV, t, dt, picAction); const q = proj(RING[picAt].at); const left = q[0] > w / 2; PIC.style.transform = `translate(${clamp(left ? q[0] - 200 : q[0] + 90, 8, w - 104)}px, ${clamp(q[1] - 120, 84, h - 108)}px)`; }
+  drawDrops(dt);
+}
+
+// ---- every picture ------------------------------------------------------------------------------------------------------------------------
+let frames = 0;
+s.tick = (t, dt) => {
+  featherK += (featherWant - featherK) * Math.min(1, dt * 1.5); SC.feather(featherK);
+  if (step !== 'ask' && step !== 'part0' && stormK > 0.5 && performance.now() > nextBolt && camMode === 'window') { bolt(false); nextBolt = performance.now() + (7000 + Math.random() * 7000) / SPEED; }
+  city.tick(t, dt); SC.tick(t, dt); placeOver(t, dt);
+  if (++frames === 8) { $('fade').classList.add('gone'); pc.ready = true; }
+};
+
+// ---- for the play script: where things are, and what has happened (it never calls the level's functions) ----------------------------------------
+const pc = window.pc = { ready: false, log: [], counts: C, get step() { return step; }, get view() { return viewNow; }, get cam() { return camMode; }, get jars() { return J; }, get gauge() { return gaugeShown; },
+  get part() { return part; }, get tryNo() { return tryNo; }, waits: () => ({ ...waits, engine: engineOn }), record: () => { try { return localStorage.getItem(REC) || ''; } catch (e) { return ''; } },
+  where: (name) => { const r = canvas.getBoundingClientRect(); let p = null; if (name === 'amara') { const v = new THREE.Vector3(); SC.AM.head.getWorldPosition(v); p = [v.x, v.y, v.z]; } if (name === 'forecaster') { const v = SC.F.eye.getWorldPosition(new THREE.Vector3()); p = [v.x, v.y, v.z]; }
+    if (!p && ANCHOR[name]) p = ANCHOR[name].at; if (!p) return null; const q = proj(p); return [r.left + q[0], r.top + q[1]]; } };
+
+// ---- start ----------------------------------------------------------------------------------------------------------------------------------------
+setScene(s); start(); drawRibbon(); drawGauge(); lights(true); flows();
+setRings(['hospital', 'homes', 'water', 'trams', 'glasshouses', 'wheel']); canTurn = true; counter = W.canWait(0); say(W.s1a); refreshButtons();
+// index.html?look=bao (or family, tilly) holds the picture on one of the short cuts, for checking how it is framed only
+{ const LOOK = QS.get('look'); if (LOOK && cams.CUTS[LOOK]) { camMode = 'cut'; cams.set(cams.CUTS[LOOK]); if (LOOK === 'bao') { darkNow = true; hospitalBattery = true; lights(true); SC.BAO.pose('hold'); }
+  // what stands at a point of the picture (index.html?look=bao&probe=x,y), for checking the framing only
+  const PR = (QS.get('probe') || '').split(',').map(Number); if (PR.length === 2) setTimeout(() => { const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(PR[0] / view.clientWidth * 2 - 1, 1 - PR[1] / view.clientHeight * 2), cam);
+    const hit = rc.intersectObject(s.scene, true).find((h) => h.object.visible); if (!hit) { window.__probe = 'nothing'; return; } const names = []; let o = hit.object; while (o) { names.push(o.name || o.type); o = o.parent; } window.__probe = `${names.join(' < ')} at ${hit.point.toArray().map((v) => v.toFixed(1)).join(',')}`; }, 1200); } }
+setTimeout(() => { if (step === 'ask') { s1bShown = true; if (sayParas.length === 1 && sayParas[0] === W.s1a) say(W.s1a, W.s1b); } }, 3000 / SPEED);
+// the wind and the rain on the glass start with the child's first press (nothing sounds before it)
+window.addEventListener('pointerdown', () => { setTimeout(() => { snd.wind(stormK > 0.5 ? 0.9 : 0.45); snd.rain(stormK > 0.5 ? 0.9 : 0.35); snd.hum(0.5); }, 30); }, { once: true });
+new ResizeObserver(() => drawRibbon()).observe(view);

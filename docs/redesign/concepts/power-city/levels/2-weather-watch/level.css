@@ -1,0 +1,124 @@
+/* Weather Watch, step 2 of Power City. The kit's page with a band of fixed height, so that the picture never changes size when
+   Florence's words grow. The band has two rows: Florence's words with the buttons beside them, and under them the level's tools
+   (the counter while the child is the weather, then the four sky cards). Every yellow thing can be clicked, and nothing else is yellow. */
+html, body { background: #1b2340; }
+/* While the child is the weather the band is short, so that the picture is tall; it grows when the Forecaster prints the four sky cards. */
+.band { height: 200px; min-height: 200px; transition: height .6s ease, min-height .6s ease; align-items: stretch; grid-template-columns: 120px minmax(0, 1fr); padding: 10px 14px 12px 8px; }
+.flo { align-self: end; }
+.right { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr); gap: 8px 14px; align-items: start; min-width: 0; }
+.say { grid-column: 1; grid-row: 1; max-width: none; padding: 9px 16px 10px; font: 600 18px/1.3 var(--ui-body); min-height: 50px; }
+.say p { animation: fadeUp .35s ease both; } .say p + p { margin-top: 3px; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+#act { grid-column: 2; grid-row: 1; display: flex; gap: 10px; align-items: center; justify-content: flex-end; min-height: 50px; }
+#act .btn { min-height: 52px; padding: 8px 20px; }
+.cardsband .band { height: 330px; min-height: 330px; }
+/* Florence's words keep room for two lines while the cards are out, so that a hint does not make the cards jump under the pointer */
+.cardsband .say { min-height: 76px; }
+.tray { grid-column: 1 / 3; grid-row: 2; display: flex; flex-wrap: nowrap; gap: 8px; align-items: stretch; justify-content: flex-start; min-width: 0; padding-bottom: 6px; }
+@media (max-width: 1100px) {
+  .band { height: 220px; min-height: 220px; grid-template-columns: 84px minmax(0, 1fr); gap: 4px 10px; }
+  .cardsband .band { height: 340px; min-height: 340px; }
+  .cardsband .say { min-height: 98px; }
+  .flo { width: 84px; height: 110px; }
+  .say { font-size: 17px; }
+}
+
+/* ---- the counter while the child is the weather: a plain box, not a button ---- */
+.count { display: flex; align-items: center; gap: 14px; padding: 10px 18px; background: #fff; border: 2px solid #c9c1ad; border-radius: 14px; align-self: center; }
+.count b { font: 800 26px/1 var(--ui-display); color: var(--ui-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.count .row10 { display: flex; gap: 5px; }
+.count .row10 i { width: 16px; height: 26px; border-radius: 5px 5px 4px 4px; border: 2px solid #8a8370; background: #f4efe2; }
+.count .row10 i.on { background: var(--child); border-color: #2c5a4c; box-shadow: 0 0 8px var(--child); }
+
+/* ---- the four sky cards, printed by the Forecaster: pale paper, a little see-through ---- */
+.cards { display: flex; gap: 8px; align-items: stretch; }
+.scard { position: relative; width: 244px; display: flex; flex-direction: column; gap: 5px; padding: 6px 8px 8px; background: rgba(252, 250, 244, .82); border: 2px solid #c8c2b2; border-radius: 12px; color: var(--ui-ink); transform-origin: 50% 0; animation: printIn .5s ease both; animation-delay: calc(var(--i, 0) * .32s); transition: transform .25s ease, box-shadow .25s ease; }
+@media (max-width: 1100px) { .scard { width: 198px; } }
+@keyframes printIn { from { opacity: 0; transform: translateY(-16px) scaleY(.6); } to { opacity: 1; transform: none; } }
+.scard.unsure { box-shadow: 0 0 0 5px rgba(255, 255, 255, .55), 0 0 18px 8px rgba(255, 255, 255, .45); animation: printIn .5s ease both, sway 3.2s ease-in-out infinite; animation-delay: calc(var(--i, 0) * .32s), calc(var(--i, 0) * .32s + .6s); }
+@keyframes sway { 0%, 100% { transform: rotate(-1deg); } 50% { transform: rotate(1deg); } }
+.scard.now { transform: translateY(-10px) !important; box-shadow: 0 10px 18px rgba(31, 42, 68, .25); }
+.scard.lift { animation: cardLift .35s ease; }
+@keyframes cardLift { 50% { transform: translateY(-4px) rotate(-1deg); } }
+.sc-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.sc-head b { font: 800 17px/1.1 var(--ui-display); }
+.sc-head span { font: 700 14px/1.1 var(--ui-body); color: #5d6577; white-space: nowrap; }
+.scard.unsure .sc-head span { font-style: italic; }
+.sc-pics { display: flex; gap: 6px; align-items: flex-end; }
+.sc-pics svg { display: block; border-radius: 7px; border: 1.5px solid #c8c2b2; }
+.sc-pics .main { width: 128px; height: 64px; flex: none; }
+.sc-alt { display: flex; flex-direction: column; gap: 1px; font: 600 14px/1.05 var(--ui-body); color: #5d6577; white-space: nowrap; }
+.sc-alt svg { width: 94px; height: 47px; }
+@media (max-width: 1100px) { .sc-pics .main { width: 100px; height: 50px; } .sc-alt { width: 72px; white-space: normal; } .sc-alt svg { width: 72px; height: 36px; } }
+
+/* the rack of ten small jars: a yellow ring round it, because it can be clicked */
+.rack { display: flex; flex-direction: column; gap: 3px; padding: 3px 5px 2px; background: #fffdf5; border: 4px solid var(--ui-sun); border-radius: 12px; box-shadow: 0 0 0 2px var(--ui-ink), 0 4px 0 2px var(--ui-ink); cursor: pointer; align-self: center; transition: transform .1s; }
+.rack:hover { transform: translateY(-2px); }
+.rack .shelf { display: flex; gap: 4px; }
+.rack .j { width: 26px; height: 22px; border-radius: 6px 6px 4px 4px; border: 2px solid #8a8370; background: #f4efe2; position: relative; transition: background .15s, transform .12s; }
+.rack .j:hover { transform: translateY(-2px); border-color: var(--ui-ink); }
+.rack .j.on { background: var(--child); border-color: #2c5a4c; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .12), 0 0 6px var(--child); }
+.rack .base { height: 21px; display: grid; place-items: center; font: 700 14px/1 var(--ui-body); border-top: 2px solid #b9b09a; color: var(--ui-ink); border-radius: 0 0 6px 6px; }
+.rack .base:hover { background: #fff1c2; }
+.rack .base.on { background: #e8f6ef; }
+.rack.set { background: #fff; }
+.rack.off { border-color: #cfc8b6; box-shadow: none; cursor: default; pointer-events: none; }
+.rack.off .j:hover { transform: none; }
+
+/* the result: three small racks side by side with their names beneath, then one sentence */
+.trio { display: flex; gap: 5px; justify-content: space-between; align-items: flex-start; animation: fadeUp .35s ease both; animation-delay: calc(var(--i, 0) * .25s); }
+.mini { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 43px; }
+.mini.f { max-width: 90px; }
+.mrack { display: grid; grid-template-columns: repeat(5, 7px); grid-auto-rows: 9px; gap: 2px; padding: 3px; border-radius: 5px; background: #fff; border: 1.5px solid #b9b09a; }
+.mrack i { border-radius: 2px; background: #ece6d6; }
+.mini.you .mrack i.on { background: var(--child-mid); }
+.mini.f .mrack { background: rgba(255, 255, 255, .45); border-style: dashed; }
+.mini.f .mrack i { background: transparent; box-shadow: inset 0 0 0 1px #ddd6c6; }
+.mini.f .mrack i.on { background: #aab4c8; box-shadow: inset 0 0 0 1.5px #6f7a90; }
+.mini.real .mrack { background: #1f2a44; border-color: #1f2a44; }
+.mini.real .mrack i { background: #3a4660; }
+.mini.real .mrack i.on { background: var(--child); box-shadow: 0 0 5px var(--child); }
+.mname { font: 600 14px/1.12 var(--ui-body); text-align: center; color: var(--ui-ink); }
+.sline { display: grid; grid-template-columns: minmax(0, 1fr) 26px; gap: 5px; align-items: center; font: 600 15px/1.22 var(--ui-body); animation: fadeUp .35s ease both; }
+.sline .mark { width: 26px; height: 26px; font-size: 16px; }
+
+/* the earlier day, kept small at the edge of the band */
+.early { flex: none; width: 96px; display: flex; flex-direction: column; gap: 4px; padding: 5px 6px; background: #fff; border: 2px solid #c9c1ad; border-radius: 10px; align-self: center; }
+.early b { font: 700 14px/1.1 var(--ui-body); color: var(--ui-ink); }
+.early .e4 { display: flex; gap: 4px; align-items: flex-end; height: 44px; }
+.early .e4 span { flex: 1; display: flex; gap: 1px; align-items: flex-end; height: 100%; }
+.early .e4 i { flex: 1; border-radius: 2px 2px 0 0; }
+.early .e4 i.y { background: var(--child-mid); } .early .e4 i.r { background: var(--child); box-shadow: 0 0 3px var(--child); }
+@media (max-width: 1100px) { .early { width: 84px; } }
+
+/* ---- everything that lies over the picture: the three handles, the rail of the windsock and its names ---- */
+#ov { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+#ov > * { position: absolute; left: 0; top: 0; }
+.ring { width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; border: 12px solid var(--ui-sun); box-shadow: 0 0 0 3px var(--ui-ink), inset 0 0 0 3px var(--ui-ink), 0 5px 0 3px rgba(31, 42, 68, .85), 0 0 18px 6px rgba(255, 226, 120, .55); pointer-events: auto; cursor: grab; touch-action: none; transition: border-width .12s, border-color .2s, opacity .3s; }
+.ring:hover { border-width: 14px; } .ring.held { cursor: grabbing; border-width: 10px; box-shadow: 0 0 0 3px var(--ui-ink), inset 0 0 0 3px var(--ui-ink), 0 1px 0 3px rgba(31, 42, 68, .85); }
+.ring.armed { animation: armed .8s ease-in-out infinite; } @keyframes armed { 50% { box-shadow: 0 0 0 3px var(--ui-ink), inset 0 0 0 3px var(--ui-ink), 0 0 0 12px rgba(255, 226, 120, .6); } }
+.ring.off { border-color: #d4cfc2; border-style: dashed; box-shadow: 0 0 0 2px #8a8370; cursor: default; pointer-events: none; opacity: .75; }
+.tether { width: 3px; margin-left: -1.5px; background: rgba(240, 238, 230, .9); border-radius: 2px; box-shadow: 0 0 0 1px rgba(31, 42, 68, .35); }
+#rail { overflow: visible; }
+#rail .track { fill: none; stroke: rgba(20, 26, 46, .55); stroke-width: 12; stroke-linecap: round; }
+#rail .track2 { fill: none; stroke: rgba(255, 250, 240, .85); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 2 9; }
+#rail .stop { fill: #fffaf0; stroke: #1f2a44; stroke-width: 3; }
+#rail .stop.now { fill: #1f2a44; }
+.wname { padding: 3px 9px 4px; background: rgba(255, 250, 240, .94); border: 2px solid #b9b09a; border-radius: 8px; font: 700 15px/1.1 var(--ui-body); color: var(--ui-ink); white-space: nowrap; transition: background .2s, border-color .2s; }
+.wname.now { border-color: #1f2a44; background: #fff; }
+.dn { width: 68px; height: 68px; margin: -34px 0 0 -34px; display: grid; place-items: center; background: var(--ui-sun); border: 3px solid var(--ui-ink); border-radius: 16px; box-shadow: 0 5px 0 var(--ui-ink), 0 0 16px 5px rgba(255, 226, 120, .45); pointer-events: auto; cursor: pointer; transition: transform .1s, background .2s; }
+.dn:hover { transform: translateY(-3px); background: #ffdc78; } .dn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ui-ink); }
+.dn svg { width: 50px; height: 50px; pointer-events: none; }
+.dn.off { background: #e4dfd2; border-style: dashed; box-shadow: none; cursor: default; pointer-events: none; }
+.dn.night { background: var(--ui-sun); }
+
+/* the small answers of the band's toys */
+.flo.hop { animation: hop .5s ease; } .flo.lean { animation: lean .4s ease; }
+.count.shake { animation: shake .4s ease; } .lifted { animation: liftA .3s ease; }
+@keyframes hop { 40% { transform: translateY(-14px) rotate(-4deg); } 70% { transform: translateY(0) rotate(2deg); } }
+@keyframes lean { 50% { transform: rotate(-5deg); } }
+@keyframes shake { 25% { transform: rotate(-2deg); } 75% { transform: rotate(2deg); } }
+@keyframes liftA { 50% { transform: translateY(-3px); } }
+#act > .btn { animation: twice .45s ease-in-out .15s 2; } @keyframes twice { 50% { transform: scale(1.05); } }
+#fade { position: fixed; inset: 0; z-index: 50; background: #1b2340; pointer-events: none; transition: opacity .5s ease; }
+#fade.gone { opacity: 0; }

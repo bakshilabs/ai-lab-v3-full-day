@@ -1,0 +1,4 @@
+{
+ "robotfarm.v1": "{\"emblem\":\"bee\",\"table\":{\"book\":[{\"id\":\"ripe1\",\"label\":\"Ripe\"},{\"id\":\"ripe3\",\"label\":\"Ripe\"},{\"id\":\"ripe-big\",\"label\":\"Ripe\"},{\"id\":\"green-medium\",\"label\":\"Not ripe yet\"},{\"id\":\"brown-small\",\"label\":\"Rotten\"},{\"id\":\"mouldy-medium\",\"label\":\"Rotten\"},{\"id\":\"half-medium\",\"label\":\"Not ripe yet\"},{\"id\":\"ripe-small\",\"label\":\"Ripe\"},{\"id\":\"m5\",\"label\":\"Rotten\"},{\"id\":\"m1\",\"label\":\"Ripe\"}],\"first\":{\"right\":8,\"wrong\":3,\"asked\":1},\"last\":{\"right\":12,\"wrong\":0,\"asked\":0},\"purple\":{\"right\":8,\"wrong\":0,\"asked\":0},\"tries\":4}}",
+ "robotfarm.game.v1": "[0,1]"
+}
