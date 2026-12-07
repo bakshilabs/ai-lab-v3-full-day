@@ -1,0 +1,13 @@
+/* The page side of the toys (ALIVE-PLAN.md). Nothing here is yellow, nothing changes the cursor, and nothing presses down like a button.
+   The ring on plain paper and the puff in the sky are small pieces that remove themselves; they never catch the mouse. */
+.alive-ring, .alive-puff { position: fixed; z-index: 50; pointer-events: none; display: block; translate: -50% -50%; }
+.alive-ring { width: 34px; height: 34px; border: 3px solid #9fb8dc; border-radius: 50%; animation: alive-ring .4s ease-out both; }
+@keyframes alive-ring { from { scale: 0.3; opacity: 0.9; } to { scale: 1; opacity: 0; } }
+.alive-puff { width: 46px; height: 28px; animation: alive-puff .55s ease-out both;
+  background: radial-gradient(circle at 30% 60%, #fff 0 9px, transparent 10px), radial-gradient(circle at 55% 40%, #fff 0 12px, transparent 13px), radial-gradient(circle at 78% 62%, #fff 0 9px, transparent 10px);
+  filter: drop-shadow(0 0 1.5px rgba(80, 110, 150, 0.55)); }
+@keyframes alive-puff { from { scale: 0.4; opacity: 0.95; } 60% { opacity: 0.9; } to { scale: 1.25; opacity: 0; translate: -50% -90%; } }
+/* the wordless nod: the yellow buttons and tappable signs that move the game on bounce up once, for 0.6 seconds */
+.alive-look { animation: alive-look .6s ease-in-out 1 !important; }
+@keyframes alive-look { 0%, 100% { translate: 0 0; } 30% { translate: 0 -9px; } 55% { translate: 0 0; } 75% { translate: 0 -4px; } }
+@media (prefers-reduced-motion: reduce) { @keyframes alive-look { 0%, 100% { translate: 0 0; } 40% { translate: 0 -4px; } } }
