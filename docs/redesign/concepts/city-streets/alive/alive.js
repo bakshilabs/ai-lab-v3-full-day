@@ -3,7 +3,7 @@
 //
 //   tag(object, kind, options)   marks a group or a block as a toy of one of the kinds in kinds.js and gives the object back.
 //                                options: when (a function: may it react now?), size ('child' or 'grown'), voice ('van', 'ambulance'), turns (the part that spins) and axis ('x', 'y' or 'z', the axis it spins about; z unless the tag says otherwise),
-//                                amp (how large its movements are; a tall thing uses half by itself), hang (it hangs: it swings about its top), cone, low (a large piece of furniture),
+//                                amp (how large its movements are; a thing taller than 12 units uses 0.7 by itself), hang (it hangs: it swings about its top), cone, low (a large piece of furniture),
 //                                members (for the family: a function that gives the three of them), box (a THREE.Box3 in the thing's own space, for an empty group), name
 //   settle()                     ends every running reaction at once and puts everything back (a part calls it before it throws its town away)
 //   claim(fn)                    fn(x, y) says whether the part's own handling owns the pointer at that point of the page

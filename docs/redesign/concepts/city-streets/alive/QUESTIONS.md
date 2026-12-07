@@ -46,6 +46,16 @@ The builder followed `../ALIVE-PLAN.md`. Where the plan was silent, or could not
 
 21. **The stop squares of the planning room and their stepping stones are not tagged.** They lie flat on the table, so a click there gives the ground's ring, as the table does. The plan calls them `model`; the builder chose the smaller thing because they are task targets for most of the part.
 
+22. **A thing taller than 12 units moves a little further** (a strength of 0.7 instead of 0.5), so that a tall building still shows its movement in a still picture. The clock tower and the tall blocks keep their own smaller strength of a third.
+
+23. **A thing far from the camera hops higher,** up to twice the usual height, in proportion to how small it looks on the screen. This is for the high camera of Morning Rush and the far views of the model, where a hop of normal height could not be seen. The glint of a structure grows in the same way.
+
+24. **The scan never clicks within 12 pixels of a control.** A tappable label nods when the pointer is over it, and its nod can move it over a pixel the scan had chosen beside it; the click then reached the label and opened the next step of the part. This rule is only in the scan; the game itself is unchanged.
+
+25. **The sample picture of each kind is taken of the thing that best fills a picture,** preferring a thing that is wholly in view and of a middle size on the screen, and the picture is framed on that thing's rectangle on the screen instead of a fixed square around the pointer.
+
+26. **Redesign the Street claims the pointer** where a piece is being dragged, over a free space while building, and near the crossings while the crossing is being chosen, so that a toy under those places does not react while the child is doing the task.
+
 ## Questions
 
 1. **Answered by the director: the yellow rails of the bus that are in view count as the bus.** The parked bus in the view from the bridge. In that view the family's bus is mostly below the edge of the picture, so the bus itself can hardly be reached; the family on its top deck can. Should the bus answer when the child clicks the yellow rails that are still in view? At present the rails belong to the bus only where the family is not in front of them.
