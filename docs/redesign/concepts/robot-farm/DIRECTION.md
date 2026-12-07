@@ -108,7 +108,7 @@ The block style of the other games, with full lighting effects: soft shadows, gl
 
 ### Seasons, weather and light through the hour
 
-Levels 0 to 4 are one summer day. Level 5 and the closing are one autumn evening three months later. The farm has two seasons built in, `summer` and `autumn`, and the autumn farm has red, orange and brown leaves on the trees and on the ground, stubble in Long Field, ripe pumpkins, apples on the trees, woodsmoke from the farmhouse chimney and a lower, redder sun.
+Levels 0 to 4 are one summer day. Level 5 and the closing are one autumn evening three months later. The farm has two seasons built in, `summer` and `autumn`, and the autumn farm has red, orange and brown leaves on the trees and on the ground, stubble in Long Field, ripe pumpkins, apples on the trees, a lit kitchen window and a lower, redder sun.
 
 - 6:30, summer dawn: pink and pale gold sky, mist lying in the fields, dew, long blue shadows. The opening.
 - 7:30, early morning in the barn: low sun through the open doors, shafts of light with dust in them, cool shadow inside. Training Table.

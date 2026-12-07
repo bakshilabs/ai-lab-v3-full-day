@@ -65,7 +65,7 @@ Each line gives the name in the code, what it is, its squares as columns and row
 - `neonRow`: shops with bright signs along both sides of Power Road, columns 13 and 15, rows 15 to 18, 6 high.
 - `tramDepot`: the shed where the trams charge, at columns 19 to 20, rows 15 to 16, 6 high, with three trams.
 - `hospital`: columns 10 to 11, rows 8 to 9, 15 high, white with a calm blue-green sign.
-- `waterTower`: the water tower and its pump house, at column 8, row 7, 18 high.
+- `waterTower`: the water tower and its pump house, at column 22, row 15, 18 high.
 - `stadium`: columns 19 to 22, rows 5 to 7, 8 high, with four floodlight masts 16 high.
 - `windyRidge`: a long ridge on the west edge, columns 2 to 5, rows 5 to 15, in three steps 4, 8 and 12 high, with six wind turbines on top, 22 high, and the weather mast and the engineer's hut at column 4, row 12.
 - `sunTerraces`: stepped terraces of solar panels on the south-east foot of the ridge, columns 5 to 8, rows 15 to 18, in steps 2, 4 and 6 high.
