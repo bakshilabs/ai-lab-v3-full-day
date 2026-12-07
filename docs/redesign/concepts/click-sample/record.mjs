@@ -1,4 +1,5 @@
-// A copy of ../../level-kit/record.mjs for the Land level only (24 Nov 2026). The one difference is that opening the page is given ten minutes and not thirty seconds,
+// The click sample's copy (7 Dec 2026): it serves only this folder, prints any file the page asks for that is not in it, and presses buttons with force,
+// because every pressable thing now moves while it waits. Before that: a copy of ../../level-kit/record.mjs for the Land level only (24 Nov 2026). The one difference is that opening the page is given ten minutes and not thirty seconds,
 // because the recording machine was shared by six recordings at once and could not open the page in time. The kit itself was not changed.
 // A helper for the script that plays a level through and saves a picture of every step. It is based on the script of the Homes trial.
 // It opens the level's page in the pre-installed Playwright Chromium (do not install Playwright), with the lighting effects kept on (?fx=on),
@@ -13,15 +14,16 @@
 // A speed above 1 (?speed=6) is for quick checks only: the animations run faster, and the times printed are then wrong.
 // With timing: true no pictures are taken and the script waits only where a child would stop to look (the names given in look), so that the time printed is a fairer estimate.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
-const require = createRequire('/'), { chromium } = require('playwright'), root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');   // docs/redesign
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const require = createRequire('/'), { chromium } = require('playwright'), root = path.resolve(path.dirname(fileURLToPath(import.meta.url)));   // the click-sample folder itself: the page may read nothing outside it
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' };
 
 export async function openLevel({ page, out, width = 1440, height = 810, speed = 1, timing = false, look = /^(look|test|visit)/, query = '' }) {
-  const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(0);
+  const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { console.log('MISSING', q.url); r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(0);
   await new Promise((r) => srv.once('listening', r));
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: +width, height: +height } });
   p.on('pageerror', (e) => console.log('ERR', e.message)); p.on('console', (m) => { if (m.type() === 'error') console.log('CON', m.text()); });
-  await p.goto(`http://localhost:${srv.address().port}/${page}?fps&fx=on&speed=${speed}${query}`, { timeout: 600000 }); await p.waitForFunction(() => window.trial, null, { timeout: 600000 }); await p.addStyleTag({ content: '#fps { visibility: hidden; }' });   // the counter is still read for the log, but it is not in the pictures if (out) fs.mkdirSync(out, { recursive: true });
+  await p.goto(`http://localhost:${srv.address().port}/${page}?fps&fx=on&speed=${speed}${query}`, { timeout: 600000 }); await p.waitForFunction(() => window.trial, null, { timeout: 600000 }); await p.addStyleTag({ content: '#fps { visibility: hidden; }' });   // the counter is still read for the log, but it is not in the pictures
+  if (out) fs.mkdirSync(out, { recursive: true });
   const close = async () => { await b.close(); srv.close(); };
   // The time a child of 8 to 12 would take is estimated like this: the real time the animations take, plus 0.5 seconds for every new word to read
   // (about 120 words a minute), plus 2 seconds to decide on and press a button and 4 seconds to find and tap a place in the town.
@@ -32,10 +34,10 @@ export async function openLevel({ page, out, width = 1440, height = 810, speed =
     // saves the next picture as <out>/<number>-<name>.jpg after waiting ms. RECORD_STOP=4 stops after four pictures, for a quick look
     async shot(name, ms = 700) { if (timing) { if (look.test(name)) await p.waitForTimeout(ms / speed); return; } await p.waitForTimeout(ms / speed + (speed > 1 ? 250 : 0)); await p.screenshot({ path: `${out}/${String(++n).padStart(2, '0')}-${name}.jpg`, type: 'jpeg', quality: 82, timeout: 180000 }); console.log(name, await p.evaluate(() => document.getElementById('fps').textContent)); if (n >= +(process.env.RECORD_STOP || process.env.TRIAL_STOP || 999)) { await close(); process.exit(0); } },
     // presses the button with exactly these words; has() waits until such a button can be pressed
-    async click(t) { await think(2); return p.getByRole('button', { name: t, exact: true }).click({ timeout: 180000 }); },
+    async click(t) { await think(2); const b = p.getByRole('button', { name: t, exact: true }); await p.waitForFunction((t) => [...document.querySelectorAll('button')].some((b) => b.textContent === t && !b.disabled && getComputedStyle(b).visibility !== 'hidden'), t, { timeout: 180000 }); return b.click({ timeout: 180000, force: true }); },
     has: (t) => p.waitForFunction((t) => [...document.querySelectorAll('button')].some((b) => b.textContent === t && !b.disabled), t, { timeout: 180000 }),
     // presses "Use this plan" on the card of plan i
-    async usePlan(i) { await think(4); await p.click(`[data-plan="${i}"]`, { timeout: 180000 }); },
+    async usePlan(i) { await think(4); await p.click(`[data-plan="${i}"]`, { timeout: 180000, force: true }); },
     // taps a place in the town. The level's scene says where it is: scene.spot(name, i) gives [x, y, z] in the world
     async tap(name, i) { await think(4); const q = await p.evaluate(([name, i]) => { const rect = document.getElementById('c').getBoundingClientRect(); return window.trialProject(...window.trial.cur.spot(name, i), rect); }, [name, i]); await p.mouse.move(q[0], q[1]); await p.mouse.click(q[0], q[1]); },
     // waits until something is true in the page: fn is run there, and window.trial.cur is the scene

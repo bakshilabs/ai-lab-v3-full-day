@@ -3,7 +3,7 @@
 // plan is the plan that the child chooses (0 the bank, 1 the meadow, 2 the hill). If a second plan is given, the script also presses "Try another plan".
 import { openLevel } from './record.mjs';   // the kit's helper, with a longer time allowed for opening the page
 const [out = 'pictures/run', width = 1440, height = 810, plan = 2, other = -1, speed = 1] = process.argv.slice(2);
-const r = await openLevel({ page: 'concepts/levels/land/index.html', out, width: +width, height: +height, speed: +speed }), { shot, click, has, tap } = r; r.p.setDefaultTimeout(240000);   // the recording machine is slow when other recordings run at the same time
+const r = await openLevel({ page: 'index.html', out, width: +width, height: +height, speed: +speed }), { shot, click, has, tap } = r; r.p.setDefaultTimeout(240000);   // the recording machine is slow when other recordings run at the same time
 const WORD = ['on a bank beside the river', 'far away from the river', 'high up and far away'], PLACE = ['Beside the river', 'The far meadow', 'The far hill'];
 // The places that the sample child chooses, in this order: the family's home, five neighbours and then the town green.
 // The second home is put on a poor place first and then moved, to show that a home can be taken back.
@@ -19,7 +19,7 @@ for (const i of [1, 0, 2]) { await click(PLACE[i]); await shot(`look-${['bank', 
 await click('Show all three'); await has('Ask again'); await shot('results', 3000); await r.usePlan(+plan); await shot('break-river-down', 3000); await r.until(() => !!document.querySelector('#tray .tok')); await shot('break-start', 800);
 for (const [n, i] of ORDER.entries()) { await tap('place', i); if (n < 3 || n >= 5) await shot(`break-${n === 0 ? 'family' : n === 6 ? 'green' : `home-${n + 1}`}`, 900); else await r.pause(1200);
   if (n === 1) { await tap('place', i); await shot('break-home-taken-back', 900); await tap('place', MOVE); await shot('break-home-moved', 900); } }
-await has('Next'); await r.p.click('.sw[data-c="2"]'); await shot('break-done', 900);
+await has('Next'); await r.p.click('.sw[data-c="2"]', { force: true }); await shot('break-done', 900);
 // The scene counts the storms over the town: peaks goes up when the river is at its highest, and passed goes up when the rain has gone
 // hold() keeps the storm at its highest point until the picture is taken, and free() lets it pass
 let storms = 0; const peak = () => r.until((n) => window.trial.cur.peaks > n, storms), passed = () => r.until((n) => window.trial.cur.passed > n, storms++), hold = (on) => r.p.evaluate((on) => { window.trial.cur.hold = on; }, on);

@@ -1,0 +1,72 @@
+/* pressable.css: the waiting effects for things that can be pressed, and the plain look of things that only tell.
+   The standard is docs/redesign/CLICKABLE-AND-CLUTTER.md (owner, 7 Dec 2026). Any game adds this file and marks its own buttons, cards and plates;
+   nothing here changes a layout, a size, a fill or a border. The game keeps its own yellow fill, dark edge and hard shadow.
+
+   data-press="wait"   a pressable thing: a breathing glow, a shine that sweeps across its face, a small hop and wobble, sparkles (pressable.js)
+   data-press="next"   the most likely next press: all of these stronger, and a ring that grows outward from it and fades, again and again
+   data-press="off"    (or no attribute) no effects at all: the thing cannot be pressed now
+   data-told           a thing that only tells: no outline, pill, box, shadow or fill
+   data-told="picture" the same, set straight on a picture, with a soft halo behind the letters so that they can be read
+
+   The shine is drawn by ::after, which covers the element's own box. pressable.js gives a pressable thing position: relative when it has none.
+   If an element already uses ::after for something of its own, put data-press on a wrapper, or add data-press-shine="no". */
+
+[data-press] { --press-glow: 255, 196, 40; }
+[data-press="wait"], [data-press="next"] {
+  animation: press-glow 2s ease-in-out infinite, press-hop 3.8s ease-in-out infinite;
+  animation-delay: var(--press-d1, 0s), var(--press-d3, 0s);
+  cursor: pointer; }
+[data-press="next"] {
+  animation: press-glow-next 1.6s ease-out infinite, press-hop-next 3s ease-in-out infinite;
+  animation-delay: var(--press-d1, 0s), var(--press-d3, 0s); }
+
+/* the glow is a drop shadow of the whole shape, so that it follows any outline and leaves the game's own box-shadow alone */
+@keyframes press-glow { 0%, 100% { filter: drop-shadow(0 0 2px rgba(var(--press-glow), .55)); } 50% { filter: drop-shadow(0 0 9px rgba(var(--press-glow), 1)) drop-shadow(0 0 3px rgba(var(--press-glow), .9)); } }
+/* the next press: a stronger glow, and a ring (an outline that moves outward and fades) */
+@keyframes press-glow-next {
+  0% { filter: drop-shadow(0 0 4px rgba(var(--press-glow), .8)); outline: 4px solid rgba(var(--press-glow), .95); outline-offset: 0; }
+  50% { filter: drop-shadow(0 0 14px rgba(var(--press-glow), 1)) drop-shadow(0 0 5px rgba(var(--press-glow), 1)); outline: 4px solid rgba(var(--press-glow), .45); outline-offset: 11px; }
+  100% { filter: drop-shadow(0 0 4px rgba(var(--press-glow), .8)); outline: 4px solid rgba(var(--press-glow), 0); outline-offset: 22px; } }
+/* a small hop and wobble every few seconds; it uses the separate translate and rotate properties, so the game's own transform is left alone */
+@keyframes press-hop { 0%, 78%, 100% { translate: 0 0; rotate: 0deg; } 83% { translate: 0 -5px; rotate: -2deg; } 88% { translate: 0 0; rotate: 1.5deg; } 92% { translate: 0 -2px; rotate: -.5deg; } 96% { translate: 0 0; rotate: 0deg; } }
+@keyframes press-hop-next { 0%, 68%, 100% { translate: 0 0; rotate: 0deg; } 74% { translate: 0 -10px; rotate: -3deg; } 80% { translate: 0 0; rotate: 2.5deg; } 86% { translate: 0 -4px; rotate: -1deg; } 92% { translate: 0 0; rotate: 0deg; } }
+
+/* the shine: a band of light that crosses the face every few seconds */
+[data-press="wait"]:not([data-press-shine="no"])::after, [data-press="next"]:not([data-press-shine="no"])::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(105deg, rgba(255,255,255,0) 38%, rgba(255,255,255,.85) 50%, rgba(255,255,255,0) 62%) no-repeat;
+  background-size: 260% 100%; background-position: 160% 0; animation: press-shine 3.4s ease-in-out infinite; animation-delay: var(--press-d2, 0s); }
+[data-press="next"]:not([data-press-shine="no"])::after { animation-duration: 2.6s; }
+@keyframes press-shine { 0%, 62% { background-position: 160% 0; } 100% { background-position: -60% 0; } }
+
+/* under the pointer it lifts and grows a little; on the press it sinks. These are extra, not the point */
+[data-press="wait"]:hover { animation: press-glow 1s ease-in-out infinite; translate: 0 -4px; scale: 1.06; }
+[data-press="next"]:hover { animation: press-glow-next 1.6s ease-out infinite; translate: 0 -4px; scale: 1.06; }
+[data-press="wait"]:active, [data-press="next"]:active { animation: none; translate: 0 4px; scale: 1; filter: none; }
+[data-press="wait"]:active::after, [data-press="next"]:active::after { display: none; }
+
+/* sparkles: small stars round the edge (pressable.js puts them in this layer) */
+.press-sparks { position: fixed; inset: 0; pointer-events: none; z-index: 2147483000; overflow: hidden; }
+.press-spark { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; pointer-events: none;
+  background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0l2.4 7.6L20 10l-7.6 2.4L10 20l-2.4-7.6L0 10l7.6-2.4z' fill='%23fff7c2' stroke='%23e0a000' stroke-width='1'/%3E%3C/svg%3E");
+  filter: drop-shadow(0 0 3px rgba(255, 200, 40, .9)); animation: press-spark .9s ease-out forwards; }
+.press-spark.big { width: 22px; height: 22px; margin: -11px 0 0 -11px; }
+@keyframes press-spark { 0% { opacity: 0; transform: scale(.2) rotate(0deg); } 35% { opacity: 1; transform: scale(1) rotate(40deg); } 100% { opacity: 0; transform: scale(.4) rotate(90deg); } }
+
+/* ---- things that only tell ---- */
+[data-told] { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; outline: none !important; filter: none; animation: none; cursor: default; }
+[data-told="picture"] { text-shadow: 0 0 2px #fffaf0, 0 0 5px #fffaf0, 0 0 9px #fffaf0, 0 1px 1px #fffaf0; }
+
+/* ---- the opening title and the corner button (pressable.js makes both) ---- */
+.press-title { position: absolute; left: 0; right: 0; top: 22px; z-index: 40; text-align: center; pointer-events: none; color: #1f2a44;
+  text-shadow: 0 0 2px #fffaf0, 0 0 6px #fffaf0, 0 0 12px #fffaf0; transition: opacity .9s ease; }
+.press-title small { display: block; font-weight: 700; font-size: 20px; line-height: 1.2; } .press-title b { display: block; font-weight: 800; font-size: 40px; line-height: 1.1; }
+.press-title.gone { opacity: 0; }
+.press-corner { position: absolute; left: 14px; top: 14px; z-index: 45; display: flex; align-items: flex-start; gap: 10px; }
+.press-corner-btn { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border-radius: 50%; }
+.press-corner-btn svg { width: 24px; height: 24px; }
+.press-corner-menu { display: none; flex-direction: column; gap: 10px; padding: 12px 14px 14px; background: #fffaf0; border: 2px solid #e6dcc6; border-radius: 14px; }
+.press-corner.open .press-corner-menu { display: flex; }
+.press-corner-menu .press-where { font-weight: 700; font-size: 16px; line-height: 1.2; } .press-corner-menu .press-where b { display: block; font-size: 19px; }
+
+@media (prefers-reduced-motion: reduce) { [data-press="wait"], [data-press="next"] { animation-duration: 6s; } }

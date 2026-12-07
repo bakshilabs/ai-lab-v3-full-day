@@ -21,7 +21,7 @@
   .plates { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
   .plate { position: absolute; transform: translate(-50%, -100%); padding: 5px 12px 6px; background: var(--ui-paper); border: 3px solid var(--ui-ink); border-radius: 10px; font: 800 18px/1 var(--ui-display); white-space: nowrap; box-shadow: 0 4px 0 var(--ui-shade); }
   .plate.on { background: var(--ui-sun); }
-  .plate.tap { pointer-events: auto; cursor: pointer; font-style: normal; box-shadow: 0 5px 0 var(--ui-ink); animation: nod 1.4s ease-in-out infinite; } @keyframes nod { 50% { margin-top: -6px; } }
+  .plate.tap { pointer-events: auto; cursor: pointer; font-style: normal; box-shadow: 0 5px 0 var(--ui-ink); } @keyframes nod { 50% { margin-top: -6px; } }
   .plate { font-style: normal; }
   .over { position: absolute; left: 16px; right: 16px; bottom: 14px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; z-index: 3; pointer-events: none; }
   .over:empty { display: none; }
@@ -114,45 +114,23 @@ div.tok { box-shadow: none; cursor: default; } div.tok.on { background: #e3eaf5;
    delay), a lift and a slight growth under the pointer, a sink on press. The one most likely next press (the kit's old "sun" button) moves more.
    Told only: no outline, pill, box, shadow or fill; plain words, with a soft halo behind the letters where they sit on the picture. */
 :root { --halo: 0 0 2px #fffaf0, 0 0 5px #fffaf0, 0 0 9px #fffaf0, 0 1px 1px #fffaf0; }
-/* Section 0 of the standard (owner, 7 Dec 2026): "it is about special effects happening to anything that is pressable to draw attention to it".
-   While it waits, every pressable thing has all of these at once: a glow that breathes (about every two seconds), a shine that sweeps across its face
-   (every few seconds), a small hop and wobble (every few seconds, out of step with its neighbours: shell.js gives each one its own delays) and sparkles
-   round its edge (shell.js draws them). The most likely next press has them all stronger, and a ring that grows outward from it and fades.
-   The lift under the pointer and the sink on the press come on top. Nothing that cannot be pressed has any of them. */
-@keyframes glow { 0%, 100% { box-shadow: 0 5px 0 var(--ui-ink), 0 0 6px 1px rgba(255, 196, 40, .45); } 50% { box-shadow: 0 5px 0 var(--ui-ink), 0 0 18px 6px rgba(255, 196, 40, .95); } }
-@keyframes glow-next { 0% { box-shadow: 0 5px 0 var(--ui-ink), 0 0 10px 3px rgba(255, 196, 40, .6), 0 0 0 0 rgba(255, 200, 40, .85); }
-  50% { box-shadow: 0 5px 0 var(--ui-ink), 0 0 26px 10px rgba(255, 196, 40, 1), 0 0 0 12px rgba(255, 200, 40, .35); }
-  100% { box-shadow: 0 5px 0 var(--ui-ink), 0 0 10px 3px rgba(255, 196, 40, .6), 0 0 0 24px rgba(255, 200, 40, 0); } }
-@keyframes shine { 0%, 62% { background-position: 160% 0; } 100% { background-position: -60% 0; } }
-@keyframes hop { 0%, 78%, 100% { translate: 0 0; rotate: 0deg; } 83% { translate: 0 -5px; rotate: -2deg; } 88% { translate: 0 0; rotate: 1.5deg; } 92% { translate: 0 -2px; rotate: -.5deg; } 96% { translate: 0 0; rotate: 0deg; } }
-@keyframes hop-next { 0%, 70%, 100% { translate: 0 0; rotate: 0deg; } 76% { translate: 0 -10px; rotate: -3deg; } 82% { translate: 0 0; rotate: 2.5deg; } 87% { translate: 0 -4px; rotate: -1deg; } 92% { translate: 0 0; rotate: 0deg; } }
-.btn, .word, button.tok, .sw, .plate.tap, .corner-btn {
-  position: relative; background-color: var(--ui-sun); border: 3px solid var(--ui-ink); box-shadow: 0 5px 0 var(--ui-ink); color: var(--ui-ink); cursor: pointer;
-  background-image: linear-gradient(105deg, rgba(255,255,255,0) 38%, rgba(255,255,255,.85) 50%, rgba(255,255,255,0) 62%); background-size: 260% 100%; background-repeat: no-repeat; background-position: 160% 0;
-  animation: glow 2s ease-in-out infinite, shine 3.4s ease-in-out infinite, hop 3.8s ease-in-out infinite;
-  animation-delay: var(--d, 0s), var(--d2, 0s), var(--d3, 0s); transition: transform 110ms ease-out, background-color 110ms; }
-.sw { background-image: linear-gradient(105deg, rgba(255,255,255,0) 38%, rgba(255,255,255,.75) 50%, rgba(255,255,255,0) 62%) !important; background-size: 260% 100% !important; background-repeat: no-repeat !important; }
-.btn.sun, .card .btn, .plate.tap, .lookchip.fresh { animation: glow-next 1.6s ease-out infinite, shine 2.6s ease-in-out infinite, hop-next 3s ease-in-out infinite; animation-delay: var(--d, 0s), var(--d2, 0s), var(--d3, 0s); }
-.btn:hover:not(:disabled), .word:hover, button.tok:hover:not(.used), .sw:hover, .plate.tap:hover, .corner-btn:hover {
-  transform: translateY(-4px) scale(1.06); background-color: #ffdc78; }
-.btn:active:not(:disabled), .word:active, button.tok:active:not(.used), .sw:active, .plate.tap:active, .corner-btn:active {
-  transform: translateY(5px) scale(1); box-shadow: 0 0 0 var(--ui-ink); animation: none; }
+/* The waiting effects (glow, shine, hop, sparkles, and the growing ring of the next press) come from ../pressable/pressable.css, which index.html loads;
+   shell.js marks the pressable things with data-press. This file gives only the game's own look of a pressable thing: yellow, dark edge, hard shadow. */
+.btn, .word, button.tok, .sw, .plate.tap, .press-corner-btn { position: relative; background-color: var(--ui-sun); border: 3px solid var(--ui-ink); box-shadow: 0 5px 0 var(--ui-ink); color: var(--ui-ink); cursor: pointer; transition: background-color 110ms, box-shadow 110ms; }
+.btn:hover:not(:disabled), .word:hover, button.tok:hover:not(.used), .sw:hover, .plate.tap:hover, .press-corner-btn:hover { transform: none; background-color: #ffdc78; box-shadow: 0 8px 0 var(--ui-ink); }
+.btn:active:not(:disabled), .word:active, button.tok:active:not(.used), .sw:active, .plate.tap:active, .press-corner-btn:active { transform: none; box-shadow: 0 0 0 var(--ui-ink); }
+.btn.sun:hover:not(:disabled) { background: #ffdc78; }
 /* a button that cannot be pressed yet is not shown at all until it can be pressed (no faded button) */
-.btn:disabled { visibility: hidden; animation: none; }
-/* sparkles: small stars that appear and fade round the edge of a pressable thing (shell.js puts them in this layer) */
-.sparks { position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden; }
-.spark { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0l2.4 7.6L20 10l-7.6 2.4L10 20l-2.4-7.6L0 10l7.6-2.4z' fill='%23fff7c2' stroke='%23e0a000' stroke-width='1'/%3E%3C/svg%3E"); animation: spark .9s ease-out forwards; filter: drop-shadow(0 0 3px rgba(255, 200, 40, .9)); }
-.spark.big { width: 22px; height: 22px; margin: -11px 0 0 -11px; }
-@keyframes spark { 0% { opacity: 0; transform: scale(.2) rotate(0deg); } 35% { opacity: 1; transform: scale(1) rotate(40deg); } 100% { opacity: 0; transform: scale(.4) rotate(90deg); } }
+.btn:disabled { visibility: hidden; }
 /* the chosen tool of the play break and the chosen look button stay pressed in: sunk into their shadow, still yellow */
-button.tok.on, .lookchip.on { transform: translateY(5px); box-shadow: 0 0 0 var(--ui-ink); animation: none; background-color: var(--ui-sun); background-image: none; outline: none; }
+button.tok.on, .lookchip.on { transform: translateY(5px); box-shadow: 0 0 0 var(--ui-ink); animation: none; background-color: var(--ui-sun); outline: none; }
 .lookchip, .lookchip.seen { background-color: var(--ui-sun); }
 /* a part that is all placed cannot be pressed any more: plain words beside its picture, no edge, no fill, no shadow */
 button.tok.used, button.tok.used:hover { background: none; background-image: none; border-color: transparent; box-shadow: none; transform: none; animation: none; cursor: default; color: var(--ui-ink-soft); }
 /* the flag colours: the colour is the choice, so each keeps its own fill; the edge, the shadow and the movement say that it can be pressed */
 .sw { width: 44px; height: 44px; border-radius: 12px; }
 .sw.on { outline: none; transform: translateY(5px); box-shadow: 0 0 0 var(--ui-ink); animation: none; }
-.sw.on::after { content: '✓'; display: block; font: 900 22px/38px var(--ui-display); color: #fff; text-shadow: 0 0 3px var(--ui-ink), 0 0 2px var(--ui-ink); }
+.sw.on::before { content: '✓'; display: block; font: 900 22px/38px var(--ui-display); color: #fff; text-shadow: 0 0 3px var(--ui-ink), 0 0 2px var(--ui-ink); }
 .sws { grid-template-columns: repeat(4, 44px); }
 .plate.tap { padding: 8px 18px 9px; font-size: 20px; border-radius: 14px; }
 
@@ -182,16 +160,8 @@ button.tok.used, button.tok.used:hover { background: none; background-image: non
 .meterbox { padding: 0; background: none; border: 0; } .meterbox small, .mrow em, .mrow > span { display: none; } .mrow { grid-template-columns: auto; padding: 0; background: none; } .mrow.now { background: none; }
 div.tok { background: none; border-color: transparent; }
 
-/* ---- 3. less clutter: the opening title, and the corner button ---- */
-.opening { position: absolute; left: 0; right: 0; top: 22px; z-index: 4; text-align: center; pointer-events: none; color: var(--ui-ink); text-shadow: var(--halo); transition: opacity .9s ease; }
-.opening small { display: block; font: 700 20px/1.2 var(--ui-display); } .opening b { display: block; font: 800 40px/1.1 var(--ui-display); }
-.opening.gone { opacity: 0; }
-.corner { position: absolute; left: 14px; top: 14px; z-index: 5; display: flex; align-items: flex-start; gap: 10px; }
-.corner-btn { width: 48px; height: 48px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
-.corner-btn svg { width: 24px; height: 24px; }
-.corner.open .corner-btn { transform: translateY(5px); box-shadow: 0 0 0 var(--ui-ink); animation: none; background-image: none; }
-.corner-menu { display: none; flex-direction: column; gap: 10px; padding: 12px 14px 14px; background: #fffaf0; border: 2px solid #e6dcc6; border-radius: 14px; }
-.corner.open .corner-menu { display: flex; animation: pop .2s var(--ui-ease-pop) both; }
-.corner-menu .where { font: 700 16px/1.2 var(--ui-body); } .corner-menu .where b { font: 800 19px/1.2 var(--ui-display); display: block; }
-.corner-menu .btn { min-height: 48px; font-size: 19px; padding: 6px 18px; }
-@media (max-width: 1100px) { .opening b { font-size: 32px; } }
+/* ---- 3. less clutter: the opening title and the corner button come from pressable.css; here only the game's fonts ---- */
+.press-title small, .press-title b, .press-corner-menu .press-where b { font-family: var(--ui-display); }
+.press-corner-menu .btn { min-height: 48px; font-size: 19px; padding: 6px 18px; }
+@media (max-width: 1100px) { .press-title b { font-size: 32px; } }
+.press-corner-btn.btn { min-height: 0; padding: 0; border-radius: 50%; }

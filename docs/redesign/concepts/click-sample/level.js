@@ -9,7 +9,8 @@
 // Every word in this file is a placeholder. The job, the sentence, the plans, the results and the test button follow docs/redesign/wireframes-data.js.
 import { THREE, B, blk, group, fig, place, frame, hash, texBox, tileMat, FAMILY, SHIRTS } from './kit/blocks.js';
 import { newScene, drawSky, tw, wait, ease, back, run, glide, hitBox, plate, glowMarks, hot, hover, cam, canvas } from './kit/stage.js';
-import { $, meterBox, esc, CUT, sparkle } from './kit/shell.js';
+import { $, meterBox, esc, CUT } from './kit/shell.js';
+import { makeLures } from './pressable/pressable.js';
 import { beep, chime } from './kit/sound.js';
 import { runLevel } from './kit/flow.js';
 import { rainSound, riverSound, rumble, thud, splash, hiss, quack, squeak, croak, quiet } from './sound.js';
@@ -185,20 +186,10 @@ function valley() {
   // ---- click sample (7 Dec 2026): the effects on a thing in the 3D picture that can be pressed --------------------------------------------
   // Section 0 of docs/redesign/CLICKABLE-AND-CLUTTER.md: a yellow ring on the ground that pulses outward, a soft beam of light above it that breathes, and sparkles.
   // They run only while the thing can be pressed (can()), and the ring grows under the pointer. The animals are toys and get none of this
-  const lures = [], LURE = hot('#ffd84a', 1.6);
-  function lure(par, x, y, z, r, beamH, can, small = false) { const l = group(par, x, y + 0.08, z), ringM = new THREE.MeshBasicMaterial({ color: LURE, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide }), steadyM = ringM.clone(), beamM = new THREE.MeshBasicMaterial({ color: hot('#ffe27a', 1.3), transparent: true, opacity: 0.18, depthWrite: false, blending: THREE.AdditiveBlending });
-    const ring = new THREE.Mesh(new THREE.RingGeometry(r * 0.9, r, 48), ringM); ring.rotation.x = -Math.PI / 2; l.add(ring);
-    const steady = new THREE.Mesh(new THREE.RingGeometry(r * 0.86, r, 48), steadyM); steady.rotation.x = -Math.PI / 2; steady.position.y = 0.01; l.add(steady);
-    const beam = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.55, r * 0.85, beamH, 24, 1, true), beamM); beam.position.y = beamH / 2; l.add(beam);
-    const q = { l, ring, steady, beam, ringM, steadyM, beamM, r, can, small, ph: Math.random() * 6.28, hot: false, next: 0, x, y, z }; lures.push(q); return q; }
+  const LURES = makeLures(THREE, cam, canvas), lure = (par, x, y, z, r, beam, can, small = false) => LURES.add(par, { x, y, z, r, beam, can, small });
   const near = (a, b, px = 70) => a && b && Math.hypot(a[0] - b[0], a[1] - b[1]) < px;
   let ptr = null; canvas.addEventListener('pointermove', (e) => { ptr = [e.clientX, e.clientY]; }); canvas.addEventListener('pointerleave', () => { ptr = null; });
   const toPage = (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(cam), r = canvas.getBoundingClientRect(); return v.z > 1 ? null : [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; };
-  function luresTick(t) { for (const q of lures) { const on = !!q.can(); q.l.visible = on; if (!on) continue; const hov = hover && hover.lure === q;
-      const k = ((t * 0.7 + q.ph / 6.28) % 1), grow = hov ? 1.25 : 1; q.ring.scale.setScalar((1 + k * 0.75) * grow); q.ringM.opacity = (1 - k) * 0.95;
-      q.steady.scale.setScalar(grow * (1 + Math.sin(t * Math.PI + q.ph) * 0.05)); q.steadyM.opacity = 0.75 + Math.sin(t * Math.PI + q.ph) * 0.25;
-      q.beamM.opacity = (q.small ? 0.08 : 0.13) + (Math.sin(t * Math.PI + q.ph) * 0.5 + 0.5) * (q.small ? 0.08 : 0.15) + (hov ? 0.12 : 0);
-      if (t > q.next) { q.next = t + (q.small ? 0.7 : 0.35) + Math.random() * 0.4; const a = Math.random() * 6.28, h = Math.random() * (q.small ? 1.2 : 2.2); const p = toPage(q.x + Math.cos(a) * q.r, q.y + 0.2 + h, q.z + Math.sin(a) * q.r); if (p) sparkle(p[0], p[1], !q.small); } } }
 
   // ---- three small animals to find by tapping: a frog on the bank, a duck on the meadow and a rabbit on the hill ----------------------
   const duck = group(g, 19, 0.5, 1.6); B(duck, 0, 0, 0.7, 0.45, 0, 0.36, '#fff8ea'); B(duck, 0.34, 0, 0.34, 0.32, 0.3, 0.34, '#fff8ea'); B(duck, 0.58, 0, 0.2, 0.16, 0.38, 0.1, '#f0a23a', { raw: true }); B(duck, -0.38, 0, 0.16, 0.3, 0.2, 0.2, '#fff8ea');
@@ -321,7 +312,7 @@ function valley() {
     for (const q of homes) { q.g.position.y = SITES[site][q.i][1] - q.tipNow * 2.4; q.g.rotation.z = q.tipNow * (q.i % 2 ? 0.7 : -0.7); if (q.folk.visible) q.folk.children.forEach((f, k) => { f.position.y = Math.abs(Math.sin(t * 2.2 + k + q.i)) * (happy(q) ? 0.09 : 0.012); }); }
     pets.forEach((q, k) => { q.m.position.y = Math.max(q.y, k === 1 ? level - 0.12 : -9) + q.up; }); duck.position.x = 19 + Math.sin(t * 0.4) * 1.6;
     far.position.x = Math.sin(t * 0.05) * 6;
-    luresTick(t);
+    LURES.tick(t, hover && hover.lure);
     // the family's name label shows only under the pointer (docs/redesign/CLICKABLE-AND-CLUTTER.md, section 3)
     famSign.hide = !(famWant && ptr && near(ptr, toPage(famSign.pos.x, famSign.pos.y - 2, famSign.pos.z), 90)); };
   return s; }

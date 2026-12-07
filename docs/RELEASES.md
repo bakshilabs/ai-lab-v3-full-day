@@ -2,7 +2,7 @@
 
 Each build carries a version, the commit it was built from and the date. They show at the foot of the game's menu. Feedback should quote them. The version number is in `games/ecotown/package.json`.
 
-## Sky Routes, the third game, and the Mission Debrief in three games (draft, 7 December 2026; NOT YET RELEASED)
+## Sky Routes, the third game, and the Mission Debrief in three games (released 7 December 2026)
 
 This section is a draft. Nothing in it has been merged into `main`, deployed to Cloudflare or published to GitHub Pages. It describes what a release would contain when the owner says to release it, using the usual routine.
 
