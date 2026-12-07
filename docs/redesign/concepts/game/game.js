@@ -129,7 +129,7 @@ addEventListener('message', (e) => { if (!frame || e.source !== frame.contentWin
 // ---- the ending of the hour ------------------------------------------------------------------------------------------------------------------------
 // One closing picture: the finished town at dusk with every window lit, and the family in the middle of it. Then the real jobs that do this work
 function dusk() { document.body.classList.remove('home'); town = setScene(makeTown({ built: new Set(LEVELS.keys()), next: -1, dusk: true })); town.open = false; town.toys = true; town.onPoke = () => beep(560, 0.09); return town; }
-function ending() { dusk(); chime(); town.closer();
+function ending() { dusk(); chime(); town.closer(); showTitle($('view'), W.title, W.endT, 3000);   // the step's title shows as the fading opening title, because the top row is not shown
   ui({ step: W.endT, say: W.endSay, tray: [btn(W.next, 'sun', debrief)], over: '' }); }
 
 // ---- the Mission Debrief and Florence's three questions (docs/redesign/DEBRIEF-AND-QUIZ.md, game 1) ----------------------------------------------------------
@@ -145,7 +145,7 @@ async function ask(n) { closeBoard(); document.body.classList.add('quiz'); const
     const a = await question({ number: k + 1, of: 3, ...q, lead: k === 0 ? W.qLead : undefined, cls: 'et-q', reward: (i, el) => { if (town && town.flash) town.flash(q.place); if (q.pulse) q.pulse(el, i); } });
     quiz[k] = a; if (a === 'skipped') { for (let j = k + 1; j < 3; j++) quiz[j] = 'skipped'; saveQuiz(); return jobs(false); } saveQuiz(); }
   jobs(true); }
-function jobs(thanked = false) { closeBoard(); town.aboveCards(); ui({ step: W.jobsTitle, say: [...(thanked ? [W.thanks] : []), W.jobsLine, W.breakLine], tray: [btn(W.back, '', home)],
+function jobs(thanked = false) { closeBoard(); town.aboveCards(); showTitle($('view'), '', W.jobsTitle, 3500); ui({ step: W.jobsTitle, say: [...(thanked ? [W.thanks] : []), W.jobsLine, W.breakLine], tray: [btn(W.back, '', home)],
   over: W.jobs.map(([who, what], k) => `<div class="card job">${JOBPIC[k]}<p><b>${esc(who.replace(/^An? /, '').replace(/^./, (c) => c.toUpperCase()))}</b>${esc(who)} ${esc(what)}</p></div>`).join('') }); }
 
 // ?at=debrief, q1, q2 or q3 opens those screens straight away, for checking (the plan's section 3)

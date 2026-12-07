@@ -36,8 +36,10 @@ function lureLoop() { let scene = null, set = null;
       if (p.lure === false || !p.mesh || !p.mesh.parent) continue; let q = map.get(p);
       const prm = p.mesh.geometry.parameters || { width: 1, height: 1, depth: 1 }, sc = p.mesh.scale, o = p.lure || {}, w = prm.width * sc.x, h = prm.height * sc.y, d = prm.depth * sc.z;
       const vertical = o.vertical ?? (Math.min(w, d) < 0.6 * Math.max(w, d) && h > 1.3 * Math.min(w, d) && Math.min(w, d) < 1.6);
-      if (!q || q.vertical !== vertical || q.parent !== p.mesh.parent) { if (q) L.remove(q); q = L.add(p.mesh.parent, { r: 1, beam: vertical ? 0 : 1.6, small: !!o.small, can: () => p.can() && visibleChain(p.mesh) });
+      if (!q || q.vertical !== vertical || q.parent !== p.mesh.parent) { if (q) L.remove(q); q = L.add(p.mesh.parent, { r: 1, beam: vertical ? 0 : 1.6, small: !!o.small, can: () => !p._csBig && p.can() && visibleChain(p.mesh) });
         q.vertical = vertical; q.parent = p.mesh.parent; if (vertical) { if (w < d) q.g.rotation.z = Math.PI / 2; else q.g.rotation.x = Math.PI / 2; } map.set(p, q); }
+      // a large upright thing (the side of a bus, a whole board) already shows the part's own yellow frame, and a ring over it would cover the people in it
+      p._csBig = vertical && o.r === undefined && Math.max(h, w, d) > 4;
       const pos = p.mesh.position, r = o.r ?? (vertical ? Math.min(2.6, Math.max(0.7, Math.max(h, Math.max(w, d)) * 0.47)) : Math.min(4.2, Math.max(0.7, Math.max(w, d) * 0.5)));
       q.g.position.set(o.x ?? pos.x, (o.y ?? (vertical ? pos.y : pos.y - h / 2)) + 0.08, o.z ?? pos.z); q.g.scale.setScalar(r); q.r = r; q.beam = vertical ? 0 : (o.beam ?? 1.6) * r; }
     for (const p of [...map.keys()]) if (!(s.picks || []).includes(p)) { L.remove(map.get(p)); map.delete(p); }

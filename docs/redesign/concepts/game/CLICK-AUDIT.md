@@ -46,7 +46,7 @@ The shared debrief (`../debrief/`) was revised for every game that uses it, beca
 
 ## Told-only things
 
-**The top row of every screen** (the corner chip such as "1 Eco Town Land", and the title of each step in a navy pill). Before: always shown at the top of the picture. After: not shown. The town and the level show as large plain words at the top of the picture for about three seconds when a level starts, and then fade. The game's title ("Eco Town" and "Plan a town with Florence") does the same when the town map opens. The step titles all repeated what Florence says, the result cards or the opening title; their words stay in each level's file.
+**The top row of every screen** (the corner chip such as "1 Eco Town Land", and the title of each step in a navy pill). Before: always shown at the top of the picture. After: not shown. The town and the level show as large plain words at the top of the picture for about three seconds when a level starts, and then fade. The game's title ("Eco Town" and "Plan a town with Florence") does the same when the town map opens. The two titles of the hour's end, "Eco Town is planned" and "Real jobs that use these skills", show the same way when those screens open, because the jobs heading says something that the cards alone do not. The step titles all repeated what Florence says, the result cards or the opening title; their words stay in each level's file.
 
 **The narrow bar over a level** (Back to Eco Town, Music, "Level 1 of 6 Land" and six numbered squares). Before: a navy bar 44 pixels high across the top of every level. After: gone. Its two buttons and the level's name are in the corner button's menu. The six squares are not needed while a level is played.
 

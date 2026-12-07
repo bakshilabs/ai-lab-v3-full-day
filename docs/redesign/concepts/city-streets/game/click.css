@@ -45,6 +45,8 @@
 .cs-click .tally span:not(.on) { color: var(--ui-ink-soft); }
 
 /* ---- Build the Bus Network ---- */
+/* the names of the places on the model, the three parts of the rail and the name of the child's line are told only: plain words with a halo, no white pill */
+.cs-click .plate.name, .cs-click .plate.rail, .cs-click .plate.line { background: none; border: 0; box-shadow: none; padding: 0; text-shadow: var(--cs-halo); }
 .cs-click .plate.time { background: none; color: var(--ui-ink); border: 0; text-shadow: var(--cs-halo); }
 .cs-click .plate.time small { color: var(--ui-ink-soft); }
 .cs-click .plate.time.late { border: 0; color: #a3341c; }

@@ -53,6 +53,7 @@ The shared effects are imported by a relative path from the source folder (`../.
 - **"Send the drones", "Try" and the page buttons of the results.** Pressable. The chosen try button is plain.
 - **The names of the neighbourhoods and their walking times.** Told only, plain words with a halo.
 - **The result rows.** Told only, with a soft edge.
+- **The three small flags on the table in the result** (Short walk, Quiet, Safe sky). Told only. They are real flags built in the 3D model, standing on the table, so they keep their white cloth; they have no effects.
 
 ## Sky Rules
 

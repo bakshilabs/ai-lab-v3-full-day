@@ -83,7 +83,8 @@ When the last part has ended, a yellow "Back to the start screen" button shows b
 | Kit buttons, colour and name choices | Pressable | Yellow | Yellow and waiting |
 | The arrival times over people | Told only | Pale tags with an edge; late ones had a red edge | Plain words with a halo; late times are red words |
 | The mornings in the band | Told only | Boxed cards | Plain lines |
-| "On time", "Late", "Left at home" and the names on the table | Told only | Signs | Plain words (from the kit) |
+| The names of the places on the model ("Shops", "Far homes" and so on) | Told only | White pills with an edge and a shadow | Plain words with a pale halo. They stay shown, because the child plans a route on this map and needs them |
+| "On time", "Late", "Left at home" on the rail, and the name of the child's line in the street | Told only | Signs with a box | Plain words with a halo |
 
 ### Redesign the Street
 
@@ -124,6 +125,7 @@ These belong to the shared `debrief/` folder, which another builder owns, and we
 - The names of the ten towns that are neither done nor next are hidden on the journey's map, because the standard allows a name label only for the thing Florence is talking about.
 - The empty Goal frame in the opening and the empty places on the closing goal board were glowing yellow, but the child never presses them (the child presses a card, and the card moves there). They are now pale paper with the same dashed edge, like the empty places in the band. The words say "The Goal frame is empty", and it still looks empty.
 - The 3D rings are sized from the hit box. A tall, thin hit box (a standing person, an upright sign) gets an upright ring; a flat one gets a ring on the ground with a short beam of light.
+- A large upright thing that can be pressed (in Traffic Detective, the whole side of the stuck bus) gets no ring, because the part already draws a breathing yellow frame round it and a ring as large as the bus covered the faces of the people inside. This was seen in the play pictures and repaired.
 - The corner button opens on the part's name and number, so that the information of the old top bar is one press away.
 
 ## What the shared code could not do
