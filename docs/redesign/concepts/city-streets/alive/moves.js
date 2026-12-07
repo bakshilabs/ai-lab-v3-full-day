@@ -37,7 +37,7 @@ const mat = (hex, opacity = 1) => new THREE.MeshBasicMaterial({ color: hex, tran
 function add(scene, obj, life, step) { const p = { obj, t0: performance.now(), life, step }; obj.renderOrder = 5; scene.add(obj); pieces.add(p); return p; }
 const free = (p) => { p.obj.removeFromParent(); p.obj.traverse((m) => { if (m.geometry) m.geometry.dispose(); if (m.material) m.material.dispose(); }); pieces.delete(p); };
 // moves every piece on; gives back true while any piece is alive
-export function stepPieces(now) { for (const p of [...pieces]) { const u = (now - p.t0) / p.life; if (u >= 1 || !p.obj.parent) { free(p); continue; } p.step(u); } return pieces.size > 0; }
+export function stepPieces(now, hold) { for (const p of [...pieces]) { const u = Math.min(now - p.t0, hold ?? Infinity) / p.life; if (u >= 1 || !p.obj.parent) { free(p); continue; } p.step(u); } return pieces.size > 0; }
 export const clearPieces = () => { for (const p of [...pieces]) free(p); };
 export const piecesAlive = () => pieces.size;
 

@@ -104,8 +104,9 @@ if (!OFF) {
     if (r.o.userData.alive.turns && s.spin) { const p = r.o.userData.alive.turns; if (r.spin0 === undefined) r.spin0 = p.rotation.y; } r.dev = Math.max(r.dev || 0, Math.abs(s.sx) + Math.abs(s.sy) + Math.abs(s.rx) * D + Math.abs(s.ry) * D + Math.abs(s.rz) * D + Math.abs(s.dy) * 0.2 + Math.abs(s.spin) * D); }
   function end(r) { if (r.w) unwrap(r.w); r.w = null; reacting.delete(r.o); }
   function frame(now) { raf = 0; if (cur !== sceneSeen) { settleAll(); sceneSeen = cur; }
-    for (const r of [...reacting.values()]) { const t = now - r.t0; if (t < 0) continue; if (!r.o.parent || t >= r.end) { end(r); continue; } apply(r, t); }
-    const more = stepPieces(now); if (reacting.size || more) raf = requestAnimationFrame(frame); }
+    const hold = scan && scan.hold != null ? scan.hold : null;   // scan.mjs can hold every reaction at one moment to take its picture
+    for (const r of [...reacting.values()]) { const t = hold === null ? now - r.t0 : Math.min(now - r.t0, hold * r.end); if (t < 0) continue; if (!r.o.parent || (hold === null && t >= r.end)) { end(r); continue; } apply(r, t); }
+    const more = stepPieces(now, hold === null ? undefined : hold * 400); if (reacting.size || more) raf = requestAnimationFrame(frame); }
   const loop = () => { if (!raf) raf = requestAnimationFrame(frame); };
   let sceneSeen = cur;
   settleAll = () => { for (const r of [...reacting.values()]) end(r); clearPieces(); domSettle(); };
@@ -133,7 +134,7 @@ if (!OFF) {
   function blink(m) { if (m.userData.aliveBlink) return; m.userData.aliveBlink = true; const c0 = m.color.clone(); [0, 200].forEach((t) => { setTimeout(() => m.color.copy(c0).multiplyScalar(1.9), t); setTimeout(() => m.color.copy(c0), t + 110); }); setTimeout(() => { m.color.copy(c0); m.userData.aliveBlink = false; }, 420); }
   function doDom(owner, mode) { const K = KINDS[owner.kind], click = mode === 'click'; let name = click ? K.click : K.hover, fifth = false;
     if (owner.kind === 'florence' && click) { floClicks++; if (floClicks % 5 === 0) { name = 'flo-spin'; fifth = true; } }
-    const anim = domMove(owner.el, name, click); if (!anim && !click) return; if (scan) { const rec = { name: owner.el.className || owner.el.tagName, kind: owner.kind, mode, moved: false, sound: null }; scan.reactions.push(rec);
+    const anim = domMove(owner.el, name, click); if (!anim && !click) return; if (scan) { const rec = { name: domName(owner.el), kind: owner.kind, mode, moved: false, sound: null }; scan.reactions.push(rec);
       const ms = anim ? anim.effect.getTiming().duration : 0; setTimeout(() => { const cs = getComputedStyle(owner.el); if ((cs.rotate && cs.rotate !== 'none' && cs.rotate !== '0deg') || (cs.translate && cs.translate !== 'none' && cs.translate !== '0px')) rec.moved = true; }, ms / 2); }
     play(K.sound, { hover: !click, low: K.low, fifth }); }
   function doOpen(owner, x, y) { if (owner.type === 'paper') { paperRing(x, y); play('tup', {}); if (scan) scan.reactions.push({ name: 'paper', kind: 'paper', mode: 'click', moved: true }); return; }
@@ -169,16 +170,21 @@ if (!OFF) {
   document.addEventListener('visibilitychange', () => { if (document.hidden) settleAll(); });
 
   // ---- the record for scan.mjs -------------------------------------------------------------------------------------------------------------------
+  const domName = (el) => { const all = [...document.querySelectorAll(el.tagName)]; return `${el.tagName.toLowerCase()}.${[...el.classList].join('.')}#${all.indexOf(el)}`; };
+  function reach3d(o) { const r = canvas.getBoundingClientRect(), vr = view.getBoundingClientRect(), b = o.userData.alive.lbox; if (!b) return null; o.updateMatrixWorld(true);
+    for (const fx of [0.5, 0.3, 0.7, 0.15, 0.85]) for (const fy of [0.5, 0.3, 0.75, 0.9, 0.12]) for (const fz of [0.5, 0.2, 0.8]) { const w = new THREE.Vector3(b.min.x + (b.max.x - b.min.x) * fx, b.min.y + (b.max.y - b.min.y) * fy, b.min.z + (b.max.z - b.min.z) * fz).applyMatrix4(o.matrixWorld).project(cam);
+      if (w.z > 1 || w.z < -1) continue; const x = r.left + (w.x + 1) / 2 * r.width, y = r.top + (1 - w.y) / 2 * r.height; if (x < vr.left + 2 || x > vr.right - 2 || y < vr.top + 2 || y > vr.bottom - 2) continue;
+      const ow = ownerAt(x, y); if (ow.type === 'toy' && ow.o === o) return [Math.round(x), Math.round(y)]; } return null; }
+  function reachDom(el) { const rc = el.getBoundingClientRect(); for (const [fx, fy] of [[0.5, 0.5], [0.5, 0.2], [0.15, 0.5], [0.85, 0.5], [0.5, 0.85]]) { const x = rc.left + rc.width * fx, y = rc.top + rc.height * fy; const ow = ownerAt(x, y); if (ow.type === 'dom' && ow.el === el) return [Math.round(x), Math.round(y)]; } return null; }
   if (scan) window.aliveScan = Object.assign(scan, {
-    ownerAt: (x, y) => { const o = ownerAt(x, y); return { type: o.type, kind: o.kind || null, name: o.o ? nameOf(o.o) : o.el ? (o.el.className || o.el.tagName) : null }; },
+    ownerAt: (x, y) => { const o = ownerAt(x, y); return { type: o.type, kind: o.kind || null, name: o.o ? nameOf(o.o) : o.el ? domName(o.el) : null }; },
     // every toy in the scene on show, with its kind and the pixel where it can be reached (or null if no point of it can be reached)
-    toys() { const out = [], r = canvas.getBoundingClientRect(), vr = view.getBoundingClientRect(); for (const o of findToys(true)) { if (!isLive(o)) continue; const a = o.userData.alive, b = a.lbox; let at = null;
-        const pts = []; for (const fx of [0.5, 0.3, 0.7, 0.15, 0.85]) for (const fy of [0.5, 0.3, 0.75, 0.9, 0.12]) for (const fz of [0.5, 0.2, 0.8]) pts.push(new THREE.Vector3(b.min.x + (b.max.x - b.min.x) * fx, b.min.y + (b.max.y - b.min.y) * fy, b.min.z + (b.max.z - b.min.z) * fz));
-        for (const p of pts) { const w = p.applyMatrix4(o.matrixWorld).project(cam); if (w.z > 1 || w.z < -1) continue; const x = r.left + (w.x + 1) / 2 * r.width, y = r.top + (1 - w.y) / 2 * r.height; if (x < vr.left + 2 || x > vr.right - 2 || y < vr.top + 2 || y > vr.bottom - 2) continue;
-          const ow = ownerAt(x, y); if (ow.type === 'toy' && ow.o === o) { at = [Math.round(x), Math.round(y)]; break; } }
-        out.push({ name: nameOf(o), kind: a.kind, at }); }
-      for (const t of domToys()) { const rc = t.el.getBoundingClientRect(), x = rc.left + rc.width / 2, y = rc.top + Math.min(rc.height / 2, 12); const ow = ownerAt(x, y); out.push({ name: t.el.className || t.el.tagName, kind: t.kind, dom: true, at: ow.type === 'dom' && ow.el === t.el ? [Math.round(x), Math.round(y)] : null }); }
-      return out; },
+    toys() { const out = []; for (const o of findToys(true)) { if (!isLive(o)) continue; out.push({ name: nameOf(o), kind: o.userData.alive.kind, at: reach3d(o) }); }
+      for (const t of domToys()) out.push({ name: domName(t.el), kind: t.kind, dom: true, at: reachDom(t.el) }); return out; },
+    // where a toy can be reached now (things move), by its name
+    reach(name) { const o = findToys().find((q) => nameOf(q) === name); if (o) return isLive(o) ? reach3d(o) : null; const t = domToys().find((q) => domName(q.el) === name); return t ? reachDom(t.el) : null; },
+    // holds every reaction at a share of its length (0.5 is the middle), or lets them run again (null)
+    freeze(share) { scan.hold = share; for (const el of document.querySelectorAll('*')) for (const a of el.getAnimations ? el.getAnimations() : []) { if (share === null) a.play(); else { a.pause(); a.currentTime = (a.effect.getTiming().duration || 0) * share; } } loop(); },
     // true when no reaction is running and no thing is wrapped
     atRest() { let wraps = 0; if (cur) cur.scene.traverse((o) => { if (o.userData.aliveWrap) wraps++; }); return { reacting: reacting.size, wraps, pieces: piecesAlive(), dom: domBusy() }; },
     pointAt: (name) => { const t = findToys(true).find((o) => nameOf(o) === name); return t ? true : false; },
