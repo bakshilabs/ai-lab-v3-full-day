@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en-GB">
+<head><meta charset="utf-8"><title>Harvest Supper: puzzle pictures</title>
+<style>body { margin: 0; background: #20242c; color: #eee; font: 600 14px system-ui; } main { display: grid; grid-template-columns: repeat(4, 340px); gap: 12px; padding: 12px; } figure { margin: 0; } canvas { display: block; border-radius: 8px; }</style></head>
+<body><main id="m"></main>
+<script type="module">
+// A check page for building only: the three thoughts and the nine photographs, large. Not part of the level.
+import { photo, thought, portrait } from './thought.js';
+const m = document.getElementById('m'); const fig = (c, t) => { const f = document.createElement('figure'); f.append(c, t); m.append(f); };
+for (const n of ['winter', 'hens', 'night']) { const th = thought(320); th.show(n); fig(th.el, n); }
+for (const n of ['pip', 'digby', 'fern', 'drip']) fig(portrait(n, 160), n);
+for (const id of ['snow-cabbage', 'summer-cabbage', 'snowman', 'blue-egg', 'brown-eggs', 'pebble', 'lantern-apple', 'day-apple', 'lantern']) fig(photo(id, 320, 240), id);
+setTimeout(() => { window.done = true; }, 2500);
+</script></body></html>

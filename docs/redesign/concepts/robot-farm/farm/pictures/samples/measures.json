@@ -1,0 +1,292 @@
+{
+ "opening": {
+  "fps": 60,
+  "sizes": [
+   {
+    "label": "Pip (at least 300)",
+    "px": 341,
+    "need": 300
+   },
+   {
+    "label": "Nell (at least 380)",
+    "px": 425,
+    "need": 380
+   }
+  ],
+  "stats": {
+   "meshes": 2680,
+   "triangles": 1314769,
+   "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)"
+  }
+ },
+ "table": {
+  "fps": 60,
+  "sizes": [
+   {
+    "label": "Pip (at least 280 from the table edge to its lamp)",
+    "px": 341,
+    "need": 280
+   },
+   {
+    "label": "Grandad Joe (at least 330)",
+    "px": 442,
+    "need": 330
+   }
+  ],
+  "stats": {
+   "meshes": 2783,
+   "triangles": 1326345,
+   "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)"
+  }
+ },
+ "weeds": {
+  "fps": 60,
+  "sizes": [
+   {
+    "label": "Digby (at least 300 wide)",
+    "px": 273,
+    "need": 300
+   },
+   {
+    "label": "Kit (at least 260)",
+    "px": 277,
+    "need": 260
+   },
+   {
+    "label": "Mina (at least 260)",
+    "px": 157,
+    "need": 260
+   }
+  ],
+  "stats": {
+   "meshes": 3547,
+   "triangles": 1332601,
+   "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)"
+  }
+ },
+ "doctor": {
+  "fps": 60,
+  "sizes": [
+   {
+    "label": "the leaf (at least 300 across)",
+    "px": 311,
+    "need": 300
+   },
+   {
+    "label": "Fern (face and lamp at least 220)",
+    "px": 1110,
+    "need": 220
+   },
+   {
+    "label": "Grandad Joe (face at least 220)",
+    "px": 1363,
+    "need": 220
+   }
+  ],
+  "stats": {
+   "meshes": 2493,
+   "triangles": 1311329,
+   "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)"
+  }
+ },
+ "water": {
+  "fps": 60,
+  "sizes": [
+   {
+    "label": "Drip (about 200)",
+    "px": 183,
+    "need": 200
+   },
+   {
+    "label": "Nell (at least 200)",
+    "px": 284,
+    "need": 200
+   },
+   {
+    "label": "bed 1 (at least 300 wide)",
+    "px": 212,
+    "need": 300
+   },
+   {
+    "label": "bed 2 (at least 300 wide)",
+    "px": 328,
+    "need": 300
+   },
+   {
+    "label": "bed 3 (at least 300 wide)",
+    "px": 970,
+    "need": 300
+   },
+   {
+    "label": "bed 4 (at least 300 wide)",
+    "px": 266,
+    "need": 300
+   },
+   {
+    "label": "bed 5 (at least 300 wide)",
+    "px": 500,
+    "need": 300
+   },
+   {
+    "label": "bed 6 (at least 300 wide)",
+    "px": 8124,
+    "need": 300
+   }
+  ],
+  "stats": {
+   "meshes": 2574,
+   "triangles": 1311547,
+   "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)"
+  }
+ },
+ "harvest": {
+  "fps": 60,
+  "sizes": [
+   {
+    "label": "the truck",
+    "px": 333,
+    "need": 0
+   },
+   {
+    "label": "Rosa (at least 260)",
+    "px": 239,
+    "need": 260
+   },
+   {
+    "label": "Pip",
+    "px": 165,
+    "need": 0
+   },
+   {
+    "label": "Grandad Joe",
+    "px": 159,
+    "need": 0
+   },
+   {
+    "label": "compost heap",
+    "px": 140,
+    "need": 0
+   }
+  ],
+  "stats": {
+   "meshes": 3993,
+   "triangles": 1456658,
+   "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)"
+  }
+ },
+ "supper": {
+  "fps": 60,
+  "sizes": [
+   {
+    "label": "the book",
+    "px": 59,
+    "need": 0
+   },
+   {
+    "label": "joe (at least 200)",
+    "px": 198,
+    "need": 200
+   },
+   {
+    "label": "mina (at least 200)",
+    "px": 112,
+    "need": 200
+   },
+   {
+    "label": "nell (at least 200)",
+    "px": 229,
+    "need": 200
+   },
+   {
+    "label": "kit (at least 200)",
+    "px": 146,
+    "need": 200
+   },
+   {
+    "label": "rosa (at least 200)",
+    "px": 143,
+    "need": 200
+   },
+   {
+    "label": "pip (at least 280)",
+    "px": 166,
+    "need": 280
+   },
+   {
+    "label": "fern (at least 280)",
+    "px": 126,
+    "need": 280
+   },
+   {
+    "label": "digby (at least 280)",
+    "px": 159,
+    "need": 280
+   },
+   {
+    "label": "drip (at least 280)",
+    "px": 134,
+    "need": 280
+   }
+  ],
+  "stats": {
+   "meshes": 4016,
+   "triangles": 1467926,
+   "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)"
+  }
+ },
+ "harvest-close": {
+  "fps": 60,
+  "sizes": [
+   {
+    "label": "an apple on the tree (about 48 wide)",
+    "px": 73,
+    "need": 48
+   },
+   {
+    "label": "an apple on the tree (about 48 wide)",
+    "px": 23,
+    "need": 48
+   },
+   {
+    "label": "an apple on the tree (about 48 wide)",
+    "px": 36,
+    "need": 48
+   },
+   {
+    "label": "an apple on the tree (about 48 wide)",
+    "px": 29,
+    "need": 48
+   },
+   {
+    "label": "the truck",
+    "px": 7135,
+    "need": 0
+   },
+   {
+    "label": "Rosa (at least 260)",
+    "px": 193,
+    "need": 260
+   },
+   {
+    "label": "Pip",
+    "px": 124,
+    "need": 0
+   },
+   {
+    "label": "Grandad Joe",
+    "px": 208,
+    "need": 0
+   },
+   {
+    "label": "compost heap",
+    "px": 222,
+    "need": 0
+   }
+  ],
+  "stats": {
+   "meshes": 3993,
+   "triangles": 1456658,
+   "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)"
+  }
+ }
+}

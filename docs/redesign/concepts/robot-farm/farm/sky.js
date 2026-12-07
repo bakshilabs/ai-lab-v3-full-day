@@ -12,7 +12,7 @@ const C = (h) => new THREE.Color(h);
 // [time, sun azimuth (degrees from north, clockwise), sun height (degrees), sun colour, sun strength, sky top, sky middle, horizon, haze colour,
 //  haze thickness, sky light, ground light, sky light strength, night, mist, sun glow]
 const KEYS = [
-  [6.5, 72, 7, '#ffb37e', 2.6, '#5d78b8', '#e4b1b6', '#ffd6a4', '#f0c8b6', 0.0105, '#b7c3ea', '#7e6a5c', 0.55, 0.15, 1, 1.0],
+  [6.5, 72, 7, '#ffb37e', 3.2, '#5d78b8', '#e4b1b6', '#ffd6a4', '#f0c8b6', 0.0075, '#b7c3ea', '#7e6a5c', 0.55, 0.15, 1, 1.0],
   [7.5, 84, 13, '#ffcf98', 3.1, '#4f8bd0', '#a9cdeb', '#ffe2bd', '#e6dccf', 0.0062, '#c4d6f0', '#8a7560', 0.6, 0, 0.35, 0.8],
   [10, 122, 32, '#fff1da', 3.4, '#2a76d0', '#7fbcf0', '#e2f1ff', '#d6e6f4', 0.0042, '#cfe0f7', '#86775f', 0.62, 0, 0, 0.45],
   [12.5, 172, 35, '#fff5e4', 3.3, '#3485db', '#94c9f1', '#eaf5ff', '#e0ecf4', 0.0048, '#d8e6f6', '#8f8066', 0.66, 0, 0, 0.4],
@@ -28,7 +28,7 @@ export function farmLook(time) {
   const az = n(1) * Math.PI / 180, el = Math.min(35, n(2)) * Math.PI / 180;
   const sun = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el));
   return { time, sun, az: n(1), el: n(2), sunColour: c(3), sunPower: n(4), top: c(5), mid: c(6), horizon: c(7), haze: c(8), hazeK: n(9), skyLight: c(10), groundLight: c(11), skyPower: n(12), night: n(13), mist: n(14), glow: n(15),
-    stars: time >= 18.6 ? Math.min(1, (time - 18.6) / 1.2) : 0, moon: time >= 18 ? Math.min(1, (time - 18) / 1.5) : 0, moonDir: new THREE.Vector3(-0.78, 0.33, -0.2).normalize() };
+    stars: time >= 18.6 ? Math.min(1, (time - 18.6) / 1.2) : 0, moon: time >= 18 ? Math.min(1, (time - 18) / 1.5) : 0, moonDir: new THREE.Vector3(-0.8, 0.21, -0.26).normalize() };
 }
 
 // ---- the dome ------------------------------------------------------------------------------------------------------------------------------
@@ -60,16 +60,16 @@ export function buildSky(scene, look) {
   // block clouds: piles of soft boxes, lit from the sun's side
   const clouds = new THREE.Group(); scene.add(clouds); const cMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1, emissive: '#ffffff', emissiveIntensity: 0.25, fog: false }), rainMat = new THREE.MeshStandardMaterial({ color: '#4b5568', roughness: 1, emissive: '#262d3c', emissiveIntensity: 0.3, fog: false });
   const cloud = (x, y, z, s, m, seed) => { const g = new THREE.Group(); g.position.set(x, y, z); clouds.add(g); const n = 5 + Math.floor(hash(seed) * 5);
-    for (let i = 0; i < n; i++) { const w = (14 + hash(seed, i) * 18) * s, h = (6 + hash(i, seed) * 7) * s, d = (12 + hash(seed + 3, i) * 12) * s; const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set((i - n / 2) * 9 * s + hash(i, 2) * 6 * s, h / 2 + (i % 3 === 1 ? h * 0.45 : 0) + hash(i, 5) * 3 * s, hash(i, 7) * 10 * s - 5 * s); g.add(b); }
+    for (let i = 0; i < n; i++) { const w = (16 + hash(seed, i) * 20) * s, h = (4 + hash(i, seed) * 5) * s, d = (12 + hash(seed + 3, i) * 12) * s; const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set((i - n / 2) * 9 * s + hash(i, 2) * 6 * s, h / 2 + (i % 3 === 1 ? h * 0.45 : 0) + hash(i, 5) * 3 * s, hash(i, 7) * 10 * s - 5 * s); g.add(b); }
     g.userData.drift = 0.6 + hash(seed, 9) * 0.8; return g; };
   const hash = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
   const CLOUDS = [[-320, 120, -420, 1.4], [140, 140, -520, 1.7], [520, 110, -260, 1.3], [-560, 100, 80, 1.5], [380, 150, 300, 1.6], [-200, 135, 460, 1.4], [60, 160, -260, 1.0], [-80, 150, 300, 1.1], [600, 120, 40, 1.2], [-420, 130, -180, 1.1], [240, 170, -60, 0.9]];
-  CLOUDS.forEach(([x, y, z, s], i) => cloud(x, y, z, s, cMat, i + 1));
+  CLOUDS.forEach(([x, y, z, s], i) => cloud(x * 1.3, y * 1.6, z * 1.3, s * 2.8, cMat, i + 1));
   // tall dark rain clouds standing far away to the south-west (shown at the hot afternoon only)
   const rain = new THREE.Group(); scene.add(rain); for (let i = 0; i < 5; i++) { const g = cloud(-380 - i * 70, 50 + (i % 2) * 20, 330 + i * 60, 1.8, rainMat, 40 + i); rain.add(g); g.scale.y = 2.6; }
   function setLook(l) { U.top.value.set(l.top); U.mid.value.set(l.mid); U.hor.value.set(l.horizon); U.sunCol.value.set(l.sunColour); U.sunDir.value.copy(l.sun); U.glow.value = l.glow; U.stars.value = l.stars; U.moon.value = l.moon; U.moonDir.value.copy(l.moonDir);
     moonG.visible = l.moon > 0.02; moonG.position.copy(l.moonDir).multiplyScalar(700); moonG.lookAt(0, 0, 0); halo.material.uniforms.k.value = l.moon; disc.material.opacity = l.moon;
-    const top = C(l.sunColour).lerp(C('#ffffff'), 0.55), belly = C(l.mid).lerp(C(l.horizon), 0.5); cMat.color.copy(top); cMat.emissive.copy(belly).multiplyScalar(0.9); cMat.emissiveIntensity = 0.35 * (1 - l.night) + 0.04;
+    const top = C(l.sunColour).lerp(C('#ffffff'), 0.55), belly = C('#ffffff').lerp(C(l.mid).lerp(C(l.horizon), 0.5), 0.2); cMat.color.copy(top); cMat.emissive.copy(belly); cMat.emissiveIntensity = 0.85 * (1 - l.night) + 0.04;
     clouds.visible = l.night < 0.95; rain.visible = Math.abs(l.time - 16.5) < 0.6; }
   setLook(look);
   return { dome, clouds, rain, moon: moonG, setLook, tick(t, camPos) { U.time.value = t; if (camPos) { dome.position.copy(camPos); } clouds.children.forEach((g, i) => { g.position.x += 0.004 * g.userData.drift; if (g.position.x > 800) g.position.x = -800; }); } };

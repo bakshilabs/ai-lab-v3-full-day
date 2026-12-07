@@ -13,7 +13,7 @@ const P = (c1, r1, c2, r2, h, extra = {}) => { const q = rect(c1, r1, c2, r2); r
 // Every landmark of section 4, with its squares, its rectangle in world units, its middle and its height.
 export const PLACES = {
   gridHall: P(15, 9, 16, 10, 30, { balcony: 12, watchFloor: 25.4, roof: 30.4 }),
-  canal: P(4, 11, 23, 11, 0, { water: -0.7 }),
+  canal: P(4, 11, 23, 11, 0, { water: -0.32 }),   // the water stands high, just under the quays, so that a child's eye on the square sees it
   copperBridge: P(14, 11, 14, 11, 1.2),
   canalSquare: P(15, 12, 17, 13, 0),
   jarHall: P(18, 9, 20, 10, 14),
@@ -50,26 +50,29 @@ export const DISTRICTS = ['homes', 'school', 'bakery', 'shops', 'square', 'wheel
 export const D = Object.fromEntries(DISTRICTS.map((n, i) => [n, i]));
 
 // The light lines (section 4, "The beads of light"): raised lines 5 units up on slim copper posts. Each runs from the first point to the last.
-// The four lines in end at the Grid Hall's junction on the north bank; the lines out start there. Points are [x, z]; y is always 5.
-const HUB = [17.4, -3.6];   // the Grid Hall's junction, on the north bank between the Grid Hall and the Jar Hall
+// The four lines in end at the Grid Hall's junction on the north quay; the lines out start there.
+// Each point is [x, z] at 5 units up, or [x, z, y]. A fourth item 'w' means the stretch from that point to the next hangs from the walls, with no posts.
+// Lines that share a stretch share one glass tube there, so that the corridors stay tidy; their beads run together in it.
+const HUB = [18, -2.2];
 export const LINE_Y = 5;
 export const LINES = {
   // lines in
-  ridge: [[-52, -6], [-40, -6], [-26, -5], [-12, -5.2], [2, -4.6], [HUB[0], HUB[1]]],
-  terraces: [[-38, 22], [-34, 12.4], [-24, 12.4], [-6.5, 12.4], [-6.5, -4.4], [2, -4.4], [HUB[0], HUB[1]]],
-  jars: [[30, -2], [24, -2.4], [HUB[0], HUB[1]]],
-  engine: [[57, 27], [57, 19.5], [46, 19.5], [40, 0], [40, -2], [30, -1.4], [24, -1.4], [HUB[0], HUB[1]]],
+  ridge: [[-63, -8, 17], [-56, -7, 13], [-50, -6, 9], [-46, -2.2], [-30, -2.2], [-12, -2.2], [2, -2.2], HUB],
+  terraces: [[-41, 23, 11], [-44, 14], [-44, 2.4], [-26, 2.4], [-4, 2.4], [-4, -2.2], [2, -2.2], HUB],
+  jars: [[23.2, -6.2], [20.6, -4], HUB],
+  // (the lines to the east of the square run down the lane at x 29, between the Big Wheel and the glasshouses, so that none crosses the square in front of the opening's camera)
+  engine: [[52.5, 25.5, 9.2], [46, 17.2], [29, 17.2], [29, 2.4], [18.6, 2.4], HUB],
   // lines out, from the junction to each district
-  homes: [[HUB[0], HUB[1]], [2, -4.4], [-6.5, -4.4], [-6.5, 12.4], [-20, 12.4], [-30, 18.2], [-30, 30]],
-  school: [[HUB[0], HUB[1]], [2, -4.4], [-6.5, -4.4], [-6.5, 12.4], [-27, 12.4], [-27, 9]],
-  shops: [[HUB[0], HUB[1]], [2.4, -1], [2.4, 18], [3.4, 26], [3.4, 44]],
-  square: [[HUB[0], HUB[1]], [18.6, 4], [12, 8]],
-  wheel: [[HUB[0], HUB[1]], [18.6, 4], [21, 7]],
-  glasshouses: [[HUB[0], HUB[1]], [24, -2.4], [33, -1], [42, 3.6], [60, 3.6]],
-  trams: [[HUB[0], HUB[1]], [18.6, 4], [18.6, 16.5], [30, 19], [33, 23]],
-  water: [[HUB[0], HUB[1]], [18.6, 4], [18.6, 16.5], [44, 19], [48, 22]],
-  stadium: [[HUB[0], HUB[1]], [18.4, -16.6], [26, -18.2], [36, -20]],
-  hospital: [[HUB[0], HUB[1]], [2, -4.6], [-12, -5.2], [-14, -10]],
+  homes: [HUB, [2, -2.2], [-4, -2.2], [-4, 2.4], [-7, 6], [-7, 15.3, 8.2, 'w'], [-36, 15.3, 8.2], [-38, 22], [-38, 33]],
+  school: [HUB, [2, -2.2], [-4, -2.2], [-4, 2.4], [-26, 2.4], [-27, 7.4]],
+  shops: [HUB, [2, -2.2], [1.6, 2.4], [2.4, 8], [2.4, 22], [2.4, 46]],
+  square: [HUB, [18.6, 2.4], [20.4, 4.4]],
+  wheel: [HUB, [18.6, 2.4], [21.6, 6.4]],
+  glasshouses: [HUB, [18.6, 2.4], [29, 2.4], [32, 2.4], [35.5, 3.4]],
+  trams: [HUB, [18.6, 2.4], [29, 2.4], [29, 17.2], [31.5, 17.2], [31.5, 20.4]],
+  water: [HUB, [18.6, 2.4], [29, 2.4], [29, 17.2], [46, 17.2], [47.5, 20.6]],
+  stadium: [HUB, [18, -9], [18, -17.5], [28, -18.6], [31, -20.6]],
+  hospital: [HUB, [2, -2.2], [-12, -2.2], [-14, -6], [-16, -8.6]],
 };
 export const LINES_IN = ['ridge', 'terraces', 'jars', 'engine'];
 export const HUB_AT = HUB;
@@ -77,16 +80,24 @@ export const HUB_AT = HUB;
 // Where the cameras of the levels stand (the briefs), so that the demonstration page and the levels agree. Each is { eye, at, fov, hour }.
 // Where the brief gives no point to look at, the point here is the plainest one that shows what the brief lists (QUESTIONS.md).
 export const CAMERAS = {
-  opening: { eye: [12, 2.2, 16], at: [14, 8.5, -12], fov: 55, hour: 18.6 },
-  lanternStreet: { eye: [-21, 3, 31], at: [-21, 5, 15], fov: 45, hour: 6 },
+  opening: { eye: [12, 2.2, 16], at: [14, 5.6, -12], fov: 55, hour: 18.6 },
+  // Lantern Street: the brief's eye with a field of view of 38, so that the three fronts fill the picture (director, settled)
+  lanternStreet: { eye: [-21, 3, 31], at: [-21, 3.4, 15], fov: 38, hour: 6 },
   ridge: { eye: [-30, 5, 52], at: [-50, 9, 12], fov: 50, hour: 10 },
-  jarHall: { eye: [30, 1.6, -13.6], at: [30, 5.2, -3], fov: 55, hour: 15 },
-  balcony: { eye: [9.5, 13.5, -1.6], at: [2, 5, 30], fov: 55, hour: 18 },
-  watchWest: { eye: [9, 27.2, -9], at: [-30, 18, -6], fov: 60, hour: 23 },
-  watchEast: { eye: [9, 27.2, -9], at: [40, 16, -6], fov: 60, hour: 23 },
-  roofWest: { eye: [14.6, 32.2, -8], at: [-40, 22, -2], fov: 55, hour: 19 },
-  roofEast: { eye: [6, 32.4, -9.6], at: [80, 18, 12], fov: 70, hour: 19 },
-  map: { eye: [70, 46, 92], at: [4, 6, -2], fov: 42, hour: 19.6 },
+  // the Jar Hall looks a little less upwards, at jars 5.6 high (director, settled)
+  jarHall: { eye: [30, 1.6, -13.6], at: [30, 4.2, -3], fov: 55, hour: 15 },
+  // the balcony camera stands right at the rail, so that the rail runs along the bottom edge and the balance can stand on it in the lower
+  // middle, and it looks down over the square (QUESTIONS.md)
+  balcony: { eye: [9.5, 13.5, -0.8], at: [2, 3.5, 30], fov: 55, hour: 18 },
+  // the Watch Room cameras stand near the glass, 2 units in from each window, so that the hospital and the Jar Hall can be seen (director,
+  // settled); Amara stands at the left edge of the west view and the Forecaster at the right edge of the east view. They use a shifted
+  // lens (shift: true, see shiftLens in city.js), so that the window bars stand upright while the view looks down.
+  watchWest: { eye: [6.0, 27.2, -9.6], at: [-30, 11, -11], fov: 60, hour: 23, shift: true },
+  watchEast: { eye: [12.0, 27.2, -9.6], at: [44, 12.5, -4], fov: 60, hour: 23, shift: true },
+  // both roof views stand at the same point beside the beacon (not behind it), so that the turn between them is a turn on the spot
+  roofWest: { eye: [11, 32.45, -12.8], at: [-40, 24, -11], fov: 55, hour: 19 },
+  roofEast: { eye: [11, 32.45, -12.8], at: [80, 20, -2], fov: 70, hour: 19 },
+  map: { eye: [42, 30, 60], at: [2, 3, 0], fov: 42, hour: 19.6 },
 };
 
 // The towns beyond the plot (section 4 and section 14), as a bearing from the Grid Hall in degrees (0 is east, positive is to the south)

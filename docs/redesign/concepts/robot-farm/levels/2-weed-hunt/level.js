@@ -1,0 +1,460 @@
+// Level 2 of Robot Farm: Weed Hunt. Built from BRIEF.md in this folder, on the shared farm (../../farm/) and the level kit. Every word on the
+// screen is a placeholder taken from the brief; where the brief gives a pattern rather than every sentence, the sentences are made from that
+// pattern and listed in QUESTIONS.md. The child tags plants in the two nearest rows of Long Field with "Keep" and "Pull", Digby learns from those
+// tags (every answer comes from farm/brain.js), works the two far rows, and the field shows what happened. Everything is a click; nothing is dragged.
+//
+// The two cameras: the scanner view looks straight down on the patch, and is worked out from the size of the picture every frame so that the
+// rows always sit in the same place between the margins kept for Digby, the robot's eye and the labels; the row view stands low at the side of
+// the row, in front of Digby, and travels with it. The stage's own camera is not used (the scene gives its own camera function).
+import { $, btn, says, setTray, setPlace } from '../../../level-kit/shell.js';
+import * as stage from '../../../level-kit/stage.js';
+import { THREE, setScene, start, hitBox, QS, SPEED, cam, view, canvas, tw, ease } from '../../../level-kit/stage.js';
+import { beep, chime, jingle } from '../../../level-kit/sound.js';
+import { mat, box, cyl, ball, group, hash, canvasTex } from '../../farm/mats.js';
+import { farmScene, buildFarm } from '../../farm/farm.js';
+import { WEED_PATCH } from '../../farm/layout.js';
+import { DATA, weedPlant, digby as digbyDecides } from '../../farm/brain.js';
+import { robot } from '../../farm/robots.js';
+import { person, dog } from '../../farm/folk.js';
+import { plant } from '../../farm/produce.js';
+import { robotEye, matchCard } from '../../farm/eye.js';
+import { alive } from '../../farm/alive.js';
+import { sound, ambience } from '../../farm/farm-sound.js';
+import { get, put, first as writeFirst } from '../../farm/record.js';
+
+const PART = '2-weed-hunt', AT = QS.get('at'), NEXT = QS.get('next'), FRAMED = window.parent !== window;
+setPlace({ number: 4, town: 'Robot Farm', level: 'Weed Hunt', label: 'This is a trial level. Its words are placeholders.' });
+$('view').insertAdjacentHTML('beforeend', '<div id="hud"></div>');
+const hud = $('hud');
+
+// ---- the words of the brief ------------------------------------------------------------------------------------------------------------------
+const W = {
+  open: 'Digby must pull up the weeds and keep the crops. Digby learns from plants you tag. You have 12 tags. Click a plant in the two nearest rows, then choose Keep or Pull.',
+  canSend: 'You can send Digby now, or tag more plants first. Digby will work in the mud and in the shade too.',
+  send3: 'Send Digby down the third row', send4: 'Send Digby down the fourth row',
+  watch: "Watch Digby's eye. In the mud, everything looks brown to Digby.",
+  pumpkinPulled: (k) => `Do not worry. Mina can plant it again. ${k}`,
+  inspect: 'Click a plant with a red ring to see why.',
+  change: 'Change the tags', finish: 'Finish', playAgain: 'Play again',
+  putBack: 'Kit and Mina have put the plants back. This time Digby will go twice as fast.',
+  keep: 'Keep', pull: 'Pull', changeTag: 'Change the tag', takeAway: 'Take the tag away',
+  sure: 'Are you sure? It is your choice.',
+  mina: "That is my pumpkin for the autumn fair. There is only one. Please tell Digby to keep it!",
+  tagsLeft: (n) => `Tags left: ${n} of 12`,
+  // made from the brief's patterns (QUESTIONS.md)
+  miss: 'Click a plant on a yellow plate to tag it.',
+  full: 'You have used all 12 tags. Click a tagged plant to change its tag or take it away.',
+  stakes: (r) => [`Crops pulled by mistake: ${r.cropsPulled}`, `Weeds left behind: ${r.weedsLeft}`, `Digby asked Kit about: ${r.asked}`],
+  marks: ['Crops kept safe', 'Weeds cleared'],
+  endGood: 'Long Field is clear. Digby can work in mud and shade because your tags came from mud and shade.',
+  endClear: 'Long Field is clear.',
+  endSome: 'Digby has finished. Some plants still fooled it. You can come back and change the tags at any time.',
+  tryName: (i) => `Try ${i + 1}`,
+};
+const ART = { carrot: 'a carrot', lettuce: 'a lettuce', kale: 'kale', thistle: 'a thistle', dock: 'a dock', bindweed: 'bindweed', pumpkin: "Mina's pumpkin" };
+const NAME = { carrot: 'carrot', lettuce: 'lettuce', kale: 'kale', thistle: 'thistle', dock: 'dock', bindweed: 'bindweed', pumpkin: 'pumpkin seedling' };
+// Kit's words as the pointer comes over a plant (the brief's four examples, and the same pattern for the other plants)
+function kitSays(c) { const k = c.kind, mud = c.zone === 'mud', crop = c.thing.crop;
+  if (k === 'bindweed') return mud ? 'Under that mud is bindweed. It strangles the crops.' : 'That is bindweed. It strangles the crops.';
+  if (!crop) return mud ? `Under that mud is ${ART[k]}, a weed.` : `That is ${ART[k]}, a weed.`;
+  return mud ? `Under that mud is ${ART[k]}.` : `That is ${ART[k]}. Keep it!`; }
+// the sentence of the match card: why Digby saw this plant as it did
+function whyWords(c, d, book) {
+  const cl = d.closest, k = c.kind, tone = cl ? cl.tone : '', ck = cl ? NAME[cl.kind] : '', role = !cl ? '' : (cl.label === 'Keep') === !!cl.crop ? (cl.crop ? 'a crop' : 'a weed') : `which you tagged ${cl.label}`;
+  const closest = cl ? `the closest tagged plant was the ${tone} ${ck}, ${role}.` : 'Digby had no tagged plant like it.';
+  if (c.zone === 'mud') return `This is ${ART[k]} covered in mud. To Digby it looked brown, and ${closest}${book.some((t) => t.plant.zone === 'mud') ? '' : ' None of your tagged plants was muddy.'}`;
+  if (c.zone === 'shade') { const fl = c.thing.flower !== 'none' ? `, where Digby cannot see its ${c.thing.flower} flower.` : ', where it looks dark to Digby.';
+    return `This ${NAME[k]} is in deep shade${fl} ${cap(closest)}${book.some((t) => t.plant.zone === 'shade') ? '' : ' None of your tagged plants was in the shade.'}`; }
+  return `This is ${ART[k]} in the sun. ${cap(closest)}`; }
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const plural = (n, one, many) => `${n === 0 ? 'no' : n} ${n === 1 ? one : many}`;
+function countWords(r) { let s = `Digby got ${r.right} of 18 plants right. It pulled ${plural(r.cropsPulled, 'crop', 'crops')} by mistake and left ${plural(r.weedsLeft, 'weed', 'weeds')} behind.`;
+  if (r.asked) s += ` It asked Kit about ${plural(r.asked, 'plant', 'plants')}.`; if (r.pumpkin === 'pulled') s += " It also pulled Mina's pumpkin."; return s; }
+function pumpkinWhy(d) { const cl = d.closest; if (!cl) return 'Digby was not sure what it was.'; if (!cl.crop) return `Digby thought it was ${ART[cl.kind]}.`; return `It looked most like the ${NAME[cl.kind]} you tagged Pull.`; }
+
+// ---- the counts of the lessons -------------------------------------------------------------------------------------------------------------------
+const C = { moveOn: 0, decisions: 0, longestWait: 0, firstAction: null }, decisionLog = [];
+const T0 = performance.now(); const now = () => (performance.now() - T0) / 1000 * SPEED;
+const decided = (what) => { C.decisions++; decisionLog.push(what); };
+let liveOn = false, deadFrom = 0;
+function live(on) { if (on === liveOn) return; liveOn = on; if (!on) { deadFrom = now(); return; }
+  if (C.firstAction === null) C.firstAction = +now().toFixed(1); else C.longestWait = Math.max(C.longestWait, +(now() - deadFrom).toFixed(1)); }
+
+// ---- the farm at 10:00 after a shower ------------------------------------------------------------------------------------------------------------
+const P = WEED_PATCH, ROWZ = { 1: P.rows[3], 2: P.rows[2], 3: P.rows[1], 4: P.rows[0] }, COLX = (c) => P.x0 + (c + 0.5) * P.dx, PUMPX = -23.9;
+const ZTOP = P.rows[0] - P.dz / 2, XW = P.x0;   // the north edge of the fourth row and the west edge of the patch
+const s = farmScene(10, { half: 16, centre: [-30, 0, 19.6] }); s.still = true;
+const farm = buildFarm(s, { season: 'summer', time: 10, near: [-30, 19.5] });
+const Y = farm.ground; farm.setClock(10, 0);
+const LIFT = 0.2, GY = (x, z) => Y(x, z) + LIFT;   // the top of the patch's own ground
+const sunDir = s.sun.position.clone().sub(s.sun.target.position).normalize();
+
+// the patch's own ground, laid just over the farm's soil: furrowed earth drying in the sun, wet shining mud in the dip, and the same earth in
+// the oak's shade (the shade itself comes from the canopy below, so that it darkens the plants as well as the ground)
+{ const sun = mat('#5b3f28', { tex: 'soil', rough: 0.88, bump: 2.4, env: 0.9 }), mud = mat('#3b2716', { tex: 'earth', rough: 0.22, bump: 1.4, env: 1.9 }), wet = mat('#4a3220', { tex: 'soil', rough: 0.5, bump: 2, env: 1.4 });
+  // one slab per zone, tilted to follow the fall of the ground, standing 0.2 above it so that it clears the farm's flat soil strips everywhere
+  const third = (x0, x1, m) => { const z0 = ZTOP - 1.4, z1 = 24.2, x = (x0 + x1) / 2, zc = (z0 + z1) / 2, g = group(s.g, x, GY(x, zc), zc); g.rotation.x = Math.atan2(GY(x, z0) - GY(x, z1), z1 - z0); box(g, 0, -0.1, 0, x1 - x0, 0.1, z1 - z0, m, { tile: 0.9, cast: false }); };
+  third(XW - 2.6, XW + 3.6, wet); third(XW + 3.6, XW + 7.2, mud); third(XW + 7.2, -21.6, sun);
+  // shining puddles between the muddy plants
+  for (const [x, z, sx, sz] of [[-31.2, 19.45, 0.42, 0.16], [-29.6, 18.42, 0.36, 0.14], [-28.8, 20.48, 0.5, 0.17], [-30.4, 21.3, 0.34, 0.12]]) { const p = new THREE.Mesh(new THREE.CircleGeometry(1, 28), new THREE.MeshPhysicalMaterial({ color: '#7b97ad', roughness: 0.03, envMapIntensity: 2.4, clearcoat: 1 })); p.rotation.x = -Math.PI / 2; p.scale.set(sx, sz, 1); p.position.set(x, GY(x, z) + 0.006, z); p.userData.kind = 'puddle'; s.g.add(p); farm.puddles.push(p); } }
+
+// the oak's deep, dappled shade over the west third: an unseen canopy that only casts a shadow, so that the plants are darkened too
+{ const tex = canvasTex(256, 256, (x) => { x.fillStyle = '#000'; x.fillRect(0, 0, 256, 256); x.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 46; i++) { const cx = hash(i, 21) * 256, cy = hash(i, 22) * 256, r = 3 + hash(i, 23) * 7; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); } x.globalCompositeOperation = 'source-over'; }, { clamp: true });
+  const H = 5, w = 8.6, d = 7.2, cx = XW + 3.6 - w / 2 - 0.02, cz = 19.6, gy = GY(cx, cz);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide }));
+  m.rotation.x = -Math.PI / 2; m.position.set(cx + sunDir.x / sunDir.y * H, gy + H, cz + sunDir.z / sunDir.y * H); m.castShadow = true; m.receiveShadow = false;
+  m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5, side: THREE.DoubleSide }); s.g.add(m); }
+
+// ---- the plants: 36 in four rows, and Mina's pumpkin ------------------------------------------------------------------------------------------
+// Rows are numbered from the nearest: 1 and 2 are tagged by the child, 3 and 4 are worked by Digby. Within each zone (shade, mud, sun) the first
+// three plants of the brief's list stand in the nearer row of the pair and the other three in the farther row (farm/QUESTIONS.md, choice 5).
+const KIND = (row, c) => { const set = row <= 2 ? DATA.weeds.tagRows : DATA.weeds.testRows, zi = Math.floor(c / 3), j = c % 3; return set[zi][(row === 1 || row === 3) ? j : 3 + j]; };
+const SCALE = 2.15, YEL = new THREE.MeshStandardMaterial({ color: '#ffd257', emissive: '#ffd257', emissiveIntensity: 0.32, roughness: 0.55 });
+const plateGeo = (() => { const sh = new THREE.Shape(), w = 0.47, h = 0.43, r = 0.12; sh.moveTo(-w + r, -h); sh.lineTo(w - r, -h); sh.quadraticCurveTo(w, -h, w, -h + r); sh.lineTo(w, h - r); sh.quadraticCurveTo(w, h, w - r, h); sh.lineTo(-w + r, h); sh.quadraticCurveTo(-w, h, -w, h - r); sh.lineTo(-w, -h + r); sh.quadraticCurveTo(-w, -h, -w + r, -h);
+  const g = new THREE.ExtrudeGeometry(sh, { depth: 0.035, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.01, bevelSegments: 2 }); g.rotateX(-Math.PI / 2); return g; })();
+const cells = [], byKey = new Map();
+function makeCell(o) {
+  o.key = `${o.row}:${o.col}`; o.thing = weedPlant(o.kind, o.zone, `${o.kind}-${o.zone}-${o.key}`); o.taggable = o.row <= 2 || o.kind === 'pumpkin';
+  o.gy = GY(o.x, o.z); o.root = group(s.g, o.x, o.gy, o.z); o.plant = plant(o.root, o.kind, { at: [0, 0.02, 0], mud: o.zone === 'mud', scale: o.kind === 'pumpkin' ? 2.4 : SCALE, seed: o.row * 13 + o.col * 3 + 1 });
+  // a ball of earth and roots that shows when the plant is lifted out
+  o.roots = ball(o.root, 0, -0.02, 0, 0.09, mat('#5a3a22', { tex: 'earth', rough: 1, bump: 2 }), { sy: 0.7 }); o.roots.visible = false;
+  // the hole the plant leaves
+  o.hole = new THREE.Mesh(new THREE.CircleGeometry(0.17, 20), mat('#24170c', { rough: 1 })); o.hole.rotation.x = -Math.PI / 2; o.hole.position.set(o.x, o.gy + 0.04, o.z); o.hole.visible = false; s.g.add(o.hole);
+  if (o.taggable) { o.plate = new THREE.Mesh(plateGeo, YEL); o.plate.position.set(o.x, o.gy + 0.012, o.z); o.plate.receiveShadow = true; s.g.add(o.plate);
+    o.hit = hitBox(s, s.g, o.x, o.gy - 0.05, o.z, 1.12, 0.75, 0.97, () => mode === 'tag' && !busy, () => clickPlant(o)); }
+  o.home = { y: 0, rx: 0, rz: 0, x: o.x, z: o.z }; cells.push(o); byKey.set(o.key, o); return o; }
+for (const row of [1, 2, 3, 4]) for (let c = 0; c < 9; c++) makeCell({ row, col: c, kind: KIND(row, c), zone: P.zones[c], x: COLX(c), z: ROWZ[row] });
+const pump = makeCell({ row: 3, col: 9, kind: 'pumpkin', zone: 'sun', x: PUMPX, z: ROWZ[3] });
+const TAGGABLE = cells.filter((c) => c.taggable), TEST = cells.filter((c) => (c.row === 3 || c.row === 4) && c.kind !== 'pumpkin');
+// Mina's hand-painted sign on a stick beside her pumpkin
+{ const t = canvasTex(256, 96, (x) => { x.fillStyle = '#efe3c8'; x.fillRect(0, 0, 256, 96); x.strokeStyle = '#8a5d35'; x.lineWidth = 8; x.strokeRect(4, 4, 248, 88); x.fillStyle = '#b3243a'; x.font = '800 34px Bricolage Grotesque, Georgia, serif'; x.textAlign = 'center'; x.fillText("Mina's", 128, 42); x.fillStyle = '#2b5a8a'; x.fillText('pumpkin', 128, 78); });
+  const g = group(s.g, PUMPX + 0.55, GY(PUMPX + 0.55, ROWZ[3] - 0.3), ROWZ[3] - 0.3); box(g, 0, 0, 0, 0.04, 0.5, 0.04, mat('#8a6440', { rough: 0.9 })); const m = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.21), new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 })); m.position.set(0, 0.5, 0.03); m.rotation.x = -0.9; g.add(m); g.userData.kind = 'sign'; pump.sign = g; }
+// the small sticks round the pumpkin, at the end, if it was kept
+const sticks = group(s.g, PUMPX, pump.gy, ROWZ[3]); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; box(sticks, Math.cos(a) * 0.38, 0, Math.sin(a) * 0.38, 0.03, 0.26, 0.03, mat('#9a7048', { rough: 0.9 })); } sticks.visible = false;
+
+// ---- tags, rings and flags -------------------------------------------------------------------------------------------------------------------------
+const GREEN = mat('#2f9a55', { rough: 0.45 }), PURPLE = mat('#7b3fb5', { rough: 0.45 }), WHITE = mat('#f4f1ea', { rough: 0.5 }), STICK = mat('#c9a77a', { rough: 0.8 });
+function makeTag(c, label) { const g = group(s.g, c.x + 0.43, c.gy, c.z + 0.31); cyl(g, 0, 0, 0, 0.018, 0.34, STICK); const face = group(g, 0, 0.36, 0); face.rotation.x = -1.0;
+  if (label === 'Keep') { cyl(face, 0, -0.012, 0, 0.15, 0.024, WHITE, { seg: 24 }); cyl(face, 0, -0.008, 0, 0.125, 0.028, GREEN, { seg: 24 }); }
+  else { box(face, 0, -0.012, 0, 0.28, 0.024, 0.28, WHITE); box(face, 0, -0.008, 0, 0.23, 0.028, 0.23, PURPLE); }
+  g.userData.kind = 'sign'; return g; }
+const RED = new THREE.MeshBasicMaterial({ color: '#d8343a' }), RING = new THREE.TorusGeometry(0.52, 0.028, 8, 48);
+function makeRing(c) { const g = group(s.g, c.x, c.gy + 0.06, c.z - 0.18); const r = new THREE.Mesh(RING, RED); r.rotation.x = -Math.PI / 2; g.add(r);
+  // the small cross, a different shape from a tick, at the ring's top right
+  const x = group(g, 0.42, 0.02, -0.4); for (const a of [-1, 1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.02, 0.05), RED); b.rotation.y = a * Math.PI / 4; x.add(b); } return g; }
+const FLAGM = mat('#a8d8ff', { rough: 0.5 });
+function makeFlag(c) { const g = group(s.g, c.x - 0.36, c.gy, c.z + 0.3); cyl(g, 0, 0, 0, 0.014, 0.5, WHITE); const f = new THREE.Mesh(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0.5, 0), new THREE.Vector3(0.24, 0.42, 0), new THREE.Vector3(0, 0.34, 0)]), new THREE.MeshStandardMaterial({ color: '#a8d8ff', side: THREE.DoubleSide, roughness: 0.6, emissive: '#5f8fbf', emissiveIntensity: 0.2 })); f.geometry.computeVertexNormals(); g.add(f); g.rotation.y = -0.6; return g; }
+// the white ring round the plant that is being tagged
+const pickRing = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.035, 8, 48), new THREE.MeshBasicMaterial({ color: '#ffffff' })); pickRing.rotation.x = -Math.PI / 2; pickRing.visible = false; s.g.add(pickRing);
+
+// ---- Digby, Kit, Mina, Biscuit and the wheelbarrow ------------------------------------------------------------------------------------------------
+const dig = robot(s.g, 'digby', { lamp: 'sure', mood: 'happy' }); dig.rotation.y = Math.PI / 2;
+const kit = person(s.g, 'kit', { pose: 'stand', mood: 'grin' }), mina = person(s.g, 'mina', { pose: 'stand', mood: 'smile' });
+const bis = dog(s.g, { at: [-33.6, GY(-33.6, 23.4), 23.4] });
+const barrow = group(s.g, -24.2, GY(-24.2, 23.5), 23.5, 0.3); { const B = mat('#3f7d9a', { rough: 0.45, metal: 0.3 }); box(barrow, 0, 0.32, 0, 0.66, 0.3, 0.92, B); box(barrow, 0, 0.36, 0, 0.58, 0.28, 0.84, mat('#2a3c48', { rough: 0.6 })); cyl(barrow, 0, 0.12, 0.52, 0.14, 0.07, mat('#222', { rough: 0.8 }), { rz: Math.PI / 2 }); for (const sx of [-1, 1]) box(barrow, sx * 0.22, 0.38, -0.7, 0.04, 0.04, 0.6, mat('#8a6440', { rough: 0.8 })); } barrow.userData.kind = 'crate';
+// the little cart of pulled weeds that Digby pulls out of the field at the end
+const cart = group(s.g, 0, 0, 0); { const B = mat('#b08452', { tex: 'planks', rough: 0.85 }); box(cart, 0, 0.14, 0, 0.62, 0.26, 0.5, B); for (const sz of [-1, 1]) cyl(cart, sz * 0.33, 0.1, 0, 0.1, 0.05, mat('#2a2b30', { rough: 0.8 }), { rz: Math.PI / 2 }); box(cart, 0.45, 0.2, 0, 0.3, 0.03, 0.03, mat('#888', { metal: 0.6 })); for (let i = 0; i < 5; i++) plant(cart, ['thistle', 'dock', 'bindweed', 'thistle', 'bindweed'][i], { at: [-0.18 + (i % 3) * 0.17, 0.3, -0.12 + Math.floor(i / 3) * 0.22], scale: 1.1, seed: 90 + i }); } cart.visible = false; cart.userData.kind = 'crate';
+
+// ---- the robot's eye and the match card ---------------------------------------------------------------------------------------------------------------
+const eye = robotEye(view, { robot: 'digby', corner: 'bottom-right' });
+const card = matchCard(view, { robot: 'digby' });
+function eyeCorner(where) { Object.assign(eye.el.style, where === 'top' ? { top: '64px', bottom: 'auto', right: '16px' } : { top: 'auto', bottom: '16px', right: '16px' }); }
+const condOf = (c) => ({ mud: c.zone === 'mud', shade: c.zone === 'shade' });
+
+// ---- the cameras -------------------------------------------------------------------------------------------------------------------------------------
+// The scanner view: straight down, worked out from the picture's size so that the four rows of nine plants sit between a margin on the left (for
+// Digby and the first button), a column on the right (for Mina's pumpkin above and the robot's eye below), a strip at the top (for the pills) and a
+// strip at the bottom (for the tops of Kit's and Mina's heads, their bubbles, the Keep and Pull buttons and the stakes).
+const H_UP = 16; let LAY = null;
+function layout() { const w = view.clientWidth || 1280, h = view.clientHeight || 524, L = Math.round(Math.max(120, Math.min(170, w * 0.133))), R = 214, Tp = 64, Bm = 100;
+  const sc = Math.min((w - L - R) / 10.8, (h - Tp - Bm) / (4 * P.dz)); const cx = XW + (w / 2 - L) / sc, cz = ZTOP + (h / 2 - Tp) / sc, gy = GY(cx, cz) + 0.12;
+  LAY = { w, h, L, R, Tp, sc, cx, cz, gy, px: (x) => L + (x - XW) * sc, py: (z) => Tp + (z - ZTOP) * sc }; return LAY; }
+function scanPose() { const l = layout(); return { eye: [l.cx, l.gy + H_UP, l.cz + 0.02], at: [l.cx, l.gy, l.cz], fov: 2 * Math.atan(l.h / (2 * l.sc * H_UP)) * 180 / Math.PI }; }
+// the row view: low at the side of the row, a little ahead of Digby, looking back at it, with east on the right
+function rowPose() { const dx = dig.position.x, rz = dig.position.z, gy = GY(dx, rz); return { eye: [dx + 1.3, gy + 0.86, rz + 2.25], at: [dx - 0.3, gy + 0.62, rz - 0.3], fov: 50 }; }
+// the end: the east end of the field, Digby rolling out with its cart, Mina by her pumpkin
+function endPose() { const gy = GY(-23.4, 19.6); return { eye: [-21.0, gy + 0.95, 21.25], at: [-23.9, gy + 0.5, 18.75], fov: 46 }; }
+let camFn = scanPose, camFrom = null, camK = 1;
+const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+function camTo(fn, sec) { const cur = camNow(); camFrom = cur; camFn = fn; camK = 0; return tw(sec, (k) => { camK = ease(k); }); }
+function camNow() { const b = camFn(); if (!camFrom || camK >= 1) return b; return { eye: mix(camFrom.eye, b.eye, camK), at: mix(camFrom.at, b.at, camK), fov: camFrom.fov + (b.fov - camFrom.fov) * camK }; }
+s.camera = (c) => { const v = camNow(); if (farm.oak) farm.oak.visible = v.eye[1] - v.at[1] < 4.5; c.fov = v.fov; c.near = 0.05; c.far = 900; c.position.set(...v.eye); c.lookAt(...v.at); };
+
+// ---- where the people stand ---------------------------------------------------------------------------------------------------------------------------
+// In the scanner view only the tops of Kit's and Mina's heads show, at the bottom edge, with their long shadows reaching up across the rows.
+function headZ(l, headY) { const k = H_UP / (H_UP - headY); return l.cz + (l.h / 2 - 30) / (l.sc * k); }
+function kidsToEdge() { const l = LAY || layout(); kit.position.set(XW + (l.w * 0.2 - l.L) / l.sc, 0, headZ(l, 1.25)); mina.position.set(XW + (l.w * 0.66 - l.L) / l.sc, 0, headZ(l, 1.05));
+  for (const p of [kit, mina]) { p.position.y = GY(p.position.x, p.position.z); p.rotation.y = Math.PI; p.pose('stand'); p.look(null); } }
+const kidSpot = { kit: null, mina: null };
+
+// ---- the state of the level -----------------------------------------------------------------------------------------------------------------------------
+let mode = 'tag', busy = false, flow = 0, chosen = null, fast = false, runs = 0;
+const tags = new Map();   // key "row:col" -> 'Keep' | 'Pull'
+const tries = [];          // every test run: { tags, res }
+let shown = -1, firstRes = null;
+const tagList = (map = tags) => [...map].map(([k, label]) => ({ plant: byKey.get(k).thing, label, key: k }));
+// the result of a run, as one object: every sentence, stake, ring and mark is made from it
+function outcome(map) { const book = tagList(map), out = new Map();
+  for (const c of [...TEST, pump]) out.set(c.key, digbyDecides(c.thing, book));
+  const t = TEST.map((c) => ({ c, d: out.get(c.key) })), pd = out.get(pump.key);
+  const res = { right: t.filter((x) => x.d.right === true).length, cropsPulled: t.filter((x) => x.d.act === 'pull' && x.c.thing.crop).length, weedsLeft: t.filter((x) => x.d.act === 'keep' && !x.c.thing.crop).length, asked: t.filter((x) => x.d.act === 'ask').length, pumpkin: pd.act === 'pull' ? 'pulled' : 'kept' };
+  return { res, out, book }; }
+const markOf = (n) => (n === 0 ? 'g' : n <= 2 ? 'f' : 'p');
+
+// ---- the band ---------------------------------------------------------------------------------------------------------------------------------------------
+const counter = document.createElement('div'); counter.className = 'count';
+const sayNow = (ps) => { says(ps); };
+function tagTray() { counter.textContent = W.tagsLeft(12 - tags.size); setTray([counter]); }
+
+// ---- things over the picture: bubbles, buttons, stakes ---------------------------------------------------------------------------------------------
+const hudEl = (cls, html = '') => { const e = document.createElement('div'); e.className = cls; e.innerHTML = html; hud.append(e); return e; };
+let bubble = null, bubbleFor = null;
+function showBubble(who, text) { hideBubble(); const p = who === 'mina' ? mina : kit, l = LAY || layout(); const v = projectTo(p.headTop ? p.headTop() : p.position);
+  bubble = hudEl(`bub ${who}`); bubble.textContent = text; bubbleFor = text; const bw = Math.min(440, l.w * 0.4);
+  bubble.style.maxWidth = `${bw}px`; const left = who === 'mina' ? Math.max(8, v[0] - 30 - bw) : Math.min(l.w - bw - 230, v[0] + 34); bubble.style.left = `${left}px`; bubble.style.bottom = '12px'; }
+function hideBubble() { if (bubble) bubble.remove(); bubble = null; bubbleFor = null; }
+const v3 = new THREE.Vector3();
+function projectTo(p) { v3.copy(p).project(cam); return [(v3.x + 1) / 2 * view.clientWidth, (1 - v3.y) / 2 * view.clientHeight]; }
+
+const tagSvg = (k) => (k === 'Keep' ? '<svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="#2f9a55" stroke="#1f2a44" stroke-width="2.5"/></svg>' : '<svg viewBox="0 0 26 26"><rect x="3" y="3" width="20" height="20" rx="2" fill="#7b3fb5" stroke="#1f2a44" stroke-width="2.5"/></svg>');
+let chooser = null, sendBtn = null, send4Btn = null;
+function closeChooser() { if (chooser) chooser.remove(); chooser = null; chosen = null; pickRing.visible = false; }
+function openChooser(c) { closeChooser(); hideBubble(); chosen = c; pickRing.position.set(c.x, c.gy + 0.07, c.z); pickRing.visible = true;
+  const has = tags.get(c.key); chooser = hudEl('choose');
+  const mk = (label, html, fn, role) => { const b = btn('', 'sun', fn); b.innerHTML = html; b.dataset.role = role; chooser.append(b); return b; };
+  if (!has) { mk('Keep', `${tagSvg('Keep')}<span>${W.keep}</span>`, () => setTag(c, 'Keep'), 'keep'); mk('Pull', `${tagSvg('Pull')}<span>${W.pull}</span>`, () => setTag(c, 'Pull'), 'pull'); }
+  else { mk('change', `${tagSvg(has === 'Keep' ? 'Pull' : 'Keep')}<span>${W.changeTag}</span>`, () => setTag(c, has === 'Keep' ? 'Pull' : 'Keep'), 'changeTag'); mk('away', `<span>${W.takeAway}</span>`, () => setTag(c, null), 'takeAway'); }
+  placeChooser(); }
+// the buttons sit in the strip under the rows, below the chosen plant's column, so that they never cover a plant, a tag or the pumpkin
+function placeChooser() { if (!chooser || !chosen) return; const l = LAY || layout(), cw = chooser.offsetWidth || 250, ch = chooser.offsetHeight || 56;
+  const x = l.px(chosen.x), top = l.py(ROWZ[1] + P.dz / 2) + 6, maxRight = chosen.kind === 'pumpkin' ? l.w - 8 : l.w - l.R - 8;
+  let left = Math.round(x - cw / 2); left = Math.max(8, Math.min(maxRight - cw, left));
+  // Mina's pumpkin sits in the column above the robot's eye: its buttons go just under the pumpkin instead
+  if (chosen.kind === 'pumpkin') { chooser.style.flexDirection = 'column'; chooser.style.left = `${Math.min(l.w - 8 - Math.max(cw, 130), Math.round(x - 65))}px`; chooser.style.top = `${Math.round(l.py(ROWZ[3] + P.dz / 2) + 4)}px`; return; }
+  chooser.style.left = `${left}px`; chooser.style.top = `${Math.round(Math.min(top, l.h - ch - 6))}px`; }
+
+// ---- tagging ------------------------------------------------------------------------------------------------------------------------------------------------
+function clickPlant(c) { if (mode !== 'tag' || busy) return; card.hide();
+  if (!tags.has(c.key) && tags.size >= 12) { sayNow([W.full]); beep(300, 0.12); return; }
+  if (chosen === c) { closeChooser(); return; }
+  beep(560 + 20 * tags.size, 0.07); sound('rustle', { gain: 0.5 }); wobble(c); openChooser(c); if (c.kind === 'pumpkin') minaLine(); }
+let tagN = 0;
+function setTag(c, label) { if (mode !== 'tag' || busy || chosen !== c) return; const before = tags.get(c.key) || null; closeChooser();
+  if (c.tagObj) { s.g.remove(c.tagObj); c.tagObj = null; }
+  if (label) { tags.set(c.key, label); c.tagObj = makeTag(c, label); const t = c.tagObj; tw(0.35, (k) => { t.position.y = c.gy + (1 - k) * 0.6; t.scale.setScalar(0.4 + 0.6 * ease(k)); }); tagN++; beep(520 + tagN * 40, 0.08); sound('knock', { gain: 0.6 }); }
+  else { tags.delete(c.key); beep(360, 0.08); }
+  decided(`${c.key} ${before || '-'} -> ${label || '-'}`);
+  // Digby rolls to the row in its margin, looks along it, and the robot's eye shows the plant as Digby sees it
+  digLook(c); if (label) { eye.unsure(false); eye.show(c.thing, condOf(c)); }
+  if (label && (label === 'Keep') !== !!c.thing.crop) showBubble('kit', W.sure); else hideBubble();
+  tagTray(); if (tags.size >= 3) { if (!sendBtn) setTimeout(() => { if (mode === 'tag' && !sendBtn && tags.size >= 3) showSend(); }, 600); sayNow([W.canSend]); } else { if (sendBtn) { sendBtn.remove(); sendBtn = null; } }
+  setTimeout(() => { if (bubbleFor === W.sure) hideBubble(); }, 2600); }
+function wobble(c) { c.plant.userData.wob = 1.2; }
+let digTarget = null;
+function digLook(c) { const z = c.row === 1 || c.row === 2 ? ROWZ[c.row] : ROWZ[3]; digTarget = { z, look: [c.x, c.gy + 0.2, c.z] }; dig.parts.scanner(true); sound('digby', { gain: 0.6 }); setTimeout(() => dig.parts.scanner(false), 900); }
+let minaSaid = false;
+function minaLine() { hideBubble(); showBubble('mina', W.mina); minaSaid = true; mina.face('open'); setTimeout(() => mina.face('smile'), 1600); }
+function showSend() { const l = LAY || layout(); sendBtn = btn(W.send3, 'sun sendBtn', () => sendDigby(3)); sendBtn.dataset.role = 'send3'; hud.append(sendBtn); placeSend(); }
+function placeSend() { if (!sendBtn) return; const l = LAY || layout(); sendBtn.style.width = `${Math.max(110, l.L - 16)}px`; sendBtn.style.left = '8px'; sendBtn.style.top = `${Math.round(l.py(ROWZ[4]) - sendBtn.offsetHeight / 2 + 4)}px`; }
+
+// ---- the test ------------------------------------------------------------------------------------------------------------------------------------------------
+let cur = null;   // the run under way: { tags, o (outcome), fast }
+async function sendDigby(row) {
+  if (row === 3) { if (mode !== 'tag' || busy || tags.size < 1) return; closeChooser(); hideBubble(); card.hide(); if (sendBtn) { sendBtn.remove(); sendBtn = null; }
+    const me = ++flow; mode = 'run'; busy = true; live(false); farmStep('row3'); fast = runs > 0; cur = { tags: new Map(tags), o: outcome(tags), fast }; resetField();
+    sayNow([W.watch, ...(fast ? ['This time Digby goes twice as fast.'] : [])]); setTray([]); eyeCorner('top'); eye.clear();
+    // the camera drops to the row view in two seconds while Digby moves to the start of the third row and Kit and Mina come to walk beside it
+    for (const c of TAGGABLE) c.plate.visible = false;
+    dig.position.set(XW - 0.9, GY(XW - 0.9, ROWZ[3]), ROWZ[3]); digTarget = null;
+    const kFrom = kit.position.clone(), mFrom = mina.position.clone(); walkers = true;
+    const drop = camTo(rowPose, 2);
+    tw(2, (k) => { const kk = ease(k); kit.position.lerpVectors(kFrom, kidAt('kit'), kk); mina.position.lerpVectors(mFrom, kidAt('mina'), kk); });
+    await new Promise((r) => setTimeout(r, 800 / SPEED)); if (me !== flow) return;
+    await workRow(3, me); if (me !== flow) return;
+    // after the third row: Digby goes round to the start of the fourth row, and the second button waits at the bottom right
+    await digbyTo(XW - 0.9, ROWZ[4], 0.7 * K()); if (me !== flow) return;
+    send4Btn = btn(W.send4, 'sun sendBtn send4', () => sendDigby(4)); send4Btn.dataset.role = 'send4'; hud.append(send4Btn); mode = 'mid'; busy = false; live(true); farmStep('row4'); return; }
+  if (row === 4) { if (mode !== 'mid' || busy) return; const me = ++flow; busy = true; mode = 'run'; live(false); if (send4Btn) { send4Btn.remove(); send4Btn = null; }
+    await workRow(4, me); if (me !== flow) return; await showResult(me, true); }
+}
+const K = () => (cur && cur.fast ? 0.5 : 1);
+let walkers = false;
+function kidAt(who) { const dx = dig.position.x, rz = dig.position.z; return who === 'kit' ? new THREE.Vector3(dx + 0.95, GY(dx + 0.95, rz - 0.55), rz - 0.55) : new THREE.Vector3(dx - 1.05, GY(dx - 1.05, rz + 0.52), rz + 0.52); }
+async function digbyTo(x, z, sec) { const x0 = dig.position.x, z0 = dig.position.z; await tw(sec, (k) => { const e = ease(k); dig.position.set(x0 + (x - x0) * e, 0, z0 + (z - z0) * e); dig.position.y = GY(dig.position.x, dig.position.z); }); }
+const react = { kit: null, mina: null };
+function kidsReact(good) { const t = now() + 1.1 * K(); if (good) { react.kit = { pose: 'cheer', mood: 'open', until: t }; react.mina = { pose: 'cheer', mood: 'grin', until: t }; [523, 659, 784].forEach((f, i) => setTimeout(() => beep(f, 0.09), i * 110)); }
+  else { react.kit = { pose: 'cheer', mood: 'o', until: t }; react.mina = { pose: 'cover', mood: 'wince', until: t }; [440, 330].forEach((f, i) => setTimeout(() => beep(f, 0.14, 'sine'), i * 170)); } }
+async function workRow(row, me) {
+  const list = cells.filter((c) => c.row === row && c.kind !== 'pumpkin').sort((a, b) => a.col - b.col); if (row === 3) list.push(pump);
+  for (const c of list) { if (me !== flow) return;
+    const d = cur.o.out.get(c.key), x = c.x - 0.32; await digbyTo(x, ROWZ[row], (c.kind === 'pumpkin' ? 0.4 : 0.2) * K()); if (me !== flow) return;
+    dig.parts.scanner(true); eye.unsure(false); eye.show(c.thing, condOf(c), { now: true }); dig.lamp(d.sure ? 'sure' : 'unsure'); dig.face(d.sure ? 'happy' : 'wonder');
+    await tw(0.16 * K(), () => {}); if (me !== flow) return;
+    if (d.act === 'pull') { if (c.kind === 'pumpkin') { await pullPumpkin(c, d, me); } else { sound('splash', { gain: 0.35 }); sound('pop'); if (c.thing.crop) { sound('bonk'); kidsReact(false); dig.face('oops'); } else kidsReact(true); await pullOut(c, 0.26 * K()); } }
+    else if (d.act === 'ask') { eye.unsure(true); sound('hm'); c.flag = makeFlag(c); const f = c.flag; await tw(0.22 * K(), (k) => f.scale.setScalar(Math.max(0.01, ease(k)))); }
+    else { sound('digby', { gain: 0.35 }); await tw(0.08 * K(), () => {}); }
+    dig.parts.scanner(false); }
+  dig.lamp('sure'); dig.face('happy'); }
+// lifts a plant out, roots and all, and lays it on its side beside its hole
+function pullOut(c, sec) { c.pulled = true; c.hole.visible = true; c.roots.visible = true; const r = c.root, gy = c.gy;
+  return tw(sec, (k) => { const up = Math.sin(Math.min(1, k * 1.6) * Math.PI / 2), lay = Math.max(0, (k - 0.45) / 0.55); r.position.set(c.x, gy + up * 0.42 * (1 - lay) + 0.05 * lay, c.z - 0.42 * ease(lay)); r.rotation.x = -1.45 * ease(lay); }); }
+async function pullPumpkin(c, d, me) {
+  sayNow([W.watch]); await pullOut(c, 0.45 * K()); sound('pop', { gain: 0.6 }); if (me !== flow) return;
+  // Mina runs in with a gasp and holds her pumpkin in both hands
+  react.mina = { pose: 'walk', mood: 'o', until: now() + 3 }; mina.face('o'); sound('hm', { gain: 0.6 });
+  const from = mina.position.clone(), to = new THREE.Vector3(c.x - 0.25, GY(c.x - 0.25, c.z + 0.55), c.z + 0.55); walkers = false;
+  await tw(0.5 * K(), (k) => { mina.position.lerpVectors(from, to, ease(k)); mina.pose('walk', Math.sin(k * 14)); mina.rotation.y = Math.atan2(c.x - mina.position.x, c.z - mina.position.z); }); if (me !== flow) return;
+  mina.pose('hold'); minaHolds = c; react.mina = { pose: 'hold', mood: 'o', until: now() + 99 };
+  sayNow([W.pumpkinPulled(pumpkinWhy(d))]); await tw(1.0 * K(), () => {}); if (me !== flow) return;
+  minaHolds = null; c.root.position.set(c.x, c.gy + 0.05, c.z - 0.42); c.root.rotation.set(-1.45, 0, 0); react.mina = null; mina.face('smile'); walkers = true; sayNow([W.watch]); }
+let minaHolds = null;
+
+// ---- the result ----------------------------------------------------------------------------------------------------------------------------------------
+let stakesEl = null, marksEl = null, triesEl = null;
+function clearMarks() { for (const c of cells) { if (c.ring) { s.g.remove(c.ring); c.ring = null; } if (c.flag) { s.g.remove(c.flag); c.flag = null; } if (c.why) { c.why.mesh.parent.remove(c.why.mesh); s.picks.splice(s.picks.indexOf(c.why), 1); c.why = null; } if (c.whyPlate) { s.g.remove(c.whyPlate); c.whyPlate = null; } }
+  if (stakesEl) stakesEl.remove(); if (marksEl) marksEl.remove(); stakesEl = marksEl = null; }
+function resetField() { clearMarks(); for (const c of cells) { c.pulled = false; c.hole.visible = false; c.roots.visible = false; c.root.position.set(c.x, c.gy, c.z); c.root.rotation.set(0, 0, 0); } minaHolds = null; }
+// shows a run's outcome on the field at once (for an earlier try, ?at=, and after the rise)
+function lay(o) { for (const c of [...TEST, pump]) { const d = o.out.get(c.key); if (!d) continue; if (d.act === 'pull') { c.pulled = true; c.hole.visible = true; c.roots.visible = true; c.root.position.set(c.x, c.gy + 0.05, c.z - 0.42); c.root.rotation.set(-1.45, 0, 0); } else { c.pulled = false; c.hole.visible = false; c.roots.visible = false; c.root.position.set(c.x, c.gy, c.z); c.root.rotation.set(0, 0, 0); } if (d.act === 'ask' && !c.flag) c.flag = makeFlag(c); } }
+function showTags(map) { for (const c of TAGGABLE) { if (c.tagObj) { s.g.remove(c.tagObj); c.tagObj = null; } const l = map.get(c.key); if (l) c.tagObj = makeTag(c, l); } }
+async function showResult(me, fresh) {
+  mode = 'result'; busy = true; farmStep('result'); eye.clear(); eye.el.style.display = 'none';
+  // the camera rises to the scanner view; Kit and Mina go back to the edge of the field
+  const kFrom = kit.position.clone(), mFrom = mina.position.clone(); walkers = false; react.kit = react.mina = null; kit.pose('stand'); mina.pose('stand');
+  const l = layout(); const kTo = new THREE.Vector3(XW + (l.w * 0.2 - l.L) / l.sc, 0, headZ(l, 1.25)), mTo = new THREE.Vector3(XW + (l.w * 0.66 - l.L) / l.sc, 0, headZ(l, 1.05));
+  dig.position.set(XW - 0.9, GY(XW - 0.9, ROWZ[3]), ROWZ[3]);
+  if (fresh) { tw(2, (k) => { kit.position.lerpVectors(kFrom, kTo, ease(k)); mina.position.lerpVectors(mFrom, mTo, ease(k)); kit.position.y = GY(kit.position.x, kit.position.z); mina.position.y = GY(mina.position.x, mina.position.z); }); await camTo(scanPose, 2); if (me !== flow) return; }
+  else { camFn = scanPose; camK = 1; kidsToEdge(); }
+  kidsToEdge();
+  const { res, out, book } = cur.o;
+  if (fresh) { runs++; tries.push({ tags: new Map(cur.tags), o: cur.o }); shown = tries.length - 1; if (!firstRes) { firstRes = { right: res.right, cropsPulled: res.cropsPulled, weedsLeft: res.weedsLeft, asked: res.asked }; writeFirst('weeds', firstRes); } save(); }
+  // the evidence: rings round what Digby got wrong (each can be clicked), the flags where it asked
+  lay(cur.o);
+  for (const c of [...TEST, pump]) { const d = out.get(c.key); const wrong = d.act === 'pull' ? !!c.thing.crop : d.act === 'keep' ? !c.thing.crop : false;
+    if (wrong) { c.ring = makeRing(c); c.whyPlate = new THREE.Mesh(plateGeo, YEL); c.whyPlate.scale.set(1.05, 1, 1.12); c.whyPlate.position.set(c.x, c.gy + 0.012, c.z - 0.18); s.g.add(c.whyPlate);
+      c.why = hitBox(s, s.g, c.x, c.gy - 0.05, c.z - 0.18, 1.12, 0.7, 1.0, () => mode === 'result' && !busy, () => inspect(c)); } }
+  live(true); busy = false;
+  // then the counts on three stakes, then Florence's sentence from the same counts, and the two marks last
+  const st = W.stakes(res); stakesEl = hudEl('stakesRow'); stakesEl.style.cssText = 'display:flex;gap:14px;align-items:flex-end;';
+  st.forEach((t, i) => { const e = document.createElement('div'); e.className = 'stake'; e.dataset.n = [res.cropsPulled, res.weedsLeft, res.asked][i]; e.style.animationDelay = `${i * 0.25 / SPEED}s`; e.innerHTML = `<b>${t}</b><i></i>`; stakesEl.append(e); toys.label(e); });
+  placeStakes(); sound('knock', { gain: 0.5 });
+  await tw(0.9 * K(), () => {}); if (me !== flow) return;
+  sayNow([countWords(res)]);
+  await tw(0.9 * K(), () => {}); if (me !== flow) return;
+  marksEl = hudEl('marks'); [[W.marks[0], markOf(res.cropsPulled)], [W.marks[1], markOf(res.weedsLeft)]].forEach(([t, m], i) => { const e = document.createElement('div'); e.className = 'markrow'; e.style.animationDelay = `${i * 0.2 / SPEED}s`; e.innerHTML = `<span>${t}</span><i class="mark ${m}">${{ g: '✓', f: '–', p: '✕' }[m]}</i>`; marksEl.append(e); toys.label(e); });
+  placeStakes(); if (res.cropsPulled === 0 && res.weedsLeft === 0) chime(); else beep(520, 0.1);
+  const wrongN = [...TEST, pump].filter((c) => c.ring).length; sayNow([countWords(res), ...(wrongN ? [W.inspect] : [])]);
+  resultTray(); }
+function placeStakes() { const l = LAY || layout(); if (stakesEl) { stakesEl.style.left = `${Math.round(l.w * 0.2 + 70)}px`; stakesEl.style.bottom = '6px'; }
+  if (marksEl) { marksEl.style.right = '12px'; marksEl.style.bottom = '8px'; }
+  // keep the stakes clear of the marks: if they would meet, the stakes move left
+  if (stakesEl && marksEl) { const a = stakesEl.getBoundingClientRect(), b = marksEl.getBoundingClientRect(); if (a.right > b.left - 10) stakesEl.style.left = `${Math.max(8, Math.round(parseFloat(stakesEl.style.left) - (a.right - b.left + 10)))}px`; } }
+function resultTray() { const ch = btn(W.change, 'sun', changeTags); ch.dataset.role = 'change'; const fi = btn(W.finish, 'sun', finish); fi.dataset.role = 'finish'; setTray([ch, fi]); drawTries(); }
+function drawTries() { if (triesEl) triesEl.remove(); triesEl = null; if (tries.length < 2) return; triesEl = hudEl('tries'); triesEl.style.cssText = 'left:50%;top:6px;transform:translateX(-50%);';
+  tries.forEach((t, i) => { const b = btn('', `sun try${i === shown ? ' on' : ''}`, () => showTry(i)); b.dataset.role = `try${i}`; b.setAttribute('aria-pressed', String(i === shown)); const cv = document.createElement('canvas'); cv.width = 72; cv.height = 18; miniRows(cv.getContext('2d'), t.o); b.append(cv, document.createTextNode(W.tryName(i))); triesEl.append(b); }); }
+// a small picture of the two test rows: a square for each plant, green where Digby was right, red where it was wrong, pale blue where it asked
+function miniRows(x, o) { for (const row of [4, 3]) for (let c = 0; c < 9; c++) { const cell = byKey.get(`${row}:${c}`), d = o.out.get(cell.key); x.fillStyle = d.act === 'ask' ? '#a8d8ff' : d.right ? '#2f9a55' : '#d8343a'; x.fillRect(c * 8, (row === 4 ? 0 : 9), 7, 8); } }
+function showTry(i) { if (mode !== 'result' || busy || i === shown) return; card.hide(); beep(600, 0.07); shown = i; const t = tries[i]; cur = { tags: new Map(t.tags), o: t.o, fast: true };
+  tags.clear(); for (const [k, v] of t.tags) tags.set(k, v); showTags(tags); resetField(); const me = ++flow; showResult(me, false); save(); }
+function inspect(c) { if (mode !== 'result' || busy) return; const d = cur.o.out.get(c.key); beep(700, 0.06); sound('click', { gain: 0.5 });
+  const cl = d.closest; card.show({ seen: c.thing, cond: condOf(c), closest: cl, closestCond: cl ? condOf({ zone: cl.zone }) : {}, words: whyWords(c, d, cur.o.book) }); card.el.dataset.for = c.key; farm_.card = card.el.querySelector('p').textContent; }
+
+// ---- trying again and finishing ----------------------------------------------------------------------------------------------------------------------------
+async function changeTags() { if (mode !== 'result' || busy) return; card.hide(); const me = ++flow; busy = true; mode = 'replant'; live(false); beep(520, 0.08); setTray([]); if (triesEl) { triesEl.remove(); triesEl = null; }
+  clearMarks(); farmStep('replant'); sayNow([W.putBack]);
+  // Kit and Mina put every pulled plant back into its hole, in two seconds
+  const pulled = [...TEST, pump].filter((c) => c.pulled); kit.pose('reach'); mina.pose('reach'); kit.face('grin'); mina.face('grin');
+  await tw(2, (k) => { for (const c of pulled) { const e = ease(k); c.root.position.set(c.x, c.gy + 0.05 * (1 - e) + Math.sin(e * Math.PI) * 0.25, c.z - 0.42 * (1 - e)); c.root.rotation.x = -1.45 * (1 - e); } }); if (me !== flow) return;
+  resetField(); kit.pose('stand'); mina.pose('stand'); showTags(tags); for (const c of TAGGABLE) c.plate.visible = true; eye.el.style.display = ''; eyeCorner('bottom'); eye.clear();
+  mode = 'tag'; busy = false; tagTray(); if (tags.size >= 3) showSend(); live(true); farmStep('tag'); }
+function save() { const t = tries[shown]; if (!t) return; const r = t.o.res; put('weeds', { tags: [...t.tags].map(([k, label]) => { const [row, col] = k.split(':').map(Number); return { row, col, label }; }), pumpkin: r.pumpkin, first: firstRes, last: { right: r.right, cropsPulled: r.cropsPulled, weedsLeft: r.weedsLeft, asked: r.asked }, tries: tries.length }); }
+let endCounted = false;
+async function finish() { if (mode !== 'result' || busy) return; C.moveOn++; card.hide(); const me = ++flow; busy = true; mode = 'end'; farmStep('end'); save(); setTray([]); if (triesEl) { triesEl.remove(); triesEl = null; } clearMarks(); live(false);
+  const t = tries[shown], r = t.o.res;
+  // the row view at the east end: Digby rolls out of the field with its cart of weeds, Kit pats its lid, Mina kneels by her pumpkin
+  for (const c of [...TEST, pump]) if (c.pulled && !c.thing.crop) c.root.visible = false; // the weeds are in the cart
+  for (const c of [...TEST, pump]) if (c.pulled && (c.thing.crop)) { c.root.position.set(c.x, c.gy, c.z); c.root.rotation.set(0, 0, 0); c.hole.visible = false; c.roots.visible = false; }
+  sticks.visible = r.pumpkin === 'kept'; eye.el.style.display = 'none';
+  dig.position.set(-25.0, GY(-25.0, ROWZ[3] + 0.9), ROWZ[3] + 0.9); dig.rotation.y = Math.PI / 2; cart.visible = true; walkers = false;
+  kit.position.set(-24.3, GY(-24.3, ROWZ[3] + 1.6), ROWZ[3] + 1.6); kit.rotation.y = -2.3; kit.pose('reach'); kit.face('grin');
+  mina.position.set(PUMPX - 0.45, GY(PUMPX - 0.45, ROWZ[3] + 0.35) - 0.3, ROWZ[3] + 0.35); mina.rotation.y = 2.4; mina.pose('reach'); mina.face(r.pumpkin === 'kept' ? 'grin' : 'smile');
+  bis.position.set(-22.6, GY(-22.6, 20.4), 20.4); bis.rotation.y = -0.9;
+  await camTo(endPose, 1.6); if (me !== flow) return;
+  const good = r.cropsPulled === 0 && r.weedsLeft === 0, mudTag = t.o.book.some((x) => x.plant.zone === 'mud'), shadeTag = t.o.book.some((x) => x.plant.zone === 'shade');
+  sayNow([good ? (mudTag && shadeTag ? W.endGood : W.endClear) : W.endSome]);
+  const tray = []; if (FRAMED && NEXT) { const n = btn(NEXT, 'sun', () => { C.moveOn++; try { window.parent.postMessage({ robotFarm: 'next', part: PART }, '*'); } catch (e) { /* fine */ } }); n.dataset.role = 'next'; tray.push(n); }
+  else { const pa = btn(W.playAgain, 'sun', () => { C.moveOn++; location.reload(); }); pa.dataset.role = 'again'; tray.push(pa); }
+  setTray(tray); jingle(); live(true); busy = false; if (!endCounted) { endCounted = true; try { if (FRAMED) window.parent.postMessage({ robotFarm: 'end', part: PART }, '*'); } catch (e) { /* played by itself */ } }
+  // Digby rolls on out of the field, Kit pats its lid on the way
+  dig.wave(); sound('digby'); await tw(3.2, (k) => { const x = -25.0 + 1.6 * ease(k); dig.position.set(x, GY(x, ROWZ[3] + 0.9), ROWZ[3] + 0.9); }); }
+
+// ---- the frame -------------------------------------------------------------------------------------------------------------------------------------------------
+let lastHover = null;
+s.tick = (t, dt) => { farm.tick(t, dt); if (s.sky) s.sky.tick(t, cam.position); dig.tick(t, dt); kit.tick(t, dt); mina.tick(t, dt); bis.tick(t, dt); toys.tick(t);
+  // the cart follows Digby
+  if (cart.visible) { cart.position.set(dig.position.x - 0.95, GY(dig.position.x - 0.95, dig.position.z), dig.position.z); }
+  // Digby in its margin moves to the row of the plant just tagged and looks along it
+  if (mode === 'tag' && digTarget) { const z = dig.position.z + (digTarget.z - dig.position.z) * Math.min(1, dt * 4); dig.position.set(XW - 0.9, GY(XW - 0.9, z), z); dig.userData.busy = true; dig.lookAt3(...digTarget.look); }
+  else dig.userData.busy = mode === 'run';
+  // Kit and Mina walk beside Digby during the run, and react to what it does
+  if (walkers && mode === 'run') { for (const [p, who] of [[kit, 'kit'], [mina, 'mina']]) { const to = kidAt(who), moving = p.position.distanceTo(to) > 0.02; p.position.lerp(to, Math.min(1, dt * 5)); p.rotation.y = who === 'kit' ? -0.9 : 2.0;
+      const r = react[who]; if (r && now() < r.until) { p.pose(r.pose); p.face(r.mood); } else { react[who] = null; p.pose('walk', moving ? Math.sin(t * 9 + (who === 'kit' ? 0 : 1.5)) : 0); p.face(who === 'kit' ? 'grin' : 'smile'); }
+      p.lookAt3(dig.position.x, dig.position.y + 0.5, dig.position.z); } }
+  if (minaHolds) { mina.updateMatrixWorld(true); const a = mina.joints.armL.hand.getWorldPosition(new THREE.Vector3()), b = mina.joints.armR.hand.getWorldPosition(new THREE.Vector3()); minaHolds.root.position.copy(a.add(b).multiplyScalar(0.5)); minaHolds.root.position.y += 0.02; minaHolds.root.rotation.set(0, 0, 0); }
+  // the hovered plant: Kit says what it is (Mina, for her pumpkin), the plant sways and its plate lifts a little
+  const h = stage.hover, c = h ? cells.find((x) => x.hit === h) : null;
+  if (c !== lastHover) { if (lastHover && lastHover.plate) lastHover.plate.position.y = lastHover.gy + 0.012; lastHover = c;
+    if (c && mode === 'tag' && !chosen) { c.plate.position.y = c.gy + 0.04; wobble(c); sound('rustle', { gain: 0.3 }); if (c.kind === 'pumpkin') minaLine(); else { showBubble('kit', kitSays(c)); kit.face('open'); setTimeout(() => kit.face('grin'), 900); } } }
+  // the first time the pointer comes near the empty column, Mina asks for her pumpkin
+  if (mode === 'tag' && !minaSaid && ptr && LAY && ptr.x > LAY.px(-25.2) && ptr.y < LAY.py(ROWZ[1] + 0.5)) minaLine();
+  if (chooser) placeChooser(); placeSend();
+};
+let ptr = null;
+canvas.addEventListener('pointermove', (e) => { const r = canvas.getBoundingClientRect(); ptr = { x: e.clientX - r.left, y: e.clientY - r.top };
+  // Kit and Mina look up and wave when the pointer comes near their heads
+  if (mode === 'tag' || mode === 'result') for (const p of [kit, mina]) { const v = projectTo(p.headTop()); if (Math.hypot(v[0] - ptr.x, v[1] - ptr.y) < 110 && !p.userData.waved) { p.userData.waved = true; p.lookAt3(cam.position.x, cam.position.y, cam.position.z); p.wave(); sound('hm', { gain: 0.3 }); setTimeout(() => { p.userData.waved = false; p.look(null); }, 2200); } } });
+// a click that misses everything in the tagging step gets a kind word from Florence
+canvas.addEventListener('click', () => { if (mode === 'tag' && !busy && !stage.hover && !chooser) { sayNow([W.miss]); } if (mode === 'tag' && !stage.hover && chooser) closeChooser(); if (mode === 'result' && !stage.hover) card.hide(); });
+addEventListener('resize', () => { layout(); placeStakes(); });
+
+// everything the child sees answers the mouse
+const toys = alive(s, { farm, things: [dig, kit, mina, bis, barrow, cart, pump.sign, ...cells.map((c) => c.plant)], holding: () => false });
+toys.label(counter); toys.label($('flo'));
+
+// ---- window.farm, for the play scripts -----------------------------------------------------------------------------------------------------------------
+let stepName = 'tag';
+function farmStep(n) { stepName = n; farm_.step = n; }
+const rectOf = (el) => { const r = el.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2), Math.round(r.width), Math.round(r.height)]; };
+const farm_ = window.farm = {
+  step: 'tag', counts: C, decisions: decisionLog, card: '',
+  record: () => { try { return localStorage.getItem('robotfarm.v1') || ''; } catch (e) { return ''; } },
+  say: () => $('say').innerText.replace(/\s+/g, ' ').trim(),
+  shown: () => { const t = tries[shown]; return t ? { ...t.o.res, tags: t.tags.size } : null; },
+  stakes: () => [...document.querySelectorAll('.stake')].map((e) => +e.dataset.n),
+  marks: () => [...document.querySelectorAll('.markrow .mark')].map((e) => e.className.split(' ').pop()),
+  tags: () => [...tags].map(([k, l]) => `${k}=${l}`),
+  // the screen positions of every target, for mouse.mjs only (the script still presses with the real mouse)
+  targets: () => { const r = canvas.getBoundingClientRect(), out = {}; const at = (x, y, z) => { v3.set(x, y, z).project(cam); return [Math.round(r.left + (v3.x + 1) / 2 * r.width), Math.round(r.top + (1 - v3.y) / 2 * r.height)]; };
+    for (const c of cells) { if (c.hit && c.hit.can()) out[`plant:${c.key}`] = at(c.x, c.gy + 0.05, c.z); if (c.why && c.why.can()) out[`why:${c.key}`] = at(c.x, c.gy + 0.05, c.z - 0.18); }
+    for (const b of document.querySelectorAll('button[data-role]')) if (b.offsetParent || b.getClientRects().length) out[b.dataset.role] = rectOf(b);
+    for (const p of [['kit', kit], ['mina', mina]]) out[`head:${p[0]}`] = at(...p[1].headTop().toArray());
+    for (const e of document.querySelectorAll('.stake, .markrow, .count, .flo')) out[`label:${e.className}:${[...e.parentNode.children].indexOf(e)}`] = rectOf(e);
+    return out; },
+  // the sizes the brief asks for, measured on the picture: Digby's width, Kit's and Mina's heights
+  measure: () => { const r = canvas.getBoundingClientRect(), px = (o, axis) => { const b = new THREE.Box3().setFromObject(o), xs = [], ys = []; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) { v3.set(x, y, z).project(cam); xs.push((v3.x + 1) / 2 * r.width); ys.push((1 - v3.y) / 2 * r.height); } return axis === 'w' ? Math.round(Math.max(...xs) - Math.min(...xs)) : Math.round(Math.max(...ys) - Math.min(...ys)); };
+    const cellPx = LAY ? { w: Math.round(P.dx * LAY.sc), h: Math.round(P.dz * LAY.sc) } : null; return { digbyWide: px(dig, 'w'), kitTall: px(kit, 'h'), minaTall: px(mina, 'h'), cell: cellPx }; },
+  busy: () => busy, mode: () => mode,
+};
+
+// ---- start ----------------------------------------------------------------------------------------------------------------------------------------------------
+setScene(s); start(); layout(); kidsToEdge(); dig.position.set(XW - 0.9, GY(XW - 0.9, ROWZ[3]), ROWZ[3]); tagTray(); ambience(10);
+requestAnimationFrame(() => requestAnimationFrame(() => $('fade').classList.add('gone')));
+const SUNNY = [['1:6', 'Keep'], ['1:7', 'Keep'], ['1:8', 'Keep'], ['2:6', 'Pull'], ['2:7', 'Pull'], ['2:8', 'Pull']];
+function readyTags(list) { tags.clear(); for (const [k, v] of list) tags.set(k, v); showTags(tags); }
+if (AT === 'row3') { readyTags(SUNNY); sendDigby(3); }
+else if (AT === 'row4' || AT === 'result') { readyTags(SUNNY); cur = { tags: new Map(tags), o: outcome(tags), fast: false }; mode = 'run'; for (const c of TAGGABLE) c.plate.visible = false;
+  if (AT === 'result') { const me = ++flow; showResult(me, true); }
+  else { lay({ out: new Map([...cur.o.out].filter(([k]) => k.startsWith('3:'))) }); dig.position.set(XW - 0.9, GY(XW - 0.9, ROWZ[4]), ROWZ[4]); eyeCorner('top'); camFn = rowPose; camK = 1; walkers = true; kit.position.copy(kidAt('kit')); mina.position.copy(kidAt('mina')); mode = 'mid';
+    sayNow([W.watch]); setTray([]); send4Btn = btn(W.send4, 'sun sendBtn send4', () => sendDigby(4)); send4Btn.dataset.role = 'send4'; hud.append(send4Btn); farmStep('row4'); live(true); } }
+else if (AT === 'end') { const rd = get('weeds'); readyTags(rd.tags.map((t) => [`${t.row}:${t.col}`, t.label])); cur = { tags: new Map(tags), o: outcome(tags), fast: false }; for (const c of TAGGABLE) c.plate.visible = false; tries.push({ tags: new Map(tags), o: cur.o }); shown = 0; firstRes = rd.first; mode = 'result'; finish(); }
+else { sayNow([W.open]); live(true); farmStep('tag'); }

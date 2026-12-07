@@ -68,7 +68,7 @@ export function forecaster(parent) {
   const rim = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.07, 8, 24), dark); eye.add(rim);
   const eyeMat = new THREE.MeshBasicMaterial({ color: new THREE.Color('#f6efe0').multiplyScalar(0.25) }); const lens = new THREE.Mesh(new THREE.SphereGeometry(0.3, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), eyeMat); lens.rotation.x = Math.PI / 2; eye.add(lens);
   const pupil = new THREE.Mesh(new THREE.CircleGeometry(0.11, 16), new THREE.MeshBasicMaterial({ color: '#2a2418' })); pupil.position.z = 0.29; eye.add(pupil);
-  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTexture(), color: '#fff2d6', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); glow.scale.set(1.6, 1.6, 1); glow.position.z = 0.3; eye.add(glow);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTexture(), color: '#fff2d6', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); glow.scale.set(1.15, 1.15, 1); glow.position.z = 0.3; eye.add(glow);
   // the horn on top
   const horn = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.07, 0.8, 16, 1, true), M(BRASS, { side: 1 })); horn.position.set(0.25, 3.45, 0.1); horn.rotation.z = -0.5; horn.rotation.x = 0.3; root.add(horn); cyl(root, 0.08, 3.18, 0.05, 0.08, 0.3, dark, 8);
   // the tray on the front and the slot that prints
@@ -76,16 +76,29 @@ export function forecaster(parent) {
   box(root, 0, 1.92, 0.435, 0.7, 0.08, 0.03, M('#2a2418'));
   const ribbon = new THREE.Group(); ribbon.position.set(0, 1.92, 0.45); root.add(ribbon); const paper = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 1), new THREE.MeshLambertMaterial({ color: '#f6f2e6', side: THREE.DoubleSide })); paper.geometry.translate(0, -0.5, 0); paper.scale.y = 0.001; paper.castShadow = true; ribbon.add(paper);
   // the dust sheet that hides it in the opening
-  const cloth = new THREE.Group(); root.add(cloth); const clothMat = M('#e9e2d2'); box(cloth, 0, 1.9, 0, 1.45, 2.9, 1.15, clothMat); box(cloth, 0, 3.4, 0.1, 1.1, 0.5, 0.9, clothMat); for (const s of [-1, 1]) box(cloth, s * 0.76, 1.0, 0.1, 0.06, 1.4, 0.9, clothMat); cloth.visible = false;
+  // (a draped cloth: a bell-shaped shape that hangs over the cabinet and the horn and falls in soft folds to the cart)
+  // (a canvas cloth of a warm linen colour: square-shouldered over the cabinet, with the horn pushing up a peak, deep folds that hang
+  //  from the corners, and an uneven hem that stops above the cart, so that the wheels and the cart's deck show below it)
+  const cloth = new THREE.Group(); root.add(cloth); const clothMat = M('#d8ccb2', { side: THREE.DoubleSide });
+  { const prof = [[0.001, 3.85], [0.18, 3.8], [0.42, 3.36], [0.7, 3.12], [0.8, 2.7], [0.78, 2.0], [0.8, 1.3], [0.86, 0.78]].map(([r, y]) => new THREE.Vector2(r, y));
+    const g = new THREE.LatheGeometry(prof, 48); const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x), down = Math.max(0, 1 - y / 3.2);
+      // squarer at the shoulders, like cloth over a box; folds that deepen towards the hem; a hem that rises and falls
+      const sq = 1 + 0.16 * Math.pow(Math.abs(Math.cos(2 * a)), 2) * (1 - down * 0.5), fold = 1 + down * (0.09 * Math.sin(a * 9) + 0.05 * Math.sin(a * 4 + 1.3));
+      p.setX(i, x * sq * fold * 0.98); p.setZ(i, z * sq * fold * 0.74); if (y < 0.8) p.setY(i, y + 0.12 * Math.sin(a * 3 + 0.5) + 0.06 * Math.sin(a * 7)); }
+    g.computeVertexNormals(); const m = new THREE.Mesh(g, clothMat); m.castShadow = m.receiveShadow = true; cloth.add(m);
+    // a cord tied round the middle
+    const cord = new THREE.Mesh(new THREE.TorusGeometry(0.8, 0.035, 6, 40), M('#8a5a34')); cord.rotation.x = Math.PI / 2; cord.scale.set(1.02, 0.78, 1); cord.position.y = 2.1; cloth.add(cord); }
+  cloth.visible = false;
   const hit = hitBox(root, 1.6, 3.8, 1.4);
   let eyeK = 1, eyeWant = 1, look = null, printLen = 0, printWant = 0, printSpeed = 1, tickT = 0, curl = 0;
   const api = { root, eye, hit, ribbon, paper, cloth,
-    eyeOn(k = 1) { eyeWant = k; return api; }, lookAt(p) { look = p ? new THREE.Vector3(...p) : null; return api; }, sheet(on = true) { cloth.visible = on; return api; },
+    eyeOn(k = 1) { eyeWant = k; return api; }, lookAt(p) { look = p ? new THREE.Vector3(...p) : null; return api; }, sheet(on = true) { cloth.visible = on; eye.visible = !on; horn.visible = !on; return api; },
     // prints a pale strip of the length given (in units) over the seconds given; the strip hangs from the slot and curls a little at its end
     print(len = 0.6, sec = 1.2) { printWant = len; printSpeed = Math.max(0.05, len / sec); tickT = 0.4; return api; }, tear() { printWant = 0; printLen = 0; return api; },
     poke() { tickT = 0.5; if (!cloth.visible) { printWant = Math.max(printWant, printLen + 0.35); printSpeed = 0.6; curl = 1; } else cloth.rotation.z = 0.05; },
     tick(t, dt) { eyeK += (eyeWant - eyeK) * Math.min(1, dt * 4); const flick = 0.92 + 0.08 * Math.sin(t * 7.3) * Math.sin(t * 2.1);
-      eyeMat.color.set('#f6efe0').multiplyScalar(0.25 + eyeK * 2.6 * flick); glow.material.opacity = eyeK * 0.55 * flick;
+      eyeMat.color.set('#f6efe0').multiplyScalar(0.25 + eyeK * 1.25 * flick); glow.material.opacity = eyeK * 0.28 * flick;
       let yaw = Math.sin(t * 0.5) * 0.15, pitch = 0; if (look) { const wp = new THREE.Vector3(); eye.getWorldPosition(wp); const a = Math.atan2(look.x - wp.x, look.z - wp.z) - root.rotation.y; yaw = Math.max(-0.7, Math.min(0.7, Math.atan2(Math.sin(a), Math.cos(a)))); pitch = Math.max(-0.4, Math.min(0.4, -Math.atan2(look.y - wp.y, Math.hypot(look.x - wp.x, look.z - wp.z)))); }
       eye.rotation.y += (yaw - eye.rotation.y) * Math.min(1, dt * 5); eye.rotation.x += (pitch - eye.rotation.x) * Math.min(1, dt * 5);
       if (printLen < printWant) printLen = Math.min(printWant, printLen + printSpeed * dt); paper.scale.y = Math.max(0.001, printLen); ribbon.rotation.x = -0.15 - Math.min(0.5, printLen * 0.15) * (1 + curl * 0.3);
@@ -152,9 +165,9 @@ export function turbine(parent) {
 
 // ---- the Old Engine's pollution ------------------------------------------------------------------------------------------------------------
 // A flat grey-brown cloud from the chimney that rises, flattens and drifts. It is dull on purpose: no glow, no light, and it dims what is behind it.
-export function engine(parent, { top = [0, 16, 0], drift = [-1, 0.06, -0.15] } = {}) {
-  const root = new THREE.Group(); parent.add(root); const N = 46, puffs = [], geo = new THREE.IcosahedronGeometry(1, 1), mat = new THREE.MeshLambertMaterial({ color: '#6e6253', transparent: true, opacity: 0.9, depthWrite: false, flatShading: true });
-  for (let i = 0; i < N; i++) { const m = new THREE.Mesh(geo, mat.clone()); m.visible = false; root.add(m); puffs.push({ m, age: 99, life: 9 + Math.random() * 5, seed: Math.random() }); }
+export function engine(parent, { top = [0, 16, 0], drift = [-0.72, 0.05, -0.7] } = {}) {
+  const root = new THREE.Group(); parent.add(root); const N = 80, puffs = [], geo = new THREE.IcosahedronGeometry(1, 1), mat = new THREE.MeshLambertMaterial({ color: '#6e6253', transparent: true, opacity: 0.9, depthWrite: false, flatShading: true });
+  for (let i = 0; i < N; i++) { const m = new THREE.Mesh(geo, mat.clone()); m.visible = false; root.add(m); puffs.push({ m, age: 99, life: 16 + Math.random() * 8, seed: Math.random() }); }
   const hit = hitBox(root, 4, 6, 4, 0); hit.position.set(top[0], top[1] + 2, top[2]);
   let rate = 0, acc = 0, shake = 0; const dir = new THREE.Vector3(...drift).normalize();
   const emit = (k = 1) => { const p = puffs.find((q) => q.age >= q.life); if (!p) return; p.age = 0; p.k = k; p.m.visible = true; p.m.position.set(top[0] + (Math.random() - 0.5) * 0.6, top[1], top[2] + (Math.random() - 0.5) * 0.6); };

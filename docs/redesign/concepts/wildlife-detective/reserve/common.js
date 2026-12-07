@@ -37,10 +37,10 @@ vec3 airMix(vec3 c, vec3 w) {
   float cy = max(cameraPosition.y, -0.5), py = max(w.y, -0.5), dy = py - cy;
   float B = uMistB, mx = abs(dy) > 0.05 ? (exp(-B * cy) - exp(-B * py)) / (B * dy) : exp(-B * cy);
   float weather = 1.0 - exp(-uMistA * mm.x * drift * L * mx);
-  float Bs = 0.32, ms = abs(dy) > 0.05 ? (exp(-Bs * cy) - exp(-Bs * py)) / (Bs * dy) : exp(-Bs * cy);
+  float Bs = 0.75, ms = abs(dy) > 0.05 ? (exp(-Bs * cy) - exp(-Bs * py)) / (Bs * dy) : exp(-Bs * cy);
   float story = 1.0 - exp(-uStory * mm.y * (0.55 + 0.6 * drift) * L * ms * 0.9);
   float mist = max(weather, story);
-  vec3 mc = mix(uMistCol, uMistCol * 0.55 + uSunCol * 0.6, sunK * 0.7);
+  vec3 mc = mix(uMistCol, uMistCol * 0.6 + uSunCol * 0.45, sunK * 0.45);
   c = mix(c, mc, clamp(mist, 0.0, 1.0));
   // the haze of distance
   float f = 1.0 - exp(-uFogD * uFogD * L * L);

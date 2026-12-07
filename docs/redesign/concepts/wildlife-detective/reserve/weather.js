@@ -68,7 +68,7 @@ export function makeMist() {
   for (let j = 0; j < Ht; j++) for (let i = 0; i < Wd; i++) { const wx = R.x + i + 0.5, wz = R.y + j + 0.5, w = waterAt(wx, wz), gh = w > 0 ? 0 : groundAt(wx, wz);
     let red = w > 0 ? 1 : Math.max(0, 1 - (-w) / 26) * Math.max(0, 1 - gh / 3.2); if (wz > 76) red *= 0.55;   // lies on the water and the low wet ground, thinner on the sea
     red = Math.max(red, 0.18 * Math.max(0, 1 - gh / 2.5));
-    const inRes = wx > -100 && wx < 100 && wz > -76 && wz < 80, story = inRes && wz > -30 ? Math.min(1, (wz + 30) / 6) : 0;
+    const inRes = wx > -100 && wx < 100 && wz > -76 && wz < 80, story = (inRes && wz > -30 ? Math.min(1, (wz + 30) / 6) : 0) * (w > 0 ? 1 : Math.max(0.42, 1 - (-w) / 18));
     const k = (j * Wd + i) * 4; base.data[k] = red * 255; base.data[k + 1] = story * 255; base.data[k + 2] = 0; base.data[k + 3] = 255; }
   // a cleared place is a circle: { x, z, r, k } where k grows from 0 to 1 while it clears
   let clear = [];
@@ -84,7 +84,7 @@ export function makeMist() {
     const big = { kingfisherPool: 30, reedbeds: 18, estuary: 30, saltMarsh: 24, meadow: 22, wetWood: 22 }; return { x: p.x, z: p.z, r: big[w] || (CAMERAS[w] || BUOYS[w] || SAMPLES[w] ? 11 : 14) }; };
   let anim = null;
   const api = { tex,
-    set(cleared) { clear = []; G.uStory.value = cleared === 'all' ? 0 : 0.55; if (Array.isArray(cleared)) for (const w of cleared) { const c = where(w); if (c) clear.push({ ...c, k: 1 }); } draw(); },
+    set(cleared) { clear = []; G.uStory.value = cleared === 'all' ? 0 : 0.5; if (Array.isArray(cleared)) for (const w of cleared) { const c = where(w); if (c) clear.push({ ...c, k: 1 }); } draw(); },
     clear(w, sec = 2) { const c = where(w); if (!c) return Promise.resolve(); const e = { ...c, k: 0 }; clear.push(e); return new Promise((res) => { const t0 = performance.now(); const step = () => { e.k = Math.min(1, (performance.now() - t0) / (sec * 1000)); e.k = e.k * e.k * (3 - 2 * e.k); draw(); if (e.k < 1) requestAnimationFrame(step); else res(); }; step(); }); },
     // the mist curls aside round a point for a few seconds; up to eight at once
     part(px, pz, r = 5) { const hs = G.uHoles.value; let best = 0; for (let i = 1; i < 8; i++) if (hs[i].w < hs[best].w) best = i; hs[best].set(px, pz, r, 1); hs[best].userData = performance.now(); },
@@ -101,13 +101,13 @@ void main() { vec3 box = vec3(60.0, 26.0, 60.0); vec3 base = aSeed.xyz * box - b
   p.y = max(p.y, -0.2);
   vec3 toCam = normalize(cameraPosition - p); vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), toCam));
   p += right * position.x * 0.028 + vec3(0.0, position.y * 0.75, 0.0) + vec3(position.y * 0.06, 0.0, 0.0);
-  vA = step(fract(aSeed.w * 13.7), uRain) * (1.0 - smoothstep(18.0, 32.0, distance(p, cameraPosition)));
+  vA = step(fract(aSeed.w * 13.7), uRain) * (1.0 - smoothstep(18.0, 32.0, distance(p, cameraPosition))) * smoothstep(3.0, 9.0, distance(p, cameraPosition));
   gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`;
 export function makeRain(scene) {
   const N = 9000, geo = new THREE.InstancedBufferGeometry(), q = new THREE.PlaneGeometry(1, 1); geo.index = q.index; geo.attributes.position = q.attributes.position;
   const seed = new Float32Array(N * 4); for (let i = 0; i < N * 4; i++) seed[i] = hash(i * 0.37 + 1.3, i * 0.11 + 7.1); geo.setAttribute('aSeed', new THREE.InstancedBufferAttribute(seed, 4)); geo.instanceCount = N;
   const uRain = { value: 0 }, mat = new THREE.ShaderMaterial({ uniforms: { uTime: G.uTime, uRain }, transparent: true, depthWrite: false, vertexShader: RAIN_V,
-    fragmentShader: 'varying float vA; void main() { gl_FragColor = vec4(0.86, 0.9, 0.96, 0.32 * vA); }' });
+    fragmentShader: 'varying float vA; void main() { gl_FragColor = vec4(0.86, 0.9, 0.96, 0.22 * vA); }' });
   const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; m.visible = false; scene.add(m);
   // drops falling from edges: each point [x, y, z, groundY]
   const dropMat = new THREE.MeshBasicMaterial({ color: '#dfe8f2', transparent: true, opacity: 0.75, depthWrite: false }), dropGeo = new THREE.BoxGeometry(0.035, 0.16, 0.035);
@@ -121,7 +121,11 @@ export function makeRain(scene) {
 export function makeShafts(scene) {
   const cv = document.createElement('canvas'); cv.width = 64; cv.height = 256; const x = cv.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.25, 'rgba(255,255,255,0.8)'); g.addColorStop(1, 'rgba(255,255,255,0.0)');
   x.fillStyle = g; x.fillRect(0, 0, 64, 256); const h = x.createLinearGradient(0, 0, 64, 0); h.addColorStop(0, 'rgba(0,0,0,1)'); h.addColorStop(0.5, 'rgba(0,0,0,0)'); h.addColorStop(1, 'rgba(0,0,0,1)'); x.globalCompositeOperation = 'destination-out'; x.fillStyle = h; x.fillRect(0, 0, 64, 256);
-  const tex = new THREE.CanvasTexture(cv), grp = new THREE.Group(); grp.visible = false; scene.add(grp); const mat = new THREE.MeshBasicMaterial({ map: tex, color: '#ffc9a3', transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+  const tex = new THREE.CanvasTexture(cv), grp = new THREE.Group(); grp.visible = false; scene.add(grp);
+  // a shaft fades away when it is seen from above, so that a high camera does not look through a sheet of light
+  const mat = new THREE.ShaderMaterial({ uniforms: { map: { value: tex }, uCol: { value: new THREE.Color('#ffc4a0') }, uK: { value: 0.2 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+    vertexShader: 'varying vec2 vUv; varying vec3 vW; void main() { vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+    fragmentShader: 'uniform sampler2D map; uniform vec3 uCol; uniform float uK; varying vec2 vUv; varying vec3 vW; void main() { vec3 vd = normalize(vW - cameraPosition); float side = pow(1.0 - abs(vd.y), 3.0); float a = texture2D(map, vUv).a * uK * side * smoothstep(4.0, 30.0, distance(vW, cameraPosition)) * (1.0 - smoothstep(14.0, 28.0, cameraPosition.y)); gl_FragColor = vec4(uCol * a, a); }' });
   const spots = [[-40, -30], [10, 15], [45, -10], [-15, 40], [60, 35], [-70, 10], [25, -55]];
   for (const [sx, sz] of spots) for (let k = 0; k < 2; k++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(10 + k * 6, 110), mat); m.position.set(sx + k * 4, 40, sz); m.userData.base = [sx + k * 4, sz]; m.rotation.y = k * 1.4; grp.add(m); }
   return { group: grp, set(on, sunDir) { grp.visible = !!on; if (!on) return; const d = sunDir.clone().normalize(); for (const m of grp.children) { m.position.set(m.userData.base[0] + d.x * 38, 38, m.userData.base[1] + d.z * 38); m.lookAt(m.position.x - d.x, m.position.y - d.y, m.position.z - d.z); m.rotateX(Math.PI / 2); } } };

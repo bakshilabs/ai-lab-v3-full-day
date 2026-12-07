@@ -9,6 +9,9 @@
 //   buildUnderwater(s, which, o)   the view of an underwater camera: which is 'C1' (the Upper Riffle) or 'C4' (Kingfisher Pool); o.weed is
 //                             'today' (dark green under the carpet) or 'none' (clear). It builds into s.g and gives { eye, at, fov, fish, branch }
 import { THREE, G, AIR, hash, Boxes, vcMat, jit } from './common.js';
+import { troutShoal } from './animals.js';
+import { sunkenBranch } from './machines.js';
+import { plant } from './flora.js';
 import { waterAt, river, brook, SQ, U, V, groundAt, weedCells, weedWeek, TILE, PLACES, toWorld, noise } from './layout.js';
 
 // ---- the character of the water at every place, as three small pictures over the country (one pixel for each unit) ----------------------------
@@ -62,8 +65,8 @@ void main() {
   float T = uTime * 0.35, p0 = fract(T), p1 = fract(T + 0.5), wb = abs(1.0 - 2.0 * p0);
   vec2 q = vW.xz * 0.55, adv = flow * 2.2;
   vec2 g = mix(grad(q - adv * p0 + vec2(0.0, uTime * 0.02)), grad(q - adv * p1 + 7.3), 1.0 - wb);
-  vec2 g2 = grad(vW.xz * 1.9 + vec2(uTime * 0.21, -uTime * 0.17)) * 0.5 + grad(vW.xz * 0.12 + vec2(uTime * 0.03, uTime * 0.02)) * 2.0 * ti.b;
-  float amp = 0.035 + speed * 0.38 + ti.b * 0.06;
+  vec2 g2 = grad(vW.xz * 1.9 + vec2(uTime * 0.21, -uTime * 0.17)) * 0.5 + grad(vW.xz * 0.12 + vec2(uTime * 0.03, uTime * 0.02)) * 0.8 * ti.b;
+  float far = smoothstep(45.0, 170.0, length(cameraPosition - vW)), amp = (0.035 + speed * 0.38 + ti.b * 0.03) * mix(1.0, 0.18, far * ti.b);
   vec3 n = normalize(vec3(-(g.x + g2.x * 0.6) * amp, 1.0, -(g.y + g2.y * 0.6) * amp));
   // rings from fish, rain and clicks
   vec3 rs = vec3(0.0);
@@ -87,9 +90,9 @@ void main() {
   vec3 c = mix(body, refl, clamp(fres * uReflK + pool * 0.08, 0.0, 1.0));
   // glints of the sun, glitter on fast water, and white water at the riffle
   vec3 h = normalize(uSunDir + vd); float sp = pow(max(dot(n, h), 0.0), 260.0) * (1.5 + speed * 6.0);
-  float sparkle = step(0.93 - speed * 0.12, wn(vW.xz * 7.0 + uTime * vec2(1.3, -2.1))) * speed;
+  float spd = min(speed, 1.0) * (1.0 - ti.b * 0.7) * (1.0 - far * ti.b), sparkle = step(0.95 - spd * 0.08, wn(vW.xz * 7.0 + uTime * vec2(1.3, -2.1))) * spd;
   c += uSunCol * (sp * 2.5 + sparkle * 1.6) * uGlint;
-  float foam = smoothstep(0.62, 0.86, waves(vW.xz * vec2(1.2, 0.5) - flow * uTime * 1.6)) * smoothstep(0.55, 0.95, speed) * (0.55 + 0.45 * shore);
+  float foam = smoothstep(0.62, 0.86, waves(vW.xz * vec2(1.2, 0.5) - flow * uTime * 1.6)) * smoothstep(0.55, 0.95, speed) * (0.55 + 0.45 * shore) * (1.0 - ti.b);
   foam += smoothstep(0.75, 1.0, shore) * 0.25 * (0.5 + 0.5 * sin(uTime * 1.3 + vW.x * 0.7 + vW.z * 0.4)) * (1.0 - pool);
   c = mix(c, vec3(0.92, 0.95, 0.97) * (1.0 - uNightW * 0.75), clamp(foam, 0.0, 0.8));
   c += vec3(0.9, 0.95, 1.0) * rs.z * 0.35 * (1.0 - uNightW * 0.6);
@@ -138,10 +141,13 @@ export function makeWater(scene) {
 // ---- the carpet of weed --------------------------------------------------------------------------------------------------------------------
 // Every 1.5-unit cell that the carpet can ever cover is one copy of a flat tile of small floating rosettes. A cell shows when the carpet has
 // reached it; rafts are groups of about nine cells that the crew pulls out together.
-function weedTile() { const b = new Boxes(), base = ['#7dcc4a', '#86d152', '#78c446', '#8fd65c'];
-  b.box(0, -0.02, 0, TILE * 1.02, 0.06, TILE * 1.02, '#74c043', { skip: ['ny'] });
-  for (let i = 0; i < 9; i++) { const x = (i % 3 - 1) * 0.5 + (hash(i, 1) - 0.5) * 0.2, z = (Math.floor(i / 3) - 1) * 0.5 + (hash(i, 2) - 0.5) * 0.2, s = 0.26 + hash(i, 3) * 0.14;
-    b.box(x, 0.03, z, s, 0.05, s, base[i % 4], { ry: hash(i, 4) * 1.5, skip: ['ny'] }); if (hash(i, 5) > 0.55) b.box(x + 0.08, 0.07, z - 0.05, s * 0.5, 0.03, s * 0.5, '#a3df72', { ry: 0.4, skip: ['ny'] }); }
+function weedTile() { const b = new Boxes(), leaf = ['#6fa84a', '#7bb455', '#659c43', '#86bd5e'], mat = ['#4c7a36', '#55853d', '#466f31'];
+  // a few low mats of tangled leaves, which leave gaps of dark water between them
+  for (let i = 0; i < 4; i++) { const x = (hash(i, 11) - 0.5) * 0.9, z = (hash(i, 12) - 0.5) * 0.9, w = 0.6 + hash(i, 13) * 0.45, d = 0.45 + hash(i, 14) * 0.4; b.box(x, -0.01, z, w, 0.04, d, mat[i % 3], { ry: hash(i, 15) * 3, skip: ['ny'] }); }
+  // small floating rosettes, each four leaves round a pale middle; some reach over the edge of the cell, so that the cells cannot be seen
+  for (let i = 0; i < 12; i++) { const x = (hash(i, 1) - 0.5) * 1.75, z = (hash(i, 2) - 0.5) * 1.75, s = 0.75 + hash(i, 3) * 0.6, a0 = hash(i, 4) * 3;
+    for (let k = 0; k < 4; k++) { const a = a0 + k * Math.PI / 2 + (hash(i, k + 20) - 0.5) * 0.5; b.box(x + Math.cos(a) * 0.1 * s, 0.015, z + Math.sin(a) * 0.1 * s, 0.22 * s, 0.035, 0.11 * s, leaf[(i + k) % 4], { ry: -a, rz: 0.12, skip: ['ny'] }); }
+    b.box(x, 0.035, z, 0.07 * s, 0.03, 0.07 * s, '#a6d28a', { ry: a0, skip: ['ny'] }); }
   return b.geometry(); }
 export function makeWeed(parent, size = 5) {
   const grown = weedCells('grown'), patch = weedCells('patch'), keyOf = (x, z) => `${Math.round(x * 2)},${Math.round(z * 2)}`, seen = new Set(), cells = [];
@@ -149,12 +155,20 @@ export function makeWeed(parent, size = 5) {
     const tongue = v >= 17.0 && v < 17.9 && Math.abs(u - 16.6 + (v - 17) * 0.3) < 0.9 - (v - 17) * 0.6; const wk = weedWeek(x, z), isPatch = patch.some(([px, pz]) => keyOf(px, pz) === k);
     cells.push({ x, z, week: inPool || tongue ? wk : Math.max(5.6, wk), inPool: inPool || tongue, patch: isPatch, show: 0, want: 0 }); }
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), geo = weedTile(), mesh = new THREE.InstancedMesh(geo, mat, cells.length); mesh.receiveShadow = true; mesh.castShadow = false; mesh.name = 'weed';
+  // the carpet rises and falls a little on the water, in slow swells that cross it
+  mat.onBeforeCompile = (sh) => { sh.uniforms.uTimeW = G.uTime; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTimeW;').replace('#include <begin_vertex>', `#include <begin_vertex>
+#ifdef USE_INSTANCING
+  { vec3 ip = instanceMatrix[3].xyz; vec3 wp = ip + vec3(transformed.x, 0.0, transformed.z); transformed.y += (sin(uTimeW * 0.9 + wp.x * 0.35 + wp.z * 0.22) + sin(uTimeW * 0.6 - wp.z * 0.5 + wp.x * 0.1)) * 0.018; }
+#endif`); };
   const o = new THREE.Object3D(), cc = new THREE.Color();
-  cells.forEach((c, i) => { c.ry = Math.floor(hash(c.x, c.z) * 4) * Math.PI / 2; mesh.setColorAt(i, cc.setHSL(0.27 + (hash(c.z, c.x) - 0.5) * 0.02, 0.55, 0.92 + (hash(c.x * 3, c.z) - 0.5) * 0.12, THREE.SRGBColorSpace)); });
+  cells.forEach((c, i) => { c.ry = hash(c.x, c.z) * Math.PI * 2; c.jx = (hash(c.z, c.x * 2) - 0.5) * 0.3; c.jz = (hash(c.x * 2, c.z) - 0.5) * 0.3; c.flip = hash(c.x * 5, c.z * 3) > 0.5 ? -1 : 1; mesh.setColorAt(i, cc.setHSL(0.27 + (hash(c.z, c.x) - 0.5) * 0.02, 0.55, 0.92 + (hash(c.x * 3, c.z) - 0.5) * 0.12, THREE.SRGBColorSpace)); });
   // rafts: cells grouped by squares of 4.5 units
   const rafts = new Map(); cells.forEach((c, i) => { const k = `${Math.floor(c.x / 4.5)},${Math.floor(c.z / 4.5)}`; if (!rafts.has(k)) rafts.set(k, { cells: [], x: 0, z: 0, out: 0 }); rafts.get(k).cells.push(i); });
   const raftList = [...rafts.values()]; for (const r of raftList) { r.x = r.cells.reduce((s, i) => s + cells[i].x, 0) / r.cells.length; r.z = r.cells.reduce((s, i) => s + cells[i].z, 0) / r.cells.length; for (const i of r.cells) cells[i].raft = r; }
-  const place = () => { cells.forEach((c, i) => { const k = c.show, out = c.raft.out; o.position.set(c.x + (c.raft.dx || 0) * out, 0.015 + out * 0.35, c.z + (c.raft.dz || 0) * out); o.rotation.set(0, c.ry, 0); const s = k * (1 - out * 0.5); o.scale.set(s, 1, s); o.updateMatrix(); mesh.setMatrixAt(i, o.matrix); }); mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; };
+  // the edge of the carpet is ragged: a cell with open water beside it is smaller and pushed about, so the edge never follows the squares
+  const byKey = new Map(); cells.forEach((c) => byKey.set(keyOf(c.x, c.z), c)); const near = (c, dx, dz) => { const n = byKey.get(keyOf(c.x + dx, c.z + dz)); return n && n.show > 0.5 ? 1 : 0; };
+  const place = () => { cells.forEach((c, i) => { const k = c.show, out = c.raft.out, nb = near(c, 1.5, 0) + near(c, -1.5, 0) + near(c, 0, 1.5) + near(c, 0, -1.5), edge = nb < 4 ? 0.45 + 0.4 * hash(c.x * 7, c.z * 7) + nb * 0.05 : 1, push = nb < 4 ? 0.35 : 0.1;
+    o.position.set(c.x + c.jx * push / 0.15 * 0.5 + (c.raft.dx || 0) * out, 0.015 + out * 0.35, c.z + c.jz * push / 0.15 * 0.5 + (c.raft.dz || 0) * out); o.rotation.set(0, c.ry, 0); const s = k * (1 - out * 0.5) * edge; o.scale.set(s, 1, s); o.updateMatrix(); mesh.setMatrixAt(i, o.matrix); }); mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; };
   const wantOf = (sz, c) => sz === 'none' || sz === 0 ? 0 : sz === 'grown' ? (c.patch && !c.inPool ? 1 : 1) : sz === 'patch' ? (c.patch ? 1 : 0) : (c.inPool && c.week <= (sz === 'today' ? 5 : +sz) ? 1 : 0);
   const api = { group: mesh, mesh, cells, rafts: raftList, size,
     // sets the size at once (seconds 0) or grows and shrinks to it over the seconds given, the nearest cells first
@@ -171,25 +185,47 @@ export function makeWeed(parent, size = 5) {
 
 // ---- the underwater cameras ----------------------------------------------------------------------------------------------------------------
 // A small scene of its own, built into s.g, for the view through an underwater camera: C1 at the Upper Riffle (clear, bright, pale stones,
-// trout over them) or C4 under the angler's jetty in Kingfisher Pool (dark green under the carpet, the sunken branch; clear when o.weed is 'none').
+// swaying waterweed, a shoal of trout and soft shafts of light) or C4 under the angler's jetty in Kingfisher Pool (under the carpet: the dark green
+// underside of the weed with a few small gaps, thin shafts through them, hanging roots, and the sunken branch lit by one shaft; clear, with trout,
+// when o.weed is 'none').
+function shaftTex() { const cv = document.createElement('canvas'); cv.width = 32; cv.height = 128; const x = cv.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, 'rgba(255,255,255,0.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 32, 128);
+  const h = x.createLinearGradient(0, 0, 32, 0); h.addColorStop(0, 'rgba(0,0,0,1)'); h.addColorStop(0.5, 'rgba(0,0,0,0)'); h.addColorStop(1, 'rgba(0,0,0,1)'); x.globalCompositeOperation = 'destination-out'; x.fillStyle = h; x.fillRect(0, 0, 32, 128); return new THREE.CanvasTexture(cv); }
 export function buildUnderwater(s, which = 'C1', o = {}) {
-  const clear = which === 'C1' || o.weed === 'none', g = new THREE.Group(); s.g.add(g);
-  const water = clear ? (which === 'C1' ? '#5fa8a6' : '#4f9688') : '#1d3a26', deep = clear ? (which === 'C1' ? '#2f6f78' : '#2d6660') : '#0c1d12';
-  s.scene.background = new THREE.Color(deep); s.scene.fog = new THREE.FogExp2(water, clear ? 0.07 : 0.16);
-  const b = new Boxes(); for (let i = -14; i <= 14; i++) for (let j = -2; j <= 26; j++) { const x = i * 0.9, z = -j * 0.9, h = hash(i, j), y = -2.6 + h * 0.3 + Math.max(0, Math.abs(x) - 6) * 0.25;
-    b.box(x, y - 1, z, 0.9, 1, 0.9, clear ? jit(which === 'C1' ? '#c9bfa9' : '#8a8466', i, j, 0.12) : jit('#3a3a26', i, j, 0.1), { skip: ['ny'] });
-    if (which === 'C1' && h > 0.55) b.box(x + (h - 0.7) * 0.5, y, z, 0.35 + h * 0.4, 0.18 + h * 0.22, 0.3 + h * 0.35, jit(['#d8d0c0', '#bdb3a0', '#a8a294', '#e2dccd'][Math.floor(h * 40) % 4], i, j, 0.08), { ry: h * 3 }); }
+  const clear = which === 'C1' || o.weed === 'none', riffle = which === 'C1', g = new THREE.Group(); s.g.add(g);
+  const water = clear ? (riffle ? '#4f949a' : '#43857c') : '#1f3d27', deep = clear ? (riffle ? '#2d6a72' : '#2a625a') : '#0f2418', dens = clear ? 0.075 : 0.1;
+  s.scene.background = new THREE.Color(water); s.scene.fog = new THREE.FogExp2(water, dens);
+  // the bed: small rounded pebbles at the riffle; soft brown silt with a few stones under the pool
+  const b = new Boxes(); for (let i = -22; i <= 22; i++) for (let j = -3; j <= 40; j++) { const x = i * 0.6, z = -j * 0.6, h = hash(i, j), y = -2.6 + hash(i * 0.3, j * 0.3) * 0.15 + Math.max(0, Math.abs(x) - 7) * 0.3;
+    b.box(x, y - 1, z, 0.6, 1, 0.6, clear ? jit(riffle ? '#a59c86' : '#7d7860', i, j, 0.06) : jit('#3e4128', i, j, 0.04), { skip: ['ny'] });
+    if (riffle && h > 0.5) b.box(x + (h - 0.7) * 0.4, y, z + (hash(j, i) - 0.5) * 0.3, 0.18 + h * 0.3, 0.1 + h * 0.12, 0.16 + h * 0.26, jit(['#b9b09c', '#9c9484', '#8a8578', '#c7c0ae', '#7e8a82'][Math.floor(h * 50) % 5], i, j, 0.06), { ry: h * 3 });
+    if (!riffle && h > 0.88) b.box(x, y, z, 0.35, 0.1, 0.3, jit('#4e4c36', i, j, 0.05), { ry: h * 4 }); }
   g.add(b.mesh(vcMat()));
-  // light from above: clear water has rippling bright patches; under the carpet only a dim green glow
-  s.hemi.color.set(clear ? '#cfeee8' : '#4a6a3a'); s.hemi.groundColor.set(clear ? '#6a8a7a' : '#1a2414'); s.hemi.intensity = clear ? 1.6 : 0.6; s.sun.color.set(clear ? '#ffe2c8' : '#6f8a4a'); s.sun.intensity = clear ? 2.4 : 0.3; s.sun.position.set(2, 20, 4);
-  const surf = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShaderMaterial({ uniforms: { uTime: G.uTime, uClear: { value: clear ? 1 : 0 } }, side: THREE.DoubleSide, depthWrite: false, transparent: true,
-    vertexShader: 'varying vec2 vP; void main() { vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `uniform float uTime; uniform float uClear; varying vec2 vP; float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);} float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-      void main(){ float c = n(vP*1.3+uTime*0.4)*n(vP*2.1-uTime*0.3); vec3 lit = mix(vec3(0.05,0.12,0.04), vec3(0.75,0.95,0.92)*1.6, uClear); gl_FragColor = vec4(lit*(0.4+c*1.2), 0.9); }` }));
-  surf.rotation.x = Math.PI / 2; surf.position.set(0, 0.6, -10); g.add(surf);
-  if (!clear) { const wb = new Boxes(); for (let i = 0; i < 90; i++) { const x = (hash(i, 1) - 0.5) * 26, z = -hash(i, 2) * 22; wb.box(x, 0.2 - hash(i, 3) * 0.5, z, 0.08, 0.5 + hash(i, 4) * 0.8, 0.08, '#2a4a1a'); } g.add(wb.mesh(vcMat())); }
-  // god rays in clear water
-  if (clear) for (let i = 0; i < 7; i++) { const r = new THREE.Mesh(new THREE.PlaneGeometry(1.2 + hash(i, 1) * 1.6, 9), new THREE.MeshBasicMaterial({ color: '#d8fff6', transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
-    r.position.set((hash(i, 2) - 0.5) * 10, -1, -3 - hash(i, 3) * 12); r.rotation.z = 0.25; g.add(r); }
-  return { group: g, eye: [0, -1.2, 2.5], at: [0, -1.6, -8], fov: 52, clear };
+  // light from above
+  s.hemi.color.set(clear ? '#cfeee8' : '#86a86c'); s.hemi.groundColor.set(clear ? '#4f6e62' : '#2a3a22'); s.hemi.intensity = clear ? 1.15 : 1.0; s.sun.color.set(clear ? '#ffe8d0' : '#a8c884'); s.sun.intensity = clear ? 1.5 : 0.5; s.sun.position.set(2, 20, 4);
+  // the surface seen from below, fading into the haze: rippling light in clear water; under the carpet, the dark underside of the weed with a few
+  // small bright gaps
+  const surf = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.ShaderMaterial({ uniforms: { uTime: G.uTime, uClear: { value: clear ? 1 : 0 }, uFog: { value: new THREE.Color(water) }, uDens: { value: dens } }, side: THREE.DoubleSide, depthWrite: false,
+    vertexShader: 'varying vec2 vP; varying float vD; void main() { vP = position.xy; vec4 mv = modelViewMatrix * vec4(position, 1.0); vD = -mv.z; gl_Position = projectionMatrix * mv; }',
+    fragmentShader: `uniform float uTime; uniform float uClear; uniform vec3 uFog; uniform float uDens; varying vec2 vP; varying float vD; float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);} float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+      void main(){ float c = n(vP*1.3+uTime*0.4)*n(vP*2.1-uTime*0.3); float caust = pow(abs(sin((n(vP*0.9+uTime*0.25)+n(vP*1.7-uTime*0.2))*6.0)), 6.0);
+        vec3 clearCol = mix(vec3(0.42,0.72,0.72), vec3(0.8,0.97,0.93), c) + caust * 0.22;
+        float leaves = n(vP*5.0) * 0.6 + n(vP*13.0) * 0.4; float gap = smoothstep(0.9, 0.93, n(vP*1.4 + vec2(3.0, 7.0))) * smoothstep(0.35, 0.6, leaves);
+        vec3 carpet = mix(mix(vec3(0.06,0.13,0.05), vec3(0.17,0.3,0.1), leaves), vec3(0.62,0.85,0.6), gap);
+        vec3 col = mix(carpet, clearCol, uClear); float f = 1.0 - exp(-uDens * uDens * vD * vD * 0.6);
+        gl_FragColor = vec4(mix(col, uFog, clamp(f, 0.0, 1.0)), 1.0);
+        #include <colorspace_fragment>
+      }` }));
+  surf.rotation.x = Math.PI / 2; surf.position.set(0, 0.6, -20); g.add(surf);
+  // shafts of light: many soft ones in clear water, a few thin ones through the gaps in the carpet, the brightest falling on the branch
+  const tex = shaftTex(), sm = new THREE.MeshBasicMaterial({ map: tex, color: clear ? '#d8fff2' : '#cfeeb0', transparent: true, opacity: clear ? 0.13 : 0.22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+  const shafts = clear ? Array.from({ length: 11 }, (_, i) => [(hash(i, 2) - 0.5) * 12, -2.5 - hash(i, 3) * 14, 0.8 + hash(i, 1) * 1.4]) : [[1.0, -4.6, 0.55], [-3.0, -8.5, 0.22], [3.6, -11, 0.25]];
+  for (const [x, z, w] of shafts) { const r = new THREE.Mesh(new THREE.PlaneGeometry(w, 3.4), sm); r.position.set(x, -0.95, z); r.rotation.z = 0.15; g.add(r); const r2 = r.clone(); r2.rotation.y = Math.PI / 2; g.add(r2); }
+  // waterweed on the bed, which sways
+  const ww = []; for (let i = 0; i < (clear ? 34 : 16); i++) { const x = (hash(i, 31) - 0.5) * 15, z = -1.5 - hash(i, 32) * 18; if (Math.abs(x) < 1.6 && z > -6) continue; ww.push([x, -2.6, z, 0.55 + hash(i, 33) * 0.6, hash(i, 34) * 6, clear ? null : '#93a47c']); }
+  const weedMesh = plant(g, 'waterweed', ww, { shadow: false });
+  // thin roots that hang from the carpet
+  if (!clear) { const wb = new Boxes(); for (let i = 0; i < 140; i++) { const x = (hash(i, 1) - 0.5) * 24, z = 0.5 - hash(i, 2) * 22, l = 0.2 + hash(i, 4) * 0.45; wb.box(x, 0.5 - l, z, 0.025, l, 0.025, ['#4a6e36', '#567a40', '#628a4a'][i % 3]); } g.add(wb.mesh(vcMat())); }
+  const fish = clear ? troutShoal(g, riffle ? 12 : 8, riffle ? [0.6, -1.5, -6.2] : [0.3, -1.5, -6.5], { under: true }) : null;
+  const branch = which === 'C4' ? sunkenBranch(g, [1.0, -2.4, -4.6]) : null;
+  return { group: g, eye: [0, -1.25, 2.5], at: [0, -1.75, -8], fov: 52, clear, fish, branch, weed: weedMesh };
 }

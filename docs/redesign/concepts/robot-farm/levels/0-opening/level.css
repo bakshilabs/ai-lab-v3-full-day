@@ -1,0 +1,55 @@
+/* The opening of Robot Farm. The kit's page is used as it is; these rules add the level's own parts and keep the owner's rules:
+   yellow only for things that can be clicked, every word at least 14 pixels, and a band whose height never changes. */
+
+/* the kit's step pill is yellow and cannot be clicked, so it is not used (yellow means clickable) */
+.step, .first, .over { display: none !important; }
+.view .top { z-index: 8; }
+.trial { font-size: 14px !important; max-width: 230px; }
+
+/* the band: Florence's words, the buttons that cause something in the farm (their own place), and the button that moves the story on (always at the right end) */
+.band .right { display: grid !important; grid-template-columns: minmax(0, 1fr) 214px 214px; gap: 12px; align-items: center; }
+.band .right .tray { display: none !important; }
+.band .say { max-width: none; }
+.act, .go { display: flex; flex-direction: column; gap: 12px; align-items: stretch; justify-content: center; min-height: 56px; }
+.act .btn, .go .btn { white-space: normal; line-height: 1.15; min-height: 60px; padding: 10px 14px; }
+.go .btn { min-height: 76px; }
+.say.nudge { animation: nudge 0.5s ease; }
+@keyframes nudge { 20% { transform: translateX(-6px); } 45% { transform: translateX(5px); } 70% { transform: translateX(-3px); } }
+
+/* the dawn mist that rises over the picture while the taxi comes down to the farm */
+/* a quick double click must never paint Florence's words or a label blue, as selected text */
+body, .band, .top, .plates, .rf-card { -webkit-user-select: none; user-select: none; }
+/* the title and the placeholder label answer the pointer with a small nod (farm/alive.js), so they take the pointer although the kit's top row does not */
+.top .chip, .top #label { pointer-events: auto; cursor: default; }
+#veil { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0;
+  background: radial-gradient(ellipse at 50% 60%, #fff6ee 0%, #fbe2dc 45%, #f2cfc9 100%); }
+
+/* the signs of the towns on the world map (the rules of the Sky Routes journey, with Robot Farm marked as next without the button yellow) */
+.plate.town { display: flex; align-items: center; gap: 7px; padding: 3px 9px 4px 4px; font-size: 14px; background: rgba(255, 250, 240, 0.92); border-width: 2px; box-shadow: 0 3px 0 var(--ui-shade); pointer-events: none; }
+.plate.town b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ui-ink-soft); color: #fff; font: 800 14px/1 var(--ui-display); }
+.plate.town em { font: 800 14px/1 var(--ui-display); font-style: normal; padding: 3px 7px 4px; border-radius: 999px; background: var(--ui-ink); color: #fff; }
+.plate.town.done { background: #fff; border-width: 3px; font-size: 17px; padding: 6px 12px 7px 7px; }
+.plate.town.done b { background: var(--ui-good); width: 30px; height: 30px; font-size: 17px; }
+.plate.town.done em { background: var(--ui-good); } .plate.town.done em::before { content: "\2713\00a0"; }
+.plate.town.next { background: #fff; border-width: 4px; font-size: 21px; padding: 7px 14px 8px 8px; box-shadow: 0 5px 0 var(--ui-ink); }
+.plate.town.next b { background: #c9573d; width: 34px; height: 34px; font-size: 19px; }
+.plate.town.next em { background: #c9573d; font-size: 16px; }
+
+/* speech bubbles: Pip's answers and Grandad Joe's call. They do not catch the mouse */
+.plate.speech { pointer-events: none; transform: translate(-50%, calc(-100% - 14px)); background: #fff; border: 3px solid var(--ui-ink); border-radius: 18px; padding: 8px 16px 9px; font: 800 22px/1.15 var(--ui-display); white-space: nowrap; box-shadow: 0 4px 0 var(--ui-shade); }
+.plate.speech::after { content: ""; position: absolute; left: 50%; bottom: -14px; margin-left: -10px; border: 11px solid transparent; border-top-color: var(--ui-ink); border-bottom: 0; }
+.plate.speech::before { content: ""; position: absolute; left: 50%; bottom: -9px; margin-left: -7px; border: 8px solid transparent; border-top-color: #fff; border-bottom: 0; z-index: 1; }
+.plate.speech.unsure { background: #e4f2ff; }
+.plate.speech.unsure::before { border-top-color: #e4f2ff; }
+/* Grandad Joe's bubble opens to the left of him, with its tail near its right end, so it stays clear of Pip's head */
+.plate.speech.joe { white-space: normal; width: 244px; font-size: 19px; }
+@media (min-width: 1200px) { .plate.speech.joe { transform: translate(-88%, calc(-100% - 14px)); } .plate.speech.joe::after, .plate.speech.joe::before { left: 88%; } }
+.plate.speech.pop { animation: pop 0.3s ease-out; }
+@keyframes pop { 0% { transform: translate(-50%, calc(-100% - 14px)) scale(0.6); } 100% { transform: translate(-50%, calc(-100% - 14px)) scale(1); } }
+
+/* the robot's eye and the match card come from farm/eye.js; the card closes on any click */
+.rf-card { cursor: default; pointer-events: auto; }
+.rf-card .rf-said { display: block; margin-bottom: 8px; font: 800 20px/1.2 var(--ui-display); }
+.rf-eye { z-index: 7; }
+
+@media (max-height: 700px) { .go .btn { min-height: 64px; } }

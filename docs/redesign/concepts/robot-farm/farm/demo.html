@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Farm postcards</title>
+<!-- The seven postcards of the shared farm (DIRECTION.md section 13): one picture from each level's camera at that level's time and season,
+     with the people and robots where the brief puts them. demo.html?shot=opening chooses one: opening, table, weeds, doctor, water, harvest, supper.
+     The band shows the level's first words from Florence, which are placeholders taken from the brief. -->
+<link rel="stylesheet" href="../../../ui/tokens.css">
+<link rel="stylesheet" href="../../level-kit/kit.css">
+<style>
+  /* The kit's step pill is yellow; a postcard has nothing to click, so it is hidden here (yellow means clickable). The kit is not changed. */
+  .step, .first, .over, .tray:empty { display: none !important; }
+</style>
+</head>
+<body>
+<script type="module" src="demo.js"></script>
+</body>
+</html>

@@ -150,7 +150,7 @@ export function groundAt(x, z) { const u = x / SQ + 16, v = z / SQ + 12, w = wat
     const deep = riffle ? 0.38 + 0.12 * noise(x * 0.6, z * 0.6) : brk ? 0.55 : pool ? 0.6 + Math.min(1.6, w * 0.12) : 0.45 + Math.min(1.2, w * 0.14);
     return -Math.min(deep, 0.12 + w * 0.22); }
   const d = -w;   // how far from the water, in units
-  let h = 0.55 + Math.min(1.1, d * 0.22) + noise(x * 0.045, z * 0.045) * 1.1;
+  let h = 0.34 + Math.min(1.2, d * 0.1) + noise(x * 0.045, z * 0.045) * 1.1 * Math.min(1, d / 10);
   const k = kindAt(Math.floor(u), Math.floor(v));
   if (k === 'wetwood') h = 0.12 + noise(x * 0.25, z * 0.25) * 0.5 - 0.22;   // shallow water stands between the trees
   if (k === 'marsh' || k === 'reeds') h = Math.min(h, 0.22 + noise(x * 0.2, z * 0.2) * 0.35);

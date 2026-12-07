@@ -21,9 +21,10 @@ function alder() { const b = new Boxes(), tr = '#4a3f36';
 function willow() { const b = new Boxes(), tr = '#5d5346', L = ['#7fa66b', '#89ae74', '#759d62', '#93b77d'];
   b.box(0, 0, 0, 0.9, 2.2, 0.8, tr, { a: 0 }); b.box(0.5, 1.8, 0, 0.45, 1.6, 0.45, tr, { rz: -0.5, a: 0.05 }); b.box(-0.5, 1.8, 0.2, 0.45, 1.5, 0.45, tr, { rz: 0.55, a: 0.05 });
   b.box(0, 3.0, 0, 5.2, 1.4, 4.8, L[0], { a: 0.35, top: '#9cc283' }); b.box(0.3, 4.2, -0.2, 3.8, 1.2, 3.6, L[1], { a: 0.45 }); b.box(-0.2, 5.2, 0.1, 2.2, 0.9, 2.2, L[3], { a: 0.55 });
-  for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, r = 2.2 + hash(i, 1) * 0.5, len = 1.8 + hash(i, 2) * 1.5; b.box(Math.cos(a) * r, 3.1 - len, Math.sin(a) * r, 0.34, len, 0.34, L[i % 4], { a: 0.7 }); }
+  for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2 + hash(i, 9) * 0.3, r = 2.0 + hash(i, 1) * 0.6, len = 1.0 + hash(i, 2) * 1.3; b.box(Math.cos(a) * r, 3.15 - len, Math.sin(a) * r, 0.5, len, 0.5, L[i % 4], { a: 0.7, ry: a }); }
+  b.box(1.6, 3.6, 1.2, 1.8, 1.0, 1.6, L[2], { a: 0.4 }); b.box(-1.7, 3.5, -0.9, 1.6, 1.0, 1.8, L[1], { a: 0.4 });
   return b; }
-function oak() { const b = new Boxes(), tr = '#5a4a3c', L = ['#3e7a38', '#47853f', '#376f33', '#4f8f45'];
+function oak() { const b = new Boxes(), tr = '#5a4a3c', L = ['#357a44', '#3e854a', '#2e6e3c', '#468f52'];
   b.box(0, 0, 0, 0.8, 3.6, 0.8, tr, { a: 0 }); b.box(0.9, 2.8, 0, 0.4, 1.8, 0.4, tr, { rz: -0.9, a: 0.05 }); b.box(-0.8, 3.0, 0.3, 0.38, 1.6, 0.38, tr, { rz: 0.8, a: 0.05 });
   [[0, 3.4, 0, 4.6, 2.2, 4.4], [1.9, 4.0, 0.4, 2.6, 1.9, 2.8], [-1.8, 4.2, -0.4, 2.6, 1.9, 2.6], [0.3, 5.3, 1.3, 2.8, 1.7, 2.2], [-0.4, 5.6, -1.1, 2.6, 1.6, 2.4], [0.2, 6.6, 0, 2.4, 1.3, 2.4]].forEach(([x, y, z, w, h, d], i) => b.box(x, y, z, w, h, d, L[i % 4], { a: 0.2 + y / 12, top: jit(L[i % 4], i, 5, 0.14) }));
   return b; }
@@ -50,12 +51,13 @@ function lily() { const b = new Boxes(); b.box(0, 0.01, 0, 0.9, 0.04, 0.9, '#3f8
   // the white flower: petals in two rings and a pale rose-white middle
   b.box(0.1, 0.05, -0.05, 0.36, 0.1, 0.36, '#ffffff', { ry: 0.4, a: 0.05 }); b.box(0.1, 0.05, -0.05, 0.36, 0.1, 0.36, '#f4f4f6', { ry: 1.2, a: 0.05 }); b.box(0.1, 0.12, -0.05, 0.2, 0.1, 0.2, '#ffffff', { ry: 0.8, a: 0.05 }); b.box(0.1, 0.2, -0.05, 0.08, 0.05, 0.08, '#f5d9d0', { a: 0.05 });
   return b; }
-export const SPECIES = { alder, willow, oak, hazel, reed, grass, flowers, fern, marram, sedge, lily };
+function waterweed() { const b = new Boxes(); for (let i = 0; i < 7; i++) { const x = (hash(i, 1) - 0.5) * 0.6, z = (hash(i, 2) - 0.5) * 0.6, h = 0.9 + hash(i, 3) * 1.2, n = 4; for (let k = 0; k < n; k++) b.box(x + Math.sin(k * 0.9 + i) * 0.05, h * k / n, z, 0.12, h / n + 0.02, 0.025, ['#3f7a3a', '#4c8a40', '#5a9a48', '#3a6e34'][(i + k) % 4], { ry: hash(i, 4) * 3, a: 0.2 + (k / n) * 0.9 }); } return b; }
+export const SPECIES = { alder, willow, oak, hazel, reed, grass, flowers, fern, marram, sedge, lily, waterweed };
 
 // ---- the material: leaves in the wind, bending from a point, shivering --------------------------------------------------------------------
 const mats = {};
 function floraMat(kind) { if (mats[kind]) return mats[kind];
-  const m = new THREE.MeshLambertMaterial({ vertexColors: true }), bendy = ['reed', 'grass', 'flowers', 'fern', 'marram', 'sedge'].includes(kind), lilyK = kind === 'lily';
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true }), bendy = ['reed', 'grass', 'flowers', 'fern', 'marram', 'sedge', 'waterweed'].includes(kind), lilyK = kind === 'lily';
   m.onBeforeCompile = (sh) => { sh.uniforms.uTime = G.uTime; sh.uniforms.uWind = G.uWind; sh.uniforms.uBend = G.uBend;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
 attribute float aK; attribute float aShiv; uniform float uTime; uniform float uWind; uniform vec4 uBend;`).replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -94,7 +96,7 @@ export function tickFlora(dt) { for (const m of shivering) { const a = m.geometr
 
 // ---- the Lookout Oak --------------------------------------------------------------------------------------------------------------------------
 export function lookoutOak(parent, x, y, z) {
-  const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); const b = new Boxes(), tr = '#5b4a3c', trD = '#4d3f33', L = ['#3a7536', '#447f3c', '#336c30', '#4c8a43', '#2f6630'];
+  const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); const b = new Boxes(), tr = '#5b4a3c', trD = '#4d3f33', L = ['#33754a', '#3c8050', '#2d6c42', '#458a56', '#2a6640'];
   b.box(0, 0, 0, 2.2, 7.5, 2.0, tr, { a: 0 }); b.box(0, -0.2, 0, 3.2, 1.2, 3.0, trD); for (const [rx, rz] of [[1.6, 0.4], [-1.5, -0.6], [0.3, 1.6], [-0.4, -1.6]]) b.box(rx, -0.1, rz, 1.0, 0.7, 1.0, trD, { ry: rx });
   // great limbs
   for (const [ax, ay, az, len, rz, ry] of [[1.6, 5.4, 0, 6, -1.0, 0], [-1.6, 5.8, 0.2, 5.5, 1.0, 0.2], [0, 6.2, 1.4, 5, -0.9, -1.6], [0.1, 6.0, -1.5, 5, 0.95, 1.5]]) b.box(ax, ay, az, 0.9, len, 0.9, tr, { rz, ry, a: 0.05 });

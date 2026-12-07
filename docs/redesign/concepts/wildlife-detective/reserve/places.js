@@ -46,14 +46,16 @@ function station(g, o) { const p = PLACES.rangerStation, cx = p.x, cz = p.z - 1.
   b.box(cx + 2.5, y, cz + 2.2, 3.0, 0.9, 1.6, WOOD2, { top: WOODL }); for (const [lx, lz] of [[-1.2, -0.6], [1.2, -0.6], [-1.2, 0.6], [1.2, 0.6]]) b.box(cx + 2.5 + lx, y, cz + 2.2 + lz, 0.14, 0.86, 0.14, WOOD2);
   const lamps = []; for (const lx of [-4.5, 0, 4.5]) { b.box(cx + lx, y + Hh - 0.6, cz + 0.6, 0.05, 0.6, 0.05, '#2c2c2c'); b.box(cx + lx, y + Hh - 0.95, cz + 0.6, 0.6, 0.35, 0.6, '#4a3a2a'); gl.box(cx + lx, y + Hh - 1.12, cz + 0.6, 0.38, 0.2, 0.38, '#ffb066'); lamps.push([cx + lx, y + Hh - 1.2, cz + 0.6]); }
   // window glass: dark by day, amber at night
-  for (const [a, c] of winS.map((w) => [w[0], w[1]])) gl.box(x0 + (a + c) / 2, y + 1.0, z1, c - a, 1.4, 0.06, '#ffb066'); for (const [a, c] of [[1.2, 2.8], [12.2, 13.8]]) gl.box(x0 + (a + c) / 2, y + 1.0, z0, c - a, 1.4, 0.06, '#ffb066');
-  gl.box(x0, y + 1.0, z0 + 4.5, 0.06, 1.4, 1.8, '#ffb066'); gl.box(x1, y + 1.0, z0 + 4.5, 0.06, 1.4, 1.8, '#ffb066');
+  const wg = new Boxes(); for (const [a, c] of winS.map((w) => [w[0], w[1]])) wg.box(x0 + (a + c) / 2, y + 1.0, z1, c - a, 1.4, 0.06, '#ffb066'); for (const [a, c] of [[1.2, 2.8], [12.2, 13.8]]) wg.box(x0 + (a + c) / 2, y + 1.0, z0, c - a, 1.4, 0.06, '#ffb066');
+  wg.box(x0, y + 1.0, z0 + 4.5, 0.06, 1.4, 1.8, '#ffb066'); wg.box(x1, y + 1.0, z0 + 4.5, 0.06, 1.4, 1.8, '#ffb066');
   for (const [a, c] of winS) { b.box(x0 + (a + c) / 2, y + 0.92, z1 + 0.18, c - a + 0.3, 0.12, 0.3, WOODL); b.box(x0 + (a + c) / 2 - (c - a) / 2 - 0.2, y + 0.9, z1 + 0.2, 0.3, 1.6, 0.1, '#3f6a4a'); }
   const m = b.mesh(vcMat('wet')); g.add(m); const gm = new THREE.Mesh(gl.geometry(), glow('#ffb066', 0.15)); g.add(gm);
+  // the window glass: warm from outside at night; inside(true) shows it as the blue dusk seen from inside the room (level 5)
+  const wmat = glow('#ffb066', 0.15), dusk = new THREE.MeshBasicMaterial({ color: new THREE.Color('#5d74b4').multiplyScalar(0.75) }), wm = new THREE.Mesh(wg.geometry(), wmat); g.add(wm);
   const lights = lamps.map(([lx, ly, lz]) => { const l = new THREE.PointLight('#ffb070', 0, 12, 1.6); l.position.set(lx, ly, lz); g.add(l); return l; });
   const sign = new Boxes(); sign.box(cx - 1, y + 2.75, z1 + 0.3, 3.4, 0.7, 0.12, '#3f6a4a'); sign.box(cx - 1, y + 2.85, z1 + 0.38, 2.9, 0.5, 0.04, '#e9e2d2'); g.add(sign.mesh(vcMat()));
   return { mesh: m, x: cx, z: cz, y, room: { x0: x0 + t, x1: x1 - t, z0: z0 + t, z1: z1 - t, floor: y + 0.08, ceiling: y + Hh, longWall: { x0: x0 + 3, x1: x1 - 3, z: z0 + t / 2 + 0.05 }, windows: [[x0 + 2, y + 1.7, z0], [x0 + 13, y + 1.7, z0], [x0, y + 1.7, z0 + 4.5], [x1, y + 1.7, z0 + 4.5]] },
-    door: [x0 + 4.9, y, z1 + 0.3], porch: [cx, y + 0.12, pz], stove: [sx, y, sz], lamps, lights, pennant: [x1 - 0.6, y + Hh + 2.6, z1 - 0.4],
+    inside: (on = true) => { wm.material = on ? dusk : wmat; }, door: [x0 + 4.9, y, z1 + 0.3], porch: [cx, y + 0.12, pz], stove: [sx, y, sz], lamps, lights, pennant: [x1 - 0.6, y + Hh + 2.6, z1 - 0.4],
     drips: [...Array.from({ length: 14 }, (_, i) => [x0 + 0.5 + i * L / 14, y + 2.75, pz + 2.1, y - 0.4]), ...Array.from({ length: 10 }, (_, i) => [x0 - 0.8 + i * (L + 1.6) / 9, y + Hh + 0.2, cz + 0.4 - (D + 2) / 2, gy(x0 + i * 1.6, z0 - 1.6)])] }; }
 
 // ---- the Hide: a timber bird hide on stilts on the pool's west shore, long north to south, with a long shuttered window to the east -----------
@@ -80,7 +82,7 @@ function hide(g) { const p = PLACES.hide, cx = p.x + 0.6, cz = p.z, L = 10, D = 
     drips: Array.from({ length: 12 }, (_, i) => [x1 + 0.45, fy + Hh + 0.0, z0 + 0.3 + i * L / 11.5, gy(x1 + 0.5, z0 + i)]) }; }
 
 // ---- the Boathouse Lab: a floating timber lab at the west end of the Footbridge ----------------------------------------------------------------
-function lab(g) { const p = PLACES.boathouseLab, py = 0.32, x0 = -12.8, x1 = -5.6, z0 = -24.6, z1 = -15.4, cabX0 = -9.4, b = new Boxes(), gl = new Boxes();
+function lab(g) { const p = PLACES.boathouseLab, py = 0.32, x0 = -10.0, x1 = -2.8, z0 = -24.0, z1 = -15.0, cabX0 = -6.6, b = new Boxes(), gl = new Boxes();
   b.box((x0 + x1) / 2, py - 0.45, (z0 + z1) / 2, x1 - x0, 0.45, z1 - z0, '#5a5a56', { top: '#6a6a64' });              // the floats
   for (let i = 0; i < 12; i++) b.box((x0 + cabX0) / 2, py, z0 + 0.4 + i * (z1 - z0 - 0.8) / 11, cabX0 - x0, 0.14, (z1 - z0 - 0.8) / 11 * 0.92, jit('#9a7a58', i, 5, 0.06), { top: jit('#a8865f', i, 6, 0.05) });   // the deck boards
   b.box((cabX0 + x1) / 2, py, (z0 + z1) / 2, x1 - cabX0, 0.14, z1 - z0, '#8a6c4e');
@@ -88,22 +90,32 @@ function lab(g) { const p = PLACES.boathouseLab, py = 0.32, x0 = -12.8, x1 = -5.
   logWall(b, x1, z0 + 0.2, x1, z1 - 0.2, py + 0.14, Hh, 0.25, [[2.4, 5.6, py + 1.2, py + 2.2]]); logWall(b, cabX0, z0 + 0.2, x1, z0 + 0.2, py + 0.14, Hh, 0.25, [[1.4, 2.6, py + 1.2, py + 2.2]]); logWall(b, cabX0, z1 - 0.2, x1, z1 - 0.2, py + 0.14, Hh, 0.25);
   [[x1 - cabX0 + 1.0, z1 - z0 + 0.8], [x1 - cabX0 - 0.6, z1 - z0 - 1.4], [x1 - cabX0 - 2.2, z1 - z0 - 3.6]].forEach(([w, d], k) => b.box((cabX0 + x1) / 2, py + Hh + 0.14 + k * 0.5, (z0 + z1) / 2, w, 0.5, d, ROOF[k]));
   // the awning over the deck: cream canvas with green stripes, on two posts at the deck's west edge
-  const aw = new Boxes(); for (let i = 0; i < 9; i++) aw.box((x0 + cabX0) / 2 - 0.2, py + Hh + 0.1 - 0.05 * i * 0, z0 + 1.0 + i * (z1 - z0 - 2) / 9 + (z1 - z0 - 2) / 18, cabX0 - x0 + 0.6, 0.1, (z1 - z0 - 2) / 9, i % 2 ? '#e8e2d4' : '#3f7a55', { rz: 0.14 });
-  for (let i = 0; i < 9; i++) aw.box(x0 - 0.05, py + Hh - 0.62, z0 + 1.0 + i * (z1 - z0 - 2) / 9 + (z1 - z0 - 2) / 18, 0.06, 0.4, (z1 - z0 - 2) / 9, i % 2 ? '#e8e2d4' : '#3f7a55');
-  for (const zz of [z0 + 1.1, z1 - 1.1]) b.box(x0 + 0.2, py + 0.14, zz, 0.18, Hh - 0.5, 0.18, WOOD2);
+  const aw = new Boxes(); for (let i = 0; i < 9; i++) aw.box((x0 + cabX0) / 2 - 0.2, py + Hh + 0.35, z0 + 1.0 + i * (z1 - z0 - 2) / 9 + (z1 - z0 - 2) / 18, cabX0 - x0 + 0.6, 0.1, (z1 - z0 - 2) / 9, i % 2 ? '#ece6d8' : '#7ea08a', { rz: 0.14 });
+  for (let i = 0; i < 9; i++) aw.box(x0 - 0.05, py + Hh - 0.32, z0 + 1.0 + i * (z1 - z0 - 2) / 9 + (z1 - z0 - 2) / 18, 0.06, 0.4, (z1 - z0 - 2) / 9, i % 2 ? '#ece6d8' : '#7ea08a');
+  for (const zz of [z0 + 1.1, z1 - 1.1]) b.box(x0 + 0.2, py + 0.14, zz, 0.18, Hh - 0.2, 0.18, WOOD2);
   // the test bench along the cabin wall, a rack of bottles, the screen of the buoys on the wall
   const bx = cabX0 - 0.55, bz = (z0 + z1) / 2 - 1.6; b.box(bx, py + 0.14, bz, 0.95, 0.95, 3.4, '#8a6c4e', { top: '#b09070' }); b.box(bx, py + 0.14, bz, 0.8, 0.3, 3.2, '#6f563e');
-  for (let i = 0; i < 6; i++) { b.box(bx + 0.18, py + 1.09, bz - 1.2 + i * 0.42, 0.22, 0.42, 0.22, '#e8eef0'); b.box(bx + 0.18, py + 1.51, bz - 1.2 + i * 0.42, 0.12, 0.08, 0.12, '#3f6a4a'); }
-  b.box(bx - 0.05, py + 1.09, bz + 1.15, 0.5, 0.06, 0.8, '#6a6a6a');
+  // on the bench: a rack of test tubes, three small sample bottles, an open notebook and a pencil, a magnifying glass, a colour chart, a small
+  // microscope and two dishes
+  { const y0 = py + 1.09, LQ = ['#9ec4a8', '#b49a78', '#8fb7b0', '#a9b98e', '#c9d2cc', '#94ad86'];
+    b.box(bx + 0.12, y0, bz - 1.2, 0.2, 0.05, 0.74, '#7a5a3e'); b.box(bx + 0.12, y0 + 0.17, bz - 1.2, 0.2, 0.04, 0.74, '#7a5a3e'); for (const e of [-1, 1]) b.box(bx + 0.12, y0, bz - 1.2 + e * 0.35, 0.2, 0.2, 0.04, '#7a5a3e');
+    for (let i = 0; i < 6; i++) { const z = bz - 1.48 + i * 0.11; b.box(bx + 0.12, y0 + 0.03, z, 0.05, 0.26, 0.05, '#e6eef0'); b.box(bx + 0.12, y0 + 0.03, z, 0.056, 0.11, 0.056, LQ[i]); }
+    for (let i = 0; i < 3; i++) { const z = bz - 0.62 + i * 0.17; b.box(bx + 0.2, y0, z, 0.12, 0.2, 0.12, '#eef3f2'); b.box(bx + 0.2, y0 + 0.2, z, 0.08, 0.04, 0.08, '#3f6a4a'); b.box(bx + 0.2, y0 + 0.01, z, 0.124, 0.1, 0.124, LQ[i + 2]); }
+    b.box(bx - 0.12, y0, bz + 0.05, 0.36, 0.025, 0.52, '#f4efe2'); b.box(bx - 0.12, y0 + 0.025, bz + 0.05, 0.36, 0.004, 0.02, '#8a6c4e'); for (let k = 0; k < 4; k++) b.box(bx - 0.12, y0 + 0.026, bz - 0.12 + k * 0.06 + (k > 1 ? 0.12 : 0), 0.26, 0.003, 0.012, '#9aa3ac');
+    b.box(bx - 0.02, y0 + 0.02, bz + 0.42, 0.025, 0.025, 0.24, '#4f6a8a', { ry: 0.5 });
+    for (const [dx, dz, w, d] of [[0, 0.075, 0.16, 0.02], [0, -0.075, 0.16, 0.02], [0.075, 0, 0.02, 0.13], [-0.075, 0, 0.02, 0.13]]) b.box(bx + 0.2 + dx, y0, bz + 0.5 + dz, w, 0.025, d, '#2f3438'); b.box(bx + 0.2, y0, bz + 0.68, 0.035, 0.025, 0.2, '#6b4a32');
+    b.box(bx - 0.25, y0, bz + 0.7, 0.2, 0.01, 0.3, '#ffffff'); ['#5f8a4a', '#8aa86a', '#b49a78', '#6e5a44'].forEach((c, k) => b.box(bx - 0.25, y0 + 0.01, bz + 0.6 + k * 0.065, 0.14, 0.004, 0.05, c));
+    b.box(bx + 0.15, y0, bz + 1.0, 0.2, 0.04, 0.24, '#3a3f44'); b.box(bx + 0.22, y0 + 0.04, bz + 0.94, 0.05, 0.32, 0.06, '#3a3f44'); b.box(bx + 0.14, y0 + 0.2, bz + 1.02, 0.07, 0.18, 0.07, '#596068', { rz: 0.3 }); b.box(bx + 0.15, y0 + 0.12, bz + 1.0, 0.16, 0.02, 0.16, '#2a2e32');
+    for (const dz of [1.3, 1.48]) { b.box(bx - 0.12, y0, bz + dz, 0.15, 0.025, 0.15, '#dfe9ea'); b.box(bx - 0.12, y0 + 0.005, bz + dz, 0.12, 0.012, 0.12, '#9ec4a8'); } }
   const scr = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.3), new THREE.MeshBasicMaterial({ color: '#1c2a2e' })); scr.position.set(cabX0 - 0.15, py + 1.95, bz + 2.7); scr.rotation.y = -Math.PI / 2; g.add(scr); b.box(cabX0 - 0.12, py + 1.25, bz + 2.7, 0.1, 1.45, 2.4, '#3a3a36');
   // the gangway to the bank, and a little rope rail
-  for (let i = 0; i < 6; i++) b.box(x0 - 0.6 - i * 0.62, py + 0.08 + i * 0.22, (z0 + z1) / 2 + 1.0, 0.6, 0.12, 1.6, '#9a7a58');
+  for (let i = 0; i < 6; i++) b.box(x0 - 0.3 - i * 0.62, py + 0.08 + i * 0.22, (z0 + z1) / 2 + 1.0, 0.64, 0.12, 1.6, '#9a7a58');
   for (let i = 0; i < 10; i++) b.box(x0 + 0.05, py + 0.14, z0 + 0.5 + i * (z1 - z0 - 1) / 9, 0.12, 1.0, 0.12, WOOD2); b.box(x0 + 0.05, py + 1.05, (z0 + z1) / 2, 0.08, 0.08, z1 - z0 - 1, '#c9b89a');
   for (const [a, c] of [[1.4, 3.2]]) gl.box(cabX0 - 0.02, py + 1.2, z1 - 0.2 - (a + c) / 2, 0.05, 1.0, c - a, '#ffb066'); gl.box(x1 + 0.02, py + 1.2, z0 + 0.2 + 4, 0.05, 1.0, 3.2, '#ffb066');
   const m = b.mesh(vcMat('wet')); g.add(m); const am = aw.mesh(vcMat('wet')); g.add(am); const gm = new THREE.Mesh(gl.geometry(), glow('#ffb066', 0.12)); g.add(gm);
   const lamp = new THREE.PointLight('#ffb070', 0, 10, 1.6); lamp.position.set(bx - 1.2, py + Hh - 0.4, bz); g.add(lamp);
   return { mesh: m, x: (x0 + x1) / 2, z: (z0 + z1) / 2, deck: [x0 + 1.4, py + 0.14, z0 + 2.4], deckY: py + 0.14, bench: [bx, py + 1.09, bz], screen: scr, screenAt: [cabX0 - 0.16, py + 1.95, bz + 2.7], bottles: [bx + 0.18, py + 1.09, bz - 1.2], lights: [lamp],
-    drips: Array.from({ length: 12 }, (_, i) => [x0 - 0.2, py + Hh - 0.62, z0 + 1 + i * (z1 - z0 - 2) / 11, 0]) }; }
+    drips: Array.from({ length: 12 }, (_, i) => [x0 - 0.2, py + Hh - 0.32, z0 + 1 + i * (z1 - z0 - 2) / 11, 0]) }; }
 
 // ---- the Footbridge: an old stone arch with a wooden rail ---------------------------------------------------------------------------------------
 function footbridge(g) { const z = -27.3, xa = -8.6, xb = 10.4, b = new Boxes(), top = 2.6, w = 2.8;

@@ -17,8 +17,8 @@ function building(b, x, z, w, d, h, o = {}) {
   b.box('stone', x, z, w + 0.5, d + 0.5, h, 0.42, '#ead0a2', { dist });
   const rc = o.roofColour || roofCol(i), steps = o.steps ?? 2; let y = h + 0.42;
   if (o.roof === 'pitched') { const along = w >= d; const L = along ? w : d, S = (along ? d : w) / 2 + 0.3, t = 0.35, ang = 0.55;
-    for (const s of [-1, 1]) { const g = new THREE.BoxGeometry(along ? L + 0.4 : S * 1.16, t, along ? S * 1.16 : L + 0.4); if (along) g.rotateX(-s * ang); else g.rotateZ(s * ang); g.translate(x + (along ? 0 : s * S * 0.5), y + Math.sin(ang) * S * 0.5, z + (along ? s * S * 0.5 : 0)); b.geo('copper', g, rc); }
-    b.box('stone', x, z, along ? w - 0.2 : 0.2, along ? 0.2 : d - 0.2, y, Math.sin(ang) * S * 0.98, st, { dist });
+    for (const s of [-1, 1]) { const g = new THREE.BoxGeometry(along ? L + 0.4 : S * 1.16, t, along ? S * 1.16 : L + 0.4); if (along) g.rotateX(s * ang); else g.rotateZ(-s * ang); g.translate(x + (along ? 0 : s * S * 0.5), y + Math.sin(ang) * S * 0.5, z + (along ? s * S * 0.5 : 0)); b.geo('copper', g, rc); }
+    { const tri = new THREE.Shape(); const hw = (along ? d : w) / 2; tri.moveTo(-hw, 0); tri.lineTo(hw, 0); tri.lineTo(0, Math.tan(ang) * hw * 0.98); tri.lineTo(-hw, 0); const pg = new THREE.ExtrudeGeometry(tri, { depth: (along ? w : d) - 0.1, bevelEnabled: false }); pg.translate(0, 0, -((along ? w : d) - 0.1) / 2); if (along) pg.rotateY(Math.PI / 2); pg.translate(x, y, z); b.geo('stone', pg, st, { dist }); }
   } else for (let k = 0; k < steps; k++) { const s = 1 - (k + 1) * 0.2; b.box('copper', x, z, w * s + 0.4, d * s + 0.4, y, 0.9, rc); y += 0.9; }
   // a door on the front, with a warm fanlight
   if (o.door) { const [dx, dz, rot] = o.door; b.box('plain', x + dx, z + dz, 1.2, 0.2, 0.6, 2.0, '#3a2a20', { rot }); b.box('glow', x + dx, z + dz, 1.0, 0.24, 2.6, 0.45, AMBER, { dist, k: 2, rot }); }
@@ -54,13 +54,14 @@ export function buildPlaces(parent, o = {}) {
   for (let k = 0; k <= 22; k++) b.box('copper', GH.x - 5.4 + k * (10.8 / 22), GH.z2 + 2.7, 0.08, 0.08, 12, 1.1, COPPER); b.box('copper', GH.x, GH.z2 + 2.7, 11, 0.16, 13.1, 0.12, COPPER);
   for (const s of [-1, 1]) for (let k = 0; k <= 5; k++) b.box('copper', GH.x + s * 5.45, GH.z2 + 0.2 + k * 0.5, 0.08, 0.08, 12, 1.1, COPPER), b.box('copper', GH.x + s * 5.45, GH.z2 + 1.4, 0.12, 2.8, 13.1, 0.12, COPPER);
   b.box('plain', GH.x, GH.z2 + 0.08, 4, 0.12, 12, 2.8, '#2a1e18'); b.box('glow', GH.x, GH.z2 + 0.12, 3.4, 0.1, 12.2, 2.4, AMBER, { dist: 'gridHall', k: 1.4 });   // the balcony's doors, lit within
-  // the clock's dark face on the south wall, above the balcony
-  b.box('plain', GH.x, GH.z2 + 0.15, 7.6, 0.3, 16.4, 3.4, '#1a1e2c'); b.box('copper', GH.x, GH.z2 + 0.2, 8.0, 0.3, 16.1, 0.3, COPPER); b.box('copper', GH.x, GH.z2 + 0.2, 8.0, 0.3, 19.8, 0.3, COPPER);
+  // the clock's dark face on the south wall, over the doors and under the balcony, so that the square sees it at a child's eye height (QUESTIONS.md)
+  b.box('plain', GH.x, GH.z2 + 0.15, 7.6, 0.3, 7.2, 3.4, '#1a1e2c'); b.box('copper', GH.x, GH.z2 + 0.2, 8.0, 0.3, 6.9, 0.3, COPPER); b.box('copper', GH.x, GH.z2 + 0.2, 8.0, 0.3, 10.6, 0.3, COPPER);
   // the Watch Room at the top: glass to east and west, a stone wall to the north, and glass above a low wall to the south
   const WF = 25.4, WT = 30.2, wx1 = GH.x - 5, wx2 = GH.x + 5, wz1 = GH.z - 5, wz2 = GH.z + 5;
   b.box('stone', GH.x, wz1 + 0.25, 10, 0.5, WF, WT - WF, '#e2c28e', { dist: 'gridHall' });
   b.box('stone', GH.x, wz2 - 0.25, 10, 0.5, WF, 1.1, '#e2c28e', { dist: 'gridHall' });
-  for (const xx of [wx1, wx2]) { for (let k = 0; k <= 5; k++) b.box('copper', xx, wz1 + k * 2, 0.24, 0.24, WF, WT - WF, COPPER); b.box('copper', xx, GH.z, 0.26, 10, 28.6, 0.16, COPPER); b.box('copper', xx, GH.z, 0.3, 10, WF, 0.5, DARKC); }
+  // (the bars between the panes of the east and west glass are slim, so that the city beyond reads through them; the corners stay thick)
+  for (const xx of [wx1, wx2]) { for (let k = 0; k <= 5; k++) { const corner = k === 0 || k === 5; b.box('copper', xx, wz1 + k * 2, corner ? 0.24 : 0.09, corner ? 0.24 : 0.09, WF, WT - WF, COPPER); } b.box('copper', xx, GH.z, 0.12, 10, 28.6, 0.07, COPPER); b.box('copper', xx, GH.z, 0.3, 10, WF, 0.14, DARKC); }   // the east and west glass goes down to the floor
   for (let k = 0; k <= 5; k++) b.box('copper', wx1 + k * 2, wz2, 0.24, 0.24, WF, WT - WF, COPPER);
   b.box('plain', GH.x, GH.z, 10, 10, WF - 0.2, 0.2, '#8a6648');                                   // the floor of boards
   b.box('copper', GH.x, GH.z, 11.2, 11.2, WT, 0.45, VERDI); for (let k = -2; k <= 2; k++) b.box('copper', GH.x + k * 2, GH.z, 0.22, 10, WT - 0.3, 0.3, DARKC);   // the roof and its beams
@@ -76,8 +77,8 @@ export function buildPlaces(parent, o = {}) {
     fragmentShader: `uniform float uTime; uniform float uRain; uniform float uFlash; uniform vec3 uTint; varying vec2 vU; varying vec3 vW;
       float h(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
       void main() { vec2 p = vec2(vW.x + vW.z, vW.y); float a = 0.06; vec2 c = vec2(floor(p.x * 9.0), 0.0); float r = h(c); float y = fract(p.y * 0.25 + uTime * (0.25 + r * 0.5) + r * 7.0);
-        float streak = smoothstep(0.035, 0.0, abs(fract(p.x * 9.0) - 0.5) - 0.02) * smoothstep(0.0, 0.08, y) * smoothstep(0.35, 0.1, y) * step(0.45, r);
-        vec2 dc = floor(p * 14.0); float dot1 = step(0.93, h(dc + floor(uTime * 0.7))) * smoothstep(0.42, 0.2, length(fract(p * 14.0) - 0.5));
+        float streak = smoothstep(0.035, 0.0, abs(fract(p.x * 9.0) - 0.5) - 0.02) * smoothstep(0.0, 0.08, y) * smoothstep(0.35, 0.1, y) * step(0.72, r);
+        vec2 dc = floor(p * 14.0); float dot1 = step(0.965, h(dc + floor(uTime * 0.7))) * smoothstep(0.42, 0.2, length(fract(p * 14.0) - 0.5));
         a += uRain * (streak * 0.55 + dot1 * 0.45); gl_FragColor = vec4(uTint * (0.7 + 1.2 * uFlash) + vec3(0.3) * (streak + dot1) * uRain, a); }` });
   for (const [x, z, ry, w] of [[wx1, GH.z, Math.PI / 2, 10], [wx2, GH.z, Math.PI / 2, 10]]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, WT - WF - 0.5), rainMat); p.position.set(x, (WF + WT) / 2 + 0.25, z); p.rotation.y = ry; gh.add(p); }
   { const p = new THREE.Mesh(new THREE.PlaneGeometry(10, WT - WF - 1.1), rainMat); p.position.set(GH.x, (WF + 1.1 + WT) / 2, wz2); gh.add(p); }
@@ -86,17 +87,17 @@ export function buildPlaces(parent, o = {}) {
   const hang = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.5, 0.7), G(AMBER, 2.4)); hang.position.set(GH.x, WT - 1.0, GH.z); gh.add(hang); const cord = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.6, 0.05), M(IRON)); cord.position.set(GH.x, WT - 0.5, GH.z); gh.add(cord);
   // the beacon: an orb in the child's colour, with a halo and a soft beam upwards
   const beacon = new THREE.Group(); beacon.position.set(BX, WT + 2.15, BZ); gh.add(beacon);
-  const orb = new THREE.Mesh(new THREE.IcosahedronGeometry(0.75, 2), childGlow(4)); orb.position.y = 0.6; beacon.add(orb);
-  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTexture(), color: U.uChild.value.clone(), transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending })); halo.scale.set(7, 7, 1); halo.position.y = 0.6; beacon.add(halo);
+  const orb = new THREE.Mesh(new THREE.IcosahedronGeometry(0.75, 2), childGlow(2.4)); orb.position.y = 0.6; beacon.add(orb);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTexture(), color: U.uChild.value.clone(), transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending })); halo.scale.set(3.2, 3.2, 1); halo.position.y = 0.6; beacon.add(halo);
   const beamMat = new THREE.ShaderMaterial({ uniforms: { uCol: { value: U.uChild.value }, uK: { value: 1 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     vertexShader: 'varying vec2 vU; void main() { vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: 'uniform vec3 uCol; uniform float uK; varying vec2 vU; void main() { float a = (1.0 - vU.y) * (1.0 - vU.y) * 0.4 * uK; gl_FragColor = vec4(uCol * a, a); }' });
-  const beam = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 0.5, 40, 20, 1, true), beamMat); beam.position.y = 20.6; beacon.add(beam);
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 0.45, 40, 20, 1, true), beamMat); beam.position.y = 20.6; beacon.add(beam);
   beacon.userData = { orb, halo, beam, beamMat };
   // the digital clock: figures drawn on a small canvas, in warm white, never yellow
   const ccv = document.createElement('canvas'); ccv.width = 256; ccv.height = 96; const cx = ccv.getContext('2d'); const ctex = new THREE.CanvasTexture(ccv); ctex.colorSpace = THREE.SRGBColorSpace;
   const cmat = new THREE.MeshBasicMaterial({ map: ctex, color: new THREE.Color('#ffffff').multiplyScalar(2.2), transparent: true });
-  const cmesh = new THREE.Mesh(new THREE.PlaneGeometry(7, 2.6), cmat); cmesh.position.set(GH.x, 18.1, GH.z2 + 0.32); gh.add(cmesh);
+  const cmesh = new THREE.Mesh(new THREE.PlaneGeometry(7, 2.6), cmat); cmesh.position.set(GH.x, 8.9, GH.z2 + 0.32); gh.add(cmesh);
   const seg = { a: [0, 1], b: [1, 2], c: [2, 3], d: [3, 4], e: [4, 5], f: [5, 0], g: [6, 6] }, DIG = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
   const drawDigit = (d, x0) => { const W = 34, H = 64, T = 8, on = DIG[d]; const bars = { a: [x0 + T, 12, W - 2 * T, T], b: [x0 + W - T, 12 + T, T, H / 2 - T * 1.5], c: [x0 + W - T, 12 + H / 2 + T / 2, T, H / 2 - T * 1.5], d: [x0 + T, 12 + H - T, W - 2 * T, T], e: [x0, 12 + H / 2 + T / 2, T, H / 2 - T * 1.5], f: [x0, 12 + T, T, H / 2 - T * 1.5], g: [x0 + T, 12 + H / 2 - T / 2, W - 2 * T, T] };
     for (const [k, r] of Object.entries(bars)) { cx.fillStyle = on.includes(k) ? '#fff3e0' : 'rgba(255,243,224,0.07)'; cx.fillRect(...r); } };
@@ -107,9 +108,13 @@ export function buildPlaces(parent, o = {}) {
   const JH = PLACES.jarHall, jh = grp('jarHall'); b = new Blocks(); const JT = 14;
   b.box('stone', JH.x, JH.z1 + 0.35, JH.w, 0.7, 0, JT, '#d9b27a', { dist: 'jarHall', win: 0, flood: 0.6 });
   for (const xx of [JH.x1 + 0.35, JH.x2 - 0.35]) b.box('stone', xx, JH.z, 0.7, JH.d, 0, JT, '#d9b27a', { dist: 'jarHall', flood: 0.6 });
-  b.box('stone', JH.x, JH.z, JH.w + 0.6, JH.d + 0.6, JT, 0.5, '#ecd4a8', { dist: 'jarHall' });
+  // the roof: stone at the back under the copper steps, and a long glass skylight along the front, right over the jars, so that the jars
+  // can also be read from above (from the Watch Room's east window and from the roof of the Grid Hall; QUESTIONS.md)
+  { const zb = JH.z2 - 3.6, z0 = JH.z1 - 0.3; b.box('stone', JH.x, (z0 + zb) / 2, JH.w + 0.6, zb - z0, JT, 0.5, '#ecd4a8', { dist: 'jarHall' });
+    b.box('stone', JH.x, JH.z2, JH.w + 0.6, 0.6, JT, 0.5, '#ecd4a8', { dist: 'jarHall' }); for (const xx of [JH.x1, JH.x2]) b.box('stone', xx, JH.z2 - 1.8, 0.6, 3.6, JT, 0.5, '#ecd4a8', { dist: 'jarHall' });
+    for (let k = 1; k < 10; k++) b.box('copper', JH.x1 + k * JH.w / 10, JH.z2 - 1.8, 0.14, 3.6, JT + 0.36, 0.14, COPPER);
+    b.box('glass', JH.x, JH.z2 - 1.8, JH.w - 0.6, 3.2, JT + 0.3, 0.08, '#bfe8ee'); }
   b.box('copper', JH.x, JH.z - 1.5, JH.w - 1, JH.d - 3.6, JT + 0.5, 1.2, VERDI); b.box('copper', JH.x, JH.z - 1.5, JH.w - 4, JH.d - 6, JT + 1.7, 0.9, VERDI);
-  b.box('glass', JH.x, JH.z + 2.4, JH.w - 1.4, 3.4, JT + 0.52, 0.1, '#bfe8ee');  // a skylight along the front
   // the glass front: copper frames between the jars and across
   const gz = JH.z2 - 0.1; for (let k = 0; k <= 10; k++) b.box('copper', JH.x1 + 0.7 + k * (JH.w - 1.4) / 10, gz, 0.26, 0.3, 0, JT, COPPER);
   for (const y of [0.4, 9.6, 12.2]) b.box('copper', JH.x, gz, JH.w, 0.3, y - 0.15, 0.3, COPPER); b.box('stone', JH.x, gz, JH.w, 0.5, 0, 0.5, '#cfa66e', { dist: 'jarHall' });
@@ -134,14 +139,16 @@ export function buildPlaces(parent, o = {}) {
   b.box('stone', 0, 0, 6.4, 5.6, -0.6, 0.95, '#cfa66e'); b.box('stone', 0, 0, 6, 4.2, -1.6, 1.0, '#b8925e');
   for (const s of [-1, 1]) { for (let k = 0; k <= 12; k++) b.box('copper', s * 2.95, -2.8 + k * (5.6 / 12), 0.07, 0.07, 0.35, 1.05, COPPER); b.box('copper', s * 2.95, 0, 0.14, 5.7, 1.4, 0.12, COPPER); for (const z of [-2.6, 2.6]) lamp(b, s * 3.1, z, 'square', 0.35); }
   // the fountain in the middle of the square
-  b.box('stone', 12, 9, 4.6, 4.6, 0, 0.6, '#cfa66e'); b.box('plain', 12, 9, 3.9, 3.9, 0.3, 0.32, '#244a58'); b.box('stone', 12, 9, 0.9, 0.9, 0.3, 1.6, '#e0bd8a'); b.box('stone', 12, 9, 1.8, 1.8, 1.9, 0.25, '#e0bd8a');
+  // (it stands to the east of the middle, so that the square's middle stays open to the canal and the Grid Hall)
+  const FX = 16.6, FZ = 4.8;
+  b.box('stone', FX, FZ, 4.6, 4.6, 0, 0.6, '#cfa66e'); b.box('plain', FX, FZ, 3.9, 3.9, 0.3, 0.32, '#244a58'); b.box('stone', FX, FZ, 0.9, 0.9, 0.3, 1.6, '#e0bd8a'); b.box('stone', FX, FZ, 1.8, 1.8, 1.9, 0.25, '#e0bd8a');
   // benches, the square's lamps, and the trees in tubs (the trees are groups of their own, so that they can shiver)
   for (const [x, z, r] of [[6.5, 5, 0], [17.5, 5, 0], [6.5, 13, 0], [17.5, 13.4, 0]]) { b.box('plain', x, z, 2.4, 0.7, 0.45, 0.14, '#8a5a34', { rot: r }); b.box('plain', x, z - 0.3, 2.4, 0.12, 0.6, 0.55, '#8a5a34', { rot: r }); for (const s of [-1, 1]) b.box('plain', x + s * 1.0, z, 0.12, 0.6, 0, 0.45, IRON, { rot: r }); }
   for (const [x, z] of [[4, 4], [20, 4], [4, 14.4], [9.5, 3.8], [14.5, 3.8], [20.4, 10]]) if (!near(x, z, 3)) { lamp(b, x, z, 'square'); lamps.push([x, z, 'square']); }
   b.flush(sq);
-  for (const [x, z] of [[4.4, 9], [19.6, 6.4], [8.5, 13.6], [16.6, 13.8]]) { const g = new THREE.Group(); g.position.set(x, 0, z); sq.add(g); const tb = new Blocks(); tb.box('stone', 0, 0, 1.5, 1.5, 0, 0.9, '#c8743f'); tb.box('plain', 0, 0, 1.3, 1.3, 0.9, 0.1, '#4a3424'); tree(tb, 0, 0, 0.85, 0.9, Math.floor(x)); tb.flush(g); trees.push(g); }
+  for (const [x, z] of [[4.4, 9], [4.2, 14.4], [20.6, 14.2]]) { const g = new THREE.Group(); g.position.set(x, 0, z); sq.add(g); const tb = new Blocks(); tb.box('stone', 0, 0, 1.5, 1.5, 0, 0.9, '#c8743f'); tb.box('plain', 0, 0, 1.3, 1.3, 0.9, 0.1, '#4a3424'); tree(tb, 0, 0, 0.85, 0.9, Math.floor(x)); tb.flush(g); trees.push(g); }
   // the fountain's water: jets that rise and fall
-  const jets = new THREE.Group(); jets.position.set(12, 2.15, 9); sq.add(jets); const jetMat = new THREE.MeshBasicMaterial({ color: new THREE.Color('#cfeeff').multiplyScalar(1.3), transparent: true, opacity: 0.7, depthWrite: false });
+  const jets = new THREE.Group(); jets.position.set(FX, 2.15, FZ); sq.add(jets); const jetMat = new THREE.MeshBasicMaterial({ color: new THREE.Color('#cfeeff').multiplyScalar(0.9), transparent: true, opacity: 0.45, depthWrite: false });
   const drops = []; for (let i = 0; i < 60; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.22, 0.1), jetMat); jets.add(m); drops.push({ m, a: i / 60 * Math.PI * 2 * 5, s: (i % 12) / 12 }); }
   const fountain = { tick(t) { for (const d of drops) { const f = (t * 0.55 + d.s) % 1, r = f * 1.35, y = 1.8 * 4 * f * (1 - f); d.m.position.set(Math.cos(d.a) * r, y, Math.sin(d.a) * r); } } };
   // the quays: stone edges, bollards, lamps and trees along both banks, and two small moored boats
@@ -149,7 +156,7 @@ export function buildPlaces(parent, o = {}) {
   for (const s of [-1, 1]) { b.box('stone', -3, s * 2.4, 120, 0.8, 0, 0.18, '#e2c896'); for (let x = -60; x <= 56; x += 5) if (Math.abs(x) > 4) b.box('plain', x, s * 2.5, 0.3, 0.3, 0, 0.5, IRON); }
   for (let x = -58; x <= 54; x += 10) { if (Math.abs(x) < 6 || (x > 20 && x < 40)) continue; for (const s of [-1, 1]) { const z = s * 2.6; if (near(x, z)) continue; lamp(b, x + (s > 0 ? 5 : 0), z, x < -6 ? 'homes' : 'square'); lamps.push([x + (s > 0 ? 5 : 0), z, x < -6 ? 'homes' : 'square']); } }
   for (const [x, c] of [[-34, '#2a7f86'], [44, '#b8653a']]) { b.box('plain', x, 0.6, 4.4, 1.4, -0.75, 0.5, c); b.box('plain', x, 0.6, 3.6, 1.2, -0.25, 0.2, '#efe4cc'); b.box('plain', x - 0.6, 0.6, 1.2, 0.9, -0.05, 0.7, '#efe4cc'); }
-  for (let x = -60; x <= -8; x += 7) { tree(b, x, 7.6, 0.9, 0, x); trees.push(null); }
+  for (let x = -60; x <= -8; x += 7) tree(b, x, 7.6, 0.9, 0, x);
   for (let x = -60; x <= -8; x += 9) { b.box('plain', x + 3.5, 5.2, 2.2, 0.6, 0.45, 0.12, '#8a5a34'); }
   b.flush(qy);
 
@@ -200,8 +207,7 @@ export function buildPlaces(parent, o = {}) {
   { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128; const x = cv.getContext('2d'); x.fillStyle = '#eef4ff'; x.fillRect(0, 0, 512, 128); x.fillStyle = '#2f8a8a'; x.fillRect(28, 34, 60, 60); x.fillStyle = '#eef4ff'; x.fillRect(50, 42, 16, 44); x.fillRect(36, 56, 44, 16); x.fillStyle = '#20343a'; x.font = '700 64px system-ui, sans-serif'; x.fillText('Hospital', 116, 86);
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.6), new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color('#ffffff').multiplyScalar(1.5) })); m.position.set(HP.x, 12.6, HP.z2 + 0.08); hp.add(m); }
   const eh = grp('engineHouse'); b = new Blocks(); const EH = PLACES.engineHouse, BRICK = '#5e3a30';
-  b.box('stone', EH.x + 1, EH.z + 1, 9, 8, 0, 7, BRICK, { dist: 'workshops', win: 2 }); b.box('stone', EH.x + 1, EH.z + 1, 9.4, 8.4, 7, 0.3, '#4a2e26', { dist: 'workshops' });
-  building(b, EH.x + 1, EH.z + 1, 0.01, 0.01, 7.3, { roof: 'pitched', roofColour: '#3c3a40', steps: 0, stone: BRICK }); for (const s of [-1, 1]) { const g2 = new THREE.BoxGeometry(9.8, 0.3, 4.9); g2.rotateX(-s * 0.55); g2.translate(EH.x + 1, 8.6, EH.z + 1 + s * 2.1); b.geo('plain', g2, '#3c3a40'); }
+  building(b, EH.x + 1, EH.z + 1, 9, 8, 7, { dist: 'workshops', win: 2, roof: 'pitched', roofColour: '#3c3a40', stone: BRICK });
   b.box('stone', EH.x - 2.5, EH.z - 2, 1.8, 1.8, 0, 16, '#6a4034', { dist: 'workshops' }); b.box('plain', EH.x - 2.5, EH.z - 2, 2.1, 2.1, 15, 1.0, '#2a2226'); b.box('plain', EH.x + 4.5, EH.z + 5.2, 3, 2.4, 0, 1.2, '#2a2a30'); b.box('plain', EH.x + 4.5, EH.z + 5.2, 2.2, 1.6, 1.2, 0.6, '#1e1e24');
   b.flush(eh);
   const engineTop = [EH.x - 2.5, 16.2, EH.z - 2];
@@ -239,7 +245,7 @@ export function buildPlaces(parent, o = {}) {
   // the Lantern Quarter: the homes on the south side of the street (a group of their own, which level 1 leaves out), and the courts behind
   const south = grp('lanternSouth'); b = new Blocks(); for (let k = 0; k < 4; k++) building(b, -30 + k * 6, 24.3, 5.7, 5.2, [9, 12, 9, 12][k], { dist: 'homes', win: 1, i: k + 3, door: [0, -2.65, 0] }); b.flush(south);
   const lq = grp('lanternQuarter'); b = new Blocks();
-  for (const [x, z, w, d, h] of [[-27, 31.6, 11.6, 5.4, 12], [-15, 31.6, 11.6, 5.4, 9], [-27, 41.6, 11.6, 5.2, 9], [-15, 41.6, 11.6, 5.2, 12], [-36, 36, 5, 12, 9]]) building(b, x, z, w, d, h, { dist: 'homes', win: 1 });
+  for (const [x, z, w, d, h] of [[-27, 31.6, 11.6, 5.4, 12], [-15, 31.6, 11.6, 5.4, 9], [-27, 41.6, 11.6, 5.2, 9], [-15, 41.6, 11.6, 5.2, 12]]) building(b, x, z, w, d, h, { dist: 'homes', win: 1 });
   for (const [x, z] of [[-30, 36.6], [-24, 36.8], [-18, 36.4], [-12, 36.7]]) tree(b, x, z, 0.9, 0, Math.floor(x));
   b.flush(lq);
 
@@ -258,12 +264,12 @@ export function buildPlaces(parent, o = {}) {
 
   // ---- Windy Ridge, the weather mast, Kit's hut and the sun terraces --------------------------------------------------------------------
   const rd = grp('windyRidge'); b = new Blocks();
-  for (let c = 1; c <= 5; c++) for (let r = 4; r <= 15; r++) { if (!inPlot(c, r) && c > 1) continue; const [x, z] = toWorld(c, r), h = c <= 1 ? 12 : ridgeStep(c), jag = (hash(c, r) - 0.5) * 1.2;
+  for (let c = 2; c <= 5; c++) for (let r = 5; r <= 15; r++) { if (!inPlot(c, r)) continue; const [x, z] = toWorld(c, r), h = ridgeStep(c), jag = (hash(c, r) - 0.5) * 1.2;
     if (c === 5 && r === 15) continue; b.box('stone', x, z, 6.02 + jag * 0.4, 6.02, 0, h - 0.5, ['#b8996c', '#c4a274', '#ad8f64'][(c + r) % 3], { dist: 'ridge' }); b.box('plain', x, z, 6.04 + jag * 0.4, 6.04, h - 0.5, 0.55, ['#7cae54', '#6aa448', '#86b85c'][(c * 3 + r) % 3]);
     if (hash(c, r * 3) > 0.62) { const tx = x + (hash(c, r) - 0.5) * 3, tz = z + (hash(r, c) - 0.5) * 3; if (c !== 4 || Math.abs(tz - 6) > 6) tree(b, tx, tz, 0.7, h, c + r); }
     if (hash(c * 5, r) > 0.4) b.box('plain', x + (hash(c, r * 7) - 0.5) * 4, z + (hash(c * 7, r) - 0.5) * 4, 0.8, 0.8, h, 0.4 + hash(c, r) * 0.4, '#a89474'); }
   // Kit's hut and the weather mast on the middle step
-  const MX = PLACES.weatherMast.x, MZ = PLACES.weatherMast.z; building(b, MX + 2.4, MZ + 2.2, 3.2, 2.6, 2.6, { dist: 'ridge', roof: 'pitched', roofColour: '#c8643f', stone: '#c49a62', i: 1 }); for (const bb of []) bb;
+  const MX = PLACES.weatherMast.x, MZ = PLACES.weatherMast.z; building(b, MX + 2.4, MZ + 2.2, 3.2, 2.6, 2.6, { dist: 'ridge', roof: 'pitched', roofColour: '#c8643f', stone: '#c49a62', i: 1 });
   b.box('plain', MX + 2.4, MZ + 3.55, 1.0, 0.1, 8, 1.8, '#ff7a24'); b.box('glow', MX + 1.4, MZ + 3.55, 0.6, 0.06, 9.2, 0.6, AMBER, { dist: 'ridge', k: 1.8, lamp: 1 });
   b.box('plain', MX, MZ, 0.3, 0.3, 8, 14, '#d8dde6'); for (const y of [14, 18.5]) b.box('plain', MX, MZ, 2.6, 0.14, 8 + y - 8, 0.12, '#d8dde6'); b.box('glow', MX, MZ, 0.3, 0.3, 22, 0.3, '#ff5a4a', { k: 2.4, lamp: 1 });
   b.box('plain', MX + 7, MZ - 2, 0.2, 0.2, 8, 3.2, '#8a6a4a');   // the post at the far end of the mast's line, where the sky cards hang
@@ -275,12 +281,14 @@ export function buildPlaces(parent, o = {}) {
   { const a = new THREE.Vector3(...mastLine.from), c = new THREE.Vector3(...mastLine.to), m = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, a.distanceTo(c)), M('#3a2a20')); m.position.copy(a).lerp(c, 0.5); m.lookAt(c); rd.add(m); }
   const st = grp('sunTerraces'); b = new Blocks(); const STP = PLACES.sunTerraces;
   for (let c = STP.cols[0]; c <= STP.cols[1]; c++) for (let r = STP.rows[0]; r <= STP.rows[1]; r++) { const [x, z] = toWorld(c, r), h = r >= 17 ? 2 : r === 16 ? 4 : 6; b.box('stone', x, z, 6.02, 6.02, 0, h, '#c4a274', { dist: 'terraces' }); b.box('plain', x, z, 6.04, 6.04, h - 0.1, 0.12, '#9a8a6a');
-    for (let row = 0; row < 2; row++) for (let k = 0; k < 2; k++) { const px = x - 1.5 + k * 3, pz = z - 1.4 + row * 2.9; b.tilted('panel', px, pz, 2.7, 2.0, h + 0.75, 0.12, -0.5, '#24346a', { dist: 'terraces' }); b.box('plain', px, pz - 0.55, 0.12, 0.12, h, 1.1, '#8a8a96'); b.box('plain', px, pz + 0.55, 0.12, 0.12, h, 0.5, '#8a8a96'); } }
+    for (let row = 0; row < 2; row++) for (let k = 0; k < 2; k++) { const px = x - 1.5 + k * 3, pz = z - 1.4 + row * 2.9; b.tilted('panel', px, pz, 2.7, 2.0, h + 0.75, 0.12, 0.5, '#24346a', { dist: 'terraces' }); b.box('plain', px, pz - 0.55, 0.12, 0.12, h, 1.1, '#8a8a96'); b.box('plain', px, pz + 0.55, 0.12, 0.12, h, 0.5, '#8a8a96'); } }
   b.flush(st);
 
   // ---- the rest of the plot: blocks of homes and workshops, small parks and trees --------------------------------------------------------
   const fl = grp('town'); b = new Blocks(); let n = 0;
   for (let c = 0; c < 28; c++) for (let r = 0; r < 22; r++) { if (!inPlot(c, r) || used.has(c + ',' + r) || (c <= 5 && r >= 4 && r <= 15)) continue; const [x, z] = toWorld(c, r), hv = hash(c * 1.7, r * 2.3), edge = ((c + 0.5 - 14) / 14) ** 2 + ((r + 0.5 - 11) / 10.5) ** 2;
+    // the meadow around Kit's platform at the foot of the ridge stays open, so that nothing stands between the level 2 camera and the terraces
+    if (Math.hypot(x - CAMERAS.ridge.eye[0], z - CAMERAS.ridge.eye[2]) < 16) continue;
     if (edge > 0.78 || hv < 0.24) { for (let k = 0; k < 2; k++) { const tx = x + (hash(c, r + k) - 0.5) * 4, tz = z + (hash(c + k, r) - 0.5) * 4; tree(b, tx, tz, 0.8 + hash(c * k, r) * 0.5, 0, n++); } if (hash(r, c) > 0.6) b.box('plain', x + 1, z + 1.5, 2, 0.6, 0.4, 0.12, '#8a5a34'); continue; }
     if (hv < 0.36) { building(b, x, z, 5.2, 4.4, 4 + Math.floor(hash(c, r) * 2) * 1.5, { dist: 'workshops', win: 2, roof: 'pitched', i: n++ }); continue; }
     const h = [9, 9, 12, 12, 15][Math.floor(hash(r * 3, c) * 5)]; building(b, x, z, 5.6, 5.6, h, { dist: 'workshops', win: 1, i: n++, steps: 1 + Math.floor(hash(c, r * 5) * 2) }); }

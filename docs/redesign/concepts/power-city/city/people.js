@@ -72,7 +72,7 @@ export function person(parent, o = {}) {
   if (o.cap) { box(head, 0, 0.52, -0.02, 0.56, 0.14, 0.52, o.cap); box(head, 0, 0.47, 0.3, 0.42, 0.04, 0.2, o.cap); if (o.capBand) box(head, 0, 0.47, -0.02, 0.57, 0.04, 0.53, o.capBand); }
   if (o.bakerHat) { box(head, 0, 0.6, -0.02, 0.5, 0.3, 0.46, '#fbf8f0'); box(head, 0, 0.82, -0.02, 0.6, 0.16, 0.56, '#fbf8f0'); }
   // a lantern of copper and glass, with a warm light inside, carried in the left hand
-  let lantern = null; if (o.lantern) { lantern = new THREE.Group(); lantern.position.set(0, -0.8, 0.05); LA.add(lantern); box(lantern, 0, -0.06, 0, 0.04, 0.12, 0.04, '#8a4a2a');
+  let lantern = null; if (o.lantern) { lantern = new THREE.Group(); lantern.position.set(0, -0.7, 0.08); lantern.scale.setScalar(1.55); LA.add(lantern); box(lantern, 0, -0.06, 0, 0.04, 0.12, 0.04, '#8a4a2a');
     box(lantern, 0, -0.18, 0, 0.26, 0.05, 0.26, '#b8683a'); box(lantern, 0, -0.5, 0, 0.28, 0.06, 0.28, '#b8683a'); box(lantern, 0, -0.34, 0, 0.2, 0.26, 0.2, AMBER, G(AMBER, 2.8)); for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(lantern, x * 0.12, -0.34, z * 0.12, 0.03, 0.28, 0.03, '#8a4a2a'); }
   const hit = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.1, 0.9), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = 1.05; root.add(hit);
   // ---- what the person does ----
@@ -80,7 +80,7 @@ export function person(parent, o = {}) {
   const P = { root, body, head, torso, arms: [LA, RA], legs: [L, R], hit, lantern, look: o, k,
     wave(sec = 2.4) { st8.wave = sec; return P; }, cheer(sec = 2.4) { st8.cheer = sec; return P; }, smile(sec = 3) { st8.smile = sec; return P; },
     look(pt) { st8.look = pt ? new THREE.Vector3(...pt) : null; return P; }, face(a) { root.rotation.y = a; st8.turn = a; return P; }, pose(n) { st8.pose = n; return P; },
-    walk(points, speed = 1.2, loop = true) { st8.path = points; st8.speed = speed; st8.loop = loop; st8.seg = 0; st8.along = 0; st8.walking = true; return P; }, stop() { st8.walking = false; return P; },
+    walk(points, speed = 1.2, loop = true, along = 0) { st8.path = points; st8.speed = speed; st8.loop = loop; st8.seg = 0; st8.along = along; st8.walking = true; return P; }, stop() { st8.walking = false; return P; },
     poke(towards) { st8.smile = 3; st8.wave = 2.2; if (towards) st8.look = new THREE.Vector3(...towards); setTimeout(() => { st8.look = null; }, 2600); return P; },
     at(x, y, z) { root.position.set(x, y, z); return P; },
     tick(t, dt) {
@@ -93,7 +93,12 @@ export function person(parent, o = {}) {
       if (st8.look) { const wp = new THREE.Vector3(); root.getWorldPosition(wp); const a = Math.atan2(st8.look.x - wp.x, st8.look.z - wp.z) - root.rotation.y; yaw = Math.atan2(Math.sin(a), Math.cos(a)); yaw = Math.max(-1.2, Math.min(1.2, yaw)); pitch = -Math.atan2(st8.look.y - (wp.y + 1.8 * k), Math.hypot(st8.look.x - wp.x, st8.look.z - wp.z)) * 0.6; }
       st8.yaw += (yaw - st8.yaw) * Math.min(1, dt * 5); head.rotation.y = st8.yaw * 0.7; torso.rotation.y = st8.yaw * 0.3; head.rotation.x = Math.max(-0.4, Math.min(0.3, pitch));
       // arms
-      let la = 0, ra = 0, laz = 0, raz = 0;
+      // standing at ease: the arms hang a little away from the body and one is a little forward, the weight rests on one side,
+      // and the head tilts, all slowly breathing, so that nobody stands like a post (each person has its own seed)
+      const sd = st8.phase, ease = st8.walking ? 0 : 1;
+      let la = (-0.1 - 0.12 * Math.abs(Math.sin(sd * 3.1))) * ease, ra = (-0.18 - 0.2 * Math.abs(Math.sin(sd * 1.7)) + Math.sin(ph * 0.9) * 0.04) * ease, laz = 0.1 * ease, raz = -0.12 * ease;
+      body.rotation.z = ease * (0.035 * Math.sign(Math.sin(sd * 2.3)) + Math.sin(ph * 0.4) * 0.012); body.rotation.x = ease * 0.03;
+      head.rotation.z = ease * (0.07 * Math.sin(sd * 5.3) + Math.sin(ph * 0.5) * 0.03);
       if (st8.pose === 'hold') ra = -0.9; if (st8.pose === 'point') { ra = -1.45; raz = 0.15; } if (st8.pose === 'arms') { la = -0.7; ra = -0.7; laz = 0.6; raz = -0.6; }
       if (lantern) { la = -0.35 + Math.sin(ph * 1.1) * 0.04; lantern.rotation.z = Math.sin(ph * 1.9) * 0.08; lantern.rotation.x = 0.35 + Math.sin(ph * 1.3) * 0.06; }
       if (st8.walking && st8.path) { const sw = Math.sin(ph * st8.speed * 5.2) * 0.5; L.rotation.x = sw; R.rotation.x = -sw; if (!lantern) la = -sw * 0.8; ra = sw * 0.8; body.position.y = Math.abs(Math.cos(ph * st8.speed * 5.2)) * 0.05;

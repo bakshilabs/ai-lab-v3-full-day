@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Farm: New Season Harvest</title>
+<!-- Level 5 of Robot Farm, the final challenge, built from BRIEF.md in this folder on the shared farm (../../farm/) and the level kit. Every word
+     on the page is a placeholder taken from the brief. index.html?speed=4 plays the animations faster, ?at=start, wrong, ideas, crate, rule,
+     camera, dusk, result or truck opens a step with ready-made choices, and ?next=<words> gives the last picture a button with those words. -->
+<link rel="stylesheet" href="../../../../ui/tokens.css">
+<link rel="stylesheet" href="../../../level-kit/kit.css">
+<style>
+  html, body { background: #e9b48a; }
+  /* the kit's step pill is yellow and cannot be clicked, so it is not used here (yellow means clickable) */
+  .step { display: none !important; }
+  .band { height: 196px; min-height: 196px; box-sizing: border-box; align-items: center; }
+  .band .right { display: flex; align-items: center; gap: 12px; min-width: 0; height: 100%; }
+  .say { flex: 1 1 520px; max-width: 640px; height: calc(5 * 17px * 1.3 + 24px); box-sizing: border-box; overflow: hidden; font-size: 17px; line-height: 1.3; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+  .say p { margin: 0; animation: fadeUp .35s ease both; } @keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .tray { flex: 1 1 360px; flex-wrap: nowrap; justify-content: flex-end; align-items: center; gap: 10px; min-width: 0; }
+  .tray .col { display: flex; flex-direction: column; gap: 8px; }
+  .tray .labelcol { align-items: flex-end; } .tray .labelrow { display: flex; gap: 10px; align-items: stretch; } .tray .labelrow .btn { min-width: 96px; }
+  .tray .btn.sun { white-space: normal; text-align: center; min-height: 52px; }
+  .sendbtn { width: 170px; }
+  .count { padding: 8px 14px; border: 2px solid rgba(31, 42, 68, .35); border-radius: 12px; background: transparent; font: 700 17px/1.2 var(--ui-body); white-space: nowrap; }
+  #hud { position: absolute; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; }
+  #hud > * { position: absolute; }
+  [hidden] { display: none !important; }
+  /* the kit lays its picture's canvas over the whole view; the small canvases of this level sit in the flow of their boxes */
+  #bookbox canvas, .tries canvas, .ring canvas, .bpage canvas { position: static !important; inset: auto !important; }
+  #hud .btn, #hud button { pointer-events: auto; }
+  /* the card that says three months have passed */
+  .season { position: absolute; z-index: 9; left: 50%; top: 84px; transform: translateX(-50%); padding: 14px 30px 16px; background: rgba(255, 250, 240, .94); border: 3px solid var(--ui-ink); border-radius: 18px; font: 800 30px/1.1 var(--ui-display); color: var(--ui-ink); box-shadow: 0 8px 24px rgba(40, 20, 10, .3); animation: seasonIn .6s ease both; transition: opacity .7s ease; pointer-events: none; }
+  .season.gone { opacity: 0; } @keyframes seasonIn { from { opacity: 0; transform: translate(-50%, -12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  /* Pip's apple book, open on its post at the top left, and the child's tomato book closed beside it */
+  #bookbox { position: absolute; z-index: 6; left: 16px; top: 72px; display: flex; gap: 8px; align-items: flex-start; }
+  /* during the runs the book shows only the pictures of its pages, so that the row stays clear; its words come back when it is used */
+  #bookbox.small .pages { grid-template-columns: repeat(6, 38px); gap: 4px; } #bookbox.small .bpage { width: 38px; padding: 2px; } #bookbox.small .bpage canvas { width: 32px; height: 32px; } #bookbox.small .bpage span { display: none; }
+  #bookbox.small .tomato { width: 40px; height: 54px; } #bookbox.small .tomato .badge { width: 28px; height: 28px; margin-top: 6px; }
+  .book { padding: 8px 10px 10px; background: #f6efe0; border: 3px solid #6e4a2c; border-radius: 10px 10px 14px 14px; box-shadow: 0 6px 16px rgba(30, 15, 5, .35); }
+  .book .bt { display: block; margin: 0 0 6px; font: 800 15px/1.1 var(--ui-display); color: #4a3220; }
+  .pages { display: grid; grid-template-columns: repeat(6, 58px); gap: 5px; }
+  .bpage { position: relative; width: 58px; padding: 3px 3px 4px; background: #fffaf0; border: 2px solid rgba(110, 74, 44, .35); border-radius: 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; font: 700 14px/1.1 var(--ui-body); color: var(--ui-ink); text-align: center; box-sizing: border-box; }
+  .bpage canvas { width: 48px; height: 48px; border-radius: 4px; }
+  .bpage span { min-height: 31px; display: flex; align-items: center; }
+  .bpage.crate { background: #fde9cf; }
+  .bpage.ripe span { color: #2a6e3e; } .bpage.rotten span { color: #7a3a1e; } .bpage.unripe span { color: #4f6b1f; }
+  button.bpage { cursor: pointer; background: #ffd257; border: 3px solid var(--ui-ink); box-shadow: 0 3px 0 rgba(31, 42, 68, .35); padding: 2px 2px 3px; }
+  button.bpage:hover { transform: translateY(-2px); }
+  .bpage.ghost { position: absolute; z-index: 20; pointer-events: none; }
+  .tomato { width: 58px; height: 78px; margin-top: 4px; padding: 6px 4px; box-sizing: border-box; background: #b3362c; border: 3px solid #6e1e18; border-radius: 4px 10px 10px 4px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; box-shadow: 0 6px 14px rgba(30, 15, 5, .3); }
+  .tomato span { font: 700 9px/1.05 var(--ui-body); color: #fde9cf; text-align: center; position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .tomato .badge { width: 40px; height: 40px; margin-top: 12px; }
+  .pop { position: absolute; z-index: 12; font: 800 17px/1.1 var(--ui-display) !important; padding: 10px 14px !important; white-space: nowrap; }
+  /* the bubbles by the people's heads */
+  .bub { max-width: 330px; padding: 8px 14px 9px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 16px; font: 700 18px/1.25 var(--ui-body); color: var(--ui-ink); box-shadow: 0 4px 0 rgba(31, 42, 68, .25); animation: bubIn .25s ease both; pointer-events: none; z-index: 3; }
+  @keyframes bubIn { from { opacity: 0; transform: translateY(6px) scale(.96); } to { opacity: 1; transform: none; } }
+  /* the wooden boards that give the counts */
+  .board { display: flex; flex-direction: column; align-items: center; animation: boardIn .45s cubic-bezier(.3, 1.5, .5, 1) both; pointer-events: auto; cursor: default; z-index: 2; }
+  .board b { padding: 7px 13px 8px; background: linear-gradient(180deg, #b98a57, #9a6b3f 60%, #8a5d35); border: 3px solid #4a3220; border-radius: 8px; color: #fffaf0; font: 800 18px/1.15 var(--ui-display); white-space: nowrap; text-shadow: 0 1px 0 rgba(0, 0, 0, .35); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .25), 0 4px 0 rgba(31, 42, 68, .3); }
+  .board i { width: 10px; height: 18px; background: linear-gradient(90deg, #7a5230, #9a6b3f); border: 2px solid #4a3220; border-top: 0; }
+  @keyframes boardIn { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+  /* the yellow plates on the apples that went wrong, each with a thin red ring round a close-up of its apple */
+  .ring { width: 66px; height: 66px; padding: 0; display: grid; place-items: center; background: #ffd257; border: 3px solid var(--ui-ink); border-radius: 14px; box-shadow: 0 4px 0 rgba(31, 42, 68, .35); cursor: pointer; z-index: 4; animation: boardIn .4s ease both; }
+  .ring canvas { width: 50px; height: 50px; border-radius: 50%; box-shadow: 0 0 0 3px #d42f27; background: #f6efe0; }
+  .ringbox { display: grid; gap: 10px; z-index: 4; pointer-events: none; }
+  .ringbox .ring { pointer-events: auto; position: relative; }
+  .ring:hover { transform: translateY(-3px) scale(1.04); }
+  .ring.seen canvas { box-shadow: 0 0 0 3px #d42f27, 0 0 0 6px #fffaf0; }
+  /* the mark comes last, after the boards and Florence's counts */
+  .markrow { position: absolute; z-index: 6; left: 50%; top: 72px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 8px; background: var(--ui-paper); border: 2px solid rgba(31, 42, 68, .35); border-radius: 14px; font: 800 18px/1.1 var(--ui-display); color: var(--ui-ink); animation: boardIn .4s ease .5s both; }
+  .markrow svg { width: 32px; height: 32px; }
+  /* the tries, and the small plain picture of the first run */
+  .tries { position: absolute; z-index: 6; right: 16px; bottom: 14px; display: flex; gap: 8px; align-items: flex-end; }
+  .tries .before { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 8px 6px; background: var(--ui-paper); border: 2px dashed rgba(31, 42, 68, .45); border-radius: 12px; font: 800 15px/1.1 var(--ui-display); color: var(--ui-ink); }
+  .tries canvas { width: 96px; height: 44px; display: block; }
+  .btn.try { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 56px; padding: 5px 8px 6px; font: 800 15px/1.1 var(--ui-display); }
+  .btn.try.on { outline: 4px solid var(--ui-ink); outline-offset: 2px; }
+  /* the three ideas, each held out by its person on a yellow plate */
+  .idea { max-width: 210px; min-height: 56px; padding: 8px 12px !important; font: 800 17px/1.15 var(--ui-display) !important; white-space: normal; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .idea .tried { font: 700 14px/1 var(--ui-body); font-style: normal; padding: 3px 8px; background: #fffaf0; border: 2px solid rgba(31, 42, 68, .4); border-radius: 8px; color: var(--ui-ink); }
+  /* the button on Pip's trolley, always in the same place */
+  .runbtn { left: 16px; bottom: 16px; min-height: 60px; padding: 10px 20px !important; font: 800 21px/1.1 var(--ui-display) !important; white-space: nowrap; }
+  /* the camera's frame, which follows the pointer while photographs are taken */
+  #frame { position: absolute; z-index: 8; width: 120px; height: 92px; pointer-events: none; }
+  #frame i { position: absolute; width: 22px; height: 22px; border: 0 solid #fffaf0; filter: drop-shadow(0 0 2px rgba(0, 0, 0, .8)); }
+  #frame i:nth-child(1) { left: 0; top: 0; border-left-width: 4px; border-top-width: 4px; } #frame i:nth-child(2) { right: 0; top: 0; border-right-width: 4px; border-top-width: 4px; }
+  #frame i:nth-child(3) { left: 0; bottom: 0; border-left-width: 4px; border-bottom-width: 4px; } #frame i:nth-child(4) { right: 0; bottom: 0; border-right-width: 4px; border-bottom-width: 4px; }
+  #frame::after { content: ''; position: absolute; left: 56px; top: 42px; width: 8px; height: 8px; border-radius: 50%; background: #fffaf0; box-shadow: 0 0 3px rgba(0, 0, 0, .8); }
+  .flash { width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, .85) 35%, rgba(255, 255, 255, 0) 70%); animation: flash .6s ease-out both; pointer-events: none; z-index: 9; }
+  @keyframes flash { from { opacity: 1; transform: scale(.6); } to { opacity: 0; transform: scale(1.4); } }
+  /* the match card sits at the bottom right, clear of the book, the heap and the plates */
+  .rf-card.h5 { left: auto; right: 16px; bottom: 16px; transform: none; max-width: 660px; padding: 12px 14px; gap: 12px; cursor: pointer; }
+  .rf-card.h5 figure { width: 140px; } .rf-card.h5 canvas { width: 132px; height: 132px; } .rf-card.h5 p { max-width: 330px; font-size: 16px; }
+  .rf-eye { transition: none; }
+  .tray > .btn, #hud .btn.runbtn { animation: twice .45s ease-in-out .15s 2; } @keyframes twice { 50% { transform: scale(1.05); } }
+  #fade { position: fixed; inset: 0; z-index: 50; background: #e9b48a; pointer-events: none; transition: opacity .5s ease; } #fade.gone { opacity: 0; }
+  @media (max-height: 700px) { .band { height: 180px; min-height: 180px; } .say { font-size: 17px; } .bub { font-size: 16px; } .board b { font-size: 16px; } }
+  @media (max-width: 1100px) { .say { flex-basis: 420px; } .idea { max-width: 180px; } .rf-card.h5 p { max-width: 260px; } }
+</style>
+</head>
+<body>
+<div id="fade"></div>
+<script type="module" src="level.js"></script>
+</body>
+</html>
