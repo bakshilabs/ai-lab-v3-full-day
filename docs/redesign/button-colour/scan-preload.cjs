@@ -48,7 +48,7 @@ const INIT = `(() => {
       const text = (el.innerText || el.getAttribute('aria-label') || '').replace(/\\s+/g, ' ').trim().slice(0, 70);
       const fs = parseFloat(cs.fontSize);
       if (y) out.push({ kind: 'yellow', el: path(el), text, fill: y, click: c, shadow: sh, cursor: cs.cursor, fs, step });
-      else if (isClick && !sh && !y) out.push({ kind: 'clickable-plain', el: path(el), text, fill: bg && bg.a > 0.05 ? hex(bg) : 'none', click: c, shadow: sh, cursor: cs.cursor, fs, border: cs.borderTopWidth + ' ' + cs.borderTopStyle, step });
+      else if (isClick && !sh && !y) out.push({ kind: 'clickable-plain', el: path(el), text, fill: bg && bg.a > 0.05 ? hex(bg) : 'none', click: c, shadow: sh, cursor: cs.cursor, fs, border: cs.borderTopWidth + ' ' + cs.borderTopStyle, kids: !!el.querySelector('button, [role=button]'), step });
       else if (!isClick && c !== 'inside' && c !== 'disabled' && sh) out.push({ kind: 'plain-with-hard-shadow', el: path(el), text, fill: bg && bg.a > 0.05 ? hex(bg) : 'none', click: c, shadow: sh, cursor: cs.cursor, fs, step });
     }
     return out;

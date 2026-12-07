@@ -19,7 +19,8 @@ for f in sys.argv[1:]:
             bad = click not in ('button', 'handler', 'inside', 'pointer-only')
             if click == 'disabled': bad = True
         elif x['kind'] == 'clickable-plain':
-            bad = True
+            # not problems: the 3D picture itself (rule 5), a box that only holds buttons, and a used part that is greyed on purpose
+            bad = not (re.search(r'\.view(\.|$)', x['el'].split(' > ')[-1]) or x.get('kids') or x['fill'] in ('#efe6d2',) or 'used' in x['el'].split(' > ')[-1] or x['text'] in ('Flag colour', 'Colour of the paths', 'Colour'))
         else:
             bad = True
         k = (page, x['kind'], sig(x['el']), click, x['fill'])

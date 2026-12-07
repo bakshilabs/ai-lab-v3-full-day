@@ -24,7 +24,7 @@ Six districts can be switched on. Each has a large switch sign on a post that le
 
 ## Step by step
 
-1. **Amara's welcome.** Amara lifts her lantern. Florence says: "This is Amara, the head keeper of Power City. She keeps the city's lights on. She would like you to choose the colour of your light." Four lanterns hang from Amara's pole, each in a yellow ring: mint green (`#5fe3b0`), rose (`#ff7fb0`), sky blue (`#6cc8ff`) and violet (`#b79bff`). The names stand beside them and can be clicked too. Each lantern answers a click on its own middle.
+1. **Amara's welcome.** Amara lifts her lantern. Florence says: "This is Amara, the head keeper of Power City. She keeps the city's lights on. She would like you to choose the colour of your light." Three lanterns hang from Amara's pole, each in a yellow ring: mint green (`#5fe3b0`), sky blue (`#6cc8ff`) and violet (`#b79bff`). The names stand beside them and can be clicked too. Each lantern answers a click on its own middle.
 2. **The colour.** The child clicks one. The lantern flies up to the roof of the Grid Hall and becomes the beacon, the jars in the Jar Hall take the colour, and a ring of that colour spreads across the canal. The kit's `note` plays. Florence says: "That is your light. Everything you power tonight will shine with it." The child may click another lantern to change it until the first district is switched on.
 3. **Switch on the city.** The six switch signs turn yellow. Florence says: "It is evening and the city is dark. Switch on the city. Click any sign." The child clicks the signs in any order. For each click the district lights over 1.5 seconds, beads in the child's colour stream from the Jar Hall along the light line to it, the hum of the city grows, people there look up and cheer, and jars empty. The jars a district empties are: Homes 2, Trams 1, Shops 1, Glasshouses 1, Stadium 2, Big Wheel 1. The counter beside the Jar Hall, in the band, reads "Jars of light left: 6" and counts down. It is not yellow.
 4. **The jars run low.** When the jars would fall below 1, they stop at 1 and the Old Engine starts instead: a cough and a chug from behind the camera, grey-brown beads on the lines, and a flat grey-brown cloud that drifts across the orange band of sky from the right. The districts switched on after that light dimly and flicker. The district whose click would take the jars below 1 is the first to be lit by the Old Engine. Whatever order the child chooses, this is the fourth or the fifth click. Florence says, at that click: "The jars are nearly empty. The Old Engine has started, and it makes pollution." The signs that are left stay yellow and still work.
@@ -41,7 +41,7 @@ The child can change the colour until the first sign is clicked. When the level 
 
 ## What is recorded
 
-`colour` (one of `mint`, `rose`, `sky`, `violet`) and `done` gains 0. The map after the opening shows the city half lit, the jars at 1, the Old Engine's cloud and the beacon.
+`colour` (one of `mint`, `sky`, `violet`) and `done` gains 0. The map after the opening shows the city half lit, the jars at 1, the Old Engine's cloud and the beacon.
 
 ## Sounds
 

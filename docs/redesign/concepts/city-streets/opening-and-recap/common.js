@@ -6,6 +6,7 @@ import { B, blk, group, fig, FAMILY, SHIRTS, SKIN, HAIR, THREE } from '../../lev
 import { hot, tw, view, QS } from '../../level-kit/stage.js';
 import { $ } from '../../level-kit/shell.js';
 import { GL, soft, tree } from '../../kit-v2.js';
+import { tag } from '../alive/alive.js';   // everything a child sees responds (../ALIVE-PLAN.md)
 export { B, blk, group, fig, FAMILY, THREE, GL, soft, tree, hot, QS };
 
 export const PI = Math.PI, INK = '#1f2a44', YEL = '#ffdf3d', PAPER = '#fff8ea', TEAL = '#16a3a3';
@@ -63,7 +64,7 @@ export const pic = (id, w = 60) => { const c = document.createElement('canvas');
 
 // ---- people ---------------------------------------------------------------------------------------------------------------------------------
 // i picks the clothes, skin and hair
-export const person = (parent, x, z, turn, i, o = {}) => fig(parent, x, o.y ?? 0.25, z, { shirt: SHIRTS[i % 6], skin: SKIN[(i * 3 + 1) % 4], hair: HAIR[(i * 2) % 5], legs: i % 2 ? '#4a556e' : '#2b3a55', turn, ...o, k: (o.k || 1.1 + (i % 3) * 0.07) });
+export const person = (parent, x, z, turn, i, o = {}) => { const k = o.k || 1.1 + (i % 3) * 0.07; return tag(fig(parent, x, o.y ?? 0.25, z, { shirt: SHIRTS[i % 6], skin: SKIN[(i * 3 + 1) % 4], hair: HAIR[(i * 2) % 5], legs: i % 2 ? '#4a556e' : '#2b3a55', turn, ...o, k }), 'person', { size: k < 1 ? 'child' : 'grown' }); };
 export const kid = (parent, x, z, turn, i, o = {}) => person(parent, x, z, turn, i + 1, { k: 0.82 + (i % 2) * 0.07, pack: ['#ffd257', '#e0503a', '#3f78b5', '#2e9b5a'][i % 4], ...o });
 // People who move. A walker goes along a list of points [x, z] at a speed, bobbing as it steps, and turns to face the way it goes. loop: it walks there and back for ever.
 // done(): called once at the end of a path that does not loop. walkers.tick(seconds, dt) moves them all.
@@ -85,7 +86,7 @@ export function car(g, x, z, dir = 0, i = 0, o = {}) { i = Math.abs(i | 0); cons
   if (o.van) B(p, -0.5, 0, 2.9, 1.8, 1.1, 1.3, o.van);
   p.puff = group(p, 0, 0, 0); if (!o.pale && o.puff !== false) for (let q = 0; q < 3; q++) blk(p.puff, -2.4 - q * 0.55, 0.35 - q * 0.1, 0.4 + q * 0.2, 0.4 + q * 0.2, 0.35 + q * 0.28, 0.4 + q * 0.2, '#6b6660', { shadow: false, mat: soft('#5f5a55', 0.42 - q * 0.1) });   // pollution
   p.streak = group(p, 0, 0, 0); for (const b of [-0.5, 0.5]) blk(p.streak, -3.9, b, 2.2, 0.09, 0.9, 0.09, '#fff', { shadow: false, mat: soft('#ffffff', 0.75) }); p.streak.visible = !!o.fast;
-  return p; }
+  return tag(p, 'car', o.van ? { voice: 'van' } : {}); }
 // The open-top bus is the nicest vehicle in the picture. It is built along x with its front at +4.75. colour: the family's bus is teal and the bus from Eco Town is green.
 // facing: the front bench faces backwards. riders: other people on the top deck, each as [row, z, i]
 export function bus(g, x, z, dir = 0, o = {}) { const p = group(g, x, 0.1, z), c = o.colour || TEAL, dk = o.colour ? '#1f7a44' : '#0f7f86'; p.rotation.y = dir;
@@ -95,13 +96,13 @@ export function bus(g, x, z, dir = 0, o = {}) { const p = group(g, x, 0.1, z), c
   B(p, 0, 0, 9.5, 2.5, 2.7, 0.1, '#d9c9a8'); for (const sd of [-1, 1]) B(p, 0, sd * 1.2, 9.5, 0.1, 2.7, 0.85, c); B(p, 4.7, 0, 0.1, 2.5, 2.7, 0.85, c); B(p, -4.7, 0, 0.1, 2.5, 2.7, 0.85, c);
   for (const sd of [-1, 1]) B(p, 0, sd * 1.2, 9.5, 0.07, 3.75, 0.07, '#ffd257'); B(p, 4.7, 0, 0.07, 2.5, 3.75, 0.07, '#ffd257'); for (let i = 0; i < 5; i++) for (const sd of [-1, 1]) B(p, -4.6 + i * 2.3, sd * 1.2, 0.07, 0.07, 3.5, 0.3, '#ffd257');
   for (let r = 0; r < 7; r++) { const bx = 3.2 - r * 1.15; if (bx < -4.2) break; B(p, bx, 0, 0.5, 2.1, 2.8, 0.42, '#f0b23c'); B(p, bx - 0.3, 0, 0.12, 2.1, 2.8, r ? 1.0 : 0.56, '#e09a2a'); }
-  (o.riders || []).forEach(([r, zz, i]) => fig(p, 3.3 - r * 1.15, 2.83, zz, { shirt: SHIRTS[i % 6], skin: SKIN[i % 4], hair: HAIR[i % 5], sit: true, turn: PI / 2, k: 1.05, arms: i % 2 ? ['up', 'down'] : ['down', 'down'] }));
+  (o.riders || []).forEach(([r, zz, i]) => tag(fig(p, 3.3 - r * 1.15, 2.83, zz, { shirt: SHIRTS[i % 6], skin: SKIN[i % 4], hair: HAIR[i % 5], sit: true, turn: PI / 2, k: 1.05, arms: i % 2 ? ['up', 'down'] : ['down', 'down'] }), 'person', { size: 'grown' }));
   if (o.sign) board(p, 4.8, 2.5, 0, 2.3, 0.62, PI / 2, (k, W, H) => { R(k, 0, 0, W, H, INK); T(k, o.sign, 50, H * 0.74, 15, '#ffd257'); });
-  p.puff = group(p, 0, 0, 0); p.streak = group(p, 0, 0, 0); p.fam = []; return p; }
+  p.puff = group(p, 0, 0, 0); p.streak = group(p, 0, 0, 0); p.fam = []; return tag(p, 'bus'); }
 // The family on the front bench of the top deck: a grown-up, the child, and a grown-up. Calling it again changes how they sit: heads is how far each turns the head,
 // arms is for each of the three, and sad turns the mouths down.
 export function family(b, { heads = [0, 0, 0], arms = [['down', 'down'], ['down', 'down'], ['down', 'down']], sad = false, glad = false } = {}) { for (const f of b.fam) f.removeFromParent();
-  b.fam = [[1, -0.74], [0, 0], [2, 0.74]].map(([i, z], n) => { const down = Array.isArray(sad) ? sad[n] : sad, f = fig(b, 3.35, 2.83, z, { ...FAMILY[i], k: FAMILY[i].k * (i ? 0.9 : 1.05), sit: true, turn: PI / 2, head: heads[n], arms: arms[n], sad: down }); mood(f, down ? 'sad' : glad ? 'glad' : ''); return f; }); return b.fam; }
+  b.fam = [[1, -0.74], [0, 0], [2, 0.74]].map(([i, z], n) => { const down = Array.isArray(sad) ? sad[n] : sad, f = fig(b, 3.35, 2.83, z, { ...FAMILY[i], k: FAMILY[i].k * (i ? 0.9 : 1.05), sit: true, turn: PI / 2, head: heads[n], arms: arms[n], sad: down }); mood(f, down ? 'sad' : glad ? 'glad' : ''); return tag(f, 'family', { order: i, size: i ? 'grown' : 'child', members: () => b.fam }); }); return b.fam; }
 // The kit's faces change very little between glad and sad, so the family's faces get a little more: slanted brows and a turned-down mouth when they are unhappy, and an open mouth when they cheer
 export function mood(f, m) { const hd = f.head, dark = GL('#1f2a44'); if (m === 'sad') { for (const sd of [-1, 1]) { const br = blk(hd, sd * 0.12, 0.243, 0.13, 0.02, 0.335, 0.035, '#1f2a44', { shadow: false, mat: dark }); br.rotation.z = sd * 0.42; blk(hd, sd * 0.1, 0.243, 0.05, 0.02, 0.045, 0.045, '#1f2a44', { shadow: false, mat: GL('#7a3a34') }); } }
   if (m === 'glad') blk(hd, 0, 0.243, 0.17, 0.02, 0.035, 0.1, '#7a1f2a', { shadow: false, mat: GL('#8a2433') }); }

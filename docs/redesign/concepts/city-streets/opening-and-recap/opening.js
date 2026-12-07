@@ -7,6 +7,7 @@ import { newScene, setScene, start, plate, glowMarks, hitBox, project, hover, SP
 import { frame } from '../../level-kit/blocks.js';
 import { beep, chime, jingle } from '../../level-kit/sound.js';
 import { buildDistrict, districtLook } from '../district/district.js';
+import { tag } from '../alive/alive.js'; import { aliveDistrict, looseThing } from '../alive/district-things.js';   // everything a child sees responds (../ALIVE-PLAN.md)
 import { B, blk, group, fig, FAMILY, GL, hot, QS, PI, INK, YEL, PAPER, TEAL, readRecord, writeRecord, tellParent, cut, board, R, O, T, PIC, WORDS, card, pic, person, kid, walkers, car, bus as makeBus, family, fromBus,
   lookFrom, hideAt, waits, el, setLabel } from './common.js';
 
@@ -14,7 +15,7 @@ setPlace({ number: 2, town: 'City Streets', level: 'The town opens' }); setLabel
 const L = districtLook({ better: 0, view: 'street' });
 const s = newScene(62, L), g = s.g; Object.assign(s, { still: true, minAspect: 1.7, bloom: L.bloom });
 const town = buildDistrict(g, { better: 0, hour: 8, minute: 0, stops: false });
-for (const [x, z] of [[-18, 6.5], [-30, 6.5], [-6, 6.6], [12, -3.5], [24, -3.5], [30, 3.5]]) hideAt(town, x, z);   // two lamps that would stand in front of the board and the signal box, the noticeboard on the corner where the people wait, and two lamps beside the place where the bus stops beyond the crossroads
+for (const [x, z] of [[-18, 6.5], [-30, 6.5], [-6, 6.6], [12, -3.5], [24, -3.5], [30, 3.5]]) hideAt(town, x, z); aliveDistrict(town);   // two lamps that would stand in front of the board and the signal box, the noticeboard on the corner where the people wait, and two lamps beside the place where the bus stops beyond the crossroads
 const G = { seen: new Set(), tried: [], results: {}, goal: null, step: 'load' }; let busy = false;
 const view = (eye, at, fov, c) => lookFrom(s, L, eye, at, fov, c);
 
@@ -81,7 +82,7 @@ function stepCrowd() { if (green === 'WALK') { let k = 0; for (const w of crowd.
         const c = crowd.gone++; walkers.add(w.f, [[x, z], [x, -4.6], [-10.4 - (c % 4) * 1.15, -6.4 - Math.floor(c / 4) * 1.05]], { speed: 2.3, wait: k++ * 0.28, done: () => { w.f.rotation.y = 0.5; } }); } crowd.list = crowd.list.filter((w) => !w.going); }
   for (const w of crowd.all) if (w.going && !w.over && w.f.position.z < -3.3) { w.over = true; crowd.crossed++; beep(700 + (crowd.crossed % 4) * 60, 0.06, 'triangle', 0.03); } }
 // the sign for people on foot, on the corner by the clock tower: a standing figure for wait and a walking figure for go, with the word as well
-const walkBoard = board(g, -3.75, 3.1, -4.6, 1.5, 1.9, PI / 2, () => {}, 80); B(g, -3.9, -4.6, 0.22, 0.22, 0.2, 3.0, INK); B(g, -3.9, -4.6, 0.3, 1.7, 3.0, 2.1, INK);
+const walkBoard = board(g, -3.75, 3.1, -4.6, 1.5, 1.9, PI / 2, () => {}, 80); B(g, -3.9, -4.6, 0.22, 0.22, 0.2, 3.0, INK); B(g, -3.9, -4.6, 0.3, 1.7, 3.0, 2.1, INK); looseThing(g, { kind: 'signal', x: -3.85, z: -4.6, w: 0.8, d: 1.9, y0: 0.2, y1: 5.2 });
 function walkSign(go) { walkBoard.paint((k, W, H) => { R(k, 0, 0, W, H, '#1a1f2e'); const c = go ? '#5cf07a' : '#ff5a4d'; O(k, 50, 28, 13, c); R(k, 38, 44, 24, 34, c); if (go) { k.save(); k.translate(50, 78); k.rotate(0.45); R(k, -11, 0, 9, 30, c); k.restore(); k.save(); k.translate(50, 78); k.rotate(-0.45); R(k, 2, 0, 9, 30, c); k.restore(); } else { R(k, 39, 78, 9, 28, c); R(k, 52, 78, 9, 28, c); } T(k, go ? 'GO' : 'WAIT', 50, 122, 17, '#fff'); }); }
 
 // ---- the direction board over Cross Street ---------------------------------------------------------------------------------------------------
@@ -91,7 +92,7 @@ const PLACE = { shops: 'Shops', school: 'School', hospital: 'Hospital', work: 'O
 const SPOT = { shops: [29, 21], school: [65.5, 31], hospital: [72, 10.6], work: [89, 30], park: [38, 64.5], homes: [70, 64.5] }, BD = { x: -23.6, zc: 3.85, w: 13, h: 9.9, y: 6.6 };
 const markDraw = (id, st) => (k) => { const on = st === 'hover'; if (on) R(k, 0, 0, 100, 100, '#fff'); R(k, on ? 5 : 0, on ? 5 : 0, on ? 90 : 100, on ? 90 : 100, INK); R(k, on ? 9 : 5, on ? 9 : 5, on ? 82 : 90, on ? 82 : 90, st === 'seen' ? '#fffdf0' : YEL); k.save(); k.translate(16, 12); k.scale(0.68, 0.68); R(k, -4, -4, 108, 58, '#fffdf0'); PIC[id](k); k.restore();
   T(k, PLACE[id], 50, 77 + (PLACE[id].length > 9 ? 0 : 3), PLACE[id].length > 9 ? 12.5 : 17); if (st === 'seen') { k.save(); k.translate(72, 20); k.rotate(0.3); R(k, -24, -9, 48, 17, INK); T(k, 'Seen', 0, 4.5, 13, '#fff'); k.restore(); } };
-const boardG = group(g, 0, 0, 0); let boardHover = null;
+const boardG = tag(group(g, 0, 0, 0), 'sign'); let boardHover = null;
 { const { x, zc, w, h, y } = BD; B(boardG, x + 0.5, 9.0, 0.8, 0.8, 0.25, y + h + 0.6, '#2f3a55'); B(boardG, x + 0.5, 9.0, 1.6, 1.6, 0.25, 0.8, '#8d95a8'); B(boardG, x + 0.5, zc + 0.9, 0.4, w - 1, y + h + 0.1, 0.5, '#2f3a55'); B(boardG, x + 0.2, zc, 0.3, w + 0.5, y - 0.25, h + 0.5, INK); }
 const mapDraw = (k, W, H) => { const road = '#9aa0ad'; R(k, 0, 0, W, H, PAPER); R(k, 4, 0, 6, H, '#8cc6ee'); R(k, 3, 40.5, 8, 8, '#d8cbb4');
   R(k, 0, 41.5, W, 6, road); R(k, 49.5, 0, 5.5, H, road); R(k, 76, 19, 4, 23, road); R(k, 84, 47, 4, 12, road); R(k, 78, 55, 10, 4, road); R(k, 20, 50.5, 30, 3.5, road);
@@ -122,17 +123,17 @@ const box = (() => { const p = group(g, BOX.x, 0.25, BOX.z), FR = -1.4, RK = 2.3
   return { p, rack, picks, set(id) { inside.visible = !!id; inside.cid = id; fr.visible = !id; if (id) inside.set('on', id); paint(); }, get id() { return inside.visible ? inside.cid : null; },
     ask(on) { ask.visible = on; }, lamp(c) { for (const b of bulbs) b.m.material = b.n === c ? b.on : b.off; }, hover(id) { if (id !== hoverId) { hoverId = id; paint(); } }, paint,
     cardAt(id) { const v = rack[id].getWorldPosition(new (rack[id].position.constructor)()); return [v.x, v.y, v.z]; } }; })();
-box.lamp('red');
+box.lamp('red'); tag(box.p, 'sign');
 
 // ---- the six places: what stands and moves at each, and the camera that looks at it ------------------------------------------------------------
 // The school's bell tower is this part's own prop (the district's school has only a small bell on its roof).
-{ const x = 9.2, z = -18.4; B(g, x, z, 2.4, 2.4, 0.2, 7.4, '#c9603f'); B(g, x, z, 2.9, 2.9, 7.6, 0.4, '#f3e3c6'); for (const a of [-1, 1]) for (const c of [-1, 1]) B(g, x + a, z + c, 0.4, 0.4, 8.0, 1.8, '#f3e3c6'); B(g, x, z, 1.0, 1.0, 8.4, 1.0, '#ffd257'); B(g, x, z, 3.1, 3.1, 9.8, 0.5, '#d26a45'); B(g, x, z, 2.1, 2.1, 10.3, 0.5, '#b9553a'); B(g, x, z, 1.0, 1.0, 10.8, 0.5, '#d26a45'); }
+{ const x = 9.2, z = -18.4; B(g, x, z, 2.4, 2.4, 0.2, 7.4, '#c9603f'); B(g, x, z, 2.9, 2.9, 7.6, 0.4, '#f3e3c6'); for (const a of [-1, 1]) for (const c of [-1, 1]) B(g, x + a, z + c, 0.4, 0.4, 8.0, 1.8, '#f3e3c6'); B(g, x, z, 1.0, 1.0, 8.4, 1.0, '#ffd257'); B(g, x, z, 3.1, 3.1, 9.8, 0.5, '#d26a45'); B(g, x, z, 2.1, 2.1, 10.3, 0.5, '#b9553a'); B(g, x, z, 1.0, 1.0, 10.8, 0.5, '#d26a45'); looseThing(g, { kind: 'bell', x, z, w: 3.3, d: 3.3, y0: 0.2, y1: 11.4 }); }
 // cars that drive past a place again and again while the child looks at it: each is [x1, z1, x2, z2, dir, seconds for one pass, when it starts]
 function loopCars(list) { const cars = list.map(([x1, z1, x2, z2, dir, sec, off], i) => { const c = car(g, x1, z1, dir, i + 11, { fast: true }); c.puff.visible = false; c.visible = false; return { c, x1, z1, x2, z2, sec, off }; });
   return { show(on) { for (const q of cars) q.c.visible = on; }, tick(t) { for (const q of cars) { const k = ((t + q.off) % q.sec) / q.sec; q.c.position.x = q.x1 + (q.x2 - q.x1) * k; q.c.position.z = q.z1 + (q.z2 - q.z1) * k; } } }; }
 const VISIT = {};
 // the shops: a van has stopped at the kerb and the shopkeeper carries its boxes in
-{ const v = car(g, -29.8, -5.3, 0, 0, { van: '#e8e2d2', c: '#e8e2d2' }); B(v, -2.2, -0.75, 0.9, 0.08, 1.2, 1.2, '#cfc8b6'); B(v, -2.2, 0.75, 0.9, 0.08, 1.2, 1.2, '#cfc8b6'); for (const [a, b, y] of [[-32.6, -6.6, 0.25], [-32.6, -6.6, 0.85], [-33.4, -6.7, 0.25], [-32.9, -7.5, 0.25], [-33.0, -8.3, 0.25], [-32.9, -7.6, 0.85]]) B(g, a, b, 0.7, 0.7, y, 0.6, '#c98a5a');
+{ const v = car(g, -29.8, -5.3, 0, 0, { van: '#e8e2d2', c: '#e8e2d2' }); B(v, -2.2, -0.75, 0.9, 0.08, 1.2, 1.2, '#cfc8b6'); B(v, -2.2, 0.75, 0.9, 0.08, 1.2, 1.2, '#cfc8b6'); for (const [a, b, y] of [[-32.6, -6.6, 0.25], [-32.6, -6.6, 0.85], [-33.4, -6.7, 0.25], [-32.9, -7.5, 0.25], [-33.0, -8.3, 0.25], [-32.9, -7.6, 0.85]]) B(g, a, b, 0.7, 0.7, y, 0.6, '#c98a5a'); looseThing(g, { kind: 'furniture', x: -33, z: -7.45, w: 1.7, d: 2.4, y0: 0.2, y1: 1.5 });
   const keeper = person(g, -31.6, -6.4, PI, 3, { shirt: '#f4f1e6', arms: ['fwd', 'fwd'], k: 1.2 }); B(keeper, 0, 0.42, 0.5, 0.4, 0.86, 0.4, '#c98a5a'); walkers.add(keeper, [[-31.6, -6.3], [-31.6, -8.5]], { loop: true, speed: 1.2 });
   { const w = person(g, -35.4, -7.4, PI / 2, 4, { sad: true, arms: ['fwd', 'fwd'] }); B(w, 0, 0.85, 0.6, 0.8, 0.25, 0.7, '#3f78b5'); B(w, 0, 0.85, 0.66, 0.5, 0.95, 0.35, '#2f66a8'); kid(g, -36.3, -8.0, PI / 2, 2, { sad: true }); }
   VISIT.shops = { eye: [-24.5, 2.5, -7.5], at: [-35, 1.7, -7.4], fov: 42, words: ['These are the shops on Cross Street.', 'A van has stopped to unload. Its boxes are in the way of people who walk here.'] }; }
@@ -143,7 +144,7 @@ const VISIT = {};
   VISIT.school = { eye: [-11.25, 5.7, -19], at: [10, 4.5, -25], fov: 46, c: [8, -26], sun: [-55, 62, 6], cars, plate: [16, 11.6, -25], words: ['This is the school.', 'The children want to cross the road, but the cars do not stop.'] }; }
 // the hospital: an ambulance waits in the queue on the only road to it
 const ambLights = [];
-{ [-13, -17.7, -27.9, -32.6].forEach((z, i) => car(g, 40.5, z, PI / 2, i + 1)); const a = car(g, 40.5, -22.6, PI / 2, 0, { van: '#f8f9fb', c: '#f8f9fb' }); B(a, -0.5, 0.91, 2.9, 0.04, 1.5, 0.4, '#e0503a'); B(a, -0.5, -0.91, 2.9, 0.04, 1.5, 0.4, '#e0503a');
+{ [-13, -17.7, -27.9, -32.6].forEach((z, i) => car(g, 40.5, z, PI / 2, i + 1)); const a = tag(car(g, 40.5, -22.6, PI / 2, 0, { van: '#f8f9fb', c: '#f8f9fb' }), 'car', { voice: 'ambulance' }); B(a, -0.5, 0.91, 2.9, 0.04, 1.5, 0.4, '#e0503a'); B(a, -0.5, -0.91, 2.9, 0.04, 1.5, 0.4, '#e0503a');
   for (const sd of [-0.5, 0.5]) ambLights.push(blk(a, 0.3, sd, 0.55, 0.5, 2.4, 0.4, '#2f6fd0', { shadow: false, mat: GL(hot('#4f9bff', 2.6)) }));
   car(g, 43.5, -30, -PI / 2, 5); car(g, 43.5, -35, -PI / 2, 7);
   VISIT.hospital = { eye: [44.4, 2.9, -13.5], at: [41.0, 5.6, -44], fov: 46, words: ['This is the hospital, on a hill.', 'An ambulance is waiting in the queue, on the only road that leads there.'], sound: () => { beep(660, 0.3, 'sine', 0.05); setTimeout(() => beep(520, 0.3, 'sine', 0.05), 330); } }; }
@@ -153,12 +154,12 @@ const ambLights = [];
   VISIT.work = { eye: [29.5, 5.2, 8.2], at: [50, 5.0, -9], fov: 50, words: ['These are the offices, with the tallest buildings.', 'Most people come to work here by car, so the street outside the offices is one long queue.'] }; }
 // the park: nobody is in it, and a busy road runs past its gate
 { [[-13.6, 14.6, 0, 1], [-12.4, 14.4, 0.2, 4]].forEach(([x, z, t, i]) => person(g, x, z, t, i, { sad: true, y: 0.12 })); kid(g, -11.3, 14.6, -0.2, 2, { sad: true, y: 0.12 });
-  B(g, -9.2, 27, 2.2, 0.6, 0.6, 0.16, '#c98a5a', { tex: 'board' }); for (const a of [-0.8, 0.8]) B(g, -9.2 + a, 27, 0.16, 0.5, 0.16, 0.45, '#2f3a55'); B(g, -15.4, 28.5, 0.7, 0.7, 0.2, 0.7, '#e0503a');
+  B(g, -9.2, 27, 2.2, 0.6, 0.6, 0.16, '#c98a5a', { tex: 'board' }); for (const a of [-0.8, 0.8]) B(g, -9.2 + a, 27, 0.16, 0.5, 0.16, 0.45, '#2f3a55'); B(g, -15.4, 28.5, 0.7, 0.7, 0.2, 0.7, '#e0503a'); looseThing(g, { kind: 'furniture', x: -9.2, z: 27, w: 2.4, d: 0.8, y0: 0.1, y1: 0.85 }); looseThing(g, { kind: 'furniture', x: -15.4, z: 28.5, w: 0.8, d: 0.8, y0: 0.2, y1: 0.95 });
   const cars = loopCars([[-50, 16.5, -2, 16.5, 0, 3.8, 0], [-50, 16.5, -2, 16.5, 0, 3.8, 1.9], [-2, 19.5, -50, 19.5, PI, 4.4, 0.6], [-2, 19.5, -50, 19.5, PI, 4.4, 2.9]]);
   VISIT.park = { eye: [-4.6, 3.6, 34], at: [-13.2, 2.9, 20], fov: 46, cars, words: ['This is the park, with a pond and a music stage.', 'Nobody is in it this morning. A busy road runs right past the gate.'] }; }
 // the far homes: the school is a long walk away, so a family gets into its car
 { const c = car(g, 36, 38.5, 0, 2); c.puff.visible = false; person(g, 34.2, 37.0, 2.6, 4, { arms: ['down', 'fwd'], y: 0.12, sad: true }); const k = kid(g, 37.6, 36.9, 3.4, 1, { y: 0.12, sad: true }); walkers.add(k, [[37.6, 36.9], [38.4, 36.6]], { loop: true, speed: 0.5 });
-  B(g, 40.2, 37.4, 0.2, 0.2, 0.1, 3.4, '#2f3a55'); board(g, 40.2, 2.1, 37.28, 3.4, 1.5, PI, (q, W, H) => { R(q, 0, 0, W, H, INK); R(q, 2.5, 2.5, W - 5, H - 5, '#fffdf0'); T(q, 'To the school', 50, 17, 10.5); T(q, '30 minutes on foot', 50, 34, 9); });
+  B(g, 40.2, 37.4, 0.2, 0.2, 0.1, 3.4, '#2f3a55'); board(g, 40.2, 2.1, 37.28, 3.4, 1.5, PI, (q, W, H) => { R(q, 0, 0, W, H, INK); R(q, 2.5, 2.5, W - 5, H - 5, '#fffdf0'); T(q, 'To the school', 50, 17, 10.5); T(q, '30 minutes on foot', 50, 34, 9); }); looseThing(g, { kind: 'sign', x: 40.2, z: 37.35, w: 3.6, d: 0.6, y0: 0.1, y1: 3.7 });
   VISIT.homes = { eye: [37.5, 2.7, 29.8], at: [37.3, 2.1, 38], fov: 48, words: ['These are the far homes, at the end of the long road.', 'The school is a long walk from here, so this family is getting into the car.'] }; }
 const visitPlate = plate(s, '', [0, 0, 0], ''); visitPlate.hide = true; let active = null;
 
@@ -176,17 +177,17 @@ const CORNER = [16, 9.5, 11], camCorner = (low) => { ride = null; view(CORNER, l
 const camBridge = () => { ride = null; view([-67, 9.2, 1.0], [-20, 6.6, -1.4], 50, [-34, 0]); };
 
 // ---- the band: the six places, and the counts of each test ------------------------------------------------------------------------------------
-function placesRow() { const row = el('div', 'places'); for (const id of Object.keys(PLACE)) { const c = el('span', `pl${G.seen.has(id) ? ' seen' : ''}${id === active ? ' now' : ''}`); c.append(pic(id, 62), el('b', '', PLACE[id]), el('i', '', G.seen.has(id) ? 'Seen' : 'Not yet')); row.append(c); } return row; }
+function placesRow() { const row = el('div', 'places'); row.dataset.alive = 'panel'; for (const id of Object.keys(PLACE)) { const c = el('span', `pl${G.seen.has(id) ? ' seen' : ''}${id === active ? ' now' : ''}`); c.append(pic(id, 62), el('b', '', PLACE[id]), el('i', '', G.seen.has(id) ? 'Seen' : 'Not yet')); row.append(c); } return row; }
 const minute = (m) => `8:0${m}`;
 const T_END = 25, MIN = 5, ARRIVE = [2.5, 5.5, 8.5, 11.5, 14.5, 17.5, 20];   // a test lasts 25 seconds, which is 8:00 to 8:05, and seven more people come to the crossing during it
 const busWords = (r) => (r.busMin === null ? (r.done ? 'Still waiting at 8:05' : 'Waiting') : r.busMin <= 2 ? `Across at ${minute(r.busMin)}, on time` : `Across at ${minute(r.busMin)}, late`);
 const dots = (n, cls) => `<span class="dots ${cls}">${'<i></i>'.repeat(Math.min(n, 14))}</span>`;
 const people = (n) => (n === 1 ? '1 person' : `${n} people`);
 // the small table for the band, while the child chooses the next goal
-function tally() { const t = el('div', 'tally'), rows = G.tried.map((id) => [id, G.results[id]]).filter(([, r]) => r);
+function tally() { const t = el('div', 'tally'), rows = G.tried.map((id) => [id, G.results[id]]).filter(([, r]) => r); t.dataset.alive = 'panel';
   t.innerHTML = `<div class="th"><span>Florence’s goal</span><span>Cars through</span><span>The bus (due by 8:02)</span><span>People on foot</span></div>` + rows.map(([id, r]) => `<div class="tr"><b>${WORDS[id]}</b><span><em>${r.cars}</em> cars</span><span>${busWords(r)}</span><span><em>${r.crossed}</em> crossed, <em>${r.waiting}</em> waiting</span></div>`).join(''); return t; }
 // the large counters for the band during a test: the time, the cars, the bus and the people on foot
-function liveBox(r) { const w = el('div', 'live'); w.innerHTML = `<div class="clock"><small>The time</small><b>${minute(r.min)}</b></div><div class="lv"><small>Cars through</small><b>${r.cars}</b></div><div class="lv wide"><small>The bus (due by 8:02)</small><b class="txt">${busWords(r)}</b></div><div class="lv wide"><small>People on foot</small><b class="txt">${r.crossed} crossed ${dots(r.crossed, 'did')}</b><b class="txt">${r.waiting} waiting ${dots(r.waiting, 'wait')}</b></div>`; return w; }
+function liveBox(r) { const w = el('div', 'live'); w.dataset.alive = 'panel'; w.innerHTML = `<div class="clock"><small>The time</small><b>${minute(r.min)}</b></div><div class="lv"><small>Cars through</small><b>${r.cars}</b></div><div class="lv wide"><small>The bus (due by 8:02)</small><b class="txt">${busWords(r)}</b></div><div class="lv wide"><small>People on foot</small><b class="txt">${r.crossed} crossed ${dots(r.crossed, 'did')}</b><b class="txt">${r.waiting} waiting ${dots(r.waiting, 'wait')}</b></div>`; return w; }
 // the three results side by side, over the bottom of the picture: one large card for each goal. choose: each card has a button that starts with that goal
 function resultCards(choose) { return ['cars', 'bus', 'crossing'].map((id) => { const r = G.results[id], left = `<div class="rl"><div class="rh"><canvas data-pic="${id}" width="100" height="50"></canvas><b>${WORDS[id]}</b></div>${choose ? `<button class="btn sun" data-goal="${id}">Start with this goal</button>` : ''}</div>`;
     if (!r) return `<div class="card rc none">${left}<div class="rf"><p>You have not tried this goal.</p></div></div>`;
