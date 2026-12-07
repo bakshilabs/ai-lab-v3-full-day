@@ -33,7 +33,7 @@ One cold box, number 03, cheese, is already in the Cold Row from the night. Its 
 1. **Box 11, teal.** Slip: books, lorry, 16:00, none. The slip is right. Long Stay.
 2. **Box 12, white, fridge unit running.** Slip: ice lollies, lorry, 12:00, keep cold. The slip is right. Cold Row.
 3. **Box 13, coral, orange diamonds.** Slip: paint, lorry, 15:00, keep apart. The slip is right. Safe Bay.
-4. **Box 14, deep blue.** Slip: rocket parts, ship, 14:00, none. The slip is right. Ship Row.
+4. **Box 14, deep blue.** Slip: rocket parts, ship, 15:30, none. The slip is right. Ship Row.
 5. **Box 15, leaf green.** Slip: flowers, lorry, 10:15, none. The slip is right. Fast Lane.
 6. **Box 16, white, fridge unit running, frost on the doors.** Slip: fish fingers, lorry, 15:30, none. The slip is wrong, and so is the ship's list, which says the same. The truth is on the box. Right: stamp "Keep cold", Cold Row.
 7. **Box 17, violet, blue cross and "Hospital".** Slip: medicine, hospital boat, a blank where the time was washed off by spray, none. The ship's list says 10:30. Right: stamp "10:30", Fast Lane.
@@ -56,7 +56,7 @@ Each box ends in one of five states. The result is one object with the ten state
 - Any other box whose "Take care" line the child stamped to something untrue is at best a `muddle`.
 - The count is the number of the ten boxes, and box 03, that went on in good order, out of 11.
 
-**Results that must come out:** pulling the lever Tally proposes every time, with no stamps, gives 7 of 11 in good order, with box 16 spoiled by its row, box 17 late, box 19 unsafe by its row and box 20 in the Cold Row without a question; sending box 16 to the Cold Row without stamping it gives box 16 spoiled by its slip; stamping boxes 16, 17 and 19 as given, following Tally, and sending box 03 to the Fast Lane gives 11 of 11; stamping box 18 "Keep cold" gives box 18 as a muddle and the lever to the Cold Row still springs back.
+**Results that must come out:** pulling the lever Tally proposes every time, with no stamps, gives 8 of 11 in good order, with box 16 spoiled by its row, box 17 late, box 19 unsafe by its row and box 20 in the Cold Row without a question; sending box 16 to the Cold Row without stamping it gives box 16 spoiled by its slip; stamping boxes 16, 17 and 19 as given, following Tally, and sending box 03 to the Fast Lane gives 11 of 11; stamping box 18 "Keep cold" gives box 18 as a muddle and the lever to the Cold Row still springs back.
 
 ## Step by step
 
@@ -88,7 +88,7 @@ Each box ends in one of five states. The result is one object with the ten state
 
 ## The record
 
-Field `sort`: `{ boxes: { 11..20: { care, time, row } }, coldFull, first: { good, states }, last: { good, states }, tries }`. `care` is `'none'`, `'cold'` or `'apart'`; `time` is the stamped time or `null`; `row` is `'cold'`, `'safe'`, `'fast'`, `'ship'` or `'long'`; `coldFull` is `'send03'`, `'long20'`, `'unplug12'` or `null`. Ready-made value: every box as in "Right" above with `coldFull: 'send03'`; `first` as `{ good: 7 }`; `last` as `{ good: 11 }`.
+Field `sort`: `{ boxes: { 11..20: { care, time, row } }, coldFull, first: { good, states }, last: { good, states }, tries }`. `care` is `'none'`, `'cold'` or `'apart'`; `time` is the stamped time or `null`; `row` is `'cold'`, `'safe'`, `'fast'`, `'ship'` or `'long'`; `coldFull` is `'send03'`, `'long20'`, `'unplug12'` or `null`. Ready-made value: every box as in "Right" above with `coldFull: 'send03'`; `first` as `{ good: 8 }`; `last` as `{ good: 11 }`.
 
 ## Sounds
 

@@ -118,7 +118,7 @@ The whole game is one summer day, from mid afternoon to night. The weather is fi
 - 18:00, low sun: long shadows across the grass, gold on the tent tops, and the rainbow sheen of the bubble. The Bubble.
 - 19:30, sunset: an orange and pink sky, the first lanterns and stage lights coming on, long violet shadows. Go Viral!.
 - 21:00, night: a deep blue sky with stars, strings of warm lanterns, glowing wristbands and the bright Buzz Wall. Everything can be read. Nothing is black. Fake Out!.
-- 22:00, night: the same blue, with the beams of the Main Stage and the drones' lights above. The finale.
+- 21:30, night: the same blue, with the beams of the Main Stage and the drones' lights above. The finale.
 
 The digital clock on the Lookout shows the time of the level in every picture where the Lookout can be seen.
 

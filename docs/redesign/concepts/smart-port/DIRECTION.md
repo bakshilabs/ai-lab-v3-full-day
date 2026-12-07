@@ -86,7 +86,7 @@ A box is 5.4 units long, 2.2 wide and 2.4 high, so a grown-up standing beside on
 
 ### The ships
 
-- **Sea Otter** is a mid-sized ship with a teal hull. It brings the child's own box in the opening and is the ship of the first three levels.
+- **Sea Otter** is a mid-sized ship with a teal hull. It brings the child's own box in the opening, is the ship of the first three levels, and comes back on the afternoon tide with a second load.
 - **Northern Star** is long and deep with a dark blue hull. It can leave only while the tide is high.
 - **Puffin** is a small coastal ship with a white hull and an orange funnel, which carries boxes on up the coast to Rocket Base.
 - **Kittiwake** is a coral-red ship that arrives two hours late in Port Rush with the medicine on board.
@@ -127,8 +127,8 @@ The whole game is one shift. The tower's digital clock shows the time in every p
 - 06:00, blue dawn: the port's lamps are still lit, the sky is deep blue going to peach over the sea, the water is like glass, and the sun comes up during the opening. The tide is high.
 - 07:30, early morning: clear gold light from the sea, long shadows across Roll-call Square, gulls. Agent Jobs.
 - 09:40, bright morning: fresh and sparkling, a light breeze, wet patches on the apron from the night. Container Sort.
-- 08:00 to 14:00, a breezy late morning: big white clouds whose shadows slide across the cranes and the ships, and the tide falling so that the harbour wall shows more stone each hour. Crane Scheduler shows this morning again from the quayside, hour by hour.
-- 15:00, sea fog: pearl-grey and soft, every lamp with a halo, shapes looming and fading, a far foghorn. A child can see about four squares. It is quiet, not frightening. Hand-off Debugger.
+- 10:00 to 16:00, the breezy middle of the day: big white clouds whose shadows slide across the cranes and the ships, and the tide falling so that the harbour wall shows more stone each hour, with low water at 14:00. Crane Scheduler plays these six hours one at a time.
+- 16:00, sea fog: pearl-grey and soft, every lamp with a halo, shapes looming and fading, a far foghorn. A child can see about four squares. It is quiet, not frightening. Hand-off Debugger.
 - 17:30 to 20:30, the fog lifts into a blazing orange sunset, then a blue dusk with the floodlights coming on and a rising wind that snaps the flags. Port Rush.
 - 21:00, night: deep blue sky with stars, the port lit in warm white and peach, the lighthouse beam turning, the water full of reflections. Blue and readable, never black. The closing.
 
