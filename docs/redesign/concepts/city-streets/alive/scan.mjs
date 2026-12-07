@@ -100,7 +100,7 @@ for (const name of names) { const [q, stepName, drive] = P.scenes[name]; const l
       // the click, held at its largest
       await p.evaluate(() => window.aliveScan.freeze('peak')); await p.mouse.click(at[0], at[1]); await p.evaluate(() => window.aliveScan.freeze('peak')); await p.waitForTimeout(900); await shotAt(p, `${base}-mid.jpg`, at, t.rect); await p.evaluate(() => window.aliveScan.freeze(null));
       tiles.push({ kind: t.kind, scene: name, rest: `${base}-rest.jpg`, hover, mid: `${base}-mid.jpg` }); await p.waitForTimeout(900); }
-    for (const k of ['ground', 'sky', 'paper']) { const at = grid.first[k]; if (!at || kindsShot.has(k)) continue; kindsShot.add(k); await p.waitForTimeout(1200); const base = path.join(sample, k); await shotAt(p, `${base}-rest.jpg`, at, t.rect);
+    for (const k of ['ground', 'sky', 'paper']) { const at = grid.first[k]; if (!at || kindsShot.has(k)) continue; kindsShot.add(k); await p.waitForTimeout(1200); const base = path.join(sample, k); await shotAt(p, `${base}-rest.jpg`, at);
       await p.evaluate(() => window.aliveScan.freeze('peak')); await p.mouse.click(at[0], at[1]); await p.evaluate(() => window.aliveScan.freeze('peak')); await p.waitForTimeout(900); await shotAt(p, `${base}-mid.jpg`, at); await p.evaluate(() => window.aliveScan.freeze(null)); tiles.push({ kind: k, scene: name, rest: `${base}-rest.jpg`, hover: null, mid: `${base}-mid.jpg` }); }
     // 3. nothing changed, and everything is back at rest
     await p.mouse.move(640, 715); await p.waitForTimeout(1800); const after = await state(p); line.unchanged = after === before; if (!line.unchanged) line.changed = { before: JSON.parse(before), after: JSON.parse(after) };

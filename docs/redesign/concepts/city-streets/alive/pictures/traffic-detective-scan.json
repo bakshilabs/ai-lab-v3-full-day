@@ -1,0 +1,30 @@
+[
+ {
+  "scene": "board",
+  "failed": "page.evaluate: Target page, context or browser has been closed"
+ },
+ {
+  "scene": "driver",
+  "failed": "browser.newContext: Target page, context or browser has been closed"
+ },
+ {
+  "scene": "walker",
+  "failed": "browser.newContext: Target page, context or browser has been closed"
+ },
+ {
+  "scene": "nurse",
+  "failed": "browser.newContext: Target page, context or browser has been closed"
+ },
+ {
+  "scene": "bus",
+  "failed": "browser.newContext: Target page, context or browser has been closed"
+ },
+ {
+  "scene": "van",
+  "failed": "browser.newContext: Target page, context or browser has been closed"
+ },
+ {
+  "scene": "count",
+  "failed": "browser.newContext: Target page, context or browser has been closed"
+ }
+]

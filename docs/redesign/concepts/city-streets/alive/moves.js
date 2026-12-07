@@ -10,16 +10,16 @@ const kf = (t, keys) => { if (t <= keys[0][0] || t >= keys[keys.length - 1][0]) 
 const hop = (frac) => (t) => { const out = { dy: 0, sx: 0, sy: 0 }; if (t > 0 && t < 380) { const u = t / 380; out.dy = 4 * u * (1 - u) * frac; }
   if (t >= 380 && t < 460) { const u = Math.sin((t - 380) / 80 * Math.PI); out.sx = 0.08 * u; out.sy = -0.1 * u; } return out; };
 export const MOVES = {
-  nudge: { end: 300, at: (t) => ({ sx: kf(t, [[0, 0], [90, 0.07], [300, 0]]), sy: kf(t, [[0, 0], [90, -0.11], [300, 0]]) }) },
+  nudge: { end: 320, at: (t) => ({ sx: kf(t, [[0, 0], [100, 0.09], [320, 0]]), sy: kf(t, [[0, 0], [100, -0.14], [320, 0]]), dy: kf(t, [[0, 0], [160, 0.16], [320, 0]]) }) },
   squash: { end: 480, at: (t) => ({ sx: kf(t, [[0, 0], [100, 0.15], [250, -0.05], [480, 0]]), sy: kf(t, [[0, 0], [100, -0.26], [250, 0.11], [480, 0]]) }) },
   hop: { end: 460, at: hop(1) },
-  'hop-half': { end: 460, at: hop(0.5) },
+  'hop-half': { end: 460, at: hop(0.6) },
   sway: { end: 620, at: (t) => ({ rz: kf(t, [[0, 0], [140, 12], [320, -8], [470, 3.5], [620, 0]]) }) },
-  'sway-small': { end: 340, at: (t) => ({ rz: kf(t, [[0, 0], [130, 5], [340, 0]]) }) },
-  shake: { end: 440, at: (t) => ({ ry: kf(t, [[0, 0], [110, 16], [270, -11], [440, 0]]), rz: kf(t, [[0, 0], [110, 5], [270, -4], [440, 0]]) }) },
-  'shake-small': { end: 300, at: (t) => ({ ry: kf(t, [[0, 0], [90, 8], [200, -5], [300, 0]]), rz: kf(t, [[0, 0], [90, 2.5], [200, -2], [300, 0]]) }) },
+  'sway-small': { end: 360, at: (t) => ({ rz: kf(t, [[0, 0], [130, 7], [360, 0]]) }) },
+  shake: { end: 440, at: (t) => ({ ry: kf(t, [[0, 0], [110, 16], [270, -11], [440, 0]]), rz: kf(t, [[0, 0], [110, 9], [270, -7], [440, 0]]) }) },
+  'shake-small': { end: 320, at: (t) => ({ ry: kf(t, [[0, 0], [90, 10], [210, -6], [320, 0]]), rz: kf(t, [[0, 0], [90, 5], [210, -4], [320, 0]]) }) },
   swing: { end: 600, at: (t) => ({ rz: kf(t, [[0, 0], [110, 13], [260, -11], [390, 6], [510, -2.5], [600, 0]]) }) },
-  'swing-small': { end: 340, at: (t) => ({ rz: kf(t, [[0, 0], [110, 6], [230, -5], [340, 0]]) }) },
+  'swing-small': { end: 360, at: (t) => ({ rz: kf(t, [[0, 0], [110, 8], [240, -6], [360, 0]]) }) },
   wiggle: { end: 450, at: (t) => ({ rz: kf(t, [[0, 0], [110, 13], [330, -13], [450, 0]]) }) },
   // one extra full turn of the turning part, slowing to a stop: it is applied to the part named by the tag's "turns", about its own upright axis
   spin: { end: 600, at: (t) => { const u = Math.min(1, t / 600); return { spin: (1 - (1 - u) * (1 - u)) * 360 * (t < 600 ? 1 : 0) }; } },

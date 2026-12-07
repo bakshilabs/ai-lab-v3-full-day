@@ -215,3 +215,69 @@ The known fault that Florence said the sign was "above the Sky Tower" is also go
 5. Let each part of the day in Thirty in the Sky last long enough to watch.
 6. Make the corner note in Pilot Licence match the other parts, and keep the next button away from the place where "Come down" was pressed.
 7. Move the label "1 drone long" off Heron Lake, and keep the opening picture the same size when Florence's words grow.
+
+## Third play
+
+I played the joined game a third time on 7 December 2026, after the second round of repairs, the sounds and music, and the rule "yellow means clickable". I used the real mouse at 1280 by 720 in the cloud container, with no play scripts and no test hooks, and I did not read the builders' notes. I started fresh with the bus ride and played straight through to the finished map. I was careless inside the opening, Landing Pads, Pilot Licence, Sky Rules and Make Way! (clicking where a button had been, dropping pads in the wrong place, leaving a level half-way with "Town map"). Then, from the finished map, I went back into Make Way!, Landing Pads, Thirty in the Sky and Sky Rules with different choices. Nothing crashed, nothing became stuck, and the console showed no errors.
+
+The same limits apply as before. I cannot hear anything in this container, so I cannot judge the sounds or the music. The container draws about one picture a second, so I cannot judge smooth movement. The owner still has to play it for those two things. The new proof pictures are in `review-played/` and their names start with `third-`.
+
+### Earlier findings: mended or not
+
+These findings are now mended.
+
+- Florence's box is no longer empty at the start of the bus ride.
+- In the opening, the picture no longer changes size when Florence's words grow.
+- In Landing Pads the camera stays steady while a pad is held, all eight ring names are shown, and both of my drags worked at the first try. A pad dropped in the wrong place goes back and Florence says how to place it. A pad can also be placed by clicking it and then clicking a ring. In the sending step the "Send parcels here" buttons stand beside the pads, Florence says how to move a pad, and I moved a placed pad by clicking it and then a ring (`third-pads-steady-camera-all-names`, `third-pads-move-placed-pad-by-click`).
+- In Pilot Licence the corner note now matches the other parts, and the next button appears away from the place where "Come down" was. My careless repeated clicks on the old place pressed nothing (`third-pilot-next-button-moved-away`).
+- In Sky Rules the label "1 drone long" now sits under two example drones, away from Heron Lake.
+- In Make Way!, keeping "No path" now ends with words that fit that choice (`third-make-way-no-path-closing-words-fit`).
+- In Thirty in the Sky the counters now belong to the part of the day just run. On a bad day Florence said 4, 8 and 8 things went wrong, and each time the counters beside her added up to the same number. The whole day then showed 9 close calls, 8 late flights and 3 loud moments, which is the sum of the three parts (`third-thirty-bad-afternoon-counters-agree`, `third-thirty-bad-whole-day-pins-clear`). With a rule for every surprise the morning was calm and every counter stood at nought (`third-thirty-calm-morning-counters-agree`).
+- In Thirty in the Sky the labels and pins are clear of the title and the top bar, no old note stays under the card, and the rules board shows every row without scrolling, with "Last time" on the heading line (`third-thirty-rules-board-fits-with-last-time`).
+- "Move the pad" on the rules board now says where the pad went ("The pad has moved from the School roof to the West Homes green, so the school can be a no-fly zone again") and switches the school's zone on (`third-thirty-move-the-pad-works`).
+- The town map still changes when a level is played again. After Make Way! with the whole sky the great ring appeared, and after Landing Pads with other places the pads stood elsewhere (`third-map-after-replaying-make-way`, `third-map-after-replaying-landing-pads`).
+
+These findings are not mended.
+
+- Each part of the day in Thirty in the Sky still lasts only about ten seconds. I cannot tell how this feels at full speed, but it is short for the high point of the game.
+- After a part of the day, only one surprise card is shown.
+- "Paths you have tried", "Pads you have tried" and "Rules you have tried" still forget what the child tried on an earlier visit.
+- The first flight in Pilot Licence is still very short.
+- In the opening race, a click on the drone just after sending the van was again ignored without a word. I had to click the drone a second time after the van had arrived.
+
+### Sounds and music
+
+The sounds and music did not change anything I could see, and the game answered as before. The button "Music on" stands in the bar beside "Town map" inside every level, as a white pill of the same kind. One click changes it to "Music off" and another changes it back. When I switched the music off in Thirty in the Sky it was still off in Sky Rules (`third-music-off-carried-into-next-level`). The bar is not shown on the town map or in the opening, so the music cannot be switched there. That is small, but a leader may want to silence the room from the first screen.
+
+### Yellow means clickable
+
+The rule holds almost everywhere. Title bands are now dark blue with white words. On the town map the open sign is yellow, locked signs are grey and finished signs are white (`third-map-yellow-only-on-open-signs`). Inside the levels, yellow is on the action button, on chosen options and on pins that can be clicked. Ring names, counters, chips and notes are white or dark. I found one doubtful thing: on the world map in the bus ride, the label "Sky Routes Next" is still yellow, and my click on it did nothing that I could see (`third-world-map-yellow-label`).
+
+### New faults
+
+1. On the town map, the label "Your first flight" lies across the "Thirty in the Sky" sign, first while the sign is locked and then when it is the yellow sign the child is told to click (`third-map-first-flight-label-covers-sign`, `third-map-first-flight-label-covers-open-sign`). After the game is finished the label stands clear.
+2. At the end of a nearly perfect day in Thirty in the Sky, Florence says "nothing went wrong, because your rules covered everything the day brought", while the counter beside her says that one flight was late and one pin stands on the town (`third-thirty-nothing-went-wrong-but-one-late`). Florence must never disagree with the screen.
+3. Early in the morning of Thirty in the Sky, the camera once went inside a building or vehicle, and a dark block filled most of the picture while Florence said "It is loud down there" (`third-thirty-camera-inside-a-block`). I saw it once in one picture.
+4. In Landing Pads the ring names now stand some way from their rings and only some have a line to the ring. I took the school roof for "Hill Top green", and one click on what I thought was the meadow's ring missed (`third-pads-names-stand-away-from-rings`). The rings are small and pale when a child places a pad by clicking.
+5. In the opening, the bubble "The road up our hill is long." is partly cut by the chip at the top in the last view.
+6. In Landing Pads' sending step, a "Send parcels here" button covered part of a speech bubble for a short time.
+7. I moved the school's pad on the rules board and then left Thirty in the Sky without keeping the day. Sky Rules afterwards still said that a pad is on the school roof. This may be intended, because I did not keep the day, but nothing told me the move would be lost.
+
+None of these stops play. The second is the only one that touches an owner's rule.
+
+### The four proud questions
+
+1. Is it long enough? Yes. A straight play with the bus ride and six parts fills its hour comfortably, and replaying is worthwhile.
+2. Does it need more activities or scenes? No. The six parts are different from each other, and none feels like a worksheet. What it needs is a longer look at each part of the day in Thirty in the Sky, which is time and not a new activity.
+3. Would I be proud of this work if it were mine? Yes, with a short list still to do. This is the first play in which I would say yes. The faults that made the game feel unfinished in the first two plays are mended, and what remains is small.
+4. Am I impressed by the experience a child will have? Yes. The child's own choices come back in later parts and on the map, bad choices have fair and visible consequences, the child can always try again, and Florence is helpful and, with the one exception above, right.
+
+### What I would still repair, in order
+
+1. Make Florence's closing words in Thirty in the Sky agree with the counters when a flight was late or anything else went wrong.
+2. Move the label "Your first flight" so that it never lies on a sign.
+3. Let each part of the day in Thirty in the Sky last long enough to watch, and keep the camera outside buildings.
+4. In Landing Pads, tie every ring name to its ring and make the rings easier to see and to click.
+5. In the opening, answer a click on the drone during the van's run with a word from Florence, and keep the hill bubble clear of the chip.
+6. Make the "Sky Routes Next" label on the world map not yellow, or make it do something.
+7. Consider showing the music button on the town map and in the opening.
