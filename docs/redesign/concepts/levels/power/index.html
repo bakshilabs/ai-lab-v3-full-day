@@ -24,6 +24,7 @@
 .stripes button.on { outline: 4px solid var(--ui-sun); outline-offset: 2px; }
 .plate.num { font: 800 30px/1 var(--ui-display); text-align: center; background: #fff; }   /* a number over a barn is a label, so it is white (button colour rule, 7 Dec 2026) */
 .plate.mine { background: var(--ui-ink); color: #fff; border-color: var(--ui-ink); } .plate.mine .tagpic { background: #fff; border-radius: 6px; } .plate.mine.tap { background: var(--ui-sun); color: var(--ui-ink); }   /* the chosen plan's sign is navy; it is yellow only when it can be clicked */
+.plate.mine:not(.tap) { border-color: var(--ui-sun); }   /* Florence's words still call it the yellow tag, so it keeps a yellow edge until those words change */
 .gpic { width: 80px; height: 30px; vertical-align: -8px; }
 @media (max-width: 1100px), (max-height: 700px) { .pw div { min-width: 70px; padding: 4px 6px; font-size: 12px; } .pw div b { font-size: 24px; } .part { min-height: 44px; font-size: 16px; padding: 4px 10px; } .stripes button { width: 36px; height: 36px; } .plate.num { font-size: 22px; } }
 </style>

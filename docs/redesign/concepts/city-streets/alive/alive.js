@@ -46,16 +46,19 @@ if (!OFF) {
   // ---- the pointer's ray, and what it meets ----------------------------------------------------------------------------------------------------
   const rayAt = (x, y) => { const r = canvas.getBoundingClientRect(); v2.set((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1); ray.setFromCamera(v2, cam); return ray; };
   // the nearest box first; then, among the boxes the ray enters before it leaves the nearest one, the smallest wins
+  function meshHit(rr, o) { for (const h of rr.intersectObject(o, true)) { const m = h.object; if (!m.isMesh || m.userData.alivePiece || (m.material && m.material.visible === false) || !visibleChain(m, o)) continue; return h; } return null; }
   const wsph = new THREE.Sphere(), sv = new THREE.Vector3(), back = new THREE.Ray(), p2 = new THREE.Vector3();
   function toyOnRay(rr) { const hits = []; for (const o of findToys()) { const a = o.userData.alive; if (!a.lsph) a.lsph = a.lbox.getBoundingSphere(new THREE.Sphere());
       // a quick test against the thing's round outline first; only the things the ray comes near are tested exactly
       wsph.center.copy(a.lsph.center).applyMatrix4(o.matrixWorld); sv.setFromMatrixScale(o.matrixWorld); wsph.radius = a.lsph.radius * Math.max(Math.abs(sv.x), Math.abs(sv.y), Math.abs(sv.z));
       if (!rr.ray.intersectsSphere(wsph) || !isLive(o)) continue; inv.copy(o.matrixWorld).invert(); lray.copy(rr.ray).applyMatrix4(inv);
-      if (!lray.intersectBox(a.lbox, hit)) continue; const enter = hit2.copy(hit).applyMatrix4(o.matrixWorld).distanceTo(rr.ray.origin);
+      if (!lray.intersectBox(a.lbox, hit)) continue; let enter = hit2.copy(hit).applyMatrix4(o.matrixWorld).distanceTo(rr.ray.origin);
+      // the camera stands inside this thing's box (under a shop's awning, say): the box says nothing, so only a real block of the thing under the pointer counts
+      if (a.lbox.containsPoint(lray.origin)) { const m = meshHit(rr, o); if (!m) continue; enter = m.distance; hit.copy(m.point).applyMatrix4(inv); hits.push({ o, enter, leave: enter, vol: 1e9, local: hit.clone() }); continue; }
       // the far side of the box: from a point beyond the box, back along the ray
       lray.at(1e4, back.origin); back.direction.copy(lray.direction).negate(); back.intersectBox(a.lbox, p2); const leave = p2.applyMatrix4(o.matrixWorld).distanceTo(rr.ray.origin);
       const s = a.lbox.getSize(tv).multiply(sv); hits.push({ o, enter, leave, vol: Math.abs(s.x * s.y * s.z) + 1e-6, local: hit.clone() }); }
-    if (!hits.length) return null; hits.sort((p, q) => p.enter - q.enter); const first = hits[0]; let best = first; for (const h of hits) if (h.enter <= first.leave && h.vol < best.vol) best = h; return best; }
+    if (!hits.length) return null; hits.sort((p, q) => p.enter - q.enter); if (scan) hits.dbg = hits.map((h) => [nameOf(h.o), +h.enter.toFixed(2), +h.leave.toFixed(2), +h.vol.toFixed(1)]); const first = hits[0]; let best = first; for (const h of hits) if (h.enter <= first.leave && h.vol < best.vol) best = h; if (hits.dbg) best.dbg = hits.dbg; return best; }
   const taskOnRay = (rr) => { if (!cur || !cur.picks) return false; for (const p of cur.picks) { try { if (p.can() && rr.intersectObject(p.mesh, false).length) return true; } catch (e) { /* a broken pick is not ours */ } } return false; };
   const groundY = () => (cur && cur.aliveGround !== undefined ? cur.aliveGround : 0.1);
 
@@ -193,6 +196,8 @@ if (!OFF) {
     freeze(share) { scan.hold = share; for (const el of document.querySelectorAll('*')) for (const a of el.getAnimations ? el.getAnimations() : []) { if (share === null) a.play(); else { a.pause(); a.currentTime = (a.effect.getTiming().duration || 0) * share; } } loop(); },
     // true when no reaction is running and no thing is wrapped
     atRest() { let wraps = 0; if (cur) cur.scene.traverse((o) => { if (o.userData.aliveWrap) wraps++; }); return { reacting: reacting.size, wraps, pieces: piecesAlive(), dom: domBusy() }; },
+    // every box the ray at a pixel meets, nearest first (to find out why a thing cannot be reached)
+    hitsAt(x, y) { const rr = rayAt(x, y), out = []; for (const o of findToys(true)) { const a = o.userData.alive; inv.copy(o.matrixWorld).invert(); lray.copy(rr.ray).applyMatrix4(inv); if (!lray.intersectBox(a.lbox, hit)) continue; out.push({ name: nameOf(o), live: !!isLive(o), enter: +hit.clone().applyMatrix4(o.matrixWorld).distanceTo(rr.ray.origin).toFixed(2), size: a.lbox.getSize(new THREE.Vector3()).toArray().map((v) => +v.toFixed(1)) }); } const best = toyOnRay(rr); return { best: best ? nameOf(best.o) : null, all: out.sort((p, q) => p.enter - q.enter).slice(0, 8), dbg: best ? best.dbg : null }; },
     pointAt: (name) => { const t = findToys(true).find((o) => nameOf(o) === name); return t ? true : false; },
   });
 }

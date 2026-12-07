@@ -45,6 +45,8 @@ for (const name of names) { const [q, stepName] = P.scenes[name]; const line = {
       await p.mouse.move(at[0], at[1]); await p.waitForTimeout(450);
       // frames are slow in the software renderer, so the hover is waited for up to three seconds
       for (let i = 0; i < 10 && !hoverless.has(t.kind) && !(await last(p, n)).r.some((r) => r.mode === 'hover'); i++) await p.waitForTimeout(250);
+      // a thing that walks or drives may have left the pixel while the software renderer drew one frame: it is found again and tried once more
+      if (!hoverless.has(t.kind) && !(await last(p, n)).r.some((r) => r.mode === 'hover')) { const again = await p.evaluate((nm) => window.aliveScan.reach(nm), t.name); if (again) { line.retried = (line.retried || 0) + 1; await p.mouse.move(again[0], again[1]); for (let i = 0; i < 12 && !(await last(p, n)).r.some((r) => r.mode === 'hover'); i++) await p.waitForTimeout(250); } }
       let got = await last(p, n); if (!hoverless.has(t.kind)) { const h = got.r.find((r) => r.mode === 'hover'); if (h && got.a > a0) line.hoverOk++; else line.hoverNo.push(`${t.kind} ${t.name}${h ? ' (no sound)' : ''}`); }
       await p.waitForTimeout(250); const at2 = (await p.evaluate((nm) => window.aliveScan.reach(nm), t.name)) || at; n = await p.evaluate(() => window.aliveScan.reactions.length); const a1 = (await last(p, n)).a;
       await p.mouse.click(at2[0], at2[1]); await p.waitForTimeout(750);
@@ -61,14 +63,14 @@ for (const name of names) { const [q, stepName] = P.scenes[name]; const line = {
     // 4. the scene's most special toy, 150 milliseconds after a click
     await p.mouse.move(640, 715); await p.waitForTimeout(1600);
     const all = (await p.evaluate(() => window.aliveScan.toys())).filter((t) => t.at); const sp = SPECIAL.map((k) => all.find((t) => t.kind === k)).find(Boolean);
-    if (sp) { const at = await p.evaluate((nm) => window.aliveScan.reach(nm), sp.name) || sp.at; await p.mouse.click(at[0], at[1]); await p.waitForTimeout(150); await p.evaluate(() => window.aliveScan.freeze(0.3)); await p.waitForTimeout(400); await p.screenshot({ path: path.join(out, `${part}-${name}.jpg`), type: 'jpeg', quality: 84, timeout: 180000 }); await p.evaluate(() => window.aliveScan.freeze(null)); line.special = `${sp.kind} (${sp.name})`; await p.waitForTimeout(900); }
-    // the sample pictures: each kind not yet pictured, at rest and then held in the middle of its click reaction
+    if (sp) { const at = await p.evaluate((nm) => window.aliveScan.reach(nm), sp.name) || sp.at; await p.evaluate(() => window.aliveScan.freeze(0.3)); await p.mouse.click(at[0], at[1]); await p.evaluate(() => window.aliveScan.freeze(0.3)); await p.waitForTimeout(900); await p.screenshot({ path: path.join(out, `${part}-${name}.jpg`), type: 'jpeg', quality: 84, timeout: 180000 }); await p.evaluate(() => window.aliveScan.freeze(null)); line.special = `${sp.kind} (${sp.name})`; await p.waitForTimeout(900); }
+    // the sample pictures: each kind not yet pictured, at rest and then held in the middle of its click reaction (the hold is set before the click, so that a slow frame cannot let the reaction end first)
     for (const t of all) { if (kindsShot.has(t.kind)) continue; const at = await p.evaluate((nm) => window.aliveScan.reach(nm), t.name); if (!at) continue; kindsShot.add(t.kind);
       await p.mouse.move(640, 715); await p.waitForTimeout(1700); const base = path.join(sample, `${t.kind}`); await shotAt(p, `${base}-rest.jpg`, at);
-      await p.mouse.click(at[0], at[1]); await p.waitForTimeout(60); await p.evaluate(() => window.aliveScan.freeze(0.5)); await p.waitForTimeout(700); await shotAt(p, `${base}-mid.jpg`, at); await p.evaluate(() => window.aliveScan.freeze(null));
+      await p.evaluate(() => window.aliveScan.freeze(0.45)); await p.mouse.click(at[0], at[1]); await p.evaluate(() => window.aliveScan.freeze(0.45)); await p.waitForTimeout(900); await shotAt(p, `${base}-mid.jpg`, at); await p.evaluate(() => window.aliveScan.freeze(null));
       tiles.push({ kind: t.kind, scene: name, rest: `${base}-rest.jpg`, mid: `${base}-mid.jpg` }); await p.waitForTimeout(900); }
     for (const k of ['ground', 'sky', 'paper']) { const at = grid.first[k]; if (!at || kindsShot.has(k)) continue; kindsShot.add(k); await p.waitForTimeout(1200); const base = path.join(sample, k); await shotAt(p, `${base}-rest.jpg`, at);
-      await p.mouse.click(at[0], at[1]); await p.waitForTimeout(40); await p.evaluate(() => window.aliveScan.freeze(0.4)); await p.waitForTimeout(400); await shotAt(p, `${base}-mid.jpg`, at); await p.evaluate(() => window.aliveScan.freeze(null)); tiles.push({ kind: k, scene: name, rest: `${base}-rest.jpg`, mid: `${base}-mid.jpg` }); }
+      await p.evaluate(() => window.aliveScan.freeze(0.4)); await p.mouse.click(at[0], at[1]); await p.evaluate(() => window.aliveScan.freeze(0.4)); await p.waitForTimeout(900); await shotAt(p, `${base}-mid.jpg`, at); await p.evaluate(() => window.aliveScan.freeze(null)); tiles.push({ kind: k, scene: name, rest: `${base}-rest.jpg`, mid: `${base}-mid.jpg` }); }
     // 3. nothing changed, and everything is back at rest
     await p.mouse.move(640, 715); await p.waitForTimeout(1800); const after = await state(p); line.unchanged = after === before; if (!line.unchanged) line.changed = { before: JSON.parse(before), after: JSON.parse(after) };
     line.rest = await p.evaluate(() => window.aliveScan.atRest());

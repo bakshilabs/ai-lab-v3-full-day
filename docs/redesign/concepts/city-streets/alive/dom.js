@@ -33,7 +33,9 @@ export const domSettle = () => { for (const r of running.values()) r.anim.cancel
 export const domBusy = () => running.size;
 
 // ---- a tap on plain paper, and a puff in the sky -----------------------------------------------------------------------------------------------
-function blip(cls, x, y, ms) { const d = document.createElement('i'); d.className = cls; d.style.left = `${x}px`; d.style.top = `${y}px`; document.body.append(d); setTimeout(() => d.remove(), ms); return d; }
+function blip(cls, x, y, ms) { const d = document.createElement('i'); d.className = cls; d.style.left = `${x}px`; d.style.top = `${y}px`; document.body.append(d);
+  // it goes when its animation ends; the timer is a fallback, and waits while scan.mjs holds the animation still for a picture
+  d.onanimationend = () => d.remove(); const gone = () => { if (!d.isConnected) return; if (d.getAnimations().some((a) => a.playState === 'paused')) { setTimeout(gone, ms); return; } d.remove(); }; setTimeout(gone, ms); return d; }
 export const paperRing = (x, y) => blip('alive-ring', x, y, 420);
 export const puff = (x, y) => blip('alive-puff', x, y, 560);
 
