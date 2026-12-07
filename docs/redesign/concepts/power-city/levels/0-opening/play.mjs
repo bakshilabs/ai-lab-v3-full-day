@@ -61,12 +61,15 @@ if (!careless) {
   await clickAt('tram', true); await shot('double-clicked-the-tram', 1500);
   await until(() => window.pc.step === 'welcome' && window.pc.ready); await shot('arrived', 800);
   for (const k of ['homes', 'stadium']) await clickAt(`sign-${k}`); await shot('signs-clicked-before-a-colour', 600);
+  // things that are not buttons answer too: Amara, the covered Forecaster, a jar
+  for (const k of ['amara', 'cart', 'jars']) await clickAt(k); await shot('clicked-amara-the-cart-and-a-jar', 500);
   await clickAt('lantern-violet', true); await shot('violet-double-clicked', 1800);
   await clickAt('lantern-mint'); await shot('changed-to-mint', 1800);
   await until(() => window.pc.step === 'switch');
   await clickAt('sign-stadium', true); await shot('stadium-double-clicked', 1500);
   await clickAt('sign-stadium'); await clickAt('lantern-sky'); await shot('stadium-again-and-a-lantern-after-the-first-switch', 1500);
   for (const k of ['wheel', 'homes', 'trams', 'shops', 'glasshouses']) { await clickAt(`sign-${k}`); await p.mouse.click(W * 0.5, H * 0.3); await p.waitForTimeout(700); } await shot('all-switched-with-clicks-between', 1500);
+  await clickAt('sign-homes'); await clickAt('lantern-sky'); const sm = await where('smog'); if (sm) await p.mouse.click(sm[0], sm[1]); await shot('poked-a-lit-sign-a-lantern-and-the-pollution', 400);
   await until(() => window.pc.step === 'end', null, 60000); await shot('the-forecaster', 800);
   await report();
   const b = p.locator('button:text-is("Go to the city map")'), box = await b.boundingBox(); await p.mouse.dblclick(box.x + box.width / 2, box.y + box.height / 2);

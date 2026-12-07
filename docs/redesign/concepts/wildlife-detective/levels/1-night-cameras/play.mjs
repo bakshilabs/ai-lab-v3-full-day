@@ -1,0 +1,81 @@
+// Plays Night Cameras with the real mouse: the pointer moves to each thing in small steps and clicks it at its pixel position, as a child would.
+//   node play.mjs                 the sample path of BRIEF.md, pictures in pictures/play/
+//   node play.mjs --again         then "Look at the photographs again": the Reedbeds and Kingfisher Bank, nothing else changed
+//   node play.mjs --careless      a careless child: double clicks, clicks during the glides, clicks on nothing, a wrong ring first (pictures/mouse/)
+//   --size 1024x768               another window size (pictures get the size in their names)
+// It serves docs/redesign on port 8822 with its own server and stops it at the end, and prints every page error, the record and the four counts.
+import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
+const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg' };
+const PORT = 8822, args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
+const AGAIN = args.includes('--again'), CARELESS = args.includes('--careless'), SIZE = opt('--size', '1280x720'), [W, H] = SIZE.split('x').map(Number);
+const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
+await new Promise((r) => srv.once('listening', r));
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
+const out = path.join(here, 'pictures', CARELESS ? 'mouse' : 'play'), tag = SIZE === '1280x720' ? '' : `-${SIZE}`; fs.mkdirSync(out, { recursive: true });
+const p = await browser.newPage({ viewport: { width: W, height: H } }); p.setDefaultTimeout(60000);
+const errors = []; p.on('pageerror', (e) => errors.push(`${e.message} ${(e.stack || '').split('\n')[1] || ''}`)); p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 300)); });
+let shot = 0, mx = W / 2, my = H / 2; const t0 = Date.now();
+const snap = async (name) => { shot++; const f = `${String(shot).padStart(2, '0')}-${name}${tag}.jpg`; await p.screenshot({ path: path.join(out, f), type: 'jpeg', quality: 82 }); console.log('  picture', f); };
+const think = (ms = 900) => p.waitForTimeout(ms);
+// the pointer glides to a point in small steps, then presses
+async function moveTo(x, y) { const n = 12; for (let i = 1; i <= n; i++) await p.mouse.move(mx + (x - mx) * i / n, my + (y - my) * i / n); mx = x; my = y; await p.waitForTimeout(120); }
+async function clickAt(x, y) { await moveTo(x, y); await p.mouse.down(); await p.waitForTimeout(60); await p.mouse.up(); }
+async function box(loc) { await loc.waitFor({ state: 'visible' }); const b = await loc.boundingBox(); if (!b) throw new Error('nothing to click'); return b; }
+const hitAt = (x, y) => p.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e ? (e.closest('button') ? 'button' : `${e.tagName}.${e.className}`) : 'none'; }, [x, y]);
+async function click(loc, what) { await p.waitForTimeout(300); const b = await box(loc); const x = b.x + b.width / 2, y = b.y + b.height / 2; const hit = await hitAt(x, y);
+  if (hit !== 'button') errors.push(`the middle of "${what}" is covered by ${hit} (step ${await p.evaluate(() => window.wild.step)})`); await clickAt(x, y); }
+const button = (text) => p.locator('button', { hasText: text }).filter({ visible: true }).first();
+const press = async (text) => { await click(button(text), text); };
+const step = (s) => p.waitForFunction((s) => window.wild && [].concat(s).includes(window.wild.step), s, { timeout: 60000 });
+const print = (n) => click(p.locator(`.print[data-n="${n}"]`), `print ${n}`);
+const pinned = (n) => click(p.locator(`.pp[data-n="${n}"]`), `pinned print ${n}`);
+const ring = (k) => click(p.locator(`.ring[data-k="${k}"]`), `ring ${k}`);
+
+try {
+  await p.goto(`http://localhost:${PORT}/concepts/wildlife-detective/levels/1-night-cameras/index.html?fx=on`);
+  await p.waitForFunction(() => window.wild && window.wild.ready, null, { timeout: 120000 }); await step('rail'); await think(1500); await snap('start');
+  // 1: agree
+  await print(1); await step('photo'); await think(); await snap('photo-1'); await press('I agree with Spotter'); await step('rail'); await think(500); await snap('pinned-1');
+  // 2: the field guide, the next picture, something else: the mink
+  await print(2); await step('photo'); await think(); await press('Open the field guide'); await think(); await snap('guide-2');
+  const mark = p.locator('.gmark').first(); const mb = await box(mark); await moveTo(mb.x + mb.width / 2, mb.y + mb.height / 2); await think(500); await snap('guide-2-pointer-on-a-part');
+  await press('Show the next picture'); await think(); await snap('next-2'); await press('I think it is something else'); await step('other'); await think(); await snap('choices-2');
+  if (CARELESS) { await press('Back'); await step('photo'); await press('I think it is something else'); await step('other'); }
+  await press('A mink'); await step('rail');
+  // 3: agree without checking
+  await print(3); await step('photo'); await think(); await snap('photo-3'); await press('I agree with Spotter'); await step('rail');
+  if (CARELESS) { await print(4); await p.mouse.dblclick(mx, my); await step('photo'); await clickAt(W * 0.08, H * 0.3); await think(300); }   // a double click and a click on nothing
+  // 4: agree
+  if (!CARELESS) { await print(4); await step('photo'); } await think(); await press('I agree with Spotter'); await step('rail');
+  // 5: the next picture, agree
+  await print(5); await step('photo'); await press('Show the next picture'); await think(); await snap('next-5'); await press('I agree with Spotter'); await step('rail');
+  // 6: compare with the Upper Riffle, nobody can tell
+  await print(6); await step('photo'); await press('Compare with the Upper Riffle camera'); await think(); await snap('compare-6'); await press('Nobody can tell from this picture'); await step('rail');
+  // 7: the field guide, something else: the water vole
+  await print(7); await step('photo'); await press('Open the field guide'); await think(); await snap('guide-7'); await press('I think it is something else'); await step('other'); await press('A water vole'); await step('rail');
+  // 8: agree
+  await print(8); await step('photo'); await think(); await snap('photo-8'); await press('I agree with Spotter'); await step('shutter'); await think(); await snap('shutter');
+  // the shutter
+  await click(p.locator('.handleT'), 'the shutter'); if (CARELESS) { await p.waitForTimeout(400); await clickAt(W / 2, H * 0.4); }
+  await step('window'); await think(1200); await snap('window');
+  // the jetty
+  if (CARELESS) { await ring('jetty'); await p.waitForTimeout(150); await clickAt(W / 2, H * 0.4); } else await ring('jetty');
+  await step('visit'); await think(2600); await snap('visit-jetty'); await press('Back to the Hide'); await step('wall'); await think(700); await snap('wall-after-jetty');
+  // the Footbridge and the Upper Riffle
+  await press('Go and look at another place'); await step('window'); await think(600); await ring('footbridge'); await step('visit'); await think(2600); await snap('visit-footbridge'); await press('Back to the Hide'); await step('wall');
+  await press('Go and look at another place'); await step('window'); await ring('riffle'); await step('visit'); await think(3000); await snap('visit-riffle'); await press('Back to the Hide'); await step('wall'); await think(700); await snap('wall-after-riffle');
+  // the new answer on photograph 3
+  await pinned(3); await step('photo'); await think(); await snap('reopen-3'); await press('I think it is something else'); await step('other'); await press('A branch');
+  await step('result'); await think(2500); await snap('result');
+  if (AGAIN || CARELESS) {
+    await press('Look at the photographs again'); await step('wall'); await think(); await snap('again-wall'); await press('Go and look at another place'); await step('window');
+    await ring('reedbeds'); await step('visit'); await think(3000); await snap('visit-reedbeds'); await press('Back to the Hide'); await step('result'); await think(1500); await snap('result-after-reedbeds');
+    await press('Look at the photographs again'); await step('wall'); await press('Go and look at another place'); await step('window'); await ring('bank'); await step('visit'); await think(2000); await snap('visit-bank'); await press('Back to the Hide'); await step('result'); await think(1500); await snap('result-after-bank');
+  }
+  await press('Go to the reserve map'); await think(400);
+  const info = await p.evaluate(() => ({ step: window.wild.step, map: window.wild.mapPressed, counts: window.wild.counts, verdicts: window.wild.verdicts(), florence: window.wild.florence(), record: JSON.parse(window.wild.record() || '{}') }));
+  console.log('step', info.step, 'map pressed', info.map); console.log('counts', JSON.stringify(info.counts)); console.log('verdicts', info.verdicts.join(' '));
+  console.log('Florence:', info.florence.replace(/\n+/g, ' / ')); console.log('record', JSON.stringify(info.record.cameras ? info.record.cameras.photos.map((q) => [q.n, q.answer, q.choice, q.checks.join('+'), q.visited, q.truth]) : info.record));
+} catch (e) { errors.push(`PLAY STOPPED: ${e.message.split('\n')[0]}`); await snap('stopped').catch(() => {}); }
+finally { console.log(`time ${Math.round((Date.now() - t0) / 1000)} s with the script's own pauses`); console.log(errors.length ? `PROBLEMS (${errors.length}):\n  ${errors.join('\n  ')}` : 'no page errors and no covered buttons'); await browser.close(); srv.close(); }

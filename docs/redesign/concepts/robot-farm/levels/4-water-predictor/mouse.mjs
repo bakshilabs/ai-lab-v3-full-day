@@ -73,7 +73,7 @@ async function careless() { const m = await open(); let t = await m.T();
   await m.click(t.tray[0], 'Change the flags', { dbl: true }); await m.pause(200); t = await m.T(); note(!!t.go, 'careless: "Change the flags" goes back to Saturday with the button');
   for (let i = 0; i < 10; i++) { await m.click([t.empty[0] - i * 30, t.empty[1] - (i % 3) * 20], 'the empty picture', { fast: true }); } await m.shot('careless-ten-empty-clicks');
   // a click during a close view skips it: the camera is back within a second and a half
-  { await m.click(t.bed4, 'bed 4', { fast: true }); await m.pause(500); await m.click([W / 2, 200], 'the picture during the close view', { fast: true }); const t0 = Date.now(); let back = true;
+  { await m.click(t.bed4, 'bed 4', { fast: true }); await m.pause(500); await m.click([m.W / 2, 200], 'the picture during the close view', { fast: true }); const t0 = Date.now(); let back = true;
     try { await m.page.waitForFunction(() => !window.farm.state().close, null, { timeout: 1500 }); } catch (e) { back = false; }
     note(back, `careless: a click during the close view of a probe skips it (the camera was back after ${((Date.now() - t0) / 1000).toFixed(1)} seconds)`); await m.idle(); t = await m.T(); }
   // probe a bed and click everything while the camera glides in to it

@@ -86,5 +86,5 @@ export function pollutionBank(parent) {
   const mat = new THREE.MeshBasicMaterial({ color: '#5d5448', transparent: true, opacity: 0, depthWrite: false, fog: false });
   const mat2 = new THREE.MeshBasicMaterial({ color: '#4c443a', transparent: true, opacity: 0, depthWrite: false, fog: false });
   for (let i = 0; i < 44; i++) { const m = new THREE.Mesh(geo, i % 3 ? mat : mat2); const s = 12 + ((i * 37) % 11); m.scale.set(s * 2.0, s * 0.62, s); m.position.set((i % 22) * 18 - 200 + ((i * 53) % 9), (i < 22 ? 0 : 13) + ((i * 29) % 7) * 1.4, ((i * 71) % 13) - 6 + (i < 22 ? 0 : 14)); m.rotation.y = (i * 0.7) % 3; root.add(m); puffs.push(m); }
-  return { root, puffs, set(k, slide) { root.visible = k > 0.01; mat.opacity = 0.9 * k; mat2.opacity = 0.92 * k; root.position.x = slide; } };
+  return { root, puffs, set(k, slide) { root.visible = k > 0.01; mat.opacity = 0.94 * k; mat2.opacity = 0.97 * k; root.position.x = slide; } };
 }

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grid Balancer: camera test</title>
+<!-- A working page for choosing the balcony camera only; it is not part of the level. -->
+<link rel="stylesheet" href="../../../../ui/tokens.css">
+<link rel="stylesheet" href="../../../level-kit/kit.css">
+<style>.band { height: 190px; min-height: 190px; } .mk { position: absolute; z-index: 5; width: 60px; height: 60px; margin: -30px 0 0 -30px; border: 6px solid #ffdf3d; border-radius: 50%; box-shadow: 0 0 0 2px #1f2a44; }
+.mk b { position: absolute; left: 64px; top: 14px; white-space: nowrap; background: #fff; font: 700 14px sans-serif; padding: 1px 4px; }</style>
+</head>
+<body>
+<script type="module">
+import '../../../level-kit/shell.js';
+import { newScene, setScene, start, QS, cam, view, THREE } from '../../../level-kit/stage.js';
+import { buildCity, COLOURS, PLACES } from '../../city/city.js';
+const num = (k, d) => (QS.get(k) ? QS.get(k).split(',').map(Number) : d);
+const eye = num('eye', [9.5, 13.5, -0.8]), at = num('at', [2, 3.5, 30]), hour = +(QS.get('h') || 17.5);
+const s = newScene(100);
+const city = buildCity(s, { hour, colour: COLOURS.mint, jars: 2, lit: 0.8, trams: 'run', walkers: true, centre: [(eye[0] + at[0]) / 2, (eye[2] + at[2]) / 2], shadowHalf: 60, hide: (QS.get('hide') || '').split(',').filter(Boolean) });
+Object.assign(s, { eye, at, fov: 55, still: true, minAspect: 2.3 });
+const marks = { wheelHub: [PLACES.bigWheel.x, 8.8, PLACES.bigWheel.z], glass1: [36, 3, 5.1], glass2: [36, 3, 9.1], signE: [3.4, 3.85, 24], signW: [-3.4, 3.85, 24], water: [PLACES.waterTower.x, 12, PLACES.waterTower.z], lantern: [-14, 6, 24] };
+const els = Object.entries(marks).map(([k, p]) => { const e = document.createElement('i'); e.className = 'mk'; e.innerHTML = `<b>${k}</b>`; view.append(e); return [e, new THREE.Vector3(...p)]; });
+s.tick = (t, dt) => { city.tick(t, dt); const w = view.clientWidth, h = view.clientHeight; for (const [e, p] of els) { const v = p.clone().project(cam); e.style.left = `${(v.x + 1) / 2 * w}px`; e.style.top = `${(1 - v.y) / 2 * h}px`; } if (++window.fr === 30) window.ready = true; };
+window.fr = 0; setScene(s); start();
+</script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+{
+ "storage": {
+  "robotfarm.v1": "{\"emblem\":\"bee\",\"table\":{\"book\":[{\"id\":\"ripe1\",\"label\":\"Ripe\"},{\"id\":\"green-medium\",\"label\":\"Not ripe yet\"},{\"id\":\"brown-medium\",\"label\":\"Rotten\"},{\"id\":\"ripe-small\",\"label\":\"Ripe\"},{\"id\":\"ripe-big\",\"label\":\"Ripe\"},{\"id\":\"half-medium\",\"label\":\"Not ripe yet\"},{\"id\":\"mouldy-medium\",\"label\":\"Rotten\"},{\"id\":\"green-small\",\"label\":\"Not ripe yet\"},{\"id\":\"m1\",\"label\":\"Ripe\"},{\"id\":\"m5\",\"label\":\"Rotten\"}],\"first\":{\"right\":8,\"wrong\":2,\"asked\":2},\"last\":{\"right\":12,\"wrong\":0,\"asked\":0},\"purple\":{\"right\":8,\"wrong\":0,\"asked\":0},\"tries\":4},\"weeds\":{\"tags\":[{\"row\":1,\"col\":6,\"label\":\"Keep\"},{\"row\":1,\"col\":7,\"label\":\"Keep\"},{\"row\":1,\"col\":8,\"label\":\"Keep\"},{\"row\":2,\"col\":6,\"label\":\"Pull\"},{\"row\":2,\"col\":7,\"label\":\"Pull\"},{\"row\":2,\"col\":8,\"label\":\"Pull\"},{\"row\":3,\"col\":9,\"label\":\"Keep\"},{\"row\":1,\"col\":3,\"label\":\"Keep\"},{\"row\":1,\"col\":4,\"label\":\"Keep\"},{\"row\":2,\"col\":3,\"label\":\"Pull\"},{\"row\":2,\"col\":0,\"label\":\"Pull\"},{\"row\":1,\"col\":1,\"label\":\"Keep\"}],\"pumpkin\":\"kept\",\"first\":{\"right\":11,\"cropsPulled\":4,\"weedsLeft\":3,\"asked\":0},\"last\":{\"right\":15,\"cropsPulled\":0,\"weedsLeft\":0,\"asked\":3},\"tries\":2},\"doctor\":{\"acts\":{\"A\":\"treat\",\"B\":\"leave\",\"C\":\"leave\",\"D\":\"watch\",\"E\":\"treat\",\"F\":\"leave\"},\"added\":[\"C\",\"E\"],\"first\":{\"spread\":2,\"wasted\":1},\"last\":{\"spread\":0,\"wasted\":0},\"second\":{\"sure\":3,\"sureWrong\":0,\"asked\":2},\"tries\":2},\"water\":{\"saturday\":[1,3,4,6],\"uses\":{\"weather\":true,\"probe\":true,\"colour\":false},\"sunday\":[2,3,4],\"first\":{\"well\":4,\"thirsty\":1,\"flooded\":1},\"last\":{\"well\":6,\"thirsty\":0,\"flooded\":0,\"saved\":1},\"tries\":3},\"harvest\":{\"ideas\":[\"crate\",\"rule\",\"camera\"],\"photos\":[{\"apple\":\"russet1\",\"label\":\"Ripe\"},{\"apple\":\"red-shade1\",\"label\":\"Ripe\"},{\"apple\":\"greening1\",\"label\":\"Ripe\"}],\"first\":{\"right\":6,\"thrown\":4,\"left\":2,\"rottenSent\":0},\"last\":{\"right\":12,\"thrown\":0,\"left\":0,\"rottenSent\":0},\"crates\":10,\"tries\":5},\"supper\":{\"picks\":[\"summer-cabbage\",\"blue-egg\",\"lantern-apple\"],\"done\":true}}",
+  "robotfarm.game.v1": "[0,1,2,3,4,5,6]"
+ },
+ "levels": {
+  "0": {
+   "moveOn": 2,
+   "decisions": 6,
+   "longestWait": 11,
+   "firstAction": 0,
+   "firstAfterLanding": 0.8,
+   "flyToYard": 11,
+   "decisionList": null,
+   "seconds": 47
+  },
+  "1": {
+   "moveOn": 2,
+   "decisions": 15,
+   "longestWait": 11.2,
+   "firstAction": 0,
+   "decisionList": null,
+   "seconds": 109
+  },
+  "2": {
+   "moveOn": 1,
+   "decisions": 12,
+   "longestWait": 8.8,
+   "firstAction": 0.5,
+   "decisionList": 12,
+   "seconds": 73
+  },
+  "3": {
+   "moveOn": 1,
+   "decisions": 13,
+   "longestWait": 8.5,
+   "firstAction": 0.6,
+   "decisionList": 13,
+   "seconds": 78
+  },
+  "4": {
+   "moveOn": 2,
+   "decisions": 10,
+   "longestWait": 8.7,
+   "firstAction": 3.3,
+   "decisionList": 10,
+   "seconds": 135
+  },
+  "5": {
+   "moveOn": 0,
+   "decisions": 14,
+   "longestWait": 10.2,
+   "firstAction": 0.7,
+   "decisionList": 14,
+   "seconds": 130
+  },
+  "6": {
+   "moveOn": 3,
+   "decisions": 12,
+   "longestWait": 6.6,
+   "firstAction": 2.5,
+   "decisionList": null,
+   "seconds": 53
+  }
+ },
+ "signClicks": 6,
+ "arrivals": [
+  [
+   0,
+   0
+  ],
+  [
+   1,
+   3.7149000000059607
+  ],
+  [
+   2,
+   3.74570000000298
+  ],
+  [
+   3,
+   3.7132000000029803
+  ],
+  [
+   4,
+   3.7509000000059602
+  ],
+  [
+   5,
+   6.23360000000894
+  ],
+  [
+   6,
+   3.6627999999970196
+  ]
+ ]
+}

@@ -26,13 +26,16 @@ for (const at of ['learn', 'rain']) for (const combo of COMBOS) {
   if (brain.join() !== s.plan.join()) faults.push(`${at} ${combo.join('+')}: the page shows ${s.plan.join(' ')}, the brain gives ${brain.join(' ')}`);
   const said = [];
   for (const n of [1, 2, 5, 6]) { const t = await p.evaluate(() => window.farm.targets()); const r = t[`flag${n}`]; if (!r) { faults.push(`${at} ${combo.join('+')}: no flag tag for bed ${n}`); continue; }
-    await p.mouse.move(r[0], r[1], { steps: 4 }); await p.mouse.down(); await p.mouse.up(); await p.waitForTimeout(250);
+    await p.mouse.move(r[0], r[1], { steps: 4 }); await p.mouse.down(); await p.mouse.up();
+    // the card opens at the end of a close view: the camera glides in and Drip rolls in first
+    await p.waitForFunction(() => { const s = window.farm.state(); return s.card && !s.busy; }, null, { timeout: 15000 }).catch(() => {});
     const text = await p.evaluate(() => { const c = document.querySelector('.mcard'); return c && !c.classList.contains('hide') ? c.querySelector('p').innerText.replace(/^Drip\s*/, '') : ''; });
     said.push(`bed ${n}: ${text}`);
     if (!text) faults.push(`${at} ${combo.join('+')}: no match card for bed ${n}`);
     // a sentence that names a closest bed may speak only of what hangs on Drip
     if (/closest bed/.test(text)) { const what = text.split('It was ')[1] || ''; for (const k of ['weather', 'probe', 'colour']) { const named = k === 'weather' ? /hot/.test(what) : k === 'probe' ? /\b(dry|damp|soaked)\b/.test(what) : /\b(blue|red|green)\b/.test(what); if (named !== want[k]) faults.push(`${at} ${combo.join('+')}, bed ${n}: Drip's sentence ${named ? 'speaks of' : 'leaves out'} ${k}: "${text}"`); } }
-    const e = await p.evaluate(() => window.farm.targets()); await p.mouse.move(e.empty[0], e.empty[1], { steps: 4 }); await p.mouse.down(); await p.mouse.up(); await p.waitForTimeout(150); }
+    const e = await p.evaluate(() => window.farm.targets()); await p.mouse.move(e.empty[0], e.empty[1], { steps: 4 }); await p.mouse.down(); await p.mouse.up();
+    await p.waitForFunction(() => { const s = window.farm.state(); return !s.close && !s.busy; }, null, { timeout: 15000 }).catch(() => {}); }
   console.log(`${at.padEnd(5)} ${combo.join('+').padEnd(22)} flags ${s.plan.join(' ')}`); for (const x of said) console.log(`        ${x}`);
   await p.close(); }
 console.log(errors.length ? `${errors.length} page errors: ${errors.slice(0, 3).join(' | ')}` : 'no page errors'); console.log(faults.length ? `FAULTS:\n  ${faults.join('\n  ')}` : 'no faults: the flags and the sentences match the brain for all seven ways, before and after the rain');

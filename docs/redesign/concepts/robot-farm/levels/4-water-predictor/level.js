@@ -443,7 +443,9 @@ async function showResult(r, { instant = false } = {}) { const me = stage.run; s
   if (!st.firstDone && !instant) { st.firstDone = true; REC.first('water', brief(r)); }
   writeRecord(); busy(false); resultTray(); }
 function resultTray() { const r = st.result, day = r.day, list = st.tries[day];
-  const tries = list.map((t, k) => { const b = btn('', `sun try${k === st.shown[day] ? ' on' : ''}`, () => { acted(); if (st.busy) return; st.shown[day] = k; showResult(t, { instant: true }); }); b.innerHTML = `${SVG.beds(t.beds.map((x) => x.o))}<span>${k + 1}</span>`; b.setAttribute('aria-label', `Try ${k + 1}`); return b; });
+  const tries = list.map((t, k) => { const b = btn('', `sun try${k === st.shown[day] ? ' on' : ''}`, () => { acted(); if (st.busy) return; st.shown[day] = k;
+    // the try on show is the one that is kept: its flags and, on Sunday, what Drip learned from come back with it
+    t.plan.forEach((f, i) => setFlag(i, f, false)); st.plan = t.plan.slice(); if (day === 'sun' && t.uses) { st.uses = { ...t.uses }; hangsNow(); } showResult(t, { instant: true }); }); b.innerHTML = `${SVG.beds(t.beds.map((x) => x.o))}<span>${k + 1}</span>`; b.setAttribute('aria-label', `Try ${k + 1}`); return b; });
   const acts = document.createElement('div'); acts.className = 'acts'; acts.append(btn(W.change, 'sun', () => { acted(); if (!st.busy) changeFlags(); }));
   if (day === 'sun') acts.append(btn(W.changeUses, 'sun', () => { acted(); if (!st.busy) changeUses(); }));
   const next = day === 'sat' ? btn(W.learn, 'sun', () => { if (st.busy) return; C.moveOn++; beep(520); toLearn(); }) : btn(W.finish, 'sun', () => { if (st.busy) return; C.moveOn++; beep(520); toEnd(); });
@@ -465,7 +467,7 @@ function kitSays() { kitB.innerHTML = `<b>Kit</b>${esc(W.kit)}`; kitB.classList.
 async function goPress() { acted(); if (st.busy || !['saturday', 'learn', 'sunday', 'rain'].includes(st.step)) return; closeCard(); closeChoose();
   if (st.day === 'sun' && !st.rain) { rainNow(); return; }
   if (st.probed.size < 6 && !st.warned) { st.warned = true; says(W.unchecked); beep(440); return; }
-  beep(620); const list = st.tries[st.day], repeat = list.length > 0; const res = await night(repeat); if (!res) return; list.push(res); st.shown[st.day] = list.length - 1; showResult(res); }
+  beep(620); const list = st.tries[st.day], repeat = list.length > 0; const res = await night(repeat); if (!res) return; res.uses = { ...st.uses }; list.push(res); st.shown[st.day] = list.length - 1; showResult(res); }
 function changeFlags() { const r = st.tries[st.result.day][st.shown[st.result.day]]; if (r.day === 'sat') saturday({ plan: r.plan }); else { sundayAgain(r.plan); } }
 function sundayAgain(plan) { stepTo('rain'); st.day = 'sun'; st.warned = false; st.clock = { day: 'Sunday', h: 16, m: 30 }; applyLook(LOOK.day); signNow(); freshBeds(); hangsNow(); hangsShow(true); st.pred = BEDS.map((_, i) => predict(i)); st.plan = plan.slice(); st.plan.forEach((k, i) => setFlag(i, k, false)); lampNow(); tankNow(); diaryNow();
   ui({ step: W.made.stepSun, say: [W.made.sunday], tray: [hangCol, diaryEl] }); planning(); }
@@ -510,7 +512,7 @@ function hudFrame(t) { const w = view.clientWidth, h = view.clientHeight;
   // Drip's tank label beside Drip's tank, on the side away from the forecast sign
   const [dx, dy] = scr(drip.position.x + 0.55, drip.position.y + 0.75, drip.position.z); at(tankEl, dx + 8, dy - tankEl.offsetHeight / 2); tankEl.classList.toggle('hide', st.step === 'end' || st.step === 'night');
   at(fc, 16, h - fc.offsetHeight - 12); fc.classList.toggle("hide", ["result1", "result2", "end"].includes(st.step));
-  for (const o of bed) if (o.shade) { const on = st.rain && st.day === "sun" && ["rain", "sunday"].includes(st.step); o.shade.visible = on; o.rainEl.classList.toggle("hide", !on || !!st.close); const B = o.B, [fx, fy] = scr(B.x + o.fx + 0.6, B.y + 0.44 + 1.88, B.z - B.d / 2 + 0.55); at(o.rainEl, fx + 36, fy - 20); }
+  for (const o of bed) if (o.shade) { const on = st.rain && st.day === "sun" && ["rain", "sunday"].includes(st.step); o.shade.visible = on; o.rainEl.classList.toggle("hide", !on || !!st.close); const B = o.B, [fx, fy] = scr(B.x + o.fx + 0.6, B.y + 0.44 + 1.88, B.z - B.d / 2 + 0.55); at(o.rainEl, fx - 40, fy - 4); }   // to the left of the flag's tag, so that it never covers the middle of the upper bed behind it
   // the two choices sit over their own bed, clear of every other bed
   placeChoose();
   // Nell's words by her head, Kit's above the beds
@@ -552,7 +554,8 @@ window.farm = { step: 'saturday', counts: C, decisions: decisionLog, record: () 
     const T = farm.places.tower; const [tx, ty] = scr(T.x - 1.1, T.y + 2.6, T.z + 1.1); out.pump = [r.left + tx, r.top + ty];
     // the buttons in the band, in their order from left to right, and one empty place in the foreground grass
     out.tray = [...$('tray').querySelectorAll('button')].map(box2); out.trayWords = [...$('tray').querySelectorAll('button')].map((b) => b.innerText.trim());
-    const [ex, ey] = scr(33.5, FOOT, 35.2); out.empty = [r.left + Math.min(ex, r.width - 30), r.top + ey]; out.card = box2(card); out.signs = box2(signs);
+    // the empty grass at the right of the picture, between Nell and the edge (with the low camera, the old point in the world fell under the band)
+    { const [ex, ey] = scr(32, FOOT, 38); out.empty = [r.left + Math.min(ex, r.width - 40), r.top + Math.min(ey, r.height * 0.7)]; } out.card = box2(card); out.signs = box2(signs);
     bed.forEach((o, i) => { if (o.rainEl) out[`rain${i + 1}`] = box2(o.rainEl); }); return out; },
   // for the test pictures only: open a close view or start the night without the mouse
   test: { probe: (i) => bedClick(i), flag: (i) => flagClick(i), go: () => goPress() },

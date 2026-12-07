@@ -63,7 +63,7 @@ const waited = (sec) => { counts.longestWait = Math.max(counts.longestWait, Math
 // ---- the scene: the shared city at dusk, with no land of its own while the world map is round it ------------------------------------------------
 setPlace({ number: 6, town: 'Power City', level: 'Welcome to Power City', label: W.label });
 document.body.classList.add('pc-opening');
-const s = newScene(100, { haze: 0.002 }); Object.assign(s, { eye: [0, 100, 100], at: [0, 0, 0], fov: 40, still: true, minAspect: 1.7 });
+const s = newScene(100, { haze: 0.002 }); Object.assign(s, { eye: [0, 100, 100], at: [0, 0, 0], fov: 40, still: true, minAspect: 2.3 });
 const startHour = QS.get('journey') === 'off' || QS.has('at') ? SQ.hour : 8;
 const city = buildCity(s, { hour: startHour, colour: NEUTRAL, jars: 6, lit: 0, trams: 'none', walkers: false, land: false,
   people: ['amara', 'parentA', 'parentB', 'olderChild', 'youngerChild'], centre: [13, 3], shadowHalf: 60 });
@@ -122,7 +122,7 @@ hitBox(s, ringG, 0, 0, 0, 15, 5, 15, () => jStage === 'map', () => setOff());
 
 // ---- the square: Amara, the family, the Forecaster's cart, the lanterns and the signs --------------------------------------------------------
 const toEye = (x, z) => Math.atan2(SQ.eye[0] - x, SQ.eye[2] - z);
-const AMARA = [8.4, 0, 11.0];
+const AMARA = [8.85, 0, 11.06];
 P.amara.at(...AMARA).face(toEye(AMARA[0], AMARA[2]) + 0.25); P.amara.look(SQ.eye);
 // the warm light of her lantern on her face and coat, so that she reads clearly at the left of the evening picture
 const amaraGlow = new THREE.PointLight('#ffcf8a', 0, 4.5, 1.4); amaraGlow.position.set(AMARA[0] + 0.5, 1.6, AMARA[2] + 0.75); city.root.add(amaraGlow);
@@ -130,8 +130,10 @@ const amaraGlow = new THREE.PointLight('#ffcf8a', 0, 4.5, 1.4); amaraGlow.positi
 const FAM = [[17.6, 9.2, -2.0], [18.5, 9.7, -2.1], [17.0, 9.9, -1.8], [19.3, 9.0, -2.2]];
 const FAM_FROM = [[14.2, 16.3], [15.2, 16.3], [13.4, 16.3], [16.2, 16.3]];
 // the Forecaster's cart stands back and to the left of Amara, small enough for its wheels and the cart to show (QUESTIONS.md)
-const CART = [4.9, 0, 4.4];
-F.root.position.set(...CART); F.root.rotation.y = toEye(CART[0], CART[2]) - 0.35; F.sheet(true); F.eyeOn(0);
+const CART = [5.0, 0, 8.0];
+F.root.position.set(...CART); F.root.rotation.y = toEye(CART[0], CART[2]) + 0.15; F.sheet(true); F.eyeOn(0);
+// a soft glow round the Forecaster's eye when it wakes, so that the eye reads at the left of the picture
+const eyeGlow = glowSprite('#fff2d6', 2.6, 0); F.eye.add(eyeGlow); eyeGlow.position.z = 0.32; let eyeGlowK = 0;
 // two people on the far quay in front of the Grid Hall, who look up and cheer when the city lights
 const quay = [citizen(city.root, 5), citizen(city.root, 11)]; quay[0].at(5.2, 0, -4.9).face(0.4); quay[1].at(13.6, 0, -4.7).face(-0.3);
 
@@ -149,7 +151,7 @@ for (const h of pole.hangs) { h.ring.lookAt(...SQ.eye); h.pick = hitBox(s, h.h, 
 // outside the picture where its post comes from, and side the side its name stands on
 // The six signs stand in one row along the near edge of the square, in the order of their districts from west to east, so that none of them covers
 // a place that lights up. Each leans towards the side its district lies on (tilt, in degrees), and its name stands under it (QUESTIONS.md).
-const ROW = { v: -0.74, d: 8, step: 0.2, name: 0.165 };
+const ROW = { v: -0.69, d: 8, step: 0.215, name: 0.155 };
 const SIGN_AT = { homes: { i: 0, tilt: 14 }, shops: { i: 1, tilt: 7 }, trams: { i: 2, tilt: 0 }, wheel: { i: 3, tilt: -5 }, glasshouses: { i: 4, tilt: -10 }, stadium: { i: 5, tilt: -15 } };
 const signs = {};
 for (const k of KINDS) { const a = SIGN_AT[k], u = (a.i - 2.5) * ROW.step, sg = switchSign(city.root, k), at = screenAt(u, ROW.v, ROW.d), lean = Math.tan(a.tilt * DEG) * 1.6;
@@ -158,6 +160,12 @@ for (const k of KINDS) { const a = SIGN_AT[k], u = (a.i - 2.5) * ROW.step, sg = 
   sg.name = plate(s, W.districts[k], screenAt(u, ROW.v - ROW.name, ROW.d), 'name under'); sg.name.hide = true; signs[k] = sg; }
 const ring = canalRing(city.root), smog = pollutionBank(city.root);
 const band = duskBand(city.root, SQ.eye), dfx = districtFx(city.root, PLACES);
+// the level's own things answer the pointer too (DIRECTION.md section 10), without looking like buttons: a lit sign wobbles and clicks, a lantern
+// whose colour can no longer be changed swings and rings softly, the people on the quay cheer, and a puff of pollution sags and coughs
+for (const k of KINDS) { const sg = signs[k]; sg.wob = 0; hitBox(s, sg.board, 0, 0, 0, 1.3, 1.0, 0.3, () => !!lit[k], () => { sg.wob = 1; snd.click(); }); }
+for (const h of pole.hangs) hitBox(s, h.h, 0, -0.58, 0, 0.6, 0.8, 0.6, () => !colourOpen && phase !== 'journey', () => { h.swing = 1; beep(h.id === 'mint' ? 660 : h.id === 'sky' ? 740 : 820, 0.1); });
+for (const q of quay) hitBox(s, q.root, 0, 0.9, 0, 0.8, 1.9, 0.8, () => phase !== 'journey', () => { q.cheer(1.2); snd.hello(); });
+smog.puffs.forEach((m, i) => { m.userData.sag = 0; if (i % 2) return; hitBox(s, m, 0, 0, 0, 2, 2, 2, () => smog.root.visible, () => { m.userData.sag = 1; snd.puff(); }); });
 // the glow of the new beacon on the Grid Hall's upper wall, in the child's colour
 const beaconLight = new THREE.PointLight('#ffffff', 0, 30, 1.6); beaconLight.position.set(PLACES.gridHall.x, 17, PLACES.gridHall.z2 + 3); city.root.add(beaconLight);
 // the light of the tram resting at the stop behind the camera: when the trams are switched on it lights the square and throws long shadows forward
@@ -266,8 +274,8 @@ async function squareReady() { phase = 'welcome'; window.pc.ready = false; setSu
   window.pc.ready = true;
   await tw(0.8, (k) => { amaraLift = 1 - ease(k) * 0.6; }); }
 
-async function choose(id) { if (!colourOpen) return; const h = pole.hangs.find((q) => q.id === id); if (!h) return; counts.decisions++; firstAct();
-  const isNew = colour !== id; colour = id; writeRecord({ colour: id }); h.swing = 1; beep(740, 0.12);
+async function choose(id) { if (!colourOpen) return; const h = pole.hangs.find((q) => q.id === id); if (!h) return; firstAct();
+  const isNew = colour !== id; if (isNew) counts.decisions++; colour = id; writeRecord({ colour: id }); h.swing = 1; beep(740, 0.12);
   for (const q of pole.hangs) q.name.el.classList.toggle('chosen', q.id === id);
   if (!isNew) return;
   const hex = COLOURS[id], me = ++chooseN;
@@ -304,7 +312,7 @@ function doSwitch(k) { if (phase !== 'switch' || lit[k]) return; counts.decision
     const load = KINDS.filter((q) => lit[q] === 'jars').length; city.flow('jars', Math.min(10, 3 + load * 1.4), 'bright');
     for (const p of [...city.family, ...quay]) { p.cheer(1.8); } }
   dfx.on(k, hex, byEngine);
-  if (k === 'trams') { tram.lit(byEngine ? 0.55 : 1); tram.ring(); snd.bell(); tramLight.visible = true; tw(1.5, (q) => { tramLight.intensity = (byEngine ? 9 : 22) * ease(q); }); }
+  if (k === 'trams') { tram.lit(byEngine ? 0.55 : 1); tram.ring(); snd.bell(); tramLight.visible = true; tw(1.8, (q) => { const e = ease(q); tramLight.intensity = (byEngine ? 9 : 20) * e; tramLight.target.position.set(lerp(30, STOP[0] + 2, e), 0, lerp(6, 0, e)); }); }
   city.family.forEach((p) => p.look(lookFor(k)));
   if (litOrder.length === KINDS.length) allOn(); }
 const lookFor = (k) => ({ homes: [-20, 8, 0], trams: [30, 2, 18], shops: [0, 4, 30], glasshouses: [40, 3, 8], stadium: [36, 18, -26], wheel: [24, 9, 6] }[k]);
@@ -313,9 +321,11 @@ async function allOn() { phase = 'allOn'; await wait(1.4); if (phase !== 'allOn'
   say([W.allOn]); city.people.youngerChild.pose('point').look([-20, 40, -120]);
   await wait(4.0); waited(4.0); if (phase !== 'allOn') return;
   // Amara walks to the cart and pulls the dust sheet off the Forecaster; its eye lights and it ticks
-  phase = 'job'; P.amara.walk([[AMARA[0], AMARA[2]], [CART[0] + 1.3, CART[2] + 1.0]], 2.2, false);
-  await wait(2.2); P.amara.stop(); P.amara.face(toEye(CART[0] + 1.3, CART[2] + 1.0) - 0.9); P.amara.look(SQ.eye);
-  sheetK = 0; await tw(1.0, (k) => { sheetK = ease(k); }); F.sheet(false); sheetK = -1; F.eyeOn(1); snd.tick(); F.print(0.25, 0.8); F.lookAt(SQ.eye);
+  // she stops at the cart's right and a little behind it, so that the Forecaster stands clear of her in the picture
+  const BY = [CART[0] + 1.4, CART[2] - 0.6];
+  phase = 'job'; P.amara.walk([[AMARA[0], AMARA[2]], BY], 2.2, false);
+  await wait(2.2); P.amara.stop(); P.amara.face(toEye(BY[0], BY[1]) - 0.9); P.amara.look(SQ.eye);
+  sheetK = 0; await tw(1.0, (k) => { sheetK = ease(k); }); F.sheet(false); sheetK = -1; F.eyeOn(1); eyeGlowK = 1; snd.tick(); F.print(0.25, 0.8); F.lookAt(SQ.eye);
   say([W.job]); writeRecord({ colour, done: [...new Set([...(readRecord().done || []), 0])] }); tell('end'); jingle();
   await wait(1.0); // the button comes into the band, away from the signs in the picture, and not under a pointer that is being pressed
   const next = QS.get('next'); setTray([counter, btn(framed && next ? next : W.go, 'sun', goMap)]); phase = 'end'; }
@@ -330,14 +340,16 @@ s.tick = (t, dt) => { city.tick(t, dt); tram.tick(t, dt); for (const q of quay) 
   // the lanterns swing a little, and more when clicked; the ring under the pointer grows a little
   for (const h of pole.hangs) { h.swing = Math.max(0, h.swing - dt * 0.8); h.L.parent.rotation.z = Math.sin(t * 1.3 + h.x * 2) * 0.05 + Math.sin(t * 7) * 0.3 * h.swing; const hot = hover === h.pick && colourOpen ? 1.12 : 1; h.ring.scale.lerp(new THREE.Vector3(hot, hot, hot), Math.min(1, dt * 12)); h.ring.lookAt(...SQ.eye);
     h.ring.material.color.set(YELLOW).multiplyScalar(colour === h.id ? 1.6 : 1.3); const v = new THREE.Vector3(); h.L.getWorldPosition(v); h.name.pos.set(v.x, v.y + 0.56, v.z); }
-  for (const k of KINDS) signs[k].tick(t, dt, hover === signs[k].pick);
+  for (const k of KINDS) { const sg = signs[k]; sg.tick(t, dt, hover === sg.pick); sg.wob = Math.max(0, sg.wob - dt * 1.6); sg.root.rotation.z = Math.sin(t * 22) * 0.06 * sg.wob; }
+  for (const m of smog.puffs) if (m.userData.sag > 0) { m.userData.sag = Math.max(0, m.userData.sag - dt * 0.8); m.position.y += Math.sin(t * 9) * 0.08 * m.userData.sag; }
   // the districts lit by the Old Engine flicker
   for (const n of nowFlicker) city.light(n, 0.3 + 0.14 * Math.abs(Math.sin(t * 7.1 + n.length) * Math.sin(t * 2.9)), true);
   // the pollution drifts in from the right across the orange band of the sky, and stays
   if (engineOn) { const a = (performance.now() - smogStart) / 1000 * SPEED, k = clamp(a / 3) * Math.min(1, 0.55 + engineCount * 0.25); smog.set(k, lerp(150, -40, clamp(a / 30))); band.dim(k * clamp(a / 12)); }
   band.mesh.visible = phase !== 'journey' || jT > T_RIDE + TIMES.ride * 0.7;
-  amaraGlow.intensity = phase === 'journey' ? 0 : 6; amaraGlow.position.set(P.amara.root.position.x + 0.5, 1.6, P.amara.root.position.z + 0.75);
+  amaraGlow.intensity = phase === 'journey' ? 0 : 2.5; amaraGlow.position.set(P.amara.root.position.x + 0.5, 1.6, P.amara.root.position.z + 0.75);
   dfx.tick(t, dt);
+  eyeGlow.material.opacity += (eyeGlowK * (0.55 + 0.15 * Math.sin(t * 2.4)) - eyeGlow.material.opacity) * Math.min(1, dt * 3);
   // the dust sheet comes off: it lifts and slides away to the side
   if (sheetK >= 0) { F.cloth.position.set(-sheetK * 1.2, sheetK * 1.6, 0); F.cloth.rotation.z = sheetK * 0.9; }
 };

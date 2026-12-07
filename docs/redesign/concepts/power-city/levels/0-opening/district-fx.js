@@ -37,14 +37,14 @@ export function districtFx(parent, P) {
   // shops: pink and teal light from the shop signs behind the camera, on the square floor in front
   { const A = new THREE.SpotLight('#ff5fa8', 0, 50, 0.6, 0.8, 1.3), B = new THREE.SpotLight('#43e0d0', 0, 50, 0.6, 0.8, 1.3);
     A.position.set(5, 7, 30); A.target.position.set(8, 0, 6); B.position.set(18, 7, 30); B.target.position.set(17, 0, 6); parent.add(A, A.target, B, B.target);
-    fx.shops = { k: 0, want: 0, apply(k) { A.intensity = 115 * k; B.intensity = 115 * k; } }; }
+    fx.shops = { k: 0, want: 0, apply(k) { A.intensity = 85 * k; B.intensity = 85 * k; } }; }
   // trams: handled in level.js with the resting tram's spot light; this keeps a glow on the square's floor where it lands
-  { const glow = glowSprite('#ffc98a', 22, 0); glow.position.set(15, 0.6, 8); parent.add(glow);
-    fx.trams = { k: 0, want: 0, apply(k) { glow.material.opacity = 0.35 * k; } }; }
+  { const glow = glowSprite('#ffc98a', 30, 0); glow.position.set(15, 0.6, 7); parent.add(glow);
+    fx.trams = { k: 0, want: 0, apply(k) { glow.material.opacity = 0.5 * k; } }; }
   // glasshouses: the pink of the growing lights beyond the Big Wheel
   { const glow = glowSprite('#ff6fb5', 46, 0), glow2 = glowSprite('#ff9ad0', 22, 0); glow.position.set(P.glasshouses.x - 4, 8, P.glasshouses.z - 2); glow2.position.set(P.glasshouses.x - 12, 4, P.glasshouses.z - 1);
     const L = new THREE.PointLight('#ff5fae', 0, 46, 1.4); L.position.set(P.bigWheel.x + 7, 7, P.bigWheel.z + 1); parent.add(glow, glow2, L);
-    fx.glasshouses = { k: 0, want: 0, apply(k) { glow.material.opacity = 0.5 * k; glow2.material.opacity = 0.42 * k; L.intensity = 130 * k; } }; }
+    fx.glasshouses = { k: 0, want: 0, apply(k) { glow.material.opacity = 0.42 * k; glow2.material.opacity = 0.34 * k; L.intensity = 95 * k; } }; }
   // stadium: three floodlight beams that rise from the masts beyond the Jar Hall and lean out over the city
   { const tex = fade([[0, 'rgba(255,255,255,0.9)'], [0.4, 'rgba(255,255,255,0.35)'], [1, 'rgba(255,255,255,0)']]), beams = [];
     const mat = new THREE.MeshBasicMaterial({ map: tex, color: '#e8f1ff', transparent: true, opacity: 0, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
@@ -55,7 +55,7 @@ export function districtFx(parent, P) {
   // wheel: a warm glow round the hub (the wheel's lights themselves are the shared city's)
   { const glow = glowSprite('#ffd39a', 16, 0); glow.position.set(P.bigWheel.x, 9, P.bigWheel.z); parent.add(glow);
     const L = new THREE.PointLight('#ffd39a', 0, 22, 1.4); L.position.set(P.bigWheel.x - 2, 7, P.bigWheel.z + 3); parent.add(L);
-    fx.wheel = { k: 0, want: 0, apply(k) { glow.material.opacity = 0.5 * k; L.intensity = 90 * k; } }; }
+    fx.wheel = { k: 0, want: 0, apply(k) { glow.material.opacity = 0.3 * k; L.intensity = 50 * k; } }; }
   let colour = '#ffffff';
   return {
     fx,

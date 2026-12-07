@@ -130,7 +130,7 @@ async function diff(a, bb) { return cmp.evaluate(async ([x, y]) => { const load 
   for (let i = 0; i < d1.length; i += 4) if (Math.abs(d1[i] - d2[i]) + Math.abs(d1[i + 1] - d2[i + 1]) + Math.abs(d1[i + 2] - d2[i + 2]) > 40) k++; return k; }, [a.toString('base64'), bb.toString('base64')]); }
 t = await T(); const alive = Object.keys(t).filter((k) => k.startsWith('alive:') || k.startsWith('head:')).filter((k) => { const [x, y] = t[k]; return x > 40 && x < 1240 && y > 80 && y < 500; });
 const pickOrder = ['alive:digby', 'head:kit', 'head:mina', 'alive:sign', 'alive:barrow', 'alive:bis', ...alive.filter((k) => k.startsWith('alive:plant:'))];
-const chosen = pickOrder.filter((k) => alive.includes(k)).slice(0, 12); let moved = 0, tried = 0;
+const chosen = pickOrder.filter((k) => alive.includes(k)).slice(0, 18); let moved = 0, tried = 0;
 for (const k of chosen) { if (moved >= 10) break; t = await T(); const [x, y] = t[k], clip = { x: Math.max(0, x - 60), y: Math.max(0, y - 60), width: 120, height: 120 };
   await moveTo([640, 700], 4); await pause(900); const c0 = await p.screenshot({ clip }); await pause(500); const c1 = await p.screenshot({ clip }); const still = await diff(c0, c1);
   // a thing that moves by itself all the time (Digby's screen and lamp) cannot show its answer against its own motion; it is reported and skipped

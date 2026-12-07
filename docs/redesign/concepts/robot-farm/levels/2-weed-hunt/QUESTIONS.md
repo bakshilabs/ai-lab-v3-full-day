@@ -19,3 +19,16 @@ Where the brief was silent, or could not be built exactly as written, the builde
 15. **Digby's eye stays hidden until there is something to show.** The brief does not say when the eye appears. An empty dark box broke the rule against empty boxes, so the eye appears with the first tag and with each run.
 16. **Earlier tries sit at the top right of the scanner view.** That corner is empty, because the fourth row has no tenth plant. Florence's band also keeps room for four lines of her words (five at narrow widths), so that the result sentence with "Click a plant with a red ring to see why." is never cut off.
 17. **Plants of the test rows answer the pointer.** In the tagging step and the result, a plant of the third or fourth row sways and turns a little on its stem with a soft rustle when the pointer comes over it. These plants are alive but cannot be clicked, so they have no yellow plate.
+
+## Choices made in the director's second round (7 December 2026)
+
+The director replaced the straight-down view with a tilted view, so choices 14 and 16 above no longer hold. These are the choices made where the director's answer was silent.
+
+18. **The tilt is 50 degrees, from the south, with a 44-degree field of view.** This is the lowest end of the director's range, because a lower camera makes the children larger. The camera's distance is worked out for each screen size so that the whole patch, from the first plant to the pumpkin, fits inside the picture.
+19. **The children stand at the near edge, toward the middle of the picture, and look up at the camera.** At the far left or right of the picture the wide view makes standing figures lean. Their speech bubbles sit beside their faces: Kit's to his right and Mina's to her left.
+20. **Digby's eye sits in Florence's band while the child tags,** to the left of the tags counter, at a slightly smaller size. During a run it goes back to the top right of the picture.
+21. **The tries sit in the band, above "Change the tags" and "Finish".** Only the three most recent tries and the one on show are listed, so they always fit and never cover the field.
+22. **Pulled plants lie on their side a little to the east of their place,** so that none reaches the corner label at the west end of the fourth row.
+23. **The pumpkin's sign stands to the west of the pumpkin,** so Mina's head no longer covers it in the end scene.
+24. **When Digby works the first or second row, it waits by the third row,** so that it stays in the picture.
+25. **The fill light from the sky now depends on how high the camera is above the field,** so the tilted tagging view gets most of it and the low row views get none.

@@ -365,7 +365,8 @@ async function showResult(me, fresh) {
   lay(cur.o);
   for (const c of [...TEST, pump]) { const d = out.get(c.key); const wrong = d.act === 'pull' ? !!c.thing.crop : d.act === 'keep' ? !c.thing.crop : false;
     if (wrong) { c.ring = makeRing(c); c.whyPlate = new THREE.Mesh(plateGeo, YEL); c.whyPlate.scale.set(1.05, 1, 1.12); c.whyPlate.position.set(c.x + 0.12, c.gy + 0.012, c.z); s.g.add(c.whyPlate);
-      c.why = hitBox(s, s.g, c.x + 0.12, c.gy - 0.05, c.z, 1.12, 0.7, 1.0, () => mode === 'result' && !busy, () => inspect(c)); } }
+      // a flat box, so that in the tilted view the box of a nearer plant never stands up over the one behind it
+      c.why = hitBox(s, s.g, c.x + 0.12, c.gy - 0.05, c.z, 1.12, 0.22, 0.98, () => mode === 'result' && !busy, () => inspect(c)); } }
   live(true); busy = false;
   // then the counts on three stakes, then Florence's sentence from the same counts, and the two marks last
   const st = W.stakes(res); stakesEl = hudEl('stakesRow'); stakesEl.style.cssText = 'display:flex;gap:14px;align-items:flex-end;';
