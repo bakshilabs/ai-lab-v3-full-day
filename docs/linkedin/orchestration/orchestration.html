@@ -147,6 +147,30 @@ function drawPerson(cx, cy, t) {
   ctx.restore();
 }
 
+// The owner: a round photo when one is given, otherwise a neutral person icon.
+let PROFILE = null;
+window.setProfile = src => new Promise(res => {
+  const im = new Image();
+  im.onload = () => { PROFILE = im; res(true); };
+  im.onerror = () => res(false);
+  im.src = src;
+});
+function drawOwner(cx, cy, t, r = 34) {
+  if (!PROFILE) { drawPerson(cx, cy, t); return; }
+  const y = cy - 2;
+  ctx.save();
+  ctx.fillStyle = 'rgba(31,42,68,0.10)'; ctx.beginPath(); ctx.ellipse(cx, cy + r + 2, r * 0.8, 6, 0, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx, y, r, 0, 7); ctx.clip();
+  // square crop around the face: a portrait's face sits a little above the middle
+  const iw = PROFILE.naturalWidth, ih = PROFILE.naturalHeight, s = Math.min(iw, ih) * 0.92;
+  const sx = clamp(iw / 2 - s / 2, 0, iw - s), sy = clamp(ih * 0.43 - s / 2, 0, ih - s);
+  ctx.drawImage(PROFILE, sx, sy, s, s, cx - r, y - r, 2 * r, 2 * r);
+  ctx.restore();
+  ctx.save(); ctx.strokeStyle = C.navy; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, y, r, 0, 7); ctx.stroke(); ctx.restore();
+}
+const HANDLE = '@arpanbakshi';
+function cornerHandle() { text(HANDLE, W - 28, 872, 22, { weight: 700, color: C.mute, align: 'right' }); }
+
 // ---------- small things that move ----------
 function packet(x, y, color = C.accent, r = 7) { ctx.save(); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.restore(); }
 function line(x1, y1, x2, y2, k = 1, dashed = true) {
@@ -202,18 +226,22 @@ const LINEUP = [
 ];
 function sceneTitle(t) {
   ctx.fillStyle = C.cream; ctx.fillRect(0, 0, W, H);
-  text('How a team of AI agents', W / 2, 168, 60, { weight: 800 });
-  text('builds learning games for children', W / 2, 240, 60, { weight: 800, color: C.orangeDk });
-  text('AI Lab: six games about how AI works, for ages 8 to 12', W / 2, 312, 28, { weight: 500, color: C.mute });
+  text('How I build apps', W / 2, 150, 64, { weight: 800 });
+  text('with a team of AI agents', W / 2, 226, 64, { weight: 800, color: C.orangeDk });
+  text('One person decides. Claude agents plan, build and review.', W / 2, 296, 28, { weight: 500, color: C.mute });
+  // the handle, clearly, with the owner's picture beside it
+  ctx.font = font(34, 800);
+  const hw = ctx.measureText(HANDLE).width, gx = W / 2 - (hw + 120 + 24) / 2;
+  drawOwner(gx + 60, 396, t, 60);
+  text(HANDLE, gx + 120 + 24, 408, 34, { weight: 800, align: 'left' });
   LINEUP.forEach((b, i) => {
-    const cx = 120 + i * 192, cy = 500;
-    if (b.person) drawPerson(cx, cy - 4, t);
+    const cx = 120 + i * 192, cy = 612;
+    if (b.person) drawOwner(cx, cy - 4, t);
     else drawBot(cx - (b.prop === 'cart' || b.prop === 'glass' || b.prop === 'clapper' ? 14 : 0), cy, { t, seed: i, prop: b.prop, cell: 6 });
     text(b.role, cx, cy + 82, 24, { weight: 700 });
     if (b.pill) pill(b.pill, cx, cy + 118, b.pill.startsWith('Fable') ? 'fable' : 'opus');
     else pill('a person', cx, cy + 118, 'opus');
   });
-  text('One person decides. Claude agents plan, build and review.', W / 2, 738, 28, { weight: 600 });
   footer();
 }
 
@@ -221,17 +249,17 @@ function sceneTitle(t) {
 const P = { owner: [150, 170], orch: [560, 170], file: [960, 168], rev: [1040, 338] };
 const DIRS = [380, 560, 740];
 const DIR_Y = 338;
-const PANELS = [{ x: 40, label: 'Cloud' }, { x: 620, label: 'MacBook: about 60 pictures a second' }];
+const PANELS = [{ x: 40, label: 'Cloud' }, { x: 620, label: 'MacBook' }];
 const PANEL_Y = 428, PANEL_H = 200, PANEL_W = 540;
-const GAMES = ['Eco Town', 'City Streets', 'Sky Routes', 'Robot Farm', 'Wildlife Detective', 'Power City'];
-// a fixed shuffled order for the 36 level tiles
+const PARTS = ['Part 1', 'Part 2', 'Part 3', 'Part 4', 'Part 5', 'Part 6'];
+// a fixed shuffled order for the 36 feature tiles
 const TILE_ORDER = (() => { const a = []; for (let i = 0; i < 36; i++) a.push(i); let s = 7; for (let i = 35; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor(s / 233280 * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } const r = []; a.forEach((v, k) => r[v] = k); return r; })();
 
 const CAPTIONS = [
   [2.4, 5.0, 'The owner decides. The orchestrator writes it down as a rule.'],
-  [5.0, 7.0, 'Directors plan each game and write a brief for every level.'],
-  [7.0, 10.0, 'Builders work at the same time, on two machines.'],
-  [10.0, 11.3, 'Contact sheets go up. An independent reviewer plays the game.'],
+  [5.0, 7.0, 'Directors plan each part and write a brief for every feature.'],
+  [7.0, 10.0, 'Builders build features at the same time, on two machines.'],
+  [10.0, 11.3, 'Screenshots of every screen go up. A reviewer uses the real app.'],
   [11.3, 12.6, 'Release: pull request, merge, GitHub Pages and Cloudflare.']
 ];
 function caption(t) {
@@ -248,7 +276,7 @@ function sceneTeam(t) {
   const [ox, oy] = P.owner, [cx, cy] = P.orch, [fx, fy] = P.file;
   line(ox + 44, oy + 6, cx - 62, oy + 6, 1);
   line(cx + 66, cy + 6, fx - 50, fy + 6, 1);
-  drawPerson(ox, oy, t);
+  drawOwner(ox, oy, t);
   text('Owner', ox, oy + 72, 24, { weight: 700 });
   drawBot(cx, cy, { t, seed: 1, prop: 'headset', cell: 6 });
   text('Orchestrator', cx, cy + 66, 24, { weight: 700 });
@@ -267,7 +295,7 @@ function sceneTeam(t) {
 
   // owner's speech bubble and the packet it sends
   const bK = pop(prog(t, 2.9, 3.35));
-  withAlpha(1 - prog(t, 4.6, 4.9), () => bubble(ox - 40, oy - 90, 296, 46, 'Feedback in plain words', bK));
+  withAlpha(1 - prog(t, 4.6, 4.9), () => bubble(ox + 22, oy - 88, 296, 46, 'Feedback in plain words', bK));
   const pk = ease(prog(t, 3.5, 4.2));
   if (pk > 0 && pk < 1) packet(lerp(ox + 44, cx - 62, pk), oy + 6, C.accent, 10);
   // the rule flies to the file
@@ -282,7 +310,7 @@ function sceneTeam(t) {
   });
   withAlpha(prog(t, 5.0, 5.3), () => {
     text('Directors', 60, DIR_Y - 6, 26, { weight: 800, align: 'left' });
-    text('one per game', 60, DIR_Y + 24, 22, { weight: 500, align: 'left', color: C.mute });
+    text('one per part', 60, DIR_Y + 24, 22, { weight: 500, align: 'left', color: C.mute });
   });
   DIRS.forEach((dx, i) => withScale(dx, DIR_Y + 20, dIn[i], () => drawBot(dx - 12, DIR_Y, { t, seed: 2 + i, prop: 'clapper', pill: 'Fable 5.2', pillGap: 26 })));
   if (t > 5.6) DIRS.forEach((dx, i) => flow(cx, cy + 116, dx, DIR_Y - 40, t + i * 0.3, 1.5, 1));
@@ -319,8 +347,8 @@ function sceneTeam(t) {
     if (t > 7.6 && t < 10.2) { flow(p.x + 160, PANEL_Y + 90, p.x + 220, PANEL_Y + 90, t + pi, 1, 1); flow(p.x + 320, PANEL_Y + 96, p.x + 372, PANEL_Y + 96, t + pi * 0.5, 1, 1); }
   });
 
-  // --- row 4: level tiles for the six games
-  GAMES.forEach((g, gi) => {
+  // --- row 4: feature tiles for six parts of the app
+  PARTS.forEach((g, gi) => {
     const gx = 100 + gi * 200, gy = 650;
     withAlpha(prog(t, 7.2, 7.6), () => {
       for (let k = 0; k < 6; k++) {
@@ -338,7 +366,7 @@ function sceneTeam(t) {
     });
   });
   // a sparkle line under the tiles while they fill
-  withAlpha(prog(t, 7.6, 7.9) * (1 - prog(t, 9.8, 10.1)), () => text('Each builder plays its level with a real mouse, then asks: am I proud of it?', W / 2, 836, 22, { weight: 600, color: C.mute }));
+  withAlpha(prog(t, 7.6, 7.9) * (1 - prog(t, 9.8, 10.1)), () => text('Each builder tests its feature in a real browser, then asks: am I proud of it?', W / 2, 836, 22, { weight: 600, color: C.mute }));
 
   // --- scene 5: contact sheets go up to the reviewer
   const rIn = pop(prog(t, 9.9, 10.3));
@@ -359,39 +387,59 @@ function sceneTeam(t) {
   tick(P.rev[0] + 70, P.rev[1] - 4, pop(prog(t, 11.3, 11.6)));
   // release: every tile gets ticked off, a whole play-through first
   withAlpha(prog(t, 11.4, 11.7), () => {
-    ctx.fillStyle = C.navy; rrect(170, 812, 860, 42, 21); ctx.fill();
-    text('Only after a whole play-through of the built site passes', W / 2, 841, 22, { weight: 700, color: C.cream });
+    ctx.fillStyle = C.navy; rrect(230, 812, 740, 42, 21); ctx.fill();
+    text('Only after a whole run-through of the built app passes', W / 2, 841, 22, { weight: 700, color: C.cream });
   });
   if (t < 11.4) footer();
 }
 
-// ---------- scene 6: what is live ----------
-function sceneLive(t) {
+// ---------- scene 6: the principle and the loop ----------
+const LOOP = ['feedback', 'rule', 'brief', 'build', 'test', 'review', 'release'];
+function sceneEnd(t) {
   ctx.fillStyle = C.cream; ctx.fillRect(0, 0, W, H);
-  text('Six games so far', W / 2, 110, 52, { weight: 800 });
-  text('Three are live. Three are being finished.', W / 2, 158, 28, { weight: 500, color: C.mute });
-  GAMES.forEach((g, i) => {
-    const col = i % 3, row = Math.floor(i / 3);
-    const x = 60 + col * 370, y = 200 + row * 150, live = i < 3;
-    const s = pop(prog(t, 12.2 + i * 0.1, 12.55 + i * 0.1));
-    withScale(x + 170, y + 62, s, () => {
-      ctx.save(); ctx.fillStyle = C.paper; ctx.strokeStyle = live ? C.green : C.tileLine; ctx.lineWidth = 3;
-      rrect(x, y, 340, 124, 18); ctx.fill(); ctx.stroke(); ctx.restore();
-      fitText(g, x + 24, y + 50, 30, 230, { weight: 800, align: 'left', min: 24 });
-      pill(live ? 'Live' : 'Finishing', x + (live ? 60 : 84), y + 90, live ? 'live' : 'finishing');
-      drawBot(x + 280, y + 70, { t, seed: 20 + i, prop: live ? null : 'hat', cell: 4 });
+  fitText('The strongest model decides and reviews.', W / 2, 128, 50, 1120, { weight: 800 });
+  fitText('The faster model builds in parallel.', W / 2, 196, 50, 1120, { weight: 800, color: C.orangeDk });
+  // left: one Fable bot that decides and reviews; right: Opus bots building side by side
+  ctx.save(); ctx.fillStyle = C.panel; ctx.strokeStyle = C.tileLine; ctx.lineWidth = 2.5; rrect(60, 244, 1080, 250, 24); ctx.fill(); ctx.stroke(); ctx.restore();
+  drawBot(260, 350, { t, seed: 40, prop: 'glass', cell: 8 });
+  pill('Fable 5.2', 245, 440, 'fable');
+  [640, 800, 960].forEach((x, i) => drawBot(x, 350, { t, seed: 41 + i, prop: 'hat', cell: 7 }));
+  pill('Opus 5.5', 800, 440, 'opus');
+  if (t > 12.5) { flow(690, 364, 750, 364, t, 1, 1); flow(850, 364, 910, 364, t + 0.5, 1, 1); }
+  // the loop every feature goes round
+  text('Every feature goes round the same loop', W / 2, 584, 28, { weight: 700, color: C.mute });
+  ctx.font = font(24, 700);
+  const ws = LOOP.map(w => ctx.measureText(w).width + 32), gap = 40;
+  const total = ws.reduce((a, b) => a + b, 0) + gap * (LOOP.length - 1);
+  let x = (W - total) / 2;
+  const lit = Math.floor(clamp((t - 12.6) / 0.22, 0, LOOP.length));
+  const xs = [];
+  LOOP.forEach((w, i) => {
+    const cx = x + ws[i] / 2, cy = 660;
+    xs.push([x, cx]);
+    const s = pop(prog(t, 12.2 + i * 0.08, 12.5 + i * 0.08));
+    withScale(cx, cy, s, () => {
+      ctx.save(); rrect(x, cy - 24, ws[i], 48, 24);
+      if (i < lit) { ctx.fillStyle = C.accent; ctx.fill(); } else { ctx.fillStyle = C.paper; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = C.accent; ctx.stroke(); }
+      ctx.restore();
+      text(w, cx, cy + 8, 24, { weight: 700, color: i < lit ? C.cream : C.accent });
     });
+    if (i < LOOP.length - 1) withAlpha(prog(t, 12.3 + i * 0.08, 12.6 + i * 0.08), () => {
+      const ax = x + ws[i] + 8, bx = x + ws[i] + gap - 8;
+      ctx.save(); ctx.strokeStyle = C.accent; ctx.fillStyle = C.accent; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(ax, cy); ctx.lineTo(bx - 6, cy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(bx, cy); ctx.lineTo(bx - 9, cy - 6); ctx.lineTo(bx - 9, cy + 6); ctx.closePath(); ctx.fill(); ctx.restore();
+    });
+    x += ws[i] + gap;
   });
-  text('Each game has six or seven levels, a Mission Debrief', W / 2, 540, 26, { weight: 600 });
-  text('and three recap questions.', W / 2, 576, 26, { weight: 600 });
-  // the principle
-  ctx.save(); ctx.fillStyle = C.navy; rrect(60, 618, 1080, 196, 24); ctx.fill(); ctx.restore();
-  drawBot(150, 704, { t, seed: 30, prop: 'glass', cell: 6 });
-  drawBot(1050, 704, { t, seed: 31, prop: 'hat', cell: 6 });
-  text('The strongest model decides and reviews.', W / 2 + 6, 692, 32, { weight: 800, color: C.cream });
-  text('The faster model builds in parallel.', W / 2 + 6, 740, 32, { weight: 800, color: '#F2A584' });
-  text('Fable 5.2', 150, 790, 22, { weight: 700, color: C.cream });
-  text('Opus 5.5', 1050, 790, 22, { weight: 700, color: C.cream });
+  // a return arrow from release back to feedback
+  withAlpha(prog(t, 14.0, 14.3), () => {
+    const x1 = xs[LOOP.length - 1][1], x0 = xs[0][1];
+    ctx.save(); ctx.strokeStyle = C.accent; ctx.lineWidth = 3; ctx.setLineDash([2, 10]); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x1, 690); ctx.quadraticCurveTo(x1, 760, (x0 + x1) / 2, 760); ctx.quadraticCurveTo(x0, 760, x0, 694); ctx.stroke();
+    ctx.setLineDash([]); ctx.fillStyle = C.accent; ctx.beginPath(); ctx.moveTo(x0, 686); ctx.lineTo(x0 - 7, 698); ctx.lineTo(x0 + 7, 698); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  });
   footer();
 }
 
@@ -405,8 +453,9 @@ function setTime(tt) {
   const aTeam = Math.min(prog(t, 2.4, 2.9), 1 - prog(t, 12.0, 12.5));
   const aLive = Math.min(prog(t, 12.0, 12.5), 1 - prog(t, 14.4, 15.0));
   // draw the scene underneath fully, the incoming one on top with its alpha
-  const layers = [[aTitle, sceneTitle], [aTeam, sceneTeam], [aLive, sceneLive]].filter(l => l[0] > 0.001).sort((a, b) => b[0] - a[0]);
+  const layers = [[aTitle, sceneTitle], [aTeam, sceneTeam], [aLive, sceneEnd]].filter(l => l[0] > 0.001).sort((a, b) => b[0] - a[0]);
   layers.forEach(([a, fn], i) => withAlpha(i === 0 ? 1 : a, () => fn(t)));
+  cornerHandle();
 }
 window.setTime = setTime;
 window.DURATION = T;
@@ -415,7 +464,7 @@ window.DURATION = T;
 if (!location.search.includes('still')) {
   const t0 = performance.now();
   const loop = () => { setTime((performance.now() - t0) / 1000); requestAnimationFrame(loop); };
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => requestAnimationFrame(loop));
+  Promise.all([document.fonts ? document.fonts.ready : null, window.setProfile('profile.jpg')]).then(() => requestAnimationFrame(loop));
 } else {
   setTime(0);
 }

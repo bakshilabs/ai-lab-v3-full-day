@@ -71,6 +71,7 @@ When the last part has ended, a yellow "Back to the start screen" button shows b
 | The journey photographs to choose from | Pressable | White cards with an outline when chosen | Yellow cards that wait; the chosen one is pressed in with a tick |
 | The kit buttons ("Next", the word buttons, the test button) | Pressable | Yellow | Yellow and waiting |
 | The clock over the picture | Told only | Panel | Plain digital figures with a halo |
+| The names over the five people at the board ("The driver", "The nurse" and so on, with a tick when followed) and the names on the pins | Told only (the child clicks the person, not the name) | White or grey pills | Plain words with a halo; a followed journey keeps its tick and is paler |
 | The count of journeys in the band | Told only | Boxed chips | Plain words; the ones not yet counted are paler |
 | The place in the street that Florence asks the child to click (a yellow mark on the ground) | Pressable (3D) | Breathing yellow mark | Unchanged mark, with a ring of light while it waits |
 | Everything else in the street | Toy | Toy | Unchanged |
@@ -94,6 +95,7 @@ When the last part has ended, a yellow "Back to the start screen" button shows b
 | The empty slots across the street | Pressable (3D) | Yellow outline on the road | A ring of light on each empty slot while building |
 | A laid strip that can be moved | Pressable (3D) | Nothing | A small ring of light |
 | The places for a crossing | Pressable (3D) | Yellow mark | A ring of light on each while crossings can be placed |
+| "Your family" over the family | Told only | Pill with a shadow | Plain words with a halo (Florence talks about the family all through the part, so the name stays) |
 | The small picture of the first try | Told only | White card with shadow | Paper with a thin pale edge |
 | "What it gives" under each plan | Told only | Tinted box | Plain words |
 
