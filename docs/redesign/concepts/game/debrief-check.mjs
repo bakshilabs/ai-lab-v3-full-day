@@ -54,7 +54,7 @@ if (what === 'play') { const [rec = 'sample', w = 1280, h = 720] = args, tag = `
   const t0 = Date.now(); await click(p, 'Go on'); await p.waitForFunction(() => !document.querySelector('.dq-q')); console.log('Go on after a hint took', Date.now() - t0, 'ms');
   await shot(p, `${tag}-13-farewell`, 2500); console.log('quiz kept in memory:', JSON.stringify(await p.evaluate(() => window.game.quiz)));
   // a second run: a second other answer on question 1, then "Skip the questions"
-  await p.evaluate(() => window.game.ask(0)); await p.waitForTimeout(800); await clickAns(p, 1); await clickAns(p, 2); await shot(p, `${tag}-14-q1-second-other-meant`, 1800);
+  await p.evaluate(() => { window.game.ask(0); }); await p.waitForTimeout(800); await clickAns(p, 1); await clickAns(p, 2); await shot(p, `${tag}-14-q1-second-other-meant`, 1800);
   await click(p, 'Next question'); await p.waitForTimeout(600); const t1 = Date.now(); await click(p, 'Skip the questions'); await p.waitForFunction(() => !document.querySelector('.dq-q')); console.log('Skip took', Date.now() - t1, 'ms');
   await shot(p, `${tag}-15-after-skip`, 2000); console.log('quiz kept in memory:', JSON.stringify(await p.evaluate(() => window.game.quiz)));
   console.log('stored on the device:', await p.evaluate(() => Object.keys(localStorage).join(', ')));

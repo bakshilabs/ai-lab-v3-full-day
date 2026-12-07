@@ -20,6 +20,16 @@ The shared code is in `../debrief/`. What Eco Town says and shows is in `notice-
 
 The record of each level is kept on the device under `eco-town-record-1`, replaced when the level is played again and emptied by "Start a new town". The child's answers to the questions are kept in memory only, and nowhere else. For checking, `?record=sample`, `?record=poor` and `?record=none` use a ready-made record instead (from `records.js`, which `make-records.mjs` makes from the levels themselves), and `?at=debrief`, `?at=q1`, `?at=q2` and `?at=q3` open those screens. `debrief-check.mjs` takes the pictures in `pictures/debrief/`.
 
+### Where the debrief could not be built exactly as the plan says (7 December 2026)
+
+- The plan says the game keeps the answers to the questions in `quiz` on the device. The builder was told not to store answers for a leader's page, so the answers are kept in memory only (`window.game.quiz`) and are lost when the page closes.
+- An evidence card's edge is yellow, 3 pixels wide, with a thin ink line round it, because a yellow edge alone hardly shows on the cream paper.
+- After another answer, the other answers stay clickable, so clicking one is the same as pressing "Try again". Otherwise they would be yellow and not clickable, which the owner's rule forbids.
+- After the third question, "Thank you. Those were my three questions." is the first sentence on the farewell screen with the jobs, and is left out when the child skipped the questions. The rest of the farewell is the same for every child.
+- "You tried {first plan} and then kept {plan kept}" uses, as the first plan, the plan tried that is not the one kept, so that a child who went back to the first plan reads "you tried B and then kept A".
+- When a level was not played: the first card says which places were not played instead of "You planned six places"; the trade-off column shows one dashed card for Food instead of two; question 1 and question 2 still show Florence's three plans for the land and the three Food cards, taken from the levels themselves (`records.js`), but Florence's sentence leaves out the child's own part; with no record at all, question 3 says only "Yes. Next time, press 'Try another plan' to compare two plans in the town."
+- The plan's "In every place, your plan did well on every check" means every place that was played.
+
 ## The files
 
 - `index.html` is the page. It loads `../../ui/tokens.css`, `../level-kit/kit.css`, `game.css` and `game.js`.

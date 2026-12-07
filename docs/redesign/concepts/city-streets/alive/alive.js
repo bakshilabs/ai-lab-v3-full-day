@@ -105,7 +105,7 @@ if (!OFF) {
     if (!list.length) { if (scan) scan.reactions.push({ name: nameOf(o), kind: a.kind, mode, moved: !!(KINDS[a.kind].piece || KINDS[a.kind].hoverPiece), sound: null, piece: true }); return null; }
     const old = reacting.get(o); if (old) { if (mode === 'hover' || old.mode === 'click') return null; end(old); }
     const { h, sy, amp } = sizeOf(o), lb = a.lbox, pivot = new THREE.Vector3((lb.min.x + lb.max.x) / 2, a.hang ? lb.max.y : lb.min.y, (lb.min.z + lb.max.z) / 2);
-    const lift = Math.min(1.2, Math.max(0.25, 0.3 * h)) * Math.min(2, sizeAt(new THREE.Vector3().setFromMatrixPosition(o.matrixWorld))) / sy;   /* a thing far from the camera hops higher, up to twice, so that the hop still shows from a high view */ const r = { o, mode, list, t0: performance.now() + (extra.delay || 0), end: endOf(list), amp, lift, pivot, w: null, moved: 0, name: nameOf(o), kind: a.kind };
+    const wp = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld), ppu = pxPer(wp), lift = Math.max(Math.min(1.2, Math.max(0.25, 0.3 * h)) * Math.min(2, sizeAt(wp)), ppu ? Math.min(1.5 * h, 14 / ppu) : 0) / sy;   /* a thing far from the camera hops higher (up to twice, and at least 14 pixels on the screen but never more than one and a half times its height), so that the hop still shows from a high view or the world map */ const r = { o, mode, list, t0: performance.now() + (extra.delay || 0), end: endOf(list), amp, lift, pivot, w: null, moved: 0, name: nameOf(o), kind: a.kind };
     reacting.set(o, r); if (scan) { r.rec = { name: r.name, kind: a.kind, mode, moved: false, sound: null }; scan.reactions.push(r.rec); apply(r, peakOf(r)); apply(r, 0); }   // scan: the middle of the reaction is applied once and put back at once, so that the record shows the thing really moves
     loop(); return r; }
   function apply(r, t) { if (!r.w) { if (!r.o.parent) return; r.w = wrap(r.o, r.pivot); } const s = stateAt(r.list, t, r.amp), W = r.w.W, D = Math.PI / 180;
@@ -127,7 +127,8 @@ if (!OFF) {
   let treeClicks = 0, floClicks = 0;
   const worldOf = (o, p) => p.clone().applyMatrix4(o.matrixWorld);
   const faceNormal = (box, p) => { const d = [[p.x - box.min.x, -1, 0, 0], [box.max.x - p.x, 1, 0, 0], [p.y - box.min.y, 0, -1, 0], [box.max.y - p.y, 0, 1, 0], [p.z - box.min.z, 0, 0, -1], [box.max.z - p.z, 0, 0, 1]].sort((u, v) => u[0] - v[0])[0]; return new THREE.Vector3(d[1], d[2], d[3]); };
-  const sizeAt = (p) => Math.min(3, Math.max(1, cam.position.distanceTo(p) / 30));
+  const sizeAt = (p) => Math.min(8, Math.max(1, cam.position.distanceTo(p) / 30));   /* flashes, rings, leaves and glints grow with distance, so that they still show from far away (the world map) */
+  const pxPer = (p) => cam && cam.isPerspectiveCamera ? canvas.getBoundingClientRect().height / (2 * cam.position.distanceTo(p) * Math.tan(cam.fov * Math.PI / 360)) : 0;   /* pixels on the screen for one unit at that place */
   function doToy(owner, mode, x, y) { const o = owner.o, a = o.userData.alive, K = KINDS[a.kind], click = mode === 'click', sc = cur.scene, lb = a.lbox;
     const sound = { hover: !click, voice: a.voice, size: a.size, low: K.low || a.low, soft: K.soft, bird: a.bird };
     if (a.kind === 'family' && click && a.members) { const all = a.members().filter((m) => m && m.parent); all.sort((p, q) => (q.userData.alive.order === 0) - (p.userData.alive.order === 0)); all.forEach((m, i) => { if (!m.userData.alive.lbox) m.userData.alive.lbox = boxOf(m); if (m.userData.alive.lbox) react(m, 'click', null, { delay: i * 80 }); }); }
