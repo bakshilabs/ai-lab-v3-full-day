@@ -79,7 +79,7 @@ After a pull by row 5, Florence's sentence is made from the tags: "Popper read y
 ## What each choice changes
 
 - The reels and the tickets decide every sample, through the table.
-- The brief decides which six tickets and rule checks appear in Idea Storm, what the chalkboard checks in Frankenstein Builder, which results are marked as "on your brief" in the Crash Dome, and what the child can use to defend the invention in the Showdown.
+- The brief decides which rules the child can point to in Idea Storm, what the chalkboard checks in Frankenstein Builder, which results are marked as "on your brief" in the Crash Dome, and what the child can use to defend the invention in the Showdown.
 - On the yard map the card hangs on the Brief Board and can be read.
 
 ## Discovery Points

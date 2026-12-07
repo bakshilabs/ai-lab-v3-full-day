@@ -86,6 +86,6 @@ The closing shows three jobs with one plain sentence each: an emergency call han
 
 - Wherever the owner's documents have Florence highlighting detections, recommending priorities or making a confident recommendation, the machine in this plan is Scout or Tally. Florence reads out what they say, shows where it came from and reports what happened. The moments are: Scout's marks in Search Drone; Tally's order in Triage Desk; Tally's plan in Resource Board; Tally's three recommendations in Override Room; and Tally's twelve slips in Crisis Command.
 - The Mission Debrief has no "Florence comparison", because Florence makes no alternative suggestion in this game. Where a comparison helps, the child's plan is shown beside Tally's.
-- A person's report can be wrong or old too. In Override Room, Mr Finch's news about a fallen tree is six hours old and Tally is right. The game teaches looking at the evidence, not "people beat machines".
+- A person's report can be wrong or old too. In Override Room, Mr Finch's news about a fallen tree is more than six hours old and Tally is right. The game teaches looking at the evidence, not "people beat machines".
 - "Swipe" appears nowhere. Every action is a click, a drag with a click-then-click way, or a hold with a click-only way.
 - The words in every brief are the director's placeholders and are labelled as such on every screen.

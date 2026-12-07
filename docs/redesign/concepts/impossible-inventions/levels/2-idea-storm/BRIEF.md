@@ -18,7 +18,7 @@ One camera, which does not move. It looks down at about 40 degrees onto a round 
 
 - **The turntable** fills the middle of the picture, about 520 pixels across. Six small stands are spaced round its rim. The stand nearest the camera is the front place. The model in the front place is about 300 pixels across; the five others are at least 110 pixels across.
 - **Popper** stands behind the turntable at the top centre, with at least 260 pixels of its globe and stand in view, its slot and its lever facing the camera.
-- **The ticket** of the front model stands on a brass-coloured copper clip behind it, about 240 by 150 pixels, tilted to face the camera, with its name, its claim and a flap marked "Small print".
+- **The ticket** of the front model stands on a copper clip behind it, about 240 by 150 pixels, tilted to face the camera, with its name, its claim and a flap marked "Small print".
 - **Juno** leans on the rim of the table at the left, her face at least 200 pixels tall, watching whatever the child does.
 - **The brief card** hangs on the tent pole at the top left, under the pill.
 - **The parts rail** is a board down the right edge of the picture with eight hooks, one above another, each hook's place about 70 pixels tall.
@@ -102,5 +102,5 @@ Post the brief and pull the lever. On Rocket Kennel 3000: lift the flap, say the
 ## The three things most likely to go wrong
 
 1. The parts of a small model are too close together to click apart, above all the extras. Give each part of the front model a ring at least 56 pixels across, spread the parts a little when the model comes to the front, and check a click on the dead middle of each.
-2. The child cannot tell "take" from "breaks a rule" and stamps by accident. The two buttons must have clearly different words and stand a hand's width apart, and a stamp can be removed by clicking it.
+2. The child cannot tell "take" from "breaks a rule" and stamps by accident. The two buttons must have clearly different words and stand a hand's width apart, and no stamp may land until the child has also clicked a rule.
 3. The front model's acting looks like a test that has been passed. Its loop must look like a toy acting out a claim: light, bouncy and repeated, with the toy Pickle always arriving safely, and Florence must never call it a test.
