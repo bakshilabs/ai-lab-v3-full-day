@@ -11,20 +11,20 @@
 .dq-sheet { display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 12px 14px 14px; background: var(--ui-paper); color: var(--ui-ink); }
 /* the title and the headings are plain ink words on the paper: no fill, no edge, no shadow, so that they never look like buttons */
 .dq-title { margin: 0; font: 800 26px/1.1 var(--ui-display); background: none; border: 0; box-shadow: none; align-self: flex-start; }
-.dq-head { margin: 0 0 6px; font: 800 20px/1.15 var(--ui-display); background: none; border: 0; box-shadow: none; align-self: flex-start; }
+.dq-head { margin: 0 0 13px; font: 800 20px/1.15 var(--ui-display); background: none; border: 0; box-shadow: none; align-self: flex-start; }
 .dq-cols { display: grid; gap: var(--dq-gap); align-items: start; }
-.dq-cols.dq-n3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.42fr) minmax(0, 1fr); }
+.dq-cols.dq-n3 { grid-template-columns: minmax(0, 1fr) minmax(400px, 1.42fr) minmax(0, 1fr); }
 .dq-cols.dq-n2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .dq-col { display: flex; flex-direction: column; min-width: 0; }
 .dq-cards { display: flex; flex-direction: column; gap: 10px; }
 .dq-pair .dq-cards { flex-direction: row; align-items: stretch; gap: 6px; }
 .dq-pair .dq-card { flex: 1 1 0; min-width: 180px; }
 .dq-join { align-self: center; font: 800 20px/1 var(--ui-display); color: var(--ui-ink); padding: 0 2px; }
-.dq-note { margin: 8px 0 0; font: 700 16px/1.3 var(--ui-body); }
+.dq-note { margin: 12px 0 0; font: 700 16px/1.3 var(--ui-body); }
 
 /* an evidence card can be clicked: a white face, an edge of 3 pixels in yellow inside a thin ink line, and a small yellow tab with a magnifying glass at its top right corner.
    Under the pointer it lifts 4 pixels */
-.dq-card { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 180px; padding: 8px 10px 9px; text-align: left; background: #fff; color: var(--ui-ink);
+.dq-card { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 180px; padding: 14px 10px 9px; text-align: left; background: #fff; color: var(--ui-ink);
   border: 3px solid var(--ui-sun); border-radius: 12px; box-shadow: 0 0 0 2px var(--ui-ink), 0 4px 0 2px var(--ui-ink); cursor: pointer; font: inherit; transition: transform 120ms var(--ui-ease-out), box-shadow 120ms; }
 .dq-card:hover { transform: translateY(-4px); box-shadow: 0 0 0 2px var(--ui-ink), 0 8px 0 2px var(--ui-ink); }
 .dq-card:active { transform: translateY(2px); box-shadow: 0 0 0 2px var(--ui-ink), 0 1px 0 2px var(--ui-ink); }
