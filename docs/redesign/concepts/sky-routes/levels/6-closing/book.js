@@ -52,9 +52,12 @@ const check = {
   fleet: (v) => v && typeof v === 'object' && ['none', 'all', 'one', 'groups'].includes(v.rush) && ['none', 'fly', 'land', 'slow'].includes(v.wind) && ['none', 'wait', 'next', 'depot'].includes(v.pad) && ['none', 'fly', 'land', 'hover'].includes(v.sensor) && isDay(v.first) && isDay(v.last),
 };
 export function stored() { try { const r = JSON.parse(localStorage.getItem(KEY) || '{}'); return r && typeof r === 'object' ? r : {}; } catch (e) { return {}; } }
-// which: 'sample', 'poor' or anything else (the stored record)
+// which: 'sample', 'poor', 'none' (no record at all, for checking the Mission Debrief) or anything else (the stored record)
+export const raw = (which) => (which === 'sample' ? SAMPLE : which === 'poor' ? POOR : which === 'none' ? {} : stored());
+// whether a field of a record is there and well formed, so that the Mission Debrief can tell a level that was not played (DEBRIEF-AND-QUIZ.md, section 3)
+export const valid = (k, v) => !!check[k] && !!check[k](v);
 export function readRecord(which) {
-  const src = which === 'sample' ? SAMPLE : which === 'poor' ? POOR : stored(), out = {};
+  const src = raw(which), out = {};
   for (const k of Object.keys(check)) out[k] = check[k](src[k]) ? src[k] : (k === 'fleet' ? null : READY[k]);
   // Without a fleet in the record, the ready-made fleet fills the rule book, but its copies of the rules, the path and the pads are left out,
   // so that the child's own rules, path and pads are used.

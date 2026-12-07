@@ -12,6 +12,7 @@ import { findWay, cellMiddle } from '../../district/routes.js';
 import * as SS from '../../district/sky-sound.js';
 import { paper, sparks, dust, swell, soft, inView } from './feel.js';
 import * as BK from './book.js';
+import * as MD from './mission-debrief.js';
 
 // B4: the level shows only sky blue until its first picture is drawn, and then fades in over 0.4 seconds
 const veil = document.createElement('div'); veil.id = 'veil'; document.body.append(veil);
@@ -35,7 +36,10 @@ for (const c of town.clouds.list) c.p.visible = false;
 // The director's decisions (QUESTIONS.md, 15, and DIRECTOR-AFTER-REVIEW.md, 4) and the independent review: a faint tint with a crisp glowing rim on
 // the ground and at the top. The shared noFly now draws this, with its rims and its faint floor; this level keeps those as they are and only dims the
 // glass's colour, because the glass is unlit and at night it would otherwise be brighter than the child's paths and the fleet's lights.
-for (const cell of E.rules.painted) noFly(s.g, cell, { faint: true }).group.traverse((o) => { if (o.isMesh && o.material && o.material.map && o.material.transparent) o.material.color.set('#c0303a').multiplyScalar(0.3); });
+const zoneMats = [];
+for (const cell of E.rules.painted) noFly(s.g, cell, { faint: true }).group.traverse((o) => { if (o.isMesh && o.material && o.material.map && o.material.transparent) { o.material.color.set('#c0303a').multiplyScalar(0.3); zoneMats.push(o.material); } });
+// the movement of the Mission Debrief's first question (DEBRIEF-AND-QUIZ.md, game 3): the red glass of the child's zones glows once in the town behind
+const glowZones = () => { const mats = [...new Set(zoneMats)]; tw(1.6, (k) => { const g = 0.3 + 0.7 * Math.sin(Math.min(1, k) * Math.PI); for (const m of mats) m.color.set('#c0303a').multiplyScalar(g); }); };
 
 // Since the town's upgrade the Sky Tower sends out a pale turning beam at night. Seen from this level's high camera it is a wide white wedge over the
 // middle of the town and hides craft and rings, so here it is kept at about a fifth of its strength (QUESTIONS.md, 28)
@@ -285,43 +289,34 @@ sky.hideWave = () => { waveMesh.visible = false; };
 const moveOn = (fn) => () => { counts.moveOn++; beep(520); fn(); };
 function stepNight() {
   sky.step = 'night'; ringsOn = true; circling = true;
-  ui({ step: 'Sky Routes at night', say: ['It is 8 o\'clock at night, and your sky is still at work. Every light up there is following your rules.', 'Click the yellow rings to see what you made. Then open your rule book.'], tray: [btn('Open my rule book', 'sun', moveOn(stepBook))] }); soft();
+  ui({ step: 'Sky Routes at night', say: ['It is 8 o\'clock at night, and your sky is still at work. Every light up there is following your rules.', 'Click the yellow rings to see what you made.'], tray: [btn('Next', 'sun', moveOn(stepWho))] }); soft();
 }
 
-let bookEl = null;
+// ---- the Mission Debrief and Florence's three questions (DEBRIEF-AND-QUIZ.md, game 3) ---------------------------------------------------------------
+// The debrief is the rule book page, which used to come before "Who decides?"; it now comes after it, so that the debrief and the questions stand together.
+// The town at night goes on turning behind the page; a click on the town round the page opens a small ring of sparks of the fleet's colour with the soft note
+const P = MD.playedOf(QS.get('record'));
+const dctx = { E, rec, P, COL, droneSvg, dayBoard, sameDays, RULE_ICONS, view, ov, zones: glowZones, onQuestion: (k) => { sky.step = `q${k + 1}`; } };
+view.addEventListener('pointerdown', (e) => { if (!document.body.classList.contains('debrief') && !document.body.classList.contains('quiz')) return; if (e.target !== view && !(e.target instanceof HTMLCanvasElement) && e.target !== ov) return;
+  const r = view.getBoundingClientRect(); sparks(ov, e.clientX - r.left, e.clientY - r.top, COL); beep(560, 0.09); });
+function turnAgain() { if (mode === 'circle') return; mode = 'circle'; circRate = 0; tw(1.2, (k) => { circRate = ease(k); if (k >= 1) circRate = 1; }); }
 function stepBook() {
-  sky.step = 'book'; ringsOn = false; signEl.hidden = true; openRing = null; circling = true;
-  bookEl = document.createElement('div'); bookEl.className = 'book'; bookEl.style.setProperty('--fleet', COL);
-  // B6 (2): the book opens like a real book (its cover swings open with a soft paper sound), and its lines write themselves in one after another
-  bookEl.innerHTML = `<div class="cover" aria-hidden="true"><span class="badge">${droneSvg(COL)}</span><b>The Sky Rules of Sky Routes</b></div><div class="bhead"><span class="badge">${droneSvg(COL)}</span><h2>The Sky Rules of Sky Routes<small>Written by the town's sky planner.</small></h2></div>
-    <ol>${BK.bookLines(E).map((l, i) => `<li style="--i:${i}"><span class="ri">${RULE_ICONS[i] || ''}</span>${esc(l)}</li>`).join('')}</ol>
-    <div class="days">${sameDays(E.fleet.first, E.fleet.last) ? `${dayBoard('Your day', E.fleet.last)}<p class="same">Your first day and your last day went the same way.</p>` : `${dayBoard('Your first day', E.fleet.first)}${dayBoard('Your last day', E.fleet.last)}`}</div>`;
-  ov.append(bookEl); setTimeout(() => paper(0.42, 1300, 2600, 0.06), 120);
-  { const cv = bookEl.querySelector('.cover'); cv.addEventListener('animationend', () => { cv.style.display = 'none'; }); }
-  for (let i = 0; i < 9; i++) setTimeout(() => paper(0.12, 2800, 3600, 0.012), 700 + i * 140);
-  // the page closes softly before the cards come (B4.1); the button is used once
-  const next = btn('Next', 'sun', moveOn(() => { next.disabled = true; if (!bookEl) return stepWho(); bookEl.classList.add('closing'); paper(0.3, 2600, 1400, 0.05); setTimeout(stepWho, 340); }));
-  document.querySelector('.band').classList.add('bookband'); ui({ step: 'Your rule book', say: [], tray: [next] });
-  $('say').innerHTML = `<p>${esc('These are the rules you gave the autopilot. It flew every drone. You decided how.')}</p><div class="q"><small>To talk about together</small><strong>${esc('Which rules did you give the autopilot, and what happened when a rule was missing?')}</strong></div>`;
-  soft(); fitBook(); requestAnimationFrame(fitBook);
+  sky.step = 'debrief'; ringsOn = false; signEl.hidden = true; openRing = null; circling = true; turnAgain();
+  document.querySelector('.band').classList.add('bookband');
+  MD.debrief(dctx, moveOn(() => stepQuestions(0)));
+  // the book opens like a real book (its cover swings open with a soft paper sound), and its lines write themselves in one after another
+  setTimeout(() => paper(0.42, 1300, 2600, 0.06), 120); for (let i = 0; i < 9; i++) setTimeout(() => paper(0.12, 2800, 3600, 0.012), 700 + i * 120);
+  soft();
 }
-// The page sits under the pills at the top and is never taller than the picture. The director's decision (QUESTIONS.md, 30): its lines stay at
-// 16 pixels or more, and the book is made larger until they fit; only if the widest book still does not fit do they grow smaller, never below 14
-function fitBook() { if (!bookEl || !bookEl.isConnected) return; const vh = view.clientHeight, top = Math.round($('step').getBoundingClientRect().bottom - view.getBoundingClientRect().top) + 8;
-  bookEl.classList.remove('tight'); let k = 1; bookEl.style.setProperty('--k', k); bookEl.style.top = `${top}px`; const tall = () => bookEl.offsetHeight > vh - top - 10;
-  const K16 = 16 / 17, K14 = 14 / 17;
-  // first the book as it was, 720 wide; then larger, 1040 wide with the two days beside the rules (or as wide as the picture allows)
-  for (const [bw, wide] of [[720, false], [1040, true]]) { bookEl.style.setProperty('--bw', `${bw}px`); bookEl.classList.toggle('wide', wide); k = 1; bookEl.style.setProperty('--k', k);
-    while (tall() && k > K16) { k = Math.max(K16, k - 0.02); bookEl.style.setProperty('--k', k); } if (!tall()) break; }
-  while (tall() && k > K14) { k = Math.max(K14, k - 0.02); bookEl.style.setProperty('--k', k); }
-  if (bookEl.offsetHeight > vh - top - 10) bookEl.classList.add('tight');
-  bookEl.style.top = `${bookEl.offsetHeight > vh - top - 10 ? Math.max(8, (vh - bookEl.offsetHeight) / 2) : top}px`; }
-new ResizeObserver(() => fitBook()).observe(view);
+function stepQuestions(n) {
+  sky.step = `q${n + 1}`; document.querySelector('.band').classList.remove('bookband'); MD.placeQuestions(dctx); turnAgain();
+  MD.ask(dctx, n, (thanked) => { MD.close(); stepJobs(thanked); });
+}
 
 // ---- who decides -----------------------------------------------------------------------------------------------------------------------------
 const first = [null, null, null, null, null];
 function stepWho() {
-  sky.step = 'who'; document.querySelector('.band').classList.remove('bookband'); if (bookEl) { bookEl.remove(); bookEl = null; } ringsOn = false; circling = false;
+  sky.step = 'who'; document.querySelector('.band').classList.remove('bookband'); ringsOn = false; circling = false; signEl.hidden = true; openRing = null;
   // the camera stops turning, slowing over 1.2 seconds rather than stopping dead (B1.1)
   if (mode === 'circle') { mode = 'stopping'; tw(1.2, (k) => { circRate = 1 - ease(k); if (k >= 1) circRate = 0; }); }
   ui({ step: 'Who decides?', say: 'Some things in the sky were decided by people, and some by the autopilot. Put each card where you think it belongs.', tray: [] }); soft();
@@ -355,7 +350,7 @@ function stepWho() {
   }
   // B3.3: when every card has settled, a wave of warm light in the fleet's colour runs outward across the town from the Sky Tower, and the ding plays
   function finish() { BK.write({ whoDecides: [...first] }); setTimeout(chime, 120); lightWave();
-    ui({ step: 'Who decides?', say: 'People decide what matters and set the rules. The autopilot makes thousands of small choices inside them.', tray: [btn('Next', 'sun', moveOn(() => { wrap.remove(); stepJobs(); }))], over: null }); soft(); }
+    ui({ step: 'Who decides?', say: 'People decide what matters and set the rules. The autopilot makes thousands of small choices inside them.', tray: [btn('Next', 'sun', moveOn(() => { wrap.remove(); stepBook(); }))], over: null }); soft(); }
   // a card let go where it does not fit springs back along a curve to its place, with a lower, softer note (B2.3)
   function springBack(ghost, el) { const g0 = ghost.getBoundingClientRect(), h = el.getBoundingClientRect(), t0 = performance.now(), d = 380 / SPEED; beep(330, 0.09, 'triangle', 0.045);
     const stepB = (now) => { const k = Math.min(1, (now - t0) / d), e = ease(k), x = g0.left + (h.left - g0.left) * e, y = g0.top + (h.top - g0.top) * e - Math.sin(k * Math.PI) * 46;
@@ -381,8 +376,8 @@ function stepWho() {
 }
 
 // ---- on to Robot Farm -------------------------------------------------------------------------------------------------------------------------
-async function stepJobs() {
-  sky.step = 'jobs'; ringsOn = false; circling = false; signEl.hidden = true;
+async function stepJobs(thanked = false) {
+  sky.step = 'jobs'; MD.close(); document.querySelector('.band').classList.remove('bookband'); ringsOn = false; circling = false; signEl.hidden = true;
   document.querySelector('.band').classList.add('jobsband');
   applyLook(s, lookStreet, { centre: [-60, -30] });
   // From among the people craft are drawn at size 1 (DIRECTION.md section 5). The drones that land on a pad where the family stands are taken out of
@@ -427,7 +422,7 @@ async function stepJobs() {
     if (starOn) { starM.opacity = starOn * (0.82 + 0.18 * Math.sin(t * 5.3) * Math.sin(t * 2.1)); haloM.opacity = starOn * (0.55 + 0.2 * Math.sin(t * 1.7)); } };
   const jobsHtml = `<div class="jobs"><b>People who do this work</b><div class="row"><div class="job"><b>Air traffic controller.</b> Watches the sky and keeps aircraft safely apart.</div><div class="job"><b>Drone pilot.</b> Flies a drone and looks after it.</div><div class="job"><b>Town planner.</b> Decides where things like landing pads should go.</div></div></div>`;
   const setTrayJobs = (buttons) => { const t = $('tray'); t.className = 'tray wide'; t.innerHTML = jobsHtml; for (const x of buttons) t.append(x); soft(['tray']); };
-  ui({ step: 'On to Robot Farm', say: 'The farm robots at Robot Farm have asked for help. They need to learn what a ripe tomato looks like. Click your drone to send them a box of seeds.', tray: [] }); soft(); setTrayJobs([]);
+  ui({ step: 'On to Robot Farm', say: [...(thanked ? [MD.W.thanks] : []), 'The farm robots at Robot Farm have asked for help. They need to learn what a ripe tomato looks like. Click your drone to send them a box of seeds.'], tray: [] }); soft(); setTrayJobs([]);
   counts.longestWait = Math.max(counts.longestWait, 2.5);
   mode = 'glide'; lean = null;
   // the independent review: the camera is a little closer to the family than the brief's, so that they are about 120 pixels tall
@@ -463,6 +458,7 @@ async function stepJobs() {
 // ---- the start and the address --------------------------------------------------------------------------------------------------------------
 const at = QS.get('at');
 stepNight();
-if (at === 'book') stepBook();
+if (at === 'book' || at === 'debrief') stepBook();
+else if (at === 'q1' || at === 'q2' || at === 'q3') stepQuestions(+at[1] - 1);
 else if (at === 'who') stepWho();
 else if (at === 'jobs') stepJobs();

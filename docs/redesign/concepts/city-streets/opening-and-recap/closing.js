@@ -2,8 +2,13 @@
 // The family rides home along Cross Street in the evening. The street and the town are as improved as the record of the child's work says: the
 // record gives the bus route, the six spaces of Cross Street, the shuttle's tests and the change made in the morning rush. The child then puts up to
 // three of six pictures on the Goal board, the goals go up on the bridge, and the district opens. The goals are written to the record.
-// There is no quiz and no score. If the record or a part of it is missing, a ready-made value is used and the page still plays by itself.
-import { ui, btn, setPlace } from '../../level-kit/shell.js';
+// There is no score. If the record or a part of it is missing, a ready-made value is used for the scene and the page still plays by itself.
+// Mission Debrief and Florence's three questions (7 Dec 2026, docs/redesign/DEBRIEF-AND-QUIZ.md, game 2): the third look of the ride home ("What you did today")
+// is replaced by the Mission Debrief, a poster in the glass case of a bus shelter where the bus stops, then Florence's three questions, then the Goal board as
+// before. The debrief and the questions use only what the record really holds (shelter-poster.js); the answer clicked first is kept in the record as `quiz`.
+import { ui, btn, setPlace, says, setTray, $ } from '../../level-kit/shell.js';
+import { use as useDebrief, board as dqBoard, question } from '../../debrief/debrief.js';
+import { facts, columns, questions, shelter, questionCase, lamp, SAMPLE, POOR } from './shelter-poster.js';
 import { newScene, setScene, start, plate, glowMarks, hitBox, project, hover, SPEED, cur, tw, wait } from '../../level-kit/stage.js';
 import { frame } from '../../level-kit/blocks.js';
 import { beep, chime, jingle } from '../../level-kit/sound.js';
@@ -16,7 +21,9 @@ import { B, blk, group, fig, FAMILY, GL, hot, QS, PI, INK, PAPER, TEAL, readReco
 setPlace({ number: 2, town: 'City Streets', level: 'The town’s own goals' }); setLabel();
 
 // ---- the record of the child's work, with a ready-made value for anything that is missing ---------------------------------------------------
-const rec = readRecord(), KINDS = ['cars', 'bus', 'bikes', 'trees', 'parking', 'walking'], list = (a) => (Array.isArray(a) ? a.map(String) : []);
+// ?record=sample, poor or none uses a ready-made record (or none) instead of the device's, for checking only, and then nothing is written to the device
+const REC_Q = ['sample', 'poor', 'none'].includes(QS.get('record')) ? QS.get('record') : null;
+const rec = REC_Q === 'sample' ? SAMPLE : REC_Q === 'poor' ? POOR : REC_Q === 'none' ? {} : readRecord(), KINDS = ['cars', 'bus', 'bikes', 'trees', 'parking', 'walking'], list = (a) => (Array.isArray(a) ? a.map(String) : []);
 const goal = ['cars', 'bus', 'crossing'].includes(rec.goal) ? rec.goal : 'crossing';
 const route = rec.route && Array.isArray(rec.route.stops) && rec.route.stops.length ? { stops: list(rec.route.stops), servesFarHomes: !!rec.route.servesFarHomes } : { stops: ['Shops', 'School', 'Hospital', 'Park', 'Far homes'], servesFarHomes: true };
 const street = Array.isArray(rec.street) && rec.street.length === 6 && rec.street.every((k) => KINDS.includes(k)) ? rec.street : ['walking', 'trees', 'cars', 'bus', 'bikes', 'walking'];
@@ -106,16 +113,43 @@ const say = { street: () => { const parts = KINDS.filter((k) => kind(k)).map((k)
 // 1. the ride home, in three looks: the family's faces, the street from above the deck, and the way ahead to the bridge from behind the family
 function stepRide() { G.step = 'ride'; ride = 'faces'; busV = 1.25; ui({ step: 'The ride home', say: ['Look at Cross Street now. You chose what mattered here, and I helped you do it.', 'It is 6:00 in the evening, and we are riding home to Eco Town.'], tray: [btn('Look at the street', 'sun', lookStreet)] }); }
 async function lookStreet() { if (busy) return; busy = true; beep(520, 0.1); await cut(() => { ride = 'street'; spacePlates.forEach((p) => { p.hide = false; }); G.step = 'street'; ui({ step: 'The street you laid out', say: [say.street(), say.route()], tray: [btn('Next', 'sun', lookSide)] }); }); busy = false; }
-async function lookSide() { if (busy) return; busy = true; beep(520, 0.1); await cut(() => { ride = 'side'; spacePlates.forEach((p) => { p.hide = true; }); G.step = 'side'; const box = el('div', 'recall', `<span>The goal you started with this morning:</span><b>${WORDS[goal]}</b>`); box.prepend(cardPic(goal, 96));
-    ui({ step: 'What you did today', say: [say.shuttle(), say.rush()], tray: [box, btn('Go to the bridge', 'sun', toGoals)] }); }); busy = false; }
-// 2. the child chooses the district's own goals
+// 2. the Mission Debrief: the bus stops at the shelter halfway along Cross Street, and the poster in its glass case shows what happened, the important trade-off
+// and what the child did (shelter-poster.js). Then Florence's three questions, one at a time. "Skip the questions" and "Go on" always lead to the Goal board at once
+const D = facts(rec), DQ = { lead: 'I have three questions about today. There is no score. If you are not sure, I will give you a hint.', say: 'Here is your mission debrief. It shows what happened, and what you did.',
+  three: "Florence's three questions", thanks: 'Thank you. Those were my three questions.' };
+useDebrief({ into: $('view'), say: says, tray: (els) => setTray(els), button: (label, kind, fn) => btn(label, kind === 'sun' ? 'sun' : '', fn), note: () => beep(560, 0.09), ding: chime });
+const STOP_X = -31; let shownBoard = null, clapping = 0; const quiz = [];
+const closeBoard = () => { if (shownBoard) shownBoard.close(); shownBoard = null; for (const q of $('view').querySelectorAll('.dq-q')) q.remove(); document.body.classList.remove('debrief', 'quiz'); };
+// the bus stands at the stop, and the camera stands on the top deck behind the family, looking across the pavement to the shelter
+function atStop() { ride = null; busV = 0; spacePlates.forEach((p) => { p.hide = true; }); theBus.position.x = STOP_X; pod.position.x = STOP_X + 15; const side = dz > 0 ? -1 : 1;
+  family(theBus, { heads: [0.55 * side, 0.7 * side, 0.5 * side], arms: [['down', 'down'], ['down', 'down'], ['down', 'down']] });
+  lookFrom(s, L, fromBus(theBus, -2.2, 5.9, 0.4 * -side), fromBus(theBus, 24, 4.0, 3 * side), 52, [STOP_X - 14, dz]); }
+// the family on the bus clap: their arms go up and down together a few times
+async function clap() { const me = ++clapping, side = dz > 0 ? -1 : 1; for (let n = 0; n < 6 && me === clapping; n++) { family(theBus, { heads: [0.55 * side, 0.7 * side, 0.5 * side], arms: n % 2 ? [['fwd', 'fwd'], ['fwd', 'fwd'], ['fwd', 'fwd']] : [['up', 'up'], ['up', 'up'], ['up', 'up']], glad: true }); await wait(0.22); }
+  if (me === clapping) family(theBus, { heads: [0.55 * side, 0.7 * side, 0.5 * side], arms: [['up', 'down'], ['down', 'up'], ['up', 'down']], glad: true }); }
+// a thing that is only alive, added after the shared code has looked for them: it wobbles under the pointer and hops when clicked, with the soft note
+const toy = (t) => { if (t.dataset.toyOn) return; t.dataset.toyOn = '1'; const play = (c) => { t.classList.remove('dq-wobble', 'dq-hop'); void t.offsetWidth; t.classList.add(c); beep(560, 0.09); };
+  t.addEventListener('pointerenter', () => play('dq-wobble')); t.addEventListener('click', (e) => { e.stopPropagation(); play('dq-hop'); }); t.addEventListener('animationend', () => t.classList.remove('dq-wobble', 'dq-hop')); };
+const keepQuiz = () => { if (!REC_Q) writeRecord({ quiz: [...quiz] }); };
+async function lookSide() { if (busy) return; busy = true; beep(520, 0.1); await cut(() => { atStop(); showDebrief(); }); busy = false; }
+function showDebrief() { closeBoard(); G.step = 'debrief'; document.body.classList.add('debrief');
+  shownBoard = dqBoard({ title: 'Mission Debrief', frame: shelter(D.goal), columns: columns(D, say), cls: 'cs-board' });
+  ui({ step: '', say: [DQ.say], tray: [btn(DQ.three, 'sun', () => ask(0))] }); }
+async function ask(n) { closeBoard(); document.body.classList.add('quiz'); const qs = questions(D); quiz.length = Math.min(quiz.length, n); let skipped = false;
+  for (let k = n; k < 3; k++) { G.step = `q${k + 1}`; const p = question({ ...qs[k], number: k + 1, of: 3, lead: k === 0 ? DQ.lead : undefined, cls: 'cs-q',
+      reward: (i, el) => { lamp(el, 'green'); clap(); } });
+    const scr = $('view').querySelector('.dq-q.cs-q'); if (scr) { questionCase(scr, D.goal); for (const t of scr.querySelectorAll('.cs-gf')) toy(t); }
+    const a = await p; quiz[k] = a; if (a === 'skipped') { for (let j = k + 1; j < 3; j++) quiz[j] = 'skipped'; skipped = true; } keepQuiz(); if (skipped) break; }
+  document.body.classList.remove('quiz'); toGoals(!skipped); }
+// 3. the child chooses the district's own goals
 const chosenRow = () => { const row = el('div', 'chosen'); for (let n = 0; n < 3; n++) row.append(G.picked[n] ? cardPic(G.picked[n], 120) : el('div', 'slot', 'An empty place')); return row; };
 function goalsUi() { const names = chosen().map((id) => WORDS[id]), n = names.length, listed = n > 1 ? `${names.slice(0, -1).join(', ')} and ${names[n - 1]}` : names[0];
-  ui({ step: 'Choose the town’s own goals', say: n === 0 ? ['This morning the Goal frame was empty and I waited. Now you know the town.', 'What matters most to you here? Click up to three pictures on the board.'] : n < 3 ? [`You have chosen: ${listed}.`, 'You can choose up to three. Click a chosen picture to take it back.'] : [`You have chosen: ${listed}.`, 'You decide what is best, and I work towards it.'],
+  ui({ step: 'Choose the town’s own goals', say: n === 0 ? [...(thanked ? [DQ.thanks] : []), 'This morning the Goal frame was empty and I waited. Now you know the town.', 'What matters most to you here? Click up to three pictures on the board.'] : n < 3 ? [`You have chosen: ${listed}.`, 'You can choose up to three. Click a chosen picture to take it back.'] : [`You have chosen: ${listed}.`, 'You decide what is best, and I work towards it.'],
     tray: [chosenRow(), ...(n ? [btn(n === 1 ? 'Put this goal on the bridge' : 'Put these goals on the bridge', n === 3 ? 'sun big' : 'sun', openDistrict)] : [])] }); gb.paint(); }
-async function toGoals() { if (busy) return; busy = true; beep(520, 0.1); await cut(() => { ride = null; busV = 0; theBus.position.x = -44; standing.visible = true; lookFrom(s, L, [-62.6, 3.4, 13.5], [-52.2, 5.25, 13.5], 49, [-50, 10]) /* repair 1 Dec 2026: looks a little higher so the board title clears the step pill */; G.step = 'goals'; goalsUi(); }); busy = false; }
+let thanked = false;   // after the third question Florence thanks the child once, on the Goal board
+async function toGoals(thanks = false) { if (busy) return; busy = true; thanked = thanks === true; clapping++; closeBoard(); beep(520, 0.1); await cut(() => { ride = null; busV = 0; theBus.position.x = -44; standing.visible = true; lookFrom(s, L, [-62.6, 3.4, 13.5], [-52.2, 5.25, 13.5], 49, [-50, 10]) /* repair 1 Dec 2026: looks a little higher so the board title clears the step pill */; G.step = 'goals'; goalsUi(); }); busy = false; }
 function toggle(id) { if (busy || !id) return; const i = G.picked.indexOf(id), free = G.picked.indexOf(null); if (i >= 0) { G.picked[i] = null; beep(380, 0.1); } else if (free >= 0) { G.picked[free] = id; chime(); } else { beep(300, 0.12); return; } goalsUi(); }
-// 3. the goals go on the bridge, and the district opens
+// 4. the goals go on the bridge, and the district opens
 async function openDistrict() { if (busy || !chosen().length) return; busy = true; G.step = 'open'; writeRecord({ districtGoals: chosen().map((id) => WORDS[id]) }); chime();
   await cut(() => { standing.visible = false; theBus.position.set(-50, 0.1, 1.5); family(theBus, { heads: [0.2, 0, -0.5], arms: [['up', 'up'], ['up', 'up'], ['up', 'up']], glad: true }); pod.visible = false; lookFrom(s, L, [-90, 4.2, -5.4], [-66, 9.7, 0.3], 56, [-62, 0]); gate.sign(chosen());
     ui({ step: 'The goals go on the bridge', say: ['Your goals are on the bridge for everyone to see.'] }); });
@@ -131,7 +165,10 @@ s.tick = (t) => { const dt = Math.min(1.5, lastT ? t - lastT : 0) * SPEED; lastT
   if (busV && theBus.position.x > busTo) { theBus.position.x = Math.max(busTo, theBus.position.x - busV * dt); pod.position.x = theBus.position.x + 15; }
   rideCam(); const h = cur === s && hover && G.step === 'goals' ? (hover.id || G.picked[hover.slot]) : null; gb.hover(h || null); waits.tick(); };
 
-window.part = { G, s, better, street, route, get busy() { return busy; }, spot: (name, id) => gb.at(id) }; window.partProject = project;
+window.part = { G, s, better, street, route, D, quiz, debrief: showDebrief, ask, get busy() { return busy; }, spot: (name, id) => gb.at(id) }; window.partProject = project;
 async function go() { try { await document.fonts.load('800 20px Nunito'); } catch (e) { /* the boards still draw with the next font in the list */ } gb.paint();
-  ride = 'faces'; rideCam(); setScene(s); stepRide(); start(); const j = QS.get('jump'); if (j === 'street') lookStreet(); else if (j === 'side') lookSide(); else if (j === 'goals') toGoals(); else if (j === 'open') { G.picked = ['safe', 'air', 'hospital']; openDistrict(); } }
+  ride = 'faces'; rideCam(); setScene(s); stepRide(); start();
+  // ?at=debrief, q1, q2 or q3 opens those screens straight away, for checking (the plan's section 3)
+  const at = QS.get('at'), q = { q1: 0, q2: 1, q3: 2 }[at]; if (at === 'debrief' || q !== undefined) { atStop(); if (q === undefined) showDebrief(); else ask(q); return; }
+  const j = QS.get('jump'); if (j === 'street') lookStreet(); else if (j === 'side' || j === 'debrief') lookSide(); else if (j === 'goals') toGoals(); else if (j === 'open') { G.picked = ['safe', 'air', 'hospital']; openDistrict(); } }
 go();
