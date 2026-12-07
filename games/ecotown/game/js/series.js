@@ -12,9 +12,11 @@ export const PARTS = [
   { id: 'roads', n: 2, icon: '🚌', title: 'City Streets', time: 'about an hour', query: '?module=roads', href: 'eco-town/concepts/city-streets/game/index.html',
     blurb: 'Help a busy district get moving with Florence, your AI helper. Plan a bus route, lay out a street, test a self-driving shuttle and run a Monday morning.',
     how: ['Press Start, and the seven parts open one after another.', 'Florence does exactly what you ask her, so think about what you ask for.', 'Run each test and look at who got through before you choose.'] },
-  { id: 'drone', n: 3, icon: '🚁', title: 'Drones at work', time: 'about an hour', query: '?module=drone', soon: true,
-    blurb: 'Six jobs drones do: safety checks, flying by hand, deliveries, farm maps, inspecting a turbine and a bridge, and search and rescue.',
-    how: ['Pick a mission on the map. They open one after another.', 'Hold the arrow keys, or the arrows on the screen, to fly.', 'Every mission says the real job first, and what you can now do at the end.'] },
+  // Sky Routes is the third game (owner's world map, 30 Nov 2026; prepared for release 7 Dec 2026): the drone town, joined into one game with a town map. Its id stays 'drone'.
+  // The words on this card are placeholders written by Claude, modelled on the City Streets card, not yet by OpenAI.
+  { id: 'drone', n: 3, icon: '🚁', title: 'Sky Routes', time: 'about an hour', query: '?module=drone', href: 'eco-town/concepts/sky-routes/game/index.html',
+    blurb: 'Plan the sky over a busy town with Florence, your AI helper. Earn a pilot licence, choose landing pads, set the sky rules and fly thirty drones.',
+    how: ['Your first flight opens the game. Then pick a sign on the town map.', 'Each job you finish leaves its mark on the town map.', 'Run each test and look at what happened before you choose.'] },
   { id: 'robots', n: 4, icon: '🤖', title: 'Robots at work', time: 'about an hour', query: '?module=robots', soon: true,
     blurb: 'Six jobs robots do: sensing, a greenhouse arm, hospital deliveries, recycling, farm weeding and flood rescue. Program them, teach them and test them.',
     how: ['Pick a mission on the map. They open one after another.', 'Tap tiles to build a program or rules, then press Run to test it.', 'Every mission says the real job first, and what you can now do at the end.'] },
