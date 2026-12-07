@@ -1,0 +1,65 @@
+{
+ "n": 1,
+ "shots": [
+  "/Users/arpan.bakshi/Documents/AI-Lab/repo/docs/redesign/concepts/robot-farm/review-played/shots/0002-p1-journey-a.jpg",
+  "/Users/arpan.bakshi/Documents/AI-Lab/repo/docs/redesign/concepts/robot-farm/review-played/shots/0003-p1-journey-b.jpg",
+  "/Users/arpan.bakshi/Documents/AI-Lab/repo/docs/redesign/concepts/robot-farm/review-played/shots/0004-p1-journey-c.jpg",
+  "/Users/arpan.bakshi/Documents/AI-Lab/repo/docs/redesign/concepts/robot-farm/review-played/shots/0005-p1-journey-d.jpg"
+ ],
+ "out": [
+  {
+   "at": [
+    415,
+    303
+   ],
+   "is": {
+    "inLevel": {
+     "tag": "CANVAS",
+     "cls": "",
+     "text": "",
+     "cursor": "auto",
+     "bg": "rgba(0, 0, 0, 0)",
+     "box": [
+      0,
+      0,
+      1280,
+      530
+     ],
+     "isFrame": false
+    }
+   }
+  },
+  {
+   "url": "http://localhost:8861/concepts/robot-farm/game/index.html",
+   "frame": "http://localhost:8861/concepts/robot-farm/levels/0-opening/index.html?next=Go+to+the+farm+map",
+   "frameBox": {
+    "x": 0,
+    "y": 0,
+    "width": 1280,
+    "height": 720
+   },
+   "vp": {
+    "width": 1280,
+    "height": 720
+   },
+   "step": {
+    "step": "tomato",
+    "counts": {
+     "moveOn": 1,
+     "decisions": 0,
+     "longestWait": 11,
+     "firstAction": 0,
+     "firstAfterLanding": 0.8,
+     "flyToYard": 11
+    }
+   }
+  }
+ ],
+ "errors": [],
+ "ms": 15978,
+ "mouse": [
+  1156,
+  627
+ ],
+ "sheet": "/Users/arpan.bakshi/Documents/AI-Lab/repo/docs/redesign/concepts/robot-farm/review-played/last-sheet.jpg"
+}

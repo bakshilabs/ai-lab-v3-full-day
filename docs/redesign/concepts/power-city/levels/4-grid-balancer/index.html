@@ -69,6 +69,10 @@
   .nowm.on { display: flex; }
   .nowm b { margin-top: 32px; padding: 1px 7px 2px; background: #1f2a44; border-radius: 6px; font: 800 14px/1.15 var(--ui-display); color: #fff; }
   .nowm::before { content: ''; position: absolute; top: -4px; width: 3px; height: 34px; background: #1f2a44; border-radius: 2px; }
+  .hline, .hmini { position: absolute; }
+  /* at the end the evening's controls fade away, leaving the lit city, the balance and the hanging line */
+  .ring, .rname, .wtag, .leaves, .tapb { transition: opacity .8s ease, transform .12s, border-width .12s, background .2s; }
+  #ov.fin .ring, #ov.fin .rname, #ov.fin .wtag, #ov.fin .leaves, #ov.fin .tapb { opacity: 0; pointer-events: none; }
   .hline { display: flex; flex-direction: column; gap: 2px; padding: 4px 4px 4px; background: rgba(250, 245, 232, .94); border: 2px solid #8a7a5c; border-radius: 6px; box-shadow: 0 4px 10px rgba(0, 0, 0, .35); pointer-events: auto; animation: hang .6s ease both; }
   .hline::before, .hline::after { content: ''; position: absolute; top: -7px; width: 10px; height: 10px; border-radius: 50%; background: #b8683a; border: 2px solid #5a2e18; }
   .hline::before { left: 12px; } .hline::after { right: 12px; }

@@ -12,7 +12,7 @@
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..');
 const PORT = 8818, args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
-const FROM = +opt('--from', 0), TO = +opt('--to', 6), BACK = args.includes('--back'), MARKS = args.includes('--marks'), SIZES = args.includes('--sizes'), SHEET = args.includes('--sheet');
+const FROM = +opt('--from', 0), TO = +opt('--to', 6), BACK = args.includes('--back'), MARKS = args.includes('--marks'), SIZES = args.includes('--sizes'), SHEET = args.includes('--sheet'), EXTRAS = args.includes('--extras');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.json': 'application/json' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
 await new Promise((r) => srv.once('listening', r));
@@ -29,7 +29,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // ---- the state carried between parts ----------------------------------------------------------------------------------------------------
 let state = { storage: {}, levels: {}, signClicks: 0, arrivals: [] };
 if (FROM > 0 || BACK) { try { state = JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch (e) { fail('no pictures/state.json: run the earlier parts first'); } }
-else if (!MARKS && !SIZES && !SHEET) for (const f of fs.readdirSync(PLAY)) if (f.endsWith('.jpg')) fs.unlinkSync(path.join(PLAY, f));
+else if (!MARKS && !SIZES && !SHEET && !EXTRAS) for (const f of fs.readdirSync(PLAY)) if (f.endsWith('.jpg')) fs.unlinkSync(path.join(PLAY, f));
 const saveState = async (page) => { state.storage = await page.evaluate(() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); } return o; }); fs.writeFileSync(STATE, JSON.stringify(state, null, 1)); };
 let shotN = fs.readdirSync(PLAY).filter((f) => /^\d{3}-/.test(f)).length;
 
@@ -216,6 +216,21 @@ if (MARKS) { // each level's mark before and after a change of its field, seen c
       for (const b of await L.f.evaluate(WORDS)) fail(`${w}x${h} level ${i}: ${b}`); const bar = await page.evaluate(() => [...document.querySelectorAll('#bar button')].map((b) => { const r = b.getBoundingClientRect(); return r.right <= innerWidth && r.bottom <= innerHeight && r.width > 0; }));
       if (bar.some((x) => !x)) fail(`${w}x${h} level ${i}: a bar button is off the screen`); await page.screenshot({ path: path.join(out, `level${i}-${w}x${h}.jpg`), type: 'jpeg', quality: 80 }); }
     log(`${w}x${h} checked`); await ctx.close(); }
+} else if (EXTRAS) { // the rest of the map: a locked sign, the picture books, the new-game question, things that answer the mouse
+  const out = path.join(PICS, 'extras'); fs.mkdirSync(out, { recursive: true }); const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }), page = await ctx.newPage();
+  page.on('pageerror', (e) => fail(`page error: ${e.message}`)); await page.goto(`${GAME}?fx=on&map=3`); await page.waitForFunction(() => window.game, null, { timeout: 60000 }); await mapReady(page);
+  const press = async (xy, why) => { if (!xy) throw new Error(`no place for ${why}`); await page.mouse.move(xy[0], xy[1], { steps: 10 }); await sleep(250); await page.mouse.down(); await sleep(70); await page.mouse.up(); await sleep(500); };
+  const pic = async (name) => { await page.screenshot({ path: path.join(out, `${name}.jpg`), type: 'jpeg', quality: 82 }); log('picture', `extras/${name}.jpg`); for (const b of await page.evaluate(WORDS)) fail(`${name}: ${b}`); };
+  await press((await G(page)).sign5, 'the locked harvest sign'); await sleep(200); await pic('locked-sign-clicked'); const why = await page.evaluate(() => window.game.say()); log('Florence:', why); if (!/opens when/.test(why)) fail('a locked sign did not say what to play first');
+  await press((await G(page)).books, 'the picture books'); await sleep(400); await pic('books-pip');
+  for (let k = 0; k < 3; k++) { const t = await G(page); if (!t['Turn the page']) break; await press(t['Turn the page'], 'turn the page'); } await pic('books-last-page');
+  await press((await G(page))['Close the book'], 'close the book');
+  for (const who of ['joe', 'biscuit', 'pip']) { const a = (await G(page)).alive[who]; if (a) { await page.mouse.move(a[0], a[1], { steps: 8 }); await sleep(500); await press(a, who); } } await pic('things-clicked');
+  { const a = (await G(page)).alive.biscuit; await page.mouse.move(a[0] + 60, a[1] + 60, { steps: 4 }); await sleep(300); await page.mouse.move(a[0], a[1], { steps: 6 }); await sleep(180); await pic('biscuit-hops-under-the-pointer'); }
+  const hops = await page.evaluate(() => window.game.hops); log(`figures that hopped under the pointer: ${hops}`); if (hops < 3) fail('the figures on the map did not answer the pointer');
+  await press((await G(page))['Start a new game'], 'start a new game'); await pic('new-game-question'); await press((await G(page))['No, keep my game'], 'no');
+  const st = await page.evaluate(() => window.game.played); if (st.length !== 4) fail(`"No, keep my game" changed the game: ${st}`); else log('the game was kept');
+  await ctx.close();
 } else if (BACK) { // back into three finished levels from the farm map
   const { ctx, page } = await openGame(); await mapReady(page); await shot(page, 'back-map-at-the-start');
   // Weed Hunt again, careless this time: the first six tags only, then Finish; the map must show the weeds that were left
@@ -248,7 +263,7 @@ if (MARKS) { // each level's mark before and after a change of its field, seen c
 }
 
 // ---- the totals and the contact sheet ------------------------------------------------------------------------------------------------------------
-if (!MARKS && !SIZES) {
+if (!MARKS && !SIZES && !EXTRAS) {
   const lv = Object.values(state.levels), sum = (k) => lv.reduce((n, c) => n + (+c[k] || 0), 0);
   log(`totals over ${lv.length} levels: presses that only move on ${sum('moveOn')} (+ ${lv.length} last buttons back to the map), decisions ${sum('decisions')} + ${state.signClicks} signs chosen on the map,`
     + ` longest wait ${Math.max(0, ...lv.map((c) => +c.longestWait || 0))} s, script time ${sum('seconds')} s; arrivals ${state.arrivals.map((a) => a[1].toFixed(1)).join(', ')} s`);

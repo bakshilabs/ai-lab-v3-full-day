@@ -1,0 +1,42 @@
+{
+ "n": 0,
+ "shots": [
+  "/Users/arpan.bakshi/Documents/AI-Lab/repo/docs/redesign/concepts/robot-farm/review-played/shots/0001-p1-first-screen.jpg"
+ ],
+ "out": [
+  {
+   "url": "http://localhost:8861/concepts/robot-farm/game/index.html",
+   "frame": "http://localhost:8861/concepts/robot-farm/levels/0-opening/index.html?next=Go+to+the+farm+map",
+   "frameBox": {
+    "x": 0,
+    "y": 0,
+    "width": 1280,
+    "height": 720
+   },
+   "vp": {
+    "width": 1280,
+    "height": 720
+   },
+   "step": {
+    "step": "map",
+    "counts": {
+     "moveOn": 0,
+     "decisions": 0,
+     "longestWait": 0,
+     "firstAction": 0,
+     "firstAfterLanding": null
+    }
+   }
+  },
+  {
+   "words": []
+  }
+ ],
+ "errors": [],
+ "ms": 5863,
+ "mouse": [
+  640,
+  360
+ ],
+ "sheet": "/Users/arpan.bakshi/Documents/AI-Lab/repo/docs/redesign/concepts/robot-farm/review-played/last-sheet.jpg"
+}

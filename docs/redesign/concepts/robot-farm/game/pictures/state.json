@@ -20,45 +20,45 @@
    "longestWait": 11.2,
    "firstAction": 0,
    "decisionList": null,
-   "seconds": 112
+   "seconds": 107
   },
   "2": {
    "moveOn": 1,
    "decisions": 12,
    "longestWait": 8.8,
-   "firstAction": 0.4,
+   "firstAction": 1.3,
    "decisionList": 12,
-   "seconds": 72
+   "seconds": 74
   },
   "3": {
    "moveOn": 1,
    "decisions": 13,
    "longestWait": 8.5,
-   "firstAction": 0.6,
+   "firstAction": 0.5,
    "decisionList": 13,
-   "seconds": 78
+   "seconds": 77
   },
   "4": {
    "moveOn": 2,
    "decisions": 10,
-   "longestWait": 9,
-   "firstAction": 3.6,
+   "longestWait": 8.5,
+   "firstAction": 2.6,
    "decisionList": 10,
-   "seconds": 139
+   "seconds": 130
   },
   "5": {
    "moveOn": 0,
    "decisions": 14,
    "longestWait": 10.2,
-   "firstAction": 0.6,
+   "firstAction": 0.5,
    "decisionList": 14,
-   "seconds": 134
+   "seconds": 124
   },
   "6": {
    "moveOn": 3,
    "decisions": 12,
-   "longestWait": 6.7,
-   "firstAction": 2.6,
+   "longestWait": 6.6,
+   "firstAction": 2.5,
    "decisionList": null,
    "seconds": 56
   }
@@ -71,35 +71,35 @@
   ],
   [
    1,
-   3.6698999999910593
+   3.6738999999910593
   ],
   [
    2,
-   3.675800000011921
+   3.675100000008941
   ],
   [
    3,
-   3.7140999999940396
+   3.6749000000059606
   ],
   [
    4,
-   3.7260999999940396
+   3.677
   ],
   [
    5,
-   4.6015
+   5.21890000000596
   ],
   [
    6,
-   3.6741000000089405
+   6.12570000000298
   ],
   [
    2,
-   3.6935
+   3.667100000008941
   ],
   [
    6,
-   3.6935
+   3.667100000008941
   ]
  ]
 }

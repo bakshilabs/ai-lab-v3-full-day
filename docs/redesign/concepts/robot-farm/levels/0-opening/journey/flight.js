@@ -86,7 +86,27 @@ export function makeJourney({ words, colour, onWords, onHand }) {
     if (veil) veil.style.opacity = String(smooth((t - TIMES.veil0) / (TIMES.hand - TIMES.veil0)));
     if (going) { const n = t < TIMES.words2 ? 1 : 2; if (n !== said) { said = n; onWords(n); } }
     if (going && t >= TIMES.hand && !handed) { handed = true; onHand(); } }
-  s.tick = (t, dt) => { dt = Math.min(0.25, lastT ? t - lastT : 0) * SPEED; lastT = t; world.tick(t); taxi.tick(t, dt / SPEED); if (going && !held && !handed) setT(Math.min(TIMES.hand, T + dt)); };
+  // every town sign is kept wholly inside the picture, whatever the window's size (inside the joined game it is 40 pixels shorter): a sign that would
+  // cross an edge is moved in by a margin, measured from where the kit placed it in the last frame; the top row of the title and the label is kept clear
+  const box = document.getElementById('plates');
+  // When a sign moved in this way would lie over a more important sign (Robot Farm first, then the finished towns, then the others), it is not shown,
+  // as on a printed map where a small name gives way to a big one: a sign is never drawn over another one.
+  const RANK = ['robot', 'eco', 'roads', 'sky'], order = TOWNS.map((t, i) => [t, i]).sort((a, b) => ((RANK.indexOf(a[0].id) + 1) || 99) - ((RANK.indexOf(b[0].id) + 1) || 99)).map(([, i]) => i);
+  function keepSignsIn() { if (!box) return; const v = box.getBoundingClientRect(), pad = 6, top = 76, placed = [];
+    for (const i of order) { const el = signs[i].el; if (el.style.display === 'none') continue; const mx = parseFloat(el.style.marginLeft) || 0, my = parseFloat(el.style.marginTop) || 0, r = el.getBoundingClientRect();
+      const L = r.left - mx, R = r.right - mx, T = r.top - my, B = r.bottom - my; let dx = 0, dy = 0;
+      if (L < v.left + pad) dx = v.left + pad - L; else if (R > v.right - pad) dx = v.right - pad - R;
+      if (T < v.top + top) dy = v.top + top - T; else if (B > v.bottom - pad) dy = v.bottom - pad - B;
+      el.style.marginLeft = `${Math.round(dx)}px`; el.style.marginTop = `${Math.round(dy)}px`;
+      // A sign that lands on a more important one first tries to step just below or above it; only if neither fits does it give way.
+      const hits = (q) => placed.find((o) => q.l < o.r + 2 && q.r > o.l - 2 && q.t < o.b + 2 && q.b > o.t - 2);
+      const fits = (q) => q.t >= v.top + top && q.b <= v.bottom - pad;
+      let q = { l: L + dx, r: R + dx, t: T + dy, b: B + dy }, o = hits(q);
+      if (o) { const h = q.b - q.t, tries = [o.b + 4 - q.t, o.t - 4 - q.b];
+        for (const s of tries) { const n = { l: q.l, r: q.r, t: q.t + s, b: q.t + s + h }; if (fits(n) && !hits(n)) { dy += s; q = n; o = null; break; } } }
+      el.style.marginTop = `${Math.round(dy)}px`;
+      el.style.visibility = o ? 'hidden' : ''; if (!o) placed.push(q); } }
+  s.tick = (t, dt) => { keepSignsIn(); dt = Math.min(0.25, lastT ? t - lastT : 0) * SPEED; lastT = t; world.tick(t); taxi.tick(t, dt / SPEED); if (going && !held && !handed) setT(Math.min(TIMES.hand, T + dt)); };
   setT(0);
   const api = { s, TIMES, get T() { return T; }, get going() { return going; }, get handed() { return handed; },
     setOff() { if (going) return false; going = true; setT(0.0001); return true; },

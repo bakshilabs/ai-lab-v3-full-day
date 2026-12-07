@@ -47,7 +47,7 @@ const W = {
   playFc: 'Play the evening with the forecast',
   better: 'With the ribbon you were ready before each change came.', gust: 'At 20:00 the gust did not come. The ribbon said it was not sure.',
   same: 'The two evenings came out the same. The ribbon shows the next two hours. Try getting ready one card early.',
-  again: 'Play this evening again', other: 'Try another evening', keep: 'Keep my steadiest evening',
+  again: 'Play this evening again', other: 'Try another evening', parade: 'Try the parade evening', keep: 'Keep my steadiest evening',
   kept: 'Your steadiest line will hang round the balcony.', mapB: 'Back to the city map',
   noFc: 'With no forecast', withFc: 'With the forecast', wasted: (n) => `Jars wasted: ${n}`, jarsN: (n) => `${n} of 10`,
 };
@@ -69,8 +69,9 @@ Object.assign(s, { eye: EYE, at: AT, fov: 55, still: true, minAspect: 2.3 });
 s.scene.add(cam);
 const toEye = (x, z) => Math.atan2(EYE[0] - x, EYE[2] - z);
 // the family on Canal Square by the Big Wheel, waving up at the balcony; Nell at the door of the nearest glasshouse
-const FAM = city.family, famAt = [[17.6, 13.6], [18.6, 14.2], [16.6, 14.4], [19.6, 13.8]];
-FAM.forEach((p, i) => { p.stop(); p.at(famAt[i][0], 0, famAt[i][1]).face(toEye(famAt[i][0], famAt[i][1])); p.look([EYE[0], EYE[1], EYE[2]]); });
+// the family stand on the far side of Eco Road, across from Canal Square (director, 7 Dec 2026), where the plates, rings and tags never cover them
+// the family stand on their own balcony in the foreground, beside the rail, with their lit window behind them (director, 7 Dec 2026)
+const FAM = city.family; FAM.forEach((p) => { p.stop(); p.look(null); });
 if (city.people.nell) city.people.nell.at(33.2, 0, 7.2).face(toEye(33.2, 7.2) + 0.5);
 const AM = city.people.amara, F = city.forecaster;
 
@@ -124,16 +125,30 @@ function buildRail() { RAIL.clear(); POST.clear(); const w = L.W + 400, y = 0;
   for (let x = -w / 2; x < w / 2; x += 64) bx(RAIL, x, y - 70, -10, 20, 120, 20, stone);
   bx(RAIL, 0, y - 136, -10, w, 24, 34, stone);
   // the post of the balance goes from its pivot down to the rail
-  const h = L.railY - L.beamY; bx(POST, 0, -h / 2, -6, 14, h, 12, brass); bx(POST, 0, -h + 8, -6, 70, 14, 30, brassDk); cy(POST, 0, -h + 18, -6, 20, 10, brass, 24); }
+  const h = (L.railY - L.beamY) / L.bs; bx(POST, 0, -h / 2, -6, 14, h, 12, brass); bx(POST, 0, -h + 8, -6, 70, 14, 30, brassDk); cy(POST, 0, -h + 18, -6, 20, 10, brass, 24); }
 
 // Amara at the right of the balance with her lantern, and the Forecaster at the left, both standing behind the rail
 const PEOPLE = pxGroup(FG);
 AM.root.parent.remove(AM.root); PEOPLE.add(AM.root); AM.stop(); AM.pose('hold');
 F.root.parent.remove(F.root); PEOPLE.add(F.root); F.eyeOn(0);
-function placePeople() { const am = 232 / 2.05, fc = 300 / 3.9;
-  AM.root.scale.setScalar(am); AM.root.position.set(L.amX - L.W / 2, -(L.railY + 0.12 * 232 - L.H / 2) - 232 + 232 * 0.12 + 0, -120); AM.root.rotation.y = -0.45;
-  AM.root.position.y = L.H / 2 - (L.railY + 26); // her feet stand just below the rail, so that she shows from the knees up
-  F.root.scale.setScalar(fc); F.root.position.set(L.fcX - L.W / 2, L.H / 2 - (L.railY + 34), -160); F.root.rotation.y = 0.5; }
+// the family's home: a brick wall with a big warm window, a little balcony floor and its railing; the window flickers with the homes
+const HOME = new THREE.Group(); PEOPLE.add(HOME);
+const brick = new THREE.MeshLambertMaterial({ color: '#8a4a32', emissive: '#2a120a', emissiveIntensity: 0.4 }), frameM = new THREE.MeshLambertMaterial({ color: '#f1e4c8', emissive: '#3a2e1a', emissiveIntensity: 0.3 });
+const winM = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffd27a') });
+FAM.forEach((p) => { p.root.parent.remove(p.root); PEOPLE.add(p.root); });
+function buildHome(w, h) { HOME.clear(); const wy = h * 0.7, ww = w * 0.62, wh = h * 0.42; bx(HOME, 0, h / 2, -70, w + 40, h, 10, brick); bx(HOME, 0, wy, -64, ww + 14, wh + 14, 6, frameM);
+  const g = bx(HOME, 0, wy, -60, ww, wh, 4, winM); g.userData.win = true; bx(HOME, 0, wy, -57, 5, wh, 3, frameM); bx(HOME, 0, wy, -57, ww, 5, 3, frameM);
+  bx(HOME, 0, 4, -20, w + 40, 8, 90, stone); for (let x = -w / 2 - 14; x <= w / 2 + 16; x += 22) bx(HOME, x, 14, 30, 5, 22, 5, brassDk); bx(HOME, 0, 26, 30, w + 36, 6, 8, copper); }
+function placePeople() { const am = (L.narrow ? 140 : 152) / 2.05, fc = (L.narrow ? 180 : 196) / 3.9;
+  // both stand on the people's own layer (no depth offset), so that they land exactly where the layout puts them, at the two edges
+  AM.root.scale.setScalar(am); AM.root.position.set(L.amX - L.W / 2, L.H / 2 - (L.railY + 26), 0); AM.root.rotation.y = -0.45; // her feet stand just below the rail
+  F.root.scale.setScalar(fc); F.root.position.set(L.fcX - L.W / 2, L.H / 2 - (L.railY + 34), 0); F.root.rotation.y = 0.5;
+  // the family's balcony: between the glasshouse ring (and its Waiting tag) and the furthest the Made pan can swing, standing just above the rail
+  cam.updateMatrixWorld(); const lx = toScreen(RING_AT.lamps)[0], left = lx + (L.narrow ? 64 : 70) / 2 + 24, right = L.c - (HALF + DISH) * L.bs - 14; // the Made pan is furthest left when the beam is level
+  const mid = (left + right) / 2, span = Math.max(120, right - left), floorY = L.railY - 14, fs = L.narrow ? 70 : 76;
+  HOME.position.set(mid - L.W / 2, L.H / 2 - floorY, -30); buildHome(span + 20, 176); L.homeX = [mid - span / 2, mid + span / 2];
+  // a grown-up at each end and the two children in the middle, so the window shows above the children's heads
+  [0, 3, 2, 1].forEach((k, i) => { const p = FAM[k]; if (!p) return; p.root.scale.setScalar(fs); p.root.userData.side = i < 2 ? 1 : -1; p.root.position.set(mid - span / 2 + span * (i + 0.5) / 4 - L.W / 2, L.H / 2 - floorY, k < 2 ? -14 : 10); p.face(0); }); } // the children stand a step in front of the grown-ups
 
 // ---- the things over the picture: three yellow rings in the city, the tap's three plates, the gauge, the names, the paper and the ribbon ------
 const OV = document.createElement('div'); OV.id = 'ov'; view.append(OV);
@@ -157,10 +172,12 @@ const HUNG = el('hung');
 function layout() {
   const Wv = view.clientWidth, Hv = view.clientHeight; if (!Wv || !Hv) return; const narrow = Wv < 1100;
   const railY = Hv - 92, beamY = railY - (narrow ? 190 : 198), c = Math.round(Wv * (narrow ? 0.54 : 0.55));
-  L = { W: Wv, H: Hv, narrow, railY, beamY, c, paperY: railY - 4, paperH: 40, ribY: railY + 40, amX: Wv * (narrow ? 0.87 : 0.84), fcX: Wv * (narrow ? 0.075 : 0.085), nowX: c, plateY: railY - 50 };
+  L = { W: Wv, H: Hv, narrow, railY, beamY, c, paperY: railY - 4, paperH: 40, ribY: railY + 40, amX: Wv - (narrow ? 100 : 108), fcX: narrow ? 96 : 104, nowX: c, plateY: railY - 50 };
   cam.aspect = Wv / Hv; s.eye = EYE; // the stage has already fitted the camera; read its angle of view
-  placePx(RAIL, Wv / 2, railY); placePx(BAL, c, beamY, D - 0.1); placePx(PEOPLE, Wv / 2, Hv / 2, D + 0.6); buildRail(); placePeople();
-  HANDLE.position.set(0, -(L.plateY - beamY) + 2, 14); SCALE.position.set(0, 0, -4);
+  // below 1280 wide the whole balance is drawn smaller in proportion, so that the family's balcony fits beside it
+  L.bs = Math.min(1, Wv / 1280);
+  placePx(RAIL, Wv / 2, railY); placePx(BAL, c, beamY, D - 0.1); BAL.scale.multiplyScalar(L.bs); placePx(PEOPLE, Wv / 2, Hv / 2, D + 0.6); buildRail(); placePeople();
+  HANDLE.position.set(0, (-(L.plateY - beamY) + 2) / L.bs, 14); SCALE.position.set(0, 0, -4);
   // the three plates of the tap, in a row above the rail: pour under the Made side, rest in the middle, fill under the Used side
   const pw = narrow ? 112 : 122, gap = narrow ? 8 : 10;
   ['pour', 'rest', 'fill'].forEach((t, i) => { const b = PLATES[t]; b.style.width = `${pw}px`; b.style.left = `${c + (i - 1) * (pw + gap) - pw / 2}px`; b.style.top = `${L.plateY}px`; });
@@ -173,12 +190,29 @@ function layout() {
 const tmpV = new THREE.Vector3();
 function toScreen(p) { tmpV.set(...p).project(cam); return [(tmpV.x + 1) / 2 * L.W, (1 - tmpV.y) / 2 * L.H]; }
 function ringsLayout() { cam.updateMatrixWorld(); cam.updateProjectionMatrix();
-  RING_AT.signs = SIGNS.find((p) => { const q = toScreen(p); return q[0] < L.W - 70 && q[0] > 0; }) || SIGNS[1];
+  // the nearest sign that stays clear of Amara at the right edge (and of the Used pan)
+  const okSign = (p) => { const q = toScreen(p); return q[0] < L.W - 130 && q[0] > L.c + 300 && q[1] > 60; };
+  RING_AT.signs = SIGNS.find(okSign) || SIGNS.find((p) => { const q = toScreen(p); return q[0] < L.W - 70 && q[0] > 0; }) || SIGNS[1];
   const R = L.narrow ? 64 : 70;
   for (const n of ['wheel', 'lamps', 'signs']) { const [x, y] = toScreen(RING_AT[n]); const b = RINGS[n]; b.style.width = b.style.height = `${R}px`; b.style.left = `${x - R / 2}px`; b.style.top = `${y - R / 2}px`;
-    const nm = RNAMES[n], right = n !== 'signs'; nm.style.top = `${y - 13}px`; nm.style.left = right ? `${x + R / 2 + 6}px` : 'auto'; nm.style.right = right ? 'auto' : `${L.W - (x - R / 2 - 6)}px`;
-    const w = WAITS[n]; w.style.left = `${x - 34}px`; w.style.top = `${y + R / 2 + 2}px`; RINGS[n].dataset.x = x; RINGS[n].dataset.y = y; }
-  const [lx, ly] = toScreen(RING_AT.lamps); LEAVES.style.left = `${lx + R / 2 + 6}px`; LEAVES.style.top = `${ly + 14}px`; }
+    // names: the wheel's to the right of its ring; the glasshouse's (its leaves sit to the right) and the signs' above their rings
+    const nm = RNAMES[n], right = false, above = true; // every name sits above its ring, clear of the pans that swing below nm.style.transform = above ? 'translateX(-50%)' : '';
+    nm.style.top = above ? `${y - R / 2 - 30}px` : `${y - 13}px`; nm.style.left = above ? `${Math.max(nm.offsetWidth / 2 + 6, x)}px` : right ? `${x + R / 2 + 6}px` : 'auto'; nm.style.right = right || above ? 'auto' : `${L.W - (x - R / 2 - 6)}px`;
+    // the Big Wheel's Waiting tag hangs at the left of its ring, out of the way of the Made pan; the others hang below their rings
+    const w = WAITS[n]; if (n === 'wheel') { w.style.left = `${x - R / 2 - 72}px`; w.style.top = `${y - 16}px`; } else { w.style.left = `${x - 34}px`; w.style.top = `${y + R / 2 + 2}px`; } RINGS[n].dataset.x = x; RINGS[n].dataset.y = y; }
+  const [lx, ly] = toScreen(RING_AT.lamps); LEAVES.style.left = `${Math.max(6, lx - 43)}px`; LEAVES.style.top = `${ly - R / 2 - 64}px`; // the leaves sit above the glasshouse's name, clear of the family's balcony
+  const o = OV.getBoundingClientRect(); KEEPOUT.length = 0;
+  // every ring's name stays whole inside the picture and slides sideways off any other ring, tag or row of leaves
+  const rel = (e) => { const b = e.getBoundingClientRect(); return { l: b.left - o.left, r: b.right - o.left, t: b.top - o.top, b: b.bottom - o.top }; };
+  for (const n of Object.keys(RNAMES)) { const nm = RNAMES[n]; let b = rel(nm), dx = 0;
+    const others = Object.keys(RINGS).filter((m) => m !== n).flatMap((m) => [RINGS[m], WAITS[m]]).concat(n === 'lamps' ? [] : [LEAVES]).map(rel);
+    for (let pass = 0; pass < 3; pass++) { for (const q of others) if (b.l + dx < q.r + 4 && b.r + dx > q.l - 4 && b.t < q.b && b.b > q.t) dx = (b.l + b.r) / 2 + dx < (q.l + q.r) / 2 ? q.l - 6 - b.r : q.r + 6 - b.l;
+      if (b.r + dx > L.W - 6) dx = L.W - 6 - b.r; if (b.l + dx < 6) dx = 6 - b.l; }
+    if (dx) nm.style.left = `${parseFloat(nm.style.left) + dx}px`; }
+  KEEPOUT.push({ l: 0, r: L.W, t: L.paperY, b: L.H }); // the paper roll and the rail
+  if (L.homeX) KEEPOUT.push({ l: L.homeX[0] - 10, r: L.homeX[1] + 10, t: L.railY - 14 - 200, b: L.railY }); // the family's balcony
+  for (const e of [...Object.values(RINGS), ...Object.values(RNAMES), ...Object.values(WAITS), ...Object.values(PLATES), LEAVES, document.querySelector('.top .chip'), $('label')].filter(Boolean)) { const b = e.getBoundingClientRect(); KEEPOUT.push({ l: b.left - o.left, r: b.right - o.left, t: b.top - o.top, b: b.bottom - o.top }); } }
+const KEEPOUT = [];
 
 // ---- the evening: the run, the things, the tap and the jars -----------------------------------------------------------------------------------
 let step = 'hold', R = S.newRun('first'), ev = 'first', ribbon = false, runN = 0, clockOn = false, lastHour = -1;
@@ -186,11 +220,12 @@ const runs = [];   // every evening played: { ev, ribbon, line (72 points), fine
 let fine = [];     // the pen's line, a point every 0.2 seconds of the evening: [t, diff]
 let shown = { made: 0, used: 0, angle: 0, vel: 0 }, levelNow = false, levelSince = 0, state = 'level', wastedShown = 0;
 const sidesNow = () => S.sides(ev, clockOn ? R.t : 0, R.things, R.tap);
-function thingClick(n) { acted(); if (step !== 'hold' && step !== 'run') { nudge(RINGS[n], 'lift', 300); snd.click(); return; }
+const canChange = () => step === 'hold' || step === 'starting' || step === 'run';
+function thingClick(n) { acted(); if (!canChange()) { nudge(RINGS[n], 'lift', 300); snd.click(); return; }
   R.things[n] = !R.things[n]; decide(`${n} ${R.things[n] ? 'on' : 'off'} at ${clockText()}`); showThings(); const on = R.things[n];
   if (on) { snd.click(); setTimeout(() => snd.lightOn(), 90); } else snd.lightsOut();
   if (step === 'hold') { setBase([on ? W.on[n] : W.off[n]]); checkHold(); } }
-function tapClick(t) { acted(); if (step !== 'hold' && step !== 'run') { nudge(PLATES[t], 'lift', 300); snd.click(); return; }
+function tapClick(t) { acted(); if (!canChange()) { nudge(PLATES[t], 'lift', 300); snd.click(); return; }
   if (t === 'fill' && R.jars >= S.JARS_MAX - 1e-6) { R.tap = 'rest'; showTap(); clunk('full'); return; }
   if (t === 'pour' && R.jars <= 1e-6) { R.tap = 'rest'; showTap(); clunk('empty'); return; }
   if (R.tap === t) { nudge(PLATES[t], 'lift', 300); snd.tick(); return; }
@@ -251,12 +286,14 @@ function lineCanvas(run, w, h) { const cv = document.createElement('canvas'), k 
   x.fillStyle = 'rgba(40,52,80,.6)'; for (let i = 0; i <= S.HOURS; i++) x.fillRect(i * w / S.HOURS, h - 6, 1.2, 6);
   x.lineJoin = 'round'; x.lineCap = 'round'; for (const [wd, col] of [[4.4, 'rgba(31,42,68,.85)'], [2.2, COL]]) { x.strokeStyle = col; x.lineWidth = wd; x.beginPath(); run.fine.forEach(([ft, d], i) => { const px = ft / RUN_S * w, py = yOf(d, h); if (i) x.lineTo(px, py); else x.moveTo(px, py); }); x.stroke(); }
   return cv; }
-function hungLayout() { if (!L) return; HUNG.innerHTML = ''; const big = runs.slice(-4), small = runs.slice(0, Math.max(0, runs.length - 4)); const top = 64, colW = Math.min(560, (L.W - 140) / 2), lh = L.narrow ? 40 : 44;
-  big.forEach((run, k) => { const col = Math.floor(k / 2), row = k % 2, d = document.createElement('div'); d.className = 'hline'; if (run.kept) d.classList.add('kept');
-    d.style.left = `${70 + col * (colW + 12)}px`; d.style.top = `${top + row * (lh + 30)}px`; d.style.width = `${colW}px`;
+// the last two evenings hang large across the sky at the top right (clear of the place chip at the top left); older ones hang small beside them
+function hungLayout() { if (!L) return; HUNG.innerHTML = ''; const kept = runs.find((r) => r.kept), big = kept ? [kept] : runs.slice(-2), small = runs.filter((r) => !big.includes(r)); const top = 16, colW = Math.round(Math.min(520, L.W - 620)), lh = L.narrow ? 34 : 40, left = L.W - colW - 16;
+  big.forEach((run, k) => { const d = document.createElement('div'); d.className = 'hline'; if (run.kept) d.classList.add('kept');
+    d.style.left = `${left}px`; d.style.top = `${top + k * (lh + 32)}px`; d.style.width = `${colW}px`;
     d.innerHTML = `<span class="hname">${esc(run.ribbon ? W.withFc : W.noFc)}</span>`; d.append(lineCanvas(run, colW - 8, lh)); HUNG.append(d);
     d.addEventListener('click', () => { nudge(d, 'curl', 500); snd.rustle(); }); });
-  small.forEach((run, k) => { const d = document.createElement('div'); d.className = 'hmini'; d.style.left = '8px'; d.style.top = `${top + k * 26}px`; d.append(lineCanvas(run, 54, 20)); HUNG.append(d); }); }
+  small.forEach((run, k) => { const d = document.createElement('div'); d.className = 'hmini'; d.style.left = `${left - 70}px`; d.style.top = `${top + k * 28}px`; d.append(lineCanvas(run, 54, 20)); HUNG.append(d);
+    d.addEventListener('click', () => { nudge(d, 'curl', 500); snd.rustle(); }); }); }
 
 // ---- the run ----------------------------------------------------------------------------------------------------------------------------------------
 function resetRun(evName, withRibbon) { ev = evName; ribbon = withRibbon; R = S.newRun(ev); fine = []; clockOn = false; lastHour = -1; wastedShown = 0; state = 'level';
@@ -269,8 +306,8 @@ function endRun() { step = 'ending'; busy(true); clockOn = true; snd.tinkle(0);
   const run = { ev, ribbon, line: R.line.slice(0, RUN_S), fine: fine.slice(), level: S.levelHours(R), lamps: S.lampHours(R), wasted: Math.floor(R.wasted + 1e-6), dip20: R.levelS[3] < S.LEVEL_S && dip20, kept: false };
   runs.push(run); writeRec((r) => { r.balance = { ...(r.balance || {}), runs: runs.map(slim) }; });
   // the paper roll lifts and hangs across the top of the picture; then the two sentences arrive
-  const lift = lineCanvas(run, Math.round(L.nowX), L.paperH); lift.className = 'lift'; lift.style.left = '0px'; lift.style.top = `${L.paperY}px`; OV.append(lift); snd.rustle();
-  fine = []; drawPaper(); requestAnimationFrame(() => { lift.style.transform = `translate(60px, ${-(L.paperY - 70)}px) scale(.9)`; lift.style.opacity = '0.2'; });
+  const lift = lineCanvas(run, Math.round(L.nowX), L.paperH); lift.className = 'flying'; lift.style.left = '0px'; lift.style.top = `${L.paperY}px`; OV.append(lift); snd.rustle();
+  fine = []; drawPaper(); requestAnimationFrame(() => { lift.style.transform = `translate(${Math.round(L.W - L.nowX * 0.9 - 16)}px, ${-(L.paperY - 20)}px) scale(.9)`; lift.style.opacity = '0.2'; });
   setTimeout(() => { lift.remove(); hungLayout(); chime(); resultStep(run); }, 1300); }
 const slim = (r) => ({ evening: r.ev, ribbon: r.ribbon, line: r.line, level: r.level, lamps: r.lamps, wasted: r.wasted, kept: r.kept });
 let dip20 = false;
@@ -280,19 +317,25 @@ function resultStep(run) { step = 'result'; busy(false);
   const paper = document.createElement('div'); paper.className = 'respaper';
   paper.innerHTML = rows.map((r, i) => `<div class="res" style="--i:${i}"><span>${esc(r.text)}</span><i class="mark ${r.mark}" aria-label="${r.mark === 'g' ? 'good' : 'some'}">${MARKS[r.mark]}</i></div>`).join('');
   let words; if (runs.length === 1) words = [W.after1]; else { const first = runs[0]; words = [run.level > first.level ? W.better : W.same]; if (run.ev === 'first' && run.ribbon && run.dip20) words.push(W.gust); }
-  setBase(words); resBand(true); ui({ say: baseSay, tray: [paper] });
-  setTimeout(() => { if (step !== 'result') return; step = 'choose'; paper.classList.add('done'); const col = document.createElement('div'); col.className = 'col';
-    if (runs.length === 1) col.append(btn(W.playFc, 'sun', () => go(() => startRun('first', true))));
-    else col.append(btn(W.again, 'sun', () => go(() => startRun(ev, true), true)), btn(W.other, 'sun', () => go(() => startRun(ev === 'first' ? 'parade' : 'first', true), true)), btn(W.keep, 'sun', keepSteadiest));
-    ui({ say: baseSay, tray: [paper, col] }); }, 1700); }
+  // the buttons are laid out with the result but stay hidden until the two sentences have arrived, so that Florence's words are not drawn twice
+  const col = document.createElement('div'); col.className = 'col'; col.style.visibility = 'hidden';
+  // the path (director, 7 Dec 2026): no forecast, then with the forecast, then the parade evening; only then can the child keep an evening.
+  // One yellow button is the next step; "Play this evening again" is always there as a white second button.
+  const again = btn(W.again, '', () => go(() => startRun(ev, run.ribbon), true));
+  const hadFc = runs.some((r) => r.ribbon), hadParade = runs.some((r) => r.ev === 'parade');
+  if (!hadFc) col.append(btn(W.playFc, 'sun', () => go(() => startRun('first', true))), again);
+  else if (!hadParade) col.append(btn(W.parade, 'sun', () => go(() => startRun('parade', true))), again);
+  else col.append(btn(W.keep, 'sun', keepSteadiest), again, btn(W.other, '', () => go(() => startRun(ev === 'first' ? 'parade' : 'first', true), true)));
+  setBase(words); resBand(true); ui({ say: baseSay, tray: [paper, col] });
+  setTimeout(() => { if (step !== 'result') return; step = 'choose'; paper.classList.add('done'); col.style.visibility = 'visible'; col.querySelectorAll('.btn').forEach((b) => { b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; }); snd.tick(); }, 1700); }
 function go(fn, decision = false) { if (step !== 'choose') return; step = 'between'; acted(); if (decision) decide('play another evening'); else C.moveOn++; beep(520, 0.08); fn(); }
 const resBand = (on) => document.querySelector('.band').classList.toggle('res', on);
 function keepSteadiest() { if (step !== 'choose') return; step = 'end'; C.moveOn++; acted(); jingle(); resBand(false);
   let best = 0; runs.forEach((r, i) => { const b = runs[best]; if (r.level > b.level || (r.level === b.level && r.lamps >= b.lamps)) best = i; }); runs.forEach((r, i) => { r.kept = i === best; });
   writeRec((r) => { r.balance = { runs: runs.map(slim), kept: best }; const d = Array.isArray(r.done) ? r.done : []; if (!d.includes(LEVEL)) d.push(LEVEL); r.done = d; });
   try { if (FRAMED) window.parent.postMessage({ powerCity: 'end', part: PART, level: LEVEL }, '*'); } catch (e) { /* played by itself */ }
-  hungLayout(); setBase([W.kept]); ui({ say: baseSay, tray: [] }); city.light('square', 1); city.light('wheel', 1); city.light('shops', 1); city.wheel.spin(0.2);
-  for (const p of FAM) p.cheer(3);
+  hungLayout(); OV.classList.add('fin'); setBase([W.kept]); ui({ say: baseSay, tray: [] }); city.light('square', 1); city.light('wheel', 1); city.light('shops', 1); city.wheel.spin(0.2);
+  for (const p of FAM) { p.face(0); p.cheer(3); }
   setTimeout(() => { ui({ say: baseSay, tray: [btn(NEXT || W.mapB, 'sun', () => { C.moveOn++; acted(); try { if (FRAMED) window.parent.postMessage({ powerCity: 'next', part: PART, level: LEVEL }, '*'); else location.reload(); } catch (e) { location.reload(); } })] }); }, 700); }
 
 // ---- the balance and the city follow the numbers, every picture -----------------------------------------------------------------------------------
@@ -304,7 +347,7 @@ let spN = 0; const emitSpark = () => { const sp = SPARKS[spN++ % SPARKS.length];
 let activeShown = null;
 function setActive(on) { if (on === activeShown) return; activeShown = on; for (const b of [...Object.values(RINGS), ...Object.values(PLATES)]) { b.classList.toggle('off', !on); b.setAttribute('aria-disabled', on ? 'false' : 'true'); } }
 function tick(t, dt) {
-  if (!L) return; const sdt = dt * SPEED; setActive(step === 'hold' || step === 'run');
+  if (!L) return; const sdt = dt * SPEED; setActive(canChange());
   if (step === 'run' && clockOn) { S.step(R, sdt); const i = Math.min(S.HOURS - 1, Math.floor(R.t / S.HOUR_S)); if (i !== lastHour) { lastHour = i; hourChanged(i); }
     if (R.clunk) { const why = R.clunk; R.clunk = null; showTap(); clunk(why); }
     if (i === 3 && R.diff <= -2) dip20 = true; if (i === 0) dip20 = false;
@@ -324,10 +367,16 @@ function tick(t, dt) {
   HANDLE.rotation.z += (handleWant - HANDLE.rotation.z) * Math.min(1, dt * 10);
   // level, too much used, or too much made
   const lv = S.isLevel(sd.diff), st = lv ? 'level' : sd.diff < 0 ? 'under' : 'over';
-  if (st !== state) { if (st === 'level' && (step === 'run' || step === 'hold')) beep(1046, 0.45, 'sine', 0.04); if (st === 'under') { snd.lightsOut(); for (const p of FAM) p.look([EYE[0], EYE[1] + 8, EYE[2]]); } if (state === 'under') for (const p of FAM) p.look([EYE[0], EYE[1], EYE[2]]); state = st; }
+  // the family react to the balance: pleased when it comes level, looking up at their flickering windows when it is not
+  if (st !== state) { const live = step === 'run' || step === 'hold' || step === 'starting';
+    if (st === 'level' && live) { beep(1046, 0.45, 'sine', 0.04); for (const p of FAM) { p.face(0); p.cheer(1.4); } }
+    if (st !== 'level' && live) for (const [i, p] of FAM.entries()) p.face((p.root.userData.side || 1) * 0.35); // they half turn towards their flickering window, faces still to be seen
+    if (st === 'under') snd.lightsOut(); state = st; }
   SCALE.userData.band.material.color.set(COL).multiplyScalar(lv ? 1.7 + 0.3 * Math.sin(t * 4) : 0.6);
-  const dim = st === 'under' && step !== 'end' ? 0.4 + 0.25 * Math.max(0, Math.sin(t * 13) * Math.sin(t * 5.3)) : 1; homesK += (dim - homesK) * Math.min(1, dt * 8);
+  const flick = Math.max(0, Math.sin(t * 13) * Math.sin(t * 5.3)), canFlick = step !== 'end' && step !== 'result' && step !== 'choose';
+  const dim = !canFlick ? 1 : st === 'under' ? 0.4 + 0.25 * flick : st === 'over' ? 0.75 + 0.25 * Math.max(0, Math.sin(t * 17) * Math.sin(t * 7.1)) + 0.15 * flick : 1; homesK += (dim - homesK) * Math.min(1, dt * 8);
   for (const d of ['homes', 'school', 'bakery']) city.light(d, homesK * (0.4 + 0.6 * U.uLampK.value + 0.4), true);
+  winM.color.setRGB(1, 0.82, 0.48).multiplyScalar(0.25 + 1.05 * homesK * homesK); // the family's own window dims and flickers with the homes
   city.light('square', lv || step === 'end' ? 1 : 0.55);
   if (st === 'over' && (step === 'run' || step === 'hold')) { sparkAcc += dt * 26 * Math.min(3, sd.diff - 1); while (sparkAcc > 1) { sparkAcc--; emitSpark(); } if (t - lastPen > 0.3) { lastPen = t; snd.sparkle(); } }
   for (const sp of SPARKS) { const u = sp.userData; if (u.life <= 0) { if (sp.material.opacity) sp.material.opacity = 0; continue; } u.life -= dt * 0.7; u.v.y -= dt * 220; sp.position.addScaledVector(u.v, dt); sp.material.opacity = Math.max(0, u.life); sp.scale.setScalar(8 + 10 * u.life); }
@@ -337,7 +386,17 @@ function tick(t, dt) {
     snd.tinkle(Math.min(1, (shown.made + shown.used) / 20)); snd.jarTone(R.jars / 10); }
   // the jars: the gauge beside the tap and the great jars of the Jar Hall
   const jr = R.jars; gFill.style.width = `${jr * 10}%`; const jt = String(Math.round(jr)); if (gNum.textContent !== W.jarsN(jt)) gNum.textContent = W.jarsN(jt); if (Math.abs(city.jarCount - jr) > 0.05) city.setJars(jr);
-  for (const [i, nm] of PNAME.entries()) { const P = PANS[i]; tmpV.set(0, -18, 0); P.localToWorld(tmpV); tmpV.project(cam); nm.style.left = `${(tmpV.x + 1) / 2 * L.W}px`; nm.style.top = `${(1 - tmpV.y) / 2 * L.H}px`; }
+  for (const [i, nm] of PNAME.entries()) { const P = PANS[i]; tmpV.set(0, -18, 0); P.localToWorld(tmpV); tmpV.project(cam); const px = (tmpV.x + 1) / 2 * L.W; let py = (1 - tmpV.y) / 2 * L.H;
+    // never let a pan's name touch a ring, a ring's name or a Waiting tag: if it would, it drops below them
+    // first choice under the dish; if that touches something, just above the pan's balls; only if both touch, it drops below the obstacle
+    const hw = nm.offsetWidth / 2 + 4, hh = nm.offsetHeight + 4, hits = ([x, y]) => KEEPOUT.some((o) => x + hw > o.l && x - hw < o.r && y + hh > o.t && y - 4 < o.b);
+    let at = [px, py];
+    if (hits(at)) { tmpV.set(0, 84, 0); P.localToWorld(tmpV); tmpV.project(cam); const up = (1 - tmpV.y) / 2 * L.H - hh, side = DISH * L.bs + hw + 4;
+      // under the dish, above the pan, beside the dish (right, then left), then higher above; never pushed down into the tap's plates
+      const tries = [[px, up], [px + side, py - 34], [px - side, py - 34]];
+      for (const y of [py - 34, py, up, py + 30, up + 30, py - 70, py + 60]) for (const x of [px + side, px - side, px + 2 * side, px]) tries.push([x, y]);
+      at = tries.find((q) => q[1] > 4 && q[0] - hw > 4 && q[0] + hw < L.W - 4 && !hits(q)) ?? [px, up]; }
+    nm.style.left = `${at[0]}px`; nm.style.top = `${at[1]}px`; }
   if (ribbon) placeCards(); drawPaper();
   city.tick(t, dt);
   // the leaves beside the glasshouse ring fill as the plants are given their hours
@@ -369,7 +428,7 @@ s.tick = (t, dt) => { const key = `${view.clientWidth}x${view.clientHeight}x${ca
 const pc = window.pc = { ready: false, log: [], counts: C, get step() { return step; },
   state: () => { const sd = S.sides(ev, clockOn ? R.t : 0, R.things, R.tap); return { t: +R.t.toFixed(2), clock: clockOn, hour: S.FIRST_HOUR + Math.min(5, Math.floor(R.t / S.HOUR_S)), made: sd.made, used: sd.used, diff: sd.diff, jars: +R.jars.toFixed(2), tap: R.tap, things: { ...R.things }, ev, ribbon, levelHours: S.levelHours(R), lampHours: S.lampHours(R) }; },
   runs: () => runs.map(slim), record: () => { try { return localStorage.getItem(REC) || ''; } catch (e) { return ''; } }, say: () => baseSay.join(' '),
-  where: (name, k = 0) => { const r = canvas.getBoundingClientRect(); const T = { amara: [AM.root, 1.7], forecaster: [F.root, 2.5], family: [FAM[k] && FAM[k].root, 1.2], panL: [PANS[0], 30], panR: [PANS[1], 30], nell: [city.people.nell && city.people.nell.root, 1.2] }; const o = T[name];
+  where: (name, k = 0) => { const r = canvas.getBoundingClientRect(); const T = { amara: [AM.root, 1.7], forecaster: [F.root, 2.5], family: [FAM[k] && FAM[k].root, 1.55], panL: [PANS[0], 30], panR: [PANS[1], 30], nell: [city.people.nell && city.people.nell.root, 1.2] }; const o = T[name];
     if (!o || !o[0]) return null; o[0].getWorldPosition(tmpV); const up = new THREE.Vector3(0, o[1], 0); if (name.startsWith('pan')) { o[0].localToWorld(up); tmpV.copy(up); } else { const q = new THREE.Vector3(); o[0].getWorldScale(q); tmpV.y += o[1] * q.y; } tmpV.project(cam); return [r.left + (tmpV.x + 1) / 2 * r.width, r.top + (1 - tmpV.y) / 2 * r.height]; },
   world: (p) => { const r = canvas.getBoundingClientRect(); tmpV.set(...p).project(cam); return [r.left + (tmpV.x + 1) / 2 * r.width, r.top + (1 - tmpV.y) / 2 * r.height]; } };
 

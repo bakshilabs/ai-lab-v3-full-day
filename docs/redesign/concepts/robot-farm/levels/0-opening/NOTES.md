@@ -79,3 +79,5 @@ Both scripts were run again after the repairs. `play.mjs`: no page errors, every
 4. **Am I impressed by the experience?** Yes. Each moment has one clear thing to do, the flight is short and never leaves Florence's box empty, Pip's answers come from the brain and are funny where the brief wants them to be, and careless clicks never break it.
 
 Two rounds were done. The remaining weak points need either the shared farm (Biscuit's sound, Pip's badge size, Nell's look) or a decision by the director (the turn to the flagpole, the "not a tomato" path), so I stopped here.
+
+Repair, 7 Dec 2026: on the world map every town sign is now kept wholly inside the picture, and checked at 1280 by 720, 1280 by 680, 1280 by 640, 1024 by 768 and 1024 by 728, with no word under 14 px. A sign that would run off the edge is moved in; a sign that would then lie on a more important one steps just below or above it, and only if neither fits does it give way. The four towns that matter here (Robot Farm, Eco Town, City Streets and Sky Routes) always show. In the five pictures one minor sign gives way at each size: Impossible Inventions at four sizes and Festival Frenzy at 1280 by 640.

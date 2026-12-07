@@ -53,11 +53,11 @@ export const MUSIC = {
 export const LEVELS = [
   { id: '0-opening', name: 'A robot that has never seen a tomato', field: 'emblem' },
   { id: '1-training-table', name: 'Training Table', field: 'table', at: [-3.4, -12.2], pic: 'table', needs: [0], where: 'at the barn doors' },
-  { id: '2-weed-hunt', name: 'Weed Hunt', field: 'weeds', at: [-27.5, 24.5], pic: 'weeds', needs: [1], where: 'in Long Field' },
-  { id: '3-crop-doctor', name: 'Crop Doctor', field: 'doctor', at: [15.8, 3.2], pic: 'doctor', needs: [1], where: 'at the greenhouse' },
+  { id: '2-weed-hunt', name: 'Weed Hunt', field: 'weeds', at: [-34, 11], pic: 'weeds', needs: [1], where: 'in Long Field' },
+  { id: '3-crop-doctor', name: 'Crop Doctor', field: 'doctor', at: [27, 9], pic: 'doctor', needs: [1], where: 'at the greenhouse' },
   { id: '4-water-predictor', name: 'Water Predictor', field: 'water', at: [11.5, 12.5], pic: 'water', needs: [1], where: 'at the water tower' },
-  { id: '5-new-season-harvest', name: 'New Season Harvest', field: 'harvest', at: [39, -2], pic: 'harvest', needs: [2, 3, 4], where: 'in the orchard' },
-  { id: '6-harvest-supper', name: 'Harvest Supper', field: 'supper', at: [6.5, -10.5], pic: 'supper', needs: [5], where: 'in the farmyard' },
+  { id: '5-new-season-harvest', name: 'New Season Harvest', field: 'harvest', at: [46, -8], pic: 'harvest', needs: [2, 3, 4], where: 'in the orchard' },
+  { id: '6-harvest-supper', name: 'Harvest Supper', field: 'supper', at: [13, -3], pic: 'supper', needs: [5], where: 'in the farmyard' },
 ];
 const N = LEVELS.length, page = (i) => `../levels/${LEVELS[i].id}/index.html`;
 
@@ -141,7 +141,7 @@ $('view').insertAdjacentHTML('beforeend', `<div class="corner" id="corner"></div
 const app = document.querySelector('.app');
 
 // ---- the camera of the map: a high corner in the south-west, looking north-east across the yard (DIRECTION.md section 7) -----------------------
-const EYE = [-16, 40, 50], AT = [10, -6, -6], FOV = 50, FIG = 2.2;   // FIG: people, robots and animals stand larger on the map, as in Sky Routes (QUESTIONS.md)
+const EYE = [-10, 37, 50], AT = [-1, -5, -3], FOV = 50, FIG = 3.0;   // FIG: people, robots and animals stand larger on the map, as in Sky Routes (QUESTIONS.md)
 let map = null, busy = false, guardUntil = 0, lookNow = 6.5, swayOn = true;
 const maps = {};   // one map scene for each season, built when first needed
 
@@ -162,6 +162,10 @@ function signPic(kind) {
   return c.toDataURL('image/png'); }
 const PICS = {}; const picOf = (k) => (PICS[k] = PICS[k] || signPic(k));
 
+// a little hop of a figure on the map, from wherever it stands now
+function hopOn(o) { if (o.userData.hopping) return; o.userData.hopping = true; const y0 = o.position.y;
+  tw(0.42, (k) => { o.position.y = y0 + Math.sin(Math.PI * k) * 0.9; o.rotation.z = Math.sin(Math.PI * 2 * k) * 0.08; }).then(() => { o.position.y = y0; o.rotation.z = 0; o.userData.hopping = false; }); }
+
 // ---- building one map scene for a season -----------------------------------------------------------------------------------------------------
 function makeMap(season, time, emblem) {
   const s = farmScene(time, { half: 70, centre: [4, 0, -4], minAspect: 1.6 }); farmCamera(s, { eye: [...EYE], at: [...AT], fov: FOV, near: 0.5, far: 3000 });
@@ -180,7 +184,11 @@ function makeMap(season, time, emblem) {
   big(cat(s.g, { at: at(-3.4, -19.2, 0.62) })).rotation.y = 0.8;
   // the four robots, each standing where the record puts it (placed again by putRobots each time the map shows)
   for (const name of ['pip', 'digby', 'fern', 'drip']) M.robots[name] = big(robot(s.g, name, { at: [0, 0, 0], lamp: 'sure', mood: 'happy', emblem: emblem || null }));
-  M.truck = truck(s.g, { at: at(40.5, -44.2), turn: Math.PI / 2, crates: 0 }); M.truck.scale.setScalar(1.6); M.things.push(M.truck);
+  // the map's own moonlight: a blue light from the south-west and a blue sky light that are off by day and come up at night, so that the
+  // night map is blue and every place on the farm can still be recognised
+  M.moon = new THREE.DirectionalLight('#b4c6ff', 0); M.moon.position.set(-50, 70, 50); M.moon.target.position.set(6, 0, -6); s.scene.add(M.moon, M.moon.target);
+  M.nightSky = new THREE.HemisphereLight('#8aa2e6', '#3b4a78', 0); s.scene.add(M.nightSky);
+  M.truck = truck(s.g, { at: at(40.5, -44.2), turn: Math.PI / 2, crates: 0 }); M.truck.scale.setScalar(2.3); M.things.push(M.truck);
   // the signs: a wooden post in the farm and a board above it that is an HTML plate, so that it can be clicked and its words are always sharp
   const POST = mat('#6b4a2e', { tex: 'planks', rough: 0.9 });
   for (let i = 1; i < N; i++) { const L = LEVELS[i], post = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1, 0.45), POST); post.castShadow = true; s.g.add(post);
@@ -190,6 +198,14 @@ function makeMap(season, time, emblem) {
     sg.place(5); M.signs.push(sg); }
   // the picture books on the barn's notice board (DIRECTION.md section 7): one yellow plate at the board, to open them page by page
   M.books = plate(s, '', [F.places.board.x + 0.6, F.places.board.y + 1.6, F.places.board.z], 'books'); M.books.el.addEventListener('click', openBooks); M.books.el.addEventListener('pointerenter', () => sound('tick', { gain: 0.35 }));
+  // on the map the figures are small, so besides the farm's own answers (they look at the pointer, wave, wag, cluck) each one gives a little
+  // hop and its own sound when the pointer first comes over it. They are toys: the pointer stays an arrow and nothing turns yellow
+  const figs = [...Object.values(M.people), ...Object.values(M.robots), ...M.things.filter((o) => ['hen', 'goat', 'cat', 'dog'].includes(o.userData.kind))];
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let over = null, overAt = 0;
+  const SOUND = { pip: 'pip', digby: 'digby', fern: 'fern', drip: 'drip', hen: 'cluck', goat: 'bleat', cat: 'purr', dog: 'bark' };
+  canvas.addEventListener('pointermove', (e) => { if (map !== M || busy || playing >= 0) return; const r = canvas.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, cam);
+    const hit = ray.intersectObjects(figs.filter((f) => f.visible), true)[0]; let o = hit && hit.object; while (o && !figs.includes(o)) o = o.parent;
+    if (o && (o !== over || performance.now() - overAt > 1500)) { over = o; overAt = performance.now(); hopOn(o); const k = o.userData.robot || o.userData.kind; sound(SOUND[k] || 'hm', { gain: 0.35 }); window.game.hops++; } else if (!o) over = null; });
   M.marks = buildMarks(M); M.toys = alive(s, { farm: F, things: [...M.things, ...M.marks.things], holding: () => map !== M || busy || playing >= 0 });
   s.tick = (t, dt) => { F.tick(t, dt); for (const o of M.things) o.tick && o.tick(t, dt); M.marks.tick(t, dt); M.toys.tick(t); if (s.sky) s.sky.tick(t, cam.position);
     if (swayOn && map === M && !busy) { const a = (3 * Math.PI / 180) * Math.sin(t * 2 * Math.PI / 80), ox = EYE[0] - AT[0], oz = EYE[2] - AT[2]; s.eye = [AT[0] + ox * Math.cos(a) + oz * Math.sin(a), EYE[1], AT[2] - ox * Math.sin(a) + oz * Math.cos(a)]; fit(); } };
@@ -202,6 +218,7 @@ function buildMarks(M) {
   const { s, F } = M, Y = F.ground, root = group(s.g), groups = {}, things = [], movers = [];
   const at = (x, z, dy = 0) => [x, Y(x, z) + dy, z];
   const G = (i) => { const g = group(root); groups[i] = g; return g; };
+  const WEEDHEAD = new THREE.MeshStandardMaterial({ color: '#a24ad8', roughness: 0.6, emissive: '#3a1050', emissiveIntensity: 0.4 });
   const RED = '#d42f27', W2 = mat('#e9e2d2', { rough: 0.8 }), STICK = mat('#8a6a44', { rough: 0.9 });
   // 1. Training Table: the stack of crates by the barn door (three, two or one) and the book on the notice board
   const g1 = G(1); g1.userData.place = [-4.6, -17.6]; const crates = []; for (let k = 0; k < 3; k++) { const c = crate(g1, { at: [-4.4, 0.42 * k, -17.6 + (k % 2) * 0.1], fill: RED, turn: 0.15 * k }); c.scale.setScalar(2.3); c.position.y = 0.97 * k; crates.push(c); things.push(c); }
@@ -209,7 +226,12 @@ function buildMarks(M) {
   // 2. Weed Hunt: the patch of four rows of nine in Long Field, the child's tags in the two nearest rows, Mina's pumpkin and Digby patrolling
   const g2 = G(2); g2.userData.place = [-31, 20]; const P = WEED_PATCH, ROWZ = { 1: P.rows[3], 2: P.rows[2], 3: P.rows[1], 4: P.rows[0] }, COLX = (c) => P.x0 + (c + 0.5) * P.dx;
   const kindAt = (r, c) => { const zi = Math.floor(c / 3), j = c % 3; return r <= 2 ? DATA.weeds.tagRows[zi][r === 1 ? j : 3 + j] : DATA.weeds.testRows[zi][r === 3 ? j : 3 + j]; };
-  const cells = []; for (let r = 1; r <= 4; r++) for (let c = 0; c < 9; c++) { const kind = kindAt(r, c), crop = DATA.weeds.kinds[kind].crop, o = plant(g2, kind, { at: at(COLX(c), ROWZ[r]), mud: P.zones[c] === 'mud', scale: 2.4, seed: r * 9 + c }); things.push(o); cells.push({ r, c, kind, crop, o }); }
+  const cells = []; for (let r = 1; r <= 4; r++) for (let c = 0; c < 9; c++) { const kind = kindAt(r, c), crop = DATA.weeds.kinds[kind].crop, o = plant(g2, kind, { at: at(COLX(c), ROWZ[r]), mud: P.zones[c] === 'mud', scale: 2.4, seed: r * 9 + c }); things.push(o); cells.push({ r, c, kind, crop, o });
+    // a weed carries a purple flower head, so that weeds still in the rows can be counted from the map (the level's own plants are not changed)
+    if (!crop) { const fl = new THREE.Mesh(new THREE.IcosahedronGeometry(0.3, 1), WEEDHEAD); fl.position.y = 0.95; fl.castShadow = true; o.add(fl); } }
+  // the heap of weeds Digby pulled, at the east end of the patch: it grows with the number of weeds he took out
+  const heap = group(g2, ...at(-21.2, 21.6)); { const hm = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat('#6f8a3a', { tex: 'leaves', rough: 1 })); hm.castShadow = true; heap.add(hm);
+    for (let k = 0; k < 7; k++) { const f = new THREE.Mesh(new THREE.IcosahedronGeometry(0.22, 0), WEEDHEAD); const a = k * 0.9; f.position.set(Math.cos(a) * 0.6, 0.55 + (k % 3) * 0.12, Math.sin(a) * 0.5); heap.add(f); } }
   const pk = pumpkin(g2, { at: at(-23.9, ROWZ[3], 0.1), size: 0.34 }); things.push(pk); const ring = group(g2, ...at(-23.9, ROWZ[3])); for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; box(ring, Math.cos(a) * 0.6, 0, Math.sin(a) * 0.6, 0.05, 0.4, 0.05, STICK); }
   const tagsG = group(g2);
   // 3. Crop Doctor: six potted plants A to F on a bench by the greenhouse door, browned or green, with ribbons on the ones the child chose to watch
@@ -217,7 +239,7 @@ function buildMarks(M) {
   const pots = 'ABCDEF'.split('').map((L, k) => { const pg = group(bench, 0, 0.7, -2.1 + k * 0.84); cyl(pg, 0, 0, 0, 0.26, 0.36, mat('#b5653a', { rough: 0.8 }), { r2: 0.2 }); const pl = plant(pg, 'kale', { at: [0, 0.32, 0], scale: 2.0, seed: 40 + k }); things.push(pl);
     const rib = group(pg, 0.1, 0.9, 0); const cloth = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.5), new THREE.MeshStandardMaterial({ color: '#3f6fd8', side: THREE.DoubleSide, roughness: 0.6 })); cloth.position.y = -0.25; rib.add(cloth); cyl(pg, 0.1, 0.32, 0, 0.02, 0.7, STICK);
     return { L, pg, pl, rib }; });
-  bench.scale.setScalar(1.5);
+  bench.scale.setScalar(2.1);
   const BROWN = new THREE.MeshStandardMaterial({ color: '#a06a2c', roughness: 1 });
   // a sick plant turns brown and droops over the side of its pot
   const brown = (o, on) => { o.traverse((m) => { if (m.isMesh) { if (!m.userData.green) m.userData.green = m.material; m.material = on ? BROWN : m.userData.green; } }); o.rotation.z = on ? 0.75 : 0; o.scale.y = on ? 0.6 : 1; };
@@ -233,7 +255,9 @@ function buildMarks(M) {
   const g5 = G(5); g5.userData.place = [42, -42];
   // 6. Harvest Supper: the long table in the farmyard under the lanterns
   const g6 = G(6); g6.userData.place = [6, -12]; { const T = group(g6, ...at(5.6, -12.8)); box(T, 0, 0.72, 0, 6.4, 0.08, 1.3, mat('#8a6440', { tex: 'planks', rough: 0.8 })); for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(T, sx * 3.0, 0, sz * 0.5, 0.12, 0.72, 0.12, mat('#6a4a30', { rough: 0.9 }));
-    box(T, 0, 0.8, 0, 6.6, 0.01, 0.9, mat('#efe6d6', { rough: 0.95 })); for (let k = 0; k < 4; k++) cyl(T, -2.2 + k * 1.5, 0.8, 0.1, 0.2, 0.08, mat('#c88a4a', { rough: 0.7 })); pumpkin(T, { at: [0.6, 0.82, -0.1], size: 0.22 }); T.scale.setScalar(1.6); }
+    box(T, 0, 0.8, 0, 6.6, 0.01, 0.9, mat('#efe6d6', { rough: 0.95 })); for (let k = 0; k < 4; k++) cyl(T, -2.2 + k * 1.5, 0.8, 0.1, 0.2, 0.08, mat('#c88a4a', { rough: 0.7 })); pumpkin(T, { at: [0.6, 0.82, -0.1], size: 0.22 }); T.scale.setScalar(2.2);
+    // the supper's lanterns: warm lights over the table that stay lit on the night map
+    for (let k = 0; k < 4; k++) { const l = new THREE.PointLight('#ffb468', 6, 14, 1.6); l.position.set(-2.4 + k * 1.6, 2.6, 0); T.add(l); const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffd9a0' })); bulb.position.copy(l.position); T.add(bulb); } }
   // the robots' places: their charging bays in the shed, and where each works once it is trained
   const BAY = { pip: [-4.5, -27.2], digby: [-1.5, -27.2], fern: [1.5, -27.2], drip: [4.5, -27.2] };
   const WORK = { pip: [-4.4, -14.6, -1.2], digby: [-30.5, 22.2, Math.PI / 2], fern: [24, 0.5, -1.4], drip: [14.2, 11.6, 0.4], pipYard: [2.2, -16.4, -0.6], pipOrchard: [37.5, -9, -0.9] };
@@ -252,7 +276,8 @@ function buildMarks(M) {
       // a crop pulled by mistake lies wilted on its side beside its gap, so that the gap can be seen from the map
       for (const cl of cells) { let show = true, pulled = false; if (done) { if (!cl.crop) { show = cl.r >= 3 && weedsLeft > 0; if (show) weedsLeft--; } else if (cl.r >= 3 && gaps > 0) { pulled = true; gaps--; } } cl.o.visible = show;
         brown(cl.o, pulled); cl.o.rotation.x = pulled ? Math.PI / 2.2 : 0; cl.o.rotation.z = 0; cl.o.scale.y = 1; cl.o.position.z = ROWZ[cl.r] + (pulled ? 0.45 : 0); }
-      pk.visible = !done || w.pumpkin === 'kept' || true; ring.visible = done && w.pumpkin === 'kept';
+      { const total = cells.filter((cl) => !cl.crop && cl.r >= 3).length, out = done ? Math.max(0, total - w.last.weedsLeft) : 0; heap.visible = out > 0; const k = 0.7 + 1.1 * out / Math.max(1, total); heap.scale.set(1.6 * k, 1.1 * k, 1.3 * k); }
+      pk.visible = true; ring.visible = done && w.pumpkin === 'kept';
       if (done) for (const t of w.tags) { if (!Number.isInteger(t.row) || !Number.isInteger(t.col)) continue; const x = t.col >= 9 ? -23.4 : COLX(t.col) + 0.45, z = ROWZ[t.row] || ROWZ[1]; const st = group(tagsG, ...at(x, z));
         box(st, 0, 0, 0, 0.06, 0.9, 0.06, STICK); box(st, 0, 0.72, 0.06, 0.34, 0.22, 0.03, t.label === 'Keep' ? mat('#2f9e5b', { rough: 0.7 }) : mat('#e9e2d2', { rough: 0.7 })); } }
     // 3
@@ -293,9 +318,11 @@ function unclutter() { if (!map || playing >= 0) return; resize(); const r = can
   const P = (p) => project(p[0], p[1], p[2], r), GAP = 14;
   const rects = [...document.querySelectorAll('.top .step, .top .trial, #corner .btn')].filter((el) => el.offsetParent && el.getBoundingClientRect().width).map((el) => { const q = el.getBoundingClientRect(); return [q.left - 8, q.top - 8, q.right + 8, q.bottom + 8]; });
   if (!M.books.hide) { const c = P([M.books.pos.x, M.books.pos.y, M.books.pos.z]), w = M.books.el.offsetWidth || 160, h = M.books.el.offsetHeight || 40; rects.push([c[0] - w / 2 - 6, c[1] - h - 6, c[0] + w / 2 + 6, c[1] + 6]); }
+  // the farm's people, robots and dog must stay in sight, so that the child can find them and they can answer the pointer
+  for (const o of [...Object.values(M.people), ...Object.values(M.robots)]) { if (!o.visible) continue; const v = o.getWorldPosition(new THREE.Vector3()), c = P([v.x, v.y + 1.5, v.z]); rects.push([c[0] - 26, c[1] - 40, c[0] + 26, c[1] + 26]); }
   const meet = (a, b, g = 0) => Math.max(0, Math.min(a[2], b[2]) + g - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) + g - Math.max(a[1], b[1]));
   const boxAt = (sg, h, dx, dz) => { const L = LEVELS[sg.i], x = L.at[0] + dx, z = L.at[1] + dz, c = P([x, M.F.ground(x, z) + h, z]), w = sg.p.el.offsetWidth || 220, hh = sg.p.el.offsetHeight || 70; return [c[0] - w / 2, c[1] - hh, c[0] + w / 2, c[1]]; };
-  const opts = M.signs.map((sg) => { const list = []; for (const h of [2.5, 4, 5.5, 7, 9, 11, 14, 17]) for (const dx of [0, -4, 4, -8, 8, -12, 12]) for (const dz of [0, -4, 4, -8, 8]) { const b = boxAt(sg, h, dx, dz); list.push({ h, dx, dz, b, d: Math.abs(h - 4) * 4 + (Math.abs(dx) + Math.abs(dz)) * 5 }); } return list; });
+  const opts = M.signs.map((sg) => { const list = []; for (const h of [2, 3, 4.5, 6, 8, 10, 13]) for (const dx of [0, -3, 3, -6, 6, -10, 10]) for (const dz of [0, -3, 3, -6, 6]) { const b = boxAt(sg, h, dx, dz); list.push({ h, dx, dz, b, d: Math.abs(h - 2.5) * 6 + (Math.abs(dx) + Math.abs(dz)) * 5 }); } return list; });
   const out = (b) => (b[0] < r.left + 6 || b[2] > r.right - 6 || b[1] < r.top + 6 || b[3] > r.bottom - 6 ? 1e6 : 0);
   const pick = opts.map((list) => list[0]);
   const cost = (k, o) => out(o.b) + rects.reduce((n, q) => n + meet(o.b, q) * 50, 0) + pick.reduce((n, p, m) => n + (m !== k ? meet(o.b, p.b, GAP) * 50 : 0), 0) + o.d;
@@ -307,7 +334,8 @@ new ResizeObserver(() => { if (map && playing < 0) requestAnimationFrame(unclutt
 
 // ---- showing the map, and the arrival of what a level added ----------------------------------------------------------------------------------
 function useMap(season, time, rec) { const key = season; if (!maps[key]) maps[key] = makeMap(season, time, field(rec, 'emblem')); map = maps[key]; return map; }
-function setTime(t) { lookNow = t; const look = farmLook(t); lightScene(map.s, look, { centre: [4, 0, -4], half: 70 }); map.F.setNight(look.night); map.F.setMist(look.mist * (t < 9 ? 0.3 : 0.08)); if (map.s.scene && map.s.scene.fog) map.s.scene.fog.density *= 0.35; else if (map.s.fog) map.s.fog.density *= 0.35; const h = Math.floor(t); map.F.setClock(h, Math.round((t - h) * 60)); }
+function setTime(t) { lookNow = t; const look = farmLook(t); lightScene(map.s, look, { centre: [4, 0, -4], half: 70 }); map.F.setNight(look.night); map.F.setMist(look.mist * (t < 9 ? 0.3 : 0)); const n = look.night || 0; if (map.s.scene.fog) map.s.scene.fog.density *= 0.35 * (1 - 0.75 * n);
+  map.moon.intensity = 2.6 * n; map.nightSky.intensity = 2.2 * n; const h = Math.floor(t); map.F.setClock(h, Math.round((t - h) * 60)); }
 function showMap(before = null, playedBefore = null) {
   const rec = readRecord(), oldRec = before || rec, oldList = playedBefore || played;
   app.classList.remove('asleep'); $('play').hidden = true; $('hold').replaceChildren(); swayOn = true;
@@ -325,7 +353,7 @@ async function arrive(i, rec, oldRec, oldList, t0, t1, s0, s1) {
   busy = true; window.game.arriving = true; showSigns(false); const me = ++arrivals, T0 = performance.now(); ui({ step: W.title, say: florence(played, rec), tray: [], over: '' });
   const L = LEVELS[i] || LEVELS[1], g0 = map.marks.groups[i], place = (g0 && g0.userData.place) || L.at || [0, 0];
   // at night a close view would be too dark to see, so the camera only leans a little way towards the place (QUESTIONS.md)
-  const near = closeLook(i, place), dark = timeOf(played) >= 19 && s0 === s1, lean = (a, b) => a.map((v, n) => v + (b[n] - v) * 0.3);
+  const near = closeLook(i, place), dark = false, lean = (a, b) => a.map((v, n) => v + (b[n] - v) * 0.3);
   const close = dark ? { eye: lean(EYE, near.eye), at: lean(AT, near.at), fov: FOV } : near;
   await wait(0.5); if (me !== arrivals) return;
   await glide(close, 1.0); if (me !== arrivals) return; chime();
@@ -355,7 +383,8 @@ function newGame() { $('ask').hidden = true; played = []; saveGame(); writeRecor
 // ---- the picture books (DIRECTION.md section 7: they can be clicked on the map to see the child's own examples, page by page) -----------------------
 function bookRobots(list = played) { return ['pip', 'digby', 'fern', 'drip'].filter((r, k) => list.includes([1, 2, 3, 4][k])); }
 let bookAt = 0;
-function openBooks() { if (busy || performance.now() < guardUntil || playing >= 0) return; counts.decisions++; sound('rustle', { gain: 0.5 }); bookAt = 0; drawBook(); }
+function openBooks() { if (busy || performance.now() < guardUntil || playing >= 0) return; counts.decisions++; sound('rustle', { gain: 0.5 }); bookAt = 0; drawBook();
+  ui({ step: W.title, say: 'These are the picture books you made for the robots. Each picture is an example you gave them. Turn the pages to see them all.', tray: [], over: '' }); }
 function drawBook() { const rec = readRecord(), full = {}; for (const L of LEVELS) full[L.field] = field(rec, L.field); if (!has(5)) full.harvest = { ...full.harvest, photos: [] };
   const list = bookRobots(), all = pages(full).filter((p) => list.includes(p.robot)), el = $('bookcard'); if (!all.length) { el.hidden = true; return; }
   bookAt = Math.max(0, Math.min(all.length - 1, bookAt)); const pg = all[bookAt];
@@ -417,7 +446,7 @@ document.addEventListener('visibilitychange', () => hush(document.hidden));
 // ---- the beginning -------------------------------------------------------------------------------------------------------------------------
 // where things are on the page, for the script that plays the game through; it reads these and then moves and presses the real mouse
 const rectMid = (el) => { if (!el || !el.offsetParent) return null; const q = el.getBoundingClientRect(); if (!q.width) return null; return [Math.round(q.left + q.width / 2), Math.round(q.top + q.height / 2)]; };
-window.game = { LEVELS, READY, counts, mapShown: 0, arriving: false, hold: false, halfway: false, clash: [], lastArrival: 0,
+window.game = { LEVELS, READY, counts, mapShown: 0, hops: 0, arriving: false, hold: false, halfway: false, clash: [], lastArrival: 0,
   record: () => { try { return localStorage.getItem(RECORD); } catch (e) { return 'cannot be read'; } },
   get played() { return [...played]; }, get playing() { return playing; }, get ended() { return ended; }, get busy() { return busy || leaving; }, get time() { return lookNow; }, get season() { return map ? map.season : null; },
   say: () => $('say').innerText.replace(/\s+/g, ' ').trim(),

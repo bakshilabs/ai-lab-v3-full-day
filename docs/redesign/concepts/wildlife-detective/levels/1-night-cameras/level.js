@@ -121,12 +121,29 @@ const bC = worldAt(1062, 335, 1.75), bW = 222 / 1280 * 2 * tH * 1.75, bH = 215 /
 const board = corkBoard(room, [bC.x, boardBottom, bC.z], faceE(bC), bW, bH, boardBottom - deskTop);
 // the ranger on the window bench at the left, turned to the child, with the lantern on the bench beside her
 // (the lantern stays where the reserve put it, on the sill beside her)
-const rP = worldAt(270, 340, 3.4); const ranger = R.people.ranger; ranger.position.set(rP.x, F, rP.z); ranger.rotation.y = faceE(rP); ranger.face('smile');
-const RANGER_HOME = { x: rP.x, z: rP.z, turn: faceE(rP) };
+const rP = worldAt(205, 450, 3.35); const ranger = R.people.ranger; ranger.position.set(rP.x, F, rP.z); ranger.rotation.y = faceE(rP) + 0.25; ranger.face('smile');   // at the far left, turned a little towards the screen, so that the wall beside her shows
+const RANGER_HOME = { x: rP.x, z: rP.z, turn: faceE(rP) + 0.25 };
+// the Hide's front wall, below the long window, has the ranger's things on it: a map of the reserve, a shelf, and a small lamp
+const WX = (H.inside.x1 ?? -24.35) - 0.03, wallAt = (px, py) => { const p = worldAt(px, py, 1), d = p.clone().sub(new THREE.Vector3(...E)); return new THREE.Vector3(...E).addScaledVector(d, (WX - E[0]) / d.x); };
+{ const c = document.createElement('canvas'); c.width = 360; c.height = 240; const x = c.getContext('2d');
+  x.fillStyle = '#efe3c4'; x.fillRect(0, 0, 360, 240); x.fillStyle = '#b9d38f'; [[40, 40, 90, 60], [220, 30, 110, 70], [60, 150, 120, 60], [250, 150, 80, 60]].forEach(([a, b, w, h]) => x.fillRect(a, b, w, h));
+  x.strokeStyle = '#4f8fc0'; x.lineWidth = 18; x.lineCap = 'round'; x.beginPath(); x.moveTo(-10, 120); x.bezierCurveTo(90, 60, 170, 190, 250, 110); x.bezierCurveTo(300, 70, 330, 90, 380, 80); x.stroke();
+  x.fillStyle = '#7fb2d8'; x.beginPath(); x.ellipse(175, 120, 46, 30, 0, 0, Math.PI * 2); x.fill();
+  x.fillStyle = '#d9533e'; [[70, 95], [140, 150], [175, 85], [235, 140], [300, 70], [120, 60]].forEach(([a, b]) => { x.beginPath(); x.arc(a, b, 7, 0, Math.PI * 2); x.fill(); });
+  x.strokeStyle = '#5b4026'; x.lineWidth = 10; x.strokeRect(5, 5, 350, 230);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; const mp = wallAt(1065, 168);
+  const map = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.6), new THREE.MeshLambertMaterial({ map: tex })); map.position.copy(mp); map.rotation.y = -Math.PI / 2; room.add(map);
+  const sh = wallAt(480, 200), wood = new THREE.MeshLambertMaterial({ color: '#7a5636' }), shelf = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.035, 0.7), wood); shelf.position.set(sh.x - 0.08, sh.y, sh.z); room.add(shelf);
+  [['#c9873a', 0.1, -0.24], ['#6f9a5a', 0.13, -0.1], ['#c9873a', 0.08, 0.02]].forEach(([col, h, dz]) => { const j = new THREE.Mesh(new THREE.BoxGeometry(0.08, h, 0.08), new THREE.MeshLambertMaterial({ color: col, emissive: col, emissiveIntensity: 0.15 })); j.position.set(sh.x - 0.09, sh.y + 0.018 + h / 2, sh.z + dz); room.add(j); });
+  [['#3d5a80', 0.05], ['#9c3b2f', 0.04], ['#e0c26a', 0.045]].forEach(([col, w], i) => { const b = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.15, w), new THREE.MeshLambertMaterial({ color: col })); b.position.set(sh.x - 0.09, sh.y + 0.093, sh.z + 0.14 + i * 0.055); room.add(b); });
+  const lp = wallAt(830, 150), lamp = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 0.08), new THREE.MeshBasicMaterial({ color: '#ffd9a0' })); lamp.position.set(lp.x - 0.06, lp.y, lp.z); room.add(lamp);
+  const glow = new THREE.PointLight('#ffc77a', 1.6, 2.6, 1.8); glow.position.set(lp.x - 0.25, lp.y - 0.05, lp.z); room.add(glow); }
 // the shutter's handle, on the inside of its bottom edge at the right of the picture
 const hW = worldAt(1110, 228, 3.7), hk = handle(H.shutter.pivot, [-0.14, -(H.window.y1 - H.window.y0) + 0.12, hW.z - H.z], Math.PI / 2);
 // a long measuring stick, a branch, a web and paw prints for the dawn
-const branch = sunkenBranch(R.group, [R.buildings.jetty.end[0] + 1.1, -1.1, R.buildings.jetty.z + 0.3]); branch.scale.setScalar(0.85); branch.rotation.y = 1.1; branch.visible = false;
+const branch = sunkenBranch(R.group, [R.buildings.jetty.end[0] + 2.4, -1.1, R.buildings.jetty.z + 0.4]); branch.scale.setScalar(0.85); branch.rotation.y = 1.1; branch.visible = false;
+// at dawn the branch comes up green with weed and dripping, so that it can never be taken for a plank of the jetty
+branch.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.lerp(new THREE.Color('#6f8f3a'), 0.65); } });
 const NEST = nestBank(R.group), bankWeb = web(R.group, [NEST.hole[0] - 0.09, NEST.hole[1] - 0.02, NEST.hole[2]], Math.PI / 2, 0.24);
 let pole = null;
 
@@ -168,9 +185,11 @@ function layout() { if (!view.clientWidth) return;
   const rr = rectOf(scr, -mW / 2 - 0.02, 0, mW / 2 + 0.02, mH, -0.06); railEl.style.left = `${rr.left.toFixed(1)}px`; railEl.style.width = `${rr.width.toFixed(1)}px`; railEl.style.top = `${(rr.top + rr.height + 16).toFixed(1)}px`;
   railEl.classList.toggle('away', !['rail', 'loading'].includes(step)); ov.classList.toggle('out', ['opening', 'window', 'gliding', 'visit', 'returning'].includes(step));
   // the board follows the cork board in the picture; at the end it is laid out large over the picture, while the camera rests close to the cork
-  if (step === 'result') boardEl.removeAttribute('style'); else place(boardEl, rectOf(board, -bW / 2, 0, bW / 2, bH, 0.03));
-  if (!handleT.hidden) { const p = proj(hk.localToWorld(new THREE.Vector3(0, 0, 0))); handleT.style.left = `${p[0].toFixed(1)}px`; handleT.style.top = `${p[1].toFixed(1)}px`; }
-  for (const [k, el] of Object.entries(ringEls)) { const p = proj(RING_AT[k]); el.style.left = `${p[0].toFixed(1)}px`; el.style.top = `${p[1].toFixed(1)}px`; el.style.display = p[2] < 1 ? '' : 'none';
+  if (step === 'result') boardEl.removeAttribute('style'); else { const r = rectOf(board, -bW / 2, 0, bW / 2, bH, 0.03), need = 300 - r.width;   // in a small window the prints spread a little past the cork, so that "Nobody can tell" never has to break inside a word
+    if (need > 0) { const right = Math.min(need, view.clientWidth - 8 - (r.left + r.width)); r.width += need; r.left -= need - Math.max(0, right); } place(boardEl, r); }
+  if (!handleT.hidden) { const p = proj(hk.localToWorld(new THREE.Vector3(0, 0, 0))), top = parseFloat(boardEl.style.top) || 1e9; handleT.style.left = `${p[0].toFixed(1)}px`; handleT.style.top = `${Math.min(p[1], top - 46).toFixed(1)}px`; }   // the ring stays clear of the cork wall
+  for (const [k, el] of Object.entries(ringEls)) { const p = proj(RING_AT[k]), apart = Math.max(0, 70 - Math.abs(proj(RING_AT.riffle)[0] - proj(RING_AT.footbridge)[0])) / 2;   // the Upper Riffle and the Footbridge lie close together far off, so their rings are set a little apart
+    if (k === 'riffle') { p[0] -= apart; p[1] -= 18; } if (k === 'footbridge') { p[0] += apart; p[1] += 18; } el.style.left = `${p[0].toFixed(1)}px`; el.style.top = `${p[1].toFixed(1)}px`; el.style.display = p[2] < 1 ? '' : 'none';
     el.classList.toggle('l', p[0] < 110); el.classList.toggle('r', p[0] > view.clientWidth - 110); }   // near an edge, the name sits on the inner side of its ring
   if (!rangerSay.hidden && rangerSay.dataset.follow) { const h = ranger.head.localToWorld(new THREE.Vector3(0, 0.6, 0)), p = proj(h); rangerSay.style.left = `${Math.max(12, Math.min(view.clientWidth - 360, p[0] - 40)).toFixed(1)}px`; rangerSay.style.top = `${Math.max(70, p[1] - rangerSay.offsetHeight - 10).toFixed(1)}px`; } }
 
@@ -260,8 +279,10 @@ function sentence(group) { const v = group.map(verdict), r = v.filter((x) => x =
   const parts = []; if (r) parts.push(`right ${TIMES[r]}`); if (w) parts.push(`wrong ${TIMES[w]}`); if (c) parts.push(c === 1 ? 'once nobody can tell' : `${TIMES[c]} nobody can tell`);
   const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')}${parts.length > 2 ? ',' : ''} and ${parts[parts.length - 1]}` : parts[0] || '';
   const first = group === VERY ? `Spotter was very sure ${TIMES[group.length]}.` : `Spotter was not sure ${TIMES[group.length]}.`;
-  return [first, list ? `It was ${list}.` : '', u ? `We did not check ${u === 1 ? 'one of them' : u === group.length ? 'them' : `${u} of them`} at dawn.` : ''].filter(Boolean).join(' '); }
-const resultWords = () => [sentence(VERY), sentence(NOTSURE), 'Being very sure did not make it right.'];
+  return [first, list ? `It was ${list}.` : '', u ? `We did not check ${u === 1 ? 'one of them' : u === group.length ? 'them' : `${NUM[u]} of them`} at dawn.` : ''].filter(Boolean).join(' '); }
+const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+// the brief's last line is said only when the wall shows it: a very sure label that was wrong; otherwise a placeholder of this builder's (in QUESTIONS.md)
+const resultWords = () => [sentence(VERY), sentence(NOTSURE), VERY.some((n) => verdict(n) === 'p') ? 'Being very sure did not make it right.' : 'We have not yet found out whether being very sure makes it right.'];
 function drawResult() { const card = (n) => { const a = ans[n], v = verdict(n), p = PH[n], truth = known(n) ? (p.truth === 'cannot' ? W.cannot : NAME[p.truth]) : null;
     return `<div class="rc"><i class="pin"></i><div class="pics"><img alt="" src="${thumb(n)}">${a.clip ? `<img alt="" src="${a.clip}">` : ''}</div><div class="sl">${esc(p.label)}. ${sureHTML(p.lamps)}</div>
       <div class="tl">${truth ? `<b>${esc(W.found)}</b> ${esc(truth)}` : `<em>${esc(W.notChecked)}</em>`}${v ? `<i class="mk ${v}">${MARK[v]}</i>` : ''}</div><div class="yl"><b>${esc(W.you)}</b> ${esc(answerWords(n))}</div></div>`; };   // the mark is Spotter's, so it sits between Spotter's label and what was found, and the child's own answer comes after it
@@ -282,14 +303,16 @@ function windowStep(say = [W.window]) { step = 'window'; ranger.visible = true; 
 const B = R.buildings, J = B.jetty, bank = B.bank, nib = R.animals.nib, dart = R.animals.dart, flash = R.animals.flash, shoal = R.animals.troutRiffle;
 const STICK = R.stick || null;
 const C6V = () => { const c = R.cameras.C6, dx = 2 - c.x, dz = 39.6 - c.z, n = Math.hypot(dx, dz), u = [dx / n, dz / n], by = B.boardwalk.y; return { c, u, by, v: [c.x + u[0] * 1.35, by, c.z + u[1] * 1.35], dir: Math.atan2(dx, dz) }; };
+// where the mink stops at the Footbridge: beside the stick, its nose at the start of the first band
+function minkSpot() { const st = R.stick.position, d = R.stick.rotation.y, ax = [Math.cos(d), -Math.sin(d)], off = [Math.sin(d) * -0.35, Math.cos(d) * -0.35]; return [st.x - ax[0] * 0.79 + off[0], st.z - ax[1] * 0.79 + off[1]]; }
 const VIS = {
   // side on to the measuring stick, so that both its bands and the mink beside them are seen at their true lengths
-  footbridge: () => { const st = R.stick.position, d = R.stick.rotation.y; return { ring: [st.x, st.y + 0.3, st.z], eye: [st.x + 2.42, st.y + 0.68, st.z + 0.81], at: [st.x - 0.08, st.y + 0.03, st.z - 0.09], fov: 44 }; void d; },   // low, along the stick from the open side, so that both bands and the mink lie side by side
-  jetty: () => ({ ring: [J.end[0] + 0.4, 0.1, J.z + 0.2], eye: [J.end[0] - 1.4, J.y + 2.2, J.z + 5.6], at: [J.end[0] + 0.8, J.y + 0.5, J.z], fov: 46 }),
-  riffle: () => { const h = homeOf.get(flash).p; return { ring: [h.x - 0.5, 0.1, h.z + 0.3], eye: [h.x - 1.2, h.y + 0.15, h.z + 1.05], at: [h.x, h.y - 0.3, h.z], fov: 48 }; },
+  footbridge: () => { const st = R.stick.position, mp = minkSpot(); return { ring: [st.x, st.y + 0.3, st.z], eye: [mp[0] + 1.15, st.y + 0.6, mp[1] + 0.55], at: [mp[0], st.y + 0.1, mp[1]], fov: 38 }; },   // close on the mink from the open side, with the stick's bands beside it
+  jetty: () => ({ ring: [J.end[0] + 0.4, 0.1, J.z + 0.2], eye: [J.end[0] + 1.6, J.y + 1.3, J.z + 3.2], at: [J.end[0] + 2.4, J.y + 0.3, J.z + 0.4], fov: 40 }),   // from beside the jetty, so the branch is seen against open water
+  riffle: () => { flash.updateMatrixWorld(true); const h = flash.getWorldPosition(new THREE.Vector3()); /* wherever the kingfisher sits now, on its own perch */ return { ring: [h.x - 0.5, 0.1, h.z + 0.3], eye: [h.x - 0.9, h.y + 0.0, h.z + 0.75], at: [h.x, h.y + 0.15, h.z], fov: 44 }; },
   // the same spot as photograph 7, on the boardwalk in front of the Reedbeds camera, now by daylight
-  reedbeds: () => { const q = C6V(); return { ring: [q.v[0], q.by + 0.1, q.v[2]], eye: [q.v[0] - q.u[0] * 1.0, q.by + 1.3, q.v[2] - q.u[1] * 1.0], at: [q.v[0], q.by + 0.1, q.v[2]], fov: 42 }; },   // from above the boardwalk, over the reeds
-  bank: () => ({ ring: [NEST.hole[0], NEST.hole[1], NEST.hole[2]], eye: [NEST.hole[0] - 3.37, NEST.hole[1] + 0.68, NEST.hole[2] + 1.4], at: [NEST.hole[0] - 0.37, NEST.hole[1] + 0.38, NEST.hole[2] - 0.4], fov: 46 }),
+  reedbeds: () => { const q = C6V(); return { ring: [q.v[0], q.by + 0.1, q.v[2]], eye: [q.v[0] - q.u[0] * 0.8, q.by + 0.8, q.v[2] - q.u[1] * 0.8], at: [q.v[0], q.by + 0.12, q.v[2]], fov: 38 }; },   // close above the boardwalk, where the reeds were cleared
+  bank: () => { const hl = NEST.hole, pc = NEST.perch, at = [hl[0], hl[1] + 0.1, hl[2] - 0.12]; void pc; return { ring: [hl[0], hl[1], hl[2]], eye: [hl[0] - 1.5, at[1] + 0.12, at[2] + 0.4], at, fov: 38 }; },   // as photograph 8: the hole with its web in the middle, the bare perch above
 };
 function showRings(on) { ringsEl.replaceChildren(); for (const k of Object.keys(ringEls)) delete ringEls[k]; if (!on) return;
   for (const k of ['riffle', 'footbridge', 'jetty', 'bank', 'reedbeds']) { const v = VIS[k](); RING_AT[k] = new THREE.Vector3(...v.ring); const b = document.createElement('button'); b.className = `ring${visited.has(k) ? ' seen' : ''}${k === 'riffle' || k === 'bank' ? ' up' : ''}`; b.dataset.k = k;   // the Upper Riffle lies just behind the Footbridge and Kingfisher Bank just behind the jetty, so their names sit above their rings
@@ -319,7 +342,7 @@ function differs(n, k) { const a = ans[n], t = PH[n].truth, at = AT_PLACE[k], fo
 // after the dawn: the board with the new photographs; when no print waits for a new answer, the board sorts itself into two rows
 function afterWall(say = []) { if (pending.size) { step = 'wall'; drawBoard(); ui({ say: [...say, W.repin], tray: [btn(W.lookMore, '', lookAgain)] }); return; }
   result(say); }
-async function lookAgain() { if (!['wall', 'result'].includes(step)) return; moved('look'); step = 'gliding'; ui({ say: [], tray: [] }); rangerSay.hidden = true;
+async function lookAgain() { if (!['wall', 'result'].includes(step)) return; decide('go and look at another place');   // choosing to look at more places is a decision, like each visit step = 'gliding'; ui({ say: [], tray: [] }); rangerSay.hidden = true;
   const sec = tries > 0 || visited.size ? 1.3 : 2; await camGo(WINDOW, sec, OVER_DESK); windowStep(); }
 const DESK_DAWN = { eye: [...DESK.eye], at: [...DESK.at], fov: FOV };
 
@@ -335,20 +358,20 @@ const SCENES = {
   // the mink slips along the stones beside the measuring stick, and is plainly half its first band long; small paw prints in the mud
   footbridge: async () => { const st = R.stick.position, d = R.stick.rotation.y, ax = [Math.cos(d), -Math.sin(d)], off = [Math.sin(d) * -0.35, Math.cos(d) * -0.35];
     if (!prints.length) for (let i = 0; i < 7; i++) { const q = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.01, 0.06), new THREE.MeshLambertMaterial({ color: '#3a2c20' })); q.position.set(st.x + ax[0] * (-1.4 + i * 0.32) + off[0] + (i % 2) * 0.05, st.y + 0.01, st.z + ax[1] * (-1.4 + i * 0.32) + off[1]); R.group.add(q); prints.push(q); }
-    sunFill.position.set(st.x + 0.6, st.y + 1.4, st.z + 0.2); sunFill.intensity = 3.5; sunFill.visible = true;   // a little early sun under the bridge, so that the dark mink reads against the grass
+    const mp = minkSpot(); sunFill.position.set(mp[0] + 0.5, st.y + 0.9, mp[1] + 0.45); sunFill.intensity = 6; sunFill.visible = true;   // a little early sun under the bridge, so that the dark mink reads against the grass
     dart.visible = true; dart.position.set(st.x - ax[0] * 1.6 + off[0], st.y, st.z - ax[1] * 1.6 + off[1]); await dart.goTo(st.x - ax[0] * 0.79 + off[0], st.z - ax[1] * 0.79 + off[1], 0.8); voice('patter'); dart.look(CAM.eye[0], CAM.eye[2]); },
   // the ranger hooks the dark shape with a pole and lifts the end of a mossy branch out of the water
   jetty: async () => { branch.visible = true; branch.rotation.set(0, 1.1, 0); pole = rake(R.group, [ranger.position.x + 0.35, J.y + 0.9, ranger.position.z - 0.1], { turn: 1.6 }); pole.rotation.z = -1.0; ranger.point(branch.position.x, 0, branch.position.z);
-    await tw(1.6, (k) => { const e = ease(k); branch.rotation.x = -0.3 * e; branch.rotation.z = 0.3 * e; branch.position.y = -1.1 + 1.7 * e; pole.rotation.z = -1.0 + 0.35 * e; }); R.ring(branch.position.x, branch.position.z, 1.2); voice('plop'); },
+    await tw(1.6, (k) => { const e = ease(k); branch.rotation.x = -0.45 * e; branch.rotation.z = 0.3 * e; branch.position.y = -1.1 + 1.9 * e; pole.rotation.z = -1.0 + 0.35 * e; }); R.ring(branch.position.x, branch.position.z, 1.2); voice('plop'); },
   // trout flick over the stones, and the kingfisher dives from its branch and comes up with a fish
-  riffle: async () => { flash.visible = true; shoal.position.set(flash.position.x - 0.3, -0.3, flash.position.z + 0.2); const h = homeOf.get(flash).p.clone(), w = [h.x + 0.1, 0.0, h.z + 0.25];
+  riffle: async () => { flash.visible = true; shoal.position.set(flash.position.x - 0.3, -0.3, flash.position.z + 0.2); const h = flash.position.clone(), w = [h.x + 0.1, 0.0, h.z + 0.25];
     await wait(0.6); voice('kingfisher'); await tw(0.35, (k) => { flash.position.set(h.x + (w[0] - h.x) * k, h.y + (w[1] - h.y) * k * k, h.z + (w[2] - h.z) * k); flash.body.rotation.x = k * 1.2; });
     R.ring(w[0], w[2], 0.8); voice('plop'); fishInBill = A.trout(flash.head, [0, -0.02, 0.14], { turn: Math.PI / 2, scale: 0.4 });
     await tw(0.6, (k) => { flash.position.set(w[0] + (h.x - w[0]) * k, w[1] + (h.y - w[1]) * Math.sqrt(k), w[2] + (h.z - w[2]) * k); flash.body.rotation.x = 1.2 * (1 - k); }); flash.body.rotation.x = 0; voice('rise'); },
   // the water vole sits up on the boardwalk's edge and eats a reed
-  reedbeds: async () => { const q = C6V(); nib.visible = true; nib.position.set(...q.v); nib.rotation.y = q.dir + Math.PI / 2 + 0.25; stem = reedStem(nib.head, [0, -0.08, 0.1]); await wait(0.4); await nib.act(); await nib.act(); },
+  reedbeds: async () => { const q = C6V(); sunFill.position.set(q.v[0] - q.u[0] * 0.3, q.by + 1.0, q.v[2] - q.u[1] * 0.3); sunFill.intensity = 4; sunFill.visible = true; nib.visible = true; nib.position.set(...q.v); nib.rotation.y = q.dir + Math.PI / 2 + 0.25; stem = reedStem(nib.head, [0, -0.08, 0.1]); await wait(0.4); await nib.act(); await nib.act(); },
   // the perch is empty and a spider's web hangs across the nest hole; only a faint wind
-  bank: async () => { await wait(1.2); },
+  bank: async () => { const hl = NEST.hole; sunFill.position.set(hl[0] - 0.9, hl[1] + 0.5, hl[2] + 0.3); sunFill.intensity = 5; sunFill.visible = true; await wait(1.2); },
 };
 
 // =====================================================================================================================================================
@@ -381,12 +404,6 @@ setScene(s); start();
 window.wild = { get step() { return step; }, record: () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }, counts, decisions: decisionLog,
   get open() { return openN; }, get panel() { return panel; }, answers: () => Object.fromEntries(Object.entries(ans).map(([n, a]) => [n, { answer: a.answer, choice: a.choice, checks: [...a.checks], pinned: a.pinned, clip: !!a.clip }])),
   visited: () => [...visited], pending: () => [...pending], florence: () => $('say').innerText, verdicts: () => PH.slice(1).map((p) => verdict(p.n)), get ready() { return !!P; }, get mapPressed() { return mapPressed; },
-  debug: () => ({ R, H, E, ranger, cam, THREE, proj, board, scr, CAM }),
-  // round a point: for each of 12 directions at distance r, the ground's height and whether anything hangs over it (for choosing open ground)
-  around: (x, z, r) => { const rc = new THREE.Raycaster(); return Array.from({ length: 12 }, (_, i) => { const a = i / 12 * Math.PI * 2, px = x + Math.sin(a) * r, pz = z + Math.cos(a) * r, gy = R.groundAt(px, pz);
-    rc.set(new THREE.Vector3(px, gy + 1.1, pz), new THREE.Vector3(0, 1, 0)); const h = rc.intersectObject(R.group, true).find((q) => q.object.visible && q.distance < 4); return `${i * 30}deg ${px.toFixed(1)},${pz.toFixed(1)} g${gy.toFixed(2)}${h ? ' COVERED' : ''}`; }); },
-  // where a ray going east (+x) from x = 10 first meets the bank, for each [y, z]: used to place the nest hole on the face that can be seen
-  faceAt: (list) => { const rc = new THREE.Raycaster(); return list.map(([y, z]) => { rc.set(new THREE.Vector3(10, y, z), new THREE.Vector3(1, 0, 0)); const h = rc.intersectObject(R.group, true).find((q) => q.object.visible && q.object !== NEST.children[0]); return h ? +h.point.x.toFixed(2) : null; }); },
   // every picture drawn at load, for checking them one by one
   pictures: () => { const o = {}; for (let n = 1; n <= 8; n++) { o[`p${n}`] = P.photos[n].main; P.photos[n].next.forEach((u, i) => { o[`p${n}-next${i + 1}`] = u; }); } for (const [k, g] of Object.entries(P.guide)) o[`guide-${k}`] = g.url; for (const [k, u] of Object.entries(P.icons)) o[`icon-${k}`] = u; return o; } };
 

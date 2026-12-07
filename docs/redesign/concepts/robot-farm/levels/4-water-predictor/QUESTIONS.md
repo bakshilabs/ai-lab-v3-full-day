@@ -10,7 +10,7 @@ The camera now stands low on the grass south of the beds (eye at 20, 1.2, 54; lo
 
 Measured at 1280 by 720: the upper beds are 257 to 279 pixels wide and the lower beds 352 to 391 pixels wide; Drip is 187 pixels tall and Nell 195 pixels tall, so both meet the director's 180 pixels.
 
-Measured at 1024 by 768: the beds are 207 to 316 pixels wide, Drip is 141 pixels tall and Nell 157 pixels tall. At this size the people are below 180 pixels and the narrowest beds are below 220 pixels, because the window is narrower and the same width of farm has to fit. I did not change the camera for this size; the director may want to.
+Measured at 1024 by 768: the beds are 207 to 316 pixels wide, Drip is 151 pixels tall and Nell 157 pixels tall. At this size the people are below 180 pixels and the narrowest beds are below 220 pixels, because the window is narrower and the same width of farm has to fit. I did not change the camera for this size; the director may want to.
 
 The close views of answer 2 bring the person to about 290 to 300 pixels whenever something happens at a bed.
 

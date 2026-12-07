@@ -18,9 +18,9 @@
    A board with a dark wooden frame, the level's picture and its name, standing on its post over the level's own place on the farm.
    Open: a yellow face, it can be clicked and it nods. Played: a white face with a green tick; it can be clicked to play again, so it keeps the
    hard shadow of a button. Locked: plain grey wood, no shadow and no pointer; a click rocks it and Florence says what to do first. */
-.plate.sign { pointer-events: auto; cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 4px 12px 4px 4px;
-  font: 800 16px/1.1 var(--ui-display); color: var(--ui-ink); background: #fffdf6; border: 4px solid #5b3d24; border-radius: 10px; z-index: 3; transition: filter 120ms; }
-.plate.sign img { width: 40px; height: 40px; flex: none; display: block; border-radius: 8px; }
+.plate.sign { pointer-events: auto; cursor: pointer; display: flex; align-items: center; gap: 9px; min-height: 60px; padding: 5px 14px 5px 5px;
+  font: 800 19px/1.1 var(--ui-display); color: var(--ui-ink); background: #fffdf6; border: 5px solid #5b3d24; border-radius: 11px; z-index: 3; transition: filter 120ms; }
+.plate.sign img { width: 48px; height: 48px; flex: none; display: block; border-radius: 8px; }
 .plate.sign .nm { white-space: nowrap; }
 .plate.sign.open { background: var(--ui-sun, #ffd257); box-shadow: 0 5px 0 #3a2614; animation: signnod 2.6s ease-in-out infinite; }
 .plate.sign.played { box-shadow: 0 5px 0 #3a2614; }
@@ -59,7 +59,9 @@
 .bookcard .grp { display: flex; flex-direction: column; gap: 6px; }
 .bookcard .grp b { font: 800 16px/1.1 var(--ui-display); color: var(--ui-ink-soft); }
 .bookcard .ex { display: flex; flex-wrap: wrap; gap: 6px; }
-.bookcard .ex canvas { border: 2px solid var(--ui-ink); border-radius: 8px; background: #f4ecdc; display: block; }
+.bookcard .ex canvas, .bookcard .clue canvas { position: static !important; inset: auto !important; width: 64px !important; height: 64px !important; flex: none;
+  border: 2px solid var(--ui-ink); border-radius: 8px; background: #f4ecdc; display: block; }
+.bookcard .clue canvas { width: 56px !important; height: 56px !important; }
 .bookcard .clue { display: flex; align-items: center; gap: 8px; font: 700 16px/1.2 var(--ui-body); }
 .bookcard .clue.off { opacity: 0.45; }
 .bookcard .nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; }
@@ -79,5 +81,6 @@
 .app.asleep #corner, .app.asleep #ask, .app.asleep #bookcard { display: none; }
 
 /* the warm wash that hides the moment the farm turns from summer to autumn */
-.season { position: absolute; inset: 0; z-index: 5; pointer-events: none; background: radial-gradient(ellipse at 60% 40%, rgba(255, 214, 160, 0.95), rgba(214, 120, 60, 0.9)); opacity: 0; transition: opacity 600ms; }
+/* the change to autumn: a warm glow round the edges of the picture only, so that the farm stays in sight while it changes */
+.season { position: absolute; inset: 0; z-index: 5; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, rgba(255, 214, 160, 0) 45%, rgba(240, 160, 80, 0.35) 75%, rgba(214, 120, 60, 0.6) 100%); opacity: 0; transition: opacity 600ms; }
 .season.on { opacity: 1; }

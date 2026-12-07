@@ -1,0 +1,138 @@
+{"start":{"storage":"state/p1-2.json"}}
+{"w":4000}
+{"s":"p1-099-map-reloaded-after-weed"}
+{"c":[1049,240]}
+{"until":"window.farm && farm.step","sec":40}
+{"w":3000}
+{"s":"p1-100-doctor-first"}
+{"words":"doctor first"}
+{"buttons":1}
+{"m":[640,300]}
+{"w":1200}
+{"s":"p1-101-doctor-magnifier"}
+{"cb":"Treat it"}
+{"w":2000}
+{"s":"p1-102-doctor-A-treated"}
+{"cb":"Next plant"}
+{"w":2500}
+{"s":"p1-103-doctor-B"}
+{"mark":1}
+{"cb":"Leave it alone"}
+{"w":1500}
+{"cb":"Next plant"}
+{"w":2500}
+{"m":[655,200]}
+{"w":1000}
+{"s":"p1-104-doctor-C"}
+{"m":[900,480]}
+{"cb":"Treat it"}
+{"w":1500}
+{"cb":"Next plant"}
+{"w":2500}
+{"m":[640,210]}
+{"w":1000}
+{"s":"p1-105-doctor-D"}
+{"cb":"Leave it alone"}
+{"w":1500}
+{"cb":"Next plant"}
+{"w":2500}
+{"m":[640,210]}
+{"w":1000}
+{"s":"p1-106-doctor-E"}
+{"cb":"Leave it alone"}
+{"w":1500}
+{"cb":"Next plant"}
+{"w":2500}
+{"m":[640,210]}
+{"w":1000}
+{"s":"p1-107-doctor-F"}
+{"cb":"Treat it"}
+{"w":2500}
+{"s":"p1-108-doctor-all-chosen"}
+{"mark":1}
+{"c":[691,76]}
+{"w":3500}
+{"s":"p1-109-doctor-days-a"}
+{"w":3500}
+{"s":"p1-110-doctor-days-b"}
+{"until":"farm.step=='result'","sec":30}
+{"w":4000}
+{"s":"p1-111-doctor-result"}
+{"mark":1}
+{"c":[810,322]}
+{"w":1800}
+{"s":"p1-112-doctor-plant-card"}
+{"cb":"Change what you did"}
+{"w":3000}
+{"c":[585,470]}
+{"w":2000}
+{"cb":"Wipe the leaf"}
+{"w":2500}
+{"s":"p1-113-doctor-C-wiped"}
+{"c":[250,290]}
+{"w":1800}
+{"s":"p1-114-doctor-C-fern-card"}
+{"cb":"Leave it alone"}
+{"w":1200}
+{"c":[797,470]}
+{"w":2000}
+{"cb":"Turn the leaf over"}
+{"w":2000}
+{"m":[640,210]}
+{"w":1000}
+{"s":"p1-115-doctor-E-underside"}
+{"m":[900,480]}
+{"cb":"Treat it"}
+{"w":1200}
+{"c":[903,470]}
+{"w":2000}
+{"cb":"Leave it alone"}
+{"w":1200}
+{"c":[692,470]}
+{"w":2000}
+{"cb":"Tie a ribbon and watch it"}
+{"w":2000}
+{"s":"p1-116-doctor-second-plan"}
+{"c":[691,76]}
+{"until":"farm.step=='result'","sec":30}
+{"w":4000}
+{"s":"p1-117-doctor-result-2"}
+{"mark":1}
+{"cb":"Teach Fern"}
+{"w":3500}
+{"s":"p1-118-doctor-teach"}
+{"c":[585,300]}
+{"w":2500}
+{"c":[810,300]}
+{"w":2500}
+{"s":"p1-119-doctor-teach-two"}
+{"mark":1}
+{"c":[166,485]}
+{"w":3000}
+{"s":"p1-120-doctor-row2-a"}
+{"w":3500}
+{"s":"p1-121-doctor-row2-b"}
+{"w":4500}
+{"s":"p1-122-doctor-row2-done"}
+{"mark":1}
+{"c":[517,318]}
+{"w":2500}
+{"s":"p1-123-doctor-ask-1"}
+{"buttons":1}
+{"cb":"Leave it alone"}
+{"w":2500}
+{"c":[784,318]}
+{"w":2500}
+{"s":"p1-124-doctor-ask-2"}
+{"cb":"Leave it alone"}
+{"w":4000}
+{"s":"p1-125-doctor-end"}
+{"mark":1}
+{"cb":"Back to the farm map"}
+{"w":2500}
+{"s":"p1-126-map-after-doctor-glide"}
+{"w":7000}
+{"s":"p1-127-map-after-doctor"}
+{"words":"map after doctor"}
+{"e":"JSON.stringify(window.game.targets())"}
+{"end":1}

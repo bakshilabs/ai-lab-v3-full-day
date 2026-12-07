@@ -17,7 +17,12 @@ for (const name of names) { const p = await b.newPage({ viewport: { width: Wd, h
     // "flag" is the turn to the flagpole when the badge is chosen; "end:2500" waits 2.5 seconds instead of the usual time (fly:N is the journey)
     if (at === 'flag') { await p.goto(`http://localhost:${PORT}/${folder}/index.html?fx=on&debug&at=end`); await p.waitForFunction(() => window.farm && window.farm.phase === 'flag', null, { timeout: 60000 }); await p.waitForTimeout(sec ? +sec : 1500); }
     else await p.waitForTimeout(at !== 'fly' && sec ? +sec : at === 'end' ? 7000 : at === 'emblem' ? 3500 : 2000);
-    const file = path.join(out, `${name.replace(':', '-')}${size === '1280x720' ? '' : `-${size}`}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 88 }); console.log(file, fs.statSync(file).size, JSON.stringify(await p.evaluate(() => window.farm.targets))); }
+    const file = path.join(out, `${name.replace(':', '-')}${size === '1280x720' ? '' : `-${size}`}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 88 });
+    // every town sign in sight must be wholly inside the picture, with its words at 14 pixels or more
+    console.log('  signs:', JSON.stringify(await p.evaluate(() => { const v = document.getElementById('plates').getBoundingClientRect(), bad = [];
+      for (const el of document.querySelectorAll('.plate.town')) { if (el.style.display === 'none') continue; if (el.style.visibility === 'hidden') { bad.push(`(given way: ${el.textContent})`); continue; } const r = el.getBoundingClientRect(), px = Math.min(...[...el.querySelectorAll('*'), el].map((e) => parseFloat(getComputedStyle(e).fontSize)));
+        if (r.left < v.left || r.right > v.right || r.top < v.top || r.bottom > v.bottom || px < 14) bad.push(`${el.textContent} ${Math.round(r.left)},${Math.round(r.top)}-${Math.round(r.right)},${Math.round(r.bottom)} ${px}px`); }
+      return bad.length ? bad : 'all inside'; }))); console.log(file, fs.statSync(file).size, JSON.stringify(await p.evaluate(() => window.farm.targets))); }
   catch (e) { console.log(name, 'FAILED', e.message.split('\n')[0]); }
   await p.close(); }
 await b.close(); srv.close();

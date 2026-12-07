@@ -51,6 +51,13 @@ function grain(c, seed = 5, amt = 10) { const x = c.getContext('2d'), im = x.get
 // many pictures laid over each other, for something that moved while the shutter was open
 function blend(list) { const c = document.createElement('canvas'); c.width = list[0].width; c.height = list[0].height; const x = c.getContext('2d'); list.forEach((p, i) => { x.globalAlpha = 1 / (i + 1); x.drawImage(p, 0, 0); }); x.globalAlpha = 1; return c; }
 const url = (c) => c.toDataURL('image/jpeg', 0.9);
+// murky water: soft, a little blurred and greener, so that a long dark shape reads as a body and its twigs as fins
+function murk(c, px = 1.6) { const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; const x = o.getContext('2d'); x.filter = `blur(${px}px) contrast(1.25) saturate(0.7)`; x.drawImage(c, 0, 0); x.filter = 'none';
+  x.fillStyle = 'rgba(20, 70, 60, 0.22)'; x.fillRect(0, 0, o.width, o.height); return o; }
+// far too dark to judge, but still water: deep blue-green with a faint brighter surface above and grain
+function deep(c, seed = 61) { const x = c.getContext('2d'); x.fillStyle = 'rgba(6, 34, 40, 0.62)'; x.fillRect(0, 0, c.width, c.height);
+  const g = x.createLinearGradient(0, 0, 0, c.height); g.addColorStop(0, 'rgba(70, 140, 140, 0.22)'); g.addColorStop(0.35, 'rgba(30, 90, 95, 0.06)'); g.addColorStop(1, 'rgba(0, 0, 0, 0)'); x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
+  return grain(c, seed, 16); }
 // a point of the world d units along the ray through (nx, ny) of the last picture, where nx and ny run from -1 to 1
 const rayAt = (nx, ny, d) => { const v = new THREE.Vector3(nx, ny, 0.5).unproject(cam2).sub(cam2.position).normalize(); return cam2.position.clone().addScaledVector(v, d); };
 // something that moved fast while the shutter was open: a long, soft streak inside the box where it went, the rest of the picture sharp
@@ -79,21 +86,21 @@ export function makePhotos({ s, R, applyLook, NIGHT, DAWN, nest }) {
   const back = hide([R.animals.flash, R.animals.dart, R.animals.nib, ...Object.values(R.machines.cameras || {})]);
 
   // ---- 1. Otter Holt camera, 22:14: a clear otter on the bank with a fish ------------------------------------------------------------------
-  { const c = C('C3'), look = [-13.6, -9.2], [ax, az] = toward([c.x, c.z], look, 2.4), eye = [c.x, gy(c.x, c.z) + 1.05, c.z], y = gy(ax, az);
+  { const c = C('C3'), look = [-13.6, -9.2], [ax, az] = toward([c.x, c.z], look, 2.4), [ex, ez] = toward([c.x, c.z], look, 0.75), eye = [ex, gy(c.x, c.z) + 0.85, ez], y = gy(ax, az);   // the camera is a little closer than the trail camera, so the otter fills the picture
     R.clearFlora(ax, az, 1.6, ['reed', 'grass', 'flowers', 'sedge', 'fern']);
     const o = A.otter(g, [ax, y, az], { turn: Math.atan2(look[0] - c.x, look[1] - c.z) + Math.PI / 2, tag: true }); const f = A.trout(o.head, [0, -0.17, 0.3], { turn: Math.PI / 2, scale: 0.75 });
-    const at = [ax, y + 0.3, az], pics = [0, 1].map((k) => { if (k) o.head.rotation.y = 0.5; return withFlash(eye, () => nightCam(shoot(s.scene, eye, at, 44), { seed: 11 + k, gain: 1.2 })); });
+    const hd = worldOf(o.head), at = [(ax + hd.x) / 2, y + 0.3, (az + hd.z) / 2], pics = [0, 1].map((k) => { if (k) o.head.rotation.y = 0.5; return withFlash(eye, () => nightCam(shoot(s.scene, eye, at, 44), { seed: 11 + k, gain: 1.45 })); });
     const marks = marksOf(o, 1.4, 0.2); photos[1] = { main: url(pics[0]), next: [url(pics[1])], marks }; o.removeFromParent(); f.removeFromParent(); }
 
   // ---- 2. Footbridge camera, 23:40: a long blur past the banded stick; next, the mink's pointed face, clear ------------------------------------
   // (the picture is taken from above the path on the open side, the same view as the visit at dawn, so that the night and the dawn can be compared)
   { const c = C('C2'), look = [1, -26], [sx, sz] = toward([c.x, c.z], look, 2.3), y = gy(sx, sz), dir = Math.atan2(look[0] - c.x, look[1] - c.z), side = [Math.cos(dir), -Math.sin(dir)];
-    const stC = [sx + Math.sin(dir) * 0.45 + side[0] * 0.79, sz + Math.cos(dir) * 0.45 + side[1] * 0.79], eye0 = [stC[0] + 1.9, y + 1.3, stC[1] + 1.9];
+    const stC = [sx + Math.sin(dir) * 0.45 + side[0] * 0.79, sz + Math.cos(dir) * 0.45 + side[1] * 0.79], eye0 = [sx + 1.15, y + 0.8, sz + 1.15];
     R.clearFlora(sx, sz, 2.2, ['reed', 'grass', 'flowers', 'sedge', 'fern', 'marram']);
     // the stick lies across the picture just behind the path, its first band starting where the mink's tail is
     const stick = stickProp(g, [sx + Math.sin(dir) * 0.45 + side[0] * 0.79, y + 0.02, sz + Math.cos(dir) * 0.45 + side[1] * 0.79], dir);
     // the mink runs across the picture while the shutter is open: its body is drawn long and soft, so it looks as long as an otter
-    const m = A.mink(g, [sx, y, sz], { turn: dir + Math.PI / 2 }), at = [stC[0] - side[0] * 0.3, y + 0.12, stC[1] - side[1] * 0.3 + 0.2];
+    const m = A.mink(g, [sx, y, sz], { turn: dir + Math.PI / 2 }), at = [(sx + stC[0]) / 2, y + 0.1, (sz + stC[1]) / 2];   // between the mink and the stick, so both are in the middle
     m.visible = false; const still = withFlash(eye0, () => shoot(s.scene, eye0, at, 40)); m.visible = true; m.body.scale.z *= 2.3;
     const run = withFlash(eye0, () => shoot(s.scene, eye0, at, 40)); const nose = where(worldOf(m, 0, 0.1, 0.75)), tail = where(worldOf(m, 0, 0.1, -0.75)); m.body.scale.z /= 2.3;
     const blur = nightCam(streak(still, run, boxOf([nose, tail], 0.08), 4), { seed: 21, gain: 1.2 });
@@ -102,7 +109,8 @@ export function makePhotos({ s, R, applyLook, NIGHT, DAWN, nest }) {
     photos[2] = { main: url(blur), next: [url(clear)], marks }; m.removeFromParent(); stick.visible = true; R.stick = stick; }
 
   // ---- 7. Reedbeds camera, 20:30: a small brown animal eating a reed stem; next, its round face ------------------------------------------------
-  { const c = C('C6'), look = [2, 39.6], by = R.buildings.boardwalk.y, [vx, vz] = toward([c.x, c.z], look, 1.35), dir = Math.atan2(look[0] - c.x, look[1] - c.z), eye = [vx - Math.sin(dir), by + 1.3, vz - Math.cos(dir)];   // from above the boardwalk, as at the visit
+  { const c = C('C6'), look = [2, 39.6], by = R.buildings.boardwalk.y, [vx, vz] = toward([c.x, c.z], look, 1.35), dir = Math.atan2(look[0] - c.x, look[1] - c.z), eye = [vx - Math.sin(dir) * 0.75, by + 0.85, vz - Math.cos(dir) * 0.75];   // from above the boardwalk, close
+    R.clearFlora(vx, vz, 0.8, ['reed', 'grass', 'sedge', 'flowers']);   // the reeds right in front of the camera would hide it, at night and at dawn
     const v = A.vole(g, [vx, by, vz], { turn: dir + Math.PI / 2 + 0.25 }), st = reedStem(v.head, [0, -0.08, 0.1]), at = [vx, by + 0.12, vz];
     const side = withFlash(eye, () => nightCam(shoot(s.scene, eye, at, 30), { seed: 71, gain: 1.15 })); const marks = marksOf(v, 0.36, 0.08);
     v.rotation.y = dir + Math.PI - 0.15; const face = withFlash(eye, () => nightCam(shoot(s.scene, eye, at, 30), { seed: 72, gain: 1.15 }));
@@ -114,7 +122,7 @@ export function makePhotos({ s, R, applyLook, NIGHT, DAWN, nest }) {
   { const c = C('C1'), eye = [c.x - 0.4, 0.55, c.z + 0.6], perch = [6.8, 1.75, -44.3], at = [perch[0] - 0.6, 0.9, perch[2] + 0.4];
     const k = A.kingfisher(g, [0, 0, 0], { turn: Math.PI / 2, scale: 1.3 });
     // the bird crosses the top right corner of the picture, fast, low over the water: a long soft streak of blue and orange
-    k.visible = false; const bare = shoot(s.scene, eye, at, 46); const a0 = rayAt(0.3, 0.72, 2.0), a1 = rayAt(1.05, 0.42, 2.0);
+    k.visible = false; const bare = shoot(s.scene, eye, at, 46); const a0 = rayAt(-0.15, 0.62, 1.5), a1 = rayAt(1.05, 0.3, 1.5);   // across the upper half, close to the lens
     k.visible = true; k.position.lerpVectors(a0, a1, 0.5); k.rotation.y = Math.atan2(a1.x - a0.x, a1.z - a0.z); k.body.scale.z *= 6; k.body.scale.y *= 0.8;
     const fly = shoot(s.scene, eye, at, 46); k.body.scale.z /= 6; k.body.scale.y /= 0.8; const sb = boxOf([where(a0), where(a1)], 0.07);
     const blurred = grain(streak(bare, fly, sb, 6), 51); const marks = { colour: sb }; marks.bill = sb; marks.body = sb; marks.wings = sb;
@@ -123,32 +131,36 @@ export function makePhotos({ s, R, applyLook, NIGHT, DAWN, nest }) {
     photos[5] = { main: url(blurred), next: [url(sit)], marks }; k.removeFromParent(); f.removeFromParent(); }
 
   // ---- 8. Kingfisher Bank camera, 06:30: the nest hole and the bare perch, sharp, with nothing on them ------------------------------------------
-  { const B = nest, at = [(B.hole[0] + B.perch[0]) / 2, (B.hole[1] + B.perch[1]) / 2 - 0.05, (B.hole[2] + B.perch[2]) / 2];
+  { const B = nest, at = [B.hole[0], B.hole[1] + 0.1, B.hole[2] - 0.12];   // the nest hole in the middle, the bare perch at the upper left
     // the bank's face, the hole and the perch look west over the water, so the camera looks at them from the water's side
-    const eye = [B.hole[0] - 3.4, at[1] + 0.3, at[2] + 1.6];
-    const p0 = grain(shoot(s.scene, eye, at, 40), 81), marks = { colour: boxOf([where(B.hole), where(B.perch)], 0.06) }; marks.bill = marks.colour; marks.body = marks.colour; marks.wings = marks.colour;
-    const p1 = grain(shoot(s.scene, [eye[0] + 0.05, eye[1], eye[2] - 0.05], at, 40), 82); photos[8] = { main: url(p0), next: [url(p1)], marks }; }
+    const eye = [B.hole[0] - 1.75, at[1] + 0.15, at[2] + 0.45];
+    const p0 = grain(shoot(s.scene, eye, at, 38), 81), marks = { colour: boxOf([where(B.hole), where(B.perch)], 0.06) }; marks.bill = marks.colour; marks.body = marks.colour; marks.wings = marks.colour;
+    const p1 = grain(shoot(s.scene, [eye[0] + 0.05, eye[1], eye[2] - 0.05], at, 38), 82); photos[8] = { main: url(p0), next: [url(p1)], marks }; }
   applyLook(s, keepLook, { centre: [-20, 18], half: 40 });
 
   // ---- 3, 4 and 6: under water. Each underwater camera is a small scene of its own, from the reserve's buildUnderwater ---------------------------
   clearAir(() => {
     const u4 = newScene(20), w4 = buildUnderwater(u4, 'C4', { weed: 'today' });
     // 3. 01:05: a long dark shape in dim water, very like a fish; the next pictures at 02:05 and 03:05, in exactly the same place
-    const b = w4.branch, bp = b.getWorldPosition(new THREE.Vector3()), e3 = [bp.x - 1.2, bp.y + 1.1, bp.z + 6.5], a3 = [bp.x, bp.y + 0.1, bp.z];   // a little above it and further off, so that it lies as one long shape against the paler water and its twigs stand up like fins
-    const p3 = [0, 1, 2].map((k) => dimmed(shoot(u4.scene, e3, a3, 40), 0.9, 30 + k)); const bw = (x, y, z) => b.localToWorld(new THREE.Vector3(x, y, z));
-    shoot(u4.scene, e3, a3, 46); const m3 = { fins: boxOf([where(bw(0.9, 0.1, 0.6)), where(bw(-0.7, 0.1, -0.5)), where(bw(1.5, 0.3, 1.1))], 0.03), eye: boxOf([where(bw(-0.6, 0, -1.9)), where(bw(-0.9, 0.1, -2.1))], 0.05) };
+    const b = w4.branch, bp = b.getWorldPosition(new THREE.Vector3()), e3 = [bp.x - 0.6, bp.y + 1.6, bp.z + 4.0], a3 = [bp.x, bp.y + 0.1, bp.z];
+    b.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.lerp(new THREE.Color('#4a6a34'), 0.6); } });   // weed has grown green over the sunken branch, the colour of a pike in murky water   // level with it and a little below the middle, so that it lies as one long dark body against the paler water and its twigs stand up like fins
+    const lift = new THREE.PointLight('#cfe8a8', 4, 3, 1.6); lift.position.set(bp.x - 0.2, bp.y + 1.0, bp.z + 0.8); u4.scene.add(lift);   /* the camera's own lamp, so the long body stands out from the bed */
+    const p3 = [0, 1, 2].map((k) => murk(dimmed(shoot(u4.scene, e3, a3, 42), 1.0, 30 + k), 1.6 + k * 0.2)); const bw = (x, y, z) => b.localToWorld(new THREE.Vector3(x, y, z));
+    shoot(u4.scene, e3, a3, 42); const m3 = { fins: boxOf([where(bw(0.9, 0.1, 0.6)), where(bw(-0.7, 0.1, -0.5)), where(bw(1.5, 0.3, 1.1))], 0.03), eye: boxOf([where(bw(-0.6, 0, -1.9)), where(bw(-0.9, 0.1, -2.1))], 0.05) };
     m3.length = boxOf([where(bw(1.2, 0, 1.6)), where(bw(-1.2, 0, -1.6))], 0.02); m3.spots = m3.length;
-    photos[3] = { main: url(p3[0]), next: [url(p3[1]), url(p3[2])], marks: m3 };
+    photos[3] = { main: url(p3[0]), next: [url(p3[1]), url(p3[2])], marks: m3 }; u4.scene.remove(lift);
     // 6. 12:00 yesterday: dark green, nothing to be made out; the next is just as dark
-    const p6 = [[-2.4, -1.6, 1.0, -3.2, -1.9, -8], [-2.2, -1.5, 0.6, -2.0, -2.0, -9]].map(([ex, ey, ez, ax, ay, az], k) => dimmed(shoot(u4.scene, [ex, ey, ez], [ax, ay, az], 52), 0.3, 60 + k));
+    const p6 = [[-2.4, -1.6, 1.0, -3.2, -1.9, -8], [-2.2, -1.5, 0.6, -2.0, -2.0, -9]].map(([ex, ey, ez, ax, ay, az], k) => deep(dimmed(shoot(u4.scene, [ex, ey, ez], [ax, ay, az], 52), 0.6, 60 + k), 60 + k));
     photos[6] = { main: url(p6[0]), next: [url(p6[1])], marks: {} };
     // 4. 05:50 yesterday: a bright shoal of spotted fish over pale stones; next, more of the same
     const u1 = newScene(20), w1 = buildUnderwater(u1, 'C1'), sh = w1.fish, e4 = [0.4, -1.3, 0.6], a4 = [0.6, -1.6, -6.2];
     // only the shoal's own clock is set here (the fish themselves are creatures, whose tick needs the time since the last picture)
     const swim = (t) => sh.children.forEach((q) => { if (!q.body && q.userData.tick) q.userData.tick(t); });
-    swim(3.0); const p4 = grain(shoot(u1.scene, e4, a4, 50), 41);
+    swim(3.0); { const cs = sh.fish.map((f) => worldOf(f)), mid = cs.reduce((a, b) => a.add(b), new THREE.Vector3()).multiplyScalar(1 / cs.length), d = mid.clone().sub(V3(e4)).normalize();
+      const near = cs.sort((p, q) => p.distanceTo(V3(e4)) - q.distanceTo(V3(e4)))[0]; e4.splice(0, 3, ...near.clone().addScaledVector(d, -1.1).add(V3([0, 0.08, 0])).toArray()); a4.splice(0, 3, ...near.toArray()); }   // close to the nearest trout, with the shoal behind it
+    const p4 = grain(shoot(u1.scene, e4, a4, 46), 41);
     const fish = sh.fish.map((f) => where(worldOf(f))), m4 = { spots: boxOf(fish, 0.03), length: boxOf(fish.slice(0, 3), 0.04), fins: boxOf(fish.slice(0, 4), 0.04), eye: boxOf(fish.slice(0, 2), 0.04) };
-    swim(11.0); const p4b = grain(shoot(u1.scene, e4, a4, 50), 42);
+    swim(11.0); const p4b = grain(shoot(u1.scene, e4, a4, 46), 42);
     photos[4] = { main: url(p4), next: [url(p4b)], marks: m4 };
     for (const u of [u4, u1]) { u.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); if (u.sun.shadow.map) { u.sun.shadow.map.dispose(); u.sun.shadow.map = null; } }
   });

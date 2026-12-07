@@ -520,7 +520,10 @@ function hudFrame(t) { const w = view.clientWidth, h = view.clientHeight;
     // in the close view the bubble stands to the right of Nell's head, so that it never covers the reading by the probe
     if (st.close) { const bx = Math.min(w - bw - 8, nx + 46), by = Math.max(70, Math.min(h - bh - 6, ny - bh / 2 - 20)); at(nellB, bx, by); tail(nellTail, bx + 4, by + bh / 2, nx + 6, ny); }
     else { const bx = Math.min(w - bw - 8, nx - bw - 30), by = Math.min(h - bh - 6, ny - bh / 2); at(nellB, bx, by); tail(nellTail, bx + bw - 4, by + bh / 2, nx - 6, ny); } } }
-  if (!kitB.classList.contains('hide')) { if (performance.now() > st.kitUntil) { kitB.classList.add('hide'); kitTail.classList.add('hide'); } else { const [kx, ky] = scr(kit.position.x, kit.position.y + 1.1, kit.position.z); const bw = kitB.offsetWidth, bh = kitB.offsetHeight; const bx = Math.max(8, Math.min(w - bw - 8, kx - bw - 10)), by = Math.min(h - bh - 10, ky + 60); at(kitB, bx, by); tail(kitTail, bx + bw - 24, by + 2, kx - 4, ky + 18); } }
+  if (!kitB.classList.contains('hide')) { if (performance.now() > st.kitUntil) { kitB.classList.add('hide'); kitTail.classList.add('hide'); } else { const [kx, ky] = scr(kit.position.x, kit.position.y + 1.1, kit.position.z); const bw = kitB.offsetWidth, bh = kitB.offsetHeight; // Kit's bubble stands on the grass just below the lower beds, to the left of Kit, and never over the forecast sign, its button or the tank label
+    const by = Math.min(h - bh - 10, ky + 18); let bx = Math.max(8, Math.min(w - bw - 8, kx - bw - 10));
+    const fl = fc.offsetLeft, ft = fc.offsetTop; if (!fc.classList.contains('hide') && by + bh > ft && bx < fl + fc.offsetWidth) bx = fl + fc.offsetWidth + 10;
+    at(kitB, bx, by); tail(kitTail, bx + bw - 24, by + 2, kx - 4, ky + 18); } }
   // the signs stand across the top of the picture, under the title, where they cover no bed and no person (they wrap into two rows when narrow)
   { const sw = signs.offsetWidth; at(signs, (w - sw) / 2, SIGNS_TOP()); }
   hud.classList.toggle('close', !!st.close);

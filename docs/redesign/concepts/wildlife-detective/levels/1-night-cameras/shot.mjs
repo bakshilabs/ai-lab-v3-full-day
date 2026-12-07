@@ -18,9 +18,6 @@ try {
     await p.waitForFunction(() => window.wild && window.wild.ready, null, { timeout: 120000 }); console.log(name, 'ready after', Date.now() - t0, 'ms');
     await p.waitForTimeout(+ms); await p.screenshot({ path: path.join(out, `${name}.jpg`), type: 'jpeg', quality: 85 }); console.log(`pictures/check/${name}.jpg`, await p.evaluate(() => JSON.stringify({ step: window.wild.step, open: window.wild.open })));
     if (opt('--eval')) { console.log('EVAL', await p.evaluate(opt('--eval'))); if (args.includes('--after')) { await p.waitForTimeout(1200); await p.screenshot({ path: path.join(out, `${name}-after.jpg`), type: 'jpeg', quality: 85 }); console.log(`pictures/check/${name}-after.jpg`); } }
-    // --cams '[["name", [eye], [at], fov], ...]' takes a picture from each of these cameras, for composing the visits
-    if (opt('--cams')) for (const [cn, eye, at, fov] of JSON.parse(opt('--cams'))) { await p.evaluate(([e, a, f]) => { const C = window.wild.debug().CAM; C.eye = e; C.at = a; C.fov = f; }, [eye, at, fov]);
-      await p.waitForTimeout(700); await p.screenshot({ path: path.join(out, `${name}-${cn}.jpg`), type: 'jpeg', quality: 85 }); console.log(`pictures/check/${name}-${cn}.jpg`); }
     if (args.includes('--photos')) { const d = path.join(out, 'photos'); fs.mkdirSync(d, { recursive: true }); const all = await p.evaluate(() => window.wild.pictures());
       for (const [k, u] of Object.entries(all)) save(path.join(d, `${k}.jpg`), u); console.log('saved', Object.keys(all).length, 'pictures to pictures/check/photos/'); }
     await p.close(); }

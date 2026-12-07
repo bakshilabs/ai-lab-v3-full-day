@@ -110,6 +110,8 @@ html, body { background: #f1d9a8; }
 .forecast { width: 440px; display: grid; grid-template-columns: auto 1fr; grid-template-areas: "news news" "row go"; gap: 8px 12px; align-items: center; padding: 9px 10px 10px 12px; }
 .forecast .row { grid-area: row; } .forecast .news { grid-area: news; } .forecast .btn { grid-area: go; min-height: 56px; }
 @media (max-width: 1100px) { .forecast { width: 400px; } .forecast .time { font-size: 30px; } }
+/* on a narrow window the three cards stand beside the diary, not above it, so that the band does not grow and squash the picture */
+@media (max-width: 1100px) { .tray { flex-wrap: nowrap; } .tray .hang { font-size: 15px; min-height: 46px; } .tray .hang svg { width: 32px; height: 32px; } }
 /* a picture of rain beside the flag of a bed that the rain will soak: a picture only, never yellow */
 .rainmark { width: 46px; height: 46px; display: grid; place-items: center; background: #eaf2fb; border: 3px solid #3d5a80; border-radius: 50%; box-shadow: 0 3px 6px rgba(20,24,40,.3); }
 .rainmark svg { width: 34px; height: 34px; }

@@ -28,7 +28,16 @@ These five short lines were needed and are not in the brief. They are placeholde
 12. **A click between two jars** of a rack counts for the nearest jar, so that a careless click is not lost.
 13. **After tomorrow has passed,** the result appears at once, and the cloud drifts back to where the child left it over one second. The handles take their yellow back when it arrives. This keeps the longest wait at the brief's 11.2 seconds.
 
-## Questions
+14. **A click on the open sky** sends a small gust that flutters the windsock and bends the grass, with a whoosh. It fills no jars. The brief does not say what the sky does; every other thing in the picture already answered.
+15. **The Forecaster's best guess on the result** is drawn in a pale blue-grey on a dashed rack, so that it reads as a guess beside the child's colour and the real day's glowing jars. Before this, its filled cells were nearly white and could not be counted.
+16. **The cloud** is drawn a little smaller than the shared cloud of that size (four fifths), so that it fits in the corner of the sky with its ring clear below it.
 
-1. The band is 280 pixels tall for the whole level, because the four sky cards with their racks need that height. During the first step the band holds only Florence's words and the jar counter, so its lower half is empty paper. Should the band be shorter during the first step and grow when the cards are printed? The builder did not do this, because the picture would change size in the middle of the level.
-2. The sky pictures on the cards are small (80 by 40 pixels, and 62 by 31 for "or it could be"). They are readable at full size but not at a glance. Should the cards be wider, with fewer of the band's other things beside them?
+## Questions answered by the director (7 Dec 2026)
+
+1. The band is now short (200 pixels, 220 on narrow screens) while the child is the weather, and grows to 330 (340) over 0.6 seconds when the Forecaster prints the cards. It never shrinks again. The cloud's shadow keeps its place on the land while the picture changes shape, so the jars do not change by themselves.
+2. The sky cards are wider (244 pixels), and their pictures are 128 by 64 and 94 by 47 (100 by 50 and 72 by 36 on a 1024-pixel screen, where "or it could be" wraps onto two lines). The swaying cards stay inside the tray.
+3. The cloud now has a blue-grey underside, no haze, and a soft dark outline.
+
+## Questions still open
+
+1. On a 1024-pixel screen the sky pictures are only about one and a quarter times their old size, because four cards and the earlier day must fit across. Is that enough there?
