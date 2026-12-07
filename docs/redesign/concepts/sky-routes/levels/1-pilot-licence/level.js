@@ -289,6 +289,7 @@ function flyStep(dt) {
   if (F.y < fl) F.y = Math.min(fl, F.y + 12 * dt); F.y = Math.min(34, Math.max(F.y, floorAt(F.x, F.z)));
   towersPush(dt);
   me.set(F.x, F.y, F.z, F.h); me.setTilt(TILT * sp / 7, clamp(-rate * 0.3, -0.35, 0.35));
+  if (F.hum && F.hum.speed) F.hum.speed(clamp(0.25 + (sp - 2.5) / 4.5 * 0.55 + cIn * 0.2, 0, 1));   // the hum rises with speed and climbing, and falls when slowing (SOUND-NOTES.md)
   trackPath(); watch(dt);
 }
 // within 3 units of a tower wall and lower than 2 above its top: pushed gently round it, and turned along the wall. Never a crash, never a stop
@@ -444,6 +445,7 @@ function holdToLand() {
 function downStep(dt) {
   if (F.landTo != null) F.vy = Math.min(F.landTo, F.vy + 2.5 * dt); else if (F.down) F.vy = Math.min(6, F.vy + 2.5 * dt); else F.vy = Math.max(0, F.vy - 6 * dt);
   F.y -= F.vy * dt; const rest = F.target[1] + padH(F.target) + F.restOff; trackPath();
+  if (F.hum && F.hum.speed) F.hum.speed(0.3 - Math.min(1, F.vy / 6) * 0.25);   // coming down, the hum sinks a little with the speed of the fall (SOUND-NOTES.md)
   if (F.y <= rest) { F.y = rest; me.set(F.x, F.y, F.z, F.h); touch(F.vy); return; }
   me.set(F.x, F.y, F.z, F.h);
 }

@@ -8,7 +8,9 @@ import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { buildDistrict, districtLook, applyLook } from '../../district/district.js';
 import { drone, taxi, emergencyDrone, noFly, fleetColour } from '../../district/craft.js';
 import { groundAt } from '../../district/layout.js';
-import { alert as skyAlert, urgent, thud, whoosh, hum } from '../../district/sky-sound.js';
+import { alert as skyAlert, urgent, thud, whoosh, hum, ambience } from '../../district/sky-sound.js';
+// the town's quiet open air at dusk, half past five, from the child's first press (LOOK-AND-FEEL-UPGRADE.md B5 1; added with the sound, SOUND-NOTES.md)
+window.addEventListener('pointerdown', () => { try { ambience(17.5); } catch (e) { /* no sound */ } }, { once: true, capture: true });
 import * as MD from './model.js';
 
 setPlace({ number: 3, town: 'Sky Routes', level: 'Make Way!' });
@@ -272,6 +274,7 @@ let lastT = null, firstDrawn = false;
 s.tick = (t) => {
   const real = lastT === null ? 0 : Math.min(3, Math.max(0, t - lastT)); lastT = t;
   town.tick(t); nurse.tick(t); for (const k of crafts) k.api.tick(t); FEEL.eClock += real * FEEL.eRate; if (S.step !== 'roof' || S.rising) E.tick(FEEL.eClock);
+  if (FEEL.hum && FEEL.hum.speed) FEEL.hum.speed(0.2 + 0.5 * FEEL.eRate);   // the emergency drone's hum sinks as its rotors slow on landing (SOUND-NOTES.md)
   if (!firstDrawn) { firstDrawn = true; if (counts.firstAction === null && S.step === 'roof') counts.firstAction = +(performance.now() / 1000).toFixed(1); }
   if (S.step === 'roof' || S.step === 'path') { S.idleT += real * SPEED; if (!S.gliding) placeIdle(); }
   if (S.step === 'roof') { for (const k of crafts) k.api.group.visible = !nearCam(k); const p = 1 + 0.08 * Math.sin(t * 5); ringE.scale.set(p, p, p); }

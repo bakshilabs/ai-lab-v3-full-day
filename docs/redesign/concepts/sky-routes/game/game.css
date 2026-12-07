@@ -18,6 +18,10 @@
 .plate.sign img { width: 52px; height: 52px; flex: none; display: block; }
 .plate.sign.open { background: var(--ui-sun, #ffd257); animation: nod 2.6s ease-in-out infinite; }
 .plate.sign.open:hover { filter: brightness(1.05); }
+/* a played sign can be clicked to play again, so it looks like a white button: hard shadow and a hover (7 Dec 2026) */
+.plate.sign.open, .plate.sign.played { box-shadow: 0 5px 0 var(--ui-ink); }
+.plate.sign.played:hover { background: #eef3fb; box-shadow: 0 7px 0 var(--ui-ink); }
+.plate.sign.open:hover { box-shadow: 0 7px 0 var(--ui-ink); }
 .plate.sign.locked { background: #e4e7ec; color: #5f6878; border-color: #8f98aa; box-shadow: 0 4px 0 #8f98aa; cursor: default; }
 .plate.sign.locked img { opacity: 0.55; }
 @keyframes nod { 0%, 100% { transform: translate(-50%, -100%); } 50% { transform: translate(-50%, calc(-100% - 5px)); } }
@@ -48,6 +52,7 @@
 .bar { flex: none; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; background: var(--ui-ink); color: #fff; font: 700 15px/1 var(--ui-body); white-space: nowrap; overflow: hidden; }
 .bar button { height: 30px; padding: 0 14px; background: var(--ui-paper); border: 0; border-radius: 999px; font: 800 15px/1 var(--ui-display); color: var(--ui-ink); cursor: pointer; }
 .bar button:hover { background: #fff; } .bar button:focus-visible { outline: 3px solid var(--ui-sun); outline-offset: 2px; }
+.bar button { box-shadow: 0 3px 0 #0b1222; } .bar button:active { transform: translateY(2px); box-shadow: 0 1px 0 #0b1222; } /* a key on the bar, so it looks pressable (7 Dec 2026) */
 .app.asleep .view { flex: none; width: 4px; height: 4px; }
 .top .step { margin: 0 auto 0 0; }
 

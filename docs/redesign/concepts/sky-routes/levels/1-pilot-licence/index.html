@@ -19,7 +19,7 @@
   .help.u { left: 50%; top: 78px; transform: translateX(-50%); } .help.d { left: 50%; bottom: 14px; transform: translateX(-50%); }
   .help.off { opacity: 0; }
   /* the yellow arrow at the edge that points to the beam when the beam is out of the picture */
-  .toBeam { width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: var(--ui-sun); border: 3px solid var(--ui-ink); box-shadow: 0 4px 0 var(--ui-ink); display: grid; place-items: center; }
+  .toBeam { width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: #fff; border: 3px solid var(--ui-ink); box-shadow: 0 3px 10px rgba(31, 42, 68, .35); display: grid; place-items: center; } /* a pointer, not a button: white, no hard shadow (7 Dec 2026) */
   .toBeam svg { width: 40px; height: 40px; }
   /* Florence's warning: a sign with an arrow at the edge on the side the other drone comes from */
   .warn { display: flex; align-items: center; gap: 6px; padding: 8px 12px; background: #ff8a2a; border: 3px solid var(--ui-ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ui-ink); animation: pulse .5s ease-in-out infinite alternate; }

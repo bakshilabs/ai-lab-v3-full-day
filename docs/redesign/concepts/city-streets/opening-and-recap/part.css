@@ -9,7 +9,7 @@
 .places .pl { display: grid; justify-items: center; gap: 2px; width: 82px; padding: 5px 2px 4px; background: #fff; border: 3px dashed var(--ui-ink-soft); border-radius: 12px; font: 700 13px/1.1 var(--ui-body); color: var(--ui-ink-soft); }
 .places .pl b { font: 800 14px/1.1 var(--ui-display); color: var(--ui-ink); white-space: nowrap; }
 .places .pl i { font-style: normal; }
-.places .pl.seen { border-style: solid; border-color: var(--ui-ink); background: var(--ui-sun); color: var(--ui-ink); }
+.places .pl.seen { border-style: solid; border-color: var(--ui-ink); background: #e3eaf5; color: var(--ui-ink); } /* not clickable, so not yellow (7 Dec 2026) */
 .places .pl.now { outline: 4px solid var(--ui-ink); outline-offset: 1px; }
 .minipic { display: block; border-radius: 6px; background: #fffdf0; }
 /* the counts of each test: one row for each goal that has been tried */

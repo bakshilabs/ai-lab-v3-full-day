@@ -68,7 +68,7 @@ if (!OFF) {
         else if (inView) { const h = toyOnRay(rr); if (h) res = { type: 'toy', o: h.o, kind: h.o.userData.alive.kind, key: h.o, local: h.local };
           else { const t = (groundY() - rr.ray.origin.y) / rr.ray.direction.y; res = t > 0 && Number.isFinite(t) ? { type: 'ground', kind: 'ground', point: rr.ray.at(t, new THREE.Vector3()) } : { type: 'sky', kind: 'sky' }; } }
         else res = { type: 'paper', kind: 'paper' }; } }
-    if (scan) scan.looks.push(performance.now() - t0); return res; }
+    if (scan && live) scan.looks.push(performance.now() - t0); return res; }
 
   // ---- reactions in the picture -------------------------------------------------------------------------------------------------------------
   const reacting = new Map(); let raf = 0;
@@ -97,11 +97,11 @@ if (!OFF) {
     const old = reacting.get(o); if (old) { if (mode === 'hover' || old.mode === 'click') return null; end(old); }
     const { h, sy, amp } = sizeOf(o), lb = a.lbox, pivot = new THREE.Vector3((lb.min.x + lb.max.x) / 2, a.hang ? lb.max.y : lb.min.y, (lb.min.z + lb.max.z) / 2);
     const lift = Math.min(0.9, Math.max(0.12, 0.18 * h)) / sy; const r = { o, mode, list, t0: performance.now() + (extra.delay || 0), end: endOf(list), amp, lift, pivot, w: null, moved: 0, name: nameOf(o), kind: a.kind };
-    reacting.set(o, r); if (scan) { r.rec = { name: r.name, kind: a.kind, mode, moved: false, sound: null }; scan.reactions.push(r.rec); setTimeout(() => { if (reacting.get(o) === r) { apply(r, r.end / 2); if (r.dev > 0.004) r.rec.moved = true; } }, (extra.delay || 0) + r.end / 2); }
+    reacting.set(o, r); if (scan) { r.rec = { name: r.name, kind: a.kind, mode, moved: false, sound: null }; scan.reactions.push(r.rec); setTimeout(() => { if (reacting.get(o) === r) apply(r, r.end * 0.45); }, (extra.delay || 0) + r.end * 0.3); }
     loop(); return r; }
   function apply(r, t) { if (!r.w) { if (!r.o.parent) return; r.w = wrap(r.o, r.pivot); } const s = stateAt(r.list, t, r.amp), W = r.w.W, D = Math.PI / 180;
     W.position.copy(r.w.base); W.position.y += s.dy * r.lift; W.rotation.set(s.rx * D, s.ry * D, s.rz * D); W.scale.set(1 + s.sx, 1 + s.sy, 1 + s.sx);
-    if (r.o.userData.alive.turns && s.spin) { const p = r.o.userData.alive.turns; if (r.spin0 === undefined) r.spin0 = p.rotation.y; } r.dev = Math.max(r.dev || 0, Math.abs(s.sx) + Math.abs(s.sy) + Math.abs(s.rx) * D + Math.abs(s.ry) * D + Math.abs(s.rz) * D + Math.abs(s.dy) * 0.2 + Math.abs(s.spin) * D); }
+    if (r.o.userData.alive.turns && s.spin) { const p = r.o.userData.alive.turns; if (r.spin0 === undefined) r.spin0 = p.rotation.y; } r.dev = Math.max(r.dev || 0, Math.abs(s.sx) + Math.abs(s.sy) + Math.abs(s.rx) * D + Math.abs(s.ry) * D + Math.abs(s.rz) * D + Math.abs(s.dy) * 0.2 + Math.abs(s.spin) * D); if (r.rec && r.dev > 0.004 && r.w && r.w.W.parent) r.rec.moved = true; }
   function end(r) { if (r.w) unwrap(r.w); r.w = null; reacting.delete(r.o); }
   function frame(now) { raf = 0; if (cur !== sceneSeen) { settleAll(); sceneSeen = cur; }
     const hold = scan && scan.hold != null ? scan.hold : null;   // scan.mjs can hold every reaction at one moment to take its picture

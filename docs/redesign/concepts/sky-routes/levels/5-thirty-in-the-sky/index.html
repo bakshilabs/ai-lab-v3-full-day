@@ -57,7 +57,7 @@
   .desk .cb.on { padding: 3px 22px 3px 6px; color: var(--keyline); background: linear-gradient(#ffe08a, var(--lamp)); box-shadow: 0 0 0 3px rgba(255, 200, 61, .35), 0 0 18px rgba(255, 200, 61, .55); transform: translateY(3px); }
   .desk .cb.on::after { content: ''; position: absolute; right: 7px; top: 50%; width: 7px; height: 14px; margin-top: -10px; border: solid var(--keyline); border-width: 0 4px 4px 0; transform: rotate(45deg); }
   .desk .cb:disabled { cursor: default; color: #aeb9d3; border-style: dashed; box-shadow: none; background: #26324f; }
-  .desk .cb.on:disabled { color: var(--keyline); border-style: solid; background: linear-gradient(#ffe08a, var(--lamp)); }
+  .desk .cb.on:disabled { color: var(--keyline); border-style: solid; background: #c9d3ea; box-shadow: none; } /* a key that cannot be pressed is grey, not yellow (7 Dec 2026) */
   .zones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .zones .cb { display: flex; align-items: center; gap: 8px; text-align: left; }
   .desk .zones .cb.on { padding: 4px 8px; } .desk .zones .cb.on::after { display: none; }   /* the red switch already shows that a zone is on */
@@ -110,7 +110,7 @@
   .drow .again { margin-left: auto; }
   .daycard .rb, .daycard .pg { flex: none; min-width: 84px; min-height: 42px; padding: 3px 10px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ui-ink); font: 700 17px/1 var(--ui-body); cursor: pointer; }
   .daycard .rb.latest { outline: 4px solid var(--ui-ink); outline-offset: 2px; }
-  .daycard .rb.on { background: var(--ui-sun); }
+  .daycard .rb.on { background: #e3eaf5; }
   .daycard .pg[hidden] { display: none; }
   .daycard .pg:disabled { opacity: .45; cursor: default; }
   .daycard.shut { padding: 6px 8px 4px; } .daycard.shut .drow { display: none; }

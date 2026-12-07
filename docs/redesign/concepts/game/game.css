@@ -31,6 +31,7 @@ body.home .step small { display: block; margin-top: 5px; font: 700 17px/1 var(--
 .bar { flex: none; display: flex; align-items: center; gap: 14px; height: 44px; padding: 0 12px; background: var(--ui-ink); color: #fff; font: 700 16px/1 var(--ui-body); }
 .bar button { height: 32px; padding: 0 14px; background: var(--ui-paper); border: 0; border-radius: 999px; font: 800 16px/1 var(--ui-display); color: var(--ui-ink); cursor: pointer; }
 .bar button:hover { background: var(--ui-sun); } .bar button:focus-visible { outline: 3px solid var(--ui-sun); outline-offset: 2px; }
+.bar button { box-shadow: 0 3px 0 #0b1222; } .bar button:active { transform: translateY(2px); box-shadow: 0 1px 0 #0b1222; } /* a key on the bar, so it looks pressable (7 Dec 2026) */
 .bar .where { margin-left: auto; } .bar .where b { font: 800 17px/1 var(--ui-display); }
 .bar .ui-progress { height: 34px; padding: 0 4px; gap: 4px; border: 0; box-shadow: none; background: none; }
 .bar .ui-progress li { width: 26px; height: 26px; border-width: 2px; border-color: #fff; font-size: 14px; border-radius: 7px; }

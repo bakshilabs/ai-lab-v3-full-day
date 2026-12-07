@@ -11,7 +11,8 @@ import { buildDistrict, districtLook, applyLook } from '../district/district.js'
 import { drone, taxi, pad, noFly, fleetColour } from '../district/craft.js';
 import { SITES, AREAS, POINTS } from '../district/layout.js';
 import { findWay } from '../district/routes.js';
-import { playFor, stop as stopMusic } from '../../game/music.js';
+import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush, playing as musicNow } from '../../game/music.js';
+import { ambience, pressedInFrame } from '../district/sky-sound.js';
 
 // ---- the levels ------------------------------------------------------------------------------------------------------------------------------
 // sign: where the sign stands (brief's table; Thirty in the Sky now stands on Tower Square at the tower's foot, because from the closer camera the top of the
@@ -330,7 +331,7 @@ function showMap(before = null, playedBefore = null) {
     const held = () => new Promise((go) => { if (!window.game.hold) return go(); window.game.halfway = true; const w = () => { if (!window.game.hold || map !== me) { window.game.halfway = false; go(); } else setTimeout(w, 100); }; w(); });
     tw(1.3, (k) => step(k * 0.5)).then(held).then(() => tw(1.3, (k) => step(0.5 + k * 0.5))).then(() => finishArrival(rec));
   }, 800 / SPEED); }
-function finishArrival(rec) { busy = false; for (const L of Object.values(layers)) L.show(1); setTime(timeOf(played)); for (const sg of signs) styleSign(sg, rec.colour); requestAnimationFrame(() => requestAnimationFrame(unclutter)); window.game.arriving = false; window.game.mapShown++; }
+function finishArrival(rec) { busy = false; for (const L of Object.values(layers)) L.show(1); setTime(timeOf(played)); for (const sg of signs) styleSign(sg, rec.colour); requestAnimationFrame(() => requestAnimationFrame(unclutter)); window.game.arriving = false; window.game.mapShown++; air(); }
 
 // the two quiet buttons at the top right of the map
 // "AI Lab start page" goes four folders up, as City Streets does; on the AI Lab site that is where the start page is expected (not tried on the site)
@@ -378,23 +379,42 @@ function open(i, extra = '', whole = false) { playing = i; ended = -1; snap = re
 // a level's last screen must not offer "Play again" inside the game: any button with exactly those words is put out of sight (the levels are not changed)
 function tidy(f) { if (f !== frame) return; try { const d = f.contentDocument, hide = () => { for (const b of d.querySelectorAll('button')) if (b.textContent.trim() === 'Play again' && b.style.display !== 'none') b.style.display = 'none'; };
   tidier = new f.contentWindow.MutationObserver(hide); tidier.observe(d.documentElement, { childList: true, subtree: true, characterData: true }); hide(); } catch (e) { /* the level is left as it is */ } }
-// the level shows its own chip, name and placeholder note, so the bar above it holds only the "Town map" button (director's answer 5)
-function bar() { const el = $('bar'); el.innerHTML = `<button type="button" data-back>${esc(W.back)}</button>`;
-  el.querySelector('[data-back]').onclick = leave; }
+// the level shows its own chip, name and placeholder note, so the bar above it holds only the "Town map" button (director's answer 5), and the music button
+// with the same words as Eco Town's and City Streets' (added with the music, 7 December 2026; SOUND-NOTES.md)
+function bar() { const el = $('bar'); el.innerHTML = `<button type="button" data-back>${esc(W.back)}</button><button type="button" data-music aria-pressed="${musicOn()}">${esc(musicOn() ? 'Music on' : 'Music off')}</button>`;
+  el.querySelector('[data-back]').onclick = leave; el.querySelector('[data-music]').onclick = () => { setMusic(!musicOn()); bar(); }; }
 function levelEnded() { if (playing < 0) return; if (ended !== playing) { ended = playing; if (!has(playing)) { played.push(playing); played.sort(); saveGame(); } } }
 // back to the town map: the frame is taken away, and the map shows what the level added
 function leave() { if (playing < 0) return; playing = -1; if (tidier) tidier.disconnect(); tidier = null; frame = null; if (snap) { snap.__newest = { ...newest }; noteNewest(snap, readRecord()); } showMap(snap, snapList); music(); }
 addEventListener('message', (e) => { if (!frame || e.source !== frame.contentWindow || !e.data || typeof e.data !== 'object') return;
-  if (e.data.skyRoutes === 'end') levelEnded(); else if (e.data.skyRoutes === 'next') { levelEnded(); leave(); } });
+  if (e.data.skyRoutes === 'end') levelEnded(); else if (e.data.skyRoutes === 'next') { levelEnded(); leave(); } else if (e.data.skyRoutes === 'duck') duck(); });
 // an empty scene that costs nothing to draw, behind a level while it is played
 const empty = (() => { const s = newScene(10, {}); Object.assign(s, { eye: [0, 3, 10], at: [0, 3, 0], fov: 40, still: true }); return s; })();
 
-// ---- music: the owner has not chosen music for Sky Routes. A lighter piece on the map and in levels 0 to 3 and 6, the calmest in 4 and 5 ----------
-let heard = false; const PIECE = (i) => (i === 4 || i === 5 ? 2 : 0);
-function music() { if (heard) playFor(PIECE(Math.max(0, playing))); }
-const first = () => { if (heard) return; heard = true; music(); };
-addEventListener('pointerdown', first, true);
-function hearPress(f) { try { f.contentWindow.addEventListener('pointerdown', first, true); } catch (e) { /* the music starts on the next press on the map */ } }
+// ---- music (DIRECTION.md section 9, game/BRIEF.md "Music", SOUND-NOTES.md) ------------------------------------------------------------------------
+// The owner has not chosen music for Sky Routes, so it reuses two of the four pieces the owner chose for Eco Town, through the same player as Eco Town
+// and City Streets (../../game/music.js). A lighter piece, Flowerbed Fields, on the map and in levels 0 to 3 and 6; the calmest, Summer Sunday, quieter,
+// in levels 4 and 5. Both are quieter than in Eco Town (0.22), as in City Streets (0.16), and the night (the map after Thirty in the Sky, and Your Rule
+// Book) is quieter still. One piece plays at a time; a change of piece fades the old one out as the new one fades in. The music begins with the child's
+// first press, here or inside a level, pauses while the page is hidden, dips to six tenths for 2 seconds when Florence warns of something in a level,
+// and the "Music on / Music off" button in the bar above a level turns it off (the choice is shared with Eco Town, City Streets and the start page).
+// To change a piece, change its name here.
+export const MUSIC = {
+  map: { piece: 'flowerbed-fields', vol: 0.16 }, mapNight: { piece: 'flowerbed-fields', vol: 0.12 },
+  levels: [{ piece: 'flowerbed-fields', vol: 0.16 }, { piece: 'flowerbed-fields', vol: 0.16 }, { piece: 'flowerbed-fields', vol: 0.16 }, { piece: 'flowerbed-fields', vol: 0.16 },
+    { piece: 'summer-sunday', vol: 0.12 }, { piece: 'summer-sunday', vol: 0.12 }, { piece: 'flowerbed-fields', vol: 0.12 }],
+};
+let heard = false, duckTimer = 0;
+const tune = () => (playing >= 0 ? MUSIC.levels[playing] : timeOf(played) >= 19 ? MUSIC.mapNight : MUSIC.map);
+function music() { if (!heard) return; clearTimeout(duckTimer); const m = tune(); playPiece(m.piece, m.vol); air(); }
+// Florence warns in a level: the music dips to six tenths and comes back after 2 seconds (LOOK-AND-FEEL-UPGRADE.md B5 5)
+function duck() { if (!heard) return; const m = tune(); playPiece(m.piece, m.vol * 0.6); clearTimeout(duckTimer); duckTimer = setTimeout(music, 2000); }
+// the open air of the town under the map, for the map's time of day; a level has its own, so it fades out while a level is played
+function air() { if (!heard) return; try { if (playing >= 0 || !map) ambience(lookNow, false); else ambience(lookNow); } catch (e) { /* no sound */ } }
+const first = () => { if (heard) return; heard = true; pressedInFrame(); music(); };
+addEventListener('pointerdown', first, true); addEventListener('keydown', first, true);
+function hearPress(f) { try { f.contentWindow.addEventListener('pointerdown', first, true); f.contentWindow.addEventListener('keydown', first, true); } catch (e) { /* the music starts on the next press on the map */ } }
+document.addEventListener('visibilitychange', () => hush(document.hidden));
 
 // ---- the beginning -------------------------------------------------------------------------------------------------------------------------
 const jump = QS.has('step') ? Math.floor(+QS.get('step')) : NaN, mapAt = QS.has('map') ? Math.floor(+QS.get('map')) : NaN;
@@ -403,7 +423,9 @@ window.game = { LEVELS, READY, counts, padsShown: () => padsOf(readRecord()), ne
   // where things are on the page, for the script that plays the game through
   signSpot: (i) => { const q = signs[i - 1].strip.el.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; },
   personSpot: (name) => { const f = folk.find((p) => p.name === name), r = canvas.getBoundingClientRect(); return project(f.head[0], f.head[1] - 1.5, f.head[2], r); },
-  open, leave, showMap };
+  open, leave, showMap,
+  // for checking only: whether the music has begun, whether it is on, and what is playing
+  music: () => ({ heard, on: musicOn(), now: musicNow(), want: tune() }) };
 if (jump >= 0 && jump < N) { played = Array.from({ length: jump }, (_, k) => k); saveGame(); writeRecord(readyBefore(jump)); clearNewest(); setScene(empty); open(jump, QS.get('part') || '', jump === 0); }
 else if (mapAt >= 0 && mapAt < N) { played = Array.from({ length: mapAt + 1 }, (_, k) => k); saveGame(); writeRecord(readyBefore(mapAt + 1)); clearNewest(); showMap(); }
 else { const list = readGame(); if (!list || !list.includes(0)) { if (!list) { writeRecord(null); clearNewest(); } played = []; saveGame(); setScene(empty); open(0, '', true); } else showMap(); }

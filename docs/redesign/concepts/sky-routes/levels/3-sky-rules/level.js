@@ -7,7 +7,9 @@ import { buildDistrict, districtLook, applyLook } from '../../district/district.
 import { drone, taxi, noFly, fleetColour } from '../../district/craft.js';
 import { SKY_CELLS, cellOf, cellMiddle } from '../../district/routes.js';
 import { AREAS, CLOSED, POINTS, SITES, groundAt } from '../../district/layout.js';
-import { whoosh, alert, flap, bell, thud, hum } from '../../district/sky-sound.js';
+import { whoosh, alert, flap, bell, thud, hum, ambience } from '../../district/sky-sound.js';
+// the town's quiet open air for three in the afternoon, from the child's first press (LOOK-AND-FEEL-UPGRADE.md B5 1; added with the sound, SOUND-NOTES.md)
+window.addEventListener('pointerdown', () => { try { ambience(15); } catch (e) { /* no sound */ } }, { once: true, capture: true });
 import { runTest, lockedCells, rulesRecord, parseCells, GAP_WORDS } from './model.js';
 
 const T0 = performance.now();
