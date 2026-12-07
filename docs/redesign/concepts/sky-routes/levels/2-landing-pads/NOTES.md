@@ -21,7 +21,7 @@ The contact sheets are listed below, under "The contact sheets".
 
 ## The four counts
 
-In the run after the second round of repairs for the played review (6 December 2026), the sample path printed `moveOn` 1, `decisions` 5, `longestWait` 9.4 seconds and `firstAction` 1.2 seconds. The limits are 6 or fewer, 5 or more, 12 or less and under 30, so all four are within them. `--again` printed 1, 6, 9.7 and 1.5; the slow-motion run printed 1, 5, 9.3 and 1.2; `--sites 247` printed 0, 3, 9.8 and 1.5; and `--sites 568` printed 0, 3, 9.6 and 1.3. The time a low view is held for a picture (a check-only hold, see `QUESTIONS.md` item 34) is not counted in the longest wait. Every run ended with no page error, and the fit check found nothing cut or small at 1280 by 720, 1280 by 680 and 1024 by 768.
+In the run after the third round of repairs for the played review (7 December 2026), the sample path printed `moveOn` 1, `decisions` 5, `longestWait` 9.5 seconds and `firstAction` 1.4 seconds, and `--again` printed 1, 6, 9.5 and 1.3. Before that, after the second round (6 December 2026), the sample path printed 1, 5, 9.4 and 1.2. The limits are 6 or fewer, 5 or more, 12 or less and under 30, so all four are within them. In the second round `--again` printed 1, 6, 9.7 and 1.5, the slow-motion run printed 1, 5, 9.3 and 1.2; `--sites 247` printed 0, 3, 9.8 and 1.5; and `--sites 568` printed 0, 3, 9.6 and 1.3. The time a low view is held for a picture (a check-only hold, see `QUESTIONS.md` item 34) is not counted in the longest wait. Every run ended with no page error, and the fit check found nothing cut or small at 1280 by 720, 1280 by 680 and 1024 by 768.
 
 ## The brief's "finished" checklist
 
