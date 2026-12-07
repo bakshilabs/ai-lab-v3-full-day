@@ -76,7 +76,7 @@ The shared debrief (`../debrief/`) was revised for every game that uses it, beca
 
 **The evidence beside a question, and a card shown large.** Before: a white box with a dark edge and a hard shadow. After: pale paper with a thin pale edge (the card shown large keeps a soft shadow so that it stands above the board).
 
-**An answer that has been tried, or that rests once the question is answered.** Before: a pale box with a dashed dark edge, or a pale box. After: plain faint words (and its picture, for a picture answer), with no box. The answer Florence was looking for rises and has a pale teal ground with a thin teal edge, instead of a dark button shadow.
+**An answer that has been tried, or that rests once the question is answered.** Before: a pale box with a dashed dark edge, or a pale box. After: a piece of pale paper with a thin pale edge and faint words, with no yellow and no button shadow. A first try with no box at all was hard to read over the town, so the paper ground was kept. The answer Florence was looking for rises and has a pale teal ground with a thin teal edge, instead of a dark button shadow.
 
 **The cards of the jobs.** These were already paper cards and now follow the paper rule above.
 

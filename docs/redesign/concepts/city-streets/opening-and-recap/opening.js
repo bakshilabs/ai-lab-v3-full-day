@@ -111,7 +111,7 @@ B(g, -12.3, 4.5, 6.2, 3.0, 0.1, 0.17, '#d2ccbd');
 const box = (() => { const p = group(g, BOX.x, 0.25, BOX.z), FR = -1.4, RK = 2.3; p.scale.setScalar(BOX.k); p.rotation.y = Math.atan2(SEATBOX[0] - BOX.x, SEATBOX[1] - BOX.z);
   B(p, 0, 0, 7.6, 1.9, 0, 0.5, '#8d95a8'); B(p, FR, 0, 4.6, 1.4, 0.5, 5.9, '#2b3a55'); B(p, FR, 0, 5.0, 1.6, 6.4, 0.3, TEAL);
   board(p, FR, 5.1, 0.72, 4.3, 1.1, 0, (k, W, H) => { R(k, 0, 0, W, H, '#2b3a55'); T(k, 'Goal', 50, H * 0.8, 21, '#fff'); }); B(p, FR, 0.69, 4.3, 0.06, 1.1, 3.8, PAPER);
-  const fr = glowMarks(frame(p, FR, 1.3, 0.75, 3.9, 3.4, true, { fill: 0.92, t: 0.16 })), inside = card(p, 'cars', FR, 1.3, 0.79, 3.7, 0, 'on'); inside.visible = false;
+  const fr = frame(p, FR, 1.3, 0.75, 3.9, 3.4, true, { fill: 0.92, t: 0.16, c: PAPER }) /* 7 Dec 2026: the empty Goal frame cannot be pressed, so it is pale paper with its dashes, not yellow (../CLICK-AUDIT.md) */, inside = card(p, 'cars', FR, 1.3, 0.79, 3.7, 0, 'on'); inside.visible = false;
   const ask = group(p, FR, 0, 0); for (const [a, y, w, h] of [[0, 3.6, 1.3, 0.34], [0.48, 3.0, 0.34, 0.6], [0.16, 2.7, 0.98, 0.34], [-0.16, 2.2, 0.34, 0.5], [-0.16, 1.62, 0.34, 0.34]]) blk(ask, a, 0.83, w, 0.06, y, h, INK, { shadow: false, mat: GL(INK) }); ask.visible = false;
   // the rack: three cards in a column beside the frame
   B(p, RK, 0, 2.6, 1.2, 0.5, 6.95, '#8d95a8'); B(p, RK, 0, 2.8, 1.4, 7.45, 0.25, TEAL); const rack = {}, picks = {};

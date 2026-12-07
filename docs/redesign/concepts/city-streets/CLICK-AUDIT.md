@@ -10,7 +10,7 @@ No sentence was reworded. The order of the steps, the record kept on the device 
 
 - `game/click.js` and `game/click.css` are the City Streets layer. Every part's page loads `click.js` with one line before `</body>`. It shows the part's title for about three seconds, marks pressable pieces with the shared waiting effects, and puts a ring of light (a lure) under every 3D thing the child can click.
 - The shared effects come from `docs/redesign/concepts/pressable/`, imported by a relative path. That folder was not changed.
-- The shared kit (`docs/redesign/concepts/level-kit/`) was changed by the Eco Town builder at the same time. From that change City Streets receives: all kit buttons are yellow and wait with the effects, Florence's band words and the kit's signs and cards are plain, disabled buttons are hidden, and the top strip of the kit is hidden. City Streets uses the kit's exported `showTitle()`.
+- The shared kit (`docs/redesign/concepts/level-kit/`) was changed by the Eco Town builder at the same time. The change is turned on page by page with the attribute `data-press-kit` on the `<html>` element, and every City Streets page now has it (the joined game, the journey, the opening, the closing and the five parts). From that change City Streets receives: all kit buttons are yellow and wait with the effects, Florence's band words and the kit's signs and cards are plain, disabled buttons are hidden, and the top strip of the kit is hidden. City Streets uses the kit's exported `showTitle()`.
 - `game/game.js` and `game/game.css` hold the joined game: the corner button, the start screen and its progress.
 - `redesign-the-street/part.js` adds its own lures for the street slots and the crossings, because those are not the kit's hit boxes.
 
@@ -57,8 +57,9 @@ When the last part has ended, a yellow "Back to the start screen" button shows b
 | The six places in the band (Shops, School and so on, "Seen" or "Not yet") | Told only | Chips with boxes | Plain pictures and words; the current place is underlined, a seen place is darker |
 | The clock in the band | Told only | Dark panel | Plain digital figures |
 | The goal cards at the Goal frame | Pressable (3D) | Yellow-edged cards | Unchanged, each with a ring of light while it can be chosen |
-| The Goal frame | Drop place | Yellow with a dashed edge | Unchanged: it is where the chosen card goes, and the card is the press |
-| The empty goal slots on the closing screen | Told only | Grey box | A dashed outline only |
+| The empty Goal frame at the signal box | Told only | Glowing yellow with a dashed edge | Pale paper with the same dashed edge and no glow: it cannot be pressed, the card beside it is the press |
+| The three empty places on the closing goal board (in the picture) | Told only | Glowing yellow with a dashed edge | Pale paper with the same dashed edge and no glow |
+| The empty goal places in the band on the closing screen | Told only | Grey box | A dashed outline only |
 | Florence's words | Told only | Band | Plain words (from the kit) |
 | "Red light for everyone" and similar signs | Told only | Sign | Plain words with a halo (from the kit) |
 | Cars, people, lights | Toy | Toy | Unchanged |
@@ -121,13 +122,13 @@ These belong to the shared `debrief/` folder, which another builder owns, and we
 
 - The layer lives in `game/` and not in a new `ui/` folder, because `games/ecotown/build.mjs` copies only the City Streets folders it lists, and that file belongs to another builder.
 - The names of the ten towns that are neither done nor next are hidden on the journey's map, because the standard allows a name label only for the thing Florence is talking about.
-- The Goal frame in the opening keeps its yellow, because it is where a pressed card lands; the card is what the child presses.
+- The empty Goal frame in the opening and the empty places on the closing goal board were glowing yellow, but the child never presses them (the child presses a card, and the card moves there). They are now pale paper with the same dashed edge, like the empty places in the band. The words say "The Goal frame is empty", and it still looks empty.
 - The 3D rings are sized from the hit box. A tall, thin hit box (a standing person, an upright sign) gets an upright ring; a flat one gets a ring on the ground with a short beam of light.
 - The corner button opens on the part's name and number, so that the information of the old top bar is one press away.
 
 ## What the shared code could not do
 
-- The kit's own hit boxes have no ring of light; `click.js` reads `cur.picks` from the kit's stage every frame and adds one.
+- The kit puts a flat ring on the ground where each tappable box was made. City Streets moves some boxes after they are made (Traffic Detective has one box that moves to wherever Florence asks the child to click) and has many upright ones (the markers on the map board, the goal cards, standing people), where a flat ring would be a thin line. So `click.js` takes the kit's ring away and draws its own from the box as it is in every frame: upright boxes get an upright ring and no beam.
 - The parts do not use the kit's flow, so the title is shown by `clickPart()` on each page.
 - The debrief and questions could not be changed here.
 

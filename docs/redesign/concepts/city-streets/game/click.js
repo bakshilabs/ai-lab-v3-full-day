@@ -29,12 +29,16 @@ function lureLoop() { let scene = null, set = null;
   const frame = (now) => { requestAnimationFrame(frame); const s = cur; if (!s || !s.scene) return;
     if (s !== scene) { scene = s; set = s._csLures || (s._csLures = { L: makeLures(THREE, cam, canvas), map: new Map() }); }
     const { L, map } = set;
-    for (const p of s.picks || []) { if (p.lure === false || !p.mesh || !p.mesh.parent) continue; let q = map.get(p);
+    for (const p of s.picks || []) {
+      // the kit gives every tappable box a ring on the ground at the place where the box was made (stage.js, 7 Dec 2026). City Streets moves some boxes after
+      // they are made and has many upright ones (signs on a board, standing people), so this file draws the ring itself and takes the kit's away
+      if (p.lure && p.lure.g) { if (s.lures) s.lures.remove(p.lure); p.lure = undefined; }
+      if (p.lure === false || !p.mesh || !p.mesh.parent) continue; let q = map.get(p);
       const prm = p.mesh.geometry.parameters || { width: 1, height: 1, depth: 1 }, sc = p.mesh.scale, o = p.lure || {}, w = prm.width * sc.x, h = prm.height * sc.y, d = prm.depth * sc.z;
       const vertical = o.vertical ?? (Math.min(w, d) < 0.6 * Math.max(w, d) && h > 1.3 * Math.min(w, d) && Math.min(w, d) < 1.6);
       if (!q || q.vertical !== vertical || q.parent !== p.mesh.parent) { if (q) L.remove(q); q = L.add(p.mesh.parent, { r: 1, beam: vertical ? 0 : 1.6, small: !!o.small, can: () => p.can() && visibleChain(p.mesh) });
         q.vertical = vertical; q.parent = p.mesh.parent; if (vertical) { if (w < d) q.g.rotation.z = Math.PI / 2; else q.g.rotation.x = Math.PI / 2; } map.set(p, q); }
-      const pos = p.mesh.position, r = o.r ?? (vertical ? Math.min(2.6, Math.max(0.7, Math.max(h, Math.max(w, d)) * 0.58)) : Math.min(4.2, Math.max(0.7, Math.max(w, d) * 0.5)));
+      const pos = p.mesh.position, r = o.r ?? (vertical ? Math.min(2.6, Math.max(0.7, Math.max(h, Math.max(w, d)) * 0.47)) : Math.min(4.2, Math.max(0.7, Math.max(w, d) * 0.5)));
       q.g.position.set(o.x ?? pos.x, (o.y ?? (vertical ? pos.y : pos.y - h / 2)) + 0.08, o.z ?? pos.z); q.g.scale.setScalar(r); q.r = r; q.beam = vertical ? 0 : (o.beam ?? 1.6) * r; }
     for (const p of [...map.keys()]) if (!(s.picks || []).includes(p)) { L.remove(map.get(p)); map.delete(p); }
     for (const c of own) { let root = c.parent; while (root && root.parent) root = root.parent; if (root !== s.scene) continue;   // a lure belongs to the scene its thing is in

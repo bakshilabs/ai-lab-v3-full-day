@@ -45,7 +45,7 @@ button.tok.used, button.tok.used:hover { background: none; border-color: transpa
 .first { background: #fffaf0; border: 2px solid #e6dcc6; box-shadow: none; }
 /* a meter: plain words over a plain bar, no box */
 .meterbox { padding: 0; background: none; border: 0; } .mrow.now { background: none; }
-div.tok { background: none; border-color: transparent; box-shadow: none; }
+div.tok, div.tok.on { background: none; border-color: transparent; box-shadow: none; }
 /* ---- 3. the opening title and the corner button come from pressable.css; here only the game's fonts ---- */
 .press-title small, .press-title b, .press-corner-menu .press-where b { font-family: var(--ui-display); }
 .press-corner-menu .btn { min-height: 48px; font-size: 19px; padding: 6px 18px; }

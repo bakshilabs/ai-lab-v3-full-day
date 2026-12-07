@@ -34,7 +34,7 @@
 /* the shine: a band of light that crosses the face every few seconds */
 [data-press="wait"]:not([data-press-shine="no"])::after, [data-press="next"]:not([data-press-shine="no"])::after {
   content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(105deg, rgba(255,255,255,0) 38%, rgba(255,255,255,.85) 50%, rgba(255,255,255,0) 62%) no-repeat;
+  background: linear-gradient(105deg, rgba(255,255,255,0) 40%, rgba(255,255,255,.5) 50%, rgba(255,255,255,0) 60%) no-repeat;
   background-size: 260% 100%; background-position: 160% 0; animation: press-shine 3.4s ease-in-out infinite; animation-delay: var(--press-d2, 0s); }
 [data-press="next"]:not([data-press-shine="no"])::after { animation-duration: 2.6s; }
 @keyframes press-shine { 0%, 62% { background-position: 160% 0; } 100% { background-position: -60% 0; } }

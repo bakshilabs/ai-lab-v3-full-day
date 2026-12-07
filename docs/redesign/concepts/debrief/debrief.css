@@ -94,7 +94,8 @@
 .dq-card.is-empty { background: none; border: 0; box-shadow: none; color: var(--ui-ink-soft); padding-left: 0; }
 .dq-ev { border: 2px solid #e6dcc6; box-shadow: none; }
 .dq-bigcard { border: 2px solid #e6dcc6; box-shadow: 0 10px 30px rgba(31, 42, 68, .28); }
-.dq-ans.is-other, .dq-ans.is-off { background: none; border-color: transparent; outline-color: transparent; box-shadow: none; transform: none; color: var(--ui-ink-soft); }
+/* it sits over the picture, so it keeps a pale paper ground to be read on, with a thin pale edge, no yellow and no button shadow */
+.dq-ans.is-other, .dq-ans.is-off { background: #fffaf0; border: 2px solid #e6dcc6; outline-color: transparent; box-shadow: none; transform: none; color: var(--ui-ink-soft); }
 .dq-ans.is-other .dq-bar, .dq-ans.is-off .dq-bar { background: none; }
 .dq-ans.is-meant { background: var(--dq-teal-soft); border: 2px solid var(--dq-teal); outline: 0; box-shadow: none; }
 .dq-ans.is-meant.dq-picans .dq-bar { background: none; }
