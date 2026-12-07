@@ -24,7 +24,7 @@
   #ov > .plate { z-index: 3; }
   .nsign { position: absolute; max-width: 330px; padding: 8px 14px 9px; background: var(--ui-paper); border: 3px solid var(--ui-ink); border-radius: 12px; box-shadow: 0 5px 0 var(--ui-shade); font: 700 18px/1.25 var(--ui-body); color: var(--ui-ink); text-align: center; pointer-events: none; z-index: 3; animation: fadein .3s ease-out both; }
   /* ---- the rule book ---- */
-  .book { position: absolute; left: 50%; width: min(var(--bw, 720px), calc(100% - 32px)); transform: translateX(-50%); background: var(--ui-paper); border: 4px solid var(--ui-ink); border-radius: 18px; box-shadow: 0 8px 0 var(--ui-ink); overflow: hidden; animation: fadein .35s ease-out both; font-size: calc(17px * var(--k, 1)); }
+  .book { position: absolute; left: 50%; width: min(var(--bw, 720px), calc(100% - 32px)); transform: translateX(-50%); background: var(--ui-paper); border: 4px solid var(--ui-ink); border-radius: 18px; box-shadow: 0 8px 0 var(--ui-shade); overflow: hidden; animation: fadein .35s ease-out both; font-size: calc(17px * var(--k, 1)); }
   .book .bhead { display: flex; align-items: center; gap: 12px; padding: 6px 16px; background: var(--fleet); border-bottom: 4px solid var(--ui-ink); }
   .book .bhead .badge { display: grid; place-items: center; width: 58px; height: 46px; flex: none; background: #fff; border: 3px solid var(--ui-ink); border-radius: 12px; } .book .bhead svg { width: 46px; height: 34px; }
   .book .bhead h2 { margin: 0; font: 800 calc(26px * var(--k, 1))/1.1 var(--ui-display); color: var(--ui-ink); }

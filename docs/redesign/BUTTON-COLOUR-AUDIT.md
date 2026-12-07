@@ -47,10 +47,11 @@ What changed:
 
 - `docs/redesign/concepts/level-kit/kit.css`: one block at the end of the file. The step name is now a navy pill with white words and no hard shadow. A highlighted label in the picture is navy with white words, unless it is one the child clicks, which stays yellow. The child's own card, the "now" row of the meter and the current step of the progress row use white or pale blue-grey. A part that only says what is being built is a calm pale label with no shadow. Every kit button, word button, part and swatch now lifts a little when the mouse is over it and sinks when pressed, and the gap in the sentence has a hard shadow and a hover so that it reads as something to click.
 - `docs/redesign/concepts/trial/trial.js`: the progress dots of the Homes build are navy instead of yellow (one colour in the level's style text).
-- `docs/redesign/concepts/levels/power/index.html`: the battery counter and the battery's floating number are white or pale blue-grey; the chosen plan's label is navy; the parts in the tray have a solid outline, a hard shadow and a hover.
+- `docs/redesign/concepts/levels/power/index.html`: the battery counter and the battery's floating number are white or pale blue-grey; the chosen plan's label is navy; the parts in the tray have a solid outline, a hard shadow and a hover. Florence's words on that screen say "The yellow tag follows your words", and the words could not be changed, so the navy tag keeps a yellow edge to match them.
+- `docs/redesign/concepts/levels/food/index.html`: the same is true of the Food level, whose words say "The plan nearest to your words has the yellow sign". Its navy sign keeps a yellow edge, and the small line "Nearest to your words" on it is now light so that it can still be read on navy (it had a dark colour written into the page and disappeared at first).
 - `docs/redesign/concepts/levels/school/index.html`: the "now" strip is pale blue-grey.
 - `docs/redesign/concepts/levels/getting-around/level.css`: the postcards and the pictures on the result cards have a hard shadow and a hover.
-- `docs/redesign/concepts/game/game.css`: the level signs on the Eco Town map have a hard shadow and a hover, and the top bar's buttons have a dark hard shadow and a pressed state.
+- `docs/redesign/concepts/game/game.css`: the level signs on the Eco Town map have a hard shadow and a hover, the signs of places not open yet keep a soft shadow so that they do not look like buttons, and the top bar's buttons have a dark hard shadow and a pressed state.
 
 ### City Streets
 
@@ -72,10 +73,12 @@ The yellow sign of the next town on the journey's map is right as it was, becaus
 Sky Routes takes the kit's changes for its step names and floating labels. It also had these of its own:
 
 - On the town map, a played level's sign is white and can be clicked to play again, but it had only a soft shadow and no hover. Played and open signs now have a hard shadow and a hover. Open signs stay yellow and locked signs stay grey (`game/game.css`).
-- In Thirty in the Sky, a desk key that was chosen and then locked stayed lit in yellow, which breaks the rule that a button that cannot be pressed is greyed. It is now grey-blue with no glow, and keeps its tick. The button of the result now on show was yellow and is now pale blue-grey (`levels/5-thirty-in-the-sky/index.html`).
+- In Thirty in the Sky, a desk key that was chosen and then locked stayed lit in yellow, which breaks the rule that a button that cannot be pressed is greyed. It is now grey-blue with no glow, and keeps its tick. The button of the result now on show was yellow and is now pale blue-grey. The small icon in the desk's heading was a yellow square and is now white, and the day cards had a button's hard shadow and now have a soft one (`levels/5-thirty-in-the-sky/index.html`).
 - In Landing Pads and Sky Rules, the button of the try now on show was yellow although pressing it again does nothing. It is now pale blue-grey, as Make Way already had (`levels/2-landing-pads/index.html`, `levels/3-sky-rules/index.html`).
 - In Pilot Licence, the round arrow that points to the beam when it is off the screen was a yellow disc with a hard shadow, which looks like a button, although it is only a pointer. It is now white with a soft shadow. The orange "too close" warning, the round marks above people and the flight report also had a button's hard shadow and now have a soft one (`levels/1-pilot-licence/index.html`).
 - In the opening, the names under the four drones can be clicked to choose a colour, but did not look clickable. They now have a hard shadow and a hover. The small board of times showed the pointing hand from the picture underneath and now shows the ordinary arrow (`levels/0-opening/level.css`).
+- In Make Way, the board of minutes had a button's hard shadow and now has a soft one (`levels/4-make-way/index.html`).
+- In the closing, the book that lies over the picture had a button's hard shadow and now has a soft one (`levels/6-closing/index.html`).
 - The top bar's buttons have a dark hard shadow and a pressed state (`game/game.css`).
 
 The yellow knob of the Sky Rules slider, the yellow choices in Sky Rules and Make Way, the yellow pins and tab in Thirty in the Sky, and the cards and drop box in the closing are all clickable, so they stay yellow.
