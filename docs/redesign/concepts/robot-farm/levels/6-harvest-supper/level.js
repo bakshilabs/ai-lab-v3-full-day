@@ -4,14 +4,16 @@
 // the night's own sounds in night-sound.js. Every word for the child is a placeholder from the brief.
 import { setPlace, says, setTray, btn, $ } from '../../../level-kit/shell.js';
 import { setScene, start, cam, view, glide, tw, wait, ease, hitBox, QS, SPEED, THREE } from '../../../level-kit/stage.js';
-import { chime, jingle } from '../../../level-kit/sound.js';
-import { all, put, KEY } from '../../farm/record.js';
+import { chime, jingle, beep } from '../../../level-kit/sound.js';
+import { put, KEY } from '../../farm/record.js';
+import { load as loadRecord, MODE as RECORD_MODE } from './debrief-record.js';
+import { ask as askQuestions, QW } from './quiz.js';
 import { alive } from '../../farm/alive.js';
 import { sound, ambience } from '../../farm/farm-sound.js';
 import { TRIM } from '../../farm/robots.js';
 import { buildSupper, CAMS, TABLE, pxSize, headAt, onPage } from './scene.js';
-import { pages, firstLast } from './book.js';
-import { example, result } from './paint.js';
+import { pages, firstLast, tradeoff } from './book.js';
+import { example, result, wastedPic } from './paint.js';
 import { photo, thought, preload, portrait } from './thought.js';
 import { play as night, hush } from './night-sound.js';
 
@@ -27,7 +29,13 @@ const W = {
   qSay: 'This question is for your whole class. Talk about it with your teacher.', night: 'Say good night',
   jobs: { nell: 'A farmer grows the food we eat and looks after the land.', joe: 'A plant doctor finds out why a plant is ill and how to make it well.', kit: 'A robot trainer chooses the examples a robot learns from, and checks its work.' },
   bye: 'The city will eat well this winter. Good night, robot trainer. I wonder what Biscuit has heard, down by the river.', again: 'Play again',
+  // the Mission Debrief (docs/redesign/DEBRIEF-AND-QUIZ.md, section 2 and game 4): the book's pages carry the three headings
+  debriefSay: 'Here is your mission debrief. It shows what happened, and what you did.', threeQ: "Florence's three questions",
+  title: 'Mission Debrief', happened: 'What happened', tradeoff: 'The important trade-off', did: 'What you did', but: 'but',
 };
+// Florence's three questions take the place of the three puzzles below. The puzzles' code is kept, unused, so that it can be put back:
+// set OLD_PUZZLES to true (or open the level with ?at=puzzle1) to play them again
+const OLD_PUZZLES = false;
 const PUZZLES = [
   { name: 'winter', robot: 'digby', say: 'In winter, snow lies on the cabbages, and Digby is not sure what they are. Which photograph should go in Digby\'s book?', ask: 'Which photograph should go in Digby\'s book?',
     photos: [{ id: 'snowman', hint: 'A snowman is snowy, but it is not something Digby will meet in the rows.' }, { id: 'snow-cabbage', right: true }, { id: 'summer-cabbage', hint: 'Digby already has summer cabbages. It is the snow that is new.' }] },
@@ -38,14 +46,15 @@ const PUZZLES = [
 ];
 
 // ---- the record, the counts and what the play scripts can read ----------------------------------------------------------------------------
-const rec = all(), PAGES = pages(rec), FL = firstLast(rec);
+// the record: the device's own, or ?record=sample, poor or none for checking (debrief-record.js). A level not played is shown as not played
+const { rec, played } = loadRecord(), PAGES = pages(rec, played), FL = firstLast(rec, played), TRADE = tradeoff(rec, played);
 const counts = { moveOn: 0, decisions: 0, longestWait: 0, firstAction: 0 };
 const picks = [];
 const T0 = performance.now(); let acted = false;
 const act = () => { if (acted) return; acted = true; counts.firstAction = Math.round((performance.now() - T0) * SPEED / 100) / 10; };
 // a wait is a time when the child has nothing to do; it is measured by the clock and given at normal speed
 let lockT = 0; const lock = () => { lockT = performance.now(); }; const unlock = () => { if (!lockT) return; counts.longestWait = Math.max(counts.longestWait, Math.round((performance.now() - lockT) * SPEED / 100) / 10); lockT = 0; };
-const farm = window.farm = { step: '', counts, ready: false, record: () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }, picks, pages: PAGES, firstLast: FL };
+const farm = window.farm = { step: '', counts, ready: false, record: () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }, picks, pages: PAGES, firstLast: FL, tradeoff: TRADE, played, recordMode: RECORD_MODE, quiz: null };
 
 // ---- the place --------------------------------------------------------------------------------------------------------------------------
 const S = buildSupper(rec); const s = S.s; if (QS.has('debug')) window.__S = { S, onPage, THREE };
@@ -89,11 +98,13 @@ let page = 0, turned = false;
 const ROBOT_NAME = { pip: 'Pip', digby: 'Digby', fern: 'Fern', drip: 'Drip' };
 function thumb(item, size, robot) { const f = el('button', 'ex'); f.dataset.t = 'ex'; f.dataset.id = item.thing ? item.thing.id : item.clue; f.append(example(item, size));
   f.onclick = (e) => { e.stopPropagation(); act(); counts.decisions++; sound('pop'); showZoom(item, robot); }; return f; }
+// "Mission Debrief" and one heading, as plain ink words on the paper (no fill, no edge, no shadow): they are only alive, never buttons
+function dbHead(heading) { const d = el('div', 'dbh'); const t = el('span', 'rf-title', esc(W.title)), h = el('span', 'rf-head', esc(heading)); toys.label(t); toys.label(h); d.append(t, h); return d; }
 // the pictures shrink step by step until both sides of the page hold all of them (a big book has more examples)
 const SIZES = [56, 46, 38, 32, 27];
 function drawPage(i, fit = -1) { const pg = PAGES[i], [l, r] = B.querySelectorAll('.pg'); l.replaceChildren(); r.replaceChildren(); B.style.setProperty('--trim', TRIM[pg.robot]); B.dataset.robot = pg.robot;
-  const head = el('div', 'head'); head.append(portrait(pg.robot, 58)); head.append(el('div', 'line', `<b>${ROBOT_NAME[pg.robot]}</b><span>${esc(pg.line)}</span>`)); B.querySelector('.pages').querySelectorAll('.head').forEach((h) => h.remove()); B.querySelector('.pages').prepend(head); toys.label(head);
-  const side = (box, half) => { if (!half) return; if (half.title) box.append(el('h4', '', esc(half.title)));
+  const head = el('div', 'head'); head.append(dbHead(W.did)); head.append(portrait(pg.robot, 58)); head.append(el('div', 'line', `<b>${ROBOT_NAME[pg.robot]}</b><span>${esc(pg.line)}</span>`)); B.querySelector('.pages').querySelectorAll('.head').forEach((h) => h.remove()); B.querySelector('.pages').prepend(head); toys.label(head);
+  const side = (box, half) => { if (!half) return; if (half.empty) { const g = el('div', 'rf-gap', esc(half.empty)); toys.label(g); box.append(g); return; } if (half.title) box.append(el('h4', '', esc(half.title)));
     if (half.clues) { const row = el('div', 'clues'); for (const c of half.clues.filter((x) => x.hung)) { const w = el('div', 'clue'); w.append(thumb({ clue: c.clue, label: c.label }, 78, pg.robot)); w.append(el('span', '', esc(c.label))); row.append(w); } box.append(row); return; }
     for (const g of half.groups) { const row = el('div', 'grp'); if (g.label) row.append(el('span', 'lab', esc(g.label))); const th = el('div', 'ths'); for (const it of g.items) { const w = el('div', 'it'); w.append(thumb(it, SIZES[Math.max(fit, half.big ? 0 : 2)], pg.robot)); if (it.words) w.append(el('span', 'w', esc(it.label))); th.append(w); } row.append(th); box.append(row); } };
   side(l, pg.left); side(r, pg.right);
@@ -122,15 +133,44 @@ toys.label(Zm);
 // ---- step 3: the first day and the last ----------------------------------------------------------------------------------------------
 const Big = el('div', 'big'); L.append(Big); let bigAt = 0;
 Big.onclick = () => { if (performance.now() - bigAt > 500) Big.className = 'big'; };
+// an enlarged evidence card closes with a click anywhere (docs/redesign/DEBRIEF-AND-QUIZ.md, item 4)
+document.addEventListener('pointerdown', (e) => { if (Big.classList.contains('wide') && Big.classList.contains('on') && performance.now() - bigAt > 400 && !e.target.closest('.rf-tcard')) Big.className = 'big'; }, true);
 async function stepFirstLast(instant = false) { farm.step = 'firstlast'; hideZoom(); night('page'); hush(0.4);
   if (instant) { placeBook(); bookOff(); S.book.visible = false; }
   B.className = 'book on fl'; B.querySelectorAll('.head').forEach((h) => h.remove()); const [l, r] = B.querySelectorAll('.pg'); l.replaceChildren(); r.replaceChildren(); B.style.setProperty('--trim', '#2f5a46'); B.dataset.robot = '';
   const old = B.querySelector('.flrows'); if (old) old.remove(); const rows = el('div', 'flrows'); B.querySelector('.pages').append(rows);
-  const hd = el('div', 'flrow hd'); const h1 = el('h3', '', esc(W.first)), h2 = el('h3', '', esc(W.now)); toys.label(h1); toys.label(h2); hd.append(h1, el('span'), h2); rows.append(hd);
-  for (const pair of FL) { const row = el('div', 'flrow'); row.dataset.id = pair.id; const mk = (r0, which) => { const b = el('button', 'pic'); b.dataset.t = 'pic'; b.dataset.which = which; b.dataset.id = pair.id; b.append(result(r0, 112, 63));
+  // the Mission Debrief's title, then "What happened" over the first day and the last
+  const top = el('div', 'flhead'); const t0 = el('span', 'rf-title', esc(W.title)); toys.label(t0); top.append(t0); rows.append(top);
+  // the spread: "What happened" on the left page, "The important trade-off" on the right
+  const left = el('div', 'flleft'), right = el('div', 'flright'); rows.append(left, right);
+  const hh = el('h3', 'rf-head', esc(W.happened)); toys.label(hh); left.append(hh);
+  const hd = el('div', 'flrow hd'); const h1 = el('h3', '', esc(W.first)), h2 = el('h3', '', esc(W.now)); toys.label(h1); toys.label(h2); hd.append(h1, el('span'), h2); left.append(hd);
+  for (const pair of FL) { if (pair.empty) { const row = el('div', 'flrow is-gap'); row.dataset.id = pair.id; const g = el('div', 'rf-gap', esc(pair.line)); toys.label(g); row.append(g); left.append(row); continue; }
+    const row = el('div', 'flrow'); row.dataset.id = pair.id; const mk = (r0, which) => { const b = el('button', 'pic'); b.dataset.t = 'pic'; b.dataset.which = which; b.dataset.id = pair.id; b.append(result(r0, 112, 63));
       b.onclick = (e) => { e.stopPropagation(); act(); counts.decisions++; sound('pop'); bigAt = performance.now(); Big.dataset.id = `${pair.id} ${which}`; Big.replaceChildren(el('b', '', esc(which === 'first' ? W.first : W.now)), result(r0, 440, 248), el('p', '', esc(pair.line))); Big.className = 'big on'; Big.dataset.t = 'big'; }; return b; };
-    const line = el('p', 'flline', esc(pair.line)); toys.label(line); row.append(mk(pair.first, 'first'), line, mk(pair.last, 'last')); rows.append(row); }
-  says(W.fl); go(W.more, () => stepPuzzles()); }
+    const line = el('p', 'flline', esc(pair.line)); toys.label(line); row.append(mk(pair.first, 'first'), line, mk(pair.last, 'last')); left.append(row); }
+  // "The important trade-off": two evidence cards from Crop Doctor side by side, with "but" between them
+  const ht = el('h3', 'rf-head', esc(W.tradeoff)); toys.label(ht); right.append(ht);
+  const tr = el('div', 'rf-trade'); TRADE.forEach((c, i) => { if (i) { const j = el('span', 'rf-but', esc(W.but)); toys.label(j); tr.append(j); } tr.append(tradeCard(c)); }); right.append(tr);
+  fitFL(); requestAnimationFrame(fitFL);
+  // the brief's sentence about the first time and now is said only when at least one level's first day and last can be shown
+  says(FL.some((x) => !x.empty) ? [W.debriefSay, W.fl] : [W.debriefSay]); go(W.threeQ, () => (OLD_PUZZLES ? stepPuzzles() : stepQuiz(0))); }
+// an evidence card of the plan's form: a white face, a yellow edge, a small yellow tab with a magnifying glass; under the pointer it lifts with the
+// soft note, and a click shows its picture 520 pixels wide with its sentence (a click anywhere closes it). A level not played gives a dashed card
+const LENS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="#fff" stroke="currentColor" stroke-width="3"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>';
+const tradePic = (c, w, h) => (c.id === 'wasted' ? wastedPic(c.n, w, h) : result({ kind: 'doctor', n: c.n, outOf: 6 }, w, h));
+function tradeCard(c) { if (c.empty) { const d = el('div', 'dq-card is-empty rf-tcard'); d.append(el('span', 'dq-text', esc(c.text))); toys.label(d); return d; }
+  const b = el('button', 'dq-card rf-tcard'); b.type = 'button'; b.dataset.t = 'tcard'; b.dataset.id = c.id; b.append(el('span', 'dq-tab', LENS)); const pic = el('span', 'dq-pic'); pic.append(tradePic(c, 220, 124)); b.append(pic, el('span', 'dq-text', esc(c.text)));
+  b.addEventListener('pointerenter', () => beep(560, 0.09));
+  b.onclick = (e) => { e.stopPropagation(); act(); counts.decisions++; beep(560, 0.09); bigAt = performance.now(); Big.dataset.id = `trade ${c.id}`; Big.replaceChildren(tradePic(c, 520, 293), el('p', '', esc(c.text))); Big.className = 'big on wide'; Big.dataset.t = 'big'; };
+  return b; }
+// the first day and the last stands on the table and grows upwards: its small pictures shrink step by step until the book stays below the corner chip
+function fitFL() { if (!B.classList.contains('fl')) return; const chip = document.querySelector('.chip'), vr = view.getBoundingClientRect(), topMin = chip ? chip.getBoundingClientRect().bottom - vr.top + 8 : 70;
+  const sizes = vr.height > 760 ? [150, 136, 124, 112, 102, 92, 84, 76, 68] : [112, 102, 92, 84, 76, 68];
+  // the sentence between the two small pictures keeps at least 170 pixels, so that it never becomes a thin column of single words
+  const col = B.querySelector('.flleft'), cw = col ? col.clientWidth : 999;
+  for (const pw of sizes) { if (cw - 2 * (pw + 12) - 16 < 170 && pw > sizes[sizes.length - 1]) continue; B.style.setProperty('--pw', `${pw}px`); if (B.offsetTop >= topMin) return; } }
+window.addEventListener('resize', () => requestAnimationFrame(fitFL));
 
 // ---- step 4: three small puzzles ----------------------------------------------------------------------------------------------------
 const Th = thought(232); const ThBox = el('div', 'thought'); ThBox.append(Th.el); ThBox.append(el('i', 'b1')); ThBox.append(el('i', 'b2')); L.append(ThBox); toys.label(ThBox);
@@ -138,6 +178,18 @@ const Deal = el('div', 'deal'); L.append(Deal);
 let pz = -1, pzDone = false;
 function clearBook() { B.className = 'book'; const rows = B.querySelector('.flrows'); if (rows) rows.remove(); Big.className = 'big'; hideZoom(); }
 async function stepPuzzles() { clearBook(); S.book.visible = true; bookOff(); night('cover'); lock(); await wait(0.4); puzzle(0); }
+
+// ---- step 4, as the plan has it: Florence's three questions (quiz.js), in place of the three puzzles --------------------------------------
+// The first answer of each question, or 'skipped', is kept in the record on this device (supper.quiz, and supper.picks for the brief's field).
+// Nothing reads it, nothing is counted, and nothing is sent anywhere
+let quizKept = null;
+const keepQuiz = (quiz, done = false) => { quizKept = [...quiz]; while (quizKept.length < 3) quizKept.push('skipped'); farm.quiz = quizKept; put('supper', { picks: quizKept, quiz: quizKept, done }); };
+async function stepQuiz(n = 0) { clearBook(); S.book.visible = true; bookOff(); night('cover'); talkOn = false; hush(0.3); farm.step = `q${n + 1}`; lock(); await wait(0.4); unlock();
+  const res = await askQuestions({ into: L, rec, played, robots: R, clap, night, wait, dealArm,
+    joeHand: () => onPage(P.joe.joints.armR.hand.getWorldPosition(new THREE.Vector3())),
+    onQuestion: (k) => { farm.step = `q${k + 1}`; sound('hm', { gain: 0.6 }); const jh = headPos(P.joe); allLook(jh); P.joe.face('grin'); setTimeout(() => { if (farm.step === `q${k + 1}`) lookCam(); }, 1400 / Math.max(1, SPEED)); },
+    keep: (quiz) => { act(); keepQuiz(quiz); } }, n);
+  keepQuiz(res.quiz); stepQuestion(false, res.thanked); }
 // Grandad Joe's dealing hand: his right arm reaches over the table and back
 function dealArm() { const J = P.joe.joints, sh = J.armR.sh, e = J.armR.el, r0 = sh.rotation.clone(), e0 = e.rotation.x; return tw(0.42, (k) => { const on = Math.sin(k * Math.PI); sh.rotation.x = r0.x - on * 0.75; sh.rotation.z = r0.z - on * 0.25; e.rotation.x = e0 + on * 0.6; }); }
 async function puzzle(i) { pz = i; pzDone = false; const Z = PUZZLES[i]; farm.step = `puzzle${i + 1}`; lock(); talkOn = false; hush(0.3); Deal.replaceChildren(); Big.className = 'big';
@@ -163,9 +215,11 @@ function clap() { for (const who of ['joe', 'mina', 'nell', 'kit', 'rosa']) { co
 
 // ---- step 5: the teacher's question ----------------------------------------------------------------------------------------------------
 const Q = el('div', 'qcard', `<p class="q">${esc(W.q)}</p><p class="q2">${esc(W.q2)}</p>`); L.append(Q); toys.label(Q);
-async function stepQuestion(instant = false) { farm.step = 'question'; skipShow(false); Deal.replaceChildren(); ThBox.className = 'thought'; bookOff();
+async function stepQuestion(instant = false, thanked = false) { farm.step = 'question'; skipShow(false); Deal.replaceChildren(); ThBox.className = 'thought'; bookOff();
+  // after the third of Florence's questions she thanks the child; after "Skip the questions" she goes straight on
+  const said = thanked ? [QW.thanks] : []; says(said);
   talkOn = false; hush(0.25); lock(); if (instant) { s.eye = [...CAMS.wide.eye]; s.at = [...CAMS.wide.at]; s.fov = CAMS.wide.fov; } else await glide(CAMS.wide, 2); unlock();
-  lookCam(); says(W.qSay); Q.className = 'qcard on'; go(W.night, () => stepNight()); }
+  lookCam(); says([...said, W.qSay]); Q.className = 'qcard on'; go(W.night, () => stepNight()); }
 
 // ---- steps 6 and 7: three jobs, and good night ------------------------------------------------------------------------------------------
 const Jobs = el('div', 'jobs'); L.append(Jobs);
@@ -187,7 +241,7 @@ async function stepNight(instant = false) { farm.step = 'night'; skipShow(false)
   // Biscuit lifts his head, ears up, looks south towards the woods and the river, and gives one soft bark
   const bis = S.biscuit; bis.sit && bis.sit(true); const ear = bis.head.children.find((c) => c.rotation && Math.abs(c.rotation.z + 1.0) < 0.01); if (ear) ear.rotation.z = 0; bis.head.rotation.y = 0.9; await wait(0.6); bis.bark(); night('woof');
   S.farm.setClock(20, 5); await wait(0.5); lookCam(); unlock();
-  put('supper', { picks: PUZZLES.map((_, k) => picks[k] ?? 'skipped'), done: true });
+  if (OLD_PUZZLES || picks.length) put('supper', { picks: PUZZLES.map((_, k) => picks[k] ?? 'skipped'), done: true }); else keepQuiz(quizKept || (Array.isArray(rec.supper.quiz) ? rec.supper.quiz : []), true);
   try { if (framed) window.parent.postMessage({ robotFarm: 'end', part: PART }, '*'); } catch (e) { /* played by itself */ }
   jingle(); farm.done = true;
   go(NEXT || W.again, () => { if (NEXT && framed) { try { window.parent.postMessage({ robotFarm: 'next', part: PART }, '*'); } catch (e) { /* played by itself */ } } else location.reload(); }); }
@@ -197,6 +251,7 @@ Object.defineProperty(farm, 'targets', { get() { const out = {}; const c = (e) =
   if (farm.step === 'open' && bookCan) { const m = onPage(S.bookMid()), r = view.getBoundingClientRect(); out.book = [{ x: Math.round(r.left + m.x), y: Math.round(r.top + m.y) }]; }
   for (const e of document.querySelectorAll('[data-t]')) { if (!e.isConnected || !e.getClientRects().length) continue; if ((e.classList.contains('zoom') || e.classList.contains('big')) && !e.classList.contains('on')) continue;
     if (e.closest('.book') && !B.classList.contains('on')) continue; if (e.closest('.deal') && (!e.classList.contains('ready') || e.classList.contains('away'))) continue;
+    if ((e.classList.contains('rf-deal') && !e.classList.contains('ready')) || e.disabled) continue;
     const k = e.dataset.t; (out[k] = out[k] || []).push(c(e)); }
   return out; } });
 // where each thing that is only alive is on the screen (for the mouse script's hovers): the middle of its box, if it is in the picture
@@ -222,7 +277,8 @@ view.addEventListener('click', (e) => { if (e.target !== $('c')) return; if (far
 ambience(20);
 async function begin() { stepOpen(); await wait(0.1);
   if (AT === 'book') await openBook(true);
-  if (AT === 'firstlast') await stepFirstLast(true);
+  if (AT === 'firstlast' || AT === 'debrief') await stepFirstLast(true);
+  if (/^q[123]$/.test(AT)) { bookOff(); S.book.visible = true; stepQuiz(+AT[1] - 1); }
   if (AT.startsWith('puzzle')) { bookOff(); const n = Math.max(1, Math.min(3, +AT.slice(6) || 1)); for (let k = 0; k < n - 1; k++) picks[k] = 'skipped'; puzzle(n - 1); }
   if (AT === 'question') await stepQuestion(true);
   if (AT === 'night') await stepNight(true);

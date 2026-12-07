@@ -1,0 +1,113 @@
+/* The River at Dawn: what this level adds to the kit's page. Every size of words is 14 pixels or more. Yellow is kept for what can be clicked. */
+html, body { background: #a6cdea; }
+#veil { position: fixed; inset: 0; z-index: 70; pointer-events: none; background: linear-gradient(#fde3d6, #f4f1f2 55%, #cfe2c4); opacity: 0; transition: opacity 0.6s ease; }
+#veil.on { opacity: 1; }
+
+/* ---- the band: Florence's words with the buttons under them ---- */
+.band .right { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "say tray" "acts tray"; align-items: start; gap: 8px 16px; }
+.band .say { grid-area: say; max-width: none; }
+.band .tray { grid-area: tray; align-self: center; }
+.band .tray:empty { display: none; }
+#acts { grid-area: acts; display: flex; flex-wrap: wrap; gap: 10px 12px; }
+#acts:empty { display: none; }
+#say:empty { visibility: hidden; }
+#acts .btn.sun { animation: pulse2 0.5s ease-in-out 2; } @keyframes pulse2 { 50% { scale: 1.05; } }
+
+/* ---- the pile of evidence in the top right (not a score) ---- */
+.top .evid { display: flex; gap: 4px; align-items: center; margin-left: auto; padding: 5px 9px; background: var(--ui-paper); border: 3px solid var(--ui-ink); border-radius: 999px; box-shadow: var(--ui-shadow-rest); }
+.top .evid svg { width: 30px; height: 30px; fill: none; stroke: #9aa2b4; stroke-width: 2; stroke-dasharray: 2.5 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.top .evid svg.on { stroke: var(--mine); stroke-dasharray: none; stroke-width: 2.6; }
+.top .step:empty { flex: 1; }
+
+/* ---- targets in the scene: the yellow ring at an animal's feet and the footprint plate, each with its name beside it ---- */
+#targets { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+#targets > * { pointer-events: auto; }
+.ring { position: absolute; transform: translate(-50%, -50%) scaleY(0.62); border-radius: 50%; border: 8px solid #ffdf3d; background: rgba(255, 223, 61, 0.2); box-shadow: 0 0 0 3px rgba(31, 42, 68, 0.7), inset 0 0 0 3px rgba(31, 42, 68, 0.5), 0 0 20px rgba(255, 223, 61, 0.6); cursor: pointer; padding: 0; transition: background 0.12s; animation: breathe 1.8s ease-in-out infinite; }
+@keyframes breathe { 50% { box-shadow: 0 0 0 3px rgba(31, 42, 68, 0.7), inset 0 0 0 3px rgba(31, 42, 68, 0.5), 0 0 30px rgba(255, 223, 61, 0.9); } }
+.ring:hover { background: rgba(255, 223, 61, 0.45); }
+.ring.feet { transform: translate(-50%, -50%); border-radius: 14px; border: 3px solid var(--ui-ink); background: #ffdf3d; box-shadow: 0 5px 0 var(--ui-ink), 0 0 22px rgba(255, 223, 61, 0.7); animation: nod 1.6s ease-in-out infinite; }
+@keyframes nod { 50% { transform: translate(-50%, calc(-50% - 4px)); } }
+.ring.feet:hover { background: #ffe878; }
+.ring.feet:active { transform: translate(-50%, calc(-50% + 3px)); box-shadow: 0 1px 0 var(--ui-ink); }
+.ring.feet svg { width: 70%; height: 70%; fill: var(--ui-ink); }
+.tname { position: absolute; transform: translate(0, -50%); pointer-events: none !important; font: 700 16px/1.15 var(--ui-body); color: var(--ui-ink); background: #fff; border: 2px solid var(--ui-ink); border-radius: 10px; padding: 4px 9px 5px; white-space: nowrap; box-shadow: 0 3px 0 rgba(31, 42, 68, 0.35); }
+
+/* ---- the dotted outlines from the opening, in the child's colour; they fill solid when the animal is greeted ---- */
+#marks { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.mark { position: absolute; transform: translate(-50%, calc(var(--foot, 0.9) * -100%)) scale(0.6); opacity: 0; transition: opacity 0.7s ease, transform 0.7s cubic-bezier(.2,.9,.3,1.2); filter: drop-shadow(0 0 3px rgba(255,255,255,0.95)) drop-shadow(0 0 8px rgba(255,255,255,0.6)); }
+.mark.flip svg { transform: scaleX(-1); }
+.mark.in { opacity: 1; transform: translate(-50%, calc(var(--foot, 0.9) * -100%)) scale(1); }
+.mark svg { width: 100%; height: 100%; overflow: visible; fill: color-mix(in srgb, var(--mine) 12%, transparent); stroke: var(--mine); stroke-width: 5px; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 0.1px 10px; transition: fill 0.8s ease, stroke-dasharray 0.4s; }
+.mark svg * { vector-effect: non-scaling-stroke; }
+.mark.full svg { fill: color-mix(in srgb, var(--mine) 55%, transparent); stroke-dasharray: none; }
+.mark.gone { opacity: 0; transition: opacity 0.8s ease; }
+
+/* ---- the notebook: it takes the band and the lower third of the picture, in the child's colour ---- */
+#book { position: absolute; z-index: 30; opacity: 0; transform: translateY(40px); transition: opacity 0.45s ease, transform 0.5s cubic-bezier(.2,.9,.3,1.1); }
+#book.open { opacity: 1; transform: none; }
+#book.shut { opacity: 0; transform: translateY(30px) scaleX(0.5); transition: opacity 0.8s ease 0.1s, transform 0.8s ease; }
+#book .cover { position: absolute; inset: 0; background: var(--mine); border-radius: 16px; padding: 8px 10px 10px; box-shadow: 0 8px 0 rgba(31, 42, 68, 0.45), 0 10px 30px rgba(31, 42, 68, 0.35); display: flex; flex-direction: column; gap: 6px; }
+#book .head { display: flex; align-items: center; gap: 14px; background: #fffdf6; border-radius: 10px; padding: 6px 12px; min-height: 40px; }
+#book .ttl { flex: none; font: 800 15px/1.1 var(--ui-display); color: #fff; background: var(--mine); border-radius: 8px; padding: 5px 9px; }
+#book .fsay { margin: 0; font: 700 17px/1.3 var(--ui-body); color: var(--ui-ink); }
+#book .pages { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 45fr) 10px minmax(0, 55fr); background: #fffdf6; border-radius: 10px; overflow: hidden;
+  background-image: repeating-linear-gradient(#fffdf6 0 25px, #e4ecf3 25px 26px); }
+#book .spine { background: linear-gradient(90deg, rgba(31,42,68,0.15), rgba(31,42,68,0.03), rgba(31,42,68,0.15)); }
+#book .pg { min-height: 0; padding: 8px 10px; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+#book .left .row { flex: 1; min-height: 0; display: flex; align-items: center; gap: 8px; }
+/* a machine answer: violet and dotted, because it is a guess. The yellow grip at its left shows that it can be picked up */
+.slip { position: relative; display: flex; align-items: stretch; width: 100%; background: #fbf9ff; border: 3px dotted var(--guess); border-radius: 10px; cursor: grab; user-select: none; touch-action: none; box-shadow: 0 3px 0 rgba(59, 47, 94, 0.3); transition: transform 0.12s; }
+.slip:hover { transform: translateY(-2px) rotate(-0.6deg); }
+.slip .grip { flex: none; width: 26px; background: #ffdf3d; border-right: 2px solid var(--ui-ink); border-radius: 7px 0 0 7px; background-image: radial-gradient(circle, var(--ui-ink) 1.6px, transparent 2px); background-size: 8px 8px; background-position: 5px 4px; }
+.slip .slw { padding: 6px 10px 7px; font: 600 16px/1.3 var(--ui-body); color: #3b2f5e; }
+.slip .slw b { color: #6d3fe0; }
+.slip .lamps { display: inline-block; margin-left: 4px; vertical-align: middle; }
+.slip.held { outline: 4px solid var(--ui-ink); outline-offset: 2px; }
+.slip.lifted { opacity: 0.35; }
+.slip.ghost { position: fixed; z-index: 100; pointer-events: none; transform: rotate(-2deg) scale(1.04); box-shadow: 0 14px 22px rgba(31, 42, 68, 0.35); }
+.slip.small .slw { font-size: 14px; padding: 4px 8px 5px; }
+.slip.small .lamps { display: block; margin: 3px 0 0; }
+.slip.small .lamps .sure > span:not(:last-child) { width: 10px !important; height: 10px !important; }
+.slip.small .lamps .sure { flex-wrap: wrap; gap: 2px 3px !important; }
+.slip.small .lamps .sure > span:last-child { margin-left: 0 !important; flex-basis: 100%; font-size: 14px; }
+.slip.small .slw { min-width: 0; overflow-wrap: break-word; }
+.slip.small .grip { width: 16px; background-size: 6px 6px; background-position: 3px 3px; }
+#book .placed, #book .placed > * { flex: none; }
+/* the evidence for an answer that has been placed: cards to click (yellow), one of which is glued beside the answer */
+#book .row.ev { align-items: stretch; }
+#book .evfor { flex: none; width: 72px; display: flex; align-items: center; font: 600 14px/1.2 var(--ui-body); color: #6d3fe0; border-right: 3px dotted var(--guess); padding-right: 6px; }
+#book .cards { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 6px; align-items: stretch; align-content: center; }
+#book .card { position: relative; display: flex; flex-direction: row; align-items: center; gap: 6px; text-align: left; font: 600 14px/1.2 var(--ui-body); color: var(--ui-ink); background: #ffdf3d; border: 3px solid var(--ui-ink); border-radius: 10px; padding: 4px 7px 6px; cursor: pointer; box-shadow: 0 4px 0 var(--ui-ink); transition: transform 0.12s; }
+#book .card:hover { transform: translateY(-2px) rotate(0.5deg); background: #ffe878; }
+#book .card:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ui-ink); }
+#book .card svg { width: 30px; height: 30px; flex: none; fill: none; stroke: var(--ui-ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+#book .card.chosen { background: #fff; border-color: var(--mine); box-shadow: 0 4px 0 var(--mine); }
+#book .card.chosen::after { content: "✓"; position: absolute; right: -8px; top: -10px; width: 22px; height: 22px; border-radius: 50%; background: var(--mine); color: #fff; font: 900 14px/22px var(--ui-body); text-align: center; }
+#book .none { margin: 0; align-self: center; font: 700 16px/1.3 var(--ui-body); color: var(--mine); }
+#book .none span { display: block; font-weight: 600; color: var(--ui-ink-soft, #4a5570); }
+/* the three spaces on the right page */
+#book .rightp { flex-direction: row; gap: 8px; }
+#book .space { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; border: 3px dashed #b9c1cf; border-radius: 12px; padding: 6px; background: rgba(255, 255, 255, 0.6); transition: background 0.15s, border-color 0.15s; }
+#book .space.open { background: rgba(255, 223, 61, 0.55); border: 3px solid var(--ui-ink); cursor: pointer; }
+#book .space.open:hover, #book .space.hot { background: #ffdf3d; }
+#book .sh { display: flex; align-items: center; gap: 6px; font: 800 16px/1.15 var(--ui-display); color: var(--ui-ink); }
+#book .sh svg { width: 34px; height: 34px; flex: none; fill: none; stroke: var(--mine); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+#book .zone { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+#book .placed { display: flex; flex-direction: column; gap: 3px; }
+#book .glued { display: flex; align-items: center; gap: 6px; font: 700 14px/1.2 var(--ui-body); color: #fff; background: var(--mine); border-radius: 8px; padding: 4px 7px; transform: rotate(-0.8deg); box-shadow: 0 2px 0 rgba(31, 42, 68, 0.3); animation: glue 0.35s ease; }
+#book .glued svg { width: 26px; height: 26px; flex: none; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+#book .glued.none { background: #fff; color: var(--mine); border: 2px solid var(--mine); }
+@keyframes glue { from { transform: scale(1.15) rotate(3deg); } }
+/* Florence's reading of the full page, on the left page; each glued piece of evidence then has a small yellow tab, because a click on it brings its choices back */
+#book .left.reading { justify-content: center; }
+#book .readback { padding: 10px 14px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 14px; box-shadow: 0 4px 0 rgba(31, 42, 68, 0.25); }
+#book .readback p { margin: 0 0 6px; font: 700 18px/1.32 var(--ui-body); color: var(--ui-ink); }
+#book .readback p:last-child { margin-bottom: 0; }
+#book.full .glued { position: relative; cursor: pointer; padding-right: 24px; }
+#book.full .glued::after { content: "✎"; position: absolute; right: -4px; top: -8px; width: 22px; height: 20px; border-radius: 6px; background: #ffdf3d; border: 2px solid var(--ui-ink); color: var(--ui-ink); font: 800 13px/16px var(--ui-body); text-align: center; }
+#book.full .glued:hover { transform: rotate(0) scale(1.04); }
+#book .foot { flex: none; margin-left: auto; }
+#book .foot .btn { white-space: nowrap; }
+#book .foot:empty { display: none; }
+#book .foot .btn { animation: pulse2 0.5s ease-in-out 2; }
+body.booking .band .say, body.booking #acts { visibility: hidden; }

@@ -33,6 +33,13 @@ html, body { background: #9aa7b3; }
 
 /* ---- signs in the scene that are not buttons: names under the rack's slots, the warmth on each cap, "Not tested", the name on a bottle ---- */
 .plate.slot { font: 700 14px/1.2 var(--ui-body); white-space: normal; width: max-content; max-width: 118px; text-align: center; padding: 4px 8px 5px; transform: translate(-50%, 0); box-shadow: 0 3px 0 var(--ui-shade); }
+/* (repair of 7 Dec 2026) the rack's names are narrower so that no two touch, Kingfisher Pool's name is ringed in the child's colour once it holds a
+   tube, and the plates of the buoys other than Buoy 3 are quieter, so that the eye starts at the pool and its buoy. None of this is yellow. */
+.plate.slot { max-width: 96px; padding: 3px 6px 4px; border-width: 2px; box-shadow: none; }
+.plate.slot.focus { border: 3px solid var(--c); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.85); font-weight: 800; z-index: 2; }
+/* the lab's digital clock on the cabin wall: figures on a dark face, not a button */
+.plate.clock { font: 800 20px/1 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 1px; padding: 5px 9px 6px; background: #1b232b; color: #8ff0bd; border: 3px solid #3a4652; border-radius: 6px; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35); transform: translate(-50%, -50%); }
+.plate.guess.quiet { opacity: 0.62; transform: translate(-50%, -100%) scale(0.88); transform-origin: 50% 100%; }
 .plate.cap { font: 800 15px/1 var(--ui-display); padding: 4px 7px 5px; background: #26323c; color: #fff; border-color: #26323c; border-radius: 8px; box-shadow: none; transform: translate(-50%, -100%); }
 /* the names of the three bands beside the rack: not clickable, so white with a coloured edge, never yellow */
 .plate.bandname { font: 700 14px/1.15 var(--ui-body); padding: 3px 8px 4px; background: #fff; border-left: 8px solid #5fae7a; box-shadow: none; transform: translate(0, -50%); white-space: nowrap; }

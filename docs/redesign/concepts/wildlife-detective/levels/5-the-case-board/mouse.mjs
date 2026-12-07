@@ -92,9 +92,8 @@ async function run(W, H, careless) {
     await act('the placed pin dragged to the carpet weed theory', () => drag('.dpin', '.theory[data-theory="weed"] .tcard', 'pin-to-weed', 30), async () => (await wild(() => window.wild.board().pinTheory)) === 'weed');
     await act('Present the case again', () => tap(btn('Present the case'), 'present-again'), () => waitStep('result'));
     await page.waitForTimeout(1500); await snap('case-again');
-    await act('Back to the board', () => tap(btn('Back to the board'), 'back'), async () => { await page.waitForTimeout(1200); return (await step()) === 'ready'; });
-    await act('Present the case a third time', () => tap(btn('Present the case'), 'present-third'), () => waitStep('result'));
-    await page.waitForTimeout(1500);
+    // (the brief: with the pin on the highest theory there is one button only, "Go to the reserve map")
+    await act('only one button when the pin is on the highest theory', async () => {}, async () => (await page.locator(btn('Back to the board')).count()) === 0 && (await page.locator(btn('Move my pin')).count()) === 0);
     await act('Go to the reserve map', () => tap(btn('Go to the reserve map'), 'map'), async () => JSON.parse(await wild(() => window.wild.record())).board?.presented === true);
   } else {
     // careless: drops in empty places and on the wrong things, quick short moves, double clicks, clicks on the people and the room

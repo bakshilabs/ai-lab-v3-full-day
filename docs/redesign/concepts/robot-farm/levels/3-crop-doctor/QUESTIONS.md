@@ -16,6 +16,9 @@ The brief does not give these lines, so I wrote placeholders for them (all in th
 - The second row is first seen over Fern's shoulder, one plant at a time, and then from the front with every answer shown.
 - Fern's book of examples stands open on an easel behind the bench, so that Fern does not hide it.
 - Grandad Joe's face was measured with his cap on: in the leaf view his head is about 220 pixels across.
+- Repair after the independent review (7 Dec 2026): the leaf on the stand is drawn about one and a half times larger and turned to lie across the picture, so it is about 470 pixels across at 1280 by 720 and the glass covers only part of it. Joe stands a little further right so the leaf does not cover his face. The top edge of the leaf passes just under the day sign.
+- Repair after the independent review: when blight spreads, a small picture of a spotted leaf now stands over each plant that spread it, and a larger one with a red ring over each plant that caught it, so the spread can be seen above the result signs. When nothing spread, nothing is shown.
+- Repair after the independent review: in "Teach Fern" a card with a picture of each of the six leaves, as the child last saw it, stands in front of its plant. The cards are yellow because a click on a card chooses that leaf, exactly as a click on its plant does. A chosen card has a purple outline and a tick.
 
 ## Questions
 

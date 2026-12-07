@@ -209,11 +209,20 @@ if (angler.rod) angler.rod.visible = false; if (angler.arms && angler.arms[1]) a
 const BODY = { ranger, angler, scientist, kid, mum, dad };
 fam.position.set(0, 0, 0); fam.rotation.set(0, 0, 0);
 const standAt = (p, [x, z, turn]) => { const wp = p.parent ? p.parent.worldToLocal(new THREE.Vector3(x, F, z)) : new THREE.Vector3(x, F, z); p.position.copy(wp); p.rotation.y = turn; };
-// (their places beside the board move in with the board's width)
-const homeFor = () => { for (const [k, v] of Object.entries(HOME6)) HOME[k] = [CX + (v[0] - CX) * (BW / 6 + (1 - BW / 6) * 0.14), v[1], v[2]]; };
+// (their places beside the board are set from the camera, so that at every window shape each person stands whole in the 15 per cent of the
+// picture at each side of the board: [the share of the picture's width from the left, the distance out from the long wall in metres, the turn])
+// (repair of 7 Dec 2026: before this, the places were fixed in the room, and the edges of the picture cut faces, or left the angler out at 1024 by 768)
+// (at the right, the mother stands a step further back between the scientist and the father, so that the three grown-up faces fit side by side even
+// in the narrow strip of a 1024 by 768 window; the child stands in front, lower, below their faces)
+const SIDE = { ranger: [0.058, 0.6, 0.6], angler: [0.114, 1.4, 0.75], scientist: [0.884, 1.0, -0.3], mum: [0.927, 0.3, -0.3], dad: [0.968, 1.0, -0.3], kid: [0.9, 2.4, -0.45] };
+const homeFor = () => { const tan = (BW / 0.7 / 2) / 7.6; for (const [k, [fx, dz, turn]] of Object.entries(SIDE)) HOME[k] = [CX + (2 * fx - 1) * tan * (7.6 - dz), WZ + dz, turn]; void HOME6; };
 homeFor(); for (const [k, v] of Object.entries(HOME)) standAt(BODY[k], v);
-// the reserve's people are made for the open air; in the low room they are drawn a little smaller, so that they stand whole beside the board
-for (const p of Object.values(BODY)) p.scale.multiplyScalar(0.74);
+// the reserve's people are made for the open air; in the low room they are drawn smaller, so that they stand whole beside the board
+// (repair of 7 Dec 2026: 0.54 instead of 0.74, so that the four people at the right fit in the 15 per cent of the picture beside the board, each
+// still at least 170 pixels tall)
+// (and on a squarer window, where the strip beside the board is narrower in pixels, at 0.47, which still keeps everyone above 170 pixels)
+const PS = () => (BW < 6 ? 0.47 : 0.54);
+for (const p of Object.values(BODY)) p.scale.setScalar(PS());
 // the station's hanging lamps glow right in front of the board's top edge from this camera: their glowing boxes are switched off (the lamps'
 // shades stay), and the room keeps its light from the two wall lamps and the stove
 for (const c of (ST.mesh.parent ? ST.mesh.parent.children : [])) { if (c === ST.mesh || !c.isMesh || !c.geometry) continue; c.geometry.computeBoundingBox(); c.updateMatrixWorld(true); const bb = c.geometry.boundingBox.clone().applyMatrix4(c.matrixWorld);
@@ -232,11 +241,14 @@ const murmur = () => { [0, 110, 240].forEach((d, i) => setTimeout(() => beep(150
 // The camera: at a child's height, square to the board, so that the board fills 70 per cent of the picture's width. At the end it turns to the people
 // =====================================================================================================================================================
 const DIST = 7.6, EYE0 = [CX, F + 1.8, WZ + DIST], AT0 = [CX, F + 1.8, WZ]; let TAN0 = (BW / 0.7 / 2) / DIST;
-const PRES = { eye: [CX - 1.1, F + 1.5, WZ + 6.7], at: [CX + 2.5, F + 1.3, WZ + 2.2], tan: 0.78 };
+// (repair of 7 Dec 2026: the people are drawn smaller beside the board, so the turned camera looks a little narrower, to keep them at least 220
+// pixels tall when they face the child)
+const PRES = { eye: [CX - 1.1, F + 1.4, WZ + 6.7], at: [CX + 2.4, F + 1.1, WZ + 3.0], tan: 0.64 };
 const CAMV = { eye: [...EYE0], at: [...AT0], tan: TAN0 };
 let camBusy = false, lastKey = '';
 // the board's width for the shape of the window (the whole window, not the picture, so that it does not change when Florence says more)
-function setBW() { const bw = innerWidth / Math.max(1, innerHeight) < 1.5 ? 4.6 : 6; if (bw === BW) return; BW = bw; TAN0 = (BW / 0.7 / 2) / DIST; PRES.tan = BW < 6 ? 0.6 : 0.78; EYE0[1] = AT0[1] = F + (BW < 6 ? 1.66 : 1.8); homeFor();
+function setBW() { const bw = innerWidth / Math.max(1, innerHeight) < 1.5 ? 4.6 : 6; if (bw === BW) return; BW = bw; TAN0 = (BW / 0.7 / 2) / DIST; PRES.tan = BW < 6 ? 0.5 : 0.64; EYE0[1] = AT0[1] = F + (BW < 6 ? 1.66 : 1.8); homeFor();
+  for (const p of Object.values(BODY)) p.scale.setScalar(PS());
   if (!camBusy && !['presenting', 'result', 'returning'].includes(step)) { CAMV.eye = [...EYE0]; CAMV.at = [...AT0]; CAMV.tan = TAN0; for (const [k, v] of Object.entries(HOME)) standAt(BODY[k], v); } }
 s.camera = (c) => { if (`${innerWidth}x${innerHeight}` !== setBW.key) { setBW.key = `${innerWidth}x${innerHeight}`; setBW(); } c.fov = 2 * Math.atan(CAMV.tan / c.aspect) * 180 / Math.PI; c.position.set(...CAMV.eye); c.lookAt(...CAMV.at); c.updateProjectionMatrix(); c.updateMatrixWorld();
   const key = `${view.clientWidth}x${view.clientHeight}`; if (key !== lastKey || camBusy || step === 'presenting' || step === 'result') { lastKey = key; layout(); } };
@@ -278,11 +290,16 @@ function layoutBoard(w, h) { const pad = 10, clipW = Math.round(Math.max(198, Ma
   const g = { w, h, pad, clipW, clipX, colW, colX: [0, 1, 2].map((i) => pad + i * (colW + gap)) };
   // the theory cards: measure one at its width, then leave room for the cords to raise and lower it
   for (const t of THEORIES) themEl[t.id].querySelector('.tcard').style.width = `${colW - 4}px`;
+  // (the theory card's picture is as large as its column leaves room for, beside a sentence that still wraps whole)
+  boardEl.style.setProperty('--timg', `${Math.round(Math.max(58, Math.min(110, colW * 0.36)))}px`);
+  // (on a narrow board, such as at 1024 by 768, the picture lies across the top of the theory card, so that a long word such as "Kingfisher" is never
+  // pushed over the card's edge)
+  boardEl.classList.toggle('stacktheory', colW < 190);
   // (each theory card keeps room for the row of small cards that weighing writes on it)
   const cardH = Math.max(...THEORIES.map((t) => { const c = themEl[t.id].querySelector('.tcard'); return c.offsetHeight + (c.querySelector('.moved').childElementCount ? 0 : 44); }));
   // the tray is as tall as the cards still in it need: two rows, one row, or a low ledge when it is empty; the strips take what it gives up
-  const left = CARDS.slice(1).filter((c) => !pins[c.n]).length, rows = left > 5 ? 2 : left > 0 ? 1 : 0, full = Math.max(118, Math.min(170, h * 0.32));
-  const trayH = rows === 2 ? full : rows === 1 ? Math.max(66, Math.min(96, h * 0.18)) : 40, stripH0 = Math.max(96, Math.min(170, h * 0.27 + (full - trayH) * 0.6)), need = cardH + 26 + 10 * 4, tz0 = h - pad - trayH - 8 - stripH0 - 8;
+  const left = CARDS.slice(1).filter((c) => !pins[c.n]).length, rows = left > 5 ? 2 : left > 0 ? 1 : 0, full = Math.max(128, Math.min(210, h * 0.42));
+  const trayH = rows === 2 ? full : rows === 1 ? Math.max(72, Math.min(110, h * 0.2)) : 40, stripH0 = Math.max(96, Math.min(170, h * 0.27 + (full - trayH) * 0.6)), need = cardH + 26 + 10 * 4, tz0 = h - pad - trayH - 8 - stripH0 - 8;
   const stripH = tz0 >= need ? stripH0 : Math.max(78, stripH0 - (need - tz0)), tz = h - pad - trayH - 8 - stripH - 8;
   const stepPx = Math.max(3, Math.min(10, (tz - cardH - 26) / 10));
   Object.assign(g, { cardH, trayH, rows, stripH, tz, stepPx, top0: 22 + 5 * stepPx, stripTop: tz + 6, trayTop: h - pad - trayH });
@@ -297,12 +314,15 @@ function placeTheories() { if (!G) return; for (const t of THEORIES) { const e =
 // where each card lies: in its slot in the tray, or overlapping like real pinned cards in its strip
 function placeCards() { if (!G) return; const free = CARDS.slice(1).filter((c) => !pins[c.n]), rows = free.length > 5 ? 2 : free.length > 0 ? 1 : 0;
   if (rows !== G.rows && !held) { const g = G; G = null; layoutBoard(g.w, g.h); return; }
-  const fullTh = (Math.max(118, Math.min(170, G.h * 0.32)) - 8 - 10) / 2, tw2 = (stripEl.tray.offsetWidth - 4 * 8 - 12) / 5, th2 = Math.min(fullTh, (G.trayH - 10 - (G.rows > 1 ? 8 : 0)) / Math.max(1, G.rows)), cw = Math.min(tw2, th2 * 1.5), ch = cw / 1.5;
+  const fullTh = (Math.max(128, Math.min(210, G.h * 0.42)) - 8 - 10) / 2, tw2 = (stripEl.tray.offsetWidth - 4 * 8 - 12) / 5, th2 = Math.min(fullTh, (G.trayH - 10 - (G.rows > 1 ? 8 : 0)) / Math.max(1, G.rows)), cw = Math.min(tw2, th2 * 1.5), ch = cw / 1.5;
   free.forEach((c, i) => { const e = cardEl[c.n], col = i % 5, row = Math.floor(i / 5), x = G.pad + 6 + col * (tw2 + 8) + (tw2 - cw) / 2, y = G.trayTop + 5 + row * (th2 + 8) + (th2 - ch) / 2;
     Object.assign(e.style, { left: `${x}px`, top: `${y}px`, width: `${cw}px`, height: `${ch}px`, '--tilt': `${((i * 37) % 7 - 3) * 0.6}deg` }); e.classList.remove('pinned'); });
   for (const t of THEORIES) for (const k of ['fits', 'not']) { const sp = stripEl[`${t.id}:${k}`], list = pinOrder.filter((n) => pins[n] && pins[n].theory === t.id && pins[n].strip === k), sw = sp.offsetWidth, x0 = parseFloat(sp.style.left), lab = sp.querySelector('b').offsetHeight + 7, y0 = G.stripTop + lab;
-    const cols = 2, w = Math.min(64, (sw - 10) / cols), h = w * 0.75, rows = Math.ceil(list.length / cols), room2 = G.stripH - lab - 4 - h, dy = rows > 1 ? Math.min(h + 4, room2 / (rows - 1)) : 0;
-    list.forEach((n, j) => { const e = cardEl[n], cx = j % cols, ry = Math.floor(j / cols); Object.assign(e.style, { left: `${x0 + 4 + cx * (w + (sw - 8 - cols * w) / Math.max(1, cols - 1))}px`, top: `${y0 + ry * dy}px`, width: `${w}px`, height: `${h}px`, '--tilt': `${((n * 29) % 9 - 4) * 0.8}deg`, zIndex: 10 + j }); e.classList.add('pinned'); }); }
+    // (repair of 7 Dec 2026: pinned cards are as large as the strip allows: one wide column for one or two cards, two overlapping columns for more,
+    // each row showing at least about half of the card under it)
+    const cols = list.length <= 2 ? 1 : 2, rows = Math.max(1, Math.ceil(list.length / cols)), avail = G.stripH - lab - 4;
+    const w = Math.max(40, Math.min(cols === 1 ? Math.min(108, sw - 10) : Math.min(88, (sw - 8) * 0.62), avail / (1 + 0.55 * (rows - 1)) / 0.75)), h = w * 0.75, room2 = avail - h, dy = rows > 1 ? Math.min(h + 4, room2 / (rows - 1)) : 0;
+    list.forEach((n, j) => { const e = cardEl[n], cx = j % cols, ry = Math.floor(j / cols); Object.assign(e.style, { left: `${cols === 1 ? x0 + (sw - w) / 2 : x0 + 4 + cx * (sw - 8 - w)}px`, top: `${y0 + ry * dy}px`, width: `${w}px`, height: `${h}px`, '--tilt': `${((n * 29) % 9 - 4) * 0.8}deg`, zIndex: 10 + j }); e.classList.add('pinned'); }); }
   if (pinTheory) { const tc = themEl[pinTheory].querySelector('.tcard'), x = parseFloat(themEl[pinTheory].style.left) + tc.offsetWidth - 18, y = parseFloat(tc.style.top) + 4; pinEl.style.left = `${x}px`; pinEl.style.top = `${y}px`; }
   drawStrings(); }
 // strings: from each pinned card to its theory card (straight for "Fits", with a knot cut through for "Does not fit"), and from a stamped slip to its reason
@@ -486,7 +506,9 @@ function pinOn(id) { pinTheory = id; decide(`pin theory ${id}`); voice('pin'); b
 // =====================================================================================================================================================
 // Presenting the case: the camera turns once to the people, who face the child; Florence reads the case from the board; the people answer
 // =====================================================================================================================================================
-const PSPOT = { ranger: [CX + 1.35, WZ + 2.75], angler: [CX + 2.45, WZ + 2.35], scientist: [CX + 3.7, WZ + 2.75], kid: [CX + 2.0, WZ + 3.75], mum: [CX + 3.05, WZ + 3.95], dad: [CX + 4.2, WZ + 3.6] };
+// (repair of 7 Dec 2026: the people step a little nearer to the child than before, because they are drawn smaller in this room; so they stand at
+// least 220 pixels tall when they face the child)
+const PSPOT = { ranger: [CX + 1.0, WZ + 3.95], angler: [CX + 2.05, WZ + 3.55], scientist: [CX + 3.05, WZ + 3.75], kid: [CX + 1.75, WZ + 4.85], mum: [CX + 2.6, WZ + 5.0], dad: [CX + 3.4, WZ + 4.35] };
 const faceCam = (x, z) => Math.atan2(PRES.eye[0] - x, PRES.eye[2] - z);
 async function walkPeople(to, sec) { const from = {}; for (const [k, p] of Object.entries(BODY)) { from[k] = p.getWorldPosition(new THREE.Vector3()); from[k].r = p.rotation.y; }
   if (to === PSPOT && angler.sit) angler.sit(false); if (angler.stool) angler.stool.visible = to !== PSPOT;
@@ -504,7 +526,8 @@ async function present() { if (!['ready'].includes(step) || !pinTheory || !valid
   await wait(0.9);
   rangerSay.innerHTML = `<b>The ranger</b><p>${esc(ok ? W.rangerYes : W.rangerNo(TH[pinTheory].name, TH[hi[0]].name))}</p>`; rangerSay.hidden = false; layout(); ranger.face('smile'); if (ok) { angler.nod(); setTimeout(() => angler.nod(), 900); ranger.wave && ranger.wave(); } else ranger.nod();
   await wait(0.6); const last = FRAMED && NEXT ? NEXT : W.map;
-  ui({ say: [caseWords()], tray: ok ? [btn(W.back, '', () => backToBoard(false)), btn(last, 'sun', goMap)] : [btn(W.movePin, 'sun', () => backToBoard(true)), btn(last, 'sun', goMap)] });
+  // (the brief: when the pinned theory is the highest there is one button only; otherwise "Move my pin" and the last button)
+  ui({ say: [caseWords()], tray: ok ? [btn(last, 'sun', goMap)] : [btn(W.movePin, 'sun', () => backToBoard(true)), btn(last, 'sun', goMap)] });
   if (!endSent) { endSent = true; tell('end'); setTimeout(jingle, 600); } }
 function goMap() { if (step !== 'result') return; moved('map'); mapPressed = true; beep(660, 0.1); saveRecord(); tell('next'); }
 async function backToBoard(movePin) { if (step !== 'result') return; tries++; decide(movePin ? 'move my pin' : 'back to the board'); step = 'returning'; rangerSay.hidden = true; ui({ say: [], tray: [] });
@@ -522,7 +545,9 @@ const evid = document.createElement('div'); evid.className = 'evid'; evid.setAtt
 // =====================================================================================================================================================
 const life = alive(s, R); for (const l of LAMPS) life.add(l);
 for (const w2 of WIN) { w2.userData.machine = true; w2.act = () => { voice('plink'); return Promise.resolve(); }; life.add(w2); }
-s.tick = (t, dt) => { R.tick(t, dt); tickLean(dt); for (const l of LAMPS) l.bulb.material.color.setScalar(2.1 + Math.sin(t * 7.3 + l.position.x) * 0.04).multiply(new THREE.Color('#ffb066')); if (step === 'presenting' || step === 'result' || weighing) drawStrings(); };
+// the station's middle hanging lamp hangs between the camera and the top of the board, and its light made a bright glare there: it is kept dark
+const midLamp = ST.lights && ST.lights[1];
+s.tick = (t, dt) => { R.tick(t, dt); if (midLamp) midLamp.intensity = 0; tickLean(dt); for (const l of LAMPS) l.bulb.material.color.setScalar(2.1 + Math.sin(t * 7.3 + l.position.x) * 0.04).multiply(new THREE.Color('#ffb066')); if (step === 'presenting' || step === 'result' || weighing) drawStrings(); };
 setScene(s); start();
 window.addEventListener('resize', () => { lastKey = ''; });
 window.wild = { get step() { return step; }, get ready() { return ready; }, record: () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }, counts, decisions: decisionLog,
@@ -533,7 +558,10 @@ window.wild = { get step() { return step; }, get ready() { return ready; }, reco
     return { nets: Object.fromEntries(THEORIES.map((t) => [t.id, b[t.id].net])), shown: { ...shown }, steps, words: boardWords(b), dirty }; },
   // the height of each person in the picture, in pixels (for the rule that they stay at least 170, and 220 when the case is presented)
   people: () => Object.fromEntries(Object.entries(BODY).map(([k, p]) => { p.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(p), a = proj((bb.min.x + bb.max.x) / 2, bb.min.y, (bb.min.z + bb.max.z) / 2), b2 = proj((bb.min.x + bb.max.x) / 2, bb.max.y, (bb.min.z + bb.max.z) / 2);
-    return [k, { tall: Math.round(a[1] - b2[1]), x: Math.round(a[0]), top: Math.round(b2[1]) }]; })) };
+    const xs = []; for (const X of [bb.min.x, bb.max.x]) for (const Y of [bb.min.y, bb.max.y]) for (const Z of [bb.min.z, bb.max.z]) xs.push(proj(X, Y, Z)[0]);
+    return [k, { tall: Math.round(a[1] - b2[1]), x: Math.round(a[0]), top: Math.round(b2[1]), left: Math.round(Math.min(...xs)), right: Math.round(Math.max(...xs)) }]; })),
+  // where the board lies in the picture, in pixels (for the check that nobody stands behind it)
+  boardBox: () => { const r = boardEl.getBoundingClientRect(), v = view.getBoundingClientRect(); return { left: Math.round(r.left - v.left), right: Math.round(r.right - v.left), w: Math.round(v.width), h: Math.round(v.height) }; } };
 
 // the sample pins of the brief, for ?at=
 const SAMPLE = [[1, 'hunter', 'not'], [2, 'hunter', 'fits'], [3, 'hunter', 'not'], [7, 'pipe', 'not'], [5, 'weed', 'fits'], [6, 'weed', 'fits'], [8, 'weed', 'fits'], [9, 'weed', 'fits'], [10, 'weed', 'fits']];

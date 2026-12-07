@@ -54,6 +54,8 @@
   .markrow .mark { width: 28px; height: 28px; }
   /* the robot's eye moves between the two views */
   .rf-eye { transition: none; }
+  /* in the band the eye is drawn at 0.72 of its size, so its name is set larger to stay at least 14 pixels on the screen */
+  .band .rf-eye .rf-name { font-size: 20px; padding: 3px 8px; }
   .rf-card { pointer-events: none; }
   /* the yellow ring that shows which plant is being tagged */
   .say p { animation: fadeUp .35s ease both; } @keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }

@@ -5,6 +5,14 @@
 .top { right: 16px; }
 .top .step { margin: 0 auto 0 0; }
 
+/* Florence's band on the map keeps one height, the height her longest sentence needs, so that the picture never changes size between visits
+   and the signs stand in the same places every time (repair round, 7 December); her words may use the empty width of the band */
+.band { height: 206px; min-height: 206px; box-sizing: border-box; }
+.band .say { max-width: 780px; }
+/* repair, 7 Dec: an empty tray still took 320 pixels of the band, so on a 1024-pixel screen Florence's longest sentence on the finished map
+   was squeezed into a narrow box and cut off at the bottom; an empty tray now takes no room, and her words use the whole band */
+.band .tray:empty { display: none; }
+
 /* the two quiet buttons at the top right of the map, under the placeholder label */
 .corner { position: absolute; right: 16px; top: 78px; z-index: 4; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .btn.quiet { min-height: 40px; padding: 6px 14px; font: 700 15px/1.1 var(--ui-body); background: var(--ui-paper); box-shadow: 0 3px 0 var(--ui-ink); border-width: 2px; }

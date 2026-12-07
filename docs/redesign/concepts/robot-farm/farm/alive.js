@@ -20,7 +20,10 @@ const wob = (o, k = 1) => { o.userData.wob = Math.max(o.userData.wob || 0, k); }
 // what each kind does on a hover (h) and on a click (c). o is the object of that kind; p is the point in the world where the pointer is
 const ANSWERS = {
   robot: { h: (o, p) => { o.lookAt3 && o.lookAt3(p.x, p.y, p.z); }, c: (o) => { o.wave && o.wave(); }, s: (o) => o.userData.robot },
-  person: { h: (o, p) => { o.lookAt3 && o.lookAt3(p.x, p.y, p.z); }, c: (o) => { (o.userData.who === 'joe' && o.tip ? o.tip() : o.wave && o.wave()); }, s: () => 'hm' },
+  // a person looks at the child (the camera) and lets go after two seconds. Repair, 7 Dec: before this, a person looked at the point under the
+  // pointer, which is on the person's own body, so the head twisted far round and stayed there. A level's own look in the meantime is kept.
+  person: { h: (o) => { if (!o.lookAt3) return; if (!o.userData.lookWrapped) { const f = o.lookAt3; o.lookAt3 = (...a) => { o.userData.lookN = (o.userData.lookN || 0) + 1; return f(...a); }; o.userData.lookWrapped = true; }
+    o.lookAt3(cam.position.x, cam.position.y, cam.position.z); const n = o.userData.lookN; clearTimeout(o.userData.lookOff); o.userData.lookOff = setTimeout(() => { if (o.userData.lookN === n && o.look) o.look(false); }, 2000); }, c: (o) => { (o.userData.who === 'joe' && o.tip ? o.tip() : o.wave && o.wave()); }, s: () => 'hm' },
   dog: { h: (o) => o.wag && o.wag(0.8), c: (o) => { o.wag && o.wag(1.6); }, s: (_, c) => (c ? 'bark' : null) },
   hen: { h: (o) => o.peck && o.peck(), c: (o) => (o.flap ? o.flap() : o.peck && o.peck()), s: () => 'cluck' },
   goat: { h: (o) => o.chew && o.chew(1), c: (o) => o.chew && o.chew(2.5), s: (_, c) => (c ? 'bleat' : null) },

@@ -29,3 +29,5 @@ These are the choices I made while joining the seven levels, wherever DIRECTION.
 13. **The words on the map are mine and are placeholders,** made from the same record as the picture (BUILDER-RULES.md section 10). They are listed in `florence()` and `whyLocked()` in `game.js`.
 
 14. **Port.** The task gave port 8818 for the joined game; DIRECTION.md section 13 gives 8848. I used 8818, as the task asked.
+
+15. **Repair round, 7 December.** The signs on the map now keep every place of the child's work clear (the crates and books at the barn, Long Field, the greenhouse, the water tower and beds, the supper table, the market truck, and every place a robot or person can stand), whether or not it has been played yet, and they keep one placement for each size of window, so they no longer move between visits. Florence's band on the map keeps one height for the same reason. The dawn mist is not shown on the map, because from this height it read as a hard-edged white slab over Long Field.

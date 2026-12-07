@@ -31,7 +31,7 @@ const W = {
   chosen: 'That is your light. Everything you power tonight will shine with it.',
   switchOn: 'It is evening and the city is dark. Switch on the city. Click any sign.',
   engine: 'The jars are nearly empty. The Old Engine has started, and it makes pollution.',
-  allOn: 'Everything is on, but the jars are empty and the Old Engine is working hard. This happens here every evening.',
+  allOn: 'Everything is on, but the jars are nearly empty and the Old Engine is working hard. This happens here every evening.',
   job: 'Amara says the city switches things on and hopes. She wants to know ahead of time what tomorrow will need. This machine is the Forecaster. It makes careful guesses about tomorrow. For one day and one night, you are the grid keeper.',
   go: 'Go to the city map',
   jarsLeft: (n) => `Jars of light left: ${n}`,
@@ -122,8 +122,11 @@ hitBox(s, ringG, 0, 0, 0, 15, 5, 15, () => jStage === 'map', () => setOff());
 
 // ---- the square: Amara, the family, the Forecaster's cart, the lanterns and the signs --------------------------------------------------------
 const toEye = (x, z) => Math.atan2(SQ.eye[0] - x, SQ.eye[2] - z);
-const AMARA = [8.85, 0, 11.06];
-P.amara.at(...AMARA).face(toEye(AMARA[0], AMARA[2]) + 0.25); P.amara.look(SQ.eye);
+// (joined game, 7 Dec 2026) Amara stands a little nearer and is drawn a little larger, so that she reaches about 200 pixels as the brief asks;
+// and the beads of light are drawn a little less bright in this close view, so that the child's colour still shows once everything is lit
+const AMARA = [9.35, 0, 11.9];
+P.amara.at(...AMARA).face(toEye(AMARA[0], AMARA[2]) + 0.25); P.amara.look(SQ.eye); P.amara.root.scale.setScalar(1.14); if (P.amara.lantern) { P.amara.lantern.scale.setScalar(1.0); P.amara.lantern.traverse((o) => { if (o.isMesh && o.material && o.material.color && Math.max(o.material.color.r, o.material.color.g, o.material.color.b) > 1) { o.material = o.material.clone(); o.material.color.multiplyScalar(0.5); } }); }
+if (city.beads && city.beads.mesh) city.beads.mesh.material.color.setScalar(0.42);
 // the warm light of her lantern on her face and coat, so that she reads clearly at the left of the evening picture
 const amaraGlow = new THREE.PointLight('#ffcf8a', 0, 4.5, 1.4); amaraGlow.position.set(AMARA[0] + 0.5, 1.6, AMARA[2] + 0.75); city.root.add(amaraGlow);
 // the family step off the tram and walk to the right of the square; these are where they stop (parentA, olderChild, youngerChild, parentB)

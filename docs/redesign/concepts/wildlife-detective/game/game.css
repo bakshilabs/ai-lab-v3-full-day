@@ -1,0 +1,61 @@
+/* The look of the Wildlife Detective reserve map and of the bar above a level, on top of the kit's own style sheet. No text is smaller than 14 pixels.
+   Yellow fill is kept for things the child can click: the plate of the level that is open now, the yellow buttons, and the thin edge of a
+   finished plate while the pointer rests on it. Nothing else on the map is yellow. */
+.trial, .top .trial { font-size: 14px !important; max-width: 240px; padding: 6px 12px !important; }
+.top { right: 16px; }
+.top .step:empty { display: none; }
+/* the band keeps one height whatever Florence says, so that the picture never changes size */
+.band { height: 176px; min-height: 176px; }
+.say { flex: 1 1 100%; max-width: 980px; }
+
+/* the quiet white buttons at the bottom right of the map, so that the estuary's "Not tested" tag at the top right stays in sight; the plates keep clear of them */
+.corner { position: absolute; right: 16px; bottom: 12px; z-index: 4; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.btn.quiet { min-height: 40px; padding: 6px 14px; font: 700 15px/1.1 var(--ui-body); background: #fff; box-shadow: 0 3px 0 var(--ui-ink); border-width: 2px; }
+.btn.quiet:hover { background: #fff; }
+.ask { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 8; width: min(480px, calc(100% - 32px)); padding: 18px 20px 16px; background: var(--ui-paper); border: 3px solid var(--ui-ink); border-radius: 16px; box-shadow: 0 6px 0 var(--ui-ink); }
+.ask[hidden] { display: none; }
+.ask p { margin: 0 0 14px; font: 700 19px/1.3 var(--ui-body); color: var(--ui-ink); }
+.ask .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+
+/* ---- a level's plate (DIRECTION.md section 6, game/BRIEF.md "The signs") --------------------------------------------------------------------
+   A timber plate on a thin post over the level's own place, with a small picture and the level's name at 18 pixels.
+   Open: filled yellow, it can be clicked and it nods. Finished: white with a green tick; it can be clicked to play again, and shows a thin yellow edge
+   under the pointer. Locked: grey with a small lock, no shadow; a click rocks it and Florence says for 3 seconds which level to play first. */
+.plate.wdp { pointer-events: auto; cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 64px; padding: 5px 12px 5px 6px;
+  font: 800 18px/1.1 var(--ui-display); color: var(--ui-ink); background: #fff; border: 3px solid #4a3a2a; border-radius: 12px; z-index: 3; white-space: nowrap; box-shadow: 0 4px 0 #2a2118; }
+.plate.wdp img { width: 50px; height: 50px; flex: none; display: block; border-radius: 9px; }
+.plate.wdp.open { background: var(--ui-sun, #ffd257); box-shadow: 0 5px 0 #2a2118; animation: wdnod 2.6s ease-in-out infinite; }
+.plate.wdp.open:hover { box-shadow: 0 8px 0 #2a2118; margin-top: -3px; background: #ffdc78; }
+.plate.wdp.played:hover { outline: 4px solid var(--ui-sun, #ffd257); outline-offset: 0; margin-top: -3px; box-shadow: 0 7px 0 #2a2118; }
+.plate.wdp.open:active, .plate.wdp.played:active { box-shadow: 0 1px 0 #2a2118; margin-top: 3px; }
+.plate.wdp.locked { background: #d4d6dc; color: #4f5664; border-color: #858a96; box-shadow: none; cursor: default; }
+.plate.wdp.locked img { opacity: 0.55; filter: grayscale(1); }
+.plate.wdp.locked:hover { margin-top: -2px; }
+.plate.wdp.rock { animation: wdrock 0.6s ease-in-out 1; }
+.plate.wdp.away { opacity: 0; pointer-events: none; transition: opacity 300ms; }
+@keyframes wdnod { 0%, 100% { transform: translate(-50%, -100%); } 50% { transform: translate(-50%, calc(-100% - 5px)); } }
+@keyframes wdrock { 0%, 100% { transform: translate(-50%, -100%) rotate(0); } 20% { transform: translate(-50%, -100%) rotate(-6deg); } 45% { transform: translate(-50%, -100%) rotate(5deg); } 70% { transform: translate(-50%, -100%) rotate(-3deg); } }
+.plate.wdp .tick { width: 24px; height: 24px; border-radius: 50%; background: var(--ui-good, #2f9e5b); position: relative; flex: none; }
+.plate.wdp .tick::after { content: ''; position: absolute; left: 8px; top: 3px; width: 5px; height: 11px; border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.plate.wdp .lock { width: 14px; height: 11px; margin-top: 6px; background: #858a96; border-radius: 2px; position: relative; flex: none; }
+.plate.wdp .lock::before { content: ''; position: absolute; left: 2px; top: -8px; width: 6px; height: 7px; border: 2px solid #858a96; border-bottom: 0; border-radius: 5px 5px 0 0; }
+
+/* "Not tested" beside a sampling point that the child did not test in Rain on the River: a quiet tag, not a button */
+.plate.wdnot { pointer-events: none; padding: 4px 9px 5px; font: 700 14px/1.1 var(--ui-body); color: #3b4252; background: rgba(255, 255, 255, 0.92); border: 2px dashed #7a8090; border-radius: 8px; box-shadow: none; }
+/* a short speech sign over a person on the map, shown while the pointer rests on the person */
+.wdsay { position: absolute; z-index: 5; transform: translate(-50%, -100%); max-width: 260px; padding: 8px 12px 9px; font: 700 16px/1.25 var(--ui-body); color: var(--ui-ink); background: #fff; border: 3px solid var(--ui-ink); border-radius: 14px; pointer-events: none; white-space: normal; }
+.wdsay[hidden] { display: none; }
+.wdsay::after { content: ''; position: absolute; left: 50%; bottom: -11px; margin-left: -8px; border: 8px solid transparent; border-top-color: var(--ui-ink); border-bottom: 0; }
+
+/* While a level is played it fills the page under a narrow bar with "Reserve map" and the music button; the map behind it is put to sleep */
+.play { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; background: #10202a; pointer-events: auto; }
+.play[hidden] { display: none; }
+#hold { flex: 1; min-height: 0; display: flex; position: relative; }
+.play iframe { flex: 1; min-height: 0; width: 100%; border: 0; display: block; }
+.play.whole .bar { display: none; }                                    /* the opening of a new game fills the whole page */
+.bar { flex: none; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; background: var(--ui-ink); color: #fff; font: 700 15px/1 var(--ui-body); white-space: nowrap; overflow: hidden; }
+.bar button { height: 30px; padding: 0 14px; background: #fff; border: 0; border-radius: 999px; font: 800 15px/1 var(--ui-display); color: var(--ui-ink); cursor: pointer; box-shadow: 0 3px 0 #0b1222; }
+.bar button:hover { background: #f4f1ea; } .bar button:focus-visible { outline: 3px solid #2a6fdb; outline-offset: 2px; }
+.bar button:active { transform: translateY(2px); box-shadow: 0 1px 0 #0b1222; }
+.app.asleep .view { flex: none; width: 4px; height: 4px; }
+.app.asleep #corner, .app.asleep #ask, .app.asleep .wdsay { display: none; }

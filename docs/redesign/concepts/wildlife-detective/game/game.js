@@ -1,0 +1,403 @@
+// Wildlife Detective, the whole game (game/BRIEF.md). Its home is the reserve map: Riverbend Reserve from the west, in the light of the newest level the
+// child has finished, with a plate on a thin post over each level's own place. The child clicks the open plate to play a level, comes back to the map
+// when it ends, and sees the reserve as it was; after one second a chime plays and the change arrives over two seconds (the mist of not knowing clears
+// where the child has looked, and the level's mark grows in). Every level is opened from its own folder in a frame, as it is.
+// The record of the child's work ("wildlife.v1") is written by the levels; this page only reads it, except that it puts a level's part back as it
+// was when the child leaves a level half-way with the bar's button (QUESTIONS.md). The list of finished levels is this page's own ("wildlife.game.v1").
+// Nothing is sent anywhere. No score, no money, no stars, no timer, no way to fail. EVERY WORD BELOW IS A PLACEHOLDER.
+// Addresses for checking: ?step=N opens level N with a ready-made record of levels 0 to N-1; ?map=N shows the map after level N; ?journey=off opens the
+// opening at the landing; ?cam=ex,ey,ez,ax,ay,az,fov tries another map camera; ?keep keeps the record with ?map=.
+import { $, btn, ui, esc, setPlace, PLACEHOLDER } from '../../level-kit/shell.js';
+import { THREE, setScene, start, QS, cam, view, canvas, tw, ease, plate, project, fit, resize, newScene } from '../../level-kit/stage.js';
+import { chime } from '../../level-kit/sound.js';
+import { buildReserve, applyLook, reserveLook, mixLook } from '../reserve/reserve.js';
+import { G } from '../reserve/common.js';
+import { PLACES, CAMERAS, SAMPLES, WATERWAYS, groundAt as rawGround } from '../reserve/layout.js';
+import { alive } from '../reserve/alive.js';
+import { ambience, mute } from '../reserve/reserve-sound.js';
+import { MINE, GUESS, barrier as makeBarrier } from '../reserve/machines.js';
+import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush, playing as musicNow } from '../../game/music.js';
+
+// ---- music (game/BRIEF.md "Music") ------------------------------------------------------------------------------------------------------------
+// The owner has not chosen music for Wildlife Detective. Until the owner does, the game reuses the pieces the owner chose for Eco Town, through the same
+// player as the other games: Flowerbed Fields quietly on the map and in the opening, Summer Sunday in the closing, and none in levels 1 to 6, whose
+// own sounds of the river carry them. To change a piece, change its name here.
+export const MUSIC = { map: { piece: 'flowerbed-fields', vol: 0.12 }, levels: [{ piece: 'flowerbed-fields', vol: 0.12 }, null, null, null, null, null, null, { piece: 'summer-sunday', vol: 0.12 }] };
+
+// ---- the levels and where their plates stand -------------------------------------------------------------------------------------------------
+export const LEVELS = [
+  { id: '0-the-quiet-river', name: 'The Quiet River', place: 'brookLanding', pic: 'boat' },
+  { id: '1-night-cameras', name: 'Night Cameras', place: 'hide', pic: 'camera' },
+  { id: '2-follow-ripple', name: 'Follow Ripple', place: 'otterHolt', pic: 'paw' },
+  { id: '3-rain-on-the-river', name: 'Rain on the River', place: 'boathouseLab', pic: 'tube' },
+  { id: '4-the-whole-picture', name: 'The Whole Picture', place: 'lookoutOak', pic: 'map' },
+  { id: '5-the-case-board', name: 'The Case Board', place: 'rangerStation', pic: 'board' },
+  { id: '6-the-rescue-plan', name: 'The Rescue Plan', place: 'anglersJetty', pic: 'barrier' },
+  { id: '7-the-river-at-dawn', name: 'The River at Dawn', place: 'kingfisherBank', pic: 'sun' },
+];
+const N = LEVELS.length, page = (i) => `../levels/${LEVELS[i].id}/index.html`, byPart = (part) => LEVELS.findIndex((L) => L.id === part);
+const PARTS = [['colour', 'quiet'], ['cameras'], ['ripple'], ['water'], ['picture'], ['board'], ['rescue'], ['dawn']];
+const W = {
+  title: 'Wildlife Detective', next: 'Go to the reserve map', back: 'Reserve map', hub: 'AI Lab start page',
+  reset: 'Start a new game', resetAsk: 'Start again from the beginning? The mist will come back over the reserve.', resetYes: 'Yes, start a new game', resetNo: 'No, keep my game',
+  musicOn: 'Music on', musicOff: 'Music off', notTested: 'Not tested',
+};
+
+// ---- what is remembered -------------------------------------------------------------------------------------------------------------------------
+const RECORD = 'wildlife.v1', LIST = 'wildlife.game.v1';
+const isObj = (o) => o && typeof o === 'object' && !Array.isArray(o);
+const readJSON = (k) => { try { const r = JSON.parse(localStorage.getItem(k) || '{}'); return isObj(r) ? r : {}; } catch (e) { return {}; } };
+const writeJSON = (k, v) => { try { if (v) localStorage.setItem(k, JSON.stringify(v)); else localStorage.removeItem(k); } catch (e) { /* the levels still play */ } };
+const readRecord = () => readJSON(RECORD), writeRecord = (r) => writeJSON(RECORD, r);
+const doneOf = () => { const d = readJSON(LIST).done; return Array.isArray(d) ? [...new Set(d.filter((i) => Number.isInteger(i) && i >= 0 && i < N))].sort((a, b) => a - b) : []; };
+const writeDone = (list) => writeJSON(LIST, { done: [...list].sort((a, b) => a - b) });
+// The Rescue Plan counts as played only when the pool was cleared: level 6 sends "end" only when the child keeps the weed plan
+const rescued = (rec) => !!(isObj(rec.rescue) && isObj(rec.rescue.kept) && rec.rescue.clear === true);
+const triedRescue = (rec) => !!(isObj(rec.rescue) && Array.isArray(rec.rescue.tries) && rec.rescue.tries.length);
+let played = doneOf();
+const has = (i, list = played) => list.includes(i);
+const isOpen = (i, list = played, rec = readRecord()) => i === 0 || (has(i - 1, list) && (i !== 7 || rescued(rec)));
+// how far along the order the child is: the number of levels finished one after another from the opening
+const stageOf = (list) => { let k = 0; while (k < N && list.includes(k)) k++; return k; };
+
+// ---- what Florence says on the map (game/BRIEF.md, word for word; placeholders) -------------------------------------------------------------------
+const NUM = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
+function florence(list, rec) { const st = stageOf(list);
+  if (st >= 8) return 'Riverbend Reserve is alive. Your notebook is on the shelf in the Hide.';
+  if (st === 7) { const rs = rec.rescue || {}; return `Kingfisher Pool is open water again. The River at Dawn is open at Kingfisher Bank.${rs.patch ? ' A new patch of carpet weed has started at the Reedbeds.' : ''}`; }
+  if (st === 6 && triedRescue(rec)) return 'Kingfisher Pool still has no fish. The Rescue Plan is still open.';
+  if (st === 6) return 'Your theory flies on the Ranger Station. The Rescue Plan is open at the angler\'s jetty.';
+  if (st === 5) return 'The mist has gone, and your ring lies round the trouble. The Case Board is open at the Ranger Station.';
+  if (st === 4) return 'Your tubes stand where you took them. The Whole Picture is open at the Lookout Oak.';
+  if (st === 3) return 'Ripple\'s real way is on the river in your colour. The Tracker\'s guess is in violet dots. Rain on the River is open at the Boathouse Lab.';
+  if (st === 2) return 'Your photographs are pinned at the six cameras. Ripple did not come to the pool. Follow Ripple is open at the Otter Holt.';
+  const q = Array.isArray(rec.quiet) ? rec.quiet.filter((k) => k !== 'dragonfly').length : 4, n = Math.max(1, Math.min(8, q || 4));
+  return `${NUM[n]} ${n === 1 ? 'thing is' : 'things are'} missing from Kingfisher Pool. Night Cameras is open at the Hide.`; }
+const whyLocked = (i) => `First play ${LEVELS[Math.max(0, Math.min(i - 1, stageOf(played)))].name}.`;
+
+// ---- what the record makes the reserve look like ----------------------------------------------------------------------------------------------------
+const colourOf = (rec) => MINE[rec.colour] || MINE.turquoise;
+const BASE_CLEAR = ['rangerStation', 'northGate', 'brookLanding'];
+function clearedOf(list, rec) { const st = stageOf(list); if (st >= 5) return 'all'; const c = [...BASE_CLEAR];
+  if (st >= 1) c.push('anglersJetty'); if (st >= 2) c.push('C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'hide'); if (st >= 3) c.push('otterHolt', 'fork', 'footbridge', 'upperRiffle');
+  if (st >= 4) { const s = isObj(rec.water) && Array.isArray(rec.water.sampled) ? rec.water.sampled.filter((k) => SAMPLES[k]) : []; c.push(...s, 'boathouseLab'); }
+  return c; }
+function lookOf(list, rec) { const st = stageOf(list), i = st >= 8 ? 7 : st === 6 && triedRescue(rec) ? 6 : st - 1; return lookAt(i); }
+function lookAt(i) { if (i <= 0) return { name: 'dawn-mist', L: reserveLook('dawn-mist') };
+  if (i === 1) return { name: 'dawn-clear', L: reserveLook('dawn-clear') }; if (i === 2) return { name: 'dusk', L: reserveLook('dusk', { k: 0.4 }) };
+  if (i === 3) return { name: 'after-rain', L: mixLook(reserveLook('rain'), reserveLook('after-rain'), 0.45) }; if (i === 4) return { name: 'after-rain', L: reserveLook('after-rain') };
+  if (i === 5) return { name: 'evening-indoors', L: reserveLook('evening-indoors') }; if (i === 6) return { name: 'sunset', L: reserveLook('sunset') };
+  return { name: 'dawn-bright', L: reserveLook('dawn-bright') }; }
+function weedOf(list, rec) { if (rescued(rec)) return rec.rescue.patch ? 'patch' : 'none'; if (triedRescue(rec) && stageOf(list) >= 6) return 'grown'; return 'today'; }
+const lifeOf = (list) => (has(7, list) ? 'full' : 'quiet');
+
+// ---- the page --------------------------------------------------------------------------------------------------------------------------------
+setPlace({ number: 5, town: W.title, level: '', label: PLACEHOLDER });
+document.body.insertAdjacentHTML('beforeend', '<div class="play ui" id="play" hidden><div class="bar" id="bar"></div><div id="hold"></div></div>');
+$('view').insertAdjacentHTML('beforeend', `<div class="corner" id="corner"></div><div class="ask" id="ask" hidden><p>${esc(W.resetAsk)}</p><div class="row"></div></div><div class="wdsay" id="wdsay" hidden></div>`);
+const app = document.querySelector('.app');
+
+// ---- the camera of the map: from the west, as the direction asks, and steep enough to hold the Ranger Station in the north (left) and the Reedbeds
+// in the south (right). The reserve's sample view (eye -80, 44, 8) left the Ranger Station out of the picture; this one was chosen from test pictures
+// (pictures/try/, QUESTIONS.md).
+const EYE = [-58, 66, -6], AT = [-10, 0, -7]; let FOV = 44;
+if (QS.has('cam')) { const v = QS.get('cam').split(',').map(Number); if (v.length === 7 && v.every(Number.isFinite)) { EYE.splice(0, 3, ...v.slice(0, 3)); AT.splice(0, 3, ...v.slice(3, 6)); FOV = v[6]; } }
+const CENTRE = [-6, -4];
+let map = null, busy = false, guardUntil = 0, sayTimer = 0;
+
+// the small pictures on the plates, drawn once on a canvas
+function plateArt(kind) {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, '#bfe0f0'); g.addColorStop(1, '#7fb99a'); x.fillStyle = g; x.beginPath(); x.roundRect(0, 0, 128, 128, 20); x.fill();
+  const W2 = '#2f6a8f', INK = '#2a2118';
+  x.lineJoin = 'round'; x.lineCap = 'round';
+  if (kind === 'boat') { x.fillStyle = W2; x.fillRect(0, 84, 128, 44); x.fillStyle = '#c96a3a'; x.beginPath(); x.moveTo(16, 74); x.lineTo(112, 74); x.lineTo(96, 96); x.lineTo(30, 96); x.fill(); x.fillStyle = '#f4efe4'; x.fillRect(60, 30, 5, 44); x.beginPath(); x.moveTo(66, 32); x.lineTo(98, 66); x.lineTo(66, 66); x.fill(); }
+  else if (kind === 'camera') { x.fillStyle = '#4a5a3a'; x.beginPath(); x.roundRect(28, 34, 72, 62, 10); x.fill(); x.fillStyle = '#1a1e22'; x.beginPath(); x.arc(64, 62, 18, 0, 7); x.fill(); x.fillStyle = '#7fd0ff'; x.beginPath(); x.arc(64, 62, 8, 0, 7); x.fill(); x.fillStyle = '#e04a3a'; x.beginPath(); x.arc(88, 44, 4, 0, 7); x.fill(); x.fillStyle = '#5a4630'; x.fillRect(58, 96, 12, 32); }
+  else if (kind === 'paw') { x.fillStyle = '#5a3a24'; x.beginPath(); x.ellipse(64, 78, 24, 20, 0, 0, 7); x.fill(); for (const [a, b] of [[34, 48], [52, 36], [76, 36], [94, 48]]) { x.beginPath(); x.ellipse(a, b, 9, 11, 0, 0, 7); x.fill(); } }
+  else if (kind === 'tube') { x.fillStyle = W2; x.fillRect(0, 96, 128, 32); x.fillStyle = 'rgba(255,255,255,0.75)'; x.beginPath(); x.roundRect(48, 16, 32, 96, 14); x.fill(); x.fillStyle = '#6fc6a8'; x.beginPath(); x.roundRect(52, 56, 24, 52, 10); x.fill(); x.fillStyle = INK; x.fillRect(44, 12, 40, 10); }
+  else if (kind === 'map') { x.fillStyle = '#e9e0c8'; x.beginPath(); x.moveTo(14, 22); x.lineTo(50, 14); x.lineTo(80, 24); x.lineTo(114, 16); x.lineTo(114, 106); x.lineTo(80, 114); x.lineTo(50, 104); x.lineTo(14, 112); x.fill(); x.strokeStyle = W2; x.lineWidth = 8; x.beginPath(); x.moveTo(70, 20); x.bezierCurveTo(50, 50, 84, 70, 58, 108); x.stroke(); x.strokeStyle = '#e8558e'; x.lineWidth = 5; x.beginPath(); x.arc(66, 70, 20, 0, 7); x.stroke(); }
+  else if (kind === 'board') { x.fillStyle = '#a8865f'; x.fillRect(14, 20, 100, 84); x.fillStyle = '#c9a77a'; x.fillRect(20, 26, 88, 72); x.fillStyle = '#fff8e8'; x.fillRect(28, 34, 28, 22); x.fillRect(70, 40, 28, 22); x.fillRect(42, 68, 30, 22); x.strokeStyle = '#e04a3a'; x.lineWidth = 3; x.beginPath(); x.moveTo(42, 45); x.lineTo(84, 51); x.lineTo(57, 79); x.stroke(); }
+  else if (kind === 'barrier') { x.fillStyle = W2; x.fillRect(0, 60, 128, 68); for (let k = 0; k < 7; k++) { x.fillStyle = k % 2 ? '#f0ede6' : '#c9562e'; x.fillRect(8 + k * 16, 70, 16, 12); } x.fillStyle = '#6a9a3a'; for (let k = 0; k < 9; k++) { x.beginPath(); x.ellipse(14 + k * 13, 104, 8, 4, 0, 0, 7); x.fill(); } }
+  else if (kind === 'sun') { const q = x.createRadialGradient(64, 70, 4, 64, 70, 50); q.addColorStop(0, 'rgba(255,240,190,1)'); q.addColorStop(1, 'rgba(255,240,190,0)'); x.fillStyle = q; x.fillRect(0, 0, 128, 128); x.fillStyle = '#ffcf6a'; x.beginPath(); x.arc(64, 78, 22, Math.PI, 0); x.fill(); x.fillStyle = W2; x.fillRect(0, 78, 128, 50); x.fillStyle = '#2a8ccf'; x.beginPath(); x.moveTo(30, 54); x.lineTo(52, 46); x.lineTo(46, 58); x.fill(); }
+  return c.toDataURL('image/png'); }
+const ARTS = {}; const artOf = (k) => (ARTS[k] = ARTS[k] || plateArt(k));
+
+// ---- the map scene -------------------------------------------------------------------------------------------------------------------------------
+const groundY = (x, z) => Math.max(0.15, Math.round(rawGround(x, z) / 0.3) * 0.3);
+function makeMap(list, rec, life = lifeOf(list)) {
+  const s = newScene(140); Object.assign(s, { eye: [...EYE], at: [...AT], fov: FOV, minAspect: 1.6 }); cam.near = 0.5;
+  const look = lookOf(list, rec); applyLook(s, look.L, { centre: CENTRE, half: 140, haze: 0.25 });
+  const st = PLACES.rangerStation, mw = PLACES.meadow;
+  const R = buildReserve(s, { weed: weedOf(list, rec), cleared: clearedOf(list, rec), life, large: true,
+    people: { ranger: [st.x - 2.4, 1.72, st.z + 4.6, 0], angler: 'jettyAngler', scientist: 'deckScientist', family: [mw.stand[0] + 3, groundY(mw.stand[0] + 3, mw.stand[1] + 2), mw.stand[1] + 2, 0.6] } });
+  applyLook(s, look.L, { centre: CENTRE, half: 140, haze: 0.25 });
+  const M = { s, R, life, look, plates: [], marks: null, alive: alive(s, R) };
+  const POST = new THREE.MeshLambertMaterial({ color: '#6a4a2e' });
+  for (let i = 0; i < N; i++) { const P = PLACES[LEVELS[i].place], gy = R.groundAt(P.x, P.z), post = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 1, 8), POST); post.castShadow = true; s.g.add(post);
+    const p = plate(s, '', [P.x, gy + 5, P.z], 'wdp'); p.el.addEventListener('click', () => clickPlate(i));
+    const pl = { i, post, p, key: '', at: [P.x, gy, P.z] };
+    pl.place = (h, dx = 0, dz = 0) => { const x = pl.at[0] + dx, z = pl.at[2] + dz, g = pl.at[1]; post.scale.y = h; post.position.set(x, g + h / 2, z); p.pos.set(x, g + h, z); };
+    pl.place(6); M.plates.push(pl); }
+  M.marks = buildMarks(M);
+  const T0 = performance.now();
+  s.tick = (t, dt) => { R.tick(t, dt); M.marks.tick(t);
+    if (map === M && !busy && playing < 0) { const a = (2 * Math.PI / 180) * Math.sin(t * 2 * Math.PI / 100), ox = EYE[0] - AT[0], oz = EYE[2] - AT[2]; s.eye = [AT[0] + ox * Math.cos(a) + oz * Math.sin(a), EYE[1], AT[2] - ox * Math.sin(a) + oz * Math.cos(a)]; fit(); }
+    if (speech.who) placeSpeech(); };
+  void T0; return M; }
+
+// ---- the marks of the child's work on the map (game/BRIEF.md "What each level leaves on the map"; QUESTIONS.md says how each is read) ----------------
+const glowMat = (hex, k = 1.6) => new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(k), toneMapped: false });
+const tube = (pts, r, mat, y = 0.35) => { const v = pts.map(([x, z]) => new THREE.Vector3(x, y, z)); return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(v), Math.max(24, v.length * 12), r, 8, false), mat); };
+function along(pts, step) { const out = []; for (let i = 0; i < pts.length - 1; i++) { const [x0, z0] = pts[i], [x1, z1] = pts[i + 1], L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / step)); for (let k = 0; k < n; k++) out.push([x0 + (x1 - x0) * k / n, z0 + (z1 - z0) * k / n]); } out.push(pts[pts.length - 1]); return out; }
+const GUESS_WAYS = { pool: [[-12, -8.6], [-8, -3], [-7.2, 1.5], [-3, 8], [2, 14], [5, 18]], holt: [[1.2, -27], [0.4, -21], [-2.2, -15], [-6.4, -11], [-12, -9]] };
+const BARS = { above: [[-12.4, -4], [17, -4]], brook: [[-20, 0.3], [-20, 5.5]], below: [[-6.8, 37], [8.0, 37]] };
+const THREADS = { cameras: () => [CAMERAS.C4.x, CAMERAS.C4.z], ripple: () => [PLACES.otterHolt.x, PLACES.otterHolt.z], water: () => [SAMPLES.S4.x, SAMPLES.S4.z], air: () => [PLACES.lookoutOak.x, PLACES.lookoutOak.z] };
+function symbolTex(kind, col) { const c = document.createElement('canvas'); c.width = 96; c.height = 112; const x = c.getContext('2d');
+  x.fillStyle = '#fbf8f0'; x.fillRect(0, 0, 96, 112); x.fillStyle = '#1c3a2c'; x.fillRect(8, 8, 80, 74); x.fillStyle = col; x.fillRect(0, 92, 96, 20);
+  x.strokeStyle = '#ffffff'; x.lineWidth = 9; x.lineCap = 'round'; x.lineJoin = 'round'; x.fillStyle = '#ffffff'; x.beginPath();
+  if (kind === 'agree') { x.moveTo(26, 46); x.lineTo(42, 62); x.lineTo(72, 28); x.stroke(); }
+  else if (kind === 'else') { x.moveTo(24, 34); x.lineTo(68, 34); x.moveTo(58, 24); x.lineTo(70, 34); x.lineTo(58, 44); x.moveTo(72, 58); x.lineTo(28, 58); x.moveTo(38, 48); x.lineTo(26, 58); x.lineTo(38, 68); x.stroke(); }
+  else { x.font = 'bold 60px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('?', 48, 48); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+function theoryTex(which, col) { const c = document.createElement('canvas'); c.width = 128; c.height = 80; const x = c.getContext('2d'); x.fillStyle = col; x.fillRect(0, 0, 128, 80); x.fillStyle = '#fbf8f0'; x.beginPath(); x.roundRect(30, 10, 68, 60, 8); x.fill();
+  if (which === 'weed') { x.fillStyle = '#5c8a2a'; for (let k = 0; k < 6; k++) { x.beginPath(); x.ellipse(42 + (k % 3) * 22, 30 + Math.floor(k / 3) * 20, 10, 6, 0, 0, 7); x.fill(); } }
+  else if (which === 'pipe') { x.fillStyle = '#7a7f86'; x.fillRect(38, 26, 40, 12); x.fillStyle = '#d07a2a'; x.beginPath(); x.moveTo(76, 40); x.quadraticCurveTo(86, 56, 76, 62); x.quadraticCurveTo(66, 56, 76, 40); x.fill(); }
+  else { x.fillStyle = '#5a3a24'; x.beginPath(); x.ellipse(64, 48, 12, 10, 0, 0, 7); x.fill(); for (const [a, b] of [[48, 32], [58, 24], [70, 24], [80, 32]]) { x.beginPath(); x.ellipse(a, b, 5, 6, 0, 0, 7); x.fill(); } }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+function buildMarks(M) {
+  const { s, R } = M; let root = new THREE.Group(); s.g.add(root); let groups = {}, state = { list: [], rec: {} }, notTags = [];
+  const pulse = [];
+  function clearAll() { s.g.remove(root); root = new THREE.Group(); s.g.add(root); groups = {}; pulse.length = 0; for (const t of notTags) { t.el.remove(); const k = s.plates.indexOf(t); if (k >= 0) s.plates.splice(k, 1); } notTags = []; }
+  const G0 = (i) => { const g = new THREE.Group(); root.add(g); groups[i] = g; return g; };
+  function set(rec, list) { clearAll(); state = { list, rec }; const h = (i) => list.includes(i), col = colourOf(rec);
+    // 0. the opening: a pennant in the child's colour flies from the Ranger Station's roof
+    if (h(0)) { const g = G0(0), [px, py, pz] = R.buildings.station.pennant; const pole = new THREE.Mesh(new THREE.BoxGeometry(0.3, 5.2, 0.3), new THREE.MeshLambertMaterial({ color: '#4a3a2a' })); pole.position.set(px, py + 2.6, pz); g.add(pole);
+      const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(5.6, -1.3); sh.lineTo(0, -2.6); const flag = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshLambertMaterial({ color: col, side: THREE.DoubleSide, emissive: new THREE.Color(col).multiplyScalar(0.35) }));
+      flag.position.set(px + 0.1, py + 5.1, pz); g.add(flag); pulse.push((t) => { flag.rotation.y = Math.sin(t * 1.6) * 0.25; }); g.userData.spots = [[px, py + 5.4, pz], [px + 3.6, py + 3.2, pz]]; }
+    // 1. Night Cameras: a soft halo at each camera that took one of the photographs, and the last photograph from it pinned beside it in the child's
+    //    colour, with a tick where the child agreed with Spotter, two arrows where the child chose something else, and a question mark for "Nobody can tell"
+    if (h(1)) { const g = G0(1), photos = isObj(rec.cameras) && Array.isArray(rec.cameras.photos) ? rec.cameras.photos : [], last = {};
+      for (const p of photos) { if (!p || !p.answer || typeof p.camera !== 'string') continue; const id = Object.keys(CAMERAS).find((k) => p.camera.startsWith(CAMERAS[k].name)); if (id) last[id] = p; }
+      if (!Object.keys(last).length) for (const id of Object.keys(CAMERAS)) last[id] = { answer: 'agree' };
+      g.userData.spots = [];
+      for (const [id, p] of Object.entries(last)) { const C = CAMERAS[id], y = R.groundAt(C.x, C.z);
+        const halo = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.22, 8, 32), glowMat(col, 1.4)); halo.rotation.x = Math.PI / 2; halo.position.set(C.x, y + 0.4, C.z); g.add(halo); pulse.push((t) => { halo.scale.setScalar(1 + Math.sin(t * 2 + C.x) * 0.08); });
+        const card = new THREE.Sprite(new THREE.SpriteMaterial({ map: symbolTex(p.answer, col), toneMapped: false })); card.scale.set(3.4, 4.0, 1); card.position.set(C.x, y + 5.2, C.z); g.add(card);
+        const stick = new THREE.Mesh(new THREE.BoxGeometry(0.12, 3.2, 0.12), new THREE.MeshLambertMaterial({ color: '#4a3a2a' })); stick.position.set(C.x, y + 1.6, C.z); g.add(stick); g.userData.spots.push([[C.x, y + 7.2, C.z], [C.x, y + 3.2, C.z]]); } }
+    // 2. Follow Ripple: the Tracker's two guessed ways in violet dots, Ripple's real way in the child's colour, the canoe's own way as a thin white line,
+    //    and the canoe drawn up at the Upper Riffle where the chase ended
+    if (h(2)) { const g = G0(2), rp = isObj(rec.ripple) ? rec.ripple : {}, dot = new THREE.SphereGeometry(0.42, 10, 8), vm = glowMat(GUESS, 1.3);
+      for (const way of Object.values(GUESS_WAYS)) for (const [x, z] of along(way, 2.2)) { const d = new THREE.Mesh(dot, vm); d.position.set(x, 0.5, z); g.add(d); }
+      const real = [...WATERWAYS.holtToFootbridge, ...WATERWAYS.footbridgeToRiffle.slice(1)]; g.add(tube(real, 0.55, glowMat(col, 1.5), 0.45));
+      const mine = [...(rp.fork === 'guess' ? [...WATERWAYS.holtToPool, ...[...WATERWAYS.holtToPool].reverse().slice(1)] : [...WATERWAYS.holtToFork, ...[...WATERWAYS.holtToFork].reverse().slice(1)]), ...WATERWAYS.holtToFootbridge.slice(1), ...WATERWAYS.footbridgeToRiffle.slice(1)];
+      g.add(tube(mine.map(([x, z]) => [x + 1.1, z + 0.6]), 0.18, glowMat('#ffffff', 1.1), 0.5));
+      const end = WATERWAYS.footbridgeToRiffle[WATERWAYS.footbridgeToRiffle.length - 1]; const cn = R.machines.canoe; if (cn) { cn.userData.home = cn.userData.home || cn.position.clone(); cn.position.set(end[0] - 3, cn.position.y, end[1] + 2); }
+      g.userData.spots = [real.map(([x, z]) => [x, 0.5, z])]; }
+    else if (R.machines.canoe && R.machines.canoe.userData.home) R.machines.canoe.position.copy(R.machines.canoe.userData.home);
+    // 3. Rain on the River: a glowing tube in the child's colour stands at each place the child took a sample, a "Not tested" tag at each place left
+    //    untested, and Buoy 3 lifted out of the water if the child lifted it to look
+    if (h(3)) { const g = G0(3), wt = isObj(rec.water) ? rec.water : {}, sampled = Array.isArray(wt.sampled) ? wt.sampled.filter((k) => SAMPLES[k]) : ['S1', 'S2', 'S4'];
+      const untested = Object.keys(SAMPLES).filter((k) => !sampled.includes(k)); g.userData.spots = [];
+      for (const k of sampled) { const S = SAMPLES[k], gl = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 3.2, 14), new THREE.MeshLambertMaterial({ color: '#eaf6f8', transparent: true, opacity: 0.55 })); gl.position.set(S.x, 1.6, S.z); g.add(gl);
+        const fill = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 2.0, 14), glowMat(col, 1.5)); fill.position.set(S.x, 1.05, S.z); g.add(fill); const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.4, 14), new THREE.MeshLambertMaterial({ color: '#2a2118' })); cap.position.set(S.x, 3.35, S.z); g.add(cap);
+        g.userData.spots.push([[S.x, 3.8, S.z], [S.x, 0, S.z]]); }
+      for (const k of untested) { const S = SAMPLES[k], tag = plate(s, W.notTested, [S.x, 1.2, S.z], 'wdnot'); notTags.push(tag); if (s === mapSceneNow()) $('plates').append(tag.el); }
+      const B3 = R.machines.buoys && R.machines.buoys.B3; if (B3 && B3.lift) { const want = !!(wt.buoy3 && wt.buoy3.lifted); if (B3.userData.up !== want) { B3.userData.up = want; B3.lift(want); } } }
+    else { const B3 = R.machines.buoys && R.machines.buoys.B3; if (B3 && B3.userData.up) { B3.userData.up = false; B3.lift(false); } }
+    // 4. The Whole Picture: the child's ring lies on the water round the trouble, with a lit thread to it from each kind of evidence the child joined
+    if (h(4)) { const g = G0(4), pc = isObj(rec.picture) ? rec.picture : {}, rg = isObj(pc.ring) && Number.isFinite(+pc.ring.x) ? pc.ring : { x: 0, z: 15, r: 17.5 }, r = Math.max(4, Math.min(40, +rg.r || 17.5));
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.45, 8, 96), glowMat(col, 1.6)); ring.rotation.x = Math.PI / 2; ring.position.set(+rg.x, 0.6, +rg.z); g.add(ring);
+      const th = isObj(pc.threads) ? pc.threads : { cameras: true, ripple: true, water: true, air: true };
+      for (const [k, at] of Object.entries(THREADS)) { if (!th[k]) continue; const [x, z] = at(), a = new THREE.Vector3(x, 3, z), b = new THREE.Vector3(+rg.x, 0.8, +rg.z), m = a.clone().lerp(b, 0.5); m.y += 6;
+        g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, m, b), 40, 0.16, 6, false), glowMat(col, 1.3))); }
+      g.userData.spots = [Array.from({ length: 12 }, (_, k) => [+rg.x + Math.cos(k / 12 * Math.PI * 2) * r, 0.6, +rg.z + Math.sin(k / 12 * Math.PI * 2) * r])]; g.userData.ring = [+rg.x, +rg.z, r]; }
+    // 5. The Case Board: a second flag under the first, with a picture of the theory the child pinned; the Station's windows are lit
+    if (h(5)) { const g = G0(5), [px, py, pz] = R.buildings.station.pennant, which = isObj(rec.board) && ['weed', 'pipe', 'hunter'].includes(rec.board.pinned) ? rec.board.pinned : 'weed';
+      const f = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 1.9), new THREE.MeshBasicMaterial({ map: theoryTex(which, col), side: THREE.DoubleSide, toneMapped: false })); f.position.set(px + 1.7, py + 1.35, pz); g.add(f);
+      pulse.push((t) => { f.rotation.y = Math.sin(t * 1.4 + 1) * 0.22; }); g.userData.spots = [[px, py + 3.4, pz], [px + 3.2, py + 1.4, pz]];
+      for (const l of R.buildings.station.lights) l.intensity = Math.max(l.intensity, 6); }
+    // 6. The Rescue Plan: the barrier the child kept stays across the river
+    if (rescued(rec)) { const g = G0(6), pts = BARS[rec.rescue.kept.barrier] || BARS[rec.rescue.barrier]; if (pts) { const b = makeBarrier(g, pts); g.userData.spots = [pts.map(([x, z]) => [x, 0.5, z])]; void b; } }
+    for (const [i, g] of Object.entries(groups)) g.userData.level = +i; }
+  function tick(t) { for (const f of pulse) f(t); }
+  const spots = () => { const out = []; for (const g of Object.values(groups)) { const sp = g.userData.spots; if (!sp || !sp.length) continue; if (Array.isArray(sp[0][0])) out.push(...sp); else out.push(sp); } return out; };
+  return { set, tick, spots, get groups() { return groups; }, get tags() { return notTags; }, get state() { return state; } };
+}
+const mapSceneNow = () => (map && playing < 0 ? map.s : null);
+
+// ---- the people on the map, and what they say while the pointer rests on them (game/BRIEF.md "People on the map") ----------------------------------
+const speech = { who: null };
+const LINES = { ranger: () => 'Follow the evidence, detective.', angler: () => (rescued(readRecord()) ? 'They are biting again!' : 'Still nothing in the pool.'), scientist: () => 'A reading is only as good as its sensor.' };
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function personAt(e) { if (!map) return null; const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, cam);
+  let best = null, bd = Infinity; for (const who of Object.keys(LINES)) { const p = map.R.people[who]; if (!p) continue; const hit = ray.intersectObject(p, true)[0]; if (hit && hit.distance < bd) { bd = hit.distance; best = who; } } return best; }
+function placeSpeech() { const el = $('wdsay'), p = map && map.R.people[speech.who]; if (!p || playing >= 0) { el.hidden = true; return; } const v = p.getWorldPosition(new THREE.Vector3()), r = view.getBoundingClientRect(), q = project(v.x, v.y + 6.5, v.z, canvas.getBoundingClientRect());
+  el.style.left = `${q[0] - r.left}px`; el.style.top = `${q[1] - r.top}px`; }
+canvas.addEventListener('pointermove', (e) => { if (playing >= 0 || busy) return; const who = personAt(e); if (who === speech.who) return; speech.who = who; const el = $('wdsay');
+  if (!who) { el.hidden = true; return; } el.textContent = LINES[who](); el.hidden = false; placeSpeech(); });
+canvas.addEventListener('pointerleave', () => { speech.who = null; $('wdsay').hidden = true; });
+
+// ---- the plates: their state, and where they stand so that none touches another, a face, a mark of the child's work or the buttons --------------------
+function stylePlates(M) { const rec = readRecord(); for (const pl of M.plates) { const i = pl.i, st = has(i) ? 'played' : isOpen(i, played, rec) ? 'open' : 'locked';
+  if (pl.key === st) continue; pl.key = st; pl.p.el.className = `plate wdp ${st}${busy ? ' away' : ''}`;
+  pl.p.el.innerHTML = `<img alt="" src="${artOf(LEVELS[i].pic)}"><span class="nm">${esc(LEVELS[i].name)}</span>${st === 'played' ? '<i class="tick" aria-label="played"></i>' : st === 'locked' ? '<i class="lock" aria-hidden="true"></i>' : ''}`; } }
+function showPlates(on) { if (!map) return; for (const pl of map.plates) { pl.p.el.classList.toggle('away', !on); pl.post.visible = on; } }
+function unclutter() { if (!map || playing >= 0) return; resize(); const r = canvas.getBoundingClientRect(); if (r.width < 100 || r.height < 100) return; const M = map, s = M.s, save = [...s.eye]; s.eye = [...EYE]; fit();
+  const P = (p) => project(p[0], p[1], p[2], r), GAP = 10;
+  const keep = [...document.querySelectorAll('.top .step, .top .trial, .top .chip, #corner .btn')].filter((el) => el.offsetParent && el.getBoundingClientRect().width).map((el) => { const q = el.getBoundingClientRect(); return [q.left - 8, q.top - 8, q.right + 8, q.bottom + 8]; });
+  for (const who of ['ranger', 'angler', 'scientist', 'family']) { const o = M.R.people[who]; if (!o || !o.getWorldPosition) continue; const v = o.getWorldPosition(new THREE.Vector3()), c = P([v.x, v.y + 3.5, v.z]); keep.push([c[0] - 16, c[1] - 22, c[0] + 16, c[1] + 22]); }
+  for (const t of M.marks.tags) { const q = t.el.getBoundingClientRect(); if (q.width) keep.push([q.left - 4, q.top - 4, q.right + 4, q.bottom + 4]); }
+  // a long mark (a way on the river, the ring) keeps a small box round each of its points clear, so that the plates do not hide it
+  for (const pts of M.marks.spots()) { const q = pts.map(P), xs = q.map((p) => p[0]), ys = q.map((p) => p[1]); if (pts.length > 3) { for (const [x, y] of q) keep.push([x - 9, y - 9, x + 9, y + 9]); continue; } keep.push([Math.min(...xs) - 6, Math.min(...ys) - 6, Math.max(...xs) + 6, Math.max(...ys) + 6]); }
+  const meet = (a, b, g = 0) => Math.max(0, Math.min(a[2], b[2]) + g - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) + g - Math.max(a[1], b[1]));
+  const boxAt = (pl, h, dx, dz) => { const c = P([pl.at[0] + dx, pl.at[1] + h, pl.at[2] + dz]), w = pl.p.el.offsetWidth || 220, hh = pl.p.el.offsetHeight || 70; return [c[0] - w / 2, c[1] - hh, c[0] + w / 2, c[1]]; };
+  const opts = M.plates.map((pl) => { const list = []; for (const h of [1.5, 3, 5, 7, 9, 12, 15, 19, 24]) for (const dx of [0, -4, 4, -8, 8, -13, 13, -18, -24]) for (const dz of [0, -4, 4, -8, 8, -13, 13, -18, 18, 24]) { const b = boxAt(pl, h, dx, dz); list.push({ h, dx, dz, b, d: Math.abs(h - 6) * 4 + (Math.abs(dx) + Math.abs(dz)) * 4 }); } return list; });
+  const out = (b) => (b[0] < r.left + 6 || b[2] > r.right - 6 || b[1] < r.top + 6 || b[3] > r.bottom - 6 ? 1e6 : 0);
+  const pick = opts.map((list) => list[0]);
+  const cost = (k, o) => out(o.b) + keep.reduce((n, q) => n + meet(o.b, q) * 50, 0) + pick.reduce((n, p, m) => n + (m !== k ? meet(o.b, p.b, GAP) * 50 : 0), 0) + o.d;
+  for (let round = 0; round < 8; round++) for (let k = 0; k < pick.length; k++) { let best = pick[k], bc = cost(k, best); for (const o of opts[k]) { const c = cost(k, o); if (c < bc) { bc = c; best = o; } } pick[k] = best; }
+  M.plates.forEach((pl, k) => pl.place(pick[k].h, pick[k].dx, pick[k].dz));
+  const clash = []; pick.forEach((o, k) => { if (out(o.b)) clash.push(`${LEVELS[k].name}: the edge`); keep.forEach((q) => { if (meet(o.b, q) > 0.4 * (q[2] - q[0]) * (q[3] - q[1])) clash.push(`${LEVELS[k].name}: a button, a face or a mark (${q.map(Math.round)})`); }); pick.forEach((p, m) => { if (m > k && meet(o.b, p.b, 4)) clash.push(`${LEVELS[k].name} and ${LEVELS[m].name}`); }); });
+  s.eye = save; fit(); window.game.clash = clash; }
+new ResizeObserver(() => { if (map && playing < 0) requestAnimationFrame(unclutter); }).observe(view);
+
+// ---- showing the map, and the arrival of the change ---------------------------------------------------------------------------------------------------
+function setReserve(list, rec, now = true) { const M = map, R = M.R;
+  const cl = clearedOf(list, rec); R.mist.set(cl); G.uStory.value = cl === 'all' ? 0 : 0.5;
+  R.weed.setSize(weedOf(list, rec), now ? 0 : 2); const lk = lookOf(list, rec); M.look = lk; applyLook(M.s, lk.L, { centre: CENTRE, half: 140, haze: 0.25 });
+  M.marks.set(rec, list); }
+function showMap(before = null, listBefore = null) {
+  const rec = readRecord(); played = doneOf(); const oldRec = before || rec, oldList = listBefore || played;
+  app.classList.remove('asleep'); $('play').hidden = true; $('hold').replaceChildren(); mute(false);
+  if (!map || map.life !== lifeOf(oldList)) { if (map) { map.alive.stop(); map.s.g.clear(); } map = makeMap(oldList, oldRec); }
+  setScene(map.s); for (const t of map.marks.tags) if (!t.el.isConnected) $('plates').append(t.el);
+  Object.assign(map.s, { eye: [...EYE], at: [...AT], fov: FOV }); setReserve(oldList, oldRec, true); for (const t of map.marks.tags) if (!t.el.isConnected) $('plates').append(t.el);
+  for (const pl of map.plates) pl.key = ''; stylePlates(map); corner(); say(florence(oldList, oldRec)); ambience(map.look.name, 'map');
+  requestAnimationFrame(unclutter);
+  const changed = JSON.stringify(rec) !== JSON.stringify(oldRec) || oldList.join() !== played.join();
+  if (!before || !changed) { finishArrival(rec); return; }
+  arrive(rec, oldRec, oldList); }
+// the reserve as it was for one second, then a chime, and the change arrives over two seconds (game/BRIEF.md "The arrival")
+let arrivals = 0;
+const wait = (sec) => tw(sec, () => {});
+async function arrive(rec, oldRec, oldList) {
+  busy = true; window.game.arriving = true; showPlates(false); speech.who = null; $('wdsay').hidden = true; const me = ++arrivals, T0 = performance.now();
+  await wait(1); if (me !== arrivals) return; chime();
+  const list = played;
+  // the closing brings the reserve's full life back: the map is built again with every animal in its place, in the light it had a moment ago
+  if (map.life !== lifeOf(list)) { map.alive.stop(); map.s.g.clear(); map = makeMap(oldList, oldRec, lifeOf(list)); setScene(map.s); setReserve(oldList, oldRec, true); showPlates(false); }
+  const M = map, R = M.R, before = M.look, after = lookOf(list, rec), shower = stageOf(list) === 4 && stageOf(oldList) < 4 ? reserveLook('rain') : null;
+  // the mist of not knowing clears where the child has now looked
+  const c0 = clearedOf(oldList, oldRec), c1 = clearedOf(list, rec);
+  if (c1 === 'all' && c0 !== 'all') { const s0 = G.uStory.value; tw(2, (k) => { G.uStory.value = s0 * (1 - ease(k)); }).then(() => { if (me === arrivals) R.mist.set('all'); }); }
+  else if (Array.isArray(c1)) for (const p of c1) if (!Array.isArray(c0) || !c0.includes(p)) R.mist.clear(p, 2);
+  R.weed.setSize(weedOf(list, rec), 2);
+  // the new marks, and each changed level's mark grows in
+  const oldGroups = new Set(Object.keys(M.marks.groups).filter((i) => oldList.includes(+i)).map(Number));
+  M.marks.set(rec, list); for (const t of M.marks.tags) if (!t.el.isConnected) $('plates').append(t.el);
+  const fresh = Object.entries(M.marks.groups).filter(([i]) => !oldGroups.has(+i) || JSON.stringify(partsOf(rec, +i)) !== JSON.stringify(partsOf(oldRec, +i))).map(([, g]) => g);
+  for (const t of M.marks.tags) t.el.style.opacity = '0';
+  const grow = (k) => { const e = ease(k); for (const g of fresh) g.scale.set(Math.max(0.001, e), Math.max(0.001, e), Math.max(0.001, e)); for (const t of M.marks.tags) t.el.style.opacity = String(e); };
+  // fresh groups grow from their own centre, so each is moved to grow round where it stands
+  for (const g of fresh) { const b = new THREE.Box3().setFromObject(g), c = b.isEmpty() ? new THREE.Vector3() : b.getCenter(new THREE.Vector3()); c.y = 0; for (const ch of g.children) ch.position.sub(c); g.position.copy(c); }
+  grow(0);
+  await tw(2, (k) => { grow(k); const L = shower ? (k < 0.5 ? mixLook(before.L, shower, ease(k * 2)) : mixLook(shower, after.L, ease(k * 2 - 1))) : mixLook(before.L, after.L, ease(k)); applyLook(M.s, L, { centre: CENTRE, half: 140, haze: 0.25 }); });
+  if (me !== arrivals) return; grow(1); M.look = after; applyLook(M.s, after.L, { centre: CENTRE, half: 140, haze: 0.25 }); ambience(after.name, 'map');
+  window.game.halfway = true; await holdForPicture(); window.game.halfway = false;
+  window.game.lastArrival = (performance.now() - T0) / 1000; finishArrival(rec); }
+const partsOf = (rec, i) => PARTS[i].map((k) => rec[k]);
+const holdForPicture = () => new Promise((go) => { if (!window.game.hold) return go(); const w = () => { if (!window.game.hold) go(); else setTimeout(w, 100); }; w(); });
+function finishArrival(rec) { busy = false; window.game.arriving = false; if (!map) return; for (const t of map.marks.tags) t.el.style.opacity = '';
+  for (const pl of map.plates) pl.key = ''; stylePlates(map); say(florence(played, rec)); requestAnimationFrame(() => requestAnimationFrame(unclutter)); showPlates(true); guardUntil = performance.now() + 600; window.game.mapShown++; music(); }
+function say(text, hold = 0) { clearTimeout(sayTimer); ui({ step: W.title, say: [text], tray: [], over: '' });
+  if (hold) sayTimer = setTimeout(() => { if (playing < 0 && !busy) ui({ step: W.title, say: [florence(played, readRecord())], tray: [], over: '' }); }, hold); }
+
+// the quiet buttons at the top right of the map. "AI Lab start page" goes four folders up, as the other games do
+function corner() { $('corner').replaceChildren(btn(musicOn() ? W.musicOn : W.musicOff, 'quiet', () => { setMusic(!musicOn()); music(); corner(); }), btn(W.reset, 'quiet', askReset), btn(W.hub, 'quiet', () => { location.href = new URL('../../../../', location.href).href; })); }
+function askReset() { if (busy) return; const a = $('ask'); a.hidden = false; a.querySelector('.row').replaceChildren(btn(W.resetYes, '', newGame), btn(W.resetNo, 'sun', () => { a.hidden = true; })); }
+function newGame() { $('ask').hidden = true; played = []; writeRecord(null); writeDone([]); open(0, '', true); }
+
+// ---- clicking a plate -------------------------------------------------------------------------------------------------------------------------------
+const counts = { decisions: 0 };
+function clickPlate(i) { if (playing >= 0 || busy || performance.now() < guardUntil) return; const pl = map.plates[i];
+  if (!isOpen(i) && !has(i)) { pl.p.el.classList.remove('rock'); void pl.p.el.offsetWidth; pl.p.el.classList.add('rock'); say(whyLocked(i), 3000); return; }
+  counts.decisions++; chime(); busy = true; showPlates(false);
+  setTimeout(() => { busy = false; open(i, i === 0 ? 'at=landing' : ''); }, 350); }
+
+// ---- playing a level ----------------------------------------------------------------------------------------------------------------------------
+// The level's own page in a frame under a narrow bar (the opening of a new game fills the whole page). Its address carries "?next=" with the words of
+// its last button, and speed and fx from this page's address.
+let playing = -1, frame = null, ended = -1, snap = null, snapList = null, tidier = null;
+function open(i, extra = '', whole = false) { playing = i; ended = -1; snap = readRecord(); snapList = doneOf(); mute(true); speech.who = null; $('wdsay').hidden = true;
+  if (i === 0 && QS.get('journey') === 'off' && !extra) extra = 'at=landing';
+  const q = new URLSearchParams(); q.set('next', W.next); for (const k of ['speed', 'fx', 'plain', 'fps']) if (QS.has(k)) q.set(k, QS.get(k));
+  if (QS.has('lspeed')) q.set('speed', QS.get('lspeed'));   // ?lspeed=2 plays the levels (not the map) faster, for checking only
+  if (tidier) tidier.disconnect(); tidier = null;
+  frame = document.createElement('iframe'); frame.title = LEVELS[i].name; frame.allow = 'autoplay'; const f = frame; f.addEventListener('load', () => { tidy(f); hearPress(f); });
+  frame.src = `${page(i)}?${q}${extra ? `&${extra}` : ''}`; $('hold').replaceChildren(frame);
+  $('play').classList.toggle('whole', whole); bar(); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); music(); }
+// a level's last screen must not offer "Play again" inside the game, and the placeholder label keeps 14 pixels under the bar (the levels are not changed)
+function tidy(f) { if (f !== frame) return; try { const d = f.contentDocument, hide = () => { for (const b of d.querySelectorAll('button')) if (b.textContent.trim() === 'Play again' && b.style.display !== 'none') b.style.display = 'none'; };
+  tidier = new f.contentWindow.MutationObserver(hide); tidier.observe(d.documentElement, { childList: true, subtree: true, characterData: true }); hide();
+  const st = d.createElement('style'); st.textContent = '.top .trial { font-size: 14px !important; }'; d.head.append(st); } catch (e) { /* the level is left as it is */ } }
+function bar() { const el = $('bar'); el.innerHTML = `<button type="button" data-back>${esc(W.back)}</button><button type="button" data-music aria-pressed="${musicOn()}">${esc(musicOn() ? W.musicOn : W.musicOff)}</button>`;
+  el.querySelector('[data-back]').onclick = leave; el.querySelector('[data-music]').onclick = () => { setMusic(!musicOn()); music(); bar(); }; }
+function levelEnded(i) { if (i < 0) return; if (i === 6 && !rescued(readRecord())) return; ended = i; const d = doneOf(); if (!d.includes(i)) writeDone([...d, i]); played = doneOf(); }
+// back to the reserve map. A level left half-way (no "end" arrived) has its part of the record put back as it was, so that the map and the closing show
+// only finished work; The Rescue Plan keeps a wrong try when nothing had been kept before, so that the map can show the carpet grown (QUESTIONS.md)
+function leave() { if (playing < 0) return; const i = playing;
+  if (ended !== i && snap) { const r = readRecord(); const keepTry = i === 6 && !rescued(snap) && triedRescue(r) && !rescued(r);
+    if (!keepTry) { for (const k of PARTS[i]) { if (k in snap) r[k] = snap[k]; else delete r[k]; } writeRecord(r); } }
+  playing = -1; if (tidier) tidier.disconnect(); tidier = null; frame = null; showMap(snap, snapList); music(); }
+addEventListener('message', (e) => { if (!frame || e.source !== frame.contentWindow || !isObj(e.data) || !e.data.wildlife) return;
+  const i = byPart(e.data.part); if (i !== playing) return;
+  if (e.data.wildlife === 'end') levelEnded(i); else if (e.data.wildlife === 'next') { levelEnded(i); leave(); } });
+// an empty scene that costs nothing to draw, behind a level while it is played
+const empty = (() => { const s = newScene(10, {}); Object.assign(s, { eye: [0, 3, 10], at: [0, 3, 0], fov: 40, still: true }); return s; })();
+
+// ---- music ---------------------------------------------------------------------------------------------------------------------------------------
+let heard = false;
+const tune = () => (playing < 0 ? MUSIC.map : MUSIC.levels[playing]);
+function music() { if (!heard) return; const m = tune(); if (m) playPiece(m.piece, m.vol); else stopMusic(); }
+const first = () => { if (heard) return; heard = true; setTimeout(() => { music(); if (map && playing < 0) ambience(map.look.name, 'map'); }, 50); };
+addEventListener('pointerdown', first, true);
+function hearPress(f) { try { f.contentWindow.addEventListener('pointerdown', first, true); } catch (e) { /* the music starts on the next press on the map */ } }
+document.addEventListener('visibilitychange', () => hush(document.hidden));
+
+// ---- for the script that plays the game through: where things are, so that it can move and press the real mouse ------------------------------------
+const rectMid = (el) => { if (!el || !el.offsetParent) return null; const q = el.getBoundingClientRect(); if (!q.width) return null; return [Math.round(q.left + q.width / 2), Math.round(q.top + q.height / 2)]; };
+window.game = { LEVELS, counts, mapShown: 0, arriving: false, hold: false, halfway: false, clash: [], lastArrival: 0,
+  record: () => { try { return localStorage.getItem(RECORD); } catch (e) { return 'cannot be read'; } }, list: () => doneOf(),
+  get played() { return [...played]; }, get playing() { return playing; }, get ended() { return ended; }, get busy() { return busy; },
+  say: () => $('say').innerText.replace(/\s+/g, ' ').trim(),
+  plateState: () => (map ? map.plates.map((pl) => pl.p.el.className.replace('plate wdp ', '')) : []),
+  targets: () => { const t = {}; if (map && playing < 0) for (const pl of map.plates) t[`plate${pl.i}`] = rectMid(pl.p.el);
+    for (const b of document.querySelectorAll('#corner .btn, #ask .btn, #bar button')) t[b.textContent.trim()] = rectMid(b);
+    if (map && playing < 0) { const r = canvas.getBoundingClientRect(); t.people = {}; for (const who of Object.keys(LINES)) { const o = map.R.people[who]; if (!o) continue; const v = o.getWorldPosition(new THREE.Vector3()); t.people[who] = project(v.x, v.y + 2.4, v.z, r).map(Math.round); } }
+    return t; },
+  marks: () => (map ? { groups: Object.keys(map.marks.groups).map(Number), tags: map.marks.tags.length, look: map.look.name, weed: map.R.weed.size, life: map.life, story: G.uStory.value } : null),
+  speech: () => ($('wdsay').hidden ? '' : $('wdsay').textContent),
+  music: () => ({ heard, on: musicOn(), now: musicNow(), want: tune() }) };
+
+// ---- the ready-made record when levels 0 to n-1 are done (game/BRIEF.md, the briefs' sample paths), for ?map= and ?step= ----------------------------
+const PH = [[1, 'Otter Holt camera', 'Otter', 5, 'agree', null, null, 'otter'], [2, 'Footbridge camera', 'Otter', 2, 'else', 'mink', 'footbridge', 'mink'], [3, 'Kingfisher Pool underwater camera', 'Pike', 5, 'else', 'branch', 'jetty', 'branch'],
+  [4, 'Upper Riffle underwater camera', 'Brown trout', 5, 'agree', null, 'riffle', 'trout'], [5, "Upper Riffle underwater camera's bank view", 'Kingfisher', 2, 'agree', null, 'riffle', 'kingfisher'], [6, 'Kingfisher Pool underwater camera', 'No animals', 4, 'cannot', null, null, 'cannot'],
+  [7, 'Reedbeds camera', 'Brown rat', 3, 'else', 'vole', 'reedbeds', 'vole'], [8, 'Kingfisher Bank camera', 'No animals', 5, 'agree', null, 'bank', 'none']];
+function readyBefore(n) { const r = {}; const seen = ['jetty', 'footbridge', 'riffle'];
+  if (n > 0) Object.assign(r, { colour: 'turquoise', quiet: ['kingfisher', 'fish', 'dragonfly', 'otter', 'heron'] });
+  if (n > 1) r.cameras = { photos: PH.map(([k, camera, spotter, lamps, answer, choice, place, truth]) => ({ n: k, camera, spotter, lamps, answer, choice, checks: [], visited: place ? seen.includes(place) : false, truth: !place || seen.includes(place) ? truth : null })), visited: seen,
+    facts: { manyFishAtUpperRiffle: true, fishSeenAtKingfisherPool: false, kingfisherAtUpperRiffle: true, kingfisherAtItsBank: false } };
+  if (n > 2) r.ripple = { fork: 'guess', footbridge: 'signs', wentInPool: true, answer: 'food', journeys: 1 };
+  if (n > 3) r.water = { sampled: ['S1', 'S2', 'S4', 'S5', 'S3'], untested: ['S6'], buoy3: { askedAgain: 2, secondSample: false, lifted: true }, trust: 'samples', rounds: 1 };
+  if (n > 4) r.picture = { label: 'Carpet weed on water', ring: { x: 0, z: 15, r: 17.5 }, lit: 4, threads: { cameras: true, ripple: true, water: true, air: true }, arrow: 'downstream' };
+  if (n > 5) r.board = { stamps: [{ slip: 'pike', reason: 3 }], pinned: 'weed' };
+  if (n > 6) r.rescue = { tries: [{ plan: 'weed', barrier: 'below', clear: true, patch: false }], kept: { plan: 'weed', barrier: 'below' }, barrier: 'below', clear: true, patch: false };
+  if (n > 7) r.dawn = { greeted: ['heron', 'kingfisher', 'otter', 'angler'] };
+  return r; }
+
+// ---- the beginning -------------------------------------------------------------------------------------------------------------------------------
+const jump = QS.has('step') ? Math.floor(+QS.get('step')) : NaN, mapAt = QS.has('map') ? Math.floor(+QS.get('map')) : NaN;
+if (jump >= 0 && jump < N) { if (!QS.has('keep')) writeRecord(readyBefore(jump)); writeDone(Array.from({ length: jump }, (_, k) => k)); played = doneOf(); setScene(empty); open(jump, QS.get('part') || '', jump === 0); }
+else if (mapAt >= 0 && mapAt < N) { if (!QS.has('keep')) { writeRecord(readyBefore(mapAt + 1)); writeDone(Array.from({ length: mapAt + 1 }, (_, k) => k)); } showMap(); }
+else { played = doneOf(); if (!played.includes(0)) { setScene(empty); open(0, '', true); } else showMap(); }
+start();

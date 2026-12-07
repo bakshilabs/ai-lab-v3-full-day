@@ -1,0 +1,103 @@
+// The Mission Debrief and Florence's three questions, shared by every game (docs/redesign/DEBRIEF-AND-QUIZ.md, section 2; built on 7 Dec 2026).
+// This file gives two things: board(), which lays the three headings of the debrief with their evidence cards over the game's own closing picture, and question(),
+// which runs one of Florence's three questions (items 7 to 13 of the plan) and resolves with the answer clicked first, or 'skipped'.
+// It decides nothing about the look of the board: the game gives the frame (its notice board, poster, book or page) and its own style sheet, and this file
+// gives only the order, the cards, the answers and what happens when they are clicked. There is no score, no count of answers and no way to fail,
+// and nothing here stops the child going on: "Skip the questions" and "Go on" always work at once. Nothing is stored and nothing is sent anywhere.
+//
+// It works with the Eco Town level kit and without it. A game hands it, once with use() or with each call as env, the few things it needs:
+//   into     the element over the picture that the board and the questions are laid in (for the kit: document.getElementById('view'))
+//   say      a function that puts Florence's words in her band, given a list of paragraphs (for the kit: says)
+//   tray     a function that puts buttons in the band, given a list of elements (for the kit: (els) => setTray(els))
+//   button   a function (label, kind, onClick) that makes a button of the game's own look; kind is 'sun' (yellow, the one thing to do next) or 'quiet'.
+//            Without it, plain buttons with the classes dq-btn and dq-sun or dq-quiet are made, which debrief.css draws
+//   note     the game's soft note (for the kit: () => beep(560, 0.09)); ding: the game's ding (for the kit: chime)
+// EVERY WORD BELOW IS A PLACEHOLDER from the plan. A game may give its own words in `words`.
+
+let ENV = {};
+// use(env) keeps the things above for every later call, so that a game sets them once
+export const use = (env) => { ENV = { ...ENV, ...env }; return ENV; };
+const envOf = (e) => ({ ...ENV, ...(e || {}) });
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
+const put = (box, x) => { if (x == null) return; if (typeof x === 'string') box.insertAdjacentHTML('beforeend', x); else box.append(x); };
+const mkBtn = (E, label, kind, fn) => { if (E.button) return E.button(label, kind, fn); const b = el('button', `dq-btn dq-${kind}`); b.type = 'button'; b.textContent = label; b.onclick = fn; return b; };
+// sounds are rare and soft: a note is not played again within a short moment, so that moving the mouse across the board does not rattle
+let lastNote = 0; const note = (E) => { const t = performance.now(); if (t - lastNote < 140) return; lastNote = t; try { if (E.note) E.note(); } catch (e) { /* no sound */ } };
+const ding = (E) => { try { if (E.ding) E.ding(); } catch (e) { /* no sound */ } };
+// Things that are only alive (the title, the headings, the word "but", the place of the question, the big evidence and anything the game marks with data-toy):
+// under the pointer they wobble a little and the soft note plays; a click makes them hop. They have no yellow, no hard shadow and no button look
+function toys(root, E) { for (const t of root.querySelectorAll('[data-toy]')) { if (t.dataset.toyOn) continue; t.dataset.toyOn = '1';
+  const play = (cls) => { t.classList.remove('dq-wobble', 'dq-hop'); void t.offsetWidth; t.classList.add(cls); note(E); };
+  t.addEventListener('pointerenter', () => play('dq-wobble')); t.addEventListener('click', (e) => { if (e.target.closest('button')) return; play('dq-hop'); }); t.addEventListener('animationend', () => t.classList.remove('dq-wobble', 'dq-hop')); } }
+
+// ---- the Mission Debrief ------------------------------------------------------------------------------------------------------------------------
+const LENS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="#fff" stroke="currentColor" stroke-width="3"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>';
+// One evidence card. card is { pic, text, big, empty }: pic is the picture (HTML or an element), text the one sentence under it, big an optional larger picture for the enlarged view,
+// and empty true for a level that was not played (a dashed card that cannot be clicked). A card that is not empty can be clicked: it lifts under the pointer with the soft note,
+// and a click shows the picture 520 pixels wide with its sentence; a click anywhere closes it
+function cardEl(card, E, into) {
+  if (card.empty) { const c = el('div', 'dq-card is-empty'); c.append(el('span', 'dq-pic'), el('span', 'dq-text', esc(card.text))); return c; }
+  const c = el('button', 'dq-card'); c.type = 'button'; c.append(el('span', 'dq-tab', LENS)); const pic = el('span', 'dq-pic'); put(pic, card.pic); c.append(pic, el('span', 'dq-text', esc(card.text)));
+  c.addEventListener('pointerenter', () => note(E));
+  c.onclick = () => { note(E); const big = el('div', 'dq-big'), fig = el('figure', 'dq-bigcard'), bp = el('div', 'dq-pic'); put(bp, card.big || (typeof card.pic === 'string' ? card.pic : card.pic.cloneNode(true)));
+    fig.append(bp, el('figcaption', 'dq-text', esc(card.text))); big.append(fig); big.onclick = () => { note(E); big.remove(); }; into.append(big); };
+  if (card.id) c.dataset.card = card.id; return c; }
+
+// board({ title, frame, columns, env, cls }) lays the board over the picture and gives back { el, close() }.
+//   columns   in the fixed order "What happened", "The important trade-off", "What you did": each is { heading, cards, join, note }. cards holds one or two cards (see cardEl).
+//             join is the word between two cards side by side ("but"), and note is an optional sentence across the whole column under its cards. A column whose cards are
+//             missing or empty is left out, and the others take the room (the plan's rule for a game without a trade-off for this child)
+//   frame     the game's own look: a function that is given the paper sheet (title, headings and cards) and gives back the element to lay over the picture, for example
+//             the sheet on two posts with a roof. Without it the sheet is laid over the picture by itself
+//   cls       a class for the outer element, so that the game's style sheet can place and draw it
+export function board({ title = 'Mission Debrief', frame, columns = [], env, cls = '' } = {}) {
+  const E = envOf(env), into = E.into || document.body, sheet = el('div', 'dq-sheet'), cols = columns.filter((c) => c && c.cards && c.cards.length);
+  sheet.append(el('h2', 'dq-title', esc(title))); sheet.lastChild.dataset.toy = '';
+  const row = el('div', `dq-cols dq-n${cols.length}`);
+  cols.forEach((c, k) => { const col = el('section', `dq-col dq-col${k + 1}${c.cards.length > 1 && c.join ? ' dq-pair' : ''}`), h = el('h3', 'dq-head', esc(c.heading)); h.dataset.toy = ''; col.append(h);
+    const box = el('div', 'dq-cards'); c.cards.forEach((card, i) => { if (i && c.join) { const j = el('span', 'dq-join', esc(c.join)); j.dataset.toy = ''; box.append(j); } box.append(cardEl(card, E, into)); }); col.append(box);
+    if (c.note) { const n = el('p', 'dq-note', esc(c.note)); n.dataset.toy = ''; col.append(n); } if (c.key) col.dataset.col = c.key; row.append(col); });
+  sheet.append(row); const outer = (frame ? frame(sheet) : null) || sheet, wrap = el('div', `dq-board ${cls}`); wrap.append(outer); into.append(wrap); toys(wrap, E);
+  return { el: wrap, sheet, close: () => { wrap.remove(); for (const b of into.querySelectorAll('.dq-big')) b.remove(); } }; }
+
+// ---- one of Florence's three questions --------------------------------------------------------------------------------------------------------------
+const WORDS = { place: (n, of) => `Question ${n} of ${of}`, next: 'Next question', last: 'Go on', again: 'Try again', goOn: 'Go on', skip: 'Skip the questions', meant: 'Here is the one I meant.' };
+// question({ number, of, evidence, ask, kind, answers, right, yes, hint, reward, env, cls, words }) shows one question on its own screen and resolves, when the child goes on,
+// with the number of the answer clicked first, or with 'skipped' when the child pressed "Skip the questions" (the game then goes straight to its farewell).
+//   evidence  what the question is about, shown large at the left of the picture: { pic, move } where pic is HTML or an element and move(el) is its small movement
+//             (up to 3 seconds) after the answer Florence was looking for. el is the box the picture is in
+//   ask       Florence's question, in her band
+//   kind      'words' (three yellow buttons, each one full sentence) or 'pictures' (three picture cards with a yellow frame and a yellow bar that holds their words)
+//   answers   a list of { text } for words, or { pic, text } for pictures
+//   right     the number of the answer Florence was looking for, or a list of numbers when more than one is accepted
+//   yes(i)    what Florence says after answer i that she was looking for: a sentence starting "Yes.", or a list of paragraphs. After a second other answer it is said without "Yes."
+//   hint(i)   Florence's kind hint after another answer i (a string, or a function of i)
+//   reward(i, el) optional: the game's own small reward for the answer Florence was looking for, played with the evidence's movement (el is the evidence's box)
+//   lead      optional paragraphs that Florence says before the question the first time only (the plan's words before the first question)
+export function question({ number = 1, of = 3, evidence = {}, ask = '', kind = 'words', answers = [], right = 0, yes = () => 'Yes.', hint = '', reward, lead, env, cls = '', words = {} } = {}) {
+  const E = envOf(env), W = { ...WORDS, ...words }, into = E.into || document.body, ok = new Set([].concat(right)), last = number >= of;
+  const yesOf = (i) => [].concat(typeof yes === 'function' ? yes(i) : yes), hintOf = (i) => (typeof hint === 'function' ? hint(i) : hint);
+  const scr = el('div', `dq-q ${cls}`), ev = el('div', 'dq-ev'), side = el('div', 'dq-side'), place = el('p', 'dq-place', esc(W.place(number, of))), list = el('div', `dq-answers dq-${kind}`);
+  ev.dataset.toy = ''; place.dataset.toy = ''; put(ev, evidence.pic); side.append(place, list); scr.append(ev, side); into.append(scr);
+  const btns = answers.map((a, i) => { const b = el('button', `dq-ans${kind === 'pictures' ? ' dq-picans' : ''}`); b.type = 'button';
+    if (kind === 'pictures') { const p = el('span', 'dq-pic'); put(p, a.pic); b.append(p, el('span', 'dq-bar', esc(a.text))); } else b.textContent = a.text;
+    b.addEventListener('pointerenter', () => { if (!b.disabled) note(E); }); b.onclick = () => pick(i); list.append(b); return b; });
+  toys(scr, E);
+  let first, others = 0, settled = false, done;
+  const finished = new Promise((res) => { done = res; });
+  const leave = (v) => { scr.remove(); E.tray([]); done(v); };
+  const skip = () => { const b = mkBtn(E, W.skip, 'quiet', () => leave('skipped')); b.classList.add('dq-skip'); return b; };
+  const onwards = () => mkBtn(E, last ? W.last : W.next, 'sun', () => leave(first));
+  let led = false; const asking = () => { E.say([...(led ? [] : [].concat(lead || [])), ask]); led = true; E.tray([skip()]); };
+  // the answer Florence was looking for: the ding, a teal edge and a rise, the evidence's small movement and the game's reward, then her sentence and one yellow button
+  const meant = (i, said) => { settled = true; btns.forEach((b, k) => { b.disabled = true; b.classList.add(k === i ? 'is-meant' : 'is-off'); });
+    E.say(said); E.tray([skip(), onwards()]); };
+  function pick(i) { if (settled || btns[i].disabled) return; if (first === undefined) first = i;
+    if (ok.has(i)) { ding(E); meant(i, yesOf(i)); try { if (evidence.move) evidence.move(ev); } catch (e) { /* the movement is a small extra */ } try { if (reward) reward(i, ev); } catch (e) { /* the reward is a small extra */ } return; }
+    // another answer: the soft note, no cross, no red and no buzz. The answer turns pale with a dashed edge and cannot be clicked again, and the evidence glows for 2 seconds.
+    // The other answers stay clickable, so that pressing one of them is the same as "Try again"
+    note(E); others++; btns[i].disabled = true; btns[i].classList.add('is-other'); ev.classList.remove('is-glow'); void ev.offsetWidth; ev.classList.add('is-glow'); setTimeout(() => ev.classList.remove('is-glow'), 2000);
+    if (others >= 2 || !btns.some((b, k) => !b.disabled && ok.has(k))) { const k = btns.findIndex((b, n) => ok.has(n) && !b.disabled); if (k >= 0) { const [f, ...rest] = yesOf(k); return meant(k, [W.meant, String(f).replace(/^Yes\.\s*/, ''), ...rest].filter(Boolean)); } }
+    E.say([hintOf(i)]); E.tray([skip(), mkBtn(E, W.again, 'sun', asking), mkBtn(E, W.goOn, 'quiet', () => leave(first))]); }
+  asking(); return finished; }

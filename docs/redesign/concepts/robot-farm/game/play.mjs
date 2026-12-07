@@ -112,7 +112,8 @@ const PATH = {
     await H.until(() => window.farm.step === 'pages' && Object.keys(window.farm.targets().tray).length === 6, 'four more pages', 30); await sleep(1200);
     await put('m1', 'Ripe', 'drag'); await put('m5', 'Rotten', 'click');
     await H.click((await T()).act, 'Start the belt'); await H.until(() => window.farm.step === 'purple-result-2' && !document.getElementById('act').hidden, 'the last result'); await sleep(600); await shot(page, 'table-purple-result-again');
-    await H.click((await T()).go, 'Finish'); await H.until(() => window.farm.step === 'end', 'the end'); await sleep(4500); await shot(page, 'table-end'); },
+    await H.click((await T()).go, 'Finish'); await H.until(() => window.farm.step === 'end', 'the end'); await sleep(4500); await shot(page, 'table-end');
+    await sleep(4000); await shot(page, 'table-end-nell-has-let-go-of-pip'); },   // Nell stops looking at Pip 1.2 s after she stacks the crate
   async 2(page, L, H) { await H.until(() => window.farm.mode() === 'tag' && !window.farm.busy(), 'the tag step', 30); await sleep(900); await shot(page, 'weeds-opens');
     const tag = async (key, label) => { let t = await H.T(); await H.click(t[`plant:${key}`], key); await sleep(250); t = await H.T(); await H.click(t[t.keep ? (label === 'Keep' ? 'keep' : 'pull') : 'changeTag'], label); await sleep(500); };
     const run = async (name) => { let t = await H.T(); await H.click(t.send3, 'send3'); await H.until(() => window.farm.step === 'row4' && !window.farm.busy(), 'row 4', 40); t = await H.T(); await H.click(t.send4, 'send4');
@@ -170,19 +171,33 @@ const PATH = {
     for (const id of ['red-shade1', 'greening1']) await photo(id);
     await role('run'); await step('result'); await sleep(1800); await shot(page, 'harvest-result-12');
     await role('send'); await sleep(2600); await step('end'); await sleep(600); await shot(page, 'harvest-end'); },
-  async 6(page, L, H) { await H.until(() => window.farm && window.farm.ready, 'the supper', 40); await sleep(1200); await shot(page, 'supper-opens');
+  async 6(page, L, H, mode = 'meant') { const tag = mode === 'careless' ? '-careless' : ''; await H.until(() => window.farm && window.farm.ready, 'the supper', 40); await sleep(1200); await shot(page, `supper-opens${tag}`);
     const pick = async (name, k = 0) => { const t0 = Date.now(); for (;;) { const t = await H.T(); const a = t[name] && t[name][k]; if (a) return [a.x, a.y]; if (Date.now() - t0 > 30000) throw new Error(`no ${name}`); await sleep(150); } };
     const c = async (name, k) => H.click(await pick(name, k), name);
     await c('book'); await H.until(() => window.farm.step === 'book', 'the book'); await sleep(900); await shot(page, 'supper-book-pip');
     for (let k = 0; k < 3; k++) { await c('next'); await sleep(900); } await shot(page, 'supper-book-drip'); for (let k = 0; k < 3; k++) { await c('prev'); await sleep(800); }
-    await c('ex', 3); await sleep(600); await c('go'); await H.until(() => window.farm.step === 'firstlast', 'first and last'); await sleep(900); await shot(page, 'supper-first-and-last');
-    await c('pic', 1); await sleep(600); await c('big'); await sleep(700); await c('go'); await H.until(() => window.farm.step === 'puzzle1', 'puzzle 1'); await sleep(400);
-    const photo = async (id) => { const t0 = Date.now(); for (;;) { const t = await H.T(); const x = t.photo && t.photo.find((o) => o.id === id); if (x) return H.click([x.x, x.y], id); if (Date.now() - t0 > 20000) throw new Error(`no photograph ${id}`); await sleep(100); } };
-    await photo('summer-cabbage'); await sleep(500); await photo('snow-cabbage'); await sleep(700);
-    await H.until(() => window.farm.step === 'puzzle2', 'puzzle 2', 20); await sleep(1300); await photo('blue-egg'); await sleep(700);
-    await H.until(() => window.farm.step === 'puzzle3', 'puzzle 3', 20); await sleep(1300); await photo('lantern-apple'); await sleep(700); await shot(page, 'supper-puzzle3');
-    await H.until(() => window.farm.step === 'question', 'the question', 20); await pick('go'); await sleep(600); await shot(page, 'supper-question');
-    await c('go'); await H.until(() => window.farm.step === 'night', 'the night'); await sleep(4400); await pick('go'); await sleep(600); await shot(page, 'supper-good-night'); },
+    // the Mission Debrief (7 Dec): the first day and the last, with the trade-off cards; one card is enlarged and closed again
+    await c('go'); await H.until(() => window.farm.step === 'firstlast', 'the debrief'); await sleep(1200); await shot(page, `supper-debrief${tag}`);
+    await c('tcard'); await sleep(700); await shot(page, `supper-debrief-card-enlarged${tag}`); await H.click([40, 300], 'close the card'); await sleep(600);
+    if (await H.E(() => !!document.querySelector('.big.on'))) fail('Harvest Supper: the enlarged debrief card did not close');
+    // Florence's three questions: the answer cards can be pressed once they have been dealt
+    const dealt = () => H.until(() => { const a = [...document.querySelectorAll('.dq-ans')]; return a.length === 3 && a.every((x) => !x.classList.contains('rf-deal') || x.classList.contains('ready')); }, 'the answers dealt', 20).then(() => sleep(500));
+    const answer = async (id) => { const t0 = Date.now(); for (;;) { const t = await H.T(); const a = t.answer && t.answer.find((o) => o.id === id); if (a) return H.click([a.x, a.y], id); if (Date.now() - t0 > 20000) throw new Error(`no answer ${id}`); await sleep(100); } };
+    await c('go'); await H.until(() => window.farm.step === 'q1', 'question 1'); await dealt(); await shot(page, `supper-q1${tag}`);
+    let want;
+    if (mode === 'careless') { // another answer and the quiet "Go on" on question 1, then "Skip the questions" on question 2
+      await answer('snowman'); await sleep(900); await shot(page, 'supper-q1-another-answer-careless'); await c('qquiet'); await H.until(() => window.farm.step === 'q2', 'question 2', 10); await dealt();
+      await c('qskip'); want = ['snowman', 'skipped', 'skipped'];
+    } else { // the answers Florence means
+      await answer('snow-cabbage'); await sleep(1400); await shot(page, 'supper-q1-the-answer-meant'); await c('qsun'); await H.until(() => window.farm.step === 'q2', 'question 2', 10); await dealt();
+      await answer('crop-pulled'); await sleep(1400); await shot(page, 'supper-q2-the-answer-meant'); await c('qsun'); await H.until(() => window.farm.step === 'q3', 'question 3', 10); await dealt();
+      await answer('ask'); await sleep(1400); await shot(page, 'supper-q3-the-answer-meant'); await c('qsun'); want = ['snow-cabbage', 'crop-pulled', 'ask']; }
+    await H.until(() => window.farm.step === 'question', "the teacher's question", 10); await sleep(2600); await shot(page, `supper-question${tag}`);
+    const sup = await H.E(() => { let r = window.farm.record(); if (typeof r === 'string') { try { r = JSON.parse(r); } catch (e) { r = null; } } return r && r.supper; });
+    log('the record keeps supper:', JSON.stringify(sup)); if (!sup || JSON.stringify(sup.quiz) !== JSON.stringify(want)) fail(`Harvest Supper: the record's supper.quiz is ${JSON.stringify(sup && sup.quiz)}, not ${JSON.stringify(want)}`);
+    await c('go'); await H.until(() => window.farm.done === true, 'the good night', 40); await sleep(900); await shot(page, `supper-good-night${tag}`);
+    const end = await H.E(() => ({ say: document.getElementById('say').innerText, btn: [...document.querySelectorAll('button')].filter((b) => b.offsetParent).map((b) => b.textContent.trim()) })); log('closing words:', end.say.replace(/\s+/g, ' '), '| buttons:', end.btn.join(' / '));
+    if (/trial level/i.test(end.say)) fail('Harvest Supper: the closing words still speak of a trial level'); if (!end.btn.includes(NEXT)) fail(`Harvest Supper: no "${NEXT}" button at the end`); },
 };
 
 // ---- a part of the game: open the page, play levels FROM to TO, keep the state ------------------------------------------------------------------
@@ -207,7 +222,7 @@ if (MARKS) { // each level's mark before and after a change of its field, seen c
   await sheetOf(fs.readdirSync(out).filter((f) => /-(ready|changed)\.jpg$/.test(f)).sort((a, b) => a.split('-')[0].localeCompare(b.split('-')[0]) || (a.includes('ready') ? -1 : 1)).map((f) => path.join(out, f)), path.join(out, 'sheet.jpg'), 2);
 } else if (SIZES) { // the map and the first screen of every level at three sizes
   const out = path.join(PICS, 'sizes'); fs.mkdirSync(out, { recursive: true });
-  for (const [w, h] of [[1280, 720], [1024, 768], [1280, 680]]) { const ctx = await browser.newContext({ viewport: { width: w, height: h } }), page = await ctx.newPage(); page.on('pageerror', (e) => fail(`page error at ${w}x${h}: ${e.message}`));
+  for (const [w, h] of String(opt('--size-list', '1280x720,1366x768,1920x1080,1024x768')).split(',').map((s) => s.split('x').map(Number))) { const ctx = await browser.newContext({ viewport: { width: w, height: h } }), page = await ctx.newPage(); page.on('pageerror', (e) => fail(`page error at ${w}x${h}: ${e.message}`));
     for (const m of [0, 1, 4, 5, 6]) { await page.goto(`${GAME}?fx=on&map=${m}`); await page.waitForFunction(() => window.game, null, { timeout: 60000 }); await sleep(5000);
       const c = await page.evaluate(() => window.game.clash); for (const x of c) fail(`${w}x${h} map ${m}: a sign touches ${x}`);
       const t = await G(page); for (const [k, xy] of Object.entries(t)) { if (k === 'alive' || !xy) continue; if (xy[0] < 0 || xy[0] > w || xy[1] < 0 || xy[1] > h) fail(`${w}x${h} map ${m}: ${k} is off the screen`); }
@@ -215,6 +230,20 @@ if (MARKS) { // each level's mark before and after a change of its field, seen c
     for (let i = 1; i <= 6; i++) { await page.goto(`${GAME}?fx=on&step=${i}`); const L = await level(page, i); await sleep(4000); await chip(L, i);
       for (const b of await L.f.evaluate(WORDS)) fail(`${w}x${h} level ${i}: ${b}`); const bar = await page.evaluate(() => [...document.querySelectorAll('#bar button')].map((b) => { const r = b.getBoundingClientRect(); return r.right <= innerWidth && r.bottom <= innerHeight && r.width > 0; }));
       if (bar.some((x) => !x)) fail(`${w}x${h} level ${i}: a bar button is off the screen`); await page.screenshot({ path: path.join(out, `level${i}-${w}x${h}.jpg`), type: 'jpeg', quality: 80 }); }
+    // the Mission Debrief inside the game, with the record of the whole run (pictures/state.json): the debrief, one card enlarged, and question 1
+    { let st = null; try { st = JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch (e) { fail('the debrief at sizes needs pictures/state.json from a whole run'); }
+      if (st) { const c2 = await browser.newContext({ viewport: { width: w, height: h } }), p2 = await c2.newPage(); p2.on('pageerror', (e) => fail(`page error at ${w}x${h}: ${e.message}`));
+        await p2.addInitScript((s) => { try { if (window.top === window && !sessionStorage.getItem('rf-loaded')) { localStorage.clear(); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); sessionStorage.setItem('rf-loaded', '1'); } } catch (e) { /* none */ } }, st.storage);
+        await p2.goto(`${GAME}?fx=on&step=6`); const L = await level(p2, 6), H = hand(p2, L); await H.until(() => window.farm && window.farm.ready, 'the supper', 40); await sleep(1500);
+        const pick = async (name) => { const t0 = Date.now(); for (;;) { const t = await H.T(); const a = t[name] && t[name][0]; if (a) return [a.x, a.y]; if (Date.now() - t0 > 30000) throw new Error(`no ${name} at ${w}x${h}`); await sleep(150); } };
+        await H.click(await pick('book'), 'book'); await H.until(() => window.farm.step === 'book', 'the book'); await sleep(900); await H.click(await pick('next'), 'next page'); await sleep(900); await H.click(await pick('go'), 'go');
+        await H.until(() => window.farm.step === 'firstlast', 'the debrief'); await sleep(1500); for (const b of await L.f.evaluate(WORDS)) fail(`${w}x${h} debrief: ${b}`);
+        const cut = await L.f.evaluate(() => [...document.querySelectorAll('.dq-ans, .big, [class*=debrief] *')].filter((e) => e.offsetParent && (e.scrollHeight > e.clientHeight + 2 || e.scrollWidth > e.clientWidth + 2) && getComputedStyle(e).overflow !== 'visible').map((e) => (e.className || e.tagName) + ': ' + e.textContent.trim().slice(0, 40)));
+        for (const x of cut) fail(`${w}x${h} debrief: words cut in ${x}`); await p2.screenshot({ path: path.join(out, `debrief-${w}x${h}.jpg`), type: 'jpeg', quality: 80 });
+        await H.click(await pick('tcard'), 'a card'); await sleep(800); await p2.screenshot({ path: path.join(out, `debrief-card-${w}x${h}.jpg`), type: 'jpeg', quality: 80 }); await H.click([40, 300], 'close'); await sleep(600);
+        if (await H.E(() => !!document.querySelector('.big.on'))) fail(`${w}x${h} debrief: the enlarged card did not close`);
+        await H.click(await pick('go'), 'go'); await H.until(() => window.farm.step === 'q1', 'question 1'); await H.until(() => { const a = [...document.querySelectorAll('.dq-ans')]; return a.length === 3 && a.every((x) => !x.classList.contains('rf-deal') || x.classList.contains('ready')); }, 'the answers', 20); await sleep(600);
+        for (const b of await L.f.evaluate(WORDS)) fail(`${w}x${h} question 1: ${b}`); await p2.screenshot({ path: path.join(out, `debrief-q1-${w}x${h}.jpg`), type: 'jpeg', quality: 80 }); await c2.close(); } }
     log(`${w}x${h} checked`); await ctx.close(); }
 } else if (EXTRAS) { // the rest of the map: a locked sign, the picture books, the new-game question, things that answer the mouse
   const out = path.join(PICS, 'extras'); fs.mkdirSync(out, { recursive: true }); const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }), page = await ctx.newPage();
@@ -240,8 +269,12 @@ if (MARKS) { // each level's mark before and after a change of its field, seen c
     // a replay starts with the tags of the last game kept; the careless child sends Digby at once
     // the careless child tags as few plants as Digby will take, all in the sunny end, and sends him at once
     let t = await H.T(); for (const [k, w] of [['1:6', 'Keep'], ['2:6', 'Pull'], ['1:7', 'Keep'], ['2:7', 'Pull'], ['1:8', 'Keep'], ['2:8', 'Pull']]) { if (t.send3) break; await tag(k, w); t = await H.T(); }
-    await H.click(t.send3, 'send3'); await H.until(() => window.farm.step === 'row4' && !window.farm.busy(), 'row 4', 40); await H.click((await H.T()).send4, 'send4');
-    await H.until(() => window.farm.mode() === 'result' && !window.farm.busy() && document.querySelector('[data-role=finish]'), 'the result', 40); await sleep(500); await shot(page, 'back-weeds-result');
+    await H.click(t.send3, 'send3'); await H.until(() => window.farm.step === 'row4' && !window.farm.busy(), 'row 4', 40);
+    // the fourth-row button finds its place only once the camera has turned, so the press waits for that and is tried again if it missed
+    for (let k = 0; k < 4; k++) { await sleep(1500); await H.click((await H.T()).send4, 'send4'); await sleep(600); if (await H.E(() => window.farm.mode() !== 'mid')) break; }
+    try { await H.until(() => window.farm.mode() === 'result' && !window.farm.busy() && document.querySelector('[data-role=finish]'), 'the result', 40); }
+    catch (e) { log('stuck at:', JSON.stringify(await H.E(() => ({ mode: window.farm.mode(), step: window.farm.step, busy: window.farm.busy(), say: window.farm.say(), t: Object.keys(window.farm.targets() || {}) })))); await shot(page, 'back-weeds-stuck', false); throw e; }
+    await sleep(500); await shot(page, 'back-weeds-result');
     await H.click((await H.T()).finish, 'finish'); await H.until(() => window.farm.step === 'end' && !window.farm.busy(), 'the end', 30); await sleep(1500); await home(page, H, 2); }
   // Crop Doctor again, left half-way through by the "Farm map" button
   { const L = await clickSign(page, 3, 'back-crop-doctor'); const H = hand(page, L); await chip(L, 3); await H.until(() => window.farm.mode() === 'leaf' && !!window.farm.targets().leaf, 'the leaf', 40); await sleep(1200);
@@ -249,7 +282,7 @@ if (MARKS) { // each level's mark before and after a change of its field, seen c
     const b = await G(page); await page.mouse.move(b['Farm map'][0], b['Farm map'][1], { steps: 10 }); await sleep(200); await page.mouse.down(); await sleep(70); await page.mouse.up();
     await page.waitForFunction(() => window.game.playing < 0, null, { timeout: 20000 }); await mapReady(page); await shot(page, 'back-map-after-leaving-crop-doctor'); }
   // Harvest Supper again, all the way through
-  { const L = await clickSign(page, 6, 'back-harvest-supper'); const H = hand(page, L); await chip(L, 6); await PATH[6](page, L, H); await home(page, H, 6); }
+  { const L = await clickSign(page, 6, 'back-harvest-supper'); const H = hand(page, L); await chip(L, 6); await PATH[6](page, L, H, 'careless'); await home(page, H, 6); }
   await saveState(page); await ctx.close();
 } else if (!SHEET) {
   const { ctx, page } = await openGame(); log(`part: levels ${FROM} to ${TO}`);

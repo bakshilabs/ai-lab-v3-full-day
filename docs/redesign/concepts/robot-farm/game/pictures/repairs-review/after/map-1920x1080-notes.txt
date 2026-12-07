@@ -1,0 +1,18 @@
+map after 0: clash [] | cover ["Training Table: 0","Weed Hunt: 0","Crop Doctor: 0","Water Predictor: 0","New Season Harvest: 0","Harvest Supper: 26"] | words cut false
+   covers: ["Training Table (158 px from its place): ","Weed Hunt (30 px from its place): ","Crop Doctor (265 px from its place): ","Water Predictor (225 px from its place): ","New Season Harvest (75 px from its place): ","Harvest Supper (397 px from its place): place 6 26"]
+map after 1: clash [] | cover ["Training Table: 0","Weed Hunt: 0","Crop Doctor: 0","Water Predictor: 0","New Season Harvest: 0","Harvest Supper: 26"] | words cut false
+   covers: ["Training Table (158 px from its place): ","Weed Hunt (30 px from its place): ","Crop Doctor (265 px from its place): ","Water Predictor (225 px from its place): ","New Season Harvest (75 px from its place): ","Harvest Supper (397 px from its place): place 6 26"]
+map after 2: clash [] | cover ["Training Table: 0","Weed Hunt: 0","Crop Doctor: 0","Water Predictor: 0","New Season Harvest: 0","Harvest Supper: 26"] | words cut false
+   covers: ["Training Table (158 px from its place): ","Weed Hunt (30 px from its place): ","Crop Doctor (265 px from its place): ","Water Predictor (225 px from its place): ","New Season Harvest (75 px from its place): ","Harvest Supper (397 px from its place): place 6 26"]
+map after 3: clash [] | cover ["Training Table: 0","Weed Hunt: 0","Crop Doctor: 0","Water Predictor: 0","New Season Harvest: 0","Harvest Supper: 26"] | words cut false
+   covers: ["Training Table (158 px from its place): ","Weed Hunt (30 px from its place): ","Crop Doctor (265 px from its place): ","Water Predictor (225 px from its place): ","New Season Harvest (75 px from its place): ","Harvest Supper (397 px from its place): place 6 26"]
+map after 4: clash [] | cover ["Training Table: 0","Weed Hunt: 0","Crop Doctor: 0","Water Predictor: 0","New Season Harvest: 0","Harvest Supper: 26"] | words cut false
+   covers: ["Training Table (158 px from its place): ","Weed Hunt (30 px from its place): ","Crop Doctor (265 px from its place): ","Water Predictor (225 px from its place): ","New Season Harvest (75 px from its place): ","Harvest Supper (397 px from its place): place 6 26"]
+map after 5: clash [] | cover ["Training Table: 0","Weed Hunt: 0","Crop Doctor: 0","Water Predictor: 0","New Season Harvest: 0","Harvest Supper: 26"] | words cut false
+   covers: ["Training Table (158 px from its place): ","Weed Hunt (30 px from its place): ","Crop Doctor (265 px from its place): ","Water Predictor (225 px from its place): ","New Season Harvest (75 px from its place): ","Harvest Supper (397 px from its place): place 6 26"]
+map after 6: clash [] | cover ["Training Table: 0","Weed Hunt: 0","Crop Doctor: 0","Water Predictor: 0","New Season Harvest: 0","Harvest Supper: 26"] | words cut false
+   covers: ["Training Table (148 px from its place): ","Weed Hunt (30 px from its place): ","Crop Doctor (265 px from its place): ","Water Predictor (225 px from its place): ","New Season Harvest (75 px from its place): ","Harvest Supper (397 px from its place): place 6 26"]
+longest sentence cut off: no (box 780 wide, 170 high)
+signs stay put on every summer visit: yes
+signs stay put on every autumn visit: no: [[8,-3,-10],[2,0,0],[4.5,14,3],[8,-14,3],[6,0,0],[16,19,0]] / [[13,0,3],[2,0,0],[4.5,14,3],[8,-14,3],[6,0,0],[16,19,0]]
+page errors: none

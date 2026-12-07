@@ -23,7 +23,10 @@ export const BENCH = { y: 0.78, z: -2.05, x0: 24.7, dx: 0.3 };
 export const potX = (i) => BENCH.x0 + i * BENCH.dx;
 export const ROW2 = { x0: 20.75, dx: 0.6 };
 export const LEAF_AT = [26.5, 1.335, 0.42];
-const SPOT = { fernLeaf: [25.7, -0.62], joeLeaf: [27.36, -0.8], fernBench: [24.3, -1.55], joeBench: [28.9, -1.55], fernRow2: [20.2, -1.45], joeRow2: [24.55, -1.6] };
+// Repair after the independent review (7 Dec 2026): the leaf on the stand was about 150 pixels wide, so it is drawn LEAF_K times larger and
+// tilted further towards lying across the picture (LEAF_TILT), which makes it about 400 pixels across at 1280 by 720 without reaching the faces.
+export const LEAF_K = 1.55, LEAF_TILT = -1.42, STEM_X = -0.33, STEM_Y = -0.08;
+const SPOT = { fernLeaf: [25.7, -0.62], joeLeaf: [27.62, -0.8], fernBench: [24.3, -1.55], joeBench: [28.9, -1.55], fernRow2: [20.2, -1.45], joeRow2: [24.55, -1.6] };
 
 const TERRA = mat('#b4683e', { rough: 0.85 }), TERRA2 = mat('#a35a34', { rough: 0.85 }), SOIL = mat('#3a2a1e', { rough: 1, tex: 'soil', bump: 1 }), WOOD = mat('#9a7048', { tex: 'planks', rough: 0.85, bump: 1 }), DARKW = mat('#6f4f33', { tex: 'planks', rough: 0.9 });
 const YEL = mat('#ffdf3d', { rough: 0.5 }); YEL.emissive = new THREE.Color('#ffcf2a'); YEL.emissiveIntensity = 0.04;
@@ -85,9 +88,10 @@ export function buildPlace() {
   box(trolley, 0, 0.93, 0, 1.06, 0.05, 0.36, WOOD, { tile: 1 }); box(trolley, 0, 0.98, -0.16, 1.06, 0.07, 0.04, DARKW); for (const sx of [-1, 1]) for (const sz of [-1, 1]) { box(trolley, sx * 0.49, 0.06, sz * 0.15, 0.04, 0.88, 0.04, DARKW); cyl(trolley, sx * 0.49, 0, sz * 0.15, 0.04, 0.04, mat('#2a2b30', { rough: 0.7 }), { rz: Math.PI / 2 }); }
   box(trolley, 0, 0.35, 0, 1.0, 0.03, 0.32, DARKW);
   // the small wooden stand that holds the leaf: a post from the front of the trolley and a clip
-  const stand = group(s.g, LEAF_AT[0], 0, LEAF_AT[2]); P.stand = stand; box(stand, 0, 0.98, -0.02, 0.18, 0.03, 0.12, WOOD); cyl(stand, 0, 1.0, 0, 0.012, LEAF_AT[1] - 1.0 - 0.12, mat('#8a6a46', { rough: 0.7 })); box(stand, -0.025, LEAF_AT[1] - 0.15, -0.006, 0.05, 0.03, 0.02, mat('#c9ced2', { metal: 0.8, rough: 0.3 }));
+  // (since the repair after the review the post stands under the leaf's stalk, at the left, and the clip holds the stalk)
+  const stand = group(s.g, LEAF_AT[0], 0, LEAF_AT[2]); P.stand = stand; box(stand, STEM_X, 0.98, -0.02, 0.18, 0.03, 0.12, WOOD); cyl(stand, STEM_X, 1.0, 0, 0.012, LEAF_AT[1] - 1.0 + STEM_Y + 0.01, mat('#8a6a46', { rough: 0.7 })); box(stand, STEM_X, LEAF_AT[1] + STEM_Y, -0.006, 0.05, 0.03, 0.02, mat('#c9ced2', { metal: 0.8, rough: 0.3 }));
   // the leaf: produce.js draws it; this level paints its finer picture on both sides
-  const holder = group(s.g, ...LEAF_AT); holder.rotation.z = -0.36; const front = leafArt(), back = leafArt();
+  const holder = group(s.g, ...LEAF_AT); holder.rotation.z = LEAF_TILT; holder.scale.setScalar(LEAF_K); const front = leafArt(), back = leafArt();
   P.holder = holder; P.art = { front, back }; P.leafObj = null;
   P.showLeaf = (L, o = {}) => { if (P.leafObj) holder.remove(P.leafObj); const lf = leaf(holder, { at: [0, 0, 0], size: 0.34, state: PLANTS[L].thirsty ? 'curled' : 'healthy' }); lf.position.y = 0.025; P.leafObj = lf;
     const st = leafState(L, o); front.paint(st.front, false, { wiped: o.wiped ? 1 : 0 }); back.paint(st.back, true); wearLeaf(lf, front, back); lf.userData.kind = 'theLeaf'; return lf; };
