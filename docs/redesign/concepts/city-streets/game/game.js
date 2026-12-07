@@ -164,6 +164,8 @@ let heard = false;
 function music() { if (!heard) return; const m = pre ? MUSIC.journey : playing >= 0 ? MUSIC[STEPS[playing].id] : null; if (m) playPiece(m.piece, m.vol); else stopMusic(); }
 const first = () => { if (heard) return; heard = true; music(); };
 addEventListener('pointerdown', first, true); addEventListener('keydown', first, true);
+// a press inside a frame that has not finished loading is not heard there, but it takes the focus away from this page, which this page does hear
+addEventListener('blur', () => setTimeout(() => { if (document.activeElement && document.activeElement.tagName === 'IFRAME') first(); }, 0));
 function hearPress(f) { try { f.contentWindow.addEventListener('pointerdown', first, true); f.contentWindow.addEventListener('keydown', first, true); } catch (e) { /* the music starts with the next press on this page */ } }
 document.addEventListener('visibilitychange', () => hush(document.hidden));
 
