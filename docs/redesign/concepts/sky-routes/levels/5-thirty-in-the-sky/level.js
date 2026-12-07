@@ -451,7 +451,7 @@ async function restoreTries() { let t = null; try { const o = JSON.parse(localSt
     for (const k of TRY_KEYS) if (k in r) R[k] = k === 'zones' ? { ...R.zones, ...r.zones } : r[k]; await runPart(p, { instant: true }); }
     S.restored[p] = S.runs[p].length; }
   for (const k of TRY_KEYS) R[k] = k === 'zones' ? { ...keep.zones } : keep[k];
-  for (const p of PARTS) showPinsOf(p, -1); S.run = null; S.part = null; S.totalRuns = 0; hideSpot(); }
+  for (const p of PARTS) showPinsOf(p, -1); S.run = null; S.part = null; S.totalRuns = 0; S.u = 0; S.clock = 480; hideSpot(); setTime(480); setTheta(thetaOf(480)); for (const c of C) if (c.kind !== 'em') c.tau = 0; }
 
 // ---- the end ----------------------------------------------------------------------------------------------------------------------------------------
 function keepDay() { counts.moveOn++; let o = {}; try { const t = localStorage.getItem('skyroutes.v1'); const v = t ? JSON.parse(t) : null; if (v && typeof v === 'object') o = v; } catch (e) { o = {}; }
@@ -638,6 +638,7 @@ window.sky = { S, R, counts, get step() { return S.step; }, record: () => { try 
     const c = Mo.CARDS[card].choices.find(([v, w]) => v === choice || w === choice); return c ? setRule(card, c[0]) : false; },
   pinSpot(n) { const p = visiblePins().filter((q) => !q.hide)[n]; if (!p) return null; const r = p.el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; },
   day: () => dayNow(), runs: S.runs, pins: () => visiblePins().length,
+  pads: () => [...S.pads], lowCheck: () => { const e = cam.position, L = (town.traffic && town.traffic.list) || []; const vis = L.filter((v) => v.p.visible); return { lowView: !!S.nearView, hiddenVehicles: L.length - vis.length, nearestShownVehicle: vis.length ? Math.round(Math.min(...vis.map((v) => Math.hypot(v.x - e.x, v.z - e.z) - v.len / 2)) * 10) / 10 : null }; },
   // for feel.mjs only: what the last felt moment was, and where a craft is on the screen
   clouds: () => ({ cam: cam.position.toArray().map(Math.round), list: town.clouds.list.map((c) => [...c.p.getWorldPosition(new THREE.Vector3()).toArray().map(Math.round), c.p.visible]) }),
   feel: FEEL, craftSpot(i) { const c = C[i]; if (!c || !c.shown) return null; const v = new THREE.Vector3(...c.shown).project(cam), r = $('c').getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; },

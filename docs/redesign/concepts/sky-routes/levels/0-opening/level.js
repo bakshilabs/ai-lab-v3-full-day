@@ -209,7 +209,7 @@ const DUR = { drone: 5, van: 5.5 };
 const HOLD = 1.0, BACK = 1.4;
 // the arrival on the hill, seen from the south, so that the van at the kerb, its parcel's hop, the green, the grandmother, the drone
 // and the family are all in one picture (it was seen from the north-west while the van's road ended among the Hill Homes)
-const HILL_T = { eye: [-40, 32, -8], at: [-47, 5, -32], fov: 52 }, HILL = { eye: toWorld(...HILL_T.eye), at: toWorld(...HILL_T.at), fov: HILL_T.fov };   // the arrival on the hill, seen from the north-west: the green, the grandmother, the drone, the van                              // the camera stays on an arrival for 1 second, and glides back to the wide view in 1.4
+const HILL_T = { eye: [-40, 32, -8], at: [-47, 9, -32], fov: 52 }   /* aimed 4 higher (third play, 7 December 2026), so that the grandmother's bubble stands clear of the chip */, HILL = { eye: toWorld(...HILL_T.eye), at: toWorld(...HILL_T.at), fov: HILL_T.fov };   // the arrival on the hill, seen from the north-west: the green, the grandmother, the drone, the van                              // the camera stays on an arrival for 1 second, and glides back to the wide view in 1.4
 const rc = { van: null, drone: null, sent: { van: false, drone: false }, done: { van: false, drone: false }, kVan: 0, kDrone: 0, plates: {}, rings: {}, edge: {}, follow: null, queue: [], busy: false, blockT0: 0 };
 
 function buildRace() {
