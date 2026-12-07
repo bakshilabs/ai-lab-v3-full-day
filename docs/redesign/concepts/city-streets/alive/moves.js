@@ -17,7 +17,7 @@ export const MOVES = {
   sway: { end: 620, at: (t) => ({ rz: kf(t, [[0, 0], [140, 12], [320, -8], [470, 3.5], [620, 0]]) }) },
   'sway-small': { end: 360, at: (t) => ({ rz: kf(t, [[0, 0], [130, 7], [360, 0]]) }) },
   shake: { end: 440, at: (t) => ({ ry: kf(t, [[0, 0], [110, 16], [270, -11], [440, 0]]), rz: kf(t, [[0, 0], [110, 9], [270, -7], [440, 0]]) }) },
-  'shake-small': { end: 320, at: (t) => ({ ry: kf(t, [[0, 0], [90, 10], [210, -6], [320, 0]]), rz: kf(t, [[0, 0], [90, 5], [210, -4], [320, 0]]) }) },
+  'shake-small': { end: 320, at: (t) => ({ ry: kf(t, [[0, 0], [90, 10], [210, -6], [320, 0]]), rz: kf(t, [[0, 0], [90, 7], [210, -5], [320, 0]]) }) },
   swing: { end: 600, at: (t) => ({ rz: kf(t, [[0, 0], [110, 13], [260, -11], [390, 6], [510, -2.5], [600, 0]]) }) },
   'swing-small': { end: 360, at: (t) => ({ rz: kf(t, [[0, 0], [110, 8], [240, -6], [360, 0]]) }) },
   wiggle: { end: 450, at: (t) => ({ rz: kf(t, [[0, 0], [110, 13], [330, -13], [450, 0]]) }) },
@@ -42,7 +42,7 @@ export const clearPieces = () => { for (const p of [...pieces]) free(p); };
 export const piecesAlive = () => pieces.size;
 
 // a glint: a cream-white rectangle the size of a window, flat on the face that was clicked, fading in 0.4 seconds
-export function glint(scene, point, normal) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.5), mat('#fffbe8', 0.95)); m.position.copy(point).addScaledVector(normal, 0.08); m.lookAt(point.clone().add(normal));
+export function glint(scene, point, normal, size = 1) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.1 * size, 1.5 * size), mat('#fffbe8', 0.95)); m.position.copy(point).addScaledVector(normal, 0.08); m.lookAt(point.clone().add(normal));
   return add(scene, m, 400, (u) => { m.material.opacity = 0.95 * (1 - u); }); }
 // six green leaves that fall from the crown, spreading a little, and fade
 export function leaves(scene, point, size = 1) { const g = new THREE.Group(); g.position.copy(point); for (let i = 0; i < 6; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.42 * size, 0.1 * size, 0.3 * size), mat(['#58b24a', '#7cc65c', '#47a03f', '#8fd46a', '#3f9a3a', '#6cbf52'][i])); b.userData.x = ((i % 3) - 1) * 0.9 * size; b.userData.z = ((i * 7) % 3 - 1) * 0.6 * size; b.userData.y = (i < 3 ? 0 : -0.5) * size; b.position.set(b.userData.x, b.userData.y, b.userData.z); b.rotation.set(i, i * 2, 0); g.add(b); }

@@ -133,7 +133,7 @@ if (!OFF) {
     if (a.kind === 'family' && click && a.members) { const all = a.members().filter((m) => m && m.parent); all.sort((p, q) => (q.userData.alive.order === 0) - (p.userData.alive.order === 0)); all.forEach((m, i) => { if (!m.userData.alive.lbox) m.userData.alive.lbox = boxOf(m); if (m.userData.alive.lbox) react(m, 'click', null, { delay: i * 80 }); }); }
     else react(o, mode, owner.local);
     if (click) { const top = worldOf(o, new THREE.Vector3((lb.min.x + lb.max.x) / 2, lb.max.y, (lb.min.z + lb.max.z) / 2));
-      if (K.piece === 'glint' && owner.local) { const nl = faceNormal(lb, owner.local), nw = nl.clone().transformDirection(o.matrixWorld); glint(sc, worldOf(o, owner.local), nw); }
+      if (K.piece === 'glint' && owner.local) { const nl = faceNormal(lb, owner.local), nw = nl.clone().transformDirection(o.matrixWorld); { const wp = worldOf(o, owner.local); glint(sc, wp, nw, Math.max(1, sizeAt(wp))); } }
       if (K.piece === 'leaves') { leaves(sc, top.clone().add(new THREE.Vector3(0, -0.6, 0)), sizeAt(top)); if (++treeClicks % 4 === 0) { bird(sc, top, top.clone().sub(cam.position), sizeAt(top)); play('chirp', sound); } }
       if (K.piece === 'flash') flash(sc, top.clone().add(new THREE.Vector3(0, -0.3, 0)), 0.9 * sizeAt(top));
       // a signal's lamps blink: two white flashes near the top of its head
