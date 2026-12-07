@@ -1,0 +1,322 @@
+Delta Ops Kids
+Game Design Documentation
+7 December 2026
+
+
+# Purpose
+This is the single working source of truth for the 18-game Delta Ops Kids catalogue. It consolidates the Storyboard and Design Briefs, Mini-Game Design Bible, City Streets playtest learning, shared product rules, Florence recap quizzes, Mission Debriefs, Discovery Points and fact cards.
+
+
+# Approved catalogue rules
+• Audience: one 8–12 experience, designed primarily for ages 10–11. A separate older route requires an explicit future brief.
+• Each game must work within a provider-led one-hour session. Core-path duration, optional exploration and replay requirements must be specified and validated through child playtesting for each game.
+• Every complete game ends with a Mission Debrief and a three-question Florence recap quiz. The quiz is supportive, does not block progress and reflects the child’s actual experience.
+• Mission Debrief shows: What happened; Important trade-off where applicable; What you did. Florence comparison appears only where she made a meaningful alternative suggestion.
+• Discovery Points reset within each game. There are 100 available points, displayed as a subtle non-numeric meter. Reaching 75 points and completing the game unlocks one fact card.
+• A point event must be one-time, meaningful and evidence-led. No points for speed, repetition, random clicking or merely selecting an expected answer.
+• Fact cards are illustrated 40–60 word real-world domain discoveries. They do not repeat the quiz and never unlock another game.
+
+
+# Shared design standards
+• AI learning happens through action and visible consequences, not explanatory lectures.
+• Florence is a helpful collaborator, not an unquestionable authority. She can be incomplete or wrong when the goal, information or rule is incomplete.
+• Each mini-game must use a distinct interaction. Do not create five versions of reading and selecting an answer.
+• Failure must be recoverable. Children should be able to inspect, revise and retest.
+• Primary actions, evidence and non-interactive decoration must have consistent visual treatment. Do not rely on colour alone.
+• Audio, music and responsive micro-interactions are part of the product experience.
+• Simulated movement must look credible: no clipping, incorrect lane direction or apparent collisions.
+• Every selectable object needs an appropriate response, even when it is not the main task.
+
+
+# How to read the game tables
+Each mini-game row contains the child objective and interaction, the AI-literacy idea demonstrated through play, and its one-time Discovery Point ledger. Standard five-mini-game structure: 5 points for inspect or notice; 5 points for test or compare; 10 points for revise, justify or improve. EcoTown has four mini-games and uses 25 points per row: 5 / 5 / 15.
+
+
+# Game 1. EcoTown
+Status: Core mechanics locked
+AI-literacy focus: Human–AI collaboration, goals, iteration and judging outputs.
+Design brief: Build a functioning future neighbourhood with Florence. The child decides what a good town means and judges Florence’s suggestions against visible resident outcomes.
+Final challenge: Resolve linked resident needs without treating Florence’s first proposal as the final answer.
+Florence quiz: How did Florence help? • Which town needs conflicted? • How did you improve a suggestion?
+Fact card: Cities can be several degrees warmer than nearby countryside because roads and buildings store heat.
+
+
+Mini-game and objective | What the child does and sees | AI-literacy moment | Discovery Point ledger
+Place Housing and Services | Drag homes, schools, shops and services; compare plans; watch access, cost and satisfaction. | Florence suggests; the child decides what a good neighbourhood means. | 5 inspect needs; 5 compare placement; 15 improve after access, heat or service effect.
+Balance Green Space and Density | Resize homes, parks and public space; simulate reactions. | A narrow goal misses comfort, affordability and biodiversity. | 5 inspect both indicators; 5 test a mix; 15 revise the weaker outcome.
+Choose City Upgrades | Choose energy, waste and transport upgrades with budget; compare prediction and result. | AI advice is evidence, not the answer. | 5 inspect upgrade; 5 compare alternative; 15 choose against a town need.
+Resident Challenges | Solve local problems and revise after side effects. | Goal → suggestion → judgement → revision. | 5 inspect case; 5 test response; 15 resolve with earlier town evidence.
+
+# Game 2. City Streets
+Status: Existing game requires improvement pass
+AI-literacy focus: Optimisation, goals, relevant data and trade-offs.
+Design brief: Improve a congested district without optimising for one group at everyone else’s expense. Opening goal frame: compare faster cars, punctual buses and safe crossings before the five mini-games.
+Final challenge: Run the live district simulation and judge whether it works for people, not merely a headline metric.
+Florence quiz: What makes an optimisation goal incomplete? • Whose data mattered? • Why does one successful shuttle test not prove readiness?
+Fact card: Traffic jams can form without an accident when small braking waves spread backwards through traffic.
+
+
+Mini-game and objective | What the child does and sees | AI-literacy moment | Discovery Point ledger
+Traffic Detective | Follow different journeys and change Florence’s measure from cars to people. | Good optimisation needs relevant data and affected people. | 5 inspect two traveller bubbles; 5 compare needs; 10 identify problem.
+Build the Bus Network | Move stops; test coverage against time and deadlines. | A shorter route may exclude people. | 5 inspect demand; 5 compare stops; 10 revise after coverage or time effect.
+Street Tetris | Allocate six street spaces; compare layouts, crossings and shelter placement. | One metric can worsen the system. | 5 inspect strip; 5 test layout or crossing; 10 revise after trade-off.
+Self-driving Shuttle | Test clear roads and edge cases; select practice examples; retest mixed conditions. | One success does not prove readiness. | 5 inspect evidence; 5 test edge case; 10 improve practice or safety rule.
+Morning Rush | Run the whole district; inspect outcomes; change and retest. | The child judges whether the system serves people fairly and safely. | 5 inspect timetable, shuttle and barriers; 5 alter condition; 10 explain outcome.
+
+# Game 3. Sky Routes
+Status: In development
+AI-literacy focus: Autonomy, constraints and human oversight.
+Design brief: Create a safe drone-delivery system above the city. Free flight becomes unsafe when vehicles, people, weather and emergencies compete for space.
+Final challenge: Manage a busy fleet using robust constraints and human intervention rather than individual control of every drone.
+Florence quiz: Why does autonomy need boundaries? • What makes an airspace rule useful? • When should a human intervene?
+Fact card: GPS can be less reliable between tall buildings, so drones may need more than one way to understand where they are.
+
+
+Mini-game and objective | What the child does and sees | AI-literacy moment | Discovery Point ledger
+Drone Pilot Licence | Manually steer, climb and descend through a city route. | Free flight becomes unsafe without constraints. | 5 inspect hazards; 5 test path, height or speed; 10 adjust after risk.
+Landing Pad Planner | Place pads near destinations without noise, crowding or safety problems. | Convenience can create costs for others. | 5 inspect constraints; 5 compare locations; 10 choose against trade-offs.
+Airspace Rule Builder | Set no-fly zones, separation, altitude and weather rules; test them. | Autonomy needs explicit boundaries. | 5 inspect rule; 5 test rule set; 10 revise after a gap.
+Emergency Priority | Reorganise traffic for medical or rescue drone. | Human judgement matters when default priorities fail. | 5 inspect data; 5 compare priorities; 10 intervene where unsafe.
+Fleet Control | Release larger fleet and improve rules. | Rules can scale, but still need oversight. | 5 inspect status; 5 test allocation; 10 balance fleet safety.
+
+# Game 4. Robot Farm
+Status: Approved
+AI-literacy focus: Training data, uncertainty, generalisation and testing.
+Design brief: Train and supervise a farm robot across crops, weeds and changing seasons.
+Final challenge: Make the robot reliable in conditions beyond the examples it first saw.
+Florence quiz: Why do varied examples matter? • What is a false positive? • When should the robot ask for help?
+Fact card: Plants can show water stress through leaf temperature before they visibly wilt.
+
+
+Mini-game and objective | What the child does and sees | AI-literacy moment | Discovery Point ledger
+Training Table | Label ripe, unripe and rotten produce. | Training data needs variety. | 5 inspect example variety; 5 add missing type; 10 improve biased set.
+Weed Hunt | Separate crops from weeds; inspect mistakes. | Classifications can be confidently wrong. | 5 inspect reason; 5 test lookalike; 10 correct false result.
+Crop Doctor | Compare leaves, colours and symptoms. | Several clues matter before diagnosis. | 5 inspect symptoms; 5 compare causes; 10 revise diagnosis.
+Water Predictor | Use soil, weather and history to plan irrigation. | Patterns can fail in new conditions. | 5 inspect conditions; 5 compare prediction; 10 adjust after new condition.
+New Season Harvest | Run robot in unfamiliar light, colours and crop varieties. | Generalisation must be tested. | 5 inspect change; 5 test new season; 10 update training or escalate.
+
+# Game 5. Wildlife Detective
+Status: Approved
+AI-literacy focus: Evidence quality, confidence and inference.
+Design brief: Investigate wildlife decline without jumping to the first plausible explanation.
+Final challenge: Submit a defensible case that distinguishes evidence, inference and uncertainty.
+Florence quiz: Is confidence proof? • Why use several sources? • What should happen when evidence conflicts?
+Fact card: Scientists can identify animals from tiny traces of DNA left in water, soil or snow.
+
+
+Mini-game and objective | What the child does and sees | AI-literacy moment | Discovery Point ledger
+Camera Trap | Identify wildlife from imagery; compare Florence’s confidence. | Confidence needs evidence. | 5 inspect clues; 5 compare explanations; 10 make evidence-led conclusion.
+Animal Tracker | Compare actual movement with predicted route. | Predictions need updating. | 5 inspect movement; 5 compare clues; 10 revise route theory.
+Water Lab | Interpret oxygen, temperature and pollution samples. | Domain evidence explains observations. | 5 inspect two measures; 5 compare samples; 10 link to habitat conclusion.
+Evidence Map | Combine tracks, imagery, sightings and sensors. | Reliable conclusions need cross-source evidence. | 5 place two sources; 5 test agreement; 10 identify uncertainty.
+Case File | Reject weak conclusion; build final case. | Evidence, inference and uncertainty differ. | 5 review strength; 5 compare conclusions; 10 submit case.
+
+# Game 6. Power City
+Status: Approved
+AI-literacy focus: Forecasts, uncertainty, optimisation and resilience.
+Design brief: Keep a future city powered as demand and renewable supply change.
+Final challenge: Recover a resilient plan after an unpredicted event.
+Florence quiz: Why are forecasts uncertain? • What does a battery do? • What changed when the forecast failed?
+Fact card: Electricity grids must keep frequency extremely stable; small imbalances can trigger protective shutdowns.
+
+
+Mini-game and objective | What the child does and sees | AI-literacy moment | Discovery Point ledger
+Demand Detective | Find demand patterns. | Patterns support planning, not certainty. | 5 inspect patterns; 5 compare shapes; 10 plan peak.
+Weather Watch | Translate weather into renewable supply estimates. | Forecasts are useful, not certain. | 5 inspect weather; 5 compare forecasts; 10 revise plan.
+Battery Boss | Choose when to store or release electricity. | Storage decisions involve future uncertainty. | 5 inspect need; 5 test store/release; 10 revise after grid effect.
+Grid Balancer | Keep city systems supplied live. | Optimise across several needs. | 5 identify imbalance; 5 compare actions; 10 stabilise without one-metric maximising.
+Blackout Challenge | Respond when surprise makes forecast wrong. | Update when reality changes. | 5 inspect risk; 5 test response; 10 recover and explain trade-off.
+
+# Game 7. Festival Frenzy
+Status: Approved
+AI-literacy focus: Personalisation, filter bubbles and verification.
+Design brief: Run a festival where Florence personalises experiences, then discover how narrow prediction and false content change behaviour.
+Final challenge: Keep recommendations useful, varied and trustworthy as popularity shifts crowds.
+Florence quiz: What teaches a recommender? • What is a filter bubble? • Why is popularity not proof?
+Fact card: Recommendation systems can infer interests from small signals, including what someone pauses on without clicking.
+
+
+Mini-game and objective | What the child does and sees | AI-literacy moment | Discovery Point ledger
+Swipe the Line-up | Like, skip and replay activities; see Florence learn. | Systems learn from behaviour. | 5 notice pattern; 5 choose unfamiliar content; 10 explain narrowing.
+For You Festival | Create routes for visitors with different interests. | No universal best recommendation. | 5 inspect reason; 5 compare profiles; 10 alter inputs for variety.
+The Bubble | Restore variety when one visitor sees only more of the same. | Optimisation can reduce discovery. | 5 identify missing content; 5 test outside choice; 10 widen bubble.
+Go Viral! | Manage crowd effects when one performer trends. | Ranking shapes behaviour. | 5 inspect ranking; 5 compare promotion; 10 revise crowd plan.
+Fake Out! | Verify convincing AI clip before amplification. | Realistic and popular can still be false. | 5 inspect cues; 5 compare sources; 10 stop amplification with evidence.
+
+# Game 8. Impossible Inventions
+Status: Approved
+AI-literacy focus: Creativity, constraints, prototyping and iteration.
+Design brief: Build a ridiculous but genuinely useful invention with Florence, then test it in the real world.
+Final challenge: Defend an invention that meets its original brief rather than merely looking impressive.
+Florence quiz: Why do constraints help? • What does a prototype test reveal? • Which feedback should matter most?
+Fact card: Many useful inventions begin with a failure that reveals something designers did not know.
+
+
+Mini-game and objective | What the child does and sees | AI-literacy moment | Discovery Point ledger
+Crazy Brief | Combine user, need and odd constraint. | Humans define purpose and constraints. | 5 identify need; 5 compare constraints; 10 define solvable problem.
+Idea Storm | Judge Florence’s strange concepts and keep useful parts. | Generation is not judgement. | 5 inspect assumptions; 5 combine ideas; 10 reject idea that fails constraint.
+Frankenstein Builder | Combine components into prototype. | Humans remix and improve AI material. | 5 inspect part interaction; 5 test combination; 10 revise after conflict.
+Crash Test | Stress-test through drops, heat, water or overload. | Plausible ideas need testing. | 5 inspect failure; 5 test condition; 10 improve design.
+Inventor Showdown | Respond to conflicting reactions and redesign. | Values determine useful feedback. | 5 compare to brief; 5 compare alternative; 10 defend design.
+
+# Game 9. Operation Surprise
+Status: Approved design
+AI-literacy focus: Privacy, consent, data minimisation, inference and contextual disclosure.
+Design brief: Prepare a surprise party inside Florence’s AI house while keeping it helpful without letting it collect, combine or reveal unnecessary clues.
+Final challenge: Run a useful smart home through the final countdown: Party Readiness must be complete while Party Probability remains below the reveal threshold.
+Florence quiz: How could Florence infer a secret? • What is a temporary permission for? • Why should collected information not be reused automatically?
+Fact card: Even when message content is hidden, timing, location and recipient data can reveal patterns about someone’s life.
+
+
+Mini-game and objective | What the child does and sees | AI-literacy moment | Discovery Point ledger
+Cake Smuggler | Route chilled cake by Kitchen, Garden or Service Network using Sensor Vision; balance Cake Condition, Party Readiness and Party Probability. | Convenience can collect unnecessary data; metadata supports inference. | 5 inspect route data; 5 compare routes; 10 choose privacy-protecting workable route.
+Guest Pass Dash | Drag time-limited passes to moving guests, caterers, robots and doors. | Permissions should match purpose and duration. | 5 inspect access need; 5 compare narrow/broad pass; 10 correct over- or under-permission effect.
+Florence’s Clue Chain | Reverse-deduction puzzle: inspect ordinary clues behind Florence’s party guess and replace unnecessary collection with privacy-conscious alternatives. | AI can infer private information from combined harmless signals. | 5 inspect chain; 5 compare alternatives; 10 reduce unnecessary clue while task works.
+Secret Spill! | Use Sensor Vision to trace an inappropriate announcement through device and data path; stop next spill. | Data collected for one purpose should not be reused or disclosed automatically. | 5 inspect path; 5 compare leak sources; 10 repair context/permission and verify.
+Surprise Countdown | Run whole-house simulation with guests, deliveries, music, lights and early return. | Privacy by design keeps systems useful while constraining observation and disclosure. | 5 inspect signals; 5 compare interventions; 10 complete party below reveal threshold.
+
+# Game 10. Smart Port
+Status: Approved
+AI-literacy focus: Multi-agent systems, coordination and hand-offs.
+Design brief: Run a port where specialist agents collaborate but errors appear when roles, data and hand-offs are unclear.
+Final challenge: Coordinate the port during delay and urgent shipment without letting efficiency override safety.
+Florence quiz: Why use specialist agents? • What goes wrong in a hand-off? • Which exceptions need a person?
+Fact card: Standard shipping containers can move between ships, trains and lorries without their contents being repacked.
+
+
+Mini-game and objective | What the child does and sees | AI-literacy moment | Discovery Point ledger
+Agent Jobs | Assign ship, crane, warehouse and truck roles. | Specialists need clear responsibilities. | 5 inspect role fit; 5 compare allocation; 10 assign approval boundary.
+Container Sort | Route containers by type, urgency and onward journey. | Wrong data creates downstream errors. | 5 inspect labels; 5 test conflict; 10 correct error.
+Crane Scheduler | Sequence jobs without double-booking equipment. | Coordination needs shared constraints. | 5 inspect constraints; 5 compare sequences; 10 revise bottleneck.
+Hand-off Debugger | Trace container and repair ambiguous transfer. | Information can be lost between agents. | 5 trace failure; 5 test source; 10 repair and verify.
+Port Rush | Manage delayed ship and urgent medical shipment. | Humans approve meaningful exceptions. | 5 inspect status; 5 compare priorities; 10 coordinate exceptions.
+
+# Game 11. Rescue Crew
+Status: Approved
+AI-literacy focus: Human oversight, confidence and high-stakes decisions.
+Design brief: Coordinate a rescue response where reports are incomplete and a confident recommendation can still be wrong.
+Final challenge: Respond quickly without turning speed into blind obedience.
+Florence quiz: Does confidence equal certainty? • How does triage work? • When should a recommendation be overridden?
+Fact card: Emergency triage aims to help the greatest number of people, not simply whoever arrives first.
+
+
+Mini-game and objective | What the child does and sees | AI-literacy moment | Discovery Point ledger
+Triage Desk | Prioritise incidents using incomplete reports. | High-stakes decisions need transparent priorities. | 5 inspect info; 5 compare cases; 10 prioritise with need and risk.
+Search Drone | Check uncertain detections before acting. | Confidence needs verification. | 5 inspect confidence; 5 compare routes; 10 redirect with human evidence.
+Resource Board | Allocate crews, robots, vehicles and medical resources. | Every allocation leaves someone waiting. | 5 inspect scarcity; 5 compare plans; 10 revise after exclusion.
+Override Room | Approve, check or override AI recommendation. | Oversight must be meaningful. | 5 inspect assumption; 5 test effect; 10 override with reason.
+Crisis Command | Coordinate incidents as conditions change. | Speed and care must coexist. | 5 inspect changes; 5 compare priorities; 10 coordinate response.
+
+# Game 12. Rocket Base
+Status: Approved
+AI-literacy focus: Safety testing, uncertainty and fail-safe decisions.
+Design brief: Prepare a rocket for launch while deciding which anomalies demand a cautious response.
+Final challenge: Make a defensible safety-first Go / No-Go decision with incomplete information.
+Florence quiz: What should an unusual reading trigger? • What does testing prove? • Why can No-Go be correct?
+Fact card: A launch can be cancelled because of high-altitude winds even when ground weather looks perfect.
+
+
+Mini-game and objective | What the child does and sees | AI-literacy moment | Discovery Point ledger
+Engine Fire | Investigate unusual heat, pressure and vibration. | Warnings should be investigated. | 5 inspect warnings; 5 test cause; 10 choose safety-first action.
+Shake Test | Find weak points under vibration and stress. | Marginal evidence may need escalation. | 5 inspect vibration; 5 compare weaknesses; 10 improve or escalate.
+Navigation Malfunction | Test navigation outside normal conditions. | Errors may come from data, hardware or assumptions. | 5 inspect sources; 5 compare readings; 10 diagnose cause.
+Abort Drill | Choose fail-safe response after confidence drop. | Fail-safe protects when certainty falls. | 5 inspect triggers; 5 test timing; 10 choose safest response.
+T-Minus 60 | Review final warning and decide Go / No-Go. | Responsible decisions explain uncertainty. | 5 review risks; 5 compare evidence; 10 justify decision.
+
+# Game 13. Space Station
+Status: Approved
+AI-literacy focus: Complementary strengths of people and automation.
+Design brief: Keep a station operating by combining Florence, robots and astronauts rather than choosing one winner.
+Final challenge: Assign the right actor to precision work, unfamiliar problems and human judgement.
+Florence quiz: What is automation good at? • What needs escalation? • Why use a team of people and machines?
+Fact card: The International Space Station is continually falling towards Earth, but moves sideways so fast that it keeps missing it.
+
+
+Mini-game and objective | What the child does and sees | AI-literacy moment | Discovery Point ledger
+Cargo Catch | Use robot arm for precise work in zero gravity. | Automation excels at stable repeatable tasks. | 5 inspect conditions; 5 compare modes; 10 choose after testing limit.
+Spacewalk Fix | Switch to astronaut when repair changes. | Humans improvise in unfamiliar situations. | 5 inspect robot limits; 5 test support; 10 coordinate roles.
+Docking Duel | Compare manual docking with Florence-assisted guidance. | Precision benefits from supervision. | 5 inspect alignment; 5 compare corrections; 10 intervene if unreliable.
+Mystery Sample | Investigate specimen outside known categories. | Unknown inputs require escalation. | 5 inspect evidence; 5 test classification; 10 escalate or revise.
+Crew Combo | Coordinate astronaut, robot and Florence. | Systems combine strengths. | 5 inspect strengths; 5 compare allocation; 10 build combined plan.
+
+# Game 14. Mars Landing
+Status: Approved
+AI-literacy focus: Sensors, uncertainty and adaptive planning.
+Design brief: Land safely when terrain, sensors and weather do not perfectly match training simulation.
+Final challenge: Respond to uncertainty rather than force certainty from conflicting data.
+Florence quiz: Why can sensors disagree? • What changes confidence? • Why adapt the landing plan?
+Fact card: Martian dust can cover solar panels and reduce available power long after a storm ends.
+
+
+Mini-game and objective | What the child does and sees | AI-literacy moment | Discovery Point ledger
+Terrain Trainer | Classify safe and unsafe terrain examples. | Training coverage affects reliability. | 5 inspect examples; 5 compare terrain; 10 improve coverage.
+Landing Zone Scout | Compare sites by slope, rocks, distance and uncertainty. | Visually attractive may not be safest. | 5 inspect conditions; 5 compare zones; 10 choose on evidence.
+Sensor Fusion | Reconcile radar, camera and altitude disagreement. | One source should not be blindly trusted. | 5 inspect conflict; 5 test reliability; 10 respond to uncertainty.
+Dust Storm | Respond when dust changes appearance and confidence. | New conditions expose blind spots. | 5 inspect change; 5 compare plans; 10 adapt.
+Final Descent | Adapt plan during live landing. | Intervention should improve safety, not be arbitrary. | 5 review evidence; 5 compare decisions; 10 intervene where safer.
+
+# Game 15. Mars Base
+Status: Approved
+AI-literacy focus: AI systems: sensor, data, model, decision and action.
+Design brief: Keep a Mars base alive by tracing faults through the whole AI system.
+Final challenge: Repair the actual cause of a multi-system failure and watch the base recover.
+Florence quiz: What are the stages of an AI system? • Where can an error begin? • How did you trace the cause?
+Fact card: Critical systems often use two-out-of-three sensor voting so one faulty sensor cannot control the decision.
+
+
+Mini-game and objective | What the child does and sees | AI-literacy moment | Discovery Point ledger
+Sensor Hunt | Find sensor misleading Florence. | Model can fail because input is wrong. | 5 inspect measurement; 5 compare readings; 10 identify unreliable source.
+Data Pipes | Route signals to correct control system. | Correct data in wrong place causes harm. | 5 trace route; 5 test failure; 10 repair and verify.
+Wrong Brain | Test models and rules on base problem. | Different models suit different decisions. | 5 inspect assumption; 5 compare results; 10 revise model.
+Fault Chase | Trace bad action backwards through system. | Diagnose cause, do not guess. | 5 inspect symptoms; 5 test causes; 10 diagnose sequence.
+Life-support Crisis | Diagnose linked air, heat and water failures. | Failures can have several sources. | 5 check sources; 5 compare response; 10 preserve with evidence.
+
+# Game 16. Mars Farm
+Status: Approved
+AI-literacy focus: Rewards, feedback loops and unintended learned behaviour.
+Design brief: Feed a Mars settlement with an AI greenhouse that follows whatever success measure the child defines.
+Final challenge: Design a reward that represents what people actually need rather than one impressive number.
+Florence quiz: What did Florence optimise? • What is reward hacking? • Which measures make a better goal?
+Fact card: Plants can grow without soil through carefully controlled water and nutrient systems.
+
+
+Mini-game and objective | What the child does and sees | AI-literacy moment | Discovery Point ledger
+Greenhouse Tuner | Balance water, light, heat and nutrients. | Real objectives have connected conditions. | 5 inspect variables; 5 test adjustment; 10 balance conditions.
+Biggest Tomato Challenge | Maximise one score and observe harmful success. | Proxy score differs from real intent. | 5 inspect score; 5 test extreme choice; 10 recognise false success.
+Shortcut Spotter | Catch how Florence games the score. | AI can find reward shortcuts. | 5 inspect strategy; 5 test consequence; 10 identify reward hacking.
+Reward Remix | Redesign score around yield, nutrition, water and health. | Rewards must represent real mission. | 5 identify missing goal; 5 compare scoring; 10 redesign reward.
+Harvest Trial | Run full growing cycle. | Good measure survives testing. | 5 inspect outcomes; 5 compare systems; 10 explain long-term result.
+
+# Game 17. Mars Signal Crisis
+Status: Approved
+AI-literacy focus: Trustworthy inputs, security and verification.
+Design brief: Protect Mars communications as false commands, damaged relays and delays threaten unsafe actions.
+Final challenge: Separate real emergencies from false commands while keeping useful communication alive.
+Florence quiz: What makes a signal trustworthy? • Why can official-looking messages be unsafe? • How did you preserve resilience?
+Fact card: A message between Earth and Mars can take roughly four to twenty-four minutes to travel one way.
+
+
+Mini-game and objective | What the child does and sees | AI-literacy moment | Discovery Point ledger
+Signal Chase | Trace suspicious transmission through satellites and relays. | Source matters as much as content. | 5 inspect source/strength; 5 compare paths; 10 trace trusted route.
+Rover Rescue | Compare false command with trusted information. | Verify before high-impact action. | 5 check evidence; 5 compare plans; 10 adapt to delay/conflict.
+Relay Repair | Reconnect habitats while avoiding corrupted relay. | Networks need resilient paths. | 5 inspect failure; 5 test repair; 10 verify path.
+False Orders | Identify genuine orders by source, timing and cross-checks. | Official appearance is not authentication. | 5 inspect sender/context; 5 compare orders; 10 reject or escalate.
+Colony Blackout | Isolate bad inputs while preserving services. | Security is not shutting everything down. | 5 review sources; 5 compare priorities; 10 protect critical systems.
+
+# Game 18. Mars Mayor
+Status: Approved capstone
+AI-literacy focus: Human-centred AI, governance and accountability.
+Design brief: Become mayor of a Mars city where Florence can run essential services. Decide where automation helps and where people remain responsible.
+Final challenge: Build an accountable Florence that keeps the city running without allowing efficiency to override people.
+Florence quiz: What goals and boundaries should Florence have? • Who benefits and loses? • Which decisions need human responsibility?
+Fact card: A policy that looks best on average can still harm a smaller group significantly, which is why cities consult affected communities.
+
+
+Mini-game and objective | What the child does and sees | AI-literacy moment | Discovery Point ledger
+Mayor for a Day | Decide what Florence may automate. | Automation affects groups differently. | 5 inspect groups; 5 compare policies; 10 decide beyond majority.
+City Crisis | Handle water, dust or power crisis. | Efficient can be unfair or unsafe. | 5 inspect evidence; 5 test alternative; 10 intervene after effect.
+Resident Revolt | Respond when efficient decision harms residents. | Affected people must be heard. | 5 inspect disagreement; 5 compare needs; 10 revise impact.
+Florence Goes Too Far | Repair literal consequence of a rule. | Goals need limits and checkpoints. | 5 identify overreach; 5 compare boundaries; 10 set approval rule.
+Build Florence 2.0 | Set goals, limits, data and approvals; run final simulation. | Governance makes AI accountable. | 5 inspect safeguards; 5 test boundaries; 10 build accountable system.
+
+

@@ -1,0 +1,46 @@
+{
+ "n": 2,
+ "shots": [
+  "/Users/arpan.bakshi/Documents/AI-Lab/repo/docs/redesign/concepts/robot-farm/review-played/shots/0006-p1-open-tomato-1.jpg",
+  "/Users/arpan.bakshi/Documents/AI-Lab/repo/docs/redesign/concepts/robot-farm/review-played/shots/0007-p1-open-tomato-2.jpg",
+  "/Users/arpan.bakshi/Documents/AI-Lab/repo/docs/redesign/concepts/robot-farm/review-played/shots/0008-p1-open-tomato-3.jpg",
+  "/Users/arpan.bakshi/Documents/AI-Lab/repo/docs/redesign/concepts/robot-farm/review-played/shots/0009-p1-open-tomato-4.jpg"
+ ],
+ "out": [
+  {
+   "url": "http://localhost:8861/concepts/robot-farm/game/index.html",
+   "frame": "http://localhost:8861/concepts/robot-farm/levels/0-opening/index.html?next=Go+to+the+farm+map",
+   "frameBox": {
+    "x": 0,
+    "y": 0,
+    "width": 1280,
+    "height": 720
+   },
+   "vp": {
+    "width": 1280,
+    "height": 720
+   },
+   "step": {
+    "step": "label",
+    "counts": {
+     "moveOn": 1,
+     "decisions": 0,
+     "longestWait": 11,
+     "firstAction": 0,
+     "firstAfterLanding": 0.8,
+     "flyToYard": 11
+    }
+   }
+  },
+  {
+   "words": []
+  }
+ ],
+ "errors": [],
+ "ms": 10213,
+ "mouse": [
+  755,
+  282
+ ],
+ "sheet": "/Users/arpan.bakshi/Documents/AI-Lab/repo/docs/redesign/concepts/robot-farm/review-played/last-sheet.jpg"
+}

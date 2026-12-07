@@ -102,9 +102,14 @@ for (const page of ['leader.html', 'trailer.html', 'welcome.html']) if (fs.exist
   // City Streets, the second game (owner, 30 Nov 2026): its start page is eco-town/concepts/city-streets/game/index.html. It uses the same kit, and each part's page is opened in a frame.
   // Left out: each part's storyboard scenes, wireframe words, demo and recording scripts, notes and pictures.
   const play = (f) => (/\.(js|css)$/.test(f) || f === 'index.html' || f === 'closing.html') && !/^(scenes|wireframe|demo)/.test(f);
-  for (const d of ['game', 'journey', 'district', 'opening-and-recap', 'traffic-detective', 'build-the-network', 'redesign-the-street', 'shuttle-test', 'morning-rush']) want.push(...dirFiles(`concepts/city-streets/${d}`, play));
+  for (const d of ['game', 'journey', 'district', 'alive', 'opening-and-recap', 'traffic-detective', 'build-the-network', 'redesign-the-street', 'shuttle-test', 'morning-rush']) want.push(...dirFiles(`concepts/city-streets/${d}`, play));
+  // The Mission Debrief and Florence's three questions (owner, 7 Dec 2026), shared by Eco Town, City Streets and Sky Routes; and the Eco Town game's own debrief files.
+  want.push(...dirFiles('concepts/debrief', (f) => /\.(js|css)$/.test(f)), 'concepts/game/records.js', 'concepts/game/notice-board.js', 'concepts/game/notice-board.css');
+  // Sky Routes, the third game (id 'drone'): its start page is eco-town/concepts/sky-routes/game/index.html, its town is concepts/sky-routes/district/, and each level's page
+  // is opened in a frame from concepts/sky-routes/levels/. It also uses the level kit, City Streets' district, alive and journey files (copied above) and the Eco Town music.
+  for (const d of ['game', 'district', 'levels/0-opening', 'levels/0-opening/journey', 'levels/1-pilot-licence', 'levels/2-landing-pads', 'levels/3-sky-rules', 'levels/4-make-way', 'levels/5-thirty-in-the-sky', 'levels/6-closing']) want.push(...dirFiles(`concepts/sky-routes/${d}`, play));
   for (const rel of want) { fs.mkdirSync(path.dirname(path.join(NEW, rel)), { recursive: true }); fs.copyFileSync(path.join(RD, rel), path.join(NEW, rel)); }
-  console.log(`eco-town/: the new Eco Town game and City Streets, ${want.length} files`);
+  console.log(`eco-town/: the new Eco Town game, City Streets and Sky Routes, ${want.length} files`);
 }
 
 // 5c2. the start page's background music (served from KV like the pictures, open to everyone like the start page): Land's piece

@@ -7,6 +7,7 @@ import { newScene, setScene, start, glide, tw, wait, ease, plate, drawSky, cam, 
 import { group } from '../../level-kit/blocks.js';
 import { beep, chime, jingle } from '../../level-kit/sound.js';
 import { buildDistrict, districtLook } from '../district/district.js';
+import { claim } from '../alive/alive.js'; import { aliveDistrict } from '../alive/district-things.js';   // everything a child sees responds (../ALIVE-PLAN.md)
 import { KINDS, STOCK, FIRST, GOALS, work, marks, arrange } from './model.js';
 import { X0, X1, LEN, XC, laneZ, TOP, ROOFS, junctions, buildStrip, buildSlot, buildCrossing, buildLamps, makeSim, family, friend } from './street.js';
 
@@ -104,7 +105,7 @@ function boot() {
 
 // ---- the town, the air and the street ----------------------------------------------------------------------------------------------------------
 // The town is the shared district. It is built again when the air has changed enough for its walls and awnings to look different.
-function town(b) { if (S.town) S.town.dispose(); S.town = buildDistrict(S.s.g, { better: b, hour: 12, minute: 30, stops: false, crossStreet: false }); S.townBetter = b;
+function town(b) { if (S.town) S.town.dispose(); S.town = buildDistrict(S.s.g, { better: b, hour: 12, minute: 30, stops: false, crossStreet: false }); S.townBetter = b; aliveDistrict(S.town);
   // two things of the district are put out of sight, because this part lays Cross Street itself: the lamps that stand where the lanes go, and street trees along Cross Street that the child did not lay
   for (const c of S.town.group.children) { const p = c.position, z = Math.abs(p.z); if (c.isGroup && ((Math.abs(z - 3.5) < 0.01 && p.x < -9 && p.x > X0 - 7) || (Math.abs(z - 4.6) < 0.01 && p.x < 60))) c.visible = false;
     if (c.isMesh && Math.abs(p.x + 54.8) < 0.1 && Math.abs(z - 12.5) < 0.1) c.visible = false; } }   // and the two flower tubs that the improved district puts on the square, which the child did not lay either
@@ -191,6 +192,8 @@ function moveStrip(from, to) { const a = S.design[from]; S.design[from] = S.desi
 // which of the six spaces the mouse is over, or -1
 const ray = new THREE.Raycaster(), v2 = new THREE.Vector2();
 function ground(e) { const r = canvas.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return null; v2.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(v2, cam); const o = ray.ray.origin, d = ray.ray.direction; if (d.y >= 0) return null; const t = (0.2 - o.y) / d.y; return [o.x + d.x * t, o.z + d.z * t]; }
+// while the child builds, the six spaces belong to the task, and while the child places the crossing, its three places do (alive/: no toy answers there)
+claim((x, y) => { if (!S) return false; const e = { clientX: x, clientY: y }; if (S.phase === 'build') return !!S.drag || spaceAt(e) >= 0; if (S.phase === 'crossing') { const p = ground(e); return !!p && Math.abs(p[1]) < 9.5 && CROSSINGS.some((c) => Math.abs(p[0] - c) < 3.4); } return false; });
 function spaceAt(e) { const p = ground(e); return p && p[0] > X0 - 4 && p[0] < X1 + 2 && Math.abs(p[1]) < 9 ? Math.floor((p[1] + 9) / 3) : -1; }
 let ghost = null; const showGhost = (kind, e) => { if (!ghost) { ghost = document.createElement('div'); ghost.className = 'ghost'; document.body.append(ghost); } ghost.innerHTML = `<span class="sw6 k-${kind}">${SHORT[kind]}</span>${NAME[kind]}`; ghost.style.left = `${e.clientX}px`; ghost.style.top = `${e.clientY}px`; };
 canvas.addEventListener('pointerdown', (e) => { if (!S) return; if (S.phase === 'crossing') { const p = ground(e); if (p && Math.abs(p[1]) < 9.5) { const i = CROSSINGS.findIndex((x) => Math.abs(p[0] - x) < 3.4); if (i >= 0) chooseCrossing(i); } return; }

@@ -1,0 +1,134 @@
+/* The Whole Picture: what this level adds to the kit's page. Every size of words is 14 pixels or more. Yellow is kept for what can be clicked. */
+html, body { background: #9bbfe2; }
+#veil { position: fixed; inset: 0; z-index: 60; pointer-events: none; background: linear-gradient(#3c72c0, #9bbfe2 55%, #f4dac9); transition: opacity 0.8s ease; }
+#veil.gone { opacity: 0; }
+
+/* ---- the band: Florence's words with the buttons under them, the tools of the step, and the four switches on the right ---- */
+.band .right { display: grid; grid-template-columns: minmax(300px, 1fr) auto auto; grid-template-areas: "say tray sw" "acts tray sw"; align-items: start; gap: 8px 14px; }
+.band .say { grid-area: say; max-width: none; }
+.band .tray { grid-area: tray; align-self: center; flex-wrap: nowrap; justify-content: flex-end; }
+#acts { grid-area: acts; display: flex; flex-wrap: wrap; gap: 10px 12px; }
+#acts:empty { display: none; }
+#say:empty { visibility: hidden; }
+.band .tray:empty { display: none; }
+#acts .btn { animation: pulse2 0.5s ease-in-out 2; } @keyframes pulse2 { 50% { scale: 1.05; } }
+
+/* the four switches: yellow, because they can always be clicked; a lit lamp in the child's colour when the layer is on */
+#sw { grid-area: sw; align-self: center; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#sw[hidden] { display: none; }
+.lay { position: relative; width: 156px; min-height: 62px; display: flex; align-items: center; gap: 8px; padding: 6px 10px 6px 8px; background: #ffdf3d; border: 3px solid var(--ui-ink); border-radius: 14px;
+  box-shadow: 0 5px 0 var(--ui-ink); font: 800 14px/1.15 var(--ui-display); color: var(--ui-ink); text-align: left; cursor: pointer; transition: transform 0.1s, box-shadow 0.1s, background 0.1s; }
+.lay:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--ui-ink); background: #ffe873; }
+.lay:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ui-ink); }
+.lay svg { flex: none; width: 30px; height: 30px; fill: none; stroke: var(--ui-ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.lay .lamp { position: absolute; right: -7px; top: -7px; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 3px solid var(--ui-ink); }
+.lay.on { box-shadow: 0 2px 0 var(--ui-ink), inset 0 0 0 3px var(--c); transform: translateY(3px); }
+.lay.on .lamp { background: var(--c); box-shadow: 0 0 10px var(--c); }
+.lay.on:hover { transform: translateY(1px); }
+.lay.wake { animation: wake 1.6s ease-in-out infinite; } @keyframes wake { 50% { box-shadow: 0 5px 0 var(--ui-ink), 0 0 18px rgba(255, 223, 61, 0.95); } }
+
+/* ---- the pile of evidence in the top right: four small pictures that fill in as levels 1 to 4 are done (not a score) ---- */
+.top .evid { display: flex; gap: 4px; align-items: center; margin-left: auto; padding: 5px 9px; background: var(--ui-paper); border: 3px solid var(--ui-ink); border-radius: 999px; box-shadow: var(--ui-shadow-rest); }
+.top .evid svg { width: 30px; height: 30px; fill: none; stroke: #9aa2b4; stroke-width: 2; stroke-dasharray: 2.5 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.top .evid svg.on { stroke: var(--c); stroke-dasharray: none; stroke-width: 2.6; }
+.top .evid svg.new { animation: evpop 0.9s ease 2; } @keyframes evpop { 50% { transform: scale(1.35); } }
+.top .step:empty { flex: 1; }
+
+/* ---- the marks over the land: prints, labels, "Not tested", the legend. They are placed from the world every picture ---- */
+#marks { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+#marks > * { position: absolute; opacity: 0; transition: opacity 0.6s ease, transform 0.6s cubic-bezier(.2,.9,.3,1.2); }
+#marks > .in { opacity: 1; }
+#marks.off > * { opacity: 0 !important; pointer-events: none !important; }
+.print { width: 64px; padding: 4px 4px 3px; background: #fff; border-radius: 4px; box-shadow: 0 4px 0 rgba(31, 42, 68, 0.55), 0 0 0 2px rgba(31, 42, 68, 0.6); transform: translate(-100%, -100%) rotate(-3deg) scale(0.6); pointer-events: auto; cursor: default; }
+.print.in { transform: translate(-100%, -100%) rotate(-3deg); }
+.print:hover { transform: translate(-100%, calc(-100% - 3px)) rotate(0deg) scale(1.08); z-index: 2; }
+.print::before { content: ""; position: absolute; left: 50%; top: -6px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--c); border: 2px solid var(--ui-ink); }
+.print svg { display: block; width: 56px; height: 44px; border-radius: 2px; }
+.print.pair { width: 124px; } .print.pair .pics { display: flex; gap: 4px; }
+.ptag { padding: 6px 11px 7px; background: #fbf9ff; border: 3px dotted #8b5cf6; border-radius: 12px; color: #3b2f5e; font: 800 16px/1.2 var(--ui-display); white-space: nowrap; transform: translate(-50%, -100%) scale(0.7); pointer-events: auto; cursor: pointer; box-shadow: 0 3px 0 rgba(59, 47, 94, 0.35); }
+.ptag.in { transform: translate(-50%, -100%); }
+.ptag .sure { display: flex !important; margin-top: 4px; font-size: 14px !important; }
+.ptag:hover, .ptag.hot { outline: 4px solid #ffdf3d; outline-offset: 2px; }
+.ptag.visited::after { content: ""; position: absolute; right: -9px; top: -9px; width: 14px; height: 14px; border-radius: 50%; background: var(--c); border: 2px solid var(--ui-ink); }
+/* the child's own label: solid, in the child's colour, with Spotter's small and struck through beside it */
+.ptag.mine { background: #fff; border: 4px solid var(--c); color: var(--ui-ink); display: flex; align-items: center; gap: 10px; }
+.ptag.mine .was { padding: 3px 7px; border: 2px dotted #8b5cf6; border-radius: 8px; font: 700 14px/1.1 var(--ui-body); color: #6b5a92; text-decoration: line-through; }
+.ptag.mine .mine-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--c); border: 2px solid var(--ui-ink); flex: none; }
+.nottested { padding: 4px 9px 5px; background: #eceef2; border: 3px solid #8a90a0; border-radius: 9px; font: 700 14px/1.1 var(--ui-body); color: #4a5262; transform: translate(-50%, -100%); white-space: nowrap; }
+.legend { left: auto !important; right: 16px; top: 74px !important; padding: 8px 12px 9px; background: rgba(255, 255, 255, 0.95); border: 3px solid var(--ui-ink); border-radius: 12px; font: 700 14px/1.25 var(--ui-body); color: var(--ui-ink); box-shadow: 0 4px 0 rgba(31, 42, 68, 0.45); }
+.legend b { display: block; font: 800 15px/1.2 var(--ui-display); margin-bottom: 4px; }
+.legend .row { display: flex; align-items: center; gap: 8px; }
+.legend .bar { width: 12px; border: 2px solid var(--ui-ink); border-radius: 2px; background: var(--c); }
+.legend .bar.h3 { height: 18px; } .legend .bar.h2 { height: 11px; } .legend .bar.h1 { height: 5px; }
+
+/* ---- the ring, its threads, earlier rings and the arrows: one picture over the land, always on top of every layer ---- */
+#ringsvg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; overflow: visible; }
+#ringsvg .rimhit { fill: none; stroke: transparent; stroke-width: 26; pointer-events: stroke; cursor: grab; }
+#ringsvg .rim { fill: none; stroke: var(--c); stroke-width: 7; stroke-linejoin: round; filter: drop-shadow(0 0 6px var(--c)) drop-shadow(0 0 2px #fff); }
+#ringsvg .rope { fill: none; stroke: rgba(255, 255, 255, 0.85); stroke-width: 2.5; stroke-dasharray: 5 9; }
+#ringsvg .edge { fill: none; stroke: rgba(31, 42, 68, 0.75); stroke-width: 11; }
+#ringsvg .fillin { fill: var(--c); opacity: 0.08; }
+#ringsvg .old { fill: none; stroke: #fff; stroke-width: 2.5; stroke-dasharray: 6 7; opacity: 0.75; }
+#ringsvg .oldtag { fill: #fff; stroke: var(--ui-ink); stroke-width: 2; }
+#ringsvg .oldtxt { font: 700 14px/1 var(--ui-body); fill: var(--ui-ink); }
+#ringsvg .thread { fill: none; stroke: #b9c0cc; stroke-width: 3; stroke-dasharray: 5 5; stroke-linecap: round; }
+#ringsvg .thread.lit { stroke: var(--c); stroke-width: 5; stroke-dasharray: none; filter: drop-shadow(0 0 5px var(--c)); }
+#ringsvg .tpic circle { fill: #fff; stroke: #9aa2b4; stroke-width: 3; stroke-dasharray: 4 3; }
+#ringsvg .tpic.lit circle { fill: var(--c); stroke: var(--ui-ink); stroke-dasharray: none; }
+#ringsvg .tpic path, #ringsvg .tpic rect, #ringsvg .tpic ellipse, #ringsvg .tpic .ic { fill: none; stroke: #9aa2b4; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#ringsvg .tpic.lit path, #ringsvg .tpic.lit rect, #ringsvg .tpic.lit ellipse, #ringsvg .tpic.lit .ic { stroke: #fff; stroke-width: 2.4; }
+#ringsvg .knot { fill: var(--ui-ink); }
+#ringsvg .knot.lit { fill: var(--c); stroke: #fff; stroke-width: 3; }
+#ringsvg .handle, #ringsvg .grip { pointer-events: all; cursor: pointer; }
+#ringsvg .handle circle.face, #ringsvg .grip circle.face { fill: #ffdf3d; stroke: var(--ui-ink); stroke-width: 3; filter: drop-shadow(0 4px 0 rgba(31, 42, 68, 0.9)) drop-shadow(0 0 10px rgba(255, 223, 61, 0.8)); transition: transform 0.1s; }
+#ringsvg .handle:hover circle.face, #ringsvg .grip:hover circle.face { fill: #ffe873; }
+#ringsvg .handle path, #ringsvg .grip path { fill: none; stroke: var(--ui-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+#ringsvg .handle.carry circle.face, #ringsvg .grip.carry circle.face { stroke-width: 5; }
+#ringsvg .myarrow { fill: var(--c); stroke: #fff; stroke-width: 3; stroke-linejoin: round; filter: drop-shadow(0 0 6px var(--c)); }
+#ringsvg .ghost { fill: none; stroke: var(--c); stroke-width: 7; opacity: 0.85; filter: drop-shadow(0 0 6px var(--c)); }
+
+/* ---- targets in the scene: the drone's plate name, the arrows round the ring ---- */
+#targets { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+#targets > * { pointer-events: auto; }
+.arrowp { position: absolute; width: 70px; height: 70px; display: grid; place-items: center; transform: translate(-50%, -50%); background: #ffdf3d; border: 3px solid var(--ui-ink); border-radius: 50%; box-shadow: 0 5px 0 var(--ui-ink), 0 0 18px rgba(255, 223, 61, 0.7); cursor: pointer; padding: 0; transition: transform 0.1s, background 0.1s; animation: arrin 0.4s cubic-bezier(.2,.9,.3,1.4) both; }
+@keyframes arrin { from { transform: translate(-50%, -50%) scale(0.3); opacity: 0; } }
+.arrowp svg { width: 46px; height: 46px; fill: var(--ui-ink); }
+.arrowp:hover { background: #ffe873; transform: translate(-50%, calc(-50% - 2px)); }
+.arrowp:active { transform: translate(-50%, calc(-50% + 3px)); box-shadow: 0 2px 0 var(--ui-ink); }
+.arrowp.chosen { box-shadow: 0 5px 0 var(--ui-ink), 0 0 0 5px var(--c), 0 0 18px rgba(255, 223, 61, 0.7); }
+.tlabel { position: absolute; padding: 7px 12px 8px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 12px; box-shadow: 0 4px 0 var(--ui-ink); font: 800 17px/1.2 var(--ui-display); color: var(--ui-ink); white-space: normal; width: max-content; max-width: 230px; cursor: pointer; transition: transform 0.1s; }
+.tlabel:hover { transform: translateY(-2px); }
+.tlabel.quiet { cursor: default; } .tlabel.quiet:hover { transform: none; }
+
+/* ---- the catcher: while the child carries the ring or a handle after a click, the next click on the land places it ---- */
+#catch { position: absolute; inset: 0; z-index: 5; cursor: crosshair; display: none; }
+#catch.on { display: block; }
+
+/* ---- the band's tools: the ring on its yellow plate, the three date plates, the three labels ---- */
+.ringplate { width: 132px; min-height: 112px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: #ffdf3d; border: 3px solid var(--ui-ink); border-radius: 16px; box-shadow: 0 6px 0 var(--ui-ink); font: 800 15px/1.15 var(--ui-display); color: var(--ui-ink); cursor: grab; padding: 6px; transition: transform 0.1s; touch-action: none; user-select: none; }
+.ringplate svg { width: 70px; height: 62px; pointer-events: none; }
+.ringplate:hover { transform: translateY(-3px); background: #ffe873; }
+.ringplate.carry { transform: translateY(4px); box-shadow: 0 2px 0 var(--ui-ink); outline: 4px solid var(--c); outline-offset: 2px; }
+.ringplate.used { visibility: hidden; }
+.datep { width: 104px; min-height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: #ffdf3d; border: 3px solid var(--ui-ink); border-radius: 14px; box-shadow: 0 6px 0 var(--ui-ink); cursor: pointer; padding: 6px; transition: transform 0.1s; color: var(--ui-ink); }
+.datep b { font: 800 24px/1 var(--ui-display); }
+.datep span { font: 700 14px/1.15 var(--ui-body); text-align: center; }
+.datep:hover { transform: translateY(-3px); background: #ffe873; }
+.datep:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ui-ink); }
+.datep.chosen { box-shadow: 0 6px 0 var(--ui-ink), inset 0 0 0 4px var(--c); }
+.datep.seen::after { content: ""; position: absolute; }
+.dates, .labels { display: flex; gap: 10px; align-items: stretch; }
+.labels .btn { max-width: 170px; white-space: normal; line-height: 1.15; }
+
+/* ---- what the ranger says: a white speech sign ---- */
+/* once the child has named the pool, Spotter's other labels step back to their names alone, so that the ring, its threads and the arrows can be read */
+#marks.calm .ptag:not(.mine) { padding: 3px 9px 4px; font-size: 14px; border-width: 2px; }
+#marks.calm .ptag:not(.mine) .sure { display: none !important; }
+.speech { position: absolute; z-index: 2; pointer-events: none; right: 18px; bottom: 16px; max-width: 340px; padding: 9px 14px 10px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 16px 16px 4px 16px; box-shadow: 0 4px 0 var(--ui-ink); font: 700 18px/1.3 var(--ui-body); color: var(--ui-ink); animation: cardin 0.5s cubic-bezier(.2,.9,.3,1.2) both; }
+.speech .who { display: block; font: 800 14px/1.1 var(--ui-display); color: #3f6a44; margin-bottom: 3px; }
+.speech[hidden] { display: none; }
+@keyframes cardin { from { transform: translateY(20px) scale(0.8); opacity: 0; } }
+
+/* in a narrow window Florence's words keep at least 300 pixels; the switches and plates become narrower instead */
+@media (max-width: 1100px) { .lay { width: 136px; min-height: 58px; padding: 5px 8px 5px 6px; } .lay svg { width: 26px; height: 26px; } .datep { width: 92px; } .ringplate { width: 112px; } .labels .btn { max-width: 150px; font-size: 17px; } }
+@media (max-width: 900px), (max-height: 640px) { .tlabel { font-size: 16px; max-width: 200px; } .speech { font-size: 16px; max-width: 300px; } .ptag { font-size: 15px; } }

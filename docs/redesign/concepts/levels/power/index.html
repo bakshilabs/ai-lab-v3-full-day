@@ -12,17 +12,19 @@
 .pw { display: flex; gap: 8px; align-items: stretch; }
 .pw div { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 92px; padding: 6px 10px 7px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 14px; font: 700 14px/1.15 var(--ui-body); text-align: center; }
 .pw div b { font: 800 34px/1 var(--ui-display); }
-.pw div.bat { background: var(--ui-sun); }
+.pw div.bat { background: #e3eaf5; }   /* a count, not a button: pale blue-grey, never yellow (button colour rule, 7 Dec 2026) */
 .pw div[hidden] { display: none; }
 .part { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 6px 14px; background: #fff; border: 3px dashed var(--ui-ink-soft); border-radius: 14px; font: 800 19px/1.1 var(--ui-display); cursor: pointer; }
 .part small { display: block; font: 700 14px/1.2 var(--ui-body); color: var(--ui-ink-soft); }
 .part.on { background: var(--ui-sun); border-style: solid; border-color: var(--ui-ink); box-shadow: 0 5px 0 var(--ui-ink); }
 .part.done { opacity: .55; cursor: default; }
+.part:not(.done) { border-style: solid; border-color: var(--ui-ink); box-shadow: 0 5px 0 var(--ui-ink); } .part:not(.done):not(.on):hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--ui-ink); } .part:not(.done):active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ui-ink); }   /* a part that can still be placed looks like a button */
 .stripes { display: flex; align-items: center; gap: 8px; font: 700 15px/1.2 var(--ui-body); }
 .stripes button { width: 46px; height: 46px; border: 3px solid var(--ui-ink); border-radius: 12px; box-shadow: 0 4px 0 var(--ui-ink); cursor: pointer; }
 .stripes button.on { outline: 4px solid var(--ui-sun); outline-offset: 2px; }
-.plate.num { font: 800 30px/1 var(--ui-display); text-align: center; background: var(--ui-sun); }
-.plate.mine { background: var(--ui-sun); }
+.plate.num { font: 800 30px/1 var(--ui-display); text-align: center; background: #fff; }   /* a number over a barn is a label, so it is white (button colour rule, 7 Dec 2026) */
+.plate.mine { background: var(--ui-ink); color: #fff; border-color: var(--ui-ink); } .plate.mine .tagpic { background: #fff; border-radius: 6px; } .plate.mine.tap { background: var(--ui-sun); color: var(--ui-ink); }   /* the chosen plan's sign is navy; it is yellow only when it can be clicked */
+.plate.mine:not(.tap) { border-color: var(--ui-sun); }   /* Florence's words still call it the yellow tag, so it keeps a yellow edge until those words change */
 .gpic { width: 80px; height: 30px; vertical-align: -8px; }
 @media (max-width: 1100px), (max-height: 700px) { .pw div { min-width: 70px; padding: 4px 6px; font-size: 12px; } .pw div b { font-size: 24px; } .part { min-height: 44px; font-size: 16px; padding: 4px 10px; } .stripes button { width: 36px; height: 36px; } .plate.num { font-size: 22px; } }
 </style>

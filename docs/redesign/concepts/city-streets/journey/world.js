@@ -7,6 +7,7 @@
 //     modelled  (ix, iz) => 'land' | 'river' | null   squares that another model draws (the destination town); the map only lays plain ground or water under them
 //     clear     rectangles [x1, z1, x2, z2] in world units that the finished town's homes and trees keep out of, for the scenery beside the road
 import { THREE, B, blk, group, hash, M, texBox, tileMat } from '../../level-kit/blocks.js';
+import { tag } from '../alive/alive.js';   // everything a child sees responds (../ALIVE-PLAN.md)
 
 export const SQ = 6;
 export const wx = (x) => (x - 25.5) * SQ, wz = (z) => (z + 5.5) * SQ;      // a place on the map (in squares, parts allowed) as a place in the world
@@ -83,7 +84,7 @@ export function buildWorld(parent, o = {}) { const done = new Set(o.done || []),
   // ---- one landmark for each town, large enough to be read from the height of the map -----------------------------------------------------
   // A town that is not finished has a pale landmark. p(colour) gives the colour to use
   const marks = {};
-  for (const t of TOWNS) { if (t.id === 'roads' || t.id === 'eco') continue; const lit = isDone(t), p = (hex) => (lit ? hex : mix(hex, '#eef2f2', 0.38)), q = group(g, wx(t.c[0]), 0, wz(t.c[1])); marks[t.id] = q; LANDMARK[t.id](q, p, t); }
+  for (const t of TOWNS) { if (t.id === 'roads' || t.id === 'eco') continue; const lit = isDone(t), p = (hex) => (lit ? hex : mix(hex, '#eef2f2', 0.38)), q = group(g, wx(t.c[0]), 0, wz(t.c[1])); marks[t.id] = q; LANDMARK[t.id](q, p, t); tag(q, 'structure'); }
 
   // ---- the finished town of this map, Eco Town: homes with stepped roofs and solar tiles, trees, and wind turbines that turn ------------------
   const spin = [];
@@ -104,14 +105,14 @@ const WALLS = ['#f6ecd6', '#f3e3c6', '#ecd7ae', '#f7e7c4'], TILES = ['#d26a45', 
 export function ecoHome(p, x, z, i = 0, o = {}) { const g = group(p, x, 0, z), w = o.w || 4.5, d = o.d || 4.5, h = o.h || (3.2 + (i % 3 === 1 ? 2.8 : 0)), wall = o.wall || WALLS[i % 4], roof = o.roof || (i % 5 === 3 ? '#5aa85c' : TILES[i % 4]); g.rotation.y = o.turn || 0;
   B(g, 0, 0, w, d, 0, h, wall); texBox(g, 0, 0, w + 0.7, d + 0.7, h, 0.7, tileMat('tile', roof), 1.6, 1.6); texBox(g, 0, 0, w - 1.1, d - 1.1, h + 0.7, 0.7, tileMat('tile', mix(roof, '#000000', 0.1)), 1.6, 1.6); texBox(g, 0, 0, w - 2.8, d - 2.8, h + 1.4, 0.6, tileMat('tile', roof), 1.6, 1.6);
   blk(g, (w - 0.2) / 2 - 0.5, 0, 0.7, d - 1.4, h + 0.7, 0.09, '#27407a', { shadow: false, mat: SOLAR }); blk(g, -(w - 0.2) / 2 + 0.5, 0, 0.7, d - 1.4, h + 0.7, 0.09, '#27407a', { shadow: false, mat: SOLAR });
-  B(g, 0.9, d / 2 + 0.03, 0.9, 0.08, 0, 1.7, ['#3f78b5', '#2e9b5a', '#e0503a', '#8a5fc2'][i % 4]); for (let f = 0; f * 2.8 + 2.4 <= h + 0.1; f++) { B(g, -0.9, d / 2 + 0.03, 1.1, 0.08, f * 2.8 + 1.0, 1.1, '#bfe6ff'); B(g, w / 2 + 0.03, 0, 0.08, 1.4, f * 2.8 + 1.0, 1.1, '#bfe6ff'); B(g, -w / 2 - 0.03, 0, 0.08, 1.4, f * 2.8 + 1.0, 1.1, '#bfe6ff'); if (f) B(g, 0.9, d / 2 + 0.03, 1.1, 0.08, f * 2.8 + 1.0, 1.1, '#bfe6ff'); }
+  B(g, 0.9, d / 2 + 0.03, 0.9, 0.08, 0, 1.7, ['#3f78b5', '#2e9b5a', '#e0503a', '#8a5fc2'][i % 4]); tag(g, 'building'); for (let f = 0; f * 2.8 + 2.4 <= h + 0.1; f++) { B(g, -0.9, d / 2 + 0.03, 1.1, 0.08, f * 2.8 + 1.0, 1.1, '#bfe6ff'); B(g, w / 2 + 0.03, 0, 0.08, 1.4, f * 2.8 + 1.0, 1.1, '#bfe6ff'); B(g, -w / 2 - 0.03, 0, 0.08, 1.4, f * 2.8 + 1.0, 1.1, '#bfe6ff'); if (f) B(g, 0.9, d / 2 + 0.03, 1.1, 0.08, f * 2.8 + 1.0, 1.1, '#bfe6ff'); }
   return g; }
 const SOLAR = new THREE.MeshLambertMaterial({ color: '#2c4c94', emissive: '#16306a', emissiveIntensity: 0.5 });
 const LEAVES = ['#58b24a', '#47a03f', '#7cc65c', '#6fbf4f', '#8fd46a'];
-export function ecoTree(p, x, z, k = 1, i = 0) { const t = group(p, x, 0, z), c = LEAVES[Math.floor(hash(x + i, z) * 5)]; B(t, 0, 0, 0.5 * k, 0.5 * k, 0, 2.2 * k, '#7a5230', { tex: 'bark', raw: true }); B(t, 0, 0, 2.7 * k, 2.7 * k, 1.9 * k, 2.1 * k, c, { tex: 'leaf', raw: true }); B(t, 0.2 * k, -0.1 * k, 1.8 * k, 1.8 * k, 4 * k, 1.2 * k, c, { tex: 'leaf', raw: true }); return t; }
+export function ecoTree(p, x, z, k = 1, i = 0) { const t = group(p, x, 0, z), c = LEAVES[Math.floor(hash(x + i, z) * 5)]; B(t, 0, 0, 0.5 * k, 0.5 * k, 0, 2.2 * k, '#7a5230', { tex: 'bark', raw: true }); B(t, 0, 0, 2.7 * k, 2.7 * k, 1.9 * k, 2.1 * k, c, { tex: 'leaf', raw: true }); B(t, 0.2 * k, -0.1 * k, 1.8 * k, 1.8 * k, 4 * k, 1.2 * k, c, { tex: 'leaf', raw: true }); return tag(t, 'tree'); }
 // a wind turbine. It gives back the part that turns
 export function turbine(p, x, z, k = 1, hex = '#fbfbf6') { const t = group(p, x, 0, z); B(t, 0, 0, 1.3 * k, 1.3 * k, 0, 22 * k, hex); B(t, 0, 0, 2.2 * k, 2.2 * k, 0, 1.2 * k, mix(hex, '#8a8f98', 0.4)); B(t, 0, 0.4 * k, 1.6 * k, 2.6 * k, 21.6 * k, 1.5 * k, hex);
-  const hub = group(t, 0, 22.3 * k, 1.9 * k); B(hub, 0, 0, 1.1 * k, 0.7 * k, -0.55 * k, 1.1 * k, mix(hex, '#8a8f98', 0.3)); for (let b = 0; b < 3; b++) { const a = group(hub, 0, 0, 0); a.rotation.z = b * Math.PI * 2 / 3; B(a, 0, 0.1 * k, 0.9 * k, 0.22 * k, 0.4 * k, 9.5 * k, hex); } hub.userData.ph = hash(x, z) * 6; return hub; }
+  const hub = group(t, 0, 22.3 * k, 1.9 * k); B(hub, 0, 0, 1.1 * k, 0.7 * k, -0.55 * k, 1.1 * k, mix(hex, '#8a8f98', 0.3)); for (let b = 0; b < 3; b++) { const a = group(hub, 0, 0, 0); a.rotation.z = b * Math.PI * 2 / 3; B(a, 0, 0.1 * k, 0.9 * k, 0.22 * k, 0.4 * k, 9.5 * k, hex); } hub.userData.ph = hash(x, z) * 6; tag(t, 'turbine', { turns: hub, axis: 'z' }); return hub; }
 
 // One landmark for each of the other towns. Each is built round the middle of its plot from plain blocks. p(colour) makes the colour pale when the town is not finished
 const steps = (q, x, z, w, d, y, n, dh, hexes, shrink = 0.72) => { for (let i = 0; i < n; i++) { const k = shrink ** i; B(q, x, z, w * k, d * k, y + i * dh, dh, hexes[i % hexes.length]); } };

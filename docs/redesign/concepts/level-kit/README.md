@@ -178,4 +178,12 @@ The six levels are joined into one game by the page in `../game/`. That page ope
 - In that same case the level sends the page that holds it two small messages with `postMessage`: `{ ecoTownLevel: 'end', level }` when the last closing picture shows, and `{ ecoTownLevel: 'next', level }` when the child presses the new button. It sends nothing else and reads nothing from the other page.
 - `window.trial` has one more entry, `end()`, which jumps straight to the closing pictures. It is only for the script that checks the whole game (`../game/check.mjs`), and nothing in a level calls it.
 
+### The record for the Mission Debrief (7 December 2026)
+
+The whole game ends with a Mission Debrief and Florence's three questions (`docs/redesign/DEBRIEF-AND-QUIZ.md`), which are made from what the child did in each level. One more small addition to `flow.js` lets a level tell the game what that was. Again nothing changes for a level that is opened by itself, and no level has to change anything.
+
+- `S` keeps two more things: `tried`, the numbers of the plans shown in the town in the order they were shown (the plan chosen first, and the second plan if the child pressed "Try another plan"), and `asks`, how often "Ask again" was pressed. Both start empty again when the level starts again.
+- The message `{ ecoTownLevel: 'end', level }` now also carries `record`: the sentence as the child filled it (fixed words as strings, and each gap as `{ word }`), the three plans (`name`, `lines` and `icon`), the result rows of each plan (`check`, `evidence`, `text` and `mark`, as the level's `results` gives them), `pick`, `tried` and `asks`. It is still sent only when the level is held in a frame and has `?next=` in its address.
+- `window.trial` has one more entry, `record()`, which gives back the same record. It is used by `../game/make-records.mjs`, which makes the ready-made records of the game, and nothing in a level calls it.
+
 After any edit to a file in this folder, check that the file still parses (copy it to a name that ends in `.mjs` and run `node --check` on it) and that a level page still loads by itself, before doing anything else. The first version of this hook left a comment in the middle of the last line of `flow.js`, which cut off the end of the file and stopped every level for a short time.

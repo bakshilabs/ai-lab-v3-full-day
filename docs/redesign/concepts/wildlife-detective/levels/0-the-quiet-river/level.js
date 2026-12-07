@@ -1,0 +1,371 @@
+// Step 0 of Wildlife Detective, The Quiet River (the opening): the world map, the boat ride down Alder Brook in the dawn mist, the colour at Brook Landing,
+// and at the angler's jetty the pool this morning against the ranger's photograph from last spring (BRIEF.md in this folder).
+// Two scenes: the world map (worldmap.js) and the reserve (../../reserve/). The photograph is the reserve itself, drawn once at the start from the jetty's
+// own camera in the clear light of 'dawn-bright', with the carpet of weed taken away and five living things put back (see NOTES.md).
+// Addresses for checking: ?at=ride | landing | jetty | result, ?speed=N, ?next=<words>, ?ready, ?fx=on, ?plain. EVERY WORD ON SCREEN IS A PLACEHOLDER.
+import { newScene, setScene, start, cam, tw, wait, ease, plate, hitBox, project, QS, SPEED, canvas, resize, THREE } from '../../../level-kit/stage.js';
+import * as stage from '../../../level-kit/stage.js';
+import { ui, btn, $, setPlace, says } from '../../../level-kit/shell.js';
+import { beep, chime, jingle } from '../../../level-kit/sound.js';
+import { buildReserve, reserveLook, applyLook } from '../../reserve/reserve.js';
+import { alive } from '../../reserve/alive.js';
+import { ambience, voice } from '../../reserve/reserve-sound.js';
+import { MINE, lantern } from '../../reserve/machines.js';
+import { kingfisher, otter, otterTricks, heron, dragonfly, deer, frog } from '../../reserve/animals.js';
+import { Boxes, vcMat, mistify } from '../../reserve/common.js';
+import { buildMap } from './worldmap.js';
+import { boatHum, hollow, farBird } from './sounds.js';
+
+const PART = '0-the-quiet-river', KEY = 'wildlife.v1';
+// ---- the words, copied from BRIEF.md (map, the notebook names and the evidence pill are placeholders of this builder: QUESTIONS.md) ------------
+const WORDS = {
+  map: ['Your family has finished Robot Farm. The next place on the map is Riverbend Reserve.'],
+  travel: 'Travel to Riverbend Reserve', done: 'Finished', next: 'Next', you: 'Your family',
+  ranger1: 'Thank you for coming. Our river has gone quiet, and I cannot work out why.',
+  colour: ['Hello, detective. Choose a colour. Everything you find out for yourself will be marked in it.'],
+  angler: 'I have fished this pool for forty years. For two weeks I have caught nothing at all.',
+  find: ['This is the pool last spring. Look at the pool now. Click each thing in the photograph that is not here this morning.'],
+  dragonfly: 'The dragonfly is still here. Not everything has gone.',
+  ranger2: 'We have three machines that watch the river for us. They guess well, and they guess fast. A detective checks. Shall we begin with the cameras?',
+  again: 'Look again', toMap: 'Go to the reserve map',
+  names: { coral: 'Coral', turquoise: 'Turquoise', sky: 'Sky blue', rose: 'Rose' },
+  things: { kingfisher: 'the kingfisher', otter: 'the otter', fish: 'the fish', heron: 'the heron' },
+  photoLabel: 'The ranger’s photograph of the pool last spring',
+};
+const NUM = ['No things are', 'One thing is', 'Two things are', 'Three things are', 'Four things are'];
+// the sentence of the result, built from the same list of outlines that stands in the scene, in the order of the brief
+const MISSING = ['kingfisher', 'otter', 'fish', 'heron'];
+function resultWords(found, sawFly) { const list = MISSING.filter((k) => found.includes(k)).map((k) => WORDS.things[k]);
+  const joined = list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}` : list[0] || '';
+  return [`${NUM[list.length]} missing: ${joined}.${sawFly ? ` ${WORDS.dragonfly.split('. ')[0]}.` : ''}`]; }
+const COLOURS = ['coral', 'turquoise', 'sky', 'rose'];
+
+// ---- the record, the messages to the page that holds this one, and the counts ------------------------------------------------------------------
+const readRecord = () => { try { const r = JSON.parse(localStorage.getItem(KEY)); return r && typeof r === 'object' && !Array.isArray(r) ? r : {}; } catch (e) { return {}; } };
+const writePart = (part, value) => { try { localStorage.setItem(KEY, JSON.stringify({ ...readRecord(), [part]: value })); } catch (e) { /* the level still plays without the record */ } };
+const framed = (() => { try { return window.parent !== window; } catch (e) { return true; } })();
+const tell = (what) => { try { if (framed) window.parent.postMessage({ wildlife: what, part: PART }, '*'); } catch (e) { /* alone */ } };
+// longestWait is kept in seconds at normal speed, from the planned length of each wait (the recording machine's clock is not the child's)
+const counts = { moveOn: 0, decisions: 0, longestWait: 0, firstAction: null };
+const waited = (sec) => { counts.longestWait = Math.max(counts.longestWait, Math.round(sec * 10) / 10); };
+const T = { dive: 2, ride: 8.5, rise: 1.5, lift: 0.9, pause: 1.1, walk: 5, show: 1.2 };     // seconds at normal speed: dive + ride + rise = the 12 seconds of the ride
+let PHOTO = null, step = 'loading', colour = readRecord().colour || 'turquoise', found = [], sawFly = false, ready = false;
+window.wild = { get step() { return step; }, get ready() { return ready; }, record: () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }, counts,
+  get colour() { return colour; }, get found() { return [...found]; }, get photo() { return PHOTO ? { url: PHOTO.url, at: PHOTO.at } : null; },
+  // for the play script and the checks: where a named thing is on the page, in pixels
+  where: (name) => { const p = WHERE[name]; if (!p) return null; const r = canvas.getBoundingClientRect(); return project(...p(), r); }, at: (x, y, z) => project(x, y, z, canvas.getBoundingClientRect()) };
+const WHERE = {};
+
+setPlace({ number: 5, town: 'Wildlife Detective,', level: 'The Quiet River' });
+// the pile of evidence in the top right: four small pictures that fill in as levels 1 to 4 are done. In the opening all four are still empty
+{ const top = document.querySelector('.top'), ev = document.createElement('div'); ev.className = 'evid'; ev.setAttribute('role', 'img'); ev.setAttribute('aria-label', 'Your evidence: none yet');
+  const pics = ['<rect x="4" y="6" width="22" height="18" rx="3"/><circle cx="15" cy="15" r="5"/>', '<ellipse cx="15" cy="19" rx="6" ry="5"/><circle cx="8" cy="10" r="2.6"/><circle cx="13" cy="7" r="2.6"/><circle cx="18" cy="7" r="2.6"/><circle cx="23" cy="10" r="2.6"/>', '<path d="M11 4h8M12 4v17a3 3 0 0 0 6 0V4"/><path d="M12 14h6"/>', '<path d="M4 8l7-3 8 3 7-3v18l-7 3-8-3-7 3z"/><path d="M11 5v18M19 8v18"/>'];
+  ev.innerHTML = pics.map((d) => `<svg viewBox="0 0 30 30" aria-hidden="true">${d}</svg>`).join(''); if (top) top.insertBefore(ev, document.getElementById('label')); }
+// the band holds Florence, her words and the photograph; the buttons stand under her words (level.css)
+const acts = document.createElement('div'); acts.id = 'acts'; document.querySelector('.band .right').append(acts);
+const setActs = (els) => acts.replaceChildren(...els);
+// a veil of mist over the picture, for the moment the map turns into the reserve
+const veil = document.createElement('div'); veil.id = 'mistveil'; $('view').append(veil);
+// the dotted outlines in the scene stand in a layer of their own over the picture
+const marks = document.createElement('div'); marks.id = 'marks'; $('view').append(marks);
+
+// =====================================================================================================================================================
+// The reserve, built once
+// =====================================================================================================================================================
+const sR = newScene(60); Object.assign(sR, { minAspect: 1.7, still: true, eye: [-17, 2.3, 8.5], at: [-6, -0.5, 22], fov: 56 });
+const R = buildReserve(sR, { weed: 'today', cleared: 'all', life: 'quiet', people: { ranger: 'landing', angler: [-14.4, 0.76, 10.15, -0.45, true], family: [-41.2, 0.69, 0.5, 2.3] } });
+const MIST = reserveLook('dawn-mist'), SPRING = reserveLook('dawn-bright');
+const look = (L, centre) => applyLook(sR, L, { centre, half: 60 });
+// the sun's shadows follow the camera: only the square they cover moves, the light itself stays as the look set it
+const shadowAt = (cx, cz) => { const d = new THREE.Vector3(...MIST.sunDir).normalize(); sR.sun.target.position.set(cx, 0, cz); sR.sun.target.updateMatrixWorld(); sR.sun.position.set(cx + d.x * 120, Math.max(8, d.y * 120), cz + d.z * 120); };
+look(MIST, [-40, 3]);
+const ranger = R.people.ranger, angler = R.people.angler, fam = R.people.family, boat = R.machines.boat;
+// the ranger's lantern hangs from her left hand (amber light)
+ranger.arms[0].rotation.x = -0.35; const lamp = lantern(ranger.arms[0], [0, -0.98, 0.1], { on: true, power: 1.2 }); lamp.scale.setScalar(0.75);
+// the ducks paddle at the side of the brook, out of the boat's way
+if (R.animals.ducks) { R.animals.ducks[0].position.set(-51, 0, 0.7); R.animals.ducks[1].position.set(-49.4, 0, 0.5); }
+// the perching post in the pool, where the kingfisher sat last spring: a plain weathered post (see NOTES.md: it could move into the reserve)
+// Where last spring's five living things were. Each is placed so that, seen from the jetty, it stands clear of the angler and the ranger
+// and at least 60 pixels from every other one in the photograph (worked out from the jetty's camera).
+const SPOT = { kingfisher: [-11.4, 13.8], otter: [-12.3, 19.1], heron: [-12.7, 23.2], dragonfly: [-9.9, 0.8, 10.6] };
+const POST = SPOT.kingfisher, postTop = 1.25;
+{ const b = new Boxes(); b.box(POST[0], -1.2, POST[1], 0.2, 1.2 + postTop, 0.2, '#6e5a46', { top: '#857059' }); b.box(POST[0] + 0.05, postTop - 0.25, POST[1], 0.34, 0.07, 0.07, '#6e5a46', { rz: 0.3 }); const m = b.mesh(vcMat('wet')); R.group.add(m); mistify(m); }
+// the deer on the north bank of the brook and the frog on its south bank, for the ride
+const rideDeer = deer(R.group, [-86, R.groundAt(-86, -1.4), -1.4], { turn: 0.25 }), rideFrog = frog(R.group, [-67.5, R.groundAt(-67.5, 5.6), 5.6], { turn: Math.PI - 0.2, scale: 1.6 });
+rideFrog.onRing = (x, z, k) => R.ring(x, z, k);
+// the dragonfly that darts past the jetty when the child clicks the one in the photograph
+const fly = dragonfly(R.group, [-11.4, 1.5, 12.0], { scale: 4.0 }); fly.visible = false;
+// the five living things of last spring, which stand only in the photograph
+const heronY = Math.max(-0.2, R.groundAt(SPOT.heron[0], SPOT.heron[1]) - 0.1);
+const spring = { kingfisher: kingfisher(R.group, [POST[0], postTop, POST[1]], { turn: -0.9, scale: 4.2 }), otter: otterTricks(otter(R.group, [SPOT.otter[0], 0, SPOT.otter[1]], { turn: -2.4, swim: true, scale: 2.8 })),
+  heron: heron(R.group, [SPOT.heron[0], heronY, SPOT.heron[1]], { turn: 2.0, scale: 2.2 }), dragonfly: dragonfly(R.group, SPOT.dragonfly, { scale: 4.4 }) };
+const RINGS = [[-13.5, 13.9], [-11.9, 14.7], [-13.0, 15.2]];
+// a small silver fish leaping out of the middle ring, so that the rings read as fish in the photograph
+{ const b = new Boxes(), [fx, fz] = RINGS[1]; b.box(0, 0, 0, 0.16, 0.2, 0.62, '#c9d3d8', { top: '#e6eef0' }); b.box(0, 0.02, -0.4, 0.06, 0.26, 0.2, '#9fb0b8'); b.box(0, 0.13, 0.05, 0.05, 0.08, 0.2, '#9fb0b8');
+  const m = b.mesh(vcMat('wet')); m.position.set(fx, 0.45, fz); m.rotation.set(-0.6, 0.9, 0); R.group.add(m); spring.fish = m; }
+spring.otter.swim(true); for (const a of Object.values(spring)) a.visible = false;
+// where each thing was last spring: the world point of its outline in the scene, and the point of its target in the photograph
+const PLACE = { kingfisher: [POST[0], postTop + 0.02, POST[1]], otter: [SPOT.otter[0], 0.05, SPOT.otter[1]], fish: [0, 0, 0], heron: [SPOT.heron[0], heronY + 0.1, SPOT.heron[1]], dragonfly: SPOT.dragonfly };
+const PHOTO_AT = { kingfisher: [POST[0], postTop + 0.4, POST[1]], otter: [SPOT.otter[0], 0.45, SPOT.otter[1]], fish: [0, 0, 0], heron: [SPOT.heron[0], heronY + 1.5, SPOT.heron[1]], dragonfly: SPOT.dragonfly };
+// for the fish, the outline is three rings round the middle of the three rises
+PLACE.fish = [RINGS.reduce((s, r) => s + r[0], 0) / 3, 0.05, RINGS.reduce((s, r) => s + r[1], 0) / 3]; PHOTO_AT.fish = PLACE.fish;
+
+// ---- the cameras --------------------------------------------------------------------------------------------------------------------------------
+const LANDING = { eye: [-41.4, 2.1, 7.6], at: [-38.6, 1.9, 1.0], fov: 44 };
+const JETTY = { eye: [-19.2, 4.1, 8.4], at: [-4.0, -0.6, 19.0], fov: 46 };
+// the ride follows Alder Brook from the edge of Robot Farm's fields to the stage at Brook Landing (layout.js WATERWAYS.brook)
+const WAY = new THREE.CatmullRomCurve3([[-114, 2.5], [-102, 2.0], [-92, 2.3], [-80, 4.0], [-70, 3.0], [-61, 1.7], [-53, 2.4], [-46.5, 3.9], [-41.5, 4.75], [-38.5, 4.95]].map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal');
+// the child sits in the middle of the boat, behind the mast, a little to one side of it, so that the blunt bow is at the bottom of the picture
+const BOW = { ahead: -0.9, side: -0.85, up: 1.7 };
+// the camera in the bow at the share u of the way: it looks ahead along the brook, a little down at the water
+function bowView(u) { const p = WAY.getPointAt(Math.min(1, u)), a = WAY.getPointAt(Math.min(1, u + 0.12)), t = WAY.getTangentAt(Math.min(1, u)), h = Math.atan2(t.x, t.z);
+  const f = [Math.sin(h), Math.cos(h)], sd = [Math.cos(h), -Math.sin(h)];
+  return { boat: [p.x, p.z, h], eye: [p.x + f[0] * BOW.ahead + sd[0] * BOW.side, BOW.up, p.z + f[1] * BOW.ahead + sd[1] * BOW.side], at: [a.x + f[0] * 6, 0.42, a.z + f[1] * 6], fov: 58 }; }
+// the way to the jetty: the camera walks with the ranger along the bank, over the plank bridge, and out on to the jetty
+const WALK_EYE = new THREE.CatmullRomCurve3([LANDING.eye, [-34.5, 2.3, 5.4], [-27.2, 2.45, 4.2], [-24.5, 2.4, 8.2], JETTY.eye].map((p) => new THREE.Vector3(...p)));
+const WALK_AT = new THREE.CatmullRomCurve3([LANDING.at, [-27, 1.6, 1.2], [-24, 1.4, 8.6], [-12, 0.6, 15], JETTY.at].map((p) => new THREE.Vector3(...p)));
+const RANGER_WAY = [[-33.5, 0.15, 1.6], [-28.6, 0.15, 0.8], [-27.2, 0.74, 0.0], [-27.2, 0.74, 5.6], [-24.4, 0.15, 8.6], [-22.4, 0.76, 9.0], [-12.3, 0.76, 9.25]];
+for (const c of [WALK_EYE, WALK_AT]) for (let k = 0; k <= 30; k++) { const p = c.getPointAt(k / 30); R.clearFlora(p.x, p.z, c === WALK_EYE ? 2.6 : 1.4, ['alder', 'willow', 'oak', 'hazel']); }
+for (let k = 0; k <= 40; k++) { const p = WAY.getPointAt(k / 40); R.clearFlora(p.x, p.z, 1.2, ['alder', 'willow', 'oak', 'hazel']); }
+R.clearFlora(-14, 12, 2.4, ['reed', 'sedge']);
+const setCam = (v) => { sR.eye = [...v.eye]; sR.at = [...v.at]; sR.fov = v.fov; };
+const setBoat = (x, z, h) => { boat.position.set(x, 0, z); boat.rotation.y = h; };
+
+// =====================================================================================================================================================
+// The photograph of last spring: the reserve itself, drawn once from the jetty's camera
+// =====================================================================================================================================================
+function takePhoto() {
+  setScene(sR); cam.near = 0.15; cam.far = 700; setCam(JETTY);
+  look(SPRING, [-10, 16]); R.weed.setSize('none'); R.water.setLife('full');
+  for (const p of [ranger, angler, fam]) p.visible = false; fly.visible = false; rideDeer.visible = false;
+  for (const a of Object.values(spring)) a.visible = true;
+  R.tick(100, 0.016); for (const [x, z] of RINGS) R.ring(x, z, 1.8); R.tick(100.8, 0.016);
+  resize();                                                                   // draws the picture at once
+  const W = canvas.width, H = canvas.height, w = Math.min(W, Math.round(H * 1.75)), x0 = Math.round((W - w) / 2), out = document.createElement('canvas'); out.width = 840; out.height = 480;
+  out.getContext('2d').drawImage(canvas, x0, 0, w, H, 0, 0, 840, 480);
+  const r = canvas.getBoundingClientRect(), at = {};
+  for (const [k, p] of Object.entries(PHOTO_AT)) { const [px, py] = project(...p, r), fx = ((px - r.left) / r.width * W - x0) / w, fy = (py - r.top) / r.height; at[k] = [Math.round(fx * 1000) / 10, Math.round(fy * 1000) / 10]; }
+  PHOTO = { url: out.toDataURL('image/jpeg', 0.9), at, tex: new THREE.CanvasTexture(out) }; PHOTO.tex.colorSpace = THREE.SRGBColorSpace;
+  // back to this morning
+  look(MIST, [-40, 3]); R.weed.setSize('today'); R.water.setLife('quiet');
+  for (const p of [ranger, angler, fam]) p.visible = true; rideDeer.visible = true; for (const a of Object.values(spring)) a.visible = false;
+}
+
+// =====================================================================================================================================================
+// The things the ranger holds and the notebooks on the stage
+// =====================================================================================================================================================
+// the framed photograph that the ranger holds up at the jetty (its picture is the photograph itself)
+let frame = null;
+function makeFrame() { const g = new THREE.Group(), wood = new THREE.MeshLambertMaterial({ color: '#7a5a3c' }); g.add(new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.56, 0.04), wood));
+  const pic = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 0.44), new THREE.MeshBasicMaterial({ map: PHOTO.tex })); pic.position.z = 0.025; g.add(pic);
+  g.position.set(0, -0.78, 0.22); g.rotation.x = Math.PI / 2 - 0.15; g.visible = false; ranger.arms[1].add(g); return g; }
+// four notebooks on the stage, each on a yellow plate, with its colour's name beside it
+const NB = COLOURS.map((c, i) => { const x = -40.8 + i * 1.28, z = 2.45, y = R.buildings.landing.stage[1];
+  const g = new THREE.Group(); g.position.set(x, y, z); R.group.add(g);
+  const plateM = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.04, 0.98), new THREE.MeshLambertMaterial({ color: '#ffdf3d', emissive: '#6a5200', emissiveIntensity: 0.5 })); plateM.position.y = 0.02; g.add(plateM);
+  const book = new THREE.Group(); book.position.y = 0.04; g.add(book); const cover = new THREE.MeshLambertMaterial({ color: MINE[c] });
+  const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.1, 0.68), cover); b1.position.y = 0.05; book.add(b1);
+  const pages = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.07, 0.64), new THREE.MeshLambertMaterial({ color: '#f6f1e4' })); pages.position.set(0.03, 0.05, 0); book.add(pages);
+  const band = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.105, 0.05), new THREE.MeshLambertMaterial({ color: '#2a2f3c' })); band.position.set(0, 0.05, 0.22); book.add(band);
+  book.rotation.y = 0.25 - i * 0.12; mistify(g);
+  const name = plate(sR, WORDS.names[c], [x, y + 0.02, z + 0.62], 'nb'); name.el.style.setProperty('--c', MINE[c]); name.hide = true;
+  name.el.addEventListener('click', () => { if (step === 'colour' && ready) choose(i); });
+  name.el.addEventListener('pointerenter', () => { nbHover = i; }); name.el.addEventListener('pointerleave', () => { if (nbHover === i) nbHover = -1; });
+  const pick = hitBox(sR, R.group, x, y - 0.05, z, 1.2, 0.5, 1.2, () => step === 'colour' && ready, () => choose(i));
+  WHERE[c] = () => [x, y + 0.1, z];
+  return { c, g, book, plateM, name, pick, lift: 0 }; });
+let nbHover = -1;
+
+// ---- the speech signs ------------------------------------------------------------------------------------------------------------------------------
+const sayRanger = plate(sR, WORDS.ranger1, [0, 0, 0], 'speech'), sayAngler = plate(sR, WORDS.angler, [0, 0, 0], 'speech left');
+sayRanger.hide = true; sayAngler.hide = true;
+const headOf = (p, up = 0.75) => { const v = new THREE.Vector3(); p.head.getWorldPosition(v); return [v.x, v.y + up, v.z]; };
+WHERE.ranger = () => headOf(ranger, -0.7); WHERE.angler = () => headOf(angler, -0.6); WHERE.post = () => [POST[0], postTop - 0.3, POST[1]]; WHERE.water = () => [-8, 0, 16];
+
+// =====================================================================================================================================================
+// The world map
+// =====================================================================================================================================================
+const MAP = buildMap({ words: WORDS, onGo: () => travel() });
+const life = alive(sR, R); for (const a of [rideDeer, rideFrog, fly]) life.add(a);
+let boatSound = null, birdT = 0;
+
+// ---- the reserve's own tick, and the level's after it ---------------------------------------------------------------------------------------------
+const extra = [];
+sR.tick = (t, dt) => { R.tick(t, dt); for (const f of [...extra]) f(t, dt); placeMarks(); };
+
+function showMap() {
+  step = 'map'; setScene(MAP.s); cam.near = 2; cam.far = 2600;
+  ui({ say: WORDS.map, tray: [] }); setActs([btn(WORDS.travel, 'sun big', travel)]);
+  counts.firstAction = Math.round(performance.now() / 100) / 10; ready = true;
+}
+
+async function travel() {
+  if (step !== 'map') return; step = 'dive'; ready = false; counts.moveOn++; beep(660, 0.1); setActs([]); ui({ say: [], tray: [] });
+  waited(T.dive + T.ride + T.rise);
+  boatSound = boatHum(); boatSound.start();
+  await tw(T.dive, (k) => { MAP.setDive(k); veil.style.opacity = String(Math.max(0, (k - 0.45) / 0.55)); });
+  ride();
+}
+
+// ---- the ride ---------------------------------------------------------------------------------------------------------------------------------------
+async function ride(direct) {
+  step = 'ride'; setScene(sR); cam.near = 0.15; cam.far = 700; look(MIST, [-75, 3]);
+  ambience('dawn-mist', 'brookLanding', { weed: true });
+  const v0 = bowView(0); setCam(v0); setBoat(...v0.boat); fam.visible = false;
+  veil.style.transition = 'opacity 1.4s ease'; requestAnimationFrame(() => { veil.style.opacity = '0'; });
+  let deerDone = false, frogDone = false, duckDone = false;
+  // the boat pulls away gently, glides at one speed, and slows to the stage
+  const drive = (u) => { const a = 0.08, d = 0.3, v = 1 / (1 - a / 2 - d / 2); return u < a ? 0.5 * v * u * u / a : u < 1 - d ? v * (u - a / 2) : 1 - 0.5 * v * (1 - u) * (1 - u) / d; };
+  await tw(T.ride, (k) => { const u = drive(k), v = bowView(u); setCam(v); setBoat(...v.boat); if (boatSound) boatSound.speed(k < 0.92 ? 1 : (1 - k) / 0.08);
+    const x = v.boat[0]; if (!deerDone && x > -100) { deerDone = true; rideDeer.look(sR.eye[0], sR.eye[2]); rideDeer.act(); }
+    if (!frogDone && x > -77) { frogDone = true; rideFrog.act(); }
+    if (!duckDone && x > -60) { duckDone = true; R.animals.ducks?.forEach((d, i) => d.goTo(-53.5 - i * 1.3, 0.5 + i * 0.3, 0.8)); voice('quack'); }
+    shadowAt(x + 16, 3); });
+  if (boatSound) { boatSound.stop(); boatSound = null; }
+  await landing(false);
+}
+
+// ---- the landing: the camera rises from the bow, the family steps out, and the ranger greets them --------------------------------------------------
+async function landing(direct) {
+  step = 'landing'; look(MIST, [-39, 2]);
+  const end = bowView(1); setBoat(...end.boat);
+  fam.visible = true; const famTo = fam.position.clone(), famFrom = new THREE.Vector3(-39.0, 0.4, 4.9);
+  if (direct) setCam(LANDING);
+  else { const a = { eye: [...sR.eye], at: [...sR.at], fov: sR.fov };
+    await tw(T.rise, (k) => { const e = ease(k); sR.eye = a.eye.map((v, i) => v + (LANDING.eye[i] - v) * e); sR.at = a.at.map((v, i) => v + (LANDING.at[i] - v) * e); sR.fov = a.fov + (LANDING.fov - a.fov) * e;
+      const h = Math.min(1, k * 1.25); fam.position.lerpVectors(famFrom, famTo, ease(h)); fam.position.y += Math.sin(h * Math.PI) * 0.55; }); }
+  fam.position.copy(famTo);
+  ranger.look(LANDING.eye[0], LANDING.eye[2]); ranger.face('smile'); fam.look(-38, 1.2);
+  sayRanger.el.textContent = WORDS.ranger1; sayRanger.hide = false; extra.push(holdSigns);
+  ui({ say: WORDS.colour, tray: [] }); setActs([]);
+  for (const n of NB) n.name.hide = false;
+  step = 'colour'; ready = true;
+}
+// the speech signs follow the heads of the people who speak
+// on the jetty the ranger stands near the left edge, so her sign reaches out to the right of her head, over the water, instead of centred on it
+function holdSigns() { const side = step === 'find' || step === 'result'; sayRanger.el.classList.toggle('right', side);
+  if (!sayRanger.hide) sayRanger.pos.set(...headOf(ranger, 0.62)); if (!sayAngler.hide) sayAngler.pos.set(...headOf(angler, 0.55));
+  // a sign never slides up under the title chip: if its top would be higher than 72 pixels, it is let down by the difference
+  const r = canvas.getBoundingClientRect(), vr = $('view').getBoundingClientRect();
+  for (const s of [sayRanger, sayAngler]) { if (s.hide) continue; const y = project(s.pos.x, s.pos.y, s.pos.z, r)[1] - vr.top, top = y - s.el.offsetHeight - 12; s.el.style.marginTop = top < 72 ? `${Math.round(72 - top)}px` : '0px'; } }
+// the notebook under the pointer lifts a little and its plate brightens
+extra.push((t, dt) => { for (const [i, n] of NB.entries()) { const on = step === 'colour' && ready && (nbHover === i || hovered(n.pick));
+  n.lift += ((on ? 1 : 0) - n.lift) * Math.min(1, dt * 10); if (!n.chosen) { n.book.position.y = 0.04 + n.lift * 0.12; n.book.rotation.z = Math.sin(t * 6) * 0.04 * n.lift; } n.plateM.material.emissiveIntensity = 0.5 + n.lift * 0.6; n.name.el.classList.toggle('hot', on); } });
+const hovered = (p) => stage.hover === p;
+
+async function choose(i) {
+  if (step !== 'colour' || !ready) return; ready = false; step = 'chosen'; counts.decisions++;
+  const n = NB[i]; colour = n.c; writePart('colour', colour); beep(520 + i * 70, 0.1); n.chosen = true;
+  for (const m of NB) m.name.hide = true; ui({ say: [], tray: [] });
+  // the notebook lifts into the child's hand: up towards the camera and out of the bottom of the picture
+  const from = n.book.getWorldPosition(new THREE.Vector3()), to = new THREE.Vector3(...sR.eye).add(new THREE.Vector3(...sR.at).sub(new THREE.Vector3(...sR.eye)).normalize().multiplyScalar(1.1)).add(new THREE.Vector3(0, -0.55, 0));
+  n.g.remove(n.book); R.group.add(n.book); n.book.position.copy(from);
+  tw(T.lift, (k) => { const e = ease(k); n.book.position.lerpVectors(from, to, e); n.book.position.y += Math.sin(k * Math.PI) * 0.4; n.book.rotation.x = -e * 1.1; if (k >= 1) n.book.visible = false; });
+  n.plateM.visible = false;
+  // a pennant of that colour runs up the boat's little mast
+  boat.flag.material = boat.flag.material.clone(); boat.flag.material.color.set(MINE[colour]); boat.flag.material.emissive = new THREE.Color(MINE[colour]).multiplyScalar(0.25);
+  const fy = boat.flag.position.y; voice('rope'); await tw(1.2, (k) => { boat.flag.position.y = 0.45 + (fy - 0.45) * ease(k); });
+  await wait(T.pause);
+  waited(T.lift + T.pause + T.walk + T.show);
+  await walkToJetty(false);
+}
+
+// ---- the walk to the jetty -------------------------------------------------------------------------------------------------------------------------------
+async function walkToJetty(direct) {
+  step = 'walk'; sayRanger.hide = true; ui({ say: [], tray: [] }); setActs([]); ambience('dawn-mist', 'anglersJetty', { weed: true });
+  const RW = RANGER_WAY, lens = []; let L = 0; for (let k = 1; k < RW.length; k++) { const l = Math.hypot(RW[k][0] - RW[k - 1][0], RW[k][2] - RW[k - 1][2]); lens.push(l); L += l; }
+  const rangerAt = (u) => { let d = u * L; for (let k = 0; k < lens.length; k++) { if (d <= lens[k] || k === lens.length - 1) { const f = Math.min(1, d / lens[k]), a = RW[k], b = RW[k + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f, Math.atan2(b[0] - a[0], b[2] - a[2])]; } d -= lens[k]; } };
+  if (!direct) {
+    let wt = 0; const legs = ranger.children[0]?.children?.filter((c) => c.isGroup).slice(0, 2) || [];
+    await tw(T.walk, (k) => { const e = ease(k), pE = WALK_EYE.getPointAt(e), pA = WALK_AT.getPointAt(e); sR.eye = [pE.x, pE.y, pE.z]; sR.at = [pA.x, pA.y, pA.z]; sR.fov = LANDING.fov + (JETTY.fov - LANDING.fov) * e;
+      const r = rangerAt(Math.min(1, ease(Math.min(1, k * 1.08)))); ranger.position.set(r[0], r[1], r[2]); ranger.rotation.y = r[3]; wt += 0.12; legs.forEach((l, i) => (l.rotation.x = Math.sin(wt * 3 + i * Math.PI) * 0.45 * (k < 0.92 ? 1 : 0)));
+      shadowAt(pA.x, pA.z); });
+    legs.forEach((l) => (l.rotation.x = 0));
+  }
+  const rEnd = RW[RW.length - 1]; ranger.position.set(rEnd[0], rEnd[1], rEnd[2]); setCam(JETTY); look(MIST, [-10, 15]);
+  ranger.rotation.y = Math.atan2(JETTY.eye[0] - rEnd[0], JETTY.eye[2] - rEnd[2]) + 0.35;
+  await jetty(direct);
+}
+
+// ---- the jetty: the angler's words, the photograph, and finding what is missing ---------------------------------------------------------------------------
+let photoEl = null; const targets = {};
+async function jetty(direct) {
+  step = 'jetty'; fam.visible = false;
+  angler.look(JETTY.eye[0], JETTY.eye[2]); angler.face('thought'); sayAngler.hide = false; extra.includes(holdSigns) || extra.push(holdSigns);
+  // the ranger holds up the framed photograph, taken from this very spot
+  if (!frame) frame = makeFrame(); frame.visible = true; ranger.face('smile'); ranger.look(JETTY.eye[0], JETTY.eye[2]);
+  if (!direct) await tw(0.8, (k) => { ranger.arms[1].rotation.x = -ease(k) * 1.75; }); else ranger.arms[1].rotation.x = -1.75;
+  if (!direct) await wait(0.4);
+  buildPhoto(); ui({ say: WORDS.find, tray: [photoEl] }); setActs([]);
+  if (!direct) await wait(0.6);
+  step = 'find'; ready = true;
+  birdT = setInterval(() => { if (step === 'find' || step === 'result') farBird(); }, 9000 / SPEED);
+}
+function buildPhoto() {
+  photoEl = document.createElement('figure'); photoEl.className = 'photo'; photoEl.setAttribute('aria-label', WORDS.photoLabel);
+  const img = document.createElement('img'); img.src = PHOTO.url; img.alt = WORDS.photoLabel; img.draggable = false; photoEl.append(img);
+  for (const k of ['kingfisher', 'otter', 'fish', 'heron', 'dragonfly']) { const b = document.createElement('button'); b.className = 'pt'; b.dataset.k = k; b.setAttribute('aria-label', k === 'fish' ? 'The rings of the fish' : `The ${k}`);
+    b.style.left = `${PHOTO.at[k][0]}%`; b.style.top = `${PHOTO.at[k][1]}%`; b.onclick = () => clickPhoto(k); photoEl.append(b); targets[k] = b; }
+  photoEl.addEventListener('animationend', () => photoEl.classList.add('in'), { once: true });
+}
+
+// ---- the dotted outlines in the scene ------------------------------------------------------------------------------------------------------------------------
+const SHAPES = {
+  kingfisher: { w: 1.1, svg: '<path d="M22 70 C22 48 36 36 52 36 C60 36 66 40 70 46 L96 44 L72 54 C72 66 62 76 48 78 L38 92 L36 78 C28 76 22 74 22 70 Z"/><circle cx="60" cy="46" r="2.5"/>', foot: 0.95 },
+  otter: { w: 1.6, svg: '<path d="M18 74 C20 48 36 34 50 34 C64 34 80 48 82 74"/><circle cx="30" cy="38" r="6"/><circle cx="70" cy="38" r="6"/><circle cx="41" cy="52" r="2.5"/><circle cx="59" cy="52" r="2.5"/><path d="M6 78 Q50 70 94 78"/>', foot: 0.82 },
+  fish: { w: 2.8, flat: true, svg: '<ellipse cx="22" cy="40" rx="17" ry="8"/><ellipse cx="22" cy="40" rx="8" ry="3.6"/><ellipse cx="74" cy="34" rx="20" ry="9"/><ellipse cx="74" cy="34" rx="9" ry="4"/><ellipse cx="46" cy="72" rx="18" ry="8"/><ellipse cx="46" cy="72" rx="8" ry="3.6"/>', foot: 0.5 },
+  heron: { w: 2.2, svg: '<path d="M50 96 L52 66 M58 96 L56 66"/><path d="M38 64 C34 50 44 40 56 42 C66 44 68 56 62 64 Z"/><path d="M58 44 C60 30 52 22 54 12 L60 8 L84 12 L62 16 C60 22 66 32 64 44"/>', foot: 0.97 },
+};
+const outlines = {};
+function addOutline(k) { const el = document.createElement('div'); el.className = `mark ${k}`; el.style.setProperty('--c', MINE[colour]);
+  el.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${SHAPES[k].svg}</svg>`; marks.append(el); outlines[k] = el; requestAnimationFrame(() => el.classList.add('in')); }
+function placeMarks() { if (!Object.keys(outlines).length) return; const r = canvas.getBoundingClientRect(), vr = $('view').getBoundingClientRect(), right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
+  for (const [k, el] of Object.entries(outlines)) { const p = PLACE[k], [x, y] = project(...p, r), q = project(p[0] + right.x * SHAPES[k].w, p[1], p[2] + right.z * SHAPES[k].w, r), size = Math.max(66, Math.hypot(q[0] - x, q[1] - y) * 1.15);
+    el.style.width = `${size}px`; el.style.height = `${size * (SHAPES[k].flat ? 0.62 : 1)}px`; el.style.left = `${x - vr.left}px`; el.style.top = `${y - vr.top}px`; el.style.setProperty('--foot', SHAPES[k].foot); } }
+
+function clickPhoto(k) {
+  if (step !== 'find' && step !== 'result') return; const b = targets[k]; if (!b || b.classList.contains('done')) return;
+  counts.decisions++; b.classList.add('done'); b.style.setProperty('--c', MINE[colour]);
+  if (k === 'dragonfly') { sawFly = true; dart(); voice('buzz'); beep(880, 0.08);
+    says(step === 'find' ? [...WORDS.find, WORDS.dragonfly] : resultWords(found, sawFly)); order.push(k); writePart('quiet', [...order]); return; }
+  found.push(k); order.push(k); writePart('quiet', [...order]);
+  addOutline(k); const p = PLACE[k]; R.mist.part(p[0], p[2], 7); hollow(found.length);   // no ring on the water: the quiet pool has none
+  if (found.length === MISSING.length && step === 'find') { step = 'result'; ready = false; setTimeout(result, 800 / SPEED); }
+}
+const order = [];
+// a real dragonfly darts past the jetty and then stays, hovering over the lilies
+async function dart() { if (fly.visible) { fly.act(); return; } fly.visible = true; fly.busy = true; const c = fly.position.clone(), from = new THREE.Vector3(-17.2, 2.4, 11.6);
+  await tw(0.9, (k) => { const e = ease(k); fly.position.set(from.x + (c.x - from.x) * e, from.y + (c.y - from.y) * e + Math.sin(k * Math.PI * 3) * 0.15, from.z + (c.z - from.z) * e); fly.rotation.y = Math.atan2(c.x - from.x, c.z - from.z); });
+  fly.busy = false; }
+
+function result() {
+  step = 'result'; ready = true; jingle();
+  sayAngler.hide = true; sayRanger.el.textContent = WORDS.ranger2; sayRanger.hide = false; ranger.face('smile'); ranger.arms[1].rotation.x = -0.3; if (frame) frame.visible = false;
+  says(resultWords(found, sawFly));
+  const next = QS.get('next');
+  setTimeout(() => setActs([btn(WORDS.again, '', lookAgain), btn(next || WORDS.toMap, 'sun', goOn)]), 500 / SPEED);
+  tell('end');
+}
+function lookAgain() { if (step !== 'result') return; counts.decisions += 0; beep(440, 0.08);
+  for (const el of Object.values(outlines)) el.remove(); for (const k of Object.keys(outlines)) delete outlines[k];
+  for (const b of Object.values(targets)) { b.classList.remove('done'); b.style.removeProperty('--c'); }
+  found = []; sawFly = false; order.length = 0; writePart('quiet', []);
+  sayRanger.hide = true; sayAngler.hide = false; if (frame) frame.visible = true; ranger.arms[1].rotation.x = -1.75;
+  says(WORDS.find); setActs([]); step = 'find'; ready = true; }
+function goOn() { if (step !== 'result') return; counts.moveOn++; beep(660, 0.1); step = 'done'; tell('next'); }
+
+// =====================================================================================================================================================
+// Start: take the photograph, then open the map (or the step that ?at= asks for)
+// =====================================================================================================================================================
+start();
+// the band keeps the height of its tallest step from the jetty on (level.css), and the photograph is taken from the jetty's camera with that band
+takePhoto();
+const AT = QS.get('at');
+if (AT === 'ride') { veil.style.opacity = '0'; ride(true); }
+else if (AT === 'landing') { veil.style.opacity = '0'; setScene(sR); cam.near = 0.15; cam.far = 700; setBoat(...bowView(1).boat); landing(true); }
+else if (AT === 'jetty' || AT === 'result') { veil.style.opacity = '0'; setScene(sR); cam.near = 0.15; cam.far = 700; setBoat(...bowView(1).boat); writePart('colour', colour);
+  boat.flag.material = boat.flag.material.clone(); boat.flag.material.color.set(MINE[colour]);
+  walkToJetty(true).then(() => { if (AT === 'result') for (const k of ['kingfisher', 'fish', 'dragonfly', 'otter', 'heron']) clickPhoto(k); }); }
+else showMap();
+requestAnimationFrame(() => requestAnimationFrame(() => $('dawnveil')?.classList.add('gone')));
+// the sounds of the reserve begin only after the child's first press (reserve-sound.js); the map has no sound of its own

@@ -26,3 +26,6 @@
 .first .mbar { display: inline-flex; justify-content: flex-start; gap: 2px; }
 /* in that sign the two lines of the plan's tag stand one above the other */
 .first .pl span { display: block; } .first .pl b { display: block; }
+/* yellow is only for what can be clicked, and what can be clicked looks clickable (7 Dec 2026): a postcard and the picture on a result card can both be clicked, so they carry a hard shadow and answer the mouse */
+.pc:not(:disabled) { box-shadow: 0 4px 0 var(--ui-ink); } .pc:not(:disabled):hover { box-shadow: 0 7px 0 var(--ui-ink); background: #f3f6fb; } .pc:not(:disabled):active { box-shadow: 0 1px 0 var(--ui-ink); }
+.card .pcimg { box-shadow: 0 3px 0 var(--ui-ink); } .card .pcimg:hover { box-shadow: 0 5px 0 var(--ui-ink); filter: brightness(1.06); }

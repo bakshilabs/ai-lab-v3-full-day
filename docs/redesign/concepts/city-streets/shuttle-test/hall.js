@@ -11,6 +11,7 @@ import { newScene, hot, glowMarks, tw, wait, ease, back, hitBox, plate, run } fr
 import { beep, chime } from '../../level-kit/sound.js';
 import { icons, tick, cross } from './icons.js';
 import * as snd from './sound.js';
+import { tag as alive } from '../alive/alive.js'; import { looseThing } from '../alive/district-things.js';   // everything a child sees responds (../ALIVE-PLAN.md)
 
 const INK = '#1f2a44', PAPER = '#fffaf0', GREEN = '#2e9b5a', CREAM = '#fdf3dc', ORANGE = '#f47b20', WOOD = '#9b7242', STEEL = '#39445c', NO = { shadow: false };
 const lerp = (a, b, k) => a + (b - a) * k, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sm = (k) => { k = clamp(k); return k * k * (3 - 2 * k); };
@@ -110,6 +111,8 @@ const SLOT_X = (i) => -32.7 + i * 1.85, RACK_Z = -3.4, RAIL_X = -34.6, STAND = [
 export function makeHall() {
   const s = newScene(30, { sun: [-9, 30, 15], tx: -8, haze: 0.007 }), g = s.g, bg = new THREE.Color(); s.scene.background = bg;
   Object.assign(s, CAMS.main, { minAspect: 1.6, bloom: 0.5, ao: 0.9 }); s.eye = [...CAMS.main.eye]; s.at = [...CAMS.main.at];
+  // while the shuttle drives a test or works through a practice set, it and everything on its lane give no reaction (ALIVE-PLAN.md, section 2)
+  let busy = false; const calm = () => !busy;
   const papers = [], marks = []; let T = [];   // the painted boards that dim in the dark; the yellow marks that pulse; the things that can be tapped now
 
   // the floor, the lane and its markings
@@ -121,13 +124,13 @@ export function makeHall() {
   for (const a of [-4, -3, -2, -1]) B(g, a, 0, 0.13, 4.6, 0, 0.05, '#f6f1e2');
   for (const a of [1, 2, 3]) { B(g, a, 0, 0.13, 4.6, 0, 0.05, '#ffcf2e'); for (let k = 0; k < 6; k++) B(g, a, -2 + k * 0.8, 0.14, 0.3, 0, 0.052, INK); }
   // an upright card beside each stripe carries its number and faces the camera. Past the line the cards are dark with a dashed edge
-  for (const a of [-4, -3, -2, -1, 1, 2, 3]) { const c = group(g, a, 0, 3.05); c.rotation.y = 0.98; B(c, 0, 0, 0.56, 0.34, 0, 0.08, STEEL); B(c, 0, -0.03, 0.7, 0.06, 0.08, 0.96, a < 0 ? '#e9dfc6' : '#10182c');
+  for (const a of [-4, -3, -2, -1, 1, 2, 3]) { const c = alive(group(g, a, 0, 3.05), 'sign'); c.rotation.y = 0.98; B(c, 0, 0, 0.56, 0.34, 0, 0.08, STEEL); B(c, 0, -0.03, 0.7, 0.06, 0.08, 0.96, a < 0 ? '#e9dfc6' : '#10182c');
     const m = pic(140, 190, (x) => { x.fillStyle = a < 0 ? PAPER : INK; x.fillRect(0, 0, 140, 190); x.strokeStyle = a < 0 ? INK : '#ffcf2e'; x.lineWidth = 10; if (a > 0) x.setLineDash([16, 10]); x.strokeRect(5, 5, 130, 180); x.fillStyle = a < 0 ? INK : '#ffcf2e'; x.font = '900 158px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(Math.abs(a)), 70, 103); });
     papers.push(m); panel(c, 0, 0.56, 0.005, 0.68, 0.92, m); }
   for (let k = 0; k < 5; k++) B(g, 7.1, -1.8 + k * 0.9, 1.9, 0.46, 0, 0.045, '#e9e2cf');   // a crossing painted beyond the bar
 
   // the flags on the stop line
-  const flags = [-1.8, -0.9, 0, 0.9, 1.8].map((z, i) => { const f = group(g, 0, 0.05, z); B(f, 0, 0, 0.42, 0.42, 0, 0.08, STEEL); const up = group(f, 0, 0.06, 0); B(up, 0, 0, 0.1, 0.1, 0, 1.8, '#f4f1e6'); B(up, 0, 0.36, 0.07, 0.62, 1.2, 0.56, ORANGE); B(up, 0, 0.36, 0.075, 0.2, 1.2, 0.56, '#ffffff'); return { f, up, z, i }; });
+  const flags = [-1.8, -0.9, 0, 0.9, 1.8].map((z, i) => { const f = alive(group(g, 0, 0.05, z), 'furniture', { when: calm }); B(f, 0, 0, 0.42, 0.42, 0, 0.08, STEEL); const up = group(f, 0, 0.06, 0); B(up, 0, 0, 0.1, 0.1, 0, 1.8, '#f4f1e6'); B(up, 0, 0.36, 0.07, 0.62, 1.2, 0.56, ORANGE); B(up, 0, 0.36, 0.075, 0.2, 1.2, 0.56, '#ffffff'); return { f, up, z, i }; });
   let flagsDown = false;
   const flagsUp = () => { flagsDown = false; for (const q of flags) { q.f.position.set(0, 0.05, q.z); q.f.rotation.y = 0; q.up.rotation.z = 0; } };
   // the flags are soft. When the shuttle pushes through them they land in the open: three on the pale floor in front of the camera and two beyond the lane
@@ -135,7 +138,7 @@ export function makeHall() {
     for (const q of flags) { const near = q.i >= 2, j = near ? q.i - 2 : q.i, to = near ? [n - 2.7 + j * 1.55, 3.95 + j * 0.42, -0.35 + j * 0.3] : [n - 1.6 + j * 1.5, -2.85 - j * 0.3, 0.25 - j * 0.3];
       tw(0.5 + j * 0.06, (k) => { const e = sm(k); q.up.rotation.z = (-Math.PI / 2 + 0.03) * Math.min(1, k * 1.6); q.f.position.set(lerp(0, to[0], e), 0.05 + Math.sin(k * Math.PI) * 0.7, lerp(q.z, to[1], e)); q.f.rotation.y = to[2] * e; }); } }
   // the padded safety bar
-  B(g, BAR_X, 0, 0.7, 5.0, 0, 0.05, '#2a3348'); const bar = group(g, BAR_X, -1.2, 0); for (let i = 0; i < 8; i++) B(bar, 0, -2.1 + i * 0.6, 0.46, 0.6, 0.05, 0.95, i % 2 ? INK : '#ffcf2e'); B(bar, 0, 0, 0.56, 4.9, 1.0, 0.12, '#ffcf2e');
+  B(g, BAR_X, 0, 0.7, 5.0, 0, 0.05, '#2a3348'); const bar = alive(group(g, BAR_X, -1.2, 0), 'furniture', { when: calm }); for (let i = 0; i < 8; i++) B(bar, 0, -2.1 + i * 0.6, 0.46, 0.6, 0.05, 0.95, i % 2 ? INK : '#ffcf2e'); B(bar, 0, 0, 0.56, 4.9, 1.0, 0.12, '#ffcf2e');
   let barUp = false; const raiseBar = () => { if (barUp) return; barUp = true; snd.clunk(); tw(0.22, (k) => { bar.position.y = -1.2 + 1.2 * back(k); }); };
 
   // the walls, the windows with their shutters, the ceiling and the lamps
@@ -144,15 +147,15 @@ export function makeHall() {
   B(g, -49, 2, 1, 44, 0, 13, '#e2d1ae'); B(g, -48.4, 0, 0.2, 7, 0, 5.4, '#b9c4d2'); for (let k = 0; k < 6; k++) B(g, -48.28, 0, 0.1, 7, 0.4 + k * 0.9, 0.08, '#8f9aad');
   B(g, -17, 4, 66, 26, 13, 0.4, '#e3d3b2', NO); for (let a = -44; a <= 12; a += 8) B(g, a, 4, 0.5, 26, 12.3, 0.7, WOOD, NO);
   const winMat = new THREE.MeshBasicMaterial({ color: '#fff0c2' }), lampMat = new THREE.MeshBasicMaterial({ color: '#fff1c0' }), moonMat = new THREE.MeshBasicMaterial({ color: '#fffbe0', transparent: true, opacity: 0 });
-  const shutters = WIN.map(([a, y0, w, h], i) => { const ih = h - 0.4, top = y0 + h - 0.2; B(g, a, -7.46, w, 0.12, y0, h, WOOD); blk(g, a, -7.4, w - 0.4, 0.08, y0 + 0.2, ih, '#fff4cf', { shadow: false, mat: winMat });
+  const shutters = WIN.map(([a, y0, w, h], i) => { const ih = h - 0.4, top = y0 + h - 0.2; looseThing(g, { kind: 'building', x: a, z: -7.33, w: w + 0.2, d: 0.6, y0: y0 - 0.1, y1: y0 + h + 0.4 }); B(g, a, -7.46, w, 0.12, y0, h, WOOD); blk(g, a, -7.4, w - 0.4, 0.08, y0 + 0.2, ih, '#fff4cf', { shadow: false, mat: winMat });
     blk(g, a + 1.1, -7.36, 0.8, 0.02, top - 1.6, 0.8, '#fffbe0', { shadow: false, mat: moonMat }); for (const [dx, dy] of [[-1.5, 0.9], [-0.4, 0.45], [0.2, 0.75], [1.7, 0.35], [-1.2, 0.2]]) blk(g, a + dx, -7.36, 0.12, 0.02, y0 + 0.2 + dy * ih, 0.12, '#fffbe0', { shadow: false, mat: moonMat });
     for (const k of [-1, 0, 1]) B(g, a + k * 1.53, -7.34, 0.14, 0.08, y0 + 0.2, ih, WOOD); if (h > 4) B(g, a, -7.34, w - 0.4, 0.08, 5.2, 0.14, WOOD); B(g, a, -7.26, w, 0.3, top, 0.5, '#7f8aa3');
     const sh = texBox(g, a, -7.24, w - 0.3, 0.12, y0 + 0.2, ih, tileMat('board', '#7f8aa3'), 4.6, 0.52), q = { sh, k: 0, set(k) { q.k = k; const f = Math.max(0.02, k); sh.scale.y = f; sh.position.y = top - ih * f / 2; sh.visible = k > 0.01; } }; q.set(0); return q; });
-  const lamps = [-38, -28, -18, -6, 6].map((a) => { B(g, a, 0, 0.06, 0.06, 7.4, 5.6, STEEL, NO); B(g, a, 0, 1.3, 1.3, 7.1, 0.3, STEEL, NO); return blk(g, a, 0, 1.0, 1.0, 7.02, 0.08, '#fff3c4', { shadow: false, mat: lampMat }); });
+  const lamps = [-38, -28, -18, -6, 6].map((a) => { looseThing(g, { kind: 'lamp', x: a, z: 0, w: 1.5, d: 1.5, y0: 6.9, y1: 13.1 }); B(g, a, 0, 0.06, 0.06, 7.4, 5.6, STEEL, NO); B(g, a, 0, 1.3, 1.3, 7.1, 0.3, STEEL, NO); return blk(g, a, 0, 1.0, 1.0, 7.02, 0.08, '#fff3c4', { shadow: false, mat: lampMat }); });
   const bulbs = [[-36, 6.4, 2], [-25, 6.4, 1]].map(([a, y, z]) => { const l = new THREE.PointLight('#ffd9a0', 0, 26, 1.1); l.position.set(a, y, z); s.scene.add(l); return l; });
   // the sprinkler pipe over the lane, and the lever that starts it
   B(g, -6, 0, 22, 0.2, 6.9, 0.2, '#8f9aad', NO); for (let a = -16; a <= 4; a += 4) { B(g, a, 0, 0.08, 0.08, 7.1, 5.9, '#8f9aad', NO); B(g, a - 2, 0, 0.26, 0.26, 6.66, 0.24, '#5d6a80', NO); }
-  const lev = group(g, -7.2, 0, 4.1); B(lev, 0, 0, 0.9, 0.9, 0, 0.14, STEEL); B(lev, 0, 0, 0.5, 0.5, 0.14, 1.3, '#f2b705'); B(lev, 0, 0, 0.7, 0.62, 1.44, 0.5, STEEL); B(lev, 0, -0.5, 0.14, 0.14, 0, 7, '#8f9aad', NO);
+  const lev = alive(group(g, -7.2, 0, 4.1), 'furniture'); B(lev, 0, 0, 0.9, 0.9, 0, 0.14, STEEL); B(lev, 0, 0, 0.5, 0.5, 0.14, 1.3, '#f2b705'); B(lev, 0, 0, 0.7, 0.62, 1.44, 0.5, STEEL); B(lev, 0, -0.5, 0.14, 0.14, 0, 7, '#8f9aad', NO);
   panel(lev, 0, 0.86, 0.26, 0.46, 0.5, pic(120, 130, (x) => { x.fillStyle = PAPER; x.fillRect(0, 0, 120, 130); x.strokeStyle = INK; x.lineWidth = 9; x.lineCap = 'round'; icons(x, ['rain'], 4, 8, 112, 112); }));
   const arm = group(lev, 0, 1.7, 0); B(arm, 0, 0, 0.14, 0.14, 0, 1.25, '#dfe6ee'); B(arm, 0, 0, 0.36, 0.36, 1.2, 0.36, '#e0503a'); arm.rotation.z = 0.7;
   const N_RAIN = 460, rain = new THREE.InstancedMesh(new THREE.BoxGeometry(0.035, 0.55, 0.035), new THREE.MeshBasicMaterial({ color: '#d6efff', transparent: true, opacity: 0.75, depthWrite: false }), N_RAIN), rp = [], dm = new THREE.Object3D();
@@ -160,7 +163,7 @@ export function makeHall() {
   s.setRain = (on, sec = 1.2) => { const a = rainK, b = on ? 1 : 0; if (a === b) return Promise.resolve(); snd.rainSound(b, sec); return tw(sec, (k) => { rainK = lerp(a, b, k); wet.material.opacity = 0.2 * rainK; rain.count = Math.round(N_RAIN * rainK); }); };
 
   // the test board on the wall: seven tiles in the first row, and the child's own mixed tests in the second
-  B(g, -2.5, -7.4, 12.9, 0.16, 2.95, 3.9, '#3a475f'); B(g, -2.5, -7.36, 13.3, 0.3, 2.8, 0.18, WOOD); const bd = dyn(1500, 440); panel(g, -2.5, 4.92, -7.3, 12.5, 3.66, bd.mat); papers.push(bd.mat);
+  looseThing(g, { kind: 'sign', x: -2.5, z: -7.3, w: 13.6, d: 0.8, y0: 2.7, y1: 7.2 }); B(g, -2.5, -7.4, 12.9, 0.16, 2.95, 3.9, '#3a475f'); B(g, -2.5, -7.36, 13.3, 0.3, 2.8, 0.18, WOOD); const bd = dyn(1500, 440); panel(g, -2.5, 4.92, -7.3, 12.5, 3.66, bd.mat); papers.push(bd.mat);
   for (const k of [-1, 1]) blk(g, -2.5 + k * 5.4, -7.1, 0.5, 0.3, 6.95, 0.14, '#fff3c4', { shadow: false, mat: lampMat });
   // rows is [first row, second row]; a tile is { icons, mark } with mark 't' (passed), 'x' (not passed) or '?' (not tested yet), and now: true for the test being set up
   s.board = (rows, labels) => bd.draw((x, w, h) => { x.fillStyle = '#3a475f'; x.fillRect(0, 0, w, h); x.textBaseline = 'middle';
@@ -172,10 +175,11 @@ export function makeHall() {
         x.strokeStyle = tl.now ? '#ffdf3d' : INK; x.lineWidth = tl.now ? 14 : 8; x.strokeRect(a, y, 150, 198); } }); });
 
   // the low platform with its rail, where the family and the engineer stand, larger and above the bar
-  texBox(g, 1.0, -5.5, 7.6, 2.6, 0, 0.5, tileMat('board', '#c59a63'), 2.4, 1.3); for (let a = -2.7; a <= 4.75; a += 1.48) B(g, a, -4.3, 0.12, 0.12, 0.5, 1.0, STEEL); B(g, 1.0, -4.3, 7.5, 0.12, 1.44, 0.12, '#ffcf2e'); B(g, 1.0, -4.3, 7.5, 0.08, 0.98, 0.08, STEEL);
+  looseThing(g, { kind: 'furniture', x: 1.0, z: -5.1, w: 7.9, d: 3.2, y0: 0, y1: 1.6 }); texBox(g, 1.0, -5.5, 7.6, 2.6, 0, 0.5, tileMat('board', '#c59a63'), 2.4, 1.3); for (let a = -2.7; a <= 4.75; a += 1.48) B(g, a, -4.3, 0.12, 0.12, 0.5, 1.0, STEEL); B(g, 1.0, -4.3, 7.5, 0.12, 1.44, 0.12, '#ffcf2e'); B(g, 1.0, -4.3, 7.5, 0.08, 0.98, 0.08, STEEL);
   const fam = group(g, 0.4, 0.5, -5.3), poses = {}; fam.scale.setScalar(1.22);
   const pose = (name, child, mum, dad, eng) => { const p = group(fam, 0, 0, 0); if (child) { fig(p, 0, 0.02, 0.5, { ...FAMILY[0], pack: '#ffd257', turn: 0.8, ...child }); fig(p, -1.15, 0.02, 0, { ...FAMILY[1], turn: 0.65, ...mum }); fig(p, 1.05, 0.02, -0.1, { ...FAMILY[2], turn: 0.95, ...dad }); }
-    fig(p, 2.6, 0.02, 0.1, { k: 1.3, shirt: '#ff8a1f', legs: STEEL, skin: '#8a5a3c', hair: INK, hat: '#ffd257', turn: 0.9, ...eng }); p.visible = false; poses[name] = p; };
+    fig(p, 2.6, 0.02, 0.1, { k: 1.3, shirt: '#ff8a1f', legs: STEEL, skin: '#8a5a3c', hair: INK, hat: '#ffd257', turn: 0.9, ...eng }); p.visible = false; poses[name] = p;
+    p.children.forEach((f, i) => alive(f, child && i < 3 ? 'family' : 'person', child && i < 3 ? { order: i, size: i ? 'grown' : 'child', members: () => { const v = Object.values(poses).find((q) => q.visible); return v ? v.children.slice(0, 3) : []; } } : { size: 'grown' })); };
   pose('calm', { arms: ['up', 'down'] }, {}, { arms: ['down', 'fwd'] }, { arms: ['down', 'fwd'] });
   pose('cheer', { arms: ['up', 'up'] }, { arms: ['up', 'up'] }, { arms: ['up', 'down'] }, { arms: ['down', 'up'] });
   pose('worry', { arms: ['ears', 'ears'], sad: true }, { arms: ['fwd', 'fwd'], sad: true }, { sad: true, head: -0.3 }, { arms: ['fwd', 'down'], sad: true });
@@ -184,22 +188,24 @@ export function makeHall() {
   const famAt = (bay) => { fam.position.set(bay ? -22.6 : 0.4, bay ? 0 : 0.5, bay ? 1.9 : -5.3); fam.rotation.y = bay ? -1.75 : 0; fam.scale.setScalar(bay ? 1 : 1.22); };
 
   // things that make the hall a workshop: a bench, tyres, a charging post, plants and a tool trolley
+  looseThing(g, { kind: 'furniture', x: 9.5, z: -6.6, w: 3.8, d: 1.5, y0: 0, y1: 1.4 }); looseThing(g, { kind: 'furniture', x: -12.2, z: -6.3, w: 1.0, d: 0.9, y0: 0, y1: 2.1 });
+  for (const [a, c] of [[-9.6, -6.4], [-10.9, -6.5]]) looseThing(g, { kind: 'furniture', x: a, z: c, w: 1.2, d: 1.2, y0: 0, y1: 1.1 }); for (const a of [-7.2, 6.6]) looseThing(g, { kind: 'tree', x: a, z: -6.6, w: 1.3, d: 1.3, y0: 0, y1: 2.4 });
   B(g, 9.5, -6.6, 3.4, 1.2, 0, 0.9, WOOD); B(g, 9.5, -6.6, 3.6, 1.3, 0.9, 0.1, '#c59a63'); B(g, 8.7, -6.6, 0.6, 0.5, 1.0, 0.36, '#e0503a'); B(g, 10.2, -6.7, 0.9, 0.4, 1.0, 0.2, '#3f78b5');
   for (const [a, c] of [[-9.6, -6.4], [-10.9, -6.5]]) for (let k = 0; k < 3; k++) B(g, a, c, 1.1, 1.1, k * 0.36, 0.3, '#232c3f');
   for (const a of [-7.2, 6.6]) { B(g, a, -6.6, 0.8, 0.8, 0, 0.7, '#c98a5a'); B(g, a, -6.6, 1.2, 1.2, 0.7, 1.0, '#4f9550', { tex: 'leaf' }); B(g, a, -6.6, 0.8, 0.8, 1.7, 0.6, '#5fa35a', { tex: 'leaf' }); }
   B(g, -12.2, -6.3, 0.7, 0.5, 0, 2.0, '#e8edf2'); blk(g, -12.2, -6.02, 0.4, 0.04, 1.3, 0.4, GREEN, { shadow: false, mat: glowMat('#7dffa8', 1.6) }); B(g, -12.2, -6.3, 0.9, 0.7, 0, 0.12, STEEL);
 
   // the shuttle
-  const sh = makeShuttle(g); sh.at(-9); s.shuttle = sh;
+  const sh = makeShuttle(g); sh.at(-9); s.shuttle = sh; alive(sh.g, 'shuttle', { when: calm }); alive(sh.plate, 'sign');
 
   // ---- the props that the child sets up ----------------------------------------------------------------------------------------------
-  const walker = dummy(g, 7, 0), cones = CONE_AT.map(([x, z]) => { const c = cone(g, x, z); c.visible = false; return c; });
-  const cyc = group(g, 6.9, 0, 3.4); bikeCut(cyc, 0, 0, 0); cyc.visible = false;
-  const DOG = [7.3, -3.6], HIDE = [[5.7, 0, -3.05], [5.7, 0, -4.3], [5.7, 1.16, -3.67]], dog = group(g, DOG[0], 0, DOG[1]); dogCut(dog, 0, 0, 0); dog.visible = false;
-  const hide = HIDE.map(([x, y, z]) => { const c = crateBox(g, x, y, z, 1.24); c.visible = false; return c; });
-  const sign = group(g, 8.7, 0, -3.0); B(sign, 0, 0, 0.7, 0.7, 0, 0.1, STEEL); B(sign, 0, 0, 0.12, 0.12, 0.1, 2.1, '#dfe6ee'); B(sign, 0, 0, 0.1, 1.3, 2.0, 1.3, '#ffcf2e');
+  const walker = alive(dummy(g, 7, 0), 'person', { when: calm, size: 'grown' }), cones = CONE_AT.map(([x, z]) => { const c = alive(cone(g, x, z), 'furniture', { when: calm }); c.visible = false; return c; });
+  const cyc = alive(group(g, 6.9, 0, 3.4), 'bicycle', { when: calm }); bikeCut(cyc, 0, 0, 0); cyc.visible = false;
+  const DOG = [7.3, -3.6], HIDE = [[5.7, 0, -3.05], [5.7, 0, -4.3], [5.7, 1.16, -3.67]], dog = alive(group(g, DOG[0], 0, DOG[1]), 'animal', { when: calm }); dogCut(dog, 0, 0, 0); dog.visible = false;
+  const hide = HIDE.map(([x, y, z]) => { const c = alive(crateBox(g, x, y, z, 1.24), 'furniture', { when: calm }); c.visible = false; return c; });
+  const sign = alive(group(g, 8.7, 0, -3.0), 'sign', { when: calm }); B(sign, 0, 0, 0.7, 0.7, 0, 0.1, STEEL); B(sign, 0, 0, 0.12, 0.12, 0.1, 2.1, '#dfe6ee'); B(sign, 0, 0, 0.1, 1.3, 2.0, 1.3, '#ffcf2e');
   { const m = pic(160, 160, (x) => { x.fillStyle = '#ffcf2e'; x.fillRect(0, 0, 160, 160); x.strokeStyle = INK; x.lineWidth = 11; x.lineCap = 'round'; x.strokeRect(8, 8, 144, 144); icons(x, ['cross'], 14, 14, 132, 132); }); for (const q of [-1, 1]) panel(sign, q * 0.056, 2.65, 0, 1.24, 1.24, m, q * Math.PI / 2); } sign.visible = false;
-  const kids = [-1.25, 0, 1.25].map((z, i) => { const k = group(g, 7.1, 0.06, z); B(k, 0, 0, 0.5, 0.8, 0, 0.08, STEEL); cutPerson(k, 0, 0.08, 0, { k: 0.74, shirt: ['#e0503a', '#3f78b5', '#e0a23a'][i], legs: '#2b3a55', skin: ['#f1c9a0', '#8a5a3c', '#c98d5e'][i], hair: ['#7a4a22', '#1f2a44', '#3a2a1c'][i], long: i === 0, cap: i === 1 ? '#2e9b5a' : undefined, pack: ['#ffd257', '#16a3a3', '#8a5fc2'][i], arms: [['up', 'down'], ['down', 'down'], ['down', 'up']][i], turn: Math.PI / 2 }); k.visible = false; return k; });
+  const kids = [-1.25, 0, 1.25].map((z, i) => { const k = alive(group(g, 7.1, 0.06, z), 'person', { when: calm, size: 'child' }); B(k, 0, 0, 0.5, 0.8, 0, 0.08, STEEL); cutPerson(k, 0, 0.08, 0, { k: 0.74, shirt: ['#e0503a', '#3f78b5', '#e0a23a'][i], legs: '#2b3a55', skin: ['#f1c9a0', '#8a5a3c', '#c98d5e'][i], hair: ['#7a4a22', '#1f2a44', '#3a2a1c'][i], long: i === 0, cap: i === 1 ? '#2e9b5a' : undefined, pack: ['#ffd257', '#16a3a3', '#8a5fc2'][i], arms: [['up', 'down'], ['down', 'down'], ['down', 'up']][i], turn: Math.PI / 2 }); k.visible = false; return k; });
 
   // a yellow mark that can be tapped. mk is the yellow thing, box is [x, y, z, w, h, d] of the place to tap, and at is where the recording script taps
   const allHits = [];
@@ -285,6 +291,7 @@ export function makeHall() {
   const tag = plate(s, '', [-9, 3.9, 0], 'on'); tag.hide = true; s.tag = (text, nose = sh.nose) => { tag.el.textContent = text || ''; tag.pos.set(nose - 2.3, 3.75, 0); tag.hide = !text; };
 
   // ---- the practice bay -------------------------------------------------------------------------------------------------------------------
+  looseThing(g, { kind: 'furniture', x: -27.15, z: RACK_Z, w: 13.8, d: 1.7, y0: 0, y1: 4.3 }); looseThing(g, { kind: 'sign', x: -30.6, z: -7.2, w: 8.6, d: 0.7, y0: 5.3, y1: 7.3 }); looseThing(g, { kind: 'clock', x: -23.4, z: -7.2, w: 4.6, d: 0.7, y0: 5.3, y1: 7.3 });
   B(g, -27.15, RACK_Z, 13.4, 1.5, 0, 0.16, WOOD); B(g, -27.15, RACK_Z, 13.4, 1.5, 2.0, 0.16, WOOD); for (const a of [-33.8, -20.5]) B(g, a, RACK_Z, 0.2, 1.5, 0, 4.2, WOOD);
   for (const [a, w] of [[-32.7, 1.3], [-31, 1.2], [-28.9, 1.3], [-25.4, 1.25], [-23.4, 1.3], [-21.8, 1.1]]) crateBox(g, a, 0.16, RACK_Z + 0.1, w);
   B(g, -30.6, -7.3, 8.3, 0.3, 5.4, 1.8, '#232c3f'); const cnt = dyn(820, 150); panel(g, -30.6, 6.3, -7.14, 8.0, 1.46, cnt.mat);
@@ -294,7 +301,7 @@ export function makeHall() {
   drawCount(null); drawClock(16.5);
   // the practice sets: a crate packed with cards, one for each recorded drive, with a label that says what is in it and how many
   const crates = {}; let nCr = 0;
-  s.addCrate = (id, icon, lines, doneWord) => { if (crates[id]) return; const i = nCr++, c = group(g, SLOT_X(i), 2.16, RACK_Z), lab = dyn(256, 250), q = { id, c, i, cards: [], done: false, home: [SLOT_X(i), 2.16, RACK_Z] }; crates[id] = q;
+  s.addCrate = (id, icon, lines, doneWord) => { if (crates[id]) return; const i = nCr++, c = alive(group(g, SLOT_X(i), 2.16, RACK_Z), 'furniture'), lab = dyn(256, 250), q = { id, c, i, cards: [], done: false, home: [SLOT_X(i), 2.16, RACK_Z] }; crates[id] = q;
     B(c, 0, 0, 1.62, 1.3, 0, 1.56, '#c79356', { tex: 'board' }); B(c, 0, 0, 1.68, 1.36, 0, 0.12, '#8a5a2e'); B(c, 0, 0, 1.68, 1.36, 1.44, 0.12, '#8a5a2e'); panel(c, 0, 0.78, 0.66, 1.4, 1.36, lab.mat); papers.push(lab.mat);
     for (let j = 0; j < 14; j++) q.cards.push(B(c, -0.66 + j * 0.1, 0, 0.06, 1.0, 1.5, 0.34 + hash(i, j) * 0.14, ['#fdf3dc', '#9fc4e8', '#fdf3dc', '#f2c14e'][j % 4]));
     q.label = () => lab.draw((x) => { x.fillStyle = PAPER; x.fillRect(0, 0, 256, 250); x.strokeStyle = INK; x.lineWidth = [].concat(icon).length > 1 ? 7 : 10; icons(x, icon, 16, 4, 224, 96); x.fillStyle = INK; x.font = '900 38px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; lines.forEach((t, k) => x.fillText(t, 128, 126 + k * 38 + (lines.length === 1 ? 19 : 0)));
@@ -304,9 +311,9 @@ export function makeHall() {
   // lets the child tap a crate on the shelf; pick(id) is called with the set that was tapped. chosen puts a steady yellow frame on one crate
   s.shelf = (pick, chosen = null) => { const list = Object.values(crates); for (const q of list) q.t.on = () => pick(q.id); show(list.map((q) => q.t)); for (const q of list) q.t.mk.scale.setScalar(q.id === chosen ? 1.08 : 1); s.chosen = chosen; };
   // the loading stand beside the shuttle, the rail across the lane, and the booth that the practice cut-outs roll out of
-  B(g, RAIL_X, 2.5, 0.12, 18, 0, 0.1, '#8f9aad'); B(g, RAIL_X, -6.4, 2.2, 2.0, 0, 3.0, WOOD); B(g, RAIL_X, -5.38, 1.5, 0.06, 0, 2.5, '#141c30'); B(g, RAIL_X, -6.4, 2.5, 2.3, 3.0, 0.16, '#7f8aa3');
+  looseThing(g, { kind: 'furniture', x: RAIL_X, z: -6.3, w: 2.7, d: 2.5, y0: 0, y1: 3.3 }); B(g, RAIL_X, 2.5, 0.12, 18, 0, 0.1, '#8f9aad'); B(g, RAIL_X, -6.4, 2.2, 2.0, 0, 3.0, WOOD); B(g, RAIL_X, -5.38, 1.5, 0.06, 0, 2.5, '#141c30'); B(g, RAIL_X, -6.4, 2.5, 2.3, 3.0, 0.16, '#7f8aa3');
   const pool = [];   // the cut-outs on the rail; they are made again for each practice set
-  const makeCuts = (kinds) => { for (const p of pool) g.remove(p); pool.length = 0; for (let i = 0; i < 8; i++) { const c = group(g, RAIL_X, 0.1, -20), kind = kinds[i % kinds.length], w = WALKERS[(i * 3 + 1) % 4]; c.rotation.y = 0.3;
+  const makeCuts = (kinds) => { for (const p of pool) g.remove(p); pool.length = 0; for (let i = 0; i < 8; i++) { const kind = kinds[i % kinds.length], c = alive(group(g, RAIL_X, 0.1, -20), kind === 'bike' ? 'bicycle' : kind === 'dog' ? 'animal' : 'person', { when: calm, size: kind === 'child' ? 'child' : 'grown' }), w = WALKERS[(i * 3 + 1) % 4]; c.rotation.y = 0.3;
     if (kind === 'walker') { trolley(c); cutPerson(c, 0, 0.16, 0, { ...w, k: 1.05 }); } else if (kind === 'night') { trolley(c); const p = cutPerson(c, 0, 0.16, 0, { ...w, k: 1.05, shirt: '#2b3a55' }); blk(p, 0, 0, 0.62, 0.2, 0.86, 0.1, '#fff27a', { shadow: false, mat: glowMat('#fff27a', 2.2) }); }
     else if (kind === 'rainy') { trolley(c); const p = cutPerson(c, 0, 0.16, 0, { ...w, k: 1.05, arms: ['down', 'up'] }); B(p, 0.42, 0, 0.06, 0.06, 1.3, 0.75, STEEL); B(p, 0.42, 0, 1.3, 0.1, 2.05, 0.26, ['#3f78b5', '#e0503a'][i % 2]); B(p, 0.42, 0, 0.8, 0.1, 2.31, 0.16, ['#3f78b5', '#e0503a'][i % 2]); }
     else if (kind === 'child') { trolley(c, 0.7, 0.5); cutPerson(c, 0, 0.16, 0, { ...w, k: 0.72, pack: ['#ffd257', '#16a3a3'][i % 2], arms: [['up', 'down'], ['up', 'up'], ['down', 'up']][i % 3] }); }
@@ -350,4 +357,5 @@ export function makeHall() {
   // ---- every picture ----------------------------------------------------------------------------------------------------------------------
   s.tick = (t, dt) => { if (rain.count) { for (let i = 0; i < rain.count; i++) { const p = rp[i]; p[1] -= p[3] * dt; if (p[1] < 0) p[1] += 6.6; dm.position.set(p[0], p[1], p[2]); dm.updateMatrix(); rain.setMatrixAt(i, dm.matrix); } rain.instanceMatrix.needsUpdate = true; }
     const pulse = 1 + Math.sin(t * 4.2) * 0.035; for (const m of marks) if (m.visible && !(s.chosen && m.scale.x > 1.05)) m.scale.setScalar(pulse); fam.position.y = (fam.position.x < -10 ? 0 : 0.5) + hop; };
+  for (const k of ['drive', 'practise']) { const f = s[k]; s[k] = async (...a) => { busy = true; try { return await f(...a); } finally { busy = false; } }; }   // the value that keeps the lane still (alive/)
   s.clear(-16); s.cams = CAMS; return s; }

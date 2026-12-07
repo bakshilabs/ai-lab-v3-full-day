@@ -1,0 +1,131 @@
+# Sky Routes, the joined game: notes
+
+## What is built
+
+The joined game is the town map of Sky Routes, built from `game/BRIEF.md`. It is in `index.html`, `game.js` and `game.css` in this folder, and it loads the seven parts from `../levels/` as they are, each in a frame. Nothing in `levels/`, `district/` or `level-kit/` was changed.
+
+- **A new game** opens on the opening (the whole page, with no bar). When the race ends, the button "Back to the town map" takes the child to the map, and from then on the map is the child's home between levels.
+- **The map** is the shared town itself (`district/`), with its soft shadows, haze and glow. Since the director's answers it is seen from a lower, closer camera, so the town fills the picture at every time of day, with only a thin band of hills and sky at the top, and the camera drifts very slowly from side to side. The light follows the brief's times: morning after the opening, later in the day as more levels are played, and night when Thirty in the Sky has been played. At dusk and at night the no-fly glass fades to its red outline, the Sky Tower's beam is hidden on the map only, the craft lights are kept small, and the child's pads, path and first flight are the brightest things.
+- **The signs.** Each level has a plate at least 64 pixels high, with its picture and its name at 18 pixels, standing on a thin post over its own place in the town. A plate is yellow and nods for a job that is open, white with a tick for one that is done, and grey with a small lock for one not yet open; a locked plate says why for 3 seconds when clicked. Where two would touch, a sign is nudged (its post made taller or shorter, or moved a little to the side), so that no sign touches another, a built pad, a face or the buttons at the top, and each leaves as much of the first flight's ribbon showing as it can. Thirty in the Sky now stands on Tower Square at the foot of the Sky Tower, because the tower's top is out of the closer camera's picture. Clicking an open or played sign glides the camera towards it for one second and opens the level under a bar of 40 pixels that holds only the "Town map" button, because the level shows its own chip, name and placeholder note.
+- **The child's marks**, read again from the record `skyroutes.v1` every time the map shows: the pads on the chosen sites with a glowing ring in the fleet's colour; the red glass over the no-fly squares; the first flight as a thick glowing ribbon in the fleet's colour over the roofs, with points that do not move trimmed out, and its label "Your first flight" where nothing covers it; the path from the hospital as a band of pale blue light of the chosen width, or a pale blue edge round the town for "the whole sky", or only the dashed line for "no path"; and the fleet, eight craft at first and thirty when Thirty in the Sky has been played, flying between the Depot and the pads around the red glass.
+- **Arrival of new marks.** When the child comes back from a level, the map first shows the town as it was, then after a moment a chime plays and what the level changed arrives over two seconds: pads drop into place with a ring of light spreading round each, the glass rises, the ribbon draws itself, the band unrolls, the new craft arrive at twice their size and settle while a ring spreads from the Depot, and the light moves on to the new time of day.
+- **The five people** stand at three times their size. They were moved from the brief's places so that they stand clear of the signs (the director's answer to question 14): the nurse in front of the hospital, the teacher at the school gate, the ranger on the lake's near shore, the pilot by the meadow, and the grandmother at the taxi stop below her hill. Resting the pointer on one opens their speech sign, with no click.
+- **Florence** speaks in the band under the map, with the brief's words for each state of the game.
+- **Two quiet buttons** at the top right: "Start a new game" (it asks first) and "AI Lab start page".
+- **Music** starts after the child's first press, on the map or in a level: Flowerbed Fields on the map and in steps 0 to 3 and 6, Summer Sunday in steps 4 and 5. The owner has not chosen music for Sky Routes; these are reused from the Eco Town game without change, and the loudness cannot be lowered (`QUESTIONS.md`, question 4).
+- **Addresses for checking:** `?step=N` opens level N with everything before it played and the ready-made record; `?map=N` opens the map with levels 0 to N played; `&part=` is passed to the level; `?journey=off` leaves out the bus ride of the opening.
+
+The record passes from level to level when the game is served from one place: every level reads and writes `skyroutes.v1` in the browser's local storage of the same address, and the play-through printed the record growing after every level (the pads, the licence, the rules, the path, the fleet, and finally who decides and done).
+
+## How to run it
+
+Serve `docs/redesign` and open `concepts/sky-routes/game/index.html`. To play the whole game with the sample paths and make the pictures:
+
+    cd docs/redesign/concepts/sky-routes/game
+    node play.mjs                      # the whole game, about 25 minutes on this machine
+    node play.mjs --from 6 --to 7      # part of it, with the ready-made record before it
+    node play.mjs --size 1024x768      # another window
+
+It uses port 8860 and the pre-installed Playwright Chromium. The contact sheet is `pictures/play/sheet.jpg`.
+
+## The four counts of the whole game (last full play-through, run 8, after the director's rework)
+
+Added up over the map and the seven levels: 11 presses that only move on (moveOn), 58 real decisions, a longest wait of 10.4 seconds (in Thirty in the Sky), and a first action possible after at most 1.6 seconds in any level (on the map it is possible at once). On the map itself every click is a choice of what to play, so the map adds no moveOn and 6 decisions. Each level's own counts, as moveOn, decisions, longest wait and first action, were: the opening 1, 4, 8.1 s, 1.4 s; Landing Pads 1, 5, 9.6 s, 1.4 s; Pilot Licence 2, 12, 10.2 s, 1.4 s; Sky Rules 1, 16, 8.5 s, 1.24 s; Make Way! 1, 5, 2.7 s, 1.5 s; Thirty in the Sky 2, 5, 10.4 s, 1.6 s; Your Rule Book 3, 5, 6 s, 0 s. The run had no page errors, every word on the game's own page was whole and 14 pixels or more, no sign covered anything, and it took 25 minutes on this machine. The levels had all changed since run 6, and this run used them as they now are.
+
+After the rework the day map (`?map=2`) and the night map (`?map=6`) were also pictured at 1024 by 768, and both fill the picture with no sign touching another. The earlier full runs at 1024 by 768 and 1280 by 680 (`pictures/play-1024x768-6-7/`, `pictures/play-1280x680-2-2/`) were made before the rework and were not run again.
+
+## What I checked
+
+- The whole game was played from the opening to the end in the brief's order, with the sample path of every level's own play script, with no page errors. Landing Pads was then played again from the map with pads 1, 3 and 7, and the record held 1, 3 and 7; the map did not move the pad, because Thirty in the Sky's copy of the pads is used once it has been played (question 15). The arrivals were held half-way and pictured after each level (pictures 03, 07, 11, 15, 19 and 23).
+- In a `?map=0` game the locked sign of Make Way! was clicked and said "First play Sky Rules.", and the nurse's speech sign opened when the pointer rested on her.
+- Every map picture was checked by the script for signs covering a pad, a face, another sign or the buttons, and for words cut, past the window or under 14 pixels on the game's own page. I looked at the map pictures at full size at 1280 by 720 and the day map at 1024 by 768.
+- Each level's last screen inside the game shows "Back to the town map" and not "Play again".
+
+## What I did not check
+
+- Sound and music: there is no sound in this container, so I have not heard whether the music starts, changes between levels or is too loud.
+- Smooth movement: the software renderer here draws a few frames a second, so the sway, the arrival of marks and the glide to a sign were judged only from still pictures.
+- The "AI Lab start page" button on the live site.
+- Every level's own words inside the game: each level checks its own words with its own script; this script checks only the game's own page.
+- Other builders were reworking the levels while I ran the game, so a level may have changed after my last run.
+
+## What is still weak
+
+- The signs still stand mostly in the top half of the picture, over the middle and back of the town, because that is where their places are; they cover parts of the ribbon of the first flight, although they are now nudged to leave as much of it showing as they can, and its label always finds a free place (pictures 27 and 30).
+- Some people stand nearer a sign than a sign's width, measured on the screen: at 1280 by 720 the ranger is about 30 pixels from the Pilot Licence sign, because she must stand by the lake for her words, and the nurse and the teacher are a little under a sign's width from the Make Way! sign. The game reports this in `window.game.near`.
+- Sound, the slow drift of the camera and the smoothness of the arrivals could not be checked in this container.
+
+## The proud test, round 1
+
+I answered these looking at the contact sheet of the fifth full play-through (`pictures/play/sheet.jpg` as it was then), as a child of 8 to 12 would see it, against the owner's standard that the game should be immersive, stunning and the best so far.
+
+1. **Is it long enough?** Yes. The map is the child's home between the levels, not a level of its own; it takes a few seconds each visit and leads into seven parts that together run from the opening race to the rule book (pictures 01 to 21).
+2. **Does it need more activities or scenes?** No. Every map visit has one clear thing to do, a yellow sign, and every return shows what the child changed arriving on the town (pictures 06, 09, 12, 15 and 18). More on the map would be a design decision and would slow the child down.
+3. **Am I proud of my work?** Not yet. I am proud of the day map: the warm town, the signs that cover nothing, the child's pads, red glass and first flight glowing on it (pictures 06 and 12). Two things stood in the way. When the pointer rested on the nurse, her speech sign lay under the words of the locked sign and was cut off (picture 27), and I could repair that. The night map is dark, the town and its marks sit in the top half with empty dark land below, and the Sky Tower's turning beam looks like a pale tube from this height (picture 18); these come from the brief's camera and night look and from the shared town, so they are not mine to change, and they are in `QUESTIONS.md` (questions 10 and 13).
+4. **Am I impressed by the experience a child will have?** Partly. The day map is beautiful and the arrivals make every return feel earned, but the last map of the game, at night, is the weakest picture of the map, and I could not check the sway, the arrival animation or the music in this container.
+
+**Repaired for round 2.** A person's speech sign now stands where it covers least of the signs, above the head, below the feet or to one side, with its tail always touching the person (`game.js`, `placeSpeech`). The play script now rests the pointer on the nurse in a fresh page, so the locked sign's words, which the script keeps for a minute only to photograph them, no longer lie over her speech. I checked the nurse, the teacher and the grandmother with test pictures before playing the whole game again.
+
+## The proud test, round 2
+
+I answered again from the contact sheet of the sixth full play-through (`pictures/play/sheet.jpg`), made after the repair above.
+
+1. **Is it long enough?** Yes, for the same reason as in round 1 (pictures 01 to 21).
+2. **Does it need more activities or scenes?** No. The map's one job is to send the child into the next part and to show what they changed, and it does both (pictures 06, 09, 12, 15 and 18).
+3. **Am I proud of my work?** Of the part that is mine, yes: the day map with the child's pads, glass and first flight glowing on it and no sign covering anything (pictures 06 and 12), the reopened Landing Pads moving the pad to site 7 on the map (picture 24), and now a speech sign that is whole and readable (picture 27). I am still not proud of the night map (picture 18), but what stands in its way is the brief's camera and night look and the shared town's beam, which I may not change; I have written them in `QUESTIONS.md` (questions 10 and 13) instead of making a design decision.
+4. **Am I impressed by the experience a child will have?** Not a plain yes. The journey from the morning town to the evening is a real reward, but the last map of the game is dark and half empty, and I could not watch the movement or hear the music here.
+
+I stopped after this round, because every remaining reason needed a decision from the director, not more building from me.
+
+## The director's rework (rounds 3 and 4)
+
+The director answered questions 10 to 14 and asked for the map to become as beautiful as the levels. I built the six answers as they were written. The camera is lower and closer (eye at 64 high and about 100 away), so the town fills the picture with a thin band of hills and sky at the top, and it drifts 4 degrees each way over 90 seconds. At dusk and at night the glass fades to its outline, the Sky Tower's beam is hidden on the map only, craft lights are a third of their size, and the child's pads, path and first flight glow brightest. The signs are plates of at least 64 pixels with their picture and name at 18 pixels, yellow, white with a tick, or grey with a lock, on thin posts over their places, nudged so that no two touch. The people were moved instead of the signs. The first flight is a thick glowing ribbon in the fleet's colour with its label where nothing covers it. The bar above a level holds only "Town map". The arrival of every mark now has a held half-way picture in the play script.
+
+**Round 3.** Run 7 showed two faults. The label of the first flight found no free place on the finished map, and the signs covered most of the ribbon. The arrivals of the pads and the fleet were also too faint to catch (picture 03 of that run). I repaired these for round 4. The label now searches the whole line at four heights and keeps a small gap from every sign. Each sign is nudged, at a small cost, away from covering the ribbon. A ring of light in the fleet's colour now spreads round each landing pad and from the Depot while a mark arrives, widest half-way. New craft arrive at twice their size and settle to it.
+
+## The proud test, round 4
+
+I answered from the contact sheet of run 8 (`pictures/play/sheet.jpg`), made after the repairs above.
+
+1. **Is it long enough?** Yes. The map is the home between seven parts that run from the opening race to the rule book, and every visit is short and leads on (pictures 03 to 33).
+2. **Does it need more activities or scenes?** No. Each visit has one clear thing to do, a yellow sign, and every return shows the child's change arriving: pads with their rings (picture 07), the ribbon drawing (picture 11), the glass rising (picture 15), the band unrolling (picture 19) and the fleet arriving large (pictures 03 and 23).
+3. **Am I proud of my work?** Yes. The town now fills the picture at every time of day, the signs are large, clear and spread out, and the night maps (pictures 20, 24 and 27) are clear, with the child's pads, path and first flight the brightest things in them and the label of the first flight in a free place (picture 30). What still falls short is listed under "What is still weak": the people standing a little near some signs, and the signs covering parts of the ribbon.
+4. **Am I impressed by the experience a child will have?** Yes, from what I can see in pictures. The journey from the bright morning town to the glowing night town with the child's own marks on it is a real reward. I could not watch the movement or hear the sound, so the owner should play it.
+
+I stopped after this round, because every answer is yes and the remaining weak points are small or need a decision from the director (question 15).
+
+## Repairs after the independent reviewer's play (faults 2, 17 and 18, and play 3)
+
+- **The map always shows the newest choice** (the director's answer to question 15). Each time a level ends, the game notes whether it changed the child's own pads, rules or path or Thirty in the Sky's copies of them (`skyroutes.newest.v1`), and the map reads whichever is newer. With no note, the copies are used where there are any, as before. A new game, `?map=N` and `?step=N` clear the note. Proof: in a `?map=5` game, Landing Pads, Sky Rules and Make Way! were each opened again from their signs, a different choice was written to the record from inside the level's frame as the level writes it, and the level's "next" was sent. The pads moved from 1, 3 and 6 to 2, 5 and 8; the glass over the lake and the airfield went, leaving only the school's; and the wide band became the dashed line alone (`pictures/repairs/01` to `06`, and `cmp-rules.jpg`, `cmp-way.jpg`). These were not real plays of the levels, because their builders are repairing them now. The full run will replay Landing Pads for real and print whether the map shows the newest pads.
+- **Florence's words before Thirty in the Sky** now say "Click the sign at the Sky Tower."
+- **A locked sign** now makes Florence say which job opens it, for example "First play Sky Rules." (`pictures/repairs/07-locked-sign-florence.jpg`). The small plate under the sign that said the same words was removed, because it covered the sign beside it and said the same thing twice.
+- **The label "Your first flight"** is always drawn in front of the signs, so it can never slide under one while the camera drifts. It still looks for a free place first (`pictures/repairs/08-first-flight-label-night.jpg`).
+- **The world map's two overlapping names** are not in this folder. The journey of the opening (`levels/0-opening/journey/streets-to-sky.js`) imports the world from `city-streets/journey/world.js`, where "Wildlife Detective" and "Operation Surprise" are placed.
+
+## The full rerun after every level's repairs (run 9, 6 December 2026)
+
+I played the whole joined game again at 1280x720 with `play.mjs`, after all seven level builders had finished their repairs. The play script needed no changes for the repaired levels. Across the whole game it counted 11 times the child moved on, 58 decisions, a longest wait of 10.5 seconds (in Thirty in the Sky, which now runs each part of the day for 10 seconds) and a first action after 1.9 seconds at most. There were no page errors, every word on the game's own page was whole and at least 14 px, and no sign covered anything. The whole run took 27 minutes on this machine, and the contact sheet is `pictures/play/sheet.jpg`.
+
+After Thirty in the Sky and the Rule Book, the script played three levels again for real, each with a different choice. It played Landing Pads with pads 1, 3 and 7 instead of 1, 6 and 3, Sky Rules with only one painted square and no lake or planes area instead of all three areas, and Make Way! keeping "no rule" instead of the wide path. After each, the map showed the new choice. The record and the newest-choice note agreed each time, and the pictures before and after each replay are in `pictures/repairs/run9-replay-pads.jpg`, `run9-replay-rules.jpg` and `run9-replay-way.jpg`. The moved pad and the missing lit path are easy to see; the smaller glass area after Sky Rules is real but hard to see at night.
+
+In the Rule Book, the first day and the last day differ as they should. The first day had 8 close calls, 3 late parcels and 3 noisy flights. The last day had none of each, and 30 parcels were finished on both days.
+
+## The full rerun after the second round of level repairs (run 10, 7 December 2026)
+
+Landing Pads now picks up a placed pad when it is clicked, so `play.mjs` sends the parcels with each pad's "Send parcels here" button (found with the level's `window.sky.sendPx`). Pilot Licence's buttons after a landing moved, but the script presses them by their words, so it needed no change. The whole game at 1280x720 counted 11 times moving on, 58 decisions, a longest wait of 11.1 seconds (Thirty in the Sky) and a latest first action of 3.8 seconds (the opening). There were no page errors, and every word was whole and at least 14 px. The three replays again put the newest choice on the map (pictures `pictures/repairs/run10-replay-pads.jpg`, `run10-replay-rules.jpg` and `run10-replay-way.jpg`). The Rule Book's first day had 8 close calls, 3 late parcels and 3 noisy flights, and its last day had none of each. The run took 35 minutes for the seven levels and about 6 more for the replays.
+
+## Repairs after the third played review (7 December 2026)
+
+These two repairs concern the town map, from `../REVIEW-played.md`, "Third play".
+
+**The label "Your first flight" never lies on a sign (new fault 1).** Until now the label's place was worked out once, at the camera's middle position, but the camera drifts, the signs nod and arrivals move things. Now every picture checks the label against the signs, the corner buttons and the pills at the top as they stand on the screen, with a margin of 8 pixels (`guardLabel()` in `game.js`). While it is clear, it stays. When it is not, it first slides along its own line, and then it may stand up to about 75 pixels beside the line, as near to it as it can. Only if no clear place exists at all is it hidden until one appears, so a sign always wins.
+
+I proved it with `proof4.mjs` (in my scratchpad), at 1280 by 720, 1024 by 768 and 1280 by 680. For each size it opened the map after levels 1 to 6 with a real flown path, and made three checks at each of four positions of the camera's drift. The drift was moved with a time offset on the animation clock. Of the 216 checks, the label was shown in all 216 and touched no sign or button in any of them, and there were no page errors. At 1024 by 768 the line runs almost entirely behind the signs, so the label stands just beside the start of the yellow line, under Make Way! (`pictures/repairs-3/1024x768-map3-flown-path.jpg`). With Thirty in the Sky as the open yellow sign, a real mouse moved to the middle of that sign at each size found the sign itself under the pointer, not the label (`pictures/repairs-3/<size>-map4-flown-path.jpg`).
+
+**A music button on the town map (the review's point 7, and the coordinator's repair 2).** The map's corner now has a third button, in the same white look as "Start a new game" and "AI Lab start page". It says "Music on" or "Music off", the same words as the bar above a level, and it changes the same setting. Real mouse clicks at its pixel position at all three sizes turned it from "Music on" to "Music off" and back, and the game's music setting changed with it. At 1280 by 720, music switched off on the map was still off in the bar inside Thirty in the Sky and on the map after "Town map" (`pictures/repairs-3/1280x720-map-after-level-music-off.jpg`).
+
+Not checked: a live arrival on the map while the label is moving, and the sound itself.
+
+## The Mission Debrief and Florence's three questions (7 December 2026)
+
+The closing level now ends with the Mission Debrief and Florence's three questions (`../levels/6-closing/NOTES.md` says how). `play.mjs` plays the new order, and `debrief-play.mjs` checks the debrief and the questions inside the game with real mouse clicks, with the sample, poor and empty records, a record with Make Way! skipped, a record with Make Way! played again, and at the four screen sizes. Its pictures and contact sheet are in `pictures/debrief/`.

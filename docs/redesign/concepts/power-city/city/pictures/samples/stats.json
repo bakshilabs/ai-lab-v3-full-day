@@ -1,0 +1,106 @@
+[
+ {
+  "name": "opening",
+  "calls": 2445,
+  "triangles": 202830,
+  "fps": 60,
+  "msMedian": 16.7,
+  "msWorst": 17.7
+ },
+ {
+  "name": "street",
+  "calls": 2009,
+  "triangles": 203714,
+  "fps": 60,
+  "msMedian": 16.7,
+  "msWorst": 17.7
+ },
+ {
+  "name": "street18",
+  "calls": 2010,
+  "triangles": 203406,
+  "fps": 60,
+  "msMedian": 16.7,
+  "msWorst": 17.7
+ },
+ {
+  "name": "ridge",
+  "calls": 2081,
+  "triangles": 226714,
+  "fps": 60,
+  "msMedian": 16.7,
+  "msWorst": 17.5
+ },
+ {
+  "name": "jarhall",
+  "calls": 3213,
+  "triangles": 262620,
+  "fps": 60,
+  "msMedian": 16.7,
+  "msWorst": 17.7
+ },
+ {
+  "name": "balcony",
+  "calls": 2282,
+  "triangles": 215050,
+  "fps": 60,
+  "msMedian": 16.7,
+  "msWorst": 17.7
+ },
+ {
+  "name": "balcony22",
+  "calls": 2282,
+  "triangles": 214570,
+  "fps": 60,
+  "msMedian": 16.7,
+  "msWorst": 17.7
+ },
+ {
+  "name": "west",
+  "calls": 2125,
+  "triangles": 205666,
+  "fps": 60,
+  "msMedian": 16.7,
+  "msWorst": 17.7
+ },
+ {
+  "name": "east",
+  "calls": 1673,
+  "triangles": 207696,
+  "fps": 47.7,
+  "msMedian": 16.7,
+  "msWorst": 706.5
+ },
+ {
+  "name": "roofwest",
+  "calls": 1962,
+  "triangles": 216758,
+  "fps": 60,
+  "msMedian": 16.7,
+  "msWorst": 17.6
+ },
+ {
+  "name": "roofeast",
+  "calls": 1705,
+  "triangles": 214928,
+  "fps": 60,
+  "msMedian": 16.7,
+  "msWorst": 17.7
+ },
+ {
+  "name": "map",
+  "calls": 4949,
+  "triangles": 274462,
+  "fps": 59.7,
+  "msMedian": 16.7,
+  "msWorst": 33.2
+ },
+ {
+  "name": "pale",
+  "calls": 2491,
+  "triangles": 219158,
+  "fps": 60,
+  "msMedian": 16.6,
+  "msWorst": 17.7
+ }
+]

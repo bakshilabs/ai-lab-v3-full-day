@@ -8,6 +8,7 @@ import { buildDistrict, districtLook } from '../district/district.js';
 import { inPlot, kindAt } from '../district/layout.js';
 import { B, blk, group, fig, PI, INK, tellParent, person, kid, walkers, car, bus as makeBus, family } from '../opening-and-recap/common.js';
 import { makeJourney } from './journey.js';
+import { tag } from '../alive/alive.js'; import { aliveDistrict, looseThing } from '../alive/district-things.js';   // everything a child sees responds (../ALIVE-PLAN.md)
 import { ecoHome, ecoTree, turbine } from './world.js';
 
 const W = {
@@ -46,17 +47,18 @@ const town = buildDistrict(g, { better: 0, hour: 8, minute: 0, stops: false });
 for (const m of town.group.children) { const big = m.isMesh && (m.scale.x >= 46 || m.scale.z >= 500 || (m.geometry.parameters && m.geometry.parameters.width >= 500)), glint = m.isMesh && m.scale.x === 3.2 && m.scale.z === 0.5 && (m.position.z < -36 || m.position.z > 170);
   if (big || glint || (m.position.x < -70.6 && m.position.y < 12)) m.visible = false; }
 for (const sg of town.signals) sg.set('red');
+aliveDistrict(town);
 // what the opening part adds to the street before its first picture, so that the last picture here is the same: the lamps and the noticeboard it leaves out,
 // its school bell tower, the built-out pavement, the post of the sign for people on foot, the queues at 8:00, the parked cars, the van at the shops and the people
 const hideAt = (x, z, r = 0.9) => town.group.children.forEach((m) => { if (m.isGroup && Math.hypot(m.position.x - x, m.position.z - z) < r && m.position.y < 0.4) m.visible = false; });
 for (const [x, z] of [[-18, 6.5], [-30, 6.5], [-6, 6.6], [12, -3.5], [24, -3.5], [30, 3.5]]) hideAt(x, z);
-{ const x = 9.2, z = -18.4; B(g, x, z, 2.4, 2.4, 0.2, 7.4, '#c9603f'); B(g, x, z, 2.9, 2.9, 7.6, 0.4, '#f3e3c6'); for (const a of [-1, 1]) for (const c of [-1, 1]) B(g, x + a, z + c, 0.4, 0.4, 8.0, 1.8, '#f3e3c6'); B(g, x, z, 1.0, 1.0, 8.4, 1.0, '#ffd257'); B(g, x, z, 3.1, 3.1, 9.8, 0.5, '#d26a45'); B(g, x, z, 2.1, 2.1, 10.3, 0.5, '#b9553a'); B(g, x, z, 1.0, 1.0, 10.8, 0.5, '#d26a45'); }
-B(g, -12.3, 4.5, 6.2, 3.0, 0.1, 0.17, '#d2ccbd'); B(g, -3.9, -4.6, 0.22, 0.22, 0.2, 3.0, INK); B(g, -3.9, -4.6, 0.3, 1.7, 3.0, 2.1, INK);
+{ const x = 9.2, z = -18.4; B(g, x, z, 2.4, 2.4, 0.2, 7.4, '#c9603f'); B(g, x, z, 2.9, 2.9, 7.6, 0.4, '#f3e3c6'); for (const a of [-1, 1]) for (const c of [-1, 1]) B(g, x + a, z + c, 0.4, 0.4, 8.0, 1.8, '#f3e3c6'); B(g, x, z, 1.0, 1.0, 8.4, 1.0, '#ffd257'); B(g, x, z, 3.1, 3.1, 9.8, 0.5, '#d26a45'); B(g, x, z, 2.1, 2.1, 10.3, 0.5, '#b9553a'); B(g, x, z, 1.0, 1.0, 10.8, 0.5, '#d26a45'); looseThing(g, { kind: 'bell', x, z, w: 3.3, d: 3.3, y0: 0.2, y1: 11.4 }); }
+B(g, -12.3, 4.5, 6.2, 3.0, 0.1, 0.17, '#d2ccbd'); B(g, -3.9, -4.6, 0.22, 0.22, 0.2, 3.0, INK); B(g, -3.9, -4.6, 0.3, 1.7, 3.0, 2.1, INK); looseThing(g, { kind: 'signal', x: -3.85, z: -4.6, w: 0.8, d: 1.9, y0: 0.2, y1: 5.2 });
 { let n = 0; const GAP = 0.75, q = (at, dir, stop, count) => { let front = stop; for (let i = 0; i < count; i++) { const [x, z] = at(front - 1.95); car(g, x, z, dir, n++); front -= 3.9 + GAP; } };
   q((p) => [-80 + p, -1.5], 0, 70.5, 5); q((p) => [70 - p, 1.5], PI, 64.8, 4); q((p) => [70 - p, 1.5], PI, 118, 4); q((p) => [-1.5, 62 - p], PI / 2, 56.8, 8); q((p) => [1.5, -62 + p], -PI / 2, 56.8, 8);
   let i = 0; for (let x = -49; x <= -14; x += 5.1, i++) { if (i !== 3 && i !== 4) car(g, x + (i % 3) * 0.2, -4.5, 0, i + 3, { puff: i % 2 === 0 }); if (i !== 6) car(g, x + 1.2, 4.5, PI, i + 6, { puff: i % 2 === 1 }); } }
 [[-47, -7.6, -36, -7.6, 0], [-20, -7.5, -34, -7.7, 1], [-48, 7.6, -37, 7.5, 2], [-40, 7.8, -52, 7.6, 3], [-53.5, -9.5, -45, -7.7, 4], [26, -5.6, 44, -5.6, 5], [34, 4.6, 14, 4.6, 6]].forEach(([x, z, x2, z2, i]) => walkers.add(person(g, x, z, 0, i + 2, { sad: true, bag: i % 2 ? '#7a5230' : undefined }), [[x, z], [x2, z2]], { loop: true, speed: 1.1 + (i % 3) * 0.25 }));
-{ const v = car(g, -29.8, -5.3, 0, 0, { van: '#e8e2d2', c: '#e8e2d2' }); B(v, -2.2, -0.75, 0.9, 0.08, 1.2, 1.2, '#cfc8b6'); B(v, -2.2, 0.75, 0.9, 0.08, 1.2, 1.2, '#cfc8b6'); for (const [a, b, y] of [[-32.6, -6.6, 0.25], [-32.6, -6.6, 0.85], [-33.4, -6.7, 0.25], [-32.9, -7.5, 0.25], [-33.0, -8.3, 0.25], [-32.9, -7.6, 0.85]]) B(g, a, b, 0.7, 0.7, y, 0.6, '#c98a5a');
+{ const v = car(g, -29.8, -5.3, 0, 0, { van: '#e8e2d2', c: '#e8e2d2' }); B(v, -2.2, -0.75, 0.9, 0.08, 1.2, 1.2, '#cfc8b6'); B(v, -2.2, 0.75, 0.9, 0.08, 1.2, 1.2, '#cfc8b6'); for (const [a, b, y] of [[-32.6, -6.6, 0.25], [-32.6, -6.6, 0.85], [-33.4, -6.7, 0.25], [-32.9, -7.5, 0.25], [-33.0, -8.3, 0.25], [-32.9, -7.6, 0.85]]) B(g, a, b, 0.7, 0.7, y, 0.6, '#c98a5a'); looseThing(g, { kind: 'furniture', x: -33, z: -7.45, w: 1.7, d: 2.4, y0: 0.2, y1: 1.5 });
   const keeper = person(g, -31.6, -6.4, PI, 3, { shirt: '#f4f1e6', arms: ['fwd', 'fwd'], k: 1.2 }); B(keeper, 0, 0.42, 0.5, 0.4, 0.86, 0.4, '#c98a5a'); walkers.add(keeper, [[-31.6, -6.3], [-31.6, -8.5]], { loop: true, speed: 1.2 });
   const w = person(g, -35.4, -7.4, PI / 2, 4, { sad: true, arms: ['fwd', 'fwd'] }); B(w, 0, 0.85, 0.6, 0.8, 0.25, 0.7, '#3f78b5'); B(w, 0, 0.85, 0.66, 0.5, 0.95, 0.35, '#2f66a8'); kid(g, -36.3, -8.0, PI / 2, 2, { sad: true }); }
 
@@ -71,35 +73,35 @@ paint(-78, 4.2, 5.6, 0.5); for (const z of [-0.2, 0.2]) paint(-72, z, 5, 0.14);
 // the pavement on the west side, and the walk beside the river on the east side with its rail, benches and flower boxes
 texBox(g, -82.5, 34, 3, 56, 0, 0.22, PAVE, 2.4, 2.4); texBox(g, -72, 33.5, 6, 59, 0, 0.2, PAVE2, 2.4, 2.4); texBox(g, -72, -8, 6, 8, 0, 0.2, PAVE2, 2.4, 2.4); texBox(g, -82.5, -6.5, 3, 5, 0, 0.22, PAVE, 2.4, 2.4);
 for (const [z1, z2] of [[4.4, 63], [-12, -4.4]]) { B(g, -69.25, (z1 + z2) / 2, 0.14, z2 - z1, 1.0, 0.12, '#f3e3c6'); B(g, -69.25, (z1 + z2) / 2, 0.1, z2 - z1, 0.55, 0.08, '#f3e3c6'); for (let z = z1; z <= z2 + 0.01; z += (z2 - z1) / Math.round((z2 - z1) / 3)) B(g, -69.25, z, 0.3, 0.3, 0.2, 1.0, '#d8cbb4'); }
-[10, 26, 50].forEach((z) => { B(g, -70.4, z, 0.8, 2.4, 0.2, 0.5, '#c79a5a'); B(g, -69.95, z, 0.14, 2.4, 0.7, 0.55, '#a9793f'); });
-[6.5, 18, 33, 40, 57].forEach((z, i) => { B(g, -74.2, z, 1.0, 2.8, 0.2, 0.55, '#e9dcc0'); flowers(-74.2, z, 0.8, 2.6, 0.75, i); });
-for (const z of [15, 21, 36, 46, 60]) { B(g, -70.2, z, 0.5, 0.5, 0.2, 0.9, '#6fbf4f', { tex: 'leaf' }); B(g, -70.5, z + 0.7, 0.4, 0.4, 0.2, 1.3, '#58b24a', { tex: 'leaf' }); }
+[10, 26, 50].forEach((z) => { B(g, -70.4, z, 0.8, 2.4, 0.2, 0.5, '#c79a5a'); B(g, -69.95, z, 0.14, 2.4, 0.7, 0.55, '#a9793f'); looseThing(g, { kind: 'furniture', x: -70.2, z, w: 1.1, d: 2.6, y0: 0.2, y1: 1.3 }); });
+[6.5, 18, 33, 40, 57].forEach((z, i) => { B(g, -74.2, z, 1.0, 2.8, 0.2, 0.55, '#e9dcc0'); flowers(-74.2, z, 0.8, 2.6, 0.75, i); looseThing(g, { kind: 'furniture', x: -74.2, z, w: 1.2, d: 3.0, y0: 0.2, y1: 1.2 }); });
+for (const z of [15, 21, 36, 46, 60]) { B(g, -70.2, z, 0.5, 0.5, 0.2, 0.9, '#6fbf4f', { tex: 'leaf' }); B(g, -70.5, z + 0.7, 0.4, 0.4, 0.2, 1.3, '#58b24a', { tex: 'leaf' }); looseThing(g, { kind: 'tree', x: -70.35, z: z + 0.35, w: 0.9, d: 1.4, y0: 0.2, y1: 1.5 }); }
 // street lamps of Eco Town: a small solar tile on top of each
-for (const z of [8, 25, 62]) { B(g, -81.3, z, 0.22, 0.22, 0.22, 4.4, '#2e7d6b'); B(g, -80.7, z, 1.4, 0.3, 4.5, 0.16, '#2e7d6b'); B(g, -80.3, z, 0.5, 0.4, 4.3, 0.2, '#fff4c8', { unlit: true }); B(g, -81.3, z, 0.9, 0.7, 4.7, 0.08, '#27407a'); }
+for (const z of [8, 25, 62]) { B(g, -81.3, z, 0.22, 0.22, 0.22, 4.4, '#2e7d6b'); B(g, -80.7, z, 1.4, 0.3, 4.5, 0.16, '#2e7d6b'); B(g, -80.3, z, 0.5, 0.4, 4.3, 0.2, '#fff4c8', { unlit: true }); B(g, -81.3, z, 0.9, 0.7, 4.7, 0.08, '#27407a'); looseThing(g, { kind: 'lamp', x: -80.9, z, w: 2.0, d: 1.0, y0: 0.2, y1: 4.85 }); }
 
 // the village green: a lawn with two paths, a bandstand, market stalls, flower beds and large trees
 texBox(g, -97.5, 48, 27, 30, 0, 0.13, LAWN, 5, 5); B(g, -97.5, 48, 27, 1.7, 0.13, 0.05, '#f6ead2'); B(g, -97.5, 48, 1.7, 30, 0.13, 0.05, '#f6ead2'); B(g, -97.5, 48, 5, 5, 0.13, 0.06, '#f6ead2');
-{ const p = group(g, -99.5, 0.18, 57); B(p, 0, 0, 7.4, 7.4, 0, 0.7, '#f3e3c6'); B(p, 0, 0, 6.4, 6.4, 0.7, 0.2, '#d9b684', { tex: 'board' }); for (const a of [-1, 1]) for (const c of [-1, 1]) B(p, a * 2.9, c * 2.9, 0.4, 0.4, 0.9, 3.4, '#fbfbf6');
+{ const p = tag(group(g, -99.5, 0.18, 57), 'structure'); B(p, 0, 0, 7.4, 7.4, 0, 0.7, '#f3e3c6'); B(p, 0, 0, 6.4, 6.4, 0.7, 0.2, '#d9b684', { tex: 'board' }); for (const a of [-1, 1]) for (const c of [-1, 1]) B(p, a * 2.9, c * 2.9, 0.4, 0.4, 0.9, 3.4, '#fbfbf6');
   for (const a of [-1, 1]) { B(p, a * 2.9, 0, 0.14, 5.4, 1.7, 0.14, '#fbfbf6'); B(p, 0, -2.9, 5.4, 0.14, 1.7, 0.14, '#fbfbf6'); }
   texBox(p, 0, 0, 8.2, 8.2, 4.3, 0.7, tileMat('tile', '#d26a45'), 1.6, 1.6); texBox(p, 0, 0, 5.8, 5.8, 5.0, 0.7, tileMat('tile', '#b9553a'), 1.6, 1.6); texBox(p, 0, 0, 3.2, 3.2, 5.7, 0.7, tileMat('tile', '#d26a45'), 1.6, 1.6); B(p, 0, 0, 0.22, 0.22, 6.4, 2.6, '#2b3a55'); B(p, 0.9, 0, 1.7, 0.1, 8.0, 1.0, '#ffd257');
   // a small band plays on it
-  fig(p, -1.2, 0.9, 0.6, { shirt: '#e0503a', skin: '#c98d5e', hair: '#1f2a44', turn: 0.9, arms: ['fwd', 'fwd'] }); fig(p, 1.1, 0.9, 0.9, { shirt: '#3f78b5', skin: '#f1c9a0', hair: '#7a4a22', turn: 0.4, arms: ['up', 'fwd'], long: true }); }
+  tag(fig(p, -1.2, 0.9, 0.6, { shirt: '#e0503a', skin: '#c98d5e', hair: '#1f2a44', turn: 0.9, arms: ['fwd', 'fwd'] }), 'person', { size: 'grown' }); tag(fig(p, 1.1, 0.9, 0.9, { shirt: '#3f78b5', skin: '#f1c9a0', hair: '#7a4a22', turn: 0.4, arms: ['up', 'fwd'], long: true }), 'person', { size: 'grown' }); }
 [[-106.5, 41, 1.9], [-108.5, 59.5, 2.2], [-90.5, 60.5, 1.6], [-104, 35.5, 1.5], [-109, 49, 1.4], [-94.5, 36, 1.3]].forEach(([x, z, k], i) => ecoTree(g, x, z, k, i));
 // two market stalls with striped roofs, and boxes of fruit and vegetables
-[[-91.5, 52.5, '#e0503a'], [-94.5, 43.5, '#3f78b5']].forEach(([x, z, hex], n) => { const p = group(g, x, 0.13, z); p.rotation.y = PI / 2; B(p, 0, 0, 3.6, 1.5, 0, 1.0, '#d9b684', { tex: 'board' }); for (const a of [-1.7, 1.7]) for (const c of [-0.8, 0.8]) B(p, a, c, 0.16, 0.16, 0, 2.7, '#fbfbf6');
+[[-91.5, 52.5, '#e0503a'], [-94.5, 43.5, '#3f78b5']].forEach(([x, z, hex], n) => { const p = tag(group(g, x, 0.13, z), 'furniture'); p.rotation.y = PI / 2; B(p, 0, 0, 3.6, 1.5, 0, 1.0, '#d9b684', { tex: 'board' }); for (const a of [-1.7, 1.7]) for (const c of [-0.8, 0.8]) B(p, a, c, 0.16, 0.16, 0, 2.7, '#fbfbf6');
   for (let i = 0; i < 6; i++) B(p, -1.65 + i * 0.66, 0, 0.66, 2.3, 2.7, 0.22, i % 2 ? '#fffdf4' : hex); for (let i = 0; i < 4; i++) B(p, -1.25 + i * 0.84, 0.25, 0.66, 0.6, 1.0, 0.3, ['#e23b2e', '#f0a020', '#62b653', '#ffd257'][(i + n) % 4], { tex: 'leaf' });
   person(p, 0, -1.1, 0, n + 4, { y: 0, arms: ['fwd', 'down'] }); person(p, -0.6, 1.9, PI, n + 1, { y: 0, bag: '#c98a5a' }); if (n) kid(p, 0.7, 1.8, PI, 3, { y: 0, arms: ['up', 'down'] }); });
-[[-88.5, 36.5, 5, 1.6], [-88.5, 58, 1.6, 6], [-103, 45, 4.4, 1.5], [-93, 46, 1.4, 3.4]].forEach(([x, z, w, d], i) => { B(g, x, z, w + 0.5, d + 0.5, 0.13, 0.3, '#c79a5a'); flowers(x, z, w, d, 0.43, i + 1); });
+[[-88.5, 36.5, 5, 1.6], [-88.5, 58, 1.6, 6], [-103, 45, 4.4, 1.5], [-93, 46, 1.4, 3.4]].forEach(([x, z, w, d], i) => { B(g, x, z, w + 0.5, d + 0.5, 0.13, 0.3, '#c79a5a'); flowers(x, z, w, d, 0.43, i + 1); looseThing(g, { kind: 'furniture', x, z, w: w + 0.6, d: d + 0.6, y0: 0.12, y1: 0.85 }); });
 // the bus stop: a shelter with a glass back, a seat, and a yellow sign on a post
-{ const p = group(g, -84.2, 0.22, 47.6); for (const z of [-2, 2]) B(p, -0.5, z, 0.16, 0.16, 0, 2.7, '#2e7d6b'); B(p, 0, 0, 1.9, 4.6, 2.7, 0.16, '#2e9b88'); B(p, -0.5, 0, 0.08, 4, 0.5, 2.0, '#bfe6ff', { op: 0.55 }); B(p, -0.1, 0, 0.6, 3.4, 0.5, 0.14, '#c79a5a'); B(p, 0, 0, 1.0, 0.8, 2.86, 0.08, '#27407a');
-  B(g, -81.5, 50.6, 0.18, 0.18, 0.22, 3.0, '#2b3a55'); blk(g, -81.5, 50.6, 0.14, 1.0, 2.5, 1.0, '#ffdf3d', { mat: M('#ffdf3d', { raw: true }) }); }
+{ const p = tag(group(g, -84.2, 0.22, 47.6), 'furniture'); for (const z of [-2, 2]) B(p, -0.5, z, 0.16, 0.16, 0, 2.7, '#2e7d6b'); B(p, 0, 0, 1.9, 4.6, 2.7, 0.16, '#2e9b88'); B(p, -0.5, 0, 0.08, 4, 0.5, 2.0, '#bfe6ff', { op: 0.55 }); B(p, -0.1, 0, 0.6, 3.4, 0.5, 0.14, '#c79a5a'); B(p, 0, 0, 1.0, 0.8, 2.86, 0.08, '#27407a');
+  B(g, -81.5, 50.6, 0.18, 0.18, 0.22, 3.0, '#2b3a55'); blk(g, -81.5, 50.6, 0.14, 1.0, 2.5, 1.0, '#ffdf3d', { mat: M('#ffdf3d', { raw: true }) }); looseThing(g, { kind: 'sign', x: -81.5, z: 50.6, w: 0.5, d: 1.2, y0: 0.2, y1: 3.6 }); }
 // neighbours who have come to wave the family off, and two children with a kite on the lawn
 const wavers = [[-85.6, 43.8, 2], [-86.4, 41.4, 5], [-85.3, 39.3, 3], [-86.6, 45.6, 0]].map(([x, z, i], n) => (n === 3 ? kid : person)(g, x, z, PI / 2 - 0.5 + n * 0.3, i, { y: 0.22, arms: n % 2 ? ['up', 'down'] : ['up', 'up'] }));
 kid(g, -100.5, 44.5, 1.2, 1, { y: 0.14, arms: ['up', 'up'] }); kid(g, -102, 46.2, 0.9, 2, { y: 0.14, arms: ['down', 'up'] });
-{ const k = group(g, -98.2, 6.2, 42.4); k.rotation.set(0.5, 0.6, 0.3); B(k, 0, 0, 1.5, 0.08, 0, 1.5, '#e0503a'); B(k, 0, 0, 0.75, 0.1, 0.375, 0.75, '#ffd257'); for (let i = 1; i < 5; i++) B(g, -98.2 - i * 0.5, 42.6 + i * 0.45, 0.25, 0.25, 6.0 - i * 0.75, 0.25, ['#3f78b5', '#ffd257', '#2e9b5a', '#e0503a'][i - 1]); }
+{ const k = tag(group(g, -98.2, 6.2, 42.4), 'sign'); k.rotation.set(0.5, 0.6, 0.3); B(k, 0, 0, 1.5, 0.08, 0, 1.5, '#e0503a'); B(k, 0, 0, 0.75, 0.1, 0.375, 0.75, '#ffd257'); for (let i = 1; i < 5; i++) B(g, -98.2 - i * 0.5, 42.6 + i * 0.45, 0.25, 0.25, 6.0 - i * 0.75, 0.25, ['#3f78b5', '#ffd257', '#2e9b5a', '#e0503a'][i - 1]); }
 walkers.add(kid(g, -90, 48, 0, 0, { y: 0.18, step: 0.14 }), [[-88, 48], [-108, 48]], { loop: true, speed: 2.6 });
 // someone on a bicycle on the path across the green
-{ const b = group(g, -97.5, 0.18, 40); for (const z of [-0.62, 0.62]) B(b, 0, z, 0.12, 0.74, 0, 0.74, '#2a2f3c'); B(b, 0, 0, 0.1, 1.3, 0.5, 0.12, '#16a3a3'); B(b, 0, 0.5, 0.5, 0.08, 0.95, 0.08, '#2a2f3c'); fig(b, 0, 0.35, -0.15, { shirt: '#e9ad1c', skin: '#8a5a3c', hair: '#3a2a1c', hat: '#3f78b5', sit: true, arms: ['fwd', 'fwd'] }); walkers.add(b, [[-97.5, 34.5], [-97.5, 61.5]], { loop: true, speed: 3.4 }); }
+{ const b = tag(group(g, -97.5, 0.18, 40), 'bicycle'); for (const z of [-0.62, 0.62]) B(b, 0, z, 0.12, 0.74, 0, 0.74, '#2a2f3c'); B(b, 0, 0, 0.1, 1.3, 0.5, 0.12, '#16a3a3'); B(b, 0, 0.5, 0.5, 0.08, 0.95, 0.08, '#2a2f3c'); fig(b, 0, 0.35, -0.15, { shirt: '#e9ad1c', skin: '#8a5a3c', hair: '#3a2a1c', hat: '#3f78b5', sit: true, arms: ['fwd', 'fwd'] }); walkers.add(b, [[-97.5, 34.5], [-97.5, 61.5]], { loop: true, speed: 3.4 }); }
 
 // the homes on the west side of the road: tall homes with tiled or green roofs and solar tiles, front gardens and trees
 const TALL = [[26.2, 8.8, '#f7d49a', '#d26a45'], [16.6, 6.0, '#cfe3c2', '#5aa85c'], [7.6, 8.8, '#f3c2b0', '#c9573d']];
@@ -112,8 +114,8 @@ TALL.forEach(([z, h, wall, roof], i) => { ecoHome(g, -89.2, z, i, { w: 7.4, d: 7
 [[-88, 75, 0], [-97, 76.5, 2], [-106, 75, 3]].forEach(([x, z, i]) => ecoHome(g, x, z, i, {})); [[-92.5, 73.5, 1.3], [-101.5, 74, 1.6], [-110.5, 72.5, 1.2], [-84, 73, 1.1]].forEach(([x, z, k], i) => ecoTree(g, x, z, k, i));
 // each tall home has a balcony with flowers on every upper floor, and the home at the corner is a café with a striped awning and tables outside
 TALL.forEach(([z, h], i) => { for (let f = 1; f * 2.8 + 2 <= h; f++) { const y = f * 2.8 + 0.5; B(g, -84.95, z - 0.9, 1.3, 3.2, y, 0.15, '#fbfbf6'); B(g, -84.35, z - 0.9, 0.1, 3.2, y + 0.15, 0.75, '#2e7d6b'); for (const a of [-1.55, 1.55]) B(g, -84.95, z - 0.9 + a, 1.3, 0.1, y + 0.15, 0.75, '#2e7d6b'); flowers(-84.5, z - 0.9, 0.35, 2.8, y + 0.15, i + f); } });
-{ const z = 7.6; for (let i = 0; i < 6; i++) B(g, -84.3, z - 2.75 + i * 1.1, 2.6, 1.1, 3.0, 0.2, i % 2 ? '#fffdf4' : '#e0503a'); for (const a of [-3.2, 3.2]) B(g, -83.1, z + a, 0.14, 0.14, 0.22, 2.8, '#fbfbf6');
-  [[-1.9, 1], [1.7, 4]].forEach(([a, i]) => { B(g, -83.9, z + a, 0.16, 0.16, 0.22, 0.75, '#2b3a55'); B(g, -83.9, z + a, 1.0, 1.0, 0.97, 0.1, '#fbfbf6'); B(g, -83.9, z + a, 0.3, 0.3, 1.07, 0.3, ['#e0503a', '#ffd257'][i % 2], { tex: 'leaf' });
+{ const z = 7.6; for (let i = 0; i < 6; i++) B(g, -84.3, z - 2.75 + i * 1.1, 2.6, 1.1, 3.0, 0.2, i % 2 ? '#fffdf4' : '#e0503a'); looseThing(g, { kind: 'shop', x: -84.3, z, w: 2.8, d: 7.0, y0: 2.9, y1: 3.3 }); for (const a of [-3.2, 3.2]) B(g, -83.1, z + a, 0.14, 0.14, 0.22, 2.8, '#fbfbf6');
+  [[-1.9, 1], [1.7, 4]].forEach(([a, i]) => { looseThing(g, { kind: 'furniture', x: -83.9, z: z + a, w: 1.1, d: 2.6, y0: 0.2, y1: 1.4 }); B(g, -83.9, z + a, 0.16, 0.16, 0.22, 0.75, '#2b3a55'); B(g, -83.9, z + a, 1.0, 1.0, 0.97, 0.1, '#fbfbf6'); B(g, -83.9, z + a, 0.3, 0.3, 1.07, 0.3, ['#e0503a', '#ffd257'][i % 2], { tex: 'leaf' });
     for (const sd of [-1, 1]) { B(g, -83.9, z + a + sd * 0.95, 0.6, 0.6, 0.22, 0.5, '#c79a5a'); fig(g, -83.9, 0.46, z + a + sd * 0.95, { shirt: ['#3f78b5', '#e9ad1c', '#8a5fc2', '#2e9b5a'][(i + (sd > 0 ? 1 : 0)) % 4], skin: ['#f1c9a0', '#8a5a3c', '#c98d5e'][(i + sd + 3) % 3], hair: ['#3a2a1c', '#e2b04a', '#1f2a44'][(i + sd + 2) % 3], sit: true, turn: PI / 2 + sd * 0.5, arms: ['up', 'down'] }); } }); }
 // tall trees along the northern edge of Eco Town and round the corner, on a lawn, so that the town has an edge and the corner looks finished
 texBox(g, -85.5, -19.5, 33, 8, 0, 0.12, LAWN, 5, 5); texBox(g, -72, -19.5, 6, 8, 0, 0.12, LAWN, 5, 5);

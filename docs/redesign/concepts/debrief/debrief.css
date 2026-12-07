@@ -1,0 +1,87 @@
+/* The Mission Debrief and Florence's three questions, shared by every game (docs/redesign/DEBRIEF-AND-QUIZ.md; 7 Dec 2026). Needs docs/redesign/ui/tokens.css first.
+   This sheet gives the parts their order, their sizes and the rules that are the same in every game: yellow only on what can be clicked (the evidence cards' edge
+   and tab, the answers, the buttons), plain ink words for the title, the headings, "but" and "Question 1 of 3", the states of an answer, and at least 14 pixels for
+   every word. It does not give the board its look or its place: the game draws its own frame and places .dq-board and .dq-q in its own style sheet.
+   The custom properties below are the few things a game may change without writing new rules. */
+:root { --dq-teal: #16a3a3; --dq-teal-soft: #c8f0ec; --dq-cream: #f6efdd; --dq-pic-h: 120px; --dq-gap: 12px; }
+
+/* ---- the board ------------------------------------------------------------------------------------------------------------------------------- */
+.dq-board { position: absolute; left: 24px; right: 24px; top: 24px; z-index: 4; display: flex; justify-content: center; pointer-events: none; }
+.dq-board > * { pointer-events: auto; }
+.dq-sheet { display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 12px 14px 14px; background: var(--ui-paper); color: var(--ui-ink); }
+/* the title and the headings are plain ink words on the paper: no fill, no edge, no shadow, so that they never look like buttons */
+.dq-title { margin: 0; font: 800 26px/1.1 var(--ui-display); background: none; border: 0; box-shadow: none; align-self: flex-start; }
+.dq-head { margin: 0 0 13px; font: 800 20px/1.15 var(--ui-display); background: none; border: 0; box-shadow: none; align-self: flex-start; }
+.dq-cols { display: grid; gap: var(--dq-gap); align-items: start; }
+.dq-cols.dq-n3 { grid-template-columns: minmax(0, 1fr) minmax(400px, 1.42fr) minmax(0, 1fr); }
+.dq-cols.dq-n2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.dq-col { display: flex; flex-direction: column; min-width: 0; }
+.dq-cards { display: flex; flex-direction: column; gap: 10px; }
+.dq-pair .dq-cards { flex-direction: row; align-items: stretch; gap: 6px; }
+.dq-pair .dq-card { flex: 1 1 0; min-width: 180px; }
+.dq-join { align-self: center; font: 800 20px/1 var(--ui-display); color: var(--ui-ink); padding: 0 2px; }
+.dq-note { margin: 12px 0 0; font: 700 16px/1.3 var(--ui-body); }
+
+/* an evidence card can be clicked: a white face, an edge of 3 pixels in yellow inside a thin ink line, and a small yellow tab with a magnifying glass at its top right corner.
+   Under the pointer it lifts 4 pixels */
+.dq-card { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 180px; padding: 14px 10px 9px; text-align: left; background: #fff; color: var(--ui-ink);
+  border: 3px solid var(--ui-sun); border-radius: 12px; box-shadow: 0 0 0 2px var(--ui-ink), 0 4px 0 2px var(--ui-ink); cursor: pointer; font: inherit; transition: transform 120ms var(--ui-ease-out), box-shadow 120ms; }
+.dq-card:hover { transform: translateY(-4px); box-shadow: 0 0 0 2px var(--ui-ink), 0 8px 0 2px var(--ui-ink); }
+.dq-card:active { transform: translateY(2px); box-shadow: 0 0 0 2px var(--ui-ink), 0 1px 0 2px var(--ui-ink); }
+.dq-card:focus-visible { outline: 4px solid #2a6fdb; outline-offset: 4px; }
+.dq-tab { position: absolute; top: -9px; right: 8px; display: grid; place-items: center; width: 30px; height: 26px; background: var(--ui-sun); color: var(--ui-ink); border: 2px solid var(--ui-ink); border-radius: 8px; }
+.dq-tab svg { width: 18px; height: 18px; }
+.dq-card .dq-pic { display: block; min-height: 40px; }
+.dq-text { display: block; font: 600 16px/1.28 var(--ui-body); }
+/* a level that was not played: a dashed ink edge, no yellow, and it cannot be clicked */
+.dq-card.is-empty { background: transparent; border: 3px dashed var(--ui-ink-soft); box-shadow: none; cursor: default; }
+.dq-card.is-empty:hover { transform: none; }
+.dq-card.is-empty .dq-pic { min-height: 24px; }
+/* the card shown large: 520 pixels wide with its sentence. A click anywhere closes it */
+.dq-big { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; cursor: pointer; }
+.dq-bigcard { margin: 0; width: 520px; max-width: calc(100% - 48px); max-height: calc(100% - 24px); overflow: hidden; display: flex; flex-direction: column; gap: 10px; padding: 16px 18px 18px; background: #fff;
+  border: 3px solid var(--ui-ink); border-radius: 16px; box-shadow: 0 10px 0 var(--ui-shade); animation: dq-pop 220ms var(--ui-ease-pop) both; }
+.dq-bigcard .dq-text { font-size: 19px; }
+
+/* ---- a question ------------------------------------------------------------------------------------------------------------------------------- */
+.dq-q { position: absolute; left: 24px; right: 24px; top: 24px; bottom: 24px; z-index: 4; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); gap: 20px; align-items: center; pointer-events: none; }
+.dq-q > * { pointer-events: auto; }
+.dq-ev { align-self: center; justify-self: stretch; padding: 14px 16px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 16px; box-shadow: var(--ui-shadow-rest); transition: box-shadow 200ms; }
+.dq-ev.is-glow { box-shadow: 0 0 0 6px var(--dq-teal), 0 0 26px 8px var(--dq-teal-soft); }
+.dq-side { display: flex; flex-direction: column; gap: 10px; align-self: center; }
+.dq-place { margin: 0; align-self: flex-start; font: 800 18px/1.1 var(--ui-display); color: var(--ui-ink); background: none; border: 0; }
+.dq-answers { display: flex; flex-direction: column; gap: 12px; }
+/* words: three yellow buttons, each one full sentence that wraps inside the button */
+.dq-ans { display: block; width: 100%; min-height: 64px; padding: 10px 16px; text-align: left; background: var(--ui-sun); color: var(--ui-ink); border: 3px solid var(--ui-ink); border-radius: 16px;
+  box-shadow: var(--ui-shadow-press); font: 700 18px/1.28 var(--ui-body); cursor: pointer; transition: transform 120ms var(--ui-ease-out), box-shadow 120ms, background 120ms; }
+.dq-ans:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 0 var(--ui-ink); background: #ffdc78; }
+.dq-ans:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 var(--ui-ink); }
+.dq-ans:focus-visible { outline: 4px solid #2a6fdb; outline-offset: 3px; }
+/* pictures: three picture cards, each at least 200 pixels wide, with a yellow frame 6 pixels wide and a yellow bar under the picture that holds its words */
+.dq-picans { display: flex; flex-direction: column; min-width: 200px; padding: 0; overflow: hidden; background: #fff; border: 6px solid var(--ui-sun); outline: 2px solid var(--ui-ink); outline-offset: 0; }
+.dq-picans .dq-pic { display: block; padding: 6px 8px; }
+.dq-picans .dq-bar { display: block; padding: 6px 10px 7px; background: var(--ui-sun); font: 700 17px/1.2 var(--ui-body); }
+/* after another answer: pale cream with a dashed ink edge, and it cannot be clicked again. There is no cross, no red and no buzz */
+.dq-ans.is-other { background: var(--dq-cream); border: 3px dashed var(--ui-ink); outline: 0; box-shadow: none; transform: translateY(4px); cursor: default; color: var(--ui-ink); }
+.dq-ans.is-other .dq-bar { background: var(--dq-cream); }
+/* the answer Florence was looking for: a teal edge, and it rises */
+.dq-ans.is-meant { border-color: var(--dq-teal); outline-color: var(--dq-teal); box-shadow: 0 0 0 3px var(--dq-teal), 0 10px 0 var(--ui-ink); transform: translateY(-8px); cursor: default; animation: dq-rise 420ms var(--ui-ease-pop) both; }
+/* once the question is answered the other answers rest: no yellow, because they can no longer be clicked */
+.dq-ans.is-off { background: var(--dq-cream); border-color: var(--ui-ink-soft); outline-color: var(--ui-ink-soft); box-shadow: none; color: var(--ui-ink-soft); cursor: default; }
+.dq-ans.is-off .dq-bar, .dq-ans.is-meant.dq-picans .dq-bar { background: var(--dq-cream); }
+.dq-ans.is-meant.dq-picans .dq-bar { background: var(--dq-teal-soft); }
+.dq-ans:disabled { cursor: default; }
+
+/* the buttons a game gets when it gives no button of its own; Eco Town uses the kit's buttons */
+.dq-btn { min-height: 56px; padding: 10px 22px; border: 3px solid var(--ui-ink); border-radius: 16px; box-shadow: var(--ui-shadow-press); font: var(--ui-t-button); color: var(--ui-ink); cursor: pointer; }
+.dq-btn.dq-sun { background: var(--ui-sun); } .dq-btn.dq-quiet { background: #fff; }
+.dq-skip { margin-right: auto; }
+
+/* things that are only alive: a small wobble under the pointer and a hop when clicked, like a toy */
+[data-toy] { cursor: default; }
+.dq-wobble { animation: dq-wobble 460ms ease-in-out; } .dq-hop { animation: dq-hop 420ms var(--ui-ease-pop); }
+@keyframes dq-wobble { 25% { transform: rotate(-1.6deg); } 60% { transform: rotate(1.2deg); } }
+@keyframes dq-hop { 40% { transform: translateY(-7px); } }
+@keyframes dq-rise { from { transform: translateY(0); } to { transform: translateY(-8px); } }
+@keyframes dq-pop { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .dq-wobble, .dq-hop, .dq-ans.is-meant, .dq-bigcard { animation: none; } }

@@ -36,7 +36,7 @@ if (what === 'start') {
   await shot('start-nothing-done', 4000);
   await remember([0, 1, 2]); await p.reload(); await p.waitForFunction(() => window.game); await shot('start-three-done', 4000);
   await remember([0, 1, 2, 3, 4, 5]); await p.reload(); await p.waitForFunction(() => window.game); await shot('start-all-done', 4000);
-  await press('See the finished town'); await shot('ending-town', 6000); await press('Next'); await shot('ending-jobs', 2500);
+  await press('See the finished town'); await shot('ending-town', 6000); await press('Next'); await shot('ending-debrief', 3000); await press("Florence's three questions"); await shot('ending-question-1', 2500); await press('Skip the questions'); await shot('ending-jobs', 2500);
   await remember([]);
 } else {
   if (+from > 1) { n = (+from - 1) * 4 + 1; await remember(Array.from({ length: +from - 1 }, (_, k) => k)); await p.reload(); await p.waitForFunction(() => window.game); await has('Carry on'); await press('Carry on'); } else { await shot('start', 4000); await press('Start'); }
@@ -52,7 +52,8 @@ if (what === 'start') {
     await shot(`level-${i + 1}-end`, 6000); { const soft = await f.evaluate(() => window.softFails); if (soft.length) console.log(`level ${i + 1}: its closing picture could not be drawn without the play break, so the picture of its end is not the real one (${soft[0]})`); } console.log('done after the end:', await p.evaluate(() => [...window.game.done]));
     await f.getByRole('button', { name: 'Go on', exact: true }).click(); await shot(`town-after-level-${i + 1}-building`, 1500);
     if (i < 5) { await has('Carry on'); await shot(`town-after-level-${i + 1}`, 1500); await press('Carry on'); } }
-  await has('Next'); await shot('ending-town', 6000); await press('Next'); await shot('ending-jobs', 2500); await press('Back to Eco Town'); await shot('town-all-done', 4000);
+  await has('Next'); await shot('ending-town', 6000); await press('Next'); await shot('ending-debrief', 3000); console.log('records kept:', await p.evaluate(() => window.game.records.map((r) => (r ? `${r.level}: ${r.pick === null ? 'no plan' : r.plans[r.pick].name}` : 'none')).join('; ')));
+  await press("Florence's three questions"); await shot('ending-question-1', 2500); await press('Skip the questions'); await shot('ending-jobs', 2500); await press('Back to Eco Town'); await shot('town-all-done', 4000);
   await ctx.close(); const c2 = await b.newContext({ viewport: { width: +width, height: +height } }), p2 = await c2.newPage(); await p2.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('no storage'); } }); });
   p2.on('pageerror', (e) => console.log('ERR without storage', e.message)); await p2.goto(url); await p2.waitForFunction(() => window.game); await p2.waitForTimeout(4000); await p2.screenshot({ path: `${out}/${String(++n).padStart(2, '0')}-start-without-storage.jpg`, type: 'jpeg', quality: 84 }); console.log('works without storage');
 }

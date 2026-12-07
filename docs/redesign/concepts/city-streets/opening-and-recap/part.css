@@ -9,7 +9,7 @@
 .places .pl { display: grid; justify-items: center; gap: 2px; width: 82px; padding: 5px 2px 4px; background: #fff; border: 3px dashed var(--ui-ink-soft); border-radius: 12px; font: 700 13px/1.1 var(--ui-body); color: var(--ui-ink-soft); }
 .places .pl b { font: 800 14px/1.1 var(--ui-display); color: var(--ui-ink); white-space: nowrap; }
 .places .pl i { font-style: normal; }
-.places .pl.seen { border-style: solid; border-color: var(--ui-ink); background: var(--ui-sun); color: var(--ui-ink); }
+.places .pl.seen { border-style: solid; border-color: var(--ui-ink); background: #e3eaf5; color: var(--ui-ink); } /* not clickable, so not yellow (7 Dec 2026) */
 .places .pl.now { outline: 4px solid var(--ui-ink); outline-offset: 1px; }
 .minipic { display: block; border-radius: 6px; background: #fffdf0; }
 /* the counts of each test: one row for each goal that has been tried */
@@ -46,7 +46,7 @@
 .live .dots i, .rc .dots i { width: 8px; height: 16px; border: 2px solid var(--ui-ink); border-radius: 4px 4px 1px 1px; box-sizing: border-box; display: inline-block; }
 .dots { display: inline-flex; gap: 2px; vertical-align: -2px; } .dots.did i { background: var(--ui-ink); } .dots.wait i { border-style: dotted; background: #fff; }
 /* the three results side by side, over the bottom of the picture: the goal on the left of each card and what happened on the right */
-.over .rc { pointer-events: auto; display: grid; grid-template-columns: 132px 1fr; gap: 4px 12px; align-items: center; padding: 8px 12px 9px; }
+.over .rc { pointer-events: auto; cursor: default; display: grid; grid-template-columns: 132px 1fr; gap: 4px 12px; align-items: center; padding: 8px 12px 9px; }
 .rc .rl { display: grid; gap: 6px; justify-items: start; }
 .rc .rh { display: grid; gap: 4px; font: 800 17px/1.1 var(--ui-display); }
 .rc .rh canvas { width: 64px; height: 32px; border: 2px solid var(--ui-ink); border-radius: 6px; background: #fffdf0; }

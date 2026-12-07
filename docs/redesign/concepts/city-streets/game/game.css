@@ -17,6 +17,7 @@ body.home .step small { display: block; margin-top: 5px; font: 700 17px/1 var(--
 .bar { flex: none; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; background: var(--ui-ink); color: #fff; font: 700 15px/1 var(--ui-body); white-space: nowrap; overflow: hidden; }
 .bar button { height: 30px; padding: 0 14px; background: var(--ui-paper); border: 0; border-radius: 999px; font: 800 15px/1 var(--ui-display); color: var(--ui-ink); cursor: pointer; }
 .bar button:hover, .bar button.sun { background: var(--ui-sun); } .bar button:focus-visible { outline: 3px solid var(--ui-sun); outline-offset: 2px; }
+.bar button { box-shadow: 0 3px 0 #0b1222; } .bar button:active { transform: translateY(2px); box-shadow: 0 1px 0 #0b1222; } /* a key on the bar, so it looks pressable (7 Dec 2026) */
 .bar .n { width: 28px; height: 28px; font-size: 16px; border-color: #fff; border-width: 2px; }
 .bar .game { font: 800 17px/1 var(--ui-display); }
 .bar .note { color: #c9d0e0; font-size: 13px; }

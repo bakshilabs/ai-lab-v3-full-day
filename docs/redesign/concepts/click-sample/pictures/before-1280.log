@@ -1,0 +1,36 @@
+job 2 pictures each second
+ask 2 pictures each second
+ask-word 2 pictures each second
+plans 2 pictures each second
+test-clouds 2 pictures each second
+test-rain 2 pictures each second
+test-meadow 2 pictures each second
+test-bank 2 pictures each second
+test-rain-stops 2 pictures each second
+look 2 pictures each second
+look-meadow 2 pictures each second
+look-bank 2 pictures each second
+look-hill 2 pictures each second
+results 2 pictures each second
+break-river-down 2 pictures each second
+break-start 2 pictures each second
+break-family 3 pictures each second
+break-home-2 2 pictures each second
+break-home-taken-back 2 pictures each second
+break-home-moved 2 pictures each second
+break-home-3 2 pictures each second
+break-home-6 2 pictures each second
+break-green 2 pictures each second
+break-done 2 pictures each second
+town-rain 2 pictures each second
+town-after-rain 2 pictures each second
+other-plans 2 pictures each second
+second-rain 2 pictures each second
+what-changed 2 pictures each second
+first-again 2 pictures each second
+first-kept 2 pictures each second
+recap 2 pictures each second
+recap-answer 2 pictures each second
+end 2 pictures each second
+TIME typical child (120 words a minute, tries another plan): animation 310 s, doing 74 s, reading 222 s (444 words), total 10.1 minutes
+TIME fast reader (200 words a minute, does not try another plan): animation 253 s, doing 66 s, reading 99 s, total 7.0 minutes

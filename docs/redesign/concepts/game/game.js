@@ -4,11 +4,14 @@
 // There is no score, no coins, no stars, no timer and no way to fail. A level that is done is shown as done, and any level may be played again.
 // Which levels are done is remembered on this device only. If the device will not remember, the game still works until the page is closed.
 // Nothing is sent anywhere, and no outside file is loaded. EVERY WORD BELOW IS A PLACEHOLDER.
-import { $, btn, ui, esc, setPlace } from '../level-kit/shell.js';
+import { $, btn, ui, esc, setPlace, says, setTray } from '../level-kit/shell.js';
 import { setScene, start, plate, wait, QS, project } from '../level-kit/stage.js';
 import { beep, chime, jingle } from '../level-kit/sound.js';
 import { playFor, stop as stopMusic, isOn as musicOn, setOn as setMusic } from './music.js';
 import { makeTown } from './town.js';
+import { use as useDebrief, board, question } from '../debrief/debrief.js';
+import { SAMPLE, POOR } from './records.js';
+import { columns, questions, noticeBoard } from './notice-board.js';
 
 // ---- the six levels, in the order of the game ------------------------------------------------------------------------------------------
 // page is the level's own page, which this game never changes. name is the short name on its sign in the town
@@ -39,6 +42,9 @@ const W = {
   jobsTitle: 'Real jobs that use these skills', jobsLine: 'People do this kind of work every day when they plan real towns.',
   jobs: [['A town planner', 'decides where homes, streets and parks should go.'], ['An architect', 'designs homes and schools.'], ['An engineer', 'designs roads, bridges and power lines.']],
   breakLine: 'It is time for a break. The next town opens next week.',
+  // the Mission Debrief and Florence's three questions: the plan's placeholders, word for word (docs/redesign/DEBRIEF-AND-QUIZ.md, 7 Dec 2026)
+  debriefSay: 'Here is your mission debrief. It shows what happened, and what you did.', threeQ: "Florence's three questions",
+  qLead: 'I have three questions about today. There is no score. If you are not sure, I will give you a hint.', thanks: 'Thank you. Those were my three questions.',
 };
 // a small picture for each job: a map with a pin, a drawing of a home, and a bridge
 const INK = 'fill="none" stroke="#1f2a44" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
@@ -53,6 +59,15 @@ const JOBPIC = [
 const KEY = 'eco-town-game-1';
 const done = new Set(); try { for (const i of JSON.parse(localStorage.getItem(KEY) || '[]')) if (Number.isInteger(i) && i >= 0 && i < LEVELS.length) done.add(i); } catch (e) { /* nothing is remembered, and the game starts from the beginning */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...done])); } catch (e) { /* the game goes on without it */ } };
+// The record of each level for the Mission Debrief: what the level sent with its end message (../level-kit/flow.js), the newest one for each level.
+// It is kept on this device only, replaced when a level is played again and emptied by "Start a new town". ?record=sample, poor or none uses a ready-made record instead
+// (records.js) and leaves the device's memory alone. The child's first answers to the three questions are kept on this device too (owner, 7 Dec 2026: no name is asked, so this is fine)
+const REC_KEY = 'eco-town-record-1', REC_Q = QS.get('record');
+let records = Array(6).fill(null); try { const r = JSON.parse(localStorage.getItem(REC_KEY) || 'null'); if (Array.isArray(r)) records = LEVELS.map((_, i) => (r[i] && typeof r[i] === 'object' ? r[i] : null)); } catch (e) { /* no record, and the debrief says so */ }
+if (REC_Q === 'sample') records = SAMPLE.map((r) => r); else if (REC_Q === 'poor') records = POOR.map((r) => r); else if (REC_Q === 'none') records = Array(6).fill(null);
+const saveRecords = () => { if (REC_Q) return; try { localStorage.setItem(REC_KEY, JSON.stringify(records)); } catch (e) { /* the debrief uses what is in memory */ } };
+const quiz = [];   // the answer clicked first for each question, or 'skipped'; kept on this device
+const QUIZ_KEY = 'eco-town-quiz-1', saveQuiz = () => { if (REC_Q) return; try { localStorage.setItem(QUIZ_KEY, JSON.stringify(quiz)); } catch (e) { /* the game goes on without it */ } };
 const shown = new Set(done);                                    // the places that the town already shows as built
 const nextOf = () => LEVELS.findIndex((_, i) => !done.has(i));   // the first level that is not done, or -1 when all six are done
 let town = null, playing = -1, frame = null;
@@ -79,7 +94,7 @@ function band(arrived = -1, busy = false) { const n = nextOf(), count = done.siz
   // on the AI Lab site (eco-town/concepts/game/ under the start page) one more button goes back to the start page (owner, 25 Nov 2026)
   const hub = ONSITE ? [btn(W.hub, 'small', () => { location.href = new URL('../../../', location.href).href; })] : [];
   document.body.classList.add('home'); ui({ stepHtml: titleHtml, say, tray: [prog, ...hub, ...(count ? [fresh] : []), go], over: '' }); }
-function askReset() { ui({ stepHtml: titleHtml, say: W.resetAsk, tray: [btn(W.resetNo, 'sun', () => band()), btn(W.resetYes, '', () => { done.clear(); shown.clear(); save(); home(); })], over: '' }); }
+function askReset() { ui({ stepHtml: titleHtml, say: W.resetAsk, tray: [btn(W.resetNo, 'sun', () => band()), btn(W.resetYes, '', () => { done.clear(); shown.clear(); save(); records = Array(6).fill(null); saveRecords(); quiz.length = 0; saveQuiz(); home(); })], over: '' }); }
 // the town by day, with the places that are done already built
 function home() { town = setScene(makeTown({ built: shown, next: nextOf(), onPick: (i) => open(i) })); signs(); band(); }
 
@@ -100,19 +115,36 @@ async function arrive(i) { const s = town, fresh = done.has(i) && !shown.has(i);
   if (fresh) { await wait(0.7); if (town !== s) return; if (!await s.build(i)) return; chime(); shown.add(i); signs(); if (nextOf() < 0) { await wait(1.4); if (town === s) ending(); return; } }
   if (!await s.walkTo(nextOf())) return; s.open = true; signs(); band(i); }
 addEventListener('message', (e) => { if (!frame || e.source !== frame.contentWindow || !e.data || typeof e.data !== 'object') return;
-  if (e.data.ecoTownLevel === 'end') ended(); else if (e.data.ecoTownLevel === 'next') { ended(); leave(); } });
+  if (e.data.ecoTownLevel === 'end') { if (playing >= 0 && e.data.record && typeof e.data.record === 'object') { records[playing] = e.data.record; saveRecords(); } ended(); } else if (e.data.ecoTownLevel === 'next') { ended(); leave(); } });
 
 // ---- the ending of the hour ------------------------------------------------------------------------------------------------------------------------
 // One closing picture: the finished town at dusk with every window lit, and the family in the middle of it. Then the real jobs that do this work
-function ending() { document.body.classList.remove('home'); town = setScene(makeTown({ built: new Set(LEVELS.keys()), next: -1, dusk: true })); town.open = false; chime(); town.closer();
-  ui({ step: W.endT, say: W.endSay, tray: [btn(W.next, 'sun', jobs)], over: '' }); }
-function jobs() { town.aboveCards(); ui({ step: W.jobsTitle, say: [W.jobsLine, W.breakLine], tray: [btn(W.back, '', home)],
+function dusk() { document.body.classList.remove('home'); town = setScene(makeTown({ built: new Set(LEVELS.keys()), next: -1, dusk: true })); town.open = false; town.toys = true; town.onPoke = () => beep(560, 0.09); return town; }
+function ending() { dusk(); chime(); town.closer();
+  ui({ step: W.endT, say: W.endSay, tray: [btn(W.next, 'sun', debrief)], over: '' }); }
+
+// ---- the Mission Debrief and Florence's three questions (docs/redesign/DEBRIEF-AND-QUIZ.md, game 1) ----------------------------------------------------------
+// The board is the town notice board over the finished town at dusk; then three questions, one at a time; then the farewell with the jobs, which is the same for every child.
+// "Skip the questions" and "Go on" always lead on at once. Nothing is counted
+useDebrief({ into: $('view'), say: says, tray: (els) => setTray(els), button: (label, kind, fn) => btn(label, kind === 'sun' ? 'sun' : '', fn), note: () => beep(560, 0.09), ding: chime });
+let shownBoard = null;
+const names = LEVELS.map((l) => l.name), closeBoard = () => { if (shownBoard) shownBoard.close(); shownBoard = null; document.body.classList.remove('debrief', 'quiz'); };
+function debrief() { closeBoard(); document.body.classList.add('debrief'); shownBoard = board({ title: 'Mission Debrief', frame: noticeBoard, columns: columns(records, names), cls: 'et-board' });
+  ui({ stepHtml: '', say: [W.debriefSay], tray: [btn(W.threeQ, 'sun', () => ask(0))], over: '' }); }
+async function ask(n) { closeBoard(); document.body.classList.add('quiz'); const qs = questions(records, names); quiz.length = Math.min(quiz.length, n);
+  for (let k = n; k < 3; k++) { const q = qs[k]; ui({ stepHtml: '', say: [], tray: [], over: '' });
+    const a = await question({ number: k + 1, of: 3, ...q, lead: k === 0 ? W.qLead : undefined, cls: 'et-q', reward: (i, el) => { if (town && town.flash) town.flash(q.place); if (q.pulse) q.pulse(el, i); } });
+    quiz[k] = a; if (a === 'skipped') { for (let j = k + 1; j < 3; j++) quiz[j] = 'skipped'; saveQuiz(); return jobs(false); } saveQuiz(); }
+  jobs(true); }
+function jobs(thanked = false) { closeBoard(); town.aboveCards(); ui({ step: W.jobsTitle, say: [...(thanked ? [W.thanks] : []), W.jobsLine, W.breakLine], tray: [btn(W.back, '', home)],
   over: W.jobs.map(([who, what], k) => `<div class="card job">${JOBPIC[k]}<p><b>${esc(who.replace(/^An? /, '').replace(/^./, (c) => c.toUpperCase()))}</b>${esc(who)} ${esc(what)}</p></div>`).join('') }); }
 
-home(); start();
+// ?at=debrief, q1, q2 or q3 opens those screens straight away, for checking (the plan's section 3)
+{ const at = QS.get('at'), q = { q1: 0, q2: 1, q3: 2 }[at]; if (at === 'debrief' || q !== undefined) { dusk(); town.closer(); if (q === undefined) debrief(); else ask(q); } else home(); }
+start();
 // On the live site, the game tells the server once a minute that this child is still playing, so their place on a code with a limit
 // "at the same time" stays theirs (games/ecotown/worker/codes.js); a few minutes after the page closes, the place is free for someone else.
 // only where there is a server to hear it: the public test copy on GitHub Pages has none
 if (ONSITE && !/\.github\.io$/.test(location.hostname)) { const beat = () => fetch('/api/heartbeat', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {}); beat(); setInterval(beat, 60e3); }
 // for the script that checks the game and takes its pictures
-window.game = { LEVELS, W, done, open, leave, ending, get town() { return town; }, get playing() { return playing; }, get frame() { return frame; }, project };
+window.game = { LEVELS, W, done, open, leave, ending, debrief, ask, quiz, get records() { return records; }, get town() { return town; }, get playing() { return playing; }, get frame() { return frame; }, project };

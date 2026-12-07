@@ -12,12 +12,31 @@ After the sixth level the town is shown at dusk with every window lit, and the c
 
 There is no score, no coins, no stars, no timer and no way to fail. Any level may be played again by clicking its sign, whether it is done or not. "Start a new town" empties the town again, after Florence has asked whether the child is sure.
 
+## The Mission Debrief and Florence's three questions (7 December 2026)
+
+After the finished town at dusk, "Next" now opens the Mission Debrief, then Florence's three questions, then the jobs, as `docs/redesign/DEBRIEF-AND-QUIZ.md` says for Eco Town. The debrief is the town notice board, a paper sheet on two wooden posts under a small roof, laid over the town at dusk. Its three headings are "What happened", "The important trade-off" and "What you did", and its evidence cards are made from what each level sent with its end message. The three questions come one at a time; "Skip the questions" and "Go on" always lead on at once, and the jobs are the same for every child. Nothing is counted.
+
+The shared code is in `../debrief/`. What Eco Town says and shows is in `notice-board.js`, and its look in `notice-board.css`. The town (`town.js`) has two small additions: the windows of a place flash once after the answer Florence was looking for, and a click on a place at dusk makes its people hop.
+
+The record of each level is kept on the device under `eco-town-record-1`, replaced when the level is played again and emptied by "Start a new town". The child's answers to the questions are kept in memory only, and nowhere else. For checking, `?record=sample`, `?record=poor` and `?record=none` use a ready-made record instead (from `records.js`, which `make-records.mjs` makes from the levels themselves), and `?at=debrief`, `?at=q1`, `?at=q2` and `?at=q3` open those screens. `debrief-check.mjs` takes the pictures in `pictures/debrief/`.
+
+### Where the debrief could not be built exactly as the plan says (7 December 2026)
+
+- The plan says the game keeps the answers to the questions in `quiz` on the device. The builder was told not to store answers for a leader's page, so the answers are kept in memory only (`window.game.quiz`) and are lost when the page closes.
+- An evidence card's edge is yellow, 3 pixels wide, with a thin ink line round it, because a yellow edge alone hardly shows on the cream paper.
+- After another answer, the other answers stay clickable, so clicking one is the same as pressing "Try again". Otherwise they would be yellow and not clickable, which the owner's rule forbids.
+- After the third question, "Thank you. Those were my three questions." is the first sentence on the farewell screen with the jobs, and is left out when the child skipped the questions. The rest of the farewell is the same for every child.
+- "You tried {first plan} and then kept {plan kept}" uses, as the first plan, the plan tried that is not the one kept, so that a child who went back to the first plan reads "you tried B and then kept A".
+- When a level was not played: the first card says which places were not played instead of "You planned six places"; the trade-off column shows one dashed card for Food instead of two; question 1 and question 2 still show Florence's three plans for the land and the three Food cards, taken from the levels themselves (`records.js`), but Florence's sentence leaves out the child's own part; with no record at all, question 3 says only "Yes. Next time, press 'Try another plan' to compare two plans in the town."
+- The plan's "In every place, your plan did well on every check" means every place that was played.
+
 ## The files
 
 - `index.html` is the page. It loads `../../ui/tokens.css`, `../level-kit/kit.css`, `game.css` and `game.js`.
 - `game.js` holds the placeholder words, what is remembered, the band, the frame that holds a level, and the ending.
 - `town.js` builds the picture of the town from blocks.
 - `game.css` is the look of the title, the signs, the bar and the cards of the jobs.
+- `notice-board.js`, `notice-board.css`, `records.js`, `make-records.mjs` and `debrief-check.mjs` are the Mission Debrief and its checks (see above).
 - `check.mjs` checks the game in the pre-installed Chromium and saves the pictures in `pictures/`.
 
 The page also loads these files of the kit and of the redesign, all by relative addresses: `../level-kit/shell.js`, `stage.js`, `blocks.js`, `fx.js` and `sound.js`, `../kit-v2.js`, `../../animation/vox.js`, `../../animation/three.module.min.js`, the two fonts `../../animation/inter.woff2` and `bricolage.woff2`, and Florence's picture `../../animation/florence-sprite.webp`. It loads nothing from outside this folder tree and sends nothing anywhere.

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pressable effects demo</title>
+<!-- A tiny demo of pressable.css and pressable.js. Every word on it is a placeholder for the demo only. It loads three.js from the repository's own copy. -->
+<link rel="stylesheet" href="pressable.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #fffaf0; font-family: system-ui, sans-serif; color: #1f2a44; overflow: hidden; }
+  .stage { position: relative; height: 62vh; background: #cfe6f2; }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .band { display: flex; align-items: center; gap: 22px; padding: 22px 28px; border-top: 6px solid #1f2a44; }
+  /* the game's own button look: yellow, dark edge, hard shadow. pressable.css adds only the effects */
+  .gbtn { min-height: 56px; padding: 10px 22px; background: #ffd257; border: 3px solid #1f2a44; border-radius: 16px; box-shadow: 0 5px 0 #1f2a44; font: 800 21px/1.1 system-ui, sans-serif; color: #1f2a44; }
+  .gbtn:disabled { visibility: hidden; }
+  .card { padding: 10px 14px; background: #fffaf0; border: 2px solid #e6dcc6; border-radius: 14px; font-size: 17px; }
+  .say { flex: 1; font-size: 21px; }
+  .sign { position: absolute; left: 50%; top: 48%; translate: -50% 0; font: 800 20px/1 system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage"><canvas id="c"></canvas><div class="sign" data-told="picture">A label that only tells</div></div>
+<div class="band">
+  <p class="say" data-told>Florence's words sit on the band with no box. (Placeholder words.)</p>
+  <div class="card">A card to read: paper, no yellow</div>
+  <button class="gbtn">Another choice</button>
+  <button class="gbtn">One more</button>
+  <button class="gbtn" disabled>Not yet</button>
+  <button class="gbtn next">Next</button>
+</div>
+<script type="module">
+import * as THREE from '../../animation/three.module.min.js';
+import { watchPressable, showTitle, cornerButton, makeLures } from './pressable.js';
+watchPressable({ press: '.gbtn', next: '.gbtn.next' });
+showTitle(document.getElementById('stage'), 'A town', 'A level', 3000);
+let music = true; cornerButton({ into: document.getElementById('stage'), where: ['A level', 'A town'], buttonClass: 'gbtn', items: [{ text: () => (music ? 'Music on' : 'Music off'), press: () => { music = !music; } }] });
+const canvas = document.getElementById('c'), r = new THREE.WebGLRenderer({ canvas, antialias: true }), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 2, 0.1, 200);
+scene.background = new THREE.Color('#cfe6f2'); scene.add(new THREE.HemisphereLight('#ffffff', '#c9b48a', 2.2));
+const ground = new THREE.Mesh(new THREE.BoxGeometry(40, 1, 20), new THREE.MeshLambertMaterial({ color: '#8ed466' })); ground.position.y = -0.5; scene.add(ground);
+for (const [x, z, h, c] of [[-6, -2, 3, '#e9c98f'], [5, -3, 4, '#d2553a'], [9, 1, 2, '#3f78b5']]) { const b = new THREE.Mesh(new THREE.BoxGeometry(2.4, h, 2.4), new THREE.MeshLambertMaterial({ color: c })); b.position.set(x, h / 2, z); scene.add(b); }
+cam.position.set(0, 7, 16); cam.lookAt(0, 0.5, 0);
+const lures = makeLures(THREE, cam, canvas); lures.add(scene, { x: -1.5, z: 1, r: 1.4, beam: 2.6 }); lures.add(scene, { x: 2.5, z: 2, r: 1.4, beam: 2.6 });
+function size() { const w = canvas.clientWidth, h = canvas.clientHeight; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); } addEventListener('resize', size); size();
+r.setAnimationLoop((ms) => { lures.tick(ms / 1000); r.render(scene, cam); });
+window.ready = true;
+</script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky Routes: Pilot Licence</title>
+<!-- Step 1 of Sky Routes, built from levels/1-pilot-licence/BRIEF.md on the shared town and the level kit. Every word on the page is a placeholder.
+     index.html?speed=4 plays everything faster, and ?at=fly1, report1, fly2, thirty or end opens a later step with a ready-made flight, for checking only. -->
+<link rel="stylesheet" href="../../../../ui/tokens.css">
+<link rel="stylesheet" href="../../../level-kit/kit.css">
+<style>
+  /* everything that lies over the picture during a flight; nothing here can be clicked except the thirty drones' signs */
+  #hud { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+  #hud > * { position: absolute; }
+  /* the four pale arrows of the first six seconds */
+  .help { display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: rgba(255, 255, 255, .62); border: 2px solid rgba(31, 42, 68, .35); border-radius: 14px; font: 800 20px/1.1 var(--ui-display); color: var(--ui-ink); transition: opacity .6s; }
+  .help svg { width: 30px; height: 30px; flex: none; }
+  .help.l { left: 16px; top: 66%; transform: translateY(-50%); } .help.r { right: 16px; top: 66%; transform: translateY(-50%); }
+  .help.u { left: 50%; top: 78px; transform: translateX(-50%); } .help.d { left: 50%; bottom: 14px; transform: translateX(-50%); }
+  .help.off { opacity: 0; }
+  /* the yellow arrow at the edge that points to the beam when the beam is out of the picture */
+  .toBeam { width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: #fff; border: 3px solid var(--ui-ink); box-shadow: 0 3px 10px rgba(31, 42, 68, .35); display: grid; place-items: center; } /* a pointer, not a button: white, no hard shadow (7 Dec 2026) */
+  .toBeam svg { width: 40px; height: 40px; }
+  /* Florence's warning: a sign with an arrow at the edge on the side the other drone comes from */
+  .warn { display: flex; align-items: center; gap: 6px; padding: 8px 12px; background: #ff8a2a; border: 3px solid var(--ui-ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ui-shade); animation: pulse .5s ease-in-out infinite alternate; }
+  .warn svg { width: 46px; height: 46px; } @keyframes pulse { to { filter: brightness(1.12); } }
+  .warn.left { left: 16px; top: 50%; margin-top: 40px; } .warn.right { right: 16px; top: 50%; margin-top: 40px; } .warn.ahead { left: 50%; top: 132px; transform: translateX(-50%); } .warn.behind { left: 50%; bottom: 70px; transform: translateX(-50%); }
+  /* the height sign at the top right: a little drone beside a bar with a tree, a house and the tower on it */
+  .alt { right: 16px; top: 112px; padding: 6px 8px 4px; background: var(--ui-paper); border: 3px solid var(--ui-ink); border-radius: 14px; box-shadow: var(--ui-shadow-rest); }
+  .alt svg { display: block; width: 96px; height: 196px; }
+  /* the speed sign beside the drone while it comes down */
+  .speed { display: flex; align-items: center; gap: 6px; padding: 7px 10px; margin-top: -24px; background: var(--ui-paper); border: 3px solid var(--ui-ink); border-radius: 12px; box-shadow: 0 4px 0 var(--ui-shade); }
+  .speed .bar { height: 22px; border: 2px solid var(--ui-ink); border-radius: 6px; transition: width .1s; }
+  .speed .bar.ok { background: #1c9a55; } .speed .bar.fast { background: #ff8a2a; }
+  .speed svg { width: 26px; height: 26px; }
+  /* the count of the thirty drones' close calls */
+  .count { left: 50%; top: 76px; transform: translateX(-50%); padding: 8px 18px; background: var(--ui-paper); border: 3px solid var(--ui-ink); border-radius: 14px; box-shadow: var(--ui-shadow-rest); font: 800 24px/1.1 var(--ui-display); white-space: nowrap; }
+  /* pale streaks of wind */
+  .streaks { inset: 0; } .streaks i { position: absolute; height: 3px; width: 140px; border-radius: 3px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.75), rgba(255,255,255,0)); animation: blow 1.6s linear infinite; }
+  .streaks.rtl i { animation-name: blowBack; }
+  @keyframes blow { from { transform: translateX(-200px); } to { transform: translateX(1500px); } } @keyframes blowBack { from { transform: translateX(1500px); } to { transform: translateX(-200px); } }
+  /* the paper cards in the band: the flight report and the licence */
+  .paper { display: flex; flex-direction: column; gap: 6px; padding: 10px 14px 12px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 16px; box-shadow: var(--ui-shadow-rest); }
+  .paper h3 { margin: 0; font: 800 21px/1.15 var(--ui-display); }
+  .paper .row { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px; align-items: center; font: 600 17px/1.28 var(--ui-body); }
+  .paper .row + .row { border-top: 2px solid var(--ui-paper-dim); padding-top: 6px; }
+  .paper .pic { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; min-height: 30px; }
+  .paper .pic svg { width: 26px; height: 26px; } .paper .pic svg.wide { width: 64px; height: 34px; }
+  .paper .none { font: 700 15px/1 var(--ui-body); color: var(--ui-ink-soft); }
+  .tray .paper { flex: 1 1 440px; max-width: 640px; }
+  /* after a landing: the buttons stand one above the other, left of an empty space where "Come down" stood */
+  .tray:has(.cdGap) { display: grid; grid-template-columns: max-content max-content; justify-content: end; align-content: center; gap: 8px 0; }
+  .tray:has(.cdGap) > .btn { grid-column: 1; white-space: nowrap; }
+  .tray .cdGap { grid-column: 2; grid-row: 1; }
+  .licence { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 14px; }
+  .licence .badge { width: 74px; height: 60px; flex: none; }
+  .licence .lines { flex: 1 1 260px; display: flex; flex-direction: column; gap: 4px; } .licence p { margin: 0; font: 600 18px/1.3 var(--ui-body); }
+  .licence .flights { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px; }
+  .licence .flights .btn { min-height: 56px; padding: 6px 16px; }
+  .btn.on { outline: 4px solid var(--ui-ink); outline-offset: 2px; }
+  .hold { touch-action: none; user-select: none; }
+  /* ---- the feel (LOOK-AND-FEEL-UPGRADE.md, part B) ---- */
+  /* the page behind everything is sky blue, and the level fades in from it once its first picture is drawn */
+  html, body { background: #8fc8f0; }
+  #skyfade { position: fixed; inset: 0; z-index: 50; background: #8fc8f0; pointer-events: none; transition: opacity .4s ease; }
+  #skyfade.gone { opacity: 0; }
+  /* the band's words fade in, never flick */
+  .say p { animation: fadeUp .4s ease both; } #step.fadeIn { animation: fadeUp .4s ease both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  /* buttons sink 2 pixels when pressed; a button that has just appeared pulses twice and is then quiet */
+  .btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 var(--ui-ink); }
+  .tray > .btn, .licence .flights .btn { animation: twice .45s ease-in-out .15s 2; }
+  @keyframes twice { 50% { transform: scale(1.06); } }
+  /* the report's rows arrive one at a time: the picture, then the sentence */
+  .paper .row > .pic { animation: rowIn .3s ease both; animation-delay: calc(var(--i, 0) * .35s); }
+  .paper .row > span:last-child { animation: rowIn .3s ease both; animation-delay: calc(var(--i, 0) * .35s + .15s); }
+  @keyframes rowIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+  /* the count of close calls swells once when its number changes */
+  .count.bump { animation: bump .3s ease; } @keyframes bump { 50% { transform: translateX(-50%) scale(1.15); } }
+  /* pale speed lines that streak outwards at full speed, kept away from the middle where the drone is */
+  .speedlines { inset: 0; transition: opacity .3s; }
+  .speedlines i { position: absolute; left: 50%; top: 46%; width: 150px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.8)); transform-origin: 0 50%; animation: zoom .7s linear infinite; }
+  @keyframes zoom { from { transform: rotate(var(--a)) translateX(260px); opacity: 0; } 35% { opacity: .75; } to { transform: rotate(var(--a)) translateX(760px); opacity: 0; } }
+  /* the cloud wisp above height 28: a soft white moment, lighter in the middle so the drone stays in sight */
+  .wisp { inset: 0; opacity: 0; background: radial-gradient(ellipse at 50% 50%, rgba(255,255,255,.4) 0%, rgba(255,255,255,.75) 45%, rgba(255,255,255,.95) 100%); }
+  .wisp.on { animation: wisp 1.5s ease-in-out both; } @keyframes wisp { 0% { opacity: 0; } 40% { opacity: 1; } 100% { opacity: 0; } }
+  /* the soft red edge that pulses once when a place below is disturbed */
+  .tint { inset: 0; opacity: 0; box-shadow: inset 0 0 90px 30px rgba(229, 72, 77, .55); }
+  .tint.on { animation: tint 1s ease both; } @keyframes tint { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+  /* while the play script holds the clock for a picture, the page's own animations hold too */
+  body.held .wisp, body.held .tint, body.held .paper .row > *, body.held .count, body.held .speedlines i, body.held .streaks i, body.held .warn { animation-play-state: paused !important; }
+  /* the flight report lies as a compact card over the picture's lower right corner, so the town keeps the whole picture */
+  .repCard { right: 16px; bottom: 14px; width: min(520px, calc(100% - 32px)); }
+  .repCard .paper { box-shadow: 0 6px 0 var(--ui-shade); } /* signs that cannot be clicked keep a soft shadow, not a button's hard one (7 Dec 2026) */
+  /* the small round mark above people the drone passes: a waving hand, or sound lines when it is low */
+  .marks { inset: 0; } .mark { position: absolute; width: 50px; height: 50px; margin: -62px 0 0 -25px; border-radius: 50%; background: #fff; border: 3px solid var(--ui-ink); box-shadow: 0 4px 0 var(--ui-shade); display: grid; place-items: center; animation: markIn .3s ease both; }
+  .mark svg { width: 36px; height: 36px; } .mark.ears { border-color: #e5484d; }
+  @keyframes markIn { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+  /* Florence's bubble is not shown while she has nothing to say */
+  .say:empty { visibility: hidden; }
+  @media (max-width: 900px), (max-height: 700px) { .paper .row { font-size: 15px; grid-template-columns: 96px minmax(0, 1fr); gap: 6px; } .paper h3 { font-size: 18px; } .paper { padding: 7px 10px 8px; gap: 3px; } .paper .pic svg { width: 22px; height: 22px; } .paper .pic svg.wide { width: 54px; height: 30px; } .help { font-size: 17px; } .alt svg { width: 78px; height: 160px; } .alt { top: 96px; } .licence p { font-size: 16px; } }
+</style>
+</head>
+<body>
+<script type="module" src="level.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power City: the shared city</title>
+<!-- The demonstration page of the shared city: the city by itself from one level's camera at that level's light, with the people the brief
+     puts in the front of the picture and no words. demo.html?shot=opening chooses the picture; the names are listed in demo.js.
+     The kit's paper band is kept, empty, so that the picture has the same shape as it will have in a level; ?band=0 leaves it out. -->
+<link rel="stylesheet" href="../../../ui/tokens.css">
+<link rel="stylesheet" href="../../level-kit/kit.css">
+<style>
+  .top, .first, .over, .fps { display: none !important; }
+  .band > * { visibility: hidden; }
+  .band::after { content: 'The paper band of the level goes here (placeholder).'; position: absolute; left: 24px; top: 20px; font: 600 16px system-ui, sans-serif; color: #8a8270; }
+  body.noband .band { display: none !important; }
+</style>
+</head>
+<body>
+<script type="module" src="demo.js"></script>
+</body>
+</html>

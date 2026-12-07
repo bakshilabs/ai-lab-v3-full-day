@@ -86,7 +86,11 @@ The window of the play-through is 1280 by 760, so that each part has exactly 128
 - The bar takes 40 pixels from the height of every part. The parts were made for 720 pixels and more, so on a screen with less than 760 pixels of height each part is a little shorter than it was made for.
 - Each part shows its own chip with "2 City Streets" under the bar, which also shows "2 City Streets". The number is right in both, but it is said twice.
 - Putting "Play again" out of sight depends on the exact words of that button and on the game being allowed to look into the frame. A cleaner way would be a one-line change in each part, which I was asked not to make without need.
-- The game has no music and no "still playing" signal for the live site. Eco Town's game has both. The "AI Lab start page" button exists, but it shows only at an address that I guessed (`eco-town/concepts/city-streets/game/`), and it has not been tried.
+- The game has no "still playing" signal for the live site, which Eco Town's game has. It has had background music since 7 December 2026, described in `../MUSIC.md`. The "AI Lab start page" button exists, but it shows only at an address that I guessed (`eco-town/concepts/city-streets/game/`), and it has not been tried.
 - On a published page the browser may refuse to remember anything inside a frame. The game would still play, but every part would then fall back on its ready-made values, and nothing would pass from part to part. This must be tried before the game is published.
 - The start screen is one still picture. Nothing moves in it, and the third member of the family stands close to a shop front.
 - The words of the start screen and the bar are mine and are placeholders.
+
+## The Mission Debrief and Florence's three questions (7 December 2026)
+
+The closing (step 7) now shows the Mission Debrief on a bus-shelter poster and then Florence's three questions, before the Goal board. How it works is written in `../opening-and-recap/NOTES.md`. For the game this changed three small things. Traffic Detective is listed as writing `detective`, the ready-made record `READY` has `detective: { asked: ['cars', 'vehicles', 'people'] }` (the words the part's own play script chooses), and `play.mjs` passes the debrief and answers the three questions with the answer Florence was looking for. `debrief-check.mjs` plays the debrief and the questions with real mouse clicks at the four screen sizes and with a played, an empty and a partly played record, and saves its pictures and a contact sheet in `pictures/debrief/`.

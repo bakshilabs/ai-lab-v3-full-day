@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky Routes: Thirty in the Sky</title>
+<!-- Step 5 of Sky Routes, built from levels/5-thirty-in-the-sky/BRIEF.md on the shared town and the level kit. Every word on the page is a placeholder.
+     index.html?speed=4 plays everything faster, and ?at=afternoon, evening or day (with rush=, wind=, pad=, sensor=) opens a later step, for checking only. -->
+<link rel="stylesheet" href="../../../../ui/tokens.css">
+<link rel="stylesheet" href="../../../level-kit/kit.css">
+<style>
+  /* the four counts, live in the band above Florence's words */
+  /* the band of this level is kept low, so that the town keeps as much of the picture as it can: Florence's words take the width the buttons leave */
+  .say { flex: 1 1 520px; max-width: none; font-size: 19px; padding: 9px 18px 10px; }
+  .tray { flex: 0 1 auto; }
+  .band { min-height: 0; padding-top: 10px; padding-bottom: 10px; }
+  .counts { flex: 1 1 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 1.1fr); gap: 8px; }
+  .counts[hidden] { display: none; }
+  .counts .cnt { display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 4px 10px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ui-ink); font: 700 17px/1.15 var(--ui-body); text-align: left; cursor: pointer; }
+  .cnt:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ui-ink); }
+  .cnt svg, .dc svg { flex: none; width: 28px; height: 28px; }
+  .ico { fill: none; stroke: var(--ui-ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; } .ico .f { fill: var(--ui-ink); stroke: none; }
+
+  /* the pins where something went wrong: yellow, with a picture of what kind of thing it was */
+  .plate.pin { pointer-events: auto; cursor: pointer; display: grid; place-items: center; width: 56px; height: 56px; padding: 0; margin-top: -12px; border-radius: 50%; background: var(--ui-sun); box-shadow: 0 4px 0 var(--ui-ink); }
+  .plate.pin::after { content: ''; position: absolute; left: 50%; bottom: -15px; transform: translateX(-50%); border: 8px solid transparent; border-top: 10px solid var(--ui-ink); }
+  .plate.pin svg { width: 32px; height: 32px; }
+  .plate.pin.pulse { animation: pinPulse .45s ease-in-out 6 alternate; } @keyframes pinPulse { to { transform: translate(-50%, -100%) scale(1.28); } }
+  .plate.sentence { max-width: 340px; width: max-content; white-space: normal; margin-top: -78px; padding: 8px 12px 9px; background: #fff; font: 700 17px/1.3 var(--ui-body); z-index: 3; }
+  .plate.note { font-size: 17px; }
+
+  /* the wind: pale streaks across the picture and a sign at the top */
+  .streaks { position: absolute; inset: -30%; z-index: 1; pointer-events: none; }
+  .streaks[hidden] { display: none; }
+  .streaks i { position: absolute; height: 3px; width: 160px; border-radius: 3px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.85), rgba(255,255,255,0)); animation: blow 1.1s linear infinite; }
+  @keyframes blow { from { transform: translateX(-260px); } to { transform: translateX(1900px); } }
+  .windsign { position: absolute; left: 16px; top: 80px; z-index: 1; padding: 7px 18px 8px; background: var(--ui-paper); border: 3px solid var(--ui-ink); border-radius: 12px; box-shadow: var(--ui-shadow-rest); font: 800 20px/1.1 var(--ui-display); white-space: nowrap; }
+  .windsign[hidden] { display: none; }
+
+  /* the rule board as a control desk (REVIEW-independent.md, Thirty in the Sky): a dark desk over the picture, each rule a lit panel with its picture,
+     and each choice a large key that lights up yellow when it is on. The surprise card after a part (.spot) is one panel of the same desk. */
+  .desk { --desk: #1d2742; --panel: #2a375a; --key: #3a4b74; --keyline: #0c1222; --lamp: var(--ui-sun, #ffc83d); color: #fff; }
+  .board { position: absolute; left: 12px; right: 12px; top: 72px; max-height: calc(100% - 78px); align-items: start; z-index: 5; display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); gap: 12px; padding: 8px 12px;
+    background: linear-gradient(#26314f, var(--desk)); border: 4px solid var(--keyline); border-radius: 20px; box-shadow: 0 8px 0 var(--keyline), inset 0 2px 0 rgba(255,255,255,.12); }
+  .board[hidden] { display: none; }
+  .board .col { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+  .board h2 { margin: 0 0 0 4px; font: 800 18px/1.15 var(--ui-display); color: var(--lamp); letter-spacing: .02em; }
+  .desk .rc, .spot { padding: 5px 8px 7px; background: var(--panel); border: 3px solid var(--keyline); border-radius: 14px; box-shadow: inset 0 2px 0 rgba(255,255,255,.08); }
+  .desk .hd { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin: 0 0 5px; }
+  .desk .hd .ico { flex: none; width: 28px; height: 28px; padding: 3px; border-radius: 9px; background: #fff; stroke: var(--keyline); } .desk .hd .ico .f { fill: var(--keyline); }
+  .desk h3 { margin: 0; font: 800 17px/1.15 var(--ui-display); color: #fff; }
+  .desk .last { flex: 1 1 100%; margin: 0; font: 600 15px/1.2 var(--ui-body); color: #c9d3ea; }
+  .pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }   /* one card a row, so that every key of the gap and the heights is wide enough for its tick */
+  .ch { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+  .desk .cb { position: relative; min-height: 54px; padding: 3px 6px; color: #fff; background: linear-gradient(#45598a, var(--key)); border: 3px solid var(--keyline); border-radius: 12px; box-shadow: 0 4px 0 var(--keyline); font: 700 15px/1.12 var(--ui-body); cursor: pointer; }
+  .desk .cb:hover:not(:disabled) { background: linear-gradient(#5168a0, #43568a); }
+  .desk .cb.on { padding: 3px 22px 3px 6px; color: var(--keyline); background: linear-gradient(#ffe08a, var(--lamp)); box-shadow: 0 0 0 3px rgba(255, 200, 61, .35), 0 0 18px rgba(255, 200, 61, .55); transform: translateY(3px); }
+  .desk .cb.on::after { content: ''; position: absolute; right: 7px; top: 50%; width: 7px; height: 14px; margin-top: -10px; border: solid var(--keyline); border-width: 0 4px 4px 0; transform: rotate(45deg); }
+  .desk .cb:disabled { cursor: default; color: #aeb9d3; border-style: dashed; box-shadow: none; background: #26324f; }
+  .desk .cb.on:disabled { color: var(--keyline); border-style: solid; background: #c9d3ea; box-shadow: none; } /* a key that cannot be pressed is grey, not yellow (7 Dec 2026) */
+  .zones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .zones .cb { display: flex; align-items: center; gap: 8px; text-align: left; }
+  .desk .zones .cb.on { padding: 4px 8px; } .desk .zones .cb.on::after { display: none; }   /* the red switch already shows that a zone is on */
+  @media (max-width: 1100px) { .pair { grid-template-columns: minmax(0, 1fr); } .zones .cb { flex-direction: column; justify-content: center; gap: 4px; text-align: center; } }
+  @media (max-height: 700px) { .desk .cb { min-height: 46px; } .board .col { gap: 6px; } .desk .hd { margin-bottom: 3px; } .desk .rc { padding: 4px 8px 6px; } }
+  .zrow { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .zrow span.why { flex: 1 1 auto; font: 600 15px/1.2 var(--ui-body); color: #fff; } .zrow span.why b { color: var(--lamp); }
+  .board .zrow .btn { flex: none; min-height: 56px; padding: 4px 16px; font-size: 17px; color: var(--ui-ink); }
+  /* REVIEW-played.md, fault 6: with one or two notes about pads the left column grew past the board. The notes are tighter, the keys of that column a little lower,
+     and the board scrolls as a last resort, so that every row can always be reached. */
+  .board { overflow-y: auto; overscroll-behavior: contain; }
+  .board.tight .zrow { margin-top: 4px; } .board.tight .zrow .btn { min-height: 38px; padding: 2px 14px; font-size: 16px; } .board.tight .zrow span.why { line-height: 1.15; }
+  .board.tight .col:first-child .cb { min-height: 40px; } .board.tight [data-card=gap] .cb { min-height: 38px; } .board.tight .col:first-child { gap: 6px; } .board.tight .col:first-child .rc { padding: 4px 8px 6px; }
+  /* with a note about a pad, on a wide screen, the gap and the heights stand side by side again; their keys are then narrow enough that the words wrap, and the tick keeps its room */
+  @media (min-width: 1101px) { .board.tight { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); } .board.tight .pair { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); } .board.tight .pair .cb { min-height: 46px; } }
+  @media (max-width: 1100px) { .board.tight h2 { display: none; } }
+  .board.fit1 .col { gap: 6px; } .board.fit1 .last { flex: 0 1 auto; } .board.fit1 .cb { min-height: 46px; }
+  .board.fit2 h2 { display: none; } .board.fit2 .cb { min-height: 40px; } .board.fit2 .rc { padding: 3px 8px 5px; } .board.fit2 .hd { margin-bottom: 2px; } .board.fit2 .zrow { margin-top: 4px; } .board.fit2 .zrow .btn { min-height: 38px; }
+  .board.fit3 .cb { min-height: 36px; font-size: 14px; line-height: 1.05; } .board.fit3 h3 { font-size: 15px; } .board.fit3 .hd .ico { width: 24px; height: 24px; } .board.fit3 .last { font-size: 14px; } .board.fit3 .col { gap: 4px; } .board.fit3 .zrow span.why { font-size: 14px; }   /* on a narrow screen the two column titles give way, so that every rule fits */
+  .tg { flex: none; position: relative; width: 40px; height: 22px; border: 2px solid var(--keyline); border-radius: 12px; background: #1b2440; }
+  .tg::after { content: ''; position: absolute; top: 1px; left: 1px; width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 2px solid var(--keyline); }
+  .on .tg { background: #e5484d; } .on .tg::after { left: 18px; }
+  /* the surprise card: one panel of the desk, standing above the place where the surprise happened */
+  .spot { position: absolute; z-index: 4; width: min(520px, calc(100% - 20px)); max-height: 33.3vh; overflow: hidden; border-width: 4px; box-shadow: 0 6px 0 var(--keyline), 0 0 0 3px rgba(255, 200, 61, .5); animation: spotIn .35s ease both; }
+  .spot[hidden] { display: none; }
+  .dip { position: absolute; inset: 0; z-index: 3; background: #0b1630; opacity: 0; pointer-events: none; }
+  .spot .hd .ico { width: 36px; height: 36px; } .spot h3 { font-size: 19px; }
+  .spot .of { font: 700 15px/1 var(--ui-body); color: #c9d3ea; } .spot .cb.nx { margin-left: auto; min-height: 44px; padding: 4px 14px; font-size: 16px; }   /* the next surprise card of the same part (REVIEW-played.md, third play) */
+  .spot .ch { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .spot .cb { min-height: 60px; font-size: 16px; padding: 4px 8px; } .spot .cb.on { padding: 4px 26px 4px 8px; }
+  @keyframes spotIn { from { opacity: 0; transform: translateY(10px) scale(.96); } }
+  .boarding .say { display: none; }
+  .boarding .band { min-height: 0; padding-top: 5px; padding-bottom: 5px; grid-template-columns: 46px minmax(0, 1fr); } .boarding .flo { width: 46px; height: 60px; }
+  .boarding .tray .btn { min-height: 48px; padding-top: 4px; padding-bottom: 4px; }   /* the band is kept low while the desk is open, so that every rule fits above it (REVIEW-played.md, fault 6) */
+
+  /* the day board: the four counts with their pictures, sentences and marks take the place of the live counts in the band, so the band keeps its height
+     and the picture is never made smaller; the rows of runs are a tab of the band (below) */
+  .dcounts { flex: 1 1 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .app:not(.day) .dcounts, .app:not(.day) .daycard { display: none; }
+  .dc { display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 3px 8px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ui-shade); font: 700 15px/1.2 var(--ui-body); }
+  .dc span { flex: 1 1 auto; }
+  .dc svg { width: 26px; height: 26px; }
+  .dc .mark { flex: none; width: 26px; height: 26px; font-size: 16px; }
+  /* the tries of each part: a tab of the paper band that rises from it at the bottom left of the picture (REVIEW-independent.md: "move the tries into
+     the band"), so that the band keeps its height and the picture is not made smaller */
+  .daycard { position: absolute; left: 12px; bottom: 0; z-index: 2; display: flex; flex-direction: column; gap: 6px; padding: 8px 12px 10px; max-width: calc(100% - 24px);
+    background: var(--ui-paper, #fffaf0); border: 3px solid var(--ui-ink); border-bottom: 0; border-radius: 16px 16px 0 0; box-shadow: none; }
+  .drow { display: flex; align-items: center; gap: 8px; }
+  .drow > b { flex: none; width: 100px; font: 800 17px/1.1 var(--ui-display); }
+  .drow .rbs { flex: none; display: flex; gap: 8px; min-width: 84px; }
+  .drow .again { margin-left: auto; }
+  .daycard .rb, .daycard .pg { flex: none; min-width: 84px; min-height: 42px; padding: 3px 10px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ui-ink); font: 700 17px/1 var(--ui-body); cursor: pointer; }
+  .daycard .rb.latest { outline: 4px solid var(--ui-ink); outline-offset: 2px; }
+  .daycard .rb.on { background: #e3eaf5; }
+  .daycard .pg[hidden] { display: none; }
+  .daycard .pg:disabled { opacity: .45; cursor: default; }
+  .daycard.shut { padding: 6px 8px 4px; } .daycard.shut .drow { display: none; }
+  .dtab { align-self: flex-start; display: flex; align-items: center; justify-content: center; gap: 8px; width: auto; height: 46px; padding: 0 12px 0 6px; font: 700 16px/1.1 var(--ui-body); color: var(--ui-ink); background: #fff; border: 3px solid var(--ui-ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ui-ink); cursor: pointer; }
+  .dtab:hover { background: var(--ui-sun); } .dtab svg { width: 46px; height: 32px; } .daycard:not(.shut) .dtab .chev { transform: rotate(180deg); transform-origin: 35px 7px; }
+  /* one height for the band on every screen of the day (the director, after the review): the town's picture keeps the same size before, during and after
+     a part and on the whole day; the rule desk and the last picture keep their own bands */
+  .app:not(.boarding):not(.ending) .band { height: var(--bandH, 206px); min-height: 0; align-content: center; }
+  .app:not(.boarding):not(.ending) .say { flex-basis: 400px; font-size: 18px; }
+  @media (max-height: 700px) { .app { --bandH: 198px; } }
+  @media (max-width: 1100px) { .app { --bandH: 226px; } }
+  .daycard .again { flex: none; min-height: 42px; padding: 4px 14px; font-size: 17px; box-shadow: 0 3px 0 var(--ui-ink); }
+  .brow { display: flex; flex-wrap: wrap; gap: 8px 10px; }
+  .brow .btn { font-size: 19px; min-height: 50px; padding: 6px 16px; }
+  @media (max-width: 1100px) { .app.day .say { font-size: 17px; } }
+
+  /* the feel (LOOK-AND-FEEL-UPGRADE.md, part B) */
+  html, body { background: #8fc8f0; }                                                     /* B4.2: sky blue behind everything, never white */
+  body:not(.ready) .app { opacity: 0; }                                                   /* B4.3: nothing shows until the first picture is drawn, then a fade of 0.4 s */
+  body.ready .app { animation: appIn .4s ease both; } @keyframes appIn { from { opacity: 0; } }
+  .say:empty { visibility: hidden; }                                                      /* while a part starts and Florence has nothing to say, no empty box shows */
+  .say p { animation: sayIn .4s ease both; } @keyframes sayIn { from { opacity: .45; } }      /* B4.1: Florence's words fade in, never flick; they start part-visible so the box never looks empty while new words replace old ones (REVIEW-played.md, fault 9) */
+  .tray > .btn, .brow > .btn { animation: btnIn .5s ease 2; } @keyframes btnIn { 50% { transform: scale(1.05); } }   /* B2.4: a new button pulses twice */
+  .btn:active, .cb:active, .rb:active, .pg:active, .again:active { transform: translateY(2px); }
+  .counts .cnt.swell { animation: swell .3s ease; } @keyframes swell { 50% { transform: scale(1.08); } }   /* B2.6 */
+  .edge { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; box-shadow: inset 0 0 70px 18px rgba(229, 72, 77, .75); }
+  .edge.go { animation: edge .9s ease; } @keyframes edge { 30% { opacity: 1; } }             /* B3.2: a soft red tint pulses once round the edge */
+  .dc.arrive { animation: rowIn .25s ease both; animation-delay: var(--d); }                  /* B3.4: rows one at a time, picture, sentence, then the mark drawing itself */
+  .dc.arrive span { animation: rowIn .25s ease both; animation-delay: calc(var(--d) + .1s); }
+  .dc.arrive .mark { animation: markIn .3s steps(6) both; animation-delay: calc(var(--d) + .3s); }
+  @keyframes rowIn { from { opacity: 0; transform: translateY(6px); } } @keyframes markIn { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+</style>
+</head>
+<body>
+<script type="module" src="level.js"></script>
+</body>
+</html>
