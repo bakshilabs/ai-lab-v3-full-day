@@ -51,6 +51,11 @@ async function play(W, H, careless) {
   else { await press('Look for signs'); await ready('bridgeSigns'); for (const k of ['1', '2', '3', '4']) await press(k); }
   await ready('afterBridge'); await press('Paddle on');
   if (careless) { await page.waitForTimeout(1500); await empty(0.5, 0.35, 'riffle-early'); }
+  await ready('find');
+  // the animals answer the pointer: rest the pointer on Ripple on her stone, then find the three
+  const rp = await page.evaluate(() => window.wild.rippleAt()); if (rp) { await page.mouse.move(rp[0], rp[1], { steps: 8 }); await page.waitForTimeout(900); await pic('hover-ripple'); }
+  if (careless) { await press('Old Grey'); await press('Old Grey', 'grey-again', { noEffect: true }); await empty(0.55, 0.45, 'water-ring'); await press('A trout'); await press('Flash'); }
+  else { await press('Flash'); await press('Old Grey'); await press('A trout'); }
   await ready('compare');
   for (const w of ['Food', 'Quiet', 'A safe holt', 'Good water']) { await press(w); if (careless && w === 'Food') await empty(0.3, 0.88, 'band-words'); }
   await ready('ask');

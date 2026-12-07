@@ -95,5 +95,6 @@ html, body { background: #2a2f52; }
 .tres .ev .nm { font: 600 14px/1 var(--ui-body); fill: #d6deea; }
 .tres .mk { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; border: 3px solid var(--ui-ink); font: 900 24px/1 var(--ui-display); background: #f6c7c0; color: #8a1c10; transform: scale(0); transition: transform 0.35s cubic-bezier(.2,.9,.3,1.5); } .tres .mk.in { transform: scale(1); }
 
-@media (max-width: 1100px) { .cmp { width: 112px; min-height: 116px; font-size: 17px; } .pc { width: 150px; } .pc img { height: 70px; } .tres .lab { max-width: 170px; } }
+/* in a narrow window Florence's words keep at least 330 pixels; the postcards and plates in the tray become narrower instead */
+@media (max-width: 1100px) { .band .right { grid-template-columns: minmax(330px, 1fr) auto; } .cmps { gap: 7px; } .cmp { width: 104px; min-height: 112px; font-size: 17px; } .pc { width: 118px; } .pc img { height: 54px; } .pcask { padding: 4px; } .tres .lab { max-width: 170px; } }
 @media (max-width: 900px), (max-height: 640px) { .plate.speech { font-size: 16px; max-width: 280px; } .tlabel { font-size: 16px; max-width: 210px; } #trk { width: 210px; height: 150px; } #trkSay { bottom: 176px; font-size: 15px; max-width: 280px; } }

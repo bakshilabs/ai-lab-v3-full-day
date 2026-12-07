@@ -208,7 +208,7 @@ const el = (cls, html = '', tag = 'div') => { const e = document.createElement(t
 for (const o of bed) { o.tag = el('flagtag hide', '', 'button'); o.tag.type = 'button'; o.tag.setAttribute('aria-label', `The flag in bed ${o.B.n}`); o.tag.onclick = (e) => { e.stopPropagation(); flagClick(o.B.n - 1); };
   o.read = el("reading hide"); toys.label(o.read); o.read.addEventListener('click', (e) => { e.stopPropagation(); if (canClickBeds()) bedClick(o.B.n - 1); }); o.redx = el("redx hide"); if (o.B.n >= 5) { o.rainEl = el("rainmark hide", SVG.rain); toys.label(o.rainEl); } }
 const tankEl = el('tank'); toys.label(tankEl);
-const fc = el('forecast'); fc.innerHTML = `<div class="row"><span class="wx"></span><span><span class="time">16:30</span><br><span class="day"></span></span></div><div class="news"></div>`; const goBtn = btn(W.go, 'sun', () => goPress()); fc.append(goBtn); toys.label(fc.querySelector('.row'));
+const fc = el('forecast'); fc.innerHTML = `<div class="row"><span class="wx"></span><span><span class="time">16:30</span><br><span class="day"></span></span></div><div class="news"></div>`; const goBtn = btn(W.go, 'sun', () => goPress()); fc.append(goBtn); toys.label(fc);
 const diaryEl = el('diary'); toys.label(diaryEl);
 const nellB = el('bubble hide'), kitB = el('bubble kitb hide'), kitTail = el('tail kitb hide'), nellTail = el('tail hide');
 const choose = el('choose hide'); const chW = btn(W.water, 'sun', () => choosePress('water')), chN = btn(W.dont, 'sun', () => choosePress('none')); choose.append(chW, chN);

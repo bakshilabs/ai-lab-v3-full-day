@@ -44,6 +44,10 @@ const WORDS = {
   again: 'Paddle again', toMap: 'Go to the reserve map', twice: 'We paddle again, at twice the speed.',               // (builder) Florence's sentence for the repeat
   older: 'Earlier postcards',                                                                                         // (builder)
   ranger: 'The ranger', florence: 'Florence',
+  // (builder) the finding at the Upper Riffle
+  findAsk: ['Who else has come to the riffle tonight? Click the yellow rings to find them.'],
+  findName: { flash: 'Flash', grey: 'Old Grey', trout: 'A trout' },
+  findSay: { flash: 'Flash the kingfisher is asleep on her branch.', grey: 'Old Grey the heron is fishing in the shallows.', trout: 'A trout jumped for a fly. There are fish everywhere here.' },
   pcPool: 'Kingfisher Pool, 20:55. No otter. Green weed on the paddle.', pcWait: 'We waited, and heard her above the bridge.', pcSigns: 'Wet prints leading upstream.', pcHolt: 'The holt was empty.',
   need: { food: 'Food', quiet: 'Quiet', holt: 'A safe holt', water: 'Good water' },
   card: { food: 'Here: many fish. In the pool: none that we can see.', quiet: 'The pool is as quiet as it always was.', holt: 'Her holt is safe and dry.', water: 'We do not know yet. Nobody has tested the water.' },
@@ -80,6 +84,7 @@ window.wild = { get step() { return step; }, get ready() { return ready; }, reco
   // how wide Ripple is on the screen, in pixels (0 when she cannot be seen), for the checks of the brief's first likely fault
   rippleSize: () => { if (!ripple.visible) return 0; const b = new THREE.Box3().setFromObject(ripple.body), r = canvas.getBoundingClientRect(); let x0 = Infinity, x1 = -Infinity;
     for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) { const v = new THREE.Vector3(x, y, z).project(cam); if (v.z > 1) continue; const px = (v.x + 1) / 2 * r.width; x0 = Math.min(x0, px); x1 = Math.max(x1, px); } return x1 > x0 ? Math.round(x1 - x0) : 0; },
+  rippleAt: () => ripple.visible ? project(ripple.position.x, ripple.position.y + 0.45, ripple.position.z, canvas.getBoundingClientRect()) : null,
   where: (name) => { const p = WHERE[name]; if (!p) return null; const r = canvas.getBoundingClientRect(); return project(...p(), r); }, at: (x, y, z) => project(x, y, z, canvas.getBoundingClientRect()) };
 const WHERE = {};
 
@@ -145,7 +150,8 @@ const onStone = () => { ripple.visible = true; ripple.swim(true); ripple.body.sc
 { const b = new Boxes(); b.box(STONE[0] + 0.3, -0.5, STONE[1] + 0.2, 2.6, 0.62, 2.2, '#7d776c', { top: '#948d7e' }); b.box(STONE[0] + 0.1, -0.5, STONE[1] + 0.2, 2.0, 0.72, 1.6, '#878073', { top: '#9d9687' }); b.box(STONE[0] - 1.2, -0.5, STONE[1] + 1.0, 0.7, 0.48, 0.6, '#6f6a60'); const m = b.mesh(vcMat('wet')); R.group.add(m); }
 { const b = new Boxes(); b.box(7.2, 0, -39.4, 0.16, 1.9, 0.16, '#5e5346'); b.box(6.4, 1.75, -39.4, 1.8, 0.1, 0.1, '#5e5346', { rz: 0.12 }); const m = b.mesh(vcMat('plain')); R.group.add(m); }
 R.animals.flash.position.set(6.0, 1.78, -39.4); R.animals.flash.rotation.y = 0.3; R.animals.flash.body.scale.setScalar(1.7);
-R.animals.oldGrey.position.set(0.4, -0.18, -40.2); R.animals.oldGrey.rotation.y = 0.9;
+// Old Grey stands in the shallows to the right of the stone, under Flash's branch, where the bow camera sees him
+R.animals.oldGrey.position.set(7.6, -0.18, -37.4); R.animals.oldGrey.rotation.y = -1.9; if (R.animals.oldGrey.body) R.animals.oldGrey.body.scale.setScalar(1.35);
 // the owl of the "Quiet" postcard, on a post by the path beside the pool (only in that picture)
 const quietOwl = owl(R.group, [-18.4, 0, 14.2], { turn: -0.6, scale: 2.2 }); { const b = new Boxes(); b.box(-18.4, -0.2, 14.2, 0.22, 1.45, 0.22, '#6e5a46'); const m = b.mesh(vcMat('plain')); m.visible = false; R.group.add(m); quietOwl.post = m; }
 quietOwl.position.y = R.groundAt(-18.4, 14.2) + 1.24; quietOwl.visible = false;
@@ -284,7 +290,7 @@ const settle = () => wait(0.5);
 // ---- the reserve's own tick, and the level's after it ---------------------------------------------------------------------------------------------
 const extra = [];
 sR.tick = (t, dt) => { R.tick(t, dt); for (const f of [...extra]) f(t, dt); tickTracker(t); holdSigns(); };
-function holdSigns() { if (!sayRanger.hide) sayRanger.pos.set(...(resultRangerAt || RANGER_SIGN_AT)); }
+function holdSigns() { if (!sayRanger.hide) sayRanger.pos.set(...(resultRangerAt || (rangerFollow ? headOf(ranger, 0.2) : RANGER_SIGN_AT))); }
 const life = alive(sR, R); life.add(ranger); life.add(quietOwl);
 
 // Ripple: her wake follows her while she swims, and her coat shines
@@ -474,7 +480,8 @@ async function atRiffle() {
   const eye = eyeOf(); ripple.look(eye.x, eye.z);
   tw(T(2.6), (k) => { if (fish) fish.scale.setScalar(Math.max(0.01, 1 - k)); }).then(() => { if (fish) fish.visible = false; ripple.look(eye.x, eye.z); });
   await wait(T(1.2)); if (me !== stage.run) return;
-  await leanRanger(WORDS.ranger1); await wait(T(1.6)); if (me !== stage.run) return;
+  await rangerSide(WORDS.ranger1); if (me !== stage.run) return;
+  await findStep(); if (me !== stage.run) return;
   await compareStep();
 }
 // trout flick everywhere at the riffle; rises and splashes
@@ -483,6 +490,42 @@ let flickT = 0;
 extra.push((t, dt) => { if (!riffleLife) return; flickT -= dt; if (flickT < 0) { flickT = 0.7 + Math.random() * 1.3; const f = flickers.find((q) => !q.jumping); if (f) { const x = 1.5 + Math.random() * 5, z = -37.5 - Math.random() * 8; f.jumping = 0; f.home = [x, z, Math.random() * 6.28]; f.visible = true; voice('rise'); R.ring(x, z, 0.8); } }
   for (const f of flickers) { if (f.jumping == null) continue; f.jumping += dt * 1.6; const k = f.jumping; if (k >= 1) { f.visible = false; f.jumping = null; R.ring(f.home[0] + 0.4, f.home[1], 0.6); continue; }
     f.position.set(f.home[0] + k * 0.8 * Math.cos(f.home[2]), Math.sin(k * Math.PI) * 0.7 - 0.05, f.home[1] + k * 0.8 * Math.sin(f.home[2])); f.rotation.set(Math.cos(k * Math.PI) * 0.9, -f.home[2] + Math.PI / 2, 0); } });
+const riseAt = (x, z) => { const f = flickers.find((q) => q.jumping == null) || flickers[0]; f.jumping = 0; f.home = [x - 0.4, z, 0]; f.visible = true; voice('rise'); R.ring(x, z, 1.0); };
+
+// While the ranger whispers, the camera cuts to a short view from beside the canoe: she sits in the stern, turns to the child and speaks, with
+// Ripple on her stone beyond. Then the camera cuts back to the bow. Her words stand on a sign by her head.
+let rangerFollow = false;
+async function rangerSide(words) { const me = stage.run, id = ++leanN;
+  ranger.visible = true; ranger.scale.setScalar(0.78); ranger.rotation.set(0, 0, 0); ranger.position.set(0, 0.02, -1.05); ranger.sit(true, 0.22); ranger.face('smile');
+  const c = canoe.position, h = canoe.rotation.y, f = [Math.sin(h), Math.cos(h)], rt = [-Math.cos(h), Math.sin(h)];
+  V.free = true; stopped = false; rangerLamp.intensity = 5;
+  // from the water ahead and to the right of the canoe, looking back at her face in the lantern light
+  V.eye.set(c.x + rt[0] * 2.6 + f[0] * 1.8, 1.3, c.z + rt[1] * 2.6 + f[1] * 1.8); V.at.set(c.x - f[0] * 0.7, 0.75, c.z - f[1] * 0.7); V.fov = 50;
+  await wait(T(0.4)); if (me !== stage.run || id !== leanN) return;
+  ranger.look(V.eye.x, V.eye.z);
+  rangerFollow = true; sayRanger.el.innerHTML = `<span class="who">${esc(WORDS.ranger)}</span>${esc(words)}`; sayRanger.hide = false; voice('step');
+  ranger.point(STONE[0], 0.6, STONE[1]);
+  await wait(T(4.2)); if (me !== stage.run || id !== leanN) return;
+  // back to the bow; the words stay on their sign beside the stone
+  rangerFollow = false; ranger.visible = false; rangerLamp.intensity = 0; V.free = false; stopAt(STOPS.riffle); stopped = true; }
+// a warm light from the canoe's lantern on the ranger's face in the side view, and a cool light over the shallows where Old Grey and Flash are
+const rangerLamp = new THREE.PointLight('#ffc98a', 0, 3.2, 1.5); rangerLamp.position.set(0.4, 1.3, -0.3); canoe.add(rangerLamp);
+const shallowsLight = new THREE.PointLight('#bcd2ff', 0, 7, 1.4); shallowsLight.position.set(6.6, 3.2, -37.0); R.group.add(shallowsLight);
+extra.push(() => { shallowsLight.intensity = riffleLife ? 7 : 0; });
+
+// One more thing to find at the riffle: who else has come here tonight. Three rings: Flash on her branch, Old Grey in the shallows and a trout
+// that rises by the stone. Each one answers when it is found. Finding them is looking, not a choice: it does not count as a decision.
+const FIND = { flash: () => [R.animals.flash.position.x, R.animals.flash.position.y + 0.3, R.animals.flash.position.z], grey: () => [R.animals.oldGrey.position.x, 1.7, R.animals.oldGrey.position.z], trout: () => [1.3, 0.2, -36.6] };
+let foundOnce = false;
+async function findStep() { if (foundOnce) return; step = 'find'; ready = false; sayRanger.hide = true; says(WORDS.findAsk); await settle();
+  const found = new Set(), sizes = { flash: 84, grey: 110, trout: 96 }, sides = { flash: 'above', grey: 'below', trout: 'above' };
+  const done = new Promise((resolve) => { for (const k of Object.keys(FIND)) ring(`find-${k}`, WORDS.findName[k], clampTo(toView(FIND[k]())), sizes[k], sides[k], (b) => {
+    if (step !== 'find' || !ready || found.has(k)) return; found.add(k); b.classList.add('done'); beep(600 + found.size * 70, 0.07);
+    if (k === 'flash' && R.animals.flash.act) R.animals.flash.act(); if (k === 'grey' && R.animals.oldGrey.act) R.animals.oldGrey.act(); if (k === 'trout') riseAt(1.3, -36.6);
+    says([WORDS.findSay[k]]); if (found.size === 3) { ready = false; setTimeout(resolve, 1600 / SPEED); } }); });
+  // a trout keeps rising at the same place, so that the child can see where to look
+  const keep = setInterval(() => { if (step === 'find' && !found.has('trout')) riseAt(1.3, -36.6); }, 2600 / SPEED);
+  ready = true; await done; clearInterval(keep); clearTargets(); foundOnce = true; }
 
 // 5. What changed for Ripple? Four yellow plates in the band; each makes a postcard
 const NEED_ICON = { food: '<svg viewBox="0 0 58 50"><path d="M6 25 C16 12 34 12 44 25 C34 38 16 38 6 25 Z"/><path d="M44 25 L54 16 V34 Z"/><circle cx="16" cy="23" r="2"/></svg>',

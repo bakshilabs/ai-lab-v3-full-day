@@ -284,7 +284,7 @@ const STICK = R.stick || null;
 const C6V = () => { const c = R.cameras.C6, dx = 2 - c.x, dz = 39.6 - c.z, n = Math.hypot(dx, dz), u = [dx / n, dz / n], by = B.boardwalk.y; return { c, u, by, v: [c.x + u[0] * 1.35, by, c.z + u[1] * 1.35], dir: Math.atan2(dx, dz) }; };
 const VIS = {
   // side on to the measuring stick, so that both its bands and the mink beside them are seen at their true lengths
-  footbridge: () => { const st = R.stick.position, d = R.stick.rotation.y; return { ring: [st.x, st.y + 0.3, st.z], eye: [st.x + 1.9, st.y + 0.62, st.z + 0.65], at: [st.x - 0.15, st.y + 0.08, st.z - 0.05], fov: 42 }; void d; },   // low, along the stick from the open side, so that both bands and the mink lie side by side
+  footbridge: () => { const st = R.stick.position, d = R.stick.rotation.y; return { ring: [st.x, st.y + 0.3, st.z], eye: [st.x + 2.42, st.y + 0.68, st.z + 0.81], at: [st.x - 0.08, st.y + 0.03, st.z - 0.09], fov: 44 }; void d; },   // low, along the stick from the open side, so that both bands and the mink lie side by side
   jetty: () => ({ ring: [J.end[0] + 0.4, 0.1, J.z + 0.2], eye: [J.end[0] - 1.4, J.y + 2.2, J.z + 5.6], at: [J.end[0] + 0.8, J.y + 0.5, J.z], fov: 46 }),
   riffle: () => { const h = homeOf.get(flash).p; return { ring: [h.x - 0.5, 0.1, h.z + 0.3], eye: [h.x - 1.2, h.y + 0.15, h.z + 1.05], at: [h.x, h.y - 0.3, h.z], fov: 48 }; },
   // the same spot as photograph 7, on the boardwalk in front of the Reedbeds camera, now by daylight
@@ -326,16 +326,16 @@ const DESK_DAWN = { eye: [...DESK.eye], at: [...DESK.at], fov: FOV };
 // ---- the five visits ----------------------------------------------------------------------------------------------------------------------------
 const homeOf = new Map(); const keepHome = (o) => { if (o && !homeOf.has(o)) homeOf.set(o, { p: o.position.clone(), r: o.rotation.y, v: o.visible }); };
 [dart, nib, flash, shoal].forEach(keepHome);
-function resetScenes() { for (const [o, h] of homeOf) { o.position.copy(h.p); o.rotation.y = h.r; o.visible = h.v; } branch.visible = false; branch.rotation.set(0, 1.1, 0); fill.visible = false; if (pole) { pole.removeFromParent(); pole = null; }
+function resetScenes() { for (const [o, h] of homeOf) { o.position.copy(h.p); o.rotation.y = h.r; o.visible = h.v; } branch.visible = false; branch.rotation.set(0, 1.1, 0); sunFill.visible = false; if (pole) { pole.removeFromParent(); pole = null; }
   if (fishInBill) { fishInBill.removeFromParent(); fishInBill = null; } if (stem) { stem.removeFromParent(); stem = null; }
   ranger.position.set(RANGER_HOME.x, F, RANGER_HOME.z); ranger.rotation.y = RANGER_HOME.turn; ranger.sit(true); ranger.face('smile'); }
 let fishInBill = null, stem = null; const prints = [];
-const fill = new THREE.PointLight('#ffe2b8', 9, 5, 1.6); fill.visible = false; R.group.add(fill);
+const sunFill = new THREE.PointLight('#ffe2b8', 9, 5, 1.6); sunFill.visible = false; R.group.add(sunFill);
 const SCENES = {
   // the mink slips along the stones beside the measuring stick, and is plainly half its first band long; small paw prints in the mud
   footbridge: async () => { const st = R.stick.position, d = R.stick.rotation.y, ax = [Math.cos(d), -Math.sin(d)], off = [Math.sin(d) * -0.35, Math.cos(d) * -0.35];
     if (!prints.length) for (let i = 0; i < 7; i++) { const q = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.01, 0.06), new THREE.MeshLambertMaterial({ color: '#3a2c20' })); q.position.set(st.x + ax[0] * (-1.4 + i * 0.32) + off[0] + (i % 2) * 0.05, st.y + 0.01, st.z + ax[1] * (-1.4 + i * 0.32) + off[1]); R.group.add(q); prints.push(q); }
-    fill.position.set(st.x + 1.2, st.y + 1.0, st.z + 0.8); fill.visible = true;   // a little early sun under the bridge, so that the dark mink reads against the grass
+    sunFill.position.set(st.x + 0.6, st.y + 1.4, st.z + 0.2); sunFill.intensity = 3.5; sunFill.visible = true;   // a little early sun under the bridge, so that the dark mink reads against the grass
     dart.visible = true; dart.position.set(st.x - ax[0] * 1.6 + off[0], st.y, st.z - ax[1] * 1.6 + off[1]); await dart.goTo(st.x - ax[0] * 0.79 + off[0], st.z - ax[1] * 0.79 + off[1], 0.8); voice('patter'); dart.look(CAM.eye[0], CAM.eye[2]); },
   // the ranger hooks the dark shape with a pole and lifts the end of a mossy branch out of the water
   jetty: async () => { branch.visible = true; branch.rotation.set(0, 1.1, 0); pole = rake(R.group, [ranger.position.x + 0.35, J.y + 0.9, ranger.position.z - 0.1], { turn: 1.6 }); pole.rotation.z = -1.0; ranger.point(branch.position.x, 0, branch.position.z);

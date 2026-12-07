@@ -41,7 +41,10 @@ try {
   await press('Look for signs'); await ready('bridgeSigns'); await shot('bridge-signs');
   for (let i = 1; i <= 4; i++) await press(String(i), i === 2 ? 'prints-two' : null);
   await ready('afterBridge'); await shot('prints-all');
-  await press('Paddle on'); await ready('compare'); await shot('riffle');
+  await press('Paddle on'); await page.waitForFunction(() => window.wild.step === 'riffle'); await page.waitForTimeout(4200 / SPEED); await shot('riffle-ranger');
+  await ready('find'); await shot('riffle-find');
+  await press('Flash', 'find-flash'); await press('Old Grey', 'find-grey'); await press('A trout', 'find-trout');
+  await ready('compare'); await shot('riffle');
   for (const w of ['Food', 'Quiet', 'A safe holt', 'Good water']) await press(w, `compare-${w.split(' ').pop().toLowerCase()}`);
   await ready('ask'); await shot('ask');
   await pressStart('Food:', 'answer'); await ready('result'); await shot('result');

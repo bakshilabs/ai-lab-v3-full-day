@@ -31,6 +31,7 @@ const shot = async (p, dir, name) => { fs.mkdirSync(path.join(here, dir), { recu
 const fitCheck = (p, label) => p.evaluate(() => { const vw = innerWidth, vh = innerHeight, bad = [];
   for (const el of document.querySelectorAll('.band *, .top *, #ov > *')) { if (!el.getClientRects().length || getComputedStyle(el).display === 'none') continue; const r = el.getBoundingClientRect();
     if (r.width && (r.right > vw + 0.5 || r.bottom > vh + 0.5 || r.left < -0.5)) bad.push(`${el.className.baseVal ?? el.className ?? el.tagName} outside the window`);
+    const card = el.closest('.scard'); if (card && el !== card) { const c = card.getBoundingClientRect(); if (r.width && (r.right > c.right + 3 || r.left < c.left - 3)) bad.push(`${el.className || el.tagName} sticks out of its card`); }
     if (el.matches('p, span, b, button, .mname, .wname') && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflow !== 'visible') bad.push(`${el.className || el.tagName} cut`); }
   const band = document.querySelector('.band'), bandOver = band.scrollHeight > band.clientHeight + 2, tray = document.getElementById('tray'), trayOver = tray.scrollWidth > tray.clientWidth + 2 || tray.scrollHeight > tray.clientHeight + 2;
   const small = [...document.querySelectorAll('.band *, .top *, #ov *')].filter((el) => el.getClientRects().length && [...el.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim()) && parseFloat(getComputedStyle(el).fontSize) < 14).map((el) => el.className || el.tagName);

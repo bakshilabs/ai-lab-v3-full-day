@@ -112,7 +112,11 @@ const seasonOf = (list) => (list.includes(5) ? 'autumn' : 'summer');
 const NAMES = { 2: 'Weed Hunt in Long Field', 3: 'Crop Doctor in the greenhouse', 4: 'Water Predictor at the water tower' };
 function florence(list, rec) {
   const h = (i) => list.includes(i), table = field(rec, 'table'), crates = { tick: 3, dash: 2, cross: 1 }[tableMark(table)], harvest = field(rec, 'harvest');
-  if (h(6)) return `Robot Farm is finished. ${nOf(harvest.crates, 'crate', 'crates')} of food went to the city, and the robots are resting in their shed. You can play any part again, and the farm will show what you change.`;
+  if (h(6)) { const w = field(rec, 'weeds'), d = field(rec, 'doctor'), beds = bedsOf(field(rec, 'water')).filter((b) => b === 'well').length, notes = [];
+    if (weedsMark(w) !== 'tick') notes.push(`Long Field still has ${nOf(w.last.weedsLeft, 'weed', 'weeds')}${w.last.cropsPulled ? ` and ${nOf(w.last.cropsPulled, 'gap', 'gaps')} where crops were pulled` : ''}.`);
+    if (doctorMark(d) !== 'tick') notes.push(`${doctorMark(d) === 'dash' ? 'One plant' : 'Two plants'} by the greenhouse turned brown.`);
+    if (beds < 6) notes.push(`${beds} of 6 beds on the terraces are well.`);
+    return `Robot Farm is finished. ${nOf(harvest.crates, 'crate', 'crates')} of food went to the city, and the robots are resting in their shed. ${notes.join(' ')}${notes.length ? ' ' : ''}You can play any part again, and the farm will show what you change.`; }
   if (h(5)) return `The market truck is loaded with ${nOf(harvest.crates, 'crate', 'crates')} of apples. The supper is ready in the farmyard. Click the yellow sign in the farmyard.`;
   if (h(2) && h(3) && h(4)) return 'All four robots know their summer jobs. Now it is three months later, and the apples are ripe. Click the yellow sign in the orchard.';
   if (h(1)) { const done = [2, 3, 4].filter(h), left = [2, 3, 4].filter((i) => !h(i));
@@ -320,7 +324,9 @@ function showMap(before = null, playedBefore = null) {
 async function arrive(i, rec, oldRec, oldList, t0, t1, s0, s1) {
   busy = true; window.game.arriving = true; showSigns(false); const me = ++arrivals, T0 = performance.now(); ui({ step: W.title, say: florence(played, rec), tray: [], over: '' });
   const L = LEVELS[i] || LEVELS[1], g0 = map.marks.groups[i], place = (g0 && g0.userData.place) || L.at || [0, 0];
-  const close = closeLook(i, place);
+  // at night a close view would be too dark to see, so the camera only leans a little way towards the place (QUESTIONS.md)
+  const near = closeLook(i, place), dark = timeOf(played) >= 19 && s0 === s1, lean = (a, b) => a.map((v, n) => v + (b[n] - v) * 0.3);
+  const close = dark ? { eye: lean(EYE, near.eye), at: lean(AT, near.at), fov: FOV } : near;
   await wait(0.5); if (me !== arrivals) return;
   await glide(close, 1.0); if (me !== arrivals) return; chime();
   if (s0 !== s1) { // the whole farm turns to autumn: a warm wash hides the change of farm, and the camera stays where it is

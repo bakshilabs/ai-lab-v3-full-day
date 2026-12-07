@@ -169,7 +169,7 @@ const cloud = puffCloud(s.g, 1.45, 3);
   const edge = new THREE.MeshBasicMaterial({ color: '#3d4d72', side: THREE.BackSide, fog: false, transparent: true, opacity: 0.6, depthWrite: false });
   cloud.root.traverse((m) => { if (m.isMesh && m.material !== edge && m.geometry.type === 'IcosahedronGeometry') { m.material = body; const o = new THREE.Mesh(m.geometry, edge); o.scale.setScalar(1.07); o.renderOrder = -1; m.add(o); } }); }
 // the cloud's place is kept as a point of the picture (u across, v down, each 0 to 1), inside the upper sky and clear of the windsock's names
-const SKYBOX = { u0: 0.07, u1: 0.62, v0: 0.13, v1: 0.4 }, CLOUD_D = 42, SHADE_DV = 0.4, SHADE_R = 13.5, SHADE_Y = 3.6, SHADE_OFF = 5.2;
+const SKYBOX = { u0: 0.1, u1: 0.62, v0: 0.13, v1: 0.4 }, CLOUD_D = 42, SHADE_DV = 0.4, SHADE_R = 13.5, SHADE_Y = 3.6, SHADE_OFF = 5.2;
 let cu = 0.2, cv = 0.15;
 const rayAt = (u, v) => { const r = new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2(u * 2 - 1, 1 - v * 2), cam); return r.ray; };
 const cloudPos = (u, v) => { const ray = rayAt(u, v); return ray.origin.clone().addScaledVector(ray.direction, CLOUD_D); };
@@ -239,7 +239,8 @@ function setHandles(on) { handlesOn = on; for (const el of [cRing, wRing, dn]) e
 // projection helpers: from the world to the picture in pixels (the overlay has the size of the picture)
 const pv = new THREE.Vector3();
 const toPx = (v) => { pv.copy(v).project(cam); return [(pv.x + 1) / 2 * view.clientWidth, (1 - pv.y) / 2 * view.clientHeight]; };
-const RING_DROP = 0.12, TETHER_TOP = 0.07, CLOUD_LIFT = 1.7;
+const RING_DROP = 0.135, TETHER_TOP = 0.085, CLOUD_LIFT = 1.4;
+cloud.root.scale.setScalar(0.8);   // a little smaller, so that it fits in the corner of the sky with its ring clear beneath it
 let railPts = [], cloudPx = [0, 0], cRingPx = [0, 0], wRingPx = [0, 0], dnPx = [0, 0], stopPx = [];
 function layoutOverlay() {
   const Wd = view.clientWidth, Hd = view.clientHeight;
@@ -440,7 +441,7 @@ hitBox(s, VOLT.root, 0, 0, 0, 1.0, 0.9, 1.2, () => true, () => { VOLT.poke(); sn
 hitBox(s, AM.root, 0, 0, 0, 1.0, 2.1, 1.0, () => true, () => { AM.poke(camPt()); snd.hello(); });
 hitBox(s, F.root, 0, 0, 0, 1.6, 3.8, 1.4, () => true, () => { F.poke(); snd.tick(); });
 RJ.forEach((j) => hitBox(s, j.root, 0, 0, 0, 0.42, 0.9, 0.42, () => true, () => { j.poke(); snd.chime(j.fill); }));
-hitBox(s, cloud.root, 0, -3, 0, 22, 9, 8, () => !drag, () => { cloud.poke(); snd.puff(); });
+hitBox(s, cloud.root, 0, 1.5, 0, 15, 6, 8, () => !drag, () => { cloud.poke(); snd.puff(); });
 let sockBoost = 0; hitBox(s, deck, POLE[0], DY, POLE[1], 1.2, 3.8, 1.2, () => true, () => { sockBoost = 1; snd.whoosh(); });
 // a panel glints with a small flash where it is clicked
 const glint = new THREE.Sprite(new THREE.SpriteMaterial({ color: new THREE.Color('#fff6e0').multiplyScalar(2.4), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); glint.scale.set(1.6, 1.6, 1); s.g.add(glint); let glintT = -9;
@@ -496,7 +497,7 @@ cam.updateMatrixWorld(); cam.updateProjectionMatrix();
 // find the three places of the cloud: right over the terraces (most covered), half over (about half, at the same height), and clear
 { let best = null; for (let v = SKYBOX.v0; v <= SKYBOX.v1 + 1e-6; v += 0.01) for (let u = SKYBOX.u0; u <= SKYBOX.u1 + 1e-6; u += 0.01) { const c = coverOf(u, v); if (!best || c > best.c) best = { u, v, c }; }
   CLOUD_W.over = shadeAt(best.u, best.v); let half = null; for (let u = SKYBOX.u0; u <= SKYBOX.u1 + 1e-6; u += 0.005) { const c = coverOf(u, best.v); if (!half || Math.abs(c - 0.5) < Math.abs(half.c - 0.5)) half = { u, c }; }
-  CLOUD_W.half = shadeAt(half.u, best.v); let clear = null; for (let v = SKYBOX.v0; v <= SKYBOX.v1; v += 0.01) for (let u = SKYBOX.u0 + 0.03; u <= 0.36; u += 0.01) { const c = coverOf(u, v); if (c < 0.02 && (!clear || v > clear.v + 0.005)) clear = { u, v }; }
+  CLOUD_W.half = shadeAt(half.u, best.v); let clear = null; for (let v = SKYBOX.v0; v <= SKYBOX.v1; v += 0.01) for (let u = SKYBOX.u0 + 0.02; u <= 0.36; u += 0.01) { const c = coverOf(u, v); if (c < 0.02 && (!clear || v > clear.v + 0.005)) clear = { u, v }; }
   CLOUD_W.clear = clear ? shadeAt(clear.u, clear.v) : shadeAt(SKYBOX.u0, SKYBOX.v0); pc.cloudAt = { over: CLOUD_AT.over, half: CLOUD_AT.half, clear: CLOUD_AT.clear, overCover: +best.c.toFixed(2), halfCover: +half.c.toFixed(2) }; }
 [cu, cv] = CLOUD_AT.clear; compute(); countView(); lastWindSnd = windStop;
 if (AT === 'cards' || AT === 'result') { tdone.fill(true); cardsStep(); if (AT === 'result') { said = [5, 6, 4, 2]; CARDS.forEach((c, i) => { c.querySelector('.slot').innerHTML = rackHtml(i); }); later(0.4, tomorrow); } }

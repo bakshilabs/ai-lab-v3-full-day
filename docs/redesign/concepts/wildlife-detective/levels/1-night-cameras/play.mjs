@@ -22,9 +22,9 @@ const think = (ms = 900) => p.waitForTimeout(ms);
 async function moveTo(x, y) { const n = 12; for (let i = 1; i <= n; i++) await p.mouse.move(mx + (x - mx) * i / n, my + (y - my) * i / n); mx = x; my = y; await p.waitForTimeout(120); }
 async function clickAt(x, y) { await moveTo(x, y); await p.mouse.down(); await p.waitForTimeout(60); await p.mouse.up(); }
 async function box(loc) { await loc.waitFor({ state: 'visible' }); const b = await loc.boundingBox(); if (!b) throw new Error('nothing to click'); return b; }
-const hitAt = (x, y) => p.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e ? (e.closest('button') ? 'button' : `${e.tagName}.${e.className}`) : 'none'; }, [x, y]);
-async function click(loc, what) { await p.waitForTimeout(300); const b = await box(loc); const x = b.x + b.width / 2, y = b.y + b.height / 2; const hit = await hitAt(x, y);
-  if (hit !== 'button') errors.push(`the middle of "${what}" is covered by ${hit} (step ${await p.evaluate(() => window.wild.step)})`); await clickAt(x, y); }
+const hitAt = (x, y) => p.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y), b = e && e.closest('button'); return b ? `button ${b.innerText.replace(/\s+/g, ' ').trim().slice(0, 40)}` : e ? `${e.tagName}.${e.className}` : 'none'; }, [x, y]);
+async function click(loc, what) { await p.waitForTimeout(300); const b = await box(loc); const x = b.x + b.width / 2, y = b.y + b.height / 2; const hit = await hitAt(x, y), mine = await loc.evaluate((el) => el.innerText.replace(/\s+/g, ' ').trim().slice(0, 40));
+  if (hit !== `button ${mine}`) errors.push(`the middle of "${what}" is covered by ${hit} (step ${await p.evaluate(() => window.wild.step)})`); await clickAt(x, y); }
 const button = (text) => p.locator('button', { hasText: text }).filter({ visible: true }).first();
 const press = async (text) => { await click(button(text), text); };
 const step = (s) => p.waitForFunction((s) => window.wild && [].concat(s).includes(window.wild.step), s, { timeout: 60000 });
