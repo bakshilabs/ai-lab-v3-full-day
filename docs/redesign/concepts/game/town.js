@@ -93,7 +93,7 @@ export function makeTown({ built = new Set(), next = 0, dusk = false, onPick = (
   // the six places. Each has its plot and, when it is done, what was built there
   const places = SPOTS.map(([x, y, z], i) => { const p = { i, g: group(g, x, y, z), site: null, home: null, people: [], mark: null }; p.site = group(p.g); plot(p.site);
     p.mark = glowMarks(place(p.g, 0, 0, PW + 0.9, PD + 0.9, 0.02, { clear: 0.55 })); p.mark.visible = false;
-    hitBox(s, p.g, 0, 0, 0, PW + 1, 6, PD + 1, () => s.open, () => onPick(i)); return p; });
+    hitBox(s, p.g, 0, 0, 0, PW + 1, 6, PD + 1, () => s.open || s.toys, () => (s.open ? onPick(i) : s.poke(i))); return p; });
   const raise = (p) => { if (p.home) return; p.home = group(p.g); p.people = BUILD[p.i](p.home, dusk, s).map((f) => ({ f, y: f.position.y })); p.site.visible = false; };
   for (const p of places) if (built.has(p.i)) raise(p);
   // the family stands on the path beside the place that comes next, and walks along the path when it changes
@@ -111,6 +111,13 @@ export function makeTown({ built = new Set(), next = 0, dusk = false, onPick = (
   s.closer = () => glide({ eye: [1.5, 6.4, 27.5], at: [0, 3.1, -1], fov: 36 }, 2.4);
   // and it looks a little lower while the cards of the jobs lie over the bottom of the picture, so that the family stays in view above them
   s.aboveCards = () => glide({ eye: [1.5, 7.6, 29.5], at: [0, 0.7, -1], fov: 36 }, 1.4);
-  s.tick = (t) => { for (const h of s.spin) h.rotation.z = t * 1.1; for (const p of places) p.people.forEach((q, k) => { q.f.position.y = q.y + Math.abs(Math.sin(t * (dusk ? 3.2 : 2) + k * 1.7 + p.i)) * (dusk ? 0.16 : 0.05); }); if (dusk) fam.children.forEach((m, k) => { m.position.y = Math.abs(Math.sin(t * 3 + k)) * 0.12; }); };
+  s.tick = (t) => { for (const h of s.spin) h.rotation.z = t * 1.1; for (const p of places) p.people.forEach((q, k) => { q.f.position.y = q.y + (p.hop || 0) + Math.abs(Math.sin(t * (dusk ? 3.2 : 2) + k * 1.7 + p.i)) * (dusk ? 0.16 : 0.05); }); if (dusk) fam.children.forEach((m, k) => { m.position.y = Math.abs(Math.sin(t * 3 + k)) * 0.12; }); };
+  // For the Mission Debrief (7 Dec 2026). flash(i) makes the windows and lights of place i flash once (every place when i is -1); poke(i) is a click on a place while the
+  // town is only alive (s.toys): its people hop and its windows flash, and onPoke(i) lets the page play the soft note. Nothing here can be pressed like a button
+  s.toys = false; s.onPoke = null;
+  s.flash = (i) => { const me = run, list = i < 0 ? places : [places[i]], mats = [];
+    for (const p of list) if (p && p.home) p.home.traverse((m) => { if (m.isMesh && m.material && m.material.isMeshBasicMaterial && m.material.visible !== false) { if (!m.userData.own) { m.material = m.material.clone(); m.userData.own = true; m.userData.base = m.material.color.clone(); } mats.push(m); } });
+    return tw(1.1, (t) => { if (me !== run) return; const k = 1 + Math.sin(Math.min(1, t) * Math.PI) * 1.6; for (const m of mats) m.material.color.copy(m.userData.base).multiplyScalar(k); }); };
+  s.poke = (i) => { const p = places[i]; if (!p || !p.home) return; if (s.onPoke) s.onPoke(i); s.flash(i); const me = run; tw(0.5, (t) => { if (me !== run) return; p.hop = Math.sin(Math.min(1, t) * Math.PI) * 0.6; }); };
   s.spot = (name, i) => { const [x, y, z] = SPOTS[i]; return [x, y + 1, z]; };
   return s; }
