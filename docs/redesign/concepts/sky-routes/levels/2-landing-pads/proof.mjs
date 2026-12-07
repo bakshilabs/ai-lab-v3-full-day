@@ -33,7 +33,7 @@ const gap = async (p, i) => { const q = await p.evaluate((k) => window.sky.padPx
 const drag = async (p, from, to, i) => { await still(p); const [x0, y0] = await spot(p, from); await move(p, x0, y0, 2); await p.mouse.down(); await move(p, x0 + 5, y0 - 5, 2);
   for (let k = 0; k < 4; k++) { const [x1, y1] = typeof to === 'string' ? await spot(p, to) : await at(p, ...to); await move(p, x1, y1, k ? 3 : 12); await p.waitForTimeout(250); }
   const g = await gap(p, i); await p.mouse.up(); await p.waitForTimeout(700); return g; };
-const send = async (p, site) => { const k = +site.replace('site', ''); for (let t = 0; t < 4; t++) { await still(p); const [x, y] = await spot(p, site); await move(p, x, y, 4); await p.mouse.click(x, y);
+const send = async (p, site) => { const k = +site.replace('site', ''); for (let t = 0; t < 20; t++) { await still(p); await p.waitForTimeout(600); const q = await p.evaluate((m) => window.sky.sendPx(m), k); if (!q) { await p.waitForTimeout(500); continue; } const [x, y] = q; await move(p, x, y, 4); await p.mouse.click(x, y);
   try { await p.waitForFunction((q) => window.sky.sentSites().includes(q), k, { timeout: 8000 }); return; } catch (e) { console.log(`   ${site} did not send; clicking again`); } } };
 const sendAll = async (p, list) => { for (const q of list) await send(p, q); await p.waitForFunction(() => window.sky.step === 'result', null, { timeout: 240000 }); };
 const press = (p, words) => p.click(`button:text-is("${words}")`);

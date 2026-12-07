@@ -132,7 +132,7 @@ function moveCam(c, eye = EYE, at = AT) { const t = now(), dt = Math.min(0.1, t 
   c.position.set(at[0] + dx * Math.cos(a) + dz * Math.sin(a) + lx, eye[1], at[2] - dx * Math.sin(a) + dz * Math.cos(a) + lz); camFx.look = [at[0] + lx, at[1], at[2] + lz]; c.lookAt(...camFx.look); c.updateMatrixWorld(); }
 // the camera's two moves in from the table view (the director's decisions 1 and 2):
 // CLOSE: while a pad's parcels are sent, the camera pushes in to a close view of that pad and its neighbourhood, holds there, and eases back;
-// LEANP: for a moment after a pad is set down, the camera leans a third of the way in towards that part of the table (no longer while a pad is held: see FROZE)
+// LEANP: the lean towards a pad while it was held and just after it was set down; since the second played review it is no longer started (see FROZE)
 const CLOSE = { k: 0, eye: [0, 0, 0], at: [0, 0, 0], fov: 40 }, LEANP = { k: 0, p: null, want: null, until: -9 };
 const VA = new THREE.Vector3(), VB = new THREE.Vector3();
 function mixCam(c) {
@@ -429,7 +429,7 @@ function missed() { says([S.step === 'send' ? 'That pad went back. To move a pad
 function springBack(P) { beep(330, 0.08, 'sine', 0.05); glide(P, padAt(P), 0.38, 3); }
 // set down on a site: the last stretch down, a soft knock, a small ring of dust and the note
 function setDown(P, note) { const id = P.anim + 1; glide(P, padAt(P), P.base[1] - padAt(P)[1] > 1 || Math.hypot(P.base[0] - padAt(P)[0], P.base[2] - padAt(P)[2]) > 1 ? 0.22 : 0.12, 0).then((ok) => {
-  if (!ok || P.anim !== id) return; SKY.thud(true); note(); const [x, y, z] = padAt(P); dust(x, y, z); P.flash = now(); if (P.site) { LEANP.want = [x, y, z]; LEANP.until = now() + 1.0; } }); }
+  if (!ok || P.anim !== id) return; SKY.thud(true); note(); const [x, y, z] = padAt(P); dust(x, y, z); P.flash = now(); /* the second played review: no lean after a set-down either, so that the next pad does not move away under the pointer */ }); }
 
 function placeOn(P, n) {
   if (P.site === n) { putPad(P); return; }
@@ -715,27 +715,35 @@ function keepIn() { const vw = view.clientWidth, vh = view.clientHeight;
      just above it, else just to its right, its left or below it, else a little higher; the first of these places that is clear wins */
   const ss = holding() ? [] : S.pads.filter((P) => !P.sendSign.hide); for (const P of S.pads) P.sendSign.el.style.translate = '';   /* the kit's nod animates margin-top, so the step uses translate */
   if (ss.length) { const cr = canvas.getBoundingClientRect(), rect = (q) => { const r = q.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; };
-    const other = [...document.querySelectorAll('.top > *, .plate.nb')].filter((q) => q.style.visibility !== 'hidden' && q.style.display !== 'none').map(rect).filter((q) => q.r > q.l);
+    const other = [...document.querySelectorAll('.top > *')].filter((q) => q.style.visibility !== 'hidden' && q.style.display !== 'none').map(rect).filter((q) => q.r > q.l);
     /* the second played review: every pad counts, wherever it is drawn now (lifted, gliding or still in the tray), with a little room round its rim */
     const discs = new Map(S.pads.map((P) => [P, discBox(P.base[0], P.base[1] + 0.6, P.base[2], PADR * 1.08)]));
     const done = []; ss.sort((a, b) => discs.get(a).t - discs.get(b).t);
+    for (const P of S.pads) P.sendWait = false;
     for (const P of ss) { const B0 = rect(P.sendSign.el), w = B0.r - B0.l, h = B0.b - B0.t, own = discs.get(P);
+      /* a button that is coming back into sight has no size yet in this frame; it waits one frame out of sight rather than flash in a wrong place */
+      if (w < 1) { P.sendWait = true; continue; }
       const spots = []; for (const g of [4, 18, 36, 60]) spots.push([own.cx - w / 2, own.t - g - h], [own.r + g, own.cy - h / 2], [own.l - g - w, own.cy - h / 2], [own.cx - w / 2, own.b + g],
         [own.r + g * 0.5, own.t - g * 0.5 - h], [own.l - g * 0.5 - w, own.t - g * 0.5 - h], [own.r + g * 0.5, own.b + g * 0.5], [own.l - g * 0.5 - w, own.b + g * 0.5]);
-      const clear = ([x, y]) => { const b = { l: x, r: x + w, t: y, b: y + h }; return b.l > cr.left + 4 && b.r < cr.right - 4 && b.t > cr.top + 4 && b.b < cr.bottom - 4 && ![...discs.values()].some((q) => hits(b, q, 1)) && !done.some((q) => hits(b, q, 4)) && !other.some((q) => hits(b, q, 2)); };
-      const at = spots.find(clear) || spots.find(([x, y]) => { const b = { l: x, r: x + w, t: y, b: y + h }; return b.l > cr.left + 4 && b.r < cr.right - 4 && b.t > cr.top + 4 && b.b < cr.bottom - 4 && ![...discs.values()].some((q) => hits(b, q, 1)) && !done.some((q) => hits(b, q, 4)); }) || spots[0];
-      const nod = parseFloat(getComputedStyle(P.sendSign.el).marginTop) || 0; P.sendSign.el.style.translate = `${Math.round(at[0] - B0.l)}px ${Math.round(at[1] - B0.t + nod)}px`;   /* the nod still shows */ done.push({ l: at[0], r: at[0] + w, t: at[1], b: at[1] + h }); } } }
+      /* each box counts the button's nod (6 pixels up) and its shadow (5 pixels down), so that neither ever reaches a pad */
+      const clear = ([x, y]) => { const b = { l: x, r: x + w, t: y - 7, b: y + h + 6 }; return b.l > cr.left + 4 && b.r < cr.right - 4 && b.t > cr.top + 4 && b.b < cr.bottom - 4 && ![...discs.values()].some((q) => hits(b, q, 1)) && !done.some((q) => hits(b, q, 4)) && !other.some((q) => hits(b, q, 2)); };
+      /* the second played review: a button keeps its place while that place stays clear, so that it does not move away from the pointer; a walk sign
+         that would lie on a button waits out of sight instead (see limitSigns) */
+      const was = P.sendAt ? [own.cx + P.sendAt[0], own.cy + P.sendAt[1]] : null;
+      const at = (was && clear(was) ? was : null) || spots.find(clear) || spots.find(([x, y]) => { const b = { l: x, r: x + w, t: y - 7, b: y + h + 6 }; return b.l > cr.left + 4 && b.r < cr.right - 4 && b.t > cr.top + 4 && b.b < cr.bottom - 4 && ![...discs.values()].some((q) => hits(b, q, 1)) && !done.some((q) => hits(b, q, 4)); }) || spots[0];
+      const nod = parseFloat(getComputedStyle(P.sendSign.el).marginTop) || 0; P.sendAt = [at[0] - own.cx, at[1] - own.cy]; P.sendSign.el.style.translate = `${Math.round(at[0] - B0.l)}px ${Math.round(at[1] - B0.t + nod)}px`;   /* the nod still shows */ done.push({ l: at[0], r: at[0] + w, t: at[1], b: at[1] + h }); } } }
 s.tick = (t) => { S.tt = t; if (S.step !== 'result') flagG.visible = false; leanTick(now()); speechTick(); depotSign.hide = CLOSE.k > 0.2; depotLine.visible = !depotSign.hide; keepIn(); runFx(); padsTick(now()); town.tick(t); for (const g of Object.values(groups)) for (const f of g.figs) f.tick(t); for (const f of roomPeople) f.tick(t); for (const d of flying) d.tick(t); rings(t); limitSigns(); };
 // after the review: at most four signs on show at once. Speech comes first, then 'Send parcels here', then the name of the ring under a held pad,
 // then the walk signs (one that has just changed or is under the pointer before the others), and the Depot sign last
 function limitSigns() { let room = 4; const keep = (el, on) => { const ok = on && room > 0; if (ok) room--; el.style.visibility = ok ? '' : 'hidden'; };
   for (const p of Object.values(speech)) if (!p.hide) keep(p.el, true);
-  const hold = holding(); for (const P of S.pads) if (!P.sendSign.hide) keep(P.sendSign.el, !hold);   /* the second played review: no 'Send parcels here' while a pad is held */
+  const hold = holding(); for (const P of S.pads) if (!P.sendSign.hide) keep(P.sendSign.el, !hold && !P.sendWait);   /* the second played review: no 'Send parcels here' while a pad is held */
   /* the second played review: while a pad is held, every free ring's name shows, whatever else is on show; the walk signs and the Depot wait */
   for (const st of sites) if (st && !st.name.hide) st.name.el.style.visibility = st.nameOff ? 'hidden' : '';
   if (hold && sites.some((st) => st && !st.name.hide)) room = 0;
   const tnow = performance.now(), gs = Object.values(groups).filter((g) => g.sign.el.style.visibility !== 'hidden'), rank = (g) => (tnow < (g.fresh || 0) ? 2 : 0) + (S.hotG === g ? 1 : 0);
-  gs.sort((a, b) => rank(b) - rank(a)); for (const g of gs) keep(g.sign.el, true);
+  const btn = S.pads.filter((P) => !P.sendSign.hide && P.sendSign.el.style.visibility !== 'hidden').map((P) => { const r = P.sendSign.el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; });
+  gs.sort((a, b) => rank(b) - rank(a)); for (const g of gs) { const r = g.sign.el.getBoundingClientRect(); keep(g.sign.el, !btn.some((q) => hits({ l: r.left, t: r.top, r: r.right, b: r.bottom }, q, 2))); }
   if (!depotSign.hide) { keep(depotSign.el, true); depotLine.visible = depotSign.el.style.visibility !== 'hidden'; } }
 // decision 6: Florence's new words fade in over her old ones, so that her box is never empty; the old words stay on top while they fade out
 { const box = $('say'); new MutationObserver((recs) => { const gone = recs.flatMap((r) => [...r.removedNodes]).filter((q) => q.nodeType === 1 && !q.classList.contains('ghost')); if (!gone.length) return;
@@ -748,7 +756,7 @@ window.sky.spotAt = (x, y, z) => spotOf(x, y, z);
 window.sky.padPx = (i) => { const P = S.pads[i]; return spotOf(P.base[0], P.base[1] + 0.3, P.base[2]); };
 window.sky.names = () => sites.filter((st) => st && !st.name.hide).map((st) => ({ n: st.n, shown: st.name.el.style.visibility !== 'hidden', line: !!(st.nameAt && Math.hypot(...st.nameAt) > 0) }));
 window.sky.lines = () => NAME_SVG.querySelectorAll('circle').length;
-window.sky.sendPx = (n) => { const P = S.pads.find((Q) => Q.site === n); if (!P || P.sendSign.hide || P.sendSign.el.style.visibility === 'hidden') return null; const r = P.sendSign.el.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; };
+window.sky.sendPx = (n) => { const P = S.pads.find((Q) => Q.site === n); if (!P || P.sendSign.hide || P.sendSign.el.style.visibility === 'hidden') return null; const r = P.sendSign.el.getBoundingClientRect(); return r.width ? [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)] : null; };
 window.sky.camPose = () => [...cam.position.toArray(), ...cam.quaternion.toArray(), cam.fov].map((v) => Math.round(v * 1e4) / 1e4);
 window.sky.clashes = () => { const out = [], box = (el) => { const r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; }, shown = (el) => el.style.display !== 'none' && el.style.visibility !== 'hidden' && el.offsetWidth;
   const mover = S.held || S.sel, pad = mover ? discBox(mover.base[0], mover.base[1] + 0.3, mover.base[2], PADR * 0.85) : null;

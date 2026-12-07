@@ -15,7 +15,7 @@ The play script is run from this folder. It uses port 8822 and the pre-installed
 
 ## The four counts
 
-The last full run (6 December 2026, after the repairs of the independent play) printed `moveOn 2, decisions 12, longestWait 10.2 s, firstAction 1.3 s`. The run with `--again` printed `moveOn 4, decisions 17, longestWait 10.2 s, firstAction 1.6 s`. The first action is the press on "Take off". All four counts are within the brief's limits.
+The last full run (6 December 2026, after the second round of repairs) printed `moveOn 2, decisions 12, longestWait 10.2 s, firstAction 1.5 s`. The run with `--again` printed `moveOn 4, decisions 17, longestWait 10.2 s, firstAction 1.6 s`. The first action is the press on "Take off". All four counts are within the brief's limits.
 
 The thirty drones gave 36 close calls on every run.
 
@@ -146,7 +146,7 @@ Run `node play.mjs --repairs` for these pictures (in `pictures/repairs/`, with `
 
 ## Second round of repairs after the independent play (6 December 2026)
 
-The reviewer played again and could still press "Show me thirty" by clicking again and again where "Come down" had been. The buttons after a landing now stand one above the other, left of an empty space where "Come down" stood (QUESTIONS.md 48). With the real mouse, after the first landing, ten quick clicks on that place with the buttons showing, and ten more after the second try at the landing, left the step at the first report. After the flight back, twenty quick clicks there left the step at the second report: "Show me thirty" was not pressed (pictures `r07` and `r09b`; under the pointer was the empty space). The corner note now reads "This is a trial level. Its words are placeholders." (QUESTIONS.md 49).
+The reviewer played again and could still press "Show me thirty" by clicking again and again where "Come down" had been. The buttons after a landing now stand one above the other, left of an empty space where "Come down" stood (QUESTIONS.md 48). With the real mouse, after the first landing, ten quick clicks on that place with the buttons showing, and ten more after the second try at the landing, left the step at the first report. After the flight back, twenty quick clicks there left the step at the second report: "Show me thirty" was not pressed (pictures `r07` and `r09b`; under the pointer was the empty space). The same proof passed at 1024 by 768 and 1280 by 680 (`pictures/repairs-1024x768/`, `pictures/repairs-1280x680/`), with every fit check clean. The corner note now reads "This is a trial level. Its words are placeholders." (QUESTIONS.md 49).
 
 ## What is still weak
 

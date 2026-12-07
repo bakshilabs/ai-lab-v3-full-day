@@ -15,12 +15,13 @@ Serve `docs/redesign` and open `concepts/sky-routes/levels/2-landing-pads/index.
 For checking only, the address takes `?at=send|result|built&pads=NNN`, `?tried=NNN,NNN` and `?hold=0` (a pad held, so that the rings and names show). `?speed=2` plays everything faster.
 
 - `node proof.mjs` makes the proof pictures for the repairs after the played review, at 1280 by 720, in `pictures/review-repairs/`. Every press, move, release and click in it is a real mouse action at a pixel position; it asks the page only where things are and whether any sign covers what it must not. It draws a small arrow where the mouse is, because a screenshot does not show the pointer.
+- `node proof2.mjs` makes the proof pictures for the second round of repairs in `pictures/review-repairs-2/` (`--size 1024x768 --only A` for another size). Each drag aims once before the press, then presses, moves in steps and releases, and the script reports whether the camera moved between the press and the release.
 
 The contact sheets are listed below, under "The contact sheets".
 
 ## The four counts
 
-In the run after the repairs for the played review (6 December 2026), the sample path printed `moveOn` 1, `decisions` 5, `longestWait` 9.6 seconds and `firstAction` 1.3 seconds. The limits are 6 or fewer, 5 or more, 12 or less and under 30, so all four are within them. `--again` printed 1, 6, 9.6 and 1.3; the slow-motion run printed 1, 5, 9.2 and 1.4; `--sites 247` printed 0, 3, 9.7 and 1.4; and `--sites 568` printed 0, 3, 9.4 and 1.6. The time a low view is held for a picture (a check-only hold, see `QUESTIONS.md` item 34) is not counted in the longest wait. Every run ended with no page error, and the fit check found nothing cut or small at 1280 by 720, 1280 by 680 and 1024 by 768.
+In the run after the second round of repairs for the played review (6 December 2026), the sample path printed `moveOn` 1, `decisions` 5, `longestWait` 9.4 seconds and `firstAction` 1.2 seconds. The limits are 6 or fewer, 5 or more, 12 or less and under 30, so all four are within them. `--again` printed 1, 6, 9.7 and 1.5; the slow-motion run printed 1, 5, 9.3 and 1.2; `--sites 247` printed 0, 3, 9.8 and 1.5; and `--sites 568` printed 0, 3, 9.6 and 1.3. The time a low view is held for a picture (a check-only hold, see `QUESTIONS.md` item 34) is not counted in the longest wait. Every run ended with no page error, and the fit check found nothing cut or small at 1280 by 720, 1280 by 680 and 1024 by 768.
 
 ## The brief's "finished" checklist
 
@@ -89,6 +90,14 @@ The independent reviewer who played the joined game found three faults in this l
 - Proof pictures 01 to 14 were taken after the last change. Pictures 15 to 25 were taken one change earlier, before speech signs were also kept off each other on the result; that change touches only the speech signs on the floor, and the check found no overlap in those pictures.
 - A check in the page (`window.sky.clashes()`) looks for every such overlap; it found none in any proof picture, nor on four results at each of the three window sizes.
 
+## The second round of repairs after the played review (6 December 2026)
+
+The independent reviewer played again ("Second play, after repairs" in REVIEW-played.md, items 3 and 13). The repairs are described in `QUESTIONS.md` item 44, and the proof pictures are in `pictures/review-repairs-2/` with the sheet `pictures/review-repairs-2/sheet.jpg` (made by `proof2.mjs`). In short:
+
+- The camera holds completely still from the press on a pad until it is let go, and from a click that picks a pad up until a ring is clicked. It no longer leans in after a pad is set down either. Every drag in `proof2.mjs` is made as a person makes it: the target is looked at once before the press and never again, then the mouse is pressed, moved in steps with pauses, and released. The camera's position, turn and angle are compared at the press, at every step and just before the release.
+- Every free ring's name shows while a pad is held. A name stands right beside its ring when there is room; otherwise it stands further out, joined to its ring by a thin dark line. A name always stands over the board or the table, and never across another name's line. The check in the page (`window.sky.clashes()`) now also reports a name that is missing or that is not over the board or the table.
+- A click on a placed pad picks it up, and a click on a ring then moves it. The parcels are sent with the "Send parcels here" buttons, which are hidden while a pad is held and never stand on any pad. `play.mjs` and `proof.mjs` now send by those buttons. A button keeps its place while that place stays clear, so it does not move away as the pointer comes to it, and a walk sign that would lie on a button waits out of sight. The proofs found one more fault, now repaired: in the first frame after a sending, a button that came back into sight was drawn far from its pad (on this slow machine for half a second), so the next click missed it; such a button now waits that one frame out of sight.
+
 ## The contact sheets
 
 - `pictures/play/sheet.jpg`: the sample path, all 23 pictures.
@@ -98,6 +107,7 @@ The independent reviewer who played the joined game found three faults in this l
 - `pictures/check/sheet-fit.jpg`: the opening, two results and the end at 1024 by 768, 1280 by 680 and 1280 by 720.
 - `pictures/check/sheet-low-views.jpg`: the low view of each of the eight places.
 - `pictures/review-repairs/sheet.jpg`: the proofs of the repairs after the played review.
+- `pictures/review-repairs-2/sheet.jpg`: the proofs of the second round of repairs (the still camera, all the names with their lines, the send buttons and moving a placed pad by clicks), at 1280 by 720, with parts of it at 1024 by 768 and 1280 by 680 in folders of their own.
 
 ## The proud test, round 3 (after the director's decisions)
 
@@ -118,7 +128,7 @@ I cannot honestly give a plain yes to questions 3 and 4 while those points stand
 ## What is still weak
 
 - At 1024 by 768 the grandmother and her friend are cut by the right edge of the picture.
-- When a pad is held over the Hill Top green, the hospital hides the ring under it; the name "Hill Top green" and the pad itself show where it will land. The held pad, seen from the table, is thin and edge-on when it is far back on the hill.
+- When a pad is held over the Hill Top green, the hospital hides the ring under it; the name "Hill Top green" and the pad itself show where it will land. The held pad, seen from the table, is thin and edge-on when it is far back on the hill. Because the camera no longer leans in, the rings at the back of the table stay small while a pad is held, and the names of the back rings often need a line.
 - In the table view the pads are small, so a "Send parcels here" sign that stands to the side of its pad can be read as belonging to a neighbouring pad.
 - The people's reactions (pointing, covering ears, shrugging, cheering) last 1.4 to 2.4 seconds, and the pictures on this machine take 4 to 8 seconds each, so no picture of this round catches one.
 - The low view of the Hill Top stays higher than the others, because the hospital and trees close it in.
@@ -129,7 +139,7 @@ I cannot honestly give a plain yes to questions 3 and 4 while those points stand
 
 - I heard no sound, so I did not check the sounds of the room, the drones or the cheer.
 - I did not see the low views move: on this machine they can be pictured only when held, so their smoothness and their two-second length were not seen by eye.
-- I played the click-then-click way once in the proof, but not taking a pad back to the tray.
+- I played the click-then-click way from the tray and for a placed pad, but not taking a pad back to the tray by clicks.
 - I did not check the level inside the joined game, or the `?next=` button.
 - I did not measure the frame rate.
 - I did not catch the passing drones in the window or the drift of its clouds in a picture; both were written and run with no page error, but not seen.

@@ -32,11 +32,11 @@ Each line below is the brief's own line, followed by what the last runs on 6 Dec
 
 ## The four counts
 
-These are the numbers printed by the last runs on 6 December 2026, after the repairs from the played review. The limits are 6 or fewer moves on, 5 or more decisions, a longest wait of 12 seconds or less, and a first action in under 30 seconds. All three runs are within every limit.
+These are the numbers printed by the last runs on 6 December 2026, after the second repairs from the played review. The limits are 6 or fewer moves on, 5 or more decisions, a longest wait of 12 seconds or less, and a first action in under 30 seconds. All three runs are within every limit.
 
-- `node play.mjs` printed 2 moves on, 5 decisions, a longest wait of 10.5 seconds and a first action after 2.1 seconds.
-- `node play.mjs --bad` printed 2 moves on, 6 decisions, a longest wait of 10.5 seconds and a first action after 1.9 seconds.
-- `node play.mjs --again` printed 3 moves on, 5 decisions, a longest wait of 10.3 seconds and a first action after 1.4 seconds.
+- `node play.mjs` printed 2 moves on, 5 decisions, a longest wait of 10.1 seconds and a first action after 1.9 seconds.
+- `node play.mjs --bad` printed 2 moves on, 6 decisions, a longest wait of 10.4 seconds and a first action after 1.6 seconds.
+- `node play.mjs --again` printed 3 moves on, 5 decisions, a longest wait of 10.4 seconds and a first action after 1.4 seconds.
 
 ## Part B: the feel
 
@@ -95,3 +95,13 @@ These repairs answer faults 5, 6, 9 and 15 of `sky-routes/REVIEW-played.md`. No 
 - Florence's box has words at the start of every run, the first time and on repeats.
 - No pin sits under the title, the chips or the card, and no two pins overlap, at the end of the morning, at the end of the afternoon, on the whole day, and with the tab open. The tab now shows its words.
 - Each part runs for 10 seconds and a repeat for 8.
+
+## Second repairs after the played review (6 December 2026)
+
+These repairs answer the reviewer's second play (the section "Second play, after repairs" of `sky-routes/REVIEW-played.md`). They are items 59 to 63 in QUESTIONS.md. The proof is `pictures/mouse-2/sheet.jpg`, made from real mouse play of the joined game at 1280 by 720 with two pads in no-fly zones: a first day with no rules for surprises, the board after the day, "Move the pad", rules for every surprise, and "Run the whole day again". The same play at 1280 by 680 and 1024 by 768 found the same results.
+
+- After "Run the whole day again" the morning ended with "The morning brought 1 thing that went wrong" beside "Close calls: 1" and one pin, and the afternoon and evening ended calm beside counts of 0 and no pins.
+- The board showed every row without scrolling at all three sizes, with the four "Last time" lines and both pad notes, and no word smaller than 14 pixels.
+- "Drone 17: sensor broken" and "Market day" were inside the picture and clear of the title and the card, and the open note from the afternoon closed when the evening began.
+- On the first day, with 17 pins on the whole day, no pin was under the title or the card and no two pins overlapped.
+- "Move the pad" moved the pad from the School roof to the West Homes green while Florence said so in one sentence.

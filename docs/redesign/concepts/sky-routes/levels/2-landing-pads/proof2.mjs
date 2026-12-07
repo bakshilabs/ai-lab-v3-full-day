@@ -5,11 +5,13 @@
 // The page is asked only where things are (spot, spotAt, sendPx), how the camera stands (camPose), which names show (names, lines) and whether any sign
 // covers what it must not (clashes); it is never asked to do anything.
 //   node proof2.mjs            all the proofs, one after another
+//   node proof2.mjs --size 1024x768 --only A   at another size, in a folder of its own
 //   node proof2.mjs --only A   one part: A placing, moving by clicks and sending; B the 'Send parcels here' buttons for more sets of pads
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' };
-const PORT = 8823, W = 1280, H = 720, OUT = path.join(here, 'pictures/review-repairs-2');
+const SIZE = process.argv.includes('--size') ? process.argv[process.argv.indexOf('--size') + 1] : '1280x720', [W, H] = SIZE.split('x').map(Number);
+const PORT = 8823, OUT = path.join(here, SIZE === '1280x720' ? 'pictures/review-repairs-2' : `pictures/review-repairs-2/${SIZE}`);
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
 await new Promise((r) => srv.once('listening', r));
 const args = process.argv.slice(2), only = args.includes('--only') ? args[args.indexOf('--only') + 1] : null;
@@ -41,7 +43,8 @@ const drag = async (p, from, to, stops = [], pauses = 6) => { await still(p); co
   const placed = await p.evaluate(() => window.sky.padSites());
   const line = `drag ${from} -> ${typeof to === 'string' ? to : JSON.stringify(to)}: camera ${moved ? 'MOVED' : 'still'} from press to release; pads now ${JSON.stringify(placed)}`; if (moved) faults++; console.log(`   ${line}`); return placed; };
 const clickAt = async (p, x, y) => { await p.mouse.move(x, y, { steps: 6 }); await p.waitForTimeout(300); await p.mouse.click(x, y); };
-const sendBy = async (p, n) => { for (let k = 0; k < 30; k++) { await still(p); const q = await p.evaluate((m) => window.sky.sendPx(m), n); if (q) { await clickAt(p, ...q); try { await p.waitForFunction((m) => window.sky.sentSites().includes(m), n, { timeout: 8000 }); return; } catch (e) { /* again */ } } await p.waitForTimeout(500); } console.log(`   could not send ${n}`); faults++; };
+const sendBy = async (p, n) => { for (let k = 0; k < 30; k++) { await still(p); await p.waitForTimeout(600); const q = await p.evaluate((m) => window.sky.sendPx(m), n); if (q) { await p.mouse.move(...q, { steps: 6 }); await p.waitForTimeout(300); const q2 = await p.evaluate((m) => window.sky.sendPx(m), n);
+      if (!q2 || Math.hypot(q2[0] - q[0], q2[1] - q[1]) > 6) { console.log(`   the button of ${n} moved as the pointer came to it: ${JSON.stringify(q)} -> ${JSON.stringify(q2)}`); faults++; } await clickAt(p, ...q); try { await p.waitForFunction((m) => window.sky.sentSites().includes(m), n, { timeout: 8000 }); return; } catch (e) { /* again */ } } await p.waitForTimeout(500); } console.log(`   could not send ${n}`); faults++; };
 const press = (p, words) => p.click(`button:text-is("${words}")`);
 
 if (!only || only === 'A') {
