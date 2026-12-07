@@ -270,7 +270,7 @@ function valley() {
       else { N.green--; used.set(i, 'green'); hush(); famAt(); addGreen(i); chime(); } draw(); };
     P.forEach(([x, y, z], i) => { const free = () => open && !used.has(i) && N[tool] > 0, taken = () => open && used.has(i) && used.get(i) !== 'green';
       const a = hitBox(s, g, x, y, z, 3.3, 0.35, 3.3, free, () => put(i)), b = hitBox(s, g, x, y, z, 2.9, 2.9, 2.6, taken, () => takeBack(used.get(i)));
-      a.lure = lure(g, x, y, z, 1.95, 2.6, free); b.lure = lure(g, x, y, z, 2.15, 1.2, taken, true); });   // an empty place: ring, beam and sparkles; a placed home (a tap takes it back): a smaller set
+      a.lure = lure(g, x, y, z, 1.75, 1.6, free); b.lure = lure(g, x, y, z, 2.05, 0.9, taken, true); });   // an empty place: ring, beam and sparkles; a placed home (a tap takes it back): a smaller set
     s.spot = (name, i) => [P[i][0], P[i][1] + 0.3, P[i][2]]; };
 
   // ---- the town, seen from close by. The family now stands at its own home, and the rain comes once more ------------------------------
