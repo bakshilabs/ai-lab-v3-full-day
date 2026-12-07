@@ -26,7 +26,7 @@ for (const k of Mo.SURPRISE) { const v = QS.get(k); if (v && Mo.CARDS[k].choices
 const shownCount = {};   // the number each count shows, for rolling (B2.6)
 const counts = { moveOn: 0, decisions: 0, longestWait: 0, firstAction: null };
 const S = { step: 'morning', pads: [...rec.pads], part: null, run: null, u: 0, clock: 480, running: false, busy: false, holdAt: QS.get('hold') ? +QS.get('hold') : null, heldAt: -1, heldMs: 0,
-  runs: { morning: [], afternoon: [], evening: [] }, shown: {}, flow: null, seenDay: false, first: null, totalRuns: 0, saidFaster: false, boardOpen: false, page: {}, h: -1, mi: -1 };
+  runs: { morning: [], afternoon: [], evening: [] }, shown: {}, restored: {}, flow: null, seenDay: false, first: null, totalRuns: 0, saidFaster: false, boardOpen: false, page: {}, h: -1, mi: -1 };
 
 // ---- the town, seen from high up ---------------------------------------------------------------------------------------------------------
 let lookT = 8, look = districtLook({ time: 8, view: 'high' });
@@ -238,7 +238,7 @@ async function runClock(sec, fn) { let from = 0; for (;;) { const to = Math.max(
 
 async function runPart(part, { instant = false } = {}) {
   if (S.busy) return; S.busy = true;
-  const list = S.runs[part], i = list.length, repeat = i > 0, [c0, c1] = Mo.PART_CLOCK[part], closedIdx = part === 'afternoon' ? i % 3 : -1, cp = closedIdx >= 0 ? padAt(closedIdx) : [0, 0, 0];
+  const list = S.runs[part], i = list.length, repeat = i > (S.restored[part] || 0), [c0, c1] = Mo.PART_CLOCK[part], closedIdx = part === 'afternoon' ? i % 3 : -1, cp = closedIdx >= 0 ? padAt(closedIdx) : [0, 0, 0];
   const run = { part, i, rules: snapRules(), events: Mo.partEvents(part, R, [cp[0], cp[2]]).map((e) => ({ ...e, u: (e.min - c0) / (c1 - c0) * 10 })), clock: c0, closedIdx, pins: [] };
   for (const p of PARTS) showPinsOf(p, -1); sentence.hide = true; sentenceOf = null;   /* only this run's pins stand, and a note left open from an earlier part closes (REVIEW-played.md, second play) */
   list.push(run); S.shown[part] = i; S.totalRuns++; behindN = 0; if (!instant) hideSpot();
@@ -253,7 +253,7 @@ async function runPart(part, { instant = false } = {}) {
   if (instant) for (let k = 1; k <= 100; k++) advance(k / 10, true);
   else await runClock(S.dur, (k) => advance(k * 10, false));
   S.running = false; if (part === 'afternoon') windSound(false);
-  S.busy = false; if (!instant) afterPart(run); else setTheta(thetaOf(c1));
+  S.busy = false; if (!instant) { saveTries(); afterPart(run); } else setTheta(thetaOf(c1));
   return run; }
 
 // ---- the pins ---------------------------------------------------------------------------------------------------------------------------------------
@@ -349,7 +349,10 @@ function afterPart(run) { const part = run.part, next = NEXT[part], allRun = PAR
 function openDay() { hideSpot(); FEEL.rows = false; FEEL.waved = false; S.step = 'day'; S.seenDay = true; S.flow = null; S.first = firstDay(); for (const p of PARTS) { S.shown[p] = S.runs[p].length - 1; showPinsOf(p, S.shown[p]); S.page[p] = null; }
   showCounts(false); app.classList.add('day'); renderDay(); }
 function renderDay(line = null) { const d = dayNow(), good = KINDS.every((k) => Mo.MARKS[k](d[k]) === 'g');
-  const say = line ? [line] : [good ? 'Thirty craft flew all day. Nobody steered them, and nothing went wrong, because your rules covered everything the day brought.' : 'That was the day. Each pin shows where a rule was missing, too loose or too strict. You can change your rules and run any part again.'];
+  /* REVIEW-played.md, third play: Florence said "nothing went wrong" beside "1 flight was late". She now says it only when the counts beside her
+     show nothing at all: no close call, no late flight, no loud moment and all 30 journeys finished. Otherwise she says the other sentence. */
+  const none = d.close === 0 && d.late === 0 && d.noisy === 0 && d.finished >= 30;
+  const say = line ? [line] : [none ? 'Thirty craft flew all day. Nobody steered them, and nothing went wrong, because your rules covered everything the day brought.' : 'That was the day. Each pin shows where a rule was missing, too loose or too strict. You can change your rules and run any part again.'];
   for (const old of document.querySelectorAll('.dcounts, .daycard')) old.remove();
   const dcs = document.createElement('div'); dcs.className = 'dcounts';
   dcs.innerHTML = KINDS.map((k) => { const m = Mo.MARKS[k](d[k]); return `<div class="dc">${ICON[k]}<span>${esc(Mo.COUNT_SENTENCE[k](d[k]))}</span><i class="mark ${m}">${{ g: '✓', f: '–', p: '✕' }[m]}</i></div>`; }).join('');
@@ -410,7 +413,8 @@ async function movePad(area) { const site = Mo.lockedAreas(S.pads)[area], idx = 
   S.moved = `The pad has moved from ${the(SITES[site - 1].name)} to ${the(SITES[to - 1].name)}, so ${zone} can be a no-fly zone again.`; says([S.moved]);
   S.pads[idx] = to; town.pads[idx].n = to; town.pads[idx].site = SITES[to - 1]; computeRoutes(); smooth(2.5);
   await tw(2.5, (k) => { const e = ease(k); g.position.set(a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e + Math.sin(Math.PI * k) * 14, a[2] + (b[2] - a[2]) * e); });
-  R.zones[area] = true; updateGlass(); chime(); await new Promise((r) => setTimeout(r, 1800 / SPEED));
+  R.zones[area] = true; updateGlass(); chime(); writeRec((o) => { o.pads = [...S.pads]; });   /* the moved pad is kept at once, so that it is not lost if the child leaves without keeping the day (REVIEW-played.md, third play) */
+  await new Promise((r) => setTimeout(r, 1800 / SPEED));
   S.boardOpen = true; app.classList.add('boarding'); board.hidden = false; renderBoard(); setTray([btn('Back to the sky', 'sun', closeBoard)]); }
 const setTray = (els) => $('tray').replaceChildren(...els);
 /* The surprise that has just happened (REVIEW-independent.md, Thirty in the Sky): when a part ends with a pin that a surprise rule could have prevented,
@@ -419,18 +423,39 @@ const setTray = (els) => $('tray').replaceChildren(...els);
 const spot = document.createElement('div'); spot.className = 'spot desk'; spot.hidden = true; let spotOf = null;
 // the card stands just below its place on the screen, so that the pins, which stand above their places, stay clear
 const SPOT_AT = { rush: () => [39, 5, -13], wind: () => (sock ? sock.getWorldPosition(new THREE.Vector3()).toArray() : [55, 4, 12]), pad: (run) => padAt(run.closedIdx), sensor: () => [d17.cr.x, d17.cr.y, d17.cr.z] };
-function showSpot(run) { const ev = [...run.events].reverse().find((e) => Mo.SURPRISE.includes(e.card)); if (!ev) return hideSpot(); spotOf = { card: ev.card, run, at: SPOT_AT[ev.card](run) }; renderSpot(); $('view').append(spot); spot.hidden = false; }
-function renderSpot() { const card = spotOf.card, r = spotOf.run, last = Mo.lastTime(r.events.filter((e) => e.card === card));
-  spot.innerHTML = `<div class="hd">${PIC[card]}<h3>${esc(Mo.CARDS[card].title)}</h3>${last ? `<p class="last">${esc(last)}</p>` : ''}</div><div class="ch">${Mo.CARDS[card].choices.filter(([v]) => v !== 'none').map(([v, w]) => { const i = Mo.CARDS[card].choices.findIndex(([q]) => q === v); return cardBtn(card, i, w, R[card] === v); }).join('')}</div>`; }
+/* REVIEW-played.md, third play: when a part brought two surprises, only the last card was shown. Every surprise card of the part is now shown, one after
+   another, in the order they happened: a choice on one card brings the next, and "Next surprise" turns to it without a choice. */
+function showSpot(run) { const cards = [...new Set(run.events.map((e) => e.card).filter((c) => Mo.SURPRISE.includes(c)))]; if (!cards.length) return hideSpot();
+  spotOf = { cards, k: 0, card: cards[0], run, at: SPOT_AT[cards[0]](run) }; renderSpot(); $('view').append(spot); spot.hidden = false; }
+function spotTo(k) { if (!spotOf) return; spotOf.k = (k + spotOf.cards.length) % spotOf.cards.length; spotOf.card = spotOf.cards[spotOf.k]; spotOf.at = SPOT_AT[spotOf.card](spotOf.run); renderSpot(); beep(700, 0.05); }
+function renderSpot() { const card = spotOf.card, r = spotOf.run, last = Mo.lastTime(r.events.filter((e) => e.card === card)), many = spotOf.cards.length > 1;
+  spot.innerHTML = `<div class="hd">${PIC[card]}<h3>${esc(Mo.CARDS[card].title)}</h3>${many ? `<span class="of">${spotOf.k + 1} of ${spotOf.cards.length}</span><button class="cb nx" data-next="1">Next surprise</button>` : ''}${last ? `<p class="last">${esc(last)}</p>` : ''}</div><div class="ch">${Mo.CARDS[card].choices.filter(([v]) => v !== 'none').map(([v, w]) => { const i = Mo.CARDS[card].choices.findIndex(([q]) => q === v); return cardBtn(card, i, w, R[card] === v); }).join('')}</div>`; }
 function hideSpot() { spotOf = null; spot.hidden = true; spot.remove(); }
-spot.onclick = (e) => { const b = e.target.closest('button'); if (!b || b.disabled) return; const card = b.dataset.card, [v] = Mo.CARDS[card].choices[+b.dataset.i]; if (R[card] !== v) setRule(card, v); renderSpot(); };
+spot.onclick = (e) => { const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.dataset.next) { spotTo(spotOf.k + 1); return; }
+  const card = b.dataset.card, [v] = Mo.CARDS[card].choices[+b.dataset.i]; if (R[card] !== v) setRule(card, v); renderSpot();
+  if (spotOf.k < spotOf.cards.length - 1) { const at = spotOf; setTimeout(() => { if (spotOf === at && at.card === card) spotTo(at.k + 1); }, 700 / SPEED); } };
 // each picture: the card stands above its place, kept whole inside the picture
 function placeSpot() { if (!spotOf || spot.hidden) return; const v = new THREE.Vector3(...spotOf.at).project(cam), V = $('view'), w = V.clientWidth, h = V.clientHeight, sw = spot.offsetWidth, sh = spot.offsetHeight;
   const x = clamp((v.x + 1) / 2 * w - sw / 2, 10, w - sw - 10), y = clamp((1 - v.y) / 2 * h + 34, 70, h - sh - 10); spot.style.left = `${Math.round(x)}px`; spot.style.top = `${Math.round(y)}px`; }
 
+// ---- what is kept between visits -------------------------------------------------------------------------------------------------------------
+function writeRec(fn) { let o = {}; try { const t = localStorage.getItem('skyroutes.v1'); const v = t ? JSON.parse(t) : null; if (v && typeof v === 'object') o = v; } catch (e) { o = {}; } fn(o); try { localStorage.setItem('skyroutes.v1', JSON.stringify(o)); } catch (e) { /* the level still plays */ } }
+/* REVIEW-played.md, third play: the tries of each part ("Mornings, Afternoons, Evenings") were forgotten on a new visit. The rules of each try are kept
+   in the record (field fleetTries, the last 8 of each part), and on the next visit each try is run again at once, without being shown, so that the rows
+   of tries and their pins come back. The first run of each part on the new visit still runs at full length. */
+const TRY_KEYS = ['zones', 'extra', 'gap', 'heights', 'way', 'rush', 'wind', 'pad', 'sensor'];
+function saveTries() { writeRec((o) => { o.fleetTries = Object.fromEntries(PARTS.map((p) => [p, S.runs[p].slice(-8).map((r) => r.rules)])); }); }
+async function restoreTries() { let t = null; try { const o = JSON.parse(localStorage.getItem('skyroutes.v1') || 'null'); t = o && o.fleetTries; } catch (e) { t = null; } if (!t || typeof t !== 'object') return;
+  const keep = JSON.parse(JSON.stringify(snapRules()));
+  for (const p of PARTS) { const list = Array.isArray(t[p]) ? t[p].slice(-8) : []; for (const r of list) { if (!r || typeof r !== 'object') continue;
+    for (const k of TRY_KEYS) if (k in r) R[k] = k === 'zones' ? { ...R.zones, ...r.zones } : r[k]; await runPart(p, { instant: true }); }
+    S.restored[p] = S.runs[p].length; }
+  for (const k of TRY_KEYS) R[k] = k === 'zones' ? { ...keep.zones } : keep[k];
+  for (const p of PARTS) showPinsOf(p, -1); S.run = null; S.part = null; S.totalRuns = 0; hideSpot(); }
+
 // ---- the end ----------------------------------------------------------------------------------------------------------------------------------------
 function keepDay() { counts.moveOn++; let o = {}; try { const t = localStorage.getItem('skyroutes.v1'); const v = t ? JSON.parse(t) : null; if (v && typeof v === 'object') o = v; } catch (e) { o = {}; }
-  o.fleet = Mo.fleetField(R, S.pads, S.totalRuns, firstDay(), dayNow()); try { localStorage.setItem('skyroutes.v1', JSON.stringify(o)); } catch (e) { /* the level still plays */ }
+  o.fleet = Mo.fleetField(R, S.pads, S.totalRuns, firstDay(), dayNow()); o.pads = [...S.pads]; try { localStorage.setItem('skyroutes.v1', JSON.stringify(o)); } catch (e) { /* the level still plays */ }
   S.step = 'end'; hideSpot(); app.classList.remove('day'); app.classList.add('ending'); showCounts(false); sentence.hide = true; for (const p of PARTS) showPinsOf(p, -1);
   const framed = window.parent !== window, next = QS.get('next'); try { if (framed) window.parent.postMessage({ skyRoutes: 'end', part: '5-thirty-in-the-sky' }, '*'); } catch (e) { /* played by itself */ }
   const last = framed && next ? btn(next, 'sun', () => { counts.moveOn++; window.parent.postMessage({ skyRoutes: 'next', part: '5-thirty-in-the-sky' }, '*'); }) : btn('Play again', 'sun', () => { counts.moveOn++; location.href = location.pathname; });
@@ -543,7 +568,10 @@ function camera(t) { if (S.step === 'end') return; stepCut(8); const idle = !S.r
   if (k > 0) { const P = FEEL.lean.p; eye = eye.map((v, i) => v + (P[i] - v) * k); at = at.map((v, i) => v + (P[i] - v) * k); }
   // the cut jumps (a glide from the high circle to street level would pass through towers); a quick dip of the picture hides each jump
   let fov = 40 + 4 * q; const cv = cutView(eye); if (cv) { const [w, E, A] = cv; if (w >= 0.5) { eye = E; at = A; fov = 50; } }
-  const near = S.nearView = !!(cv && cv[0] >= 0.5);   // in a low view a craft close by is drawn nearer its true size, so it does not fill the picture for (const c of C) for (const h of c.halo) h.scale.setScalar(near ? 1.2 : 3.4);
+  const near = S.nearView = !!(cv && cv[0] >= 0.5);
+  /* REVIEW-played.md, third play: in the morning's low view in Market Row a car or bus once drove through the camera and filled the picture with a dark
+     block. While a low view is on, any vehicle of the town within a few units of the camera is left out of the picture. */
+  for (const v of (town.traffic && town.traffic.list) || []) v.p.visible = !(near && Math.hypot(v.x - eye[0], v.z - eye[2]) < 5 + v.len / 2);   // in a low view a craft close by is drawn nearer its true size, so it does not fill the picture for (const c of C) for (const h of c.halo) h.scale.setScalar(near ? 1.2 : 3.4);
   const dip = cv ? Math.max(0, 1 - Math.abs(cv[0] - 0.5) / 0.5) : 0; if (!dipEl.isConnected) $('view').append(dipEl); dipEl.style.opacity = (dip * dip * 0.92).toFixed(3);
   s.eye = eye; s.at = at; s.fov = fov; }
 const dipEl = Object.assign(document.createElement('div'), { className: 'dip' });
@@ -621,6 +649,7 @@ computeRoutes(); for (const c of C) { if (c.kind !== 'em') { const [A, Bp] = [c.
 setScene(s); start(); layout();
 requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('ready')));   // B4.3: the page fades in once the first picture is drawn
 const AT = QS.get('at');
+if (!AT) await restoreTries();
 if (['afternoon', 'evening', 'day'].includes(AT)) {
   await runPart('morning', { instant: true }); if (AT !== 'afternoon') await runPart('afternoon', { instant: true }); if (AT === 'day') await runPart('evening', { instant: true });
   if (AT === 'day') openDay(); else afterPart(S.runs[AT === 'afternoon' ? 'morning' : 'afternoon'].at(-1));

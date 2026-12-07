@@ -42,3 +42,5 @@ html, body { background: #8fc8f0; }
 /* independent review: Florence's bubble is about 60 per cent of the band wide */
 .band .say { flex: 0 1 60vw; max-width: none; } .band .tray { flex: 1 1 180px; }
 #say:empty { visibility: hidden; }   /* played review (6 December 2026): Florence's box is never shown empty, for example while the page loads */
+/* third play (7 December 2026): the tag of the one that waits answers a click with a small wobble; it is a sign, not a button, so it stays white */
+.plate.edge { pointer-events: auto; cursor: default; } .plate.edge.nudge { animation: nudge 0.45s ease-out; } @keyframes nudge { 25% { rotate: -4deg; scale: 1.08; } 60% { rotate: 3deg; } }

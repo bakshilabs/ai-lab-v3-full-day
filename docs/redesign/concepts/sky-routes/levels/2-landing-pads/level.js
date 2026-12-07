@@ -257,9 +257,15 @@ const ringMat = () => new THREE.MeshBasicMaterial({ color: YELLOW.clone(), trans
 // where each site's name sign sits while a pad is held, as a CSS transform from the middle of its ring, chosen so that no name covers another ring, a sign or a face (QUESTIONS.md 5)
 const RIGHT = 'translate(16px, -50%)', LEFT = 'translate(calc(-100% - 16px), -50%)';
 const NAME_AT = { 1: RIGHT, 2: 'translate(-50%, calc(-100% - 14px))', 3: 'translate(-20%, 14px)', 4: LEFT, 5: RIGHT, 6: RIGHT, 7: LEFT, 8: RIGHT };
+// two flat ring shapes as one shape, for the dark edges of a ring
+function mergeTwo(a, b) { const g = new THREE.BufferGeometry(), pa = a.attributes.position.array, pb = b.attributes.position.array, n = pa.length / 3, ia = [...a.index.array], ib = [...b.index.array].map((i) => i + n);
+  g.setAttribute('position', new THREE.Float32BufferAttribute([...pa, ...pb], 3)); g.setIndex([...ia, ...ib]); return g; }
 const sites = Mo.SITES.map((st) => { if (!st) return null; const [x, y, z] = st.at;
-  const ring = new THREE.Mesh(new THREE.RingGeometry(2.7, 3.5, 48), ringMat()); ring.rotation.x = -Math.PI / 2; ring.position.set(x, y + 0.12, z); ring.renderOrder = 3; s.g.add(ring);
-  const fill = new THREE.Mesh(new THREE.CircleGeometry(2.7, 48), new THREE.MeshBasicMaterial({ color: '#fff6c2', transparent: true, opacity: 0.25, depthWrite: false })); fill.rotation.x = -Math.PI / 2; fill.position.set(x, y + 0.1, z); s.g.add(fill);
+  /* the third played review: the rings were small and pale, so a ring is now a broad yellow band (3.2 to 4.5) with a thin dark edge inside and out, so that it reads on grass, roofs and paving alike */
+  const ring = new THREE.Mesh(new THREE.RingGeometry(3.2, 4.5, 56), ringMat()); ring.rotation.x = -Math.PI / 2; ring.position.set(x, y + 0.12, z); ring.renderOrder = 3; s.g.add(ring);
+  const edge = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: '#1d2a44', transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide }));
+  { const a = new THREE.RingGeometry(4.5, 4.85, 56), b = new THREE.RingGeometry(2.85, 3.2, 56); edge.geometry = mergeTwo(a, b); } edge.position.z = 0.01; edge.renderOrder = 3; ring.add(edge);
+  const fill = new THREE.Mesh(new THREE.CircleGeometry(3.2, 48), new THREE.MeshBasicMaterial({ color: '#fff6c2', transparent: true, opacity: 0.25, depthWrite: false })); fill.rotation.x = -Math.PI / 2; fill.position.set(x, y + 0.1, z); s.g.add(fill);
   const name = plate(s, st.name, [x, y + 0.3, z], 'site'); name.hide = true; name.el.style.transform = NAME_AT[st.n];
   return { ...st, x, y, z, ring, fill, name }; });
 const TRAY = [[-14, -0.6, 70], [0, -0.6, 70], [14, -0.6, 70]];
@@ -298,10 +304,10 @@ function spot(name) { const m = /^tray(\d)$/.exec(name), q = /^site(\d)$/.exec(n
 // after the played review: a ring that a building hides from the table view (the Hill Top green, behind the hospital) is drawn through the building
 // while a pad is held, so that it can always be seen; this is worked out once, from the camera, the first time a pad is held
 let hiddenRings = null;
-function findHiddenRings() { hiddenRings = new Set(); s.g.updateMatrixWorld(true); const no = new Set([held]); for (const st of sites) if (st) { no.add(st.ring); no.add(st.fill); } for (const P of S.pads) { P.p.group.traverse((q) => no.add(q)); no.add(P.ring); }
+function findHiddenRings() { hiddenRings = new Set(); s.g.updateMatrixWorld(true); const no = new Set([held]); for (const st of sites) if (st) { no.add(st.ring); no.add(st.fill); no.add(st.ring.children[0]); } for (const P of S.pads) { P.p.group.traverse((q) => no.add(q)); no.add(P.ring); }
   const meshes = []; s.g.traverse((o) => { const m = o.material; if (o.isMesh && !no.has(o) && m && !(m.transparent && m.opacity < 0.3)) meshes.push(o); });
   const rc = new THREE.Raycaster(), E = cam.position.clone();
-  for (const st of sites) { if (!st) continue; let blocked = 0; for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, p = new THREE.Vector3(st.x + Math.sin(a) * 3.1, st.y + 0.15, st.z + Math.cos(a) * 3.1), dir = E.clone().sub(p), L = dir.length(); rc.set(p, dir.normalize()); rc.near = 0.05; rc.far = L; if (rc.intersectObjects(meshes, false).length) blocked++; }
+  for (const st of sites) { if (!st) continue; let blocked = 0; for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, p = new THREE.Vector3(st.x + Math.sin(a) * 3.9, st.y + 0.15, st.z + Math.cos(a) * 3.9), dir = E.clone().sub(p), L = dir.length(); rc.set(p, dir.normalize()); rc.near = 0.05; rc.far = L; if (rc.intersectObjects(meshes, false).length) blocked++; }
     if (blocked >= 2) hiddenRings.add(st.n); } }
 // everything in the town that can stand in front of a held pad: the buildings, trees and ground, but not the pads, rings and signs of the level
 const OCC = new THREE.Raycaster(); let occList = null;
@@ -331,7 +337,7 @@ const segHits = (a, b, box, m = 2) => { for (let k = 1; k < 16; k++) { const x =
 function placeNames(active, mover) { const cr = canvas.getBoundingClientRect(), vr = view.getBoundingClientRect(), V = { l: cr.left + 4, t: cr.top + 4, r: cr.right - 4, b: cr.bottom - 4 };
   const free = sites.filter((st) => st && !st.name.hide); const lines = [];
   if (!active || !free.length) { for (const st of sites) if (st) st.nameAt = null; if (NAME_SVG.childElementCount) NAME_SVG.replaceChildren(); return; }
-  const rb = {}; for (const st of sites) if (st && st.ring.visible) rb[st.n] = discBox(st.x, st.y + 0.12, st.z, 3.6);
+  const rb = {}; for (const st of sites) if (st && st.ring.visible) rb[st.n] = discBox(st.x, st.y + 0.12, st.z, 5.0);
   const pad = mover ? discBox(mover.base[0], mover.base[1] + 0.3, mover.base[2], PADR) : null; const pc = pad ? [pad.cx, pad.cy] : [0, 0];
   const signs = [...document.querySelectorAll('.top > *, .plate.speech')].filter((q) => q.style.visibility !== 'hidden' && q.style.display !== 'none').map((q) => { const r = q.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; }).filter((q) => q.r > q.l);
   free.forEach((st) => { st.pri = st === S.target ? -1 : Math.hypot(rb[st.n].cx - pc[0], rb[st.n].cy - pc[1]); }); free.sort((a, b) => a.pri - b.pri);
@@ -342,7 +348,7 @@ function placeNames(active, mover) { const cr = canvas.getBoundingClientRect(), 
     const out = (side, g) => { const d = g * 0.7; return { r: [R.r + g, R.cy - h / 2], l: [R.l - g - w, R.cy - h / 2], u: [R.cx - w / 2, R.t - g - h], d: [R.cx - w / 2, R.b + g],
       ur: [R.r + d, R.t - d - h], ul: [R.l - d - w, R.t - d - h], dr: [R.r + d, R.b + d], dl: [R.l - d - w, R.b + d] }[side]; };
     const tries = []; for (const g of [8, 30, 56, 86, 120, 160]) for (const q of [...order, ...diag]) tries.push(out(q, g));
-    const lineOf = (x, y) => { const b = { l: x, t: y, r: x + w, b: y + h }, c = nearIn(b, R.cx, R.cy), e = ringEdge(R, c[0], c[1]); return Math.hypot(c[0] - e[0], c[1] - e[1]) > 14 ? [e, c] : null; };
+    const lineOf = (x, y) => { const b = { l: x, t: y, r: x + w, b: y + h }, c = nearIn(b, R.cx, R.cy), e = ringEdge(R, c[0], c[1]); return Math.hypot(c[0] - e[0], c[1] - e[1]) > 2 ? [e, c] : null; };   /* the third played review: every name is joined to its ring by a line, however near it stands */
     const ok = (x, y, strict, table = false) => { const b = { l: x, t: y, r: x + w, b: y + h }; if (b.l < V.l || b.r > V.r || b.t < V.t || b.b > V.b) return false; if (pad && hits(b, pad, 4)) return false;
       if (![[b.l, b.t], [b.r, b.t], [b.l, b.b], [b.r, b.b]].every(([px, py]) => overBoard(px, py, table))) return false;   /* never in the sky */
       if (lines.some((M) => segHits(M[0], M[1], b, 3))) return false;   /* never across another name's line */
@@ -354,9 +360,9 @@ function placeNames(active, mover) { const cr = canvas.getBoundingClientRect(), 
     const at = (keepAt && ok(...keepAt, true, true) ? keepAt : null) || tries.find(([x, y]) => ok(x, y, true)) || tries.find(([x, y]) => ok(x, y, true, true)) || tries.find(([x, y]) => ok(x, y, false, true));
     if (!at) { el.style.visibility = 'hidden'; st.nameOff = true; st.nameAt = null; continue; } st.nameOff = false; st.nameAt = [at[0] - R.cx, at[1] - R.cy];
     el.style.transform = `translate(${Math.round(at[0] - A[0])}px, ${Math.round(at[1] - A[1])}px)`; done.push({ l: at[0], t: at[1], r: at[0] + w, b: at[1] + h });
-    const L = lineOf(...at); if (L) lines.push(L); }
+    const L = lineOf(...at); st.hasLine = !!L; if (L) lines.push(L); }
   const svg = lines.map(([a, b]) => { const ax = a[0] - vr.left, ay = a[1] - vr.top, bx = b[0] - vr.left, by = b[1] - vr.top;
-    return `<line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.85"/><line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="#1d2a44" stroke-width="2.2" stroke-linecap="round"/><circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="3.2" fill="#1d2a44" stroke="#ffffff" stroke-width="1.5"/>`; }).join('');
+    return `<line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.9"/><line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="#1d2a44" stroke-width="2.8" stroke-linecap="round"/><circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="4" fill="#1d2a44" stroke="#ffffff" stroke-width="1.5"/>`; }).join('');
   if (NAME_SVG.innerHTML !== svg) NAME_SVG.innerHTML = svg; S.nameLines = lines.length; }
 // whether two lines cross
 function crosses([a, b], [c, d]) { const o = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])); return o(a, b, c) !== o(a, b, d) && o(c, d, a) !== o(c, d, b); }
@@ -365,8 +371,8 @@ function rings(t = performance.now() / 1000) {
   if (!S.held && !S.sel) S.target = null;
   for (const st of sites) { if (!st) continue; const taken = S.pads.some((P) => P.site === st.n && P !== mover); st.ring.visible = st.fill.visible = !taken;
     const tg = active && S.target === st, k = tg ? 1.3 : active ? 1 + Math.sin(t * 6) * 0.08 : 1; st.ring.scale.set(k, k, 1); st.ring.material.opacity = active ? 1 : 0.5; st.ring.material.color.copy(YELLOW).multiplyScalar(active ? 1.35 : 1); if (tg) st.ring.material.color.lerp(new THREE.Color('#ffffff'), 0.45);
-    st.fill.material.opacity = tg ? 0.75 : active ? 0.45 : 0.22; st.name.hide = !active || taken;
-    const through = active && hiddenRings && hiddenRings.has(st.n) && !(S.held && tg); st.ring.material.depthTest = st.fill.material.depthTest = !through; }
+    st.fill.material.opacity = tg ? 0.8 : active ? 0.55 : 0.25; st.name.hide = !active || taken;
+    const through = active && hiddenRings && hiddenRings.has(st.n) && !(S.held && tg); st.ring.material.depthTest = st.fill.material.depthTest = st.ring.children[0].material.depthTest = !through; st.ring.children[0].material.opacity = active ? 0.9 : 0.55; }
   placeNames(active, mover);
   for (const P of S.pads) { const on = S.step === 'send' && P.site && !P.sent && !S.locked && !S.sending && P !== mover; P.ring.visible = on; P.sendSign.hide = !on;
     if (on) { const [x, y, z] = padAt(P), k = 1 + Math.sin(t * 5 + P.i) * 0.06; P.ring.position.set(x, y + 0.9, z); P.ring.scale.set(k, k, 1); const side = P.site === 6 && S.pads.some((Q) => Q.site === 5), low = !side && (P.site === 5 || P.site === 6); /* with pads on both 5 and 6, the sign of 6 stands to the right of its pad so the two signs do not stack */ P.sendSign.el.classList.toggle('under', low); P.sendSign.pos.set(side ? x + PADR + 7 : x, y + 2, side ? z + 2 : low ? z + PADR + 1 : z - PADR - 1); } }
@@ -715,7 +721,8 @@ function keepIn() { const vw = view.clientWidth, vh = view.clientHeight;
      just above it, else just to its right, its left or below it, else a little higher; the first of these places that is clear wins */
   const ss = holding() ? [] : S.pads.filter((P) => !P.sendSign.hide); for (const P of S.pads) P.sendSign.el.style.translate = '';   /* the kit's nod animates margin-top, so the step uses translate */
   if (ss.length) { const cr = canvas.getBoundingClientRect(), rect = (q) => { const r = q.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; };
-    const other = [...document.querySelectorAll('.top > *')].filter((q) => q.style.visibility !== 'hidden' && q.style.display !== 'none').map(rect).filter((q) => q.r > q.l);
+    /* the third played review: speech bubbles count too, so that a button never lies on what someone is saying */
+    const other = [...document.querySelectorAll('.top > *, .plate.speech')].filter((q) => q.style.visibility !== 'hidden' && q.style.display !== 'none').map(rect).filter((q) => q.r > q.l);
     /* the second played review: every pad counts, wherever it is drawn now (lifted, gliding or still in the tray), with a little room round its rim */
     const discs = new Map(S.pads.map((P) => [P, discBox(P.base[0], P.base[1] + 0.6, P.base[2], PADR * 1.08)]));
     const done = []; ss.sort((a, b) => discs.get(a).t - discs.get(b).t);
@@ -723,7 +730,7 @@ function keepIn() { const vw = view.clientWidth, vh = view.clientHeight;
     for (const P of ss) { const B0 = rect(P.sendSign.el), w = B0.r - B0.l, h = B0.b - B0.t, own = discs.get(P);
       /* a button that is coming back into sight has no size yet in this frame; it waits one frame out of sight rather than flash in a wrong place */
       if (w < 1) { P.sendWait = true; continue; }
-      const spots = []; for (const g of [4, 18, 36, 60]) spots.push([own.cx - w / 2, own.t - g - h], [own.r + g, own.cy - h / 2], [own.l - g - w, own.cy - h / 2], [own.cx - w / 2, own.b + g],
+      const spots = []; for (const g of [4, 18, 36, 60, 90]) spots.push([own.cx - w / 2, own.t - g - h], [own.r + g, own.cy - h / 2], [own.l - g - w, own.cy - h / 2], [own.cx - w / 2, own.b + g],
         [own.r + g * 0.5, own.t - g * 0.5 - h], [own.l - g * 0.5 - w, own.t - g * 0.5 - h], [own.r + g * 0.5, own.b + g * 0.5], [own.l - g * 0.5 - w, own.b + g * 0.5]);
       /* each box counts the button's nod (6 pixels up) and its shadow (5 pixels down), so that neither ever reaches a pad */
       const clear = ([x, y]) => { const b = { l: x, r: x + w, t: y - 7, b: y + h + 6 }; return b.l > cr.left + 4 && b.r < cr.right - 4 && b.t > cr.top + 4 && b.b < cr.bottom - 4 && ![...discs.values()].some((q) => hits(b, q, 1)) && !done.some((q) => hits(b, q, 4)) && !other.some((q) => hits(b, q, 2)); };
@@ -754,16 +761,16 @@ window.sky.spotAt = (x, y, z) => spotOf(x, y, z);
 // for checking only (after the played review): where a pad is drawn, in the page's pixels, and every overlap of a name, a 'Send parcels here' sign or a speech sign
 // with what it must not cover (a ring, the held pad, another pad or its yellow ring, a flag)
 window.sky.padPx = (i) => { const P = S.pads[i]; return spotOf(P.base[0], P.base[1] + 0.3, P.base[2]); };
-window.sky.names = () => sites.filter((st) => st && !st.name.hide).map((st) => ({ n: st.n, shown: st.name.el.style.visibility !== 'hidden', line: !!(st.nameAt && Math.hypot(...st.nameAt) > 0) }));
+window.sky.names = () => sites.filter((st) => st && !st.name.hide).map((st) => ({ n: st.n, shown: st.name.el.style.visibility !== 'hidden', line: !!st.hasLine }));
 window.sky.lines = () => NAME_SVG.querySelectorAll('circle').length;
 window.sky.sendPx = (n) => { const P = S.pads.find((Q) => Q.site === n); if (!P || P.sendSign.hide || P.sendSign.el.style.visibility === 'hidden') return null; const r = P.sendSign.el.getBoundingClientRect(); return r.width ? [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)] : null; };
 window.sky.camPose = () => [...cam.position.toArray(), ...cam.quaternion.toArray(), cam.fov].map((v) => Math.round(v * 1e4) / 1e4);
 window.sky.clashes = () => { const out = [], box = (el) => { const r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; }, shown = (el) => el.style.display !== 'none' && el.style.visibility !== 'hidden' && el.offsetWidth;
   const mover = S.held || S.sel, pad = mover ? discBox(mover.base[0], mover.base[1] + 0.3, mover.base[2], PADR * 0.85) : null;
-  for (const st of sites) { if (!st) continue; if (mover && !st.name.hide && !shown(st.name.el)) out.push(`name ${st.name.el.textContent} missing`); if (!shown(st.name.el)) continue; const b = box(st.name.el); if (pad && hits(b, pad)) out.push(`name ${st.name.el.textContent} on the held pad`);
+  for (const st of sites) { if (!st) continue; if (mover && !st.name.hide && !shown(st.name.el)) out.push(`name ${st.name.el.textContent} missing`); if (!shown(st.name.el)) continue; const b = box(st.name.el); if (pad && hits(b, pad)) out.push(`name ${st.name.el.textContent} on the held pad`); if (!st.hasLine) out.push(`name ${st.name.el.textContent} has no line to its ring`);
     if (![[b.l, b.t], [b.r, b.t], [b.l, b.b], [b.r, b.b]].every(([x, y]) => overBoard(x, y, true))) out.push(`name ${st.name.el.textContent} not over the board or the table`);
-    for (const o of sites) if (o && o.ring.visible && hits(b, discBox(o.x, o.y + 0.12, o.z, 3.0))) out.push(`name ${st.name.el.textContent} on the ring of ${o.name.el.textContent}`); }
-  for (const P of S.pads) { if (P.sendSign.hide || !shown(P.sendSign.el)) continue; if (mover) out.push('a send sign shows while a pad is held'); const b = box(P.sendSign.el); for (const Q of S.pads) { const [x, y, z] = Q.base; if (hits(b, discBox(x, y + 0.6, z, PADR * 0.95))) out.push(`send sign of ${sites[P.site].name.el.textContent} on the pad ${Q.site ? `at ${sites[Q.site].name.el.textContent}` : 'in the tray'}`); } }
+    for (const o of sites) if (o && o.ring.visible && hits(b, discBox(o.x, o.y + 0.12, o.z, 4.5))) out.push(`name ${st.name.el.textContent} on the ring of ${o.name.el.textContent}`); }
+  for (const P of S.pads) { if (P.sendSign.hide || !shown(P.sendSign.el)) continue; if (mover) out.push('a send sign shows while a pad is held'); const b = box(P.sendSign.el); for (const Q of S.pads) { const [x, y, z] = Q.base; if (hits(b, discBox(x, y + 0.6, z, PADR * 0.95))) out.push(`send sign of ${sites[P.site].name.el.textContent} on the pad ${Q.site ? `at ${sites[Q.site].name.el.textContent}` : 'in the tray'}`); } for (const q of Object.values(speech)) if (!q.hide && shown(q.el) && hits(b, box(q.el))) out.push(`send sign of ${sites[P.site].name.el.textContent} on speech '${q.el.textContent}'`); }
   if (flagG.visible) for (const p of Object.values(speech)) { if (p.hide || !shown(p.el)) continue; const b = box(p.el); for (const F of flags) { const bx = new THREE.Box3().setFromObject(F.g), c = [spotOf(bx.min.x, bx.max.y, bx.max.z), spotOf(bx.max.x, bx.min.y, bx.max.z)]; if (hits(b, { l: c[0][0], t: c[0][1], r: c[1][0], b: c[1][1] })) out.push(`speech '${p.el.textContent}' on flag ${F.i + 1}`); } for (const q of Object.values(speech)) if (q !== p && !q.hide && shown(q.el) && hits(b, box(q.el))) out.push(`speech '${p.el.textContent}' on speech '${q.el.textContent}'`); }
   return out; };
 // for checking: whether the camera is back in the table view, and how tall the neighbours' figures stand in the picture, in pixels

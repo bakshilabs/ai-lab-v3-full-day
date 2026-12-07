@@ -235,7 +235,7 @@ function buildRace() {
   rc.flag = pennant(sky, -53.5, 9, -36.5); extra.push((t) => rc.flag.tick(t));     // the hill's pennant (B6 4)
   // the two edge tags: the counter of the one not followed, at the edge of the picture with a pointer towards it
   const host = document.getElementById('plates');
-  for (const what of ['van', 'drone']) { const el = document.createElement('i'); el.className = 'plate count edge'; el.style.display = 'none'; const tip = document.createElement('b'); tip.className = 'tip'; el.append(document.createElement('span'), tip); if (host) host.append(el); rc.edge[what] = el; }
+  for (const what of ['van', 'drone']) { const el = document.createElement('i'); el.className = 'plate count edge'; el.addEventListener('click', tellWait); el.style.display = 'none'; const tip = document.createElement('b'); tip.className = 'tip'; el.append(document.createElement('span'), tip); if (host) host.append(el); rc.edge[what] = el; }
 }
 
 async function race(direct, colour) {
@@ -318,10 +318,14 @@ async function cameraWork() { if (rc.busy) return; rc.busy = true; rc.ready = fa
   if (!(rc.done.van && rc.done.drone)) waited(now() - rc.blockT0); rc.busy = false; }
 
 // a click in the race while the camera is busy with the one sent first: Florence says to wait, and the words go back when the other can be clicked
-canvas.addEventListener('click', () => { if (step !== 'race' || rc.ready || !rc.busy || (rc.sent.van && rc.sent.drone)) return;
+// third play (7 December 2026): the one that waits answers too, with a little hop and a soft note, so that the click is never ignored without a word
+function tellWait() { if (step !== 'race' || rc.ready || !(rc.sent.van || rc.sent.drone) || (rc.sent.van && rc.sent.drone)) return;
   const other = rc.sent.van ? 'drone' : 'van', going = other === 'van' ? 'drone' : 'van';
   if (rc.done[going]) { send(other); return; }     // the first has arrived and the camera is gliding back: the click sends the other at once
-  rc.toldWait = true; ui({ step: WORDS.raceT, say: [...WORDS.race, WORDS.wait(going, other)], tray: [] }); });
+  rc.toldWait = true; ui({ step: WORDS.raceT, say: [...WORDS.race, WORDS.wait(going, other)], tray: [] });
+  swell(other === 'drone' ? rc.drone.group : rc.van); beep(other === 'drone' ? 700 : 380, 0.08);
+  const tag = rc.edge[other]; if (tag) { tag.classList.remove('nudge'); void tag.offsetWidth; tag.classList.add('nudge'); } }
+canvas.addEventListener('click', tellWait);
 function send(what) {
   if (rc.sent[what]) return; rc.sent[what] = true; counts.decisions++; beep(what === 'van' ? 440 : 620, 0.1); window.sky.ready = false;
   rc.rings[what].visible = false;

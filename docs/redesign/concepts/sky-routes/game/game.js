@@ -256,7 +256,7 @@ function makeMap() { const look = districtLook({ time: 9, view: 'high' }), s = n
   s.tick = (t, dt) => { town.tick(t); if (layers.fleet && layers.fleet.tick) layers.fleet.tick(t, dt);
     if (swayOn) { const a = (4 * Math.PI / 180) * Math.sin(t * 2 * Math.PI / 90), ox = EYE[0] - AT[0], oz = EYE[2] - AT[2]; s.eye = [AT[0] + ox * Math.cos(a) + oz * Math.sin(a), EYE[1], AT[2] - ox * Math.sin(a) + oz * Math.cos(a)]; }
     up.set(0, 1, 0).applyQuaternion(cam.quaternion);
-    if (reasonP.sign) reasonP.pos.copy(reasonP.sign.root.position); keepLightsSmall(); };
+    if (reasonP.sign) reasonP.pos.copy(reasonP.sign.root.position); keepLightsSmall(); guardLabel(); };
   return s; }
 
 // the look at a time of day, put on the map at once
@@ -310,6 +310,19 @@ function unclutter() { if (!map || playing >= 0) return; resize(); const r = can
   signBoxes = pick.map((o) => o.b.box); map.eye = save; fit(); window.game.moved = moved; window.game.why = why; window.game.near = near; }
 let signBoxes = [];
 
+// The third played review (fault 1): "Your first flight" must never lie on a sign, at any window size and in any state of the map. unclutter() places it
+// at the camera's middle position, but the camera drifts and signs nod, and an arrival moves things, so every picture checks the label against the signs
+// and buttons as they stand on the screen. While it is clear it stays; when it is not, it slides along its own line to the first clear place, and if
+// there is none at that moment it is hidden until there is one. A sign always wins over the label.
+function guardLabel() { const L = layers.line; if (!map || playing >= 0 || !L || !L.label || !L.curve) return; const p = L.label, el = p.el, r = canvas.getBoundingClientRect(); if (r.width < 100) return;
+  const keep = [...signs.map((sg) => sg.strip.el), ...document.querySelectorAll('.top .step, .top .trial, #corner .btn, #ask')].map((e) => e.getBoundingClientRect()).filter((q) => q.width).map((q) => [q.left - 8, q.top - 8, q.right + 8, q.bottom + 8]);
+  if (el.offsetWidth) { p.w = el.offsetWidth; p.h = el.offsetHeight; } const lw = p.w || 140, lh = p.h || 30, meet = (a, b) => !(a[2] < b[0] || a[0] > b[2] || a[3] < b[1] || a[1] > b[3]);
+  const free = (x, y, z) => { const c = project(x, y, z, r), box = [c[0] - lw / 2, c[1] - lh, c[0] + lw / 2, c[1]]; return box[0] > r.left + 4 && box[2] < r.right - 4 && box[1] > r.top + 4 && box[3] < r.bottom - 4 && !keep.some((k) => meet(box, k)); };
+  if (!p.hide && free(p.pos.x, p.pos.y, p.pos.z)) return;
+  for (const dy of [3, -3, 7, 12]) for (let d = 0; d <= 0.4801; d += 0.04) for (const t of d ? [0.5 - d, 0.5 + d] : [0.5]) { const q = L.curve.getPointAt(t);
+    if (free(q.x, q.y + dy, q.z)) { p.pos.set(q.x, q.y + dy, q.z); p.hide = false; el.classList.remove('front'); return; } }
+  p.hide = true; }
+
 // the signs are placed again whenever the picture changes size (the view is only 4 pixels high while a level plays)
 new ResizeObserver(() => { if (map && playing < 0) requestAnimationFrame(unclutter); }).observe(view);
 
@@ -335,7 +348,10 @@ function finishArrival(rec) { busy = false; for (const L of Object.values(layers
 
 // the two quiet buttons at the top right of the map
 // "AI Lab start page" goes four folders up, as City Streets does; on the AI Lab site that is where the start page is expected (not tried on the site)
-function corner() { $('corner').replaceChildren(btn(W.reset, 'quiet', askReset), btn(W.hub, 'quiet', () => { location.href = new URL('../../../../', location.href).href; })); }
+// the third played review: the music can be switched on the map too, with the same words as the bar above a level and in the same white look as the
+// two buttons above it (the choice is the same one the bar changes, so it carries into the levels and back)
+function corner() { const m = btn(musicOn() ? 'Music on' : 'Music off', 'quiet', () => { setMusic(!musicOn()); corner(); }); m.dataset.music = ''; m.setAttribute('aria-pressed', String(musicOn()));
+  $('corner').replaceChildren(btn(W.reset, 'quiet', askReset), btn(W.hub, 'quiet', () => { location.href = new URL('../../../../', location.href).href; }), m); }
 function askReset() { const a = $('ask'); a.hidden = false; a.querySelector('.row').replaceChildren(btn(W.resetYes, '', newGame), btn(W.resetNo, 'sun', () => { a.hidden = true; })); }
 function newGame() { $('ask').hidden = true; played = []; saveGame(); writeRecord(null); clearNewest(); open(0, '', true); }
 
