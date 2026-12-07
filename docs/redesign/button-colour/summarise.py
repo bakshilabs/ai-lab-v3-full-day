@@ -20,7 +20,10 @@ for f in sys.argv[1:]:
             if click == 'disabled': bad = True
         elif x['kind'] == 'clickable-plain':
             # not problems: the 3D picture itself (rule 5), a box that only holds buttons, and a used part that is greyed on purpose
-            bad = not (re.search(r'\.view(\.|$)', x['el'].split(' > ')[-1]) or x.get('kids') or x['fill'] in ('#efe6d2',) or 'used' in x['el'].split(' > ')[-1] or x['text'] in ('Flag colour', 'Colour of the paths', 'Colour'))
+            # also not problems: the frame counter shown only in test runs (div.fps), the dark cover behind an enlarged postcard
+            # that closes it when clicked anywhere (div.pcbig), and a box of colour swatches that listens for their clicks
+            last = x['el'].split(' > ')[-1]
+            bad = not (re.search(r'\.view(\.|$)', last) or re.match(r'div\.(fps|pcbig)\b', last) or (last == 'div' and re.search(r'colour$', x['text'])) or x.get('kids') or x['fill'] in ('#efe6d2',) or 'used' in x['el'].split(' > ')[-1] or x['text'] in ('Flag colour', 'Colour of the paths', 'Colour'))
         else:
             bad = True
         k = (page, x['kind'], sig(x['el']), click, x['fill'])
