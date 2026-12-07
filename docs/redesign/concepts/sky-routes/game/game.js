@@ -302,7 +302,7 @@ function unclutter() { if (!map || playing >= 0) return; resize(); const r = can
       if (inside && (!least || hit < least.hit)) least = { hit, q, dy };
       if (clear) { L.label.pos.set(q.x, q.y + dy, q.z); found = true; break; } }
     if (!found) { const m = least ? least.q : L.curve.getPointAt(0.5), dy = least ? least.dy : 3; L.label.pos.set(m.x, m.y + dy, m.z); why['Your first flight'] = ['no free place on its line; put where least covers it, in front of the signs']; }
-    el.classList.toggle('front', !found); }
+    el.classList.toggle('front', !found); L.label.off = [0, 0]; el.style.translate = ''; }
   const moved = []; signs.forEach((sg, k) => { sg.place(pick[k].h, pick[k].dx); moved.push([LEVELS[sg.i].name, `post ${pick[k].h - LEVELS[sg.i].base}`, `east ${pick[k].dx}`]);
     const f = [...own(pick[k].b), ...signs.filter((o, m) => m !== k && meet(pick[k].b.box, pick[m].b.box, GAP)).map((o) => LEVELS[o.i].name)]; if (f.length) why[LEVELS[sg.i].name] = f; });
   // the people stand at least a sign's width away from every sign (answer 3); any that does not is reported, so that it can be moved
@@ -317,10 +317,13 @@ let signBoxes = [];
 function guardLabel() { const L = layers.line; if (!map || playing >= 0 || !L || !L.label || !L.curve) return; const p = L.label, el = p.el, r = canvas.getBoundingClientRect(); if (r.width < 100) return;
   const keep = [...signs.map((sg) => sg.strip.el), ...document.querySelectorAll('.top .step, .top .trial, #corner .btn, #ask')].map((e) => e.getBoundingClientRect()).filter((q) => q.width).map((q) => [q.left - 8, q.top - 8, q.right + 8, q.bottom + 8]);
   if (el.offsetWidth) { p.w = el.offsetWidth; p.h = el.offsetHeight; } const lw = p.w || 140, lh = p.h || 30, meet = (a, b) => !(a[2] < b[0] || a[0] > b[2] || a[3] < b[1] || a[1] > b[3]);
-  const free = (x, y, z) => { const c = project(x, y, z, r), box = [c[0] - lw / 2, c[1] - lh, c[0] + lw / 2, c[1]]; return box[0] > r.left + 4 && box[2] < r.right - 4 && box[1] > r.top + 4 && box[3] < r.bottom - 4 && !keep.some((k) => meet(box, k)); };
-  if (!p.hide && free(p.pos.x, p.pos.y, p.pos.z)) return;
-  for (const dy of [3, -3, 7, 12]) for (let d = 0; d <= 0.4801; d += 0.04) for (const t of d ? [0.5 - d, 0.5 + d] : [0.5]) { const q = L.curve.getPointAt(t);
-    if (free(q.x, q.y + dy, q.z)) { p.pos.set(q.x, q.y + dy, q.z); p.hide = false; el.classList.remove('front'); return; } }
+  const free = (c, o) => { const x = c[0] + o[0], y = c[1] + o[1], box = [x - lw / 2, y - lh, x + lw / 2, y]; return box[0] > r.left + 4 && box[2] < r.right - 4 && box[1] > r.top + 4 && box[3] < r.bottom - 4 && !keep.some((k) => meet(box, k)); };
+  p.off = p.off || [0, 0]; if (!p.hide && free(project(p.pos.x, p.pos.y, p.pos.z, r), p.off)) return;
+  // first on its own line, then standing a little beside it (up to about 70 pixels), always as near the line as it can be
+  const offs = [[0, 0], [0, -14], [0, 18], [-40, 0], [40, 0], [0, -30], [0, 34], [-40, -22], [40, -22], [-40, 26], [40, 26], [-75, 0], [75, 0], [0, -48], [0, 52], [-75, -30], [75, -30], [-75, 34], [75, 34]];
+  const ts = []; for (let d = 0; d <= 0.4801; d += 0.04) for (const t of d ? [0.5 - d, 0.5 + d] : [0.5]) ts.push(t);
+  for (const o of offs) for (const t of ts) { const q = L.curve.getPointAt(t), c = project(q.x, q.y + 3, q.z, r);
+    if (free(c, o)) { p.pos.set(q.x, q.y + 3, q.z); p.off = o; el.style.translate = `${o[0]}px ${o[1]}px`; p.hide = false; el.classList.remove('front'); return; } }
   p.hide = true; }
 
 // the signs are placed again whenever the picture changes size (the view is only 4 pixels high while a level plays)
