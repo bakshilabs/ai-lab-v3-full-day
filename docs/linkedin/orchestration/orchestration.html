@@ -147,7 +147,7 @@ function drawPerson(cx, cy, t) {
   ctx.restore();
 }
 
-// The owner: a round photo when one is given, otherwise a neutral person icon.
+// The owner: the photo in its original shape when one is given, otherwise a neutral person icon.
 let PROFILE = null;
 window.setProfile = src => new Promise(res => {
   const im = new Image();
@@ -157,16 +157,11 @@ window.setProfile = src => new Promise(res => {
 });
 function drawOwner(cx, cy, t, r = 34) {
   if (!PROFILE) { drawPerson(cx, cy, t); return; }
-  const y = cy - 2;
-  ctx.save();
-  ctx.fillStyle = 'rgba(31,42,68,0.10)'; ctx.beginPath(); ctx.ellipse(cx, cy + r + 2, r * 0.8, 6, 0, 0, 7); ctx.fill();
-  ctx.beginPath(); ctx.arc(cx, y, r, 0, 7); ctx.clip();
-  // square crop around the face: a portrait's face sits a little above the middle
-  const iw = PROFILE.naturalWidth, ih = PROFILE.naturalHeight, s = Math.min(iw, ih) * 0.92;
-  const sx = clamp(iw / 2 - s / 2, 0, iw - s), sy = clamp(ih * 0.43 - s / 2, 0, ih - s);
-  ctx.drawImage(PROFILE, sx, sy, s, s, cx - r, y - r, 2 * r, 2 * r);
-  ctx.restore();
-  ctx.save(); ctx.strokeStyle = C.navy; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, y, r, 0, 7); ctx.stroke(); ctx.restore();
+  // The whole photo in its own shape (never cropped to a circle), kept small.
+  const iw = PROFILE.naturalWidth, ih = PROFILE.naturalHeight;
+  const h = r * 1.6, w = h * iw / ih, x = cx - w / 2, y = cy - 2 - h / 2;
+  ctx.drawImage(PROFILE, x, y, w, h);
+  ctx.save(); ctx.strokeStyle = C.navy; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, h); ctx.restore();
 }
 const HANDLE = '@arpanbakshi';
 function cornerHandle() { text(HANDLE, W - 28, 872, 22, { weight: 700, color: C.mute, align: 'right' }); }
