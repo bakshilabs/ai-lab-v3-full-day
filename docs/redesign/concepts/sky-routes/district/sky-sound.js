@@ -107,5 +107,10 @@ const media = window.HTMLMediaElement && window.HTMLMediaElement.prototype;
 if (media && !media.__skyNoted) { const pl = media.play; media.play = function (...a) { lastStart = performance.now(); return pl.apply(this, a); }; media.__skyNoted = true; }
 let downAt = -1e9;
 window.addEventListener('pointerdown', (e) => { const b = e.target && e.target.closest && e.target.closest('button'); if (b) downAt = performance.now(); }, true);
+// The click is seen twice: before the button's own work (which may disable or replace the button), to note that a live button was pressed, and after it,
+// to play the note at once if the button's work started no sound. If the click goes no further than the button, a short timer decides instead.
+let wanted = null;
+const answer = () => { const w = wanted; wanted = null; if (w && lastStart < w.t0 - 5) beep(620, 0.06); };
 window.addEventListener('click', (e) => { const b = e.target && e.target.closest && e.target.closest('button'); if (!b || b.disabled || b.classList.contains('hold')) return;
-  const now = performance.now(), t0 = now - downAt < 3000 ? downAt : now; setTimeout(() => { if (lastStart >= t0 - 5) return; beep(620, 0.06); }, 60); }, true); // seen before the button's own work, which may disable or replace it
+  const now = performance.now(), w = { t0: now - downAt < 3000 ? downAt : now }; wanted = w; setTimeout(() => { if (wanted === w) answer(); }, 60); }, true);
+window.addEventListener('click', () => { if (wanted) answer(); });

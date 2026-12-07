@@ -52,7 +52,7 @@ This list was made in two ways. Every call to a sound in every level and in the 
 
 All the shared additions are in `district/sky-sound.js`, which every level and the joined game already import, so that they reach every level without repeating code in seven places. The level kit was not changed.
 
-- **Every press answers.** A press on any button of a page that does not start a sound of its own within a short moment plays the kit's soft note. A button that already makes a sound plays only its own sound, and a button that is held down (the hold buttons of Make Way!) is left alone. This covers every button of Thirty in the Sky, "Come down" in Pilot Licence and the map's "Town map", "Start a new game" and question buttons.
+- **Every press answers.** A press on any button of a page whose own work starts no sound plays the kit's soft note at once. A button that already makes a sound plays only its own sound, and a button that is held down (the hold buttons of Make Way!) is left alone. This covers every button of Thirty in the Sky, "Come down" in Pilot Licence and the map's "Town map", "Start a new game" and question buttons.
 - **The rotor hum rises and falls.** A hum's pitch now follows its craft. In Pilot Licence it rises with the drone's speed and with the climb, and sinks as the drone comes down to the pad. In Make Way! it follows how fast the emergency drone is going. In every level a hum also rises a little as its craft comes nearer and falls as it goes away, so a passing drone sounds like it is passing. The pitch glides, so it never jumps.
 - **Hums cannot pile up.** However many hums are live (Sky Rules and Thirty in the Sky have many), together they are never louder than about three.
 - **Loud sounds cannot pile up.** The whoosh, the alert, the urgent notes, the bump, the flutter and the bell never start at the same instant: a second one waits a tenth of a second. The same sound is not started again within a quarter of a second, and a sound that would have to wait longer than 0.4 seconds is left out.
@@ -60,6 +60,8 @@ All the shared additions are in `district/sky-sound.js`, which every level and t
 - **The music dips when Florence warns.** When a level sounds Florence's alert inside the joined game, the music drops to six tenths of its volume and comes back after 2 seconds (LOOK-AND-FEEL-UPGRADE.md B5).
 - **Hidden page.** While the page is hidden (another tab, a minimised window), the music and the sounds of the sky pause, and they go on from the same place when the page shows again. Nothing queues up while it is hidden.
 - **Nothing before the first press.** As before, no sound and no music plays before the child's first press. The first press, on the map or anywhere inside a level, starts the music at once; a browser allows nothing earlier.
+
+Two small moments were left as they are, because they are drags rather than presses and their sound comes as soon as something changes: taking hold of the knob of the gap's slider in Sky Rules (it sounds at each new stop) and taking hold of a word card in Your Rule Book (it sounds when it is dropped). A button that sounds a little later of its own accord (for example a ding a third of a second after the press) also gets the soft note at the press, so it answers twice, softly.
 
 ## Which piece plays where
 
