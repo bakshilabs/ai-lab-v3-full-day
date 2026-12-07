@@ -2,6 +2,7 @@
 // Every word a child reads is a placeholder, copied word for word from BRIEF.md. The flights themselves are worked out in model.js,
 // which has no drawing in it, so that check.mjs can run the same flights in Node. Choices the brief did not make are in QUESTIONS.md.
 import { $, esc, setPlace, btn, ui, says } from '../../../level-kit/shell.js';
+import { skyPress, lure, autoLures } from '../../press/press.js';
 import { THREE, newScene, setScene, start, tw, ease, glide, cam, view, canvas, renderer, QS, SPEED, hitBox, plate, project, hover } from '../../../level-kit/stage.js';
 import { B, group, fig } from '../../../level-kit/blocks.js';
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
@@ -576,3 +577,11 @@ if (AT === 'path' || AT === 'run' || AT === 'result' || AT === 'end' || TRIED.le
   else if (AT === 'run') { stepPath(false); if (MD.PATHS.includes(QS.get('path'))) choose(QS.get('path'), false); send(); }   // for the fit check of the band during a flight
   else { for (const p of TRIED) S.tries.push(preRun(p, true)); if (AT === 'result' || AT === 'end' || !TRIED.length) { const p = MD.PATHS.includes(QS.get('path')) ? QS.get('path') : 'wide'; S.tries.push(preRun(p, QS.get('hand') === '1')); } S.shown = S.tries.length - 1; showResult(); if (AT === 'end') keep(); }   // at=end: for the pictures of each closing
 } else stepRoof();
+
+// ---- what can be pressed (the click revision, CLICKABLE-AND-CLUTTER.md, 7 December 2026) ----------------------------------------------------------
+// the emergency drone on the roof has a lure with a beam; during a flight every craft that can still be asked to give way has a quiet lure that follows
+// it; while the path is chosen, its two handles have lures. The width that is chosen now is not pressable. The send button is the next press: the four
+// widths are equal choices, so none of them is pushed forward
+autoLures(s, { beam: (p) => (p.mesh.geometry.parameters.width > 10 ? 0 : 3), r: (p) => (p.mesh.geometry.parameters.width > 10 ? 4.2 : 4), small: (p) => p.mesh.geometry.parameters.width > 10 });
+for (const h of handles) lure(h.g, { r: 5.6, beam: 0, can: () => S.step === 'path' && h.g.visible && !drag.on });
+skyPress({ title: 'Make Way!', press: '.trybtn, .pg', next: '.btn.big, .rbtns .btn.sun', kitNext: false, off: (el) => el.classList.contains('on') && (el.closest('.marks') || el.classList.contains('trybtn')) });

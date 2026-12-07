@@ -13,6 +13,7 @@ import * as SS from '../../district/sky-sound.js';
 import { paper, sparks, dust, swell, soft, inView } from './feel.js';
 import * as BK from './book.js';
 import * as MD from './mission-debrief.js';
+import { skyPress } from '../../press/press.js';
 
 // B4: the level shows only sky blue until its first picture is drawn, and then fades in over 0.4 seconds
 const veil = document.createElement('div'); veil.id = 'veil'; document.body.append(veil);
@@ -146,7 +147,7 @@ let flightPlate = null;
 if (lineMid) { flightPlate = document.createElement('i'); flightPlate.className = 'plate'; flightPlate.textContent = 'Your first flight'; ov.append(flightPlate); }
 const signEl = document.createElement('div'); signEl.className = 'nsign'; signEl.hidden = true; ov.append(signEl);
 let openRing = null;
-for (const r of RINGS) { r.el = document.createElement('button'); r.el.className = 'ring'; r.el.dataset.k = r.k; r.el.setAttribute('aria-label', r.text); ov.append(r.el);
+for (const r of RINGS) { r.el = document.createElement('button'); r.el.className = 'ring'; r.el.dataset.pressShine = 'no'; r.el.dataset.k = r.k; r.el.setAttribute('aria-label', r.text); ov.append(r.el);
   // B2.1 and B1.3: the note, the ring swells and opens a ring of sparks of the fleet's colour, and the camera leans towards the place
   r.el.onclick = () => { beep(660); swell(r.el); sparks(ov, parseFloat(r.el.style.left), parseFloat(r.el.style.top), COL); leanTo(r.at);
     r.el.classList.add('seen'); openRing = r; side = 'above'; signEl.textContent = r.text; signEl.hidden = false; signEl.style.animation = 'none'; void signEl.offsetWidth; signEl.style.animation = ''; }; }
@@ -429,7 +430,7 @@ async function stepJobs(thanked = false) {
   await glide({ eye: [-50.4, 12.1, -38.6], at: [-90, 9, 0], fov: 50 }, 2.5);
   base = [...s.eye]; idle = 0; mode = 'still';
   // the drone's yellow ring
-  const ring = document.createElement('button'); ring.className = 'ring big'; ring.dataset.k = 'drone'; ring.setAttribute('aria-label', 'Your drone'); ov.append(ring);
+  const ring = document.createElement('button'); ring.className = 'ring big'; ring.dataset.pressShine = 'no'; ring.dataset.k = 'drone'; ring.setAttribute('aria-label', 'Your drone'); ov.append(ring);
   ring.onpointerenter = () => { liftTo = 0.3; }; ring.onpointerleave = () => { liftTo = 0; };
   let gone = false, ended = false;
   const end = () => { if (ended) return; ended = true; BK.write({ done: true }); try { if (framed) window.parent.postMessage({ skyRoutes: 'end', part: '6-closing' }, '*'); } catch (e) { /* played by itself */ } };
@@ -454,6 +455,11 @@ async function stepJobs(thanked = false) {
   };
   sky.step = 'jobs';
 }
+
+// ---- the click revision (7 Dec 2026): what can be pressed waits with the shared effects; a ring not yet opened is the next press ----
+skyPress({ title: 'Your Rule Book', press: '.ring, .wcard, .dbox.hot, .dq-card:not(.is-empty), .dq-ans', next: '.ring:not(.seen)',
+  off: (el) => el.classList.contains('placed') || el.classList.contains('gone') || el.classList.contains('drag') || (el.classList.contains('dbox') && !el.classList.contains('hot'))
+    || ['is-other', 'is-off', 'is-meant'].some((c) => el.classList.contains(c)) });
 
 // ---- the start and the address --------------------------------------------------------------------------------------------------------------
 const at = QS.get('at');

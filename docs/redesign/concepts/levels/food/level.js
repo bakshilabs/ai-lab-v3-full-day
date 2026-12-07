@@ -3,7 +3,9 @@
 // that the order of the steps calls. Every word below is a placeholder, written for the owner to judge. No outside service wrote any of them.
 import { THREE, B, blk, group, frame, place, soft, hash } from '../../level-kit/blocks.js';
 import { tw, wait, ease, back, run, plate, hitBox, glowMarks, glide, hot } from '../../level-kit/stage.js';
-import { meter, btn } from '../../level-kit/shell.js';
+import { meter, btn, CUT } from '../../level-kit/shell.js';
+// Instructions that only repeat what a button already says are taken out of Florence's band (owner, 7 Dec 2026; docs/redesign/CLICKABLE-AND-CLUTTER.md). The words are not changed.
+CUT.push(' Tap a word for each gap.', 'Press the button to test all three.');
 import { beep, chime } from '../../level-kit/sound.js';
 import { runLevel } from '../../level-kit/flow.js';
 import { buildPlace, mkPlant, CROPS, WINTER, FIELD, crop, MAIN, STALLX, STALLZ } from './place.js';
@@ -256,7 +258,7 @@ function square() { const s = buildPlace(), g = s.g; s.crops = null; s.words0 = 
     glide({ eye: [[5, 3, 25.5], [0, 3.1, 26], [-1.5, 3.2, 25.5]][pick], at: [[-7, 4.2, -12], [0, 6.4, -14], [8, 5.2, -12]][pick], fov: 43 }, 4); };
 
   // ---- things that answer a tap, for a child to find by accident. They rest during the play break, so that they never take a tap meant for a yellow place ----
-  const now = () => performance.now() / 1000, hopOf = (o, t) => { const d = t - (o.userData.hop ?? -9); return d < 0.5 ? Math.sin(d / 0.5 * Math.PI) * 0.6 : 0; }, poke = (x, y, z, w, h, d, fn, can = () => true) => hitBox(s, g, x, y, z, w, h, d, () => !s.inBreak && can(), fn);
+  const now = () => performance.now() / 1000, hopOf = (o, t) => { const d = t - (o.userData.hop ?? -9); return d < 0.5 ? Math.sin(d / 0.5 * Math.PI) * 0.6 : 0; }, poke = (x, y, z, w, h, d, fn, can = () => true) => hitBox(s, g, x, y, z, w, h, d, () => !s.inBreak && can(), fn, { toy: true });   /* toys answer a tap but never wear the yellow lure */
   const note = plate(s, '', [0, 0, 0], 'on'); note.hide = true; let noteN = 0; const say = (text, pos) => { const n = ++noteN; note.el.textContent = text; note.pos.set(...pos); note.hide = false; wait(2.6).then(() => { if (n === noteN) note.hide = true; }); };
   poke(3.6, 0, 8.3, 4.6, 2.7, 2, () => { s.family.userData.hop = now(); chime(); });
   s.walkers.forEach((w, i) => poke(w.position.x, 0, w.position.z, 1.6, 2.6, 1.6, () => { w.userData.hop = now(); w.rotation.y += 0.9; beep(500 + i * 110, 0.12); }));

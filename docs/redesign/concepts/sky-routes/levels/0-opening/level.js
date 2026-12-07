@@ -13,6 +13,7 @@ import { POINTS, SITES, groundAt } from '../../district/layout.js';
 import * as SND from '../../district/sky-sound.js';
 import { buildJourney, toWorld } from './journey/streets-to-sky.js';
 import { makeCamera, swell, sparks, dust, wisp, ribbon, pennant, flock } from './feel.js';
+import { skyPress, lure, autoLures } from '../../press/press.js';
 
 const PART = '0-opening', KEY = 'skyroutes.v1';
 const WORDS = {
@@ -122,10 +123,14 @@ function buildRoof() {
     const NAME = [[[35.5, 8.7, -9], ''], [[44.3, 5.1, -9], 'side right'], [[35.5, 5.1, -3.7], 'side left'], [[44.3, 5.1, -5.5], 'side right']][i];
     const nm = plate(s, WORDS.names[COLOURS[i]], toWorld(...NAME[0]), NAME[1]); roof.names.push(nm);
     // played review (6 December 2026): each name can be clicked too, and chooses its own drone
-    nm.el.style.pointerEvents = 'auto'; nm.el.style.cursor = 'pointer'; nm.el.addEventListener('click', () => { if (roof.ready && step === 'colour') choose(i); });
+    nm.el.style.pointerEvents = 'auto'; nm.el.style.cursor = 'pointer'; nm.el.classList.add('pickname');
+    // the click revision (7 Dec 2026): a pulsing ring, a soft beam and sparkles round each drone that can be chosen
+    lure(sky, { x, y: 5.07, z, r: 1.9, beam: 2.4, can: () => roof.ready && step === 'colour' && roof.up !== i && !nm.hide }); nm.el.addEventListener('click', () => { if (roof.ready && step === 'colour') choose(i); });
     c.lift = 0;
     spots[COLOURS[i]] = () => [x, 6, z]; });
   for (const p of roof.names) p.hide = true;
+  // until a colour is chosen, the four names are all the next press; after it, the button "This is our colour" is
+  extra.push(() => { document.getElementById('view').classList.toggle('pick-colour', roof.up < 0); });
   // played review (6 December 2026): a click chooses the drone whose middle or ring is nearest the pointer on the screen, so that a click on the middle
   // of the teal drone can never choose the purple drone in front of it (the boxes of the four drones overlapped from this view)
   const view = document.getElementById('view');
@@ -375,3 +380,8 @@ function finish() {
 }
 // "Play again" opens the level again from the map; a repeat plays at twice the speed (BUILDER-RULES.md 4)
 function playAgain() { counts.moveOn++; const q = new URLSearchParams(location.search); q.delete('at'); q.delete('journey'); q.set('speed', String(Math.max(2, SPEED))); location.search = q.toString(); }
+
+// ---- what can be pressed (the click revision, CLICKABLE-AND-CLUTTER.md, 7 December 2026) ----------------------------------------------------------
+// the names of the four drones can be pressed while the colour is chosen; the van and the drone of the race get lures from their tappable boxes
+skyPress({ title: 'Welcome to Sky Routes', press: '.plate.pickname', next: '.pick-colour .plate.pickname', off: (el) => el.classList.contains('pickname') && !(roof.ready && step === 'colour') });
+autoLures(s, { beam: 3 });

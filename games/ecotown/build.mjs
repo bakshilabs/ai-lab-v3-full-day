@@ -95,7 +95,10 @@ for (const page of ['leader.html', 'trailer.html', 'welcome.html']) if (fs.exist
   const want = ['ui/tokens.css', 'concepts/kit-v2.js', 'animation/vox.js', 'animation/three.module.min.js', 'animation/inter.woff2', 'animation/bricolage.woff2', 'animation/florence-sprite.webp',
     'concepts/game/index.html', 'concepts/game/game.js', 'concepts/game/town.js', 'concepts/game/game.css', 'concepts/trial/index.html', 'concepts/trial/trial.js', 'concepts/trial/home.js'];
   const dirFiles = (rel, ok) => fs.readdirSync(path.join(RD, rel)).filter(ok).map((f) => `${rel}/${f}`);
-  want.push(...dirFiles('concepts/level-kit', (f) => f.endsWith('.js') || f === 'kit.css'));
+  want.push(...dirFiles('concepts/level-kit', (f) => f.endsWith('.js') || f === 'kit.css' || f === 'press.css'));
+  // the shared effects for things that can be pressed, and the opening title and corner button (owner, 7 Dec 2026: docs/redesign/CLICKABLE-AND-CLUTTER.md).
+  // The kit and the debrief load them from eco-town/concepts/pressable/
+  want.push(...dirFiles('concepts/pressable', (f) => f === 'pressable.js' || f === 'pressable.css'));
   want.push(...dirFiles('concepts/level-kit/sounds', (f) => f.endsWith('.mp3'))); // the kit's recorded sounds (Kenney, public domain)
   want.push('concepts/game/music.js', ...dirFiles('concepts/game/music', (f) => f.endsWith('.mp3'))); // each level's background music (served from KV, see worker/deploy.mjs)
   for (const l of ['land', 'getting-around', 'food', 'power', 'school']) want.push(...dirFiles(`concepts/levels/${l}`, (f) => /\.(js|css)$/.test(f) || f === 'index.html'));

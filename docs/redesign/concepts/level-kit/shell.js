@@ -3,7 +3,14 @@
 // the meter and the sign that keeps the first result in view. It was taken from the Homes trial (23 Nov 2026).
 // Nothing here knows what a level is about. A level gives the words and the pictures; this file only lays them out.
 // The page needs docs/redesign/ui/tokens.css and kit.css. This file puts the page together as soon as it is loaded.
+import { watchPressable, showTitle as pressTitle } from '../pressable/pressable.js';
+import { beep } from './sound.js';
 export const $ = (id) => document.getElementById(id);
+// What can be pressed, and less clutter (docs/redesign/CLICKABLE-AND-CLUTTER.md, owner 7 Dec 2026). The kit is shared by Eco Town, City Streets and Sky Routes, so the revision
+// is turned on page by page: a page whose <html> element has the attribute data-press-kit gets the shared effects of ../pressable/ and the plain look of kit's press.css
+// (both style sheets are added after the page's own). A page without it looks and behaves exactly as before. Every Eco Town page has it (7 Dec 2026)
+export const PRESS_KIT = document.documentElement.hasAttribute('data-press-kit');
+if (PRESS_KIT) for (const f of ['../pressable/pressable.css', './press.css']) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL(f, import.meta.url).href; document.head.append(l); }
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // The label in the top right corner says that the words are placeholders. Every level keeps it until the owner's words are in.
 export const PLACEHOLDER = 'This is a trial level. Its words are placeholders.';
@@ -19,14 +26,34 @@ if (!$('view')) document.body.insertAdjacentHTML('afterbegin', `<div class="app 
   <div class="band"><div class="flo" id="flo"></div><div class="right"><div class="say" id="say" aria-live="polite"></div><div class="tray" id="tray"></div></div></div>
 </div>`);
 // the pill in the top left corner: the number of the town, the town and the level. label replaces the words of the placeholder label, but the label itself always stays
-export function setPlace({ number = 1, town = 'Eco Town', level = '', label = PLACEHOLDER } = {}) { $('chipN').textContent = number; $('chipT').textContent = town; $('chipL').textContent = level; $('label').textContent = label; }
+export function setPlace({ number = 1, town = 'Eco Town', level = '', label = PLACEHOLDER } = {}) { $('chipN').textContent = number; $('chipT').textContent = town; $('chipL').textContent = level; $('label').textContent = label; PLACE = { number, town, level }; }
+// ==== What can be pressed, and less clutter (docs/redesign/CLICKABLE-AND-CLUTTER.md, 7 Dec 2026) ====
+let PLACE = { number: 1, town: 'Eco Town', level: '' };
+// The corner chip and the title of each step are no longer shown (kit.css). Instead the town and the level show as plain words for about three seconds
+// when the level starts, and then fade away. The flow calls this at the start of the level
+export function showTitle() { if (PRESS_KIT) pressTitle($('view'), PLACE.town, PLACE.level, 3000); }
+// with the revision on, the label that says the words are placeholders stays in the top right corner as plain words, because the top row it sat in is not shown
+if (PRESS_KIT) $('view').append($('label'));
+// Every pressable thing has the waiting effects of ../pressable/pressable.css: every button on the page, the "Here" signs in the picture and a gap that can
+// be pressed. The kit's old yellow "sun" button, the buttons on the result cards and the "Here" signs are the most likely next press; a level can add its own
+// with the class "next". A chosen tool or colour (class "on"), a part that is all used ("used") and anything disabled or hidden have no effects.
+const PRESS = 'button, .plate.tap, .gap.pick, [data-pressable]',   /* a level marks any other thing that can be pressed (a picture, say) with data-pressable */
+  NEXT = '.btn.sun, .card .btn, .plate.tap, .next';
+if (PRESS_KIT) watchPressable({ press: PRESS, next: NEXT, off: (el) => el.classList.contains('used') || el.classList.contains('on') || el.classList.contains('done') || el.closest('.top') !== null });
+// a press plays a small sound. Word buttons, colour squares and things a level already gives a sound of its own keep only theirs
+if (PRESS_KIT) document.addEventListener('click', (e) => { const b = e.target.closest('.btn, button.tok:not(.used), .press-corner-btn'); if (b && !b.disabled && !b.dataset.sound) beep(620, 0.05); }, true);
+
 // Florence breathes: frames 0 to 3 of her sheet, three each second
 { let n = 0; setInterval(() => { n = (n + 1) % 4; $('flo').style.setProperty('--col', n); }, 333); }
 
 // ---- the band: the title of the step, Florence's words, and the buttons beside them -------------------------------------
 // cls: 'sun' is the yellow button for the one thing to do next, 'sun big' is the test button, and '' is a quiet button
 export const btn = (label, cls, fn) => { const b = document.createElement('button'); b.className = `btn ${cls}`; b.textContent = label; b.onclick = fn; return b; };
-export const says = (ps) => { $('say').innerHTML = [].concat(ps).filter(Boolean).map((p) => `<p>${esc(p)}</p>`).join(''); };
+// Instructions that only repeat what a button already says are removed (7 Dec 2026). A level lists them in CUT, word for word; a listed sentence is taken out
+// whole wherever Florence would say it, and no other word is changed
+export const CUT = [];
+const cut = (p) => CUT.reduce((t, c) => t.split(c).join(''), String(p)).replace(/\s{2,}/g, ' ').trim();
+export const says = (ps) => { $('say').innerHTML = [].concat(ps).filter(Boolean).map(cut).filter(Boolean).map((p) => `<p>${esc(p)}</p>`).join(''); };
 export const setStep = (text) => { $('step').textContent = text; };
 export const setTray = (els, wide = false) => { const t = $('tray'); t.className = `tray${wide ? ' wide' : ''}`; t.replaceChildren(...els); };
 // One call sets a whole step. step is the title in the yellow pill (stepHtml is used instead when it is given), say is one or more
@@ -37,7 +64,7 @@ export function ui({ step = '', stepHtml = null, say = [], tray = [], wide = fal
 // sentence is a list of pieces: a string is fixed words, and a list of strings is a gap with its options. words holds the option chosen for each gap (undefined for an empty gap),
 // now is the gap that the word buttons are for, onGap is called when the child taps a gap and onWord when the child taps a word. It gives back the two things to put in the tray
 export function sentenceRow(sentence, words, now, onGap, onWord) { const sen = document.createElement('div'), gaps = sentence.filter((p) => Array.isArray(p)); sen.className = 'sentence'; let gi = 0;
-  for (const p of sentence) { if (typeof p === 'string') sen.append(p === '.' ? p : `${p} `); else { const i = gi++, sp = document.createElement('span'); sp.className = `gap${words[i] !== undefined ? ' full' : ''}${i === now ? ' now' : ''}`; sp.textContent = words[i] !== undefined ? p[words[i]] : '…'; sp.onclick = () => onGap(i); sen.append(sp, ' '); } }
+  for (const p of sentence) { if (typeof p === 'string') sen.append(p === '.' ? p : `${p} `); else { const i = gi++, sp = document.createElement('span'); sp.className = `gap${words[i] !== undefined ? ' full' : ''}${i === now ? ' now' : ''}${gaps.length > 1 && i !== now ? ' pick' : ''}`; /* a gap can be pressed only to change which gap the word buttons fill, so only when there are several */ sp.textContent = words[i] !== undefined ? p[words[i]] : '…'; sp.onclick = () => onGap(i); sen.append(sp, ' '); } }
   const row = document.createElement('div'); row.className = 'words'; gaps[now].forEach((w, k) => { const b = document.createElement('button'); b.className = 'word'; b.textContent = w; b.onclick = () => onWord(now, k); row.append(b); });
   return [sen, row]; }
 

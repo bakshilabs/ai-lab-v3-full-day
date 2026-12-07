@@ -11,25 +11,26 @@
 //   9. the end             one or more closing pictures, and "Play again".
 // There is no score, no timer and no way to fail, and Florence is never wrong. The level gives the words, the plans, the results and a scene with the hooks named
 // in README.md. This file gives the order, the buttons and the cards, and decides nothing about what the place looks like or what the child does in it.
-import { $, btn, ui, says, setStep, setTray, setPlace, sentenceRow, planTag, stepPlanHtml, resultCards, firstSign } from './shell.js';
+import { $, btn, ui, says, setStep, setTray, setPlace, sentenceRow, planTag, stepPlanHtml, resultCards, firstSign, showTitle } from './shell.js';
 import { cur, setScene, start, project } from './stage.js';
 // what the child has done so far: the word chosen for each gap, the plan in use, and the first plan while a second one is being tried
 export const S = { words: [], pick: null, first: null, tried: [], asks: 0 };   // tried: the plans shown in the town, in order; asks: how often "Ask again" was pressed (7 Dec 2026)
 
 export function runLevel(L) { const W = L.words, gaps = W.sentence.filter((p) => Array.isArray(p)), rowsOf = (i) => L.results(i, cur), cards = (o = {}) => resultCards(L.plans, rowsOf, { use: W.use, firstWords: W.first, ...o }), after = (i) => L.after(i, cur);
-  // the tray keeps the level's evidence (a box of meters, for example) from the test until a plan is chosen
-  const ev = () => (L.evidence ? [L.evidence] : []);
+  // the tray keeps the level's evidence (a box of meters, for example) from the test until a plan is chosen. A level whose evidence is only a meter of something
+  // that happens during the test gives evidenceAfterTest: false, and the meter then leaves when the test ends (docs/redesign/CLICKABLE-AND-CLUTTER.md, 7 Dec 2026)
+  const ev = () => (L.evidence ? [L.evidence] : []), evAfter = () => (L.evidenceAfterTest === false ? [] : ev());
   setPlace(L.place);
-  function job() { Object.assign(S, { words: [], pick: null, first: null, tried: [], asks: 0 }); firstSign(null); setScene(L.scene()); ui({ step: W.level, say: W.job, tray: [btn(W.start, 'sun', ask)] }); }
+  function job() { Object.assign(S, { words: [], pick: null, first: null, tried: [], asks: 0 }); firstSign(null); setScene(L.scene()); showTitle(); ui({ step: W.level, say: W.job, tray: [btn(W.start, 'sun', ask)] }); }
   function ask() { if (S.pick !== null) return job(); const s = cur; if (s.asking) s.asking(); let now = Math.max(0, gaps.findIndex((_, i) => S.words[i] === undefined));
     const draw = () => { s.words(S.words); const go = btn(W.ask, 'sun', plans); go.disabled = gaps.some((_, i) => S.words[i] === undefined); go.style.marginLeft = 'auto';
       ui({ step: W.askT, say: W.askHow, wide: true, tray: [...sentenceRow(W.sentence, S.words, now, (i) => { now = i; draw(); }, (g, k) => { if (s.wordTapped) s.wordTapped(g, k); S.words[g] = k; const n = gaps.findIndex((_, i) => S.words[i] === undefined); if (n >= 0) now = n; draw(); }), go] }); };
     draw(); }
   async function plans() { const s = cur, b = btn(W.test, 'sun big', async () => { b.disabled = true; ui({ step: W.testT, say: W.watch, tray: ev(), over: '' }); if (!await s.test({ step: setStep, say: says })) return;
-      const all = () => { if (s.showResults) s.showResults(); ui({ step: W.level, say: W.choose, tray: [...ev(), btn(W.again, '', () => { S.asks++; S.words = []; ask(); })], over: cards() }); };
+      const all = () => { if (s.showResults) s.showResults(); ui({ step: W.level, say: W.choose, tray: [...evAfter(), btn(W.again, '', () => { S.asks++; S.words = []; ask(); })], over: cards() }); };
       // a level may let the child look at each plan in turn before all the cards are shown: its look() is given a function to call with the number of the plan the child is looking at
-      if (!s.look) return all(); const seen = new Set(); ui({ step: W.lookT, say: W.look, tray: [...ev(), btn(W.showAll, '', all)], over: '' });
-      s.look((i) => { seen.add(i); $('step').innerHTML = stepPlanHtml(L.plans[i]); $('over').innerHTML = cards({ only: new Set([i]) }); if (seen.size === L.plans.length) setTray([...ev(), btn(W.showAll, 'sun', all)]); }); });
+      if (!s.look) return all(); const seen = new Set(); ui({ step: W.lookT, say: W.look, tray: [...evAfter(), btn(W.showAll, '', all)], over: '' });
+      s.look((i) => { seen.add(i); $('step').innerHTML = stepPlanHtml(L.plans[i]); $('over').innerHTML = cards({ only: new Set([i]) }); if (seen.size === L.plans.length) setTray([...evAfter(), btn(W.showAll, 'sun', all)]); }); });
     ui({ step: W.level, say: W.plansSay(gaps.map((g, i) => g[S.words[i]])), tray: [b] }); b.disabled = true; await s.showPlans(S.words); b.disabled = false; }
   // the play break belongs to the level. It is given say(paragraphs), tray(things, wide) and done(paragraphs), which it calls when the child has finished
   async function choose(i) { if (S.first !== null) return second(i); S.pick = i; S.tried.push(i); const s = cur; ui({ step: W.playT, say: '', tray: [], over: '', wide: true });

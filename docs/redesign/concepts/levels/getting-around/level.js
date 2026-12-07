@@ -4,7 +4,9 @@
 // The page, Florence's band, the order of the steps, the result cards and the block style come from the shared kit in ../../level-kit/.
 // This file holds the words, the plans and the results. place.js holds the place, and board.js the rules of the board.
 // Every word below is a placeholder written for this trial. Nothing here is part of the game.
-import { meter, btn, esc, $, setTray } from '../../level-kit/shell.js';
+import { meter, btn, esc, $, setTray, CUT } from '../../level-kit/shell.js';
+// Instructions that only repeat what a button already says are taken out of Florence's band (owner, 7 Dec 2026; docs/redesign/CLICKABLE-AND-CLUTTER.md). The words are not changed.
+CUT.push('Tap a word for each gap. Then ask Florence to suggest plans.', 'Press the button to test them.');
 import { runLevel } from '../../level-kit/flow.js';
 import { makePlace } from './place.js';
 
@@ -67,7 +69,7 @@ function drawCards(fresh = -1) { cards.replaceChildren(...shots.map((url, i) => 
 function big(i) { if (!shots[i]) return; const el = document.createElement('div'); el.className = 'pcbig'; el.innerHTML = `<figure><img alt="" src="${shots[i]}">${esc(W.short[i])}</figure>`; el.onclick = () => el.remove(); $('view').append(el); }
 drawCards();
 // the kit's result cards have no place for a picture, so the postcard is put on each card as soon as the cards are drawn
-new MutationObserver(() => { for (const card of $('over').querySelectorAll('.card')) { if (card.querySelector('.pcimg')) continue; const i = plans.findIndex((p) => card.querySelector('h3').textContent.startsWith(p.lines[0])); if (i < 0 || !shots[i]) continue; const im = document.createElement('img'); im.className = 'pcimg'; im.alt = ''; im.src = shots[i]; im.onclick = () => big(i); card.querySelector('h3').after(im); } }).observe($('over'), { childList: true });
+new MutationObserver(() => { for (const card of $('over').querySelectorAll('.card')) { if (card.querySelector('.pcimg')) continue; const i = plans.findIndex((p) => card.querySelector('h3').textContent.startsWith(p.lines[0])); if (i < 0 || !shots[i]) continue; const im = document.createElement('img'); im.className = 'pcimg'; im.dataset.pressable = ''; im.alt = ''; im.src = shots[i]; im.onclick = () => big(i); card.querySelector('h3').after(im); } }).observe($('over'), { childList: true });
 
 // ---- small pictures for the buttons of the path pieces ------------------------------------------------------------------------------------
 const sq = (inner) => `<svg viewBox="0 0 44 40" aria-hidden="true"><rect x="5" y="3" width="34" height="34" rx="4" fill="#c4ea9c" stroke="${INK}" stroke-width="2.5"/>${inner}</svg>`;

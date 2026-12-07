@@ -1,0 +1,44 @@
+/* Sky Routes: what can be pressed, and less clutter (docs/redesign/CLICKABLE-AND-CLUTTER.md, owner 7 December 2026).
+   Every page of Sky Routes (the town map and the seven levels) loads, in this order: the design tokens, the level kit's kit.css, the page's own styles,
+   ../../pressable/pressable.css (the effects shared by every game) and this file last. This file changes the kit's look for Sky Routes only:
+   the kit belongs to Eco Town and is not edited from here. Nothing here changes a word. CLICK-AUDIT.md lists every thing and what it became. */
+
+/* ---- less clutter: the top bar goes. The level's title shows as plain words for about three seconds (press.js, showTitle) ---------------- */
+.top .chip, .top .step { display: none !important; }
+/* the placeholder label: plain small words, no box (the owner has not yet said whether it may leave the levels) */
+.top .trial, .trial { margin-left: auto; padding: 0; background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important;
+  font: 600 14px/1.25 var(--ui-body) !important; color: var(--ui-ink-soft); max-width: 230px; text-align: right;
+  text-shadow: 0 0 2px #fffaf0, 0 0 5px #fffaf0, 0 0 9px #fffaf0, 0 1px 1px #fffaf0; }
+/* the opening title sits above everything in the picture, and never takes the pointer */
+.press-title { z-index: 60; }
+.press-title small { font-family: var(--ui-display); } .press-title b { font-family: var(--ui-display); }
+
+/* ---- Florence's sentence: the band is the speech area, so her words have no box -------------------------------------------------------- */
+.band .say, .say { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; padding-left: 4px; }
+
+/* ---- things that can be pressed ------------------------------------------------------------------------------------------------------- */
+/* a button that cannot be pressed yet is not shown as a faded button: it is not shown at all */
+.btn:disabled { visibility: hidden; }
+/* a plate in the picture that can be pressed: yellow, a dark edge and a hard shadow, so that it stands up from the picture */
+.plate[data-press="wait"], .plate[data-press="next"] { background: var(--ui-sun); border: 3px solid var(--ui-ink); box-shadow: 0 5px 0 var(--ui-ink); color: var(--ui-ink); text-shadow: none; }
+/* the pressable effects own the animation, the filter and the outline of a pressable thing: the kit's and the pages' own small pulses give way */
+.btn[data-press], .plate[data-press], .tok[data-press], .word[data-press] { transition: transform 90ms, box-shadow 90ms; }
+
+/* ---- things that only tell: no outline, no pill, no box, no shadow and no fill ------------------------------------------------------------ */
+/* a plate in the picture that only tells (a name, a counter, a note): plain words with a soft pale halo behind the letters so that they can be read */
+.plate:not([data-press="wait"]):not([data-press="next"]):not(.speech):not(.keep) { background: none !important; border-color: transparent !important; box-shadow: none !important;
+  text-shadow: 0 0 2px #fffaf0, 0 0 5px #fffaf0, 0 0 9px #fffaf0, 0 1px 1px #fffaf0; color: var(--ui-ink); }
+/* a person's speech: a pale ground and a tail towards the speaker, without a dark outline. The tails of the pages are drawn in the ink colour,
+   so inside a speech sign the ink colour becomes the pale ground (the words keep their own dark colour, which they inherit from the page) */
+.plate.speech { --ui-ink: #fffcf2; background: #fffcf2 !important; border-color: #fffcf2 !important; box-shadow: 0 3px 10px rgba(31, 42, 68, 0.22) !important; text-shadow: none; }
+.plate.speech, .plate.speech * { color: #1f2a44; }
+/* a paper card the child only reads: a pale paper ground with a thin quiet edge, but no yellow, no thick dark edge and no button shadow */
+.card, .first, .meterbox, .paper { border: 2px solid #e6dcc6 !important; box-shadow: none !important; }
+.card.mine { background: var(--ui-paper) !important; }
+.mbar { border-width: 1px; }
+
+/* ---- the corner button (pressable.js, cornerButton) ---------------------------------------------------------------------------------------- */
+.press-corner { z-index: 45; }
+.press-corner-menu .btn { min-height: 48px; padding: 6px 16px; font: 800 18px/1.1 var(--ui-display); white-space: nowrap; }
+.press-corner-menu .press-where { color: var(--ui-ink); }
+.press-corner[hidden] { display: none; }

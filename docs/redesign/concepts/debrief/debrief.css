@@ -85,3 +85,16 @@
 @keyframes dq-rise { from { transform: translateY(0); } to { transform: translateY(-8px); } }
 @keyframes dq-pop { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .dq-wobble, .dq-hop, .dq-ans.is-meant, .dq-bigcard { animation: none; } }
+
+/* ==== What can be pressed, and less clutter (owner, 7 Dec 2026; docs/redesign/CLICKABLE-AND-CLUTTER.md) ===========================================
+   Every name above still works. These rules come last so that they win.
+   An evidence card that opens is pressable: its yellow edge is thicker, and a game that loads ../pressable/ gives it the waiting effects (it is a button).
+   Things that only tell lose their boxes: a level that was not played, the evidence beside a question, the card shown large, and an answer once it can no longer be clicked. */
+.dq-card { border-width: 5px; }
+.dq-card.is-empty { background: none; border: 0; box-shadow: none; color: var(--ui-ink-soft); padding-left: 0; }
+.dq-ev { border: 2px solid #e6dcc6; box-shadow: none; }
+.dq-bigcard { border: 2px solid #e6dcc6; box-shadow: 0 10px 30px rgba(31, 42, 68, .28); }
+.dq-ans.is-other, .dq-ans.is-off { background: none; border-color: transparent; outline-color: transparent; box-shadow: none; transform: none; color: var(--ui-ink-soft); }
+.dq-ans.is-other .dq-bar, .dq-ans.is-off .dq-bar { background: none; }
+.dq-ans.is-meant { background: var(--dq-teal-soft); border: 2px solid var(--dq-teal); outline: 0; box-shadow: none; }
+.dq-ans.is-meant.dq-picans .dq-bar { background: none; }

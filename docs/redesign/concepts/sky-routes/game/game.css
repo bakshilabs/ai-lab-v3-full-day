@@ -16,10 +16,10 @@
    Yellow when the job is open, white with a tick when it is done, grey with a small lock when it is not open yet */
 .plate.sign { pointer-events: auto; cursor: pointer; display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 6px 14px 6px 6px; font: 800 18px/1.1 var(--ui-display); background: #fff; border-radius: 14px; z-index: 3; }
 .plate.sign img { width: 52px; height: 52px; flex: none; display: block; }
-.plate.sign.open { background: var(--ui-sun, #ffd257); animation: nod 2.6s ease-in-out infinite; }
-.plate.sign.open:hover { filter: brightness(1.05); }
+.plate.sign.open { background: var(--ui-sun, #ffd257); }   /* the click revision: the shared effects (glow, shine, hop, sparkles, ring) replace the nod */
 /* a played sign can be clicked to play again, so it looks like a white button: hard shadow and a hover (7 Dec 2026) */
 .plate.sign.open, .plate.sign.played { box-shadow: 0 5px 0 var(--ui-ink); }
+.plate.sign.played, .plate.sign.played[data-press] { background: #fff; }   /* played: a quiet white button with the effects, but not the next press */
 .plate.sign.played:hover { background: #eef3fb; box-shadow: 0 7px 0 var(--ui-ink); }
 .plate.sign.open:hover { box-shadow: 0 7px 0 var(--ui-ink); }
 .plate.sign.locked { background: #e4e7ec; color: #5f6878; border-color: #8f98aa; box-shadow: 0 4px 0 #8f98aa; cursor: default; }
@@ -58,3 +58,12 @@
 
 /* while a level plays, the map's own buttons are put away */
 .app.asleep #corner, .app.asleep #ask { display: none; }
+
+/* ---- the click revision (CLICKABLE-AND-CLUTTER.md, 7 December 2026) ----
+   The bar above a level is gone: its "Town map" and music buttons are in the round corner button over the level (game.js, levelCorner).
+   A locked sign keeps its picture, its name and its small lock as plain words on the town, with no box (press.css strips the box of every plate that
+   cannot be pressed). The question before a new game is a paper card: a pale ground, a thin quiet edge and a soft shadow, no thick edge, no hard shadow. */
+.bar { display: none !important; }
+#hold > .press-corner { left: 14px; top: 14px; }
+.plate.sign.locked { color: #4a556e; }
+.ask { border: 2px solid #e6dcc6; box-shadow: 0 10px 30px rgba(31, 42, 68, 0.28); }

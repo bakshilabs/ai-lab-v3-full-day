@@ -1,0 +1,55 @@
+// City Streets: what can be pressed pops out of the screen, and what only tells is plain words (docs/redesign/CLICKABLE-AND-CLUTTER.md, owner 7 Dec 2026).
+// Every page of City Streets loads this file: the journey, the six playable parts, the closing and the page of the whole game. The audit is ../CLICK-AUDIT.md.
+//
+// Most of the work is done by the shared kit, which every part already uses (../../level-kit/shell.js and kit.css, changed for all games on 7 Dec 2026):
+// it loads the shared effects (../../pressable/), marks every <button> and every tappable sign (.plate.tap) as pressable, makes the kit's buttons yellow,
+// hides the corner chip and the title of each step, and makes Florence's words, the signs over the picture, the cards and the meters plain.
+// This file adds what only City Streets has:
+//   - click.css, the plain look of each part's own told-only pieces (clocks, counters, tallies, tags) and the yellow look of its own pressable pieces;
+//   - the level's title as plain words for about three seconds when a part opens (the parts do not use the kit's flow, which does this for Eco Town);
+//   - the waiting effects for pressable things that are not buttons (a photograph that can be chosen, for example);
+//   - a lure (a pulsing yellow ring on the ground, a soft beam and sparkles) for every place in the 3D picture that can be tapped. It is made by itself
+//     from the kit's tappable boxes (hitBox in ../../level-kit/stage.js), and shown only while the box can be tapped. A part can shape one lure by giving
+//     its box a "lure" object ({ r, x, y, z, beam, vertical, small }), or leave it out with lure: false. A part with places of its own uses addLure().
+// It changes no words, no step, no record and no message between a part and the game.
+import { watchPressable, makeLures } from '../../pressable/pressable.js';
+import { showTitle } from '../../level-kit/shell.js';
+import { cur, hover, cam, canvas, THREE } from '../../level-kit/stage.js';
+
+// the look of City Streets' own pieces, added after every style sheet of the page so that it wins over the part's own rules
+{ const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('click.css', import.meta.url).href; document.head.append(l); }
+
+const visibleChain = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
+const own = [];   // lures that a part adds by itself: { parent, at() => [x, y, z], r, beam, small, can }
+
+// addLure(parent, { at, r, beam, small, can }) puts a lure on a pressable thing that is not one of the kit's tappable boxes. at() gives its place in parent
+export function addLure(parent, o) { const q = { parent, ...o }; own.push(q); return q; }
+
+function lureLoop() { let scene = null, set = null;
+  const frame = (now) => { requestAnimationFrame(frame); const s = cur; if (!s || !s.scene) return;
+    if (s !== scene) { scene = s; set = s._csLures || (s._csLures = { L: makeLures(THREE, cam, canvas), map: new Map() }); }
+    const { L, map } = set;
+    for (const p of s.picks || []) { if (p.lure === false || !p.mesh || !p.mesh.parent) continue; let q = map.get(p);
+      const prm = p.mesh.geometry.parameters || { width: 1, height: 1, depth: 1 }, sc = p.mesh.scale, o = p.lure || {}, w = prm.width * sc.x, h = prm.height * sc.y, d = prm.depth * sc.z;
+      const vertical = o.vertical ?? (Math.min(w, d) < 0.6 * Math.max(w, d) && h > 1.3 * Math.min(w, d) && Math.min(w, d) < 1.6);
+      if (!q || q.vertical !== vertical || q.parent !== p.mesh.parent) { if (q) L.remove(q); q = L.add(p.mesh.parent, { r: 1, beam: vertical ? 0 : 1.6, small: !!o.small, can: () => p.can() && visibleChain(p.mesh) });
+        q.vertical = vertical; q.parent = p.mesh.parent; if (vertical) { if (w < d) q.g.rotation.z = Math.PI / 2; else q.g.rotation.x = Math.PI / 2; } map.set(p, q); }
+      const pos = p.mesh.position, r = o.r ?? (vertical ? Math.min(2.6, Math.max(0.7, Math.max(h, Math.max(w, d)) * 0.58)) : Math.min(4.2, Math.max(0.7, Math.max(w, d) * 0.5)));
+      q.g.position.set(o.x ?? pos.x, (o.y ?? (vertical ? pos.y : pos.y - h / 2)) + 0.08, o.z ?? pos.z); q.g.scale.setScalar(r); q.r = r; q.beam = vertical ? 0 : (o.beam ?? 1.6) * r; }
+    for (const p of [...map.keys()]) if (!(s.picks || []).includes(p)) { L.remove(map.get(p)); map.delete(p); }
+    for (const c of own) { let root = c.parent; while (root && root.parent) root = root.parent; if (root !== s.scene) continue;   // a lure belongs to the scene its thing is in
+      if (!c.q) c.q = L.add(c.parent, { r: 1, beam: c.beam ?? 1.6, small: !!c.small, can: () => c.can() });
+      const a = c.at(), r = typeof c.r === 'function' ? c.r() : c.r || 1; c.q.g.position.set(a[0], a[1] + 0.08, a[2]); c.q.g.scale.setScalar(r); c.q.r = r; c.q.beam = (c.beam ?? 1.6) * r; }
+    L.tick(now / 1000, map.get(hover) || own.find((c) => c.q && c.hover && c.hover())?.q || null); };
+  requestAnimationFrame(frame); }
+
+// clickPart({ press, next, off, title }) is called once by each part's page, after the part has set itself up.
+//   press  a CSS selector for the part's pressable things that are not buttons (buttons are marked by the kit)
+//   next   which of those is the most likely next press
+//   off    (el) => true when such a thing cannot be pressed now
+//   title  false leaves out the opening title (the journey has its own words at the start)
+export function clickPart({ press = '', next = '', off = () => false, title = true } = {}) {
+  document.documentElement.classList.add('cs-click');
+  if (title) showTitle();
+  if (press) watchPressable({ press, next, off, sparkles: false });   // the kit's own watcher already draws the sparkles of every marked thing
+  lureLoop(); }

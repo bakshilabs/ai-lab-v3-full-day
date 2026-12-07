@@ -12,6 +12,7 @@ import { makeTown } from './town.js';
 import { use as useDebrief, board, question } from '../debrief/debrief.js';
 import { SAMPLE, POOR } from './records.js';
 import { columns, questions, noticeBoard } from './notice-board.js';
+import { cornerButton, showTitle } from '../pressable/pressable.js';
 
 // ---- the six levels, in the order of the game ------------------------------------------------------------------------------------------
 // page is the level's own page, which this game never changes. name is the short name on its sign in the town
@@ -75,28 +76,32 @@ const ONSITE = /\/eco-town\/concepts\/game\//.test(location.pathname);
 
 // ---- the page ----------------------------------------------------------------------------------------------------------------------------------------
 setPlace({ number: 1, town: W.title, level: '', label: W.label });
-document.body.insertAdjacentHTML('beforeend', '<div class="play ui" id="play" hidden><div class="bar" id="bar"></div><div id="hold" style="flex:1;min-height:0;display:flex"></div></div>');
+document.body.insertAdjacentHTML('beforeend', '<div class="play ui" id="play" hidden><div id="hold" style="flex:1;min-height:0;display:flex"></div></div>');
 const app = document.querySelector('.app');
-// the six squares: a tick for a level that is done, yellow for the one that comes next (or the one being played)
-const squares = (now) => `<ol class="ui-progress" aria-label="${esc(W.squares)}">${LEVELS.map((l, i) => `<li class="${done.has(i) ? 'is-done' : ''}${i === now ? ' is-now' : ''}" title="${esc(l.name)}">${i + 1}</li>`).join('')}</ol>`;
 const titleHtml = `${esc(W.title)}<small>${esc(W.sub)}</small>`;
 
 // the signs over the six places. A sign can be clicked to play its level, whether it is done or not
 function signs() { const n = nextOf(); town.signs = town.signs || LEVELS.map((_, i) => { const p = plate(town, '', town.signAt(i, false), 'lv'); p.el.onclick = () => { if (town.open) open(i); }; return p; });
-  town.signs.forEach((p, i) => { const d = shown.has(i), nx = i === n && town.open; p.pos.set(...town.signAt(i, d)); p.el.className = `plate lv${d ? ' is-done' : ''}${nx ? ' on tap' : ''}${town.open ? '' : ' off'}`;
-    p.el.innerHTML = `<b class="n">${i + 1}</b><span>${esc(LEVELS[i].name)}${d ? `<small>${esc(W.done)}</small>` : nx ? `<small>${esc(W.here)}</small>` : ''}</span>${d ? '<i class="mark g">✓</i>' : ''}`; }); }
-// Florence's band on the start page: what she says, the six squares, and one big yellow button to start or carry on
-function band(arrived = -1, busy = false) { const n = nextOf(), count = done.size, prog = document.createElement('div'); prog.className = 'prog'; prog.innerHTML = squares(n); let say, go;
+  town.signs.forEach((p, i) => { const d = shown.has(i), nx = i === n && town.open; p.pos.set(...town.signAt(i, d)); p.el.className = `plate lv${d ? ' is-done' : ''}${nx ? ' tap next' : ''}${town.open ? '' : ' off'}`; if (town.open) p.el.dataset.pressable = ''; else delete p.el.dataset.pressable;
+    p.el.innerHTML = `<b class="n">${i + 1}</b><span>${esc(LEVELS[i].name)}${d ? `<small>${esc(W.done)}</small>` : nx ? `<small>${esc(W.here)}</small>` : ''}</span>${d ? '<i class="mark g">✓</i>' : ''}`; });
+  if (town.lureNext) town.lureNext(town.open ? n : -1); }
+// Florence's band on the start page: what she says, and one big yellow button to start or carry on
+// The six squares are no longer shown here: Florence says how many places are planned, and each sign in the town shows its tick (owner, 7 Dec 2026: less clutter).
+// "AI Lab start page" and "Start a new town" are in the corner button, which opens a small menu.
+function band(arrived = -1, busy = false) { const n = nextOf(), count = done.size; let say, go;
   if (!count) { say = [W.intro, W.six]; go = btn(W.start, 'sun big', () => open(0)); }
   else if (n < 0) { say = [W.all, W.again]; go = btn(W.seeEnd, 'sun big', ending); }
   else { say = [arrived >= 0 && done.has(arrived) ? W.added(LEVELS[arrived].name) : W.soFar(count), W.nextIs(n + 1, LEVELS[n].name)]; go = btn(W.carry, 'sun big', () => open(n)); }
-  go.disabled = busy; const fresh = btn(W.reset, 'small', askReset); fresh.disabled = busy;
-  // on the AI Lab site (eco-town/concepts/game/ under the start page) one more button goes back to the start page (owner, 25 Nov 2026)
-  const hub = ONSITE ? [btn(W.hub, 'small', () => { location.href = new URL('../../../', location.href).href; })] : [];
-  document.body.classList.add('home'); ui({ stepHtml: titleHtml, say, tray: [prog, ...hub, ...(count ? [fresh] : []), go], over: '' }); }
-function askReset() { ui({ stepHtml: titleHtml, say: W.resetAsk, tray: [btn(W.resetNo, 'sun', () => band()), btn(W.resetYes, '', () => { done.clear(); shown.clear(); save(); records = Array(6).fill(null); saveRecords(); quiz.length = 0; saveQuiz(); home(); })], over: '' }); }
+  go.disabled = busy;
+  // on the AI Lab site (eco-town/concepts/game/ under the start page) the corner menu also goes back to the start page (owner, 25 Nov 2026)
+  homeItems.length = 0; if (ONSITE) homeItems.push({ text: () => W.hub, press: () => { location.href = new URL('../../../', location.href).href; } }); if (count && !busy) homeItems.push({ text: () => W.reset, press: () => { homeCorner.close(); askReset(); } });
+  homeCorner.el.hidden = !homeItems.length;
+  document.body.classList.add('home'); ui({ stepHtml: titleHtml, say, tray: [go], over: '' }); }
+// the corner button of the town: a round yellow button in the top left corner that opens a small menu. It is hidden while it would have nothing in it
+const homeItems = [], homeCorner = cornerButton({ into: $('view'), items: homeItems, buttonClass: 'btn', label: W.title });
+function askReset() { homeCorner.el.hidden = true; ui({ stepHtml: titleHtml, say: W.resetAsk, tray: [btn(W.resetNo, 'sun', () => band()), btn(W.resetYes, '', () => { done.clear(); shown.clear(); save(); records = Array(6).fill(null); saveRecords(); quiz.length = 0; saveQuiz(); home(); })], over: '' }); }
 // the town by day, with the places that are done already built
-function home() { town = setScene(makeTown({ built: shown, next: nextOf(), onPick: (i) => open(i) })); signs(); band(); }
+function home() { town = setScene(makeTown({ built: shown, next: nextOf(), onPick: (i) => open(i) })); signs(); band(); showTitle($('view'), W.sub, W.title, 3000); }
 
 // ---- playing a level ------------------------------------------------------------------------------------------------------------------------------
 // The level's own page is opened in a frame that fills the page under a narrow bar. "?next=" asks the kit for one more button on the level's last closing picture (see level-kit/flow.js).
@@ -104,13 +109,17 @@ function home() { town = setScene(makeTown({ built: shown, next: nextOf(), onPic
 function open(i) { if (playing >= 0 || !town || !town.open) return; playing = i; beep(660, 0.08);
   const q = new URLSearchParams({ next: W.goOn }); for (const k of ['speed', 'fx', 'plain', 'fps']) if (QS.has(k)) q.set(k, QS.get(k));
   frame = document.createElement('iframe'); frame.title = `${W.levelOf(i + 1)}: ${LEVELS[i].name}`; frame.style.cssText = 'flex:1;border:0;width:100%'; frame.src = `${LEVELS[i].page}?${q}`;
-  $('hold').replaceChildren(frame); bar(); $('play').hidden = false; app.classList.add('asleep'); playFor(i); }
-function bar() { const i = playing, el = $('bar'); el.innerHTML = `<button type="button" data-back>${esc(W.back)}</button><button type="button" data-music aria-pressed="${musicOn()}">${esc(musicOn() ? W.musicOn : W.musicOff)}</button><span class="where"><b>${esc(W.levelOf(i + 1))}</b> ${esc(LEVELS[i].name)}</span>${squares(i)}`;
-  el.querySelector('[data-back]').onclick = leave; el.querySelector('[data-music]').onclick = () => { setMusic(!musicOn()); bar(); }; } // the level's own music, which the child or the teacher can turn off
+  $('hold').replaceChildren(frame); playCorner(i); $('play').hidden = false; app.classList.add('asleep'); playFor(i); }
+// While a level is played there is no bar over it (owner, 7 Dec 2026: the top bar does not always show). A round yellow button in the top left corner opens a small menu
+// that says which level this is and holds "Back to Eco Town" and the level's music on or off, which the child or the teacher can turn off
+let corner = null;
+function playCorner(i) { if (corner) corner.el.remove();
+  corner = cornerButton({ into: $('play'), where: [W.levelOf(i + 1), LEVELS[i].name], buttonClass: 'btn', label: W.back,
+    items: [{ text: () => W.back, press: leave }, { text: () => (musicOn() ? W.musicOn : W.musicOff), press: () => setMusic(!musicOn()) }] }); }
 // The level says that it has ended: its last closing picture is showing. From then on it is done
-function ended() { if (playing < 0) return; if (!done.has(playing)) jingle(); done.add(playing); save(); bar(); } // a short tune the first time a level ends
+function ended() { if (playing < 0) return; if (!done.has(playing)) jingle(); done.add(playing); save(); } // a short tune the first time a level ends
 // back to the town: the frame is taken away, and if the level was done for the first time its place is built in front of the child
-function leave() { if (playing < 0) return; const i = playing; playing = -1; stopMusic(); frame = null; $('hold').replaceChildren(); $('play').hidden = true; app.classList.remove('asleep'); arrive(i); }
+function leave() { if (playing < 0) return; const i = playing; playing = -1; stopMusic(); frame = null; $('hold').replaceChildren(); if (corner) corner.el.remove(); corner = null; $('play').hidden = true; app.classList.remove('asleep'); arrive(i); }
 async function arrive(i) { const s = town, fresh = done.has(i) && !shown.has(i); s.open = false; signs(); band(i, true);
   if (fresh) { await wait(0.7); if (town !== s) return; if (!await s.build(i)) return; chime(); shown.add(i); signs(); if (nextOf() < 0) { await wait(1.4); if (town === s) ending(); return; } }
   if (!await s.walkTo(nextOf())) return; s.open = true; signs(); band(i); }

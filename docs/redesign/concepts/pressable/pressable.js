@@ -23,7 +23,7 @@ function visible(el) { if (el.disabled || el.getAttribute('aria-disabled') === '
 // disabled or hidden are off without being named. It looks again whenever the page changes and four times a second, so the effects stop the moment a
 // thing can no longer be pressed. It also draws the sparkles. Gives back stop()
 export function watchPressable({ press, next = '', off = () => false, root = document, sparkles = true } = {}) {
-  const update = () => { for (const el of root.querySelectorAll(press)) { if (el.hasAttribute('data-press-own')) continue; const ok = visible(el) && !off(el); markPressable(el, !ok ? 'off' : next && el.matches(next) ? 'next' : 'wait'); } };
+  const update = () => { for (const el of root.querySelectorAll(press)) { if (el.hasAttribute('data-press-own')) continue; const ok = visible(el) && !el.disabled && !off(el); markPressable(el, !ok ? 'off' : next && el.matches(next) ? 'next' : 'wait'); } };
   let queued = false; const mo = new MutationObserver(() => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; update(); }); });
   mo.observe(root === document ? document.body : root, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'disabled', 'hidden', 'style'] });
   update(); const iv = setInterval(() => { update(); if (sparkles) sparkleRound(); }, 260);

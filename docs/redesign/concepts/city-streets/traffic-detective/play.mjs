@@ -18,7 +18,7 @@ const shot = async (name, ms = 900) => { await p.waitForTimeout(ms / SPEED + 250
 const want = (w) => p.waitForFunction((w) => window.td && window.td.want === w, w, { timeout: LONG });
 const at = (pt) => p.evaluate((pt) => window.trialProject(...pt, document.getElementById('c').getBoundingClientRect()), pt);
 const tapMark = async () => { await want('tap'); const q = await at(await p.evaluate(() => window.td.point)); await p.mouse.move(q[0], q[1]); await p.waitForTimeout(150); await p.mouse.click(q[0], q[1]); };
-const press = (t) => p.getByRole('button', { name: t, exact: true }).click({ timeout: LONG });
+const press = (t) => p.getByRole('button', { name: t, exact: true }).click({ force: true, timeout: LONG });
 const seen = (name) => p.waitForFunction((name) => window.td.seen.includes(name), name, { timeout: LONG });
 try {
   await p.goto(`http://localhost:${PORT}/concepts/city-streets/traffic-detective/index.html?fx=on&speed=${SPEED}${GO ? `&go=${GO}` : ''}`); await p.waitForFunction(() => window.td && window.td.want, null, { timeout: LONG });
@@ -35,7 +35,7 @@ try {
     if (!GO) { await want('person'); await shot(n0 ? `choose-after-${ids[n0 - 1]}` : 'board-florence-counted-cars', 2500); const q = await at(await p.evaluate((id) => window.td.person(id), id)); await p.mouse.move(q[0], q[1]); await p.waitForTimeout(150); await p.mouse.click(q[0], q[1]); }
     await want('button'); await shot(`${id}-meet`, 1500); await press(J.go);
     for (const [k, name] of J.beats.entries()) { await want('tap'); await shot(`${id}-${name}`, 1500); await tapMark(); for (const [words, mname, ms] of (J.mid || [])) if (k === 0) { await seen(words); await shot(`${id}-${mname}`, ms); } }
-    await want('button'); await shot(`${id}-end`, 900); await press('See the photographs'); await want('photo'); await p.waitForTimeout(800); await p.click(`#over .photo[data-photo="${J.photo}"]`); await shot(`${id}-photograph-chosen`, 600); await press('Put my pin here'); await shot(`${id}-pin-in`, 1200); }
+    await want('button'); await shot(`${id}-end`, 900); await press('See the photographs'); await want('photo'); await p.waitForTimeout(800); await p.click(`#over .photo[data-photo="${J.photo}"]`, { force: true }); await shot(`${id}-photograph-chosen`, 600); await press('Put my pin here'); await shot(`${id}-pin-in`, 1200); }
   if (GO && PLAY[GO]) await done(errors ? 1 : 0);
   await want('word'); await shot('count-five-pins-in', 2600);
   for (const [i, w] of ['cars', 'vehicles', 'people'].entries()) { if (i) await p.evaluate(() => { window.td.hold = true; }); await press(w); if (i) { await seen(`fill-${i}`); await shot(`count-${w}-filling`, 300); await p.evaluate(() => { window.td.hold = false; }); } await want('word'); await shot(`count-${w}`, 900); }   // the filling is held part-way while its picture is taken

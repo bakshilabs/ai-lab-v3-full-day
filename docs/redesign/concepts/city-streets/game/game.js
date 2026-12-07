@@ -11,6 +11,7 @@ import { beep, jingle } from '../../level-kit/sound.js';
 import { buildDistrict, districtLook } from '../district/district.js';
 import { tag } from '../alive/alive.js'; import { aliveDistrict } from '../alive/district-things.js';   // everything a child sees responds (../ALIVE-PLAN.md)
 import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush, playing as musicNow } from '../../game/music.js';
+import { cornerButton, markPressable } from '../../pressable/pressable.js'; import './click.js';   // what can be pressed pops out, and less clutter (../CLICK-AUDIT.md, 7 Dec 2026)
 
 // ---- the seven steps, in the order of play -----------------------------------------------------------------------------------------------
 // page is the part's own page, which is loaded from the part's own folder as it is. writes is what the part adds to the record
@@ -85,7 +86,12 @@ const ONSITE = /\/eco-town\/concepts\/city-streets\/game\//.test(location.pathna
 
 // ---- the page ------------------------------------------------------------------------------------------------------------------------------
 setPlace({ number: 2, town: W.title, level: '', label: W.label });
-document.body.insertAdjacentHTML('beforeend', '<div class="play ui" id="play" hidden><div class="bar" id="bar"></div><div id="hold" style="flex:1;min-height:0;display:flex"></div></div>');
+// 7 Dec 2026 (../CLICK-AUDIT.md): the bar that stood above every part is gone. Its two buttons, "Back to the start screen" and "Music on", are folded into one round
+// button in the top left corner, and the seven squares show only on the start screen. When the last part has ended, "Back to the start screen" stands beside the
+// corner button as the next press, because nothing else follows
+document.body.insertAdjacentHTML('beforeend', '<div class="play ui" id="play" hidden><div id="hold" style="flex:1;min-height:0;display:flex"></div><button type="button" class="btn sun homenext" id="homeNext" hidden></button></div>');
+// the title of the game on the start screen, as plain words over the picture (the kit no longer shows the pill that held it)
+document.getElementById('view').insertAdjacentHTML('beforeend', '<div class="cs-home-title" id="homeTitle" data-told="picture" hidden></div>');
 const app = document.querySelector('.app');
 // the seven squares: a tick for a step that has ended, yellow for the step that comes next or is being played
 const squares = (now) => `<ol class="ui-progress" aria-label="${esc(W.squares)}">${STEPS.map((s, i) => `<li class="${i < at ? 'is-done' : ''}${i === now ? ' is-now' : ''}" title="${esc(s.name)}">${i + 1}</li>`).join('')}</ol>`;
@@ -113,20 +119,24 @@ function makeEmpty() { const s = newScene(10, districtLook({ better: 0, night: 0
 const empty = makeEmpty();
 
 // Florence's band on the start screen: what she says, the seven squares, and one big yellow button to start or to carry on
+let homeCorner = null; const dropHomeCorner = () => { if (homeCorner) homeCorner.el.remove(); homeCorner = null; };
 function band() { const prog = document.createElement('div'); prog.className = 'prog'; prog.dataset.alive = 'panel'; prog.innerHTML = squares(at < N ? at : -1); let say, go;
   if (!at) { say = [W.intro, W.seven]; go = btn(W.start, 'sun big', newGame); }
   else if (at >= N) { say = [W.all, W.again]; go = btn(W.playAgain, 'sun big', newGame); }
   else { say = [W.soFar(at), W.nextIs(at + 1, STEPS[at].name)]; go = btn(W.carry, 'sun big', () => open(at)); }
   // on the AI Lab site one more button goes back to the AI Lab start page. The address is a guess at where the site will put this game, and it has not been tried
-  const hub = ONSITE ? [btn(W.hub, 'small', () => { location.href = new URL('../../../../', location.href).href; })] : [];
-  document.body.classList.add('home'); ui({ stepHtml: titleHtml, say, tray: [prog, ...hub, ...(at > 0 && at < N ? [btn(W.reset, 'small', askReset)] : []), go], over: '' }); }
-function askReset() { ui({ stepHtml: titleHtml, say: W.resetAsk, tray: [btn(W.resetNo, 'sun', band), btn(W.resetYes, '', newGame)], over: '' }); }
+  // 7 Dec 2026: the small controls of the start screen ("AI Lab start page" on the site, and "Start a new game" in the middle of a game) are folded into the round corner button
+  const items = [...(ONSITE ? [{ text: () => W.hub, press: () => { location.href = new URL('../../../../', location.href).href; } }] : []), ...(at > 0 && at < N ? [{ text: () => W.reset, press: askReset }] : [])];
+  dropHomeCorner(); if (items.length) homeCorner = cornerButton({ into: $('view'), items, buttonClass: 'btn', label: W.title });
+  homeTitleShow(true); document.body.classList.add('home'); ui({ stepHtml: titleHtml, say, tray: [prog, go], over: '' }); }
+function askReset() { dropHomeCorner(); ui({ stepHtml: titleHtml, say: W.resetAsk, tray: [btn(W.resetNo, 'sun', band), btn(W.resetYes, '', newGame)], over: '' }); }
+function homeTitleShow(on) { const t = $('homeTitle'); if (on) t.innerHTML = titleHtml; t.hidden = !on; }
 // a new game starts with an empty record
 function newGame() { at = 0; save(); writeRecord(null); if (QS.get('journey') === 'off') open(0); else journey(); }
 // the journey fills the page under the bar, as a part does. When it says that it is over, part 1 is opened (see the listener below)
 function journey() { playing = -1; ended = -1; frame = null; beep(660, 0.08); const q = new URLSearchParams(); for (const k of ['speed', 'fx', 'plain', 'fps', 'alive']) if (QS.has(k)) q.set(k, QS.get(k));
   pre = document.createElement('iframe'); pre.title = PRELUDE.name; pre.style.cssText = 'flex:1;border:0;width:100%'; pre.src = `${PRELUDE.page}?${q}`;
-  pre.addEventListener('load', () => hearPress(pre)); $('hold').replaceChildren(pre); bar(); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); music(); }
+  pre.addEventListener('load', () => hearPress(pre)); $('hold').replaceChildren(pre); dropHomeCorner(); homeTitleShow(false); bar(); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); music(); }
 function showHome() { if (!home) home = makeHome(); setScene(home); band(); }
 
 // ---- playing a part ------------------------------------------------------------------------------------------------------------------------
@@ -140,21 +150,26 @@ function open(i, extra = '') { if (i < 0 || i >= N) return; playing = i; ended =
   frame.src = `${STEPS[i].page}?${q}${extra ? `&${extra}` : ''}`;
   // after the journey, its last picture stays on top until part 1 has loaded and drawn its first picture, which is the same view, so that the page never goes blank
   const old = pre; pre = null; if (old) { old.classList.add('pre-out'); $('hold').append(frame); const drop = () => old.remove(); f.addEventListener('load', () => setTimeout(drop, 1200)); setTimeout(drop, 20000); } else $('hold').replaceChildren(frame);
-  bar(); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); music(); }
+  dropHomeCorner(); homeTitleShow(false); bar(); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); music(); }
 // Inside the game a part's last screen should not offer "Play again", because the next part follows (and after the closing the bar leads back). The parts are
 // not changed for this: the game looks into the frame, which is a page of the same site, and puts away any button with exactly those words. If the browser
 // will not let the game look into the frame, the button stays, and it only plays that part again inside the frame
 function tidy(f) { if (f !== frame) return; try { const d = f.contentDocument, hide = () => { for (const b of d.querySelectorAll('button')) if (b.textContent.trim() === 'Play again' && b.style.display !== 'none') b.style.display = 'none'; };
   tidier = new f.contentWindow.MutationObserver(hide); tidier.observe(d.documentElement, { childList: true, subtree: true, characterData: true }); hide(); } catch (e) { /* the part is left as it is */ } }
-function bar() { const i = Math.max(0, playing), el = $('bar'), last = i === N - 1 && ended === i;
-  el.innerHTML = `<button type="button" data-back${last ? ' class="sun"' : ''}>${esc(W.back)}</button><button type="button" data-music aria-pressed="${musicOn()}">${esc(musicOn() ? W.musicOn : W.musicOff)}</button><b class="n">2</b><span class="game" data-alive="label">${esc(W.title)}</span><span class="note" data-alive="label">${esc(W.note)}</span><span class="where" data-alive="label">${pre ? `<b>${esc(PRELUDE.name)}</b>` : `<b>${esc(W.partOf(i + 1))}</b> ${esc(STEPS[i].name)}`}</span>${squares(i).replace('<ol ', '<ol data-alive="panel" ')}`;
-  el.querySelector('[data-back]').onclick = leave; el.querySelector('[data-music]').onclick = () => { setMusic(!musicOn()); bar(); }; }
+// The round corner button over the part (it replaced the bar on 7 Dec 2026). Its menu holds the part's name and number as plain words, "Back to the start screen" and
+// "Music on" or "Music off", with the same words as the bar had. It is made once; where[] is changed in place, so the menu always names the part on show
+const where = ['', ''];
+const corner = cornerButton({ into: $('play'), where, buttonClass: 'btn', label: W.title, items: [{ text: () => W.back, press: () => leave() }, { text: () => (musicOn() ? W.musicOn : W.musicOff), press: () => { setMusic(!musicOn()); } }] });
+corner.el.classList.add('cs-corner');
+function bar() { const i = Math.max(0, playing), last = i === N - 1 && ended === i;
+  if (pre) { where[0] = PRELUDE.name; where[1] = W.title; } else { where[0] = STEPS[i].name; where[1] = `${W.title}, ${W.partOf(i + 1)}`; }
+  const h = $('homeNext'); h.textContent = W.back; h.onclick = leave; h.hidden = !last; markPressable(h, last ? 'next' : 'off'); if (last) corner.close(); }
 // The part says that it has ended: its last screen is showing. From then on the step counts as played
 function partEnded() { if (playing < 0) return; if (ended !== playing) jingle(); ended = playing; if (at < playing + 1) { at = playing + 1; save(); } bar(); }
 // the child pressed the part's button to go on: the next part takes the place of this one
 function goOn() { if (playing < 0) return; partEnded(); if (playing < N - 1) open(playing + 1); else leave(); }
 // back to the start screen: the frame is taken away. A part that was left in the middle starts from its beginning the next time
-function leave() { if (playing < 0 && !pre) return; playing = -1; pre = null; if (tidier) tidier.disconnect(); tidier = null; frame = null; $('hold').replaceChildren(); $('play').hidden = true; app.classList.remove('asleep'); stopMusic(); showHome(); }
+function leave() { if (playing < 0 && !pre) return; corner.close(); $('homeNext').hidden = true; playing = -1; pre = null; if (tidier) tidier.disconnect(); tidier = null; frame = null; $('hold').replaceChildren(); $('play').hidden = true; app.classList.remove('asleep'); stopMusic(); showHome(); }
 // Three parts say { cityStreets: 'end' | 'next' } and three say { cityStreetsPart: 'end' | 'next' }; the game hears both
 addEventListener('message', (e) => { if (pre && e.data && typeof e.data === 'object' && e.source === pre.contentWindow) { if (e.data.cityStreets === 'next') open(0); return; }
   if (!frame || e.source !== frame.contentWindow || !e.data || typeof e.data !== 'object') return; const what = e.data.cityStreetsPart || e.data.cityStreets;

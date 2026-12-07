@@ -16,7 +16,9 @@
 // come from the kit. This file holds only what belongs to Homes: its words, its street, its test, its plans and results, and its play break.
 import { THREE, blk, group, hash, soft, fig, SKIN, HAIR, frame, place, tone, M, B, NO, dimLeaves, wallMat, texBox, patTex, tileMat, FAMILY, familyGroup, SHIRTS } from '../level-kit/blocks.js';
 import { run, hover, SPEED, glide, tw, wait, ease, back, plate, hitBox, hot, glowMarks, drawSky, newScene } from '../level-kit/stage.js';
-import { esc, planTag as tagOf, meter as meterBar, meterBox, says, setStep } from '../level-kit/shell.js';
+import { esc, planTag as tagOf, meter as meterBar, meterBox, says, setStep, CUT } from '../level-kit/shell.js';
+// Instructions that only repeat what a button already says are taken out of Florence's band (owner, 7 Dec 2026; docs/redesign/CLICKABLE-AND-CLUTTER.md). The words are not changed.
+CUT.push('Tap a word for each gap. Then ask Florence to suggest plans.', 'Press the button to make the materials. ');
 import { beep, chime } from '../level-kit/sound.js';
 import { runLevel } from '../level-kit/flow.js';
 import { makeHome, FH, Y0, YF, TOP, YA, AH } from './home.js';

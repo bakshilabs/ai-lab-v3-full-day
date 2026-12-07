@@ -118,3 +118,14 @@ node docs/redesign/concepts/pressable/strip.mjs <page path under docs/redesign> 
 ## What this folder does not decide
 
 The words, the choice of the next press, which controls go into the corner button, and the game's own colours and sounds all belong to each game. The folder respects the owner's rules: yellow only for what can be pressed, mouse only, laptop and computer screens only. Under `prefers-reduced-motion` the movements slow down but do not stop; the owner has not been asked about this.
+
+## Changes since the first strips (7 December 2026)
+
+Every exported name and every data attribute still works as described above. These are the changes, in order.
+
+- The sparkles are larger (20 pixels, and 28 for the next press) and a stronger gold, because the first ones were hard to see.
+- The beam of a 3D lure is softer and no longer adds light, because fourteen strong beams in the Land play break hid the ground the child has to judge. The ring and the sparkles are unchanged.
+- The opening title counts its three seconds from when the page has loaded and drawn twice.
+- A thing with the attribute `data-press-own` is left alone by `watchPressable`. The corner button uses it, so that a game's press selector (for example `.btn`) does not turn the corner button's effects back on while its menu is open.
+- `watchPressable` now treats a disabled button as one that cannot be pressed, so its effects stop without each game having to say so in `off` (added when Eco Town's questions were revised, because an answer that has been tried is disabled but still shown).
+- `makeLures` reads a lure's `small` every frame, so a game may change it after `add` (Eco Town's map makes the lure of the place that comes next the strongest and the others quieter as the next place changes). This was already true of the code; it is now promised.

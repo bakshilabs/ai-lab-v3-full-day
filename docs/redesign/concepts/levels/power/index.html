@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-GB">
+<html lang="en-GB" data-press-kit>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -27,6 +27,24 @@
 .plate.mine:not(.tap) { border-color: var(--ui-sun); }   /* Florence's words still call it the yellow tag, so it keeps a yellow edge until those words change */
 .gpic { width: 80px; height: 30px; vertical-align: -8px; }
 @media (max-width: 1100px), (max-height: 700px) { .pw div { min-width: 70px; padding: 4px 6px; font-size: 12px; } .pw div b { font-size: 24px; } .part { min-height: 44px; font-size: 16px; padding: 4px 10px; } .stripes button { width: 36px; height: 36px; } .plate.num { font-size: 22px; } }
+/* ==== What can be pressed, and less clutter (owner, 7 Dec 2026; docs/redesign/CLICKABLE-AND-CLUTTER.md) ====
+   The counts of the play break only tell, so they are plain figures over plain words, with no box. */
+.pw div, .pw div.bat { background: none; border: 0; border-radius: 0; padding: 0 6px; text-shadow: var(--halo); }
+/* A part that can still be placed is a button: yellow, raised, with the waiting effects from shell.js. The chosen part stays pressed in.
+   A part that is all placed cannot be pressed any more, so it is plain words with no edge, fill or shadow (not a faded button). */
+.part:not(.done) { background: var(--ui-sun); }
+.part:not(.done):not(.on):hover { transform: none; background: #ffdc78; box-shadow: 0 8px 0 var(--ui-ink); }
+.part.on { transform: translateY(5px); box-shadow: 0 0 0 var(--ui-ink); }
+.part.done { opacity: 1; background: none; border-color: transparent; box-shadow: none; color: var(--ui-ink-soft); }
+/* the colour squares of the stripe: the colour is the choice, so each keeps its own fill; the chosen one is pressed in and ticked */
+.stripes button { position: relative; box-shadow: 0 5px 0 var(--ui-ink); }
+.stripes button.on { outline: none; transform: translateY(4px); box-shadow: 0 0 0 var(--ui-ink); }
+.stripes button.on::before { content: '✓'; display: block; font: 900 20px/1 var(--ui-display); color: #fff; text-shadow: 0 0 3px var(--ui-ink), 0 0 2px var(--ui-ink); }
+/* the number over a barn only tells: a big plain figure with a pale halo */
+.plate.num { background: none; }
+/* the sign of the chosen plan only tells, so it has no fill. Florence's words call it the yellow tag, so it keeps a thick yellow line under its words (a line, not a fill) */
+.plate.mine:not(.tap) { background: none; color: var(--ui-ink); border: 0; border-bottom: 5px solid var(--ui-sun); border-radius: 0; padding-bottom: 2px; }
+.plate.mine:not(.tap) .tagpic { background: none; }
 </style>
 </head>
 <body>

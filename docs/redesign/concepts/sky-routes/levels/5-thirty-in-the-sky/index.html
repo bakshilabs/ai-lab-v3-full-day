@@ -134,7 +134,7 @@
   body.ready .app { animation: appIn .4s ease both; } @keyframes appIn { from { opacity: 0; } }
   .say:empty { visibility: hidden; }                                                      /* while a part starts and Florence has nothing to say, no empty box shows */
   .say p { animation: sayIn .4s ease both; } @keyframes sayIn { from { opacity: .45; } }      /* B4.1: Florence's words fade in, never flick; they start part-visible so the box never looks empty while new words replace old ones (REVIEW-played.md, fault 9) */
-  .tray > .btn, .brow > .btn { animation: btnIn .5s ease 2; } @keyframes btnIn { 50% { transform: scale(1.05); } }   /* B2.4: a new button pulses twice */
+  /* the click revision (7 Dec 2026): the shared waiting effects replace the two pulses of a new button */
   .btn:active, .cb:active, .rb:active, .pg:active, .again:active { transform: translateY(2px); }
   .counts .cnt.swell { animation: swell .3s ease; } @keyframes swell { 50% { transform: scale(1.08); } }   /* B2.6 */
   .edge { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; box-shadow: inset 0 0 70px 18px rgba(229, 72, 77, .75); }
@@ -143,7 +143,28 @@
   .dc.arrive span { animation: rowIn .25s ease both; animation-delay: calc(var(--d) + .1s); }
   .dc.arrive .mark { animation: markIn .3s steps(6) both; animation-delay: calc(var(--d) + .3s); }
   @keyframes rowIn { from { opacity: 0; transform: translateY(6px); } } @keyframes markIn { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  /* ---- the click revision (CLICKABLE-AND-CLUTTER.md, 7 December 2026) ----
+     The four live counts are plain words on the band (they still make their pins jump when touched, as toys do). The wind sign is plain words.
+     The rule desk and the surprise card keep their dark ground but lose the thick edge, the hard shadow and the yellow glow round the card; the keys on
+     them are the pressable things. A choice key that is chosen now cannot be pressed, so it is the pale grey of "picked out" with its tick, not yellow;
+     a zone switch can always be pressed again, so its key keeps its lit look. A key that cannot be pressed yet loses its face, edge and shadow.
+     The day's count rows and the tab of runs are paper: a pale ground and a thin quiet edge. A run that is shown now is plain words. */
+  .counts .cnt { background: none; border-color: transparent; box-shadow: none; }
+  .windsign { background: none; border: 0; box-shadow: none; text-shadow: 0 0 2px #fffaf0, 0 0 6px #fffaf0, 0 0 12px #fffaf0; }
+  .board { border: 0; box-shadow: 0 10px 30px rgba(11, 18, 34, .45); }
+  .desk .rc, .spot { border: 2px solid rgba(255, 255, 255, .08); box-shadow: none; }
+  .spot { box-shadow: 0 10px 30px rgba(11, 18, 34, .45); }
+  .desk .ch .cb.on { color: var(--keyline); background: #c9d3ea; box-shadow: none; }
+  .desk .cb:disabled { background: none; border-color: transparent; box-shadow: none; }
+  .desk .cb.on:disabled { background: none; color: #c9d3ea; }
+  .dc { border: 2px solid #e6dcc6; box-shadow: none; }
+  .daycard { border: 2px solid #e6dcc6; border-bottom: 0; }
+  .daycard .rb.on { background: none; border-color: transparent; box-shadow: none; }
+  .daycard .pg:disabled { visibility: hidden; }
 </style>
+<!-- the click revision (7 Dec 2026): the effects shared by every game, then the Sky Routes rules for what can be pressed and what only tells -->
+<link rel="stylesheet" href="../../../pressable/pressable.css">
+<link rel="stylesheet" href="../../press/press.css">
 </head>
 <body>
 <script type="module" src="level.js"></script>

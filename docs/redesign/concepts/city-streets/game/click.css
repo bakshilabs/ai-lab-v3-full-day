@@ -1,0 +1,79 @@
+/* City Streets: the look of each part's own pieces under the standard of 7 Dec 2026 (docs/redesign/CLICKABLE-AND-CLUTTER.md; ../CLICK-AUDIT.md says what each piece is).
+   The kit (../../level-kit/kit.css) already makes its own buttons yellow and its own told-only pieces plain. This file does the same for the pieces that only City Streets has.
+   It is added by click.js after every other style sheet of the page. Words, their sizes and their order are unchanged; only boxes, fills, edges and shadows change.
+   Pressable: yellow fill, dark edge, hard shadow (the waiting effects come from ../../pressable/). Told only: no outline, pill, box, shadow or fill; plain words, with a soft
+   pale halo where they stand on the picture. A paper card that the child only reads keeps a pale ground with a thin pale edge. */
+.cs-click { --cs-halo: 0 0 2px #fffaf0, 0 0 5px #fffaf0, 0 0 9px #fffaf0, 0 1px 1px #fffaf0; --cs-paper: #fffaf0; --cs-edge: #e6dcc6; }
+
+/* ---- every part: every <button> is yellow, as the kit's own are (some parts made their own white buttons) ---- */
+.cs-click .stamp, .cs-click .board .trybtn, .cs-click .board .pg, .cs-click .pinb { background-color: var(--ui-sun); }
+.cs-click .board .trybtn.on, .cs-click .stamp.on { background-color: var(--ui-sun); }
+.cs-click .board .pg:disabled { visibility: hidden; }
+/* the kit's .over cards are paper; a part's own count boxes in the band are plain */
+.cs-click .tally, .cs-click .live .lv, .cs-click .counts, .cs-click .checks, .cs-click .ev, .cs-click .recall, .cs-click .pintag, .cs-click .mcard { background: none; border: 0; box-shadow: none; }
+/* a person's speech keeps a pale ground and a tail towards the speaker, and loses the dark edge */
+.cs-click .plate.talk { background: #fffdf6; padding: 6px 12px 7px; border-radius: 14px 14px 14px 2px; text-shadow: none; box-shadow: 0 0 0 2px rgba(31, 42, 68, 0.08); }
+.cs-click .plate.talk.worry { background: #ffe9dc; }
+
+/* ---- the opening and the closing ---- */
+/* the six places in the band say which have been looked at; they cannot be pressed, so they are plain pictures with their words */
+.cs-click .places .pl, .cs-click .places .pl.seen { background: none; border: 0; outline: none; }
+.cs-click .places .pl.now b { text-decoration: underline 3px; text-underline-offset: 3px; }
+.cs-click .places .pl i { color: var(--ui-ink-soft); }
+.cs-click .places .pl.seen i { color: var(--ui-ink); font-weight: 800; }
+/* the clock in the band: digital figures, plain, no panel */
+.cs-click .clock { background: none; color: var(--ui-ink); padding: 0 8px; }
+.cs-click .clock small { color: var(--ui-ink-soft); }
+.cs-click .live .lv { padding: 2px 10px; }
+.cs-click .tally { padding: 0; min-width: 0; }
+.cs-click .tally .tr.now { background: none; outline: none; }
+.cs-click .over .rc.none { border-style: solid; }
+.cs-click .slot { background: none; border: 3px dashed var(--ui-ink-soft); }   /* an empty place for a goal: a dashed outline only, so that the child sees where a goal will go */
+.cs-click .leader { background: none; border: 0; padding: 2px 0; }
+
+/* ---- Traffic Detective ---- */
+/* the clock over the picture: plain digital figures with a halo, no panel */
+.cs-click .tdclock { background: none; border: 0; box-shadow: none; padding: 0; }
+.cs-click .tdclock small { color: var(--ui-ink); text-shadow: var(--cs-halo); }
+.cs-click .tdclock b { color: var(--ui-ink); text-shadow: var(--cs-halo); }
+/* a photograph of the journey can be chosen: it is a yellow card that pops out; the chosen one is pressed in */
+.cs-click .over .card.photo { background: var(--ui-sun); border: 3px solid var(--ui-ink); box-shadow: 0 5px 0 var(--ui-ink); }
+.cs-click .over .card.photo:hover { background: #ffdc78; }
+.cs-click .over .card.photo.mine { outline: none; translate: 0 5px; box-shadow: 0 0 0 var(--ui-ink); }
+.cs-click .over .card.photo.mine::before { content: '\2713'; position: absolute; right: 10px; top: 8px; z-index: 2; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--ui-ink); color: #fff; font: 900 20px/1 var(--ui-display); }
+.cs-click .tally span, .cs-click .tally span.on { background: none; border: 0; padding: 2px 8px; }
+.cs-click .tally span:not(.on) { color: var(--ui-ink-soft); }
+
+/* ---- Build the Bus Network ---- */
+.cs-click .plate.time { background: none; color: var(--ui-ink); border: 0; text-shadow: var(--cs-halo); }
+.cs-click .plate.time small { color: var(--ui-ink-soft); }
+.cs-click .plate.time.late { border: 0; color: #a3341c; }
+.cs-click .plate.time.late::before { content: none; }
+.cs-click .mcard { padding: 4px 6px; }
+.cs-click .mcard.now { background: none; }
+.cs-click .sw2 { vertical-align: -4px; }
+
+/* ---- Redesign the Street ---- */
+.cs-click .snap { background: var(--cs-paper); border: 2px solid var(--cs-edge); box-shadow: none; }
+.cs-click .over.keep .card p.gives { background: none; padding: 0; }
+.cs-click .tok.strip.on { background-color: var(--ui-sun); }
+
+/* ---- the Shuttle Test ---- */
+.cs-click .plate.res, .cs-click .plate.res.no, .cs-click .plate.res.ok { background: none; border: 0; }
+.cs-click .plate.res.no { text-decoration: underline dashed 3px; text-underline-offset: 5px; }
+
+/* ---- Morning Rush ---- */
+.cs-click .dclock { background: none; border: 0; box-shadow: none; color: var(--ui-ink); text-shadow: var(--cs-halo); }
+.cs-click .dclock small { color: var(--ui-ink); text-shadow: var(--cs-halo); }
+.cs-click .board { border: 2px solid var(--cs-edge); box-shadow: none; }
+.cs-click .board .stamp.on { outline: none; }
+.cs-click .card .was { border-top-style: dashed; }
+
+/* ---- the journey: the signs of the towns on the world map are plain words; the next town is the one sign that can be pressed ---- */
+.cs-click .plate.town:not(.tap) { background: none; border: 0; box-shadow: none; padding: 0; text-shadow: var(--cs-halo); }
+.cs-click .plate.town:not(.tap) b { text-shadow: none; }
+.cs-click .plate.town.done em { text-shadow: none; }
+.cs-click .plate.town.next.tap { background: var(--ui-sun); border: 3px solid var(--ui-ink); box-shadow: 0 5px 0 var(--ui-ink); padding: 6px 12px 7px 7px; }
+.cs-click .plate.you::after { border-top-color: transparent; }
+/* the names of the other ten towns are not what Florence talks about, so they are not shown (the standard: a name label only for the thing Florence is talking about) */
+.cs-click .plate.town:not(.done):not(.next) { display: none; }

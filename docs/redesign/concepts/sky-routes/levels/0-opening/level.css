@@ -16,7 +16,7 @@
 /* B2 6: a counter that changes swells once */
 .plate.count.bump { animation: bump 0.3s ease-out; } @keyframes bump { 40% { scale: 1.15; } }
 /* B2 4 and B4 1: buttons sink 2 pixels when pressed and pulse twice when they appear; the band's words fade in and never flick */
-.tray .btn { animation: pulse2 0.5s ease-in-out 2; } .tray .btn:active { translate: 0 2px; } @keyframes pulse2 { 50% { scale: 1.06; } }
+/* the click revision (7 Dec 2026): the shared waiting effects replace the two pulses of a new button */
 .step { animation: fadein 0.4s ease both; }   /* Florence's words are not faded in: on a slow frame they showed as an empty box (played review, second play) */ @keyframes fadein { from { opacity: 0; } }
 /* B4 2 and 3: the page behind everything is sky blue, and the level fades in from sky blue once its first picture is drawn */
 html, body { background: #8fc8f0; }
@@ -37,10 +37,17 @@ html, body { background: #8fc8f0; }
 /* yellow is only for what can be clicked, and what can be clicked looks clickable (7 Dec 2026): the board of times cannot be clicked, so it
    does not take the pointer of the picture under it; the names under the four drones can be clicked to choose a colour, so they carry a hard shadow */
 .timeboard { cursor: default; }
-.plate[style*="cursor: pointer"] { box-shadow: 0 4px 0 var(--ui-ink); } .plate[style*="cursor: pointer"]:hover { background: #fff; box-shadow: 0 6px 0 var(--ui-ink); }
+/* the click revision: the names that can be clicked are yellow pressable plates (press.css), and only while a colour can be chosen */
 @media (max-width: 900px), (max-height: 640px) { .timeboard { font-size: 15px; top: 72px; } }
 /* independent review: Florence's bubble is about 60 per cent of the band wide */
 .band .say { flex: 0 1 60vw; max-width: none; } .band .tray { flex: 1 1 180px; }
 #say:empty { visibility: hidden; }   /* played review (6 December 2026): Florence's box is never shown empty, for example while the page loads */
 /* third play (7 December 2026): the tag of the one that waits answers a click with a small wobble; it is a sign, not a button, so it stays white */
 .plate.edge { pointer-events: auto; cursor: default; } .plate.edge.nudge { animation: nudge 0.45s ease-out; } @keyframes nudge { 25% { rotate: -4deg; scale: 1.08; } 60% { rotate: 3deg; } }
+
+/* ---- the click revision (CLICKABLE-AND-CLUTTER.md, 7 December 2026) ----
+   the board of the two times is a paper card the child only reads: a pale ground and a thin quiet edge, no thick edge and no hard shadow */
+.timeboard { border: 2px solid #e6dcc6; box-shadow: none; background: var(--ui-paper); }
+/* the click revision (7 Dec 2026): on the world map of the journey, "Next" and "Finished" only tell, so they are coloured words without a pill */
+.plate.town em, .plate.town.done em { background: none !important; padding: 0; color: var(--ui-ink); }
+.plate.town.done em { color: #1d7a45; }

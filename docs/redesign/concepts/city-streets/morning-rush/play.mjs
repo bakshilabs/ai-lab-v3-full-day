@@ -31,15 +31,15 @@ else {
   await shot('seven-o-clock', 4000); await hold(0.25); await press('Start Monday morning'); await held(0.25); await shot('morning-half-past-seven', 1500); await hold(0.65); await held(0.65); await shot('morning-quarter-past-eight', 1500); await hold(1); await step('look'); await shot('bell-at-nine', 1500);
   for (const [name, words] of [['school', 'The school'], ['street', 'Cross Street'], ['hospital', 'The hospital'], ['far-homes', 'The far homes']]) { await sign(words); await shot(`visit-${name}`, 3500 / speed + 2500); await press('Back up high'); await step('look'); await p.waitForTimeout(800); }
   await shot('all-four-seen', 500); await press('I have looked'); await shot('stamps-empty', 1200);
-  for (const [row, kind] of [[0, 'happy'], [1, 'change'], [2, 'happy'], [3, 'change']]) await p.click(`.stamp[data-row="${row}"][data-kind="${kind}"]`);
-  await shot('stamps-done', 800); await press('I have stamped all four'); await shot('one-change-ask', 1200); await p.click('.word:text-is("everyone reach a bus")'); await shot('two-changes', 1500);
-  await p.click('.over .card:nth-child(1) button'); await p.waitForSelector('button:text-is("Start the second Monday")'); await shot('change-in-town', 1500); await hold(0.6); await press('Start the second Monday');
+  for (const [row, kind] of [[0, 'happy'], [1, 'change'], [2, 'happy'], [3, 'change']]) await p.click(`.stamp[data-row="${row}"][data-kind="${kind}"]`, { force: true });
+  await shot('stamps-done', 800); await press('I have stamped all four'); await shot('one-change-ask', 1200); await p.click('.word:text-is("everyone reach a bus")', { force: true }); await shot('two-changes', 1500);
+  await p.click('.over .card:nth-child(1) button', { force: true }); await p.waitForSelector('button:text-is("Start the second Monday")'); await shot('change-in-town', 1500); await hold(0.6); await press('Start the second Monday');
   await held(0.6); await shot('second-monday-ten-past-eight', 1500); await hold(1); await step('compare'); await shot('what-changed', 1500);
   if (again) {   // the extra path: try a different change once, look at the first one again, and keep that one
-    await press('Try a different change'); await step('change'); await shot('again-one-change-ask', 1500); await p.click('.word:text-is("everyone reach a bus")'); await shot('again-card-already-tried', 1500); await p.click('.word:text-is("make journeys safe")'); await shot('again-two-changes', 1500);
-    await p.click('.over .card:nth-child(1) button'); await p.waitForSelector('button:text-is("Start the second Monday")'); await shot('again-change-in-town', 1500); await hold(0.6); const t0 = Date.now(); await press('Start the second Monday');
+    await press('Try a different change'); await step('change'); await shot('again-one-change-ask', 1500); await p.click('.word:text-is("everyone reach a bus")', { force: true }); await shot('again-card-already-tried', 1500); await p.click('.word:text-is("make journeys safe")', { force: true }); await shot('again-two-changes', 1500);
+    await p.click('.over .card:nth-child(1) button', { force: true }); await p.waitForSelector('button:text-is("Start the second Monday")'); await shot('again-change-in-town', 1500); await hold(0.6); const t0 = Date.now(); await press('Start the second Monday');
     await held(0.6); await shot('again-second-monday-ten-past-eight', 1500); await hold(1); await step('compare'); console.log('the repeated Monday took', Date.now() - t0, 'ms on this machine, with two stops for pictures'); await shot('again-what-changed', 1500);
-    await p.click('.trybtn:not(.on)'); await p.waitForTimeout(1500); await step('compare'); await shot('again-first-change-shown-again', 2500); }
+    await p.click('.trybtn:not(.on)', { force: true }); await p.waitForTimeout(1500); await step('compare'); await shot('again-first-change-shown-again', 2500); }
   await press('Keep the change');
   await step('friday'); await shot('friday-nine', 5000); await hold(0.45); await press('Open the gate'); await held(0.45); await shot('friday-five-to-ten', 1500); await hold(1); await step('fridayEnd'); await shot('friday-eleven', 1500); await press('Get ready for Saturday');
   await shot('gate-three-things', 3500 / speed + 2500); await sign('Timetable sign'); await p.waitForTimeout(700); await sign('Timetable sign'); await shot('board-straight-home', 1200); await sign('Barriers'); await shot('posts-up', 1500); await sign('Shuttle sign'); await p.waitForTimeout(700); await sign('Shuttle sign'); await shot('shuttle-sign', 1200);
@@ -47,7 +47,7 @@ else {
   if (again) {   // the extra path: go back to the gate once, put the barriers down, run Saturday again, then show the first Saturday again and keep it
     await press('Try different settings'); await step('gate'); await shot('again-gate', 3500 / speed + 2500); await sign('Barriers'); await shot('again-barriers-down', 1500);
     await hold(0.5); const t0 = Date.now(); await press('Open the gate on Saturday'); await held(0.5); await shot('again-saturday-half-way', 1500); await hold(1); await step('saturdayEnd'); console.log('the repeated Saturday took', Date.now() - t0, 'ms on this machine, with one stop for a picture'); await shot('again-saturday-end', 1500);
-    await press('See the two nights'); await shot('again-two-nights', 1500); await p.click('.trybtn:not(.on)'); await shot('again-first-saturday-shown-again', 1500); }
-  await p.click('.sw[data-c="1"]'); await shot('lantern-colour', 1500); await press('Finish'); await shot('end', 1500);
+    await press('See the two nights'); await shot('again-two-nights', 1500); await p.click('.trybtn:not(.on)', { force: true }); await shot('again-first-saturday-shown-again', 1500); }
+  await p.click('.sw[data-c="1"]', { force: true }); await shot('lantern-colour', 1500); await press('Finish'); await shot('end', 1500);
   console.log('record written:', await p.evaluate(() => localStorage.getItem('citystreets.v1'))); await p.close(); }
 console.log(errors ? `${errors} page errors` : 'no page errors'); await browser.close(); srv.close(); process.exit(errors ? 1 : 0);

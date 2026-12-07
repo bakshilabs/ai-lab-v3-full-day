@@ -22,7 +22,7 @@ const open = async (page) => { await p.goto(url(page)); await p.waitForFunction(
 async function shot(name, ms = 1500) { await p.waitForTimeout(ms / speed + 400); await p.waitForFunction(() => { const v = document.querySelector('.veil'); return !v.classList.contains('on') && +getComputedStyle(v).opacity < 0.02; }, null, { timeout: WAIT }); await p.waitForTimeout(500);   // never in the middle of a cut between two views
   const file = path.join(out, `${String(++n).padStart(2, '0')}-${name}.jpg`); let q = 86; do { await p.screenshot({ path: file, type: 'jpeg', quality: q, timeout: 180000 }); q -= 8; } while (fs.statSync(file).size > 300000 && q > 40);
   console.log(path.basename(file), fs.statSync(file).size, 'bytes, step:', await p.evaluate(() => `${window.part.G.step} | ${document.getElementById('step').textContent}`)); }
-const click = (t) => p.getByRole('button', { name: t, exact: true }).click({ timeout: WAIT });
+const click = (t) => p.getByRole('button', { name: t, exact: true }).click({ force: true, timeout: WAIT });
 const step = (name) => p.waitForFunction((name) => window.part.G.step === name && !window.part.busy, name, { timeout: WAIT });
 // clicks a thing in the picture: the page says where it is in the world, and the stage's own projection gives the place on the screen
 async function tap(name, id) { const q = await p.evaluate(([name, id]) => window.partProject(...window.part.spot(name, id), document.getElementById('c').getBoundingClientRect()), [name, id]); await p.mouse.move(q[0], q[1]); await p.waitForTimeout(700); await p.mouse.click(q[0], q[1]); }
@@ -39,7 +39,7 @@ if (only !== 'closing') {
   for (const [i, goal] of GOALS.entries()) { await tap('card', goal); await shot(`card-${goal}-in-frame`, 900); await p.evaluate(() => window.part.hold([6, 14, 22])); await click('Try it');
     await held(`test-${goal}-early`); await held(`test-${goal}-middle`); await held(`test-${goal}-late`); await step('result'); await shot(`result-${goal}`, 2200); console.log('  result:', await p.evaluate((g) => JSON.stringify(window.part.G.results[g]), goal));
     if (i < 2) { await click(i === 0 ? 'Try another goal' : 'Try the last goal'); await step('box'); if (i === 0) await shot('eight-o-clock-again', 1000); } }
-  await click('Go on'); await step('choose'); await shot('which-goal', 1500); await p.click('[data-goal="crossing"]', { timeout: WAIT }); await step('end'); await shot('opening-end', 1500);
+  await click('Go on'); await step('choose'); await shot('which-goal', 1500); await p.click('[data-goal="crossing"]', { force: true, timeout: WAIT }); await step('end'); await shot('opening-end', 1500);
   console.log('the record after the opening:', await record());
 }
 if (only !== 'opening') {

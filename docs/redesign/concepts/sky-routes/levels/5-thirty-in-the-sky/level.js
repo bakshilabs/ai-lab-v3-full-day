@@ -2,6 +2,7 @@
 // copied from the brief. What goes wrong comes only from the table of the day in model.js; this file only shows it.
 // Small choices that the brief did not make are listed in QUESTIONS.md.
 import { $, ui, btn, says, setStep, setPlace, esc } from '../../../level-kit/shell.js';
+import { skyPress } from '../../press/press.js';
 import { THREE, newScene, setScene, start, tw, glide, plate, hitBox, QS, SPEED, cam, ease } from '../../../level-kit/stage.js';
 import { B, group, familyGroup } from '../../../level-kit/blocks.js';
 import { chime, beep } from '../../../level-kit/sound.js';
@@ -277,7 +278,7 @@ const PIC = {
 };
 const pinY = (ev) => (ev.kind === 'close' ? 21 : ev.kind === 'late' ? 22 : ev.kind === 'depot' ? 7 : ev.fx === 'ring' ? padAt(S.run.closedIdx)[1] + 6 : ev.fx === 'school' ? 14 : 13) + 3.5;
 const sentence = plate(s, '', [0, 0, 0], 'sentence'); sentence.hide = true; let sentenceOf = null;
-function makePin(ev, run) { const p = plate(s, '', [ev.x, pinY(ev), ev.z], `pin k-${ev.kind}`); p.el.innerHTML = ICON[ev.kind]; p.ev = ev; p.part = run.part; p.el.setAttribute('role', 'button'); p.el.setAttribute('aria-label', ev.text);
+function makePin(ev, run) { const p = plate(s, '', [ev.x, pinY(ev), ev.z], `pin k-${ev.kind}`); p.el.innerHTML = ICON[ev.kind]; p.el.dataset.pressShine = 'no'; /* its ::after is its tail (the click revision keeps it, without the shine) */ p.ev = ev; p.part = run.part; p.el.setAttribute('role', 'button'); p.el.setAttribute('aria-label', ev.text);
   p.el.onclick = (e) => { e.stopPropagation(); openSentence(p); }; run.pins.push(p); fan(); }
 function openSentence(p) { if (sentenceOf === p && !sentence.hide) { sentence.hide = true; sentenceOf = null; return; } sentenceOf = p; sentence.el.textContent = p.ev.text; sentence.pos.copy(p.pos); sentence.el.style.marginLeft = p.el.style.marginLeft; sentence.el.style.marginTop = `${(p.off ? p.off[1] : 0) - 78}px`; sentence.hide = false; }
 const visiblePins = () => { const r = runNow(); if (r) return r.pins; return PARTS.flatMap((part) => { const q = S.runs[part][S.shown[part]]; return q ? q.pins : []; }); };
@@ -655,3 +656,10 @@ if (['afternoon', 'evening', 'day'].includes(AT)) {
   await runPart('morning', { instant: true }); if (AT !== 'afternoon') await runPart('afternoon', { instant: true }); if (AT === 'day') await runPart('evening', { instant: true });
   if (AT === 'day') openDay(); else afterPart(S.runs[AT === 'afternoon' ? 'morning' : 'afternoon'].at(-1));
 } else showFirst();
+
+// ---- what can be pressed (the click revision, CLICKABLE-AND-CLUTTER.md, 7 December 2026) ----------------------------------------------------------
+// the buttons, the keys of the rule desk and of the surprise card, the pins (they open their sentence), the tab and the runs of the day card. A choice
+// key that is chosen now and a run that is shown now are not pressable. The thirty craft answer a click with a tag but change nothing: they are toys,
+// and so are the four counts (they make their pins jump); neither gets the effects or a lure
+skyPress({ title: 'Thirty in the Sky', press: '.desk .cb, .plate.pin, .dtab, .daycard .rb, .daycard .pg, .daycard .again', next: '.spot .cb.nx',
+  off: (el) => (el.classList.contains('cb') && el.classList.contains('on') && !!el.closest('.ch')) || (el.classList.contains('rb') && el.classList.contains('on')) });

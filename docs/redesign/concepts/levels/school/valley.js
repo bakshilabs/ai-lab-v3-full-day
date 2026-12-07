@@ -17,7 +17,7 @@ export const VIEWS = { wide: { eye: [-1, 4.6, 75], at: [-1, 7.8, -4], fov: 26 },
 
 export function buildValley(s) { const g = s.g, G = (hex) => tileMat('grass', hex);
   // small things that answer a tap, for a child who looks around: the ducks quack, the weathercock spins, trees and hay bales bounce, the barn moos
-  const toy = (o, w, h, fn) => { hitBox(s, o, 0, 0, 0, w / o.scale.x, h / o.scale.y, w / o.scale.x, () => !s.busTick, () => fn(o)); return o; }, boing = (o, k = 0.16) => { const k0 = o.userData.k0 ??= o.scale.y; tw(0.6, (t) => { o.scale.y = k0 * (1 + Math.sin(t * Math.PI * 3) * k * (1 - t)); }); };
+  const toy = (o, w, h, fn) => { hitBox(s, o, 0, 0, 0, w / o.scale.x, h / o.scale.y, w / o.scale.x, () => !s.busTick, () => fn(o), { toy: true }); return o; }, boing = (o, k = 0.16) => { const k0 = o.userData.k0 ??= o.scale.y; tw(0.6, (t) => { o.scale.y = k0 * (1 + Math.sin(t * Math.PI * 3) * k * (1 - t)); }); };
   const quack = (o) => { const k0 = o.userData.k0 ??= o.scale.x; tw(0.45, (t) => o.scale.setScalar(k0 * (1 + Math.sin(t * Math.PI) * 0.5))); beep(520, 0.07, 'square', 0.04); setTimeout(() => beep(410, 0.1, 'square', 0.04), 90); }, rustle = (o) => { boing(o); beep(900, 0.05, 'triangle', 0.04); beep(1200, 0.07, 'triangle', 0.03); }; let spin = 0;
   // ---- the ground, the river and the two banks ----
   texBox(g, 0, -49.5, 240, 101, -1, 1, G(GRASS), 5, 5); B(g, 0, 31, 240, 62, -1.3, 1.05, '#2b7fd8'); B(g, 0, 1.1, 240, 0.5, -1, 0.9, '#b79a62');

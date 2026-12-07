@@ -15,6 +15,8 @@
 import { $ } from './shell.js';
 import { THREE } from '../kit-v2.js';
 import { makeFX, TONE } from './fx.js';
+import { makeLures } from '../pressable/pressable.js';
+const PRESS_ON = document.documentElement.hasAttribute('data-press-kit');   // the lures are part of the revision, which a page turns on (see shell.js)
 export { THREE };
 export const view = $('view'), canvas = $('c'), QS = new URLSearchParams(location.search), SPEED = +QS.get('speed') || 1;   // ?speed=6 plays the animations faster, for checking only
 // The classrooms have fast Windows computers, so nothing is held back for slow ones (owner, 23 Nov 2026): soft shadows, full sharpness, and the lighting effects in fx.js.
@@ -72,7 +74,12 @@ canvas.addEventListener('click', (e) => { const p = pickAt(e); if (p) p.on(); })
 // An unseen box that can be tapped: it belongs to scene s, sits in parent at x, y, z (y is its bottom) and is w wide, h high and d deep. can() says whether it may be tapped now, and on() is what the tap does.
 // Make it generous: a child should not have to aim. The answer can be given a frame (the yellow place it stands for), which hover then shows
 const HID = new THREE.MeshBasicMaterial({ visible: false });
-export const hitBox = (s, parent, x, y, z, w, h, d, can, on) => { const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), HID); mesh.position.set(x, y + h / 2, z); parent.add(mesh); const p = { mesh, can, on }; s.picks.push(p); return p; };
+// Since 7 Dec 2026 (docs/redesign/CLICKABLE-AND-CLUTTER.md) a thing that can be tapped also carries the shared lure of ../pressable/: a yellow ring on the ground
+// at the bottom of the box that pulses outward, a soft beam above it and sparkles, shown only while can() is true. The last argument is optional:
+// { toy: true } for a toy (it only wobbles or makes a sound: no lure), { lure: false } for no lure, and r, beam and small to change the lure
+export const hitBox = (s, parent, x, y, z, w, h, d, can, on, o = {}) => { const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), HID); mesh.position.set(x, y + h / 2, z); parent.add(mesh); const p = { mesh, can, on }; s.picks.push(p);
+  if (PRESS_ON && !o.toy && o.lure !== false) { s.lures = s.lures || makeLures(THREE, cam, canvas); p.lure = s.lures.add(parent, { x, y, z, r: o.r ?? Math.min(6, Math.max(0.9, Math.min(w, d) * 0.5)), beam: o.beam ?? Math.min(2.4, Math.max(0.8, h * 0.6)), small: !!o.small, can: o.lureCan || can }); }   /* o.lureCan: when a thing is both a button and, at other times, a toy, the lure shows only while it is a button */
+  return p; };
 // where a place in the world is on the page, for the script that plays a level through: r is the rectangle of the canvas
 export const project = (x, y, z, r) => { const v = new THREE.Vector3(x, y, z).project(cam); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; };
 
@@ -84,7 +91,7 @@ let slowN = 0, netF = 0, netT = last + 10000; const net = (now) => { if (FXMODE 
 document.addEventListener('visibilitychange', () => { slowN = 0; netF = 0; netT = performance.now() + 2000; });
 function loop(now) { requestAnimationFrame(loop); const dt = Math.min(0.1, (now - last) / 1000); last = now; if (!cur) return;
   for (const t of [...tws]) { const k = Math.min(1, (now - t.t0) / t.d); t.fn(k); if (k >= 1) { tws.splice(tws.indexOf(t), 1); t.res(); } }
-  if (cur.tick) cur.tick(now / 1000, dt); swayT += dt; fit(); draw(); net(now);
+  if (cur.tick) cur.tick(now / 1000, dt); if (cur.lures) cur.lures.tick(now / 1000, hover && hover.lure); swayT += dt; fit(); draw(); net(now);
   const w = view.clientWidth, h = view.clientHeight; for (const p of cur.plates) { const v = p.pos.clone().project(cam); p.el.style.left = `${(v.x + 1) / 2 * w}px`; p.el.style.top = `${(1 - v.y) / 2 * h}px`; p.el.style.display = v.z < 1 && !p.hide ? '' : 'none'; }
   if (QS.has('fps')) { frames++; if (now - fpsT > 1000) { $('fps').hidden = false; $('fps').textContent = `${Math.round(frames * 1000 / (now - fpsT))} pictures each second`; frames = 0; fpsT = now; } } }
 // starts the drawing. flow.js calls it; a page that does not use flow.js calls it once after its first setScene()
