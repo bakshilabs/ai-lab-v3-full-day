@@ -32,8 +32,22 @@ The builder followed `../ALIVE-PLAN.md`. Where the plan was silent, or could not
 
 14. **Boxes are worked out once and refreshed a few at a time.** To keep one look of the pointer cheap, the box of each thing is worked out when the thing is first found, and afterwards at most 24 boxes are worked out again every two seconds. Before the exact test against a box, a quick test against the box's round outline drops the things the pointer is nowhere near.
 
+15. **Every click reaction is made large enough to see in a still picture** (the director's request after the first sample sheet). A nudge stretches by about a tenth, a squash by about a quarter with a rebound, a hop lifts a thing by up to 1.2 units (less for small things) and squashes it as it lands, a sway reaches 12 degrees, a shake 16 degrees with some tilt, a swing 13 degrees, and a wiggle 13 degrees. Six larger leaves fall from a tree, the ring on the ground is thicker and darker blue, and a flash lasts a little longer. A signal's two lamps flash white, a car or a bus flashes its two headlamps, the clock's figures are lit past white, and a label or a panel tilts and lifts by a few pixels. Hovers stay about half the size of a click. None of this uses yellow.
+
+16. **The scan holds each reaction at its largest movement** (`freeze('peak')`) for the sample pictures, instead of at a fixed share of its length, and the sample of each kind is taken of the largest thing of that kind in the picture.
+
+17. **A turbine's spin turns only its blades,** through a second wrapper around the children of the part named by `turns`.
+
+18. **A thing that a part rebuilds while it is reacting** (a person whose pose is drawn again, a strip of street laid again) is not put back by the module: the part's new blocks stand, and the old wrapper is dropped.
+
+19. **The Shuttle Test keeps a value that says a drive or a practice is under way.** It is set while `drive` and `practise` run, and the shuttle, the flags, the safety bar, the dummy, the cones, the cut-outs, the cyclist, the dog and the crates on the lane give no reaction while it is set (ALIVE-PLAN.md, section 2). The sprinkler pipe is not a toy, because it hangs too high to be reached.
+
+20. **Where the plan names a thing that is built as loose blocks, the builder tags an empty group with a box around it,** as in choice 11: the noticeboard of Traffic Detective with its legs and roof (the pins that are added later move with it), its bus stop signs and signposts, the planning room's window, wall clock, rail and the child's box, the model's tall blocks, trees, depot and park gate, the river and the pond, the hall's windows, lamps, test board, platform, bench, tyres, plants, charging post, shelf, counter and wall clock, and the concert's bus stop board and shuttle sign. A wall clock whose figures are drawn on a picture (the planning room's) squashes like the tower clock but does not blink.
+
+21. **The stop squares of the planning room and their stepping stones are not tagged.** They lie flat on the table, so a click there gives the ground's ring, as the table does. The plan calls them `model`; the builder chose the smaller thing because they are task targets for most of the part.
+
 ## Questions
 
-1. **The parked bus in the view from the bridge.** In that view the family's bus is mostly below the edge of the picture, so the bus itself can hardly be reached; the family on its top deck can. Should the bus answer when the child clicks the yellow rails that are still in view? At present the rails belong to the bus only where the family is not in front of them.
+1. **Answered by the director: the yellow rails of the bus that are in view count as the bus.** The parked bus in the view from the bridge. In that view the family's bus is mostly below the edge of the picture, so the bus itself can hardly be reached; the family on its top deck can. Should the bus answer when the child clicks the yellow rails that are still in view? At present the rails belong to the bus only where the family is not in front of them.
 
-2. **The far hills are toys, but they are rarely reachable.** In most views of the opening the hills are behind the buildings or in the haze. They are tagged as the plan says. Nothing more is needed unless the director wants the sky behind them to keep its puff instead.
+2. **Answered by the director: this is acceptable.** The far hills are toys, but they are rarely reachable. In most views of the opening the hills are behind the buildings or in the haze. They are tagged as the plan says. Nothing more is needed unless the director wants the sky behind them to keep its puff instead.
