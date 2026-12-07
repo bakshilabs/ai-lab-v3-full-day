@@ -45,7 +45,7 @@ document.addEventListener('pointerdown', (e) => { if (!corner.contains(e.target)
 document.addEventListener('pointerdown', () => playFor(0), { once: true, capture: true });
 // Every pressable thing moves slowly by itself, never in step with its neighbours: each one gets its own place in the movement when it appears
 const PRESS = '.btn, .word, button.tok, .sw, .plate.tap, .corner-btn';
-const stagger = (el) => { if (el.matches && el.matches(PRESS) && !el.style.getPropertyValue('--d')) el.style.setProperty('--d', `${(-Math.random() * 2).toFixed(2)}s`); };
+const stagger = (el) => { if (!el.matches || !el.matches(PRESS) || el.style.getPropertyValue('--d')) return; el.style.setProperty('--d', `${(-Math.random() * 2).toFixed(2)}s`); el.style.setProperty('--d2', `${(-Math.random() * 3.4).toFixed(2)}s`); el.style.setProperty('--d3', `${(-Math.random() * 3.8).toFixed(2)}s`); };
 new MutationObserver((list) => { for (const r of list) for (const n of r.addedNodes) if (n.nodeType === 1) { stagger(n); n.querySelectorAll && n.querySelectorAll(PRESS).forEach(stagger); } }).observe(document.body, { childList: true, subtree: true });
 document.querySelectorAll(PRESS).forEach(stagger);
 // a press plays its sound. Buttons that already play a sound of the level's own (the look buttons, the word buttons, the flag colours, the "Here" signs) keep theirs
@@ -98,3 +98,13 @@ const rowHtml = (r) => `<span><b>${esc(r.check)}.</b> ${r.evidence ? `${r.eviden
 export const resultCards = (plans, rowsOf, { use, firstWords = '', mine = -1, only = null }) => plans.map((p, i) => { if (only && !only.has(i)) return ''; return `<div class="card"><h3 class="pl">${planTag(p)}</h3>${rowsOf(i).map((r) => `<div class="res">${rowHtml(r)}</div>`).join('')}${i === mine ? `<p><b>${esc(firstWords)}</b></p>` : `<button class="btn sun" data-plan="${i}">${esc(use)}</button>`}</div>`; }).join('');
 // the small sign that keeps the first result in view while the child looks at a second plan; firstSign(null) takes it away
 export function firstSign(title, plan, rows) { const el = $('first'); if (!title) { el.hidden = true; return; } el.innerHTML = `<b>${esc(title)}</b><span class="pl">${planTag(plan)}</span>${rows.map((r) => `<span>${esc(r.check)}. ${r.evidence ? `${r.evidence} ` : ''}${esc(r.text)}<i class="mark ${r.mark}">${MARK[r.mark]}</i></span>`).join('')}`; el.hidden = false; }
+// Sparkles: small stars appear and fade round the edges of the things that can be pressed, a few each second, more round the most likely next press.
+// sparkle(x, y, big) puts one star at a point on the page; the level uses it for the yellow places in the 3D picture
+const sparks = document.createElement('div'); sparks.className = 'sparks'; sparks.setAttribute('aria-hidden', 'true'); document.body.append(sparks);
+export function sparkle(x, y, big = false) { if (sparks.childElementCount > 60) return; const e = document.createElement('i'); e.className = `spark${big ? ' big' : ''}`; e.style.left = `${x}px`; e.style.top = `${y}px`; sparks.append(e); setTimeout(() => e.remove(), 950); }
+const NEXT_SEL = '.btn.sun, .card .btn, .plate.tap, .lookchip.fresh';
+const canPress = (el) => { if (el.disabled || el.classList.contains('used') || el.classList.contains('on')) return false; const r = el.getBoundingClientRect(); if (r.width < 4 || r.height < 4 || r.bottom < 0 || r.top > innerHeight) return false; const cs = getComputedStyle(el); return cs.visibility !== 'hidden' && cs.display !== 'none' && cs.animationName !== 'none' && el.offsetParent !== null; };
+setInterval(() => { if (document.hidden) return; for (const el of document.querySelectorAll(PRESS)) { if (!canPress(el)) continue; const next = el.matches(NEXT_SEL); if (Math.random() > (next ? 0.55 : 0.22)) continue;
+  const r = el.getBoundingClientRect(), side = Math.floor(Math.random() * 4), t = Math.random(), o = 3;
+  const [x, y] = side === 0 ? [r.left + t * r.width, r.top - o] : side === 1 ? [r.right + o, r.top + t * r.height] : side === 2 ? [r.left + t * r.width, r.bottom + o] : [r.left - o, r.top + t * r.height]; sparkle(x, y, next); } }, 260);
+
