@@ -106,3 +106,5 @@
 .plate.tap:hover { box-shadow: 0 7px 0 var(--ui-ink); }
 .gap { box-shadow: 0 4px 0 var(--ui-ink); transition: border-color 90ms, transform 90ms; } .gap:hover { border-style: solid; border-color: var(--ui-ink); transform: translateY(-2px); } .gap:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ui-ink); }
 .plate.on:not(.tap) .tagpic { background: #fff; border-radius: 6px; }
+/* a part shown in the tray only to say what is being built now is a div, not a button: it has no shadow, no pointer and never a yellow fill */
+div.tok { box-shadow: none; cursor: default; } div.tok.on { background: #e3eaf5; } div.tok:hover, div.tok:active { transform: none; box-shadow: none; }
