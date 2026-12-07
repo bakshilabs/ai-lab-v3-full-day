@@ -49,7 +49,9 @@ function wordBoard(parent, text, w, h, ribbon) {
 export function buildPlace() {
   const s = farmScene(7.5, { half: 12, centre: [CX - 0.6, 0, CZ + 3.5] });
   farmCamera(s, { ...CAMERA, near: 0.05 });
-  s.minAspect = 1.6; s.bloom = 0.55;
+  // composed for a 1280 by 720 window, whose picture is 2.4 times as wide as it is high: a narrower window widens the view instead of cutting
+  // off the crate of tomatoes, Nell and Grandad Joe
+  s.minAspect = 2.4; s.bloom = 0.55;
   const farm = buildFarm(s, { season: 'summer', time: 7.5, near: [CX, CZ + 3] });
   farm.shafts(1); farm.setClock(7, 30);
   const R = group(s.g, CX, 0, CZ, Math.PI); R.updateMatrixWorld(true);

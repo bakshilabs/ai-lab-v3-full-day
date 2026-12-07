@@ -115,5 +115,9 @@ html, body { background: #f1d9a8; }
 .rainmark svg { width: 34px; height: 34px; }
 /* labels and signs over the picture answer the mouse with a small nod (alive.js), so they take the pointer; a reading passes its click to its bed */
 .tank, .reading, .rainmark, .forecast .row, .sgn, .bubble { pointer-events: auto; cursor: default; }
-/* with six signs (Sunday has the water saved), they stay in one row at 1280 pixels wide */
+/* the close view of one bed: the things that belong to the wide picture step out of sight, and the match card stands beside its flag */
+#hud.close .flagtag, #hud.close .reading:not(.keep), #hud.close .tank, #hud.close .forecast, #hud.close .redx, #hud.close .rainmark, #hud.close .kitb, #hud.close .choose { visibility: hidden !important; }
+.mcard { left: 0; bottom: auto; transform: none; flex-wrap: wrap; justify-content: center; width: 440px; max-width: calc(100% - 24px); }
+.mcard p { max-width: none; flex-basis: 100%; }
+/* with six signs (Sunday has the water saved), they stay in one row at 1280 pixels wide and wrap into two rows in a narrower window */
 .signs.six { gap: 6px; } .signs.six .sgn { font-size: 15px; padding: 5px 9px 6px; } .signs.six .sgn.mk .mark { width: 22px; height: 22px; }

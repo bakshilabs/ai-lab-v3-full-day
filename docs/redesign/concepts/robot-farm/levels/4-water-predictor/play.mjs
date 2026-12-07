@@ -24,7 +24,15 @@ const idle = () => page.waitForFunction(() => !window.farm.state().busy, null, {
 async function bed(k) { const t = await T(); await click(...t[`bed${k}`], `bed ${k}`); }
 async function away() { const t = await T(); await page.mouse.move(t.empty[0], t.empty[1], { steps: 8 }); await pause(150); }
 async function emptyClick() { const t = await T(); await click(...t.empty, 'the empty grass'); }
-async function probeAndClose(k) { await bed(k); await idle(); await page.waitForFunction(() => window.farm.state().open >= 0, null, { timeout: 8000 }); }
+// a probe glides in to the bed (the close view), Nell pushes the probe in, and the camera glides back; then the two choices open.
+// With a name, a picture is taken in the close view once the reading shows.
+async function probeAndClose(k, name) { await bed(k);
+  if (name) { await page.waitForFunction((i) => { const s = window.farm.state(); return s.close === 'probe' && s.probed.includes(i); }, k - 1, { timeout: 15000 }); await pause(350); await shot(name); }
+  await page.waitForFunction(() => { const s = window.farm.state(); return !s.busy && !s.close && s.open >= 0; }, null, { timeout: 15000 }); }
+// a click on a flag glides in to the bed, Drip rolls in and the match card opens beside Drip; any click closes it and the camera glides back
+async function card(k, name) { const t = await T(); await click(t[`flag${k}`][0], t[`flag${k}`][1], `the flag of bed ${k}`);
+  await page.waitForFunction(() => { const s = window.farm.state(); return s.close === 'card' && s.card && !s.busy; }, null, { timeout: 15000 }); await pause(300); await shot(name);
+  const cb = (await T()).card; await click(cb && cb[0] > W / 2 ? 60 : W - 60, 300, 'anywhere away from the card, to close it'); await page.waitForFunction(() => { const s = window.farm.state(); return !s.close && !s.busy; }, null, { timeout: 15000 }); }
 async function choose(which) { const t = await T(); const r = t[which]; await click(r[0], r[1], which); }
 async function tray(word) { const t = await T(); const i = t.trayWords.findIndex((w) => w.includes(word)); if (i < 0) throw new Error(`no button "${word}" in the band: ${t.trayWords.join(' | ')}`); await click(t.tray[i][0], t.tray[i][1], word); }
 async function hang(k) { const t = await T(); const r = t[`hang-${k}`]; await click(r[0], r[1], `hang ${k}`); await pause(500); }
@@ -44,29 +52,29 @@ else {
   await page.goto(url()); await page.waitForFunction(() => window.farm && window.farm.state, null, { timeout: 60000 }); await page.evaluate(() => { try { localStorage.removeItem('robotfarm.v1'); } catch (e) { /* none */ } }); await page.reload(); await page.waitForFunction(() => window.farm && window.farm.state, null, { timeout: 60000 }); await pause(1500);
   await shot('saturday-opens');
   // Saturday: probe beds 1 and 3 only, and let tomorrow come with Drip's flags
-  await probeAndClose(1); await shot('bed-1-probed-choices-open'); await emptyClick();
+  await probeAndClose(1, 'bed-1-close-view-probe'); await shot('bed-1-probed-choices-open'); await emptyClick();
   await probeAndClose(3); await shot('bed-3-probed'); await emptyClick();
-  { const t = await T(); await click(t.flag5[0], t.flag5[1], 'the flag of bed 5'); await pause(400); await shot('match-card-bed-5'); await emptyClick(); }
-  { const had = await goOn(); await pause(3600); await shot('the-night'); var r1 = await result('first-result', had); }
+  await card(5, 'match-card-bed-5-close-view');
+  { const had = await goOn(); await pause(3400); await shot('the-night-drip-waters'); var r1 = await result('first-result', had); }
   // change the flags after probing every bed, to beds 1, 3, 4 and 6
   await tray('Change the flags'); await pause(600); await shot('back-to-saturday');
-  for (const k of [2, 4, 5, 6]) { await probeAndClose(k); await pause(300); if (k === 2) { await shot('nell-on-bed-2'); await choose('dont'); } else if (k === 5) await choose('dont'); else if (k === 6) await choose('water'); else await emptyClick(); console.log(`  after bed ${k}: plan ${(await st()).plan.join(' ')}`); }
+  for (const k of [2, 4, 5, 6]) { await probeAndClose(k, k === 2 ? 'nell-on-bed-2-close-view' : null); await pause(300); if (k === 2) { await shot('bed-2-choices'); await choose('dont'); } else if (k === 5) await choose('dont'); else if (k === 6) await choose('water'); else await emptyClick(); console.log(`  after bed ${k}: plan ${(await st()).plan.join(' ')}`); }
   await away(); await shot('flags-on-1-3-4-6'); const r2 = await result('second-result', await goOn());
   // help Drip learn: the paint pot only, a match card, then the probe and the weather without the paint pot
   await tray('Help Drip learn'); await pause(400); await shot('diary-writes-saturday'); await idle(); await pause(500); await shot('what-should-drip-learn-from');
-  await hang('colour'); await hang('weather'); await shot('paint-pot-only'); { const t = await T(); await click(t.flag2[0], t.flag2[1], 'the flag of bed 2'); await pause(400); await shot('match-card-colour'); await emptyClick(); }
+  await hang('colour'); await hang('weather'); await shot('paint-pot-only'); await card(2, 'match-card-colour');
   await hang('probe'); await hang('weather'); await hang('colour'); await shot('probe-and-weather');
   // probe two beds, then wait for the rain with no button open and the mouse away from the beds
   await probeAndClose(1); await emptyClick(); await probeAndClose(4); await shot('sunday-probed-agrees'); await emptyClick(); await away();
   await page.waitForFunction(() => window.farm.state().rain, null, { timeout: 15000 }); await pause(800); await shot('the-forecast-changes');
   for (const k of [5, 6]) { await probeAndClose(k); const s = await st(); if (s.plan[k - 1] !== 'none') await choose('dont'); else await emptyClick(); }
-  await away(); await shot('beds-5-and-6-no-water'); const had3 = await goOn(); await pause(2000); await shot('rain-at-dusk'); const r3 = await result('monday-result', had3);
+  await away(); await shot('beds-5-and-6-no-water'); const had3 = await goOn(); await pause(2700); await shot('rain-on-beds-5-and-6'); const r3 = await result('monday-result', had3);
   if (AGAIN) { await tray('Change what Drip learns from'); await pause(600); await hang('colour'); await hang('probe'); await away(); await shot('again-colour-and-weather'); await result('again-result', await goOn());
     { const t = await T(); const i = t.trayWords.findIndex((w) => /^1$/.test(w)); if (i >= 0) { await click(t.tray[i][0], t.tray[i][1], 'try 1'); await pause(400); await shot('again-try-1-shown'); } } }
-  await tray('Finish'); await pause(5500); await idle(); await shot('the-end');
+  await tray('Finish'); await pause(5500); await idle(); await pause(600); await shot('the-end-nell-hangs-the-probe');
   const rec = await page.evaluate(() => window.farm.record()); console.log('record', rec);
   if (!AGAIN && !(r1.result.thirsty >= 1 && r2.result.well === 6 && r3.result.thirsty === 0 && r3.result.flooded === 0)) faults.push(`the sample path did not give the expected results: ${JSON.stringify([r1.result, r2.result, r3.result])}`);
-  const c = await page.evaluate(() => window.farm.counts); console.log('counts', JSON.stringify(c), 'decisions', JSON.stringify(await page.evaluate(() => window.farm.decisions)));
-  if (c.moveOn > 6) faults.push(`moveOn ${c.moveOn} is more than 6`); if (c.decisions < 6) faults.push(`decisions ${c.decisions} is fewer than 6`); if (c.longestWait > 12) faults.push(`longest wait ${c.longestWait} is more than 12`); if (c.firstAction === null || c.firstAction > 30) faults.push(`first action ${c.firstAction}`); }
+  const c = await page.evaluate(() => window.farm.counts); console.log('counts', JSON.stringify(c), 'decisions', JSON.stringify(await page.evaluate(() => window.farm.decisions))); console.log('waits', (await page.evaluate(() => window.__waits || [])).join(' '));
+  if (c.moveOn > 6) faults.push(`moveOn ${c.moveOn} is more than 6`); if (c.decisions < 6) faults.push(`decisions ${c.decisions} is fewer than 6`); if (c.longestWait > 9) faults.push(`longest wait ${c.longestWait} is more than 9 (the director's limit)`); if (c.firstAction === null || c.firstAction > 30) faults.push(`first action ${c.firstAction}`); }
 console.log(errors.length ? `${errors.length} page errors` : 'no page errors'); console.log(faults.length ? `FAULTS:\n  ${faults.join('\n  ')}` : 'no faults');
 await b.close(); srv.close(); process.exitCode = errors.length || faults.length ? 1 : 0;

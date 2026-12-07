@@ -283,7 +283,7 @@ async function bringIdeas(fromStart = false) { peopleOut = true; const me = flow
   // they walk in from the edges of the picture to their places
   const goal = P.ideas, from = { kit: [goal.kit[0] - 2.5, goal.kit[1] + 1], mina: [goal.mina[0] - 0.4, goal.mina[1] + 2.6], joe: [goal.joe[0] + 2.4, goal.joe[1] + 1.4] };
   await tw(fromStart ? 0.01 : 0.9, (k) => { for (const w of ['kit', 'mina', 'joe']) { const p = people[w], a = from[w], b = goal[w], e = ease(k); standAt(p, [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e]); p.pose('walk', Math.sin(k * 14 + w.length)); } });
-  if (me !== flow) return; for (const w of ['kit', 'mina', 'joe']) people[w].pose('hold'); showIdeaPlates(); if (!fromStart) { says([W.ideas]); for (const [i, d] of IDEAS.entries()) { await wait(i ? 2.3 : 0.1); if (me !== flow || mode === 'photo' || mode === 'run') return; bubble(d.who, d.say, 2.6); people[d.who].face('open'); setTimeout(() => people[d.who].face('smile'), 900); } } }
+  if (me !== flow) return; for (const w of ['kit', 'mina', 'joe']) people[w].pose('hold'); showIdeaPlates(); if (!fromStart) { says([W.ideas]); for (const [i, d] of IDEAS.entries()) { await wait(i ? 2.3 : 0.1); if (me !== flow || mode === 'photo' || mode === 'run') return; if (cardOpen) continue; bubble(d.who, d.say, 2.6); people[d.who].face('open'); setTimeout(() => people[d.who].face('smile'), 900); } } }
 function showIdeaPlates() { for (const a of ideaAnchors) unanchor(a); ideaAnchors = [];
   for (const d of IDEAS) { const b = btn('', 'sun idea', () => chooseIdea(d.id)); b.dataset.role = `idea:${d.id}`; b.innerHTML = `<span>${d.plate}</span>${tried.has(d.id) ? `<em class="tried">${W.tried}</em>` : ''}`;
     b.onmouseenter = () => { if (!bubbles.has(d.who)) bubble(d.who, d.say, 2.4); };
@@ -304,7 +304,7 @@ async function chooseIdea(id) { if (busy || mode === 'run') return; closeCard();
   await wait(1.0); if (me !== flow) return; busy = false; live(true); mode = 'idea-ready';
   showRunBtn(W.nextRow, () => tryIdea(id)); says([id === 'crate' ? 'Six summer pages are in Pip\'s book now.' : 'Mina\'s slate hangs on Pip now.', 'Press the button to try the next row.']); }
 async function tryIdea(id) { if (busy) return; hideRunBtn(); tried.add(id); const how = id === 'crate' ? { crate: true } : { rule: true }; sendHome();
-  const r = await runRow(how, 5.2, { toTime: O.time() + 0.08 }); if (!r) return; const me = flow; const t = { how, r, name: id }; tries.push(t); saveRecord();
+  const r = await runRow(how, 6.0, { toTime: O.time() + 0.08 }); if (!r) return; const me = flow; const t = { how, r, name: id }; tries.push(t); saveRecord();
   if (id === 'rule') { rosa.pose('hold'); rosa.face('wince'); }
   await showResult(t, me, { glide: 0.8 }); if (me !== flow) return;
   // the six pages are taken out again, the slate comes off, and the ideas are offered again
@@ -349,7 +349,7 @@ function hideRunBtn() { if (runBtn) { runBtn.remove(); runBtn = null; } }
 // ---- the harvest at dusk -----------------------------------------------------------------------------------------------------------------------------
 async function runHarvest() { if (busy || !photos.length) return; hideRunBtn(); for (const ph of O.photos) ph.plate.visible = false; frameEl.hidden = true; canvas.style.cursor = ''; hideBubbles();
   sendHome(); const how = { photos: photos.map((p) => ({ ...p })) }; const fast = camRuns > 0; camRuns++; if (fast) says([W.faster]);
-  const r = await runRow(how, fast ? 5.2 : 9.0, { lanterns: true, toTime: fast ? O.time() : 18.33 }); if (!r) return; const me = flow;
+  const r = await runRow(how, fast ? 6.0 : 9.0, { lanterns: true, toTime: fast ? O.time() : 18.33 }); if (!r) return; const me = flow;
   const t = { how, r, name: 'camera' }; tries.push(t); saveRecord(t);
   // Kit and Mina carry the filled crates to the truck; everyone gathers to see
   standAt(kit, [45.2, 12.9]); standAt(mina, [44.1, 13.3]); kit.pose('hold'); mina.pose('hold'); for (const p of [kit, mina]) for (const c of p.joints.armL.hand.children) c.visible = false; standAt(joe, [42.6, 13.6]); joe.pose('hold');

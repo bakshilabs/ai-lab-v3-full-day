@@ -48,7 +48,7 @@ try {
     // two new pages for Fern
     await M.click('teach'); await sleep(1500); await M.shot('teach');
     await M.click('plant:C'); await sleep(1300); await M.click('plant:E'); await sleep(1400); await M.shot('two-pages');
-    await M.click('send'); const t2 = Date.now(); for (const ms of [2000, 5000, 8000]) { await sleep(Math.max(0, ms - (Date.now() - t2))); await M.shot(`row2-${ms}`); }
+    await M.click('send'); const t2 = Date.now(); for (const ms of [2700, 5600, 8000]) { await sleep(Math.max(0, ms - (Date.now() - t2))); await M.shot(`row2-${ms}`); }
     await M.until(() => ['ask', 'end'].includes(window.farm.mode()), 20000); console.log('row took', ((Date.now() - t2) / 1000).toFixed(1), 's'); await sleep(500); await M.shot('fern-asks');
     const row2 = await M.farm(() => window.farm.row2()); console.log('second row', JSON.stringify(row2.out.map((o) => [o.letter, o.sure ? o.answer : 'not sure'])));
     check(JSON.stringify(row2.out.map((o) => (o.sure ? o.answer : null))) === JSON.stringify(['Not sick', 'Sick', null, 'Sick', null]), 'with C and E added Fern answers Not sick, Sick, not sure, Sick, not sure');

@@ -1,0 +1,39 @@
+/* The opening of Power City. Every word is at least 14 pixels (DIRECTION.md section 11). Yellow fill is kept for what can be clicked. */
+html, body { background: #1b2240; }
+#veil { position: fixed; inset: 0; background: #1b2240; z-index: 50; pointer-events: none; transition: opacity 0.6s ease; }
+#veil.gone { opacity: 0; }
+/* the band keeps one height for the whole level, tall enough for Florence's longest words, so the picture never changes size */
+.band { height: 200px; min-height: 200px; }
+.band .say { flex: 1 1 52%; max-width: none; font-size: 19px; }
+.band .say p { margin: 0; } .band .say p + p { margin-top: 6px; }
+.band .tray { flex: 0 1 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.tray .btn { animation: pulse2 0.5s ease-in-out 2; } @keyframes pulse2 { 50% { scale: 1.06; } }
+#say:empty { visibility: hidden; }
+@media (max-width: 1100px) { .band .say { font-size: 17px; } }
+
+/* the counter of jars in the band: a plain card, not yellow and not a button */
+.jarcount { display: flex; align-items: center; gap: 10px; padding: 8px 14px 9px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 12px; box-shadow: var(--ui-shadow-rest); font: 700 18px/1.2 var(--ui-body); color: var(--ui-ink); white-space: nowrap; }
+.jarcount i { width: 16px; height: 24px; border: 3px solid var(--ui-ink); border-radius: 4px 4px 6px 6px; background: linear-gradient(to top, var(--jar, #5fe3b0) 55%, #fff 55%); }
+.jarcount.bump { animation: bump 0.35s ease-out; } @keyframes bump { 40% { scale: 1.12; } }
+
+/* names beside things in the picture */
+.plate.name { font-size: 18px; padding: 5px 11px 6px; background: #fff; }
+.plate.name.right { transform: translate(0, -50%); } .plate.name.left { transform: translate(-100%, -50%); }
+.plate.name.under { transform: translate(-50%, 0); }
+.plate.name.above { transform: translate(-50%, -100%); }
+/* a name that can be clicked (the lanterns' names) is yellow and lifts under the pointer */
+.plate.on.tap { background: var(--ui-sun); animation: none; box-shadow: 0 5px 0 var(--ui-ink); }
+.plate.on.tap:hover { translate: 0 -3px; box-shadow: 0 8px 0 var(--ui-ink); } .plate.on.tap:active { translate: 0 2px; box-shadow: 0 2px 0 var(--ui-ink); }
+.plate.on.tap.chosen::before { content: "\2713\00a0"; }
+@media (max-width: 1100px), (max-height: 700px) { .plate.name { font-size: 16px; } }
+
+/* the signs of the towns on the world map (the rules of the earlier journeys, every size at least 14 pixels) */
+.plate.town { display: flex; align-items: center; gap: 7px; padding: 3px 9px 4px 4px; font-size: 14px; background: rgba(255, 250, 240, 0.92); border-width: 2px; box-shadow: 0 3px 0 var(--ui-shade); }
+.plate.town b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ui-ink-soft); color: #fff; font: 800 14px/1 var(--ui-display); }
+.plate.town em { font: 800 14px/1 var(--ui-display); font-style: normal; padding: 3px 7px 4px; border-radius: 999px; background: var(--ui-ink); color: #fff; }
+.plate.town.done { background: #fff; border-width: 3px; font-size: 16px; padding: 5px 11px 6px 6px; }
+.plate.town.done b { background: var(--ui-good); width: 28px; height: 28px; font-size: 16px; }
+.plate.town.done em { background: var(--ui-good); } .plate.town.done em::before { content: "\2713\00a0"; }
+.plate.town.next { background: var(--ui-sun); border-width: 3px; font-size: 19px; padding: 6px 12px 7px 7px; box-shadow: 0 5px 0 var(--ui-ink); }
+.plate.town.next b { background: #c8743f; width: 32px; height: 32px; font-size: 18px; border: 2px solid var(--ui-ink); }
+.trial { font-size: 14px !important; }

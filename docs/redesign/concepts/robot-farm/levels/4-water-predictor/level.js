@@ -51,12 +51,13 @@ const W = {
   // made here, because the brief gives no words for these moments (QUESTIONS.md, choice 6)
   made: {
     sunday: 'It is Sunday now. Click a bed to push in the soil probe, and see if Drip is right.',
-    night: 'The night is passing. At dawn Drip will water every bed with a blue flag.',
+    night: 'The night is passing. In the dark, Drip waters every bed with a blue flag.',
     repeat: 'This is a repeat, so the night passes twice as fast.',
     miss: 'Click a bed to push in the soil probe.',
     oneOn: 'Drip needs at least one thing to learn from.',
     rainUnsure: "Drip's diary has no rainy day in it, so Drip is not sure.",
     tie: 'Two of the closest examples do not agree, so Drip is not sure.',
+    sunClosest3: (bed, soil, colour, needed) => `Drip's closest bed on Saturday: bed ${bed}. It was ${soil} and hot, and it ${needed ? 'needed water' : 'did not need water'}. Its frame was ${colour}.`,
     result: (r) => `${r.well} of 6 beds are well. ${r.thirsty} ${r.thirsty === 1 ? 'bed is' : 'beds are'} thirsty, and ${r.flooded} ${r.flooded === 1 ? 'bed is' : 'beds are'} flooded.${r.day === 'sun' && r.saved > 0 ? ` There is water left in the tank for ${r.saved} ${r.saved === 1 ? 'bed' : 'beds'}.` : ''}`,
     endUses: (u) => `Drip now learns from ${[u.probe && 'the soil probe', u.weather && 'the weather', u.colour && "the colour of the bed's frame"].filter(Boolean).join(' and ')}.`,
     endWeather: 'Drip is learning from the weather only, which is the same for every bed. You can come back and change that at any time.',
@@ -70,13 +71,14 @@ const T0 = performance.now();
 const C = { moveOn: 0, decisions: 0, longestWait: 0, firstAction: null }, decisionLog = [];
 const decided = (what) => { C.decisions++; decisionLog.push(what); };
 const acted = () => { if (C.firstAction === null) C.firstAction = +((performance.now() - T0) / 1000 * SPEED).toFixed(1); };
-let waitFrom = null; const busy = (on) => { if (on) { waitFrom = performance.now(); st.busy = true; } else { if (waitFrom !== null) C.longestWait = Math.max(C.longestWait, +((performance.now() - waitFrom) / 1000 * SPEED).toFixed(1)); waitFrom = null; st.busy = false; } };
+let waitFrom = null; const busy = (on) => { if (on) { if (!st.busy || waitFrom === null) waitFrom = performance.now(); st.busy = true; } else { if (waitFrom !== null) { const w = +((performance.now() - waitFrom) / 1000 * SPEED).toFixed(1); C.longestWait = Math.max(C.longestWait, w); (window.__waits = window.__waits || []).push(`${st.step}:${w}`); } waitFrom = null; st.busy = false; } };
 
 // ---- the place: the terraces at 16:30 on the hot summer afternoon ----------------------------------------------------------------------
-// The camera stands on the hillside south of the beds, a little east of their middle, so that the six beds lie across the picture in two
-// lines of three (QUESTIONS.md, choice 1). minAspect keeps the same width of the farm in view at every window size.
-const CAM = QS.get("cam") ? JSON.parse(QS.get("cam")) : { eye: [19.0, 8.6, 60.0], at: [19.0, -2.75, 23.3], fov: 19.9 };   // ?cam= is for camera tests only
-const s = farmScene(16.5, { half: 26, centre: [19, 0, 25], minAspect: 2.8 });
+// The camera stands low in the grass south of the beds, at about a grown-up's eye height, so that the two terraces step away with depth and
+// the water tower, the barn, the greenhouse and the sky stand behind them (the director's answer 1). Drip and Nell stand in the foreground grass.
+// minAspect keeps the same width of the farm in view at every window size.
+const CAM = QS.get("cam") ? JSON.parse(QS.get("cam")) : { eye: [20, 1.2, 54], at: [19, -2.6, 20], fov: 32 };   // ?cam= is for camera tests only
+const s = farmScene(16.5, { half: 30, centre: [19, 0, 28], minAspect: 2.4 });
 farmCamera(s, { ...CAM, near: 0.1 });
 const farm = buildFarm(s, { season: 'summer', time: 16.5, near: [19, 25] });
 const Y = farm.ground, BEDS = farm.beds, FOOT = -3.6;
@@ -104,7 +106,10 @@ function mixLook(a, b, k) { const o = {}; for (const key of Object.keys(a)) { co
 let farShow = true;
 function applyLook(l) { const { sun, hemi, scene } = s; const dir = l.night > 0.9 ? l.moonDir : l.sun; sun.color.set(l.sunColour); sun.intensity = l.sunPower; sun.position.copy(sun.target.position).addScaledVector(dir, 120);
   hemi.color.set(l.skyLight); hemi.groundColor.set(l.groundLight); hemi.intensity = l.skyPower; scene.fog.color.set(l.haze); scene.fog.density = l.hazeK; s.sky.setLook(l);
-  rainFar.visible = farShow && Math.abs(l.time - 16.5) < 0.6; let best = KEYT[0]; for (const k of KEYT) if (Math.abs(k - l.time) < Math.abs(best - l.time)) best = k; scene.environment = ENV[best]; scene.environmentIntensity = 0.55 + 0.25 * (1 - l.night); farm.setNight(l.night); s.look = l; }
+  rainFar.visible = farShow && Math.abs(l.time - 16.5) < 0.6; let best = KEYT[0]; for (const k of KEYT) if (Math.abs(k - l.time) < Math.abs(best - l.time)) best = k; scene.environment = ENV[best]; scene.environmentIntensity = 0.55 + 0.25 * (1 - l.night); farm.setNight(l.night); s.look = l;
+  // the level's own lamps and stars follow the night; the heat shimmer is there only on the hot afternoon
+  for (const lp of lamps) { lp.L.intensity = lp.power * l.night; lp.bulb.material.emissiveIntensity = 4 * l.night; } STARS.material.opacity = Math.max(0, Math.min(1, (l.night - 0.45) * 2));
+  shimmer.p.visible = l.night < 0.05 && Math.abs(l.time - 16.5) < 1.2 && st.step !== 'end' && !QS.get('noshim'); }   // ?noshim= is for a test picture only
 const LOOK = { day: farmLook(16.5), night: farmLook(20), dawn: farmLook(6.5) };
 
 // ---- small things of this level: textures and pictures ---------------------------------------------------------------------------------
@@ -145,8 +150,8 @@ const bed = BEDS.map((B) => {
   // the yellow plate round the bed: it says that the bed can be clicked
   o.plate = group(g, 0, 0, 0); const m = 0.36, t = 0.26; for (const [x, z, w, d] of [[0, -(B.d / 2 + m), B.w + 2 * m + t, t], [0, B.d / 2 + m, B.w + 2 * m + t, t], [-(B.w / 2 + m), 0, t, B.d + 2 * m], [B.w / 2 + m, 0, t, B.d + 2 * m]]) box(o.plate, x, 0.0, z, w, 0.07, d, YELM, { cast: false });
   glowMarks(o.plate);
-  // the flag, at the back of the bed, so that its tag sits clear of the bed's middle
-  o.flag = group(g, 0.0, top, -B.d / 2 + 0.55); cyl(o.flag, 0, 0, 0, 0.04, 2.3, mat('#e9e1cf', { rough: 0.6 }));
+  // the flag, at the back of the bed; on the lower beds at the west end, so that its tag never stands in front of an upper bed's tag
+  o.fx = B.n >= 4 ? -B.w / 2 + 0.75 : 0; o.flag = group(g, o.fx, top, -B.d / 2 + 0.55); cyl(o.flag, 0, 0, 0, 0.04, 2.3, mat('#e9e1cf', { rough: 0.6 }));
   o.cloth = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.8, 10, 1), new THREE.MeshStandardMaterial({ map: FLAGTEX.water, side: THREE.DoubleSide, roughness: 0.85 })); o.cloth.position.set(0.6, 1.88, 0); o.cloth.castShadow = true; o.flag.add(o.cloth); o.flag.userData.kind = 'flag'; o.flag.visible = false;
   o.clothBase = o.cloth.geometry.attributes.position.array.slice();
   // the soil probe, a stick with five marks, standing at the front right corner of the bed; the blue band shows how damp the soil is
@@ -170,12 +175,13 @@ function setCrops(i, state) { const o = bed[i], B = o.B; if (o.crops) { toys.rem
 
 // ---- the people, the robot and the dog --------------------------------------------------------------------------------------------------
 const faceCam = (o, turn = 0) => { o.rotation.y = Math.atan2(CAM.eye[0] - o.position.x, CAM.eye[2] - o.position.z) + turn; return o; };
-const HOME = [16.2, FOOT, 34.0];
+const PPL = { drip: [19.0, 43.2], nell: [24.4, 42.6], kit: [24.5, 31.75], ...(QS.get('ppl') ? JSON.parse(QS.get('ppl')) : {}) };   // ?ppl= is for camera tests only
+const HOME = [PPL.drip[0], Y(PPL.drip[0], PPL.drip[1]), PPL.drip[1]];
 const drip = robot(s.g, 'drip', { at: HOME, lamp: 'sure', mood: 'happy' }); faceCam(drip, 0.25); drip.parts.water(4);
-const nell = person(s.g, 'nell', { at: [25.0, FOOT, 34.3], pose: 'hips', mood: 'smile' }); faceCam(nell, -0.35);
+const nell = person(s.g, 'nell', { at: [PPL.nell[0], Y(PPL.nell[0], PPL.nell[1]), PPL.nell[1]], pose: 'hips', mood: 'smile' }); faceCam(nell, -0.35);
 // Nell carries a soil probe over her shoulder
-{ const pr = group(null); cyl(pr, 0, -0.9, 0, 0.035, 1.6, mat('#efe6d2', { rough: 0.6 })); ball(pr, 0, 0.72, 0, 0.07, mat('#3f9fe6', { rough: 0.5 })); nell.hold && nell.hold(pr, 'R', [0, 0, 0]); pr.rotation.x = -0.5; }
-const kit = person(s.g, 'kit', { at: [24.5, -2.8, 31.75], pose: 'sit', mood: 'grin' }); faceCam(kit);
+const nellProbe = group(null); { const pr = nellProbe; cyl(pr, 0, -0.9, 0, 0.035, 1.6, mat('#efe6d2', { rough: 0.6 })); ball(pr, 0, 0.72, 0, 0.07, mat('#3f9fe6', { rough: 0.5 })); nell.hold && nell.hold(pr, 'R', [0, 0, 0]); pr.rotation.x = -0.5; }
+const kit = person(s.g, 'kit', { at: [PPL.kit[0], -2.8, PPL.kit[1]], pose: 'sit', mood: 'grin' }); faceCam(kit);
 function TERRACE_UPPER() { return -1.6; }
 const biscuit = dog(s.g, { at: [16.4, Y(16.4, 11.2), 11.2] }); biscuit.lie && biscuit.lie(); biscuit.rotation.y = 0.5;
 // what can hang on Drip: a small weather vane on its head, a soil probe at its side, and a paint pot
@@ -204,12 +210,12 @@ for (const o of bed) { o.tag = el('flagtag hide', '', 'button'); o.tag.type = 'b
 const tankEl = el('tank'); toys.label(tankEl);
 const fc = el('forecast'); fc.innerHTML = `<div class="row"><span class="wx"></span><span><span class="time">16:30</span><br><span class="day"></span></span></div><div class="news"></div>`; const goBtn = btn(W.go, 'sun', () => goPress()); fc.append(goBtn); toys.label(fc.querySelector('.row'));
 const diaryEl = el('diary'); toys.label(diaryEl);
-const nellB = el('bubble hide'), kitB = el('bubble hide'), kitTail = el('tail hide'), nellTail = el('tail hide');
+const nellB = el('bubble hide'), kitB = el('bubble kitb hide'), kitTail = el('tail kitb hide'), nellTail = el('tail hide');
 const choose = el('choose hide'); const chW = btn(W.water, 'sun', () => choosePress('water')), chN = btn(W.dont, 'sun', () => choosePress('none')); choose.append(chW, chN);
 const signs = el('signs hide'); const card = el('mcard hide'); card.addEventListener('click', (e) => e.stopPropagation());
 const hangCol = document.createElement('div'); hangCol.className = 'hangcol'; const hangs = {};
 for (const k of ['weather', 'probe', 'colour']) { const h = el('hang hide', `${SVG[{ weather: 'vane', probe: 'probe', colour: 'pot' }[k]]}<span>${esc(W.items[k])}</span>`, 'button'); h.type = 'button'; h.onclick = (e) => { e.stopPropagation(); hangPress(k); }; hangs[k] = h; hangCol.append(h); }
-document.addEventListener('pointerdown', (e) => { if (!card.classList.contains('hide') && !card.contains(e.target) && !e.target.closest('.flagtag')) closeCard(); if (!choose.classList.contains('hide') && !choose.contains(e.target)) closeChoose(); }, true);
+document.addEventListener('pointerdown', (e) => { if (st.close && st.busy) { SKIP = true; return; } if (!card.classList.contains('hide') && !card.contains(e.target) && !e.target.closest('.flagtag')) closeCard(); if (!choose.classList.contains('hide') && !choose.contains(e.target)) closeChoose(); }, true);
 
 // ---- the state of the level ----------------------------------------------------------------------------------------------------------
 const st = { step: 'saturday', day: 'sat', plan: [], pred: [], probed: new Set(), uses: { weather: true, probe: false, colour: false }, rain: false, armed: false, moved: false, warned: false, rainWarned: false,
@@ -224,7 +230,34 @@ function setFlag(i, kind, animate = true) { const o = bed[i]; const was = o.flag
 function replant(animate = true) { st.pred = BEDS.map((_, i) => predict(i)); st.plan = st.pred.map(flagOf); st.plan.forEach((k, i) => setFlag(i, k, animate)); if (animate) sfx.flap(); lampNow(); tankNow(); }
 function lampNow() { const unsure = st.day === 'sun' && st.pred.some((d) => !d.sure); drip.lamp(unsure ? 'unsure' : 'sure'); }
 function tankNow() { const n = watered(); tankEl.innerHTML = `<span class="bands">${[3, 2, 1, 0].map((k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</span><span>${esc(W.tank(n))}</span>`; }
-const canClickBeds = () => ['saturday', 'learn', 'sunday', 'rain'].includes(st.step) && !st.busy;
+const canClickBeds = () => ['saturday', 'learn', 'sunday', 'rain'].includes(st.step) && !st.busy && !st.close;
+
+// ---- the close view: the camera glides in to one bed and back, and any click skips the rest (the director's answer 2) -------------------------
+// stw is a tween that a click can finish at once; sglide moves the scene's camera with it. Both stop quietly when the scene changes.
+let SKIP = false;
+const stw = (sec, fn) => new Promise((res) => { const me = stage.run, t0 = performance.now(), d = Math.max(1, sec * 1000 / SPEED); fn(SKIP ? 1 : 0);
+  const step = () => { if (me !== stage.run) return res(false); const k = SKIP ? 1 : Math.min(1, (performance.now() - t0) / d); fn(k); if (k >= 1) res(true); else requestAnimationFrame(step); }; requestAnimationFrame(step); });
+const swait = (sec) => stw(sec, () => {});
+const WIDE = () => ({ eye: [...CAM.eye], at: [...CAM.at], fov: CAM.fov });
+function sglide(to, sec) { const a = { eye: [...s.eye], at: [...s.at], fov: s.fov }, mix = (p, q, e) => p.map((v, i) => v + (q[i] - v) * e);
+  return stw(sec, (k) => { const e = ease(k); s.eye = mix(a.eye, to.eye, e); s.at = mix(a.at, to.at, e); s.fov = a.fov + (to.fov - a.fov) * e; stage.fit(); }); }
+// where Nell stands to push in a bed's probe (at its front right corner), and where Drip stands in front of a bed's flag
+const nellSpot = (i) => { const B = BEDS[i], x = B.x + B.w / 2 + 0.55, z = B.z + B.d / 2 + 0.85; return [x, Y(x, z), z]; };
+const dripSpot = (i) => { const B = BEDS[i], x = B.x + (B.n >= 4 ? -B.w / 2 + 3.7 : 0.9), z = B.z + B.d / 2 + 1.05; return [x, Y(x, z), z]; };
+const probeTop = (i) => { const B = BEDS[i]; return [B.x + B.w / 2 - 0.55, B.y + 0.44 + 0.9, B.z + B.d / 2 - 0.45]; };
+const flagTop = (i) => { const B = BEDS[i]; return [B.x + bed[i].fx + 0.6, B.y + 0.44 + 1.88, B.z - B.d / 2 + 0.55]; };
+// a camera that shows one person or Drip large (about 300 pixels tall in a 1280 by 720 window) with the thing they are looking at
+function shot(spot, lift, focus, { dist = 5.4, fov = 36, side = 1, mixK = 0.4 } = {}) {
+  const mid = new THREE.Vector3(spot[0] * (1 - mixK) + focus[0] * mixK, (spot[1] + lift) * (1 - mixK) + focus[1] * mixK, spot[2] * (1 - mixK) + focus[2] * mixK);
+  const d = dist, dir = new THREE.Vector3(0.35 * side, 0.3, 1).normalize();
+  return { eye: [mid.x + dir.x * d, mid.y + dir.y * d, mid.z + dir.z * d], at: [mid.x, mid.y - 0.05, mid.z], fov }; }
+// a walk (a person) or a roll (Drip) in a straight line
+async function walkTo(who, to, sec) { const from = who.position.toArray(), isP = who !== drip; who.rotation.y = Math.atan2(to[0] - from[0], to[2] - from[2]);
+  await stw(sec, (k) => { who.position.set(from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k, from[2] + (to[2] - from[2]) * k); if (isP) who.pose('walk', Math.sin(k * Math.PI * 2 * Math.max(1, sec * 3))); else who.position.y += Math.abs(Math.sin(k * Math.PI * 4)) * 0.05; });
+  if (isP) who.pose('stand', 1); }
+const faceTo = (who, p) => { who.rotation.y = Math.atan2(p[0] - who.position.x, p[2] - who.position.z); };
+function nellHome() { nell.position.set(PPL.nell[0], Y(PPL.nell[0], PPL.nell[1]), PPL.nell[1]); faceCam(nell, -0.35); nell.pose('hips', 1); nell.look && nell.look(null); }
+function dripHome() { drip.position.set(...HOME); faceCam(drip, 0.25); }
 
 // ---- the forecast sign and the diary ---------------------------------------------------------------------------------------------------
 function signNow() { fc.querySelector('.time').textContent = `${String(st.clock.h).padStart(2, '0')}:${String(st.clock.m).padStart(2, '0')}`; fc.querySelector('.day').textContent = st.clock.day; farm.setClock(st.clock.h, st.clock.m);
@@ -236,20 +269,29 @@ function diaryNow(lit = null, fresh = false) { const days = DATA.water.diary.map
 
 // ---- the match card ------------------------------------------------------------------------------------------------------------------------
 const tile = (o) => `<div class="tile"><span class="ic">${o.w ? `<span class="${o.offW ? 'off' : ''}">${SVG[o.w]}</span>` : ''}${o.r !== undefined ? `<span class="${o.offR ? 'off' : ''}">${SVG.stick(o.r)}</span>` : ''}${o.c ? `<span class="${o.offC ? 'off' : ''}"><svg viewBox="0 0 30 30"><rect x="4" y="8" width="22" height="14" rx="3" fill="none" stroke="${frameHex[o.c]}" stroke-width="5"/></svg></span>` : ''}</span><span>${esc(o.label)}</span></div>`;
-function flagClick(i) { acted(); if (st.busy) return; closeChoose(); sfx.flap(); bed[i].rise = 0.6; const d = st.pred[i], R = READ(); let words, seen, ex = null, lit = null;
-  drip.lookAt3(bed[i].B.x, bed[i].B.y, bed[i].B.z);
+async function flagClick(i) { acted(); if (st.busy || st.close) return; closeChoose(); sfx.flap(); bed[i].rise = 0.6; const d = st.pred[i], R = READ(); let words, seen, ex = null, lit = null;
   if (st.day === 'sat') { seen = { w: 'sun', label: `Bed ${i + 1}` };
     if (d.sure) { const c = d.nearest[d.nearest.length - 1]; words = W.satClosest(c.day, c.weather, c.label === 'Water'); ex = { w: c.weather === 'hot' ? 'sun' : 'cloud', label: `${c.day}, bed ${c.bed}` }; lit = { day: c.day, bed: c.bed }; }
     else words = W.never; }
   else { const u = st.uses, rainy = st.rain && DATA.water.rainOn.includes(i + 1); seen = { w: rainy ? 'rain' : 'sun', offW: !u.weather, r: R[i], offR: !u.probe, c: DATA.water.frames[i], offC: !u.colour, label: `Bed ${i + 1}` };
     if (d.sure) { const c = d.closest; const what = [u.probe && (c.reading <= 2 ? 'dry' : c.reading <= 4 ? 'damp' : 'soaked'), u.weather && 'hot', u.colour && c.colour].filter(Boolean).join(' and ');
-      words = W.sunClosest(c.bed, what, c.label === 'Water'); ex = { w: 'sun', offW: !u.weather, r: c.reading, offR: !u.probe, c: c.colour, offC: !u.colour, label: `Saturday, bed ${c.bed}` }; lit = { day: 'Saturday', bed: c.bed }; }
+      // with all three things on, the sentence is split in two, so that it does not run on (the director's answer 6)
+      words = u.probe && u.weather && u.colour ? W.made.sunClosest3(c.bed, c.reading <= 2 ? 'dry' : c.reading <= 4 ? 'damp' : 'soaked', c.colour, c.label === 'Water') : W.sunClosest(c.bed, what, c.label === 'Water'); ex = { w: 'sun', offW: !u.weather, r: c.reading, offR: !u.probe, c: c.colour, offC: !u.colour, label: `Saturday, bed ${c.bed}` }; lit = { day: 'Saturday', bed: c.bed }; }
     else if (rainy && u.weather) words = W.made.rainUnsure;
     else if (u.weather && !u.probe && !u.colour) words = W.sameWeather;
     else words = d.why === 'far' ? W.made.rainUnsure : W.made.tie; }
   card.innerHTML = `<figure><b>${esc(W.saw)}</b>${tile(seen)}</figure><i class="join"></i><figure><b>${esc(W.closest)}</b>${ex ? tile(ex) : `<div class="tile">${esc(W.noEx)}</div>`}</figure><p><span class="who">Drip</span>${esc(words)}</p>`;
-  card.classList.remove('hide'); diaryNow(lit); sound('drip'); }
-function closeCard() { card.classList.add('hide'); diaryNow(); }
+  // the close view: the camera glides in to the bed, Drip rolls in beside its flag, and the card opens beside the flag
+  const me = stage.run, sp = dripSpot(i), off = [sp[0] - 4.4, Y(sp[0] - 4.4, sp[2] + 0.5), sp[2] + 0.5]; busy(true); SKIP = false; st.close = 'card'; st.closeBed = i; bubble(null);
+  await sglide(shot(sp, 0.7, flagTop(i), { dist: 8.4, side: 1, mixK: 0.42 }), 1.1); if (me !== stage.run) return;
+  drip.userData.busy = true; drip.position.set(...off); await walkTo(drip, sp, 0.55); if (me !== stage.run) return;
+  faceTo(drip, s.eye); drip.lookAt3(...flagTop(i)); drip.userData.busy = false;
+  card.innerHTML = `<figure><b>${esc(W.saw)}</b>${tile(seen)}</figure><i class="join"></i><figure><b>${esc(W.closest)}</b>${ex ? tile(ex) : `<div class="tile">${esc(W.noEx)}</div>`}</figure><p><span class="who">Drip</span>${esc(words)}</p>`;
+  card.classList.remove('hide'); diaryNow(lit); sound('drip'); drip.nod && drip.nod(); SKIP = false; busy(false); }
+// any click closes the card: Drip rolls out, Drip goes home out of sight, and the camera glides back
+async function closeCard() { if (card.classList.contains('hide')) return; card.classList.add('hide'); diaryNow(); if (st.close !== 'card') return; const me = stage.run, i = st.closeBed;
+  busy(true); SKIP = false; const sp = dripSpot(i); drip.userData.busy = true; await walkTo(drip, [sp[0] - 4.4, Y(sp[0] - 4.4, sp[2] + 0.5), sp[2] + 0.5], 0.4); if (me !== stage.run) return;
+  dripHome(); drip.userData.busy = false; await sglide(WIDE(), 1.1); if (me !== stage.run) return; st.close = null; SKIP = false; busy(false); }
 
 // ---- probing a bed, and choosing --------------------------------------------------------------------------------------------------------
 async function bedClick(i) { acted(); if (st.busy) return; closeCard(); closeChoose(); const o = bed[i];
@@ -257,17 +299,23 @@ async function bedClick(i) { acted(); if (st.busy) return; closeCard(); closeCho
   else { o.read.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-4px)' }, { transform: 'translateY(0)' }], { duration: 300 }); }
   // the two buttons appear beside the bed, never under the pointer at once (BUILDER-RULES.md section 4, rule 5)
   const me = stage.run; await wait(st.probed.has(i) && o.justProbed ? 0.05 : 0.55); o.justProbed = false; if (me !== stage.run || st.busy || !canClickBeds()) return; openChoose(i); }
-async function probe(i) { const o = bed[i], B = o.B, r = READ()[i], me = stage.run; busy(true); bubble(null);
-  const lean = { eye: [B.x + (CAM.eye[0] - B.x) * 0.3, B.y + 3.6, B.z + 8.4], at: [B.x + 1.2, B.y + 0.5, B.z + 0.6], fov: 46 };
-  await glide(lean, 0.6); if (me !== stage.run) return;
-  await tw(0.25, (k) => { o.stick.position.y = 0.35 * ease(k); }); sfx.shuck(); await tw(0.25, (k) => { o.stick.position.y = 0.35 - 0.9 * ease(k); });
-  o.band.visible = true; o.band.scale.y = Math.max(0.001, r * 0.2); o.band.position.y = -0.05; await wait(0.1);
-  await tw(0.3, (k) => { o.stick.position.y = -0.55 + 0.55 * ease(k); }); (r <= 2 ? sfx.dry : sfx.damp)();
-  st.probed.add(i); o.justProbed = true; readingNow(i);
-  if (st.day === 'sat' && W.nell[i + 1]) bubble(W.nell[i + 1]);
+// The close view of a probe: the camera glides in to the bed, Nell walks in with her soil probe and pushes the bed's probe in, the reading
+// shows, Nell says her words, and she walks out again before the camera glides back. A click at any moment skips to the end.
+async function probe(i) { const o = bed[i], r = READ()[i], me = stage.run; busy(true); bubble(null); SKIP = false; st.close = 'probe'; st.closeBed = i;
+  const sp = nellSpot(i), pt = probeTop(i), off = [sp[0] + 5.6, Y(sp[0] + 5.6, sp[2] + 0.5), sp[2] + 0.5];
+  await sglide(shot(sp, 1.0, pt, { dist: 5.6, side: -1, mixK: 0.45 }), 1.1); if (me !== stage.run) return;
+  nell.position.set(...off); await walkTo(nell, sp, 0.6); if (me !== stage.run) return;
+  faceTo(nell, pt); nell.lookAt3(...pt); nell.pose('reach', 1);
+  await stw(0.22, (k) => { o.stick.position.y = 0.35 * ease(k); }); sfx.shuck(); await stw(0.22, (k) => { o.stick.position.y = 0.35 - 0.9 * ease(k); });
+  o.band.visible = true; o.band.scale.y = Math.max(0.001, r * 0.2); o.band.position.y = -0.05;
+  await stw(0.3, (k) => { o.stick.position.y = -0.55 + 0.55 * ease(k); }); (r <= 2 ? sfx.dry : sfx.damp)();
+  st.probed.add(i); o.justProbed = true; o.read.classList.add('keep'); readingNow(i);
+  const line = st.day === 'sat' && W.nell[i + 1]; faceTo(nell, s.eye); nell.pose(line ? 'point' : 'stand', 1); nell.look && nell.look(null); if (line) bubble(line);
   if (st.day === 'sat' && st.plan[i] === 'water' && r > 2 && !st.saidDisagree) { st.saidDisagree = true; says(W.disagree); }
   if (st.day === 'sun' && st.uses.probe && st.plan[i] === (r <= 2 ? 'water' : 'none') && !(st.rain && i >= 4)) says(W.matches);
-  await glide({ eye: CAM.eye, at: CAM.at, fov: CAM.fov }, 0.6); busy(false); if (st.day === 'sun') { if (st.step === 'learn') stepTo('sunday'); armRain(); } }
+  await swait(line ? 1.5 : 0.7); if (me !== stage.run) return;
+  await walkTo(nell, off, 0.4); if (me !== stage.run) return; nellHome(); o.read.classList.remove('keep');
+  await sglide(WIDE(), 1.1); if (me !== stage.run) return; st.close = null; SKIP = false; busy(false); if (st.day === 'sun') { if (st.step === 'learn') stepTo('sunday'); armRain(); } }
 function readingNow(i) { const o = bed[i], r = READ()[i]; if (!st.probed.has(i)) { o.read.classList.add('hide'); o.band.visible = false; return; } o.band.visible = true; o.band.scale.y = Math.max(0.001, r * 0.2); o.read.innerHTML = `${SVG.stick(r)}<span>${esc(W.probe[r])}</span>`; o.read.classList.remove('hide'); }
 function placeChoose() { if (st.open < 0) return; const w = view.clientWidth, h = view.clientHeight, B = BEDS[st.open]; const [cx, cy] = scr(B.x, B.y + 0.5, B.z); const ch = choose.offsetHeight, cw = choose.offsetWidth; at(choose, Math.min(w - cw - 8, Math.max(8, cx - cw / 2)), Math.min(h - ch - 8, Math.max(70, cy - ch / 2 - (B.n <= 3 ? 30 : 0)))); }
 function openChoose(i) { st.open = i; choose.classList.remove('hide'); placeChoose(); chW.classList.toggle('on', st.plan[i] === 'water'); chN.classList.toggle('on', st.plan[i] === 'none'); }
@@ -297,43 +345,82 @@ function rainNow() { st.armed = false; st.rain = true; stepTo('rain'); sfx.thund
 const NEXTDAY = { Saturday: 'Sunday', Sunday: 'Monday' };
 function clockAt(day, mins) { const m = ((mins % 1440) + 1440) % 1440; st.clock = { day: mins >= 1440 ? NEXTDAY[day] : day, h: Math.floor(m / 60), m: Math.floor(m % 60) }; signNow(); }
 const ARC = (() => { const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: '#cfeaff', transparent: true, opacity: 0.9 }); for (let i = 0; i < 22; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), m); g.add(b); } g.visible = false; s.g.add(g); return g; })();
-const BOW = (() => { const g = new THREE.Group(); ['#ff6b6b', '#ffa94d', '#9be36b', '#5cb8ff', '#a98bff'].forEach((c, i) => { const t = new THREE.Mesh(new THREE.TorusGeometry(1.7 - i * 0.09, 0.045, 6, 40, Math.PI), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0, depthWrite: false })); g.add(t); }); g.visible = false; s.g.add(g); return g; })();
-const rainCloud = (() => { const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: '#59627a', roughness: 1, emissive: '#2a3040', emissiveIntensity: 0.25, transparent: true, opacity: 0.94 });
-  // one low, round rain cloud over each of the two lower beds that the rain will soak, low enough to sit between the two rows in the picture
-  for (const B of [BEDS[4], BEDS[5]]) { const c = group(g, B.x, B.y + 3.0, B.z - 0.3); c.userData.kind = 'cloud';
-    for (const [x, y, z, r] of [[-3.2, 0, 0, 0.9], [-1.8, 0.35, 0.1, 1.15], [-0.2, 0.55, -0.1, 1.35], [1.5, 0.3, 0.1, 1.15], [3.0, 0, 0, 0.9], [-1, -0.2, 0.5, 0.95], [1, -0.2, 0.5, 0.95]]) { const b = ball(c, x, y, z, r, m); b.scale.y = 0.72; b.castShadow = true; } }
-  g.visible = false; s.g.add(g); return g; })();
-const rainFall = (() => { const n = 700, P = new Float32Array(n * 6), b5 = BEDS[4], b6 = BEDS[5]; const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); const ln = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: '#c8dcf0', transparent: true, opacity: 0.6 }));
-  const seeds = Array.from({ length: n }, (_, i) => [b5.x - b5.w / 2 + Math.random() * (b6.x - b5.x + b5.w), b5.z - b5.d / 2 - 0.4 + Math.random() * (b5.d + 0.8), Math.random()]); ln.userData = { seeds, P, y0: b5.y + 0.45, y1: b5.y + 2.6 }; ln.visible = false; s.g.add(ln); return ln; })();
-function rainTick(t) { if (!rainFall.visible) return; const { seeds, P, y0, y1 } = rainFall.userData; for (let i = 0; i < seeds.length; i++) { const [x, z, ph] = seeds[i], y = y1 - ((t * 9 + ph * (y1 - y0)) % (y1 - y0)); P.set([x, y, z, x - 0.04, y + 0.45, z], i * 6); } rainFall.geometry.attributes.position.needsUpdate = true; }
+// ---- the night as a scene worth watching (the director's answer 3) ------------------------------------------------------------------------
+// The moon stands low in the north-west, in the picture, and its cool light falls on the beds; warm lamps glow at the tower and the barn;
+// bright stars turn; Drip's lamp goes from bed to bed, and water falls on every bed it waters; on the rainy night soft clouds stand over beds 5
+// and 6 only, and rain falls on those two beds and nowhere else. There is no lightning.
+const NIGHT = { ...farmLook(20) }; NIGHT.moonDir = new THREE.Vector3(-0.38, 0.16, -0.91).normalize(); NIGHT.moon = 1; NIGHT.stars = 1;
+NIGHT.sunColour = '#aac2ff'; NIGHT.sunPower = Math.max(NIGHT.sunPower * 4, 2.4); NIGHT.skyPower = Math.max(NIGHT.skyPower * 2.6, 0.85); NIGHT.skyLight = '#7088c4'; NIGHT.groundLight = '#2a3350';
+// warm lamps: one on the tower's south leg, one over the barn's doors, each a glowing bulb with its own light
+const lamps = []; function lamp(x, y, z, power, dist) { const g = group(s.g, x, y, z); const bulb = ball(g, 0, 0, 0, 0.16, new THREE.MeshStandardMaterial({ color: '#ffe2b0', emissive: '#ffb050', emissiveIntensity: 0 }));
+  box(g, 0, 0.2, 0, 0.36, 0.06, 0.36, mat('#2b2f36', { metal: 0.5, rough: 0.5 })); const L = new THREE.PointLight('#ffb15e', 0, dist, 1.4); g.add(L); lamps.push({ bulb, L, power }); return g; }
+lamp(15.4, Y(15, 9) + 2.1, 10.25, 60, 22); lamp(-6.3, 3.0, -15, 70, 24);
+// the stars: a layer of bright points over the sky's own, which follows the camera and shows only at night
+const STARS = (() => { const n = 1600, P = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const u = Math.random() * Math.PI * 2, y = 0.03 + Math.pow(Math.random(), 0.8) * 0.97, r = Math.sqrt(1 - y * y); P.set([Math.cos(u) * r * 900, y * 900, Math.sin(u) * r * 900], i * 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); const p = new THREE.Points(g, new THREE.PointsMaterial({ color: '#f6f8ff', size: 2.6, sizeAttenuation: false, transparent: true, opacity: 0, fog: false, depthWrite: false }));
+  p.frustumCulled = false; s.scene.add(p); return p; })();
+// Drip's lamp: a soft beam from its lamp to the bed it is watering, and a light that falls on that bed
+const beam = (() => { const g = new THREE.Group(); const cone = new THREE.Mesh(new THREE.ConeGeometry(1.25, 1, 28, 1, true), new THREE.MeshBasicMaterial({ color: '#d8ecff', transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+  // the light itself is always in the scene (at no power when it is off), so that the number of lights never changes and the picture never stops
+  // to rebuild its shaders when Drip's lamp comes on
+  g.add(cone); const L = new THREE.SpotLight('#e4f2ff', 0, 16, 0.55, 0.6, 1.2); s.g.add(L); s.g.add(L.target); g.visible = false; s.g.add(g); return { g, cone, L }; })();
+const UPV = new THREE.Vector3(0, -1, 0);
+function aimBeam(i) { const B = BEDS[i], from = new THREE.Vector3(drip.position.x, drip.position.y + 1.45, drip.position.z), to = new THREE.Vector3(B.x, B.y + 0.5, B.z), d = to.clone().sub(from), len = d.length();
+  beam.g.position.copy(from); beam.g.quaternion.setFromUnitVectors(UPV, d.normalize()); beam.cone.scale.set(1, len, 1); beam.cone.position.y = -len / 2; beam.L.position.copy(from); beam.L.target.position.copy(to); }
+// the water that falls on a bed while Drip waters it: bright streaks, easy to see in the dark
+const shower = (() => { const n = 320, P = new Float32Array(n * 6), geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3));
+  const ln = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: '#c6e8ff', transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); ln.frustumCulled = false;
+  ln.userData = { bed: 0, seeds: Array.from({ length: n }, () => [Math.random() - 0.5, Math.random() - 0.5, Math.random()]) }; ln.visible = false; s.g.add(ln); return ln; })();
+function showerTick(t) { if (!shower.visible) return; const B = BEDS[shower.userData.bed], P = shower.geometry.attributes.position.array, y0 = B.y + 0.5, y1 = B.y + 2.0;
+  shower.userData.seeds.forEach(([a, b, ph], i) => { const x = B.x + a * (B.w - 0.7), z = B.z + b * (B.d - 0.7), y = y1 - ((t * 5 + ph * (y1 - y0)) % (y1 - y0)); P.set([x, y, z, x, y + 0.28, z], i * 6); }); shower.geometry.attributes.position.needsUpdate = true; }
+// soft rain clouds over beds 5 and 6 only, lit by the moon
+const rainCloud = (() => { const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: '#8a93aa', roughness: 1, emissive: '#3a4560', emissiveIntensity: 0.45, transparent: true, opacity: 0 });
+  for (const B of [BEDS[4], BEDS[5]]) { const c = group(g, B.x, B.y + 4.2, B.z); c.userData.kind = 'cloud';
+    for (const [x, y, z, r] of [[-3.8, 0, 0.2, 1.0], [-2.4, 0.45, -0.2, 1.35], [-0.7, 0.7, 0.1, 1.6], [1.1, 0.5, -0.1, 1.45], [2.8, 0.15, 0.2, 1.15], [4.0, -0.1, 0, 0.85], [-1.6, -0.25, 0.7, 1.1], [1.0, -0.25, 0.7, 1.1], [0, 0.2, -0.9, 1.2]]) { const b = ball(c, x, y, z, r, m); b.scale.y = 0.62; b.castShadow = false; } }
+  g.visible = false; g.userData.m = m; s.g.add(g); return g; })();
+const setCloud = (k) => { rainCloud.visible = k > 0.01; rainCloud.userData.m.opacity = 0.93 * k; };
+const rainFall = (() => { const n = 1100, P = new Float32Array(n * 6), geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); const ln = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: '#cfe0f4', transparent: true, opacity: 0.55, depthWrite: false }));
+  // every drop falls inside the outline of bed 5 or bed 6
+  const seeds = Array.from({ length: n }, (_, i) => { const B = BEDS[4 + (i % 2)]; return [B.x + (Math.random() - 0.5) * (B.w + 0.4), B.z + (Math.random() - 0.5) * (B.d + 0.4), Math.random()]; });
+  ln.frustumCulled = false; ln.userData = { seeds, P, y0: BEDS[4].y + 0.45, y1: BEDS[4].y + 3.9 }; ln.visible = false; s.g.add(ln); return ln; })();
+// the night's parts are drawn once, unseen, in the first frames, so that their shaders are ready and the first night does not stop to build them
+{ const parts = [[rainCloud, rainCloud.userData.m], [shower, shower.material], [rainFall, rainFall.material], [beam.g, beam.cone.material]], was = parts.map(([, m]) => m.opacity);
+  for (const [o, m] of parts) { o.visible = true; m.opacity = 0; }
+  setTimeout(() => { if (st.step === 'night') return; parts.forEach(([o, m], k) => { o.visible = false; if (m !== rainCloud.userData.m) m.opacity = was[k]; }); }, 1500); }
+function rainTick(t) { if (!rainFall.visible) return; const { seeds, P, y0, y1 } = rainFall.userData; for (let i = 0; i < seeds.length; i++) { const [x, z, ph] = seeds[i], y = y1 - ((t * 11 + ph * (y1 - y0)) % (y1 - y0)); P.set([x, y, z, x - 0.03, y + 0.5, z], i * 6); } rainFall.geometry.attributes.position.needsUpdate = true; }
+// ---- the heat shimmer of the hot afternoon (the director's answer 4): a clear band over the far fields that bends what lies behind it ---------------
+const shimmer = (() => { const N = ctex(256, 128, (x, w, h) => { const img = x.createImageData(w, h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const a = Math.sin(i / w * Math.PI * 10 + Math.sin(j / h * Math.PI * 4) * 2.2), b = Math.sin(j / h * Math.PI * 6 + Math.sin(i / w * Math.PI * 6) * 1.8), k = (j * w + i) * 4; img.data[k] = 128 + a * 70; img.data[k + 1] = 128 + b * 70; img.data[k + 2] = 255; img.data[k + 3] = 255; } x.putImageData(img, 0, 0); });
+  N.colorSpace = THREE.NoColorSpace; N.wrapS = N.wrapT = THREE.RepeatWrapping; N.repeat.set(14, 1);
+  const m = new THREE.MeshPhysicalMaterial({ color: '#ffffff', transmission: 1, thickness: 0.8, ior: 1.12, roughness: 0, metalness: 0, normalMap: N, normalScale: new THREE.Vector2(0.7, 0.7), specularIntensity: 0, envMapIntensity: 0, depthWrite: false });
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(170, 3.0), m); p.position.set(19, 1.1, 3.5); p.renderOrder = 3; s.g.add(p); return { p, N }; })();
 function spot(i) { const B = BEDS[i]; return [B.x, B.y, B.z + B.d / 2 + 0.85]; }
 async function night(repeat) { const me = stage.run, f = repeat ? 2 : 1, D = st.clock.day, base = 16 * 60 + 30; busy(true); st.step = 'night'; setStep(W.made.stepNight); closeCard(); closeChoose(); bubble(null);
   for (const o of bed) { o.tag.classList.add('hide'); o.read.classList.add('hide'); }
   ui({ step: W.made.stepNight, say: repeat ? [W.made.repeat] : [W.made.night], tray: [] }); goBtn.disabled = true; hangsShow(false); kitB.classList.add('hide'); kitTail.classList.add('hide');
-  const plan = st.plan.slice(), rainy = st.day === "sun" && st.rain; rainCloud.visible = rainy;
-  // dusk: the sun sets; on Sunday the rain comes to the lower beds
-  await tw(2.7 / f, (k) => { applyLook(farmLook(16.5 + 3.5 * k)); clockAt(D, base + k * 210); if (rainy) { rainFall.visible = k > 0.25 && k < 0.95; if (k > 0.3) { bed[4].wet.visible = bed[5].wet.visible = true; } } }); if (me !== stage.run) return;
-  if (rainy) { rainFall.visible = false; rainCloud.visible = false; }
-  sfx.night();
-  // the night: the stars wheel over
-  await tw(1.6 / f, (k) => { applyLook(LOOK.night); s.sky.dome.rotation.y = k * 0.9; clockAt(D, base + 210 + k * 570); }); if (me !== stage.run) return;
-  // dawn
-  await tw(1.0 / f, (k) => { applyLook(mixLook(LOOK.night, LOOK.dawn, ease(k))); s.sky.dome.rotation.y = 0.9 * (1 - k); clockAt(D, base + 780 + k * 60); }); if (me !== stage.run) return;
-  s.sky.dome.rotation.y = 0;
-  // Drip waters every bed with a blue flag: lower beds from the left, then the upper beds from the right
-  const order = [3, 4, 5, 2, 1, 0].filter((i) => plan[i] === 'water'), seg = 2.9 / f / (order.length + 1); let at = drip.position.toArray(), left = 4;
-  const toLook = (k) => applyLook(farmLook(6.5 + 6 * k)); let tk = 0; const tick0 = (dk) => { tk = Math.min(1, tk + dk); toLook(tk); clockAt(D, base + 840 + tk * 360); };
-  drip.userData.busy = true;
-  for (const i of order) { const to = spot(i), from = at; await tw(seg * 0.42, (k) => { const e = ease(k); drip.position.set(from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e + Math.sin(k * Math.PI) * 0.6, from[2] + (to[2] - from[2]) * e); drip.rotation.y = Math.PI; tick0(0.02); });
-    if (me !== stage.run) return; at = to; sfx.splash(); drip.parts.spray(true); ARC.visible = true; BOW.visible = true; BOW.position.set(BEDS[i].x, BEDS[i].y + 0.5, BEDS[i].z + 0.4);
-    const w0 = left; await tw(seg * 0.58, (k) => { arcAt(i, k); BOW.children.forEach((c) => { c.material.opacity = 0.42 * Math.sin(k * Math.PI); }); drip.parts.water(w0 - k); tick0(0.02); bed[i].watered = true; bed[i].wet.visible = k > 0.4; });
-    left -= 1; drip.parts.spray(false); ARC.visible = false; BOW.visible = false; if (me !== stage.run) return; }
-  { const from = at; await tw(seg, (k) => { const e = ease(k); drip.position.set(from[0] + (HOME[0] - from[0]) * e, from[1] + (HOME[1] - from[1]) * e + Math.sin(k * Math.PI) * 0.6, from[2] + (HOME[2] - from[2]) * e); tick0(1); }); }
-  faceCam(drip, 0.25); drip.userData.busy = false; if (me !== stage.run) return;
-  // the day heats up, and the plants show what happened
-  const res = outcome(st.day, plan, rainy); for (const b of res.beds) { setCrops(b.n - 1, b.o); if (b.o === 'thirsty') setTimeout(sfx.creak, 300 / SPEED); if (b.o === 'flooded') setTimeout(sfx.squelch, 500 / SPEED); }
-  await tw(1.2 / f, (k) => { applyLook(farmLook(12.5 + 4 * k)); clockAt(D, base + 1200 + k * 240); }); if (me !== stage.run) return;
-  clockAt(D, base + 1440); applyLook(LOOK.day); busy(false); return res; }
+  const plan = st.plan.slice(), rainy = st.day === "sun" && st.rain;
+  // dusk, 1.2 seconds: the sun goes down, the lamps at the tower and the barn come on, and on Sunday the soft rain clouds gather over beds 5 and 6
+  // (the night and the result that follows it are one wait for the child, together under nine seconds: the director's answer 3)
+  await tw(1.2 / f, (k) => { applyLook(mixLook(LOOK.day, NIGHT, ease(k))); clockAt(D, base + k * 210); if (rainy) setCloud(ease(k)); }); if (me !== stage.run) return;
+  applyLook(NIGHT); sfx.night(); if (rainy) sfx.patter();
+  // the night, 4.0 seconds: the stars turn, the rain falls on beds 5 and 6 only, and Drip's lamp goes from bed to bed, lower beds from the west,
+  // then the upper beds from the east, with water falling on every bed it waters
+  const order = [3, 4, 5, 2, 1, 0].filter((i) => plan[i] === 'water'), NIGHTS = 4.0 / f, seg = NIGHTS / (order.length + 1), t0 = performance.now(); let at = drip.position.toArray(), left = 4;
+  const nightTick = () => { const tk = Math.min(1, (performance.now() - t0) / (NIGHTS * 1000 / SPEED)); s.sky.dome.rotation.y = tk * 0.5; STARS.rotation.y = tk * 0.5; clockAt(D, base + 210 + tk * 600);
+    if (rainy) { rainFall.visible = tk < 0.88; if (tk > 0.12) bed[4].wet.visible = bed[5].wet.visible = true; } };
+  const roll = (to, sec, i) => { const from = at; at = to; return tw(sec, (k) => { const e = ease(k); drip.position.set(from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e + Math.sin(k * Math.PI) * 0.5, from[2] + (to[2] - from[2]) * e); drip.rotation.y = Math.atan2(to[0] - from[0], to[2] - from[2] || 1e-6); if (i >= 0) aimBeam(i); else beam.g.visible = false; nightTick(); }); };
+  drip.userData.busy = true; drip.lamp('sure');
+  for (const i of order) { beam.g.visible = true; beam.L.intensity = 40; await roll(spot(i), seg * 0.4, i); if (me !== stage.run) return;
+    drip.rotation.y = Math.PI; sfx.splash(); drip.parts.spray(true); ARC.visible = true; shower.userData.bed = i; shower.visible = true;
+    const w0 = left; await tw(seg * 0.6, (k) => { arcAt(i, k); aimBeam(i); drip.parts.water(w0 - k); nightTick(); bed[i].watered = true; bed[i].wet.visible = k > 0.3; });
+    left -= 1; drip.parts.spray(false); ARC.visible = false; shower.visible = false; if (me !== stage.run) return; }
+  beam.g.visible = false; beam.L.intensity = 0; await roll(HOME, seg, -1); if (me !== stage.run) return;
+  faceCam(drip, 0.25); drip.userData.busy = false; lampNow(); rainFall.visible = false;
+  // dawn and the next afternoon, 1.3 seconds: the clouds go, the day heats up, and the plants show what happened
+  const res = outcome(st.day, plan, rainy); for (const b of res.beds) { setCrops(b.n - 1, b.o); if (b.o === 'thirsty') setTimeout(sfx.creak, 800 / SPEED); if (b.o === 'flooded') setTimeout(sfx.squelch, 950 / SPEED); }
+  await tw(1.3 / f, (k) => { applyLook(k < 0.45 ? mixLook(NIGHT, LOOK.dawn, ease(k / 0.45)) : mixLook(LOOK.dawn, LOOK.day, ease((k - 0.45) / 0.55))); clockAt(D, base + 810 + k * 630); if (rainy) setCloud(1 - k);
+    s.sky.dome.rotation.y = 0.5 * (1 - k); STARS.rotation.y = s.sky.dome.rotation.y; }); if (me !== stage.run) return;
+  // the wait goes on into the result (showResult ends it), so that the night and the result are measured as the one wait the child has
+  setCloud(0); s.sky.dome.rotation.y = 0; clockAt(D, base + 1440); applyLook(LOOK.day); return res; }
 function arcAt(i, k) { const n = drip.parts.nozzle.getWorldPosition(new THREE.Vector3()), B = BEDS[i], to = new THREE.Vector3(B.x + Math.sin(k * 9) * B.w * 0.3, B.y + 0.5, B.z); ARC.children.forEach((b, j) => { const u = ((j / ARC.children.length) + k * 3) % 1; b.position.lerpVectors(n, to, u); b.position.y += Math.sin(u * Math.PI) * 1.4; }); }
 
 // ---- the result: plants first, then the count, then the marks ----------------------------------------------------------------------------
@@ -345,10 +432,10 @@ async function showResult(r, { instant = false } = {}) { const me = stage.run; s
   for (const b of r.beds) { const o = bed[b.n - 1]; o.watered = b.wat; setCrops(b.n - 1, b.o); o.ring.visible = false; o.redx.classList.add('hide'); }
   for (const o of bed) { o.tag.classList.add('hide'); o.read.classList.add('hide'); }
   ui({ step: r.day === 'sat' ? W.made.stepSun : 'Monday', say: [W.made.result(r)], tray: [] }); signs.innerHTML = ''; signs.classList.remove('hide'); goBtn.disabled = true;
-  if (!instant) { await wait(1.0); if (me !== stage.run) return; }
+  if (!instant) { await wait(0.3); if (me !== stage.run) return; }
   const list = [W.well(r.well), W.thirsty(r.thirsty), W.flooded(r.flooded)]; if (r.day === 'sun' && r.saved > 0) list.push(W.saved(r.saved)); signs.classList.toggle('six', list.length > 3);
-  for (const t of list) { const e = document.createElement('div'); e.className = 'sgn'; e.textContent = t; signs.append(e); toys.label(e); beep(560, 0.08); if (!instant) { await wait(0.35); if (me !== stage.run) return; } }
-  if (!instant) { await wait(0.6); if (me !== stage.run) return; }
+  for (const t of list) { const e = document.createElement('div'); e.className = 'sgn'; e.textContent = t; signs.append(e); toys.label(e); beep(560, 0.08); if (!instant) { await wait(0.3); if (me !== stage.run) return; } }
+  if (!instant) { await wait(0.3); if (me !== stage.run) return; }
   for (const [t, ok] of [[W.noThirst, r.thirsty === 0], [W.noWaste, r.flooded === 0]]) { const e = document.createElement('div'); e.className = 'sgn mk'; e.innerHTML = `<i class="mark ${ok ? 'g' : 'p'}">${ok ? '✓' : '✕'}</i><span>${esc(t)}</span>`; signs.append(e); toys.label(e); }
   for (const b of r.beds) if (b.o !== 'well') { bed[b.n - 1].ring.visible = true; bed[b.n - 1].redx.classList.remove('hide'); }
   (r.thirsty === 0 && r.flooded === 0 ? chime : () => sound('bonk', { gain: 0.5 }))();
@@ -388,10 +475,19 @@ async function toEnd() { writeRecord(); const me = stage.run; stepTo('end'); bus
   ui({ step: W.made.stepEnd, say: [words], tray: [] });
   if (C.moveOn > 0 || !AT) { jingle(); try { if (FRAMED) window.parent.postMessage({ robotFarm: 'end', part: PART }, '*'); } catch (e) { /* played by itself */ } }
   // Drip rolls back to the tower and refills with a gurgle
-  const T = farm.places.tower, to = [T.x - 1.8, Y(T.x - 1.8, T.z + 2.6), T.z + 2.6], from = drip.position.toArray(); drip.userData.busy = true;
-  await glide({ eye: [T.x + 11, T.y + 3.6, T.z + 6.5], at: [T.x - 0.8, T.y + 1.4, T.z + 1.8], fov: 40 }, 2.2); if (me !== stage.run) return;
+  const T = farm.places.tower, to = [T.x - 1.8, Y(T.x - 1.8, T.z + 2.6), T.z + 2.6], from = drip.position.toArray(); drip.userData.busy = true; applyLook(LOOK.day);
+  // if the child chose the soil probe, Nell brings it up from the terraces and hangs it on Drip's side (BRIEF.md step 11; the director's answer 4)
+  const hang = u.probe; if (hang) onDrip.probe.visible = false; nellProbe.visible = true;
+  // the end camera stands on the top terrace east of the tower, north of the beds, close enough to see Drip's and Nell's faces, with the tower beside them
+  await glide({ eye: [T.x + 7.5, Y(T.x + 7.5, T.z + 4.2) + 1.9, T.z + 4.2], at: [T.x - 1.2, Y(T.x - 1.2, T.z + 2.8) + 1.3, T.z + 2.4], fov: 40 }, 2.2); if (me !== stage.run) return;
+  const nAt = [T.x - 0.6, Y(T.x - 0.6, T.z + 3.5), T.z + 3.5], nFrom = [T.x - 0.4, Y(T.x - 0.4, T.z + 14.5), T.z + 14.5]; nell.position.set(...nFrom);
+  const nellComes = walkTo(nell, nAt, 2.6);
   await tw(2.4, (k) => { const e = ease(k); drip.position.set(from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e + Math.sin(k * Math.PI * 3) * 0.08, from[2] + (to[2] - from[2]) * e); drip.rotation.y = Math.atan2(to[0] - from[0], to[2] - from[2]); }); if (me !== stage.run) return;
-  faceCam(drip); drip.userData.busy = false; sfx.splash(); sound('drip'); await tw(1.2, (k) => drip.parts.water(Math.min(4, drip.parts.wLevel || 0) + k * 4)); drip.parts.water(4); drip.wave && drip.wave(); busy(false);
+  drip.rotation.y = Math.atan2(nAt[0] - to[0], nAt[2] - to[2]) * 0.5 + Math.atan2(s.eye[0] - to[0], s.eye[2] - to[2]) * 0.5; drip.userData.busy = false; sfx.splash(); sound('drip');
+  await Promise.all([nellComes, tw(1.2, (k) => drip.parts.water(Math.min(4, drip.parts.wLevel || 0) + k * 4))]); drip.parts.water(4); if (me !== stage.run) return;
+  faceTo(nell, [drip.position.x, 0, drip.position.z]); nell.lookAt3(drip.position.x, drip.position.y + 0.8, drip.position.z); nell.pose('reach', 1); await wait(0.45); if (me !== stage.run) return;
+  if (hang) { onDrip.probe.visible = true; nellProbe.visible = false; sfx.shuck(); drip.hop && drip.hop(0.35); }
+  await wait(0.35); faceTo(nell, s.eye); nell.look(null); nell.pose(hang ? 'cheer' : 'wave', 1); drip.wave && drip.wave(); busy(false);
   const tray = [NEXT && FRAMED ? btn(NEXT, 'sun', () => { C.moveOn++; try { window.parent.postMessage({ robotFarm: 'next', part: PART }, '*'); } catch (e) { /* fine */ } }) : btn(W.again, 'sun', () => { C.moveOn++; location.href = location.pathname; })]; setTray(tray); }
 
 // ---- the record (DIRECTION.md section 8; BRIEF.md "The record") -------------------------------------------------------------------------
@@ -403,7 +499,7 @@ const v3 = new THREE.Vector3(); const scr = (x, y, z) => { v3.set(x, y, z).proje
 const at = (e, x, y) => { e.style.left = `${Math.round(x)}px`; e.style.top = `${Math.round(y)}px`; };
 function tail(t, x0, y0, x1, y1) { const dx = x1 - x0, dy = y1 - y0; t.style.left = `${x0}px`; t.style.top = `${y0}px`; t.style.height = `${Math.hypot(dx, dy)}px`; t.style.transform = `rotate(${Math.atan2(-dx, dy)}rad)`; }
 function hudFrame(t) { const w = view.clientWidth, h = view.clientHeight;
-  for (const o of bed) { const B = o.B; const [fx, fy] = scr(B.x + 0.6, B.y + 0.44 + 1.88, B.z - B.d / 2 + 0.55); at(o.tag, fx, fy);
+  for (const o of bed) { const B = o.B; const [fx, fy] = scr(B.x + o.fx + 0.6, B.y + 0.44 + 1.88, B.z - B.d / 2 + 0.55); at(o.tag, fx, fy);
     // a reading in the upper row sits beside the top of its probe, so that it never meets a flag of the lower row
     if (B.n <= 3) { const [px, py] = scr(B.x + B.w / 2 - 0.55, B.y + 0.44 + 1.45, B.z + B.d / 2 - 0.45); at(o.read, px - o.read.offsetWidth / 2, py - o.read.offsetHeight - 4); }
     else { const [px, py] = scr(B.x + B.w / 2 - 0.55, B.y + 0.44, B.z + B.d / 2 - 0.45); at(o.read, px - o.read.offsetWidth - 10, py + 4); }
@@ -411,18 +507,29 @@ function hudFrame(t) { const w = view.clientWidth, h = view.clientHeight;
     o.plate.visible = canClickBeds(); o.plate.position.y = stage.hover === o.hit ? 0.05 : 0; YELM.emissiveIntensity = 0.35; }
   if (stage.hover && bed.some((o) => o.hit === stage.hover)) YELM.emissiveIntensity = 0.35 + 0.25 * (0.5 + 0.5 * Math.sin(t * 8));
   // Drip's tank label above Drip; the forecast sign at the top left, the diary at the top right
-  const [dx, dy] = scr(drip.position.x, drip.position.y + 1.5, drip.position.z); at(tankEl, dx - tankEl.offsetWidth / 2, dy - tankEl.offsetHeight - 4); tankEl.classList.toggle('hide', st.step === 'end');
+  // Drip's tank label beside Drip's tank, on the side away from the forecast sign
+  const [dx, dy] = scr(drip.position.x + 0.55, drip.position.y + 0.75, drip.position.z); at(tankEl, dx + 8, dy - tankEl.offsetHeight / 2); tankEl.classList.toggle('hide', st.step === 'end' || st.step === 'night');
   at(fc, 16, h - fc.offsetHeight - 12); fc.classList.toggle("hide", ["result1", "result2", "end"].includes(st.step));
-  for (const o of bed) if (o.shade) { const on = st.rain && st.day === "sun" && ["rain", "sunday"].includes(st.step); o.shade.visible = on; o.rainEl.classList.toggle("hide", !on); const B = o.B, [fx, fy] = scr(B.x + 0.6, B.y + 0.44 + 1.88, B.z - B.d / 2 + 0.55); at(o.rainEl, fx + 36, fy - 20); }
+  for (const o of bed) if (o.shade) { const on = st.rain && st.day === "sun" && ["rain", "sunday"].includes(st.step); o.shade.visible = on; o.rainEl.classList.toggle("hide", !on || !!st.close); const B = o.B, [fx, fy] = scr(B.x + o.fx + 0.6, B.y + 0.44 + 1.88, B.z - B.d / 2 + 0.55); at(o.rainEl, fx + 36, fy - 20); }
   // the two choices sit over their own bed, clear of every other bed
   placeChoose();
   // Nell's words by her head, Kit's above the beds
-  if (!nellB.classList.contains('hide')) { if (performance.now() > nellUntil) bubble(null); else { const [nx, ny] = scr(nell.position.x, nell.position.y + 1.95, nell.position.z); const bw = nellB.offsetWidth, bh = nellB.offsetHeight; const bx = Math.min(w - bw - 8, nx - bw - 30), by = Math.min(h - bh - 6, ny - bh / 2); at(nellB, bx, by); tail(nellTail, bx + bw - 4, by + bh / 2, nx - 6, ny); } }
+  if (!nellB.classList.contains('hide')) { if (performance.now() > nellUntil) bubble(null); else { const [nx, ny] = scr(nell.position.x, nell.position.y + 1.95, nell.position.z); const bw = nellB.offsetWidth, bh = nellB.offsetHeight;
+    // in the close view the bubble stands to the right of Nell's head, so that it never covers the reading by the probe
+    if (st.close) { const bx = Math.min(w - bw - 8, nx + 46), by = Math.max(70, Math.min(h - bh - 6, ny - bh / 2 - 20)); at(nellB, bx, by); tail(nellTail, bx + 4, by + bh / 2, nx + 6, ny); }
+    else { const bx = Math.min(w - bw - 8, nx - bw - 30), by = Math.min(h - bh - 6, ny - bh / 2); at(nellB, bx, by); tail(nellTail, bx + bw - 4, by + bh / 2, nx - 6, ny); } } }
   if (!kitB.classList.contains('hide')) { if (performance.now() > st.kitUntil) { kitB.classList.add('hide'); kitTail.classList.add('hide'); } else { const [kx, ky] = scr(kit.position.x, kit.position.y + 1.1, kit.position.z); const bw = kitB.offsetWidth, bh = kitB.offsetHeight; const bx = Math.max(8, Math.min(w - bw - 8, kx - bw - 10)), by = Math.min(h - bh - 10, ky + 60); at(kitB, bx, by); tail(kitTail, bx + bw - 24, by + 2, kx - 4, ky + 18); } }
-  { const sw = signs.offsetWidth, sh = signs.offsetHeight; at(signs, (w - sw) / 2, h - sh - 12); }
-  if (st.armed && !st.busy && st.open < 0 && card.classList.contains('hide') && !stage.hover) rainNow(); }
+  // the signs stand across the top of the picture, under the title, where they cover no bed and no person (they wrap into two rows when narrow)
+  { const sw = signs.offsetWidth; at(signs, (w - sw) / 2, SIGNS_TOP()); }
+  hud.classList.toggle('close', !!st.close);
+  // in the close view the match card stands beside Drip, on whichever side has more room, level with Drip's face
+  if (!card.classList.contains('hide') && st.close === 'card') { const [px, py] = scr(drip.position.x, drip.position.y + 1.2, drip.position.z); const cw = card.offsetWidth, ch = card.offsetHeight;
+    const x = px > w / 2 ? Math.max(8, px - 90 - cw) : Math.min(w - cw - 8, px + 90); at(card, x, Math.max(74, Math.min(h - ch - 10, py - ch / 2))); }
+  if (st.armed && !st.busy && !st.close && st.open < 0 && card.classList.contains('hide') && !stage.hover) rainNow(); }
+const SIGNS_TOP = () => 70;
 // the flags ripple, a new flag rises, the vane on Drip turns
-s.tick = (t, dt) => { farm.tick(t, dt); toys.tick(t); for (const o of [drip, nell, kit, biscuit]) o.tick && o.tick(t, dt); if (s.sky) s.sky.tick(t, cam.position); rainTick(t);
+s.tick = (t, dt) => { farm.tick(t, dt); toys.tick(t); for (const o of [drip, nell, kit, biscuit]) o.tick && o.tick(t, dt); if (s.sky) s.sky.tick(t, cam.position); rainTick(t); showerTick(t); STARS.position.copy(cam.position);
+  if (shimmer.p.visible) { shimmer.N.offset.set(t * 0.035, t * 0.09); }
   for (const o of bed) { if (!o.flag.visible) continue; const P = o.cloth.geometry.attributes.position, b = o.clothBase; for (let i = 0; i < P.count; i++) { const x = b[i * 3] + 0.575; P.setZ(i, Math.sin(t * 4 + x * 5 + o.B.n) * 0.06 * x); } P.needsUpdate = true;
     if (o.rise > 0) { o.rise = Math.max(0, o.rise - dt * 2.5); o.flag.scale.setScalar(1 - 0.5 * Math.sin(o.rise * Math.PI) * o.rise); } }
   if (onDrip.weather.visible) onDrip.weather.userData.spin.rotation.y = Math.sin(t * 0.7) * 0.6;
@@ -434,7 +541,7 @@ canvas.addEventListener('click', () => { if (canClickBeds() && !stage.hover && s
 // ---- window.farm, for the scripts that play the level ----------------------------------------------------------------------------------
 window.farm = { step: 'saturday', counts: C, decisions: decisionLog, record: () => { try { return localStorage.getItem(REC.KEY) || ''; } catch (e) { return ''; } },
   state: () => ({ step: st.step, day: st.day, plan: st.plan.slice(), probed: [...st.probed], uses: { ...st.uses }, rain: st.rain, busy: st.busy, open: st.open, result: st.result ? brief(st.result) : null, tank: watered(), clock: { ...st.clock },
-    say: $('say').innerText, signs: [...signs.querySelectorAll('.sgn')].map((e) => e.innerText), tries: { sat: st.tries.sat.length, sun: st.tries.sun.length }, shade: bed.map((o) => !!(o.shade && o.shade.visible)) }),
+    say: $('say').innerText, signs: [...signs.querySelectorAll('.sgn')].map((e) => e.innerText), tries: { sat: st.tries.sat.length, sun: st.tries.sun.length }, shade: bed.map((o) => !!(o.shade && o.shade.visible)), close: st.close || null, card: !card.classList.contains('hide') }),
   // the screen positions of the targets in the picture, for the mouse script only: the middle of each bed, and the rectangles of the buttons over the picture
   targets: () => { const r = canvas.getBoundingClientRect(), out = {}; bed.forEach((o, i) => { const [x, y] = scr(o.B.x, o.B.y + 0.45, o.B.z); out[`bed${i + 1}`] = [r.left + x, r.top + y]; });
     const box2 = (e) => { if (!e || e.classList.contains('hide') || !e.offsetWidth) return null; const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2, b.width, b.height]; };
@@ -447,6 +554,8 @@ window.farm = { step: 'saturday', counts: C, decisions: decisionLog, record: () 
     out.tray = [...$('tray').querySelectorAll('button')].map(box2); out.trayWords = [...$('tray').querySelectorAll('button')].map((b) => b.innerText.trim());
     const [ex, ey] = scr(33.5, FOOT, 35.2); out.empty = [r.left + Math.min(ex, r.width - 30), r.top + ey]; out.card = box2(card); out.signs = box2(signs);
     bed.forEach((o, i) => { if (o.rainEl) out[`rain${i + 1}`] = box2(o.rainEl); }); return out; },
+  // for the test pictures only: open a close view or start the night without the mouse
+  test: { probe: (i) => bedClick(i), flag: (i) => flagClick(i), go: () => goPress() },
   // the sizes on screen of the people, the robot and the beds, for NOTES.md
   sizes: () => { const r = view.getBoundingClientRect(); const rect = (o) => { const b = new THREE.Box3().setFromObject(o); const xs = [], ys = []; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) { const [a, c] = scr(x, y, z); xs.push(a); ys.push(c); } return { w: Math.round(Math.max(...xs) - Math.min(...xs)), h: Math.round(Math.max(...ys) - Math.min(...ys)), l: Math.round(Math.min(...xs)), t: Math.round(Math.min(...ys)) }; };
     const out = { view: [r.width, r.height], drip: rect(drip), nell: rect(nell), kit: rect(kit) }; bed.forEach((o, i) => { const m = new THREE.Mesh(new THREE.BoxGeometry(o.B.w, 0.5, o.B.d)); m.position.set(o.B.x, o.B.y + 0.25, o.B.z); m.updateMatrixWorld(); out[`bed${i + 1}`] = rect(m); }); return out; },

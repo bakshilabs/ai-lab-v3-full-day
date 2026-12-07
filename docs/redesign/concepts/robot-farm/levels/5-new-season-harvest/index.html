@@ -27,7 +27,7 @@
   #hud > * { position: absolute; }
   [hidden] { display: none !important; }
   /* the kit lays its picture's canvas over the whole view; the small canvases of this level sit in the flow of their boxes */
-  #bookbox canvas, .tries canvas, .ring canvas, .bpage canvas { position: static !important; inset: auto !important; }
+  #bookbox canvas, .tries canvas, .ring canvas, .bpage canvas, .rf-card canvas { position: static !important; inset: auto !important; }
   #hud .btn, #hud button { pointer-events: auto; }
   /* the card that says three months have passed */
   .season { position: absolute; z-index: 9; left: 50%; top: 84px; transform: translateX(-50%); padding: 14px 30px 16px; background: rgba(255, 250, 240, .94); border: 3px solid var(--ui-ink); border-radius: 18px; font: 800 30px/1.1 var(--ui-display); color: var(--ui-ink); box-shadow: 0 8px 24px rgba(40, 20, 10, .3); animation: seasonIn .6s ease both; transition: opacity .7s ease; pointer-events: none; }
@@ -53,7 +53,7 @@
   .tomato .badge { width: 40px; height: 40px; margin-top: 12px; }
   .pop { position: absolute; z-index: 12; font: 800 17px/1.1 var(--ui-display) !important; padding: 10px 14px !important; white-space: nowrap; }
   /* the bubbles by the people's heads */
-  .bub { max-width: 330px; padding: 8px 14px 9px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 16px; font: 700 18px/1.25 var(--ui-body); color: var(--ui-ink); box-shadow: 0 4px 0 rgba(31, 42, 68, .25); animation: bubIn .25s ease both; pointer-events: none; z-index: 3; }
+  .bub { max-width: 330px; padding: 8px 14px 9px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 16px; font: 700 18px/1.25 var(--ui-body); color: var(--ui-ink); box-shadow: 0 4px 0 rgba(31, 42, 68, .25); animation: bubIn .25s ease both; pointer-events: none; z-index: 5; }
   @keyframes bubIn { from { opacity: 0; transform: translateY(6px) scale(.96); } to { opacity: 1; transform: none; } }
   /* the wooden boards that give the counts */
   .board { display: flex; flex-direction: column; align-items: center; animation: boardIn .45s cubic-bezier(.3, 1.5, .5, 1) both; pointer-events: auto; cursor: default; z-index: 2; }

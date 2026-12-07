@@ -278,7 +278,7 @@ async function pickExample(L) {
   if (busy) return; const i = added.indexOf(L), p = P.pots[potOf(L)];
   if (i >= 0) { added.splice(i, 1); const o = pageLeaves[L]; if (o) { s.g.remove(o.leaf); o.label.remove(); labels.splice(labels.indexOf(o.label), 1); delete pageLeaves[L]; } sfx('swish'); relayPages(); decided(`back:${L}`); }
   else { if (added.length >= 2) { sayNow([W.teachSay]); sound('hm', { gain: 0.3 }); return; } busy = true; added.push(L); decided(`page:${L}`); beep();
-    const st = { A: 'blight', B: 'healthy', C: 'mud', D: 'old', E: 'dotted', F: 'curled' }[L]; const lf = makeLeaf(s.g, { at: [0, 0, 0], size: 0.15, state: L === 'C' && seen.wiped.C ? 'healthy' : st }); lf.rotation.x = -0.18;
+    const st = { A: 'blight', B: 'healthy', C: 'mud', D: 'old', E: 'dotted', F: 'curled' }[L]; const lf = makeLeaf(s.g, { at: [0, 0, 0], size: 0.24, state: L === 'C' && seen.wiped.C ? 'healthy' : st, under: L === 'E' }); lf.rotation.x = -0.18;
     p.g.updateMatrixWorld(); const a = new THREE.Vector3(0, 0.42, 0.08).applyMatrix4(p.g.matrixWorld), b = pocketAt(added.length - 1).add(new THREE.Vector3(0, 0.04, 0.03)); sfx('swish');
     await tw(0.8, (k) => { const q = ease(k); lf.position.lerpVectors(a, b, q); lf.position.y += Math.sin(q * Math.PI) * 0.35; lf.rotation.z = Math.sin(q * Math.PI) * 1.4; });
     // Grandad Joe writes the true label

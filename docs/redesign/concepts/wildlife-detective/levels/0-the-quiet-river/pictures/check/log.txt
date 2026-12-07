@@ -1,0 +1,41 @@
+1280x720 | five empty clicks on the map -> step map, found [], moveOn 0, decisions 0
+1280x720 | travel (double click) -> step dive, found [], moveOn 1, decisions 0
+1280x720 | five empty clicks during the ride -> step ride, found [], moveOn 1, decisions 0
+1280x720 | pressed Coral and released it on the water -> step colour, found [], moveOn 1, decisions 0
+1280x720 | ranger -> step colour, found [], moveOn 1, decisions 0
+1280x720 | sky-notebook -> step chosen, found [], moveOn 1, decisions 1
+1280x720 | pressed the kingfisher and dragged off -> step find, found [], moveOn 1, decisions 1
+1280x720 | otter (double click) -> step find, found [otter], moveOn 1, decisions 2
+1280x720 | otter-again -> step find, found [otter], moveOn 1, decisions 2
+1280x720 | dragonfly -> step find, found [otter], moveOn 1, decisions 3
+1280x720 | dragonfly-again -> step find, found [otter], moveOn 1, decisions 3
+1280x720 | angler -> step find, found [otter], moveOn 1, decisions 3
+1280x720 | water -> step find, found [otter], moveOn 1, decisions 3
+1280x720 | kingfisher -> step find, found [otter,kingfisher], moveOn 1, decisions 4
+1280x720 | heron -> step find, found [otter,kingfisher,heron], moveOn 1, decisions 5
+1280x720 | fish -> step result, found [otter,kingfisher,heron,fish], moveOn 1, decisions 6
+1280x720 | look-again -> step find, found [], moveOn 1, decisions 6
+1280x720 | go-on (double click) -> step done, found [heron,fish,otter,kingfisher], moveOn 2, decisions 10
+1280x720 | end: step done, record {"colour":"sky","quiet":["heron","fish","otter","kingfisher"]}, counts {"moveOn":2,"decisions":10,"longestWait":12,"firstAction":0.3}
+1280x720 | page errors: none
+1024x768 | five empty clicks on the map -> step map, found [], moveOn 0, decisions 0
+1024x768 | travel (double click) -> step dive, found [], moveOn 1, decisions 0
+1024x768 | five empty clicks during the ride -> step ride, found [], moveOn 1, decisions 0
+1024x768 | pressed Coral and released it on the water -> step colour, found [], moveOn 1, decisions 0
+1024x768 | ranger -> step colour, found [], moveOn 1, decisions 0
+1024x768 | sky-notebook -> step chosen, found [], moveOn 1, decisions 1
+1024x768 | pressed the kingfisher and dragged off -> step find, found [], moveOn 1, decisions 1
+1024x768 | otter (double click) -> step find, found [otter], moveOn 1, decisions 2
+1024x768 | otter-again -> step find, found [otter], moveOn 1, decisions 2
+1024x768 | dragonfly -> step find, found [otter], moveOn 1, decisions 3
+1024x768 | dragonfly-again -> step find, found [otter], moveOn 1, decisions 3
+1024x768 | angler -> step find, found [otter], moveOn 1, decisions 3
+1024x768 | water -> step find, found [otter], moveOn 1, decisions 3
+1024x768 | kingfisher -> step find, found [otter,kingfisher], moveOn 1, decisions 4
+1024x768 | heron -> step find, found [otter,kingfisher,heron], moveOn 1, decisions 5
+1024x768 | fish -> step result, found [otter,kingfisher,heron,fish], moveOn 1, decisions 6
+1024x768 | look-again -> step find, found [], moveOn 1, decisions 6
+1024x768 | go-on (double click) -> step done, found [heron,fish,otter,kingfisher], moveOn 2, decisions 10
+1024x768 | end: step done, record {"colour":"sky","quiet":["heron","fish","otter","kingfisher"]}, counts {"moveOn":2,"decisions":10,"longestWait":12,"firstAction":0.3}
+1024x768 | page errors: none
+every mouse check passed

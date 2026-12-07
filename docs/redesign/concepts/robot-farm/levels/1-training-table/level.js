@@ -71,7 +71,7 @@ let holdNow = false; const A = alive(s, { farm: P.farm, things: [P.pip, P.joe, P
 P.plank.userData.kind = 'crate'; P.stack.userData.kind = 'crate'; P.headings.forEach((h) => { h.board.userData.kind = 'sign'; });
 // the table, the book and the belt are toys too: a little knock or click and a small shake
 const poke = (obj, nm, k = 1) => { obj.userData.poke = (click) => { obj.userData.wobT = performance.now(); if (click || Math.random() < 0.5) sound(nm, { gain: click ? 0.5 : 0.25 }); }; A.add(obj); obj.userData.kindK = k; };
-poke(P.book, 'tick', 0.4); poke(P.belt, 'click', 0.6); poke(P.ctrl, 'click', 1.6); poke(P.tray, 'knock', 0.4); poke(P.plank, 'knock', 1.4);
+poke(P.book, 'tick', 0.4); poke(P.belt, 'click', 0.6); poke(P.ctrl, 'click', 1.6); poke(P.tray, 'knock', 0.4); poke(P.plank, 'knock', 3);
 ambience(7.5);
 
 // overlays on the picture: the button of the belt, the page counter, the bubbles of Grandad Joe and Nell, the signs of the result, earlier tries
@@ -90,11 +90,12 @@ let flow = 0;   // goes up by one at every new step; a waiting animation stops w
 const sleep = (sec) => wait(sec);
 const pulse = (el) => el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.03)' }, { transform: 'scale(1)' }], { duration: 360 });
 function bubble(el, text, sec = 3.2) { el.textContent = text; el.hidden = false; el.dataset.until = String(performance.now() + sec * 1000 / Math.max(1, SPEED / 2)); }
-const YEL = mat('#ffd257', { rough: 0.5, glow: '#ffcc33', glowK: 0.45 });
+const YEL = mat('#ffd257', { rough: 0.5, glow: '#ffcc33', glowK: 0.25 });   // still plainly yellow, but no longer a glowing blob under the bloom
 const plateGeo = new THREE.CircleGeometry(1, 28);
-function plateUnder(m, r) { const p = new THREE.Mesh(plateGeo, YEL); p.rotation.x = -Math.PI / 2; p.scale.setScalar(r * 1.25); p.position.y = 0.004; p.receiveShadow = true; m.add(p); m.userData.plate = p; return p; }
-const ringGeo = new THREE.TorusGeometry(1, 0.08, 8, 36);
-function ringOn(m, r, colour) { const g = new THREE.Mesh(ringGeo, new THREE.MeshStandardMaterial({ color: colour, emissive: colour, emissiveIntensity: 0.55, roughness: 0.4 })); g.rotation.x = -Math.PI / 2; g.scale.setScalar(r * 1.22); g.position.y = r * 0.84; m.add(g); return g; }
+function plateUnder(m, r) { const p = new THREE.Mesh(plateGeo, YEL); p.rotation.x = -Math.PI / 2; p.scale.setScalar(r * 1.12); p.position.y = 0.004; p.receiveShadow = true; m.add(p); m.userData.plate = p; return p; }
+// a thick ring a little wider than the tomato, so that it shows round the front of the tomato even in a full crate
+const ringGeo = new THREE.TorusGeometry(1, 0.14, 10, 40);
+function ringOn(m, r, colour) { const g = new THREE.Mesh(ringGeo, new THREE.MeshStandardMaterial({ color: colour, emissive: colour, emissiveIntensity: 0.8, roughness: 0.4 })); g.rotation.x = -Math.PI / 2; g.scale.setScalar(r * 1.32); g.position.y = r * 0.7; m.add(g); return g; }
 
 // ---- the tomatoes to choose from ------------------------------------------------------------------------------------------------------------
 // each is { thing, m (the drawn tomato), slot (its place in the crate), page (its page in the book, or null), pick (the kit's hit box) }
@@ -275,7 +276,7 @@ async function showResult(res, { instant = false, again = false } = {}) {
   if (again) { clearCrates(); res.out.forEach((d) => landIn(d, true)); }
   // 1. the crates tilt towards the child, the wrong ones lift and get a red ring, the ones on the plank a pale blue ring
   await tiltCrates(1, instant || again); if (me !== flow) return;
-  for (const d of res.out) { const r = radius(d.thing, 'crate'); if (!d.sure) ringOn(d.m, r, '#8fd0ff'); else if (d.answer !== d.thing.truth) { d.m.position.y += 0.035; ringOn(d.m, r, '#e0352b'); } }
+  for (const d of res.out) { const r = radius(d.thing, 'crate'); if (!d.sure) ringOn(d.m, r, '#8fd0ff'); else if (d.answer !== d.thing.truth) { d.m.position.y += 0.07; ringOn(d.m, r, '#e0352b'); } }   // lifted clear of its neighbours
   if (step9) { P.joe.face(res.counts.wrong ? 'o' : 'smile'); if (res.counts.wrong) { clutchCap(); P.nell.pose('hips'); P.nell.face('open'); setTimeout(() => { P.nell.pose('stand'); P.nell.face('smile'); }, 2600); } }
   if (!instant) await sleep(0.9); if (me !== flow) return;
   // 2. a sign for each crate and the plank, made from the same result
@@ -304,7 +305,8 @@ function clutchCap() { const arm = P.joe.joints.armR; const r0 = arm.sh.rotation
 function makeResultPicks(res) { hidePicks();
   const any = res.counts.wrong === 0 && res.counts.asked === 0;
   for (const d of res.out) { const wrong = d.sure && d.answer !== d.thing.truth, open = !d.sure || wrong || any || (res.kind === 'purple' && d.thing.colour === 'purple');
-    if (!open) continue; const r = radius(d.thing, 'crate'); plateUnder(d.m, r).position.y = 0.006;
+    // every tomato opens its match card (BRIEF, Finished when); the ones Florence asks the child to click also sit on a yellow plate
+    const r = radius(d.thing, 'crate'); if (open) plateUnder(d.m, r).position.y = 0.006;
     const p = hitBox(s, d.m, 0, -0.01, 0, r * 2.8, r * 2.6, r * 2.8, () => phase === 'result', () => {}); p.d = d; resultPicks.push(p); }
 }
 let cardsOpened = 0;
@@ -379,9 +381,11 @@ function startPages(again = false, keepCard = false) {
 // ---- the end ------------------------------------------------------------------------------------------------------------------------------------------------
 async function endStep(instant = false) {
   const me = ++flow; phase = 'end'; farmWin.step = 'end'; card.hide(); signsEl.hidden = true; triesEl.hidden = true; hidePicks(); setAct(null); countEl.hidden = true; eye.el.style.display = 'none';
-  const tray = []; if (FRAMED && NEXT) tray.push(btn(NEXT, 'sun tt-go', () => { try { window.parent.postMessage({ robotFarm: 'next', part: PART }, '*'); } catch (e) { /* fine */ } }));
-  else tray.push(btn(W.playAgain, 'sun tt-go', () => location.reload()));
-  ui({ say: [W.end], tray }); C.moveOn++;
+  // the end button only answers after a moment, so the second half of a double click on Finish does not press it
+  const endAt = performance.now(), settled = () => performance.now() - endAt > 900;
+  const tray = []; if (FRAMED && NEXT) tray.push(btn(NEXT, 'sun tt-go', () => { if (!settled()) return; C.moveOn++; try { window.parent.postMessage({ robotFarm: 'next', part: PART }, '*'); } catch (e) { /* fine */ } }));
+  else tray.push(btn(W.playAgain, 'sun tt-go', () => { if (settled()) location.reload(); }));
+  ui({ say: [W.end], tray });   // the move on was counted when Finish was pressed
   jingle(); try { if (FRAMED) window.parent.postMessage({ robotFarm: 'end', part: PART }, '*'); } catch (e) { /* played by itself */ }
   // Pip rolls to the barn door with a full crate, Nell stacks it, and the book hangs on Pip's side
   const pip = P.pip, full = group(null); box(full, 0, 0, 0, 0.42, 0.2, 0.3, mat('#b88a58', { tex: 'planks', rough: 0.85 })); for (let i = 0; i < 6; i++) { const m = makeTomato(full, DATA.table.belt2[i % 4], 'crate'); m.position.set(-0.13 + (i % 3) * 0.13, 0.17, -0.06 + Math.floor(i / 3) * 0.12); }
@@ -403,7 +407,7 @@ s.tick = (t, dt) => {
   P.farm.tick(t, dt); P.pip.tick(t, dt); P.joe.tick(t, dt); P.nell.tick(t, dt); P.biscuit.tick && P.biscuit.tick(t, dt); P.mog.tick && P.mog.tick(t, dt); P.pepper.tick && P.pepper.tick(t, dt); P.swallows.forEach((b) => b.tick && b.tick(t, dt)); if (s.sky) s.sky.tick(t, cam.position); A.tick(t);
   if (beltOn) P.beltTex.offset.y -= dt * 1.2 * beltOn;
   // the toys of this level: a short shake when touched
-  for (const o of [P.book, P.belt, P.ctrl, P.tray, P.plank]) { const w = o.userData.wobT; if (w) { const k = (performance.now() - w) / 650; o.position.y = (o.userData.y0 ??= o.position.y) + (k < 1 ? Math.sin(k * Math.PI * 3) * 0.006 * (1 - k) * (o.userData.kindK || 1) : 0); if (k >= 1) o.userData.wobT = 0; } }
+  for (const o of [P.book, P.belt, P.ctrl, P.tray, P.plank]) { const w = o.userData.wobT; if (w) { const k = (performance.now() - w) / 650; o.position.y = (o.userData.y0 ??= o.position.y) + (k < 1 ? Math.sin(k * Math.PI * 3) * 0.006 * (1 - k) * (o.userData.kindK || 1) : 0); if (o === P.plank) o.rotation.z = k < 1 ? Math.sin(k * Math.PI * 4) * 0.05 * (1 - k) : 0; if (k >= 1) o.userData.wobT = 0; } }   // the plank rocks on the table
   // Nell's comings and goings by the doors (not while she is bringing the new crate)
   if (part === 1 && !nellWalking) { nellT += dt; const cyc = (nellT % 26) / 26, k = cyc < 0.15 ? cyc / 0.15 : cyc < 0.5 ? 1 : cyc < 0.65 ? 1 - (cyc - 0.5) / 0.15 : 0; P.nell.position.lerpVectors(nellA, nellB, ease(k)); const walking = (cyc < 0.15 || (cyc >= 0.5 && cyc < 0.65)); P.nell.pose(walking ? 'walk' : 'stand', Math.sin(t * 6)); P.nell.rotation.y = cyc < 0.3 ? 0.9 : -2.2; }
   { const cyc = (t % 34) / 34, k = cyc < 0.3 ? cyc / 0.3 : cyc < 0.6 ? 1 : cyc < 0.9 ? 1 - (cyc - 0.6) / 0.3 : 0; P.pepper.position.lerpVectors(pepA, pepB, k); P.pepper.rotation.y = cyc < 0.45 ? 2.2 : -0.9; }
@@ -417,6 +421,9 @@ function placeOverlays() {
     const bl = b.left - vr.left, bt = b.top - vr.top;
     if (bl + b.width > vr.width - 16) l -= bl + b.width - (vr.width - 16); else if (bl < 16) l += 16 - bl;
     if (bt < 64) t += 64 - bt;
+    // and a speech bubble never slides under Pip's eye window or the signs
+    if (el === bJoe || el === bNell) for (const o of [eye.el, signsEl]) { if (!o || o.hidden || o.style.display === 'none') continue; const q = o.getBoundingClientRect(); if (!q.width) continue;
+      const nl = b.left + (l - (x + dx)), nt = b.top + (t - (y + dy)); if (nl < q.right && nl + b.width > q.left && nt < q.bottom && nt + b.height > q.top) l -= nl + b.width - q.left + 8; }
     el.style.left = `${l}px`; el.style.top = `${t}px`; };
   put(actEl, worldOf(P.ctrl, [0, 0.12, 0.06])); put(countEl, worldOf(P.book, [0, 0.05, P.BOOK.d / 2 + 0.05]), 0, 8);
   put(bJoe, P.joe.headTop(), 0, -10); put(bNell, P.nell.headTop(), 0, -10);
@@ -436,7 +443,7 @@ function targets() {
     empty: off(xy(worldOf(R, [-0.2, 2.2, -6]))), table: off(xy(worldOf(R, [1.2, TABLE_Y, -0.9]))),
     results: resultPicks.map((p) => ({ id: p.d.thing.id, wrong: p.d.sure && p.d.answer !== p.d.thing.truth, asked: !p.d.sure, xy: off(xy(worldOf(p.d.m, [0, p.d.m.children[0].position.y, 0]))) })),
     act: centre(actEl), go: centre(document.querySelector('.tt-go')), tries: [...triesEl.querySelectorAll('button')].map(centre), signs: centre(signsEl), count: centre(countEl), card: centre(card.el.classList.contains('on') ? card.el : null),
-    alive: { pip: off(xy(worldOf(P.pip, [0, 1.2, 0]))), joe: off(xy(P.joe.headTop().add(V(0, -0.35, 0)))), nell: off(xy(P.nell.headTop().add(V(0, -0.3, 0)))), mog: off(xy(worldOf(P.mog, [0, 0.1, 0]))), swallow: off(xy(worldOf(P.swallows[1], [0, 0.03, 0]))), crate: off(xy(worldOf(P.crates[1].group, [0, 0.03, 0.2]))), plank: off(xy(worldOf(P.plank, [0, 0.03, 0.1]))), belt: off(xy(V(...P.beltAt(0.5)).applyMatrix4(R.matrixWorld))), ctrl: off(xy(worldOf(P.ctrl, [0.1, 0.05, -0.06]))), book: off(xy(worldOf(P.book, [0.25, 0.05, 0.24]))), stack: off(xy(worldOf(P.stack, [0, 0.4, 0]))), heading: off(xy(worldOf(P.headings[0].board))) },
+    alive: { pip: off(xy(worldOf(P.pip, [0, 1.2, 0]))), joe: off(xy(P.joe.headTop().add(V(0, -0.35, 0)))), nell: off(xy(P.nell.headTop().add(V(0, -0.3, 0)))), mog: off(xy(worldOf(P.mog, [0, 0.1, 0]))), swallow: off(xy(worldOf(P.swallows[1], [0, 0.03, 0]))), crate: off(xy(worldOf(P.crates[1].group, [0, 0.03, 0.2]))), plank: off(xy(worldOf(P.plank, [0, 0.03, 0.1]))), belt: off(xy(V(...P.beltAt(0.5)).applyMatrix4(R.matrixWorld))), ctrl: off(xy(worldOf(P.ctrl, [0.02, 0.16, -0.1]))), book: off(xy(worldOf(P.book, [0.25, 0.05, 0.24]))), stack: off(xy(worldOf(P.stack, [0, 0.4, 0]))), heading: off(xy(worldOf(P.headings[0].board))) },
   };
 }
 

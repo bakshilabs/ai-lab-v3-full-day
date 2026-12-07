@@ -55,7 +55,9 @@ async function careless() { const { ctx, page, M } = await open(); const dbl = a
   await sleep(900); await dbl('plant:A'); await sleep(900); await dbl('plant:B'); await sleep(900); await M.click('plant:B'); await sleep(900); await M.click('plant:F'); await sleep(900);
   const pages = await M.farm(() => window.farm.added()); check(pages.length === 2, `two pages after double-clicks (${pages})`);
   await dbl('send'); for (let i = 0; i < 10; i++) await M.press(300 + i * 60, 300); await M.until(() => ['ask', 'end'].includes(window.farm.mode()), 20000); await sleep(400); await M.shot('careless-row');
-  for (let i = 0; i < 3; i++) { const t = await M.targets(); const k = Object.keys(t).find((x) => x.startsWith('row2:')); if (!k) break; await dbl(k); await dbl('act:watch'); await dbl('act:treat'); await sleep(300); if ((await M.farm(() => window.farm.mode())) === 'end') break; }
+  const rowKeys = Object.keys(await M.targets()).filter((x) => x.startsWith('row2:'));
+  for (const k of rowKeys) { if ((await M.farm(() => window.farm.mode())) === 'end') break; await dbl(k); await dbl('act:watch'); await dbl('act:treat'); await sleep(300); }
+  check(!(await M.farm(() => String(window.getSelection()).trim())),'double-clicks select no words on the page');
   await M.until(() => window.farm.mode() === 'end', 15000); await sleep(1500); await sayOk(M, 'careless end'); await M.shot('careless-end');
   allShots.push(...M.shots); await ctx.close(); }
 

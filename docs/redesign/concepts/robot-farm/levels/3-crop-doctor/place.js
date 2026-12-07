@@ -107,7 +107,7 @@ export function buildPlace() {
   const bands = [0, 1, 2].map((k) => { const m = mat('#f6f2ea', { rough: 0.5 }); cyl(bottle, 0, 0.035 + k * 0.05, 0, 0.0615, 0.026, m, { seg: 24, cast: false }); return m; });
   P.setDoses = (left) => bands.forEach((m, k) => m.color.set(k < left ? '#f6f2ea' : '#3c3a38'));
   // Fern's book, which opens on a small easel on the bench at the left, above Fern's head, for the two new pages: one pocket on each page
-  const book = group(s.g, 24.8, BENCH.y + 0.8, -2.4); book.visible = false; P.book = book; book.scale.setScalar(1.3);
+  const book = group(s.g, 24.95, BENCH.y + 0.78, -2.15); book.visible = false; P.book = book; book.scale.setScalar(2.0);
   const cover = mat('#5b3f8a', { rough: 0.6 }), paper = mat('#f3ede0', { rough: 0.9 }), pocketM = mat('#e4dccb', { rough: 0.9 });
   box(book, 0, -0.62, -0.06, 0.03, 0.62, 0.03, DARKW); box(book, -0.12, -0.62, -0.02, 0.24, 0.03, 0.1, DARKW);   // the easel
   const leftP = group(book, 0, 0, 0), rightP = group(book, 0, 0, 0);

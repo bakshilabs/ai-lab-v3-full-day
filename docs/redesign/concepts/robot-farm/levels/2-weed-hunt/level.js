@@ -109,7 +109,8 @@ const sunDir = s.sun.position.clone().sub(s.sun.target.position).normalize();
 // Rows are numbered from the nearest: 1 and 2 are tagged by the child, 3 and 4 are worked by Digby. Within each zone (shade, mud, sun) the first
 // three plants of the brief's list stand in the nearer row of the pair and the other three in the farther row (farm/QUESTIONS.md, choice 5).
 const KIND = (row, c) => { const set = row <= 2 ? DATA.weeds.tagRows : DATA.weeds.testRows, zi = Math.floor(c / 3), j = c % 3; return set[zi][(row === 1 || row === 3) ? j : 3 + j]; };
-const SCALE = 2.15, YEL = new THREE.MeshStandardMaterial({ color: '#ffd257', emissive: '#ffd257', emissiveIntensity: 0.32, roughness: 0.55 });
+// the plates are a calm flat yellow (they can be clicked), with no glow, so that the plant on each reads clearly
+const SCALE = 2.15, YEL = new THREE.MeshStandardMaterial({ color: '#e3bd3f', roughness: 0.95, envMapIntensity: 0.2 });
 const plateGeo = (() => { const sh = new THREE.Shape(), w = 0.47, h = 0.43, r = 0.12; sh.moveTo(-w + r, -h); sh.lineTo(w - r, -h); sh.quadraticCurveTo(w, -h, w, -h + r); sh.lineTo(w, h - r); sh.quadraticCurveTo(w, h, w - r, h); sh.lineTo(-w + r, h); sh.quadraticCurveTo(-w, h, -w, h - r); sh.lineTo(-w, -h + r); sh.quadraticCurveTo(-w, -h, -w + r, -h);
   const g = new THREE.ExtrudeGeometry(sh, { depth: 0.035, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.01, bevelSegments: 2 }); g.rotateX(-Math.PI / 2); return g; })();
 const cells = [], byKey = new Map();
@@ -128,7 +129,8 @@ const pump = makeCell({ row: 3, col: 9, kind: 'pumpkin', zone: 'sun', x: PUMPX, 
 const TAGGABLE = cells.filter((c) => c.taggable), TEST = cells.filter((c) => (c.row === 3 || c.row === 4) && c.kind !== 'pumpkin');
 // Mina's hand-painted sign on a stick beside her pumpkin
 { const t = canvasTex(256, 96, (x) => { x.fillStyle = '#efe3c8'; x.fillRect(0, 0, 256, 96); x.strokeStyle = '#8a5d35'; x.lineWidth = 8; x.strokeRect(4, 4, 248, 88); x.fillStyle = '#b3243a'; x.font = '800 34px Bricolage Grotesque, Georgia, serif'; x.textAlign = 'center'; x.fillText("Mina's", 128, 42); x.fillStyle = '#2b5a8a'; x.fillText('pumpkin', 128, 78); });
-  const g = group(s.g, PUMPX + 0.55, GY(PUMPX + 0.55, ROWZ[3] - 0.3), ROWZ[3] - 0.3); box(g, 0, 0, 0, 0.04, 0.5, 0.04, mat('#8a6440', { rough: 0.9 })); const m = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.21), new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 })); m.position.set(0, 0.5, 0.03); m.rotation.x = -0.9; g.add(m); g.userData.kind = 'sign'; pump.sign = g; }
+  // on the west side of the pumpkin, so that Mina, kneeling on its east side at the end, never hides it
+  const g = group(s.g, PUMPX - 0.5, GY(PUMPX - 0.5, ROWZ[3] - 0.45), ROWZ[3] - 0.45); box(g, 0, 0, 0, 0.04, 0.5, 0.04, mat('#8a6440', { rough: 0.9 })); const m = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.21), new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 })); m.position.set(0, 0.5, 0.03); m.rotation.x = -0.9; g.add(m); g.userData.kind = 'sign'; pump.sign = g; }
 // the small sticks round the pumpkin, at the end, if it was kept
 const sticks = group(s.g, PUMPX, pump.gy, ROWZ[3]); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; box(sticks, Math.cos(a) * 0.38, 0, Math.sin(a) * 0.38, 0.03, 0.26, 0.03, mat('#9a7048', { rough: 0.9 })); } sticks.visible = false;
 
@@ -139,7 +141,7 @@ function makeTag(c, label) { const g = group(s.g, c.x + 0.43, c.gy, c.z + 0.31);
   else { box(face, 0, -0.012, 0, 0.28, 0.024, 0.28, WHITE); box(face, 0, -0.008, 0, 0.23, 0.028, 0.23, PURPLE); }
   g.userData.kind = 'sign'; return g; }
 const RED = new THREE.MeshBasicMaterial({ color: '#d8343a' }), RING = new THREE.TorusGeometry(0.52, 0.028, 8, 48);
-function makeRing(c) { const g = group(s.g, c.x, c.gy + 0.06, c.z - 0.18); const r = new THREE.Mesh(RING, RED); r.rotation.x = -Math.PI / 2; g.add(r);
+function makeRing(c) { const g = group(s.g, c.x + 0.12, c.gy + 0.06, c.z); const r = new THREE.Mesh(RING, RED); r.rotation.x = -Math.PI / 2; g.add(r);
   // the small cross, a different shape from a tick, at the ring's top right
   const x = group(g, 0.42, 0.02, -0.4); for (const a of [-1, 1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.02, 0.05), RED); b.rotation.y = a * Math.PI / 4; x.add(b); } return g; }
 const FLAGM = mat('#a8d8ff', { rough: 0.5 });
@@ -158,33 +160,55 @@ const cart = group(s.g, 0, 0, 0); { const B = mat('#b08452', { tex: 'planks', ro
 // ---- the robot's eye and the match card ---------------------------------------------------------------------------------------------------------------
 const eye = robotEye(view, { robot: 'digby', corner: 'bottom-right' });
 const card = matchCard(view, { robot: 'digby' });
-function eyeCorner(where) { Object.assign(eye.el.style, where === 'top' ? { top: '64px', bottom: 'auto', right: '16px' } : { top: 'auto', bottom: '16px', right: '16px' }); }
+// In the tagging step the robot's eye sits in Florence's band, beside the tag counter, so that nothing covers the field; in the row view it
+// sits at the top right of the picture.
+function eyeCorner(where) { const band = document.querySelector('.band');
+  if (where === 'band' && band) { if (eye.el.parentNode !== band) band.append(eye.el); Object.assign(eye.el.style, { top: '50%', bottom: 'auto', right: '218px', transform: 'translateY(-50%) scale(0.72)', transformOrigin: 'right center' }); return; }
+  if (eye.el.parentNode !== view) view.append(eye.el);
+  Object.assign(eye.el.style, { transform: '', transformOrigin: '' }, where === 'top' ? { top: '64px', bottom: 'auto', right: '16px' } : { top: 'auto', bottom: '16px', right: '16px' }); }
 const condOf = (c) => ({ mud: c.zone === 'mud', shade: c.zone === 'shade' });
 
 // ---- the cameras -------------------------------------------------------------------------------------------------------------------------------------
 // The scanner view: straight down, worked out from the picture's size so that the four rows of nine plants sit between a margin on the left (for
 // Digby and the first button), a column on the right (for Mina's pumpkin above and the robot's eye below), a strip at the top (for the pills) and a
 // strip at the bottom (for the tops of Kit's and Mina's heads, their bubbles, the Keep and Pull buttons and the stakes).
-const H_UP = 16; let LAY = null;
-function layout() { const w = view.clientWidth || 1280, h = view.clientHeight || 524, L = Math.round(Math.max(120, Math.min(170, w * 0.133))), R = 214, Tp = 64, Bm = 100;
-  const sc = Math.min((w - L - R) / 10.8, (h - Tp - Bm) / (4 * P.dz)); const cx = XW + (w / 2 - L) / sc, cz = ZTOP + (h / 2 - Tp) / sc, gy = GY(cx, cz) + 0.12;
-  LAY = { w, h, L, R, Tp, sc, cx, cz, gy, px: (x) => L + (x - XW) * sc, py: (z) => Tp + (z - ZTOP) * sc }; return LAY; }
-function scanPose() { const l = layout(); return { eye: [l.cx, l.gy + H_UP, l.cz + 0.02], at: [l.cx, l.gy, l.cz], fov: 2 * Math.atan(l.h / (2 * l.sc * H_UP)) * 180 / Math.PI }; }
+// (Replaced on the director's word: the tagging view is now a tilted daylight view from the south, about 50 degrees down, so that the field
+// has depth, the plants stand up as plants, the shade and the mud read as places, and Kit and Mina stand at the near edge of the rows.)
+// layout() works out, for the picture's size, how far back the camera must stand for the whole width (Digby's margin, the nine columns and
+// Mina's pumpkin) to fit, and gives screen places of points on the field (sx) for the buttons and bubbles.
+const PITCH = 50 * Math.PI / 180, TFOV = 44, AIM = [-30.45, 0, 20.15]; let LAY = null;
+const tcam = new THREE.PerspectiveCamera(TFOV, 1, 0.05, 900), tv = new THREE.Vector3();
+function tiltPose(dist) { const gy = GY(AIM[0], AIM[2]); return { eye: [AIM[0], gy + dist * Math.sin(PITCH), AIM[2] + dist * Math.cos(PITCH)], at: [AIM[0], gy, AIM[2]], fov: TFOV }; }
+function layout() { const w = view.clientWidth || 1280, h = view.clientHeight || 524; if (LAY && LAY.w === w && LAY.h === h) return LAY;
+  const pts = [[XW - 1.35, ROWZ[3]], [XW, ROWZ[1] + 0.45], [COLX(8) + 0.5, ROWZ[1] + 0.45], [PUMPX + 0.75, ROWZ[3]]];
+  let dist = 5; for (; dist < 16; dist += 0.05) { const p = tiltPose(dist); tcam.aspect = w / h; tcam.fov = p.fov; tcam.position.set(...p.eye); tcam.lookAt(...p.at); tcam.updateMatrixWorld(); tcam.updateProjectionMatrix();
+    if (pts.every(([x, z]) => { tv.set(x, GY(x, z), z).project(tcam); const sx = (tv.x + 1) / 2 * w; return sx > 10 && sx < w - 10; })) break; }
+  const pose = tiltPose(dist); tcam.position.set(...pose.eye); tcam.lookAt(...pose.at); tcam.updateMatrixWorld(); tcam.updateProjectionMatrix();
+  const sx = (x, y, z) => { tv.set(x, y, z).project(tcam); return [(tv.x + 1) / 2 * w, (1 - tv.y) / 2 * h]; };
+  LAY = { w, h, dist, pose, sx, at: (x, z) => sx(x, GY(x, z), z) }; return LAY; }
+function scanPose() { return layout().pose; }
 // the row view: low at the side of the row, a little ahead of Digby, looking back at it, with east on the right
-function rowPose() { const dx = dig.position.x, rz = dig.position.z, gy = GY(dx, rz); return { eye: [dx + 1.3, gy + 0.86, rz + 2.25], at: [dx - 0.3, gy + 0.62, rz - 0.3], fov: 50 }; }
+function rowPose() { const dx = dig.position.x, rz = dig.position.z, gy = GY(dx, rz); return { eye: [dx + 1.3, gy + 0.86, rz + 2.25], at: [dx - 0.3, gy + 0.62, rz - 0.3], fov: 47 }; }
 // the end: the east end of the field, Digby rolling out with its cart, Mina by her pumpkin
-function endPose() { const gy = GY(-23.4, 19.6); return { eye: [-21.0, gy + 0.95, 21.25], at: [-23.9, gy + 0.5, 18.75], fov: 46 }; }
+const ENDX0 = -25.3, ENDZ = 19.45;
+function endPose() { const gy = GY(-24.4, 19.5); return { eye: [-22.2, gy + 0.95, 21.55], at: [-24.4, gy + 0.62, 19.15], fov: 48 }; }
 let camFn = scanPose, camFrom = null, camK = 1;
 const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 function camTo(fn, sec) { const cur = camNow(); camFrom = cur; camFn = fn; camK = 0; return tw(sec, (k) => { camK = ease(k); }); }
 function camNow() { const b = camFn(); if (!camFrom || camK >= 1) return b; return { eye: mix(camFrom.eye, b.eye, camK), at: mix(camFrom.at, b.at, camK), fov: camFrom.fov + (b.fov - camFrom.fov) * camK }; }
-s.camera = (c) => { const v = camNow(); if (farm.oak) farm.oak.visible = v.eye[1] - v.at[1] < 4.5; c.fov = v.fov; c.near = 0.05; c.far = 900; c.position.set(...v.eye); c.lookAt(...v.at); };
+// from straight above the field reads dark, because the sky light falls on the plants' sides; a soft fill from the sky comes in as the
+// camera rises, so that the plants and plates read clearly (the oak's shade and the mud still stay darker than the sun)
+const fill = new THREE.HemisphereLight('#fff3d6', '#b89a72', 0); s.g.add(fill);
+s.camera = (c) => { const v = camNow(); const high = Math.min(1, Math.max(0, (v.eye[1] - v.at[1] - 1.5) / 3)); fill.intensity = 1.9 * high; if (farm.oak) farm.oak.visible = v.eye[1] - v.at[1] < 9; c.fov = v.fov; c.near = 0.05; c.far = 900; c.position.set(...v.eye); c.lookAt(...v.at); };
 
 // ---- where the people stand ---------------------------------------------------------------------------------------------------------------------------
 // In the scanner view only the tops of Kit's and Mina's heads show, at the bottom edge, with their long shadows reaching up across the rows.
-function headZ(l, headY) { const k = H_UP / (H_UP - headY); return l.cz + (l.h / 2 - 30) / (l.sc * k); }
-function kidsToEdge() { const l = LAY || layout(); kit.position.set(XW + (l.w * 0.2 - l.L) / l.sc, 0, headZ(l, 1.25)); mina.position.set(XW + (l.w * 0.66 - l.L) / l.sc, 0, headZ(l, 1.05));
-  for (const p of [kit, mina]) { p.position.y = GY(p.position.x, p.position.z); p.rotation.y = Math.PI; p.pose('stand'); p.look(null); } }
+// In the tilted view Kit and Mina stand at the near edge of the rows, turned three-quarters towards us so that their faces show.
+const KIT_HOME = new THREE.Vector3(-32.35, 0, 22.5), MINA_HOME = new THREE.Vector3(-28.45, 0, 22.5);
+// in the result they stand together at the near left corner, so that the stakes and the marks along the bottom never cover them
+const KIT_RES = new THREE.Vector3(-34.85, 0, 22.3), MINA_RES = new THREE.Vector3(-33.95, 0, 22.4);
+function kidsToEdge(res = mode === 'result') { kit.position.copy(res ? KIT_RES : KIT_HOME); mina.position.copy(res ? MINA_RES : MINA_HOME); kit.rotation.y = res ? 0.3 : 0.2; mina.rotation.y = res ? 0.1 : -0.2;
+  for (const p of [kit, mina]) { p.position.y = GY(p.position.x, p.position.z); p.pose('stand'); p.look(null); } }
 const kidSpot = { kit: null, mina: null };
 
 // ---- the state of the level -----------------------------------------------------------------------------------------------------------------------------
@@ -211,7 +235,11 @@ const hudEl = (cls, html = '') => { const e = document.createElement('div'); e.c
 let bubble = null, bubbleFor = null;
 function showBubble(who, text) { hideBubble(); const p = who === 'mina' ? mina : kit, l = LAY || layout(); const v = projectTo(p.headTop ? p.headTop() : p.position);
   bubble = hudEl(`bub ${who}`); bubble.textContent = text; bubbleFor = text; const bw = Math.min(440, l.w * 0.4);
-  bubble.style.maxWidth = `${bw}px`; const left = who === 'mina' ? Math.max(8, v[0] - 30 - bw) : Math.min(l.w - bw - 230, v[0] + 34); bubble.style.left = `${left}px`; bubble.style.bottom = '12px'; }
+  // the bubble sits beside the speaker's face, level with it, with its tail pointing at the face
+  const fv = projectTo(p.headTop().clone().add(new THREE.Vector3(0, -0.12, 0))); bubble.style.maxWidth = `${bw}px`;
+  const bwReal = Math.min(bw, bubble.offsetWidth || bw), bh = bubble.offsetHeight || 40;
+  const left = who === 'mina' ? Math.max(8, fv[0] - 40 - bwReal) : Math.min(l.w - bwReal - 8, fv[0] + 40);
+  bubble.style.left = `${Math.round(left)}px`; bubble.style.top = `${Math.round(Math.max(8, Math.min(l.h - bh - 6, fv[1] - bh / 2)))}px`; bubble.dataset.side = who === 'mina' ? 'right' : 'left'; }
 function hideBubble() { if (bubble) bubble.remove(); bubble = null; bubbleFor = null; }
 const v3 = new THREE.Vector3();
 function projectTo(p) { v3.copy(p).project(cam); return [(v3.x + 1) / 2 * view.clientWidth, (1 - v3.y) / 2 * view.clientHeight]; }
@@ -227,10 +255,10 @@ function openChooser(c) { closeChooser(); hideBubble(); chosen = c; pickRing.pos
   placeChooser(); }
 // the buttons sit in the strip under the rows, below the chosen plant's column, so that they never cover a plant, a tag or the pumpkin
 function placeChooser() { if (!chooser || !chosen) return; const l = LAY || layout(), cw = chooser.offsetWidth || 250, ch = chooser.offsetHeight || 56;
-  const x = l.px(chosen.x), top = l.py(ROWZ[1] + P.dz / 2) + 6, maxRight = chosen.kind === 'pumpkin' ? l.w - 8 : l.w - l.R - 8;
+  const x = l.at(chosen.x, ROWZ[1] + P.dz / 2)[0], top = l.at(chosen.x, ROWZ[1] + P.dz / 2)[1] + 6, maxRight = l.w - 8;
   let left = Math.round(x - cw / 2); left = Math.max(8, Math.min(maxRight - cw, left));
-  // Mina's pumpkin sits in the column above the robot's eye: its buttons go just under the pumpkin instead
-  if (chosen.kind === 'pumpkin') { chooser.style.flexDirection = 'column'; chooser.style.left = `${Math.min(l.w - 8 - Math.max(cw, 130), Math.round(x - 65))}px`; chooser.style.top = `${Math.round(l.py(ROWZ[3] + P.dz / 2) + 4)}px`; return; }
+  // Mina's pumpkin stands beyond the rows at the east end: its buttons go just under it, between it and the second row's last plant
+  if (chosen.kind === 'pumpkin') { chooser.style.flexDirection = 'column'; const pv = l.at(PUMPX, ROWZ[3] + P.dz / 2); chooser.style.left = `${Math.round(Math.min(l.w - 8 - Math.max(cw, 130), pv[0] - 65))}px`; chooser.style.top = `${Math.round(pv[1] + 4)}px`; return; }
   chooser.style.left = `${left}px`; chooser.style.top = `${Math.round(Math.min(top, l.h - ch - 6))}px`; }
 
 // ---- tagging ------------------------------------------------------------------------------------------------------------------------------------------------
@@ -245,24 +273,26 @@ function setTag(c, label) { if (mode !== 'tag' || busy || chosen !== c) return; 
   else { tags.delete(c.key); beep(360, 0.08); }
   decided(`${c.key} ${before || '-'} -> ${label || '-'}`);
   // Digby rolls to the row in its margin, looks along it, and the robot's eye shows the plant as Digby sees it
-  digLook(c); if (label) { eye.unsure(false); eye.show(c.thing, condOf(c)); }
+  digLook(c); if (label) { eye.el.style.display = ''; eye.unsure(false); eye.show(c.thing, condOf(c)); }
   if (label && (label === 'Keep') !== !!c.thing.crop) showBubble('kit', W.sure); else hideBubble();
   tagTray(); if (tags.size >= 3) { if (!sendBtn) setTimeout(() => { if (mode === 'tag' && !sendBtn && tags.size >= 3) showSend(); }, 600); sayNow([W.canSend]); } else { if (sendBtn) { sendBtn.remove(); sendBtn = null; } }
   setTimeout(() => { if (bubbleFor === W.sure) hideBubble(); }, 2600); }
-function wobble(c) { c.plant.userData.wob = 1.2; }
+// a plant sways (seen from the side) and turns a little on its stem (seen from above), so that it answers in both views
+function wobble(c) { c.plant.userData.wob = 1.2; if (!c.pulled) c.twist = 1; }
 let digTarget = null;
-function digLook(c) { const z = c.row === 1 || c.row === 2 ? ROWZ[c.row] : ROWZ[3]; digTarget = { z, look: [c.x, c.gy + 0.2, c.z] }; dig.parts.scanner(true); sound('digby', { gain: 0.6 }); setTimeout(() => dig.parts.scanner(false), 900); }
+// in the tilted view the near rows' margin falls outside the picture, so Digby rolls along its margin only as far as the third row and turns to look
+function digLook(c) { const z = c.row === 1 || c.row === 2 ? ROWZ[3] + 0.35 : ROWZ[3]; digTarget = { z, look: [c.x, c.gy + 0.2, c.z] }; dig.parts.scanner(true); sound('digby', { gain: 0.6 }); setTimeout(() => dig.parts.scanner(false), 900); }
 let minaSaid = false;
 function minaLine() { hideBubble(); showBubble('mina', W.mina); minaSaid = true; mina.face('open'); setTimeout(() => mina.face('smile'), 1600); }
 function showSend() { const l = LAY || layout(); sendBtn = btn(W.send3, 'sun sendBtn', () => sendDigby(3)); sendBtn.dataset.role = 'send3'; hud.append(sendBtn); placeSend(); }
-function placeSend() { if (!sendBtn) return; const l = LAY || layout(); sendBtn.style.width = `${Math.max(110, l.L - 16)}px`; sendBtn.style.left = '8px'; sendBtn.style.top = `${Math.round(l.py(ROWZ[4]) - sendBtn.offsetHeight / 2 + 4)}px`; }
+function placeSend() { if (!sendBtn) return; const l = LAY || layout(); sendBtn.style.width = '150px'; sendBtn.style.left = '8px'; sendBtn.style.top = `${Math.max(74, Math.round(l.at(XW, ROWZ[4] - 1.2)[1] - sendBtn.offsetHeight / 2))}px`; }   // never over the corner label
 
 // ---- the test ------------------------------------------------------------------------------------------------------------------------------------------------
 let cur = null;   // the run under way: { tags, o (outcome), fast }
 async function sendDigby(row) {
   if (row === 3) { if (mode !== 'tag' || busy || tags.size < 1) return; closeChooser(); hideBubble(); card.hide(); if (sendBtn) { sendBtn.remove(); sendBtn = null; }
     const me = ++flow; mode = 'run'; busy = true; live(false); farmStep('row3'); fast = runs > 0; cur = { tags: new Map(tags), o: outcome(tags), fast }; resetField();
-    sayNow([W.watch, ...(fast ? ['This time Digby goes twice as fast.'] : [])]); setTray([]); eyeCorner('top'); eye.clear();
+    sayNow([W.watch, ...(fast ? ['This time Digby goes twice as fast.'] : [])]); setTray([]); eye.el.style.display = ''; eyeCorner('top'); eye.clear();
     // the camera drops to the row view in two seconds while Digby moves to the start of the third row and Kit and Mina come to walk beside it
     for (const c of TAGGABLE) c.plate.visible = false;
     dig.position.set(XW - 0.9, GY(XW - 0.9, ROWZ[3]), ROWZ[3]); digTarget = null;
@@ -289,7 +319,7 @@ async function workRow(row, me) {
   for (const c of list) { if (me !== flow) return;
     const d = cur.o.out.get(c.key), x = c.x - 0.32; await digbyTo(x, ROWZ[row], (c.kind === 'pumpkin' ? 0.4 : 0.2) * K()); if (me !== flow) return;
     dig.parts.scanner(true); eye.unsure(false); eye.show(c.thing, condOf(c), { now: true }); dig.lamp(d.sure ? 'sure' : 'unsure'); dig.face(d.sure ? 'happy' : 'wonder');
-    await tw(0.16 * K(), () => {}); if (me !== flow) return;
+    await tw(0.13 * K(), () => {}); if (me !== flow) return;
     if (d.act === 'pull') { if (c.kind === 'pumpkin') { await pullPumpkin(c, d, me); } else { sound('splash', { gain: 0.35 }); sound('pop'); if (c.thing.crop) { sound('bonk'); kidsReact(false); dig.face('oops'); } else kidsReact(true); await pullOut(c, 0.26 * K()); } }
     else if (d.act === 'ask') { eye.unsure(true); sound('hm'); c.flag = makeFlag(c); const f = c.flag; await tw(0.22 * K(), (k) => f.scale.setScalar(Math.max(0.01, ease(k)))); }
     else { sound('digby', { gain: 0.35 }); await tw(0.08 * K(), () => {}); }
@@ -297,7 +327,10 @@ async function workRow(row, me) {
   dig.lamp('sure'); dig.face('happy'); }
 // lifts a plant out, roots and all, and lays it on its side beside its hole
 function pullOut(c, sec) { c.pulled = true; c.hole.visible = true; c.roots.visible = true; const r = c.root, gy = c.gy;
-  return tw(sec, (k) => { const up = Math.sin(Math.min(1, k * 1.6) * Math.PI / 2), lay = Math.max(0, (k - 0.45) / 0.55); r.position.set(c.x, gy + up * 0.42 * (1 - lay) + 0.05 * lay, c.z - 0.42 * ease(lay)); r.rotation.x = -1.45 * ease(lay); }); }
+  // the plant is laid down on its side towards the east, along its row, so that it never lies across the row beyond or over the corner label
+  return tw(sec, (k) => { const up = Math.sin(Math.min(1, k * 1.6) * Math.PI / 2), lay = Math.max(0, (k - 0.45) / 0.55); r.position.set(c.x + LAYX * ease(lay), gy + up * 0.42 * (1 - lay) + 0.05 * lay, c.z); r.rotation.set(0, 0, -1.45 * ease(lay)); }); }
+const LAYX = 0.3;
+const layDown = (c) => { c.root.position.set(c.x + LAYX, c.gy + 0.05, c.z); c.root.rotation.set(0, 0, -1.45); };
 async function pullPumpkin(c, d, me) {
   sayNow([W.watch]); await pullOut(c, 0.45 * K()); sound('pop', { gain: 0.6 }); if (me !== flow) return;
   // Mina runs in with a gasp and holds her pumpkin in both hands
@@ -306,7 +339,7 @@ async function pullPumpkin(c, d, me) {
   await tw(0.5 * K(), (k) => { mina.position.lerpVectors(from, to, ease(k)); mina.pose('walk', Math.sin(k * 14)); mina.rotation.y = Math.atan2(c.x - mina.position.x, c.z - mina.position.z); }); if (me !== flow) return;
   mina.pose('hold'); minaHolds = c; react.mina = { pose: 'hold', mood: 'o', until: now() + 99 };
   sayNow([W.pumpkinPulled(pumpkinWhy(d))]); await tw(1.0 * K(), () => {}); if (me !== flow) return;
-  minaHolds = null; c.root.position.set(c.x, c.gy + 0.05, c.z - 0.42); c.root.rotation.set(-1.45, 0, 0); react.mina = null; mina.face('smile'); walkers = true; sayNow([W.watch]); }
+  minaHolds = null; layDown(c); react.mina = null; mina.face('smile'); walkers = true; sayNow([W.watch]); }
 let minaHolds = null;
 
 // ---- the result ----------------------------------------------------------------------------------------------------------------------------------------
@@ -315,13 +348,13 @@ function clearMarks() { for (const c of cells) { if (c.ring) { s.g.remove(c.ring
   if (stakesEl) stakesEl.remove(); if (marksEl) marksEl.remove(); stakesEl = marksEl = null; }
 function resetField() { clearMarks(); for (const c of cells) { c.pulled = false; c.hole.visible = false; c.roots.visible = false; c.root.position.set(c.x, c.gy, c.z); c.root.rotation.set(0, 0, 0); } minaHolds = null; }
 // shows a run's outcome on the field at once (for an earlier try, ?at=, and after the rise)
-function lay(o) { for (const c of [...TEST, pump]) { const d = o.out.get(c.key); if (!d) continue; if (d.act === 'pull') { c.pulled = true; c.hole.visible = true; c.roots.visible = true; c.root.position.set(c.x, c.gy + 0.05, c.z - 0.42); c.root.rotation.set(-1.45, 0, 0); } else { c.pulled = false; c.hole.visible = false; c.roots.visible = false; c.root.position.set(c.x, c.gy, c.z); c.root.rotation.set(0, 0, 0); } if (d.act === 'ask' && !c.flag) c.flag = makeFlag(c); } }
+function lay(o) { for (const c of [...TEST, pump]) { const d = o.out.get(c.key); if (!d) continue; if (d.act === 'pull') { c.pulled = true; c.hole.visible = true; c.roots.visible = true; layDown(c); } else { c.pulled = false; c.hole.visible = false; c.roots.visible = false; c.root.position.set(c.x, c.gy, c.z); c.root.rotation.set(0, 0, 0); } if (d.act === 'ask' && !c.flag) c.flag = makeFlag(c); } }
 function showTags(map) { for (const c of TAGGABLE) { if (c.tagObj) { s.g.remove(c.tagObj); c.tagObj = null; } const l = map.get(c.key); if (l) c.tagObj = makeTag(c, l); } }
 async function showResult(me, fresh) {
   mode = 'result'; busy = true; farmStep('result'); eye.clear(); eye.el.style.display = 'none';
   // the camera rises to the scanner view; Kit and Mina go back to the edge of the field
   const kFrom = kit.position.clone(), mFrom = mina.position.clone(); walkers = false; react.kit = react.mina = null; kit.pose('stand'); mina.pose('stand');
-  const l = layout(); const kTo = new THREE.Vector3(XW + (l.w * 0.2 - l.L) / l.sc, 0, headZ(l, 1.25)), mTo = new THREE.Vector3(XW + (l.w * 0.66 - l.L) / l.sc, 0, headZ(l, 1.05));
+  const kTo = KIT_RES.clone(), mTo = MINA_RES.clone();
   dig.position.set(XW - 0.9, GY(XW - 0.9, ROWZ[3]), ROWZ[3]);
   if (fresh) { tw(2, (k) => { kit.position.lerpVectors(kFrom, kTo, ease(k)); mina.position.lerpVectors(mFrom, mTo, ease(k)); kit.position.y = GY(kit.position.x, kit.position.z); mina.position.y = GY(mina.position.x, mina.position.z); }); await camTo(scanPose, 2); if (me !== flow) return; }
   else { camFn = scanPose; camK = 1; kidsToEdge(); }
@@ -331,16 +364,17 @@ async function showResult(me, fresh) {
   // the evidence: rings round what Digby got wrong (each can be clicked), the flags where it asked
   lay(cur.o);
   for (const c of [...TEST, pump]) { const d = out.get(c.key); const wrong = d.act === 'pull' ? !!c.thing.crop : d.act === 'keep' ? !c.thing.crop : false;
-    if (wrong) { c.ring = makeRing(c); c.whyPlate = new THREE.Mesh(plateGeo, YEL); c.whyPlate.scale.set(1.05, 1, 1.12); c.whyPlate.position.set(c.x, c.gy + 0.012, c.z - 0.18); s.g.add(c.whyPlate);
-      c.why = hitBox(s, s.g, c.x, c.gy - 0.05, c.z - 0.18, 1.12, 0.7, 1.0, () => mode === 'result' && !busy, () => inspect(c)); } }
+    if (wrong) { c.ring = makeRing(c); c.whyPlate = new THREE.Mesh(plateGeo, YEL); c.whyPlate.scale.set(1.05, 1, 1.12); c.whyPlate.position.set(c.x + 0.12, c.gy + 0.012, c.z); s.g.add(c.whyPlate);
+      c.why = hitBox(s, s.g, c.x + 0.12, c.gy - 0.05, c.z, 1.12, 0.7, 1.0, () => mode === 'result' && !busy, () => inspect(c)); } }
   live(true); busy = false;
   // then the counts on three stakes, then Florence's sentence from the same counts, and the two marks last
   const st = W.stakes(res); stakesEl = hudEl('stakesRow'); stakesEl.style.cssText = 'display:flex;gap:14px;align-items:flex-end;';
   st.forEach((t, i) => { const e = document.createElement('div'); e.className = 'stake'; e.dataset.n = [res.cropsPulled, res.weedsLeft, res.asked][i]; e.style.animationDelay = `${i * 0.25 / SPEED}s`; e.innerHTML = `<b>${t}</b><i></i>`; stakesEl.append(e); toys.label(e); });
   placeStakes(); sound('knock', { gain: 0.5 });
-  await tw(0.9 * K(), () => {}); if (me !== flow) return;
+  // a fresh result comes in stake by stake; an earlier try shown again comes at once
+  if (fresh) { await tw(0.9 * K(), () => {}); if (me !== flow) return; }
   sayNow([countWords(res)]);
-  await tw(0.9 * K(), () => {}); if (me !== flow) return;
+  if (fresh) { await tw(0.9 * K(), () => {}); if (me !== flow) return; }
   marksEl = hudEl('marks'); [[W.marks[0], markOf(res.cropsPulled)], [W.marks[1], markOf(res.weedsLeft)]].forEach(([t, m], i) => { const e = document.createElement('div'); e.className = 'markrow'; e.style.animationDelay = `${i * 0.2 / SPEED}s`; e.innerHTML = `<span>${t}</span><i class="mark ${m}">${{ g: '✓', f: '–', p: '✕' }[m]}</i>`; marksEl.append(e); toys.label(e); });
   placeStakes(); if (res.cropsPulled === 0 && res.weedsLeft === 0) chime(); else beep(520, 0.1);
   const wrongN = [...TEST, pump].filter((c) => c.ring).length; sayNow([countWords(res), ...(wrongN ? [W.inspect] : [])]);
@@ -349,9 +383,12 @@ function placeStakes() { const l = LAY || layout(); if (stakesEl) { stakesEl.sty
   if (marksEl) { marksEl.style.right = '12px'; marksEl.style.bottom = '8px'; }
   // keep the stakes clear of the marks: if they would meet, the stakes move left
   if (stakesEl && marksEl) { const a = stakesEl.getBoundingClientRect(), b = marksEl.getBoundingClientRect(); if (a.right > b.left - 10) stakesEl.style.left = `${Math.max(8, Math.round(parseFloat(stakesEl.style.left) - (a.right - b.left + 10)))}px`; } }
-function resultTray() { const ch = btn(W.change, 'sun', changeTags); ch.dataset.role = 'change'; const fi = btn(W.finish, 'sun', finish); fi.dataset.role = 'finish'; setTray([ch, fi]); drawTries(); }
-function drawTries() { if (triesEl) triesEl.remove(); triesEl = null; if (tries.length < 2) return; triesEl = hudEl('tries'); triesEl.style.cssText = 'left:50%;top:6px;transform:translateX(-50%);';
-  tries.forEach((t, i) => { const b = btn('', `sun try${i === shown ? ' on' : ''}`, () => showTry(i)); b.dataset.role = `try${i}`; b.setAttribute('aria-pressed', String(i === shown)); const cv = document.createElement('canvas'); cv.width = 72; cv.height = 18; miniRows(cv.getContext('2d'), t.o); b.append(cv, document.createTextNode(W.tryName(i))); triesEl.append(b); }); }
+// The earlier tries sit in Florence's band, in a row above "Change the tags" and "Finish", so that they never cover a plant. The band holds
+// the three most recent tries (and the one on show, if it is older).
+function resultTray() { const ch = btn(W.change, 'sun', changeTags); ch.dataset.role = 'change'; const fi = btn(W.finish, 'sun', finish); fi.dataset.role = 'finish'; drawTries(); setTray(triesEl ? [triesEl, ch, fi] : [ch, fi]); }
+function drawTries() { if (triesEl) triesEl.remove(); triesEl = null; if (tries.length < 2) return; triesEl = document.createElement('div'); triesEl.className = 'tries';
+  const keep = new Set([tries.length - 1, tries.length - 2, tries.length - 3, shown]); if (keep.size > 3) keep.delete(tries.length - 3);
+  tries.forEach((t, i) => { if (!keep.has(i)) return; const b = btn('', `sun try${i === shown ? ' on' : ''}`, () => showTry(i)); b.dataset.role = `try${i}`; b.setAttribute('aria-pressed', String(i === shown)); const cv = document.createElement('canvas'); cv.width = 72; cv.height = 18; miniRows(cv.getContext('2d'), t.o); b.append(cv, document.createTextNode(W.tryName(i))); triesEl.append(b); }); }
 // a small picture of the two test rows: a square for each plant, green where Digby was right, red where it was wrong, pale blue where it asked
 function miniRows(x, o) { for (const row of [4, 3]) for (let c = 0; c < 9; c++) { const cell = byKey.get(`${row}:${c}`), d = o.out.get(cell.key); x.fillStyle = d.act === 'ask' ? '#a8d8ff' : d.right ? '#2f9a55' : '#d8343a'; x.fillRect(c * 8, (row === 4 ? 0 : 9), 7, 8); } }
 function showTry(i) { if (mode !== 'result' || busy || i === shown) return; card.hide(); beep(600, 0.07); shown = i; const t = tries[i]; cur = { tags: new Map(t.tags), o: t.o, fast: true };
@@ -364,8 +401,8 @@ async function changeTags() { if (mode !== 'result' || busy) return; card.hide()
   clearMarks(); farmStep('replant'); sayNow([W.putBack]);
   // Kit and Mina put every pulled plant back into its hole, in two seconds
   const pulled = [...TEST, pump].filter((c) => c.pulled); kit.pose('reach'); mina.pose('reach'); kit.face('grin'); mina.face('grin');
-  await tw(2, (k) => { for (const c of pulled) { const e = ease(k); c.root.position.set(c.x, c.gy + 0.05 * (1 - e) + Math.sin(e * Math.PI) * 0.25, c.z - 0.42 * (1 - e)); c.root.rotation.x = -1.45 * (1 - e); } }); if (me !== flow) return;
-  resetField(); kit.pose('stand'); mina.pose('stand'); showTags(tags); for (const c of TAGGABLE) c.plate.visible = true; eye.el.style.display = ''; eyeCorner('bottom'); eye.clear();
+  await tw(2, (k) => { for (const c of pulled) { const e = ease(k); c.root.position.set(c.x + LAYX * (1 - e), c.gy + 0.05 * (1 - e) + Math.sin(e * Math.PI) * 0.25, c.z); c.root.rotation.set(0, 0, -1.45 * (1 - e)); } }); if (me !== flow) return;
+  resetField(); kidsToEdge(false); showTags(tags); for (const c of TAGGABLE) c.plate.visible = true; eye.el.style.display = 'none'; eyeCorner('band'); eye.clear();
   mode = 'tag'; busy = false; tagTray(); if (tags.size >= 3) showSend(); live(true); farmStep('tag'); }
 function save() { const t = tries[shown]; if (!t) return; const r = t.o.res; put('weeds', { tags: [...t.tags].map(([k, label]) => { const [row, col] = k.split(':').map(Number); return { row, col, label }; }), pumpkin: r.pumpkin, first: firstRes, last: { right: r.right, cropsPulled: r.cropsPulled, weedsLeft: r.weedsLeft, asked: r.asked }, tries: tries.length }); }
 let endCounted = false;
@@ -375,10 +412,11 @@ async function finish() { if (mode !== 'result' || busy) return; C.moveOn++; car
   for (const c of [...TEST, pump]) if (c.pulled && !c.thing.crop) c.root.visible = false; // the weeds are in the cart
   for (const c of [...TEST, pump]) if (c.pulled && (c.thing.crop)) { c.root.position.set(c.x, c.gy, c.z); c.root.rotation.set(0, 0, 0); c.hole.visible = false; c.roots.visible = false; }
   sticks.visible = r.pumpkin === 'kept'; eye.el.style.display = 'none';
-  dig.position.set(-25.0, GY(-25.0, ROWZ[3] + 0.9), ROWZ[3] + 0.9); dig.rotation.y = Math.PI / 2; cart.visible = true; walkers = false;
-  kit.position.set(-24.3, GY(-24.3, ROWZ[3] + 1.6), ROWZ[3] + 1.6); kit.rotation.y = -2.3; kit.pose('reach'); kit.face('grin');
-  mina.position.set(PUMPX - 0.45, GY(PUMPX - 0.45, ROWZ[3] + 0.35) - 0.3, ROWZ[3] + 0.35); mina.rotation.y = 2.4; mina.pose('reach'); mina.face(r.pumpkin === 'kept' ? 'grin' : 'smile');
-  bis.position.set(-22.6, GY(-22.6, 20.4), 20.4); bis.rotation.y = -0.9;
+  // Digby and its cart on the path between the rows, Kit beside it on the far side, Mina kneeling by her pumpkin, Bis beyond her
+  dig.position.set(ENDX0, GY(ENDX0, ENDZ), ENDZ); dig.rotation.y = Math.PI / 2; cart.visible = true; walkers = false;
+  kit.position.set(-25.75, GY(-25.75, ENDZ + 0.7), ENDZ + 0.7); kit.rotation.y = 1.15; kit.pose('reach'); kit.face('grin');
+  mina.position.set(PUMPX + 0.6, GY(PUMPX + 0.6, ROWZ[3] + 0.05) - 0.3, ROWZ[3] + 0.05); mina.rotation.y = -0.75; mina.pose('reach'); mina.face(r.pumpkin === 'kept' ? 'grin' : 'smile');
+  bis.position.set(-22.4, GY(-22.4, 18.35), 18.35); bis.rotation.y = -0.5;
   await camTo(endPose, 1.6); if (me !== flow) return;
   const good = r.cropsPulled === 0 && r.weedsLeft === 0, mudTag = t.o.book.some((x) => x.plant.zone === 'mud'), shadeTag = t.o.book.some((x) => x.plant.zone === 'shade');
   sayNow([good ? (mudTag && shadeTag ? W.endGood : W.endClear) : W.endSome]);
@@ -386,11 +424,14 @@ async function finish() { if (mode !== 'result' || busy) return; C.moveOn++; car
   else { const pa = btn(W.playAgain, 'sun', () => { C.moveOn++; location.reload(); }); pa.dataset.role = 'again'; tray.push(pa); }
   setTray(tray); jingle(); live(true); busy = false; if (!endCounted) { endCounted = true; try { if (FRAMED) window.parent.postMessage({ robotFarm: 'end', part: PART }, '*'); } catch (e) { /* played by itself */ } }
   // Digby rolls on out of the field, Kit pats its lid on the way
-  dig.wave(); sound('digby'); await tw(3.2, (k) => { const x = -25.0 + 1.6 * ease(k); dig.position.set(x, GY(x, ROWZ[3] + 0.9), ROWZ[3] + 0.9); }); }
+  dig.wave(); sound('digby'); await tw(3.2, (k) => { const x = ENDX0 + 0.6 * ease(k); dig.position.set(x, GY(x, ENDZ), ENDZ); }); }
 
 // ---- the frame -------------------------------------------------------------------------------------------------------------------------------------------------
 let lastHover = null;
 s.tick = (t, dt) => { farm.tick(t, dt); if (s.sky) s.sky.tick(t, cam.position); dig.tick(t, dt); kit.tick(t, dt); mina.tick(t, dt); bis.tick(t, dt); toys.tick(t);
+  for (const c of cells) if (c.twist) { if (c.pulled || minaHolds === c) { c.twist = 0; continue; } c.twist *= 0.94; c.root.rotation.y = Math.sin(t * 13) * 0.32 * c.twist; if (c.twist < 0.01) { c.twist = 0; c.root.rotation.y = 0; } }
+  // at the near edge, Kit and Mina look up at us, so that their faces show from the tilted view
+  if ((mode === 'tag' || mode === 'result') && !busy) for (const p of [kit, mina]) p.lookAt3(cam.position.x, cam.position.y, cam.position.z);
   // the cart follows Digby
   if (cart.visible) { cart.position.set(dig.position.x - 0.95, GY(dig.position.x - 0.95, dig.position.z), dig.position.z); }
   // Digby in its margin moves to the row of the plant just tagged and looks along it
@@ -406,11 +447,15 @@ s.tick = (t, dt) => { farm.tick(t, dt); if (s.sky) s.sky.tick(t, cam.position); 
   if (c !== lastHover) { if (lastHover && lastHover.plate) lastHover.plate.position.y = lastHover.gy + 0.012; lastHover = c;
     if (c && mode === 'tag' && !chosen) { c.plate.position.y = c.gy + 0.04; wobble(c); sound('rustle', { gain: 0.3 }); if (c.kind === 'pumpkin') minaLine(); else { showBubble('kit', kitSays(c)); kit.face('open'); setTimeout(() => kit.face('grin'), 900); } } }
   // the first time the pointer comes near the empty column, Mina asks for her pumpkin
-  if (mode === 'tag' && !minaSaid && ptr && LAY && ptr.x > LAY.px(-25.2) && ptr.y < LAY.py(ROWZ[1] + 0.5)) minaLine();
+  if (mode === 'tag' && !minaSaid && ptr && LAY && ptr.x > LAY.at(-24.6, ROWZ[3])[0] && ptr.y < LAY.at(-24.6, ROWZ[1] + 0.5)[1]) minaLine();
   if (chooser) placeChooser(); placeSend();
 };
 let ptr = null;
+let swayed = null;
 canvas.addEventListener('pointermove', (e) => { const r = canvas.getBoundingClientRect(); ptr = { x: e.clientX - r.left, y: e.clientY - r.top };
+  // a plant of the test rows sways when the pointer comes over it, with a soft rustle (it is alive, not a target)
+  if (mode === 'tag' || mode === 'result') { let best = null, bd = 42; for (const c of TEST) { const v = projectTo(new THREE.Vector3(c.x, c.gy + 0.15, c.z)), d = Math.hypot(v[0] - ptr.x, v[1] - ptr.y); if (d < bd) { bd = d; best = c; } }
+    if (best && best !== swayed) { wobble(best); sound('rustle', { gain: 0.2 }); } swayed = best; }
   // Kit and Mina look up and wave when the pointer comes near their heads
   if (mode === 'tag' || mode === 'result') for (const p of [kit, mina]) { const v = projectTo(p.headTop()); if (Math.hypot(v[0] - ptr.x, v[1] - ptr.y) < 110 && !p.userData.waved) { p.userData.waved = true; p.lookAt3(cam.position.x, cam.position.y, cam.position.z); p.wave(); sound('hm', { gain: 0.3 }); setTimeout(() => { p.userData.waved = false; p.look(null); }, 2200); } } });
 // a click that misses everything in the tagging step gets a kind word from Florence
@@ -435,19 +480,25 @@ const farm_ = window.farm = {
   tags: () => [...tags].map(([k, l]) => `${k}=${l}`),
   // the screen positions of every target, for mouse.mjs only (the script still presses with the real mouse)
   targets: () => { const r = canvas.getBoundingClientRect(), out = {}; const at = (x, y, z) => { v3.set(x, y, z).project(cam); return [Math.round(r.left + (v3.x + 1) / 2 * r.width), Math.round(r.top + (1 - v3.y) / 2 * r.height)]; };
-    for (const c of cells) { if (c.hit && c.hit.can()) out[`plant:${c.key}`] = at(c.x, c.gy + 0.05, c.z); if (c.why && c.why.can()) out[`why:${c.key}`] = at(c.x, c.gy + 0.05, c.z - 0.18); }
+    for (const c of cells) { if (c.hit && c.hit.can()) out[`plant:${c.key}`] = at(c.x, c.gy + 0.05, c.z); if (c.why && c.why.can()) out[`why:${c.key}`] = at(c.x + 0.12, c.gy + 0.05, c.z); }
     for (const b of document.querySelectorAll('button[data-role]')) if (b.offsetParent || b.getClientRects().length) out[b.dataset.role] = rectOf(b);
     for (const p of [['kit', kit], ['mina', mina]]) out[`head:${p[0]}`] = at(...p[1].headTop().toArray());
+    // things that are only alive (they answer the pointer but are not targets): Digby, Bis, the barrow, the pumpkin's sign, the test rows' plants
+    const ctr = (o) => { const bx = new THREE.Box3().setFromObject(o), c = bx.getCenter(new THREE.Vector3()); return at(c.x, c.y, c.z); };
+    for (const [k, o] of [['digby', dig], ['bis', bis], ['barrow', barrow], ['sign', pump.sign]]) if (o && o.visible !== false) out[`alive:${k}`] = ctr(o);
+    for (const c of cells) if (c.row >= 3 && c.kind !== 'pumpkin') out[`alive:plant:${c.key}`] = at(c.x, c.gy + 0.15, c.z);
     for (const e of document.querySelectorAll('.stake, .markrow, .count, .flo')) out[`label:${e.className}:${[...e.parentNode.children].indexOf(e)}`] = rectOf(e);
     return out; },
   // the sizes the brief asks for, measured on the picture: Digby's width, Kit's and Mina's heights
   measure: () => { const r = canvas.getBoundingClientRect(), px = (o, axis) => { const b = new THREE.Box3().setFromObject(o), xs = [], ys = []; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) { v3.set(x, y, z).project(cam); xs.push((v3.x + 1) / 2 * r.width); ys.push((1 - v3.y) / 2 * r.height); } return axis === 'w' ? Math.round(Math.max(...xs) - Math.min(...xs)) : Math.round(Math.max(...ys) - Math.min(...ys)); };
-    const cellPx = LAY ? { w: Math.round(P.dx * LAY.sc), h: Math.round(P.dz * LAY.sc) } : null; return { digbyWide: px(dig, 'w'), kitTall: px(kit, 'h'), minaTall: px(mina, 'h'), cell: cellPx }; },
+    // the narrowest plate on the picture: the second row's, the farther of the two tagging rows
+    const pw = (row) => { const a = projectTo(new THREE.Vector3(COLX(4) - 0.47, GY(COLX(4), ROWZ[row]), ROWZ[row])), b = projectTo(new THREE.Vector3(COLX(4) + 0.47, GY(COLX(4), ROWZ[row]), ROWZ[row])); return Math.round(b[0] - a[0]); };
+    const cellPx = { near: pw(1), far: pw(2) }; return { digbyWide: px(dig, 'w'), kitTall: px(kit, 'h'), minaTall: px(mina, 'h'), cell: cellPx }; },
   busy: () => busy, mode: () => mode,
 };
 
 // ---- start ----------------------------------------------------------------------------------------------------------------------------------------------------
-setScene(s); start(); layout(); kidsToEdge(); dig.position.set(XW - 0.9, GY(XW - 0.9, ROWZ[3]), ROWZ[3]); tagTray(); ambience(10);
+setScene(s); start(); layout(); kidsToEdge(); eyeCorner('band'); dig.position.set(XW - 0.9, GY(XW - 0.9, ROWZ[3]), ROWZ[3]); tagTray(); ambience(10);
 requestAnimationFrame(() => requestAnimationFrame(() => $('fade').classList.add('gone')));
 const SUNNY = [['1:6', 'Keep'], ['1:7', 'Keep'], ['1:8', 'Keep'], ['2:6', 'Pull'], ['2:7', 'Pull'], ['2:8', 'Pull']];
 function readyTags(list) { tags.clear(); for (const [k, v] of list) tags.set(k, v); showTags(tags); }
@@ -457,4 +508,4 @@ else if (AT === 'row4' || AT === 'result') { readyTags(SUNNY); cur = { tags: new
   else { lay({ out: new Map([...cur.o.out].filter(([k]) => k.startsWith('3:'))) }); dig.position.set(XW - 0.9, GY(XW - 0.9, ROWZ[4]), ROWZ[4]); eyeCorner('top'); camFn = rowPose; camK = 1; walkers = true; kit.position.copy(kidAt('kit')); mina.position.copy(kidAt('mina')); mode = 'mid';
     sayNow([W.watch]); setTray([]); send4Btn = btn(W.send4, 'sun sendBtn send4', () => sendDigby(4)); send4Btn.dataset.role = 'send4'; hud.append(send4Btn); farmStep('row4'); live(true); } }
 else if (AT === 'end') { const rd = get('weeds'); readyTags(rd.tags.map((t) => [`${t.row}:${t.col}`, t.label])); cur = { tags: new Map(tags), o: outcome(tags), fast: false }; for (const c of TAGGABLE) c.plate.visible = false; tries.push({ tags: new Map(tags), o: cur.o }); shown = 0; firstRes = rd.first; mode = 'result'; finish(); }
-else { sayNow([W.open]); live(true); farmStep('tag'); }
+else { sayNow([W.open]); eye.el.style.display = 'none'; live(true); farmStep('tag'); }

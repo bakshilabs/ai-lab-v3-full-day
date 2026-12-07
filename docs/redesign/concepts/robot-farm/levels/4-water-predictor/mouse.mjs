@@ -31,7 +31,12 @@ async function open(W = 1280, H = 720, q = '') { const page = await b.newPage({ 
   m.flags = () => page.evaluate(() => [...document.querySelectorAll('.flagtag')].map((e) => (e.innerHTML.includes('#3f9fe6') ? 'water' : e.innerHTML.includes('#a8d8ff') ? 'ask' : e.innerHTML.includes('#f7f3ea') ? 'none' : '?')));
   m.away = async () => { const t = await m.T(); await page.mouse.move(t.empty[0], t.empty[1], { steps: 6 }); await m.pause(200); };
   m.empty = async () => { const t = await m.T(); await m.click(t.empty, 'the empty grass'); };
+  // the close views: a probe or a match card glides the camera in to one bed; wait until the camera is back and nothing moves
+  m.idle = (ms = 20000) => page.waitForFunction(() => { const s = window.farm.state(); return !s.busy && !s.close; }, null, { timeout: ms });
+  m.openCard = async (k) => { const t = await m.T(); await m.click(t[`flag${k}`], `the flag of bed ${k}`); await page.waitForFunction(() => { const s = window.farm.state(); return s.card && !s.busy; }, null, { timeout: 15000 }); };
+  m.closeCard = async () => { const cb = (await m.T()).card; await m.click([cb && cb[0] > W / 2 ? 60 : W - 60, 300], 'the picture away from the card'); await m.idle(); };
   return m; }
+const WAITBED = 15000;   // a probe's close view takes about five seconds before the two buttons open
 // Florence's numbers against the signs, read from the page
 async function counts(m, name) { const say = await m.say(), signs = await m.signs(); const f = (re, s) => { const x = s.match(re); return x ? +x[1] : 0; };
   const F = [f(/(\d+) of 6 beds are well/, say), f(/(\d+) beds? (?:is|are) thirsty/, say), f(/(\d+) beds? (?:is|are) flooded/, say), f(/tank for (\d+)/, say)];
@@ -43,15 +48,15 @@ async function result(m, what) { return m.until((t) => t.tray.length >= 2 && t.s
 
 async function careful(W, H, tag) { const m = await open(W, H); await m.shot(`careful${tag}-opens`);
   // Saturday: probe every bed, then flags on beds 1, 3, 4 and 6
-  for (const k of [1, 2, 3, 4, 5, 6]) { let t = await m.T(); await m.click(t[`bed${k}`], `bed ${k}`); t = await m.until((x) => x.water && x.dont, `the two buttons beside bed ${k}`, 8000);
+  for (const k of [1, 2, 3, 4, 5, 6]) { let t = await m.T(); await m.click(t[`bed${k}`], `bed ${k}`); t = await m.until((x) => x.water && x.dont, `the two buttons beside bed ${k}`, WAITBED);
     if (k === 2 || k === 5) await m.click(t.dont, 'Do not water it'); else if (k === 6) await m.click(t.water, 'Water this bed tomorrow'); else await m.empty(); }
   await m.away(); await m.shot(`careful${tag}-saturday-flags`); note((await m.flags()).join(' ') === 'water none water water none water', `careful${tag}: the flags are on beds 1, 3, 4 and 6 (${(await m.flags()).join(' ')})`);
   let t = await m.T(); await m.click(t.go, 'Let tomorrow come'); t = await result(m, 'the first result'); await m.pause(600); await m.shot(`careful${tag}-saturday-result`); await counts(m, `careful${tag} Saturday`);
   await m.click(last(t), 'Help Drip learn'); t = await m.until((x) => x['hang-probe'], 'the three cards', 10000); await m.pause(400); await m.shot(`careful${tag}-learn`);
   await m.click(t['hang-probe'], 'the soil probe card'); await m.pause(500);
-  for (const k of [1, 2, 3, 4]) { t = await m.T(); await m.click(t[`bed${k}`], `bed ${k}`); await m.until((x) => x.water, `the buttons beside bed ${k}`, 8000); await m.empty(); await m.away(); }
+  for (const k of [1, 2, 3, 4]) { t = await m.T(); await m.click(t[`bed${k}`], `bed ${k}`); await m.until((x) => x.water, `the buttons beside bed ${k}`, WAITBED); await m.empty(); await m.away(); }
   t = await m.until((x) => x.rain5 && x.rain6, 'the rain to be announced', 12000); await m.pause(600); await m.shot(`careful${tag}-rain`);
-  for (const k of [5, 6]) { t = await m.T(); await m.click(t[`bed${k}`], `bed ${k}`); t = await m.until((x) => x.water && x.dont, `the buttons beside bed ${k}`, 8000); await m.click(t.dont, 'Do not water it'); }
+  for (const k of [5, 6]) { t = await m.T(); await m.click(t[`bed${k}`], `bed ${k}`); t = await m.until((x) => x.water && x.dont, `the buttons beside bed ${k}`, WAITBED); await m.click(t.dont, 'Do not water it'); }
   await m.away(); await m.shot(`careful${tag}-sunday-flags`); t = await m.T(); await m.click(t.go, 'Let tomorrow come'); t = await result(m, 'the Monday result'); await m.pause(600); await m.shot(`careful${tag}-monday-result`); await counts(m, `careful${tag} Monday`);
   const say = await m.say(); note(/6 of 6 beds are well/.test(say), `careful${tag}: every bed is well on Monday`);
   await m.click(last(t), 'Finish'); await m.until((x) => x.tray.length === 1, 'the last button', 15000); await m.pause(800); await m.shot(`careful${tag}-end`);
@@ -67,8 +72,14 @@ async function careless() { const m = await open(); let t = await m.T();
   for (const p of [t.signs, t.tank]) if (p) await m.click(p, 'a sign or a label', { dbl: true, fast: true });
   await m.click(t.tray[0], 'Change the flags', { dbl: true }); await m.pause(200); t = await m.T(); note(!!t.go, 'careless: "Change the flags" goes back to Saturday with the button');
   for (let i = 0; i < 10; i++) { await m.click([t.empty[0] - i * 30, t.empty[1] - (i % 3) * 20], 'the empty picture', { fast: true }); } await m.shot('careless-ten-empty-clicks');
-  // probe a bed and click everything while the camera leans
-  await m.click(t.bed3, 'bed 3', { fast: true }); for (const p of [t.bed1, t.flag2, t.go, t.diary, t.forecast]) if (p) await m.click(p, 'something during the lean', { fast: true }); await m.pause(900); await m.shot('careless-clicks-during-the-lean');
+  // a click during a close view skips it: the camera is back within a second and a half
+  { await m.click(t.bed4, 'bed 4', { fast: true }); await m.pause(500); await m.click([W / 2, 200], 'the picture during the close view', { fast: true }); const t0 = Date.now(); let back = true;
+    try { await m.page.waitForFunction(() => !window.farm.state().close, null, { timeout: 1500 }); } catch (e) { back = false; }
+    note(back, `careless: a click during the close view of a probe skips it (the camera was back after ${((Date.now() - t0) / 1000).toFixed(1)} seconds)`); await m.idle(); t = await m.T(); }
+  // probe a bed and click everything while the camera glides in to it
+  await m.click(t.bed3, 'bed 3', { fast: true }); for (const p of [t.bed1, t.flag2, t.go, t.diary, t.forecast]) if (p) await m.click(p, 'something during the close view', { fast: true }); await m.pause(900); await m.shot('careless-clicks-during-the-close-view');
+  // if one of those clicks opened a match card, a click away closes it; then everything has stopped moving
+  if (await m.page.evaluate(() => window.farm.state().card)) await m.closeCard(); await m.idle(); await m.empty(); await m.idle();
   // the first press of this double-click can fall while the camera is still leaning back, and then only the warning comes: press once more, as a child would
   t = await m.T(); await m.click(t.go, 'Let tomorrow come', { dbl: true, fast: true }); await m.pause(300); if (/not checked every bed/.test(await m.say())) { note(true, 'careless: a double-click during the lean gives the warning, not two presses'); await m.click((await m.T()).go, 'Let tomorrow come'); }
   t = await result(m, 'the second result'); await m.pause(200); await counts(m, 'careless, second Saturday');
@@ -91,13 +102,13 @@ async function careless() { const m = await open(); let t = await m.T();
   note(boxes.length === 0, `careless: no empty box on the screen${boxes.length ? ` (${boxes.join(', ')})` : ''}`); await m.page.close(); }
 
 async function middle() { const m = await open(); let t = await m.T();
-  for (let k = 1; k <= 6; k++) { t = await m.T(); const before = Object.keys(t).filter((x) => /^reading/.test(x) && t[x]).length; await m.click(t[`bed${k}`], `the middle of bed ${k}`); t = await m.until((x) => x.water, `the buttons of bed ${k}`, 8000);
+  for (let k = 1; k <= 6; k++) { t = await m.T(); const before = Object.keys(t).filter((x) => /^reading/.test(x) && t[x]).length; await m.click(t[`bed${k}`], `the middle of bed ${k}`); t = await m.until((x) => x.water, `the buttons of bed ${k}`, WAITBED);
     const now = Object.keys(t).filter((x) => /^reading/.test(x) && t[x]); note(!!t[`reading${k}`] && now.length === before + 1, `middle: clicking the middle of bed ${k} probes bed ${k} and no other`);
     if (k === 1) await m.shot('middle-bed-1'); await m.empty(); }
-  for (let k = 1; k <= 6; k++) { t = await m.T(); await m.click(t[`flag${k}`], `the middle of the flag of bed ${k}`); await m.pause(300); const c = await m.page.evaluate(() => { const e = document.querySelector('.mcard'); return e && !e.classList.contains('hide') ? e.innerText : ''; });
-    note(c.includes(`Bed ${k}`), `middle: the flag of bed ${k} opens Drip's match card for bed ${k}`); if (k === 6) await m.shot('middle-flag-6'); await m.empty(); await m.pause(200); }
-  { t = await m.T(); await m.click(t.bed2, 'bed 2'); t = await m.until((x) => x.water, 'the buttons', 8000); await m.click(t.dont, 'the middle of "Do not water it"'); const f = await m.flags(); note(f[1] === 'none' && f[0] === 'water', `middle: "Do not water it" changes bed 2 only (${f.join(' ')})`);
-    t = await m.T(); await m.click(t.bed2, 'bed 2'); t = await m.until((x) => x.water, 'the buttons', 8000); await m.click(t.water, 'the middle of "Water this bed tomorrow"'); const g = await m.flags(); note(g[1] === 'water', `middle: "Water this bed tomorrow" puts the blue flag back on bed 2 (${g.join(' ')})`); }
+  for (let k = 1; k <= 6; k++) { await m.openCard(k); const c = await m.page.evaluate(() => { const e = document.querySelector('.mcard'); return e && !e.classList.contains('hide') ? e.innerText : ''; });
+    note(c.includes(`Bed ${k}`), `middle: the flag of bed ${k} opens Drip's match card for bed ${k}`); if (k === 6) await m.shot('middle-flag-6'); await m.closeCard(); }
+  { t = await m.T(); await m.click(t.bed2, 'bed 2'); t = await m.until((x) => x.water, 'the buttons', WAITBED); await m.click(t.dont, 'the middle of "Do not water it"'); const f = await m.flags(); note(f[1] === 'none' && f[0] === 'water', `middle: "Do not water it" changes bed 2 only (${f.join(' ')})`);
+    t = await m.T(); await m.click(t.bed2, 'bed 2'); t = await m.until((x) => x.water, 'the buttons', WAITBED); await m.click(t.water, 'the middle of "Water this bed tomorrow"'); const g = await m.flags(); note(g[1] === 'water', `middle: "Water this bed tomorrow" puts the blue flag back on bed 2 (${g.join(' ')})`); }
   { t = await m.T(); const s0 = await m.say(); await m.click(t.go, 'the middle of "Let tomorrow come"'); await m.pause(300); note((await m.say()) !== s0, 'middle: the story button answers'); await m.click((await m.T()).go, 'again'); t = await result(m, 'the result'); }
   await m.click(t.tray[0], 'the middle of "Change the flags"'); await m.pause(400); note(/Saturday/.test(await m.step()), 'middle: "Change the flags" goes back to Saturday');
   t = await m.T(); await m.click(t.go, 'Let tomorrow come'); t = await result(m, 'the result'); await m.click(last(t), 'the middle of "Help Drip learn"'); t = await m.until((x) => x['hang-colour'], 'the cards', 10000); await m.pause(300);
@@ -106,7 +117,7 @@ async function middle() { const m = await open(); let t = await m.T();
     note(changed[i] && changed.filter(Boolean).length === 1, `middle: the card ${k} changes itself and no other card (${before.join(' ')} to ${after.join(' ')})`); }
   await m.shot('middle-cards'); await m.page.close(); }
 
-async function hover() { const m = await open(); { const t0 = await m.T(); await m.click(t0.bed3, 'bed 3'); await m.until((x) => x.water, 'the buttons of bed 3', 8000); await m.empty(); await m.away(); await m.pause(400); } const t = await m.T();
+async function hover() { const m = await open(); { const t0 = await m.T(); await m.click(t0.bed3, 'bed 3'); await m.until((x) => x.water, 'the buttons of bed 3', WAITBED); await m.empty(); await m.away(); await m.pause(400); } const t = await m.T();
   const clipOf = (p, r = 46) => ({ x: Math.max(0, p[0] - r), y: Math.max(0, p[1] - r), width: 2 * r, height: 2 * r });
   // the mean change of colour per pixel between two pictures, decoded in a blank page
   const dec = await b.newPage();
