@@ -6,6 +6,24 @@ The owner played the games and said:
 
 This is a rule for every game. It adds to "yellow means clickable" and "everything a child sees responds". This page is the standard that builders work to. A builder makes no design decisions beyond it.
 
+## 0. The owner's clarification (7 December 2026)
+
+> "about things that can be pressed, it is not only about a press state. it is about special effects happening to anything that is pressable to draw attention to it"
+
+So the effects below happen all the time while a thing waits to be pressed, before the pointer is anywhere near it. A child who looks at a still screen for one second must see at once, from the effects alone, which things can be pressed. A lift under the pointer and a sink on the press are extra; they are not the point.
+
+**The effects every pressable thing has while it waits** (all of them, not one):
+
+- **A glow** around it that breathes brighter and dimmer, about once every two seconds.
+- **A shine** that sweeps across its face every few seconds, like light crossing metal.
+- **A small bounce or wobble** every few seconds, out of step with its neighbours.
+- **Sparkles**: a few small stars that appear and fade round its edge.
+- The **one thing the child most probably wants next** has all of these stronger, and also a ring that grows outward from it and fades, again and again.
+- A pressable thing **in the 3D picture** has a yellow ring on the ground that pulses, a soft beam or glow above it, and sparkles, so that it can be found among buildings and trees.
+- The effects stop the moment the thing can no longer be pressed.
+
+Nothing that cannot be pressed has any of these effects. Toys answer only when the pointer touches them.
+
 ## 1. Things that can be pressed
 
 A thing is pressable when a click or a drag on it moves the game forward or changes something the game remembers.
