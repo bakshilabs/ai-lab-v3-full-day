@@ -182,6 +182,24 @@ function valley() {
   const showTags = (on) => tags.forEach((t) => { t.hide = !on; }), onlyTag = (i) => tags.forEach((t, k) => { t.hide = k !== i; });   // a name label shows only for the place Florence is talking about
   const tip = (q, a, sec = 1) => { const a0 = q.tip; q.tip = a; return tw(sec, (t) => { q.tipNow = lerp(a0, a, ease(t)); q.g.rotation.x = q.tipNow; }); };
 
+  // ---- click sample (7 Dec 2026): the effects on a thing in the 3D picture that can be pressed --------------------------------------------
+  // Section 0 of docs/redesign/CLICKABLE-AND-CLUTTER.md: a yellow ring on the ground that pulses outward, a soft beam of light above it that breathes, and sparkles.
+  // They run only while the thing can be pressed (can()), and the ring grows under the pointer. The animals are toys and get none of this
+  const lures = [], LURE = hot('#ffd84a', 1.6);
+  function lure(par, x, y, z, r, beamH, can, small = false) { const l = group(par, x, y + 0.08, z), ringM = new THREE.MeshBasicMaterial({ color: LURE, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide }), steadyM = ringM.clone(), beamM = new THREE.MeshBasicMaterial({ color: hot('#ffe27a', 1.3), transparent: true, opacity: 0.18, depthWrite: false, blending: THREE.AdditiveBlending });
+    const ring = new THREE.Mesh(new THREE.RingGeometry(r * 0.9, r, 48), ringM); ring.rotation.x = -Math.PI / 2; l.add(ring);
+    const steady = new THREE.Mesh(new THREE.RingGeometry(r * 0.86, r, 48), steadyM); steady.rotation.x = -Math.PI / 2; steady.position.y = 0.01; l.add(steady);
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.55, r * 0.85, beamH, 24, 1, true), beamM); beam.position.y = beamH / 2; l.add(beam);
+    const q = { l, ring, steady, beam, ringM, steadyM, beamM, r, can, small, ph: Math.random() * 6.28, hot: false, next: 0, x, y, z }; lures.push(q); return q; }
+  const near = (a, b, px = 70) => a && b && Math.hypot(a[0] - b[0], a[1] - b[1]) < px;
+  let ptr = null; canvas.addEventListener('pointermove', (e) => { ptr = [e.clientX, e.clientY]; }); canvas.addEventListener('pointerleave', () => { ptr = null; });
+  const toPage = (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(cam), r = canvas.getBoundingClientRect(); return v.z > 1 ? null : [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; };
+  function luresTick(t) { for (const q of lures) { const on = !!q.can(); q.l.visible = on; if (!on) continue; const hov = hover && hover.lure === q;
+      const k = ((t * 0.7 + q.ph / 6.28) % 1), grow = hov ? 1.25 : 1; q.ring.scale.setScalar((1 + k * 0.75) * grow); q.ringM.opacity = (1 - k) * 0.95;
+      q.steady.scale.setScalar(grow * (1 + Math.sin(t * Math.PI + q.ph) * 0.05)); q.steadyM.opacity = 0.75 + Math.sin(t * Math.PI + q.ph) * 0.25;
+      q.beamM.opacity = (q.small ? 0.08 : 0.13) + (Math.sin(t * Math.PI + q.ph) * 0.5 + 0.5) * (q.small ? 0.08 : 0.15) + (hov ? 0.12 : 0);
+      if (t > q.next) { q.next = t + (q.small ? 0.7 : 0.35) + Math.random() * 0.4; const a = Math.random() * 6.28, h = Math.random() * (q.small ? 1.2 : 2.2); const p = toPage(q.x + Math.cos(a) * q.r, q.y + 0.2 + h, q.z + Math.sin(a) * q.r); if (p) sparkle(p[0], p[1], !q.small); } } }
+
   // ---- three small animals to find by tapping: a frog on the bank, a duck on the meadow and a rabbit on the hill ----------------------
   const duck = group(g, 19, 0.5, 1.6); B(duck, 0, 0, 0.7, 0.45, 0, 0.36, '#fff8ea'); B(duck, 0.34, 0, 0.34, 0.32, 0.3, 0.34, '#fff8ea'); B(duck, 0.58, 0, 0.2, 0.16, 0.38, 0.1, '#f0a23a', { raw: true }); B(duck, -0.38, 0, 0.16, 0.3, 0.2, 0.2, '#fff8ea');
   const frog = group(g, -4.3, 1.9, -1.6); B(frog, 0, 0, 0.5, 0.5, 0, 0.26, '#3f9a40'); B(frog, 0, 0.14, 0.44, 0.3, 0.2, 0.2, '#4fae47'); for (const x of [-0.14, 0.14]) B(frog, x, 0.24, 0.12, 0.1, 0.4, 0.12, '#fff8ea', { raw: true });
@@ -239,7 +257,7 @@ function valley() {
   function addGreen(i) { const p = SITES[site][i], t = group(g, p[0], p[1], p[2]); B(t, 0, 0, 3.3, 3.3, 0, 0.08, '#e6d3a1'); B(t, 0, 0, 3, 3, 0, 0.16, '#58b24a', { tex: 'grass' }); B(t, -0.9, 0.7, 0.2, 0.2, 0, 4, '#f6f1e2'); blk(t, 0, 0.7, 1.7, 0.1, 2.85, 1.1, '#fff', { mat: flagM }); B(t, 0.9, -0.7, 0.3, 0.3, 0, 1, '#7a5230', { tex: 'bark' }); B(t, 0.9, -0.7, 1.5, 1.5, 0.9, 1.2, '#4fae47', { tex: 'leaf' }); B(t, 0.6, 1, 1.2, 0.36, 0.16, 0.3, '#a87645');
     green = { g: t, i }; t.scale.setScalar(0.01); tw(0.45, (k) => t.scale.setScalar(Math.max(0.01, back(k)))); }
   // the homes, their people and the green move to the same numbered places on another kind of land
-  function moveTo(pick) { site = pick; for (const q of homes) { const p = SITES[pick][q.i]; q.g.position.set(p[0], p[1], p[2]); q.g.rotation.set(0, 0, 0); q.tip = 0; q.tipNow = 0; folk(q); } if (green) { const p = SITES[pick][green.i]; green.g.position.set(p[0], p[1], p[2]); } pegs.visible = false; hush(); famSign.hide = true; }
+  function moveTo(pick) { site = pick; for (const q of homes) { const p = SITES[pick][q.i]; q.g.position.set(p[0], p[1], p[2]); q.g.rotation.set(0, 0, 0); q.tip = 0; q.tipNow = 0; folk(q); } if (green) { const p = SITES[pick][green.i]; green.g.position.set(p[0], p[1], p[2]); } pegs.visible = false; hush(); famWant = false; }
   const clearHuts = () => { showTags(false); huts.flat().forEach((q) => tw(0.5, (t) => { q.g.scale.setScalar(Math.max(0.01, (1 - ease(t)) * q.k)); if (t >= 1) q.g.visible = false; })); };
   s.playBreak = async (pick, api) => { const me = run; site = pick; noBar(); clearHuts(); api.say([words.goesDown]); glide(V0, 1.4); toWeather(0.08, 1, 3.4); riverSound(0.2, 3.5); await toLevel(0, 3.6); if (me !== run) return; brolly.visible = false; await wait(0.9); if (me !== run) return; s.still = true; await glide(PLAN[pick], 2.6); if (me !== run) return;
     const P = SITES[pick], used = new Map(), marks = P.map(([x, y, z]) => glowMarks(place(g, x, z, 2.7, 2.7, y + 0.02))), N = { home: NHOMES, green: 1 }; let tool = 'home', flag = 0, done = false, open = true;
@@ -259,19 +277,21 @@ function valley() {
     const put = (i) => { const [x, y, z] = P[i];
       if (tool === 'home') { N.home--; const q = addHome(i, !homes.some((h) => h.family)); used.set(i, q); q.pegs = group(pegs); for (const [dx, dz] of [[-1.45, -1.4], [1.45, -1.4], [-1.45, 1.4], [1.45, 1.4]]) B(q.pegs, x + dx, z + dz, 0.16, 0.16, y, 0.5, '#e0503a', { raw: true }); }
       else { N.green--; used.set(i, 'green'); hush(); famAt(); addGreen(i); chime(); } draw(); };
-    P.forEach(([x, y, z], i) => { hitBox(s, g, x, y, z, 3.3, 0.35, 3.3, () => open && !used.has(i) && N[tool] > 0, () => put(i)); hitBox(s, g, x, y, z, 2.9, 2.9, 2.6, () => open && used.has(i) && used.get(i) !== 'green', () => takeBack(used.get(i))); });
+    P.forEach(([x, y, z], i) => { const free = () => open && !used.has(i) && N[tool] > 0, taken = () => open && used.has(i) && used.get(i) !== 'green';
+      const a = hitBox(s, g, x, y, z, 3.3, 0.35, 3.3, free, () => put(i)), b = hitBox(s, g, x, y, z, 2.9, 2.9, 2.6, taken, () => takeBack(used.get(i)));
+      a.lure = lure(g, x, y, z, 1.95, 2.6, free); b.lure = lure(g, x, y, z, 2.15, 1.2, taken, true); });   // an empty place: ring, beam and sparkles; a placed home (a tap takes it back): a smaller set
     s.spot = (name, i) => [P[i][0], P[i][1] + 0.3, P[i][2]]; };
 
   // ---- the town, seen from close by. The family now stands at its own home, and the rain comes once more ------------------------------
   const wet = (q) => SITES[site][q.i][1] < HIGH;
   // Florence's sentence about the town. It follows where the child put the homes: homes at the foot of the hill get wet, and homes that stand back from the edge of the bank do not tip
   s.afterFor = (i) => (i === 2 && homes.some(wet) ? words.afterHillLow : i === 0 && homes.length && !homes.some((q) => kindOf(q) === 'edge' || wet(q)) ? words.afterBankBack : AFTER[i]);
-  function settle() { if (s.closeBreak) s.closeBreak(); if (s.lineSign) s.lineSign.hide = true; hush(); famSign.hide = true; s.still = false; kid.visible = mum.visible = dad.visible = false; brolly.visible = false; homes.forEach((q) => { q.light(true); q.folk.visible = true; }); }
+  function settle() { if (s.closeBreak) s.closeBreak(); if (s.lineSign) s.lineSign.hide = true; hush(); famWant = false; s.still = false; kid.visible = mum.visible = dad.visible = false; brolly.visible = false; homes.forEach((q) => { q.light(true); q.folk.visible = true; }); }
   // s.peaks and s.passed tell the recording script how many storms have reached their highest point and how many have passed.
   // s.hold is set only by the recording script: the storm then stays at its highest point until the picture is taken, because the recording machine can be very slow
   s.peaks = 0; s.passed = 0; s.hold = false;
   // the storm over the child's own town. Everyone goes indoors first. The lights go out in every home that the water reaches, and a home at the edge of the bank tips
-  async function storm(pick, off) { clouds.position.x = 60; rumble(); await toWeather(0.9, 0.2, 1.2); if (off()) return; homes.forEach((q) => { q.folk.visible = false; }); famSign.hide = true; rain.visible = true; rain.count = NR; raining = 1; rainSound(0.9, 0.8); riverSound(0.9, 2); toLevel(HIGH, 3.6); await wait(2.2); if (off()) return;
+  async function storm(pick, off) { clouds.position.x = 60; rumble(); await toWeather(0.9, 0.2, 1.2); if (off()) return; homes.forEach((q) => { q.folk.visible = false; }); famWant = false; rain.visible = true; rain.count = NR; raining = 1; rainSound(0.9, 0.8); riverSound(0.9, 2); toLevel(HIGH, 3.6); await wait(2.2); if (off()) return;
     for (const q of homes.filter(wet)) { q.light(false); hiss(); await wait(0.15); if (off()) return; } await wait(1.2); if (off()) return;
     if (pick === 0) { for (const q of cols.filter((c) => !c.gone && c.r)) { fall(q); await wait(0.12); } if (off()) return; for (const q of homes.filter((h) => kindOf(h) === 'edge')) { tip(q, 0.3, 0.9); thud(); wait(0.5).then(() => { if (!off()) { q.light(false); hiss(); } }); } await wait(1.2); if (off()) return; }
     s.peaks++; await wait(3); while (s.hold && !off()) await wait(0.2); if (off()) return; raining = 0; rainSound(0, 2); riverSound(0.5); tw(2, (t) => { clouds.position.x = 60 - 170 * ease(t); }); await toWeather(0.2, 0.9, 1.8); if (off()) return; rain.visible = false; homes.filter((q) => !wet(q) && !q.tip).forEach((q) => { q.folk.visible = true; }); famAt(); s.passed++; }
@@ -283,10 +303,10 @@ function valley() {
   const calm = (sec) => { swapN++; raining = 0; rain.visible = false; rainSound(0, 1); riverSound(0.2, 2); toLevel(0, sec); toWeather(0.05, 1, sec); homes.forEach((q) => { q.folk.visible = !q.tip; q.light(!q.tip); }); };   // a home that leans at the broken edge stays empty and dark
 
   // ---- the recap: a tap on the place that stayed dry. Any answer goes on ----------------------------------------------------------------
-  s.recap = (answer) => { s.noPets = true; famSign.hide = true; calm(1.4); glide(V0, 1.6); let open = true; const signs = [];
+  s.recap = (answer) => { s.noPets = true; famWant = false; calm(1.4); glide(V0, 1.6); let open = true; const signs = [];
     s.spot = (name, i) => [MID[i][0], MID[i][1] + 1, MID[i][2]];
     MID.forEach(([x, y, z], i) => { const go = () => { if (!open) return; open = false; for (const q of signs) q.hide = true; beep(i === 2 ? 880 : 300, 0.15); if (i === 2) chime(); answer(i === 2); }, pl = plate(s, words.here, [x, y + (i === 2 ? 6 : i === 1 ? 2.8 : 5), z], 'tap'); signs.push(pl); pl.el.onclick = go;
-      hitBox(s, g, x, y - 1, z, i === 2 ? 30 : 22, 7, i === 2 ? 16 : 13, () => open, go); }); };
+      const hb = hitBox(s, g, x, y - 1, z, i === 2 ? 30 : 22, 7, i === 2 ? 16 : 13, () => open, go); hb.lure = lure(g, x, y, z, i === 2 ? 4.2 : 3.6, 4, () => open); }); };
   const EVE = [{ eye: [-11, 6.2, 10.5], at: [-13, 1.4, -5], fov: 46 }, { eye: [8.8, 5.6, 6.5], at: [6.3, 0.6, -9], fov: 46 }, { eye: [23.9, 9.8, -2.5], at: [21.4, 4, -23], fov: 40 }];   // a little closer than the town, from one side
   s.evening = () => { calm(2); famAt(); glide(EVE[site], 4); };
 
@@ -300,7 +320,10 @@ function valley() {
     // a home at the broken edge leans towards the river and to one side, and sinks, so that it can be seen from the front
     for (const q of homes) { q.g.position.y = SITES[site][q.i][1] - q.tipNow * 2.4; q.g.rotation.z = q.tipNow * (q.i % 2 ? 0.7 : -0.7); if (q.folk.visible) q.folk.children.forEach((f, k) => { f.position.y = Math.abs(Math.sin(t * 2.2 + k + q.i)) * (happy(q) ? 0.09 : 0.012); }); }
     pets.forEach((q, k) => { q.m.position.y = Math.max(q.y, k === 1 ? level - 0.12 : -9) + q.up; }); duck.position.x = 19 + Math.sin(t * 0.4) * 1.6;
-    far.position.x = Math.sin(t * 0.05) * 6; };
+    far.position.x = Math.sin(t * 0.05) * 6;
+    luresTick(t);
+    // the family's name label shows only under the pointer (docs/redesign/CLICKABLE-AND-CLUTTER.md, section 3)
+    famSign.hide = !(famWant && ptr && near(ptr, toPage(famSign.pos.x, famSign.pos.y - 2, famSign.pos.z), 90)); };
   return s; }
 
 // ---- 4. hand it all to the kit ---------------------------------------------------------------------------------------------------------
