@@ -8,8 +8,8 @@
 // on the child's own town.
 // Every word in this file is a placeholder. The job, the sentence, the plans, the results and the test button follow docs/redesign/wireframes-data.js.
 import { THREE, B, blk, group, fig, place, frame, hash, texBox, tileMat, FAMILY, SHIRTS } from './kit/blocks.js';
-import { newScene, drawSky, tw, wait, ease, back, run, glide, hitBox, plate, glowMarks, hot } from './kit/stage.js';
-import { $, meterBox, esc } from './kit/shell.js';
+import { newScene, drawSky, tw, wait, ease, back, run, glide, hitBox, plate, glowMarks, hot, hover, cam, canvas } from './kit/stage.js';
+import { $, meterBox, esc, CUT, sparkle } from './kit/shell.js';
 import { beep, chime } from './kit/sound.js';
 import { runLevel } from './kit/flow.js';
 import { rainSound, riverSound, rumble, thud, splash, hiss, quack, squeak, croak, quiet } from './sound.js';
@@ -44,6 +44,10 @@ const words = {
   afterBankBack: 'The town now stands on the bank beside the river. Your homes stand back from the edge, but the river wears more of the bank away each time it rises.',
   framedLabel: 'These words are placeholders.',
 };
+
+// Click sample (7 Dec 2026): two instructions only repeat what a button already says, so they are taken out whole (docs/redesign/CLICKABLE-AND-CLUTTER.md, section 3).
+// The words above are not changed; shell.js leaves these sentences out wherever Florence would say them.
+CUT.push(' Tap a word button to finish the sentence.', 'Press the button to test what happens to each place.');
 
 // ---- 2. the plans and what the check finds ---------------------------------------------------------------------------------------------
 // One small picture of the valley for each plan: the same river, bank, meadow and hill, with the home in a different place
@@ -154,7 +158,7 @@ function valley() {
   for (const x of [-4, -2, 0, 2, 4]) B(deck, x, -6.1, 0.24, 0.24, 0.45, 1.15, '#8a5f38'); B(deck, 0, -6.1, 8.4, 0.26, 1.5, 0.2, '#a87645'); B(deck, 0, -6.1, 8.4, 0.16, 0.95, 0.14, '#a87645');
   for (const x of [-4.1, 4.1]) { B(deck, x, -2.6, 0.2, 7, 1.5, 0.2, '#a87645'); for (const z of [-3.6, -1.2, 0.9]) B(deck, x, z, 0.24, 0.24, 0.45, 1.15, '#8a5f38'); }
   const kid = fig(deck, -2.4, 0.45, -1.6, { ...FAMILY[0], pack: '#ffd257', turn: 0.5, arms: ['up', 'down'], head: -0.3 }), mum = fig(deck, -0.6, 0.45, -3.4, { ...FAMILY[1], turn: 2.5, head: 0.5, arms: ['down', 'fwd'] }), dad = fig(deck, 1.1, 0.45, -3.0, { ...FAMILY[2], turn: -2.6, head: -0.4, pack: '#c98a5a' });
-  const brolly = group(deck, 0.2, 0.45, -3.2); B(brolly, 0, 0, 0.1, 0.1, 1.2, 1.9, '#1f2a44'); B(brolly, 0, 0, 3.6, 3, 3.05, 0.18, '#ffd257', { raw: true }); B(brolly, 0, 0, 2.4, 2, 3.23, 0.16, '#ffdf7a', { raw: true }); B(brolly, 0, 0, 1, 0.9, 3.39, 0.14, '#ffd257', { raw: true }); brolly.scale.setScalar(0.01); brolly.visible = false;
+  const brolly = group(deck, 0.2, 0.45, -3.2); B(brolly, 0, 0, 0.1, 0.1, 1.2, 1.9, '#1f2a44'); B(brolly, 0, 0, 3.6, 3, 3.05, 0.18, '#e0503a', { raw: true }); B(brolly, 0, 0, 2.4, 2, 3.23, 0.16, '#f07a5f', { raw: true }); B(brolly, 0, 0, 1, 0.9, 3.39, 0.14, '#e0503a', { raw: true });   // red in the click sample: yellow is only for what can be pressed brolly.scale.setScalar(0.01); brolly.visible = false;
 
   // ---- the path from the hill down to the river, a small tree beside every place that is "beside a tree", and the puddles on the meadow ----
   const SAND = '#e6d3a1'; B(g, 10.6, -6.9, 1.3, 22.2, 0.5, 0.07, SAND);
@@ -175,7 +179,7 @@ function valley() {
   const huts = HUTS.map((three, i) => three.map((p) => { const q = build(g, p, { hut: true }); q.k = i === 2 ? 1.5 : 1; q.g.visible = false; return q; }));
   // the tag of the hill stands to the right of its huts, so that it stays clear of the title of the step on a narrow screen
   const tags = plans.map((p, i) => { const t = plate(s, '', [MID[i][0] + (i === 0 ? -0.5 : i === 1 ? -1.5 : 7), MID[i][1] + (i === 2 ? 5.6 : i === 1 ? 3.9 : 4.6), HUTS[i][1][2]], 'pl'); t.el.innerHTML = `${p.icon}<span><b>${esc(p.lines[0])}</b><b>${esc(p.lines[1])}</b></span>`; t.hide = true; return t; });
-  const showTags = (on) => tags.forEach((t) => { t.hide = !on; });
+  const showTags = (on) => tags.forEach((t) => { t.hide = !on; }), onlyTag = (i) => tags.forEach((t, k) => { t.hide = k !== i; });   // a name label shows only for the place Florence is talking about
   const tip = (q, a, sec = 1) => { const a0 = q.tip; q.tip = a; return tw(sec, (t) => { q.tipNow = lerp(a0, a, ease(t)); q.g.rotation.x = q.tipNow; }); };
 
   // ---- three small animals to find by tapping: a frog on the bank, a duck on the meadow and a rabbit on the hill ----------------------
@@ -185,7 +189,7 @@ function valley() {
   const pets = [[frog, croak, 1.9], [duck, quack, 0.5], [rabbit, squeak, 5.2]].map(([m, sound, y]) => { const q = { m, y, up: 0 }; hitBox(s, m, 0, -0.3, 0, 1.7, 1.7, 1.7, () => !s.noPets, () => { sound(); tw(0.5, (t) => { q.up = Math.sin(t * Math.PI) * 0.9; m.rotation.y = t * Math.PI * 2; }); }); return q; });
 
   // ---- the child's words, drawn in the valley at once -----------------------------------------------------------------------------------
-  const asked = [[-13.5, -3.6, 20.4, 10.4, 1.95], [8.5, -9.5, 22, 15, 0.55], [19, -29.5, 26, 4.6, 5.25]].map(([x, z, w, d, y]) => { const m = glowMarks(place(g, x, z, w, d, y, { clear: 0.4 })); if (y > 5) glowMarks(frame(m, 0, -1.65, 2.56, w, 1.6)); m.visible = false; return m; });
+  const asked = [[-13.5, -3.6, 20.4, 10.4, 1.95], [8.5, -9.5, 22, 15, 0.55], [19, -29.5, 26, 4.6, 5.25]].map(([x, z, w, d, y]) => { const m = place(g, x, z, w, d, y, { clear: 0.45, c: '#ffffff' }); if (y > 5) frame(m, 0, -1.65, 2.56, w, 1.6, true, { c: '#ffffff', fill: 0.45 }); m.visible = false; return m; });   // pale in the click sample: it shows where the word points and cannot be pressed, so it is not yellow
   s.words = (list) => asked.forEach((m, i) => { m.visible = list[0] === i; });
   s.wordTapped = (gap, k) => beep(440 + k * 110, 0.08);
   // the three buttons of the look step sit over the top of the picture. They belong to this level, so they are made and taken away here
@@ -207,14 +211,14 @@ function valley() {
     brolly.visible = true; tw(0.6, (t) => brolly.scale.setScalar(Math.max(0.01, back(t)))); tw(3, (t) => { clouds.position.x = 150 * (1 - ease(t)); }); rumble(); await toWeather(0.85, 0, 3); if (gone()) return false;
     rain.visible = true; raining = 1; heavy(200, 0.35); riverSound(0.3); api.say([words.rain[0]]); showRiver(0, true); await wait(1.2); if (gone()) return false;
     await toLevel(STRIPE, 2.4); showRiver(1, true); beep(300, 0.1); await wait(0.5); if (gone()) return false;
-    api.step(words.testT); heavy(360, 0.65); riverSound(0.6); toWeather(0.93, 0, 1.5); await toLevel(2 * STRIPE, 2.6); showRiver(2, true); api.say([words.rain[1]]); beep(260, 0.1); if (gone()) return false;
+    showTags(false); api.step(words.testT); heavy(360, 0.65); riverSound(0.6); toWeather(0.93, 0, 1.5); await toLevel(2 * STRIPE, 2.6); showRiver(2, true); api.say([words.rain[1]]); onlyTag(1); beep(260, 0.1); if (gone()) return false;
     for (const q of huts[1]) { await wait(0.55); q.light(false); hiss(); } jump(kid, 0.45); await wait(0.6); if (gone()) return false;
-    rumble(); heavy(NR, 1); riverSound(1); toWeather(1, 0, 1.5); api.say([words.rain[2]]); showRiver(3, true); toLevel(HIGH, 3.2); for (const q of cols.filter((c) => !c.r)) { fall(q); await wait(0.11); } if (gone()) return false;
+    rumble(); heavy(NR, 1); riverSound(1); toWeather(1, 0, 1.5); api.say([words.rain[2]]); onlyTag(0); showRiver(3, true); toLevel(HIGH, 3.2); for (const q of cols.filter((c) => !c.r)) { fall(q); await wait(0.11); } if (gone()) return false;
     for (const q of cols.filter((c) => c.r && c.i >= 6 && c.i <= 9)) { fall(q); await wait(0.14); } await tip(huts[0][1], 0.3, 1.1); jump(kid, 0.45); await wait(0.6); if (gone()) return false;
-    raining = 0; rainSound(0, 2.5); riverSound(0.55); api.say([words.rained]); showRiver(3); mud.visible = true; tw(3, (t) => { clouds.position.x = -110 * ease(t); }); await toWeather(0.3, 0.75, 2.6); rain.visible = false; await wait(0.8); return !gone(); };
+    raining = 0; rainSound(0, 2.5); riverSound(0.55); api.say([words.rained]); showTags(false); showRiver(3); mud.visible = true; tw(3, (t) => { clouds.position.x = -110 * ease(t); }); await toWeather(0.3, 0.75, 2.6); rain.visible = false; await wait(0.8); return !gone(); };
   // The child looks closely at each place. The three buttons stay over the picture, and the card of that place lies under it
   s.look = (seen) => { noBar(); showTags(false); const el = document.createElement('div'); el.className = 'lookbar';
-    plans.forEach((p, i) => { const b = document.createElement('button'); b.className = 'btn lookchip'; b.innerHTML = `${p.icon}${esc(p.lines[0])}`; b.onclick = () => { for (const c of el.children) c.classList.toggle('on', c === b); b.classList.add('seen'); beep(500 + i * 90, 0.07); glide(LOOK[i], 1.5); seen(i); }; el.append(b); }); $('view').append(el); };
+    plans.forEach((p, i) => { const b = document.createElement('button'); b.className = 'btn lookchip fresh'; b.innerHTML = `${p.icon}${esc(p.lines[0])}`; b.onclick = () => { for (const c of el.children) c.classList.toggle('on', c === b); b.classList.add('seen'); b.classList.remove('fresh'); beep(500 + i * 90, 0.07); glide(LOOK[i], 1.5); seen(i); }; el.append(b); }); $('view').append(el); };
   s.showResults = () => { noBar(); showTags(true); glide(VCARDS, 1.4); };
 
   // ---- the play break: the river goes down, and the child chooses places for six homes and the town green, seen from above ------------
@@ -225,8 +229,8 @@ function valley() {
   function folk(q) { if (q.folk) g.remove(q.folk); const p = SITES[site][q.i], f = group(g, p[0], p[1], p[2]), ok = happy(q), n = q.n, zf = kindOf(q) === 'edge' ? 1.45 : 1.75, zs = kindOf(q) === 'edge' ? 0.08 : 0.3; q.folk = f;
     if (q.family) FAMILY.forEach((o, k) => fig(f, -1.3 + k * 1.15, 0, zf + (k % 2) * zs, { ...o, k: o.k * 1.1, pack: k ? undefined : '#ffd257', arms: ok ? (k === 1 ? ['down', 'up'] : ['up', 'down']) : ['down', 'down'], head: ok ? 0 : (k - 1) * 0.5, turn: (k - 1) * 0.25 }));
     else { fig(f, -1.1, 0, zf, { k: 1.3, shirt: SHIRTS[n % 6], skin: FAMILY[n % 3].skin, hair: FAMILY[(n + 1) % 3].hair, long: n % 2 === 0, arms: ok ? ['up', 'up'] : ['down', 'down'], turn: 0.2 }); if (n % 2) fig(f, 0.2, 0, zf + zs * 0.6, { k: 0.95, shirt: SHIRTS[(n + 3) % 6], skin: FAMILY[(n + 1) % 3].skin, hair: FAMILY[n % 3].hair, arms: ok ? ['up', 'down'] : ['down', 'down'], turn: -0.2 }); } }
-  let talkN = 0, talkQ = null, homeN = 0; const hush = () => { talkN++; talkQ = null; talk.hide = true; if (s.lineSign && s.breakOpen) s.lineSign.hide = false; };
-  const famAt = () => { const q = homes.find((h) => h.family); famSign.hide = !q || !!talkQ;   // while someone speaks, the family's sign steps aside so that the two never overlap
+  let talkN = 0, talkQ = null, homeN = 0; const hush = () => { talkN++; talkQ = null; talk.hide = true; if (s.lineSign && s.breakOpen) s.lineSign.hide = homes.some((h) => h.family); };   // the sign of the line of mud shows only while Florence talks about it
+  let famWant = false; const famAt = () => { const q = homes.find((h) => h.family); famWant = !!q && !talkQ; famSign.hide = true;   // while someone speaks, the family's sign steps aside so that the two never overlap
     if (q) { const p = SITES[site][q.i]; famSign.pos.set(p[0], p[1] + 3.1, p[2]); } };
   // what the people of a home say stands over the home until the child does the next thing. A worried sentence has a dashed edge, so that it is not told from a glad one by its words alone
   const say = (q) => { const p = SITES[site][q.i]; ++talkN; talk.el.textContent = saying(q); talk.el.classList.toggle('worry', !happy(q)); talk.pos.set(p[0], p[1] + 3.6, p[2]); talk.hide = false; talkQ = q; famAt(); if (s.lineSign) s.lineSign.hide = true; };   // the sentence stays until the child does the next thing, so that there is time to read it; the sign of the line of mud steps aside meanwhile
