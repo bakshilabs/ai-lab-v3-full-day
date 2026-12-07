@@ -115,3 +115,11 @@ The shared effects are imported by a relative path from the source folder (`../.
 - None of the four widths of craft in Make Way! is marked as the next press.
 - A finished sign on the map is white with the ordinary effects; an open sign is yellow with the stronger effects.
 - The title shown for three seconds uses the name the game already gives the level (for example "Your Rule Book"), and the opening uses "Welcome to Sky Routes", which was already its first words.
+
+## The pictures and the plays
+
+- The before-and-after contact sheets are in `game/pictures/click/sheets/`, one for the map (in three parts), the opening, each level, the rule book, and the debrief with the questions. Each row is one step, before at the left and after at the right. A replay of a finished level has no picture before, because the play before the change was started again from Make Way! after the first try stopped at the container's time limit.
+- The map, Landing Pads and the debrief at 1366 by 768, 1920 by 1080 and 1024 by 768 are in `game/pictures/click/sizes/`, with a sheet of all nine.
+- Two strips of twelve frames a third of a second apart are in `game/pictures/click/strips/`: the band of Sky Rules with several pressable things (`strip-buttons.jpg`), and the three pads of Landing Pads with their lures in the 3D picture (`strip-3d.jpg`).
+- The whole play after the change (`game/play.mjs --every`) went through every level, played Landing Pads, Sky Rules and Make Way! again from the map, clicked a locked sign and rested the pointer on the nurse, with no page errors.
+- The careless play (`game/careless.mjs`) clicked thirty random places on the map, used the corner button, and clicked forty random places in each of the six levels, with no page errors. Its pictures are in `game/pictures/click/careless/`.

@@ -117,3 +117,13 @@ Toys answer the mouse with a wobble, a hop or a sound, and never look like butto
 ## Checks
 
 The pictures are in `pictures/click/`. The before pictures were taken from a copy of the files as they were before this revision. The report to the coordinator lists which checks were run and which were not.
+
+The checks that were run on 7 December 2026 are listed here.
+
+- Every level was played from start to finish at 1280 by 720, before and after, with its own play script, and none of the after runs showed a page error or a missing file. The before and after pictures sit side by side in the `pairs-*.jpg` sheets.
+- The map, the debrief and Land were pictured at 1366 by 768, 1920 by 1080 and 1024 by 768 (`pictures/click/sizes/`).
+- The whole game was joined from start to end (`whole/join`), played carelessly with wild clicks (`whole/careless`), and a finished level was opened again from its sign on the map and left by the corner button (`whole/again`). The join run jumps to each level's end and does not play the levels; the levels were played in their own runs.
+- The debrief and its three questions were played and then skipped, with no page errors.
+- The built site was made with `games/ecotown/build.mjs` and loaded from a plain file server. `pressable.js`, `pressable.css` and `press.css` all loaded. The only failed address was `/api/heartbeat`, which only the Worker answers.
+- The unit tests in `games/ecotown/game` were run: 629 of 630 passed, and the one failure was the known timing test "predict is fast".
+- Sound and smooth movement could not be judged on this machine, which renders about one picture every two seconds.

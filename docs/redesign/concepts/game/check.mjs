@@ -47,7 +47,7 @@ if (what === 'again' || what === 'careless') {
   let f; while (!(f = p.frames().find((x) => x !== p.mainFrame() && x.url().includes('/levels/')))) await p.waitForTimeout(500);
   await f.waitForFunction(() => [...document.querySelectorAll('button')].some((b) => !b.disabled)); await shot(`${what}-level-open`, 4000);
   if (what === 'careless') { for (let k = 0; k < 20; k++) await p.mouse.click(60 + (k * 457) % 1180, 80 + (k * 173) % 600); await shot('careless-level-after-clicks', 2500); }
-  await corner(`${what}-level-corner`, p.locator('#play')); const c = p.locator('#play .press-corner-btn'); await c.click({ force: true }); await p.getByRole('button', { name: 'Back to Eco Town', exact: true }).click({ force: true });
+  await corner(`${what}-level-corner`, p.locator('#play')); const c = p.locator('#play .press-corner-btn'); await c.click({ force: true }); await p.locator('#play .press-corner-menu button', { hasText: 'Back to Eco Town' }).click({ force: true });   // the round button has the same name, so the menu's own button is picked
   await p.waitForFunction(() => window.game.playing < 0); await shot(`${what}-back-in-town`, 4000); console.log('done:', await p.evaluate(() => [...window.game.done]));
   await remember([]);
 } else if (what === 'start') {

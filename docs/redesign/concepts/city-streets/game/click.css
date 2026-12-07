@@ -74,8 +74,20 @@
 /* ---- the journey: the signs of the towns on the world map are plain words; the next town is the one sign that can be pressed ---- */
 .cs-click .plate.town:not(.tap) { background: none; border: 0; box-shadow: none; padding: 0; text-shadow: var(--cs-halo); }
 .cs-click .plate.town:not(.tap) b { text-shadow: none; }
-.cs-click .plate.town.done em { text-shadow: none; }
+.cs-click .plate.town.done em { text-shadow: none; background: none; color: #1f7a44; padding: 0; }   /* "Finished" with its tick: plain green words, no pill */
 .cs-click .plate.town.next.tap { background: var(--ui-sun); border: 3px solid var(--ui-ink); box-shadow: 0 5px 0 var(--ui-ink); padding: 6px 12px 7px 7px; }
 .cs-click .plate.you::after { border-top-color: transparent; }
 /* the names of the other ten towns are not what Florence talks about, so they are not shown (the standard: a name label only for the thing Florence is talking about) */
 .cs-click .plate.town:not(.done):not(.next) { display: none; }
+
+/* ---- signs in the picture that can be pressed ----
+   The kit's revision makes a pressable sign larger (20 px words). In Morning Rush four signs stand close together over the town, and at that size "The school",
+   "The hospital" and "Cross Street" covered each other, so that a press could land on the wrong one. City Streets keeps its signs at the size its parts were
+   designed with; they are still yellow, raised and moving while they wait. */
+.cs-click .plate.tap { font-size: 17px; padding: 5px 12px 6px; }
+/* The kit's press.css sets "transform: none" on a pressable sign under the pointer and while it is pressed. A sign in the picture is placed by its own
+   transform (its middle and bottom on the point it names), so under the pointer the sign jumped half its width to the right and its height downwards, away
+   from the pointer, and a press landed on the picture behind it (found when Morning Rush's play-through could not press "The school", 7 Dec 2026).
+   City Streets keeps each sign's own placing; the lift under the pointer comes from the separate translate of ../../pressable/. */
+.cs-click .plate.tap:hover, .cs-click .plate.tap:active { transform: translate(-50%, -100%); }
+.cs-click .plate.tap.toleft:hover, .cs-click .plate.tap.toleft:active { transform: translate(-100%, -100%); }

@@ -29,8 +29,10 @@ await p.goto(`http://localhost:${PORT}/concepts/sky-routes/game/index.html?map=5
 for (let k = 0; k < 30; k++) { await p.mouse.click(...spot()); await p.waitForTimeout(rnd(60, 300));
   if (await p.evaluate(() => window.game.playing >= 0)) { await p.waitForTimeout(4000); await leave(); } }
 // the corner button: open, press "Music on" twice, then a click elsewhere closes it
-async function corner(words) { const b = p.locator('.press-corner:visible > button').first(); await b.click({ force: true }); await p.waitForTimeout(400);
-  const it = p.locator('.press-corner:visible button', { hasText: words }).first(); if (await it.count()) await it.click({ force: true }); await p.waitForTimeout(400); }
+async function corner(words) { const inLevel = await p.evaluate(() => window.game.playing >= 0); const b = p.locator(inLevel ? '#hold > .press-corner > button' : '#corner > button').first(); if (await b.getAttribute('aria-expanded') !== 'true') await b.click({ force: true }); await p.waitForTimeout(400);
+  const it = p.locator(`${inLevel ? '#hold > .press-corner' : '#corner'} button`, { hasText: words }).first(); if (await it.count()) await it.click({ force: true }); await p.waitForTimeout(400); }
+// a click can open a level a moment after it lands, so wait and go back to the map if one opened
+await p.waitForTimeout(3000); if (await p.evaluate(() => window.game.playing >= 0)) { await p.waitForTimeout(4000); await leave(); }
 await corner('Music'); await corner('Music'); await p.mouse.click(W / 2, 40); await save('map-after-careless-clicks');
 async function leave() { await corner('Town map'); await onMap(); await p.waitForTimeout(800); }
 // each sign that can be opened, with forty random clicks inside its level
