@@ -97,7 +97,7 @@ if (!OFF) {
     const old = reacting.get(o); if (old) { if (mode === 'hover' || old.mode === 'click') return null; end(old); }
     const { h, sy, amp } = sizeOf(o), lb = a.lbox, pivot = new THREE.Vector3((lb.min.x + lb.max.x) / 2, a.hang ? lb.max.y : lb.min.y, (lb.min.z + lb.max.z) / 2);
     const lift = Math.min(0.9, Math.max(0.12, 0.18 * h)) / sy; const r = { o, mode, list, t0: performance.now() + (extra.delay || 0), end: endOf(list), amp, lift, pivot, w: null, moved: 0, name: nameOf(o), kind: a.kind };
-    reacting.set(o, r); if (scan) { r.rec = { name: r.name, kind: a.kind, mode, moved: false, sound: null }; scan.reactions.push(r.rec); setTimeout(() => { if (reacting.get(o) === r) apply(r, r.end * 0.45); }, (extra.delay || 0) + r.end * 0.3); }
+    reacting.set(o, r); if (scan) { r.rec = { name: r.name, kind: a.kind, mode, moved: false, sound: null }; scan.reactions.push(r.rec); apply(r, r.end * 0.45); apply(r, 0); }   // scan: the middle of the reaction is applied once and put back at once, so that the record shows the thing really moves
     loop(); return r; }
   function apply(r, t) { if (!r.w) { if (!r.o.parent) return; r.w = wrap(r.o, r.pivot); } const s = stateAt(r.list, t, r.amp), W = r.w.W, D = Math.PI / 180;
     W.position.copy(r.w.base); W.position.y += s.dy * r.lift; W.rotation.set(s.rx * D, s.ry * D, s.rz * D); W.scale.set(1 + s.sx, 1 + s.sy, 1 + s.sx);
@@ -135,7 +135,7 @@ if (!OFF) {
   function doDom(owner, mode) { const K = KINDS[owner.kind], click = mode === 'click'; let name = click ? K.click : K.hover, fifth = false;
     if (owner.kind === 'florence' && click) { floClicks++; if (floClicks % 5 === 0) { name = 'flo-spin'; fifth = true; } }
     const anim = domMove(owner.el, name, click); if (!anim && !click) return; if (scan) { const rec = { name: domName(owner.el), kind: owner.kind, mode, moved: false, sound: null }; scan.reactions.push(rec);
-      const ms = anim ? anim.effect.getTiming().duration : 0; setTimeout(() => { const cs = getComputedStyle(owner.el); if ((cs.rotate && cs.rotate !== 'none' && cs.rotate !== '0deg') || (cs.translate && cs.translate !== 'none' && cs.translate !== '0px')) rec.moved = true; }, ms / 2); }
+      if (anim) { const ct = anim.currentTime; anim.currentTime = anim.effect.getTiming().duration * 0.45; const cs = getComputedStyle(owner.el); if ((cs.rotate && cs.rotate !== 'none' && cs.rotate !== '0deg') || (cs.translate && cs.translate !== 'none' && cs.translate !== '0px' && cs.translate !== '0px 0px')) rec.moved = true; anim.currentTime = ct; } }
     play(K.sound, { hover: !click, low: K.low, fifth }); }
   function doOpen(owner, x, y) { if (owner.type === 'paper') { paperRing(x, y); play('tup', {}); if (scan) scan.reactions.push({ name: 'paper', kind: 'paper', mode: 'click', moved: true }); return; }
     if (owner.type === 'sky') { puff(x, y); play('whoosh', { soft: 0.5 }); if (scan) scan.reactions.push({ name: 'sky', kind: 'sky', mode: 'click', moved: true }); return; }
@@ -175,11 +175,13 @@ if (!OFF) {
     for (const fx of [0.5, 0.3, 0.7, 0.15, 0.85]) for (const fy of [0.5, 0.3, 0.75, 0.9, 0.12]) for (const fz of [0.5, 0.2, 0.8]) { const w = new THREE.Vector3(b.min.x + (b.max.x - b.min.x) * fx, b.min.y + (b.max.y - b.min.y) * fy, b.min.z + (b.max.z - b.min.z) * fz).applyMatrix4(o.matrixWorld).project(cam);
       if (w.z > 1 || w.z < -1) continue; const x = r.left + (w.x + 1) / 2 * r.width, y = r.top + (1 - w.y) / 2 * r.height; if (x < vr.left + 2 || x > vr.right - 2 || y < vr.top + 2 || y > vr.bottom - 2) continue;
       const ow = ownerAt(x, y); if (ow.type === 'toy' && ow.o === o) return [Math.round(x), Math.round(y)]; } return null; }
+  // whether any part of a thing's box is inside the picture and in front of the camera (a thing behind the camera or outside the frame is not on show)
+  function inPicture(o) { const b = o.userData.alive.lbox; if (!b) return false; o.updateMatrixWorld(true); const box = b.clone().applyMatrix4(o.matrixWorld); const fr = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); return fr.intersectsBox(box); }
   function reachDom(el) { const rc = el.getBoundingClientRect(); for (const [fx, fy] of [[0.5, 0.5], [0.5, 0.2], [0.15, 0.5], [0.85, 0.5], [0.5, 0.85]]) { const x = rc.left + rc.width * fx, y = rc.top + rc.height * fy; const ow = ownerAt(x, y); if (ow.type === 'dom' && ow.el === el) return [Math.round(x), Math.round(y)]; } return null; }
   if (scan) window.aliveScan = Object.assign(scan, {
     ownerAt: (x, y) => { const o = ownerAt(x, y); return { type: o.type, kind: o.kind || null, name: o.o ? nameOf(o.o) : o.el ? domName(o.el) : null }; },
     // every toy in the scene on show, with its kind and the pixel where it can be reached (or null if no point of it can be reached)
-    toys() { const out = []; for (const o of findToys(true)) { if (!isLive(o)) continue; out.push({ name: nameOf(o), kind: o.userData.alive.kind, at: reach3d(o) }); }
+    toys() { const out = []; for (const o of findToys(true)) { if (!isLive(o)) continue; out.push({ name: nameOf(o), kind: o.userData.alive.kind, at: reach3d(o), seen: inPicture(o) }); }
       for (const t of domToys()) out.push({ name: domName(t.el), kind: t.kind, dom: true, at: reachDom(t.el) }); return out; },
     // where a toy can be reached now (things move), by its name
     reach(name) { const o = findToys().find((q) => nameOf(q) === name); if (o) return isLive(o) ? reach3d(o) : null; const t = domToys().find((q) => domName(q.el) === name); return t ? reachDom(t.el) : null; },

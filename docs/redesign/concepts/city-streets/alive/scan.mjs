@@ -40,12 +40,15 @@ for (const name of names) { const [q, stepName] = P.scenes[name]; const line = {
     // 1. every toy
     const toys = await p.evaluate(() => window.aliveScan.toys()); line.toys = toys.length; line.reachable = 0; line.unreachable = []; line.hoverOk = 0; line.hoverNo = []; line.clickOk = 0; line.clickNo = []; line.kinds = {};
     const hoverless = new Set(['ground', 'sky']);
-    for (const t of toys) { const at = await p.evaluate((nm) => window.aliveScan.reach(nm), t.name); if (!at) { line.unreachable.push(`${t.kind} ${t.name}`); continue; } line.reachable++; line.kinds[t.kind] = (line.kinds[t.kind] || 0) + 1;
+    for (const t of toys) { const at = await p.evaluate((nm) => window.aliveScan.reach(nm), t.name); if (!at) { if (t.dom || t.seen) line.unreachable.push(`${t.kind} ${t.name}`); else line.outside = (line.outside || 0) + 1; continue; } line.reachable++; line.kinds[t.kind] = (line.kinds[t.kind] || 0) + 1;
       let n = (await p.evaluate(() => window.aliveScan.reactions.length)); const a0 = (await last(p, n)).a;
       await p.mouse.move(at[0], at[1]); await p.waitForTimeout(450);
+      // frames are slow in the software renderer, so the hover is waited for up to three seconds
+      for (let i = 0; i < 10 && !hoverless.has(t.kind) && !(await last(p, n)).r.some((r) => r.mode === 'hover'); i++) await p.waitForTimeout(250);
       let got = await last(p, n); if (!hoverless.has(t.kind)) { const h = got.r.find((r) => r.mode === 'hover'); if (h && got.a > a0) line.hoverOk++; else line.hoverNo.push(`${t.kind} ${t.name}${h ? ' (no sound)' : ''}`); }
       await p.waitForTimeout(250); const at2 = (await p.evaluate((nm) => window.aliveScan.reach(nm), t.name)) || at; n = await p.evaluate(() => window.aliveScan.reactions.length); const a1 = (await last(p, n)).a;
       await p.mouse.click(at2[0], at2[1]); await p.waitForTimeout(750);
+      for (let i = 0; i < 10 && !(await last(p, n)).r.some((r) => r.mode === 'click'); i++) await p.waitForTimeout(250);
       got = await last(p, n); const c = got.r.find((r) => r.mode === 'click'); if (c && (c.moved) && got.a > a1) line.clickOk++; else line.clickNo.push(`${t.kind} ${t.name}${c ? (c.moved ? ' (no sound)' : ' (did not move)') : ' (no reaction)'}`); }
     // the open places: the ground, the sky and the paper of the band, clicked once each where the grid finds them
     // 2. the grid

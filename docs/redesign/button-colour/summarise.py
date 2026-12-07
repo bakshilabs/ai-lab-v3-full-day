@@ -22,7 +22,7 @@ for f in sys.argv[1:]:
             # not problems: the 3D picture itself (rule 5), a box that only holds buttons, and a used part that is greyed on purpose
             # also not problems: the frame counter shown only in test runs (div.fps), the dark cover behind an enlarged postcard
             # that closes it when clicked anywhere (div.pcbig), and a box of colour swatches that listens for their clicks
-            last = x['el'].split(' > ')[-1]
+            last = sig(x['el'])
             bad = not (re.search(r'\.view(\.|$)', last) or re.match(r'div\.(fps|pcbig)\b', last) or (last == 'div' and re.search(r'colour$', x['text'])) or x.get('kids') or x['fill'] in ('#efe6d2',) or 'used' in x['el'].split(' > ')[-1] or x['text'] in ('Flag colour', 'Colour of the paths', 'Colour'))
         else:
             bad = True
