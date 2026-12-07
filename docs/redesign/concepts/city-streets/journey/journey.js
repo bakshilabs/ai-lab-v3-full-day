@@ -23,6 +23,7 @@ import { newScene, setScene, start, plate, cam, drawSky, SPEED, QS, THREE } from
 import { B, blk, group, fig, FAMILY, M } from '../../level-kit/blocks.js';
 import { beep, chime } from '../../level-kit/sound.js';
 import { buildWorld, TOWNS, town } from './world.js';
+import { tag } from '../alive/alive.js';   // everything a child sees responds (../ALIVE-PLAN.md)
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, mix3 = (p, q, k) => p.map((v, i) => v + (q[i] - v) * k);
 const smooth = (t) => { t = clamp(t); return t * t * t * (t * (t * 6 - 15) + 10); };
@@ -64,7 +65,7 @@ export function makeJourney(cfg) { const W = cfg.words, sunDir = cfg.sunDir || [
 
   // ---- the family as they stand and wait: on the map they are a piece on a board, many times larger than life, on a yellow base ---------------
   const piece = group(g, sx, 0, sz), base = blk(piece, 0, 0.1, 3.4, 3.0, 0, 1, '#ffdf3d', { mat: M('#ffdf3d', { raw: true }) }), STAND = [[0, 0.62], [-0.82, -0.2], [0.82, -0.2]];
-  const stand = STAND.map(([x, z], i) => fig(piece, x, 0, z, { ...FAMILY[i], ...(i ? {} : { pack: '#ffd257' }), arms: [['up', 'down'], ['down', 'down'], ['down', 'up']][i] }));
+  const stand = STAND.map(([x, z], i) => fig(piece, x, 0, z, { ...FAMILY[i], ...(i ? {} : { pack: '#ffd257' }), arms: [['up', 'down'], ['down', 'down'], ['down', 'up']][i] })); stand.forEach((f, i) => tag(f, 'family', { order: i, size: i ? 'grown' : 'child', members: () => stand }));
 
   // ---- the signs on the map: one for each town, a tick on the finished ones, and yellow for the town that comes next ---------------------------
   const signs = TOWNS.map((t) => { const isDone = cfg.done.includes(t.id), next = t.id === cfg.to, [x, , z] = world.labelAt(t), at = (cfg.signs && cfg.signs[t.id]) || [x, t.small ? 22 : 26, z - (t.small ? t.r[1] * 4 : 0)];

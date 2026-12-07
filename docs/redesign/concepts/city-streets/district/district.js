@@ -138,7 +138,7 @@ export function buildDistrict(parent, options = {}) {
   // the clock is digital: one small drawing of the time, shown on all four sides and lit so that it reads by day and by night
   const digitCanvas = document.createElement('canvas'); digitCanvas.width = 256; digitCanvas.height = 176; const digitTex = new THREE.CanvasTexture(digitCanvas); digitTex.colorSpace = THREE.SRGBColorSpace; const digitMat = new THREE.MeshBasicMaterial({ map: digitTex, toneMapped: false });
   const tw = toWorld(...TOWER), TOWER_TOP = 31.4, CLOCK_Y = 21.6;
-  { const t = T(group(g, tw.x, 0, tw.z), 'clock', { amp: 1 / 3 }), brick = wallMat('brick'); paving(g, tw.x, tw.z, S, S, 0, 0.3, PAVE2); b(t, 0, 0, 5.2, 5.2, 0.3, 0.9, C.stone); texBox(t, 0, 0, 4.4, 4.4, 1.2, 16.3, brick, 2.2, 0.9); b(t, 0, 2.22, 1.5, 0.2, 1.2, 2.7, '#3f78b5');
+  { const t = T(group(g, tw.x, 0, tw.z), 'clock', { amp: 1 / 2 }), brick = wallMat('brick'); paving(g, tw.x, tw.z, S, S, 0, 0.3, PAVE2); b(t, 0, 0, 5.2, 5.2, 0.3, 0.9, C.stone); texBox(t, 0, 0, 4.4, 4.4, 1.2, 16.3, brick, 2.2, 0.9); b(t, 0, 2.22, 1.5, 0.2, 1.2, 2.7, '#3f78b5');
     for (const y of [6.5, 11.5]) b(t, 0, 0, 4.7, 4.7, y, 0.3, C.cream); b(t, 0, 0, 7.4, 7.4, 17.5, 0.5, C.cream); texBox(t, 0, 0, 6.2, 6.2, 18, 7.4, brick, 2.2, 0.9); b(t, 0, 0, 6.9, 6.9, 25.4, 0.4, C.cream);
     for (let k = 0; k < 4; k++) { const f = group(t, Math.sin(k * Math.PI / 2) * 3.12, CLOCK_Y, Math.cos(k * Math.PI / 2) * 3.12), r = 2.5; f.rotation.y = k * Math.PI / 2;
       blk(f, 0, 0, r * 2.3, 0.2, -r * 0.85, r * 1.7, '#1f2a44', { mat: M('#1f2a44', { raw: true }) });   // the dark case of the digital clock (owner, 30 Nov 2026: the clock is digital)

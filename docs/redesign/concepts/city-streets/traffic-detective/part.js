@@ -8,6 +8,7 @@ import { newScene, setScene, start, plate, glowMarks, hitBox, tw, wait, ease, ba
 import { $, ui, btn, says, setPlace, meter, sentenceRow, esc } from '../../level-kit/shell.js';
 import { beep, chime, jingle } from '../../level-kit/sound.js';
 import { buildDistrict, districtLook } from '../district/district.js';
+import { tag } from '../alive/alive.js'; import { aliveDistrict, looseThing } from '../alive/district-things.js';   // everything a child sees responds (../ALIVE-PLAN.md)
 import { sign, text, rr, car, plainVan, openCar, heroVan, bus, WHO, anyone, person, PINS, pinCanvas, drawPlan, toPlan, PW, PH, INK, NO } from './things.js';
 
 setPlace({ number: 2, town: 'City Streets', level: 'Traffic Detective', label: 'This is a trial part. Its words are placeholders.' });
@@ -18,6 +19,7 @@ const look = districtLook({ better: 0, view: 'street' });
 const s = newScene(50, look), g = s.g; Object.assign(s, { bloom: look.bloom, still: true, eye: [4.1, 2.4, 12.2], at: [-8.5, 3.9, 12.0], fov: 46 });
 const town = buildDistrict(g, { better: 0, hour: 8, minute: 0, stops: false });
 for (const o of town.group.children) if (o.isGroup && Math.abs(o.position.x + 6) < 0.01 && Math.abs(o.position.z - 6.6) < 0.01) o.visible = false;   // the district's small noticeboard makes way for this part's large one
+aliveDistrict(town);
 // It is eight in the morning, so the sun is low in the south-east. A soft second light from the north-west keeps faces readable in the shade.
 const SUN = [34, 58, 46]; let sunKey = ''; const sunAt = (x, z) => { const k = `${Math.round(x / 8)},${Math.round(z / 8)}`; if (k === sunKey) return; sunKey = k; const cx = Math.round(x / 8) * 8, cz = Math.round(z / 8) * 8; s.sun.position.set(cx + SUN[0], SUN[1], cz + SUN[2]); s.sun.target.position.set(cx, 0, cz); };
 { const fill = new THREE.DirectionalLight('#fff0dc', 0.85); fill.position.set(-30, 36, -34); s.scene.add(fill); }
@@ -26,7 +28,7 @@ let camT = null, camRate = 2.4; const pose = () => (typeof camT === 'function' ?
 const setCam = (p, cut = false, rate = 2.4) => { camT = p; camRate = rate; if (cut) { const q = pose(); s.eye = [...q.eye]; s.at = [...q.at]; s.fov = q.fov; } };
 
 // ---- the clock: the tower clock is digital, and the same figures stand at the top of the picture ---------------------------------------------
-const clockEl = document.createElement('div'); clockEl.className = 'tdclock'; clockEl.hidden = true; clockEl.innerHTML = '<small>The clock tower says</small><b>8:00</b>'; $('view').append(clockEl);
+const clockEl = document.createElement('div'); clockEl.className = 'tdclock'; clockEl.dataset.alive = 'panel'; clockEl.hidden = true; clockEl.innerHTML = '<small>The clock tower says</small><b>8:00</b>'; $('view').append(clockEl);
 let minute = 0; const setTime = (m, sound = false) => { minute = m; town.setClock(8, m); clockEl.querySelector('b').textContent = `8:${pad(m)}`; if (sound) { clockEl.classList.remove('tick'); void clockEl.offsetWidth; clockEl.classList.add('tick'); beep(392, 0.05, 'triangle', 0.035); } };
 const pass = async (to, each = 0.9) => { while (minute < to) { await wait(each); setTime(minute + 1, true); } };
 
@@ -56,25 +58,27 @@ const figure = (state) => (k, W, H) => { k.fillStyle = '#10141f'; k.fillRect(0, 
 const hotYel = new THREE.MeshBasicMaterial({ color: new THREE.Color(YEL).multiplyScalar(1.4) }), dullBtn = new THREE.MeshBasicMaterial({ color: '#8d93a0' });
 function crossingPost(x, y, z, tall) { const p = group(g, x, y, z), h = tall ? 4.3 : 1.35, by = tall ? 1.05 : 0.8; B(p, 0, 0, 0.22, 0.22, 0, h, DARK); let sg = null; if (tall) { B(p, 0, 0.02, 1.1, 0.3, 2.0, 2.3, DARK); sg = sign(p, 0, 3.15, -0.14, 0.95, 2.07, figure('red'), { ry: PI, px: 105.3, tint: '#ffffff' }); }
   B(p, 0, -0.02, 0.56, 0.3, by - 0.14, 0.64, '#3a4a6a'); const button = blk(p, 0, -0.2, 0.36, 0.1, by, 0.36, YEL, { shadow: false, mat: dullBtn }); const ring = place(p, 0, 0, 1.5, 0.95, 0.02); glowMarks(ring); ring.visible = false;
+  tag(p, 'signal');
   return { x, y, z, sg, ring, on: (v) => { ring.visible = v; button.material = v ? hotYel : dullBtn; } }; }
 const postS = crossingPost(-7.75, 0.25, 3.45, true), postI = crossingPost(-7.4, 0.3, 0, false), figureSet = (st) => postS.sg.paint(figure(st));
 // the bus stop outside the shops, where four people wait, and its sign
-{ B(g, -30, -7.75, 0.16, 0.16, 0.25, 3, DARK); sign(g, -30, 2.85, -7.62, 1.5, 0.8, (k, W, H) => { rr(k, 0, 0, W, H, 14, '#16a3a3'); text(k, 'Bus stop', W / 2, H * 0.64, H * 0.42, '#ffffff', 'center'); }, { px: 120 }); }
+{ looseThing(g, { kind: 'sign', x: -30, z: -7.7, w: 0.5, d: 1.7, y0: 0, y1: 3.4 }); B(g, -30, -7.75, 0.16, 0.16, 0.25, 3, DARK); sign(g, -30, 2.85, -7.62, 1.5, 0.8, (k, W, H) => { rr(k, 0, 0, W, H, 14, '#16a3a3'); text(k, 'Bus stop', W / 2, H * 0.64, H * 0.42, '#ffffff', 'center'); }, { px: 120 }); }
 const queue4 = [0, 1, 2, 3].map((i) => person(g, anyone(i * 2 + 1), -28.4 + i * 1.1, 0.25, -7.5 + (i % 2) * 0.25, { turn: 0.25 })); const leftPlate = plate(s, '4 people are left behind', [-26.7, 3.1, -7.5]); leftPlate.hide = true;
 // the far homes have no bus stop. The nearest one is on Cross Street, and a narrow pavement leads to it along the long road
 B(g, 48.6, 39.5, 7.4, 1, 0.06, 0.16, PAVE, { raw: true }); B(g, 51.65, 22, 1.3, 36, 0.1, 0.12, PAVE, { raw: true });
-{ B(g, 8.4, 4.3, 0.16, 0.16, 0.25, 3.2, DARK); sign(g, 8.3, 3.2, 5.2, 1.5, 0.8, (k, W, H) => { rr(k, 0, 0, W, H, 14, '#16a3a3'); text(k, 'Bus stop', W / 2, H * 0.64, H * 0.42, '#ffffff', 'center'); }, { ry: -PI / 2, px: 120 });
+{ looseThing(g, { kind: 'sign', x: 8.4, z: 4.7, w: 0.6, d: 2.0, y0: 0, y1: 3.7 }); B(g, 8.4, 4.3, 0.16, 0.16, 0.25, 3.2, DARK); sign(g, 8.3, 3.2, 5.2, 1.5, 0.8, (k, W, H) => { rr(k, 0, 0, W, H, 14, '#16a3a3'); text(k, 'Bus stop', W / 2, H * 0.64, H * 0.42, '#ffffff', 'center'); }, { ry: -PI / 2, px: 120 });
   B(g, 8.42, 5.2, 0.08, 1.6, 2.76, 0.9, '#16a3a3'); B(g, 8.42, 5.2, 0.08, 1.6, 1.2, 1.5, '#3a4a6a'); sign(g, 8.36, 1.95, 5.2, 1.4, 1.3, (k, W, H) => { rr(k, 0, 0, W, H, 10, '#ffffff', INK, 8); text(k, 'A bus every', W / 2, H * 0.24, H * 0.15, INK, 'center', 700); text(k, '30 minutes', W / 2, H * 0.44, H * 0.17, INK, 'center'); text(k, 'Next bus', W / 2, H * 0.68, H * 0.15, INK, 'center', 700); text(k, '8:40', W / 2, H * 0.92, H * 0.24, '#b02a3a', 'center'); }, { ry: -PI / 2, px: 150 }); }
 // two signposts on the nurse's way, so that each corner shows how far the stop still is
-for (const [x, z, ry, words] of [[48.4, 41.2, 0, '2 more streets'], [50.4, 3.7, -PI / 2, '1 more street']]) { B(g, x, z, 0.16, 0.16, 0.2, 2.3, DARK); sign(g, x + (ry ? -0.1 : 0), 1.95, z + (ry ? 0 : -0.1), 2.5, 1.1, (k, W, H) => { rr(k, 0, 0, W, H, 14, '#16a3a3'); text(k, 'Bus stop', W / 2, H * 0.42, H * 0.32, '#ffffff', 'center'); text(k, words, W / 2, H * 0.84, H * 0.3, '#ffffff', 'center', 700); }, { ry: ry || PI, px: 110 }); }
+for (const [x, z, ry, words] of [[48.4, 41.2, 0, '2 more streets'], [50.4, 3.7, -PI / 2, '1 more street']]) { looseThing(g, { kind: 'sign', x, z, w: ry ? 0.6 : 2.7, d: ry ? 2.7 : 0.6, y0: 0, y1: 2.6 }); B(g, x, z, 0.16, 0.16, 0.2, 2.3, DARK); sign(g, x + (ry ? -0.1 : 0), 1.95, z + (ry ? 0 : -0.1), 2.5, 1.1, (k, W, H) => { rr(k, 0, 0, W, H, 14, '#16a3a3'); text(k, 'Bus stop', W / 2, H * 0.42, H * 0.32, '#ffffff', 'center'); text(k, words, W / 2, H * 0.84, H * 0.3, '#ffffff', 'center', 700); }, { ry: ry || PI, px: 110 }); }
 // the one loading place on Park Road, behind the shops. Three parked cars have filled it
 { for (const z of [15.2, 17.0]) B(g, -19.5, z, 11.6, 0.14, 0.1, 0.03, '#f4f0e4', NO); for (let x = -24.8; x <= -14; x += 1.1) { const m = B(g, x, 16.1, 0.14, 2.2, 0.1, 0.03, '#f4f0e4', NO); m.rotation.y = 0.6; }
-  B(g, -26.1, 15.2, 0.16, 0.16, 0.1, 3.4, DARK); sign(g, -26.1, 2.75, 15.3, 2.2, 1.1, (k, W, H) => { rr(k, 0, 0, W, H, 12, '#ffffff', '#3f78b5', 12); text(k, 'Loading', W / 2, H * 0.42, H * 0.3, '#2c5f96', 'center'); text(k, 'place', W / 2, H * 0.8, H * 0.3, '#2c5f96', 'center'); }, { px: 110 });
+  looseThing(g, { kind: 'sign', x: -26.1, z: 15.25, w: 2.4, d: 0.5, y0: 0, y1: 3.4 }); B(g, -26.1, 15.2, 0.16, 0.16, 0.1, 3.4, DARK); sign(g, -26.1, 2.75, 15.3, 2.2, 1.1, (k, W, H) => { rr(k, 0, 0, W, H, 12, '#ffffff', '#3f78b5', 12); text(k, 'Loading', W / 2, H * 0.42, H * 0.3, '#2c5f96', 'center'); text(k, 'place', W / 2, H * 0.8, H * 0.3, '#2c5f96', 'center'); }, { px: 110 });
   for (const [i, x] of [-23.4, -18.3, -13.2].entries()) { const c = car(g, i * 3 + 4); c.position.set(x, 0.1, 16.15); c.brake(false); } }
 
 // ---- the noticeboard on the open square south-west of the crossroads -----------------------------------------------------------------------
 const BW = 7.6, BH = BW * PH / PW, BX = -8.5, BZ = 9.8, BY = 3.3;
 { for (const sz of [-4.05, 4.05]) B(g, BX - 0.15, BZ + sz, 0.36, 0.36, 0.2, BY + BH + 0.3, '#7a5230', { tex: 'bark' }); B(g, BX - 0.14, BZ, 0.2, BW + 0.5, BY - 0.2, BH + 0.4, '#8a5f38'); B(g, BX - 0.1, BZ, 0.9, BW + 1.7, BY + BH + 0.2, 0.24, '#b9604a'); B(g, BX - 0.1, BZ, 0.6, BW + 1.1, BY + BH + 0.44, 0.2, '#a4523f'); }
+looseThing(g, { kind: 'sign', x: BX - 0.12, z: BZ, w: 1.2, d: BW + 1.8, y0: 0, y1: BY + BH + 0.7 });   // the board, its legs and roof; the pins added later stay where they are
 const planSign = sign(g, BX, BY + BH / 2, BZ, BW, BH, drawPlan('cars'), { ry: PI / 2, px: PW / BW, tint: '#d6d1c5' });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => planSign.paint(drawPlan(mode)));
 let mode = 'cars'; const onBoard = (x, z) => { const [a, b] = toPlan(x, z); return [BX + 0.07, BY + (1 - b / PH) * BH, BZ - (a / PW - 0.5) * BW]; };
@@ -208,7 +212,7 @@ RUN.van = async (j) => { auto = true; show({ clock: true }); sunAt(-20, 18); van
 function photoStep(j) { td.state = 'photos'; show({}); sunAt(-6, 10); setCam(VIEW.pins, true); let k = -1; const name = PINS.find((q) => q[0] === j.pin)[1];
   const put = btn('Put my pin here', 'sun', () => { const ph = j.photos[k]; td.pins[j.id] = { photo: k, kind: j.pin }; j.pinned = ph; td.done[j.id] = true; $('over').innerHTML = ''; $('over').classList.remove('photos'); addPin(j.pin, ...ph[2]); beep(520, 0.1); setTimeout(() => beep(780, 0.12), 120);
     ui({ step: 'Your pin is in', say: [`Your pin marks the place of the photograph "${ph[0]}".`, 'At the end I will count what is at each place you pinned.'], over: null }); td.want = ''; wait(2.4).then(() => boardStep(false)); }); put.disabled = true;
-  const tag = document.createElement('div'); tag.className = 'pintag'; const words = document.createElement('span'); words.innerHTML = `The pin for this journey<b>${esc(name)}</b>`; tag.append(pinCanvas(j.pin, 128), words);
+  const tag = document.createElement('div'); tag.className = 'pintag'; tag.dataset.alive = 'panel'; const words = document.createElement('span'); words.innerHTML = `The pin for this journey<b>${esc(name)}</b>`; tag.append(pinCanvas(j.pin, 128), words);
   const unit = NOTE[j.id] || 'Minutes lost here';
   ui({ step: j.ask, say: ['Here are three photographs of the journey. Click the one that shows where it went wrong.', 'Your pin will mark that place, and at the end I will count what is there.'], tray: [tag, put],
     over: j.photos.map(([cap, min], i) => `<div class="card photo" data-photo="${i}"><img alt="" src="${j.shots[i] || ''}"><b>${esc(cap)}</b><span>${meter(min, `${min} minutes`, 12)} ${min ? `${esc(unit)}: ${min}` : 'No minutes lost here'}</span></div>`).join('') });
@@ -225,7 +229,7 @@ const stripDraw = (w) => (k, W, H) => { rr(k, 0, 0, W, H, 18, '#ffffff', INK, 8)
 const strip = sign(g, BX + 0.02, BY - 0.42, BZ, BW, 0.56, () => {}, { ry: PI / 2, px: PW / BW, tint: '#e9e5da' }); strip.visible = false;
 const pinMeshes = []; function countStep() { td.state = 'count'; for (const m of pinMeshes) tw(0.6, (k) => m.scale.setScalar(1 - 0.42 * ease(k))); show({}); sunAt(-6, 10); setCam(VIEW.count, false, 1.6); const words = [undefined], tried = {}; let busy = false;
   strip.visible = false;
-  const tally = document.createElement('div'); tally.className = 'tally';
+  const tally = document.createElement('div'); tally.className = 'tally'; tally.dataset.alive = 'panel';
   const pick = async (gap, w) => { if (busy) return; busy = true; td.want = ''; words[0] = w; mode = SENTENCE[1][w]; strip.visible = false; draw();
     for (const [n, total] of STAGES[w].entries()) { planSign.paint(drawPlan(mode, n)); totalPlate.hide = false; totalPlate.el.textContent = many(total, w); beep(440 + n * 70, 0.09); if (n === (w === 2 ? 3 : 1) && w) { note(`fill-${w}`); await until(() => !td.hold); } await wait(n === STAGES[w].length - 1 ? 0.5 : 1.1); }
     tried[w] = true; strip.paint(stripDraw(w)); strip.visible = true; if (w === 2) chime(); busy = false; draw(); };

@@ -9,6 +9,7 @@ import { newScene, setScene, start, QS } from '../../level-kit/stage.js';
 import { B, group, fig, FAMILY } from '../../level-kit/blocks.js';
 import { beep, jingle } from '../../level-kit/sound.js';
 import { buildDistrict, districtLook } from '../district/district.js';
+import { tag } from '../alive/alive.js'; import { aliveDistrict } from '../alive/district-things.js';   // everything a child sees responds (../ALIVE-PLAN.md)
 import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush, playing as musicNow } from '../../game/music.js';
 
 // ---- the seven steps, in the order of play -----------------------------------------------------------------------------------------------
@@ -92,8 +93,8 @@ const titleHtml = `<b class="n">2</b><span>${esc(W.title)}<small>${esc(W.sub)}</
 // ---- the start screen: the district as the child first finds it, car town at eight in the morning --------------------------------------------
 // The camera stands on the south side of Cross Street near the foot of the bridge and looks east to the clock tower. All four lanes are full of waiting cars,
 // and the family stands on the pavement in front of them. The town itself is the shared district, unchanged
-const car = (parent, x, z, c, dir) => { const g = group(parent, x, 0.12, z); g.rotation.y = dir > 0 ? 0 : Math.PI; B(g, 0, 0, 4.2, 1.9, 0.3, 0.9, c); B(g, -0.2, 0, 2.4, 1.7, 1.2, 0.8, '#cfd8e0'); for (const wx of [-1.3, 1.3]) for (const wz of [-0.85, 0.85]) B(g, wx, wz, 0.8, 0.3, 0, 0.8, '#1f2a44'); return g; };
-function makeHome() { const look = districtLook({ better: 0, night: 0, view: 'street' }), s = newScene(50, look), town = buildDistrict(s.g, { better: 0, hour: 8, minute: 0, stops: false });
+const car = (parent, x, z, c, dir) => { const g = group(parent, x, 0.12, z); g.rotation.y = dir > 0 ? 0 : Math.PI; B(g, 0, 0, 4.2, 1.9, 0.3, 0.9, c); B(g, -0.2, 0, 2.4, 1.7, 1.2, 0.8, '#cfd8e0'); for (const wx of [-1.3, 1.3]) for (const wz of [-0.85, 0.85]) B(g, wx, wz, 0.8, 0.3, 0, 0.8, '#1f2a44'); return tag(g, 'car'); };
+function makeHome() { const look = districtLook({ better: 0, night: 0, view: 'street' }), s = newScene(50, look), town = buildDistrict(s.g, { better: 0, hour: 8, minute: 0, stops: false }); aliveDistrict(town);
   const foot = town.places.bridgeFoot, tower = town.places.clockTower, cs = town.crossStreet.wide;
   Object.assign(s, { eye: [foot.x + 0.5, 3.2, 5.4], at: [tower.x + 5, 8.6, -2.2], fov: 56, still: true, minAspect: 1.7, bloom: look.bloom });
   s.sun.position.set(-26 + look.sun[0], look.sun[1], -2 + look.sun[2]); s.sun.target.position.set(-26, 0, -2);
@@ -103,14 +104,15 @@ function makeHome() { const look = districtLook({ better: 0, night: 0, view: 'st
   cs.lanes.forEach((z, l) => { let x = cs.x1 + [12, 14.5, 11, 17][l], n = l * 3; while (x < cs.x2 - 4) { car(s.g, x, z, COL[n % COL.length], l < 2 ? 1 : -1); x += 6 + (n % 3) * 0.6; n++; } });
   // the family on the south pavement, side by side, turned towards the camera
   const fx = foot.x + 9.6, pz = cs.pavements[1];
-  fig(s.g, fx, 0.25, pz - 1.5, { ...FAMILY[0], pack: '#ffd257', turn: -1.9, arms: ['up', 'down'] }); fig(s.g, fx + 0.7, 0.25, pz - 0.3, { ...FAMILY[1], turn: -1.8, arms: ['down', 'down'] }); fig(s.g, fx + 1.4, 0.25, pz + 0.9, { ...FAMILY[2], turn: -1.7, arms: ['down', 'up'] });
+  const fam = [fig(s.g, fx, 0.25, pz - 1.5, { ...FAMILY[0], pack: '#ffd257', turn: -1.9, arms: ['up', 'down'] }), fig(s.g, fx + 0.7, 0.25, pz - 0.3, { ...FAMILY[1], turn: -1.8, arms: ['down', 'down'] }), fig(s.g, fx + 1.4, 0.25, pz + 0.9, { ...FAMILY[2], turn: -1.7, arms: ['down', 'up'] })];
+  fam.forEach((f, i) => tag(f, 'family', { order: i, size: i ? 'grown' : 'child', members: () => fam }));
   s.town = town; return s; }
 // an empty scene that costs nothing to draw, shown behind a part while it is played
 function makeEmpty() { const s = newScene(10, districtLook({ better: 0, night: 0, view: 'street' })); Object.assign(s, { eye: [0, 3, 10], at: [0, 3, 0], fov: 40, still: true }); return s; }
 const empty = makeEmpty();
 
 // Florence's band on the start screen: what she says, the seven squares, and one big yellow button to start or to carry on
-function band() { const prog = document.createElement('div'); prog.className = 'prog'; prog.innerHTML = squares(at < N ? at : -1); let say, go;
+function band() { const prog = document.createElement('div'); prog.className = 'prog'; prog.dataset.alive = 'panel'; prog.innerHTML = squares(at < N ? at : -1); let say, go;
   if (!at) { say = [W.intro, W.seven]; go = btn(W.start, 'sun big', newGame); }
   else if (at >= N) { say = [W.all, W.again]; go = btn(W.playAgain, 'sun big', newGame); }
   else { say = [W.soFar(at), W.nextIs(at + 1, STEPS[at].name)]; go = btn(W.carry, 'sun big', () => open(at)); }
@@ -121,7 +123,7 @@ function askReset() { ui({ stepHtml: titleHtml, say: W.resetAsk, tray: [btn(W.re
 // a new game starts with an empty record
 function newGame() { at = 0; save(); writeRecord(null); if (QS.get('journey') === 'off') open(0); else journey(); }
 // the journey fills the page under the bar, as a part does. When it says that it is over, part 1 is opened (see the listener below)
-function journey() { playing = -1; ended = -1; frame = null; beep(660, 0.08); const q = new URLSearchParams(); for (const k of ['speed', 'fx', 'plain', 'fps']) if (QS.has(k)) q.set(k, QS.get(k));
+function journey() { playing = -1; ended = -1; frame = null; beep(660, 0.08); const q = new URLSearchParams(); for (const k of ['speed', 'fx', 'plain', 'fps', 'alive']) if (QS.has(k)) q.set(k, QS.get(k));
   pre = document.createElement('iframe'); pre.title = PRELUDE.name; pre.style.cssText = 'flex:1;border:0;width:100%'; pre.src = `${PRELUDE.page}?${q}`;
   pre.addEventListener('load', () => hearPress(pre)); $('hold').replaceChildren(pre); bar(); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); music(); }
 function showHome() { if (!home) home = makeHome(); setScene(home); band(); }
@@ -131,7 +133,7 @@ function showHome() { if (!home) home = makeHome(); setScene(home); band(); }
 // opening always has its own button, and the closing has none because nothing follows it). speed, fx, plain and fps are passed on from this page's address, so
 // that the whole game can be checked quickly. extra is a piece of the part's own address, for checking only (for example "at=plate")
 function open(i, extra = '') { if (i < 0 || i >= N) return; playing = i; ended = -1; beep(660, 0.08);
-  const q = new URLSearchParams(); if (i < N - 1) q.set('next', W.goOn); for (const k of ['speed', 'fx', 'plain', 'fps']) if (QS.has(k)) q.set(k, QS.get(k));
+  const q = new URLSearchParams(); if (i < N - 1) q.set('next', W.goOn); for (const k of ['speed', 'fx', 'plain', 'fps', 'alive']) if (QS.has(k)) q.set(k, QS.get(k));
   if (tidier) tidier.disconnect(); tidier = null;
   frame = document.createElement('iframe'); frame.title = `${W.partOf(i + 1)}: ${STEPS[i].name}`; frame.style.cssText = 'flex:1;border:0;width:100%'; const f = frame; f.addEventListener('load', () => { tidy(f); hearPress(f); });
   frame.src = `${STEPS[i].page}?${q}${extra ? `&${extra}` : ''}`;
@@ -144,7 +146,7 @@ function open(i, extra = '') { if (i < 0 || i >= N) return; playing = i; ended =
 function tidy(f) { if (f !== frame) return; try { const d = f.contentDocument, hide = () => { for (const b of d.querySelectorAll('button')) if (b.textContent.trim() === 'Play again' && b.style.display !== 'none') b.style.display = 'none'; };
   tidier = new f.contentWindow.MutationObserver(hide); tidier.observe(d.documentElement, { childList: true, subtree: true, characterData: true }); hide(); } catch (e) { /* the part is left as it is */ } }
 function bar() { const i = Math.max(0, playing), el = $('bar'), last = i === N - 1 && ended === i;
-  el.innerHTML = `<button type="button" data-back${last ? ' class="sun"' : ''}>${esc(W.back)}</button><button type="button" data-music aria-pressed="${musicOn()}">${esc(musicOn() ? W.musicOn : W.musicOff)}</button><b class="n">2</b><span class="game">${esc(W.title)}</span><span class="note">${esc(W.note)}</span><span class="where">${pre ? `<b>${esc(PRELUDE.name)}</b>` : `<b>${esc(W.partOf(i + 1))}</b> ${esc(STEPS[i].name)}`}</span>${squares(i)}`;
+  el.innerHTML = `<button type="button" data-back${last ? ' class="sun"' : ''}>${esc(W.back)}</button><button type="button" data-music aria-pressed="${musicOn()}">${esc(musicOn() ? W.musicOn : W.musicOff)}</button><b class="n">2</b><span class="game" data-alive="label">${esc(W.title)}</span><span class="note" data-alive="label">${esc(W.note)}</span><span class="where" data-alive="label">${pre ? `<b>${esc(PRELUDE.name)}</b>` : `<b>${esc(W.partOf(i + 1))}</b> ${esc(STEPS[i].name)}`}</span>${squares(i).replace('<ol ', '<ol data-alive="panel" ')}`;
   el.querySelector('[data-back]').onclick = leave; el.querySelector('[data-music]').onclick = () => { setMusic(!musicOn()); bar(); }; }
 // The part says that it has ended: its last screen is showing. From then on the step counts as played
 function partEnded() { if (playing < 0) return; if (ended !== playing) jingle(); ended = playing; if (at < playing + 1) { at = playing + 1; save(); } bar(); }

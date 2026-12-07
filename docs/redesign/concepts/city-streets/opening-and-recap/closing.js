@@ -8,6 +8,8 @@ import { newScene, setScene, start, plate, glowMarks, hitBox, project, hover, SP
 import { frame } from '../../level-kit/blocks.js';
 import { beep, chime, jingle } from '../../level-kit/sound.js';
 import { buildDistrict, districtLook } from '../district/district.js';
+import { tag } from '../alive/alive.js';
+import { aliveDistrict, looseThing } from '../alive/district-things.js';
 import { B, blk, group, fig, FAMILY, GL, hot, QS, PI, INK, PAPER, TEAL, readRecord, writeRecord, tellParent, cut, board, R, T, WORDS, card, cardPic, person, kid, walkers, car, bus as makeBus, family, fromBus,
   lookFrom, gateway, tree, waits, el, setLabel } from './common.js';
 
@@ -32,6 +34,7 @@ const s = newScene(62, L), g = s.g; Object.assign(s, { still: true, minAspect: 1
 const town = buildDistrict(g, { better, hour: 18, minute: 0, stops: false, crossStreet: false });
 // the district puts lamps and trees where the lanes of the wide stretch were; this page lays that stretch itself, so they are left out
 town.group.children.forEach((m) => { if (m.isGroup && m.position.x > -57 && m.position.x < -9 && Math.abs(m.position.z) < 6.3 && m.position.y < 0.4) m.visible = false; });
+aliveDistrict(town);   // every thing of the district answers the mouse (alive/)
 const G = { step: 'load', picked: [null, null, null] }; let busy = false;
 // a planter of the improved square stands just where the Goal board goes, so it is left out
 town.group.children.forEach((m) => { if (m.isMesh && Math.abs(m.position.x + 54.8) < 0.6 && Math.abs(m.position.z - 12.5) < 0.6) m.visible = false; });
@@ -47,7 +50,7 @@ const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six'];
 const rolling = [];
 const roll = (o, z, v, x) => { o.position.x = x; o.position.z = z; rolling.push({ o, z, v }); return o; };
 function cyclist(x, z, dir, i) { const p = group(g, x, 0.1, z); p.rotation.y = dir; for (const a of [-0.55, 0.55]) B(p, a, 0, 0.6, 0.1, 0, 0.6, '#2a2f3c'); B(p, 0, 0, 1.0, 0.08, 0.45, 0.1, ['#e0503a', '#3f78b5', '#e9ad1c'][i % 3]); B(p, 0.45, 0, 0.08, 0.5, 0.75, 0.08, '#2a2f3c');
-  fig(p, -0.1, 0.5, 0, { shirt: ['#e0a23a', '#16a3a3', '#8a5fc2'][i % 3], sit: true, turn: PI / 2, arms: ['fwd', 'fwd'], hat: ['#ffd257', '#fff', '#e0503a'][i % 3], k: 0.95 }); return p; }
+  fig(p, -0.1, 0.5, 0, { shirt: ['#e0a23a', '#16a3a3', '#8a5fc2'][i % 3], sit: true, turn: PI / 2, arms: ['fwd', 'fwd'], hat: ['#ffd257', '#fff', '#e0503a'][i % 3], k: 0.95 }); return tag(p, 'bicycle'); }
 // the drivable space the family's bus uses on the way home: a bus lane if there is one, otherwise a lane for cars
 const driveIdx = (() => { const pick = (k, south) => street.findIndex((q, i) => q === k && (!south || i >= 3)); for (const [k, sth] of [['bus', true], ['bus', false], ['cars', true], ['cars', false], ['parking', false], ['bikes', false]]) { const i = pick(k, sth); if (i >= 0) return i; } return 3; })();
 street.forEach((k, i) => { const z = zOf(i), east = i < 3, dir = east ? 0 : PI, v = east ? 1 : -1;
@@ -57,13 +60,13 @@ street.forEach((k, i) => { const z = zOf(i), east = i < 3, dir = east ? 0 : PI, 
   else if (k === 'bus') { B(g, CX, z, LEN, 3, 0, 0.1, '#c0664e', NOSH); for (let x = X1 + 5; x < X2; x += 8) blk(g, x, z, 2.4, 0.5, 0.1, 0.02, '#fff3d6', NOSH); for (const sd of [-1, 1]) blk(g, CX, z + sd * 1.42, LEN, 0.1, 0.1, 0.02, '#fff3d6', NOSH);
     if (i !== driveIdx) roll(makeBus(g, 0, z, dir, { colour: '#2e9b5a', sign: 'City Streets', riders: [[0, -0.6, 1], [1, 0.6, 3], [2, -0.6, 4], [3, 0.6, 2]] }), z, v * 2.2, X1 + 16); }
   else if (k === 'bikes') { B(g, CX, z, LEN, 3, 0, 0.1, '#3f9e6e', NOSH); for (let x = X1 + 4; x < X2; x += 6) blk(g, x, z, 0.6, 0.6, 0.1, 0.02, '#e9fbe9', NOSH); [0, 1, 2].forEach((n) => roll(cyclist(0, z + (n % 2 ? 0.5 : -0.5), dir, n + i), z + (n % 2 ? 0.5 : -0.5), v * (3.4 + n * 0.5), X1 + 6 + n * 15)); }
-  else if (k === 'trees') { B(g, CX, z, LEN, 3, 0, 0.26, '#d8cbb4'); B(g, CX, z, LEN - 0.6, 2.2, 0.26, 0.12, '#7fd65c', { tex: 'grass' }); for (let x = X1 + 3; x < X2; x += 5.5) { tree(g, x, 0.36, z, 1.85, ['#58b24a', '#e9a23a', '#6fbf4f', '#47a03f'][Math.abs(Math.round(x)) % 4]); for (const a of [1.8, 3.3]) B(g, x + a, z + (a > 2 ? 0.5 : -0.5), 0.4, 0.4, 0.38, 0.3, ['#e0503a', '#ffd257', '#fff', '#8a5fc2'][Math.round(x + a) & 3]); } }
-  else { B(g, CX, z, LEN, 3, 0, 0.25, '#f0e2c6', { tex: 'pave' }); for (let x = X1 + 8; x < X2; x += 12) { B(g, x, z + (i < 3 ? -0.9 : 0.9), 2.0, 0.55, 0.65, 0.14, '#c98a5a', { tex: 'board' }); for (const a of [-0.8, 0.8]) B(g, x + a, z + (i < 3 ? -0.9 : 0.9), 0.14, 0.45, 0.25, 0.4, '#2f3a55'); }
+  else if (k === 'trees') { B(g, CX, z, LEN, 3, 0, 0.26, '#d8cbb4'); B(g, CX, z, LEN - 0.6, 2.2, 0.26, 0.12, '#7fd65c', { tex: 'grass' }); for (let x = X1 + 3; x < X2; x += 5.5) { tag(tree(g, x, 0.36, z, 1.85, ['#58b24a', '#e9a23a', '#6fbf4f', '#47a03f'][Math.abs(Math.round(x)) % 4]), 'tree'); for (const a of [1.8, 3.3]) B(g, x + a, z + (a > 2 ? 0.5 : -0.5), 0.4, 0.4, 0.38, 0.3, ['#e0503a', '#ffd257', '#fff', '#8a5fc2'][Math.round(x + a) & 3]); } }
+  else { B(g, CX, z, LEN, 3, 0, 0.25, '#f0e2c6', { tex: 'pave' }); for (let x = X1 + 8; x < X2; x += 12) { B(g, x, z + (i < 3 ? -0.9 : 0.9), 2.0, 0.55, 0.65, 0.14, '#c98a5a', { tex: 'board' }); for (const a of [-0.8, 0.8]) B(g, x + a, z + (i < 3 ? -0.9 : 0.9), 0.14, 0.45, 0.25, 0.4, '#2f3a55'); looseThing(g, { kind: 'furniture', x, z: z + (i < 3 ? -0.9 : 0.9), w: 2.3, d: 0.8, y0: 0.24, y1: 0.95 }); }
     [0, 1, 2, 3].forEach((n) => { const x = X1 + 5 + n * 11, zz = z + (n % 2 ? 0.6 : -0.3), f = (n === 2 ? kid : person)(g, x, zz, 0, n + i * 2, { arms: n % 2 ? ['up', 'down'] : ['down', 'down'], step: 0.12 }); walkers.add(f, [[x, zz], [x + 9, zz + 0.3]], { loop: true, speed: 1.0 + n * 0.2 }); }); } });
-for (const sd of [-1, 1]) for (let x = X1 + 6; x < X2; x += 12) { B(g, x, sd * 8.75, 0.22, 0.22, 0.2, 4.7, '#2f3a55'); blk(g, x, sd * 8.3, 0.7, 0.7, 4.45, 0.36, '#fff', { shadow: false, mat: lampOn }); }
+for (const sd of [-1, 1]) for (let x = X1 + 6; x < X2; x += 12) { B(g, x, sd * 8.75, 0.22, 0.22, 0.2, 4.7, '#2f3a55'); blk(g, x, sd * 8.3, 0.7, 0.7, 4.45, 0.36, '#fff', { shadow: false, mat: lampOn }); looseThing(g, { kind: 'lamp', x, z: sd * 8.5, w: 0.9, d: 1.3, y0: 0.2, y1: 4.95 }); }
 // the family's bus, the shuttle that follows it if it passed any test, and a few people who wave
 const dz = zOf(driveIdx), theBus = makeBus(g, -12, dz, PI, { sign: 'Eco Town' }); family(theBus, { heads: [0.3, 0, -0.3], arms: [['up', 'down'], ['up', 'up'], ['down', 'up']] }); let busV = 0, busTo = -38;
-const pod = group(g, 6, 0.1, dz); if (shuttle.passed.length) { pod.rotation.y = PI; B(pod, 0, 0, 3.4, 1.9, 0.3, 1.9, '#f8f9fb'); B(pod, 0, 0, 3.44, 1.94, 1.1, 0.75, '#bfe6ff'); B(pod, 0, 0, 3.44, 1.94, 0.3, 0.3, TEAL); B(pod, 0, 0, 2.6, 1.5, 2.2, 0.2, TEAL); for (const a of [-1, 1]) for (const b of [-0.85, 0.85]) B(pod, a, b, 0.7, 0.3, 0, 0.7, '#2a2f3c'); }
+const pod = group(g, 6, 0.1, dz); if (shuttle.passed.length) { tag(pod, 'shuttle'); pod.rotation.y = PI; B(pod, 0, 0, 3.4, 1.9, 0.3, 1.9, '#f8f9fb'); B(pod, 0, 0, 3.44, 1.94, 1.1, 0.75, '#bfe6ff'); B(pod, 0, 0, 3.44, 1.94, 0.3, 0.3, TEAL); B(pod, 0, 0, 2.6, 1.5, 2.2, 0.2, TEAL); for (const a of [-1, 1]) for (const b of [-0.85, 0.85]) B(pod, a, b, 0.7, 0.3, 0, 0.7, '#2a2f3c'); }
 town.signals.forEach((q) => q.set('green'));
 
 // ---- the gateway on the bridge, and the Goal board on the square at its foot ---------------------------------------------------------------------
@@ -74,7 +77,7 @@ const GOALS = ['safe', 'btime', 'air', 'quiet', 'hospital', 'homes'], COLS = [-2
 const gb = (() => { const p = group(g, -52.2, 0.25, 13.5); p.rotation.y = -PI / 2; B(p, 0, 0, 16.2, 1.4, 0, 0.4, '#8d95a8'); B(p, 0, 0, 15.6, 1.0, 0.4, 7.6, '#2b3a55'); B(p, 0, 0, 16, 1.2, 8.0, 0.3, TEAL);
   board(p, 0, 6.95, 0.52, 9.4, 0.95, 0, (k, W, H) => { R(k, 0, 0, W, H, '#2b3a55'); T(k, 'The town’s goals', 50, H * 0.78, 7.6, '#fff'); }); B(p, 0, 0.5, 8.4, 0.06, 4.25, 2.6, PAPER);
   const frames = COLS.map((x) => glowMarks(frame(p, x, 4.42, 0.56, 2.4, 2.25, true, { fill: 0.92, t: 0.14 }))), placed = COLS.map((x) => { const c = card(p, 'safe', x, 4.44, 0.6, 2.36, 0, 'on'); c.visible = false; return c; });
-  const lamps = COLS.map((x) => blk(p, x, 0.3, 0.7, 0.5, 8.3, 0.5, '#fff', { shadow: false, mat: GL('#7d8598') })), cards = {};
+  const lamps = COLS.map((x) => blk(p, x, 0.3, 0.7, 0.5, 8.3, 0.5, '#fff', { shadow: false, mat: GL('#7d8598') })), cards = {}; tag(p, 'sign');
   GOALS.forEach((id, i) => { const x = -6.25 + i * 2.5, y = 1.35; board(p, x, y + 0.2, 0.52, 2.2, 1.9, 0, (k, W, H) => { R(k, 0, 0, W, H, '#3d4c6a'); k.strokeStyle = '#8d95a8'; k.lineWidth = 2.5; k.setLineDash([7, 6]); k.strokeRect(5, 5, W - 10, H - 10); });
     cards[id] = card(p, id, x, y, 0.58, 2.4); const h = hitBox(s, p, x, y, 0.5, 2.5, 2.3, 0.8, () => G.step === 'goals' && !busy && !G.picked.includes(id), () => toggle(id)); h.id = id; });
   COLS.forEach((x, n) => { const h = hitBox(s, p, x, 4.42, 0.6, 2.5, 2.3, 0.8, () => G.step === 'goals' && !busy && !!G.picked[n], () => toggle(G.picked[n])); h.slot = n; });
@@ -84,7 +87,8 @@ const gb = (() => { const p = group(g, -52.2, 0.25, 13.5); p.rotation.y = -PI / 
 town.group.children.forEach((m) => { if (m.isGroup && m.position.x > -60 && m.position.x < -49 && m.position.z > 9.5 && m.position.z < 24 && m.position.y < 0.4) m.visible = false; });
 // the family beside the board, and people at the bridge who wave when the district opens
 const standing = group(g, 0, 0, 0); standing.visible = false;
-fig(standing, -53.2, 0.25, 4.9, { ...FAMILY[0], k: 1.15, pack: '#ffd257', turn: -1.0, head: -0.4, arms: ['down', 'up'] }); fig(standing, -54.3, 0.25, 4.0, { ...FAMILY[1], k: FAMILY[1].k * 0.95, turn: -1.3, head: 0.4, arms: ['down', 'down'] }); fig(standing, -53.2, 0.25, 22.3, { ...FAMILY[2], k: FAMILY[2].k * 0.95, turn: -2.0, head: 0.3, arms: ['up', 'down'] });
+const standers = [fig(standing, -53.2, 0.25, 4.9, { ...FAMILY[0], k: 1.15, pack: '#ffd257', turn: -1.0, head: -0.4, arms: ['down', 'up'] }), fig(standing, -54.3, 0.25, 4.0, { ...FAMILY[1], k: FAMILY[1].k * 0.95, turn: -1.3, head: 0.4, arms: ['down', 'down'] }), fig(standing, -53.2, 0.25, 22.3, { ...FAMILY[2], k: FAMILY[2].k * 0.95, turn: -2.0, head: 0.3, arms: ['up', 'down'] })];
+standers.forEach((f, i) => tag(f, 'family', { order: i, size: i ? 'grown' : 'child', members: () => standers }));
 [[-72, -5.6, -2.2, 3], [-70.5, -6.2, -2.0, 6], [-73.6, -6.0, -2.4, 8], [-71, 5.8, -1.0, 2], [-73, 6.2, -0.9, 5]].forEach(([x, z, t, i]) => (i % 3 === 2 ? kid : person)(g, x, z, t, i, { y: 0.05, arms: ['up', 'up'] }));
 const greenBus = makeBus(g, -79, -1.5, 0, { colour: '#2e9b5a', sign: 'City Streets', riders: [[0, -0.6, 1], [0, 0.6, 3], [1, 0.6, 5], [2, -0.6, 2], [3, 0.6, 4]] });
 const spacePlates = street.map((k, i) => { const p = plate(s, SHORT[k], [0, 1.2 + (i % 2) * 1.6, zOf(i)], 'space') /* repair 1 Dec 2026: every second label sits higher so that neighbours never overlap */; p.hide = true; return p; });

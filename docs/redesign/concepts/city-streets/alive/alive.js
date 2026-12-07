@@ -2,7 +2,7 @@
 // the pointer, the limits, and starting and ending reactions. It knows nothing about City Streets, so that later games can use it too.
 //
 //   tag(object, kind, options)   marks a group or a block as a toy of one of the kinds in kinds.js and gives the object back.
-//                                options: when (a function: may it react now?), size ('child' or 'grown'), voice ('van', 'ambulance'), turns (the part that spins),
+//                                options: when (a function: may it react now?), size ('child' or 'grown'), voice ('van', 'ambulance'), turns (the part that spins) and axis ('x', 'y' or 'z', the axis it spins about; z unless the tag says otherwise),
 //                                amp (how large its movements are; a tall thing uses half by itself), hang (it hangs: it swings about its top), cone, low (a large piece of furniture),
 //                                members (for the family: a function that gives the three of them), box (a THREE.Box3 in the thing's own space, for an empty group), name
 //   settle()                     ends every running reaction at once and puts everything back (a part calls it before it throws its town away)
@@ -88,8 +88,10 @@ if (!OFF) {
     at = moved.length ? moved[0].i : host.children.length; for (const q of moved) I.add(q.m); host.children.splice(Math.min(at, host.children.length), 0, W); W.parent = host;
     return { W, I, host, moved, base: W.position.clone() }; }
   function unwrap(w) { const { W, I, host, moved } = w; const at = host.children.indexOf(W); if (at >= 0) host.children.splice(at, 1); W.parent = null;
+    // the part took the wrapper away itself while the thing reacted (it built the thing again, as a person's set() does): what was inside is no longer the part's, so it is not put back
+    if (at < 0) { for (const m of [...I.children]) I.remove(m); return; }
     const kids = [...I.children]; for (const m of kids) { I.remove(m); } const ordered = moved.map((q) => q.m).filter((m) => kids.includes(m)).concat(kids.filter((m) => !moved.some((q) => q.m === m)));
-    let i = at < 0 ? host.children.length : at; for (const m of ordered) { host.children.splice(Math.min(i, host.children.length), 0, m); m.parent = host; i++; } }
+    let i = at; for (const m of ordered) { host.children.splice(Math.min(i, host.children.length), 0, m); m.parent = host; i++; } }
   // the blocks of an empty tagged group: every visible block in its parent whose middle is inside its box and which is no larger than the box plus 0.6 units
   const boxesOf = new WeakMap();
   function collect(o) { const a = o.userData.alive; if (a.blocks && a.blocks.every((m) => m.parent === o.parent || m.parent && m.parent.userData.aliveWrapI)) return a.blocks; const P = o.parent; let all = boxesOf.get(P);
@@ -103,17 +105,20 @@ if (!OFF) {
     if (!list.length) { if (scan) scan.reactions.push({ name: nameOf(o), kind: a.kind, mode, moved: !!(KINDS[a.kind].piece || KINDS[a.kind].hoverPiece), sound: null, piece: true }); return null; }
     const old = reacting.get(o); if (old) { if (mode === 'hover' || old.mode === 'click') return null; end(old); }
     const { h, sy, amp } = sizeOf(o), lb = a.lbox, pivot = new THREE.Vector3((lb.min.x + lb.max.x) / 2, a.hang ? lb.max.y : lb.min.y, (lb.min.z + lb.max.z) / 2);
-    const lift = Math.min(0.9, Math.max(0.12, 0.18 * h)) / sy; const r = { o, mode, list, t0: performance.now() + (extra.delay || 0), end: endOf(list), amp, lift, pivot, w: null, moved: 0, name: nameOf(o), kind: a.kind };
-    reacting.set(o, r); if (scan) { r.rec = { name: r.name, kind: a.kind, mode, moved: false, sound: null }; scan.reactions.push(r.rec); apply(r, r.end * 0.45); apply(r, 0); }   // scan: the middle of the reaction is applied once and put back at once, so that the record shows the thing really moves
+    const lift = Math.min(1.2, Math.max(0.25, 0.3 * h)) / sy; const r = { o, mode, list, t0: performance.now() + (extra.delay || 0), end: endOf(list), amp, lift, pivot, w: null, moved: 0, name: nameOf(o), kind: a.kind };
+    reacting.set(o, r); if (scan) { r.rec = { name: r.name, kind: a.kind, mode, moved: false, sound: null }; scan.reactions.push(r.rec); apply(r, peakOf(r)); apply(r, 0); }   // scan: the middle of the reaction is applied once and put back at once, so that the record shows the thing really moves
     loop(); return r; }
   function apply(r, t) { if (!r.w) { if (!r.o.parent) return; r.w = wrap(r.o, r.pivot); } const s = stateAt(r.list, t, r.amp), W = r.w.W, D = Math.PI / 180;
     W.position.copy(r.w.base); W.position.y += s.dy * r.lift; W.rotation.set(s.rx * D, s.ry * D, s.rz * D); W.scale.set(1 + s.sx, 1 + s.sy, 1 + s.sx);
-    if (r.o.userData.alive.turns && s.spin) { const p = r.o.userData.alive.turns; if (r.spin0 === undefined) r.spin0 = p.rotation.y; } r.dev = Math.max(r.dev || 0, Math.abs(s.sx) + Math.abs(s.sy) + Math.abs(s.rx) * D + Math.abs(s.ry) * D + Math.abs(s.rz) * D + Math.abs(s.dy) * 0.2 + Math.abs(s.spin) * D); if (r.rec && r.dev > 0.004 && r.w && r.w.W.parent) r.rec.moved = true; }
-  function end(r) { if (r.w) unwrap(r.w); r.w = null; reacting.delete(r.o); }
+    if (r.o.userData.alive.turns && s.spin) { const p = r.o.userData.alive.turns; if (!r.tw && p.parent) { const T = new THREE.Group(); T.userData.aliveWrap = true; const kids = [...p.children]; for (const m of kids) T.add(m); p.add(T); r.tw = { T, p, kids }; }
+      if (r.tw) { const ax = r.o.userData.alive.axis || 'z'; r.tw.T.rotation.set(0, 0, 0); r.tw.T.rotation[ax] = s.spin * D; } } r.dev = Math.max(r.dev || 0, Math.abs(s.sx) + Math.abs(s.sy) + Math.abs(s.rx) * D + Math.abs(s.ry) * D + Math.abs(s.rz) * D + Math.abs(s.dy) * 0.2 + Math.abs(s.spin) * D); if (r.rec && r.dev > 0.004 && r.w && r.w.W.parent) r.rec.moved = true; }
+  // the moment of a reaction that is furthest from rest (scan.mjs holds it there for a picture, and the record checks it)
+  function peakOf(r) { if (r.peak !== undefined) return r.peak; let best = 0, bt = r.end * 0.3; for (let i = 1; i < 40; i++) { const t = r.end * i / 40, s = stateAt(r.list, t, 1), D = Math.PI / 180, d = Math.abs(s.sx) + Math.abs(s.sy) + (Math.abs(s.rx) + Math.abs(s.ry) + Math.abs(s.rz)) * D + Math.abs(s.dy) * 0.3; if (d > best) { best = d; bt = t; } } r.peak = bt; return bt; }
+  function end(r) { if (r.tw) { const { T, p, kids } = r.tw; T.removeFromParent(); for (const m of kids) if (m.parent === T) p.add(m); r.tw = null; } if (r.w) unwrap(r.w); r.w = null; reacting.delete(r.o); }
   function frame(now) { raf = 0; if (cur !== sceneSeen) { settleAll(); sceneSeen = cur; }
     const hold = scan && scan.hold != null ? scan.hold : null;   // scan.mjs can hold every reaction at one moment to take its picture
-    for (const r of [...reacting.values()]) { const t = hold === null ? now - r.t0 : Math.min(now - r.t0, hold * r.end); if (t < 0) continue; if (!r.o.parent || (hold === null && t >= r.end)) { end(r); continue; } apply(r, t); }
-    const more = stepPieces(now, hold === null ? undefined : hold * 400); if (reacting.size || more) raf = requestAnimationFrame(frame); }
+    for (const r of [...reacting.values()]) { const t = hold === null ? now - r.t0 : Math.min(now - r.t0, hold === 'peak' ? peakOf(r) : hold * r.end); if (t < 0) continue; if (!r.o.parent || (hold === null && t >= r.end)) { end(r); continue; } apply(r, t); }
+    const more = stepPieces(now, hold === null ? undefined : hold === 'peak' ? 240 : hold * 400); if (reacting.size || more) raf = requestAnimationFrame(frame); }
   const loop = () => { if (!raf) raf = requestAnimationFrame(frame); };
   let sceneSeen = cur;
   settleAll = () => { for (const r of [...reacting.values()]) end(r); clearPieces(); domSettle(); };
@@ -130,15 +135,21 @@ if (!OFF) {
     if (click) { const top = worldOf(o, new THREE.Vector3((lb.min.x + lb.max.x) / 2, lb.max.y, (lb.min.z + lb.max.z) / 2));
       if (K.piece === 'glint' && owner.local) { const nl = faceNormal(lb, owner.local), nw = nl.clone().transformDirection(o.matrixWorld); glint(sc, worldOf(o, owner.local), nw); }
       if (K.piece === 'leaves') { leaves(sc, top.clone().add(new THREE.Vector3(0, -0.6, 0)), sizeAt(top)); if (++treeClicks % 4 === 0) { bird(sc, top, top.clone().sub(cam.position), sizeAt(top)); play('chirp', sound); } }
-      if (K.piece === 'flash') flash(sc, top.clone().add(new THREE.Vector3(0, -0.3, 0)), 0.9);
+      if (K.piece === 'flash') flash(sc, top.clone().add(new THREE.Vector3(0, -0.3, 0)), 0.9 * sizeAt(top));
+      // a signal's lamps blink: two white flashes near the top of its head
+      if (K.piece === 'lamps') { const k = sizeAt(top); for (const dy of [0.45, 1.05]) flash(sc, top.clone().add(new THREE.Vector3(0, -dy * Math.min(1, (lb.max.y - lb.min.y) / 4), 0)), 0.55 * k, 420); }
+      // a car's or a bus's lamps blink: two white flashes at the end that faces the camera, when the tag does not say where its lamps are
+      if (K.piece === 'headlamps' && !a.lamps) { const lx = lb.max.x - lb.min.x, lz = lb.max.z - lb.min.z, alongX = lx >= lz, c = lb.getCenter(new THREE.Vector3()), y = lb.min.y + (lb.max.y - lb.min.y) * 0.38;
+        const ends = [-1, 1].map((e) => worldOf(o, new THREE.Vector3(alongX ? (e < 0 ? lb.min.x : lb.max.x) : c.x, y, alongX ? c.z : (e < 0 ? lb.min.z : lb.max.z)))); const near = ends[0].distanceTo(cam.position) < ends[1].distanceTo(cam.position) ? -1 : 1;
+        for (const side of [-0.3, 0.3]) { const w = alongX ? lz : lx, p = new THREE.Vector3(alongX ? (near < 0 ? lb.min.x : lb.max.x) : c.x + side * w, y, alongX ? c.z + side * w : (near < 0 ? lb.min.z : lb.max.z)); flash(sc, worldOf(o, p), 0.5 * sizeAt(top), 420); } }
       if (K.piece === 'ripple' && owner.local) ring(sc, worldOf(o, owner.local), 2.5, 600, '#eaf6ff');
       if (K.piece === 'blink' && a.figures) blink(a.figures);
       if (K.bird) bird(sc, top, top.clone().sub(cam.position), sizeAt(top));
       if (K.piece === 'headlamps' && a.lamps) for (const p of a.lamps()) flash(sc, p, 0.7, 240); }
     else if (K.hoverPiece && owner.local) ring(sc, worldOf(o, owner.local), 1.2, 400, '#eaf6ff');
     play(K.sound, sound); if (click && a.kind === 'clock') setTimeout(() => play('tick', {}), 650); loop(); }
-  // the clock's figures blink brighter twice within 0.4 seconds and keep showing the same time
-  function blink(m) { if (m.userData.aliveBlink) return; m.userData.aliveBlink = true; const c0 = m.color.clone(); [0, 200].forEach((t) => { setTimeout(() => m.color.copy(c0).multiplyScalar(1.9), t); setTimeout(() => m.color.copy(c0), t + 110); }); setTimeout(() => { m.color.copy(c0); m.userData.aliveBlink = false; }, 420); }
+  // the clock's figures blink white twice within half a second and keep showing the same time
+  function blink(m) { if (m.userData.aliveBlink) return; m.userData.aliveBlink = true; const c0 = m.color.clone(); const lit = c0.r + c0.g + c0.b > 2.4 ? c0.clone().multiplyScalar(2.6) : new THREE.Color('#ffffff');   // figures drawn on a texture already have a white colour, so they are lit past white if (scan && scan.hold != null) { m.color.copy(lit); const back = () => { if (scan.hold != null) { setTimeout(back, 200); return; } m.color.copy(c0); m.userData.aliveBlink = false; }; setTimeout(back, 200); return; } [0, 260].forEach((t) => { setTimeout(() => m.color.copy(lit), t); setTimeout(() => m.color.copy(c0), t + 160); }); setTimeout(() => { m.color.copy(c0); m.userData.aliveBlink = false; }, 520); }
   function doDom(owner, mode) { const K = KINDS[owner.kind], click = mode === 'click'; let name = click ? K.click : K.hover, fifth = false;
     if (owner.kind === 'florence' && click) { floClicks++; if (floClicks % 5 === 0) { name = 'flo-spin'; fifth = true; } }
     const anim = domMove(owner.el, name, click); if (!anim && !click) return; if (scan) { const rec = { name: domName(owner.el), kind: owner.kind, mode, moved: false, sound: null }; scan.reactions.push(rec);
@@ -149,7 +160,7 @@ if (!OFF) {
     // the ground: a ring where it was clicked, on the real surface when the click meets one that faces up (the hospital's rise, the table top)
     let p = owner.point; try { const hits = rayAt(x, y).intersectObject(cur.scene, true).filter((h) => h.object.isMesh && h.object.material && h.object.material.visible !== false && !h.object.userData.alivePiece && visibleChain(h.object, cur.scene) && !(h.object.material.transparent && h.object.material.opacity < 0.3));
       if (hits[0] && hits[0].face && hits[0].face.normal.clone().transformDirection(hits[0].object.matrixWorld).y > 0.6) p = hits[0].point; } catch (e) { /* the plain ground is used */ }
-    ring(cur.scene, p, 1.2, 300, '#f4f8ff'); play('tup', {}); loop(); if (scan) scan.reactions.push({ name: 'ground', kind: 'ground', mode: 'click', moved: true }); }
+    ring(cur.scene, p, 2.6 * sizeAt(p), 600, '#d4e8ff'); play('tup', {}); loop(); if (scan) scan.reactions.push({ name: 'ground', kind: 'ground', mode: 'click', moved: true }); }
 
   // ---- the pointer ---------------------------------------------------------------------------------------------------------------------------
   // hover: a mouse only; it starts after the pointer has rested on a thing for 80 milliseconds without moving faster than 1200 pixels a second over it,
@@ -193,7 +204,7 @@ if (!OFF) {
     // where a toy can be reached now (things move), by its name
     reach(name) { const o = findToys().find((q) => nameOf(q) === name); if (o) return isLive(o) ? reach3d(o) : null; const t = domToys().find((q) => domName(q.el) === name); return t ? reachDom(t.el) : null; },
     // holds every reaction at a share of its length (0.5 is the middle), or lets them run again (null)
-    freeze(share) { scan.hold = share; for (const el of document.querySelectorAll('*')) for (const a of el.getAnimations ? el.getAnimations() : []) { if (share === null) a.play(); else { a.pause(); a.currentTime = (a.effect.getTiming().duration || 0) * share; } } loop(); },
+    freeze(share) { scan.hold = share; const ds = share === 'peak' ? 0.28 : share; for (const el of document.querySelectorAll('*')) for (const a of el.getAnimations ? el.getAnimations() : []) { if (share === null) a.play(); else { a.pause(); a.currentTime = (a.effect.getTiming().duration || 0) * ds; } } loop(); },
     // true when no reaction is running and no thing is wrapped
     atRest() { let wraps = 0; if (cur) cur.scene.traverse((o) => { if (o.userData.aliveWrap) wraps++; }); return { reacting: reacting.size, wraps, pieces: piecesAlive(), dom: domBusy() }; },
     // every box the ray at a pixel meets, nearest first (to find out why a thing cannot be reached)

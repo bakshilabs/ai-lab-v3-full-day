@@ -72,7 +72,7 @@ s.tick = (t) => { if (R.edit.on) R.lightPaths(hover && hover.stop ? hover.stop.i
 // ---- the cards of two mornings, side by side in the band: people in three rows, large enough to count ---------------------------------------
 const FIG = (c) => `<svg class="pg" viewBox="0 0 12 18" aria-hidden="true"><rect x="2" y="7" width="8" height="10" rx="1.5" fill="${c}" stroke="#1f2a44" stroke-width="1.2"/><rect x="2.6" y="0.8" width="6.8" height="6.4" rx="1.5" fill="#f8e0bc" stroke="#1f2a44" stroke-width="1.2"/></svg>`;
 const row = (label, list) => `<div class="mrow3"><span>${esc(label)}</span><span class="figs">${list.map((p) => FIG(SHIRT[p.id])).join('')}</span><em>${list.length}</em></div>`;
-function card(i, title, keep) { const { m } = S.mornings[i], el = document.createElement('div'); el.className = `mcard${keep ? '' : ' now'}`;
+function card(i, title, keep) { const { m } = S.mornings[i], el = document.createElement('div'); el.className = `mcard${keep ? '' : ' now'}`; el.dataset.alive = 'panel';
   el.innerHTML = `<b>${esc(title)}</b><small>${m.stops.length} ${m.stops.length === 1 ? 'stop' : 'stops'}. The bus finished at ${clockText(m.ends)}.</small>${row('On time', m.people.filter((p) => p.result === 'onTime'))}${row('Late', m.people.filter((p) => p.result === 'late'))}${row('Left at home', m.people.filter((p) => p.result === 'home'))}`;
   if (keep) { const b = btn('Keep this morning', 'sun', () => choose(i)); b.dataset.keep = i; el.append(b); } return el; }
 

@@ -6,6 +6,7 @@ import { B, blk, group, fig, place, soft, FAMILY, SHIRTS, SKIN, HAIR, THREE, dim
 import { newScene, setScene, start, tw, wait, glide, hitBox, plate, glowMarks, hot, ease, QS } from '../../level-kit/stage.js';
 import { beep, chime, jingle } from '../../level-kit/sound.js';
 import { buildDistrict, districtLook } from '../district/district.js';
+import { tag } from '../alive/alive.js'; import { aliveDistrict, looseThing } from '../alive/district-things.js';   // everything a child sees responds (../ALIVE-PLAN.md)
 import { readRecord, writeRush, monday, changesFor, apply, tenWords, CHECKS, POLL, BOARD, POSTS, SHUTTLE, NIGHT_CHECKS, night, nightReport, shuttleByDay, shuttleByNight } from './model.js';
 
 setPlace({ number: 2, town: 'City Streets', level: 'Morning Rush', label: 'This is a first build. Its words are placeholders.' });
@@ -16,7 +17,7 @@ const S = { o1: monday(rec), change: null, o2: null, kept: false, stamps: [null,
 S.fri = night({ board: 0, posts: 0, shuttle: 0 }, rec);
 
 // ---- the clock in the corner, and the board that lies over the picture -------------------------------------------------------------------
-const dclock = document.createElement('div'); dclock.className = 'dclock'; $('view').append(dclock);
+const dclock = document.createElement('div'); dclock.className = 'dclock'; dclock.dataset.alive = 'panel'; $('view').append(dclock);
 const ov = document.createElement('div'); ov.id = 'ov'; $('view').append(ov);
 let town = null, clockAt = '';
 function setClock(day, h, m) { const key = `${day}${h}:${m}`; if (key === clockAt) return; clockAt = key; dclock.innerHTML = `<small>${esc(day)}</small>${h}:${String(m).padStart(2, '0')}`; if (town) town.setClock(h, m); }
@@ -32,7 +33,7 @@ function board({ title, checks, cols, stamps = null, foot = [], each = '', tried
   const triedRow = tried ? `<div class="tried"><b>${esc(tried.label)}<small>Click one to see it again.</small></b><div class="tryrow"><div class="chips">${tried.items.map((t, i) => `<button class="trybtn${t.on ? ' on' : ''}" data-t="${i}" aria-pressed="${!!t.on}" title="${esc(t.tip || '')}">${esc(t.words)}</button>`).join('')}</div><div class="pager" hidden><button class="pg" data-d="-1">▲ Earlier</button><button class="pg" data-d="1">▼ More</button></div></div>${tried.note ? `<p class="shown">${esc(tried.note)}</p>` : ''}</div>` : '';
   const cell = (c, o, other) => { const v = o[c.id], diff = other && other[c.id] !== v; return `<div class="cell${diff ? ' diff' : ''}">${c.id === 'poll' ? `${pollBar(v)}<small>${POLL[v]}</small>` : `${tens(v)}<small>${tenWords(v)}${each}</small>`}</div>`; };
   const rows = checks.map((c, i) => `<div class="orow"><b>${esc(c.name)}</b>${cols.map((col, k) => cell(c, col.o, cols.length > 1 ? cols[1 - k].o : null)).join('')}${stamps ? `<div class="stampset">${[['happy', HAPPY, 'I am happy with this'], ['change', CHANGE, 'I would change this']].map(([kind, pic, words]) => `<button class="stamp${stamps[i] === kind ? ' on' : ''}" data-row="${i}" data-kind="${kind}" aria-pressed="${stamps[i] === kind}">${pic}${words}</button>`).join('')}</div>` : ''}</div>`).join('');
-  return `<div class="dim"></div><div class="board${tried || low ? ' hastried' : ''}" style="--cols:${cols.length};--last:${stamps ? 372 : 0}px"><h2><div>${esc(title)}</div>${cols.map((c) => `<span>${esc(c.name)}</span>`).join('')}${stamps ? '<span>Your stamps</span>' : ''}</h2>${rows}${triedRow}${foot.length ? `<ul class="foot">${foot.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}</div>`;
+  return `<div class="dim"></div><div data-alive="panel" class="board${tried || low ? ' hastried' : ''}" style="--cols:${cols.length};--last:${stamps ? 372 : 0}px"><h2><div>${esc(title)}</div>${cols.map((c) => `<span>${esc(c.name)}</span>`).join('')}${stamps ? '<span>Your stamps</span>' : ''}</h2>${rows}${triedRow}${foot.length ? `<ul class="foot">${foot.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}</div>`;
 }
 
 // ---- the town, with its light ------------------------------------------------------------------------------------------------------------
@@ -40,7 +41,7 @@ function board({ title, checks, cols, stamps = null, foot = [], each = '', tried
 function makeTown({ better, dark = 0, hour, minute = 0 }) {
   const look = districtLook({ better, night: dark, view: 'high' });
   if (dark) Object.assign(look, { lightPower: 1.0, sunPower: 0.9, bloom: 0.8 }); else Object.assign(look, { sun: [58, 40, 36], sunPower: look.sunPower * 1.18, sunColour: '#ffdcae', bloom: 0.5 });   // a low morning sun: long soft shadows, so the high view is not pale and flat
-  const s = newScene(dark ? 56 : 112, look); town = buildDistrict(s.g, { better, night: dark, hour, minute, stops: false, lampLights: 6 }); clockAt = '';
+  const s = newScene(dark ? 56 : 112, look); town = buildDistrict(s.g, { better, night: dark, hour, minute, stops: false, lampLights: 6 }); aliveDistrict(town); clockAt = '';
   Object.assign(s, { town, look, better, dark, still: true, minAspect: 1.7, bloom: look.bloom, ao: 0.85, mine: group(s.g, 0, 0, 0) });
   s.aim = (x, z) => { s.sun.position.set(x + look.sun[0], look.sun[1], z + look.sun[2]); s.sun.target.position.set(x, 0, z); };
   s.haze = (view, sec = 1.2) => { const to = districtLook({ better, night: dark, view }).haze * (view === 'street' ? 0.8 : 1), from = s.scene.fog.density; return tw(sec, (k) => { s.scene.fog.density = from + (to - from) * ease(k); }); };
@@ -51,13 +52,13 @@ const flatMat = (hex) => new THREE.MeshBasicMaterial({ color: hex });
 
 // ---- people and vehicles -----------------------------------------------------------------------------------------------------------------
 const LEGS = ['#2b3a55', '#4a556e', '#5a4a3c'];
-const person = (g, i, k = 1, o = {}) => fig(g, 0, 0.25, 0, { shirt: SHIRTS[i % 6], legs: LEGS[i % 3], hair: HAIR[(i * 3) % 5], skin: SKIN[(i * 7) % 4], long: i % 3 === 0, k, ...o });
+const person = (g, i, k = 1, o = {}) => tag(fig(g, 0, 0.25, 0, { shirt: SHIRTS[i % 6], legs: LEGS[i % 3], hair: HAIR[(i * 3) % 5], skin: SKIN[(i * 7) % 4], long: i % 3 === 0, k, ...o }), 'person', { size: 'grown' });
 // one of the family, carrying a small flag so that the child can find them from high up
-function flagged(g, n, k) { const p = fig(g, 0, 0.25, 0, { ...FAMILY[n], k: k * FAMILY[n].k, arms: ['down', 'up'], pack: n === 0 ? '#ffd257' : undefined }); B(p, 0.44, 0, 0.07, 0.07, 0.5, 2.3, INK, { raw: true }); blk(p, 0.86, 0, 0.8, 0.06, 2.25, 0.52, '#ff5a36', { shadow: false, mat: flatMat('#ff5a36') }); return p; }
+function flagged(g, n, k) { const p = tag(fig(g, 0, 0.25, 0, { ...FAMILY[n], k: k * FAMILY[n].k, arms: ['down', 'up'], pack: n === 0 ? '#ffd257' : undefined }), 'person', { size: n ? 'grown' : 'child' }); B(p, 0.44, 0, 0.07, 0.07, 0.5, 2.3, INK, { raw: true }); blk(p, 0.86, 0, 0.8, 0.06, 2.25, 0.52, '#ff5a36', { shadow: false, mat: flatMat('#ff5a36') }); return p; }
 const CARS = ['#c9483a', '#2f6fb5', '#e0a21c', '#e8e2d2', '#56657f', '#7a4f8a', '#2e8b57', '#d9682a'];
 // a car, a bus or a shuttle. Its front points along +x. lights adds headlights and rear lights for the night
 function vehicle(g, kind, i = 0, k = 1, lights = false) {
-  const p = group(g, 0, 0, 0), b = (x, z, w, d, y, h, c) => B(p, x, z, w, d, y, h, c, { raw: true }); p.scale.setScalar(k);
+  const p = tag(group(g, 0, 0, 0), kind === 'bus' ? 'bus' : kind === 'shuttle' ? 'shuttle' : 'car'), b = (x, z, w, d, y, h, c) => B(p, x, z, w, d, y, h, c, { raw: true }); p.scale.setScalar(k);
   const L = kind === 'bus' ? 9.6 : kind === 'shuttle' ? 4.6 : 4.1, W = kind === 'bus' ? 2.6 : kind === 'shuttle' ? 2.1 : 2, pane = lights ? glowMat('#ffe9b0', 1.5) : flatMat('#bfe6ff');
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) b(sx * L * 0.3, sz * W * 0.46, 0.8, 0.3, 0, 0.8, '#1a2236');
   if (kind === 'bus') { b(0, 0, L, W, 0.4, 2.7, '#2e9b5a'); b(0, 0, L + 0.06, W + 0.06, 1.5, 1.0, '#1f2a44'); for (let n = -3; n <= 3; n++) blk(p, n * 1.25, 0, 0.95, W + 0.1, 1.62, 0.76, '#bfe6ff', { shadow: false, mat: pane }); b(0, 0, L, W, 3.1, 0.16, '#f4ead6'); blk(p, L / 2 - 0.3, 0, 0.5, W + 0.12, 2.5, 0.5, '#ffdf3d', { shadow: false, mat: flatMat('#ffd23d') }); }
@@ -92,7 +93,7 @@ const SPOTS = [   // the four places that glow at nine o'clock: where the yellow
 function buildMorning(s, o, change) {
   const g = group(s.mine, 0, 0, 0), big = group(g, 0, 0, 0), veh = group(g, 0, 0, 0), rows = group(g, 0, 0, 0), marks = group(g, 0, 0, 0), movers = []; rows.visible = false; marks.visible = false;
   // the family at the foot of the clock tower, large, with their flags (the first picture)
-  const fam = group(g, -29.6, -0.12, 5.9); [0, 1, 2].forEach((n) => { const p = fig(fam, 0, 0, 0, { ...FAMILY[n], pack: n === 0 ? '#ffd257' : undefined, arms: n === 0 ? ['up', 'down'] : n === 2 ? ['down', 'up'] : ['down', 'down'] }); p.position.set([0, 0.5, 0.3][n], 0.25, [0, 1.55, -1.5][n]); p.rotation.y = -1.9 + n * 0.25; });
+  const fam = group(g, -29.6, -0.12, 5.9); [0, 1, 2].forEach((n) => { const p = fig(fam, 0, 0, 0, { ...FAMILY[n], pack: n === 0 ? '#ffd257' : undefined, arms: n === 0 ? ['up', 'down'] : n === 2 ? ['down', 'up'] : ['down', 'down'] }); p.position.set([0, 0.5, 0.3][n], 0.25, [0, 1.55, -1.5][n]); p.rotation.y = -1.9 + n * 0.25; tag(p, 'family', { order: n, size: n ? 'grown' : 'child', members: () => fam.children }); });
   // travellers, three and a half times life size so that they can be seen from high up. Seven go to each place, and one of each seven is one of the family
   const cs = [4.5, 7.5], cn = [4.5, -6], K = 5;
   const ways = [
@@ -140,7 +141,7 @@ function buildMorning(s, o, change) {
   m.set(0); return m;
 }
 // what a change looks like in the town: a tall yellow sign that can be seen from high up, and the thing itself where that is simple to draw
-function changeMark(g, twn, ch) { const { x, z } = twn.toWorld(ch.spot[0], ch.spot[1]), p = group(g, x, 0, z), b = (px, pz, w, d, y, h, c) => B(p, px, pz, w, d, y, h, c, { raw: true });
+function changeMark(g, twn, ch) { const { x, z } = twn.toWorld(ch.spot[0], ch.spot[1]), p = tag(group(g, x, 0, z), 'sign'), b = (px, pz, w, d, y, h, c) => B(p, px, pz, w, d, y, h, c, { raw: true });
   b(0, -3.2, 0.5, 0.5, 0, 8, '#2f3a55'); blk(p, 0, -3.2, 5.4, 0.5, 8, 3.2, '#ffdf3d', { mat: flatMat('#ffd23d') }); blk(p, 0, -3.2, 4.2, 0.6, 9.2, 0.8, INK, { shadow: false, mat: flatMat(INK) });
   if (ch.id === 'crossing' || ch.id === 'slow') for (let i = -2; i <= 2; i++) blk(p, 0, i * 1.1, 6, 0.6, 0.12, 0.04, '#fff', { shadow: false, mat: flatMat('#fffdf4') });
   if (ch.id === 'farstop' || ch.id === 'morebus' || ch.id === 'roundbus') { for (const sx of [-2.2, 2.2]) b(sx, 2.2, 0.3, 0.3, 0, 3.6, '#2f3a55'); b(0, 2.2, 5.6, 2.4, 3.6, 0.4, '#ff7a2f'); B(p, 0, 3.1, 5, 0.15, 0.6, 2.8, '#bfe6ff', { op: 0.5 }); }
@@ -157,11 +158,11 @@ function buildNight(s) {
   b(-15.5, 21.1, 22, 1.7, 0.1, 0.06, '#d8cbb0');   // a waiting strip along the kerb, laid for the concert
   // the queue: the family at the front beside the gate, a steward, and twenty more people. Two people who cannot walk far wait beside the shuttle sign
   N.queue = []; for (let j = 0; j < 20; j++) { const p = person(g, j + 3, 0.95 + ((j * 5) % 4) * 0.09, { arms: j % 6 === 2 ? ['up', 'down'] : ['down', 'down'] }); p.position.set(-10.5 - Math.floor(j / 2) * 1.3, 0.16, 20.65 + (j % 2) * 0.9); p.rotation.y = 0.15 + ((j * 3) % 5) * 0.12; N.queue.push(p); }
-  const fam = group(g, -8.1, -0.1, 21.1); [0, 1, 2].forEach((n) => { const p = fig(fam, [0, 1.2, -1.1][n], 0.25, [0.4, -0.3, -0.4][n], { ...FAMILY[n], turn: 0.3 + n * 0.2, pack: n === 0 ? '#ffd257' : undefined, arms: n === 0 ? ['up', 'down'] : ['down', 'down'] }); p.userData.n = n; });
-  fig(g, -5.9, 0.16, 21.3, { shirt: '#d7e83a', legs: '#2b3a55', hat: '#e9ad1c', skin: SKIN[1], k: 1.25, turn: -0.6, arms: ['fwd', 'down'] });
+  const fam = group(g, -8.1, -0.1, 21.1); [0, 1, 2].forEach((n) => { const p = fig(fam, [0, 1.2, -1.1][n], 0.25, [0.4, -0.3, -0.4][n], { ...FAMILY[n], turn: 0.3 + n * 0.2, pack: n === 0 ? '#ffd257' : undefined, arms: n === 0 ? ['up', 'down'] : ['down', 'down'] }); p.userData.n = n; tag(p, 'family', { order: n, size: n ? 'grown' : 'child', members: () => fam.children }); });
+  tag(fig(g, -5.9, 0.16, 21.3, { shirt: '#d7e83a', legs: '#2b3a55', hat: '#e9ad1c', skin: SKIN[1], k: 1.25, turn: -0.6, arms: ['fwd', 'down'] }), 'person', { size: 'grown' });
   const stick = fig(g, -24.6, 0.16, 21.3, { shirt: '#8a7a5a', legs: '#4a556e', hair: '#d8d8d8', skin: SKIN[3], k: 1.2, turn: 0.3, hat: '#5a4a3c', arms: ['down', 'fwd'] }); B(stick, 0.38, 0.55, 0.07, 0.07, 0, 1.05, '#6a4a30', { raw: true });
   const parent = fig(g, -26, 0.16, 21.1, { shirt: '#c98a5a', legs: '#2b3a55', hair: HAIR[4], skin: SKIN[1], k: 1.25, long: true, turn: 0.2, arms: ['fwd', 'fwd'] }); fig(parent, 0, 0.62, 0.36, { k: 0.5, shirt: '#ffd257', hair: HAIR[2], skin: SKIN[1] });
-  N.frail = [stick, parent];
+  N.frail = [stick, parent]; N.frail.forEach((p) => tag(p, 'person', { size: 'grown' }));
   // the cars that come to collect people, the buses, and two shuttles in their bay
   N.cars = [[-19, 16.5], [-13, 16.5], [-7, 16.5], [-22, 19.1], [-15.5, 19.1], [-9, 19.1]].map(([x, z], i) => { const c = vehicle(g, 'car', i + 1, 1, true); c.position.set(x, 0, z); c.rotation.y = z < 18 ? Math.PI : 0; c.userData.x = x; return c; });
   N.fumes = blk(g, -15, 18, 26, 6, 1.2, 3.4, '#fff', { shadow: false, mat: soft('#b8ae98', 0.2) }); N.fumes.renderOrder = 2;
@@ -170,7 +171,7 @@ function buildNight(s) {
   N.walkers = Array.from({ length: 12 }, (_, j) => { const p = person(g, j + 60, 1.35 + (j % 3) * 0.12, { arms: j % 4 === 0 ? ['up', 'down'] : ['down', 'down'] }); p.userData.z = 15.8 + (j % 4) * 0.75; return p; });
   // the bus stop board, with a small map of tonight's route that is drawn again at every click
   const sheet = (w, h, pw, ph, x, y, z) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), new THREE.MeshBasicMaterial({ map: tex, fog: false })); m.position.set(x, y, z); g.add(m); return { cv, tex, x: cv.getContext('2d') }; };
-  const BX = -15.2, BZ = 15.6, BY = 1.6; for (const sx of [-2.3, 2.3]) b(BX + sx, BZ - 0.2, 0.26, 0.26, 0.2, 1.4 + BY, '#1f2a44'); b(BX, BZ - 0.2, 5.6, 0.3, 1.5 + BY, 3.7, '#1f2a44'); b(BX, BZ - 0.2, 6, 1, 5.2 + BY, 0.3, '#2e9b5a');
+  const BX = -15.2, BZ = 15.6, BY = 1.6, SX0 = -21.4; for (const sx of [-2.3, 2.3]) b(BX + sx, BZ - 0.2, 0.26, 0.26, 0.2, 1.4 + BY, '#1f2a44'); b(BX, BZ - 0.2, 5.6, 0.3, 1.5 + BY, 3.7, '#1f2a44'); b(BX, BZ - 0.2, 6, 1, 5.2 + BY, 0.3, '#2e9b5a');
   const bd = sheet(520, 340, 5.2, 3.4, BX, 3.35 + BY, BZ - 0.02);
   N.drawBoard = (n) => { const x = bd.x, P = [[70, 250], [260, 80], [450, 250]]; x.fillStyle = '#fff6de'; x.fillRect(0, 0, 520, 340); x.lineCap = 'round'; x.strokeStyle = n === 2 ? '#c9c2b0' : INK; x.lineWidth = n === 2 ? 6 : 12; x.setLineDash(n === 2 ? [14, 14] : []); x.beginPath(); x.moveTo(...P[0]); x.lineTo(...P[1]); x.lineTo(...P[2]); x.stroke(); x.setLineDash([]);
     if (n === 2) { x.strokeStyle = '#f2a900'; x.lineWidth = 20; x.beginPath(); x.moveTo(...P[0]); x.lineTo(...P[2]); x.stroke(); }
@@ -178,9 +179,10 @@ function buildNight(s) {
     x.fillStyle = '#2e9b5a'; x.fillRect(34, 232, 26, 44); x.fillRect(82, 232, 26, 44); x.fillRect(34, 220, 74, 14);                                  // the park gate
     for (let i = 0; i < 3; i++) { x.fillStyle = '#d2553a'; x.beginPath(); x.moveTo(410 + i * 34, 236); x.lineTo(427 + i * 34, 214); x.lineTo(444 + i * 34, 236); x.fill(); x.fillStyle = '#ffd98a'; x.fillRect(414 + i * 34, 236, 26, 30); }   // the far homes
     const buses = n === 0 ? 1 : 5; for (let i = 0; i < buses; i++) { x.fillStyle = '#2e9b5a'; x.fillRect(150 + i * 46, 292, 38, 22); x.fillStyle = '#bfe6ff'; x.fillRect(155 + i * 46, 296, 28, 9); } bd.tex.needsUpdate = true; };
+  looseThing(g, { kind: 'sign', x: BX, z: BZ - 0.1, w: 6.4, d: 1.2, y0: 0, y1: BY + 5.6 }); looseThing(g, { kind: 'sign', x: SX0, z: BZ - 0.1, w: 4.5, d: 1.2, y0: 0, y1: BY + 5.0 });
   N.boardFrame = group(g, BX, BY, BZ); for (const [x, y, w, h] of [[0, 1.42, 6, 0.18], [0, 5.2, 6, 0.18], [-2.92, 1.5, 0.18, 3.8], [2.92, 1.5, 0.18, 3.8]]) blk(N.boardFrame, x, 0.06, w, 0.12, y, h, '#ffdf3d', { shadow: false, mat: flatMat('#ffdf3d') });
   // the posts at the mouth of the park road. When they are up they still sink for a bus
-  const PX = -3.2; N.posts = [15.5, 16.75, 18, 19.25, 20.5].map((z) => { const p = group(g, PX, 0, z); B(p, 0, 0, 0.5, 0.5, 0, 1.5, '#e9e4d8', { raw: true }); blk(p, 0, 0, 0.56, 0.56, 1.05, 0.3, '#ffdf3d', { shadow: false, mat: glowMat('#ffd23d', 1.5) }); return p; });
+  const PX = -3.2; N.posts = [15.5, 16.75, 18, 19.25, 20.5].map((z) => { const p = tag(group(g, PX, 0, z), 'furniture'); B(p, 0, 0, 0.5, 0.5, 0, 1.5, '#e9e4d8', { raw: true }); blk(p, 0, 0, 0.56, 0.56, 1.05, 0.3, '#ffdf3d', { shadow: false, mat: glowMat('#ffd23d', 1.5) }); return p; });
   N.postPlace = glowMarks(place(g, PX, 18, 3.6, 7, 0.12, { h: 0.08 }));
   // the shuttle sign: a picture of a shuttle and, beside it, who it carries tonight
   const SX = -21.4, SZ = 15.6; b(SX, SZ - 0.2, 0.26, 0.26, 0.2, 1.6 + BY, '#1f2a44'); b(SX, SZ - 0.2, 3.9, 0.3, 1.7 + BY, 2.9, '#1f2a44'); const sg = sheet(360, 260, 3.5, 2.5, SX, 3.15 + BY, SZ - 0.02);
@@ -190,7 +192,7 @@ function buildNight(s) {
     sg.tex.needsUpdate = true; };
   N.signFrame = group(g, SX, BY, SZ); for (const [x, y, w, h] of [[0, 1.62, 4.3, 0.18], [0, 4.6, 4.3, 0.18], [-2.06, 1.7, 0.18, 3], [2.06, 1.7, 0.18, 3]]) blk(N.signFrame, x, 0.06, w, 0.12, y, h, '#ffdf3d', { shadow: false, mat: flatMat('#ffdf3d') });
   // lanterns across the road, lit when the road is closed to cars
-  N.lanternMat = glowMat(LANTERNS[S.lantern][1], 1.9); N.lanterns = group(g, 0, 0, 0); for (const x of [-25, -17.5, -10]) { for (const z of [15.3, 21.2]) B(N.lanterns, x, z, 0.2, 0.2, 0, 6.2, '#2f3a55', { raw: true }); for (let i = 0; i < 6; i++) { const u = (i + 0.5) / 6; blk(N.lanterns, x, 14.8 + u * 6.4, 0.55, 0.55, 5.9 - Math.sin(u * Math.PI) * 0.9, 0.7, '#fff', { shadow: false, mat: N.lanternMat }); } }
+  N.lanternMat = glowMat(LANTERNS[S.lantern][1], 1.9); N.lanterns = tag(group(g, 0, 0, 0), 'lamp'); for (const x of [-25, -17.5, -10]) { for (const z of [15.3, 21.2]) B(N.lanterns, x, z, 0.2, 0.2, 0, 6.2, '#2f3a55', { raw: true }); for (let i = 0; i < 6; i++) { const u = (i + 0.5) / 6; blk(N.lanterns, x, 14.8 + u * 6.4, 0.55, 0.55, 5.9 - Math.sin(u * Math.PI) * 0.9, 0.7, '#fff', { shadow: false, mat: N.lanternMat }); } }
   // what can be tapped, and its sign
   const can = () => S.step === 'gate';
   hitBox(s, g, BX, 1.5, BZ, 6.4, 6, 2.4, can, () => turn('board')); hitBox(s, g, PX, 0, 18, 3.6, 3.4, 7.6, can, () => turn('posts')); hitBox(s, g, SX, 1.5, SZ, 4.6, 5.4, 2.4, can, () => turn('shuttle'));

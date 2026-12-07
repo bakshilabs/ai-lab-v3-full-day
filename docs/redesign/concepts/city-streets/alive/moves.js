@@ -8,19 +8,19 @@ import { THREE } from '../../level-kit/stage.js';
 const kf = (t, keys) => { if (t <= keys[0][0] || t >= keys[keys.length - 1][0]) return 0;
   for (let i = 1; i < keys.length; i++) if (t <= keys[i][0]) { const [t0, v0] = keys[i - 1], [t1, v1] = keys[i], u = (t - t0) / (t1 - t0), e = u * u * (3 - 2 * u); return v0 + (v1 - v0) * e; } return 0; };
 const hop = (frac) => (t) => { const out = { dy: 0, sx: 0, sy: 0 }; if (t > 0 && t < 380) { const u = t / 380; out.dy = 4 * u * (1 - u) * frac; }
-  if (t >= 380 && t < 460) { const u = Math.sin((t - 380) / 80 * Math.PI); out.sx = 0.04 * u; out.sy = -0.04 * u; } return out; };
+  if (t >= 380 && t < 460) { const u = Math.sin((t - 380) / 80 * Math.PI); out.sx = 0.08 * u; out.sy = -0.1 * u; } return out; };
 export const MOVES = {
-  nudge: { end: 260, at: (t) => ({ sx: kf(t, [[0, 0], [80, 0.03], [260, 0]]), sy: kf(t, [[0, 0], [80, -0.04], [260, 0]]) }) },
-  squash: { end: 420, at: (t) => ({ sx: kf(t, [[0, 0], [90, 0.06], [220, -0.02], [420, 0]]), sy: kf(t, [[0, 0], [90, -0.10], [220, 0.04], [420, 0]]) }) },
+  nudge: { end: 300, at: (t) => ({ sx: kf(t, [[0, 0], [90, 0.07], [300, 0]]), sy: kf(t, [[0, 0], [90, -0.11], [300, 0]]) }) },
+  squash: { end: 480, at: (t) => ({ sx: kf(t, [[0, 0], [100, 0.15], [250, -0.05], [480, 0]]), sy: kf(t, [[0, 0], [100, -0.26], [250, 0.11], [480, 0]]) }) },
   hop: { end: 460, at: hop(1) },
   'hop-half': { end: 460, at: hop(0.5) },
-  sway: { end: 560, at: (t) => ({ rz: kf(t, [[0, 0], [130, 5], [300, -3], [440, 1.5], [560, 0]]) }) },
-  'sway-small': { end: 300, at: (t) => ({ rz: kf(t, [[0, 0], [120, 2], [300, 0]]) }) },
-  shake: { end: 400, at: (t) => ({ ry: kf(t, [[0, 0], [110, 6], [260, -4], [400, 0]]) }) },
-  'shake-small': { end: 260, at: (t) => ({ ry: kf(t, [[0, 0], [80, 3], [180, -2], [260, 0]]) }) },
-  swing: { end: 520, at: (t) => ({ rz: kf(t, [[0, 0], [100, 4], [230, -4], [350, 2.2], [450, -1], [520, 0]]) }) },
-  'swing-small': { end: 300, at: (t) => ({ rz: kf(t, [[0, 0], [100, 2], [200, -2], [300, 0]]) }) },
-  wiggle: { end: 450, at: (t) => ({ rz: kf(t, [[0, 0], [110, 8], [330, -8], [450, 0]]) }) },
+  sway: { end: 620, at: (t) => ({ rz: kf(t, [[0, 0], [140, 12], [320, -8], [470, 3.5], [620, 0]]) }) },
+  'sway-small': { end: 340, at: (t) => ({ rz: kf(t, [[0, 0], [130, 5], [340, 0]]) }) },
+  shake: { end: 440, at: (t) => ({ ry: kf(t, [[0, 0], [110, 16], [270, -11], [440, 0]]), rz: kf(t, [[0, 0], [110, 5], [270, -4], [440, 0]]) }) },
+  'shake-small': { end: 300, at: (t) => ({ ry: kf(t, [[0, 0], [90, 8], [200, -5], [300, 0]]), rz: kf(t, [[0, 0], [90, 2.5], [200, -2], [300, 0]]) }) },
+  swing: { end: 600, at: (t) => ({ rz: kf(t, [[0, 0], [110, 13], [260, -11], [390, 6], [510, -2.5], [600, 0]]) }) },
+  'swing-small': { end: 340, at: (t) => ({ rz: kf(t, [[0, 0], [110, 6], [230, -5], [340, 0]]) }) },
+  wiggle: { end: 450, at: (t) => ({ rz: kf(t, [[0, 0], [110, 13], [330, -13], [450, 0]]) }) },
   // one extra full turn of the turning part, slowing to a stop: it is applied to the part named by the tag's "turns", about its own upright axis
   spin: { end: 600, at: (t) => { const u = Math.min(1, t / 600); return { spin: (1 - (1 - u) * (1 - u)) * 360 * (t < 600 ? 1 : 0) }; } },
 };
@@ -44,17 +44,17 @@ export const piecesAlive = () => pieces.size;
 // a glint: a cream-white rectangle the size of a window, flat on the face that was clicked, fading in 0.4 seconds
 export function glint(scene, point, normal) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.5), mat('#fffbe8', 0.95)); m.position.copy(point).addScaledVector(normal, 0.08); m.lookAt(point.clone().add(normal));
   return add(scene, m, 400, (u) => { m.material.opacity = 0.95 * (1 - u); }); }
-// three small green leaves that fall half a unit and fade
-export function leaves(scene, point, size = 1) { const g = new THREE.Group(); g.position.copy(point); for (let i = 0; i < 3; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.22 * size, 0.06 * size, 0.16 * size), mat(['#58b24a', '#7cc65c', '#47a03f'][i])); b.position.set((i - 1) * 0.45 * size, 0, ((i * 7) % 3 - 1) * 0.3 * size); b.rotation.set(i, i * 2, 0); g.add(b); }
-  return add(scene, g, 900, (u) => { g.children.forEach((b, i) => { b.position.y = -0.5 * size * u; b.rotation.z = i + u * 3; b.material.opacity = 1 - u * u; }); }); }
+// six green leaves that fall from the crown, spreading a little, and fade
+export function leaves(scene, point, size = 1) { const g = new THREE.Group(); g.position.copy(point); for (let i = 0; i < 6; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.42 * size, 0.1 * size, 0.3 * size), mat(['#58b24a', '#7cc65c', '#47a03f', '#8fd46a', '#3f9a3a', '#6cbf52'][i])); b.userData.x = ((i % 3) - 1) * 0.9 * size; b.userData.z = ((i * 7) % 3 - 1) * 0.6 * size; b.userData.y = (i < 3 ? 0 : -0.5) * size; b.position.set(b.userData.x, b.userData.y, b.userData.z); b.rotation.set(i, i * 2, 0); g.add(b); }
+  return add(scene, g, 1000, (u) => { g.children.forEach((b, i) => { b.position.set(b.userData.x * (1 + 0.6 * u), b.userData.y - 1.6 * size * u, b.userData.z * (1 + 0.6 * u)); b.rotation.z = i + u * 4; b.material.opacity = 1 - u * u * u; }); }); }
 // a small dark-blue bird of two blocks that flies up and away in 0.9 seconds
 export function bird(scene, point, away, size = 1) { const g = new THREE.Group(); g.position.copy(point); const c = mat('#2a3a78');
   const body = new THREE.Mesh(new THREE.BoxGeometry(0.34 * size, 0.2 * size, 0.2 * size), c), wing = new THREE.Mesh(new THREE.BoxGeometry(0.16 * size, 0.04 * size, 0.6 * size), c.clone()); wing.position.y = 0.1 * size; g.add(body, wing);
   const dir = away.clone().setY(0).normalize(); g.lookAt(point.clone().add(dir)); g.rotateY(Math.PI / 2);
   return add(scene, g, 900, (u) => { g.position.copy(point).addScaledVector(dir, 4 * size * u).setY(point.y + 3 * size * u + Math.sin(u * 20) * 0.08 * size); wing.rotation.x = Math.sin(u * 40) * 0.8; c.opacity = u > 0.8 ? (1 - u) * 5 : 1; wing.material.opacity = c.opacity; }); }
 // a pale ring on water that grows to 2.5 units (or to r) and fades in 0.6 seconds (or life)
-export function ring(scene, point, r = 2.5, life = 600, hex = '#e8f4ff') { const m = new THREE.Mesh(new THREE.RingGeometry(0.86, 1, 40), mat(hex, 0.9)); m.rotation.x = -Math.PI / 2; m.position.copy(point); m.position.y += 0.06;
-  return add(scene, m, life, (u) => { const s = 0.15 + r * u; m.scale.set(s, s, s); m.material.opacity = 0.9 * (1 - u); }); }
+export function ring(scene, point, r = 2.5, life = 600, hex = '#e8f4ff') { const m = new THREE.Mesh(new THREE.RingGeometry(0.72, 1, 48), mat(hex, 0.95)); m.rotation.x = -Math.PI / 2; m.position.copy(point); m.position.y += 0.06;
+  return add(scene, m, life, (u) => { const s = 0.15 + r * u; m.scale.set(s, s, s); m.material.opacity = 0.95 * (1 - u * u); }); }
 // a short white flash at a lamp head or a headlamp
-export function flash(scene, point, size = 0.9, life = 260) { const m = new THREE.Mesh(new THREE.SphereGeometry(size * 0.5, 12, 8), mat('#ffffff', 0.95)); m.position.copy(point);
+export function flash(scene, point, size = 0.9, life = 360) { const m = new THREE.Mesh(new THREE.SphereGeometry(size * 0.5, 12, 8), mat('#ffffff', 0.95)); m.position.copy(point);
   return add(scene, m, life, (u) => { const s = 1 + u * 0.8; m.scale.set(s, s, s); m.material.opacity = 0.95 * (1 - u); }); }

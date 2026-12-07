@@ -6,7 +6,7 @@ import { B, blk, group, fig, FAMILY, SHIRTS, SKIN, HAIR, THREE } from '../../lev
 import { hot, tw, view, QS } from '../../level-kit/stage.js';
 import { $ } from '../../level-kit/shell.js';
 import { GL, soft, tree } from '../../kit-v2.js';
-import { tag } from '../alive/alive.js';   // everything a child sees responds (../ALIVE-PLAN.md)
+import { tag } from '../alive/alive.js'; import { looseThing } from '../alive/district-things.js';   // everything a child sees responds (../ALIVE-PLAN.md)
 export { B, blk, group, fig, FAMILY, THREE, GL, soft, tree, hot, QS };
 
 export const PI = Math.PI, INK = '#1f2a44', YEL = '#ffdf3d', PAPER = '#fff8ea', TEAL = '#16a3a3';
@@ -123,8 +123,9 @@ export function gateway(g) { const top = 11.5, on = GL(hot('#ffe08a', 2.7)), off
   [-54, -60, -66].forEach((x, i) => { const L = (...a) => lamps[i].push(blk(g, ...a, '#fff', { shadow: false, mat: off }));
     for (const sd of [-1, 1]) { B(g, x, sd * 5.7, 0.8, 0.8, -1.5, top + 1.5, '#f3e3c6'); B(g, x, sd * 4.9, 0.8, 0.8, top - 0.8, 0.8, '#f3e3c6'); for (let q = 0; q < 7; q++) for (const f of [-1, 1]) L(x + f * 0.42, sd * 5.7, 0.08, 0.42, 1.7 + q * 1.3, 0.5); }
     B(g, x, 0, 0.8, 12.2, top, 0.8, '#f3e3c6'); B(g, x, 0, 1.0, 4, top + 0.8, 0.4, TEAL); for (let q = 0; q < 9; q++) for (const f of [-1, 1]) L(x + f * 0.42, -4.8 + q * 1.2, 0.08, 0.55, top + 0.18, 0.45); });
-  const post = group(g, -67.4, 0.1, -4.4); B(post, 0, 0, 0.6, 0.6, 0, 1.5, '#3a4258'); const arm = group(post, 0, 1.4, 0); for (let q = 0; q < 8; q++) B(arm, 0, 0.7 + q * 1.1, 0.24, 1.1, -0.12, 0.24, q % 2 ? '#fff' : '#e0503a');
-  const signG = group(g, 0, 0, 0); signG.visible = false; B(signG, -66, 0, 0.5, 12.2, top + 1.5, 4.6, INK); const title = board(signG, -66.3, top + 1.75, 0, 11.6, 4.1, -PI / 2, (k, W, H) => { R(k, 0, 0, W, H, YEL); T(k, 'Our goals for the town', 50, 6.6, 5.4); });
+  [-54, -60, -66].forEach((x) => looseThing(g, { kind: 'structure', x, z: 0, w: 1.3, d: 12.8, y0: -1.5, y1: top + 1.3 }));   // each hoop answers the mouse (alive/)
+  const post = tag(group(g, -67.4, 0.1, -4.4), 'structure'); B(post, 0, 0, 0.6, 0.6, 0, 1.5, '#3a4258'); const arm = group(post, 0, 1.4, 0); for (let q = 0; q < 8; q++) B(arm, 0, 0.7 + q * 1.1, 0.24, 1.1, -0.12, 0.24, q % 2 ? '#fff' : '#e0503a');
+  const signG = tag(group(g, 0, 0, 0), 'sign'); signG.visible = false; B(signG, -66, 0, 0.5, 12.2, top + 1.5, 4.6, INK); const title = board(signG, -66.3, top + 1.75, 0, 11.6, 4.1, -PI / 2, (k, W, H) => { R(k, 0, 0, W, H, YEL); T(k, 'Our goals for the town', 50, 6.6, 5.4); });
   return { lit: 0, light(n) { this.lit = n; lamps.forEach((l, i) => l.forEach((m) => { m.material = i < n ? on : off; })); }, lift: (k) => { arm.rotation.x = -1.35 * k; },
     sign(ids) { signG.visible = true; title.paint((k, W, H) => { R(k, 0, 0, W, H, YEL); T(k, ids.length === 1 ? 'Our goal for the town' : 'Our goals for the town', 50, 6.6, 5.4); }); ids.forEach((id, i) => card(signG, id, -66.34, top + 1.95, (i - (ids.length - 1) / 2) * 3.4, 3.0, -PI / 2)); } }; }
 

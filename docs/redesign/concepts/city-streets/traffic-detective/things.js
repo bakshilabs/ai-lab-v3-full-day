@@ -3,6 +3,7 @@
 // Every word drawn here is a placeholder.
 import { THREE, B, blk, group, fig, soft, FAMILY, SHIRTS, SKIN, HAIR } from '../../level-kit/blocks.js';
 import { GRID, COLS, ROWS } from '../district/layout.js';
+import { tag } from '../alive/alive.js';   // everything a child sees responds (../ALIVE-PLAN.md)
 
 export const INK = '#1f2a44', NO = { shadow: false };
 const FONT = (px, w = 800) => `${w} ${px}px "Bricolage", "Inter", "Trebuchet MS", system-ui, sans-serif`;
@@ -26,23 +27,23 @@ const wheels = (c, xs, zs, r = 0.72) => { for (const sx of xs) for (const sz of 
 const DULL = ['#c9952f', '#5c6570', '#3d6fa8', '#8a8f98', '#a9503c', '#d6d0c2', '#6a7480', '#4d6b58', '#74685a'];
 export function car(parent, i = 0) { const c = group(parent, 0, 0.1, 0), col = DULL[i % DULL.length];
   B(c, 0, 0, 4.2, 1.9, 0.32, 0.66, col, { raw: true }); B(c, -0.3, 0, 2.4, 1.7, 0.98, 0.58, '#27344e'); B(c, -0.3, 0, 2.5, 1.76, 1.56, 0.1, col, { raw: true });
-  wheels(c, [-1.35, 1.35], [-0.86, 0.86]); lamps(c, 2.11, -2.11, 0.6); return c; }
+  wheels(c, [-1.35, 1.35], [-0.86, 0.86]); lamps(c, 2.11, -2.11, 0.6); return tag(c, 'car'); }
 export function plainVan(parent, i = 0) { const c = group(parent, 0, 0.1, 0), v = ['#d6d0c2', '#c9bfa9', '#9aa3ad'][i % 3];
-  B(c, -0.5, 0, 3.3, 2, 0.34, 2.0, v, { raw: true }); B(c, 1.6, 0, 0.9, 2, 0.34, 1.3, v, { raw: true }); B(c, 1.72, 0, 0.7, 1.8, 1.0, 0.6, '#27344e'); wheels(c, [-1.35, 1.35], [-0.9, 0.9]); lamps(c, 2.06, -2.16, 0.65); return c; }
+  B(c, -0.5, 0, 3.3, 2, 0.34, 2.0, v, { raw: true }); B(c, 1.6, 0, 0.9, 2, 0.34, 1.3, v, { raw: true }); B(c, 1.72, 0, 0.7, 1.8, 1.0, 0.6, '#27344e'); wheels(c, [-1.35, 1.35], [-0.9, 0.9]); lamps(c, 2.06, -2.16, 0.65); return tag(c, 'car', { voice: 'van' }); }
 
 // The driver's own car has an open top, so that the driver can be seen from every side. who(parent) puts the driver in.
 export function openCar(parent, colour = '#d8452e') { const c = group(parent, 0, 0.1, 0);
   B(c, 0, 0, 4.2, 1.9, 0.32, 0.66, colour, { raw: true }); B(c, -1.55, 0, 1.1, 1.9, 0.98, 0.34, colour, { raw: true }); for (const sz of [-0.9, 0.9]) B(c, -0.2, sz, 1.7, 0.12, 0.98, 0.4, colour, { raw: true });
   B(c, 1.45, 0, 1.3, 1.9, 0.98, 0.1, colour, { raw: true }); for (const sz of [-0.88, 0.88]) B(c, 0.82, sz, 0.1, 0.1, 0.98, 0.78, INK); B(c, 0.82, 0, 0.1, 1.86, 1.72, 0.1, INK);
   blk(c, 0.82, 0, 0.04, 1.66, 1.02, 0.7, '#cfe8f5', { shadow: false, mat: soft('#cfe8f5', 0.28) }); B(c, 0.52, 0.42, 0.12, 0.5, 1.12, 0.36, INK); B(c, -0.75, 0, 0.3, 1.5, 0.5, 0.7, '#3a3f52');
-  wheels(c, [-1.35, 1.35], [-0.86, 0.86]); lamps(c, 2.11, -2.11, 0.6); c.seat = group(c, -0.42, 0.44, 0.42); c.seat.rotation.y = Math.PI / 2; return c; }
+  wheels(c, [-1.35, 1.35], [-0.86, 0.86]); lamps(c, 2.11, -2.11, 0.6); c.seat = group(c, -0.42, 0.44, 0.42); c.seat.rotation.y = Math.PI / 2; return tag(c, 'car'); }
 
 // The delivery van of the fifth journey: a white box with an orange band, and a cab with open sides so that its driver can be seen.
 export function heroVan(parent) { const c = group(parent, 0, 0.1, 0), white = '#f1ece0', band = '#f08a1c';
   B(c, -0.75, 0, 3.4, 2.1, 0.36, 2.2, white, { raw: true }); B(c, -0.75, 0, 3.44, 2.14, 1.1, 0.4, band, { raw: true }); B(c, 1.6, 0, 1.3, 2.1, 0.36, 0.72, white, { raw: true }); B(c, 2.0, 0, 0.5, 2.1, 1.08, 0.2, white, { raw: true });
   for (const sz of [-1, 1]) { B(c, 2.18, sz, 0.1, 0.1, 1.08, 1.2, INK); B(c, 0.98, sz, 0.1, 0.1, 1.08, 1.2, INK); } B(c, 1.6, 0, 1.36, 2.14, 2.28, 0.14, white, { raw: true });
   blk(c, 2.2, 0, 0.04, 1.9, 1.3, 0.96, '#cfe8f5', { shadow: false, mat: soft('#cfe8f5', 0.25) }); B(c, 1.95, 0.45, 0.1, 0.46, 1.34, 0.34, INK);
-  wheels(c, [-1.6, 1.5], [-0.95, 0.95], 0.78); lamps(c, 2.27, -2.47, 0.7); c.seat = group(c, 1.42, 0.62, 0.45); c.seat.rotation.y = Math.PI / 2; return c; }
+  wheels(c, [-1.6, 1.5], [-0.95, 0.95], 0.78); lamps(c, 2.27, -2.47, 0.7); c.seat = group(c, 1.42, 0.62, 0.45); c.seat.rotation.y = Math.PI / 2; return tag(c, 'car', { voice: 'van' }); }
 
 // The bus: bright, with a side that lifts away, and twenty passengers in two rows of ten. The driver sits in a closed cab at the front and is not one of the twenty.
 export function bus(parent, riders) { const b = group(parent, 0, 0.1, 0), teal = '#16a3a3', cream = '#fbf5e6', FL = 0.92, H = 2.85, STEP = 0.88;
@@ -57,9 +58,9 @@ export function bus(parent, riders) { const b = group(parent, 0, 0.1, 0), teal =
   const side = group(b, 0, 0, 0); B(side, 0, 1.3, 11, 0.1, FL, 0.9, teal, { raw: true }); for (let i = 0; i < 7; i++) B(side, -5.4 + i * 1.8, 1.3, 0.2, 0.12, FL + 0.9, H - 0.9, teal, { raw: true });
   b.glass = blk(side, -0.6, 1.3, 9.4, 0.05, FL + 0.9, H - 1, '#cfe8f5', { shadow: false, mat: soft('#bfe2f2', 0.2) }); B(side, 4.6, 1.31, 1.2, 0.1, FL, H - 0.1, '#ffd257', { raw: true });
   const edge = group(b, 0, 0, 0); for (const [x, y, w, h] of [[-0.6, FL + 0.02, 9.9, 0.14], [-0.6, FL + H - 0.12, 9.9, 0.14], [-5.5, FL + 0.02, 0.14, H], [4.3, FL + 0.02, 0.14, H]]) blk(edge, x, 1.36, w, 0.1, y, h, '#ffdf3d', { shadow: false, mat: new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffdf3d').multiplyScalar(1.35) }) });
-  const people = []; for (let i = 0; i < 20; i++) { const back = i < 10, x = -4.75 + (i % 10) * 0.92, h = group(b, x, back ? FL + STEP : FL, back ? -0.72 : 0.5), sp = riders(i); fig(h, 0, 0, 0, { ...sp, k: back ? Math.min(sp.k, 1.04) : sp.k, sit: !back }); h.userData.y = h.position.y; people.push(h); }
+  const people = []; for (let i = 0; i < 20; i++) { const back = i < 10, x = -4.75 + (i % 10) * 0.92, h = group(b, x, back ? FL + STEP : FL, back ? -0.72 : 0.5), sp = riders(i); fig(h, 0, 0, 0, { ...sp, k: back ? Math.min(sp.k, 1.04) : sp.k, sit: !back }); h.userData.y = h.position.y; people.push(tag(h, 'person', { size: 'grown' })); }
   lamps(b, 5.53, -5.53, 0.8); b.side = side; b.edge = edge; b.people = people; b.roof = roof; b.headY = [0.1 + FL + STEP + 1.95, 0.1 + FL + 1.75];
-  b.open = (k) => { side.position.y = k * (H + 0.4); roof.castShadow = k < 0.2; side.traverse((m) => { if (m.isMesh) m.castShadow = k < 0.2; }); }; return b; }
+  b.open = (k) => { side.position.y = k * (H + 0.4); roof.castShadow = k < 0.2; side.traverse((m) => { if (m.isMesh) m.castShadow = k < 0.2; }); }; return tag(b, 'bus'); }
 
 // ---- the people of the five journeys. They are told apart by colour, by what they wear and by what they carry, never by a name ---------
 export const WHO = {
@@ -71,7 +72,7 @@ export const WHO = {
 };
 export const anyone = (i) => ({ k: 1.02 + (i % 4) * 0.05, shirt: SHIRTS[(i * 5 + 1) % 6], legs: ['#2b3a55', '#4a556e', '#6b4a2c'][i % 3], skin: SKIN[i % 4], hair: HAIR[(i * 3 + 1) % 5], long: i % 3 === 1, hat: i % 6 === 4 ? '#e9ad1c' : undefined });
 // A person who can be given a new pose or mood: set({ sad: true, arms: [...] }) builds the figure again in the same place.
-export function person(parent, spec, x, y, z, o = {}) { const g = group(parent, x, y, z), p = { g, spec, o: {}, set(n = {}) { p.o = { ...p.o, ...n }; g.clear(); const { turn, ...rest } = p.o; fig(g, 0, 0, 0, { ...spec, ...rest }); if (turn !== undefined) g.rotation.y = turn; if (p.o.parcel) { B(g, 0, 0.55 * spec.k, 0.7, 0.6, 0.62 * spec.k, 0.5, '#b98a55'); } return p; } }; return p.set(o); }
+export function person(parent, spec, x, y, z, o = {}) { const g = tag(group(parent, x, y, z), 'person', { size: spec.k < 1 ? 'child' : 'grown' }), p = { g, spec, o: {}, set(n = {}) { p.o = { ...p.o, ...n }; g.clear(); const { turn, ...rest } = p.o; fig(g, 0, 0, 0, { ...spec, ...rest }); if (turn !== undefined) g.rotation.y = turn; if (p.o.parcel) { B(g, 0, 0.55 * spec.k, 0.7, 0.6, 0.62 * spec.k, 0.5, '#b98a55'); } return p; } }; return p.set(o); }
 
 // ---- the five pins: each has its own outline and its own picture, so that no pin is told from another by colour alone ---------------------
 export const PINS = [['queue', 'A queue'], ['crossing', 'A crossing'], ['far', 'Far from a stop'], ['full', 'A full bus'], ['bay', 'No place to stop']];
