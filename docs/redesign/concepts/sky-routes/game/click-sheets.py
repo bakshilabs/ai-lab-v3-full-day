@@ -9,7 +9,12 @@ os.makedirs(out, exist_ok=True)
 TW, TH, GAP, HEAD = 1160, 653, 8, 34
 try: font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 22)
 except Exception: font = ImageFont.load_default()
-def names(d): return {re.sub(r'^\d+-', '', f[:-4]): f for f in sorted(os.listdir(d)) if f.endswith('.jpg')}
+def names(d):
+  # the first picture of a step wins, so that a level played again later (whose pictures have the same names) does not replace the first play
+  out = {}
+  for f in sorted(os.listdir(d), key=lambda f: int(re.match(r'^(\d+)', f).group(1)) if re.match(r'^\d+', f) else 0):
+    if f.endswith('.jpg') and re.match(r'^\d+-', f): out.setdefault(re.sub(r'^\d+-', '', f[:-4]), f)
+  return out
 B, A = names(before), names(after)
 order = [k for k in sorted(set(B) | set(A), key=lambda k: (A.get(k) or B.get(k)))]
 GROUPS = [('map', lambda k: k.startswith('map') or k.startswith('arrival')), ('opening', lambda k: k.startswith('opening')),

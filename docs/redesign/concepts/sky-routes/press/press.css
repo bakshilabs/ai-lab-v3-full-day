@@ -7,8 +7,8 @@
 .top .chip, .top .step { display: none !important; }
 /* the placeholder label: plain small words, no box (the owner has not yet said whether it may leave the levels) */
 .top .trial, .trial { margin-left: auto; padding: 0; background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important;
-  font: 600 14px/1.25 var(--ui-body) !important; color: var(--ui-ink-soft); max-width: 230px; text-align: right;
-  text-shadow: 0 0 2px #fffaf0, 0 0 5px #fffaf0, 0 0 9px #fffaf0, 0 1px 1px #fffaf0; }
+  font: 600 14px/1.25 var(--ui-body) !important; color: var(--ui-ink); max-width: 230px; text-align: right;
+  text-shadow: 0 0 1px #fffaf0, 0 0 2px #fffaf0, 0 0 3px #fffaf0, 0 0 5px #fffaf0, 0 0 8px #fffaf0, 0 0 12px #fffaf0; }   /* full ink with a dense pale halo, so that it reads over the night town too */
 /* the opening title sits above everything in the picture, and never takes the pointer */
 .press-title { z-index: 60; }
 .press-title small { font-family: var(--ui-display); } .press-title b { font-family: var(--ui-display); }
