@@ -20,8 +20,8 @@ const FRAMES = {
   'label-c': () => [[{ rotate: '0deg', translate: '0px 0px' }, { rotate: deg(7), translate: '0px -7px', offset: 0.25 }, { rotate: deg(-5), translate: '0px -2px', offset: 0.6 }, { rotate: deg(2), offset: 0.82 }, { rotate: '0deg', translate: '0px 0px' }], 520],
   'panel-h': () => [[{ translate: '0px 0px' }, { translate: px(-5), offset: 0.35 }, { translate: '0px 0px' }], 300],
   'panel-c': () => [[{ rotate: '0deg', translate: '0px 0px' }, { rotate: deg(2.2), translate: px(-8), offset: 0.25 }, { rotate: deg(-1.6), translate: px(-2), offset: 0.62 }, { rotate: '0deg', translate: '0px 0px' }], 480],
-  'flo-h': () => [[{ translate: '0px 0px' }, { translate: px(-6), offset: 0.4 }, { translate: '0px 0px' }], 300],
-  'flo-c': () => [[{ translate: '0px 0px', rotate: '0deg' }, { translate: px(-14), rotate: deg(-5), offset: 0.3 }, { translate: px(-6), rotate: deg(5), offset: 0.6 }, { translate: '0px 0px', rotate: '0deg' }], 520],
+  'flo-h': () => [[{ translate: '0px 0px' }, { translate: px(-9), offset: 0.4 }, { translate: '0px 0px' }], 320],
+  'flo-c': () => [[{ translate: '0px 0px', rotate: '0deg' }, { translate: px(-20), rotate: deg(-8), offset: 0.3 }, { translate: px(-8), rotate: deg(7), offset: 0.6 }, { translate: '0px 0px', rotate: '0deg' }], 520],
   'flo-spin': () => [[{ translate: '0px 0px', rotate: 'y 0deg' }, { translate: px(-14), rotate: 'y 180deg', offset: 0.5 }, { translate: '0px 0px', rotate: 'y 360deg' }], 700],
 };
 const running = new Map();

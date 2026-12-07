@@ -54,7 +54,9 @@ async function open(q, mode, stepName, drive) { const ctx = await b.newContext({
 const words = (p) => p.evaluate(() => { const fps = document.getElementById('fps'); return [...document.querySelectorAll('.top, .band, #plates')].map((e) => e.innerText).join('\n').replace(fps ? fps.innerText : '\u0000', ''); });
 const state = (p) => p.evaluate(() => JSON.stringify({ record: localStorage.getItem('citystreets.v1'), step: (document.querySelector('.step') || {}).innerText, say: (document.getElementById('say') || {}).innerText, tray: (document.getElementById('tray') || {}).innerText, g: window.part && window.part.G ? window.part.G.step : null }));
 const last = (p, n) => p.evaluate((n) => ({ r: window.aliveScan.reactions.slice(n), a: window.aliveScan.asked.length }), n);
-async function shotAt(p, file, at, w = 420, h = 300) { const x = Math.max(0, Math.min(1280 - w, at[0] - w / 2)), y = Math.max(0, Math.min(720 - h, at[1] - h / 2)); await p.screenshot({ path: file, type: 'jpeg', quality: 86, clip: { x, y, width: w, height: h }, timeout: 180000 }); }
+// the close view is framed on the thing: its box on the screen fills about two thirds of the height, between 150 and 600 pixels high, and the sheet scales every view to one size
+async function shotAt(p, file, at, rect = null) { let h = 300; if (rect) h = Math.max(150, Math.min(600, Math.max(rect[3] - rect[1], (rect[2] - rect[0]) / 1.4) * 1.6)); const w = Math.round(h * 1.4); h = Math.round(h);
+  const cx = rect ? (rect[0] + rect[2]) / 2 : at[0], cy = rect ? (rect[1] + rect[3]) / 2 : at[1], x = Math.max(0, Math.min(1280 - w, cx - w / 2)), y = Math.max(0, Math.min(720 - h, cy - h / 2)); await p.screenshot({ path: file, type: 'jpeg', quality: 86, clip: { x, y, width: w, height: h }, timeout: 180000 }); }
 
 for (const name of names) { const [q, stepName, drive] = P.scenes[name]; const line = { scene: name };
   try {
@@ -90,15 +92,15 @@ for (const name of names) { const [q, stepName, drive] = P.scenes[name]; const l
     if (sp) { const at = await p.evaluate((nm) => window.aliveScan.reach(nm), sp.name) || sp.at; await p.evaluate(() => window.aliveScan.freeze('peak')); await p.mouse.click(at[0], at[1]); await p.evaluate(() => window.aliveScan.freeze('peak')); await p.waitForTimeout(900); await p.screenshot({ path: path.join(out, `${part}-${name}.jpg`), type: 'jpeg', quality: 84, timeout: 180000 }); await p.evaluate(() => window.aliveScan.freeze(null)); line.special = `${sp.kind} (${sp.name})`; await p.waitForTimeout(900); }
     // the sample pictures: each kind not yet pictured, at rest and then held in the middle of its click reaction (the hold is set before the click, so that a slow frame cannot let the reaction end first)
     for (const t of [...all].sort((a, b) => (b.px || 0) - (a.px || 0))) { if (kindsShot.has(t.kind)) continue;   /* the largest thing of each kind in the picture, capped so that a thing that fills the view is not chosen first */ const at = await p.evaluate((nm) => window.aliveScan.reach(nm), t.name); if (!at) continue; kindsShot.add(t.kind);
-      await p.mouse.move(640, 715); await p.waitForTimeout(1700); const base = path.join(sample, `${t.kind}`); await shotAt(p, `${base}-rest.jpg`, at);
+      await p.mouse.move(640, 715); await p.waitForTimeout(1700); const base = path.join(sample, `${t.kind}`); await shotAt(p, `${base}-rest.jpg`, at, t.rect);
       // the hover, held at its largest
       let hover = null; if (KINDS_HOVER(t.kind)) { const n = await p.evaluate(() => window.aliveScan.reactions.length); await p.evaluate(() => window.aliveScan.freeze('peak')); await p.mouse.move(at[0], at[1]);
         for (let i = 0; i < 16 && !(await last(p, n)).r.some((r) => r.mode === 'hover'); i++) await p.waitForTimeout(200); await p.evaluate(() => window.aliveScan.freeze('peak')); await p.waitForTimeout(700);
-        if ((await last(p, n)).r.some((r) => r.mode === 'hover')) { hover = `${base}-hover.jpg`; await shotAt(p, hover, at); } await p.evaluate(() => window.aliveScan.freeze(null)); await p.mouse.move(640, 715); await p.waitForTimeout(1300); }
+        if ((await last(p, n)).r.some((r) => r.mode === 'hover')) { hover = `${base}-hover.jpg`; await shotAt(p, hover, at, t.rect); } await p.evaluate(() => window.aliveScan.freeze(null)); await p.mouse.move(640, 715); await p.waitForTimeout(1300); }
       // the click, held at its largest
-      await p.evaluate(() => window.aliveScan.freeze('peak')); await p.mouse.click(at[0], at[1]); await p.evaluate(() => window.aliveScan.freeze('peak')); await p.waitForTimeout(900); await shotAt(p, `${base}-mid.jpg`, at); await p.evaluate(() => window.aliveScan.freeze(null));
+      await p.evaluate(() => window.aliveScan.freeze('peak')); await p.mouse.click(at[0], at[1]); await p.evaluate(() => window.aliveScan.freeze('peak')); await p.waitForTimeout(900); await shotAt(p, `${base}-mid.jpg`, at, t.rect); await p.evaluate(() => window.aliveScan.freeze(null));
       tiles.push({ kind: t.kind, scene: name, rest: `${base}-rest.jpg`, hover, mid: `${base}-mid.jpg` }); await p.waitForTimeout(900); }
-    for (const k of ['ground', 'sky', 'paper']) { const at = grid.first[k]; if (!at || kindsShot.has(k)) continue; kindsShot.add(k); await p.waitForTimeout(1200); const base = path.join(sample, k); await shotAt(p, `${base}-rest.jpg`, at);
+    for (const k of ['ground', 'sky', 'paper']) { const at = grid.first[k]; if (!at || kindsShot.has(k)) continue; kindsShot.add(k); await p.waitForTimeout(1200); const base = path.join(sample, k); await shotAt(p, `${base}-rest.jpg`, at, t.rect);
       await p.evaluate(() => window.aliveScan.freeze('peak')); await p.mouse.click(at[0], at[1]); await p.evaluate(() => window.aliveScan.freeze('peak')); await p.waitForTimeout(900); await shotAt(p, `${base}-mid.jpg`, at); await p.evaluate(() => window.aliveScan.freeze(null)); tiles.push({ kind: k, scene: name, rest: `${base}-rest.jpg`, hover: null, mid: `${base}-mid.jpg` }); }
     // 3. nothing changed, and everything is back at rest
     await p.mouse.move(640, 715); await p.waitForTimeout(1800); const after = await state(p); line.unchanged = after === before; if (!line.unchanged) line.changed = { before: JSON.parse(before), after: JSON.parse(after) };
@@ -127,7 +129,7 @@ for i, t in enumerate(tiles):
     for j, k in enumerate(['rest', 'hover', 'mid']):
         if not t.get(k):
             d.rectangle((x + j * (W + 4), y + L, x + j * (W + 4) + W, y + L + H), fill='#e6dfcf'); d.text((x + j * (W + 4) + 90, y + L + 98), 'no hover', fill='#6b6458', font=f); continue
-        im = Image.open(t[k]).convert('RGB'); im.thumbnail((W, H)); sheet.paste(im, (x + j * (W + 4), y + L))
+        im = Image.open(t[k]).convert('RGB').resize((W, H)); sheet.paste(im, (x + j * (W + 4), y + L))
 sheet.save(sys.argv[2], quality=86)
 `, path.join(sample, 'tiles.json'), path.join(sample, 'sheet.jpg')]); console.log('sheet', path.join(sample, 'sheet.jpg'), tiles.length, 'kinds'); }
 await b.close(); srv.close(); process.exit(failed ? 1 : 0);

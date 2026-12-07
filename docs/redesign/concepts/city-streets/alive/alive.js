@@ -197,18 +197,19 @@ if (!OFF) {
   // how tall the thing stands in the picture, in pixels (the sample pictures choose the largest thing of each kind)
   function sizeOnScreen(o) { const b = o.userData.alive.lbox; if (!b) return 0; const r = canvas.getBoundingClientRect(); let y0 = Infinity, y1 = -Infinity, x0 = Infinity, x1 = -Infinity;
     for (const fx of [0, 1]) for (const fy of [0, 1]) for (const fz of [0, 1]) { const w = new THREE.Vector3(fx ? b.max.x : b.min.x, fy ? b.max.y : b.min.y, fz ? b.max.z : b.min.z).applyMatrix4(o.matrixWorld).project(cam); if (w.z > 1 || w.z < -1) return 0; const x = (w.x + 1) / 2 * r.width, y = (1 - w.y) / 2 * r.height; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-    return Math.round(Math.min(Math.max(x1 - x0, y1 - y0), r.height * 0.6)); }
+    o.userData.aliveRect = [r.left + x0, r.top + y0, r.left + x1, r.top + y1].map(Math.round); return Math.round(Math.min(Math.max(x1 - x0, y1 - y0), r.height * 0.6)); }
   function inPicture(o) { const b = o.userData.alive.lbox; if (!b) return false; o.updateMatrixWorld(true); const box = b.clone().applyMatrix4(o.matrixWorld); const fr = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); return fr.intersectsBox(box); }
   function reachDom(el) { const rc = el.getBoundingClientRect(); for (const [fx, fy] of [[0.5, 0.5], [0.5, 0.2], [0.15, 0.5], [0.85, 0.5], [0.5, 0.85]]) { const x = rc.left + rc.width * fx, y = rc.top + rc.height * fy; const ow = ownerAt(x, y); if (ow.type === 'dom' && ow.el === el) return [Math.round(x), Math.round(y)]; } return null; }
   if (scan) window.aliveScan = Object.assign(scan, {
     ownerAt: (x, y) => { const o = ownerAt(x, y); return { type: o.type, kind: o.kind || null, name: o.o ? nameOf(o.o) : o.el ? domName(o.el) : null }; },
     // every toy in the scene on show, with its kind and the pixel where it can be reached (or null if no point of it can be reached)
-    toys() { const out = []; for (const o of findToys(true)) { if (!isLive(o)) continue; out.push({ name: nameOf(o), kind: o.userData.alive.kind, at: reach3d(o), seen: inPicture(o), px: sizeOnScreen(o) }); }
+    toys() { const out = []; for (const o of findToys(true)) { if (!isLive(o)) continue; out.push({ name: nameOf(o), kind: o.userData.alive.kind, at: reach3d(o), seen: inPicture(o), px: sizeOnScreen(o), rect: o.userData.aliveRect || null }); }
       for (const t of domToys()) out.push({ name: domName(t.el), kind: t.kind, dom: true, at: reachDom(t.el) }); return out; },
     // where a toy can be reached now (things move), by its name
     reach(name) { const o = findToys().find((q) => nameOf(q) === name); if (o) return isLive(o) ? reach3d(o) : null; const t = domToys().find((q) => domName(q.el) === name); return t ? reachDom(t.el) : null; },
     // holds every reaction at a share of its length (0.5 is the middle), or lets them run again (null)
-    freeze(share) { scan.hold = share; const ds = share === 'peak' ? 0.28 : share; for (const el of document.querySelectorAll('*')) for (const a of el.getAnimations ? el.getAnimations() : []) { if (share === null) a.play(); else { a.pause(); a.currentTime = (a.effect.getTiming().duration || 0) * ds; } } loop(); },
+    freeze(share) { scan.hold = share; for (const el of document.querySelectorAll('*')) for (const a of el.getAnimations ? el.getAnimations() : []) { if (share === null) { a.play(); continue; } a.pause(); const d = a.effect.getTiming().duration || 0; if (share !== 'peak') { a.currentTime = d * share; continue; }
+      /* the peak of a page movement: the moment of its largest turn or shift, found by trying twenty moments */ let best = 0.28, most = -1; for (let k = 1; k < 20; k++) { a.currentTime = d * k / 20; const cs = getComputedStyle(el), num = (v) => (String(v || '').match(/-?[\d.]+/g) || []).reduce((t, q) => t + Math.abs(+q), 0), m = num(cs.translate) + 3 * num(cs.rotate) + 40 * Math.abs(num(cs.scale) - (cs.scale && cs.scale !== 'none' ? 1 : 0)); if (m > most) { most = m; best = k / 20; } } a.currentTime = d * best; } loop(); },
     // true when no reaction is running and no thing is wrapped
     atRest() { let wraps = 0; if (cur) cur.scene.traverse((o) => { if (o.userData.aliveWrap) wraps++; }); return { reacting: reacting.size, wraps, pieces: piecesAlive(), dom: domBusy() }; },
     // every box the ray at a pixel meets, nearest first (to find out why a thing cannot be reached)
