@@ -22,7 +22,7 @@
   .toBeam { width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: #fff; border: 3px solid var(--ui-ink); box-shadow: 0 3px 10px rgba(31, 42, 68, .35); display: grid; place-items: center; } /* a pointer, not a button: white, no hard shadow (7 Dec 2026) */
   .toBeam svg { width: 40px; height: 40px; }
   /* Florence's warning: a sign with an arrow at the edge on the side the other drone comes from */
-  .warn { display: flex; align-items: center; gap: 6px; padding: 8px 12px; background: #ff8a2a; border: 3px solid var(--ui-ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ui-ink); animation: pulse .5s ease-in-out infinite alternate; }
+  .warn { display: flex; align-items: center; gap: 6px; padding: 8px 12px; background: #ff8a2a; border: 3px solid var(--ui-ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ui-shade); animation: pulse .5s ease-in-out infinite alternate; }
   .warn svg { width: 46px; height: 46px; } @keyframes pulse { to { filter: brightness(1.12); } }
   .warn.left { left: 16px; top: 50%; margin-top: 40px; } .warn.right { right: 16px; top: 50%; margin-top: 40px; } .warn.ahead { left: 50%; top: 132px; transform: translateX(-50%); } .warn.behind { left: 50%; bottom: 70px; transform: translateX(-50%); }
   /* the height sign at the top right: a little drone beside a bar with a tree, a house and the tower on it */
@@ -91,9 +91,9 @@
   body.held .wisp, body.held .tint, body.held .paper .row > *, body.held .count, body.held .speedlines i, body.held .streaks i, body.held .warn { animation-play-state: paused !important; }
   /* the flight report lies as a compact card over the picture's lower right corner, so the town keeps the whole picture */
   .repCard { right: 16px; bottom: 14px; width: min(520px, calc(100% - 32px)); }
-  .repCard .paper { box-shadow: 0 6px 0 var(--ui-ink); }
+  .repCard .paper { box-shadow: 0 6px 0 var(--ui-shade); } /* signs that cannot be clicked keep a soft shadow, not a button's hard one (7 Dec 2026) */
   /* the small round mark above people the drone passes: a waving hand, or sound lines when it is low */
-  .marks { inset: 0; } .mark { position: absolute; width: 50px; height: 50px; margin: -62px 0 0 -25px; border-radius: 50%; background: #fff; border: 3px solid var(--ui-ink); box-shadow: 0 4px 0 var(--ui-ink); display: grid; place-items: center; animation: markIn .3s ease both; }
+  .marks { inset: 0; } .mark { position: absolute; width: 50px; height: 50px; margin: -62px 0 0 -25px; border-radius: 50%; background: #fff; border: 3px solid var(--ui-ink); box-shadow: 0 4px 0 var(--ui-shade); display: grid; place-items: center; animation: markIn .3s ease both; }
   .mark svg { width: 36px; height: 36px; } .mark.ears { border-color: #e5484d; }
   @keyframes markIn { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
   /* Florence's bubble is not shown while she has nothing to say */

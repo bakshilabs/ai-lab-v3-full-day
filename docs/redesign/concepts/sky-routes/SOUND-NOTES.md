@@ -31,7 +31,7 @@ This list was made in two ways. Every call to a sound in every level and in the 
 ### Sky Rules (level 3)
 
 - Already sounding: a note for each button, a rising or falling note for each square painted or cleared, a hum for every flight (louder as it comes closer), the result notes and the jingle.
-- Silent: there was no open air at all, so between flights the level was silent.
+- Silent: there was no open air at all, so between flights the level was silent. Taking hold of the knob of the gap's slider makes no sound; it sounds a note only when the knob reaches a new stop.
 
 ### Make Way! (level 4)
 
@@ -41,18 +41,18 @@ This list was made in two ways. Every call to a sound in every level and in the 
 ### Thirty in the Sky (level 5)
 
 - Already sounding: the open air for each time of day (morning, afternoon and the evening at seven); one hum for the fleet, louder as it comes closer; the flutter, the whoosh and the urgent notes during each run; the ding and the result notes.
-- Silent: no press in the play script was silent.
+- Silent: almost every button. In the play script 21 of 23 presses made no sound: "Start the morning", "Start the afternoon", "Start the evening", every "Run ... again", "My rules", every rule the child picks, "Back to the sky" and "See the whole day". Only a press on a drone of the fleet sounded a note.
 
 ### Your Rule Book (level 6)
 
 - Already sounding: the night air (crickets) and the fleet's hum from the first press; a bump when a card is dropped; a note for each button and ring; the drone's hum at the end; the jingle.
-- Silent: no press in the play script was silent.
+- Silent: taking hold of a word card to drag it makes no sound; the card sounds only when it is dropped in a box.
 
 ## What was added
 
 All the shared additions are in `district/sky-sound.js`, which every level and the joined game already import, so that they reach every level without repeating code in seven places. The level kit was not changed.
 
-- **Every press answers.** A press on any button of a page that does not start a sound of its own within a short moment plays the kit's soft note. A button that already makes a sound plays only its own sound, and a button that is held down (the hold buttons of Make Way!) is left alone. This covers "Come down" in Pilot Licence and the map's "Town map", "Start a new game" and question buttons.
+- **Every press answers.** A press on any button of a page that does not start a sound of its own within a short moment plays the kit's soft note. A button that already makes a sound plays only its own sound, and a button that is held down (the hold buttons of Make Way!) is left alone. This covers every button of Thirty in the Sky, "Come down" in Pilot Licence and the map's "Town map", "Start a new game" and question buttons.
 - **The rotor hum rises and falls.** A hum's pitch now follows its craft. In Pilot Licence it rises with the drone's speed and with the climb, and sinks as the drone comes down to the pad. In Make Way! it follows how fast the emergency drone is going. In every level a hum also rises a little as its craft comes nearer and falls as it goes away, so a passing drone sounds like it is passing. The pitch glides, so it never jumps.
 - **Hums cannot pile up.** However many hums are live (Sky Rules and Thirty in the Sky have many), together they are never louder than about three.
 - **Loud sounds cannot pile up.** The whoosh, the alert, the urgent notes, the bump, the flutter and the bell never start at the same instant: a second one waits a tenth of a second. The same sound is not started again within a quarter of a second, and a sound that would have to wait longer than 0.4 seconds is left out.
