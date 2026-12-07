@@ -8,7 +8,7 @@ import { cardPic, WORDS } from './common.js';
 import { iconEl } from '../shuttle-test/icons.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six'], num = (n) => NUM[n] || String(n);
+const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'], num = (n) => NUM[n] || String(n);
 const low = (s) => (s ? s.charAt(0).toLowerCase() + s.slice(1) : s);
 // the names of the parts, as the whole game names them, for the dashed card of a part that was not played
 export const PART = { goal: 'The town opens', detective: 'Traffic Detective', route: 'Plan the Bus Route', street: 'Redesign the Street', shuttle: 'The Shuttle Test', rush: 'Morning Rush' };
@@ -51,6 +51,8 @@ const ICON = { clear: 'sun', rain: 'rain', cones: 'cone', cyclist: 'bike', dog: 
 const iconsOf = (id) => String(id).split('+').map((k) => ICON[k]).filter(Boolean);
 const tile = (id, size) => { const ic = iconsOf(id); if (!ic.length) return ''; return `<span class="cs-tile${ic.length > 1 ? ' is-mix' : ''}">${img(iconEl(ic, ic.length > 1 ? size * 1.5 : size, size * 0.8))}</span>`; };
 const GROUPS = [['passed', 'Passed'], ['notPassed', 'Did not pass'], ['untested', 'Not tested']];
+// Many tests (a child who tested every mix) would make the card taller than the board, so the tiles get smaller.
+const cardTile = (sh) => { const n = sh.passed.length + sh.notPassed.length + sh.untested.length; return n > 18 ? 16 : n > 12 ? 18 : 24; };
 const testsPic = (sh, size = 28) => `<span class="cs-tests">${GROUPS.filter(([k]) => k !== 'notPassed' || sh[k].length).map(([k, name]) => `<span class="cs-group g-${k}"><small>${esc(name)}</small><span class="cs-tiles">${sh[k].map((id) => tile(id, size)).join('')}</span></span>`).join('')}</span>`;
 // the bus route as a line with its stops
 const routePic = (stops) => `<span class="cs-route">${stops.map((n) => `<span class="cs-stop"><i></i><b>${esc(n)}</b></span>`).join('')}</span>`;
@@ -69,7 +71,7 @@ const rushPic = (rush, big) => `<span class="cs-slips"><span class="cs-slip"><b>
 export function columns(D, say) { const a = [], b = [], c = [];
   // What happened: Cross Street as the child laid it out, and the shuttle's tests
   a.push(D.street ? { id: 'street', pic: streetPic(D.street), text: say.street() } : notPlayed('street'));
-  a.push(D.shuttle ? { id: 'shuttle', pic: testsPic(D.shuttle, 24), big: testsPic(D.shuttle, 40), text: say.shuttle() } : notPlayed('shuttle'));
+  a.push(D.shuttle ? { id: 'shuttle', pic: testsPic(D.shuttle, cardTile(D.shuttle)), big: testsPic(D.shuttle, 40), text: say.shuttle() } : notPlayed('shuttle'));
   // The important trade-off: more stops reach more people, but each stop makes the ride longer
   if (D.route) { const n = D.route.stops.length;
     b.push({ id: 'stops', pic: routePic(D.route.stops), text: `Your bus route has ${num(n)} stop${n === 1 ? '' : 's'}. More stops reach more people,` },

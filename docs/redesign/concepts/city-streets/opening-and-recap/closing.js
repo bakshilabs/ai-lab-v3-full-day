@@ -52,7 +52,7 @@ for (const q of town.lamps) if (!(q.x > -57 && q.x < -9)) blk(g, q.x, q.z - Math
 const X1 = -57, X2 = -9, CX = (X1 + X2) / 2, LEN = X2 - X1, zOf = (i) => -7.5 + i * 3, NOSH = { shadow: false };
 const SHORT = { cars: 'Cars', bus: 'Bus lane', bikes: 'Cycle lane', trees: 'Trees', parking: 'Parking', walking: 'Walking' };
 const ONE = { cars: 'lane for cars', bus: 'bus lane', bikes: 'cycle lane', trees: 'row of trees', parking: 'space for parking', walking: 'space for walking' }, MANY = { cars: 'lanes for cars', bus: 'bus lanes', bikes: 'cycle lanes', trees: 'rows of trees', parking: 'spaces for parking', walking: 'spaces for walking' };
-const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six'];
+const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 // things that drive or ride along the street and come round again: each is { o, z, v } and moves along x between the two ends of the wide stretch
 const rolling = [];
 const roll = (o, z, v, x) => { o.position.x = x; o.position.z = z; rolling.push({ o, z, v }); return o; };
