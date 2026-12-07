@@ -53,7 +53,7 @@ Sensor Vision is the game's signature. It is one round yellow button at the left
 The owner's document names three meters. They are drawn as things, not as bars.
 
 - **Nook's party hat**, described above. It stands on a small plate at the top right of the picture in every level, where nothing is dragged, and it is not yellow.
-- **The party list** is Juno's paper list on a clipboard, with five lines: the cake, the guests, the decorations, a polite welcome, and the last half hour (music, lights and everyone hidden). The list is shown on the house map and at the end of each level. A line is ticked when its level has been finished, and each brief says what the line shows when the result was a poor one. This is "Party Readiness".
+- **The party list** is Juno's paper list on a clipboard, with five lines: the cake, the guests, the decorations, a polite welcome, and the last half hour (music, balloons, the last guest and everyone hidden). The list is shown on the house map and at the end of each level. A line is ticked when its level has been finished, and each brief says what the line shows when the result was a poor one. This is "Party Readiness".
 - **The cake** is "Cake Condition". The cake has three tiers and ten sugar flowers, and it can be seen through the window of its box. A bump or a splash knocks a flower off. The count is always a count of things: "9 of 10 sugar flowers in place."
 
 ## 4. The place: one house, built once
