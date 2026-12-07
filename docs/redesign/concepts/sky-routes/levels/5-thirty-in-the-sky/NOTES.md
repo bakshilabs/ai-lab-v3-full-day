@@ -105,3 +105,13 @@ These repairs answer the reviewer's second play (the section "Second play, after
 - "Drone 17: sensor broken" and "Market day" were inside the picture and clear of the title and the card, and the open note from the afternoon closed when the evening began.
 - On the first day, with 17 pins on the whole day, no pin was under the title or the card and no two pins overlapped.
 - "Move the pad" moved the pad from the School roof to the West Homes green while Florence said so in one sentence.
+
+## Repairs after the third play (7 December 2026)
+
+These repairs answer the section "Third play" of `sky-routes/REVIEW-played.md`. They are items 64 to 68 in QUESTIONS.md. The parts of the day were not made longer. The proof is `pictures/mouse-3/sheet.jpg`: every press was a real mouse click at the pixel centre of its button, in the joined game at 1280 by 720, except pictures 11 and 12, which were taken from the level alone with its clock held, so that the low view could be pictured.
+
+- On a nearly perfect day (no close call, 30 journeys, 1 late flight, no loud moment) Florence now says "That was the day. Each pin shows ..." beside the one pin (picture 13).
+- In the morning's low view the vehicle nearest the camera is left out, and the nearest one shown is 7 units away (pictures 11 and 12).
+- After the afternoon the card shows "1 of 2"; "Next surprise" turns to the closed pad's card, and a choice on the first card brings the second (pictures 2 to 4).
+- After two visits the rows of tries showed First, Second and Third for each part, two from the first visit and one from the second (picture 10).
+- After "Move the pad" and leaving by "Town map" without keeping the day, the record's pads were the moved pads (picture 8).
