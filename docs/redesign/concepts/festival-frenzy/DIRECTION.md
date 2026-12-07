@@ -75,8 +75,8 @@ The small plot is a strength. Everything is close, so people are always near and
   - Music: the Main Stage (9, 2), where the Brass Badgers play; the Drum Circle (3, 3); the Little Stage (5, 6), where Luna Loop plays; the Ukulele Tree (7, 11).
   - Games: the Pixel Tent (15, 11); the Maze of Mirrors (17, 13); Giant Chess (12, 11); the Robot Race (16, 9).
   - Food: the Pizza Wheel (11, 8); the Noodle Cart (8, 8); the Ice Lolly Lab (6, 8); the Fruit Kebab Bar (13, 8).
-  - Sport: the Goal Wall (16, 3); the Climbing Wall (17, 5); the Skipping Square (14, 5); Hoop Lane (15, 6).
-  - Making: the Pottery Wheel (3, 11); the Badge Bench (5, 12); the Kite Workshop (2, 13); the Paint Wall (4, 10).
+  - Sport: the Goal Wall (16, 3); the Climbing Wall (17, 5); the Skipping Square (14, 5); Hoop Lane (15, 7).
+  - Making: the Pottery Wheel (3, 11); the Badge Bench (5, 12); the Kite Workshop (2, 13); the Paint Wall (4, 9).
 - Every attraction has one or two people who run it, a sign with its name and its kind's picture, its kind's flag, and a small act that it performs whenever it is looked at: the potter throws a pot, the goalkeeper dives, the pizza is spun on a finger.
 - **Beyond the hedge:** the clock tower of City Streets stands to the east with its digital clock, the Sky Tower of Sky Routes stands to the north-west with small drones round it, the roofs of Eco Town lie to the south-west, and the turbines of Power City turn far away in the west. They are small, pale and blue with distance, and they put the festival in the child's world.
 
@@ -199,7 +199,7 @@ Every level uses the level kit in `docs/redesign/concepts/level-kit/` without ch
 - A result is evidence first: the child sees what happened to the people, then a sentence about it with a count of things ("9 of 24 smiles"), and only then a tick, a dash or a cross. There are no percentages.
 - Florence's sentences that contain a count are made from the same result as the counters beside her, so they always agree. The play script checks this.
 - There is no score, money, star, timer that can be failed, or way to lose. The child can always go on, and can always try again; earlier tries stay on show and repeats play at twice the speed.
-- The smallest text is 14 pixels. No word is shortened to fit. Everything fits at 1280 by 720, at 1280 by 680 and at 1024 by 768. The game is made for laptop and computer screens and the mouse. No work is done for phones.
+- The smallest text is 14 pixels. No word is shortened to fit. Everything fits at 1280 by 720, 1366 by 768, 1920 by 1080 and 1024 by 768. The game is made for laptop and computer screens and the mouse (owner, 7 Dec 2026). No work is done for phones, and nothing is checked at phone sizes.
 - Every corner label says "This is a trial level. Its words are placeholders."
 
 ## 12. Every level, and why it differs from the others
