@@ -105,7 +105,7 @@ if (!OFF) {
     if (!list.length) { if (scan) scan.reactions.push({ name: nameOf(o), kind: a.kind, mode, moved: !!(KINDS[a.kind].piece || KINDS[a.kind].hoverPiece), sound: null, piece: true }); return null; }
     const old = reacting.get(o); if (old) { if (mode === 'hover' || old.mode === 'click') return null; end(old); }
     const { h, sy, amp } = sizeOf(o), lb = a.lbox, pivot = new THREE.Vector3((lb.min.x + lb.max.x) / 2, a.hang ? lb.max.y : lb.min.y, (lb.min.z + lb.max.z) / 2);
-    const lift = Math.min(1.2, Math.max(0.25, 0.3 * h)) / sy; const r = { o, mode, list, t0: performance.now() + (extra.delay || 0), end: endOf(list), amp, lift, pivot, w: null, moved: 0, name: nameOf(o), kind: a.kind };
+    const lift = Math.min(1.2, Math.max(0.25, 0.3 * h)) * Math.min(2, sizeAt(new THREE.Vector3().setFromMatrixPosition(o.matrixWorld))) / sy;   /* a thing far from the camera hops higher, up to twice, so that the hop still shows from a high view */ const r = { o, mode, list, t0: performance.now() + (extra.delay || 0), end: endOf(list), amp, lift, pivot, w: null, moved: 0, name: nameOf(o), kind: a.kind };
     reacting.set(o, r); if (scan) { r.rec = { name: r.name, kind: a.kind, mode, moved: false, sound: null }; scan.reactions.push(r.rec); apply(r, peakOf(r)); apply(r, 0); }   // scan: the middle of the reaction is applied once and put back at once, so that the record shows the thing really moves
     loop(); return r; }
   function apply(r, t) { if (!r.w) { if (!r.o.parent) return; r.w = wrap(r.o, r.pivot); } const s = stateAt(r.list, t, r.amp), W = r.w.W, D = Math.PI / 180;
