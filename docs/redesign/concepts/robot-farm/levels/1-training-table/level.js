@@ -239,8 +239,8 @@ async function runBelt(kind, o = {}) {
   if (!instant) {
     eye.el.style.display = ''; beltOn = fast ? 2 : 1; P.pip.userData.busy = true; sound('servo', { gain: 0.5 });
     const k = fast ? 0.5 : 1, total = (kind === 'first' ? 11 : 8) * k, ride = 1.6 * k, flick = 0.5 * k, gap = (total - ride - flick) / (things.length - 1);
-    res.out.forEach((d, i) => (async () => { await sleep(i * gap); if (me !== flow) return; await rideOne(d, ride, flick, me); })());
-    await sleep(total + 0.15); if (me !== flow) return;
+    const rides = res.out.map((d, i) => (async () => { await sleep(i * gap); if (me !== flow) return; await rideOne(d, ride, flick, me); })());
+    await sleep(total + 0.15); await Promise.all(rides); if (me !== flow) return;   // repair, 8 Dec: on a slow computer the last tomatoes can still be in the air when the timer ends, so wait until every one has landed
     beltOn = 0; P.pip.userData.busy = false; P.pip.lamp('sure');
   } else res.out.forEach((d) => landIn(d, true));
   C.longestWait = Math.max(C.longestWait, +((performance.now() - t0) / 1000 * SPEED).toFixed(1));
