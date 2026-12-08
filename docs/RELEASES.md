@@ -2,6 +2,26 @@
 
 Each build carries a version, the commit it was built from and the date. They show at the foot of the game's menu. Feedback should quote them. The version number is in `games/ecotown/package.json`.
 
+## Robot Farm, Wildlife Detective and Power City as parts 4 to 6, and no welcome film (released 8 December 2026)
+
+The owner said "release parts 4 to 6 as soon as their plays pass". All six parts of the start page now open a game.
+
+- Robot Farm is part 4, Wildlife Detective is part 5 and Power City is part 6. They were built on the owner's MacBook and carry the owner's revision (the turning outline, white words with a dark edge, the round map button, no placeholder note), the Mission Debrief and Florence's three questions.
+- The start page has new words for parts 4 to 6 and a new opening sentence that names the six games. A Sonnet 5.5 agent wrote them (`docs/redesign/START-PAGE-WORDS-PARTS-4-6.md`).
+- The welcome film is removed for now. The start page no longer offers it and the site no longer publishes it.
+- Before the release, every level of the three games was played on the built site on the MacBook, at normal speed and again with longer waiting limits, with no fault, page error or missing file. The built start page showed six cards, none marked "Coming soon", and cards 4, 5 and 6 opened their games. The contact sheets are in each game's `game/pictures/built-site/` folder on the MacBook copy `AI-Lab/site-check`.
+
+Known faults in this release:
+
+- Parts 2 to 6 never show "Done" on the start page, because the games do not write to the start page's record.
+- Each of the three new games opens by saying that the game before it is finished (for example "Your drones are flying safely over Sky Routes"), even for a child who has not played it.
+- With the welcome card gone, the first screen of the start page has nothing to press; the six cards are further down. The Eco Town card has a small yellow "Next" label that is not itself a button.
+- Robot Farm's Training Table had a timing fault on a very slow machine, which was repaired. The plays cannot prove that no other level has the same kind of fault on a slow or stuttering computer.
+- Wildlife Detective, The Whole Picture: on the result screen one label runs into another and "Not tested" is partly covered by the round icons. Its played signs on the map are white with a tick although they can still be pressed.
+- Power City, Blackout Challenge: "Differences found: 0 of 2" breaks onto two lines.
+- Robot Farm: the "Pip's eye" panel is an empty dark square when Training Table and New Season Harvest open.
+- The old guide at `play.html?welcome=1` can still be reached by typing its address.
+
 ## The owner's revision after playing: turning outline, white words, map button (released 8 December 2026)
 
 The owner played the release below and asked for four changes, which are now in Eco Town, City Streets and Sky Routes.
