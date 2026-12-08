@@ -46,5 +46,5 @@ body.home .step small { display: block; margin-top: 5px; font: 700 17px/1 var(--
 .prog .ui-progress li.is-done::after { content: '\2713'; display: block; margin-top: 2px; color: var(--ui-good); font: 900 16px/1 var(--ui-display); text-align: center; }
 .prog .ui-progress li.is-now { width: auto; height: auto; color: var(--ui-ink); background: none; font-size: 28px; border-bottom: 4px solid var(--ui-ink); }
 .ui-progress .is-done.is-now { outline: none; }
-.homenext { position: absolute; left: 78px; top: 14px; z-index: 45; min-height: 48px; padding: 6px 18px; font-size: 19px; }
-.homenext[hidden] { display: none; }
+#homeNext.homenext { position: absolute; left: 78px; top: 14px; z-index: 45; min-height: 48px; padding: 6px 18px; font-size: 19px; }
+#homeNext.homenext[hidden] { display: none; }   /* the id: the kit's press.css gives every .btn position: relative, which put this button under the band */

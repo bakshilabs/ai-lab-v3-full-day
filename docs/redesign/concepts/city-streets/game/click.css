@@ -91,3 +91,7 @@
    City Streets keeps each sign's own placing; the lift under the pointer comes from the separate translate of ../../pressable/. */
 .cs-click .plate.tap:hover, .cs-click .plate.tap:active { transform: translate(-50%, -100%); }
 .cs-click .plate.tap.toleft:hover, .cs-click .plate.tap.toleft:active { transform: translate(-100%, -100%); }
+
+/* Morning Rush: the four words of the pollution scale only tell. They lose their boxes; the measured word is dark, bold and underlined, the others are pale */
+.cs-click .bar i { border: 0; border-radius: 0; background: none; color: #8d93a1; }
+.cs-click .bar i.on { background: none; color: var(--ui-ink); border: 0; font-weight: 900; text-decoration: underline 3px; text-underline-offset: 4px; }

@@ -116,6 +116,8 @@ When the last part has ended, a yellow "Back to the start screen" button shows b
 | The clock over the picture | Told only | Panel | Plain digital figures with a halo |
 | The board of earlier tries | Told only paper with pressable rows | Dark edge and shadow | Pale edge, no shadow |
 | The counts, checks, evidence and recall lines | Told only | Boxes | Plain words |
+| The pollution scale on the board ("Very little", "A little", "Some", "A lot") | Told only | Four outlined boxes, the measured one hatched dark | Four plain words; the measured one is dark, bold and underlined, the others pale. The word is also written underneath, as before |
+| The four place signs at nine o'clock and the three signs at the gate | Pressable | Pale signs (before the kit change); yellow and larger after it | Yellow, waiting, at the size the part was designed with, so that they do not cover each other |
 
 ### The Mission Debrief and Florence's three questions
 
@@ -135,7 +137,20 @@ These belong to the shared `debrief/` folder, which another builder owns, and we
 - The kit puts a flat ring on the ground where each tappable box was made. City Streets moves some boxes after they are made (Traffic Detective has one box that moves to wherever Florence asks the child to click) and has many upright ones (the markers on the map board, the goal cards, standing people), where a flat ring would be a thin line. So `click.js` takes the kit's ring away and draws its own from the box as it is in every frame: upright boxes get an upright ring and no beam.
 - The parts do not use the kit's flow, so the title is shown by `clickPart()` on each page.
 - The debrief and questions could not be changed here.
+- The kit's `press.css` sets `transform: none` on a pressable sign under the pointer and while it is pressed. A sign in the picture is placed by its own transform, so under the pointer it jumped half its width to the right and its whole height down, away from the pointer, and the press landed on the picture behind it. This was found when the Morning Rush play-through could not press "The school". `click.css` gives each City Streets sign its own placing back. The same rule is in the shared kit, so Eco Town's pressable signs may have the same fault; that file belongs to the Eco Town builder and was not changed.
+- The kit's `press.css` gives every `.btn` `position: relative`. That moved the joined game's last "Back to the start screen" button out of its place beside the corner button and under the band, where it was cut off. The game's own rule now names the button by its id, and step 7 was played again to check it.
+- The kit makes a pressable sign larger (20 pixel words). In Morning Rush four signs stand close together over the town, and at that size they covered each other. City Streets keeps its signs at the size its parts were designed with.
+
+## Pictures and checks
+
+- Before and after sheets at 1280 by 720, one pair for each part, are in `game/pictures/click/` as `<part>-before.jpg` and `<part>-after.jpg` (the journey and the start screen are in `journey-*`, the closing goal board, the Mission Debrief and the three questions in `opening-and-recap-*`). The single pictures are in `game/pictures/click/before/` and `game/pictures/click/after/`.
+- The world map, Traffic Detective inside the joined game, the Mission Debrief and the start screen at 1366 by 768, 1920 by 1080 and 1024 by 768 are in `game/pictures/click/sizes/`, with a sheet `game/pictures/click/sizes-sheet.jpg`.
+- Two strips of twelve frames are in `game/pictures/click/strips/`: the opening's three result cards with their buttons, and the closing goal board with its rings in the picture. The frames are labelled a third of a second apart; on this machine a picture takes longer than that to take, so the real gap is larger.
+- The careless play and the going back in are in `game/pictures/click/careless/`. Their sheet is `game/pictures/click/careless-sheet.jpg`.
+- The joined game played whole (`game/play.mjs`, 37.5 minutes, the real mouse, no page errors) is in `game-before.jpg` and `game-after.jpg`; its last picture was taken again after the repair above, from `game/pictures/click/check-step7/`. The Mission Debrief and the three questions are in `debrief-before.jpg` and `debrief-after.jpg`.
 
 ## Known faults
 
-- The joined game's page reports one "404 Failed to load resource" in the console when it loads. It is a missing file (probably the small page icon) and does not stop play; it was there before this work.
+- The joined game's page reports one "404 Failed to load resource" in the console when it loads. It is a missing file (probably the small page icon) and does not stop play. It was not looked into.
+- At 1024 by 768 the placeholder label in the top right corner overlaps the top right corner of the Mission Debrief board. The board belongs to the shared debrief.
+- Some yellow remains on things in the picture that cannot be pressed: the numbered stop-line flags in the Shuttle Test hall and the yellow edges of the goal cards in the opening's rack (those cards can be pressed while the child chooses, but keep the edge at other times). They are part of the drawn world, and changing them would change the look of a part, which this work does not do.
