@@ -43,11 +43,28 @@ const WORDS = () => { const bad = [], vw = innerWidth, vh = innerHeight;
     if (r.left < -1 || r.right > vw + 1 || r.bottom > vh + 1 || r.top < -1) bad.push(`"${t}" goes past the window`);
     if (!el.classList.contains('plate') && el.scrollWidth > el.clientWidth + 2 && st.overflow !== 'visible') bad.push(`"${t}" is cut`);
     const m = st.backgroundColor.match(/\d+/g); if (m) { const [R, G, B] = m.map(Number); if (R > 220 && G > 190 && B < 120 && !(el.tagName === 'BUTTON' || st.cursor === 'pointer')) bad.push(`"${t}" is yellow but cannot be clicked`); } }
+  // the level's title shows only for its first few seconds: after ten seconds of the level's page, it must never be on show again
+  const tt = location.pathname.includes('/levels/') && document.querySelector('.press-title'); if (tt && performance.now() > 10000 && !tt.classList.contains('gone') && +getComputedStyle(tt).opacity > 0.05) bad.push(`the title "${tt.textContent.trim().slice(0, 40)}" is still on show`);
   return bad; };
 const frameOf = (page) => page.frames().find((f) => f !== page.mainFrame() && /\/levels\//.test(f.url())) || null;
 async function checkWords(page, name) { const bad = await page.evaluate(WORDS).catch(() => []); const fr = frameOf(page); if (fr && (await page.evaluate(() => window.game && window.game.playing >= 0))) bad.push(...(await fr.evaluate(WORDS).catch(() => [])).map((b) => `in the level: ${b}`));
   for (const b of new Set(bad)) fail(`${name}: ${b}`); }
-async function shot(page, name, words = true) { shotN++; const f = path.join(OUT, `${String(shotN).padStart(3, '0')}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 82 }); log('picture', path.relative(here, f)); if (words) await checkWords(page, name); }
+// ---- the owner's revision of 8 Dec 2026: at most one "next" press on the screen, no yellow glow anywhere, the placeholder note nowhere -----------------
+const PROBE = () => { const vis = (el) => { const r = el.getBoundingClientRect(), s = getComputedStyle(el); return r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && s.display !== 'none' && +s.opacity > 0.05 && !el.closest('[hidden]'); };
+  const name = (e) => (e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 30) || e.getAttribute('aria-label') || e.getAttribute('data-name') || (e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className) || e.tagName;
+  const nexts = [...document.querySelectorAll('[data-press="next"]')].filter(vis).map(name);
+  const yellow = (c) => { const m = (c || '').match(/[\d.]+/g); if (!m) return false; const [r, g, b, a = 1] = m.map(Number); return r > 200 && g > 150 && b < 140 && a > 0.15; };
+  const glow = new Set();
+  for (const el of document.querySelectorAll('body *')) { const s = getComputedStyle(el); if (s.boxShadow === 'none' && !s.filter.includes('drop-shadow')) continue; if (!vis(el)) continue;
+    if (s.boxShadow !== 'none') for (const part of s.boxShadow.split(/,(?![^(]*\))/)) { if (part.includes('inset')) continue; const col = (part.match(/rgba?\([^)]*\)/) || [''])[0], px = part.replace(/rgba?\([^)]*\)/, '').match(/-?[\d.]+px/g) || []; if (px.length >= 3 && parseFloat(px[2]) > 2 && yellow(col)) glow.add(`${name(el)} (box-shadow ${part.trim()})`); }
+    for (const m of s.filter.matchAll(/drop-shadow\((rgba?\([^)]*\)) (-?[\d.]+px) (-?[\d.]+px) (-?[\d.]+px)\)/g)) if (parseFloat(m[4]) > 2 && yellow(m[1])) glow.add(`${name(el)} (drop-shadow ${m[1]} ${m[4]})`); }
+  const trial = [...document.querySelectorAll('.trial')].some(vis);
+  return { nexts, glow: [...glow].slice(0, 6), trial }; };
+const nextLog = [];
+async function probe(page, name) { const out = [await page.evaluate(PROBE).catch(() => null)]; const fr = frameOf(page); if (fr && (await page.evaluate(() => window.game && window.game.playing >= 0).catch(() => false))) out.push(await fr.evaluate(PROBE).catch(() => null));
+  const nexts = out.filter(Boolean).flatMap((o) => o.nexts); nextLog.push([name, nexts]); log(`  next on this screen: ${nexts.length} ${JSON.stringify(nexts)}`);
+  for (const o of out.filter(Boolean)) { for (const g of o.glow) fail(`${name}: a yellow glow on ${g}`); if (o.trial) fail(`${name}: the placeholder note is on show`); } }
+async function shot(page, name, words = true) { shotN++; const f = path.join(OUT, `${String(shotN).padStart(3, '0')}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 82 }); log('picture', path.relative(here, f)); await probe(page, name); if (words) await checkWords(page, name); }
 
 // ---- the frame of the level being played, and the mouse in it -----------------------------------------------------------------------------
 async function level(page, i) { const t0 = Date.now(); for (;;) { const f = frameOf(page); if (f && f.url().includes(NAMES[i])) { try { if (await f.evaluate(() => !!(window.wild && window.wild.ready))) break; } catch (e) { /* loading */ } }
@@ -74,6 +91,11 @@ function hand(page, L) {
 
 // ---- the reserve map ---------------------------------------------------------------------------------------------------------------------------
 const G = (page) => page.evaluate(() => window.game.targets());
+// No drop-down list (owner, 8 Dec 2026): over a level, "Reserve map" is the round map button in the corner; on the map, the small controls are
+// ordinary buttons on the screen, pressed by their words
+async function viaCorner(page, words, dbl = false) { const t = await G(page);
+  const xy = words === 'Reserve map' ? t.corner : t[words]; if (!xy) throw new Error(`no "${words}" on the screen`); await page.mouse.move(xy[0], xy[1], { steps: 8 }); await sleep(200);
+  if (dbl) await page.mouse.dblclick(xy[0], xy[1]); else { await page.mouse.down(); await sleep(60); await page.mouse.up(); } log(`  pressed "${words}"${words === 'Reserve map' ? ' (the map button)' : ''}`); }
 async function mapReady(page) { await page.waitForFunction(() => window.game && window.game.playing < 0 && !window.game.busy && !window.game.arriving, null, { timeout: 90000 }); await sleep(900); }
 async function clickPlate(page, i, name) { await mapReady(page); const t = await G(page); const xy = t[`plate${i}`]; if (!xy) throw new Error(`no plate ${i} on the map`);
   await page.mouse.move(xy[0], xy[1], { steps: 12 }); await sleep(450); await shot(page, `map-${name}-plate-under-the-pointer`); await page.mouse.down(); await sleep(70); await page.mouse.up(); state.plateClicks++;
@@ -240,7 +262,7 @@ try {
         const t = await G(page); for (const [k, xy] of Object.entries(t)) { if (k === 'people' || !xy) continue; if (xy[0] < 0 || xy[0] > w || xy[1] < 0 || xy[1] > h) fail(`${w}x${h} map ${m}: ${k} is off the screen`); }
         await shot(page, `map-after-${m}-${w}x${h}`); await ctx.close(); }
       const { ctx, page } = await openGame('&step=7&part=at=debrief', {}, [w, h]); const L = await level(page, 7); const H = hand(page, L); await H.until(() => window.wild.step === 'debrief' && window.wild.ready, null, 60000); await sleep(1200);
-      const bar = await page.evaluate(() => [...document.querySelectorAll('#bar button')].map((b) => { const r = b.getBoundingClientRect(); return r.right <= innerWidth && r.bottom <= innerHeight && r.width > 0; })); if (bar.some((x) => !x)) fail(`${w}x${h}: a bar button is off the screen`);
+      const bar = await page.evaluate(() => [...document.querySelectorAll('#play .press-corner-btn')].map((b) => { const r = b.getBoundingClientRect(); return r.right <= innerWidth && r.bottom <= innerHeight && r.width > 0; })); if (!bar.length || bar.some((x) => !x)) fail(`${w}x${h}: the corner button is not on the screen`);
       await shot(page, `debrief-${w}x${h}`); await ctx.close(); log(`${w}x${h} checked`); }
   } else if (BACK) { // back into finished levels from the map
     OUT = path.join(PICS, 'back'); fs.mkdirSync(OUT, { recursive: true }); for (const f of fs.readdirSync(OUT)) fs.unlinkSync(path.join(OUT, f)); shotN = 0;
@@ -251,7 +273,7 @@ try {
     // Night Cameras again, left half-way by the "Reserve map" button: the record and the map must not change
     { const before = JSON.parse(await page.evaluate(() => window.game.record())).cameras; const L = await clickPlate(page, 1, 'back-cameras'); const H = hand(page, L); await H.step('rail'); await sleep(1200);
       await H.sel('.print[data-n="1"]', 'print 1'); await H.step('photo'); await H.press('I think it is something else', false); await H.step('other'); await H.press('A mink', false); await sleep(600); await shot(page, 'back-cameras-half-way');
-      const b = await G(page); await page.mouse.move(b['Reserve map'][0], b['Reserve map'][1], { steps: 10 }); await sleep(200); await page.mouse.down(); await sleep(70); await page.mouse.up();
+      await viaCorner(page, 'Reserve map');
       await mapReady(page); await shot(page, 'back-map-after-leaving-cameras-half-way'); const after = JSON.parse(await page.evaluate(() => window.game.record())).cameras;
       if (JSON.stringify(before) !== JSON.stringify(after)) fail('leaving Night Cameras half-way changed its record'); else log('the cameras record is as it was'); }
     // Follow Ripple again, taking the ripples at the Fork: the map before and after
@@ -277,18 +299,27 @@ try {
     // a double click on an open plate opens one level, once
     await mapReady(page); t = await G(page); if (!t.plate2) log('targets:', JSON.stringify(t), JSON.stringify(await page.evaluate(() => window.game.plateState()))); await page.mouse.dblclick(t.plate2[0], t.plate2[1]); let L = await level(page, 2); await sleep(800); const frames = await page.evaluate(() => document.querySelectorAll('#hold iframe').length); if (frames !== 1) fail(`a double click opened ${frames} frames`);
     // the "Reserve map" button pressed twice at once, half-way through Follow Ripple
-    let b = await G(page); await page.mouse.dblclick(b['Reserve map'][0], b['Reserve map'][1]); await mapReady(page); await shot(page, 'careless-back-from-ripple-at-once');
+    let b; await viaCorner(page, 'Reserve map', true); await mapReady(page); await shot(page, 'careless-back-from-ripple-at-once');
     if ((await page.evaluate(() => window.game.played)).includes(2)) fail('leaving Follow Ripple at once marked it as played');
     // Night Cameras again, careless clicks in the frame, then left half-way
     t = await G(page); await press(t.plate1); L = await level(page, 1); let H = hand(page, L); for (const xy of [[300, 200], [900, 300], [640, 650]]) await press(xy); await sleep(400);
     await H.sel('.print[data-n="2"]', 'print 2'); await H.step('photo'); await H.press('I agree with Spotter', false); await sleep(400);
-    b = await G(page); await press(b['Reserve map']); await page.waitForFunction(() => window.game.playing < 0, null, { timeout: 20000 }); for (const xy of [[640, 300], [700, 250]]) await press(xy); await sleep(300);
+    // over a level there is one round map button and no list (owner, 8 Dec 2026)
+    { const c = await page.evaluate(() => ({ buttons: document.querySelectorAll('#play .press-corner-btn').length, menus: document.querySelectorAll('#play .press-corner-menu').length })); if (c.buttons !== 1 || c.menus) fail(`over a level: ${c.buttons} corner buttons and ${c.menus} lists`); else log('over a level: one map button, no list'); }
+    await shot(page, 'careless-the-map-button-over-a-level');
+    await viaCorner(page, 'Reserve map'); await page.waitForFunction(() => window.game.playing < 0, null, { timeout: 20000 }); for (const xy of [[640, 300], [700, 250]]) await press(xy); await sleep(300);
     await mapReady(page); await shot(page, 'careless-map-after-leaving-cameras');
-    // music off and on, and "Start a new game" answered no
+    { const c = await page.evaluate(() => document.querySelectorAll('.view .press-corner, .press-corner-menu').length); if (c) fail(`the map shows ${c} corner buttons or lists`); }
+    // music off and on with the map's small button, and "Start a new game" answered no
     b = await G(page); const m0 = Object.keys(b).find((k) => /^Music (on|off)$/.test(k) && b[k]); if (!m0) throw new Error('no music button on the map'); await press(b[m0]); await sleep(300);
     b = await G(page); const m1 = Object.keys(b).find((k) => /^Music (on|off)$/.test(k) && b[k]); if (!m1 || m1 === m0) fail('the music button did not change'); else await press(b[m1]); await sleep(300);
-    b = await G(page); await press(b['Start a new game']); await sleep(400); await shot(page, 'careless-new-game-question'); b = await G(page); await press(b['No, keep my game']); await sleep(400);
-    if (!(await page.evaluate(() => window.game.played)).includes(1)) fail('"No, keep my game" changed the game'); await ctx.close();
+    await viaCorner(page, 'Start a new game'); await sleep(400); await shot(page, 'careless-new-game-question'); b = await G(page); await press(b['No, keep my game']); await sleep(400);
+    if (!(await page.evaluate(() => window.game.played)).includes(1)) fail('"No, keep my game" changed the game'); else log('"No, keep my game" kept the game');
+    // "Start a new game" answered yes: the opening starts again from the beginning, with nothing played
+    await mapReady(page); await viaCorner(page, 'Start a new game'); await sleep(400); b = await G(page); await press(b['Yes, start a new game']); await sleep(400);
+    L = await level(page, 0); await sleep(800); await shot(page, 'careless-new-game-started'); { const st = await page.evaluate(() => ({ played: window.game.played, playing: window.game.playing, record: window.game.record() }));
+      if (st.playing !== 0 || st.played.length || (st.record && st.record !== '{}' && st.record !== 'null')) fail(`"Yes, start a new game" left ${JSON.stringify(st)}`); else log('"Yes, start a new game" opened the opening with nothing played'); }
+    await ctx.close();
   } else {
     const { ctx, page } = await openGame(lq(FROM), fresh ? {} : state.storage); log(`run: levels ${FROM} to ${TO}`);
     for (let i = FROM; i <= TO; i++) { const t0 = Date.now();
@@ -303,5 +334,6 @@ try {
 if (!RECORDS && !SIZES && !CARELESS && !SHEET && !BACK && !AGAIN6) { const lv = Object.values(state.levels), sum = (k) => lv.reduce((n, c) => n + (+c[k] || 0), 0);
   log(`totals over ${lv.length} levels: presses that only move on ${sum('moveOn')}, decisions ${sum('decisions')} + ${state.plateClicks} plates chosen; arrivals ${state.arrivals.map((a) => (+a[1]).toFixed(1)).join(', ')} s`); }
 if (SHEET) { await sheetOf(PLAY, path.join(PICS, 'sheet-play.jpg'), 6); await sheetOf(path.join(PICS, 'back'), path.join(PICS, 'sheet-back.jpg'), 5); await sheetOf(path.join(PICS, 'records'), path.join(PICS, 'sheet-records.jpg'), 5); await sheetOf(path.join(PICS, 'sizes'), path.join(PICS, 'sheet-sizes.jpg'), 4); await sheetOf(path.join(PICS, 'careless'), path.join(PICS, 'sheet-careless.jpg'), 4); }
+{ const odd = nextLog.filter(([, n]) => n.length !== 1); console.log(`\nscreens pictured: ${nextLog.length}; with exactly one next press: ${nextLog.length - odd.length}; with none or more than one: ${odd.length}`); for (const [n, x] of odd) console.log(`  ${n}: ${x.length} ${JSON.stringify(x)}`); }
 console.log(`\nproblems: ${problems.length}`); for (const q of [...new Set(problems)]) console.log('  ' + q);
 await browser.close(); srv.close(); process.exitCode = problems.length ? 1 : 0;

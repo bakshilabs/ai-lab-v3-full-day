@@ -17,6 +17,8 @@ import { alive } from '../reserve/alive.js';
 import { ambience, mute } from '../reserve/reserve-sound.js';
 import { MINE, GUESS, barrier as makeBarrier } from '../reserve/machines.js';
 import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush, playing as musicNow } from '../../game/music.js';
+// what can be pressed, and less clutter (docs/redesign/CLICKABLE-AND-CLUTTER.md, owner 7 Dec 2026; CLICK-AUDIT.md): the shared effects, the corner button and the title
+import { watchPressable, showTitle, cornerButton, makeLures } from '../../pressable/pressable.js';
 
 // ---- music (game/BRIEF.md "Music") ------------------------------------------------------------------------------------------------------------
 // The owner has not chosen music for Wildlife Detective. Until the owner does, the game reuses the pieces the owner chose for Eco Town, through the same
@@ -93,9 +95,31 @@ const lifeOf = (list) => (has(7, list) ? 'full' : 'quiet');
 
 // ---- the page --------------------------------------------------------------------------------------------------------------------------------
 setPlace({ number: 5, town: W.title, level: '', label: PLACEHOLDER });
-document.body.insertAdjacentHTML('beforeend', '<div class="play ui" id="play" hidden><div class="bar" id="bar"></div><div id="hold"></div></div>');
-$('view').insertAdjacentHTML('beforeend', `<div class="corner" id="corner"></div><div class="ask" id="ask" hidden><p>${esc(W.resetAsk)}</p><div class="row"></div></div><div class="wdsay" id="wdsay" hidden></div>`);
+document.body.insertAdjacentHTML('beforeend', '<div class="play ui" id="play" hidden><div id="hold"></div></div>');
+$('view').insertAdjacentHTML('beforeend', `<div class="ask" id="ask" hidden><p>${esc(W.resetAsk)}</p><div class="row"></div></div><div class="wdsay" id="wdsay" hidden></div>`);
 const app = document.querySelector('.app');
+// The top bar is gone, and there is no drop-down list (owner, 8 Dec 2026). On the map, the music, "Start a new game" and the AI Lab start page are small
+// ordinary buttons in a row at the top left (#mapbar, game.css), never the next press; the plates keep clear of them (unclutter). Over a level, the corner
+// holds one round button with a picture of a map, which goes back to the reserve map. The opening of a new game fills the whole page and has none, as before.
+{ const bar = document.createElement('div'); bar.id = 'mapbar'; $('view').append(bar);
+  const add = (text, press) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = text(); b.onclick = () => { press(); b.textContent = text(); }; bar.append(b); };
+  add(() => (musicOn() ? W.musicOn : W.musicOff), () => { setMusic(!musicOn()); music(); });
+  add(() => W.reset, () => askReset());
+  add(() => W.hub, () => { location.href = new URL('../../../../', location.href).href; }); }
+const playCorner = cornerButton({ into: $('play'), buttonClass: 'btn', label: W.back, map: () => leave() });
+// the plates that can be pressed: the open plate is the one next press (the shared turning outline); a finished plate can be played again and is quiet
+// (reserve/click.css); a locked plate has no box at all. While the question of "Start a new game" is open, the plates cannot be pressed and its answer
+// "No, keep my game" is the one next press. The small buttons of the map are pressable but never the next press.
+const asking = () => !$('ask').hidden;
+// (started once this module has run to its end, because the test below reads "playing" and "busy", which are declared further down)
+setTimeout(() => watchPressable({ press: '.plate.wdp.open, #ask .btn, #mapbar .btn', next: '.plate.wdp.open, #ask .btn.sun', sparkles: false,
+  off: (el) => playing >= 0 || (el.classList.contains('plate') && (busy || asking() || el.classList.contains('away'))) }), 0);
+// A finished plate can be pressed to play its part again, but it is not the point now: it is "quiet" (still, with no glow and no shine,
+// reserve/click.css). The shared code has no quiet kind, so these plates are marked here and the shared watcher leaves them alone (data-press-own).
+function quietPlates() { for (const el of document.querySelectorAll('.plate.wdp.played')) { el.dataset.pressOwn = '';
+  const v = playing >= 0 || busy || el.classList.contains('away') ? 'off' : 'quiet'; if (el.dataset.press !== v) el.dataset.press = v; } }
+setInterval(quietPlates, 260);
+let titled = false;
 
 // ---- the camera of the map: from the west, as the direction asks, and steep enough to hold the Ranger Station in the north (left) and the Reedbeds
 // in the south (right). The reserve's sample view (eye -80, 44, 8) left the Ranger Station out of the picture; this one was chosen from test pictures
@@ -131,16 +155,18 @@ function makeMap(list, rec, life = lifeOf(list)) {
   const R = buildReserve(s, { weed: weedOf(list, rec), cleared: clearedOf(list, rec), life, large: true,
     people: { ranger: [st.x - 2.4, 1.72, st.z + 4.6, 0], angler: 'jettyAngler', scientist: 'deckScientist', family: [mw.stand[0] + 3, groundY(mw.stand[0] + 3, mw.stand[1] + 2), mw.stand[1] + 2, 0.6] } });
   applyLook(s, look.L, { centre: CENTRE, half: 140, haze: 0.25 });
-  const M = { s, R, life, look, plates: [], marks: null, alive: alive(s, R) };
+  const M = { s, R, life, look, plates: [], marks: null, alive: alive(s, R), lures: makeLures(THREE, cam, canvas) };
   const POST = new THREE.MeshLambertMaterial({ color: '#6a4a2e' });
   for (let i = 0; i < N; i++) { const P = PLACES[LEVELS[i].place], gy = R.groundAt(P.x, P.z), post = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 1, 8), POST); post.castShadow = true; s.g.add(post);
     const p = plate(s, '', [P.x, gy + 5, P.z], 'wdp'); p.el.addEventListener('click', () => clickPlate(i));
     const pl = { i, post, p, key: '', at: [P.x, gy, P.z] };
-    pl.place = (h, dx = 0, dz = 0) => { const x = pl.at[0] + dx, z = pl.at[2] + dz, g = pl.at[1]; post.scale.y = h; post.position.set(x, g + h / 2, z); p.pos.set(x, g + h, z); };
+    // the open plate's post stands in a pulsing yellow ring, so that it can be found among the trees (CLICK-AUDIT.md; no beam, owner 8 Dec 2026)
+    pl.lure = M.lures.add(s.g, { x: P.x, y: gy, z: P.z, r: 2.2, beam: 0, can: () => map === M && playing < 0 && !busy && pl.key === 'open' });
+    pl.place = (h, dx = 0, dz = 0) => { const x = pl.at[0] + dx, z = pl.at[2] + dz, g = pl.at[1]; post.scale.y = h; post.position.set(x, g + h / 2, z); p.pos.set(x, g + h, z); pl.lure.g.position.set(x, g + 0.1, z); };
     pl.place(6); M.plates.push(pl); }
   M.marks = buildMarks(M);
   const T0 = performance.now();
-  s.tick = (t, dt) => { R.tick(t, dt); M.marks.tick(t);
+  s.tick = (t, dt) => { R.tick(t, dt); M.marks.tick(t); M.lures.tick(t);
     if (map === M && !busy && playing < 0) { const a = (2 * Math.PI / 180) * Math.sin(t * 2 * Math.PI / 100), ox = EYE[0] - AT[0], oz = EYE[2] - AT[2]; s.eye = [AT[0] + ox * Math.cos(a) + oz * Math.sin(a), EYE[1], AT[2] - ox * Math.sin(a) + oz * Math.cos(a)]; fit(); }
     if (speech.who) placeSpeech(); };
   void T0; return M; }
@@ -240,19 +266,25 @@ canvas.addEventListener('pointerleave', () => { speech.who = null; $('wdsay').hi
 // ---- the plates: their state, and where they stand so that none touches another, a face, a mark of the child's work or the buttons --------------------
 function stylePlates(M) { const rec = readRecord(); for (const pl of M.plates) { const i = pl.i, st = has(i) ? 'played' : isOpen(i, played, rec) ? 'open' : 'locked';
   if (pl.key === st) continue; pl.key = st; pl.p.el.className = `plate wdp ${st}${busy ? ' away' : ''}`;
+  // a locked plate is told only: no fill, edge or shadow, its name shows under the pointer; a finished plate keeps its tick but has no shine (game.css)
+  if (st === 'locked') { pl.p.el.dataset.told = 'picture'; delete pl.p.el.dataset.press; } else delete pl.p.el.dataset.told;
+  if (st === 'played') pl.p.el.dataset.pressShine = 'no'; else { delete pl.p.el.dataset.pressShine; delete pl.p.el.dataset.pressOwn; if (pl.p.el.dataset.press === 'quiet') delete pl.p.el.dataset.press; }
   pl.p.el.innerHTML = `<img alt="" src="${artOf(LEVELS[i].pic)}"><span class="nm">${esc(LEVELS[i].name)}</span>${st === 'played' ? '<i class="tick" aria-label="played"></i>' : st === 'locked' ? '<i class="lock" aria-hidden="true"></i>' : ''}`; } }
 function showPlates(on) { if (!map) return; for (const pl of map.plates) { pl.p.el.classList.toggle('away', !on); pl.post.visible = on; } }
 function unclutter() { if (!map || playing >= 0) return; resize(); const r = canvas.getBoundingClientRect(); if (r.width < 100 || r.height < 100) return; const M = map, s = M.s, save = [...s.eye]; s.eye = [...EYE]; fit();
   const P = (p) => project(p[0], p[1], p[2], r), GAP = 10;
-  const keep = [...document.querySelectorAll('.top .step, .top .trial, .top .chip, #corner .btn')].filter((el) => el.offsetParent && el.getBoundingClientRect().width).map((el) => { const q = el.getBoundingClientRect(); return [q.left - 8, q.top - 8, q.right + 8, q.bottom + 8]; });
+  const keep = [...document.querySelectorAll('#mapbar .btn')].filter((el) => el.offsetParent && el.getBoundingClientRect().width).map((el) => { const q = el.getBoundingClientRect(); return [q.left - 8, q.top - 8, q.right + 8, q.bottom + 8]; });
   for (const who of ['ranger', 'angler', 'scientist', 'family']) { const o = M.R.people[who]; if (!o || !o.getWorldPosition) continue; const v = o.getWorldPosition(new THREE.Vector3()), c = P([v.x, v.y + 3.5, v.z]); keep.push([c[0] - 16, c[1] - 22, c[0] + 16, c[1] + 22]); }
+  // a "Not tested" tag whose point sits so near the edge that the tag would go past the window is not shown (the sampled tubes stay)
+  for (const t of M.marks.tags) { const c = P([t.pos.x, t.pos.y, t.pos.z]), w = (t.el.offsetWidth || 110) / 2 + 8; t.hide = c[0] - w < r.left || c[0] + w > r.right || c[1] - 40 < r.top || c[1] > r.bottom; t.el.style.display = t.hide ? 'none' : ''; }
   for (const t of M.marks.tags) { const q = t.el.getBoundingClientRect(); if (q.width) keep.push([q.left - 4, q.top - 4, q.right + 4, q.bottom + 4]); }
   // a long mark (a way on the river, the ring) keeps a small box round each of its points clear, so that the plates do not hide it
   for (const pts of M.marks.spots()) { const q = pts.map(P), xs = q.map((p) => p[0]), ys = q.map((p) => p[1]); if (pts.length > 3) { for (const [x, y] of q) keep.push([x - 9, y - 9, x + 9, y + 9]); continue; } keep.push([Math.min(...xs) - 6, Math.min(...ys) - 6, Math.max(...xs) + 6, Math.max(...ys) + 6]); }
   const meet = (a, b, g = 0) => Math.max(0, Math.min(a[2], b[2]) + g - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) + g - Math.max(a[1], b[1]));
   const boxAt = (pl, h, dx, dz) => { const c = P([pl.at[0] + dx, pl.at[1] + h, pl.at[2] + dz]), w = pl.p.el.offsetWidth || 220, hh = pl.p.el.offsetHeight || 70; return [c[0] - w / 2, c[1] - hh, c[0] + w / 2, c[1]]; };
-  const opts = M.plates.map((pl) => { const list = []; for (const h of [1.5, 3, 5, 7, 9, 12, 15, 19, 24]) for (const dx of [0, -4, 4, -8, 8, -13, 13, -18, -24]) for (const dz of [0, -4, 4, -8, 8, -13, 13, -18, 18, 24]) { const b = boxAt(pl, h, dx, dz); list.push({ h, dx, dz, b, d: Math.abs(h - 6) * 4 + (Math.abs(dx) + Math.abs(dz)) * 4 }); } return list; });
-  const out = (b) => (b[0] < r.left + 6 || b[2] > r.right - 6 || b[1] < r.top + 6 || b[3] > r.bottom - 6 ? 1e6 : 0);
+  const opts = M.plates.map((pl) => { const list = []; for (const h of [1.5, 3, 5, 7, 9, 12, 15, 19, 24]) for (const dx of [0, -4, 4, -8, 8, -13, 13, -18, 18, -24, 24]) for (const dz of [0, -4, 4, -8, 8, -13, 13, -18, 18, 24]) { const b = boxAt(pl, h, dx, dz); list.push({ h, dx, dz, b, d: Math.abs(h - 6) * 4 + (Math.abs(dx) + Math.abs(dz)) * 4 }); } return list; });
+  // the open plate hops up to ten pixels and glows while it waits (pressable.css), so it keeps more room from the top and the sides
+  const out = (b) => (b[0] < r.left + 12 || b[2] > r.right - 12 || b[1] < r.top + 18 || b[3] > r.bottom - 6 ? 1e6 : 0);
   const pick = opts.map((list) => list[0]);
   const cost = (k, o) => out(o.b) + keep.reduce((n, q) => n + meet(o.b, q) * 50, 0) + pick.reduce((n, p, m) => n + (m !== k ? meet(o.b, p.b, GAP) * 50 : 0), 0) + o.d;
   for (let round = 0; round < 8; round++) for (let k = 0; k < pick.length; k++) { let best = pick[k], bc = cost(k, best); for (const o of opts[k]) { const c = cost(k, o); if (c < bc) { bc = c; best = o; } } pick[k] = best; }
@@ -272,7 +304,8 @@ function showMap(before = null, listBefore = null) {
   if (!map || map.life !== lifeOf(oldList)) { if (map) { map.alive.stop(); map.s.g.clear(); } map = makeMap(oldList, oldRec); }
   setScene(map.s); for (const t of map.marks.tags) if (!t.el.isConnected) $('plates').append(t.el);
   Object.assign(map.s, { eye: [...EYE], at: [...AT], fov: FOV }); setReserve(oldList, oldRec, true); for (const t of map.marks.tags) if (!t.el.isConnected) $('plates').append(t.el);
-  for (const pl of map.plates) pl.key = ''; stylePlates(map); corner(); say(florence(oldList, oldRec)); ambience(map.look.name, 'map');
+  for (const pl of map.plates) pl.key = ''; stylePlates(map); say(florence(oldList, oldRec)); ambience(map.look.name, 'map');
+  if (!titled) { titled = true; showTitle(view, '', W.title); }   // the game's name as plain words for three seconds, the first time the map shows
   requestAnimationFrame(unclutter);
   const changed = JSON.stringify(rec) !== JSON.stringify(oldRec) || oldList.join() !== played.join();
   if (!before || !changed) { finishArrival(rec); return; }
@@ -312,8 +345,7 @@ function finishArrival(rec) { busy = false; window.game.arriving = false; if (!m
 function say(text, hold = 0) { clearTimeout(sayTimer); ui({ step: W.title, say: [text], tray: [], over: '' });
   if (hold) sayTimer = setTimeout(() => { if (playing < 0 && !busy) ui({ step: W.title, say: [florence(played, readRecord())], tray: [], over: '' }); }, hold); }
 
-// the quiet buttons at the top right of the map. "AI Lab start page" goes four folders up, as the other games do
-function corner() { $('corner').replaceChildren(btn(musicOn() ? W.musicOn : W.musicOff, 'quiet', () => { setMusic(!musicOn()); music(); corner(); }), btn(W.reset, 'quiet', askReset), btn(W.hub, 'quiet', () => { location.href = new URL('../../../../', location.href).href; })); }
+// "Start a new game" (in the corner button) asks first. "AI Lab start page" goes four folders up, as the other games do
 function askReset() { if (busy) return; const a = $('ask'); a.hidden = false; a.querySelector('.row').replaceChildren(btn(W.resetYes, '', newGame), btn(W.resetNo, 'sun', () => { a.hidden = true; })); }
 function newGame() { $('ask').hidden = true; played = []; writeRecord(null); writeDone([]); open(0, '', true); }
 
@@ -335,13 +367,10 @@ function open(i, extra = '', whole = false) { playing = i; ended = -1; snap = re
   if (tidier) tidier.disconnect(); tidier = null;
   frame = document.createElement('iframe'); frame.title = LEVELS[i].name; frame.allow = 'autoplay'; const f = frame; f.addEventListener('load', () => { tidy(f); hearPress(f); });
   frame.src = `${page(i)}?${q}${extra ? `&${extra}` : ''}`; $('hold').replaceChildren(frame);
-  $('play').classList.toggle('whole', whole); bar(); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); music(); }
-// a level's last screen must not offer "Play again" inside the game, and the placeholder label keeps 14 pixels under the bar (the levels are not changed)
+  $('play').classList.toggle('whole', whole); playCorner.close(); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); music(); }
+// a level's last screen must not offer "Play again" inside the game (the levels are not changed)
 function tidy(f) { if (f !== frame) return; try { const d = f.contentDocument, hide = () => { for (const b of d.querySelectorAll('button')) if (b.textContent.trim() === 'Play again' && b.style.display !== 'none') b.style.display = 'none'; };
-  tidier = new f.contentWindow.MutationObserver(hide); tidier.observe(d.documentElement, { childList: true, subtree: true, characterData: true }); hide();
-  const st = d.createElement('style'); st.textContent = '.top .trial { font-size: 14px !important; }'; d.head.append(st); } catch (e) { /* the level is left as it is */ } }
-function bar() { const el = $('bar'); el.innerHTML = `<button type="button" data-back>${esc(W.back)}</button><button type="button" data-music aria-pressed="${musicOn()}">${esc(musicOn() ? W.musicOn : W.musicOff)}</button>`;
-  el.querySelector('[data-back]').onclick = leave; el.querySelector('[data-music]').onclick = () => { setMusic(!musicOn()); music(); bar(); }; }
+  tidier = new f.contentWindow.MutationObserver(hide); tidier.observe(d.documentElement, { childList: true, subtree: true, characterData: true }); hide(); } catch (e) { /* the level is left as it is */ } }
 function levelEnded(i) { if (i < 0) return; if (i === 6 && !rescued(readRecord())) return; ended = i; const d = doneOf(); if (!d.includes(i)) writeDone([...d, i]); played = doneOf(); }
 // back to the reserve map. A level left half-way (no "end" arrived) has its part of the record put back as it was, so that the map and the closing show
 // only finished work; The Rescue Plan keeps a wrong try when nothing had been kept before, so that the map can show the carpet grown (QUESTIONS.md)
@@ -361,7 +390,8 @@ const tune = () => (playing < 0 ? MUSIC.map : MUSIC.levels[playing]);
 function music() { if (!heard) return; const m = tune(); if (m) playPiece(m.piece, m.vol); else stopMusic(); }
 const first = () => { if (heard) return; heard = true; setTimeout(() => { music(); if (map && playing < 0) ambience(map.look.name, 'map'); }, 50); };
 addEventListener('pointerdown', first, true);
-function hearPress(f) { try { f.contentWindow.addEventListener('pointerdown', first, true); } catch (e) { /* the music starts on the next press on the map */ } }
+// the first press inside a level also starts the music, as a press on the map does
+function hearPress(f) { try { f.contentWindow.addEventListener('pointerdown', () => { first(); }, true); } catch (e) { /* the music starts on the next press on the map */ } }
 document.addEventListener('visibilitychange', () => hush(document.hidden));
 
 // ---- for the script that plays the game through: where things are, so that it can move and press the real mouse ------------------------------------
@@ -372,7 +402,9 @@ window.game = { LEVELS, counts, mapShown: 0, arriving: false, hold: false, halfw
   say: () => $('say').innerText.replace(/\s+/g, ' ').trim(),
   plateState: () => (map ? map.plates.map((pl) => pl.p.el.className.replace('plate wdp ', '')) : []),
   targets: () => { const t = {}; if (map && playing < 0) for (const pl of map.plates) t[`plate${pl.i}`] = rectMid(pl.p.el);
-    for (const b of document.querySelectorAll('#corner .btn, #ask .btn, #bar button')) t[b.textContent.trim()] = rectMid(b);
+    // the round map button over a level, and the small buttons of the map and the answers of its question, by their words
+    for (const b of document.querySelectorAll('.press-corner-btn')) { const xy = rectMid(b); if (xy) t.corner = xy; }
+    for (const b of document.querySelectorAll('#mapbar .btn, #ask .btn')) { const k = b.textContent.trim(), xy = rectMid(b); if (xy || !t[k]) t[k] = xy; } // a hidden "Music on" must not hide the one on show
     if (map && playing < 0) { const r = canvas.getBoundingClientRect(); t.people = {}; for (const who of Object.keys(LINES)) { const o = map.R.people[who]; if (!o) continue; const v = o.getWorldPosition(new THREE.Vector3()); t.people[who] = project(v.x, v.y + 2.4, v.z, r).map(Math.round); } }
     return t; },
   marks: () => (map ? { groups: Object.keys(map.marks.groups).map(Number), tags: map.marks.tags.length, look: map.look.name, weed: map.R.weed.size, life: map.life, story: G.uStory.value } : null),

@@ -124,9 +124,41 @@
   #fade { position: fixed; inset: 0; z-index: 50; background: #2a2230; pointer-events: none; transition: opacity .6s ease; }
   #fade.gone { opacity: 0; }
 </style>
+<link rel="stylesheet" href="../../../pressable/pressable.css">
+<link rel="stylesheet" href="../../city/click.css">
+<style>
+  /* what can be pressed, and less clutter (owner, 7 Dec 2026; CLICK-AUDIT.md) */
+  /* the names of the two stacks on the cards (they keep their small pictures), the names of the jobs and the "not sure" words only tell: plain words with a pale halo */
+  /* (owner, 8 Dec 2026: white words with a thin dark edge) */
+  .legend, .jname { background: none; border: 0; box-shadow: none; color: var(--pc-white); text-shadow: var(--pc-halo); }
+  .legend { font-weight: 800; }
+  .ns { background: none; box-shadow: none; color: var(--pc-white); text-shadow: var(--pc-halo); }
+  /* no glow (owner, 8 Dec 2026): the hooks no longer breathe a yellow ring, a job plate being used and the part of the day that runs now have a plain
+     ring of the child's colour, and the copper panels of the day strip (a toy) no longer glow */
+  .hook.target { animation: none; }
+  .job.active { box-shadow: 0 0 0 5px var(--child); }
+  .panel { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5); }
+  .panel:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6); }
+  .panel.now { box-shadow: 0 0 0 3px var(--child); }
+  /* the small marks over and under the tubes keep a pale or coloured ground, because the ground is what tells the guess from the real day; they lose their edges */
+  .spk i, .puf i { border: 0 !important; box-shadow: none !important; }
+  /* the result is paper the child reads: a pale edge, no dark edge */
+  .paper { border: 2px solid #d8cdb4; }
+  /* a hook that is taken is not a faded button: it is a plain dashed circle of the wall, with no fill */
+  .hook.off { background: none; border-color: rgba(255, 248, 230, .45); }
+  /* a job plate that is hung keeps its picture on the wall but loses its yellow and its shadow; the effects stop */
+  .job.off { background: #fbf4e2; border-color: transparent; }
+  /* the top of the picture is the day strip, so the title of the level shows for its three seconds over the jars instead */
+  .press-title { top: 330px; }
+</style>
 </head>
 <body>
 <div id="fade"></div>
 <script type="module" src="level.js"></script>
+<script type="module">
+  import { clickLevel } from '../../city/click.js';
+  // the three job plates and the empty hooks are the most likely next press while the plan is made
+  clickLevel({ press: '.hook, .job', pick: '.job, .hook' });
+</script>
 </body>
 </html>

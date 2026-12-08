@@ -12,6 +12,8 @@ import { buildCity, COLOURS, PLACES } from '../city/city.js';
 import { NEIGHBOURS } from '../city/layout.js';
 import { childGlow, paleMat } from '../city/mats.js';
 import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush, playing as musicNow } from '../../game/music.js';
+// what can be pressed, and less clutter (docs/redesign/CLICKABLE-AND-CLUTTER.md, owner 7 Dec 2026): the shared effects, used unchanged; CLICK-AUDIT.md
+import { watchPressable, showTitle, cornerButton, makeLures } from '../../pressable/pressable.js';
 
 // ---- music (DIRECTION.md section 9) ----------------------------------------------------------------------------------------------------------
 // The owner has not chosen music for Power City. Until the owner does, the game plays the four pieces the owner chose for Eco Town, through the same
@@ -109,9 +111,26 @@ function whyLocked(i, list) { const left = LEVELS[i].needs.filter((k) => !list.i
 
 // ---- the page ------------------------------------------------------------------------------------------------------------------------------
 setPlace({ number: 6, town: W.title, level: '', label: PLACEHOLDER });
-document.body.insertAdjacentHTML('beforeend', '<div class="play ui" id="play" hidden><div class="bar" id="bar"></div><div id="hold"></div></div>');
-$('view').insertAdjacentHTML('beforeend', `<div class="corner" id="corner"></div><div class="ask" id="ask" hidden><p>${esc(W.resetAsk)}</p><div class="row"></div></div>`);
+// A level plays in a frame that fills the page. Owner, 8 Dec 2026: no drop-down list. Over a level's frame the corner holds one round map button,
+// which goes back to the city map. The map itself has no corner button: its small controls ("Music on"/"Music off", "Start a new game" and
+// "AI Lab start page", with their existing words) are ordinary small buttons at its top right, where the plates keep clear of them (unclutter).
+document.body.insertAdjacentHTML('beforeend', '<div class="play ui" id="play" hidden><div id="hold"></div></div>');
+$('view').insertAdjacentHTML('beforeend', `<div class="ask" id="ask" hidden><p>${esc(W.resetAsk)}</p><div class="row"></div></div>`);
 const app = document.querySelector('.app');
+const musicBtn = btn(musicOn() ? W.musicOn : W.musicOff, 'quiet', () => { setMusic(!musicOn()); musicBtn.textContent = musicOn() ? W.musicOn : W.musicOff; music(); });
+const mapButtons = document.createElement('div'); mapButtons.className = 'corner'; mapButtons.id = 'corner';
+mapButtons.append(musicBtn, btn(W.reset, 'quiet', () => askReset()), btn(W.hub, 'quiet', () => { location.href = new URL('../../../../', location.href).href; }));
+$('view').append(mapButtons);
+cornerButton({ into: $('play'), buttonClass: 'btn sun', label: W.back, map: () => leave() });
+// the plates that can be played, the answers of "Start again?" and the map's small buttons are marked by the shared helper; a plate is off while it is
+// put away for the arrival of the new light. Only one thing is "next" (owner, 8 Dec 2026): the open plate when exactly one is open; when two are open
+// (Demand Detective and Weather Watch after the opening) the child chooses the order, so neither is marked, and "Start again?" leans neither way.
+const plateOff = (el) => el.classList.contains('away') || !!(window.game && window.game.busy) || !$('ask').hidden;   // while "Start again?" asks, the plates wait
+setInterval(() => { const open = [...document.querySelectorAll('.plate.pcp.open')].filter((el) => !plateOff(el));
+  document.querySelectorAll('.plate.pcp.pc-next').forEach((el) => { if (open.length !== 1 || el !== open[0]) el.classList.remove('pc-next'); });
+  if (open.length === 1) open[0].classList.add('pc-next'); }, 250);
+watchPressable({ press: '.plate.pcp.open, .plate.pcp.played, #ask .btn, #corner .btn', next: '.plate.pcp.pc-next', off: (el) => (el.matches('.plate') && plateOff(el)) || (el.closest('#corner') && !!(window.game && window.game.busy)) });
+let titled = false;
 
 // ---- the camera of the map: low and close from the south-east, in blue evening light, drifting very slowly (DIRECTION.md section 7) --------------
 // It keeps the Grid Hall's roof and the beacon in the picture, and reaches from Windy Ridge in the west to the Jar Hall in the east (QUESTIONS.md).
@@ -149,15 +168,23 @@ function makeMap(rec) {
   const city = buildCity(s, { hour: HOUR, colour: S.colour, lit: 0.4, jars: 1, trams: 'run', centre: [-6, 4], shadowHalf: 110 });
   Object.assign(s, { eye: [...EYE], at: [...AT], fov: FOV, minAspect: 1.6 });
   const M = { s, city, plates: [], marks: null };
+  // a lure at the foot of the post of every plate that can be played (a pulsing yellow ring on the ground, a soft beam up the post, sparkles): full
+  // for an open plate, quieter for a played one, none for a locked one; it shows only while the plates are out (CLICK-AUDIT.md)
+  M.lures = makeLures(THREE, cam, canvas);
   // the plates: a thin copper post in the city and a plate above it that is an HTML plate, so that it can be clicked and its words are always sharp
   const POST = new THREE.MeshLambertMaterial({ color: '#b8683a' });
   for (let i = 0; i < N; i++) { const L = LEVELS[i], post = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 1, 8), POST); post.castShadow = true; s.g.add(post);
     const p = plate(s, '', [0, 0, 0], 'pcp'); p.el.addEventListener('click', () => clickPlate(i)); p.el.addEventListener('pointerenter', () => { if (!p.el.classList.contains('away')) { try { city.snd.tick(); } catch (e) { /* no sound */ } } });
     const pl = { i, post, p, key: '' };
-    pl.place = (h, dx = 0, dz = 0) => { pl.h = h; pl.dx = dx; pl.dz = dz; const x = L.at[0] + dx, z = L.at[2] + dz, g = L.at[1]; post.scale.y = h; post.position.set(x, g + h / 2, z); p.pos.set(x, g + h, z); };
+    const can = (want) => () => map === M && playing < 0 && !busy && pl.key === want;
+    // (owner, 8 Dec 2026: no glow, so the lure keeps its pulsing ground ring and has no beam of light)
+    pl.lure = M.lures.add(s.g, { x: L.at[0], y: L.at[1], z: L.at[2], r: 1.9, beam: 0, can: can('open') });
+    pl.lure2 = M.lures.add(s.g, { x: L.at[0], y: L.at[1], z: L.at[2], r: 1.3, beam: 0, small: true, can: can('played') });
+    pl.place = (h, dx = 0, dz = 0) => { pl.h = h; pl.dx = dx; pl.dz = dz; const x = L.at[0] + dx, z = L.at[2] + dz, g = L.at[1]; post.scale.y = h; post.position.set(x, g + h / 2, z); p.pos.set(x, g + h, z);
+      for (const q of [pl.lure, pl.lure2]) q.g.position.set(x, g + 0.08, z); };
     pl.place(5); M.plates.push(pl); }
   M.marks = buildMarks(M);
-  s.tick = (t, dt) => { city.tick(t, dt); M.marks.tick(t, dt);
+  s.tick = (t, dt) => { city.tick(t, dt); M.marks.tick(t, dt); M.lures.tick(t, M.plates.find((pl) => pl.p.el.matches(':hover'))?.lure || null);
     if (swayOn && map === M && !busy) { const a = (2.5 * Math.PI / 180) * Math.sin(t * 2 * Math.PI / 90), ox = EYE[0] - AT[0], oz = EYE[2] - AT[2]; s.eye = [AT[0] + ox * Math.cos(a) + oz * Math.sin(a), EYE[1], AT[2] - ox * Math.sin(a) + oz * Math.cos(a)]; fit(); } };
   return M; }
 
@@ -259,13 +286,15 @@ function buildMarks(M) {
 // ---- the plates: their state, and where they stand so that none touches another, a face, the jars or the buttons at the top ------------------------
 function stylePlates(M) { for (const pl of M.plates) { const i = pl.i, st = has(i) ? 'played' : isOpen(i) ? 'open' : 'locked';
   if (pl.key === st) continue; pl.key = st; pl.p.el.className = `plate pcp ${st}${busy ? ' away' : ''}`;
-  pl.p.el.innerHTML = `<img alt="" src="${artOf(LEVELS[i].pic)}"><span class="nm">${esc(LEVELS[i].name)}</span>${st === 'played' ? '<i class="tick" aria-label="played"></i>' : st === 'locked' ? '<i class="lock" aria-hidden="true"></i>' : ''}`; } }
+  pl.p.el.innerHTML = `<img alt="" src="${artOf(LEVELS[i].pic)}"><span class="nm">${esc(LEVELS[i].name)}</span>${st === 'played' ? '<i class="tick" aria-label="played"></i>' : st === 'locked' ? '<i class="lock" aria-hidden="true"></i>' : ''}`;
+  // a played or locked plate shows its name only under the pointer (click-game.css), so a screen reader is given it here
+  pl.p.el.setAttribute('aria-label', LEVELS[i].name); pl.p.el.setAttribute('role', 'button'); } }
 function showPlates(on) { if (!map) return; for (const pl of map.plates) { pl.p.el.classList.toggle('away', !on); pl.post.visible = on; } }
 // Plates stand over their own places; where two would touch, a post is made taller or shorter, or moved a little to one side. Worked out on the screen
 // at the camera's middle position each time the map shows, because the picture's shape depends on the window.
 function unclutter() { if (!map || playing >= 0) return; resize(); const r = canvas.getBoundingClientRect(); if (r.width < 100 || r.height < 100) return; const M = map, s = M.s, save = [...s.eye]; s.eye = [...EYE]; fit();
   const P = (p) => project(p[0], p[1], p[2], r), GAP = 12;
-  const keep = [...document.querySelectorAll('.top .step, .top .trial, #corner .btn')].filter((el) => el.offsetParent && el.getBoundingClientRect().width).map((el) => { const q = el.getBoundingClientRect(); return [q.left - 8, q.top - 8, q.right + 8, q.bottom + 8]; });
+  const keep = [...document.querySelectorAll('#corner .btn')].filter((el) => el.offsetParent && el.getBoundingClientRect().width).map((el) => { const q = el.getBoundingClientRect(); return [q.left - 8, q.top - 8, q.right + 8, q.bottom + 8]; });
   // the great jars behind the Jar Hall's glass, and the faces of the people on the square, must stay in sight
   { const JH = PLACES.jarHall, a = P([JH.x1, 1, JH.z2]), b = P([JH.x2, 7, JH.z2]); keep.push([Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])]); }
   for (const o of [M.city.people.amara, ...M.city.family].filter(Boolean)) { const v = o.root ? o.root.getWorldPosition(new THREE.Vector3()) : null; if (!v) continue; const c = P([v.x, v.y + 1.8, v.z]); keep.push([c[0] - 14, c[1] - 14, c[0] + 14, c[1] + 14]); }
@@ -291,7 +320,9 @@ function showMap(before = null, playedBefore = null) {
   const rec = readRecord(); played = doneOf(rec); const oldRec = before || rec, oldList = playedBefore || played;
   app.classList.remove('asleep'); $('play').hidden = true; $('hold').replaceChildren(); swayOn = true;
   if (!map) map = makeMap(oldRec); setScene(map.s); Object.assign(map.s, { eye: [...EYE], at: [...AT], fov: FOV }); map.city.setAlive(true);
-  map.marks.set(oldRec, oldList, true); for (const pl of map.plates) pl.key = ''; stylePlates(map); corner(); say(florence(oldList, oldRec));
+  map.marks.set(oldRec, oldList, true); for (const pl of map.plates) pl.key = ''; stylePlates(map); say(florence(oldList, oldRec));
+  // the title of the map shows as plain words for three seconds the first time the map shows (it was a pill at the top all the time)
+  if (!titled) { titled = true; showTitle($('view'), '', W.title); }
   requestAnimationFrame(unclutter);
   const changed = JSON.stringify(rec) !== JSON.stringify(oldRec) || oldList.join() !== played.join();
   if (!before || !changed) { finishArrival(rec); return; }
@@ -316,8 +347,8 @@ function finishArrival(rec) { busy = false; window.game.arriving = false; if (!m
 function say(text, hold = 0) { clearTimeout(sayTimer); ui({ step: W.title, say: [text], tray: [], over: '' });
   if (hold) sayTimer = setTimeout(() => { if (playing < 0 && !busy) ui({ step: W.title, say: [florence(played, readRecord())], tray: [], over: '' }); }, hold); }
 
-// the quiet buttons at the top right of the map. "AI Lab start page" goes four folders up, as City Streets, Sky Routes and Robot Farm do
-function corner() { $('corner').replaceChildren(btn(musicOn() ? W.musicOn : W.musicOff, 'quiet', () => { setMusic(!musicOn()); music(); corner(); }), btn(W.reset, 'quiet', askReset), btn(W.hub, 'quiet', () => { location.href = new URL('../../../../', location.href).href; })); }
+// The map's small controls are in its round corner button (made at the top of the page). "AI Lab start page" goes four folders up, as City Streets,
+// Sky Routes and Robot Farm do
 function askReset() { if (busy) return; const a = $('ask'); a.hidden = false; a.querySelector('.row').replaceChildren(btn(W.resetYes, '', newGame), btn(W.resetNo, 'sun', () => { a.hidden = true; })); }
 function newGame() { $('ask').hidden = true; played = []; writeRecord(null); if (map) map.marks.set({}, [], true); open(0, '', true); }
 
@@ -337,16 +368,13 @@ function open(i, extra = '', whole = false) { playing = i; ended = -1; snap = re
   if (tidier) tidier.disconnect(); tidier = null;
   frame = document.createElement('iframe'); frame.title = LEVELS[i].name; const f = frame; f.addEventListener('load', () => { tidy(f); hearPress(f); });
   frame.src = `${page(i)}?${q}${extra ? `&${extra}` : ''}`; $('hold').replaceChildren(frame);
-  $('play').classList.toggle('whole', whole); bar(); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); music();
+  $('play').classList.toggle('whole', whole); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); music();
   clearInterval(watcher); if (i === 5) watcher = setInterval(music, 600); }
 // a level's last screen must not offer "Play again" inside the game: any button with exactly those words is put out of sight (the levels are not changed)
 function tidy(f) { if (f !== frame) return; try { const d = f.contentDocument, hide = () => { for (const b of d.querySelectorAll('button')) if (b.textContent.trim() === 'Play again' && b.style.display !== 'none') b.style.display = 'none'; };
   tidier = new f.contentWindow.MutationObserver(hide); tidier.observe(d.documentElement, { childList: true, subtree: true, characterData: true }); hide();
   // under the game's bar a level is 40 pixels shorter, and on a short window the kit makes the placeholder label smaller than 14 pixels
   const st = d.createElement('style'); st.textContent = '.top .trial { font-size: 14px !important; }'; d.head.append(st); } catch (e) { /* the level is left as it is */ } }
-// the level shows its own chip, name and placeholder label, so the bar above it holds only the "City map" button and the music button
-function bar() { const el = $('bar'); el.innerHTML = `<button type="button" data-back>${esc(W.back)}</button><button type="button" data-music aria-pressed="${musicOn()}">${esc(musicOn() ? W.musicOn : W.musicOff)}</button>`;
-  el.querySelector('[data-back]').onclick = leave; el.querySelector('[data-music]').onclick = () => { setMusic(!musicOn()); music(); bar(); }; }
 function levelEnded(i) { if (i < 0) return; ended = i; const r = readRecord(), d = doneOf(r); if (!d.includes(i)) { r.done = [...d, i].sort(); writeRecord(r); } played = doneOf(readRecord()); }
 // back to the city map: the frame is taken away, and the map shows what the level added
 function leave() { if (playing < 0) return; playing = -1; clearInterval(watcher); if (tidier) tidier.disconnect(); tidier = null; frame = null; showMap(snap, snapList); music(); }
@@ -376,8 +404,12 @@ window.game = { LEVELS, counts, mapShown: 0, arriving: false, hold: false, halfw
   say: () => $('say').innerText.replace(/\s+/g, ' ').trim(),
   plateState: () => (map ? map.plates.map((pl) => pl.p.el.className.replace('plate pcp ', '')) : []),
   targets: () => { const t = {}; if (map && playing < 0) for (const pl of map.plates) t[`plate${pl.i}`] = rectMid(pl.p.el);
-    // the map's corner and the hidden bar both have a "Music on" button: a button out of sight never replaces one in sight
-    for (const b of document.querySelectorAll('#corner .btn, #ask .btn, #bar button')) { const k = b.textContent.trim(), m = rectMid(b); if (m || !t[k]) t[k] = m; }
+    // the round map button over a level's frame (as "City map", what it does), the map's small buttons and the answers of "Start again?", by their
+    // words; a button out of sight never replaces one in sight
+    for (const b of document.querySelectorAll('#play .press-corner-btn')) { const m = rectMid(b); if (m) t[W.back] = m; }
+    for (const b of document.querySelectorAll('#corner .btn, #ask .btn')) { const k = b.textContent.trim(), m = rectMid(b); if (m || !t[k]) t[k] = m; }
+    // what is marked "next" now, for the checks (owner, 8 Dec 2026: at most one thing)
+    t.nextCount = document.querySelectorAll('[data-press="next"]').length;
     if (map && playing < 0) { const r = canvas.getBoundingClientRect(), P = (o) => { const v = o.getWorldPosition(new THREE.Vector3()); return project(v.x, v.y + 1.4, v.z, r).map(Math.round); };
       const pp = map.city.people; t.alive = { amara: pp.amara && P(pp.amara.root), jonas: pp.jonas && P(pp.jonas.root), tram: map.city.runners[0] && P(map.city.runners[0].t.root), wheel: P(map.city.wheel.root), engine: P(map.city.engine.root || map.city.groups.engineHouse) }; }
     return t; },

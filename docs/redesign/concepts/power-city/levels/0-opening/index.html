@@ -9,9 +9,26 @@
 <link rel="stylesheet" href="../../../../ui/tokens.css">
 <link rel="stylesheet" href="../../../level-kit/kit.css">
 <link rel="stylesheet" href="level.css">
+<link rel="stylesheet" href="../../../pressable/pressable.css">
+<link rel="stylesheet" href="../../city/click.css">
+<style>
+  /* what can be pressed, and less clutter (owner, 7 Dec 2026; CLICK-AUDIT.md). The signs of the towns on the world map only tell, except the
+     yellow Power City sign, which can be clicked: they lose their box and keep their words, their numbers and their small "done" mark as plain words */
+  /* (owner, 8 Dec 2026: words on the picture are white with a thin dark edge) */
+  .plate.town:not(.tap) { padding: 0 2px; gap: 5px; font-size: 16px; color: var(--pc-white); text-shadow: var(--pc-halo); }
+  .plate.town:not(.tap) em { background: none; color: var(--pc-white); padding: 0; }
+  .plate.town.done:not(.tap) em { color: var(--pc-white); }
+  .plate.name { font-weight: 800; }
+</style>
 </head>
 <body>
 <div id="veil"></div>
 <script type="module" src="level.js"></script>
+<script type="module">
+  import { clickLevel } from '../../city/click.js';
+  // the yellow Power City sign on the world map, and the names of the three lanterns, are the most likely next press when they are shown; the tram's
+  // ring, the lanterns' rings and the six signs are in the 3D picture and have their lures in level.js
+  clickLevel({ pick: '.plate.tap' });
+</script>
 </body>
 </html>

@@ -47,7 +47,13 @@ const WORDS = () => { const bad = [], vw = innerWidth, vh = innerHeight;
   return bad; };
 const frameOf = (page) => page.frames().find((f) => f !== page.mainFrame() && /\/levels\//.test(f.url())) || null;
 async function checkWords(page, name) { const bad = await page.evaluate(WORDS).catch(() => []); const fr = frameOf(page); if (fr && (await page.evaluate(() => window.game && window.game.playing >= 0))) bad.push(...(await fr.evaluate(WORDS).catch(() => [])).map((b) => `in the level: ${b}`));
-  for (const b of new Set(bad)) fail(`${name}: ${b}`); }
+  for (const b of new Set(bad)) fail(`${name}: ${b}`);
+  // owner, 8 Dec 2026: at most one thing on a screen has the turning outline, and the placeholder note is shown nowhere
+  const NEXT = () => ({ next: [...document.querySelectorAll('[data-press="next"]')].filter((e) => { const r = e.getBoundingClientRect(), st = getComputedStyle(e); return r.width > 2 && st.visibility !== 'hidden' && +st.opacity > 0.05; }).map((e) => (e.textContent.trim() || e.getAttribute('aria-label') || e.className).replace(/\s+/g, ' ').slice(0, 30)),
+    note: [...document.querySelectorAll('.trial, #label')].some((e) => e.getBoundingClientRect().width > 0 && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden') });
+  const a = await page.evaluate(NEXT).catch(() => ({ next: [], note: false })), b = fr ? await fr.evaluate(NEXT).catch(() => ({ next: [], note: false })) : { next: [], note: false };
+  const all = [...a.next, ...b.next]; nextLog.push(`${name}: ${all.length ? all.join(' / ') : 'none'}`); if (all.length > 1) fail(`${name}: ${all.length} things are "next": ${all.join(' / ')}`); if (a.note || b.note) fail(`${name}: the placeholder note shows`); }
+const nextLog = [];
 async function shot(page, name, words = true) { shotN++; const f = path.join(OUT, `${String(shotN).padStart(3, '0')}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 82 }); log('picture', path.relative(here, f)); if (words) await checkWords(page, name); }
 
 // ---- the frame of the level being played, and the mouse in it -----------------------------------------------------------------------------
@@ -73,6 +79,9 @@ function hand(page, L) {
 
 // ---- the city map ---------------------------------------------------------------------------------------------------------------------------
 const G = (page) => page.evaluate(() => window.game.targets());
+// Owner, 8 Dec 2026: no drop-down list. Over a level the round map button is given by the game as "City map"; on the map, "Music on", "Start a new
+// game" and "AI Lab start page" are small buttons. Gives the control's place by its words, or null
+async function cornerAt(page, words) { const t = await G(page); return t[words] || null; }
 async function mapReady(page) { await page.waitForFunction(() => window.game && window.game.playing < 0 && !window.game.busy && !window.game.arriving, null, { timeout: 60000 }); await sleep(800); }
 async function clickPlate(page, i, name) { await mapReady(page); const t = await G(page); const xy = t[`plate${i}`]; if (!xy) throw new Error(`no plate ${i} on the map`);
   await page.mouse.move(xy[0], xy[1], { steps: 12 }); await sleep(450); await shot(page, `map-${name}-plate-under-the-pointer`); await page.mouse.down(); await sleep(70); await page.mouse.up(); state.plateClicks++;
@@ -188,7 +197,7 @@ const PATH = {
 
 // ---- a run of the game: open the page, play levels FROM to TO, keep the state ------------------------------------------------------------------
 async function openGame(query = '', storage = null, size = [1280, 720]) { const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] } }), page = await ctx.newPage();
-  page.on('pageerror', (e) => fail(`page error: ${e.message}`)); page.on('console', (m) => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) fail(`console error: ${m.text().slice(0, 200)}`); });
+  page.on('pageerror', (e) => fail(`page error: ${e.message} ${(e.stack || '').split('\n').slice(1, 4).join(' | ')}`)); page.on('console', (m) => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) fail(`console error: ${m.text().slice(0, 200)}`); });
   await page.addInitScript((s) => { try { if (!sessionStorage.getItem('pc-loaded') && window.top === window) { localStorage.clear(); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); sessionStorage.setItem('pc-loaded', '1'); } } catch (e) { /* none */ } }, storage || {});
   await page.goto(`${GAME}?fx=on${SPEEDQ ? `&speed=${SPEEDQ}` : ''}${query}`); await page.waitForFunction(() => window.game, null, { timeout: 60000 }); return { ctx, page }; }
 async function sheetOf(dir, to, cols = 6) { const files = fs.readdirSync(dir).filter((f) => /\.jpg$/.test(f) && !/sheet/.test(f)).sort(); if (!files.length) return; const W = 376;
@@ -219,8 +228,8 @@ try {
   } else if (SIZES) { // the first screen of every level inside the game at four sizes
     OUT = path.join(PICS, 'sizes'); fs.mkdirSync(OUT, { recursive: true }); for (const f of fs.readdirSync(OUT)) fs.unlinkSync(path.join(OUT, f)); shotN = 0;
     for (const [w, h] of SIZESET) { for (let i = 1; i <= 6; i++) { const { ctx, page } = await openGame(`&step=${i}`, {}, [w, h]); const L = await level(page, i); await sleep(i === 6 ? 5000 : 3000); await chip(L, i);
-        const bar = await page.evaluate(() => [...document.querySelectorAll('#bar button')].map((b) => { const r = b.getBoundingClientRect(); return r.right <= innerWidth && r.bottom <= innerHeight && r.width > 0; }));
-        if (bar.some((x) => !x)) fail(`${w}x${h} level ${i}: a bar button is off the screen`); await shot(page, `level${i}-${w}x${h}`); await ctx.close(); } log(`${w}x${h} checked`); }
+        const bar = await page.evaluate(() => [...document.querySelectorAll('#play .press-corner-btn')].map((b) => { const r = b.getBoundingClientRect(); return r.right <= innerWidth && r.bottom <= innerHeight && r.width > 0; }));
+        if (!bar.length || bar.some((x) => !x)) fail(`${w}x${h} level ${i}: the corner button is missing or off the screen`); await shot(page, `level${i}-${w}x${h}`); await ctx.close(); } log(`${w}x${h} checked`); }
   } else if (BACK) { // back into finished levels from the map
     const { ctx, page } = await openGame('', state.storage); await mapReady(page); await shot(page, 'back-the-map-at-the-start');
     // the opening again: the ride is skipped, and violet is chosen; the map must show violet at once
@@ -232,7 +241,7 @@ try {
     // Battery Boss again, left half-way through by the "City map" button: the record and the map must not change
     { const before = await page.evaluate(() => window.game.record()); const L = await clickPlate(page, 3, 'back-battery'); const H = hand(page, L); await chip(L, 3); await sleep(2500);
       await H.drag(await H.box('.job[data-job="trams"]'), await H.box('.hook[data-i="0"]')); await sleep(500); await shot(page, 'back-battery-half-way');
-      const b = await G(page); await page.mouse.move(b['City map'][0], b['City map'][1], { steps: 10 }); await sleep(200); await page.mouse.down(); await sleep(70); await page.mouse.up();
+      const cm = await cornerAt(page, 'City map'); if (!cm) throw new Error('no "City map" in the corner button'); await page.mouse.move(cm[0], cm[1], { steps: 10 }); await sleep(200); await page.mouse.down(); await sleep(70); await page.mouse.up();
       await mapReady(page); await shot(page, 'back-map-after-leaving-battery-half-way'); const after = await page.evaluate(() => window.game.record()); if (JSON.parse(before).battery && JSON.stringify(JSON.parse(before).battery.jobs) !== JSON.stringify(JSON.parse(after).battery.jobs)) fail('leaving Battery Boss half-way changed the kept plan'); }
     // Demand Detective again, all the way through
     { const L = await clickPlate(page, 1, 'back-demand'); const H = hand(page, L); await chip(L, 1); await PATH[1](page, L, H); await home(page, H, 1); }
@@ -246,7 +255,7 @@ try {
     // a double click on an open plate opens one level, once
     t = await G(page); await page.mouse.dblclick(t.plate2[0], t.plate2[1]); let L = await level(page, 2); await sleep(800); const frames = await page.evaluate(() => document.querySelectorAll('#hold iframe').length); if (frames !== 1) fail(`a double click opened ${frames} frames`);
     // the "City map" button pressed twice at once, half-way through Weather Watch
-    let b = await G(page); await page.mouse.dblclick(b['City map'][0], b['City map'][1]); await mapReady(page); await shot(page, 'careless-back-from-weather-at-once');
+    let b = await cornerAt(page, 'City map'); if (!b) throw new Error('no "City map" in the corner button'); await page.mouse.dblclick(b[0], b[1]); await mapReady(page); await shot(page, 'careless-back-from-weather-at-once');
     if ((await page.evaluate(() => window.game.played)).includes(2)) fail('leaving Weather Watch at once marked it as played');
     // Demand Detective, careless: clicks everywhere, then plays it quickly to the end; then the last button pressed twice, and the map clicked during the arrival
     t = await G(page); await press(t.plate1); L = await level(page, 1); let H = hand(page, L); for (const xy of [[300, 200], [900, 300], [640, 650]]) await press(xy); await sleep(400);
@@ -254,9 +263,12 @@ try {
     await page.waitForFunction(() => window.game.playing < 0, null, { timeout: 20000 }); for (const xy of [[640, 300], [700, 250]]) await press(xy); await sleep(300); await shot(page, 'careless-clicked-during-the-arrival', false);
     await mapReady(page); await shot(page, 'careless-map-after-demand'); log('plates:', JSON.stringify(await page.evaluate(() => window.game.plateState())));
     // music off and on from the map, and "Start a new game" answered no
-    b = await G(page); await press(b['Music on']); await sleep(300); b = await G(page); if (!b['Music off']) fail('the music button did not change'); await press(b['Music off']); await sleep(300);
-    b = await G(page); await press(b['Start a new game']); await sleep(400); await shot(page, 'careless-new-game-question'); b = await G(page); await press(b['No, keep my game']); await sleep(400);
-    if (!(await page.evaluate(() => window.game.played)).includes(1)) fail('"No, keep my game" changed the game'); await ctx.close();
+    b = await cornerAt(page, 'Music on'); if (!b) throw new Error('no "Music on" in the corner button'); await press(b); await sleep(300); b = await cornerAt(page, 'Music off'); if (!b) fail('the music button did not change'); else await press(b); await sleep(300);
+    b = await cornerAt(page, 'Start a new game'); if (!b) throw new Error('no "Start a new game" in the corner button'); await press(b); await sleep(400); await shot(page, 'careless-new-game-question'); b = await G(page); await press(b['No, keep my game']); await sleep(400);
+    if (!(await page.evaluate(() => window.game.played)).includes(1)) fail('"No, keep my game" changed the game');
+    // "Start a new game" answered yes: the opening fills the page again and the record is empty
+    b = await cornerAt(page, 'Start a new game'); await press(b); await sleep(400); b = await G(page); await press(b['Yes, start a new game']); await level(page, 0); await sleep(1500); await shot(page, 'careless-new-game-started');
+    if ((await page.evaluate(() => window.game.played)).length) fail('"Yes, start a new game" kept the old game'); await ctx.close();
   } else {
     const { ctx, page } = await openGame('', fresh ? {} : state.storage); log(`run: levels ${FROM} to ${TO}`);
     for (let i = FROM; i <= TO; i++) { const t0 = Date.now();
@@ -276,5 +288,6 @@ if (SHEET || TO === 6 || BACK) await sheetOf(PLAY, path.join(PICS, 'sheet.jpg'),
 if (SHEET || RECORDS) await sheetOf(path.join(PICS, 'records'), path.join(PICS, 'records-sheet.jpg'), 4);
 if (SHEET || SIZES) await sheetOf(path.join(PICS, 'sizes'), path.join(PICS, 'sizes-sheet.jpg'), 6);
 if (SHEET || CARELESS) await sheetOf(path.join(PICS, 'careless'), path.join(PICS, 'careless-sheet.jpg'), 4);
+console.log('\nwhat is "next" on each picture:'); for (const n of nextLog) console.log('  ' + n);
 console.log(`\nproblems: ${problems.length}`); for (const q of [...new Set(problems)]) console.log('  ' + q);
 if (browser) await browser.close(); srv.close(); process.exitCode = problems.length ? 1 : 0;

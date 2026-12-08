@@ -12,12 +12,17 @@
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..');
 const PORT = 8818, args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
+// an option this script does not know stops it before anything is opened or any picture or pictures/state.json is replaced (a run with an unknown
+// "--careless" once played from a fresh start and replaced the saved state, 8 Dec 2026)
+{ const KNOWN = ['--from', '--to', '--size-list', '--pics'], FLAGS = ['--back', '--marks', '--sizes', '--sheet', '--extras'];
+  for (let i = 0; i < args.length; i++) { if (KNOWN.includes(args[i])) { i++; continue; } if (!FLAGS.includes(args[i])) { console.log(`play.mjs does not know the option "${args[i]}". Known: ${[...KNOWN, ...FLAGS].join(' ')}`); process.exit(2); } } }
 const FROM = +opt('--from', 0), TO = +opt('--to', 6), BACK = args.includes('--back'), MARKS = args.includes('--marks'), SIZES = args.includes('--sizes'), SHEET = args.includes('--sheet'), EXTRAS = args.includes('--extras');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.json': 'application/json' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
 await new Promise((r) => srv.once('listening', r));
 const browser = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-gpu'] });
-const GAME = `http://localhost:${PORT}/concepts/robot-farm/game/index.html`, PICS = path.join(here, 'pictures'), PLAY = path.join(PICS, 'play'), STATE = path.join(PICS, 'state.json');
+// --pics <folder under pictures/>: where this run's pictures go (for example revision-dec8); the saved state stays pictures/state.json
+const GAME = `http://localhost:${PORT}/concepts/robot-farm/game/index.html`, PICS = path.join(here, 'pictures', opt('--pics', '')), PLAY = path.join(PICS, 'play'), STATE = path.join(here, 'pictures', 'state.json');
 fs.mkdirSync(PLAY, { recursive: true });
 const NEXT = 'Back to the farm map', NEXT0 = 'Go to the farm map';
 const NAMES = ['0-opening', '1-training-table', '2-weed-hunt', '3-crop-doctor', '4-water-predictor', '5-new-season-harvest', '6-harvest-supper'];
@@ -29,7 +34,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // ---- the state carried between parts ----------------------------------------------------------------------------------------------------
 let state = { storage: {}, levels: {}, signClicks: 0, arrivals: [] };
 if (FROM > 0 || BACK) { try { state = JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch (e) { fail('no pictures/state.json: run the earlier parts first'); } }
-else if (!MARKS && !SIZES && !SHEET && !EXTRAS) for (const f of fs.readdirSync(PLAY)) if (f.endsWith('.jpg')) fs.unlinkSync(path.join(PLAY, f));
+else if (!MARKS && !SIZES && !SHEET && !EXTRAS) { for (const f of fs.readdirSync(PLAY)) if (f.endsWith('.jpg')) fs.unlinkSync(path.join(PLAY, f)); fs.writeFileSync(path.join(PICS, 'next-log.jsonl'), ''); }
 const saveState = async (page) => { state.storage = await page.evaluate(() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); } return o; }); fs.writeFileSync(STATE, JSON.stringify(state, null, 1)); };
 let shotN = fs.readdirSync(PLAY).filter((f) => /^\d{3}-/.test(f)).length;
 
@@ -44,7 +49,23 @@ const WORDS = () => { const bad = [], vw = innerWidth, vh = innerHeight;
   return bad; };
 async function checkWords(page, name) { const bad = await page.evaluate(WORDS).catch(() => []); const fr = frameOf(page); if (fr) bad.push(...(await fr.evaluate(WORDS).catch(() => [])).map((b) => `in the level: ${b}`));
   for (const b of new Set(bad)) fail(`${name}: ${b}`); }
-async function shot(page, name, words = true) { shotN++; const f = path.join(PLAY, `${String(shotN).padStart(3, '0')}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 82 }); log('picture', path.basename(f)); if (words) await checkWords(page, name); }
+// the owner's revision of 8 Dec 2026, on every picture: how many things are marked "next" (on the game's page and in the level), whether the
+// turning outline of a "next" is clipped by the element or a parent, whether the placeholder note shows, and any glow left on a pressable thing
+const PRESSCHECK = () => { const out = { next: [], clipped: [], note: false, glow: [] };
+  for (const el of document.querySelectorAll('[data-press="next"]')) { const r = el.getBoundingClientRect(), cs = getComputedStyle(el); if (!r.width || cs.visibility === 'hidden' || cs.display === 'none') continue;
+    out.next.push(el.textContent.trim().replace(/\s+/g, ' ').slice(0, 30) || el.className.slice(0, 30)); if (el.dataset.pressRing === 'no') continue;
+    for (let p = el; p && p !== document.body; p = p.parentElement) { const ps = getComputedStyle(p); if (/hidden|clip|auto|scroll/.test(ps.overflow + ps.overflowX + ps.overflowY)) { const q = p.getBoundingClientRect(), e = p === el ? 0 : 9;
+      if (p === el || r.left - e < q.left || r.right + e > q.right || r.top - e < q.top || r.bottom + e > q.bottom) { out.clipped.push(`${out.next[out.next.length - 1]} by ${p.className || p.tagName}`); break; } } } }
+  for (const el of document.querySelectorAll('.trial, #label')) { const cs = getComputedStyle(el); if (cs.display !== 'none' && cs.visibility !== 'hidden' && el.getBoundingClientRect().width && el.textContent.trim()) out.note = true; }
+  for (const el of document.querySelectorAll('[data-press="wait"], [data-press="next"]')) { const cs = getComputedStyle(el); if (/drop-shadow/.test(cs.filter) || /rgba?\([^)]*\)\s+0px\s+0px\s+[1-9]/.test(cs.boxShadow) || (cs.animationName && cs.animationName !== 'none' && cs.animationName !== 'press-ring-plain')) out.glow.push(`${el.textContent.trim().slice(0, 24)}: ${cs.animationName} ${cs.filter} ${cs.boxShadow.slice(0, 60)}`); }
+  return out; };
+const pressLog = [];
+async function pressCheck(page, name) { const a = await page.evaluate(PRESSCHECK).catch(() => null), fr = frameOf(page), b = fr ? await fr.evaluate(PRESSCHECK).catch(() => null) : null;
+  const all = { next: [...(a ? a.next : []), ...(b ? b.next : [])], clipped: [...(a ? a.clipped : []), ...(b ? b.clipped : [])], note: !!((a && a.note) || (b && b.note)), glow: [...(a ? a.glow : []), ...(b ? b.glow : [])] };
+  pressLog.push({ name, ...all }); log(`next on ${name}: ${all.next.length} [${all.next.join(' | ')}]${all.clipped.length ? ` CLIPPED ${all.clipped.join('; ')}` : ''}`);
+  if (all.note) fail(`${name}: the placeholder note is shown`); for (const g of all.glow) fail(`${name}: a glow or animation on a pressable thing: ${g}`);
+  try { fs.appendFileSync(path.join(PICS, 'next-log.jsonl'), JSON.stringify({ name, ...all }) + '\n'); } catch (e) { /* none */ } }
+async function shot(page, name, words = true) { shotN++; const f = path.join(PLAY, `${String(shotN).padStart(3, '0')}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 82 }); log('picture', path.basename(f)); await pressCheck(page, name); if (words) await checkWords(page, name); }
 
 // ---- the frame of the level being played, and the mouse in it -----------------------------------------------------------------------------
 const frameOf = (page) => page.frames().find((f) => f !== page.mainFrame() && /\/levels\//.test(f.url())) || null;
@@ -115,8 +136,12 @@ const PATH = {
     await H.click((await T()).go, 'Finish'); await H.until(() => window.farm.step === 'end', 'the end'); await sleep(4500); await shot(page, 'table-end');
     await sleep(4000); await shot(page, 'table-end-nell-has-let-go-of-pip'); },   // Nell stops looking at Pip 1.2 s after she stacks the crate
   async 2(page, L, H) { await H.until(() => window.farm.mode() === 'tag' && !window.farm.busy(), 'the tag step', 30); await sleep(900); await shot(page, 'weeds-opens');
+    // one click on purpose on the sky, away from every plant: Florence says how to tag (the sentence must fit in her band)
+    { const W = await H.E(() => innerWidth); await H.click([Math.round(W * 0.5), 70], 'a missed click'); await sleep(900); const s = await H.E(() => window.farm.say());
+      log('after a missed click Florence says:', s); if (!/yellow ring/.test(s)) fail(`Weed Hunt: a missed click did not give the tagging sentence (it said "${s}")`); await shot(page, 'weeds-missed-click'); }
     const tag = async (key, label) => { let t = await H.T(); await H.click(t[`plant:${key}`], key); await sleep(250); t = await H.T(); await H.click(t[t.keep ? (label === 'Keep' ? 'keep' : 'pull') : 'changeTag'], label); await sleep(500); };
-    const run = async (name) => { let t = await H.T(); await H.click(t.send3, 'send3'); await H.until(() => window.farm.step === 'row4' && !window.farm.busy(), 'row 4', 40); t = await H.T(); await H.click(t.send4, 'send4');
+    const run = async (name) => { let t = await H.T(); await H.click(t.send3, 'send3'); await H.until(() => window.farm.step === 'row4' && !window.farm.busy(), 'row 4', 40);
+      for (let k = 0; k < 4; k++) { await sleep(1500); await H.click((await H.T()).send4, 'send4'); await sleep(600); if (await H.E(() => window.farm.mode() !== 'mid')) break; }
       await H.until(() => window.farm.mode() === 'result' && !window.farm.busy() && document.querySelector('[data-role=finish]'), 'the result', 40); await sleep(600); await shot(page, name); };
     for (const k of ['1:6', '1:7', '1:8']) await tag(k, 'Keep'); for (const k of ['2:6', '2:7', '2:8']) await tag(k, 'Pull'); await run('weeds-first-result');
     await H.click((await H.T()).change, 'change'); await H.until(() => window.farm.mode() === 'tag' && !window.farm.busy(), 'the tag step again', 30);
@@ -228,8 +253,8 @@ if (MARKS) { // each level's mark before and after a change of its field, seen c
       const t = await G(page); for (const [k, xy] of Object.entries(t)) { if (k === 'alive' || !xy) continue; if (xy[0] < 0 || xy[0] > w || xy[1] < 0 || xy[1] > h) fail(`${w}x${h} map ${m}: ${k} is off the screen`); }
       for (const b of await page.evaluate(WORDS)) fail(`${w}x${h} map ${m}: ${b}`); await page.screenshot({ path: path.join(out, `map${m}-${w}x${h}.jpg`), type: 'jpeg', quality: 80 }); }
     for (let i = 1; i <= 6; i++) { await page.goto(`${GAME}?fx=on&step=${i}`); const L = await level(page, i); await sleep(4000); await chip(L, i);
-      for (const b of await L.f.evaluate(WORDS)) fail(`${w}x${h} level ${i}: ${b}`); const bar = await page.evaluate(() => [...document.querySelectorAll('#bar button')].map((b) => { const r = b.getBoundingClientRect(); return r.right <= innerWidth && r.bottom <= innerHeight && r.width > 0; }));
-      if (bar.some((x) => !x)) fail(`${w}x${h} level ${i}: a bar button is off the screen`); await page.screenshot({ path: path.join(out, `level${i}-${w}x${h}.jpg`), type: 'jpeg', quality: 80 }); }
+      for (const b of await L.f.evaluate(WORDS)) fail(`${w}x${h} level ${i}: ${b}`); const menu = (await G(page)).mapButton;
+      if (!menu || menu[0] < 0 || menu[0] > w || menu[1] < 0 || menu[1] > h) fail(`${w}x${h} level ${i}: the map button is not on the screen`); await page.screenshot({ path: path.join(out, `level${i}-${w}x${h}.jpg`), type: 'jpeg', quality: 80 }); }
     // the Mission Debrief inside the game, with the record of the whole run (pictures/state.json): the debrief, one card enlarged, and question 1
     { let st = null; try { st = JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch (e) { fail('the debrief at sizes needs pictures/state.json from a whole run'); }
       if (st) { const c2 = await browser.newContext({ viewport: { width: w, height: h } }), p2 = await c2.newPage(); p2.on('pageerror', (e) => fail(`page error at ${w}x${h}: ${e.message}`));
@@ -257,7 +282,10 @@ if (MARKS) { // each level's mark before and after a change of its field, seen c
   for (const who of ['joe', 'biscuit', 'pip']) { const a = (await G(page)).alive[who]; if (a) { await page.mouse.move(a[0], a[1], { steps: 8 }); await sleep(500); await press(a, who); } } await pic('things-clicked');
   { const a = (await G(page)).alive.biscuit; await page.mouse.move(a[0] + 60, a[1] + 60, { steps: 4 }); await sleep(300); await page.mouse.move(a[0], a[1], { steps: 6 }); await sleep(180); await pic('biscuit-hops-under-the-pointer'); }
   const hops = await page.evaluate(() => window.game.hops); log(`figures that hopped under the pointer: ${hops}`); if (hops < 3) fail('the figures on the map did not answer the pointer');
-  await press((await G(page))['Start a new game'], 'start a new game'); await pic('new-game-question'); await press((await G(page))['No, keep my game'], 'no');
+  // the map's own small buttons (owner, 8 Dec 2026: no drop-down list): the music button changes its words, and "Start a new game" asks first
+  { const t = await G(page), m = t['Music on'] || t['Music off']; if (!m) fail('no music button on the map'); else { const was = t['Music on'] ? 'Music on' : 'Music off'; await press(m, 'the music button'); const t2 = await G(page); if (t2[was]) fail(`the music button still says "${was}"`); else log('the music button now says', t2['Music on'] ? 'Music on' : 'Music off'); await press(t2['Music on'] || t2['Music off'], 'the music button again'); } }
+  if (!(await G(page))['AI Lab start page']) fail('no "AI Lab start page" button on the map');
+  await pic('map-small-buttons'); await press((await G(page))['Start a new game'], 'start a new game'); await pic('new-game-question'); await press((await G(page))['No, keep my game'], 'no');
   const st = await page.evaluate(() => window.game.played); if (st.length !== 4) fail(`"No, keep my game" changed the game: ${st}`); else log('the game was kept');
   await ctx.close();
 } else if (BACK) { // back into three finished levels from the farm map
@@ -279,7 +307,8 @@ if (MARKS) { // each level's mark before and after a change of its field, seen c
   // Crop Doctor again, left half-way through by the "Farm map" button
   { const L = await clickSign(page, 3, 'back-crop-doctor'); const H = hand(page, L); await chip(L, 3); await H.until(() => window.farm.mode() === 'leaf' && !!window.farm.targets().leaf, 'the leaf', 40); await sleep(1200);
     await H.click(await H.where('act:treat'), 'treat'); await sleep(500); await shot(page, 'back-doctor-half-way');
-    const b = await G(page); await page.mouse.move(b['Farm map'][0], b['Farm map'][1], { steps: 10 }); await sleep(200); await page.mouse.down(); await sleep(70); await page.mouse.up();
+    // one press on the round map button over the level goes back to the farm map (owner, 8 Dec 2026: no drop-down list)
+    { const m = (await G(page)).mapButton; if (!m) throw new Error('no map button over the level'); await page.mouse.move(m[0], m[1], { steps: 10 }); await sleep(400); await shot(page, 'back-doctor-map-button-under-the-pointer', false); await page.mouse.down(); await sleep(70); await page.mouse.up(); }
     await page.waitForFunction(() => window.game.playing < 0, null, { timeout: 20000 }); await mapReady(page); await shot(page, 'back-map-after-leaving-crop-doctor'); }
   // Harvest Supper again, all the way through
   { const L = await clickSign(page, 6, 'back-harvest-supper'); const H = hand(page, L); await chip(L, 6); await PATH[6](page, L, H, 'careless'); await home(page, H, 6); }

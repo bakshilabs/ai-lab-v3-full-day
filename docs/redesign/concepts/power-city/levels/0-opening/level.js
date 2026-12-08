@@ -11,6 +11,7 @@ import { buildCity, CAMERAS, COLOURS } from '../../city/city.js';
 import { buildLand, buildNeighbours } from '../../city/ground.js';
 import { citizen } from '../../city/people.js';
 import { inPlot, PLACES } from '../../city/layout.js';
+import { makeLures } from '../../../pressable/pressable.js';
 import { buildWorld, TOWNS } from '../../../city-streets/journey/world.js';
 import { rideTram } from './ride-tram.js';
 import { lanternPole, switchSign, canalRing, pollutionBank, glowSprite, YELLOW } from './props.js';
@@ -162,6 +163,13 @@ for (const k of KINDS) { const a = SIGN_AT[k], u = (a.i - 2.5) * ROW.step, sg = 
   sg.pick = hitBox(s, sg.board, 0, -0.98, 0, 1.36, 1.5, 0.4, () => phase === 'switch' && !lit[k], () => doSwitch(k));
   sg.name = plate(s, W.districts[k], screenAt(u, ROW.v - ROW.name, ROW.d), 'name under'); sg.name.hide = true; signs[k] = sg; }
 const ring = canalRing(city.root), smog = pollutionBank(city.root);
+// what can be pressed (owner, 7 Dec 2026; ../../CLICK-AUDIT.md): the shared lures, a pulsing yellow ring, a soft beam and sparkles, on the tram's ring on
+// the world map while it waits to be clicked, and at the foot of each switch sign while it can be switched on. The lanterns keep their own yellow
+// rings, and their names are yellow plates that have the waiting effects. Owner, 8 Dec 2026: no glow, so the lures keep their pulsing ground ring
+// and lose the beam of light (the shared file no longer draws sparkles).
+const lures = makeLures(THREE, cam, canvas);
+lures.add(ringG, { r: 7.4, beam: 0, can: () => phase === 'journey' && jStage === 'map' && ringG.visible });
+for (const k of KINDS) { const sg = signs[k]; sg.lure = lures.add(sg.board, { y: -0.95, r: 0.8, beam: 0, can: () => phase === 'switch' && !lit[k] }); }
 const band = duskBand(city.root, SQ.eye), dfx = districtFx(city.root, PLACES);
 // the level's own things answer the pointer too (DIRECTION.md section 10), without looking like buttons: a lit sign wobbles and clicks, a lantern
 // whose colour can no longer be changed swings and rings softly, the people on the quay cheer, and a puff of pollution sags and coughs
@@ -336,7 +344,7 @@ function goMap() { if (phase !== 'end') return; counts.moveOn++; phase = 'left';
 
 // ---- every picture ------------------------------------------------------------------------------------------------------------------------------
 let smogStart = 0, held = false;
-s.tick = (t, dt) => { city.tick(t, dt); tram.tick(t, dt); for (const q of quay) q.tick(t, dt); world.tick(t);
+s.tick = (t, dt) => { city.tick(t, dt); tram.tick(t, dt); for (const q of quay) q.tick(t, dt); world.tick(t); lures.tick(t, (KINDS.map((k) => signs[k]).find((sg) => hover === sg.pick) || {}).lure || null);
   if (going && !held && phase === 'journey' && jT < T_STOP) setT(Math.min(T_STOP, jT + dt * SPEED));
   // Amara lifts her lantern in her left hand
   if (amaraLift > 0.001) { const A = P.amara.arms[0]; A.rotation.x = lerp(A.rotation.x, -2.2, amaraLift); }

@@ -68,5 +68,8 @@
 <body>
 <div id="fade"></div>
 <script type="module" src="level.js"></script>
+<!-- what can be pressed has the waiting effects, and what only tells is plain words (docs/redesign/CLICKABLE-AND-CLUTTER.md; farm/click.js).
+     The eighteen plants of the two nearest rows can all be tagged at once, so their lures are the quieter kind -->
+<script type="module">import { clickSetup } from '../../farm/click.js'; clickSetup({ level: 'weeds', off: (el) => el.matches('.btn.try.on'), lureSmall: () => true, lureY: (p, b) => b.min.y + 0.075 });   /* each plant's box starts 0.05 below the ground, so the ring is lifted to lie just on the soil */</script>
 </body>
 </html>

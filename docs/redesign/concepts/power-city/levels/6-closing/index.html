@@ -12,9 +12,36 @@
 <link rel="stylesheet" href="level.css">
 <link rel="stylesheet" href="../../../debrief/debrief.css">
 <link rel="stylesheet" href="debrief-pc.css">
+<link rel="stylesheet" href="../../../pressable/pressable.css">
+<link rel="stylesheet" href="../../city/click.css">
+<style>
+  /* what can be pressed, and less clutter (owner, 7 Dec 2026; CLICK-AUDIT.md) */
+  /* the captions under the round pictures only tell: white words with a thin dark edge, no box (owner, 8 Dec 2026) */
+  .port .cap { background: none; border: 0; color: var(--pc-white); text-shadow: var(--pc-halo); font-weight: 700; }
+  /* the end of the chapter over the world map only tells: white words with a thin dark edge, no box and no glow */
+  .chapter { background: none; border: 0; box-shadow: none; text-shadow: var(--pc-halo); }
+  /* no glow (owner, 8 Dec 2026): the yellow rings lose their halo and their nod; the names of lit places and towns lose their glow */
+  .ring { box-shadow: 0 0 0 3px var(--ui-ink), inset 0 0 0 3px var(--ui-ink), 0 5px 0 3px rgba(31, 42, 68, .8); animation: none; }
+  .rname.lit, .mname.lit { box-shadow: none !important; }
+  .mname.dusk { color: #e6e8f4; }
+  /* the Mission Debrief's paper and Florence's evidence are paper the child reads: a pale edge and a soft shadow, no thick dark edge and no button
+     shadow (the shared debrief.css draws them with a dark edge; this game's own sheet is changed here, the shared one is not) */
+  .dq-sheet.pc-paper { border: 2px solid #c9b994; box-shadow: 0 8px 24px rgba(0, 0, 0, .3); }
+  .pc-q .dq-ev, .dq-bigcard { border: 2px solid #c9b994; box-shadow: 0 8px 24px rgba(0, 0, 0, .3); }
+  /* an answer that can no longer be pressed loses its frame and its fill completely */
+  .dq-ans.is-off { visibility: hidden; }
+  /* "Question 1 of 3" only tells where the child is: plain words, not a pale pill (white with a thin dark edge if it sits on the picture) */
+  .pc-q .dq-place { background: none; color: var(--pc-white); text-shadow: var(--pc-halo); }
+</style>
 </head>
 <body>
 <div id="fade"></div>
 <script type="module" src="level.js"></script>
+<script type="module">
+  import { clickLevel } from '../../city/click.js';
+  // the yellow rings in the picture are the most likely next press when no yellow button in the band waits; the three answers to each of Florence's
+  // questions are all the next press together; the debrief's evidence cards wait with the effects, because they can be opened but need not be
+  clickLevel({ press: '.ring', pick: '.ring', next: '.dq-ans' });
+</script>
 </body>
 </html>

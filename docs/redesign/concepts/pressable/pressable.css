@@ -1,0 +1,68 @@
+/* pressable.css: the waiting effects for things that can be pressed, and the plain look of things that only tell.
+   The standard is docs/redesign/CLICKABLE-AND-CLUTTER.md (owner, 7 Dec 2026). Any game adds this file and marks its own buttons, cards and plates;
+   nothing here changes a layout, a size, a fill or a border. The game keeps its own yellow fill, dark edge and hard shadow.
+
+   data-press="wait"   a pressable thing: it stays still; a quiet stripe of light crosses its face now and then
+   data-press="next"   the most likely next press: a thin band of colour travels round its edge (a turning outline)
+   data-press="off"    (or no attribute) no effects at all: the thing cannot be pressed now
+   data-told           a thing that only tells: no outline, pill, box, shadow or fill
+   data-told="picture" the same, set straight on a picture: white words with a thin dark edge
+
+   The shine is drawn by ::after, which covers the element's own box. pressable.js gives a pressable thing position: relative when it has none.
+   If an element already uses ::after for something of its own, put data-press on a wrapper, or add data-press-shine="no". */
+
+/* Owner, 8 Dec 2026: no yellow glow round buttons. The one most likely next press has a thin band of colour that travels round its edge
+   (a turning outline), crisp, with nothing cloudy. Every other pressable thing stays still and only has a quiet stripe of light that crosses
+   its face now and then. Only one thing on a screen moves all the time.
+   The turning outline is drawn by ::before. If an element already uses ::before, or clips what lies outside it (overflow: hidden), add
+   data-press-ring="no": it then gets a plain white outline that steps outward and fades instead. */
+@property --press-turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+[data-press="wait"], [data-press="next"] { cursor: pointer; }
+[data-press="next"]:not([data-press-ring="no"])::before {
+  content: ''; position: absolute; inset: -9px; border-radius: inherit; padding: 4px; pointer-events: none; z-index: 1;
+  background: conic-gradient(from var(--press-turn), #fff 0 12%, #ff8a3d 30%, #ffcf4d 50%, #fff 62%, #38c6c0 80%, #fff 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: press-turn 2.4s linear infinite; animation-delay: var(--press-d1, 0s); }
+@keyframes press-turn { to { --press-turn: 360deg; } }
+[data-press="next"][data-press-ring="no"] { animation: press-ring-plain 1.8s ease-out infinite; }
+@keyframes press-ring-plain { 0% { outline: 3px solid rgba(255,255,255,.95); outline-offset: 2px; } 100% { outline: 3px solid rgba(255,255,255,0); outline-offset: 16px; } }
+
+/* the shine: a quiet stripe of light that crosses the face every few seconds (inside the button; nothing is drawn round it) */
+[data-press="wait"]:not([data-press-shine="no"])::after, [data-press="next"]:not([data-press-shine="no"])::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(105deg, rgba(255,255,255,0) 40%, rgba(255,255,255,.5) 50%, rgba(255,255,255,0) 60%) no-repeat;
+  background-size: 260% 100%; background-position: 160% 0; animation: press-shine 4.6s ease-in-out infinite; animation-delay: var(--press-d2, 0s); }
+[data-press="next"]:not([data-press-shine="no"])::after { animation-duration: 3.2s; }
+@keyframes press-shine { 0%, 62% { background-position: 160% 0; } 100% { background-position: -60% 0; } }
+
+/* under the pointer it lifts and grows a little; on the press it sinks */
+[data-press="wait"]:hover, [data-press="next"]:hover { translate: 0 -4px; scale: 1.06; }
+[data-press="wait"]:active, [data-press="next"]:active { translate: 0 4px; scale: 1; }
+[data-press="wait"]:active::after, [data-press="next"]:active::after, [data-press="next"]:active::before { display: none; }
+
+/* sparkles: small stars round the edge (pressable.js puts them in this layer) */
+.press-sparks { position: fixed; inset: 0; pointer-events: none; z-index: 2147483000; overflow: hidden; }
+.press-spark { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; pointer-events: none;
+  background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0l2.4 7.6L20 10l-7.6 2.4L10 20l-2.4-7.6L0 10l7.6-2.4z' fill='%23ffe86b' stroke='%23b87800' stroke-width='1.2'/%3E%3C/svg%3E");
+  animation: press-spark .9s ease-out forwards; }
+.press-spark.big { width: 28px; height: 28px; margin: -14px 0 0 -14px; }
+@keyframes press-spark { 0% { opacity: 0; transform: scale(.2) rotate(0deg); } 35% { opacity: 1; transform: scale(1) rotate(40deg); } 100% { opacity: 0; transform: scale(.4) rotate(90deg); } }
+
+/* ---- things that only tell ---- */
+[data-told] { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; outline: none !important; filter: none; animation: none; cursor: default; }
+/* words set straight on a picture are white with a thin dark edge (owner, 8 Dec 2026): they read over a dark scene and a pale sky alike */
+[data-told="picture"] { color: #fff !important; text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7); }
+
+/* ---- the opening title and the corner button (pressable.js makes both) ---- */
+.press-title { position: absolute; left: 0; right: 0; top: 22px; z-index: 40; text-align: center; pointer-events: none; color: #fff;
+  text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7); transition: opacity .9s ease; }
+.press-title small { display: block; font-weight: 700; font-size: 20px; line-height: 1.2; } .press-title b { display: block; font-weight: 800; font-size: 40px; line-height: 1.1; }
+.press-title.gone { opacity: 0; }
+.press-corner { position: absolute; left: 14px; top: 14px; z-index: 45; display: flex; align-items: flex-start; gap: 10px; }
+.press-corner-btn { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border-radius: 50%; }
+.press-corner-btn svg { width: 24px; height: 24px; }
+.press-corner-menu { display: none; flex-direction: column; gap: 10px; padding: 12px 14px 14px; background: #fffaf0; border: 2px solid #e6dcc6; border-radius: 14px; }
+.press-corner.open .press-corner-menu { display: flex; }
+.press-corner-menu .press-where { font-weight: 700; font-size: 16px; line-height: 1.2; } .press-corner-menu .press-where b { display: block; font-size: 19px; }
+
+@media (prefers-reduced-motion: reduce) { [data-press="next"]::before { animation-duration: 8s; } }

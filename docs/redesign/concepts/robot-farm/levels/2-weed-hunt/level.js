@@ -42,7 +42,7 @@ const W = {
   mina: "That is my pumpkin for the autumn fair. There is only one. Please tell Digby to keep it!",
   tagsLeft: (n) => `Tags left: ${n} of 12`,
   // made from the brief's patterns (QUESTIONS.md)
-  miss: 'Click a plant on a yellow plate to tag it.',
+  miss: 'Click a plant in a yellow ring to tag it.',
   full: 'You have used all 12 tags. Click a tagged plant to change its tag or take it away.',
   stakes: (r) => [`Crops pulled by mistake: ${r.cropsPulled}`, `Weeds left behind: ${r.weedsLeft}`, `Digby asked Kit about: ${r.asked}`],
   marks: ['Crops kept safe', 'Weeds cleared'],
@@ -111,6 +111,9 @@ const sunDir = s.sun.position.clone().sub(s.sun.target.position).normalize();
 const KIND = (row, c) => { const set = row <= 2 ? DATA.weeds.tagRows : DATA.weeds.testRows, zi = Math.floor(c / 3), j = c % 3; return set[zi][(row === 1 || row === 3) ? j : 3 + j]; };
 // the plates are a calm flat yellow (they can be clicked), with no glow, so that the plant on each reads clearly
 const SCALE = 2.15, YEL = new THREE.MeshStandardMaterial({ color: '#e3bd3f', roughness: 0.95, envMapIntensity: 0.2 });
+// pressable and clutter change (7 Dec 2026): 24 filled plates made the two rows one yellow floor that hid the plants and soil, so the plates are now
+// not drawn (they still mark where each plant's place is, for placing the buttons) and farm/click.js puts a thin pulsing yellow ring round each plant
+const PLATE = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false });
 const plateGeo = (() => { const sh = new THREE.Shape(), w = 0.47, h = 0.43, r = 0.12; sh.moveTo(-w + r, -h); sh.lineTo(w - r, -h); sh.quadraticCurveTo(w, -h, w, -h + r); sh.lineTo(w, h - r); sh.quadraticCurveTo(w, h, w - r, h); sh.lineTo(-w + r, h); sh.quadraticCurveTo(-w, h, -w, h - r); sh.lineTo(-w, -h + r); sh.quadraticCurveTo(-w, -h, -w + r, -h);
   const g = new THREE.ExtrudeGeometry(sh, { depth: 0.035, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.01, bevelSegments: 2 }); g.rotateX(-Math.PI / 2); return g; })();
 const cells = [], byKey = new Map();
@@ -121,7 +124,7 @@ function makeCell(o) {
   o.roots = ball(o.root, 0, -0.02, 0, 0.09, mat('#5a3a22', { tex: 'earth', rough: 1, bump: 2 }), { sy: 0.7 }); o.roots.visible = false;
   // the hole the plant leaves
   o.hole = new THREE.Mesh(new THREE.CircleGeometry(0.17, 20), mat('#24170c', { rough: 1 })); o.hole.rotation.x = -Math.PI / 2; o.hole.position.set(o.x, o.gy + 0.04, o.z); o.hole.visible = false; s.g.add(o.hole);
-  if (o.taggable) { o.plate = new THREE.Mesh(plateGeo, YEL); o.plate.position.set(o.x, o.gy + 0.012, o.z); o.plate.receiveShadow = true; s.g.add(o.plate);
+  if (o.taggable) { o.plate = new THREE.Mesh(plateGeo, PLATE); o.plate.position.set(o.x, o.gy + 0.012, o.z); o.plate.receiveShadow = true; s.g.add(o.plate);
     o.hit = hitBox(s, s.g, o.x, o.gy - 0.05, o.z, 1.12, 0.75, 0.97, () => mode === 'tag' && !busy, () => clickPlant(o)); }
   o.home = { y: 0, rx: 0, rz: 0, x: o.x, z: o.z }; cells.push(o); byKey.set(o.key, o); return o; }
 for (const row of [1, 2, 3, 4]) for (let c = 0; c < 9; c++) makeCell({ row, col: c, kind: KIND(row, c), zone: P.zones[c], x: COLX(c), z: ROWZ[row] });
@@ -382,7 +385,7 @@ async function showResult(me, fresh) {
   // the evidence: rings round what Digby got wrong (each can be clicked), the flags where it asked
   lay(cur.o);
   for (const c of [...TEST, pump]) { const d = out.get(c.key); const wrong = d.act === 'pull' ? !!c.thing.crop : d.act === 'keep' ? !c.thing.crop : false;
-    if (wrong) { c.ring = makeRing(c); c.whyPlate = new THREE.Mesh(plateGeo, YEL); c.whyPlate.scale.set(1.05, 1, 1.12); c.whyPlate.position.set(c.x + 0.12, c.gy + 0.012, c.z); s.g.add(c.whyPlate);
+    if (wrong) { c.ring = makeRing(c); c.whyPlate = new THREE.Mesh(plateGeo, PLATE); c.whyPlate.scale.set(1.05, 1, 1.12); c.whyPlate.position.set(c.x + 0.12, c.gy + 0.012, c.z); s.g.add(c.whyPlate);
       // a flat box, so that in the tilted view the box of a nearer plant never stands up over the one behind it
       c.why = hitBox(s, s.g, c.x + 0.12, c.gy - 0.05, c.z, 1.12, 0.22, 0.98, () => mode === 'result' && !busy, () => inspect(c)); } }
   live(true); busy = false;

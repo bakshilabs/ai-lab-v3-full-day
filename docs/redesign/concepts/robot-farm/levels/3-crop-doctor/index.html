@@ -133,5 +133,7 @@
 <body>
 <div id="fade"></div>
 <script type="module" src="level.js"></script>
+<!-- what can be pressed has the waiting effects, and what only tells is plain words (docs/redesign/CLICKABLE-AND-CLUTTER.md; farm/click.js) -->
+<script type="module">import { clickSetup } from '../../farm/click.js'; clickSetup({ level: 'doctor', press: '.bub.fern.click', off: (el) => el.matches('.btn.try.on, .btn.act.chosen'), noShine: '.leafcard.on', title: '' });   /* no title: the greenhouse's own "Day" sign stands at the top centre, where the title would lie over it */</script>
 </body>
 </html>

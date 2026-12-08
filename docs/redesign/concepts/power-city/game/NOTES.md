@@ -49,10 +49,27 @@ I looked at two pictures at 1280 by 720: the debrief with the sample record, and
 - **The map's camera** is lower and slanted, and the plates keep clear of the marks of the child's work (`QUESTIONS.md`, 1 and 1a).
 - **Florence on the map after Battery Boss** no longer says "0 jars" when the plan ends empty (`QUESTIONS.md`, 1b).
 - **The opening's last sentence** says the jars are nearly empty, which agrees with the counter (`QUESTIONS.md`, 1c).
-- **Amara in Battery Boss** is still cut by the right edge; a first repair made her vanish and was undone (`QUESTIONS.md`, 1d).
+- **Amara in Battery Boss** was still cut by the right edge at this point; she was repaired later on 7 Dec 2026 (`QUESTIONS.md`, 1d).
 - **Blackout Challenge stopped inside the game** after first light. The game's script kept looking for rings in both windows after the level had already opened its result by itself, and a ring vanished while the script was measuring it. The script now does what the level's own sample does (the glasshouses, then the Big Wheel), and looks for more rings only while the level is still at first light. A measurement of something that vanishes now gives up after 3 seconds instead of 30.
 
+Later the same evening, four more repairs:
+- **Florence's first question ran past the bottom of the window inside the game (the closing's fault).** While the questions show, her box now takes all the width that "Skip the questions" leaves and the band is 176 pixels tall on every question (`levels/6-closing/debrief-pc.css`). Seen fitting at 1280 by 720 in `pictures/play/115-closing-question-1.jpg`; not seen at 1024 by 768.
+- **The records run stopped (the script's fault).** It clicked plates 2 and 4 as "locked", but with the record it uses they are open. It now clicks plates 5 and 6.
+- **The careless run stopped (the game's fault, in what it tells the script).** The hidden bar has its own "Music on" button, which replaced the map's visible one in `window.game.targets()`. A hidden button no longer replaces a visible one. The careless run then passed.
+- **Plates touching marks (the game's fault).** Touching a button, face, jar, mark or another plate now costs far more than standing higher or further off, and each plate starts where it touches nothing. Demand Detective no longer touches the lantern strings. At 1280 by 720 with the full record, the opening's plate still touches the padded box round the glasshouses' time sign by a few pixels; the sign itself stays in view.
+
 The main session ran parts 0 to 4 after these repairs with no problems. The opening's sentence now agrees with the counter, Grid Balancer reaches its end with the parade evening, and the map after Grid Balancer keeps its plates clear of the time signs and the beacon. Part 5 with the repaired script has not been run yet.
+
+## What can be pressed, and less clutter (7 Dec 2026)
+
+The owner's standard in `docs/CLICKABLE-AND-CLUTTER.md` is carried out in the game and in all seven parts. What changed for each kind of thing is in `../CLICK-AUDIT.md`. In short:
+- The top bar is gone. The title shows for three seconds, and the small controls are in one round button at the top left. The play script opens that button with the mouse when it needs City map, Music on/off or Start a new game.
+- Everything that can be pressed has the shared waiting effects, with one thing marked "next". The open plates on the map, the opening's tram and its signs have 3D lures.
+- Told-only words have no boxes.
+- Amara in Battery Boss is repaired (`QUESTIONS.md`, 1d). The Jar Hall's clock no longer throws an error now and then.
+- The 1280 by 720 clash between the opening's plate and the glasshouses' time sign is gone, because played plates are now compact.
+
+After these changes the game was played whole with the mouse, part by part, with no page errors. The careless, going-back, records and sizes runs also passed. Florence's first question was seen fitting at 1024 by 768 (`pictures/click/sizes/question-1-1024x768.jpg`).
 
 ## How long a careful play takes
 

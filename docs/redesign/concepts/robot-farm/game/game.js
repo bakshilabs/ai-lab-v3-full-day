@@ -22,6 +22,10 @@ import { WEED_PATCH } from '../farm/layout.js';
 import { pages } from '../levels/6-harvest-supper/book.js';
 import { example } from '../levels/6-harvest-supper/paint.js';
 import { playPiece, isOn as musicOn, setOn as setMusic, hush, playing as musicNow } from '../../game/music.js';
+// what can be pressed has the waiting effects, what only tells is plain words, and the small controls fold into one round corner button
+// (docs/redesign/CLICKABLE-AND-CLUTTER.md, owner 7 Dec 2026; the shared effects are ../../pressable/, Robot Farm's use of them ../farm/click.js)
+import { cornerButton, showTitle } from '../../pressable/pressable.js';
+import { clickSetup } from '../farm/click.js';
 
 // ---- music (DIRECTION.md section 9) ----------------------------------------------------------------------------------------------------------
 // The owner has not chosen music for Robot Farm. Until the owner does, the game reuses three of the four pieces the owner chose for Eco Town, through
@@ -137,8 +141,21 @@ function whyLocked(i, list) { const L = LEVELS[i];
 // ---- the page ------------------------------------------------------------------------------------------------------------------------------
 setPlace({ number: 4, town: W.title, level: '', label: PLACEHOLDER });
 document.body.insertAdjacentHTML('beforeend', '<div class="play ui" id="play" hidden><div class="bar" id="bar"></div><div id="hold"></div></div>');
-$('view').insertAdjacentHTML('beforeend', `<div class="corner" id="corner"></div><div class="ask" id="ask" hidden><p>${esc(W.resetAsk)}</p><div class="row"></div></div><div class="bookcard" id="bookcard" hidden></div><div class="season" id="season"></div>`);
+$('view').insertAdjacentHTML('beforeend', `<div class="ask" id="ask" hidden><p>${esc(W.resetAsk)}</p><div class="row"></div></div><div class="bookcard" id="bookcard" hidden></div><div class="season" id="season"></div>`);
 const app = document.querySelector('.app');
+// The signs that can be opened, the played signs (they open the level again) and the plate of the picture books can be pressed; the open sign is the next press.
+// The title of the map shows for three seconds when the map is first shown (showMap), so clickSetup shows none of its own
+clickSetup({ level: 'map', title: '', press: '.plate.sign.open, .plate.sign.played, .plate.books', next: '.plate.sign.open', off: (el) => el.classList.contains('away') || (el.classList.contains('books') && !!map && !!map.books.hide) });
+// Owner, 8 Dec 2026: no drop-down list. While a level is played, its corner holds one round map button that goes back to the farm map.
+// The map itself has no corner button: "Start a new game", "AI Lab start page" and the music button are small ordinary buttons at its top
+// right (.rf-mapbtns), with their existing words; they are never the "next" press, and the signs keep clear of them (unclutter). The opening of
+// a new game fills the whole page and has no map button, as before
+const playCorner = cornerButton({ into: $('play'), buttonClass: 'btn sun', label: W.back, map: () => leave() });
+const mapBtns = document.createElement('div'); mapBtns.className = 'rf-mapbtns'; view.append(mapBtns);
+const musicWords = () => (musicOn() ? 'Music on' : 'Music off');
+const musicBtn = btn(musicWords(), 'small', () => { setMusic(!musicOn()); musicBtn.textContent = musicWords(); });
+mapBtns.append(btn(W.reset, 'small', () => askReset()), btn(W.hub, 'small', () => { location.href = new URL('../../../../', location.href).href; }), musicBtn);
+let titled = false;
 
 // ---- the camera of the map: a high corner in the south-west, looking north-east across the yard (DIRECTION.md section 7) -----------------------
 const EYE = [-10, 37, 50], AT = [-1, -5, -3], FOV = 50, FIG = 3.0;   // FIG: people, robots and animals stand larger on the map, as in Sky Routes (QUESTIONS.md)
@@ -333,7 +350,7 @@ function unclutter() { if (!map || playing >= 0) return; resize(); const r = can
   const s = M.s, save = [...s.eye]; s.eye = [...EYE]; fit();
   const P = (p) => project(p[0], p[1], p[2], r), GAP = 16;
   // the buttons and labels in the corners: a sign must never touch them
-  const hard = [...document.querySelectorAll('.top .step, .top .trial, #corner .btn')].filter((el) => el.offsetParent && el.getBoundingClientRect().width).map((el) => { const q = el.getBoundingClientRect(); return [q.left - 12, q.top - 12, q.right + 12, q.bottom + 12]; });
+  const hard = [...document.querySelectorAll('.top .step, .top .trial, .view .rf-mapbtns .btn')].filter((el) => el.offsetParent && el.getBoundingClientRect().width).map((el) => { const q = el.getBoundingClientRect(); return [q.left - 12, q.top - 12, q.right + 12, q.bottom + 12]; });
   { const c = P([M.books.pos.x, M.books.pos.y, M.books.pos.z]), w = 230, h = 44; /* the plate at its widest (four books), whatever it shows now */ hard.push([c[0] - w / 2 - 10, c[1] - h - 10, c[0] + w / 2 + 10, c[1] + 10]); }
   // the places of the child's work, and where the people and robots stand
   const soft = []; const boxOf = (x0, x1, z0, z1, h) => { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; for (const x of [x0, x1]) for (const z of [z0, z1]) for (const y of [0, h]) { const q = P([x, M.F.ground(x, z) + y, z]); a = Math.min(a, q[0]); c = Math.max(c, q[0]); b = Math.min(b, q[1]); d = Math.max(d, q[1]); } return [a, b, c, d]; };
@@ -347,7 +364,9 @@ function unclutter() { if (!map || playing >= 0) return; resize(); const r = can
   const boxAt = (sg, h, dx, dz) => { const L = LEVELS[sg.i], x = L.at[0] + dx, z = L.at[1] + dz, c = P([x, M.F.ground(x, z) + h, z]), w = widthOf(sg), hh = 74; return [c[0] - w / 2, c[1] - hh, c[0] + w / 2, c[1]]; };
   const home = (sg) => { const L = LEVELS[sg.i]; return P([L.at[0], M.F.ground(L.at[0], L.at[1]), L.at[1]]); };
   const opts = M.signs.map((sg) => { const list = [], hm = home(sg); for (const h of [2, 3, 4.5, 6, 8, 10, 13, 16]) for (const dx of [0, -3, 3, -6, 6, -10, 10, -14, 14, -19, 19]) for (const dz of [0, -3, 3, -6, 6, -10, 10, -15, 15]) { const b = boxAt(sg, h, dx, dz), far = Math.hypot((b[0] + b[2]) / 2 - hm[0], b[3] - hm[1]); list.push({ h, dx, dz, b, d: Math.abs(h - 2.5) * 6 + (Math.abs(dx) + Math.abs(dz)) * 5 + Math.max(0, far - 90) * NEAR_HOME }); } return list; });
-  const out = (b) => (b[0] < r.left + 8 || b[2] > r.right - 8 || b[1] < r.top + 8 || b[3] > r.bottom - 8 ? 1e7 : 0);
+  // a sign keeps 24 pixels from the sides (it was 8): the waiting hop of a pressable sign tilts it past its box; at the top and bottom 8 pixels
+  // stay enough, and more there pushed the farmyard's sign onto the picture books
+  const out = (b) => (b[0] < r.left + 24 || b[2] > r.right - 24 || b[1] < r.top + 8 || b[3] > r.bottom - 8 ? 1e7 : 0);
   const pick = opts.map((list) => list[0]);
   const cost = (k, o) => out(o.b) + hard.reduce((n, q) => n + meet(o.b, q) * 4000, 0) + soft.reduce((n, q) => n + meet(o.b, q.b) * 12 * q.wt, 0) + pick.reduce((n, p, m) => n + (m !== k ? meet(o.b, p.b, GAP) * 400 : 0), 0) + o.d;
   for (let round = 0; round < 10; round++) for (let k = 0; k < pick.length; k++) { let best = pick[k], bc = cost(k, best); for (const o of opts[k]) { const c = cost(k, o); if (c < bc) { bc = c; best = o; } } pick[k] = best; }
@@ -369,6 +388,9 @@ function showMap(before = null, playedBefore = null) {
   const t0 = timeOf(oldList), t1 = timeOf(played), s0 = seasonOf(oldList), s1 = seasonOf(played);
   useMap(s0, t0, oldRec); setScene(map.s); Object.assign(map.s, { eye: [...EYE], at: [...AT], fov: FOV }); setTime(t0);
   map.marks.set(oldRec, oldList); for (const sg of map.signs) sg.key = ''; styleSigns(map); corner(); ui({ step: W.title, say: florence(oldList, oldRec), tray: [], over: '' });
+  // the map shows no title: at the top centre it lay over the Training Table sign, a pressable thing (seen in the after sheets, 7 Dec 2026);
+  // the map's own signs say where the child is, and the corner button carries the game's name
+  titled = true;
   requestAnimationFrame(unclutter);
   // which level changed: the one just played, if its field or its place in the list changed
   const changed = LEVELS.map((L, i) => i).filter((i) => i > 0 && (has(i) !== has(i, oldList) || JSON.stringify(rec[LEVELS[i].field]) !== JSON.stringify(oldRec[LEVELS[i].field])) && has(i));
@@ -403,7 +425,8 @@ function finishArrival(rec) { busy = false; window.game.arriving = false; if (!m
 
 // the two quiet buttons at the top right of the map
 // "AI Lab start page" goes four folders up, as City Streets and Sky Routes do; on the AI Lab site that is where the start page is expected
-function corner() { $('corner').replaceChildren(btn(W.reset, 'quiet', askReset), btn(W.hub, 'quiet', () => { location.href = new URL('../../../../', location.href).href; })); }
+// (they are now the small buttons at the top right of the map, made once at the top of this file; corner() keeps the music words up to date)
+function corner() { musicBtn.textContent = musicWords(); }
 function askReset() { if (busy) return; const a = $('ask'); a.hidden = false; a.querySelector('.row').replaceChildren(btn(W.resetYes, '', newGame), btn(W.resetNo, 'sun', () => { a.hidden = true; })); }
 function newGame() { $('ask').hidden = true; played = []; saveGame(); writeRecord(null); open(0, '', true); }
 
@@ -449,8 +472,8 @@ function tidy(f) { if (f !== frame) return; try { const d = f.contentDocument, h
   // under the game's bar a level is 40 pixels shorter, and on a short window the kit makes the placeholder label smaller than 14 pixels (LEVEL-FAULTS.md)
   const st = d.createElement('style'); st.textContent = '.top .trial { font-size: 14px !important; }'; d.head.append(st); } catch (e) { /* the level is left as it is */ } }
 // the level shows its own chip, name and placeholder label, so the bar above it holds only the "Farm map" button and the music button
-function bar() { const el = $('bar'); el.innerHTML = `<button type="button" data-back>${esc(W.back)}</button><button type="button" data-music aria-pressed="${musicOn()}">${esc(musicOn() ? 'Music on' : 'Music off')}</button>`;
-  el.querySelector('[data-back]').onclick = leave; el.querySelector('[data-music]').onclick = () => { setMusic(!musicOn()); bar(); }; }
+// (the narrow bar is gone: "Farm map" and the music are in the corner button over the level, made once at the top of this file)
+function bar() { /* the map button over a level has nothing to close */ }
 function levelEnded() { if (playing < 0) return; if (ended !== playing) { ended = playing; if (!has(playing)) { played.push(playing); played.sort(); saveGame(); } } }
 // back to the farm map: the frame is taken away, and the map shows what the level added
 function leave() { if (playing < 0) return; playing = -1; if (tidier) tidier.disconnect(); tidier = null; frame = null; showMap(snap, snapList); music(); }
@@ -480,7 +503,9 @@ window.game = { LEVELS, READY, counts, mapShown: 0, hops: 0, arriving: false, ho
   signState: () => (map ? map.signs.map((sg) => sg.p.el.className.replace('plate sign ', '')) : []),
   signSpots: () => (map ? map.signs.map((sg) => [sg.h, sg.dx, sg.dz]) : []),   // where each sign stands (post height and offsets), to check they stay put
   targets: () => { const t = {}; if (map && playing < 0) { for (const sg of map.signs) t[`sign${sg.i}`] = rectMid(sg.p.el); t.books = map.books.hide ? null : rectMid(map.books.el); }
-    for (const b of document.querySelectorAll('#corner .btn, #ask .btn, #bookcard .btn, #bar button')) t[b.textContent.trim()] = rectMid(b);
+    // the round map button over a level, and the buttons on the map and in its question and book
+    t.mapButton = playing >= 0 ? rectMid(playCorner.el.querySelector('.press-corner-btn')) : null;
+    for (const b of document.querySelectorAll('.rf-mapbtns .btn, #ask .btn, #bookcard .btn')) t[b.textContent.trim()] = rectMid(b);
     if (map && playing < 0) { const r = canvas.getBoundingClientRect(), P = (o) => { const v = o.getWorldPosition(new THREE.Vector3()); return project(v.x, v.y + 1.2, v.z, r).map(Math.round); };
       t.alive = { nell: P(map.people.nell), joe: P(map.people.joe), kit: P(map.people.kit), mina: P(map.people.mina), biscuit: P(map.people.biscuit), pip: P(map.robots.pip), digby: P(map.robots.digby), drip: P(map.robots.drip) }; }
     return t; },

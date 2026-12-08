@@ -48,6 +48,7 @@
 .dq-q > * { pointer-events: auto; }
 .dq-ev { align-self: center; justify-self: stretch; padding: 14px 16px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 16px; box-shadow: var(--ui-shadow-rest); transition: box-shadow 200ms; }
 .dq-ev.is-glow { box-shadow: 0 0 0 6px var(--dq-teal), 0 0 26px 8px var(--dq-teal-soft); }
+.dq-ev.is-glow { box-shadow: 0 0 0 6px var(--dq-teal); }   /* owner, 8 Dec 2026: no glow; the evidence is picked out by a crisp teal edge for 2 seconds */
 .dq-side { display: flex; flex-direction: column; gap: 10px; align-self: center; }
 .dq-place { margin: 0; align-self: flex-start; font: 800 18px/1.1 var(--ui-display); color: var(--ui-ink); background: none; border: 0; }
 .dq-answers { display: flex; flex-direction: column; gap: 12px; }
@@ -85,3 +86,24 @@
 @keyframes dq-rise { from { transform: translateY(0); } to { transform: translateY(-8px); } }
 @keyframes dq-pop { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .dq-wobble, .dq-hop, .dq-ans.is-meant, .dq-bigcard { animation: none; } }
+
+/* ==== What can be pressed, and less clutter (owner, 7 Dec 2026; docs/redesign/CLICKABLE-AND-CLUTTER.md) ===========================================
+   Every name above still works. These rules come last so that they win.
+   An evidence card that opens is pressable: its yellow edge is thicker, and a game that loads ../pressable/ gives it the waiting effects (it is a button).
+   Things that only tell lose their boxes: a level that was not played, the evidence beside a question, the card shown large, and an answer once it can no longer be clicked. */
+.dq-card { border-width: 5px; }
+.dq-card.is-empty { background: none; border: 0; box-shadow: none; color: var(--ui-ink-soft); padding-left: 0; }
+.dq-ev { border: 2px solid #e6dcc6; box-shadow: none; }
+.dq-bigcard { border: 2px solid #e6dcc6; box-shadow: 0 10px 30px rgba(31, 42, 68, .28); }
+/* it sits over the picture, so it keeps a pale paper ground to be read on, with a thin pale edge, no yellow and no button shadow */
+.dq-ans.is-other, .dq-ans.is-off { background: #fffaf0; border: 2px solid #e6dcc6; outline-color: transparent; box-shadow: none; transform: none; color: var(--ui-ink-soft); }
+.dq-ans.is-other .dq-bar, .dq-ans.is-off .dq-bar { background: none; }
+.dq-ans.is-meant { background: var(--dq-teal-soft); border: 2px solid var(--dq-teal); outline: 0; box-shadow: none; }
+.dq-ans.is-meant.dq-picans .dq-bar { background: none; }
+
+/* "Skip the questions" is a side button. It is still plainly a button (yellow, raised), but small and still (owner, 8 Dec 2026: no glow),
+   so that it never competes with the main button beside it. The name dq-quiet is kept, with no glow in it, so that nothing that names it breaks. */
+.dq-skip, .btn.dq-skip { min-height: 0 !important; background-color: var(--ui-sun); padding: 6px 14px; font-size: 15px; border-width: 2px; border-radius: 12px; box-shadow: 0 3px 0 var(--ui-ink); animation: none; filter: none; }
+.dq-skip::after, .dq-skip::before { display: none; }
+.dq-skip:hover { translate: 0 -2px; background-color: #ffdc78; } .dq-skip:active { translate: 0 3px; box-shadow: none; }
+@keyframes dq-quiet { 0%, 100% { filter: none; } }

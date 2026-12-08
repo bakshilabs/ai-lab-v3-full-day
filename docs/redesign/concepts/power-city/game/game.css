@@ -8,10 +8,13 @@
 .band { height: 196px; min-height: 196px; }
 .say { flex: 1 1 100%; max-width: 980px; }
 
-/* the quiet buttons at the top right of the map, under the placeholder label */
-.corner { position: absolute; right: 16px; top: 78px; z-index: 4; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+/* the map's small buttons at its top right ("Music on", "Start a new game", "AI Lab start page"; owner, 8 Dec 2026: they replace the corner list) */
+.corner { position: absolute; right: 16px; top: 16px; z-index: 4; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .btn.quiet { min-height: 40px; padding: 6px 14px; font: 700 15px/1.1 var(--ui-body); background: var(--ui-paper); box-shadow: 0 3px 0 var(--ui-ink); border-width: 2px; }
 .btn.quiet:hover { background: #fff; }
+/* the map's three small buttons can be pressed, so they are yellow (yellow means pressable) */
+#corner .btn.quiet { background: var(--ui-sun); }
+#corner .btn.quiet:hover { background: #ffdc78; }
 .ask { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 8; width: min(460px, calc(100% - 32px)); padding: 18px 20px 16px; background: var(--ui-paper); border: 3px solid var(--ui-ink); border-radius: 16px; box-shadow: 0 6px 0 var(--ui-ink); }
 .ask[hidden] { display: none; }
 .ask p { margin: 0 0 14px; font: 700 19px/1.3 var(--ui-body); color: var(--ui-ink); }
@@ -52,3 +55,6 @@
 .bar button:active { transform: translateY(2px); box-shadow: 0 1px 0 #0b1222; }
 .app.asleep .view { flex: none; width: 4px; height: 4px; }
 .app.asleep #corner, .app.asleep #ask { display: none; }
+
+/* The note that the words are placeholders is shown nowhere, not even on the map (owner, 8 Dec 2026). */
+html body .trial, html body .top .trial, html body #label.trial { display: none !important; }

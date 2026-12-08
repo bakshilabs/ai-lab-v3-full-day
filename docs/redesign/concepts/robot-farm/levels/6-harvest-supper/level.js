@@ -151,7 +151,9 @@ async function stepFirstLast(instant = false) { farm.step = 'firstlast'; hideZoo
     const line = el('p', 'flline', esc(pair.line)); toys.label(line); row.append(mk(pair.first, 'first'), line, mk(pair.last, 'last')); left.append(row); }
   // "The important trade-off": two evidence cards from Crop Doctor side by side, with "but" between them
   const ht = el('h3', 'rf-head', esc(W.tradeoff)); toys.label(ht); right.append(ht);
-  const tr = el('div', 'rf-trade'); TRADE.forEach((c, i) => { if (i) { const j = el('span', 'rf-but', esc(W.but)); toys.label(j); tr.append(j); } tr.append(tradeCard(c)); }); right.append(tr);
+  // repair (7 Dec 2026): the plan's form stays card, "but", card. The second card's own sentence also begins with "but", so on the small card that
+  // first word is hidden (not removed or reworded), and "but" is read once, between the cards
+  const tr = el('div', 'rf-trade'); TRADE.forEach((c, i) => { if (i) { const j = el('span', 'rf-but', esc(W.but)); toys.label(j); tr.append(j); } tr.append(tradeCard(c, i > 0)); }); right.append(tr);
   fitFL(); requestAnimationFrame(fitFL);
   // the brief's sentence about the first time and now is said only when at least one level's first day and last can be shown
   says(FL.some((x) => !x.empty) ? [W.debriefSay, W.fl] : [W.debriefSay]); go(W.threeQ, () => (OLD_PUZZLES ? stepPuzzles() : stepQuiz(0))); }
@@ -159,13 +161,20 @@ async function stepFirstLast(instant = false) { farm.step = 'firstlast'; hideZoo
 // soft note, and a click shows its picture 520 pixels wide with its sentence (a click anywhere closes it). A level not played gives a dashed card
 const LENS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="#fff" stroke="currentColor" stroke-width="3"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>';
 const tradePic = (c, w, h) => (c.id === 'wasted' ? wastedPic(c.n, w, h) : result({ kind: 'doctor', n: c.n, outOf: 6 }, w, h));
-function tradeCard(c) { if (c.empty) { const d = el('div', 'dq-card is-empty rf-tcard'); d.append(el('span', 'dq-text', esc(c.text))); toys.label(d); return d; }
-  const b = el('button', 'dq-card rf-tcard'); b.type = 'button'; b.dataset.t = 'tcard'; b.dataset.id = c.id; b.append(el('span', 'dq-tab', LENS)); const pic = el('span', 'dq-pic'); pic.append(tradePic(c, 220, 124)); b.append(pic, el('span', 'dq-text', esc(c.text)));
+function tradeCard(c, afterBut = false) { if (c.empty) { const d = el('div', 'dq-card is-empty rf-tcard'); d.append(el('span', 'dq-text', esc(c.text))); toys.label(d); return d; }
+  const b = el('button', 'dq-card rf-tcard'); b.type = 'button'; b.dataset.t = 'tcard'; b.dataset.id = c.id; b.append(el('span', 'dq-tab', LENS)); const pic = el('span', 'dq-pic'); pic.append(tradePic(c, 220, 124));
+  // a card that stands after the "but" hides its own leading "but" (the word stays in the page, only not shown), so that "but" is read once
+  const txt = el('span', 'dq-text'), lead = afterBut ? /^\s*but\s+/i.exec(c.text) : null;
+  if (lead) { const h = el('span', 'rf-hide', esc(lead[0])); h.hidden = true; txt.append(h, document.createTextNode(c.text.slice(lead[0].length))); } else txt.textContent = c.text;
+  b.append(pic, txt);
   b.addEventListener('pointerenter', () => beep(560, 0.09));
-  b.onclick = (e) => { e.stopPropagation(); act(); counts.decisions++; beep(560, 0.09); bigAt = performance.now(); Big.dataset.id = `trade ${c.id}`; Big.replaceChildren(tradePic(c, 520, 293), el('p', '', esc(c.text))); Big.className = 'big on wide'; Big.dataset.t = 'big'; };
+  // repair (7 Dec 2026): the two cards are the two halves of one sentence (the first ends with a comma, the second begins with "but"), so the card
+  // shown large carries the whole sentence, both halves in their order, with "but" once; the words are the cards' own
+  const whole = TRADE.filter((t) => !t.empty).map((t) => t.text).join(' ');
+  b.onclick = (e) => { e.stopPropagation(); act(); counts.decisions++; beep(560, 0.09); bigAt = performance.now(); Big.dataset.id = `trade ${c.id}`; Big.replaceChildren(tradePic(c, 520, 293), el('p', '', esc(whole))); Big.className = 'big on wide'; Big.dataset.t = 'big'; };
   return b; }
 // the first day and the last stands on the table and grows upwards: its small pictures shrink step by step until the book stays below the corner chip
-function fitFL() { if (!B.classList.contains('fl')) return; const chip = document.querySelector('.chip'), vr = view.getBoundingClientRect(), topMin = chip ? chip.getBoundingClientRect().bottom - vr.top + 8 : 70;
+function fitFL() { if (!B.classList.contains('fl')) return; const chip = document.querySelector('.chip'), vr = view.getBoundingClientRect(), topMin = chip && chip.offsetParent ? chip.getBoundingClientRect().bottom - vr.top + 8 : 70;   /* the chip is no longer shown (click.css), so the book keeps below the corner button */
   const sizes = vr.height > 760 ? [150, 136, 124, 112, 102, 92, 84, 76, 68] : [112, 102, 92, 84, 76, 68];
   // the sentence between the two small pictures keeps at least 170 pixels, so that it never becomes a thin column of single words
   const col = B.querySelector('.flleft'), cw = col ? col.clientWidth : 999;

@@ -12,7 +12,7 @@
    "firstAfterLanding": 0.8,
    "flyToYard": 11,
    "decisionList": null,
-   "seconds": 47
+   "seconds": 49
   },
   "1": {
    "moveOn": 2,
@@ -20,50 +20,50 @@
    "longestWait": 11.2,
    "firstAction": 0,
    "decisionList": null,
-   "seconds": 111
+   "seconds": 143
   },
   "2": {
    "moveOn": 1,
    "decisions": 12,
    "longestWait": 8.8,
-   "firstAction": 0.4,
+   "firstAction": 1.2,
    "decisionList": 12,
-   "seconds": 72
+   "seconds": 81
   },
   "3": {
    "moveOn": 1,
    "decisions": 13,
-   "longestWait": 8.5,
-   "firstAction": 0.5,
+   "longestWait": 8.6,
+   "firstAction": 1.4,
    "decisionList": 13,
-   "seconds": 77
+   "seconds": 81
   },
   "4": {
    "moveOn": 2,
    "decisions": 10,
-   "longestWait": 8.6,
-   "firstAction": 2.8,
+   "longestWait": 9.1,
+   "firstAction": 4.5,
    "decisionList": 10,
-   "seconds": 131
+   "seconds": 146
   },
   "5": {
    "moveOn": 0,
    "decisions": 14,
    "longestWait": 10.2,
-   "firstAction": 0.5,
+   "firstAction": 1.4,
    "decisionList": 14,
-   "seconds": 126
+   "seconds": 124
   },
   "6": {
    "moveOn": 3,
    "decisions": 7,
    "longestWait": 6.6,
-   "firstAction": 2.7,
+   "firstAction": 3.5,
    "decisionList": null,
-   "seconds": 50
+   "seconds": 53
   }
  },
- "signClicks": 9,
+ "signClicks": 10,
  "arrivals": [
   [
    0,
@@ -71,35 +71,39 @@
   ],
   [
    1,
-   3.6746000000089407
+   3.779800000011921
   ],
   [
    2,
-   3.6745999999940397
+   3.755
   ],
   [
    3,
-   3.67420000000298
+   3.780800000011921
   ],
   [
    4,
-   3.6775
+   3.815
   ],
   [
    5,
-   4.616699999988079
+   5.075
   ],
   [
    6,
-   3.6641000000089408
+   3.771800000011921
+  ],
+  [
+   5,
+   0
   ],
   [
    2,
-   3.6705
+   3.6861999999880792
   ],
   [
    6,
-   3.6642999999970196
+   3.688699999988079
   ]
  ]
 }
