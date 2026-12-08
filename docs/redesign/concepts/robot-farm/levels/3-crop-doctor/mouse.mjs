@@ -90,6 +90,7 @@ try {
   if (part === 'all' || part === 'middle') await middle();
   if (part === 'all' || part === 'hover') await hover();
   if (part === 'all' || part === 'sizes') { await careful(1024, 768); await careful(1280, 680); }
+  if (part === 'sizes2') { await careful(1366, 768); await careful(1920, 1080); }
 } catch (e) { console.log('STOPPED', e.message); fails.push(e.message); }
 if (allShots.length) await sheet(browser, allShots, path.join(dir, part === 'all' ? 'sheet.jpg' : `sheet-${part}.jpg`), `Crop Doctor, mouse.mjs ${part}`);
 console.log(`page errors: ${errors.length}`); console.log(fails.length ? `FAILED: ${fails.length}\n${fails.join('\n')}` : 'PASSED');

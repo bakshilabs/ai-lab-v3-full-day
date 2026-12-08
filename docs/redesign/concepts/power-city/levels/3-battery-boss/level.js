@@ -89,7 +89,11 @@ F.eyeOn(0.55);
 const KEEPERS = [{ k: 0.98, skin: '#d9a679', hair: '#2a1d14', style: 'short', shirt: '#e9dcc4', apron: '#b8683a', legs: '#3a3446', shoes: '#3a2418', cap: '#7a3a1c' },
   { k: 0.95, skin: '#f2cba4', hair: '#9a3e26', style: 'bun', shirt: '#dfe7ef', apron: '#c47a44', legs: '#2c3a55', shoes: '#3a2418' }].map((o) => person(s.g, o));
 function placePeople() {
-  const dA = 3.4, xA = worldX(LY.W - 122, dA); AM.at(xA, 0.06, EYE[2] + dA).face(toEye(xA, EYE[2] + dA) - 0.3).pose('hold'); AM.look([EYE[0], EYE[1] + 0.3, EYE[2]]);
+  // Amara stands 175 pixels in from the right edge, so that the edge no longer cuts her. (Repair, 7 Dec 2026: an earlier edit had joined the line that
+  // places her to the end of this comment, so she was never placed at all and stood wherever the shared city first put her; that, and not the
+  // distance, was why she "vanished".)
+  const dA = 3.4, xA = worldX(LY.W - 175, dA);
+  AM.at(xA, 0.06, EYE[2] + dA).face(toEye(xA, EYE[2] + dA) - 0.3).pose('hold'); AM.look([EYE[0], EYE[1] + 0.3, EYE[2]]);
   const dF = 5.6, xF = worldX(LY.narrow ? 84 : 112, dF); F.root.position.set(xF, 0.06, EYE[2] + dF); F.root.rotation.y = toEye(xF, EYE[2] + dF) + 0.2;
   KEEPERS.forEach((p, i) => { const d = 6.5 + i * 0.5, z = EYE[2] + d, a = worldX(LY.W * (i ? 0.6 : 0.27), d), b = worldX(LY.W * (i ? 0.73 : 0.4), d);
     if (!p.placed) { p.at(i ? b : a, 0.06, z); p.placed = true; } p.walk(i ? [[b, z], [a, z]] : [[a, z], [b, z]], 0.35, true); });

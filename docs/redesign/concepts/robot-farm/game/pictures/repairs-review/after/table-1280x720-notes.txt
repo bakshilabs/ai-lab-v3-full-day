@@ -1,0 +1,5 @@
+the way on: [1079,627] Go on to the four new pages
+card: What Pip saw | Its closest example | pictures 124@37,128 124@215,128 | card 16,72 600x195 | fits
+step after the button: pages
+card: What Pip saw | Its closest example | pictures 124@37,128 124@215,128 | card 16,72 600x195 | fits
+page errors: none

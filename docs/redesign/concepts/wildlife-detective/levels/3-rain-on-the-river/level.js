@@ -149,7 +149,10 @@ const box = P.crate(R.group, [-9.3, TOP, BZ - 0.2], 3);
 // the bottle being tested waits at the front of the bench, between the testers and the crate
 const TESTSPOT = new THREE.Vector3(-8.8, TOP, BZ - 0.3);
 // where the scientist stands: beside the bench's left end, turned towards it and towards the child
-const SCI_AT = [-6.95, BZ + 0.95, -2.7];
+// (repair of 7 Dec 2026: he is drawn at 0.7 of his size and stands just past the bench's end, so that from the bench and the rack he is seen whole,
+// with his face inside the picture, instead of as a large block cut by the frame)
+const SCI_AT = [-6.8, BZ + 0.85, -2.55];
+sci.scale.setScalar(0.7);
 // the names of the three bands, beside the right end of the rack (the band board's own words are hidden behind the tubes)
 const bandWords = P.BAND_ROWS.map(([words], i) => { const pl = plate(sR, words, rack.localToWorld(new THREE.Vector3(-1.2, 0.07 + (2 - i + 0.5) / 3 * P.TUBE_H, 0.12)).toArray(), `bandname b${3 - i}`); pl.hide = true; return pl; });
 sci.position.set(SCI_AT[0], DECK, SCI_AT[1]); sci.rotation.y = SCI_AT[2];
@@ -159,6 +162,8 @@ P.dripCurtain(R.group, -10.15, -6.65, -15.96, (x) => 3.36 + (x + 6.6) * 0.14 * 0
 // (the reserve's screen plane sits a hair inside its dark backing box, so only the box shows; for the opening picture this level brings it 4 cm
 // forward, and puts it back afterwards, because from the bench it would be seen edge-on as a smear of tilted words at the left)
 const SCREEN_X = LAB.screen.position.x, screenForward = (on) => { LAB.screen.position.x = SCREEN_X - (on ? 0.04 : 0); };
+// (repair of 7 Dec 2026) the lab's digital clock, in figures, above the buoys' screen on the cabin wall, at 12:30 as the brief asks
+const clock = plate(sR, '12:30', [LAB.screenAt[0] + 0.02, LAB.screenAt[1] + 0.62, LAB.screenAt[2]], 'clock'); void clock;
 const screen = P.buoyScreen(LAB.screen, ['B1', 'B2', 'B3', 'B4'].map((id) => ({ id, name: WORDS.buoyName[id], get value() { return buoyRead[id]; } })), WORDS.screen);
 // the canoe waits beside Buoy 3 in the pool, with the ranger sitting in it
 // the canoe lies alongside the buoy, south of it; the camera looks at both from the north-west, so that the ranger never stands between
@@ -274,9 +279,11 @@ const slotNames = POINTS.map((p, i) => { const pl = plate(sR, WORDS.name[p], rac
 const untested = POINTS.map((p, i) => { const pl = plate(sR, WORDS.notTested, rack.slotWorld(i).add(new THREE.Vector3(0, 0.22, 0)).toArray(), 'untested'); pl.hide = true; return pl; });
 const guessTags = {}; for (const [b, p] of Object.entries(BUOY_AT)) { const i = POINTS.indexOf(p), pl = plate(sR, '', rack.slotWorld(i).add(new THREE.Vector3(0, P.TUBE_H + 0.17, 0.02)).toArray(), 'guess'); pl.hide = true; guessTags[b] = pl; }
 // at the bench only the names show; seen from above the rack, the empty slots also say "Not tested" and each cap its warmth
-const showRackSigns = (on, all = on && step !== 'bench') => { slotNames.forEach((s) => { s.hide = !on; }); POINTS.forEach((p, i) => { untested[i].hide = !all || tubes.some((t) => t.p === p); }); for (const [, c] of capTag) c.hide = !on; bandWords.forEach((b) => { b.hide = !all; }); };
+// (repair of 7 Dec 2026: the rack is calmer and shows where to start. Kingfisher Pool's name is ringed in the child's colour once it holds a tube,
+// and while the buoys' plates stand over the rack, all but Buoy 3's are quieter)
+const showRackSigns = (on, all = on && step !== 'bench') => { slotNames.forEach((s, i) => { s.hide = !on; s.el.classList.toggle('focus', POINTS[i] === 'S4' && tubes.some((t) => t.p === 'S4')); }); POINTS.forEach((p, i) => { untested[i].hide = !all || tubes.some((t) => t.p === p); }); for (const [, c] of capTag) c.hide = !on; bandWords.forEach((b) => { b.hide = !all; }); };
 function drawGuessTags(on = disagreed) { for (const [b, pl] of Object.entries(guessTags)) { pl.hide = !on; if (!on) continue; const extraGood = b === 'B3' ? buoyCheck.asked : 0;
-    pl.el.innerHTML = `${esc(WORDS.buoyShort[b])}<b>${esc(buoyRead[b])}</b>${Array.from({ length: extraGood }, () => `<span class="again">${esc('Good')}</span>`).join('')}`; pl.el.classList.toggle('poor', buoyRead[b] === 'Poor'); } }
+    pl.el.innerHTML = `${esc(WORDS.buoyShort[b])}<b>${esc(buoyRead[b])}</b>${Array.from({ length: extraGood }, () => `<span class="again">${esc('Good')}</span>`).join('')}`; pl.el.classList.toggle('poor', buoyRead[b] === 'Poor'); pl.el.classList.toggle('quiet', b !== 'B3'); } }
 
 // where each sampling point's post meets the water, as seen from the deck. The Upper Riffle and below the Old Pipe lie upstream, behind the
 // lab's cabin, so their posts stand in the nearest water at the left of the view, the side they lie on (QUESTIONS.md)
@@ -378,7 +385,7 @@ async function benchNext() { clearTargets(); step = 'bench'; ready = false;
   oxy.clear(); clr.clear();
   says(byHand ? WORDS.handFirst : WORDS.stand); await settle();
   const drawTargets = () => { clearTargets(); const T2 = []; const sz = 74;
-    for (const id of left) { const at = toView(id === 'stand' ? new THREE.Vector3(-8.08, TOP + 0.5, BZ - 0.14) : TESTERS[id]()); const side = id === 'oxygen' ? 'left' : id === 'strips' ? 'right' : 'below';
+    for (const id of left) { const at = toView(id === 'stand' ? new THREE.Vector3(-8.08, TOP + 0.5, BZ - 0.14) : TESTERS[id]()); const side = id === 'strips' ? 'right' : 'below';   // (repair of 7 Dec 2026: "Oxygen" stands below its ring, not at its left, where it covered the scientist's face)
       // each ring sits over the tester's glass, not above it, so that it never covers the rack behind
       const t = ring(id, WORDS.tester[id], [at[0], at[1] + (id === 'stand' ? 0 : id === 'strips' ? 20 : 44)], id === 'stand' ? 120 : sz, side, () => { if (grabbed) grabbed.pick(t); }); t.id = id; T2.push(t); }
     const gp = bt.localToWorld(new THREE.Vector3(0, 0.1, 0)); WHERE.bottle = () => gp.toArray(); for (const t of T2) WHERE[t.id] = () => null;
@@ -434,6 +441,9 @@ async function liftBuoy() { if (step !== 'buoyCheck' || !ready || buoyCheck.lift
   const tag = plate(sR, '', [b3.position.x + 0.5, 1.75, b3.position.z - 0.6], 'guess'); tag.el.innerHTML = `${esc(WORDS.buoyShort.B3)}<b>${esc(buoyRead.B3)}</b>`;
   says(WORDS.liftDo); await settle();
   const body = b3.children[0], ball = body.children.find((c) => c.isGroup && c !== body.children[0]) || null, base = b3.position.y;
+  // (repair of 7 Dec 2026: the ball of weed is drawn half as large again in this level, so that it reads as big as a football at 1280 by 720;
+  // it is grown round its own middle, which hangs 1.85 m under the buoy's body)
+  if (ball && !ball.userData.big) { ball.userData.big = true; ball.scale.setScalar(1.5); ball.position.y = 1.85 * 0.5; }
   const up = { b: null, at: null, size: 100 }; up.at = toView([b3.position.x, 2.35, b3.position.z]); const upRing = ring('liftTo', '', up.at, 92, 'above', () => { if (grabbed) grabbed.pick(upRing); });
   const gp = new THREE.Vector3(b3.position.x, 0.9, b3.position.z);
   draggable({ obj: b3, grip: gp, icon: 'up', name: WORDS.lift, vertical: true, targetsOf: () => [upRing],
@@ -459,9 +469,13 @@ async function trustStep() { step = 'trust'; ready = false; says(WORDS.trustQ); 
 async function resultStep() { step = 'result'; ready = false; clearTargets(); setActs([]); await glideTo(VIEWS.rack, 1.2); showRackSigns(true); drawGuessTags(disagreed);
   says(resultWords()); jingle();
   const hasPool = tubes.some((t) => t.p === 'S4'); let sp = null;
-  if (hasPool) { sp = plate(sR, '', [-6.8, TOP + 1.12, BZ + 0.95], 'speech'); sp.el.innerHTML = `<span class="who">${esc(WORDS.scientist)}</span>${esc(WORDS.sci)}`; resultSpeech = sp;
+  if (hasPool) { sp = plate(sR, '', [SCI_AT[0], TOP + 0.95, SCI_AT[1]], 'speech'); sp.el.innerHTML = `<span class="who">${esc(WORDS.scientist)}</span>${esc(WORDS.sci)}`; resultSpeech = sp;
     // keep the whole speech box inside the picture on narrow screens: it slides sideways and its tail stays pointing at the scientist
-    let shift = 0, shiftY = 0; extra.push(() => { if (sp.hide) return; const r = sp.el.getBoundingClientRect(), vr = vrect(); if (!r.width) return; const base = r.left - shift, want = Math.max(0, vr.left + 10 - base) - Math.max(0, base + r.width - (vr.right - 10));
+    // (repair of 7 Dec 2026: it also slides left of any warmth chip or buoy plate beside it, so that it never covers "14°" on the first tube)
+    let shift = 0, shiftY = 0; extra.push(() => { if (sp.hide) return; const r = sp.el.getBoundingClientRect(), vr = vrect(); if (!r.width) return; const base = r.left - shift; let want = Math.max(0, vr.left + 10 - base) - Math.max(0, base + r.width - (vr.right - 10));
+      const top = r.top, bot = r.bottom; for (const e of document.querySelectorAll('.plate.cap, .plate.guess, .plate.slot')) { if (e === sp.el || e.style.display === 'none') continue; const c = e.getBoundingClientRect(); if (!c.width || c.bottom < top - 4 || c.top > bot + 4) continue;
+        if (base + want + r.width > c.left - 8 && base + want < c.right + 8) want = Math.min(want, c.left - 8 - r.width - base); }
+      want = Math.max(want, vr.left + 10 - base);
       const baseY = r.top - shiftY, wantY = Math.max(0, vr.top + 66 - baseY);                                     // below the title chip
       if (Math.abs(want - shift) > 0.5) { shift = want; sp.el.style.setProperty('--shift', `${Math.round(shift)}px`); }
       if (Math.abs(wantY - shiftY) > 0.5) { shiftY = wantY; sp.el.style.setProperty('--shifty', `${Math.round(shiftY)}px`); } }); }

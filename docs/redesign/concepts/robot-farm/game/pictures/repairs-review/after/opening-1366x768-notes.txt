@@ -1,0 +1,7 @@
+card for the apple: What Pip saw | Its closest example | pictures 168@367,377 168@589,377 | card 342,322 683x239 | fits
+Florence: That is an apple. But to Pip it is red and round, like the example.
+Pip says: Tomato!
+card for the ball: What Pip saw | Its closest example | pictures 168@367,377 168@589,377 | card 342,322 683x239 | fits
+Florence: That is Biscuit's ball! Pip only knows one example, so everything red and round is a tomato.
+eye shown at the badges: none
+page errors: none

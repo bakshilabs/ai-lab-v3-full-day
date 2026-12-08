@@ -249,7 +249,7 @@ function drawRings(t) { for (const a of ringAnchors) unanchor(a); ringAnchors = 
     const where = g === 'tree' ? () => { const ws = list.map((x) => new THREE.Vector3(...byId[x.thing.id].home)); return ws.reduce((p, q) => p.add(q), new THREE.Vector3()).multiplyScalar(1 / ws.length); } : base[g];
     ringAnchors.push(anchor(box, where, { dx: g === 'heap' ? 18 : 0, dy: g === 'heap' ? 28 : g === 'tree' ? 40 : 30, align: 'center middle', clampR: g === 'truck' ? 206 : 0 })); } }
 function openCard(d, el) { if (busy) return; const fresh = !opened.has(d.thing.id); opened.add(d.thing.id); el.classList.add('seen'); decided(`card:${d.thing.id}`); sound('click', { gain: 0.5 });
-  card.show({ seen: d.thing, closest: d.closest, cond: { shadow: d.thing.shadow }, words: cardWords(d) }); cardOpen = true; hideIdeaPlates(true);
+  card.show({ seen: d.thing, closest: d.closest, cond: { shadow: d.thing.shadow }, words: cardWords(d) }); cardOpen = true; hideIdeaPlates(true); hideBubbles();   // repair, 7 Dec: the card's frame ran through a speech bubble's words
   eye.show(d.thing, { shadow: d.thing.shadow }); eye.unsure(!d.sure);
   if (shownTry === firstTry && fresh) { const kinds = new Set([...opened].map((id) => { const t = byId[id] && byId[id].thing; return t ? (t.shadow ? 'shade' : t.kind) : ''; }));
     if (opened.size >= 3 && kinds.size >= 2 && !said.understood) { said.understood = true; says([W.understood]); } }

@@ -1,0 +1,152 @@
+{
+ "storage": {
+  "wildlife.v1": "{\"colour\":\"coral\",\"quiet\":[\"kingfisher\",\"fish\",\"dragonfly\",\"otter\",\"heron\"],\"cameras\":{\"photos\":[{\"n\":1,\"camera\":\"Otter Holt camera\",\"spotter\":\"Otter\",\"lamps\":5,\"answer\":\"agree\",\"choice\":null,\"checks\":[],\"visited\":false,\"truth\":\"otter\"},{\"n\":2,\"camera\":\"Footbridge camera\",\"spotter\":\"Otter\",\"lamps\":2,\"answer\":\"else\",\"choice\":\"mink\",\"checks\":[\"guide\",\"next\"],\"visited\":true,\"truth\":\"mink\"},{\"n\":3,\"camera\":\"Kingfisher Pool underwater camera\",\"spotter\":\"Pike\",\"lamps\":5,\"answer\":\"else\",\"choice\":\"branch\",\"checks\":[],\"visited\":true,\"truth\":\"branch\"},{\"n\":4,\"camera\":\"Upper Riffle underwater camera\",\"spotter\":\"Brown trout\",\"lamps\":5,\"answer\":\"agree\",\"choice\":null,\"checks\":[],\"visited\":true,\"truth\":\"trout\"},{\"n\":5,\"camera\":\"Upper Riffle underwater camera's bank view\",\"spotter\":\"Kingfisher\",\"lamps\":2,\"answer\":\"agree\",\"choice\":null,\"checks\":[\"next\"],\"visited\":true,\"truth\":\"kingfisher\"},{\"n\":6,\"camera\":\"Kingfisher Pool underwater camera\",\"spotter\":\"No animals\",\"lamps\":4,\"answer\":\"cannot\",\"choice\":null,\"checks\":[\"compare\"],\"visited\":false,\"truth\":\"cannot\"},{\"n\":7,\"camera\":\"Reedbeds camera\",\"spotter\":\"Brown rat\",\"lamps\":3,\"answer\":\"else\",\"choice\":\"vole\",\"checks\":[\"guide\"],\"visited\":false,\"truth\":null},{\"n\":8,\"camera\":\"Kingfisher Bank camera\",\"spotter\":\"No animals\",\"lamps\":5,\"answer\":\"agree\",\"choice\":null,\"checks\":[],\"visited\":false,\"truth\":null}],\"visited\":[\"jetty\",\"footbridge\",\"riffle\"],\"facts\":{\"manyFishAtUpperRiffle\":true,\"fishSeenAtKingfisherPool\":false,\"kingfisherAtUpperRiffle\":true,\"kingfisherAtItsBank\":false}},\"ripple\":{\"fork\":\"ripples\",\"footbridge\":\"wait\",\"looked\":[\"ripples\"],\"wentInPool\":false,\"postcards\":[\"We waited, and heard her above the bridge.\",\"Here: many fish. In the pool: none that we can see.\",\"The pool is as quiet as it always was.\",\"Her holt is safe and dry.\",\"We do not know yet. Nobody has tested the water.\"],\"compared\":[\"food\",\"quiet\",\"holt\",\"water\"],\"answer\":\"food\",\"tries\":[{\"fork\":\"ripples\",\"footbridge\":\"wait\",\"wentInPool\":false,\"looked\":[\"ripples\"]}],\"journeys\":1},\"water\":{\"sampled\":[\"S1\",\"S2\",\"S4\",\"S5\",\"S3\"],\"readings\":{\"S1\":{\"oxygen\":\"plenty\",\"warmth\":14,\"strip\":\"white\",\"clearness\":\"clear\"},\"S2\":{\"oxygen\":\"plenty\",\"warmth\":14,\"strip\":\"white\",\"clearness\":\"clear\"},\"S4\":{\"oxygen\":\"little\",\"warmth\":15,\"strip\":\"white\",\"clearness\":\"murky\"},\"S5\":{\"oxygen\":\"enough\",\"warmth\":15,\"strip\":\"white\",\"clearness\":\"murky\"},\"S3\":{\"oxygen\":\"plenty\",\"warmth\":13,\"strip\":\"white\",\"clearness\":\"clear\"}},\"untested\":[\"S6\"],\"tubes\":[{\"at\":\"S1\",\"second\":false},{\"at\":\"S2\",\"second\":false},{\"at\":\"S4\",\"second\":false},{\"at\":\"S5\",\"second\":false},{\"at\":\"S3\",\"second\":false}],\"buoy3\":{\"askedAgain\":2,\"secondSample\":false,\"lifted\":true,\"reads\":\"Poor\"},\"trust\":\"samples\",\"rounds\":1},\"picture\":{\"visited\":[\"pipe\",\"pool\"],\"label\":\"Carpet weed on water\",\"labelTries\":[\"Carpet weed on water\"],\"ring\":{\"x\":0,\"z\":15.1,\"r\":17.5,\"place\":\"Kingfisher Pool\"},\"threads\":{\"cameras\":true,\"ripple\":true,\"water\":true,\"air\":true},\"lit\":4,\"rings\":[{\"x\":13.3,\"z\":-21.2,\"r\":8,\"n\":1},{\"x\":0,\"z\":15.1,\"r\":8,\"n\":1},{\"x\":0,\"z\":15.1,\"r\":17.5,\"n\":4}],\"arrow\":\"downstream\",\"datesSeen\":[\"16/05\",\"30/05\",\"13/06\"],\"layersOn\":[\"cameras\",\"ripple\",\"water\",\"air\"]},\"board\":{\"pins\":{\"1\":{\"theory\":\"hunter\",\"strip\":\"not\"},\"2\":{\"theory\":\"hunter\",\"strip\":\"fits\"},\"3\":{\"theory\":\"hunter\",\"strip\":\"not\"},\"5\":{\"theory\":\"weed\",\"strip\":\"fits\"},\"6\":{\"theory\":\"weed\",\"strip\":\"fits\"},\"7\":{\"theory\":\"pipe\",\"strip\":\"not\"},\"8\":{\"theory\":\"weed\",\"strip\":\"fits\"},\"9\":{\"theory\":\"weed\",\"strip\":\"fits\"},\"10\":{\"theory\":\"weed\",\"strip\":\"fits\"}},\"order\":[1,2,3,7,5,6,8,9,10],\"tray\":[4],\"cards\":{\"1\":\"Many fish live at the Upper Riffle.\",\"2\":\"A mink lives by the Footbridge.\",\"3\":\"The pike in the pool was a sunken branch.\",\"4\":\"The pool's underwater camera is too dark to show any fish.\",\"5\":\"Ripple left the pool and now fishes at the Upper Riffle.\",\"6\":\"Kingfisher Pool has too little oxygen for fish.\",\"7\":\"The water below the Old Pipe is clean.\",\"8\":\"Buoy 3's sensor was wrapped in weed.\",\"9\":\"A green carpet covers the pool and is growing downstream.\",\"10\":\"No fish in the pool for two weeks. I still catch them above the bridge.\"},\"asked\":null,\"looked\":true,\"weighs\":1,\"heights\":{\"hunter\":-1,\"pipe\":-1,\"weed\":5},\"stamps\":[{\"slip\":\"pike\",\"reason\":3,\"words\":\"Spotter: Pike.\"}],\"pinned\":\"weed\",\"presented\":true,\"highest\":[\"weed\"],\"tries\":0},\"rescue\":{\"tries\":[{\"plan\":\"weed\",\"barrier\":\"below\",\"clear\":true,\"patch\":false}],\"kept\":{\"plan\":\"weed\",\"barrier\":\"below\"},\"barrier\":\"below\",\"rafts\":6,\"crewFinished\":false,\"clear\":true,\"patch\":false,\"guideFirst\":true,\"guideOpened\":true,\"agreed\":true},\"dawn\":{\"greeted\":[\"heron\",\"kingfisher\",\"otter\",\"angler\"],\"quiz\":[1,0,1],\"slips\":[{\"id\":\"trout\",\"words\":\"Spotter: Brown trout.\",\"space\":\"trusted\",\"evidence\":\"visit\",\"evidenceWords\":\"At dawn I saw trout at the Upper Riffle.\"},{\"id\":\"otter\",\"words\":\"Spotter: Otter.\",\"space\":\"questioned\",\"evidence\":\"guide\",\"evidenceWords\":\"The field guide showed a mink.\"},{\"id\":\"pike\",\"words\":\"Spotter: Pike.\",\"space\":\"not\",\"evidence\":\"visit\",\"evidenceWords\":\"The dawn photograph showed a sunken branch.\"}],\"full\":true,\"closed\":true,\"readBack\":\"You trusted ‘Brown trout’ because you went to look at dawn. You questioned ‘Otter’ because the field guide showed a mink. You did not trust ‘Pike’ because the pike was a branch.\"}}",
+  "wildlife.game.v1": "{\"done\":[0,1,2,3,4,5,6,7]}"
+ },
+ "levels": {
+  "0": {
+   "moveOn": 1,
+   "decisions": 6,
+   "longestWait": 12,
+   "firstAction": 1.1,
+   "seconds": 43
+  },
+  "1": {
+   "moveOn": 2,
+   "decisions": 19,
+   "longestWait": 2.6,
+   "firstAction": 4.4,
+   "seconds": 91
+  },
+  "2": {
+   "moveOn": 3,
+   "decisions": 9,
+   "longestWait": 8,
+   "firstAction": 5.1,
+   "seconds": 70
+  },
+  "3": {
+   "moveOn": 3,
+   "decisions": 12,
+   "longestWait": 3.2,
+   "firstAction": 2.7,
+   "seconds": 110
+  },
+  "4": {
+   "moveOn": 1,
+   "decisions": 11,
+   "longestWait": 6,
+   "firstAction": 1.1,
+   "seconds": 44
+  },
+  "5": {
+   "moveOn": 2,
+   "decisions": 12,
+   "longestWait": 3,
+   "firstAction": 3.7,
+   "seconds": 46
+  },
+  "6": {
+   "moveOn": 2,
+   "decisions": 10,
+   "longestWait": 8,
+   "firstAction": 1.4,
+   "seconds": 57
+  },
+  "7": {
+   "moveOn": 8,
+   "decisions": 14,
+   "longestWait": 8.8,
+   "firstAction": 0.8,
+   "seconds": 83
+  }
+ },
+ "plateClicks": 10,
+ "arrivals": [
+  [
+   0,
+   3.034600000023842
+  ],
+  [
+   1,
+   3.0264000000059603
+  ],
+  [
+   2,
+   3.0325
+  ],
+  [
+   3,
+   3.023799999982119
+  ],
+  [
+   4,
+   3.034199999988079
+  ],
+  [
+   5,
+   3.025800000011921
+  ],
+  [
+   6,
+   3.0295
+  ],
+  [
+   7,
+   3.449
+  ],
+  [
+   0,
+   3.037300000011921
+  ],
+  [
+   2,
+   3.033
+  ]
+ ],
+ "florence": [
+  [
+   0,
+   "Four things are missing from Kingfisher Pool. Night Cameras is open at the Hide."
+  ],
+  [
+   1,
+   "Your photographs are pinned at the six cameras. Ripple did not come to the pool. Follow Ripple is open at the Otter Holt."
+  ],
+  [
+   2,
+   "Ripple's real way is on the river in your colour. The Tracker's guess is in violet dots. Rain on the River is open at the Boathouse Lab."
+  ],
+  [
+   3,
+   "Your tubes stand where you took them. The Whole Picture is open at the Lookout Oak."
+  ],
+  [
+   4,
+   "The mist has gone, and your ring lies round the trouble. The Case Board is open at the Ranger Station."
+  ],
+  [
+   5,
+   "Your theory flies on the Ranger Station. The Rescue Plan is open at the angler's jetty."
+  ],
+  [
+   6,
+   "Kingfisher Pool is open water again. The River at Dawn is open at Kingfisher Bank."
+  ],
+  [
+   7,
+   "Riverbend Reserve is alive. Your notebook is on the shelf in the Hide."
+  ],
+  [
+   0,
+   "Riverbend Reserve is alive. Your notebook is on the shelf in the Hide."
+  ],
+  [
+   2,
+   "Riverbend Reserve is alive. Your notebook is on the shelf in the Hide."
+  ]
+ ],
+ "q3": {
+  "play": "Buoy 3 said one thing and your water sample said another. What is the best thing to do?"
+ }
+}

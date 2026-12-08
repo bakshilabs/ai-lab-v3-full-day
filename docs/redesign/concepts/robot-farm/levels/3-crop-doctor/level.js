@@ -14,7 +14,7 @@ import { robotEye, matchCard } from '../../farm/eye.js';
 import { alive } from '../../farm/alive.js';
 import { sound, ambience } from '../../farm/farm-sound.js';
 import { get, put, first as writeFirst } from '../../farm/record.js';
-import { buildPlace, VIEWS, LEAF_AT, BENCH, potX, ROW2, dayOneLooks, wobble } from './place.js';
+import { buildPlace, VIEWS, LEAF_AT, LEAF_TILT, BENCH, potX, ROW2, dayOneLooks, wobble } from './place.js';
 import { leafArt, magnifier } from './leafart.js';
 import { LETTERS, PLANTS, POTS, potOf, DOSES, fernSays, runDays, sentence, tags as tagWords, marks as markOf, card as cardWords, SECOND, secondRow, endSentence } from './model.js';
 import { sfx } from './sfx.js';
@@ -170,7 +170,7 @@ function moveGlass(e) { if (mode !== 'leaf' || busy) { glass.hide(); view.classL
   view.classList.add('glassy'); if (tinged !== curL + under) { tinged = curL + under; sfx('ting'); }
   // the glass is centred on the pointer, but never comes down over the stand's two buttons
   const top = Math.min(turnBtn.getBoundingClientRect().top, wipeBtn.getBoundingClientRect().top) - view.getBoundingClientRect().top; const y = Math.min(h.y, top - 82);
-  glass.show(h.x, y, h.back ? P.art.back : P.art.front, h.uv.x, h.uv.y, pxPerUnit(), 0.36, h.back); }
+  glass.show(h.x, y, h.back ? P.art.back : P.art.front, h.uv.x, h.uv.y, pxPerUnit(), -LEAF_TILT, h.back); }
 canvas.addEventListener('pointermove', (e) => { lastPtr = e; moveGlass(e); });
 canvas.addEventListener('pointerleave', () => { glass.hide(); view.classList.remove('glassy'); });
 
@@ -182,7 +182,7 @@ const tries = []; let shownTry = -1, firstRes = null, fast = false, lastR = null
 const DAY = 2.1, PULL = 1.0;
 function sunAt(k, day) { const a = (-0.85 + 1.7 * k), q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), a); s.sun.position.copy(s.sun.target.position).add(SUN0.clone().applyQuaternion(q)); s.sun.intensity = SUNI * (0.45 + 0.55 * Math.sin(Math.PI * Math.min(1, Math.max(0, k)))); }
 function sunReset() { s.sun.position.copy(s.sun.target.position).add(SUN0); s.sun.intensity = SUNI; }
-function resetBench() { P.pots.forEach((p) => { dayOneLooks(p); p.mark(null); p.fresh.visible = true; if (p.plate) p.plate.visible = false; }); LETTERS.forEach((L) => { if (acts[L]) P.pots[potOf(L)].mark(acts[L]); }); drip.visible = false; drip.parts.spray && drip.parts.spray(false); for (const m of mists) m.visible = false; }
+function resetBench() { clearSpread(); P.pots.forEach((p) => { dayOneLooks(p); p.mark(null); p.fresh.visible = true; if (p.plate) p.plate.visible = false; }); LETTERS.forEach((L) => { if (acts[L]) P.pots[potOf(L)].mark(acts[L]); }); drip.visible = false; drip.parts.spray && drip.parts.spray(false); for (const m of mists) m.visible = false; }
 const mists = [];
 function mistAt(pot) { const m = group(s.g, potX(pot), BENCH.y + 0.7, BENCH.z); const M = new THREE.MeshBasicMaterial({ color: '#dff3ff', transparent: true, opacity: 0.35, depthWrite: false }); for (let i = 0; i < 14; i++) ball(m, (Math.random() - 0.5) * 0.3, -Math.random() * 0.5, (Math.random() - 0.5) * 0.2, 0.025, M, { cast: false }); mists.push(m); m.visible = false; return m; }
 const mistC = mistAt(potOf('C'));
@@ -193,7 +193,7 @@ async function play(ev, d, r, st) { const p = P.pots[ev.pot];
   if (ev.kind === 'fade') { wobble(p.g, 0.8); await tw(d * 0.5, () => {}); p.leaves.forEach((l, k) => { if (l.state !== 'healthy') p.setLeaf(k, 'healthy'); }); sound('chime', { gain: 0.3 }); }
   if (ev.kind === 'newleaf') { p.fresh.scale.setScalar(0.001); await tw(d * 0.6, (k) => p.fresh.scale.setScalar(Math.max(0.001, ease(k)))); sound('pop', { gain: 0.4 }); }
   if (ev.kind === 'grow') { wobble(p.g, 0.6); p.leaves.forEach((l, k) => { if (l.state !== 'blight') p.setLeaf(k, 'blight'); }); }
-  if (ev.kind === 'catch') { await spores(ev.from, ev.pot, d * 0.55); p.setLeaf(0, 'blight'); wobble(p.g, 1.4); sound('bonk', { gain: 0.5 }); st.caught.add(ev.pot); }
+  if (ev.kind === 'catch') { await spores(ev.from, ev.pot, d * 0.55); p.setLeaf(0, 'blight'); wobble(p.g, 1.4); sound('bonk', { gain: 0.5 }); st.caught.add(ev.pot); addSpread(ev.from, ev.pot); }
   if (ev.kind === 'joe') { const x0 = joe.position.x, z0 = joe.position.z, x1 = potX(ev.pot) + 0.25, z1 = -1.45; joe.lookAt3(potX(ev.pot), 1.1, BENCH.z);
     await tw(d * 0.45, (k) => { const q = ease(k); joe.position.set(x0 + (x1 - x0) * q, 0, z0 + (z1 - z0) * q); face(joe, potX(ev.pot), BENCH.z); joe.pose('walk', Math.sin(k * 20)); });
     joe.pose('reach'); p.mark('treat'); st.doses = Math.max(0, st.doses - 1); setDoses(st.doses); sfx('glug'); joe.nod(); await tw(d * 0.3, () => {}); joe.pose('stand'); }
@@ -240,7 +240,7 @@ function benchSvg(r) { const dots = POTS.map((L, i) => { const x = 4 + i * 7, ca
 function clearTags() { tagEls.forEach((t) => t.remove()); tagEls.length = 0; }
 function placeTags() { const at = [[25.75, 0.72, -1.66], [27.25, 0.72, -1.66]]; tagEls.forEach((t, i) => { const [x, y] = toScreen(...at[i]); t.style.left = `${x}px`; t.style.top = `${y}px`; }); }
 async function showResult(r, live_) {
-  mode = 'result'; lastR = r; P.pots.forEach((p) => p.ring(0, false)); for (const pot of r.caught) P.pots[pot].ring(0, true); clearTags(); pcard.hidden = true;
+  mode = 'result'; lastR = r; P.pots.forEach((p) => p.ring(0, false)); for (const pot of r.caught) P.pots[pot].ring(0, true); clearTags(); pcard.hidden = true; spreadFrom(r);
   if (live_) { tries.push({ acts: { ...r.acts }, r }); shownTry = tries.length - 1;
     if (!firstRes) { firstRes = { spread: r.spread, wasted: r.wasted }; writeFirst('doctor', firstRes); }
     put('doctor', { acts: { ...r.acts }, added: [], first: firstRes, last: { spread: r.spread, wasted: r.wasted }, second: get('doctor').second, tries: tries.length });
@@ -271,7 +271,7 @@ function potClick(p) { wobble(p.g, 1.2); sound('rustle', { gain: 0.4 });
 
 // ---- two new pages for Fern ---------------------------------------------------------------------------------------------------------------------
 const added = []; const pageLeaves = {};
-async function teach() { mode = 'teach'; busy = true; clearTags(); pcard.hidden = true; tray([], null); P.book.visible = true; fern.face('happy'); fern.lookAt3(24.8, 1.6, -2.4); sound('rustle', { gain: 0.6 });
+async function teach() { mode = 'teach'; busy = true; clearTags(); pcard.hidden = true; clearSpread(); showCards(true); tray([], null); P.book.visible = true; fern.face('happy'); fern.lookAt3(24.8, 1.6, -2.4); sound('rustle', { gain: 0.6 });
   sayNow([W.teachSay]); await tw(0.9, (k) => P.openBook(ease(k))); busy = false; farmStep('teach'); }
 function pocketAt(k) { const pk = P.bookPages.pockets[k]; pk.updateMatrixWorld(); return pk.getWorldPosition(new THREE.Vector3()); }
 async function pickExample(L) {
@@ -283,6 +283,7 @@ async function pickExample(L) {
     await tw(0.8, (k) => { const q = ease(k); lf.position.lerpVectors(a, b, q); lf.position.y += Math.sin(q * Math.PI) * 0.35; lf.rotation.z = Math.sin(q * Math.PI) * 1.4; });
     // Grandad Joe writes the true label
     const lab = el('div', 'label'); lab.textContent = PLANTS[L].truth; hud.append(lab); labels.push(lab); pageLeaves[L] = { leaf: lf, label: lab }; joe.nod(); joe.face('grin'); setTimeout(() => joe.face('smile'), 1200); sound('fern', { gain: 0.5 }); fern.hop(); busy = false; relayPages(); }
+  cardsNow();
   if (added.length === 2) { sayNow([W.sendNow]); if (!sendBtn) { sendBtn = btn(W.send, 'sun send', () => sendFern()); sendBtn.dataset.role = 'send'; hud.append(sendBtn); } }
   else { sayNow([W.teachSay]); if (sendBtn) { sendBtn.remove(); sendBtn = null; } }
 }
@@ -291,7 +292,7 @@ function relayPages() { added.forEach((L, k) => { const o = pageLeaves[L]; if (!
 // ---- Fern goes down the second row -----------------------------------------------------------------------------------------------------------------
 let row2 = null, rowWide = true; const row2Acts = {}; let askL = null;
 async function sendFern() {
-  if (mode !== 'teach' || added.length !== 2 || busy) return; mode = 'row2'; busy = true; live(false); beep(); if (sendBtn) { sendBtn.remove(); sendBtn = null; } P.pots.forEach((p) => { if (p.plate) p.plate.visible = false; }); labels.forEach((l) => { l.hidden = true; });
+  if (mode !== 'teach' || added.length !== 2 || busy) return; mode = 'row2'; busy = true; live(false); beep(); showCards(false); if (sendBtn) { sendBtn.remove(); sendBtn = null; } P.pots.forEach((p) => { if (p.plate) p.plate.visible = false; }); labels.forEach((l) => { l.hidden = true; });
   row2 = secondRow(added); sayNow([W.rolling]); tray([], null);
   $('fade').classList.remove('gone'); await wait(0.35);
   camTo('row2', 0); fern.position.set(SP.fernRow2[0], 0, SP.fernRow2[1]); joe.position.set(SP.joeRow2[0], 0, SP.joeRow2[1]); face(joe, 21.6, 1.2); joe.pose('stand'); P.book.visible = false;
@@ -342,16 +343,51 @@ async function theEnd() { mode = 'end'; busy = true; small.classList.remove('on'
   await tw(1.0, (k) => { joe.position.x = x0 + (fx + 0.52 - x0) * ease(k); joe.position.z = z0 + (-1.5 - z0) * ease(k); joe.pose('walk', Math.sin(k * 18)); });
   joe.pose('reach'); if (joe.joints.glasses) joe.joints.glasses.visible = false; joe.face('grin'); fern.face('proud'); fern.lamp('sure'); sound('fern', { gain: 0.7 }); fern.hop(); await wait(0.6); fern.hop(); busy = false; }
 
+// ---- repair after the independent review (7 Dec 2026): the evidence on the bench, made large enough to see --------------------------------------------
+// The leaves on the bench are small in the wide bench view, so (1) every time blight reaches a neighbour, a round close-up of the spotted leaf stands
+// over the plant that caught it, ringed in red, with an arrow from a close-up of the plant it came from, and (2) when Fern gets two new pages, a
+// picture of each of the six leaves, as the child saw it, stands over its plant and can be clicked like the plant. Nothing here is new design: the
+// leaves are the leaf view's own pictures (leafart.js), shown again over the bench.
+const picArt = leafArt(), PIC = {};
+function leafPic(state, under = false) { const k = `${state}${under}`; if (PIC[k]) return PIC[k]; picArt.paint(state, under); const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d');
+  if (under) { x.translate(512, 0); x.scale(-1, 1); } x.drawImage(picArt.hi, 0, 0, 512, 512); return (PIC[k] = c); }
+function drawInto(cv, src, sx, sy, sw, sh) { const x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(src, sx, sy, sw, sh, 0, 0, cv.width, cv.height); }
+const spreadEl = el('div', ''); spreadEl.id = 'spread'; hud.append(spreadEl);
+const spreadSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); spreadSvg.setAttribute('class', 'arrows'); spreadEl.append(spreadSvg);
+let spreadItems = [], spreadLinks = [];
+function lensAt(pot, kind) { let it = spreadItems.find((s) => s.pot === pot); if (it) { if (kind === 'caught' && it.kind !== 'caught') { it.kind = 'caught'; it.el.className = 'lens caught'; } return it; }
+  const e = el('div', `lens ${kind}`); const cv = document.createElement('canvas'); cv.width = cv.height = 160; drawInto(cv, leafPic('blight'), 36, 36, 440, 440); e.append(cv); spreadEl.append(e);
+  it = { pot, kind, el: e }; spreadItems.push(it); return it; }
+function addSpread(from, to) { lensAt(from, 'source'); lensAt(to, 'caught'); if (!spreadLinks.some((l) => l.from === from && l.to === to)) { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); spreadSvg.append(p); spreadLinks.push({ from, to, p }); } layoutSpread(); }
+function clearSpread() { spreadItems.forEach((s) => s.el.remove()); spreadItems = []; spreadLinks.forEach((l) => l.p.remove()); spreadLinks = []; }
+function spreadFrom(r) { clearSpread(); for (const e of r.events || []) if (e.kind === 'catch') addSpread(e.from, e.pot); }
+const LENS = { source: 1.16, caught: 0.84 };
+function layoutSpread() { if (!spreadItems.length) return; const at = {};
+  for (const s of spreadItems) { const [x, y] = toScreen(potX(s.pot), BENCH.y + LENS[s.kind], BENCH.z); s.el.style.left = `${x}px`; s.el.style.top = `${y}px`; at[s.pot] = [x, y, s.el.offsetWidth / 2]; }
+  for (const l of spreadLinks) { const a = at[l.from], b = at[l.to]; if (!a || !b) continue; const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
+    const x0 = a[0] + ux * (a[2] + 2), y0 = a[1] + uy * (a[2] + 2), x1 = b[0] - ux * (b[2] + 10), y1 = b[1] - uy * (b[2] + 10), mx = (x0 + x1) / 2 - uy * 18, my = (y0 + y1) / 2 + ux * 18;
+    l.p.setAttribute('d', `M${x0} ${y0} Q${mx} ${my} ${x1} ${y1}`); } }
+// the six leaves over their plants, when Fern gets two new pages
+const cardsEl = el('div', ''); cardsEl.id = 'leafcards'; hud.append(cardsEl); cardsEl.hidden = true; const leafCards = {};
+LETTERS.forEach((L) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'leafcard'; b.dataset.role = `card:${L}`; b.setAttribute('aria-label', `The leaf of this plant`);
+  const cv = document.createElement('canvas'); cv.width = 132; cv.height = 200; b.append(cv); b.addEventListener('click', (e) => { e.stopPropagation(); if (mode === 'teach' && !busy) { const p = P.pots[potOf(L)]; wobble(p.g, 1.2); sound('rustle', { gain: 0.4 }); pickExample(L); } });
+  cardsEl.append(b); leafCards[L] = { b, cv }; });
+function showCards(on) { cardsEl.hidden = !on; if (!on) return;
+  for (const L of LETTERS) { const p = PLANTS[L], st = p.mud ? (seen.wiped[L] ? 'healthy' : 'mud') : p.old ? 'old' : p.under ? 'dotted' : p.thirsty ? 'curled' : p.truth === 'Sick' ? 'blight' : 'healthy', under = !!(p.under && seen.turned[L]);
+    drawInto(leafCards[L].cv, leafPic(st, under), 100, 20, 312, 472); } cardsNow(); }
+function cardsNow() { for (const L of LETTERS) leafCards[L].b.classList.toggle('on', added.includes(L)); }
+function layoutCards() { if (cardsEl.hidden) return; for (const L of LETTERS) { const [x, y] = toScreen(potX(potOf(L)), BENCH.y - 0.02, BENCH.z); const b = leafCards[L].b; b.style.left = `${x}px`; b.style.top = `${y}px`; } }
+
 // ---- the frame -------------------------------------------------------------------------------------------------------------------------------------------
 s.tick = (t, dt) => { P.farm.tick(t, dt); if (s.sky) s.sky.tick(t, cam.position); for (const o of P.things) o.tick && o.tick(t, dt); toys.tick(t);
-  for (const o of [P.bottle, P.holder, ...P.pots.map((p) => p.g), ...P.row2.map((r) => r.g), ...P.shelf.map((x) => x.g)]) { const w = o.userData.wob || 0; if (w > 0.001) { o.rotation.z = (o === P.holder ? -0.36 : 0) + Math.sin(t * 22) * 0.06 * w; o.userData.wob = w * Math.max(0, 1 - dt * 3); } else if (o.userData.wob) { o.rotation.z = o === P.holder ? -0.36 : 0; o.userData.wob = 0; } }
+  for (const o of [P.bottle, P.holder, ...P.pots.map((p) => p.g), ...P.row2.map((r) => r.g), ...P.shelf.map((x) => x.g)]) { const w = o.userData.wob || 0; if (w > 0.001) { o.rotation.z = (o === P.holder ? LEAF_TILT : 0) + Math.sin(t * 22) * 0.06 * w; o.userData.wob = w * Math.max(0, 1 - dt * 3); } else if (o.userData.wob) { o.rotation.z = o === P.holder ? LEAF_TILT : 0; o.userData.wob = 0; } }
   for (const m of mists) if (m.visible) m.rotation.y += dt;
   // the bubbles and the stand's buttons follow the picture
   if (!fernBub.hidden) { fern.updateMatrixWorld(); const hp = fern.head.getWorldPosition(v3b), [hx, hy] = toScreen(hp.x - 0.25, hp.y, hp.z); const w = fernBub.offsetWidth; fernBub.style.left = `${Math.max(16 + w, Math.min(view.clientWidth - 16, hx))}px`; fernBub.style.top = `${Math.max(90, hy)}px`; }
   if (!joeBub.hidden) { const [x, y] = toScreen(joe.position.x, 1.22, joe.position.z); joeBub.style.left = `${Math.max(140, Math.min(view.clientWidth - 140, x))}px`; joeBub.style.top = `${Math.max(150, y)}px`; }
   const showStand = mode === 'leaf' && viewName === 'leaf'; turnBtn.hidden = wipeBtn.hidden = !showStand;
   if (showStand) { const [lx, ly] = toScreen(LEAF_AT[0] - 0.115, 1.1, LEAF_AT[2]), [rx] = toScreen(LEAF_AT[0] + 0.115, 1.1, LEAF_AT[2]); turnBtn.style.left = `${lx - 18 - turnBtn.offsetWidth / 2}px`; turnBtn.style.top = `${ly - turnBtn.offsetHeight / 2}px`; wipeBtn.style.left = `${rx + 18 - wipeBtn.offsetWidth / 2}px`; wipeBtn.style.top = `${ly - wipeBtn.offsetHeight / 2}px`; }
-  if (tagEls.length) placeTags();
+  if (tagEls.length) placeTags(); layoutSpread(); layoutCards();
   for (const lab of labels) { const L = Object.keys(pageLeaves).find((k) => pageLeaves[k].label === lab); if (!L) continue; const b = pocketAt(pageLeaves[L].slot ?? 0); const [x, y] = toScreen(b.x, b.y - 0.13, b.z); lab.style.left = `${x}px`; lab.style.top = `${y}px`; }
   if (sendBtn) { const [x, y] = toScreen(fern.position.x, 0.35, fern.position.z); sendBtn.style.left = `${Math.max(16, x - 80)}px`; sendBtn.style.top = `${Math.min(view.clientHeight - 70, y)}px`; }
   ansEls.forEach((a) => { a.hidden = !rowWide; const k = +a.dataset.at; const [x, y] = toScreen(ROW2.x0 + k * ROW2.dx, BENCH.y + 0.72, BENCH.z); a.style.left = `${x}px`; a.style.top = `${y}px`; });
@@ -399,7 +435,7 @@ function readyActs() { Object.assign(acts, READY.acts); P.shelf.forEach((it) => 
 (async () => {
   if (AT === 'leafC') { showPlant('C', true); live(true); return; }
   if (AT === 'days') { readyActs(); showPlant('A', true); calButton(true); await wait(0.3); letDaysPass(); return; }
-  if (AT === 'result' || AT === 'teach' || AT === 'row2' || AT === 'end') { readyActs(); mode = 'days'; camTo('bench', 0); benchPose(); const r = runDays({ ...acts }); applyEnd(r); firstRes = READY.first; await showResult(r, true);
+  if (AT === 'result' || AT === 'teach' || AT === 'row2' || AT === 'end') { readyActs(); if (QS.get('acts')) { Object.assign(acts, JSON.parse(QS.get('acts'))); P.shelf.forEach((it) => it.setMark(acts[it.L])); LETTERS.forEach((L) => P.pots[potOf(L)].mark(acts[L])); setDoses(DOSES - usedDoses()); } mode = 'days'; camTo('bench', 0); benchPose(); const r = runDays({ ...acts }); applyEnd(r); firstRes = READY.first; await showResult(r, true);
     if (AT === 'result') return; C.moveOn++; await teach(); if (AT === 'teach') return;
     for (const L of READY.added) await pickExample(L); if (AT === 'row2') { sendFern(); return; }
     await sendFern(); if (mode === 'ask') { for (const o of row2.out.filter((x) => !x.sure)) { openSmall(SECOND.indexOf(o.letter)); chooseRow2(o.letter === 'E' || o.letter === 'A' ? 'treat' : 'leave'); } } return; }

@@ -1,0 +1,18 @@
+map after 0: clash [] | cover ["Training Table: 0","Weed Hunt: 0","Crop Doctor: 0","Water Predictor: 0","New Season Harvest: 2300","Harvest Supper: 7736"] | words cut false
+   covers: ["Training Table (117 px from its place): ","Weed Hunt (19 px from its place): ","Crop Doctor (226 px from its place): ","Water Predictor (208 px from its place): ","New Season Harvest (155 px from its place): place 6 2300","Harvest Supper (219 px from its place): place 2 2927, place 3 80, place 7 3487, robot spot 9 1243"]
+map after 1: clash [] | cover ["Training Table: 0","Weed Hunt: 0","Crop Doctor: 0","Water Predictor: 0","New Season Harvest: 2300","Harvest Supper: 7736"] | words cut false
+   covers: ["Training Table (117 px from its place): ","Weed Hunt (19 px from its place): ","Crop Doctor (226 px from its place): ","Water Predictor (208 px from its place): ","New Season Harvest (155 px from its place): place 6 2300","Harvest Supper (219 px from its place): place 2 2927, place 3 80, place 7 3487, robot spot 9 1243"]
+map after 2: clash [] | cover ["Training Table: 0","Weed Hunt: 0","Crop Doctor: 0","Water Predictor: 0","New Season Harvest: 2300","Harvest Supper: 7736"] | words cut false
+   covers: ["Training Table (117 px from its place): ","Weed Hunt (19 px from its place): ","Crop Doctor (226 px from its place): ","Water Predictor (208 px from its place): ","New Season Harvest (155 px from its place): place 6 2300","Harvest Supper (219 px from its place): place 2 2927, place 3 80, place 7 3487, robot spot 9 1243"]
+map after 3: clash [] | cover ["Training Table: 0","Weed Hunt: 0","Crop Doctor: 0","Water Predictor: 0","New Season Harvest: 2300","Harvest Supper: 7736"] | words cut false
+   covers: ["Training Table (117 px from its place): ","Weed Hunt (19 px from its place): ","Crop Doctor (226 px from its place): ","Water Predictor (208 px from its place): ","New Season Harvest (155 px from its place): place 6 2300","Harvest Supper (219 px from its place): place 2 2927, place 3 80, place 7 3487, robot spot 9 1243"]
+map after 4: clash [] | cover ["Training Table: 0","Weed Hunt: 0","Crop Doctor: 0","Water Predictor: 0","New Season Harvest: 2300","Harvest Supper: 7736"] | words cut false
+   covers: ["Training Table (117 px from its place): ","Weed Hunt (19 px from its place): ","Crop Doctor (226 px from its place): ","Water Predictor (208 px from its place): ","New Season Harvest (155 px from its place): place 6 2300","Harvest Supper (219 px from its place): place 2 2927, place 3 80, place 7 3487, robot spot 9 1243"]
+map after 5: clash [] | cover ["Training Table: 0","Weed Hunt: 0","Crop Doctor: 0","Water Predictor: 0","New Season Harvest: 2300","Harvest Supper: 7736"] | words cut false
+   covers: ["Training Table (117 px from its place): ","Weed Hunt (19 px from its place): ","Crop Doctor (226 px from its place): ","Water Predictor (208 px from its place): ","New Season Harvest (155 px from its place): place 6 2300","Harvest Supper (219 px from its place): place 2 2927, place 3 80, place 7 3487, robot spot 9 1243"]
+map after 6: clash [] | cover ["Training Table: 0","Weed Hunt: 0","Crop Doctor: 0","Water Predictor: 0","New Season Harvest: 2300","Harvest Supper: 7736"] | words cut false
+   covers: ["Training Table (117 px from its place): ","Weed Hunt (19 px from its place): ","Crop Doctor (226 px from its place): ","Water Predictor (208 px from its place): ","New Season Harvest (155 px from its place): place 6 2300","Harvest Supper (219 px from its place): place 2 2927, place 3 80, place 7 3487, robot spot 9 1243"]
+longest sentence cut off: no (box 780 wide, 170 high)
+signs stay put on every summer visit: yes
+signs stay put on every autumn visit: yes
+page errors: none

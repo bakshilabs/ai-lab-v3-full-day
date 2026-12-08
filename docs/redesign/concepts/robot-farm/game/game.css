@@ -5,6 +5,14 @@
 .top { right: 16px; }
 .top .step { margin: 0 auto 0 0; }
 
+/* Florence's band on the map keeps one height, the height her longest sentence needs, so that the picture never changes size between visits
+   and the signs stand in the same places every time (repair round, 7 December); her words may use the empty width of the band */
+.band { height: 206px; min-height: 206px; box-sizing: border-box; }
+.band .say { max-width: 780px; }
+/* repair, 7 Dec: an empty tray still took 320 pixels of the band, so on a 1024-pixel screen Florence's longest sentence on the finished map
+   was squeezed into a narrow box and cut off at the bottom; an empty tray now takes no room, and her words use the whole band */
+.band .tray:empty { display: none; }
+
 /* the two quiet buttons at the top right of the map, under the placeholder label */
 .corner { position: absolute; right: 16px; top: 78px; z-index: 4; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .btn.quiet { min-height: 40px; padding: 6px 14px; font: 700 15px/1.1 var(--ui-body); background: var(--ui-paper); box-shadow: 0 3px 0 var(--ui-ink); border-width: 2px; }
@@ -84,3 +92,39 @@
 /* the change to autumn: a warm glow round the edges of the picture only, so that the farm stays in sight while it changes */
 .season { position: absolute; inset: 0; z-index: 5; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, rgba(255, 214, 160, 0) 45%, rgba(240, 160, 80, 0.35) 75%, rgba(214, 120, 60, 0.6) 100%); opacity: 0; transition: opacity 600ms; }
 .season.on { opacity: 1; }
+
+/* ---- what can be pressed, and less clutter (docs/redesign/CLICKABLE-AND-CLUTTER.md, owner 7 Dec 2026) --------------------------------------------
+   The narrow bar above a level is gone: "Farm map" and the music are in a round corner button over the level (game.js), and on the map "Start a new game"
+   and "AI Lab start page" are in the map's own corner button. The opening of a new game fills the whole page with no corner button, as it had no bar. */
+.bar { display: none !important; }
+.play > .press-corner { left: 14px; top: 14px; z-index: 30; }
+.play.whole > .press-corner, .play[hidden] > .press-corner, .app.asleep .view .press-corner { display: none !important; }
+.press-corner-menu .btn { min-height: 48px; padding: 8px 16px; font: 800 18px/1.1 var(--ui-display); white-space: nowrap; }
+
+/* the signs: an open sign and a played sign can both be pressed, so both have the yellow face, the dark wooden edge and the hard shadow, and the
+   shared waiting effects (the open one is the next press); the old nod is replaced by those effects. A played sign keeps its green tick.
+   A sign that is not open yet is not a faded button: no face, no edge and no shadow, only its picture, its name in plain words and the small lock */
+.plate.sign.open, .plate.sign.played { animation: none; background: var(--ui-sun, #ffd257); }
+.plate.sign.played:hover { background: #ffdc78; }
+.plate.sign.locked { background: none !important; border-color: transparent !important; box-shadow: none !important; }
+.plate.sign.locked img { opacity: 0.85; filter: grayscale(0.6); }
+.plate.books { animation: none; }
+
+/* the question before a new game, and the picture books, are papers the child reads: a soft edge and no button shadow (their buttons are yellow) */
+.ask, .bookcard { border: 2px solid rgba(34, 48, 74, .16); box-shadow: 0 14px 34px rgba(20, 24, 40, .38); }
+.bookcard .ex canvas, .bookcard .clue canvas { border-width: 1px; border-color: rgba(34, 48, 74, .3); }
+/* while a level is played the map's view is put to sleep at 4 pixels; its placeholder label would then stand outside the window */
+.app.asleep .view .top { display: none !important; }
+
+/* The note that the words are placeholders is shown nowhere, not on the map either (owner, 8 Dec 2026). */
+html body .trial, html body .top .trial, html body #label.trial { display: none !important; }
+
+/* ---- the owner's revision of 8 Dec 2026 ------------------------------------------------------------------------------------------------------
+   No drop-down list: the map's small buttons ("Start a new game", "AI Lab start page", the music) sit in a row at its top right, yellow because they
+   can be pressed, small, and never the next press; the signs keep clear of them. While a level is played they are out of sight */
+.rf-mapbtns { position: absolute; right: 14px; top: 14px; z-index: 6; display: flex; gap: 8px; }
+.rf-mapbtns .btn { min-height: 40px; padding: 6px 14px; font: 800 16px/1.1 var(--ui-display); border-width: 2px; box-shadow: 0 3px 0 var(--ui-ink); white-space: nowrap; background: var(--ui-sun); }
+.rf-mapbtns .btn:hover { background: #ffdc78; }
+.app.asleep .rf-mapbtns { display: none !important; }
+/* a locked sign's name stands straight on the picture: white with a thin dark edge */
+.plate.sign.locked { color: #fff !important; text-shadow: 0 2px 0 rgba(20, 28, 48, .85), 0 0 3px rgba(20, 28, 48, .7) !important; }

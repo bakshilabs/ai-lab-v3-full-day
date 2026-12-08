@@ -426,6 +426,10 @@ canvas.addEventListener('click', (e) => { if (camMode !== 'window' || stormK < 0
 // before the storm the sky answers with a gust that shakes the raindrops on the glass
 canvas.addEventListener('click', (e) => { if (camMode !== 'window' || stormK >= 0.3) return; const r = canvas.getBoundingClientRect(); sv.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); sray.setFromCamera(sv, cam);
   if (sray.ray.direction.y > -0.02 || e.clientY - r.top < r.height * 0.3) { snd.whoosh(); for (const d of drops) { d.ox += (Math.random() - 0.5) * 30; d.oy += Math.random() * 14; } } });
+// (joined game, 7 Dec 2026) the stadium answers a click with a click and two soft tones even before its ring appears, as every other thing does
+canvas.addEventListener('click', (e) => { if (camMode !== 'window') return; const R0 = RING.stadium; if (R0 && R0.on) return; const grp = city.groups && city.groups.stadium; if (!grp) return;
+  const r = canvas.getBoundingClientRect(); sv.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); sray.setFromCamera(sv, cam);
+  if (sray.intersectObject(grp, true).length) { snd.click(); beep(523, 0.12, 'triangle', 0.06); setTimeout(() => beep(659, 0.12, 'triangle', 0.05), 110); } });
 // Amara's lantern swings when she is pointed at or clicked (the city makes her wave and smile)
 // the gauge's needle quivers, the switch plate and the wall answer
 WALL.addEventListener('click', (e) => { if (e.target.closest('.engplate')) return; nudge(GAUGE, 'quiver', 500); snd.tick(); });

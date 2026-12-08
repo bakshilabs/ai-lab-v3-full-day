@@ -1,0 +1,100 @@
+/* The Eco Town look of the Mission Debrief and Florence's three questions (7 Dec 2026), on top of ../debrief/debrief.css.
+   The board is the town notice board: a paper sheet with four pins on two wooden posts under a small roof, laid over the finished town at dusk with a margin of
+   at least 24 pixels and never dimmed. The roof, the posts and the pins are only alive: they have no yellow and no button look. */
+
+/* while the debrief or a question shows, Florence's band is a little lower, so that the picture has room for the board */
+body.debrief .band, body.quiz .band { grid-template-columns: 96px minmax(0, 1fr); min-height: 146px; padding-top: 8px; padding-bottom: 10px; }
+body.debrief .flo, body.quiz .flo { width: 96px; height: 125px; }
+body.debrief .tray .btn.sun { margin-left: auto; }
+body.quiz .say { font-size: 21px; }                                    /* Florence's question is never smaller than 20 pixels */
+
+/* ---- the notice board ---------------------------------------------------------------------------------------------------------------------------- */
+.dq-board.et-board { top: 68px; bottom: 24px; align-items: flex-start; }
+.et-nb { position: relative; width: min(1100px, 100%); max-height: 100%; margin-top: 24px; display: flex; flex-direction: column; }
+.et-roof { position: absolute; z-index: 2; left: -20px; right: -20px; top: -26px; height: 28px; border: 3px solid var(--ui-ink); border-radius: 8px 8px 4px 4px;
+  background: repeating-linear-gradient(90deg, #8a4b2e 0 26px, #a45a37 26px 52px); box-shadow: 0 4px 0 rgba(31, 42, 68, .35); }
+.et-roof span { position: absolute; left: 12px; right: 12px; top: 3px; height: 5px; border-radius: 3px; background: #c8764b; }
+.et-posts { position: absolute; z-index: 0; left: 7%; right: 7%; top: 0; height: 1400px; display: flex; justify-content: space-between; pointer-events: none; }
+.et-posts i { width: 24px; height: 100%; background: linear-gradient(90deg, #9a6238, #b97a48 45%, #8a5530); border: 3px solid var(--ui-ink); border-top: 0; pointer-events: auto; }
+.dq-sheet.et-paper { position: relative; z-index: 1; min-height: 0; background: #fff8e6; border: 3px solid var(--ui-ink); border-radius: 6px; box-shadow: 0 6px 0 rgba(31, 42, 68, .35); padding: 12px 18px 14px; }
+.et-pin { position: absolute; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ui-ink); background: #e0503a; }
+.et-pin.et-tl { left: 7px; top: 7px; } .et-pin.et-tr { right: 7px; top: 7px; background: #3f78b5; } .et-pin.et-bl { left: 7px; bottom: 7px; background: #2e9b5a; } .et-pin.et-br { right: 7px; bottom: 7px; background: #ff8fbe; }
+.et-paper .dq-title { margin-left: 14px; font-size: 26px; }
+.et-paper .dq-head { font-size: 19px; }
+
+/* ---- the pictures on the cards, made from the child's record ---------------------------------------------------------------------------------- */
+.et-tag { display: flex; align-items: center; gap: 7px; }
+.et-tag .tagpic { flex: none; width: 36px; height: 30px; }
+.et-tag b { display: block; font: 800 15px/1.15 var(--ui-display); }
+.et-tag.is-gap { min-height: 30px; }
+.et-blank { display: block; width: 34px; height: 28px; border: 2px dashed var(--ui-ink-soft); border-radius: 6px; }
+.et-six { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 6px; }
+.et-cell { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+.et-cell .tagpic { width: 36px; height: 30px; }
+.et-cell small { font: 700 14px/1.1 var(--ui-body); }
+.et-cell.is-gap small { color: var(--ui-ink-soft); }
+.et-six.is-big { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+.et-bigcell { display: flex; flex-direction: column; gap: 4px; } .et-bigcell > small { font: 700 15px/1.1 var(--ui-body); color: var(--ui-ink-soft); }
+.et-bigcell .et-tag b { font-size: 17px; }
+.et-rc { display: flex; flex-direction: column; gap: 4px; }
+.et-row { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; padding-top: 3px; border-top: 2px solid var(--ui-paper-dim); }
+.et-check { font: 700 14px/1.2 var(--ui-body); }
+.et-ev { display: inline-flex; align-items: center; }
+.et-ev svg { height: 22px; width: auto; max-width: 150px; vertical-align: middle; }
+.et-ev svg.bdg { width: 14px; height: 14px; } .et-ev .bdgs { display: inline-flex; flex-wrap: wrap; gap: 1px; max-width: 160px; }
+.et-ev .mbar i { width: 7px; height: 12px; }
+.et-row .mark { width: 22px; height: 22px; font-size: 14px; margin-left: auto; font-style: normal; }
+.et-says { flex-basis: 100%; font: 600 15px/1.28 var(--ui-body); }
+.et-strip { display: block; padding: 6px 9px; background: #fffef8; border: 2px solid var(--ui-ink-soft); border-radius: 6px; font: 600 15px/1.3 var(--ui-body); box-shadow: 2px 3px 0 var(--ui-paper-dim); }
+.et-strip b { font-weight: 800; }
+.et-strip.is-gap { border-style: dashed; color: var(--ui-ink-soft); background: transparent; box-shadow: none; }
+.et-change { display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
+.et-arrow { width: 34px; height: 26px; margin-left: 2px; }
+.et-arrow path { fill: none; stroke: var(--ui-ink); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; stroke-dashoffset: 0; }
+.et-arrow.is-draw path { animation: et-draw 1.2s ease-out both; } .et-arrow.is-draw path + path { animation-delay: .7s; }
+@keyframes et-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.et-hop { animation: et-hop 520ms var(--ui-ease-pop) both; }
+@keyframes et-hop { 40% { transform: translateY(-10px); } 70% { transform: translateY(2px); } }
+.et-row.et-hop { animation: et-pulse 700ms ease-in-out both; } @keyframes et-pulse { 45% { background: #c8f0ec; transform: scale(1.04); } }
+/* the card shown large */
+.dq-big { top: 68px; }
+.dq-bigcard .et-tag .tagpic { width: 48px; height: 40px; } .dq-bigcard .et-tag b { font-size: 19px; }
+.dq-bigcard .et-check { font-size: 16px; } .dq-bigcard .et-says { font-size: 17px; } .dq-bigcard .et-ev svg { height: 28px; } .dq-bigcard .et-ev svg.bdg { width: 20px; height: 20px; } .dq-bigcard .et-ev .bdgs { max-width: 280px; }
+.dq-bigcard .et-strip { font-size: 19px; } .dq-bigcard .et-arrow { width: 44px; height: 34px; } .dq-bigcard .et-cell small { font-size: 16px; }
+
+/* ---- the questions -------------------------------------------------------------------------------------------------------------------------------- */
+.dq-q.et-q { top: 68px; bottom: 24px; grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr); }
+.et-q .dq-ev { background: #fff8e6; }
+.et-q .dq-place { padding: 4px 10px 5px; background: rgba(255, 248, 230, .92); border-radius: 8px; }
+.et-q1 { display: flex; flex-direction: column; gap: 14px; }
+.et-q1 .et-strip { font-size: 20px; }
+.et-three { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+.et-three .et-tag .tagpic { width: 46px; height: 38px; } .et-three .et-tag b { font-size: 17px; }
+.et-q2 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.et-q2 .et-fc { padding: 8px 9px; background: #fff; border: 2px solid var(--ui-ink); border-radius: 10px; }
+.et-q2 .et-says { font-size: 14px; } .et-q2 .et-tag b { font-size: 15px; }
+.et-q2 .et-ev svg { max-width: 120px; }
+.et-q3 { display: flex; flex-direction: column; gap: 12px; }
+.et-q3 .et-tag .tagpic { width: 48px; height: 40px; } .et-q3 .et-tag b { font-size: 19px; } .et-q3 .et-arrow { width: 48px; height: 38px; }
+.et-q3 .et-cell small { font-size: 16px; } .et-q3 .et-cell .tagpic { width: 48px; height: 40px; }
+.et-q3 .et-strip { font-size: 18px; }
+.et-qtext { margin: 0; font: 600 18px/1.3 var(--ui-body); }
+.et-pa { display: flex; align-items: center; gap: 10px; }
+.et-pa .tagpic { flex: none; width: 46px; height: 38px; }
+.et-pa > span { display: flex; flex-direction: column; gap: 2px; }
+.et-pa .et-row { border-top: 0; padding-top: 0; }
+
+/* smaller screens: 1280 by 720, 1366 by 768 and 1024 by 768 */
+@media (max-height: 800px) {
+  .et-paper .dq-title { font-size: 22px; } .dq-sheet.et-paper { padding: 9px 14px 12px; gap: 4px; }
+  .et-q2 .et-says { font-size: 14px; } .et-q1 .et-strip { font-size: 18px; }
+}
+@media (min-height: 900px) {
+  .et-tag .tagpic, .et-cell .tagpic { width: 44px; height: 36px; } .et-tag b { font-size: 17px; } .dq-text { font-size: 18px; } .et-check { font-size: 15px; } .et-strip { font-size: 17px; }
+  .et-paper .dq-title { font-size: 30px; } .et-paper .dq-head { font-size: 22px; } .et-six { gap: 12px 8px; } .dq-cards { gap: 14px; }
+}
+/* a big screen (1920 by 1080): the board and the questions are drawn larger, so that they fill the picture as they do on a laptop */
+@media (min-width: 1600px) and (min-height: 950px) { .dq-q.et-q, .dq-big { zoom: 1.3; } .dq-q.et-q, .dq-big { top: 56px; }
+  .dq-board .dq-text { font-size: 19px; } .et-paper .et-tag b { font-size: 18px; } .et-paper .et-tag .tagpic, .et-paper .et-cell .tagpic { width: 52px; height: 44px; }
+  .et-paper .et-cell small, .et-paper .et-check { font-size: 17px; } .et-paper .et-strip { font-size: 19px; } .et-paper .et-ev svg { height: 28px; } .et-paper .et-ev svg.bdg { width: 18px; height: 18px; } .et-paper .et-ev .bdgs { max-width: 240px; }
+  .et-paper .dq-title { font-size: 34px; } .et-paper .dq-head { font-size: 25px; } .et-paper .dq-note, .et-paper .dq-join { font-size: 20px; } .et-paper .et-row .mark { width: 28px; height: 28px; font-size: 17px; } .et-paper .et-arrow { width: 44px; height: 34px; } }

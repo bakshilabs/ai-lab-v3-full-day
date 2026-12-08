@@ -40,8 +40,11 @@ function wordBoard(parent, text, w, h, ribbon) {
   const m = new THREE.MeshStandardMaterial({ map: face, roughness: 0.85 }); const board = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.02), [WOOD_D, WOOD_D, WOOD_D, WOOD_D, m, WOOD_D]); board.castShadow = true; parent.add(board);
   const draw = (lit) => { const x = c.getContext('2d'); x.fillStyle = lit ? SUN : '#f4ecd8'; x.fillRect(0, 0, 512, H); x.strokeStyle = INK; x.lineWidth = lit ? 16 : 8; x.strokeRect(6, 6, 500, H - 12);
     if (ribbon) { x.fillStyle = ribbon; x.fillRect(22, 24, 24, H - 48); }
-    x.fillStyle = INK; let fs = Math.round(H * 0.52); x.font = `800 ${fs}px Bricolage Grotesque, Georgia, serif`; while (x.measureText(text).width > (ribbon ? 410 : 460) && fs > 30) { fs -= 3; x.font = `800 ${fs}px Bricolage Grotesque, Georgia, serif`; }
-    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, ribbon ? 278 : 256, H / 2 + 4); face.needsUpdate = true;
+    // the words as large as the board allows; a board taller than wide enough for one line puts a long name on two lines ("Not ripe / yet")
+    const room = ribbon ? 410 : 460, cx = ribbon ? 278 : 256, F = (n) => `800 ${n}px Bricolage Grotesque, Georgia, serif`;
+    let lines = [text], fs = Math.round(H * 0.6); x.font = F(fs); while (x.measureText(text).width > room && fs > 30) { fs -= 3; x.font = F(fs); }
+    if (H / 512 > 0.42 && text.includes(' ')) { const cut = text.lastIndexOf(' '), two = [text.slice(0, cut), text.slice(cut + 1)]; let f2 = Math.round(H * 0.4); x.font = F(f2); while (Math.max(...two.map((t) => x.measureText(t).width)) > room && f2 > 30) { f2 -= 3; x.font = F(f2); } if (f2 > fs) { lines = two; fs = f2; } }
+    x.font = F(fs); x.fillStyle = INK; x.textAlign = 'center'; x.textBaseline = 'middle'; lines.forEach((t, i) => x.fillText(t, cx, H / 2 + 4 + (i - (lines.length - 1) / 2) * fs * 1.02)); face.needsUpdate = true;
     m.emissive = new THREE.Color(lit ? '#6a5410' : '#000'); m.emissiveIntensity = lit ? 0.7 : 0; };
   draw(false); return { board, draw };
 }
@@ -94,8 +97,10 @@ export function buildPlace() {
   const ext = group(null); { box(ext, 0, 0, 0.4, 0.38, 0.035, 0.16, mat('#3f5a7a', { rough: 0.7 })); box(ext, 0, 0.035, 0.4, 0.34, 0.012, 0.14, PAPER); }
   const pockets = []; for (let i = 0; i < 12; i++) { const p = pocket(i < 8 ? book : ext); p.position.set(...emptyAt(i)); pockets.push(p); }
   // the three headings: painted boards on little posts along the back edge of the book; they glow yellow only while a tomato is held
-  const headings = LABELS.map((lab, i) => { const g = group(book, BOOK.cols[i], 0.035, -BOOK.d / 2 - 0.03); g.rotation.x = -BOOK.a;
-    const wb = wordBoard(g, lab, 0.21, 0.095, RIBBON[lab]); wb.board.position.y = 0.2; for (const sx of [-1, 1]) box(g, sx * 0.08, 0, 0, 0.02, 0.155, 0.02, WOOD_D);
+  // (repair round, 7 December: the boards are larger and stand a little wider apart than the columns, so that their words can be read;
+  // "Not ripe yet" goes on two lines. Each still stands over its own column.)
+  const headings = LABELS.map((lab, i) => { const g = group(book, [-0.268, 0, 0.268][i], 0.035, -BOOK.d / 2 - 0.03); g.rotation.x = -BOOK.a;
+    const wb = wordBoard(g, lab, 0.255, 0.145, RIBBON[lab]); wb.board.position.y = 0.218; for (const sx of [-1, 1]) box(g, sx * 0.08, 0, 0, 0.02, 0.155, 0.02, WOOD_D);
     return { label: lab, group: g, board: wb.board, draw: wb.draw }; });
   const pocketAt = emptyAt;
 
@@ -122,13 +127,13 @@ export function buildPlace() {
     box(g, 0, 0, 0, CR.w, 0.02, CR.d, CRATE); box(g, 0, 0, CR.d / 2, CR.w + 0.02, 0.045, 0.02, CRATE); box(g, 0, 0, -CR.d / 2, CR.w + 0.02, CR.h, 0.02, CRATE); for (const sx of [-1, 1]) box(g, sx * CR.w / 2, 0, 0, 0.02, 0.055, CR.d, CRATE);
     box(base, 0, 0, -0.26, CR.w - 0.05, 2 * lift(CR.d, CR.a) - 0.02, 0.08, WOOD_D);   // the block under its back edge that tilts it
     // the crate's name, on a low board along its raised back edge, facing the child
-    const nb = group(g, 0, CR.h, -CR.d / 2); nb.rotation.x = -CR.a; const wb = wordBoard(nb, lab, 0.27, 0.075, RIBBON[lab]); wb.board.position.y = 0.035;
+    const nb = group(g, 0, CR.h, -CR.d / 2); nb.rotation.x = -CR.a; const wb = wordBoard(nb, lab, 0.305, 0.13, RIBBON[lab]); wb.board.position.y = 0.0;   // larger in the repair round, so it can be read; set lower on 7 Dec so that Grandad Joe's chin and chest show above it
     g.userData.kind = 'crate'; g.rotation.x = CR.a; return { label: lab, base, group: g, slots: [], sign: nb }; });
   // two columns of six, filled from the front row
   for (const c of crates) for (let r = 0; r < 6; r++) for (let k = 0; k < 2; k++) c.slots.push([-0.072 + k * 0.144, 0.02, 0.235 - r * 0.094]);
   // the plank "Ask Grandad Joe" stands at the right end of the table, after the three crates, in front of Grandad Joe
   const PL = { w: 0.3, d: 0.34, a: 0.5 };
-  const plank = group(R, 1.86, TABLE_Y + lift(PL.d, PL.a), -1.56); { box(plank, 0, 0, 0, PL.w, 0.03, PL.d, WOOD_L); box(plank, 0, 0, PL.d / 2, PL.w + 0.02, 0.05, 0.02, WOOD_L); const nb = group(plank, 0, 0.03, -PL.d / 2); nb.rotation.x = -PL.a; const wb = wordBoard(nb, 'Ask Grandad Joe', 0.32, 0.075, null); wb.board.position.y = 0.035; plank.userData.word = wb;
+  const plank = group(R, 1.86, TABLE_Y + lift(PL.d, PL.a), -1.56); { box(plank, 0, 0, 0, PL.w, 0.03, PL.d, WOOD_L); box(plank, 0, 0, PL.d / 2, PL.w + 0.02, 0.05, 0.02, WOOD_L); const nb = group(plank, 0, 0.03, -PL.d / 2); nb.rotation.x = -PL.a; const wb = wordBoard(nb, 'Ask Grandad Joe', 0.32, 0.13, null); wb.board.position.y = 0.06; plank.userData.word = wb;
     box(R, 1.86, TABLE_Y, -1.7, PL.w - 0.06, 2 * lift(PL.d, PL.a) - 0.02, 0.06, WOOD_D); plank.rotation.x = PL.a; }
   const plankSlots = []; for (let r = 0; r < 3; r++) for (let k = 0; k < 3; k++) plankSlots.push([-0.1 + k * 0.1, 0.03, 0.11 - r * 0.1]); for (let k = 0; k < 3; k++) plankSlots.push([-0.05 + k * 0.1, 0.11, 0.06]);
 

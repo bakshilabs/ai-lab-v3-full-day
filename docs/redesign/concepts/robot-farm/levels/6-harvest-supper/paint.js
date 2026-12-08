@@ -63,4 +63,11 @@ export function result(r, W, H) { const [c, x] = canvas(W, H, 'fl-pic'); c.datas
     row.forEach((t, i) => { const sz = 20 * u; if (ok[i]) { put(x, t, cx - cw / 2 + (a % 6) * cw / 6, cy - sz * 0.7 + Math.floor(a / 6) * sz * 0.7, cw / 6, {}); a++; }
       else { const px = W * 0.66 + (b % 3) * sz * 1.1, py = H * 0.12 + Math.floor(b / 3) * sz * 1.15; put(x, t, px, py, sz, {}); ring(x, px + sz / 2, py + sz / 2, sz * 0.55); b++; } }); }
   return c; }
+// the first card of the trade-off: the bench of six plants, with a drop of treatment over each healthy plant that was treated for nothing
+// (k of them, ringed). The canvas carries data-n = k
+export function wastedPic(k, W, H) { const c = result({ kind: 'doctor', n: 0, outOf: 6 }, W, H), x = c.getContext('2d'); c.dataset.n = k; c.dataset.kind = 'wasted';
+  const healthy = [1, 2, 3, 5]; for (let j = 0; j < Math.min(k, healthy.length); j++) { const i = healthy[j], cx = (i + 0.5) * W / 6, sz = W / 6 * 0.95, cy = H * 0.56 - sz * 1.05, r = sz * 0.2;
+    x.save(); x.fillStyle = '#4fb3e8'; x.strokeStyle = '#1f2a44'; x.lineWidth = Math.max(1.2, W / 160); x.beginPath(); x.moveTo(cx, cy - r * 1.7); x.bezierCurveTo(cx + r * 1.2, cy - r * 0.2, cx + r, cy + r, cx, cy + r); x.bezierCurveTo(cx - r, cy + r, cx - r * 1.2, cy - r * 0.2, cx, cy - r * 1.7); x.fill(); x.stroke(); x.restore();
+    ring(x, cx, H * 0.56 - sz / 2, sz * 0.52); }
+  return c; }
 export { COLOURS };

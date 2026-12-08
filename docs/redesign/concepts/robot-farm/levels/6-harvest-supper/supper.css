@@ -86,4 +86,66 @@
 .jobs.on .job { transform: none; opacity: 1; } .jobs .job p { margin: 0; font: 600 15px/1.28 var(--ui-body); }
 .jobs .job.nell { transition-delay: .25s; } .jobs .job.kit { transition-delay: .5s; }
 
+/* ---- the Mission Debrief in the picture book (docs/redesign/DEBRIEF-AND-QUIZ.md, game 4) -------------------------------------------------
+   "Mission Debrief" and the three headings are plain ink words on the book's paper: no fill, no edge, no shadow, so that they never look like
+   buttons. A level that was not played is a dashed note. The two trade-off cards take the plan's card form from debrief.css. */
+.rf-title { font: 800 17px/1.1 var(--ui-display); color: var(--ui-ink); background: none; border: 0; box-shadow: none; cursor: default; }
+.rf-head { margin: 0; font: 800 20px/1.15 var(--ui-display); color: var(--ui-ink); background: none; border: 0; box-shadow: none; cursor: default; }
+.book .head .dbh { display: flex; flex-direction: column; gap: 1px; flex: none; padding: 0 12px 0 4px; margin-right: 2px; border-right: 2px solid rgba(31, 42, 68, .18); }
+.rf-gap { padding: 10px 14px; border: 3px dashed #8a7a60; border-radius: 12px; background: rgba(247, 240, 225, .94); font: 600 16px/1.3 var(--ui-body); color: var(--ui-ink); }
+.book .pg > .rf-gap { margin-top: 10px; }
+/* the first day and the last, with the trade-off under it: the book stands on the table and grows upwards (fitFL in level.js) */
+.book.fl { top: auto; bottom: 10px; width: min(1100px, calc(100% - 64px)); }
+.book.fl .pages { position: relative; inset: auto; display: block; }
+.book.fl .pg { display: none; } .book.fl .spine { z-index: 2; top: 48px; }
+.book.fl .flrows { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); grid-template-rows: auto auto; gap: 4px 26px; padding: 8px 16px 14px; background: linear-gradient(90deg, #f7f0e1 0%, #f7f0e1 47%, #e9dec6 50%, #f7f0e1 53%, #f7f0e1 100%); border-radius: 8px; }
+.book.fl .flhead { grid-column: 1 / 3; } .book.fl .flhead .rf-title { font-size: 24px; }
+.book.fl .flleft, .book.fl .flright { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.book.fl .rf-head { margin: 0 0 2px; }
+.book.fl .flrow { grid-template-columns: calc(var(--pw, 112px) + 12px) minmax(0, 1fr) calc(var(--pw, 112px) + 12px); }
+.book.fl .flrow.is-gap { display: block; }
+.book.fl .pic canvas { width: var(--pw, 112px) !important; height: calc(var(--pw, 112px) * .5625) !important; }
+.book.fl .flline { font-size: 15px; }
+.rf-trade { display: flex; align-items: stretch; gap: 6px; margin-top: 8px; }
+.rf-trade .rf-tcard { flex: 1 1 0; min-width: 196px; padding: 12px 8px 9px; }
+.rf-trade .rf-tcard.is-empty { padding: 12px 14px; }
+.rf-trade .dq-pic { line-height: 0; } .rf-trade .dq-pic canvas { width: 100% !important; height: auto !important; border-radius: 6px; }
+.sup .dq-card .dq-text { font: 600 16px/1.28 var(--ui-body); }
+.rf-but { align-self: center; font: 800 20px/1 var(--ui-display); color: var(--ui-ink); cursor: default; }
+.big.wide { width: 560px; }
+
+/* ---- Florence's three questions, staged as the brief staged its puzzles -------------------------------------------------------------------
+   The robot's trouble is a round picture like a thought over the barn doors; Grandad Joe deals the picture answers on to the table like cards;
+   the answers in words stand in a column at the right. Florence's question in the band is at least 20 pixels. */
+body.rf-quiz .say { font-size: 21px !important; }
+.sup .dq-q.rf-q { display: block; inset: 0; }
+.rf-q .dq-ev { position: absolute; top: 8px; left: 50%; translate: -50% 0; padding: 0; background: transparent; border: 0; box-shadow: none; border-radius: 28px; }
+.rf-q3 .dq-ev { left: 34%; }
+.rf-ev { display: flex; align-items: center; gap: 18px; }
+.rf-thought { position: relative; width: 212px; height: 212px; flex: none; }
+.rf-thought canvas { width: 200px !important; height: 200px !important; border-radius: 50%; border: 6px solid #f6efe0; box-shadow: 0 0 0 3px rgba(31, 42, 68, .35), 0 0 34px rgba(255, 190, 140, .45); }
+.rf-thought i { position: absolute; border-radius: 50%; background: #f6efe0; box-shadow: 0 0 0 3px rgba(31, 42, 68, .3); }
+.rf-thought .b1 { width: 28px; height: 28px; bottom: -6px; left: 18px; } .rf-thought .b2 { width: 15px; height: 15px; bottom: -30px; left: -6px; }
+.rf-hop { animation: rfhop .7s cubic-bezier(.2, .9, .3, 1.3); } @keyframes rfhop { 35% { transform: translateY(-14px) scale(1.04); } }
+.rf-page { width: 214px; padding: 8px 10px 10px; background: #f7f0e1; border: 3px solid var(--ui-ink); border-radius: 14px; box-shadow: 0 10px 22px rgba(10, 8, 20, .45); }
+.rf-pagehead { display: flex; align-items: center; gap: 8px; font: 800 19px/1 var(--ui-display); }
+.rf-pagehead canvas { width: 44px !important; height: 44px !important; border-radius: 50%; border: 3px solid #d2553f; }
+.rf-ths { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; } .rf-ths canvas { border-radius: 5px; }
+.rf-page .rf-gap { margin-top: 6px; }
+.rf-field { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: #f7f0e1; border: 3px solid var(--ui-ink); border-radius: 14px; box-shadow: 0 10px 22px rgba(10, 8, 20, .45); }
+.rf-field canvas { border-radius: 8px; } .rf-field canvas.portrait { width: 56px !important; height: 56px !important; border-radius: 50%; border: 3px solid #2aa198; }
+.rf-q .dq-place { position: absolute; top: 74px; left: 24px; font: 800 20px/1.1 var(--ui-display); color: #fff; text-shadow: 0 2px 0 rgba(20, 28, 48, .85), 0 0 3px rgba(20, 28, 48, .7); }   /* white with a thin dark edge (owner, 8 Dec 2026) */
+.rf-q .dq-answers.dq-pictures { position: absolute; inset: 0; display: block; pointer-events: none; }
+.rf-q .dq-picans { position: absolute; width: 236px; min-width: 0; left: var(--fx); top: var(--fy); translate: -50% -50%; scale: .2; rotate: -40deg; opacity: 0; pointer-events: none; border-radius: 12px;
+  box-shadow: 0 6px 0 var(--ui-ink), 0 14px 22px rgba(10, 8, 20, .45);
+  transition: left .34s cubic-bezier(.2, .8, .3, 1), top .34s cubic-bezier(.2, .8, .3, 1), scale .34s cubic-bezier(.2, .8, .3, 1.2), rotate .34s, opacity .2s, transform 120ms, background 120ms; }
+.rf-q .dq-picans.down { left: calc(50% + (var(--k) - 1) * 252px); top: calc(100% - 140px); scale: 1; rotate: var(--rot); opacity: 1; }
+.rf-q .dq-picans.ready { pointer-events: auto; }
+.rf-q .dq-picans.down:hover:not(:disabled) { rotate: 0deg; }
+.rf-q .dq-picans.is-meant { rotate: 0deg; scale: 1.06; }
+.rf-q .dq-picans .dq-pic { padding: 6px; } .rf-q .dq-picans .dq-pic canvas { width: 212px !important; height: 159px !important; border-radius: 6px; }
+.rf-q .dq-picans .dq-bar { font: 700 17px/1.22 var(--ui-body); text-align: left; }
+.sup .dq-ans { font: 700 19px/1.28 var(--ui-body); }
+.rf-q .dq-answers.dq-words { position: absolute; right: 24px; top: 50%; translate: 0 -50%; width: min(420px, 38%); }
+
 @media (max-height: 700px) { .book { top: 52%; } .book .head .line { font-size: 15px; } .qcard .q { font-size: 34px; } }

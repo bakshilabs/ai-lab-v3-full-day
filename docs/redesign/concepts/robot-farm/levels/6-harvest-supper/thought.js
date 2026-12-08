@@ -65,8 +65,26 @@ const THOUGHTS = {
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); sc.add(new THREE.Points(geo, new THREE.PointsMaterial({ color: '#f4ecdc', size: 0.04 }))); return st; },
 };
 
+// Florence's third question (docs/redesign/DEBRIEF-AND-QUIZ.md, game 4): Pip in the orchard before an apple that looks like nothing in
+// Pip's book (a violet apple), with its lamp blinking and the question mark on its face, which is how a farm robot asks for help
+function oddApple(p, at) { const a = apple(p, { colour: 'red', size: 'big', skin: 'smooth' }, { at, scale: 2.8 });
+  a.traverse((m) => { if (m.isMesh && m.material && m.material.color && m.material.color.r > 0.3) { m.material = m.material.clone(); m.material.color.set('#8a5ad0'); if (m.material.map) m.material.map = null; m.material.needsUpdate = true; } }); return a; }
+THOUGHTS.ask = () => { const st = stage({ ...DAY, ground: mat('#6f9a45', { tex: 'grass', rough: 0.95 }), fog: [4, 14], eye: [0.0, 1.3, 3.0], at: [0.05, 0.72, 0], fov: 40 }); const { sc } = st;
+  branch(sc, [0.1, 1.35, -0.2], false); const ap = oddApple(sc, [-0.4, 1.02, -0.1]); st.ticks.push((t) => { ap.rotation.z = Math.sin(t * 1.3) * 0.06; });
+  const rb = robot(sc, 'pip', { at: [0.55, 0, 0.35], lamp: 'unsure', mood: 'wonder' }); rb.rotation.y = -1.0; st.rb = rb; return st; };
+
+// a plant pulled out of the soil: it lies on its side beside the hole it came from, with its pale roots showing
+function pulled(sc, kind, k = 1.7) { const hole = new THREE.Mesh(new THREE.CircleGeometry(0.17, 24), mat('#2e1e12', { rough: 1 })); hole.rotation.x = -Math.PI / 2; hole.position.set(-0.32, 0.004, 0.02); sc.add(hole);
+  const g = plant(sc, kind, { at: [0.12, 0.09, 0], scale: k, seed: 3 }); const ROOT = mat('#d8c7a0', { rough: 0.9 });
+  for (let i = 0; i < 5; i++) { const r = cyl(g, (i - 2) * 0.018, -0.12, 0, 0.007, 0.14, ROOT, { r2: 0.002 }); r.rotation.z = (i - 2) * 0.28; }
+  g.rotation.z = 1.4; return g; }
+
 // ---- the nine photographs ----------------------------------------------------------------------------------------------------------
 const PHOTOS = {
+  // the three pictures of Florence's second question: what Digby did with one plant
+  'crop-pulled': () => { const st = stage({ ...SUMMER, eye: [0.2, 0.75, 1.05], at: [-0.05, 0.12, 0], fov: 40, aspect: 4 / 3 }); pulled(st.sc, 'lettuce'); return st; },
+  'weed-pulled': () => { const st = stage({ ...SUMMER, eye: [0.2, 0.75, 1.05], at: [-0.05, 0.12, 0], fov: 40, aspect: 4 / 3 }); pulled(st.sc, 'thistle'); return st; },
+  'weed-left': () => { const st = stage({ ...SUMMER, eye: [0.2, 0.75, 1.05], at: [-0.05, 0.16, 0], fov: 40, aspect: 4 / 3 }); plant(st.sc, 'thistle', { at: [-0.05, 0, 0], scale: 1.7, seed: 3 }); return st; },
   'snow-cabbage': () => { const st = stage({ ...COLD, eye: [0.55, 0.75, 0.85], at: [0, 0.22, 0], fov: 38, aspect: 4 / 3 }); cabbage(st.sc, [0, 0, 0], true, 1.6); cabbage(st.sc, [-0.9, 0, -0.9], true, 1.5); return st; },
   'summer-cabbage': () => { const st = stage({ ...SUMMER, eye: [0.55, 0.75, 0.85], at: [0, 0.22, 0], fov: 38, aspect: 4 / 3 }); cabbage(st.sc, [0, 0, 0], false, 1.6); cabbage(st.sc, [-0.9, 0, -0.9], false, 1.5); return st; },
   snowman: () => { const st = stage({ ...COLD, eye: [0.9, 1.0, 2.2], at: [0, 0.7, 0], fov: 40, aspect: 4 / 3 }); snowman(st.sc, [0, 0, 0]); return st; },
@@ -99,4 +117,4 @@ export function portrait(name, size) { const c = document.createElement('canvas'
     const k = document.createElement('canvas'); k.width = k.height = size * 2; k.getContext('2d').drawImage(r.domElement, 0, 0); PORTRAIT[name] = k; }
   c.getContext('2d').drawImage(PORTRAIT[name], 0, 0, c.width, c.height); return c; }
 // warm the photographs up in the background so that the first deal is instant
-export function preload() { const ids = Object.keys(PHOTOS); let i = 0; const next = () => { if (i >= ids.length) return; photo(ids[i++], 170, 128); setTimeout(next, 30); }; setTimeout(next, 200); }
+export function preload() { const ids = Object.keys(PHOTOS); let i = 0; const next = () => { if (i >= ids.length) return; photo(ids[i++], 208, 156); setTimeout(next, 30); }; setTimeout(next, 200); }

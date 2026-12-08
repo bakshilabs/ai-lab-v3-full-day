@@ -13,5 +13,7 @@
 </head>
 <body>
 <script type="module" src="level.js"></script>
+<!-- what can be pressed has the waiting effects, and what only tells is plain words (docs/redesign/CLICKABLE-AND-CLUTTER.md; farm/click.js) -->
+<script type="module">import { clickSetup } from '../../farm/click.js'; clickSetup({ level: 'water', off: (el) => el.matches('.btn.try.on, .tray .btn.on'), lureSkip: () => true, title: '' });   /* no title either: at the top centre it lay over the pressable flag badges of the far beds */   /* the beds keep their own yellow edge and flag badges as their mark; rings as wide as a bed covered the near beds */</script>
 </body>
 </html>

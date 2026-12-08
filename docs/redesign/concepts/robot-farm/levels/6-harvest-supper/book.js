@@ -23,7 +23,20 @@ const LEAF_WORDS = { A: 'the leaf with blight rings', B: 'the healthy leaf', C: 
 export const CLUES = [{ id: 'weather', name: 'The weather' }, { id: 'probe', name: 'The soil probe' }, { id: 'colour', name: "The colour of the bed's frame" }];
 
 // ---- the four double pages ------------------------------------------------------------------------------------------------------------
-export function pages(rec) {
+// played says which levels the child played (debrief-record.js). A level not played gives a dashed half with "You did not play {name} this time."
+// in place of its examples, and its line leaves it out. Without played, every level counts as played (the brief's first build).
+const ALL = { table: true, weeds: true, doctor: true, water: true, harvest: true };
+export function pages(rec, played = ALL) { const P = { ...ALL, ...played };
+  const out = pagesOf(rec);
+  const gap = (f) => ({ empty: notPlayedOf(f) });
+  const pip = out[0]; if (!P.table && !P.harvest) { pip.left = gap('table'); pip.right = gap('harvest'); pip.line = ''; }
+  else if (!P.table) { pip.left = gap('table'); const k = pip.right.groups.reduce((a, g) => a + g.items.length, 0); pip.line = `You gave Pip ${n(k, 'photograph', 'photographs')} of apples.`; }
+  else if (!P.harvest) { pip.right = gap('harvest'); const k = pip.left.groups.reduce((a, g) => a + g.items.length, 0); pip.line = `You gave Pip ${n(k, 'example', 'examples')} of tomatoes.`; }
+  for (const [i, f] of [[1, 'weeds'], [2, 'doctor'], [3, 'water']]) if (!P[f]) { out[i].left = gap(f); out[i].right = null; out[i].line = ''; out[i].empty = true; }
+  return out; }
+export const LEVEL_NAME = { table: 'Training Table', weeds: 'Weed Hunt', doctor: 'Crop Doctor', water: 'Water Predictor', harvest: 'New Season Harvest' };
+const notPlayedOf = (f) => `You did not play ${LEVEL_NAME[f]} this time.`;
+function pagesOf(rec) {
   const book = (rec.table.book || []).filter((e) => TOM[e.id]).map((e) => ({ thing: TOM[e.id], label: e.label, cond: {} }));
   const photos = (rec.harvest.photos || []).filter((p) => APL[p.apple]).map((p) => ({ thing: APL[p.apple], label: p.label, cond: {} }));
   const tags = (rec.weeds.tags || []).map((t) => { const th = weedOf(t); return { thing: th, label: t.label, cond: { mud: th.zone === 'mud', shade: th.zone === 'shade' } }; });
@@ -51,7 +64,21 @@ function scoreLine(robot, verb, first, last, outOf, things, right) {
   const r = right ? ' right' : '';
   if (first === last) return `${robot} ${verb} ${first} of ${outOf}${things}${r} the first time, and the same at the end.`;
   return `${robot} ${verb} ${first} of ${outOf}${things}${r} the first time, and ${last} of ${outOf} at the end.`; }
-export function firstLast(rec) {
+export function firstLast(rec, played = ALL) { const P = { ...ALL, ...played };
+  const FIELD = { table: 'table', weeds: 'weeds', doctor: 'doctor', harvest: 'harvest' };
+  return firstLastOf(rec).map((row) => (P[FIELD[row.id]] ? row : { id: row.id, robot: row.robot, empty: true, line: notPlayedOf(FIELD[row.id]) })); }
+
+// ---- the important trade-off (docs/redesign/DEBRIEF-AND-QUIZ.md, game 4): two cards from Crop Doctor, with "but" between them ----------------
+// Each sentence is the plan's placeholder, word for word, with the numbers from the record. When the first result and the last are the same,
+// the second card says so plainly. Crop Doctor not played gives one dashed card.
+export function tradeoff(rec, played = ALL) { if (!{ ...ALL, ...played }.doctor) return [{ empty: true, text: notPlayedOf('doctor') }];
+  const f = rec.doctor.first, l = rec.doctor.last;
+  const wasted = (k) => (k === 0 ? 'none were wasted' : k === 1 ? '1 was wasted' : `${k} were wasted`);
+  const spread = (k) => (k === 0 ? 'it spread to no plants' : `it spread to ${n(k, 'plant', 'plants')}`);
+  const end = f.spread === l.spread && f.wasted === l.wasted ? 'At the end it was the same.' : `At the end: ${l.spread} and ${l.wasted}.`;
+  return [{ id: 'wasted', n: f.wasted, text: `Treating every plant wastes treatment. The first time, ${wasted(f.wasted)},` },
+    { id: 'spread', n: f.spread, text: `but treating too few lets the illness spread. The first time, ${spread(f.spread)}. ${end}` }]; }
+function firstLastOf(rec) {
   const t = rec.table, w = rec.weeds, d = rec.doctor, h = rec.harvest;
   const spreadWords = (k) => (k === 0 ? 'to none' : `to ${n(k, 'other plant', 'other plants')}`);
   const doc = same(d.first.spread, d.last.spread) ? (d.first.spread === 0 ? 'Blight spread to no other plants the first time.' : `Blight spread ${spreadWords(d.first.spread)} the first time, and the same at the end.`)

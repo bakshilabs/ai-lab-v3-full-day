@@ -1,28 +1,25 @@
-// The AI Lab start page (start.html): the welcome and the four parts, with what has been done so far.
+// The AI Lab start page (start.html): the six parts, with what has been done so far. The welcome film was removed for now (owner, 8 Dec 2026).
 // It reads the saved town on this device for the ticks. It sends nothing.
 // Motion: a live 3D island behind the page (js/home/island.js, loaded after the first paint), Florence as a sprite
 // that waves and points, a strip of the game's build films, and one screen per part that the island glides to.
 // With reduced motion, Save-Data or no WebGL the island is a still picture per part and no film plays.
-import { PARTS, LABEL, WELCOME_KEY, SAVE_KEY, progress, partHref } from './series.js';
+import { PARTS, LABEL, SAVE_KEY, progress, partHref } from './series.js';
 import { GAME, buildLabel } from './version.js';
 import { createFlorence } from './home/florence.js';
 import { startMusic } from './home/music.js';
 
 document.documentElement.classList.add('js');
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-let save = null, seen = false, levels = 0;
-try { save = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); seen = !!localStorage.getItem(WELCOME_KEY); } catch { /* storage off: everything shows as not started */ }
+let save = null, levels = 0;
+try { save = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch { /* storage off: everything shows as not started */ }
 // the new Eco Town game keeps the levels done in its own key (docs/redesign/concepts/game/game.js)
 try { const d = JSON.parse(localStorage.getItem('eco-town-game-1') || '[]'); levels = Array.isArray(d) ? new Set(d.filter((i) => Number.isInteger(i) && i >= 0 && i < 6)).size : 0; } catch { /* nothing remembered */ }
-const P = progress(save, seen, levels);
+const P = progress(save, true, levels); // no welcome film for now: the next thing is the first part not done
 
-document.querySelector('[data-part="welcome"]').href = 'welcome.html'; // the welcome film of the new Eco Town game (owner, 25 Nov 2026)
 document.querySelector('[data-parts]').innerHTML = PARTS.map((p, i) => `<section class="chapter" data-shot="${p.id}" style="--i:${i}"><a class="card part${p.soon ? ' soon' : ''}${P.next === p.id ? ' next' : ''}${P[p.id] === 'done' ? ' done' : ''}" data-part="${p.id}"${p.soon ? ' aria-disabled="true"' : ` href="${partHref(p, GAME)}"`}>
   <span class="num" aria-hidden="true">${p.n}</span><span class="nexttag">Next</span>
   <h3>${esc(p.title)}</h3>${p.time ? `<span class="time">${esc(p.time)}</span>` : ''}<div class="more"><div><p>${esc(p.blurb)}</p></div></div>
   <div class="row2"><span class="state ${P[p.id]}" data-state="${p.id}">${esc(p.id === 'town' && P.town === 'started' && P.townNote ? `▶ ${P.townNote}` : p.id === 'town' && P.town === 'started' ? '▶ Carry on building' : LABEL[P[p.id]])}</span>${p.soon ? '' : '<span class="arrow" aria-hidden="true">→</span>'}</div></a></section>`).join('');
-const w = document.querySelector('[data-state="welcome"]'); if (P.welcome === 'done') { w.textContent = '✓ Watched'; w.classList.add('done'); }
-if (P.next === 'welcome') document.querySelector('[data-part="welcome"]').classList.add('next');
 document.querySelector('[data-version]').textContent = `Eco Town ${buildLabel()}`;
 // the learner's badge, when the site has groups (a static copy has no server: nothing is shown)
 if (!/^(localhost|127\.0\.0\.1)$|github\.io$/.test(location.hostname)) fetch('/api/me', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((d) => { if (d?.badge) { const b = document.querySelector('[data-badge]'); b.innerHTML = `You are <b>${esc(d.badge)}</b>`; b.style.display = 'block'; } }).catch(() => {});
@@ -35,7 +32,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const scene = $('[data-scene]'), hero = $('.hero'), strip = $('[data-strip]'), chapters = $$('.chapter');
 
-// Florence waves hello, then points at the welcome; she waves again when touched
+// Florence waves hello and points; she waves again when touched
 const flo = createFlorence($('[data-florence]'), { calm });
 
 // the picture strip: still pictures from the six levels of the new Eco Town game (owner, 25 Nov 2026; the old game's build films are no longer shown)

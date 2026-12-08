@@ -107,9 +107,32 @@
   #fade { position: fixed; inset: 0; z-index: 50; background: #1c1a2e; pointer-events: none; transition: opacity .6s ease; }
   #fade.gone { opacity: 0; }
 </style>
+<link rel="stylesheet" href="../../../pressable/pressable.css">
+<link rel="stylesheet" href="../../city/click.css">
+<style>
+  /* what can be pressed, and less clutter (owner, 7 Dec 2026; CLICK-AUDIT.md) */
+  /* the words over the pans of the balance and the "now" mark only tell: plain words with a pale halo, no plate and no pill (the brass plate was close to yellow) */
+  /* (owner, 8 Dec 2026: white words with a thin dark edge) */
+  .pname { background: none; border: 0; box-shadow: none; color: var(--pc-white); text-shadow: var(--pc-halo); }
+  .nowm b { background: none; color: var(--pc-white); text-shadow: var(--pc-halo); }
+  /* no glow (owner, 8 Dec 2026): a place that is lit, a tap that is chosen and the evening that is kept have a plain ring of the child's colour */
+  .ring.on { box-shadow: 0 0 0 3px var(--ui-ink), inset 0 0 0 3px var(--ui-ink), 0 5px 0 3px rgba(31, 42, 68, .8), 0 0 0 7px var(--child); }
+  .tapb.chosen { box-shadow: 0 1px 0 var(--ui-ink), 0 0 0 4px var(--child); }
+  .hline.kept { box-shadow: 0 0 0 3px var(--child); }
+  /* the result is paper the child reads: a pale edge, no dark edge */
+  .respaper { border: 2px solid #d8cdb4; }
+  /* a ring or a tap plate that cannot be used between evenings is not a faded button: no fill, no shadow, only a faint dashed outline where it will be */
+  .ring.off { border-color: rgba(255, 248, 230, .4); border-width: 3px; background: none; }
+  .tapb.off { background: none; border-color: rgba(255, 248, 230, .5); color: var(--pc-white); text-shadow: var(--pc-halo); }
+</style>
 </head>
 <body>
 <div id="fade"></div>
 <script type="module" src="level.js"></script>
+<script type="module">
+  import { clickLevel } from '../../city/click.js';
+  // the rings on the Big Wheel, the lamps and the signs, and the tap plates of the jars, are the most likely next press while an evening runs
+  clickLevel({ press: '.ring, .tapb', pick: '.ring, .tapb' });
+</script>
 </body>
 </html>

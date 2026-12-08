@@ -1,0 +1,8 @@
+eye name size: 20px drawn 25 high
+send3 at [83,119,150,88]
+mistakes Digby made that can be clicked: 2 
+card for why:4:5: What Digby saw | Its closest example | pictures 168@41,589 168@263,589 | card 16,534 756x239 | fits
+covers stakes or marks: false
+card for why:4:7: What Digby saw | Its closest example | pictures 168@41,589 168@263,589 | card 16,534 756x239 | fits
+covers stakes or marks: false
+page errors: none

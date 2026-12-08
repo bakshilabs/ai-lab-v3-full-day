@@ -140,6 +140,8 @@ if (ONLY === 'all' || ONLY === 'careless') await careless();
 if (ONLY === 'all' || ONLY === 'middle') await middle();
 if (ONLY === 'all' || ONLY === 'hover') await hover();
 if (ONLY === 'all' || ONLY === 'sizes') { await careful(1024, 768, '-1024x768'); await careful(1280, 680, '-1280x680'); }
+// the owner's other two laptop and screen sizes (added in the repair after the review)
+if (ONLY === 'sizes2') { n = 600; await careful(1366, 768, '-1366x768'); await careful(1920, 1080, '-1920x1080'); }
 note(true, 'drags: this level has no drag; every action is a click');
 console.log(errors.length ? `${errors.length} page errors` : 'no page errors'); console.log(`${found.filter((x) => x.startsWith('FAIL')).length} failures of ${found.length} checks`);
 await b.close(); srv.close(); process.exitCode = errors.length || found.some((x) => x.startsWith('FAIL')) ? 1 : 0;

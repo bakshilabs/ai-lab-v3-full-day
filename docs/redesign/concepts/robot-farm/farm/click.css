@@ -1,0 +1,110 @@
+/* click.css: Robot Farm's plain look for things that only tell, and the yellow for things that can be pressed (docs/redesign/CLICKABLE-AND-CLUTTER.md,
+   owner 7 Dec 2026). farm/click.js loads it after pressable.css, so it comes after every level's own styles. No word is reworded or made smaller than 14 px. */
+
+/* the top bar goes: the chip with the town and the level, and the step's title band, are not shown. The title shows for three seconds instead (click.js) */
+.top .chip, .top .step { display: none !important; }
+.top { justify-content: flex-end; }
+
+/* Florence's sentence: the band is the speech area, so her words have no box of their own */
+.band .say, #say { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; padding-left: 6px !important; }
+
+/* the opening title, in the game's own fonts */
+.press-title { font-family: var(--ui-display); z-index: 9; }
+.press-title b { font-family: var(--ui-display); }
+.press-title small { font-family: var(--ui-body); }
+
+/* every button the child can press has the yellow fill, the dark edge and the hard shadow; a button that cannot be pressed yet is not shown at all */
+.btn:not(:disabled) { background: var(--ui-sun); }
+.btn.sun:hover:not(:disabled), .btn:hover:not(:disabled) { background: #ffdc78; }
+.btn:disabled { visibility: hidden !important; }
+
+/* Owner, 8 Dec 2026: words set straight on the picture are white with a thin dark edge (no dark words with a pale halo anywhere).
+   --rf-halo and --rf-halo-strong keep their names, so every rule below that used the pale halo now gives the dark edge */
+:root { --rf-edge: 0 2px 0 rgba(20, 28, 48, .85), 0 0 3px rgba(20, 28, 48, .7); }
+
+/* the robot's eye: the window is a picture, its name under it is plain words */
+.rf-eye .rf-name { background: none !important; border: 0 !important; padding: 2px 0 0 !important; font-size: 15px; color: #fff !important; text-shadow: var(--rf-edge); }
+
+/* the kit's labels in the picture that cannot be tapped: plain white words with a thin dark edge, no plate */
+.plates .plate:not(.tap):not(.speech):not(.sign):not(.books) { background: none !important; border: 0 !important; box-shadow: none !important;
+  color: #fff !important; text-shadow: var(--rf-edge); }
+/* plates that can be tapped keep their own button look; the kit's nod is replaced by the shared waiting effects */
+.plate.tap { animation: none; background: var(--ui-sun); }
+
+/* speech of a person or a robot: a pale ground and a tail, no dark outline */
+.plate.speech { border-color: transparent !important; box-shadow: 0 3px 10px rgba(20, 24, 40, .22) !important; }
+.plate.speech::after { border-top-color: #fff !important; }
+.plate.speech.unsure::after { border-top-color: #e4f2ff !important; }
+
+/* Owner, 8 Dec 2026: no glow and no hop. A pressable thing stays still (the shared shine and the turning outline of the next press are drawn
+   by ::after and ::before, which these rules do not touch); a level's own short "twice" pulse on its buttons is stopped too */
+html body [data-press="wait"]:not(#rf-none), html body [data-press="next"]:not(#rf-none) { animation: none; }
+html body [data-press="next"][data-press-ring="no"]:not(#rf-none) { animation: press-ring-plain 1.8s ease-out infinite; }
+html body [data-press]:not(#rf-none):active { animation: none; }
+
+/* ---- words that only tell, in every level: no outline, pill, box or hard shadow --------------------------------------------------------- */
+:root { --rf-halo: var(--rf-edge); }
+/* speech bubbles of people and robots: a pale ground and a pale tail, no dark outline */
+.bub:not(.click), .tt-bub, .bubble { border-color: transparent !important; box-shadow: 0 3px 12px rgba(20, 24, 40, .24) !important; }
+.tt-bub::after { border-top-color: #fff !important; }
+.bub[data-side=left]::before { border-right-color: #fff !important; }
+.bub[data-side=right]::before { border-left-color: #fff !important; }
+.tail { background: #fff !important; }
+/* counters, result lines, readings and tags: plain words */
+.count, .tt-count, .markrow, .tag .markrow, .sgn, .sgn.mk, .reading, .tank, .redx, .ans, .label, .idea .tried, .rf-gap, .dq-card.is-empty {
+  background: none !important; border: 0 !important; box-shadow: none !important; outline: 0 !important; }
+.count, .tt-count { padding-left: 0 !important; padding-right: 0 !important; }
+.markrow, .tag .markrow, .sgn, .reading, .tank, .redx, .ans, .label, .tt-count { color: #fff !important; text-shadow: var(--rf-halo); }
+.idea .tried { padding: 0 !important; }
+/* the same thin dark edge, under its old name */
+:root { --rf-halo-strong: var(--rf-edge); }
+/* Weed Hunt's result: the counts on the stakes cannot be pressed, so they are plain words with a halo (no wooden board, no post), and the two
+   marks at the bottom right are readable words with their tick or cross beside them (main session, 7 Dec 2026) */
+/* the same holds for the counts on Crop Doctor's tags and New Season Harvest's boards, which cannot be pressed either */
+body[data-rf] .stake b, body[data-rf] .tag b, body[data-rf] .board b { background: none !important; border: 0 !important; box-shadow: none !important; padding: 2px 4px !important;
+  color: #fff !important; font-size: 18px !important; text-shadow: var(--rf-halo-strong) !important; }
+body[data-rf] .stake > i, body[data-rf] .tag > i, body[data-rf] .board > i { display: none !important; }   /* the post only: the tick or cross is an i inside the mark row and stays */
+body[data-rf] .markrow, body[data-rf] .tag .markrow { padding: 2px 4px !important; color: #fff !important; font-size: 18px !important; text-shadow: var(--rf-halo-strong) !important; }
+body[data-rf] .markrow .mark { flex: none; }
+/* the wooden stakes and boards that carry a count stay wood (they stand in the farm), but lose the dark edge and the hard shadow of a button */
+.stake b, .board b, .tag b { border-color: transparent !important; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .25), 0 2px 8px rgba(20, 24, 40, .28) !important; }
+/* papers the child reads keep a ground, with a soft edge only */
+.tt-signs, .mcard, .zoom, .big, .rf-page, .rf-field, .qcard, .jobs .job, .book, .pcard, #small { border-width: 2px !important; border-color: rgba(34, 48, 74, .16) !important; }
+.jobs .job { border-bottom-width: 2px !important; }
+.tries .before { border: 0 !important; background: rgba(255, 250, 240, .75) !important; }
+/* Harvest Supper's picture book keeps its green cover */
+[data-rf="supper"] .book { border: 0 !important; }
+[data-rf="supper"] .book .pages { border-color: #1f2a44; }
+
+/* ---- the opening: the towns on the world map are plain words; "Next" and "Finished" are coloured words, not pills ------------------------ */
+.plate.town, .plate.town.done, .plate.town.next { background: none !important; border: 0 !important; box-shadow: none !important; color: #fff !important; text-shadow: var(--rf-edge); }
+.plate.town em { background: none !important; padding: 0 !important; color: #fff !important; text-shadow: var(--rf-edge); }
+.plate.town b { text-shadow: none; }
+
+/* ---- Crop Doctor: the wall calendar is plain words with the day in figures ---------------------------------------------------------------- */
+#cal .page { background: none !important; border: 0 !important; box-shadow: none !important; }
+#cal .page i { display: none !important; }
+#cal .page b { color: #fff !important; text-shadow: var(--rf-halo); }
+.bub.fern.click { border-color: var(--ui-ink) !important; box-shadow: 0 4px 0 var(--ui-ink) !important; }
+
+/* ---- Water Predictor: the forecast sign is plain words, the time still in figures; the diary is a chalk board with a thin frame ---------- */
+.forecast { background: none !important; border: 0 !important; box-shadow: none !important; color: #fff !important; }
+.forecast .time { color: #fff !important; text-shadow: var(--rf-halo) !important; }
+.forecast .day, .forecast .news { color: #fff !important; background: none !important; text-shadow: var(--rf-halo); }
+.forecast .stem { display: none !important; }
+.diary, .tray .diary { border-width: 2px !important; }
+
+/* ---- New Season Harvest: the card that says three months have passed is plain words -------------------------------------------------------- */
+.season { background: none !important; border: 0 !important; box-shadow: none !important; color: #fff !important; text-shadow: var(--rf-halo); }
+.book .bt { text-shadow: none; }
+
+/* ---- Harvest Supper's quiz: the picture answers are placed with translate, so the lift under the pointer keeps that place (no hop, owner 8 Dec) - */
+html body .rf-q .dq-picans.down[data-press]:not(#rf-none) { animation: none; translate: -50% -50%; }
+html body .rf-q .dq-picans.down[data-press]:not(#rf-none):hover { translate: -50% calc(-50% - 4px); scale: 1.04; }
+
+/* ---- Training Table: the belt's button stands on the control box by its own transform; the kit's lift under the pointer replaced that transform,
+   so the button jumped half its width to the right under the pointer and a press on its middle could miss. The lift is now the shared effects' own */
+.tt-act, .tt-act:hover, .tt-act:active { transform: translate(-50%, -12%) !important; }
+
+/* The note that the words are placeholders is shown nowhere (owner, 8 Dec 2026). */
+html body .trial, html body .top .trial, html body #label.trial { display: none !important; }

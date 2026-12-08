@@ -94,9 +94,9 @@ html, body { background: #1b2340; }
 /* ---- everything that lies over the picture: the three handles, the rail of the windsock and its names ---- */
 #ov { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
 #ov > * { position: absolute; left: 0; top: 0; }
-.ring { width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; border: 12px solid var(--ui-sun); box-shadow: 0 0 0 3px var(--ui-ink), inset 0 0 0 3px var(--ui-ink), 0 5px 0 3px rgba(31, 42, 68, .85), 0 0 18px 6px rgba(255, 226, 120, .55); pointer-events: auto; cursor: grab; touch-action: none; transition: border-width .12s, border-color .2s, opacity .3s; }
+.ring { width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; border: 12px solid var(--ui-sun); box-shadow: 0 0 0 3px var(--ui-ink), inset 0 0 0 3px var(--ui-ink), 0 5px 0 3px rgba(31, 42, 68, .85); pointer-events: auto; cursor: grab; touch-action: none; transition: border-width .12s, border-color .2s, opacity .3s; }
 .ring:hover { border-width: 14px; } .ring.held { cursor: grabbing; border-width: 10px; box-shadow: 0 0 0 3px var(--ui-ink), inset 0 0 0 3px var(--ui-ink), 0 1px 0 3px rgba(31, 42, 68, .85); }
-.ring.armed { animation: armed .8s ease-in-out infinite; } @keyframes armed { 50% { box-shadow: 0 0 0 3px var(--ui-ink), inset 0 0 0 3px var(--ui-ink), 0 0 0 12px rgba(255, 226, 120, .6); } }
+/* (an armed ring no longer breathes a yellow halo: owner, 8 Dec 2026, no glow; the shared turning outline marks the next press) */
 .ring.off { border-color: #d4cfc2; border-style: dashed; box-shadow: 0 0 0 2px #8a8370; cursor: default; pointer-events: none; opacity: .75; }
 .tether { width: 3px; margin-left: -1.5px; background: rgba(240, 238, 230, .9); border-radius: 2px; box-shadow: 0 0 0 1px rgba(31, 42, 68, .35); }
 #rail { overflow: visible; }
@@ -106,7 +106,7 @@ html, body { background: #1b2340; }
 #rail .stop.now { fill: #1f2a44; }
 .wname { padding: 3px 9px 4px; background: rgba(255, 250, 240, .94); border: 2px solid #b9b09a; border-radius: 8px; font: 700 15px/1.1 var(--ui-body); color: var(--ui-ink); white-space: nowrap; transition: background .2s, border-color .2s; }
 .wname.now { border-color: #1f2a44; background: #fff; }
-.dn { width: 68px; height: 68px; margin: -34px 0 0 -34px; display: grid; place-items: center; background: var(--ui-sun); border: 3px solid var(--ui-ink); border-radius: 16px; box-shadow: 0 5px 0 var(--ui-ink), 0 0 16px 5px rgba(255, 226, 120, .45); pointer-events: auto; cursor: pointer; transition: transform .1s, background .2s; }
+.dn { width: 68px; height: 68px; margin: -34px 0 0 -34px; display: grid; place-items: center; background: var(--ui-sun); border: 3px solid var(--ui-ink); border-radius: 16px; box-shadow: 0 5px 0 var(--ui-ink); pointer-events: auto; cursor: pointer; transition: transform .1s, background .2s; }
 .dn:hover { transform: translateY(-3px); background: #ffdc78; } .dn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ui-ink); }
 .dn svg { width: 50px; height: 50px; pointer-events: none; }
 .dn.off { background: #e4dfd2; border-style: dashed; box-shadow: none; cursor: default; pointer-events: none; }

@@ -295,12 +295,15 @@ async function ballJoke(it) { await sleep(0.6); anims.splice(anims.indexOf(it.fo
   await tween(0.8, (k) => { const e = ease(k); it.obj.position.set(c.x + (h.x - c.x) * e, c.y + (h.y - c.y) * e + Math.sin(e * Math.PI) * 0.5, c.z + (h.z - c.z) * e); });
   F.biscuit.position.y = by; F.biscuit.wag(1.2); F.nell.face('smile'); it.moving = false; }
 function openCard(it) { if (!it.result) return; const d = it.result; beep(700, 0.06);
+  // the eye, Pip's bubble and Florence's words all turn to the thing just clicked, so nothing still speaks of the thing shown before it
+  openEye(); eye.show(it.thing, {}, { now: true }); eye.unsure(!d.sure); F.pip.lamp(d.sure ? 'sure' : 'unsure'); F.pip.face(d.sure ? 'happy' : 'wonder');
+  bubble(d.sure ? W.pip[d.answer] : W.pip.unsure, !d.sure); say(W.said[it.id]);
   card.show({ seen: it.thing, closest: d.closest, words: W.said[it.id] }); const p = card.el.querySelector('p'); const s2 = document.createElement('b'); s2.className = 'rf-said'; s2.textContent = `${d.sure ? W.pip[d.answer] : W.pip.unsure}`; p.prepend(s2); }
 
 // ---- step 7: the team's badge ---------------------------------------------------------------------------------------------------------------------------------
 let boardG = null, chosen = null, firstBadge = true;
 function toBadges() { if (step !== 'show' || busy) return; counts.moveOn++; beep(660, 0.1); setGo(null); card && card.hide(); hideBubble(); step = 'emblem'; for (const x of items) x.on = false;
-  say(W.badges); waited(0.4); F.pip.lamp('sure'); F.pip.face('happy'); if (eye) eye.unsure(false);
+  say(W.badges); waited(0.4); F.pip.lamp('sure'); F.pip.face('happy'); if (eye) { eye.unsure(false); eye.el.style.display = 'none'; }   // Pip has stopped looking at things, so its eye no longer shows the last one
   // Nell puts the basket down by her feet and holds up a board with the four round enamel badges, each on a yellow plate
   const n = F.nell, bk = F.bk; F.g.attach(bk); bk.position.set(n.position.x + 0.15, F.Y(n.position.x, n.position.z), n.position.z + 0.45); for (const it of items) if (it.id.includes('tomato') && it.id !== 'green-tomato' && !it.moving) { const p = bk.localToWorld(new THREE.Vector3(it.id === 'basket-tomato' ? -0.09 : 0.1, 0.2, 0)); it.obj.position.copy(p); it.home.copy(p); }
   n.pose('hold'); n.face('grin'); n.updateMatrixWorld(true);

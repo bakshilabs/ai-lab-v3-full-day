@@ -1,0 +1,30 @@
+/* The city map and the frame of a level under "what can be pressed, and less clutter" (docs/redesign/CLICKABLE-AND-CLUTTER.md, owner 7 Dec 2026).
+   Loaded last, after game.css, ../../pressable/pressable.css and ../city/click.css. CLICK-AUDIT.md says why each rule is here.
+
+   The plates of the levels:
+   - open (it can be played now): the yellow plate with its picture and its name, and all the waiting effects as the most likely next press;
+     a lure on the ground at the foot of its post (game.js)
+   - played (it can be played again): the yellow plate with its picture and a green tick, quieter: it breathes and shines but does not hop, and its
+     name shows only under the pointer, so that seven plates no longer cover the middle of the city; a small lure at its foot
+   - locked (it cannot be played yet): no plate at all, only its small picture greyed with a lock; its name shows under the pointer, and a click
+     still rocks it and Florence says in a full sentence which parts open it */
+.plate.pcp.open { animation: none; }
+.plate.pcp .nm { display: inline; }
+.plate.pcp.played .nm, .plate.pcp.locked .nm { display: none; }
+.plate.pcp.played:hover .nm, .plate.pcp.locked:hover .nm { display: inline; }
+.plate.pcp:hover { z-index: 6; }
+.plate.pcp.played { gap: 6px; padding: 5px 7px 5px 6px; }
+/* (owner, 8 Dec 2026: a played plate that waits stays still with the shared quiet shine; no glow) */
+.plate.pcp.locked { min-height: 0; padding: 0; gap: 4px; background: none; border-color: transparent; box-shadow: none; color: #fff; text-shadow: var(--pc-halo); cursor: default; }
+.plate.pcp.locked img { width: 40px; height: 40px; opacity: .7; filter: grayscale(1); }
+.plate.pcp.locked .lock { position: absolute; left: 30px; top: 30px; margin: 0; background: #5a6070; box-shadow: 0 0 0 2px #fffaf0; }
+.plate.pcp.locked .lock::before { border-color: #5a6070; }
+.plate.pcp.locked:hover { margin-top: 0; }
+
+/* the round map button over a level's frame (owner, 8 Dec 2026: one button, no list); the map itself has no corner button */
+#play > .press-corner { position: absolute; z-index: 25; }
+.play.whole > .press-corner { display: none; }                  /* the opening of a new game fills the whole page, with no controls, as before */
+.app.asleep .press-corner { display: none; }
+
+/* "Start again from the beginning?" is a question the child must answer: its paper keeps a pale edge but no dark edge or button shadow */
+.ask { border: 2px solid #d8cdb4; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }

@@ -99,6 +99,20 @@
   .ans i { width: 11px; height: 11px; border-radius: 50%; background: #39e07a; }
   .ans.unsure i { background: #a8d8ff; }
   .ans.done { border-color: var(--ui-ink); }
+  /* repair after the review: close-ups of the blight that spread on the bench (not clickable: paper and red, never yellow), and the six leaves over
+     their plants when Fern gets two new pages (clickable like the plants, so yellow) */
+  #spread { position: absolute; inset: 0; pointer-events: none; }
+  #spread .arrows { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  #spread .arrows path { fill: none; stroke: #d2403a; stroke-width: 5; stroke-linecap: round; marker-end: none; stroke-dasharray: 2 9; animation: march 1s linear infinite; } @keyframes march { to { stroke-dashoffset: -11; } }
+  #spread .lens { position: absolute; width: 72px; height: 72px; transform: translate(-50%, -50%); border-radius: 50%; overflow: hidden; background: #e8f0e0; border: 5px solid #6a4424; box-shadow: 0 6px 14px rgba(20, 24, 40, .35); animation: lensIn .45s cubic-bezier(.3, 1.5, .5, 1) both; }
+  #spread .lens.caught { width: 80px; height: 80px; border: 7px solid #d2403a; box-shadow: 0 0 0 3px #fffaf0, 0 6px 14px rgba(20, 24, 40, .35); }
+  #spread .lens canvas { width: 100%; height: 100%; display: block; } @keyframes lensIn { from { transform: translate(-50%, -50%) scale(.2); opacity: 0; } }
+  #leafcards { position: absolute; inset: 0; pointer-events: none; }
+  .leafcard { position: absolute; width: 88px; height: 132px; padding: 4px; transform: translate(-50%, 0); background: var(--ui-sun, #ffd23f); border: 3px solid var(--ui-ink); border-radius: 14px; box-shadow: 0 5px 0 var(--ui-ink); cursor: pointer; pointer-events: auto; transition: transform .12s; }
+  .leafcard canvas { width: 100%; height: 100%; display: block; border-radius: 9px; background: #eef2e4; }
+  .leafcard:hover { transform: translate(-50%, 0) translateY(-4px) rotate(-2deg); }
+  .leafcard.on { outline: 5px solid #6b44b0; outline-offset: 2px; }
+  .leafcard.on::after { content: '\2713'; position: absolute; right: -12px; top: -12px; width: 30px; height: 30px; border-radius: 50%; background: #6b44b0; color: #fff; font: 900 20px/30px var(--ui-display); text-align: center; }
   .label { transform: translate(-50%, -50%); padding: 2px 7px; background: #fffaf0; border: 2px solid #6e4a2c; border-radius: 6px; font: italic 700 15px/1.15 Georgia, 'Times New Roman', serif; color: #3a2a1e; white-space: nowrap; animation: bubIn2 .3s ease both; }
   /* the small leaf view on the second bench */
   #small { left: 50%; bottom: 10px; transform: translateX(-62%); display: none; gap: 14px; align-items: center; padding: 12px 14px; background: #f6f1e6; border-radius: 18px; border: 3px solid rgba(34, 48, 74, .2); box-shadow: 0 12px 30px rgba(20, 24, 40, .35); pointer-events: auto; }
@@ -119,5 +133,7 @@
 <body>
 <div id="fade"></div>
 <script type="module" src="level.js"></script>
+<!-- what can be pressed has the waiting effects, and what only tells is plain words (docs/redesign/CLICKABLE-AND-CLUTTER.md; farm/click.js) -->
+<script type="module">import { clickSetup } from '../../farm/click.js'; clickSetup({ level: 'doctor', press: '.bub.fern.click', off: (el) => el.matches('.btn.try.on, .btn.act.chosen'), noShine: '.leafcard.on', title: '' });   /* no title: the greenhouse's own "Day" sign stands at the top centre, where the title would lie over it */</script>
 </body>
 </html>

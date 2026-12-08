@@ -9,6 +9,11 @@ import { mink } from '../../reserve/animals.js';
 const ray = new THREE.Raycaster();
 function groundAt(group, x, z) { ray.set(new THREE.Vector3(x, 40, z), new THREE.Vector3(0, -1, 0)); const hits = ray.intersectObject(group, true).filter((h) => h.object.visible && h.object.isMesh && !h.object.isInstancedMesh); return hits.length ? hits[hits.length - 1].point.y : 0; }
 
+// the first eye from which nothing (other than the thing itself) stands between the camera and the point it looks at
+function clearEye(group, eyes, at, own) { const r2 = new THREE.Raycaster(), mine = new Set(); own.traverse((o) => mine.add(o));
+  for (const e of eyes) { const d = at.clone().sub(e), L = d.length(); r2.set(e, d.normalize()); r2.far = L - 0.3;
+    const hit = r2.intersectObject(group, true).find((h) => h.object.visible && !mine.has(h.object)); if (!hit) return e; }
+  return eyes[0]; }
 const PW = 320, PH = 240, V3 = (a) => (a.isVector3 ? a.clone() : new THREE.Vector3(...a));
 const cam2 = new THREE.PerspectiveCamera(40, PW / PH, 0.05, 900);
 function rnd(seed) { let x = seed * 9301 + 49297; return () => { x = (x * 9301 + 49297) % 233280; return x / 233280; }; }
@@ -77,17 +82,33 @@ export async function makePictures({ s, R, applyLook, reserveLook, wait, room })
   // Ripple at the Upper Riffle, close, as on the postcard
   const rp = A.ripple, rpp = rp.getWorldPosition(new THREE.Vector3()); card[5] = url(grain(shoot(scene, [rpp.x + 1.3, rpp.y + 0.85, rpp.z + 1.0], [rpp.x, rpp.y + 0.15, rpp.z], 34), 25, 6));
   // Buoy 3 lifted out of the water, its sensor wrapped in a ball of weed
-  const b3 = R.machines.buoys.B3; try { b3.lift(true); } catch (e) { /* the buoy stays as it is */ } await wait(1.6);
-  card[8] = url(grain(fitShot(scene, b3, { dir: [0.6, 0.35, 0.9], margin: 1.2, fov: 32 }), 27, 6)); try { b3.lift(false); } catch (e) { /* none */ }
+  // (repair of 7 Dec 2026: photographed once it has fully risen, low and from the side, so that the weed ball and the rod stand against the far
+  // bank instead of against the weed on the water; the ball is drawn a little larger here, in this level's own picture only)
+  const b3 = R.machines.buoys.B3, b3body = b3.children[0], ball = b3.fouled && b3body ? b3body.children[b3body.children.length - 1] : null, ballWas = ball ? [ball.scale.x, ball.position.y] : null;
+  if (ball) { ball.scale.setScalar(1.2); ball.position.y = 1.85 * (1.2 - 1); }
+  try { b3.lift(true); } catch (e) { /* the buoy stays as it is */ } await wait(2.2);
+  // (framed from the water to the bottom of the buoy's white body, so that the water, the gap above it, the weed ball, the rod and the body all show)
+  { b3.updateMatrixWorld(true); const bp = b3.getWorldPosition(new THREE.Vector3()), lift = b3body ? b3body.position.y : 2.1, at = new THREE.Vector3(bp.x, bp.y + lift * 0.52, bp.z);
+    // (the first of twelve directions round the buoy from which nothing of the bank or its plants stands between the camera and the buoy)
+    const eyes = []; for (let i = 0; i < 12; i++) { const a = 0.67 + i * Math.PI / 6; eyes.push(new THREE.Vector3(bp.x + Math.cos(a) * 4.4, bp.y + lift * 0.5, bp.z + Math.sin(a) * 4.4)); }
+    card[8] = url(grain(shoot(scene, clearEye(scene, eyes, at, b3).toArray(), at.toArray(), 34), 27, 6)); }
+  try { b3.lift(false); } catch (e) { /* none */ } if (ball) { ball.scale.setScalar(ballWas[0]); ball.position.y = ballWas[1]; }
   // the drone's picture from the air: the green carpet over Kingfisher Pool
   const pool = P.kingfisherPool; card[9] = url(grain(shoot(scene, [pool.x - 8, 46, pool.z + 14], [pool.x + 2, 0, pool.z + 1], 34), 29, 6));
   // the theories: the heron that hunts, the Old Pipe with its orange stain, and the carpet of weed seen low over the water
-  const gp = A.oldGrey.getWorldPosition(new THREE.Vector3()); theory.hunter = url(grain(shoot(scene, [gp.x + 1.25, gp.y + 1.0, gp.z + 1.05], [gp.x, gp.y + 0.65, gp.z], 36), 31, 6));
-  const pipe = P.oldPipe; theory.pipe = url(grain(shoot(scene, [pipe.look[0] - 3.2, pipe.look[1] + 1.4, pipe.look[2] + 2.4], pipe.look, 36), 33, 6));
+  // (repair of 7 Dec 2026: the heron side on and close, at its own height, so that its long neck, beak and legs show as a heron's outline; the Old
+  // the heron side on, so that its long neck and beak read at card size; then the Old Pipe coming out of the bank
+  { const H = A.oldGrey; H.updateMatrixWorld(true); const f = H.getWorldDirection(new THREE.Vector3()), side = new THREE.Vector3(f.z, 0, -f.x).normalize();
+    theory.hunter = url(grain(fitShot(scene, H, { dir: [side.x + f.x * 0.35, 0.1, side.z + f.z * 0.35], margin: 1.12, fov: 30 }), 31, 6)); }
+  { const PB = R.buildings.pipe, m = PB && PB.mesh; let mouth, stain; if (m) { m.updateMatrixWorld(true); mouth = m.localToWorld(new THREE.Vector3(...PB.mouth)); stain = m.localToWorld(new THREE.Vector3(...PB.stain)); }
+    else { const pipe = P.oldPipe; mouth = new THREE.Vector3(...pipe.look); stain = mouth.clone().add(new THREE.Vector3(-0.7, -0.7, 0)); }
+    // a little further back and lower, looking at the middle of the mouth and the stain, so the bank and the water below it are in the picture
+    const c = mouth.clone().lerp(stain, 0.5).add(new THREE.Vector3(0, -0.3, 0));
+    theory.pipe = url(grain(shoot(scene, [c.x - 3.4, c.y + 0.9, c.z + 3.0], c.toArray(), 46), 33, 6)); }
   theory.weed = url(grain(shoot(scene, [pool.x - 4, 2.4, pool.z + 9], [pool.x + 4, -0.2, pool.z - 1], 36), 35, 6));
   // the angler's face, here in the room
   const ang = R.people.angler, others = Object.values(R.people).filter((p) => p && p !== ang && p.isObject3D && p.visible); others.forEach((p) => { p.visible = false; }); ang.updateMatrixWorld(true); const h = ang.head.getWorldPosition(new THREE.Vector3()), f = new THREE.Vector3(Math.sin(ang.rotation.y), 0, Math.cos(ang.rotation.y));
-  card[10] = url(grain(shoot(scene, h.clone().addScaledVector(f, 3.4).add(new THREE.Vector3(0, 0.1, 0)).toArray(), [h.x, h.y - 0.45, h.z], 34), 37, 5)); others.forEach((p) => { p.visible = true; });
+  card[10] = url(grain(shoot(scene, h.clone().addScaledVector(f, 2.5).add(new THREE.Vector3(0, 0.07, 0)).toArray(), [h.x, h.y - 0.33, h.z], 34), 37, 5)); others.forEach((p) => { p.visible = true; });
   // the drawings
   card[1] = riffleFish(); card[4] = darkWater(); card['3alt'] = darkShape(); card[6] = tube(); card[7] = strip(true); card['7alt'] = strip(false); card['8alt'] = disagree();
   void room; return { card, theory }; }

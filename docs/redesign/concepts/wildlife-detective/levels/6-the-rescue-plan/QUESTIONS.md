@@ -1,0 +1,16 @@
+# The Rescue Plan: questions for the director
+
+The brief was silent on the points below. In each case the builder chose the smallest thing that keeps the direction's intent, and the choice can be changed without rebuilding the level.
+
+1. **Where the camera stands.** The low camera stands at the base of the angler's jetty (eye at -22.4, 2.26, 8.1, looking towards 2.6, 0, 24.5), so that the ranger, the two volunteers, the family and the angler are all in the picture at a size where their faces read. The horizontal framing is held fixed when the paper band grows, so people never shrink or get cut at the sides.
+2. **The high view for placing the barrier.** The first high view (from 34 units west and 16 up) hid the bar across the mouth of Alder Brook behind a tree and drew the bar above the pool almost straight down the screen. The view now stands west of the pool (eye -46, 24, 15, looking at -4, 0, 16), with upstream on the left and downstream on the right, and all three bars and their names are plain to see at the four window sizes. Is a view from the side what the direction wants?
+3. **The carpet of weed.** The carpet starts at size 7.6, a little larger than today's carpet, so that six rafts of weed can be told apart. A lighter green layer under the weed fades in where a raft has been pulled, so that the cleared water reads at once. The pool's own lilies are removed at the start and come back on Day 11 of a good plan.
+4. **The first volunteer moves to the heap while the child rakes,** so that the yellow loops on the rafts are not crowded against the people.
+5. **After the barrier is placed,** the camera glides back down on its own, and a button "Move the barrier" is offered until the first raft has been pulled.
+6. **The heap is dark, wet green,** not bright green, because under the sunset light a bright green heap looked yellow, and yellow means clickable. Its yellow plate, "The heap", sits just below it so the heap stays in sight as it grows.
+7. **A wrong plan does not finish the level.** After the three weeks show the carpet growing, the child has "Try another plan" and "Look at the case board". Florence is never wrong in this: she reports what the three weeks showed.
+8. **What a wrong try leaves behind.** After the mink plan or the pipe plan, the mink stays away and the pipe stays capped on the next try. The builder kept these, so the child's earlier work is not undone.
+9. **Placeholder words written by the builder,** marked with a star in `level.js`: the sentence about the pipe, "Back to the river", "Move the barrier", "The heap", "Close the field guide", "Brown trout", the captions under the proofs, "Your case board", "Not trusted", "Your earlier try" and "Day". All other words are the brief's own placeholders.
+10. **The mink job is shown on the open bank west of the Footbridge,** with a mink made for the job, because Dart's den is inside the earth bank where no camera can see. Afterwards Dart is gone from his den.
+12. **The buttons that close the field guide, the case board and an earlier try sit at the top of the sheet,** beside its title, so they are always in sight however small the window.
+11. **The names of the three bars** sit beside their bars, never over them. In the first side view the name of the brook bar covered its own bar, which is why only two bars could be seen; the names were moved.

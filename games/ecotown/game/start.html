@@ -55,18 +55,6 @@
   a.card.next::after { opacity: 1; animation: breathe 2.6s ease-in-out infinite; }
   .nexttag { display: none; position: absolute; right: 22px; top: -15px; z-index: 2; background: var(--sun); color: #3b2a1e; font-weight: 800; font-size: .8rem; border-radius: 999px; padding: 4px 14px; box-shadow: 0 2px 0 #b08a1b; }
   .next .nexttag { display: block; animation: nudge 2.6s ease-in-out infinite; }
-  a.card.welcome { background: #fff3c9; border-radius: 28px; padding: 22px 24px 22px; box-shadow: 0 10px 0 #7a5a33, 0 30px 50px -26px rgba(59, 42, 30, .55), inset 0 0 0 2.5px var(--edge);
-    display: grid; grid-template-columns: 1fr auto; gap: 4px 20px; align-items: center; transition: transform .35s var(--spring), box-shadow .25s ease; }
-  a.card.welcome:hover { transform: translateY(-5px) rotate(-.4deg); box-shadow: 0 15px 0 #7a5a33, 0 40px 60px -26px rgba(59, 42, 30, .6), inset 0 0 0 2.5px var(--edge); }
-  a.card.welcome:active { transform: translateY(5px); box-shadow: 0 4px 0 #7a5a33, inset 0 0 0 2.5px var(--edge); transition-duration: .06s; }
-  .welcome h2 { margin: 0; font: 800 clamp(1.45rem, 2.2vw, 1.8rem)/1.1 Bricolage, Inter, sans-serif; }
-  .welcome p { grid-column: 1; margin: 2px 0 6px; font-weight: 600; color: var(--ink2); font-size: .97rem; }
-  .welcome .state { grid-column: 1; }
-  .go { grid-column: 2; grid-row: 1 / span 3; position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .45em; background: var(--green); color: #fff; font-weight: 800; font-size: 1.1rem; border-radius: 20px; padding: 18px 24px; box-shadow: inset 0 -5px 0 var(--greend), 0 4px 0 #17613a; white-space: nowrap; transition: transform .35s var(--spring); }
-  .go .tri { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: rgba(255, 255, 255, .2); transition: transform .35s var(--spring); }
-  .welcome:hover .go { transform: scale(1.06); } .welcome:hover .go .tri { transform: scale(1.18) rotate(-8deg); }
-  .go::before { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 3px solid var(--green); opacity: 0; pointer-events: none; }
-  .welcome.next .go::before { animation: ripple 2.6s var(--ease) infinite; }
   .state { justify-self: start; align-self: start; font-size: .82rem; font-weight: 800; border-radius: 999px; padding: 4px 13px; background: #eee3cc; color: var(--ink2); }
   .state.done { background: #d9f0e0; color: #17613a; } .state.started { background: #fff3c9; color: #7a5a12; }
 
@@ -143,9 +131,6 @@
     .hero header p { font-size: 1rem; max-width: 40ch; }
     .foot { max-width: none; margin-top: 18px; }
     .flo { left: auto; right: 6px; bottom: calc(100% - 26px); height: clamp(150px, 24vh, 230px); }
-    a.card.welcome { grid-template-columns: 1fr; padding: 20px 18px 18px; }
-    .welcome h2 { padding-right: 34%; } .welcome p { padding-right: 0; }
-    .go { grid-column: 1; grid-row: auto; margin-top: 10px; width: 100%; }
     .nexttag { right: auto; left: 20px; }
     .chapter { align-items: flex-end; padding: 6vh 16px 22px; }
     .chapter:nth-child(even) { justify-content: flex-start; }
@@ -165,7 +150,7 @@
     .hero header, .flo, .row.r1, .row.r2, .part .num { transform: none !important; opacity: 1 !important; }
     .row.r1, .row.r2 { transform: rotate(-2.5deg) !important; } .row.r2 { margin-left: -12%; }
     a.card.part { opacity: 1; transform: none; }
-    a.card:hover, a.card:active, .tile:hover, .welcome:hover .go, .part:hover .arrow { transform: none !important; }
+    a.card:hover, a.card:active, .tile:hover, .part:hover .arrow { transform: none !important; }
     .part .more { grid-template-rows: 1fr; opacity: 1; }
   }
   /* no script: everything shows */
@@ -185,17 +170,11 @@
         <header>
           <span class="chip">A DELTAOPS LEARNING AI LAB</span>
           <h1>Eco Town, <span>today and tomorrow</span></h1>
-          <p>Children plan an eco town with Florence, an AI helper. Then try jobs with drones, robots, self-driving cars, a film studio and a power control room. A teacher guides each part.</p>
+          <p>Children work with Florence, an AI helper, in six games: Eco Town, City Streets, Sky Routes, Robot Farm, Wildlife Detective and Power City. Each game takes about an hour. A teacher guides each part.</p>
           <p class="badge" data-badge></p>
         </header>
         <div class="foot">
           <div class="flo" data-florence role="img" aria-label="Florence, a wooden robot"><i></i></div>
-          <a class="card welcome" data-part="welcome" href="welcome.html">
-            <h2>Start here: welcome</h2>
-            <p>A short film with Florence about Eco Town: the six places you will plan, and how each one works. About a minute and a half.</p>
-            <span class="state" data-state="welcome">Not watched yet</span>
-            <span class="go"><span class="tri" aria-hidden="true">▶</span> Watch the welcome</span><span class="nexttag">Start here</span>
-          </a>
         </div>
       </section>
       <div class="strip" data-strip aria-hidden="true">
