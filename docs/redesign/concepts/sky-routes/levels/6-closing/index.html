@@ -102,6 +102,20 @@
   .wcard.drag { box-shadow: 0 0 0 5px var(--ui-sun), 0 7px 0 3px var(--ui-ink), 0 22px 26px 4px rgba(10, 14, 30, .45); transition: none; }
   .dbox.hot { box-shadow: 0 7px 0 var(--ui-ink), 0 0 26px 8px rgba(255, 223, 61, .75); } .dbox.near { box-shadow: 0 7px 0 var(--ui-ink), 0 0 34px 14px rgba(255, 236, 120, .95); outline-style: solid; }
 </style>
+<!-- the click revision (7 Dec 2026): the effects shared by every game, then the Sky Routes rules for what can be pressed and what only tells -->
+<link rel="stylesheet" href="../../../pressable/pressable.css">
+<link rel="stylesheet" href="../../press/press.css">
+<style>
+  /* the click revision for the closing: the rings, the cards and the boxes that glow are pressed; their own beat and hover glow give way to the shared effects */
+  .ring { animation: none; } .ring:hover { filter: none; }
+  /* the sign a ring opens only tells: a pale ground for reading over the night town, with no ink edge and no hard shadow */
+  .nsign { border: 0 !important; box-shadow: 0 6px 18px rgba(5, 8, 20, .35) !important; }
+  /* the rule book, its two days and the three jobs only tell: a soft paper edge in place of the thick ink edge */
+  .book { border: 2px solid #e6dcc6 !important; box-shadow: 0 10px 30px rgba(5, 8, 20, .4) !important; }
+  .book .bhead { border-bottom-width: 2px; } .book .day, .job { border: 2px solid #e6dcc6 !important; box-shadow: none !important; }
+  /* a card already in a box only tells */
+  .wcard.placed { border: 2px solid #e6dcc6 !important; box-shadow: none !important; }
+</style>
 </head>
 <body>
 <script type="module" src="level.js"></script>

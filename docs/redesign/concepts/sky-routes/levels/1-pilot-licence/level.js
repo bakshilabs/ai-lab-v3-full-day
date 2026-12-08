@@ -6,6 +6,7 @@
 // of play for each picture drawn, and faster with ?speed=N. So a slow computer plays the same flight, only more slowly, and the counts are
 // in seconds of play. The kit's own animations (a wobble, a bounce, a wave) are only for the look and keep the kit's clock.
 import { $, ui, btn, says, setStep, setTray, setPlace, esc } from '../../../level-kit/shell.js';
+import { skyPress } from '../../press/press.js';
 import { THREE, newScene, setScene, start, hitBox, plate, QS, SPEED, cam, view, canvas, ease, hover } from '../../../level-kit/stage.js';
 import { beep, chime as chime0, jingle as jingle0 } from '../../../level-kit/sound.js';
 import { B } from '../../../level-kit/blocks.js';
@@ -695,3 +696,7 @@ else if (AT === 'fly2') { flights.push(readyFlight('out')); shown = 0; glasses.v
 else if (AT === 'thirty') { flights.push(readyFlight('out'), readyFlight('back')); shown = 1; glasses.visible = true; thirty(); }
 else if (AT === 'end') { flights.push(readyFlight('out'), readyFlight('back')); shown = 1; glasses.visible = true; endStep(); camSet(BRIEF_VIEW); }
 else briefStep();
+
+// ---- what can be pressed (the click revision, CLICKABLE-AND-CLUTTER.md, 7 December 2026) ----------------------------------------------------------
+// only buttons can be pressed in this level. The thirty drones answer a click with a small tag, but change nothing: they are toys and get no lure
+skyPress({ title: 'Pilot Licence' });

@@ -83,7 +83,7 @@ const GOALS = ['safe', 'btime', 'air', 'quiet', 'hospital', 'homes'], COLS = [-2
 // when one is taken back, the others stay where they are.
 const gb = (() => { const p = group(g, -52.2, 0.25, 13.5); p.rotation.y = -PI / 2; B(p, 0, 0, 16.2, 1.4, 0, 0.4, '#8d95a8'); B(p, 0, 0, 15.6, 1.0, 0.4, 7.6, '#2b3a55'); B(p, 0, 0, 16, 1.2, 8.0, 0.3, TEAL);
   board(p, 0, 6.95, 0.52, 9.4, 0.95, 0, (k, W, H) => { R(k, 0, 0, W, H, '#2b3a55'); T(k, 'The town’s goals', 50, H * 0.78, 7.6, '#fff'); }); B(p, 0, 0.5, 8.4, 0.06, 4.25, 2.6, PAPER);
-  const frames = COLS.map((x) => glowMarks(frame(p, x, 4.42, 0.56, 2.4, 2.25, true, { fill: 0.92, t: 0.14 }))), placed = COLS.map((x) => { const c = card(p, 'safe', x, 4.44, 0.6, 2.36, 0, 'on'); c.visible = false; return c; });
+  const frames = COLS.map((x) => frame(p, x, 4.42, 0.56, 2.4, 2.25, true, { fill: 0.92, t: 0.14, c: PAPER })) /* 7 Dec 2026: an empty place cannot be pressed, so it is pale paper with its dashes, not yellow (../CLICK-AUDIT.md) */, placed = COLS.map((x) => { const c = card(p, 'safe', x, 4.44, 0.6, 2.36, 0, 'on'); c.visible = false; return c; });
   const lamps = COLS.map((x) => blk(p, x, 0.3, 0.7, 0.5, 8.3, 0.5, '#fff', { shadow: false, mat: GL('#7d8598') })), cards = {}; tag(p, 'sign');
   GOALS.forEach((id, i) => { const x = -6.25 + i * 2.5, y = 1.35; board(p, x, y + 0.2, 0.52, 2.2, 1.9, 0, (k, W, H) => { R(k, 0, 0, W, H, '#3d4c6a'); k.strokeStyle = '#8d95a8'; k.lineWidth = 2.5; k.setLineDash([7, 6]); k.strokeRect(5, 5, W - 10, H - 10); });
     cards[id] = card(p, id, x, y, 0.58, 2.4); const h = hitBox(s, p, x, y, 0.5, 2.5, 2.3, 0.8, () => G.step === 'goals' && !busy && !G.picked.includes(id), () => toggle(id)); h.id = id; });

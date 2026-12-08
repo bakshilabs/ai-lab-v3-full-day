@@ -76,7 +76,7 @@
   .say .ghost { position: absolute; inset: 0; padding: inherit; pointer-events: none; animation: ghostOut .4s ease forwards; } @keyframes ghostOut { to { opacity: 0; } }
   /* in the close view a speech sign stands over the head of the one who speaks */
   .plate.speech.up { transform: translate(-50%, calc(-100% - 6px)); width: 250px; }
-  .band .btn { animation: pulse2 .5s ease-in-out 2; } @keyframes pulse2 { 50% { scale: 1.06; } }
+  /* the click revision (7 Dec 2026): the shared waiting effects replace the two pulses of a new button */
   /* a walk that changes rolls to its new number, and the sign swells once */
   .plate.nb.swell { animation: swell .3s ease-out; } @keyframes swell { 40% { scale: 1.15; } }
   /* a soft red tint that pulses once round the edge of the picture when a place is disturbed */
@@ -85,7 +85,16 @@
   .rrow { opacity: 0; translate: 0 6px; transition: opacity .25s, translate .25s; } .rrow.in { opacity: 1; translate: 0 0; }
   .rrow .pic, .rrow .rb > p { opacity: 0; transition: opacity .2s; } .rrow.in .pic { opacity: 1; } .rrow.in .rb > p { opacity: 1; transition-delay: .1s; }
   .rrow .mark { clip-path: inset(0 100% 0 0); } .rrow.in .mark { animation: drawMark .3s .2s ease-out forwards; } @keyframes drawMark { to { clip-path: inset(0 0 0 0); } }
+  /* ---- the click revision (CLICKABLE-AND-CLUTTER.md, 7 December 2026) ----
+     the three result cards are paper cards the child reads: a white ground, a thin quiet edge, no thick dark edge. An earlier try that is shown now
+     cannot be pressed, so it is plain words; a page button that cannot be pressed is not shown */
+  .rrow { border: 2px solid #e6dcc6; }
+  .trybtn.on { background: none; border-color: transparent; box-shadow: none; transform: none; }
+  .pg:disabled { visibility: hidden; }
 </style>
+<!-- the click revision (7 Dec 2026): the effects shared by every game, then the Sky Routes rules for what can be pressed and what only tells -->
+<link rel="stylesheet" href="../../../pressable/pressable.css">
+<link rel="stylesheet" href="../../press/press.css">
 </head>
 <body>
 <div id="skyfade"></div>

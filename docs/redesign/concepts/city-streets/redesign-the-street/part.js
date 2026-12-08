@@ -8,6 +8,7 @@ import { group } from '../../level-kit/blocks.js';
 import { beep, chime, jingle } from '../../level-kit/sound.js';
 import { buildDistrict, districtLook } from '../district/district.js';
 import { claim } from '../alive/alive.js'; import { aliveDistrict } from '../alive/district-things.js';   // everything a child sees responds (../ALIVE-PLAN.md)
+import { addLure } from '../game/click.js';   // the pressable effects in the picture (../CLICK-AUDIT.md, 7 Dec 2026)
 import { KINDS, STOCK, FIRST, GOALS, work, marks, arrange } from './model.js';
 import { X0, X1, LEN, XC, laneZ, TOP, ROOFS, junctions, buildStrip, buildSlot, buildCrossing, buildLamps, makeSim, family, friend } from './street.js';
 
@@ -99,6 +100,11 @@ function boot() {
   S.lamps = buildLamps(S.fixed, -51.25, -9.9); S.famG = group(s.g, CORNER_N[0], 0.25, CORNER_N[1]); pose('wait', -0.6);
   S.plates.family = plate(s, W.family, [CORNER_N[0], 3.6, CORNER_N[1]], 'num'); S.plates.bus = plate(s, W.bus7, [0, 0, 0], 'num'); S.plates.van = plate(s, W.vanP, [0, 0, 0], 'num'); S.plates.friend = plate(s, W.friendP, [0, 0, 0], 'num'); for (const k of ['family', 'bus', 'van', 'friend']) S.plates[k].hide = true;
   S.cross3 = group(s.g, 0, 0, 0); S.crossPlates = CROSSINGS.map((x) => { const y = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.08, 17.6), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffdf3d').multiplyScalar(1.3), transparent: true, opacity: 0.88 })); y.position.set(x, 0.42, 0); S.cross3.add(y); const p = plate(s, W.here, [x, 1.2, 0], 'on'); p.hide = true; return p; }); S.cross3.visible = false;
+  // 7 Dec 2026 (../CLICK-AUDIT.md): a pulsing yellow ring, a soft beam and sparkles on each space that a strip can be laid on now, a quieter one on a laid strip that can be
+  // moved or taken back, and one on each of the three places for the crossing while the child chooses one. They are shown only while the thing can be pressed
+  const T = S; S.slots.forEach((q, i) => { addLure(S.slotG, { at: () => [X0 + LEN / 2, 0.2, laneZ(i)], r: 1.3, can: () => T === S && S.phase === 'build' && S.slotG.visible && q.userData.yellow.visible });
+    addLure(S.slotG, { at: () => [X0 + LEN / 2, 0.3, laneZ(i)], r: 1.0, small: true, beam: 0.8, can: () => T === S && S.phase === 'build' && !!S.design[i] && !S.sel && !(S.drag && S.drag.moved) }); });
+  CROSSINGS.forEach((x) => addLure(S.cross3, { at: () => [x, 0.45, 5.2], r: 1.7, can: () => T === S && S.cross3.visible }));
   applyAir(better0); town(better0); lay(false); s.tick = tick; setScene(s); start(); S.sim = idleSim(); intro();
   window.part = { get state() { return S; }, spot, spotOf: spot, toAsk: () => toAsk(), toBuild: (d) => toBuild(d), toKeep: () => toKeep(), runStreet: (k) => runStreet(k), project: (x, y, z) => project(x, y, z, canvas.getBoundingClientRect()), work, arrange };
 }

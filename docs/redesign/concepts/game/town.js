@@ -93,7 +93,9 @@ export function makeTown({ built = new Set(), next = 0, dusk = false, onPick = (
   // the six places. Each has its plot and, when it is done, what was built there
   const places = SPOTS.map(([x, y, z], i) => { const p = { i, g: group(g, x, y, z), site: null, home: null, people: [], mark: null }; p.site = group(p.g); plot(p.site);
     p.mark = glowMarks(place(p.g, 0, 0, PW + 0.9, PD + 0.9, 0.02, { clear: 0.55 })); p.mark.visible = false;
-    hitBox(s, p.g, 0, 0, 0, PW + 1, 6, PD + 1, () => s.open || s.toys, () => (s.open ? onPick(i) : s.poke(i))); return p; });
+    p.lure = hitBox(s, p.g, 0, 0, 0, PW + 1, 6, PD + 1, () => s.open || s.toys, () => (s.open ? onPick(i) : s.poke(i)), { lureCan: () => s.open }).lure; return p; });
+  // the yellow lure of the place that comes next is the strongest; the places that can be played again have a quieter one (owner, 7 Dec 2026)
+  s.lureNext = (n) => { for (const p of places) if (p.lure) p.lure.small = p.i !== n; }; s.lureNext(next);
   const raise = (p) => { if (p.home) return; p.home = group(p.g); p.people = BUILD[p.i](p.home, dusk, s).map((f) => ({ f, y: f.position.y })); p.site.visible = false; };
   for (const p of places) if (built.has(p.i)) raise(p);
   // the family stands on the path beside the place that comes next, and walks along the path when it changes

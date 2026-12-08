@@ -116,7 +116,8 @@ div.tok { box-shadow: none; cursor: default; } div.tok.on { background: #e3eaf5;
 :root { --halo: 0 0 2px #fffaf0, 0 0 5px #fffaf0, 0 0 9px #fffaf0, 0 1px 1px #fffaf0; }
 /* The waiting effects (glow, shine, hop, sparkles, and the growing ring of the next press) come from ../pressable/pressable.css, which index.html loads;
    shell.js marks the pressable things with data-press. This file gives only the game's own look of a pressable thing: yellow, dark edge, hard shadow. */
-.btn, .word, button.tok, .sw, .plate.tap, .press-corner-btn { position: relative; background-color: var(--ui-sun); border: 3px solid var(--ui-ink); box-shadow: 0 5px 0 var(--ui-ink); color: var(--ui-ink); cursor: pointer; transition: background-color 110ms, box-shadow 110ms; }
+.btn, .word, button.tok, .sw, .press-corner-btn { position: relative; }   /* a sign in the picture keeps the absolute place the stage gives it */
+.btn, .word, button.tok, .sw, .plate.tap, .press-corner-btn { background-color: var(--ui-sun); border: 3px solid var(--ui-ink); box-shadow: 0 5px 0 var(--ui-ink); color: var(--ui-ink); cursor: pointer; transition: background-color 110ms, box-shadow 110ms; }
 .btn:hover:not(:disabled), .word:hover, button.tok:hover:not(.used), .sw:hover, .plate.tap:hover, .press-corner-btn:hover { transform: none; background-color: #ffdc78; box-shadow: 0 8px 0 var(--ui-ink); }
 .btn:active:not(:disabled), .word:active, button.tok:active:not(.used), .sw:active, .plate.tap:active, .press-corner-btn:active { transform: none; box-shadow: 0 0 0 var(--ui-ink); }
 .btn.sun:hover:not(:disabled) { background: #ffdc78; }

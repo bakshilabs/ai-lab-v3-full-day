@@ -7,13 +7,16 @@
 //   node play.mjs --out pictures/check   saves the pictures in another folder
 // The seven steps are: 1 the opening, 2 Traffic Detective, 3 Build the Bus Network, 4 Redesign the Street, 5 the Shuttle Test, 6 Morning Rush, 7 the closing.
 // It serves docs/redesign on port 8818 and stops that server at the end. It uses the pre-installed Playwright Chromium (do not install Playwright).
-// The window is 1280 wide and 720 high plus the height of the game's bar, so that every part has exactly the 1280 by 720 it was made for.
+// The window is 1280 by 720. Since 7 Dec 2026 the game has no bar above a part (its controls are in the round corner button), so every part fills the window.
+// Every press is made with the mouse at the place where the thing is drawn (7 Dec 2026), never by calling click() inside the page, because pressable things now
+// move while they wait and a real child presses them with the mouse.
+//   careless.mjs plays each part carelessly (random presses, the corner button), and going back into a part from the start screen
 // The click sequences were taken from the parts' own play scripts on 30 Nov 2026, without their holds and their pictures in between. If a part's buttons
 // are renamed, the step that uses them here stops, says what it was waiting for, saves "failed.jpg", and the script ends.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..');
 const args = process.argv.slice(2), opt = (name, d) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : d; };
-const SPEED = +opt('--speed', 1) || 1, FROM = Math.max(1, Math.min(7, +opt('--from', 1) || 1)), TO = Math.max(FROM, Math.min(7, +opt('--to', 7) || 7)), out = path.resolve(here, opt('--out', 'pictures/play')), PORT = 8818, LONG = 900000, BAR = 40;
+const SPEED = +opt('--speed', 1) || 1, FROM = Math.max(1, Math.min(7, +opt('--from', 1) || 1)), TO = Math.max(FROM, Math.min(7, +opt('--to', 7) || 7)), out = path.resolve(here, opt('--out', 'pictures/play')), PORT = 8818, LONG = 900000, BAR = 0;
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
 await new Promise((res, rej) => { srv.once('error', rej); srv.listen(PORT, res); });
@@ -33,13 +36,17 @@ const pause = (ms) => p.waitForTimeout(ms / SPEED + 300);
 const until = (fn, arg = null) => F.waitForFunction(fn, arg, { timeout: LONG });
 // a button with exactly these words, once it can be pressed and can be seen (the game puts "Play again" out of sight, so that one can never be pressed here)
 const has = (t) => until((t) => [...document.querySelectorAll('button')].some((x) => x.textContent === t && !x.disabled && getComputedStyle(x).display !== 'none'), t);
-const click = async (t) => { await has(t); await F.evaluate((t) => [...document.querySelectorAll('button')].find((x) => x.textContent === t && !x.disabled && getComputedStyle(x).display !== 'none').click(), t); };
-const css = async (sel) => { await F.waitForSelector(sel, { timeout: LONG }); await F.evaluate((sel) => document.querySelector(sel).click(), sel); };
+// where a thing is drawn in the frame, once it can be seen and pressed: the middle of its box. text: only a thing with exactly these words
+const centre = async (sel, text = null) => (await until(([sel, text]) => { const el = [...document.querySelectorAll(sel)].find((x) => (text === null || x.textContent.trim() === text) && !x.disabled && getComputedStyle(x).display !== 'none' && getComputedStyle(x).visibility !== 'hidden'); if (!el) return null; const r = el.getBoundingClientRect(); return r.width > 2 && r.height > 2 ? [r.x + r.width / 2, r.y + r.height / 2] : null; }, [sel, text])).jsonValue();
+const click = async (t) => { await has(t); await mouse(await centre('button', t), 80); };
+const css = async (sel) => { await mouse(await centre(sel), 80); };
 // a click with the mouse at a place that the part gives in its own page: the frame's corner is added
-const mouse = async ([x, y], wait = 300) => { await p.mouse.move(x + OFF[0], y + OFF[1]); await p.waitForTimeout(wait); await p.mouse.down(); await p.mouse.up(); };
+const mouse = async ([x, y], wait = 300) => {  await p.mouse.move(x + OFF[0], y + OFF[1]); await p.waitForTimeout(wait); await p.mouse.down(); await p.mouse.up(); };
 // the step is over when the part has told the game that it has ended
 const ended = (i) => p.waitForFunction((i) => window.game.ended === i, i);
 const canvas = () => document.getElementById('c').getBoundingClientRect();
+// a button of the game's own page (not of a part), pressed with the mouse once it can be seen
+const pageClick = async (t) => { const q = await (await p.waitForFunction((t) => { const x = [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === t && !b.hidden && getComputedStyle(b).display !== 'none' && getComputedStyle(b).visibility !== 'hidden'); if (!x) return null; const r = x.getBoundingClientRect(); return r.width > 2 ? [r.x + r.width / 2, r.y + r.height / 2] : null; }, t)).jsonValue(); await p.mouse.click(q[0], q[1]); };
 
 // ---- the seven steps -------------------------------------------------------------------------------------------------------------------------
 const PLAY = [
@@ -92,7 +99,7 @@ const PLAY = [
     await tap('crossing', 1); await pause(2400); await hit('.sw[data-c="1"]'); await pause(900); await press('Finish the street'); await phase('end'); } },
   // 5 the Shuttle Test: the clear road, six situations set up by hand, five practice sets and retests, two mixed tests, the plate and the first ride
   { name: 'shuttle-test', ready: () => until(() => window.trial && window.trial.cur), play: async () => {
-    const tok = async (name) => { await until((name) => [...document.querySelectorAll('button.tok')].some((x) => x.querySelector('span').textContent === name && !x.disabled), name); await F.evaluate((name) => [...document.querySelectorAll('button.tok')].find((x) => x.querySelector('span').textContent === name && !x.disabled).click(), name); };
+    const tok = async (name) => { await until((name) => [...document.querySelectorAll('button.tok')].some((x) => x.querySelector('span').textContent === name && !x.disabled), name); await mouse(await (await until((name) => { const x = [...document.querySelectorAll('button.tok')].find((q) => q.querySelector('span').textContent === name && !q.disabled); const r = x.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, name)).jsonValue(), 80); };
     const tap = async (name, i = 0, ms = 1100) => { await until((name) => window.trial.cur.live().includes(name), name); await pause(1700);
       await mouse(await F.evaluate(([name, i]) => window.trialProject(...window.trial.cur.spot(name, i), document.getElementById('c').getBoundingClientRect()), [name, i]), 120); await pause(ms); };
     const runIt = async () => { await click('Start the test'); await has('Next'); await pause(700); await click('Next'); };
@@ -115,15 +122,15 @@ const PLAY = [
     await pause(1500); await click('Put on the label'); await pause(3000); await click('Take the first ride'); } },
   // 6 Morning Rush: the four visits, the stamps, "reach every neighbourhood" and Florence's first change, which is kept; then the three settings at the gate
   { name: 'morning-rush', ready: () => until(() => window.rush && window.rush.step), play: async () => {
-    const press = (words) => F.click(`button:text-is("${words}")`, { force: true, timeout: LONG }), sign = (words) => F.click(`.plate.tap:has-text("${words}")`, { force: true, timeout: LONG }), step = (name) => until((s) => window.rush.step === s, name), rest = (ms) => p.waitForTimeout(ms);
+    const press = (words) => click(words), sign = async (words) => mouse(await (await until((w) => { const x = [...document.querySelectorAll('.plate.tap')].find((q) => q.textContent.includes(w) && q.style.display !== 'none'); if (!x) return null; const r = x.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, words)).jsonValue(), 80), step = (name) => until((s) => window.rush.step === s, name), rest = (ms) => p.waitForTimeout(ms);
     await rest(4000); await press('Start Monday morning'); await step('look'); await rest(1500);
     for (const words of ['The school', 'Cross Street', 'The hospital', 'The far homes']) { await sign(words); await rest(3500 / SPEED + 2500); await press('Back up high'); await step('look'); await rest(800); }
-    await press('I have looked'); await rest(1200); for (const [row, kind] of [[0, 'happy'], [1, 'change'], [2, 'happy'], [3, 'change']]) await F.click(`.stamp[data-row="${row}"][data-kind="${kind}"]`, { timeout: LONG });
-    await rest(800); await press('I have stamped all four'); await rest(1200); await F.click('.word:text-is("everyone reach a bus")', { timeout: LONG }); await rest(1500);
-    await F.click('.over .card:nth-child(1) button', { timeout: LONG }); await F.waitForSelector('button:text-is("Start the second Monday")', { timeout: LONG }); await rest(1500); await press('Start the second Monday');
+    await press('I have looked'); await rest(1200); for (const [row, kind] of [[0, 'happy'], [1, 'change'], [2, 'happy'], [3, 'change']]) await css(`.stamp[data-row="${row}"][data-kind="${kind}"]`);
+    await rest(800); await press('I have stamped all four'); await rest(1200); await mouse(await centre('.word', 'everyone reach a bus'), 80); await rest(1500);
+    await css('.over .card:nth-child(1) button'); await has('Start the second Monday'); await rest(1500); await press('Start the second Monday');
     await step('compare'); await rest(1500); await press('Keep the change'); await step('friday'); await rest(5000); await press('Open the gate'); await step('fridayEnd'); await rest(1500); await press('Get ready for Saturday');
     await rest(3500 / SPEED + 2500); await sign('Timetable sign'); await rest(700); await sign('Timetable sign'); await rest(1200); await sign('Barriers'); await rest(1500); await sign('Shuttle sign'); await rest(700); await sign('Shuttle sign'); await rest(1200);
-    await press('Open the gate on Saturday'); await step('saturdayEnd'); await rest(1500); await press('See the two nights'); await rest(1500); await F.click('.sw[data-c="1"]', { timeout: LONG }); await rest(1500); await press('Finish'); } },
+    await press('Open the gate on Saturday'); await step('saturdayEnd'); await rest(1500); await press('See the two nights'); await rest(1500); await css('.sw[data-c="1"]'); await rest(1500); await press('Finish'); } },
   // 7 the closing: safe crossings, clean air and reaching the hospital go up on the bridge
   { name: 'closing', ready: () => until(() => window.part && window.part.G.step !== 'load'), play: async () => {
     const step = (name) => until((name) => window.part.G.step === name && !window.part.busy, name);
@@ -131,22 +138,22 @@ const PLAY = [
     console.log('  the closing built the district at better =', await F.evaluate(() => window.part.better));
     await pause(2500); await click('Look at the street'); await step('street'); await pause(1800); await click('Next'); await step('debrief'); await pause(1800);
     // the Mission Debrief and Florence's three questions (7 Dec 2026): the answer Florence was looking for each time, then "Next question" and "Go on"
-    await click("Florence's three questions"); for (const [k, right] of [[1, 0], [2, 2], [3, 0]]) { await step(`q${k}`); await pause(900); await F.click(`.dq-q .dq-ans:nth-child(${right + 1})`, { timeout: LONG }); await pause(1500); await click(k < 3 ? 'Next question' : 'Go on'); }
+    await click("Florence's three questions"); for (const [k, right] of [[1, 0], [2, 2], [3, 0]]) { await step(`q${k}`); await pause(900); await css(`.dq-q .dq-ans:nth-child(${right + 1})`); await pause(1500); await click(k < 3 ? 'Next question' : 'Go on'); }
     await step('goals'); await pause(1500); for (const id of ['safe', 'air', 'hospital']) { await tap('goal', id); await pause(900); }
     await click('Put these goals on the bridge'); await step('end'); } },
 ];
 
 try {
   const base = `http://localhost:${PORT}/concepts/city-streets/game/index.html?fx=on&speed=${SPEED}`;
-  if (FROM === 1) { await p.goto(base); await p.waitForFunction(() => window.game && window.game.home); await p.waitForTimeout(8000); await shot('0-start-screen'); await p.getByRole('button', { name: 'Start', exact: true }).click();
+  if (FROM === 1) { await p.goto(base); await p.waitForFunction(() => window.game && window.game.home); await p.waitForTimeout(8000); await shot('0-start-screen'); await pageClick('Start');
     now = 'the journey'; await p.waitForFunction(() => window.game.journey, null, { timeout: LONG }); const jf = await (await p.waitForSelector('#hold iframe')).contentFrame(); await jf.waitForSelector('button:text-is("Set off for City Streets")', { timeout: LONG }); await p.waitForTimeout(6000); await shot('0b-the-journey-map');
-    await jf.evaluate(() => [...document.querySelectorAll('button')].find((x) => x.textContent === 'Set off for City Streets').click()); console.log('  the journey has set off'); await p.waitForFunction(() => !window.game.journey && window.game.step === 0 && document.querySelectorAll('#hold iframe').length === 1, null, { timeout: LONG }); console.log('  the journey has handed over to part 1,', mins()); }
+    { const q = await (await jf.waitForFunction(() => { const x = [...document.querySelectorAll('button')].find((b) => b.textContent === 'Set off for City Streets'); const r = x.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })).jsonValue(); const fb = await (await p.$('#hold iframe')).boundingBox(); await p.mouse.click(q[0] + fb.x, q[1] + fb.y); } console.log('  the journey has set off'); await p.waitForFunction(() => !window.game.journey && window.game.step === 0 && document.querySelectorAll('#hold iframe').length === 1, null, { timeout: LONG }); console.log('  the journey has handed over to part 1,', mins()); }
   else await p.goto(`${base}&step=${FROM}`);
   for (let i = FROM - 1; i < TO; i++) { const S = PLAY[i], tag = `${i + 1}`; now = `step ${tag}, ${S.name}`; console.log(`STEP ${tag}: ${S.name}, ${mins()}`);
     await enter(i); await S.ready(); await p.waitForTimeout(6000); console.log('  the record as the step begins:', await record()); await shot(`${tag}a-${S.name}-start`);
     await S.play(); await ended(i); await pause(2500); await shot(`${tag}b-${S.name}-end`); console.log('  the record as the step ends:', await record());
     console.log('  buttons on the last screen:', await F.evaluate(() => [...document.querySelectorAll('button')].filter((x) => getComputedStyle(x).display !== 'none').map((x) => x.textContent).join(' | ')));
     if (i < 6 && i + 1 < TO) await click(S.next || 'Go on to the next part'); }
-  if (TO === 7) { now = 'back at the start screen'; await p.getByRole('button', { name: 'Back to the start screen', exact: true }).click(); await p.waitForFunction(() => window.game.step === -1 && window.game.home); await p.waitForTimeout(8000); await shot('8-back-at-the-start-screen'); }
+  if (TO === 7) { now = 'back at the start screen'; await pageClick('Back to the start screen'); await p.waitForFunction(() => window.game.step === -1 && window.game.home); await p.waitForTimeout(8000); await shot('8-back-at-the-start-screen'); }
   console.log('THE RECORD AT THE END:', await record()); await finish();
 } catch (e) { errors++; console.log('FAILED in', now, '-', e.message.split('\n')[0]); try { await shot('failed'); console.log('  the record:', await record()); } catch (x) { /* no picture */ } await finish(1); }

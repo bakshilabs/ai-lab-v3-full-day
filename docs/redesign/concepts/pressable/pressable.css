@@ -34,7 +34,7 @@
 /* the shine: a band of light that crosses the face every few seconds */
 [data-press="wait"]:not([data-press-shine="no"])::after, [data-press="next"]:not([data-press-shine="no"])::after {
   content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(105deg, rgba(255,255,255,0) 38%, rgba(255,255,255,.85) 50%, rgba(255,255,255,0) 62%) no-repeat;
+  background: linear-gradient(105deg, rgba(255,255,255,0) 40%, rgba(255,255,255,.5) 50%, rgba(255,255,255,0) 60%) no-repeat;
   background-size: 260% 100%; background-position: 160% 0; animation: press-shine 3.4s ease-in-out infinite; animation-delay: var(--press-d2, 0s); }
 [data-press="next"]:not([data-press-shine="no"])::after { animation-duration: 2.6s; }
 @keyframes press-shine { 0%, 62% { background-position: 160% 0; } 100% { background-position: -60% 0; } }
@@ -47,10 +47,10 @@
 
 /* sparkles: small stars round the edge (pressable.js puts them in this layer) */
 .press-sparks { position: fixed; inset: 0; pointer-events: none; z-index: 2147483000; overflow: hidden; }
-.press-spark { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; pointer-events: none;
-  background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0l2.4 7.6L20 10l-7.6 2.4L10 20l-2.4-7.6L0 10l7.6-2.4z' fill='%23fff7c2' stroke='%23e0a000' stroke-width='1'/%3E%3C/svg%3E");
+.press-spark { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; pointer-events: none;
+  background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0l2.4 7.6L20 10l-7.6 2.4L10 20l-2.4-7.6L0 10l7.6-2.4z' fill='%23ffe86b' stroke='%23b87800' stroke-width='1.2'/%3E%3C/svg%3E");
   filter: drop-shadow(0 0 3px rgba(255, 200, 40, .9)); animation: press-spark .9s ease-out forwards; }
-.press-spark.big { width: 22px; height: 22px; margin: -11px 0 0 -11px; }
+.press-spark.big { width: 28px; height: 28px; margin: -14px 0 0 -14px; }
 @keyframes press-spark { 0% { opacity: 0; transform: scale(.2) rotate(0deg); } 35% { opacity: 1; transform: scale(1) rotate(40deg); } 100% { opacity: 0; transform: scale(.4) rotate(90deg); } }
 
 /* ---- things that only tell ---- */

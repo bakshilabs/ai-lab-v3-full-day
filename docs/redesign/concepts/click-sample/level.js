@@ -159,7 +159,7 @@ function valley() {
   for (const x of [-4, -2, 0, 2, 4]) B(deck, x, -6.1, 0.24, 0.24, 0.45, 1.15, '#8a5f38'); B(deck, 0, -6.1, 8.4, 0.26, 1.5, 0.2, '#a87645'); B(deck, 0, -6.1, 8.4, 0.16, 0.95, 0.14, '#a87645');
   for (const x of [-4.1, 4.1]) { B(deck, x, -2.6, 0.2, 7, 1.5, 0.2, '#a87645'); for (const z of [-3.6, -1.2, 0.9]) B(deck, x, z, 0.24, 0.24, 0.45, 1.15, '#8a5f38'); }
   const kid = fig(deck, -2.4, 0.45, -1.6, { ...FAMILY[0], pack: '#ffd257', turn: 0.5, arms: ['up', 'down'], head: -0.3 }), mum = fig(deck, -0.6, 0.45, -3.4, { ...FAMILY[1], turn: 2.5, head: 0.5, arms: ['down', 'fwd'] }), dad = fig(deck, 1.1, 0.45, -3.0, { ...FAMILY[2], turn: -2.6, head: -0.4, pack: '#c98a5a' });
-  const brolly = group(deck, 0.2, 0.45, -3.2); B(brolly, 0, 0, 0.1, 0.1, 1.2, 1.9, '#1f2a44'); B(brolly, 0, 0, 3.6, 3, 3.05, 0.18, '#e0503a', { raw: true }); B(brolly, 0, 0, 2.4, 2, 3.23, 0.16, '#f07a5f', { raw: true }); B(brolly, 0, 0, 1, 0.9, 3.39, 0.14, '#e0503a', { raw: true });   // red in the click sample: yellow is only for what can be pressed brolly.scale.setScalar(0.01); brolly.visible = false;
+  const brolly = group(deck, 0.2, 0.45, -3.2); B(brolly, 0, 0, 0.1, 0.1, 1.2, 1.9, '#1f2a44'); B(brolly, 0, 0, 3.6, 3, 3.05, 0.18, '#e0503a', { raw: true }); B(brolly, 0, 0, 2.4, 2, 3.23, 0.16, '#f07a5f', { raw: true }); B(brolly, 0, 0, 1, 0.9, 3.39, 0.14, '#e0503a', { raw: true }); brolly.scale.setScalar(0.01); brolly.visible = false;   // red in the click sample: yellow is only for what can be pressed
 
   // ---- the path from the hill down to the river, a small tree beside every place that is "beside a tree", and the puddles on the meadow ----
   const SAND = '#e6d3a1'; B(g, 10.6, -6.9, 1.3, 22.2, 0.5, 0.07, SAND);
@@ -270,7 +270,7 @@ function valley() {
       else { N.green--; used.set(i, 'green'); hush(); famAt(); addGreen(i); chime(); } draw(); };
     P.forEach(([x, y, z], i) => { const free = () => open && !used.has(i) && N[tool] > 0, taken = () => open && used.has(i) && used.get(i) !== 'green';
       const a = hitBox(s, g, x, y, z, 3.3, 0.35, 3.3, free, () => put(i)), b = hitBox(s, g, x, y, z, 2.9, 2.9, 2.6, taken, () => takeBack(used.get(i)));
-      a.lure = lure(g, x, y, z, 1.95, 2.6, free); b.lure = lure(g, x, y, z, 2.15, 1.2, taken, true); });   // an empty place: ring, beam and sparkles; a placed home (a tap takes it back): a smaller set
+      a.lure = lure(g, x, y, z, 1.75, 1.6, free); b.lure = lure(g, x, y, z, 2.05, 0.9, taken, true); });   // an empty place: ring, beam and sparkles; a placed home (a tap takes it back): a smaller set
     s.spot = (name, i) => [P[i][0], P[i][1] + 0.3, P[i][2]]; };
 
   // ---- the town, seen from close by. The family now stands at its own home, and the rain comes once more ------------------------------

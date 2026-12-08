@@ -22,7 +22,7 @@ const shot = async (name, ms = 900) => { await pause(ms); const file = path.join
 const state = () => p.evaluate(() => `step "${document.getElementById('step').textContent}", busy ${window.part.busy}, progress ${window.part.progress.toFixed(2)}, buttons: ${[...document.querySelectorAll('button')].map((x) => x.textContent + (x.disabled ? ' (off)' : '')).join(' | ')}`);
 const until = async (what, fn, arg) => { const t0 = Date.now(); let told = false; for (;;) { if (await p.evaluate(fn, arg)) return; if (!told && Date.now() - t0 > 120000) { told = true; console.log('STILL WAITING for', what, '-', await state()); } if (Date.now() - t0 > 600000) { console.log('GAVE UP waiting for', what); errors++; await done(); } await p.waitForTimeout(500); } };
 const has = (t) => until(`the button "${t}"`, (t) => [...document.querySelectorAll('button')].some((x) => x.textContent === t && !x.disabled), t);
-const click = async (t) => { await has(t); await p.getByRole('button', { name: t, exact: true }).click({ timeout: 240000 }); };
+const click = async (t) => { await has(t); await p.getByRole('button', { name: t, exact: true }).click({ force: true, timeout: 240000 }); };
 const tap = async (kind, id) => { const q = await p.evaluate(([kind, id]) => window.part.at(kind, id), [kind, id]); await p.mouse.move(q[0], q[1]); await p.waitForTimeout(250); await p.mouse.click(q[0], q[1]); };
 const during = async (name, share) => { await until(`${name} (the morning at ${share})`, (share) => window.part.busy && window.part.progress >= share, share); await shot(name, 0); };
 
@@ -37,11 +37,11 @@ await click('Line everyone up'); await has('Change the route'); await shot('morn
 await click('Change the route'); await shot('edit', 1800); await tap('stop', 'farHomes'); await shot('pin-at-the-far-homes', 1000);
 await click('Start the morning'); await during('morning-2-running', 0.55); await has('Line everyone up'); await shot('morning-2-who-was-late', 1200);
 await click('Line everyone up'); await has('Keep this morning'); await shot('two-mornings-side-by-side', 1200);
-await p.click('[data-keep="1"]'); await has('Change the route again'); await shot('morning-2-kept', 1200);
+await p.click('[data-keep="1"]', { force: true }); await has('Change the route again'); await shot('morning-2-kept', 1200);
 await click('Change the route again'); await shot('edit-again', 1800); await tap('stop', 'hospital'); await shot('hospital-pin-out', 1000);
 await click('Start the morning'); await during('morning-3-running', 0.6); await has('Line everyone up'); await shot('morning-3-who-was-left', 1200);
 await click('Line everyone up'); await has('Keep this morning'); await shot('two-mornings-again', 1200);
-await p.click('[data-keep="2"]'); await has('This is my bus line'); await shot('morning-3-kept', 1500);
+await p.click('[data-keep="2"]', { force: true }); await has('This is my bus line'); await shot('morning-3-kept', 1500);
 await click('This is my bus line'); await shot('your-line', 1500); await click('Green'); await click('The Clock Tower Line'); await shot('your-line-green');
 await p.evaluate(() => { window.part.hold = true; }); await click('See your bus'); await until('the bus in the street', () => window.part.street >= 0.5); await shot('the-bus-is-coming', 3000); await p.evaluate(() => { window.part.hold = false; });
 await has('Play again'); await shot('the-bus-has-arrived', 1500);

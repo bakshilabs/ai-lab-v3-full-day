@@ -1,6 +1,7 @@
 // Sky Rules, step 3 of Sky Routes, built exactly from BRIEF.md in this folder. Every word on the screen is a placeholder and comes from the brief.
 // The child paints no-fly zones on the town, sets the gap and the heights, and sends eight flights in three waves. The sums are in model.js.
 import { $, btn, esc, ui, says, setStep, setPlace, meter, MARK } from '../../../level-kit/shell.js';
+import { skyPress } from '../../press/press.js';
 import { THREE, newScene, setScene, start, glide, plate, project, cam, canvas, QS, SPEED, ease, hot, view } from '../../../level-kit/stage.js';
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { buildDistrict, districtLook, applyLook } from '../../district/district.js';
@@ -272,7 +273,7 @@ function addPin(pin) {
   const y = pin.at[1] + 1.5, same = pins.filter((q) => Math.hypot(q.home[0] - pin.at[0], q.home[2] - pin.at[2]) < 4).length, side = same ? (same % 2 ? 1 : -1) * Math.ceil(same / 2) * 7 : 0;   // pins at one place stand side by side across the picture
   const at = [pin.at[0] + 0.69 * side, pin.at[1], pin.at[2] + 0.72 * side];
   const g = groundAt(at[0], at[2]), post = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, Math.max(0.5, y - g), 6), new THREE.MeshBasicMaterial({ color: '#ffffff' })); post.position.set(at[0], (y + g) / 2, at[2]); s.g.add(post);
-  const p = plate(s, '', [at[0], y, at[2]], 'pin'); p.el.innerHTML = PIN_FACE[pin.kind] || '!'; p.el.title = ''; p.el.setAttribute('role', 'button'); p.el.dataset.kind = pin.kind;
+  const p = plate(s, '', [at[0], y, at[2]], 'pin'); p.el.innerHTML = PIN_FACE[pin.kind] || '!'; p.el.title = ''; p.el.setAttribute('role', 'button'); p.el.dataset.kind = pin.kind; p.el.dataset.pressShine = 'no';   /* its ::after is the larger place to click (the click revision keeps it, without the shine) */
   Object.assign(p, { post, at, home: pin.at, y, text: pin.text, kind: pin.kind }); pins.push(p);
   // one pin's words at a time: the pin under the pointer shows its words, and a click keeps them until another pin is clicked or the same one again (review, 6 Dec 2026)
   const open = (sticky) => { closePinSay(); pinSay = plate(s, p.text, [p.at[0], p.y, p.at[2]], 'pinsay'); pinSay.of = p; pinSay.sticky = sticky; p.el.classList.add('open'); spreadPins(clearNums(untangle())); };
@@ -553,3 +554,9 @@ if (AT_STEP === 'result' || AT_STEP === 'end') {
 } else stepBuild(true);
 C.firstAction = +((performance.now() - T0) / 1000).toFixed(2);
 if (QS.get('lowhold')) { cut = { name: QS.get('lowhold'), w: 1 }; document.body.classList.add('cut'); areaSigns(false); }   // ?lowhold=school holds a low view, for checking only
+
+// ---- what can be pressed (the click revision, CLICKABLE-AND-CLUTTER.md, 7 December 2026) ----------------------------------------------------------
+// the settings of the gap and the heights, the knob of the slider, the pins of a result (they open their words), the earlier tests and the buttons.
+// A setting already chosen is not pressable. The squares of the town are painted by click or drag on the whole board: a lure on each of about ninety
+// squares would bury the town, and lures on some would steer the child's rules, so the board keeps its own yellow outline under the pointer (CLICK-AUDIT.md)
+skyPress({ title: 'Sky Rules', press: '.stop, .pick, .slider .knob, .plate.pin, .trybtn, .pg', off: (el) => ((el.classList.contains('stop') || el.classList.contains('pick') || el.classList.contains('trybtn')) && el.classList.contains('on')) || (el.classList.contains('knob') && S.step !== 'build') });

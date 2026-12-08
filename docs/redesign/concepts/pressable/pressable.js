@@ -18,12 +18,12 @@ export function markPressable(el, kind = 'wait') { if (!el) return; if (kind ===
 // A thing can be pressed only if it is there, can be seen, and is not disabled
 function visible(el) { if (el.disabled || el.getAttribute('aria-disabled') === 'true') return false; const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false; const cs = getComputedStyle(el); return cs.visibility !== 'hidden' && cs.display !== 'none' && cs.opacity !== '0'; }
 
-// Marks the game's pressable things by itself. press: a CSS selector for everything that can be pressed. next: a selector for the most likely next press
+// Marks the game's pressable things by itself. A thing with data-press-own is left to whoever marks it (the corner button does). press: a CSS selector for everything that can be pressed. next: a selector for the most likely next press
 // (one or a few). off(el): optional, true when a thing that matches press cannot be pressed now (a chosen tool, a part that is all used). Things that are
 // disabled or hidden are off without being named. It looks again whenever the page changes and four times a second, so the effects stop the moment a
 // thing can no longer be pressed. It also draws the sparkles. Gives back stop()
 export function watchPressable({ press, next = '', off = () => false, root = document, sparkles = true } = {}) {
-  const update = () => { for (const el of root.querySelectorAll(press)) { const ok = visible(el) && !off(el); markPressable(el, !ok ? 'off' : next && el.matches(next) ? 'next' : 'wait'); } };
+  const update = () => { for (const el of root.querySelectorAll(press)) { if (el.hasAttribute('data-press-own')) continue; const ok = visible(el) && !el.disabled && !off(el); markPressable(el, !ok ? 'off' : next && el.matches(next) ? 'next' : 'wait'); } };
   let queued = false; const mo = new MutationObserver(() => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; update(); }); });
   mo.observe(root === document ? document.body : root, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'disabled', 'hidden', 'style'] });
   update(); const iv = setInterval(() => { update(); if (sparkles) sparkleRound(); }, 260);
@@ -40,10 +40,13 @@ function sparkleRound() { if (document.hidden) return; for (const el of document
 
 // ---- the opening title --------------------------------------------------------------------------------------------------------------
 // into is the element that holds the picture (it needs position: relative or absolute). small is the line above (the town), big the title (the level)
-let titleEl = null, titleT = 0;
+let titleEl = null, titleT = 0, titleN = 0;
 export function showTitle(into, small, big, ms = 3000) { if (!titleEl || titleEl.parentNode !== into) { titleEl = document.createElement('div'); titleEl.className = 'press-title gone'; titleEl.setAttribute('aria-hidden', 'true'); into.append(titleEl); }
   titleEl.replaceChildren(); if (small) { const s = document.createElement('small'); s.textContent = small; titleEl.append(s); } const b = document.createElement('b'); b.textContent = big || ''; titleEl.append(b);
-  titleEl.classList.remove('gone'); clearTimeout(titleT); titleT = setTimeout(() => titleEl.classList.add('gone'), ms); return titleEl; }
+  titleEl.classList.remove('gone'); clearTimeout(titleT);
+  // the three seconds count from when the page has loaded and drawn twice, so that a slow first load does not eat them
+  const me = ++titleN, go = () => requestAnimationFrame(() => requestAnimationFrame(() => { if (me === titleN) titleT = setTimeout(() => titleEl.classList.add('gone'), ms); }));
+  if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true }); return titleEl; }
 
 // ---- the corner button ----------------------------------------------------------------------------------------------------------------
 // into: the element to put it in. where: optional plain words beside the controls, as [big, small]. items: a list of controls, each
@@ -52,7 +55,7 @@ export function showTitle(into, small, big, ms = 3000) { if (!titleEl || titleEl
 // without the pointer on it, or at once on a click anywhere else. Gives back { el, open, close }
 export function cornerButton({ into, where = null, items = [], buttonClass = '', label = 'Menu', closeAfter = 5000 }) {
   const box = document.createElement('div'); box.className = 'press-corner';
-  const b = document.createElement('button'); b.type = 'button'; b.className = `press-corner-btn ${buttonClass}`; b.setAttribute('aria-label', label); b.setAttribute('aria-expanded', 'false');
+  const b = document.createElement('button'); b.type = 'button'; b.className = `press-corner-btn ${buttonClass}`; b.setAttribute('aria-label', label); b.setAttribute('aria-expanded', 'false'); b.dataset.pressOwn = '';   // watchPressable leaves it alone: it is off while open
   b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>';
   const menu = document.createElement('div'); menu.className = 'press-corner-menu'; box.append(b, menu); into.append(box); markPressable(b, 'wait');
   let t = 0; const close = () => { clearTimeout(t); box.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); markPressable(b, 'wait'); };
@@ -71,20 +74,20 @@ export function cornerButton({ into, where = null, items = [], buttonClass = '',
 // A lure is a yellow ring on the ground that pulses outward and fades, a steady ring that breathes, a soft beam of light above that breathes, and sparkles.
 // It is shown only while can() is true. It adds no click handling: the game keeps its own way of tapping things
 export function makeLures(THREE, camera, canvas, { colour = '#ffd84a', bright = 1.6 } = {}) {
-  const list = [], col = new THREE.Color(colour).multiplyScalar(bright), beamCol = new THREE.Color('#ffe27a').multiplyScalar(1.3), v = new THREE.Vector3();
+  const list = [], col = new THREE.Color(colour).multiplyScalar(bright), beamCol = new THREE.Color('#fff1b0'), v = new THREE.Vector3();
   const toPage = (x, y, z) => { v.set(x, y, z).project(camera); const r = canvas.getBoundingClientRect(); return v.z > 1 ? null : [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; };
   function add(parent, { x = 0, y = 0, z = 0, r = 1, beam = 2.5, small = false, can = () => true } = {}) {
     const g = new THREE.Group(); g.position.set(x, y + 0.08, z); parent.add(g);
     const mat = (o) => new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: o, depthWrite: false, side: THREE.DoubleSide });
     const ringM = mat(0.9), steadyM = mat(0.85), ring = new THREE.Mesh(new THREE.RingGeometry(r * 0.9, r, 48), ringM), steady = new THREE.Mesh(new THREE.RingGeometry(r * 0.86, r, 48), steadyM);
     ring.rotation.x = steady.rotation.x = -Math.PI / 2; steady.position.y = 0.01; g.add(ring, steady);
-    let beamM = null; if (beam > 0) { beamM = new THREE.MeshBasicMaterial({ color: beamCol, transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }); const m = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.55, r * 0.85, beam, 24, 1, true), beamM); m.position.y = beam / 2; g.add(m); }
+    let beamM = null; if (beam > 0) { beamM = new THREE.MeshBasicMaterial({ color: beamCol, transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide }); const m = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.55, r * 0.85, beam, 24, 1, true), beamM); m.position.y = beam / 2; g.add(m); }
     // where the lure is in the world, for the sparkles: kept up to date from its parent
     const q = { g, ring, steady, ringM, steadyM, beamM, r, beam, small, can, ph: Math.random() * 6.28, next: 0 }; list.push(q); return q; }
   const w = new THREE.Vector3();
   function tick(t, hovered = null) { for (const q of list) { const on = !!q.can(); q.g.visible = on; if (!on) continue; const hov = hovered === q, grow = hov ? 1.25 : 1, k = (t * 0.7 + q.ph / 6.28) % 1, br = Math.sin(t * Math.PI + q.ph) * 0.5 + 0.5;
       q.ring.scale.setScalar((1 + k * 0.75) * grow); q.ringM.opacity = (1 - k) * 0.95; q.steady.scale.setScalar(grow * (1 + br * 0.08)); q.steadyM.opacity = 0.6 + br * 0.4;
-      if (q.beamM) q.beamM.opacity = (q.small ? 0.08 : 0.13) + br * (q.small ? 0.08 : 0.15) + (hov ? 0.12 : 0);
+      if (q.beamM) q.beamM.opacity = (q.small ? 0.03 : 0.05) + br * (q.small ? 0.04 : 0.08) + (hov ? 0.1 : 0);   // soft: a field of strong beams would hide the ground the child has to judge
       if (t > q.next) { q.next = t + (q.small ? 0.7 : 0.35) + Math.random() * 0.4; q.g.getWorldPosition(w); const a = Math.random() * 6.28, h = Math.random() * Math.max(0.6, q.beam * 0.85); const p = toPage(w.x + Math.cos(a) * q.r, w.y + 0.2 + h, w.z + Math.sin(a) * q.r); if (p) sparkle(p[0], p[1], !q.small); } } }
   return { add, tick, list, remove(q) { const i = list.indexOf(q); if (i >= 0) list.splice(i, 1); if (q.g.parent) q.g.parent.remove(q.g); } };
 }

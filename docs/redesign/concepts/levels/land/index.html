@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-GB">
+<html lang="en-GB" data-press-kit>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,18 +11,22 @@
   /* small pictures that stand in front of a result sentence, and the two part buttons of the play break */
   .evpic { width: 40px; height: 30px; vertical-align: -9px; margin-right: 2px; }
   .tok.mini.land { width: 104px; }
-  .plate.line { background: #fff; font-size: 16px; }
-  /* the three buttons of the look step, over the top of the picture and under the title of the step */
-  .lookbar { position: absolute; left: 0; right: 0; top: 78px; display: flex; justify-content: center; gap: 10px; z-index: 4; }
-  .lookchip { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 14px 4px 8px; font-size: 18px; background: var(--ui-sun); }
-  .lookchip.seen { background: #fff; } .lookchip.on { outline: 4px solid var(--ui-sun); outline-offset: 2px; }
+  /* Since 7 Dec 2026 (docs/redesign/CLICKABLE-AND-CLUTTER.md): the line of mud is plain words; the look buttons sit at the top, because the title of the step is gone;
+     what a person says has a pale ground and a small tail, with no dark edge; the river meter shows only its title and bar, because its row name and sentence repeated Florence */
+  .plate.line { font: 800 18px/1.1 var(--ui-display); }
+  .lookbar { position: absolute; left: 0; right: 0; top: 16px; display: flex; justify-content: center; gap: 14px; z-index: 4; }
+  .lookchip { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 4px 16px 4px 8px; font-size: 18px; }
+  .lookchip.on { transform: translateY(5px); box-shadow: 0 0 0 var(--ui-ink); }
   .lookchip .tagpic { width: 36px; height: 30px; }
-  /* what the people at a door say. A worried sentence has a dashed edge and a small mark in front of it, so that it is not told from a glad one by colour */
-  .plate.talk { background: #fff; font: 700 16px/1.15 var(--ui-body); border-radius: 14px 14px 14px 2px; z-index: 3; }
-  .plate.talk.worry { border-style: dashed; background: var(--ui-paper-dim, #efe6d2); } .plate.talk.worry::before { content: "!"; display: inline-block; width: 18px; height: 18px; margin-right: 6px; border-radius: 50%; background: var(--ui-ink); color: #fff; font: 800 14px/18px var(--ui-display); text-align: center; }
+  .plate.talk { padding: 7px 12px 8px; background: #fffdf6; border-radius: 14px; box-shadow: 0 2px 6px rgba(31,42,68,.18); text-shadow: none; font: 700 16px/1.15 var(--ui-body); z-index: 3; }
+  .plate.talk::after { content: ''; position: absolute; left: 18px; bottom: -9px; border: 9px solid transparent; border-top-color: #fffdf6; border-bottom: 0; }
+  .plate.talk.worry { background: #f1e7d3; } .plate.talk.worry::after { border-top-color: #f1e7d3; }
+  .plate.talk.worry::before { content: "!"; display: inline-block; width: 18px; height: 18px; margin-right: 6px; border-radius: 50%; background: var(--ui-ink); color: #fff; font: 800 14px/18px var(--ui-display); text-align: center; }
+  .sws { grid-template-columns: repeat(4, 44px); } .sw { width: 44px; height: 44px; }
+  .meterbox small, .mrow em, .mrow > span { display: none; } .mrow { grid-template-columns: auto; padding: 0; }
   /* the kit's sign that keeps the first result in view sits at the bottom left of the picture, over the river, so that it does not hide the homes */
   #first.first { top: auto; bottom: 16px; }
-  @media (max-width: 1100px) { .lookbar { top: 68px; gap: 6px; } .lookchip { font-size: 15px; min-height: 40px; } .plate.talk { font-size: 14px; } }
+  @media (max-width: 1100px) { .lookbar { top: 70px; gap: 10px; } .lookchip { font-size: 16px; min-height: 46px; } .plate.talk { font-size: 14px; } }
 </style>
 </head>
 <body>

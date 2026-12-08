@@ -95,7 +95,10 @@ for (const page of ['leader.html', 'trailer.html', 'welcome.html']) if (fs.exist
   const want = ['ui/tokens.css', 'concepts/kit-v2.js', 'animation/vox.js', 'animation/three.module.min.js', 'animation/inter.woff2', 'animation/bricolage.woff2', 'animation/florence-sprite.webp',
     'concepts/game/index.html', 'concepts/game/game.js', 'concepts/game/town.js', 'concepts/game/game.css', 'concepts/trial/index.html', 'concepts/trial/trial.js', 'concepts/trial/home.js'];
   const dirFiles = (rel, ok) => fs.readdirSync(path.join(RD, rel)).filter(ok).map((f) => `${rel}/${f}`);
-  want.push(...dirFiles('concepts/level-kit', (f) => f.endsWith('.js') || f === 'kit.css'));
+  want.push(...dirFiles('concepts/level-kit', (f) => f.endsWith('.js') || f === 'kit.css' || f === 'press.css'));
+  // the shared effects for things that can be pressed, and the opening title and corner button (owner, 7 Dec 2026: docs/redesign/CLICKABLE-AND-CLUTTER.md).
+  // The kit and the debrief load them from eco-town/concepts/pressable/
+  want.push(...dirFiles('concepts/pressable', (f) => f === 'pressable.js' || f === 'pressable.css'));
   want.push(...dirFiles('concepts/level-kit/sounds', (f) => f.endsWith('.mp3'))); // the kit's recorded sounds (Kenney, public domain)
   want.push('concepts/game/music.js', ...dirFiles('concepts/game/music', (f) => f.endsWith('.mp3'))); // each level's background music (served from KV, see worker/deploy.mjs)
   for (const l of ['land', 'getting-around', 'food', 'power', 'school']) want.push(...dirFiles(`concepts/levels/${l}`, (f) => /\.(js|css)$/.test(f) || f === 'index.html'));
@@ -107,7 +110,7 @@ for (const page of ['leader.html', 'trailer.html', 'welcome.html']) if (fs.exist
   want.push(...dirFiles('concepts/debrief', (f) => /\.(js|css)$/.test(f)), 'concepts/game/records.js', 'concepts/game/notice-board.js', 'concepts/game/notice-board.css');
   // Sky Routes, the third game (id 'drone'): its start page is eco-town/concepts/sky-routes/game/index.html, its town is concepts/sky-routes/district/, and each level's page
   // is opened in a frame from concepts/sky-routes/levels/. It also uses the level kit, City Streets' district, alive and journey files (copied above) and the Eco Town music.
-  for (const d of ['game', 'district', 'levels/0-opening', 'levels/0-opening/journey', 'levels/1-pilot-licence', 'levels/2-landing-pads', 'levels/3-sky-rules', 'levels/4-make-way', 'levels/5-thirty-in-the-sky', 'levels/6-closing']) want.push(...dirFiles(`concepts/sky-routes/${d}`, play));
+  for (const d of ['game', 'district', 'press', 'levels/0-opening', 'levels/0-opening/journey', 'levels/1-pilot-licence', 'levels/2-landing-pads', 'levels/3-sky-rules', 'levels/4-make-way', 'levels/5-thirty-in-the-sky', 'levels/6-closing']) want.push(...dirFiles(`concepts/sky-routes/${d}`, play));
   for (const rel of want) { fs.mkdirSync(path.dirname(path.join(NEW, rel)), { recursive: true }); fs.copyFileSync(path.join(RD, rel), path.join(NEW, rel)); }
   console.log(`eco-town/: the new Eco Town game, City Streets and Sky Routes, ${want.length} files`);
 }

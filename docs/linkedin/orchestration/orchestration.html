@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Orchestration</title>
+<style>
+  :root { --cream: #FBF5EA; --navy: #1F2A44; }
+  html, body { margin: 0; padding: 0; background: var(--cream); }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1200" height="900"></canvas>
+<script>
+// Deterministic animation: everything is drawn from the time t (seconds).
+// window.setTime(t) draws one exact frame. Opening the page plays it in a loop.
+const W = 1200, H = 900, T = 15;           // one loop lasts 15 seconds
+const C = {
+  cream: '#FBF5EA', navy: '#1F2A44', mute: '#5B6478', orange: '#D97757',
+  orangeDk: '#B85E40', accent: '#2A8C82', accentLt: '#CDE7E3', paper: '#FFFFFF',
+  tileOff: '#F1E6D3', tileLine: '#E2D2B8', green: '#3E8E5A', amber: '#C27C14',
+  hat: '#E9B949', person: '#6B7A99', panel: '#F5ECDD'
+};
+const FONT = 'Inter, "DejaVu Sans", Arial, sans-serif';
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+
+// ---------- helpers ----------
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const easeOut = x => 1 - Math.pow(1 - x, 3);
+const pop = x => { if (x <= 0) return 0; if (x >= 1) return 1; const s = 1.70158 * 1.3; const y = x - 1; return 1 + (s + 1) * y * y * y + s * y * y; };
+const lerp = (a, b, k) => a + (b - a) * k;
+
+function font(size, weight = 600) { return `${weight} ${size}px ${FONT}`; }
+function text(str, x, y, size, opts = {}) {
+  ctx.save();
+  ctx.font = font(size, opts.weight || 600);
+  ctx.fillStyle = opts.color || C.navy;
+  ctx.textAlign = opts.align || 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText(str, x, y);
+  ctx.restore();
+}
+// shrink to fit a width, never below the minimum size
+function fitText(str, x, y, size, maxW, opts = {}) {
+  let s = size;
+  ctx.font = font(s, opts.weight || 600);
+  while (ctx.measureText(str).width > maxW && s > (opts.min || 26)) { s -= 1; ctx.font = font(s, opts.weight || 600); }
+  text(str, x, y, s, opts);
+}
+function rrect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function pill(str, cx, cy, kind) {
+  ctx.save();
+  ctx.font = font(22, 700);
+  const w = ctx.measureText(str).width + 24, h = 32;
+  rrect(cx - w / 2, cy - h / 2, w, h, 16);
+  if (kind === 'fable') { ctx.fillStyle = C.navy; ctx.fill(); }
+  else if (kind === 'opus') { ctx.fillStyle = C.paper; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = C.navy; ctx.stroke(); }
+  else if (kind === 'live') { ctx.fillStyle = C.green; ctx.fill(); }
+  else if (kind === 'finishing') { ctx.fillStyle = C.paper; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = C.amber; ctx.stroke(); }
+  ctx.fillStyle = (kind === 'fable' || kind === 'live') ? C.cream : (kind === 'finishing' ? C.amber : C.navy);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(str, cx, cy + 1);
+  ctx.restore();
+}
+function withAlpha(a, fn) { if (a <= 0.001) return; ctx.save(); ctx.globalAlpha *= a; fn(); ctx.restore(); }
+function withScale(cx, cy, s, fn) { if (s <= 0.001) return; ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s); ctx.translate(-cx, -cy); fn(); ctx.restore(); }
+
+// ---------- the Clawd bot, drawn in chunky pixels ----------
+// Body grid: 14 columns by 8 rows. X = body, E = eye, . = empty.
+const BODY = [
+  '..XXXXXXXXXX..',
+  '..XXXXXXXXXX..',
+  '..XXEXXXXEXX..',
+  'XXXXEXXXXEXXXX',
+  'XXXXXXXXXXXXXX',
+  '..XXXXXXXXXX..',
+  '..X.X....X.X..',
+  '..X.X....X.X..'
+];
+function drawBot(cx, cy, o) {
+  const c = o.cell || 5, t = o.t || 0, seed = o.seed || 0;
+  const bob = Math.round(Math.sin(2 * Math.PI * (t + seed * 0.37)) * 2.5 * (o.still ? 0 : 1));
+  const blinkPhase = ((t + seed * 0.71) % 3 + 3) % 3;
+  const blink = blinkPhase < 0.14;
+  const x0 = Math.round(cx - 7 * c), y0 = Math.round(cy - 4 * c + bob);
+  const px = (col, row, w = 1, h = 1, color = C.orange) => { ctx.fillStyle = color; ctx.fillRect(x0 + col * c, y0 + row * c, w * c, h * c); };
+  // shadow
+  ctx.save(); ctx.fillStyle = 'rgba(31,42,68,0.10)';
+  ctx.beginPath(); ctx.ellipse(cx, cy + 4 * c + 3, 6 * c - bob, 1.1 * c, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  // legs stay on the ground: draw legs separately without bob
+  for (let r = 0; r < BODY.length; r++) for (let k = 0; k < 14; k++) {
+    const ch = BODY[r][k];
+    if (r >= 6) { if (ch === 'X') { ctx.fillStyle = C.orange; ctx.fillRect(x0 + k * c, Math.round(cy - 4 * c) + r * c, c, c); } continue; }
+    if (ch === 'X') px(k, r);
+    else if (ch === 'E') px(k, r, 1, 1, blink ? (r === 3 ? C.navy : C.orange) : C.navy);
+  }
+  // soft highlight on the top edge
+  px(3, 0, 8, 0.4, '#E89574');
+  const prop = o.prop;
+  if (prop === 'headset') {
+    px(1, -2, 12, 1, C.navy); px(1, -1, 1, 3, C.navy); px(12, -1, 1, 3, C.navy);
+    px(0.4, 1, 1.4, 2, C.navy); px(12.2, 1, 1.4, 2, C.navy);
+    px(12.6, 3, 0.6, 2, C.navy); px(10.5, 4.6, 2.6, 0.6, C.navy); px(9.8, 4.4, 1, 1, C.accent);
+  } else if (prop === 'hat') {
+    px(4, -3, 6, 1, C.hat); px(3, -2, 8, 1, C.hat); px(1.5, -1, 11, 1, C.hat); px(6.6, -3, 0.8, 2, '#C99A2E');
+  } else if (prop === 'clapper') {
+    // clapperboard held at the side
+    px(14.5, 1.6, 5, 3.6, C.navy);
+    const open = 0.5 + 0.5 * Math.sin(2 * Math.PI * (t * 1 + seed * 0.2));
+    ctx.save(); ctx.translate(x0 + 14.5 * c, y0 + 1.6 * c); ctx.rotate(-0.35 * open);
+    ctx.fillStyle = C.navy; ctx.fillRect(0, -1.2 * c, 5 * c, 1.1 * c);
+    ctx.fillStyle = C.cream; for (let i = 0; i < 3; i++) ctx.fillRect((0.5 + i * 1.6) * c, -1.2 * c, 0.7 * c, 1.1 * c);
+    ctx.restore();
+    px(15.3, 2.8, 3.4, 0.5, C.cream); px(15.3, 3.8, 2.2, 0.5, C.cream);
+  } else if (prop === 'cart') {
+    const roll = Math.sin(2 * Math.PI * (t / 1.5 + seed * 0.3)) * 0.8;
+    px(14.5 + roll, 2, 6, 3, C.navy); px(15.2 + roll, 0.6, 2.4, 1.4, C.accent); px(17.8 + roll, 1, 2, 1, C.hat);
+    px(13.6 + roll, 2.6, 1, 0.6, C.navy);
+    ctx.fillStyle = C.navy; ctx.beginPath(); ctx.arc(x0 + (15.8 + roll) * c, y0 + 5.6 * c, 0.75 * c, 0, 7); ctx.arc(x0 + (19.2 + roll) * c, y0 + 5.6 * c, 0.75 * c, 0, 7); ctx.fill();
+  } else if (prop === 'glass') {
+    const sw = o.sweep || 0;
+    const gx = x0 + (17.5 + sw * 1.2) * c, gy = y0 + (1.2 - sw * 0.8) * c;
+    ctx.save(); ctx.strokeStyle = C.navy; ctx.lineWidth = c * 1.1; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x0 + 13.6 * c, y0 + 3.6 * c); ctx.lineTo(gx - 1.4 * c, gy + 1.4 * c); ctx.stroke();
+    ctx.fillStyle = 'rgba(205,231,227,0.85)'; ctx.beginPath(); ctx.arc(gx, gy, 2.2 * c, 0, 7); ctx.fill();
+    ctx.lineWidth = c * 0.9; ctx.beginPath(); ctx.arc(gx, gy, 2.2 * c, 0, 7); ctx.stroke();
+    ctx.restore();
+  }
+  if (o.pill) pill(o.pill, cx, cy + 4 * c + (o.pillGap || 24), o.pill.startsWith('Fable') ? 'fable' : 'opus');
+}
+function drawPerson(cx, cy, t) {
+  const bob = Math.sin(2 * Math.PI * t) * 1.5;
+  ctx.save();
+  ctx.fillStyle = 'rgba(31,42,68,0.10)'; ctx.beginPath(); ctx.ellipse(cx, cy + 34, 30, 6, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = C.person;
+  ctx.beginPath(); ctx.arc(cx, cy - 22 + bob, 17, 0, 7); ctx.fill();
+  rrect(cx - 30, cy + 2 + bob * 0.5, 60, 32 - bob * 0.5, 16); ctx.fill();
+  ctx.fillRect(cx - 30, cy + 20, 60, 14);
+  ctx.restore();
+}
+
+// The owner: the photo in its original shape when one is given, otherwise a neutral person icon.
+let PROFILE = null;
+window.setProfile = src => new Promise(res => {
+  const im = new Image();
+  im.onload = () => { PROFILE = im; res(true); };
+  im.onerror = () => res(false);
+  im.src = src;
+});
+function drawOwner(cx, cy, t, r = 34) {
+  if (!PROFILE) { drawPerson(cx, cy, t); return; }
+  // The whole photo in its own shape (never cropped to a circle), kept small.
+  const iw = PROFILE.naturalWidth, ih = PROFILE.naturalHeight;
+  const h = r * 1.6, w = h * iw / ih, x = cx - w / 2, y = cy - 2 - h / 2;
+  ctx.drawImage(PROFILE, x, y, w, h);
+  ctx.save(); ctx.strokeStyle = C.navy; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, h); ctx.restore();
+}
+const HANDLE = '@arpanbakshi';
+function cornerHandle() { text(HANDLE, W - 28, 872, 22, { weight: 700, color: C.mute, align: 'right' }); }
+
+// ---------- small things that move ----------
+function packet(x, y, color = C.accent, r = 7) { ctx.save(); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.restore(); }
+function line(x1, y1, x2, y2, k = 1, dashed = true) {
+  if (k <= 0) return;
+  ctx.save(); ctx.strokeStyle = C.accent; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+  if (dashed) ctx.setLineDash([2, 10]);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(lerp(x1, x2, k), lerp(y1, y2, k)); ctx.stroke(); ctx.restore();
+}
+function flow(x1, y1, x2, y2, t, period, n = 2) {
+  for (let i = 0; i < n; i++) { const k = ((t / period + i / n) % 1 + 1) % 1; packet(lerp(x1, x2, k), lerp(y1, y2, k), C.accent, 5); }
+}
+function paper(x, y, s = 1, kind = 'brief') {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = 'rgba(31,42,68,0.12)'; ctx.fillRect(-15, -17, 34, 40);
+  ctx.fillStyle = C.paper; ctx.strokeStyle = C.navy; ctx.lineWidth = 2.5;
+  ctx.fillRect(-18, -21, 34, 40); ctx.strokeRect(-18, -21, 34, 40);
+  if (kind === 'sheet') {
+    ctx.fillStyle = C.orange; for (let r = 0; r < 3; r++) for (let k = 0; k < 3; k++) ctx.fillRect(-13 + k * 10, -16 + r * 11, 8, 8);
+  } else {
+    ctx.fillStyle = kind === 'rule' ? C.accent : C.navy;
+    for (let i = 0; i < 4; i++) ctx.fillRect(-13, -14 + i * 8, i === 3 ? 14 : 24, 3);
+  }
+  ctx.restore();
+}
+function bubble(x, y, w, h, str, s) {
+  withScale(x + 30, y + h + 14, s, () => {
+    ctx.save();
+    ctx.fillStyle = C.paper; ctx.strokeStyle = C.navy; ctx.lineWidth = 2.5;
+    rrect(x, y, w, h, 16); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + 22, y + h - 1); ctx.lineTo(x + 14, y + h + 16); ctx.lineTo(x + 42, y + h - 1); ctx.closePath();
+    ctx.fill(); ctx.stroke(); ctx.fillStyle = C.paper; ctx.fillRect(x + 23, y + h - 4, 18, 4);
+    ctx.restore();
+    text(str, x + w / 2, y + h / 2 + 8, 22, { weight: 600 });
+  });
+}
+function tick(cx, cy, s) {
+  withScale(cx, cy, s, () => {
+    ctx.save(); ctx.fillStyle = C.green; ctx.beginPath(); ctx.arc(cx, cy, 26, 0, 7); ctx.fill();
+    ctx.strokeStyle = C.cream; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(cx - 12, cy + 1); ctx.lineTo(cx - 3, cy + 10); ctx.lineTo(cx + 13, cy - 9); ctx.stroke(); ctx.restore();
+  });
+}
+function footer() { text('Built with Claude Code', W / 2, 872, 22, { weight: 600, color: C.mute }); }
+
+// ---------- scene 1: title ----------
+const LINEUP = [
+  { role: 'Owner', person: true },
+  { role: 'Orchestrator', prop: 'headset', pill: 'Fable 5.2' },
+  { role: 'Director', prop: 'clapper', pill: 'Fable 5.2' },
+  { role: 'Builder', prop: 'hat', pill: 'Opus 5.5' },
+  { role: 'Helper', prop: 'cart', pill: 'Opus 5.5' },
+  { role: 'Reviewer', prop: 'glass', pill: 'Fable 5.2' }
+];
+function sceneTitle(t) {
+  ctx.fillStyle = C.cream; ctx.fillRect(0, 0, W, H);
+  text('How I build apps', W / 2, 150, 64, { weight: 800 });
+  text('with a team of AI agents', W / 2, 226, 64, { weight: 800, color: C.orangeDk });
+  text('One person decides. Claude agents plan, build and review.', W / 2, 296, 28, { weight: 500, color: C.mute });
+  // the handle, clearly, with the owner's picture beside it
+  ctx.font = font(34, 800);
+  const hw = ctx.measureText(HANDLE).width, gx = W / 2 - (hw + 120 + 24) / 2;
+  drawOwner(gx + 60, 396, t, 60);
+  text(HANDLE, gx + 120 + 24, 408, 34, { weight: 800, align: 'left' });
+  LINEUP.forEach((b, i) => {
+    const cx = 120 + i * 192, cy = 612;
+    if (b.person) drawOwner(cx, cy - 4, t);
+    else drawBot(cx - (b.prop === 'cart' || b.prop === 'glass' || b.prop === 'clapper' ? 14 : 0), cy, { t, seed: i, prop: b.prop, cell: 6 });
+    text(b.role, cx, cy + 82, 24, { weight: 700 });
+    if (b.pill) pill(b.pill, cx, cy + 118, b.pill.startsWith('Fable') ? 'fable' : 'opus');
+    else pill('a person', cx, cy + 118, 'opus');
+  });
+  footer();
+}
+
+// ---------- scenes 2 to 5: the team at work ----------
+const P = { owner: [150, 170], orch: [560, 170], file: [960, 168], rev: [1040, 338] };
+const DIRS = [380, 560, 740];
+const DIR_Y = 338;
+const PANELS = [{ x: 40, label: 'Cloud' }, { x: 620, label: 'MacBook' }];
+const PANEL_Y = 428, PANEL_H = 200, PANEL_W = 540;
+const PARTS = ['Part 1', 'Part 2', 'Part 3', 'Part 4', 'Part 5', 'Part 6'];
+// a fixed shuffled order for the 36 feature tiles
+const TILE_ORDER = (() => { const a = []; for (let i = 0; i < 36; i++) a.push(i); let s = 7; for (let i = 35; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor(s / 233280 * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } const r = []; a.forEach((v, k) => r[v] = k); return r; })();
+
+const CAPTIONS = [
+  [2.4, 5.0, 'The owner decides. The orchestrator writes it down as a rule.'],
+  [5.0, 7.0, 'Directors plan each part and write a brief for every feature.'],
+  [7.0, 10.0, 'Builders build features at the same time, on two machines.'],
+  [10.0, 11.3, 'Screenshots of every screen go up. A reviewer uses the real app.'],
+  [11.3, 12.6, 'Release: pull request, merge, GitHub Pages and Cloudflare.']
+];
+function caption(t) {
+  CAPTIONS.forEach(([a, b, s]) => {
+    const al = Math.min(prog(t, a, a + 0.3), 1 - prog(t, b - 0.25, b));
+    withAlpha(al, () => fitText(s, W / 2, 64, 36, 1130, { weight: 800 }));
+  });
+}
+function sceneTeam(t) {
+  ctx.fillStyle = C.cream; ctx.fillRect(0, 0, W, H);
+  caption(t);
+
+  // --- row 1: owner, orchestrator, instruction file
+  const [ox, oy] = P.owner, [cx, cy] = P.orch, [fx, fy] = P.file;
+  line(ox + 44, oy + 6, cx - 62, oy + 6, 1);
+  line(cx + 66, cy + 6, fx - 50, fy + 6, 1);
+  drawOwner(ox, oy, t);
+  text('Owner', ox, oy + 72, 24, { weight: 700 });
+  drawBot(cx, cy, { t, seed: 1, prop: 'headset', cell: 6 });
+  text('Orchestrator', cx, cy + 66, 24, { weight: 700 });
+  pill('Fable 5.2', cx, cy + 96, 'fable');
+  // instruction file
+  ctx.save(); ctx.fillStyle = C.paper; ctx.strokeStyle = C.navy; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(fx - 38, fy - 48); ctx.lineTo(fx + 20, fy - 48); ctx.lineTo(fx + 38, fy - 30); ctx.lineTo(fx + 38, fy + 44); ctx.lineTo(fx - 38, fy + 44); ctx.closePath(); ctx.fill(); ctx.stroke();
+  const ruleK = prog(t, 4.6, 4.9);
+  for (let i = 0; i < 5; i++) { const lit = i === 4 ? ruleK : 0; ctx.fillStyle = lit > 0 ? C.accent : C.navy; if (i < 4 || ruleK > 0) ctx.fillRect(fx - 26, fy - 30 + i * 14, (i === 4 ? 52 * ruleK : (i % 2 ? 40 : 52)), 5); }
+  ctx.restore();
+  text('Instruction file', fx, fy + 74, 24, { weight: 700 });
+  withAlpha(prog(t, 4.75, 4.95) * (1 - prog(t, 6.4, 6.8)), () => withScale(fx + 46, fy - 52, pop(prog(t, 4.75, 5.05)), () => {
+    ctx.fillStyle = C.accent; rrect(fx + 4, fy - 74, 98, 36, 18); ctx.fill();
+    text('+ rule', fx + 53, fy - 48, 22, { weight: 700, color: C.cream });
+  }));
+
+  // owner's speech bubble and the packet it sends
+  const bK = pop(prog(t, 2.9, 3.35));
+  withAlpha(1 - prog(t, 4.6, 4.9), () => bubble(ox + 22, oy - 88, 296, 46, 'Feedback in plain words', bK));
+  const pk = ease(prog(t, 3.5, 4.2));
+  if (pk > 0 && pk < 1) packet(lerp(ox + 44, cx - 62, pk), oy + 6, C.accent, 10);
+  // the rule flies to the file
+  const rk = ease(prog(t, 4.15, 4.75));
+  if (rk > 0 && rk < 1) paper(lerp(cx + 40, fx - 6, rk), cy - 8 - Math.sin(rk * Math.PI) * 50, 0.9, 'rule');
+  if (t > 5.0) flow(ox + 44, oy + 6, cx - 62, oy + 6, t, 2.5, 1);
+
+  // --- row 2: directors
+  const dIn = DIRS.map((_, i) => pop(prog(t, 5.0 + i * 0.15, 5.4 + i * 0.15)));
+  DIRS.forEach((dx, i) => {
+    line(cx, cy + 116, dx, DIR_Y - 40, ease(prog(t, 5.0 + i * 0.12, 5.45 + i * 0.12)));
+  });
+  withAlpha(prog(t, 5.0, 5.3), () => {
+    text('Directors', 60, DIR_Y - 6, 26, { weight: 800, align: 'left' });
+    text('one per part', 60, DIR_Y + 24, 22, { weight: 500, align: 'left', color: C.mute });
+  });
+  DIRS.forEach((dx, i) => withScale(dx, DIR_Y + 20, dIn[i], () => drawBot(dx - 12, DIR_Y, { t, seed: 2 + i, prop: 'clapper', pill: 'Fable 5.2', pillGap: 26 })));
+  if (t > 5.6) DIRS.forEach((dx, i) => flow(cx, cy + 116, dx, DIR_Y - 40, t + i * 0.3, 1.5, 1));
+  // briefs drop down to the builders
+  DIRS.forEach((dx, i) => {
+    for (let j = 0; j < 2; j++) {
+      const k = ease(prog(t, 5.8 + i * 0.25 + j * 0.45, 6.5 + i * 0.25 + j * 0.45));
+      if (k > 0 && k < 1) paper(dx + 60 + j * 10, lerp(DIR_Y + 10, PANEL_Y + 40, k), 0.85, 'brief');
+    }
+  });
+  withAlpha(prog(t, 5.9, 6.2) * (1 - prog(t, 7.0, 7.3)), () => {
+    ctx.fillStyle = C.paper; ctx.strokeStyle = C.accent; ctx.lineWidth = 2.5; rrect(856, DIR_Y - 22, 118, 40, 20); ctx.fill(); ctx.stroke();
+    text('briefs', 915, DIR_Y + 6, 22, { weight: 700, color: C.accent });
+  });
+
+  // --- row 3: builders and helpers on two machines
+  const pIn = prog(t, 7.0, 7.35);
+  PANELS.forEach((p, pi) => {
+    withAlpha(pIn, () => {
+      ctx.save(); ctx.fillStyle = C.panel; ctx.strokeStyle = C.tileLine; ctx.lineWidth = 2.5;
+      rrect(p.x, PANEL_Y, PANEL_W, PANEL_H, 20); ctx.fill(); ctx.stroke(); ctx.restore();
+      text(p.label, p.x + 22, PANEL_Y + 36, 24, { weight: 800, align: 'left' });
+    });
+    const items = [['Builder', 'hat', 110], ['Builder', 'hat', 270], ['Helper', 'cart', 420]];
+    items.forEach(([role, prop, off], k) => {
+      const bx = p.x + off, by = PANEL_Y + 90;
+      const s = pop(prog(t, 7.15 + pi * 0.2 + k * 0.12, 7.55 + pi * 0.2 + k * 0.12));
+      withScale(bx, by + 20, s, () => {
+        drawBot(bx, by, { t, seed: 5 + pi * 3 + k, prop, cell: 5 });
+        text(role, bx + (prop === 'cart' ? 20 : 0), by + 52, 22, { weight: 700 });
+        pill('Opus 5.5', bx + (prop === 'cart' ? 20 : 0), by + 84, 'opus');
+      });
+    });
+    if (t > 7.6 && t < 10.2) { flow(p.x + 160, PANEL_Y + 90, p.x + 220, PANEL_Y + 90, t + pi, 1, 1); flow(p.x + 320, PANEL_Y + 96, p.x + 372, PANEL_Y + 96, t + pi * 0.5, 1, 1); }
+  });
+
+  // --- row 4: feature tiles for six parts of the app
+  PARTS.forEach((g, gi) => {
+    const gx = 100 + gi * 200, gy = 650;
+    withAlpha(prog(t, 7.2, 7.6), () => {
+      for (let k = 0; k < 6; k++) {
+        const tx = gx - 57 + (k % 3) * 40, ty = gy + Math.floor(k / 3) * 40;
+        const order = TILE_ORDER[gi * 6 + k];
+        const start = 7.6 + order * 0.062;
+        const f = pop(prog(t, start, start + 0.3));
+        ctx.fillStyle = C.tileOff; ctx.strokeStyle = C.tileLine; ctx.lineWidth = 2;
+        ctx.fillRect(tx, ty, 34, 34); ctx.strokeRect(tx + 1, ty + 1, 32, 32);
+        if (f > 0) withScale(tx + 17, ty + 17, f, () => { ctx.fillStyle = C.orange; ctx.fillRect(tx, ty, 34, 34); ctx.fillStyle = '#E89574'; ctx.fillRect(tx, ty, 34, 6); });
+      }
+      ctx.font = font(22, 700);
+      if (ctx.measureText(g).width > 186) { const [a, ...b] = g.split(' '); text(a, gx, gy + 110, 22, { weight: 700 }); text(b.join(' '), gx, gy + 136, 22, { weight: 700 }); }
+      else text(g, gx, gy + 110, 22, { weight: 700 });
+    });
+  });
+  // a sparkle line under the tiles while they fill
+  withAlpha(prog(t, 7.6, 7.9) * (1 - prog(t, 9.8, 10.1)), () => text('Each builder tests its feature in a real browser, then asks: am I proud of it?', W / 2, 836, 22, { weight: 600, color: C.mute }));
+
+  // --- scene 5: contact sheets go up to the reviewer
+  const rIn = pop(prog(t, 9.9, 10.3));
+  withScale(P.rev[0], P.rev[1] + 20, rIn, () => {
+    const sweep = Math.sin(prog(t, 10.7, 11.4) * Math.PI * 2) * (prog(t, 10.7, 11.4) < 1 ? 1 : 0);
+    drawBot(P.rev[0] - 20, P.rev[1], { t, seed: 11, prop: 'glass', pill: null, sweep });
+    text('Independent reviewer', P.rev[0] - 6, P.rev[1] - 46, 22, { weight: 700 });
+    pill('Fable 5.2', P.rev[0] - 20, P.rev[1] + 46, 'fable');
+  });
+  for (let i = 0; i < 4; i++) {
+    const k = ease(prog(t, 10.15 + i * 0.16, 10.85 + i * 0.16));
+    const sx = i < 2 ? 260 + i * 120 : 820 + (i - 2) * 140, sy = PANEL_Y + 30;
+    if (k > 0 && k < 1) {
+      const tx = P.rev[0] - 70, ty = P.rev[1] + 6;
+      paper(lerp(sx, tx, k), lerp(sy, ty, k) - Math.sin(k * Math.PI) * 70, 1, 'sheet');
+    }
+  }
+  tick(P.rev[0] + 70, P.rev[1] - 4, pop(prog(t, 11.3, 11.6)));
+  // release: every tile gets ticked off, a whole play-through first
+  withAlpha(prog(t, 11.4, 11.7), () => {
+    ctx.fillStyle = C.navy; rrect(230, 812, 740, 42, 21); ctx.fill();
+    text('Only after a whole run-through of the built app passes', W / 2, 841, 22, { weight: 700, color: C.cream });
+  });
+  if (t < 11.4) footer();
+}
+
+// ---------- scene 6: the principle and the loop ----------
+const LOOP = ['feedback', 'rule', 'brief', 'build', 'test', 'review', 'release'];
+function sceneEnd(t) {
+  ctx.fillStyle = C.cream; ctx.fillRect(0, 0, W, H);
+  fitText('The strongest model decides and reviews.', W / 2, 128, 50, 1120, { weight: 800 });
+  fitText('The faster model builds in parallel.', W / 2, 196, 50, 1120, { weight: 800, color: C.orangeDk });
+  // left: one Fable bot that decides and reviews; right: Opus bots building side by side
+  ctx.save(); ctx.fillStyle = C.panel; ctx.strokeStyle = C.tileLine; ctx.lineWidth = 2.5; rrect(60, 244, 1080, 250, 24); ctx.fill(); ctx.stroke(); ctx.restore();
+  drawBot(260, 350, { t, seed: 40, prop: 'glass', cell: 8 });
+  pill('Fable 5.2', 245, 440, 'fable');
+  [640, 800, 960].forEach((x, i) => drawBot(x, 350, { t, seed: 41 + i, prop: 'hat', cell: 7 }));
+  pill('Opus 5.5', 800, 440, 'opus');
+  if (t > 12.5) { flow(690, 364, 750, 364, t, 1, 1); flow(850, 364, 910, 364, t + 0.5, 1, 1); }
+  // the loop every feature goes round
+  text('Every feature goes round the same loop', W / 2, 584, 28, { weight: 700, color: C.mute });
+  ctx.font = font(24, 700);
+  const ws = LOOP.map(w => ctx.measureText(w).width + 32), gap = 40;
+  const total = ws.reduce((a, b) => a + b, 0) + gap * (LOOP.length - 1);
+  let x = (W - total) / 2;
+  const lit = Math.floor(clamp((t - 12.6) / 0.22, 0, LOOP.length));
+  const xs = [];
+  LOOP.forEach((w, i) => {
+    const cx = x + ws[i] / 2, cy = 660;
+    xs.push([x, cx]);
+    const s = pop(prog(t, 12.2 + i * 0.08, 12.5 + i * 0.08));
+    withScale(cx, cy, s, () => {
+      ctx.save(); rrect(x, cy - 24, ws[i], 48, 24);
+      if (i < lit) { ctx.fillStyle = C.accent; ctx.fill(); } else { ctx.fillStyle = C.paper; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = C.accent; ctx.stroke(); }
+      ctx.restore();
+      text(w, cx, cy + 8, 24, { weight: 700, color: i < lit ? C.cream : C.accent });
+    });
+    if (i < LOOP.length - 1) withAlpha(prog(t, 12.3 + i * 0.08, 12.6 + i * 0.08), () => {
+      const ax = x + ws[i] + 8, bx = x + ws[i] + gap - 8;
+      ctx.save(); ctx.strokeStyle = C.accent; ctx.fillStyle = C.accent; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(ax, cy); ctx.lineTo(bx - 6, cy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(bx, cy); ctx.lineTo(bx - 9, cy - 6); ctx.lineTo(bx - 9, cy + 6); ctx.closePath(); ctx.fill(); ctx.restore();
+    });
+    x += ws[i] + gap;
+  });
+  // a return arrow from release back to feedback
+  withAlpha(prog(t, 14.0, 14.3), () => {
+    const x1 = xs[LOOP.length - 1][1], x0 = xs[0][1];
+    ctx.save(); ctx.strokeStyle = C.accent; ctx.lineWidth = 3; ctx.setLineDash([2, 10]); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x1, 690); ctx.quadraticCurveTo(x1, 760, (x0 + x1) / 2, 760); ctx.quadraticCurveTo(x0, 760, x0, 694); ctx.stroke();
+    ctx.setLineDash([]); ctx.fillStyle = C.accent; ctx.beginPath(); ctx.moveTo(x0, 686); ctx.lineTo(x0 - 7, 698); ctx.lineTo(x0 + 7, 698); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  });
+  footer();
+}
+
+// ---------- timeline ----------
+function setTime(tt) {
+  const t = ((tt % T) + T) % T;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = C.cream; ctx.fillRect(0, 0, W, H);
+  const aTitle = t < 2.9 ? 1 - prog(t, 2.4, 2.9) : prog(t, 14.4, 15.0);
+  const aTeam = Math.min(prog(t, 2.4, 2.9), 1 - prog(t, 12.0, 12.5));
+  const aLive = Math.min(prog(t, 12.0, 12.5), 1 - prog(t, 14.4, 15.0));
+  // draw the scene underneath fully, the incoming one on top with its alpha
+  const layers = [[aTitle, sceneTitle], [aTeam, sceneTeam], [aLive, sceneEnd]].filter(l => l[0] > 0.001).sort((a, b) => b[0] - a[0]);
+  layers.forEach(([a, fn], i) => withAlpha(i === 0 ? 1 : a, () => fn(t)));
+  cornerHandle();
+}
+window.setTime = setTime;
+window.DURATION = T;
+
+// live preview when opened directly (the recorder adds ?still to switch it off)
+if (!location.search.includes('still')) {
+  const t0 = performance.now();
+  const loop = () => { setTime((performance.now() - t0) / 1000); requestAnimationFrame(loop); };
+  Promise.all([document.fonts ? document.fonts.ready : null, window.setProfile('profile.jpg')]).then(() => requestAnimationFrame(loop));
+} else {
+  setTime(0);
+}
+</script>
+</body>
+</html>

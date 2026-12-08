@@ -1,0 +1,56 @@
+/* What can be pressed, and less clutter (docs/redesign/CLICKABLE-AND-CLUTTER.md, owner 7 Dec 2026), for a page that uses the level kit.
+   This sheet is loaded by shell.js only on a page whose <html> element has the attribute data-press-kit. The kit is shared by Eco Town, City Streets and Sky Routes,
+   and each game turns the revision on for its own pages, so that a game that is being revised in another way is not changed under its feet.
+   Eco Town's pages all have the attribute (7 Dec 2026). It needs ../pressable/pressable.css, which shell.js loads with it. */
+/* ==== What can be pressed, and less clutter (docs/redesign/CLICKABLE-AND-CLUTTER.md, owner 7 Dec 2026) ===========================================
+   The waiting effects (a breathing glow, a sweeping shine, a hop out of step with the neighbours, sparkles, and for the most likely next press all of these
+   stronger with a ring that grows outward) come from ../pressable/pressable.css, which shell.js loads; shell.js marks every pressable thing with data-press.
+   This file gives only the game's own look of a pressable thing (yellow, dark edge, hard shadow) and the plain look of everything that only tells.
+   Tried first on a copy of Land in ../click-sample/. */
+:root { --halo: 0 0 2px #fffaf0, 0 0 5px #fffaf0, 0 0 9px #fffaf0, 0 1px 1px #fffaf0; }
+/* a sign in the picture is placed by the stage with position: absolute; everything else that can be pressed needs a box of its own for the shine */
+.btn, .word, button.tok, .sw, .gap.pick, .press-corner-btn { position: relative; }
+/* ---- 1. pressable: every button of the kit is yellow; the old white "quiet" button is now yellow too, and the old yellow one is the next press ---- */
+.btn, .word, button.tok, .sw, .plate.tap, .gap.pick, .press-corner-btn { background-color: var(--ui-sun); border: 3px solid var(--ui-ink); box-shadow: 0 5px 0 var(--ui-ink); color: var(--ui-ink); cursor: pointer; transition: background-color 110ms, box-shadow 110ms; }
+.btn:hover:not(:disabled), .word:hover, button.tok:hover:not(.used), .sw:hover, .plate.tap:hover, .gap.pick:hover, .press-corner-btn:hover { transform: none; background-color: #ffdc78; box-shadow: 0 8px 0 var(--ui-ink); }
+.btn:active:not(:disabled), .word:active, button.tok:active:not(.used), .sw:active, .plate.tap:active, .gap.pick:active, .press-corner-btn:active { transform: none; box-shadow: 0 0 0 var(--ui-ink); }
+.btn.sun:hover:not(:disabled) { background: #ffdc78; }
+.plate.tap { animation: none; padding: 8px 18px 9px; font-size: 20px; border-radius: 14px; }
+/* a tappable sign is placed by its own transform (kit.css), so hover and press must keep it, or the sign jumps away from the pointer */
+.plate.tap:hover, .plate.tap:active { transform: translate(-50%, -100%); }
+.plate.tap { transform-origin: 0 0; }   /* the sign grows and tilts about the point it stands on, so the hover scale does not slide it sideways */
+/* a button that cannot be pressed yet is not shown at all until it can be pressed (no faded button) */
+.btn:disabled { visibility: hidden; }
+/* a chosen tool stays pressed in: sunk into its shadow, still yellow, with no effects, because pressing it again does nothing new */
+button.tok.on { transform: translateY(5px); box-shadow: 0 0 0 var(--ui-ink); background-color: var(--ui-sun); outline: none; }
+/* a part that is all used cannot be pressed any more: plain words beside its picture, with no edge, fill or shadow */
+button.tok.used, button.tok.used:hover { background: none; border-color: transparent; box-shadow: none; transform: none; cursor: default; color: var(--ui-ink-soft); }
+/* colour squares: the colour is the choice, so each keeps its own fill; the edge, the shadow and the effects say that it can be pressed. The chosen one is pressed in and ticked */
+.sw { border-radius: 12px; }
+.sw.on { outline: none; transform: translateY(4px); box-shadow: 0 0 0 var(--ui-ink); }
+.sw.on::before { content: '✓'; display: block; font: 900 20px/1 var(--ui-display); color: #fff; text-shadow: 0 0 3px var(--ui-ink), 0 0 2px var(--ui-ink); }
+/* ---- 2. told only ---- */
+.top { display: none; }   /* the corner chip and the title of each step: the opening title (showTitle) takes their place, and Florence says what is happening */
+.trial { position: absolute; right: 16px; top: 14px; z-index: 3; max-width: 260px; padding: 0; background: none; border: 0; border-radius: 0; font: 600 14px/1.25 var(--ui-body); color: var(--ui-ink); text-align: right; text-shadow: var(--halo); pointer-events: none; }
+.say { background: none; border: 0; box-shadow: none; border-radius: 0; padding: 4px 4px 4px 0; font-size: 22px; }
+.plate { background: none; border: 0; box-shadow: none; padding: 0; color: var(--ui-ink); text-shadow: var(--halo); }
+.plate.on:not(.tap) { background: none; color: var(--ui-ink); border: 0; }
+.plate.on:not(.tap) small { color: var(--ui-ink-soft); }
+.plate.pl { padding: 0; } .plate.pl .tagpic, .plate.on:not(.tap) .tagpic { background: none; filter: drop-shadow(0 0 3px #fffaf0); }
+/* the sentence: the fixed words are plain; a gap is a blank line that the chosen word fills. With several gaps, a gap that is not the one being filled can be pressed to change it */
+.sentence .gap { min-width: 170px; padding: 0 6px; background: none; border: 0; border-bottom: 3px solid var(--ui-ink-soft); border-radius: 0; box-shadow: none; color: var(--ui-ink-soft); line-height: 1.3; cursor: default; transform: none; }
+.sentence .gap.full { border-bottom-color: var(--ui-ink); color: var(--ui-ink); font-weight: 800; }
+.sentence .gap.now { border-bottom-width: 4px; border-bottom-color: var(--ui-ink); }
+.sentence .gap.pick { background-color: var(--ui-sun); border: 3px solid var(--ui-ink); border-radius: 12px; box-shadow: 0 5px 0 var(--ui-ink); color: var(--ui-ink); cursor: pointer; line-height: 1.5; }
+/* a card of evidence is a piece of paper: a pale ground and a thin pale edge, no yellow, no dark edge, no button shadow */
+.card { background: #fffaf0; border: 2px solid #e6dcc6; box-shadow: none; }
+.card.mine { background: #eef2f8; border-color: #d3dbe8; }
+.first { background: #fffaf0; border: 2px solid #e6dcc6; box-shadow: none; }
+/* a meter: plain words over a plain bar, no box */
+.meterbox { padding: 0; background: none; border: 0; } .mrow.now { background: none; }
+div.tok, div.tok.on { background: none; border-color: transparent; box-shadow: none; }
+/* ---- 3. the opening title and the corner button come from pressable.css; here only the game's fonts ---- */
+.press-title small, .press-title b, .press-corner-menu .press-where b { font-family: var(--ui-display); }
+.press-corner-menu .btn { min-height: 48px; font-size: 19px; padding: 6px 18px; }
+.press-corner-btn.btn { min-height: 0; padding: 0; border-radius: 50%; }
+@media (max-width: 1100px) { .press-title b { font-size: 32px; } }

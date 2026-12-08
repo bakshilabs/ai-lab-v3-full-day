@@ -107,3 +107,11 @@ body.quiz .tray { flex: 0 0 auto; flex-wrap: nowrap; margin-left: auto; }
   .sr-q1 .day > b { font-size: 28px; } .sr-q1 .day ul { font-size: 24px; } .sr-q1 .day svg { width: 32px; height: 32px; } .sr-q2 .sr-rules { font-size: 21px; } .sr-q2 .sr-minihead b { font-size: 26px; }
   .sr-pair .sr-dr { width: 60px; height: 44px; } .sr-slip { min-height: 74px; } .sr-gapcard { font-size: 21px; } .sr-taxi { max-height: min(520px, calc(100vh - 380px)); } }
 @media (prefers-reduced-motion: reduce) { .sr-cover { display: none; } .sr-board .sr-rules li, .sr-loop > span { animation: none; } }
+
+/* the click revision (7 Dec 2026): the page and the evidence of a question only tell, so they lose the thick ink edge and keep a soft paper edge */
+.dq-sheet.sr-paper, .sr-q .dq-ev { border: 2px solid #e6dcc6 !important; box-shadow: 0 14px 36px rgba(5, 8, 20, .45) !important; }
+.sr-q1 .day { border: 2px solid #e6dcc6; }
+/* "Question 1 of 3" only tells: plain words with a pale halo over the night town, and no pill */
+.sr-q .dq-place { background: none !important; padding: 0 2px; text-shadow: 0 0 4px #fffcf2, 0 0 8px #fffcf2, 0 0 12px #fffcf2; }
+/* a level that was not played only tells: plain soft words with no dashed box, as the shared debrief does for its empty cards */
+.sr-gapcard { border: 0 !important; padding: 4px 0; }

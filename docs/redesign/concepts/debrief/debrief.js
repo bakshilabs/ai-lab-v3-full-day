@@ -87,7 +87,7 @@ export function question({ number = 1, of = 3, evidence = {}, ask = '', kind = '
   let first, others = 0, settled = false, done;
   const finished = new Promise((res) => { done = res; });
   const leave = (v) => { scr.remove(); E.tray([]); done(v); };
-  const skip = () => { const b = mkBtn(E, W.skip, 'quiet', () => leave('skipped')); b.classList.add('dq-skip'); return b; };
+  const skip = () => { const b = mkBtn(E, W.skip, 'quiet', () => leave('skipped')); b.classList.add('dq-skip'); b.dataset.pressOwn = ''; b.dataset.press = 'off'; return b; };   // a side button: it marks itself, so no game gives it the loud waiting effects
   const onwards = () => mkBtn(E, last ? W.last : W.next, 'sun', () => leave(first));
   let led = false; const asking = () => { E.say([...(led ? [] : [].concat(lead || [])), ask]); led = true; E.tray([skip()]); };
   // the answer Florence was looking for: the ding, a teal edge and a rise, the evidence's small movement and the game's reward, then her sentence and one yellow button

@@ -13,6 +13,7 @@ import { SITES, AREAS, POINTS } from '../district/layout.js';
 import { findWay } from '../district/routes.js';
 import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush, playing as musicNow } from '../../game/music.js';
 import { ambience, pressedInFrame } from '../district/sky-sound.js';
+import { skyPress, cornerButton, lure, showTitle } from '../press/press.js';
 
 // ---- the levels ------------------------------------------------------------------------------------------------------------------------------
 // sign: where the sign stands (brief's table; Thirty in the Sky now stands on Tower Square at the tower's foot, because from the closer camera the top of the
@@ -110,7 +111,7 @@ const isOpen = (i, list = played) => i > 0 && LEVELS[i].needs.every((n) => list.
 // ---- the page ------------------------------------------------------------------------------------------------------------------------------
 setPlace({ number: 3, town: W.title, level: '', label: PLACEHOLDER });
 document.body.insertAdjacentHTML('beforeend', '<div class="play ui" id="play" hidden><div class="bar" id="bar"></div><div id="hold"></div></div>');
-$('view').insertAdjacentHTML('beforeend', `<div class="corner" id="corner"></div><div class="ask" id="ask" hidden><p>${esc(W.resetAsk)}</p><div class="row"></div></div>`);
+$('view').insertAdjacentHTML('beforeend', `<div class="ask" id="ask" hidden><p>${esc(W.resetAsk)}</p><div class="row"></div></div>`);
 const app = document.querySelector('.app');
 
 // ---- the town map ----------------------------------------------------------------------------------------------------------------------------
@@ -156,7 +157,12 @@ function makeSign(s, i) {
   const strip = plate(s, '', [0, 0, 0], 'sign'); strip.el.onclick = () => clickSign(i);
   const sg = { i, root, post, foot, strip, y: L.sign[1], state: '', pics: {} };
   sg.place = (y, dx = 0) => { sg.y = y; sg.dx = dx; root.position.set(L.sign[0] + dx, y, L.sign[2]); strip.pos.copy(root.position); const h = y - L.base; post.scale.y = Math.max(0.1, h); post.position.set(L.sign[0] + dx, L.base + h / 2, L.sign[2]); foot.position.set(L.sign[0] + dx, L.base + 0.15, L.sign[2]); };
-  sg.place(L.sign[1]); return sg;
+  sg.place(L.sign[1]);
+  // the click revision (7 Dec 2026): a pulsing yellow ring at the foot of the post of a sign that can be pressed, big for an open job, quiet for one played
+  const foot0 = () => [root.position.x, L.base, root.position.z], canPress = () => playing < 0 && !leaving && !busy;
+  lure(s.g, { r: 3, beam: 3.5, follow: foot0, can: () => canPress() && sg.state === 'open' });
+  lure(s.g, { r: 2.4, beam: 0, small: true, follow: foot0, can: () => canPress() && sg.state === 'played' });
+  return sg;
 }
 function styleSign(sg, colour) {
   const i = sg.i, state = has(i) ? 'played' : isOpen(i) ? 'open' : 'locked', col = fleetColour(okColour(colour) ? colour : 'orange'), key = `${state}${col}`;
@@ -274,7 +280,7 @@ function clearDark(night) { const n = clamp01(night * 1.6);
 function unclutter() { if (!map || playing >= 0) return; resize(); const r = canvas.getBoundingClientRect(); if (r.width < 100 || r.height < 100) return; const save = [...map.eye]; map.eye = [...EYE]; fit();
   const P = (p) => project(p[0], p[1], p[2], r), GAP = 16;
   const blockers = [...padsOf(readRecord()).map((n) => { const c = P(SITES[n - 1].at), e = P([SITES[n - 1].at[0] + 4.5, SITES[n - 1].at[1], SITES[n - 1].at[2]]), rr = Math.max(14, Math.abs(e[0] - c[0])); return { box: [c[0] - rr, c[1] - rr * 0.7, c[0] + rr, c[1] + rr * 0.7], name: `pad ${n}` }; }), ...folk.map((f) => { const c = P(f.head); return { box: [c[0] - 16, c[1] - 22, c[0] + 16, c[1] + 30], name: f.name }; })];
-  const rects = [...document.querySelectorAll('.top .step, .top .trial, #corner .btn')].filter((el) => el.style.display !== 'none' && el.getBoundingClientRect().width).map((el) => { const q = el.getBoundingClientRect(); return { box: [q.left - 6, q.top - 6, q.right + 6, q.bottom + 6], name: el.textContent.slice(0, 20) }; });
+  const rects = [...document.querySelectorAll('.top .trial, .press-corner')].filter((el) => el.style.display !== 'none' && el.getBoundingClientRect().width).map((el) => { const q = el.getBoundingClientRect(); return { box: [q.left - 6, q.top - 6, q.right + 6, q.bottom + 6], name: el.textContent.slice(0, 20) }; });
   const meet = (p, q, g = 0) => !(p[2] + g < q[0] || p[0] - g > q[2] || p[3] + g < q[1] || p[1] - g > q[3]);
   const boxAt = (sg, y, dx) => { const L = LEVELS[sg.i], c = P([L.sign[0] + dx, y, L.sign[2]]), w = sg.strip.el.offsetWidth || 200, h = sg.strip.el.offsetHeight || 70; return { c, box: [c[0] - w / 2, c[1] - h, c[0] + w / 2, c[1]] }; };
   const own = (b) => [...blockers.filter((o) => meet(b.box, o.box)).map((o) => o.name), ...rects.filter((o) => meet(b.box, o.box)).map((o) => o.name),
@@ -315,7 +321,7 @@ let signBoxes = [];
 // and buttons as they stand on the screen. While it is clear it stays; when it is not, it slides along its own line to the first clear place, and if
 // there is none at that moment it is hidden until there is one. A sign always wins over the label.
 function guardLabel() { const L = layers.line; if (!map || playing >= 0 || !L || !L.label || !L.curve) return; const p = L.label, el = p.el, r = canvas.getBoundingClientRect(); if (r.width < 100) return;
-  const keep = [...signs.map((sg) => sg.strip.el), ...document.querySelectorAll('.top .step, .top .trial, #corner .btn, #ask')].map((e) => e.getBoundingClientRect()).filter((q) => q.width).map((q) => [q.left - 8, q.top - 8, q.right + 8, q.bottom + 8]);
+  const keep = [...signs.map((sg) => sg.strip.el), ...document.querySelectorAll('.top .trial, .press-corner, #ask')].map((e) => e.getBoundingClientRect()).filter((q) => q.width).map((q) => [q.left - 8, q.top - 8, q.right + 8, q.bottom + 8]);
   if (el.offsetWidth) { p.w = el.offsetWidth; p.h = el.offsetHeight; } const lw = p.w || 140, lh = p.h || 30, meet = (a, b) => !(a[2] < b[0] || a[0] > b[2] || a[3] < b[1] || a[1] > b[3]);
   const free = (c, o) => { const x = c[0] + o[0], y = c[1] + o[1], box = [x - lw / 2, y - lh, x + lw / 2, y]; return box[0] > r.left + 4 && box[2] < r.right - 4 && box[1] > r.top + 4 && box[3] < r.bottom - 4 && !keep.some((k) => meet(box, k)); };
   p.off = p.off || [0, 0]; if (!p.hide && free(project(p.pos.x, p.pos.y, p.pos.z, r), p.off)) return;
@@ -332,11 +338,11 @@ new ResizeObserver(() => { if (map && playing < 0) requestAnimationFrame(unclutt
 // ---- showing the map, and the arrival of what a level added ----------------------------------------------------------------------------------
 function showMap(before = null, playedBefore = null) {
   if (!map) map = makeMap(); const rec = readRecord(), old = before || rec, oldList = playedBefore || played;
-  app.classList.remove('asleep'); $('play').hidden = true; $('hold').replaceChildren(); setScene(map); Object.assign(map, { eye: [...EYE], at: [...AT], fov: FOV }); swayOn = true;
+  app.classList.remove('asleep'); $('play').hidden = true; $('hold').replaceChildren(levelCorner.el); levelCorner.close(); mapCorner.close(); setScene(map); Object.assign(map, { eye: [...EYE], at: [...AT], fov: FOV }); swayOn = true;
   for (const L of Object.values(layers)) L.dispose(); layers = {};
   setTime(timeOf(oldList)); for (const sg of signs) styleSign(sg, old.colour);
   for (const [name, make] of Object.entries(MAKERS)) { layers[name] = make(map, old); layers[name].show(1); } clearDark(districtLook({ time: lookNow, view: 'high' }).night);
-  requestAnimationFrame(unclutter); corner(); ui({ step: W.title, say: florence(played), tray: [], over: '' });
+  requestAnimationFrame(unclutter); ui({ step: W.title, say: florence(played), tray: [], over: '' }); showTitle(view, '', W.title);
   if (!before) { finishArrival(rec); return; }
   const changed = Object.keys(MAKERS).filter((name) => keyOf(old, name) !== keyOf(rec, name)), t0 = lookNow, t1 = timeOf(played);
   if (!changed.length && t0 === t1) { finishArrival(rec); return; }
@@ -353,8 +359,13 @@ function finishArrival(rec) { busy = false; for (const L of Object.values(layers
 // "AI Lab start page" goes four folders up, as City Streets does; on the AI Lab site that is where the start page is expected (not tried on the site)
 // the third played review: the music can be switched on the map too, with the same words as the bar above a level and in the same white look as the
 // two buttons above it (the choice is the same one the bar changes, so it carries into the levels and back)
-function corner() { const m = btn(musicOn() ? 'Music on' : 'Music off', 'quiet', () => { setMusic(!musicOn()); corner(); }); m.dataset.music = ''; m.setAttribute('aria-pressed', String(musicOn()));
-  $('corner').replaceChildren(btn(W.reset, 'quiet', askReset), btn(W.hub, 'quiet', () => { location.href = new URL('../../../../', location.href).href; }), m); }
+// the click revision (7 Dec 2026): the three small controls of the map fold into one round button in the top left corner, and the "Town map" and music
+// buttons of the bar above a level fold into one round button in the corner of the level; the words are the same as before
+const musicItem = { text: () => (musicOn() ? 'Music on' : 'Music off'), press: () => setMusic(!musicOn()) };
+const mapCorner = cornerButton({ into: view, buttonClass: 'btn', label: 'Sky Routes: menu', items: [{ text: () => W.reset, press: askReset },
+  { text: () => W.hub, press: () => { location.href = new URL('../../../../', location.href).href; } }, musicItem] });
+const levelCorner = cornerButton({ into: $('hold'), buttonClass: 'btn', label: 'Sky Routes: menu', items: [{ text: () => W.back, press: () => leave() }, musicItem] });
+mapCorner.el.id = 'corner';
 function askReset() { const a = $('ask'); a.hidden = false; a.querySelector('.row').replaceChildren(btn(W.resetYes, '', newGame), btn(W.resetNo, 'sun', () => { a.hidden = true; })); }
 function newGame() { $('ask').hidden = true; played = []; saveGame(); writeRecord(null); clearNewest(); open(0, '', true); }
 
@@ -393,15 +404,14 @@ function open(i, extra = '', whole = false) { playing = i; ended = -1; snap = re
   const q = new URLSearchParams(); q.set('next', W.next); for (const k of ['speed', 'fx', 'plain', 'fps']) if (QS.has(k)) q.set(k, QS.get(k)); if (i === 0 && QS.has('journey')) q.set('journey', QS.get('journey'));
   if (tidier) tidier.disconnect(); tidier = null;
   frame = document.createElement('iframe'); frame.title = LEVELS[i].name; const f = frame; f.addEventListener('load', () => { tidy(f); hearPress(f); });
-  frame.src = `${page(i)}?${q}${extra ? `&${extra}` : ''}`; $('hold').replaceChildren(frame);
+  frame.src = `${page(i)}?${q}${extra ? `&${extra}` : ''}`; $('hold').replaceChildren(frame, levelCorner.el);
   $('play').classList.toggle('whole', whole); bar(); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); music(); }
 // a level's last screen must not offer "Play again" inside the game: any button with exactly those words is put out of sight (the levels are not changed)
 function tidy(f) { if (f !== frame) return; try { const d = f.contentDocument, hide = () => { for (const b of d.querySelectorAll('button')) if (b.textContent.trim() === 'Play again' && b.style.display !== 'none') b.style.display = 'none'; };
   tidier = new f.contentWindow.MutationObserver(hide); tidier.observe(d.documentElement, { childList: true, subtree: true, characterData: true }); hide(); } catch (e) { /* the level is left as it is */ } }
 // the level shows its own chip, name and placeholder note, so the bar above it holds only the "Town map" button (director's answer 5), and the music button
 // with the same words as Eco Town's and City Streets' (added with the music, 7 December 2026; SOUND-NOTES.md)
-function bar() { const el = $('bar'); el.innerHTML = `<button type="button" data-back>${esc(W.back)}</button><button type="button" data-music aria-pressed="${musicOn()}">${esc(musicOn() ? 'Music on' : 'Music off')}</button>`;
-  el.querySelector('[data-back]').onclick = leave; el.querySelector('[data-music]').onclick = () => { setMusic(!musicOn()); bar(); }; }
+function bar() { levelCorner.close(); levelCorner.el.hidden = $('play').classList.contains('whole'); }
 function levelEnded() { if (playing < 0) return; if (ended !== playing) { ended = playing; if (!has(playing)) { played.push(playing); played.sort(); saveGame(); } } }
 // back to the town map: the frame is taken away, and the map shows what the level added
 function leave() { if (playing < 0) return; playing = -1; if (tidier) tidier.disconnect(); tidier = null; frame = null; if (snap) { snap.__newest = { ...newest }; noteNewest(snap, readRecord()); } showMap(snap, snapList); music(); }
@@ -449,3 +459,7 @@ if (jump >= 0 && jump < N) { played = Array.from({ length: jump }, (_, k) => k);
 else if (mapAt >= 0 && mapAt < N) { played = Array.from({ length: mapAt + 1 }, (_, k) => k); saveGame(); writeRecord(readyBefore(mapAt + 1)); clearNewest(); showMap(); }
 else { const list = readGame(); if (!list || !list.includes(0)) { if (!list) { writeRecord(null); clearNewest(); } played = []; saveGame(); setScene(empty); open(0, '', true); } else showMap(); }
 start();
+
+// ---- what can be pressed (the click revision, CLICKABLE-AND-CLUTTER.md, 7 December 2026) ----------------------------------------------------------
+// the open signs are the next press; a played sign can be played again, so it has the effects too but quieter; a locked sign is plain words (game.css)
+skyPress({ press: '.plate.sign.open, .plate.sign.played', next: '.plate.sign.open', off: (el) => el.classList.contains('sign') && (leaving || playing >= 0) });

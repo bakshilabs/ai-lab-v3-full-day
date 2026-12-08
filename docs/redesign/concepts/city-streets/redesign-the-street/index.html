@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-GB">
+<html lang="en-GB" data-press-kit>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -102,5 +102,7 @@
 </head>
 <body>
 <script type="module" src="part.js"></script>
+<!-- 7 Dec 2026: what can be pressed pops out, and less clutter (../CLICK-AUDIT.md) -->
+<script type="module">import { clickPart } from '../game/click.js'; clickPart();</script>
 </body>
 </html>

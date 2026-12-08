@@ -98,3 +98,12 @@ body.quiz .say { font-size: 21px; }                                    /* Floren
   .dq-board .dq-text { font-size: 19px; } .et-paper .et-tag b { font-size: 18px; } .et-paper .et-tag .tagpic, .et-paper .et-cell .tagpic { width: 52px; height: 44px; }
   .et-paper .et-cell small, .et-paper .et-check { font-size: 17px; } .et-paper .et-strip { font-size: 19px; } .et-paper .et-ev svg { height: 28px; } .et-paper .et-ev svg.bdg { width: 18px; height: 18px; } .et-paper .et-ev .bdgs { max-width: 240px; }
   .et-paper .dq-title { font-size: 34px; } .et-paper .dq-head { font-size: 25px; } .et-paper .dq-note, .et-paper .dq-join { font-size: 20px; } .et-paper .et-row .mark { width: 28px; height: 28px; font-size: 17px; } .et-paper .et-arrow { width: 44px; height: 34px; } }
+
+/* ==== What can be pressed, and less clutter (owner, 7 Dec 2026) ====
+   The paper of the board and the slips on it only tell: a pale ground and a thin pale edge, no thick dark edge and no hard shadow like a button's.
+   The roof, the posts and the pins stay as they are, because they draw the notice board itself. */
+.dq-sheet.et-paper { border: 2px solid #d9cba6; box-shadow: 0 10px 24px rgba(31, 42, 68, .25); }
+.et-strip { border: 2px solid #e6dcc6; box-shadow: none; }
+.et-strip.is-gap { border-color: transparent; }
+.et-q2 .et-fc { border: 2px solid #e6dcc6; }
+.et-q .dq-place { padding: 0; background: none; border-radius: 0; text-shadow: var(--halo); }

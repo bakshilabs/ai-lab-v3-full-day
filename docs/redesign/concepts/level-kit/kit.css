@@ -108,3 +108,4 @@
 .plate.on:not(.tap) .tagpic { background: #fff; border-radius: 6px; }
 /* a part shown in the tray only to say what is being built now is a div, not a button: it has no shadow, no pointer and never a yellow fill */
 div.tok { box-shadow: none; cursor: default; } div.tok.on { background: #e3eaf5; } div.tok:hover, div.tok:active { transform: none; box-shadow: none; }
+

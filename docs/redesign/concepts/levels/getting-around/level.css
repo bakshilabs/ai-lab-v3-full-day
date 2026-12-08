@@ -29,3 +29,13 @@
 /* yellow is only for what can be clicked, and what can be clicked looks clickable (7 Dec 2026): a postcard and the picture on a result card can both be clicked, so they carry a hard shadow and answer the mouse */
 .pc:not(:disabled) { box-shadow: 0 4px 0 var(--ui-ink); } .pc:not(:disabled):hover { box-shadow: 0 7px 0 var(--ui-ink); background: #f3f6fb; } .pc:not(:disabled):active { box-shadow: 0 1px 0 var(--ui-ink); }
 .card .pcimg { box-shadow: 0 3px 0 var(--ui-ink); } .card .pcimg:hover { box-shadow: 0 5px 0 var(--ui-ink); filter: brightness(1.06); }
+
+/* ==== What can be pressed, and less clutter (owner, 7 Dec 2026; docs/redesign/CLICKABLE-AND-CLUTTER.md) ====
+   A postcard that has its picture can be pressed to show it large, so it is yellow around its picture, raised, and has the waiting effects (shell.js marks it).
+   A postcard that has no picture yet cannot be pressed, so its place stays empty rather than showing a faded button.
+   The picture on a result card can also be pressed, so it has a yellow frame and the effects too (it carries data-pressable). */
+.pc:not(:disabled) { background: var(--ui-sun); border-color: var(--ui-ink); box-shadow: 0 5px 0 var(--ui-ink); }
+.pc:not(:disabled):hover { background: #ffdc78; box-shadow: 0 8px 0 var(--ui-ink); }
+.pc:disabled { visibility: hidden; }
+.card .pcimg { padding: 4px; background: var(--ui-sun); box-shadow: 0 5px 0 var(--ui-ink); cursor: pointer; }
+.card .pcimg:hover { box-shadow: 0 8px 0 var(--ui-ink); filter: none; background: #ffdc78; }

@@ -141,7 +141,7 @@
   html, body { background: #8fc8f0; }
   .say p { animation: sayin .4s ease-out both; } @keyframes sayin { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
   .btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 var(--ui-ink); }
-  .btn.sun { animation: pulse2 .42s ease-in-out 2; } @keyframes pulse2 { 50% { transform: scale(1.05); } }
+  /* the click revision (7 Dec 2026): the shared waiting effects replace the two pulses of a new button */
   .rule .count span.swell { animation: swell .3s ease-out; display: inline-block; } @keyframes swell { 40% { transform: scale(1.18); } }
   .rrow.arrive > .pic { animation: rowin .3s ease-out both; animation-delay: calc(var(--k) * .35s); }
   .rrow.arrive > div:not(.pic) { animation: rowin .3s ease-out both; animation-delay: calc(var(--k) * .35s + .1s); }
@@ -156,7 +156,19 @@
     body.result .right { grid-template-columns: minmax(0, 1fr) 176px; } body.result .resgrid { grid-template-columns: minmax(0, 1fr) 196px; } body.result .rrow { grid-template-columns: 118px minmax(0, 1fr) 32px; font-size: 16px; } }
   @media (max-width: 1100px) { .rule { padding: 6px 8px 8px; } .stop svg, .pick svg { width: 64px; } .btn.send { width: 190px; font-size: 20px; } .solo { width: 128px; font-size: 16px; } .rrow { grid-template-columns: 100px minmax(0, 1fr) 28px; font-size: 15px; } }
   @media (max-width: 900px), (max-height: 640px) { .say { font-size: 16px; } .btn { min-height: 56px; } .band { grid-template-columns: 84px minmax(0, 1fr); min-height: 0; } }
+  /* ---- the click revision (CLICKABLE-AND-CLUTTER.md, 7 December 2026) ----
+     The desk of the rules, the rows of a result and the list of tests are paper the child reads: a white ground and a thin quiet edge, no thick dark
+     edge and no shadow. The buttons on them keep their yellow or white face, edge and hard shadow, and the shared effects.
+     The setting that is chosen now cannot be pressed (pressing it changes nothing), so it is no longer yellow: it is the pale blue-grey of
+     "picked out", pressed in, with its small lamp. A test that is shown now is plain words. */
+  .desk, .rows, .tried { border: 2px solid #e6dcc6; box-shadow: none; }
+  .stop.on, .pick.on { background: #e3eaf5; }
+  .trybtn.on { background: none; border-color: transparent; box-shadow: none; transform: none; }
+  .pg:disabled { visibility: hidden; }
 </style>
+<!-- the click revision (7 Dec 2026): the effects shared by every game, then the Sky Routes rules for what can be pressed and what only tells -->
+<link rel="stylesheet" href="../../../pressable/pressable.css">
+<link rel="stylesheet" href="../../press/press.css">
 </head>
 <body class="build">
 <script type="module" src="level.js"></script>

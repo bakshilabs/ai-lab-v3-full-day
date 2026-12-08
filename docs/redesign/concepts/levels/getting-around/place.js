@@ -255,10 +255,10 @@ export function makePlace(W, hooks) {
   const lines = group(g); let strollers = [], ambN = 0, burstN = 0;
   const burst = (x, z, n = 16, y = 5) => { for (let q = 0; q < n; q++) { const p = petal[burstN++ % PN]; p.x = x + (hash(burstN, 1) - 0.5) * 3.4; p.z = z + (hash(burstN, 2) - 0.5) * 3.4; p.y = y - 2 + hash(burstN, 3) * 3; } };
   const hop = (o, h = 0.5) => { if (o.userData.hop) return; o.userData.hop = true; const y0 = o.position.y; tw(0.45, (k) => { o.position.y = y0 + Math.sin(k * Math.PI) * h; }).then(() => { o.userData.hop = false; }); };
-  for (const k of BD.TREES) hitBox(s, g, X(cOf(k)), 1.5, Z(rOf(k)), 4, 5, 4, () => trees.get(k).visible && !lines.visible, () => { burst(X(cOf(k)), Z(rOf(k)), 22); beep(980 + (k % 5) * 60, 0.12, 'sine', 0.05); });
-  shops.forEach((sh, i) => hitBox(s, g, 9.2, 0, sh.zc, 1.6, 4, 6.6, () => !lines.visible, () => { sh.ring = 1; beep(1320, 0.2, 'sine', 0.07); setTimeout(() => beep(1760, 0.25, 'sine', 0.05), 120); if (sh.keeper.visible) hop(sh.keeper, 0.4); }));
-  people.forEach((p, i) => hitBox(s, p, 0, 0, 0, 1.5, 2.4, 1.5, () => p.visible && !lines.visible, () => { hop(p); beep(520 + i * 45, 0.1); }));
-  hitBox(s, family, 0, 0, -0.5, 3.6, 2.6, 2.4, () => family.visible, () => { hop(family, 0.4); beep(700, 0.1); setTimeout(() => beep(930, 0.12), 100); });
+  for (const k of BD.TREES) hitBox(s, g, X(cOf(k)), 1.5, Z(rOf(k)), 4, 5, 4, () => trees.get(k).visible && !lines.visible, () => { burst(X(cOf(k)), Z(rOf(k)), 22); beep(980 + (k % 5) * 60, 0.12, 'sine', 0.05); }, { toy: true });
+  shops.forEach((sh, i) => hitBox(s, g, 9.2, 0, sh.zc, 1.6, 4, 6.6, () => !lines.visible, () => { sh.ring = 1; beep(1320, 0.2, 'sine', 0.07); setTimeout(() => beep(1760, 0.25, 'sine', 0.05), 120); if (sh.keeper.visible) hop(sh.keeper, 0.4); }, { toy: true }));
+  people.forEach((p, i) => hitBox(s, p, 0, 0, 0, 1.5, 2.4, 1.5, () => p.visible && !lines.visible, () => { hop(p); beep(520 + i * 45, 0.1); }, { toy: true }));
+  hitBox(s, family, 0, 0, -0.5, 3.6, 2.6, 2.4, () => family.visible, () => { hop(family, 0.4); beep(700, 0.1); setTimeout(() => beep(930, 0.12), 100); }, { toy: true });
   s.tick = (t, dt) => { if (snapWant) { const r = snapWant; snapWant = null; takeNow(r); } petal.forEach((p, i) => { p.y -= p.v * dt; if (p.y < 0.05) p.y = 9 + hash(i, t) * 4; dummy.position.set(p.x + Math.sin(t * 0.7 + p.ph) * 0.9, p.y, p.z + Math.cos(t * 0.5 + p.ph) * 0.6); dummy.rotation.set(t * p.v + p.ph, p.ph, t * 0.8 + p.ph); dummy.updateMatrix(); petalM.setMatrixAt(i, dummy.matrix); }); petalM.instanceMatrix.needsUpdate = true;
     for (const sh of shops) { sh.bell.rotation.x = Math.sin(t * 9) * 0.5 * (sh.ring || 0); sh.ring = Math.max(0, (sh.ring || 0) - dt * 0.7); }
     for (const q of strollers) { const k = (t * q.v + q.ph) % 2, u = k < 1 ? k : 2 - k; along(q.o, k < 1 ? q.pts : q.back, k < 1 ? u : 1 - u, 0.12); }

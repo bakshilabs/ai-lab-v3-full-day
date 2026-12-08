@@ -11,7 +11,7 @@ const require = createRequire('/'), { chromium } = require('playwright'), here =
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.mp3': 'audio/mpeg' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(0);
 await new Promise((r) => srv.once('listening', r));
-const out = path.join(here, 'pictures/debrief'); fs.mkdirSync(out, { recursive: true });
+const out = process.env.OUT ? path.resolve(process.env.OUT) : path.join(here, 'pictures/debrief'); fs.mkdirSync(out, { recursive: true });
 const [what = 'shot', ...args] = process.argv.slice(2), base = `http://localhost:${srv.address().port}/concepts/game/index.html`;
 const b = await chromium.launch(); const errors = [];
 async function page(w, h, query, init) { const ctx = await b.newContext({ viewport: { width: +w, height: +h } }), p = await ctx.newPage(); p.setDefaultTimeout(240000);
@@ -28,8 +28,9 @@ const audit = (p) => p.evaluate(() => { const bad = [], view = document.getEleme
       const x = (q.left + q.right) / 2, y = (q.top + q.bottom) / 2, top = document.elementFromPoint(x, y); if (top && !e.contains(top) && !top.contains(e) && !top.closest('.dq-tab')) { bad.push(`covered by ${top.className || top.tagName}: ${t.slice(0, 40)}`); break; } } }
   const words = document.body.innerText; for (const w of ['score', 'right', 'wrong', 'incorrect', 'points', 'star']) if (new RegExp(`\\b${w}\\b`, 'i').test(words)) bad.push(`word "${w}" on the page`);
   return [...new Set(bad)]; });
-const click = async (p, text) => { await p.getByRole('button', { name: text, exact: true }).click(); };
-const clickAns = (p, k) => p.locator('.dq-ans').nth(k).click();
+// pressable things move a little while they wait (owner, 7 Dec 2026), so a click waits until the button is shown and does not wait for it to stand still
+const click = async (p, text) => { const l = p.getByRole('button', { name: text, exact: true }); await l.waitFor({ state: 'visible' }); await l.click({ force: true }); };
+const clickAns = (p, k) => p.locator('.dq-ans').nth(k).click({ force: true });
 const CHANGED = async () => { const { SAMPLE } = await import('./records.js'); const r = SAMPLE.map((x) => JSON.parse(JSON.stringify(x))); r[2] = null; r[4].tried = [0, 2]; r[3].asks = 1; return r; };
 
 if (what === 'shot') { const [q = 'at=debrief&record=sample', w = 1280, h = 720, name = 'test'] = args; const { p } = await page(w, h, q); await shot(p, name, 6000); console.log(await audit(p)); }
@@ -42,7 +43,7 @@ if (what === 'play') { const [rec = 'sample', w = 1280, h = 720] = args, tag = `
   const { p, ctx } = await page(w, h, rec === 'changed' ? '' : `record=${rec}`, init);
   await p.evaluate(() => window.game.ending()); await shot(p, `${tag}-01-town-at-dusk`, 5000);
   await click(p, 'Next'); await shot(p, `${tag}-02-debrief`, 3500); console.log('debrief', await audit(p));
-  const cards = p.locator('.dq-card:not(.is-empty)'); if (await cards.count()) { await cards.first().hover(); await shot(p, `${tag}-03-card-under-pointer`, 600); await cards.last().click(); await shot(p, `${tag}-04-card-enlarged`, 1200); console.log('enlarged', await audit(p)); await p.mouse.click(30, 300); await p.waitForTimeout(500); }
+  const cards = p.locator('.dq-card:not(.is-empty)'); if (await cards.count()) { await cards.first().hover(); await shot(p, `${tag}-03-card-under-pointer`, 600); await cards.last().click({ force: true }); await shot(p, `${tag}-04-card-enlarged`, 1200); console.log('enlarged', await audit(p)); await p.mouse.click(30, 300); await p.waitForTimeout(500); }
   await click(p, "Florence's three questions"); await shot(p, `${tag}-05-q1-asked`, 2500); console.log('q1', await audit(p));
   await clickAns(p, 0); await shot(p, `${tag}-06-q1-meant`, 1800); console.log('q1 meant', await audit(p));
   await click(p, 'Next question'); await shot(p, `${tag}-07-q2-asked`, 2500); console.log('q2', await audit(p));

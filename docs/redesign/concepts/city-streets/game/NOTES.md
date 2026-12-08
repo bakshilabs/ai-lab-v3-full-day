@@ -8,6 +8,8 @@ The start screen shows Cross Street as car town at 8:00, with all four lanes ful
 
 When the child presses "Start", the first part opens and fills the page under a narrow dark bar. The bar has a button that leads back to the start screen, the number 2 and the name of the game, a short line that says the words are placeholders, the words "Part 3 of 7" with the name of the part, and the seven squares. A square gets a tick when its part has ended, and the square of the part that is being played is larger.
 
+**Since 7 December 2026 (../CLICK-AUDIT.md):** the narrow dark bar is gone. Each part fills the whole page, and the bar's controls ("Back to the start screen" and "Music on") sit in a round yellow corner button at the top left, whose list also names the part and its number. The part's name shows as plain words for about three seconds when it opens. The seven numbers with their ticks show only on the start screen, and "Start a new game" and "AI Lab start page" sit in a corner button there. The play-through now uses a window of 1280 by 720. Some sentences below describe the bar as it was.
+
 When a part reaches its last screen, that screen has one yellow button to go on. Pressing it opens the next part straight away. The order is the opening, Traffic Detective, Build the Bus Network, Redesign the Street, the Shuttle Test, Morning Rush with the concert, and the closing. After the closing nothing follows, so the button in the bar turns yellow and leads back to the start screen, which then offers "Play again from the start".
 
 If the child goes back to the start screen in the middle of the game, the start screen offers "Carry on" and "Start a new game". There is no score, no money, no stars, no timer and no way to fail.

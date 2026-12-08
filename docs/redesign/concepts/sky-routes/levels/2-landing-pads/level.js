@@ -4,6 +4,7 @@
 import { $, ui, says, setStep, setTray, setPlace, btn, esc, MARK } from '../../../level-kit/shell.js';
 import { THREE, newScene, setScene, start, tw, wait, plate, cam, canvas, view, QS, SPEED, ease, project } from '../../../level-kit/stage.js';
 import * as stage from '../../../level-kit/stage.js';
+import { skyPress, lure } from '../../press/press.js';
 import { blk, group, patTex } from '../../../level-kit/blocks.js';
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { buildDistrict, districtLook, applyLook } from '../../district/district.js';
@@ -795,3 +796,12 @@ if (QS.has('close')) { const n = +QS.get('close'); closeView(n); CLOSE.k = 1; } 
 if (QS.has('hold')) { S.sel = S.pads[+QS.get('hold') || 0]; putPad(S.sel, padAt(S.sel), 2); }   // for checking only: shows the rings and names as while a pad is held
 counts.firstAction = Math.round(performance.now() / 100) / 10;
 requestAnimationFrame(() => requestAnimationFrame(() => { const f = document.getElementById('skyfade'); if (f) f.classList.add('gone'); }));
+
+// ---- what can be pressed (the click revision, CLICKABLE-AND-CLUTTER.md, 7 December 2026) ----------------------------------------------------------
+// a pad in the tray has a lure (ring, beam and sparkles); a pad on a site can be picked up again, so it has a quiet one; while a pad is held or picked,
+// every free site has a lure without a beam, so that the places where it can go stand out. The "Send parcels here" signs and the buttons are the next press
+for (const P of S.pads) { const at = () => P.base, free = () => movable(P) && !S.held && !S.sel && P.anim >= 0;
+  lure(s.g, { r: PADR * 1.08, beam: 3, follow: at, can: () => free() && !P.site });
+  lure(s.g, { r: PADR * 1.02, beam: 0, small: true, follow: at, can: () => free() && !!P.site }); }
+for (const st of sites) { if (!st) continue; lure(s.g, { x: st.x, y: st.y, z: st.z, r: 5.2, beam: 0, can: () => { const m = S.held || S.sel; return !!m && !S.pads.some((P) => P.site === st.n && P !== m); } }); }
+skyPress({ title: 'Landing Pads', press: '.trybtn, .pg', next: '.plate.send', off: (el) => el.classList.contains('trybtn') && el.classList.contains('on') });
