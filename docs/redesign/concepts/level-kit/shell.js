@@ -42,8 +42,8 @@ const PRESS = 'button, .plate.tap, .gap.pick, [data-pressable]',   /* a level ma
 // Owner, 8 Dec 2026: only one thing on a screen moves all the time, the turning outline of the most likely next press. So of the things that match NEXT,
 // at most one is marked: the first of these groups that has any shown, pressable thing in it decides. If that group has exactly one, it is the next press;
 // if it has several (three result cards, say), nothing is marked, because none of them is the obvious next press. A level can always name its own with the class "next".
-// A screen whose only button in the band is not yellow (the jobs screen's way back, say) gets that button as its next press
-export const NEXT_ORDER = ['.next', '#tray .btn.sun', '.plate.tap', '.card .btn', '.btn.sun', '#tray > button'];
+// A screen whose only kit button (.btn) in the band is not a yellow "sun" button (the jobs screen's way back, say) gets that button as its next press; a tool or a word button never does
+export const NEXT_ORDER = ['.next', '#tray .btn.sun', '.plate.tap', '.card .btn', '.btn.sun', '#tray > .btn'];
 const offEl = (el) => el.classList.contains('used') || el.classList.contains('on') || el.classList.contains('done') || el.closest('.top') !== null;
 const shownEl = (el) => { if (el.disabled || el.hasAttribute('data-press-own') || el.getAttribute('aria-disabled') === 'true' || offEl(el)) return false; const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false; const cs = getComputedStyle(el); return cs.visibility !== 'hidden' && cs.display !== 'none' && cs.opacity !== '0'; };
 export function pickNext() { let pick = null; for (const sel of NEXT_ORDER) { const c = [...document.querySelectorAll(sel)].filter((el) => el.matches(PRESS) && shownEl(el)); if (!c.length) continue; if (c.length === 1) pick = c[0]; break; }

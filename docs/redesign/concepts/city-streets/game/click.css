@@ -102,6 +102,10 @@
    so City Streets sets its own here. A person's speech bubble (.talk) is a pale card and keeps dark words; a sign that can be pressed (.tap) is a yellow button. */
 .cs-click .plate:not(.tap):not(.talk) { color: var(--cs-pic); text-shadow: var(--cs-halo); }
 .cs-click .plate:not(.tap):not(.talk) small, .cs-click .plate.on:not(.tap) small { color: var(--cs-pic); }
-.cs-click .plate.who.done:not(.tap) { opacity: 0.8; }   /* a followed journey stays a little paler, as it was */
+.cs-click .plate.who.done:not(.tap) { opacity: 0.8; }
+.cs-click .plate.count { background: none; border: 0; box-shadow: none; }   /* the opening's counts over the street ("4 waiting") had a white ground of their own; with white words they are plain words on the picture */   /* a followed journey stays a little paler, as it was */
 /* the kit's placeholder note is hidden in every part (each part's own page and game.css); the kit's note style is not used */
 /* no glow of the game's own: the 3D rings come from click.js without a beam or sparkles */
+/* the turning outline is drawn 9 pixels outside the next button. The page (.app) cuts off what lies outside it, and a big button at the right end of the band
+   ("Drive into the town") stood closer than that to the edge, so its outline was cut off. The band keeps a little more room on its right (8 Dec 2026) */
+.cs-click .band { padding-right: 28px; }
