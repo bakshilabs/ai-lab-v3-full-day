@@ -18,6 +18,7 @@
 .plate.tap { animation: none; padding: 8px 18px 9px; font-size: 20px; border-radius: 14px; }
 /* a tappable sign is placed by its own transform (kit.css), so hover and press must keep it, or the sign jumps away from the pointer */
 .plate.tap:hover, .plate.tap:active { transform: translate(-50%, -100%); }
+.plate.tap { transform-origin: 0 0; }   /* the sign grows and tilts about the point it stands on, so the hover scale does not slide it sideways */
 /* a button that cannot be pressed yet is not shown at all until it can be pressed (no faded button) */
 .btn:disabled { visibility: hidden; }
 /* a chosen tool stays pressed in: sunk into its shadow, still yellow, with no effects, because pressing it again does nothing new */
