@@ -1,2 +1,9 @@
 {"name":"opening-world-map","next":["Fly to Robot Farm"],"clipped":[],"note":false,"glow":[]}
 {"name":"opening-landing","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"opening-show-pip-things","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"opening-ball-pip-says-tomato","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"opening-end","next":["Go to the farm map"],"clipped":[],"note":false,"glow":[]}
+{"name":"map-after-0-opening-arriving","next":["Training Table"],"clipped":[],"note":false,"glow":[]}
+{"name":"map-after-0-opening","next":["Training Table"],"clipped":[],"note":false,"glow":[]}
+{"name":"map-1-training-table-sign-under-the-pointer","next":["Training Table"],"clipped":["Training Table by view"],"note":false,"glow":[]}
+{"name":"table-opens","next":[],"clipped":[],"note":false,"glow":[]}

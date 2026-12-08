@@ -1,0 +1,25 @@
+{
+ "storage": {
+  "robotfarm.v1": "{\"emblem\":\"bee\"}",
+  "robotfarm.game.v1": "[0]"
+ },
+ "levels": {
+  "0": {
+   "moveOn": 2,
+   "decisions": 6,
+   "longestWait": 11,
+   "firstAction": 0,
+   "firstAfterLanding": 0.8,
+   "flyToYard": 11,
+   "decisionList": null,
+   "seconds": 737
+  }
+ },
+ "signClicks": 0,
+ "arrivals": [
+  [
+   0,
+   0
+  ]
+ ]
+}
