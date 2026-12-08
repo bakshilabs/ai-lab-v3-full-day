@@ -67,11 +67,16 @@ export function clickPart({ press = '', next = '', off = () => false, title = tr
 // so all of them are made "wait" (the kit's own rule for several equal choices). This runs straight after they are marked, before the page is drawn, so nothing
 // flickers. Where the one "next" thing draws its own ::before, or a box round it would cut its outline off, it gets the plain outline instead (data-press-ring="no").
 // window.csNext keeps a note of both, for the check scripts
-const shown = (el) => { const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false; const cs = getComputedStyle(el); return cs.visibility !== 'hidden' && cs.display !== 'none' && cs.opacity !== '0' && !el.closest('[hidden]'); };
+const shown = (el) => { const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false; const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || cs.display === 'none' || cs.opacity === '0' || el.closest('[hidden]')) return false;
+  // a thing under something else (the start screen's band while a part is played over it) is not shown: the topmost thing at its middle must be it or inside it
+  const x = r.left + r.width / 2, y = r.top + r.height / 2; if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return false; const top = document.elementFromPoint(x, y); return !top || el.contains(top) || top.contains(el); };
 const clipped = (el) => { const r = el.getBoundingClientRect(); for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) { const cs = getComputedStyle(a); if (/(hidden|clip|auto|scroll)/.test(cs.overflow + cs.overflowX + cs.overflowY)) { const b = a.getBoundingClientRect(); if (r.left - 9 < b.left || r.top - 9 < b.top || r.right + 9 > b.right || r.bottom + 9 > b.bottom) return a; } } return null; };
 export function oneNext(doc = document) { const note = (window.csNext = window.csNext || { demoted: [], plain: [] });
   const fix = () => { const all = [...doc.querySelectorAll('[data-press="next"]')].filter(shown); for (const el of all.length > 1 ? all : []) { el.dataset.press = 'wait'; const n = `${(el.textContent || el.className).trim().slice(0, 30)} (one of ${all.length})`; if (!note.demoted.includes(n) && note.demoted.length < 60) note.demoted.push(n); }
-    const keep = all.length === 1 ? all[0] : null; if (!keep || keep.dataset.csRingChecked) return; keep.dataset.csRingChecked = '1';
+    const keep = all.length === 1 ? all[0] : null; if (!keep) return;
+    // looked at again every time, because the page's last style sheets (click.css) may arrive after the first look; only a plain outline set here is ever taken back
+    const mine = keep.dataset.csPlain === '1'; if (mine) delete keep.dataset.pressRing;
     const own = getComputedStyle(keep, '::before').backgroundImage.indexOf('conic-gradient') < 0 && getComputedStyle(keep, '::before').content !== 'none', box = clipped(keep);
-    if ((own || box) && keep.dataset.pressRing !== 'no') { keep.dataset.pressRing = 'no'; note.plain.push(`${(keep.textContent || keep.className).trim().slice(0, 40)}: ${own ? 'its own ::before' : `cut off by ${box.className || box.tagName}`}`); } };
+    if ((own || box) && (mine || keep.dataset.pressRing !== 'no')) { keep.dataset.pressRing = 'no'; keep.dataset.csPlain = '1'; const n = `${(keep.textContent || keep.className).trim().slice(0, 40)}: ${own ? 'its own ::before' : `cut off by ${box.className || box.tagName}`}`; if (!note.plain.includes(n)) note.plain.push(n); }
+    else if (mine) delete keep.dataset.csPlain; };
   new MutationObserver(fix).observe(doc.documentElement, { subtree: true, attributes: true, attributeFilter: ['data-press'] }); setInterval(fix, 300); fix(); }
