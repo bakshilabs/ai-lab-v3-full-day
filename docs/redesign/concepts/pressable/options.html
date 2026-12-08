@@ -1,0 +1,96 @@
+<title>Button Attention Options</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@500;600;700&display=swap">
+<style>
+:root { --bg: #fffaf0; --fg: #1f2a44; --soft: #5b6478; --line: #e6dcc6; --sun: #ffcf4d; --ink: #1f2a44; --card: #ffffff; color-scheme: light; }
+body { background: var(--bg); color: var(--fg); font: 500 17px/1.5 Inter, system-ui, sans-serif; padding-block: 28px 60px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+main { max-width: 1040px; margin: 0 auto; }
+h1 { font: 700 34px/1.15 Fredoka, system-ui, sans-serif; margin: 0 0 6px; text-wrap: balance; }
+h2 { font: 700 24px/1.2 Fredoka, system-ui, sans-serif; margin: 44px 0 6px; }
+p { margin: 0 0 14px; max-width: 68ch; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.opt { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; min-width: 0; }
+.opt h3 { font: 700 18px/1.2 Fredoka, system-ui, sans-serif; margin: 14px 16px 2px; }
+.opt p { margin: 0 16px 14px; font-size: 15px; color: var(--soft); }
+.scene { height: 190px; display: flex; align-items: center; justify-content: center; gap: 18px; position: relative; background: linear-gradient(#f4a57c 0%, #7d6aa8 45%, #3c4a6b 46%, #2f5d46 100%); }
+.scene.day { background: linear-gradient(#bfe3f5 0%, #e8f4dc 55%, #8fc46d 56%, #6aa84f 100%); }
+.band { background: #fffaf0; border-top: 4px solid var(--ink); }
+.tag { position: absolute; left: 12px; top: 10px; font: 700 13px/1 Inter, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+.rec { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 4px; background: #1c7c54; color: #fff; font: 700 12px/1.4 Inter, sans-serif; vertical-align: middle; }
+
+/* the button every option shares: yellow, ink edge, hard shadow */
+.b { position: relative; font: 700 20px/1 Fredoka, system-ui, sans-serif; color: var(--ink); background: var(--sun); border: 3px solid var(--ink); border-radius: 16px; padding: 14px 22px; box-shadow: 0 5px 0 var(--ink); cursor: pointer; }
+.b:hover { translate: 0 -3px; box-shadow: 0 8px 0 var(--ink); } .b:active { translate: 0 4px; box-shadow: 0 0 0 var(--ink); }
+.b.small { font-size: 16px; padding: 9px 14px; border-radius: 12px; }
+
+/* 0. as it is now: a breathing yellow glow */
+.now { animation: glow 2.2s ease-in-out infinite; }
+@keyframes glow { 50% { filter: drop-shadow(0 0 14px rgba(255,196,40,.95)) drop-shadow(0 0 30px rgba(255,196,40,.6)); } }
+
+/* 1. a turning outline */
+@property --turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.ring::before { content: ''; position: absolute; inset: -9px; border-radius: 22px; padding: 4px; background: conic-gradient(from var(--turn), #fff 0 12%, #ff8a3d 30%, #ffcf4d 50%, #fff 62%, #38c6c0 80%, #fff 100%); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: turn 2.4s linear infinite; pointer-events: none; }
+.ring.small::before { border-radius: 18px; inset: -8px; }
+@keyframes turn { to { --turn: 360deg; } }
+
+/* 2. a clean shine and a small hop, no glow */
+.shine { overflow: hidden; animation: hop 2.6s ease-in-out infinite; }
+.shine::after { content: ''; position: absolute; top: 0; bottom: 0; width: 46%; left: -60%; background: linear-gradient(105deg, transparent, rgba(255,255,255,.75), transparent); animation: sweep 2.6s ease-in-out infinite; pointer-events: none; }
+@keyframes sweep { 0%, 35% { left: -60%; } 75%, 100% { left: 130%; } }
+@keyframes hop { 0%, 78%, 100% { translate: 0 0; } 86% { translate: 0 -7px; } 93% { translate: 0 0; } 96% { translate: 0 -3px; } }
+
+/* 3. a white ring that grows outward and fades */
+.pulse::before, .pulse::after { content: ''; position: absolute; inset: -4px; border-radius: 19px; border: 3px solid #fff; opacity: 0; animation: pulse 2s ease-out infinite; pointer-events: none; }
+.pulse::after { animation-delay: 1s; }
+@keyframes pulse { 0% { opacity: .95; scale: 1; } 100% { opacity: 0; scale: 1.28 1.6; } }
+
+/* 4. a bouncing arrow that points at the next press */
+.arrow::before { content: ''; position: absolute; left: 50%; top: -34px; width: 0; height: 0; margin-left: -13px; border: 13px solid transparent; border-top: 18px solid #fff; filter: drop-shadow(0 2px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink)) drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink)); animation: bob .9s ease-in-out infinite; pointer-events: none; }
+@keyframes bob { 50% { translate: 0 -9px; } }
+
+/* labels */
+.lab { font: 700 19px/1 Fredoka, system-ui, sans-serif; }
+.lab.old { color: #1f2a44; text-shadow: 0 0 4px #fff, 0 0 8px #fff, 0 0 2px #fff; }
+.lab.white { color: #fff; }
+.lab.whiteedge { color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7); }
+.labs { flex-direction: column; gap: 12px; }
+
+/* corner */
+.corner { position: absolute; left: 12px; top: 34px; }
+.round { width: 52px; height: 52px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+.round svg { width: 26px; height: 26px; }
+.menu { position: absolute; left: 0; top: 62px; background: #fffaf0; border: 3px solid var(--ink); border-radius: 12px; padding: 8px; display: grid; gap: 6px; width: 170px; font: 600 14px/1.2 Inter, sans-serif; }
+.menu span { padding: 6px 8px; border-radius: 6px; background: #fff; border: 1px solid var(--line); }
+.pause { position: absolute; inset: 0; background: rgba(20,28,48,.55); display: grid; place-items: center; }
+.pause div { display: grid; gap: 10px; justify-items: center; }
+.pause b { font: 700 22px/1 Fredoka, system-ui, sans-serif; color: #fff; }
+@media (prefers-reduced-motion: reduce) { * { animation-duration: 8s !important; } }
+</style>
+<main>
+<h1>Cleaner ways to make a button stand out</h1>
+<p>Each box shows the same yellow button over a dark scene, with a smaller side button beside it. The first box is how the games look today. Hover and press the buttons to feel them. Tell me the number you prefer, or a mix, and I will put it in the one shared file that all six games use.</p>
+
+<div class="grid">
+  <div class="opt"><div class="scene"><span class="tag">Today</span><button class="b now">Start the test</button><button class="b small now">Try again</button></div><h3>Today: yellow glow</h3><p>A soft yellow cloud breathes round every button. This is the look you do not like.</p></div>
+  <div class="opt"><div class="scene"><span class="tag">1</span><button class="b ring">Start the test</button><button class="b small">Try again</button></div><h3>1. Turning outline <span class="rec">My pick</span></h3><p>A thin band of colour travels round the main button. It is crisp, with no cloud. Side buttons stay still, so only one thing on the screen moves.</p></div>
+  <div class="opt"><div class="scene"><span class="tag">2</span><button class="b shine">Start the test</button><button class="b small">Try again</button></div><h3>2. Shine and a small hop</h3><p>A stripe of light crosses the button, and it hops once every few seconds. Nothing is drawn outside the button.</p></div>
+  <div class="opt"><div class="scene"><span class="tag">3</span><button class="b pulse">Start the test</button><button class="b small">Try again</button></div><h3>3. White rings going outward</h3><p>A thin white outline grows away from the button and fades, like a ripple.</p></div>
+  <div class="opt"><div class="scene"><span class="tag">4</span><button class="b arrow">Start the test</button><button class="b small">Try again</button></div><h3>4. A bouncing arrow</h3><p>A small white arrow bobs above the one thing to press next. The button itself stays calm.</p></div>
+  <div class="opt"><div class="scene"><span class="tag">1 + 2</span><button class="b ring shine" style="overflow:visible">Start the test</button><button class="b small">Try again</button></div><h3>1 and 2 together</h3><p>The turning outline with the small hop, for the main button only.</p></div>
+</div>
+
+<h2>Labels over the picture</h2>
+<p>You said the dark words with a white glow are hard to read and asked for white words. Plain white disappears over a pale sky, so I suggest white words with a thin dark edge, which read over both.</p>
+<div class="grid">
+  <div class="opt"><div class="scene labs"><span class="tag">Dark scene</span><span class="lab old">The clock tower (today)</span><span class="lab white">The clock tower (plain white)</span><span class="lab whiteedge">The clock tower (white, thin dark edge)</span></div></div>
+  <div class="opt"><div class="scene day labs"><span class="tag">Bright scene</span><span class="lab old">The clock tower (today)</span><span class="lab white">The clock tower (plain white)</span><span class="lab whiteedge">The clock tower (white, thin dark edge)</span></div></div>
+</div>
+
+<h2>The corner of the screen</h2>
+<p>Today a round button at the top left opens a drop-down list, which belongs on a website more than in a game. Two game-style choices are shown beside it.</p>
+<div class="grid">
+  <div class="opt"><div class="scene"><span class="tag">Today</span><div class="corner"><button class="b round" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="#1f2a44" stroke-width="3" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="menu"><span>Back to the map</span><span>Start a new game</span><span>AI Lab start page</span></div></div></div><h3>Today: a drop-down list</h3><p>Three lines, then a small list of choices.</p></div>
+  <div class="opt"><div class="scene"><span class="tag">A</span><div class="corner"><button class="b round" aria-label="Map"><svg viewBox="0 0 24 24" fill="none" stroke="#1f2a44" stroke-width="2.4" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></button></div></div><h3>A. One map button <span class="rec">My pick</span></h3><p>A picture of a map. One press goes back to the map, where the child's work is kept. "Start a new game" and the way out to the AI Lab start page sit on the map screen only.</p></div>
+  <div class="opt"><div class="scene"><span class="tag">B</span><div class="corner"><button class="b round" aria-label="Pause"><svg viewBox="0 0 24 24" fill="#1f2a44"><rect x="6" y="5" width="4.5" height="14" rx="1"/><rect x="13.5" y="5" width="4.5" height="14" rx="1"/></svg></button></div><div class="pause"><div><b>Paused</b><button class="b small">Keep playing</button><button class="b small">Back to the map</button></div></div></div><h3>B. A pause button</h3><p>Pressing it stops the game and shows two or three big buttons in the middle of the screen, as most games do.</p></div>
+</div>
+</main>

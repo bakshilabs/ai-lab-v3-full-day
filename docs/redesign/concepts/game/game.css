@@ -50,3 +50,6 @@ body.home .step small { display: block; margin-top: 5px; font: 700 17px/1 var(--
 .plate.lv[data-pressable]:hover { background: #ffdc78; box-shadow: 0 8px 0 var(--ui-ink); outline: none; margin-top: 0; }
 .plate.lv.off { background: none; border: 0; box-shadow: none; padding: 0; text-shadow: var(--halo); }
 .play .press-corner { top: 12px; left: 12px; }
+
+/* The note that the words are placeholders is not shown anywhere in the game, the start screen included (owner, 8 Dec 2026) */
+#label.trial { display: none !important; }
