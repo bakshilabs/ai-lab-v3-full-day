@@ -30,7 +30,8 @@ export let cur = null, run = 0, hover = null; let tws = [];
 const draw = () => { if (!cur) return; if (fx) { fx.bloom = cur.bloom ?? 0.5; fx.ao = cur.ao ?? 0.8; fx.draw(cur.scene, cam); } else { renderer.setRenderTarget(null); renderer.render(cur.scene, cam); } };
 export const hot = (hex, k) => new THREE.Color(hex).multiplyScalar(k);   // a colour brighter than white, which glows
 // the yellow places glow a little, so that they stand out against the sky and against pale walls. Give it anything made with place() or frame()
-const YEL = new THREE.Color('#ffdf3d').getHex(); export const glowMarks = (o) => { o.traverse((m) => { if (m.material && m.material.color && m.material.color.getHex() === YEL && !m.material.userData.hot) { m.material.userData.hot = true; m.material.color.multiplyScalar(m.material.transparent ? 1.2 : 1.35); } }); return o; };
+// Owner, 8 Dec 2026 (docs/redesign/CLICKABLE-AND-CLUTTER.md, last section): no glow as an attention effect. On a page with the revision (data-press-kit) the yellow places keep their plain yellow and do not glow
+const YEL = new THREE.Color('#ffdf3d').getHex(); export const glowMarks = (o) => { if (PRESS_ON) return o; o.traverse((m) => { if (m.material && m.material.color && m.material.color.getHex() === YEL && !m.material.userData.hot) { m.material.userData.hot = true; m.material.color.multiplyScalar(m.material.transparent ? 1.2 : 1.35); } }); return o; };
 
 // ---- an optional sky, sun and haze ----------------------------------------------------------------------------------------------------
 // The sky is a picture that runs from one colour at the top to the colour of the air at the horizon. SKIES holds three skies, each as [top, middle, horizon]: day, dusk and night.
@@ -75,10 +76,10 @@ canvas.addEventListener('click', (e) => { const p = pickAt(e); if (p) p.on(); })
 // Make it generous: a child should not have to aim. The answer can be given a frame (the yellow place it stands for), which hover then shows
 const HID = new THREE.MeshBasicMaterial({ visible: false });
 // Since 7 Dec 2026 (docs/redesign/CLICKABLE-AND-CLUTTER.md) a thing that can be tapped also carries the shared lure of ../pressable/: a yellow ring on the ground
-// at the bottom of the box that pulses outward, a soft beam above it and sparkles, shown only while can() is true. The last argument is optional:
+// at the bottom of the box that pulses outward, shown only while can() is true (since 8 Dec 2026 without the beam and the sparkles). The last argument is optional:
 // { toy: true } for a toy (it only wobbles or makes a sound: no lure), { lure: false } for no lure, and r, beam and small to change the lure
 export const hitBox = (s, parent, x, y, z, w, h, d, can, on, o = {}) => { const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), HID); mesh.position.set(x, y + h / 2, z); parent.add(mesh); const p = { mesh, can, on }; s.picks.push(p);
-  if (PRESS_ON && !o.toy && o.lure !== false) { s.lures = s.lures || makeLures(THREE, cam, canvas); p.lure = s.lures.add(parent, { x, y, z, r: o.r ?? Math.min(6, Math.max(0.9, Math.min(w, d) * 0.5)), beam: o.beam ?? Math.min(2.4, Math.max(0.8, h * 0.6)), small: !!o.small, can: o.lureCan || can }); }   /* o.lureCan: when a thing is both a button and, at other times, a toy, the lure shows only while it is a button */
+  if (PRESS_ON && !o.toy && o.lure !== false) { s.lures = s.lures || makeLures(THREE, cam, canvas); p.lure = s.lures.add(parent, { x, y, z, r: o.r ?? Math.min(6, Math.max(0.9, Math.min(w, d) * 0.5)), beam: 0, small: !!o.small, can: o.lureCan || can }); p.lure.next = Infinity; }   /* owner, 8 Dec 2026: the pulsing yellow ring stays, with no beam of light and no sparkles round it (o.beam is still accepted and ignored) */   /* o.lureCan: when a thing is both a button and, at other times, a toy, the lure shows only while it is a button */
   return p; };
 // where a place in the world is on the page, for the script that plays a level through: r is the rectangle of the canvas
 export const project = (x, y, z, r) => { const v = new THREE.Vector3(x, y, z).project(cam); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; };

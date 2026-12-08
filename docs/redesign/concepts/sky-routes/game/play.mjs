@@ -58,7 +58,9 @@ async function frameOf(p, i) { await p.waitForFunction((k) => window.game.playin
 const mouseIn = (p, ox, oy) => ({ move: (x, y, o) => p.mouse.move(x + ox, y + oy, o), click: (x, y, o) => p.mouse.click(x + ox, y + oy, o), down: () => p.mouse.down(), up: () => p.mouse.up() });
 let shotP = null, shotLevel = '', shotLast = '';
 // with --every: before a press, a picture of the step if this step has no picture yet
-async function stepShot(f) { if (!every || !shotP) return; const s = await f.evaluate(() => (window.sky && window.sky.step) || '').catch(() => ''); const key = `${shotLevel}-${s}`; if (!s || key === shotLast) return; shotLast = key; await save(shotP, `${shotLevel}-step-${s}`, false); }
+async function stepShot(f) { if (!every || !shotP) return; const s = await f.evaluate(() => (window.sky && window.sky.step) || '').catch(() => ''); const key = `${shotLevel}-${s}`; if (!s || key === shotLast) return; shotLast = key; await save(shotP, `${shotLevel}-step-${s}`, false);
+  // the owner's revision (8 Dec 2026): exactly one next press on a screen, with its turning outline, or the plain outline where the turning one would be cut
+  const nx = await f.evaluate(() => (window.skyNext ? window.skyNext() : null)).catch(() => null); console.log(`   next press: ${JSON.stringify(nx)}`); if (nx && nx.marked > 1) problems.push(`${shotLevel}-${s}: ${nx.marked} next presses`); }
 const pressIn = (f) => async (words) => { await stepShot(f); return f.click(`button:text-is("${words}")`, { force: true, timeout: T }); };
 const until = (f, fn, arg) => f.waitForFunction(fn, arg, { timeout: T });
 

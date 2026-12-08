@@ -5,6 +5,7 @@
 //   node play.mjs --from 4           starts at step 4 with the game's ready-made record of steps 1 to 3 (the page's "?step=4")
 //   node play.mjs --from 4 --to 5    plays only steps 4 and 5
 //   node play.mjs --out pictures/check   saves the pictures in another folder
+//   node play.mjs --most             also keeps, for each step, a picture of the screen with the most things that can be pressed (pictures/revision-dec8/most-buttons/)
 // The seven steps are: 1 the opening, 2 Traffic Detective, 3 Build the Bus Network, 4 Redesign the Street, 5 the Shuttle Test, 6 Morning Rush, 7 the closing.
 // It serves docs/redesign on port 8818 and stops that server at the end. It uses the pre-installed Playwright Chromium (do not install Playwright).
 // The window is 1280 by 720. Since 7 Dec 2026 the game has no bar above a part (its controls are in the round corner button), so every part fills the window.
@@ -24,8 +25,24 @@ fs.mkdirSync(out, { recursive: true });
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 1280, height: 720 + BAR }, deviceScaleFactor: 1 });
 let errors = 0, pictures = 0, now = 'the start screen'; p.setDefaultTimeout(LONG);
 p.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', `(${now})`, e.message); }); p.on('console', (m) => { if (m.type() === 'error') { errors++; console.log('CONSOLE ERROR', `(${now})`, m.text()); } });
+// ---- 8 Dec 2026 (owner's revision): a quiet watch in every page and frame. For each screen (known by Florence's first words) it notes how many things that can be
+// seen carry the turning outline (data-press="next"), which of them fell back on the plain outline, which extra ones click.js made "wait", and any sign on the
+// picture with white words on a pale ground. printWatch() prints the screens with no "next", or more than one, at the end of each step
+await p.addInitScript(() => { const W = (window.__rev = { screens: {}, pale: [] }); const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[hidden]'); };
+  setInterval(() => { const say = document.getElementById('say'); if (!say) return; const key = say.textContent.trim().slice(0, 70) || '(no words)'; const nx = [...document.querySelectorAll('[data-press="next"]')].filter(vis);
+    const s = (W.screens[key] = W.screens[key] || { min: 99, max: 0, names: [], plain: [], buttons: 0 }); s.min = Math.min(s.min, nx.length); s.max = Math.max(s.max, nx.length);
+    for (const e of nx) { const n = (e.textContent || e.className).trim().slice(0, 30) + (e.dataset.pressRing === 'no' ? ' (plain outline)' : ''); if (!s.names.includes(n) && s.names.length < 6) s.names.push(n); }
+    s.buttons = Math.max(s.buttons, [...document.querySelectorAll('[data-press="wait"],[data-press="next"]')].filter(vis).length);
+    for (const e of document.querySelectorAll('.plate:not(.tap):not(.talk)')) { if (!vis(e)) continue; const cs = getComputedStyle(e), bg = cs.backgroundColor; if (cs.color === 'rgb(255, 255, 255)' && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') { const t = `${e.className}: ${e.textContent.trim().slice(0, 30)} on ${bg}`; if (!W.pale.includes(t) && W.pale.length < 30) W.pale.push(t); } } }, 400); });
+const printWatch = async (fr, label) => { try { const w = await fr.evaluate(() => ({ ...window.__rev, note: window.csNext || null })); for (const [k, v] of Object.entries(w.screens)) if (v.min !== 1 || v.max !== 1) console.log(`  NEXT ${label}: ${v.min === v.max ? v.max : `${v.min} to ${v.max}`} on "${k}"${v.names.length ? ` (${v.names.join('; ')})` : ''}`);
+  console.log(`  NEXT ${label}: ${Object.keys(w.screens).length} screens watched; made "wait" because another came first: ${w.note ? w.note.demoted.length : 0}; plain outline: ${w.note && w.note.plain.length ? w.note.plain.join('; ') : 'none'}`); if (w.pale.length) console.log(`  PALE GROUND ${label}:`, w.pale.join(' | ')); } catch (e) { console.log('  NEXT', label, 'could not be read:', e.message.split('\n')[0]); } };
+// the screen of each step with the most things that can be pressed is kept as a picture in pictures/revision-dec8/ (only with --most)
+const MOST = args.includes('--most'), mostDir = path.resolve(here, 'pictures/revision-dec8/most-buttons'); if (MOST) fs.mkdirSync(mostDir, { recursive: true });
+let mostStep = -1, mostN = 0, mostBusy = false; const mostTick = async () => { if (!MOST || mostBusy || mostStep < 0 || !F) return; mostBusy = true; try { const n = await F.evaluate(() => [...document.querySelectorAll('[data-press="wait"],[data-press="next"]')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[hidden]'); }).length);
+  if (n > mostN) { mostN = n; await p.screenshot({ path: path.join(mostDir, `${mostStep + 1}-${PLAY[mostStep].name}.jpg`), type: 'jpeg', quality: 84, timeout: 180000 }); console.log(`  most-buttons picture of step ${mostStep + 1}: ${n} pressable things`); } } catch (e) { /* the frame is changing */ } mostBusy = false; };
+const mostIv = setInterval(mostTick, 2000);
 const t0 = Date.now(), mins = () => `${((Date.now() - t0) / 60000).toFixed(1)} min`;
-const finish = async (code = 0) => { console.log(`DONE: ${pictures} pictures, ${errors} page errors, ${mins()}`); await b.close(); srv.close(); process.exit(code || (errors ? 1 : 0)); };
+const finish = async (code = 0) => { clearInterval(mostIv); await printWatch(p.mainFrame(), 'the game page'); console.log(`DONE: ${pictures} pictures, ${errors} page errors, ${mins()}`); await b.close(); srv.close(); process.exit(code || (errors ? 1 : 0)); };
 const shot = async (name) => { const file = path.join(out, `${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 84, timeout: 180000 }); pictures++; console.log(`${name}.jpg`, Math.round(fs.statSync(file).size / 1024), 'KB,', mins()); };
 const record = () => p.evaluate(() => window.game.record());
 
@@ -150,8 +167,9 @@ try {
     { const q = await (await jf.waitForFunction(() => { const x = [...document.querySelectorAll('button')].find((b) => b.textContent === 'Set off for City Streets'); const r = x.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })).jsonValue(); const fb = await (await p.$('#hold iframe')).boundingBox(); await p.mouse.click(q[0] + fb.x, q[1] + fb.y); } console.log('  the journey has set off'); await p.waitForFunction(() => !window.game.journey && window.game.step === 0 && document.querySelectorAll('#hold iframe').length === 1, null, { timeout: LONG }); console.log('  the journey has handed over to part 1,', mins()); }
   else await p.goto(`${base}&step=${FROM}`);
   for (let i = FROM - 1; i < TO; i++) { const S = PLAY[i], tag = `${i + 1}`; now = `step ${tag}, ${S.name}`; console.log(`STEP ${tag}: ${S.name}, ${mins()}`);
-    await enter(i); await S.ready(); await p.waitForTimeout(6000); console.log('  the record as the step begins:', await record()); await shot(`${tag}a-${S.name}-start`);
+    await enter(i); mostStep = i; mostN = 0; await S.ready(); await p.waitForTimeout(6000); console.log('  the record as the step begins:', await record()); await shot(`${tag}a-${S.name}-start`);
     await S.play(); await ended(i); await pause(2500); await shot(`${tag}b-${S.name}-end`); console.log('  the record as the step ends:', await record());
+    await printWatch(F, `step ${tag}`); mostStep = -1;
     console.log('  buttons on the last screen:', await F.evaluate(() => [...document.querySelectorAll('button')].filter((x) => getComputedStyle(x).display !== 'none').map((x) => x.textContent).join(' | ')));
     if (i < 6 && i + 1 < TO) await click(S.next || 'Go on to the next part'); }
   if (TO === 7) { now = 'back at the start screen'; await pageClick('Back to the start screen'); await p.waitForFunction(() => window.game.step === -1 && window.game.home); await p.waitForTimeout(8000); await shot('8-back-at-the-start-screen'); }

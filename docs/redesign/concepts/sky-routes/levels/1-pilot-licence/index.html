@@ -100,15 +100,15 @@
   .say:empty { visibility: hidden; }
   @media (max-width: 900px), (max-height: 700px) { .paper .row { font-size: 15px; grid-template-columns: 96px minmax(0, 1fr); gap: 6px; } .paper h3 { font-size: 18px; } .paper { padding: 7px 10px 8px; gap: 3px; } .paper .pic svg { width: 22px; height: 22px; } .paper .pic svg.wide { width: 54px; height: 30px; } .help { font-size: 17px; } .alt svg { width: 78px; height: 160px; } .alt { top: 96px; } .licence p { font-size: 16px; } }
   /* ---- the click revision (CLICKABLE-AND-CLUTTER.md, 7 December 2026): what only tells has no outline, pill, box or button shadow ----
-     the four help words and the arrow to the beam are plain words and arrows on the picture with a pale halo; the height and speed signs, the
+     the four help words and the arrow to the beam are plain words and arrows on the picture (white with a thin dark edge since 8 Dec 2026); the height and speed signs, the
      report and the licence are paper cards with a thin quiet edge; the marks above people are a white disc without a dark edge; the warning keeps
      its orange ground (it is a picture of danger), without a dark edge or a hard shadow; the count of close calls is plain words */
-  .help { background: none; border: 0; text-shadow: 0 0 2px #fffaf0, 0 0 6px #fffaf0, 0 0 10px #fffaf0; } .help svg { filter: drop-shadow(0 0 3px #fffaf0) drop-shadow(0 0 6px #fffaf0); }
+  .help { background: none; border: 0; color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7); } .help svg { filter: drop-shadow(0 2px 0 rgba(20,28,48,.85)) drop-shadow(0 0 2px rgba(20,28,48,.7)); } .help svg path { stroke: #fff; }   /* owner, 8 Dec 2026: white words (and their arrow) with a thin dark edge */
   .toBeam { border: 0; box-shadow: 0 2px 10px rgba(31, 42, 68, .3); }
   .warn { border: 0; box-shadow: 0 3px 12px rgba(31, 42, 68, .3); }
   .alt, .speed, .paper, .repCard .paper { border: 2px solid #e6dcc6; box-shadow: none; }
   .mark { border: 0; box-shadow: 0 2px 8px rgba(31, 42, 68, .3); } .mark.ears { box-shadow: 0 0 0 3px #e5484d; }
-  .count { background: none; border: 0; box-shadow: none; text-shadow: 0 0 2px #fffaf0, 0 0 6px #fffaf0, 0 0 12px #fffaf0, 0 0 16px #fffaf0; }
+  .count { background: none; border: 0; box-shadow: none; color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7); }
 </style>
 <!-- the click revision (7 Dec 2026): the effects shared by every game, then the Sky Routes rules for what can be pressed and what only tells -->
 <link rel="stylesheet" href="../../../pressable/pressable.css">

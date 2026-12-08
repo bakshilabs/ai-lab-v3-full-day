@@ -39,7 +39,17 @@ if (PRESS_KIT) $('view').append($('label'));
 // with the class "next". A chosen tool or colour (class "on"), a part that is all used ("used") and anything disabled or hidden have no effects.
 const PRESS = 'button, .plate.tap, .gap.pick, [data-pressable]',   /* a level marks any other thing that can be pressed (a picture, say) with data-pressable */
   NEXT = '.btn.sun, .card .btn, .plate.tap, .next';
-if (PRESS_KIT) watchPressable({ press: PRESS, next: NEXT, off: (el) => el.classList.contains('used') || el.classList.contains('on') || el.classList.contains('done') || el.closest('.top') !== null });
+// Owner, 8 Dec 2026: only one thing on a screen moves all the time, the turning outline of the most likely next press. So of the things that match NEXT,
+// at most one is marked: the first of these groups that has any shown, pressable thing in it decides. If that group has exactly one, it is the next press;
+// if it has several (three result cards, say), nothing is marked, because none of them is the obvious next press. A level can always name its own with the class "next".
+// A screen whose only button in the band is not yellow (the jobs screen's way back, say) gets that button as its next press
+export const NEXT_ORDER = ['.next', '#tray .btn.sun', '.plate.tap', '.card .btn', '.btn.sun', '#tray > button'];
+const offEl = (el) => el.classList.contains('used') || el.classList.contains('on') || el.classList.contains('done') || el.closest('.top') !== null;
+const shownEl = (el) => { if (el.disabled || el.hasAttribute('data-press-own') || el.getAttribute('aria-disabled') === 'true' || offEl(el)) return false; const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false; const cs = getComputedStyle(el); return cs.visibility !== 'hidden' && cs.display !== 'none' && cs.opacity !== '0'; };
+export function pickNext() { let pick = null; for (const sel of NEXT_ORDER) { const c = [...document.querySelectorAll(sel)].filter((el) => el.matches(PRESS) && shownEl(el)); if (!c.length) continue; if (c.length === 1) pick = c[0]; break; }
+  for (const el of document.querySelectorAll('[data-press-pick]')) if (el !== pick) delete el.dataset.pressPick; if (pick && !pick.hasAttribute('data-press-pick')) pick.dataset.pressPick = ''; return pick; }
+if (PRESS_KIT) { const w = watchPressable({ press: PRESS, next: '[data-press-pick]', off: offEl }); let q = false; const again = () => { pickNext(); w.update(); };
+  new MutationObserver(() => { if (q) return; q = true; requestAnimationFrame(() => { q = false; again(); }); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'disabled', 'hidden', 'style'] }); again(); setInterval(again, 260); }
 // a press plays a small sound. Word buttons, colour squares and things a level already gives a sound of its own keep only theirs
 if (PRESS_KIT) document.addEventListener('click', (e) => { const b = e.target.closest('.btn, button.tok:not(.used), .press-corner-btn'); if (b && !b.disabled && !b.dataset.sound) beep(620, 0.05); }, true);
 

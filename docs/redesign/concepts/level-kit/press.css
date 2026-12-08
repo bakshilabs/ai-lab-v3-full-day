@@ -7,7 +7,9 @@
    stronger with a ring that grows outward) come from ../pressable/pressable.css, which shell.js loads; shell.js marks every pressable thing with data-press.
    This file gives only the game's own look of a pressable thing (yellow, dark edge, hard shadow) and the plain look of everything that only tells.
    Tried first on a copy of Land in ../click-sample/. */
-:root { --halo: 0 0 2px #fffaf0, 0 0 5px #fffaf0, 0 0 9px #fffaf0, 0 1px 1px #fffaf0; }
+:root { --halo: 0 0 2px #fffaf0, 0 0 5px #fffaf0, 0 0 9px #fffaf0, 0 1px 1px #fffaf0; }   /* the old pale halo: kept so that nothing that names it breaks; Eco Town no longer uses it (8 Dec 2026) */
+/* Owner, 8 Dec 2026: words set straight on the picture are white with a thin dark edge (the same as [data-told="picture"] in ../pressable/pressable.css) */
+:root { --on-picture: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7); }
 /* a sign in the picture is placed by the stage with position: absolute; everything else that can be pressed needs a box of its own for the shine */
 .btn, .word, button.tok, .sw, .gap.pick, .press-corner-btn { position: relative; }
 /* ---- 1. pressable: every button of the kit is yellow; the old white "quiet" button is now yellow too, and the old yellow one is the next press ---- */
@@ -31,11 +33,14 @@ button.tok.used, button.tok.used:hover { background: none; border-color: transpa
 .sw.on::before { content: '✓'; display: block; font: 900 20px/1 var(--ui-display); color: #fff; text-shadow: 0 0 3px var(--ui-ink), 0 0 2px var(--ui-ink); }
 /* ---- 2. told only ---- */
 .top { display: none; }   /* the corner chip and the title of each step: the opening title (showTitle) takes their place, and Florence says what is happening */
-.trial { position: absolute; right: 16px; top: 14px; z-index: 3; max-width: 260px; padding: 0; background: none; border: 0; border-radius: 0; font: 600 14px/1.25 var(--ui-body); color: var(--ui-ink); text-align: right; text-shadow: var(--halo); pointer-events: none; }
+.trial { position: absolute; right: 16px; top: 14px; z-index: 3; max-width: 260px; padding: 0; background: none; border: 0; border-radius: 0; font: 600 14px/1.25 var(--ui-body); color: #fff; text-align: right; text-shadow: var(--on-picture); pointer-events: none; }
 .say { background: none; border: 0; box-shadow: none; border-radius: 0; padding: 4px 4px 4px 0; font-size: 22px; }
-.plate { background: none; border: 0; box-shadow: none; padding: 0; color: var(--ui-ink); text-shadow: var(--halo); }
-.plate.on:not(.tap) { background: none; color: var(--ui-ink); border: 0; }
-.plate.on:not(.tap) small { color: var(--ui-ink-soft); }
+.plate { background: none; border: 0; box-shadow: none; padding: 0; color: #fff; text-shadow: var(--on-picture); }
+.plate small { color: #fff; }
+.plate.on:not(.tap) { background: none; color: #fff; border: 0; }
+.plate.on:not(.tap) small { color: #fff; }
+/* a sign that can be pressed is a yellow button: dark words, no edge round the letters */
+.plate.tap, .plate[data-pressable] { color: var(--ui-ink); text-shadow: none; } .plate.tap small, .plate[data-pressable] small { color: var(--ui-ink-soft); }
 .plate.pl { padding: 0; } .plate.pl .tagpic, .plate.on:not(.tap) .tagpic { background: none; filter: drop-shadow(0 0 3px #fffaf0); }
 /* the sentence: the fixed words are plain; a gap is a blank line that the chosen word fills. With several gaps, a gap that is not the one being filled can be pressed to change it */
 .sentence .gap { min-width: 170px; padding: 0 6px; background: none; border: 0; border-bottom: 3px solid var(--ui-ink-soft); border-radius: 0; box-shadow: none; color: var(--ui-ink-soft); line-height: 1.3; cursor: default; transform: none; }

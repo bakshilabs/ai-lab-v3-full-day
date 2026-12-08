@@ -82,24 +82,26 @@ const titleHtml = `${esc(W.title)}<small>${esc(W.sub)}</small>`;
 
 // the signs over the six places. A sign can be clicked to play its level, whether it is done or not
 function signs() { const n = nextOf(); town.signs = town.signs || LEVELS.map((_, i) => { const p = plate(town, '', town.signAt(i, false), 'lv'); p.el.onclick = () => { if (town.open) open(i); }; return p; });
-  town.signs.forEach((p, i) => { const d = shown.has(i), nx = i === n && town.open; p.pos.set(...town.signAt(i, d)); p.el.className = `plate lv${d ? ' is-done' : ''}${nx ? ' tap next' : ''}${town.open ? '' : ' off'}`; if (town.open) p.el.dataset.pressable = ''; else delete p.el.dataset.pressable;
+  town.signs.forEach((p, i) => { const d = shown.has(i), nx = i === n && town.open; p.pos.set(...town.signAt(i, d)); p.el.className = `plate lv${d ? ' is-done' : ''}${nx ? ' tap' : ''}${town.open ? '' : ' off'}`;   /* the big button in the band is the one next press (owner, 8 Dec 2026: only one thing turns), so the sign is not marked next */ if (town.open) p.el.dataset.pressable = ''; else delete p.el.dataset.pressable;
     p.el.innerHTML = `<b class="n">${i + 1}</b><span>${esc(LEVELS[i].name)}${d ? `<small>${esc(W.done)}</small>` : nx ? `<small>${esc(W.here)}</small>` : ''}</span>${d ? '<i class="mark g">✓</i>' : ''}`; });
   if (town.lureNext) town.lureNext(town.open ? n : -1); }
 // Florence's band on the start page: what she says, and one big yellow button to start or carry on
 // The six squares are no longer shown here: Florence says how many places are planned, and each sign in the town shows its tick (owner, 7 Dec 2026: less clutter).
-// "AI Lab start page" and "Start a new town" are in the corner button, which opens a small menu.
+// Owner, 8 Dec 2026: no drop-down list. "AI Lab start page", "Start a new town" and the music are small ordinary buttons in the top left corner of the map.
 function band(arrived = -1, busy = false) { const n = nextOf(), count = done.size; let say, go;
   if (!count) { say = [W.intro, W.six]; go = btn(W.start, 'sun big', () => open(0)); }
   else if (n < 0) { say = [W.all, W.again]; go = btn(W.seeEnd, 'sun big', ending); }
   else { say = [arrived >= 0 && done.has(arrived) ? W.added(LEVELS[arrived].name) : W.soFar(count), W.nextIs(n + 1, LEVELS[n].name)]; go = btn(W.carry, 'sun big', () => open(n)); }
   go.disabled = busy;
-  // on the AI Lab site (eco-town/concepts/game/ under the start page) the corner menu also goes back to the start page (owner, 25 Nov 2026)
-  homeItems.length = 0; if (ONSITE) homeItems.push({ text: () => W.hub, press: () => { location.href = new URL('../../../', location.href).href; } }); if (count && !busy) homeItems.push({ text: () => W.reset, press: () => { homeCorner.close(); askReset(); } });
-  homeCorner.el.hidden = !homeItems.length;
+  // on the AI Lab site (eco-town/concepts/game/ under the start page) there is also the way back to the start page (owner, 25 Nov 2026)
+  homeItems.length = 0; if (ONSITE) homeItems.push({ text: () => W.hub, press: () => { location.href = new URL('../../../', location.href).href; } }); if (count && !busy) homeItems.push({ text: () => W.reset, press: askReset });
+  homeItems.push({ text: () => (musicOn() ? W.musicOn : W.musicOff), press: () => { setMusic(!musicOn()); drawTools(); } });
+  drawTools(); homeTools.hidden = false;
   document.body.classList.add('home'); ui({ stepHtml: titleHtml, say, tray: [go], over: '' }); }
-// the corner button of the town: a round yellow button in the top left corner that opens a small menu. It is hidden while it would have nothing in it
-const homeItems = [], homeCorner = cornerButton({ into: $('view'), items: homeItems, buttonClass: 'btn', label: W.title });
-function askReset() { homeCorner.el.hidden = true; ui({ stepHtml: titleHtml, say: W.resetAsk, tray: [btn(W.resetNo, 'sun', () => band()), btn(W.resetYes, '', () => { done.clear(); shown.clear(); save(); records = Array(6).fill(null); saveRecords(); quiz.length = 0; saveQuiz(); home(); })], over: '' }); }
+// the small buttons of the town, in the top left corner of the map (they replaced the corner button's menu on 8 Dec 2026). The music button sets whether the levels play music
+const homeItems = [], homeTools = document.createElement('div'); homeTools.className = 'home-tools'; $('view').append(homeTools);
+function drawTools() { homeTools.replaceChildren(...homeItems.map((it) => btn(it.text(), 'small', it.press))); }
+function askReset() { homeTools.hidden = true; ui({ stepHtml: titleHtml, say: W.resetAsk, tray: [btn(W.resetNo, 'sun', () => band()), btn(W.resetYes, '', () => { done.clear(); shown.clear(); save(); records = Array(6).fill(null); saveRecords(); quiz.length = 0; saveQuiz(); home(); })], over: '' }); }
 // the town by day, with the places that are done already built
 function home() { town = setScene(makeTown({ built: shown, next: nextOf(), onPick: (i) => open(i) })); signs(); band(); showTitle($('view'), W.sub, W.title, 3000); }
 
@@ -110,12 +112,11 @@ function open(i) { if (playing >= 0 || !town || !town.open) return; playing = i;
   const q = new URLSearchParams({ next: W.goOn }); for (const k of ['speed', 'fx', 'plain', 'fps']) if (QS.has(k)) q.set(k, QS.get(k));
   frame = document.createElement('iframe'); frame.title = `${W.levelOf(i + 1)}: ${LEVELS[i].name}`; frame.style.cssText = 'flex:1;border:0;width:100%'; frame.src = `${LEVELS[i].page}?${q}`;
   $('hold').replaceChildren(frame); playCorner(i); $('play').hidden = false; app.classList.add('asleep'); playFor(i); }
-// While a level is played there is no bar over it (owner, 7 Dec 2026: the top bar does not always show). A round yellow button in the top left corner opens a small menu
-// that says which level this is and holds "Back to Eco Town" and the level's music on or off, which the child or the teacher can turn off
+// While a level is played there is no bar over it (owner, 7 Dec 2026: the top bar does not always show). Owner, 8 Dec 2026: no drop-down list either.
+// One round yellow button with a picture of a map sits in the top left corner, and one press goes back to Eco Town. The music button is on the map
 let corner = null;
 function playCorner(i) { if (corner) corner.el.remove();
-  corner = cornerButton({ into: $('play'), where: [W.levelOf(i + 1), LEVELS[i].name], buttonClass: 'btn', label: W.back,
-    items: [{ text: () => W.back, press: leave }, { text: () => (musicOn() ? W.musicOn : W.musicOff), press: () => setMusic(!musicOn()) }] }); }
+  corner = cornerButton({ into: $('play'), buttonClass: 'btn', label: W.back, map: leave }); }
 // The level says that it has ended: its last closing picture is showing. From then on it is done
 function ended() { if (playing < 0) return; if (!done.has(playing)) jingle(); done.add(playing); save(); } // a short tune the first time a level ends
 // back to the town: the frame is taken away, and if the level was done for the first time its place is built in front of the child
@@ -128,7 +129,7 @@ addEventListener('message', (e) => { if (!frame || e.source !== frame.contentWin
 
 // ---- the ending of the hour ------------------------------------------------------------------------------------------------------------------------
 // One closing picture: the finished town at dusk with every window lit, and the family in the middle of it. Then the real jobs that do this work
-function dusk() { document.body.classList.remove('home'); town = setScene(makeTown({ built: new Set(LEVELS.keys()), next: -1, dusk: true })); town.open = false; town.toys = true; town.onPoke = () => beep(560, 0.09); return town; }
+function dusk() { document.body.classList.remove('home'); homeTools.hidden = true; town = setScene(makeTown({ built: new Set(LEVELS.keys()), next: -1, dusk: true })); town.open = false; town.toys = true; town.onPoke = () => beep(560, 0.09); return town; }
 function ending() { dusk(); chime(); town.closer(); showTitle($('view'), W.title, W.endT, 3000);   // the step's title shows as the fading opening title, because the top row is not shown
   ui({ step: W.endT, say: W.endSay, tray: [btn(W.next, 'sun', debrief)], over: '' }); }
 

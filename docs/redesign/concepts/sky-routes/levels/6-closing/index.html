@@ -17,7 +17,7 @@
   #ov { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
   #ov > * { pointer-events: auto; }
   /* ---- the yellow rings: a ring over a thing in the town that can be clicked ---- */
-  .ring { position: absolute; width: 50px; height: 50px; margin: -25px 0 0 -25px; padding: 0; border-radius: 50%; background: rgba(255, 223, 61, .16); border: 7px solid var(--ui-sun); box-shadow: 0 0 0 3px var(--ui-ink), inset 0 0 0 3px var(--ui-ink), 0 0 18px 4px rgba(255, 223, 61, .75); cursor: pointer; animation: ringbeat 1.2s ease-in-out infinite alternate; z-index: 2; }
+  .ring { position: absolute; width: 50px; height: 50px; margin: -25px 0 0 -25px; padding: 0; border-radius: 50%; background: rgba(255, 223, 61, .16); border: 7px solid var(--ui-sun); box-shadow: 0 0 0 3px var(--ui-ink), inset 0 0 0 3px var(--ui-ink); cursor: pointer; animation: ringbeat 1.2s ease-in-out infinite alternate; z-index: 2; }
   .ring::after { content: ''; position: absolute; inset: -16px; border-radius: 50%; }   /* a generous place to click */
   .ring:hover { background: rgba(255, 223, 61, .45); } .ring.seen { background: rgba(255, 223, 61, .4); }
   .ring.big { width: 64px; height: 64px; margin: -32px 0 0 -32px; }
@@ -81,7 +81,7 @@
   .btn:active:not(:disabled) { transform: translateY(2px) !important; box-shadow: 0 2px 0 var(--ui-ink) !important; }
   .btn.fresh { animation: pulse2 .5s ease-in-out 2; } @keyframes pulse2 { 50% { transform: scale(1.07); } }
   /* B2.1 and B2.2: a ring brightens and lifts under the pointer; a press makes it swell and opens a ring of sparks */
-  .ring:hover { filter: brightness(1.25) drop-shadow(0 0 8px rgba(255, 223, 61, .9)); margin-top: -29px; } .ring.big:hover { margin-top: -36px; }
+  .ring:hover { filter: brightness(1.25); margin-top: -29px; } .ring.big:hover { margin-top: -36px; }
   @keyframes swell { 0% { transform: scale(1); } 40% { transform: scale(1.15); } 100% { transform: scale(1); } }
   .spark { position: absolute; z-index: 6; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border: 2px solid var(--ui-ink); border-radius: 2px; pointer-events: none; animation: spark .4s ease-out forwards; }
   @keyframes spark { from { transform: translate(0, 0) scale(1); opacity: 1; } 55% { opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(.5); opacity: 0; } }
@@ -100,7 +100,7 @@
   .who .cards .wcard, .who .dbox { animation: fadein .4s ease-out backwards; }
   /* B2.3: a card being dragged lifts with a deep shadow, the boxes it can go in glow, and the one under it glows more */
   .wcard.drag { box-shadow: 0 0 0 5px var(--ui-sun), 0 7px 0 3px var(--ui-ink), 0 22px 26px 4px rgba(10, 14, 30, .45); transition: none; }
-  .dbox.hot { box-shadow: 0 7px 0 var(--ui-ink), 0 0 26px 8px rgba(255, 223, 61, .75); } .dbox.near { box-shadow: 0 7px 0 var(--ui-ink), 0 0 34px 14px rgba(255, 236, 120, .95); outline-style: solid; }
+  .dbox.hot { box-shadow: 0 7px 0 var(--ui-ink); } .dbox.near { box-shadow: 0 7px 0 var(--ui-ink); outline-style: solid; }   /* no blurred glow (owner, 8 Dec 2026); the boxes keep their yellow fill and edge while a card is held */
 </style>
 <!-- the click revision (7 Dec 2026): the effects shared by every game, then the Sky Routes rules for what can be pressed and what only tells -->
 <link rel="stylesheet" href="../../../pressable/pressable.css">

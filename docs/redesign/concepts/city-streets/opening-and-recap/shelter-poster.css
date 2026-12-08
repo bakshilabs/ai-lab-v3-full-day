@@ -88,7 +88,7 @@ body.debrief .top .trial, body.quiz .top .trial { max-width: none; white-space: 
 .dq-q.cs-q { top: 88px; bottom: 24px; grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr); align-items: start; }
 .cs-q .dq-ev, .cs-q .dq-side { align-self: start; }    /* the poster and the answers stand high, so that the family on the bus can be seen below them */
 .cs-q .dq-ev { position: relative; background: #fffdf6; border: 8px solid #2f3a55; outline: 3px solid var(--ui-ink); border-top: 10px solid #16a3a3; border-radius: 10px; padding: 16px 16px 14px; }
-.cs-q .dq-ev.is-glow { box-shadow: 0 0 0 9px var(--dq-teal), 0 0 26px 12px var(--dq-teal-soft); }
+.cs-q .dq-ev.is-glow { box-shadow: 0 0 0 9px var(--dq-teal); }   /* 8 Dec 2026 (owner): a crisp teal edge only; the soft glow round it is gone */
 .cs-q .cs-gf { top: -24px; right: 14px; }
 .cs-q .dq-ev { padding-top: 46px; }   /* the Goal frame hangs in the poster's top margin, clear of the evidence */
 .cs-q .dq-place { padding: 4px 10px 5px; background: rgba(255, 253, 246, .94); border-radius: 8px; }
