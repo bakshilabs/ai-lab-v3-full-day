@@ -3,8 +3,8 @@
    and each game turns the revision on for its own pages, so that a game that is being revised in another way is not changed under its feet.
    Eco Town's pages all have the attribute (7 Dec 2026). It needs ../pressable/pressable.css, which shell.js loads with it. */
 /* ==== What can be pressed, and less clutter (docs/redesign/CLICKABLE-AND-CLUTTER.md, owner 7 Dec 2026) ===========================================
-   The waiting effects (a breathing glow, a sweeping shine, a hop out of step with the neighbours, sparkles, and for the most likely next press all of these
-   stronger with a ring that grows outward) come from ../pressable/pressable.css, which shell.js loads; shell.js marks every pressable thing with data-press.
+   The waiting effects come from ../pressable/pressable.css, which shell.js loads; shell.js marks every pressable thing with data-press. Since the owner's revision of
+   8 Dec 2026 there is no glow and no sparkles: the one most likely next press has a turning outline, and every other pressable thing stays still with a quiet shine.
    This file gives only the game's own look of a pressable thing (yellow, dark edge, hard shadow) and the plain look of everything that only tells.
    Tried first on a copy of Land in ../click-sample/. */
 :root { --halo: 0 0 2px #fffaf0, 0 0 5px #fffaf0, 0 0 9px #fffaf0, 0 1px 1px #fffaf0; }   /* the old pale halo: kept so that nothing that names it breaks; Eco Town no longer uses it (8 Dec 2026) */

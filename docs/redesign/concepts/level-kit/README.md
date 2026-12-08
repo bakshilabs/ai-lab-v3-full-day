@@ -187,3 +187,12 @@ The whole game ends with a Mission Debrief and Florence's three questions (`docs
 - `window.trial` has one more entry, `record()`, which gives back the same record. It is used by `../game/make-records.mjs`, which makes the ready-made records of the game, and nothing in a level calls it.
 
 After any edit to a file in this folder, check that the file still parses (copy it to a name that ends in `.mjs` and run `node --check` on it) and that a level page still loads by itself, before doing anything else. The first version of this hook left a comment in the middle of the last line of `flow.js`, which cut off the end of the file and stopped every level for a short time.
+
+## Changed on 8 December 2026 (owner's revision: turning outline, white words with a dark edge, map button)
+
+These changes apply only to a page whose `<html>` has `data-press-kit`; a page without it is unchanged. Every exported name still works.
+
+- `shell.js` marks at most one thing on a screen as the next press (`data-press="next"`, which gets the turning outline of `../pressable/`). It goes through `NEXT_ORDER` in order: a thing with the class `next`, a yellow (`sun`) button in the band's tray, a sign in the picture that can be tapped, a button on a result card, any other yellow button, and last any button in the tray. The first group that holds a shown, pressable thing decides: if it holds exactly one, that one is the next press; if it holds several (three result cards, say), nothing is marked. A level can name its own next press with the class `next`. `pickNext()` is exported for checking.
+- `press.css`: a sign in the picture that only tells (`.plate`, its `small`, a picked-out `.plate.on`) is white with a thin dark edge (`--on-picture`). A sign that can be tapped (`.plate.tap` or `[data-pressable]`) keeps dark words on yellow with no edge. `--halo` is still defined but no longer used by the kit.
+- `stage.js`: on a page with the revision, `glowMarks()` leaves the yellow places plain yellow (no glow), and a lure made by `hitBox()` is only the pulsing yellow ring: no beam of light and no sparkles. `o.beam` is still accepted and ignored.
+- The corner button of the game is one round map button (`cornerButton({ map })` in `../pressable/pressable.js`); a level opened on its own has no corner button.
