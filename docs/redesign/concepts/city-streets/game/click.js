@@ -62,17 +62,16 @@ export function clickPart({ press = '', next = '', off = () => false, title = tr
   oneNext(); lureLoop(); }
 
 // ---- one next press on a screen (owner, 8 Dec 2026) ------------------------------------------------------------------------------------------------------
-// The turning outline marks the ONE most likely next press; everything else that can be pressed stays still. The kit marks every yellow "sun" button, every
-// pressable sign and a part's own choices (several photographs, several signs) as "next", so a screen could have three turning outlines. When more than one thing
-// that can be seen is marked "next", the first in the page's order keeps it (a thing in the picture comes before the band, which is the order the child is asked
-// to act in) and the others are made "wait". This runs straight after the kit marks them, before the page is drawn, so nothing flickers. Where a "next" thing
-// draws its own ::before, or a box round it would cut its outline off, it gets the plain outline instead (data-press-ring="no"). window.csNext keeps a note of
-// both, for the check scripts
+// The turning outline marks the ONE most likely next press; everything else that can be pressed stays still. The kit (../../level-kit/shell.js, 8 Dec 2026) already
+// marks at most one of its own; a part may mark its own as well. When more than one thing that can be seen is marked "next", none of them is the obvious next press,
+// so all of them are made "wait" (the kit's own rule for several equal choices). This runs straight after they are marked, before the page is drawn, so nothing
+// flickers. Where the one "next" thing draws its own ::before, or a box round it would cut its outline off, it gets the plain outline instead (data-press-ring="no").
+// window.csNext keeps a note of both, for the check scripts
 const shown = (el) => { const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false; const cs = getComputedStyle(el); return cs.visibility !== 'hidden' && cs.display !== 'none' && cs.opacity !== '0' && !el.closest('[hidden]'); };
 const clipped = (el) => { const r = el.getBoundingClientRect(); for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) { const cs = getComputedStyle(a); if (/(hidden|clip|auto|scroll)/.test(cs.overflow + cs.overflowX + cs.overflowY)) { const b = a.getBoundingClientRect(); if (r.left - 9 < b.left || r.top - 9 < b.top || r.right + 9 > b.right || r.bottom + 9 > b.bottom) return a; } } return null; };
 export function oneNext(doc = document) { const note = (window.csNext = window.csNext || { demoted: [], plain: [] });
-  const fix = () => { const all = [...doc.querySelectorAll('[data-press="next"]')].filter(shown); for (const el of all.slice(1)) { el.dataset.press = 'wait'; const n = `${(el.textContent || el.className).trim().slice(0, 30)} (after ${(all[0].textContent || all[0].className).trim().slice(0, 30)})`; if (!note.demoted.includes(n) && note.demoted.length < 60) note.demoted.push(n); }
-    const keep = all[0]; if (!keep || keep.dataset.csRingChecked) return; keep.dataset.csRingChecked = '1';
+  const fix = () => { const all = [...doc.querySelectorAll('[data-press="next"]')].filter(shown); for (const el of all.length > 1 ? all : []) { el.dataset.press = 'wait'; const n = `${(el.textContent || el.className).trim().slice(0, 30)} (one of ${all.length})`; if (!note.demoted.includes(n) && note.demoted.length < 60) note.demoted.push(n); }
+    const keep = all.length === 1 ? all[0] : null; if (!keep || keep.dataset.csRingChecked) return; keep.dataset.csRingChecked = '1';
     const own = getComputedStyle(keep, '::before').backgroundImage.indexOf('conic-gradient') < 0 && getComputedStyle(keep, '::before').content !== 'none', box = clipped(keep);
     if ((own || box) && keep.dataset.pressRing !== 'no') { keep.dataset.pressRing = 'no'; note.plain.push(`${(keep.textContent || keep.className).trim().slice(0, 40)}: ${own ? 'its own ::before' : `cut off by ${box.className || box.tagName}`}`); } };
   new MutationObserver(fix).observe(doc.documentElement, { subtree: true, attributes: true, attributeFilter: ['data-press'] }); setInterval(fix, 300); fix(); }
