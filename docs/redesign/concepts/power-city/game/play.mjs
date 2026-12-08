@@ -14,12 +14,13 @@
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = process.env.SITE_ROOT ? path.resolve(process.env.SITE_ROOT) : path.resolve(here, '../../..');   // SITE_ROOT: serve the built site (games/ecotown/dist/eco-town) instead of docs/redesign
 const PORT = 8838, args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; }, has = (k) => args.includes(k);
+const SLOW = +process.env.SLOW || 1;   // SLOW: multiplies every waiting limit of this script, for a slow machine with software 3D (for example SLOW=20)
 const FROM = +opt('--from', 0), TO = +opt('--to', FROM), SPEEDQ = opt('--speed', ''), BACK = has('--back'), CARELESS = has('--careless'), RECORDS = has('--records'), SIZES = has('--sizes'), SHEET = has('--sheet');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.json': 'application/json' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { if (process.env.SITE_ROOT && !q.url.startsWith('/api/')) console.log('MISSING FILE', q.url); r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
 await new Promise((r) => srv.once('listening', r));
 const browser = SHEET ? null : await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-gpu', '--autoplay-policy=no-user-gesture-required'] });
-const GAME = `http://localhost:${PORT}/concepts/power-city/game/index.html`, PICS = path.join(here, 'pictures', process.env.PICS_SUB || ''),   // PICS_SUB: a folder under pictures/ for this run's pictures and state (for example built-site) PLAY = path.join(PICS, 'play'), STATE = path.join(PICS, 'state.json');
+const GAME = `http://localhost:${PORT}/concepts/power-city/game/index.html`, PICS = path.join(here, 'pictures', process.env.PICS_SUB || ''), PLAY = path.join(PICS, 'play'), STATE = path.join(PICS, 'state.json');   // PICS_SUB: a folder under pictures/ for this run's pictures and state (for example built-site)
 fs.mkdirSync(PLAY, { recursive: true });
 const NAMES = ['0-opening', '1-demand-detective', '2-weather-watch', '3-battery-boss', '4-grid-balancer', '5-blackout-challenge', '6-closing'];
 const problems = [], T0 = Date.now(), log = (...a) => console.log(`[${((Date.now() - T0) / 1000).toFixed(0)}s]`, ...a);
@@ -58,7 +59,7 @@ async function shot(page, name, words = true) { shotN++; const f = path.join(OUT
 
 // ---- the frame of the level being played, and the mouse in it -----------------------------------------------------------------------------
 async function level(page, i) { const t0 = Date.now(); for (;;) { const f = frameOf(page); if (f && f.url().includes(NAMES[i])) { try { if (await f.evaluate(() => !!(window.pc && window.pc.ready))) break; } catch (e) { /* loading */ } }
-    if (Date.now() - t0 > 120000) throw new Error(`level ${i} did not open`); await sleep(250); }
+    if (Date.now() - t0 > 120000 * SLOW) throw new Error(`level ${i} did not open`); await sleep(250); }
   const f = frameOf(page), box = await (await page.$('#hold iframe')).boundingBox(); return { f, ox: box.x, oy: box.y }; }
 function hand(page, L) {
   const H = {
@@ -70,7 +71,7 @@ function hand(page, L) {
     async move(xy, steps = 8) { await page.mouse.move(xy[0], xy[1], { steps }); },
     async click(xy, why = 'a place') { if (!xy) throw new Error(`no place on the screen for ${why}`); await page.mouse.move(xy[0] - 24, xy[1] - 10, { steps: 3 }); await page.mouse.move(xy[0], xy[1], { steps: 6 }); await sleep(90); await page.mouse.down(); await sleep(70); await page.mouse.up(); },
     async sel(sel, why) { const xy = await H.box(sel); if (!xy) throw new Error(`nothing visible for ${why || sel}`); await H.click(xy, why || sel); },
-    async press(words) { const loc = L.f.locator(`button:visible:text-is("${words}")`).first(); await loc.waitFor({ state: 'visible', timeout: 60000 }); await sleep(550); const b = await loc.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], words); },
+    async press(words) { const loc = L.f.locator(`button:visible:text-is("${words}")`).first(); await loc.waitFor({ state: 'visible', timeout: 60000 * SLOW }); await sleep(550); const b = await loc.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], words); },
     async drag(from, to, steps = 26, pause = 16) { await page.mouse.move(from[0], from[1], { steps: 4 }); await sleep(60); await page.mouse.down(); for (let k = 1; k <= steps; k++) { await page.mouse.move(from[0] + (to[0] - from[0]) * k / steps, from[1] + (to[1] - from[1]) * k / steps); await sleep(pause); } await sleep(140); await page.mouse.up(); await sleep(450); },
     step: (st, ms = 90000) => L.f.waitForFunction((s) => [].concat(s).includes(window.pc.step), st, { timeout: ms }),
     until: (fn, a, ms = 90000) => L.f.waitForFunction(fn, a, { timeout: ms }),
@@ -82,7 +83,7 @@ const G = (page) => page.evaluate(() => window.game.targets());
 // Owner, 8 Dec 2026: no drop-down list. Over a level the round map button is given by the game as "City map"; on the map, "Music on", "Start a new
 // game" and "AI Lab start page" are small buttons. Gives the control's place by its words, or null
 async function cornerAt(page, words) { const t = await G(page); return t[words] || null; }
-async function mapReady(page) { await page.waitForFunction(() => window.game && window.game.playing < 0 && !window.game.busy && !window.game.arriving, null, { timeout: 60000 }); await sleep(800); }
+async function mapReady(page) { await page.waitForFunction(() => window.game && window.game.playing < 0 && !window.game.busy && !window.game.arriving, null, { timeout: 60000 * SLOW }); await sleep(800); }
 async function clickPlate(page, i, name) { await mapReady(page); const t = await G(page); const xy = t[`plate${i}`]; if (!xy) throw new Error(`no plate ${i} on the map`);
   await page.mouse.move(xy[0], xy[1], { steps: 12 }); await sleep(450); await shot(page, `map-${name}-plate-under-the-pointer`); await page.mouse.down(); await sleep(70); await page.mouse.up(); state.plateClicks++;
   return level(page, i); }
@@ -92,8 +93,8 @@ const counts = async (L, i) => { const c = await L.f.evaluate(() => ({ ...(windo
 // back to the map by the level's own last button, then the arrival: a picture while the new light arrives, and one when it has come
 async function home(page, H, i) { const words = i === 0 ? 'Go to the city map' : 'Back to the city map'; const t0 = Date.now();
   if (i === 6) { const b = await H.box('button[data-go="back"]'); await H.click(b, words); } else await H.press(words);
-  await page.waitForFunction(() => window.game.playing < 0, null, { timeout: 20000 }); await sleep(1500); await shot(page, `map-after-${NAMES[i]}-the-light-arrives`, false);
-  await page.waitForFunction(() => !window.game.arriving && !window.game.busy, null, { timeout: 30000 }); const a = await page.evaluate(() => window.game.lastArrival);
+  await page.waitForFunction(() => window.game.playing < 0, null, { timeout: 20000 * SLOW }); await sleep(1500); await shot(page, `map-after-${NAMES[i]}-the-light-arrives`, false);
+  await page.waitForFunction(() => !window.game.arriving && !window.game.busy, null, { timeout: 30000 * SLOW }); const a = await page.evaluate(() => window.game.lastArrival);
   state.arrivals.push([i, a]); log(`arrival took ${(+a).toFixed(1)} s (the whole return ${((Date.now() - t0) / 1000).toFixed(1)} s)`); await sleep(900); await shot(page, `map-after-${NAMES[i]}`);
   log('Florence on the map:', await page.evaluate(() => window.game.say())); log('plates:', JSON.stringify(await page.evaluate(() => window.game.plateState()))); }
 
@@ -120,7 +121,7 @@ const PATH = {
     await H.press('Test the guess on a real Friday'); await H.step('keep', 60000); await sleep(800); await shot(page, 'demand-second-result');
     await H.press('Keep these days'); await sleep(1500); await shot(page, 'demand-kept'); },
   async 2(page, L, H) { await sleep(1200); await shot(page, 'weather-opens');
-    const sayIs = (w) => L.f.waitForFunction((x) => document.getElementById('say').innerText.includes(x), w, { timeout: 60000 });
+    const sayIs = (w) => L.f.waitForFunction((x) => document.getElementById('say').innerText.includes(x), w, { timeout: 60000 * SLOW });
     const cloudTo = async (n, steps = 30) => H.drag(await H.pc(() => window.pc.cloudRing()), await H.pc((x) => window.pc.cloudRingFor(x), n), steps);
     const windTo = async (i, steps = 24) => H.drag(await H.pc(() => window.pc.windRing()), await H.pc((k) => window.pc.stop(k), i), steps);
     const dayNight = async () => { await H.click(await H.pc(() => window.pc.dayNight()), 'day and night'); await sleep(1400); };
@@ -147,7 +148,7 @@ const PATH = {
     await ring('lamps'); await sleep(700); await tap('fill'); await sleep(1400);
     for (const [t, a] of WAY.slice(2)) { await waitT(t + 3); await act(a); await sleep(120); if (t === 24 && a === 'pour') { await sleep(900); await shot(page, 'balance-pouring-from-the-jars'); } }
     await H.step('choose', 300000); await sleep(600); await shot(page, 'balance-first-result');
-    const pressText = async (w) => { const loc = L.f.locator('button', { hasText: w }).first(); await loc.waitFor({ state: 'visible', timeout: 60000 }); await sleep(500); const b = await loc.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], w); };
+    const pressText = async (w) => { const loc = L.f.locator('button', { hasText: w }).first(); await loc.waitFor({ state: 'visible', timeout: 60000 * SLOW }); await sleep(500); const b = await loc.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], w); };
     await pressText('Play the evening with the forecast'); await sleep(300);
     for (const [t, a] of WAY) { if (t === 48) { await waitT(37); await shot(page, 'balance-with-the-ribbon'); } await waitT(t); await act(a); await sleep(120); }
     await H.step('choose', 300000); await sleep(600); await shot(page, 'balance-second-result');
@@ -178,7 +179,7 @@ const PATH = {
         for (const k of ['glasshouses', 'wheel', 'trams', 'hospital', 'homes', 'stadium', 'water']) if ((await atDawn()) && (await H.box(`.ring[data-place="${k}"]`))) await ring(k); }
     await H.step('choose', 120000); await sleep(800); await shot(page, 'blackout-the-strip-of-the-night'); await H.press('Keep this night'); await sleep(1500); await shot(page, 'blackout-kept'); },
   async 6(page, L, H) { await H.step('reasons'); await sleep(600); await shot(page, 'closing-the-ribbon');
-    const sel = async (s) => { const loc = L.f.locator(s.startsWith('.ring') ? `${s}:not(.gone)` : s).first(); await loc.waitFor({ state: 'visible', timeout: 60000 }); await sleep(200); const b = await loc.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], s); };
+    const sel = async (s) => { const loc = L.f.locator(s.startsWith('.ring') ? `${s}:not(.gone)` : s).first(); await loc.waitFor({ state: 'visible', timeout: 60000 * SLOW }); await sleep(200); const b = await loc.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], s); };
     await sleep(3000); for (const id of ['evening', 'stadium', 'gauge']) { await sel(`.ring[data-reason="${id}"]`); await sleep(3700); } await shot(page, 'closing-three-places-opened');
     // the Mission Debrief: a card enlarged and closed, then Florence's three questions (the first answered as she meant, the second with another answer first)
     await H.step('debrief', 60000); await sleep(1200); await shot(page, 'closing-mission-debrief');
@@ -199,7 +200,7 @@ const PATH = {
 async function openGame(query = '', storage = null, size = [1280, 720]) { const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] } }), page = await ctx.newPage();
   page.on('pageerror', (e) => fail(`page error: ${e.message} ${(e.stack || '').split('\n').slice(1, 4).join(' | ')}`)); page.on('console', (m) => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) fail(`console error: ${m.text().slice(0, 200)}`); });
   await page.addInitScript((s) => { try { if (!sessionStorage.getItem('pc-loaded') && window.top === window) { localStorage.clear(); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); sessionStorage.setItem('pc-loaded', '1'); } } catch (e) { /* none */ } }, storage || {});
-  await page.goto(`${GAME}?fx=on${SPEEDQ ? `&speed=${SPEEDQ}` : ''}${query}`); await page.waitForFunction(() => window.game, null, { timeout: 60000 }); return { ctx, page }; }
+  await page.goto(`${GAME}?fx=on${SPEEDQ ? `&speed=${SPEEDQ}` : ''}${query}`); await page.waitForFunction(() => window.game, null, { timeout: 60000 * SLOW }); return { ctx, page }; }
 async function sheetOf(dir, to, cols = 6) { const files = fs.readdirSync(dir).filter((f) => /\.jpg$/.test(f) && !/sheet/.test(f)).sort(); if (!files.length) return; const W = 376;
   const pg = await (browser || await chromium.launch()).newPage({ viewport: { width: cols * (W + 6) + 6, height: 400 } });
   await pg.setContent(`<body style="margin:0;background:#1f2a44;font:600 13px sans-serif;color:#fff"><div style="display:grid;grid-template-columns:repeat(${cols},${W}px);gap:6px;padding:6px">${files.map((f) => `<figure style="margin:0"><img style="width:${W}px;display:block" src="data:image/jpeg;base64,${fs.readFileSync(path.join(dir, f)).toString('base64')}"><figcaption style="padding:2px">${f.replace('.jpg', '')}</figcaption></figure>`).join('')}</div></body>`);
@@ -260,7 +261,7 @@ try {
     // Demand Detective, careless: clicks everywhere, then plays it quickly to the end; then the last button pressed twice, and the map clicked during the arrival
     t = await G(page); await press(t.plate1); L = await level(page, 1); let H = hand(page, L); for (const xy of [[300, 200], [900, 300], [640, 650]]) await press(xy); await sleep(400);
     await PATH[1](page, L, H); const lb = await L.f.locator('button:visible:text-is("Back to the city map")').first().boundingBox(); await page.mouse.dblclick(lb.x + lb.width / 2, lb.y + lb.height / 2);
-    await page.waitForFunction(() => window.game.playing < 0, null, { timeout: 20000 }); for (const xy of [[640, 300], [700, 250]]) await press(xy); await sleep(300); await shot(page, 'careless-clicked-during-the-arrival', false);
+    await page.waitForFunction(() => window.game.playing < 0, null, { timeout: 20000 * SLOW }); for (const xy of [[640, 300], [700, 250]]) await press(xy); await sleep(300); await shot(page, 'careless-clicked-during-the-arrival', false);
     await mapReady(page); await shot(page, 'careless-map-after-demand'); log('plates:', JSON.stringify(await page.evaluate(() => window.game.plateState())));
     // music off and on from the map, and "Start a new game" answered no
     b = await cornerAt(page, 'Music on'); if (!b) throw new Error('no "Music on" in the corner button'); await press(b); await sleep(300); b = await cornerAt(page, 'Music off'); if (!b) fail('the music button did not change'); else await press(b); await sleep(300);

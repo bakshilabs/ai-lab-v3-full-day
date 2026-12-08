@@ -13,12 +13,13 @@
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = process.env.SITE_ROOT ? path.resolve(process.env.SITE_ROOT) : path.resolve(here, '../../..');   // SITE_ROOT: serve the built site (games/ecotown/dist/eco-town) instead of docs/redesign
 const PORT = 8829, args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; }, has = (k) => args.includes(k);
+const SLOW = +process.env.SLOW || 1;   // SLOW: multiplies every waiting limit of this script, for a slow machine with software 3D (for example SLOW=20)
 const FROM = +opt('--from', 0), TO = +opt('--to', FROM), BACK = has('--back'), AGAIN6 = has('--rescue-again'), CARELESS = has('--careless'), RECORDS = opt('--records', ''), SIZES = has('--sizes'), SHEET = has('--sheet');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.json': 'application/json' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { if (process.env.SITE_ROOT && !q.url.startsWith('/api/')) console.log('MISSING FILE', q.url); r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
 await new Promise((r) => srv.once('listening', r));
 const browser = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-gpu', '--autoplay-policy=no-user-gesture-required'] });
-const GAME = `http://localhost:${PORT}/concepts/wildlife-detective/game/index.html`, PICS = path.join(here, 'pictures', process.env.PICS_SUB || ''),   // PICS_SUB: a folder under pictures/ for this run's pictures and state (for example built-site) PLAY = path.join(PICS, 'play'), STATE = path.join(PICS, 'state.json');
+const GAME = `http://localhost:${PORT}/concepts/wildlife-detective/game/index.html`, PICS = path.join(here, 'pictures', process.env.PICS_SUB || ''), PLAY = path.join(PICS, 'play'), STATE = path.join(PICS, 'state.json');   // PICS_SUB: a folder under pictures/ for this run's pictures and state (for example built-site)
 fs.mkdirSync(PLAY, { recursive: true });
 const NAMES = ['0-the-quiet-river', '1-night-cameras', '2-follow-ripple', '3-rain-on-the-river', '4-the-whole-picture', '5-the-case-board', '6-the-rescue-plan', '7-the-river-at-dawn'];
 const LSPEED = { 2: 2, 4: 2 };
@@ -68,7 +69,7 @@ async function shot(page, name, words = true) { shotN++; const f = path.join(OUT
 
 // ---- the frame of the level being played, and the mouse in it -----------------------------------------------------------------------------
 async function level(page, i) { const t0 = Date.now(); for (;;) { const f = frameOf(page); if (f && f.url().includes(NAMES[i])) { try { if (await f.evaluate(() => !!(window.wild && window.wild.ready))) break; } catch (e) { /* loading */ } }
-    if (Date.now() - t0 > 150000) throw new Error(`level ${i} did not open`); await sleep(250); }
+    if (Date.now() - t0 > 150000 * SLOW) throw new Error(`level ${i} did not open`); await sleep(250); }
   const f = frameOf(page), box = await (await page.$('#hold iframe')).boundingBox(); return { f, ox: box.x, oy: box.y }; }
 function hand(page, L) {
   const f = L.f, H = {
@@ -77,11 +78,11 @@ function hand(page, L) {
     W: (fn, a) => f.evaluate(fn, a),
     async box(sel) { const l = f.locator(sel).first(); if (!(await l.count())) return null; if (!(await l.isVisible().catch(() => false))) return null; const b = await l.boundingBox({ timeout: 3000 }).catch(() => null); return b ? [b.x + b.width / 2, b.y + b.height / 2] : null; },
     async click(xy, why = 'a place') { if (!xy) throw new Error(`no place on the screen for ${why}`); await page.mouse.move(xy[0] - 24, xy[1] - 10, { steps: 3 }); await page.mouse.move(xy[0], xy[1], { steps: 8 }); await sleep(110); await page.mouse.down(); await sleep(70); await page.mouse.up(); await sleep(150); },
-    async sel(sel, why) { const l = f.locator(sel).first(); await l.waitFor({ state: 'visible', timeout: 60000 }); await sleep(250); const b = await l.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], why || sel); },
+    async sel(sel, why) { const l = f.locator(sel).first(); await l.waitFor({ state: 'visible', timeout: 60000 * SLOW }); await sleep(250); const b = await l.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], why || sel); },
     async press(words, exact = true) { let l = f.getByRole('button', { name: words, exact }).filter({ visible: true }).first();
       if (!(await l.count())) l = f.locator('button, .btn', { hasText: words }).filter({ visible: true }).first();
-      await l.waitFor({ state: 'visible', timeout: 90000 }); await f.waitForFunction(() => !window.wild || window.wild.ready !== false, null, { timeout: 60000 }).catch(() => {}); await sleep(450); const b = await l.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], words); log('  pressed', JSON.stringify(words)); },
-    async pressText(sel, text) { const l = f.locator(sel, { hasText: text }).filter({ visible: true }).first(); await l.waitFor({ state: 'visible', timeout: 60000 }); await sleep(300); const b = await l.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], text); log('  pressed', JSON.stringify(text)); },
+      await l.waitFor({ state: 'visible', timeout: 90000 * SLOW }); await f.waitForFunction(() => !window.wild || window.wild.ready !== false, null, { timeout: 60000 * SLOW }).catch(() => {}); await sleep(450); const b = await l.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], words); log('  pressed', JSON.stringify(words)); },
+    async pressText(sel, text) { const l = f.locator(sel, { hasText: text }).filter({ visible: true }).first(); await l.waitFor({ state: 'visible', timeout: 60000 * SLOW }); await sleep(300); const b = await l.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], text); log('  pressed', JSON.stringify(text)); },
     async drag(from, to, steps = 22, pause = 18) { if (!from || !to) throw new Error('nothing to drag'); await page.mouse.move(from[0], from[1], { steps: 5 }); await sleep(100); await page.mouse.down(); await sleep(80); for (let k = 1; k <= steps; k++) { await page.mouse.move(from[0] + (to[0] - from[0]) * k / steps, from[1] + (to[1] - from[1]) * k / steps); await sleep(pause); } await sleep(150); await page.mouse.up(); await sleep(450); },
     ready: (st, ms = 120000) => f.waitForFunction((s) => window.wild && window.wild.ready && (!s || [].concat(s).includes(window.wild.step)), st || null, { timeout: ms }),
     step: (st, ms = 120000) => f.waitForFunction((s) => window.wild && [].concat(s).includes(window.wild.step), st, { timeout: ms }),
@@ -96,7 +97,7 @@ const G = (page) => page.evaluate(() => window.game.targets());
 async function viaCorner(page, words, dbl = false) { const t = await G(page);
   const xy = words === 'Reserve map' ? t.corner : t[words]; if (!xy) throw new Error(`no "${words}" on the screen`); await page.mouse.move(xy[0], xy[1], { steps: 8 }); await sleep(200);
   if (dbl) await page.mouse.dblclick(xy[0], xy[1]); else { await page.mouse.down(); await sleep(60); await page.mouse.up(); } log(`  pressed "${words}"${words === 'Reserve map' ? ' (the map button)' : ''}`); }
-async function mapReady(page) { await page.waitForFunction(() => window.game && window.game.playing < 0 && !window.game.busy && !window.game.arriving, null, { timeout: 90000 }); await sleep(900); }
+async function mapReady(page) { await page.waitForFunction(() => window.game && window.game.playing < 0 && !window.game.busy && !window.game.arriving, null, { timeout: 90000 * SLOW }); await sleep(900); }
 async function clickPlate(page, i, name) { await mapReady(page); const t = await G(page); const xy = t[`plate${i}`]; if (!xy) throw new Error(`no plate ${i} on the map`);
   await page.mouse.move(xy[0], xy[1], { steps: 12 }); await sleep(450); await shot(page, `map-${name}-plate-under-the-pointer`); await page.mouse.down(); await sleep(70); await page.mouse.up(); state.plateClicks++;
   return level(page, i); }
@@ -107,8 +108,8 @@ const counts = async (L, i) => { const c = await L.f.evaluate(() => ({ ...(windo
 // back to the map by the level's own last button, then the arrival: a picture while the change arrives, and one when it has come
 async function home(page, H, i, tag = '') { const t0 = Date.now();
   await H.press('Go to the reserve map', false);
-  await page.waitForFunction(() => window.game.playing < 0, null, { timeout: 30000 }); await sleep(1900); await shot(page, `map-after-${NAMES[i]}${tag}-the-change-arrives`, false);
-  await page.waitForFunction(() => !window.game.arriving && !window.game.busy, null, { timeout: 40000 }); const a = await page.evaluate(() => window.game.lastArrival);
+  await page.waitForFunction(() => window.game.playing < 0, null, { timeout: 30000 * SLOW }); await sleep(1900); await shot(page, `map-after-${NAMES[i]}${tag}-the-change-arrives`, false);
+  await page.waitForFunction(() => !window.game.arriving && !window.game.busy, null, { timeout: 40000 * SLOW }); const a = await page.evaluate(() => window.game.lastArrival);
   state.arrivals.push([i, a]); log(`arrival took ${(+a).toFixed(1)} s (the whole return ${((Date.now() - t0) / 1000).toFixed(1)} s)`); await sleep(1000); await shot(page, `map-after-${NAMES[i]}${tag}`);
   const say = await page.evaluate(() => window.game.say()); state.florence.push([i, say]); log('Florence on the map:', say); log('plates:', JSON.stringify(await page.evaluate(() => window.game.plateState()))); log('marks:', JSON.stringify(await page.evaluate(() => window.game.marks())));
   const c = await page.evaluate(() => window.game.clash); for (const x of c) fail(`map after ${NAMES[i]}: a plate touches ${x}`); }
@@ -231,7 +232,7 @@ const PATH = {
 async function openGame(query = '', storage = null, size = [1280, 720]) { const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] } }), page = await ctx.newPage();
   page.on('pageerror', (e) => fail(`page error: ${e.message}`)); page.on('console', (m) => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) fail(`console error: ${m.text().slice(0, 200)}`); });
   await page.addInitScript((s) => { try { if (!sessionStorage.getItem('wd-loaded') && window.top === window) { localStorage.clear(); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); sessionStorage.setItem('wd-loaded', '1'); } } catch (e) { /* none */ } }, storage || {});
-  await page.goto(`${GAME}?fx=on${query}`); await page.waitForFunction(() => window.game, null, { timeout: 60000 }); return { ctx, page }; }
+  await page.goto(`${GAME}?fx=on${query}`); await page.waitForFunction(() => window.game, null, { timeout: 60000 * SLOW }); return { ctx, page }; }
 async function sheetOf(dir, to, cols = 6) { if (!fs.existsSync(dir)) return; const files = fs.readdirSync(dir).filter((f) => /\.jpg$/.test(f) && !/sheet/.test(f)).sort(); if (!files.length) return; const W = Math.floor((2400 - 6) / cols) - 6;
   const pg = await browser.newPage({ viewport: { width: cols * (W + 6) + 6, height: 400 } });
   await pg.setContent(`<body style="margin:0;background:#1f2a44;font:600 14px sans-serif;color:#fff"><div style="display:grid;grid-template-columns:repeat(${cols},${W}px);gap:6px;padding:6px">${files.map((f) => `<figure style="margin:0"><img style="width:${W}px;display:block" src="data:image/jpeg;base64,${fs.readFileSync(path.join(dir, f)).toString('base64')}"><figcaption style="padding:2px">${f.replace('.jpg', '')}</figcaption></figure>`).join('')}</div></body>`);
@@ -307,7 +308,7 @@ try {
     // over a level there is one round map button and no list (owner, 8 Dec 2026)
     { const c = await page.evaluate(() => ({ buttons: document.querySelectorAll('#play .press-corner-btn').length, menus: document.querySelectorAll('#play .press-corner-menu').length })); if (c.buttons !== 1 || c.menus) fail(`over a level: ${c.buttons} corner buttons and ${c.menus} lists`); else log('over a level: one map button, no list'); }
     await shot(page, 'careless-the-map-button-over-a-level');
-    await viaCorner(page, 'Reserve map'); await page.waitForFunction(() => window.game.playing < 0, null, { timeout: 20000 }); for (const xy of [[640, 300], [700, 250]]) await press(xy); await sleep(300);
+    await viaCorner(page, 'Reserve map'); await page.waitForFunction(() => window.game.playing < 0, null, { timeout: 20000 * SLOW }); for (const xy of [[640, 300], [700, 250]]) await press(xy); await sleep(300);
     await mapReady(page); await shot(page, 'careless-map-after-leaving-cameras');
     { const c = await page.evaluate(() => document.querySelectorAll('.view .press-corner, .press-corner-menu').length); if (c) fail(`the map shows ${c} corner buttons or lists`); }
     // music off and on with the map's small button, and "Start a new game" answered no

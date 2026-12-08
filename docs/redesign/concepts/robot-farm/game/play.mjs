@@ -12,6 +12,7 @@
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = process.env.SITE_ROOT ? path.resolve(process.env.SITE_ROOT) : path.resolve(here, '../../..');   // SITE_ROOT: serve the built site (games/ecotown/dist/eco-town) instead of docs/redesign
 const PORT = 8818, args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
+const SLOW = +process.env.SLOW || 1;   // SLOW: multiplies every waiting limit of this script, for a slow machine with software 3D (for example SLOW=20)
 // an option this script does not know stops it before anything is opened or any picture or pictures/state.json is replaced (a run with an unknown
 // "--careless" once played from a fresh start and replaced the saved state, 8 Dec 2026)
 { const KNOWN = ['--from', '--to', '--size-list', '--pics'], FLAGS = ['--back', '--marks', '--sizes', '--sheet', '--extras'];
@@ -70,7 +71,7 @@ async function shot(page, name, words = true) { shotN++; const f = path.join(PLA
 // ---- the frame of the level being played, and the mouse in it -----------------------------------------------------------------------------
 const frameOf = (page) => page.frames().find((f) => f !== page.mainFrame() && /\/levels\//.test(f.url())) || null;
 async function level(page, i) { const t0 = Date.now(); for (;;) { const f = frameOf(page); if (f && f.url().includes(NAMES[i])) { try { if (await f.evaluate(() => !!(window.farm && (window.farm.ready !== false)))) break; } catch (e) { /* loading */ } }
-    if (Date.now() - t0 > 90000) throw new Error(`level ${i} did not open`); await sleep(200); }
+    if (Date.now() - t0 > 90000 * SLOW) throw new Error(`level ${i} did not open`); await sleep(200); }
   const f = frameOf(page), box = await (await page.$('#hold iframe')).boundingBox(); return { f, ox: box.x, oy: box.y }; }
 function hand(page, L) {
   const H = {
@@ -80,16 +81,16 @@ function hand(page, L) {
     async move(xy, steps = 10) { await page.mouse.move(xy[0], xy[1], { steps }); },
     async press(xy, why, hover = 180) { if (!xy) throw new Error(`no place on the screen for ${why}`); await H.move(xy); await sleep(hover); await page.mouse.down(); await sleep(70); await page.mouse.up(); await sleep(260); },
     async click(xy, why, hover) { await H.press(H.at(xy), why, hover); },                                   // xy in the frame's own pixels
-    async until(fn, what, sec = 60, a) { const t0 = Date.now(); for (;;) { try { if (await L.f.evaluate(fn, a)) return true; } catch (e) { /* the frame is busy */ } if (Date.now() - t0 > sec * 1000) throw new Error(`waited too long for ${what}`); await sleep(150); } },
-    async where(name, sec = 30) { const t0 = Date.now(); for (;;) { const t = await H.T(); if (t && t[name]) return t[name]; if (Date.now() - t0 > sec * 1000) throw new Error(`no target ${name}`); await sleep(150); } },
-    async sel(selector, why) { const loc = L.f.locator(selector).first(); await loc.waitFor({ state: 'visible', timeout: 30000 }); const b = await loc.boundingBox(); await H.press([b.x + b.width / 2, b.y + b.height / 2], why || selector); },  // page pixels
+    async until(fn, what, sec = 60, a) { const t0 = Date.now(); for (;;) { try { if (await L.f.evaluate(fn, a)) return true; } catch (e) { /* the frame is busy */ } if (Date.now() - t0 > sec * 1000 * SLOW) throw new Error(`waited too long for ${what}`); await sleep(150); } },
+    async where(name, sec = 30) { const t0 = Date.now(); for (;;) { const t = await H.T(); if (t && t[name]) return t[name]; if (Date.now() - t0 > sec * 1000 * SLOW) throw new Error(`no target ${name}`); await sleep(150); } },
+    async sel(selector, why) { const loc = L.f.locator(selector).first(); await loc.waitFor({ state: 'visible', timeout: 30000 * SLOW }); const b = await loc.boundingBox(); await H.press([b.x + b.width / 2, b.y + b.height / 2], why || selector); },  // page pixels
     async text(words) { await H.sel(`button:visible:text-is("${words}")`, words); },
   };
   return H; }
 
 // ---- the farm map -------------------------------------------------------------------------------------------------------------------------
 const G = (page) => page.evaluate(() => window.game.targets());
-async function mapReady(page) { await page.waitForFunction(() => window.game && window.game.playing < 0 && !window.game.busy && !window.game.arriving, null, { timeout: 60000 }); await sleep(700); }
+async function mapReady(page) { await page.waitForFunction(() => window.game && window.game.playing < 0 && !window.game.busy && !window.game.arriving, null, { timeout: 60000 * SLOW }); await sleep(700); }
 async function clickSign(page, i, name) { await mapReady(page); const t = await G(page); const xy = t[`sign${i}`]; if (!xy) throw new Error(`no sign ${i} on the map`);
   await page.mouse.move(xy[0], xy[1], { steps: 12 }); await sleep(450); await shot(page, `map-${name}-sign-under-the-pointer`); await page.mouse.down(); await sleep(70); await page.mouse.up(); state.signClicks++;
   return level(page, i); }
@@ -100,8 +101,8 @@ const counts = async (L, i) => { const c = await L.f.evaluate(() => { const k = 
 // back to the map by the level's own last button, then the arrival: a picture while the camera is at the level's place, and one when it is back
 async function home(page, H, i) { const words = i === 0 ? NEXT0 : NEXT; const t0 = Date.now();
   try { await H.text(words); } catch (e) { if (i === 0) await H.click(await H.where('go'), 'go'); else throw e; }
-  await page.waitForFunction(() => window.game.playing < 0, null, { timeout: 20000 }); await sleep(2300); await shot(page, `map-after-${NAMES[i]}-arriving`, false);
-  await page.waitForFunction(() => !window.game.arriving && !window.game.busy, null, { timeout: 30000 }); const a = await page.evaluate(() => window.game.lastArrival);
+  await page.waitForFunction(() => window.game.playing < 0, null, { timeout: 20000 * SLOW }); await sleep(2300); await shot(page, `map-after-${NAMES[i]}-arriving`, false);
+  await page.waitForFunction(() => !window.game.arriving && !window.game.busy, null, { timeout: 30000 * SLOW }); const a = await page.evaluate(() => window.game.lastArrival);
   state.arrivals.push([i, a]); log(`arrival took ${a.toFixed(1)} s (the whole return ${((Date.now() - t0) / 1000).toFixed(1)} s)`); await sleep(900); await shot(page, `map-after-${NAMES[i]}`);
   const say = await page.evaluate(() => window.game.say()); log('Florence on the map:', say); }
 
@@ -197,7 +198,7 @@ const PATH = {
     await role('run'); await step('result'); await sleep(1800); await shot(page, 'harvest-result-12');
     await role('send'); await sleep(2600); await step('end'); await sleep(600); await shot(page, 'harvest-end'); },
   async 6(page, L, H, mode = 'meant') { const tag = mode === 'careless' ? '-careless' : ''; await H.until(() => window.farm && window.farm.ready, 'the supper', 40); await sleep(1200); await shot(page, `supper-opens${tag}`);
-    const pick = async (name, k = 0) => { const t0 = Date.now(); for (;;) { const t = await H.T(); const a = t[name] && t[name][k]; if (a) return [a.x, a.y]; if (Date.now() - t0 > 30000) throw new Error(`no ${name}`); await sleep(150); } };
+    const pick = async (name, k = 0) => { const t0 = Date.now(); for (;;) { const t = await H.T(); const a = t[name] && t[name][k]; if (a) return [a.x, a.y]; if (Date.now() - t0 > 30000 * SLOW) throw new Error(`no ${name}`); await sleep(150); } };
     const c = async (name, k) => H.click(await pick(name, k), name);
     await c('book'); await H.until(() => window.farm.step === 'book', 'the book'); await sleep(900); await shot(page, 'supper-book-pip');
     for (let k = 0; k < 3; k++) { await c('next'); await sleep(900); } await shot(page, 'supper-book-drip'); for (let k = 0; k < 3; k++) { await c('prev'); await sleep(800); }
@@ -207,7 +208,7 @@ const PATH = {
     if (await H.E(() => !!document.querySelector('.big.on'))) fail('Harvest Supper: the enlarged debrief card did not close');
     // Florence's three questions: the answer cards can be pressed once they have been dealt
     const dealt = () => H.until(() => { const a = [...document.querySelectorAll('.dq-ans')]; return a.length === 3 && a.every((x) => !x.classList.contains('rf-deal') || x.classList.contains('ready')); }, 'the answers dealt', 20).then(() => sleep(500));
-    const answer = async (id) => { const t0 = Date.now(); for (;;) { const t = await H.T(); const a = t.answer && t.answer.find((o) => o.id === id); if (a) return H.click([a.x, a.y], id); if (Date.now() - t0 > 20000) throw new Error(`no answer ${id}`); await sleep(100); } };
+    const answer = async (id) => { const t0 = Date.now(); for (;;) { const t = await H.T(); const a = t.answer && t.answer.find((o) => o.id === id); if (a) return H.click([a.x, a.y], id); if (Date.now() - t0 > 20000 * SLOW) throw new Error(`no answer ${id}`); await sleep(100); } };
     await c('go'); await H.until(() => window.farm.step === 'q1', 'question 1'); await dealt(); await shot(page, `supper-q1${tag}`);
     let want;
     if (mode === 'careless') { // another answer and the quiet "Go on" on question 1, then "Skip the questions" on question 2
@@ -229,7 +230,7 @@ const PATH = {
 async function openGame(query = '') { const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }), page = await ctx.newPage();
   page.on('pageerror', (e) => fail(`page error: ${e.message}`)); page.on('console', (m) => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) fail(`console error: ${m.text().slice(0, 200)}`); });
   await page.addInitScript((s) => { try { if (!sessionStorage.getItem('rf-loaded') && window.top === window) { localStorage.clear(); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); sessionStorage.setItem('rf-loaded', '1'); } } catch (e) { /* none */ } }, FROM === 0 && !BACK ? {} : state.storage);
-  await page.goto(`${GAME}?fx=on${query}`); await page.waitForFunction(() => window.game, null, { timeout: 60000 }); return { ctx, page }; }
+  await page.goto(`${GAME}?fx=on${query}`); await page.waitForFunction(() => window.game, null, { timeout: 60000 * SLOW }); return { ctx, page }; }
 
 async function sheetOf(files, to, cols) { const pg = await browser.newPage({ viewport: { width: 1600, height: 400 } });
   await pg.setContent(`<body style="margin:0;background:#1f2a44;font:600 13px sans-serif;color:#fff"><div style="display:grid;grid-template-columns:repeat(${cols},1fr);gap:5px;padding:5px">${files.map((f) => `<figure style="margin:0"><img style="width:100%;display:block" src="data:image/jpeg;base64,${fs.readFileSync(f).toString('base64')}"><figcaption style="padding:2px">${path.basename(f, '.jpg')}</figcaption></figure>`).join('')}</div></body>`);
@@ -248,7 +249,7 @@ if (MARKS) { // each level's mark before and after a change of its field, seen c
 } else if (SIZES) { // the map and the first screen of every level at three sizes
   const out = path.join(PICS, 'sizes'); fs.mkdirSync(out, { recursive: true });
   for (const [w, h] of String(opt('--size-list', '1280x720,1366x768,1920x1080,1024x768')).split(',').map((s) => s.split('x').map(Number))) { const ctx = await browser.newContext({ viewport: { width: w, height: h } }), page = await ctx.newPage(); page.on('pageerror', (e) => fail(`page error at ${w}x${h}: ${e.message}`));
-    for (const m of [0, 1, 4, 5, 6]) { await page.goto(`${GAME}?fx=on&map=${m}`); await page.waitForFunction(() => window.game, null, { timeout: 60000 }); await sleep(5000);
+    for (const m of [0, 1, 4, 5, 6]) { await page.goto(`${GAME}?fx=on&map=${m}`); await page.waitForFunction(() => window.game, null, { timeout: 60000 * SLOW }); await sleep(5000);
       const c = await page.evaluate(() => window.game.clash); for (const x of c) fail(`${w}x${h} map ${m}: a sign touches ${x}`);
       const t = await G(page); for (const [k, xy] of Object.entries(t)) { if (k === 'alive' || !xy) continue; if (xy[0] < 0 || xy[0] > w || xy[1] < 0 || xy[1] > h) fail(`${w}x${h} map ${m}: ${k} is off the screen`); }
       for (const b of await page.evaluate(WORDS)) fail(`${w}x${h} map ${m}: ${b}`); await page.screenshot({ path: path.join(out, `map${m}-${w}x${h}.jpg`), type: 'jpeg', quality: 80 }); }
@@ -260,7 +261,7 @@ if (MARKS) { // each level's mark before and after a change of its field, seen c
       if (st) { const c2 = await browser.newContext({ viewport: { width: w, height: h } }), p2 = await c2.newPage(); p2.on('pageerror', (e) => fail(`page error at ${w}x${h}: ${e.message}`));
         await p2.addInitScript((s) => { try { if (window.top === window && !sessionStorage.getItem('rf-loaded')) { localStorage.clear(); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); sessionStorage.setItem('rf-loaded', '1'); } } catch (e) { /* none */ } }, st.storage);
         await p2.goto(`${GAME}?fx=on&step=6`); const L = await level(p2, 6), H = hand(p2, L); await H.until(() => window.farm && window.farm.ready, 'the supper', 40); await sleep(1500);
-        const pick = async (name) => { const t0 = Date.now(); for (;;) { const t = await H.T(); const a = t[name] && t[name][0]; if (a) return [a.x, a.y]; if (Date.now() - t0 > 30000) throw new Error(`no ${name} at ${w}x${h}`); await sleep(150); } };
+        const pick = async (name) => { const t0 = Date.now(); for (;;) { const t = await H.T(); const a = t[name] && t[name][0]; if (a) return [a.x, a.y]; if (Date.now() - t0 > 30000 * SLOW) throw new Error(`no ${name} at ${w}x${h}`); await sleep(150); } };
         await H.click(await pick('book'), 'book'); await H.until(() => window.farm.step === 'book', 'the book'); await sleep(900); await H.click(await pick('next'), 'next page'); await sleep(900); await H.click(await pick('go'), 'go');
         await H.until(() => window.farm.step === 'firstlast', 'the debrief'); await sleep(1500); for (const b of await L.f.evaluate(WORDS)) fail(`${w}x${h} debrief: ${b}`);
         const cut = await L.f.evaluate(() => [...document.querySelectorAll('.dq-ans, .big, [class*=debrief] *')].filter((e) => e.offsetParent && (e.scrollHeight > e.clientHeight + 2 || e.scrollWidth > e.clientWidth + 2) && getComputedStyle(e).overflow !== 'visible').map((e) => (e.className || e.tagName) + ': ' + e.textContent.trim().slice(0, 40)));
@@ -272,7 +273,7 @@ if (MARKS) { // each level's mark before and after a change of its field, seen c
     log(`${w}x${h} checked`); await ctx.close(); }
 } else if (EXTRAS) { // the rest of the map: a locked sign, the picture books, the new-game question, things that answer the mouse
   const out = path.join(PICS, 'extras'); fs.mkdirSync(out, { recursive: true }); const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }), page = await ctx.newPage();
-  page.on('pageerror', (e) => fail(`page error: ${e.message}`)); await page.goto(`${GAME}?fx=on&map=3`); await page.waitForFunction(() => window.game, null, { timeout: 60000 }); await mapReady(page);
+  page.on('pageerror', (e) => fail(`page error: ${e.message}`)); await page.goto(`${GAME}?fx=on&map=3`); await page.waitForFunction(() => window.game, null, { timeout: 60000 * SLOW }); await mapReady(page);
   const press = async (xy, why) => { if (!xy) throw new Error(`no place for ${why}`); await page.mouse.move(xy[0], xy[1], { steps: 10 }); await sleep(250); await page.mouse.down(); await sleep(70); await page.mouse.up(); await sleep(500); };
   const pic = async (name) => { await page.screenshot({ path: path.join(out, `${name}.jpg`), type: 'jpeg', quality: 82 }); log('picture', `extras/${name}.jpg`); for (const b of await page.evaluate(WORDS)) fail(`${name}: ${b}`); };
   await press((await G(page)).sign5, 'the locked harvest sign'); await sleep(200); await pic('locked-sign-clicked'); const why = await page.evaluate(() => window.game.say()); log('Florence:', why); if (!/opens when/.test(why)) fail('a locked sign did not say what to play first');
@@ -309,7 +310,7 @@ if (MARKS) { // each level's mark before and after a change of its field, seen c
     await H.click(await H.where('act:treat'), 'treat'); await sleep(500); await shot(page, 'back-doctor-half-way');
     // one press on the round map button over the level goes back to the farm map (owner, 8 Dec 2026: no drop-down list)
     { const m = (await G(page)).mapButton; if (!m) throw new Error('no map button over the level'); await page.mouse.move(m[0], m[1], { steps: 10 }); await sleep(400); await shot(page, 'back-doctor-map-button-under-the-pointer', false); await page.mouse.down(); await sleep(70); await page.mouse.up(); }
-    await page.waitForFunction(() => window.game.playing < 0, null, { timeout: 20000 }); await mapReady(page); await shot(page, 'back-map-after-leaving-crop-doctor'); }
+    await page.waitForFunction(() => window.game.playing < 0, null, { timeout: 20000 * SLOW }); await mapReady(page); await shot(page, 'back-map-after-leaving-crop-doctor'); }
   // Harvest Supper again, all the way through
   { const L = await clickSign(page, 6, 'back-harvest-supper'); const H = hand(page, L); await chip(L, 6); await PATH[6](page, L, H, 'careless'); await home(page, H, 6); }
   await saveState(page); await ctx.close();
