@@ -64,3 +64,12 @@ A thing is pressable when a click or a drag on it moves the game forward or chan
 - The builder changes the shared styles of that game first (Eco Town: `level-kit/`; City Streets: its `ui/`; each later game: its own kit), then each level's own pieces.
 - Before-and-after contact sheets at 1280 by 720 for every level, and one whole play-through afterwards, because hidden bars and moved controls can break a play script.
 - The main session looks at every sheet before anything is released.
+
+## Owner's revision, 8 December 2026 (this section wins over anything above that disagrees)
+
+The owner played the released games and said: "i don't like the yellow glow around buttons. isn't there a cleaner option, like a gradient outline turning around the buttons", "the black text with white glow is hard to read, better just to have white text", "do the games need the drop down menu at the top left? that is not typical of games", and "Remove: this is a trial level, words are placeholders". The owner then chose from samples (`concepts/pressable/options.html`): "turning outline, white with dark edge, map button".
+
+1. **No glow, no sparkles round waiting buttons.** The one most likely next press on a screen has a thin band of colour that travels round its edge. Every other pressable thing stays still; it is still yellow and raised, and a quiet stripe of light crosses its face now and then. Only one thing on a screen moves all the time. The shared file does this; a game must not add a glow of its own (no yellow `drop-shadow`, no glowing `box-shadow`, no breathing halo) to a button, card, sign or plate.
+2. **Words on the picture are white with a thin dark edge**: `color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7)`. No dark words with a pale halo anywhere. Words on a pale paper card or in Florence's band stay dark.
+3. **No drop-down list.** In a level the corner holds one round button with a picture of a map (`cornerButton({ map })`); one press goes back to the game's map. On the map screen there is no corner button; "Start a new game", the way out to the AI Lab start page and any music control sit on the map screen as ordinary small buttons, with their existing words.
+4. **The "trial level, placeholder words" note is shown nowhere.**
