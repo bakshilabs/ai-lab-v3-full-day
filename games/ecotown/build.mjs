@@ -110,7 +110,7 @@ for (const page of ['leader.html', 'trailer.html', 'welcome.html']) if (fs.exist
   want.push(...dirFiles('concepts/debrief', (f) => /\.(js|css)$/.test(f)), 'concepts/game/records.js', 'concepts/game/notice-board.js', 'concepts/game/notice-board.css');
   // Sky Routes, the third game (id 'drone'): its start page is eco-town/concepts/sky-routes/game/index.html, its town is concepts/sky-routes/district/, and each level's page
   // is opened in a frame from concepts/sky-routes/levels/. It also uses the level kit, City Streets' district, alive and journey files (copied above) and the Eco Town music.
-  for (const d of ['game', 'district', 'levels/0-opening', 'levels/0-opening/journey', 'levels/1-pilot-licence', 'levels/2-landing-pads', 'levels/3-sky-rules', 'levels/4-make-way', 'levels/5-thirty-in-the-sky', 'levels/6-closing']) want.push(...dirFiles(`concepts/sky-routes/${d}`, play));
+  for (const d of ['game', 'district', 'press', 'levels/0-opening', 'levels/0-opening/journey', 'levels/1-pilot-licence', 'levels/2-landing-pads', 'levels/3-sky-rules', 'levels/4-make-way', 'levels/5-thirty-in-the-sky', 'levels/6-closing']) want.push(...dirFiles(`concepts/sky-routes/${d}`, play));
   for (const rel of want) { fs.mkdirSync(path.dirname(path.join(NEW, rel)), { recursive: true }); fs.copyFileSync(path.join(RD, rel), path.join(NEW, rel)); }
   console.log(`eco-town/: the new Eco Town game, City Streets and Sky Routes, ${want.length} files`);
 }
