@@ -1,0 +1,47 @@
+/* Power City's own layer for "what can be pressed, and less clutter" (docs/redesign/CLICKABLE-AND-CLUTTER.md, owner 7 Dec 2026, and the owner's
+   revision of 8 Dec 2026 in its last section). Every level and the joined game load it after ../../pressable/pressable.css (the shared effects, used
+   unchanged) and after their own styles. CLICK-AUDIT.md lists every kind of thing on screen and what this file does to it. Nothing here changes a
+   word, and no word is made smaller than 14 pixels. */
+/* Words set straight on the picture are white with a thin dark edge (owner, 8 Dec 2026). The levels' own rules use these two variables. */
+:root { --pc-halo: 0 2px 0 rgba(20, 28, 48, .85), 0 0 3px rgba(20, 28, 48, .7); --pc-white: #fff; }
+
+/* ---- 1. no movement of their own while they wait (owner, 8 Dec 2026) --------------------------------------------------------------------------
+   The levels gave their buttons, rings and plates nods, pulses and breathing glows of their own with selectors such as ".tray > .btn" or
+   ".hook.target", which are more specific than pressable.css's [data-press]. These rules stop them (the :not(#pc-x) adds the weight of an id and
+   matches everything). The shared turning outline of the next press is drawn by ::before and is not touched. A thing whose ::before is taken gets
+   the shared plain outline that steps outward (data-press-ring="no", set by click.js), which is an animation of the element and is put back here. */
+[data-press="wait"]:not(#pc-x), [data-press="next"]:not(#pc-x) { animation: none; }
+[data-press="next"][data-press-ring="no"]:not(#pc-x) { animation: press-ring-plain 1.8s ease-out infinite; }
+/* The rings and plates that lie over the picture (#ov) are placed each frame by an inline transform: translate(x, y) from the page's top left corner.
+   The separate rotate and scale properties of the shared effects turn and grow about the element's own box before that translate, so a growth of
+   6 per cent moved a ring 900 pixels from the corner by tens of pixels, and a press could miss it. Over the picture they therefore do not grow. */
+#ov [data-press] { rotate: none !important; scale: none !important; }
+/* a thing being dragged or held keeps still under the pointer */
+[data-press].drag, [data-press].held { animation: none !important; translate: none !important; rotate: none !important; }
+
+/* ---- 2. the top of every screen ----------------------------------------------------------------------------------------------------------------
+   The pill with the town and the level, and the pill with the title of the step, are gone: the level's title shows for three seconds as plain words
+   (showTitle) and Florence says what is happening. */
+.top .chip, .top .step { display: none !important; }
+.press-title { z-index: 6; }
+/* The note that the words are placeholders is shown nowhere (owner, 8 Dec 2026). */
+.trial, .top .trial, #label.trial { display: none !important; }
+
+/* ---- 3. the band: Florence's words sit on the band itself, which is the speech area, with no box round them ---------------------------------------- */
+.band .say { background: none; border: 0; border-radius: 0; box-shadow: none; padding-left: 6px; }
+
+/* ---- 4. things the child only reads ------------------------------------------------------------------------------------------------------------- */
+/* the kit's result cards and the sign of the first result: paper, with a pale edge and no button shadow */
+.card, .first, .meterbox { border: 2px solid #d8cdb4; box-shadow: none; }
+/* the earlier tries ("Days you tried before") sit a little lower, clear of the game's round map button at the top left (14 to 62 pixels down) */
+.first { top: 88px; }
+/* a name on the picture that cannot be clicked: white words with a thin dark edge, no box */
+.plate:not(.tap):not(.pcp) { background: none; border: 0; box-shadow: none; color: var(--pc-white); text-shadow: var(--pc-halo); }
+/* the digital clock in the band, and the counters: plain figures and words, no box */
+.clockbox, .count, .jarcount, .waste { background: none !important; border: 0 !important; box-shadow: none !important; }
+/* names beside things in the picture: white words with a thin dark edge (Weather Watch's .mname sit on paper in the band and keep dark words; see
+   that level's index.html) */
+.rname, .mname { background: none !important; border: 0 !important; box-shadow: none !important; color: var(--pc-white); text-shadow: var(--pc-halo); }
+
+/* ---- 5. a thing that cannot be pressed yet is not shown as a faded button: it waits out of sight until it can be pressed ------------------------- */
+.btn:disabled { visibility: hidden; }

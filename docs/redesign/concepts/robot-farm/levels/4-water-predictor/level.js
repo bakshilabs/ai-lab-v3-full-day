@@ -62,6 +62,7 @@ const W = {
     endUses: (u) => `Drip now learns from ${[u.probe && 'the soil probe', u.weather && 'the weather', u.colour && "the colour of the bed's frame"].filter(Boolean).join(' and ')}.`,
     endWeather: 'Drip is learning from the weather only, which is the same for every bed. You can come back and change that at any time.',
     endColourToo: 'The colour of the bed has nothing to do with water. You can come back and change that at any time.',
+    badgeThirsty: 'Thirsty', badgeFlooded: 'Flooded',   // the badge over a bed that went wrong, from the words of the signs (QUESTIONS.md, repair after the review)
     stepSat: 'Saturday', stepSun: 'Sunday', stepLearn: 'What should Drip learn from?', stepNight: 'The night', stepEnd: 'Drip is ready',
   },
 };
@@ -77,7 +78,9 @@ let waitFrom = null; const busy = (on) => { if (on) { if (!st.busy || waitFrom =
 // The camera stands low in the grass south of the beds, at about a grown-up's eye height, so that the two terraces step away with depth and
 // the water tower, the barn, the greenhouse and the sky stand behind them (the director's answer 1). Drip and Nell stand in the foreground grass.
 // minAspect keeps the same width of the farm in view at every window size.
-const CAM = QS.get("cam") ? JSON.parse(QS.get("cam")) : { eye: [20, 1.2, 54], at: [19, -2.6, 20], fov: 32 };   // ?cam= is for camera tests only
+// Repair after the independent review (7 Dec 2026): the camera came in from 34 units to about 15 from the lower beds, a little higher and with a
+// wider lens, so that the beds are deep enough to read, Drip and Nell stand large on the path in front of the lower beds, and the grass is a strip.
+const CAM = QS.get("cam") ? JSON.parse(QS.get("cam")) : { eye: [19, 4.6, 38.4], at: [19, -2.9, 24.4], fov: 62 };   // ?cam= is for camera tests only
 const s = farmScene(16.5, { half: 30, centre: [19, 0, 28], minAspect: 2.4 });
 farmCamera(s, { ...CAM, near: 0.1 });
 const farm = buildFarm(s, { season: 'summer', time: 16.5, near: [19, 25] });
@@ -131,6 +134,8 @@ const SVG = {
   vane: '<svg viewBox="0 0 46 46" aria-hidden="true"><path d="M23 42V14" stroke="#4a5560" stroke-width="3"/><path d="M8 14h26l6-5v10l-6-5" fill="#c98a3a" stroke="#1f2a44" stroke-width="1.6" stroke-linejoin="round"/><circle cx="23" cy="9" r="5" fill="#ff9d3a"/><path d="M14 42h18" stroke="#1f2a44" stroke-width="3"/></svg>',
   probe: '<svg viewBox="0 0 46 46" aria-hidden="true"><rect x="19" y="4" width="8" height="38" rx="3" fill="#efe6d2" stroke="#1f2a44" stroke-width="1.6"/><rect x="20" y="26" width="6" height="15" rx="2" fill="#2f8fe0"/><g fill="#1f2a44"><rect x="17" y="12" width="12" height="1.6"/><rect x="17" y="19" width="12" height="1.6"/><rect x="17" y="26" width="12" height="1.6"/><rect x="17" y="33" width="12" height="1.6"/></g><circle cx="23" cy="5" r="4" fill="#3f9fe6" stroke="#1f2a44" stroke-width="1.4"/></svg>',
   pot: '<svg viewBox="0 0 46 46" aria-hidden="true"><path d="M10 14h26l-3 26H13z" fill="#d9dde2" stroke="#1f2a44" stroke-width="1.6"/><path d="M10 14h26v6c-4 3-6-1-9 3s-5-2-8 1-6-2-9 0z" fill="#b8483a"/><path d="M14 24h6M24 24h4" stroke="#4a78b8" stroke-width="3"/><path d="M14 30h8" stroke="#4f8a4a" stroke-width="3"/><path d="M12 14c2-8 20-8 22 0" fill="none" stroke="#1f2a44" stroke-width="1.6"/></svg>',
+  thirstyIcon: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 33h32" stroke="#8a5a2c" stroke-width="4" stroke-linecap="round"/><path d="M9 33l3-4 3 3 3-5 3 4 4-3 3 5" fill="none" stroke="#5a3a1a" stroke-width="1.8"/><path d="M20 31V18c0-4-3-6-8-5" fill="none" stroke="#6f8a2e" stroke-width="3" stroke-linecap="round"/><path d="M12 13c-4 1-6 5-5 9 3-1 5-4 5-9zM20 19c4-1 8 1 9 5-4 1-7-1-9-5z" fill="#9aa64a" stroke="#4f5a1e" stroke-width="1.4"/></svg>',
+  floodIcon: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 26V12" stroke="#3f7a2a" stroke-width="3" stroke-linecap="round"/><path d="M20 15c-5-4-10-2-11 2 4 2 8 1 11-2zM20 13c4-5 9-4 11-1-4 3-8 3-11 1z" fill="#5aa040" stroke="#2f5a20" stroke-width="1.4"/><path d="M3 27c4-3 7 3 11 0s7 3 11 0 7 3 12 0v8H3z" fill="#3f8fe0"/><path d="M3 27c4-3 7 3 11 0s7 3 11 0 7 3 12 0" fill="none" stroke="#1f5aa0" stroke-width="2"/></svg>',
   beds: (outs) => `<svg viewBox="0 0 54 36" aria-hidden="true">${outs.map((o, i) => { const x = 2 + (i % 3) * 17.3, y = i < 3 ? 3 : 20; const c = o === 'well' ? '#3f9a3a' : o === 'thirsty' ? '#b58a52' : '#3f8fe0'; return `<rect x="${x}" y="${y}" width="15" height="13" rx="2" fill="${c}" stroke="#1f2a44" stroke-width="1.4"/>${o === 'thirsty' ? `<path d="M${x + 3} ${y + 4}l9 6M${x + 12} ${y + 4}l-9 6" stroke="#1f2a44" stroke-width="1.4"/>` : ''}`; }).join('')}</svg>`,
 };
 const frameHex = { blue: '#4a78b8', red: '#b8483a', green: '#4f8a4a' };
@@ -138,6 +143,8 @@ const frameHex = { blue: '#4a78b8', red: '#b8483a', green: '#4f8a4a' };
 // ---- the beds: the level's own crops, soil, flags, probes and yellow plates over the farm's six raised beds ----------------------------------
 const CROP = { beans: 'bean', cabbages: 'cabbage', leeks: 'leek', strawberries: 'strawberry', lettuces: 'lettuce', seedlings: 'seedling' };
 const YELM = new THREE.MeshStandardMaterial({ color: '#ffdf3d', emissive: '#ffc21a', emissiveIntensity: 0.35, roughness: 0.5 });
+const FK = 1.3;   // the flags are drawn this much larger since the repair after the review
+const CHOSENM =new THREE.MeshStandardMaterial({ color: '#2f8fe0', emissive: '#1a6ac0', emissiveIntensity: 0.55, roughness: 0.4 });
 const bed = BEDS.map((B) => {
   const g = group(s.g, B.x, B.y, B.z), top = 0.44, o = { B, g, crops: null, state: 'fresh' };
   // overlays on the soil: dark wet soil, pale cracked soil, and a puddle
@@ -151,9 +158,14 @@ const bed = BEDS.map((B) => {
   o.plate = group(g, 0, 0, 0); const m = 0.36, t = 0.26; for (const [x, z, w, d] of [[0, -(B.d / 2 + m), B.w + 2 * m + t, t], [0, B.d / 2 + m, B.w + 2 * m + t, t], [-(B.w / 2 + m), 0, t, B.d + 2 * m], [B.w / 2 + m, 0, t, B.d + 2 * m]]) box(o.plate, x, 0.0, z, w, 0.07, d, YELM, { cast: false });
   glowMarks(o.plate);
   // the flag, at the back of the bed; on the lower beds at the west end, so that its tag never stands in front of an upper bed's tag
-  o.fx = B.n >= 4 ? -B.w / 2 + 0.75 : 0; o.flag = group(g, o.fx, top, -B.d / 2 + 0.55); cyl(o.flag, 0, 0, 0, 0.04, 2.3, mat('#e9e1cf', { rough: 0.6 }));
+  // repair after the review: with the nearer camera a lower bed's flag stands at the front of its own bed, just right of its name board, so that
+  // it rises over its own soil and never in front of an upper bed
+  o.fx = B.n >= 4 ? -B.w / 2 + 3.0 : 0; o.fz = B.n >= 4 ? B.d / 2 - 0.6 : -B.d / 2 + 0.55; o.flag = group(g, o.fx, top, o.fz); cyl(o.flag, 0, 0, 0, 0.04, 2.3, mat('#e9e1cf', { rough: 0.6 }));
   o.cloth = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.8, 10, 1), new THREE.MeshStandardMaterial({ map: FLAGTEX.water, side: THREE.DoubleSide, roughness: 0.85 })); o.cloth.position.set(0.6, 1.88, 0); o.cloth.castShadow = true; o.flag.add(o.cloth); o.flag.userData.kind = 'flag'; o.flag.visible = false;
-  o.clothBase = o.cloth.geometry.attributes.position.array.slice();
+  o.clothBase = o.cloth.geometry.attributes.position.array.slice(); o.flag.scale.setScalar(FK); o.flagK = FK;
+  // repair after the review: a chosen bed (a blue flag) wears a broad blue band along the top of its frame, inside the yellow plate, so that the
+  // beds Drip will water can be told at a glance from the others
+  o.chosen = group(g, 0, 0, 0); { const k = 0.1, t2 = 0.3; for (const [x, z, w, d] of [[0, -(B.d / 2 - k), B.w - 0.05, t2], [0, B.d / 2 - k, B.w - 0.05, t2], [-(B.w / 2 - k), 0, t2, B.d - 0.05], [B.w / 2 - k, 0, t2, B.d - 0.05]]) box(o.chosen, x, top + 0.02, z, w, 0.08, d, CHOSENM, { cast: false }); } o.chosen.visible = false;
   // the soil probe, a stick with five marks, standing at the front right corner of the bed; the blue band shows how damp the soil is
   o.probe = group(g, B.w / 2 - 0.55, top, B.d / 2 - 0.45); o.probe.userData.kind = 'sign';
   o.stick = group(o.probe, 0, 0, 0); cyl(o.stick, 0, -0.55, 0, 0.045, 1.75, mat('#efe6d2', { rough: 0.6 })); for (let i = 0; i < 5; i++) box(o.stick, 0, 0.0 + i * 0.2, 0, 0.11, 0.02, 0.11, mat('#2b3a55', { rough: 0.6 }), { cast: false });
@@ -175,7 +187,7 @@ function setCrops(i, state) { const o = bed[i], B = o.B; if (o.crops) { toys.rem
 
 // ---- the people, the robot and the dog --------------------------------------------------------------------------------------------------
 const faceCam = (o, turn = 0) => { o.rotation.y = Math.atan2(CAM.eye[0] - o.position.x, CAM.eye[2] - o.position.z) + turn; return o; };
-const PPL = { drip: [19.0, 43.2], nell: [24.4, 42.6], kit: [24.5, 31.75], ...(QS.get('ppl') ? JSON.parse(QS.get('ppl')) : {}) };   // ?ppl= is for camera tests only
+const PPL = { drip: [19.6, 33.2], nell: [26.6, 33.2], kit: [32.2, 31.75], ...(QS.get('ppl') ? JSON.parse(QS.get('ppl')) : {}) };   // ?ppl= is for camera tests only
 const HOME = [PPL.drip[0], Y(PPL.drip[0], PPL.drip[1]), PPL.drip[1]];
 const drip = robot(s.g, 'drip', { at: HOME, lamp: 'sure', mood: 'happy' }); faceCam(drip, 0.25); drip.parts.water(4);
 const nell = person(s.g, 'nell', { at: [PPL.nell[0], Y(PPL.nell[0], PPL.nell[1]), PPL.nell[1]], pose: 'hips', mood: 'smile' }); faceCam(nell, -0.35);
@@ -226,7 +238,7 @@ const predict = (i) => (st.day === 'sat' ? dripSaturday(i + 1) : dripSunday(i + 
 const flagOf = (d) => (!d.sure ? 'ask' : d.answer === 'Water' ? 'water' : 'none');
 const watered = () => st.plan.filter((p) => p === 'water').length;
 function setFlag(i, kind, animate = true) { const o = bed[i]; const was = o.flag.visible ? o.kind : null; o.kind = kind; o.cloth.material.map = FLAGTEX[kind]; o.cloth.material.needsUpdate = true; o.flag.visible = true;
-  o.tag.innerHTML = SVG.flag(kind); o.tag.setAttribute('aria-label', `The flag in bed ${o.B.n}`); if (animate && was !== kind) { o.tag.classList.remove('pop'); void o.tag.offsetWidth; o.tag.classList.add('pop'); o.rise = 1; } }
+  o.tag.innerHTML = SVG.flag(kind); o.tag.classList.toggle('water', kind === 'water'); o.chosen.visible = kind === 'water'; o.tag.setAttribute('aria-label', `The flag in bed ${o.B.n}`); if (animate && was !== kind) { o.tag.classList.remove('pop'); void o.tag.offsetWidth; o.tag.classList.add('pop'); o.rise = 1; } }
 function replant(animate = true) { st.pred = BEDS.map((_, i) => predict(i)); st.plan = st.pred.map(flagOf); st.plan.forEach((k, i) => setFlag(i, k, animate)); if (animate) sfx.flap(); lampNow(); tankNow(); }
 function lampNow() { const unsure = st.day === 'sun' && st.pred.some((d) => !d.sure); drip.lamp(unsure ? 'unsure' : 'sure'); }
 function tankNow() { const n = watered(); tankEl.innerHTML = `<span class="bands">${[3, 2, 1, 0].map((k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</span><span>${esc(W.tank(n))}</span>`; }
@@ -245,7 +257,11 @@ function sglide(to, sec) { const a = { eye: [...s.eye], at: [...s.at], fov: s.fo
 const nellSpot = (i) => { const B = BEDS[i], x = B.x + B.w / 2 + 0.55, z = B.z + B.d / 2 + 0.85; return [x, Y(x, z), z]; };
 const dripSpot = (i) => { const B = BEDS[i], x = B.x + (B.n >= 4 ? -B.w / 2 + 3.7 : 0.9), z = B.z + B.d / 2 + 1.05; return [x, Y(x, z), z]; };
 const probeTop = (i) => { const B = BEDS[i]; return [B.x + B.w / 2 - 0.55, B.y + 0.44 + 0.9, B.z + B.d / 2 - 0.45]; };
-const flagTop = (i) => { const B = BEDS[i]; return [B.x + bed[i].fx + 0.6, B.y + 0.44 + 1.88, B.z - B.d / 2 + 0.55]; };
+// the flag is drawn FK times larger since the repair after the review; its round tag stands just above the cloth, so the cloth shows
+const FLX = 0.6 * FK, FLY = 0.44 + 1.88 * FK, TAGY = 0.44 + 2.85 * FK;
+// an upper bed's tag stands above its flag; a lower bed's tag stands just right of its flag's cloth, so that it never covers an upper bed's board
+const tagAt = (o) => { const B = o.B; return B.n >= 4 ? [B.x + o.fx + 1.15 * FK + 0.55, B.y + FLY, B.z + o.fz] : [B.x + o.fx + 0.2, B.y + TAGY, B.z + o.fz]; };
+const flagTop = (i) => { const B = BEDS[i]; return [B.x + bed[i].fx + FLX, B.y + FLY, B.z + bed[i].fz]; };
 // a camera that shows one person or Drip large (about 300 pixels tall in a 1280 by 720 window) with the thing they are looking at
 function shot(spot, lift, focus, { dist = 5.4, fov = 36, side = 1, mixK = 0.4 } = {}) {
   const mid = new THREE.Vector3(spot[0] * (1 - mixK) + focus[0] * mixK, (spot[1] + lift) * (1 - mixK) + focus[1] * mixK, spot[2] * (1 - mixK) + focus[2] * mixK);
@@ -350,7 +366,8 @@ const ARC = (() => { const g = new THREE.Group(), m = new THREE.MeshBasicMateria
 // bright stars turn; Drip's lamp goes from bed to bed, and water falls on every bed it waters; on the rainy night soft clouds stand over beds 5
 // and 6 only, and rain falls on those two beds and nowhere else. There is no lightning.
 const NIGHT = { ...farmLook(20) }; NIGHT.moonDir = new THREE.Vector3(-0.38, 0.16, -0.91).normalize(); NIGHT.moon = 1; NIGHT.stars = 1;
-NIGHT.sunColour = '#aac2ff'; NIGHT.sunPower = Math.max(NIGHT.sunPower * 4, 2.4); NIGHT.skyPower = Math.max(NIGHT.skyPower * 2.6, 0.85); NIGHT.skyLight = '#7088c4'; NIGHT.groundLight = '#2a3350';
+// repair after the review: the night was nearly black, so the moonlight and the sky light are much stronger, and the night stays blue and readable
+NIGHT.sunColour = '#b8ccff'; NIGHT.sunPower = Math.max(NIGHT.sunPower * 8, 4.6); NIGHT.skyPower = Math.max(NIGHT.skyPower * 5.5, 1.9); NIGHT.skyLight = '#8ea4dc'; NIGHT.groundLight = '#4a5678';
 // warm lamps: one on the tower's south leg, one over the barn's doors, each a glowing bulb with its own light
 const lamps = []; function lamp(x, y, z, power, dist) { const g = group(s.g, x, y, z); const bulb = ball(g, 0, 0, 0, 0.16, new THREE.MeshStandardMaterial({ color: '#ffe2b0', emissive: '#ffb050', emissiveIntensity: 0 }));
   box(g, 0, 0.2, 0, 0.36, 0.06, 0.36, mat('#2b2f36', { metal: 0.5, rough: 0.5 })); const L = new THREE.PointLight('#ffb15e', 0, dist, 1.4); g.add(L); lamps.push({ bulb, L, power }); return g; }
@@ -437,7 +454,8 @@ async function showResult(r, { instant = false } = {}) { const me = stage.run; s
   for (const t of list) { const e = document.createElement('div'); e.className = 'sgn'; e.textContent = t; signs.append(e); toys.label(e); beep(560, 0.08); if (!instant) { await wait(0.3); if (me !== stage.run) return; } }
   if (!instant) { await wait(0.3); if (me !== stage.run) return; }
   for (const [t, ok] of [[W.noThirst, r.thirsty === 0], [W.noWaste, r.flooded === 0]]) { const e = document.createElement('div'); e.className = 'sgn mk'; e.innerHTML = `<i class="mark ${ok ? 'g' : 'p'}">${ok ? '✓' : '✕'}</i><span>${esc(t)}</span>`; signs.append(e); toys.label(e); }
-  for (const b of r.beds) if (b.o !== 'well') { bed[b.n - 1].ring.visible = true; bed[b.n - 1].redx.classList.remove('hide'); }
+  // repair after the review: a bed that went wrong carries a plain badge over its plants, with a picture and a word, not a colour alone
+  for (const b of r.beds) if (b.o !== 'well') { const o = bed[b.n - 1]; o.ring.visible = true; o.redx.innerHTML = `${SVG[b.o === 'thirsty' ? 'thirstyIcon' : 'floodIcon']}<span>${esc(W.made[b.o === 'thirsty' ? 'badgeThirsty' : 'badgeFlooded'])}</span>`; o.redx.classList.remove('hide'); }
   (r.thirsty === 0 && r.flooded === 0 ? chime : () => sound('bonk', { gain: 0.5 }))();
   // the first result of the level is written once, at the end of the first run, and never replaced
   if (!st.firstDone && !instant) { st.firstDone = true; REC.first('water', brief(r)); }
@@ -501,18 +519,20 @@ const v3 = new THREE.Vector3(); const scr = (x, y, z) => { v3.set(x, y, z).proje
 const at = (e, x, y) => { e.style.left = `${Math.round(x)}px`; e.style.top = `${Math.round(y)}px`; };
 function tail(t, x0, y0, x1, y1) { const dx = x1 - x0, dy = y1 - y0; t.style.left = `${x0}px`; t.style.top = `${y0}px`; t.style.height = `${Math.hypot(dx, dy)}px`; t.style.transform = `rotate(${Math.atan2(-dx, dy)}rad)`; }
 function hudFrame(t) { const w = view.clientWidth, h = view.clientHeight;
-  for (const o of bed) { const B = o.B; const [fx, fy] = scr(B.x + o.fx + 0.6, B.y + 0.44 + 1.88, B.z - B.d / 2 + 0.55); at(o.tag, fx, fy);
+  for (const o of bed) { const B = o.B; const [fx, fy] = scr(...tagAt(o)); at(o.tag, fx, fy);
     // a reading in the upper row sits beside the top of its probe, so that it never meets a flag of the lower row
     if (B.n <= 3) { const [px, py] = scr(B.x + B.w / 2 - 0.55, B.y + 0.44 + 1.45, B.z + B.d / 2 - 0.45); at(o.read, px - o.read.offsetWidth / 2, py - o.read.offsetHeight - 4); }
     else { const [px, py] = scr(B.x + B.w / 2 - 0.55, B.y + 0.44, B.z + B.d / 2 - 0.45); at(o.read, px - o.read.offsetWidth - 10, py + 4); }
-    const [rx, ry] = scr(B.x - B.w / 2 + 1.4 + 1.55, B.y + 1.4, B.z + B.d / 2 + 0.2); at(o.redx, rx, ry);
+    // a lower bed's badge stands over its plants; an upper bed's stands on its back edge, towards its east end, so that its board and plants show
+    if (B.n >= 4) { const [rx, ry] = scr(B.x + 0.6, B.y + 1.5, B.z); at(o.redx, rx - o.redx.offsetWidth / 2, ry - o.redx.offsetHeight / 2); }
+    else { const [rx, ry] = scr(B.x + 1.6, B.y + 0.7, B.z - B.d / 2); const sb = signs.classList.contains('hide') ? 0 : signs.offsetTop + signs.offsetHeight + 4; at(o.redx, rx - o.redx.offsetWidth / 2, Math.max(sb, ry - o.redx.offsetHeight)); }
     o.plate.visible = canClickBeds(); o.plate.position.y = stage.hover === o.hit ? 0.05 : 0; YELM.emissiveIntensity = 0.35; }
   if (stage.hover && bed.some((o) => o.hit === stage.hover)) YELM.emissiveIntensity = 0.35 + 0.25 * (0.5 + 0.5 * Math.sin(t * 8));
   // Drip's tank label above Drip; the forecast sign at the top left, the diary at the top right
   // Drip's tank label beside Drip's tank, on the side away from the forecast sign
   const [dx, dy] = scr(drip.position.x + 0.55, drip.position.y + 0.75, drip.position.z); at(tankEl, dx + 8, dy - tankEl.offsetHeight / 2); tankEl.classList.toggle('hide', st.step === 'end' || st.step === 'night');
   at(fc, 16, h - fc.offsetHeight - 12); fc.classList.toggle("hide", ["result1", "result2", "end"].includes(st.step));
-  for (const o of bed) if (o.shade) { const on = st.rain && st.day === "sun" && ["rain", "sunday"].includes(st.step); o.shade.visible = on; o.rainEl.classList.toggle("hide", !on || !!st.close); const B = o.B, [fx, fy] = scr(B.x + o.fx + 0.6, B.y + 0.44 + 1.88, B.z - B.d / 2 + 0.55); at(o.rainEl, fx - 40, fy - 4); }   // to the left of the flag's tag, so that it never covers the middle of the upper bed behind it
+  for (const o of bed) if (o.shade) { const on = st.rain && st.day === "sun" && ["rain", "sunday"].includes(st.step); o.shade.visible = on; o.rainEl.classList.toggle("hide", !on || !!st.close); const B = o.B, [fx, fy] = scr(...tagAt(o)); at(o.rainEl, fx - 40, fy - 4); }   // to the left of the flag's tag, so that it never covers the middle of the upper bed behind it
   // the two choices sit over their own bed, clear of every other bed
   placeChoose();
   // Nell's words by her head, Kit's above the beds
@@ -531,12 +551,12 @@ function hudFrame(t) { const w = view.clientWidth, h = view.clientHeight;
   if (!card.classList.contains('hide') && st.close === 'card') { const [px, py] = scr(drip.position.x, drip.position.y + 1.2, drip.position.z); const cw = card.offsetWidth, ch = card.offsetHeight;
     const x = px > w / 2 ? Math.max(8, px - 90 - cw) : Math.min(w - cw - 8, px + 90); at(card, x, Math.max(74, Math.min(h - ch - 10, py - ch / 2))); }
   if (st.armed && !st.busy && !st.close && st.open < 0 && card.classList.contains('hide') && !stage.hover) rainNow(); }
-const SIGNS_TOP = () => 70;
+const SIGNS_TOP = () => 64;
 // the flags ripple, a new flag rises, the vane on Drip turns
 s.tick = (t, dt) => { farm.tick(t, dt); toys.tick(t); for (const o of [drip, nell, kit, biscuit]) o.tick && o.tick(t, dt); if (s.sky) s.sky.tick(t, cam.position); rainTick(t); showerTick(t); STARS.position.copy(cam.position);
   if (shimmer.p.visible) { shimmer.N.offset.set(t * 0.035, t * 0.09); }
   for (const o of bed) { if (!o.flag.visible) continue; const P = o.cloth.geometry.attributes.position, b = o.clothBase; for (let i = 0; i < P.count; i++) { const x = b[i * 3] + 0.575; P.setZ(i, Math.sin(t * 4 + x * 5 + o.B.n) * 0.06 * x); } P.needsUpdate = true;
-    if (o.rise > 0) { o.rise = Math.max(0, o.rise - dt * 2.5); o.flag.scale.setScalar(1 - 0.5 * Math.sin(o.rise * Math.PI) * o.rise); } }
+    if (o.rise > 0) { o.rise = Math.max(0, o.rise - dt * 2.5); o.flag.scale.setScalar(o.flagK * (1 - 0.5 * Math.sin(o.rise * Math.PI) * o.rise)); } }
   if (onDrip.weather.visible) onDrip.weather.userData.spin.rotation.y = Math.sin(t * 0.7) * 0.6;
   stage.fit(); hudFrame(t); };
 
@@ -558,7 +578,8 @@ window.farm = { step: 'saturday', counts: C, decisions: decisionLog, record: () 
     // the buttons in the band, in their order from left to right, and one empty place in the foreground grass
     out.tray = [...$('tray').querySelectorAll('button')].map(box2); out.trayWords = [...$('tray').querySelectorAll('button')].map((b) => b.innerText.trim());
     // the empty grass at the right of the picture, between Nell and the edge (with the low camera, the old point in the world fell under the band)
-    { const [ex, ey] = scr(32, FOOT, 38); out.empty = [r.left + Math.min(ex, r.width - 40), r.top + Math.min(ey, r.height * 0.7)]; } out.card = box2(card); out.signs = box2(signs);
+    // (since the repair after the review: the stone path in front of the lower beds, between Drip and Nell, which no bed's click reaches)
+    { const [ex, ey] = scr(23, Y(23, 31.6), 31.6); out.empty = [r.left + ex, r.top + ey]; } out.card = box2(card); out.signs = box2(signs);
     bed.forEach((o, i) => { if (o.rainEl) out[`rain${i + 1}`] = box2(o.rainEl); }); return out; },
   // for the test pictures only: open a close view or start the night without the mouse
   test: { probe: (i) => bedClick(i), flag: (i) => flagClick(i), go: () => goPress() },

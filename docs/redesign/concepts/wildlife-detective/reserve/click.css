@@ -1,0 +1,100 @@
+/* Wildlife Detective: what can be pressed, and less clutter, in every level (docs/redesign/CLICKABLE-AND-CLUTTER.md, owner 7 Dec 2026, and the
+   owner's revision of 8 Dec 2026 in its last section, which wins).
+   Every level loads, in this order: the kit's styles, its own level.css, ../../../pressable/pressable.css and then this file, and imports ./click.js.
+   The shared effects come from ../../pressable/ and are not changed here. This file only
+   - stops the levels' own glows and breathing animations on things that can be pressed (no glow: only the one next press moves, with the shared
+     turning outline drawn by pressable.css),
+   - gives every pressable button the yellow fill, and hides a button that cannot be pressed yet instead of showing it as a faded button,
+   - takes the outline, pill, box, shadow and fill away from everything that only tells, and makes words set on the picture white with a thin dark edge,
+   - hides the top chip and step pill (the title shows for three seconds and fades) and the placeholder note. No words are changed. Words stay at least 14 pixels. */
+
+/* ---- no glow and no breathing on a pressable thing: the levels' own animations on it stop; the next press keeps the shared turning outline (::before),
+   or the shared plain outline that steps outward where it has data-press-ring="no" ------------------------------------------------------------------ */
+:root [data-press="wait"], :root [data-press="next"], :root [data-press="quiet"] { animation: none !important; }
+:root [data-press="next"][data-press-ring="no"] { animation: press-ring-plain 1.8s ease-out infinite !important; }
+:root [data-press="off"] { cursor: default; }
+/* a thing that is pressed by dragging keeps the hand that grabs */
+:root .grip[data-press], :root .ecard[data-press], :root .slip[data-press], :root .dpin[data-press], :root .tool[data-press], :root .ringplate[data-press], :root .loop[data-press] { cursor: grab; }
+/* the card Florence is asking about in The Case Board keeps its own ink ring that comes and goes (it is not a glow) */
+:root .ecard.asked[data-press], :root .ecard.look[data-press] { animation: ask 0.9s ease infinite !important; }
+
+/* ---- "quiet": pressable, but not the point now (a level's "quiet" button beside the way forward, such as "Skip the questions" or "Paddle again",
+   and a finished plate on the reserve map). Under the owner's revision of 8 Dec 2026 it is simply a still yellow button, a little smaller, with no glow
+   and no shine. click.js and game.js mark these things themselves. */
+:root [data-press="quiet"] { filter: none !important; cursor: pointer; }
+:root [data-press="quiet"]:hover { translate: 0 -2px; }
+:root [data-press="quiet"]:active { translate: 0 2px; }
+.btn[data-press="quiet"] { background: var(--ui-sun); min-height: 46px; padding: 6px 16px; font-size: 18px; }
+
+/* ---- a yellow ring drawn round a box the child must read (the Tracker's small map at the fork in level 2): its inside is not tinted ------------- */
+:root .ring[style*="border-radius"], :root .ring[style*="border-radius"]:hover { background: transparent !important; }
+
+/* ---- the levels' own yellow glows round pressable things go; the dark edge and the hard shadow stay ------------------------------------------- */
+/* (Night Cameras' .ring is only a holder round a small ring <i> and its label, so it is left alone and its <i> loses the glow instead) */
+:root .ring:not(:has(> i)) { box-shadow: 0 0 0 3px rgba(31, 42, 68, 0.65), inset 0 0 0 3px rgba(31, 42, 68, 0.45) !important; }
+:root .ring.done:not(:has(> i)) { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.8) !important; }
+:root .ring.feet { box-shadow: 0 5px 0 var(--ui-ink) !important; }
+:root .ring i, :root .handleT i { box-shadow: 0 0 0 3px var(--ui-ink) !important; animation: none !important; }
+:root .arrowp { box-shadow: 0 6px 0 var(--ui-ink) !important; }
+:root .arrowp.chosen { box-shadow: 0 6px 0 var(--ui-ink), 0 0 0 5px var(--c) !important; }
+/* (the big yellow grip of Rain on the River; not the grip drawn in Level 4's ring, nor the small grip strip on a notebook slip in The River at Dawn) */
+:root .grip:not(svg *):not(.slip .grip) { box-shadow: 0 6px 0 var(--ui-ink) !important; }
+:root .grip.held:not(svg *):not(.slip .grip) { box-shadow: 0 2px 0 var(--ui-ink) !important; }
+:root .loop { box-shadow: 0 0 0 3px rgba(31, 42, 68, 0.7), inset 0 0 0 3px rgba(31, 42, 68, 0.45) !important; }
+:root .heapplate { box-shadow: 0 6px 0 var(--ui-ink) !important; }
+:root .heapplate.target { animation: none !important; }
+:root .lay, :root .lay.wake { animation: none !important; }
+:root #ringsvg .handle circle.face, :root #ringsvg .grip circle.face { filter: drop-shadow(0 4px 0 rgba(31, 42, 68, 0.9)) !important; }
+:root svg.bars .bar { filter: drop-shadow(0 0 2px #1f2a44) drop-shadow(0 0 2px #1f2a44) !important; }
+:root .tcard.target { box-shadow: 0 5px 0 var(--ui-ink) !important; }
+:root .ecard.pull { animation: none !important; }
+:root .reasoning .ecard { animation: none !important; }
+/* the dotted highlight laid over a photograph in Night Cameras: its dark edge stays, its white glow goes */
+:root .hl { box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5) !important; }
+
+/* ---- the look of a thing that can be pressed: the yellow fill, a dark edge and a hard shadow ------------------------------------------------ */
+.btn[data-press="wait"], .btn[data-press="next"], .dq-btn[data-press="wait"], .dq-btn[data-press="next"] { background: var(--ui-sun); }
+.btn[data-press="wait"]:hover, .btn[data-press="next"]:hover { background: #ffdc78; }
+.plate.tap[data-press="wait"], .plate.tap[data-press="next"], .plate.nb[data-press="wait"], .plate.nb[data-press="next"] { background: var(--ui-sun); }
+.tlabel[data-press="wait"], .tlabel[data-press="next"], .ptag[data-press="wait"], .ptag[data-press="next"] { background: var(--ui-sun); border: 3px solid var(--ui-ink); border-style: solid; color: var(--ui-ink); box-shadow: 0 4px 0 var(--ui-ink); }
+/* a button that cannot be pressed yet is not shown as a faded button: it waits out of sight until it can be pressed */
+.btn:disabled:not(.dq-ans) { visibility: hidden; }
+/* a check that has been used, or a thing that has been done, is plain: no fill, edge or shadow */
+.btn.done-check { background: none !important; border-color: transparent !important; box-shadow: none !important; }
+
+/* ---- the top of the picture: no chip, no step pill, no placeholder note; the evidence icons stand on the picture with a thin dark edge ------------ */
+.top .chip, .top .step { display: none !important; }
+.top { justify-content: flex-end; gap: 18px; }
+.top .evid { flex: 0 0 auto; background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important;
+  filter: drop-shadow(0 1px 0 rgba(20, 28, 48, 0.85)) drop-shadow(0 0 1px rgba(20, 28, 48, 0.7)); }
+
+/* ---- Florence's band: the band is the speech area, so her words have no box ---------------------------------------------------------------- */
+.band .say { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; padding: 6px 4px !important; }
+
+/* ---- paper the child only reads: a pale ground, no yellow, no thick dark edge, no button shadow; its words stay dark ---------------------------- */
+.over .card, .first, .meterbox, .tres, .rc, .wd-paper, .board.full .rc.note { border: 2px solid #e6dcc6 !important; box-shadow: none !important; }
+.over .card { background: #fffaf0; }
+.dq-card.is-empty { border: 0 !important; background: rgba(255, 250, 240, 0.6) !important; }
+.mbar { border-color: #c9bfa8 !important; }
+.board.full h4 { background: none !important; padding: 0 !important; color: #fff !important; text-shadow: 0 2px 0 rgba(20, 28, 48, 0.85), 0 0 3px rgba(20, 28, 48, 0.7); }
+#older .olab { background: none; border: 0; }
+.legend { border: 2px solid #e6dcc6 !important; box-shadow: none !important; }
+.gmark em { background: none !important; color: var(--ui-ink); text-shadow: none; }
+.dq-place, .wd-q .dq-place { background: none !important; border: 0 !important; padding: 0 !important; text-shadow: none; }
+
+/* ---- a person's speech: a pale ground and a small tail towards the speaker, no dark outline ------------------------------------------------- */
+.plate.speech, .rangerSay { background: #fffdf6 !important; border-color: transparent !important; box-shadow: 0 2px 10px rgba(20, 28, 44, 0.22) !important; }
+.plate.speech::after { border-top-color: #fffdf6 !important; }
+
+/* ---- words set straight on the picture: white with a thin dark edge (owner, 8 Dec 2026) ----------------------------------------------------- */
+.plate:not(.tap):not(.nb):not(.speech):not(.wdp):not([data-press="wait"]):not([data-press="next"]) {
+  background: none !important; border-color: transparent !important; box-shadow: none !important; outline: none;
+  color: #fff !important; text-shadow: 0 2px 0 rgba(20, 28, 48, 0.85), 0 0 3px rgba(20, 28, 48, 0.7); }
+/* captions on photographs are words on the picture too; the child's own caption keeps the child's colour as a line under it */
+.pane .cap, .pane .cap.paper, .pane .cap.mine { background: none !important; color: #fff !important; text-shadow: 0 2px 0 rgba(20, 28, 48, 0.85), 0 0 3px rgba(20, 28, 48, 0.7); }
+.pane .cap.mine { text-decoration: underline 4px var(--mine); text-underline-offset: 4px; }
+/* the sampling point that a question is about keeps its mark in the child's colour, as a line under its name */
+.plate.slot.focus { text-decoration: underline 4px var(--c, var(--ui-ink)); text-underline-offset: 4px; }
+
+/* ---- the note that the words are placeholders is shown nowhere (owner, 8 Dec 2026) ------------------------------------------------------------ */
+.trial, .top .trial, #label.trial { display: none !important; }

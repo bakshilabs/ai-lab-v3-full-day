@@ -1,0 +1,79 @@
+/* The look of the Wildlife Detective reserve map and of the bar above a level, on top of the kit's own style sheet. No text is smaller than 14 pixels.
+   Yellow fill is kept for things the child can click: the plate of the level that is open now, the yellow buttons, and the thin edge of a
+   finished plate while the pointer rests on it. Nothing else on the map is yellow. */
+.top { right: 16px; }
+.top .step:empty { display: none; }
+/* the band keeps one height whatever Florence says, so that the picture never changes size */
+.band { height: 176px; min-height: 176px; }
+.say { flex: 1 1 100%; max-width: 980px; }
+
+/* No drop-down list (owner, 8 Dec 2026). Over a level the corner holds one round button with a picture of a map (../../pressable/ cornerButton),
+   which goes back to the reserve map. On the map there is no corner button: its controls are small ordinary buttons in a row at the top left
+   (#mapbar), with their existing words, never marked as the next press. The question of "Start a new game" is a paper card the child reads: a pale
+   ground, no dark edge, no button shadow; its two answers are the pressable things */
+.press-corner-btn.btn { min-height: 0; padding: 0; }
+.play.whole .press-corner { display: none; }
+#mapbar { position: absolute; left: 14px; top: 14px; z-index: 6; display: flex; gap: 10px; }
+#mapbar .btn { min-height: 44px; padding: 6px 14px; font: 800 17px/1.1 var(--ui-display); white-space: nowrap; background: var(--ui-sun); }
+.app.asleep #mapbar { display: none; }
+/* the map's opening title sits below the row of small buttons, so that it never lies across them */
+.press-title { top: 72px; }
+.ask { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 8; width: min(480px, calc(100% - 32px)); padding: 18px 20px 16px; background: var(--ui-paper); border: 2px solid #e6dcc6; border-radius: 16px; box-shadow: 0 8px 30px rgba(20, 28, 44, 0.35); }
+.ask[hidden] { display: none; }
+.ask p { margin: 0 0 14px; font: 700 19px/1.3 var(--ui-body); color: var(--ui-ink); }
+.ask .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+
+/* ---- a level's plate (DIRECTION.md section 6, game/BRIEF.md "The signs") --------------------------------------------------------------------
+   A timber plate on a thin post over the level's own place, with a small picture and the level's name at 18 pixels.
+   Open: filled yellow, it can be clicked and it nods. Finished: white with a green tick; it can be clicked to play again, and shows a thin yellow edge
+   under the pointer. Locked: grey with a small lock, no shadow; a click rocks it and Florence says for 3 seconds which level to play first. */
+.plate.wdp { pointer-events: auto; cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 64px; padding: 5px 12px 5px 6px;
+  font: 800 18px/1.1 var(--ui-display); color: var(--ui-ink); background: #fff; border: 3px solid #4a3a2a; border-radius: 12px; z-index: 3; white-space: nowrap; box-shadow: 0 4px 0 #2a2118; }
+.plate.wdp img { width: 50px; height: 50px; flex: none; display: block; border-radius: 9px; }
+/* on a narrow screen (1024 wide) the eight plates are a little smaller so that they leave the child's marks clear; the words stay 16 pixels */
+@media (max-width: 1200px) { .plate.wdp { font-size: 16px; min-height: 52px; gap: 6px; padding: 4px 10px 4px 5px; } .plate.wdp img { width: 40px; height: 40px; } }
+.plate.wdp.open { background: var(--ui-sun, #ffd257); box-shadow: 0 5px 0 #2a2118; }   /* still: its turning outline is the one thing that moves */
+.plate.wdp.open:hover { box-shadow: 0 8px 0 #2a2118; margin-top: -3px; background: #ffdc78; }
+.plate.wdp.played:hover { outline: 4px solid var(--ui-sun, #ffd257); outline-offset: 0; margin-top: -3px; box-shadow: 0 7px 0 #2a2118; }
+.plate.wdp.open:active, .plate.wdp.played:active { box-shadow: 0 1px 0 #2a2118; margin-top: 3px; }
+.plate.wdp.locked { background: #d4d6dc; color: #4f5664; border-color: #858a96; box-shadow: none; cursor: default; }
+.plate.wdp.locked img { opacity: 0.55; filter: grayscale(1); }
+.plate.wdp.locked:hover { margin-top: -2px; }
+.plate.wdp.rock { animation: wdrock 0.6s ease-in-out 1; }
+.plate.wdp.away { opacity: 0; pointer-events: none; transition: opacity 300ms; }
+@keyframes wdnod { 0%, 100% { transform: translate(-50%, -100%); } 50% { transform: translate(-50%, calc(-100% - 5px)); } }
+@keyframes wdrock { 0%, 100% { transform: translate(-50%, -100%) rotate(0); } 20% { transform: translate(-50%, -100%) rotate(-6deg); } 45% { transform: translate(-50%, -100%) rotate(5deg); } 70% { transform: translate(-50%, -100%) rotate(-3deg); } }
+/* What can be pressed (CLICK-AUDIT.md, owner's revision of 8 Dec 2026). The open plate is the next press: the shared turning outline, and a pulsing
+   ring at the foot of its post (no beam). A finished plate can be pressed to play again and is quieter: a still, smaller yellow-edged plate with no
+   glow and no shine. A locked plate has no box: its small picture and lock stand on the picture, and its name shows only under the pointer */
+/* the finished plate is marked data-press="quiet" by game.js; the quiet look itself is in reserve/click.css, shared with the levels' quiet buttons */
+.plate.wdp.played { min-height: 0; padding: 3px 9px 3px 4px; gap: 6px; font-size: 16px; border-width: 2px; box-shadow: 0 3px 0 #2a2118; }
+.plate.wdp.played img { width: 36px; height: 36px; border-radius: 7px; }
+.plate.wdp.locked { min-height: 0; padding: 0; gap: 4px; color: #3b4252; cursor: default; }
+.plate.wdp.locked img { width: 34px; height: 34px; opacity: 0.8; filter: grayscale(0.85); }
+.plate.wdp.locked .nm { display: none; font-size: 16px; }
+.plate.wdp.locked:hover .nm { display: inline; }
+.plate.wdp .tick { width: 24px; height: 24px; border-radius: 50%; background: var(--ui-good, #2f9e5b); position: relative; flex: none; }
+.plate.wdp .tick::after { content: ''; position: absolute; left: 8px; top: 3px; width: 5px; height: 11px; border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.plate.wdp .lock { width: 14px; height: 11px; margin-top: 6px; background: #858a96; border-radius: 2px; position: relative; flex: none; }
+.plate.wdp .lock::before { content: ''; position: absolute; left: 2px; top: -8px; width: 6px; height: 7px; border: 2px solid #858a96; border-bottom: 0; border-radius: 5px 5px 0 0; }
+
+/* "Not tested" beside a sampling point that the child did not test in Rain on the River: words on the picture, white with a thin dark edge, no box */
+.plate.wdnot { pointer-events: none; padding: 2px 4px; font: 700 15px/1.1 var(--ui-body); color: #fff; background: none; border: 0; box-shadow: none;
+  text-shadow: 0 2px 0 rgba(20, 28, 48, 0.85), 0 0 3px rgba(20, 28, 48, 0.7); }
+/* a short speech sign over a person on the map, shown while the pointer rests on the person */
+.wdsay { position: absolute; z-index: 5; transform: translate(-50%, -100%); max-width: 260px; padding: 8px 12px 9px; font: 700 16px/1.25 var(--ui-body); color: var(--ui-ink); background: #fffdf6; border: 0; border-radius: 14px; box-shadow: 0 2px 10px rgba(20, 28, 44, 0.22); pointer-events: none; white-space: normal; }
+.wdsay[hidden] { display: none; }
+.wdsay::after { content: ''; position: absolute; left: 50%; bottom: -9px; margin-left: -8px; border: 8px solid transparent; border-top-color: #fffdf6; border-bottom: 0; }
+
+/* While a level is played it fills the whole page, with the round corner button ("Reserve map" and the music) at its top left; the map behind it is put
+   to sleep. The narrow bar that stood above the level is gone (CLICK-AUDIT.md) */
+.play { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; background: #10202a; pointer-events: auto; }
+.play[hidden] { display: none; }
+#hold { flex: 1; min-height: 0; display: flex; position: relative; }
+.play iframe { flex: 1; min-height: 0; width: 100%; border: 0; display: block; }
+.app.asleep .view { flex: none; width: 4px; height: 4px; }
+.app.asleep #ask, .app.asleep .wdsay, .app.asleep .view .top { display: none; }
+
+/* The note that the words are placeholders is shown nowhere, not even on the map (owner, 8 Dec 2026). */
+html body .trial, html body .top .trial, html body #label.trial { display: none !important; }

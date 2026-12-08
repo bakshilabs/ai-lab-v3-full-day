@@ -1,0 +1,62 @@
+/* Power City's look for the Mission Debrief and Florence's three questions (7 Dec 2026), on top of ../../../debrief/debrief.css.
+   The board is a length of the Forecaster's ribbon paper, with its hour ticks along the top edge, pegged to a copper line over the roof of the Grid Hall at
+   19:00. The scene stays in view round it and is never dimmed. The line and the pegs are only alive: no yellow and no button look. */
+
+/* while the debrief or a question shows, Florence's band is lower, so that the picture has room for the board; the round pictures and their threads rest */
+body.pc-debrief .band, body.pc-quiz .band { height: 156px; min-height: 156px; padding-top: 6px; padding-bottom: 8px; }
+body.pc-debrief .say, body.pc-quiz .say { max-width: 900px; }
+body.pc-quiz .say { font-size: 21px; line-height: 1.25; }                 /* Florence's question is never smaller than 20 pixels */
+/* her greeting and the first question are two paragraphs: inside the game's frame (40 pixels shorter) they ran past the bottom of the window, so while
+   the questions show her box takes all the width the "Skip the questions" button leaves, and the band is a little taller (the same on every question) */
+body.pc-quiz .band { height: 176px; min-height: 176px; }
+body.pc-quiz .say { flex: 1 1 0; max-width: none; }
+body.pc-quiz .tray { flex: 0 0 auto; }
+body.pc-debrief #ov > .port, body.pc-quiz #ov > .port, body.pc-debrief #ov > svg, body.pc-quiz #ov > svg { opacity: 0; pointer-events: none; }
+.tray > .btn.pc-right { margin-left: auto; }
+
+/* ---- the ribbon paper on its copper line ----------------------------------------------------------------------------------------------------- */
+.dq-board.pc-board { top: 64px; bottom: 10px; align-items: flex-start; }
+.pc-hang { position: relative; width: min(1100px, 100%); padding-top: 14px; display: flex; flex-direction: column; }
+.pc-wire { position: absolute; left: -14px; right: -14px; top: 6px; height: 5px; border-radius: 3px; background: linear-gradient(#c8864f, #8a5530); box-shadow: 0 2px 0 rgba(0, 0, 0, .3); }
+.pc-peg { position: absolute; z-index: 3; top: -2px; width: 13px; height: 32px; margin-left: -6px; border: 2px solid var(--ui-ink); border-radius: 4px; background: linear-gradient(90deg, #d9b27a, #f0d4a2 45%, #b98a52); }
+.dq-sheet.pc-paper { position: relative; z-index: 1; gap: 4px; padding: 16px 16px 12px; background-color: #fbf6ea; border: 3px solid var(--ui-ink); border-radius: 4px; box-shadow: 0 6px 0 rgba(31, 42, 68, .35);
+  background-image: repeating-linear-gradient(90deg, #8a7a5c 0 2px, transparent 2px 46px); background-size: 100% 9px; background-repeat: no-repeat; background-position: 0 0; }
+.pc-paper .dq-title { font-size: 22px; }
+.pc-paper .dq-head { font-size: 18px; margin-bottom: 8px; }
+.pc-paper .dq-cols.dq-n3 { grid-template-columns: minmax(170px, .8fr) minmax(380px, 1.6fr) minmax(240px, 1.1fr); gap: 14px; }
+.pc-paper .dq-card { padding: 12px 9px 8px; gap: 5px; }
+.pc-paper .dq-card .dq-pic svg { display: block; width: 100%; height: 64px; }
+.pc-paper .dq-text { font-size: 16px; line-height: 1.25; }
+.pc-paper .dq-join { font-size: 18px; }
+.pc-strip { display: flex; gap: 3px; }
+.pc-strip img { display: block; width: 20%; height: 64px; object-fit: cover; border: 1px solid var(--ui-ink); border-radius: 4px; }
+.dq-bigcard svg { display: block; width: 100%; height: auto; }
+.dq-bigcard .pc-strip img { height: 110px; }
+.dq-big { top: 56px; }
+
+/* ---- the questions ----------------------------------------------------------------------------------------------------------------------------- */
+.dq-q.pc-q { top: 64px; bottom: 12px; grid-template-columns: minmax(0, 1.3fr) minmax(300px, 1fr); }
+.pc-q .dq-ev { background: #fbf6ea; padding: 12px 14px; }
+.pc-q .dq-ev svg { display: block; width: 100%; height: auto; max-height: 300px; }
+.pc-q .dq-place { padding: 4px 10px 5px; background: rgba(251, 246, 234, .94); border-radius: 8px; }
+.pc-q .dq-ans { font-size: 18px; min-height: 64px; }
+.pc-q .dq-picans .dq-pic svg { display: block; width: 100%; height: 62px; }
+.pc-q .dq-picans .dq-bar { font-size: 17px; }
+.pc-q .dq-answers.dq-pictures { gap: 9px; }
+.pc-q3 .pc-strip img { height: 150px; }
+.pc-q3 .pc-tries { display: block; width: 100%; height: 200px; }
+.pc-gap { margin: 0; padding: 18px; border: 3px dashed var(--ui-ink-soft); border-radius: 10px; font: 600 18px/1.3 var(--ui-body); color: var(--ui-ink-soft); }
+
+/* the small movements of the evidence after the answer Florence was looking for */
+.pc-ring.pc-go { animation: pc-ring 900ms ease-in-out 2 both; transform-box: fill-box; transform-origin: center; }
+@keyframes pc-ring { 50% { transform: scale(1.35); stroke-width: 6; } }
+.pc-jar.pc-go { animation: pc-hop 520ms var(--ui-ease-pop) both; }
+.pc-strip img.pc-go, .pc-tries rect.pc-go { animation: pc-hop 520ms var(--ui-ease-pop) both; }
+.pc-strip img:nth-child(2), .pc-tries rect:nth-child(2) { animation-delay: .3s; } .pc-strip img:nth-child(3), .pc-tries rect:nth-child(3) { animation-delay: .6s; }
+.pc-strip img:nth-child(4), .pc-tries rect:nth-child(4) { animation-delay: .9s; } .pc-strip img:nth-child(5) { animation-delay: 1.2s; }
+@keyframes pc-hop { 40% { transform: translateY(-10px); } 70% { transform: translateY(2px); } }
+@media (prefers-reduced-motion: reduce) { .pc-go { animation: none !important; } }
+
+/* a big screen (1920 by 1080): the board and the questions are drawn larger, so that they fill the picture as they do on a laptop */
+@media (min-width: 1600px) and (min-height: 950px) { .pc-hang { zoom: 1.3; } .dq-q.pc-q { left: 80px; right: 80px; top: 90px; bottom: 40px; }
+  .pc-q .dq-ans { font-size: 21px; } .pc-q .dq-picans .dq-bar { font-size: 20px; } .pc-q .dq-picans .dq-pic svg { height: 90px; } .pc-q .dq-ev svg { max-height: 460px; } .pc-q3 .pc-strip img { height: 220px; } .pc-q .dq-place { font-size: 21px; } }

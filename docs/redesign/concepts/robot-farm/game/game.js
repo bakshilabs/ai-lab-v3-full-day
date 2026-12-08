@@ -22,6 +22,10 @@ import { WEED_PATCH } from '../farm/layout.js';
 import { pages } from '../levels/6-harvest-supper/book.js';
 import { example } from '../levels/6-harvest-supper/paint.js';
 import { playPiece, isOn as musicOn, setOn as setMusic, hush, playing as musicNow } from '../../game/music.js';
+// what can be pressed has the waiting effects, what only tells is plain words, and the small controls fold into one round corner button
+// (docs/redesign/CLICKABLE-AND-CLUTTER.md, owner 7 Dec 2026; the shared effects are ../../pressable/, Robot Farm's use of them ../farm/click.js)
+import { cornerButton, showTitle } from '../../pressable/pressable.js';
+import { clickSetup } from '../farm/click.js';
 
 // ---- music (DIRECTION.md section 9) ----------------------------------------------------------------------------------------------------------
 // The owner has not chosen music for Robot Farm. Until the owner does, the game reuses three of the four pieces the owner chose for Eco Town, through
@@ -137,8 +141,21 @@ function whyLocked(i, list) { const L = LEVELS[i];
 // ---- the page ------------------------------------------------------------------------------------------------------------------------------
 setPlace({ number: 4, town: W.title, level: '', label: PLACEHOLDER });
 document.body.insertAdjacentHTML('beforeend', '<div class="play ui" id="play" hidden><div class="bar" id="bar"></div><div id="hold"></div></div>');
-$('view').insertAdjacentHTML('beforeend', `<div class="corner" id="corner"></div><div class="ask" id="ask" hidden><p>${esc(W.resetAsk)}</p><div class="row"></div></div><div class="bookcard" id="bookcard" hidden></div><div class="season" id="season"></div>`);
+$('view').insertAdjacentHTML('beforeend', `<div class="ask" id="ask" hidden><p>${esc(W.resetAsk)}</p><div class="row"></div></div><div class="bookcard" id="bookcard" hidden></div><div class="season" id="season"></div>`);
 const app = document.querySelector('.app');
+// The signs that can be opened, the played signs (they open the level again) and the plate of the picture books can be pressed; the open sign is the next press.
+// The title of the map shows for three seconds when the map is first shown (showMap), so clickSetup shows none of its own
+clickSetup({ level: 'map', title: '', press: '.plate.sign.open, .plate.sign.played, .plate.books', next: '.plate.sign.open', off: (el) => el.classList.contains('away') || (el.classList.contains('books') && !!map && !!map.books.hide) });
+// Owner, 8 Dec 2026: no drop-down list. While a level is played, its corner holds one round map button that goes back to the farm map.
+// The map itself has no corner button: "Start a new game", "AI Lab start page" and the music button are small ordinary buttons at its top
+// right (.rf-mapbtns), with their existing words; they are never the "next" press, and the signs keep clear of them (unclutter). The opening of
+// a new game fills the whole page and has no map button, as before
+const playCorner = cornerButton({ into: $('play'), buttonClass: 'btn sun', label: W.back, map: () => leave() });
+const mapBtns = document.createElement('div'); mapBtns.className = 'rf-mapbtns'; view.append(mapBtns);
+const musicWords = () => (musicOn() ? 'Music on' : 'Music off');
+const musicBtn = btn(musicWords(), 'small', () => { setMusic(!musicOn()); musicBtn.textContent = musicWords(); });
+mapBtns.append(btn(W.reset, 'small', () => askReset()), btn(W.hub, 'small', () => { location.href = new URL('../../../../', location.href).href; }), musicBtn);
+let titled = false;
 
 // ---- the camera of the map: a high corner in the south-west, looking north-east across the yard (DIRECTION.md section 7) -----------------------
 const EYE = [-10, 37, 50], AT = [-1, -5, -3], FOV = 50, FIG = 3.0;   // FIG: people, robots and animals stand larger on the map, as in Sky Routes (QUESTIONS.md)
@@ -313,28 +330,57 @@ function styleSigns(M) { for (const sg of M.signs) { const i = sg.i, state = has
   M.books.hide = !bookRobots().length; }
 function showSigns(on) { if (!map) return; for (const sg of map.signs) { sg.p.el.classList.toggle('away', !on); sg.post.visible = on; } map.books.el.classList.toggle('away', !on); }
 // Signs stand over their own places; where two would touch, a sign's post is made taller or shorter, or moved a little to the side. Worked out on the
-// screen at the camera's middle position each time the map shows, because the picture's shape depends on the window
-function unclutter() { if (!map || playing >= 0) return; resize(); const r = canvas.getBoundingClientRect(); if (r.width < 100 || r.height < 100) return; const M = map, s = M.s, save = [...s.eye]; s.eye = [...EYE]; fit();
-  const P = (p) => project(p[0], p[1], p[2], r), GAP = 14;
-  const rects = [...document.querySelectorAll('.top .step, .top .trial, #corner .btn')].filter((el) => el.offsetParent && el.getBoundingClientRect().width).map((el) => { const q = el.getBoundingClientRect(); return [q.left - 8, q.top - 8, q.right + 8, q.bottom + 8]; });
-  if (!M.books.hide) { const c = P([M.books.pos.x, M.books.pos.y, M.books.pos.z]), w = M.books.el.offsetWidth || 160, h = M.books.el.offsetHeight || 40; rects.push([c[0] - w / 2 - 6, c[1] - h - 6, c[0] + w / 2 + 6, c[1] + 6]); }
-  // the farm's people, robots and dog must stay in sight, so that the child can find them and they can answer the pointer
-  for (const o of [...Object.values(M.people), ...Object.values(M.robots)]) { if (!o.visible) continue; const v = o.getWorldPosition(new THREE.Vector3()), c = P([v.x, v.y + 1.5, v.z]); rects.push([c[0] - 26, c[1] - 40, c[0] + 26, c[1] + 26]); }
+// screen at the camera's middle position, because the picture's shape depends on the window.
+// (Repair round, 7 December.) The places of the child's work are kept clear of the signs whether or not they have been played yet: the crates by
+// the barn door, the picture books, Long Field's patch, the greenhouse and its bench, the water tower, the terrace beds, the supper table and the
+// market truck, and every place a robot or a person can stand. Because none of that depends on how far the child has got, the signs stand in the
+// same places on every visit; the placement is kept for each size of window, so a sign never moves between visits.
+const SIGN_SPOTS = {};
+const KEEP_CLEAR = [   // [west, east, north, south, height, weight]: the boxes of the farm that the signs must not hide
+  [-7.5, -1.5, -19.5, -15.5, 4.5, 1], [-37.5, -20, 16.8, 23.2, 2.5, 1], [14.5, 36.5, -6.5, 6.5, 4.5, 2], [12, 18, 6, 13, 11, 1.5],
+  [1.5, 34.5, 14, 31, 1.2, 0.6], [-1.5, 12.8, -14.6, -11, 3, 1], [36.5, 44.5, -47.5, -40.5, 4.5, 1],
+  // (repair round, 7 December, second pass) the farmhouse and the whole farmyard, so that no sign stands over the house or the supper
+  [18, 30, -24, -12, 7, 1.5], [-6, 18, -24, -6, 1.5, 1]];
+const NEAR_HOME = 7;   // the cost of each pixel a sign's foot stands further than 90 pixels from its own place, so that a sign stays at its own place
+const ROBOT_SPOTS = [[-4.5, -27.2], [-1.5, -27.2], [1.5, -27.2], [4.5, -27.2], [-4.4, -14.6], [-30.5, 22.2], [24, 0.5], [14.2, 11.6], [2.2, -16.4], [37.5, -9]];
+function unclutter() { if (!map || playing >= 0) return; resize(); const r = canvas.getBoundingClientRect(); if (r.width < 100 || r.height < 100) return; const M = map;
+  const key = `${M.season}:${Math.round(r.width)}x${Math.round(r.height)}`;
+  if (SIGN_SPOTS[key]) { M.signs.forEach((sg, k) => sg.place(...SIGN_SPOTS[key][k])); return; }
+  if (document.fonts && document.fonts.status !== 'loaded') { document.fonts.ready.then(() => requestAnimationFrame(unclutter)); return; }   // the signs are measured in their own font
+  const s = M.s, save = [...s.eye]; s.eye = [...EYE]; fit();
+  const P = (p) => project(p[0], p[1], p[2], r), GAP = 16;
+  // the buttons and labels in the corners: a sign must never touch them
+  const hard = [...document.querySelectorAll('.top .step, .top .trial, .view .rf-mapbtns .btn')].filter((el) => el.offsetParent && el.getBoundingClientRect().width).map((el) => { const q = el.getBoundingClientRect(); return [q.left - 12, q.top - 12, q.right + 12, q.bottom + 12]; });
+  { const c = P([M.books.pos.x, M.books.pos.y, M.books.pos.z]), w = 230, h = 44; /* the plate at its widest (four books), whatever it shows now */ hard.push([c[0] - w / 2 - 10, c[1] - h - 10, c[0] + w / 2 + 10, c[1] + 10]); }
+  // the places of the child's work, and where the people and robots stand
+  const soft = []; const boxOf = (x0, x1, z0, z1, h) => { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; for (const x of [x0, x1]) for (const z of [z0, z1]) for (const y of [0, h]) { const q = P([x, M.F.ground(x, z) + y, z]); a = Math.min(a, q[0]); c = Math.max(c, q[0]); b = Math.min(b, q[1]); d = Math.max(d, q[1]); } return [a, b, c, d]; };
+  for (const [x0, x1, z0, z1, h, wt] of KEEP_CLEAR) soft.push({ b: boxOf(x0, x1, z0, z1, h), wt });
+  for (const [x, z] of ROBOT_SPOTS) soft.push({ b: boxOf(x - 1.2, x + 1.2, z - 1.2, z + 1.2, 4.5), wt: 1.5 });
+  for (const o of Object.values(M.people)) { const v = o.getWorldPosition(new THREE.Vector3()); soft.push({ b: boxOf(v.x - 1, v.x + 1, v.z - 1, v.z + 1, 5.5), wt: 1.5 }); }
   const meet = (a, b, g = 0) => Math.max(0, Math.min(a[2], b[2]) + g - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) + g - Math.max(a[1], b[1]));
-  const boxAt = (sg, h, dx, dz) => { const L = LEVELS[sg.i], x = L.at[0] + dx, z = L.at[1] + dz, c = P([x, M.F.ground(x, z) + h, z]), w = sg.p.el.offsetWidth || 220, hh = sg.p.el.offsetHeight || 70; return [c[0] - w / 2, c[1] - hh, c[0] + w / 2, c[1]]; };
-  const opts = M.signs.map((sg) => { const list = []; for (const h of [2, 3, 4.5, 6, 8, 10, 13]) for (const dx of [0, -3, 3, -6, 6, -10, 10]) for (const dz of [0, -3, 3, -6, 6]) { const b = boxAt(sg, h, dx, dz); list.push({ h, dx, dz, b, d: Math.abs(h - 2.5) * 6 + (Math.abs(dx) + Math.abs(dz)) * 5 }); } return list; });
-  const out = (b) => (b[0] < r.left + 6 || b[2] > r.right - 6 || b[1] < r.top + 6 || b[3] > r.bottom - 6 ? 1e6 : 0);
+  // a sign's box is taken at its widest (with a tick or a lock), so that a change of state never makes two signs meet
+  const mc = document.createElement('canvas').getContext('2d'); mc.font = `800 19px ${getComputedStyle(M.signs[0].p.el).fontFamily}`;
+  const widthOf = (sg) => Math.ceil(mc.measureText(LEVELS[sg.i].name).width) + 48 + 9 + 9 + 24 + 14 + 5 + 10 + 16;   // picture, gaps, tick, padding, frame, room
+  const boxAt = (sg, h, dx, dz) => { const L = LEVELS[sg.i], x = L.at[0] + dx, z = L.at[1] + dz, c = P([x, M.F.ground(x, z) + h, z]), w = widthOf(sg), hh = 74; return [c[0] - w / 2, c[1] - hh, c[0] + w / 2, c[1]]; };
+  const home = (sg) => { const L = LEVELS[sg.i]; return P([L.at[0], M.F.ground(L.at[0], L.at[1]), L.at[1]]); };
+  const opts = M.signs.map((sg) => { const list = [], hm = home(sg); for (const h of [2, 3, 4.5, 6, 8, 10, 13, 16]) for (const dx of [0, -3, 3, -6, 6, -10, 10, -14, 14, -19, 19]) for (const dz of [0, -3, 3, -6, 6, -10, 10, -15, 15]) { const b = boxAt(sg, h, dx, dz), far = Math.hypot((b[0] + b[2]) / 2 - hm[0], b[3] - hm[1]); list.push({ h, dx, dz, b, d: Math.abs(h - 2.5) * 6 + (Math.abs(dx) + Math.abs(dz)) * 5 + Math.max(0, far - 90) * NEAR_HOME }); } return list; });
+  // a sign keeps 24 pixels from the sides (it was 8): the waiting hop of a pressable sign tilts it past its box; at the top and bottom 8 pixels
+  // stay enough, and more there pushed the farmyard's sign onto the picture books
+  const out = (b) => (b[0] < r.left + 24 || b[2] > r.right - 24 || b[1] < r.top + 8 || b[3] > r.bottom - 8 ? 1e7 : 0);
   const pick = opts.map((list) => list[0]);
-  const cost = (k, o) => out(o.b) + rects.reduce((n, q) => n + meet(o.b, q) * 50, 0) + pick.reduce((n, p, m) => n + (m !== k ? meet(o.b, p.b, GAP) * 50 : 0), 0) + o.d;
-  for (let round = 0; round < 8; round++) for (let k = 0; k < pick.length; k++) { let best = pick[k], bc = cost(k, best); for (const o of opts[k]) { const c = cost(k, o); if (c < bc) { bc = c; best = o; } } pick[k] = best; }
-  M.signs.forEach((sg, k) => sg.place(pick[k].h, pick[k].dx, pick[k].dz));
-  const clash = []; pick.forEach((o, k) => { if (out(o.b)) clash.push(`${LEVELS[M.signs[k].i].name}: the edge`); rects.forEach((q) => { if (meet(o.b, q)) clash.push(`${LEVELS[M.signs[k].i].name}: a button or label`); }); pick.forEach((p, m) => { if (m > k && meet(o.b, p.b, 4)) clash.push(`${LEVELS[M.signs[k].i].name} and ${LEVELS[M.signs[m].i].name}`); }); });
+  const cost = (k, o) => out(o.b) + hard.reduce((n, q) => n + meet(o.b, q) * 4000, 0) + soft.reduce((n, q) => n + meet(o.b, q.b) * 12 * q.wt, 0) + pick.reduce((n, p, m) => n + (m !== k ? meet(o.b, p.b, GAP) * 400 : 0), 0) + o.d;
+  for (let round = 0; round < 10; round++) for (let k = 0; k < pick.length; k++) { let best = pick[k], bc = cost(k, best); for (const o of opts[k]) { const c = cost(k, o); if (c < bc) { bc = c; best = o; } } pick[k] = best; }
+  SIGN_SPOTS[key] = pick.map((o) => [o.h, o.dx, o.dz]); M.signs.forEach((sg, k) => sg.place(pick[k].h, pick[k].dx, pick[k].dz));
+  const clash = []; pick.forEach((o, k) => { if (out(o.b)) clash.push(`${LEVELS[M.signs[k].i].name}: the edge`); hard.forEach((q) => { if (meet(o.b, q)) clash.push(`${LEVELS[M.signs[k].i].name}: a button or label`); }); pick.forEach((p, m) => { if (m > k && meet(o.b, p.b, 4)) clash.push(`${LEVELS[M.signs[k].i].name} and ${LEVELS[M.signs[m].i].name}`); }); });
+  window.game.cover = pick.map((o, k) => `${LEVELS[M.signs[k].i].name}: ${Math.round(soft.reduce((n, q) => n + meet(o.b, q.b), 0))}`);
+  const softName = (j) => (j < KEEP_CLEAR.length ? `place ${j}` : j < KEEP_CLEAR.length + ROBOT_SPOTS.length ? `robot spot ${j - KEEP_CLEAR.length}` : Object.keys(M.people)[j - KEEP_CLEAR.length - ROBOT_SPOTS.length]);
+  window.game.coverWhat = pick.map((o, k) => `${LEVELS[M.signs[k].i].name} (${Math.round(Math.hypot((o.b[0] + o.b[2]) / 2 - home(M.signs[k])[0], o.b[3] - home(M.signs[k])[1]))} px from its place): ${soft.map((q, j) => [softName(j), Math.round(meet(o.b, q.b))]).filter((p) => p[1] > 0).map((p) => p.join(' ')).join(', ')}`);
   s.eye = save; fit(); window.game.clash = clash; }
 new ResizeObserver(() => { if (map && playing < 0) requestAnimationFrame(unclutter); }).observe(view);
 
 // ---- showing the map, and the arrival of what a level added ----------------------------------------------------------------------------------
 function useMap(season, time, rec) { const key = season; if (!maps[key]) maps[key] = makeMap(season, time, field(rec, 'emblem')); map = maps[key]; return map; }
-function setTime(t) { lookNow = t; const look = farmLook(t); lightScene(map.s, look, { centre: [4, 0, -4], half: 70 }); map.F.setNight(look.night); map.F.setMist(look.mist * (t < 9 ? 0.3 : 0)); const n = look.night || 0; if (map.s.scene.fog) map.s.scene.fog.density *= 0.35 * (1 - 0.75 * n);
+function setTime(t) { lookNow = t; const look = farmLook(t); lightScene(map.s, look, { centre: [4, 0, -4], half: 70 }); map.F.setNight(look.night); map.F.setMist(0); /* the dawn mist read from this height as a hard-edged white slab over Long Field (repair round), so the map has none */ const n = look.night || 0; if (map.s.scene.fog) map.s.scene.fog.density *= 0.35 * (1 - 0.75 * n);
   map.moon.intensity = 2.6 * n; map.nightSky.intensity = 2.2 * n; const h = Math.floor(t); map.F.setClock(h, Math.round((t - h) * 60)); }
 function showMap(before = null, playedBefore = null) {
   const rec = readRecord(), oldRec = before || rec, oldList = playedBefore || played;
@@ -342,6 +388,9 @@ function showMap(before = null, playedBefore = null) {
   const t0 = timeOf(oldList), t1 = timeOf(played), s0 = seasonOf(oldList), s1 = seasonOf(played);
   useMap(s0, t0, oldRec); setScene(map.s); Object.assign(map.s, { eye: [...EYE], at: [...AT], fov: FOV }); setTime(t0);
   map.marks.set(oldRec, oldList); for (const sg of map.signs) sg.key = ''; styleSigns(map); corner(); ui({ step: W.title, say: florence(oldList, oldRec), tray: [], over: '' });
+  // the map shows no title: at the top centre it lay over the Training Table sign, a pressable thing (seen in the after sheets, 7 Dec 2026);
+  // the map's own signs say where the child is, and the corner button carries the game's name
+  titled = true;
   requestAnimationFrame(unclutter);
   // which level changed: the one just played, if its field or its place in the list changed
   const changed = LEVELS.map((L, i) => i).filter((i) => i > 0 && (has(i) !== has(i, oldList) || JSON.stringify(rec[LEVELS[i].field]) !== JSON.stringify(oldRec[LEVELS[i].field])) && has(i));
@@ -376,7 +425,8 @@ function finishArrival(rec) { busy = false; window.game.arriving = false; if (!m
 
 // the two quiet buttons at the top right of the map
 // "AI Lab start page" goes four folders up, as City Streets and Sky Routes do; on the AI Lab site that is where the start page is expected
-function corner() { $('corner').replaceChildren(btn(W.reset, 'quiet', askReset), btn(W.hub, 'quiet', () => { location.href = new URL('../../../../', location.href).href; })); }
+// (they are now the small buttons at the top right of the map, made once at the top of this file; corner() keeps the music words up to date)
+function corner() { musicBtn.textContent = musicWords(); }
 function askReset() { if (busy) return; const a = $('ask'); a.hidden = false; a.querySelector('.row').replaceChildren(btn(W.resetYes, '', newGame), btn(W.resetNo, 'sun', () => { a.hidden = true; })); }
 function newGame() { $('ask').hidden = true; played = []; saveGame(); writeRecord(null); open(0, '', true); }
 
@@ -422,8 +472,8 @@ function tidy(f) { if (f !== frame) return; try { const d = f.contentDocument, h
   // under the game's bar a level is 40 pixels shorter, and on a short window the kit makes the placeholder label smaller than 14 pixels (LEVEL-FAULTS.md)
   const st = d.createElement('style'); st.textContent = '.top .trial { font-size: 14px !important; }'; d.head.append(st); } catch (e) { /* the level is left as it is */ } }
 // the level shows its own chip, name and placeholder label, so the bar above it holds only the "Farm map" button and the music button
-function bar() { const el = $('bar'); el.innerHTML = `<button type="button" data-back>${esc(W.back)}</button><button type="button" data-music aria-pressed="${musicOn()}">${esc(musicOn() ? 'Music on' : 'Music off')}</button>`;
-  el.querySelector('[data-back]').onclick = leave; el.querySelector('[data-music]').onclick = () => { setMusic(!musicOn()); bar(); }; }
+// (the narrow bar is gone: "Farm map" and the music are in the corner button over the level, made once at the top of this file)
+function bar() { /* the map button over a level has nothing to close */ }
 function levelEnded() { if (playing < 0) return; if (ended !== playing) { ended = playing; if (!has(playing)) { played.push(playing); played.sort(); saveGame(); } } }
 // back to the farm map: the frame is taken away, and the map shows what the level added
 function leave() { if (playing < 0) return; playing = -1; if (tidier) tidier.disconnect(); tidier = null; frame = null; showMap(snap, snapList); music(); }
@@ -451,8 +501,11 @@ window.game = { LEVELS, READY, counts, mapShown: 0, hops: 0, arriving: false, ho
   get played() { return [...played]; }, get playing() { return playing; }, get ended() { return ended; }, get busy() { return busy || leaving; }, get time() { return lookNow; }, get season() { return map ? map.season : null; },
   say: () => $('say').innerText.replace(/\s+/g, ' ').trim(),
   signState: () => (map ? map.signs.map((sg) => sg.p.el.className.replace('plate sign ', '')) : []),
+  signSpots: () => (map ? map.signs.map((sg) => [sg.h, sg.dx, sg.dz]) : []),   // where each sign stands (post height and offsets), to check they stay put
   targets: () => { const t = {}; if (map && playing < 0) { for (const sg of map.signs) t[`sign${sg.i}`] = rectMid(sg.p.el); t.books = map.books.hide ? null : rectMid(map.books.el); }
-    for (const b of document.querySelectorAll('#corner .btn, #ask .btn, #bookcard .btn, #bar button')) t[b.textContent.trim()] = rectMid(b);
+    // the round map button over a level, and the buttons on the map and in its question and book
+    t.mapButton = playing >= 0 ? rectMid(playCorner.el.querySelector('.press-corner-btn')) : null;
+    for (const b of document.querySelectorAll('.rf-mapbtns .btn, #ask .btn, #bookcard .btn')) t[b.textContent.trim()] = rectMid(b);
     if (map && playing < 0) { const r = canvas.getBoundingClientRect(), P = (o) => { const v = o.getWorldPosition(new THREE.Vector3()); return project(v.x, v.y + 1.2, v.z, r).map(Math.round); };
       t.alive = { nell: P(map.people.nell), joe: P(map.people.joe), kit: P(map.people.kit), mina: P(map.people.mina), biscuit: P(map.people.biscuit), pip: P(map.robots.pip), digby: P(map.robots.digby), drip: P(map.robots.drip) }; }
     return t; },

@@ -34,10 +34,12 @@ html, body { background: #1b2238; }
 .crail { height: 10px; border-radius: 5px; background: linear-gradient(#5a4130, #3a2a1c); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35); z-index: 7; }
 .theory { pointer-events: none; z-index: 6; }
 .theory .cord { display: none; }
-.tcard { position: absolute; left: 0; display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 4px 8px; align-items: center; padding: 6px 8px 6px 6px; background: var(--paper); border: 3px solid var(--ui-ink); border-radius: 10px;
+.tcard { position: absolute; left: 0; display: grid; grid-template-columns: var(--timg, 58px) minmax(0, 1fr); gap: 4px 8px; align-items: center; padding: 6px 8px 6px 6px; background: var(--paper); border: 3px solid var(--ui-ink); border-radius: 10px;
   box-shadow: 0 5px 0 rgba(31, 42, 68, 0.55), 0 10px 18px rgba(20, 10, 0, 0.35); font: 700 15px/1.2 var(--ui-body); color: var(--ui-ink); transition: background 0.15s, transform 0.15s; transform-origin: 50% 0; }
-.tcard img { width: 58px; height: 44px; object-fit: cover; border-radius: 5px; border: 2px solid var(--ui-ink); }
+.tcard img { width: var(--timg, 58px); height: calc(var(--timg, 58px) * 0.75); object-fit: cover; border-radius: 5px; border: 2px solid var(--ui-ink); }
 .tcard p { margin: 0; }
+.stacktheory .tcard { grid-template-columns: minmax(0, 1fr); }
+.stacktheory .tcard img { width: 100%; height: 48px; }
 .tcard .moved { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 3px; }
 .tcard .moved:empty { display: none; }
 .tcard .moved span { display: inline-flex; align-items: center; gap: 1px; padding: 1px 3px 1px 1px; border-radius: 5px; background: #efe6d2; font: 800 14px/1 var(--ui-body); }

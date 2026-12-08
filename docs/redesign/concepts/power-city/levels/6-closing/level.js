@@ -10,6 +10,7 @@ import { buildCity } from '../../city/city.js';
 import { U } from '../../city/mats.js';
 import { buildTowns } from './towns.js';
 import { readShift } from './shift.js';
+import { runDebrief, recordFor } from './debrief-pc.js';
 import { buildWorld, TOWNS, wx, wz } from '../../../city-streets/journey/world.js';
 
 const PART = '6-closing', LEVEL = 6, NEXT = QS.get('next'), FRAMED = (() => { try { return window.parent !== window; } catch (e) { return true; } })();
@@ -143,7 +144,10 @@ const LAN = new THREE.Group(); city.root.add(LAN); LAN.visible = false;
   const h = new THREE.Sprite(new THREE.SpriteMaterial({ color: COL, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending })); h.scale.set(0.9, 0.9, 1); LAN.add(h); LAN.userData.halo = h; }
 // the keeper's lantern is the one Amara carries in her left hand: the ring sits on it, and when it is clicked hers is hidden and this one, in its place,
 // rises to the beacon (QUESTIONS.md)
-const AML = AM.lantern; const lanAt = () => { const b = new THREE.Box3().setFromObject(AML); return b.getCenter(new THREE.Vector3()); };
+const AML = AM.lantern;
+// (joined game, 7 Dec 2026) her lantern glared white at the bottom left of the first view: it is drawn a little smaller and its glass a little less bright
+if (AML) { AML.scale.setScalar(1.15); AML.traverse((o) => { if (o.isMesh && o.material && o.material.color && Math.max(o.material.color.r, o.material.color.g, o.material.color.b) > 1) { o.material = o.material.clone(); o.material.color.multiplyScalar(0.42); } }); }
+const lanAt =() => { const b = new THREE.Box3().setFromObject(AML); return b.getCenter(new THREE.Vector3()); };
 LAN.scale.setScalar(1.6); LAN.userData.halo.scale.set(0.55, 0.55, 1);
 
 // ---- the five towns, their light lines and their beads --------------------------------------------------------------------------------------------------
@@ -238,7 +242,13 @@ function openReason(R) { if (step !== 'reasons' || R.opened) return; R.opened = 
   R.port.open = true; R.port.el.classList.remove('gone'); R.port.el.classList.add('open'); R.port.k = 0; snd.chime(0.4 + openedN * 0.15); beep(523 * Math.pow(2, openedN / 6), 0.14, 'triangle', 0.04);
   say(W[R.id]); if (openedN === 3) afterReasons(R); }
 const waitFor = (f, max) => new Promise((res) => { const t0 = performance.now(); const go = () => { if (f() || performance.now() - t0 > max * 1000 / SPEED) res(); else requestAnimationFrame(go); }; go(); });
-async function afterReasons(R) { step = 'reasonsDone'; busy(true); const me = R.port; await waitFor(() => me.k < 0 || me.k >= 1, 3.6); await wait(0.6); say(W.three); await wait(1.2); lanternReady(); }
+async function afterReasons(R) { step = 'reasonsDone'; busy(true); const me = R.port; await waitFor(() => me.k < 0 || me.k >= 1, 3.6); await wait(0.6); say(W.three); await wait(1.2); busy(false); await debriefPart(); lanternReady(); }
+// (joined game, 7 Dec 2026) the Mission Debrief and Florence's three questions come after the three reasons and before the keeper's lantern
+// (docs/redesign/DEBRIEF-AND-QUIZ.md, game 6). ?record=sample | poor | none and ?at=debrief | q1 | q2 | q3 are for checking only
+function debriefPart(first = 0) { const which = QS.get('record');
+  return runDebrief({ view, say: (ps) => say(ps), onStep: (n) => { step = n; }, rec: recordFor(which, readRec()), col: COL, happened: W.three, wait, first,
+    keep: (quiz) => { if (!which) writeRec((r) => { r.quiz = quiz; }); },
+    reward: () => { ring1K = 0; beaconK = Math.max(beaconK, 1.6); snd.chime(1); } }); }
 
 // ---- step 3: the keeper's lantern -------------------------------------------------------------------------------------------------------------------
 const LRING = mkRing(false, () => takeLantern()); LRING.dataset.thing = 'lantern';
@@ -388,6 +398,7 @@ requestAnimationFrame(async () => { pc.ready = true;
   if (!AT) { begin(); return; }
   $('fade').classList.add('gone'); ribbonK = 1; step = 'reasons'; for (const R of REASONS) { R.opened = true; R.port.open = true; R.port.el.classList.remove('gone'); R.port.k = 0; } openedN = 3;
   if (AT === 'reasons') { say(W.three); return; }
+  if (AT === 'debrief' || /^q[123]$/.test(AT)) { await debriefPart(AT === 'debrief' ? 0 : +AT[1] - 1); lanternReady(); return; }
   if (AT === 'lantern') { lanternReady(); return; }
   for (const R of REASONS) { R.port.el.classList.remove('open'); R.port.el.classList.add('gone'); R.port.open = false; } ribbonK = 0; s.eye = [...EYE2]; s.at = atOf(V2, EYE2); s.fov = V2.fov; for (const [key, p] of [['a', FAM.a], ['o', FAM.o], ['b', FAM.b], ['amara', AM]]) stand(p, SPOT2[key], EYE2); FAM.o.pose('stand'); AM.pose('stand'); shoulders(); F.root.visible = false; AML.visible = false; beaconK = 2;
   step = 'towns'; for (const T of TW.list) { T.ringEl.classList.remove('gone'); T.nameEl.classList.remove('gone'); } counter(1); say(W.turn);

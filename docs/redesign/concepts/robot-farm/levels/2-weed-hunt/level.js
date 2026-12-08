@@ -42,7 +42,7 @@ const W = {
   mina: "That is my pumpkin for the autumn fair. There is only one. Please tell Digby to keep it!",
   tagsLeft: (n) => `Tags left: ${n} of 12`,
   // made from the brief's patterns (QUESTIONS.md)
-  miss: 'Click a plant on a yellow plate to tag it.',
+  miss: 'Click a plant in a yellow ring to tag it.',
   full: 'You have used all 12 tags. Click a tagged plant to change its tag or take it away.',
   stakes: (r) => [`Crops pulled by mistake: ${r.cropsPulled}`, `Weeds left behind: ${r.weedsLeft}`, `Digby asked Kit about: ${r.asked}`],
   marks: ['Crops kept safe', 'Weeds cleared'],
@@ -111,6 +111,9 @@ const sunDir = s.sun.position.clone().sub(s.sun.target.position).normalize();
 const KIND = (row, c) => { const set = row <= 2 ? DATA.weeds.tagRows : DATA.weeds.testRows, zi = Math.floor(c / 3), j = c % 3; return set[zi][(row === 1 || row === 3) ? j : 3 + j]; };
 // the plates are a calm flat yellow (they can be clicked), with no glow, so that the plant on each reads clearly
 const SCALE = 2.15, YEL = new THREE.MeshStandardMaterial({ color: '#e3bd3f', roughness: 0.95, envMapIntensity: 0.2 });
+// pressable and clutter change (7 Dec 2026): 24 filled plates made the two rows one yellow floor that hid the plants and soil, so the plates are now
+// not drawn (they still mark where each plant's place is, for placing the buttons) and farm/click.js puts a thin pulsing yellow ring round each plant
+const PLATE = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false });
 const plateGeo = (() => { const sh = new THREE.Shape(), w = 0.47, h = 0.43, r = 0.12; sh.moveTo(-w + r, -h); sh.lineTo(w - r, -h); sh.quadraticCurveTo(w, -h, w, -h + r); sh.lineTo(w, h - r); sh.quadraticCurveTo(w, h, w - r, h); sh.lineTo(-w + r, h); sh.quadraticCurveTo(-w, h, -w, h - r); sh.lineTo(-w, -h + r); sh.quadraticCurveTo(-w, -h, -w + r, -h);
   const g = new THREE.ExtrudeGeometry(sh, { depth: 0.035, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.01, bevelSegments: 2 }); g.rotateX(-Math.PI / 2); return g; })();
 const cells = [], byKey = new Map();
@@ -121,7 +124,7 @@ function makeCell(o) {
   o.roots = ball(o.root, 0, -0.02, 0, 0.09, mat('#5a3a22', { tex: 'earth', rough: 1, bump: 2 }), { sy: 0.7 }); o.roots.visible = false;
   // the hole the plant leaves
   o.hole = new THREE.Mesh(new THREE.CircleGeometry(0.17, 20), mat('#24170c', { rough: 1 })); o.hole.rotation.x = -Math.PI / 2; o.hole.position.set(o.x, o.gy + 0.04, o.z); o.hole.visible = false; s.g.add(o.hole);
-  if (o.taggable) { o.plate = new THREE.Mesh(plateGeo, YEL); o.plate.position.set(o.x, o.gy + 0.012, o.z); o.plate.receiveShadow = true; s.g.add(o.plate);
+  if (o.taggable) { o.plate = new THREE.Mesh(plateGeo, PLATE); o.plate.position.set(o.x, o.gy + 0.012, o.z); o.plate.receiveShadow = true; s.g.add(o.plate);
     o.hit = hitBox(s, s.g, o.x, o.gy - 0.05, o.z, 1.12, 0.75, 0.97, () => mode === 'tag' && !busy, () => clickPlant(o)); }
   o.home = { y: 0, rx: 0, rz: 0, x: o.x, z: o.z }; cells.push(o); byKey.set(o.key, o); return o; }
 for (const row of [1, 2, 3, 4]) for (let c = 0; c < 9; c++) makeCell({ row, col: c, kind: KIND(row, c), zone: P.zones[c], x: COLX(c), z: ROWZ[row] });
@@ -284,8 +287,25 @@ let digTarget = null;
 function digLook(c) { const z = c.row === 1 || c.row === 2 ? ROWZ[3] + 0.35 : ROWZ[3]; digTarget = { z, look: [c.x, c.gy + 0.2, c.z] }; dig.parts.scanner(true); sound('digby', { gain: 0.6 }); setTimeout(() => dig.parts.scanner(false), 900); }
 let minaSaid = false;
 function minaLine() { hideBubble(); showBubble('mina', W.mina); minaSaid = true; mina.face('open'); setTimeout(() => mina.face('smile'), 1600); }
-function showSend() { const l = LAY || layout(); sendBtn = btn(W.send3, 'sun sendBtn', () => sendDigby(3)); sendBtn.dataset.role = 'send3'; hud.append(sendBtn); placeSend(); }
-function placeSend() { if (!sendBtn) return; const l = LAY || layout(); sendBtn.style.width = '150px'; sendBtn.style.left = '8px'; sendBtn.style.top = `${Math.max(74, Math.round(l.at(XW, ROWZ[4] - 1.2)[1] - sendBtn.offsetHeight / 2))}px`; }   // never over the corner label
+function showSend() { sendBtn = btn(W.send3, 'sun sendBtn', () => sendDigby(3)); sendBtn.dataset.role = 'send3'; hud.append(sendBtn); sendBtn.style.width = '150px'; sendSpot = null; placeSend(); }
+// The two send buttons each keep one place, worked out once when the button appears (and again if the window changes size): the first place
+// in their list where the button covers none of Digby, Kit, Mina or a yellow plate. The first button tries the left end of the third row,
+// beside Digby, then the bottom left corner; the second tries the bottom right, then the bottom left.
+let sendSpot = null, send4Spot = null, spotW = 0;
+const sb = new THREE.Box3(), sv = new THREE.Vector3();
+function screenBoxOf(o) { sb.setFromObject(o); if (sb.isEmpty()) return null; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const x of [sb.min.x, sb.max.x]) for (const y of [sb.min.y, sb.max.y]) for (const z of [sb.min.z, sb.max.z]) { const [px, py] = projectTo(sv.set(x, y, z)); x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py); }
+  return [x0, y0, x1, y1]; }
+function freeSpot(el, spots, withPlates) { const vr = view.getBoundingClientRect(), bodies = [dig, kit, mina].filter((o) => o.visible).map(screenBoxOf);
+  if (withPlates) for (const c of TAGGABLE) if (c.plate.visible) bodies.push(screenBoxOf(c.plate));
+  for (const sp of spots) { const s2 = typeof sp === 'function' ? sp() : sp; Object.assign(el.style, { left: 'auto', right: 'auto', top: 'auto', bottom: 'auto' }, s2); const r = el.getBoundingClientRect(), b = [r.left - vr.left - 6, r.top - vr.top - 6, r.right - vr.left + 6, r.bottom - vr.top + 6];
+    if (b[1] >= 64 && !bodies.some((q) => q && q[0] < b[2] && q[2] > b[0] && q[1] < b[3] && q[3] > b[1])) return s2; }
+  const last = spots[spots.length - 1]; return typeof last === 'function' ? last() : last; }
+function placeSend() { const w = view.clientWidth + view.clientHeight * 10000; if (w !== spotW) { spotW = w; sendSpot = send4Spot = null; }
+  if (sendBtn) { if (!sendSpot) { const l = LAY || layout(); sendSpot = freeSpot(sendBtn, [() => ({ left: '8px', top: `${Math.max(74, Math.round(l.at(XW, ROWZ[4] - 1.2)[1] - sendBtn.offsetHeight / 2))}px` }), () => { const d = screenBoxOf(dig); return { left: '8px', top: `${Math.round(Math.max(74, d ? d[3] + 8 : 74))}px` }; }, { left: '8px', bottom: '8px' }], true); }
+    Object.assign(sendBtn.style, { left: 'auto', right: 'auto', top: 'auto', bottom: 'auto' }, sendSpot); }
+  if (send4Btn && camK >= 1) { if (!send4Spot) send4Spot = freeSpot(send4Btn, [{ right: '16px', bottom: '16px' }, { left: '16px', bottom: '16px' }, { right: '16px', bottom: '96px' }], false);
+    Object.assign(send4Btn.style, { left: 'auto', right: 'auto', top: 'auto', bottom: 'auto' }, send4Spot); } }
 
 // ---- the test ------------------------------------------------------------------------------------------------------------------------------------------------
 let cur = null;   // the run under way: { tags, o (outcome), fast }
@@ -303,7 +323,7 @@ async function sendDigby(row) {
     await workRow(3, me); if (me !== flow) return;
     // after the third row: Digby goes round to the start of the fourth row, and the second button waits at the bottom right
     await digbyTo(XW - 0.9, ROWZ[4], 0.7 * K()); if (me !== flow) return;
-    send4Btn = btn(W.send4, 'sun sendBtn send4', () => sendDigby(4)); send4Btn.dataset.role = 'send4'; hud.append(send4Btn); mode = 'mid'; busy = false; live(true); farmStep('row4'); return; }
+    send4Btn = btn(W.send4, 'sun sendBtn send4', () => sendDigby(4)); send4Btn.dataset.role = 'send4'; send4Spot = null; hud.append(send4Btn); mode = 'mid'; busy = false; live(true); farmStep('row4'); return; }
   if (row === 4) { if (mode !== 'mid' || busy) return; const me = ++flow; busy = true; mode = 'run'; live(false); if (send4Btn) { send4Btn.remove(); send4Btn = null; }
     await workRow(4, me); if (me !== flow) return; await showResult(me, true); }
 }
@@ -351,7 +371,8 @@ function resetField() { clearMarks(); for (const c of cells) { c.pulled = false;
 function lay(o) { for (const c of [...TEST, pump]) { const d = o.out.get(c.key); if (!d) continue; if (d.act === 'pull') { c.pulled = true; c.hole.visible = true; c.roots.visible = true; layDown(c); } else { c.pulled = false; c.hole.visible = false; c.roots.visible = false; c.root.position.set(c.x, c.gy, c.z); c.root.rotation.set(0, 0, 0); } if (d.act === 'ask' && !c.flag) c.flag = makeFlag(c); } }
 function showTags(map) { for (const c of TAGGABLE) { if (c.tagObj) { s.g.remove(c.tagObj); c.tagObj = null; } const l = map.get(c.key); if (l) c.tagObj = makeTag(c, l); } }
 async function showResult(me, fresh) {
-  mode = 'result'; busy = true; farmStep('result'); eye.clear(); eye.el.style.display = 'none';
+  // Digby's eye stays in sight while the camera rises, because Florence's words still speak of it; it goes when her new sentence comes
+  mode = 'result'; busy = true; farmStep('result');
   // the camera rises to the scanner view; Kit and Mina go back to the edge of the field
   const kFrom = kit.position.clone(), mFrom = mina.position.clone(); walkers = false; react.kit = react.mina = null; kit.pose('stand'); mina.pose('stand');
   const kTo = KIT_RES.clone(), mTo = MINA_RES.clone();
@@ -364,7 +385,7 @@ async function showResult(me, fresh) {
   // the evidence: rings round what Digby got wrong (each can be clicked), the flags where it asked
   lay(cur.o);
   for (const c of [...TEST, pump]) { const d = out.get(c.key); const wrong = d.act === 'pull' ? !!c.thing.crop : d.act === 'keep' ? !c.thing.crop : false;
-    if (wrong) { c.ring = makeRing(c); c.whyPlate = new THREE.Mesh(plateGeo, YEL); c.whyPlate.scale.set(1.05, 1, 1.12); c.whyPlate.position.set(c.x + 0.12, c.gy + 0.012, c.z); s.g.add(c.whyPlate);
+    if (wrong) { c.ring = makeRing(c); c.whyPlate = new THREE.Mesh(plateGeo, PLATE); c.whyPlate.scale.set(1.05, 1, 1.12); c.whyPlate.position.set(c.x + 0.12, c.gy + 0.012, c.z); s.g.add(c.whyPlate);
       // a flat box, so that in the tilted view the box of a nearer plant never stands up over the one behind it
       c.why = hitBox(s, s.g, c.x + 0.12, c.gy - 0.05, c.z, 1.12, 0.22, 0.98, () => mode === 'result' && !busy, () => inspect(c)); } }
   live(true); busy = false;
@@ -374,7 +395,7 @@ async function showResult(me, fresh) {
   placeStakes(); sound('knock', { gain: 0.5 });
   // a fresh result comes in stake by stake; an earlier try shown again comes at once
   if (fresh) { await tw(0.9 * K(), () => {}); if (me !== flow) return; }
-  sayNow([countWords(res)]);
+  eye.clear(); eye.el.style.display = 'none'; sayNow([countWords(res)]);
   if (fresh) { await tw(0.9 * K(), () => {}); if (me !== flow) return; }
   marksEl = hudEl('marks'); [[W.marks[0], markOf(res.cropsPulled)], [W.marks[1], markOf(res.weedsLeft)]].forEach(([t, m], i) => { const e = document.createElement('div'); e.className = 'markrow'; e.style.animationDelay = `${i * 0.2 / SPEED}s`; e.innerHTML = `<span>${t}</span><i class="mark ${m}">${{ g: '✓', f: '–', p: '✕' }[m]}</i>`; marksEl.append(e); toys.label(e); });
   placeStakes(); if (res.cropsPulled === 0 && res.weedsLeft === 0) chime(); else beep(520, 0.1);
@@ -395,7 +416,13 @@ function miniRows(x, o) { for (const row of [4, 3]) for (let c = 0; c < 9; c++) 
 function showTry(i) { if (mode !== 'result' || busy || i === shown) return; card.hide(); beep(600, 0.07); shown = i; const t = tries[i]; cur = { tags: new Map(t.tags), o: t.o, fast: true };
   tags.clear(); for (const [k, v] of t.tags) tags.set(k, v); showTags(tags); resetField(); const me = ++flow; showResult(me, false); save(); }
 function inspect(c) { if (mode !== 'result' || busy) return; const d = cur.o.out.get(c.key); beep(700, 0.06); sound('click', { gain: 0.5 });
-  const cl = d.closest; card.show({ seen: c.thing, cond: condOf(c), closest: cl, closestCond: cl ? condOf({ zone: cl.zone }) : {}, words: whyWords(c, d, cur.o.book) }); card.el.dataset.for = c.key; farm_.card = card.el.querySelector('p').textContent; }
+  const cl = d.closest; card.show({ seen: c.thing, cond: condOf(c), closest: cl, closestCond: cl ? condOf({ zone: cl.zone }) : {}, words: whyWords(c, d, cur.o.book) }); card.el.dataset.for = c.key; farm_.card = card.el.querySelector('p').textContent; placeCard(c); }
+// the match card stands above the stakes and the marks, on the other side of the picture from the plant that was clicked, so that it never
+// covers the plant, the counts or the marks, and is never cut off by the bottom of the picture
+function placeCard(c) { const el = card.el, l = LAY || layout(), vr = view.getBoundingClientRect(), px = projectTo(new THREE.Vector3(c.x, c.gy, c.z))[0];
+  let top = vr.bottom; for (const e of [stakesEl, marksEl]) if (e) top = Math.min(top, e.getBoundingClientRect().top);
+  Object.assign(el.style, { transform: 'none', top: 'auto', bottom: `${Math.round(vr.bottom - top + 10)}px` });
+  if (px > l.w / 2) Object.assign(el.style, { left: '16px', right: 'auto' }); else Object.assign(el.style, { left: 'auto', right: '16px' }); }
 
 // ---- trying again and finishing ----------------------------------------------------------------------------------------------------------------------------
 async function changeTags() { if (mode !== 'result' || busy) return; card.hide(); const me = ++flow; busy = true; mode = 'replant'; live(false); beep(520, 0.08); setTray([]); if (triesEl) { triesEl.remove(); triesEl = null; }
@@ -507,6 +534,6 @@ if (AT === 'row3') { readyTags(SUNNY); sendDigby(3); }
 else if (AT === 'row4' || AT === 'result') { readyTags(SUNNY); cur = { tags: new Map(tags), o: outcome(tags), fast: false }; mode = 'run'; for (const c of TAGGABLE) c.plate.visible = false;
   if (AT === 'result') { const me = ++flow; showResult(me, true); }
   else { lay({ out: new Map([...cur.o.out].filter(([k]) => k.startsWith('3:'))) }); dig.position.set(XW - 0.9, GY(XW - 0.9, ROWZ[4]), ROWZ[4]); eyeCorner('top'); camFn = rowPose; camK = 1; walkers = true; kit.position.copy(kidAt('kit')); mina.position.copy(kidAt('mina')); mode = 'mid';
-    sayNow([W.watch]); setTray([]); send4Btn = btn(W.send4, 'sun sendBtn send4', () => sendDigby(4)); send4Btn.dataset.role = 'send4'; hud.append(send4Btn); farmStep('row4'); live(true); } }
+    sayNow([W.watch]); setTray([]); send4Btn = btn(W.send4, 'sun sendBtn send4', () => sendDigby(4)); send4Btn.dataset.role = 'send4'; send4Spot = null; hud.append(send4Btn); farmStep('row4'); live(true); } }
 else if (AT === 'end') { const rd = get('weeds'); readyTags(rd.tags.map((t) => [`${t.row}:${t.col}`, t.label])); cur = { tags: new Map(tags), o: outcome(tags), fast: false }; for (const c of TAGGABLE) c.plate.visible = false; tries.push({ tags: new Map(tags), o: cur.o }); shown = 0; firstRes = rd.first; mode = 'result'; finish(); }
 else { sayNow([W.open]); eye.el.style.display = 'none'; live(true); farmStep('tag'); }

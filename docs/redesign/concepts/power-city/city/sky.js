@@ -55,7 +55,10 @@ void main() {
   vec3 d = normalize(vDir); float h = max(d.y, 0.0);
   vec3 c = mix(uHor, uMid, smoothstep(0.0, 0.28, h)); c = mix(c, uTop, smoothstep(0.22, 0.9, h));
   vec2 sa = normalize(uSun.xz + vec2(0.0001)); float az = dot(normalize(d.xz + vec2(0.0001)), sa) * 0.5 + 0.5;
-  float band = pow(az, 2.6) * (1.0 - smoothstep(0.0, 0.32, h)); c = mix(c, uBand, band * 0.9);
+  // (joined game, 7 Dec 2026) az is kept from 0 to 1 before pow(): straight opposite the sun it could fall a hair below 0, pow() then gave no number,
+  // and a thin dotted line of white showed straight up the sky in the closing's east view
+  az = clamp(az, 0.0, 1.0);
+  float band = pow(az, 2.6) *(1.0 - smoothstep(0.0, 0.32, h)); c = mix(c, uBand, band * 0.9);
   if (d.y < 0.0) c = mix(uHor, uHor * 0.55, smoothstep(0.0, 0.2, -d.y));
   // the stars and the moon
   vec3 sp = d * 220.0, cell = floor(sp); float r = h31(cell); vec3 cc = cell + 0.5 + (vec3(h31(cell + 1.3), h31(cell + 2.1), h31(cell + 3.7)) - 0.5) * 0.6;

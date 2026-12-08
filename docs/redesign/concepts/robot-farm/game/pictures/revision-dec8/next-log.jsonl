@@ -1,0 +1,102 @@
+{"name":"opening-world-map","next":["Fly to Robot Farm"],"clipped":[],"note":false,"glow":[]}
+{"name":"opening-landing","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"opening-show-pip-things","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"opening-ball-pip-says-tomato","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"opening-end","next":["Go to the farm map"],"clipped":[],"note":false,"glow":[]}
+{"name":"map-after-0-opening-arriving","next":["Training Table"],"clipped":[],"note":false,"glow":[]}
+{"name":"map-after-0-opening","next":["Training Table"],"clipped":[],"note":false,"glow":[]}
+{"name":"map-1-training-table-sign-under-the-pointer","next":["Training Table"],"clipped":["Training Table by view"],"note":false,"glow":[]}
+{"name":"table-opens","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"table-book-full","next":["Start the belt"],"clipped":[],"note":false,"glow":[]}
+{"name":"table-first-result","next":["Go on to the new crate"],"clipped":[],"note":false,"glow":[]}
+{"name":"table-second-result","next":["Go on to the new crate"],"clipped":[],"note":false,"glow":[]}
+{"name":"table-purple-result","next":["Go on to the four new pages"],"clipped":[],"note":false,"glow":[]}
+{"name":"table-purple-result-again","next":["Finish"],"clipped":[],"note":false,"glow":[]}
+{"name":"table-end","next":["Back to the farm map"],"clipped":[],"note":false,"glow":[]}
+{"name":"table-end-nell-has-let-go-of-pip","next":["Back to the farm map"],"clipped":[],"note":false,"glow":[]}
+{"name":"map-after-1-training-table-arriving","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"map-after-1-training-table","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"map-before-2-weed-hunt","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"map-2-weed-hunt-sign-under-the-pointer","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"weeds-opens","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"weeds-missed-click","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"weeds-first-result","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"weeds-second-result","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"weeds-end","next":["Back to the farm map"],"clipped":[],"note":false,"glow":[]}
+{"name":"map-after-2-weed-hunt-arriving","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"map-after-2-weed-hunt","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"map-3-crop-doctor-sign-under-the-pointer","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"doctor-opens","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"doctor-first-result","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"doctor-second-result","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"doctor-fern-asks","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"doctor-end","next":["Back to the farm map"],"clipped":[],"note":false,"glow":[]}
+{"name":"map-after-3-crop-doctor-arriving","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"map-after-3-crop-doctor","next":["Water Predictor"],"clipped":[],"note":false,"glow":[]}
+{"name":"map-before-4-water-predictor","next":["Water Predictor"],"clipped":[],"note":false,"glow":[]}
+{"name":"map-4-water-predictor-sign-under-the-pointer","next":["Water Predictor"],"clipped":[],"note":false,"glow":[]}
+{"name":"water-opens","next":["Let tomorrow come"],"clipped":[],"note":false,"glow":[]}
+{"name":"water-first-result","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"water-second-result","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"water-probe-and-weather","next":["Let tomorrow come"],"clipped":[],"note":false,"glow":[]}
+{"name":"water-monday-result","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"water-end","next":["Back to the farm map"],"clipped":["Back to the farm map by app ui"],"note":false,"glow":[]}
+{"name":"map-after-4-water-predictor-arriving","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"map-after-4-water-predictor","next":["New Season Harvest"],"clipped":[],"note":false,"glow":[]}
+{"name":"map-before-5-new-season-harvest","next":["New Season Harvest"],"clipped":[],"note":false,"glow":[]}
+{"name":"map-5-new-season-harvest-sign-under-the-pointer","next":["New Season Harvest"],"clipped":[],"note":false,"glow":[]}
+{"name":"harvest-opens","next":["Start the harvest"],"clipped":[],"note":false,"glow":["Start the harvest: twice none rgb(31, 42, 68) 0px 6px 0px 0px"]}
+{"name":"harvest-first-result","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"harvest-crate-result","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"harvest-three-russets","next":["Run the harvest"],"clipped":[],"note":false,"glow":["Run the harvest: twice none rgb(31, 42, 68) 0px 6px 0px 0px"]}
+{"name":"harvest-result-8","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"harvest-result-12","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"harvest-end","next":["Back to the farm map"],"clipped":["Back to the farm map by app ui"],"note":false,"glow":[]}
+{"name":"map-after-5-new-season-harvest-arriving","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"map-after-5-new-season-harvest","next":["Harvest Supper"],"clipped":[],"note":false,"glow":[]}
+{"name":"map-6-harvest-supper-sign-under-the-pointer","next":["Harvest Supper"],"clipped":[],"note":false,"glow":[]}
+{"name":"supper-opens","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"supper-book-pip","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"supper-book-drip","next":["See the first day and the last"],"clipped":[],"note":false,"glow":[]}
+{"name":"supper-debrief","next":["Florence's three questions"],"clipped":["Florence's three questions by app ui"],"note":false,"glow":[]}
+{"name":"supper-debrief-card-enlarged","next":["Florence's three questions"],"clipped":[],"note":false,"glow":[]}
+{"name":"supper-q1","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"supper-q1-the-answer-meant","next":["Next question"],"clipped":[],"note":false,"glow":[]}
+{"name":"supper-q2-the-answer-meant","next":["Next question"],"clipped":[],"note":false,"glow":[]}
+{"name":"supper-q3-the-answer-meant","next":["Go on"],"clipped":[],"note":false,"glow":[]}
+{"name":"supper-question","next":["Say good night"],"clipped":[],"note":false,"glow":[]}
+{"name":"supper-good-night","next":["Back to the farm map"],"clipped":["Back to the farm map by app ui"],"note":false,"glow":[]}
+{"name":"map-after-6-harvest-supper-arriving","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"map-after-6-harvest-supper","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"map-before-5-new-season-harvest","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"map-5-new-season-harvest-sign-under-the-pointer","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"harvest-opens","next":["Start the harvest"],"clipped":[],"note":false,"glow":[]}
+{"name":"harvest-first-result","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"harvest-crate-result","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"harvest-three-russets","next":["Run the harvest"],"clipped":[],"note":false,"glow":[]}
+{"name":"harvest-result-8","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"harvest-result-12","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"harvest-end","next":["Back to the farm map"],"clipped":["Back to the farm map by app ui"],"note":false,"glow":[]}
+{"name":"map-after-5-new-season-harvest-arriving","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"map-after-5-new-season-harvest","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"back-map-at-the-start","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"map-back-weed-hunt-sign-under-the-pointer","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"back-weeds-result","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"map-after-2-weed-hunt-arriving","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"map-after-2-weed-hunt","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"map-back-crop-doctor-sign-under-the-pointer","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"back-doctor-half-way","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"back-doctor-map-button-under-the-pointer","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"back-map-after-leaving-crop-doctor","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"map-back-harvest-supper-sign-under-the-pointer","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"supper-opens-careless","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"supper-book-pip","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"supper-book-drip","next":["See the first day and the last"],"clipped":[],"note":false,"glow":[]}
+{"name":"supper-debrief-careless","next":["Florence's three questions"],"clipped":["Florence's three questions by app ui"],"note":false,"glow":[]}
+{"name":"supper-debrief-card-enlarged-careless","next":["Florence's three questions"],"clipped":[],"note":false,"glow":[]}
+{"name":"supper-q1-careless","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"supper-q1-another-answer-careless","next":["Try again"],"clipped":[],"note":false,"glow":[]}
+{"name":"supper-question-careless","next":["Say good night"],"clipped":[],"note":false,"glow":[]}
+{"name":"supper-good-night-careless","next":["Back to the farm map"],"clipped":["Back to the farm map by app ui"],"note":false,"glow":[]}
+{"name":"map-after-6-harvest-supper-arriving","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"map-after-6-harvest-supper","next":[],"clipped":[],"note":false,"glow":[]}

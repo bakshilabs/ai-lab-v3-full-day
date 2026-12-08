@@ -1,0 +1,339 @@
+// Plays the whole of Wildlife Detective with the real mouse: it reads where things are on the screen (the game's window.game.targets(), each level's
+// own window.wild and the elements of the level's page) and then moves, presses and releases the mouse at those pixel positions. It never calls a
+// function of the game or of a level to make anything happen.
+//   NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node play.mjs --from 0 --to 0      the opening, from a fresh start
+//   ... --from 1 --to 1, ... --from 7 --to 7       one level a run, each well under nine minutes; run them one after another
+//   --back            back into finished levels: the opening again from the landing with coral, Night Cameras left half-way, Follow Ripple the other way
+//   --rescue-again    The Rescue Plan again with the barrier moved (run after level 6)
+//   --careless        a careless child on the map and in the levels' frames (pictures/careless/)
+//   --records X       the closing with the record X: full, nowater, norescue or empty, through the debrief and the three questions (pictures/records/)
+//   --sizes           the map and the debrief at four laptop sizes (pictures/sizes/)
+//   --sheet           makes the contact sheets again from the pictures already saved
+// The device memory (localStorage) is carried from one run to the next in pictures/state.json. Port 8829, with its own web server.
+import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
+const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..');
+const PORT = 8829, args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; }, has = (k) => args.includes(k);
+const FROM = +opt('--from', 0), TO = +opt('--to', FROM), BACK = has('--back'), AGAIN6 = has('--rescue-again'), CARELESS = has('--careless'), RECORDS = opt('--records', ''), SIZES = has('--sizes'), SHEET = has('--sheet');
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.json': 'application/json' };
+const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
+await new Promise((r) => srv.once('listening', r));
+const browser = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-gpu', '--autoplay-policy=no-user-gesture-required'] });
+const GAME = `http://localhost:${PORT}/concepts/wildlife-detective/game/index.html`, PICS = path.join(here, 'pictures'), PLAY = path.join(PICS, 'play'), STATE = path.join(PICS, 'state.json');
+fs.mkdirSync(PLAY, { recursive: true });
+const NAMES = ['0-the-quiet-river', '1-night-cameras', '2-follow-ripple', '3-rain-on-the-river', '4-the-whole-picture', '5-the-case-board', '6-the-rescue-plan', '7-the-river-at-dawn'];
+const LSPEED = { 2: 2, 4: 2 };
+const problems = [], T0 = Date.now(), log = (...a) => console.log(`[${((Date.now() - T0) / 1000).toFixed(0)}s]`, ...a);
+const fail = (m) => { problems.push(m); console.log('FAIL', m); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// ---- the state carried between runs --------------------------------------------------------------------------------------------------------
+let state = { storage: {}, levels: {}, plateClicks: 0, arrivals: [], florence: [] };
+const fresh = FROM === 0 && !BACK && !AGAIN6 && !CARELESS && !RECORDS && !SIZES && !SHEET;
+if (!fresh && !RECORDS && !SIZES && !SHEET && !CARELESS) { try { state = JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch (e) { fail('no pictures/state.json: run the earlier parts first'); } }
+if (fresh) for (const f of fs.readdirSync(PLAY)) if (f.endsWith('.jpg')) fs.unlinkSync(path.join(PLAY, f));
+const saveState = async (page) => { state.storage = await page.evaluate(() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); } return o; }); fs.writeFileSync(STATE, JSON.stringify(state, null, 1)); };
+let OUT = PLAY, shotN = fs.readdirSync(PLAY).filter((f) => /^\d{3}-/.test(f)).length;
+
+// ---- words: none cut, none past the window, none smaller than 14 pixels; and nothing yellow that cannot be clicked ---------------------------------
+const WORDS = () => { const bad = [], vw = innerWidth, vh = innerHeight;
+  for (const el of document.querySelectorAll('.chip, .trial, .say, .step, .btn, button, .plate')) { const st = getComputedStyle(el), r = el.getBoundingClientRect();
+    if (st.display === 'none' || st.visibility === 'hidden' || +st.opacity < 0.05 || !r.width || !el.textContent.trim() || el.closest('[hidden]') || el.closest('.away')) continue;
+    if (el.classList.contains('plate') && (r.right < 0 || r.left > vw || r.bottom < 0 || r.top > vh)) continue;
+    const t = el.textContent.trim().replace(/\s+/g, ' ').slice(0, 40), px = parseFloat(st.fontSize); if (px < 14) bad.push(`"${t}" is ${px} px`);
+    if (r.left < -1 || r.right > vw + 1 || r.bottom > vh + 1 || r.top < -1) bad.push(`"${t}" goes past the window`);
+    if (!el.classList.contains('plate') && el.scrollWidth > el.clientWidth + 2 && st.overflow !== 'visible') bad.push(`"${t}" is cut`);
+    const m = st.backgroundColor.match(/\d+/g); if (m) { const [R, G, B] = m.map(Number); if (R > 220 && G > 190 && B < 120 && !(el.tagName === 'BUTTON' || st.cursor === 'pointer')) bad.push(`"${t}" is yellow but cannot be clicked`); } }
+  // the level's title shows only for its first few seconds: after ten seconds of the level's page, it must never be on show again
+  const tt = location.pathname.includes('/levels/') && document.querySelector('.press-title'); if (tt && performance.now() > 10000 && !tt.classList.contains('gone') && +getComputedStyle(tt).opacity > 0.05) bad.push(`the title "${tt.textContent.trim().slice(0, 40)}" is still on show`);
+  return bad; };
+const frameOf = (page) => page.frames().find((f) => f !== page.mainFrame() && /\/levels\//.test(f.url())) || null;
+async function checkWords(page, name) { const bad = await page.evaluate(WORDS).catch(() => []); const fr = frameOf(page); if (fr && (await page.evaluate(() => window.game && window.game.playing >= 0))) bad.push(...(await fr.evaluate(WORDS).catch(() => [])).map((b) => `in the level: ${b}`));
+  for (const b of new Set(bad)) fail(`${name}: ${b}`); }
+// ---- the owner's revision of 8 Dec 2026: at most one "next" press on the screen, no yellow glow anywhere, the placeholder note nowhere -----------------
+const PROBE = () => { const vis = (el) => { const r = el.getBoundingClientRect(), s = getComputedStyle(el); return r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && s.display !== 'none' && +s.opacity > 0.05 && !el.closest('[hidden]'); };
+  const name = (e) => (e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 30) || e.getAttribute('aria-label') || e.getAttribute('data-name') || (e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className) || e.tagName;
+  const nexts = [...document.querySelectorAll('[data-press="next"]')].filter(vis).map(name);
+  const yellow = (c) => { const m = (c || '').match(/[\d.]+/g); if (!m) return false; const [r, g, b, a = 1] = m.map(Number); return r > 200 && g > 150 && b < 140 && a > 0.15; };
+  const glow = new Set();
+  for (const el of document.querySelectorAll('body *')) { const s = getComputedStyle(el); if (s.boxShadow === 'none' && !s.filter.includes('drop-shadow')) continue; if (!vis(el)) continue;
+    if (s.boxShadow !== 'none') for (const part of s.boxShadow.split(/,(?![^(]*\))/)) { if (part.includes('inset')) continue; const col = (part.match(/rgba?\([^)]*\)/) || [''])[0], px = part.replace(/rgba?\([^)]*\)/, '').match(/-?[\d.]+px/g) || []; if (px.length >= 3 && parseFloat(px[2]) > 2 && yellow(col)) glow.add(`${name(el)} (box-shadow ${part.trim()})`); }
+    for (const m of s.filter.matchAll(/drop-shadow\((rgba?\([^)]*\)) (-?[\d.]+px) (-?[\d.]+px) (-?[\d.]+px)\)/g)) if (parseFloat(m[4]) > 2 && yellow(m[1])) glow.add(`${name(el)} (drop-shadow ${m[1]} ${m[4]})`); }
+  const trial = [...document.querySelectorAll('.trial')].some(vis);
+  return { nexts, glow: [...glow].slice(0, 6), trial }; };
+const nextLog = [];
+async function probe(page, name) { const out = [await page.evaluate(PROBE).catch(() => null)]; const fr = frameOf(page); if (fr && (await page.evaluate(() => window.game && window.game.playing >= 0).catch(() => false))) out.push(await fr.evaluate(PROBE).catch(() => null));
+  const nexts = out.filter(Boolean).flatMap((o) => o.nexts); nextLog.push([name, nexts]); log(`  next on this screen: ${nexts.length} ${JSON.stringify(nexts)}`);
+  for (const o of out.filter(Boolean)) { for (const g of o.glow) fail(`${name}: a yellow glow on ${g}`); if (o.trial) fail(`${name}: the placeholder note is on show`); } }
+async function shot(page, name, words = true) { shotN++; const f = path.join(OUT, `${String(shotN).padStart(3, '0')}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 82 }); log('picture', path.relative(here, f)); await probe(page, name); if (words) await checkWords(page, name); }
+
+// ---- the frame of the level being played, and the mouse in it -----------------------------------------------------------------------------
+async function level(page, i) { const t0 = Date.now(); for (;;) { const f = frameOf(page); if (f && f.url().includes(NAMES[i])) { try { if (await f.evaluate(() => !!(window.wild && window.wild.ready))) break; } catch (e) { /* loading */ } }
+    if (Date.now() - t0 > 150000) throw new Error(`level ${i} did not open`); await sleep(250); }
+  const f = frameOf(page), box = await (await page.$('#hold iframe')).boundingBox(); return { f, ox: box.x, oy: box.y }; }
+function hand(page, L) {
+  const f = L.f, H = {
+    f, page,
+    at: (xy) => (xy ? [xy[0] + L.ox, xy[1] + L.oy] : null),                    // a point in the level's own pixels, on the page
+    W: (fn, a) => f.evaluate(fn, a),
+    async box(sel) { const l = f.locator(sel).first(); if (!(await l.count())) return null; if (!(await l.isVisible().catch(() => false))) return null; const b = await l.boundingBox({ timeout: 3000 }).catch(() => null); return b ? [b.x + b.width / 2, b.y + b.height / 2] : null; },
+    async click(xy, why = 'a place') { if (!xy) throw new Error(`no place on the screen for ${why}`); await page.mouse.move(xy[0] - 24, xy[1] - 10, { steps: 3 }); await page.mouse.move(xy[0], xy[1], { steps: 8 }); await sleep(110); await page.mouse.down(); await sleep(70); await page.mouse.up(); await sleep(150); },
+    async sel(sel, why) { const l = f.locator(sel).first(); await l.waitFor({ state: 'visible', timeout: 60000 }); await sleep(250); const b = await l.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], why || sel); },
+    async press(words, exact = true) { let l = f.getByRole('button', { name: words, exact }).filter({ visible: true }).first();
+      if (!(await l.count())) l = f.locator('button, .btn', { hasText: words }).filter({ visible: true }).first();
+      await l.waitFor({ state: 'visible', timeout: 90000 }); await f.waitForFunction(() => !window.wild || window.wild.ready !== false, null, { timeout: 60000 }).catch(() => {}); await sleep(450); const b = await l.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], words); log('  pressed', JSON.stringify(words)); },
+    async pressText(sel, text) { const l = f.locator(sel, { hasText: text }).filter({ visible: true }).first(); await l.waitFor({ state: 'visible', timeout: 60000 }); await sleep(300); const b = await l.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], text); log('  pressed', JSON.stringify(text)); },
+    async drag(from, to, steps = 22, pause = 18) { if (!from || !to) throw new Error('nothing to drag'); await page.mouse.move(from[0], from[1], { steps: 5 }); await sleep(100); await page.mouse.down(); await sleep(80); for (let k = 1; k <= steps; k++) { await page.mouse.move(from[0] + (to[0] - from[0]) * k / steps, from[1] + (to[1] - from[1]) * k / steps); await sleep(pause); } await sleep(150); await page.mouse.up(); await sleep(450); },
+    ready: (st, ms = 120000) => f.waitForFunction((s) => window.wild && window.wild.ready && (!s || [].concat(s).includes(window.wild.step)), st || null, { timeout: ms }),
+    step: (st, ms = 120000) => f.waitForFunction((s) => window.wild && [].concat(s).includes(window.wild.step), st, { timeout: ms }),
+    until: (fn, a, ms = 90000) => f.waitForFunction(fn, a, { timeout: ms }),
+  };
+  return H; }
+
+// ---- the reserve map ---------------------------------------------------------------------------------------------------------------------------
+const G = (page) => page.evaluate(() => window.game.targets());
+// No drop-down list (owner, 8 Dec 2026): over a level, "Reserve map" is the round map button in the corner; on the map, the small controls are
+// ordinary buttons on the screen, pressed by their words
+async function viaCorner(page, words, dbl = false) { const t = await G(page);
+  const xy = words === 'Reserve map' ? t.corner : t[words]; if (!xy) throw new Error(`no "${words}" on the screen`); await page.mouse.move(xy[0], xy[1], { steps: 8 }); await sleep(200);
+  if (dbl) await page.mouse.dblclick(xy[0], xy[1]); else { await page.mouse.down(); await sleep(60); await page.mouse.up(); } log(`  pressed "${words}"${words === 'Reserve map' ? ' (the map button)' : ''}`); }
+async function mapReady(page) { await page.waitForFunction(() => window.game && window.game.playing < 0 && !window.game.busy && !window.game.arriving, null, { timeout: 90000 }); await sleep(900); }
+async function clickPlate(page, i, name) { await mapReady(page); const t = await G(page); const xy = t[`plate${i}`]; if (!xy) throw new Error(`no plate ${i} on the map`);
+  await page.mouse.move(xy[0], xy[1], { steps: 12 }); await sleep(450); await shot(page, `map-${name}-plate-under-the-pointer`); await page.mouse.down(); await sleep(70); await page.mouse.up(); state.plateClicks++;
+  return level(page, i); }
+async function chip(L, i) { const c = await L.f.evaluate(() => [...document.querySelectorAll('.top .chip, .chip')].map((e) => e.textContent.replace(/\s+/g, ' ').trim()).join(' | '));
+  if (!/^5(?!\d)/.test(c.trim())) fail(`level ${i}: the corner chip shows "${c}"`); else log(`chip: ${c}`);
+  const end = await L.f.evaluate(() => document.body.innerText); if (/end of the trial level/i.test(end)) fail(`level ${i}: says "end of the trial level"`); }
+const counts = async (L, i) => { const c = await L.f.evaluate(() => ({ ...(window.wild.counts || {}) })).catch(() => ({})); state.levels[i] = { ...c }; log(`counts ${NAMES[i]}`, JSON.stringify(c)); };
+// back to the map by the level's own last button, then the arrival: a picture while the change arrives, and one when it has come
+async function home(page, H, i, tag = '') { const t0 = Date.now();
+  await H.press('Go to the reserve map', false);
+  await page.waitForFunction(() => window.game.playing < 0, null, { timeout: 30000 }); await sleep(1900); await shot(page, `map-after-${NAMES[i]}${tag}-the-change-arrives`, false);
+  await page.waitForFunction(() => !window.game.arriving && !window.game.busy, null, { timeout: 40000 }); const a = await page.evaluate(() => window.game.lastArrival);
+  state.arrivals.push([i, a]); log(`arrival took ${(+a).toFixed(1)} s (the whole return ${((Date.now() - t0) / 1000).toFixed(1)} s)`); await sleep(1000); await shot(page, `map-after-${NAMES[i]}${tag}`);
+  const say = await page.evaluate(() => window.game.say()); state.florence.push([i, say]); log('Florence on the map:', say); log('plates:', JSON.stringify(await page.evaluate(() => window.game.plateState()))); log('marks:', JSON.stringify(await page.evaluate(() => window.game.marks())));
+  const c = await page.evaluate(() => window.game.clash); for (const x of c) fail(`map after ${NAMES[i]}: a plate touches ${x}`); }
+
+// ---- the levels, each on its brief's sample path (the same path as the level's own play.mjs) ----------------------------------------------------
+const PATH = {
+  async 0(page, L, H, o = {}) { // the opening fills the whole page; o.colour and o.landing for the replay from the map
+    if (!o.landing) { await H.ready('map'); await sleep(900); await shot(page, 'opening-world-map'); await H.press('Travel to Riverbend Reserve'); await sleep(4500); await shot(page, 'opening-the-ride'); }
+    await H.ready('colour'); await sleep(800); await shot(page, `opening-landing${o.landing ? '-again' : ''}`);
+    const c = H.f.getByText(o.colour || 'Turquoise', { exact: true }).first(); await c.waitFor({ state: 'visible' }); const b = await c.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], o.colour || 'Turquoise');
+    await H.ready('find'); await sleep(900); await shot(page, 'opening-jetty');
+    for (const w of ['The kingfisher', 'The rings of the fish', 'The dragonfly', 'The otter', 'The heron']) { await H.press(w); await sleep(1100); }
+    await H.ready('result'); await sleep(900); await shot(page, 'opening-result'); },
+  async 1(page, L, H) { await H.step('rail'); await sleep(1500); await shot(page, 'cameras-the-rail');
+    const press = (w) => H.press(w, false), print = (n) => H.sel(`.print[data-n="${n}"]`, `print ${n}`);
+    await print(1); await H.step('photo'); await press('I agree with Spotter'); await H.step('rail');
+    await print(2); await H.step('photo'); await press('Open the field guide'); await sleep(900); await shot(page, 'cameras-field-guide'); await press('Show the next picture'); await sleep(800); await press('I think it is something else'); await H.step('other'); await press('A mink'); await H.step('rail');
+    await print(3); await H.step('photo'); await press('I agree with Spotter'); await H.step('rail');
+    await print(4); await H.step('photo'); await press('I agree with Spotter'); await H.step('rail');
+    await print(5); await H.step('photo'); await press('Show the next picture'); await sleep(800); await press('I agree with Spotter'); await H.step('rail');
+    await print(6); await H.step('photo'); await press('Compare with the Upper Riffle camera'); await sleep(800); await press('Nobody can tell from this picture'); await H.step('rail');
+    await print(7); await H.step('photo'); await press('Open the field guide'); await sleep(800); await press('I think it is something else'); await H.step('other'); await press('A water vole'); await H.step('rail');
+    await print(8); await H.step('photo'); await press('I agree with Spotter'); await H.step('shutter'); await sleep(900); await shot(page, 'cameras-all-eight');
+    await H.sel('.handleT', 'the shutter'); await H.step('window'); await sleep(1300); await shot(page, 'cameras-the-window');
+    for (const [k, more] of [['jetty', true], ['footbridge', true], ['riffle', false]]) { await sleep(600); await H.sel(`.ring[data-k="${k}"]`, k); await H.step('visit'); await sleep(2800); if (k === 'jetty') await shot(page, 'cameras-visit-the-jetty');
+      await press('Back to the Hide'); await H.step('wall'); await sleep(700); if (more) { await press('Go and look at another place'); await H.step('window'); } }
+    await H.sel('.pp[data-n="3"]', 'pinned print 3'); await H.step('photo'); await press('I think it is something else'); await H.step('other'); await press('A branch');
+    await H.step('result'); await sleep(2600); await shot(page, 'cameras-result'); },
+  async 2(page, L, H, o = {}) { const other = !!o.other; await H.ready('holt'); await sleep(700); await shot(page, `ripple-holt${other ? '-again' : ''}`);
+    await H.press('Paddle after her'); await H.ready('fork'); await sleep(600); await shot(page, 'ripple-the-fork');
+    await H.press('The ripples'); await sleep(500);
+    if (!other) { await H.press('The Tracker'); await sleep(500); await H.press('Follow the Tracker’s guess into the pool'); await H.ready('pool'); await sleep(700); await shot(page, 'ripple-in-the-pool'); await H.press('Turn round and follow her'); }
+    else await H.press('Follow the ripples upstream');
+    await H.ready('bridge'); await sleep(600); await shot(page, `ripple-the-footbridge${other ? '-again' : ''}`);
+    if (!other) { await H.press('Look for signs'); await H.ready('bridgeSigns'); for (let i = 1; i <= 4; i++) await H.press(String(i)); }
+    else await H.press('Wait and listen');
+    await H.ready('afterBridge'); await H.press('Paddle on');
+    await H.ready(['find', 'compare', 'ask']);
+    if ((await H.W(() => window.wild.step)) === 'find') { await sleep(600); await shot(page, `ripple-the-riffle${other ? '-again' : ''}`); for (const w of ['Flash', 'Old Grey', 'A trout']) await H.press(w); await H.ready(['compare', 'ask']); }
+    if ((await H.W(() => window.wild.step)) === 'compare') for (const w of ['Food', 'Quiet', 'A safe holt', 'Good water']) await H.press(w);
+    await H.ready('ask'); await sleep(600); await H.sel('button[aria-label^="Food:"]', 'the answer Food'); await H.ready('result'); await sleep(900); await shot(page, `ripple-result${other ? '-again' : ''}`); },
+  async 3(page, L, H) { const press = (w) => H.pressText('#acts button', w);
+    const sample = async (point, last) => { await H.ready('deck'); await H.sel(`.ring[data-name="${point}"]`, point); await H.ready('bank'); await H.drag(await H.box('.grip'), await H.box('.ring[data-name="dipRing"]')); await H.ready('bankFull'); await press('Back to the lab'); if (!last) await H.ready('deck'); };
+    const standOne = async () => { await H.ready('bench'); await H.drag(await H.box('.grip'), await H.box('.ring[data-name="stand"]')); };
+    await H.ready('deck'); await sleep(800); await shot(page, 'rain-the-deck');
+    await sample('S1'); await sample('S2'); await sample('S4', true);
+    await H.ready('bench'); await shot(page, 'rain-the-bench');
+    for (const id of ['oxygen', 'clear', 'strips']) { await H.drag(await H.box('.grip'), await H.box(`.ring[data-name="${id}"]`)); await sleep(700); await H.ready(); }
+    await standOne(); await sleep(1200); await standOne();
+    await H.ready('oneNotEnough'); await press('Take two more samples'); await H.ready('deck');
+    await sample('S5'); await sample('S3', true); await standOne(); await standOne();
+    await H.ready('buoyCheck'); await shot(page, 'rain-buoy-3-disagrees');
+    await press('Ask Buoy 3 again'); await H.ready('buoyCheck'); await press('Ask Buoy 3 again'); await H.ready('buoyCheck');
+    await press('Lift Buoy 3 out and look'); await H.ready('canoe');
+    { const g = await H.box('.grip'), t = await H.box('.ring[data-name="liftTo"]'); await page.mouse.move(g[0], g[1], { steps: 4 }); await page.mouse.down(); for (let i = 1; i <= 20; i++) { await page.mouse.move(g[0], g[1] + (t[1] - 40 - g[1]) * i / 20); await sleep(20); } await page.mouse.up(); }
+    await sleep(1500); await shot(page, 'rain-buoy-3-lifted'); await H.ready('canoeDone'); await press('Back to the lab'); await H.ready('buoyCheck');
+    await press('Go on'); await H.ready('trust'); await press('My own samples'); await H.ready('trust'); await press('See the whole rack'); await H.ready('result'); await sleep(900); await shot(page, 'rain-result'); },
+  async 4(page, L, H) { const world = async (x, z, y = 0.4) => H.at(await H.W(([a, b, c]) => window.wild.screen(a, b, c), [x, z, y]));
+    const ring = () => H.W(() => window.wild.ring);
+    await H.ready('platform'); await sleep(800); await shot(page, 'picture-the-platform');
+    const d = await H.W(() => window.wild.debug().drone); await H.click(await world(d[0], d[2], d[1] + 0.1), 'the drone');
+    await H.ready('layers'); await sleep(700); await shot(page, 'picture-high');
+    for (let i = 0; i < 4; i++) { const l = H.f.locator('.lay').nth(i); await l.waitFor({ state: 'visible' }); const b = await l.boundingBox(); await H.ready(); await H.click([b.x + b.width / 2, b.y + b.height / 2], `layer ${i}`); await H.ready(); }
+    await H.ready('patches'); await shot(page, 'picture-four-layers');
+    await H.sel('.ptag[data-patch="pipe"]', 'pipe'); await H.ready('low'); await H.press('Back up'); await H.ready('patches');
+    await H.sel('.ptag[data-patch="pool"]', 'pool'); await H.ready('low'); await H.press('Carpet weed on water'); await H.ready(); await H.press('Back up'); await H.ready('ring');
+    await H.drag(await H.box('.ringplate'), await world(13.2, -21.2)); await H.ready();
+    { const r = await ring(), a = -Math.PI * 0.78; await H.drag(await H.box('#ringsvg .grip'), await world(0 + Math.cos(a) * r.r, 15 + Math.sin(a) * r.r)); await H.ready(); }
+    { const r = await ring(), a = Math.PI * 0.78; await H.drag(await H.box('#ringsvg .handle'), await world(r.x + Math.cos(a) * 17.5, r.z + Math.sin(a) * 17.5)); await H.ready(); }
+    await H.ready('dates'); await shot(page, 'picture-the-ring');
+    for (let i = 0; i < 3; i++) { const l = H.f.locator('.datep').nth(i); const b = await l.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], `date ${i}`); await sleep(900); }
+    await H.ready('arrow'); await H.sel('.arrowp[data-dir="downstream"]', 'the arrow downstream'); await H.ready('result'); await sleep(900); await shot(page, 'picture-result'); },
+  async 5(page, L, H) { await H.ready(); await sleep(900); await shot(page, 'board-the-room');
+    const card = (k) => H.box(`button.ecard[data-card="${k}"]`), strip = async (k) => { const l = H.f.locator(`[data-drop="${k}"]`).first(); const b = await l.boundingBox(); return [b.x + b.width / 2, b.y + Math.min(b.height / 2, 60)]; };
+    for (const [k, where] of [[1, 'hunter:not'], [2, 'hunter:fits'], [3, 'hunter:not'], [7, 'pipe:not'], [5, 'weed:fits'], [6, 'weed:fits'], [8, 'weed:fits'], [9, 'weed:fits'], [10, 'weed:fits']]) await H.drag(await card(k), await strip(where), 30);
+    await shot(page, 'board-cards-pinned'); await H.press('Weigh the theories'); await H.until(() => window.wild.step === 'stamp', null, 60000); await sleep(4300); await shot(page, 'board-weighed');
+    let stamped = false;
+    for (const [slip, ks] of [['pike', [3]], ['report', [3, 5, 6, 8, 9, 10]], ['tracker', [5]], ['buoy', [8, 6]], ['meadow', [9]]]) {
+      await H.drag(await H.box('.tool.stamp'), await H.box(`[data-slip="${slip}"]`), 26); await sleep(300); if ((await H.W(() => window.wild.step)) !== 'reason') continue;
+      for (const k of ks) { if (!(await H.W((c) => !!window.wild.board().pins[c], k))) continue; await H.click(await card(k), `card ${k}`); await sleep(500); if ((await H.W(() => window.wild.step)) === 'reason') { await sleep(700); continue; } stamped = true; break; }
+      if (stamped) break; }
+    if (!stamped) fail('The Case Board: no slip could be stamped with a reason');
+    await H.drag(await H.box('.tool.pin'), await H.box('.theory[data-theory="weed"] .tcard'), 26); await sleep(400); await shot(page, 'board-pinned');
+    await H.press('Present the case'); await H.until(() => window.wild.step === 'result' && window.wild.ranger() !== '', null, 30000); await sleep(1400); await shot(page, 'board-the-case'); },
+  async 6(page, L, H, o = {}) { const T = () => H.W(() => window.wild.targets());
+    const button = async (text) => { let b = null; const end = Date.now() + 90000; while (Date.now() < end) { b = (await T()).buttons.find((x) => x.text.startsWith(text) && x.at); if (b) break; await sleep(200); } if (!b) throw new Error(`no button "${text}"`); await H.click(H.at(b.at), text); log('  pressed', JSON.stringify(text)); };
+    const atStep = (s) => H.step(s, 120000);
+    const planCard = async (id) => { let c = null; const end = Date.now() + 60000; while (Date.now() < end) { c = (await T()).plans.find((p) => p.plan === id && p.at); if (c) break; await sleep(200); } await H.click(H.at(c.at), `plan ${id}`); };
+    const barTo = async (id) => { let b = null; const end = Date.now() + 60000; while (Date.now() < end) { b = (await T()).bars[id]; if (b && b.mid) break; await sleep(200); } await sleep(400); b = (await T()).bars[id]; await H.click(H.at(b.mid), `barrier ${id}`); };
+    const close = async () => { let c = null; const end = Date.now() + 20000; while (Date.now() < end) { c = (await T()).close; if (c) break; await sleep(200); } await H.click(H.at(c), 'close'); };
+    const rakeAll = async () => { await atStep('rake'); await sleep(1800); for (let k = 0; k < 8; k++) { const t = await T(), left = t.rafts.filter((r) => !r.done && r.at); if (!left.length) break; await H.drag(H.at(left[0].at), H.at(t.heap), 24); await sleep(1300); }
+      const end = Date.now() + 30000; while (Date.now() < end && !(await T()).rafts.every((r) => r.done)) await sleep(300); };
+    await sleep(1200); await shot(page, `rescue-plans${o.again ? '-again' : ''}`);
+    await planCard('weed'); await atStep('barrier'); await sleep(800); await barTo(o.barrier || 'below'); await sleep(700); await shot(page, `rescue-barrier-${o.barrier || 'below'}`);
+    await rakeAll(); await shot(page, 'rescue-rafts-done'); await button('See the river in three weeks'); await sleep(3000); await shot(page, 'rescue-three-weeks');
+    await atStep('spotter'); await sleep(1500); if (!o.again) { await button('Open the field guide'); await sleep(600); await close(); }
+    await button('I agree with Spotter'); await atStep('result'); await sleep(1200); await shot(page, 'rescue-result');
+    await button('Keep this'); await atStep('end'); await sleep(2200); await shot(page, 'rescue-kept'); },
+  async 7(page, L, H, o = {}) { const tag = o.tag || '', WHO = ['heron', 'kingfisher', 'otter', 'angler'];
+    const waitStep = (s) => H.until((x) => window.wild && window.wild.step === x && window.wild.ready, s, 60000);
+    if (!o.debriefOnly) for (let i = 0; i < 4; i++) { await waitStep(`s${i + 1}`); await sleep(600); if (i === 0) await shot(page, `dawn-stop-1${tag}`);
+      await H.sel(`#targets .ring[data-name="${WHO[i]}"]`, WHO[i]); await sleep(1500); if (i < 3) { await H.f.locator('#targets .ring.feet').waitFor(); await H.sel('#targets .ring.feet', 'walk on'); } }
+    await waitStep('debrief'); await sleep(1000); await shot(page, `dawn-debrief${tag}`); log('debrief cards:', await H.W(() => [...document.querySelectorAll('.dq-card')].map((e) => `${e.classList.contains('is-empty') ? '[dashed] ' : ''}${(e.querySelector('.dq-text') || e).textContent.replace(/\s+/g, ' ').trim().slice(0, 90)}`).join(' | ')));
+    if (o.stopAtDebrief) return;
+    await H.pressText('#acts .btn', 'Turn the page'); await waitStep('book'); await sleep(700);
+    const slips = await H.W(() => window.wild.slips), ev = await H.W(() => window.wild.evidence), plan = { trout: ['trusted', 'visit'], otter: ['questioned', 'guide'], pike: ['not', 'visit'] };
+    for (const [k, id] of slips.entries()) { const [sp, key] = plan[id] || [['trusted', 'questioned', 'not'][k], null]; await H.drag(await H.box(`.left .slip[data-slip="${id}"]`), await H.box(`.space[data-space="${sp}"]`), 30); await sleep(500);
+      const keys = (ev[id] || []).map((e) => e.key), want = keys.includes(key) ? key : keys[0]; if (want) { await H.sel(`.card[data-slip="${id}"][data-key="${want}"]`, want); await sleep(400); } }
+    await sleep(600); await shot(page, `dawn-notebook-page${tag}`); await H.sel('#bookFoot .btn', 'the notebook button');
+    await H.f.locator('.dq-q').waitFor(); await sleep(600); await shot(page, `dawn-question-1${tag}`); log('q1:', await H.W(() => window.wild.said));
+    await H.pressText('.dq-ans', 'It is still a guess'); await sleep(900); await H.pressText('#acts .btn', 'Next question');
+    await sleep(500); await H.pressText('.dq-ans', 'One photograph'); await sleep(700); await shot(page, `dawn-question-2-hint${tag}`); await H.pressText('#acts .btn', 'Try again'); await H.pressText('.dq-ans', 'tracks that agree'); await sleep(1000); await H.pressText('#acts .btn', 'Next question');
+    await sleep(600); const q3 = await H.W(() => window.wild.said); log('q3:', q3); state.q3 = state.q3 || {}; state.q3[tag || 'play'] = q3; await shot(page, `dawn-question-3${tag}`);
+    await H.pressText('.dq-ans', 'Check again'); await sleep(1100); await H.pressText('#acts .btn', 'Go on');
+    await H.until(() => window.wild.step === 'end' && window.wild.ready, null, 60000); await sleep(600); await shot(page, `dawn-last${tag}`);
+    const quiz = await H.W(() => { try { return JSON.parse(localStorage.getItem('wildlife.v1')).dawn.quiz; } catch (e) { return null; } }); log('quiz kept:', JSON.stringify(quiz)); },
+};
+
+// ---- a run of the game ---------------------------------------------------------------------------------------------------------------------------
+async function openGame(query = '', storage = null, size = [1280, 720]) { const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] } }), page = await ctx.newPage();
+  page.on('pageerror', (e) => fail(`page error: ${e.message}`)); page.on('console', (m) => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) fail(`console error: ${m.text().slice(0, 200)}`); });
+  await page.addInitScript((s) => { try { if (!sessionStorage.getItem('wd-loaded') && window.top === window) { localStorage.clear(); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); sessionStorage.setItem('wd-loaded', '1'); } } catch (e) { /* none */ } }, storage || {});
+  await page.goto(`${GAME}?fx=on${query}`); await page.waitForFunction(() => window.game, null, { timeout: 60000 }); return { ctx, page }; }
+async function sheetOf(dir, to, cols = 6) { if (!fs.existsSync(dir)) return; const files = fs.readdirSync(dir).filter((f) => /\.jpg$/.test(f) && !/sheet/.test(f)).sort(); if (!files.length) return; const W = Math.floor((2400 - 6) / cols) - 6;
+  const pg = await browser.newPage({ viewport: { width: cols * (W + 6) + 6, height: 400 } });
+  await pg.setContent(`<body style="margin:0;background:#1f2a44;font:600 14px sans-serif;color:#fff"><div style="display:grid;grid-template-columns:repeat(${cols},${W}px);gap:6px;padding:6px">${files.map((f) => `<figure style="margin:0"><img style="width:${W}px;display:block" src="data:image/jpeg;base64,${fs.readFileSync(path.join(dir, f)).toString('base64')}"><figcaption style="padding:2px">${f.replace('.jpg', '')}</figcaption></figure>`).join('')}</div></body>`);
+  await sleep(800); await pg.screenshot({ path: to, type: 'jpeg', quality: 78, fullPage: true }); await pg.close(); log(`sheet: ${path.relative(here, to)} with ${files.length} pictures`); }
+const SIZESET = [[1280, 720], [1366, 768], [1920, 1080], [1024, 768]];
+const lq = (i) => (LSPEED[i] ? `&lspeed=${LSPEED[i]}` : '');
+const RECS = (() => { const PH = (n, camera, spotter, lamps, answer, choice, visited, truth) => ({ n, camera, spotter, lamps, answer, choice, checks: [], visited, truth });
+  const full = { colour: 'rose', quiet: ['kingfisher', 'fish', 'otter', 'heron'], cameras: { photos: [PH(1, 'Otter Holt camera', 'Otter', 5, 'agree', null, false, 'otter'), PH(2, 'Footbridge camera', 'Otter', 2, 'else', 'mink', true, 'mink'), PH(3, 'Kingfisher Pool underwater camera', 'Pike', 5, 'else', 'branch', true, 'branch'), PH(4, 'Upper Riffle underwater camera', 'Brown trout', 5, 'agree', null, true, 'trout')], visited: ['jetty', 'footbridge', 'riffle'] },
+    ripple: { fork: 'ripples', footbridge: 'wait', answer: 'food', journeys: 1 }, water: { sampled: ['S1', 'S2', 'S4'], untested: ['S3', 'S5', 'S6'], buoy3: { askedAgain: 1, secondSample: true, lifted: false }, trust: 'samples', rounds: 1 },
+    picture: { label: 'Carpet weed on water', ring: { x: 2, z: 14, r: 15 }, lit: 4, threads: { cameras: true, ripple: true, water: true, air: true }, arrow: 'downstream' }, board: { stamps: [{ slip: 'buoy', reason: 8 }], pinned: 'weed' },
+    rescue: { tries: [{ plan: 'pipe', barrier: null, clear: false, patch: false }, { plan: 'weed', barrier: 'above', clear: true, patch: true }], kept: { plan: 'weed', barrier: 'above' }, barrier: 'above', clear: true, patch: true } };
+  const nowater = { ...full }; delete nowater.water; const norescue = { ...full }; delete norescue.rescue;
+  return { full, nowater, norescue, empty: {} }; })();
+try {
+  if (SHEET) { /* only the sheets, below */ }
+  else if (RECORDS) { // the closing with one record, through the debrief and the three questions
+    OUT = path.join(PICS, 'records'); fs.mkdirSync(OUT, { recursive: true }); for (const f of fs.readdirSync(OUT)) if (f.includes(`-${RECORDS}`)) fs.unlinkSync(path.join(OUT, f)); shotN = fs.readdirSync(OUT).filter((f) => /^\d{3}-/.test(f)).length;
+    const { ctx, page } = await openGame('&step=7&keep', { 'wildlife.v1': JSON.stringify(RECS[RECORDS]), 'wildlife.game.v1': JSON.stringify({ done: [0, 1, 2, 3, 4, 5, 6] }) });
+    const L = await level(page, 7); const H = hand(page, L); await chip(L, 7);
+    try { await PATH[7](page, L, H, { tag: `-${RECORDS}` }); } catch (e) { fail(`records ${RECORDS}: ${e.message.split('\n')[0]}`); await shot(page, `records-${RECORDS}-stopped`, false); }
+    state = { ...state }; const q3 = state.q3 && state.q3[`-${RECORDS}`]; log(`question 3 with the record ${RECORDS}: ${q3}`);
+    if (RECORDS === 'nowater' && q3 && /your water sample/.test(q3)) fail('question 3 says "your water sample" when Rain on the River was not played');
+    await ctx.close();
+  } else if (SIZES) { // the map and the debrief at four sizes
+    OUT = path.join(PICS, 'sizes'); fs.mkdirSync(OUT, { recursive: true }); for (const f of fs.readdirSync(OUT)) fs.unlinkSync(path.join(OUT, f)); shotN = 0;
+    for (const [w, h] of SIZESET) { for (const m of [3, 6]) { const { ctx, page } = await openGame(`&map=${m}`, {}, [w, h]); await mapReady(page); await sleep(1200);
+        for (const x of await page.evaluate(() => window.game.clash)) fail(`${w}x${h} map ${m}: a plate touches ${x}`);
+        const t = await G(page); for (const [k, xy] of Object.entries(t)) { if (k === 'people' || !xy) continue; if (xy[0] < 0 || xy[0] > w || xy[1] < 0 || xy[1] > h) fail(`${w}x${h} map ${m}: ${k} is off the screen`); }
+        await shot(page, `map-after-${m}-${w}x${h}`); await ctx.close(); }
+      const { ctx, page } = await openGame('&step=7&part=at=debrief', {}, [w, h]); const L = await level(page, 7); const H = hand(page, L); await H.until(() => window.wild.step === 'debrief' && window.wild.ready, null, 60000); await sleep(1200);
+      const bar = await page.evaluate(() => [...document.querySelectorAll('#play .press-corner-btn')].map((b) => { const r = b.getBoundingClientRect(); return r.right <= innerWidth && r.bottom <= innerHeight && r.width > 0; })); if (!bar.length || bar.some((x) => !x)) fail(`${w}x${h}: the corner button is not on the screen`);
+      await shot(page, `debrief-${w}x${h}`); await ctx.close(); log(`${w}x${h} checked`); }
+  } else if (BACK) { // back into finished levels from the map
+    OUT = path.join(PICS, 'back'); fs.mkdirSync(OUT, { recursive: true }); for (const f of fs.readdirSync(OUT)) fs.unlinkSync(path.join(OUT, f)); shotN = 0;
+    const { ctx, page } = await openGame(lq(2), state.storage); await mapReady(page); await shot(page, 'back-the-map-at-the-start');
+    // the opening again: from the landing, and coral is chosen; the map must show coral
+    { const L = await clickPlate(page, 0, 'back-opening'); const H = hand(page, L); await chip(L, 0); await PATH[0](page, L, H, { landing: true, colour: 'Coral' }); await home(page, H, 0, '-again');
+      const col = JSON.parse(await page.evaluate(() => window.game.record())).colour; if (col !== 'coral') fail(`the record shows ${col}, not coral`); }
+    // Night Cameras again, left half-way by the "Reserve map" button: the record and the map must not change
+    { const before = JSON.parse(await page.evaluate(() => window.game.record())).cameras; const L = await clickPlate(page, 1, 'back-cameras'); const H = hand(page, L); await H.step('rail'); await sleep(1200);
+      await H.sel('.print[data-n="1"]', 'print 1'); await H.step('photo'); await H.press('I think it is something else', false); await H.step('other'); await H.press('A mink', false); await sleep(600); await shot(page, 'back-cameras-half-way');
+      await viaCorner(page, 'Reserve map');
+      await mapReady(page); await shot(page, 'back-map-after-leaving-cameras-half-way'); const after = JSON.parse(await page.evaluate(() => window.game.record())).cameras;
+      if (JSON.stringify(before) !== JSON.stringify(after)) fail('leaving Night Cameras half-way changed its record'); else log('the cameras record is as it was'); }
+    // Follow Ripple again, taking the ripples at the Fork: the map before and after
+    { await shot(page, 'back-map-before-ripple-again'); const L = await clickPlate(page, 2, 'back-ripple'); const H = hand(page, L); await PATH[2](page, L, H, { other: true }); await home(page, H, 2, '-the-other-way');
+      const rp = JSON.parse(await page.evaluate(() => window.game.record())).ripple; log('ripple record now:', JSON.stringify(rp)); }
+    await saveState(page); await ctx.close();
+  } else if (AGAIN6) { // The Rescue Plan again with the barrier moved: the map before and after
+    OUT = path.join(PICS, 'back'); fs.mkdirSync(OUT, { recursive: true }); shotN = fs.readdirSync(OUT).filter((f) => /^\d{3}-/.test(f)).length;
+    const { ctx, page } = await openGame('', state.storage); await mapReady(page); await shot(page, 'back-map-before-rescue-again');
+    const L = await clickPlate(page, 6, 'back-rescue'); const H = hand(page, L); await PATH[6](page, L, H, { again: true, barrier: 'brook' }); await home(page, H, 6, '-barrier-moved');
+    log('rescue record now:', JSON.stringify(JSON.parse(await page.evaluate(() => window.game.record())).rescue)); await saveState(page); await ctx.close();
+  } else if (CARELESS) { // a careless child on the map and in the frames
+    OUT = path.join(PICS, 'careless'); fs.mkdirSync(OUT, { recursive: true }); for (const f of fs.readdirSync(OUT)) fs.unlinkSync(path.join(OUT, f)); shotN = 0;
+    const { ctx, page } = await openGame('&map=1'); await mapReady(page);
+    const press = async (xy) => { if (!xy) { log('targets now:', JSON.stringify(await G(page))); throw new Error('a target is not on the screen'); } await page.mouse.move(xy[0], xy[1], { steps: 4 }); await page.mouse.down(); await sleep(50); await page.mouse.up(); };
+    // clicks on the reserve itself, away from the plates (on the picture, not on a button)
+    for (const xy of [[200, 200], [640, 300], [1000, 420], [80, 460], [420, 480], [900, 120]]) { if ((await page.evaluate(([x, y]) => (document.elementFromPoint(x, y) || {}).tagName, xy)) !== 'CANVAS') continue; await press(xy); }
+    await sleep(400); await shot(page, 'careless-clicked-the-reserve'); if ((await page.evaluate(() => window.game.playing)) >= 0) fail('a click on the reserve opened a level');
+    let t = await G(page); for (const k of ['plate5', 'plate7', 'plate3']) if (t[k]) await press(t[k]); await sleep(300); await shot(page, 'careless-three-locked-plates'); log('Florence:', await page.evaluate(() => window.game.say()));
+    if (!/^First play /.test(await page.evaluate(() => window.game.say()))) fail('a locked plate did not make Florence say which level to play first');
+    // a person on the map under the pointer says something
+    t = await G(page); if (t.people && t.people.ranger) { await page.mouse.move(t.people.ranger[0], t.people.ranger[1], { steps: 10 }); await sleep(600); const sp = await page.evaluate(() => window.game.speech()); log('the ranger says:', sp); await shot(page, 'careless-the-ranger-speaks'); if (!sp) fail('the ranger said nothing under the pointer'); }
+    // a double click on an open plate opens one level, once
+    await mapReady(page); t = await G(page); if (!t.plate2) log('targets:', JSON.stringify(t), JSON.stringify(await page.evaluate(() => window.game.plateState()))); await page.mouse.dblclick(t.plate2[0], t.plate2[1]); let L = await level(page, 2); await sleep(800); const frames = await page.evaluate(() => document.querySelectorAll('#hold iframe').length); if (frames !== 1) fail(`a double click opened ${frames} frames`);
+    // the "Reserve map" button pressed twice at once, half-way through Follow Ripple
+    let b; await viaCorner(page, 'Reserve map', true); await mapReady(page); await shot(page, 'careless-back-from-ripple-at-once');
+    if ((await page.evaluate(() => window.game.played)).includes(2)) fail('leaving Follow Ripple at once marked it as played');
+    // Night Cameras again, careless clicks in the frame, then left half-way
+    t = await G(page); await press(t.plate1); L = await level(page, 1); let H = hand(page, L); for (const xy of [[300, 200], [900, 300], [640, 650]]) await press(xy); await sleep(400);
+    await H.sel('.print[data-n="2"]', 'print 2'); await H.step('photo'); await H.press('I agree with Spotter', false); await sleep(400);
+    // over a level there is one round map button and no list (owner, 8 Dec 2026)
+    { const c = await page.evaluate(() => ({ buttons: document.querySelectorAll('#play .press-corner-btn').length, menus: document.querySelectorAll('#play .press-corner-menu').length })); if (c.buttons !== 1 || c.menus) fail(`over a level: ${c.buttons} corner buttons and ${c.menus} lists`); else log('over a level: one map button, no list'); }
+    await shot(page, 'careless-the-map-button-over-a-level');
+    await viaCorner(page, 'Reserve map'); await page.waitForFunction(() => window.game.playing < 0, null, { timeout: 20000 }); for (const xy of [[640, 300], [700, 250]]) await press(xy); await sleep(300);
+    await mapReady(page); await shot(page, 'careless-map-after-leaving-cameras');
+    { const c = await page.evaluate(() => document.querySelectorAll('.view .press-corner, .press-corner-menu').length); if (c) fail(`the map shows ${c} corner buttons or lists`); }
+    // music off and on with the map's small button, and "Start a new game" answered no
+    b = await G(page); const m0 = Object.keys(b).find((k) => /^Music (on|off)$/.test(k) && b[k]); if (!m0) throw new Error('no music button on the map'); await press(b[m0]); await sleep(300);
+    b = await G(page); const m1 = Object.keys(b).find((k) => /^Music (on|off)$/.test(k) && b[k]); if (!m1 || m1 === m0) fail('the music button did not change'); else await press(b[m1]); await sleep(300);
+    await viaCorner(page, 'Start a new game'); await sleep(400); await shot(page, 'careless-new-game-question'); b = await G(page); await press(b['No, keep my game']); await sleep(400);
+    if (!(await page.evaluate(() => window.game.played)).includes(1)) fail('"No, keep my game" changed the game'); else log('"No, keep my game" kept the game');
+    // "Start a new game" answered yes: the opening starts again from the beginning, with nothing played
+    await mapReady(page); await viaCorner(page, 'Start a new game'); await sleep(400); b = await G(page); await press(b['Yes, start a new game']); await sleep(400);
+    L = await level(page, 0); await sleep(800); await shot(page, 'careless-new-game-started'); { const st = await page.evaluate(() => ({ played: window.game.played, playing: window.game.playing, record: window.game.record() }));
+      if (st.playing !== 0 || st.played.length || (st.record && st.record !== '{}' && st.record !== 'null')) fail(`"Yes, start a new game" left ${JSON.stringify(st)}`); else log('"Yes, start a new game" opened the opening with nothing played'); }
+    await ctx.close();
+  } else {
+    const { ctx, page } = await openGame(lq(FROM), fresh ? {} : state.storage); log(`run: levels ${FROM} to ${TO}`);
+    for (let i = FROM; i <= TO; i++) { const t0 = Date.now();
+      let L; if (i === 0) L = await level(page, 0); else { await mapReady(page); await shot(page, `map-before-${NAMES[i]}`); L = await clickPlate(page, i, NAMES[i]); }
+      const H = hand(page, L); await chip(L, i);
+      try { await PATH[i](page, L, H); } catch (e) { fail(`${NAMES[i]}: ${e.message.split('\n')[0]}`); await shot(page, `${NAMES[i]}-stopped`, false); break; }
+      await counts(L, i); await home(page, H, i); state.levels[i].seconds = Math.round((Date.now() - t0) / 1000); log(`${NAMES[i]} took ${state.levels[i].seconds} s with the map`);
+      log('music:', JSON.stringify(await page.evaluate(() => window.game.music()))); await saveState(page); }
+    log('record:', (await page.evaluate(() => window.game.record()) || '').replace(/data:image\/[a-z]+;base64,[A-Za-z0-9+/=]+/g, '<picture>').slice(0, 1400));
+    await ctx.close(); }
+} catch (e) { fail(`stopped: ${e.message.split('\n')[0]} ${(e.stack || '').split('\n').find((l) => l.includes('play.mjs')) || ''}`); }
+if (!RECORDS && !SIZES && !CARELESS && !SHEET && !BACK && !AGAIN6) { const lv = Object.values(state.levels), sum = (k) => lv.reduce((n, c) => n + (+c[k] || 0), 0);
+  log(`totals over ${lv.length} levels: presses that only move on ${sum('moveOn')}, decisions ${sum('decisions')} + ${state.plateClicks} plates chosen; arrivals ${state.arrivals.map((a) => (+a[1]).toFixed(1)).join(', ')} s`); }
+if (SHEET) { await sheetOf(PLAY, path.join(PICS, 'sheet-play.jpg'), 6); await sheetOf(path.join(PICS, 'back'), path.join(PICS, 'sheet-back.jpg'), 5); await sheetOf(path.join(PICS, 'records'), path.join(PICS, 'sheet-records.jpg'), 5); await sheetOf(path.join(PICS, 'sizes'), path.join(PICS, 'sheet-sizes.jpg'), 4); await sheetOf(path.join(PICS, 'careless'), path.join(PICS, 'sheet-careless.jpg'), 4); }
+{ const odd = nextLog.filter(([, n]) => n.length !== 1); console.log(`\nscreens pictured: ${nextLog.length}; with exactly one next press: ${nextLog.length - odd.length}; with none or more than one: ${odd.length}`); for (const [n, x] of odd) console.log(`  ${n}: ${x.length} ${JSON.stringify(x)}`); }
+console.log(`\nproblems: ${problems.length}`); for (const q of [...new Set(problems)]) console.log('  ' + q);
+await browser.close(); srv.close(); process.exitCode = problems.length ? 1 : 0;

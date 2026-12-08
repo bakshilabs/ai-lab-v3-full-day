@@ -137,9 +137,38 @@
   #fade { position: fixed; inset: 0; z-index: 50; background: #141a30; pointer-events: none; transition: opacity .6s ease; }
   #fade.gone { opacity: 0; }
 </style>
+<link rel="stylesheet" href="../../../pressable/pressable.css">
+<link rel="stylesheet" href="../../city/click.css">
+<style>
+  /* what can be pressed, and less clutter (owner, 7 Dec 2026; CLICK-AUDIT.md) */
+  /* the strip of the night is paper the child reads, and so is the result: a pale edge, no dark edge */
+  #ov > .strip { border: 2px solid #d8cdb4; }
+  .paper { border: 2px solid #d8cdb4; }
+  /* Florence's summary line under her words keeps its thin rule, as part of her words */
+  /* the Old Engine's switch plate when it cannot be used is not a faded button: it is out of sight; the Forecaster's button likewise */
+  .engplate.off, .fcb.off { visibility: hidden; }
+  /* the "Waiting" word under a place and the "not sure" word under the guess only tell: plain words with a pale halo, no tag or pill */
+  /* (owner, 8 Dec 2026: white words with a thin dark edge) */
+  .wtag { background: none; border: 0; color: var(--pc-white); text-shadow: var(--pc-halo); font-weight: 800; }
+  .nsband span { background: none; color: var(--pc-white); text-shadow: var(--pc-halo); }
+  /* no glow (owner, 8 Dec 2026): the rings on the places and the Forecaster's button lose their yellow halo and their pulse; the turning outline
+     marks the next press. The pale band behind "not sure" on the guess keeps its soft white: it means "a guess" (kept, owner's answer 8 Dec 2026). */
+  .ring { box-shadow: 0 0 0 3px var(--ui-ink), inset 0 0 0 3px var(--ui-ink); animation: none; }
+  .fcb { box-shadow: 0 5px 0 var(--ui-ink); animation: none; }
+  .btn.nod { animation: none; }
+  /* the top of the picture is the guess for the night, so the title of the level shows for its three seconds just under it */
+  .press-title { top: 104px; }
+</style>
 </head>
 <body>
 <div id="fade"></div>
 <script type="module" src="level.js"></script>
+<script type="module">
+  import { clickLevel } from '../../city/click.js';
+  // the rings on the places, the gauge and the jars, the Old Engine's switch and "no jars" are the most likely next press when no yellow button in
+  // the band waits; "Ask the Forecaster again" is the next press whenever it is shown
+  // (owner, 8 Dec 2026: one "next" at most; the window-turning button is a way to look round, never the next press)
+  clickLevel({ press: '.ring, .engplate, .fcb, .noneplate', pick: '.ring, .noneplate', next: '.fcb', notNext: '.turnb' });
+</script>
 </body>
 </html>

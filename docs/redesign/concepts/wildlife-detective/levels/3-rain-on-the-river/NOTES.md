@@ -63,3 +63,22 @@ Round 3 (after the repairs above):
 - More activities or scenes? No.
 - Proud? Mostly yes. The deck with its rings (`shot/deck-1280x720.jpg`), the rain on the river and the lift of the buoy are good. I am not proud of the scientist's blocky face in the rack views, which is listed above as still weak, and three rounds were the limit.
 - Impressed by the experience? Yes for the flow: one clear thing to do at each step, the buoy's wrong answer is found by the child's own samples, and Florence stays right throughout (`play/27-reads-poor`, `shot/result-1280x720.jpg`).
+
+## Repairs of 7 Dec 2026
+
+A builder sent by the main session made these repairs. The before-and-after sheet is `pictures/repairs/sheet.jpg`, made by `repair-sheet.mjs` from `pictures/repairs/before/` and `pictures/repairs/after/`. Pictures were taken at 1024 by 768, 1280 by 720, 1366 by 768 and 1920 by 1080 (`pictures/shot/`).
+
+- **Repaired:** the scientist is drawn at 0.7 of his size and stands just past the end of the bench. In the rack, buoy and result views his head and face are whole at every size. In the bench view at 1920 by 1080 the left post of the rack still hides part of his face.
+- **Repaired:** in the bench view the tester labels "Oxygen" and "Clearness" now stand below their rings, because "Oxygen" used to cover the scientist's face.
+- **Repaired:** the scientist's speech box on the result sits to the left of the first tube's "14°" chip, and is moved clear of any slot name or guess plate it would cover.
+- **Repaired:** the rack view is calmer. The slot names are smaller plates with a thinner border and no shadow, so they no longer touch. Kingfisher Pool's name is ringed in the child's colour once it has been tested, which shows where to look first. The other buoys' plates are paler and smaller, so Buoy 3 stands out.
+- **Added:** the lab's digital clock shows 12:30 at the top left of the rack views.
+- **Added:** the weed on Buoy 3's sensor is drawn at one and a half times its size once the buoy is lifted. In the sheet, the difference from the picture before is small at 1280 by 720.
+- **Checks run:** `mouse.mjs` reached the end in all three plays (careful at 1280 by 720, careful at 1024 by 768, and careless), with no errors and nothing too small or cut. `play.mjs` reached the end with no errors.
+
+### Still weak after these repairs
+
+- At 1366 by 768 the clock touches the top of the scientist's speech box on the result, and the speech box covers the start of the painted words "Plenty for fish" on the rack's backing.
+- The weed on the lifted buoy reads as a green clump, and the top of the buoy is cut by the top of the picture.
+- The scientist is still the same blocky figure; he is smaller and whole, not redrawn.
+- Sound and smooth movement cannot be judged in this setting.

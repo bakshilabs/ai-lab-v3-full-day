@@ -1,0 +1,293 @@
+// Plays the whole of Power City with the real mouse: it reads where things are on the screen (the game's window.game.targets(), each level's own
+// window.pc and the elements of the level's page) and then moves, presses and releases the mouse at those pixel positions. It never calls a
+// function of the game or of a level to make anything happen.
+//   NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node play.mjs --from 0 --to 0      the opening, from a fresh start
+//   ... --from 1 --to 1, --from 2 --to 2, ... --from 6 --to 6     (one level a run, each well under nine minutes; run them one after another)
+//   --back            goes back into finished levels from the map (the opening with a new colour, Battery Boss left half-way, Demand Detective again)
+//   --careless        a careless child on the map and in the levels' frames (pictures/careless/)
+//   --records         the map with a full record, an empty record and one with a level skipped, at four sizes (pictures/records/)
+//   --sizes           the first screen of every level inside the game at four sizes (pictures/sizes/)
+//   --speed 2         passes ?speed=2 to the levels (for the live evenings of Grid Balancer)
+//   --sheet           makes the contact sheets again from the pictures already saved
+// The device memory (localStorage) is carried from one run to the next in pictures/state.json, with the counts so far.
+// Port 8838, with its own web server that it stops at the end.
+import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
+const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..');
+const PORT = 8838, args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; }, has = (k) => args.includes(k);
+const FROM = +opt('--from', 0), TO = +opt('--to', FROM), SPEEDQ = opt('--speed', ''), BACK = has('--back'), CARELESS = has('--careless'), RECORDS = has('--records'), SIZES = has('--sizes'), SHEET = has('--sheet');
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.json': 'application/json' };
+const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
+await new Promise((r) => srv.once('listening', r));
+const browser = SHEET ? null : await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-gpu', '--autoplay-policy=no-user-gesture-required'] });
+const GAME = `http://localhost:${PORT}/concepts/power-city/game/index.html`, PICS = path.join(here, 'pictures'), PLAY = path.join(PICS, 'play'), STATE = path.join(PICS, 'state.json');
+fs.mkdirSync(PLAY, { recursive: true });
+const NAMES = ['0-opening', '1-demand-detective', '2-weather-watch', '3-battery-boss', '4-grid-balancer', '5-blackout-challenge', '6-closing'];
+const problems = [], T0 = Date.now(), log = (...a) => console.log(`[${((Date.now() - T0) / 1000).toFixed(0)}s]`, ...a);
+const fail = (m) => { problems.push(m); console.log('FAIL', m); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// ---- the state carried between runs --------------------------------------------------------------------------------------------------------
+let state = { storage: {}, levels: {}, plateClicks: 0, arrivals: [] };
+const fresh = FROM === 0 && !BACK && !CARELESS && !RECORDS && !SIZES && !SHEET;
+if (!fresh && !RECORDS && !SIZES && !SHEET) { try { state = JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch (e) { fail('no pictures/state.json: run the earlier parts first'); } }
+if (fresh) for (const f of fs.readdirSync(PLAY)) if (f.endsWith('.jpg')) fs.unlinkSync(path.join(PLAY, f));
+const saveState = async (page) => { state.storage = await page.evaluate(() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); } return o; }); fs.writeFileSync(STATE, JSON.stringify(state, null, 1)); };
+let OUT = PLAY, shotN = fs.readdirSync(PLAY).filter((f) => /^\d{3}-/.test(f)).length;
+
+// ---- words: none cut, none past the window, none smaller than 14 pixels; and nothing yellow that cannot be clicked ---------------------------------
+const WORDS = () => { const bad = [], vw = innerWidth, vh = innerHeight;
+  for (const el of document.querySelectorAll('.chip, .trial, .say, .step, .btn, button, .plate')) { const st = getComputedStyle(el), r = el.getBoundingClientRect();
+    if (st.display === 'none' || st.visibility === 'hidden' || +st.opacity < 0.05 || !r.width || !el.textContent.trim() || el.closest('[hidden]') || el.closest('.away')) continue;
+    if (el.classList.contains('plate') && (r.right < 0 || r.left > vw || r.bottom < 0 || r.top > vh)) continue;
+    const t = el.textContent.trim().replace(/\s+/g, ' ').slice(0, 40), px = parseFloat(st.fontSize); if (px < 14) bad.push(`"${t}" is ${px} px`);
+    if (r.left < -1 || r.right > vw + 1 || r.bottom > vh + 1 || r.top < -1) bad.push(`"${t}" goes past the window`);
+    if (!el.classList.contains('plate') && el.scrollWidth > el.clientWidth + 2 && st.overflow !== 'visible') bad.push(`"${t}" is cut`);
+    const m = st.backgroundColor.match(/\d+/g); if (m) { const [R, G, B] = m.map(Number); if (R > 220 && G > 190 && B < 120 && !(el.tagName === 'BUTTON' || st.cursor === 'pointer')) bad.push(`"${t}" is yellow but cannot be clicked`); } }
+  const sy = document.querySelector('.say'); if (sy && sy.getBoundingClientRect().width && getComputedStyle(sy).visibility !== 'hidden' && !sy.closest('.asleep') && !(window.game && window.game.playing >= 0) && !sy.textContent.trim()) bad.push("Florence's box is empty");
+  return bad; };
+const frameOf = (page) => page.frames().find((f) => f !== page.mainFrame() && /\/levels\//.test(f.url())) || null;
+async function checkWords(page, name) { const bad = await page.evaluate(WORDS).catch(() => []); const fr = frameOf(page); if (fr && (await page.evaluate(() => window.game && window.game.playing >= 0))) bad.push(...(await fr.evaluate(WORDS).catch(() => [])).map((b) => `in the level: ${b}`));
+  for (const b of new Set(bad)) fail(`${name}: ${b}`);
+  // owner, 8 Dec 2026: at most one thing on a screen has the turning outline, and the placeholder note is shown nowhere
+  const NEXT = () => ({ next: [...document.querySelectorAll('[data-press="next"]')].filter((e) => { const r = e.getBoundingClientRect(), st = getComputedStyle(e); return r.width > 2 && st.visibility !== 'hidden' && +st.opacity > 0.05; }).map((e) => (e.textContent.trim() || e.getAttribute('aria-label') || e.className).replace(/\s+/g, ' ').slice(0, 30)),
+    note: [...document.querySelectorAll('.trial, #label')].some((e) => e.getBoundingClientRect().width > 0 && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden') });
+  const a = await page.evaluate(NEXT).catch(() => ({ next: [], note: false })), b = fr ? await fr.evaluate(NEXT).catch(() => ({ next: [], note: false })) : { next: [], note: false };
+  const all = [...a.next, ...b.next]; nextLog.push(`${name}: ${all.length ? all.join(' / ') : 'none'}`); if (all.length > 1) fail(`${name}: ${all.length} things are "next": ${all.join(' / ')}`); if (a.note || b.note) fail(`${name}: the placeholder note shows`); }
+const nextLog = [];
+async function shot(page, name, words = true) { shotN++; const f = path.join(OUT, `${String(shotN).padStart(3, '0')}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 82 }); log('picture', path.relative(here, f)); if (words) await checkWords(page, name); }
+
+// ---- the frame of the level being played, and the mouse in it -----------------------------------------------------------------------------
+async function level(page, i) { const t0 = Date.now(); for (;;) { const f = frameOf(page); if (f && f.url().includes(NAMES[i])) { try { if (await f.evaluate(() => !!(window.pc && window.pc.ready))) break; } catch (e) { /* loading */ } }
+    if (Date.now() - t0 > 120000) throw new Error(`level ${i} did not open`); await sleep(250); }
+  const f = frameOf(page), box = await (await page.$('#hold iframe')).boundingBox(); return { f, ox: box.x, oy: box.y }; }
+function hand(page, L) {
+  const H = {
+    f: L.f, mouse: page.mouse,
+    E: (fn, a) => L.f.evaluate(fn, a),
+    at: (xy) => (xy ? [xy[0] + L.ox, xy[1] + L.oy] : null),                    // a point in the level's own pixels, on the page
+    pc: async (fn, a) => H.at(await L.f.evaluate(fn, a)),                       // a point that the level's window.pc gives, on the page
+    async box(sel) { const l = L.f.locator(sel).first(); if (!(await l.count())) return null; if (!(await l.isVisible().catch(() => false))) return null; const b = await l.boundingBox({ timeout: 3000 }).catch(() => null); return b ? [b.x + b.width / 2, b.y + b.height / 2] : null; },
+    async move(xy, steps = 8) { await page.mouse.move(xy[0], xy[1], { steps }); },
+    async click(xy, why = 'a place') { if (!xy) throw new Error(`no place on the screen for ${why}`); await page.mouse.move(xy[0] - 24, xy[1] - 10, { steps: 3 }); await page.mouse.move(xy[0], xy[1], { steps: 6 }); await sleep(90); await page.mouse.down(); await sleep(70); await page.mouse.up(); },
+    async sel(sel, why) { const xy = await H.box(sel); if (!xy) throw new Error(`nothing visible for ${why || sel}`); await H.click(xy, why || sel); },
+    async press(words) { const loc = L.f.locator(`button:visible:text-is("${words}")`).first(); await loc.waitFor({ state: 'visible', timeout: 60000 }); await sleep(550); const b = await loc.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], words); },
+    async drag(from, to, steps = 26, pause = 16) { await page.mouse.move(from[0], from[1], { steps: 4 }); await sleep(60); await page.mouse.down(); for (let k = 1; k <= steps; k++) { await page.mouse.move(from[0] + (to[0] - from[0]) * k / steps, from[1] + (to[1] - from[1]) * k / steps); await sleep(pause); } await sleep(140); await page.mouse.up(); await sleep(450); },
+    step: (st, ms = 90000) => L.f.waitForFunction((s) => [].concat(s).includes(window.pc.step), st, { timeout: ms }),
+    until: (fn, a, ms = 90000) => L.f.waitForFunction(fn, a, { timeout: ms }),
+  };
+  return H; }
+
+// ---- the city map ---------------------------------------------------------------------------------------------------------------------------
+const G = (page) => page.evaluate(() => window.game.targets());
+// Owner, 8 Dec 2026: no drop-down list. Over a level the round map button is given by the game as "City map"; on the map, "Music on", "Start a new
+// game" and "AI Lab start page" are small buttons. Gives the control's place by its words, or null
+async function cornerAt(page, words) { const t = await G(page); return t[words] || null; }
+async function mapReady(page) { await page.waitForFunction(() => window.game && window.game.playing < 0 && !window.game.busy && !window.game.arriving, null, { timeout: 60000 }); await sleep(800); }
+async function clickPlate(page, i, name) { await mapReady(page); const t = await G(page); const xy = t[`plate${i}`]; if (!xy) throw new Error(`no plate ${i} on the map`);
+  await page.mouse.move(xy[0], xy[1], { steps: 12 }); await sleep(450); await shot(page, `map-${name}-plate-under-the-pointer`); await page.mouse.down(); await sleep(70); await page.mouse.up(); state.plateClicks++;
+  return level(page, i); }
+async function chip(L, i) { const c = await L.f.evaluate(() => ({ n: (document.getElementById('chipN') || {}).textContent, t: (document.getElementById('chipT') || {}).textContent, l: (document.getElementById('chipL') || {}).textContent }));
+  if (String(c.n).trim() !== '6') fail(`level ${i}: the corner chip shows "${c.n}" "${c.t}" "${c.l}"`); else log(`chip: ${c.n} ${c.t} ${c.l}`); }
+const counts = async (L, i) => { const c = await L.f.evaluate(() => ({ ...(window.pc.counts || {}) })); state.levels[i] = { ...c }; log(`counts ${NAMES[i]}`, JSON.stringify(c)); };
+// back to the map by the level's own last button, then the arrival: a picture while the new light arrives, and one when it has come
+async function home(page, H, i) { const words = i === 0 ? 'Go to the city map' : 'Back to the city map'; const t0 = Date.now();
+  if (i === 6) { const b = await H.box('button[data-go="back"]'); await H.click(b, words); } else await H.press(words);
+  await page.waitForFunction(() => window.game.playing < 0, null, { timeout: 20000 }); await sleep(1500); await shot(page, `map-after-${NAMES[i]}-the-light-arrives`, false);
+  await page.waitForFunction(() => !window.game.arriving && !window.game.busy, null, { timeout: 30000 }); const a = await page.evaluate(() => window.game.lastArrival);
+  state.arrivals.push([i, a]); log(`arrival took ${(+a).toFixed(1)} s (the whole return ${((Date.now() - t0) / 1000).toFixed(1)} s)`); await sleep(900); await shot(page, `map-after-${NAMES[i]}`);
+  log('Florence on the map:', await page.evaluate(() => window.game.say())); log('plates:', JSON.stringify(await page.evaluate(() => window.game.plateState()))); }
+
+// ---- the seven levels, each on its brief's sample path (the same path as the level's own play.mjs) ----------------------------------------------
+const PATH = {
+  async 0(page, L, H) { // the opening fills the whole page
+    await shot(page, 'opening-world-map'); const where = (n) => H.pc((q) => window.pc.where(q), n);
+    await H.click(await where('tram'), 'the tram'); await H.until(() => window.pc.T >= 12); await shot(page, 'opening-the-ride');
+    await H.until(() => window.pc.step === 'welcome' && window.pc.ready, null, 120000); await sleep(1500); await shot(page, 'opening-amara-and-the-lanterns');
+    await H.click(await where('lantern-sky'), 'Sky blue'); await H.step('switch'); await sleep(1500); await shot(page, 'opening-sky-blue-chosen');
+    for (const k of ['homes', 'trams', 'shops', 'glasshouses', 'stadium', 'wheel']) { await H.click(await where(`sign-${k}`), k); await sleep(2200); }
+    await shot(page, 'opening-everything-on'); await H.step('end', 60000); await sleep(1500); await shot(page, 'opening-the-forecaster'); },
+  async 1(page, L, H) { await sleep(1200); await shot(page, 'demand-opens');
+    const bead = async (toHour, steps = 120) => { const b = await H.box('#bead'), rr = await L.f.locator('#rail').boundingBox(); const tx = rr.x + rr.width * toHour / 24; await page.mouse.move(b[0], b[1], { steps: 4 }); await page.mouse.down(); for (let k = 1; k <= steps; k++) { await page.mouse.move(b[0] + (tx - b[0]) * k / steps, b[1]); await sleep(16); } await page.mouse.up(); await sleep(400); };
+    const lantern = (i) => H.pc((k) => window.pc.lantern(k), i), place = (n) => H.box(`.pring[aria-label="${n}"]`);
+    await bead(19.2, 160); await sleep(600); await shot(page, 'demand-dragged-to-the-evening'); await bead(23.9, 40); await bead(0.5, 60); await H.step('flags'); await sleep(700);
+    await H.click(await lantern(7), 'lantern 7'); await H.step('ask'); await sleep(1200); await H.click(await place('The homes'), 'the homes'); await sleep(900);
+    await H.click(await lantern(16), 'lantern 16'); await H.step('ask'); await sleep(1200); await H.click(await place('The tram stop'), 'the tram stop'); await sleep(900);
+    await H.click(await lantern(19), 'lantern 19'); await H.step('ask'); await sleep(1200); await H.click(await place('The homes'), 'the homes'); await sleep(900); await shot(page, 'demand-three-flags');
+    await H.step('cards'); await sleep(1800); const card = async (k) => { await H.click(await H.box(`.day[data-day="${k}"]`), k); await sleep(300); await H.click(await H.box('.trayplate'), 'the tray'); await sleep(500); };
+    await H.drag(await H.box('.day[data-day="thursday"]'), await H.box('.trayplate'), 24); await card('sunday'); await H.step('guess'); await sleep(2600); await shot(page, 'demand-the-pale-guess');
+    await H.press('Test the guess on a real Friday'); await H.step('keep', 60000); await sleep(800); await shot(page, 'demand-first-result');
+    await H.press('Try other days'); await H.step('cards'); await sleep(900); await card('monday'); await card('thursday'); await H.step('guess'); await sleep(2600);
+    await H.press('Test the guess on a real Friday'); await H.step('keep', 60000); await sleep(800); await shot(page, 'demand-second-result');
+    await H.press('Keep these days'); await sleep(1500); await shot(page, 'demand-kept'); },
+  async 2(page, L, H) { await sleep(1200); await shot(page, 'weather-opens');
+    const sayIs = (w) => L.f.waitForFunction((x) => document.getElementById('say').innerText.includes(x), w, { timeout: 60000 });
+    const cloudTo = async (n, steps = 30) => H.drag(await H.pc(() => window.pc.cloudRing()), await H.pc((x) => window.pc.cloudRingFor(x), n), steps);
+    const windTo = async (i, steps = 24) => H.drag(await H.pc(() => window.pc.windRing()), await H.pc((k) => window.pc.stop(k), i), steps);
+    const dayNight = async () => { await H.click(await H.pc(() => window.pc.dayNight()), 'day and night'); await sleep(1400); };
+    await cloudTo('over', 40); await sleep(700); await sayIs('Can you fill all ten jars?'); await cloudTo('clear', 30); await windTo(2); await sleep(900); await shot(page, 'weather-ten-jars');
+    await sayIs('Now can you make the jars stay empty?'); await dayNight(); await windTo(0); await sleep(900); await shot(page, 'weather-no-jars-at-night');
+    await sayIs('Pull the windsock all the way to a storm'); await dayNight(); await windTo(3, 30); await sleep(2600);
+    await H.step('cards', 40000); await sleep(2600); await shot(page, 'weather-four-sky-cards');
+    const rack = async (card, n) => H.click(await H.box(n === 0 ? `.rack[data-card="${card}"] .base` : `.rack[data-card="${card}"] .j[data-n="${n}"]`), `rack ${card}`);
+    for (const [k, n] of [8, 6, 5, 4].entries()) { await rack(k, n); await sleep(250); } await sleep(700); await H.press('Let tomorrow come');
+    await H.step('keep', 60000); await sleep(900); await shot(page, 'weather-first-result');
+    await H.press('Try another day'); await H.step('cards'); await sleep(2600); for (const [k, n] of [7, 5, 8, 1].entries()) { await rack(k, n); await sleep(250); } await sleep(700); await H.press('Let tomorrow come');
+    await H.step('keep', 60000); await sleep(900); await shot(page, 'weather-second-result'); await H.press('Keep this day'); await sleep(1500); await shot(page, 'weather-kept'); },
+  async 3(page, L, H) { await sleep(2600); await shot(page, 'battery-the-jar-hall');
+    const plate = (j) => H.box(`.job[data-job="${j}"]`), hook = (i) => H.box(`.hook[data-i="${i}"]`);
+    await H.drag(await plate('trams'), await hook(3), 30); await H.click(await plate('glasshouses'), 'glasshouses'); await sleep(500); await H.click(await hook(4), 'hook 4'); await sleep(700);
+    await H.drag(await plate('water'), await hook(5)); await sleep(400); await shot(page, 'battery-three-jobs-hung');
+    await H.press('Run the day'); await sleep(7000); await shot(page, 'battery-the-day-runs'); await H.step('choose', 60000); await sleep(800); await shot(page, 'battery-first-result');
+    await H.press('Change the plan'); await H.step('hang'); await sleep(900); await H.drag(await plate('water'), await hook(7)); await sleep(500);
+    await H.press('Run the day'); await H.step('choose', 60000); await sleep(800); await shot(page, 'battery-second-result'); await H.press('Keep this plan'); await sleep(1500); await shot(page, 'battery-kept'); },
+  async 4(page, L, H) { await sleep(3600); await shot(page, 'balance-opens');
+    const ring = (n) => H.sel(`.ring[data-thing="${n}"]`, n), tap = (t) => H.sel(`.tapb[data-tap="${t}"]`, t), act = (a) => (['lamps', 'wheel', 'signs'].includes(a) ? ring(a) : tap(a));
+    const waitT = (t) => H.until((x) => (pc.step === 'run' && pc.state().t >= x) || !['hold', 'starting', 'run'].includes(pc.step) || (x <= 0 && pc.step !== 'starting'), t, 300000);
+    const WAY = [[0, 'lamps'], [0, 'fill'], [12, 'rest'], [24, 'lamps'], [24, 'pour'], [48, 'rest'], [60, 'lamps'], [60, 'signs']];
+    await ring('lamps'); await sleep(700); await tap('fill'); await sleep(1400);
+    for (const [t, a] of WAY.slice(2)) { await waitT(t + 3); await act(a); await sleep(120); if (t === 24 && a === 'pour') { await sleep(900); await shot(page, 'balance-pouring-from-the-jars'); } }
+    await H.step('choose', 300000); await sleep(600); await shot(page, 'balance-first-result');
+    const pressText = async (w) => { const loc = L.f.locator('button', { hasText: w }).first(); await loc.waitFor({ state: 'visible', timeout: 60000 }); await sleep(500); const b = await loc.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], w); };
+    await pressText('Play the evening with the forecast'); await sleep(300);
+    for (const [t, a] of WAY) { if (t === 48) { await waitT(37); await shot(page, 'balance-with-the-ribbon'); } await waitT(t); await act(a); await sleep(120); }
+    await H.step('choose', 300000); await sleep(600); await shot(page, 'balance-second-result');
+    // the parade evening is part of the level's path (director, 7 Dec 2026): "Keep my steadiest evening" appears only after it
+    const PARADE = [[0, 'lamps'], [24, 'lamps'], [48, 'pour'], [60, 'rest'], [60, 'lamps']];
+    await pressText('Try the parade evening'); await sleep(300);
+    for (const [t, a] of PARADE) { if (t === 48) { await waitT(40); await shot(page, 'balance-the-parade-evening'); } await waitT(t); await act(a); await sleep(120); }
+    await H.step('choose', 300000); await sleep(600); await shot(page, 'balance-parade-result'); await pressText('Keep my steadiest evening'); await sleep(1500); await shot(page, 'balance-kept'); },
+  async 5(page, L, H) { await sleep(1500); await shot(page, 'blackout-the-watch-room');
+    const ring = async (p) => { const b = await H.box(`.ring[data-place="${p}"]`); if (!b) { log('  no ring', p); return false; } await H.click(b, p); await sleep(500); return true; };
+    const turnTo = async (side) => { await H.press(side === 'west' ? 'Look out of the west window' : 'Look out of the east window'); await H.until((s) => window.pc.view === s && window.pc.cam === 'window', side, 30000); await sleep(500); };
+    await sleep(2200); await ring('trams'); await ring('glasshouses'); await ring('water'); await turnTo('west'); await ring('hospital'); await ring('homes'); await turnTo('east'); await ring('wheel'); await sleep(800); await shot(page, 'blackout-asked-the-places');
+    await H.step('differences', 120000); await sleep(900); await H.press('Show the guess'); await sleep(900); await shot(page, 'blackout-the-pale-guess');
+    await ring('glasshouses'); await ring('stadium'); await sleep(600); await turnTo('west'); await ring('turbines'); await sleep(500);
+    await H.step('newguess'); await sleep(600); await turnTo('east'); const fb = await H.box('.fcb'); await H.click(fb, 'Ask the Forecaster again');
+    await H.step('decide', 60000); await sleep(700); for (const k of ['trams', 'glasshouses', 'wheel', 'stadium']) await ring(k); await shot(page, 'blackout-four-places-wait');
+    await H.press('Let the night go on'); await H.step('gauge', 120000); await sleep(900); await shot(page, 'blackout-the-gauge-says-10');
+    await H.click(await H.box('.gring'), 'the gauge'); await H.step('jars'); await sleep(800); const J = await L.f.evaluate(() => window.pc.jars);
+    if (J > 0) await H.click(await H.box(`.ring[data-jar="${J - 1}"]`), 'the last jar that glows'); else await H.click(await H.box('.noneplate'), 'no jars'); await sleep(600);
+    await H.step('decide', 60000); await sleep(900); await H.press('Let the night go on'); await H.step('decide', 120000); await sleep(800);
+    await ring('trams'); await H.press('Let the night go on'); await H.step('dawn', 120000); await sleep(600); await shot(page, 'blackout-first-light');
+    // as the level's own sample path: the glasshouses and the Big Wheel, and then the level cuts to the tram stop and shows its result by itself.
+    // Rings are looked for again only while the level is still at first light, because once the result opens they go away mid-click.
+    const atDawn = () => L.f.evaluate(() => window.pc.step === 'dawn');
+    await ring('glasshouses'); await sleep(500); if (await atDawn()) await ring('wheel');
+    for (let n = 0; n < 2 && (await H.until(() => window.pc.step !== 'dawn', null, 25000).then(() => false, () => true)); n++)
+      for (const side of ['east', 'west']) { if (!(await atDawn())) break; if ((await L.f.evaluate(() => window.pc.view)) !== side) await turnTo(side);
+        for (const k of ['glasshouses', 'wheel', 'trams', 'hospital', 'homes', 'stadium', 'water']) if ((await atDawn()) && (await H.box(`.ring[data-place="${k}"]`))) await ring(k); }
+    await H.step('choose', 120000); await sleep(800); await shot(page, 'blackout-the-strip-of-the-night'); await H.press('Keep this night'); await sleep(1500); await shot(page, 'blackout-kept'); },
+  async 6(page, L, H) { await H.step('reasons'); await sleep(600); await shot(page, 'closing-the-ribbon');
+    const sel = async (s) => { const loc = L.f.locator(s.startsWith('.ring') ? `${s}:not(.gone)` : s).first(); await loc.waitFor({ state: 'visible', timeout: 60000 }); await sleep(200); const b = await loc.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], s); };
+    await sleep(3000); for (const id of ['evening', 'stadium', 'gauge']) { await sel(`.ring[data-reason="${id}"]`); await sleep(3700); } await shot(page, 'closing-three-places-opened');
+    // the Mission Debrief: a card enlarged and closed, then Florence's three questions (the first answered as she meant, the second with another answer first)
+    await H.step('debrief', 60000); await sleep(1200); await shot(page, 'closing-mission-debrief');
+    await sel('.dq-card[data-card="battery"], .dq-card:not(.is-empty)'); await sleep(700); await shot(page, 'closing-debrief-card-enlarged'); await H.click(await H.box('.dq-big'), 'the enlarged card'); await sleep(500);
+    await H.press("Florence's three questions"); await H.step('q1'); await sleep(900); await shot(page, 'closing-question-1');
+    const ans = async (k) => { await sel(`.dq-answers .dq-ans:nth-child(${k + 1})`); await sleep(900); };
+    await ans(0); await sleep(1500); await shot(page, 'closing-question-1-answered'); await H.press('Next question'); await H.step('q2'); await sleep(900); await shot(page, 'closing-question-2');
+    await ans(1); await shot(page, 'closing-question-2-hint'); await H.press('Try again'); await sleep(500); await ans(0); await sleep(1200); await shot(page, 'closing-question-2-answered'); await H.press('Next question');
+    await H.step('q3'); await sleep(900); await ans(0); await sleep(1200); await shot(page, 'closing-question-3-answered'); await H.press('Go on');
+    const quiz = await L.f.evaluate(() => { try { return JSON.parse(localStorage.getItem('powercity.v1')).quiz; } catch (e) { return null; } }); log('quiz kept:', JSON.stringify(quiz)); if (JSON.stringify(quiz) !== '[0,1,0]') fail(`the first answers kept are ${JSON.stringify(quiz)}, not [0,1,0]`);
+    await H.step('lantern', 30000); await sleep(1500); await sel('.ring[data-thing="lantern"]'); await H.step('towns', 60000); await sleep(1200); await shot(page, 'closing-five-towns');
+    for (const id of ['ecoTown', 'clockTower', 'skyTower', 'redBarn', 'rangerStation']) { await sel(`.ring[data-town="${id}"]`); await sleep(4400); }
+    await H.step('jobs', 60000); await L.f.locator('button[data-go="map"]').waitFor({ state: 'visible' }); await sleep(800); await shot(page, 'closing-jobs');
+    await sleep(2000); await sel('button[data-go="map"]'); await H.step('map', 60000); await L.f.locator('button[data-go="back"]').waitFor({ state: 'visible' }); await sleep(1500); await shot(page, 'closing-the-world-map'); },
+};
+
+// ---- a run of the game: open the page, play levels FROM to TO, keep the state ------------------------------------------------------------------
+async function openGame(query = '', storage = null, size = [1280, 720]) { const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] } }), page = await ctx.newPage();
+  page.on('pageerror', (e) => fail(`page error: ${e.message} ${(e.stack || '').split('\n').slice(1, 4).join(' | ')}`)); page.on('console', (m) => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) fail(`console error: ${m.text().slice(0, 200)}`); });
+  await page.addInitScript((s) => { try { if (!sessionStorage.getItem('pc-loaded') && window.top === window) { localStorage.clear(); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); sessionStorage.setItem('pc-loaded', '1'); } } catch (e) { /* none */ } }, storage || {});
+  await page.goto(`${GAME}?fx=on${SPEEDQ ? `&speed=${SPEEDQ}` : ''}${query}`); await page.waitForFunction(() => window.game, null, { timeout: 60000 }); return { ctx, page }; }
+async function sheetOf(dir, to, cols = 6) { const files = fs.readdirSync(dir).filter((f) => /\.jpg$/.test(f) && !/sheet/.test(f)).sort(); if (!files.length) return; const W = 376;
+  const pg = await (browser || await chromium.launch()).newPage({ viewport: { width: cols * (W + 6) + 6, height: 400 } });
+  await pg.setContent(`<body style="margin:0;background:#1f2a44;font:600 13px sans-serif;color:#fff"><div style="display:grid;grid-template-columns:repeat(${cols},${W}px);gap:6px;padding:6px">${files.map((f) => `<figure style="margin:0"><img style="width:${W}px;display:block" src="data:image/jpeg;base64,${fs.readFileSync(path.join(dir, f)).toString('base64')}"><figcaption style="padding:2px">${f.replace('.jpg', '')}</figcaption></figure>`).join('')}</div></body>`);
+  await sleep(800); await pg.screenshot({ path: to, type: 'jpeg', quality: 78, fullPage: true }); await pg.close(); log(`sheet: ${path.relative(here, to)} with ${files.length} pictures`); }
+
+const SIZESET = [[1280, 720], [1366, 768], [1920, 1080], [1024, 768]];
+try {
+  if (SHEET) { /* only the sheets, below */ }
+  else if (RECORDS) { // the map with a full record, an empty record and one with a level skipped, at four sizes
+    OUT = path.join(PICS, 'records'); fs.mkdirSync(OUT, { recursive: true }); for (const f of fs.readdirSync(OUT)) fs.unlinkSync(path.join(OUT, f)); shotN = 0;
+    const FULL = { colour: 'violet', done: [0, 1, 2, 3, 4, 5, 6], demand: { flags: [8, 12, 18], days: ['Monday', 'Thursday'], fit: 'loose' }, weather: { days: [{ day: 1, said: [9, 7, 2, 1], real: [8, 6, 3, 2] }], kept: 0 },
+      battery: { jobs: { trams: 2, glasshouses: 3, water: 6 }, wasted: 2, engine: 1, end: 7 }, balance: { runs: [{ level: 2 }, { level: 6 }], kept: 1 }, night: { waits: [{ trams: true, stadium: true }], engineUsed: true } };
+    const SKIPPED = { colour: 'mint', done: [0, 1, 3] }, EMPTYISH = { done: [0] };
+    for (const [w, h] of SIZESET) for (const [name, rec] of [['full', FULL], ['skipped', SKIPPED], ['opening-only-no-colour', EMPTYISH]]) {
+      const { ctx, page } = await openGame('', { 'powercity.v1': JSON.stringify(rec) }, [w, h]); await mapReady(page); await sleep(1500);
+      const c = await page.evaluate(() => window.game.clash); for (const x of c) fail(`${w}x${h} ${name}: a plate touches ${x}`);
+      const t = await G(page); for (const [k, xy] of Object.entries(t)) { if (k === 'alive' || !xy) continue; if (xy[0] < 0 || xy[0] > w || xy[1] < 0 || xy[1] > h) fail(`${w}x${h} ${name}: ${k} is off the screen`); }
+      await shot(page, `${name}-${w}x${h}`); log(name, w, h, JSON.stringify(await page.evaluate(() => window.game.plateState())), await page.evaluate(() => window.game.say()));
+      if (name === 'skipped' && w === 1280) { // a locked plate, clicked: it rocks and Florence says why for three seconds
+        // with Demand Detective and Battery Boss played but not Weather Watch, the locked plates are Blackout Challenge (5) and Lights On (6); plates 2 and 4 are open
+        const xy = (await G(page)).plate5; await page.mouse.move(xy[0], xy[1], { steps: 8 }); await sleep(300); await page.mouse.down(); await sleep(60); await page.mouse.up(); await sleep(400);
+        const xy4 = (await G(page)).plate6; await page.mouse.move(xy4[0], xy4[1], { steps: 8 }); await page.mouse.down(); await sleep(60); await page.mouse.up(); await sleep(300); await shot(page, 'skipped-a-locked-plate-clicked'); log('Florence:', await page.evaluate(() => window.game.say())); }
+      await ctx.close(); }
+    // a truly empty record: a new game opens the opening, whole page, with no bar
+    { const { ctx, page } = await openGame('', {}, [1280, 720]); const L = await level(page, 0); await sleep(1500); await shot(page, 'empty-record-opens-the-opening'); log('bar shown:', await page.evaluate(() => !document.querySelector('#play').classList.contains('whole'))); await ctx.close(); }
+  } else if (SIZES) { // the first screen of every level inside the game at four sizes
+    OUT = path.join(PICS, 'sizes'); fs.mkdirSync(OUT, { recursive: true }); for (const f of fs.readdirSync(OUT)) fs.unlinkSync(path.join(OUT, f)); shotN = 0;
+    for (const [w, h] of SIZESET) { for (let i = 1; i <= 6; i++) { const { ctx, page } = await openGame(`&step=${i}`, {}, [w, h]); const L = await level(page, i); await sleep(i === 6 ? 5000 : 3000); await chip(L, i);
+        const bar = await page.evaluate(() => [...document.querySelectorAll('#play .press-corner-btn')].map((b) => { const r = b.getBoundingClientRect(); return r.right <= innerWidth && r.bottom <= innerHeight && r.width > 0; }));
+        if (!bar.length || bar.some((x) => !x)) fail(`${w}x${h} level ${i}: the corner button is missing or off the screen`); await shot(page, `level${i}-${w}x${h}`); await ctx.close(); } log(`${w}x${h} checked`); }
+  } else if (BACK) { // back into finished levels from the map
+    const { ctx, page } = await openGame('', state.storage); await mapReady(page); await shot(page, 'back-the-map-at-the-start');
+    // the opening again: the ride is skipped, and violet is chosen; the map must show violet at once
+    { const L = await clickPlate(page, 0, 'back-opening'); const H = hand(page, L); await chip(L, 0); await shot(page, 'back-opening-second-time');
+      const skip = await H.box('button:text-is("Skip the ride")'); if (skip) await H.click(skip, 'Skip the ride'); else fail('the second opening did not offer "Skip the ride"');
+      await H.until(() => window.pc.step === 'welcome' && window.pc.ready, null, 120000); await sleep(1200); await H.click(await H.pc((q) => window.pc.where(q), 'lantern-violet'), 'violet'); await H.step('switch'); await sleep(1200);
+      for (const k of ['wheel', 'stadium', 'glasshouses', 'shops', 'trams', 'homes']) { await H.click(await H.pc((q) => window.pc.where(q), `sign-${k}`), k); await sleep(1500); }
+      await H.step('end', 60000); await sleep(1200); await home(page, H, 0); const col = JSON.parse(await page.evaluate(() => window.game.record())).colour; if (col !== 'violet') fail(`the map's record shows ${col}, not violet`); }
+    // Battery Boss again, left half-way through by the "City map" button: the record and the map must not change
+    { const before = await page.evaluate(() => window.game.record()); const L = await clickPlate(page, 3, 'back-battery'); const H = hand(page, L); await chip(L, 3); await sleep(2500);
+      await H.drag(await H.box('.job[data-job="trams"]'), await H.box('.hook[data-i="0"]')); await sleep(500); await shot(page, 'back-battery-half-way');
+      const cm = await cornerAt(page, 'City map'); if (!cm) throw new Error('no "City map" in the corner button'); await page.mouse.move(cm[0], cm[1], { steps: 10 }); await sleep(200); await page.mouse.down(); await sleep(70); await page.mouse.up();
+      await mapReady(page); await shot(page, 'back-map-after-leaving-battery-half-way'); const after = await page.evaluate(() => window.game.record()); if (JSON.parse(before).battery && JSON.stringify(JSON.parse(before).battery.jobs) !== JSON.stringify(JSON.parse(after).battery.jobs)) fail('leaving Battery Boss half-way changed the kept plan'); }
+    // Demand Detective again, all the way through
+    { const L = await clickPlate(page, 1, 'back-demand'); const H = hand(page, L); await chip(L, 1); await PATH[1](page, L, H); await home(page, H, 1); }
+    await saveState(page); await ctx.close();
+  } else if (CARELESS) { // a careless child on the map and in the frames
+    OUT = path.join(PICS, 'careless'); fs.mkdirSync(OUT, { recursive: true }); for (const f of fs.readdirSync(OUT)) fs.unlinkSync(path.join(OUT, f)); shotN = 0;
+    const rec = { colour: 'mint', done: [0] }; const { ctx, page } = await openGame('', { 'powercity.v1': JSON.stringify(rec) }); await mapReady(page);
+    const press = async (xy) => { await page.mouse.move(xy[0], xy[1], { steps: 4 }); await page.mouse.down(); await sleep(50); await page.mouse.up(); };
+    for (const xy of [[200, 200], [640, 300], [1000, 420], [80, 460]]) await press(xy); await sleep(400); await shot(page, 'careless-clicked-the-city');
+    let t = await G(page); await press(t.plate5); await press(t.plate6); await press(t.plate3); await sleep(300); await shot(page, 'careless-three-locked-plates'); log('Florence:', await page.evaluate(() => window.game.say()));
+    // a double click on an open plate opens one level, once
+    t = await G(page); await page.mouse.dblclick(t.plate2[0], t.plate2[1]); let L = await level(page, 2); await sleep(800); const frames = await page.evaluate(() => document.querySelectorAll('#hold iframe').length); if (frames !== 1) fail(`a double click opened ${frames} frames`);
+    // the "City map" button pressed twice at once, half-way through Weather Watch
+    let b = await cornerAt(page, 'City map'); if (!b) throw new Error('no "City map" in the corner button'); await page.mouse.dblclick(b[0], b[1]); await mapReady(page); await shot(page, 'careless-back-from-weather-at-once');
+    if ((await page.evaluate(() => window.game.played)).includes(2)) fail('leaving Weather Watch at once marked it as played');
+    // Demand Detective, careless: clicks everywhere, then plays it quickly to the end; then the last button pressed twice, and the map clicked during the arrival
+    t = await G(page); await press(t.plate1); L = await level(page, 1); let H = hand(page, L); for (const xy of [[300, 200], [900, 300], [640, 650]]) await press(xy); await sleep(400);
+    await PATH[1](page, L, H); const lb = await L.f.locator('button:visible:text-is("Back to the city map")').first().boundingBox(); await page.mouse.dblclick(lb.x + lb.width / 2, lb.y + lb.height / 2);
+    await page.waitForFunction(() => window.game.playing < 0, null, { timeout: 20000 }); for (const xy of [[640, 300], [700, 250]]) await press(xy); await sleep(300); await shot(page, 'careless-clicked-during-the-arrival', false);
+    await mapReady(page); await shot(page, 'careless-map-after-demand'); log('plates:', JSON.stringify(await page.evaluate(() => window.game.plateState())));
+    // music off and on from the map, and "Start a new game" answered no
+    b = await cornerAt(page, 'Music on'); if (!b) throw new Error('no "Music on" in the corner button'); await press(b); await sleep(300); b = await cornerAt(page, 'Music off'); if (!b) fail('the music button did not change'); else await press(b); await sleep(300);
+    b = await cornerAt(page, 'Start a new game'); if (!b) throw new Error('no "Start a new game" in the corner button'); await press(b); await sleep(400); await shot(page, 'careless-new-game-question'); b = await G(page); await press(b['No, keep my game']); await sleep(400);
+    if (!(await page.evaluate(() => window.game.played)).includes(1)) fail('"No, keep my game" changed the game');
+    // "Start a new game" answered yes: the opening fills the page again and the record is empty
+    b = await cornerAt(page, 'Start a new game'); await press(b); await sleep(400); b = await G(page); await press(b['Yes, start a new game']); await level(page, 0); await sleep(1500); await shot(page, 'careless-new-game-started');
+    if ((await page.evaluate(() => window.game.played)).length) fail('"Yes, start a new game" kept the old game'); await ctx.close();
+  } else {
+    const { ctx, page } = await openGame('', fresh ? {} : state.storage); log(`run: levels ${FROM} to ${TO}`);
+    for (let i = FROM; i <= TO; i++) { const t0 = Date.now();
+      let L; if (i === 0) { L = await level(page, 0); await sleep(1500); } else { await mapReady(page); await shot(page, `map-before-${NAMES[i]}`); L = await clickPlate(page, i, NAMES[i]); }
+      const H = hand(page, L); await chip(L, i);
+      try { await PATH[i](page, L, H); } catch (e) { fail(`${NAMES[i]}: ${e.message.split('\n')[0]}`); await shot(page, `${NAMES[i]}-stopped`, false); break; }
+      await counts(L, i); await home(page, H, i); state.levels[i].seconds = Math.round((Date.now() - t0) / 1000); log(`${NAMES[i]} took ${state.levels[i].seconds} s with the map`);
+      log('music:', JSON.stringify(await page.evaluate(() => window.game.music()))); await saveState(page); }
+    log('record:', (await page.evaluate(() => window.game.record()) || '').replace(/data:image\/[a-z]+;base64,[A-Za-z0-9+/=]+/g, '<picture>').slice(0, 900));
+    await ctx.close(); }
+} catch (e) { fail(`stopped: ${e.message.split('\n')[0]}`); }
+
+// ---- the totals and the contact sheets ------------------------------------------------------------------------------------------------------------
+if (!RECORDS && !SIZES && !CARELESS && !SHEET) { const lv = Object.values(state.levels), sum = (k) => lv.reduce((n, c) => n + (+c[k] || 0), 0);
+  log(`totals over ${lv.length} levels: presses that only move on ${sum('moveOn')}, decisions ${sum('decisions')} + ${state.plateClicks} plates chosen, longest wait ${Math.max(0, ...lv.map((c) => +c.longestWait || 0))} s, script time ${sum('seconds')} s; arrivals ${state.arrivals.map((a) => (+a[1]).toFixed(1)).join(', ')} s`); }
+if (SHEET || TO === 6 || BACK) await sheetOf(PLAY, path.join(PICS, 'sheet.jpg'), 6);
+if (SHEET || RECORDS) await sheetOf(path.join(PICS, 'records'), path.join(PICS, 'records-sheet.jpg'), 4);
+if (SHEET || SIZES) await sheetOf(path.join(PICS, 'sizes'), path.join(PICS, 'sizes-sheet.jpg'), 6);
+if (SHEET || CARELESS) await sheetOf(path.join(PICS, 'careless'), path.join(PICS, 'careless-sheet.jpg'), 4);
+console.log('\nwhat is "next" on each picture:'); for (const n of nextLog) console.log('  ' + n);
+console.log(`\nproblems: ${problems.length}`); for (const q of [...new Set(problems)]) console.log('  ' + q);
+if (browser) await browser.close(); srv.close(); process.exitCode = problems.length ? 1 : 0;

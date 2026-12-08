@@ -1,0 +1,87 @@
+/* The Wildlife Detective look of the Mission Debrief and Florence's three questions, on top of ../../../debrief/debrief.css (loaded before this file).
+   The board is a spread of the child's detective notebook: a spiral notebook in the child's colour with lined paper, laid over Kingfisher Pool at dawn with a
+   margin all round, never dimmed. The rings, the ribbon and the strap are only alive (data-toy): no yellow and no button look. */
+
+/* while the debrief or a question shows, the scene's targets and outlines are out of the way, and Florence's question is at least 20 pixels */
+body.debrief #targets, body.debrief #marks, body.quiz #targets, body.quiz #marks { display: none; }
+body.quiz .band .say, body.quiz .band .say p { font-size: 21px; line-height: 1.3; }
+#acts .dq-skip { margin-right: auto; }
+body.debrief #acts, body.quiz #acts { flex-wrap: nowrap; }
+
+/* ---- the notebook ------------------------------------------------------------------------------------------------------------------------------ */
+.dq-board.wd-board { top: 74px; bottom: 14px; align-items: flex-start; }
+.wd-nb { position: relative; width: min(1100px, 100%); max-height: 100%; display: flex; flex-direction: column; padding: 16px 12px 12px; background: var(--mine);
+  border: 3px solid var(--ui-ink); border-radius: 14px; box-shadow: 0 8px 0 rgba(31, 42, 68, 0.45), 0 12px 30px rgba(31, 42, 68, 0.3); }
+.wd-rings { position: absolute; z-index: 3; left: 34px; right: 34px; top: -13px; display: flex; justify-content: space-between; }
+.wd-rings i { width: 12px; height: 26px; border: 3px solid #3b4660; border-radius: 7px; background: linear-gradient(90deg, #c9ced8, #f6f7fa 45%, #aab1bf); }
+.wd-ribbon { position: absolute; z-index: 0; left: 64px; bottom: -30px; width: 18px; height: 44px; background: #c0473a; border: 2px solid var(--ui-ink); border-top: 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
+.wd-strap { position: absolute; z-index: 2; right: -9px; top: 34%; width: 15px; height: 70px; background: #2b3550; border: 2px solid var(--ui-ink); border-radius: 6px; }
+.dq-sheet.wd-paper { position: relative; z-index: 1; min-height: 0; background: #fffdf6; border: 2px solid rgba(31, 42, 68, 0.3); border-radius: 8px; padding: 10px 16px 12px;
+  background-image: repeating-linear-gradient(#fffdf6 0 27px, #e2eaf2 27px 28px); }
+.wd-paper .dq-title { font-size: 24px; }
+.wd-paper .dq-head { margin-bottom: 10px; font-size: 19px; }
+.wd-board .dq-card .dq-pic { height: 84px; display: flex; align-items: center; justify-content: center; }
+.wd-board .dq-card.is-empty .dq-pic { height: 24px; }
+.wd-svg { display: block; width: 100%; height: 100%; }
+.wd-svg.wd-wide { border-radius: 6px; }
+
+/* the animals that came back, filled in the child's colour */
+.wd-animals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: center; gap: 2px 10px; width: 100%; height: 100%; }
+.wd-an { display: flex; flex-direction: row; align-items: center; gap: 6px; min-width: 0; }
+.wd-an svg { flex: none; width: 36px; height: 36px; fill: var(--mine); fill-opacity: 0.3; stroke: var(--mine); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.wd-an small { font: 700 14px/1 var(--ui-body); color: var(--ui-ink); }
+/* Spotter's label: a guess, violet and dotted, as in the levels */
+.wd-slip { display: inline-block; padding: 8px 12px; background: #fbf9ff; border: 3px dotted var(--guess); border-radius: 10px; font: 600 17px/1.3 var(--ui-body); color: #3b2f5e; }
+.wd-slip b { color: #6d3fe0; }
+.wd-slip .lamps { display: block; margin-top: 3px; }
+.wd-slip.big { font-size: 22px; padding: 12px 16px; }
+/* the plans tried, in order */
+.wd-plans { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; height: 100%; }
+.wd-plan { display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: 108px; padding: 3px 4px; border: 2px solid transparent; border-radius: 8px; text-align: center; }
+.wd-plan svg { width: 46px; height: 40px; }
+.wd-plan small { font: 700 14px/1.1 var(--ui-body); color: var(--ui-ink); }
+.wd-plan.kept { border-color: var(--c); background: #fff; }
+.wd-arrow { font: 800 22px/1 var(--ui-display); color: var(--ui-ink); }
+/* the case board with the pinned theory */
+.wd-cork { display: flex; gap: 6px; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 6px; background: #d9b27c; border: 2px solid #8a6238; border-radius: 6px; }
+.wd-th { position: relative; flex: 1; padding: 6px 5px; background: #fff; border: 2px solid #b9c1cf; border-radius: 4px; font: 700 14px/1.15 var(--ui-body); color: var(--ui-ink-soft, #4a5570); text-align: center; transform: rotate(-1.5deg); }
+.wd-th:nth-child(2) { transform: rotate(1.2deg); }
+.wd-th.pinned { border: 3px solid var(--c); color: var(--ui-ink); transform: rotate(0) scale(1.06); }
+.wd-th.pinned i { position: absolute; left: 50%; top: -7px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--c); border: 2px solid var(--ui-ink); }
+
+/* ---- the questions --------------------------------------------------------------------------------------------------------------------------------- */
+.dq-q.wd-q { top: 74px; bottom: 14px; grid-template-columns: minmax(0, 1.2fr) minmax(320px, 1fr); }
+.wd-q .dq-ev { background: #fffdf6; }
+.wd-q .dq-place { padding: 4px 10px 5px; background: rgba(255, 253, 246, 0.94); border-radius: 8px; }
+.wd-q1 { display: flex; align-items: center; gap: 18px; }
+.wd-q1pic { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.wd-q1pic svg { height: 170px; }
+.wd-cap { margin: 0; font: 700 17px/1.3 var(--ui-body); color: var(--ui-ink); }
+.wd-q2 svg { height: 230px; }
+.wd-q3 { display: flex; align-items: flex-end; justify-content: center; gap: 20px; }
+.wd-buoy, .wd-tube { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.wd-buoy svg { width: 190px; height: 190px; }
+.wd-tube svg { width: 76px; height: 190px; }
+.wd-said { max-width: 200px; font: 600 17px/1.3 var(--ui-body); color: var(--ui-ink); text-align: center; }
+.wd-said b { font-weight: 800; }
+.wd-qpics .dq-picans .dq-pic { height: 70px; padding: 4px 8px; }
+.wd-qpics .dq-answers { gap: 10px; }
+.wd-svg.wd-ans { height: 100%; }
+.wd-hopping { animation: wd-hop 900ms var(--ui-ease-pop, ease) both; }
+@keyframes wd-hop { 30% { transform: translateY(-14px) rotate(-3deg); } 60% { transform: translateY(3px) rotate(1deg); } }
+.dq-big { top: 74px; }
+.dq-bigcard .dq-pic { height: 260px; display: flex; align-items: center; justify-content: center; }
+.dq-bigcard .wd-an small, .dq-bigcard .wd-plan small, .dq-bigcard .wd-th { font-size: 17px; }
+.dq-bigcard .wd-an svg { width: 90px; height: 90px; }
+.dq-bigcard .wd-plan { max-width: 150px; } .dq-bigcard .wd-plan svg { width: 70px; height: 60px; }
+
+/* smaller pictures: 1280 by 720, 1366 by 768 and 1024 by 768 */
+@media (max-height: 800px) {
+  .wd-paper .dq-title { font-size: 22px; } .dq-sheet.wd-paper { padding: 8px 14px 10px; gap: 4px; } .wd-paper .dq-head { margin-bottom: 8px; }
+  .wd-board .dq-card .dq-pic { height: 76px; } .wd-board .dq-card { padding-top: 12px; }
+  .wd-q1pic svg { height: 140px; } .wd-q2 svg { height: 200px; } .wd-buoy svg { width: 160px; height: 160px; } .wd-tube svg { width: 64px; height: 160px; }
+  .wd-slip.big { font-size: 20px; }
+}
+@media (max-width: 1100px) { .wd-q1 { flex-direction: column; align-items: stretch; } .wd-q1pic svg { height: 110px; } .dq-q.wd-q { grid-template-columns: minmax(0, 1fr) minmax(300px, 1fr); } }
+/* a big screen (1920 by 1080): drawn larger so that it fills the picture as it does on a laptop */
+@media (min-width: 1600px) and (min-height: 950px) { .dq-board.wd-board, .dq-q.wd-q, .dq-big { zoom: 1.3; } .dq-board.wd-board, .dq-q.wd-q, .dq-big { top: 60px; } }

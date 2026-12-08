@@ -40,6 +40,7 @@ const W = {
   purple: 'Pip has never seen a purple tomato. What will Pip do with them? Start the belt and see.',
   purpleWhy: 'Click a purple tomato to see why.',
   purpleCard: "These tomatoes are ripe. But they are dark, and the closest example in Pip's book was a brown, rotten one. Pip did not get worse. The tomatoes changed, and the book did not.",
+  toPages: 'Go on to the four new pages',   // * (repair round, 7 December: a plain way on after the purple result)
   pages: 'Here are four more pages. Which of the new tomatoes should Pip have as examples?',
   nowAll: (c) => `Now Pip sorted ${c.right} of ${c.n}. Pip can sort purple tomatoes because you showed Pip purple examples.`,
   again: 'You can change the examples again, or go on.',
@@ -220,7 +221,7 @@ function dropOn(c, z, dragged) {
 }
 // Grandad Joe says what a tomato in the crate is when the pointer is over it
 let joeFor = null;
-function hoverJoe(e) { if (!(phase === 'fill' || phase === 'pages') || held) return; const p = first(choicePicks(), e); const c = p && p.mesh.userData.choice; if (!c || c.page) { joeFor = null; return; } if (c === joeFor) return; joeFor = c;
+function hoverJoe(e) { if (!(phase === 'fill' || phase === 'pages') || held) return; const p = first(choicePicks(), e); const c = p && p.mesh.userData.choice; if (!c || c.page) { if (joeFor) P.joe.look(false); joeFor = null; return; }   // repair, 7 Dec: Grandad Joe looks up again when the pointer leaves the tomato if (c === joeFor) return; joeFor = c;
   const t = c.thing; bubble(bJoe, t.truth === 'Rotten' ? (t.skin === 'mouldy' ? W.joe.mouldy : W.joe.wrinkled) : W.joe[t.truth], 2.6); P.joe.lookAt3(...worldOf(c.m).toArray()); }
 
 // ---- the belt ---------------------------------------------------------------------------------------------------------------------------------------
@@ -298,7 +299,8 @@ async function showResult(res, { instant = false, again = false } = {}) {
   // what can be clicked now: the tomatoes to look at, the try-again button and the button that moves on
   makeResultPicks(res); drawTries(res.kind); farmWin.shown = res;
   if (res.kind === 'first') { setAct(W.change, () => changeExamples()); setTray([btn(W.goOn, 'sun tt-go', () => { C.moveOn++; goPurple(); })]); }
-  else if (step9) { setAct(null); setTray([]); if (!c.wrong) setTimeout(() => { if (me === flow && part === 2 && phase === 'result') startPages(); }, 2600 / SPEED); }
+  // the purple tomatoes can be clicked to see why, and a plain button also moves on, so that a child who does not click one is never stuck
+  else if (step9) { setAct(null); setTray(c.wrong ? [btn(W.toPages, 'sun tt-go', () => { if (phase === 'result' && farmWin.step === 'purple-result') { C.moveOn++; startPages(); } })] : []); if (!c.wrong) setTimeout(() => { if (me === flow && part === 2 && phase === 'result') startPages(); }, 2600 / SPEED); }
   else { setAct(W.changeNew, () => startPages(true)); setTray([btn(W.finish, 'sun tt-go', () => { C.moveOn++; endStep(); })]); }
 }
 function clutchCap() { const arm = P.joe.joints.armR; const r0 = arm.sh.rotation.clone(), e0 = arm.el.rotation.clone(); tw(0.4, (k) => { arm.sh.rotation.set(r0.x + (-2.5 - r0.x) * k, 0, r0.z + (-0.5 - r0.z) * k); arm.el.rotation.x = e0.x + (-1.3 - e0.x) * k; }).then(() => sleep(1.8)).then(() => tw(0.5, (k) => { arm.sh.rotation.set(-2.5 + (r0.x + 2.5) * k, 0, -0.5 + (r0.z + 0.5) * k); arm.el.rotation.x = -1.3 + (e0.x + 1.3) * k; })); P.joe.face('wince'); setTimeout(() => P.joe.face('smile'), 2600); }
@@ -368,7 +370,7 @@ async function nellBrings(me) {
   const n = P.nell, from = n.position.clone(), to = V(...P.at(-1.18, 0, 2.35)); const box1 = group(null); box(box1, 0, 0, 0, 0.42, 0.18, 0.3, mat('#b88a58', { tex: 'planks', rough: 0.85 })); n.hold(box1, 'R', [0.18, -0.2, 0.18]);
   n.pose('hold'); n.lookAt3(...worldOf(P.tray).toArray()); nellWalking = true;
   await tw(2.0, (k) => { n.position.lerpVectors(from, to, ease(k)); n.rotation.y = 0.6 + (-0.9 - 0.6) * Math.min(1, k * 2); }); if (me !== flow) return;
-  nellWalking = false; n.pose('hold'); await tw(0.4, (k) => { box1.position.y = -0.2 - 0.25 * k; }); box1.parent && box1.parent.remove(box1); n.pose('stand'); n.face('smile');
+  nellWalking = false; n.pose('hold'); await tw(0.4, (k) => { box1.position.y = -0.2 - 0.25 * k; }); box1.parent && box1.parent.remove(box1); n.pose('stand'); n.face('smile'); n.look(false);   // repair, 7 Dec: she stops looking down at the tray once the crate is down
 }
 let nellWalking = false;
 function startPages(again = false, keepCard = false) {
@@ -397,7 +399,7 @@ async function endStep(instant = false) {
   await tw(1.4, (k) => { pip.position.lerpVectors(b, c, ease(k)); }); if (me !== flow) return;
   P.nell.lookAt3(...worldOf(pip).toArray()); P.nell.pose('hold'); await sleep(0.5);
   const top = P.stack; R.attach(full); const fp = full.position.clone(), tp = inR(worldOf(top, [0, 0.9, 0]));
-  await tw(0.9, (k) => { full.position.lerpVectors(fp, tp, ease(k)); full.position.y += Math.sin(Math.PI * k) * 0.25; }); sound('knock'); P.nell.pose('stand'); P.nell.face('grin'); pip.wave();
+  await tw(0.9, (k) => { full.position.lerpVectors(fp, tp, ease(k)); full.position.y += Math.sin(Math.PI * k) * 0.25; }); sound('knock'); P.nell.pose('stand'); P.nell.face('grin'); pip.wave(); setTimeout(() => P.nell.look(false), 1200);   // repair, 7 Dec: she stopped looking at Pip, so her head no longer stays twisted after she walks on
 }
 
 // ---- the living place: Nell comes and goes through the doors with crates, Pepper walks in now and then -----------------------------------------------------------

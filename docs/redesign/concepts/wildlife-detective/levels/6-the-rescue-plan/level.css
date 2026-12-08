@@ -1,0 +1,137 @@
+/* The Rescue Plan: what this level adds to the kit's page. Every size of words is 14 pixels or more. Yellow is kept for what can be clicked:
+   the plan cards, the rope loops, the heap plate, the bars for the barrier, the small pictures of earlier tries and the buttons.
+   Violet is kept for Spotter's and Buoy 3's answers. The sign of the day is amber on dark, never yellow. */
+html, body { background: #2a2440; }
+:root { --paper: #fffaf0; --brick: #7a2e1f; }
+
+/* ---- the band: Florence's words with the buttons under them, and the tray across the bottom ---- */
+.band .right { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "say" "acts" "tray"; align-items: start; gap: 8px 16px; }
+.band .say { grid-area: say; max-width: 980px; }
+.band .tray { grid-area: tray; justify-content: flex-start; align-items: stretch; }
+.band .tray:empty { display: none; }
+#acts { grid-area: acts; display: flex; flex-wrap: wrap; gap: 10px 14px; }
+#acts:empty { display: none; }
+#say:empty { display: none; }
+#acts .btn { animation: pulse2 0.5s ease-in-out 2; } @keyframes pulse2 { 50% { scale: 1.05; } }
+.top .step:empty { flex: 1; }
+
+/* ---- the pile of evidence in the top right (as in the earlier levels) ---- */
+.top .evid { display: flex; gap: 4px; align-items: center; margin-left: auto; padding: 5px 9px; background: var(--ui-paper); border: 3px solid var(--ui-ink); border-radius: 999px; box-shadow: var(--ui-shadow-rest); }
+.top .evid svg { width: 30px; height: 30px; fill: none; stroke: #9aa2b4; stroke-width: 2; stroke-dasharray: 2.5 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.top .evid svg.on { stroke: var(--mine); stroke-dasharray: none; stroke-width: 2.6; fill: color-mix(in srgb, var(--mine) 22%, transparent); }
+
+/* ---- the plan cards: yellow, each with a picture and a sentence; the one the child pinned carries the pin ---- */
+.plancard { position: relative; display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 10px; align-items: center; width: 330px; min-height: 108px; padding: 8px 12px 8px 8px; background: var(--ui-sun); border: 3px solid var(--ui-ink); border-radius: 16px;
+  box-shadow: var(--ui-shadow-press); text-align: left; cursor: pointer; font: inherit; color: var(--ui-ink); transition: transform 90ms, box-shadow 90ms; }
+.plancard:hover { transform: translateY(-3px); box-shadow: 0 8px 0 var(--ui-ink); background: #ffdc78; }
+.plancard:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ui-ink); }
+.plancard img { width: 132px; height: 88px; object-fit: cover; border-radius: 8px; border: 2px solid var(--ui-ink); }
+.plancard b { display: block; font: 800 19px/1.15 var(--ui-display); margin-bottom: 3px; }
+.plancard small { display: block; font: 600 15px/1.25 var(--ui-body); }
+.mypin { position: absolute; top: -12px; right: 14px; width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff 0 14%, var(--mine) 16%); border: 3px solid var(--ui-ink); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35); }
+.mypin::after { content: ""; position: absolute; left: 50%; top: 100%; width: 3px; height: 10px; margin-left: -1.5px; background: #4a4f55; }
+
+/* the small Day 21 pictures of earlier tries, with their plan's name: yellow frames, because each can be clicked to see its proofs again */
+.trythumb { display: grid; grid-template-rows: auto auto; gap: 3px; width: 150px; padding: 4px 4px 5px; background: var(--ui-sun); border: 3px solid var(--ui-ink); border-radius: 12px; box-shadow: 0 4px 0 var(--ui-ink); cursor: pointer; font: 800 14px/1.15 var(--ui-body); color: var(--ui-ink); }
+.trythumb img { width: 100%; height: 58px; object-fit: cover; border-radius: 6px; border: 2px solid var(--ui-ink); }
+.trythumb:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--ui-ink); }
+
+/* ---- the layer over the picture ---- */
+#ov { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+#ov > * { pointer-events: auto; }
+#targets { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+#targets > button { pointer-events: auto; }
+
+/* the ranger's words, beside her head */
+.rsay { position: absolute; z-index: 9; max-width: 300px; padding: 9px 14px 11px; background: var(--paper); border: 3px solid var(--ui-ink); border-radius: 14px; box-shadow: var(--ui-shadow-rest); font: 600 18px/1.3 var(--ui-body); pointer-events: none !important; }
+.rsay::after { content: ""; position: absolute; left: var(--tail, 20px); bottom: -14px; border: 10px solid transparent; border-top-color: var(--ui-ink); border-bottom: 0; transform: translateX(-60%) skewX(30deg); }
+.rsay[hidden] { display: none; }
+.rsay b { display: block; font: 800 15px/1.2 var(--ui-display); color: #3f6a44; }
+.rsay p { margin: 2px 0 0; }
+
+/* the rope loops on the rafts: yellow rings of 64 pixels, and the heap plate on the bank */
+.loop { position: absolute; width: 64px; height: 64px; margin: -32px 0 0 -32px; padding: 0; border-radius: 50%; border: 6px solid #ffdf3d; background: rgba(255, 223, 61, 0.22); cursor: grab; touch-action: none; user-select: none;
+  box-shadow: 0 0 0 3px rgba(31, 42, 68, 0.7), inset 0 0 0 3px rgba(31, 42, 68, 0.45), 0 0 16px rgba(255, 223, 61, 0.55); animation: breathe 1.8s ease-in-out infinite; transition: background 0.12s; }
+.loop svg { width: 34px; height: 34px; fill: none; stroke: var(--ui-ink); stroke-width: 3.4; stroke-linecap: round; pointer-events: none; }
+.loop:hover { background: rgba(255, 223, 61, 0.45); }
+.loop:active { cursor: grabbing; }
+.loop.chosen { background: #ffdf3d; outline: 4px dashed #fff; outline-offset: 3px; }
+@keyframes breathe { 50% { box-shadow: 0 0 0 3px rgba(31, 42, 68, 0.7), inset 0 0 0 3px rgba(31, 42, 68, 0.45), 0 0 26px rgba(255, 223, 61, 0.9); } }
+.loop[hidden], .heapplate[hidden] { display: none; }
+.heapplate { position: absolute; transform: translate(-50%, -50%); display: grid; grid-template-columns: 44px auto; align-items: center; gap: 6px; padding: 8px 16px 8px 10px; min-height: 64px; background: #ffdf3d; border: 3px solid var(--ui-ink); border-radius: 18px;
+  box-shadow: 0 6px 0 var(--ui-ink), 0 0 20px rgba(255, 223, 61, 0.6); cursor: pointer; font: 800 18px/1.1 var(--ui-display); color: var(--ui-ink); transition: transform 0.12s; }
+.heapplate svg { width: 44px; height: 44px; fill: #6f9a3a; stroke: var(--ui-ink); stroke-width: 2.6; stroke-linejoin: round; }
+.heapplate.target { animation: nodh 0.9s ease-in-out infinite; } @keyframes nodh { 50% { transform: translate(-50%, calc(-50% - 5px)); } }
+.heapplate.near { transform: translate(-50%, -50%) scale(1.12); background: #ffe873; }
+
+/* the bars for the barrier: thick yellow lines with a wide edge of ink, and their names; the child's arrow from level 4, faint */
+svg.bars { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+svg.bars .bar { stroke: #ffdf3d; stroke-width: 14; stroke-linecap: round; filter: drop-shadow(0 0 2px #1f2a44) drop-shadow(0 0 2px #1f2a44) drop-shadow(0 0 10px rgba(255, 223, 61, 0.7)); }
+svg.bars .bar.hov { stroke-width: 18; }
+svg.bars .bar.placed { stroke: var(--mine); stroke-width: 8; stroke-dasharray: 2 14; filter: drop-shadow(0 0 2px #fff); }
+svg.bars .barhit { stroke: transparent; stroke-width: 52; stroke-linecap: round; pointer-events: stroke; cursor: pointer; }
+svg.bars .rope { fill: none; stroke: #ffdf3d; stroke-width: 4; stroke-dasharray: 7 4; filter: drop-shadow(0 0 1.5px #1f2a44); }
+svg.bars .arrow4 { fill: none; stroke: var(--mine); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; opacity: 0.5; }
+.tlabel { position: absolute; padding: 7px 12px 8px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 12px; box-shadow: 0 4px 0 var(--ui-ink); font: 800 17px/1.2 var(--ui-display); color: var(--ui-ink); white-space: nowrap; width: max-content; cursor: pointer; transition: transform 0.1s; }
+.tlabel:hover { transform: translateY(-2px); }
+.tlabel.placed { border-color: var(--mine); box-shadow: 0 4px 0 var(--mine); }
+.tlabel[hidden] { display: none; }
+
+/* the round picture of the job, at the top right */
+.inset { position: absolute; right: 26px; top: 82px; width: 320px; height: 320px; border-radius: 50%; overflow: hidden; border: 6px solid #fff; box-shadow: 0 0 0 4px var(--ui-ink), 0 12px 24px rgba(0, 0, 0, 0.45); animation: insetIn 0.4s var(--ui-ease-pop, ease) both; pointer-events: none !important; }
+.inset canvas { width: 100%; height: 100%; display: block; }
+.inset.out { transition: opacity 0.4s, transform 0.4s; opacity: 0; transform: scale(0.8); }
+.inset[hidden] { display: none; }
+@keyframes insetIn { from { transform: scale(0.6); opacity: 0; } }
+
+/* the proofs: large pictures first, then the words, then a mark beside each (not colour alone: a tick, a dash or a cross) */
+.proofs { position: absolute; left: 0; right: 0; bottom: 12px; display: flex; justify-content: center; align-items: flex-end; gap: 14px; padding: 0 16px; pointer-events: none !important; }
+.proofs[hidden] { display: none; }
+.proof { position: relative; margin: 0; width: 232px; padding: 6px 6px 8px; background: var(--paper); border: 3px solid var(--ui-ink); border-radius: 14px; box-shadow: 0 6px 0 rgba(31, 42, 68, 0.6), 0 12px 22px rgba(0, 0, 0, 0.35); animation: proofIn 0.35s var(--ui-ease-pop, ease) both; pointer-events: auto; }
+.proof.big { width: 300px; }
+.proof .ph { position: relative; }
+.proof img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 8px; border: 2px solid var(--ui-ink); }
+.proof figcaption { display: grid; grid-template-columns: minmax(0, 1fr) 34px; align-items: center; gap: 4px 6px; margin-top: 6px; font: 700 16px/1.25 var(--ui-body); color: var(--ui-ink); }
+.proof figcaption .reading { grid-column: 1; font: 600 15px/1.2 var(--ui-body); font-style: normal; color: #3b2f5e; background: #fbf9ff; border: 2px dotted var(--guess); border-radius: 8px; padding: 2px 7px; justify-self: start; }
+.proof figcaption .reading b { color: #6d3fe0; }
+.proof .mark { grid-column: 2; grid-row: 1 / span 2; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; border: 3px solid var(--ui-ink); font: 900 20px/1 var(--ui-display); font-style: normal; background: #fff; animation: markIn 0.3s var(--ui-ease-pop, ease) both; }
+.proof .mark.g { background: #d6f0dc; color: #1f6a3a; } .proof .mark.f { background: #efe9dc; color: #4a4030; } .proof .mark.p { background: #f6d6d0; color: var(--brick); }
+.proof .mark[hidden] { display: none; }
+@keyframes proofIn { from { transform: translateY(24px) scale(0.92); opacity: 0; } }
+@keyframes markIn { from { transform: scale(0.3); } }
+/* Spotter's answer on the underwater picture: violet and dotted, because it is a machine's guess; once the child agrees, ringed in the child's colour */
+.spot { position: absolute; left: 8px; right: 8px; bottom: 8px; padding: 5px 9px 6px; background: rgba(251, 249, 255, 0.94); border: 3px dotted var(--guess); border-radius: 10px; font: 700 16px/1.25 var(--ui-body); color: #3b2f5e; }
+.spot b { color: #6d3fe0; }
+.spot .sure { font-size: 14px !important; vertical-align: -2px; }
+.spot.agreed { box-shadow: 0 0 0 4px #fff, 0 0 0 8px var(--mine); }
+
+/* the sheets that open over the picture: the field guide, the case board and an earlier try */
+.sheet { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(20, 16, 36, 0.45); z-index: 20; }
+.sheet[hidden] { display: none; }
+.page { width: min(620px, 92%); max-height: calc(100% - 90px); overflow: auto; padding: 16px 20px 18px; background: var(--paper); border: 4px solid var(--ui-ink); border-radius: 20px; box-shadow: var(--ui-shadow-rest); display: grid; gap: 10px; justify-items: start; animation: proofIn 0.3s var(--ui-ease-pop, ease) both; }
+.page h2 { margin: 0; font: 800 24px/1.15 var(--ui-display); color: var(--ui-ink); }
+.page.guide img { width: 100%; border-radius: 12px; border: 3px solid var(--ui-ink); }
+.page.tryview { width: min(1000px, 94%); }
+.page .proofs.inline { position: static; padding: 0; justify-content: flex-start; flex-wrap: wrap; }
+.page .proofs.inline .proof { animation: none; width: 210px; }
+/* the button that closes a sheet sits at its top, beside the title, so it is always in sight */
+.page header { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; }
+.page header .btn { flex: none; }
+.page.guide img { max-height: calc(100vh - 470px); min-height: 160px; object-fit: cover; }
+.tryrow { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; }
+.page.tryview .proofs.inline .proof { width: 180px; }
+.page p.trysay { margin: 0; font: 600 18px/1.35 var(--ui-body); color: var(--ui-ink); }
+.brow { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: 12px; align-items: center; width: 100%; padding: 8px 12px; border: 3px solid var(--ui-ink); border-radius: 12px; background: #fff; font: 700 17px/1.25 var(--ui-body); }
+.brow p { margin: 0; }
+.brow.pinned { box-shadow: 0 0 0 4px var(--mine); }
+.hbar { display: block; height: 18px; border-radius: 9px; background: #e8e0cf; border: 2px solid var(--ui-ink); overflow: hidden; }
+.hbar i { display: block; height: 100%; background: #4f9a6a; } .hbar.down i { background: #b9786a; }
+.brow .mypin { right: -8px; top: -14px; }
+.page ul { margin: 0; padding-left: 20px; font: 600 16px/1.3 var(--ui-body); color: #3b2f5e; }
+.page ul b { color: var(--brick); }
+
+/* a sheet of every picture, for checking them (?at=pictures) */
+.picsheet { width: 96%; max-height: 96%; overflow: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; background: rgba(0, 0, 0, 0.7); padding: 8px; }
+.picsheet figure { margin: 0; color: #fff; font: 700 14px/1.2 var(--ui-body); } .picsheet img { width: 100%; border-radius: 4px; }
+
+@media (max-height: 800px) { .proof { width: 200px; } .proof.big { width: 260px; } .proof figcaption { font-size: 15px; } .plancard { width: 300px; grid-template-columns: 118px minmax(0, 1fr); min-height: 96px; } .plancard img { width: 118px; height: 78px; } .plancard small { font-size: 14px; } .plancard b { font-size: 17px; } }

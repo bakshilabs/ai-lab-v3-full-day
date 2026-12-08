@@ -11,6 +11,7 @@ import { buildCity, CAMERAS, COLOURS } from '../../city/city.js';
 import { buildLand, buildNeighbours } from '../../city/ground.js';
 import { citizen } from '../../city/people.js';
 import { inPlot, PLACES } from '../../city/layout.js';
+import { makeLures } from '../../../pressable/pressable.js';
 import { buildWorld, TOWNS } from '../../../city-streets/journey/world.js';
 import { rideTram } from './ride-tram.js';
 import { lanternPole, switchSign, canalRing, pollutionBank, glowSprite, YELLOW } from './props.js';
@@ -31,7 +32,7 @@ const W = {
   chosen: 'That is your light. Everything you power tonight will shine with it.',
   switchOn: 'It is evening and the city is dark. Switch on the city. Click any sign.',
   engine: 'The jars are nearly empty. The Old Engine has started, and it makes pollution.',
-  allOn: 'Everything is on, but the jars are empty and the Old Engine is working hard. This happens here every evening.',
+  allOn: 'Everything is on, but the jars are nearly empty and the Old Engine is working hard. This happens here every evening.',
   job: 'Amara says the city switches things on and hopes. She wants to know ahead of time what tomorrow will need. This machine is the Forecaster. It makes careful guesses about tomorrow. For one day and one night, you are the grid keeper.',
   go: 'Go to the city map',
   jarsLeft: (n) => `Jars of light left: ${n}`,
@@ -122,8 +123,11 @@ hitBox(s, ringG, 0, 0, 0, 15, 5, 15, () => jStage === 'map', () => setOff());
 
 // ---- the square: Amara, the family, the Forecaster's cart, the lanterns and the signs --------------------------------------------------------
 const toEye = (x, z) => Math.atan2(SQ.eye[0] - x, SQ.eye[2] - z);
-const AMARA = [8.85, 0, 11.06];
-P.amara.at(...AMARA).face(toEye(AMARA[0], AMARA[2]) + 0.25); P.amara.look(SQ.eye);
+// (joined game, 7 Dec 2026) Amara stands a little nearer and is drawn a little larger, so that she reaches about 200 pixels as the brief asks;
+// and the beads of light are drawn a little less bright in this close view, so that the child's colour still shows once everything is lit
+const AMARA = [9.35, 0, 11.9];
+P.amara.at(...AMARA).face(toEye(AMARA[0], AMARA[2]) + 0.25); P.amara.look(SQ.eye); P.amara.root.scale.setScalar(1.14); if (P.amara.lantern) { P.amara.lantern.scale.setScalar(1.0); P.amara.lantern.traverse((o) => { if (o.isMesh && o.material && o.material.color && Math.max(o.material.color.r, o.material.color.g, o.material.color.b) > 1) { o.material = o.material.clone(); o.material.color.multiplyScalar(0.5); } }); }
+if (city.beads && city.beads.mesh) city.beads.mesh.material.color.setScalar(0.42);
 // the warm light of her lantern on her face and coat, so that she reads clearly at the left of the evening picture
 const amaraGlow = new THREE.PointLight('#ffcf8a', 0, 4.5, 1.4); amaraGlow.position.set(AMARA[0] + 0.5, 1.6, AMARA[2] + 0.75); city.root.add(amaraGlow);
 // the family step off the tram and walk to the right of the square; these are where they stop (parentA, olderChild, youngerChild, parentB)
@@ -159,6 +163,13 @@ for (const k of KINDS) { const a = SIGN_AT[k], u = (a.i - 2.5) * ROW.step, sg = 
   sg.pick = hitBox(s, sg.board, 0, -0.98, 0, 1.36, 1.5, 0.4, () => phase === 'switch' && !lit[k], () => doSwitch(k));
   sg.name = plate(s, W.districts[k], screenAt(u, ROW.v - ROW.name, ROW.d), 'name under'); sg.name.hide = true; signs[k] = sg; }
 const ring = canalRing(city.root), smog = pollutionBank(city.root);
+// what can be pressed (owner, 7 Dec 2026; ../../CLICK-AUDIT.md): the shared lures, a pulsing yellow ring, a soft beam and sparkles, on the tram's ring on
+// the world map while it waits to be clicked, and at the foot of each switch sign while it can be switched on. The lanterns keep their own yellow
+// rings, and their names are yellow plates that have the waiting effects. Owner, 8 Dec 2026: no glow, so the lures keep their pulsing ground ring
+// and lose the beam of light (the shared file no longer draws sparkles).
+const lures = makeLures(THREE, cam, canvas);
+lures.add(ringG, { r: 7.4, beam: 0, can: () => phase === 'journey' && jStage === 'map' && ringG.visible });
+for (const k of KINDS) { const sg = signs[k]; sg.lure = lures.add(sg.board, { y: -0.95, r: 0.8, beam: 0, can: () => phase === 'switch' && !lit[k] }); }
 const band = duskBand(city.root, SQ.eye), dfx = districtFx(city.root, PLACES);
 // the level's own things answer the pointer too (DIRECTION.md section 10), without looking like buttons: a lit sign wobbles and clicks, a lantern
 // whose colour can no longer be changed swings and rings softly, the people on the quay cheer, and a puff of pollution sags and coughs
@@ -333,7 +344,7 @@ function goMap() { if (phase !== 'end') return; counts.moveOn++; phase = 'left';
 
 // ---- every picture ------------------------------------------------------------------------------------------------------------------------------
 let smogStart = 0, held = false;
-s.tick = (t, dt) => { city.tick(t, dt); tram.tick(t, dt); for (const q of quay) q.tick(t, dt); world.tick(t);
+s.tick = (t, dt) => { city.tick(t, dt); tram.tick(t, dt); for (const q of quay) q.tick(t, dt); world.tick(t); lures.tick(t, (KINDS.map((k) => signs[k]).find((sg) => hover === sg.pick) || {}).lure || null);
   if (going && !held && phase === 'journey' && jT < T_STOP) setT(Math.min(T_STOP, jT + dt * SPEED));
   // Amara lifts her lantern in her left hand
   if (amaraLift > 0.001) { const A = P.amara.arms[0]; A.rotation.x = lerp(A.rotation.x, -2.2, amaraLift); }

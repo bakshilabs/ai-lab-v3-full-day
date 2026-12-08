@@ -10,9 +10,26 @@
 <link rel="stylesheet" href="../../../../ui/tokens.css">
 <link rel="stylesheet" href="../../../level-kit/kit.css">
 <link rel="stylesheet" href="level.css">
+<link rel="stylesheet" href="../../../pressable/pressable.css">
+<link rel="stylesheet" href="../../city/click.css">
+<style>
+  /* what can be pressed, and less clutter (owner, 7 Dec 2026; CLICK-AUDIT.md) */
+  /* the names of the windsock's stops only tell: white words with a thin dark edge, no box; the stop the windsock is at is in heavier words */
+  .wname { background: none; border: 0; box-shadow: none; color: var(--pc-white); text-shadow: var(--pc-halo); }
+  /* the names under the three small racks of the result sit on paper in the band: dark words, no edge */
+  .mname { color: var(--ui-ink); text-shadow: none; }
+  .wname.now { background: none; font-weight: 800; text-decoration: underline 2px; text-underline-offset: 3px; }
+  /* a handle or a rack that cannot be used now is not a faded button: it is out of sight */
+  .ring.off, .dn.off { visibility: hidden; }
+</style>
 </head>
 <body>
 <div id="fade"></div>
 <script type="module" src="level.js"></script>
+<script type="module">
+  import { clickLevel } from '../../city/click.js';
+  // the cloud's and the windsock's drag rings, the day-and-night switch and the racks of the sky cards are the most likely next press in their turn
+  clickLevel({ press: '.ring, .dn, .rack', pick: '.ring, .dn, .rack' });
+</script>
 </body>
 </html>

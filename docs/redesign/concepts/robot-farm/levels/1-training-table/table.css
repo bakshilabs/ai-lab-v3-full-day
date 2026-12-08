@@ -40,7 +40,7 @@
 .tt-try canvas { width: 96px; height: 40px; }
 
 /* the match card opens in the upper left of the picture, over the barn doors, never over the table */
-.rf-card { left: 16px !important; top: 72px !important; bottom: auto !important; transform: none !important; gap: 12px !important; padding: 12px 14px !important; max-width: 600px !important; }
+.rf-card { --rf-pic: 124px !important; left: 16px !important; top: 72px !important; bottom: auto !important; transform: none !important; gap: 12px !important; padding: 12px 14px !important; max-width: 600px !important; }
 .rf-card figure { width: 132px !important; }
 /* the stage lays every canvas in the picture over the whole picture; the card's two pictures must sit in their own figures */
 .rf-card canvas { position: static !important; inset: auto !important; display: block !important; margin: 0 auto !important; width: 124px !important; height: 124px !important; }

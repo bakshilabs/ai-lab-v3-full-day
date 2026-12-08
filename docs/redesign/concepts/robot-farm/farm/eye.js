@@ -22,10 +22,12 @@ let css = false; function style() { if (css) return; css = true; const s = docum
 .rf-eye.unsure .rf-win{border-color:#a8d8ff;animation:rfblink 1s infinite}.rf-eye.unsure .rf-q{display:block}
 @keyframes rfblink{50%{border-color:#5f8fbf}}
 .rf-eye .rf-name{margin-top:6px;background:#f6f1e6;border-radius:12px;padding:5px 10px;text-align:center;border:2px solid rgba(34,48,74,.18)}
-.rf-card{position:absolute;z-index:7;left:50%;bottom:18px;transform:translateX(-50%);display:none;gap:16px;align-items:flex-start;background:#f6f1e6;border-radius:22px;padding:16px 18px;border:3px solid rgba(34,48,74,.2);box-shadow:0 12px 30px rgba(20,24,40,.35);font:600 16px/1.35 var(--font-body,'Bricolage Grotesque',system-ui,sans-serif);color:#22304a;max-width:760px}
-.rf-card.on{display:flex}.rf-card figure{margin:0;text-align:center;width:180px}.rf-card figure b{display:block;margin-bottom:6px;font-weight:800}
-.rf-card canvas{width:168px;height:168px;border-radius:12px;background:#0f1724;image-rendering:pixelated}
-.rf-card p{margin:0;max-width:300px;align-self:center}`; document.head.append(s); }
+.rf-card{--rf-pic:clamp(96px,22vh,168px);position:absolute;z-index:7;left:50%;bottom:18px;transform:translateX(-50%);display:none;gap:10px;align-items:center;background:#f6f1e6;border-radius:22px;padding:12px 16px;border:3px solid rgba(34,48,74,.2);box-shadow:0 12px 30px rgba(20,24,40,.35);font:600 16px/1.35 var(--font-body,'Bricolage Grotesque',system-ui,sans-serif);color:#22304a;max-width:min(760px,calc(100% - 32px));max-height:calc(100% - 32px);box-sizing:border-box}
+.rf-card.on{display:flex}.rf-card figure{margin:0;text-align:center;width:calc(var(--rf-pic) + 12px);flex:none}.rf-card figure b{display:block;margin-bottom:6px;font-weight:800;font-size:15px;line-height:1.15;min-height:2.3em;display:flex;align-items:flex-end;justify-content:center}
+.view .rf-card canvas{position:static;inset:auto;display:block;margin:0 auto}
+.rf-card canvas{width:var(--rf-pic);height:var(--rf-pic);border-radius:12px;background:#0f1724;image-rendering:pixelated}
+.rf-card .rf-join{flex:none;align-self:flex-end;width:22px;height:4px;margin-bottom:calc(var(--rf-pic) / 2);border-radius:2px;background:#22304a;opacity:.55}
+.rf-card p{margin:0 0 0 6px;max-width:300px;align-self:center;flex:1 1 220px;min-width:180px}`; document.head.append(s); }
 
 export function robotEye(view, o = {}) { style(); const robot = o.robot || 'pip', el = document.createElement('div'); el.className = 'rf-eye'; el.style.setProperty('--trim', TRIM[robot]);
   const pos = { 'top-left': { left: '16px', top: '64px' }, 'top-right': { right: '16px', top: '64px' }, 'bottom-left': { left: '16px', bottom: '16px' }, 'bottom-right': { right: '16px', bottom: '16px' } }[o.corner || 'top-left']; Object.assign(el.style, pos);
@@ -42,7 +44,7 @@ export function robotEye(view, o = {}) { style(); const robot = o.robot || 'pip'
   e.clear(); return e; }
 
 export function matchCard(view, o = {}) { style(); const robot = o.robot || 'pip', el = document.createElement('div'); el.className = 'rf-card';
-  el.innerHTML = `<figure><b>What ${NAMES[robot]} saw</b><canvas width="168" height="168"></canvas></figure><figure><b>Its closest example</b><canvas width="168" height="168"></canvas></figure><p></p>`; view.append(el);
+  el.innerHTML = `<figure><b>What ${NAMES[robot]} saw</b><canvas width="168" height="168"></canvas></figure><i class="rf-join" aria-hidden="true"></i><figure><b>Its closest example</b><canvas width="168" height="168"></canvas></figure><p></p>`; view.append(el);
   const [a, b] = el.querySelectorAll('canvas'), p = el.querySelector('p');
   return { el, show({ seen, closest, cond = {}, closestCond = {}, words = '', picture = false }) { const xa = a.getContext('2d'), xb = b.getContext('2d'); xa.clearRect(0, 0, 168, 168); xb.clearRect(0, 0, 168, 168);
       paintMosaic(xa, seen, cond, 0, 0, 168); if (closest && picture) paintThing(xb, closest, 0, 0, 168, closestCond); else if (closest) paintMosaic(xb, closest, closestCond, 0, 0, 168); else { xb.fillStyle = '#0f1724'; xb.fillRect(0, 0, 168, 168); xb.fillStyle = '#a8d8ff'; xb.font = '700 17px system-ui'; xb.textAlign = 'center'; xb.fillText('No example', 84, 90); }

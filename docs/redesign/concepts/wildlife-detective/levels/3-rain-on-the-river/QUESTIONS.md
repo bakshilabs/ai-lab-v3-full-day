@@ -41,3 +41,11 @@ The brief gives no words for the steps below, so I wrote placeholders. Each is m
 - Is the short opening on the screen enough for the child to know the buoys' answers before sampling?
 - Should the canoe become the place for every sample at Kingfisher Pool?
 - Should the rain look move into the reserve?
+
+## Builder choices in the repairs of 7 Dec 2026
+
+- The scientist is drawn at 0.7 of his size and stands just past the end of the bench, so that his face is whole in the rack views.
+- The lab's digital clock is a small plate with green figures, "12:30", beside the lab's screen. The figures are a placeholder.
+- The weed on Buoy 3's sensor is drawn at one and a half times its size once the buoy is lifted.
+- The slot name for Kingfisher Pool is ringed in the child's colour once it has a tube, and the other buoys' plates are paler, so that the child knows where to look first.
+- The tester labels at the bench stand below their rings (the strips' label stays at the right).

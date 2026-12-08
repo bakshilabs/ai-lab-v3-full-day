@@ -42,3 +42,8 @@ All are placeholders, marked with a star comment in `level.js`.
 
 20. The stage's style places every canvas inside the picture over the whole picture. The farm's match card has two canvases, which were therefore laid on top of each other until I pinned them back in `table.css`. Other levels that use `matchCard` inside the picture may have the same fault.
 21. The farm has no sound for a moving belt, so the belt itself is silent.
+
+## Repair round, 7 December
+
+22. After the purple result a child who does not click a purple tomato was stuck, so a plain yellow button now moves on to the four new pages. The brief gives no words for it; the placeholder is "Go on to the four new pages", made like "Go on to the new crate".
+23. The heading boards on the book and the name boards on the crates were too small to read. They are larger now, the three headings stand a little wider apart than the columns (each still over its own column), and "Not ripe yet" is painted on two lines.
