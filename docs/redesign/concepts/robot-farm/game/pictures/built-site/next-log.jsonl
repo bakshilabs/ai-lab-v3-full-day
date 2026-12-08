@@ -7,3 +7,4 @@
 {"name":"map-after-0-opening","next":["Training Table"],"clipped":[],"note":false,"glow":[]}
 {"name":"map-1-training-table-sign-under-the-pointer","next":["Training Table"],"clipped":["Training Table by view"],"note":false,"glow":[]}
 {"name":"table-opens","next":[],"clipped":[],"note":false,"glow":[]}
+{"name":"table-book-full","next":["Start the belt"],"clipped":[],"note":false,"glow":[]}
