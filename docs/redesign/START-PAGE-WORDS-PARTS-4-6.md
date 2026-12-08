@@ -124,3 +124,17 @@ After:
 ## Test result
 
 `node --test tests/*.test.mjs` in `games/ecotown/game`: 630 tests, 630 pass, 0 fail. No test asserted the old wording for these three parts.
+
+## Start page opening paragraph and welcome film proposal (8 December 2026)
+
+**Changed: `games/ecotown/game/start.html`, line 188 (the opening paragraph).**
+
+Before: "Children plan an eco town with Florence, an AI helper. Then try jobs with drones, robots, self-driving cars, a film studio and a power control room. A teacher guides each part."
+
+After: "Children work with Florence, an AI helper, in six games: Eco Town, City Streets, Sky Routes, Robot Farm, Wildlife Detective and Power City. Each game takes about an hour. A teacher guides each part."
+
+**Other places checked.** A search of every html and js file under `games/ecotown/game` (leaving out `js/modules/`) for the old list found no other one-line summary of the six parts. The meta description in `start.html` line 7 says "build an eco town with an AI helper, then work with the machines of its future", which is still true, so it was left. The other matches are the welcome film `SCENES`, `TALK.roads` and `JOBS.roads` in `series.js`, which are not summaries and were left alone as asked. `leader.html`, the trailer and `index.html` have no such list.
+
+**Not applied: the welcome film scenes.** Proposed new titles and spoken lines, in the right order, are in `docs/redesign/WELCOME-FILM-WORDS-PROPOSAL.md`. They need recording again before use. The proposal also notes that the `florence` scene line still says Florence "is not always right".
+
+**Tests.** See the report: the full test run was done after this change.
