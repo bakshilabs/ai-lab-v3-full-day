@@ -37,7 +37,8 @@ const VO = path.join(SRC, 'voice');
 if (fs.existsSync(VO)) { fs.mkdirSync(path.join(OUT, 'voice'), { recursive: true }); for (const f of fs.readdirSync(VO)) if (/^pack-/.test(f)) fs.copyFileSync(path.join(VO, f), path.join(OUT, 'voice', f)); }
 
 // 2c. Florence's portrait, the build buttons' pictures (img/) and the build videos (videos/): plain paths
-for (const dir of ['img', 'videos']) { const from = path.join(SRC, dir); if (fs.existsSync(from)) fs.cpSync(from, path.join(OUT, dir), { recursive: true }); }
+// the welcome film (videos/welcome/) is not published: it is removed for now and will be rebuilt later (owner, 8 Dec 2026); its files stay in the source as a record
+for (const dir of ['img', 'videos']) { const from = path.join(SRC, dir); if (fs.existsSync(from)) fs.cpSync(from, path.join(OUT, dir), { recursive: true, filter: (f) => path.relative(path.join(SRC, 'videos'), f).split(path.sep)[0] !== 'welcome' }); }
 
 // 3. JS bundle: resolve the 'three' import map entries to the vendored files
 const vendor = path.join(SRC, 'vendor');
@@ -74,7 +75,7 @@ html = html.replace(/<script type="importmap">[\s\S]*?<\/script>\n?/, '')
   .replace('<script type="module" src="js/main.js"></script>', `<script type="module" src="assets/${jsName}"></script>`)
   .replace('<head>', '<head>\n<meta name="robots" content="noindex, nofollow">');
 fs.writeFileSync(path.join(OUT, 'play.html'), html);
-// 5a. the AI Lab start page is the site's front door (index.html): the welcome and the four parts.
+// 5a. the AI Lab start page is the site's front door (index.html): the six parts.
 // Its 3D island (js/home/island.js, with three.js) is a bundle of its own that hub.js loads after the first paint.
 const islandRes = await build({ entryPoints: [path.join(SRC, 'js', 'home', 'island.js')], bundle: true, format: 'esm', target: 'es2020', minify: true, legalComments: 'none', sourcemap: false, write: false, charset: 'utf8' });
 const islandJs = islandRes.outputFiles[0].text; const islandName = `island-${hash(islandJs)}.js`; fs.writeFileSync(path.join(A, islandName), islandJs);
@@ -85,7 +86,8 @@ let hub = fs.readFileSync(path.join(SRC, 'start.html'), 'utf8');
 hub = hub.replaceAll('fonts/', 'assets/fonts/').replace('<script type="module" src="js/hub.js"></script>', `<script type="module" src="assets/${hubName}"></script>`).replaceAll('href="index.html', 'href="play.html');
 fs.writeFileSync(path.join(OUT, 'index.html'), hub);
 // 5b. the club leader's one-page plan: a plain page, no scripts beyond its print button
-for (const page of ['leader.html', 'trailer.html', 'welcome.html']) if (fs.existsSync(path.join(SRC, page))) fs.writeFileSync(path.join(OUT, page), fs.readFileSync(path.join(SRC, page), 'utf8').replaceAll('href="start.html"', 'href="./"').replaceAll('href="index.html"', 'href="play.html"'));
+// (welcome.html is not published: the welcome film is removed for now, owner 8 Dec 2026)
+for (const page of ['leader.html', 'trailer.html']) if (fs.existsSync(path.join(SRC, page))) fs.writeFileSync(path.join(OUT, page), fs.readFileSync(path.join(SRC, page), 'utf8').replaceAll('href="start.html"', 'href="./"').replaceAll('href="index.html"', 'href="play.html"'));
 
 // 5c. the new Eco Town game (owner, 25 Nov 2026): the six levels of the redesign, joined into one game, replace the old Eco Town part on the start page.
 // The files are copied as they are from docs/redesign, keeping its folders, because the game opens each level's own page in a frame by a relative address.
@@ -126,8 +128,7 @@ for (const page of ['leader.html', 'trailer.html', 'welcome.html']) if (fs.exist
 fs.mkdirSync(path.join(OUT, 'home-music'), { recursive: true });
 fs.copyFileSync(path.join(here, '..', '..', 'docs', 'redesign', 'concepts', 'game', 'music', 'flowerbed-fields.mp3'), path.join(OUT, 'home-music', 'flowerbed-fields.mp3'));
 
-// 5d. the welcome page's one small script (it marks the welcome as watched)
-fs.copyFileSync(path.join(SRC, 'welcome-page.js'), path.join(OUT, 'welcome-page.js'));
+// 5d. (the welcome page's script, welcome-page.js, is no longer published: the welcome film is removed for now, owner 8 Dec 2026)
 
 // 6. security headers for Cloudflare Pages
 fs.copyFileSync(path.join(here, '_headers'), path.join(OUT, '_headers'));

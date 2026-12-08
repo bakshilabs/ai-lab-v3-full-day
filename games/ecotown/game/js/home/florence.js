@@ -1,6 +1,6 @@
 // Florence on the start page: the game's own 3D Florence (js/engine/florence.js), rendered ahead of time into a
 // sprite sheet (img/home/florence-sprite.webp: 6 columns × 5 rows of 340 × 440). Frames 0–3 breathe, 4–19 wave,
-// 20–29 point to her right (towards the welcome). She waves hello, points at the welcome, and waves when touched.
+// 20–29 point to her right. She waves hello, points, and waves when touched. (She used to point at the welcome card, removed for now on 8 Dec 2026.)
 // With reduced motion she stands still on frame 0.
 const COLS = 6, ROWS = 5;
 const range = (a, b) => Array.from({ length: b - a }, (_, i) => a + i);

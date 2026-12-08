@@ -55,8 +55,8 @@ export function progress(save, welcomeSeen = false, levelsDone = null) {
     town: levelsDone !== null ? state(townDone, levelsDone > 0) : state(townDone, !!(save && save.cells && (save.cells.length || labs))),
     townNote: levelsDone === null && labs ? `${labs} of 6 missions done` : '',
     ...Object.fromEntries(PARTS.filter((p) => p.id !== 'town').map((p) => [p.id, p.soon ? 'soon' : state(!!mods[p.id]?.done, !!mods[p.id])])),
-    // what to do next: the welcome, then the parts in order
-    next: !welcomeSeen ? 'welcome' : (PARTS.find((p) => !p.soon && state(p.id === 'town' ? townDone : !!mods[p.id]?.done, false) !== 'done')?.id || null),
+    // what to do next: the first part not done (the welcome film is removed for now, owner 8 Dec 2026; welcomeSeen is kept so callers still work)
+    next: PARTS.find((p) => !p.soon && state(p.id === 'town' ? townDone : !!mods[p.id]?.done, false) !== 'done')?.id || null,
   };
 }
 export const LABEL = { done: '✓ Done', started: '▶ Carry on', new: 'Not started yet', soon: 'Coming soon' };
