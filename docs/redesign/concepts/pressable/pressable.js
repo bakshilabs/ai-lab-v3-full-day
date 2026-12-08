@@ -95,6 +95,7 @@ export function makeLures(THREE, camera, canvas, { colour = '#ffd84a', bright = 
   function tick(t, hovered = null) { for (const q of list) { const on = !!q.can(); q.g.visible = on; if (!on) continue; const hov = hovered === q, grow = hov ? 1.25 : 1, k = (t * 0.7 + q.ph / 6.28) % 1, br = Math.sin(t * Math.PI + q.ph) * 0.5 + 0.5;
       q.ring.scale.setScalar((1 + k * 0.75) * grow); q.ringM.opacity = (1 - k) * 0.95; q.steady.scale.setScalar(grow * (1 + br * 0.08)); q.steadyM.opacity = 0.6 + br * 0.4;
       if (q.beamM) q.beamM.opacity = (q.small ? 0.03 : 0.05) + br * (q.small ? 0.04 : 0.08) + (hov ? 0.1 : 0);   // soft: a field of strong beams would hide the ground the child has to judge
-      if (t > q.next) { q.next = t + (q.small ? 0.7 : 0.35) + Math.random() * 0.4; q.g.getWorldPosition(w); const a = Math.random() * 6.28, h = Math.random() * Math.max(0.6, q.beam * 0.85); const p = toPage(w.x + Math.cos(a) * q.r, w.y + 0.2 + h, w.z + Math.sin(a) * q.r); if (p) sparkle(p[0], p[1], !q.small); } } }
+      if (false && t > q.next) {   // owner, 8 Dec 2026: no sparkles round a lure either
+        q.next = t + (q.small ? 0.7 : 0.35) + Math.random() * 0.4; q.g.getWorldPosition(w); const a = Math.random() * 6.28, h = Math.random() * Math.max(0.6, q.beam * 0.85); const p = toPage(w.x + Math.cos(a) * q.r, w.y + 0.2 + h, w.z + Math.sin(a) * q.r); if (p) sparkle(p[0], p[1], !q.small); } } }
   return { add, tick, list, remove(q) { const i = list.indexOf(q); if (i >= 0) list.splice(i, 1); if (q.g.parent) q.g.parent.remove(q.g); } };
 }
