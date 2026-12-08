@@ -11,7 +11,7 @@
 // anything cut off, and any count, tick, cross, star or the words "score", "right" and "wrong" that it finds in the band or over the picture.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..');
-const MODE = process.argv[2] || 'played', PORT = 8834, BAR = 40, out = path.join(here, 'pictures/debrief'); fs.mkdirSync(out, { recursive: true });
+const MODE = process.argv[2] || 'played', PORT = 8834, BAR = 0 /* 8 Dec 2026: the game has had no bar above a part since 7 Dec (play.mjs uses 0 too), so the window is 1280 by 720 */, out = path.join(here, 'pictures/debrief'); fs.mkdirSync(out, { recursive: true });
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.json': 'application/json' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
 await new Promise((res) => srv.listen(PORT, res));
