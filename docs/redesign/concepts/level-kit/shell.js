@@ -48,7 +48,10 @@ const offEl = (el) => el.classList.contains('used') || el.classList.contains('on
 const shownEl = (el) => { if (el.disabled || el.hasAttribute('data-press-own') || el.getAttribute('aria-disabled') === 'true' || offEl(el)) return false; const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false; const cs = getComputedStyle(el); return cs.visibility !== 'hidden' && cs.display !== 'none' && cs.opacity !== '0'; };
 export function pickNext() { let pick = null; for (const sel of NEXT_ORDER) { const c = [...document.querySelectorAll(sel)].filter((el) => el.matches(PRESS) && shownEl(el)); if (!c.length) continue; if (c.length === 1) pick = c[0]; break; }
   for (const el of document.querySelectorAll('[data-press-pick]')) if (el !== pick) delete el.dataset.pressPick; if (pick && !pick.hasAttribute('data-press-pick')) pick.dataset.pressPick = ''; return pick; }
-if (PRESS_KIT) { const w = watchPressable({ press: PRESS, next: '[data-press-pick]', off: offEl }); let q = false; const again = () => { pickNext(); w.update(); };
+// A thing that stops matching PRESS (a sign that loses its "tap" class, say) would keep its old mark, because watchPressable looks only at things that match.
+// Its mark is taken away here, so that a sign that only tells never keeps a turning outline or a shine (found in Power, 8 Dec 2026)
+const clearStale = () => { for (const el of document.querySelectorAll('[data-press="next"], [data-press="wait"]')) if (!el.hasAttribute('data-press-own') && !el.matches(PRESS)) el.dataset.press = 'off'; };
+if (PRESS_KIT) { const w = watchPressable({ press: PRESS, next: '[data-press-pick]', off: offEl }); let q = false; const again = () => { pickNext(); w.update(); clearStale(); };
   new MutationObserver(() => { if (q) return; q = true; requestAnimationFrame(() => { q = false; again(); }); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'disabled', 'hidden', 'style'] }); again(); setInterval(again, 260); }
 // a press plays a small sound. Word buttons, colour squares and things a level already gives a sound of its own keep only theirs
 if (PRESS_KIT) document.addEventListener('click', (e) => { const b = e.target.closest('.btn, button.tok:not(.used), .press-corner-btn'); if (b && !b.disabled && !b.dataset.sound) beep(620, 0.05); }, true);
