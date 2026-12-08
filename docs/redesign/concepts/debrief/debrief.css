@@ -99,3 +99,10 @@
 .dq-ans.is-other .dq-bar, .dq-ans.is-off .dq-bar { background: none; }
 .dq-ans.is-meant { background: var(--dq-teal-soft); border: 2px solid var(--dq-teal); outline: 0; box-shadow: none; }
 .dq-ans.is-meant.dq-picans .dq-bar { background: none; }
+
+/* "Skip the questions" is a side button. It is still plainly a button (yellow, raised), but small and calm: a slow soft glow and nothing else,
+   so that it never competes with the main button beside it. */
+.dq-skip, .btn.dq-skip { min-height: 0; padding: 6px 14px; font-size: 15px; border-width: 2px; border-radius: 12px; box-shadow: 0 3px 0 var(--ui-ink); animation: dq-quiet 3.8s ease-in-out infinite; }
+.dq-skip::after { display: none; }
+.dq-skip:hover { translate: 0 -2px; } .dq-skip:active { translate: 0 3px; box-shadow: none; }
+@keyframes dq-quiet { 50% { filter: drop-shadow(0 0 7px rgba(255, 196, 40, .85)); } }

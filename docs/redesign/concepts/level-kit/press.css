@@ -16,6 +16,8 @@
 .btn:active:not(:disabled), .word:active, button.tok:active:not(.used), .sw:active, .plate.tap:active, .gap.pick:active, .press-corner-btn:active { transform: none; box-shadow: 0 0 0 var(--ui-ink); }
 .btn.sun:hover:not(:disabled) { background: #ffdc78; }
 .plate.tap { animation: none; padding: 8px 18px 9px; font-size: 20px; border-radius: 14px; }
+/* a tappable sign is placed by its own transform (kit.css), so hover and press must keep it, or the sign jumps away from the pointer */
+.plate.tap:hover, .plate.tap:active { transform: translate(-50%, -100%); }
 /* a button that cannot be pressed yet is not shown at all until it can be pressed (no faded button) */
 .btn:disabled { visibility: hidden; }
 /* a chosen tool stays pressed in: sunk into its shadow, still yellow, with no effects, because pressing it again does nothing new */
