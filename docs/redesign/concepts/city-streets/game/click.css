@@ -76,10 +76,10 @@
 .cs-click .plate.town:not(.tap) { background: none; border: 0; box-shadow: none; padding: 0; color: var(--cs-pic); text-shadow: var(--cs-halo); }
 .cs-click .plate.town:not(.tap) b { text-shadow: none; }
 .cs-click .plate.town.done em { text-shadow: var(--cs-halo); background: none; color: var(--cs-pic); padding: 0; }   /* "Finished" with its tick: white words with the dark edge, no pill (8 Dec 2026; it was green) */
-.cs-click .plate.town.next.tap { background: var(--ui-sun); border: 3px solid var(--ui-ink); box-shadow: 0 5px 0 var(--ui-ink); padding: 6px 12px 7px 7px; }
+.cs-click .plate.town.nexttown.tap { background: var(--ui-sun); border: 3px solid var(--ui-ink); box-shadow: 0 5px 0 var(--ui-ink); padding: 6px 12px 7px 7px; }
 .cs-click .plate.you::after { border-top-color: transparent; }
 /* the names of the other ten towns are not what Florence talks about, so they are not shown (the standard: a name label only for the thing Florence is talking about) */
-.cs-click .plate.town:not(.done):not(.next) { display: none; }
+.cs-click .plate.town:not(.done):not(.nexttown) { display: none; }
 
 /* ---- signs in the picture that can be pressed ----
    The kit's revision makes a pressable sign larger (20 px words). In Morning Rush four signs stand close together over the town, and at that size "The school",
@@ -109,3 +109,5 @@
 /* the turning outline is drawn 9 pixels outside the next button. The page (.app) cuts off what lies outside it, and a big button at the right end of the band
    ("Drive into the town") stood closer than that to the edge, so its outline was cut off. The band keeps a little more room on its right (8 Dec 2026) */
 .cs-click .band { padding-right: 28px; }
+/* 8 Dec 2026: the sign of the next town on the world map had the class "next", which the kit reads as "this is the most likely next press", so the sign took the
+   turning outline while Florence asks for the button "Set off for City Streets". The class is now "nexttown" (journey.js, journey.css and the rules above) */

@@ -49,5 +49,4 @@ html, body { background: #8fc8f0; }
    the board of the two times is a paper card the child only reads: a pale ground and a thin quiet edge, no thick edge and no hard shadow */
 .timeboard { border: 2px solid #e6dcc6; box-shadow: none; background: var(--ui-paper); }
 /* the click revision (7 Dec 2026): on the world map of the journey, "Next" and "Finished" only tell, so they are coloured words without a pill */
-.plate.town em, .plate.town.done em { background: none !important; padding: 0; color: var(--ui-ink); }
-.plate.town.done em { color: #1d7a45; }
+.plate.town em, .plate.town.done em { background: none !important; padding: 0; color: #fff; }   /* white words with a thin dark edge like the names (owner, 8 Dec 2026); a finished town keeps its tick, so it is not told by colour */

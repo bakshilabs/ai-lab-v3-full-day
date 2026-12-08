@@ -69,7 +69,7 @@ export function makeJourney(cfg) { const W = cfg.words, sunDir = cfg.sunDir || [
 
   // ---- the signs on the map: one for each town, a tick on the finished ones, and yellow for the town that comes next ---------------------------
   const signs = TOWNS.map((t) => { const isDone = cfg.done.includes(t.id), next = t.id === cfg.to, [x, , z] = world.labelAt(t), at = (cfg.signs && cfg.signs[t.id]) || [x, t.small ? 22 : 26, z - (t.small ? t.r[1] * 4 : 0)];
-    const p = plate(s, '', at, `town${isDone ? ' done' : ''}${next ? ' next tap' : ''}`); p.el.innerHTML = `<b>${t.n}</b>${t.name}${isDone ? `<em>${W.done}</em>` : ''}${next ? `<em>${W.next}</em>` : ''}`; if (next) p.el.onclick = () => setOff(); return p; });
+    const p = plate(s, '', at, `town${isDone ? ' done' : ''}${next ? ' nexttown tap' : ''}`); p.el.innerHTML = `<b>${t.n}</b>${t.name}${isDone ? `<em>${W.done}</em>` : ''}${next ? `<em>${W.next}</em>` : ''}`; if (next) p.el.onclick = () => setOff(); return p; });
   const you = plate(s, W.you, [sx, TOKEN * 2.75, sz], 'on you');
 
   let api = null;

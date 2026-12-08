@@ -367,7 +367,7 @@ function finishArrival(rec) { busy = false; for (const L of Object.values(layers
 // on the map only; the choice is shared with the levels as before.
 const musicWords = () => (musicOn() ? 'Music on' : 'Music off');
 view.insertAdjacentHTML('beforeend', '<div class="corner mapctl" id="corner"></div>');
-const mapCtl = [btn(W.reset, 'small', askReset), btn(W.hub, 'small', () => { location.href = new URL('../../../../', location.href).href; }), btn(musicWords(), 'small', () => { setMusic(!musicOn()); mapCtl[2].textContent = musicWords(); })];
+const mapCtl = [btn(W.reset, 'small sun', askReset), btn(W.hub, 'small sun', () => { location.href = new URL('../../../../', location.href).href; }), btn(musicWords(), 'small sun', () => { setMusic(!musicOn()); mapCtl[2].textContent = musicWords(); })];
 $('corner').append(...mapCtl);
 const mapCorner = { close() {} };
 const levelCorner = cornerButton({ into: $('hold'), buttonClass: 'btn', label: W.back, map: () => leave() });
