@@ -18,18 +18,18 @@ test('the welcome film names every part once, in order, in short spoken lines', 
   assert.doesNotMatch(JSON.stringify([SCENES, PARTS]), /you will learn|improve|better at/i, 'says what you will do, not what you will learn');
 });
 
-test('the start page’s ticks follow what has been done; City Streets and Sky Routes are open and parts 4 to 6 are coming soon', () => {
+test('the start page’s ticks follow what has been done; all six parts are open', () => {
   const none = progress(null, false);
   assert.equal(none.next, 'welcome'); assert.equal(none.town, 'new'); assert.equal(none.hasTown, false);
   const seen = progress(null, true); assert.equal(seen.next, 'town');
   const building = progress({ band: 'junior', cells: [['1,1', {}]], labs: { land: { stars: 3 } } }, true);
   assert.equal(building.town, 'started'); assert.equal(building.townNote, '1 of 6 missions done'); assert.equal(building.next, 'town');
-  // the three older modules are coming soon (owner, 25 Nov 2026): whatever was saved, they show "Coming soon" and are never next. City Streets is open (owner, 30 Nov 2026), and Sky Routes (prepared 7 Dec 2026)
+  // City Streets is open (owner, 30 Nov 2026), Sky Routes (prepared 7 Dec 2026), and Robot Farm, Wildlife Detective and Power City (built 7 Dec 2026): none is coming soon any more
   const morning = progress({ band: 'junior', cells: [['1,1', {}]], sessionDone: true, modules: { robots: { state: {} } } }, true);
-  assert.equal(morning.town, 'done'); assert.deepEqual([morning.robots, morning.film, morning.power], ['soon', 'soon', 'soon']); assert.equal(morning.roads, 'new'); assert.equal(morning.drone, 'new');
+  assert.equal(morning.town, 'done'); assert.deepEqual([morning.robots, morning.film, morning.power], ['started', 'new', 'new']); assert.equal(morning.roads, 'new'); assert.equal(morning.drone, 'new');
   assert.equal(morning.next, 'roads', 'City Streets is next once Eco Town is done');
   assert.deepEqual(Object.keys(LABEL), ['done', 'started', 'new', 'soon']); assert.equal(LABEL.soon, 'Coming soon');
-  assert.deepEqual(PARTS.filter((p) => p.soon).map((p) => p.id), ['robots', 'film', 'power']);
+  assert.deepEqual(PARTS.filter((p) => p.soon).map((p) => p.id), []);
 });
 test('the start page has a place for the welcome and the parts, and no inline script', () => {
   const html = readFileSync(new URL('../start.html', import.meta.url), 'utf8');
@@ -54,7 +54,7 @@ test('Eco Town opens the new game; the other parts open their module; the town t
   assert.equal(PARTS[1].id, 'roads'); assert.equal(PARTS[1].title, 'City Streets'); assert.equal(partHref(PARTS[1], 'play.html'), 'eco-town/concepts/city-streets/game/index.html'); assert.ok(!PARTS[1].soon);
   assert.deepEqual(PARTS.map((p) => p.n), [1, 2, 3, 4, 5, 6]);
   assert.equal(PARTS[2].id, 'drone'); assert.equal(PARTS[2].title, 'Sky Routes'); assert.equal(partHref(PARTS[2], 'play.html'), 'eco-town/concepts/sky-routes/game/index.html'); assert.ok(!PARTS[2].soon);
-  for (const p of PARTS.slice(3)) assert.equal(partHref(p, 'play.html'), `play.html?module=${p.id}`);
+  for (const [i, g, t] of [[3, 'robot-farm', 'Robot Farm'], [4, 'wildlife-detective', 'Wildlife Detective'], [5, 'power-city', 'Power City']]) { assert.equal(PARTS[i].title, t); assert.equal(partHref(PARTS[i], 'play.html'), `eco-town/concepts/${g}/game/index.html`); assert.ok(!PARTS[i].soon); }
   const oldDone = { cells: [1], band: 'junior', labs: { a: 1, b: 1, c: 1, d: 1, e: 1, f: 1 } };
   assert.equal(progress(oldDone, true, 0).town, 'new', 'an old town does not tick the new game');
   assert.equal(progress(null, true, 3).town, 'started'); assert.equal(progress(null, true, 6).town, 'done');

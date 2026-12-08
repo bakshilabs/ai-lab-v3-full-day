@@ -111,8 +111,15 @@ for (const page of ['leader.html', 'trailer.html', 'welcome.html']) if (fs.exist
   // Sky Routes, the third game (id 'drone'): its start page is eco-town/concepts/sky-routes/game/index.html, its town is concepts/sky-routes/district/, and each level's page
   // is opened in a frame from concepts/sky-routes/levels/. It also uses the level kit, City Streets' district, alive and journey files (copied above) and the Eco Town music.
   for (const d of ['game', 'district', 'press', 'levels/0-opening', 'levels/0-opening/journey', 'levels/1-pilot-licence', 'levels/2-landing-pads', 'levels/3-sky-rules', 'levels/4-make-way', 'levels/5-thirty-in-the-sky', 'levels/6-closing']) want.push(...dirFiles(`concepts/sky-routes/${d}`, play));
+  // Robot Farm (id 'robots'), Wildlife Detective (id 'film') and Power City (id 'power'), games 4 to 6 (built on the MacBook, 7 Dec 2026): each start page is
+  // eco-town/concepts/<game>/game/index.html, each has its own shared place (farm/, reserve/, city/), and each level's page is opened in a frame from <game>/levels/.
+  // They also use the level kit, the pressable effects, the debrief, the Eco Town music and City Streets' journey and district files (all copied above).
+  const games46 = { 'robot-farm': ['game', 'farm', 'levels/0-opening', 'levels/0-opening/journey', 'levels/1-training-table', 'levels/2-weed-hunt', 'levels/3-crop-doctor', 'levels/4-water-predictor', 'levels/5-new-season-harvest', 'levels/6-harvest-supper'],
+    'wildlife-detective': ['game', 'reserve', 'levels/0-the-quiet-river', 'levels/1-night-cameras', 'levels/2-follow-ripple', 'levels/3-rain-on-the-river', 'levels/4-the-whole-picture', 'levels/5-the-case-board', 'levels/6-the-rescue-plan', 'levels/7-the-river-at-dawn'],
+    'power-city': ['game', 'city', 'levels/0-opening', 'levels/1-demand-detective', 'levels/2-weather-watch', 'levels/3-battery-boss', 'levels/4-grid-balancer', 'levels/5-blackout-challenge', 'levels/6-closing'] };
+  for (const [g, dirs] of Object.entries(games46)) for (const d of dirs) want.push(...dirFiles(`concepts/${g}/${d}`, play));
   for (const rel of want) { fs.mkdirSync(path.dirname(path.join(NEW, rel)), { recursive: true }); fs.copyFileSync(path.join(RD, rel), path.join(NEW, rel)); }
-  console.log(`eco-town/: the new Eco Town game, City Streets and Sky Routes, ${want.length} files`);
+  console.log(`eco-town/: the new Eco Town game, City Streets, Sky Routes, Robot Farm, Wildlife Detective and Power City, ${want.length} files`);
 }
 
 // 5c2. the start page's background music (served from KV like the pictures, open to everyone like the start page): Land's piece

@@ -12,8 +12,8 @@ test('every part has jobs and talk questions', () => {
 
 test('the break screen names the next part for every part but the last of the day', async () => {
   const { nextPart } = await import('../js/series.js');
-  assert.equal(nextPart('roads')?.title, 'Sky Routes'); assert.equal(nextPart('robots')?.title, 'Town film studio');
-  assert.equal(nextPart('film')?.title, 'Power control room');
+  assert.equal(nextPart('roads')?.title, 'Sky Routes'); assert.equal(nextPart('robots')?.title, 'Wildlife Detective');
+  assert.equal(nextPart('film')?.title, 'Power City');
   assert.equal(nextPart('power'), null);
 });
 

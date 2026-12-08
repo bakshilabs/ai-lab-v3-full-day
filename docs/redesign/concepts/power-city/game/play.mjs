@@ -12,14 +12,14 @@
 // The device memory (localStorage) is carried from one run to the next in pictures/state.json, with the counts so far.
 // Port 8838, with its own web server that it stops at the end.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
-const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..');
+const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = process.env.SITE_ROOT ? path.resolve(process.env.SITE_ROOT) : path.resolve(here, '../../..');   // SITE_ROOT: serve the built site (games/ecotown/dist/eco-town) instead of docs/redesign
 const PORT = 8838, args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; }, has = (k) => args.includes(k);
 const FROM = +opt('--from', 0), TO = +opt('--to', FROM), SPEEDQ = opt('--speed', ''), BACK = has('--back'), CARELESS = has('--careless'), RECORDS = has('--records'), SIZES = has('--sizes'), SHEET = has('--sheet');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.json': 'application/json' };
-const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
+const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { if (process.env.SITE_ROOT && !q.url.startsWith('/api/')) console.log('MISSING FILE', q.url); r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
 await new Promise((r) => srv.once('listening', r));
 const browser = SHEET ? null : await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-gpu', '--autoplay-policy=no-user-gesture-required'] });
-const GAME = `http://localhost:${PORT}/concepts/power-city/game/index.html`, PICS = path.join(here, 'pictures'), PLAY = path.join(PICS, 'play'), STATE = path.join(PICS, 'state.json');
+const GAME = `http://localhost:${PORT}/concepts/power-city/game/index.html`, PICS = path.join(here, 'pictures', process.env.PICS_SUB || ''),   // PICS_SUB: a folder under pictures/ for this run's pictures and state (for example built-site) PLAY = path.join(PICS, 'play'), STATE = path.join(PICS, 'state.json');
 fs.mkdirSync(PLAY, { recursive: true });
 const NAMES = ['0-opening', '1-demand-detective', '2-weather-watch', '3-battery-boss', '4-grid-balancer', '5-blackout-challenge', '6-closing'];
 const problems = [], T0 = Date.now(), log = (...a) => console.log(`[${((Date.now() - T0) / 1000).toFixed(0)}s]`, ...a);

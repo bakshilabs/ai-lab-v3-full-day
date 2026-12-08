@@ -17,14 +17,17 @@ export const PARTS = [
   { id: 'drone', n: 3, icon: '🚁', title: 'Sky Routes', time: 'about an hour', query: '?module=drone', href: 'eco-town/concepts/sky-routes/game/index.html',
     blurb: 'Plan the sky over a busy town with Florence, your AI helper. Earn a pilot licence, choose landing pads, set the sky rules and fly thirty drones.',
     how: ['Your first flight opens the game. Then pick a sign on the town map.', 'Each job you finish leaves its mark on the town map.', 'Run each test and look at what happened before you choose.'] },
-  { id: 'robots', n: 4, icon: '🤖', title: 'Robots at work', time: 'about an hour', query: '?module=robots', soon: true,
-    blurb: 'Six jobs robots do: sensing, a greenhouse arm, hospital deliveries, recycling, farm weeding and flood rescue. Program them, teach them and test them.',
+  // Robot Farm, Wildlife Detective and Power City are games 4 to 6 (owner's world map, 30 Nov 2026; built 7 Dec 2026). Their ids stay 'robots', 'film' and 'power'.
+  // The words on these three cards are placeholders taken word for word from each game's own opening (Florence's sentence about the place), not yet written by OpenAI.
+  // Their "how" lines are still the older modules' lines and have not been replaced.
+  { id: 'robots', n: 4, icon: '🤖', title: 'Robot Farm', time: 'about an hour', query: '?module=robots', href: 'eco-town/concepts/robot-farm/game/index.html',
+    blurb: 'Now a farm to the south-west needs your help.',
     how: ['Pick a mission on the map. They open one after another.', 'Tap tiles to build a program or rules, then press Run to test it.', 'Every mission says the real job first, and what you can now do at the end.'] },
-  { id: 'film', n: 5, icon: '🎬', title: 'Town film studio', time: 'about an hour', query: '?module=film', soon: true,
-    blurb: 'Six jobs in film and TV: naming shots, storyboarding, directing, editing, captions for everyone, and checking if a picture is real.',
+  { id: 'film', n: 5, icon: '🎬', title: 'Wildlife Detective', time: 'about an hour', query: '?module=film', href: 'eco-town/concepts/wildlife-detective/game/index.html',
+    blurb: 'The next place on the map is Riverbend Reserve.',
     how: ['Pick a mission on the map. They open one after another.', 'Tap a card or a tile to choose, then press Film or Watch to see it.', 'Every mission says the real job first, and what you can now do at the end.'] },
-  { id: 'power', n: 6, icon: '⚡', title: 'Power control room', time: 'about an hour', query: '?module=power', soon: true,
-    blurb: 'Six jobs in a control room: balancing the grid, forecasting, batteries, writing rules, moving demand, and a storm night.',
+  { id: 'power', n: 6, icon: '⚡', title: 'Power City', time: 'about an hour', query: '?module=power', href: 'eco-town/concepts/power-city/game/index.html',
+    blurb: 'Now Power City has asked for you.',
     how: ['Pick a mission on the map. They open one after another.', 'Use the buttons and tiles on the desk, then press Run to try your plan.', 'Every mission says the real job first, and what you can now do at the end.'] },
 ];
 export const EVERYWHERE = ['“Back to my town” at the top left always takes you back.', 'The speaker button reads the words aloud.', 'Stuck? Tell your leader your badge name.'];
