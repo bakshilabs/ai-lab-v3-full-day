@@ -49,9 +49,9 @@ if (a === 'skipped') return farewell();
 ## What the code does, so that a game does not have to
 
 - After the answer Florence was looking for, the ding plays, the answer gets a teal edge and rises, the evidence plays its movement, the game's reward plays, Florence says `yes`, and one yellow button says "Next question" (on the last question, "Go on").
-- After another answer, the soft note plays. The answer turns pale cream with a dashed ink edge and cannot be clicked again, the evidence glows teal for 2 seconds, and Florence gives the hint. "Try again" (yellow) and "Go on" (quiet) stand in the band. The other answers stay clickable, so clicking one is the same as "Try again". "Go on" leads to the next question and shows nothing more.
+- After another answer, the soft note plays. The answer turns pale cream with a dashed ink edge and cannot be clicked again, the evidence gets a crisp teal edge for 2 seconds (no glow since 8 December 2026), and Florence gives the hint. "Try again" (yellow) and "Go on" (quiet) stand in the band. The other answers stay clickable, so clicking one is the same as "Try again". "Go on" leads to the next question and shows nothing more.
 - After a second other answer, Florence says "Here is the one I meant.", the remaining answer rises with the teal edge, and she says the `yes` sentence without its first word "Yes.".
-- "Skip the questions" stands at the left end of the band on every question screen.
+- "Skip the questions" stands at the left end of the band on every question screen. Since 8 December 2026 it is a small, still yellow button with no glow.
 - Once a question is answered, the answers that can no longer be clicked lose their yellow.
 - The title, the headings, "but", the note, "Question 1 of 3", the large evidence and anything the game marks with `data-toy` are only alive: under the pointer they wobble a little with the soft note, and a click makes them hop. They have no yellow and no button look.
 - Nothing is counted, added up, stored or sent anywhere. Keeping the first answers, if a game wants to, is the game's choice; Eco Town keeps them in memory only.

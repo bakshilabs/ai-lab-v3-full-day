@@ -3,7 +3,7 @@
 // Small choices that the brief did not make are listed in QUESTIONS.md.
 import { $, ui, btn, says, setStep, setPlace, esc } from '../../../level-kit/shell.js';
 import { skyPress } from '../../press/press.js';
-import { THREE, newScene, setScene, start, tw, glide, plate, hitBox, QS, SPEED, cam, ease } from '../../../level-kit/stage.js';
+import { THREE, newScene, setScene, start, tw, glide, plate, hitBox, QS, SPEED, cam, ease, fit } from '../../../level-kit/stage.js';
 import { B, group, familyGroup } from '../../../level-kit/blocks.js';
 import { chime, beep } from '../../../level-kit/sound.js';
 import { buildDistrict, districtLook, applyLook } from '../../district/district.js';
@@ -310,7 +310,11 @@ function placeSentence(ax, ay, off, hardBox, W, H) { const el = sentence.el, w =
   const m = tries.find((t) => !bad(rect(t))) || tries[0]; el.style.marginLeft = `${m[0]}px`; el.style.marginTop = `${m[1]}px`; }
 const NOTES = [marketSign, repairSign, sensorSign];
 function keepNotes(box, W, H) { const top = [...document.querySelectorAll('.top .chip, .top .step, .top .trial')].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect()), vr = $('view').getBoundingClientRect();
-  for (const n of NOTES) { const el = n.el; if (n.hide || el.style.display === 'none') { el.style.marginLeft = el.style.marginTop = '0px'; continue; } const ax = parseFloat(el.style.left), ay = parseFloat(el.style.top); if (!isFinite(ax)) continue;
+  // the known fault of 8 Dec 2026 ("Market day" ran off the left edge in the street view): the kit places a plate after this tick, so the place read from
+  // the plate was a frame old and wrong just after a cut. The note's place is worked out here from this frame's camera, and kept inside the picture.
+  fit();
+  for (const n of NOTES) { const el = n.el; if (n.hide || el.style.display === 'none') { el.style.marginLeft = el.style.marginTop = '0px'; continue; }
+    const v = n.pos.clone().project(cam); if (v.z >= 1) continue; const ax = (v.x + 1) / 2 * W, ay = (1 - v.y) / 2 * H; el.style.left = `${ax}px`; el.style.top = `${ay}px`;
     const w = el.offsetWidth, h = el.offsetHeight; let l = ax - w / 2, t = ay - h; const dx = Math.max(8 - l, Math.min(0, W - 8 - (l + w))); l += dx;
     if (t < 8) t = 8; for (const q of top) { const b = [q.left - vr.left - 6, q.top - vr.top - 6, q.right - vr.left + 6, q.bottom - vr.top + 6]; if (l < b[2] && l + w > b[0] && t < b[3] && t + h > b[1]) t = b[3]; }
     const sp = spot.hidden || !spot.isConnected ? null : spot.getBoundingClientRect(); if (sp && sp.width) { const q = [sp.left - vr.left - 6, sp.top - vr.top - 6, sp.right - vr.left + 6, sp.bottom - vr.top + 6]; if (l < q[2] && l + w > q[0] && t < q[3] && t + h > q[1]) t = q[1] - h; }   // a note never lies under the surprise card: it stands just above it

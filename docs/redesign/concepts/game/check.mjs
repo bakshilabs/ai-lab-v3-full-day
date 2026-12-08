@@ -6,10 +6,10 @@
 // "join" does NOT play the levels. In each level it jumps straight to the closing pictures with the kit's window.trial.end(), which exists for this check only,
 // so the pictures prove the way from one level to the next and not the levels themselves. The machine draws in software, so the run is slow.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
-const require = createRequire('/'), { chromium } = require('playwright'), root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');   // docs/redesign
+const require = createRequire('/'), { chromium } = require('playwright'), root = process.env.SITE_ROOT ? path.resolve(process.env.SITE_ROOT) : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');   // docs/redesign
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const [what = 'start', width = 1440, height = 810, speed = 1, from = 1] = process.argv.slice(2), out = process.env.OUT || `pictures/${what}-${width}`; fs.mkdirSync(out, { recursive: true });
-const asked = new Set(), srv = http.createServer((q, r) => { r.setHeader('access-control-allow-origin', '*'); if (q.url.startsWith('/sandbox.html')) { r.setHeader('content-type', 'text/html'); return r.end(`<!doctype html><body style="margin:0"><iframe sandbox="allow-scripts" style="border:0;width:100vw;height:100vh;display:block" src="/concepts/game/index.html?fx=on&speed=${speed}"></iframe>`); } const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); asked.add(path.relative(root, f)); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(0);
+const asked = new Set(), srv = http.createServer((q, r) => { r.setHeader('access-control-allow-origin', '*'); if (q.url.startsWith('/sandbox.html')) { r.setHeader('content-type', 'text/html'); return r.end(`<!doctype html><body style="margin:0"><iframe sandbox="allow-scripts" style="border:0;width:100vw;height:100vh;display:block" src="/concepts/game/index.html?fx=on&speed=${speed}"></iframe>`); } const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); asked.add(path.relative(root, f)); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { if (process.env.SITE_ROOT && !q.url.startsWith("/api/")) console.log("MISSING FILE", q.url); r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(0);
 await new Promise((r) => srv.once('listening', r));
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), ctx = await b.newContext({ viewport: { width: +width, height: +height } }), p = await ctx.newPage(); p.setDefaultTimeout(240000);
 p.on('pageerror', (e) => console.log('ERR', e.message)); p.on('console', (m) => { if (m.type() === 'error') console.log('CON', m.text()); });
@@ -18,8 +18,8 @@ const url = `http://localhost:${srv.address().port}/concepts/game/index.html?fx=
 const shot = async (name, ms = 2500) => { await p.waitForTimeout(ms); await p.screenshot({ path: `${out}/${String(++n).padStart(2, '0')}-${name}.jpg`, type: 'jpeg', quality: 84, timeout: 180000 }); console.log(name); };
 // pressable things move a little while they wait (owner, 7 Dec 2026), so a click waits until the button is shown and does not wait for it to stand still
 const press = async (t) => { const l = p.getByRole('button', { name: t, exact: true }); await l.waitFor({ state: 'visible', timeout: 240000 }); await l.click({ force: true, timeout: 240000 }); };
-// the corner button opens its small menu, as a child would open it, and a second press closes it
-const corner = async (name, where = p) => { const c = where.locator('.press-corner-btn').first(); await c.click({ force: true }); await shot(name, 1500); await c.click({ force: true }); await p.waitForTimeout(500); };
+// Owner, 8 Dec 2026: no drop-down list. In a level the corner holds one round map button, and one press goes back to the town (mapBack). On the map the small buttons sit in the top left corner
+const mapBack = async () => { await p.locator('#play .press-corner-btn').click({ force: true }); await p.waitForFunction(() => window.game.playing < 0); };
 const has = (t) => p.waitForFunction((t) => [...document.querySelectorAll('button')].some((b) => b.textContent === t && !b.disabled), t);
 const remember = (list) => p.evaluate((l) => localStorage.setItem('eco-town-game-1', JSON.stringify(l)), list);
 if (what === 'sandbox') {
@@ -37,29 +37,31 @@ if (what === 'sandbox') {
 await p.goto(url); await p.waitForFunction(() => window.game);
 if (what === 'again' || what === 'careless') {
   // "again": with three levels done, the child clicks the sign of a level that is done (Land), the level opens again, and the corner button takes the child back to the town.
-  // "careless": the child clicks about the town, the band and the corner without reading, presses Start twice, clicks wildly inside the level, and goes back from the corner.
+  // "careless": the child clicks about the town, the band and the music button without reading, presses Start twice, clicks wildly inside the level, and goes back from the corner.
   // Both use the real mouse on the page, and say what happened
   if (what === 'again') { await remember([0, 1, 2]); await p.reload(); await p.waitForFunction(() => window.game); await has('Carry on'); await shot('again-town', 3000); }
   else { await shot('careless-town', 3000); for (let k = 0; k < 14; k++) await p.mouse.click(80 + (k * 389) % 1100, 60 + (k * 211) % 620); await p.mouse.dblclick(1180, 625); await p.waitForTimeout(800);
-    await p.locator('.press-corner-btn').first().click({ force: true }).catch(() => {}); await p.mouse.click(700, 300); console.log('after careless clicks, playing level:', await p.evaluate(() => window.game.playing)); }
+    if (await p.evaluate(() => window.game.playing) < 0) for (let k = 0; k < 2; k++) await p.locator('.home-tools button', { hasText: 'Music' }).click({ force: true }); /* the music button twice, so it ends as it began */ await p.mouse.click(700, 300); console.log('after careless clicks, playing level:', await p.evaluate(() => window.game.playing)); }
   // the sign of Land, clicked where it is drawn on the page, unless the careless clicks already opened a level
   if (await p.evaluate(() => window.game.playing) < 0) { const sign = p.locator('.plate.lv').first(); const box = await sign.boundingBox(); await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2); }
   let f; while (!(f = p.frames().find((x) => x !== p.mainFrame() && x.url().includes('/levels/')))) await p.waitForTimeout(500);
   await f.waitForFunction(() => [...document.querySelectorAll('button')].some((b) => !b.disabled)); await shot(`${what}-level-open`, 4000);
   if (what === 'careless') { for (let k = 0; k < 20; k++) await p.mouse.click(60 + (k * 457) % 1180, 80 + (k * 173) % 600); await shot('careless-level-after-clicks', 2500); }
-  await corner(`${what}-level-corner`, p.locator('#play')); const c = p.locator('#play .press-corner-btn'); await c.click({ force: true }); await p.locator('#play .press-corner-menu button', { hasText: 'Back to Eco Town' }).click({ force: true });   // the round button has the same name, so the menu's own button is picked
-  await p.waitForFunction(() => window.game.playing < 0); await shot(`${what}-back-in-town`, 4000); console.log('done:', await p.evaluate(() => [...window.game.done]));
+  await mapBack(); /* the round map button in the corner: one press goes back to the town */ await shot(`${what}-back-in-town`, 4000); console.log('done:', await p.evaluate(() => [...window.game.done]));
   await remember([]);
 } else if (what === 'start') {
   await shot('start-nothing-done', 4000);
-  await remember([0, 1, 2]); await p.reload(); await p.waitForFunction(() => window.game); await shot('start-three-done', 4000); await corner('start-three-done-corner');
+  await remember([0, 1, 2]); await p.reload(); await p.waitForFunction(() => window.game); await shot('start-three-done', 4000);
+  // "Start a new town" is a small button on the map: it asks first, "No" keeps the town and "Yes" empties it
+  await press('Start a new town'); await shot('start-new-town-question', 1500); await press('No, keep my town'); await has('Carry on'); console.log('after No, done:', await p.evaluate(() => [...window.game.done]));
+  await press('Start a new town'); await press('Yes, start a new town'); await has('Start'); console.log('after Yes, done:', await p.evaluate(() => [...window.game.done])); await shot('start-after-new-town', 3000);
   await remember([0, 1, 2, 3, 4, 5]); await p.reload(); await p.waitForFunction(() => window.game); await shot('start-all-done', 4000);
   await press('See the finished town'); await shot('ending-town', 6000); await press('Next'); await shot('ending-debrief', 3000); await press("Florence's three questions"); await shot('ending-question-1', 2500); await press('Skip the questions'); await shot('ending-jobs', 2500);
   await remember([]);
 } else {
   if (+from > 1) { n = (+from - 1) * 4 + 1; await remember(Array.from({ length: +from - 1 }, (_, k) => k)); await p.reload(); await p.waitForFunction(() => window.game); await has('Carry on'); await press('Carry on'); } else { await shot('start', 4000); await press('Start'); }
   for (let i = +from - 1; i < 6; i++) { const f = p.frames().find((x) => x !== p.mainFrame()) || (await p.waitForEvent('frameattached'));
-    await f.waitForFunction(() => window.trial && [...document.querySelectorAll('button')].some((b) => !b.disabled)); await shot(`level-${i + 1}-opens`, 5000); if (i === +from - 1) await corner(`level-${i + 1}-corner`, p.locator('#play'));
+    await f.waitForFunction(() => window.trial && [...document.querySelectorAll('button')].some((b) => !b.disabled)); await shot(`level-${i + 1}-opens`, 5000); 
     // A level's closing picture may need what the child built in the play break, and the jump skips the play break. So before the jump the check makes every part of the level's scene
     // fail quietly. The level then still reaches its end, but its closing picture is not the real one, and the log says for which level this happened
     await f.evaluate(() => { const t = window.trial, s = t.cur, soft = window.softFails = []; t.S.pick = t.S.pick ?? 0;

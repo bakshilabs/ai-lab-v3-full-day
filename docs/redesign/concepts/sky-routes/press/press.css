@@ -25,9 +25,10 @@
 .btn[data-press], .plate[data-press], .tok[data-press], .word[data-press] { transition: transform 90ms, box-shadow 90ms; }
 
 /* ---- things that only tell: no outline, no pill, no box, no shadow and no fill ------------------------------------------------------------ */
-/* a plate in the picture that only tells (a name, a counter, a note): plain words with a soft pale halo behind the letters so that they can be read */
+/* a plate in the picture that only tells (a name, a counter, a note): white words with a thin dark edge, which read over the night town and the pale
+   daytime sky alike (owner, 8 Dec 2026: the dark words with a pale halo were hard to read) */
 .plate:not([data-press="wait"]):not([data-press="next"]):not(.speech):not(.keep) { background: none !important; border-color: transparent !important; box-shadow: none !important;
-  text-shadow: 0 0 2px #fffaf0, 0 0 5px #fffaf0, 0 0 9px #fffaf0, 0 1px 1px #fffaf0; color: var(--ui-ink); }
+  text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7); color: #fff !important; }
 /* a person's speech: a pale ground and a tail towards the speaker, without a dark outline. The tails of the pages are drawn in the ink colour,
    so inside a speech sign the ink colour becomes the pale ground (the words keep their own dark colour, which they inherit from the page) */
 .plate.speech { --ui-ink: #fffcf2; background: #fffcf2 !important; border-color: #fffcf2 !important; box-shadow: 0 3px 10px rgba(31, 42, 68, 0.22) !important; text-shadow: none; }
@@ -37,7 +38,7 @@
 .card.mine { background: var(--ui-paper) !important; }
 .mbar { border-width: 1px; }
 
-/* ---- the corner button (pressable.js, cornerButton) ---------------------------------------------------------------------------------------- */
+/* ---- the corner button (pressable.js, cornerButton): since 8 Dec 2026 one round map button in a level, and no list ----------------------- */
 .press-corner { z-index: 45; }
 .press-corner-menu .btn { min-height: 48px; padding: 6px 16px; font: 800 18px/1.1 var(--ui-display); white-space: nowrap; }
 .press-corner-menu .press-where { color: var(--ui-ink); }

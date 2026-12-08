@@ -25,9 +25,12 @@
      A strip still waiting for its test is not shown as an empty box: it is only its faint words. */
   .strip { background: #fffaf0; border: 2px solid #e6dcc6; box-shadow: none; }
   .strip.wait { background: none; border-color: transparent; text-shadow: var(--halo); }
+  .strip.wait { color: #fff; text-shadow: var(--on-picture); }   /* owner, 8 Dec 2026: words on the picture are white with a thin dark edge */
   .strip.now { background: #eef2f8; border-color: #d3dbe8; }
   .plate.board { padding: 0; }
 </style>
+<!-- The note that the words are placeholders is not shown in any level or on any start screen (owner, 8 Dec 2026). -->
+<style>#label.trial { display: none !important; }</style>
 </head>
 <body>
 <script type="module" src="level.js"></script>

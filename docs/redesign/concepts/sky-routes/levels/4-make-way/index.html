@@ -71,7 +71,7 @@
   .xfade { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; object-fit: fill; }
   .say p.fin { animation: fin .4s ease both; } @keyframes fin { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
   .btn:active:not(:disabled) { transform: translateY(2px) !important; }
-  /* the click revision (7 Dec 2026): the shared waiting effects replace the pop and the two pulses of a new button */ @keyframes twice { 50% { transform: scale(1.06); box-shadow: 0 6px 0 var(--ui-ink), 0 0 0 6px rgba(255, 210, 61, .45); } }
+  /* the click revision (7 Dec 2026): the shared waiting effects replace the pop and the two pulses of a new button */ /* (the unused yellow-ring keyframes were removed, owner 8 Dec 2026) */
   .swell { display: inline-block; animation: swell .3s ease; } @keyframes swell { 40% { transform: scale(1.25); } }
   #mins b.swell { display: inline; }
   .rrow > * { animation: fin var(--dur, .25s) ease both; animation-delay: var(--d0, 0s); } .rrow > span { animation-delay: var(--d1, .1s); }
@@ -97,6 +97,8 @@
 <!-- the click revision (7 Dec 2026): the effects shared by every game, then the Sky Routes rules for what can be pressed and what only tells -->
 <link rel="stylesheet" href="../../../pressable/pressable.css">
 <link rel="stylesheet" href="../../press/press.css">
+<!-- The note that the words are placeholders is not shown in any level or on any start screen (owner, 8 Dec 2026). -->
+<style>#label.trial { display: none !important; }</style>
 </head>
 <body>
 <script type="module" src="level.js"></script>

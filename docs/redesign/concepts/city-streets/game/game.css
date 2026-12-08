@@ -34,11 +34,13 @@ body.home .step small { display: block; margin-top: 5px; font: 700 17px/1 var(--
 
 /* ---- 7 Dec 2026: what can be pressed pops out, and less clutter (../CLICK-AUDIT.md) --------------------------------------------------------------------------
    The bar above each part is gone (its buttons are in the round corner button), and the seven squares show only on the start screen, as plain words. */
-.cs-home-title { position: absolute; left: 22px; top: 18px; z-index: 3; display: flex; align-items: center; gap: 14px; pointer-events: none; color: var(--ui-ink); font: 800 44px/1.05 var(--ui-display); text-shadow: 0 0 2px #fffaf0, 0 0 6px #fffaf0, 0 0 12px #fffaf0, 0 0 18px #fffaf0; }
+.cs-home-title { position: absolute; left: 22px; top: 18px; z-index: 3; display: flex; align-items: center; gap: 14px; pointer-events: none; color: #fff; font: 800 44px/1.05 var(--ui-display); text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7); }   /* white words with a thin dark edge (owner, 8 Dec 2026) */
 .cs-home-title[hidden] { display: none; }
 .cs-home-title .n { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: #d9603a; color: #fff; font: 800 30px/1 var(--ui-display); text-shadow: none; }   /* the number of the game: a round mark, as on the start page of the AI Lab */
 .cs-home-title small { display: block; margin-top: 4px; font: 700 20px/1.1 var(--ui-body); }
-.view .press-corner { top: 96px; }   /* on the start screen the corner button sits under the title */
+/* 8 Dec 2026: the start screen has no corner button. Its small controls ("AI Lab start page", "Start a new game", "Music on") are ordinary small buttons in the top right corner */
+.cs-home-tools { position: absolute; right: 16px; top: 16px; z-index: 3; display: flex; gap: 10px; align-items: flex-start; }
+body:not(.home) .cs-home-tools { display: none; }
 /* the seven parts on the start screen: plain numbers, a tick under each part that has been played, and the next part larger. No boxes, because they cannot be pressed */
 .prog .ui-progress { height: auto; padding: 0; gap: 8px; background: none; border: 0; box-shadow: none; }
 .prog .ui-progress li { width: auto; min-width: 22px; height: auto; padding: 0 1px 2px; background: none; border: 0; border-radius: 0; color: var(--ui-ink-soft); font: 800 20px/1 var(--ui-display); }
@@ -48,3 +50,6 @@ body.home .step small { display: block; margin-top: 5px; font: 700 17px/1 var(--
 .ui-progress .is-done.is-now { outline: none; }
 #homeNext.homenext { position: absolute; left: 78px; top: 14px; z-index: 45; min-height: 48px; padding: 6px 18px; font-size: 19px; }
 #homeNext.homenext[hidden] { display: none; }   /* the id: the kit's press.css gives every .btn position: relative, which put this button under the band */
+
+/* The note that the words are placeholders is not shown anywhere in the game, the start screen included (owner, 8 Dec 2026) */
+#label.trial { display: none !important; }

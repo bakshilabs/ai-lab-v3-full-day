@@ -2,6 +2,29 @@
 
 Each build carries a version, the commit it was built from and the date. They show at the foot of the game's menu. Feedback should quote them. The version number is in `games/ecotown/package.json`.
 
+## The owner's revision after playing: turning outline, white words, map button (released 8 December 2026)
+
+The owner played the release below and asked for four changes, which are now in Eco Town, City Streets and Sky Routes.
+
+- The yellow glow and the sparkles round waiting buttons are gone. The one most likely next press has a thin band of colour that travels round its edge, and every other pressable thing stays still. Where several equal choices are offered, none is marked.
+- Words that stand on the picture are white with a thin dark edge.
+- Inside a level the corner holds one round map button, and there is no drop-down list. "Start a new game", "AI Lab start page" and the music button are small yellow buttons on each game's map screen.
+- The "trial level, placeholder words" note is shown nowhere.
+
+Each game was played whole on the built site before the release, with no page errors and no missing files.
+
+Known small faults in this release:
+
+- In the opening of Sky Routes, only "Orange" of the four colour choices has the turning outline. Equal choices should have none.
+- The last screen of City Streets shows both the round map button and a "Back to the start screen" button, which do the same thing.
+- In Morning Rush, "Start Monday morning" has a plain outline instead of the turning one, and the clock sits just under the map button.
+- The "late" time sign in City Streets is white instead of red; it still says in words how many minutes late.
+- On Eco Town's snowy Food screen the white words over pale snow are the hardest to read.
+- The browser tab titles still say "(trial, placeholder words)".
+- The three small faults of 7 December below still stand.
+
+Not checked: sound and smooth movement, which cannot be judged in the cloud, and the Cloudflare site's game pages after the deploy, which sit behind the join code.
+
 ## What can be pressed stands out, and less clutter, in games 1 to 3 (8 December 2026)
 
 The owner said "yes, release games 1 to 3 to both sites" on 8 December 2026. The standard is `docs/redesign/CLICKABLE-AND-CLUTTER.md`, and each game's `CLICK-AUDIT.md` records what changed screen by screen.

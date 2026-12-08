@@ -280,7 +280,7 @@ function clearDark(night) { const n = clamp01(night * 1.6);
 function unclutter() { if (!map || playing >= 0) return; resize(); const r = canvas.getBoundingClientRect(); if (r.width < 100 || r.height < 100) return; const save = [...map.eye]; map.eye = [...EYE]; fit();
   const P = (p) => project(p[0], p[1], p[2], r), GAP = 16;
   const blockers = [...padsOf(readRecord()).map((n) => { const c = P(SITES[n - 1].at), e = P([SITES[n - 1].at[0] + 4.5, SITES[n - 1].at[1], SITES[n - 1].at[2]]), rr = Math.max(14, Math.abs(e[0] - c[0])); return { box: [c[0] - rr, c[1] - rr * 0.7, c[0] + rr, c[1] + rr * 0.7], name: `pad ${n}` }; }), ...folk.map((f) => { const c = P(f.head); return { box: [c[0] - 16, c[1] - 22, c[0] + 16, c[1] + 30], name: f.name }; })];
-  const rects = [...document.querySelectorAll('.top .trial, .press-corner')].filter((el) => el.style.display !== 'none' && el.getBoundingClientRect().width).map((el) => { const q = el.getBoundingClientRect(); return { box: [q.left - 6, q.top - 6, q.right + 6, q.bottom + 6], name: el.textContent.slice(0, 20) }; });
+  const rects = [...document.querySelectorAll('.top .trial, .press-corner, #corner')].filter((el) => el.style.display !== 'none' && el.getBoundingClientRect().width).map((el) => { const q = el.getBoundingClientRect(); return { box: [q.left - 6, q.top - 6, q.right + 6, q.bottom + 6], name: el.textContent.slice(0, 20) }; });
   const meet = (p, q, g = 0) => !(p[2] + g < q[0] || p[0] - g > q[2] || p[3] + g < q[1] || p[1] - g > q[3]);
   const boxAt = (sg, y, dx) => { const L = LEVELS[sg.i], c = P([L.sign[0] + dx, y, L.sign[2]]), w = sg.strip.el.offsetWidth || 200, h = sg.strip.el.offsetHeight || 70; return { c, box: [c[0] - w / 2, c[1] - h, c[0] + w / 2, c[1]] }; };
   const own = (b) => [...blockers.filter((o) => meet(b.box, o.box)).map((o) => o.name), ...rects.filter((o) => meet(b.box, o.box)).map((o) => o.name),
@@ -321,7 +321,7 @@ let signBoxes = [];
 // and buttons as they stand on the screen. While it is clear it stays; when it is not, it slides along its own line to the first clear place, and if
 // there is none at that moment it is hidden until there is one. A sign always wins over the label.
 function guardLabel() { const L = layers.line; if (!map || playing >= 0 || !L || !L.label || !L.curve) return; const p = L.label, el = p.el, r = canvas.getBoundingClientRect(); if (r.width < 100) return;
-  const keep = [...signs.map((sg) => sg.strip.el), ...document.querySelectorAll('.top .trial, .press-corner, #ask')].map((e) => e.getBoundingClientRect()).filter((q) => q.width).map((q) => [q.left - 8, q.top - 8, q.right + 8, q.bottom + 8]);
+  const keep = [...signs.map((sg) => sg.strip.el), ...document.querySelectorAll('.top .trial, .press-corner, #corner, #ask')].map((e) => e.getBoundingClientRect()).filter((q) => q.width).map((q) => [q.left - 8, q.top - 8, q.right + 8, q.bottom + 8]);
   if (el.offsetWidth) { p.w = el.offsetWidth; p.h = el.offsetHeight; } const lw = p.w || 140, lh = p.h || 30, meet = (a, b) => !(a[2] < b[0] || a[0] > b[2] || a[3] < b[1] || a[1] > b[3]);
   const free = (c, o) => { const x = c[0] + o[0], y = c[1] + o[1], box = [x - lw / 2, y - lh, x + lw / 2, y]; return box[0] > r.left + 4 && box[2] < r.right - 4 && box[1] > r.top + 4 && box[3] < r.bottom - 4 && !keep.some((k) => meet(box, k)); };
   p.off = p.off || [0, 0]; if (!p.hide && free(project(p.pos.x, p.pos.y, p.pos.z, r), p.off)) return;
@@ -338,7 +338,7 @@ new ResizeObserver(() => { if (map && playing < 0) requestAnimationFrame(unclutt
 // ---- showing the map, and the arrival of what a level added ----------------------------------------------------------------------------------
 function showMap(before = null, playedBefore = null) {
   if (!map) map = makeMap(); const rec = readRecord(), old = before || rec, oldList = playedBefore || played;
-  app.classList.remove('asleep'); $('play').hidden = true; $('hold').replaceChildren(levelCorner.el); levelCorner.close(); mapCorner.close(); setScene(map); Object.assign(map, { eye: [...EYE], at: [...AT], fov: FOV }); swayOn = true;
+  app.classList.remove('asleep'); $('play').hidden = true; $('hold').replaceChildren(levelCorner.el); levelCorner.close(); mapCtl[2].textContent = musicWords(); setScene(map); Object.assign(map, { eye: [...EYE], at: [...AT], fov: FOV }); swayOn = true;
   for (const L of Object.values(layers)) L.dispose(); layers = {};
   setTime(timeOf(oldList)); for (const sg of signs) styleSign(sg, old.colour);
   for (const [name, make] of Object.entries(MAKERS)) { layers[name] = make(map, old); layers[name].show(1); } clearDark(districtLook({ time: lookNow, view: 'high' }).night);
@@ -361,11 +361,16 @@ function finishArrival(rec) { busy = false; for (const L of Object.values(layers
 // two buttons above it (the choice is the same one the bar changes, so it carries into the levels and back)
 // the click revision (7 Dec 2026): the three small controls of the map fold into one round button in the top left corner, and the "Town map" and music
 // buttons of the bar above a level fold into one round button in the corner of the level; the words are the same as before
-const musicItem = { text: () => (musicOn() ? 'Music on' : 'Music off'), press: () => setMusic(!musicOn()) };
-const mapCorner = cornerButton({ into: view, buttonClass: 'btn', label: 'Sky Routes: menu', items: [{ text: () => W.reset, press: askReset },
-  { text: () => W.hub, press: () => { location.href = new URL('../../../../', location.href).href; } }, musicItem] });
-const levelCorner = cornerButton({ into: $('hold'), buttonClass: 'btn', label: 'Sky Routes: menu', items: [{ text: () => W.back, press: () => leave() }, musicItem] });
-mapCorner.el.id = 'corner';
+// the owner's revision (8 Dec 2026): no drop-down list. In a level the corner holds one round map button that goes back to the town map. On the map
+// there is no corner button: "Start a new game", "AI Lab start page" and the music button sit at the top right of the map as small ordinary buttons,
+// with the same words as before; the signs and the label of the first flight keep clear of them (unclutter and guardLabel). Music can be switched
+// on the map only; the choice is shared with the levels as before.
+const musicWords = () => (musicOn() ? 'Music on' : 'Music off');
+view.insertAdjacentHTML('beforeend', '<div class="corner mapctl" id="corner"></div>');
+const mapCtl = [btn(W.reset, 'small sun', askReset), btn(W.hub, 'small sun', () => { location.href = new URL('../../../../', location.href).href; }), btn(musicWords(), 'small sun', () => { setMusic(!musicOn()); mapCtl[2].textContent = musicWords(); })];
+$('corner').append(...mapCtl);
+const mapCorner = { close() {} };
+const levelCorner = cornerButton({ into: $('hold'), buttonClass: 'btn', label: W.back, map: () => leave() });
 function askReset() { const a = $('ask'); a.hidden = false; a.querySelector('.row').replaceChildren(btn(W.resetYes, '', newGame), btn(W.resetNo, 'sun', () => { a.hidden = true; })); }
 function newGame() { $('ask').hidden = true; played = []; saveGame(); writeRecord(null); clearNewest(); open(0, '', true); }
 

@@ -34,7 +34,8 @@ export function watchPressable({ press, next = '', off = () => false, root = doc
 let layer = null; const getLayer = () => { if (!layer || !layer.isConnected) { layer = document.createElement('div'); layer.className = 'press-sparks'; layer.setAttribute('aria-hidden', 'true'); document.body.append(layer); } return layer; };
 export function sparkle(x, y, big = false) { const L = getLayer(); if (L.childElementCount > 70) return; const e = document.createElement('i'); e.className = `press-spark${big ? ' big' : ''}`; e.style.left = `${x}px`; e.style.top = `${y}px`; L.append(e); setTimeout(() => e.remove(), 950); }
 // a few stars each second round each pressable thing, more round the next press
-function sparkleRound() { if (document.hidden) return; for (const el of document.querySelectorAll('[data-press="wait"], [data-press="next"]')) { const next = el.dataset.press === 'next'; if (Math.random() > (next ? 0.55 : 0.22)) continue;
+function sparkleRound() { return;   // owner, 8 Dec 2026: no sparkles round waiting buttons (a cleaner look); sparkle() still works for a press
+  if (document.hidden) return; for (const el of document.querySelectorAll('[data-press="wait"], [data-press="next"]')) { const next = el.dataset.press === 'next'; if (Math.random() > (next ? 0.55 : 0.22)) continue;
   const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) continue; const side = Math.floor(Math.random() * 4), t = Math.random(), o = 3;
   const [x, y] = side === 0 ? [r.left + t * r.width, r.top - o] : side === 1 ? [r.right + o, r.top + t * r.height] : side === 2 ? [r.left + t * r.width, r.bottom + o] : [r.left - o, r.top + t * r.height]; sparkle(x, y, next); } }
 
@@ -53,7 +54,13 @@ export function showTitle(into, small, big, ms = 3000) { if (!titleEl || titleEl
 // { text: () => words, press: () => {} } (text is a function so that "Music on" can become "Music off"). buttonClass: the game's own class for a
 // yellow button, so the controls look like the game's other buttons. It opens on a click and closes by itself after closeAfter milliseconds
 // without the pointer on it, or at once on a click anywhere else. Gives back { el, open, close }
-export function cornerButton({ into, where = null, items = [], buttonClass = '', label = 'Menu', closeAfter = 5000 }) {
+// Owner, 8 Dec 2026: a drop-down list belongs on a website, not in a game. Give `map: () => {}` and the corner holds ONE round button with a
+// picture of a map: one press goes back to the game's map, and there is no list. A game's other controls (start a new game, the way out to the
+// AI Lab start page, music) then sit on the map screen itself as ordinary buttons. Without `map` the old list still works, so that nothing
+// breaks before a game is changed over.
+const MAP_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>';
+export function cornerButton({ into, where = null, items = [], buttonClass = '', label = 'Menu', closeAfter = 5000, map = null }) {
+  if (map) { const box = document.createElement('div'); box.className = 'press-corner'; const b = document.createElement('button'); b.type = 'button'; b.className = `press-corner-btn ${buttonClass}`; b.setAttribute('aria-label', label); b.dataset.pressOwn = ''; b.innerHTML = MAP_ICON; b.onclick = () => map(); box.append(b); into.append(box); markPressable(b, 'wait'); return { el: box, open() {}, close() {} }; }
   const box = document.createElement('div'); box.className = 'press-corner';
   const b = document.createElement('button'); b.type = 'button'; b.className = `press-corner-btn ${buttonClass}`; b.setAttribute('aria-label', label); b.setAttribute('aria-expanded', 'false'); b.dataset.pressOwn = '';   // watchPressable leaves it alone: it is off while open
   b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>';
@@ -88,6 +95,7 @@ export function makeLures(THREE, camera, canvas, { colour = '#ffd84a', bright = 
   function tick(t, hovered = null) { for (const q of list) { const on = !!q.can(); q.g.visible = on; if (!on) continue; const hov = hovered === q, grow = hov ? 1.25 : 1, k = (t * 0.7 + q.ph / 6.28) % 1, br = Math.sin(t * Math.PI + q.ph) * 0.5 + 0.5;
       q.ring.scale.setScalar((1 + k * 0.75) * grow); q.ringM.opacity = (1 - k) * 0.95; q.steady.scale.setScalar(grow * (1 + br * 0.08)); q.steadyM.opacity = 0.6 + br * 0.4;
       if (q.beamM) q.beamM.opacity = (q.small ? 0.03 : 0.05) + br * (q.small ? 0.04 : 0.08) + (hov ? 0.1 : 0);   // soft: a field of strong beams would hide the ground the child has to judge
-      if (t > q.next) { q.next = t + (q.small ? 0.7 : 0.35) + Math.random() * 0.4; q.g.getWorldPosition(w); const a = Math.random() * 6.28, h = Math.random() * Math.max(0.6, q.beam * 0.85); const p = toPage(w.x + Math.cos(a) * q.r, w.y + 0.2 + h, w.z + Math.sin(a) * q.r); if (p) sparkle(p[0], p[1], !q.small); } } }
+      if (false && t > q.next) {   // owner, 8 Dec 2026: no sparkles round a lure either
+        q.next = t + (q.small ? 0.7 : 0.35) + Math.random() * 0.4; q.g.getWorldPosition(w); const a = Math.random() * 6.28, h = Math.random() * Math.max(0.6, q.beam * 0.85); const p = toPage(w.x + Math.cos(a) * q.r, w.y + 0.2 + h, w.z + Math.sin(a) * q.r); if (p) sparkle(p[0], p[1], !q.small); } } }
   return { add, tick, list, remove(q) { const i = list.indexOf(q); if (i >= 0) list.splice(i, 1); if (q.g.parent) q.g.parent.remove(q.g); } };
 }

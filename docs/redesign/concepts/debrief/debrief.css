@@ -48,6 +48,7 @@
 .dq-q > * { pointer-events: auto; }
 .dq-ev { align-self: center; justify-self: stretch; padding: 14px 16px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 16px; box-shadow: var(--ui-shadow-rest); transition: box-shadow 200ms; }
 .dq-ev.is-glow { box-shadow: 0 0 0 6px var(--dq-teal), 0 0 26px 8px var(--dq-teal-soft); }
+.dq-ev.is-glow { box-shadow: 0 0 0 6px var(--dq-teal); }   /* owner, 8 Dec 2026: no glow; the evidence is picked out by a crisp teal edge for 2 seconds */
 .dq-side { display: flex; flex-direction: column; gap: 10px; align-self: center; }
 .dq-place { margin: 0; align-self: flex-start; font: 800 18px/1.1 var(--ui-display); color: var(--ui-ink); background: none; border: 0; }
 .dq-answers { display: flex; flex-direction: column; gap: 12px; }
@@ -100,9 +101,9 @@
 .dq-ans.is-meant { background: var(--dq-teal-soft); border: 2px solid var(--dq-teal); outline: 0; box-shadow: none; }
 .dq-ans.is-meant.dq-picans .dq-bar { background: none; }
 
-/* "Skip the questions" is a side button. It is still plainly a button (yellow, raised), but small and calm: a slow soft glow and nothing else,
-   so that it never competes with the main button beside it. */
-.dq-skip, .btn.dq-skip { min-height: 0 !important; background-color: var(--ui-sun); padding: 6px 14px; font-size: 15px; border-width: 2px; border-radius: 12px; box-shadow: 0 3px 0 var(--ui-ink); animation: dq-quiet 3.8s ease-in-out infinite; }
-.dq-skip::after { display: none; }
+/* "Skip the questions" is a side button. It is still plainly a button (yellow, raised), but small and still (owner, 8 Dec 2026: no glow),
+   so that it never competes with the main button beside it. The name dq-quiet is kept, with no glow in it, so that nothing that names it breaks. */
+.dq-skip, .btn.dq-skip { min-height: 0 !important; background-color: var(--ui-sun); padding: 6px 14px; font-size: 15px; border-width: 2px; border-radius: 12px; box-shadow: 0 3px 0 var(--ui-ink); animation: none; filter: none; }
+.dq-skip::after, .dq-skip::before { display: none; }
 .dq-skip:hover { translate: 0 -2px; background-color: #ffdc78; } .dq-skip:active { translate: 0 3px; box-shadow: none; }
-@keyframes dq-quiet { 50% { filter: drop-shadow(0 0 7px rgba(255, 196, 40, .85)); } }
+@keyframes dq-quiet { 0%, 100% { filter: none; } }

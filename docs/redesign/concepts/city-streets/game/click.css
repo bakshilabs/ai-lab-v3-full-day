@@ -1,9 +1,10 @@
 /* City Streets: the look of each part's own pieces under the standard of 7 Dec 2026 (docs/redesign/CLICKABLE-AND-CLUTTER.md; ../CLICK-AUDIT.md says what each piece is).
    The kit (../../level-kit/kit.css) already makes its own buttons yellow and its own told-only pieces plain. This file does the same for the pieces that only City Streets has.
    It is added by click.js after every other style sheet of the page. Words, their sizes and their order are unchanged; only boxes, fills, edges and shadows change.
-   Pressable: yellow fill, dark edge, hard shadow (the waiting effects come from ../../pressable/). Told only: no outline, pill, box, shadow or fill; plain words, with a soft
-   pale halo where they stand on the picture. A paper card that the child only reads keeps a pale ground with a thin pale edge. */
-.cs-click { --cs-halo: 0 0 2px #fffaf0, 0 0 5px #fffaf0, 0 0 9px #fffaf0, 0 1px 1px #fffaf0; --cs-paper: #fffaf0; --cs-edge: #e6dcc6; }
+   Pressable: yellow fill, dark edge, hard shadow (the waiting effects come from ../../pressable/). Told only: no outline, pill, box, shadow or fill; plain words, white
+   with a thin dark edge where they stand on the picture (owner, 8 Dec 2026; before that, dark words with a pale halo). A paper card that the child only reads keeps a pale ground with a thin pale edge. */
+/* 8 Dec 2026 (owner): words set straight on the picture are white with a thin dark edge; the pale halo behind dark words is gone. --cs-halo keeps its name and now holds the dark edge */
+.cs-click { --cs-halo: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7); --cs-pic: #fff; --cs-paper: #fffaf0; --cs-edge: #e6dcc6; }
 
 /* ---- every part: every <button> is yellow, as the kit's own are (some parts made their own white buttons) ---- */
 .cs-click .stamp, .cs-click .board .trybtn, .cs-click .board .pg, .cs-click .pinb { background-color: var(--ui-sun); }
@@ -34,8 +35,8 @@
 /* ---- Traffic Detective ---- */
 /* the clock over the picture: plain digital figures with a halo, no panel */
 .cs-click .tdclock { background: none; border: 0; box-shadow: none; padding: 0; }
-.cs-click .tdclock small { color: var(--ui-ink); text-shadow: var(--cs-halo); }
-.cs-click .tdclock b { color: var(--ui-ink); text-shadow: var(--cs-halo); }
+.cs-click .tdclock small { color: var(--cs-pic); text-shadow: var(--cs-halo); }
+.cs-click .tdclock b { color: var(--cs-pic); text-shadow: var(--cs-halo); }
 /* a photograph of the journey can be chosen: it is a yellow card that pops out; the chosen one is pressed in */
 .cs-click .over .card.photo { background: var(--ui-sun); border: 3px solid var(--ui-ink); box-shadow: 0 5px 0 var(--ui-ink); }
 .cs-click .over .card.photo:hover { background: #ffdc78; }
@@ -46,10 +47,10 @@
 
 /* ---- Build the Bus Network ---- */
 /* the names of the places on the model, the three parts of the rail and the name of the child's line are told only: plain words with a halo, no white pill */
-.cs-click .plate.name, .cs-click .plate.rail, .cs-click .plate.line, .cs-click .plate.num, .cs-click .plate.who:not(.tap), .cs-click .plate.pinc, .cs-click .plate.done:not(.tap) { background: none; border: 0; box-shadow: none; padding: 0; text-shadow: var(--cs-halo); }
-.cs-click .plate.time { background: none; color: var(--ui-ink); border: 0; text-shadow: var(--cs-halo); }
-.cs-click .plate.time small { color: var(--ui-ink-soft); }
-.cs-click .plate.time.late { border: 0; color: #a3341c; }
+.cs-click .plate.name, .cs-click .plate.rail, .cs-click .plate.line, .cs-click .plate.num, .cs-click .plate.who:not(.tap), .cs-click .plate.pinc, .cs-click .plate.done:not(.tap) { background: none; border: 0; box-shadow: none; padding: 0; color: var(--cs-pic); text-shadow: var(--cs-halo); }
+.cs-click .plate.time { background: none; color: var(--cs-pic); border: 0; text-shadow: var(--cs-halo); }
+.cs-click .plate.time small { color: var(--cs-pic); }
+.cs-click .plate.time.late { border: 0; color: var(--cs-pic); }   /* a late sign says in words how many minutes late it is */
 .cs-click .plate.time.late::before { content: none; }
 .cs-click .mcard { padding: 4px 6px; }
 .cs-click .mcard.now { background: none; }
@@ -61,24 +62,24 @@
 .cs-click .tok.strip.on { background-color: var(--ui-sun); }
 
 /* ---- the Shuttle Test ---- */
-.cs-click .plate.res, .cs-click .plate.res.no, .cs-click .plate.res.ok { background: none; border: 0; }
+.cs-click .plate.res, .cs-click .plate.res.no, .cs-click .plate.res.ok { background: none; border: 0; color: var(--cs-pic); text-shadow: var(--cs-halo); }
 .cs-click .plate.res.no { text-decoration: underline dashed 3px; text-underline-offset: 5px; }
 
 /* ---- Morning Rush ---- */
-.cs-click .dclock { background: none; border: 0; box-shadow: none; color: var(--ui-ink); text-shadow: var(--cs-halo); }
-.cs-click .dclock small { color: var(--ui-ink); text-shadow: var(--cs-halo); }
+.cs-click .dclock { background: none; border: 0; box-shadow: none; color: var(--cs-pic); text-shadow: var(--cs-halo); }   /* the part's own yellow glow on the figures is replaced too */
+.cs-click .dclock small { color: var(--cs-pic); text-shadow: var(--cs-halo); }
 .cs-click .board { border: 2px solid var(--cs-edge); box-shadow: none; }
 .cs-click .board .stamp.on { outline: none; }
 .cs-click .card .was { border-top-style: dashed; }
 
 /* ---- the journey: the signs of the towns on the world map are plain words; the next town is the one sign that can be pressed ---- */
-.cs-click .plate.town:not(.tap) { background: none; border: 0; box-shadow: none; padding: 0; text-shadow: var(--cs-halo); }
+.cs-click .plate.town:not(.tap) { background: none; border: 0; box-shadow: none; padding: 0; color: var(--cs-pic); text-shadow: var(--cs-halo); }
 .cs-click .plate.town:not(.tap) b { text-shadow: none; }
-.cs-click .plate.town.done em { text-shadow: none; background: none; color: #1f7a44; padding: 0; }   /* "Finished" with its tick: plain green words, no pill */
-.cs-click .plate.town.next.tap { background: var(--ui-sun); border: 3px solid var(--ui-ink); box-shadow: 0 5px 0 var(--ui-ink); padding: 6px 12px 7px 7px; }
+.cs-click .plate.town.done em { text-shadow: var(--cs-halo); background: none; color: var(--cs-pic); padding: 0; }   /* "Finished" with its tick: white words with the dark edge, no pill (8 Dec 2026; it was green) */
+.cs-click .plate.town.nexttown.tap { background: var(--ui-sun); border: 3px solid var(--ui-ink); box-shadow: 0 5px 0 var(--ui-ink); padding: 6px 12px 7px 7px; }
 .cs-click .plate.you::after { border-top-color: transparent; }
 /* the names of the other ten towns are not what Florence talks about, so they are not shown (the standard: a name label only for the thing Florence is talking about) */
-.cs-click .plate.town:not(.done):not(.next) { display: none; }
+.cs-click .plate.town:not(.done):not(.nexttown) { display: none; }
 
 /* ---- signs in the picture that can be pressed ----
    The kit's revision makes a pressable sign larger (20 px words). In Morning Rush four signs stand close together over the town, and at that size "The school",
@@ -95,3 +96,18 @@
 /* Morning Rush: the four words of the pollution scale only tell. They lose their boxes; the measured word is dark, bold and underlined, the others are pale */
 .cs-click .bar i { border: 0; border-radius: 0; background: none; color: #8d93a1; }
 .cs-click .bar i.on { background: none; color: var(--ui-ink); border: 0; font-weight: 900; text-decoration: underline 3px; text-underline-offset: 4px; }
+
+/* ---- 8 Dec 2026 (owner; ../../pressable/REVISION-BRIEF.md) ----------------------------------------------------------------------------------------------------
+   Every sign that only tells and stands straight on the picture: white words with a thin dark edge. The kit's press.css still gives a sign dark words with a pale halo,
+   so City Streets sets its own here. A person's speech bubble (.talk) is a pale card and keeps dark words; a sign that can be pressed (.tap) is a yellow button. */
+.cs-click .plate:not(.tap):not(.talk) { color: var(--cs-pic); text-shadow: var(--cs-halo); }
+.cs-click .plate:not(.tap):not(.talk) small, .cs-click .plate.on:not(.tap) small { color: var(--cs-pic); }
+.cs-click .plate.who.done:not(.tap) { opacity: 0.8; }
+.cs-click .plate.count { background: none; border: 0; box-shadow: none; }   /* the opening's counts over the street ("4 waiting") had a white ground of their own; with white words they are plain words on the picture */   /* a followed journey stays a little paler, as it was */
+/* the kit's placeholder note is hidden in every part (each part's own page and game.css); the kit's note style is not used */
+/* no glow of the game's own: the 3D rings come from click.js without a beam or sparkles */
+/* the turning outline is drawn 9 pixels outside the next button. The page (.app) cuts off what lies outside it, and a big button at the right end of the band
+   ("Drive into the town") stood closer than that to the edge, so its outline was cut off. The band keeps a little more room on its right (8 Dec 2026) */
+.cs-click .band { padding-right: 28px; }
+/* 8 Dec 2026: the sign of the next town on the world map had the class "next", which the kit reads as "this is the most likely next press", so the sign took the
+   turning outline while Florence asks for the button "Set off for City Streets". The class is now "nexttown" (journey.js, journey.css and the rules above) */

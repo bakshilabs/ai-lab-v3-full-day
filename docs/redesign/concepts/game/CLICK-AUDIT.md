@@ -127,3 +127,19 @@ The checks that were run on 7 December 2026 are listed here.
 - The built site was made with `games/ecotown/build.mjs` and loaded from a plain file server. `pressable.js`, `pressable.css` and `press.css` all loaded. The only failed address was `/api/heartbeat`, which only the Worker answers.
 - The unit tests in `games/ecotown/game` were run: 629 of 630 passed, and the one failure was the known timing test "predict is fast".
 - Sound and smooth movement could not be judged on this machine, which renders about one picture every two seconds.
+
+## The owner's revision of 8 December 2026
+
+The owner chose "turning outline, white with dark edge, map button" (the brief is `../pressable/REVISION-BRIEF.md`). This section wins over anything above that disagrees. No word that a child reads was changed.
+
+**No glow.** The shared effects in `../pressable/` no longer glow, hop or sparkle. In the kit, the yellow places in the 3D picture no longer glow (`glowMarks()` leaves them plain yellow), and the lure of a place that can be tapped is now only its pulsing yellow ring, with no beam of light and no sparkles. The small picture beside a plan's name has lost its pale halo. In the shared debrief, "Skip the questions" is a small still yellow button (its slow glow, `dq-quiet`, is gone), and the evidence beside a question is picked out after another answer by a crisp teal edge with no blur.
+
+**One next press, with a turning outline.** The kit marks at most one thing on a screen as the most likely next press (see the level kit's README, "Changed on 8 December 2026"). On the map it is the big button in the band ("Start", "Carry on" or "See the finished town"); the sign of the next place is an ordinary yellow sign and its plot keeps the strongest ring. Where a screen offers a real choice between several equal things (the three result cards, the three "Here" signs of a recap, the word buttons, the answers to a question, the tools of a play break), nothing is marked. A sign that stops being pressable also loses its mark at once (this was found in Power, where the chosen plan's sign kept a turning outline).
+
+**White words with a thin dark edge.** Every sign in the picture that only tells (plan names, place names, Power's numbers, the line of mud, School's waiting strips, the signs of the map while the family walks, and "Question 1 of 3") is white with a thin dark edge. Land's speech bubbles, the result cards, the notice board and Florence's band keep dark words on pale paper.
+
+**Map button.** In a level the corner holds one round yellow button with a picture of a map; one press goes back to Eco Town. "Level 1 of 6" and the level's name, which lived only in the old menu, are dropped. On the map there is no corner button: "AI Lab start page" (on the live site only), "Start a new town" (once a place is planned, with its question as before) and "Music on" or "Music off" are small yellow buttons in a row in the top left corner of the picture, shown only on the map. A level opened on its own has no corner button.
+
+**The placeholder note.** It is shown nowhere in the game (this was done by another helper before this revision and was found in place).
+
+The pictures are in `pictures/revision-dec8/`.

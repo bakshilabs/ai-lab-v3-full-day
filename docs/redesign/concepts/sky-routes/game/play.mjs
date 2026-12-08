@@ -9,13 +9,13 @@
 // each time it shows, one at the start and one at the end of each level, prints the record after each level and every page error, and prints the four counts
 // of the whole game. It ends with the contact sheet pictures/play/sheet.jpg.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
-const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..');
+const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = process.env.SITE_ROOT ? path.resolve(process.env.SITE_ROOT) : path.resolve(here, '../../..');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.json': 'application/json' };
 const args = process.argv.slice(2), opt = (name, d) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : d; };
 const PORT = +opt('--port', 8860), size = opt('--size', '1280x720'), [W, H] = size.split('x').map(Number), from = +opt('--from', 1), to = +opt('--to', 7), journey = args.includes('--journey');
 const every = args.includes('--every');   // also a picture of each new step of a level, taken just before its first press (the click revision, 7 Dec 2026)
 const out = opt('--out', null) || (size === '1280x720' && from === 1 && to === 7 ? 'pictures/play' : `pictures/play-${size}-${from}-${to}`);
-const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
+const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { if (process.env.SITE_ROOT && !q.url.startsWith("/api/")) console.log("MISSING FILE", q.url); r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
 await new Promise((r) => srv.once('listening', r));
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const URL = `http://localhost:${PORT}/concepts/sky-routes/game/index.html`; let errors = 0, n = 0; const problems = [], levelCounts = [];
@@ -58,7 +58,9 @@ async function frameOf(p, i) { await p.waitForFunction((k) => window.game.playin
 const mouseIn = (p, ox, oy) => ({ move: (x, y, o) => p.mouse.move(x + ox, y + oy, o), click: (x, y, o) => p.mouse.click(x + ox, y + oy, o), down: () => p.mouse.down(), up: () => p.mouse.up() });
 let shotP = null, shotLevel = '', shotLast = '';
 // with --every: before a press, a picture of the step if this step has no picture yet
-async function stepShot(f) { if (!every || !shotP) return; const s = await f.evaluate(() => (window.sky && window.sky.step) || '').catch(() => ''); const key = `${shotLevel}-${s}`; if (!s || key === shotLast) return; shotLast = key; await save(shotP, `${shotLevel}-step-${s}`, false); }
+async function stepShot(f) { if (!every || !shotP) return; const s = await f.evaluate(() => (window.sky && window.sky.step) || '').catch(() => ''); const key = `${shotLevel}-${s}`; if (!s || key === shotLast) return; shotLast = key; await save(shotP, `${shotLevel}-step-${s}`, false);
+  // the owner's revision (8 Dec 2026): exactly one next press on a screen, with its turning outline, or the plain outline where the turning one would be cut
+  const nx = await f.evaluate(() => (window.skyNext ? window.skyNext() : null)).catch(() => null); console.log(`   next press: ${JSON.stringify(nx)}`); if (nx && nx.marked > 1) problems.push(`${shotLevel}-${s}: ${nx.marked} next presses`); }
 const pressIn = (f) => async (words) => { await stepShot(f); return f.click(`button:text-is("${words}")`, { force: true, timeout: T }); };
 const until = (f, fn, arg) => f.waitForFunction(fn, arg, { timeout: T });
 

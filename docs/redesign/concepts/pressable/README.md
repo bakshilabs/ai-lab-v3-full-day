@@ -130,3 +130,7 @@ Every exported name and every data attribute still works as described above. The
 - `watchPressable` now treats a disabled button as one that cannot be pressed, so its effects stop without each game having to say so in `off` (added when Eco Town's questions were revised, because an answer that has been tried is disabled but still shown).
 - `makeLures` reads a lure's `small` every frame, so a game may change it after `add` (Eco Town's map makes the lure of the place that comes next the strongest and the others quieter as the next place changes). This was already true of the code; it is now promised.
 - The shine is softer (half white at its brightest, and a narrower band), because at its peak the stronger shine washed out the words on a button for a moment (seen on Getting around's "Bridge" tool).
+
+## Changed on 8 December 2026 (owner)
+
+The glow, the hop and the sparkles round waiting buttons are gone. `data-press="next"` now draws a turning outline with `::before` (add `data-press-ring="no"` where `::before` is taken or the element clips its outside; it then gets a plain white outline that steps outward). `data-press="wait"` stays still with a quiet shine. `data-told="picture"` and the opening title are white words with a thin dark edge. `cornerButton({ map })` makes one round map button with no list. The sentences above that describe glow, hop and sparkles describe the look before this change. See the last section of `docs/redesign/CLICKABLE-AND-CLUTTER.md`.

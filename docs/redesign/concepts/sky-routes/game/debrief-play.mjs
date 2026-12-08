@@ -44,8 +44,9 @@ const check = (f, name) => f.evaluate(() => { const bad = [], words = [], yellow
       if (el.scrollWidth > el.clientWidth + 2 && st.overflow !== 'visible') bad.push(`"${t}" is cut`); }
     if (st.backgroundColor === sun && !el.closest('button') && !el.closest('.ring')) yellow.push(`${el.tagName.toLowerCase()}.${el.className} "${el.textContent.trim().slice(0, 30)}"`); }
   for (const b of document.querySelectorAll('.dq-board, .dq-q')) { const r = b.getBoundingClientRect(); if (r.bottom > view.bottom + 1 || r.top < view.top - 1) bad.push(`${b.className} goes past the picture`);
+    // the placeholder note and the chip are checked only when they are shown (the note is hidden in every level since 8 Dec 2026)
     const lab = document.getElementById('label').getBoundingClientRect(), chip = document.querySelector('.chip').getBoundingClientRect();
-    for (const k of b.querySelectorAll('.sr-book, .dq-ev, .dq-side')) { const q = k.getBoundingClientRect(); for (const [n, o] of [['the placeholder label', lab], ['the corner chip', chip]]) if (q.left < o.right && q.right > o.left && q.top < o.bottom && q.bottom > o.top) bad.push(`${k.className} covers ${n}`); } }
+    for (const k of b.querySelectorAll('.sr-book, .dq-ev, .dq-side')) { const q = k.getBoundingClientRect(); for (const [n, o] of [['the placeholder label', lab], ['the corner chip', chip]]) if (o.width && q.left < o.right && q.right > o.left && q.top < o.bottom && q.bottom > o.top) bad.push(`${k.className} covers ${n}`); } }
   return { bad, yellow, text: words.join(' | ') }; }).then(({ bad, yellow, text }) => {
   for (const b of bad) { problems.push(`${name}: ${b}`); console.log(`   PROBLEM ${b}`); } for (const y of yellow) { problems.push(`${name}: yellow on something that cannot be clicked: ${y}`); console.log(`   YELLOW ${y}`); }
   // "Question 1 of 3" shows the place only, and "There is no score." is the plan's own sentence before the first question; both are left out of the search and named in the report

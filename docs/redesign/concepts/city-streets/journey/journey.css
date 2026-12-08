@@ -6,7 +6,8 @@
 .plate.town.done { background: #fff; border-width: 3px; font-size: 17px; padding: 6px 12px 7px 7px; }
 .plate.town.done b { background: var(--ui-good); width: 30px; height: 30px; font-size: 17px; }
 .plate.town.done em { background: var(--ui-good); } .plate.town.done em::before { content: "\2713\00a0"; }
-.plate.town.next { background: var(--ui-sun); border-width: 3px; font-size: 19px; padding: 6px 12px 7px 7px; box-shadow: 0 5px 0 var(--ui-ink); }
-.plate.town.next b { background: #d9603a; width: 32px; height: 32px; font-size: 18px; border: 2px solid var(--ui-ink); }
+.plate.town.nexttown, .plate.town.next { background: var(--ui-sun); border-width: 3px; font-size: 19px; padding: 6px 12px 7px 7px; box-shadow: 0 5px 0 var(--ui-ink); }
+.plate.town.nexttown b, .plate.town.next b { background: #d9603a; width: 32px; height: 32px; font-size: 18px; border: 2px solid var(--ui-ink); }
 .plate.you { font-size: 15px; padding: 4px 9px 5px; }
 .plate.you::after { content: ""; position: absolute; left: 50%; bottom: -11px; margin-left: -8px; border: 8px solid transparent; border-top-color: var(--ui-ink); border-bottom: 0; }
+/* 8 Dec 2026: City Streets' own sign is now .nexttown (so that the kit does not take it for the next press); .next is kept for Wildlife Detective's world map, which loads this sheet */
