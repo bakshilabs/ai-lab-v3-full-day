@@ -8,7 +8,8 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
 await new Promise((r) => srv.once('listening', r));
 const opt = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => a.slice(2).split('=')));
 const steps = process.argv.slice(2).filter((a) => !a.startsWith('--')); if (!steps.length) steps.push('deck', 'bank', 'bench', 'second', 'buoy', 'canoe', 'trust', 'result');
-const [W, H] = (opt.size || '1280x720').split('x').map(Number), out = path.join(here, 'pictures', 'shot'); fs.mkdirSync(out, { recursive: true });
+const [W, H] = (opt.size || '1280x720').split('x').map(Number), out = path.join(here, 'pictures', process.env.PICS_SUB || 'shot');   // PICS_SUB: a new folder under pictures/ for this run
+fs.mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 try {
   for (const s of steps) { const p = await browser.newPage({ viewport: { width: W, height: H } }); p.setDefaultTimeout(120000);
@@ -19,5 +20,7 @@ try {
     await p.waitForTimeout(Number(opt.wait || 700));
     await p.screenshot({ path: path.join(out, `${s.replace(/[&=]/g, '-')}-${W}x${H}.jpg`), type: 'jpeg', quality: 82 });
     console.log(s, await p.evaluate(() => `${window.wild.step} | ${window.wild.said.slice(0, 90)} | ${window.wild.step === 'deck' ? JSON.stringify(window.wild.anchors()) : ''}`));
+    // --probe=x,y;x,y: what the picture shows at those points (window.wild.probe)
+    if (opt.probe) for (const pt of opt.probe.split(';')) { const [x, y] = pt.split(',').map(Number); console.log('PROBE', s, pt, await p.evaluate(([a, b]) => window.wild.probe(a, b), [x, y])); }
     await p.close(); }
 } finally { await browser.close(); srv.close(); }

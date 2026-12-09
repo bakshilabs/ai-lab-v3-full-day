@@ -18,11 +18,11 @@ const COPPER = '#c8743f', VERDI = '#5fa79a', DARKCOPPER = '#7a4428', IRON = '#1d
 
 // ---- a jar of light ---------------------------------------------------------------------------------------------------------------------
 const LIGHT_V = `varying vec3 vP; varying vec3 vN; void main() { vP = position; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
-const LIGHT_F = `uniform vec3 uCol; uniform float uTime; uniform float uFill; uniform float uH; uniform float uSeed; varying vec3 vP; varying vec3 vN;
+const LIGHT_F = `uniform vec3 uCol; uniform float uTime; uniform float uFill; uniform float uH; uniform float uSeed; uniform float uK; varying vec3 vP; varying vec3 vN;
 void main() { float y = vP.y / uH + 0.5; if (y > uFill) discard;
   float sw = sin(vP.y * 3.0 - uTime * 1.6 + uSeed) * 0.5 + 0.5, rim = 1.0 - abs(vN.z);
   float top = smoothstep(uFill - 0.04, uFill, y);
-  vec3 c = uCol * (1.6 + 0.6 * sw + 1.4 * rim + 2.4 * top) * (0.85 + 0.15 * sin(uTime * 2.3 + uSeed + vP.y));
+  vec3 c = uCol * uK * (1.6 + 0.6 * sw + 1.4 * rim + 2.4 * top) * (0.85 + 0.15 * sin(uTime * 2.3 + uSeed + vP.y));
   gl_FragColor = vec4(c, 1.0); }`;
 export function jar(parent, { h = 9, r = 0.78 } = {}) {
   const root = new THREE.Group(); parent.add(root); const foot = 0.55, body = h - foot - 0.55;
@@ -31,7 +31,7 @@ export function jar(parent, { h = 9, r = 0.78 } = {}) {
   cyl(root, 0, foot + body + 0.18, 0, r * 1.08, 0.36, M(COPPER), 24); cyl(root, 0, foot + body + 0.45, 0, r * 0.4, 0.2, M(VERDI), 12);
   for (const y of [foot + 0.05, foot + body * 0.5, foot + body - 0.05]) { const ring = new THREE.Mesh(new THREE.TorusGeometry(r * 1.03, 0.05, 6, 28), M(COPPER)); ring.rotation.x = Math.PI / 2; ring.position.y = y; root.add(ring); }
   // the light inside
-  const u = { uCol: { value: U.uChild.value }, uTime: U.uTime, uFill: { value: 0 }, uH: { value: body }, uSeed: { value: Math.random() * 6 } };
+  const u = { uCol: { value: U.uChild.value }, uTime: U.uTime, uFill: { value: 0 }, uH: { value: body }, uSeed: { value: Math.random() * 6 }, uK: { value: 1 } };
   const light = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.9, r * 0.9, body, 28, 1), new THREE.ShaderMaterial({ uniforms: u, vertexShader: LIGHT_V, fragmentShader: LIGHT_F }));
   light.position.y = foot + body / 2; root.add(light);
   // the glass: faint, with bright edges
@@ -47,8 +47,10 @@ export function jar(parent, { h = 9, r = 0.78 } = {}) {
     set(f, now = false) { want = Math.max(0, Math.min(1, f)); if (now) fill = want; },
     get fill() { return fill; },
     poke() { pulse = 1; },
+    // how bright the light inside is (1 as built); a level may lower it (proud plan item 8: Blackout Challenge, so the jars can be counted)
+    setBright(k) { u.uK.value = k; },
     tick(t, dt) { fill += (want - fill) * Math.min(1, dt * 3); u.uFill.value = fill; light.visible = fill > 0.002; u.uCol.value = U.uChild.value; pulse = Math.max(0, pulse - dt * 1.5);
-      halo.material.color.copy(U.uChild.value); halo.material.opacity = 0.18 * fill + 0.4 * pulse; root.scale.setScalar(1 + pulse * 0.03); } };
+      halo.material.color.copy(U.uChild.value); halo.material.opacity = (0.18 * fill + 0.4 * pulse) * u.uK.value; root.scale.setScalar(1 + pulse * 0.03); } };
 }
 
 // ---- the Forecaster ----------------------------------------------------------------------------------------------------------------------

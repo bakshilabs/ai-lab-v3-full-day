@@ -126,3 +126,5 @@ html, body { background: #f1d9a8; }
 .mcard p { max-width: none; flex-basis: 100%; }
 /* with six signs (Sunday has the water saved), they stay in one row at 1280 pixels wide and wrap into two rows in a narrower window */
 .signs.six { gap: 6px; } .signs.six .sgn { font-size: 15px; padding: 5px 9px 6px; } .signs.six .sgn.mk .mark { width: 22px; height: 22px; }
+/* proud test, round 1: room at the right end of the band, so that the turning outline round the last button is never cut by the window edge */
+.tray { padding-right: 12px; }

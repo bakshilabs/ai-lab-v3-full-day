@@ -61,8 +61,11 @@ export const LEVELS = [
   { id: '3-crop-doctor', name: 'Crop Doctor', field: 'doctor', at: [27, 9], pic: 'doctor', needs: [1], where: 'at the greenhouse' },
   { id: '4-water-predictor', name: 'Water Predictor', field: 'water', at: [11.5, 12.5], pic: 'water', needs: [1], where: 'at the water tower' },
   { id: '5-new-season-harvest', name: 'New Season Harvest', field: 'harvest', at: [46, -8], pic: 'harvest', needs: [2, 3, 4], where: 'in the orchard' },
-  { id: '6-harvest-supper', name: 'Harvest Supper', field: 'supper', at: [13, -3], pic: 'supper', needs: [5], where: 'in the farmyard' },
+  // (proud plan, round 2, item 4) sign: where this level's sign stands, when it is not at its place (at): the east end of the supper table, on the yard
+  { id: '6-harvest-supper', name: 'Harvest Supper', field: 'supper', at: [13, -3], sign: [12.2, -17.5], pic: 'supper', needs: [5], where: 'in the farmyard' },
 ];
+if (QS.get('signpt')) LEVELS[6].sign = QS.get('signpt').split(',').map(Number);   // for the tuning only
+const footOf = (L) => L.sign || L.at;   // where a level's sign stands: its own sign point if it has one, else its place
 const N = LEVELS.length, page = (i) => `../levels/${LEVELS[i].id}/index.html`;
 
 // ---- the words (placeholders; DIRECTION.md gives none for the map, so these are written plainly and listed in QUESTIONS.md) ----------------------
@@ -158,7 +161,7 @@ mapBtns.append(btn(W.reset, 'small', () => askReset()), btn(W.hub, 'small', () =
 let titled = false;
 
 // ---- the camera of the map: a high corner in the south-west, looking north-east across the yard (DIRECTION.md section 7) -----------------------
-const EYE = [-10, 37, 50], AT = [-1, -5, -3], FOV = 50, FIG = 3.0;   // FIG: people, robots and animals stand larger on the map, as in Sky Routes (QUESTIONS.md)
+const EYE = [-16, 24, 64], AT = [4, 4, -14], FOV = 46, FIG = 3.0;   // (proud plan M1) lower, so that the sky and the horizon show; was [-10, 37, 50], [-1, -5, -3], 50   // FIG: people, robots and animals stand larger on the map, as in Sky Routes (QUESTIONS.md)
 let map = null, busy = false, guardUntil = 0, lookNow = 6.5, swayOn = true;
 const maps = {};   // one map scene for each season, built when first needed
 
@@ -205,13 +208,21 @@ function makeMap(season, time, emblem) {
   // night map is blue and every place on the farm can still be recognised
   M.moon = new THREE.DirectionalLight('#b4c6ff', 0); M.moon.position.set(-50, 70, 50); M.moon.target.position.set(6, 0, -6); s.scene.add(M.moon, M.moon.target);
   M.nightSky = new THREE.HemisphereLight('#8aa2e6', '#3b4a78', 0); s.scene.add(M.nightSky);
+  // (proud plan, round 2, item 4) the map's own stars for the night: the shared sky has no setting for the size of its stars, which are too small to
+  // count from this height, so the map adds small pale points, each 2.5 pixels across, far out in the sky in front of the camera (farm/sky.js unchanged)
+  { const pos = [], n = 320; let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let k = 0; k < n; k++) { const b = (-75 + 150 * rnd()) * Math.PI / 180, e = (0.6 + 15 * rnd() * rnd()) * Math.PI / 180, R = 680;
+      pos.push(EYE[0] + Math.sin(b) * Math.cos(e) * R, EYE[1] + Math.sin(e) * R, EYE[2] - Math.cos(b) * Math.cos(e) * R); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    M.stars = new THREE.Points(geo, new THREE.PointsMaterial({ color: '#eef0ff', size: 2.5, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false, fog: false }));
+    M.stars.visible = false; M.stars.renderOrder = -1; s.scene.add(M.stars); }
   M.truck = truck(s.g, { at: at(40.5, -44.2), turn: Math.PI / 2, crates: 0 }); M.truck.scale.setScalar(2.3); M.things.push(M.truck);
   // the signs: a wooden post in the farm and a board above it that is an HTML plate, so that it can be clicked and its words are always sharp
   const POST = mat('#6b4a2e', { tex: 'planks', rough: 0.9 });
   for (let i = 1; i < N; i++) { const L = LEVELS[i], post = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1, 0.45), POST); post.castShadow = true; s.g.add(post);
     const p = plate(s, '', [0, 0, 0], 'sign'); p.el.addEventListener('click', () => clickSign(i)); p.el.addEventListener('pointerenter', () => { if (!p.el.classList.contains('away')) sound('tick', { gain: 0.35 }); });
-    const sg = { i, post, p, ground: Y(L.at[0], L.at[1]), key: '' };
-    sg.place = (h, dx = 0, dz = 0) => { sg.h = h; sg.dx = dx; sg.dz = dz; const x = L.at[0] + dx, z = L.at[1] + dz, g = Y(x, z); post.scale.y = h; post.position.set(x, g + h / 2, z); p.pos.set(x, g + h, z); };
+    const ft = footOf(L), sg = { i, post, p, ground: Y(ft[0], ft[1]), key: '' };
+    sg.place = (h, dx = 0, dz = 0) => { sg.h = h; sg.dx = dx; sg.dz = dz; const x = ft[0] + dx, z = ft[1] + dz, g = Y(x, z); post.scale.y = h; post.position.set(x, g + h / 2, z); p.pos.set(x, g + h, z); };
     sg.place(5); M.signs.push(sg); }
   // the picture books on the barn's notice board (DIRECTION.md section 7): one yellow plate at the board, to open them page by page
   M.books = plate(s, '', [F.places.board.x + 0.6, F.places.board.y + 1.6, F.places.board.z], 'books'); M.books.el.addEventListener('click', openBooks); M.books.el.addEventListener('pointerenter', () => sound('tick', { gain: 0.35 }));
@@ -340,11 +351,13 @@ const KEEP_CLEAR = [   // [west, east, north, south, height, weight]: the boxes 
   [-7.5, -1.5, -19.5, -15.5, 4.5, 1], [-37.5, -20, 16.8, 23.2, 2.5, 1], [14.5, 36.5, -6.5, 6.5, 4.5, 2], [12, 18, 6, 13, 11, 1.5],
   [1.5, 34.5, 14, 31, 1.2, 0.6], [-1.5, 12.8, -14.6, -11, 3, 1], [36.5, 44.5, -47.5, -40.5, 4.5, 1],
   // (repair round, 7 December, second pass) the farmhouse and the whole farmyard, so that no sign stands over the house or the supper
-  [18, 30, -24, -12, 7, 1.5], [-6, 18, -24, -6, 1.5, 1]];
-const NEAR_HOME = 7;   // the cost of each pixel a sign's foot stands further than 90 pixels from its own place, so that a sign stays at its own place
+  [18, 30, -24, -12, 7, 1.5], [-6, 18, -24, -6, 1.5, 1],
+  // (proud plan M3) the barn doors, the farmhouse and the supper table weigh more, so that the small signs keep off them within their 90 pixels
+  [-8, -5, -18.5, -11.5, 5, 4], [18, 30, -24, -12, 7, 4], [-1.5, 12.8, -14.6, -11, 3, 3]];
+const NEAR_HOME = 3000;   // (proud plan M3: every sign's foot within 90 pixels of its place, so this is now all but a rule; it was 7) the cost of each pixel a sign's foot stands further than 90 pixels from its own place, so that a sign stays at its own place
 const ROBOT_SPOTS = [[-4.5, -27.2], [-1.5, -27.2], [1.5, -27.2], [4.5, -27.2], [-4.4, -14.6], [-30.5, 22.2], [24, 0.5], [14.2, 11.6], [2.2, -16.4], [37.5, -9]];
 function unclutter() { if (!map || playing >= 0) return; resize(); const r = canvas.getBoundingClientRect(); if (r.width < 100 || r.height < 100) return; const M = map;
-  const key = `${M.season}:${Math.round(r.width)}x${Math.round(r.height)}`;
+  const key = `${M.season}:${Math.round(r.width)}x${Math.round(r.height)}:${M.signs.map((sg) => (has(sg.i) ? 'p' : isOpen(sg.i) ? 'o' : 'l')).join('')}`;   // (proud plan M3) each sign is measured in its own state
   if (SIGN_SPOTS[key]) { M.signs.forEach((sg, k) => sg.place(...SIGN_SPOTS[key][k])); return; }
   if (document.fonts && document.fonts.status !== 'loaded') { document.fonts.ready.then(() => requestAnimationFrame(unclutter)); return; }   // the signs are measured in their own font
   const s = M.s, save = [...s.eye]; s.eye = [...EYE]; fit();
@@ -358,30 +371,55 @@ function unclutter() { if (!map || playing >= 0) return; resize(); const r = can
   for (const [x, z] of ROBOT_SPOTS) soft.push({ b: boxOf(x - 1.2, x + 1.2, z - 1.2, z + 1.2, 4.5), wt: 1.5 });
   for (const o of Object.values(M.people)) { const v = o.getWorldPosition(new THREE.Vector3()); soft.push({ b: boxOf(v.x - 1, v.x + 1, v.z - 1, v.z + 1, 5.5), wt: 1.5 }); }
   const meet = (a, b, g = 0) => Math.max(0, Math.min(a[2], b[2]) + g - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) + g - Math.max(a[1], b[1]));
-  // a sign's box is taken at its widest (with a tick or a lock), so that a change of state never makes two signs meet
-  const mc = document.createElement('canvas').getContext('2d'); mc.font = `800 19px ${getComputedStyle(M.signs[0].p.el).fontFamily}`;
-  const widthOf = (sg) => Math.ceil(mc.measureText(LEVELS[sg.i].name).width) + 48 + 9 + 9 + 24 + 14 + 5 + 10 + 16;   // picture, gaps, tick, padding, frame, room
-  const boxAt = (sg, h, dx, dz) => { const L = LEVELS[sg.i], x = L.at[0] + dx, z = L.at[1] + dz, c = P([x, M.F.ground(x, z) + h, z]), w = widthOf(sg), hh = 74; return [c[0] - w / 2, c[1] - hh, c[0] + w / 2, c[1]]; };
-  const home = (sg) => { const L = LEVELS[sg.i]; return P([L.at[0], M.F.ground(L.at[0], L.at[1]), L.at[1]]); };
-  const opts = M.signs.map((sg) => { const list = [], hm = home(sg); for (const h of [2, 3, 4.5, 6, 8, 10, 13, 16]) for (const dx of [0, -3, 3, -6, 6, -10, 10, -14, 14, -19, 19]) for (const dz of [0, -3, 3, -6, 6, -10, 10, -15, 15]) { const b = boxAt(sg, h, dx, dz), far = Math.hypot((b[0] + b[2]) / 2 - hm[0], b[3] - hm[1]); list.push({ h, dx, dz, b, d: Math.abs(h - 2.5) * 6 + (Math.abs(dx) + Math.abs(dz)) * 5 + Math.max(0, far - 90) * NEAR_HOME }); } return list; });
+  // (proud plan M3) the signs are smaller, and each is measured as it is now: an open board is 52 high with a 40-pixel picture and its name at 17
+  // pixels; a locked sign is its 36-pixel picture and its name at 19 pixels; a played tile is measured at its closed size, 56 square, standing on its
+  // post by its left part. Under the pointer a played tile opens to the right to show its name: that opened box may lie over the picture, but never
+  // over another sign or the buttons at the top right; and a strip 250 pixels wide to its right is kept free only if that costs nothing
+  const ff = getComputedStyle(M.signs[0].p.el).fontFamily, mc = document.createElement('canvas').getContext('2d'), tw = (t, px) => { mc.font = `800 ${px}px ${ff}`; return Math.ceil(mc.measureText(t).width); };
+  const stateOf = (sg) => (has(sg.i) ? 'played' : isOpen(sg.i) ? 'open' : 'locked');
+  const boxAt = (sg, h, dx, dz) => { const L = LEVELS[sg.i], ft = footOf(L), x = ft[0] + dx, z = ft[1] + dz, c = P([x, M.F.ground(x, z) + h, z]), st = stateOf(sg), n = L.name, m = 8;
+    if (st === 'played') { const tile = 56 + 8 + tw(n, 17) + 9; return { c, b: [c[0] - 28 - m, c[1] - 56 - 5 - m, c[0] + 28 + m, c[1]], ob: [c[0] - 28, c[1] - 56 - 8, c[0] - 28 + tile + 8, c[1]] }; }
+    const w = st === 'open' ? tw(n, 17) + 40 + 8 + 12 + 1 + 10 : tw(n, 19) + 36 + 9 + 9 + 14, hh = st === 'open' ? 52 + 5 : 50; return { c, b: [c[0] - w / 2 - m, c[1] - hh - m, c[0] + w / 2 + m, c[1]], ob: null }; };
+  const stripAt = (o) => (o.ob ? [o.b[2], o.b[1], o.b[2] + 250, o.b[3]] : null);
+  const home = (sg) => { const ft = footOf(LEVELS[sg.i]); return P([ft[0], M.F.ground(ft[0], ft[1]), ft[1]]); };   // (round 2, item 4) a level's own sign point, if it has one
+  const opts = M.signs.map((sg) => { const list = [], hm = home(sg); for (const h of [1.2, 2, 3, 4.5, 6, 8, 10, 13, 16]) for (const dx of [0, -1.5, 1.5, -3, 3, -4.5, 4.5, -6, 6, -8, 8, -10, 10, -14, 14, -19, 19]) for (const dz of [0, -1.5, 1.5, -3, 3, -4.5, 4.5, -6, 6, -8, 8, -10, 10, -15, 15]) { const bx = boxAt(sg, h, dx, dz), far = Math.hypot(bx.c[0] - hm[0], bx.c[1] - hm[1]); list.push({ h, dx, dz, b: bx.b, ob: bx.ob, foot: far, d: Math.abs(h - 2.5) * 6 + (Math.abs(dx) + Math.abs(dz)) * 5 + Math.max(0, far - 90) * NEAR_HOME }); } return list; });
   // a sign keeps 24 pixels from the sides (it was 8): the waiting hop of a pressable sign tilts it past its box; at the top and bottom 8 pixels
   // stay enough, and more there pushed the farmyard's sign onto the picture books
-  const out = (b) => (b[0] < r.left + 24 || b[2] > r.right - 24 || b[1] < r.top + 8 || b[3] > r.bottom - 8 ? 1e7 : 0);
+  const out = (b) => (b && (b[0] < r.left + 24 || b[2] > r.right - 24 || b[1] < r.top + 8 || b[3] > r.bottom - 8) ? 1e7 : 0);
+  const mt = (a, b, g) => (a && b ? meet(a, b, g) : 0);
   const pick = opts.map((list) => list[0]);
-  const cost = (k, o) => out(o.b) + hard.reduce((n, q) => n + meet(o.b, q) * 4000, 0) + soft.reduce((n, q) => n + meet(o.b, q.b) * 12 * q.wt, 0) + pick.reduce((n, p, m) => n + (m !== k ? meet(o.b, p.b, GAP) * 400 : 0), 0) + o.d;
+  const cost = (k, o) => out(o.b) + out(o.ob) + hard.reduce((n, q) => n + meet(o.b, q) * 4000 + mt(o.ob, q) * 4000, 0) + soft.reduce((n, q) => n + meet(o.b, q.b) * 12 * q.wt, 0)
+    + pick.reduce((n, p, m) => n + (m !== k ? meet(o.b, p.b, GAP) * 400 + mt(o.ob, p.b, 4) * 400 + mt(o.b, p.ob, 4) * 400 + mt(stripAt(o), p.b) * 0.001 : 0), 0) + o.d;
   for (let round = 0; round < 10; round++) for (let k = 0; k < pick.length; k++) { let best = pick[k], bc = cost(k, best); for (const o of opts[k]) { const c = cost(k, o); if (c < bc) { bc = c; best = o; } } pick[k] = best; }
   SIGN_SPOTS[key] = pick.map((o) => [o.h, o.dx, o.dz]); M.signs.forEach((sg, k) => sg.place(pick[k].h, pick[k].dx, pick[k].dz));
-  const clash = []; pick.forEach((o, k) => { if (out(o.b)) clash.push(`${LEVELS[M.signs[k].i].name}: the edge`); hard.forEach((q) => { if (meet(o.b, q)) clash.push(`${LEVELS[M.signs[k].i].name}: a button or label`); }); pick.forEach((p, m) => { if (m > k && meet(o.b, p.b, 4)) clash.push(`${LEVELS[M.signs[k].i].name} and ${LEVELS[M.signs[m].i].name}`); }); });
+  const clash = []; pick.forEach((o, k) => { const nm = LEVELS[M.signs[k].i].name; if (out(o.b) || out(o.ob)) clash.push(`${nm}: the edge`); hard.forEach((q) => { if (meet(o.b, q) || mt(o.ob, q)) clash.push(`${nm}: a button or label`); }); pick.forEach((p, m) => { if (m > k && meet(o.b, p.b, 4)) clash.push(`${nm} and ${LEVELS[M.signs[m].i].name}`); if (m !== k && mt(o.ob, p.b, 0)) clash.push(`${nm}'s opened name and ${LEVELS[M.signs[m].i].name}`); }); });
   window.game.cover = pick.map((o, k) => `${LEVELS[M.signs[k].i].name}: ${Math.round(soft.reduce((n, q) => n + meet(o.b, q.b), 0))}`);
+  window.game.signFeet = pick.map((o) => Math.round(o.foot));
   const softName = (j) => (j < KEEP_CLEAR.length ? `place ${j}` : j < KEEP_CLEAR.length + ROBOT_SPOTS.length ? `robot spot ${j - KEEP_CLEAR.length}` : Object.keys(M.people)[j - KEEP_CLEAR.length - ROBOT_SPOTS.length]);
-  window.game.coverWhat = pick.map((o, k) => `${LEVELS[M.signs[k].i].name} (${Math.round(Math.hypot((o.b[0] + o.b[2]) / 2 - home(M.signs[k])[0], o.b[3] - home(M.signs[k])[1]))} px from its place): ${soft.map((q, j) => [softName(j), Math.round(meet(o.b, q.b))]).filter((p) => p[1] > 0).map((p) => p.join(' ')).join(', ')}`);
+  window.game.coverWhat = pick.map((o, k) => `${LEVELS[M.signs[k].i].name} (${Math.round(o.foot)} px from its place): ${soft.map((q, j) => [softName(j), Math.round(meet(o.b, q.b))]).filter((p) => p[1] > 0).map((p) => p.join(' ')).join(', ')}`);
   s.eye = save; fit(); window.game.clash = clash; }
 new ResizeObserver(() => { if (map && playing < 0) requestAnimationFrame(unclutter); }).observe(view);
 
 // ---- showing the map, and the arrival of what a level added ----------------------------------------------------------------------------------
 function useMap(season, time, rec) { const key = season; if (!maps[key]) maps[key] = makeMap(season, time, field(rec, 'emblem')); map = maps[key]; return map; }
-function setTime(t) { lookNow = t; const look = farmLook(t); lightScene(map.s, look, { centre: [4, 0, -4], half: 70 }); map.F.setNight(look.night); map.F.setMist(0); /* the dawn mist read from this height as a hard-edged white slab over Long Field (repair round), so the map has none */ const n = look.night || 0; if (map.s.scene.fog) map.s.scene.fog.density *= 0.35 * (1 - 0.75 * n);
-  map.moon.intensity = 2.6 * n; map.nightSky.intensity = 2.2 * n; const h = Math.floor(t); map.F.setClock(h, Math.round((t - h) * 60)); }
+const MAP_FOG = 0.65;
+// (proud plan, round 2, item 4) the night moon: the direction Harvest Supper uses, and its disc's size in pixels (40 to 50)
+const MAP_MOON = (() => { const q = QS.get('mapmoon'); if (q) { const [b, e] = q.split(',').map((v) => +v * Math.PI / 180); return new THREE.Vector3(Math.sin(b) * Math.cos(e), Math.sin(e), -Math.cos(b) * Math.cos(e)); }
+  // tuned within the plan's limits (16 to 24 degrees east of north, 5 to 8 above the horizon) from Harvest Supper's 21 and 6.5, which put the moon
+  // at about x 722, y 57: 19.5 and 8 bring it nearer the plan's x 710, y 32
+  const b = 19.5 * Math.PI / 180, e = 8 * Math.PI / 180; return new THREE.Vector3(Math.sin(b) * Math.cos(e), Math.sin(e), -Math.cos(b) * Math.cos(e)); })();
+const MAP_MOON_PX = +QS.get('mapmoonpx') || 45;
+function setTime(t) { lookNow = t; const look = farmLook(t); lightScene(map.s, look, { centre: [4, 0, -4], half: 70 });
+  /* (proud plan M2) the map's sun throws sharp shadows with a soft edge: a 4096 shadow map and a small bias, so that the barn, the farmhouse, the oak,
+     the tower, the hedges and the sign posts all keep their shadows without lines of light under them */
+  { const sh = map.s.sun.shadow; if (sh.mapSize.x !== 4096) { sh.mapSize.set(4096, 4096); if (sh.map) { sh.map.dispose(); sh.map = null; } } sh.bias = -0.00025; sh.normalBias = 0.02; sh.radius = 2; } map.F.setNight(look.night); map.F.setMist(0); /* the dawn mist read from this height as a hard-edged white slab over Long Field (repair round), so the map has none */ const n = look.night || 0; if (map.s.scene.fog) map.s.scene.fog.density *= MAP_FOG * (1 - 0.8 * n);   /* (proud plan M1) the fog factor by day, tuned between 0.5 and 0.9 */   /* proud test, round 1: a little more haze by day (was 0.35), so that the far fields and the orchard turn paler and bluer than the yard, as the direction asks */
+  map.moon.intensity = 2.6 * n; map.nightSky.intensity = 2.2 * n;
+  // (proud plan, round 2, item 4) at night the moon stands where Harvest Supper's does (the same call), its disc 40 to 50 pixels across, and the
+  // map's own stars show
+  if (map.stars) { map.stars.visible = n > 0; map.stars.material.opacity = n; }
+  if (t >= 20 && map.s.sky) { map.s.sky.setLook({ ...look, moonDir: MAP_MOON.clone() }); const m = map.s.sky.moon, h0 = view.clientHeight || 524, f = FOV * Math.PI / 180, d = m.position.distanceTo(new THREE.Vector3(...EYE)) || 700;
+    m.scale.setScalar(MAP_MOON_PX * d * 2 * Math.tan(f / 2) / (32 * h0)); }
+  const h = Math.floor(t); map.F.setClock(h, Math.round((t - h) * 60)); }
 function showMap(before = null, playedBefore = null) {
   const rec = readRecord(), oldRec = before || rec, oldList = playedBefore || played;
   app.classList.remove('asleep'); $('play').hidden = true; $('hold').replaceChildren(); swayOn = true;
@@ -496,7 +534,7 @@ document.addEventListener('visibilitychange', () => hush(document.hidden));
 // ---- the beginning -------------------------------------------------------------------------------------------------------------------------
 // where things are on the page, for the script that plays the game through; it reads these and then moves and presses the real mouse
 const rectMid = (el) => { if (!el || !el.offsetParent) return null; const q = el.getBoundingClientRect(); if (!q.width) return null; return [Math.round(q.left + q.width / 2), Math.round(q.top + q.height / 2)]; };
-window.game = { LEVELS, READY, counts, mapShown: 0, hops: 0, arriving: false, hold: false, halfway: false, clash: [], lastArrival: 0,
+window.game = { LEVELS, READY, counts, mapScene: () => (map ? map.s : null), mapShown: 0, hops: 0, arriving: false, hold: false, halfway: false, clash: [], lastArrival: 0,
   record: () => { try { return localStorage.getItem(RECORD); } catch (e) { return 'cannot be read'; } },
   get played() { return [...played]; }, get playing() { return playing; }, get ended() { return ended; }, get busy() { return busy || leaving; }, get time() { return lookNow; }, get season() { return map ? map.season : null; },
   say: () => $('say').innerText.replace(/\s+/g, ' ').trim(),

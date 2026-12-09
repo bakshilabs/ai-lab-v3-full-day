@@ -23,7 +23,7 @@ import { sound, ambience } from '../../farm/farm-sound.js';
 import { get, put, first as writeFirst } from '../../farm/record.js';
 
 const PART = '2-weed-hunt', AT = QS.get('at'), NEXT = QS.get('next'), FRAMED = window.parent !== window;
-setPlace({ number: 4, town: 'Robot Farm', level: 'Weed Hunt', label: 'This is a trial level. Its words are placeholders.' });
+setPlace({ number: 4, town: 'Robot Farm', level: 'Weed Hunt', label: '' });   // (round 2) nothing may say "trial" or "placeholder"
 $('view').insertAdjacentHTML('beforeend', '<div id="hud"></div>');
 const hud = $('hud');
 
@@ -50,6 +50,9 @@ const W = {
   endClear: 'Long Field is clear.',
   endSome: 'Digby has finished. Some plants still fooled it. You can come back and change the tags at any time.',
   tryName: (i) => `Try ${i + 1}`,
+  // (proud plan H2) the three place labels shown while the pointer rests on a plant; empty until the writer's words arrive (game/NEW-WORDS.md),
+  // and an empty label shows nothing
+  place: { shade: 'In the oak’s shade', mud: 'In the wet mud', sun: 'In the hot sun' },
 };
 const ART = { carrot: 'a carrot', lettuce: 'a lettuce', kale: 'kale', thistle: 'a thistle', dock: 'a dock', bindweed: 'bindweed', pumpkin: "Mina's pumpkin" };
 const NAME = { carrot: 'carrot', lettuce: 'lettuce', kale: 'kale', thistle: 'thistle', dock: 'dock', bindweed: 'bindweed', pumpkin: 'pumpkin seedling' };
@@ -91,19 +94,50 @@ const sunDir = s.sun.position.clone().sub(s.sun.target.position).normalize();
 
 // the patch's own ground, laid just over the farm's soil: furrowed earth drying in the sun, wet shining mud in the dip, and the same earth in
 // the oak's shade (the shade itself comes from the canopy below, so that it darkens the plants as well as the ground)
-{ const sun = mat('#5b3f28', { tex: 'soil', rough: 0.88, bump: 2.4, env: 0.9 }), mud = mat('#3b2716', { tex: 'earth', rough: 0.22, bump: 1.4, env: 1.9 }), wet = mat('#4a3220', { tex: 'soil', rough: 0.5, bump: 2, env: 1.4 });
+// (proud plan H2) the sun's third is dry, warm, lighter earth with clear furrows; the shade and the mud lie on the same damp earth, and the mud
+// itself is a glossy dark sheet with a soft, uneven edge laid over the middle third, so that no zone meets the next along a straight hard line
+{ const sun = mat('#80593a', { tex: 'soil', rough: 0.93, bump: 3.4, env: 0.8 }), mud = mat('#3b2716', { tex: 'earth', rough: 0.22, bump: 1.4, env: 1.9 }), wet = mat('#4a3220', { tex: 'soil', rough: 0.5, bump: 2, env: 1.4 });
   // one slab per zone, tilted to follow the fall of the ground, standing 0.2 above it so that it clears the farm's flat soil strips everywhere
-  const third = (x0, x1, m) => { const z0 = ZTOP - 1.4, z1 = 24.2, x = (x0 + x1) / 2, zc = (z0 + z1) / 2, g = group(s.g, x, GY(x, zc), zc); g.rotation.x = Math.atan2(GY(x, z0) - GY(x, z1), z1 - z0); box(g, 0, -0.1, 0, x1 - x0, 0.1, z1 - z0, m, { tile: 0.9, cast: false }); };
-  third(XW - 2.6, XW + 3.6, wet); third(XW + 3.6, XW + 7.2, mud); third(XW + 7.2, -21.6, sun);
-  // shining puddles between the muddy plants
-  for (const [x, z, sx, sz] of [[-31.2, 19.45, 0.42, 0.16], [-29.6, 18.42, 0.36, 0.14], [-28.8, 20.48, 0.5, 0.17], [-30.4, 21.3, 0.34, 0.12]]) { const p = new THREE.Mesh(new THREE.CircleGeometry(1, 28), new THREE.MeshPhysicalMaterial({ color: '#7b97ad', roughness: 0.03, envMapIntensity: 2.4, clearcoat: 1 })); p.rotation.x = -Math.PI / 2; p.scale.set(sx, sz, 1); p.position.set(x, GY(x, z) + 0.006, z); p.userData.kind = 'puddle'; s.g.add(p); farm.puddles.push(p); } }
+  const z0 = ZTOP - 1.4, z1 = 24.2, zc = (z0 + z1) / 2;
+  const tiltAt = (x) => { const g = group(s.g, x, GY(x, zc), zc); g.rotation.x = Math.atan2(GY(x, z0) - GY(x, z1), z1 - z0); return g; };
+  const third = (x0, x1, m) => { const g = tiltAt((x0 + x1) / 2); box(g, 0, -0.1, 0, x1 - x0, 0.1, z1 - z0, m, { tile: 0.9, cast: false }); };
+  third(XW - 2.6, XW + 7.2, wet); third(XW + 7.2, -21.6, sun);
+  // the mud sheet: opaque over the middle third and 0.25 beyond it, then ragged and soft for 0.6 more into the shade and the sun
+  const MW = 3.6 + 2 * 0.85, MD = z1 - 0.9 - (ZTOP - 0.7), mzc = (z1 - 0.9 + ZTOP - 0.7) / 2;
+  const alpha = canvasTex(256, 256, (x) => { x.fillStyle = '#000'; x.fillRect(0, 0, 256, 256); x.filter = 'blur(5px)'; x.fillStyle = '#fff';
+    const px = (u) => u / MW * 256, inner = px(0.6), pz = 0.6 / MD * 256; x.beginPath();
+    for (let i = 0; i <= 40; i++) { const v = i / 40 * 256, r = inner + (Math.sin(i * 0.9) * 0.5 + hash(i, 61) - 0.5) * px(0.5); x.lineTo(r, v); }
+    for (let i = 40; i >= 0; i--) { const v = i / 40 * 256, r = 256 - inner - (Math.sin(i * 1.3 + 2) * 0.5 + hash(i, 62) - 0.5) * px(0.5); x.lineTo(r, v); }
+    x.closePath(); x.fill();
+    // a few splashes of mud thrown out beyond the edge
+    for (let i = 0; i < 26; i++) { const side = i % 2, cx = side ? 256 - hash(i, 63) * inner * 1.1 : hash(i, 63) * inner * 1.1, cy = pz + hash(i, 64) * (256 - 2 * pz), r = 3 + hash(i, 65) * 7; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); }
+    x.filter = 'none'; }, { clamp: true, data: true });
+  const mm = mud.clone(); mm.transparent = true; mm.alphaMap = alpha; mm.depthWrite = false; mm.polygonOffset = true; mm.polygonOffsetFactor = -2; mm.polygonOffsetUnits = -2;
+  { const g = tiltAt(XW + 5.4), m = new THREE.Mesh(new THREE.PlaneGeometry(MW, MD), mm); m.rotation.x = -Math.PI / 2; m.position.set(0, 0.004, mzc - zc); m.receiveShadow = true; g.add(m);
+    const uv = m.geometry.attributes.uv; mm.map = mud.map ? mud.map.clone() : null; if (mm.map) { mm.map.repeat.set(MW / 0.9, MD / 0.9); mm.map.needsUpdate = true; }
+    if (mud.bumpMap) { mm.bumpMap = mud.bumpMap.clone(); mm.bumpMap.repeat.set(MW / 0.9, MD / 0.9); mm.bumpMap.needsUpdate = true; } void uv; }
+  // shining puddles between the muddy plants (six, each reflecting the sky)
+  for (const [x, z, sx, sz] of [[-31.2, 19.45, 0.42, 0.16], [-29.6, 18.42, 0.36, 0.14], [-28.8, 20.48, 0.5, 0.17], [-30.4, 21.3, 0.34, 0.12], [-32.05, 20.45, 0.3, 0.12], [-29.0, 22.15, 0.4, 0.14]]) { const p = new THREE.Mesh(new THREE.CircleGeometry(1, 28), new THREE.MeshPhysicalMaterial({ color: '#7b97ad', roughness: 0.03, envMapIntensity: 2.4, clearcoat: 1 })); p.rotation.x = -Math.PI / 2; p.scale.set(sx, sz, 1); p.position.set(x, GY(x, z) + 0.006, z); p.userData.kind = 'puddle'; s.g.add(p); farm.puddles.push(p); } }
 
 // the oak's deep, dappled shade over the west third: an unseen canopy that only casts a shadow, so that the plants are darkened too
-{ const tex = canvasTex(256, 256, (x) => { x.fillStyle = '#000'; x.fillRect(0, 0, 256, 256); x.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 46; i++) { const cx = hash(i, 21) * 256, cy = hash(i, 22) * 256, r = 3 + hash(i, 23) * 7; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); } x.globalCompositeOperation = 'source-over'; }, { clamp: true });
-  const H = 5, w = 8.6, d = 7.2, cx = XW + 3.6 - w / 2 - 0.02, cz = 19.6, gy = GY(cx, cz);
+// (proud plan H2) the crown's edge is ragged, not a straight line, and the whole crown sways 0.3 units to and fro over 6 seconds as the leaves
+// move, so that the spots of sun in it drift; a soft cool blue-green wash lies on the ground in the shade
+const SHADE = { m: null, x0: 0 };
+{ const w = 9.6, d = 7.2, right = XW + 3.6, cx = right + 0.5 - w / 2, cz = 19.6, gy = GY(cx, cz), edge = (right - (cx - w / 2)) / w * 256;
+  const crown = (x, holes) => { x.beginPath(); x.moveTo(0, 0);
+    for (let i = 0; i <= 48; i++) { const v = i / 48 * 256, r = edge + (Math.sin(i * 0.7) * 0.6 + Math.sin(i * 1.9 + 1) * 0.4 + (hash(i, 31) - 0.5)) * 14; x.lineTo(r, v); }
+    x.lineTo(0, 256); x.closePath(); x.fill();
+    if (holes) { x.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 46; i++) { const hx = hash(i, 21) * (edge - 8), hy = hash(i, 22) * 256, r = 3 + hash(i, 23) * 7; x.beginPath(); x.arc(hx, hy, r, 0, 7); x.fill(); } x.globalCompositeOperation = 'source-over'; } };
+  const tex = canvasTex(256, 256, (x) => { x.clearRect(0, 0, 256, 256); x.fillStyle = '#000'; crown(x, true); }, { clamp: true });
+  const H = 5;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide }));
   m.rotation.x = -Math.PI / 2; m.position.set(cx + sunDir.x / sunDir.y * H, gy + H, cz + sunDir.z / sunDir.y * H); m.castShadow = true; m.receiveShadow = false;
-  m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5, side: THREE.DoubleSide }); s.g.add(m); }
+  m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5, side: THREE.DoubleSide }); s.g.add(m); SHADE.m = m; SHADE.x0 = m.position.x;
+  // the cool wash, soft at its edge, following the crown's ragged outline on the ground
+  const wash = canvasTex(256, 256, (x) => { x.fillStyle = '#000'; x.fillRect(0, 0, 256, 256); x.filter = 'blur(9px)'; x.fillStyle = '#fff'; crown(x, false); x.filter = 'none'; }, { clamp: true, data: true });
+  const wm = new THREE.MeshBasicMaterial({ color: '#1d4a4e', transparent: true, opacity: +(QS.get('wash') || 0.2),   /* (round 2, item 2) 0.3 -> 0.2, the shade a little lighter */ alphaMap: wash, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+  const z0 = ZTOP - 1.4, z1 = 24.2, g = group(s.g, cx, GY(cx, cz), cz); g.rotation.x = Math.atan2(GY(cx, z0) - GY(cx, z1), z1 - z0);
+  const wp = new THREE.Mesh(new THREE.PlaneGeometry(w, d), wm); wp.rotation.x = -Math.PI / 2; wp.position.y = 0.008; g.add(wp); }
 
 // ---- the plants: 36 in four rows, and Mina's pumpkin ------------------------------------------------------------------------------------------
 // Rows are numbered from the nearest: 1 and 2 are tagged by the child, 3 and 4 are worked by Digby. Within each zone (shade, mud, sun) the first
@@ -117,9 +151,15 @@ const PLATE = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depth
 const plateGeo = (() => { const sh = new THREE.Shape(), w = 0.47, h = 0.43, r = 0.12; sh.moveTo(-w + r, -h); sh.lineTo(w - r, -h); sh.quadraticCurveTo(w, -h, w, -h + r); sh.lineTo(w, h - r); sh.quadraticCurveTo(w, h, w - r, h); sh.lineTo(-w + r, h); sh.quadraticCurveTo(-w, h, -w, h - r); sh.lineTo(-w, -h + r); sh.quadraticCurveTo(-w, -h, -w + r, -h);
   const g = new THREE.ExtrudeGeometry(sh, { depth: 0.035, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.01, bevelSegments: 2 }); g.rotateX(-Math.PI / 2); return g; })();
 const cells = [], byKey = new Map();
+// (proud plan H2) mud splashed over the lower two thirds of a plant in the mud, so that it looks brown to the child as well as to Digby
+const MUDC = new THREE.Color('#5e3f24'), MUDS = new Map();
+function splashMud(root) { root.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(root), cut = bb.min.y + (bb.max.y - bb.min.y) * 2 / 3, c = new THREE.Vector3();
+  root.traverse((m) => { if (!m.isMesh || !m.material || !m.material.color) return; new THREE.Box3().setFromObject(m).getCenter(c); if (c.y > cut) return;
+    const key = m.material.uuid; if (!MUDS.has(key)) { const mm = m.material.clone(); mm.color = m.material.color.clone().lerp(MUDC, 0.72); mm.roughness = Math.min(mm.roughness ?? 1, 0.55); MUDS.set(key, mm); } m.material = MUDS.get(key); }); }
 function makeCell(o) {
   o.key = `${o.row}:${o.col}`; o.thing = weedPlant(o.kind, o.zone, `${o.kind}-${o.zone}-${o.key}`); o.taggable = o.row <= 2 || o.kind === 'pumpkin';
   o.gy = GY(o.x, o.z); o.root = group(s.g, o.x, o.gy, o.z); o.plant = plant(o.root, o.kind, { at: [0, 0.02, 0], mud: o.zone === 'mud', scale: o.kind === 'pumpkin' ? 2.4 : SCALE, seed: o.row * 13 + o.col * 3 + 1 });
+  if (o.zone === 'mud') splashMud(o.root);
   // a ball of earth and roots that shows when the plant is lifted out
   o.roots = ball(o.root, 0, -0.02, 0, 0.09, mat('#5a3a22', { tex: 'earth', rough: 1, bump: 2 }), { sy: 0.7 }); o.roots.visible = false;
   // the hole the plant leaves
@@ -179,13 +219,17 @@ const condOf = (c) => ({ mud: c.zone === 'mud', shade: c.zone === 'shade' });
 // has depth, the plants stand up as plants, the shade and the mud read as places, and Kit and Mina stand at the near edge of the rows.)
 // layout() works out, for the picture's size, how far back the camera must stand for the whole width (Digby's margin, the nine columns and
 // Mina's pumpkin) to fit, and gives screen places of points on the field (sx) for the buttons and bubbles.
-const PITCH = 50 * Math.PI / 180, TFOV = 44, AIM = [-30.45, 0, 20.15]; let LAY = null;
+const PITCH = 40 * Math.PI / 180, TFOV = 40, AIM = [-30.45, 0, 20.15]; let LAY = null;
+// (round 2, item 2) the plan's 44 more pixels left Digby 28 pixels outside the left edge; tuned within the plan's rule to 80, where the whole of
+// Digby is 19 pixels inside the edge and Mina is still 137 pixels tall (measure())
+const DIG_MARGIN = QS.has('digm') ? +QS.get('digm') : 80;
 const tcam = new THREE.PerspectiveCamera(TFOV, 1, 0.05, 900), tv = new THREE.Vector3();
 function tiltPose(dist) { const gy = GY(AIM[0], AIM[2]); return { eye: [AIM[0], gy + dist * Math.sin(PITCH), AIM[2] + dist * Math.cos(PITCH)], at: [AIM[0], gy, AIM[2]], fov: TFOV }; }
 function layout() { const w = view.clientWidth || 1280, h = view.clientHeight || 524; if (LAY && LAY.w === w && LAY.h === h) return LAY;
   const pts = [[XW - 1.35, ROWZ[3]], [XW, ROWZ[1] + 0.45], [COLX(8) + 0.5, ROWZ[1] + 0.45], [PUMPX + 0.75, ROWZ[3]]];
   let dist = 5; for (; dist < 16; dist += 0.05) { const p = tiltPose(dist); tcam.aspect = w / h; tcam.fov = p.fov; tcam.position.set(...p.eye); tcam.lookAt(...p.at); tcam.updateMatrixWorld(); tcam.updateProjectionMatrix();
-    if (pts.every(([x, z]) => { tv.set(x, GY(x, z), z).project(tcam); const sx = (tv.x + 1) / 2 * w; return sx > 10 && sx < w - 10; })) break; }
+    // (round 2, item 2) the margin kept for Digby (the first point) is 44 pixels wider, so that the whole of Digby stands inside the left edge
+    if (pts.every(([x, z], i) => { tv.set(x, GY(x, z), z).project(tcam); const sx = (tv.x + 1) / 2 * w; return sx > 10 + (i === 0 ? DIG_MARGIN : 0) && sx < w - 10; })) break; }
   const pose = tiltPose(dist); tcam.position.set(...pose.eye); tcam.lookAt(...pose.at); tcam.updateMatrixWorld(); tcam.updateProjectionMatrix();
   const sx = (x, y, z) => { tv.set(x, y, z).project(tcam); return [(tv.x + 1) / 2 * w, (1 - tv.y) / 2 * h]; };
   LAY = { w, h, dist, pose, sx, at: (x, z) => sx(x, GY(x, z), z) }; return LAY; }
@@ -202,16 +246,38 @@ function camNow() { const b = camFn(); if (!camFrom || camK >= 1) return b; retu
 // from straight above the field reads dark, because the sky light falls on the plants' sides; a soft fill from the sky comes in as the
 // camera rises, so that the plants and plates read clearly (the oak's shade and the mud still stay darker than the sun)
 const fill = new THREE.HemisphereLight('#fff3d6', '#b89a72', 0); s.g.add(fill);
-s.camera = (c) => { const v = camNow(); const high = Math.min(1, Math.max(0, (v.eye[1] - v.at[1] - 1.5) / 3)); fill.intensity = 1.9 * high; if (farm.oak) farm.oak.visible = v.eye[1] - v.at[1] < 9; c.fov = v.fov; c.near = 0.05; c.far = 900; c.position.set(...v.eye); c.lookAt(...v.at); };
+const FILL = +QS.get('fill') || 1.9;   // (round 2, item 2) the level's soft sky light, raised until a carrot's leaves in the shade are plainly green
+s.camera = (c) => { const v = camNow(); const high = Math.min(1, Math.max(0, (v.eye[1] - v.at[1] - 1.5) / 3)); fill.intensity = FILL * high; if (farm.oak) farm.oak.visible = v.eye[1] - v.at[1] < 9; c.fov = v.fov; c.near = 0.05; c.far = 900; c.position.set(...v.eye); c.lookAt(...v.at); };
 
 // ---- where the people stand ---------------------------------------------------------------------------------------------------------------------------
 // In the scanner view only the tops of Kit's and Mina's heads show, at the bottom edge, with their long shadows reaching up across the rows.
 // In the tilted view Kit and Mina stand at the near edge of the rows, turned three-quarters towards us so that their faces show.
-const KIT_HOME = new THREE.Vector3(-32.35, 0, 22.5), MINA_HOME = new THREE.Vector3(-28.45, 0, 22.5);
-// in the result they stand together at the near left corner, so that the stakes and the marks along the bottom never cover them
-const KIT_RES = new THREE.Vector3(-34.85, 0, 22.3), MINA_RES = new THREE.Vector3(-33.95, 0, 22.4);
-function kidsToEdge(res = mode === 'result') { kit.position.copy(res ? KIT_RES : KIT_HOME); mina.position.copy(res ? MINA_RES : MINA_HOME); kit.rotation.y = res ? 0.3 : 0.2; mina.rotation.y = res ? 0.1 : -0.2;
-  for (const p of [kit, mina]) { p.position.y = GY(p.position.x, p.position.z); p.pose('stand'); p.look(null); } }
+// (proud plan H1) side by side at the near edge, close to the middle, turned to the field and looking back over a shoulder at the child
+// (proud plan, round 2, item 2) 1.3 units apart and equally far from the middle of the picture: m is the world x at the middle of the picture's
+// width at the near edge, which is the camera's own x (the tagging camera looks straight north), and z stays 22.7
+const KID_M = AIM[0], KID_HALF = +QS.get('kidhalf') || 0.65;
+const KIT_HOME = new THREE.Vector3(KID_M - KID_HALF, 0, 22.7), MINA_HOME = new THREE.Vector3(KID_M + KID_HALF, 0, 22.7);
+// bare earth under them: every cane and vine of the nearest row of beans (the farm's, at z 22.6) within 1.0 unit in x of either child is hidden,
+// in this level only
+{ const HIDE = +QS.get('vinex') || 1.0, v = new THREE.Vector3(), beans = []; s.scene.updateMatrixWorld(true);
+  s.scene.traverse((o) => { if (o.userData && o.userData.kind === 'plant' && o.userData.plant === 'bean') { o.getWorldPosition(v); beans.push([o, v.x, v.z]); } });
+  const near = beans.reduce((b, q) => (b === null || Math.abs(q[2] - KIT_HOME.z) < Math.abs(b - KIT_HOME.z) ? q[2] : b), null);
+  const gone = beans.filter(([o, x, z]) => Math.abs(z - near) < 0.3 && (Math.abs(x - KIT_HOME.x) <= HIDE || Math.abs(x - MINA_HOME.x) <= HIDE)).map(([o, x, z]) => { o.visible = false; return [x, z]; });
+  // the farm merges its still parts into a few meshes (farm/mats.js, merge), so a bean's own group is empty by now: its triangles in the merged
+  // meshes are folded to nothing here instead, in this level only (farm/ is not changed). A triangle is folded when all three of its corners lie
+  // within a bean's own small box: 0.55 either side in x, 0.45 in z, from just under the ground to 2.2 above it
+  const hidden = {}; const w = new THREE.Vector3();
+  if (gone.length) s.scene.traverse((m) => { if (!m.isMesh || m.name !== 'farm-still' || !m.geometry.attributes.position) return; const pa = m.geometry.attributes.position, a = pa.array; let n = 0;
+    const inside = (k) => { w.set(a[k], a[k + 1], a[k + 2]).applyMatrix4(m.matrixWorld); const dy = w.y - farm.ground(w.x, w.z); return dy > -0.1 && dy < 2.2 && gone.some(([bx, bz]) => Math.abs(w.x - bx) < 0.55 && Math.abs(w.z - bz) < 0.45); };
+    for (let t = 0; t + 8 < a.length; t += 9) if (inside(t) && inside(t + 3) && inside(t + 6)) { for (const k of [3, 6]) { a[t + k] = a[t]; a[t + k + 1] = a[t + 1]; a[t + k + 2] = a[t + 2]; } n++; }
+    if (n) { pa.needsUpdate = true; m.geometry.computeBoundingSphere(); const c = m.material && m.material.color ? '#' + m.material.color.getHexString() : '?'; hidden[c] = (hidden[c] || 0) + n; } });
+  window.__vines = { gone, hidden }; }
+// in the result they stand at the same two places
+const KIT_RES = KIT_HOME, MINA_RES = MINA_HOME;
+const KID_TURN = 2.0;   // Kit turns this far (radians) from the child towards the field, Mina the same the other way
+function kidsToEdge(res = mode === 'result') { kit.position.copy(res ? KIT_RES : KIT_HOME); mina.position.copy(res ? MINA_RES : MINA_HOME); kit.rotation.y = KID_TURN; mina.rotation.y = -KID_TURN;
+  const e = layout().pose.eye;
+  for (const p of [kit, mina]) { p.position.y = GY(p.position.x, p.position.z); p.pose('stand'); p.look(null); p.updateMatrixWorld(true); p.lookAt3(e[0], e[1], e[2]); } }
 const kidSpot = { kit: null, mina: null };
 
 // ---- the state of the level -----------------------------------------------------------------------------------------------------------------------------
@@ -377,7 +443,8 @@ async function showResult(me, fresh) {
   const kFrom = kit.position.clone(), mFrom = mina.position.clone(); walkers = false; react.kit = react.mina = null; kit.pose('stand'); mina.pose('stand');
   const kTo = KIT_RES.clone(), mTo = MINA_RES.clone();
   dig.position.set(XW - 0.9, GY(XW - 0.9, ROWZ[3]), ROWZ[3]);
-  if (fresh) { tw(2, (k) => { kit.position.lerpVectors(kFrom, kTo, ease(k)); mina.position.lerpVectors(mFrom, mTo, ease(k)); kit.position.y = GY(kit.position.x, kit.position.z); mina.position.y = GY(mina.position.x, mina.position.z); }); await camTo(scanPose, 2); if (me !== flow) return; }
+  // repair, 8 Dec (proud test, round 1): wait for Kit and Mina's walk as well as the camera before they are set at the edge of the field
+  if (fresh) { const walk = tw(2, (k) => { kit.position.lerpVectors(kFrom, kTo, ease(k)); mina.position.lerpVectors(mFrom, mTo, ease(k)); kit.position.y = GY(kit.position.x, kit.position.z); mina.position.y = GY(mina.position.x, mina.position.z); }); await Promise.all([camTo(scanPose, 2), walk]); if (me !== flow) return; }
   else { camFn = scanPose; camK = 1; kidsToEdge(); }
   kidsToEdge();
   const { res, out, book } = cur.o;
@@ -403,6 +470,10 @@ async function showResult(me, fresh) {
   resultTray(); }
 function placeStakes() { const l = LAY || layout(); if (stakesEl) { stakesEl.style.left = `${Math.round(l.w * 0.2 + 70)}px`; stakesEl.style.bottom = '6px'; }
   if (marksEl) { marksEl.style.right = '12px'; marksEl.style.bottom = '8px'; }
+  // (proud plan H1) the counts sit to the left of Kit along the bottom when they fit there, otherwise 12 pixels above the children's heads
+  if (stakesEl) { const kx = kit.position.x - 0.45, [kl] = l.at(kx, kit.position.z), sw = stakesEl.getBoundingClientRect().width;
+    if (kl - sw - 12 >= 8) stakesEl.style.left = `${Math.round(kl - sw - 12)}px`;
+    else { const top = Math.min(...[kit, mina].map((p) => l.sx(p.position.x, p.position.y + p.height + 0.05, p.position.z)[1])); stakesEl.style.left = `${Math.round(l.at((kit.position.x + mina.position.x) / 2, kit.position.z)[0] - sw / 2)}px`; stakesEl.style.bottom = `${Math.round(l.h - top + 12)}px`; } }
   // keep the stakes clear of the marks: if they would meet, the stakes move left
   if (stakesEl && marksEl) { const a = stakesEl.getBoundingClientRect(), b = marksEl.getBoundingClientRect(); if (a.right > b.left - 10) stakesEl.style.left = `${Math.max(8, Math.round(parseFloat(stakesEl.style.left) - (a.right - b.left + 10)))}px`; } }
 // The earlier tries sit in Florence's band, in a row above "Change the tags" and "Finish", so that they never cover a plant. The band holds
@@ -455,8 +526,8 @@ async function finish() { if (mode !== 'result' || busy) return; C.moveOn++; car
   dig.wave(); sound('digby'); await tw(3.2, (k) => { const x = ENDX0 + 0.6 * ease(k); dig.position.set(x, GY(x, ENDZ), ENDZ); }); }
 
 // ---- the frame -------------------------------------------------------------------------------------------------------------------------------------------------
-let lastHover = null;
-s.tick = (t, dt) => { farm.tick(t, dt); if (s.sky) s.sky.tick(t, cam.position); dig.tick(t, dt); kit.tick(t, dt); mina.tick(t, dt); bis.tick(t, dt); toys.tick(t);
+let lastHover = null, placeEl = null;
+s.tick = (t, dt) => { farm.tick(t, dt); if (SHADE.m) SHADE.m.position.x = SHADE.x0 + 0.15 * Math.sin(t * Math.PI * 2 / 6); if (s.sky) s.sky.tick(t, cam.position); dig.tick(t, dt); kit.tick(t, dt); mina.tick(t, dt); bis.tick(t, dt); toys.tick(t);
   for (const c of cells) if (c.twist) { if (c.pulled || minaHolds === c) { c.twist = 0; continue; } c.twist *= 0.94; c.root.rotation.y = Math.sin(t * 13) * 0.32 * c.twist; if (c.twist < 0.01) { c.twist = 0; c.root.rotation.y = 0; } }
   // at the near edge, Kit and Mina look up at us, so that their faces show from the tilted view
   if ((mode === 'tag' || mode === 'result') && !busy) for (const p of [kit, mina]) p.lookAt3(cam.position.x, cam.position.y, cam.position.z);
@@ -474,6 +545,11 @@ s.tick = (t, dt) => { farm.tick(t, dt); if (s.sky) s.sky.tick(t, cam.position); 
   const h = stage.hover, c = h ? cells.find((x) => x.hit === h) : null;
   if (c !== lastHover) { if (lastHover && lastHover.plate) lastHover.plate.position.y = lastHover.gy + 0.012; lastHover = c;
     if (c && mode === 'tag' && !chosen) { c.plate.position.y = c.gy + 0.04; wobble(c); sound('rustle', { gain: 0.3 }); if (c.kind === 'pumpkin') minaLine(); else { showBubble('kit', kitSays(c)); kit.face('open'); setTimeout(() => kit.face('grin'), 900); } } }
+  // (proud plan H2) while the pointer rests on a plant, a short label 10 pixels above its ring names its place; with no words yet, nothing shows
+  { const words = c && mode === 'tag' && c.zone ? W.place[c.zone] : '';
+    if (!words) { if (placeEl) placeEl.style.display = 'none'; }
+    else { if (!placeEl) { placeEl = document.createElement('div'); placeEl.style.cssText = 'position:absolute;pointer-events:none;z-index:6;max-width:170px;text-align:center;color:#fff;font:800 16px/1.15 var(--ui-display);text-shadow:0 2px 0 rgba(20,28,48,.85),0 0 3px rgba(20,28,48,.7);transform:translate(-50%,-100%);'; view.append(placeEl); }
+      placeEl.textContent = words; placeEl.style.display = ''; const [px, py] = projectTo(new THREE.Vector3(c.x, c.gy, c.z - 0.47)); placeEl.style.left = `${Math.round(px)}px`; placeEl.style.top = `${Math.round(py - 10)}px`; } }
   // the first time the pointer comes near the empty column, Mina asks for her pumpkin
   if (mode === 'tag' && !minaSaid && ptr && LAY && ptr.x > LAY.at(-24.6, ROWZ[3])[0] && ptr.y < LAY.at(-24.6, ROWZ[1] + 0.5)[1]) minaLine();
   if (chooser) placeChooser(); placeSend();

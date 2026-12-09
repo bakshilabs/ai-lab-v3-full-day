@@ -100,7 +100,8 @@ export function buildPlaces(parent, o = {}) {
   const cmesh = new THREE.Mesh(new THREE.PlaneGeometry(7, 2.6), cmat); cmesh.position.set(GH.x, 8.9, GH.z2 + 0.32); gh.add(cmesh);
   const seg = { a: [0, 1], b: [1, 2], c: [2, 3], d: [3, 4], e: [4, 5], f: [5, 0], g: [6, 6] }, DIG = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
   const drawDigit = (d, x0) => { const W = 34, H = 64, T = 8, on = DIG[d]; const bars = { a: [x0 + T, 12, W - 2 * T, T], b: [x0 + W - T, 12 + T, T, H / 2 - T * 1.5], c: [x0 + W - T, 12 + H / 2 + T / 2, T, H / 2 - T * 1.5], d: [x0 + T, 12 + H - T, W - 2 * T, T], e: [x0, 12 + H / 2 + T / 2, T, H / 2 - T * 1.5], f: [x0, 12 + T, T, H / 2 - T * 1.5], g: [x0 + T, 12 + H / 2 - T / 2, W - 2 * T, T] };
-    for (const [k, r] of Object.entries(bars)) { cx.fillStyle = on.includes(k) ? '#fff3e0' : 'rgba(255,243,224,0.07)'; cx.fillRect(...r); } };
+    // (proud plan item 2) every lit segment of every digit is drawn at the same brightness, and a segment that is off is not drawn at all
+    cx.fillStyle = '#fff3e0'; for (const [k, r] of Object.entries(bars)) if (on.includes(k)) cx.fillRect(...r); };
   // (a time a moment before midnight or not yet known must not stop the clock: the minutes wrap round and a missing time is skipped)
   const clock = { mesh: cmesh, set(h, m = 0) { const hh = Math.floor(((h % 24) + 24) % 24), mm = ((Math.floor(m) % 60) + 60) % 60; if (!Number.isFinite(hh) || !Number.isFinite(mm)) return; cx.clearRect(0, 0, 256, 96); const ds = [Math.floor(hh / 10), hh % 10, Math.floor(mm / 10), mm % 10];
     [22, 62, 136, 176].forEach((x0, i) => { if (i === 0 && ds[0] === 0) return; drawDigit(ds[i], x0); }); cx.fillStyle = '#fff3e0'; cx.fillRect(112, 32, 9, 9); cx.fillRect(112, 58, 9, 9); ctex.needsUpdate = true; } };
@@ -237,7 +238,7 @@ export function buildPlaces(parent, o = {}) {
   const TS = PLACES.tramStop; b.box('plain', TS.x, TS.z - 0.2, 4.2, 1.4, 2.6, 0.18, '#2a7f86'); b.box('copper', TS.x, TS.z - 0.2, 4.4, 1.6, 2.78, 0.12, COPPER); for (const s of [-1, 1]) b.box('plain', TS.x + s * 1.95, TS.z - 0.7, 0.12, 0.12, 0, 2.6, IRON); b.box('glass', TS.x, TS.z - 0.85, 4.0, 0.06, 0.4, 2.0, '#bfe8ee');
   b.box('plain', TS.x, TS.z - 0.6, 2.4, 0.4, 0.5, 0.12, '#8a5a34'); b.box('plain', TS.x + 2.6, TS.z - 0.3, 0.14, 0.14, 0, 3.4, IRON); b.box('plain', TS.x + 2.6, TS.z - 0.3, 1.5, 0.3, 3.0, 0.8, '#1a1e2c');
   // lamps on both pavements, and the beads' brackets on the walls (the line itself is drawn in city.js)
-  for (let x = -44; x <= -12; x += 8) for (const z of [15.6, 20.6]) { if (near(x, z) || (z < 16 && Math.abs(x - TS.x) < 3)) continue; lamp(b, x, z, 'homes'); lamps.push([x, z, 'homes']); }
+  for (let x = -44; x <= -12; x += 8) for (const z of [15.6, 20.6]) { if (near(x, z) || (z < 16 && Math.abs(x - TS.x) < 3) || (o.nearKerbLamps === false && z > 20)) continue; lamp(b, x, z, 'homes'); lamps.push([x, z, 'homes']); }
   b.flush(ls);
   // the stop's clock, which a level can set
   const stopClock = { cv: document.createElement('canvas') }; stopClock.cv.width = 128; stopClock.cv.height = 64; { const t = new THREE.CanvasTexture(stopClock.cv); t.colorSpace = THREE.SRGBColorSpace; stopClock.tex = t;

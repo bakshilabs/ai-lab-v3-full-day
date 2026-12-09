@@ -1,0 +1,559 @@
+# Wildlife Detective: the proud test and the plan of work
+
+This was written on 8 December 2026 by an independent reviewer who did not design or build the game. It is the only document the builders work from for this round. Every design decision is made here. Where a number is given as a starting value, the rule for adjusting it is given with it, and the builder adjusts only by that rule.
+
+The owner's standard is: "The visuals and game experience need to be immersive, stunning, the best of all games so far."
+
+## How this was judged, and what could not be judged
+
+I judged from still pictures and from the code. I did not play the game. I therefore cannot say whether movement is smooth, whether the timing feels right in the hand, or how anything sounds. Those three things still have to be judged by someone who plays it with sound on.
+
+The repairs that the builder made to levels 4 to 7 in its first round have never been seen in a play. They are listed under "Checks still owed" and the builder checks them first.
+
+Short names for the folders of pictures used below:
+
+- **P1** is `game/pictures/proud-1/play/` (36 pictures, levels 0 to 3 and the map).
+- **BS** is `game/pictures/built-site/play/` (75 pictures, the whole game on the built site).
+- **L4** is `levels/4-the-whole-picture/pictures/play/`.
+- **L6** is `levels/6-the-rescue-plan/pictures/play-careful/`.
+- **L7** is `levels/7-the-river-at-dawn/pictures/play/careful-1280x720-full-framed/`.
+
+## The owner's rules that every item must keep
+
+Florence is never wrong; only Spotter, the Tracker and the buoys can be. There is no budget, coin, star or number score. The words are "check", "plan", "pollution" and "click". The game is for a mouse on a laptop screen; do no work for phones. Clocks show figures. The child can always try again. Yellow fill is only on things that can be pressed. Only the one most likely next press has the turning outline, and waiting buttons have no glow and no sparkles. Words over the picture are white with a thin dark edge (`color:#fff; text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7)`). Things that cannot be pressed have no outline, pill, box or shadow. A level's corner holds only the round map button. Nothing says "trial" or "placeholder". Everything a child sees responds a little to the pointer like a toy, without looking like a button. Clear words come before the space they sit in: make the box larger, never clip or shorten. Builders do not write or reword any sentence a child reads; a separate writer does that (see "Words needed").
+
+---
+
+## (a) The four answers
+
+### The game as a whole
+
+1. **Is it long enough? Yes.** There are eight levels and each has several scenes. Pictures P1 010 to 015 show five different scenes inside level 1 alone, and the L7 contact sheet shows 33 distinct pictures in the last level.
+2. **Does it need more activities or scenes? No new levels or scenes.** Two levels need their existing main beat rebuilt because it is thin or abstract: the low look at the pool in level 4 (item 1) and the raking and the three weeks in level 6 (items 2 and 3).
+3. **Would I be proud of this work? Not yet.** Levels 0, 1, 2 and 7 are close. The reserve map, level 4, level 6 and the lab of level 3 are not at the standard, and level 4's central reveal does not show what the story says it shows.
+4. **Am I impressed by the experience a child will have? In part.** Follow Ripple (P1 020 to 025), the buoy lifted out of the carpet (P1 033) and the last picture (BS 073) are impressive. The screen a child sees most often, the reserve map (P1 007, P1 027, BS 075), is the least impressive picture in the game, and the final challenge hides the cleared pool behind cards (BS 061).
+
+### Level 0, The Quiet River
+
+1. Long enough: yes (P1 002 ride, 003 landing, 004 jetty and photograph).
+2. More scenes: no.
+3. Proud: nearly. The landing with the notebooks (P1 003) is a fine picture. The ride (P1 002) is dark and almost empty, and the photograph (P1 004) has yellow discs over the very animals the child must compare.
+4. Impressed: yes once items 13 and 14 are done.
+
+### Level 1, Night Cameras
+
+1. Long enough: yes (P1 010, 011, 013, 014, 015).
+2. More scenes: no.
+3. Proud: nearly. The Hide at night (P1 010) and the window at dawn (P1 013) are strong. Two labels of the field guide lie on top of each other (P1 011), and the dawn visit to the jetty (P1 014) is mostly a dark foreground of logs.
+4. Impressed: yes once items 9 and 10 are done.
+
+### Level 2, Follow Ripple
+
+1. Long enough: yes (P1 020 to 025).
+2. More scenes: no.
+3. Proud: yes. Picture P1 025, the result, and P1 022 to 024, the chase, are the best work in the game. Only three small repairs are needed (item 15).
+4. Impressed: yes (P1 023).
+
+### Level 3, Rain on the River
+
+1. Long enough: yes (P1 030 to 036).
+2. More scenes: no.
+3. Proud: not yet. The buoy lifted from the carpet (P1 033) is excellent. The lab pictures (P1 031, 032, 034) are untidy: a black slab fills the left third, the scientist's face is cropped, the key to the bands is drawn twice and names overlap the tubes.
+4. Impressed: in part; yes once items 6 and 7 are done.
+
+### Level 4, The Whole Picture
+
+1. Long enough: yes (BS 039 to 043).
+2. More scenes: no new scene, but the low look at the pool must be rebuilt (item 1).
+3. Proud: no. This is the weakest level. The low look (L4 `10-low-pool.jpg`) shows lily pads on clear water with a coot standing in water, where the story needs a thick green carpet that a machine could take for a meadow. With all layers on (BS 041) the high view is a heap of pale labels, and the result (BS 043) is buried under four large arrow buttons.
+4. Impressed: no, until items 1, 4 and 5 are done.
+
+### Level 5, The Case Board
+
+1. Long enough: yes (BS 048 to 052).
+2. More scenes: no.
+3. Proud: not yet. The evidence cards are tiny pictures with no words (BS 048), pinned cards pile on top of each other and strings cover "Fits" and "Does not fit" (BS 050, 051), and the weighing of the theories can hardly be seen.
+4. Impressed: in part; yes once item 8 is done.
+
+### Level 6, The Rescue Plan
+
+1. Long enough: yes (BS 057 to 061).
+2. More scenes: no new scene, but the raking and the three weeks must be rebuilt (items 2 and 3).
+3. Proud: no. The barrier view (BS 058) is a beautiful picture. The raking (L6 `04-rake-start.jpg`) is six yellow loops over a thin far strip of water. Three weeks pass in a flicker with a blown-out white patch (BS 060), and the result covers the pool with three cards (BS 061).
+4. Impressed: no, until items 2 and 3 are done. This is the final challenge and the cleared pool is the reward of the whole hour.
+
+### Level 7, The River at Dawn
+
+1. Long enough: yes (L7 `sheet.jpg`, 33 pictures).
+2. More scenes: no.
+3. Proud: yes. The notebook page (BS 069) and the last picture (BS 073) are excellent. One small repair (item 16).
+4. Impressed: yes (BS 073).
+
+---
+
+## (e) Checks still owed (do these first, before any item)
+
+These repairs were made in the builder's first round and have not been seen in a play. Play levels 4, 5, 6 and 7 once each, straight through at normal speed, and take a picture at each place named. If a check fails, repair it within the meaning of the original repair and say so in `NOTES.md`. If the Mac refuses to run the play script, stop and report it; do not find another way round the refusal (see question 4).
+
+1. Level 4 loads at all. A syntax fault was repaired and checked only with `node --check`. Proof: a picture of the platform view after loading.
+2. Level 4, `pickArrow` and `showResult` wait for the picture to settle before the next thing appears, and the fade that `setLayer` returns is awaited. Proof: no picture in the play shows an arrow or result card over a camera that is still moving.
+3. Level 4, Spotter's labels carry `aria-disabled` when they cannot be clicked, and `dodgeMarks()` keeps labels off each other. Proof: one picture with all four layers on in which no two labels overlap.
+4. Level 5, `present` waits. Proof: the first picture of the board shows no card half-arrived.
+5. Level 6, `jobStep`, `crewFinish` and `weeks` wait. Proof: no speech bubble appears while the crew is still moving.
+6. Level 7, `fillOutline`, `toQuestions` and `lastPicture` wait. Proof: the questions never appear over a moving camera.
+7. The level title (`reserve/click.js`) appears only when the level is ready and never over the world map, and `keepTitleClear` in `game/game.js` keeps it off Florence's words. Proof: one picture of each of levels 4 to 7 at the moment the title shows. Item 12 below deals with the one known failure (BS 057).
+8. Finished plates on the map are yellow with a green tick in a white ring and only the open plate has the turning outline (`game/game.css`). Proof: a map picture after level 4. Item 6 below replaces the look of finished plates, so this check only has to show that nothing is broken before that work starts.
+
+---
+
+## (b) and (c) The work, in order of how much it matters to a child
+
+Items 1 to 12 are **round 1**. Items 13 to 20 are **round 2**. The numbers give the order of importance to a child (1 matters most); the items are printed grouped by level, so the numbers do not run in order down the page. Within a level, do the lower number first. Each item names its proof. A proof picture is taken at 1280 by 720 from a play at normal speed, or from the level's `?at=` address for that step.
+
+### Level 4, The Whole Picture
+
+#### Item 1 (round 1). The low look at the pool must show the carpet
+
+**What is wrong.** L4 `10-low-pool.jpg` shows lily pads, clear reflecting water and a coot standing in water. The story is that Spotter took a thick flat carpet of weed for a meadow, and the child goes down to see what it really is. The camera at `LOWS.pool` looks at the west part of the pool, where the carpet does not reach. Picture P1 033 shows the same carpet from close by in level 3 and it looks right there: bright, sickly green, flat and unbroken.
+
+**What to build.**
+
+- Change `LOWS.pool` in `levels/4-the-whole-picture/level.js` to start at `eye: [-13.5, 1.9, 14.5], at: [1.5, 0.1, 21.5], fov: 38`. Adjustment rule: move `at` (and `eye` by the same amount) towards the centre of the weed until carpet covers at least the lower two thirds of all the water in the picture and no open water shows between the near bank and the middle of the picture. Keep the eye height between 1.6 and 2.2.
+- For this view call `R.weed.setSize` with the same size the level uses in the high view, so that the carpet is at full extent. Remove from this view any lily pads that the reserve places inside the carpet (`R.clearFlora` for the area of the carpet); lilies appear only when the pool recovers in level 6.
+- The carpet's colour here matches P1 033: the level 3 buoy scene's weed material. Use the same colour and emissive values that scene uses, not the darker values of the high view.
+- In `stageLow('pool')`, put the coot on the carpet at a point at least 3 units inside the edge of the weed and at least 110 pixels tall in the picture, standing on top of it with its feet visible at carpet height (y of the carpet top plus 0.02). It walks four steps across the carpet over 3 seconds as the camera arrives (0.25 units a step, a small bob of 0.04), then stops and turns its head to the child. The carpet dips 0.03 under each footfall in a disc of radius 0.5 and springs back in 0.4 seconds.
+- Move the ranger and `POLE_TIP` so that the pole goes through the carpet at a point within 4 units of the camera's `at`. In `poolReveal`, when the pole pushes down, the carpet parts in a ragged hole of radius 0.9 over 0.6 seconds and shows dark water (`#12303a`) underneath; three slow rings spread across the hole. When the pole lifts (1.0 second) a strand of weed hangs from it and drips three drops. The hole closes over 2.5 seconds.
+- Pointer responses: the coot hops 0.15 and gives its call when pointed at; pointing at the carpet makes a soft dip of 0.03 under the pointer that follows it. Neither looks like a button.
+
+**Files and functions.** `levels/4-the-whole-picture/level.js`: `LOWS`, `stageLow`, `POLE_TIP`, `poolReveal`.
+
+**Proof.** A new `10-low-pool.jpg` in which unbroken bright green fills the lower two thirds of the water and the coot stands on top of it, and a new picture taken 0.8 seconds into the pole push showing the dark hole. Put the two beside P1 033; the carpet must be recognisably the same thing.
+
+#### Item 4 (round 1). The high view, cleared of clutter, with a carpet that looks like a meadow
+
+**What is wrong.** BS 040: the shafts of light read as stripes across the sea and the brook at the left is a flat pale band. BS 041: with four layers on, the view is a heap of pale labels and cards. From above the carpet is dark dots, so Spotter's "meadow" makes no sense. BS 043: the result is under four huge arrow buttons, handles, thread pictures, the legend and labels.
+
+**What to build.**
+
+- Keep `HIGH` where it is (from the west, steep). It will now differ plainly from the reserve map, which item 3 moves to a low view from the north.
+- Light: in `light(...)` for the high view use the `after-rain` look with `shafts: false`. Give the brook the same water material as the river (it is a flat pale band now).
+- Carpet from above: one flat, even, bright green surface, colour `#8fc23a` with emissive `#3a5a10` at 0.5, with no dark speckle at this distance (turn off or fade the speckle texture when the camera is above y = 40). Its edge is soft and lobed. Beside the real water meadow on the bank it must be nearly the same green, which is the point of the level.
+- Labels: every `.ptag` and Spotter label becomes white words with the thin dark edge and no card behind them, at 15 px bold, with the five lamps (`sureHTML`) directly under the words at 8 px tall. Only labels the child can click keep a yellow fill, and they are the only boxes in the view. At most one layer's name labels show at a time: labels of a layer show for 4 seconds when the layer is switched on, then fade over 0.5 seconds to show only under the pointer (within 60 px) or when Florence speaks of that thing.
+- The legend moves to the bottom left corner as plain white words with small colour swatches (12 px squares), no box.
+- Ring arrows (`.arrowp`): reduce to round buttons 44 px across, placed 34 px outside the ring instead of 50, yellow with a dark arrow. Only the arrow in the direction Florence last spoke of has the turning outline. The ring `handle` shrinks from radius 26 to 18. The thread pictures (`tpics`, radius 19) show only for the ring the pointer is on.
+- Result (`showResult`): before any card appears, hide the arrows, handles, thread pictures and legend (fade 0.3 seconds), hold the clear picture with the child's ring and the machine's violet dotted guess for 2 seconds, then bring the result card in at the right-hand edge, no wider than 340 px, so that the pool and both rings stay uncovered.
+- "n of 4" tags (`drawOld`) become plain white words, no box.
+
+**Files and functions.** `levels/4-the-whole-picture/level.js`: `light`, `PATCHES` and the `.ptag` styling, `legend`, `drawRing`, `DIRS`, `handle`, `tpics`, `drawOld`, `showResult`, `dodgeMarks`, `placeMarks`; the level's CSS.
+
+**Proof.** Three pictures. The high view with no layers on, in which the carpet and the bank meadow are nearly the same green and no stripes cross the sea. The view with four layers on, in which no label has a box unless it can be clicked and nothing overlaps. The result, in which the pool and both rings are fully visible beside the card.
+
+#### Item 5 (round 1). The rise and the flight down feel like going somewhere
+
+**What is wrong.** The level's promise is height: "the only high view in the game". In the pictures the platform view (BS 039) and the high view (BS 040) are joined by a plain move.
+
+**What to build.** In `launch` keep 6 seconds. During the rise the trees' tops pass the camera in the first 1.5 seconds (start the camera 0.6 lower than `PLATFORM.eye` and let two branches with leaves cross the top of the frame), the fog thins from the look's value to 40 percent of it by second 4, and the horizon and sea come into view last. In `flyDown` and `backUp` use an eased curve (slow, fast, slow) of 3 seconds with the camera's aim arriving 0.4 seconds before the eye, so the child sees where they are going. No new words.
+
+**Files and functions.** `levels/4-the-whole-picture/level.js`: `launch`, `flyDown`, `backUp`, `glideTo`.
+
+**Proof.** Four pictures of the rise at seconds 1, 2.5, 4 and 6, each plainly higher than the last, the first with leaves in frame.
+
+### Level 6, The Rescue Plan
+
+#### Item 2 (round 1). Raking the weed is close and physical
+
+**What is wrong.** L6 `04-rake-start.jpg`: the pool is a thin strip far away, and the job is six yellow rope-loop buttons dragged to a button called "The heap". The child never sees weed leave water. The heap is a dark blob.
+
+**What to build.** The steps and the rules of the level do not change: the child still presses each of six rafts and sends it to the heap.
+
+- A new camera for `rakeStep`, called `RAKE`. Compute it from the six raft centres and `HEAP`: aim at the mean of the six centres and the heap; eye 14 units back from the aim towards the near bank, at height 6.5, field of view 44. Adjustment rule: move the eye back or forward along the same line until all six rafts and the heap are in frame with a margin of 60 px, and the nearest raft is at least 150 px wide. Glide to it in 2 seconds from the barrier view.
+- The rafts become things in the picture, not buttons over it. Each raft is a slab of carpet about 2.4 by 1.8 units, 0.12 thick, in the bright green of P1 033, with a ragged edge and a darker wet underside (`#5f8f22`), floating level with the carpet and separated from its neighbours by a 0.15 gap of dark water once the crew has cut it (the cut is drawn as the crew's boat passes, 1.5 seconds for all six).
+- The pressable part of each raft is a rope loop lying on it: a yellow ring, 54 px across on screen, with the raft's hook at its centre. This is the only yellow in the scene. The loop of the next raft to rake (nearest the heap first) has the turning outline; the others stay still. Because `RAFT_PX` was measured for the old camera, place the loops by projecting each raft's centre with `project` every frame, and delete `RAFT_PX`.
+- On press: the rope goes taut from the raft to the crew member on the bank (0.3 seconds), the raft slides across the water to the bank over 1.4 seconds leaving a wake of open dark water and two spreading rings, tips up over the edge (0.4 seconds, water streaming off as six drops), and lands on the heap. The crew member leans back while pulling and stands up after.
+- The heap: start empty as a low timber frame at `HEAP`. Each raft adds one visible bright green slab, laid crosswise on the last, with drips for 2 seconds. After six, the heap is a stack about 1.6 units high in bright green, not a dark blob. Its name shows as white words only while the pointer is on it or Florence speaks of it; the "The heap" button (`heapEl`) is removed, because the child no longer has to press the heap. If the level currently needs a second press on the heap, make the press on the loop do both.
+- Where a raft was, the water is open and dark with the sky reflected. After the third raft, one fish flick (`fishFlick`) shows in the open water.
+- Pointer responses: pointing at a raft that is not the next one makes it bob 0.05; pointing at the heap makes a drip fall.
+
+**Files and functions.** `levels/6-the-rescue-plan/level.js`: `rakeStep`, `rakeBand`, `pressRaft`, `makeCopy`, `dropOnHeap`, `afterRaft`, `RAFT_PX`, `rafts`, `.loop`, `heapEl`, `layout`, `HEAP`, `crewFinish`, `fishFlick`.
+
+**Proof.** A new `04-rake-start.jpg` with six separate green rafts, the nearest at least 150 px wide, one loop with the turning outline; a picture mid-pull with the wake of open water; a picture after six with the bright green heap and an open pool.
+
+#### Item 3 (round 1). The three weeks and the result give the cleared pool its moment
+
+**What is wrong.** BS 060: three weeks pass as seven day and night flickers in 8 seconds, and on bright days a white patch burns out at the top left. BS 061: three proof cards lie over the pool, so the cleared pool, the reward of the whole game, is never seen plainly.
+
+**What to build.**
+
+- `weeks()`: the first time, 12 seconds in three parts of 4 seconds, one for each week, each one slow day (3.2 seconds) and one short night (0.8 seconds). On repeats, 6 seconds. The day sign (`setDay`) counts steadily in figures. The camera stays at `EYE` and `AIM` and pushes in slowly by 6 percent over the 12 seconds.
+- Week 1 shows the weed going and the scraps drifting to the barrier. Week 2 shows the water clearing from green-brown to the reserve's clear water colour, and the first rings of fish at second 6. Week 3 shows three lilies opening one after another (0.5 seconds each, from second 8.5), the kingfisher landing on `PERCH` at second 10, and Ripple's crossing (`rippleCross`) at second 11. If the child's barrier was not "below", the new patch still appears as it does now, in week 2, in the same bright green as item 2.
+- The white patch: cap the look's bloom for this level at 0.35 and the sun power at the value of `dawn-clear` on bright days in `DAYLOOKS`; the brightest pixel of sky in the picture must not be pure white over more than 2 percent of the frame.
+- After day 21, hold the picture with nothing over it for 3 seconds: no cards, no speech, no buttons, only the day sign. This is the picture `day21Shot` records.
+- Then the proofs (`showProofs`, `proofCard`) arrive one at a time, 0.8 seconds apart, as a column down the right-hand edge, each no wider than 300 px, total no wider than 320 px, so the pool stays uncovered. When the pointer is on a proof card, the thing it proves is lit in the picture with a soft white ring (not yellow) for as long as the pointer stays.
+- `wrongResult` uses the same column on the right and never covers the pool.
+
+**Files and functions.** `levels/6-the-rescue-plan/level.js`: `weeks`, `DAYLOOKS`, `lookOfPhase`, `setDay`, `rippleCross`, `flashLands`, `showProofs`, `proofCard`, `wrongResult`, `goodResult`, `day21Shot`.
+
+**Proof.** Pictures at seconds 2, 6 and 10 of the three weeks, each visibly different (weed, clearing water, lilies and kingfisher) and none with a white patch; the 3-second hold with nothing over the pool; the result with the whole pool visible to the left of the proofs.
+
+#### Item 12 (round 1). The title must not lie over the ranger's words
+
+**What is wrong.** BS 057: the level title is drawn over the ranger's speech bubble.
+
+**What to build.** In this level the first speech waits until the title has gone (title fade end plus 0.3 seconds). Do the same check in every level and apply the same wait wherever the two can meet (level 7's heron outline, see item 16).
+
+**Files and functions.** `reserve/click.js` (`showTitle` gives a promise that resolves when the title has gone, if it does not already), each level's first `says` call.
+
+**Proof.** The first picture of each of the eight levels with a title showing and no speech, and the next with speech and no title.
+
+### The map, the opening and the shared parts
+
+#### Item 6 (round 1). The reserve map becomes the picture the direction asked for
+
+In importance to a child this item comes third, after items 1 and 2. Do it straight after item 3, because it does not touch any level's files and can be given to a separate builder at once.
+
+**What is wrong.** The child sees the map about nine times. P1 007: in dawn mist it is muddy grey. P1 027: at dusk it is dark. BS 075: at the end, eight label plates cover the land and the returned life cannot be seen. The view is steep, from the west, and reads as a cluttered model. The direction (section 6) asked for "a camera above the North Gate that looks south down the whole winding river to the bright sea. The river fills the middle of the picture, the Ranger Station is large in the near left, and only a thin band of sky shows at the top". Pictures BS 058 and BS 073 show how good the reserve looks from a low slanting view.
+
+**What to build.**
+
+- Camera in `game/game.js`: start at `EYE = [-50, 46, -104]`, `AT = [6, 0, 20]`, `FOV = 44`. Try values with the `?cam=` address before changing the code. Adjustment rule, in this order: the Ranger Station is whole and large in the lower left; the river runs from the bottom middle up through the middle of the picture to the sea; the sea and a band of sky between 3 and 7 percent of the height show at the top; all eight places are in frame. Change only the eye height (between 38 and 58) and how far back the eye is along the same line. Keep `minAspect 1.6`. Set `CENTRE` and the half-size passed to `applyLook` so that shadows cover the whole visible land. Keep the slow sway.
+- Whatever lies beyond the north edge of the grid must not show at the bottom of the picture. If it does, bring the eye forward along the line until it does not.
+- Light: the map never shows darker or greyer than the level the child has just finished deserved, but it must always be readable. In `lookOf`: after level 0 use `mixLook(dawn-mist, dawn-clear, 0.45)` with the mist of not knowing kept over the places not yet visited; after level 2 use `reserveLook('dusk', {k: 0.15})` (amber, not blue); leave the others. With the low view, raise `haze` from 0.25 to 0.45 so that the far river fades into bright air towards the sea.
+- Plates. The open plate (the next level) stays as it is: a yellow plate on its post with picture and name and the turning outline. A finished plate becomes a round badge 46 px across: yellow fill (it can still be pressed to play the level again), the level's picture from `plateArt`, and a small green tick in a white ring at its lower right (14 px). It has no name. Its name appears as white words with the thin dark edge beside it only while the pointer is within 50 px, and the badge then grows to 56 px over 0.15 seconds. A plate not yet reached is not drawn at all; its place lies under the mist. If two badges overlap in the new view, raise the post of the farther one by 3 units.
+- Life that returns. `lifeOf` already tells the reserve how much life to show. Make it visible at this distance: after level 6, ducks on the pool leave wakes at least 30 px long, the kingfisher makes one dive at the pool every 12 seconds with a white splash at least 14 px across, a heron stands at the river's edge near the bottom of the picture at least 60 px tall, and the weed (`weedOf`) is plainly gone from the pool. Before level 6 the carpet shows on the pool in the bright green of item 2, so that the map itself tells the story.
+- Arrival (`arrive`): when the child comes back from a level, the mist over that level's place clears over 2 seconds and the next plate rises out of the ground on its post over 0.6 seconds with a soft thud. No new words.
+- `#mapbar` and Florence's sentence stay as they are.
+
+**Files and functions.** `game/game.js`: `EYE`, `AT`, `FOV`, `CENTRE`, `makeMap`, `lookOf`, `lookAt`, `buildMarks`, `stylePlates`, `unclutter`, `arrive`, `keepTitleClear`, `quietPlates`; `game/game.css`.
+
+**Proof.** Four map pictures at 1280 by 720: `?map=1` (after level 0), `?map=3`, `?map=6` and `?map=8`. Each must show the station large at the lower left, the river through the middle, sea and a thin sky at the top, no more than one named plate, and in the last one the cleared pool with visible ducks and no plate covering the pool. Put the last one beside BS 075.
+
+### Level 3, Rain on the River
+
+#### Item 7 (round 1). The lab pictures are recomposed
+
+**What is wrong.** P1 031, 032 and 034: a black slab fills the left third; the scientist's face is cropped and her eyes are giant; the key to the bands is drawn twice; slot names overlap the tubes; in 034 the clock is under the speech bubble; the stack "Buoy 3, Poor, Good, Good" is unclear.
+
+**What to build.**
+
+- In `VIEWS.bench` and `VIEWS.rack` move both `eye` and `at` by +0.7 in x. If a near-black surface still fills more than a tenth of the picture, it is an unlit near wall: give its material an emissive of its own colour at 0.35 so that it reads as warm timber, the same as the lit wall behind the bench.
+- Move the scientist (`SCI_AT`) 0.8 further from the camera along the view line of `VIEWS.bench`, so that her whole head and shoulders are in frame and her head is no taller than 22 percent of the picture. She stands at the right of the bench, turned a quarter towards the child.
+- Keep one key to the bands only: the `bandname` plates on the bench. Remove the second key. The plates become plain white words with a colour swatch, no box.
+- `slotNames`: place each name under its slot on the front edge of the rack, never over a tube; if the names do not fit side by side at 14 px, widen the rack's spacing (clear words come before space).
+- The clock plate moves to the wall at the upper right of the bench view, at least 40 px clear of the area where speech appears, and shows figures.
+- The result stack for a buoy becomes one row: the buoy's name as white words, then three swatches in the band colours with the band word under each, left to right in the order the tubes were tested.
+
+**Files and functions.** `levels/3-rain-on-the-river/level.js`: `VIEWS`, `SCI_AT`, `bandWords`, `clock`, `slotNames`, `guessTags`, `showRackSigns`, `drawGuessTags`.
+
+**Proof.** New pictures of the bench, the rack and the result, each with no black slab, the scientist's whole head, one key, no name over a tube and the clock readable.
+
+#### Item 11 (round 1). The deck view is cleared
+
+**What is wrong.** P1 030: the label "The mouth of Alder Brook" is overlapped by the Kingfisher Pool label; six yellow name pills that cannot all be the next press add clutter; seams of the tile show in the rain-ring water.
+
+**What to build.** Buoy names that can be clicked stay yellow but shrink to round buoy markers 40 px across with the buoy's number; the name shows as white words on pointer-over. Place names are white words with the dark edge, shown only for the place Florence is speaking of. Labels are placed by the same dodge rule as level 4 (`dodgeMarks`: move apart until 8 px clear, at most 170 px). The rain-ring texture is made to tile without seams (blend 12 percent of each edge into the opposite edge) or its repeat is rotated 37 degrees so that seams do not line up with the view.
+
+**Files and functions.** `levels/3-rain-on-the-river/level.js`: `label`, `ring`, the deck view; the reserve's rain texture where it is made.
+
+**Proof.** A new deck picture with no overlapping words, no seams, and yellow only on the buoy markers.
+
+### Level 5, The Case Board
+
+#### Item 8 (round 1). Cards that can be read, pins that do not pile, a weighing that can be seen
+
+**What is wrong.** BS 048: the evidence cards are tiny pictures without words. BS 050 and 051: pinned cards lie on top of each other and strings cover "Fits" and "Does not fit". The theories hang higher or lower by only 3 to 10 px a step (`stepPx`), so the weighing is hardly visible. People are cropped at the edges. BS 052, the closing picture, is plain.
+
+**What to build.**
+
+- Evidence cards in the tray (`.ecard`): at least 132 px wide and 104 px tall, picture on top and the card's own short name (`c.kind`, already written) under it at 14 px bold. If six do not fit in one row, use two rows and make the tray taller.
+- Pinned cards (`placeCards`): never overlap. Each strip ("Fits", "Does not fit") lays its cards in a row at 96 px wide with 8 px gaps and wraps to a second row; the strip grows taller to hold them and the theory card grows with it. The headings of the strips sit above the cards, outside the area the strings cross.
+- Strings (`drawStrings`) run from the pin at the top middle of a card to the theory's pin and are drawn under the headings, not over them. Fits strings are green `#3f9b52`, does-not-fit strings are red `#c84a3c`, both 3 px.
+- The weighing: `stepPx` becomes at least 22 and at most 34. Each theory card hangs from a visible cord on a rail across the top of the board. When a card is pinned, the theory moves over 0.6 seconds with a small swing (overshoot 6 px, settle in 0.4 seconds): down for "fits", up for "does not fit", as now. The rail has no numbers.
+- The camera (`camGo`) is pulled back or the people are moved inward so that every person is whole in frame or wholly out of it.
+- The closing picture: the winning theory's card lowers to the middle, its strings glow white for 1 second one after another (0.15 seconds apart), and the other two theories rise and dim to 60 percent. Then the existing words. No stars, no score.
+- Pointer responses: a card in the tray tilts 3 degrees towards the pointer; a pinned card swings 4 px on its pin.
+
+**Files and functions.** `levels/5-the-case-board/level.js`: `buildBoard`, `layoutBoard`, `placeTheories`, `placeCards`, `drawStrings`, `hoverCard`, `pinCard`, `band`, `camGo`; the level's CSS.
+
+**Proof.** A tray picture in which every card's name can be read; a picture with at least five cards pinned on one theory and none overlapping, headings clear of strings; two pictures before and after one pin in which the theory has moved by at least 22 px; the closing picture.
+
+### Level 1, Night Cameras
+
+#### Item 9 (round 1). The field guide's labels never collide, and the photographs with an answer can be read
+
+**What is wrong.** P1 011: "How long it is" lies over "The shape of its face". The night photographs are murky and the animals hard to recognise.
+
+**What to build.**
+
+- In `drawScreen`, after the `.gmark` labels are placed from `m.box`, run a dodge: for each pair of labels whose boxes come within 6 px, move the lower one down (or the one with class `up` further up) until they are 6 px clear; draw a thin white line from a moved label to its mark. Labels stay 14 px; widen the guide pane if a label would leave it.
+- In `photos.js`, for the photographs whose answer is an animal the child can name (not those made with `murk`, `deep` or `streak`, which are meant to be unclear), raise `nightCam` to `gain: 1.9` and `edge: 0.4`, and frame the animal with `fitShot` margin so that it is at least 100 px in its longer side in the 600 by 450 photograph. The photographs meant to be unclear stay as they are.
+
+**Files and functions.** `levels/1-night-cameras/level.js`: `drawScreen`; `levels/1-night-cameras/photos.js`: `nightCam` calls, `fitShot` calls.
+
+**Proof.** A picture of each of the five pages of the field guide with no two labels touching, and a sheet of the eight photographs.
+
+#### Item 10 (round 1). The dawn visit to the jetty shows the branch
+
+**What is wrong.** P1 014: the picture is mostly a dark foreground of logs, and the branch, which is the answer to the night's mystery, is not the subject.
+
+**What to build.** Change `VIS.jetty` to start at `eye: [J.end[0] - 1.2, J.y + 2.4, J.z + 4.6], at: [J.end[0] + 2.4, J.y - 0.4, J.z + 0.4], fov: 38`. Adjustment rule: the jetty's planks fill no more than the lower left quarter; the place where the branch comes up is in the middle of the picture. When the branch rises, it takes 1.5 seconds, comes at least 0.6 above the water, is at least 220 px long in the picture, drips for 3 seconds and is green with weed as the code already makes it. The dawn light on it is the `dawn-clear` look, sun from behind the camera.
+
+**Files and functions.** `levels/1-night-cameras/level.js`: `VIS`, `visit`, `showRings`.
+
+**Proof.** A new picture of the jetty visit with the dripping branch in the middle, at least 220 px long.
+
+---
+
+### Round 2
+
+#### Item 13 (round 2). Level 0: the photograph's marks are rims, not discs
+
+P1 004: translucent yellow discs cover the animals the child must compare. In `buildPhoto`, each `.pt` button becomes a yellow ring 5 px thick with a clear centre; only the one Florence speaks of has the turning outline; on pointer-over the ring thickens to 7 px. Files: `levels/0-the-quiet-river/level.js` (`buildPhoto`, `clickPhoto`) and its CSS. Proof: a picture of the photograph in which every animal is fully visible inside its ring.
+
+#### Item 14 (round 2). Level 0: the ride into the reserve is a first impression
+
+P1 002: dark and nearly empty. In `ride()` raise the `MIST` look's `hemi` and `sunPow` by 30 percent and warm the `glow` towards the `dawn-clear` value, so that the mist glows pale gold instead of grey. Make each of the three sights larger in frame by bringing it nearer the boat's path: the deer within 9 units and at least 120 px tall as it lifts its head, the frog on a lily within 4 units, the ducks crossing the bow within 6 units. Add reeds brushing past the bow twice, a dragonfly that keeps pace for 3 seconds, and rings on the water where the oar would dip. Files: `levels/0-the-quiet-river/level.js` (`ride`, `bowView`, `WAY`, `MIST`). Proof: three pictures of the ride, each with one animal at least 120 px tall and a pale gold mist.
+
+#### Item 15 (round 2). Level 2: three small repairs
+
+P1 020 and 021: the label "Otter Holt" on the Tracker's screen is cut by the dot; move the label 14 px clear of the dot. P1 020: Ripple at the holt is a dark blob; add a soft fill light (the look's `hemi` raised by 40 percent within 3 units of the holt) so that her face and whiskers show. P1 025: the ranger's speech card sits on the edge of the result band; move it 16 px clear. Files: `levels/2-follow-ripple/level.js`. Proof: the three pictures retaken.
+
+#### Item 16 (round 2). Level 7: the title and the heron outline
+
+The title briefly lies over the heron outline. Apply item 12's wait: the outline is not drawn until the title has gone. Files: `levels/7-the-river-at-dawn/level.js` (`fillOutline`). Proof: one picture with title and no outline, one with outline and no title.
+
+#### Item 17 (round 2). Level 1: the ranger in the Hide
+
+P1 010: the ranger's face is huge and cropped at the left edge. Move `rP` so that she sits 0.5 further from the camera and wholly in frame, head no taller than 24 percent of the picture. Files: `levels/1-night-cameras/level.js` (`rP`, `RANGER_HOME`). Proof: the Hide picture retaken.
+
+#### Item 18 (round 2). Old pictures replaced
+
+The levels' own picture folders for levels 4 to 7 still show the retired top pills and a "trial level" label. After round 1, retake each level's own contact sheet from the current build so that no stored picture shows them. Proof: the four new sheets.
+
+#### Item 19 (round 2). Toy responses, one pass
+
+In each level, point at every animal, person, machine and building once. Anything that does nothing gets the reserve's standard response from `alive(stage, R)` (a hop, a turn of the head, a creak or a ripple, with its sound). Nothing gains an outline or a yellow fill. Proof: a list in `NOTES.md` of each thing and its response, by level.
+
+#### Item 20 (round 2). The last map
+
+After level 7 the map (`?map=8`) holds for 3 seconds with no plates named and Florence's sentence only, in the `dawn-bright` look, before the `#mapbar` buttons appear. Files: `game/game.js` (`showMap`, `arrive`). Proof: one picture of the held map.
+
+---
+
+## (d) Words needed
+
+Builders do not write these. Each goes to the writer, with the owner's word rules.
+
+1. **The first screen of the game.** One sentence, at most two lines at 22 px across about 560 px. It must tell the child that their family has arrived at the reserve and something is wrong with the river. It must not say the family has finished Robot Farm unless the owner answers question 1 that way.
+2. **Level 6, the raking.** Only if the existing sentence that tells the child to drag a loop to "The heap" no longer matches (the child now presses the rope loop on a raft and the crew pulls it in). One sentence in the ranger's speech bubble, room for about 14 words. It must tell the child to press the rope on a raft so the crew can pull it to the bank.
+3. **Level 4, the low look at the pool.** Only if an existing sentence no longer matches the new picture. One sentence from the ranger, room for about 16 words. It must tell the child that this green is weed floating on water, thick enough for a coot to walk on.
+4. **Any other sentence a builder finds that no longer matches its picture after an item.** The builder lists it in `NOTES.md` with the picture, what the sentence must tell the child and the room it has, and changes nothing.
+
+No other new words are needed. Level 5's card names use the names already written (`c.kind`), and the map's badge names use the level names already written.
+
+---
+
+## (f) Questions for the owner
+
+1. The first screen says that the child's family has finished Robot Farm. That is untrue for a child who starts with this game. May the sentence be changed so that it is true for every child? (The builder's question 14.)
+2. Levels 1 to 6 have no music, by the direction's choice; only ambience and sounds. Do you want that kept, or do you want quiet music inside the levels as in the other games? (The builder's question 15.)
+3. Finished places on the map are yellow, because they can still be pressed to play a level again and your rule is that yellow means it can be pressed. The original brief said white. This plan keeps yellow, as small round badges. Please say if you want otherwise. (The builder's question 16.)
+4. The Mac's safety check has been refusing to run this game's play scripts. Every item in this plan is proved by a picture from a play. Will you allow the play scripts for this game to run in the `AI-Lab` folder, or should the pictures be taken another way that you name?
+5. Movement and sound could not be judged from pictures. Someone has to play the finished game with sound on before it is called proud. Will that be you, or a reviewer who plays it?
+
+---
+
+# Round 2 (after seeing round 1)
+
+This section was written on 9 December 2026 by a second independent reviewer, who did not design or build the game. Nothing above this line was changed. The builder of round 2 works from this section only, and makes no design decisions of its own. Where this section and the text above disagree, this section wins.
+
+## How this was judged
+
+I judged from the contact sheet of the whole play after round 1 (`game/pictures/plan-r1c/sheet-plan-r1c.jpg`, 79 pictures; below, **R1** means `game/pictures/plan-r1c/play/`), from the single proof pictures of the levels, from `NOTES.md` and `QUESTIONS.md` points 17 to 34, and from the code of `levels/6-the-rescue-plan/level.js`, `game/game.js` and `reserve/layout.js`. I did not play the game. Movement, timing in the hand and sound are still not judged by anyone.
+
+## The four answers, afresh
+
+1. **Is the game long enough? Yes.** The play is 79 pictures over eight levels, and no level is over quickly. The Rescue Plan now has a barrier, six rafts, three weeks in three acts and a result, which is the right weight for a final challenge.
+2. **Does it need more activities or scenes? No.** No level needs a new scene. One existing beat is still not seen by the child at all: when a raft is pulled, it slides out of the bottom of the picture and the landing on the heap happens out of frame (`levels/6-the-rescue-plan/pictures/r1-i/04-rake-start-9.jpg`). That is a missing picture of an existing beat, not a missing activity.
+3. **Would I be proud of it? Not yet, but it is much nearer.** I would now be proud of the low look at the pool with the coot standing on the carpet (`levels/4-the-whole-picture/pictures/r1-l4-a/10-low-pool.jpg`), the result of The Whole Picture, the jetty at dawn with the dripping branch, the rack in the lab and the three weeks as a story of weed, clear water and lilies. I would not be proud of five things: the raking, which is a steep look down at pads with the bank, the crew and the heap cut away; the three weeks' picture, where a heap and a ranger stand in front of the pool that is the reward and the sun is a white hole (`r1-i/weeks-10s-first.jpg`); the reserve map after The Case Board, which is dark blue for eight pictures in a row (R1 053 to 060); the case board, whose cards still pile up without names (`levels/5-the-case-board/pictures/r1-board-a/pinned.jpg`); and the lab, where a near-black wall still fills a third of two views (`levels/3-rain-on-the-river/pictures/r1-lab-a/bench-1280x720.jpg`).
+4. **Am I impressed by the experience? More than before, and yes in the first half.** Levels 0 to 4 now carry a child along, and the child's own marks on the map (R1 045, 079) are a real reward. The second half is where it drops: the child's one physical act in the final challenge cannot be seen, and the screen between the last three levels is the darkest picture in the game. Items 1 to 3 below are the difference between "good" and "the best of all games so far".
+
+## Decisions on the builders' open points
+
+Each is final for round 2. The items below give the values.
+
+- **Point 17 (legend bars of three heights).** The bars keep their three heights. They do not become squares.
+- **Point 18 (the ranger in a canoe in the carpet).** Accepted. The canoe stays. Item 9 gives it a lane of dark water behind it.
+- **Point 19 (the "brook").** The first plan was mistaken: the band is the upper river. Nothing changes.
+- **Point 20 (the first second of the rise inside the oak's crown).** Decided in item 9: the crown is not drawn while the eye is inside it.
+- **Points 21 and 23 (the raking camera).** The first plan's line is given up. Item 1 gives a new camera, a new place for the heap and the people, and the order in which its conditions give way.
+- **Point 22 (the map camera).** The direction's sentence cannot be met by any camera: looking south, the Ranger Station is west of the river and so can never be at the left of it. Item 3 fixes the camera at the main session's test view "d" and stops the tuning.
+- **Point 24 (the scientist's side of the bench).** She stays where she is, at the left of the picture.
+- **Points 25 and 26 (the clock and the near-black wall).** Decided together in item 5: a lit timber panel is hung over that wall and the clock goes on the panel.
+- **Point 27 (slot names).** Accepted as they are.
+- **Point 28 (buoy markers on the deck).** The first plan was mistaken: these are places to sample, not buoys. The six yellow names stay as they are, because each can be pressed and each needs its words.
+- **Point 29 (the case board's sizes).** Item 4 gives sizes that fit the board and says what gives way.
+- **Point 30 (layer buttons yellow at the result).** Correct as it is. They can be pressed, so they stay yellow.
+- **Point 31 (the heap and the ranger in front of the pool).** Decided in item 2.
+- **Point 32 (proofs that do not fit the column).** The builder's repair (pictures shrink from 108 to 64 pixels, then the column scrolls) is accepted.
+- **Point 33 (field guide labels on the drawings).** Decided in item 8.
+- **Point 34 (pure white over 2 per cent).** Decided in item 2, with a ladder of values.
+- **The stepped edge of the carpet from above** is accepted; it suits the blocks of the world. The "soft and lobed" edge of the first plan is dropped.
+
+## The work of round 2, most important first
+
+Every proof picture is 1280 by 720 at normal speed and goes into a new folder whose name begins with `r2-` (never into an old folder, and no old picture is deleted). If time runs short, drop items in this order: 11 first, then 6, then 10, then 8. Items 1 to 5 are not to be dropped.
+
+### Item 1. The Rescue Plan: the raking is seen from the water, with the bank, the crew and the heap in the picture
+
+**What is wrong.** `levels/6-the-rescue-plan/pictures/r1-i/04-rake-start-9.jpg`: the camera looks steeply down. The bank, the crew member who pulls and the heap are all out of frame, so a pulled raft slides out of the bottom of the picture and is never seen to land. A family member's head is cut by the bottom right corner. The carpet round the rafts is separate pads with open water between them, so the rafts hardly differ from what surrounds them.
+
+**What to change** (`levels/6-the-rescue-plan/level.js`).
+
+- `HEAP` becomes `[-20.4, gy(-20.4, 16.6), 16.6]`. The rafts' middle `RAFT_MID` stays at `[-10.5, 19.5]`; the block turns to face the new heap by itself, because `U` is computed from `HEAP`.
+- `V1PULL` becomes `[-18.9, gy(-18.9, 15.7), 15.7]`, at the water's edge beside the line of the pull. `V1HEAP` is no longer used and may go.
+- The family (the `pos` list where `fam.members` are placed, and `fam` itself) stands behind the heap, inland: the three members at `[-22.4, 16.0]`, `[-23.0, 16.9]` and `[-22.6, 17.8]`, each turned to face the rafts' middle. If a tree or a clump of reeds stands within 0.8 of a member, move all three 0.8 further west together, once.
+- The raking camera `RAKE` is no longer computed from `RAKE_BACK`. It becomes `{ eye: [-13.5, 6.0, 31.5], at: [-14.5, 0.3, 18.0], fov: 34, min: 1 }`. From here the heap and the puller are at the left, the six rafts at the right, and a raft travels from right to left across the picture. Delete `RAKE_BACK`, `?rakeback=` and `?rakedir=`; add `?rakecam=ex,ey,ez,ax,ay,az,fov` for the tuning.
+- The carpet in this view reads as one unbroken mat. Use the same fill that The Whole Picture's low look uses under its carpet (`stageLow('pool')` in level 4: the gaps filled from underneath in the green of the carpet's own leaves). In `tickUnder`, a cell whose `show` is 0.5 or more draws its mat at full size, not at size `show`. If water still shows through between cells, raise the mats from y 0.004 to y 0.02.
+- Nothing else in the raking changes: one press on the due loop, the taut rope, the slide, the tip, the landing, the growing heap, the fish after the third raft, the quiet buttons.
+
+**Conditions, and which gives way.** Judge in this order from a picture at the start of the raking, after the cut.
+
+1. The heap's frame, the puller (whole body) and all six rafts are in the picture, each at least 50 pixels from every edge of the picture above Florence's band. This condition never gives way.
+2. No two rope loops are nearer than 58 pixels, centre to centre. This never gives way.
+3. Reeds, trees or people nearer to the camera than the rafts cover no part of a raft, the puller or the heap, and cover no more than 12 per cent of the picture. If this fails, move the eye north 1.5 at a time (z 30.0, 28.5, 27.0, and no further), keeping `at`; if it still fails, raise the eye 1.0 at a time, to 8.0 at most.
+4. The nearest raft's top face is at least 110 pixels wide (`window.wild.raftSizes()`). If it is less, narrow `fov` by 2 at a time, to 28 at least, checking condition 1 after each step. This is the condition that gives way: if 110 cannot be reached without breaking conditions 1 to 3, keep the largest size that does not break them and say so in `NOTES.md`.
+5. No person is cut by an edge of the picture: each is whole in the picture or wholly out of it. A person who is cut is moved 0.8 at a time away from that edge along the bank, at most twice, and otherwise is not drawn during the raking.
+
+**Proof.** In `levels/6-the-rescue-plan/pictures/r2-rake/`: the start of the raking with one due loop; 1.0 second into a pull (the raft part-way across, the rope taut to the puller, dark water behind it); 1.9 seconds (the raft tipping at the bank); 2.5 seconds (the slab on the heap, drips); after six (an open pool and a bright green stack). In every one the heap and the puller are in the picture.
+
+### Item 2. The Rescue Plan: in the three weeks the pool has the picture to itself
+
+**What is wrong.** `r1-i/weeks-10s-first.jpg` and `weeks-hold-first.jpg`: the heap fills the right third, the ranger stands tall in front of the left of the pool, the family's heads look over the heap, and the sun is a pure white patch at the top left with a white reflection under it (4.07 to 4.51 per cent pure white, `QUESTIONS.md` point 34). The pool, with its lilies, kingfisher and otter, is seen only through the middle.
+
+**What to change** (`levels/6-the-rescue-plan/level.js`).
+
+- The heap's new place from item 1 already moves it from 4.6 units to about 9 units from `EYE` and to the right-hand fifth of the picture; the family's new places put them out of this view. `EYE`, `AIM`, `FOV` and the push-in of 6 per cent do not change.
+- The ranger watches from the end of the jetty. In `weeks()`, during the 1.6-second glide back to `LOW` (or over 1.6 seconds when there is no glide), she walks from her home `[-17.6, J.y, 9.0]` to `[J.end[0] - 0.8, J.y, J.z]` (0.8 short of the jetty's far end), with the same small step bob the volunteer has, and turns to look at the pool's middle `[-4, 18]`, then 0.5 radians back towards the camera so that her cheek shows. She stays there through the weeks, the hold and the result. When she speaks in the result (`rangerSays`), she first turns in 0.4 seconds to face the camera. `resetPool` puts her back at her home and her old facing.
+- If, standing there, she covers the kingfisher's post (`PERCH`) or stands within 40 pixels of it in the picture, move her 0.6 back along the jetty towards the bank, at most twice.
+- The white patch. In `DAYLOOKS`, the bright day becomes `{ ...bright, sunPow: 0.75 * dawn.sunPow, glow: 0.6 * (bright.glow ?? 1) }`, and while `step === 'weeks'` `lookOn` caps `s.bloom` at 0.20 instead of 0.35. Measure with `game/whitecount.mjs` at seconds 2, 6 and 10 of the first-time weeks. If any is over 2.0 per cent, go down this ladder one rung at a time and measure again: bloom cap 0.15; bloom cap 0.10; `glow` factor 0.45; `sunPow` factor 0.6. Stop at the first rung at which all three are 2.0 per cent or less. If the last rung still fails, keep it and report the three numbers. The day must still read as a bright day: the picture's mean brightness above the band at second 6 must not fall under 110 of 255 (add the mean to what `whitecount.mjs` prints); if a rung takes it under 110, go back one rung and stop.
+
+**Conditions.** At the 3-second hold: from the right edge of the ranger to the left edge of the heap, open pool spans at least 480 pixels of the picture's width; the heap is whole and no wider than 190 pixels; no family member is in the picture; the day sign is whole.
+
+**Proof.** In `levels/6-the-rescue-plan/pictures/r2-weeks/`: seconds 2, 6 and 10 of the first-time weeks, the hold, the good result with the column of proofs, the wrong result, and the three white counts and the mean in `NOTES.md`.
+
+### Item 3. The reserve map: never dark, the camera settled, nothing lying over it
+
+**What is wrong.** R1 053 to 060: after The Case Board the map is dark blue and the land cannot be read; this is the map the child sees just before the final challenge. R1 006 to 009 and 035 to 038 are grey. R1 045 and 079: the Ranger Station is cut by the bottom edge with the open plate jammed against it. R1 018, 037 and 038: the game's name lies over the reserve at the start of a page. R1 055: "Not tested" floats under the open plate.
+
+**What to change** (`game/game.js`, `game/game.css`).
+
+- Camera: `EYE = [-58.4, 58, -122.6]`, `AT = [6, 0, 20]`, `FOV = 44`. This is the main session's test picture "d" (`game/pictures/try/r1-cam-d-h58back.jpg`), in which the station is whole. There is no further tuning of the camera, and the station at the bottom middle is accepted. Set `CENTRE` and the half-size given to `applyLook` so that shadows cover all the land in view (start with centre `[0, 0]`, half 110; if any land in the picture has no shadows, raise the half-size by 15 at a time).
+- The pale band at the top is mostly haze over the sea, not sky. Lower the map's `haze` from 0.45 to 0.30. The band above the sea's visible edge may be up to 25 per cent of the picture's height; the three small buttons sit in it. If the sea's far edge cannot be seen at all, lower `haze` to 0.22.
+- Light, in `lookAt`: after The Case Board (`i === 5`) use `mixLook(reserveLook('after-rain'), reserveLook('sunset'), 0.6)` in place of `evening-indoors`; the others keep their looks. Then one rule for every stage: the mean brightness of the map above Florence's band must be between 100 and 185 of 255 (measure `?map=0` to `?map=7` with the mean from item 2's script). A stage under 100 is mixed 0.2 further towards `reserveLook('dawn-clear')`, and again once more if needed; a stage over 185 is mixed 0.2 towards `reserveLook('after-rain')`.
+- The game's name is no longer shown over the map at all. Remove the map's call of `showTitle` and `keepTitleClear` with it. (Levels keep their own titles.)
+- A finished badge is 52 pixels across (it was 46) and grows to 60 under the pointer; its tick is 16 pixels.
+- "Not tested": the tag's words show for 4 seconds when the map arrives after Rain on the River, and afterwards only while the pointer is within 60 pixels of its post. The post stays.
+- The earlier item 20, the last map: after level 7 (`?map=7` in the code's counting) the map holds for 3 seconds with Florence's sentence and no small buttons, then the three buttons of `#mapbar` fade in over 0.4 seconds.
+
+**Proof.** In `game/pictures/r2-map/`: `?map=0` to `?map=7`, eight pictures, with their mean brightness listed in `NOTES.md`; one picture with the pointer on a finished badge showing its name; the held last map.
+
+### Item 4. The Case Board: names in the tray, pins that never pile, a weighing that can be seen
+
+**What is wrong.** `levels/5-the-case-board/pictures/r1-board-a/pinned.jpg`: the card in the tray is a dark picture with no name; five cards pinned under one theory lie on one another; the theories hang at almost one height; the green jumper at the right is cut by the picture's edge. `present.jpg`: a yellow "Lift off" button shows on Spotter's card while the room is listening to the case, when pressing it makes no sense.
+
+**What to change** (`levels/5-the-case-board/level.js`: `buildBoard`, `layoutBoard`, `placeTheories`, `placeCards`, `drawStrings`, `hoverCard`, `pinCard`, `camGo`; `level.css`). All sizes are for 1280 by 720, where the board's inside is about 663 wide and 444 tall, and they fit that board.
+
+- Tray cards (`.ecard`): 120 wide and 96 tall, 8 apart, so five fit in one row. The picture is 120 by 58; under it the card's own name (`c.kind`) at 14 pixels bold, on up to two lines. The tray becomes 100 tall by moving its bottom edge down 16 pixels. If the cork does not reach that far, the picture becomes 120 by 50 and the tray stays; the name never shrinks and is never cut. If more than five cards are in the tray at once, the tray takes a second row and the strips above lose their second row of stubs' height last (see below).
+- A pinned card becomes a stub: the card's picture only, with its pin. In a strip with one to four cards the stubs are 46 by 42 in rows of two, 6 apart. With five or more they are 30 by 27 in rows of three, 4 apart. Stubs never overlap. Under the pointer a stub grows in 0.15 seconds to the tray card's size (120 by 96, with its name), drawn above everything, and shrinks back when the pointer leaves; it can still be picked up and moved as now.
+- The weighing: `stepPx` is 12. A theory's place is its count held between 2 up and 5 down, times 12, measured from the place it has now. Each theory card hangs from the rail by a visible cord (2 pixels, `#4a3a2c`) that grows and shortens with it. On a pin the theory moves over 0.6 seconds, 6 pixels past its place and back in 0.4 seconds. If the lowest theory would come within 8 pixels of the strips' headings, `stepPx` gives way: 11, then 10, then 9, and no lower.
+- What gives way, in order, when things do not fit: first `stepPx` (to 9), then the stubs' size (46 to 40, 30 to 26), then the tray picture's height (58 to 50). The names' size and the rule that nothing overlaps never give way.
+- People: a person whose body crosses the left or right edge of the picture moves towards the middle of the room by the least amount that brings them 12 pixels inside it. If that makes the person cover the tray or the column of the machines' answers by more than 10 pixels, that person is not drawn in the board view instead. People cut by the bottom edge are accepted; they are the room standing in front of the board.
+- "Lift off" (and any other yellow button on the board) is hidden from the start of `present` to the end of the level; the stamp "Not trusted" stays.
+- The closing picture of the first plan's item 8 stands as written there: the chosen theory lowers to the middle, its strings glow white one after another, the other two rise and dim to 60 per cent.
+
+**Proof.** In `levels/5-the-case-board/pictures/r2-board/`: the tray with every name readable; five cards pinned under one theory with none overlapping; the pointer on a stub; before and after one pin, with the theory 12 pixels lower and its cord longer; the weighed board with the three theories at plainly different heights; `present` with no yellow on the board; the closing picture.
+
+### Item 5. The lab: a lit timber wall with the clock on it
+
+**What is wrong.** `levels/3-rain-on-the-river/pictures/r1-lab-a/bench-1280x720.jpg` and `result-1280x720.jpg`: a near-black surface fills the left third of both views and hides part of the scientist. It is the inside of the cabin's wall at x about -6.77, part of one merged building, so it cannot be lit by itself (`QUESTIONS.md` point 26). The clock has no sensible wall to hang on (point 25).
+
+**What to change** (`levels/3-rain-on-the-river/level.js`, and `props.js` if the panel is made there).
+
+- Hang a panel of five planks on the room side of that wall, 0.03 in front of it. Find the wall's lit extent with `shot.mjs --probe`: the panel covers the whole part of the wall seen in the bench and rack views, from the floor to the eave. Each plank is a box 0.03 thick and one fifth of the height less a gap of 0.02, in `#9a7650` and `#8d6b47` by turns, each with emissive `#2c1f12`, receiving shadows. It belongs to this level only; the reserve's building is not changed.
+- If the panel hides the scientist's body in either view, the panel stops 0.15 short of her on that side; she is never behind it.
+- The digital clock (`clock`) hangs on this panel, 60 per cent of the way up it, at the point of the panel that falls nearest to x 200, y 90 of the bench picture. Its figures are at least 16 pixels tall in the picture, and it stays at least 40 pixels clear of where the scientist's words appear. If it cannot be 40 pixels clear, it moves left along the panel until it is.
+- Condition: in the bench, rack and result pictures no surface darker than 40 of 255 fills more than 5 per cent of the picture. If the panel still reads dark, raise its emissive to `#3a2a18`, then `#4a3620`.
+- The faint straight lines in the rain-ringed water of the deck view (`r1-lab-a/deck-1280x720.jpg`): turn the rain texture's repeat by 37 degrees, as the first plan's item 11 allowed. One try; if lines still show, report it.
+
+**Proof.** In `levels/3-rain-on-the-river/pictures/r2-lab/`: bench, rack, "which do you trust" and result, each with warm timber where the black was and a readable clock; the deck.
+
+### Item 6. The reserve map: the life that returns can be seen from the map
+
+**What is wrong.** R1 079: after the whole game the pool is clear, but no duck, kingfisher or heron can be made out, so the map does not show that the reserve is alive. This is the part of the first plan's item 6 that was never built.
+
+**What to change** (`game/game.js`, where `lifeOf` and `weedOf` are used). After the pool is cleared: three ducks cross the pool, each leaving a wake at least 30 pixels long in the picture; the kingfisher dives at the pool every 12 seconds with a white splash at least 14 pixels across; a heron at least 60 pixels tall stands at the river's edge in the lower third of the picture, clear of every badge. Before the pool is cleared, the carpet on the map is the bright green of the rafts (`#8cc23e`, emissive `#2e4c0a`). All three animals answer the pointer (the ducks quack and scatter 2 units, the heron lifts its head, the kingfisher gives its call); none looks like a button.
+
+**Proof.** In `game/pictures/r2-map/`: `?map=5` with the bright green carpet, and two pictures of `?map=7` taken 6 seconds apart, with wakes, the heron and a splash.
+
+### Item 7. The Quiet River: the ride is a first impression, and the photograph's marks are rims
+
+**What is wrong.** R1 002: the ride into the reserve, the first picture of the game after the journey, is dark and nearly empty. R1 004: the marks on the photograph cover the animals the child must compare.
+
+**What to change.** The first plan's items 14 and 13 stand exactly as written above (`levels/0-the-quiet-river/level.js`: `ride`, `bowView`, `WAY`, `MIST`; `buildPhoto`, `clickPhoto`; its CSS). Do item 14 first. One more rule for the ride: its mean brightness above the band must be at least 100 of 255 at each of the three sights; if it is not, raise `hemi` and `sunPow` a further 10 per cent at a time, three times at most.
+
+**Proof.** In `levels/0-the-quiet-river/pictures/r2-ride/`: three pictures of the ride, each with one animal at least 120 pixels tall and pale gold mist; the photograph with every animal whole inside its ring.
+
+### Item 8. Night Cameras: the field guide's labels stand off the drawings
+
+**What is wrong.** `levels/1-night-cameras/pictures/r1-guide-b/guide-3.jpg`: "An eye" and "No eye" lie on the drawings and on the measuring bars and cannot be read (`QUESTIONS.md` point 33).
+
+**What to change** (`levels/1-night-cameras/level.js`: `drawScreen`, `dodgeGuide`; `level.css`). Each label is placed outside the box of its drawing and outside the measuring bar: above the drawing if its mark is in the drawing's upper half, below it if not, 10 pixels clear, and as near to straight above or below its mark as the other labels allow (the dodge between labels stays, 6 pixels). A thin line (1.5 pixels, `#2a3550`) runs from the label to its mark's box. If the page has no room above or below, the drawings move apart and the guide's page grows taller; the label does not shrink. Every label also gets a halo of the page's own colour (four `text-shadow`s of 3 pixels in the page's cream), so that a line crossing behind it does not spoil it. A halo is not a box.
+
+**Proof.** In `levels/1-night-cameras/pictures/r2-guide/`: all five pages, with no label touching a drawing, a bar or another label.
+
+### Item 9. The Whole Picture: the first second of the rise, the last sliver of water, the canoe's lane
+
+**What is wrong.** `levels/4-the-whole-picture/pictures/r1-l4-b/rise-1s.jpg`: the left half of the picture is flat dark green, the inside of the oak's crown. `r1-l4-a/10-low-pool.jpg`: a sliver of open water shows at the bottom middle, and the ranger's canoe sits in unbroken carpet as if dropped there.
+
+**What to change** (`levels/4-the-whole-picture/level.js`: `launch`, `LOWS`, `stageLow`).
+
+- In `launch`, the oak's crown is not drawn while the camera's eye is inside the crown's box or within 0.5 of it. The two leafy branches made in round 1 still cross the frame, at 0.3 and 0.9 seconds, each covering no more than a quarter of the picture. The crown comes back the moment the eye is 0.5 clear above it. Condition: at 1.0 second no single flat colour fills more than 25 per cent of the picture.
+- At the low look at the pool, lay one more piece of carpet (the same fill as the rest) 6 wide and 4 deep under the bottom middle of the picture, so that no open water shows below the coot. If water still shows, make it 8 by 5.
+- Behind the canoe, on the side away from the pole, a lane of dark water (`#12303a`) 0.8 wide and 4 long shows where it came through; it closes over 6 seconds after the camera arrives, from the far end first.
+
+**Proof.** In `levels/4-the-whole-picture/pictures/r2-l4/`: the rise at 1.0, 2.5, 4 and 6 seconds; the low look on arrival (with the lane) and 7 seconds later (lane closed, no open water).
+
+### Item 10. Small repairs
+
+- Follow Ripple: the first plan's item 15 stands as written (the "Otter Holt" label 14 pixels clear of the dot; a fill light on Ripple at the holt; the ranger's card 16 pixels clear of the result band). `levels/2-follow-ripple/level.js`.
+- Night Cameras: the first plan's item 17 stands as written (the ranger in the Hide 0.5 further from the camera, whole in the picture, her head no taller than 24 per cent of it). `levels/1-night-cameras/level.js`.
+- The River at Dawn: the first plan's item 16 stands (the heron outline is not drawn until the level's title has gone). Use `holdSpeech` in `reserve/click.js` by giving the outline the same hold as the speech boxes.
+
+**Proof.** One picture of each repair, in an `r2-small` folder of each level.
+
+### Item 11. Toy responses, one pass
+
+The first plan's item 19 stands as written: in each level, point at every animal, person, machine and building once; anything that does nothing gets the reserve's standard response from `alive(stage, R)`, with its sound; nothing gains an outline or a yellow fill. Include the new things of this round: the heap, the puller, the ranger at the jetty's end, the lab's panel and clock (the clock chinks and its figures blink once), the cords of the case board. **Proof:** the list in `NOTES.md`, by level.
+
+## Words needed
+
+No new sentence is needed for this round. The tray cards and the stubs use the names already written (`c.kind`), and the map's badges use the level names. If the builder finds a sentence that no longer matches its picture after an item (most likely in The Rescue Plan, where the heap, the crew and the ranger have moved), it changes nothing and lists in `NOTES.md` the picture, what the sentence must tell the child and the room it has, for the writer.
+
+## Checks the builder owes at the end
+
+1. A whole play of the game at normal speed into `game/pictures/plan-r2/`, in the four ranges, each ending with "problems: 0", and its contact sheet `sheet-plan-r2.jpg`. No check in `play.mjs` is skipped or weakened; if the raking's new camera needs a change to how the play presses the loops, say exactly what changed.
+2. The Rescue Plan played three ways: the weed plan with the barrier below; the weed plan with the barrier elsewhere and then "Move the barrier and see again"; a wrong plan and then "Try another plan". In each, no person is cut by an edge and the ranger is back at her home when the plans show again.
+3. The careless play (`--careless`) and the play that goes back into levels from the map (`--back`).
+4. The map and the debrief at 1280 by 720, 1366 by 768 and 1920 by 1080. No phone sizes.
+5. The white counts and mean brightness asked for in items 2, 3 and 7, as numbers in `NOTES.md`.
+6. The first plan's item 18: each level's own contact sheet retaken from the current build, into a new folder, so that the newest stored sheet of every level shows no retired top pills and no "trial level" label. Old folders stay.
+7. In `NOTES.md`, one line for each item of this section: done and proved by which picture, or not done and why. Any condition that gave way is named with its final value.
+8. If the Mac's safety check refuses a command, stop, do not reword it, and report the exact command; the main session runs it.
+
+## Questions for the owner (new in round 2)
+
+1. **The map before the final challenge.** The brief gives the reserve map an evening look after The Case Board, and in the pictures it is too dark to read. This plan makes it late afternoon turning gold instead. Please say if you want the evening kept.
+2. **The Ranger Station on the map.** The direction asked for the station "large in the near left" with the river down the middle and a thin sky. No camera can do all three, because the station is on the far side of the river from where it would have to be. This plan keeps the station whole at the bottom middle. Please say if you would rather have a different view of the reserve.
+3. **Playing with sound.** The earlier question 5 is still open: nobody has yet judged movement and sound. The raking, the three weeks and the weighing of the theories are now all about movement, so this matters more than before.
+
+The owner's earlier questions (the opening sentence about the previous game, Florence's band, the Mission Debrief's size, music inside the levels, finished plates yellow or white) are untouched by this section, and builders leave those things as they are.

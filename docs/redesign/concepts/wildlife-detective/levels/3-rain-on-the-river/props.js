@@ -28,7 +28,8 @@ function fish(x, cx, cy, s, col, dim) { x.save(); x.translate(cx, cy); x.scale(s
 export function bandTexture(w, h, o = {}) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
   x.fillStyle = '#efe6d2'; x.fillRect(0, 0, w, h);
   BAND_ROWS.forEach(([label, n, col], i) => { const y0 = h * i / 3, bh = h / 3; x.fillStyle = col; x.globalAlpha = 0.55; x.fillRect(0, y0, w, bh); x.globalAlpha = 1;
-    if (o.words) { x.fillStyle = '#1f2a44'; x.font = `800 ${Math.round(bh * 0.28)}px Inter, system-ui, sans-serif`; x.textBaseline = 'middle'; x.fillText(label, bh * 0.12, y0 + bh * 0.33);
+    if (o.plain) { /* the bands alone */ }
+    else if (o.words) { x.fillStyle = '#1f2a44'; x.font = `800 ${Math.round(bh * 0.28)}px Inter, system-ui, sans-serif`; x.textBaseline = 'middle'; x.fillText(label, bh * 0.12, y0 + bh * 0.33);
       for (let k = 0; k < 3; k++) fish(x, bh * 0.3 + k * bh * 0.5, y0 + bh * 0.72, bh / 50, '#2f5f8a', k >= n); }
     else for (let k = 0; k < 3; k++) fish(x, w * 0.5, y0 + bh * (0.22 + k * 0.28), Math.min(w, bh) / 64, '#2f5f8a', k >= n); });
   x.strokeStyle = '#1f2a44'; x.lineWidth = Math.max(2, h / 160); for (const k of [1, 2]) { x.beginPath(); x.moveTo(0, h * k / 3); x.lineTo(w, h * k / 3); x.stroke(); }
@@ -110,7 +111,8 @@ export function riverRack(parent, R) { const g = grp(parent, R.x, R.y, R.z), b =
   const xs = Array.from({ length: n }, (_, i) => L / 2 - 0.14 - i * (L - 0.28) / (n - 1)), wig = (x) => Math.sin(x * 5.2) * 0.035;
   for (let i = 0; i < 28; i++) { const x = L / 2 - (i + 0.5) * L / 28, w = (i / 27 > 0.82 ? 0.2 + (i / 27 - 0.82) * 0.9 : 0.2) + (i > 11 && i < 15 ? 0.05 : 0); b.box(x, 0, wig(x), L / 28 + 0.004, 0.07, w, WOOD, { top: WOODL }); b.box(x, 0.07, wig(x), L / 28 + 0.004, 0.006, w * 0.42, '#4a7fa6'); }
   // the back board, which holds the three bands of oxygen at the height of the tubes
-  const back = new THREE.Mesh(new THREE.PlaneGeometry(L + 0.24, TUBE_H), new THREE.MeshLambertMaterial({ map: bandTexture(1024, 210, { words: true }) })); back.position.set(0, 0.07 + TUBE_H / 2, 0.16); back.rotation.y = Math.PI; g.add(back);
+  // (plan round 1, item 7) the board shows the three bands only: their names are the plates beside the rack, the one key to the bands
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(L + 0.24, TUBE_H), new THREE.MeshLambertMaterial({ map: bandTexture(1024, 210, { plain: true }) })); back.position.set(0, 0.07 + TUBE_H / 2, 0.16); back.rotation.y = Math.PI; g.add(back);
   b.box(0, 0.0, 0.175, L + 0.3, 0.07, 0.03, WOOD2); b.box(0, 0.07 + TUBE_H, 0.175, L + 0.3, 0.04, 0.03, WOOD2); for (const s of [-1, 1]) b.box(s * (L / 2 + 0.135), 0.0, 0.175, 0.04, TUBE_H + 0.11, 0.03, WOOD2);
   for (const x of xs) b.box(x, 0.0, wig(x), 0.15, 0.075, 0.15, '#5e4834');                                                 // the slots
   add(g, b); g.slots = xs.map((x) => new THREE.Vector3(x, 0.075, wig(x)));

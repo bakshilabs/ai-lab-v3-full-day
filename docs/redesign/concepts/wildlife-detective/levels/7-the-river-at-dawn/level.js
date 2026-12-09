@@ -12,6 +12,7 @@ import { btn, $, setPlace, says, esc } from '../../../level-kit/shell.js';
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { buildReserve, reserveLook, applyLook } from '../../reserve/reserve.js';
 import { alive } from '../../reserve/alive.js';
+import { classDone } from '../../reserve/settle.js';
 import { ambience, voice } from '../../reserve/reserve-sound.js';
 import { MINE, GUESS, sureHTML } from '../../reserve/machines.js';
 import { heron, kingfisher, otter, otterTricks, trout, dragonfly } from '../../reserve/animals.js';
@@ -245,8 +246,12 @@ const SHAPES = {
   heron: { w: 2.6, svg: '<path d="M50 96 L52 66 M58 96 L56 66"/><path d="M38 64 C34 50 44 40 56 42 C66 44 68 56 62 64 Z"/><path d="M58 44 C60 30 52 22 54 12 L60 8 L84 12 L62 16 C60 22 66 32 64 44"/>', foot: 0.97 },
 };
 const outlines = {};
-function outline(k, at) { if (!foundMissing.includes(k)) return; const el = document.createElement('div'); el.className = `mark ${k}${k === 'heron' ? ' flip' : ''}`; el.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${SHAPES[k].svg}</svg>`; marks.append(el); outlines[k] = { el, at }; requestAnimationFrame(() => el.classList.add('in')); }
-async function fillOutline(k) { const o = outlines[k]; if (!o) return; o.el.classList.add('full'); await wait(1.6); o.el.classList.add('gone'); await wait(0.8); o.el.remove(); delete outlines[k]; }
+function outline(k, at) { if (!foundMissing.includes(k)) return; const el = document.createElement('div'); el.className = `mark ${k}${k === 'heron' ? ' flip' : ''}`; el.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${SHAPES[k].svg}</svg>`; marks.append(el); outlines[k] = { el, at };
+  // (plan round 2, item 10 = first plan item 16) the outline is not drawn until the level's title has gone: it has the same hold as the speech boxes
+  // (reserve/click.js holdSpeech puts wd-title-on on the page while the title shows, and level.css hides the outlines then), and it does not begin to
+  // fade in while that hold is on; the short first wait lets a title that is about to appear put its hold on first
+  (async () => { await wait(0.3); while (document.documentElement.classList.contains('wd-title-on')) await wait(0.1); if (outlines[k] && outlines[k].el === el) el.classList.add('in'); })(); }
+async function fillOutline(k) { const o = outlines[k]; if (!o) return; o.el.classList.add('full'); await wait(1.6); await Promise.all([classDone(o.el, 'gone'), wait(0.8)]); o.el.remove();   /* (8 Dec 2026) removed only once faded */ delete outlines[k]; }
 function place() { const r = canvas.getBoundingClientRect(), vr = $('view').getBoundingClientRect(), right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
   // every target stays wholly inside the picture, clear of the band and of the edges, with room for its name at the right
   for (const t of Object.values(T)) { let [x, y] = project(...t.at(), r); x = Math.min(Math.max(x, vr.left + t.size), vr.right - t.size / 2 - 190); y = Math.min(Math.max(y, vr.top + 90), vr.bottom - t.size / 2 - 18); t.el.style.left = `${x - vr.left}px`; t.el.style.top = `${y - vr.top}px`; t.el.style.width = t.el.style.height = `${t.size}px`;
@@ -453,7 +458,7 @@ const quizMoves = {
   q3: () => { otterRolls(); } };
 async function toQuestions(ev, from = 1) {
   if (step !== 'book' || !pageFull()) return; step = 'quiz'; ready = true; closed = true; if (from === 1) counts.moveOn++; saveRecord(); beep(600, 0.1); voice('rustle');
-  book.classList.add('shut'); await wait(from === 1 ? 0.8 : 0.01); book.hidden = true; document.body.classList.remove('booking');
+  if (from === 1) await Promise.all([classDone(book, 'shut'), wait(0.8)]); else { book.classList.add('shut'); await wait(0.01); } /* (8 Dec 2026) the book has closed before it goes */ book.hidden = true; document.body.classList.remove('booking');
   const pike = pageNow.pike, e = pike && EVID.pike.find((x) => x.key === pike.evidence);
   quiz = await askQuestions({ rec: readRecord(), colour: COL, pageEvidence: e ? e.text : null, moves: quizMoves, from, onAnswer: (a) => { quiz = a; saveRecord(); } });
   saveRecord(); if (!quiz.includes('skipped')) await wait(1.6);
@@ -467,7 +472,7 @@ function openBook() { step = 'book'; ready = true; says([]); book.hidden = false
 const veil = $('veil');
 async function lastPicture(direct) {
   step = 'shelf'; ready = false; says([]); setActs([]); for (const k of Object.keys(T)) untarget(k);
-  if (!direct) { veil.classList.add('on'); await wait(0.7); }
+  if (!direct) await Promise.all([classDone(veil, 'on'), wait(0.7)]);   // (8 Dec 2026) the veil covers the picture fully before the view changes under it
   // the ranger stands inside the Hide at the open window and lays the notebook on the shelf beside the field guide
   // seen from inside the Hide: the ranger at the open window, the morning light beyond it, and the shelf with the field guide
   const IN = H.inside || { x0: SHELF.x - 3, z1: SHELF.z + 3 };

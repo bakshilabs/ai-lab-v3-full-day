@@ -192,7 +192,10 @@ async function stepPuzzles() { clearBook(); S.book.visible = true; bookOff(); ni
 // The first answer of each question, or 'skipped', is kept in the record on this device (supper.quiz, and supper.picks for the brief's field).
 // Nothing reads it, nothing is counted, and nothing is sent anywhere
 let quizKept = null;
-const keepQuiz = (quiz, done = false) => { quizKept = [...quiz]; while (quizKept.length < 3) quizKept.push('skipped'); farm.quiz = quizKept; put('supper', { picks: quizKept, quiz: quizKept, done }); };
+// (repair, 9 Dec 2026, QUESTIONS.md 35) the child's first answers are kept: when the record on this device already holds answers to Florence's
+// three questions from an earlier play, a replay writes those same answers back and never its own. farm.quiz still gives this play's answers
+const FIRST_QUIZ = (() => { try { const r = JSON.parse(localStorage.getItem(KEY) || 'null'), q = r && r.supper && r.supper.quiz; return Array.isArray(q) && q.length ? [...q] : null; } catch (e) { return null; } })();
+const keepQuiz = (quiz, done = false) => { quizKept = [...quiz]; while (quizKept.length < 3) quizKept.push('skipped'); farm.quiz = quizKept; const kept = FIRST_QUIZ || quizKept; put('supper', { picks: kept, quiz: kept, done }); };
 async function stepQuiz(n = 0) { clearBook(); S.book.visible = true; bookOff(); night('cover'); talkOn = false; hush(0.3); farm.step = `q${n + 1}`; lock(); await wait(0.4); unlock();
   const res = await askQuestions({ into: L, rec, played, robots: R, clap, night, wait, dealArm,
     joeHand: () => onPage(P.joe.joints.armR.hand.getWorldPosition(new THREE.Vector3())),
@@ -232,12 +235,34 @@ async function stepQuestion(instant = false, thanked = false) { farm.step = 'que
 
 // ---- steps 6 and 7: three jobs, and good night ------------------------------------------------------------------------------------------
 const Jobs = el('div', 'jobs'); L.append(Jobs);
-async function stepNight(instant = false) { farm.step = 'night'; skipShow(false); Q.className = 'qcard'; bookOff(); if (instant) { s.eye = [...CAMS.wide.eye]; s.at = [...CAMS.wide.at]; s.fov = CAMS.wide.fov; }
-  lock(); says(W.bye); hush(0.6);
+// (proud plan, round 2, item 1) the good night's helpers. The moon of the good night stands low in the north-north-east (21 degrees east of north,
+// 6.5 degrees up), its disc about 63 pixels across in the picture (the plan's range is 56 to 70); pale cream, as the shared sky draws it
+const MOON_NIGHT = new THREE.Vector3(0.356, 0.113, -0.928), MOON_PX = +QS.get('moonpx') || 63;
+const HIDE_X = +QS.get('hidex') || 46;   // where on Farm Road the farmhouse hides the truck from the good night view (measured: its lamps are clear from x 18 to 44.7)
+function moonInView() { const m = s.sky && s.sky.moon; if (!m || !m.visible) return false; const v = m.getWorldPosition(new THREE.Vector3()).project(cam), e = 0.12; return v.z < 1 && Math.abs(v.x) < 1 + e && Math.abs(v.y) < 1 + e; }
+function nightMoon() { if (!s.sky || !s.look) return; s.sky.setLook({ ...s.look, moonDir: MOON_NIGHT.clone() }); const h = view.clientHeight || 525, f = CAMS.night.fov * Math.PI / 180, d = s.sky.moon.position.length() || 700;
+  s.sky.moon.scale.setScalar(MOON_PX * d * 2 * Math.tan(f / 2) / (32 * h)); }
+// Pip and Fern roll to the east end of the table and turn to face the camera
+const ROLL = { pip: [10.4, -13.0], fern: [11.2, -14.6] };
+function rollRobots(sec) { const e = CAMS.night.eye; for (const [name, [x, z]] of Object.entries(ROLL)) { const r = R[name]; if (!r) continue; const p0 = r.position.clone(), a0 = r.rotation.y, a1 = Math.atan2(e[0] - x, e[2] - z);
+    let da = a1 - a0; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI; r.userData.home = new THREE.Vector3(x, p0.y, z);
+    const at = (k) => { const q = ease(k); r.position.set(p0.x + (x - p0.x) * q, p0.y, p0.z + (z - p0.z) * q); r.rotation.y = a0 + da * q; };
+    if (sec <= 0) at(1); else tw(sec, at); } }
+// Grandad Joe and Mina sit with their backs to the good night camera: each turns on the bench by 60 degrees towards it, then everybody looks at the child
+function turnToCamera() { const e = CAMS.night.eye; const turns = ['joe', 'mina'].map((w) => { const p = P[w]; if (!p) return null; const a0 = p.rotation.y, want = Math.atan2(e[0] - p.position.x, e[2] - p.position.z);
+    let da = want - a0; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI; return [p, a0, Math.sign(da) * Math.min(Math.abs(da), Math.PI / 3)]; }).filter(Boolean);
+  tw(0.6, (k) => { for (const [p, a0, da] of turns) p.rotation.y = a0 + da * ease(k); }).then(() => { lookCam(); farm.settled = true; }); }
+async function stepNight(instant = false) { farm.step = 'night'; skipShow(false); Q.className = 'qcard'; bookOff();
+  // (proud plan U1) the good night has its own camera, low at the south-west end of the table; it glides there in 2.5 seconds
+  // (proud plan, round 2, item 1) during the glide Pip and Fern roll to the east end of the table and face the camera, and the moon moves to the
+  // low north-north-east once the old moon has left the picture (it never jumps while it is in view)
+  lock(); if (instant) { s.eye = [...CAMS.night.eye]; s.at = [...CAMS.night.at]; s.fov = CAMS.night.fov; rollRobots(0); nightMoon(); }
+  else { const g = glide(CAMS.night, 2.5); rollRobots(2); let moved = false; tw(2.5, (k) => { if (moved || k < 0.5) return; if (!moonInView() || k >= 1) { moved = true; nightMoon(); } }); await g; if (!moved) nightMoon(); }
+  says(W.bye); hush(0.6);
   // the three job cards hang in a row above the table, in the order the three sit (Grandad Joe, Nell, Kit); they are not buttons, and the person nods when the pointer is on their card
   for (const who of ['joe', 'nell', 'kit']) { const p = P[who], side = p.position.z > TABLE.z ? 1 : -1, c = el('div', `job ${who}`, `<p>${esc(W.jobs[who])}</p>`); c.dataset.who = who; Jobs.append(c); toys.label(c);
     c.addEventListener('pointerenter', () => { p.nod && p.nod(); }); }
-  Jobs.className = 'jobs on'; ['joe', 'nell', 'kit'].forEach((w, k) => setTimeout(() => { const q = P[w]; q.face && q.face('grin'); q.nod && q.nod(); }, (250 * k + 150) / SPEED)); // each one nods as their card appears
+  Jobs.className = 'jobs on hang'; ['joe', 'nell', 'kit'].forEach((w, k) => setTimeout(() => { const q = P[w]; q.face && q.face('grin'); q.nod && q.nod(); }, (250 * k + 150) / SPEED)); // each one nods as their card appears
   // Rosa waves and goes off to drive the truck
   const rosa = P.rosa; rosa.wave(); await wait(1.0); const r0 = rosa.position.clone(); rosa.rotation.y = Math.PI; rosa.pose('walk', 0);
   await tw(2.2, (k) => { rosa.position.set(r0.x - 0.4 * k, 0, r0.z - 6 * k); rosa.pose('walk', Math.sin(k * Math.PI * 7)); });
@@ -245,7 +270,10 @@ async function stepNight(instant = false) { farm.step = 'night'; skipShow(false)
   // far off on Farm Road, the truck toots twice and its lights move away east, towards the glow of the city
   night('toot'); const tr = S.truck; tr.lights(1); const t0 = tr.position.clone(); allLook(tr.position);
   for (const o of Object.values(P)) if (o !== rosa) o.wave(); for (const r of Object.values(R)) r.wave && r.wave();
-  tw(9, (k) => { tr.position.set(t0.x + 70 * ease(k), 0, t0.z); });
+  // (proud plan, round 2, item 1) it pulls away east and reaches x 48 after 9 seconds, at an even speed after the first second; when it has gone
+  // behind the farmhouse, Grandad Joe and Mina turn on the bench towards the camera and everybody looks at the child
+  { const D = 48 - t0.x, v = D / 8.5; let turned = false;
+    tw(9, (k) => { const t = k * 9, d = t < 1 ? v * t * t / 2 : v * (t - 0.5); tr.position.set(t0.x + d, 0, t0.z); if (!turned && tr.position.x >= HIDE_X) { turned = true; turnToCamera(); } }).then(() => { if (!turned) turnToCamera(); }); }
   await wait(2.2);
   // Biscuit lifts his head, ears up, looks south towards the woods and the river, and gives one soft bark
   const bis = S.biscuit; bis.sit && bis.sit(true); const ear = bis.head.children.find((c) => c.rotation && Math.abs(c.rotation.z + 1.0) < 0.01); if (ear) ear.rotation.z = 0; bis.head.rotation.y = 0.9; await wait(0.6); bis.bark(); night('woof');

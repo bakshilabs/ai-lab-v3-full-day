@@ -100,6 +100,11 @@ let handDone = false, round = 1, disagreed = false;
 window.wild = { get step() { return step; }, get ready() { return ready; }, record: () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }, counts,
   get colour() { return colour; }, get order() { return order.map((o) => o.p); }, get tubes() { return tubes.map((t) => t.p); }, get buoy() { return { ...buoyCheck }; },
   get said() { return $('say').textContent; },
+  // what the picture shows at a point (for the builders): the nearest thing hit, its material's colour and emissive, and how many vertices it has
+  probe: (x, y) => { const r = canvas.getBoundingClientRect(), rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1), cam);
+    const h = rc.intersectObjects(sR.scene.children, true).filter((q) => q.object.visible && q.object.isMesh)[0]; if (!h) return 'nothing';
+    const o = h.object, m = Array.isArray(o.material) ? o.material[0] : o.material, path = []; for (let p = o; p; p = p.parent) path.push(p.name || p.type);
+    return JSON.stringify({ dist: +h.distance.toFixed(2), point: h.point.toArray().map((v) => +v.toFixed(2)), path: path.slice(0, 5), mat: m && m.type, colour: m && m.color && m.color.getHexString(), emissive: m && m.emissive && m.emissive.getHexString(), vc: !!(m && m.vertexColors), verts: o.geometry.attributes.position.count }); },
   where: (name) => { const f = WHERE[name]; if (!f) return null; const r = canvas.getBoundingClientRect(); return project(...f(), r); }, at: (x, y, z) => project(x, y, z, canvas.getBoundingClientRect()) };
 const WHERE = {};
 
@@ -151,7 +156,8 @@ const TESTSPOT = new THREE.Vector3(-8.8, TOP, BZ - 0.3);
 // where the scientist stands: beside the bench's left end, turned towards it and towards the child
 // (repair of 7 Dec 2026: he is drawn at 0.7 of his size and stands just past the bench's end, so that from the bench and the rack he is seen whole,
 // with his face inside the picture, instead of as a large block cut by the frame)
-const SCI_AT = [-6.8, BZ + 0.85, -2.55];
+// (plan round 1, item 7) 0.8 further from the camera along the bench view's line, which runs straight along +z
+const SCI_AT = [-6.8, BZ + 0.85 + 0.8, -2.55];
 sci.scale.setScalar(0.7);
 // the names of the three bands, beside the right end of the rack (the band board's own words are hidden behind the tubes)
 const bandWords = P.BAND_ROWS.map(([words], i) => { const pl = plate(sR, words, rack.localToWorld(new THREE.Vector3(-1.2, 0.07 + (2 - i + 0.5) / 3 * P.TUBE_H, 0.12)).toArray(), `bandname b${3 - i}`); pl.hide = true; return pl; });
@@ -183,8 +189,9 @@ sR.camera = (c) => { const min = sR.minAspect, f = V.fov * Math.PI / 180; c.fov 
 const VIEWS = {
   deck: { eye: [-8.7, DECK + 2.0, -15.55], at: [-5.2, -0.3, 15], fov: 60 },
   screen: { eye: [-8.75, DECK + 2.1, -16.35], at: [-6.75, DECK + 1.75, -18.25], fov: 50 },               // the opening, at the buoys' screen
-  bench: { eye: [-8.5, TOP + 1.12, BZ - 2.05], at: [-8.5, TOP + 0.42, BZ + 0.3], fov: 46 },
-  rack: { eye: [-8.3, TOP + 1.35, BZ - 2.3], at: [-8.5, TOP + 0.9, BZ + 0.35], fov: 40 },
+  // (plan round 1, item 7) the bench and the rack views: eye and aim both moved by +0.7 in x
+  bench: { eye: [-7.8, TOP + 1.12, BZ - 2.05], at: [-7.8, TOP + 0.42, BZ + 0.3], fov: 46 },
+  rack: { eye: [-7.6, TOP + 1.35, BZ - 2.3], at: [-7.8, TOP + 0.9, BZ + 0.35], fov: 40 },
   peek: { eye: [-8.1, TOP + 1.25, BZ - 0.14], at: [-8.1, TOP, BZ - 0.1], fov: 40 },
   canoe: { eye: [b3.position.x - 3.3, 1.5, b3.position.z - 2.6], at: [b3.position.x - 0.1, 0.95, b3.position.z + 0.5], fov: 54 },
 };
@@ -204,6 +211,26 @@ for (const b of Object.values(BANKS)) { b.eye[1] = R.groundAt(b.eye[0], b.eye[2]
   R.clearFlora(b.eye[0] + fx * d * 0.5, b.eye[2] + fz * d * 0.5, d * 0.5 + 1.6, ['reed', 'sedge', 'grass', 'fern', 'flowers', 'marram']); R.clearFlora(b.eye[0], b.eye[2], 2.2); }
 // the canoe view also has a dipping place beside the buoy, and the dipper leans on the canoe's side
 BANKS.B3 = { ...VIEWS.canoe, place: 'kingfisherPool', dip: [b3.position.x - 1.3, 0, b3.position.z - 0.2], post: null };
+// (plan round 2, item 5) a lit timber panel of five planks, hung on the room side of the cabin's wall (x about -6.77) 0.03 in front of it, over
+// the part of the wall that the bench and rack views see, from the deck to the eave (found with shot.mjs --probe: z -19.8 to -16.5, y 0.46 to 3.15).
+// It belongs to this level only; the reserve's building is not changed. If it would cut through the scientist, it stops 0.15 short of her.
+// ?panelemis=3a2a18 or 4a3620: the brighter glows the plan allows if the panel still reads dark
+const PANEL = (() => { const face = -6.77 - 0.03, x = face - 0.015, y0 = DECK, y1 = 3.14, z0 = -20.6; let z1 = -16.45;
+  sci.updateMatrixWorld(true); const sb = new THREE.Box3(), part = new THREE.Box3();
+  sci.traverseVisible((o) => { if (o.isMesh && o.geometry) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); part.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); sb.union(part); } });
+  if (!sb.isEmpty() && sb.max.x > face - 0.03 && sb.min.z < z1 && sb.max.z > z0) z1 = sb.min.z - 0.15;
+  const g = new THREE.Group(), H = y1 - y0, emis = `#${QS.get('panelemis') || '2c1f12'}`;
+  for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.03, H / 5 - 0.02, z1 - z0), new THREE.MeshLambertMaterial({ color: i % 2 ? '#8d6b47' : '#9a7650', emissive: emis }));
+    m.position.set(x, y0 + (i + 0.5) * H / 5, (z0 + z1) / 2); m.receiveShadow = true; g.add(m); }
+  R.group.add(g); return { g, face, y0, y1, z0, z1 }; })();
+// (plan round 2, item 5) the digital clock hangs on the panel, 60 per cent of the way up it, at the point of the panel that falls nearest to
+// x 200, y 90 of the bench picture (worked out with the bench view's own camera at 1280 wide). ?clockdz=N moves it N along the panel (less is left)
+{ const cw = canvas.clientWidth || 1280, ch = canvas.clientHeight || 530, aspect = cw / ch, v = VIEWS.bench, f = v.fov * Math.PI / 180;
+  const fov = aspect >= sR.minAspect ? v.fov : 2 * Math.atan(Math.tan(f / 2) * sR.minAspect / aspect) * 180 / Math.PI;
+  const c = new THREE.PerspectiveCamera(fov, aspect, 0.05, 700); c.position.set(...v.eye); c.lookAt(...v.at); c.updateMatrixWorld(true); c.updateProjectionMatrix();
+  const y = PANEL.y0 + 0.6 * (PANEL.y1 - PANEL.y0), x = PANEL.face - 0.02, ph = 1280 / aspect; let best = null;
+  for (let z = PANEL.z0 + 0.2; z <= PANEL.z1 - 0.2; z += 0.02) { const q = new THREE.Vector3(x, y, z).project(c); if (q.z > 1) continue; const px = (q.x + 1) / 2 * 1280, py = (1 - q.y) / 2 * ph, d = Math.hypot(px - 200, py - 90); if (!best || d < best.d) best = { d, z }; }
+  if (best) clock.pos.set(x, y, best.z + (+QS.get('clockdz') || 0)); }
 const setView = (v) => { V.eye.set(...v.eye); V.at.set(...v.at); V.fov = v.fov; };
 // a glide: the camera flies along a curve from where it is to a view. Long flights rise over the trees; short ones stay low
 async function glideTo(v, sec, o = {}) { const me = stage.run, a = { eye: V.eye.clone(), at: V.at.clone(), fov: V.fov }, e1 = new THREE.Vector3(...v.eye), a1 = new THREE.Vector3(...v.at), dist = a.eye.distanceTo(e1);
@@ -231,6 +258,17 @@ function label(text, at, size, side, cls = '') { const l = document.createElemen
   const w = l.offsetWidth, h = l.offsetHeight, g = size / 2 + 10; let x = at[0], y = at[1];
   if (side === 'right') { x += g; y -= h / 2; } else if (side === 'left') { x -= g + w; y -= h / 2; } else if (side === 'below') { x -= w / 2; y += g; } else { x -= w / 2; y -= g + h; }
   const vw = VW(), vh = VH(); x = Math.max(8, Math.min(vw - w - 8, x)); y = Math.max(70, Math.min(vh - h - 6, y)); l.style.left = `${x}px`; l.style.top = `${y}px`; l.style.visibility = ''; return l; }
+// (plan round 1, item 11) the dodge rule of level 4: two names that come within 8 pixels of each other are moved apart, up and down, until they are
+// 8 pixels clear, each by at most 170 pixels, and always inside the picture
+function dodgeLabels(list) { const vh = VH(), box = (l) => ({ x: l.offsetLeft, y: l.offsetTop, w: l.offsetWidth, h: l.offsetHeight }), moved = new Map(list.map((l) => [l, 0]));
+  for (let pass = 0; pass < 6; pass++) { let any = false;
+    for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) { const a = box(list[i]), b = box(list[j]);
+      if (a.x > b.x + b.w + 8 || b.x > a.x + a.w + 8 || a.y > b.y + b.h + 8 || b.y > a.y + a.h + 8) continue;
+      // the higher of the two goes up and the lower goes down, each by half of what is needed
+      const [hi, lo, H, L] = a.y + a.h / 2 <= b.y + b.h / 2 ? [list[i], list[j], a, b] : [list[j], list[i], b, a], need = H.y + H.h + 8 - L.y, half = need / 2;
+      const up = Math.min(half, 170 - Math.abs(moved.get(hi)), H.y - 70), down = Math.min(need - Math.max(0, up), 170 - Math.abs(moved.get(lo)), vh - 6 - (L.y + L.h));
+      if (up > 0) { hi.style.top = `${H.y - up}px`; moved.set(hi, moved.get(hi) - up); any = true; } if (down > 0) { lo.style.top = `${L.y + down}px`; moved.set(lo, moved.get(lo) + down); any = true; } }
+    if (!any) break; } }
 function ring(name, text, at, size, side, on) { const b = document.createElement('button'); b.className = 'ring'; b.setAttribute('aria-label', text); b.dataset.name = name;
   b.style.width = b.style.height = `${size}px`; b.style.left = `${at[0]}px`; b.style.top = `${at[1]}px`; targets.append(b);
   const l = text ? label(text, at, size, side) : null; const go = () => { if (b.classList.contains('done')) return; on(b, l); }; b.onclick = go; if (l) l.onclick = go; return { b, l, at, size }; }
@@ -282,8 +320,18 @@ const guessTags = {}; for (const [b, p] of Object.entries(BUOY_AT)) { const i = 
 // (repair of 7 Dec 2026: the rack is calmer and shows where to start. Kingfisher Pool's name is ringed in the child's colour once it holds a tube,
 // and while the buoys' plates stand over the rack, all but Buoy 3's are quieter)
 const showRackSigns = (on, all = on && step !== 'bench') => { slotNames.forEach((s, i) => { s.hide = !on; s.el.classList.toggle('focus', POINTS[i] === 'S4' && tubes.some((t) => t.p === 'S4')); }); POINTS.forEach((p, i) => { untested[i].hide = !all || tubes.some((t) => t.p === p); }); for (const [, c] of capTag) c.hide = !on; bandWords.forEach((b) => { b.hide = !all; }); };
+// (plan round 1, item 7) a buoy's answers are one row: its name as white words, then one swatch in the band's colour for each answer, with the
+// answer's word under it, left to right in the order the answers were given (the first answer, each answer when asked again, the answer once cleaned)
+const READ_BAND = { Good: 'b3', Fair: 'b2', Poor: 'b1' };
 function drawGuessTags(on = disagreed) { for (const [b, pl] of Object.entries(guessTags)) { pl.hide = !on; if (!on) continue; const extraGood = b === 'B3' ? buoyCheck.asked : 0;
-    pl.el.innerHTML = `${esc(WORDS.buoyShort[b])}<b>${esc(buoyRead[b])}</b>${Array.from({ length: extraGood }, () => `<span class="again">${esc('Good')}</span>`).join('')}`; pl.el.classList.toggle('poor', buoyRead[b] === 'Poor'); pl.el.classList.toggle('quiet', b !== 'B3'); } }
+    const reads = b === 'B3' && buoyCheck.lifted ? ['Good', ...Array.from({ length: extraGood }, () => 'Good'), buoyRead[b]] : [buoyRead[b], ...Array.from({ length: extraGood }, () => 'Good')];
+    pl.el.innerHTML = `<span class="bname">${esc(WORDS.buoyShort[b])}</span>${reads.map((r, i) => `<span class="rd ${READ_BAND[r] || 'b3'}${i && i === reads.length - 1 && extraGood && !buoyCheck.lifted ? ' again' : ''}"><i></i>${esc(r)}</span>`).join('')}`;
+    pl.el.classList.add('row'); pl.el.classList.toggle('poor', buoyRead[b] === 'Poor'); pl.el.classList.toggle('quiet', b !== 'B3'); }
+  // (repair, 9 Dec 2026) Buoy 3's one row grows with every answer and reached over the quieter tags of Buoy 2 and Buoy 4, so words lay on words
+  // (picture r1-lab-a/trust): a quieter tag that comes within 8 pixels of Buoy 3's row is not shown while it would
+  if (on) requestAnimationFrame(() => requestAnimationFrame(() => { const m = guessTags.B3.el.getBoundingClientRect(); if (!m.width) return;
+    for (const [b, pl] of Object.entries(guessTags)) { if (b === 'B3' || pl.hide) continue; const q = pl.el.getBoundingClientRect();
+      if (q.width && q.left < m.right + 8 && m.left < q.right + 8 && q.top < m.bottom + 8 && m.top < q.bottom + 8) pl.hide = true; } })); }
 
 // where each sampling point's post meets the water, as seen from the deck. The Upper Riffle and below the Old Pipe lie upstream, behind the
 // lab's cabin, so their posts stand in the nearest water at the left of the view, the side they lie on (QUESTIONS.md)
@@ -304,7 +352,9 @@ async function atDeck(first) {
     // test bench and out to the deck's open end, over the river
     // (the scientist steps out of this picture: on this narrow deck anywhere he could stand would cover the readings or be hidden by the rack)
     setView(VIEWS.screen); screenForward(true); sci.visible = false; await wait(0.3);
-    screen.draw({ blink: 'B3', on: true }); voice('pin'); await wait(1.3); if (QS.has('hold')) { step = 'opening'; ready = true; return; }       // ?hold: stop here, for pictures screen.draw(); waited(1.9);
+    // ?hold: stop here, for pictures (repair, 9 Dec 2026: this comment stood in front of the two calls after it on the same line, so they never ran)
+    screen.draw({ blink: 'B3', on: true }); voice('pin'); await wait(1.3); if (QS.has('hold')) { step = 'opening'; ready = true; return; }
+    screen.draw(); waited(1.9);
     const ok = await glideTo(VIEWS.deck, 1.6); if (!ok) return;
     sci.visible = true; sci.position.set(SCI_AT[0], DECK, SCI_AT[1]); sci.rotation.y = SCI_AT[2]; screenForward(false);
   }
@@ -319,6 +369,7 @@ async function atDeck(first) {
     for (const cls of ['shade', '']) { const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line'); ln.setAttribute('x1', a[0]); ln.setAttribute('y1', a[1]); ln.setAttribute('x2', at[0]); ln.setAttribute('y2', at[1] + s / 2); if (cls) ln.setAttribute('class', cls); shade.append(ln); }
     const foot = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); foot.setAttribute('cx', a[0]); foot.setAttribute('cy', a[1]); foot.setAttribute('r', 4); shade.append(foot);
     ring(p, WORDS.name[p], at, s, (w < 1100 && SIDE_NARROW[p]) || SIDE[p], () => takeSample(p)); WHERE[p] = () => null; }
+  dodgeLabels([...targets.querySelectorAll('.tlabel')]);
   ready = true; firstAct();
 }
 

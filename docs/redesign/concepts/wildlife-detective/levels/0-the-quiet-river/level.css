@@ -35,9 +35,10 @@ html, body { background: #e6c0b8; }
 .photo { position: relative; margin: 0; width: 420px; height: 240px; border: 4px solid #5a4330; border-radius: 6px; box-shadow: 0 6px 0 var(--ui-ink), 0 0 0 3px #f6f1e6 inset; background: #d9d3c8; animation: slidein 0.6s cubic-bezier(.2,.9,.3,1.15) both; flex: none; }
 .photo img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 2px; user-select: none; }
 @keyframes slidein { from { transform: translateX(120%) rotate(6deg); opacity: 0; } }
-/* each living thing in the photograph has a faint yellow fill: it can be clicked */
-.photo .pt { position: absolute; width: 60px; height: 60px; margin: -30px 0 0 -30px; padding: 0; border-radius: 50%; border: 3px solid #ffdf3d; background: rgba(255, 223, 61, 0.34); box-shadow: 0 0 0 2px rgba(31, 42, 68, 0.55); cursor: pointer; transition: transform 0.12s, background 0.12s; }
-.photo .pt:hover { background: rgba(255, 223, 61, 0.55); transform: translateY(-2px) scale(1.06); }
+/* each living thing in the photograph has a yellow ring with a clear centre: it can be clicked, and the animal inside stays wholly visible
+   (plan round 2, item 7 = first plan item 13: a ring 5 pixels thick, 7 under the pointer; no shine is drawn across its clear centre) */
+.photo .pt { position: absolute; width: 60px; height: 60px; margin: -30px 0 0 -30px; padding: 0; border-radius: 50%; border: 5px solid #ffdf3d; background: transparent !important; box-shadow: 0 0 0 2px rgba(31, 42, 68, 0.55), inset 0 0 0 1.5px rgba(31, 42, 68, 0.45); cursor: pointer; transition: transform 0.12s, border-width 0.12s; }
+.photo .pt:hover { border-width: 7px; transform: translateY(-2px); }
 .photo .pt:active { transform: translateY(2px); }
 /* once clicked, the thing is the child's own evidence: a dotted ring in the child's colour, and it is no longer yellow */
 .photo .pt.done { cursor: default; border: 4px dotted var(--c); background: transparent; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85); transform: none; }

@@ -84,11 +84,15 @@
   .noneplate { padding: 10px 16px 11px; border-radius: 12px; background: var(--ui-sun); border: 3px solid var(--ui-ink); box-shadow: 0 5px 0 var(--ui-ink); font: 800 17px/1.15 var(--ui-body); color: var(--ui-ink); pointer-events: auto; cursor: pointer; white-space: nowrap; }
   .noneplate:hover { background: #ffdc78; transform: translateY(-2px); }
   /* lightning lights the room white for an instant; raindrops on the glass */
-  #ov > .flash { inset: 0; width: 100%; height: 100%; background: radial-gradient(ellipse at 50% 20%, rgba(235, 242, 255, .95), rgba(200, 215, 255, .6)); opacity: 0; mix-blend-mode: screen; }
+  /* (proud plan round 2, item 1) the wash is cold blue, #c8d8ff, and never stronger than an opacity of 0.10 */
+  #ov > .flash { inset: 0; width: 100%; height: 100%; background: #c8d8ff; opacity: 0; mix-blend-mode: screen; }
   .flash.go { animation: flash .7s ease-out; } .flash.go.near { animation: flashN .9s ease-out; }
-  @keyframes flash { 0% { opacity: .45; } 12% { opacity: .1; } 22% { opacity: .35; } 100% { opacity: 0; } }
-  @keyframes flashN { 0% { opacity: .8; } 10% { opacity: .2; } 20% { opacity: .7; } 100% { opacity: 0; } }
+  @keyframes flash { 0% { opacity: .10; } 12% { opacity: .022; } 22% { opacity: .078; } 100% { opacity: 0; } }
+  @keyframes flashN { 0% { opacity: .10; } 10% { opacity: .025; } 20% { opacity: .0875; } 100% { opacity: 0; } }
   #ov > .drops { width: 100%; height: 100%; z-index: 0; }
+  /* (proud plan item 6) the forked bolt, drawn in the sky behind the wall of the Watch Room; for the length of a strike the wall is a dark silhouette */
+  #ov > .boltcv { width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  #ov > .wall.strike { filter: brightness(.14) saturate(.5); }
   /* the strip of five small pictures, the evidence of the child's own night, and the earlier strips at the edge */
   #ov > .strip { left: 16px; right: 16px; top: 104px; display: flex; justify-content: center; gap: 10px; padding: 10px; background: rgba(255, 250, 240, .94); border: 3px solid var(--ui-ink); border-radius: 14px; box-shadow: 0 10px 28px rgba(0, 0, 0, .5); pointer-events: auto; z-index: 4; }
   #ov > .strip[hidden] { display: none; }
@@ -103,6 +107,21 @@
   .oldrow { display: flex; gap: 3px; padding: 4px; background: rgba(255, 250, 240, .9); border: 2px solid #8f846c; border-radius: 8px; cursor: default; }
   .oldrow figure { margin: 0; width: 56px; } .oldrow img { width: 56px; height: 32px; display: block; border-radius: 3px; } .oldrow figcaption { font: 700 14px/1.1 var(--ui-body); text-align: center; color: var(--ui-ink); }
   .oldrow.lift { animation: lift .3s ease; }
+  /* (proud plan item 11) the row under each small picture: four places 20 pixels square and the number of jars left; 14 pixels in the earlier strips */
+  .nrow { display: flex; align-items: center; justify-content: center; gap: 4px; height: 22px; margin-top: 2px; }
+  .nrow .ri { position: relative; width: 20px; height: 20px; flex: none; }
+  .nrow .ri > svg:not(.rbow) { width: 20px; height: 20px; display: block; }
+  .nrow .rbow { position: absolute; left: 50%; top: -7px; width: 12px; height: 9px; transform: translateX(-50%); }
+  /* (9 Dec 2026) the figure and the writer's words after it ("5 jars left", "1 jar left", "No jars left") stay together on one line, about 100
+     pixels wide; when a small picture is too narrow for the places and the words side by side, the words go to a second line under the places */
+  .nrow { flex-wrap: wrap; row-gap: 2px; height: auto; min-height: 22px; }
+  .nrow .njl { margin-left: 3px; min-width: 100px; white-space: nowrap; font: 800 16px/1 var(--ui-display); font-variant-numeric: tabular-nums; color: var(--ui-ink); text-align: left; }
+  .nrow .nj { font: inherit; }
+  .oldrow figure { width: auto; min-width: 56px; display: flex; flex-direction: column; align-items: center; }
+  .oldrow .nrow { height: auto; min-height: 14px; gap: 2px; margin-top: 3px; flex-wrap: nowrap; }
+  .oldrow .nrow .ri, .oldrow .nrow .ri > svg:not(.rbow) { width: 14px; height: 14px; }
+  .oldrow .nrow .rbow { top: -5px; width: 9px; height: 7px; }
+  .oldrow .nrow .njl { font-size: 14px; margin-left: 2px; min-width: 88px; }
   @keyframes pop { from { transform: scale(.4); opacity: 0; } to { opacity: 1; } }
   @keyframes wig { 30% { rotate: -6deg; } 70% { rotate: 5deg; } }
   @keyframes lift { 50% { translate: 0 -3px; } }
@@ -110,7 +129,7 @@
   /* ---- the band ---- */
   .clockbox { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 16px 9px; background: #fff; border: 2px solid #c9c1ad; border-radius: 14px; flex: none; }
   .clockbox b { font: 800 44px/1 var(--ui-display); font-variant-numeric: tabular-nums; letter-spacing: .02em; color: var(--ui-ink); }
-  .clockbox small { font: 700 15px/1.2 var(--ui-body); color: var(--ui-ink-soft); max-width: 160px; text-align: center; }
+  .clockbox small { font: 700 15px/1.2 var(--ui-body); color: var(--ui-ink-soft); white-space: nowrap; text-align: center; }   /* proud test round 1: "Differences found: 0 of 2" stays on one line */
   .clockbox.shake { animation: wig .4s ease; } .clockbox.lift { animation: lift .3s ease; }
   .col { display: flex; flex-direction: column; gap: 9px; flex: none; max-width: 270px; }
   .col .btn { font-size: 18px; padding: 9px 14px; white-space: normal; text-align: center; }

@@ -26,6 +26,10 @@ html, body { background: #1b2238; }
 .strings .str { stroke: var(--ui-ink); stroke-width: 4.6; stroke-linecap: round; fill: none; opacity: 0.85; }
 .strings .str.in { stroke: var(--mine); stroke-width: 2.4; opacity: 1; }
 .strings .knot { fill: var(--mine); stroke: var(--ui-ink); stroke-width: 1.6; }
+/* (plan round 1, item 8) "Fits" strings green, "Does not fit" strings red, both 3 pixels */
+.strings .str.fit { stroke: #3f9b52; stroke-width: 3; opacity: 1; }
+.strings .str.nofit { stroke: #c84a3c; stroke-width: 3; opacity: 1; }
+.strings .knot { fill: #c84a3c; }
 .strings .why { stroke: var(--ui-ink); stroke-width: 5.5; fill: none; stroke-linecap: round; }
 .strings .why.in { stroke: var(--mine); stroke-width: 3.2; }
 .strings .why.fall { stroke: var(--mine); stroke-width: 3; stroke-dasharray: 6 5; }
@@ -49,10 +53,19 @@ html, body { background: #1b2238; }
 .tcard.near { transform: scale(1.04); }
 .tcard.sway { animation: sway 0.9s ease; } @keyframes sway { 25% { transform: rotate(-2deg); } 60% { transform: rotate(1.4deg); } }
 
+/* (plan round 2, item 4) each theory hangs from the rail by a visible cord, 2 pixels, that grows and shortens with it */
+.strings .cords line { stroke: #4a3a2c; stroke-width: 2; }
+/* the closing picture: the chosen theory's strings glow white one after another */
+.strings .str.glow { stroke: #fff; stroke-width: 4; filter: drop-shadow(0 0 4px #fff); }
+
 /* the pinning strips under each theory: "Fits" and "Does not fit", each with a small picture as well as words */
 .strip { border: 2px dashed rgba(42, 26, 14, 0.6); border-radius: 9px; background: rgba(255, 246, 228, 0.22); z-index: 3; transition: background 0.15s, transform 0.15s; }
 .strip > b { position: absolute; left: 4px; right: 4px; top: 3px; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 2px 4px; border-radius: 6px; background: var(--paper); border: 2px solid var(--ui-ink); font: 800 14px/1.1 var(--ui-body); color: var(--ui-ink); white-space: normal; text-align: center; }
 .narrowstrips .strip > b svg { display: none; }
+/* (plan round 1, item 8) the strings are drawn under the strips' headings, not over them: the strip no longer makes its own layer, so that its
+   heading can lie above the strings (z-index 8) and still under the cards (10 and up) */
+.strip { z-index: auto; }
+.strip > b { z-index: 9; }
 .strip > b svg { flex: none; width: 26px; height: 13px; fill: #fff; stroke: var(--ui-ink); stroke-width: 2.4; stroke-linejoin: round; }
 .strip.target { background: color-mix(in srgb, var(--ui-sun) 78%, transparent); border: 3px solid var(--ui-ink); cursor: pointer; }
 .strip.near { background: var(--ui-sun); transform: scale(1.03); }
@@ -74,6 +87,27 @@ html, body { background: #1b2238; }
 .ecard.popin { animation: popin 0.35s var(--ui-ease-pop, ease); } @keyframes popin { from { transform: scale(1.3) rotate(-6deg); } }
 .ecard.pull { animation: pull 0.5s ease infinite; } @keyframes pull { 50% { box-shadow: 0 3px 0 var(--ui-ink), 0 0 0 5px #fff, 0 0 22px var(--mine); } }
 .ecard.asked, .ecard.look { animation: ask 0.9s ease infinite; } @keyframes ask { 50% { box-shadow: 0 3px 0 var(--ui-ink), 0 0 0 5px #fff, 0 0 0 8px var(--ui-ink); } }
+/* (plan round 2, item 4) a card in the tray: its picture (120 by 58, or 50 when the board is crowded), a line in the child's colour, and the card's
+   own name under it at 14 pixels bold on up to two lines; the name never shrinks and is never cut */
+.ecard { box-sizing: border-box; display: flex; flex-direction: column; padding: 0; overflow: hidden; font: 800 14px/15px var(--ui-body); }
+.ecard img { flex: none; width: 100%; height: var(--pich, 58px); border-radius: 3px 3px 0 0; }
+.ecard .mine { position: static; flex: none; height: 4px; border-radius: 0; }
+.ecard .kind { flex: 1; display: flex; align-items: center; justify-content: center; padding: 0 4px; font: 800 14px/15px var(--ui-body); color: var(--ui-ink); text-align: center; pointer-events: none; }
+/* a pinned card is a stub: its picture only, with its pin. Under the pointer it grows in 0.15 seconds to the tray card's size, with its name,
+   drawn above everything, and shrinks back when the pointer leaves */
+.ecard.pinned { overflow: visible; padding: 0; background: var(--ui-ink); border-width: 2px; border-radius: 4px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+  transition: left 0.35s var(--ui-ease-pop, ease), top 0.35s var(--ui-ease-pop, ease), width 0.15s, height 0.15s, margin 0.15s, transform 0.12s, opacity 0.15s; }
+.ecard.pinned img { height: 100%; border-radius: 2px; }
+.ecard.pinned .mine, .ecard.pinned .kind { display: none; }
+.ecard.pinned .pin { top: -6px; width: 11px; height: 11px; margin-left: -5px; }
+.ecard.pinned:hover { width: 120px !important; height: 96px !important; margin-left: calc((var(--w) - 120px) / 2); margin-top: calc((var(--h) - 96px) / 2); z-index: 60 !important;
+  background: var(--ui-sun); transform: none; box-shadow: 0 3px 0 var(--ui-ink), 0 8px 14px rgba(0, 0, 0, 0.45); overflow: hidden; }
+.ecard.pinned:hover img { height: 58px; border-radius: 3px 3px 0 0; }
+.ecard.pinned:hover .mine { display: block; } .ecard.pinned:hover .kind { display: flex; }
+/* from the start of presenting the case, nothing on the board is yellow and "Lift off" is hidden: nothing there can be pressed */
+.cboard.away .slip .lift { display: none; }
+.cboard.away .ecard, .cboard.away .ecard.pinned:hover { background: var(--paper); }
+.cboard.away .dpin { background: var(--paper); }
 .reasoning .ecard { outline: 3px solid #fff; outline-offset: 1px; animation: edge 1.1s ease infinite; cursor: pointer; } @keyframes edge { 50% { outline-color: var(--ui-sun); } }
 
 /* the machines' answers on the violet clip: violet slips with dotted edges and lamps */

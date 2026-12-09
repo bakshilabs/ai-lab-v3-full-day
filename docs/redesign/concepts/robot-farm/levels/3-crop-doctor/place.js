@@ -14,9 +14,13 @@ import { POTS, LETTERS, SECOND, potOf, PLANTS } from './model.js';
 
 // ---- the cameras (BRIEF.md): the leaf view, the bench view, and the second row --------------------------------------------------------
 // minAspect 2.44 is the shape of the picture at 1280 by 720: a wider picture keeps the height and shows more at the sides, a narrower one keeps the width
+const QS_BENCH_AT = (() => { try { const v = new URLSearchParams(location.search).get('benchat'); return v ? +v : 1.05; } catch (e) { return 1.05; } })();
 export const VIEWS = {
   leaf: { eye: [26.5, 1.42, 1.68], at: [26.5, 1.12, -0.6], fov: 32 },
-  bench: { eye: [26.5, 1.22, 1.6], at: [26.5, 1.04, -2.0], fov: 40 },
+  // (proud plan D2, round 2 item 5) nearer and a little higher, so that the six plants fill the picture and the bench top lies at about 62 per cent
+  // the aim's height tuned within the plan's rule (only the three camera values) from 1.2 to 1.05: at 1.2 the bench top lay at 69 per cent of the
+  // picture's height and at 0.98 at 59 per cent, so 1.05 brings it to about 62 per cent
+  bench: { eye: [26.5, 1.35, 1.6], at: [26.5, QS_BENCH_AT, -2.0], fov: 33 },
   row2: { eye: [22.5, 1.45, 1.0], at: [22.5, 0.95, -2.05], fov: 40 },
 };
 export const BENCH = { y: 0.78, z: -2.05, x0: 24.7, dx: 0.3 };
@@ -26,7 +30,9 @@ export const LEAF_AT = [26.5, 1.335, 0.42];
 // Repair after the independent review (7 Dec 2026): the leaf on the stand was about 150 pixels wide, so it is drawn LEAF_K times larger and
 // tilted further towards lying across the picture (LEAF_TILT), which makes it about 400 pixels across at 1280 by 720 without reaching the faces.
 export const LEAF_K = 1.55, LEAF_TILT = -1.42, STEM_X = -0.33, STEM_Y = -0.08;
-const SPOT = { fernLeaf: [25.7, -0.62], joeLeaf: [27.62, -0.8], fernBench: [24.3, -1.55], joeBench: [28.9, -1.55], fernRow2: [20.2, -1.45], joeRow2: [24.55, -1.6] };
+// (proud plan D2, round 2 item 5) at the bench Fern stands at the left end of the row and Grandad Joe at the right end, so that both faces are
+// inside the nearer bench view (they were at 24.3 and 28.9, which the new view cuts off)
+const SPOT = { fernLeaf: [25.7, -0.62], joeLeaf: [27.62, -0.8], fernBench: [24.45, -1.55], joeBench: [28.5, -1.55], fernRow2: [20.2, -1.45], joeRow2: [24.55, -1.6] };
 
 const TERRA = mat('#b4683e', { rough: 0.85 }), TERRA2 = mat('#a35a34', { rough: 0.85 }), SOIL = mat('#3a2a1e', { rough: 1, tex: 'soil', bump: 1 }), WOOD = mat('#9a7048', { tex: 'planks', rough: 0.85, bump: 1 }), DARKW = mat('#6f4f33', { tex: 'planks', rough: 0.9 });
 const YEL = mat('#ffdf3d', { rough: 0.5 }); YEL.emissive = new THREE.Color('#ffcf2a'); YEL.emissiveIntensity = 0.04;

@@ -128,3 +128,18 @@ html body .trial, html body .top .trial, html body #label.trial { display: none 
 .app.asleep .rf-mapbtns { display: none !important; }
 /* a locked sign's name stands straight on the picture: white with a thin dark edge */
 .plate.sign.locked { color: #fff !important; text-shadow: 0 2px 0 rgba(20, 28, 48, .85), 0 0 3px rgba(20, 28, 48, .7) !important; }
+
+/* ---- (proud plan M3, 8 Dec 2026) smaller signs, so that the farm shows -------------------------------------------------------------------------
+   An open sign keeps its board with picture and name, smaller (picture 40, name 17, board 52 high). A played sign is a square yellow tile, 56 by 56,
+   with the same dark wooden edge and hard shadow, holding only the picture and the green tick on its top right corner; under the pointer it widens to
+   the right in 0.15 seconds to show the name, lifts 3 pixels, and closes again 0.3 seconds after the pointer leaves. A locked sign is as before,
+   with its picture at 36. The tile stands on its post by its left part (28 pixels from its left edge), so that it widens to the right only. */
+.plate.sign.open { box-sizing: border-box; height: 52px; min-height: 52px; padding: 1px 12px 1px 1px; gap: 8px; font-size: 17px; }
+.plate.sign.open img { width: 40px; height: 40px; }
+.plate.sign.locked img { width: 36px; height: 36px; }
+.plate.sign.played { box-sizing: border-box; height: 56px; min-height: 56px; min-width: 56px; padding: 3px; gap: 0; font-size: 17px; transform: translate(-28px, -100%); }
+.plate.sign.played img { width: 40px; height: 40px; }
+.plate.sign.played .nm { display: block; max-width: 0; overflow: hidden; opacity: 0; margin: 0; transition: max-width 150ms ease 300ms, opacity 150ms ease 300ms, margin 150ms ease 300ms; }
+.plate.sign.played:hover .nm { max-width: 280px; opacity: 1; margin: 0 9px 0 8px; transition-delay: 0s; }
+.plate.sign.played .tick { position: absolute; right: -8px; top: -8px; width: 18px; height: 18px; }
+.plate.sign.played .tick::after { left: 6px; top: 2px; width: 4px; height: 8px; border-width: 0 2.5px 2.5px 0; }

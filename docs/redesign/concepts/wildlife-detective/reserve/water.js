@@ -71,7 +71,9 @@ void main() {
   // rings from fish, rain and clicks
   vec3 rs = vec3(0.0);
   for (int i = 0; i < 16; i++) { vec4 R = uRings[i]; if (R.w > 0.0) rs += ringAt(vW.xz, R.xy, uTime - R.z, R.w); }
-  if (uRain > 0.0) { vec2 cell = floor(vW.xz / 1.1); for (int i = 0; i < 4; i++) { vec2 cc = cell + vec2(float(i - (i / 2) * 2), float(i / 2)); float h = wh(cc), per = 0.9 + h * 0.7, age = mod(uTime + h * 9.0, per);
+  // (plan round 1, item 11) the rain's rings tile without seams: every point gathers the rings of the eight cells round its own as well as its own
+  // (it gathered only the cells above and to the right of it, so each ring was cut off at the edges of its cell)
+  if (uRain > 0.0) { vec2 cell = floor(vW.xz / 1.1); for (int i = 0; i < 9; i++) { vec2 cc = cell + vec2(float(i - (i / 3) * 3 - 1), float(i / 3 - 1)); float h = wh(cc), per = 0.9 + h * 0.7, age = mod(uTime + h * 9.0, per);
       rs += ringAt(vW.xz, (cc + vec2(wh(cc + 3.1), wh(cc + 7.7))) * 1.1, age, 0.32) * step(h, uRain); } }
   float life = max(li.b, uLifeAll * li.g);
   if (life > 0.01) { vec2 cell = floor(vW.xz / 7.0); float h = wh(cell + 11.0), per = 5.0 + h * 7.0, age = mod(uTime + h * 30.0, per);

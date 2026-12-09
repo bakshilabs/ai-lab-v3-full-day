@@ -114,6 +114,11 @@
   .day.used { background: none; border-color: transparent; box-shadow: none; }
   .trayplate.off { background: rgba(255, 250, 240, .22); border: 2px dashed rgba(255, 250, 240, .75); box-shadow: none; }
   #rail.off #bead { visibility: hidden; }
+  /* PROUD-PLAN item 17: a day card that cannot be pressed (a card lying in the Forecaster's tray, and every card from "Test the guess" on)
+     is a piece of pale paper with a thin grey edge: no dark edge, no shadow, no button shape */
+  .slot.full { background: #f4f1e8; border: 1.5px solid #b9b09a; box-shadow: none; }
+  .cards.off .day:not(.used) { background: #f4f1e8; border: 1.5px solid #b9b09a; box-shadow: none; cursor: default; transform: none; pointer-events: none; }
+  .cards.off .day svg { border: 1.5px solid #b9b09a; }
 </style>
 </head>
 <body>

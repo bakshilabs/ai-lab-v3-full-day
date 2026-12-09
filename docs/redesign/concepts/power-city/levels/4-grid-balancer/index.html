@@ -124,6 +124,21 @@
   /* a ring or a tap plate that cannot be used between evenings is not a faded button: no fill, no shadow, only a faint dashed outline where it will be */
   .ring.off { border-color: rgba(255, 248, 230, .4); border-width: 3px; background: none; }
   .tapb.off { background: none; border-color: rgba(255, 248, 230, .5); color: var(--pc-white); text-shadow: var(--pc-halo); }
+  /* PROUD-PLAN item 20: when an evening ends the rings and the tap plates go away completely, and come back when the next evening starts */
+  .ring.off, .tapb.off { visibility: hidden; opacity: 0; pointer-events: none; }
+  /* PROUD-PLAN item 19: the tap plates are 56 pixels high; the Forecaster's cards lie on a strip of pale paper with a dashed top edge */
+  .tapb { height: 56px; min-height: 56px; box-sizing: border-box; }
+  .ribbon { height: 52px; box-sizing: border-box; background: rgba(244, 241, 232, .92); border-top: 2px dashed #8f97a8; }
+  /* PROUD-PLAN round 2, item 5.1: the word "Now" stands to the right of the "now" line, under the roll, where no card ever lies */
+  .nowm { transform: none; align-items: flex-start; }
+  .nowm::before { left: -1.5px; height: 52px; }
+  .nowm b { margin: 14px 0 0 8px; }
+  /* PROUD-PLAN round 2, item 11.2: the "Waiting" tags, the row of leaves and the jar gauge only tell: no box, white words with the thin dark edge */
+  .wtag span { background: none; border: 0; box-shadow: none; color: var(--pc-white); text-shadow: var(--pc-halo); }
+  .wtag i { display: none; }
+  .leaves { background: none; border: 0; }
+  .gauge { background: none; border: 0; }
+  .gauge b { text-shadow: var(--pc-halo); }
 </style>
 </head>
 <body>

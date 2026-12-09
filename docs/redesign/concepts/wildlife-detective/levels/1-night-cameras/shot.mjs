@@ -8,7 +8,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
 await new Promise((r) => srv.once('listening', r));
 const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; }, [W, H] = opt('--size', '1280x720').split('x').map(Number);
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const out = path.join(here, 'pictures', 'check'); fs.mkdirSync(out, { recursive: true });
+const out = path.join(here, 'pictures', process.env.PICS_SUB || 'check'); fs.mkdirSync(out, { recursive: true });   // PICS_SUB: a new folder under pictures/ for this run
 const save = (file, url) => fs.writeFileSync(file, Buffer.from(url.split(',')[1], 'base64'));
 try {
   for (const a of args.filter((q) => q.includes('::'))) { const [name, query, ms = 3000] = a.split('::');
@@ -16,9 +16,9 @@ try {
     let shown = 0; p.on('pageerror', (e) => { if (shown++ < 4) console.log('PAGE ERROR', e.message, (e.stack || '').split('\n').slice(1, 4).join(' | ')); }); p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log('CONSOLE', m.type(), m.text().slice(0, 300)); });
     const t0 = Date.now(); await p.goto(`http://localhost:${PORT}/concepts/wildlife-detective/levels/1-night-cameras/index.html?fx=on&${query}`);
     await p.waitForFunction(() => window.wild && window.wild.ready, null, { timeout: 120000 }); console.log(name, 'ready after', Date.now() - t0, 'ms');
-    await p.waitForTimeout(+ms); await p.screenshot({ path: path.join(out, `${name}.jpg`), type: 'jpeg', quality: 85 }); console.log(`pictures/check/${name}.jpg`, await p.evaluate(() => JSON.stringify({ step: window.wild.step, open: window.wild.open })));
-    if (opt('--eval')) { console.log('EVAL', await p.evaluate(opt('--eval'))); if (args.includes('--after')) { await p.waitForTimeout(1200); await p.screenshot({ path: path.join(out, `${name}-after.jpg`), type: 'jpeg', quality: 85 }); console.log(`pictures/check/${name}-after.jpg`); } }
+    await p.waitForTimeout(+ms); await p.screenshot({ path: path.join(out, `${name}.jpg`), type: 'jpeg', quality: 85 }); console.log(path.join(out, `${name}.jpg`), await p.evaluate(() => JSON.stringify({ step: window.wild.step, open: window.wild.open })));
+    if (opt('--eval')) { console.log('EVAL', await p.evaluate(opt('--eval'))); if (args.includes('--after')) { await p.waitForTimeout(1200); await p.screenshot({ path: path.join(out, `${name}-after.jpg`), type: 'jpeg', quality: 85 }); console.log(path.join(out, `${name}-after.jpg`)); } }
     if (args.includes('--photos')) { const d = path.join(out, 'photos'); fs.mkdirSync(d, { recursive: true }); const all = await p.evaluate(() => window.wild.pictures());
-      for (const [k, u] of Object.entries(all)) save(path.join(d, `${k}.jpg`), u); console.log('saved', Object.keys(all).length, 'pictures to pictures/check/photos/'); }
+      for (const [k, u] of Object.entries(all)) save(path.join(d, `${k}.jpg`), u); console.log('saved', Object.keys(all).length, 'pictures to', d); }
     await p.close(); }
 } finally { await browser.close(); srv.close(); }

@@ -9,17 +9,18 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
 await new Promise((r) => srv.once('listening', r));
 const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; }, [W, H] = opt('--size', '1280x720').split('x').map(Number);
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const out = path.join(here, 'pictures', 'check'); fs.mkdirSync(out, { recursive: true });
+const SUB = process.env.PICS_SUB || 'check', out = path.join(here, 'pictures', SUB); fs.mkdirSync(out, { recursive: true });   // PICS_SUB: a new folder under pictures/ for this run
 try {
-  // the named stops: name → [query, ms to wait after ready]
-  const NAMED = { holt: ['at=holt', 4000], fork: ['at=fork', 2500], pool: ['at=pool', 400], bridge: ['at=bridge', 3200], riffle: ['at=riffle', 400], compare: ['at=compare', 1500], result: ['at=result', 1500] };
+  // the named stops: name → [query, ms to wait after ready]; holtearly (plan round 2, item 10) waits only for the step, so that Ripple is still at the holt
+  const NAMED = { holtearly: ['at=holt', 1800, 'step'], holt: ['at=holt', 4000], fork: ['at=fork', 2500], pool: ['at=pool', 400], bridge: ['at=bridge', 3200], riffle: ['at=riffle', 400], compare: ['at=compare', 1500], result: ['at=result', 1500] };
   const tag = W === 1280 && H === 720 ? '' : `-${W}x${H}`;
-  for (const n of args.filter((q) => NAMED[q])) { const [query, ms] = NAMED[n], name = n + tag;
+  for (const n of args.filter((q) => NAMED[q])) { const [query, ms, byStep] = NAMED[n], name = n + tag;
     const p = await browser.newPage({ viewport: { width: W, height: H } }); p.setDefaultTimeout(120000);
     let shown = 0; p.on('pageerror', (e) => { if (shown++ < 4) console.log('PAGE ERROR', e.message, (e.stack || '').split('\n').slice(1, 4).join(' | ')); }); p.on('console', (m) => { if (m.type() === 'error') console.log('CONSOLE ERROR', m.text().slice(0, 300)); });
     const t0 = Date.now(); await p.goto(`http://localhost:${PORT}/concepts/wildlife-detective/levels/2-follow-ripple/index.html?fx=on&${query}`);
-    await p.waitForFunction(() => window.wild && window.wild.ready, null, { timeout: 60000 }).catch(() => console.log(name, 'never ready'));
+    if (byStep) await p.waitForFunction(() => window.wild && window.wild.step === 'holt', null, { timeout: 60000 }).catch(() => console.log(name, 'never at the step'));
+    else await p.waitForFunction(() => window.wild && window.wild.ready, null, { timeout: 60000 }).catch(() => console.log(name, 'never ready'));
     console.log(name, 'ready after', Date.now() - t0, 'ms');
-    await p.waitForTimeout(+ms); await p.screenshot({ path: path.join(out, `${name}.jpg`), type: 'jpeg', quality: 85 }); console.log(`pictures/check/${name}.jpg`, await p.evaluate(() => JSON.stringify({ step: window.wild.step, ripple: window.wild.rippleSize && window.wild.rippleSize(), where: window.wild.where && window.wild.where() })));
+    await p.waitForTimeout(+ms); await p.screenshot({ path: path.join(out, `${name}.jpg`), type: 'jpeg', quality: 85 }); console.log(`pictures/${SUB}/${name}.jpg`, await p.evaluate(() => JSON.stringify({ step: window.wild.step, ripple: window.wild.rippleSize && window.wild.rippleSize(), where: window.wild.where && window.wild.where() })));
     await p.close(); }
 } finally { await browser.close(); srv.close(); }

@@ -14,7 +14,9 @@
 :root [data-press="next"][data-press-ring="no"] { animation: press-ring-plain 1.8s ease-out infinite !important; }
 :root [data-press="off"] { cursor: default; }
 /* a thing that is pressed by dragging keeps the hand that grabs */
-:root .grip[data-press], :root .ecard[data-press], :root .slip[data-press], :root .dpin[data-press], :root .tool[data-press], :root .ringplate[data-press], :root .loop[data-press] { cursor: grab; }
+:root .grip[data-press], :root .ecard[data-press], :root .slip[data-press], :root .dpin[data-press], :root .tool[data-press], :root .ringplate[data-press] { cursor: grab; }
+/* (plan round 1, item 2) the rope loops of The Rescue Plan are pressed, not dragged */
+:root .loop[data-press] { cursor: pointer; }
 /* the card Florence is asking about in The Case Board keeps its own ink ring that comes and goes (it is not a glow) */
 :root .ecard.asked[data-press], :root .ecard.look[data-press] { animation: ask 0.9s ease infinite !important; }
 

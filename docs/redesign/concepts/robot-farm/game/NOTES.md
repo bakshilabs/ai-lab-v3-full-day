@@ -57,3 +57,88 @@ All of `--from 0 --to 1`, `--from 2 --to 3`, `--from 4 --to 4`, `--from 5 --to 6
 One repair to the script only: in the going-back play the press on "Send Digby down the fourth row" sometimes missed, because that button finds its place only after the camera has turned. The script now waits and presses again if the press missed. A child sees the button settle before pressing it, so the level was not changed.
 
 Still weak, in Harvest Supper (another builder's level, not changed): the second trade-off card begins with "but" although a "but" already stands between the two cards, and the first card ends with a comma, so an enlarged card shows half a sentence.
+
+## The proud test, round 1 (8 December 2026)
+
+I played the whole game with `play.mjs --pics proud-1` in its four parts, from the source folders. Every part ended with "problems: 0". The contact sheet is `pictures/proud-1/sheet-proud-1.jpg` (70 pictures). I looked at it as a child of 8 to 12 would, and at full size at the opening, Training Table, Weed Hunt, Crop Doctor, Water Predictor, New Season Harvest, the supper and the farm map.
+
+**1. Is each level, and the game, long enough?** Yes. The script alone takes about 11 minutes and makes 77 real decisions inside the levels, with a second try in every level; a child who reads, looks and tries again will take three to five times as long, which with the farm map and the class question fills the hour. Backed by the counts printed at the end of the play and by the second-try pictures (`012-table-second-result.jpg`, `024-weeds-second-result.jpg`, `031-doctor-second-result.jpg`, `040-water-second-result.jpg`, `052-harvest-result-8.jpg`).
+
+**2. Does it need more activities or scenes?** No. Each level has its own activity, place and light: dragging tomatoes in the barn (`009-table-opens.jpg`), tagging from above in Long Field (`021-weeds-opens.jpg`), the magnifying glass on one big leaf (`029-doctor-opens.jpg`), probes and a diary on the terraces (`038-water-opens.jpg`), photographs in the autumn orchard (`051-harvest-three-russets.jpg`) and the supper under lanterns (`068-supper-good-night.jpg`). Adding scenes would be a design decision in any case.
+
+**3. Am I proud of my work?** Not yet. What stands in the way:
+- Pip's eye was an empty dark square when Training Table and New Season Harvest open (the known fault), so the first thing the child sees of the hour's main idea is a black box.
+- Three results could be laid out while an animation was still running on a slow computer (New Season Harvest's apples and its cut to the heap, Crop Doctor's walk to the bench, Weed Hunt's walk to the edge of the field).
+- In Water Predictor the name board "4 Strawberries" is cut by the left edge of the picture (`038-water-opens.jpg`).
+- The turning outline round "Back to the farm map" at the end of Water Predictor and Harvest Supper, and round "Florence's three questions", is cut by the right edge of the window (`068-supper-good-night.jpg`; the play printed "CLIPPED").
+- The farm map by day is flat: almost no haze, so the far orchard and fields are as strong as the yard and the picture reads as one sheet of green (`018-map-after-1-training-table.jpg`).
+- Staging that is not mine to change, written in `QUESTIONS.md` item 17: in New Season Harvest's result the apple plates cover the heads of two people further down the row (`049-harvest-first-result.jpg`), and in Weed Hunt Kit and Mina, seen from straight above, look as if they were lying on the soil (`021-weeds-opens.jpg`).
+
+**4. Am I impressed by the experience a child will have?** Partly. The moments of wonder are clear and true: Pip proudly holding up the dog's ball as a tomato (`004-opening-ball-pip-says-tomato.jpg`), the magnifying glass on the blighted leaf (`029-doctor-opens.jpg`), the autumn orchard at sunset (`048-harvest-opens.jpg`) and the supper (`068-supper-good-night.jpg`). The empty eye at the start of two levels and the flat map pull it down.
+
+### Repairs in round 1
+
+- Pip's eye shows something from the first moment: in Training Table, the mosaic of the first tomato in the crate in front of Pip (`levels/1-training-table/level.js`, new `eyeFirst()`, called when the table opens); in New Season Harvest, the mosaic of the first apple of the row Pip faces, in its own evening light (`levels/5-new-season-harvest/level.js`, at the start). Seen in `proud-1/play/009-table-opens.jpg` and `048-harvest-opens.jpg`.
+- The three timing races, repaired by waiting for the animations themselves (`LEVEL-FAULTS.md` item 7).
+- Water Predictor's camera moved half a unit west so that the "4 Strawberries" board is whole (`levels/4-water-predictor/level.js`, `CAM`).
+- Room for the turning outline at the right end of the band in Water Predictor and Harvest Supper (`levels/4-water-predictor/level.css`, `levels/6-harvest-supper/supper.css`, `.tray { padding-right: 12px }`).
+- More haze on the farm map by day (`game.js`, `setTime`: the fog is kept at 0.55 of the farm's own by day instead of 0.35), so that the far fields turn paler.
+- The question about the first screen's sentence for a child who has not played the earlier games is item 16 of `QUESTIONS.md`.
+
+## The proud test, round 2 (8 December 2026): not finished
+
+Round 2 began with the whole play after round 1's repairs, `play.mjs --pics proud-2`. The first part (`--from 0 --to 1`, the opening and Training Table) ended with "problems: 0", and its pictures show the repairs in place: Pip's eye shows the first tomato when the table opens, and the farm map has a little more haze over the far fields (`pictures/proud-2/sheet-proud-2-part.jpg`, 18 pictures). The second part (`--from 2 --to 3`) was refused by the Mac's safety check six times in a row, with the same command that had run four times before, so I stopped as instructed and did not work round it. Parts 2 to 6 of round 2, and the final play `--pics proud-final`, were therefore not run, and the repairs in New Season Harvest, Crop Doctor, Weed Hunt, Water Predictor and Harvest Supper have not yet been seen in a picture after the change.
+
+I cannot honestly answer round 2's four questions from two levels, so I give only what the pictures show: for the opening and Training Table, the answers are the same as round 1, and the empty eye is gone. The other items of round 1 that still stand are in `QUESTIONS.md` items 16 and 17.
+
+## Plan round 1
+
+This is round 1 of `PROUD-PLAN.md`, done on 8 December 2026. The final whole play went into `pictures/plan-r1-final/` and every range (0 to 1, 2 to 3, 4 to 4, 5 to 6) ended with "problems: 0". Picture numbers below are in `pictures/plan-r1-final/play/` unless another folder is named. The contact sheet is `pictures/plan-r1/contact-sheet.jpg`.
+
+- Checks owed: done. All four ranges were played in `pictures/plan-r1-check/` with "problems: 0".
+- F1: done. The paths and patches show in `pictures/plan-r1/f1-before-after.jpg`.
+- M1: partly done. The horizon sits at about 12 to 17 per cent of the height, Power City's towers show, every landmark is inside the picture (018, 046, 059, 074) and the fog is 0.65; at night the moon is out of view and the stars are faint (`QUESTIONS.md` 19).
+- M2: done as far as pictures show. The shadow map is 4096 with the bias set, and shadows show on the 16:30 map; I did not sample pixels.
+- M3: partly done. The tiles are small and the Weed Hunt name opens on hover (075), and the barn doors, farmhouse, table and greenhouse show; the Harvest Supper sign stands 144 to 153 pixels from its place, more than 90 (`QUESTIONS.md` 18).
+- W1: done (039). Every badge and board is whole, Drip is about 205 pixels and Nell about 260 and upright, Kit stands whole beside Nell, and the tank label is left of Drip.
+- W2: partly done. The light is warm gold with long shadows to the right, but the cloud bank reads as a thin strip (`pictures/plan-r1-w2/play/003` and `006`; `QUESTIONS.md` 26); grass warmth was not sampled.
+- W3: done (044). No burnt-out shape at the end.
+- H1: not done. The camera leans back and the children stand near the middle of the near edge, but Mina is about 125 pixels tall against 150, Mina leans about 17 degrees against 15, and both overlap the near vines (021, 022; `QUESTIONS.md` 20).
+- H2: done in the picture, words missing (021, 022). Shade is a blue-green dapple, mud is dark and glossy with a soft edge, and sun earth is light brown; the three hover labels are empty until a writer gives them (`NEW-WORDS.md`).
+- N1: partly done (051, 054). The middle is clear and faces are lit, but Pip is about 110 pixels tall against 150 (`QUESTIONS.md` 21).
+- N2: done. The eye window shows during the run (050) and is gone in the results (051).
+- N3: partly done. The end picture (057) has Pip in front, about 240 pixels, holding the russet, with every face readable and the lantern at the top; in the send-off (056) the tail lights are not clear, Nell is cut by the right edge, and no farmhouse window can show (`QUESTIONS.md` 22).
+- N4: done (051). The tomato tile is removed.
+- U1: partly done (071, 072). Sky, stars, lanterns, farmhouse windows and hanging job cards are as asked; the farmhouse hides the truck, the moon is out of view and the people are about 60 pixels tall (`QUESTIONS.md` 19 and 23).
+- D1: partly done (034). The answers are paper tags at the cane tops and Fern's glow is halved; Joe at 0.95 units is outside the right edge (`QUESTIONS.md` 24).
+- T1: partly done (009). The eye label is clear of the board, but the board's left end is still behind the Rotten crate (`QUESTIONS.md` 25).
+
+Changes to `play.mjs` in this round: five new pictures (a pointer on a muddy plant in Weed Hunt, New Season Harvest during the run and 3.8 seconds into the send-off, Harvest Supper's truck 8.7 seconds into the good night in the play that gives Florence's answers, and the finished Weed Hunt tile under the pointer on the map), and a fix for a `//` comment that had cut off the rest of its line. `pair-sheet.mjs` makes before-and-after sheets and never overwrites a file.
+
+## Plan round 2
+
+The whole play was run in four ranges into `pictures/plan-r2/` (76 pictures, every range "problems: 0"), and its contact sheet is `pictures/plan-r2/contact-sheet.jpg`. The play that goes back into levels is in `pictures/plan-r2-back/` ("problems: 0"). `brain-check` passes, and the counts match plan-r1-final: Training Table 8 of 12 at the first result (011), Weed Hunt 5 of 18 (024), New Season Harvest 6 of 12 and then 12 of 12 (051, 055). The "trial level" label is now empty in levels 2 to 5. The longest wait in the play is 11.2 seconds (Training Table); Harvest Supper's is 9.1 seconds.
+
+- Item 1, Harvest Supper's good night: partly done (071 to 073). The truck's lamps show (071), and the faces show after the turn. The moon is in view with a disc of about 63 pixels, but its lower edge is cut by the hills (`QUESTIONS.md` 27). Joe measures about 103 pixels from bench to hat.
+- Item 2, Weed Hunt: partly done (024). The children stand higher and Digby is inside the picture (x 19 to 184). Kit measures about 137 pixels from feet to head and Mina about 115 (the scene's own measure gives 168 and 137). The shade is about 80 percent of the plant, not the 60 asked (`QUESTIONS.md` 28).
+- Item 3, New Season Harvest send-off: done for the lights and Pip, partly done for the people (051, 055, 056). Both red tail lights show in 056, at about x 380 and x 460. Pip measures 181 pixels at the first and second results, with its feet near x 340, y 485, turned 45 degrees towards the tree, and nobody stands between x 430 and x 760. Nell is whole (about 280 pixels) but brightly lit by the lantern, and Kit's feet are cut by the bottom edge (`QUESTIONS.md` 30; 29 is no longer needed). The end picture (057) is unchanged.
+- Item 4, the farm map at night: partly done (075, and `pictures/r2-try-1/map-c-night.jpg`). The moon stands at about x 714, y 41 with a disc of about 48 pixels and touches nothing; 320 stars of 2.5 pixels show, from 0.6 to about 15.6 degrees above the horizon. The Harvest Supper sign's foot is at the plan's point, but its tile still stands high over the farmhouse (about y 115 to 165). The order in which the sign gives way was not built, and the foot distances were not measured because the measuring command was refused (`QUESTIONS.md` 34).
+- Item 5, Crop Doctor: partly done (031, 034). At the result the bench top is at about 63 percent of the picture's height, the plants are about 160 pixels, Joe's face is whole and Fern's face sits right at the left edge. At the end Joe's face is about 65 pixels inside the right edge with Fern beside him, but the faces are about 155 pixels, not 200 (`QUESTIONS.md` 31).
+- Item 6, Water Predictor: done (039 to 042). The badges are at least 12 pixels below the top edge, Drip's wheels stand 14 pixels above the bottom edge, Drip is about 170 pixels and Nell about 215. The six clouds stand apart at the top right, and on Sunday they are taller and spread further left. The grey veils under two clouds are faint and mostly hidden by the farmhouse and greenhouse. On the result screen the count words at the top lie over the clouds.
+- Item 7, Training Table: partly done (011). Nell turns towards the crates at the first result and her face shows. The "Ask Grandad Joe" board is 1.4 times its size, whole, 9 pixels under "Pip's eye" and clear of the rail, but its letters are about 11 pixels, not 16 (`QUESTIONS.md` 32). T2, the wider "Not ripe yet" board, was not done, because the wider board overlaps the boards beside it (`QUESTIONS.md` 33).
+- Items 8, 9 and 10: not done, for lack of time, as the plan allows.
+- Item 11: not done; it waits for a writer.
+
+Also noticed: after the careless replay in the back play, the record's quiz answers for Harvest Supper became `["snowman","skipped","skipped"]`, replacing the first answers `["snow-cabbage","crop-pulled","ask"]` (`QUESTIONS.md` 35). Nothing about the quiz was changed this round.
+
+Changes to the tools in this round: `play.mjs` takes new pictures for the items above, and `crop.mjs` cuts a part of a picture out and enlarges it for measuring.
+
+## Words and quiz repair (9 December 2026)
+
+The writer's words in `WORDS-WRITTEN.md` are now in the game, character for character. Weed Hunt's three place labels are in `W.place` in `levels/2-weed-hunt/level.js` ("In the oak’s shade", "In the wet mud", "In the hot sun", with the curly apostrophe). The two trade-off cards of the Mission Debrief are in `tradeoff()` in `levels/6-harvest-supper/book.js`, with the writer's helper phrases for 0, 1 and many. The writer's word "dose" was kept, because Crop Doctor already uses it on screen ("take a dose back from another one", `levels/3-crop-doctor/level.js`). The cards have no fixed height or line limit (`supper.css` and the shared `debrief.css`), so they grow to hold the whole text; the book's width was not changed. The second card no longer starts with "but", so the old rule that hid a leading "but" on that card no longer hides anything.
+
+The quiz repair (`QUESTIONS.md` 35): Harvest Supper now reads the record on the device when it opens, and if the record already holds answers to Florence's three questions from an earlier play, a replay writes those same first answers back instead of its own (`FIRST_QUIZ` and `keepQuiz` in `levels/6-harvest-supper/level.js`). The answers of the play itself are still given to the play scripts as `window.farm.quiz`. The shared code in `concepts/debrief/` stores nothing and was not changed. Nothing else about the questions changed.
+
+Changes to `play.mjs`: in Weed Hunt the pointer now rests on a plant in the oak's shade (1:1), the muddy plant (1:4) and a sunny plant (1:7), with one picture each, so that all three labels are seen; in Harvest Supper the script reads the record's answers before the questions, checks that this play's answers are what was clicked, and checks that the record keeps the first answers when an earlier play had already saved some.
+
+Not yet proved: the whole play into `pictures/plan-r2-words/` and the going-back play were not run in this session, because the Mac did not run the builder's commands (see the hand-back). Until they are run, nobody has seen the three labels or the taller cards in a picture. Tuning values can be set in the address for checking (`signpt`, `mapmoon`, `pipres`, `tail`, `benchat`, `endshift`, `joegap`, `lean`, `north`, `planky`, `plankx`); without them the game uses the values written above.

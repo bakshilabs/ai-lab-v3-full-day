@@ -31,3 +31,63 @@ These are the choices I made while joining the seven levels, wherever DIRECTION.
 14. **Port.** The task gave port 8818 for the joined game; DIRECTION.md section 13 gives 8848. I used 8818, as the task asked.
 
 15. **Repair round, 7 December.** The signs on the map now keep every place of the child's work clear (the crates and books at the barn, Long Field, the greenhouse, the water tower and beds, the supper table, the market truck, and every place a robot or person can stand), whether or not it has been played yet, and they keep one placement for each size of window, so they no longer move between visits. Florence's band on the map keeps one height for the same reason. The dawn mist is not shown on the map, because from this height it read as a hard-edged white slab over Long Field.
+
+## Questions from the proud test (8 December 2026)
+
+16. **The first screen assumes that the earlier games were played.** The opening's first screen says, in Florence's band, "Your drones are flying safely over Sky Routes. Now a farm to the south-west needs your help. Press the button to fly there.", and the world map behind it marks Eco Town, City Streets and Sky Routes "Finished". A child who opens Robot Farm without having played those games is told something that is not true for them. I have not changed the sentence or the marks, because they are words and a story decision.
+
+    What the direction says: section 6 says "The game opens on the world map of twelve games with Eco Town, City Streets and Sky Routes shown as finished", and that the air taxi is "in the child's own fleet colour (read from the Sky Routes record, orange if there is none)". The opening's brief (`levels/0-opening/BRIEF.md`, step 1) gives the sentence word for word and says the world map shows the three games finished. So the direction plans for a child who comes from Sky Routes, and it already allows for a missing Sky Routes record in one place only (the taxi's colour). The opening does not read any earlier game's record at present: it shows the three games as finished for everyone and the taxi is orange.
+
+    The options, for the owner or the director to choose:
+    - (a) Keep it as it is, because in the six-week plan every child reaches Robot Farm after the first three games. It stays untrue for a child who starts here, for example a club that runs the parts out of order.
+    - (b) Read the records of the earlier games on the device (as the taxi colour was meant to), mark only the games that were really finished, and show the present sentence only when Sky Routes was finished. Another, plainer sentence would be needed for a child who has not played Sky Routes; a writer would have to write it.
+    - (c) Use one sentence for every child that does not say what the child has done, and show no "Finished" marks at all. This also needs a writer for the new sentence.
+
+    I recommend (b), since the direction already reads the Sky Routes record for the taxi; it needs one new sentence, which I have not written.
+
+17. **Things a proud builder would change that are not mine to change.** Kept here so that they are not lost; I did not do the first two.
+    - In New Season Harvest, at the result in the orchard view, the yellow plates of the ripe apples left on the tree stand over the heads of two people further down the row. Moving people or plates in that view changes the staging that the brief sets out ("let the people stand at the edges until they act"), so I have left it for the level's director.
+    - In Weed Hunt the camera looks straight down on Kit and Mina, so at the start and the result they look as if they were lying on the soil. The brief puts the camera straight down through Digby's scanner, so changing it is not mine to do.
+    - In Water Predictor, the name board "4 Strawberries" at the left of the lower beds runs off the left edge of the picture at 1280 by 720, so its first letters could not be seen. This one is a fault, not staging: I moved the camera half a unit to the west (it still stands and looks where the brief says) and checked the result in the next whole play, because the Mac refused the level's own picture script.
+
+## From the proud plan, round 1 (8 December 2026)
+
+These are the items of `PROUD-PLAN.md` round 1 that I could not build or tune so that they pass. Each one needs a decision from the director. The pictures are in `pictures/plan-r1-final/play/` unless another folder is named.
+
+18. **M3: the Harvest Supper sign stands too far from its place.** On the farm map the foot of the Harvest Supper sign stands about 144 to 153 pixels from the place it names, more than the plan's 90. Moving it nearer puts it over the barn or over another sign's clear box. Should the sign move onto another building, or may the limit be larger for this one sign?
+
+19. **M1 and U1: the moon is out of view.** On the night map, and in Harvest Supper's good night, the moon stands outside the camera's view, and the stars are hard to see on the night map. Bringing it in means moving the moon or the camera, and both are set by the direction. Where should the moon be?
+
+20. **H1: the children in Weed Hunt.** With the plan's camera (pitch 40 degrees, field of view 40) Kit is about 150 pixels tall but Mina only about 125, below the 150 asked for. Making them larger cuts their feet at the bottom edge. Kit leans about 10 degrees and Mina about 17 degrees, against the limit of 15, and both stand over the near row of vine plants (pictures 021 and 022). May the children stand lower in the picture with their feet hidden by the vines, or may the camera come nearer?
+
+21. **N1: Pip is small in the orchard result.** In New Season Harvest's result Pip is about 110 pixels tall, against 150 (pictures 051 and 054). The orchard camera is set by the brief, and moving Pip forward would put Pip in the clear middle the plan also asks for. Which should give way?
+
+22. **N3: the send-off.** The plan asks for the farmhouse window in the send-off picture, but the truck drives away from the farmhouse, so a camera that follows it cannot show the window (picture 056). The truck's two tail lights are not clear at that distance, and Nell is cut by the right edge while the family wave. Should the truck drive another way, or should the window be dropped from the send-off?
+
+23. **U1: the truck and the people at the good night.** From the plan's camera the farmhouse hides the truck for almost its whole drive (picture 072), and the people at the table are only about 60 pixels tall because they sit at the far east end. A camera that shows them at 150 pixels breaks the plan's other conditions for this view. Should the table move, or the truck's road, or the camera?
+
+24. **D1: Joe in Crop Doctor.** At 0.95 units from Fern, as the plan asks, Joe stands outside the right edge of the picture (picture 034). Should Joe stand on Fern's other side, or nearer the middle?
+
+25. **T1: the Training Table's board.** The eye label is now clear of the board, but the board's left end ("As…") is still hidden by the end of the Rotten crate (picture 009). Moving the board towards the middle hides more of it. May the crate move, or the board be raised?
+
+26. **W2: the cloud bank in Water Predictor.** The Water Predictor view has very little sky, so the cloud bank shows as a thin dark strip at the top right rather than as clouds (`pictures/plan-r1-w2/play/003` and `006`). Should the camera show more sky, or should the coming rain be shown another way?
+
+## Round 2 (the builder's questions on plan round 2)
+
+27. **Round 2 item 1: the moon at the good night sits low.** With the plan's moon direction (6.5 degrees above the horizon) and the tuned camera, the bottom of the moon's disc is cut by the far hills (`pictures/r2-try-1/night-f-end.jpg`). The direction is not among the things item 1 lets the builder tune. May the moon stand higher, for example 8 to 10 degrees, or should the camera look a little higher?
+
+28. **Round 2 item 2: the shade on Weed Hunt's carrots.** A carrot leaf in the oak's shade measures green 170 against 205 to 214 for a sunny leaf, about 80 per cent (`pictures/r2-try-1/weeds-h.jpg`). The plan asks for 60 per cent or less, but the shared farm's plants are barely darkened by the oak's shadow, so the two knobs the plan allows (the wash and the sky light) cannot reach it: at a sky light of 0.9 the ratio was still 94 per cent. The builder left the sky light at 1.9 and the wash at 0.2. Should the oak's shadow be made deeper (which changes `farm/`), or should the shade be shown some other way?
+
+29. **Round 2 item 3: the truck's right tail light is behind Pip (no longer needed).** In the try picture `pictures/r2-try-1/nsh-h-send38.jpg` Pip hid the right red light. In the whole play, picture `pictures/plan-r2/056` shows both red lights, about 80 pixels apart, with Pip clear of them. Nothing needs answering unless the director wants both lights clear at every moment of the drive.
+
+30. **Round 2 item 3: Kit at the send-off.** Kit's feet are cut by the bottom edge of the send-off picture (`pictures/r2-try-1/nsh-h-send38.jpg`), and the plan asks that nobody be cut by an edge. Only Nell's place may be tuned. May Kit stand about one unit further from the camera? Nell, now whole, also stands close to the lantern, so the lantern lights her brightly.
+
+31. **Round 2 item 5: Crop Doctor's end faces are smaller than asked.** At the end (`pictures/plan-r2/034`) Joe's face is about 65 pixels inside the right edge and Fern's face is beside it, but each face measures about 155 pixels from chin to cap, not the 200 the plan asks. Getting 200 needs the end camera closer or narrower, which the plan does not give a value for. Which should change: the end view's distance, or its field of view?
+
+32. **Round 2 item 7: the "Ask Grandad Joe" board's letters.** The board is now 1.4 times its size, whole, and clear of the rail (`pictures/plan-r2/011`), but its letters measure about 11 pixels high, not the 16 the plan asks. Reaching 16 would need about 2 times the size, which then overlaps "Pip's eye". May the letters be larger on the same board, or should the board grow further?
+
+33. **Round 2 item 7, T2: the wider "Not ripe yet" board does not fit.** Making the board 1.5 times wider so that "Not ripe yet" sits on one line makes it overlap the boards beside it above the book and the crates. The plan's "step 0.05 apart" can be read as moving each board 0.05 apart or as moving them all 0.05 in all; neither clears the overlap. Which boards may move, and by how much? T2 is left as it was.
+
+34. **Round 2 item 4: the Harvest Supper sign's order of giving way.** The plan gives an order for the sign to give way (the books plate first, then 110 pixels, then the roof). This was not built. The sign's foot was moved to the plan's point, and moving it 2 units towards the table did not bring the tile down off the farmhouse (`pictures/plan-r2/075`). The foot distances could not be measured because the measuring command was refused. This waits for the main session to run that command.
+
+35. **Replaying a level overwrites the quiz's first answers.** In the play that goes back into levels (`pictures/plan-r2-back/`), the record after the careless replay of the supper shows `quiz: ["snowman","skipped","skipped"]`, while after the first play it was `["snow-cabbage","crop-pulled","ask"]`. The owner said the child's first answers may be kept. Nothing about the quiz was changed this round. Should a replay keep the first answers?

@@ -73,11 +73,12 @@ export function firstLast(rec, played = ALL) { const P = { ...ALL, ...played };
 // the second card says so plainly. Crop Doctor not played gives one dashed card.
 export function tradeoff(rec, played = ALL) { if (!{ ...ALL, ...played }.doctor) return [{ empty: true, text: notPlayedOf('doctor') }];
   const f = rec.doctor.first, l = rec.doctor.last;
-  const wasted = (k) => (k === 0 ? 'none were wasted' : k === 1 ? '1 was wasted' : `${k} were wasted`);
-  const spread = (k) => (k === 0 ? 'it spread to no plants' : `it spread to ${n(k, 'plant', 'plants')}`);
-  const end = f.spread === l.spread && f.wasted === l.wasted ? 'At the end it was the same.' : `At the end: ${l.spread} and ${l.wasted}.`;
-  return [{ id: 'wasted', n: f.wasted, text: `Treating every plant wastes treatment. The first time, ${wasted(f.wasted)},` },
-    { id: 'spread', n: f.spread, text: `but treating too few lets the illness spread. The first time, ${spread(f.spread)}. ${end}` }]; }
+  // the writer's words (game/WORDS-WRITTEN.md, section 2, 9 Dec 2026), word for word; "dose" is Crop Doctor's own word ("take a dose back")
+  const wasted = (k) => (k === 0 ? 'no doses were wasted' : k === 1 ? '1 dose was wasted' : `${k} doses were wasted`);
+  const spread = (k) => (k === 0 ? 'it spread to no plants' : k === 1 ? 'it spread to 1 plant' : `it spread to ${k} plants`);
+  const end = f.spread === l.spread && f.wasted === l.wasted ? 'At the end, it was the same.' : `At the end, ${spread(l.spread)} and ${wasted(l.wasted)}.`;
+  return [{ id: 'wasted', n: f.wasted, text: `Treating every plant can waste treatment. The first time, ${wasted(f.wasted)}.` },
+    { id: 'spread', n: f.spread, text: `Treating too few plants can let the illness spread. The first time, ${spread(f.spread)}. ${end}` }]; }
 function firstLastOf(rec) {
   const t = rec.table, w = rec.weeds, d = rec.doctor, h = rec.harvest;
   const spreadWords = (k) => (k === 0 ? 'to none' : `to ${n(k, 'other plant', 'other plants')}`);

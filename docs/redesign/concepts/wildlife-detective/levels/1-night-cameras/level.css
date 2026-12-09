@@ -37,6 +37,18 @@ html, body { background: #1d2230; }
 .gmark:hover { background: rgba(31, 42, 68, 0.12); transform: scale(1.04); }
 .gmark em { position: absolute; left: 50%; bottom: calc(100% + 3px); transform: translateX(-50%); white-space: nowrap; padding: 2px 7px 3px; border-radius: 6px; background: var(--ui-ink); color: #fff; font: 700 14px/1.1 var(--ui-body); font-style: normal; }
 .gmark em.up { bottom: auto; top: calc(100% + 3px); }
+/* plan round 1, item 9: a label moved clear of another (level.js dodgeGuide) keeps a thin white line back to where it stood */
+.gmark em { translate: 0 var(--dy, 0px); }
+.gmark em[data-moved]::before { content: ''; position: absolute; left: 50%; bottom: 100%; width: 2px; margin-left: -1px; height: var(--dy, 0px); background: #fff; box-shadow: 0 0 0 1px rgba(20, 28, 48, 0.6); }
+.gmark em[data-moved="up"]::before { bottom: auto; top: 100%; height: calc(var(--dy, 0px) * -1); }   /* a label moved up keeps its line down to where it stood */
+/* plan round 2, item 8: a label stands off its drawing and its measuring bar where level.js (placeGuide) puts it, with a thin line to its mark, and a halo
+   of the page's own cream (#f3ead6) so that a line crossing behind it does not spoil it. A halo is not a box */
+.pane.guide .gmark em.placed { left: 0; top: 0; bottom: auto; transform: none; translate: none; background: none; box-shadow: none; border: 0; padding: 0; color: var(--ui-ink);
+  text-shadow: 3px 0 0 #f3ead6, -3px 0 0 #f3ead6, 0 3px 0 #f3ead6, 0 -3px 0 #f3ead6; }
+.pane.guide .gmark em.placed::before { content: none; }
+.pane.guide svg.glines { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 1; }
+.pane.guide svg.glines line { stroke: #2a3550; stroke-width: 1.5; }
+.pane.guide .gmark { z-index: 2; }
 .hl { position: absolute; border: 3px dotted #fff; border-radius: 8px; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5), 0 0 16px rgba(255, 255, 255, 0.6); opacity: 0; transition: opacity 0.15s; pointer-events: none; }
 .hl.on { opacity: 1; }
 /* Spotter's label: violet, the colour of a machine's guess, never yellow */

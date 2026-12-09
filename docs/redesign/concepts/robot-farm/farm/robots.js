@@ -64,8 +64,9 @@ function screen(parent, w, h, x, y, z, trim) {
 // the one lamp on the robot's head: a steady green lamp, or a slowly blinking pale blue one
 function lampOn(parent, x, y, z, r = 0.05) { const g = group(parent, x, y, z); cyl(g, 0, 0, 0, r * 1.15, r * 0.5, STEEL); const bulbM = new THREE.MeshStandardMaterial({ color: '#cfd6d8', roughness: 0.15, emissive: '#000000', transparent: true, opacity: 0.95 }); const bulb = ball(g, 0, r * 0.5, 0, r, bulbM, { seg: 20, seg2: 12, sy: 1.1 });
   const lightG = new THREE.PointLight('#5dff9a', 0, 1.2, 2); lightG.position.y = r; g.add(lightG); let state = 'off';
-  return { g, set(s) { state = s; }, tick(t) { const on = state === 'sure' ? 1 : state === 'unsure' ? 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 3.2)) : 0; const col = state === 'sure' ? '#39e07a' : '#a8d8ff';
-    bulbM.emissive.set(col).multiplyScalar(on * 2.6); bulbM.color.set(state === 'off' ? '#cfd6d8' : col); lightG.color.set(col); lightG.intensity = on * 0.5; }, get state() { return state; } }; }
+  // k dims the glow (Crop Doctor's end halves it, proud plan D1); it is 1 everywhere else
+  return { g, k: 1, set(s) { state = s; }, tick(t) { const on = state === 'sure' ? 1 : state === 'unsure' ? 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 3.2)) : 0; const col = state === 'sure' ? '#39e07a' : '#a8d8ff';
+    bulbM.emissive.set(col).multiplyScalar(on * 2.6 * this.k); bulbM.color.set(state === 'off' ? '#cfd6d8' : col); lightG.color.set(col); lightG.intensity = on * 0.5 * this.k; }, get state() { return state; } }; }
 const wheel = (p, x, y, z, r, w, trim) => { const g = group(p, x, y, z); cyl(g, 0, -w / 2, 0, r, w, RUBBER, { rz: Math.PI / 2, seg: 20 }).position.set(0, 0, 0); const hub = cyl(g, 0, 0, 0, r * 0.55, w + 0.01, mat(trim, { rough: 0.35 }), { rz: Math.PI / 2, seg: 16 }); hub.position.set(0, 0, 0); return g; };
 function badge(p, name, x, y, z, r, ry) { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 32), new THREE.MeshStandardMaterial({ map: emblemTex(name || 'apple'), roughness: 0.25, envMapIntensity: 1.2 })); m.position.set(x, y, z); m.rotation.y = ry; m.visible = !!name; p.add(m); return m; }
 
@@ -137,6 +138,7 @@ export function robot(parent, name = 'pip', o = {}) {
   const moves = []; const add = (sec, fn) => new Promise((res) => moves.push({ t0: null, sec, fn, res }));
   let blinkAt = 2 + hash(name.length) * 2, lookT = { dx: 0, dy: 0 }, lookOn = false;
   root.lamp = (s) => { lamp.set(s); face.st.q = s === 'unsure'; face.draw(); return root; };
+  root.lampDim = (k) => { lamp.k = k; return root; };
   root.face = (m) => { face.st.mood = m; face.draw(); return root; };
   root.look = (dx, dy) => { lookT = { dx, dy }; lookOn = true; return root; };
   root.lookAt3 = (x, y, z) => { const h = head.getWorldPosition(new THREE.Vector3()), loc = root.worldToLocal(new THREE.Vector3(x, y, z)), hl = root.worldToLocal(h); const d = loc.sub(hl); root.look(Math.max(-1, Math.min(1, Math.atan2(d.x, d.z) * 1.4)), Math.max(-1, Math.min(1, -Math.atan2(d.y, Math.hypot(d.x, d.z)) * 1.6))); return root; };

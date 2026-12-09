@@ -23,7 +23,7 @@ import { PHOTO, LABELS, bookOf, runOf, short, boards as boardsOf, sentence, truc
 import { play } from './sounds.js';
 
 const PART = '5-new-season-harvest', AT = QS.get('at'), NEXT = QS.get('next'), FRAMED = window.parent !== window;
-setPlace({ number: 4, town: 'Robot Farm', level: 'New Season Harvest', label: 'This is a trial level. Its words are placeholders.' });
+setPlace({ number: 4, town: 'Robot Farm', level: 'New Season Harvest', label: '' });   // (round 2) nothing may say "trial" or "placeholder"
 $('view').insertAdjacentHTML('beforeend', '<div id="hud"></div><div id="frame" hidden><i></i><i></i><i></i><i></i></div>');
 const hud = $('hud'), frameEl = $('frame');
 
@@ -96,6 +96,13 @@ const slate = (() => { const g = new THREE.Group(); const fr = new THREE.Mesh(ne
   const tx = new THREE.CanvasTexture(ch); tx.colorSpace = THREE.SRGBColorSpace; const face = new THREE.Mesh(new THREE.PlaneGeometry(0.31, 0.21), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.9 })); face.position.z = 0.017; g.add(face); g.userData.kind = 'crate'; return g; })();
 const seat = makeCrate(s.g, { at: [0, 0, 0] }); seat.rotation.x = Math.PI; seat.visible = false;
 const slateOnPip = slate.clone(true); slateOnPip.visible = false; pip.add(slateOnPip); slateOnPip.position.set(0, 0.62, 0.2); slateOnPip.rotation.x = 0.15;
+// (proud plan, round 2, item 3) the truck's two rear lamps glow red, in the same way as Harvest Supper's truck (copied from
+// levels/6-harvest-supper/scene.js, not imported): colour #ff4a30, 1.6 units across, at full strength whenever the truck's lights are on
+{ let GT = null; const glowTex = () => { if (GT) return GT; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,0.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); GT = new THREE.CanvasTexture(c); GT.colorSpace = THREE.SRGBColorSpace; return GT; };
+  const TAIL = +(QS.get('tail') || 1.6);
+  const glow = (col, x, y, z, k) => { const m = new THREE.SpriteMaterial({ map: glowTex(), color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 }); const sp = new THREE.Sprite(m); sp.position.set(x, y, z); sp.scale.setScalar(k); truck.add(sp); return m; };
+  const G = [glow('#ff4a30', -0.85, 0.85, -2.6, TAIL), glow('#ff4a30', 0.85, 0.85, -2.6, TAIL)];
+  const lights = truck.lights; truck.lights = (k) => { lights(k); for (const m of G) m.opacity = k; }; }
 
 // ---- the cameras ---------------------------------------------------------------------------------------------------------------------------------
 const VIEWS = {
@@ -105,6 +112,35 @@ const VIEWS = {
   // the cut to the compost heap in the first run, where Clover catches the first good apple
   heap: () => { const h = O.farm.compost.position; return { eye: [h.x + 2.6, Y(h.x + 2.6, h.z + 3.1) + 1.25, h.z + 3.1], at: [h.x + 0.4, Y(h.x, h.z) + 0.55, h.z], fov: 46 }; },
 };
+// (proud plan N3) the send-off: a low view (1.3 above the ground) from behind and beside the family, looking along the lane after the truck;
+// then, when the family turn round, the camera settles 0.4 lower and 1 unit nearer. Group places are given as (along, across) from that camera.
+const SEND = (() => { const e1 = [39.0, 10.0], f = [0.789, 0.614], r = [-0.614, 0.789], g1 = Y(...e1), e2 = [e1[0] + f[0], e1[1] + f[1]], g2 = Y(...e2);
+  const pos = (a, l) => [e2[0] + f[0] * a + r[0] * l, e2[1] + f[1] * a + r[1] * l];
+  const look = [e1[0] + f[0] * 18, 0, e1[1] + f[1] * 18];
+  return { look, pipBack: [42.8, 11.7],
+    sendoff: () => ({ eye: [e1[0], g1 + 1.3, e1[1]], at: [look[0], g1 + 1.05, look[2]], fov: 46 }),
+    family: () => { const c = pos(3.6, 0); return { eye: [e2[0], g2 + 0.9, e2[1]], at: [c[0], g2 + 0.95, c[1]], fov: 48 }; },
+    group: { pip: pos(2.8, -0.08), kit: pos(3.5, -0.75), mina: pos(3.5, 0.78), biscuit: pos(2.9, 0.72), joe: pos(4.5, 1.25), nell: pos(4.5, -1.35), rosa: pos(4.8, 0) },
+    lantern: pos(2.5, 1.7) }; })();
+VIEWS.sendoff = SEND.sendoff; VIEWS.family = SEND.family;
+// (proud plan, round 2, item 3) Nell's place for the wave: 1.5 units further from the camera along the line it looks (0.789, 0.614), and 0.8 units
+// towards the middle of the picture (the picture's right is (-0.614, 0.789) on the ground), so that she stands whole to the right of the lantern post
+// Tuned within the plan's rule: at 1.5 and 0.8 her feet touched the bottom edge, and at 2.0 and 1.0 she hid Mina, so 2.1 and 0.6 (feet about
+// 30 pixels above the bottom, about 280 pixels tall)
+const NELL_WAVE = (() => { const a = QS.has('nella') ? +QS.get('nella') : 2.1, l = QS.has('nelll') ? +QS.get('nelll') : 0.6, n = P.wave.nell;
+  return [n[0] + 0.789 * a + 0.614 * l, n[1] + 0.614 * a - 0.789 * l]; })();
+// the lantern on its pole, 2.2 units up, on the child's side of the group; its warm light reaches no further than 7 units, and it is on in every
+// result once the lanterns in the trees are lit (the pole itself shows only at the send-off, so that it never stands in the orchard view)
+const pole = new THREE.Group(), lanternG = new THREE.Group();
+{ const [lx, lz] = SEND.lantern, gy = Y(lx, lz), wood = mat('#3a2a1e', { rough: 0.8 });
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 2.4, 10), wood); post.position.set(0.35, 1.2, 0); const arm = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.04, 0.04), wood); arm.position.set(0.17, 2.36, 0);
+  lanternG.position.set(0, 2.34, 0); const frame = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.22, 0.16), new THREE.MeshStandardMaterial({ color: '#2b2420', roughness: 0.6, metalness: 0.4, wireframe: false }));
+  const glow = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.17, 0.12), new THREE.MeshStandardMaterial({ color: '#ffe2b8', emissive: '#ffb066', emissiveIntensity: 3.2 }));
+  const hook = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.1, 6), wood); hook.position.y = -0.05; frame.position.y = -0.2; glow.position.y = -0.2; frame.scale.set(1, 1, 1);
+  lanternG.add(hook, frame, glow); pole.add(post, arm, lanternG); pole.position.set(lx, gy, lz); pole.rotation.y = Math.atan2(-0.789, -0.614); pole.visible = false; s.g.add(pole); }
+const lampLight = new THREE.PointLight('#ffb066', 0, 7, 1.2); s.g.add(lampLight); { const [lx, lz] = SEND.lantern; lampLight.position.set(lx, Y(lx, lz) + 2.0, lz); }
+// the russet Pip holds up at the end: a copy of a ripe russet from the photo tree
+const russet = (() => { const ph = O.photos.find((p) => p.thing.kind === 'russet' && p.thing.truth === 'Ripe') || O.photos[0]; const m = ph.mesh.clone(true); m.position.set(0, -0.16, 0); m.rotation.set(0, 0, 0); m.scale.setScalar(1.15); m.visible = false; pip.parts.arm.grip.add(m); return m; })();
 let camFn = VIEWS.row, camFrom = null, camK = 1, viewName = 'row';
 const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 function camNow() { const b = camFn(); if (!camFrom || camK >= 1) return b; return { eye: mix(camFrom.eye, b.eye, camK), at: mix(camFrom.at, b.at, camK), fov: camFrom.fov + (b.fov - camFrom.fov) * camK }; }
@@ -142,6 +178,8 @@ const pagesEl = $('pages'), bookbox = $('bookbox');
 { const EM = { apple: '<circle cx="20" cy="22" r="11" fill="#d43a2f"/><rect x="19" y="6" width="2.5" height="7" fill="#5a3a1e"/><ellipse cx="25" cy="9" rx="5" ry="2.6" fill="#4f8f2e"/>', bee: '<ellipse cx="20" cy="21" rx="11" ry="8" fill="#f2b632"/><rect x="15" y="13" width="3" height="16" fill="#2a2420"/><rect x="22" y="13" width="3" height="16" fill="#2a2420"/>',
     raindrop: '<path d="M20 6 C 28 18 30 22 30 26 A10 10 0 0 1 10 26 C10 22 12 18 20 6Z" fill="#3e8fd6"/>', leaf: '<path d="M8 30 C 8 12 24 6 32 8 C 32 22 24 32 8 30Z" fill="#4f9a3a"/>' };
   document.querySelector('#tomato .badge').innerHTML = `<circle cx="20" cy="20" r="18" fill="#f6efe0" stroke="#8a5d35" stroke-width="3"/>${EM[emblem] || EM.apple}`; }
+// (proud plan N4) a click on the tomato book does nothing, so it is taken off the screen: a thing that cannot be pressed must not look pressable
+$('tomato').remove();
 let crateIn = false, photos = [], popover = null;
 const pageCanvas = (thing, cond) => { const c = document.createElement('canvas'); c.width = c.height = 112; const x = c.getContext('2d'); x.fillStyle = '#f6efe0'; x.fillRect(0, 0, 112, 112); paintThing(x, thing, 8, 8, 96, cond); return c; };
 const LABEL_CLASS = { Ripe: 'ripe', 'Not ripe yet': 'unripe', Rotten: 'rotten' };
@@ -198,20 +236,23 @@ async function pickApple(a, d, me, o) { const grip = () => pip.parts.arm.grip.ge
   a.mesh.position.copy(spot); sound('bonk', { gain: 0.35 }); if (a.thing.truth === 'Ripe') { clover.chew(); sound('bleat', { gain: 0.5 }); } }
 // a run: Pip travels the row in about sec seconds and decides every apple; reactions are the first run's only
 async function runRow(how, sec, o = {}) { const me = ++flow; busy = true; mode = 'run'; live(false); closePopover(); card.hide(); cardOpen = false; clearResult(); hideIdeas(); hideBubbles(); setTray([]); hideRunBtn(); showTries(false);
-  const r = runOf(how); resetRow(); camTo('row'); eyeCorner('top'); eye.el.style.display = ''; bookScale(true);
+  const r = runOf(how); resetRow(); camTo('row'); eyeCorner('top'); eyeOn(true); bookScale(true);
   const dById = Object.fromEntries(r.out.map((d) => [d.thing.id, d])); const fired = new Set(), st = { n: 0 }, oh = { n: 0 }, fast = sec < 9;
+  // repair, 8 Dec (proud test, round 1): every apple's flight and the cut to the heap are kept, and the run ends only when all of them have
+  // landed, so that the result is never laid out while an apple is still in the air or the camera is still at the heap on a slow computer
+  const picks = [];
   let throws = 0, cutting = false; const z0 = P.runFrom, z1 = P.runTo, lanterns = o.lanterns ? O.lanterns.filter((l) => l.k < 1) : [];
   const t0 = O.time(), t1 = o.toTime || t0;
   await tw(sec, (k) => { if (me !== flow) return; const z = z0 + (z1 - z0) * k; pip.position.set(P.laneX, Y(P.laneX, z), z); trolley.position.set(P.laneX, Y(P.laneX, z + 1.05), z + 1.05);
     if (t1 !== t0) O.setTime(t0 + (t1 - t0) * k);
     for (const l of lanterns) if (l.k < 1 && l.position.z > z - 1.2) { O.lightLantern(l, 1); if (lanterns.indexOf(l) % 3 === 0) sound('chime', { gain: 0.18 }); }
     for (const a of ROW) { if (fired.has(a.thing.id) || z > a.home[2] + 0.55) continue; fired.add(a.thing.id); const d = dById[a.thing.id];
-      pickApple(a, d, me, { fast, inCrate: st, onHeap: oh });
+      picks.push(pickApple(a, d, me, { fast, inCrate: st, onHeap: oh }));
       if (o.react) { if (d.goes === 'heap' && d.thing.truth === 'Ripe') { throws++;
-          if (throws === 1) { cutting = true; (async () => { await wait(0.55); if (me !== flow) return; camTo('heap'); await wait(1.35); if (me !== flow) return; camTo('row'); cutting = false; joe.face('o'); joe.pose('hold'); })(); }
+          if (throws === 1) { cutting = true; picks.push((async () => { await wait(0.55); if (me !== flow) return; camTo('heap'); await wait(1.35); if (me !== flow) return; camTo('row'); cutting = false; joe.face('o'); joe.pose('hold'); })()); }
           if (throws === 2) { nell.face('wince'); tw(1.2, (q) => { nell.rotation.z = Math.sin(q * Math.PI * 3) * 0.12 * (1 - q); }); sound('hm', { gain: 0.4 }); } }
         if (d.goes === 'tree' && d.thing.kind === 'greening' && !bubbles.has('kit')) { kit.face('open'); kit.pose('point'); bubble('kit', W.kit, 3); } } } });
-  if (me !== flow) return null; pip.lamp('sure'); eye.unsure(false);
+  if (me !== flow) return null; await Promise.all(picks); if (me !== flow) return null; pip.lamp('sure'); eye.unsure(false);
   if (me !== flow) return null;
   return r; }
 
@@ -228,12 +269,35 @@ function layout(t) { const r = t.r; const kinds = r.out.filter((d) => d.goes ===
   let h = 0; for (const d of r.out) { const a = byId[d.thing.id]; s.g.attach(a.mesh); a.mesh.rotation.set(0, 0, 0);
     if (d.goes === 'truck') a.mesh.visible = false; else if (d.goes === 'heap') { a.mesh.visible = true; a.mesh.position.set(...O.heapSpot(h++)); } else { a.mesh.visible = true; a.mesh.position.set(...a.home); } }
   for (const c of trolley.children.filter((c) => c.userData && c.userData.thing)) c.visible = false;
-  pip.position.set(44.7, Y(44.7, 11.4), 11.4); pip.rotation.y = 2.6; trolley.position.set(45.3, Y(45.3, 12.2), 12.2); trolley.rotation.y = 0.6; }
+  // (proud plan, round 2, item 3) Pip does not join the group by the truck: it stands alone in the left foreground, its feet at about x 350,
+  // y 480 of the picture (the ground there, found by a ray from the orchard camera), turned three quarters towards the child (45 degrees from
+  // facing the camera, towards the trees) and looking up at the tree; the lamp is as before
+  pip.position.set(PIP_RES[0], Y(...PIP_RES), PIP_RES[1]);
+  { const e = O.cams.orchard.eye, tr = atTree(), f = Math.atan2(e[0] - PIP_RES[0], e[2] - PIP_RES[1]), g = Math.atan2(tr.x - PIP_RES[0], tr.z - PIP_RES[1]), d = Math.atan2(Math.sin(g - f), Math.cos(g - f));
+    pip.rotation.y = f + Math.sign(d) * Math.min(Math.abs(d), Math.PI / 4); pip.updateMatrixWorld(true); pip.lookAt3(tr.x, tr.y + 0.6, tr.z); }
+  trolley.position.set(45.3, Y(45.3, 12.2), 12.2); trolley.rotation.y = 0.6; }
+const PIP_RES = (() => { const q = QS.get('pipres'); return q ? q.split(',').map(Number) : [39.14, 12.89]; })();
 // where each board stands, and where a wrong apple's ring is drawn
 const atTruck = () => truck.localToWorld(new THREE.Vector3(0, 1.9, -1.1)), atHeap = () => O.farm.compost.position.clone().add(new THREE.Vector3(0.6, 1.2, 0)), atTree = () => O.rowTrees[1].position.clone().add(new THREE.Vector3(1.6, 2.7, 0));
 const BOARD_AT = { truck: [atTruck, 0], truck2: [atTruck, 52], heap: [atHeap, 0], tree: [atTree, 0] };
 function wrongOf(r) { return r.out.filter((d) => (d.thing.truth === 'Ripe' && d.goes !== 'truck') || (d.thing.truth === 'Rotten' && d.goes === 'truck')); }
-async function showResult(t, me, o = {}) { mode = 'result-in'; for (const e of resultEls) unanchor(e); resultEls.length = 0; markEl.hidden = true; layout(t); await camTo('orchard', o.glide ?? 1.0); if (me !== flow) return;
+// (proud plan N2) Pip's eye shows only while Pip looks at an apple (the run) and in the photograph step; it fades out in 0.3 seconds otherwise
+function eyeOn(on) { const e = eye.el; clearTimeout(eyeOn.t); e.style.transition = 'opacity .3s ease';
+  if (on) { e.style.display = ''; requestAnimationFrame(() => { e.style.opacity = '1'; }); } else { e.style.opacity = '0'; eyeOn.t = setTimeout(() => { e.style.display = 'none'; }, 300); } }
+// (proud plan N1) in the orchard result nobody stands between x 430 and x 760 of the picture: whoever would joins the group by the truck,
+// to the right of x 780, at least 0.8 units from the next person, turned to the trees
+const HOMES = new Map([rosa, nell, biscuit].map((p) => [p, { pos: p.position.clone(), ry: p.rotation.y, pose: p.userData.pose }]));
+const MID_SLOTS = [[44.9, 11.6], [43.7, 11.9], [45.9, 12.4], [44.5, 12.7]];
+const pcam = new THREE.PerspectiveCamera(50, 1, 0.05, 900);
+function orchardX(p) { const v = O.cams.orchard, W_ = view.clientWidth || 1280, H_ = Math.max(1, view.clientHeight || 528), asp = W_ / H_, ref = 1280 / 528;
+  const tanH = Math.tan(v.fov * Math.PI / 360) * (asp >= ref ? asp : ref); pcam.aspect = asp; pcam.fov = 2 * Math.atan(tanH / asp) * 180 / Math.PI; pcam.position.set(...v.eye); pcam.lookAt(...v.at); pcam.updateMatrixWorld(); pcam.updateProjectionMatrix();
+  v3.copy(p).project(pcam); return (v3.x + 1) / 2 * W_ * 1280 / W_; }
+function clearMiddle() { const spots = [kit, mina, joe].map((p) => [p.position.x, p.position.z]); let i = 0;
+  for (const p of [rosa, nell, biscuit, kit, mina, joe]) { const head = p.position.clone(); head.y += 0.8; const x = orchardX(head); if (x < 430 || x > 760) continue;
+    while (i < MID_SLOTS.length) { const sl = MID_SLOTS[i++]; if (spots.every(([a, b]) => Math.hypot(a - sl[0], b - sl[1]) >= 0.8) && orchardX(new THREE.Vector3(sl[0], Y(sl[0], sl[1]) + 0.8, sl[1])) > 780) {
+      standAt(p, sl, [42.3, 0, 3.0]); if (p !== biscuit) p.pose('stand'); else if (p.sit) p.sit(); if (p === nell) nell.rotation.z = 0; spots.push(sl); break; } } } }
+function homeAgain() { for (const [p, h] of HOMES) { p.position.copy(h.pos); p.rotation.y = h.ry; if (p !== biscuit && h.pose) p.pose(h.pose); } }
+async function showResult(t, me, o = {}) { mode = 'result-in'; for (const e of resultEls) unanchor(e); resultEls.length = 0; markEl.hidden = true; layout(t); eyeOn(false); clearMiddle(); await camTo('orchard', o.glide ?? 1.0); if (me !== flow) return;
   busy = false; live(true); shownTry = t; drawRings(t);
   // the evidence first: the boards, one after another, then Florence's counts, then the mark
   const bs = boardsOf(t.r); for (const b of bs) { const el = document.createElement('div'); el.className = 'board'; el.dataset.n = b.n; el.innerHTML = `<b>${b.text}</b><i></i>`; const [w, dy] = BOARD_AT[b.at]; resultEls.push(anchor(el, w, { dy, clampR: b.at.startsWith('truck') ? 206 : 0 })); sound('knock', { gain: 0.3 }); await wait(o.quick ? 0.05 : 0.35); if (me !== flow) return; }
@@ -292,7 +356,7 @@ function showIdeaPlates() { for (const a of ideaAnchors) unanchor(a); ideaAnchor
 function separatePlates() { placeAll(); const els = ideaAnchors.map((a) => a.el).sort((p, q) => p.offsetLeft - q.offsetLeft); for (let i = 1; i < els.length; i++) { const p = els[i - 1], q = els[i], need = p.offsetLeft + p.offsetWidth + 12 - q.offsetLeft; if (need > 0) { const a = ideaAnchors.find((x) => x.el === q); a.dx += need; } } placeAll(); }
 function hideIdeaPlates(on) { for (const a of ideaAnchors) a.el.style.display = on ? 'none' : ''; }
 function hideIdeas() { for (const a of ideaAnchors) unanchor(a); ideaAnchors = []; }
-function sendHome() { peopleOut = false; seat.visible = false; hideIdeas(); summerCrate.visible = false; slate.visible = false; standAt(kit, [42.1, -1.2], [45, 0, -1.2]); standAt(mina, [42.1, -6.6], [45, 0, -6.6]); standAt(joe, [41.5, 4.3], [45, 0, 3]);
+function sendHome() { peopleOut = false; seat.visible = false; homeAgain(); hideIdeas(); summerCrate.visible = false; slate.visible = false; standAt(kit, [42.1, -1.2], [45, 0, -1.2]); standAt(mina, [42.1, -6.6], [45, 0, -6.6]); standAt(joe, [41.5, 4.3], [45, 0, 3]);
   kit.pose('basket'); mina.pose('basket'); joe.pose('hold'); for (const p of [kit, mina, joe]) { p.face('smile'); for (const c of p.joints.armL.hand.children) c.visible = true; } }
 async function chooseIdea(id) { if (busy || mode === 'run') return; closeCard(); decided(`idea:${id}`); sound('click', { gain: 0.5 }); hideBubbles(); ideasOrder.push(id);
   if (id === 'camera') { tried.add('camera'); return photoStep(); }
@@ -319,7 +383,7 @@ for (const ph of O.photos) { const m = new THREE.Mesh(plateGeo, PLATE); const r 
 function facePlates() { const e = VIEWS.photo().eye; for (const ph of O.photos) if (ph.plate.rotation.x === 0) ph.plate.lookAt(e[0], ph.plate.position.y, e[2]); }
 const counter = document.createElement('div'); counter.className = 'count';
 let labelling = null;
-async function photoStep() { const me = ++flow; busy = true; live(false); mode = 'photo-in'; closeCard(); clearResult(); hideIdeas(); hideBubbles(); showTries(false); setTray([]); summerCrate.visible = false; slate.visible = false;
+async function photoStep() { const me = ++flow; busy = true; live(false); mode = 'photo-in'; closeCard(); clearResult(); hideIdeas(); hideBubbles(); showTries(false); setTray([]); summerCrate.visible = false; slate.visible = false; homeAgain();
   // Grandad Joe sits on an upturned crate in the near left corner, camera in hand, his face just under Pip's book
   standAt(joe, P.joePhoto, [46.4, 0, 5.8]); seat.position.set(joe.position.x, joe.position.y + 0.2, joe.position.z); seat.rotation.y = joe.rotation.y; seat.visible = true; joe.pose('sit'); joe.face('smile');
   standAt(kit, [44.0, 9.6], [46, 0, 8]); standAt(mina, [44.4, 10.3], [46, 0, 8]); kit.pose('stand'); mina.pose('stand');
@@ -332,7 +396,7 @@ function photoAt(px, py) { const t = taken(); let best = null, bd = 64; for (con
 async function takePhoto(ph) { if (photos.length >= 6) { says([W.empty]); return; } mode = 'label'; labelling = ph; frameEl.hidden = true; canvas.style.cursor = ''; play('shutter'); setTimeout(() => play('windon'), 260);
   // a white flash on the apple only
   const c = ph.mesh.children[0]; c.getWorldPosition(v3); v3.y += (c.userData.r || 0.1) * 0.9; const [x, y] = toScreen(v3); const f = document.createElement('div'); f.className = 'flash'; f.style.left = `${x - 60}px`; f.style.top = `${y - 60}px`; hud.append(f); setTimeout(() => f.remove(), 700);
-  eye.show(ph.thing, { shadow: ph.thing.shadow }); eye.unsure(false); bubble('joe', joeSays(ph.thing), 60); joe.face('open'); setTimeout(() => joe.face('smile'), 700);
+  eyeOn(true); eye.show(ph.thing, { shadow: ph.thing.shadow }); eye.unsure(false); bubble('joe', joeSays(ph.thing), 60); joe.face('open'); setTimeout(() => joe.face('smile'), 700);
   const bs = LABELS.map((l) => { const b = btn(l, 'sun', () => labelPhoto(l)); b.dataset.role = `label:${l}`; return b; }); counter.textContent = W.left(6 - photos.length); const row = document.createElement("div"); row.className = "labelrow"; row.append(...bs); const col = document.createElement("div"); col.className = "col labelcol"; col.append(counter, row); setTray([col]); says([W.labelNow]); }
 function labelPhoto(label) { if (mode !== 'label' || !labelling) return; const ph = labelling; labelling = null; decided(`photo:${ph.thing.id}=${label}`); sound('click', { gain: 0.5 });
   photos.push({ apple: ph.thing.id, label }); const c = ph.mesh.children[0]; c.getWorldPosition(v3); const [x, y] = toScreen(v3); mode = 'photo'; drawBook([x, y]); refreshPhotoPlates();
@@ -361,13 +425,26 @@ async function anotherIdea() { if (busy) return; decided('another'); setTray([])
 // ---- sending the truck ------------------------------------------------------------------------------------------------------------------------------
 async function sendTruck() { if (busy || !shownTry) return; const me = ++flow; busy = true; mode = 'truck'; live(false); closeCard(); setTray([]); showTries(false); hideIdeas(); hideBubbles(); for (const a of ringAnchors) unanchor(a); ringAnchors = [];
   for (const e of resultEls) unanchor(e); resultEls.length = 0; markEl.hidden = true; const t = shownTry; saveRecord(t, true);
-  standAt(rosa, P.rosaTruck); rosa.pose('stand'); rosa.face('smile'); for (const [k, at] of Object.entries(P.wave)) { standAt(people[k], at); people[k].pose('stand'); people[k].face('grin'); } nell.position.y = Y(...P.wave.nell); nell.rotation.z = 0;
+  standAt(rosa, P.rosaTruck); rosa.pose('stand'); rosa.face('smile'); for (const [k, at] of Object.entries(P.wave)) { standAt(people[k], at); people[k].pose('stand'); people[k].face('grin'); } standAt(nell, NELL_WAVE); nell.position.y = Y(...NELL_WAVE); nell.rotation.z = 0;
   O.faceTo(rosa, truck.position.x, truck.position.z); await tw(0.8, (k) => { truck.tailgate.rotation.x = 1.45 * (1 - ease(k)); }); play('thunk'); if (me !== flow) return;
-  truck.lights(1); play('toot'); play('hum'); for (const p of [kit, mina, joe, nell, rosa]) p.wave(2.4); pip.wave();
-  // it pulls away slowly, turns down the lane towards the gate and rolls out of the picture on the right, all in six seconds
+  truck.lights(1); play('toot'); play('hum');
+  // (proud plan N3) the family turn to watch the truck go, and the camera glides in 1.5 seconds to a low view behind and beside them
+  for (const p of [kit, mina, joe, nell, rosa]) O.faceTo(p, SEND.look[0], SEND.look[2]); pip.position.set(SEND.pipBack[0], Y(SEND.pipBack[0], SEND.pipBack[1]), SEND.pipBack[1]); O.faceTo(pip, SEND.look[0], SEND.look[2]);
+  pole.visible = true; for (const p of [kit, mina, joe, nell, rosa]) p.wave(2.4); pip.wave(); camTo('sendoff', 1.5);
+  // it pulls away slowly, turns down the lane towards the gate and rolls away, all in six seconds
   const h0 = truck.rotation.y; let lastK = 0; says(truckWords(t.r));
   await tw(6.0, (k) => { const dk = k - lastK; lastK = k; const speed = 2 + 14 * k; const h = h0 - 0.75 * ease(Math.min(1, k * 1.6)); truck.rotation.y = h;
-    truck.position.x += Math.sin(h) * speed * dk * 6 * 0.5; truck.position.z += Math.cos(h) * speed * dk * 6 * 0.5; truck.position.y = Y(truck.position.x, truck.position.z); }); if (me !== flow) return;
+    truck.position.x += Math.sin(h) * speed * dk * 6 * 0.5; truck.position.z += Math.cos(h) * speed * dk * 6 * 0.5; truck.position.y = Y(truck.position.x, truck.position.z);
+    if (k > 0.3 && k < 0.34) for (const p of [kit, mina, nell]) p.wave(2.0); }); if (me !== flow) return;
+  // (proud plan N3) when the truck has gone the family turn round to the child in 0.6 seconds: Pip in front and middle holding up a russet,
+  // Biscuit sitting in front of Mina, Grandad Joe behind on the right with his camera, Nell behind on the left
+  truck.visible = false; const gp = SEND.group, from = new Map([...Object.entries(gp)].map(([k]) => { const o = k === 'pip' ? pip : k === 'biscuit' ? biscuit : people[k]; return [k, { o, p: o.position.clone(), ry: o.rotation.y }]; }));
+  for (const [k, f] of from) { if (k !== 'pip' && k !== 'biscuit') f.o.pose('stand'); }
+  russet.visible = true; pip.parts.arm.sh.rotation.set(-2.3, 0, 0.15); pip.parts.arm.el.rotation.set(-0.2, 0, 0); pip.lamp('sure'); pip.face('proud');
+  const E2 = SEND.family().eye; camTo('family', 0.6);
+  await tw(0.6, (k) => { const e = ease(k); for (const [key, f] of from) { const to = gp[key]; const x = f.p.x + (to[0] - f.p.x) * e, z = f.p.z + (to[1] - f.p.z) * e; f.o.position.set(x, Y(x, z), z);
+    const want = Math.atan2(E2[0] - to[0], E2[2] - to[1]); let d = want - f.ry; d = Math.atan2(Math.sin(d), Math.cos(d)); f.o.rotation.y = f.ry + d * e; } }); if (me !== flow) return;
+  if (biscuit.sit) biscuit.sit(); joe.pose('hold'); for (const p of [kit, mina, nell, rosa]) p.face('grin'); joe.face('smile'); pip.hop();
   busy = false; mode = 'end'; const tray = []; if (FRAMED && NEXT) { const n = btn(NEXT, 'sun', () => { C.moveOn++; try { window.parent.postMessage({ robotFarm: 'next', part: PART }, '*'); } catch (e) { /* fine */ } }); n.dataset.role = 'next'; tray.push(n); }
   else { const pa = btn(W.again, 'sun', () => { C.moveOn++; location.reload(); }); pa.dataset.role = 'again'; tray.push(pa); }
   setTray(tray); jingle(); live(true); if (!endCounted) { endCounted = true; try { if (FRAMED) window.parent.postMessage({ robotFarm: 'end', part: PART }, '*'); } catch (e) { /* played by itself */ } } }
@@ -384,7 +461,7 @@ async function startHarvest() { if (busy || mode !== 'start') return; hideRunBtn
 
 // ---- every frame --------------------------------------------------------------------------------------------------------------------------------------
 function bookScale(small) { bookbox.classList.toggle('small', !!small); }
-s.tick = (t, dt) => { O.tick(t, dt); if (s.sky) s.sky.tick(t, cam.position); toys.tick(t); placeAll(); };
+s.tick = (t, dt) => { O.tick(t, dt); lampLight.intensity = O.lanterns.some((l) => l.k >= 1) ? 9 : 0; lanternG.rotation.z = Math.sin(t * 1.7) * 0.07; lanternG.rotation.x = Math.sin(t * 1.3 + 1) * 0.04; if (s.sky) s.sky.tick(t, cam.position); toys.tick(t); placeAll(); };
 let ptr = null;
 canvas.addEventListener('pointermove', (e) => { const r = view.getBoundingClientRect(); ptr = { x: e.clientX - r.left, y: e.clientY - r.top };
   if (mode === 'photo') { frameEl.hidden = false; frameEl.style.left = `${ptr.x - 60}px`; frameEl.style.top = `${ptr.y - 46}px`; canvas.style.cursor = 'none'; } });
@@ -430,6 +507,8 @@ const setStepName = (n) => { farm_.step = n; };
 
 // ---- start ----------------------------------------------------------------------------------------------------------------------------------------------
 setScene(s); start(); ambience(17.5); resetRow(); drawBook(); bookScale(true); eyeCorner('top');
+// Pip's eye is never an empty box: from the first moment it shows, as a mosaic, the first apple of the row that Pip is facing (proud test, round 1)
+{ const dir = Math.sign(P.runTo - P.runFrom) || -1, first = [...ROW].sort((a, b) => dir * (a.home[2] - b.home[2]))[0]; if (first) eye.show(first.thing, { shadow: first.thing.shadow }, { now: true }); }
 requestAnimationFrame(() => requestAnimationFrame(() => $('fade').classList.add('gone')));
 // a far crackle of fire under the evening, now and then
 setInterval(() => { if (mode !== 'end') play('crackle'); }, 9000);
