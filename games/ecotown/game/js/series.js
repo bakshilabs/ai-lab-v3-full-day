@@ -47,9 +47,11 @@ export const SCENES = [
 // What has been done, from the saved town (or null): for the ticks on the start page.
 // levelsDone: how many of the new Eco Town game's six levels are done on this device (null on a page that does not know); it decides the town's tick in place of the old game's save
 // partsDone: the ids of parts 2 to 6 that their own game on this device records as finished (gamesDone below); each counts as done like a finished module
-export function progress(save, welcomeSeen = false, levelsDone = null, partsDone = []) {
+// partsStarted: the ids of parts 2 to 6 that their own game on this device records as part-way through (gamesStarted below); done wins over started
+export function progress(save, welcomeSeen = false, levelsDone = null, partsDone = [], partsStarted = []) {
   const labs = save?.labs ? Object.values(save.labs).filter(Boolean).length : 0;
   const mods = { ...(save?.modules || {}) }; for (const id of partsDone || []) mods[id] = { ...(mods[id] || {}), done: true };
+  for (const id of partsStarted || []) mods[id] = mods[id] || {};
   const state = (done, started) => (done ? 'done' : started ? 'started' : 'new');
   const townDone = levelsDone !== null ? levelsDone >= 6 : (labs >= 6 || !!save?.sessionDone || !!save?.completeShown);
   return {
@@ -77,6 +79,18 @@ export const GAME_DONE = {
 };
 export function gamesDone(get) {
   return Object.entries(GAME_DONE).filter(([, [key, fin]]) => { try { return !!fin(JSON.parse(get(key) || 'null')); } catch { return false; } }).map(([id]) => id);
+}
+// Which of parts 2 to 6 are part-way through: at least one of its steps or levels has ended on this device, read from the same records as GAME_DONE
+// (docs/redesign/START-PAGE-STARTED-STATE.md). Nothing is written. A missing or broken record counts as not started.
+export const GAME_STARTED = {
+  roads: ['citystreets.game.v1', (v) => Number.isInteger(v) && v >= 1],
+  drone: ['skyroutes.game.v1', (v) => Array.isArray(v) && v.length >= 1],
+  robots: ['robotfarm.game.v1', (v) => Array.isArray(v) && v.length >= 1],
+  film: ['wildlife.game.v1', (v) => Array.isArray(v?.done) && v.done.length >= 1],
+  power: ['powercity.v1', (v) => Array.isArray(v?.done) && v.done.length >= 1],
+};
+export function gamesStarted(get) {
+  return Object.entries(GAME_STARTED).filter(([, [key, fin]]) => { try { return !!fin(JSON.parse(get(key) || 'null')); } catch { return false; } }).map(([id]) => id);
 }
 export const LABEL = { done: '✓ Done', started: '▶ Carry on', new: 'Not started yet', soon: 'Coming soon' };
 

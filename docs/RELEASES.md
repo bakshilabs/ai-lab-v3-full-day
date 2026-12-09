@@ -2,6 +2,22 @@
 
 Each build carries a version, the commit it was built from and the date. They show at the foot of the game's menu. Feedback should quote them. The version number is in `games/ecotown/package.json`.
 
+## Closing the open items of the repairs (released 9 December 2026)
+
+The owner said "close open items". A Fable design agent wrote what to do for each item that the repairs had left open (the last sections of the two `PROUD-PLAN.md` files and `docs/redesign/START-PAGE-STARTED-STATE.md`), and Opus builders carried it out on the MacBook by editing code only; the main session ran their picture commands.
+
+- Robot Farm: the Harvest Supper sign stands on a tall post at the east end of the supper table with its name on two lines, so it no longer stands over Fern's and Nell's paths and both walk on the map. The turning outline of "Back to the farm map" at the end of New Season Harvest is 19 pixels inside the window at both screen sizes.
+- Wildlife Detective, the boat ride: the deer stands on the south bank, clear of the lamp post, and is 129 pixels tall. The dragonfly is smaller than before, flies ahead of the boat clear of the frog, the lily pad and the ducks, and darts when clicked. The brightness rule was changed by the design agent to a mean of at least 85 with at most 25 per cent dark, and the pictures meet it (88.6, 93.9 and 101.7).
+- Wildlife Detective, toys: every toy has been measured answering a real click (it starts once with one sound within a tenth of a second, moves, and comes back to rest), with a script in each level (`toyshot.mjs`). The lifted branch at the jetty now dips and drops water when clicked.
+- Start page: parts 2 to 6 show "Carry on" once the child has begun that game (`gamesStarted` in `js/series.js`).
+- Wildlife Detective passed a whole play on the built site on the MacBook. Robot Farm passed levels 0 to 3 there; the Mac's safety check refused the play of level 4, and the same play in the cloud copy was too slow to finish Water Predictor, so levels 4 to 6 have not been played on the built site since this change. Those levels were checked only in the source copy: the closing check played New Season Harvest to its end and measured the maps at both screen sizes with no problems. Asked whether to release without that play, the owner said "ok".
+
+Still open:
+
+- Robot Farm: at the smaller screen size (1280 by 720) the Training Table sign stands by the barn's corner, 166 to 183 pixels from its planned place (the plan allows 90), because its opened name would otherwise lie over the new Harvest Supper sign. The main session accepted this from the picture.
+- Wildlife Detective: the dragonfly is 104 pixels wide at one point of the ride, against the 110 the plan asks. The one reed blade at the corner of the heap's frame in The Rescue Plan was accepted by the design agent as it is. The kingfisher's post only just meets its toy rule.
+- Movement and sound in all the games still need a person to play.
+
 ## Repairs of the known faults of the 9 December release (released 9 December 2026)
 
 The owner said "repair the known faults". A Fable design agent wrote the repairs for Wildlife Detective (the last section of its `PROUD-PLAN.md`), and Opus builders carried them out on the MacBook by editing code only; the main session ran their picture commands. Each game then passed a whole play, and a whole play on the built site.
