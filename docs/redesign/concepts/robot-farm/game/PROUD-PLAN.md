@@ -462,3 +462,77 @@ The earlier questions in part 6 above (the first screen's sentence, Florence's b
 
 1. **Where the market truck waits at the supper.** So that the child can see its lights leave, item 1 lets the truck wait on Farm Road just north of the farmyard at the supper, while the farm map shows it at the gate after New Season Harvest. The two places are never seen together. If you would rather the truck always leaves from the gate, the farmhouse hides it from the yard, and the good night would have to be seen from somewhere else.
 2. **The moon.** In Harvest Supper the moon stands by the barn while the child reads the book, and low beside the farmhouse at the good night, because the two views look opposite ways and one moon cannot be in both. It changes place while it is out of the picture. Say if you would rather it stayed by the barn and was left out of the last picture.
+
+# Closing the open items (9 December)
+
+Written on 9 December 2026 by a design agent who did not build the game, after the owner said "close open items". I looked at `pictures/repairs-r2-3/play/050-map-after-4-water-predictor-4-seconds-later.jpg` and `pictures/repairs-r2-2/play/061-harvest-end.jpg`, and I read `game/game.js` (`LEVELS`, `makeMap`, `buildMarks`, `fitPaths`, `styleSigns`, `unclutter`), `game/game.css`, the style of New Season Harvest and of Water Predictor, `QUESTIONS.md` points 34 and 36 to 39, and the last section of `NOTES.md`. The rules at the top of this plan hold. Builders change only what is written here. Builders edit code only; the main session runs the picture commands. No item needs new words.
+
+## A. The Harvest Supper sign, and Fern and Nell on the map
+
+### What is wrong
+
+The yard on the screen is only about 120 pixels wide between Pip at the barn doors (about x 576 to 593) and the farmhouse (about x 715 to 810), and Grandad Joe, Kit, Mina and Biscuit stand in it. A board that is one line of words ("Harvest Supper", about 220 pixels wide with its picture) cannot stand there, so `unclutter` pushes it east, over the farmhouse wall, with its bottom edge at about y 270. There it hides Nell on the porch (about x 728 to 744, y 240 to 275), it reads as the farmhouse's sign, and it lies over the whole of Nell's walk and just touches the top of Fern in the greenhouse (about y 270), so `fitPaths` leaves both with no path.
+
+### The decision
+
+The sign moves; the paths do not change. The sign stands on a tall post planted in the yard at the east end of the supper table, with its board high above the yard, in the free strip of picture between the Training Table sign and the New Season Harvest sign and above the "Picture books" plate. While it is locked or open its name is set on two lines ("Harvest" above "Supper"), so that the board is narrow enough for that strip. The owner's rule is that clear words come before space and words may wrap. The post, planted in the yard to the left of the farmhouse, is what ties the sign to the yard.
+
+With the board's bottom edge at about y 190 to 205, Nell (top about y 240) and Fern (top about y 270) are clear of it, and both walk their whole paths with no change to `walkers`.
+
+### What to build, in `game/game.js` and `game/game.css`
+
+1. **A mark on the level.** In `LEVELS`, the Harvest Supper entry gains `wrap: true`. Its `at` and its `sign: [12.2, -17.5]` stay as they are.
+2. **The two lines.** In `makeMap`, where each sign's plate is made, add `if (L.wrap) p.el.dataset.two = '1';`. Do not add a class, because `window.game.signState()` returns the class names and the play script reads them. In `game.css` add one rule at the end: `.plate.sign[data-two="1"]:not(.played) .nm { white-space: normal; width: min-content; line-height: 1.05; text-align: left; }`. The open board keeps its height of 52 pixels and the locked sign keeps its height; two lines of 17 or 19 pixels fit inside both. The played tile is not changed (its name still opens on one line under the pointer).
+3. **The measure.** In `boxAt` in `unclutter`, when `L.wrap` is true and the state is not `played`, the width of the name is `Math.max(tw('Harvest', px), tw('Supper', px))` in place of `tw(n, px)`, where `px` is 17 for open and 19 for locked. Write it as the widest single word of `L.name` (split on a space), not with the two words typed in. The heights `hh` do not change.
+4. **Where it may stand.** In `unclutter`, where `opts` is built, the sign whose level has `wrap` gets its own short list in place of the full grid:
+   - locked or open: heights `[12, 13, 11]`, `dx` in `[3, 1.5, 4.5, 0]`, `dz` only `0`;
+   - played: heights `[12, 13, 11]`, `dx` in `[0, 1.5, -1.5]`, `dz` only `0`.
+   Each entry is costed exactly as the grid's entries are now (the same `d`, the same `NEAR_HOME` rule). The other five signs keep the full grid and settle round this one.
+5. **Nothing else changes.** `KEEP_CLEAR`, `NEAR_HOME`, `ROBOT_SPOTS`, the "Picture books" plate, `walkers`, `fitPaths` and its 6-pixel margin stay as they are. The cached placements (`SIGN_SPOTS`, `SIGN_BOXES`) are worked out afresh by the new code, because they are kept only in memory.
+
+Where I expect it to land at 1280 by 720, so that the builder can tell a mistake from a pass: locked or open, the post's top at about x 707, y 190 to 203, the board from about x 624 to 790; played, the tile at about x 652 to 724 with its bottom edge at about y 190 to 203.
+
+### Answers to the builder's questions
+
+- **Point 34 (the order in which the sign gives way).** It is no longer needed. The short list in step 4 replaces it. The "Picture books" plate does not move.
+- **Point 36 (which bench Fern rolls along).** Fern stays in the greenhouse aisle, as built. Fern can be seen there through the glass, and it is Fern's own work place.
+- **Point 37 (the ends of the paths).** Accepted as built: Pip's 4 units south along the barn doors, Digby from x -35 to x -26, Drip to 1 unit short of the nearest bed, and Nell from the porch to (14.0, -9.0).
+- **Point 38 (the diary and "holds a flag or a probe").** Accepted as built. Nothing is held in that level, so no further condition is needed.
+- **Point 39 (Fern and Nell under the sign).** The paths do not change. The sign moves, and both then walk their whole paths.
+
+### Proof
+
+The main session runs the whole play at 1280 by 720 into a new pictures folder, and four single map pictures at 1366 by 768 by address (`?map=1`, `?map=4`, `?map=5`, `?map=6`). For the map after Training Table, the map after Water Predictor and the picture 4 seconds later, the map before Harvest Supper, and the finished night map, the log prints `window.game.clash`, `window.game.signFeet`, `window.game.signSpots()` and `window.game.walkers()`. The item is met when all of these are true:
+
+1. `window.game.clash` is empty in every one of those maps, at both sizes.
+2. The sixth number of `window.game.signFeet` is 90 or less in every one.
+3. On the map after Water Predictor, `walkers()` gives Fern `clip` 1 and Nell `clip` 0.9 or more, each with an empty `why`, and the place (`at`) of each differs by at least 3 pixels between the two pictures taken 4 seconds apart.
+4. By eye in each picture: the board or tile stands wholly above the "Picture books" plate; it covers no person, no robot, no lit window and no other sign; its post stands in the yard to the left of the farmhouse wall; Nell on the porch is in plain view; the two lines of the name are whole inside the open board, and white with the dark edge when locked.
+5. On the finished night map the tile does not touch the moon, and with the pointer on the tile its opened name lies over no other sign.
+6. The day maps are otherwise unchanged: the other five signs each stand within 90 pixels of their places (`signFeet`), and the Training Table sign still stands over the barn doors.
+
+### If the first values do not meet the proof
+
+1. If Fern or Nell still has `clip` 0 and `why` names Harvest Supper: take height 11 out of both lists, leaving `[12, 13]`.
+2. If `clash` is not empty in any state, or condition 4 fails: add `dx` 6 and -1.5 and height 16 to the locked and open list, and let this one sign's foot stand up to 110 pixels from its place (the limit the round 2 plan already allowed for it).
+3. If Fern is still without a path after rung 2: Fern's walker becomes `a: [13.6, 0.9], b: [13.6, 4.4]` with `stops: [0.5]`, which is the west side of the bench of potted plants outside the greenhouse door, beside plants D, E and F. Nell then stands still on the porch, and the builder reports the numbers. Nothing further is tried.
+
+If the two-line name looks wrong in the picture (a line cut, or the board taller than 52 pixels), the builder does not change the look: the builder reports it with the picture and stops.
+
+## B. New Season Harvest: the turning outline of "Back to the farm map"
+
+In `pictures/repairs-r2-2/play/061-harvest-end.jpg` the button is whole, but its turning outline runs from about x 995 to x 1278 and touches the right edge of the window. Round 1 gave the outline room in Water Predictor and Harvest Supper with one rule in each level's style, `.tray { padding-right: 12px; }` (the last-but-one rule of `levels/4-water-predictor/level.css`, with the comment "room at the right end of the band, so that the turning outline round the last button is never cut by the window edge", and the same rule in Harvest Supper's style sheet).
+
+What to build: do the same here. New Season Harvest has no style sheet of its own; its style is the `<style>` block of `levels/5-new-season-harvest/index.html`. Add, after the existing `.tray { ... }` rule in that block, the line `.tray { padding-right: 12px; }` with the same comment.
+
+Proof: the picture of the end of New Season Harvest from the whole play, at 1280 by 720, and one by address at 1366 by 768. It is met when the play log no longer has the line "CLIPPED Back to the farm map by app ui" for this level, and when the outline's right edge is at least 4 pixels inside the window in both pictures.
+
+If it is not met: 16 pixels, then 20 pixels, and no more. If 20 pixels does not clear it, the outline is being cut by something other than the tray, and the builder reports what the play log names.
+
+## Words needed
+
+None.
+
+## Questions only the owner can answer
+
+None are new. The earlier ones (the opening's first sentence, Florence's band, the size of the Mission Debrief, the music) are still open and were not touched.

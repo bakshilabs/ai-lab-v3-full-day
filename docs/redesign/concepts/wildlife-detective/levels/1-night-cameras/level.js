@@ -170,6 +170,9 @@ const hW = worldAt(1110, 228, 3.7), hk = handle(H.shutter.pivot, [-0.14, -(H.win
 const branch = sunkenBranch(R.group, [R.buildings.jetty.end[0] + 2.4, -1.1, R.buildings.jetty.z + 0.4]); branch.scale.setScalar(0.85); branch.rotation.y = 1.1; branch.visible = false;
 // at dawn the branch comes up green with weed and dripping, so that it can never be taken for a plank of the jetty
 branch.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.lerp(new THREE.Color('#6f8f3a'), 0.65); } });
+// (closing the open items, 9 December, item E) whether the branch has been lifted at the jetty (it answers a click only then), whether its answer runs,
+// its dip now in radians, and the counts for window.wild.toyState
+let branchUp = false, branchBusy = false, branchDip = 0; const branchCount = { acts: 0, sounds: 0 };
 const NEST = nestBank(R.group), bankWeb = web(R.group, [NEST.hole[0] - 0.09, NEST.hole[1] - 0.02, NEST.hole[2]], Math.PI / 2, 0.24);
 let pole = null;
 
@@ -459,7 +462,7 @@ const DESK_DAWN = { eye: [...DESK.eye], at: [...DESK.at], fov: FOV };
 // ---- the five visits ----------------------------------------------------------------------------------------------------------------------------
 const homeOf = new Map(); const keepHome = (o) => { if (o && !homeOf.has(o)) homeOf.set(o, { p: o.position.clone(), r: o.rotation.y, v: o.visible }); };
 [dart, nib, flash, shoal].forEach(keepHome);
-function resetScenes() { for (const [o, h] of homeOf) { o.position.copy(h.p); o.rotation.y = h.r; o.visible = h.v; } branch.visible = false; branch.rotation.set(0, 1.1, 0); sunFill.visible = false; if (pole) { pole.removeFromParent(); pole = null; }
+function resetScenes() { for (const [o, h] of homeOf) { o.position.copy(h.p); o.rotation.y = h.r; o.visible = h.v; } branch.visible = false; branchUp = false; branch.rotation.set(0, 1.1, 0); sunFill.visible = false; if (pole) { pole.removeFromParent(); pole = null; }
   if (fishInBill) { fishInBill.removeFromParent(); fishInBill = null; } if (stem) { stem.removeFromParent(); stem = null; }
   ranger.position.set(RANGER_HOME.x, F, RANGER_HOME.z); ranger.rotation.y = RANGER_HOME.turn; ranger.scale.setScalar(RANGER_HOME.scale); ranger.sit(true); ranger.face('smile'); rangerNow(RANGER_HOME.draw); }
 let fishInBill = null, stem = null; const prints = [];
@@ -480,7 +483,7 @@ const SCENES = {
     dart.visible = true; dart.position.set(st.x - ax[0] * 1.6 + off[0], st.y, st.z - ax[1] * 1.6 + off[1]); await dart.goTo(st.x - ax[0] * 0.79 + off[0], st.z - ax[1] * 0.79 + off[1], 0.8); voice('patter'); dart.look(CAM.eye[0], CAM.eye[2]); },
   // the ranger hooks the dark shape with a pole and lifts the end of a mossy branch out of the water
   jetty: async () => { branch.visible = true; branch.rotation.set(0, 1.1, 0); pole = rake(R.group, [ranger.position.x + 0.35, J.y + 0.9, ranger.position.z - 0.1], { turn: 1.6 }); pole.rotation.z = -1.0; ranger.point(branch.position.x, 0, branch.position.z);
-    await tw(1.5, (k) => { const e = ease(k); branch.rotation.x = -0.45 * e; branch.rotation.z = 0.3 * e; branch.position.y = -1.1 + 1.9 * e; pole.rotation.z = -1.0 + 0.35 * e; }); R.ring(branch.position.x, branch.position.z, 1.2); voice('plop'); drips(branch, 3); },
+    await tw(1.5, (k) => { const e = ease(k); branch.rotation.x = -0.45 * e; branch.rotation.z = 0.3 * e; branch.position.y = -1.1 + 1.9 * e; pole.rotation.z = -1.0 + 0.35 * e; }); R.ring(branch.position.x, branch.position.z, 1.2); voice('plop'); drips(branch, 3); branchUp = true; },   // (closing the open items, item E) now it answers a click
   // trout flick over the stones, and the kingfisher dives from its branch and comes up with a fish
   riffle: async () => { flash.visible = true; shoal.position.set(flash.position.x - 0.3, -0.3, flash.position.z + 0.2); const h = flash.position.clone(), w = [h.x + 0.1, 0.0, h.z + 0.25];
     await wait(0.6); voice('kingfisher'); await tw(0.35, (k) => { flash.position.set(h.x + (w[0] - h.x) * k, h.y + (w[1] - h.y) * k * k, h.z + (w[2] - h.z) * k); flash.body.rotation.x = k * 1.2; });
@@ -529,6 +532,21 @@ function rangerBox() { const W = view.clientWidth, H = view.clientHeight, vr = v
 const life = alive(s, R); life.add(spot);
 board.act = () => { voice('chink'); boardEl.classList.remove('jig'); void boardEl.offsetWidth; boardEl.classList.add('jig'); return Promise.resolve(); }; life.add(board);
 scr.act = () => { beep(1500, 0.02, 'square', 0.02); scr.setGlow(openN ? 1.25 : 0.6); setTimeout(() => glass(!!openN), 220); return Promise.resolve(); }; life.add(scr);
+// (closing the open items, 9 December, item E) the lifted branch at the jetty at dawn is a toy, never a button (no outline, no yellow fill, no pointer
+// hand). At a click, once per click and not again while it runs: a plop at the click and one more 0.3 seconds later; the branch dips 0.04 radians about
+// the end that is held (the higher end of its long log), turning about a level line through that end square to the log, and comes back, as one smooth
+// movement out and back over 0.6 seconds (the sine of the time); and the level's own drips (the code that makes the branch drip when it is lifted) are
+// called for 0.6 seconds, so nothing new is drawn. It answers only while the jetty at dawn is on show and the branch is lifted.
+branch.act = async () => { if (branchBusy || !branchUp || step !== 'visit' || !branch.visible) return; branchBusy = true; branchCount.acts++;
+  branchCount.sounds++; voice('plop'); wait(0.3).then(() => { branchCount.sounds++; voice('plop'); });
+  branch.updateMatrixWorld(true); const dir = new THREE.Vector3(Math.sin(0.6), 0, Math.cos(0.6)), e1 = branch.localToWorld(dir.clone().multiplyScalar(2.1)), e2 = branch.localToWorld(dir.clone().multiplyScalar(-2.1));   // the long log's two ends (reserve/machines.js sunkenBranch)
+  const par = branch.parent, [hi, lo] = e1.y >= e2.y ? [e1, e2] : [e2, e1], hiP = par.worldToLocal(hi.clone()), loP = par.worldToLocal(lo.clone());
+  const axis = new THREE.Vector3().subVectors(loP, hiP).cross(new THREE.Vector3(0, 1, 0)).normalize(); if (loP.clone().sub(hiP).applyAxisAngle(axis, 0.04).y > loP.y - hiP.y) axis.negate();   // turned so that the low end goes down
+  const p0 = branch.position.clone(), q0 = branch.quaternion.clone(), qr = new THREE.Quaternion();
+  drips(branch, 0.6);
+  await tw(0.6, (k) => { if (!branchUp) return; branchDip = Math.sin(k * Math.PI) * 0.04; qr.setFromAxisAngle(axis, branchDip); branch.quaternion.copy(qr).multiply(q0); branch.position.copy(p0).sub(hiP).applyQuaternion(qr).add(hiP); });
+  if (branchUp) { branch.position.copy(p0); branch.quaternion.copy(q0); } branchDip = 0; branchBusy = false; };
+life.add(branch);
 s.tick = (t, dt) => { R.tick(t, dt); spot.tick(t, dt); };
 setScene(s); start();
 
@@ -540,6 +558,28 @@ window.wild = { get step() { return step; }, record: () => { try { return localS
   visited: () => [...visited], pending: () => [...pending], florence: () => $('say').innerText, verdicts: () => PH.slice(1).map((p) => verdict(p.n)), get ready() { return !!P; }, get mapPressed() { return mapPressed; },
   // every picture drawn at load, for checking them one by one
   pictures: () => { const o = {}; for (let n = 1; n <= 8; n++) { o[`p${n}`] = P.photos[n].main; P.photos[n].next.forEach((u, i) => { o[`p${n}-next${i + 1}`] = u; }); } for (const [k, g] of Object.entries(P.guide)) o[`guide-${k}`] = g.url; for (const [k, u] of Object.entries(P.icons)) o[`icon-${k}`] = u; return o; } };
+
+// (closing the open items, 9 December, item G) the proof of the toys. window.wild.toys() lists each toy on show now with a point on it in pixels of the
+// page that a real click reaches: the toy is the first thing the pointer's ray meets there, nearer than the water, and nothing on the page lies over the
+// picture there. window.wild.toyState(name) gives how many times its act() has started, how many sounds that act() has called, and its moving value
+const toyShown = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
+const toyOwner = (o) => { for (let q = o; q; q = q.parent) if (q.look || q.act || q.userData?.animal || q.userData?.person) return q; return null; };
+const toyBlocks = (h) => { const o = h.object; if (!o.isMesh || !toyShown(o)) return false; return [].concat(o.material || []).some((m) => m.visible !== false && !(m.transparent && m.opacity < 0.35)); };
+function toyPoint(obj, scene) { if (!obj || !toyShown(obj)) return null; obj.updateMatrixWorld(true); cam.updateMatrixWorld(); const b = new THREE.Box3().setFromObject(obj); if (b.isEmpty()) return null;
+  const cr = canvas.getBoundingClientRect(), pj = (v) => { const q = v.clone().project(cam); return [cr.left + (q.x + 1) / 2 * cr.width, cr.top + (1 - q.y) / 2 * cr.height, q.z]; };
+  const cs = []; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) { const p = pj(new THREE.Vector3(x, y, z)); if (p[2] < 1) cs.push(p); } if (!cs.length) return null;
+  const c = pj(b.getCenter(new THREE.Vector3())), x0 = Math.max(cr.left + 2, Math.min(...cs.map((p) => p[0]))), x1 = Math.min(cr.right - 2, Math.max(...cs.map((p) => p[0]))), y0 = Math.max(cr.top + 2, Math.min(...cs.map((p) => p[1]))), y1 = Math.min(cr.bottom - 2, Math.max(...cs.map((p) => p[1])));
+  if (x1 < x0 || y1 < y0) return null;
+  const pts = []; for (let i = 0; i <= 8; i++) for (let j = 0; j <= 8; j++) pts.push([x0 + (x1 - x0) * i / 8, y0 + (y1 - y0) * j / 8]); pts.sort((a, d) => Math.hypot(a[0] - c[0], a[1] - c[1]) - Math.hypot(d[0] - c[0], d[1] - c[1]));
+  const rc = new THREE.Raycaster(), v2 = new THREE.Vector2(), ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), gp = new THREE.Vector3(), water = R.water && R.water.mesh;
+  for (const [x, y] of pts) { if (document.elementFromPoint(x, y) !== canvas) continue; v2.set((x - cr.left) / cr.width * 2 - 1, -((y - cr.top) / cr.height) * 2 + 1); rc.setFromCamera(v2, cam);
+    const own = rc.intersectObject(obj, true).find(toyBlocks); if (!own || toyOwner(own.object) !== obj) continue;   // as reserve/alive.js finds whose answer counts
+    const first = rc.intersectObjects(scene.children, true).find(toyBlocks); if (!first || first.distance < own.distance - 1e-4) continue;
+    const w = water ? rc.intersectObject(water, false)[0] : null, gd = w ? w.distance : rc.ray.intersectPlane(ground, gp) ? rc.ray.origin.distanceTo(gp) : Infinity; if (gd < own.distance) continue;
+    return { x: Math.round(x), y: Math.round(y) }; } return null; }
+const TOYS = { branch: { c: branchCount, on: () => branchUp && step === 'visit' && toyShown(branch), point: () => toyPoint(branch, s.scene), value: () => branchDip, rest: () => 0, amp: 0.04, sec: 0.6 } };
+window.wild.toys = () => Object.entries(TOYS).filter(([, t]) => t.on()).map(([name, t]) => { const p = t.point(); return { name, x: p ? p.x : null, y: p ? p.y : null }; });
+window.wild.toyState = (name) => { const t = TOYS[name]; if (!t) return null; return { acts: t.c.acts, sounds: t.c.sounds, value: +(+t.value()).toFixed(5), rest: +(+t.rest()).toFixed(5), amp: t.amp, sec: t.sec }; };
 
 // ---- the sample answers of the brief, for ?at= ------------------------------------------------------------------------------------------------
 const SAMPLE = { 1: ['agree'], 2: ['else', 'mink', ['guide', 'next']], 3: ['agree'], 4: ['agree'], 5: ['agree', null, ['next']], 6: ['cannot', null, ['compare']], 7: ['else', 'vole', ['guide']], 8: ['agree'] };

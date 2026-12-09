@@ -252,13 +252,44 @@ const life = alive(sR, R); for (const o of [oxy, clr, jar, box, dip, rack]) life
 // the timber panel creaks and rocks 0.01 radians and back in 0.4 seconds; the digital clock chinks and its figures go out for 0.15 seconds and come
 // back, once. The clock is words on the page, so a click reaches it through a hit area that is not drawn, just in front of the panel where the clock
 // hangs (and through the clock's own words, if they take the pointer)
+// (closing the open items, 9 December, item G) each toy counts its starts and its sounds for window.wild.toyState
+const panelCount = { acts: 0, sounds: 0 }, clockCount = { acts: 0, sounds: 0 }; let clockHit = null;
 { const g = PANEL.g; g.userData.machine = true; let rocking = false;
-  g.act = async () => { if (rocking) return; rocking = true; voice('creak'); await tw(0.4, (k) => { g.rotation.x = Math.sin(k * Math.PI) * 0.01; }); g.rotation.x = 0; rocking = false; };
+  g.act = async () => { if (rocking) return; rocking = true; panelCount.acts++; panelCount.sounds++; voice('creak'); await tw(0.4, (k) => { g.rotation.x = Math.sin(k * Math.PI) * 0.01; }); g.rotation.x = 0; rocking = false; };
   life.add(g);
-  let blinking = false; const blink = async () => { if (blinking) return; blinking = true; voice('chink'); clock.el.classList.add('off'); await wait(0.15); clock.el.classList.remove('off'); blinking = false; };
+  let blinking = false; const blink = async () => { if (blinking) return; blinking = true; clockCount.acts++; clockCount.sounds++; voice('chink'); clock.el.classList.add('off'); await wait(0.15); clock.el.classList.remove('off'); blinking = false; };
   const hit = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.26, 0.5), new THREE.MeshBasicMaterial({ visible: false })); hit.position.set(clock.pos.x - 0.02, clock.pos.y, clock.pos.z);
-  const hg = new THREE.Group(); hg.add(hit); hg.userData.machine = true; hg.act = blink; R.group.add(hg); life.add(hg);
+  const hg = new THREE.Group(); hg.add(hit); hg.userData.machine = true; hg.act = blink; R.group.add(hg); life.add(hg); clockHit = hg;
   clock.el.addEventListener('click', () => blink()); }
+// (closing the open items, 9 December, item G) the proof of the toys. window.wild.toys() lists each toy on show now with a point on it in pixels of the
+// page that a real click reaches: the toy is the first thing the pointer's ray meets there, nearer than the water, and nothing on the page lies over the
+// picture there (for the clock: its own figures, or the picture where its hit area is). window.wild.toyState(name) gives how many times its act() has
+// started, how many sounds that act() has called, and its moving value
+const toyShown = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
+const toyOwner = (o) => { for (let q = o; q; q = q.parent) if (q.look || q.act || q.userData?.animal || q.userData?.person) return q; return null; };
+const toyBlocks = (h) => { const o = h.object; if (!o.isMesh || !toyShown(o)) return false; return [].concat(o.material || []).some((m) => m.visible !== false && !(m.transparent && m.opacity < 0.35)); };
+function toyPoint(obj, scene) { if (!obj || !toyShown(obj)) return null; obj.updateMatrixWorld(true); cam.updateMatrixWorld(); const b = new THREE.Box3().setFromObject(obj); if (b.isEmpty()) return null;
+  const cr = canvas.getBoundingClientRect(), pj = (v) => { const q = v.clone().project(cam); return [cr.left + (q.x + 1) / 2 * cr.width, cr.top + (1 - q.y) / 2 * cr.height, q.z]; };
+  const cs = []; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) { const p = pj(new THREE.Vector3(x, y, z)); if (p[2] < 1) cs.push(p); } if (!cs.length) return null;
+  const c = pj(b.getCenter(new THREE.Vector3())), x0 = Math.max(cr.left + 2, Math.min(...cs.map((p) => p[0]))), x1 = Math.min(cr.right - 2, Math.max(...cs.map((p) => p[0]))), y0 = Math.max(cr.top + 2, Math.min(...cs.map((p) => p[1]))), y1 = Math.min(cr.bottom - 2, Math.max(...cs.map((p) => p[1])));
+  if (x1 < x0 || y1 < y0) return null;
+  const pts = []; for (let i = 0; i <= 8; i++) for (let j = 0; j <= 8; j++) pts.push([x0 + (x1 - x0) * i / 8, y0 + (y1 - y0) * j / 8]); pts.sort((a, d) => Math.hypot(a[0] - c[0], a[1] - c[1]) - Math.hypot(d[0] - c[0], d[1] - c[1]));
+  const rc = new THREE.Raycaster(), v2 = new THREE.Vector2(), ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), gp = new THREE.Vector3(), water = R.water && R.water.mesh;
+  for (const [x, y] of pts) { if (document.elementFromPoint(x, y) !== canvas) continue; v2.set((x - cr.left) / cr.width * 2 - 1, -((y - cr.top) / cr.height) * 2 + 1); rc.setFromCamera(v2, cam);
+    const own = rc.intersectObject(obj, true).find(toyBlocks); if (!own || toyOwner(own.object) !== obj) continue;   // as reserve/alive.js finds whose answer counts
+    const first = rc.intersectObjects(scene.children, true).find(toyBlocks); if (!first || first.distance < own.distance - 1e-4) continue;
+    const w = water ? rc.intersectObject(water, false)[0] : null, gd = w ? w.distance : rc.ray.intersectPlane(ground, gp) ? rc.ray.origin.distanceTo(gp) : Infinity; if (gd < own.distance) continue;
+    return { x: Math.round(x), y: Math.round(y) }; } return null; }
+// the clock: the middle of its figures, if a click there reaches the figures themselves or the hit area behind them
+function clockPoint() { const r = clock.el.getBoundingClientRect(); if (!r.width || getComputedStyle(clock.el).display === 'none' || getComputedStyle(clock.el).visibility === 'hidden') return null;
+  const x = r.left + r.width / 2, y = r.top + r.height / 2, e = document.elementFromPoint(x, y); if (!e) return null; if (clock.el.contains(e)) return { x: Math.round(x), y: Math.round(y) };
+  if (e !== canvas || !clockHit) return null; const cr = canvas.getBoundingClientRect(), rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2((x - cr.left) / cr.width * 2 - 1, -((y - cr.top) / cr.height) * 2 + 1), cam);
+  return rc.intersectObject(clockHit, true).length ? { x: Math.round(x), y: Math.round(y) } : null; }
+const TOYS = {
+  panel: { c: panelCount, on: () => toyShown(PANEL.g), point: () => toyPoint(PANEL.g, sR.scene), value: () => PANEL.g.rotation.x, rest: () => 0, amp: 0.01, sec: 0.4 },
+  clock: { c: clockCount, on: () => !!clock.el.getBoundingClientRect().width, point: clockPoint, value: () => (clock.el.classList.contains('off') ? 0 : 1), rest: () => 1, amp: 1, sec: 0.15 } };
+window.wild.toys = () => Object.entries(TOYS).filter(([, t]) => t.on()).map(([name, t]) => { const p = t.point(); return { name, x: p ? p.x : null, y: p ? p.y : null }; });
+window.wild.toyState = (name) => { const t = TOYS[name]; if (!t) return null; return { acts: t.c.acts, sounds: t.c.sounds, value: +(+t.value()).toFixed(5), rest: +(+t.rest()).toFixed(5), amp: t.amp, sec: t.sec }; };
 
 // =====================================================================================================================================================
 // Targets over the picture: yellow rings, yellow plates to drag by, and their names beside them
