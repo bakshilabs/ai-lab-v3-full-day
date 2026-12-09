@@ -3,7 +3,7 @@
 // Motion: a live 3D island behind the page (js/home/island.js, loaded after the first paint), Florence as a sprite
 // that waves and points, a strip of the game's build films, and one screen per part that the island glides to.
 // With reduced motion, Save-Data or no WebGL the island is a still picture per part and no film plays.
-import { PARTS, LABEL, SAVE_KEY, progress, partHref } from './series.js';
+import { PARTS, LABEL, SAVE_KEY, progress, partHref, gamesDone } from './series.js';
 import { GAME, buildLabel } from './version.js';
 import { createFlorence } from './home/florence.js';
 import { startMusic } from './home/music.js';
@@ -14,7 +14,9 @@ let save = null, levels = 0;
 try { save = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch { /* storage off: everything shows as not started */ }
 // the new Eco Town game keeps the levels done in its own key (docs/redesign/concepts/game/game.js)
 try { const d = JSON.parse(localStorage.getItem('eco-town-game-1') || '[]'); levels = Array.isArray(d) ? new Set(d.filter((i) => Number.isInteger(i) && i >= 0 && i < 6)).size : 0; } catch { /* nothing remembered */ }
-const P = progress(save, true, levels); // no welcome film for now: the next thing is the first part not done
+// parts 2 to 6 are new games too, each keeping its own record on this device (series.js GAME_DONE): a finished game shows the same Done mark
+let finished = []; try { finished = gamesDone((k) => localStorage.getItem(k)); } catch { /* storage off: nothing finished */ }
+const P = progress(save, true, levels, finished); // no welcome film for now: the next thing is the first part not done
 
 document.querySelector('[data-parts]').innerHTML = PARTS.map((p, i) => `<section class="chapter" data-shot="${p.id}" style="--i:${i}"><a class="card part${p.soon ? ' soon' : ''}${P.next === p.id ? ' next' : ''}${P[p.id] === 'done' ? ' done' : ''}" data-part="${p.id}"${p.soon ? ' aria-disabled="true"' : ` href="${partHref(p, GAME)}"`}>
   <span class="num" aria-hidden="true">${p.n}</span><span class="nexttag">Next</span>

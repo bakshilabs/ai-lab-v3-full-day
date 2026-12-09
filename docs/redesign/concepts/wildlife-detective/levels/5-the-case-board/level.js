@@ -477,7 +477,7 @@ function weighPress() { if (step !== 'pin') return; moved('weigh');
   weigh(false); }
 function answerAsk(a) { if (step !== 'ask') return; asked.answer = a; decide(`answer ${a}`); cardEl[asked.card].classList.remove('asked'); saveRecord();
   if (a === 'yes') { step = 'pin'; cardEl[asked.card].classList.add('look'); setTimeout(() => cardEl[asked.card].classList.remove('look'), 2600); band(); } else weigh(false); }
-let weighing = false;
+let weighing = false, weighTook = null;   // weighTook: how long the last first-time weighing took (for the checks, window.wild.weighTook)
 async function weigh(again) { if (weighing || !['pin', 'stamp', 'choose', 'ready', 'ask'].includes(step)) return; if (pinnedCount() < 1) return; weighing = true; if (held) putBack(false); hideNote();
   const was = step; step = 'weighing'; ui({ say: [], tray: [] }); const b = boardNow(), seq = pinOrder.filter((n) => pins[n]).map((n) => ({ n, t: pins[n].theory, d: pins[n].strip === 'fits' ? 1 : -1 }));
   if (weighs > 0) marks.push({ ...Object.fromEntries(THEORIES.map((t) => [t.id, Math.round(shown[t.id])])) }); if (marks.length > 4) marks.shift();
@@ -488,10 +488,14 @@ async function weigh(again) { if (weighing || !['pin', 'stamp', 'choose', 'ready
     let lastStep = -1; await tw(0.6, (k) => { const e = ease(k); for (const t of THEORIES) { const d = b[t.id].net - from[t.id]; shown[t.id] = from[t.id] + d * e + Math.sign(d) * os * e; } const st = Math.floor(e * total); if (st !== lastStep && total) { lastStep = st; beep(440 + st * 30, 0.06, 'triangle', 0.03); } placeTheories(); });
     await tw(0.4, (k) => { const e = ease(k); for (const t of THEORIES) { const d = b[t.id].net - from[t.id]; shown[t.id] = b[t.id].net + Math.sign(d) * os * (1 - e); } placeTheories(); });
     seq.forEach((q) => cardEl[q.n].classList.remove('pull')); }
-  else { for (const t of THEORIES) shown[t.id] = 0; placeTheories(); waited(Math.min(12, seq.length * 1.0)); const run = { hunter: 0, pipe: 0, weed: 0 };
+  // (repairs after the release of 9 December, repair 6, point 47) with more than six cards pinned, each card's move is shortened so that the whole
+  // weighing takes no more than 6 seconds: each card takes 6 divided by the number of cards, split 60 to 40 between the move and the settle
+  else { for (const t of THEORIES) shown[t.id] = 0; placeTheories(); const per = seq.length > 6 ? 6 / seq.length : 1.0; waited(seq.length * per); const run = { hunter: 0, pipe: 0, weed: 0 };
+    weighTook = performance.now();
     for (const q of seq) { const e = cardEl[q.n]; e.classList.add('pull'); const a = run[q.t]; run[q.t] += q.d; beep(q.d > 0 ? 520 + run[q.t] * 45 : 360 + run[q.t] * 25, 0.09, 'triangle', 0.04); voice('rope');
-      await tw(0.6, (k) => { shown[q.t] = a + q.d * (1 + os) * ease(k); placeTheories(); });
-      await tw(0.4, (k) => { shown[q.t] = a + q.d * (1 + os * (1 - ease(k))); placeTheories(); }); e.classList.remove('pull'); } }
+      await tw(per * 0.6, (k) => { shown[q.t] = a + q.d * (1 + os) * ease(k); placeTheories(); });
+      await tw(per * 0.4, (k) => { shown[q.t] = a + q.d * (1 + os * (1 - ease(k))); placeTheories(); }); e.classList.remove('pull'); }
+    weighTook = { cards: seq.length, perCard: Math.round(per * 1000) / 1000, planned: Math.round(seq.length * per * 100) / 100, ms: Math.round(performance.now() - weighTook) }; }
   for (const t of THEORIES) shown[t.id] = b[t.id].net; placeTheories(); weighed = b; weighs++; dirty = false; drawMoved();
   // the people look up at the highest card, and murmur when it settles
   const top = highest(b)[0], tc = themEl[top].querySelector('.tcard').getBoundingClientRect(), vr = view.getBoundingClientRect(), w = onBoard(tc.left - vr.left + tc.width / 2, tc.top - vr.top);
@@ -606,7 +610,7 @@ setScene(s); start();
 window.addEventListener('resize', () => { lastKey = ''; });
 window.wild = { get step() { return step; }, get ready() { return ready; }, record: () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }, counts, decisions: decisionLog,
   florence: () => $('say').innerText, ranger: () => (rangerSay.hidden ? '' : rangerSay.innerText), heights: () => ({ ...shown }), board: () => ({ pins: { ...pins }, stamps: JSON.parse(JSON.stringify(stamps)), pinTheory, weighed: weighed ? Object.fromEntries(THEORIES.map((t) => [t.id, weighed[t.id].net])) : null }),
-  cards: () => CARDS.slice(1).map((c) => ({ n: c.n, text: c.text, alt: !!c.alt })), found: FOUND,
+  cards: () => CARDS.slice(1).map((c) => ({ n: c.n, text: c.text, alt: !!c.alt })), found: FOUND, get weighTook() { return weighTook; },
   // (plan round 2, item 4) which sizes the board took, whether everything fitted, and who is drawn
   fit: () => (G ? { stepPx: G.stepPx, stub: [G.big, G.small], pic: G.pic, fits: G.fits, lowest: Math.round(G.lowest), headings: Math.round(G.stripTop + 3), theories: Object.fromEntries(THEORIES.map((t) => [t.id, Math.round(parseFloat(themEl[t.id].querySelector('.tcard').style.top))])), drawn: Object.fromEntries(Object.entries(BODY).map(([k, p]) => [k, p.visible])), people: fitPeople.last } : null),
   // for the proof scripts: what the board says, worked out again from the pins by the one function, beside what is shown

@@ -105,6 +105,11 @@ async function home(page, H, i) { const words = i === 0 ? NEXT0 : NEXT; const t0
   await page.waitForFunction(() => !window.game.arriving && !window.game.busy, null, { timeout: 30000 * SLOW }); const a = await page.evaluate(() => window.game.lastArrival);
   state.arrivals.push([i, a]); log(`arrival took ${a.toFixed(1)} s (the whole return ${((Date.now() - t0) / 1000).toFixed(1)} s)`); await sleep(900); await shot(page, `map-after-${NAMES[i]}`);
   const say = await page.evaluate(() => window.game.say()); log('Florence on the map:', say);
+  // (proud plan M4) after Water Predictor (the last summer map, every robot at work) and on the finished night map: a second picture four seconds
+  // later, with where each walker stood in both, so that the farm can be seen going about its work
+  if (i === 4 || i === 6) { const w0 = await page.evaluate(() => window.game.walkers()); await sleep(4000); const w1 = await page.evaluate(() => window.game.walkers()); await shot(page, `map-after-${NAMES[i]}-4-seconds-later`);
+    log('walkers (name, on, part of the path, screen place then and 4 s later):', w0.map((w, k) => `${w.name} ${w.on ? 'on' : 'off'} ${w.clip}${w.why ? ` (meets ${w.why})` : ''} [${w.at}] -> [${w1[k] ? w1[k].at : '?'}]`).join('; '));
+    for (const [k, w] of w0.entries()) if (w.on && w.clip > 0 && !w.name.startsWith('hen') && w1[k] && Math.hypot(w.at[0] - w1[k].at[0], w.at[1] - w1[k].at[1]) < 1) log(`note: ${w.name} stood in the same place in both pictures`); }
   // (proud plan M3) on the finished map, the pointer rests on the Weed Hunt tile so that its name opens
   if (i === 6) { const xy = (await G(page)).sign2; if (xy) { await page.mouse.move(xy[0], xy[1], { steps: 12 }); await sleep(700); await shot(page, 'map-finished-weed-hunt-tile-under-the-pointer', false); await page.mouse.move(40, 400, { steps: 8 }); await sleep(600); } } }
 
@@ -184,6 +189,11 @@ const PATH = {
     await away(); await result('water-second-result', await goOn());
     await tray('Help Drip learn'); await sleep(400); await H.until(() => !window.farm.state().busy, 'the diary', 30); await sleep(500);
     await hang('colour'); await hang('weather'); await card(2); await hang('probe'); await hang('weather'); await hang('colour'); await shot(page, 'water-probe-and-weather');
+    // (proud plan W4) the pointer rests on Drip's diary: it grows to one and a half times its size from its bottom right corner and stays inside the window
+    { const dxy = (await H.T()).diary; if (!dxy) fail('Water Predictor: no diary in the band'); else { await H.move(H.at(dxy), 8); await sleep(800);
+      const g = await H.E(() => { const d = document.querySelector('.tray .diary'); if (!d) return null; const r = d.getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom), vw: innerWidth, vh: innerHeight, scale: getComputedStyle(d).scale }; });
+      log('the diary under the pointer:', JSON.stringify(g)); if (!g || g.scale !== '1.5') fail(`Water Predictor: the diary did not grow under the pointer (${g && g.scale})`); else if (g.l < 0 || g.t < 0 || g.r > g.vw || g.b > g.vh) fail('Water Predictor: the grown diary leaves the window');
+      await shot(page, 'water-diary-under-the-pointer'); await away(); await sleep(700); } }
     await probe(1); await empty(); await probe(4); await empty(); await away(); await H.until(() => window.farm.state().rain, 'the rain forecast', 20); await sleep(800);
     for (const k of [5, 6]) { await probe(k); const s = await st(); if (s.plan[k - 1] !== 'none') await choose('dont'); else await empty(); }
     await away(); await result('water-monday-result', await goOn());

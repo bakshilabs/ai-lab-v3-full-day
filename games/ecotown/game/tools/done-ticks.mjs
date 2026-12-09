@@ -1,0 +1,59 @@
+// Checks the start page's Done marks for all six parts on the built site (games/ecotown/dist, made by build.mjs).
+// It serves dist with a tiny static server on a free port, opens the start page once with nothing stored and once with each game's own
+// "finished" record stored (the same keys and values the games write at their end; js/series.js GAME_DONE), prints the state of every card,
+// and takes one picture of the cards in the finished state. Nothing leaves the machine.
+//   node build.mjs   (in games/ecotown, after any change to js/series.js or js/hub.js)
+//   NODE_PATH=<tools>/node_modules node games/ecotown/game/tools/done-ticks.mjs [distDir] [picture]
+import { createRequire } from 'module'; import http from 'http'; import fs from 'fs'; import path from 'path';
+const require = createRequire(import.meta.url); const { chromium } = require('playwright');
+const here = path.dirname(new URL(import.meta.url).pathname);
+const [distArg, picArg] = process.argv.slice(2);
+const DIST = path.resolve(distArg || path.join(here, '../../dist')), PIC = path.resolve(picArg || path.join(here, 'out/done-ticks.jpg'));
+if (!fs.existsSync(path.join(DIST, 'index.html'))) { console.error(`No built site at ${DIST}: run node build.mjs in games/ecotown first.`); process.exit(2); }
+fs.mkdirSync(path.dirname(PIC), { recursive: true });
+
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.mp4': 'video/mp4', '.vtt': 'text/vtt', '.bin': 'application/octet-stream', '.glb': 'model/gltf-binary', '.wasm': 'application/wasm' };
+const server = http.createServer((req, res) => {
+  let p = decodeURIComponent(new URL(req.url, 'http://x').pathname); let f = path.join(DIST, p);
+  if (!f.startsWith(DIST)) { res.writeHead(403); res.end(); return; }
+  if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
+  if (!fs.existsSync(f)) { res.writeHead(404); res.end('not found'); return; }
+  res.writeHead(200, { 'content-type': TYPES[path.extname(f).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
+});
+await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+const base = `http://127.0.0.1:${server.address().port}/`;
+
+// each game's record at its end (Eco Town: its six levels; the others: js/series.js GAME_DONE)
+const FINISHED = {
+  'eco-town-game-1': '[0,1,2,3,4,5]',
+  'citystreets.game.v1': '7',
+  'skyroutes.game.v1': '[0,1,2,3,4,5,6]',
+  'robotfarm.game.v1': '[0,1,2,3,4,5,6]',
+  'wildlife.game.v1': '{"done":[0,1,2,3,4,5,6,7]}',
+  'powercity.v1': '{"colour":"mint","done":[0,1,2,3,4,5,6]}',
+};
+
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const ctx = await b.newContext({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
+const p = await ctx.newPage(); const errors = []; p.on('pageerror', (e) => errors.push(String(e)));
+const cards = () => p.evaluate(() => [...document.querySelectorAll('[data-parts] a.card')].map((a) => ({ part: a.dataset.part, done: a.classList.contains('done'), next: a.classList.contains('next'), label: a.querySelector('[data-state]')?.textContent.trim() })));
+const show = (title, list) => { console.log(title); for (const c of list) console.log(`  ${c.part.padEnd(7)} ${c.done ? 'DONE' : '    '} ${c.next ? 'next' : '    '} ${c.label}`); };
+
+await p.goto(base, { waitUntil: 'load', timeout: 120000 }); await p.evaluate(() => localStorage.clear()); await p.reload({ waitUntil: 'load', timeout: 120000 });
+await p.waitForSelector('[data-parts] a.card', { timeout: 120000 });
+const before = await cards(); show('Nothing stored:', before);
+
+await p.evaluate((kv) => { localStorage.clear(); for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, v); }, FINISHED);
+await p.reload({ waitUntil: 'load', timeout: 120000 }); await p.waitForSelector('[data-parts] a.card', { timeout: 120000 });
+const after = await cards(); show('Every game finished:', after);
+
+// the cards rise into view as the page scrolls; for the picture they are all shown at once (nothing else on the page is changed)
+await p.evaluate(() => document.querySelectorAll('.chapter').forEach((c) => c.classList.add('seen', 'on')));
+await p.waitForTimeout(800);
+await p.locator('[data-parts]').screenshot({ path: PIC, type: 'jpeg', quality: 82, timeout: 120000 });
+console.log(`Picture: ${PIC}`);
+if (errors.length) console.log(`Page errors:\n  ${errors.join('\n  ')}`);
+
+const ok = before.every((c) => !c.done) && after.length === 6 && after.every((c) => c.done && c.label === '✓ Done');
+console.log(ok ? 'PASS: no card is Done with nothing stored, and all six cards show "✓ Done" when every game is finished.' : 'FAIL: see the lists above.');
+await b.close(); server.close(); process.exit(ok ? 0 : 1);

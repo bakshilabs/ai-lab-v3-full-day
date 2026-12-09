@@ -46,8 +46,10 @@ export const SCENES = [
 
 // What has been done, from the saved town (or null): for the ticks on the start page.
 // levelsDone: how many of the new Eco Town game's six levels are done on this device (null on a page that does not know); it decides the town's tick in place of the old game's save
-export function progress(save, welcomeSeen = false, levelsDone = null) {
-  const labs = save?.labs ? Object.values(save.labs).filter(Boolean).length : 0; const mods = save?.modules || {};
+// partsDone: the ids of parts 2 to 6 that their own game on this device records as finished (gamesDone below); each counts as done like a finished module
+export function progress(save, welcomeSeen = false, levelsDone = null, partsDone = []) {
+  const labs = save?.labs ? Object.values(save.labs).filter(Boolean).length : 0;
+  const mods = { ...(save?.modules || {}) }; for (const id of partsDone || []) mods[id] = { ...(mods[id] || {}), done: true };
   const state = (done, started) => (done ? 'done' : started ? 'started' : 'new');
   const townDone = levelsDone !== null ? levelsDone >= 6 : (labs >= 6 || !!save?.sessionDone || !!save?.completeShown);
   return {
@@ -58,6 +60,23 @@ export function progress(save, welcomeSeen = false, levelsDone = null) {
     // what to do next: the first part not done (the welcome film is removed for now, owner 8 Dec 2026; welcomeSeen is kept so callers still work)
     next: PARTS.find((p) => !p.soon && state(p.id === 'town' ? townDone : !!mods[p.id]?.done, false) !== 'done')?.id || null,
   };
+}
+// Which of parts 2 to 6 are finished, read from each game's own record on this device (the same moment each game itself treats as finished).
+// get(key) returns the stored string or null (localStorage.getItem); nothing is written. A missing or broken record counts as not finished.
+//   roads  City Streets         "citystreets.game.v1"  the number of its seven steps that have ended: 7 when the closing has ended
+//   drone  Sky Routes           "skyroutes.game.v1"    the list of levels played: holds 6 (Your Rule Book) when finished
+//   robots Robot Farm           "robotfarm.game.v1"    the list of levels played: holds 6 (Harvest Supper) when finished
+//   film   Wildlife Detective   "wildlife.game.v1"     { done: [...] }: holds all of 0 to 7 (The River at Dawn is the last) when finished
+//   power  Power City           "powercity.v1"         the levels' record; its "done" holds 6 (Lights On) when finished
+export const GAME_DONE = {
+  roads: ['citystreets.game.v1', (v) => Number.isInteger(v) && v >= 7],
+  drone: ['skyroutes.game.v1', (v) => Array.isArray(v) && v.includes(6)],
+  robots: ['robotfarm.game.v1', (v) => Array.isArray(v) && v.includes(6)],
+  film: ['wildlife.game.v1', (v) => Array.isArray(v?.done) && [0, 1, 2, 3, 4, 5, 6, 7].every((i) => v.done.includes(i))],
+  power: ['powercity.v1', (v) => Array.isArray(v?.done) && v.done.includes(6)],
+};
+export function gamesDone(get) {
+  return Object.entries(GAME_DONE).filter(([, [key, fin]]) => { try { return !!fin(JSON.parse(get(key) || 'null')); } catch { return false; } }).map(([id]) => id);
 }
 export const LABEL = { done: '✓ Done', started: '▶ Carry on', new: 'Not started yet', soon: 'Coming soon' };
 

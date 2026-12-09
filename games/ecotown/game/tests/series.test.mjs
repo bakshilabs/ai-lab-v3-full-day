@@ -64,6 +64,20 @@ test('Eco Town opens the new game; the other parts open their module; the town t
   assert.equal(progress(oldDone, true).town, 'done', 'without the new count the old rule stands');
 });
 
+test('parts 2 to 6 show Done when their own game on this device has finished', async () => {
+  const { gamesDone, progress } = await import('../js/series.js');
+  const store = (o) => (k) => (k in o ? o[k] : null);
+  assert.deepEqual(gamesDone(store({})), []);
+  const all = { 'citystreets.game.v1': '7', 'skyroutes.game.v1': '[0,1,2,3,4,5,6]', 'robotfarm.game.v1': '[0,1,2,3,4,5,6]', 'wildlife.game.v1': '{"done":[0,1,2,3,4,5,6,7]}', 'powercity.v1': '{"colour":"mint","done":[0,1,2,3,4,5,6]}' };
+  assert.deepEqual(gamesDone(store(all)), ['roads', 'drone', 'robots', 'film', 'power']);
+  const half = { 'citystreets.game.v1': '6', 'skyroutes.game.v1': '[0,1,2,3,4,5]', 'robotfarm.game.v1': '[0,1]', 'wildlife.game.v1': '{"done":[0,1,2,3,4,5,6]}', 'powercity.v1': '{"done":[0,1,2,3,4,5]}' };
+  assert.deepEqual(gamesDone(store(half)), [], 'a game not at its end is not done');
+  assert.deepEqual(gamesDone(store({ 'citystreets.game.v1': 'not json', 'powercity.v1': '[]' })), [], 'a broken record counts as not finished');
+  const P = progress(null, true, 6, gamesDone(store(all)));
+  assert.deepEqual(['town', 'roads', 'drone', 'robots', 'film', 'power'].map((id) => P[id]), ['done', 'done', 'done', 'done', 'done', 'done']); assert.equal(P.next, null);
+  const Q = progress(null, true, 6, ['roads']); assert.equal(Q.roads, 'done'); assert.equal(Q.drone, 'new'); assert.equal(Q.next, 'drone');
+});
+
 test('the welcome film is kept in the source as a record but not linked or published (owner, 8 Dec 2026)', () => {
   const html = readFileSync(new URL('../welcome.html', import.meta.url), 'utf8');
   for (const f of ['videos/welcome/eco-town-welcome.mp4', 'videos/welcome/eco-town-welcome.vtt', 'eco-town/concepts/game/index.html', 'welcome-page.js']) assert.ok(html.includes(f), f);
