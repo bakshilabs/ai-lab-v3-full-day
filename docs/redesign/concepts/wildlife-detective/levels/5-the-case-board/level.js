@@ -280,7 +280,8 @@ function buildBoard() {
   for (const sl of SLIPS) { const e = mk('slip', clip); e.dataset.slip = sl.id; e.innerHTML = `<p><b>${esc(sl.who)}:</b> ${esc(sl.text)}${sl.lamps ? ` ${sureHTML(sl.lamps)}` : ''}</p><div class="print" hidden><span>${CHAIN}${esc(W.stampPrint)}</span><button class="lift">${esc(W.lift)}</button></div>`;
     e.onpointerenter = () => { if (!held) { voice('chink'); e.classList.remove('sway'); void e.offsetWidth; e.classList.add('sway'); } };
     e.querySelector('.lift').onclick = (ev) => { ev.stopPropagation(); liftStamp(sl.id); }; slipEl[sl.id] = e; }
-  for (const c of CARDS.slice(1)) { const e = mk('ecard', boardEl, 'button'); e.dataset.card = c.n; e.setAttribute('aria-label', c.text); e.innerHTML = `<img alt="" draggable="false" src="${PIC.card[c.alt ? `${c.n}alt` : c.n] || PIC.card[c.n]}"><span class="mine"></span><i class="pin"></i>`;
+  // (plan round 2, item 4) a card in the tray shows its picture and, under it, the card's own name (c.kind); a pinned card is a stub
+  for (const c of CARDS.slice(1)) { const e = mk('ecard', boardEl, 'button'); e.dataset.card = c.n; e.setAttribute('aria-label', c.text); e.innerHTML = `<img alt="" draggable="false" src="${PIC.card[c.alt ? `${c.n}alt` : c.n] || PIC.card[c.n]}"><span class="mine"></span><b class="kind">${esc(c.kind)}</b><i class="pin"></i>`;
     e.onpointerdown = (ev) => press(ev, { kind: 'card', n: c.n, el: e }); e.onpointerenter = (ev) => hoverCard(c.n, e, ev); e.onpointerleave = () => hideNote(); cardEl[c.n] = e; }
   pinEl.onpointerdown = (ev) => press(ev, { kind: 'pin', el: pinEl });
 }
@@ -295,34 +296,51 @@ function layoutBoard(w, h) { const pad = 10, clipW = Math.round(Math.max(198, Ma
   // (on a narrow board, such as at 1024 by 768, the picture lies across the top of the theory card, so that a long word such as "Kingfisher" is never
   // pushed over the card's edge)
   boardEl.classList.toggle('stacktheory', colW < 190);
-  // (each theory card keeps room for the row of small cards that weighing writes on it)
-  const cardH = Math.max(...THEORIES.map((t) => { const c = themEl[t.id].querySelector('.tcard'); return c.offsetHeight + (c.querySelector('.moved').childElementCount ? 0 : 44); }));
-  // the tray is as tall as the cards still in it need: two rows, one row, or a low ledge when it is empty; the strips take what it gives up
-  const left = CARDS.slice(1).filter((c) => !pins[c.n]).length, rows = left > 5 ? 2 : left > 0 ? 1 : 0, full = Math.max(128, Math.min(210, h * 0.42));
-  const trayH = rows === 2 ? full : rows === 1 ? Math.max(72, Math.min(110, h * 0.2)) : 40, stripH0 = Math.max(96, Math.min(170, h * 0.27 + (full - trayH) * 0.6)), need = cardH + 26 + 10 * 4, tz0 = h - pad - trayH - 8 - stripH0 - 8;
-  const stripH = tz0 >= need ? stripH0 : Math.max(78, stripH0 - (need - tz0)), tz = h - pad - trayH - 8 - stripH - 8;
-  const stepPx = Math.max(3, Math.min(10, (tz - cardH - 26) / 10));
-  Object.assign(g, { cardH, trayH, rows, stripH, tz, stepPx, top0: 22 + 5 * stepPx, stripTop: tz + 6, trayTop: h - pad - trayH });
+  // (plan round 2, item 4) the sizes of 1280 by 720 and the order in which they give way when things do not fit:
+  // first the weighing step (12, 11, 10, 9 pixels), then the stubs (46 to 40, 30 to 26), then the tray picture's height (58 to 50).
+  // The names' size and the rule that nothing overlaps never give way. Each theory hangs at its count, held between 2 steps on the side of
+  // "Does not fit" and 5 on the side of "Fits", times the step, from its place of rest.
+  const free = CARDS.slice(1).filter((c) => !pins[c.n]).length, rows = free > 5 ? 2 : free > 0 ? 1 : 0;
+  const sw = (colW - 6) / 2;
+  THEORIES.forEach((t, i) => { ['fits', 'not'].forEach((k, j) => { const sp = stripEl[`${t.id}:${k}`]; sp.style.left = `${g.colX[i] + j * (sw + 6)}px`; sp.style.width = `${sw}px`; }); });
+  boardEl.classList.toggle('narrowstrips', sw < 128);
+  const lab = stripEl['hunter:fits'].querySelector('b').offsetHeight + 7;
+  const cardHs = Object.fromEntries(THEORIES.map((t) => [t.id, themEl[t.id].querySelector('.tcard').offsetHeight]));
+  const stripN = []; for (const t of THEORIES) for (const k of ['fits', 'not']) stripN.push(pinOrder.filter((n) => pins[n] && pins[n].theory === t.id && pins[n].strip === k).length);
+  let pick = null;
+  // (the tray's bottom edge moves down to 2 pixels above the cork's edge, 8 lower than before, so that the taller cards fit)
+  for (const [step2, big, small, pic] of BOARD_FIT) { const th = pic + 38, trayH = rows === 2 ? 2 * th + 8 + 4 : rows === 1 ? th + 4 : 40, trayTop = h - 2 - trayH;
+    const content = Math.max(...stripN.map((n) => { const p = stubPlan(n, big, small); return p.rows * p.h + (p.rows - 1) * p.g; })), stripH = lab + content + 4, stripTop = trayTop - 8 - stripH, top0 = 22 + 5 * step2;
+    const lowest = Math.max(...THEORIES.map((t) => top0 + Math.max(0, -netOf(t.id)) * step2 + cardHs[t.id]));
+    pick = { stepPx: step2, big, small, pic, th, trayH, trayTop, stripH, stripTop, top0, tz: stripTop - 6, lowest, fits: lowest <= stripTop + 3 - 8 }; if (pick.fits) break; }
+  Object.assign(g, pick, { rows, lab }); boardEl.style.setProperty('--pich', `${pick.pic}px`);
   railEl.style.cssText = `left:${pad - 4}px;width:${TA + 8}px;top:6px`;
-  THEORIES.forEach((t, i) => { const e = themEl[t.id]; e.style.left = `${g.colX[i] + 2}px`; e.style.width = `${colW - 4}px`; e.style.setProperty('--tz', `${tz}px`);
-    ['fits', 'not'].forEach((k, j) => { const sp = stripEl[`${t.id}:${k}`], sw = (colW - 6) / 2; sp.style.cssText = `left:${g.colX[i] + j * (sw + 6)}px;top:${g.stripTop}px;width:${sw}px;height:${stripH}px`; }); });
-  boardEl.classList.toggle('narrowstrips', (colW - 6) / 2 < 128);
-  stripEl.tray.style.cssText = `left:${pad}px;top:${g.trayTop}px;width:${TA}px;height:${trayH}px`;
+  THEORIES.forEach((t, i) => { const e = themEl[t.id]; e.style.left = `${g.colX[i] + 2}px`; e.style.width = `${colW - 4}px`; e.style.setProperty('--tz', `${g.tz}px`);
+    ['fits', 'not'].forEach((k) => { const sp = stripEl[`${t.id}:${k}`]; sp.style.top = `${g.stripTop}px`; sp.style.height = `${g.stripH}px`; }); });
+  stripEl.tray.style.cssText = `left:${pad}px;top:${g.trayTop}px;width:${TA}px;height:${g.trayH}px`;
   const clip = boardEl.querySelector('.clip'); clip.style.cssText = `left:${clipX}px;top:${pad}px;width:${clipW}px;height:${h - 2 * pad}px`;
-  G = g; placeTheories(); placeCards(); }
-function placeTheories() { if (!G) return; for (const t of THEORIES) { const e = themEl[t.id], y = G.top0 - shown[t.id] * G.stepPx; e.style.top = '0px'; e.style.height = `${G.tz}px`; e.querySelector('.tcard').style.top = `${y}px`; e.style.setProperty('--cy', `${y}px`); } drawStrings(); }
-// where each card lies: in its slot in the tray, or overlapping like real pinned cards in its strip
-function placeCards() { if (!G) return; const free = CARDS.slice(1).filter((c) => !pins[c.n]), rows = free.length > 5 ? 2 : free.length > 0 ? 1 : 0;
-  if (rows !== G.rows && !held) { const g = G; G = null; layoutBoard(g.w, g.h); return; }
-  const fullTh = (Math.max(128, Math.min(210, G.h * 0.42)) - 8 - 10) / 2, tw2 = (stripEl.tray.offsetWidth - 4 * 8 - 12) / 5, th2 = Math.min(fullTh, (G.trayH - 10 - (G.rows > 1 ? 8 : 0)) / Math.max(1, G.rows)), cw = Math.min(tw2, th2 * 1.5), ch = cw / 1.5;
-  free.forEach((c, i) => { const e = cardEl[c.n], col = i % 5, row = Math.floor(i / 5), x = G.pad + 6 + col * (tw2 + 8) + (tw2 - cw) / 2, y = G.trayTop + 5 + row * (th2 + 8) + (th2 - ch) / 2;
-    Object.assign(e.style, { left: `${x}px`, top: `${y}px`, width: `${cw}px`, height: `${ch}px`, '--tilt': `${((i * 37) % 7 - 3) * 0.6}deg` }); e.classList.remove('pinned'); });
-  for (const t of THEORIES) for (const k of ['fits', 'not']) { const sp = stripEl[`${t.id}:${k}`], list = pinOrder.filter((n) => pins[n] && pins[n].theory === t.id && pins[n].strip === k), sw = sp.offsetWidth, x0 = parseFloat(sp.style.left), lab = sp.querySelector('b').offsetHeight + 7, y0 = G.stripTop + lab;
-    // (repair of 7 Dec 2026: pinned cards are as large as the strip allows: one wide column for one or two cards, two overlapping columns for more,
-    // each row showing at least about half of the card under it)
-    const cols = list.length <= 2 ? 1 : 2, rows = Math.max(1, Math.ceil(list.length / cols)), avail = G.stripH - lab - 4;
-    const w = Math.max(40, Math.min(cols === 1 ? Math.min(108, sw - 10) : Math.min(88, (sw - 8) * 0.62), avail / (1 + 0.55 * (rows - 1)) / 0.75)), h = w * 0.75, room2 = avail - h, dy = rows > 1 ? Math.min(h + 4, room2 / (rows - 1)) : 0;
-    list.forEach((n, j) => { const e = cardEl[n], cx = j % cols, ry = Math.floor(j / cols); Object.assign(e.style, { left: `${cols === 1 ? x0 + (sw - w) / 2 : x0 + 4 + cx * (sw - 8 - w)}px`, top: `${y0 + ry * dy}px`, width: `${w}px`, height: `${h}px`, '--tilt': `${((n * 29) % 9 - 4) * 0.8}deg`, zIndex: 10 + j }); e.classList.add('pinned'); }); }
+  G = g; placeTheories(); placeCardsNow(); fitPeople(); }
+// (plan round 2, item 4) the order in which sizes give way: [weighing step, stub for one to four cards, stub for five or more, tray picture's height]
+const BOARD_FIT = [[12, 46, 30, 58], [11, 46, 30, 58], [10, 46, 30, 58], [9, 46, 30, 58], [9, 40, 26, 58], [9, 40, 26, 50]];
+const clampNet = (v) => Math.max(-2, Math.min(5, v));
+const netOf = (id) => (weighed ? clampNet(weighed[id].net) : 0);
+// a strip with one to four cards lays its stubs in rows of two, 6 apart; with five or more, smaller stubs in rows of three, 4 apart
+const stubPlan = (n, big, small) => (n >= 5 ? { w: small, h: Math.round(small * 0.9), g: 4, cols: 3, rows: Math.ceil(n / 3) } : { w: big, h: Math.round(big * 42 / 46), g: 6, cols: 2, rows: Math.max(1, Math.ceil(n / 2)) });
+// (plan round 2, item 4) the closing picture moves the theories by these offsets in pixels, and dims the ones not chosen
+let closeOff = {}; const glowCards = new Set();
+function placeTheories() { if (!G) return; for (const t of THEORIES) { const e = themEl[t.id], y = G.top0 - clampNet(shown[t.id]) * G.stepPx + (closeOff[t.id] || 0); e.style.top = '0px'; e.style.height = `${G.tz}px`; e.querySelector('.tcard').style.top = `${y}px`; e.style.setProperty('--cy', `${y}px`); } drawStrings(); }
+// where each card lies: in its slot in the tray, or as a stub in its strip (worked out again from the whole board whenever a card moves)
+function placeCards() { if (!G) return; if (!held) { const g = G; G = null; layoutBoard(g.w, g.h); return; } placeCardsNow(); }
+function placeCardsNow() { if (!G) return; const free = CARDS.slice(1).filter((c) => !pins[c.n]);
+  // (plan round 2, item 4) tray cards 120 wide and 96 tall (88 with the lower picture), 8 apart, five in a row
+  const trayW = stripEl.tray.offsetWidth || parseFloat(stripEl.tray.style.width), cw = Math.min(120, (trayW - 8 - 4 * 8) / 5), ch = G.th, x0 = G.pad + (trayW - (5 * cw + 4 * 8)) / 2;
+  free.forEach((c, i) => { const e = cardEl[c.n], col = i % 5, row = Math.floor(i / 5), x = x0 + col * (cw + 8), y = G.trayTop + 2 + row * (ch + 8);
+    Object.assign(e.style, { left: `${x}px`, top: `${y}px`, width: `${cw}px`, height: `${ch}px`, '--tilt': `${((i * 37) % 7 - 3) * 0.6}deg`, zIndex: '' }); e.style.setProperty('--w', `${cw}px`); e.style.setProperty('--h', `${ch}px`); e.classList.remove('pinned'); });
+  for (const t of THEORIES) for (const k of ['fits', 'not']) { const sp = stripEl[`${t.id}:${k}`], list = pinOrder.filter((n) => pins[n] && pins[n].theory === t.id && pins[n].strip === k), sw = parseFloat(sp.style.width), sx = parseFloat(sp.style.left), y0 = G.stripTop + G.lab;
+    // (plan round 2, item 4) a pinned card is a stub, its picture only with its pin; stubs never overlap
+    const p = stubPlan(list.length, G.big, G.small), rowW = p.cols * p.w + (p.cols - 1) * p.g, xs = sx + (sw - rowW) / 2;
+    list.forEach((n, j) => { const e = cardEl[n], cx = j % p.cols, ry = Math.floor(j / p.cols);
+      Object.assign(e.style, { left: `${xs + cx * (p.w + p.g)}px`, top: `${y0 + ry * (p.h + p.g)}px`, width: `${p.w}px`, height: `${p.h}px`, '--tilt': '0deg', zIndex: 10 + j }); e.style.setProperty('--w', `${p.w}px`); e.style.setProperty('--h', `${p.h}px`); e.classList.add('pinned'); }); }
   if (pinTheory) { const tc = themEl[pinTheory].querySelector('.tcard'), x = parseFloat(themEl[pinTheory].style.left) + tc.offsetWidth - 18, y = parseFloat(tc.style.top) + 4; pinEl.style.left = `${x}px`; pinEl.style.top = `${y}px`; }
   drawStrings(); }
 // strings: from each pinned card to its theory card (straight for "Fits", with a knot cut through for "Does not fit"), and from a stamped slip to its reason
@@ -342,9 +360,11 @@ function drawStrings() { if (!G) return; const rel = bx;
     out += `<circle cx="${mx}" cy="${zy - shown[t.id] * G.stepPx}" r="3.5" class="bead"/></g>`;
     const list = pinOrder.filter((k) => pins[k] && pins[k].theory === t.id);
     list.forEach((k, j) => { const c = rel(cardEl[k]), ax = c.x + c.w / 2, ay = c.y + 3, bx = tc.x + 14 + (tc.w - 28) * (list.length > 1 ? j / (list.length - 1) : 0.5), by = tc.y + tc.h - 2;
-      if (pins[k].strip === 'fits') out += `<line class="str" x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}"/><line class="str in" x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}"/>`;
+      // (plan round 1, item 8) a "Fits" string is green and a "Does not fit" string is red, each one line 3 pixels wide (level.css)
+      const gl = glowCards.has(k) ? ' glow' : '';   // (plan round 2, item 4) the closing picture: the chosen theory's strings glow white in turn
+      if (pins[k].strip === 'fits') out += `<line class="str fit${gl}" x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}"/>`;
       else { const mx2 = (ax + bx) / 2, my2 = (ay + by) / 2, dx = (bx - ax), dy = (by - ay), L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, gp = 7;
-        out += `<line class="str" x1="${ax}" y1="${ay}" x2="${mx2 - ux * gp}" y2="${my2 - uy * gp}"/><line class="str in" x1="${ax}" y1="${ay}" x2="${mx2 - ux * gp}" y2="${my2 - uy * gp}"/><line class="str" x1="${mx2 + ux * gp}" y1="${my2 + uy * gp}" x2="${bx}" y2="${by}"/><line class="str in" x1="${mx2 + ux * gp}" y1="${my2 + uy * gp}" x2="${bx}" y2="${by}"/>`;
+        out += `<line class="str nofit${gl}" x1="${ax}" y1="${ay}" x2="${mx2 - ux * gp}" y2="${my2 - uy * gp}"/><line class="str nofit${gl}" x1="${mx2 + ux * gp}" y1="${my2 + uy * gp}" x2="${bx}" y2="${by}"/>`;
         out += `<circle class="knot" cx="${mx2 - ux * gp}" cy="${my2 - uy * gp}" r="3.6"/><circle class="knot" cx="${mx2 + ux * gp}" cy="${my2 + uy * gp}" r="3.6"/>`; } }); }
   for (const [id, v] of Object.entries(stamps)) { if (v.reason == null) continue; const a = rel(slipEl[id]), c = rel(cardEl[v.reason]), ax = a.x + 2, ay = a.y + a.h / 2, bx = c.x + c.w / 2, by = c.y + c.h / 2;
     out += `<path class="why" d="M${ax},${ay} Q${(ax + bx) / 2},${Math.max(ay, by) + 30} ${bx},${by}"/><path class="why in" d="M${ax},${ay} Q${(ax + bx) / 2},${Math.max(ay, by) + 30} ${bx},${by}"/>`; }
@@ -359,7 +379,7 @@ function layout() { if (!view.clientWidth || !themEl.hunter) return; const W2 = 
     // size the cork so that it fills the picture between the pills at the top and a small margin at the bottom, no taller than the wall allows
     const d = EYE0[2] - BZ, tv = TAN0 / (W2 / H2), yAt = (py) => EYE0[1] + (1 - py / H2 * 2) * tv * d; let top = Math.min(F + 3.08, yAt(74)), bot = Math.max(F + 0.22, yAt(H2 - 12)); if (top - bot > 2.9) bot = top - 2.9; sizeBoard(top, bot);
     const c = corners(), w = c[1][0] - c[0][0], h = c[2][1] - c[0][1]; boardEl.style.transform = ''; boardEl.style.left = `${c[0][0].toFixed(1)}px`; boardEl.style.top = `${c[0][1].toFixed(1)}px`; boardEl.style.width = `${w.toFixed(1)}px`; boardEl.style.height = `${h.toFixed(1)}px`;
-    if (!G || Math.abs(G.w - w) > 0.5 || Math.abs(G.h - h) > 0.5) layoutBoard(w, h); }
+    if (!G || Math.abs(G.w - w) > 0.5 || Math.abs(G.h - h) > 0.5) { layoutBoard(w, h); fitPeople(); } }
   else if (G) { const c = corners(), m = homography([0, 0, G.w, 0, 0, G.h, G.w, G.h], c.flatMap((p) => [p[0], p[1]])); boardEl.style.left = '0px'; boardEl.style.top = '0px'; boardEl.style.transform = `matrix3d(${m.map((v) => v.toFixed(8)).join(',')})`; }
   if (!rangerSay.hidden) { ranger.updateMatrixWorld(true); const h = ranger.head.getWorldPosition(new THREE.Vector3()), p = proj(h.x, h.y + 0.55, h.z); const atBoard = step !== 'presenting' && step !== 'result', bl = G ? parseFloat(boardEl.style.left) : W2 * 0.15, room3 = atBoard ? Math.max(128, bl - 18) : 300; rangerSay.style.maxWidth = `${room3}px`;
     const right = atBoard ? bl - 8 - rangerSay.offsetWidth : W2 - rangerSay.offsetWidth - 12; rangerSay.style.left = `${Math.max(8, Math.min(right, p[0] - rangerSay.offsetWidth * 0.3)).toFixed(1)}px`; rangerSay.style.top = `${Math.max(70, p[1] - rangerSay.offsetHeight - 8).toFixed(1)}px`; } }
@@ -461,13 +481,17 @@ let weighing = false;
 async function weigh(again) { if (weighing || !['pin', 'stamp', 'choose', 'ready', 'ask'].includes(step)) return; if (pinnedCount() < 1) return; weighing = true; if (held) putBack(false); hideNote();
   const was = step; step = 'weighing'; ui({ say: [], tray: [] }); const b = boardNow(), seq = pinOrder.filter((n) => pins[n]).map((n) => ({ n, t: pins[n].theory, d: pins[n].strip === 'fits' ? 1 : -1 }));
   if (weighs > 0) marks.push({ ...Object.fromEntries(THEORIES.map((t) => [t.id, Math.round(shown[t.id])])) }); if (marks.length > 4) marks.shift();
-  if (again && weighed) { const from = { ...shown }, total = THEORIES.reduce((a, t) => a + Math.abs(b[t.id].net - from[t.id]), 0), sec = 2.5 / 2; waited(sec); tries++;
+  // (plan round 2, item 4) each move takes 0.6 seconds, swings 6 pixels past its place and settles back in 0.4 seconds
+  const os = 6 / (G ? G.stepPx : 12);
+  if (again && weighed) { const from = { ...shown }, total = THEORIES.reduce((a, t) => a + Math.abs(b[t.id].net - from[t.id]), 0); waited(1.0); tries++;
     seq.forEach((q) => cardEl[q.n].classList.add('pull')); voice('creak');
-    let lastStep = -1; await tw(sec, (k) => { const e = ease(k); for (const t of THEORIES) shown[t.id] = from[t.id] + (b[t.id].net - from[t.id]) * e; const st = Math.floor(e * total); if (st !== lastStep && total) { lastStep = st; beep(440 + st * 30, 0.06, 'triangle', 0.03); } placeTheories(); });
+    let lastStep = -1; await tw(0.6, (k) => { const e = ease(k); for (const t of THEORIES) { const d = b[t.id].net - from[t.id]; shown[t.id] = from[t.id] + d * e + Math.sign(d) * os * e; } const st = Math.floor(e * total); if (st !== lastStep && total) { lastStep = st; beep(440 + st * 30, 0.06, 'triangle', 0.03); } placeTheories(); });
+    await tw(0.4, (k) => { const e = ease(k); for (const t of THEORIES) { const d = b[t.id].net - from[t.id]; shown[t.id] = b[t.id].net + Math.sign(d) * os * (1 - e); } placeTheories(); });
     seq.forEach((q) => cardEl[q.n].classList.remove('pull')); }
-  else { for (const t of THEORIES) shown[t.id] = 0; placeTheories(); const per = 2.5 / Math.max(1, seq.length); waited(2.5); const run = { hunter: 0, pipe: 0, weed: 0 };
+  else { for (const t of THEORIES) shown[t.id] = 0; placeTheories(); waited(Math.min(12, seq.length * 1.0)); const run = { hunter: 0, pipe: 0, weed: 0 };
     for (const q of seq) { const e = cardEl[q.n]; e.classList.add('pull'); const a = run[q.t]; run[q.t] += q.d; beep(q.d > 0 ? 520 + run[q.t] * 45 : 360 + run[q.t] * 25, 0.09, 'triangle', 0.04); voice('rope');
-      await tw(per, (k) => { shown[q.t] = a + q.d * ease(Math.min(1, k * 1.4)); placeTheories(); }); e.classList.remove('pull'); } }
+      await tw(0.6, (k) => { shown[q.t] = a + q.d * (1 + os) * ease(k); placeTheories(); });
+      await tw(0.4, (k) => { shown[q.t] = a + q.d * (1 + os * (1 - ease(k))); placeTheories(); }); e.classList.remove('pull'); } }
   for (const t of THEORIES) shown[t.id] = b[t.id].net; placeTheories(); weighed = b; weighs++; dirty = false; drawMoved();
   // the people look up at the highest card, and murmur when it settles
   const top = highest(b)[0], tc = themEl[top].querySelector('.tcard').getBoundingClientRect(), vr = view.getBoundingClientRect(), w = onBoard(tc.left - vr.left + tc.width / 2, tc.top - vr.top);
@@ -520,7 +544,10 @@ async function walkPeople(to, sec) { const from = {}; for (const [k, p] of Objec
 async function present() { if (!['ready'].includes(step) || !pinTheory || !validStamps().length) return; if (held) putBack(false); hideNote(); moved('present');
   if (dirty || !weighed) { await weigh(true); step = 'ready'; }
   step = 'presenting'; ui({ say: [], tray: [] }); presented++; const sec = presented > 1 ? 1.5 : 3; waited(sec);
-  boardEl.classList.add('away'); walkPeople(PSPOT, sec * 0.95); await camGo(PRES, sec);
+  // (plan round 2, item 4) from the start of presenting, nothing on the board is yellow and the stamp cannot be lifted (level.css, .cboard.away)
+  boardEl.classList.add('away'); await closing();
+  for (const p of Object.values(BODY)) p.visible = true;
+  await Promise.all([walkPeople(PSPOT, sec * 0.95), camGo(PRES, sec)]);   // (8 Dec 2026) the people have arrived before the result
   const b = weighed, hi = highest(b), ok = hi.includes(pinTheory); step = 'result'; saveRecord(); chime(); setTimeout(() => beep(392, 0.6, 'sine', 0.04), 120);
   ui({ say: [caseWords()], tray: [] });
   await wait(0.9);
@@ -531,8 +558,35 @@ async function present() { if (!['ready'].includes(step) || !pinTheory || !valid
   if (!endSent) { endSent = true; tell('end'); setTimeout(jingle, 600); } }
 function goMap() { if (step !== 'result') return; moved('map'); mapPressed = true; beep(660, 0.1); saveRecord(); tell('next'); }
 async function backToBoard(movePin) { if (step !== 'result') return; tries++; decide(movePin ? 'move my pin' : 'back to the board'); step = 'returning'; rangerSay.hidden = true; ui({ say: [], tray: [] });
+  closeOff = {}; for (const t of THEORIES) themEl[t.id].style.opacity = ''; glowCards.clear();
   walkPeople(HOME, 0.75); await camGo({ eye: EYE0, at: AT0, tan: TAN0 }, 0.8); boardEl.classList.remove('away'); step = 'choose'; layout(); if (G) { const g = G; G = null; layoutBoard(g.w, g.h); }
-  for (const [k, v] of Object.entries(HOME)) standAt(BODY[k], v); step = pinTheory ? 'ready' : 'choose'; band(movePin ? [W.pinSay] : null); }
+  for (const [k, v] of Object.entries(HOME)) standAt(BODY[k], v); fitPeople(); step = pinTheory ? 'ready' : 'choose'; band(movePin ? [W.pinSay] : null); }
+// (plan round 2, item 4) the closing picture: the chosen theory lowers to the middle of the height its card can hang in, its strings glow white
+// for 1 second one after another (0.15 seconds apart), and the other two rise to the top and dim to 60 per cent
+async function closing() { if (!G || !pinTheory) return; const cur = {}; for (const t of THEORIES) cur[t.id] = G.top0 - clampNet(shown[t.id]) * G.stepPx;
+  const ch = themEl[pinTheory].querySelector('.tcard').offsetHeight, lowY = G.stripTop + 3 - 8 - ch, mid = (22 + lowY) / 2, to = {};
+  for (const t of THEORIES) to[t.id] = t.id === pinTheory ? mid - cur[t.id] : Math.min(0, 22 - cur[t.id]);
+  voice('rope'); await tw(0.6, (k) => { const e = ease(k); for (const t of THEORIES) { closeOff[t.id] = to[t.id] * e; if (t.id !== pinTheory) themEl[t.id].style.opacity = String(1 - 0.4 * e); } placeTheories(); });
+  const list = pinOrder.filter((n) => pins[n] && pins[n].theory === pinTheory);
+  list.forEach((n, i) => setTimeout(() => { glowCards.add(n); drawStrings(); beep(700 + i * 40, 0.06, 'sine', 0.03); setTimeout(() => { glowCards.delete(n); drawStrings(); }, 1000 / SPEED); }, i * 150 / SPEED));
+  await wait(list.length * 0.15 + 1.0); }
+// (plan round 2, item 4) a person whose body crosses the left or right edge of the picture moves towards the middle of the room by the least
+// amount that brings them 12 pixels inside it; if that makes them cover the tray or the machines' answers by more than 10 pixels, they are not
+// drawn in the board view. People cut by the bottom edge stay as they are.
+function fitPeople() { if (!view.clientWidth || !G || ['presenting', 'result', 'returning'].includes(step)) return; const W2 = view.clientWidth;
+  const bl = parseFloat(boardEl.style.left) || 0, bt = parseFloat(boardEl.style.top) || 0;
+  const tray = { l: bl + G.pad, r: bl + G.pad + parseFloat(stripEl.tray.style.width), t: bt + G.trayTop, b: bt + G.trayTop + G.trayH }, clipR = { l: bl + G.clipX, r: bl + G.clipX + G.clipW, t: bt + G.pad, b: bt + G.h - G.pad };
+  // (the box is taken over the parts that are drawn only: a hidden rod or pole must not count)
+  const box = (p) => { p.updateMatrixWorld(true); const bb = new THREE.Box3(), part = new THREE.Box3(), xs = [], ys = [];
+    p.traverseVisible((o) => { if (o.isMesh && o.geometry) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); part.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); bb.union(part); } }); for (const X of [bb.min.x, bb.max.x]) for (const Y of [bb.min.y, bb.max.y]) for (const Z of [bb.min.z, bb.max.z]) { const q = proj(X, Y, Z); xs.push(q[0]); ys.push(q[1]); }
+    return { l: Math.min(...xs), r: Math.max(...xs), t: Math.min(...ys), b: Math.max(...ys) }; };
+  const over = (a, c) => Math.min(a.r, c.r) - Math.max(a.l, c.l) > 10 && Math.min(a.b, c.b) - Math.max(a.t, c.t) > 10;
+  // (each time from the person's own place beside the board, so that the same window always gives the same answer)
+  fitPeople.last = {};
+  for (const [k, p] of Object.entries(BODY)) { if (HOME[k]) standAt(p, HOME[k]); p.visible = true; const b = box(p); let dpx = 0; if (b.l < 12) dpx = 12 - b.l; else if (b.r > W2 - 12) dpx = W2 - 12 - b.r;
+    fitPeople.last[k] = { l: Math.round(b.l), r: Math.round(b.r), moved: Math.round(dpx) }; if (!dpx) continue;
+    const wp = p.getWorldPosition(new THREE.Vector3()), d = Math.max(0.5, EYE0[2] - wp.z); wp.x += dpx * 2 * TAN0 * d / W2; wp.y = F; p.position.copy(p.parent ? p.parent.worldToLocal(wp) : wp);
+    const b2 = box(p); fitPeople.last[k].after = [Math.round(b2.l), Math.round(b2.r)]; if (over(b2, tray) || over(b2, clipR)) { p.visible = false; fitPeople.last[k].hidden = true; } } }
 
 // ---- the pile of evidence in the top right: four small pictures that fill in as levels 1 to 4 are done (not a score, no numbers) ------------------
 const evid = document.createElement('div'); evid.className = 'evid'; evid.setAttribute('role', 'img');
@@ -553,6 +607,8 @@ window.addEventListener('resize', () => { lastKey = ''; });
 window.wild = { get step() { return step; }, get ready() { return ready; }, record: () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }, counts, decisions: decisionLog,
   florence: () => $('say').innerText, ranger: () => (rangerSay.hidden ? '' : rangerSay.innerText), heights: () => ({ ...shown }), board: () => ({ pins: { ...pins }, stamps: JSON.parse(JSON.stringify(stamps)), pinTheory, weighed: weighed ? Object.fromEntries(THEORIES.map((t) => [t.id, weighed[t.id].net])) : null }),
   cards: () => CARDS.slice(1).map((c) => ({ n: c.n, text: c.text, alt: !!c.alt })), found: FOUND,
+  // (plan round 2, item 4) which sizes the board took, whether everything fitted, and who is drawn
+  fit: () => (G ? { stepPx: G.stepPx, stub: [G.big, G.small], pic: G.pic, fits: G.fits, lowest: Math.round(G.lowest), headings: Math.round(G.stripTop + 3), theories: Object.fromEntries(THEORIES.map((t) => [t.id, Math.round(parseFloat(themEl[t.id].querySelector('.tcard').style.top))])), drawn: Object.fromEntries(Object.entries(BODY).map(([k, p]) => [k, p.visible])), people: fitPeople.last } : null),
   // for the proof scripts: what the board says, worked out again from the pins by the one function, beside what is shown
   check: () => { const b = boardNow(), steps = {}; for (const t of THEORIES) { const g2 = svg.querySelectorAll('g.steps')[THEORIES.indexOf(t)]; steps[t.id] = g2 ? g2.querySelectorAll('line:not(.zero):not(.was)').length : null; }
     return { nets: Object.fromEntries(THEORIES.map((t) => [t.id, b[t.id].net])), shown: { ...shown }, steps, words: boardWords(b), dirty }; },
@@ -576,7 +632,7 @@ requestAnimationFrame(() => requestAnimationFrame(async () => {
   rangerSay.hidden = true; const pinIt = (list) => { for (const [n, t, k] of list) { pins[n] = { theory: t, strip: k }; pinOrder.push(n); } placeCards(); band(); };
   if (AT === 'ask') { pinIt([...SAMPLE.filter((p) => p[0] !== 7), [7, 'pipe', 'fits']]); weighPress(); return; }
   if (AT === 'allten') { pinIt(CARDS.slice(1).map((c) => [c.n, 'weed', c.n % 3 ? 'fits' : 'not'])); return; }   // the crowded board the brief asks to size first
-  pinIt(SAMPLE); if (AT === 'pinned') return;
+  pinIt(SAMPLE.filter((p) => String(p[0]) !== QS.get('drop'))); if (AT === 'pinned') return;   // (?drop=N leaves card N in the tray, for the before-and-after proof of one pin)
   await weigh(false); if (AT === 'weighed') return;
   stampSlip('pike'); if (AT === 'reason') return; chooseReason(3); if (AT === 'choose') return;
   pinOn('weed'); if (AT === 'present' || AT === 'result') present();

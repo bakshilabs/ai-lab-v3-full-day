@@ -28,6 +28,14 @@ body.pc-debrief #ov > .port, body.pc-quiz #ov > .port, body.pc-debrief #ov > svg
 .pc-paper .dq-card .dq-pic svg { display: block; width: 100%; height: 64px; }
 .pc-paper .dq-text { font-size: 16px; line-height: 1.25; }
 .pc-paper .dq-join { font-size: 18px; }
+/* PROUD-PLAN round 2, item 8: the two cards of "The important trade-off" are as tall as their own contents and stand level at their top edges, with the
+   joining word between them; a card keeps its yellow edge, and the magnifier is a plain dark picture 18 pixels wide in its top right corner, with no
+   yellow chip, no edge and no shadow of its own */
+.pc-paper [data-col="tradeoff"] .dq-cards { align-items: flex-start; }
+.pc-paper [data-col="tradeoff"] .dq-card { align-self: flex-start; }
+.pc-paper .dq-tab { top: 5px; right: 6px; width: 18px; height: 18px; background: none; border: 0; border-radius: 0; box-shadow: none; color: var(--ui-ink); }
+.pc-paper .dq-tab svg { width: 18px; height: 18px; }
+.pc-paper .dq-tab svg circle { fill: none; }
 .pc-strip { display: flex; gap: 3px; }
 .pc-strip img { display: block; width: 20%; height: 64px; object-fit: cover; border: 1px solid var(--ui-ink); border-radius: 4px; }
 .dq-bigcard svg { display: block; width: 100%; height: auto; }

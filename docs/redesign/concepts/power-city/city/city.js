@@ -59,7 +59,7 @@ export function buildCity(s, o = {}) {
   // ---- the jars in the Jar Hall -------------------------------------------------------------------------------------------------------
   const JH = PLACES.jarHall, jarH = o.jarHeight || 5.6, jars = [];
   for (let k = 0; k < 10; k++) { const j = jar(P.groups.jarHall, { h: jarH, r: 0.7 }); j.root.position.set(JH.x1 + 0.7 + (k + 0.5) * (JH.w - 1.4) / 10, 0.06, JH.z2 - 1.9); jars.push(j); }
-  let jarCount = o.jars ?? 10;
+  let jarCount = o.jars ?? 10, jarBright = 1;
   const setJars = (n, now) => { jarCount = Math.max(0, Math.min(10, n)); jars.forEach((j, k) => j.set(Math.max(0, Math.min(1, jarCount - k)), now)); };
   setJars(jarCount, true);
   // the skylight over the jars glows in the child's colour above each full jar, so that the battery can be read from above
@@ -97,8 +97,8 @@ export function buildCity(s, o = {}) {
     const d = L.light; s.sun.position.set(centre[0] + d.x * 160, d.y * 160, centre[1] + d.z * 160); s.sun.target.position.set(centre[0], 0, centre[1]); s.sun.target.updateMatrixWorld(); s.sun.color.copy(L.sunColour); s.sun.intensity = L.sunPower;
     const sc = s.sun.shadow.camera; Object.assign(sc, { left: -shadowHalf, right: shadowHalf, top: shadowHalf, bottom: -shadowHalf, near: 10, far: 400 }); sc.updateProjectionMatrix(); s.sun.shadow.bias = -0.0004; s.sun.shadow.normalBias = 0.05; s.sun.shadow.radius = 3;
     if (!scene.fog) scene.fog = new THREE.FogExp2(L.haze, L.hazeK); scene.fog.color.copy(L.haze); scene.fog.density = L.hazeK;
-    sky.setLook(L); U.uSkyTop.value.copy(L.top); U.uSkyMid.value.copy(L.mid); U.uHorizon.value.copy(L.hor); U.uSunDir.value.copy(L.sun); U.uNight.value = L.night; U.uWinK.value = L.winK; U.uLampK.value = L.lampK;
-    s.bloom = L.bloom; s.ao = 0.75;
+    sky.setLook(L); U.uSkyTop.value.copy(L.top); U.uSkyMid.value.copy(L.mid); U.uHorizon.value.copy(L.hor); U.uSunDir.value.copy(L.sun); U.uNight.value = L.night; U.uWinK.value = Math.min(L.winK, o.winMax ?? 1); U.uLampK.value = L.lampK;
+    s.bloom = Math.min(L.bloom, o.bloomMax ?? 1); s.ao = 0.75;
     // a soft warm light from just above the camera, like the glow of the lamps around whoever is looking, so that the faces of the people turned
     // towards the child can be read at dusk and at night. It casts no shadow and is weak in daylight.
     fill.color.set('#ffd9b0').lerp(L.sunColour, 0.3 * (1 - L.night)); fill.intensity = 0.3 + 0.85 * L.night;
@@ -158,6 +158,10 @@ export function buildCity(s, o = {}) {
     // the beads on a line: amount from 0 to 10, kind 'bright' (sun, wind and jars, in the child's colour) or 'engine' (dull grey-brown)
     flow(name, amount, kind = 'bright') { B.flow(name, amount, kind); return city; },
     setJars(n, now = false) { setJars(n, now); return city; }, get jarCount() { return jarCount; },
+    // how bright the jars' light is, inside each jar and in the skylight over it (1 as built); proud plan item 8 lowers it in Blackout Challenge
+    setJarBright(k) { jarBright = k; for (const j of jars) j.setBright(k); return city; },
+    // the glass tubes and posts of the light lines, and the beads on them, shown or hidden (proud plan item 8: hidden in the close view of the jars)
+    showLines(on) { lg.visible = on; B.mesh.visible = on; return city; },
     setColour(hex) { setChildColour(COLOURS[hex] || hex); return city; },
     setWind(k) { windK = k; for (const t of turbines) t.speed(k); sky.uniforms.uWind.value.set(0.002 + k * 0.012, 0.001 + k * 0.004); return city; },
     setRain(k) { rainK = k; sky.setRain(k); water.setRain(k); P.glassRain.set(k); wetWant = Math.max(wetWant, k); return city; },
@@ -184,7 +188,7 @@ export function buildCity(s, o = {}) {
       for (const r of runners) { if (r.still) { r.t.root.position.x = r.x; continue; } if (r.wait > 0) { r.wait -= dt; } else { const prev = r.x; r.x += r.dir * dt * 6; if ((prev - -18) * (r.x - -18) <= 0 || (prev - 30) * (r.x - 30) <= 0) { r.wait = 4; r.t.ring(); } if (r.x > 96) r.dir = -1; if (r.x < -40) r.dir = 1; }
         r.t.root.position.set(r.x, 0, 18); r.t.root.rotation.y = r.dir > 0 ? 0 : Math.PI; }
       for (const p of Object.values(people)) p.tick(t, dt); for (const p of walkers) p.tick(t, dt); if (volt) volt.tick(t, dt); birds.tick(t);
-      skyGlow.forEach((m, i) => m.material.color.copy(U.uChild.value).multiplyScalar(0.15 + jars[i].fill * 1.9));
+      skyGlow.forEach((m, i) => m.material.color.copy(U.uChild.value).multiplyScalar((0.15 + jars[i].fill * 1.9) * jarBright));
       for (const x of [wheel, ...turbines, eng, fc, ...trams, ...runners.map((r) => r.t), ...jars, ...clouds]) x.tick(t, dt);
       B.tick(t, dt); P.fountain.tick(t); P.cups.rotation.y -= dt * (2 + windK * 10); P.vane.rotation.y = Math.sin(t * 0.3) * 0.2;
       for (const g of P.trees) if (g.userData.shiver > 0) { g.userData.shiver = Math.max(0, g.userData.shiver - dt * 1.5); g.rotation.z = Math.sin(t * 40) * 0.05 * g.userData.shiver; }

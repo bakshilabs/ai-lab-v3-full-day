@@ -89,7 +89,7 @@ export function makePhotos({ s, R, applyLook, NIGHT, DAWN, nest }) {
   { const c = C('C3'), look = [-13.6, -9.2], [ax, az] = toward([c.x, c.z], look, 2.4), [ex, ez] = toward([c.x, c.z], look, 0.75), eye = [ex, gy(c.x, c.z) + 0.85, ez], y = gy(ax, az);   // the camera is a little closer than the trail camera, so the otter fills the picture
     R.clearFlora(ax, az, 1.6, ['reed', 'grass', 'flowers', 'sedge', 'fern']);
     const o = A.otter(g, [ax, y, az], { turn: Math.atan2(look[0] - c.x, look[1] - c.z) + Math.PI / 2, tag: true }); const f = A.trout(o.head, [0, -0.17, 0.3], { turn: Math.PI / 2, scale: 0.75 });
-    const hd = worldOf(o.head), at = [(ax + hd.x) / 2, y + 0.3, (az + hd.z) / 2], pics = [0, 1].map((k) => { if (k) o.head.rotation.y = 0.5; return withFlash(eye, () => nightCam(shoot(s.scene, eye, at, 44), { seed: 11 + k, gain: 1.45 })); });
+    const hd = worldOf(o.head), at = [(ax + hd.x) / 2, y + 0.3, (az + hd.z) / 2], pics = [0, 1].map((k) => { if (k) o.head.rotation.y = 0.5; return withFlash(eye, () => nightCam(shoot(s.scene, eye, at, 44), { seed: 11 + k, gain: 1.9, edge: 0.4 })); });
     const marks = marksOf(o, 1.4, 0.2); photos[1] = { main: url(pics[0]), next: [url(pics[1])], marks }; o.removeFromParent(); f.removeFromParent(); }
 
   // ---- 2. Footbridge camera, 23:40: a long blur past the banded stick; next, the mink's pointed face, clear ------------------------------------
@@ -104,7 +104,7 @@ export function makePhotos({ s, R, applyLook, NIGHT, DAWN, nest }) {
     m.visible = false; const still = withFlash(eye0, () => shoot(s.scene, eye0, at, 40)); m.visible = true; m.body.scale.z *= 2.3;
     const run = withFlash(eye0, () => shoot(s.scene, eye0, at, 40)); const nose = where(worldOf(m, 0, 0.1, 0.75)), tail = where(worldOf(m, 0, 0.1, -0.75)); m.body.scale.z /= 2.3;
     const blur = nightCam(streak(still, run, boxOf([nose, tail], 0.08), 4), { seed: 21, gain: 1.2 });
-    m.position.set(sx, y, sz); m.rotation.y = dir + Math.PI / 2 + 0.4; const clear = withFlash(eye0, () => nightCam(shoot(s.scene, eye0, at, 40), { seed: 22, gain: 1.2 }));
+    m.position.set(sx, y, sz); m.rotation.y = dir + Math.PI / 2 + 0.4; const clear = withFlash(eye0, () => nightCam(shoot(s.scene, eye0, at, 40), { seed: 22, gain: 1.9, edge: 0.4 }));   // (plan round 1, item 9: brighter, a photograph with an answer)
     m.rotation.y = dir + Math.PI / 2; m.position.set(sx, y, sz); shoot(s.scene, eye0, at, 40); const marks = marksOf(m, 0.62, 0.15);
     photos[2] = { main: url(blur), next: [url(clear)], marks }; m.removeFromParent(); stick.visible = true; R.stick = stick; }
 
@@ -112,8 +112,8 @@ export function makePhotos({ s, R, applyLook, NIGHT, DAWN, nest }) {
   { const c = C('C6'), look = [2, 39.6], by = R.buildings.boardwalk.y, [vx, vz] = toward([c.x, c.z], look, 1.35), dir = Math.atan2(look[0] - c.x, look[1] - c.z), eye = [vx - Math.sin(dir) * 0.75, by + 0.85, vz - Math.cos(dir) * 0.75];   // from above the boardwalk, close
     R.clearFlora(vx, vz, 0.8, ['reed', 'grass', 'sedge', 'flowers']);   // the reeds right in front of the camera would hide it, at night and at dawn
     const v = A.vole(g, [vx, by, vz], { turn: dir + Math.PI / 2 + 0.25 }), st = reedStem(v.head, [0, -0.08, 0.1]), at = [vx, by + 0.12, vz];
-    const side = withFlash(eye, () => nightCam(shoot(s.scene, eye, at, 30), { seed: 71, gain: 1.15 })); const marks = marksOf(v, 0.36, 0.08);
-    v.rotation.y = dir + Math.PI - 0.15; const face = withFlash(eye, () => nightCam(shoot(s.scene, eye, at, 30), { seed: 72, gain: 1.15 }));
+    const side = withFlash(eye, () => nightCam(shoot(s.scene, eye, at, 30), { seed: 71, gain: 1.9, edge: 0.4 })); const marks = marksOf(v, 0.36, 0.08);
+    v.rotation.y = dir + Math.PI - 0.15; const face = withFlash(eye, () => nightCam(shoot(s.scene, eye, at, 30), { seed: 72, gain: 1.9, edge: 0.4 }));
     photos[7] = { main: url(side), next: [url(face)], marks }; v.removeFromParent(); st.removeFromParent(); }
 
   // ---- the daylight photographs of yesterday morning: the look is dawn for a moment ------------------------------------------------------------
@@ -171,13 +171,19 @@ export function makePhotos({ s, R, applyLook, NIGHT, DAWN, nest }) {
     const st = new THREE.Scene(); st.background = new THREE.Color('#f3ead6'); st.add(new THREE.HemisphereLight('#fffaf0', '#c9b89a', 2.2)); const sun = new THREE.DirectionalLight('#fff4e4', 2.0); sun.position.set(2, 6, 5); st.add(sun);
     const root = new THREE.Group(); st.add(root); const T = Math.PI / 2;
     // a page: two rows, each a thing over the stick. things: [[maker, opts, length, marks: [[key, label, part]]], ...]
+    // (plan round 2, item 8) the space between the two rows and round the page, as shares of the default, so that a page can be given more room for the
+    // labels that now stand above or below the drawings (?guidegap=N, default 0.42; ?guidemargin=N, default 1.2)
+    const GQ = new URLSearchParams(location.search), GGAP = +GQ.get('guidegap') || 0.42, GMARGIN = +GQ.get('guidemargin') || 1.2;
+    const boxOfBox3 = (b) => { const pts = []; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) pts.push(where(new THREE.Vector3(x, y, z))); return boxOf(pts, 0); };
     const page = (name, rows, zoom) => { root.clear(); const out = []; let top = 0;
       // each thing lies with its tail at the start of the stick, so that its length reads straight off the first band; the rows are stacked by their real heights
       rows.forEach(([make, len, list, y0 = 0]) => { const row = new THREE.Group(); root.add(row); const o = make(row, [-1.1 * zoom + len / 2, y0 * zoom, 0]); stickProp(row, [0, 0, -0.12 * zoom], 0, zoom);
-        row.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(row); row.position.y = top - bb.max.y; row.updateMatrixWorld(true); top -= (bb.max.y - bb.min.y) + 0.42 * zoom; out.push([o, len, list]); });
-      root.updateMatrixWorld(true); const c = fitShot(st, root, { fov: 30, dir: [0, 0.1, 1], margin: 1.2 }); const marks = [];
-      for (const [o, len, list] of out) for (const [key, label, part] of list) { const p = part(o, len); marks.push({ key, label, box: boxOf(p.map((q) => where(q)), 0.025) }); }
-      guide[name] = { url: url(c), marks }; };
+        row.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(row); row.position.y = top - bb.max.y; row.updateMatrixWorld(true); top -= (bb.max.y - bb.min.y) + GGAP * zoom; out.push([o, len, list, row]); });
+      root.updateMatrixWorld(true); const c = fitShot(st, root, { fov: 30, dir: [0, 0.1, 1], margin: GMARGIN }); const marks = [];
+      // (plan round 2, item 8) where each row's drawing and its measuring bar lie on the page, so that the labels can stand clear of both
+      const rowBoxes = out.map(([o, , , row]) => { const bar = new THREE.Box3(); for (const ch of row.children) if (ch !== o) bar.expandByObject(ch); return { thing: boxOfBox3(new THREE.Box3().setFromObject(o)), bar: bar.isEmpty() ? null : boxOfBox3(bar) }; });
+      out.forEach(([o, len, list], ri) => { for (const [key, label, part] of list) { const p = part(o, len); marks.push({ key, label, row: ri, box: boxOf(p.map((q) => where(q)), 0.025) }); } });
+      guide[name] = { url: url(c), marks, rows: rowBoxes }; };
     const head = (o, len) => [worldOf(o.head || o, 0, 0.06, 0.08), worldOf(o.head || o, 0, -0.08, 0.16)], whole = (o, len) => [worldOf(o, 0, 0.1, len * 0.5), worldOf(o, 0, 0.1, -len * 0.5)];
     const tailOf = (o, len) => [worldOf(o, 0, 0.08, -len * 0.5), worldOf(o, 0, 0.08, -len * 0.25)], earsOf = (o) => [worldOf(o.head, 0.07, 0.07, -0.02), worldOf(o.head, -0.07, 0.07, -0.02)];
     const side = (fn, o = {}) => (p, at) => fn(p, at, { ...o, turn: T });

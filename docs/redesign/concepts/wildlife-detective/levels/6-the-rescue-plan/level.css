@@ -50,14 +50,15 @@ html, body { background: #2a2440; }
 .rsay p { margin: 2px 0 0; }
 
 /* the rope loops on the rafts: yellow rings of 64 pixels, and the heap plate on the bank */
-.loop { position: absolute; width: 64px; height: 64px; margin: -32px 0 0 -32px; padding: 0; border-radius: 50%; border: 6px solid #ffdf3d; background: rgba(255, 223, 61, 0.22); cursor: grab; touch-action: none; user-select: none;
-  box-shadow: 0 0 0 3px rgba(31, 42, 68, 0.7), inset 0 0 0 3px rgba(31, 42, 68, 0.45), 0 0 16px rgba(255, 223, 61, 0.55); animation: breathe 1.8s ease-in-out infinite; transition: background 0.12s; }
-.loop svg { width: 34px; height: 34px; fill: none; stroke: var(--ui-ink); stroke-width: 3.4; stroke-linecap: round; pointer-events: none; }
-.loop:hover { background: rgba(255, 223, 61, 0.45); }
-.loop:active { cursor: grabbing; }
-.loop.chosen { background: #ffdf3d; outline: 4px dashed #fff; outline-offset: 3px; }
-@keyframes breathe { 50% { box-shadow: 0 0 0 3px rgba(31, 42, 68, 0.7), inset 0 0 0 3px rgba(31, 42, 68, 0.45), 0 0 26px rgba(255, 223, 61, 0.9); } }
-.loop[hidden], .heapplate[hidden] { display: none; }
+/* (plan round 1, item 2) the rope loop on a raft: a yellow ring 54 pixels across with the raft's hook in its middle; no glow. The next raft's loop gets
+   the shared turning outline (reserve/click.js, ".loop.due") */
+.loop { position: absolute; width: 54px; height: 54px; margin: -27px 0 0 -27px; padding: 0; border-radius: 50%; border: 7px solid #ffdf3d; background: transparent; cursor: pointer; user-select: none;
+  box-shadow: 0 0 0 3px rgba(31, 42, 68, 0.75), inset 0 0 0 3px rgba(31, 42, 68, 0.5); transition: transform 0.12s; }
+.loop svg { width: 26px; height: 26px; fill: none; stroke: #2a2a2a; stroke-width: 4; pointer-events: none; }
+.loop:hover { transform: scale(1.1); }
+.loop[hidden], .heapplate[hidden], .heapname[hidden] { display: none; }
+/* the heap's name: white words with a thin dark edge, no box */
+.heapname { position: absolute; transform: translate(-50%, -50%); font: 800 18px/1.1 var(--ui-display); color: #fff; text-shadow: 0 2px 0 rgba(20, 28, 48, 0.85), 0 0 3px rgba(20, 28, 48, 0.7); white-space: nowrap; pointer-events: none; }
 .heapplate { position: absolute; transform: translate(-50%, -50%); display: grid; grid-template-columns: 44px auto; align-items: center; gap: 6px; padding: 8px 16px 8px 10px; min-height: 64px; background: #ffdf3d; border: 3px solid var(--ui-ink); border-radius: 18px;
   box-shadow: 0 6px 0 var(--ui-ink), 0 0 20px rgba(255, 223, 61, 0.6); cursor: pointer; font: 800 18px/1.1 var(--ui-display); color: var(--ui-ink); transition: transform 0.12s; }
 .heapplate svg { width: 44px; height: 44px; fill: #6f9a3a; stroke: var(--ui-ink); stroke-width: 2.6; stroke-linejoin: round; }
@@ -134,4 +135,14 @@ svg.bars .arrow4 { fill: none; stroke: var(--mine); stroke-width: 9; stroke-line
 .picsheet { width: 96%; max-height: 96%; overflow: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; background: rgba(0, 0, 0, 0.7); padding: 8px; }
 .picsheet figure { margin: 0; color: #fff; font: 700 14px/1.2 var(--ui-body); } .picsheet img { width: 100%; border-radius: 4px; }
 
-@media (max-height: 800px) { .proof { width: 200px; } .proof.big { width: 260px; } .proof figcaption { font-size: 15px; } .plancard { width: 300px; grid-template-columns: 118px minmax(0, 1fr); min-height: 96px; } .plancard img { width: 118px; height: 78px; } .plancard small { font-size: 14px; } .plancard b { font-size: 17px; } }
+/* (plan round 1, item 3) over the picture the proofs are a column down the right-hand edge, no wider than 320 pixels, each card no wider than 300,
+   laid on its side (picture at the left, words at the right), so that the whole pool stays uncovered to the left of them */
+#ov > .proofs { left: auto; right: 12px; top: 64px; bottom: 10px; width: 300px; padding: 0; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 8px; }
+#ov > .proofs .proof, #ov > .proofs .proof.big { width: 300px; padding: 5px; display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 4px 8px; align-items: center; border-radius: 12px; }
+#ov > .proofs .proof img { aspect-ratio: 3 / 2; width: 108px; }
+#ov > .proofs .proof img { grid-column: 1; grid-row: 1; }
+#ov > .proofs .proof figcaption { grid-column: 2; grid-row: 1; margin-top: 0; font-size: 15px; grid-template-columns: minmax(0, 1fr) 30px; }
+#ov > .proofs .proof .mark { width: 28px; height: 28px; font-size: 17px; }
+#ov > .proofs .proof .spot { position: static; grid-column: 1 / -1; grid-row: 2; margin-top: 2px; font-size: 15px; }
+#ov > .proofs .proof .ph { display: contents; }
+@media (max-height: 800px) { .page .proof { width: 200px; } .page .proof.big { width: 260px; } .proof figcaption { font-size: 15px; } .plancard { width: 300px; grid-template-columns: 118px minmax(0, 1fr); min-height: 96px; } .plancard img { width: 118px; height: 78px; } .plancard small { font-size: 14px; } .plancard b { font-size: 17px; } }

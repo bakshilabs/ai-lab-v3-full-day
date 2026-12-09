@@ -11,7 +11,7 @@ import { U } from '../../city/mats.js';
 import * as S from './sums.js';
 
 const PART = '4-grid-balancer', LEVEL = 4, NEXT = QS.get('next'), FRAMED = window.parent !== window;
-setPlace({ number: 6, town: 'Power City,', level: 'Grid Balancer', label: 'This is a trial level. Its words are placeholders.' });
+setPlace({ number: 6, town: 'Power City,', level: 'Grid Balancer', label: '' });
 
 // ---- the record powercity.v1 ---------------------------------------------------------------------------------------------------------------
 const REC = 'powercity.v1';
@@ -63,7 +63,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // The camera stands on the balcony 13.5 up and looks down over the city, towards the Big Wheel, the glasshouses and Neon Row (QUESTIONS.md, 1).
 const EYE = [4.5, 13.5, -0.8], YAW = 36 * Math.PI / 180, AT = [EYE[0] + Math.sin(YAW) * 31.7, 3.5, EYE[2] + Math.cos(YAW) * 31.7];
 const s = newScene(100);
-const city = buildCity(s, { hour: 17, colour: COL, jars: S.JARS_START, lit: 0.85, trams: 'run', walkers: true, hide: ['gridHall'], people: ['amara', 'parentA', 'parentB', 'olderChild', 'youngerChild', 'nell'], centre: [20, 14], shadowHalf: 62 });
+const city = buildCity(s, { hour: 17, colour: COL, jars: S.JARS_START, lit: 0.85, trams: 'run', walkers: true, hide: ['gridHall'], people: ['amara', 'parentA', 'parentB', 'olderChild', 'youngerChild', 'nell'], centre: [20, 14], shadowHalf: 62, bloomMax: 0.6, winMax: 0.6 });
 const snd = city.snd;
 Object.assign(s, { eye: EYE, at: AT, fov: 55, still: true, minAspect: 2.3 });
 s.scene.add(cam);
@@ -98,16 +98,25 @@ const RAIL = pxGroup(FG);
 const BAL = pxGroup(FG), BEAM = new THREE.Group(), POINTER = new THREE.Group(), HANDLE = new THREE.Group(), PANS = [new THREE.Group(), new THREE.Group()];
 BAL.add(BEAM, POINTER, HANDLE, ...PANS);
 const HALF = 260, HANG = 74, DISH = 60;
-bx(BEAM, 0, 0, 0, HALF * 2, 15, 16, brass); for (const sx of [-1, 1]) { cy(BEAM, sx * HALF, 0, 0, 11, 22, brassDk).rotation.x = Math.PI / 2; bx(BEAM, sx * HALF * 0.5, 0, 9, HALF * 0.9, 4, 2, brassDk); }
-cy(BEAM, 0, 0, 0, 16, 26, brassDk).rotation.x = Math.PI / 2; cy(BEAM, 0, 0, 0, 7, 30, brass).rotation.x = Math.PI / 2;
-// the pointer stands up from the pivot over an arc of brass with two notches; between them the arc glows in the child's colour
-bx(POINTER, 0, 40, 10, 5, 80, 4, brassDk); const tip = new THREE.Mesh(new THREE.ConeGeometry(7, 16, 4), brassDk); tip.position.set(0, 86, 10); POINTER.add(tip);
+// PROUD-PLAN round 2, item 5.3: the beam, the arc of the scale and its tick marks are brass that does not shine
+const brassMatt = new THREE.MeshLambertMaterial({ color: '#9a6f2e', emissive: '#2a1a06', emissiveIntensity: 0.3 });
+bx(BEAM, 0, 0, 0, HALF * 2, 15, 16, brassMatt); for (const sx of [-1, 1]) { cy(BEAM, sx * HALF, 0, 0, 11, 22, brassDk).rotation.x = Math.PI / 2; bx(BEAM, sx * HALF * 0.5, 0, 9, HALF * 0.9, 4, 2, brassDk); }
+const HUB_O = cy(BEAM, 0, 0, 0, 16, 26, brassDk), HUB_I = cy(BEAM, 0, 0, 0, 7, 30, brass); HUB_O.rotation.x = Math.PI / 2; HUB_I.rotation.x = Math.PI / 2;
+// the pointer stands up from the pivot over an arc of brass with two notches; between them the arc shows the child's colour
+const PSTEM = bx(POINTER, 0, 40, 10, 5, 80, 4, brassDk); const tip = new THREE.Mesh(new THREE.ConeGeometry(7, 16, 4), brassDk); tip.position.set(0, 86, 10); POINTER.add(tip);
+// PROUD-PLAN item 21: when the balance is level only the hub and the pointer glow, in the child's colour, at no more than 1.6 times full
+// brightness, with a soft halo no wider than the hub's own width on each side (hub 32 wide, so the halo is at most 96 across). The beam and pans stay brass.
+const levelGlow = new THREE.MeshBasicMaterial({ color: new THREE.Color(COL) });
+const HUB_HALO = new THREE.Sprite(new THREE.SpriteMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 10, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,.8)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })(), color: new THREE.Color(COL), transparent: true, opacity: 0, depthWrite: false }));
+HUB_HALO.scale.set(96, 96, 1); HUB_HALO.position.set(0, 0, -10); BEAM.add(HUB_HALO);
+const HUB_MATS = [[HUB_O, brassDk], [HUB_I, brass], [PSTEM, brassDk], [tip, brassDk]];
+function hubGlow(on, t) { for (const [m, base] of HUB_MATS) m.material = on ? levelGlow : base; if (on) levelGlow.color.set(COL).multiplyScalar(1.3 + 0.3 * Math.sin(t * 4)); HUB_HALO.material.opacity = on ? 0.55 : 0; }
 const TILT = 4.6 * Math.PI / 180, NOTCH = TILT * 1.0;   // the beam tilts 4.6 degrees for each jar of difference; the notches stand at one jar
 const SCALE = new THREE.Group(); BAL.add(SCALE);
-{ const arc = new THREE.Mesh(new THREE.RingGeometry(66, 98, 40, 1, Math.PI / 2 - 0.42, 0.84), brassDk); SCALE.add(arc);
+{ const arc = new THREE.Mesh(new THREE.RingGeometry(66, 98, 40, 1, Math.PI / 2 - 0.42, 0.84), brassMatt); SCALE.add(arc);
   const band = new THREE.Mesh(new THREE.RingGeometry(70, 94, 20, 1, Math.PI / 2 - NOTCH, NOTCH * 2), glowMat(COL, 1.6)); band.position.z = 1; SCALE.add(band); SCALE.userData.band = band;
-  for (const a of [-NOTCH, NOTCH]) { const n = bx(SCALE, -Math.sin(a) * 84, Math.cos(a) * 84, 2, 5, 34, 3, glowMat('#fff6e0', 1.4)); n.rotation.z = a; }
-  for (let k = -4; k <= 4; k++) { if (Math.abs(k) <= 1) continue; const a = k * TILT; const t = bx(SCALE, -Math.sin(a) * 92, Math.cos(a) * 92, 2, 3, 12, 2, brass); t.rotation.z = a; } }
+  for (const a of [-NOTCH, NOTCH]) { const n = bx(SCALE, -Math.sin(a) * 84, Math.cos(a) * 84, 2, 5, 34, 3, glowMat('#e6d6ae', 0.6));  /* item 21, round 2 item 5.3: the notches are pale, not glowing */ n.rotation.z = a; }
+  for (let k = -4; k <= 4; k++) { if (Math.abs(k) <= 1) continue; const a = k * TILT; const t = bx(SCALE, -Math.sin(a) * 92, Math.cos(a) * 92, 2, 3, 12, 2, brassMatt); t.rotation.z = a; } }
 // the two pans: a dish on four hanging rods, with glowing balls, one for each jar on that side
 const BALLS = [[], []], ballGeo = new THREE.SphereGeometry(11, 18, 12);
 const ballMat = [new THREE.MeshPhongMaterial({ color: COL, emissive: COL, emissiveIntensity: 1.1, shininess: 80 }), new THREE.MeshPhongMaterial({ color: AMB, emissive: AMB, emissiveIntensity: 1.0, shininess: 80 })];
@@ -172,7 +181,7 @@ const HUNG = el('hung');
 function layout() {
   const Wv = view.clientWidth, Hv = view.clientHeight; if (!Wv || !Hv) return; const narrow = Wv < 1100;
   const railY = Hv - 92, beamY = railY - (narrow ? 190 : 198), c = Math.round(Wv * (narrow ? 0.54 : 0.55));
-  L = { W: Wv, H: Hv, narrow, railY, beamY, c, paperY: railY - 4, paperH: 40, ribY: railY + 40, amX: Wv - (narrow ? 100 : 108), fcX: narrow ? 96 : 104, nowX: c, plateY: railY - 50 };
+  L = { W: Wv, H: Hv, narrow, railY, beamY, c, paperY: railY - 4, paperH: 40, ribY: railY + 40, amX: Wv - (narrow ? 100 : 108), fcX: narrow ? 96 : 104, nowX: c, plateY: railY - 4 - 68 };  // PROUD-PLAN item 19: the plates (56 high) stand wholly above the roll with 12 pixels clear
   cam.aspect = Wv / Hv; s.eye = EYE; // the stage has already fitted the camera; read its angle of view
   // below 1280 wide the whole balance is drawn smaller in proportion, so that the family's balcony fits beside it
   L.bs = Math.min(1, Wv / 1280);
@@ -183,7 +192,8 @@ function layout() {
   ['pour', 'rest', 'fill'].forEach((t, i) => { const b = PLATES[t]; b.style.width = `${pw}px`; b.style.left = `${c + (i - 1) * (pw + gap) - pw / 2}px`; b.style.top = `${L.plateY}px`; });
   GAUGE.style.left = `${c}px`; GAUGE.style.top = `${beamY + 30}px`;
   PAPER.width = Wv * 2; PAPER.height = L.paperH * 2; PAPER.style.cssText = `left:0;top:${L.paperY}px;width:${Wv}px;height:${L.paperH}px`;
-  RIB.style.left = `${L.fcX + 40}px`; RIB.style.top = `${L.ribY}px`; RIB.style.width = `${L.nowX - L.fcX - 40}px`;
+  // PROUD-PLAN item 19: the cards lie on a strip of pale paper from the Forecaster's slot to 8 pixels short of the "now" line
+  RIB.style.left = `${L.fcX + 40}px`; RIB.style.top = `${L.ribY}px`; RIB.style.width = `${L.nowX - 8 - L.fcX - 40}px`;
   NOWM.style.left = `${L.nowX}px`; NOWM.style.top = `${L.ribY - 2}px`;
   ringsLayout(); hungLayout(); drawPaper();
 }
@@ -263,7 +273,11 @@ function drawPaper() { if (!L) return; const k = 2, Wd = L.W, h = L.paperH, x = 
   // the two printed lines of the notches, and the hours printed in figures
   x.strokeStyle = 'rgba(70,110,140,.55)'; x.setLineDash([5, 4]); for (const d of [-1, 1]) { const y = yOf(d, h); x.beginPath(); x.moveTo(0, y); x.lineTo(rollX, y); x.stroke(); } x.setLineDash([]);
   x.fillStyle = 'rgba(40,52,80,.75)'; x.font = '700 14px system-ui, sans-serif'; x.textBaseline = 'middle';
-  for (let i = 0; i <= S.HOURS; i++) { const hx = L.nowX + (i * S.HOUR_S - t) * pps; if (hx < -40 || hx > rollX - 10) continue; x.fillRect(hx, h - 9, 1.5, 6); x.fillText(`${S.FIRST_HOUR + i}:00`, hx + 4, 12); }
+  for (let i = 0; i <= S.HOURS; i++) { const hx = L.nowX + (i * S.HOUR_S - t) * pps; if (hx < -40 || hx > rollX - 10) continue; x.fillRect(hx, h - 9, 1.5, 6);
+    // PROUD-PLAN round 2, item 5.2: the hour's figures step over the pen and are never under it
+    const label = `${S.FIRST_HOUR + i}:00`, tw = x.measureText(label).width; let lx = hx + 4;
+    if (lx < L.nowX + 8 && lx + tw > L.nowX - 8) lx = hx > L.nowX ? L.nowX + 8 : L.nowX - 8 - tw;
+    x.fillText(label, lx, 12); }
   // the line the pen has drawn, in the child's colour, from the start of the evening up to now
   if (fine.length > 1) { x.lineJoin = 'round'; x.lineCap = 'round'; for (const [wd, col] of [[5, 'rgba(31,42,68,.85)'], [2.6, COL]]) { x.strokeStyle = col; x.lineWidth = wd; x.beginPath(); fine.forEach(([ft, d], i) => { const px = L.nowX - (t - ft) * pps, py = yOf(d, h); if (i) x.lineTo(px, py); else x.moveTo(px, py); }); x.stroke(); } }
   // the roll at the right, and the pen at Now
@@ -277,7 +291,7 @@ function makeRibbon() { RIB.innerHTML = ''; CARDS.length = 0; const E = S.EVENIN
     c.addEventListener('pointerenter', () => { nudge(c, 'lift', 300); snd.rustle(); }); c.addEventListener('click', () => { nudge(c, 'curl', 500); snd.rustle(); }); } placeCards(); }
 function tiltSvg(d, unsure) { const a = clamp(d, -5, 5) * 4.6, c = unsure ? '#9aa3b4' : '#7a8396';
   return `<svg class="tilt" viewBox="0 0 44 34" aria-hidden="true"><path d="M22 30V12M12 31h20" stroke="${c}" stroke-width="2.4" fill="none" stroke-linecap="round"/><g transform="rotate(${-a} 22 12)"><path d="M4 12h36" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/><path d="M4 12v6M40 12v6" stroke="${c}" stroke-width="1.4"/><path d="M-1 18h10l-2 4H1zM35 18h10l-2 4h-6z" fill="${c}"/></g></svg>`; }
-function placeCards() { if (!L) return; const w = L.nowX - L.fcX - 40, sp = Math.max(176, Math.min(214, w / 2.4)), t = clockOn ? R.t : 0;
+function placeCards() { if (!L) return; const w = L.nowX - 8 - L.fcX - 40 /* the strip's own width (item 19), so that a card reaching its end is whole */, sp = Math.max(176, Math.min(214, w / 2.4)), t = clockOn ? R.t : 0;
   CARDS.forEach((c, i) => { const x = w - (i * S.HOUR_S - t) / S.HOUR_S * sp; c.style.transform = `translateX(${(x - (L.narrow ? 172 : 186)).toFixed(1)}px)`; c.style.opacity = x > w + 30 ? 0 : x > w ? 0.45 : 1; c.classList.toggle('past', t > i * S.HOUR_S + 2); }); }
 
 // ---- the lines that hang across the top of the picture --------------------------------------------------------------------------------------------
@@ -308,7 +322,12 @@ function endRun() { step = 'ending'; busy(true); clockOn = true; snd.tinkle(0);
   // the paper roll lifts and hangs across the top of the picture; then the two sentences arrive
   const lift = lineCanvas(run, Math.round(L.nowX), L.paperH); lift.className = 'flying'; lift.style.left = '0px'; lift.style.top = `${L.paperY}px`; OV.append(lift); snd.rustle();
   fine = []; drawPaper(); requestAnimationFrame(() => { lift.style.transform = `translate(${Math.round(L.W - L.nowX * 0.9 - 16)}px, ${-(L.paperY - 20)}px) scale(.9)`; lift.style.opacity = '0.2'; });
-  setTimeout(() => { lift.remove(); hungLayout(); chime(); resultStep(run); }, 1300); }
+  // proud test round 1 (timing on a slow machine): the result waits for the roll's flight itself to end, as well as the usual 1.3 seconds
+  const flown = new Promise((r) => { lift.addEventListener('transitionend', (e) => { if (e.propertyName === 'transform') r(); }); setTimeout(r, 6000); });
+  Promise.all([delay(1300), flown]).then(() => { lift.remove(); hungLayout(); chime(); resultStep(run); }); }
+// the result rows: wait for their own arrival as well as the usual time; endless animations are not waited for, 8 seconds is only a safety limit
+function animsDone(el, cap = 8) { return Promise.race([Promise.all(el.getAnimations({ subtree: true }).filter((a) => !a.effect || a.effect.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, cap * 1000))]); }
+function delay(ms) { return new Promise((r) => setTimeout(r, ms)); }
 const slim = (r) => ({ evening: r.ev, ribbon: r.ribbon, line: r.line, level: r.level, lamps: r.lamps, wasted: r.wasted, kept: r.kept });
 let dip20 = false;
 const MARKS = { g: '✓', f: '–' };
@@ -320,21 +339,22 @@ function resultStep(run) { step = 'result'; busy(false);
   // the buttons are laid out with the result but stay hidden until the two sentences have arrived, so that Florence's words are not drawn twice
   const col = document.createElement('div'); col.className = 'col'; col.style.visibility = 'hidden';
   // the path (director, 7 Dec 2026): no forecast, then with the forecast, then the parade evening; only then can the child keep an evening.
-  // One yellow button is the next step; "Play this evening again" is always there as a white second button.
-  const again = btn(W.again, '', () => go(() => startRun(ev, run.ribbon), true));
+  // One button is the next step (it has the turning outline); "Play this evening again" is always there as a second button. Both are yellow,
+  // because everything that can be pressed is yellow (owner, 7 Dec 2026; proud test round 1).
+  const again = btn(W.again, 'sun', () => go(() => startRun(ev, run.ribbon), true));
   const hadFc = runs.some((r) => r.ribbon), hadParade = runs.some((r) => r.ev === 'parade');
   if (!hadFc) col.append(btn(W.playFc, 'sun', () => go(() => startRun('first', true))), again);
   else if (!hadParade) col.append(btn(W.parade, 'sun', () => go(() => startRun('parade', true))), again);
-  else col.append(btn(W.keep, 'sun', keepSteadiest), again, btn(W.other, '', () => go(() => startRun(ev === 'first' ? 'parade' : 'first', true), true)));
+  else col.append(btn(W.keep, 'sun', keepSteadiest), again, btn(W.other, 'sun', () => go(() => startRun(ev === 'first' ? 'parade' : 'first', true), true)));
   setBase(words); resBand(true); ui({ say: baseSay, tray: [paper, col] });
-  setTimeout(() => { if (step !== 'result') return; step = 'choose'; paper.classList.add('done'); col.style.visibility = 'visible'; col.querySelectorAll('.btn').forEach((b) => { b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; }); snd.tick(); }, 1700); }
+  Promise.all([delay(1700), animsDone(paper)]).then(() => { if (step !== 'result') return; step = 'choose'; paper.classList.add('done'); col.style.visibility = 'visible'; col.querySelectorAll('.btn').forEach((b) => { b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; }); snd.tick(); }); }
 function go(fn, decision = false) { if (step !== 'choose') return; step = 'between'; acted(); if (decision) decide('play another evening'); else C.moveOn++; beep(520, 0.08); fn(); }
 const resBand = (on) => document.querySelector('.band').classList.toggle('res', on);
 function keepSteadiest() { if (step !== 'choose') return; step = 'end'; C.moveOn++; acted(); jingle(); resBand(false);
   let best = 0; runs.forEach((r, i) => { const b = runs[best]; if (r.level > b.level || (r.level === b.level && r.lamps >= b.lamps)) best = i; }); runs.forEach((r, i) => { r.kept = i === best; });
   writeRec((r) => { r.balance = { runs: runs.map(slim), kept: best }; const d = Array.isArray(r.done) ? r.done : []; if (!d.includes(LEVEL)) d.push(LEVEL); r.done = d; });
   try { if (FRAMED) window.parent.postMessage({ powerCity: 'end', part: PART, level: LEVEL }, '*'); } catch (e) { /* played by itself */ }
-  hungLayout(); OV.classList.add('fin'); setBase([W.kept]); ui({ say: baseSay, tray: [] }); city.light('square', 1); city.light('wheel', 1); city.light('shops', 1); city.wheel.spin(0.2);
+  hungLayout(); OV.classList.add('fin'); RIB.classList.remove('on'); NOWM.classList.remove('on'); /* PROUD-PLAN round 2, item 5.4: the strip goes */ setBase([W.kept]); ui({ say: baseSay, tray: [] }); city.light('square', 1); city.light('wheel', 1); city.light('shops', 1); city.wheel.spin(0.2);
   for (const p of FAM) { p.face(0); p.cheer(3); }
   setTimeout(() => { ui({ say: baseSay, tray: [btn(NEXT || W.mapB, 'sun', () => { C.moveOn++; acted(); try { if (FRAMED) window.parent.postMessage({ powerCity: 'next', part: PART, level: LEVEL }, '*'); else location.reload(); } catch (e) { location.reload(); } })] }); }, 700); }
 
@@ -372,7 +392,7 @@ function tick(t, dt) {
     if (st === 'level' && live) { beep(1046, 0.45, 'sine', 0.04); for (const p of FAM) { p.face(0); p.cheer(1.4); } }
     if (st !== 'level' && live) for (const [i, p] of FAM.entries()) p.face((p.root.userData.side || 1) * 0.35); // they half turn towards their flickering window, faces still to be seen
     if (st === 'under') snd.lightsOut(); state = st; }
-  SCALE.userData.band.material.color.set(COL).multiplyScalar(lv ? 1.7 + 0.3 * Math.sin(t * 4) : 0.6);
+  SCALE.userData.band.material.color.set(COL).multiplyScalar(0.6); hubGlow(lv, t);  // item 21: the arc no longer glows; only the hub and the pointer do
   const flick = Math.max(0, Math.sin(t * 13) * Math.sin(t * 5.3)), canFlick = step !== 'end' && step !== 'result' && step !== 'choose';
   const dim = !canFlick ? 1 : st === 'under' ? 0.4 + 0.25 * flick : st === 'over' ? 0.75 + 0.25 * Math.max(0, Math.sin(t * 17) * Math.sin(t * 7.1)) + 0.15 * flick : 1; homesK += (dim - homesK) * Math.min(1, dt * 8);
   for (const d of ['homes', 'school', 'bakery']) city.light(d, homesK * (0.4 + 0.6 * U.uLampK.value + 0.4), true);

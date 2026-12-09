@@ -12,7 +12,7 @@ import { tram } from '../../city/things.js';
 import { U } from '../../city/mats.js';
 
 const PART = '1-demand-detective', AT = QS.get('at'), NEXT = QS.get('next'), FRAMED = window.parent !== window;
-setPlace({ number: 6, town: 'Power City,', level: 'Demand Detective', label: 'This is a trial level. Its words are placeholders.' });
+setPlace({ number: 6, town: 'Power City,', level: 'Demand Detective', label: '' });
 
 // ---- the numbers of the brief ------------------------------------------------------------------------------------------------------------
 // yesterday, a Thursday and a school day: the use of power in each hour, 0 to 10
@@ -97,7 +97,7 @@ const decide = (what) => { C.decisions++; pc.log.push(what); };
 // ---- the scene: the shared city, from the brief's camera ------------------------------------------------------------------------------------
 const s = newScene(60);
 const CAM = CAMERAS.lanternStreet;   // eye [-21, 3, 31], looking north at the three fronts, field of view 38 (settled by the director)
-const city = buildCity(s, { hour: 6, colour: COL, hide: ['lanternSouth', 'lanternQuarter'], trams: 'none', walkers: false, people: ['amara', 'jonas', 'rivera'], lit: 1, jars: 6, centre: [-21, 21], shadowHalf: 42 });
+const city = buildCity(s, { hour: 6, colour: COL, hide: ['lanternSouth', 'lanternQuarter'], trams: 'none', walkers: false, people: ['amara', 'jonas', 'rivera'], lit: 1, jars: 6, centre: [-21, 21], shadowHalf: 42, bloomMax: 0.5, winMax: 0.55, nearKerbLamps: false });  // PROUD-PLAN item 16: no lamps on the near (south) kerb of Lantern Street in this level
 const snd = city.snd;
 // The picture always shows the same width of the street, so that the 24 lanterns span it from edge to edge at every window size and
 // stand exactly over the hours of the rail. At 1280 by 720 this is the director's field of view of 38.
@@ -171,10 +171,38 @@ const tvs = [[-22.0, 4.62], [-20.0, 1.62], [-11.0, 4.62]].map(([x, y]) => quad(x
 const lampGlow = [[-28, 4.4, 15.6], [-12, 4.4, 15.6]].map((p) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: '#ffc98a', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); sp.position.set(...p); sp.scale.set(2.4, 2.4, 1); s.g.add(sp); return sp; });
 const STEAM_AT = [[-20.4, 4.0, 14.6], [-20.4, 7.0, 14.6], [-21.4, 4.0, 14.6], [-11.2, 3.6, 14.4]];
 const steam = Array.from({ length: 28 }, (_, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: '#ffffff', transparent: true, opacity: 0, depthWrite: false })); sp.userData = { e: i % STEAM_AT.length, ph: (i * 0.137) % 1 }; s.g.add(sp); return sp; });
+// PROUD-PLAN round 2, item 6 (round 1, item 18): people in the windows of the homes, as head and shoulders, dark warm shapes half a pane wide against
+// the amber light. Panes from the homes' own grid (bays 2 wide, floors 3 high, the grid the televisions use), on the tall house, the bakery's homes
+// and the corner house, none with a television. Three are home in the morning (6:30 to 8:30), all eight in the evening (18:00 to 21:30).
+// They are toys: under the pointer one turns, a click makes it wave with the level's "hello". No ring, and they never change the game.
+const WIN_PEOPLE = [[-19, 7.62], [-17, 7.62], [-13, 7.62], [-11, 7.62], [-19, 4.62], [-35, 4.62], [-17, 1.62], [-35, 1.62]], MORNING = [4, 2, 6], WAVERS = [1, 5];
+const PERSON = new THREE.MeshBasicMaterial({ color: '#3a2a22', transparent: true, opacity: 0 });
+const winPeople = WIN_PEOPLE.map(([x, y], i) => {
+  const back = quad(x, y, 13.875, 0.96, 1.76, new THREE.Color('#ffb469').multiplyScalar(1.5));   // the lit pane behind the person
+  const g = new THREE.Group(); g.position.set(x + (i % 2 ? 0.12 : -0.12), y - 0.88, 13.89); s.g.add(g);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.36, 0.04), PERSON); body.position.y = 0.18; g.add(body);
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.3, 0.04), PERSON); head.position.y = 0.53; g.add(head);
+  const arm = new THREE.Group(); arm.position.set(0.22, 0.32, 0); const fore = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.34, 0.04), PERSON); fore.position.y = 0.17; arm.add(fore); arm.visible = false; g.add(arm);
+  const p = { g, back, arm, k: 0, turn: 0, wave: -10, lift: -10, ph: i * 1.37 };
+  hitBox(s, g, 0, 0.35, 0, 0.6, 0.8, 0.3, () => g.visible, () => { p.wave = performance.now() / 1000; snd.hello(); });
+  return p; });
+let hoverPerson = null;
+function playWindowPeople(h, t) {
+  const morning = sm(6.5, 6.65, h) * (1 - sm(8.35, 8.5, h)), evening = sm(18.0, 18.15, h) * (1 - sm(21.35, 21.5, h)), now = performance.now() / 1000;
+  winPeople.forEach((p, i) => { const k = Math.max(evening, MORNING.includes(i) ? morning : 0); p.k = k; p.g.visible = k > 0.01; p.back.material.opacity = k * 0.9;
+    if (!p.g.visible) return;
+    p.g.scale.setScalar(0.6 + 0.4 * k); p.g.rotation.z = Math.sin(t * 0.9 + p.ph) * 0.06;
+    p.turn += ((p === hoverPerson ? 0.9 : 0) - p.turn) * 0.15; p.g.rotation.y = p.turn;
+    // two of them lift an arm now and then; any of them waves after a click
+    if (WAVERS.includes(i) && Math.sin(t * 0.35 + p.ph) > 0.93) p.lift = now;
+    const wv = now - p.wave, lf = now - p.lift; p.arm.visible = wv < 1.6 || lf < 1.2;
+    if (wv < 1.6) p.arm.rotation.z = 0.3 + Math.sin(wv * 14) * 0.5; else if (lf < 1.2) p.arm.rotation.z = 0.2; });
+  PERSON.opacity = Math.max(...winPeople.map((p) => p.k)); }
 function playLights(h, t) {
+  playWindowPeople(h, t);
   oneWindow.material.opacity = 1 - sm(5.5, 6.2, h) + sm(23.0, 23.6, h);
   const tvK = sm(18.2, 18.6, h) * (1 - sm(21.2, 21.8, h)); tvs.forEach((m, i) => { m.material.opacity = tvK * (0.55 + 0.35 * Math.sin(t * (7 + i * 3)) * Math.sin(t * (2.3 + i))); });
-  const lampK = 1 - sm(6.0, 6.6, h) + sm(20.0, 20.6, h); lampGlow.forEach((sp, i) => { sp.material.opacity = clamp(lampK, 0, 1) * (0.55 + 0.05 * Math.sin(t * 3 + i)); });
+  const lampK = 1 - sm(6.0, 6.6, h) + sm(20.0, 20.6, h); lampGlow.forEach((sp, i) => { sp.material.opacity = clamp(lampK, 0, 1) * (0.3 + 0.03 * Math.sin(t * 3 + i)); });   // (proud plan item 9) 0.3, it was 0.55
   const kettle = sm(6.0, 6.4, h) * (1 - sm(8.4, 9.0, h)), cook = sm(17.8, 18.3, h) * (1 - sm(20.4, 21.0, h)), night = U.uNight.value;
   for (const sp of steam) { const u = sp.userData, e = STEAM_AT[u.e], k = u.e === 3 ? Math.max(cook, sm(4.95, 5.2, h) * (1 - sm(7, 8, h)) * 0.7) : Math.max(kettle, cook * 0.8), ph = (t * 0.32 + u.ph) % 1;
     sp.position.set(e[0] + Math.sin(ph * 5 + u.ph * 9) * 0.25, e[1] + ph * 1.9, e[2] + 0.2); sp.scale.setScalar(0.35 + ph * 0.9); sp.material.opacity = k * (1 - ph) * ph * 2.2 * (0.55 - night * 0.25); } }
@@ -221,12 +249,16 @@ for (let i = 0; i < 24; i++) {
   const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(0.26, -0.08); sh.lineTo(0, -0.16); sh.lineTo(0, 0); const cloth = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshBasicMaterial({ color: childC().clone().multiplyScalar(1.5), side: THREE.DoubleSide })); cloth.position.set(0.01, 0.42, 0.01); flag.add(cloth);
   flag.position.y = 0.2; flag.visible = false; L.g.add(flag);
   LANT.push({ ...L, mat, flag, cloth, h: 0, want: 0, k: 0, kWant: 0, swing: 0, x: 0, low: 0, unit: 0.1, wireY: 5 });
-  const pm = new THREE.MeshBasicMaterial({ color: '#46557a', transparent: true, opacity: 0.0, depthWrite: false });
+  // proud test round 1: the guess is pale paper (DIRECTION section 2), a cool paper-white that stays apart from the cream walls; the slate-blue
+  // of round 3 read as a dark shadow behind the bright lanterns, not as a pale guess
+  const pm = new THREE.MeshBasicMaterial({ color: '#dde4f2', transparent: true, opacity: 0.0, depthWrite: false });
   const PL = lanternGroup(pm, true); s.g.add(PL.g); PALE.push({ ...PL, mat: pm, h: 0, want: 0, op: 0, opWant: 0, x: 0, low: 0, unit: 0.1 });
   // the bracket that joins a pale lantern and a bright one when they are 2 or more apart
-  const bm = new THREE.MeshBasicMaterial({ color: '#1f2a44', transparent: true, opacity: 0, depthWrite: false });
-  const br = new THREE.Group(), bar = new THREE.Mesh(new THREE.BoxGeometry(0.075, 1, 0.03), bm); bar.geometry.translate(0, 0.5, 0); br.add(bar);
-  const t1 = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.07, 0.03), bm), t2 = t1.clone(); br.add(t1, t2); s.g.add(br); BRK.push({ g: br, bar, t1, t2, mat: bm, on: false, op: 0 });
+  // (proud plan item 9) it is drawn in white with a thin dark edge, so that it shows against the wall (it was dark blue)
+  const bm = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false }), em = new THREE.MeshBasicMaterial({ color: '#1f2a44', transparent: true, opacity: 0, depthWrite: false });
+  const edge = (m, w, h, ty = 0) => { const g = new THREE.BoxGeometry(w, h, 0.02); if (ty) g.translate(0, ty, 0); const e = new THREE.Mesh(g, em); e.position.z = -0.02; e.renderOrder = -1; m.add(e); };
+  const br = new THREE.Group(), bar = new THREE.Mesh(new THREE.BoxGeometry(0.075, 1, 0.03), bm); bar.geometry.translate(0, 0.5, 0); edge(bar, 0.115, 1, 0.5); br.add(bar);
+  const t1 = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.07, 0.03), bm); edge(t1, 0.28, 0.11); const t2 = t1.clone(); br.add(t1, t2); s.g.add(br); BRK.push({ g: br, bar, t1, t2, mat: bm, edgeMat: em, on: false, op: 0 });
 }
 const tmpV = new THREE.Vector3();
 function hitPlane(sx, sy, z) { const w = view.clientWidth, h = view.clientHeight; tmpV.set(sx / w * 2 - 1, -(sy / h * 2 - 1), 0.5).unproject(cam).sub(cam.position).normalize(); const k = (z - cam.position.z) / tmpV.z; return cam.position.clone().addScaledVector(tmpV, k); }
@@ -236,7 +268,10 @@ function layout() {
   const w = view.clientWidth, h = view.clientHeight; if (!w || !h) return; laidW = w; laidH = h; cam.updateMatrixWorld();
   for (let i = 0; i < 24; i++) { const sx = railX((i + 0.5) / 24), a = hitPlane(sx, S_LOW, LZ), b = hitPlane(sx, S_TOP, LZ), wy = hitPlane(sx, S_WIRE, LZ).y;
     Object.assign(LANT[i], { x: a.x, low: a.y, unit: (b.y - a.y) / 10, wireY: wy });
-    const pa = hitPlane(sx + 13, S_LOW, PZ), pb = hitPlane(sx + 13, S_TOP, PZ); Object.assign(PALE[i], { x: pa.x, low: pa.y, unit: (pb.y - pa.y) / 10, wireY: hitPlane(sx + 13, S_WIRE, PZ).y }); }
+    // (proud plan item 9) each pale lantern hangs half-way between its own bright lantern and the next one (about 26 pixels at 1280 wide; it was 13),
+    // so that it is seen whole in a gap
+    const half = (railX((i + 1.5) / 24) - sx) / 2;
+    const pa = hitPlane(sx + half, S_LOW, PZ), pb = hitPlane(sx + half, S_TOP, PZ); Object.assign(PALE[i], { x: pa.x, low: pa.y, unit: (pb.y - pa.y) / 10, wireY: hitPlane(sx + half, S_WIRE, PZ).y }); }
   const l = hitPlane(0, S_WIRE, LZ), r = hitPlane(w, S_WIRE, LZ); wire.scale.x = r.x - l.x + 2; wire.position.set((l.x + r.x) / 2, l.y, LZ);
 }
 const NOTE0 = 330;
@@ -247,10 +282,10 @@ function playLanterns(t, dt) {
     L.h += (L.want - L.h) * Math.min(1, dt * 5); L.k += (L.kWant - L.k) * Math.min(1, dt * 4); L.swing *= Math.pow(0.15, dt);
     L.g.visible = L.show !== false; const y = L.low + L.h * L.unit; L.g.position.set(L.x, y, LZ); L.g.rotation.z = Math.sin(t * 5 + i) * 0.35 * L.swing + Math.sin(t * 0.9 + i * 0.7) * 0.03;
     L.cord.scale.y = Math.max(0.01, L.wireY - y - 0.19);
-    L.mat.color.copy(paperOff).multiplyScalar(0.92 - 0.55 * night).lerp(tmpC.copy(childC()).multiplyScalar(2.3), L.k);
+    L.mat.color.copy(paperOff).multiplyScalar(0.92 - 0.55 * night).lerp(tmpC.copy(childC()).multiplyScalar(1.45), L.k);   // proud test round 1: 2.3 burnt the lanterns white in the glow; 1.45 keeps the child's colour
     const Pl = PALE[i]; Pl.h += (Pl.want - Pl.h) * Math.min(1, dt * 3.5); Pl.op += (Pl.opWant - Pl.op) * Math.min(1, dt * 3); Pl.mat.opacity = 0.6 * Pl.op; Pl.g.visible = Pl.op > 0.01;
     const py = Pl.low + Pl.h * Pl.unit; Pl.g.position.set(Pl.x, py, PZ); Pl.g.rotation.z = Math.sin(t * 0.8 + i) * 0.025; Pl.cord.scale.y = Math.max(0.01, Pl.wireY - py - 0.19);
-    const Bk = BRK[i]; Bk.op += ((Bk.on ? 1 : 0) - Bk.op) * Math.min(1, dt * 4); Bk.mat.opacity = Bk.op; Bk.g.visible = Bk.op > 0.01;
+    const Bk = BRK[i]; Bk.op += ((Bk.on ? 1 : 0) - Bk.op) * Math.min(1, dt * 4); Bk.mat.opacity = Bk.op; Bk.edgeMat.opacity = Bk.op; Bk.g.visible = Bk.op > 0.01;
     if (Bk.g.visible) { const ya = y, yb = L.low + Pl.h * L.unit, lo = Math.min(ya, yb), hi = Math.max(ya, yb);
       Bk.g.position.set(L.x + 0.27, lo, LZ - 0.05); Bk.bar.scale.y = Math.max(0.01, hi - lo); Bk.t1.position.set(-0.05, 0, 0); Bk.t2.position.set(-0.05, hi - lo, 0); } }
 }
@@ -358,7 +393,8 @@ function cardsStep() { step = 'cards'; cardsOn = true; onTray = []; picked = nul
     tw(1.3, (k) => { const e = k * k * (3 - 2 * k); F.root.position.set(f0.x + 0.9 * e, 0, f0.z + 0.9 * e); AM.root.position.set(a0.x + 0.9 * e, 0, a0.z + 0.9 * e); F.root.rotation.y = 0.5 - 0.15 * e; }).then(() => {
       AM.pose('stand'); AM.look(CAM.eye); F.eyeOn(1); snd.tick(); trayMark.show = true; ttagMark.show = true; busy(false); }); }
   else { trayMark.show = true; ttagMark.show = true; } }
-function drawTray() { const sl = TRAY.querySelectorAll('.slot'); sl.forEach((el, i) => { const k = onTray[i]; el.classList.toggle('full', !!k); el.textContent = k ? DAYS[k].short : ''; }); TRAY.classList.toggle('glow', !!picked); }
+function drawTray() { const sl = TRAY.querySelectorAll('.slot'); sl.forEach((el, i) => { const k = onTray[i]; el.classList.toggle('full', !!k); el.textContent = k ? DAYS[k].short : ''; }); TRAY.classList.toggle('glow', !!picked);
+  CARDROW.classList.toggle('off', !cardsOn); }  // PROUD-PLAN item 17: a card that cannot be pressed is pale paper, not a button
 function selectCard(key) { if (!cardsOn || onTray.includes(key)) return; acted(); picked = picked === key ? null : key; for (const k of ORDER) CARDS[k].classList.toggle('sel', k === picked); drawTray(); beep(picked ? 620 : 420, 0.08); }
 function trayClicked() { if (!cardsOn) return; acted(); if (!picked) { says(W.pickFirst); beep(300, 0.1); return; } const k = picked; picked = null; CARDS[k].classList.remove('sel'); placeCard(k); }
 function placeCard(key) { if (!cardsOn || onTray.includes(key) || onTray.length >= 2) return; onTray.push(key); decide(`card ${key}`); CARDS[key].classList.add('used'); CARDS[key].classList.remove('sel'); drawTray(); note(7); snd.tick();
@@ -375,7 +411,7 @@ function cardDown(e, el, key) {
   el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
 }
 const avg2 = (a, b) => DAYS[a].v.map((n, i) => (n + DAYS[b].v[i]) / 2);
-async function guessStep() { step = 'guess'; cardsOn = false; TRAY.classList.add('off'); busy(true);
+async function guessStep() { step = 'guess'; cardsOn = false; TRAY.classList.add('off'); drawTray(); busy(true);
   const pair = onTray.slice(); guessV = avg2(pair[0], pair[1]);
   ui({ step: W.s5T, say: W.s5, tray: [CARDROW] }); F.print(0.9, 1.3); snd.tick(); setTimeout(() => snd.tick(), 500);
   await wait(1.2); for (let i = 0; i < 24; i++) { PALE[i].want = guessV[i]; PALE[i].opWant = 1; } snd.sparkle(); await wait(1.0);
@@ -392,12 +428,16 @@ async function testStep(pair) { if (step !== 'guess') return; step = 'test'; C.m
 function resultsOf(pair) { const g = avg2(pair[0], pair[1]); const m = FRI[7] - g[7], a = FRI[15] - g[15], e = Math.max(...[18, 19, 20, 21, 22].map((h) => g[h] - FRI[h]));
   return [m >= 2 ? { text: W.r.mLow, mark: 'f' } : { text: W.r.mClose, mark: 'g' }, a >= 2 ? { text: W.r.aLow, mark: 'f' } : { text: W.r.aClose, mark: 'g' }, e >= 2 ? { text: W.r.eHigh, mark: 'p' } : { text: W.r.eClose, mark: 'g' }]; }
 const MARKS = { g: '✓', f: '–', p: '✕' };
+// proud test round 1 (timing on a slow machine): the buttons come when the result rows have finished arriving AND at least the usual time has
+// passed, not after a fixed wait alone. Endless animations (the waiting effects) are not waited for; 8 seconds is only a safety limit.
+const animsDone = (el, cap = 8) => Promise.race([Promise.all(el.getAnimations({ subtree: true }).filter((a) => !a.effect || a.effect.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, cap * 1000))]);
+const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 function resultStep(pair) { step = 'result'; const rows = resultsOf(pair), paper = document.createElement('div'); paper.className = 'paper';
   paper.innerHTML = rows.map((r, i) => `<div class="res" style="--i:${i}"><span>${esc(r.text)}</span><i class="mark ${r.mark}" aria-label="${r.mark === 'g' ? 'close' : r.mark === 'f' ? 'too low' : 'far too high'}">${MARKS[r.mark]}</i></div>`).join('');
   resBand(true); ui({ step: W.s7T, say: W.s7, tray: [paper] }); chime();
-  setTimeout(() => { if (step !== 'result') return; step = 'keep';
+  Promise.all([delay(1500), animsDone(paper)]).then(() => { if (step !== 'result') return; step = 'keep';
     paper.classList.add('done'); const col = document.createElement('div'); col.className = 'col'; col.append(btn(W.keepB, 'sun', () => keep(pair)), btn(W.tryB, 'sun', () => tryOther(pair)));
-    ui({ step: W.s8T, say: W.s7, tray: [paper, col] }); }, 1500); }
+    ui({ step: W.s8T, say: W.s7, tray: [paper, col] }); }); }
 // while the result is shown, Florence's words take a narrower column so that the three rows and the two buttons fit in the band
 function resBand(on) { document.querySelector('.band').classList.toggle('res', on); }
 function tryOther(pair) { if (step !== 'keep') return; decide('try other days'); acted(); beep(520, 0.08); resBand(false); showEarlier(); cardsStep(); }
@@ -428,7 +468,9 @@ $('say').addEventListener('click', () => { nudge($('say'), 'lift', 300); snd.cli
 // the lanterns sway a little when the pointer passes over them
 const ray = new THREE.Raycaster(), v2 = new THREE.Vector2(); let lastHover = 0;
 canvas.addEventListener('pointermove', (e) => { const now = performance.now(); if (now - lastHover < 60) return; lastHover = now; const r = canvas.getBoundingClientRect(); v2.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(v2, cam);
-  for (let i = 0; i < 24; i++) if (ray.intersectObject(LANT[i].hit, false).length) { if (LANT[i].swing < 0.3) { LANT[i].swing = 0.45; snd.rustle(); } break; } });
+  for (let i = 0; i < 24; i++) if (ray.intersectObject(LANT[i].hit, false).length) { if (LANT[i].swing < 0.3) { LANT[i].swing = 0.45; snd.rustle(); } break; }
+  // a person in a window turns under the pointer (PROUD-PLAN round 2, item 6)
+  hoverPerson = winPeople.find((p) => p.g.visible && ray.intersectObject(p.g, true).length) || null; });
 
 // ---- every picture -----------------------------------------------------------------------------------------------------------------------------------------
 let frames = 0;

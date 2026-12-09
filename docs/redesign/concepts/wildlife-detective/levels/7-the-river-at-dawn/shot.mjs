@@ -24,6 +24,11 @@ try {
   for (const name of names) {
     const rec = opt.rec || 'full';
     await p.evaluate(([r, t]) => { localStorage.clear(); if (r === 'test') localStorage.setItem('wildlife.v1', JSON.stringify(t)); }, [rec, TEST_RECORD]);
+    // (plan round 2, item 10) "open": the level from its beginning, with no ?at= (so that its title shows), pictured at each of --times=ms,ms,... after loading
+    if (name === 'open') { const t0 = Date.now(); await p.goto(`${URL}?fx=on${rec === 'full' ? '&ready' : ''}${opt.q ? '&' + opt.q : ''}`);
+      for (const ms of String(opt.times || '2000,8000').split(',').map(Number)) { await p.waitForTimeout(Math.max(0, t0 + ms - Date.now())); const file = path.join(out, `open-t${ms}-${W}x${H}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 82 });
+        console.log('saved', path.relative(here, file), JSON.stringify(await p.evaluate(() => ({ title: document.documentElement.classList.contains('wd-title-on'), outlineIn: !!document.querySelector('.mark.heron.in') })))); }
+      continue; }
     await p.goto(`${URL}?fx=on&at=${name}${rec === 'full' ? '&ready' : ''}${opt.q ? '&' + opt.q : ''}`); await p.waitForTimeout(WAIT);
     const file = path.join(out, `${name}${opt.tag ? '-' + opt.tag : ''}-${W}x${H}${rec !== 'full' ? '-' + rec : ''}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 82 }); console.log('saved', path.relative(here, file));
     if (opt.info) console.log(JSON.stringify(await p.evaluate(() => ({ step: window.wild?.step, slips: window.wild?.slips, page: window.wild?.page, said: window.wild?.said }))));

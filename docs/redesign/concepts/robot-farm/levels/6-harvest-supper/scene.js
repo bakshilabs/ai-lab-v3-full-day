@@ -14,7 +14,13 @@ import { cam, view, QS } from '../../../level-kit/stage.js';
 export const CAMS = {
   close: { eye: [12.0, 1.36, -15.0], at: [3.0, 0.3, -15.0], fov: 33 },
   wide: { eye: [12.2, 3.4, -15.0], at: [4.2, 0.85, -15.0], fov: 44 },
+  // (proud plan U1) good night: low at the south-west end of the table, looking north-east across it to the farmhouse, the gate and Farm Road
+  // (proud plan, round 2, item 1) nearer, so that the people are larger, the truck crosses the view and the moon is in it. Tuned within the plan's
+  // limits from its starting values ([2.5, 2.2, -9.0], fov 42): one unit west and 1.5 north, so that the lamp's cord and the lanterns keep off the
+  // moon and Grandad Joe's turned face can be seen, and fov 40 so that he is at least 100 pixels from the bench to his hat
+  night: { eye: [1.5, 2.2, -10.5], at: [13.0, 1.8, -23.0], fov: 40 },
 };
+{ const n = QS.get('ncam'); if (n) { const v = n.split(',').map(Number); CAMS.night = { eye: v.slice(0, 3), at: v.slice(3, 6), fov: v[6] || 40 }; } }
 { const w = QS.get('wcam'); if (w) { const v = w.split(',').map(Number); CAMS.wide = { eye: v.slice(0, 3), at: v.slice(3, 6), fov: v[6] || 42 }; } }
 const q = QS.get('cam'); if (q) { const v = q.split(',').map(Number); CAMS.close = { eye: v.slice(0, 3), at: v.slice(3, 6), fov: v[6] || 33 }; }
 
@@ -110,10 +116,12 @@ export function buildSupper(rec) {
   { const wall = group(s.g, -5.4, 0, -9.0); box(wall, 0, 0, 0, 0.6, 0.95, 4.0, mat('#9c9484', { tex: 'stone', rough: 0.95, bump: 2 }), { tile: 1.6 }); box(wall, 0, 0.95, 0, 0.66, 0.12, 4.04, mat('#8a8274', { tex: 'stone', rough: 0.95, bump: 1.4 }), { tile: 0.8 });
     const g2 = goat(s.g, { at: [-6.05, 0.2, -9.2] }); g2.rotation.y = Math.PI / 2; out.cast.push(g2); out.clover = g2; }
   // the market truck waits far off on Farm Road, and leaves at good night
-  const tr = truck(s.g, { at: [+(QS.get('truckx') || -64), 0, -44.6], turn: Math.PI / 2, crates: 10, fill: '#c2402e' }); tr.lights(0.4); out.truck = tr; out.cast.push(tr);
+  // (proud plan U1) it waits at the farm gate (PLACES.gate, x 36 to 42 on Farm Road), so that it can be seen leaving from the good night view
+  // (proud plan, round 2, item 1) it waits on Farm Road due north of the yard, so that its lamps cross the good night view before the farmhouse hides them
+  const tr = truck(s.g, { at: [+(QS.get('truckx') || 12), 0, -44.6], turn: Math.PI / 2, crates: 10, fill: '#c2402e' }); tr.lights(0.4); out.truck = tr; out.cast.push(tr);
   // soft glows round its lamps, so that they can be seen from the far end of the yard (cream in front, red behind)
   { const glow = (col, x, y, z, k) => { const m = new THREE.SpriteMaterial({ map: glowTex(), color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 }); const sp = new THREE.Sprite(m); sp.position.set(x, y, z); sp.scale.setScalar(k); tr.add(sp); return m; };
-    const G = [glow('#ffe8c8', -0.72, 0.95, 2.5, 2.2), glow('#ffe8c8', 0.72, 0.95, 2.5, 2.2), glow('#ff4a30', -0.85, 0.85, -2.6, 1.2), glow('#ff4a30', 0.85, 0.85, -2.6, 1.2)];
+    const G = [glow('#ffe8c8', -0.72, 0.95, 2.5, 2.2), glow('#ffe8c8', 0.72, 0.95, 2.5, 2.2), glow('#ff4a30', -0.85, 0.85, -2.6, 2.0), glow('#ff4a30', 0.85, 0.85, -2.6, 2.0)];
     const l0 = tr.lights; tr.lights = (k) => { l0(k); G.forEach((m) => { m.opacity = Math.min(1, k * 0.9); }); }; tr.lights(0.4); }
 
   // the harvest moon: the shared sky puts it low in the west behind the barn; here it is moved a little south, over the dark trees to the

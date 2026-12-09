@@ -133,7 +133,10 @@ export function buildPlace() {
   for (const c of crates) for (let r = 0; r < 6; r++) for (let k = 0; k < 2; k++) c.slots.push([-0.072 + k * 0.144, 0.02, 0.235 - r * 0.094]);
   // the plank "Ask Grandad Joe" stands at the right end of the table, after the three crates, in front of Grandad Joe
   const PL = { w: 0.3, d: 0.34, a: 0.5 };
-  const plank = group(R, 1.86, TABLE_Y + lift(PL.d, PL.a), -1.56); { box(plank, 0, 0, 0, PL.w, 0.03, PL.d, WOOD_L); box(plank, 0, 0, PL.d / 2, PL.w + 0.02, 0.05, 0.02, WOOD_L); const nb = group(plank, 0, 0.03, -PL.d / 2); nb.rotation.x = -PL.a; const wb = wordBoard(nb, 'Ask Grandad Joe', 0.32, 0.13, null); wb.board.position.y = 0.06; plank.userData.word = wb;
+  // (proud plan, round 2, item 7) the fourth board, "Ask Grandad Joe", is 1.4 times as large and raised (it was at 0.06), so that its bottom edge
+  // is above the top rail of the "Rotten" crate where they meet in the picture, and moved right until its left edge is clear of that rail
+  const TQ = new URLSearchParams(location.search), PLANK_K = 1.4, PLANK_Y = TQ.has('planky') ? +TQ.get('planky') : 0.11,   /* at 0.17 its top touched "Pip's eye"; at 0.11 it stands 9 pixels under it, clear of the rail */ PLANK_X = TQ.has('plankx') ? +TQ.get('plankx') : 0.16;
+  const plank = group(R, 1.86, TABLE_Y + lift(PL.d, PL.a), -1.56); { box(plank, 0, 0, 0, PL.w, 0.03, PL.d, WOOD_L); box(plank, 0, 0, PL.d / 2, PL.w + 0.02, 0.05, 0.02, WOOD_L); const nb = group(plank, 0, 0.03, -PL.d / 2); nb.rotation.x = -PL.a; const wb = wordBoard(nb, 'Ask Grandad Joe', 0.32 * PLANK_K, 0.13 * PLANK_K, null); wb.board.position.y = PLANK_Y; wb.board.position.x = PLANK_X; plank.userData.word = wb;
     box(R, 1.86, TABLE_Y, -1.7, PL.w - 0.06, 2 * lift(PL.d, PL.a) - 0.02, 0.06, WOOD_D); plank.rotation.x = PL.a; }
   const plankSlots = []; for (let r = 0; r < 3; r++) for (let k = 0; k < 3; k++) plankSlots.push([-0.1 + k * 0.1, 0.03, 0.11 - r * 0.1]); for (let k = 0; k < 3; k++) plankSlots.push([-0.05 + k * 0.1, 0.11, 0.06]);
 

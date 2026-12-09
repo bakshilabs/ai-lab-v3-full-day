@@ -85,7 +85,9 @@ export function columns(F, col, happened) {
   if (!F.night) b = [{ empty: true, text: notPlayed('Blackout Challenge') }];
   else { join = F.engineParts ? 'but' : 'and';
     b = [{ id: 'waited', pic: waits(F.waited, col), text: F.waited.length ? `You kept the lights on by making ${list(F.waited.map((k) => NAMES[k]))} wait,` : 'You kept the lights on without making anything wait,' },
-      { id: 'engine', pic: engine(F.engineParts), text: F.engineParts ? `but the Old Engine ran in ${F.engineParts} ${F.engineParts === 1 ? 'part' : 'parts'} of the night and made pollution.` : 'and the Old Engine never ran.' }]; }
+      // (PROUD-PLAN round 2, item 8) the joining word is shown once, as the large word between the two cards, so the second card's sentence is shown
+      // without it (it was "but the Old Engine …" / "and the Old Engine …"); the writer's words (WORDS-WRITTEN.md 4, 9 Dec 2026) begin it with a capital
+      { id: 'engine', pic: engine(F.engineParts), text: F.engineParts ? (F.engineParts === 1 ? 'The Old Engine ran in 1 part of the night and made pollution.' : `The Old Engine ran in ${F.engineParts} parts of the night and made pollution.`) : 'The Old Engine never ran.' }]; }
   const c = [F.battery ? { id: 'battery', pic: jars(F.levels, col), big: jars(F.levels, col, true), text: `In the Jar Hall you saved spare power for the evening. ${F.wasted === 0 ? 'No jars were wasted.' : F.wasted === 1 ? '1 jar was wasted.' : `${F.wasted} jars were wasted.`}` } : { empty: true, text: notPlayed('Battery Boss') },
     F.night ? { id: 'tries', pic: strip(F.strip, F.tries), text: F.tries > 1 ? `You tried the storm night ${F.tries} times and kept this one.` : 'You kept your first try of the storm night.' } : { empty: true, text: notPlayed('Blackout Challenge') }];
   return [{ key: 'happened', heading: 'What happened', cards: a }, { key: 'tradeoff', heading: 'The important trade-off', cards: b, join: b.length > 1 ? join : '' }, { key: 'did', heading: 'What you did', cards: c }]; }

@@ -28,7 +28,8 @@
   import { clickLevel } from '../../city/click.js';
   // the yellow Power City sign on the world map, and the names of the three lanterns, are the most likely next press when they are shown; the tram's
   // ring, the lanterns' rings and the six signs are in the 3D picture and have their lures in level.js
-  clickLevel({ pick: '.plate.tap' });
+  // (proud plan item 3) no title over the world map: level.js shows "Welcome to Power City" when the picture arrives on Canal Square
+  clickLevel({ pick: '.plate.tap', title: false });
 </script>
 </body>
 </html>

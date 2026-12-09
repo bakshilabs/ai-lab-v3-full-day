@@ -74,7 +74,8 @@ void main() {
   c = mix(c, ccol, cov * (0.55 + 0.4 * uStorm));
   // the glow of the city's lights in the haze, low over the horizon
   c += uCityGlow * (1.0 - smoothstep(0.0, 0.2, abs(d.y)));
-  c = mix(c, vec3(1.15, 1.2, 1.4) * (0.5 + 0.6 * cov), uFlash * 0.9);
+  // (proud plan round 2, item 1) a strike is a flash of cold blue, not daylight
+  c = mix(c, vec3(0.42, 0.50, 0.78) * (0.7 + 0.5 * cov), uFlash * 0.6);
   gl_FragColor = vec4(c, 1.0);
 }`;
 
@@ -91,22 +92,45 @@ export function buildSky(scene) {
   const rain = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: new THREE.Color('#b8c8ee').multiplyScalar(1.1), transparent: true, opacity: 0.45, depthWrite: false }));
   rain.frustumCulled = false; rain.visible = false; scene.add(rain);
 
-  // lightning: one jagged bolt far off in the clouds, which shows for an instant with each flash
+  // lightning: one jagged bolt far off in the clouds, from the cloud down to the far land, with two or three short side forks (proud plan item 6).
+  // Its points are kept in boltPaths, so that a level can draw it in screen pixels (a core 3 pixels wide and a soft glow 14 wide) by setting
+  // screenBolt; otherwise it is drawn here as thin bright blocks. It shows for 0.18 seconds, goes out for 0.07 and shows again for 0.12.
   const bolt = new THREE.Group(); bolt.visible = false; scene.add(bolt); const boltMat = new THREE.MeshBasicMaterial({ color: new THREE.Color('#eef2ff').multiplyScalar(6), fog: false });
-  const makeBolt = (x, z) => { bolt.clear(); let px = x, py = 90, pz = z; const seg = new THREE.BoxGeometry(0.7, 1, 0.7);
-    while (py > 8) { const nx = px + (Math.random() - 0.5) * 9, ny = py - 5 - Math.random() * 6, nz = pz + (Math.random() - 0.5) * 9, len = Math.hypot(nx - px, ny - py, nz - pz);
-      const m = new THREE.Mesh(seg, boltMat); m.position.set((px + nx) / 2, (py + ny) / 2, (pz + nz) / 2); m.scale.set(1, len, 1); m.lookAt(nx, ny, nz); m.rotateX(Math.PI / 2); bolt.add(m); px = nx; py = ny; pz = nz; } };
+  const boltPaths = [];
+  const segs = (pts) => { const seg = new THREE.BoxGeometry(0.7, 1, 0.7); for (let i = 0; i + 1 < pts.length; i++) { const [a, b] = [pts[i], pts[i + 1]], len = a.distanceTo(b);
+    const m = new THREE.Mesh(seg, boltMat); m.position.copy(a).add(b).multiplyScalar(0.5); m.scale.set(1, len, 1); m.lookAt(b); m.rotateX(Math.PI / 2); bolt.add(m); } };
+  const makeBolt = (x, z) => { bolt.clear(); boltPaths.length = 0; let px = x, py = 90, pz = z; const main = [new THREE.Vector3(px, py, pz)];
+    while (py > 8) { px += (Math.random() - 0.5) * 9; py -= 5 + Math.random() * 6; pz += (Math.random() - 0.5) * 9; main.push(new THREE.Vector3(px, Math.max(py, 6), pz)); }
+    boltPaths.push(main);
+    // two or three short side forks, each leaving the main bolt in its upper two thirds and running down and away for three or four steps
+    const forks = 2 + Math.floor(Math.random() * 2);
+    const upper = Math.max(2, Math.floor(main.length * 0.66));
+    for (let f = 0; f < forks; f++) { const k = Math.min(main.length - 2, 1 + Math.floor((f + Math.random()) / forks * (upper - 1))), from = main[k].clone(), side = f % 2 ? 1 : -1, p = [from];
+      for (let n = 0; n < 3 + (f % 2); n++) { const q = p[p.length - 1]; p.push(new THREE.Vector3(q.x + side * (3 + Math.random() * 4), q.y - 3 - Math.random() * 4, q.z + (Math.random() - 0.5) * 6)); } boltPaths.push(p); }
+    for (const p of boltPaths) segs(p); };
+  // while a bolt shows, a cold blue-white light from its direction lights every roof and wall that faces it
+  const strikeLight = new THREE.DirectionalLight('#c8d8ff', 0); strikeLight.castShadow = false; scene.add(strikeLight); scene.add(strikeLight.target);
+  const rainCol = new THREE.Color('#b8c8ee').multiplyScalar(1.1), white = new THREE.Color('#ffffff').multiplyScalar(1.6);
+  // whether the bolt is showing s seconds after the strike: 0.18 on, 0.07 off, 0.12 on
+  const boltOn = (s) => (s >= 0 && s < 0.18) || (s >= 0.25 && s < 0.37);
   let flashAt = -10, rainK = 0, last = 0; const fromLook = { look: null };
-  const api = { dome, rain, bolt, uniforms: u,
+  const api = { dome, rain, bolt, uniforms: u, boltPaths, screenBolt: false, strikeLight,
+    get striking() { return boltOn(U.uTime.value - flashAt); },
     setLook(look) { fromLook.look = look; u.uTop.value.copy(look.top); u.uMid.value.copy(look.mid); u.uHor.value.copy(look.hor); u.uBand.value.copy(look.band); u.uSun.value.copy(look.sun);
       u.uStars.value = look.stars; u.uCloud.value = look.cloud; u.uSunUp.value = look.sunUp; u.uStorm.value = look.storm;
       const day = 1 - look.night; u.uCloudLit.value.copy(look.hor).lerp(C('#ffffff'), 0.55 * day).lerp(C('#3a4468'), look.storm * 0.7); u.uCloudDark.value.copy(look.mid).lerp(C('#9aa6c0'), 0.4 * day).lerp(C('#141c34'), look.storm * 0.8);
-      u.uCityGlow.value.set('#ff9a50').multiplyScalar(0.16 * look.night * (1 - 0.4 * look.storm)); },
+      // (proud plan item 7) in a storm the city's glow near the horizon is also multiplied by (1 - 0.85 x the storm's strength), so that the storm sky
+      // stays blue-grey and is not turned mauve by the city's lights; with no storm the factor is 1 and nothing changes
+      u.uCityGlow.value.set('#ff9a50').multiplyScalar(0.16 * look.night * (1 - 0.4 * look.storm) * (1 - 0.85 * look.storm)); },
     setRain(k) { rainK = k; rain.visible = k > 0.01; rain.material.opacity = 0.42 * Math.min(1, k); },
     // a flash of lightning: the sky and the land go white for an instant, twice, and a bolt shows far off. at gives [x, z] for the bolt
-    flash(at) { flashAt = U.uTime.value; const a = at || [(Math.random() - 0.5) * 300, -120 - Math.random() * 80]; makeBolt(a[0], a[1]); },
+    flash(at) { flashAt = U.uTime.value; const a = at || [(Math.random() - 0.5) * 300, -120 - Math.random() * 80]; makeBolt(a[0], a[1]);
+      // the cold light comes from the bolt, towards the middle of the city
+      strikeLight.position.set(a[0], 70, a[1]); strikeLight.target.position.set(0, 0, 0); strikeLight.target.updateMatrixWorld(); },
     tick(t, camPos) { const dt = Math.min(0.1, t - last); last = t;
-      const s = t - flashAt; const fl = s < 0 ? 0 : s < 0.08 ? 1 : s < 0.16 ? 0.25 : s < 0.26 ? 0.85 : Math.max(0, 0.85 - (s - 0.26) * 3.5); U.uFlash.value = fl; bolt.visible = s >= 0 && s < 0.3;
+      // (proud plan item 6) the flash follows the bolt: on for 0.18 seconds, out for 0.07, on again for 0.12, then it fades
+      const s = t - flashAt, on = boltOn(s); const fl = s < 0 ? 0 : s < 0.18 ? 1 : s < 0.25 ? 0.25 : s < 0.37 ? 0.85 : Math.max(0, 0.85 - (s - 0.37) * 3.5); U.uFlash.value = fl;
+      bolt.visible = on && !api.screenBolt; strikeLight.intensity = on ? 2.5 : 0;   /* (proud plan round 2, item 1: 4.5 became 2.5) */ rain.material.color.copy(on ? white : rainCol);
       if (rain.visible) { const p = rg.attributes.position.array, cx = camPos.x, cy = camPos.y, cz = camPos.z, W = 70, Hh = 46, sp = 46, lean = 0.22, len = 1.1;
         for (let i = 0; i < N; i++) { const a = seeds[i * 3], b = seeds[i * 3 + 1], c = seeds[i * 3 + 2], y = ((b * Hh - (t * sp * (0.85 + 0.3 * c))) % Hh + Hh) % Hh;
           const x = cx + (a - 0.5) * W + (y - Hh / 2) * lean, z = cz + (c - 0.5) * W, yy = cy - Hh / 2 + y; p[i * 6] = x; p[i * 6 + 1] = yy; p[i * 6 + 2] = z; p[i * 6 + 3] = x + lean * len; p[i * 6 + 4] = yy + len; p[i * 6 + 5] = z; }

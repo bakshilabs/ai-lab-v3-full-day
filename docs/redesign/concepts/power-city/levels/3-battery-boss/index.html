@@ -146,6 +146,10 @@
   .paper { border: 2px solid #d8cdb4; }
   /* a hook that is taken is not a faded button: it is a plain dashed circle of the wall, with no fill */
   .hook.off { background: none; border-color: rgba(255, 248, 230, .45); }
+  /* PROUD-PLAN round 2, item 11.1: from "Run the day" (hangOn false, every hook .off) the empty hooks fade out in 0.3 seconds and cannot be
+     clicked; they come back when the child changes the plan (hangStep sets hangOn again) */
+  .hook { transition: transform .12s, border-width .12s, opacity .3s ease; }
+  .hook.off { opacity: 0; }
   /* a job plate that is hung keeps its picture on the wall but loses its yellow and its shadow; the effects stop */
   .job.off { background: #fbf4e2; border-color: transparent; }
   /* the top of the picture is the day strip, so the title of the level shows for its three seconds over the jars instead */

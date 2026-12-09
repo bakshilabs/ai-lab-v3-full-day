@@ -1,5 +1,7 @@
 /* The River at Dawn: what this level adds to the kit's page. Every size of words is 14 pixels or more. Yellow is kept for what can be clicked. */
 html, body { background: #a6cdea; }
+/* plan round 2, item 10 (first plan item 16): the dotted outlines have the same hold as the speech boxes while the level's title shows (reserve/click.js holdSpeech) */
+html.wd-title-on .mark:is(.kingfisher, .otter, .fish, .heron) { visibility: hidden !important; }
 #veil { position: fixed; inset: 0; z-index: 70; pointer-events: none; background: linear-gradient(#fde3d6, #f4f1f2 55%, #cfe2c4); opacity: 0; transition: opacity 0.6s ease; }
 #veil.on { opacity: 1; }
 

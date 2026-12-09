@@ -2,6 +2,25 @@
 
 Each build carries a version, the commit it was built from and the date. They show at the foot of the game's menu. Feedback should quote them. The version number is in `games/ecotown/package.json`.
 
+## Robot Farm, Wildlife Detective and Power City after two rounds of the proud test (released 9 December 2026)
+
+The owner said "for the next iteration, run the games through two iterations of the proud test, and then publish them again" and "when all you planned work is complete, push to github and cloudflare".
+
+- A Fable design agent that did not build the games judged each one from its pictures, twice, and wrote a plan for the builders (`PROUD-PLAN.md` in each game's `game` folder). Opus builders carried the plans out on the owner's MacBook, and a Sonnet 5.5 agent wrote the new words (`WORDS-WRITTEN.md` in the same folders).
+- Robot Farm: the changes of both rounds, new words for the places in Weed Hunt and for the two cards of the Mission Debrief, and a repair so that playing again keeps the first answers to Florence's three questions.
+- Power City: the changes of both rounds, new words for counting the glowing jars in Blackout Challenge and for the Old Engine's card in the Mission Debrief.
+- Wildlife Detective: the raking in The Rescue Plan is seen from the water with the crew and the bank in view, and the pool has the three weeks' picture to itself. The reserve map is never dark, keeps one camera and shows the wildlife coming back. The Case Board's cards have names and do not pile up. The lab's wall is lit. The drone's rise in The Whole Picture passes cleanly through the oak. The marks on the photograph in The Quiet River are yellow rings.
+- Before the release each of the three games was played whole on the built site on the MacBook, with no fault, page error or missing file, and the main session looked at the three contact sheets (`game/pictures/built-site-r2/` for Robot Farm and Power City and `game/pictures/built-site-r2b/` for Wildlife Detective, on the MacBook copy `AI-Lab/site-check`). All 630 unit tests passed.
+
+Known faults in this release:
+
+- Wildlife Detective: the labels in the Night Cameras field guide are as they were before this round, so some still sit on the drawings. A repair was tried, failed and was undone.
+- Wildlife Detective: the changes to the boat ride in The Quiet River were seen only in the whole play, not in close test pictures. The sun's glare in the three weeks' picture is about 3.2 per cent pure white against the 2 per cent the plan asked for. The ranger in the Hide is still cut by the left edge.
+- Wildlife Detective: the last item of round 2, small responses from things that are not buttons, was not done.
+- Robot Farm: three items of round 2 were not done (the farm at work on the map, the diary under the pointer and the grey opening picture).
+- Nobody has judged movement or sound in these changes; that needs a person playing.
+- Each game's `game/QUESTIONS.md` lists the points the builders could not decide and left as they were.
+
 ## Robot Farm, Wildlife Detective and Power City as parts 4 to 6, and no welcome film (released 8 December 2026)
 
 The owner said "release parts 4 to 6 as soon as their plays pass". All six parts of the start page now open a game.

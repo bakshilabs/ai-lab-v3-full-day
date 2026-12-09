@@ -47,7 +47,11 @@
    ring at the foot of its post (no beam). A finished plate can be pressed to play again and is quieter: a still, smaller yellow-edged plate with no
    glow and no shine. A locked plate has no box: its small picture and lock stand on the picture, and its name shows only under the pointer */
 /* the finished plate is marked data-press="quiet" by game.js; the quiet look itself is in reserve/click.css, shared with the levels' quiet buttons */
-.plate.wdp.played { min-height: 0; padding: 3px 9px 3px 4px; gap: 6px; font-size: 16px; border-width: 2px; box-shadow: 0 3px 0 #2a2118; }
+/* 8 Dec 2026 (owner's rule "yellow means it can be pressed"): a finished plate can be pressed to play again, so it is filled yellow too; its green tick
+   and its smaller size say that it is done, and only the open plate has the turning outline */
+.plate.wdp.played { min-height: 0; padding: 3px 9px 3px 4px; gap: 6px; font-size: 16px; border-width: 2px; box-shadow: 0 3px 0 #2a2118; background: var(--ui-sun, #ffd257); }
+.plate.wdp.played:hover { background: #ffdc78; outline-color: #fff; }
+.plate.wdp.played .tick { box-shadow: 0 0 0 2px #fff; }
 .plate.wdp.played img { width: 36px; height: 36px; border-radius: 7px; }
 .plate.wdp.locked { min-height: 0; padding: 0; gap: 4px; color: #3b4252; cursor: default; }
 .plate.wdp.locked img { width: 34px; height: 34px; opacity: 0.8; filter: grayscale(0.85); }
@@ -57,6 +61,30 @@
 .plate.wdp .tick::after { content: ''; position: absolute; left: 8px; top: 3px; width: 5px; height: 11px; border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(45deg); }
 .plate.wdp .lock { width: 14px; height: 11px; margin-top: 6px; background: #858a96; border-radius: 2px; position: relative; flex: none; }
 .plate.wdp .lock::before { content: ''; position: absolute; left: 2px; top: -8px; width: 6px; height: 7px; border: 2px solid #858a96; border-bottom: 0; border-radius: 5px 5px 0 0; }
+
+/* Plan round 1, item 6 (8 Dec 2026). A finished plate is a round badge 46 pixels across: yellow, because it can still be pressed to play the level
+   again, with the level's picture and a small green tick in a white ring at its lower right, and no name. While the pointer is within 50 pixels
+   (game.js adds .near) the badge grows to 56 pixels over 0.15 seconds and its name shows beside it as white words with a thin dark edge.
+   A plate not yet reached is not drawn at all: its place lies under the mist. */
+/* (plan round 2, item 3) the badge is 52 pixels across, 60 under the pointer, and its tick is 16 pixels */
+.plate.wdp.played { width: 52px; height: 52px; min-height: 0; padding: 0; gap: 0; justify-content: center; border-radius: 50%; border-width: 2px; overflow: visible;
+  transition: width 0.15s, height 0.15s; }
+.plate.wdp.played img { width: 100%; height: 100%; border-radius: 50%; }
+.plate.wdp.played .nm { display: none; position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%); font: 800 16px/1.1 var(--ui-display); color: #fff;
+  text-shadow: 0 2px 0 rgba(20, 28, 48, 0.85), 0 0 3px rgba(20, 28, 48, 0.7); pointer-events: none; }
+.plate.wdp.played.near { width: 60px; height: 60px; }
+.plate.wdp.played.near .nm { display: block; }
+.plate.wdp.played .tick { position: absolute; right: -3px; bottom: -3px; width: 16px; height: 16px; box-shadow: 0 0 0 2px #fff; }
+.plate.wdp.played .tick::after { left: 5px; top: 2px; width: 3.5px; height: 8px; border-width: 0 2px 2px 0; }
+/* (plan round 2, item 3) "Not tested" shows its words only for 4 seconds after Rain on the River and then only while the pointer is within 60 pixels
+   of its post (game.js adds .hid); the post stays */
+.plate.wdnot { transition: opacity 0.3s; }
+.plate.wdnot.hid { opacity: 0 !important; }
+/* (plan round 2, item 3) the last map holds for 3 seconds with no small buttons, then they fade in over 0.4 seconds */
+#mapbar { transition: opacity 0.4s; }
+#mapbar.held { opacity: 0; pointer-events: none; transition: none; }
+.plate.wdp.played:hover { margin-top: 0; outline: 0; }
+.plate.wdp.locked { display: none; }
 
 /* "Not tested" beside a sampling point that the child did not test in Rain on the River: words on the picture, white with a thin dark edge, no box */
 .plate.wdnot { pointer-events: none; padding: 2px 4px; font: 700 15px/1.1 var(--ui-body); color: #fff; background: none; border: 0; box-shadow: none;

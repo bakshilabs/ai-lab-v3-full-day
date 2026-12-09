@@ -9,6 +9,7 @@ import { ui, btn, $, setPlace, says, esc } from '../../../level-kit/shell.js';
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { buildReserve, reserveLook, applyLook } from '../../reserve/reserve.js';
 import { alive } from '../../reserve/alive.js';
+import { settled } from '../../reserve/settle.js';
 import { ambience, voice } from '../../reserve/reserve-sound.js';
 import { MINE, GUESS, sureHTML, lantern } from '../../reserve/machines.js';
 import { owl, trout } from '../../reserve/animals.js';
@@ -111,7 +112,13 @@ const sR = newScene(60); sR.minAspect = 1.7;
 const R = buildReserve(sR, { weed: 'today', cleared: 'all', life: 'quiet', people: { ranger: [-9, 0.1, -12, 0, true] } });
 let duskK = 0, lookNow = reserveLook('dusk', { k: 0 }), lookAt = [-9, -8];
 function setDusk(k, centre = lookAt, force = false) { k = Math.max(0, Math.min(1, k)); if (!force && Math.abs(k - duskK) < 0.004 && centre === lookAt) return; duskK = k; lookAt = centre; lookNow = reserveLook('dusk', { k });
-  applyLook(sR, lookNow, { centre, half: 60 }); bowLamp.setNight(Math.max(0.55, lookNow.night || 0)); trk.time = lookNow.time; }
+  applyLook(sR, lookNow, { centre, half: 60 }); bowLamp.setNight(Math.max(0.55, lookNow.night || 0)); trk.time = lookNow.time; holtFillSet(); }
+// (plan round 2, item 10 = first plan item 15) a soft fill light at the Otter Holt, so that Ripple's face and whiskers show there: the look's own sky light,
+// 40 per cent of its strength, from a point between her and the canoe; it reaches no further than 3 units, so it lights only the holt
+// (the label "Otter Holt" on the Tracker now stands 25 above the holt's line instead of 5 below it, so that it is at least 14 pixels clear of the dot)
+let holtFill = null;
+function holtFillSet() { if (!holtFill) { holtFill = new THREE.PointLight('#ffffff', 0, 3, 2); holtFill.position.set(-11.5, 1.0, -9.3); holtFill.castShadow = false; R.group.add(holtFill); }
+  const h = lookNow.hemi; if (Array.isArray(h)) { holtFill.color.set(h[0]); holtFill.intensity = 0.4 * (+h[2] || 1) * Math.PI; } else holtFill.intensity = 0.4 * Math.PI; }
 const canoe = R.machines.canoe, ripple = R.animals.ripple, ranger = R.people.ranger;
 // the ranger sits in the canoe behind the camera; at a stop she leans forward so that her head comes in beside the camera, at the left of the picture
 canoe.add(ranger); ranger.rotation.y = -2.2; ranger.scale.setScalar(0.78); ranger.visible = false;
@@ -242,7 +249,7 @@ function buildTracker() {
     <rect x="${SX(1.2) - 11}" y="${SY(-27) - 2.5}" width="22" height="5" rx="2" fill="#b8ad98"/>
     <text class="nm" x="${SX(5.6) + 10}" y="${SY(-45) + 5}">${esc(WORDS.places.riffle)}</text>
     <text class="nm" x="${SX(1.2) + 15}" y="${SY(-27) + 5}">${esc(WORDS.places.bridge)}</text>
-    <text class="nm" x="${SX(-6.4) - 10}" y="${SY(-9) + 5}" text-anchor="end">${esc(WORDS.places.holt)}</text>
+    <text class="nm" x="${SX(-6.4) - 10}" y="${SY(-9) - 25}" text-anchor="end">${esc(WORDS.places.holt)}</text>
     <text class="nm" x="${SX(3)}" y="${SY(17) + 5}" text-anchor="middle" fill="#e2e9f3">${esc(WORDS.places.pool)}</text>
     <g id="trkGuess"></g>
     <circle id="trkHalo" r="11" fill="none" stroke="${C}" stroke-width="2.5" opacity="0.6"/><circle id="trkDot" r="6.5" fill="${C}" stroke="#fff" stroke-width="2"/>
@@ -596,7 +603,8 @@ async function resultStep() {
   const card = document.createElement('div'); card.className = 'tres';
   card.innerHTML = `<div class="lab"><b>${esc(WORDS.trkName)}:</b> ${esc(WORDS.trkPool)}<span class="lamps">${sureHTML(5)}</span></div><div class="ev">${evidenceSvg()}</div><div class="mk" role="img" aria-label="cross">✕</div>`;
   tray([card]); says(WORDS.result); jingle();
-  await wait(T(0.9)); card.querySelector('.ev').classList.add('in'); await wait(T(0.9)); card.querySelector('.mk').classList.add('in'); beep(300, 0.12);
+  // the evidence has fully arrived before the cross appears, whatever the speed (8 Dec 2026: no race with a fixed wait)
+  await wait(T(0.9)); const ev = card.querySelector('.ev'); ev.classList.add('in'); await Promise.all([wait(T(0.9)), settled(ev)]); card.querySelector('.mk').classList.add('in'); beep(300, 0.12);
   writeRecord(); evid.paw(); tell('end');
   await wait(0.6); const next = QS.get('next');
   setActs([btn(WORDS.again, '', paddleAgain), btn(next || WORDS.toMap, 'sun', goOn)]); ready = true;
@@ -604,7 +612,11 @@ async function resultStep() {
 let resultRangerAt = null;
 function placeFloats() { const vr = vrect(); for (const el of floats) { const [x, y] = toView(el.pos), w = el.offsetWidth, h = el.offsetHeight; let cx = x + el.side[0], cy = y + el.side[1] + h / 2;
     cx = Math.max(w / 2 + 8, Math.min(vr.width - w / 2 - 8, cx)); cy = Math.max(h / 2 + 66, Math.min(vr.height - h / 2 - 8, cy)); el.style.left = `${cx}px`; el.style.top = `${cy}px`; }
-  if (step === 'result' && resultRangerAt) sayRanger.pos.set(...resultRangerAt); }
+  if (step === 'result' && resultRangerAt) sayRanger.pos.set(...resultRangerAt);
+  // (plan round 2, item 10 = first plan item 15) the ranger's speech card, with its tail (12 pixels), stays at least 16 pixels clear of the band under the picture
+  const el = sayRanger.el; if (!(step === 'result' && resultRangerAt) || sayRanger.hide) { if (el.style.marginTop) el.style.marginTop = ''; return; }
+  const r = el.getBoundingClientRect(), cur = parseFloat(el.style.marginTop) || 0, natural = r.bottom + 12 - cur, m = Math.min(0, (vr.bottom - 16) - natural);
+  if (Math.abs(m - cur) > 0.5) el.style.marginTop = `${Math.round(m)}px`; }
 function evidenceSvg() { const s = (x) => 60 + (x + 8) * 2.6, t = (z) => 6 + (z + 50) * 1.2; const riv = RIVER.map(([x, z]) => `${s(x).toFixed(1)},${t(z).toFixed(1)}`).join(' '), way = TRUE_WAY.map(([x, z]) => `${s(x).toFixed(1)},${t(z).toFixed(1)}`).join(' ');
   return `<svg viewBox="0 0 150 96" role="img" aria-label="${esc(WORDS.places.riffle)}"><polyline points="${riv}" fill="none" stroke="#3d6f9e" stroke-width="6" stroke-linecap="round"/><ellipse cx="${s(3)}" cy="${t(17)}" rx="24" ry="8" fill="#3d6f9e"/>
     <polyline points="${way}" fill="none" stroke="${C}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${s(3.4)}" cy="${t(-35.6)}" r="6" fill="${C}" stroke="#fff" stroke-width="2"/>

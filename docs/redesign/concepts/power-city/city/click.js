@@ -26,7 +26,8 @@ const RING_NO = '.plate.tap, .btn.gsw';
 
 //     notNext  optional: yellow buttons of the band that are never the next press (Blackout Challenge's "Look out of the ... window", a way to look
 //              round, while Florence asks the child to click the places)
-export function clickLevel({ press = '', pick = '', next = '', off = () => false, notNext = '' } = {}) {
+//     title    optional: false when the level shows its title itself at a later moment (the opening, proud plan item 3: not over the world map)
+export function clickLevel({ press = '', pick = '', next = '', off = () => false, notNext = '', title: wantTitle = true } = {}) {
   const all = [KIT, press].filter(Boolean).join(', ');
   const isOff = (el) => el.matches(OFF_CLASS) || (el.parentElement && el.parentElement.closest(OFF_ROUND)) || getComputedStyle(el).pointerEvents === 'none' || off(el);
   const waiting = (sel) => (sel ? [...document.querySelectorAll(sel)].filter((el) => { const r = el.getBoundingClientRect(); const st = getComputedStyle(el);
@@ -41,5 +42,5 @@ export function clickLevel({ press = '', pick = '', next = '', off = () => false
   const w = watchPressable({ press: all, next: '.pc-next', off: isOff });
   // the title of the level, as plain words for three seconds: the town above, the level below (the words the level gave its corner chip)
   const title = () => { const t = document.getElementById('chipT'), l = document.getElementById('chipL'), v = document.getElementById('view'); if (!v || !l || !l.textContent.trim()) return false; showTitle(v, t ? t.textContent : '', l.textContent); return true; };
-  let n = 0; const tryTitle = () => { if (!title() && ++n < 40) setTimeout(tryTitle, 100); }; tryTitle();
+  let n = 0; const tryTitle = () => { if (!title() && ++n < 40) setTimeout(tryTitle, 100); }; if (wantTitle) tryTitle();
   return w; }

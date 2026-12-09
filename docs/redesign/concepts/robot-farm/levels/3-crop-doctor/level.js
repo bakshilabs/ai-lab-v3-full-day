@@ -20,7 +20,7 @@ import { LETTERS, PLANTS, POTS, potOf, DOSES, fernSays, runDays, sentence, tags 
 import { sfx } from './sfx.js';
 
 const PART = '3-crop-doctor', AT = QS.get('at'), NEXT = QS.get('next'), FRAMED = window.parent !== window;
-setPlace({ number: 4, town: 'Robot Farm', level: 'Crop Doctor', label: 'This is a trial level. Its words are placeholders.' });
+setPlace({ number: 4, town: 'Robot Farm', level: 'Crop Doctor', label: '' });   // (round 2) nothing may say "trial" or "placeholder"
 $('view').insertAdjacentHTML('beforeend', '<div id="hud"></div>');
 const hud = $('hud');
 
@@ -87,7 +87,7 @@ const fernBub = el('div', 'bub fern'); fernBub.dataset.role = 'bubble'; hud.appe
 const joeBub = el('div', 'bub joe'); hud.append(joeBub); joeBub.hidden = true;
 const pcard = el('div', 'pcard'); hud.append(pcard); pcard.hidden = true;
 const small = el('div', ''); small.id = 'small'; hud.append(small);
-let sendBtn = null; const tagEls = []; const labels = []; const ansEls = [];
+let sendBtn = null; const tagEls = []; const labels = []; const ansEls = []; const caneTop = [];
 
 function setDoses(left) { bands.forEach((b, k) => b.classList.toggle('used', k >= left)); P.setDoses(left); }
 function flipDay(n) { calDay.textContent = W.day(n); calPage.classList.remove('flip'); void calPage.offsetWidth; calPage.classList.add('flip'); }
@@ -222,8 +222,9 @@ async function letDaysPass() {
   // the camera pulls back to the bench view, the trolley rolls away, and Fern and Grandad Joe go to the two ends of the bench
   const f0 = fern.position.clone(), j0 = joe.position.clone(); P.trolley.visible = P.stand.visible = P.holder.visible = true; eye.el.style.opacity = 0; cork.hidden = true; bottle.hidden = true; fern.parts.telescope(0); joe.pose('stand');
   const fb = new THREE.Vector3(SP.fernBench[0], 0, SP.fernBench[1]), jb = new THREE.Vector3(SP.joeBench[0], 0, SP.joeBench[1]);
-  tw(PULL * k, (q) => { const e = ease(q); fern.position.lerpVectors(f0, fb, e); joe.position.lerpVectors(j0, jb, e); P.trolley.position.x = 26.5 + 4 * e; P.stand.position.x = LEAF_AT[0] + 4 * e; P.holder.position.x = LEAF_AT[0] + 4 * e; face(fern, 26.5, 1.4); face(joe, 26.5, 1.4); });
-  await camTo('bench', PULL * k); benchPose(); P.stand.position.x = LEAF_AT[0]; P.holder.position.x = LEAF_AT[0];
+  // repair, 8 Dec (proud test, round 1): wait for the walk to the bench as well as the camera, so that the bench pose is never set while they still move
+  const walk = tw(PULL * k, (q) => { const e = ease(q); fern.position.lerpVectors(f0, fb, e); joe.position.lerpVectors(j0, jb, e); P.trolley.position.x = 26.5 + 4 * e; P.stand.position.x = LEAF_AT[0] + 4 * e; P.holder.position.x = LEAF_AT[0] + 4 * e; face(fern, 26.5, 1.4); face(joe, 26.5, 1.4); });
+  await Promise.all([camTo('bench', PULL * k), walk]); benchPose(); P.stand.position.x = LEAF_AT[0]; P.holder.position.x = LEAF_AT[0];
   const dl = DAY * k;
   for (const day of [2, 3, 4]) { flipDay(day); sound('tick', { gain: 0.8 }); const evs = r.events.filter((e) => e.day === day), t0 = performance.now();
     const sunTw = tw(dl, (q) => sunAt(q, day));
@@ -338,9 +339,19 @@ async function theEnd() { mode = 'end'; busy = true; small.classList.remove('on'
   else { const pa = btn(NEXT || W.playAgain, 'sun', () => { C.moveOn++; location.href = location.pathname; }); pa.dataset.role = 'last'; tr.push(pa); }
   tray([], tr[0]); jingle(); live(true);
   if (!endCounted) { endCounted = true; try { if (FRAMED) window.parent.postMessage({ robotFarm: 'end', part: PART }, '*'); } catch (e) { /* played by itself */ } }
-  // Grandad Joe takes his glasses off and pats Fern
+  // (proud plan D1) each answer over the second row becomes a small paper tag hanging from the top of its own plant's cane
+  P.row2.forEach((it, k) => { it.g.updateMatrixWorld(true); caneTop[k] = new THREE.Box3().setFromObject(it.g).max.y; }); ansEls.forEach((a) => a.classList.add('hangtag'));
+  // (proud plan D1) Fern's lamp glow is halved for the end
+  if (fern.lampDim) fern.lampDim(0.5);
+  // Grandad Joe takes his glasses off and pats Fern: he stops 0.95 units to Fern's right and 0.3 units nearer the child, turned half to Fern
+  // and half to the child, with his hand on the top of Fern's head
+  // (proud plan, round 2, item 5) the end view moves 0.45 units to the right along the bench (the bench runs along x), as Joe walks, and Joe
+  // stops 0.80 units to Fern's right (not 0.95)
+  { const v = (viewName !== 'end' && VIEWS[viewName]) || VIEWS.row2, sh = QS.has('endshift') ? +QS.get('endshift') : 0.45; VIEWS.end = { eye: [v.eye[0] + sh, v.eye[1], v.eye[2]], at: [v.at[0] + sh, v.at[1], v.at[2]], fov: v.fov }; camTo('end', 1.0); }
+  const JOE_GAP = QS.has('joegap') ? +QS.get('joegap') : 0.80;
   const x0 = joe.position.x, z0 = joe.position.z, fx = fern.position.x; face(joe, fx, fern.position.z);
-  await tw(1.0, (k) => { joe.position.x = x0 + (fx + 0.52 - x0) * ease(k); joe.position.z = z0 + (-1.5 - z0) * ease(k); joe.pose('walk', Math.sin(k * 18)); });
+  await tw(1.0, (k) => { joe.position.x = x0 + (fx + JOE_GAP - x0) * ease(k); joe.position.z = z0 + (-1.5 + 0.3 - z0) * ease(k); joe.pose('walk', Math.sin(k * 18)); });
+  { const toFern = Math.atan2(fx - joe.position.x, fern.position.z - joe.position.z), toChild = Math.atan2(cam.position.x - joe.position.x, cam.position.z - joe.position.z); let d = toChild - toFern; d = Math.atan2(Math.sin(d), Math.cos(d)); joe.rotation.y = toFern + d / 2; }
   joe.pose('reach'); if (joe.joints.glasses) joe.joints.glasses.visible = false; joe.face('grin'); fern.face('proud'); fern.lamp('sure'); sound('fern', { gain: 0.7 }); fern.hop(); await wait(0.6); fern.hop(); busy = false; }
 
 // ---- repair after the independent review (7 Dec 2026): the evidence on the bench, made large enough to see --------------------------------------------
@@ -390,7 +401,7 @@ s.tick = (t, dt) => { P.farm.tick(t, dt); if (s.sky) s.sky.tick(t, cam.position)
   if (tagEls.length) placeTags(); layoutSpread(); layoutCards();
   for (const lab of labels) { const L = Object.keys(pageLeaves).find((k) => pageLeaves[k].label === lab); if (!L) continue; const b = pocketAt(pageLeaves[L].slot ?? 0); const [x, y] = toScreen(b.x, b.y - 0.13, b.z); lab.style.left = `${x}px`; lab.style.top = `${y}px`; }
   if (sendBtn) { const [x, y] = toScreen(fern.position.x, 0.35, fern.position.z); sendBtn.style.left = `${Math.max(16, x - 80)}px`; sendBtn.style.top = `${Math.min(view.clientHeight - 70, y)}px`; }
-  ansEls.forEach((a) => { a.hidden = !rowWide; const k = +a.dataset.at; const [x, y] = toScreen(ROW2.x0 + k * ROW2.dx, BENCH.y + 0.72, BENCH.z); a.style.left = `${x}px`; a.style.top = `${y}px`; });
+  ansEls.forEach((a) => { a.hidden = !rowWide; const k = +a.dataset.at; const top = mode === 'end' && caneTop[k] != null ? caneTop[k] : BENCH.y + 0.72; const [x, y] = toScreen(ROW2.x0 + k * ROW2.dx, top, BENCH.z); a.style.left = `${x}px`; a.style.top = `${y}px`; });
 };
 // a click that misses everything gets a kind word from Florence
 canvas.addEventListener('click', (e) => { match.hide(); if (busy || stage.hover) return; if (mode === 'leaf' && !leafHit(e)) sayNow([W.miss]);

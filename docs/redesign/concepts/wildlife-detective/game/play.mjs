@@ -12,7 +12,7 @@
 // The device memory (localStorage) is carried from one run to the next in pictures/state.json. Port 8829, with its own web server.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = process.env.SITE_ROOT ? path.resolve(process.env.SITE_ROOT) : path.resolve(here, '../../..');   // SITE_ROOT: serve the built site (games/ecotown/dist/eco-town) instead of docs/redesign
-const PORT = 8829, args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; }, has = (k) => args.includes(k);
+const PORT = +(process.env.PORT || 8829), args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; }, has = (k) => args.includes(k);
 const SLOW = +process.env.SLOW || 1;   // SLOW: multiplies every waiting limit of this script, for a slow machine with software 3D (for example SLOW=20)
 const FROM = +opt('--from', 0), TO = +opt('--to', FROM), BACK = has('--back'), AGAIN6 = has('--rescue-again'), CARELESS = has('--careless'), RECORDS = opt('--records', ''), SIZES = has('--sizes'), SHEET = has('--sheet');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.json': 'application/json' };
@@ -181,7 +181,8 @@ const PATH = {
     { const r = await ring(), a = Math.PI * 0.78; await H.drag(await H.box('#ringsvg .handle'), await world(r.x + Math.cos(a) * 17.5, r.z + Math.sin(a) * 17.5)); await H.ready(); }
     await H.ready('dates'); await shot(page, 'picture-the-ring');
     for (let i = 0; i < 3; i++) { const l = H.f.locator('.datep').nth(i); const b = await l.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], `date ${i}`); await sleep(900); }
-    await H.ready('arrow'); await H.sel('.arrowp[data-dir="downstream"]', 'the arrow downstream'); await H.ready('result'); await sleep(900); await shot(page, 'picture-result'); },
+    // (plan round 1, item 4) the result now holds the clear picture for 2 seconds after a 0.3-second fade before the card comes in, so the picture waits longer
+    await H.ready('arrow'); await H.sel('.arrowp[data-dir="downstream"]', 'the arrow downstream'); await H.ready('result'); await sleep(3600); await shot(page, 'picture-result'); },
   async 5(page, L, H) { await H.ready(); await sleep(900); await shot(page, 'board-the-room');
     const card = (k) => H.box(`button.ecard[data-card="${k}"]`), strip = async (k) => { const l = H.f.locator(`[data-drop="${k}"]`).first(); const b = await l.boundingBox(); return [b.x + b.width / 2, b.y + Math.min(b.height / 2, 60)]; };
     for (const [k, where] of [[1, 'hunter:not'], [2, 'hunter:fits'], [3, 'hunter:not'], [7, 'pipe:not'], [5, 'weed:fits'], [6, 'weed:fits'], [8, 'weed:fits'], [9, 'weed:fits'], [10, 'weed:fits']]) await H.drag(await card(k), await strip(where), 30);
@@ -200,8 +201,12 @@ const PATH = {
     const planCard = async (id) => { let c = null; const end = Date.now() + 60000; while (Date.now() < end) { c = (await T()).plans.find((p) => p.plan === id && p.at); if (c) break; await sleep(200); } await H.click(H.at(c.at), `plan ${id}`); };
     const barTo = async (id) => { let b = null; const end = Date.now() + 60000; while (Date.now() < end) { b = (await T()).bars[id]; if (b && b.mid) break; await sleep(200); } await sleep(400); b = (await T()).bars[id]; await H.click(H.at(b.mid), `barrier ${id}`); };
     const close = async () => { let c = null; const end = Date.now() + 20000; while (Date.now() < end) { c = (await T()).close; if (c) break; await sleep(200); } await H.click(H.at(c), 'close'); };
-    const rakeAll = async () => { await atStep('rake'); await sleep(1800); for (let k = 0; k < 8; k++) { const t = await T(), left = t.rafts.filter((r) => !r.done && r.at); if (!left.length) break; await H.drag(H.at(left[0].at), H.at(t.heap), 24); await sleep(1300); }
-      const end = Date.now() + 30000; while (Date.now() < end && !(await T()).rafts.every((r) => r.done)) await sleep(300); };
+    // (plan round 1, item 2) each raft is sent to the heap by one press on its rope loop (the loop that is due first); the next press waits until the pull is over
+    const rakeAll = async () => { await atStep('rake'); await sleep(1800);
+      for (let k = 0; k < 8; k++) { await H.until(() => window.wild.pulling === false, null, 30000); let t = await T(), left = t.rafts.filter((r) => !r.done);
+        if (!left.length) break; const end = Date.now() + 20000; let r = null; while (Date.now() < end) { t = await T(); r = t.rafts.find((x) => !x.done && x.at && x.due) || t.rafts.find((x) => !x.done && x.at); if (r) break; await sleep(200); }
+        if (!r) { fail('no rope loop to press while rafts are left'); break; } await H.click(H.at(r.at), `raft ${r.i}`); await sleep(600); }
+      const end = Date.now() + 30000; while (Date.now() < end && !(await T()).rafts.every((r) => r.done)) await sleep(300); await H.until(() => window.wild.pulling === false, null, 30000); };
     await sleep(1200); await shot(page, `rescue-plans${o.again ? '-again' : ''}`);
     await planCard('weed'); await atStep('barrier'); await sleep(800); await barTo(o.barrier || 'below'); await sleep(700); await shot(page, `rescue-barrier-${o.barrier || 'below'}`);
     await rakeAll(); await shot(page, 'rescue-rafts-done'); await button('See the river in three weeks'); await sleep(3000); await shot(page, 'rescue-three-weeks');
@@ -293,8 +298,8 @@ try {
     // clicks on the reserve itself, away from the plates (on the picture, not on a button)
     for (const xy of [[200, 200], [640, 300], [1000, 420], [80, 460], [420, 480], [900, 120]]) { if ((await page.evaluate(([x, y]) => (document.elementFromPoint(x, y) || {}).tagName, xy)) !== 'CANVAS') continue; await press(xy); }
     await sleep(400); await shot(page, 'careless-clicked-the-reserve'); if ((await page.evaluate(() => window.game.playing)) >= 0) fail('a click on the reserve opened a level');
-    let t = await G(page); for (const k of ['plate5', 'plate7', 'plate3']) if (t[k]) await press(t[k]); await sleep(300); await shot(page, 'careless-three-locked-plates'); log('Florence:', await page.evaluate(() => window.game.say()));
-    if (!/^First play /.test(await page.evaluate(() => window.game.say()))) fail('a locked plate did not make Florence say which level to play first');
+    // (plan round 1, item 6) a plate not yet reached is not drawn at all, so there is no locked plate to press: none of the three may be on the map
+    let t = await G(page); { const drawn = ['plate5', 'plate7', 'plate3'].filter((k) => t[k]); await shot(page, 'careless-no-locked-plates'); if (drawn.length) fail(`plates not yet reached are drawn on the map: ${drawn.join(', ')}`); else log('no plate that is not yet reached is drawn'); }
     // a person on the map under the pointer says something
     t = await G(page); if (t.people && t.people.ranger) { await page.mouse.move(t.people.ranger[0], t.people.ranger[1], { steps: 10 }); await sleep(600); const sp = await page.evaluate(() => window.game.speech()); log('the ranger says:', sp); await shot(page, 'careless-the-ranger-speaks'); if (!sp) fail('the ranger said nothing under the pointer'); }
     // a double click on an open plate opens one level, once
