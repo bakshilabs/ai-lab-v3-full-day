@@ -80,9 +80,28 @@ const look = (L, centre) => applyLook(sR, L, { centre, half: 60 });
 // the ride's own light (PROUD-PLAN round 2 item 7, first plan item 14): the dawn mist with its sky light and its sun 30 per cent stronger and the glow of
 // 'dawn-clear', so that the mist glows pale gold. RIDE_LIFT is the number of further 10 per cent steps the brightness rule needed (three at most);
 // ?ridelift=N tries another number for the checks
-const RIDE_LIFT = 0;
+const RIDE_LIFT = 3;
+// (repairs after the release of 9 December, repair 4) the values the ride's tuning rules ended on. Each has a checking address that tries another value:
+//   deerZ  ?deerz=     the deer's z: from -1.4 towards the brook, 0.3 at a time, to 1.0 at most, never on to water (the walk below stops before water)
+//   deerScale ?deerscale=  1, then 1.15, then 1.3
+//   frogOff ?frogoff=  the frog's lily from the middle of the brook: 1.7, then 1.4, then 1.2
+//   frogScale ?frogscale=  1.6, then 2.0, then 2.4 (the pad's radius grows by the same share: 0.42, 0.53, 0.63)
+//   duckScale ?duckscale=  1, then 1.25, then 1.5, set when the ride begins
+//   wayClear ?wayclear=  the clearing of trees along the way for x below wayFrom (?waycut=): 1.2, then 2.4, then 3.2; wayFrom -48, or -52 if a tree
+//                        leaves the landing's picture
+//   gold ?ridegold=1   paler, more golden air under the trees (the mist 1.3 times as thick in '#ffe9d2', the sky light's ground colour '#a89a86')
+// Measured: at the start deer 93 px, frog 38 px on a 95 px pad, ducks 42 and 39 px. With deerZ 1.0 asked (the walk stops at 0.4, the next step is
+// water), deerScale 1.15, frogOff 1.4 and duckScale 1.5: deer 105 px, frog 38 px, ducks 64 and 59 px, and the mean brightness 80 to 94. These are the last
+// rungs of the ladders, because only one more round of pictures could be taken (NOTES.md)
+const RIDE_FIX = { deerZ: 1.0, deerScale: 1.3, frogOff: 1.2, frogScale: 2.0, duckScale: 1.5, wayClear: 3.2, wayFrom: -48, gold: true };
+const RIDE = { deerZ: QS.has('deerz') ? +QS.get('deerz') : RIDE_FIX.deerZ, deerScale: QS.has('deerscale') ? +QS.get('deerscale') : RIDE_FIX.deerScale,
+  frogOff: QS.has('frogoff') ? +QS.get('frogoff') : RIDE_FIX.frogOff, frogScale: QS.has('frogscale') ? +QS.get('frogscale') : RIDE_FIX.frogScale,
+  duckScale: QS.has('duckscale') ? +QS.get('duckscale') : RIDE_FIX.duckScale, wayClear: QS.has('wayclear') ? +QS.get('wayclear') : RIDE_FIX.wayClear,
+  wayFrom: QS.has('waycut') ? +QS.get('waycut') : RIDE_FIX.wayFrom, gold: QS.has('ridegold') ? QS.get('ridegold') === '1' : RIDE_FIX.gold };
 const rideLook = () => { const n = Math.max(0, Math.min(3, QS.has('ridelift') ? +QS.get('ridelift') : RIDE_LIFT)), f = 1.3 * Math.pow(1.1, n);
-  return { ...MIST, hemi: [MIST.hemi[0], MIST.hemi[1], MIST.hemi[2] * f], sunPow: MIST.sunPow * f, glow: LOOKS['dawn-clear'].glow }; };
+  const L = { ...MIST, hemi: [MIST.hemi[0], RIDE.gold ? '#a89a86' : MIST.hemi[1], MIST.hemi[2] * f], sunPow: MIST.sunPow * f, glow: LOOKS['dawn-clear'].glow };
+  if (RIDE.gold) L.mist = [MIST.mist[0] * 1.3, MIST.mist[1], '#ffe9d2'];
+  return L; };
 // the sun's shadows follow the camera: only the square they cover moves, the light itself stays as the look set it
 const shadowAt = (cx, cz) => { const d = new THREE.Vector3(...MIST.sunDir).normalize(); sR.sun.target.position.set(cx, 0, cz); sR.sun.target.updateMatrixWorld(); sR.sun.position.set(cx + d.x * 120, Math.max(8, d.y * 120), cz + d.z * 120); };
 look(MIST, [-40, 3]);
@@ -98,11 +117,16 @@ const SPOT = { kingfisher: [-11.4, 13.8], otter: [-12.3, 19.1], heron: [-12.7, 2
 const POST = SPOT.kingfisher, postTop = 1.25;
 { const b = new Boxes(); b.box(POST[0], -1.2, POST[1], 0.2, 1.2 + postTop, 0.2, '#6e5a46', { top: '#857059' }); b.box(POST[0] + 0.05, postTop - 0.25, POST[1], 0.34, 0.07, 0.07, '#6e5a46', { rz: 0.3 }); const m = b.mesh(vcMat('wet')); R.group.add(m); mistify(m); }
 // the deer on the north bank of the brook and the frog on its south bank, for the ride
-const rideDeer = deer(R.group, [-86, R.groundAt(-86, -1.4), -1.4], { turn: 0.25 }), rideFrog = frog(R.group, [-67.5, R.groundAt(-67.5, 5.6), 5.6], { turn: Math.PI - 0.2, scale: 1.6 });
+// (repair 4) the deer moves from z -1.4 towards the brook 0.3 at a time, up to RIDE.deerZ (1.0 at most), and never on to a point where there is water;
+// the plants round it are cleared so that no reed or grass stands in front of it, and the clearing moves with it
+const DEER_Z = (() => { const want = Math.min(1.0, RIDE.deerZ); let z = -1.4; while (z + 0.3 <= want + 1e-6 && R.layout.waterAt(-86, z + 0.3) <= 0) z = Math.round((z + 0.3) * 10) / 10; return z; })();
+R.clearFlora(-86, DEER_Z, 1.8, ['reed', 'sedge', 'fern', 'grass', 'flowers']);
+const rideDeer = deer(R.group, [-86, R.groundAt(-86, DEER_Z), DEER_Z], { turn: 0.25 }), rideFrog = frog(R.group, [-67.5, R.groundAt(-67.5, 5.6), 5.6], { turn: Math.PI - 0.2, scale: RIDE.frogScale });
+rideDeer.scale.setScalar(RIDE.deerScale);
 rideFrog.onRing = (x, z, k) => R.ring(x, z, k);
 // ---- the ride's near things (first plan item 14): the frog on a lily beside the boat's way, two clumps of reeds that brush past the bow,
 // and a dragonfly that keeps pace with the boat for 3 seconds. They are placed from WAY, which is defined with the cameras below.
-const RIDE_NEAR = { frogX: -67.5, frogOff: 1.7, reeds: [-95.5, -57.5], reedOff: -1.15, flyFrom: 0.42 };
+const RIDE_NEAR = { frogX: -67.5, frogOff: RIDE.frogOff, reeds: [-95.5, -57.5], reedOff: -1.15, flyFrom: 0.42 };
 let rideLily = null, rideReeds = [], rideFly = null;
 // how far short of each sight the boat is when it happens (units along x): the deer's lift is at its highest about 6 units ahead of the bow
 const RIDE_SIGHT = { deer: 12, frog: 7, duck: 14, duckX: -51, duckSpeed: 2.5 };
@@ -112,7 +136,8 @@ function placeRideNear() {
   const sideAt = (u, off) => { const p = WAY.getPointAt(u), t = WAY.getTangentAt(u), h = Math.atan2(t.x, t.z), sd = [Math.cos(h), -Math.sin(h)]; return [p.x - sd[0] * off, p.z - sd[1] * off, h]; };
   // the frog's lily: a flat pad on the water on the camera's side of the way, RIDE_NEAR.frogOff from the middle of the brook (within 4 units)
   const [lx, lz] = sideAt(at(RIDE_NEAR.frogX), RIDE_NEAR.frogOff);
-  { const g = new THREE.Group(), pad = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.03, 14, 1, false, 0.5, Math.PI * 2 - 0.6), new THREE.MeshLambertMaterial({ color: '#5a9a44' }));
+  // (repair 4) the pad grows by the same share as the frog: radius 0.42 at the frog's scale 1.6
+  { const pr = 0.42 * RIDE.frogScale / 1.6, g = new THREE.Group(), pad = new THREE.Mesh(new THREE.CylinderGeometry(pr, pr, 0.03, 14, 1, false, 0.5, Math.PI * 2 - 0.6), new THREE.MeshLambertMaterial({ color: '#5a9a44' }));
     const flower = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.08, 0.1), new THREE.MeshLambertMaterial({ color: '#f6f1ee' })); flower.position.set(0.22, 0.05, -0.12);
     g.add(pad, flower); pad.position.y = 0.02; pad.receiveShadow = true; g.position.set(lx, 0.02, lz); R.group.add(g); mistify(g); rideLily = g; }
   rideFrog.position.set(lx, 0.06, lz); rideFrog.rotation.y = Math.atan2(-(lx - WAY.getPointAt(at(RIDE_NEAR.frogX)).x), -(lz - WAY.getPointAt(at(RIDE_NEAR.frogX)).z));
@@ -156,9 +181,22 @@ const WALK_EYE = new THREE.CatmullRomCurve3([LANDING.eye, [-34.5, 2.3, 5.4], [-2
 const WALK_AT = new THREE.CatmullRomCurve3([LANDING.at, [-27, 1.6, 1.2], [-24, 1.4, 8.6], [-12, 0.6, 15], JETTY.at].map((p) => new THREE.Vector3(...p)));
 const RANGER_WAY = [[-33.5, 0.15, 1.6], [-28.6, 0.15, 0.8], [-27.2, 0.74, 0.0], [-27.2, 0.74, 5.6], [-24.4, 0.15, 8.6], [-22.4, 0.76, 9.0], [-12.3, 0.76, 9.25]];
 for (const c of [WALK_EYE, WALK_AT]) for (let k = 0; k <= 30; k++) { const p = c.getPointAt(k / 30); R.clearFlora(p.x, p.z, c === WALK_EYE ? 2.6 : 1.4, ['alder', 'willow', 'oak', 'hazel']); }
-for (let k = 0; k <= 40; k++) { const p = WAY.getPointAt(k / 40); R.clearFlora(p.x, p.z, 1.2, ['alder', 'willow', 'oak', 'hazel']); }
+// (repair 4, step 2 of the ladder for the dark green) a wider strip of sky over the brook: the radius is RIDE.wayClear for every point of the way
+// whose x is less than RIDE.wayFrom, and 1.2 from there to the landing
+for (let k = 0; k <= 40; k++) { const p = WAY.getPointAt(k / 40); R.clearFlora(p.x, p.z, p.x < RIDE.wayFrom ? RIDE.wayClear : 1.2, ['alder', 'willow', 'oak', 'hazel']); }
 R.clearFlora(-14, 12, 2.4, ['reed', 'sedge']);
 placeRideNear();
+// (repairs after the release of 9 December, repair 5) the ride's toys: each clump of reeds leans 0.4 and springs back in 0.5 seconds with a rustle of
+// leaves; the frog's lily pad dips 0.03 with one ring and a plop; the dragonfly that keeps pace darts 0.3 to the side and back with a buzz. None of them
+// is a button: no outline, no yellow, no pointer hand. (How long the pad's dip and the dragonfly's dart take is not given: 0.4 seconds, QUESTIONS.md.)
+const TOY_SEC = 0.4;
+const leanReed = (g) => { const v = g.userData.lean + g.userData.poke; g.rotation.z = -v * Math.sign(RIDE_NEAR.reedOff); g.rotation.x = v * 0.4; };
+for (const g of rideReeds) { g.userData.poke = 0; g.act = async () => { if (g.userData.busy) return; g.userData.busy = true; voice('leaf');
+  await tw(0.5, (k) => { g.userData.poke = Math.sin(k * Math.PI) * 0.4; leanReed(g); }); g.userData.poke = 0; leanReed(g); g.userData.busy = false; }; }
+if (rideLily) { const g = rideLily, y0 = g.position.y; g.act = async () => { if (g.userData.busy) return; g.userData.busy = true; voice('plop'); R.ring(g.position.x, g.position.z, 0.9);
+  await tw(TOY_SEC, (k) => { g.position.y = y0 - Math.sin(k * Math.PI) * 0.03; }); g.position.y = y0; g.userData.busy = false; }; }
+let flyPoke = 0, flyPoking = false;
+if (rideFly) rideFly.act = async () => { if (flyPoking) return; flyPoking = true; voice('buzz'); await tw(TOY_SEC, (k) => { flyPoke = Math.sin(k * Math.PI) * 0.3; }); flyPoke = 0; flyPoking = false; };
 const setCam = (v) => { sR.eye = [...v.eye]; sR.at = [...v.at]; sR.fov = v.fov; };
 const setBoat = (x, z, h) => { boat.position.set(x, 0, z); boat.rotation.y = h; };
 
@@ -219,7 +257,7 @@ WHERE.ranger = () => headOf(ranger, -0.7); WHERE.angler = () => headOf(angler, -
 // The world map
 // =====================================================================================================================================================
 const MAP = buildMap({ words: WORDS, onGo: () => travel() });
-const life = alive(sR, R); for (const a of [rideDeer, rideFrog, fly]) life.add(a);
+const life = alive(sR, R); for (const a of [rideDeer, rideFrog, fly, ...rideReeds, rideLily, rideFly]) if (a) life.add(a);
 let boatSound = null, birdT = 0;
 
 // ---- the reserve's own tick, and the level's after it ---------------------------------------------------------------------------------------------
@@ -245,6 +283,7 @@ async function ride(direct) {
   step = 'ride'; setScene(sR); cam.near = 0.15; cam.far = 700; look(rideLook(), [-75, 3]);
   ambience('dawn-mist', 'brookLanding', { weed: true });
   const v0 = bowView(0); setCam(v0); setBoat(...v0.boat); fam.visible = false;
+  R.animals.ducks?.forEach((d) => d.scale.setScalar(RIDE.duckScale));   // (repair 4) the ducks' size, set when the ride begins
   veil.style.transition = 'opacity 1.4s ease'; requestAnimationFrame(() => { veil.style.opacity = '0'; });
   let deerDone = false, frogDone = false, duckDone = false, oarT = 0, oarSide = 1, flyT = -1;
   // the boat pulls away gently, glides at one speed, and slows to the stage
@@ -263,11 +302,11 @@ async function ride(direct) {
     oarT += dk * T.ride; if (k < 0.9 && oarT > 1.3) { oarT = 0; oarSide = -oarSide; const h = v.boat[2], sd = [Math.cos(h), -Math.sin(h)], f = [Math.sin(h), Math.cos(h)];
       R.ring(v.boat[0] + sd[0] * 0.95 * oarSide - f[0] * 0.6, v.boat[1] + sd[1] * 0.95 * oarSide - f[1] * 0.6, 0.6); }
     // the reeds lean away as the bow brushes them, and spring back
-    for (const g of rideReeds) { const d = Math.hypot(g.position.x - v.boat[0], g.position.z - v.boat[1]), want = d < 2.2 ? (1 - d / 2.2) * 0.55 : 0; g.userData.lean += (want - g.userData.lean) * 0.25; g.rotation.z = -g.userData.lean * Math.sign(RIDE_NEAR.reedOff); g.rotation.x = g.userData.lean * 0.4; }
+    for (const g of rideReeds) { const d = Math.hypot(g.position.x - v.boat[0], g.position.z - v.boat[1]), want = d < 2.2 ? (1 - d / 2.2) * 0.55 : 0; g.userData.lean += (want - g.userData.lean) * 0.25; leanReed(g); }
     // the dragonfly keeps pace with the boat for 3 seconds, just ahead of the bow and to one side
     if (flyT < 0 && k > RIDE_NEAR.flyFrom) { flyT = 0; rideFly.visible = true; voice('buzz'); }
     if (flyT >= 0 && rideFly.visible) { flyT += dk * T.ride; const h = v.boat[2], sd = [Math.cos(h), -Math.sin(h)], f = [Math.sin(h), Math.cos(h)], t = flyT;
-      const ahead = 2.4 + Math.sin(t * 2.1) * 0.25, side = 0.3 + Math.sin(t * 1.3) * 0.2 + (t > 3 ? (t - 3) * 3 : 0);
+      const ahead = 2.4 + Math.sin(t * 2.1) * 0.25, side = 0.3 + Math.sin(t * 1.3) * 0.2 + (t > 3 ? (t - 3) * 3 : 0) + flyPoke;
       rideFly.position.set(sR.eye[0] + f[0] * ahead - sd[0] * side, 1.35 + Math.sin(t * 5.3) * 0.06 + (t > 3 ? (t - 3) * 1.2 : 0), sR.eye[2] + f[1] * ahead - sd[1] * side); rideFly.rotation.y = h + Math.PI + Math.sin(t * 3) * 0.15;
       if (t > 3.6) rideFly.visible = false; }
     shadowAt(x + 16, 3); };
@@ -422,8 +461,9 @@ function goOn() { if (step !== 'result') return; counts.moveOn++; beep(660, 0.1)
 function pxBox(o) { if (!o || !o.visible) return null; o.updateMatrixWorld(true); const b = new THREE.Box3(); o.traverseVisible((m) => { if (m.isMesh) { m.geometry.computeBoundingBox(); b.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld)); } });
   if (b.isEmpty()) return null; const r = canvas.getBoundingClientRect(); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   for (let i = 0; i < 8; i++) { const v = new THREE.Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(cam); if (v.z > 1) return null; const x = (v.x + 1) / 2 * r.width, y = (1 - v.y) / 2 * r.height; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-  const d = new THREE.Vector3(); b.getCenter(d); return { x0: Math.round(x0), y0: Math.round(y0), x1: Math.round(x1), y1: Math.round(y1), h: Math.round(y1 - y0), dist: Math.round(d.distanceTo(cam.position) * 10) / 10 }; }
-Object.defineProperty(window.wild, 'ride', { get: () => step !== 'ride' ? null : { x: Math.round(boat.position.x * 10) / 10, deer: pxBox(rideDeer), frog: pxBox(rideFrog), ducks: (R.animals.ducks || []).slice(0, 2).map(pxBox), fly: pxBox(rideFly), reeds: rideReeds.map(pxBox) } });
+  const d = new THREE.Vector3(); b.getCenter(d); return { x0: Math.round(x0), y0: Math.round(y0), x1: Math.round(x1), y1: Math.round(y1), h: Math.round(y1 - y0), w: Math.round(x1 - x0), dist: Math.round(d.distanceTo(cam.position) * 10) / 10 }; }
+Object.defineProperty(window.wild, 'ride', { get: () => step !== 'ride' ? null : { x: Math.round(boat.position.x * 10) / 10, deer: pxBox(rideDeer), frog: pxBox(rideFrog), lily: pxBox(rideLily), ducks: (R.animals.ducks || []).slice(0, 2).map(pxBox), fly: pxBox(rideFly), reeds: rideReeds.map(pxBox),
+  fix: { ...RIDE, deerZ: DEER_Z, lift: QS.has('ridelift') ? +QS.get('ridelift') : RIDE_LIFT } } });
 start();
 // the band keeps the height of its tallest step from the jetty on (level.css), and the photograph is taken from the jetty's camera with that band
 takePhoto();

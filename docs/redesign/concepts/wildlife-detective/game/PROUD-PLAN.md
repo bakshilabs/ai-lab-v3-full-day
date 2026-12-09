@@ -557,3 +557,204 @@ No new sentence is needed for this round. The tray cards and the stubs use the n
 3. **Playing with sound.** The earlier question 5 is still open: nobody has yet judged movement and sound. The raking, the three weeks and the weighing of the theories are now all about movement, so this matters more than before.
 
 The owner's earlier questions (the opening sentence about the previous game, Florence's band, the Mission Debrief's size, music inside the levels, finished plates yellow or white) are untouched by this section, and builders leave those things as they are.
+
+---
+
+# Repairs after the release of 9 December
+
+This section was written on 9 December 2026 by a third independent design agent, who did not design or build the game. Nothing above this line was changed. The builder of these repairs works from this section only and makes no design decisions of its own. Where this section and the text above disagree, this section wins.
+
+## How this was judged
+
+I judged from the pictures named in each repair, from `NOTES.md` (every "Round 2" part), from `QUESTIONS.md` points 35 to 60, and from the code of `levels/1-night-cameras/level.js`, `level.css` and `photos.js`, `levels/6-the-rescue-plan/level.js`, `levels/0-the-quiet-river/level.js`, `reserve/looks.js` and `reserve/click.js`. I did not play the game.
+
+## Rules for the builder of these repairs
+
+- Every proof picture is 1280 by 720 at normal speed and goes into a new folder whose name begins with `r3-`. No old picture is deleted or written over.
+- No new sentence for a child is needed anywhere in this section. If a sentence stops matching its picture, change nothing and list it in `NOTES.md` for the writer.
+- Yellow fill stays only on things that can be pressed. Nothing in this section adds an outline, pill, box or shadow to a thing that only tells.
+- If the Mac's safety check refuses a command, stop, do not reword it, and report the exact command.
+- Order of work: repair 1, repair 2, repair 3, repair 4, repair 6, repair 5. If time runs short, repair 5 is dropped first, then the part of repair 4 about the dark green.
+- At the end: one whole play of the game in the four ranges with "problems: 0", the careless play, and one line in `NOTES.md` for each repair saying which picture proves it and which value any tuning rule ended on.
+
+## Repair 1. Night Cameras: the field guide's labels
+
+### The real cause of the failed repair
+
+The last builder's guess (labels worked out against the picture, marks placed against the page round it) is not the cause. The picture fills its figure exactly (`.pane img { width: 100%; height: 100% }`), so those two are the same box.
+
+The real cause is time. `placeGuide` runs once, one animation frame after `drawScreen`, and writes pixel numbers: each label's `left` and `top` in pixels from its mark, and each line's ends in pixels of the figure as it was at that moment. But the figure does not keep its size. `layout()` gives `.screen` a new size on every frame in which the camera moves (`place(screen, rectOf(scr, ...))`), and `openPhoto` starts `leanIn()`, a camera move of 0.6 seconds, in the same call that draws the screen. The proof address `?at=photo` calls `openPhoto(n)` and then `check(n, 'guide')` at once, so the labels were placed while the screen was still at its small size at the desk, and the figure then grew to nearly twice that size. The marks grew with it, because they are set in per cent. The labels kept their old pixel distances from the marks, and the lines kept their old pixel ends. That is exactly what `pictures/r2c-l1-7/guide-5.jpg` shows: the lines are bunched towards the figure's top left corner at about half scale, and the labels stand part of the way between where they were measured and where they belong.
+
+Two smaller faults sit beside it. Each label is a child of its `.gmark`, and `.gmark:hover` scales the mark by 1.04, so a label moves when the pointer rests on its mark. And the page itself has too little room between its two rows: the gap is 31 to 35 pixels at 1280 by 720, and one label with 10 pixels clear on each side needs 36.
+
+### What to build
+
+Files: `levels/1-night-cameras/level.js` (`drawScreen`, `placeGuide`; delete `dodgeGuide`), `level.css`, `photos.js` (`page`).
+
+**The elements.** In `drawScreen`, the guide's figure holds, in this order: the picture, the caption, one `<i class="gmark" data-k data-i>` for each mark with nothing inside it, one `<b class="glabel" data-i>` for each mark holding its words, and one `<svg class="glines">`. A label is a child of the figure, never of its mark. The marks no longer carry `left`, `top`, `width` and `height` in per cent in the HTML; `placeGuide` sets them in pixels.
+
+**The style.** `.glabel { position: absolute; left: 0; top: 0; visibility: hidden; white-space: nowrap; font: 700 14px/16px var(--ui-body); color: var(--ui-ink); cursor: help; pointer-events: auto; z-index: 3; }` with a halo of the page's cream `#f3ead6` made of eight `text-shadow`s of 3 pixels (left, right, up, down and the four corners). It has no background, border, padding or shadow box. `.glabel.tuck { display: none; }`. Delete every rule for `.gmark em`, `.gmark em.up`, `[data-moved]` and `.placed`. `.gmark:hover` keeps its small scale. Check in the first picture that no rule of `reserve/click.css` gives `.glabel` a box.
+
+**One coordinate space.** Everything is worked out in CSS pixels of the figure's own box (`fig.clientWidth` by `fig.clientHeight`, called `fw` and `fh`), on every call, from nothing stored. The picture's drawn box inside the figure is `pic`: with `s = Math.max(fw / 600, fh / 450)`, `pic.w = 600 * s`, `pic.h = 450 * s`, `pic.x = (fw - pic.w) / 2`, `pic.y = (fh - pic.h) / 2` (this is what `object-fit: cover` draws; when the figure is 4 by 3 it is the whole figure). A box given in shares `[x, y, w, h]` becomes `{ l: pic.x + x * pic.w, t: pic.y + y * pic.h, r: l + w * pic.w, b: t + h * pic.h }`. Marks, drawings, bars, labels and lines all use this one conversion.
+
+**When it runs.** `scheduleGuide()` asks for one animation frame and then calls `placeGuide()`. It is called at the end of `drawScreen` when the guide is open, on the picture's `load`, from `document.fonts.ready`, and from one `ResizeObserver` on the figure (kept in one variable; disconnected and made again each time `drawScreen` makes a new figure). The observer is the repair of the real cause: while the camera leans in, the figure changes size on every frame and the labels are placed again on every frame. There are at most four labels, so this costs nothing.
+
+**The algorithm of `placeGuide`.** If `fw` is under 50, return.
+
+1. Set each mark's box in pixels from `m.box`.
+2. For each row of `g.rows`, make the pixel box of its drawing (`thing`), of its measuring stick (`bar`), and `U`, the box round both. Order the rows from the top of the page down.
+3. The things a label must keep off are: every drawing's box and every bar's box (10 pixels clear), every mark's box (4 pixels clear, its own mark too), the caption "Field guide" (6 pixels clear, from its `offsetLeft`, `offsetTop`, `offsetWidth`, `offsetHeight`), every label already placed (6 pixels clear), and the figure's edge (4 pixels inside it).
+4. Measure each label: `w = offsetWidth`, `h = offsetHeight`.
+5. Give each label a side of its row. Of the two labels of one row, the one whose mark's middle is higher stands above the row and the other below it. If the two middles are within 4 pixels of each other in height, the one whose mark is further left stands above. A row with one label puts it above if its mark's middle is above the middle of the drawing, and below if not.
+6. The height of a label above its row is `U.t - 10 - h`. The height of a label below its row is `U.b + 10`.
+7. Place the labels in this order: upper row above, upper row below, lower row above, lower row below. For each one, the first wish is straight over or under its mark: `x0 = mark's middle x - w / 2`, held between 4 and `fw - 4 - w`. Try `x0`, then `x0 + 4`, `x0 - 4`, `x0 + 8`, `x0 - 8` and so on until both directions have left the figure. Take the first place that keeps off everything in step 3.
+8. If no place is free at that height, these fallbacks are tried in this order, and the first that gives a free place is taken:
+   - (a) the same side, further from the row: the height moves away from the row 4 pixels at a time, up to 40 pixels, with the whole of step 7 tried at each height;
+   - (b) the other side of the same row, with step 7 and then (a);
+   - (c) anywhere on the page: every point of a grid of 4 pixels is tried, and of the free ones the place whose middle is nearest the mark's middle is taken;
+   - (d) nowhere is free: the label gets the class `tuck` and is not shown. It is shown only while the pointer rests on its mark, centred 6 pixels above the mark, held inside the figure, with `z-index: 5`. This is the only case in which a label may lie on a drawing, and only for as long as the pointer stays.
+9. Write `left` and `top` as whole pixels and set `visibility: visible`.
+10. The line: size the `svg` to `fw` by `fh` with the same `viewBox` and empty it on every call. Each shown label gets one line (1.5 pixels, `#2a3550`) from the middle of the label's edge that faces its mark (its bottom edge if the label is above the mark's middle, its top edge if below; the x is the mark's middle x held 6 pixels inside the label's ends) to the nearest point on the edge of the mark's box. A line may cross a drawing, because it has to reach the mark.
+11. `guideFit` is filled, for each label, with `{ label, how, x, y, w, h, hits }`, where `how` is `'band'`, `'out'`, `'other'`, `'any'` or `'tuck'`, and `hits` is the number of things of step 3 that the final place touches, counted afresh after every label is placed. `window.wild.guideFit()` also gives `fw`, `fh` and the time in milliseconds since the last change of the figure's size.
+
+**The pointer.** Resting the pointer on a label does what resting it on its mark does (`lightPart` with the mark's key, on enter and on leave). The label does not move.
+
+**Room on the page (`photos.js`, `page`).** Each page is laid out and photographed in a loop of at most ten tries, starting from gap 0.42 and margin 1.2 (`?guidegap=` and `?guidemargin=` still set the starting values). After each try, take the two rows' `U` boxes in shares and reckon them at the figure's size at 1280 by 720, which is 362 by 272 pixels: the room above the upper row must be at least 46 pixels (so that a label there clears the caption), the gap between the rows at least 40 pixels, and the room below the lower row at least 30 pixels. If the gap is short, add 0.08 to the gap. If the room above or below is short, add 0.05 to the margin. Stop at the first try in which all three hold. Stop also, keeping the try before, if a try would make the longer measuring stick shorter than 150 pixels of the 362.
+
+### What gives way, in order
+
+First the label's place straight over or under its mark (it slides sideways). Then its height (it stands further from its row). Then its side of the row. Then the drawings' size, down to the floor of 150 pixels for the longer stick. Last of all, the label's being always on show (the `tuck` case). The words' size of 14 pixels, the rule that no label touches another, and the rule that no shown label lies on a drawing or a stick never give way.
+
+### Tuning rule
+
+If any label of a page reports `'other'`, `'any'` or `'tuck'` at 1280 by 720, raise that page's starting gap by 0.08 and try again, at most three times; then raise its starting margin by 0.05, at most three times. If a page still reports one of those, keep it and say which label in `NOTES.md`.
+
+### Proof
+
+In `levels/1-night-cameras/pictures/r3-guide/`:
+
+- the five pages from `?at=photo&photo=2`, `3`, `4`, `5` and `7`, each taken 1.5 seconds after the level is ready, so that the lean has ended;
+- pages 3 and 5 again by real presses: click the print, wait 1 second, press "Open the field guide", and take the picture 0.6 seconds later;
+- page 5 at 1366 by 768;
+- page 2 with the pointer resting on a mark.
+
+With each picture, the printed `guideFit()`: every `hits` is 0, and at 1280 by 720 every `how` is `'band'` or `'out'`. The numbers are the proof; the picture confirms them.
+
+## Repair 2. Night Cameras: the ranger in the Hide
+
+**Decision.** At the desk she is whole in the picture. In the two close views (leaning in to the screen while a photograph is open, and the cork board at the result) she is not drawn. The earlier condition that her head is no taller than 24 per cent of the picture is given up: the Hide is about 4 units deep, and a person sitting inside it cannot be smaller than she is (`QUESTIONS.md` point 60).
+
+Files: `levels/1-night-cameras/level.js` (`rP`, `RANGER_HOME`, `leanIn`, `leanBack`, `answer`, `result`, `tryAgain`, `windowStep`, `visit`, `resetScenes`).
+
+**A measure.** Add `window.wild.rangerBox()`: the box of her visible meshes in pixels of the picture (the same way as `pxBox` in `levels/0-the-quiet-river/level.js`), with `visible` and `cut`, where `cut` is true when she is partly inside the picture and any side of the box is less than 8 pixels from an edge of the picture, or under the top bar's row of small pictures.
+
+**At the desk** (`pictures/r2c-l1-2/hide.jpg`: her hat reaches the top edge and her arm is near the left edge). She stays 3.85 from the camera. In this order, stopping at the first step at which `cut` is false at 1280 by 720:
+
+1. Move her across the picture: `rangerx` from 205 to 220, then 235, then 250, and no further. Her box must stay at least 50 pixels left of the screen's left edge; a step that breaks this is not taken.
+2. Make her a little smaller while she is in the Hide: `ranger.scale.setScalar(0.95)`, then 0.90, then 0.85, and no smaller. `visit('jetty')` sets her scale back to 1 before she appears on the jetty, and `resetScenes` sets the Hide's scale again. `RANGER_HOME` holds the place and the scale.
+3. If she is still cut at `rangerx` 250 and scale 0.85, she is not drawn at the desk at all, and `NOTES.md` says so with the box's numbers.
+
+**In the close views.** When `leanIn` really starts its camera move, she fades out over 0.25 seconds and is then set invisible. When `leanBack` has ended (in `answer`, after `await leanBack()`), she is set visible and fades in over 0.25 seconds. In `result`, she fades out before `camGo(BOARD_VIEW)`; in `tryAgain`, she fades in after `camGo(DESK_DAWN)`. `windowStep` and `visit` set her fully visible at once, as now. The fade is done on copies of her own materials, made once, with `transparent` set to true only while a fade runs. If her material does not take an opacity (a shader material), do not fade: set her invisible when the lean starts and visible when the lean back has ended.
+
+**What gives way first.** Her place along the bench, then her size down to 0.85, then her being drawn at the desk. That she is never drawn cut by an edge does not give way.
+
+**Proof.** In `levels/1-night-cameras/pictures/r3-hide/`: the desk at night taken 6 seconds after the level is ready, so that the title has gone; a photograph open; the field guide open; the result. Each at 1280 by 720, and the desk also at 1366 by 768. With each, the printed `rangerBox()`: in no picture is she both `visible` and `cut`.
+
+## Repair 3. The Rescue Plan
+
+File: `levels/6-the-rescue-plan/level.js`. Pictures go into `levels/6-the-rescue-plan/pictures/r3-rake/` and `r3-weeks/`.
+
+**3a. The nearest raft is 32 pixels from Florence's band, not 50 (point 56). Accepted as it is.** Nothing is cut, the loop on that raft has clear room all round it, and every move that would add the 18 pixels makes the rafts smaller or pushes the heap out of the picture. `RAKE` stays `{ eye: [-13.5, 6.0, 31.5], at: [-14.5, 0.3, 18.0], fov: 34 }`.
+
+**3b. Reeds in front of the heap and the puller's legs (point 56). Repair.** In `pictures/r2-rake/02-pull-1_0s.jpg` dark green blades stand in front of the heap's frame and the puller's legs. After the line `R.clearFlora(3, 18, 26, ['lily'])` add two clearings on the camera's side of each: `R.clearFlora(-19.6, 18.2, 1.6, ['reed', 'sedge', 'fern', 'marram'])` and `R.clearFlora(-18.4, 17.2, 1.4, ['reed', 'sedge', 'fern', 'marram'])`. The tall brown reeds at the left edge of the picture stay; they frame it.
+
+- Tuning rule: in the picture at the start of the raking, no blade crosses the heap's frame, its slabs, or the puller. If one does, raise both radii by 0.5, at most twice (to 2.6 and 2.4), then add `'grass'` to both lists.
+- What gives way: the reeds. If a blade still stands after the last step, it is not one that `clearFlora` can take; keep it and report it.
+- The same clearing shows in the three weeks, where it leaves the heap standing clear of reeds. That is wanted.
+
+**3c. The sun's glare, 3.2 per cent pure white against 2 (points 34 and 55). Repair, with a new lever.** The earlier ladder dimmed the glow and the sun's power, and it could not work, because the white is not the glow of the picture. It is the sun's own disc and the sky round it. The view of the three weeks is very wide (about 54 degrees to each side), and the bright day's sun (`dawn-bright`, `sunDir [0.88, 0.17, -0.44]`, `discK 2.6`) stands about 60 degrees to the left of the middle of the view, so it sits just outside the left edge and its glare fills the top left corner, with its mirror on the water under it. Putting the factor on `glowK` (point 55) was the right reading of the earlier plan and stays.
+
+In `DAYLOOKS`, the bright day becomes `{ ...bright, sunPow: SUN_K * dawn.sunPow, glowK: GLOW_K * (bright.glowK ?? 1), sunDir: [0.61, 0.17, -0.77] }`. That turns the sun to 85 degrees left of the view, well outside the picture, at the same height. Measure pure white at seconds 2, 6 and 10 of the first-time weeks and the mean at second 6, as before. If any of the three is over 2.0 per cent, go down this ladder one rung at a time and measure again:
+
+1. `discK: 1.0` on the bright day;
+2. `sunDir: [0.39, 0.17, -0.90]` (100 degrees left);
+3. `glint: 0.8` on the bright day.
+
+Stop at the first rung at which all three are 2.0 per cent or less. Then, once, try giving the day its brightness back: `WEEKS_BLOOM` 0.20, `SUN_K` 0.75 and `GLOW_K` 0.6 (the first values of round 2). If all three counts are still 2.0 per cent or less, keep those; if not, go back to 0.10, 0.6 and 0.45.
+
+- What gives way: the 2.0 per cent. If the last rung still fails, keep it and report the three numbers. The mean at second 6 never goes under 110 of 255; a rung that takes it under is undone.
+- Check by eye in the picture at second 6 that shadows still fall and that the jetty and the ranger are not flat.
+
+**3d. The heap is about 255 pixels wide in the three weeks, not 190, and the open pool is 471 to 483 pixels (point 57). Accepted as it is.** The heap is the child's own work and stands whole at the right-hand edge, the pool keeps the middle of the picture, and moving the heap again would undo the raking view that now works.
+
+**3e. The ranger's cheek (point 58). Repair.** In `pictures/r2-weeks-b/weeks-hold-good.jpg` she shows her back. In `rangerWatchTurn`, the turn back towards the camera becomes 1.1 radians instead of 0.5, so that she stands side on, her face towards the right of the picture where the kingfisher's post and the lilies are.
+
+- Tuning rule: in the picture of the hold, her eye and the front of her face can be seen. If not, 1.3, then 1.4, and no further.
+- What gives way: her looking exactly at the pool's middle.
+
+**3f. The volunteer cut by the bottom edge in the good result. Repair.** In `pictures/r2-weeks-b/result-good.jpg` Florence's band is taller, the picture is shorter, and the volunteer who comes back is cut at the waist. In `goodResult`, delete `for (const v of [v1, v2]) v.visible = true;`. The two volunteers stay out of the picture through the result, as they are through the three weeks; `resetPool` already brings them back for another try.
+
+**Proof.** In `r3-rake/`: the start of the raking and 1.0 second into a pull, with the heap's frame and the puller's legs clear. In `r3-weeks/`: seconds 2, 6 and 10 of the first-time weeks with their white counts and the mean, the hold, the good result and the wrong result. In the hold and the results no person is cut by an edge and the ranger's face shows.
+
+## Repair 4. The Quiet River: the boat ride
+
+File: `levels/0-the-quiet-river/level.js` (`rideDeer`, `RIDE_NEAR`, `RIDE_SIGHT`, `placeRideNear`, `rideLook`, `RIDE_LIFT`, the `clearFlora` loop along `WAY`). Pictures go into `levels/0-the-quiet-river/pictures/r3-ride/`.
+
+**Decision on the proof.** One size for three animals of very different sizes was a mistake of the first plan. A frog at 120 pixels would be a frog as large as the deer. The proof is now: each sight can be found at a glance, at a size that fits the animal.
+
+| Sight | Picture taken at | What it must show |
+|---|---|---|
+| The deer | `?at=ride&ridex=-93` | The deer at least 120 pixels tall (`window.wild.ride.deer.h`), its head lifted, with no reed or grass in front of it |
+| The frog | `?at=ride&ridex=-71` | The frog at least 40 pixels tall and its lily pad at least 80 pixels wide, the frog in the air in its jump |
+| The ducks | `?at=ride&ridex=-56` | Each of the two ducks at least 50 pixels long, on the water in front of the bow |
+
+**The moves, each in order, stopping at the first that meets its line of the table.**
+
+- The deer (`pictures/r2-ride-t2/deer.jpg`: 93 pixels, half hidden in reeds). First, `R.clearFlora(-86, z, 1.8, ['reed', 'sedge', 'fern', 'grass', 'flowers'])` round the deer, where `z` is the deer's own. Then move the deer towards the brook: `z` from -1.4 by 0.3 at a time, to 1.0 at most, never on to a point where `R.layout.waterAt(-86, z)` is more than 0, with the clearing moved with it. Then `rideDeer.scale.setScalar(1.15)`, then 1.3, and no larger.
+- The frog. `RIDE_NEAR.frogOff` from 1.7 to 1.4, then 1.2, and no nearer (the boat must not run over the pad). Then the frog's scale from 1.6 to 2.0, then 2.4, with the pad's radius grown by the same share (0.42 to 0.53, then 0.63).
+- The ducks. Their scale to 1.25, then 1.5, set when the ride begins.
+
+**If the ride is still mostly dark green.** Two measures at each of the three pictures, of the view above Florence's band: the mean brightness (as `game/whitecount.mjs` prints it) must be at least 100 of 255, and the share of the picture darker than 60 of 255 must be no more than 35 per cent (`levels/3-rain-on-the-river/darkcount.mjs`, which is given a `--dark=60` argument if it has none; that is a change to a tool, not to the game). Go through these steps in order and stop at the first at which all three pictures meet both measures:
+
+1. `RIDE_LIFT` 1, then 2, then 3 (the rule that was written in round 2 and never run).
+2. A wider strip of sky over the brook. In the loop that clears trees along `WAY`, the radius becomes 2.4 for every point of the way whose x is less than -48 (it stays 1.2 from there to the landing), then 3.2.
+3. Paler, more golden air under the trees. In `rideLook`: `mist: [MIST.mist[0] * 1.3, MIST.mist[1], '#ffe9d2']`, and the ground colour of `hemi` (its second value) becomes `'#a89a86'`.
+
+- What gives way: the two measures. If step 3 still fails, keep it and report the six numbers.
+- What never gives way: the landing. Take `?at=landing` before any change and after the last; if a tree has gone from that picture, the clearing of step 2 stops at x -52 instead of -48.
+
+**Proof.** In `r3-ride/`: the three pictures of the table with `window.wild.ride` printed for each, their mean and dark share, and the landing before and after.
+
+## Repair 5. Toy responses (round 2, item 11)
+
+**Decision.** The pass "point at everything in every level" is dropped. It cannot be finished or proved from pictures in one pass, and whether a thing feels alive under the pointer can only be judged by someone who plays. In its place is this short list of things that rounds 1 and 2 added and that do nothing under the pointer. Each is given an `act()` that returns a promise and is added with `life.add(...)`, in the same way as the cork board and the day sign already are. None gains an outline, a yellow fill or a pointer hand.
+
+1. Rain on the River: the timber panel on the lab's wall (`PANEL`). It creaks (`voice('creak')`) and rocks 0.01 radians and back in 0.4 seconds.
+2. Rain on the River: the digital clock on that panel. It chinks (`voice('chink')`) and its figures go out for 0.15 seconds and come back, once.
+3. The Whole Picture: the ranger's canoe at the low look at the pool. It rocks 0.05 radians each way over 0.6 seconds with `voice('paddle')` and one ring on the water beside it.
+4. The Quiet River, the ride: each of the two clumps of reeds leans 0.4 and springs back in 0.5 seconds with `voice('leaf')`; the frog's lily pad dips 0.03 with one ring and `voice('plop')`; the dragonfly that keeps pace darts 0.3 to the side and back with `voice('buzz')`.
+5. Night Cameras: the lifted branch at the jetty at dawn. It drips again for 0.6 seconds (`drips(branch, 0.6)`) with `voice('plop')`.
+6. The Rescue Plan: the kingfisher's post (`perch`) wobbles 0.03 radians and back with `voice('chink')`; each open lily dips 0.03 with one ring and `voice('plop')`.
+
+**Proof.** One line for each of the six in `NOTES.md`, saying where in the code it is. The whole play still ends with "problems: 0", which shows that nothing yellow was added.
+
+## Repair 6. The open points, each closed
+
+- **Point 35** (the bright carpet's colour is also the colour of the patch left after clearing). Accepted. The patch is the same weed, so the same green is true, and it makes the patch easy to find on the map.
+- **Point 36** (the last map is held for 3 seconds every time it shows). Repair: in `finishArrival` in `game/game.js`, the hold happens only when the map is shown on the way back from The River at Dawn. When the last map shows for any other reason, its buttons are there at once.
+- **Point 37** ("Not tested" shows for 4 seconds on every arrival at the stage after Rain on the River). Accepted.
+- **Point 38** (the sunset sound after The Case Board, the heron's place and size, the ducks' wakes). Accepted.
+- **Point 45** (the tray's bottom edge moved 8 pixels, not 16). Accepted.
+- **Point 46** (a "Fits" card raises its theory and a "Does not fit" card lowers it). Accepted. The level and Florence's words agree, and the plan's "lower" was a slip of the plan.
+- **Point 47** (the theories move inside "Weigh the theories", one card after another). Accepted, with one repair: when more than six cards are pinned, each card's move is shortened so that the whole weighing takes no more than 6 seconds (each card takes 6 divided by the number of cards, in seconds, split 60 to 40 between the move and the settle).
+- **Point 48** (the chosen theory lowers half way). Accepted.
+- **Point 59** (the last ring left on the photograph gets the turning outline). Accepted. A single ring left is the most likely next press, which is the owner's rule, and at the result the "Go to the reserve map" button comes first in `NEXT_ORDER`, so a ring left over there is not marked.
+- **Point 60** (the ranger in the Hide). Closed by repair 2.
+
+## Words needed
+
+None.
+
+## Questions for the owner (new in this section)
+
+1. **Someone still has to play it.** Nobody has yet judged movement, sound, or whether things feel alive under the pointer. Repair 5 was cut down to six things for that reason. Will you play it with sound on, or should a reviewer?

@@ -691,6 +691,12 @@ function writeRecord() { writePart('picture', { visited: [...visited], label: my
 // The tick: the reserve, the marks over the land, the ring, the steam, the drops, the fish
 // =====================================================================================================================================================
 const life = alive(sR, R); life.add(ranger); life.add(pipeFish); life.add(jumper);
+// (repairs after the release of 9 December, repair 5) the ranger's canoe at the low look at the pool is a toy, not a button: a click rocks it 0.05
+// radians each way over 0.6 seconds, with the sound of a paddle and one ring on the water beside it
+{ const cn = R.machines.canoe; if (cn) { let rocking = false; cn.userData.machine = true;
+  cn.act = async () => { if (rocking) return; rocking = true; voice('paddle'); const a = cn.rotation.y; R.ring(cn.position.x + Math.cos(a) * 0.9, cn.position.z - Math.sin(a) * 0.9, 0.9);
+    const z0 = cn.rotation.z; await tw(0.6, (q) => { cn.rotation.z = z0 + Math.sin(q * Math.PI * 2) * 0.05; }); cn.rotation.z = z0; rocking = false; };
+  life.add(cn); } }
 sR.tick = (t, dt) => { R.tick(t, dt); tickDrops(dt);
   // (plan round 2, item 9; repair) the crown's hiding is also applied after the reserve's own tick, every frame of the rise, in case anything sets it back
   if (crown && mode === 'rise') { const inC = crown.box.distanceToPoint(V.eye) <= 0.5; crown.tree.visible = !inC; crown.trunk.visible = inC; } overlays.visible = V.eye.y > 30;

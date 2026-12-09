@@ -430,7 +430,7 @@ function showMap(before = null, listBefore = null) {
   if (!before || !changed) { finishArrival(rec); return; }
   arrive(rec, oldRec, oldList); }
 // the reserve as it was for one second, then a chime, and the change arrives over two seconds (game/BRIEF.md "The arrival")
-let arrivals = 0;
+let arrivals = 0, backFrom = -1;   // backFrom: the level the child has just left, for the hold of the last map (repair 6, point 36)
 const wait = (sec) => tw(sec, () => {});
 async function arrive(rec, oldRec, oldList) {
   busy = true; window.game.arriving = true; showPlates(false); speech.who = null; $('wdsay').hidden = true; const me = ++arrivals, T0 = performance.now();
@@ -446,7 +446,7 @@ async function arrive(rec, oldRec, oldList) {
   R.weed.setSize(weedOf(list, rec), 2);
   // the new marks, and each changed level's mark grows in
   const oldGroups = new Set(Object.keys(M.marks.groups).filter((i) => oldList.includes(+i)).map(Number));
-  notUntil = stageOf(list) === 4 ? Infinity : 0; if (stageOf(list) >= 8) holdBar(true);
+  notUntil = stageOf(list) === 4 ? Infinity : 0; if (stageOf(list) >= 8 && backFrom === 7) holdBar(true);
   M.marks.set(rec, list); poolLife(M, rec); for (const t of M.marks.tags) if (!t.el.isConnected) $('plates').append(t.el);
   const fresh = Object.entries(M.marks.groups).filter(([i]) => !oldGroups.has(+i) || JSON.stringify(partsOf(rec, +i)) !== JSON.stringify(partsOf(oldRec, +i))).map(([, g]) => g);
   for (const t of M.marks.tags) t.el.style.opacity = '0';
@@ -466,7 +466,9 @@ async function arrive(rec, oldRec, oldList) {
 const partsOf = (rec, i) => PARTS[i].map((k) => rec[k]);
 const holdForPicture = () => new Promise((go) => { if (!window.game.hold) return go(); const w = () => { if (!window.game.hold) go(); else setTimeout(w, 100); }; w(); });
 function finishArrival(rec) { busy = false; window.game.arriving = false; if (!map) return; for (const t of map.marks.tags) t.el.style.opacity = '';
-  const st = stageOf(played); notUntil = st === 4 ? performance.now() + 4000 : 0; tagsShow(); holdBar(st >= 8, 3);
+  // (repairs after the release of 9 December, repair 6, point 36) the last map is held for 3 seconds only on the way back from The River at Dawn;
+  // when it shows for any other reason its buttons are there at once
+  const st = stageOf(played); notUntil = st === 4 ? performance.now() + 4000 : 0; tagsShow(); holdBar(st >= 8 && backFrom === 7, 3); backFrom = -1;
   for (const pl of map.plates) pl.key = ''; stylePlates(map); say(florence(played, rec)); requestAnimationFrame(() => requestAnimationFrame(unclutter)); showPlates(true); guardUntil = performance.now() + 600; window.game.mapShown++; music(); }
 function say(text, hold = 0) { clearTimeout(sayTimer); ui({ step: W.title, say: [text], tray: [], over: '' });
   if (hold) sayTimer = setTimeout(() => { if (playing < 0 && !busy) ui({ step: W.title, say: [florence(played, readRecord())], tray: [], over: '' }); }, hold); }
@@ -503,7 +505,7 @@ function levelEnded(i) { if (i < 0) return; if (i === 6 && !rescued(readRecord()
 function leave() { if (playing < 0) return; const i = playing;
   if (ended !== i && snap) { const r = readRecord(); const keepTry = i === 6 && !rescued(snap) && triedRescue(r) && !rescued(r);
     if (!keepTry) { for (const k of PARTS[i]) { if (k in snap) r[k] = snap[k]; else delete r[k]; } writeRecord(r); } }
-  playing = -1; if (tidier) tidier.disconnect(); tidier = null; frame = null; showMap(snap, snapList); music(); }
+  playing = -1; backFrom = i; if (tidier) tidier.disconnect(); tidier = null; frame = null; showMap(snap, snapList); music(); }
 addEventListener('message', (e) => { if (!frame || e.source !== frame.contentWindow || !isObj(e.data) || !e.data.wildlife) return;
   const i = byPart(e.data.part); if (i !== playing) return;
   if (e.data.wildlife === 'end') levelEnded(i); else if (e.data.wildlife === 'next') { levelEnded(i); leave(); } });

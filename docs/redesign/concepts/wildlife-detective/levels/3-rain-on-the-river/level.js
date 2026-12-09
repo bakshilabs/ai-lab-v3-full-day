@@ -219,9 +219,10 @@ const PANEL = (() => { const face = -6.77 - 0.03, x = face - 0.015, y0 = DECK, y
   sci.updateMatrixWorld(true); const sb = new THREE.Box3(), part = new THREE.Box3();
   sci.traverseVisible((o) => { if (o.isMesh && o.geometry) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); part.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); sb.union(part); } });
   if (!sb.isEmpty() && sb.max.x > face - 0.03 && sb.min.z < z1 && sb.max.z > z0) z1 = sb.min.z - 0.15;
-  const g = new THREE.Group(), H = y1 - y0, emis = `#${QS.get('panelemis') || '2c1f12'}`;
+  // (repairs after the release of 9 December, repair 5) the group stands at the panel's middle, so that it rocks about its own middle when clicked
+  const g = new THREE.Group(), H = y1 - y0, emis = `#${QS.get('panelemis') || '2c1f12'}`, cy = (y0 + y1) / 2, cz = (z0 + z1) / 2; g.position.set(x, cy, cz);
   for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.03, H / 5 - 0.02, z1 - z0), new THREE.MeshLambertMaterial({ color: i % 2 ? '#8d6b47' : '#9a7650', emissive: emis }));
-    m.position.set(x, y0 + (i + 0.5) * H / 5, (z0 + z1) / 2); m.receiveShadow = true; g.add(m); }
+    m.position.set(0, y0 + (i + 0.5) * H / 5 - cy, 0); m.receiveShadow = true; g.add(m); }
   R.group.add(g); return { g, face, y0, y1, z0, z1 }; })();
 // (plan round 2, item 5) the digital clock hangs on the panel, 60 per cent of the way up it, at the point of the panel that falls nearest to
 // x 200, y 90 of the bench picture (worked out with the bench view's own camera at 1280 wide). ?clockdz=N moves it N along the panel (less is left)
@@ -247,6 +248,17 @@ async function glideTo(v, sec, o = {}) { const me = stage.run, a = { eye: V.eye.
 const extra = [];
 sR.tick = (t, dt) => { R.tick(t, dt); P.tickProps(t, dt); for (const f of [...extra]) f(t, dt); };
 const life = alive(sR, R); for (const o of [oxy, clr, jar, box, dip, rack]) life.add(o);
+// (repairs after the release of 9 December, repair 5) two toys on the lab's wall, neither of them a button (no outline, no yellow, no pointer hand):
+// the timber panel creaks and rocks 0.01 radians and back in 0.4 seconds; the digital clock chinks and its figures go out for 0.15 seconds and come
+// back, once. The clock is words on the page, so a click reaches it through a hit area that is not drawn, just in front of the panel where the clock
+// hangs (and through the clock's own words, if they take the pointer)
+{ const g = PANEL.g; g.userData.machine = true; let rocking = false;
+  g.act = async () => { if (rocking) return; rocking = true; voice('creak'); await tw(0.4, (k) => { g.rotation.x = Math.sin(k * Math.PI) * 0.01; }); g.rotation.x = 0; rocking = false; };
+  life.add(g);
+  let blinking = false; const blink = async () => { if (blinking) return; blinking = true; voice('chink'); clock.el.classList.add('off'); await wait(0.15); clock.el.classList.remove('off'); blinking = false; };
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.26, 0.5), new THREE.MeshBasicMaterial({ visible: false })); hit.position.set(clock.pos.x - 0.02, clock.pos.y, clock.pos.z);
+  const hg = new THREE.Group(); hg.add(hit); hg.userData.machine = true; hg.act = blink; R.group.add(hg); life.add(hg);
+  clock.el.addEventListener('click', () => blink()); }
 
 // =====================================================================================================================================================
 // Targets over the picture: yellow rings, yellow plates to drag by, and their names beside them

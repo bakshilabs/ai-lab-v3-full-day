@@ -123,8 +123,32 @@ const board = corkBoard(room, [bC.x, boardBottom, bC.z], faceE(bC), bW, bH, boar
 // (the lantern stays where the reserve put it, on the sill beside her)
 // (plan round 2, item 10 = first plan item 17) 0.5 further from the camera along the same line of sight (it was 3.35), so that she is whole in the picture
 // (?rangerd=N tries another distance and ?rangerx=N another point across the picture, for checking the plan's condition: whole in the picture, head at most 24 percent)
-const rP = worldAt(+(new URLSearchParams(location.search).get('rangerx')) || 205, 450, +(new URLSearchParams(location.search).get('rangerd')) || 3.85); const ranger = R.people.ranger; ranger.position.set(rP.x, F, rP.z); ranger.rotation.y = faceE(rP) + 0.25; ranger.face('smile');   // at the far left, turned a little towards the screen, so that the wall beside her shows
-const RANGER_HOME = { x: rP.x, z: rP.z, turn: faceE(rP) + 0.25 };
+// (repairs after the release of 9 December, repair 2) at the desk she is whole in the picture: first moved across the picture (rangerx 205, 220, 235,
+// 250), then made a little smaller in the Hide only (scale 0.95, 0.90, 0.85), and last not drawn at the desk at all; ?rangerx=, ?rangerscale= and
+// ?rangeroff try these steps. In the two close views (leaning in to the screen, and the cork board at the result) she is not drawn
+const RQ = new URLSearchParams(location.search), RANGER_X = +RQ.get('rangerx') || 250, RANGER_SCALE = +RQ.get('rangerscale') || 0.85,   // (repair 2, tuned in pictures/rep-l1-3: cut by the top edge at 205 to 250 and at 0.95 and 0.90; whole at 250 and 0.85)
+ RANGER_AT_DESK = !RQ.has('rangeroff');
+const rP = worldAt(RANGER_X, 450, +RQ.get('rangerd') || 3.85); const ranger = R.people.ranger; ranger.position.set(rP.x, F, rP.z); ranger.rotation.y = faceE(rP) + 0.25; ranger.face('smile');   // at the far left, turned a little towards the screen, so that the wall beside her shows
+const RANGER_HOME = { x: rP.x, z: rP.z, turn: faceE(rP) + 0.25, scale: RANGER_SCALE, draw: RANGER_AT_DESK };
+ranger.scale.setScalar(RANGER_HOME.scale); ranger.visible = RANGER_HOME.draw;
+// her fade: done on copies of her own materials, made once; transparent only while a fade runs. A shader material takes no opacity, so then she is
+// only hidden and shown
+let rMats = null, rFadeId = 0;
+const rangerMats = () => { if (rMats) return rMats; rMats = []; rMats.shader = false;
+  const one = (m) => { if (m.isShaderMaterial) rMats.shader = true; const c = m.clone(); c.onBeforeCompile = m.onBeforeCompile; if (m.customProgramCacheKey) c.customProgramCacheKey = m.customProgramCacheKey; c.userData.t0 = m.transparent; c.userData.o0 = m.opacity; rMats.push(c); return c; };
+  ranger.traverse((o) => { if (o.isMesh && o.material) o.material = Array.isArray(o.material) ? o.material.map(one) : one(o.material); }); return rMats; };
+const rangerSettle = () => { for (const m of rangerMats()) { m.opacity = m.userData.o0; if (m.transparent !== m.userData.t0) { m.transparent = m.userData.t0; m.needsUpdate = true; } } };
+// at once: shown (where she is drawn) or hidden
+const rangerNow = (on) => { rFadeId++; rangerSettle(); ranger.visible = !!on; };
+// over 0.25 seconds; fading in at the desk only where she is drawn at the desk
+async function rangerFade(on, sec = 0.25) { const id = ++rFadeId, mats = rangerMats();
+  if (on && !RANGER_HOME.draw) { rangerSettle(); ranger.visible = false; return; }
+  if (mats.shader) { rangerSettle(); ranger.visible = on; return; }
+  if (!on && !ranger.visible) return;
+  for (const m of mats) { if (!m.transparent) { m.transparent = true; m.needsUpdate = true; } m.opacity = on ? 0 : m.userData.o0; }
+  ranger.visible = true;
+  await tw(sec, (k) => { if (id !== rFadeId) return; for (const m of mats) m.opacity = m.userData.o0 * (on ? k : 1 - k); });
+  if (id !== rFadeId) return; rangerSettle(); ranger.visible = on; }
 // the Hide's front wall, below the long window, has the ranger's things on it: a map of the reserve, a shelf, and a small lamp
 const WX = (H.inside.x1 ?? -24.35) - 0.03, wallAt = (px, py) => { const p = worldAt(px, py, 1), d = p.clone().sub(new THREE.Vector3(...E)); return new THREE.Vector3(...E).addScaledVector(d, (WX - E[0]) / d.x); };
 { const c = document.createElement('canvas'); c.width = 360; c.height = 240; const x = c.getContext('2d');
@@ -165,7 +189,7 @@ const OVER_DESK = [mC.x - 0.1, F + 2.35, (E[2] + mC.z) / 2 + 0.2];
 // the result: close to the cork board, square to it
 // leaning in to the screen while a photograph is open: the glass fills most of the picture
 const SCREEN_VIEW = (() => { const c = new THREE.Vector3(mC.x, glassBottom + mH / 2, mC.z), n = new THREE.Vector3(E[0] - c.x, 0, E[2] - c.z).normalize(), d = Math.max(mH / (2 * tV) * 520 / 430, mW / (2 * tH) * 1280 / 1000), eye = c.clone().addScaledVector(n, d); eye.y += 0.02; return { eye: eye.toArray(), at: c.toArray(), fov: FOV }; })();
-const leanIn = () => { if (!camBusy && CAM.eye[0] !== SCREEN_VIEW.eye[0]) camGo(SCREEN_VIEW, 0.6); };
+const leanIn = () => { if (!camBusy && CAM.eye[0] !== SCREEN_VIEW.eye[0]) { rangerFade(false); camGo(SCREEN_VIEW, 0.6); } };   // (repair 2) she fades out as the lean starts
 const leanBack = () => camGo(DESK, 0.5);
 const BOARD_VIEW = (() => { const n = new THREE.Vector3(E[0] - bC.x, 0, E[2] - bC.z).normalize(), d = 1.02, eye = bC.clone().addScaledVector(n, d); eye.y = bC.y + 0.02; return { eye: eye.toArray(), at: [bC.x, bC.y - 0.02, bC.z], fov: 44 }; })();
 
@@ -214,68 +238,92 @@ function openPhoto(n, o = {}) {
   const say = o.say || (ans[n].clip ? W.dawnSay : W.open(n)); bandPhoto(n, [say]); }
 // with nothing open, the screen shows a dim wall of last night's many photographs, with Spotter's eight lit in violet among them
 const PICKED = [3, 9, 14, 20, 26, 29, 33, 38];
-function drawScreen() { const n = openN; if (!n) { screen.innerHTML = `<div class="idle">${Array.from({ length: 40 }, (_, i) => { const k = PICKED.indexOf(i); return k >= 0 ? `<img class="pick" alt="" src="${thumb(k + 1)}">` : `<i style="--d:${(i * 0.37) % 3}s"></i>`; }).join('')}</div>`; return; }
+function drawScreen() { const n = openN; if (!n) { screen.innerHTML = `<div class="idle">${Array.from({ length: 40 }, (_, i) => { const k = PICKED.indexOf(i); return k >= 0 ? `<img class="pick" alt="" src="${thumb(k + 1)}">` : `<i style="--d:${(i * 0.37) % 3}s"></i>`; }).join('')}</div>`; hookGuide(); return; }
   const p = PH[n], two = !!panel, main = `<figure class="pane photo"><img alt="" src="${P.photos[n].main}">${caption(n)}<div class="hl" id="hl"></div></figure>`;
   let second = '';
-  if (panel === 'guide') { const g = P.guide[p.guide]; second = `<figure class="pane guide"><img alt="" src="${g.url}"><span class="cap paper">Field guide</span>${g.marks.map((m, i) => `<i class="gmark" data-k="${m.key}" style="left:${(m.box[0] * 100).toFixed(1)}%;top:${(m.box[1] * 100).toFixed(1)}%;width:${(m.box[2] * 100).toFixed(1)}%;height:${(m.box[3] * 100).toFixed(1)}%"><em class="${m.box[1] > 0.5 || m.box[2] > 0.3 ? 'up' : ''}">${esc(m.label)}</em></i>`).join('')}</figure>`; }
+  // (repairs after the release of 9 December, repair 1) the marks are empty and placed in pixels by placeGuide; each label is a child of the figure,
+  // never of its mark, and the lines are drawn in one svg
+  if (panel === 'guide') { const g = P.guide[p.guide]; second = `<figure class="pane guide"><img alt="" src="${g.url}"><span class="cap paper">Field guide</span>${g.marks.map((m, i) => `<i class="gmark" data-k="${m.key}" data-i="${i}"></i>`).join('')}${g.marks.map((m, i) => `<b class="glabel" data-i="${i}">${esc(m.label)}</b>`).join('')}<svg class="glines" aria-hidden="true"></svg></figure>`; }
   if (panel === 'next') { const list = P.photos[n].next; second = `<div class="pane stack">${list.map((u, i) => `<figure class="pane next"><img alt="" src="${u}">${caption(n, p.nextTimes ? p.nextTimes[i] : 'next')}</figure>`).join('')}</div>`; }
   if (panel === 'compare') second = `<figure class="pane next"><img alt="" src="${P.photos[4].main}">${caption(4)}</figure>`;
   if (panel === 'dawn' && ans[n].clip) second = `<figure class="pane next dawn"><img alt="" src="${ans[n].clip}"><span class="cap mine">${esc(AT_PLACE[p.place])}, 05:50</span></figure>`;
   screen.innerHTML = `<div class="panes${two ? ' two' : ''}">${main}${second}</div>${spotterLabel(n)}`;
   screen.querySelectorAll('.gmark').forEach((m) => { m.onpointerenter = () => lightPart(m.dataset.k, true); m.onpointerleave = () => lightPart(m.dataset.k, false); });
   screen.querySelectorAll('.pane img').forEach((im) => { im.parentElement.onpointerenter = () => voice('chink'); });
-  // (plan round 1, item 9) the field guide's labels never touch: of two labels within 6 pixels of each other, the lower one is moved down until it is
-  // 6 pixels clear, and a thin white line joins it to where it stood (level.css)
-  // (plan round 2, item 8) this is replaced by placeGuide: each label stands off its drawing and its measuring bar, with a thin line to its mark
-  // (9 Dec 2026) placeGuide did not work: the labels it placed were drawn away from where it measured them and some lay on each other
-  // (pictures/r2c-l1-7/). The field guide is back to round 1's placement (dodgeGuide) until placeGuide is repaired; placeGuide is kept, not called
-  const gimg = screen.querySelector('.pane.guide img'); if (gimg) { requestAnimationFrame(dodgeGuide); gimg.addEventListener('load', () => requestAnimationFrame(dodgeGuide)); } }
-// (plan round 2, item 8) each label of the field guide is placed outside the box of its drawing and outside the measuring bar: above the drawing if its
-// mark is in the drawing's upper half, below it if not, 10 pixels clear, and as near to straight above or below its mark as the other labels allow (6
-// pixels between labels). A thin line (1.5 pixels, #2a3550) runs from the label to its mark's box. guideFit() tells whether every label found room on
-// the page; when one did not, the page needs more room (?guidegap= and ?guidemargin= in photos.js)
-let guideFit = [];
-function placeGuide() { const fig = screen.querySelector('.pane.guide'), img = fig && fig.querySelector('img'); if (!img || !img.clientWidth || !openN) return;
+  hookGuide(); }
+// ---- the field guide's labels (repairs after the release of 9 December, repair 1) ------------------------------------------------------------------
+// The labels were placed once while the screen was still growing in the lean, and kept pixel distances that no longer fitted. Now everything is
+// worked out in pixels of the figure's own box, from nothing stored, on every change of the figure's size (one ResizeObserver), on the picture's
+// load and when the fonts are ready.
+let guideRO = null, guideSized = 0, guideSize = '', guideFit = [], guideDim = null;
+const scheduleGuide = () => requestAnimationFrame(placeGuide);
+function hookGuide() { if (guideRO) { guideRO.disconnect(); guideRO = null; }
+  const fig = screen.querySelector('.pane.guide'); if (!fig) return;
+  // resting the pointer on a label does what resting it on its mark does; the label does not move
+  fig.querySelectorAll('.glabel').forEach((lb) => { const gm = fig.querySelector(`.gmark[data-i="${lb.dataset.i}"]`); if (!gm) return; lb.onpointerenter = () => lightPart(gm.dataset.k, true); lb.onpointerleave = () => lightPart(gm.dataset.k, false); });
+  fig.querySelectorAll('.gmark').forEach((gm) => { gm.addEventListener('pointerenter', () => peekLabel(gm, true)); gm.addEventListener('pointerleave', () => peekLabel(gm, false)); });
+  guideSized = performance.now(); guideSize = '';
+  guideRO = new ResizeObserver(() => { const k = `${fig.clientWidth}x${fig.clientHeight}`; if (k !== guideSize) { guideSize = k; guideSized = performance.now(); } scheduleGuide(); }); guideRO.observe(fig);
+  const im = fig.querySelector('img'); if (im) im.addEventListener('load', scheduleGuide); if (document.fonts) document.fonts.ready.then(scheduleGuide); scheduleGuide(); }
+// a label with no free place anywhere (class tuck) shows only while the pointer rests on its mark, centred 6 pixels above it, inside the figure
+function peekLabel(gm, on) { const fig = gm.parentElement, lb = fig && fig.querySelector(`.glabel[data-i="${gm.dataset.i}"]`); if (!lb || !lb.classList.contains('tuck')) return;
+  if (!on) { lb.classList.remove('peek'); return; } lb.classList.add('peek');
+  const fw = fig.clientWidth, w = lb.offsetWidth, h = lb.offsetHeight, l = gm.offsetLeft + gm.offsetWidth / 2 - w / 2;
+  lb.style.left = `${Math.round(Math.max(4, Math.min(fw - 4 - w, l)))}px`; lb.style.top = `${Math.round(Math.max(4, gm.offsetTop - 6 - h))}px`; }
+function placeGuide() { const fig = screen.querySelector('.pane.guide'); if (!fig || !openN || panel !== 'guide') return;
   const g = P.guide[PH[openN].guide]; if (!g || !g.rows) return;
-  const W = img.clientWidth, H = img.clientHeight, ox = img.offsetLeft, oy = img.offsetTop, fw = fig.clientWidth, fh = fig.clientHeight, GAP = 6, CLEAR = 10;
-  const px = (b) => ({ left: ox + b[0] * W, top: oy + b[1] * H, right: ox + (b[0] + b[2]) * W, bottom: oy + (b[1] + b[3]) * H });
-  const rows = g.rows.map((r) => { const t = px(r.thing), b = r.bar ? px(r.bar) : t; return { t, b, u: { left: Math.min(t.left, b.left), top: Math.min(t.top, b.top), right: Math.max(t.right, b.right), bottom: Math.max(t.bottom, b.bottom) } }; });
-  const obs = rows.flatMap((r) => [r.t, r.b]), cap = fig.querySelector('.cap');
-  const capBox = cap ? { left: cap.offsetLeft, top: cap.offsetTop, right: cap.offsetLeft + cap.offsetWidth, bottom: cap.offsetTop + cap.offsetHeight } : null;
-  const hit = (a, b, pad) => a.left < b.right + pad && b.left < a.right + pad && a.top < b.bottom + pad && b.top < a.bottom + pad;
-  let svg = fig.querySelector('svg.glines'); if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'glines'); svg.setAttribute('aria-hidden', 'true'); fig.append(svg); }
-  svg.setAttribute('width', fw); svg.setAttribute('height', fh); svg.setAttribute('viewBox', `0 0 ${fw} ${fh}`); svg.replaceChildren();
-  const placed = []; guideFit = [];
-  fig.querySelectorAll('.gmark').forEach((gm, i) => { const m = g.marks[i], em = gm.querySelector('em'); if (!m || !em) return;
-    const r = rows[m.row] || rows[0], mb = px(m.box), mcx = (mb.left + mb.right) / 2, mcy = (mb.top + mb.bottom) / 2;
-    em.classList.add('placed'); em.style.removeProperty('--dy'); delete em.dataset.moved;
-    const w = em.offsetWidth, h = em.offsetHeight, above = mcy < (r.t.top + r.t.bottom) / 2, y = above ? r.u.top - CLEAR - h : r.u.bottom + CLEAR;
-    let best = null;
-    // (repair, 9 Dec 2026) when two labels of one drawing want the same place and no place to the side is free at that height, the label is tried a
-    // little further out on the same side (4 pixels at a time, up to 60), so that it is still above or below its drawing and never on another label
-    for (let out = 0; out <= 60 && !best; out += 4) { const yy = above ? y - out : y + out; if (yy < 0 || yy + h > fh) continue;
-      for (let d = 0; d <= fw && !best; d += 2) for (const s of d ? [-1, 1] : [1]) { const x = mcx - w / 2 + s * d, q = { left: x, top: yy, right: x + w, bottom: yy + h };
-        if (q.left < 2 || q.right > fw - 2) continue;
-        if (placed.some((p) => hit(q, p, GAP)) || obs.some((o) => hit(q, o, CLEAR - 0.5)) || (capBox && hit(q, capBox, GAP))) continue; best = q; break; } }
-    const q = best || { left: Math.max(2, Math.min(fw - 2 - w, mcx - w / 2)), top: y, right: 0, bottom: y + h }; if (!best) q.right = q.left + w;
-    const ok = !!best && q.top >= 0 && q.bottom <= fh; placed.push(q);
-    guideFit.push({ label: m.label, ok, above, x: Math.round(q.left), y: Math.round(q.top), w: Math.round(w), fromMark: Math.round(Math.abs(q.left + w / 2 - mcx)) });
-    em.style.left = `${q.left - gm.offsetLeft - gm.clientLeft}px`; em.style.top = `${q.top - gm.offsetTop - gm.clientTop}px`;
-    const sx = Math.max(q.left + 4, Math.min(q.right - 4, mcx)), sy = above ? q.bottom : q.top, ex = Math.max(mb.left, Math.min(mb.right, sx)), ey = above ? mb.top : mb.bottom;
-    const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line'); ln.setAttribute('x1', sx); ln.setAttribute('y1', sy); ln.setAttribute('x2', ex); ln.setAttribute('y2', ey); svg.append(ln); }); }
-function dodgeGuide() { const ems = [...screen.querySelectorAll('.pane.guide .gmark em')]; if (!ems.length) return; const GAP = 6;
-  for (const e of ems) { e.style.removeProperty('--dy'); delete e.dataset.moved; }
-  const box = (e) => e.getBoundingClientRect(), near = (a, b) => a.left < b.right + GAP && b.left < a.right + GAP && a.top < b.bottom + GAP && b.top < a.bottom + GAP;
-  for (let round = 0; round < 12; round++) { let moved = false;
-    for (let i = 0; i < ems.length; i++) for (let j = i + 1; j < ems.length; j++) { const a = box(ems[i]), b = box(ems[j]); if (!near(a, b)) continue;
-      // the plan's rule: the lower one goes down, or the one with class "up" goes further up (if both have it, the upper of the two). Before this
-      // the "up" case was missing, so a label under its mark was pushed down onto the drawing's measuring bar (picture 011 of the last play)
-      const lowerIsB = (b.top + b.bottom) >= (a.top + a.bottom), ua = ems[i].classList.contains('up'), ub = ems[j].classList.contains('up');
-      let mi, goUp; if (ua !== ub) { mi = ua ? i : j; goUp = true; } else if (ua && ub) { mi = lowerIsB ? i : j; goUp = true; } else { mi = lowerIsB ? j : i; goUp = false; }
-      const m = ems[mi], q = mi === i ? a : b, o = mi === i ? b : a, dy0 = parseFloat(m.style.getPropertyValue('--dy')) || 0;
-      const dy = goUp ? dy0 - (q.bottom + GAP - o.top + 0.5) : dy0 + (o.bottom + GAP - q.top + 0.5);   // until it is 6 pixels clear
-      m.style.setProperty('--dy', `${Math.round(dy)}px`); m.dataset.moved = dy < 0 ? 'up' : ''; moved = true; }
-    if (!moved) break; } }
+  const fw = fig.clientWidth, fh = fig.clientHeight; if (fw < 50) return;
+  // the picture's drawn box inside the figure (what object-fit: cover draws), and one conversion from shares to pixels for everything
+  const sc = Math.max(fw / 600, fh / 450), pw = 600 * sc, ph = 450 * sc, px0 = (fw - pw) / 2, py0 = (fh - ph) / 2;
+  const box = (b) => { const l = px0 + b[0] * pw, t = py0 + b[1] * ph; return { l, t, r: l + b[2] * pw, b: t + b[3] * ph }; };
+  const uni = (a, b) => ({ l: Math.min(a.l, b.l), t: Math.min(a.t, b.t), r: Math.max(a.r, b.r), b: Math.max(a.b, b.b) });
+  const hit = (q, o, pad) => q.l < o.r + pad && o.l < q.r + pad && q.t < o.b + pad && o.t < q.b + pad;
+  // 1. each mark's box in pixels
+  const mb = g.marks.map((m) => box(m.box));
+  fig.querySelectorAll('.gmark').forEach((el) => { const b = mb[+el.dataset.i]; if (!b) return; el.style.left = `${b.l}px`; el.style.top = `${b.t}px`; el.style.width = `${b.r - b.l}px`; el.style.height = `${b.b - b.t}px`; el.classList.add('set'); });
+  // 2. each row's drawing, its measuring stick and the box round both, ordered from the top of the page down
+  const rows = g.rows.map((r) => { const t = box(r.thing), b = r.bar ? box(r.bar) : null; return { t, b, u: b ? uni(t, b) : t }; });
+  const order = rows.map((r, i) => i).sort((a, b) => rows[a].u.t - rows[b].u.t);
+  // 3. what a label keeps off: drawings and sticks 10 pixels, marks 4, the caption 6, labels already placed 6, and 4 inside the figure's edge
+  const cap = fig.querySelector('.cap'), capB = cap ? { l: cap.offsetLeft, t: cap.offsetTop, r: cap.offsetLeft + cap.offsetWidth, b: cap.offsetTop + cap.offsetHeight } : null;
+  const fixed = [...rows.flatMap((r) => (r.b ? [[r.t, 10], [r.b, 10]] : [[r.t, 10]])), ...mb.map((b) => [b, 4]), ...(capB ? [[capB, 6]] : [])];
+  const inside = (q) => q.l >= 4 && q.r <= fw - 4 && q.t >= 4 && q.b <= fh - 4;
+  const placed = [], free = (q) => inside(q) && !fixed.some(([o, p]) => hit(q, o, p)) && !placed.some((o) => hit(q, o, 6));
+  // 4. each label measured
+  const L = [...fig.querySelectorAll('.glabel')].map((el) => { el.classList.remove('tuck', 'peek'); const i = +el.dataset.i, m = g.marks[i], b = mb[i];
+    return { el, m, mark: b, row: rows[m.row] ? m.row : 0, mx: (b.l + b.r) / 2, my: (b.t + b.b) / 2, w: el.offsetWidth, h: el.offsetHeight, up: true, q: null, how: '' }; });
+  // 5. each label's side of its row
+  for (const ri of order) { const mine = L.filter((lb) => lb.row === ri); if (!mine.length) continue;
+    if (mine.length === 1) { const t = rows[ri].t; mine[0].up = mine[0].my < (t.t + t.b) / 2; continue; }
+    const s = [...mine].sort((a, b) => (Math.abs(a.my - b.my) <= 4 ? a.mx - b.mx : a.my - b.my)); s.forEach((lb, k) => { lb.up = k < s.length / 2; }); }
+  // 6. the height of a label above or below its row
+  const heightOf = (lb, up) => { const u = rows[lb.row].u; return up ? Math.floor(u.t - 10 - lb.h) : Math.ceil(u.b + 10); };
+  // 7. straight over or under its mark, then sliding sideways 4 pixels at a time until both directions have left the figure
+  const along = (lb, y) => { const x0 = Math.round(Math.max(4, Math.min(fw - 4 - lb.w, lb.mx - lb.w / 2)));
+    for (let d = 0; ; d += 4) { if (d && x0 + d > fw - 4 - lb.w && x0 - d < 4) return null;
+      for (const x of d ? [x0 + d, x0 - d] : [x0]) { const q = { l: x, t: y, r: x + lb.w, b: y + lb.h }; if (free(q)) return q; } } };
+  // 8a. the same side, further from the row, 4 pixels at a time up to 40
+  const outward = (lb, up) => { const y0 = heightOf(lb, up); for (let o = 4; o <= 40; o += 4) { const q = along(lb, up ? y0 - o : y0 + o); if (q) return q; } return null; };
+  const seq = order.flatMap((ri) => [...L.filter((lb) => lb.row === ri && lb.up), ...L.filter((lb) => lb.row === ri && !lb.up)]);
+  for (const lb of seq) { let q = along(lb, heightOf(lb, lb.up)), how = 'band';
+    if (!q) { q = outward(lb, lb.up); how = 'out'; }
+    if (!q) { q = along(lb, heightOf(lb, !lb.up)) || outward(lb, !lb.up); how = 'other'; }   // 8b. the other side of the same row
+    if (!q) { let bd = Infinity; how = 'any';   // 8c. anywhere on the page, on a grid of 4 pixels, nearest the mark
+      for (let y = 4; y + lb.h <= fh - 4; y += 4) for (let x = 4; x + lb.w <= fw - 4; x += 4) { const c = { l: x, t: y, r: x + lb.w, b: y + lb.h }; if (!free(c)) continue; const d = Math.hypot(x + lb.w / 2 - lb.mx, y + lb.h / 2 - lb.my); if (d < bd) { bd = d; q = c; } } }
+    if (!q) { how = 'tuck'; lb.el.classList.add('tuck'); } else placed.push(q);   // 8d. nowhere is free: shown only under the pointer
+    lb.q = q; lb.how = how; }
+  // 9 and 10. whole pixels, shown, and one line from the label's edge that faces its mark to the nearest point of the mark's box
+  const svg = fig.querySelector('svg.glines'); if (svg) { svg.setAttribute('width', fw); svg.setAttribute('height', fh); svg.setAttribute('viewBox', `0 0 ${fw} ${fh}`); svg.replaceChildren(); }
+  for (const lb of L) { const el = lb.el; if (!lb.q) { el.style.visibility = ''; continue; }
+    el.style.left = `${lb.q.l}px`; el.style.top = `${lb.q.t}px`; el.style.visibility = 'visible';
+    const over = (lb.q.t + lb.q.b) / 2 < lb.my, sx = Math.max(lb.q.l + 6, Math.min(lb.q.r - 6, lb.mx)), sy = over ? lb.q.b : lb.q.t;
+    const ex = Math.max(lb.mark.l, Math.min(lb.mark.r, sx)), ey = Math.max(lb.mark.t, Math.min(lb.mark.b, sy));
+    if (svg) { const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line'); ln.setAttribute('x1', sx); ln.setAttribute('y1', sy); ln.setAttribute('x2', ex.toFixed(1)); ln.setAttribute('y2', ey.toFixed(1)); svg.append(ln); } }
+  // 11. what each label touches, counted afresh once every label is placed
+  const shown = L.filter((lb) => lb.q);
+  guideFit = L.map((lb) => ({ label: lb.m.label, how: lb.how, x: lb.q ? lb.q.l : null, y: lb.q ? lb.q.t : null, w: lb.w, h: lb.h,
+    hits: lb.q ? (inside(lb.q) ? 0 : 1) + fixed.filter(([o, p]) => hit(lb.q, o, p)).length + shown.filter((o) => o !== lb && hit(lb.q, o.q, 6)).length : 0 }));
+  guideDim = { fw, fh }; }
 function lightPart(key, on) { const hl = $('hl'); if (!hl) return; const b = P.photos[openN].marks[key]; if (!on || !b) { hl.classList.remove('on'); return; }
   const img = screen.querySelector('.pane.photo img'), fig = img.parentElement, iw = img.clientWidth, ih = img.clientHeight, ox = img.offsetLeft, oy = img.offsetTop;
   hl.style.left = `${ox + b[0] * iw}px`; hl.style.top = `${oy + b[1] * ih}px`; hl.style.width = `${b[2] * iw}px`; hl.style.height = `${b[3] * ih}px`; hl.classList.add('on'); voice('plink'); void fig; }
@@ -304,7 +352,7 @@ function otherChoices(n) { if (step !== 'photo') return; step = 'other'; const r
 
 // ---- answering and pinning ---------------------------------------------------------------------------------------------------------------------
 async function answer(n, kind, choice = null) { const a = ans[n]; a.answer = kind; a.choice = choice; decide(`answer ${n} ${kind}${choice ? ' ' + choice : ''}`); const wasPinned = a.pinned; a.pinned = true; pending.delete(n); saveRecord();
-  step = 'flying'; ui({ say: [], tray: [] }); await leanBack(); await flyToBoard(n); voice('pin');
+  step = 'flying'; ui({ say: [], tray: [] }); await leanBack(); rangerFade(true); await flyToBoard(n);   // (repair 2) she fades in once the lean back has ended voice('pin');
   openN = 0; panel = null; glass(false); spot.setLamps(0); drawScreen(); drawRail(); drawBoard();
   const left = PH.slice(1).filter((p) => !ans[p.n].pinned);
   if (left.length) { step = 'rail'; ui({ say: [W.pick], tray: [] }); return; }
@@ -352,7 +400,7 @@ async function openShutter() { if (step !== 'shutter') return; step = 'opening';
   seenDawn = true; ambience('dawn-clear', 'reedbeds', { weed: true }); const t = 3 / SPEED;
   const look = tw(3, (k) => { const e = ease(k); H.shutter.set(0.12 + 0.88 * e); applyLook(s, mixLook(NIGHT, DAWN, e), { centre: [H.x + 10, H.z - 4], half: 60 }); if (k > 0.6) glass(false); });
   await wait(0.5); await camGo(WINDOW, 2.6, OVER_DESK); await look; void t; windowStep(); }
-function windowStep(say = [W.window]) { step = 'window'; ranger.visible = true; showRings(true); ui({ say, tray: [] }); }
+function windowStep(say = [W.window]) { step = 'window'; rangerNow(true); showRings(true); ui({ say, tray: [] }); }
 // where each place is, for its ring, and the view of each visit
 const B = R.buildings, J = B.jetty, bank = B.bank, nib = R.animals.nib, dart = R.animals.dart, flash = R.animals.flash, shoal = R.animals.troutRiffle;
 const STICK = R.stick || null;
@@ -381,7 +429,8 @@ function showRings(on) { ringsEl.replaceChildren(); for (const k of Object.keys(
 let visitN = 0;
 async function visit(k) { if (step !== 'window') return; step = 'gliding'; showRings(false); ui({ say: [], tray: [] }); decide(`visit ${k}`); const again = visited.has(k), me = ++visitN;
   const v = VIS[k](), sec = again ? 1 : 2; applyLook(s, DAWN, { centre: [v.at[0], v.at[2]], half: 30 });
-  if (k === 'jetty') { ranger.position.set(J.end[0] - 0.45, J.y, J.z - 0.45); ranger.rotation.y = Math.PI / 2 + 0.35; ranger.sit(false); }   // at the end of the jetty, on its far side, turned to the water
+  rangerNow(true);   // (repair 2) fully visible at once
+  if (k === 'jetty') { ranger.scale.setScalar(1); ranger.position.set(J.end[0] - 0.45, J.y, J.z - 0.45); ranger.rotation.y = Math.PI / 2 + 0.35; ranger.sit(false); }   // at the end of the jetty, on its far side, turned to the water, at her full size
   await camGo(v, sec, [(CAM.eye[0] + v.eye[0]) / 2, Math.max(CAM.eye[1], v.eye[1]) + 3, (CAM.eye[2] + v.eye[2]) / 2]);
   step = 'visit'; visited.add(k); saveRecord();
   ambience('dawn-clear', { footbridge: 'footbridge', jetty: 'anglersJetty', riffle: 'upperRiffle', reedbeds: 'reedbeds', bank: 'oldBoatDock' }[k], { weed: true });
@@ -412,7 +461,7 @@ const homeOf = new Map(); const keepHome = (o) => { if (o && !homeOf.has(o)) hom
 [dart, nib, flash, shoal].forEach(keepHome);
 function resetScenes() { for (const [o, h] of homeOf) { o.position.copy(h.p); o.rotation.y = h.r; o.visible = h.v; } branch.visible = false; branch.rotation.set(0, 1.1, 0); sunFill.visible = false; if (pole) { pole.removeFromParent(); pole = null; }
   if (fishInBill) { fishInBill.removeFromParent(); fishInBill = null; } if (stem) { stem.removeFromParent(); stem = null; }
-  ranger.position.set(RANGER_HOME.x, F, RANGER_HOME.z); ranger.rotation.y = RANGER_HOME.turn; ranger.sit(true); ranger.face('smile'); }
+  ranger.position.set(RANGER_HOME.x, F, RANGER_HOME.z); ranger.rotation.y = RANGER_HOME.turn; ranger.scale.setScalar(RANGER_HOME.scale); ranger.sit(true); ranger.face('smile'); rangerNow(RANGER_HOME.draw); }
 let fishInBill = null, stem = null; const prints = [];
 // (plan round 1, item 10) the lifted branch drips for 3 seconds: drops fall from the parts of it above the water, each leaving a small ring
 function drips(obj, sec) { const pts = []; obj.updateMatrixWorld(true); obj.traverse((o) => { if (o.isMesh) { const p = o.getWorldPosition(new THREE.Vector3()); if (p.y > 0.2) pts.push(p); } });
@@ -446,12 +495,12 @@ const SCENES = {
 // =====================================================================================================================================================
 // The result: the board sorts itself into two rows, Florence reads it, and the ranger speaks
 // =====================================================================================================================================================
-async function result(say = []) { step = 'sorting'; ui({ say: [], tray: [] }); await camGo(BOARD_VIEW, seenResult ? 0.8 : 1.6); step = 'result'; seenResult = true; drawBoard(); chime();
+async function result(say = []) { step = 'sorting'; ui({ say: [], tray: [] }); await rangerFade(false); await camGo(BOARD_VIEW, seenResult ? 0.8 : 1.6); step = 'result'; seenResult = true; drawBoard(); chime();
   boardEl.querySelectorAll('.rc').forEach((c, i) => { c.style.animationDelay = `${i * 0.08}s`; c.classList.add('in'); });
   ui({ say: [...say.filter(Boolean).slice(0, 1), ...resultWords()], tray: [btn(W.again, '', tryAgain), FRAMED && NEXT ? btn(NEXT, 'sun', () => { moved('map'); tell('next'); }) : btn(W.map, 'sun', () => { moved('map'); tell('next'); mapPressed = true; })] });
   ranger.wave && ranger.wave(); voice('hello'); pile(true); saveRecord(); tell('end'); jingleOnce(); }
 let jingled = false, mapPressed = false; const jingleOnce = () => { if (!jingled) { jingled = true; setTimeout(jingle, 500); } };
-async function tryAgain() { if (step !== 'result') return; tries++; decide('look at the photographs again'); rangerSay.hidden = true; step = 'gliding'; ui({ say: [], tray: [] }); await camGo(DESK_DAWN, 1);
+async function tryAgain() { if (step !== 'result') return; tries++; decide('look at the photographs again'); rangerSay.hidden = true; step = 'gliding'; ui({ say: [], tray: [] }); await camGo(DESK_DAWN, 1); rangerFade(true);
   step = 'wall'; drawBoard(); ui({ say: [W.pick], tray: [btn(W.lookMore, '', lookAgain), FRAMED && NEXT ? btn(NEXT, 'sun', () => { moved('map'); tell('next'); }) : btn(W.map, 'sun', () => { moved('map'); tell('next'); mapPressed = true; })] }); }
 
 // ---- the pile of evidence in the top right: four small pictures; the photograph fills in when this level is done (not a score, no numbers) ----
@@ -464,6 +513,19 @@ pile(false);
 // =====================================================================================================================================================
 // Aliveness, the frame, and the start
 // =====================================================================================================================================================
+// (repair 2) the box of the ranger's visible meshes in pixels of the picture; cut when she is at least partly in the picture and a side of the box is
+// less than 8 pixels from an edge of the picture, or under the top bar's row of small pictures (the evidence pile)
+function rangerBox() { const W = view.clientWidth, H = view.clientHeight, vr = view.getBoundingClientRect(); let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity, any = false;
+  const shown = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
+  ranger.updateMatrixWorld(true); cam.updateMatrixWorld();
+  ranger.traverse((o) => { if (!o.isMesh || !o.geometry || !shown(o)) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const bb = o.geometry.boundingBox;
+    for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) { const p = proj(o.localToWorld(new THREE.Vector3(x, y, z))); if (p[2] > 1) continue; any = true; l = Math.min(l, p[0]); r = Math.max(r, p[0]); t = Math.min(t, p[1]); b = Math.max(b, p[1]); } });
+  const visible = any && r > 0 && l < W && b > 0 && t < H;
+  const ev = document.querySelector('.top .evid'), er = ev ? ev.getBoundingClientRect() : null, evb = er && er.width > 0 && getComputedStyle(ev).visibility !== 'hidden' ? { l: er.left - vr.left, r: er.right - vr.left, b: er.bottom - vr.top } : null;
+  const underBar = !!(visible && evb && l < evb.r && r > evb.l && t < evb.b);
+  const cut = visible && (l < 8 || t < 8 || r > W - 8 || b > H - 8 || underBar);
+  const sl = screen.getBoundingClientRect().left - vr.left, R1 = (v) => Math.round(v);
+  return { visible, cut, underBar, left: R1(l), top: R1(t), right: R1(r), bottom: R1(b), width: W, height: H, toScreen: R1(sl - r), rangerx: RANGER_X, scale: ranger.scale.x, drawnAtDesk: RANGER_HOME.draw }; }
 const life = alive(s, R); life.add(spot);
 board.act = () => { voice('chink'); boardEl.classList.remove('jig'); void boardEl.offsetWidth; boardEl.classList.add('jig'); return Promise.resolve(); }; life.add(board);
 scr.act = () => { beep(1500, 0.02, 'square', 0.02); scr.setGlow(openN ? 1.25 : 0.6); setTimeout(() => glass(!!openN), 220); return Promise.resolve(); }; life.add(scr);
@@ -471,7 +533,10 @@ s.tick = (t, dt) => { R.tick(t, dt); spot.tick(t, dt); };
 setScene(s); start();
 
 window.wild = { get step() { return step; }, record: () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }, counts, decisions: decisionLog,
-  get open() { return openN; }, get panel() { return panel; }, guideFit: () => guideFit, answers: () => Object.fromEntries(Object.entries(ans).map(([n, a]) => [n, { answer: a.answer, choice: a.choice, checks: [...a.checks], pinned: a.pinned, clip: !!a.clip }])),
+  get open() { return openN; }, get panel() { return panel; },
+  // (repair 1) each label's place and what it touches, the figure's size, the milliseconds since its size last changed, and how the page was laid out
+  guideFit: () => ({ fw: guideDim && guideDim.fw, fh: guideDim && guideDim.fh, ms: Math.round(performance.now() - guideSized), page: P && openN && P.guide[PH[openN].guide] ? P.guide[PH[openN].guide].fit : null, labels: guideFit }),
+  rangerBox, answers: () => Object.fromEntries(Object.entries(ans).map(([n, a]) => [n, { answer: a.answer, choice: a.choice, checks: [...a.checks], pinned: a.pinned, clip: !!a.clip }])),
   visited: () => [...visited], pending: () => [...pending], florence: () => $('say').innerText, verdicts: () => PH.slice(1).map((p) => verdict(p.n)), get ready() { return !!P; }, get mapPressed() { return mapPressed; },
   // every picture drawn at load, for checking them one by one
   pictures: () => { const o = {}; for (let n = 1; n <= 8; n++) { o[`p${n}`] = P.photos[n].main; P.photos[n].next.forEach((u, i) => { o[`p${n}-next${i + 1}`] = u; }); } for (const [k, g] of Object.entries(P.guide)) o[`guide-${k}`] = g.url; for (const [k, u] of Object.entries(P.icons)) o[`icon-${k}`] = u; return o; } };
