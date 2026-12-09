@@ -2,6 +2,25 @@
 
 Each build carries a version, the commit it was built from and the date. They show at the foot of the game's menu. Feedback should quote them. The version number is in `games/ecotown/package.json`.
 
+## Repairs of the known faults of the 9 December release (released 9 December 2026)
+
+The owner said "repair the known faults". A Fable design agent wrote the repairs for Wildlife Detective (the last section of its `PROUD-PLAN.md`), and Opus builders carried them out on the MacBook by editing code only; the main session ran their picture commands. Each game then passed a whole play, and a whole play on the built site.
+
+- Wildlife Detective, Night Cameras: the field guide's labels are placed in the page's own pixels and placed again whenever the page changes size, so no label lies on a drawing, a measuring stick or another label on any of the five pages. The ranger stands whole at the desk in the Hide and fades out in the two close views.
+- Wildlife Detective, The Rescue Plan: the bright day's sun is turned away, so pure white is 0.02 per cent of the picture at most (the limit is 2 per cent). The ranger's face shows while the weeks pass, the volunteers stay out of the good result, and the reeds in front of the heap are cleared.
+- Wildlife Detective, The Quiet River: on the boat ride the deer is 120 pixels tall, the frog 47 on a pad 118 wide, and the ducks 64 and 59 long. The way is brighter and the landing picture is unchanged.
+- Wildlife Detective, smaller points: the last map holds its bar only on the way back from The River at Dawn, and the Case Board's weighing takes about six seconds however many cards there are. Toy responses were added to the lab panel and clock, the canoe, the ride's reeds, lily pad and dragonfly, and the kingfisher's post and the lilies of The Rescue Plan.
+- Robot Farm: the farm goes about its work on the map (Digby, Drip, Pip and the hens move), the diary in Water Predictor grows under the pointer, and the opening world map is warm instead of grey.
+- Start page: the cards of parts 2 to 6 show "Done" once the child has finished that game. The start page now reads each game's own record on the device (`gamesDone` in `js/series.js`); `tools/done-ticks.mjs` checks it on the built site.
+
+Known faults:
+
+- Robot Farm: Fern and Nell stand still on the map before the supper, because the Harvest Supper sign stands over their paths (`QUESTIONS.md` points 34 and 39). The turning outline of "Back to the farm map" at the end of New Season Harvest touches the window's edge.
+- Wildlife Detective: on the boat ride the deer and frog pictures are a little under the planned brightness (means 88 and 94 against 100), the lamp post at the bow hides part of the deer, and the large dragonfly lies across the frog and the ducks. One reed blade still touches the corner of the heap's frame in The Rescue Plan. The lifted branch at the jetty was not built.
+- The toy responses have not been seen working, because a still picture cannot show them. Movement and sound in all three games still need a person to play.
+- Parts 2 to 6 show "Not started yet" on the start page until they are finished; there is no "Carry on" for a game part-way through.
+- The Mac's safety check refused three picture commands during this work, so the final raking pictures of The Rescue Plan were not retaken; the earlier ones from the same code and the whole play stand as the proof.
+
 ## Robot Farm, Wildlife Detective and Power City after two rounds of the proud test (released 9 December 2026)
 
 The owner said "for the next iteration, run the games through two iterations of the proud test, and then publish them again" and "when all you planned work is complete, push to github and cloudflare".
