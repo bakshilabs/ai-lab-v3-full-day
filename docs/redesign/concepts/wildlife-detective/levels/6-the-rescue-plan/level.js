@@ -99,11 +99,18 @@ const R = buildReserve(s, { weed: START_WEED, cleared: 'all', life: 'quiet', peo
 // (plan round 2, item 2) while the weeks pass the cap is 0.20; the plan's ladder (0.15, 0.10, then the bright day's glow and sun) is tuned with ?bloomcap=,
 // ?glowk= and ?sunk= and the values kept are written here. Tuned on 9 Dec 2026 (pictures/r2-try-e, r2-try-f): no rung reached 2 per cent, so the last
 // rung is kept as the plan says (bloom cap 0.10, glow factor 0.45, sun factor 0.6: 3.35, 3.25 and 3.13 per cent at seconds 2, 6 and 10; mean 121.3 at 6)
-const WEEKS_BLOOM = +(QS.get('bloomcap') || 0.10), inWeeks = { on: false };   // inWeeks.on: true while step is 'weeks'
+// (repairs after the release of 9 Dec 2026, repair 3c) with the sun turned away (see DAYLOOKS) every count was 0.01 per cent or less, so the plan's one try at
+// giving the day its brightness back was taken and kept: bloom cap 0.20, SUN_K 0.75, GLOW_K 0.6 (pictures/rep-l6-4: 0.01, 0.01, 0.00 per cent; mean 120.4 at 6)
+const WEEKS_BLOOM = +(QS.get('bloomcap') || 0.20), inWeeks = { on: false };   // inWeeks.on: true while step is 'weeks'
 const lookOn = (L) => { applyLook(s, L, { centre: [-6, 18], half: 60 }); s.bloom = Math.min(s.bloom ?? 0.5, inWeeks.on ? WEEKS_BLOOM : 0.35); };
 lookOn(LOOK);
 const g = R.group, WD = R.weed, J = R.buildings.jetty, A = R.animals;
 R.clearFlora(3, 18, 26, ['lily']);                         // the pool's own lilies come back only when the pool is clear (they grow on Day 11)
+// (repairs after the release of 9 Dec 2026, repair 3b) two clearings on the camera's side of the heap and of the puller, so that no reed blade stands in front
+// of them in the raking view (and the heap stands clear of reeds in the three weeks). Tuning rule: ?reedr=N raises both radii by 0.5 N times (at most twice),
+// then ?reedgrass adds 'grass' to both lists
+const REED_UP = 0.5 * Math.min(2, +(QS.get('reedr') || 0)), REED_KINDS = ['reed', 'sedge', 'fern', 'marram', ...(QS.has('reedgrass') ? ['grass'] : [])];
+R.clearFlora(-19.6, 18.2, 1.6 + REED_UP, REED_KINDS); R.clearFlora(-18.4, 17.2, 1.4 + REED_UP, REED_KINDS);
 // seen this low, the carpet's own leaves read like lily pads: a mat of dark green under each of its cells, and a little of its own glow, make it a carpet
 WD.mesh.material.emissive = new THREE.Color('#243f08');
 // (plan round 2, item 1) the same fill as The Whole Picture's low look under its carpet (level 4, carpetUnder: '#6fa84a', the green of the carpet's own leaves)
@@ -484,8 +491,13 @@ async function fishFlick(x, z) { flick.visible = true; const ry = Math.random() 
 // (plan round 2, item 2) the bright day: { ...bright, sunPow: 0.75 * dawn.sunPow, glow: 0.6 * (bright.glow ?? 1) }; the factors 0.75 and 0.6 are the plan's
 // starting values, and ?sunk= and ?glowk= try the ladder's lower rungs (glow 0.45, then sun 0.6). In a look, `glow` is the glow's colour and its strength
 // is `glowK`, so the plan's factor is put on glowK (QUESTIONS.md, point 55)
-const SUN_K = +(QS.get('sunk') || 0.6), GLOW_K = +(QS.get('glowk') || 0.45);   // the ladder's last rung (see WEEKS_BLOOM above)
-const DAYLOOKS = (() => { const sun = reserveLook('sunset'), night = reserveLook('night'), dawn = reserveLook('dawn-clear'), bright = reserveLook('dawn-bright'), day = { ...bright, sunPow: SUN_K * dawn.sunPow, glowK: GLOW_K * (bright.glowK ?? 1) };
+const SUN_K = +(QS.get('sunk') || 0.75), GLOW_K = +(QS.get('glowk') || 0.6);   // the first values of round 2, given back by repair 3c (see WEEKS_BLOOM above)
+// (repairs after the release of 9 Dec 2026, repair 3c) the white was the sun's own disc and the sky round it, just outside the left edge of the wide view,
+// so the bright day's sun is turned to 85 degrees left of the view (sunDir [0.61, 0.17, -0.77]), at the same height. The ladder, tried with ?sunrung=N
+// (N rungs, 1 to 3): 1, discK 1.0; 2, also sunDir [0.39, 0.17, -0.90] (100 degrees left); 3, also glint 0.8
+const SUN_RUNG = Math.max(0, Math.min(3, +(QS.get('sunrung') || 0)));
+const DAY_EXTRA = { sunDir: SUN_RUNG >= 2 ? [0.39, 0.17, -0.90] : [0.61, 0.17, -0.77], ...(SUN_RUNG >= 1 ? { discK: 1.0 } : {}), ...(SUN_RUNG >= 3 ? { glint: 0.8 } : {}) };
+const DAYLOOKS = (() => { const sun = reserveLook('sunset'), night = reserveLook('night'), dawn = reserveLook('dawn-clear'), bright = reserveLook('dawn-bright'), day = { ...bright, sunPow: SUN_K * dawn.sunPow, glowK: GLOW_K * (bright.glowK ?? 1), ...DAY_EXTRA };
   return [[0, sun], [0.06, night], [0.14, night], [0.2, dawn], [0.35, day], [0.85, day], [1, sun]]; })();
 function lookOfPhase(p) { for (let i = 0; i < DAYLOOKS.length - 1; i++) { const [a, la] = DAYLOOKS[i], [b, lb] = DAYLOOKS[i + 1]; if (p >= a && p <= b) return mixLook(la, lb, (p - a) / (b - a || 1)); } return DAYLOOKS[0][1]; }
 const clearWater = new THREE.Color(), POOL_SHOW_LILIES = [0, 1, 2];   // the three lilies that open in week 3
@@ -532,7 +544,11 @@ const RANGER_HOME = [-17.6, J.y ?? 0.76, 9.0], RANGER_HOME_TURN = () => Math.ata
 const RANGER_END = [J.end[0] - 0.8 - 0.6 * Math.min(2, +(QS.get('rangerback') || 0)), J.y ?? 0.76, J.z], POOL_MID = [-4, 18];
 let rangerOut = false;
 const wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-function rangerWatchTurn() { const [x, , z] = RANGER_END, a = Math.atan2(POOL_MID[0] - x, POOL_MID[1] - z), e = Math.atan2(EYE[0] - x, EYE[2] - z); return a + 0.5 * Math.sign(wrapA(e - a) || 1); }
+// (repairs after the release of 9 Dec 2026, repair 3e) the turn back towards the camera is 1.1 radians, not 0.5, so that she stands side on with her face
+// towards the right of the picture; tuning rule ?rangerturn=1.3, then 1.4, and no further. At 1.1 only a sliver of her face showed at the hold
+// (pictures/r3-weeks/weeks-hold.jpg); at 1.3 her eye and the front of her face show (pictures/rep-l6-6/weeks-hold-t13.jpg), so 1.3 is kept
+const RANGER_TURN = Math.min(1.4, +(QS.get('rangerturn') || 1.3));
+function rangerWatchTurn() { const [x, , z] = RANGER_END, a = Math.atan2(POOL_MID[0] - x, POOL_MID[1] - z), e = Math.atan2(EYE[0] - x, EYE[2] - z); return a + RANGER_TURN * Math.sign(wrapA(e - a) || 1); }
 async function rangerToJettyEnd(sec) { if (rangerOut) return; rangerOut = true; const from = ranger.position.clone(), to = RANGER_END, walkTurn = Math.atan2(to[0] - from.x, to[2] - from.z), r0 = ranger.rotation.y, r1 = rangerWatchTurn();
   await tw(sec, (k) => { const e = ease(k); ranger.position.set(from.x + (to[0] - from.x) * e, from.y + (to[1] - from.y) * e + Math.abs(Math.sin(k * 12)) * 0.03 * (k < 1 ? 1 : 0), from.z + (to[2] - from.z) * e);
     ranger.rotation.y = k < 0.2 ? r0 + wrapA(walkTurn - r0) * (k / 0.2) : k < 0.75 ? walkTurn : walkTurn + wrapA(r1 - walkTurn) * ease((k - 0.75) / 0.25); });
@@ -574,7 +590,8 @@ async function wrongResult(thumb = day21Shot()) { step = 'result';
   await showProofs(list); says([W.wrongFlo[plan]]); setTray(triesEls(), true); await wait(0.5); rangerSays(W.rangerWrong); angler.face('thought');
   setActs([btn(W.tryAnother, 'sun', () => { decide('try another plan'); startPlans(); }), btn(W.caseBoard, 'sun', openBoard)]); saveRecord(); requestAnimationFrame(fitProofs); }
 async function goodResult(thumb = day21Shot()) { const patch = bar !== 'below'; step = 'spotter';
-  for (const v of [v1, v2]) v.visible = true; v1.face('smile');
+  // (repairs after the release of 9 Dec 2026, repair 3f) the two volunteers stay out of the picture through the result, as through the weeks; resetPool brings them back
+  v1.face('smile');
   const cam4 = { k: 'cam', img: UW.clear, cap: W.capClear, mark: 'g', big: true, label: `<span class="spot" id="spotLabel"><b>Spotter:</b> ${esc(W.spotter)} ${sureHTML(5)}</span>` };
   current = { plan, barrier: bar, clear: true, patch, thumb, proofs: [], flo: [] }; tries.push(current);
   proofs.hidden = false; proofs.innerHTML = proofCard(cam4); wireProof(proofs.lastElementChild); voice('pin'); setTray(triesEls(), true); requestAnimationFrame(fitProofs);
@@ -626,6 +643,12 @@ const evid = document.createElement('div'); evid.className = 'evid'; evid.setAtt
 // Aliveness, the frame and the start
 // =====================================================================================================================================================
 life = alive(s, R); for (const o of [ranger, v1, v2, fam, angler, boat, sign, ...rakes]) life.add(o);
+// (repairs after the release of 9 Dec 2026, repair 5, item 6) toys, never buttons: the kingfisher's post wobbles 0.03 radians and back with a chink; each
+// open lily dips 0.03 with one ring and a plop (a lily is answered only while it is shown, once it has opened in the weeks)
+perch.act = () => { voice('chink'); return tw(0.4, (k) => { perch.rotation.z = Math.sin(k * Math.PI * 3) * 0.03 * (1 - k); }).then(() => { perch.rotation.z = 0; }); };
+life.add(perch);
+lilies.forEach((lg) => { lg.act = () => { if (lg.dipping) return Promise.resolve(); lg.dipping = true; voice('plop'); R.ring(lg.position.x, lg.position.z, 0.9);
+  return tw(0.4, (k) => { lg.position.y = 0.02 - Math.sin(k * Math.PI) * 0.03; }).then(() => { lg.position.y = 0.02; lg.dipping = false; }); }; life.add(lg); });
 let bob = 0;
 // (plan round 1, item 2) toys: pointing at a raft that is not the next one makes it bob; pointing at the heap makes a drip fall and shows its name
 const hovRay = new THREE.Raycaster(), hovV = new THREE.Vector2(); let lastHeapDrip = 0;

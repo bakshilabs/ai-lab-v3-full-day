@@ -40,6 +40,8 @@ html, body { background: #9aa7b3; }
 /* the lab's digital clock on the cabin wall: figures on a dark face, not a button */
 /* (plan round 2, item 5) figures at least 16 pixels tall in the picture: 24-pixel figures */
 .plate.clock { font: 800 24px/1 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 1px; padding: 5px 9px 6px; background: #1b232b; color: #8ff0bd; border: 3px solid #3a4652; border-radius: 6px; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35); transform: translate(-50%, -50%); }
+/* (repairs after the release of 9 December, repair 5) a click on the clock: its figures go out for 0.15 seconds and come back */
+.plate.clock.off { color: transparent !important; text-shadow: none !important; }
 .plate.guess.quiet { opacity: 0.62; transform: translate(-50%, -100%) scale(0.88); transform-origin: 50% 100%; }
 .plate.cap { font: 800 15px/1 var(--ui-display); padding: 4px 7px 5px; background: #26323c; color: #fff; border-color: #26323c; border-radius: 8px; box-shadow: none; transform: translate(-50%, -100%); }
 /* the names of the three bands beside the rack: not clickable, so white with a coloured edge, never yellow */

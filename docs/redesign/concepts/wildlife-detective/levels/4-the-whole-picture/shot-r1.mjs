@@ -6,7 +6,7 @@
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav' };
-const PORT = 8826, BASE = `http://localhost:${PORT}`, LEVEL = '/concepts/wildlife-detective/levels/4-the-whole-picture/index.html';
+const PORT = +(process.env.PORT || 8826), BASE = `http://localhost:${PORT}`, LEVEL = '/concepts/wildlife-detective/levels/4-the-whole-picture/index.html';
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
 await new Promise((r) => srv.once('listening', r));
 const args = process.argv.slice(2), qi = args.indexOf('--q'), extra = qi >= 0 ? `&${args[qi + 1]}` : '', names = args.filter((a, i) => !a.startsWith('--') && i !== qi + 1 || qi < 0 && !a.startsWith('--'));

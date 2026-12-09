@@ -173,17 +173,38 @@ export function makePhotos({ s, R, applyLook, NIGHT, DAWN, nest }) {
     // a page: two rows, each a thing over the stick. things: [[maker, opts, length, marks: [[key, label, part]]], ...]
     // (plan round 2, item 8) the space between the two rows and round the page, as shares of the default, so that a page can be given more room for the
     // labels that now stand above or below the drawings (?guidegap=N, default 0.42; ?guidemargin=N, default 1.2)
-    const GQ = new URLSearchParams(location.search), GGAP = +GQ.get('guidegap') || 0.42, GMARGIN = +GQ.get('guidemargin') || 1.2;
+    // (repairs after the release of 9 December, repair 1) each page is laid out and photographed in a loop of at most ten tries, from a starting gap and
+    // margin (0.42 and 1.2; ?guidegap= and ?guidemargin= set every page's start, ?guidegap-<page>= and ?guidemargin-<page>= one page's). After each try
+    // the two rows' boxes are reckoned at the figure's size at 1280 by 720 (362 by 272 pixels): at least 46 pixels above the upper row, 40 between the
+    // rows and 30 below the lower row. A short gap adds 0.08 to the gap; short room above or below adds 0.05 to the margin. The loop stops at the first
+    // try that meets all three, or keeps the try before if a try would make the longer measuring stick shorter than 150 pixels
+    const GQ = new URLSearchParams(location.search), GSTART = { om: [0.42, 1.2], vr: [0.42, 1.2], pb: [0.42, 1.2], tp: [0.42, 1.2], kd: [0.42, 1.2] };
+    const startOf = (name) => { const d = GSTART[name] || [0.42, 1.2]; return [+GQ.get(`guidegap-${name}`) || +GQ.get('guidegap') || d[0], +GQ.get(`guidemargin-${name}`) || +GQ.get('guidemargin') || d[1]]; };
+    const FIG = [362, 272];
     const boxOfBox3 = (b) => { const pts = []; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) pts.push(where(new THREE.Vector3(x, y, z))); return boxOf(pts, 0); };
-    const page = (name, rows, zoom) => { root.clear(); const out = []; let top = 0;
-      // each thing lies with its tail at the start of the stick, so that its length reads straight off the first band; the rows are stacked by their real heights
-      rows.forEach(([make, len, list, y0 = 0]) => { const row = new THREE.Group(); root.add(row); const o = make(row, [-1.1 * zoom + len / 2, y0 * zoom, 0]); stickProp(row, [0, 0, -0.12 * zoom], 0, zoom);
-        row.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(row); row.position.y = top - bb.max.y; row.updateMatrixWorld(true); top -= (bb.max.y - bb.min.y) + GGAP * zoom; out.push([o, len, list, row]); });
-      root.updateMatrixWorld(true); const c = fitShot(st, root, { fov: 30, dir: [0, 0.1, 1], margin: GMARGIN }); const marks = [];
-      // (plan round 2, item 8) where each row's drawing and its measuring bar lie on the page, so that the labels can stand clear of both
-      const rowBoxes = out.map(([o, , , row]) => { const bar = new THREE.Box3(); for (const ch of row.children) if (ch !== o) bar.expandByObject(ch); return { thing: boxOfBox3(new THREE.Box3().setFromObject(o)), bar: bar.isEmpty() ? null : boxOfBox3(bar) }; });
-      out.forEach(([o, len, list], ri) => { for (const [key, label, part] of list) { const p = part(o, len); marks.push({ key, label, row: ri, box: boxOf(p.map((q) => where(q)), 0.025) }); } });
-      guide[name] = { url: url(c), marks, rows: rowBoxes }; };
+    const page = (name, rows, zoom) => {
+      const lay = (gap, margin) => { root.clear(); const out = []; let top = 0;
+        // each thing lies with its tail at the start of the stick, so that its length reads straight off the first band; the rows are stacked by their real heights
+        rows.forEach(([make, len, list, y0 = 0]) => { const row = new THREE.Group(); root.add(row); const o = make(row, [-1.1 * zoom + len / 2, y0 * zoom, 0]); stickProp(row, [0, 0, -0.12 * zoom], 0, zoom);
+          row.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(row); row.position.y = top - bb.max.y; row.updateMatrixWorld(true); top -= (bb.max.y - bb.min.y) + gap * zoom; out.push([o, len, list, row]); });
+        root.updateMatrixWorld(true); const c = fitShot(st, root, { fov: 30, dir: [0, 0.1, 1], margin }); const marks = [];
+        // where each row's drawing and its measuring bar lie on the page, so that the labels can stand clear of both
+        const rowBoxes = out.map(([o, , , row]) => { const bar = new THREE.Box3(); for (const ch of row.children) if (ch !== o) bar.expandByObject(ch); return { thing: boxOfBox3(new THREE.Box3().setFromObject(o)), bar: bar.isEmpty() ? null : boxOfBox3(bar) }; });
+        out.forEach(([o, len, list], ri) => { for (const [key, label, part] of list) { const p = part(o, len); marks.push({ key, label, row: ri, box: boxOf(p.map((q) => where(q)), 0.025) }); } });
+        return { c, marks, rowBoxes }; };
+      // the room above, between and below the rows, and the longer stick's length, in pixels of the figure at 1280 by 720 (object-fit: cover)
+      const room = (rb) => { const s = Math.max(FIG[0] / 600, FIG[1] / 450), pw = 600 * s, ph = 450 * s, ox = (FIG[0] - pw) / 2, oy = (FIG[1] - ph) / 2;
+        const U = rb.map((r) => { const bs = r.bar ? [r.thing, r.bar] : [r.thing]; return { t: oy + Math.min(...bs.map((b) => b[1])) * ph, b: oy + Math.max(...bs.map((b) => b[1] + b[3])) * ph }; }).sort((a, b) => a.t - b.t);
+        const stick = Math.max(0, ...rb.map((r) => (r.bar ? r.bar[2] * pw : 0))); void ox;
+        return { above: U[0].t, between: U.length > 1 ? U[1].t - U[0].b : 999, below: FIG[1] - U[U.length - 1].b, stick }; };
+      const r1 = (v) => Math.round(v * 10) / 10;
+      let [gap, margin] = startOf(name), keep = null;
+      for (let n = 1; n <= 10; n++) { const t = lay(gap, margin), r = room(t.rowBoxes), okGap = r.between >= 40, okUp = r.above >= 46, okDown = r.below >= 30;
+        t.fit = { gap: r1(gap * 100) / 100, margin: r1(margin * 100) / 100, above: r1(r.above), between: r1(r.between), below: r1(r.below), stick: r1(r.stick), tries: n, held: okGap && okUp && okDown };
+        if (keep && r.stick < 150) { keep.fit.stoppedBy = 'stick'; break; }
+        keep = t; if (t.fit.held) break;
+        if (!okGap) gap += 0.08; if (!okUp || !okDown) margin += 0.05; }
+      guide[name] = { url: url(keep.c), marks: keep.marks, rows: keep.rowBoxes, fit: keep.fit }; };
     const head = (o, len) => [worldOf(o.head || o, 0, 0.06, 0.08), worldOf(o.head || o, 0, -0.08, 0.16)], whole = (o, len) => [worldOf(o, 0, 0.1, len * 0.5), worldOf(o, 0, 0.1, -len * 0.5)];
     const tailOf = (o, len) => [worldOf(o, 0, 0.08, -len * 0.5), worldOf(o, 0, 0.08, -len * 0.25)], earsOf = (o) => [worldOf(o.head, 0.07, 0.07, -0.02), worldOf(o.head, -0.07, 0.07, -0.02)];
     const side = (fn, o = {}) => (p, at) => fn(p, at, { ...o, turn: T });

@@ -27,7 +27,11 @@ const HIGH = 34, MAPK = 11, FLYK = 3;                             // the cruisin
 const MAP = { at: [-228, 0, 22], dist: 430, el: 64, fov: 40 };
 // the dawn: the look at the Sky Tower before sunrise (bright enough for the map to read), and the look of the farm at 6:30 (farm/sky.js) at the end
 const LOOK = { from: { sky: ['#3d5590', '#a3a6d2', '#f6c9ae'], haze: 0.0018, sunColour: '#ffc09a', sunPower: 2.6, lightPower: 1.55 },
-  to: { sky: ['#5d78b8', '#e4b1b6', '#ffd6a4'], haze: 0.0032, sunColour: '#ffb37e', sunPower: 2.8, lightPower: 1.2 }, mapHaze: 0.0004 };
+  to: { sky: ['#5d78b8', '#e4b1b6', '#ffd6a4'], haze: 0.0032, sunColour: '#ffb37e', sunPower: 2.8, lightPower: 1.2 }, mapHaze: 0.0002 };   // (proud plan O1) the haze over the map halved (was 0.0004)
+// (proud plan O1) the warm dawn light of the landing (LOOK.to.sunColour) on the Robot Farm plot only, so that its fields are green and gold and its barn
+// red, while the places not yet played stay pale. A spot light from the low east sun, aimed at the middle of the plot, wide enough for the plot and no
+// more; it fades out as the taxi dives, so the flight keeps its own light. FARM_LIGHT is its strength on the world map; ?farmlight= is for tuning only
+const FARM_LIGHT = (() => { try { const q = new URLSearchParams(location.search).get('farmlight'); if (q) return +q; } catch (e) { /* none */ } return 1.8; })();
 const SUN = [95, 26, 18];                                         // low in the east
 
 // a smooth line through the points of the way: at(u) gives [x, z] and the heading for u from 0 to 1, evenly along its length
@@ -45,6 +49,10 @@ export function makeJourney({ words, colour, onWords, onHand }) {
   const g = s.g, world = buildWorld(g, { done: ['eco', 'roads', 'sky'] });
   world.marks.robot.visible = false;              // the map's small pale picture of the farm gives way to the farm in full colour (below)
   buildFarmToken(g);
+  // (proud plan O1) the dawn light on the farm's plot (see FARM_LIGHT above): no fall-off with distance (decay 0), a cone that just covers the plot
+  // (first picture: from 70 units east and a cone of 0.44 the light spilled west past the plot as a pale glare, so it now stands nearly overhead)
+  const farmSun = new THREE.SpotLight(LOOK.to.sunColour, FARM_LIGHT, 0, 0.36, 0.5, 0); farmSun.position.set(FARM[0] + 25, 160, FARM[1] + 10); farmSun.target.position.set(FARM[0] - 2, 0, FARM[1] - 6);
+  s.scene.add(farmSun, farmSun.target);
   // Florence's house, where a light is on: a warm window and a glow on its east and south sides
   { const q = world.marks.surp; if (q) { const WIN = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffc46a').multiplyScalar(1.15) });
       for (const [x, z, w, d] of [[1.05, -1.2, 0.2, 2.2], [1.05, 2.0, 0.2, 2.2], [-4, 4.55, 2.4, 0.2], [-7.5, 4.55, 2.0, 0.2]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 1.6, d), WIN); m.position.set(x, 2.4, z); q.add(m); }
@@ -81,6 +89,7 @@ export function makeJourney({ words, colour, onWords, onHand }) {
     eye = mix3(eye, END.eye, w); at = mix3(at, END.at, w); fov = lerp(fov, END.fov, w);
     s.eye = eye; s.at = at; s.fov = fov; cam.far = 2400; cam.near = clamp(Math.hypot(eye[0] - at[0], eye[1] - at[1], eye[2] - at[2]) / 120, 0.5, 4);
     setLook(smooth(u), lerp(LOOK.mapHaze, lerp(A.haze, Z.haze, u), e));
+    farmSun.intensity = FARM_LIGHT * (1 - e);   // (proud plan O1) only on the world map; gone once the taxi has dived
     setSun(lerp(MAP.at[0], q.x, e), lerp(MAP.at[2], q.z, e), lerp(330, HALF, e));
     for (const p of signs) p.hide = going;
     if (veil) veil.style.opacity = String(smooth((t - TIMES.veil0) / (TIMES.hand - TIMES.veil0)));

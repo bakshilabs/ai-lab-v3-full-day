@@ -199,7 +199,8 @@ function makeMap(season, time, emblem) {
   M.people.kit = big(person(s.g, 'kit', { at: at(9.5, -27.5), pose: 'point', mood: 'grin' })); M.people.kit.rotation.y = 0.5;
   M.people.mina = big(person(s.g, 'mina', { at: at(12.5, -27.0), pose: 'cheer', mood: 'smile' })); M.people.mina.rotation.y = -0.4;
   M.people.biscuit = big(dog(s.g, { at: at(7.5, -14.5) })); M.people.biscuit.rotation.y = -0.8;
-  for (let i = 0; i < 3; i++) { const h2 = big(hen(s.g, { at: at(9 + i * 2.2, -33.5 + (i % 2) * 1.5), phase: i, colour: ['#9a5a2e', '#f0ede4', '#5a4a3a'][i], name: i === 2 ? 'Pepper' : 'hen' })); h2.rotation.y = i * 2.1; }
+  M.hens = [];   // (proud plan M4) the hens wander near where they stand, so the map keeps them
+  for (let i = 0; i < 3; i++) { const h2 = big(hen(s.g, { at: at(9 + i * 2.2, -33.5 + (i % 2) * 1.5), phase: i, colour: ['#9a5a2e', '#f0ede4', '#5a4a3a'][i], name: i === 2 ? 'Pepper' : 'hen' })); h2.rotation.y = i * 2.1; M.hens.push(h2); }
   big(goat(s.g, { at: at(-29.5, -27) })).rotation.y = 1.2;
   big(cat(s.g, { at: at(-3.4, -19.2, 0.62) })).rotation.y = 0.8;
   // the four robots, each standing where the record puts it (placed again by putRobots each time the map shows)
@@ -233,6 +234,7 @@ function makeMap(season, time, emblem) {
   const SOUND = { pip: 'pip', digby: 'digby', fern: 'fern', drip: 'drip', hen: 'cluck', goat: 'bleat', cat: 'purr', dog: 'bark' };
   canvas.addEventListener('pointermove', (e) => { if (map !== M || busy || playing >= 0) return; const r = canvas.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, cam);
     const hit = ray.intersectObjects(figs.filter((f) => f.visible), true)[0]; let o = hit && hit.object; while (o && !figs.includes(o)) o = o.parent;
+    if (o) o.userData.stopUntil = performance.now() + 2000;   // (proud plan M4) a figure that is walking stops for 2 seconds when the pointer is on it
     if (o && (o !== over || performance.now() - overAt > 1500)) { over = o; overAt = performance.now(); hopOn(o); const k = o.userData.robot || o.userData.kind; sound(SOUND[k] || 'hm', { gain: 0.35 }); window.game.hops++; } else if (!o) over = null; });
   M.marks = buildMarks(M); M.toys = alive(s, { farm: F, things: [...M.things, ...M.marks.things], holding: () => map !== M || busy || playing >= 0 });
   s.tick = (t, dt) => { F.tick(t, dt); for (const o of M.things) o.tick && o.tick(t, dt); M.marks.tick(t, dt); M.toys.tick(t); if (s.sky) s.sky.tick(t, cam.position);
@@ -290,6 +292,55 @@ function buildMarks(M) {
   const BAY = { pip: [-4.5, -27.2], digby: [-1.5, -27.2], fern: [1.5, -27.2], drip: [4.5, -27.2] };
   const WORK = { pip: [-4.4, -14.6, -1.2], digby: [-30.5, 22.2, Math.PI / 2], fern: [24, 0.5, -1.4], drip: [14.2, 11.6, 0.4], pipYard: [2.2, -16.4, -0.6], pipOrchard: [37.5, -9, -0.9] };
   let state = {}, patrol = 0, rainbowAt = 0, truckAt = -1, pipBeat = -1;
+  // ---- (proud plan M4) the farm goes about its work: each robot whose level has been played moves to and fro along a short path at its own place,
+  // Nell walks between the farmhouse porch and the yard, and the hens wander near where they stand. Each walker has its own clock (u), which runs only
+  // while the map is shown and no arrival is playing, and stops for 2 seconds when the pointer is on the figure. a and b are the ends of the path, leg
+  // the seconds of moving each way, ends the pause at each end, stops (fractions of the path) the places with an inner pause of inner seconds.
+  // clip is how much of the path may be used: fitPaths() shortens a path so that the figure never walks under a sign's board.
+  const bedNear = (() => { const t = [15, 9]; let best = null, bd = Infinity; for (const B of F.beds) { const d = Math.hypot(B.x - t[0], B.z - t[1]); if (d < bd) { bd = d; best = B; } } return best; })();
+  const dripEnd = (() => { const a = WORK.drip, B = bedNear; if (!B) return [a[0], a[1] + 2]; const cx = Math.max(B.x - B.w / 2, Math.min(B.x + B.w / 2, a[0])), cz = Math.max(B.z - B.d / 2, Math.min(B.z + B.d / 2, a[1])), L = Math.hypot(cx - a[0], cz - a[1]) || 1; return [cx - (cx - a[0]) / L * 1.0, cz - (cz - a[1]) / L * 1.0]; })();
+  const walkers = [
+    { name: 'pip', o: () => M.robots.pip, a: [-4.4, -14.6], b: [-4.4, -10.6], leg: 8, ends: 2, on: (h) => h(1) && !h(5) && !h(6) },              // 4 units in front of the barn doors
+    { name: 'digby', o: () => M.robots.digby, a: [-35, 22.2], b: [-26, 22.2], leg: 14, ends: 0, on: (h) => h(2) && !h(6) },                    // 9 units along the nearest row
+    { name: 'fern', o: () => M.robots.fern, a: [23.2, 0.5], b: [26.2, 0.5], leg: 7, ends: 3, stops: [0.5], inner: 3, on: (h) => h(3) && !h(6) },  // 3 units along the bench, a pause at each plant
+    { name: 'drip', o: () => M.robots.drip, a: [WORK.drip[0], WORK.drip[1]], b: dripEnd, leg: 10, ends: 0, on: (h) => h(4) && !h(6), tank: true },  // from the tower to the nearest bed
+    { name: 'nell', o: () => M.people.nell, a: [19.2, -16.2], b: [14.0, -9.0], leg: 12, ends: 0, on: (h) => !h(6), person: 'basket' },          // the porch and the yard
+  ];
+  for (const w of walkers) { w.u = 0; w.lo = 0; w.clip = 1; }
+  // the path used runs from lo to clip (fractions of a to b): lo moves on past a start that stands under a board, clip stops before the next board
+  function planOf(w) { const c = w.clip, lo = w.lo || 0, fs = [...new Set([lo, ...(w.stops || []).filter((f) => f > lo + 1e-6 && f < c - 1e-6), c])].sort((x, y) => x - y), seq = [];
+    if (c - lo > 1e-3) for (const [list, back] of [[fs, false], [[...fs].reverse(), true]]) list.forEach((f, k) => { if (k === 0) { if (w.ends) seq.push({ d: w.ends, f0: f, f1: f, back }); return; }
+      seq.push({ d: Math.abs(f - list[k - 1]) * w.leg, f0: list[k - 1], f1: f, back }); if (k < list.length - 1 && w.inner) seq.push({ d: w.inner, f0: f, f1: f, back }); });
+    w.seq = seq; w.total = seq.reduce((n, e) => n + e.d, 0); }
+  walkers.forEach(planOf);
+  function where(w) { if (!w.total) return { f: w.lo || 0, dir: 0, back: false }; let t = ((w.u % w.total) + w.total) % w.total;
+    for (const e of w.seq) { if (t <= e.d) { const k = e.d > 0 ? t / e.d : 1; return { f: e.f0 + (e.f1 - e.f0) * k, dir: Math.sign(e.f1 - e.f0), back: e.back }; } t -= e.d; }
+    const l = w.seq[w.seq.length - 1]; return { f: l.f1, dir: 0, back: l.back }; }
+  const hens = M.hens.map((o, k) => { const p = o.position; let seed = 11 + k * 97; return { o, home: [p.x, p.z], r: 2, from: [p.x, p.z], to: [p.x, p.z], s: 0, d: 0, rest: 1 + k, rnd: () => ((seed = (seed * 16807) % 2147483647) / 2147483647) }; });
+  // the figure's box on the screen at a point of the ground (from its feet to the top of its head), seen from the map's middle view
+  const figBox = (o, x, z, P) => { const y = Y(x, z), hgt = (o.height || 0.5) * FIG, pts = []; for (const dx of [-0.9, 0.9]) for (const dz of [-0.9, 0.9]) for (const dy of [0, hgt]) pts.push(P([x + dx, y + dy, z + dz]));
+    return [Math.min(...pts.map((q) => q[0])), Math.min(...pts.map((q) => q[1])), Math.max(...pts.map((q) => q[0])), Math.max(...pts.map((q) => q[1]))]; };
+  // boards: the boxes of the signs' boards on the screen (from unclutter), each widened by 6 pixels (the boards stand on points of the farm, so the slow
+  // sway of the camera moves them with the figures; 16 pixels at first left Fern and Nell, who start just below the Harvest Supper sign, no path at all)
+  // A path whose start stands under a board begins at its first clear point instead, and every path ends before the next board it would reach.
+  function fitPaths(boards, P) { const pad = 6, hit = (b) => boards.some((q) => b[0] < q[2] + pad && b[2] > q[0] - pad && b[1] < q[3] + pad && b[3] > q[1] - pad);
+    const whose = (b) => boards.map((q, j) => (b[0] < q[2] + pad && b[2] > q[0] - pad && b[1] < q[3] + pad && b[3] > q[1] - pad ? LEVELS[j + 1].name : null)).filter(Boolean);
+    for (const w of walkers) { const o = w.o(), clear = [], why = new Set(); for (let k = 0; k <= 40; k++) { const f = k / 40, x = w.a[0] + (w.b[0] - w.a[0]) * f, z = w.a[1] + (w.b[1] - w.a[1]) * f, fb = figBox(o, x, z, P); clear.push(!hit(fb)); whose(fb).forEach((n) => why.add(n)); }
+      w.why = [...why].join('+');   // the signs whose boards the path meets, for the play script's log
+      let k0 = clear.indexOf(true), k1 = k0; if (k0 < 0) { k0 = 0; k1 = 0; } else while (k1 < 40 && clear[k1 + 1]) k1++;
+      const lo = k0 / 40, clip = k1 / 40; if (lo !== w.lo || clip !== w.clip) { w.lo = lo; w.clip = clip; planOf(w); } }
+    for (const hn of hens) { hn.r = 2; for (const r of [2, 1, 0]) { hn.r = r; let bad = false; for (let k = 0; k < 8 && r > 0; k++) { const a = k / 8 * Math.PI * 2; if (hit(figBox(hn.o, hn.home[0] + Math.cos(a) * r, hn.home[1] + Math.sin(a) * r, P))) bad = true; } if (!bad) break; } } }
+  // moves every walker; go is false while an arrival plays or the map is not shown, and then nothing moves (but a figure stays where its clock left it)
+  function walk(dt, go, h) { const now = performance.now();
+    for (const w of walkers) { if (!w.on(h)) continue; const o = w.o(); const stop = !go || now < (o.userData.stopUntil || 0); if (!stop) w.u += dt;
+      if (o.userData.hopping) continue; const p = where(w), x = w.a[0] + (w.b[0] - w.a[0]) * p.f, z = w.a[1] + (w.b[1] - w.a[1]) * p.f; o.position.set(x, Y(x, z), z);
+      const moving = !stop && p.dir !== 0; if (p.dir !== 0) o.rotation.y = Math.atan2(p.dir * (w.b[0] - w.a[0]), p.dir * (w.b[1] - w.a[1]));
+      if (w.tank && o.parts && o.parts.water) o.parts.water(p.back ? 2 : 4);   // full when it leaves the tower, half when it comes back
+      if (w.person && o.pose) { if (moving) o.pose('walk', Math.sin(w.u * 5.5)); else if (o.userData.pose !== w.person) o.pose(w.person); } }
+    for (const hn of hens) { const o = hn.o, stop = !go || now < (o.userData.stopUntil || 0); if (stop || o.userData.hopping) continue;
+      if (hn.rest > 0) { hn.rest -= dt; if (hn.rest <= 0) { const a = hn.rnd() * Math.PI * 2, r = hn.r * Math.sqrt(hn.rnd()); hn.from = [o.position.x, o.position.z]; hn.to = [hn.home[0] + Math.cos(a) * r, hn.home[1] + Math.sin(a) * r]; hn.s = 0; hn.d = Math.max(0.3, Math.hypot(hn.to[0] - hn.from[0], hn.to[1] - hn.from[1]) / 0.5); } continue; }
+      hn.s += dt; const k = Math.min(1, hn.s / hn.d), x = hn.from[0] + (hn.to[0] - hn.from[0]) * k, z = hn.from[1] + (hn.to[1] - hn.from[1]) * k; o.position.set(x, Y(x, z), z);
+      if (hn.d > 0.31) o.rotation.y = Math.atan2(hn.to[0] - hn.from[0], hn.to[1] - hn.from[1]); if (k >= 1) { hn.rest = 1 + 2 * hn.rnd(); try { o.peck(); } catch (e) { /* it stands */ } } } }
   // set(rec, list): every mark from the record and the list of played levels
   function set(rec, list) { const h = (i) => list.includes(i); state = { rec, list };
     const emblem = field(rec, 'emblem');
@@ -326,11 +377,16 @@ function buildMarks(M) {
   }
   // the things that move on the map: Pip sorts at the barn door, Digby patrols Long Field, Drip waters and a rainbow shows about once a minute, the truck's lights go away along Farm Road
   function tick(t, dt) { const { list = [] } = state, h = (i) => list.includes(i);
-    if (h(2) && !h(6)) { patrol += dt * 0.25; const x = -33 + 5 * (0.5 + 0.5 * Math.sin(patrol)), z = 22.2; M.robots.digby.position.set(x, Y(x, z), z); M.robots.digby.rotation.y = Math.cos(patrol) > 0 ? Math.PI / 2 : -Math.PI / 2; }
+    // (proud plan M4) Digby's patrol, and every other walker, now moves by walk(); nothing moves during an arrival
+    walk(Math.min(dt, 0.1), map === M && !busy && playing < 0, h);
     if (h(1) && !h(5) && !h(6) && Math.floor(t / 4) !== pipBeat) { pipBeat = Math.floor(t / 4); try { M.robots.pip.nod(); } catch (e) { /* Pip stands still */ } }
     if (h(4)) { const k = ((t + 30) % 60) / 60, day = lookNow >= 7.5 && lookNow < 18.5, on = day && k < 0.12 ? Math.sin(Math.PI * k / 0.12) : 0; rainbow.material.opacity = 0.42 * on; if (on > 0.05 && rainbowAt < Math.floor(t / 60) + 1 && map === M && !busy && playing < 0) { rainbowAt = Math.floor(t / 60) + 1; sound('splash', { gain: 0.25 }); } }
     if (truckAt >= 0) { const k = (t % 60) / 60, d = k < 0.2 ? ease(k / 0.2) : k < 0.95 ? 1.4 : 0; const x = 40.5 + d * 90; M.truck.position.set(x, Y(Math.min(x, 80), -44.2), -44.2); M.truck.lights(1); M.truck.visible = d < 1.3; } }
-  return { set, tick, groups, things, movers, rainbow, pots: () => pots.map((p) => `${p.L}${p.pl.rotation.z > 0.1 ? ' sick' : ''}${p.rib.visible ? ' ribbon' : ''}`), bench };
+  // for the play script: where each walker is on the screen now, whether it is active and how much of its path it may use
+  const walkersNow = () => { const r = canvas.getBoundingClientRect(), { list = [] } = state, h = (i) => list.includes(i);
+    return [...walkers.map((w) => { const o = w.o(), v = o.position; return { name: w.name, on: w.on(h), clip: +(w.clip - w.lo).toFixed(2), from: +w.lo.toFixed(2), why: w.why || '', at: project(v.x, v.y, v.z, r).map(Math.round) }; }),
+      ...hens.map((hn, k) => { const v = hn.o.position; return { name: `hen${k}`, on: true, clip: hn.r, at: project(v.x, v.y, v.z, r).map(Math.round) }; })]; };
+  return { set, tick, fitPaths, walkers: walkersNow, groups, things, movers, rainbow, pots: () => pots.map((p) => `${p.L}${p.pl.rotation.z > 0.1 ? ' sick' : ''}${p.rib.visible ? ' ribbon' : ''}`), bench };
 }
 
 // ---- the signs: their state, and where they stand so that no two touch -------------------------------------------------------------------------
@@ -346,7 +402,9 @@ function showSigns(on) { if (!map) return; for (const sg of map.signs) { sg.p.el
 // the barn door, the picture books, Long Field's patch, the greenhouse and its bench, the water tower, the terrace beds, the supper table and the
 // market truck, and every place a robot or a person can stand. Because none of that depends on how far the child has got, the signs stand in the
 // same places on every visit; the placement is kept for each size of window, so a sign never moves between visits.
-const SIGN_SPOTS = {};
+const SIGN_SPOTS = {}, SIGN_BOXES = {};   // SIGN_BOXES: the boards' boxes on the screen for each placement, so that the walkers' paths keep clear of them (M4)
+// (proud plan M4) the walkers' paths, fitted to the boards from the map's middle view
+function fitWalks(M, boards, r) { if (!boards) return; const s = M.s, save = [...s.eye]; s.eye = [...EYE]; fit(); M.marks.fitPaths(boards, (p) => project(p[0], p[1], p[2], r)); s.eye = save; fit(); }
 const KEEP_CLEAR = [   // [west, east, north, south, height, weight]: the boxes of the farm that the signs must not hide
   [-7.5, -1.5, -19.5, -15.5, 4.5, 1], [-37.5, -20, 16.8, 23.2, 2.5, 1], [14.5, 36.5, -6.5, 6.5, 4.5, 2], [12, 18, 6, 13, 11, 1.5],
   [1.5, 34.5, 14, 31, 1.2, 0.6], [-1.5, 12.8, -14.6, -11, 3, 1], [36.5, 44.5, -47.5, -40.5, 4.5, 1],
@@ -358,7 +416,7 @@ const NEAR_HOME = 3000;   // (proud plan M3: every sign's foot within 90 pixels 
 const ROBOT_SPOTS = [[-4.5, -27.2], [-1.5, -27.2], [1.5, -27.2], [4.5, -27.2], [-4.4, -14.6], [-30.5, 22.2], [24, 0.5], [14.2, 11.6], [2.2, -16.4], [37.5, -9]];
 function unclutter() { if (!map || playing >= 0) return; resize(); const r = canvas.getBoundingClientRect(); if (r.width < 100 || r.height < 100) return; const M = map;
   const key = `${M.season}:${Math.round(r.width)}x${Math.round(r.height)}:${M.signs.map((sg) => (has(sg.i) ? 'p' : isOpen(sg.i) ? 'o' : 'l')).join('')}`;   // (proud plan M3) each sign is measured in its own state
-  if (SIGN_SPOTS[key]) { M.signs.forEach((sg, k) => sg.place(...SIGN_SPOTS[key][k])); return; }
+  if (SIGN_SPOTS[key]) { M.signs.forEach((sg, k) => sg.place(...SIGN_SPOTS[key][k])); fitWalks(M, SIGN_BOXES[key], r); return; }
   if (document.fonts && document.fonts.status !== 'loaded') { document.fonts.ready.then(() => requestAnimationFrame(unclutter)); return; }   // the signs are measured in their own font
   const s = M.s, save = [...s.eye]; s.eye = [...EYE]; fit();
   const P = (p) => project(p[0], p[1], p[2], r), GAP = 16;
@@ -392,6 +450,7 @@ function unclutter() { if (!map || playing >= 0) return; resize(); const r = can
     + pick.reduce((n, p, m) => n + (m !== k ? meet(o.b, p.b, GAP) * 400 + mt(o.ob, p.b, 4) * 400 + mt(o.b, p.ob, 4) * 400 + mt(stripAt(o), p.b) * 0.001 : 0), 0) + o.d;
   for (let round = 0; round < 10; round++) for (let k = 0; k < pick.length; k++) { let best = pick[k], bc = cost(k, best); for (const o of opts[k]) { const c = cost(k, o); if (c < bc) { bc = c; best = o; } } pick[k] = best; }
   SIGN_SPOTS[key] = pick.map((o) => [o.h, o.dx, o.dz]); M.signs.forEach((sg, k) => sg.place(pick[k].h, pick[k].dx, pick[k].dz));
+  SIGN_BOXES[key] = pick.map((o) => o.b); M.marks.fitPaths(SIGN_BOXES[key], P);   // (proud plan M4) no walker's path passes under a board
   const clash = []; pick.forEach((o, k) => { const nm = LEVELS[M.signs[k].i].name; if (out(o.b) || out(o.ob)) clash.push(`${nm}: the edge`); hard.forEach((q) => { if (meet(o.b, q) || mt(o.ob, q)) clash.push(`${nm}: a button or label`); }); pick.forEach((p, m) => { if (m > k && meet(o.b, p.b, 4)) clash.push(`${nm} and ${LEVELS[M.signs[m].i].name}`); if (m !== k && mt(o.ob, p.b, 0)) clash.push(`${nm}'s opened name and ${LEVELS[M.signs[m].i].name}`); }); });
   window.game.cover = pick.map((o, k) => `${LEVELS[M.signs[k].i].name}: ${Math.round(soft.reduce((n, q) => n + meet(o.b, q.b), 0))}`);
   window.game.signFeet = pick.map((o) => Math.round(o.foot));
@@ -548,7 +607,8 @@ window.game = { LEVELS, READY, counts, mapScene: () => (map ? map.s : null), map
       t.alive = { nell: P(map.people.nell), joe: P(map.people.joe), kit: P(map.people.kit), mina: P(map.people.mina), biscuit: P(map.people.biscuit), pip: P(map.robots.pip), digby: P(map.robots.digby), drip: P(map.robots.drip) }; }
     return t; },
   look: () => (map ? { pots: map.marks.pots(), bench: map.marks.bench.getWorldPosition(new THREE.Vector3()).toArray().map((v) => +v.toFixed(1)), rainbow: [map.marks.rainbow.visible, +map.marks.rainbow.material.opacity.toFixed(2)], t: +(performance.now() / 1000).toFixed(1) } : null),
-  music: () => ({ heard, on: musicOn(), now: musicNow(), want: tune() }) };
+  music: () => ({ heard, on: musicOn(), now: musicNow(), want: tune() }),
+  walkers: () => (map && playing < 0 ? map.marks.walkers() : []) };   // (proud plan M4) where the farm's walkers are on the screen, for the play script
 const jump = QS.has('step') ? Math.floor(+QS.get('step')) : NaN, mapAt = QS.has('map') ? Math.floor(+QS.get('map')) : NaN;
 if (jump >= 0 && jump < N) { played = Array.from({ length: jump }, (_, k) => k); saveGame(); writeRecord(readyBefore(jump)); setScene(empty); open(jump, QS.get('part') || '', jump === 0); }
 else if (mapAt >= 0 && mapAt < N) { played = Array.from({ length: mapAt + 1 }, (_, k) => k); saveGame(); if (!QS.has('keep')) writeRecord(readyBefore(mapAt + 1)); showMap();
