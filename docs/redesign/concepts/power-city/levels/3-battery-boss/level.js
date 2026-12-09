@@ -3,7 +3,7 @@
 // guessed day at once; "Run the day" plays the real day, in which the evening is colder, and the bright real levels rise beside the pale ones.
 // Every number comes from sums.js; every word on the screen is a placeholder from the brief (the few the brief only gives as examples, and
 // the choices made where it is silent, are listed in QUESTIONS.md).
-import { $, ui, btn, says, setPlace, esc } from '../../../level-kit/shell.js';
+import { $, ui, btn, says, setPlace, esc, CUT } from '../../../level-kit/shell.js';
 import { THREE, newScene, setScene, start, hitBox, QS, cam, view, canvas, tw, wait } from '../../../level-kit/stage.js';
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { buildCity, CAMERAS, COLOURS, PLACES } from '../../city/city.js';
@@ -12,7 +12,7 @@ import { U } from '../../city/mats.js';
 import * as S from './sums.js';
 
 const PART = '3-battery-boss', LEVEL = 3, NEXT = QS.get('next'), FRAMED = window.parent !== window;
-setPlace({ number: 6, town: 'Power City,', level: 'Battery Boss', label: 'This is a trial level. Its words are placeholders.' });
+setPlace({ number: 6, town: 'Power City,', level: 'Battery Boss', label: '' });
 
 // ---- the record powercity.v1 -----------------------------------------------------------------------------------------------------------------
 const REC = 'powercity.v1';
@@ -323,8 +323,12 @@ function resultStep(R) { step = 'result'; lastR = R;
   const paper = document.createElement('div'); paper.className = 'paper';
   paper.innerHTML = rows.map((r, i) => `<div class="res" style="--i:${i}"><span>${esc(r.text)}</span><i class="mark ${r.mark}" aria-label="${MNAME[r.mark]}">${MARKS[r.mark]}</i></div>`).join('');
   resBand(true); setBase([florenceAfter(R)]); ui({ say: baseSay, tray: [paper] }); chime();
-  setTimeout(() => { if (step !== 'result') return; step = 'choose'; paper.classList.add('done'); const col = document.createElement('div'); col.className = 'col';
-    col.append(btn(W.changeB, 'sun', changePlan), btn(W.keepB, 'sun', keepPlan)); ui({ say: baseSay, tray: [paper, col] }); }, 1700); }
+  Promise.all([delay(1700), animsDone(paper)]).then(() => { if (step !== 'result') return; step = 'choose'; paper.classList.add('done'); const col = document.createElement('div'); col.className = 'col';
+    col.append(btn(W.changeB, 'sun', changePlan), btn(W.keepB, 'sun', keepPlan)); ui({ say: baseSay, tray: [paper, col] }); }); }
+// proud test round 1 (timing on a slow machine): the buttons come when the result rows have finished arriving AND at least the usual time has
+// passed, not after a fixed wait alone. Endless animations are not waited for; 8 seconds is only a safety limit.
+function animsDone(el, cap = 8) { return Promise.race([Promise.all(el.getAnimations({ subtree: true }).filter((a) => !a.effect || a.effect.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, cap * 1000))]); }
+function delay(ms) { return new Promise((r) => setTimeout(r, ms)); }
 const resBand = (on) => document.querySelector('.band').classList.toggle('res', on);
 async function changePlan() { if (step !== 'choose') return; step = 'between'; decide('change the plan'); acted(); beep(520, 0.08); resBand(false);
   const short = lastR && lastR.totalEngine > 0, words = short && !hintGiven ? [W.hint] : [W.s1b]; if (short && !hintGiven) hintGiven = true;
@@ -368,5 +372,8 @@ const pc = window.pc = { ready: false, log: [], counts: C, get step() { return s
 
 // ---- start ---------------------------------------------------------------------------------------------------------------------------------------
 setScene(s); start(); layout(); drawGuess(true); hangStep([W.s1a]);
-setTimeout(() => { if (step === 'hang' && baseSay.length === 1 && baseSay[0] === W.s1a) setBase([W.s1a, W.s1b]); }, 3000);
+// PROUD-PLAN item 27: the second opening sentence is added to what Florence is already saying; the first stays exactly as it is
+// (no redraw, no fade) and only the new one fades in
+setTimeout(() => { if (step === 'hang' && baseSay.length === 1 && baseSay[0] === W.s1a) { clearTimeout(readT); baseSay = [W.s1a, W.s1b];
+  const t = CUT.reduce((x, c) => x.split(c).join(''), String(W.s1b)).replace(/\s{2,}/g, ' ').trim(); if (t) { const p = document.createElement('p'); p.textContent = t; $('say').append(p); } } }, 3000);
 new ResizeObserver(() => layout()).observe(view);

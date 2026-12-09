@@ -39,6 +39,8 @@ html, body { background: #9bbfe2; }
 #marks > * { position: absolute; opacity: 0; transition: opacity 0.6s ease, transform 0.6s cubic-bezier(.2,.9,.3,1.2); }
 #marks > .in { opacity: 1; }
 #marks.off > * { opacity: 0 !important; pointer-events: none !important; }
+/* (plan round 1, item 4) a name label that has had its 4 seconds fades over 0.5 seconds and shows again only under the pointer */
+#marks > .in.shy { opacity: 0; transition: opacity 0.5s ease, transform 0.6s cubic-bezier(.2,.9,.3,1.2); }
 .print { width: 64px; padding: 4px 4px 3px; background: #fff; border-radius: 4px; box-shadow: 0 4px 0 rgba(31, 42, 68, 0.55), 0 0 0 2px rgba(31, 42, 68, 0.6); transform: translate(-100%, -100%) rotate(-3deg) scale(0.6); pointer-events: auto; cursor: default; }
 .print.in { transform: translate(-100%, -100%) rotate(-3deg); }
 .print:hover { transform: translate(-100%, calc(-100% - 3px)) rotate(0deg) scale(1.08); z-index: 2; }
@@ -49,13 +51,22 @@ html, body { background: #9bbfe2; }
 .ptag.in { transform: translate(-50%, -100%); }
 .ptag .sure { display: flex !important; margin-top: 4px; font-size: 14px !important; }
 .ptag:hover, .ptag.hot { outline: 4px solid #ffdf3d; outline-offset: 2px; }
+/* (8 Dec 2026) while a label cannot be clicked it is Spotter's plain label: pale, with no yellow, no outline and no pointer */
+.ptag[aria-disabled="true"] { cursor: default; box-shadow: none; }
+.ptag[aria-disabled="true"]:hover { outline: none; }
+/* (plan round 1, item 4) a label that cannot be clicked is white words with the thin dark edge, 15 px bold, no card; its five lamps sit directly under it at 8 px */
+.ptag[aria-disabled="true"], #marks .ptag.mine { background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 !important; color: #fff !important; font: 800 15px/1.2 var(--ui-display) !important; text-shadow: 0 2px 0 rgba(20, 28, 48, .85), 0 0 3px rgba(20, 28, 48, .7); }
+.ptag[aria-disabled="true"] .sure { margin-top: 2px; height: 8px; align-items: center; }
+.ptag[aria-disabled="true"] .sure > * { max-height: 8px; }
 .ptag.visited::after { content: ""; position: absolute; right: -9px; top: -9px; width: 14px; height: 14px; border-radius: 50%; background: var(--c); border: 2px solid var(--ui-ink); }
 /* the child's own label: solid, in the child's colour, with Spotter's small and struck through beside it */
 .ptag.mine { background: #fff; border: 4px solid var(--c); color: var(--ui-ink); display: flex; align-items: center; gap: 10px; }
-.ptag.mine .was { padding: 3px 7px; border: 2px dotted #8b5cf6; border-radius: 8px; font: 700 14px/1.1 var(--ui-body); color: #6b5a92; text-decoration: line-through; }
+.ptag.mine .was { padding: 0; border: none; font: 700 14px/1.1 var(--ui-body); color: #fff; text-decoration: line-through; opacity: 0.85; }
 .ptag.mine .mine-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--c); border: 2px solid var(--ui-ink); flex: none; }
-.nottested { padding: 4px 9px 5px; background: #eceef2; border: 3px solid #8a90a0; border-radius: 9px; font: 700 14px/1.1 var(--ui-body); color: #4a5262; transform: translate(-50%, -100%); white-space: nowrap; }
-.legend { left: auto !important; right: 16px; top: 74px !important; padding: 8px 12px 9px; background: rgba(255, 255, 255, 0.95); border: 3px solid var(--ui-ink); border-radius: 12px; font: 700 14px/1.25 var(--ui-body); color: var(--ui-ink); box-shadow: 0 4px 0 rgba(31, 42, 68, 0.45); }
+.nottested { padding: 0; background: none; border: none; font: 700 14px/1.1 var(--ui-body); color: #fff; text-shadow: 0 2px 0 rgba(20, 28, 48, .85), 0 0 3px rgba(20, 28, 48, .7); transform: translate(-50%, -100%); white-space: nowrap; }
+/* (plan round 1, item 4) the legend: plain white words with small swatches in the bottom left corner, no box */
+.legend { left: 16px !important; right: auto; top: auto !important; bottom: 16px; padding: 0 !important; background: none !important; border: none !important; outline: none !important; border-radius: 0 !important; font: 700 14px/1.25 var(--ui-body); color: #fff; text-shadow: 0 2px 0 rgba(20, 28, 48, .85), 0 0 3px rgba(20, 28, 48, .7); box-shadow: none; }
+#marks > .legend { border: none !important; box-shadow: none !important; }   /* wins over the game-wide box of reserve/click.css */
 .legend b { display: block; font: 800 15px/1.2 var(--ui-display); margin-bottom: 4px; }
 .legend .row { display: flex; align-items: center; gap: 8px; }
 .legend .bar { width: 12px; border: 2px solid var(--ui-ink); border-radius: 2px; background: var(--c); }
@@ -69,14 +80,20 @@ html, body { background: #9bbfe2; }
 #ringsvg .edge { fill: none; stroke: rgba(31, 42, 68, 0.75); stroke-width: 11; }
 #ringsvg .fillin { fill: var(--c); opacity: 0.08; }
 #ringsvg .old { fill: none; stroke: #fff; stroke-width: 2.5; stroke-dasharray: 6 7; opacity: 0.75; }
-#ringsvg .oldtag { fill: #fff; stroke: var(--ui-ink); stroke-width: 2; }
-#ringsvg .oldtxt { font: 700 14px/1 var(--ui-body); fill: var(--ui-ink); }
+#ringsvg .oldtag { display: none; }
+#ringsvg .oldtxt { font: 700 14px/1 var(--ui-body); fill: #fff; stroke: rgba(20, 28, 48, .85); stroke-width: 3px; paint-order: stroke; }
 #ringsvg .thread { fill: none; stroke: #b9c0cc; stroke-width: 3; stroke-dasharray: 5 5; stroke-linecap: round; }
 #ringsvg .thread.lit { stroke: var(--c); stroke-width: 5; stroke-dasharray: none; filter: drop-shadow(0 0 5px var(--c)); }
 #ringsvg .tpic circle { fill: #fff; stroke: #9aa2b4; stroke-width: 3; stroke-dasharray: 4 3; }
 #ringsvg .tpic.lit circle { fill: var(--c); stroke: var(--ui-ink); stroke-dasharray: none; }
 #ringsvg .tpic path, #ringsvg .tpic rect, #ringsvg .tpic ellipse, #ringsvg .tpic .ic { fill: none; stroke: #9aa2b4; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #ringsvg .tpic.lit path, #ringsvg .tpic.lit rect, #ringsvg .tpic.lit ellipse, #ringsvg .tpic.lit .ic { stroke: #fff; stroke-width: 2.4; }
+/* (plan round 1, item 4) the threads' pictures show only while the pointer is on the ring */
+#ringsvg .tpic { transition: opacity 0.3s ease; }
+#ringsvg:not(.hov) .tpic { opacity: 0; }
+/* (plan round 1, item 4) the result: the arrows, the handles, the threads' pictures and the legend fade in 0.3 seconds, so that the pool and both rings are clear */
+#ringsvg .grip, #ringsvg .handle, .arrowp, .legend { transition: opacity 0.3s ease; }
+#view.clear #ringsvg .tpic, #view.clear #ringsvg .grip, #view.clear #ringsvg .handle, #view.clear .arrowp, #view.clear #marks > .legend { opacity: 0 !important; pointer-events: none !important; }
 #ringsvg .knot { fill: var(--ui-ink); }
 #ringsvg .knot.lit { fill: var(--c); stroke: #fff; stroke-width: 3; }
 #ringsvg .handle, #ringsvg .grip { pointer-events: all; cursor: pointer; }
@@ -90,9 +107,9 @@ html, body { background: #9bbfe2; }
 /* ---- targets in the scene: the drone's plate name, the arrows round the ring ---- */
 #targets { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 #targets > * { pointer-events: auto; }
-.arrowp { position: absolute; width: 70px; height: 70px; display: grid; place-items: center; transform: translate(-50%, -50%); background: #ffdf3d; border: 3px solid var(--ui-ink); border-radius: 50%; box-shadow: 0 5px 0 var(--ui-ink), 0 0 18px rgba(255, 223, 61, 0.7); cursor: pointer; padding: 0; transition: transform 0.1s, background 0.1s; animation: arrin 0.4s cubic-bezier(.2,.9,.3,1.4) both; }
+.arrowp { position: absolute; width: 44px; height: 44px; display: grid; place-items: center; transform: translate(-50%, -50%); background: #ffdf3d; border: 3px solid var(--ui-ink); border-radius: 50%; box-shadow: 0 4px 0 var(--ui-ink); cursor: pointer; padding: 0; transition: transform 0.1s, background 0.1s; animation: arrin 0.4s cubic-bezier(.2,.9,.3,1.4) both; }
 @keyframes arrin { from { transform: translate(-50%, -50%) scale(0.3); opacity: 0; } }
-.arrowp svg { width: 46px; height: 46px; fill: var(--ui-ink); }
+.arrowp svg { width: 30px; height: 30px; fill: var(--ui-ink); }
 .arrowp:hover { background: #ffe873; transform: translate(-50%, calc(-50% - 2px)); }
 .arrowp:active { transform: translate(-50%, calc(-50% + 3px)); box-shadow: 0 2px 0 var(--ui-ink); }
 .arrowp.chosen { box-shadow: 0 5px 0 var(--ui-ink), 0 0 0 5px var(--c), 0 0 18px rgba(255, 223, 61, 0.7); }

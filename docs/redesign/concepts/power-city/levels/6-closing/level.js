@@ -14,7 +14,7 @@ import { runDebrief, recordFor } from './debrief-pc.js';
 import { buildWorld, TOWNS, wx, wz } from '../../../city-streets/journey/world.js';
 
 const PART = '6-closing', LEVEL = 6, NEXT = QS.get('next'), FRAMED = (() => { try { return window.parent !== window; } catch (e) { return true; } })();
-setPlace({ number: 6, town: 'Power City,', level: 'Lights On', label: 'This is a trial level. Its words are placeholders.' });
+setPlace({ number: 6, town: 'Power City,', level: 'Lights On', label: '' });
 
 // ---- the record powercity.v1 ------------------------------------------------------------------------------------------------------------
 const REC = 'powercity.v1';
@@ -68,7 +68,7 @@ const V1 = { yaw: Math.PI - 0.03, pitch: -0.085, fov: wideFov(55) }, V2 = { yaw:
 const atOf = (v, e = EYE) => [e[0] + Math.cos(v.yaw) * 50, e[1] + Math.tan(v.pitch) * 50, e[2] + Math.sin(v.yaw) * 50];
 const polar2 = (deg, d) => [EYE2[0] + Math.cos(deg * Math.PI / 180) * d, EYE2[2] + Math.sin(deg * Math.PI / 180) * d];
 const s = newScene(120);
-const city = buildCity(s, { hour: HOUR, colour: COL, jars: 8, lit: 1, trams: 'run', walkers: true, people: ['amara', 'parentA', 'parentB', 'olderChild', 'youngerChild'], centre: [0, 0], shadowHalf: 90 });
+const city = buildCity(s, { hour: HOUR, colour: COL, jars: 8, lit: 1, trams: 'run', walkers: true, people: ['amara', 'parentA', 'parentB', 'olderChild', 'youngerChild'], centre: [0, 0], shadowHalf: 90, bloomMax: 0.65 });
 const snd = city.snd;
 city.lightAll(1, true); city.setEngine(SH.engineUsed ? 0.14 : 0); city.setWind(0.45);
 for (const n of Object.values(city.neighbours || {})) n.visible = false;   // this level draws the five towns larger (towns.js)
@@ -95,6 +95,14 @@ const SPOT2 = { o: polar2(9.5, 9.0), a: polar2(13, 9.3), b: polar2(16.5, 9.0), a
 // the light of the beacon behind the camera, which doubles when the keeper's lantern reaches it
 const beaconLight = new THREE.PointLight(new THREE.Color(COL), 0, 26, 1.4); beaconLight.position.set(city.beacon.position.x, ROOF + 2.6, city.beacon.position.z); city.root.add(beaconLight);
 let beaconK = 1;
+// (PROUD-PLAN round 2, item 7 = round 1, item 24) the white lamp at the bottom middle of the view of the five towns is a floodlight head of the shared
+// city's stadium (found with game/probe.mjs: the stadium's merged glowing blocks). While the towns view shows, and only then, each head is covered by a
+// dark block a hair larger (as Blackout Challenge does, levels/5-blackout-challenge/scene.js) and the stadium's beams are hidden; it has no pool of light
+const SDp = city.places.stadium, floodCover = new THREE.Group(); city.root.add(floodCover); floodCover.visible = false;
+{ const dark = new THREE.MeshBasicMaterial({ color: '#3a4256' });
+  for (const [mx, mz] of [[SDp.x1 + 0.8, SDp.z1 + 0.8], [SDp.x2 - 0.8, SDp.z1 + 0.8], [SDp.x1 + 0.8, SDp.z2 - 0.8], [SDp.x2 - 0.8, SDp.z2 - 0.8]]) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.3, 0.5), dark); m.position.set(mx + Math.sign(SDp.x - mx) * 0.2, 16.8, mz + Math.sign(SDp.z - mz) * 0.2); m.rotation.y = Math.atan2(SDp.x - mx, SDp.z - mz); floodCover.add(m); } }
+const floodBeams = []; if (city.groups.stadium) city.groups.stadium.traverse((o) => { if (o.isMesh && o.material && o.material.uniforms && o.material.uniforms.uK) floodBeams.push(o); });
 
 // ---- the shift's ribbon: printed by the Forecaster, held out along the rail by Amara and the older child ----------------------------------------
 const RIGHT1 = new THREE.Vector3(-Math.sin(V1.yaw), 0, Math.cos(V1.yaw));   // the right of the first view (north)
@@ -246,6 +254,9 @@ async function afterReasons(R) { step = 'reasonsDone'; busy(true); const me = R.
 // (joined game, 7 Dec 2026) the Mission Debrief and Florence's three questions come after the three reasons and before the keeper's lantern
 // (docs/redesign/DEBRIEF-AND-QUIZ.md, game 6). ?record=sample | poor | none and ?at=debrief | q1 | q2 | q3 are for checking only
 function debriefPart(first = 0) { const which = QS.get('record');
+  // PROUD-PLAN item 22: when the debrief board opens, the three round pictures, their captions and their threads fade out in 0.4 seconds and do not come back
+  for (const R of REASONS) { const P0 = R.port; for (const e of [P0.el, P0.thread]) { e.style.transition = 'opacity .4s ease'; e.style.opacity = '0'; }
+    setTimeout(() => { P0.open = false; P0.el.classList.remove('open'); P0.el.classList.add('gone'); P0.thread.style.display = 'none'; }, 400); }
   return runDebrief({ view, say: (ps) => say(ps), onStep: (n) => { step = n; }, rec: recordFor(which, readRec()), col: COL, happened: W.three, wait, first,
     keep: (quiz) => { if (!which) writeRec((r) => { r.quiz = quiz; }); },
     reward: () => { ring1K = 0; beaconK = Math.max(beaconK, 1.6); snd.chime(1); } }); }
@@ -276,7 +287,9 @@ COUNT.onclick = () => { COUNT.classList.remove('bump'); void COUNT.offsetWidth; 
 for (const T of TW.list) { T.ringEl = mkRing(true, () => lightTown(T)); T.ringEl.dataset.town = T.id; T.nameEl = mkName(T.name); T.nameEl.dataset.town = T.id; T.port = mkPort(T.id, ''); T.port.el.dataset.town = T.id; T.port.size = 150; T.order = -1; }
 async function lightTown(T) { if (step !== 'towns' || T.order >= 0) return; decide(`town ${T.id}`); T.order = litN++; T.ringEl.classList.add('gone'); T.ringEl.blur();
   const n = T.order, L = LINES[T.id]; L.run = 0; snd.tinkle(6); beep(392 * Math.pow(2, n / 5), 0.18, 'triangle', 0.05);
-  await wait(3); snd.tinkle(0); L.flow = 1; T.light(1); T.answer(); snd.lightOn(); chime(); beep([523, 587, 659, 784, 880][n], 0.5, 'sine', 0.06); T.nameEl.classList.add('lit');
+  // proud test round 1 (timing on a slow machine): the town lights when the line of light has really reached it, not after a fixed 3 seconds
+  // (the line moves by frame time, which runs slower than the clock when frames are slow); 12 seconds is only a safety limit
+  await Promise.all([wait(3), waitFor(() => L.run >= 1, 12)]); snd.tinkle(0); L.flow = 1; T.light(1); T.answer(); snd.lightOn(); chime(); beep([523, 587, 659, 784, 880][n], 0.5, 'sine', 0.06); T.nameEl.classList.add('lit');
   T.port.open = true; T.port.el.classList.remove('gone'); T.port.el.classList.add('open'); T.port.k = 0; T.port.size = 150; const lit = TW.list.filter((x) => x.lit).length; counter(lit + 1);
   const left = 5 - lit; say(W.has(T.name), left ? W.waiting(left) : '');
   await wait(3); T.port.size = 86; if (left === 0) sixAlight(); }
@@ -301,8 +314,9 @@ async function seeMap() { if (step !== 'jobs') return; step = 'mapGo'; moveOn('s
   writeRec((r) => { const d = Array.isArray(r.done) ? r.done : []; if (!d.includes(LEVEL)) d.push(LEVEL); r.done = d; }); tell('end');
   jingle(); say(W.map); const t = document.createElement('div'); t.className = 'chapter'; t.textContent = W.chapter; t.onclick = () => { t.classList.remove('wig'); void t.offsetWidth; t.classList.add('wig'); snd.chime(0.8); }; OV.append(t);
   setTimeout(() => { const b = btn(NEXT || W.back, 'sun', () => { if (step !== 'map') return; step = 'left'; moveOn('back to the city map'); if (FRAMED) tell('next'); else location.reload(); }); b.dataset.go = 'back'; ui({ say: sayNow, tray: [b] }); busy(false); }, 900 / SPEED); }
-function buildMap() { const ms = newScene(320, { sunColour: '#ffc89a', sunPower: 1.5, lightPower: 1.05, skyLight: '#b8c4ff', groundLight: '#c8a888', haze: 0.0011, sun: [-160, 120, 60] });
-  drawSky(1, 0.62); ms.scene.fog.color.set('#5a5f9a');
+// PROUD-PLAN item 23: the land is in deep dusk (haze #2a2f5e at 0.0006, sun 0.7) so that the glows and light lines are the brightest things
+function buildMap() { const ms = newScene(320, { sunColour: '#ffc89a', sunPower: 0.7, lightPower: 1.05, skyLight: '#b8c4ff', groundLight: '#c8a888', haze: 0.0006, sun: [-160, 120, 60] });
+  drawSky(1, 0.62); ms.scene.fog.color.set('#2a2f5e');
   const DONE = ['eco', 'roads', 'sky', 'robot', 'wild', 'power'], world = buildWorld(ms.g, { done: DONE });
   const at = (id) => { const t = TOWNS.find((x) => x.id === id); return new THREE.Vector3(wx(t.c[0]), 0, wz(t.c[1])); };
   // the six towns alight: a glow and a beacon in the child's colour over each, and light lines from Power City to the others
@@ -332,6 +346,9 @@ s.tick = (t, dt) => { city.tick(t, dt); TW.tick(t, dt); tickLines(t, dt); tickRi
   // the beacon behind the camera: doubled once the keeper's lantern reaches it
   // (in the east view the beacon stands just outside the picture, so its glow is kept soft there and does not wash over Amara)
   const east = ['towns', 'six', 'jobs'].includes(step); city.beacon.visible = !east;
+  floodCover.visible = east; for (const b of floodBeams) b.visible = !east;   // PROUD-PLAN round 2, item 7: no white lamp in the view of the towns
+  // PROUD-PLAN round 2, item 7 (= round 1, item 25): Amara and the four of the family smile from the first picture of the closing to the last
+  for (const p of [AM, FAM.a, FAM.b, FAM.o, FAM.y]) p.smile(1);
   // (while the camera turns it passes close to the beacon, so the beacon's glow is kept small then)
   const bu = city.beacon.userData; bu.halo.material.opacity *= beaconK * (step === 'turn' ? 0.12 : 1); bu.beamMat.uniforms.uK.value *= beaconK * (step === 'turn' ? 0.2 : 1); bu.orb.scale.setScalar(beaconK > 1 ? 1.35 : 1); beaconLight.intensity = Math.max(beaconLight.intensity * 0.995, beaconK > 1 ? 6 : 0);
   if (ribbonFlap > 0) ribbonFlap = Math.max(0, ribbonFlap - dt * 0.8); placeRibbon(t);

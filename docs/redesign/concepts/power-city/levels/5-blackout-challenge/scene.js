@@ -10,7 +10,7 @@ import { U, M, G, AMBER, paleMat, bandTexture } from '../../city/mats.js';
 
 export function makeScene(colour) {
   const s = newScene(120);
-  const city = buildCity(s, { hour: 21, storm: 0.35, colour, jars: 7, lit: 1, trams: 'still', walkers: false, people: ['amara', 'bao', 'parentA', 'olderChild', 'youngerChild', 'parentB'], centre: [0, 0], shadowHalf: 90 });
+  const city = buildCity(s, { hour: 21, storm: 0.35, colour, jars: 7, lit: 1, trams: 'still', walkers: false, people: ['amara', 'bao', 'parentA', 'olderChild', 'youngerChild', 'parentB'], centre: [0, 0], shadowHalf: 90, bloomMax: 0.6, winMax: 0.7 });
   Object.assign(s, { still: true, eye: [6, 27.2, -9.6], at: [-30, 11, -11], fov: 60 });
 
   // ---- the cameras -------------------------------------------------------------------------------------------------------------------------
@@ -23,10 +23,12 @@ export function makeScene(colour) {
   const W0 = lensOf([7.2, 27.2, -9.6], [-30, 11, -11], 60, 0.17);   // a step back from the glass, so that Amara stands at the left of the picture
   // the east eye stands close to the glass, so that the Big Wheel and the tram depot below and to the right are not hidden by the sill
   // (field of view 62, not 60, so that the stadium at the left and the tram depot at the right both fit: QUESTIONS.md)
-  const E0 = lensOf([13.2, 27.2, -9.6], [44, 10, -3.5], 62, 0.04);
+  // (proud plan round 2, item 1) raise 0.04 became 0.10, and E1's 0.10 became 0.16: more sky at the top, less roof at the bottom. (0.12 was tried
+  // first and lowered by 0.02, as the plan says, because the Big Wheel's ring was cut by the bottom edge at 1280 by 720 and 1280 by 680)
+  const E0 = lensOf([13.2, 27.2, -9.6], [44, 10, -3.5], 62, 0.10);
   E0.yaw += Math.PI * 2;   // the turn from the west window to the east window goes past the north wall, between them
   // while the child asks the Forecaster again, the eye steps back to the middle of the room so that the Forecaster's cart stands in the picture
-  const E1 = lensOf([9.6, 27.3, -9.9], [44, 12, -1.5], 60, 0.1); E1.yaw += Math.PI * 2;
+  const E1 = lensOf([9.6, 27.3, -9.9], [44, 12, -1.5], 60, 0.16); E1.yaw += Math.PI * 2;
   const JARS = lensOf([30, 4.9, 8.6], [30, 3.4, -4.9], 44, 0); JARS.yaw += Math.PI * 2;
   const CUTS = {
     family: { eye: [-11.7, 6.4, 21.8], at: [-12.0, 7.3, 15.6], fov: 40 },
@@ -52,6 +54,36 @@ export function makeScene(colour) {
     // a step of a glide between two lens states (k from 0 to 1), eased
     between(a, b, k) { C = blend(a, b, ease(k)); },
   };
+
+  // ---- (proud plan round 2, item 1, part 2 = round 1, item 12) the east window as a room: a sill along its bottom edge and copper glazing bars ----
+  // The east eye stands 0.8 from the real glass, nearer than the camera's near plane, so the real bars of the glass cannot be seen from it. The sill and
+  // the bars are therefore built on a plane square to the east view, 2 units in front of the eye, where the sill's top edge sits just above the bottom
+  // edge of the picture (25 pixels at 1280 by 720) and each bar is about as wide on screen as a bar of the west window. The two bars stand where they
+  // cross no ring, name or jar at 1280 by 720, 1280 by 680 or 1024 by 768 (about 180 and 400 pixels across at 1280 wide). They show only while the eye
+  // is at the east window (setEastFrame), not in the cuts, the close view of the jars, the step back to the Forecaster or the small pictures.
+  const eastFrame = new THREE.Group(); city.root.add(eastFrame); eastFrame.visible = false;
+  { const e = E0.eye, yw = E0.yaw, F = [Math.cos(yw), Math.sin(yw)], R = [-Math.sin(yw), Math.cos(yw)], d = 2.0, tFocal = Math.tan(62 * Math.PI / 360);
+    const at = (fwd, lat, y) => [e[0] + F[0] * fwd + R[0] * lat, y, e[2] + F[1] * fwd + R[1] * lat];
+    const piece = (fwd, lat, y0, y1, wLat, wFwd, mat) => { const m = new THREE.Mesh(new THREE.BoxGeometry(wFwd, y1 - y0, wLat), mat); const p = at(fwd, lat, (y0 + y1) / 2); m.position.set(...p); m.rotation.y = -yw; eastFrame.add(m); return m; };
+    const sillTop = e[1] - 0.97 * d, copperM = M('#c8743f'), sillM = M('#7a4428'), sillFace = M('#5a3220');
+    // the sill: a top a hand deep and a front face that runs down out of the picture
+    piece(d + 0.05, 0, sillTop - 0.06, sillTop, d * 4, 0.1, sillM); piece(d + 0.1, 0, sillTop - 2.5, sillTop - 0.06, d * 4, 0.04, sillFace);
+    // the bars: from the sill up past the top of the picture, at the screen places given above (u = d x (x - 640) / focal, focal = 260 / tan 31 degrees)
+    for (const x of [180, 400]) { const lat = d * (x - 640) / (260 / tFocal); piece(d, lat, sillTop, e[1] + 2.5, 0.055, 0.07, copperM); } }
+  const setEastFrame = (on) => { eastFrame.visible = on; };
+
+  // ---- (proud plan round 2, item 1, part 5) the stadium's floodlight heads agree with the child ----------------------------------------------------
+  // The heads are glowing blocks merged into the shared city's stadium, so the level covers each one with a block of its own a hair larger: dark
+  // (#3a4256, no glow) while the stadium waits or is dark, and #dfe8ff at no more than full brightness, with a halo no wider than twice the head and
+  // no stronger than 0.3, while it is on. The beams follow the stadium's light in the shared city and are off whenever it is dark.
+  const SDp = PLACES.stadium, floodOn = new THREE.MeshBasicMaterial({ color: '#dfe8ff' }), floodOff = new THREE.MeshBasicMaterial({ color: '#3a4256' }), floodHeads = [];
+  for (const [mx, mz] of [[SDp.x1 + 0.8, SDp.z1 + 0.8], [SDp.x2 - 0.8, SDp.z1 + 0.8], [SDp.x1 + 0.8, SDp.z2 - 0.8], [SDp.x2 - 0.8, SDp.z2 - 0.8]]) {
+    const rot = Math.atan2(SDp.x - mx, SDp.z - mz), hx = mx + Math.sign(SDp.x - mx) * 0.2, hz = mz + Math.sign(SDp.z - mz) * 0.2;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.3, 0.5), floodOff); m.position.set(hx, 16.8, hz); m.rotation.y = rot; city.root.add(m);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: bandTexture(), color: '#dfe8ff', transparent: true, opacity: 0, depthWrite: false })); halo.scale.set(4.6, 2.6, 1); halo.position.set(hx, 16.8, hz); city.root.add(halo);
+    floodHeads.push({ m, halo }); }
+  const setFloods = (on) => { for (const { m, halo } of floodHeads) { m.material = on ? floodOn : floodOff; halo.material.opacity = on ? 0.3 : 0; halo.visible = on; } };
+  setFloods(true);
 
   // ---- the turbines face the Watch Room, so that the turning of their blades can be seen from it -----------------------------------------
   // (From the Grid Hall the turbines are seen side-on as the city builds them, and a guess that the blades are turning could not be seen; the
@@ -112,10 +144,12 @@ export function makeScene(colour) {
   const paleGroup = new THREE.Group(); paleGroup.visible = false; city.root.add(paleGroup);
   const lift = (m) => { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4; return m; };
   // (unseen boxes for the pointer, and the glowing beams of the floodlights, are left out of the copy: the guess has the stadium dark)
-  const paleOf = (obj) => { const hide = []; obj.traverse((x) => { const mt = x.material; if ((x.isMesh || x.isInstancedMesh) && mt && (mt.visible === false || mt.isShaderMaterial || mt.blending === THREE.AdditiveBlending) && x.visible) hide.push(x); });
-    hide.forEach((h) => { h.visible = false; }); const c = city.paleCopy(obj); hide.forEach((h) => { h.visible = true; }); const m = lift(paleMat()); m.opacity = 0.24; m.color.multiplyScalar(0.8); m.depthWrite = true; /* one thin pale skin, so that walls and roofs behind each other do not stack up into a white block */ c.traverse((x) => { if (x.isMesh || x.isInstancedMesh) x.material = m; }); return c; };
+  // (proud plan item 10) the pale skin keeps its opacity of 0.24 only on the six turbines and the stadium, which are what differs; on the places that
+  // are the same (the hospital, the Lantern Quarter, Lantern Street, the glasshouses and the Jar Hall) it is a faint paper veil of 0.10
+  const paleOf = (obj, op = 0.24) => { const hide = []; obj.traverse((x) => { const mt = x.material; if ((x.isMesh || x.isInstancedMesh) && mt && (mt.visible === false || mt.isShaderMaterial || mt.blending === THREE.AdditiveBlending) && x.visible) hide.push(x); });
+    hide.forEach((h) => { h.visible = false; }); const c = city.paleCopy(obj); hide.forEach((h) => { h.visible = true; }); const m = lift(paleMat()); m.opacity = op; m.color.multiplyScalar(0.8); m.depthWrite = true; /* one thin pale skin, so that walls and roofs behind each other do not stack up into a white block */ c.traverse((x) => { if (x.isMesh || x.isInstancedMesh) x.material = m; }); return c; };
   const G2 = city.groups, pale = {};
-  for (const name of ['stadium', 'hospital', 'lanternQuarter', 'lanternStreet', 'glasshouses', 'jarHall']) { if (!G2[name]) continue; const c = paleOf(G2[name]); paleGroup.add(c); pale[name] = c; }
+  for (const name of ['stadium', 'hospital', 'lanternQuarter', 'lanternStreet', 'glasshouses', 'jarHall']) { if (!G2[name]) continue; const c = paleOf(G2[name], name === 'stadium' ? 0.24 : 0.10); paleGroup.add(c); pale[name] = c; }
   const paleTurbines = city.turbines.map((t) => { const c = paleOf(t.root); c.position.copy(t.root.position); c.rotation.copy(t.root.rotation); paleGroup.add(c); let rotor = null; c.traverse((x) => { if (!rotor && x !== c && x.isGroup && x.children.length >= 3 && x.position.z > 1) rotor = x; }); return { c, rotor }; });
   const bandSprites = paleTurbines.map(({ c }) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: bandTexture(), color: '#f4f1e8', transparent: true, opacity: 0, depthWrite: false })); sp.scale.set(26, 26, 1); sp.position.set(0, 22, 0); c.add(sp); return sp; });
   let paleSpin = 1, paleUnsure = 0;
@@ -148,7 +182,7 @@ export function makeScene(colour) {
     r.setViewport(vp); r.setScissor(sc); r.setScissorTest(scOn); }
   // the small picture of the whole city at the end of each part, seen from high in the south-east (BRIEF.md step 10)
   const mapCam = new THREE.PerspectiveCamera(44, 16 / 9, 1, 900); mapCam.position.set(46, 40, 66); mapCam.lookAt(-2, 2, -2);
-  const snapshot = (cv) => { const was = paleGroup.visible; paleGroup.visible = false; mapCam.updateMatrixWorld(); shoot(s.scene, mapCam, cv, 16 / 9); paleGroup.visible = was; };
+  const snapshot = (cv) => { const was = paleGroup.visible, fr = eastFrame.visible; paleGroup.visible = false; eastFrame.visible = false; mapCam.updateMatrixWorld(); shoot(s.scene, mapCam, cv, 16 / 9); paleGroup.visible = was; eastFrame.visible = fr; };
 
   // ---- every picture -------------------------------------------------------------------------------------------------------------------
   const tick = (t, dt) => {
@@ -157,5 +191,5 @@ export function makeScene(colour) {
     paleTurbines.forEach(({ c }, i) => { c.rotation.z = paleUnsure * Math.sin(t * 1.3 + i) * 0.025; });
     tilly.tick(t, dt);
   };
-  return { s, city, cams, place, feather, setBay, setBattery, setTram, setGuess, pale, portrait, snapshot, tick, F, AM, BAO, tilly, famOrder };
+  return { s, city, cams, place, feather, setBay, setBattery, setTram, setGuess, setEastFrame, setFloods, pale, portrait, snapshot, tick, F, AM, BAO, tilly, famOrder };
 }

@@ -66,8 +66,10 @@ const farmWin = window.farm = { step: 'start', counts: C, record: () => get('tab
 
 // ---- the place ---------------------------------------------------------------------------------------------------------------------------------
 const P = buildPlace(); const { s, R } = P;
-const eye = robotEye(view, { robot: 'pip', corner: 'top-right' }); eye.el.style.display = 'none';
+const eye = robotEye(view, { robot: 'pip', corner: 'top-right' }); eye.el.style.display = 'none'; eye.el.style.top = '16px';   // (proud plan T1) up from 64, clear of the board "Ask Grandad Joe"
 const card = matchCard(view, { robot: 'pip' });
+// Pip's eye is never an empty box: when the table opens it shows, as a mosaic, the first tomato of the crate in front of Pip (proud test, round 1)
+function eyeFirst() { const c = (typeof choose !== 'undefined' && choose) ? choose.find((x) => x && x.thing && !x.page) : null; if (c) eye.show(c.thing, {}, { now: true }); }
 let holdNow = false; const A = alive(s, { farm: P.farm, things: [P.pip, P.joe, P.nell, P.biscuit, P.mog, P.pepper, ...P.swallows, ...P.crates.map((c) => c.group), P.stack, ...P.headings.map((h) => h.board)], holding: () => holdNow });
 P.plank.userData.kind = 'crate'; P.stack.userData.kind = 'crate'; P.headings.forEach((h) => { h.board.userData.kind = 'sign'; });
 // the table, the book and the belt are toys too: a little knock or click and a small shake
@@ -411,7 +413,11 @@ s.tick = (t, dt) => {
   // the toys of this level: a short shake when touched
   for (const o of [P.book, P.belt, P.ctrl, P.tray, P.plank]) { const w = o.userData.wobT; if (w) { const k = (performance.now() - w) / 650; o.position.y = (o.userData.y0 ??= o.position.y) + (k < 1 ? Math.sin(k * Math.PI * 3) * 0.006 * (1 - k) * (o.userData.kindK || 1) : 0); if (o === P.plank) o.rotation.z = k < 1 ? Math.sin(k * Math.PI * 4) * 0.05 * (1 - k) : 0; if (k >= 1) o.userData.wobT = 0; } }   // the plank rocks on the table
   // Nell's comings and goings by the doors (not while she is bringing the new crate)
-  if (part === 1 && !nellWalking) { nellT += dt; const cyc = (nellT % 26) / 26, k = cyc < 0.15 ? cyc / 0.15 : cyc < 0.5 ? 1 : cyc < 0.65 ? 1 - (cyc - 0.5) / 0.15 : 0; P.nell.position.lerpVectors(nellA, nellB, ease(k)); const walking = (cyc < 0.15 || (cyc >= 0.5 && cyc < 0.65)); P.nell.pose(walking ? 'walk' : 'stand', Math.sin(t * 6)); P.nell.rotation.y = cyc < 0.3 ? 0.9 : -2.2; }
+  if (part === 1 && !nellWalking) { nellT += dt; const cyc = (nellT % 26) / 26, k = cyc < 0.15 ? cyc / 0.15 : cyc < 0.5 ? 1 : cyc < 0.65 ? 1 - (cyc - 0.5) / 0.15 : 0; P.nell.position.lerpVectors(nellA, nellB, ease(k)); const walking = (cyc < 0.15 || (cyc >= 0.5 && cyc < 0.65)); P.nell.pose(walking ? 'walk' : 'stand', Math.sin(t * 6)); P.nell.rotation.y = cyc < 0.3 ? 0.9 : -2.2;
+    // (proud plan T3, round 2 item 7) at the result, while she stands, Nell faces the crates but is turned no more than 60 degrees away from the
+    // child, so that her face shows
+    if (phase === 'result' && !walking) { const n = P.nell.position, nw = P.nell.getWorldPosition(V(0, 0, 0)), c = P.crates[1].group.getWorldPosition(V(0, 0, 0)), toCam = Math.atan2(cam.position.x - nw.x, cam.position.z - nw.z), toCr = Math.atan2(c.x - nw.x, c.z - nw.z);
+      let d = Math.atan2(Math.sin(toCr - toCam), Math.cos(toCr - toCam)); d = Math.max(-Math.PI / 3, Math.min(Math.PI / 3, d)); const pr = P.nell.parent ? P.nell.parent.getWorldQuaternion(new THREE.Quaternion()) : null; const py = pr ? new THREE.Euler().setFromQuaternion(pr, 'YXZ').y : 0; P.nell.rotation.y = toCam + d - py; void n; } }
   { const cyc = (t % 34) / 34, k = cyc < 0.3 ? cyc / 0.3 : cyc < 0.6 ? 1 : cyc < 0.9 ? 1 - (cyc - 0.6) / 0.3 : 0; P.pepper.position.lerpVectors(pepA, pepB, k); P.pepper.rotation.y = cyc < 0.45 ? 2.2 : -0.9; }
   placeOverlays();
 };
@@ -459,13 +465,13 @@ async function opening() {
   if (AT) { await openAt(AT); return; }
   // Grandad Joe tips the crate towards the child, and the sixteen tomatoes settle, each on its yellow plate
   // the child can act at once, while the crate is still settling
-  phase = 'fill'; farmWin.step = 'fill'; C.firstAction = +((performance.now() - shownAt) / 1000).toFixed(1); eye.el.style.display = ''; layoutBook(false);
+  phase = 'fill'; farmWin.step = 'fill'; C.firstAction = +((performance.now() - shownAt) / 1000).toFixed(1); eye.el.style.display = ''; eyeFirst(); layoutBook(false);
   const a = P.TR.a; P.tray.rotation.x = 0.05; P.joe.pose('reach'); sound('creak', { gain: 0.6 });
   await tw(0.9, (k) => { P.tray.rotation.x = 0.05 + (a - 0.05) * ease(k); }); P.joe.pose('stand'); sound('knock', { gain: 0.5 });
   choose.forEach((c, i) => { if (c.page || held) return; const y0 = c.m.position.y; tw(0.35, (k) => { if (c.page || (held && held.c === c) || chosen === c) return; c.m.position.y = y0 + Math.sin(Math.PI * k) * 0.015 * (1 + (i % 3)); }); });
 }
 async function openAt(at) {
-  phase = 'fill'; C.firstAction = +(performance.now() / 1000).toFixed(1); eye.el.style.display = ''; layoutBook(false);
+  phase = 'fill'; C.firstAction = +(performance.now() / 1000).toFixed(1); eye.el.style.display = ''; eyeFirst(); layoutBook(false);
   if (at === 'fill') { farmWin.step = 'fill'; return; }
   setBook(SAMPLE); afterPlace(); await runBelt('first', { instant: true });
   if (at === 'result') return;

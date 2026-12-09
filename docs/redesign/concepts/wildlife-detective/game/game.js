@@ -9,16 +9,17 @@
 // opening at the landing; ?cam=ex,ey,ez,ax,ay,az,fov tries another map camera; ?keep keeps the record with ?map=.
 import { $, btn, ui, esc, setPlace, PLACEHOLDER } from '../../level-kit/shell.js';
 import { THREE, setScene, start, QS, cam, view, canvas, tw, ease, plate, project, fit, resize, newScene } from '../../level-kit/stage.js';
-import { chime } from '../../level-kit/sound.js';
+import { chime, beep } from '../../level-kit/sound.js';
 import { buildReserve, applyLook, reserveLook, mixLook } from '../reserve/reserve.js';
 import { G } from '../reserve/common.js';
 import { PLACES, CAMERAS, SAMPLES, WATERWAYS, groundAt as rawGround } from '../reserve/layout.js';
 import { alive } from '../reserve/alive.js';
-import { ambience, mute } from '../reserve/reserve-sound.js';
+import { ambience, mute, voice } from '../reserve/reserve-sound.js';
+import { duck as makeDuck } from '../reserve/animals.js';
 import { MINE, GUESS, barrier as makeBarrier } from '../reserve/machines.js';
 import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush, playing as musicNow } from '../../game/music.js';
 // what can be pressed, and less clutter (docs/redesign/CLICKABLE-AND-CLUTTER.md, owner 7 Dec 2026; CLICK-AUDIT.md): the shared effects, the corner button and the title
-import { watchPressable, showTitle, cornerButton, makeLures } from '../../pressable/pressable.js';
+import { watchPressable, cornerButton, makeLures } from '../../pressable/pressable.js';
 
 // ---- music (game/BRIEF.md "Music") ------------------------------------------------------------------------------------------------------------
 // The owner has not chosen music for Wildlife Detective. Until the owner does, the game reuses the pieces the owner chose for Eco Town, through the same
@@ -85,10 +86,17 @@ function clearedOf(list, rec) { const st = stageOf(list); if (st >= 5) return 'a
   if (st >= 4) { const s = isObj(rec.water) && Array.isArray(rec.water.sampled) ? rec.water.sampled.filter((k) => SAMPLES[k]) : []; c.push(...s, 'boathouseLab'); }
   return c; }
 function lookOf(list, rec) { const st = stageOf(list), i = st >= 8 ? 7 : st === 6 && triedRescue(rec) ? 6 : st - 1; return lookAt(i); }
-function lookAt(i) { if (i <= 0) return { name: 'dawn-mist', L: reserveLook('dawn-mist') };
-  if (i === 1) return { name: 'dawn-clear', L: reserveLook('dawn-clear') }; if (i === 2) return { name: 'dusk', L: reserveLook('dusk', { k: 0.4 }) };
+// (plan round 1, item 6) the map is never darker or greyer than the level just finished deserved: after the opening the dawn mist is mixed 45 percent
+// towards clear dawn (the mist of not knowing still lies over places not yet visited), and after Follow Ripple the dusk is amber (k 0.15), not blue
+// (plan round 2, item 3) after The Case Board the map is late afternoon turning gold (after-rain mixed 0.6 towards sunset), not evening-indoors. Then one
+// rule for every stage: the map's mean brightness above Florence's band is between 100 and 185 of 255. A stage under 100 is mixed 0.2 (then 0.4) towards
+// clear dawn, a stage over 185 is mixed 0.2 towards after-rain. FIX holds the mixes the measurements needed (NOTES.md, "Round 2, map").
+const FIX = {};
+function lookAt(i) { const o = lookBase(i), f = FIX[Math.max(-1, Math.min(7, i))]; if (!f) return o; return { name: o.name, L: mixLook(o.L, reserveLook(f[0]), f[1]) }; }
+function lookBase(i) { if (i < 0) return { name: 'dawn-mist', L: reserveLook('dawn-mist') }; if (i === 0) return { name: 'dawn-mist', L: mixLook(reserveLook('dawn-mist'), reserveLook('dawn-clear'), 0.45) };
+  if (i === 1) return { name: 'dawn-clear', L: reserveLook('dawn-clear') }; if (i === 2) return { name: 'dusk', L: reserveLook('dusk', { k: 0.15 }) };
   if (i === 3) return { name: 'after-rain', L: mixLook(reserveLook('rain'), reserveLook('after-rain'), 0.45) }; if (i === 4) return { name: 'after-rain', L: reserveLook('after-rain') };
-  if (i === 5) return { name: 'evening-indoors', L: reserveLook('evening-indoors') }; if (i === 6) return { name: 'sunset', L: reserveLook('sunset') };
+  if (i === 5) return { name: 'sunset', L: mixLook(reserveLook('after-rain'), reserveLook('sunset'), 0.6) }; if (i === 6) return { name: 'sunset', L: reserveLook('sunset') };
   return { name: 'dawn-bright', L: reserveLook('dawn-bright') }; }
 function weedOf(list, rec) { if (rescued(rec)) return rec.rescue.patch ? 'patch' : 'none'; if (triedRescue(rec) && stageOf(list) >= 6) return 'grown'; return 'today'; }
 const lifeOf = (list) => (has(7, list) ? 'full' : 'quiet');
@@ -119,14 +127,19 @@ setTimeout(() => watchPressable({ press: '.plate.wdp.open, #ask .btn, #mapbar .b
 function quietPlates() { for (const el of document.querySelectorAll('.plate.wdp.played')) { el.dataset.pressOwn = '';
   const v = playing >= 0 || busy || el.classList.contains('away') ? 'off' : 'quiet'; if (el.dataset.press !== v) el.dataset.press = v; } }
 setInterval(quietPlates, 260);
-let titled = false;
 
 // ---- the camera of the map: from the west, as the direction asks, and steep enough to hold the Ranger Station in the north (left) and the Reedbeds
 // in the south (right). The reserve's sample view (eye -80, 44, 8) left the Ranger Station out of the picture; this one was chosen from test pictures
 // (pictures/try/, QUESTIONS.md).
-const EYE = [-58, 66, -6], AT = [-10, 0, -7]; let FOV = 44;
+// (plan round 1, item 6, 8 Dec 2026) the camera now stands above the North Gate and looks south down the river to the sea. These are the plan's starting
+// values; they have not yet been tuned by the plan's rule (only the eye's height, 38 to 58, and its distance back along the same line), because the
+// pictures for tuning could not be taken (NOTES.md, "Plan round 1"). The earlier camera from the west was eye (-58, 66, -6), aim (-10, 0, -7).
+// (plan round 2, item 3, 9 Dec 2026) the camera is fixed at the main session's test view "d" (pictures/try/r1-cam-d-h58back.jpg), in which the Ranger
+// Station is whole at the bottom middle. There is no further tuning. The shadows cover the land in view (CENTRE, HALF), and the haze is 0.30.
+const EYE = [-58.4, 58, -122.6], AT = [6, 0, 20]; let FOV = 44;
 if (QS.has('cam')) { const v = QS.get('cam').split(',').map(Number); if (v.length === 7 && v.every(Number.isFinite)) { EYE.splice(0, 3, ...v.slice(0, 3)); AT.splice(0, 3, ...v.slice(3, 6)); FOV = v[6]; } }
-const CENTRE = [-6, -4];
+const CENTRE = [0, 0], HALF = QS.has('half') ? +QS.get('half') : 110, HAZE = QS.has('haze') ? +QS.get('haze') : 0.30;
+const LOOKOPT = { centre: CENTRE, half: HALF, haze: HAZE };
 let map = null, busy = false, guardUntil = 0, sayTimer = 0;
 
 // the small pictures on the plates, drawn once on a canvas
@@ -150,11 +163,11 @@ const ARTS = {}; const artOf = (k) => (ARTS[k] = ARTS[k] || plateArt(k));
 const groundY = (x, z) => Math.max(0.15, Math.round(rawGround(x, z) / 0.3) * 0.3);
 function makeMap(list, rec, life = lifeOf(list)) {
   const s = newScene(140); Object.assign(s, { eye: [...EYE], at: [...AT], fov: FOV, minAspect: 1.6 }); cam.near = 0.5;
-  const look = lookOf(list, rec); applyLook(s, look.L, { centre: CENTRE, half: 140, haze: 0.25 });
+  const look = lookOf(list, rec); applyLook(s, look.L, LOOKOPT);
   const st = PLACES.rangerStation, mw = PLACES.meadow;
   const R = buildReserve(s, { weed: weedOf(list, rec), cleared: clearedOf(list, rec), life, large: true,
     people: { ranger: [st.x - 2.4, 1.72, st.z + 4.6, 0], angler: 'jettyAngler', scientist: 'deckScientist', family: [mw.stand[0] + 3, groundY(mw.stand[0] + 3, mw.stand[1] + 2), mw.stand[1] + 2, 0.6] } });
-  applyLook(s, look.L, { centre: CENTRE, half: 140, haze: 0.25 });
+  applyLook(s, look.L, LOOKOPT);
   const M = { s, R, life, look, plates: [], marks: null, alive: alive(s, R), lures: makeLures(THREE, cam, canvas) };
   const POST = new THREE.MeshLambertMaterial({ color: '#6a4a2e' });
   for (let i = 0; i < N; i++) { const P = PLACES[LEVELS[i].place], gy = R.groundAt(P.x, P.z), post = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 1, 8), POST); post.castShadow = true; s.g.add(post);
@@ -162,11 +175,12 @@ function makeMap(list, rec, life = lifeOf(list)) {
     const pl = { i, post, p, key: '', at: [P.x, gy, P.z] };
     // the open plate's post stands in a pulsing yellow ring, so that it can be found among the trees (CLICK-AUDIT.md; no beam, owner 8 Dec 2026)
     pl.lure = M.lures.add(s.g, { x: P.x, y: gy, z: P.z, r: 2.2, beam: 0, can: () => map === M && playing < 0 && !busy && pl.key === 'open' });
-    pl.place = (h, dx = 0, dz = 0) => { const x = pl.at[0] + dx, z = pl.at[2] + dz, g = pl.at[1]; post.scale.y = h; post.position.set(x, g + h / 2, z); p.pos.set(x, g + h, z); pl.lure.g.position.set(x, g + 0.1, z); };
+    pl.place = (h, dx = 0, dz = 0) => { pl.last = [h, dx, dz]; const x = pl.at[0] + dx, z = pl.at[2] + dz, g = pl.at[1]; post.scale.y = Math.max(0.001, h); post.position.set(x, g + h / 2, z); p.pos.set(x, g + h, z); pl.lure.g.position.set(x, g + 0.1, z); };
     pl.place(6); M.plates.push(pl); }
   M.marks = buildMarks(M);
   const T0 = performance.now();
-  s.tick = (t, dt) => { R.tick(t, dt); M.marks.tick(t); M.lures.tick(t);
+  brightCarpet(R);
+  s.tick = (t, dt) => { R.tick(t, dt); M.marks.tick(t); M.lures.tick(t); if (M.pool) M.pool.tick(t);
     if (map === M && !busy && playing < 0) { const a = (2 * Math.PI / 180) * Math.sin(t * 2 * Math.PI / 100), ox = EYE[0] - AT[0], oz = EYE[2] - AT[2]; s.eye = [AT[0] + ox * Math.cos(a) + oz * Math.sin(a), EYE[1], AT[2] - ox * Math.sin(a) + oz * Math.cos(a)]; fit(); }
     if (speech.who) placeSpeech(); };
   void T0; return M; }
@@ -227,7 +241,9 @@ function buildMarks(M) {
       for (const k of sampled) { const S = SAMPLES[k], gl = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 3.2, 14), new THREE.MeshLambertMaterial({ color: '#eaf6f8', transparent: true, opacity: 0.55 })); gl.position.set(S.x, 1.6, S.z); g.add(gl);
         const fill = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 2.0, 14), glowMat(col, 1.5)); fill.position.set(S.x, 1.05, S.z); g.add(fill); const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.4, 14), new THREE.MeshLambertMaterial({ color: '#2a2118' })); cap.position.set(S.x, 3.35, S.z); g.add(cap);
         g.userData.spots.push([[S.x, 3.8, S.z], [S.x, 0, S.z]]); }
-      for (const k of untested) { const S = SAMPLES[k], tag = plate(s, W.notTested, [S.x, 1.2, S.z], 'wdnot'); notTags.push(tag); if (s === mapSceneNow()) $('plates').append(tag.el); }
+      // (plan round 1) an untested place has a thin grey post, as in The Whole Picture, with its "Not tested" tag on top, so the tag never floats alone
+      for (const k of untested) { const S = SAMPLES[k], post = new THREE.Mesh(new THREE.BoxGeometry(0.3, 5.6, 0.3), new THREE.MeshLambertMaterial({ color: '#8a90a0' })); post.position.set(S.x, 2.5, S.z); g.add(post);
+        const tag = plate(s, W.notTested, [S.x, 5.4, S.z], 'wdnot'); tag.el.classList.toggle('hid', !tagsOn()); notTags.push(tag); if (s === mapSceneNow()) $('plates').append(tag.el); }
       const B3 = R.machines.buoys && R.machines.buoys.B3; if (B3 && B3.lift) { const want = !!(wt.buoy3 && wt.buoy3.lifted); if (B3.userData.up !== want) { B3.userData.up = want; B3.lift(want); } } }
     else { const B3 = R.machines.buoys && R.machines.buoys.B3; if (B3 && B3.userData.up) { B3.userData.up = false; B3.lift(false); } }
     // 4. The Whole Picture: the child's ring lies on the water round the trouble, with a lit thread to it from each kind of evidence the child joined
@@ -251,6 +267,98 @@ function buildMarks(M) {
 }
 const mapSceneNow = () => (map && playing < 0 ? map.s : null);
 
+// (plan round 2, item 3) "Not tested": the tag's words show for 4 seconds when the map arrives after Rain on the River, and afterwards only while the
+// pointer is within 60 pixels of its post. The post itself always stays.
+let notUntil = 0, lastPtr = null;
+const tagsOn = () => performance.now() < notUntil;
+function segDist([px, py], [ax, ay], [bx, by]) { const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy, k = L ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / L)) : 0; return Math.hypot(px - ax - dx * k, py - ay - dy * k); }
+function tagsShow() { if (!map || playing >= 0) return; const r = canvas.getBoundingClientRect(), on = tagsOn();
+  for (const t of map.marks.tags) { let near = on; if (!near && lastPtr) near = segDist(lastPtr, project(t.pos.x, t.pos.y, t.pos.z, r), project(t.pos.x, 0, t.pos.z, r)) <= 60; t.el.classList.toggle('hid', !near); } }
+addEventListener('pointermove', (e) => { lastPtr = [e.clientX, e.clientY]; tagsShow(); });
+setInterval(tagsShow, 200);
+// ---- (plan round 2, item 6) the life that returns, seen from the map. Map only: the reserve's files are not changed, and the levels never see this ----------
+// Before the pool is cleared the carpet on the map is the bright green of the rafts. After it is cleared three ducks cross the pool, each with a wake
+// behind it; the kingfisher dives at the pool every 12 seconds with a white splash; and the heron stands at the river's edge in the lower third of the
+// picture, large enough to be seen from the map. All three answer the pointer: the ducks quack and scatter 2 units, the heron lifts its head, the
+// kingfisher gives its call. None has an outline or a yellow fill. ?heron=x,z,scale,turn tries another place for the heron (for checking only).
+const LIFE = { ducks: [[4, 14.6, 13, 2.2], [3, 18.6, 12, 2.6], [5, 22.2, 11, 2.0]], speed: 1.6, wake: 7.5, perch: [16.25, 2.62, -10.8], dive: [8, 15], heron: [8, -76, 2.8, -1.4], first: 2, every: 12, wakePx: 34 };
+if (QS.has('heron')) { const v = QS.get('heron').split(',').map(Number); if (v.length === 4 && v.every(Number.isFinite)) LIFE.heron = v; }
+function brightCarpet(R) { const m = R.weed && R.weed.mesh; if (!m || m.userData.mapTint) return; const old = m.material;
+  const nm = new THREE.MeshLambertMaterial({ color: '#8cc23e', emissive: '#2e4c0a' }); nm.onBeforeCompile = old.onBeforeCompile; m.material = nm; m.userData.mapTint = true; }
+function wakeTex() { const c = document.createElement('canvas'); c.width = 64; c.height = 256; const x = c.getContext('2d');
+  // the duck is at the bottom of the picture; two lines of foam spread from it and fade away behind
+  for (const s of [-1, 1]) { const g = x.createLinearGradient(0, 256, 0, 0); g.addColorStop(0, 'rgba(255,255,255,0.95)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.strokeStyle = g; x.lineWidth = 7; x.lineCap = 'round';
+    x.beginPath(); x.moveTo(32, 250); x.lineTo(32 + s * 28, 4); x.stroke(); }
+  const g2 = x.createLinearGradient(0, 256, 0, 120); g2.addColorStop(0, 'rgba(255,255,255,0.55)'); g2.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g2; x.fillRect(26, 120, 12, 136);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+function poolLife(M, rec) { const want = rescued(rec); if (!!M.pool === want) return; if (!want) { M.pool.stop(); M.pool = null; return; } M.pool = makePoolLife(M); }
+function makePoolLife(M) { const { s, R } = M, A = R.animals || {}, g = new THREE.Group(); s.g.add(g); const made = [], T0 = { t: null };
+  const full = Array.isArray(A.ducks) && A.ducks.length >= 5;
+  const ducks = full ? A.ducks.slice(2, 5) : LIFE.ducks.map(([x, z], k) => { const d = makeDuck(g, [x, 0, z], { large: true, drake: k === 0 }); made.push(d); M.alive.add(d); return d; });
+  const wmat = new THREE.MeshBasicMaterial({ map: wakeTex(), transparent: true, depthWrite: false, toneMapped: false }), WL = LIFE.wake, wgeo = new THREE.PlaneGeometry(2.8, WL); wgeo.rotateX(-Math.PI / 2); wgeo.translate(0, 0, -WL / 2);
+  const D = ducks.map((d, k) => { const [cx, cz, rx, rz] = LIFE.ducks[k], w = new THREE.Mesh(wgeo, wmat); w.position.y = 0.08; g.add(w); return { d, cx, cz, rx, rz, a0: k * 2.1, w, scat: null, home: { p: d.position.clone(), r: d.rotation.y } }; });
+  const wOf = (q) => LIFE.speed / Math.sqrt((q.rx * q.rx + q.rz * q.rz) / 2);
+  // the heron: Old Grey moves to the river's edge in the lower third of the picture and is drawn larger
+  const hn = A.oldGrey, hHome = hn ? { p: hn.position.clone(), r: hn.rotation.y, s: hn.body.scale.x } : null;
+  if (hn) { const [hx, hz, hs, ht] = LIFE.heron; hn.position.set(hx, groundY(hx, hz), hz); hn.rotation.y = ht; hn.body.scale.setScalar(2.5 * hs); }
+  // the kingfisher: Flash sits on its post at Kingfisher Bank and dives at the pool
+  const kf = A.flash, kHome = kf ? { p: kf.position.clone(), r: kf.rotation.y } : null, P = new THREE.Vector3(...LIFE.perch), Q = new THREE.Vector3(LIFE.dive[0], 0, LIFE.dive[1]);
+  if (kf) { kf.position.copy(P); kf.rotation.y = -1.6; }
+  // the splash: a crown of white drops and a short white column, about 3.4 units across
+  const sg = new THREE.Group(), smat = new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }), drops = []; sg.visible = false; sg.position.copy(Q); g.add(sg);
+  for (let k = 0; k < 14; k++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.42), smat); m.userData.a = k / 14 * Math.PI * 2; sg.add(m); drops.push(m); }
+  const col = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.75, 1, 10), smat); sg.add(col);
+  let splashT = -1, dived = -1;
+  const heronLift = () => { if (!hn || hn.userData.lifting) return; hn.userData.lifting = true; voice('heron'); const neck = hn.head && hn.head.parent; const t0 = performance.now();
+    const step = () => { const k = Math.min(1, (performance.now() - t0) / 1400), e = Math.sin(k * Math.PI); if (neck) { neck.rotation.x = -e * 0.35; neck.scale.y = 1 + e * 0.3; } if (k < 1) requestAnimationFrame(step); else { if (neck) { neck.rotation.x = 0; neck.scale.y = 1; } hn.userData.lifting = false; } }; step(); };
+  const kfCall = () => { if (!kf) return; const now = performance.now(); if (now - (kf.userData.called || 0) < 900) return; kf.userData.called = now; voice('kingfisher'); };
+  const scatter = (q, from) => { const now = performance.now() / 1000; if (q.scat && now - q.scat.t0 < 1.2) return; voice('quack'); const dir = new THREE.Vector3(q.d.position.x - from.x, 0, q.d.position.z - from.z); if (dir.lengthSq() < 1e-4) dir.set(1, 0, 0); dir.normalize(); q.scat = { t0: now, dir }; };
+  const acts = new Map(); for (const o of [hn, kf, ...D.map((q) => q.d)]) if (o) acts.set(o, o.act);
+  if (hn) hn.act = async () => heronLift(); if (kf) kf.act = async () => kfCall(); for (const q of D) q.d.act = async () => scatter(q, cam.position);
+  // the pointer: each of the three answers when the pointer comes near it, as well as to a click
+  const near = (e) => { if (map !== M || playing >= 0 || busy) return; const r = canvas.getBoundingClientRect(), p = [e.clientX, e.clientY];
+    for (const q of D) { const c = project(q.d.position.x, q.d.position.y + 0.4, q.d.position.z, r); if (Math.hypot(c[0] - p[0], c[1] - p[1]) < 22) { const ndcp = new THREE.Vector2(((p[0] - r.left) / r.width) * 2 - 1, -((p[1] - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndcp, cam); const hit = new THREE.Vector3(); ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit); scatter(q, hit); } }
+    if (hn) { const b = boxPx(hn, r); if (b && p[0] > b[0] - 6 && p[0] < b[2] + 6 && p[1] > b[1] - 6 && p[1] < b[3] + 6) heronLift(); }
+    if (kf && kf.visible) { const c = project(kf.position.x, kf.position.y, kf.position.z, r); if (Math.hypot(c[0] - p[0], c[1] - p[1]) < 20) kfCall(); } };
+  canvas.addEventListener('pointermove', near);
+  function tick(t) { if (T0.t == null) T0.t = t; const el = t - T0.t, now = performance.now() / 1000;
+    for (const q of D) { const a = q.a0 + el * wOf(q), x = q.cx + Math.cos(a) * q.rx, z = q.cz + Math.sin(a) * q.rz, vx = -Math.sin(a) * q.rx, vz = Math.cos(a) * q.rz, head = Math.atan2(vx, vz);
+      let ox = 0, oz = 0; if (q.scat) { const k = now - q.scat.t0, m = k < 0.5 ? ease(k / 0.5) : Math.max(0, 1 - (k - 0.5) / 3); ox = q.scat.dir.x * 2 * m; oz = q.scat.dir.z * 2 * m; if (k > 3.5) q.scat = null; }
+      q.d.position.set(x + ox, 0, z + oz); q.d.rotation.y = head; q.w.position.set(x + ox, 0.08, z + oz); q.w.rotation.y = head;
+      // the wake is drawn at least 30 pixels long in the picture (34 is aimed at), however the duck turns: where its way runs away from the camera the
+      // wake is drawn longer, up to three times
+      const r = canvas.getBoundingClientRect(), a2 = project(x + ox, 0, z + oz, r), b2 = project(x + ox - Math.sin(head) * WL, 0, z + oz - Math.cos(head) * WL, r), px = Math.hypot(a2[0] - b2[0], a2[1] - b2[1]);
+      q.w.scale.z = px > 1 ? Math.min(3, Math.max(1, LIFE.wakePx / px)) : 1; }
+    if (kf) { const ph = el < LIFE.first ? -1 : (el - LIFE.first) % LIFE.every, n = el < LIFE.first ? -1 : Math.floor((el - LIFE.first) / LIFE.every), up = new THREE.Vector3(Q.x, 5, Q.z);
+      kf.visible = true; kf.flying = ph >= 0 && ph < 4.5;
+      if (ph >= 0 && ph < 1.6) { const k = ease(ph / 1.6); kf.position.lerpVectors(P, up, k); kf.position.y += Math.sin(k * Math.PI) * 2; kf.rotation.y = Math.atan2(Q.x - P.x, Q.z - P.z); }
+      else if (ph >= 1.6 && ph < 1.85) { kf.position.set(Q.x, 5 - 5.5 * ((ph - 1.6) / 0.25), Q.z); }
+      else if (ph >= 1.85 && ph < 2.5) { kf.visible = false; if (dived !== n) { dived = n; splashT = t; R.ring(Q.x, Q.z, 1.6); voice('plop'); } }
+      else if (ph >= 2.5 && ph < 4.5) { const k = ease((ph - 2.5) / 2); kf.position.lerpVectors(Q, P, k); kf.position.y += Math.sin(k * Math.PI) * 3; kf.rotation.y = Math.atan2(P.x - Q.x, P.z - Q.z); }
+      else { kf.position.copy(P); kf.rotation.y = -1.6; } }
+    const sk = splashT < 0 ? 1 : (t - splashT) / 0.9; sg.visible = sk < 1;
+    if (sg.visible) { const e = Math.sin(sk * Math.PI); for (const m of drops) { const rr = 0.6 + 1.1 * ease(Math.min(1, sk * 1.4)); m.position.set(Math.cos(m.userData.a) * rr, 0.2 + 2.0 * e * (0.7 + 0.3 * Math.sin(m.userData.a * 3)), Math.sin(m.userData.a) * rr); m.scale.setScalar(1 - sk * 0.5); }
+      col.scale.set(1, Math.max(0.01, 2.4 * e), 1); col.position.y = 1.2 * e; } }
+  function stop() { canvas.removeEventListener('pointermove', near); s.g.remove(g); for (const d of made) { M.alive.remove(d); d.parent && d.parent.remove(d); }
+    for (const [o, a] of acts) o.act = a;
+    for (const q of D) if (!made.includes(q.d)) { q.d.position.copy(q.home.p); q.d.rotation.y = q.home.r; }
+    if (hn) { hn.position.copy(hHome.p); hn.rotation.y = hHome.r; hn.body.scale.setScalar(hHome.s); } if (kf) { kf.position.copy(kHome.p); kf.rotation.y = kHome.r; kf.visible = true; kf.flying = false; } }
+  // for checking: where the three are in the picture, in pixels
+  function info() { const r = canvas.getBoundingClientRect(), P2 = (v) => project(v.x, v.y, v.z, r).map(Math.round);
+    const ducksPx = D.map((q) => { const a = q.d.position.clone(), f = new THREE.Vector3(Math.sin(q.d.rotation.y), 0, Math.cos(q.d.rotation.y)), b = a.clone().addScaledVector(f, -WL * q.w.scale.z), pa = P2(a), pb = P2(b); return { at: pa, wakeEnd: pb, wakePx: Math.round(Math.hypot(pa[0] - pb[0], pa[1] - pb[1])) }; });
+    const hb = hn ? boxPx(hn, r) : null; let sp = null;
+    if (sg.visible) { const xs = [], ys = []; for (const m of drops) { const v = m.getWorldPosition(new THREE.Vector3()), c = P2(v); xs.push(c[0]); ys.push(c[1]); } sp = { box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], across: Math.max(...xs) - Math.min(...xs) + 6 }; }
+    return { picture: [Math.round(r.top), Math.round(r.bottom)], ducks: ducksPx, heron: hb ? { box: hb.map(Math.round), tall: Math.round(hb[3] - hb[1]) } : null,
+      kingfisher: kf ? { at: P2(kf.position), visible: kf.visible } : null, splash: sp }; }
+  return { tick, stop, info, heronBox: () => (hn ? boxPx(hn, canvas.getBoundingClientRect()) : null) }; }
+function boxPx(obj, r) { const b = new THREE.Box3().setFromObject(obj); if (b.isEmpty()) return null; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) { const c = project(x, y, z, r); x0 = Math.min(x0, c[0]); y0 = Math.min(y0, c[1]); x1 = Math.max(x1, c[0]); y1 = Math.max(y1, c[1]); }
+  return [x0, y0, x1, y1]; }
+// (plan round 2, item 3) the last map, after The River at Dawn: it holds for 3 seconds with Florence's sentence and no small buttons, then the buttons of
+// #mapbar fade in over 0.4 seconds (game.css)
+let barTimer = 0;
+function holdBar(on, sec = 0) { clearTimeout(barTimer); const b = $('mapbar'); b.classList.toggle('held', on); if (on && sec) barTimer = setTimeout(() => b.classList.remove('held'), sec * 1000); }
+
 // ---- the people on the map, and what they say while the pointer rests on them (game/BRIEF.md "People on the map") ----------------------------------
 const speech = { who: null };
 const LINES = { ranger: () => 'Follow the evidence, detective.', angler: () => (rescued(readRecord()) ? 'They are biting again!' : 'Still nothing in the pool.'), scientist: () => 'A reading is only as good as its sensor.' };
@@ -269,20 +377,31 @@ function stylePlates(M) { const rec = readRecord(); for (const pl of M.plates) {
   // a locked plate is told only: no fill, edge or shadow, its name shows under the pointer; a finished plate keeps its tick but has no shine (game.css)
   if (st === 'locked') { pl.p.el.dataset.told = 'picture'; delete pl.p.el.dataset.press; } else delete pl.p.el.dataset.told;
   if (st === 'played') pl.p.el.dataset.pressShine = 'no'; else { delete pl.p.el.dataset.pressShine; delete pl.p.el.dataset.pressOwn; if (pl.p.el.dataset.press === 'quiet') delete pl.p.el.dataset.press; }
-  pl.p.el.innerHTML = `<img alt="" src="${artOf(LEVELS[i].pic)}"><span class="nm">${esc(LEVELS[i].name)}</span>${st === 'played' ? '<i class="tick" aria-label="played"></i>' : st === 'locked' ? '<i class="lock" aria-hidden="true"></i>' : ''}`; } }
-function showPlates(on) { if (!map) return; for (const pl of map.plates) { pl.p.el.classList.toggle('away', !on); pl.post.visible = on; } }
-function unclutter() { if (!map || playing >= 0) return; resize(); const r = canvas.getBoundingClientRect(); if (r.width < 100 || r.height < 100) return; const M = map, s = M.s, save = [...s.eye]; s.eye = [...EYE]; fit();
+  pl.p.el.innerHTML = `<img alt="" src="${artOf(LEVELS[i].pic)}"><span class="nm">${esc(LEVELS[i].name)}</span>${st === 'played' ? '<i class="tick" aria-label="played"></i>' : st === 'locked' ? '<i class="lock" aria-hidden="true"></i>' : ''}`;
+  // (plan round 1, item 6) a plate not yet reached is not drawn at all, nor its post: its place lies under the mist (game.css hides the plate)
+  pl.post.visible = st !== 'locked' && !pl.p.el.classList.contains('away'); } }
+function showPlates(on) { if (!map) return; for (const pl of map.plates) { pl.p.el.classList.toggle('away', !on); pl.post.visible = on && pl.key !== 'locked'; } }
+// (plan round 1, item 6) a finished plate is a small round badge with no name; its name shows beside it as white words, and the badge grows a little,
+// while the pointer is within 50 pixels of it (game.css .near)
+addEventListener('pointermove', (e) => { for (const el of document.querySelectorAll('.plate.wdp.played')) { const q = el.getBoundingClientRect();
+  const dx = Math.max(q.left - e.clientX, 0, e.clientX - q.right), dy = Math.max(q.top - e.clientY, 0, e.clientY - q.bottom); el.classList.toggle('near', q.width > 0 && Math.hypot(dx, dy) <= 50); } });
+function unclutter() { if (!map || playing >= 0) return; resize(); const r = canvas.getBoundingClientRect(); if (r.width < 100 || r.height < 100) return; const M = map, s = M.s, save = [...s.eye]; s.eye = [...EYE]; fit(); cam.updateMatrixWorld();
   const P = (p) => project(p[0], p[1], p[2], r), GAP = 10;
   const keep = [...document.querySelectorAll('#mapbar .btn')].filter((el) => el.offsetParent && el.getBoundingClientRect().width).map((el) => { const q = el.getBoundingClientRect(); return [q.left - 8, q.top - 8, q.right + 8, q.bottom + 8]; });
   for (const who of ['ranger', 'angler', 'scientist', 'family']) { const o = M.R.people[who]; if (!o || !o.getWorldPosition) continue; const v = o.getWorldPosition(new THREE.Vector3()), c = P([v.x, v.y + 3.5, v.z]); keep.push([c[0] - 16, c[1] - 22, c[0] + 16, c[1] + 22]); }
+  // (plan round 2, item 6) the heron at the river's edge stays clear of every badge
+  if (M.pool) { const hb = M.pool.heronBox(); if (hb) keep.push([hb[0] - 10, hb[1] - 10, hb[2] + 10, hb[3] + 10]); }
   // a "Not tested" tag whose point sits so near the edge that the tag would go past the window is not shown (the sampled tubes stay)
   for (const t of M.marks.tags) { const c = P([t.pos.x, t.pos.y, t.pos.z]), w = (t.el.offsetWidth || 110) / 2 + 8; t.hide = c[0] - w < r.left || c[0] + w > r.right || c[1] - 40 < r.top || c[1] > r.bottom; t.el.style.display = t.hide ? 'none' : ''; }
   for (const t of M.marks.tags) { const q = t.el.getBoundingClientRect(); if (q.width) keep.push([q.left - 4, q.top - 4, q.right + 4, q.bottom + 4]); }
   // a long mark (a way on the river, the ring) keeps a small box round each of its points clear, so that the plates do not hide it
   for (const pts of M.marks.spots()) { const q = pts.map(P), xs = q.map((p) => p[0]), ys = q.map((p) => p[1]); if (pts.length > 3) { for (const [x, y] of q) keep.push([x - 9, y - 9, x + 9, y + 9]); continue; } keep.push([Math.min(...xs) - 6, Math.min(...ys) - 6, Math.max(...xs) + 6, Math.max(...ys) + 6]); }
-  const meet = (a, b, g = 0) => Math.max(0, Math.min(a[2], b[2]) + g - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) + g - Math.max(a[1], b[1]));
-  const boxAt = (pl, h, dx, dz) => { const c = P([pl.at[0] + dx, pl.at[1] + h, pl.at[2] + dz]), w = pl.p.el.offsetWidth || 220, hh = pl.p.el.offsetHeight || 70; return [c[0] - w / 2, c[1] - hh, c[0] + w / 2, c[1]]; };
-  const opts = M.plates.map((pl) => { const list = []; for (const h of [1.5, 3, 5, 7, 9, 12, 15, 19, 24]) for (const dx of [0, -4, 4, -8, 8, -13, 13, -18, 18, -24, 24]) for (const dz of [0, -4, 4, -8, 8, -13, 13, -18, 18, 24]) { const b = boxAt(pl, h, dx, dz); list.push({ h, dx, dz, b, d: Math.abs(h - 6) * 4 + (Math.abs(dx) + Math.abs(dz)) * 4 }); } return list; });
+  const meet = (a, b, g = 0) => (a[2] <= a[0] || b[2] <= b[0] ? 0 : 1) * Math.max(0, Math.min(a[2], b[2]) + g - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) + g - Math.max(a[1], b[1]));
+  const boxAt = (pl, h, dx, dz) => { if (pl.key === 'locked') return [r.left + 100, r.top + 100, r.left + 100, r.top + 100];   // not drawn, so it takes no room
+    const c = P([pl.at[0] + dx, pl.at[1] + h, pl.at[2] + dz]), w = pl.p.el.offsetWidth || 220, hh = pl.p.el.offsetHeight || 70; return [c[0] - w / 2, c[1] - hh, c[0] + w / 2, c[1]]; };
+  // (round 2, map) finer steps near the post, so that with the camera of round 2 a plate can find room between marks that stand close together
+  const STEPS = [0, -2, 2, -4, 4, -6, 6, -8, 8, -10, 10, -13, 13, -16, 16, -18, 18, -21, 21, -24, 24];
+  const opts = M.plates.map((pl) => { const list = []; for (const h of [1.5, 2.5, 3, 4, 5, 6, 7, 8, 9, 10.5, 12, 13.5, 15, 17, 19, 21.5, 24]) for (const dx of STEPS) for (const dz of STEPS) { const b = boxAt(pl, h, dx, dz); list.push({ h, dx, dz, b, d: Math.abs(h - 6) * 4 + (Math.abs(dx) + Math.abs(dz)) * 4 }); } return list; });
   // the open plate hops up to ten pixels and glows while it waits (pressable.css), so it keeps more room from the top and the sides
   const out = (b) => (b[0] < r.left + 12 || b[2] > r.right - 12 || b[1] < r.top + 18 || b[3] > r.bottom - 6 ? 1e6 : 0);
   const pick = opts.map((list) => list[0]);
@@ -290,14 +409,14 @@ function unclutter() { if (!map || playing >= 0) return; resize(); const r = can
   for (let round = 0; round < 8; round++) for (let k = 0; k < pick.length; k++) { let best = pick[k], bc = cost(k, best); for (const o of opts[k]) { const c = cost(k, o); if (c < bc) { bc = c; best = o; } } pick[k] = best; }
   M.plates.forEach((pl, k) => pl.place(pick[k].h, pick[k].dx, pick[k].dz));
   const clash = []; pick.forEach((o, k) => { if (out(o.b)) clash.push(`${LEVELS[k].name}: the edge`); keep.forEach((q) => { if (meet(o.b, q) > 0.4 * (q[2] - q[0]) * (q[3] - q[1])) clash.push(`${LEVELS[k].name}: a button, a face or a mark (${q.map(Math.round)})`); }); pick.forEach((p, m) => { if (m > k && meet(o.b, p.b, 4)) clash.push(`${LEVELS[k].name} and ${LEVELS[m].name}`); }); });
-  s.eye = save; fit(); window.game.clash = clash; }
+  s.eye = save; fit(); cam.updateMatrixWorld(); window.game.clash = clash; }
 new ResizeObserver(() => { if (map && playing < 0) requestAnimationFrame(unclutter); }).observe(view);
 
 // ---- showing the map, and the arrival of the change ---------------------------------------------------------------------------------------------------
 function setReserve(list, rec, now = true) { const M = map, R = M.R;
   const cl = clearedOf(list, rec); R.mist.set(cl); G.uStory.value = cl === 'all' ? 0 : 0.5;
-  R.weed.setSize(weedOf(list, rec), now ? 0 : 2); const lk = lookOf(list, rec); M.look = lk; applyLook(M.s, lk.L, { centre: CENTRE, half: 140, haze: 0.25 });
-  M.marks.set(rec, list); }
+  R.weed.setSize(weedOf(list, rec), now ? 0 : 2); const lk = lookOf(list, rec); M.look = lk; applyLook(M.s, lk.L, LOOKOPT);
+  M.marks.set(rec, list); poolLife(M, rec); }
 function showMap(before = null, listBefore = null) {
   const rec = readRecord(); played = doneOf(); const oldRec = before || rec, oldList = listBefore || played;
   app.classList.remove('asleep'); $('play').hidden = true; $('hold').replaceChildren(); mute(false);
@@ -305,7 +424,7 @@ function showMap(before = null, listBefore = null) {
   setScene(map.s); for (const t of map.marks.tags) if (!t.el.isConnected) $('plates').append(t.el);
   Object.assign(map.s, { eye: [...EYE], at: [...AT], fov: FOV }); setReserve(oldList, oldRec, true); for (const t of map.marks.tags) if (!t.el.isConnected) $('plates').append(t.el);
   for (const pl of map.plates) pl.key = ''; stylePlates(map); say(florence(oldList, oldRec)); ambience(map.look.name, 'map');
-  if (!titled) { titled = true; showTitle(view, '', W.title); }   // the game's name as plain words for three seconds, the first time the map shows
+  // (plan round 2, item 3) the game's name is no longer shown over the map at all (the levels keep their own titles)
   requestAnimationFrame(unclutter);
   const changed = JSON.stringify(rec) !== JSON.stringify(oldRec) || oldList.join() !== played.join();
   if (!before || !changed) { finishArrival(rec); return; }
@@ -327,20 +446,27 @@ async function arrive(rec, oldRec, oldList) {
   R.weed.setSize(weedOf(list, rec), 2);
   // the new marks, and each changed level's mark grows in
   const oldGroups = new Set(Object.keys(M.marks.groups).filter((i) => oldList.includes(+i)).map(Number));
-  M.marks.set(rec, list); for (const t of M.marks.tags) if (!t.el.isConnected) $('plates').append(t.el);
+  notUntil = stageOf(list) === 4 ? Infinity : 0; if (stageOf(list) >= 8) holdBar(true);
+  M.marks.set(rec, list); poolLife(M, rec); for (const t of M.marks.tags) if (!t.el.isConnected) $('plates').append(t.el);
   const fresh = Object.entries(M.marks.groups).filter(([i]) => !oldGroups.has(+i) || JSON.stringify(partsOf(rec, +i)) !== JSON.stringify(partsOf(oldRec, +i))).map(([, g]) => g);
   for (const t of M.marks.tags) t.el.style.opacity = '0';
   const grow = (k) => { const e = ease(k); for (const g of fresh) g.scale.set(Math.max(0.001, e), Math.max(0.001, e), Math.max(0.001, e)); for (const t of M.marks.tags) t.el.style.opacity = String(e); };
   // fresh groups grow from their own centre, so each is moved to grow round where it stands
   for (const g of fresh) { const b = new THREE.Box3().setFromObject(g), c = b.isEmpty() ? new THREE.Vector3() : b.getCenter(new THREE.Vector3()); c.y = 0; for (const ch of g.children) ch.position.sub(c); g.position.copy(c); }
   grow(0);
-  await tw(2, (k) => { grow(k); const L = shower ? (k < 0.5 ? mixLook(before.L, shower, ease(k * 2)) : mixLook(shower, after.L, ease(k * 2 - 1))) : mixLook(before.L, after.L, ease(k)); applyLook(M.s, L, { centre: CENTRE, half: 140, haze: 0.25 }); });
-  if (me !== arrivals) return; grow(1); M.look = after; applyLook(M.s, after.L, { centre: CENTRE, half: 140, haze: 0.25 }); ambience(after.name, 'map');
+  await tw(2, (k) => { grow(k); const L = shower ? (k < 0.5 ? mixLook(before.L, shower, ease(k * 2)) : mixLook(shower, after.L, ease(k * 2 - 1))) : mixLook(before.L, after.L, ease(k)); applyLook(M.s, L, LOOKOPT); });
+  if (me !== arrivals) return; grow(1); M.look = after; applyLook(M.s, after.L, LOOKOPT); ambience(after.name, 'map');
   window.game.halfway = true; await holdForPicture(); window.game.halfway = false;
-  window.game.lastArrival = (performance.now() - T0) / 1000; finishArrival(rec); }
+  window.game.lastArrival = (performance.now() - T0) / 1000;
+  // (plan round 1, item 6) the plate that has just opened rises out of the ground on its post over 0.6 seconds and lands with a soft thud
+  const risen = M.plates.filter((pl) => !has(pl.i, list) && isOpen(pl.i, list, rec) && !isOpen(pl.i, oldList, oldRec));
+  finishArrival(rec);
+  if (risen.length) requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => { if (me !== arrivals || map !== M) return;
+    for (const pl of risen) { const [h, dx, dz] = pl.last || [6, 0, 0]; pl.place(0.001, dx, dz); tw(0.6, (k) => pl.place(h * ease(k), dx, dz)).then(() => { pl.place(h, dx, dz); beep(110, 0.14, 'sine', 0.09); }); } }))); }
 const partsOf = (rec, i) => PARTS[i].map((k) => rec[k]);
 const holdForPicture = () => new Promise((go) => { if (!window.game.hold) return go(); const w = () => { if (!window.game.hold) go(); else setTimeout(w, 100); }; w(); });
 function finishArrival(rec) { busy = false; window.game.arriving = false; if (!map) return; for (const t of map.marks.tags) t.el.style.opacity = '';
+  const st = stageOf(played); notUntil = st === 4 ? performance.now() + 4000 : 0; tagsShow(); holdBar(st >= 8, 3);
   for (const pl of map.plates) pl.key = ''; stylePlates(map); say(florence(played, rec)); requestAnimationFrame(() => requestAnimationFrame(unclutter)); showPlates(true); guardUntil = performance.now() + 600; window.game.mapShown++; music(); }
 function say(text, hold = 0) { clearTimeout(sayTimer); ui({ step: W.title, say: [text], tray: [], over: '' });
   if (hold) sayTimer = setTimeout(() => { if (playing < 0 && !busy) ui({ step: W.title, say: [florence(played, readRecord())], tray: [], over: '' }); }, hold); }
@@ -409,6 +535,7 @@ window.game = { LEVELS, counts, mapShown: 0, arriving: false, hold: false, halfw
     return t; },
   marks: () => (map ? { groups: Object.keys(map.marks.groups).map(Number), tags: map.marks.tags.length, look: map.look.name, weed: map.R.weed.size, life: map.life, story: G.uStory.value } : null),
   speech: () => ($('wdsay').hidden ? '' : $('wdsay').textContent),
+  life: () => (map && map.pool ? map.pool.info() : null), tagPosts: () => (map ? map.marks.tags.map((t) => project(t.pos.x, t.pos.y * 0.5, t.pos.z, canvas.getBoundingClientRect()).map(Math.round)) : []), tagsShown: () => (map ? map.marks.tags.map((t) => !t.el.classList.contains('hid')) : []), barHeld: () => $('mapbar').classList.contains('held'),
   music: () => ({ heard, on: musicOn(), now: musicNow(), want: tune() }) };
 
 // ---- the ready-made record when levels 0 to n-1 are done (game/BRIEF.md, the briefs' sample paths), for ?map= and ?step= ----------------------------

@@ -12,7 +12,7 @@ import * as N from './night.js';
 import { makeScene } from './scene.js';
 
 const PART = '5-blackout-challenge', LEVEL = 5, NEXT = QS.get('next'), FRAMED = window.parent !== window, SPEED = +QS.get('speed') || 1;
-setPlace({ number: 6, town: 'Power City,', level: 'Blackout Challenge', label: 'This is a trial level. Its words are placeholders.' });
+setPlace({ number: 6, town: 'Power City,', level: 'Blackout Challenge', label: '' });
 
 // ---- the record powercity.v1 -------------------------------------------------------------------------------------------------------------
 const REC = 'powercity.v1';
@@ -53,9 +53,11 @@ const W = {
   dark: 'The jars have run out. The homes are dark, and the hospital is running on its own battery.',   // added
   engineRun: 'The Old Engine is making 1 jar, and pollution with it.',   // added
   gauge: 'The gauge on the wall says 10 jars. A moment ago the jars were lower, and nothing has filled them since. That does not fit. A gauge is a machine, and lightning can make a machine stick. Let us look at the jars ourselves.',
-  gaugeB: 'Look at the jars', jarsAsk: 'Click the highest jar that is still glowing.', noneB: 'None are glowing',
+  gaugeB: 'Look at the jars', jarsAsk: 'Count the glowing jars from the left, then click the last one that is glowing.', noneB: 'None are glowing',
   mended: (j) => `The jars hold ${j}, not 10. You checked the machine with your own eyes.`,
-  wrongJar: 'Look again. Count the jars that are glowing, from the left.',
+  wrongJar: 'Not that one. Start at the left and count the glowing jars. The last one you count is the jar to click.',
+  // the words after the figure of jars left under each small picture of the night (WORDS-WRITTEN.md 1, 9 Dec 2026); for none there is no figure
+  jarsLeft: (n) => (n === 0 ? 'No jars left' : n === 1 ? ' jar left' : ' jars left'),
   notYet: (j) => `The new guess said the storm might ease at about 3:00. It has not eased yet. That is still inside the 'not sure' band. The jars hold ${j}.`,
   dawn: 'The wind is back, at the late end of the Forecaster\'s band. Bring the city back. Click each place that is waiting.',
   strip: 'Here is your night, from 21:00 to first light.',   // added
@@ -75,6 +77,8 @@ const decide = (what) => { C.decisions++; pc.log.push(what); acted(); };
 const moveOn = (what) => { C.moveOn++; pc.log.push(`(on) ${what}`); acted(); };
 const sleep = (sec) => new Promise((r) => setTimeout(r, sec * 1000 / SPEED));
 const until = (fn) => new Promise((r) => { const f = () => (fn() ? r() : setTimeout(f, 40)); f(); });
+// the arrival of a piece of the screen: its own finite animations (endless waiting effects are not waited for); 8 seconds is only a safety limit
+const animsDone = (el, cap = 8) => (!el ? Promise.resolve() : Promise.race([Promise.all(el.getAnimations({ subtree: true }).filter((a) => !a.effect || a.effect.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, cap * 1000))]));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // ---- the scene ---------------------------------------------------------------------------------------------------------------------------------
@@ -82,6 +86,9 @@ const SC = makeScene(COL), { s, city, cams } = SC, snd = city.snd;
 city.lightAll(1, true); city.light('school', 0.25, true); city.light('terraces', 0.1, true); city.light('workshops', 0.4, true); city.light('shops', 0.8, true);
 city.setWind(1); city.setRain(0.35); city.setWet(0.6); city.flow('ridge', 5);
 SC.setGuess(false);
+// (proud plan item 8) the jars' light at two thirds of its built brightness in this level, so that each glowing jar shows as its own shape in the
+// child's colour through the glass roof, with the copper hoops between the jars
+city.setJarBright(2 / 3);
 
 // one number of jars, held here; everything reads it. The stuck gauge is the only thing allowed to differ (BRIEF.md, "three things", 1)
 let J = N.START, gaugeStuck = false;
@@ -142,7 +149,7 @@ const FCB = el('fcb', esc(W.fcB), 'button'); FCB.type = 'button'; FCB.hidden = t
 const JR = Array.from({ length: 10 }, (_, k) => { const r = el('ring jring', '', 'button'); r.type = 'button'; r.dataset.jar = k; r.setAttribute('aria-label', `Jar ${k + 1}`); r.addEventListener('click', () => onJar(k)); return r; });
 const NONE = el('noneplate', esc(W.noneB), 'button'); NONE.type = 'button'; NONE.addEventListener('click', () => onJar(-1));
 // the flash of lightning in the room, raindrops on the glass that run from the pointer, the strip of small pictures, and the earlier strips
-const FLASH = el('flash'); const DROPS = el('drops', '', 'canvas'); const STRIP = el('strip'); STRIP.hidden = true; const OLD = el('old'); OLD.hidden = true;
+const BOLT = el('boltcv', '', 'canvas'); const FLASH = el('flash'); const DROPS = el('drops', '', 'canvas'); const STRIP = el('strip'); STRIP.hidden = true; const OLD = el('old'); OLD.hidden = true;
 
 // ---- the band --------------------------------------------------------------------------------------------------------------------------------
 const CLOCK = document.createElement('div'); CLOCK.className = 'clockbox'; CLOCK.innerHTML = '<b>21:00</b><small></small>'; const dClock = CLOCK.querySelector('b'), dCount = CLOCK.querySelector('small');
@@ -189,6 +196,7 @@ setSky(21, 0.35); setClock(21);
 const isOn = (id) => { if (step === 'dawn' || step === 'dawnrun') return !backOn.has(id); if (id === 'homes') return !darkNow; if (id === 'hospital') return !hospitalBattery; if (id === 'stadium') return part <= 1 && !waits.stadium && !darkNow; return !waits[id] && !darkNow; };
 function lights(now = false) {
   city.light('trams', isOn('trams') ? 1 : 0.06, now); city.light('glasshouses', isOn('glasshouses') ? 1 : 0.04, now); city.light('wheel', isOn('wheel') ? 1 : 0.05, now); city.light('stadium', isOn('stadium') ? 1 : 0, now);
+  SC.setFloods(isOn('stadium'));   // (proud plan round 2, item 1, part 5) the floodlight heads are dark while the stadium waits or is dark
   const homes = isOn('homes'); city.light('homes', homes ? 1 : 0.03, now); city.light('bakery', homes ? 0.7 : 0.05, now); city.light('school', homes ? 0.25 : 0.02, now); SC.setBay(homes ? 1 : 0);
   // in a dark part the whole city goes dark, the blocks of homes and workshops, the shops and the square's lamps too, all but the hospital (QUESTIONS.md)
   city.light('workshops', homes ? 1 : 0.04, now); city.light('shops', homes ? 1 : 0.05, now); city.light('square', homes ? 1 : 0.05, now);
@@ -207,7 +215,29 @@ function flows(run = false, use = 0) {
 
 // ---- lightning: far off from 23:00, lighting the whole room white for an instant, with thunder two seconds after -------------------------------
 let nextBolt = Infinity;
-function bolt(near = false, at = null) { city.flash(at || [(Math.random() - 0.5) * 260, (Math.random() < 0.5 ? -1 : 1) * (120 + Math.random() * 60)]); FLASH.classList.remove('go'); void FLASH.offsetWidth; FLASH.classList.add('go'); if (near) FLASH.classList.add('near'); else FLASH.classList.remove('near'); snd.thunder(2); }
+// (proud plan item 6) every strike draws a forked bolt in the sky in screen pixels, a core 3 pixels wide in #eef2ff with a soft blue-white glow 14
+// pixels wide, on the canvas BOLT behind the wall; while it shows, the wall of the Watch Room turns to a dark silhouette (the class "strike")
+city.sky.screenBolt = true;
+const bctx = BOLT.getContext('2d');
+function drawBolt() { const w = view.clientWidth, h = view.clientHeight; if (BOLT.width !== w || BOLT.height !== h) { BOLT.width = w; BOLT.height = h; } bctx.clearRect(0, 0, w, h);
+  const on = city.sky.striking && (camMode === 'window' || camMode === 'turning'); WALL.classList.toggle('strike', on); if (!on) return;
+  const all = city.sky.boltPaths.map((p) => p.map((v) => proj([v.x, v.y, v.z]))), ok = (q) => q.every((pt) => pt[2] < 1);
+  const line = (q) => { bctx.beginPath(); q.forEach((pt, i) => (i ? bctx.lineTo(pt[0], pt[1]) : bctx.moveTo(pt[0], pt[1]))); bctx.stroke(); };
+  bctx.lineJoin = 'round'; bctx.lineCap = 'round';
+  // (proud plan round 2, item 1, part 4) a bolt the child cannot miss: the main bolt has a core 5 pixels wide in white and a glow 22 pixels wide in
+  // rgba(170, 195, 255, 0.8); its side forks have a core 3 pixels wide and a glow 12 pixels wide
+  const main = all.slice(0, 1).filter(ok), forks = all.slice(1).filter(ok);
+  const glow = (q, wd) => { bctx.save(); bctx.strokeStyle = 'rgba(170, 195, 255, 0.8)'; bctx.lineWidth = wd; bctx.shadowColor = 'rgba(190, 210, 255, 0.9)'; bctx.shadowBlur = 10; q.forEach(line); bctx.restore(); };
+  glow(forks, 12); glow(main, 22);
+  bctx.strokeStyle = '#ffffff'; bctx.lineWidth = 3; forks.forEach(line); bctx.lineWidth = 5; main.forEach(line); }
+// (proud plan round 2, item 1, part 4) a strike seen from the east window comes down at [170, z] with z from -70 to 30, and from the west window at
+// [-170, z] with z from -60 to 40, so that the bolt stands in the open sky beside the night ribbon's card and the gauge: its top must lie between 130
+// and 370 pixels across, or between 910 and 1140, at 1280 wide (the same parts of the width at other sizes). z is chosen again up to ten times.
+function boltPlace() { const east = viewNow !== 'west', w = view.clientWidth || 1280, f = w / 1280; let a = null;
+  for (let n = 0; n < 11; n++) { a = east ? [170, -70 + Math.random() * 100] : [-170, -60 + Math.random() * 100]; const x = proj([a[0], 90, a[1]])[0];
+    if ((x >= 130 * f && x <= 370 * f) || (x >= 910 * f && x <= 1140 * f)) break; }
+  return a; }
+function bolt(near = false) { city.flash(boltPlace()); FLASH.classList.remove('go'); void FLASH.offsetWidth; FLASH.classList.add('go'); if (near) FLASH.classList.add('near'); else FLASH.classList.remove('near'); snd.thunder(2); }
 function stormLevel(k) { windNow = 0; city.setWind(0); city.setRain(k); city.setWet(1); snd.wind(0.6 + 0.4 * k); snd.rain(0.5 + 0.5 * k); }
 
 // ---- step 1 and 2: asking the places which could wait ---------------------------------------------------------------------------------------------
@@ -234,12 +264,12 @@ async function beginNight() {
   step = 'part0'; busy(true); say(W.begin, W.part0); counter = W.canWait(3); band(); canTurn = false; refreshButtons();
   nowPart = 0; drawRibbon(); flows(true, 0);
   await runClock(21, 23, 8); bright[0] = 'wind'; drawRibbon(); beep(520, 0.1);
-  curStrip = [snapPic()]; tryParts = [{ end: 7, dark: false }];
+  curStrip = [snapPic()]; tryParts = [{ end: 7, dark: false }]; curRows = [rowOf(0, {}, false, 7)];
   // 23:00: three seconds in, lightning strikes far off, every light flickers, a cut to the family at their window, and the night stops
   part = 1; nowPart = 1; drawRibbon(); setRings([]); counter = '';
   setSky(23, 0.75); stormLevel(0.8); city.setTurbineGlow(0); SC.feather(0);
   await runClock(23, 23.75, 3);
-  bolt(true, [-150, -40]); flicker(); say(W.flicker);
+  bolt(true); flicker(); say(W.flicker);
   await cut('family', 2, () => { SC.setBay(0.15); setTimeout(() => SC.setBay(1), 260); setTimeout(() => SC.setBay(0.3), 520); setTimeout(() => SC.setBay(1), 700); });
   // the real night: the wind has grown into a storm, and the turbines have stopped with their blades edge-on
   turbinesStop(); busy(false);
@@ -300,7 +330,7 @@ async function runPart() {
     return k >= 1; });
   await cutting; cutting = null;
   setJ(R.end, false); snd.jarTone(null); snd.tinkle(0); if (e) { city.setEngine(0.15); snd.engine(false); }
-  tryParts[i] = { end: R.end, dark: R.dark }; bright[i] = 'none'; nowPart = i + 1; drawRibbon(); curStrip[i] = snapPic(); beep(392 * Math.pow(2, J / 10), 0.12, 'triangle', 0.05);
+  tryParts[i] = { end: R.end, dark: R.dark }; bright[i] = 'none'; nowPart = i + 1; drawRibbon(); curStrip[i] = snapPic(); curRows[i] = rowOf(i, w, R.dark, R.end); beep(392 * Math.pow(2, J / 10), 0.12, 'triangle', 0.05);
   busy(false);
   if (i === 1) return gaugeStep();
   if (i === 2) return notYetStep();
@@ -311,13 +341,13 @@ function nextPart() { part++; darkNow = false; hospitalBattery = false; lights()
 
 // ---- step 7: the stuck gauge ------------------------------------------------------------------------------------------------------------------
 let gaugeArmed = false;
-async function gaugeStep() { nextPart(); step = 'gauge'; bolt(true, [80, -60]); gaugeStuck = true; drawGauge(); say(W.gauge); gaugeArmed = true; canTurn = true; refreshButtons(); }
+async function gaugeStep() { nextPart(); step = 'gauge'; bolt(true); gaugeStuck = true; drawGauge(); say(W.gauge); gaugeArmed = true; canTurn = true; refreshButtons(); }
 GRING.addEventListener('click', async () => { if (step !== 'gauge' || !gaugeArmed || camMode !== 'window') return; gaugeArmed = false; moveOn('look at the jars'); busy(true);
-  canTurn = false; refreshButtons(); say(W.gauge); if (viewNow === 'west') await turn('east'); await glideTo(cams.JARS, 1.5); camMode = 'jars'; step = 'jars'; busy(false); say(W.jarsAsk); });
+  canTurn = false; refreshButtons(); say(W.gauge); if (viewNow === 'west') await turn('east'); city.showLines(false); /* (proud plan item 8) nothing lies across the jars in the close view */ await glideTo(cams.JARS, 1.5); camMode = 'jars'; step = 'jars'; busy(false); say(W.jarsAsk); });
 async function onJar(k) { if (step !== 'jars') return; const right = J === 0 ? k === -1 : k === J - 1; decide(`clicked jar ${k + 1}${right ? ' (right)' : ''}`);
   if (k >= 0) { city.jars[k].poke(); snd.chime(city.jars[k].fill); }
   if (!right) { beep(300, 0.1); say(W.wrongJar, W.jarsAsk); return; }
-  step = 'mend'; busy(true); beep(660, 0.12, 'triangle', 0.07); await glideTo(cams.E0, 1.5); camMode = 'window'; viewNow = 'east';
+  step = 'mend'; busy(true); beep(660, 0.12, 'triangle', 0.07); city.showLines(true); await glideTo(cams.E0, 1.5); camMode = 'window'; viewNow = 'east';
   glassTap(); gaugeStuck = false; drawGauge(); busy(false); decideStep(W.mended(J)); }
 function glassTap() { nudge(GAUGE, 'tap', 600); snd.plink(); setTimeout(() => snd.click(), 120); }
 
@@ -342,7 +372,14 @@ async function dawnStep() {
   if (engineOn) { engineOn = false; city.setEngine(0); snd.engine(false); drawEngine(); }
   waits.stadium = false; lights(); flows(); step = 'dawn'; setRings([...backOn]); canTurn = true; refreshButtons();
   if (!backOn.size) return firstTram();
+  clearSky();
 }
+// (PROUD-PLAN round 2, item 9 = round 1, item 13) while the child brings the places back, the storm's strength falls smoothly from 0.15 to 0 over 4
+// seconds and the rain stops; the roofs stay wet and shine. When the last place is lit (firstTram) the sky is the city's ordinary clear look for 6:00
+let clearN = 0;
+async function clearSky() { const me = ++clearN, s0 = stormK, h0 = skyHour, t0 = performance.now(), d = 4 * 1000 / SPEED; city.setWet(1);
+  await until(() => { if (me !== clearN) return true; const k = Math.min(1, (performance.now() - t0) / d), e = k * k * (3 - 2 * k);
+    setSky(h0 + (6 - h0) * e, s0 * (1 - e)); city.setRain(0.15 * (1 - e)); snd.rain(0.3 * (1 - e)); return k >= 1; }); }
 function bringBack(id) { if (!backOn.has(id)) return; backOn.delete(id); decide(`brought back ${id}`); snd.lightOn(); beep(660, 0.12, 'triangle', 0.07);
   if (id in waits) waits[id] = false; lights(); flows(); RING[id].on = false; showPic(PERSON[id], id, 4, 'cheer'); setRings([...backOn]);
   if (!backOn.size) { step = 'tram'; setTimeout(firstTram, 900 / SPEED); } }
@@ -350,9 +387,9 @@ function bringBack(id) { if (!backOn.has(id)) return; backOn.delete(id); decide(
 async function firstTram() {
   step = 'tram'; busy(true); canTurn = false; refreshButtons(); backOn = new Set(); lights(); flows();
   const Nn = N.night(tryWaits, tryEngine), onTime = Nn.tramHour === 6;
-  setClock(onTime ? 6 : 7); SC.setTram(onTime); city.stopClock.set(onTime ? 6 : 7, 0); setSky(5.95, 0.15); city.setRain(0.1);
+  clearN++; setClock(onTime ? 6 : 7); SC.setTram(onTime); city.stopClock.set(onTime ? 6 : 7, 0); setSky(6, 0); city.setRain(0); city.setWet(1); snd.rain(0);   // PROUD-PLAN round 2, item 9: clear at 6:00, roofs still wet (it was storm 0.15, rain 0.1)
   await cut('tilly', tryNo ? 1.2 : 2, () => { SC.tilly.pose(onTime ? 'stand' : 'arms').smile(onTime ? 3 : 0); if (onTime) { SC.tilly.wave(2); city.runners[0].t.ring(); snd.bell(); } });
-  curStrip[4] = snapPic(); busy(false); resultStep(Nn);
+  curStrip[4] = snapPic(); curRows[4] = rowOf(4, {}, false, J); busy(false); resultStep(Nn);
 }
 
 // ---- step 10 and 11: the strip of small pictures, the result, and keep or try again ------------------------------------------------------------
@@ -360,17 +397,34 @@ const MARK = { g: '✓', f: '–', p: '✕' }, MNAME = { g: 'good', f: 'some', p
 function snapPic() { const cv = document.createElement('canvas'); cv.width = 384; cv.height = 216; SC.snapshot(cv); try { return cv.toDataURL('image/jpeg', 0.78); } catch (e) { return ''; } }
 // each small picture is the city at the end of its part, with that hour in figures beneath (the last one at first light, when the first tram leaves)
 const ENDS = [23, 1, 3, 5, 6];
-function stripHtml(pics, small = false, tram = 6) { return pics.map((src, i) => `<figure class="${small ? 'sm' : ''}"><img alt="The city at ${esc(N.hourText(i === 4 ? tram : ENDS[i]))}" src="${src}"><figcaption>${esc(N.hourText(i === 4 ? tram : ENDS[i]))}</figcaption></figure>`).join(''); }
+// (proud plan item 11) under each small picture, below its hour, one row: the tram, the glasshouse, the Big Wheel and the stadium, drawn as the
+// debrief board draws them (levels/6-closing/debrief-pc.js), in the child's colour when on in that part, grey with the small ribbon bow when it
+// waited, dark blue when it went dark because the jars ran out; then the number of jars at the end of that part. The stadium shows only in the part
+// that starts at 23:00, the only part in which it can wait. A second try's small strip at the edge shows the same row, smaller.
+const ICON = { trams: '<rect x="-26" y="-16" width="52" height="30" rx="8"/><rect x="-18" y="-10" width="14" height="10" rx="2" fill="#1f2a44" fill-opacity=".35"/><rect x="4" y="-10" width="14" height="10" rx="2" fill="#1f2a44" fill-opacity=".35"/><circle cx="-14" cy="18" r="5" fill="#1f2a44"/><circle cx="14" cy="18" r="5" fill="#1f2a44"/>',
+  glasshouses: '<path d="M-28 20V-2L0-22L28-2V20z"/><path d="M-14 20V-8M0 20V-20M14 20V-8" stroke="#1f2a44" stroke-opacity=".35" stroke-width="3"/>',
+  wheel: '<circle r="22" fill="none" stroke-width="7"/><path d="M0-22V22M-22 0H22M-15-15L15 15M15-15L-15 15" stroke-width="3"/>',
+  stadium: '<path d="M-30 20L-26-2H26L30 20z"/><rect x="-24" y="-30" width="5" height="30" fill="#1f2a44"/><rect x="19" y="-30" width="5" height="30" fill="#1f2a44"/><rect x="-28" y="-34" width="13" height="7" rx="2"/><rect x="15" y="-34" width="13" height="7" rx="2"/>' };
+const ROW_COL = { on: 'var(--child)', wait: '#8f97a8', dark: '#1f2a44' };
+const ROW_BOW = '<svg class="rbow" viewBox="0 0 40 30" aria-hidden="true"><path d="M20 15 4 5v20zM20 15l16-10v20z" fill="var(--child)" stroke="#1f2a44" stroke-width="3" stroke-linejoin="round"/><circle cx="20" cy="15" r="4" fill="var(--child)" stroke="#1f2a44" stroke-width="3"/></svg>';
+// the row of one part: i is the part (0 is 21:00 to 23:00 ... 4 is first light), w what waited in it, dark whether the jars ran out in it
+const rowOf = (i, w = {}, dark = false, jars = 0) => { const places = {}; for (const k of ['trams', 'glasshouses', 'wheel', 'stadium']) { if (k === 'stadium' && i !== 1) continue; places[k] = w[k] ? 'wait' : dark ? 'dark' : 'on'; } return { places, jars }; };
+const rowHtml = (row) => (!row ? '' : `<div class="nrow">${Object.entries(row.places).map(([k, st]) => `<span class="ri ${st}">${st === 'wait' ? ROW_BOW : ''}<svg viewBox="-36 -40 72 72" aria-label="${esc(W.names[k])}: ${st}"><g fill="${ROW_COL[st]}" stroke="${ROW_COL[st]}">${ICON[k]}</g></svg></span>`).join('')}<span class="njl">${row.jars > 0 ? `<b class="nj">${row.jars}</b>` : ''}${esc(W.jarsLeft(row.jars))}</span></div>`);
+function stripHtml(pics, small = false, tram = 6, rows = []) { return pics.map((src, i) => `<figure class="${small ? 'sm' : ''}"><img alt="The city at ${esc(N.hourText(i === 4 ? tram : ENDS[i]))}" src="${src}"><figcaption>${esc(N.hourText(i === 4 ? tram : ENDS[i]))}</figcaption>${rowHtml(rows[i])}</figure>`).join(''); }
+let curRows = [], stripRows = [];
 let lastN = null;
 async function resultStep(Nn) {
   step = 'result'; lastN = Nn; setRings([]); canTurn = false; sumLine = ''; counter = '';
-  STRIP.innerHTML = stripHtml(curStrip, false, Nn.tramHour); STRIP.hidden = false; nudge(STRIP, 'drop', 900); chime(); say(W.strip); refreshButtons();
+  STRIP.innerHTML = stripHtml(curStrip, false, Nn.tramHour, curRows); STRIP.hidden = false; nudge(STRIP, 'drop', 900); chime(); say(W.strip); refreshButtons();
   STRIP.querySelectorAll('figure').forEach((f) => f.addEventListener('click', () => { nudge(f, 'lift', 300); snd.click(); }));
   const rows = N.rows(Nn); const paper = document.createElement('div'); paper.className = 'paper';
   paper.innerHTML = rows.map((r, i) => `<div class="res" style="--i:${i}"><span>${esc(r.text)}</span><i class="mark ${r.mark}" aria-label="${MNAME[r.mark]}">${MARK[r.mark]}</i></div>`).join('');
-  await sleep(1.6); resultEl = paper; band();
+  // proud test round 1 (timing on a slow machine): the evidence comes first. The result rows wait for the five small pictures to be decoded and
+  // for the strip's drop to end, as well as for the usual 1.6 seconds; Florence's last words wait for the rows to have arrived.
+  const pics = [...STRIP.querySelectorAll('img')].map((im) => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()));
+  await Promise.all([sleep(1.6), animsDone(STRIP), ...pics]); resultEl = paper; band();
   const people = []; if (Nn.lampsWaitedAll) people.push(W.nell); if (Nn.stadiumWaited) people.push(W.daraAfter);
-  await sleep(2.4); say(...people, W.last);
+  await Promise.all([sleep(2.4), animsDone(paper)]); say(...people, W.last);
   const t = { waits: tryWaits.slice(1, 4).map((w) => ({ ...w })), engine: tryEngine.slice(1, 4).map(Boolean), jars: Nn.jars, dark: Nn.dark.map((i) => N.HOURS[i]), tram: Nn.tramHour, engineParts: Nn.engineParts, pics: curStrip.slice() };
   tries.push(t); writeRec((r) => { r.night = { ...(r.night || {}), tries: tries.map(slim) }; });
   await sleep(0.6); step = 'choose'; paper.classList.add('done'); setButtons([B(W.tryB, tryAgain), B(W.keepB, keepNight)]);
@@ -379,10 +433,11 @@ const slim = (t) => ({ waits: t.waits, engine: t.engine, jars: t.jars, dark: t.d
 async function tryAgain() {
   if (step !== 'choose') return; step = 'again'; decide('try the night again'); busy(true); resultEl = null; setButtons([]);
   // the strip goes small to the edge and stays on show; the night starts again at 23:00 with the ribbons tied and the differences found
-  strips.push(curStrip.slice()); STRIP.hidden = true; OLD.innerHTML = strips.slice(-2).map((p) => `<div class="oldrow">${stripHtml(p, true)}</div>`).join(''); OLD.hidden = false;
+  strips.push(curStrip.slice()); stripRows.push(curRows.slice()); STRIP.hidden = true; const oldRows = stripRows.slice(-2);
+  OLD.innerHTML = strips.slice(-2).map((p, k) => `<div class="oldrow">${stripHtml(p, true, 6, oldRows[k])}</div>`).join(''); OLD.hidden = false;
   OLD.querySelectorAll('.oldrow').forEach((r) => r.addEventListener('click', () => { nudge(r, 'lift', 300); snd.click(); }));
   tryNo++; part = 1; nowPart = 1; for (let i = 2; i < 5; i++) bright[i] = null; drawRibbon();
-  waits = { trams: false, glasshouses: false, wheel: false, stadium: false }; engineOn = false; city.setEngine(0); darkNow = false; hospitalBattery = false; tryWaits = []; tryEngine = []; tryParts = [tryParts[0]]; curStrip = [curStrip[0]];
+  waits = { trams: false, glasshouses: false, wheel: false, stadium: false }; engineOn = false; city.setEngine(0); darkNow = false; hospitalBattery = false; tryWaits = []; tryEngine = []; tryParts = [tryParts[0]]; curStrip = [curStrip[0]]; curRows = [curRows[0]];
   setJ(N.START, true); featherWant = 1; city.setWind(0); for (const t of city.turbines) t.speed(0); city.setTurbineGlow(0); city.flow('ridge', 0); windNow = 0;
   setSky(23, 0.75); stormLevel(0.8); setClock(23); lights(true); flows(); drawEngine(); busy(false);
   decideStep(W.newGuess);
@@ -451,6 +506,8 @@ function placeOver(t, dt) {
     const nb = !clash(rt) ? rt : !clash(lf) ? lf : (rt[1] > w - 8 ? lf : rt); taken.push(nb); R.n.style.transform = `translate(${nb[0]}px, ${q[1] - 14}px)`; }
   // the wall strip slides with the turn: at the right edge of the west view and the left edge of the east view
   const wallOn = camMode === 'window' || camMode === 'turning'; WALL.hidden = !wallOn; if (wallOn) { const x = (1 - turnT) * (w - WALL.offsetWidth) ; WALL.style.transform = `translateX(${x}px)`; }
+  // (proud plan round 2, item 1) the east window's sill and glazing bars show only while the eye stands at the east window
+  { const e = cams.now.eye, e0 = cams.E0.eye; SC.setEastFrame(wallOn && !!e && Math.hypot(e[0] - e0[0], e[1] - e0[1], e[2] - e0[2]) < 0.6); }
   const gOn = steady && step === 'gauge' && gaugeArmed; GRING.hidden = !gOn; GNAME.hidden = !gOn;
   if (gOn) { const r = GAUGE.getBoundingClientRect(), vr = view.getBoundingClientRect(), cx = r.left - vr.left + r.width / 2, cy = r.top - vr.top + r.height / 2;
     // the ring goes round the whole gauge, as a rounded frame, so that the number it shows stays in plain sight
@@ -472,7 +529,7 @@ let frames = 0;
 s.tick = (t, dt) => {
   featherK += (featherWant - featherK) * Math.min(1, dt * 1.5); SC.feather(featherK);
   if (step !== 'ask' && step !== 'part0' && stormK > 0.5 && performance.now() > nextBolt && camMode === 'window') { bolt(false); nextBolt = performance.now() + (7000 + Math.random() * 7000) / SPEED; }
-  city.tick(t, dt); SC.tick(t, dt); placeOver(t, dt);
+  city.tick(t, dt); SC.tick(t, dt); placeOver(t, dt); drawBolt();
   if (++frames === 8) { $('fade').classList.add('gone'); pc.ready = true; }
 };
 

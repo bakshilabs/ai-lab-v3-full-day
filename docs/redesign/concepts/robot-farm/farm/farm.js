@@ -43,6 +43,8 @@ export function buildFarm(s, o = {}) {
       if (out > 0.05) { const fx = Math.floor((x + 13) / 46), fz = Math.floor((z + 7) / 38), h = hash(fx * 3.1, fz * 1.7); const fc = autumn ? ['#b49a58', '#8f8a46', '#a06a3c', '#7f9a46', '#c2ab6a'] : ['#7fae46', '#a7bc5a', '#5f9a3e', '#c4b96a', '#8fb65a'];
         c.lerp(new THREE.Color(fc[Math.floor(h * 5)]), Math.min(1, out * 4) * 0.85); const ux = ((x + 13) % 46 + 46) % 46, uz = ((z + 7) % 38 + 38) % 38; if (ux < 1.6 || uz < 1.6) c.lerp(new THREE.Color(P.hedge), Math.min(1, out * 4)); }
       const md = (x - PLACES.meadow.x) / 22, mz = (z - PLACES.meadow.z) / 10; if (md * md + mz * mz < 1) c.lerp(new THREE.Color(P.meadow), 0.7);
+      // (proud plan F1) large soft patches of the pale meadow green over about a third of the farm's grass, 6 to 14 units across
+      if (out < 0.3) { const pw = smoothPatch(vnoise(x / 9.5 + 3.3, z / 9.5 + 7.1)) * (1 - Math.min(1, out / 0.3)); if (pw > 0) c.lerp(PATCH_C.set(P.meadow), pw * 0.9); }
       col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
     geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals(); const gm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, map: pic('grass'), bumpMap: pic('grass'), bumpScale: 0.8, envMapIntensity: 0.5 });
     const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / 2.2, p.getZ(i) / 2.2);
@@ -53,6 +55,40 @@ export function buildFarm(s, o = {}) {
     for (let t = 0; t < n * 3 && k < n; t++) { const far = r() < 0.55, a = r() * Math.PI * 2, d = far ? 6 + r() * 90 : Math.pow(r(), 0.7) * 30; const x = far ? (r() - 0.5) * 180 : near[0] + Math.cos(a) * d, z = far ? (r() - 0.5) * 140 : near[1] + Math.sin(a) * d; if (busy(x, z)) continue;
       const s2 = 0.6 + r() * 0.7; e.set((r() - 0.5) * 0.4, r() * 6, (r() - 0.5) * 0.4); q.setFromEuler(e); M.compose(new THREE.Vector3(x, Y(x, z) + 0.08 * s2, z), q, new THREE.Vector3(s2, s2 * (0.7 + r() * 0.8), s2)); inst.setMatrixAt(k, M); c.set(P.grass[Math.floor(r() * 4)]).offsetHSL(0, 0.02, -0.06 + (r() - 0.5) * 0.08); inst.setColorAt(k, c); k++; }
     inst.count = k; inst.receiveShadow = true; inst.castShadow = false; root.add(inst); }
+  // ---- (proud plan F1) worn earth paths and clumps of longer grass and meadow flowers, so that the grass is never one flat green ----------------
+  const PATHS = [
+    [[10, -6.4], [11.6, -1.5], [13.6, 3.5], [15, 7.4]],                                  // from the yard to the water tower
+    [[15, 10.6], [15, 12.6]], [[1.0, 12.6], [34.6, 12.6]], [[1.0, 21.5], [34.6, 21.5]], [[1.0, 31.0], [34.6, 31.0]],   // from the tower along the top of each terrace wall
+    [[1.0, 12.6], [1.0, 31.0]],                                                         // joining the three at the west end of the terraces
+    [[15.2, -6.4], [17.0, -2.6], [18.6, 0]]];                                           // from the yard to the greenhouse door
+  { const PW = 0.9, soft = canvasTex(64, 8, (x, w, h) => { const g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.22, 'rgba(255,255,255,1)'); g.addColorStop(0.78, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); }, { data: true });
+    const PM = new THREE.MeshStandardMaterial({ color: '#8a8275', roughness: 1, map: pic('earth'), alphaMap: soft, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, envMapIntensity: 0.4 });
+    for (const line of PATHS) { const pos = [], uv = [], idx = []; let n = 0, run = 0;
+      for (let s = 0; s < line.length - 1; s++) { const [x0, z0] = line[s], [x1, z1] = line[s + 1], L = Math.hypot(x1 - x0, z1 - z0), nx = -(z1 - z0) / L, nz = (x1 - x0) / L, steps = Math.max(1, Math.ceil(L / 0.5));
+        for (let i = s === 0 ? 0 : 1; i <= steps; i++) { const t = i / steps, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t; for (const side of [0, 1]) { const px = x + nx * PW * (side - 0.5), pz = z + nz * PW * (side - 0.5); pos.push(px, Y(px, pz) + 0.035, pz); uv.push(side, (run + L * t) / 2); }
+          if (n > 0) idx.push((n - 1) * 2, (n - 1) * 2 + 1, n * 2, (n - 1) * 2 + 1, n * 2 + 1, n * 2); n++; } run += L; }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+      const m = new THREE.Mesh(geo, PM); m.receiveShadow = true; m.renderOrder = 1; m.name = 'path'; root.add(m); } }
+  { const onPath = (x, z) => PATHS.some((line) => line.slice(1).some(([x1, z1], i) => { const [x0, z0] = line[i], dx = x1 - x0, dz = z1 - z0, t = Math.max(0, Math.min(1, ((x - x0) * dx + (z - z0) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - x0 - dx * t, z - z0 - dz * t) < 0.95; }));
+    // where nothing grows: the buildings, the yard, the fields, the beds, the paths, and every place where a person or robot stands in a level or on the map
+    const STAND = [[-4.5, -27.2], [-1.5, -27.2], [1.5, -27.2], [4.5, -27.2], [-4.4, -14.6], [-30.5, 22.2], [24, 0.5], [14.2, 11.6], [2.2, -16.4], [37.5, -9], [19.2, -16.2], [3.5, -19.8], [9.5, -27.5], [12.5, -27], [7.5, -14.5], [-29.5, -27], [-3.4, -19.2],
+      [20.6, 36.6], [24.4, 36.9], [28.2, 35.4], [-31.75, 22.7], [-29.15, 22.7], [18.5, 40.4], [21.5, 35.6], [24, 34], [27.5, 34.5]];
+    const bare = (x, z) => inArea(PLACES.yard, x, z, 0.8) || inArea(PLACES.barn, x, z, 1.2) || inArea(PLACES.house, x, z, 1.2) || inArea(PLACES.greenhouse, x, z, 1.2) || inArea(PLACES.longField, x, z, 0.3) || Math.abs(z + 45) < 3.6 || inArea(PLACES.pumpkins, x, z, 0.5) || inArea(PLACES.shed, x, z, 0.8) || inArea(PLACES.coop, x, z, 0.5) || inArea(PLACES.orchard, x, z, 1)
+      || BEDS.some((b) => Math.abs(x - b.x) < b.w / 2 + 0.7 && Math.abs(z - b.z) < b.d / 2 + 0.7) || Math.hypot((x + 42) / 7.9, (z + 15) / 5.0) < 1.05 || Math.hypot(x - 15, z - 9) < 2.2 || onPath(x, z) || STAND.some(([sx, sz]) => Math.hypot(x - sx, z - sz) < 1.6)
+      || (z > 12.9 && z < 14.3 && x > 0 && x < 36) || (z > 21.8 && z < 22.9 && x > 0 && x < 36) || (z > 31.3 && z < 32.4 && x > 0 && x < 36) || (x > 37 && x < 44 && z > -48 && z < -26) || (x > 14 && x < 25 && z > 43.5 && z < 54);   // the last: where Drip, Nell and Kit stand in Water Predictor's working view, and the ground before them
+    // the foot of each hedge, terrace wall and dry stone wall: clumps there are about one for every 4 square units in a band 1.4 units wide on each side
+    const FEET = [[-62, -1.5, -10, -1.5], [-62, 31.5, -14, 31.5], [-62.5, -1, -62.5, 31], [-75, -21.5, -29, -21.5], [-6, 1, -6, 30], [1.5, 13.6, 34.5, 13.6], [1.5, 22.3, 34.5, 22.3], [1.5, 31.8, 34.5, 31.8], [-6, -31, -6, -24], [16, -31, 16, -26], [7, -31, 16, -31], [18, -6, 30, -6], [30, -26, 30, -6]];
+    const spots = [], r = rnd(53);
+    for (const [x0, z0, x1, z1] of FEET) { const L = Math.hypot(x1 - x0, z1 - z0), nx = -(z1 - z0) / L, nz = (x1 - x0) / L, n = Math.round(L * 2 * 1.4 / 4); for (let i = 0; i < n; i++) { const t = r(), side = r() < 0.5 ? -1 : 1, off = side * (0.7 + r() * 1.4); spots.push([x0 + (x1 - x0) * t + nx * off, z0 + (z1 - z0) * t + nz * off]); } }
+    // and fewer, scattered over the open grass of the plot
+    for (let i = 0; i < 900; i++) { const x = -80 + r() * 160, z = -60 + r() * 130; spots.push([x, z]); }
+    const BL = new THREE.ConeGeometry(0.035, 0.62, 3, 1); BL.translate(0, 0.31, 0); const FLG = new THREE.BoxGeometry(0.1, 0.06, 0.1);
+    const blades = new THREE.InstancedMesh(BL, new THREE.MeshStandardMaterial({ roughness: 0.85, envMapIntensity: 0.4 }), spots.length * 7), flowers = new THREE.InstancedMesh(FLG, new THREE.MeshStandardMaterial({ roughness: 0.7 }), spots.length * 3);
+    const M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), c = new THREE.Color(), FLC = autumn ? ['#d9c6b4', '#a8789a', '#e6dccf'] : ['#f4f1ea', '#e07aa0', '#f7f4ee', '#eaa0bc']; let kb = 0, kf = 0;
+    for (const [x, z] of spots) { if (bare(x, z) || Math.hypot(x / 92, z / 74) > 1.05) continue; const y = Y(x, z), sz = 0.7 + r() * 0.6;
+      for (let j = 0; j < 7; j++) { const a = r() * 6.28, d = r() * 0.22; e.set((r() - 0.5) * 0.7, r() * 6.28, (r() - 0.5) * 0.7); q.setFromEuler(e); M.compose(new THREE.Vector3(x + Math.cos(a) * d, y, z + Math.sin(a) * d), q, new THREE.Vector3(sz, sz * (0.7 + r() * 0.6), sz)); blades.setMatrixAt(kb, M); c.set(P.grass[Math.floor(r() * 4)]).offsetHSL(0, 0.04, -0.1 + r() * 0.06); blades.setColorAt(kb, c); kb++; }
+      const nf = r() < 0.6 ? 1 + Math.floor(r() * 3) : 0; for (let j = 0; j < nf; j++) { const a = r() * 6.28, d = 0.1 + r() * 0.25; M.makeTranslation(x + Math.cos(a) * d, y + 0.42 + r() * 0.25, z + Math.sin(a) * d); flowers.setMatrixAt(kf, M); c.set(FLC[Math.floor(r() * FLC.length)]); flowers.setColorAt(kf, c); kf++; } }
+    blades.count = kb; flowers.count = kf; blades.receiveShadow = flowers.receiveShadow = true; blades.castShadow = false; flowers.castShadow = false; blades.name = 'longGrass'; flowers.name = 'meadowFlowers'; root.add(blades, flowers); }
 
   // ---- Farm Road, the lane, the gate and the stall ---------------------------------------------------------------------------------------
   const ROADM = mat('#8a8275', { tex: 'gravel', rough: 0.95, bump: 0.6 }), DRYWALL = mat('#9c9484', { tex: 'stone', rough: 0.95, bump: 2 });
@@ -291,6 +327,11 @@ export function buildFarm(s, o = {}) {
     if (braz.visible) { flames.forEach((f, i) => { f.scale.y = 0.8 + Math.sin(t * 9 + i * 2) * 0.25 + Math.sin(t * 23 + i) * 0.1; f.rotation.z = Math.sin(t * 5 + i) * 0.15; }); braz.light.intensity = 6.5 + Math.sin(t * 13) * 0.6 + Math.sin(t * 7.3) * 0.5; } };
   return { group: root, places, spots: SPOTS, ground: Y, setClock, setNight, setMist, shafts, brazier, flag, lanterns, doors, board, pump, pumpToy, vane, trees, oak: oak.group, scarecrow: live.getObjectByName('scarecrow'), compost, trough, puddles, beds, toys, tick, season };
 }
+// (proud plan F1) a smooth value noise for the soft patches of meadow green, and the soft step that turns it into patches with soft edges
+const vnoise = (x, z) => { const xi = Math.floor(x), zi = Math.floor(z), fx = x - xi, fz = z - zi, sx = fx * fx * (3 - 2 * fx), sz = fz * fz * (3 - 2 * fz);
+  const a = hash(xi + 71, zi + 13), b = hash(xi + 72, zi + 13), c = hash(xi + 71, zi + 14), d = hash(xi + 72, zi + 14), top = a + (b - a) * sx, bot = c + (d - c) * sx; return top + (bot - top) * sz; };
+const PATCH_LO = 0.56, PATCH_HI = 0.66; const smoothPatch = (v) => { const t = Math.max(0, Math.min(1, (v - PATCH_LO) / (PATCH_HI - PATCH_LO))); return t * t * (3 - 2 * t); };
+const PATCH_C = new THREE.Color();
 const inArea = (a, x, z, m = 0) => x > a.w - m && x < a.e + m && z > a.n - m && z < a.s + m;
 
 // Rosa's electric market truck: a small cab-forward truck in the farm's green, tailgate down, with room for ten crates on its bed.

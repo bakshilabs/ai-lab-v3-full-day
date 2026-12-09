@@ -11,7 +11,7 @@ import { buildCity, CAMERAS, COLOURS } from '../../city/city.js';
 import { buildLand, buildNeighbours } from '../../city/ground.js';
 import { citizen } from '../../city/people.js';
 import { inPlot, PLACES } from '../../city/layout.js';
-import { makeLures } from '../../../pressable/pressable.js';
+import { makeLures, showTitle } from '../../../pressable/pressable.js';
 import { buildWorld, TOWNS } from '../../../city-streets/journey/world.js';
 import { rideTram } from './ride-tram.js';
 import { lanternPole, switchSign, canalRing, pollutionBank, glowSprite, YELLOW } from './props.js';
@@ -22,7 +22,7 @@ const smooth = (t) => { t = clamp(t); return t * t * t * (t * (t * 6 - 15) + 10)
 const DEG = Math.PI / 180;
 const PART = '0-opening', KEY = 'powercity.v1', OPENED = 'powercity.opening.opened';
 const W = {
-  label: 'This is a trial level. Its words are placeholders.',
+  label: '',   // owner, 8 Dec 2026: the note is shown nowhere (PROUD-PLAN round 2, item 12)
   map: ['The river is well again. Now Power City has asked for you. Click the tram to ride there.'],
   ride1: ['This tram runs on power from Power City.'],
   ride2: ['It is getting dark, and every town is switching on its lights.'],
@@ -67,7 +67,7 @@ document.body.classList.add('pc-opening');
 const s = newScene(100, { haze: 0.002 }); Object.assign(s, { eye: [0, 100, 100], at: [0, 0, 0], fov: 40, still: true, minAspect: 2.3 });
 const startHour = QS.get('journey') === 'off' || QS.has('at') ? SQ.hour : 8;
 const city = buildCity(s, { hour: startHour, colour: NEUTRAL, jars: 6, lit: 0, trams: 'none', walkers: false, land: false,
-  people: ['amara', 'parentA', 'parentB', 'olderChild', 'youngerChild'], centre: [13, 3], shadowHalf: 60 });
+  people: ['amara', 'parentA', 'parentB', 'olderChild', 'youngerChild'], centre: [13, 3], shadowHalf: 60, bloomMax: 0.6, winMax: 0.6 });
 const P = city.people, F = city.forecaster, snd = city.snd;
 // a few street lamps; the hospital has its own small battery and is never dark (DIRECTION.md section 16); the Grid Hall's door glows a little
 city.light('square', 0.35, true); city.light('hospital', 0.7, true); city.light('gridHall', 0.3, true); city.light('jarHall', 0.3, true);
@@ -117,7 +117,7 @@ const MAP = { at: [80, 0, 20], dist: 470, el: 55, fov: 40 };
 const TOKEN = 6;
 // the yellow ring round the waiting tram on the map, which is the thing to click
 const ringG = new THREE.Group(); s.g.add(ringG);
-const ringMesh = new THREE.Mesh(new THREE.RingGeometry(5.0, 7.2, 64), new THREE.MeshBasicMaterial({ color: new THREE.Color(YELLOW).multiplyScalar(1.35), side: THREE.DoubleSide })); ringMesh.rotation.x = -Math.PI / 2; ringMesh.position.y = 0.4; ringG.add(ringMesh);
+const ringMesh = new THREE.Mesh(new THREE.RingGeometry(5.0, 7.2, 64), new THREE.MeshBasicMaterial({ color: new THREE.Color(YELLOW).multiplyScalar(0.95), side: THREE.DoubleSide })); ringMesh.rotation.x = -Math.PI / 2; ringMesh.position.y = 0.4; ringG.add(ringMesh);
 const tramGlow = glowSprite('#ffd9a8', 16, 0.5); tramGlow.position.y = 2; tram.root.add(tramGlow);
 hitBox(s, ringG, 0, 0, 0, 15, 5, 15, () => jStage === 'map', () => setOff());
 
@@ -125,8 +125,10 @@ hitBox(s, ringG, 0, 0, 0, 15, 5, 15, () => jStage === 'map', () => setOff());
 const toEye = (x, z) => Math.atan2(SQ.eye[0] - x, SQ.eye[2] - z);
 // (joined game, 7 Dec 2026) Amara stands a little nearer and is drawn a little larger, so that she reaches about 200 pixels as the brief asks;
 // and the beads of light are drawn a little less bright in this close view, so that the child's colour still shows once everything is lit
-const AMARA = [9.35, 0, 11.9];
-P.amara.at(...AMARA).face(toEye(AMARA[0], AMARA[2]) + 0.25); P.amara.look(SQ.eye); P.amara.root.scale.setScalar(1.14); if (P.amara.lantern) { P.amara.lantern.scale.setScalar(1.0); P.amara.lantern.traverse((o) => { if (o.isMesh && o.material && o.material.color && Math.max(o.material.color.r, o.material.color.g, o.material.color.b) > 1) { o.material = o.material.clone(); o.material.color.multiplyScalar(0.5); } }); }
+// (proud plan item 5) she stands further back and to the left, so that she is seen from the knees up, about 200 pixels tall, with her head clear
+// of the mint green lantern's ring and name; her lantern hangs at her hip and is lifted no higher than her shoulder
+const AMARA = [6.9, 0, 9.25], AMARA_LIFT = -1.35;
+P.amara.at(...AMARA).face(toEye(AMARA[0], AMARA[2]) + 0.25); P.amara.look(SQ.eye); P.amara.root.scale.setScalar(1.25);   /* (plan round 1, second builder) 1.14 gave about 185 pixels from her head to the bottom edge in plan-r1/play/003; 1.25 gives about 200 in plan-r1b/play/004, face clear, lantern at her hip */ if (P.amara.lantern) { P.amara.lantern.scale.setScalar(1.0); P.amara.lantern.traverse((o) => { if (o.isMesh && o.material && o.material.color && Math.max(o.material.color.r, o.material.color.g, o.material.color.b) > 1) { o.material = o.material.clone(); o.material.color.multiplyScalar(0.5); } }); }
 if (city.beads && city.beads.mesh) city.beads.mesh.material.color.setScalar(0.42);
 // the warm light of her lantern on her face and coat, so that she reads clearly at the left of the evening picture
 const amaraGlow = new THREE.PointLight('#ffcf8a', 0, 4.5, 1.4); amaraGlow.position.set(AMARA[0] + 0.5, 1.6, AMARA[2] + 0.75); city.root.add(amaraGlow);
@@ -245,10 +247,10 @@ function setT(t) { jT = t; const u = clamp((t - T_RIDE) / TIMES.ride), R = rideC
   const st = stageAt(t); if (st !== jStage) enterJ(st); }
 function enterJ(st) { const was = jStage; jStage = st;
   for (const p of mapSigns) p.hide = st !== 'map';
-  if (st === 'map') ui({ say: W.map, tray: opened > 0 ? [btn(W.skip, '', skipRide)] : [] });
-  else if (st === 'dive' || st === 'board' || st === 'ride1') ui({ say: W.ride1, tray: opened > 0 ? [btn(W.skip, '', skipRide)] : [] });
-  else if (st === 'ride2') ui({ say: W.ride2, tray: opened > 0 ? [btn(W.skip, '', skipRide)] : [] });
-  else if (st === 'ride3') ui({ say: W.ride3, tray: opened > 0 ? [btn(W.skip, '', skipRide)] : [] });
+  if (st === 'map') ui({ say: W.map, tray: opened > 0 ? [btn(W.skip, 'sun', skipRide)] : [] });
+  else if (st === 'dive' || st === 'board' || st === 'ride1') ui({ say: W.ride1, tray: opened > 0 ? [btn(W.skip, 'sun', skipRide)] : [] });
+  else if (st === 'ride2') ui({ say: W.ride2, tray: opened > 0 ? [btn(W.skip, 'sun', skipRide)] : [] });
+  else if (st === 'ride3') ui({ say: W.ride3, tray: opened > 0 ? [btn(W.skip, 'sun', skipRide)] : [] });
   else if (st === 'settle') ui({ say: W.ride3, tray: [] });
   if (st === 'board') { tram.ring(); snd.bell(); chime(); snd.roll(0.6); }
   if (st === 'ride2') beep(523, 0.12);
@@ -277,13 +279,16 @@ function atSquare() { phase = 'arrive'; showWorld(false); for (const p of mapSig
 // ---- the square: steps 1 to 6 ------------------------------------------------------------------------------------------------------------------------
 async function squareReady() { phase = 'welcome'; window.pc.ready = false; setSun(13, 3, 60);
   ui({ say: [W.welcome], tray: [] });
+  // (proud plan item 3) the one title, "Welcome to Power City", shows when the picture arrives on the square, for three seconds in the kit's usual
+  // title style, and then fades; the world map before it shows no title
+  showTitle($('view'), '', 'Welcome to Power City', 3000);
   // the family reach their places and turn to look up at the dark towers
   tw(2.2, () => {}).then(() => city.family.forEach((p, i) => { p.stop(); p.at(FAM[i][0], 0, FAM[i][1]).face(FAM[i][2]); p.look([9, 14, -3]); }));
   // Amara lifts her lantern, and the three lanterns and their names appear
   await tw(1.0, (k) => { amaraLift = ease(k); });
   colourOpen = true; for (const h of pole.hangs) { h.name.hide = false; h.ring.visible = true; }
   window.pc.ready = true;
-  await tw(0.8, (k) => { amaraLift = 1 - ease(k) * 0.6; }); }
+  await tw(0.8, (k) => { amaraLift = 1 - ease(k); }); }
 
 async function choose(id) { if (!colourOpen) return; const h = pole.hangs.find((q) => q.id === id); if (!h) return; firstAct();
   const isNew = colour !== id; if (isNew) counts.decisions++; colour = id; writeRecord({ colour: id }); h.swing = 1; beep(740, 0.12);
@@ -330,12 +335,27 @@ const lookFor = (k) => ({ homes: [-20, 8, 0], trams: [30, 2, 18], shops: [0, 4, 
 
 async function allOn() { phase = 'allOn'; await wait(1.4); if (phase !== 'allOn') return;
   say([W.allOn]); city.people.youngerChild.pose('point').look([-20, 40, -120]);
-  await wait(4.0); waited(4.0); if (phase !== 'allOn') return;
+  // (proud plan round 2, item 2 = round 1, item 15) the child sees the city they have just lit: after Florence's sentence has shown for 1.4 seconds the
+  // names of the signs fade, and the camera rises in 2.5 seconds, eased, to an eye at [43, 34, 65] looking at [17, 6, 3] with a field of view of 45; it
+  // holds for 4 seconds and comes back in 2. While it is away the six signs, their names and the lantern pole are hidden; Florence's sentence stays
+  // the whole time, and nothing can be clicked (the signs and lanterns take no clicks in this phase). This takes the place of the wait of 4 seconds.
+  await wait(1.4); if (phase !== 'allOn') return;
+  const away = (on) => { for (const k of KINDS) { signs[k].root.visible = !on; signs[k].name.hide = on; } pole.root.visible = !on; };
+  for (const k of KINDS) signs[k].name.hide = true;
+  const from = { eye: s.eye.slice(), at: s.at.slice(), fov: s.fov }, WIDE = { eye: [43, 34, 65], at: [17, 6, 3], fov: 45 };
+  away(true);
+  await tw(2.5, (k) => { const e = ease(k); s.eye = mix3(from.eye, WIDE.eye, e); s.at = mix3(from.at, WIDE.at, e); s.fov = lerp(from.fov, WIDE.fov, e); });
+  await wait(4.0);
+  await tw(2.0, (k) => { const e = ease(k); s.eye = mix3(WIDE.eye, from.eye, e); s.at = mix3(WIDE.at, from.at, e); s.fov = lerp(WIDE.fov, from.fov, e); });
+  away(false); waited(1.4 + 2.5 + 4.0 + 2.0); if (phase !== 'allOn') return;
   // Amara walks to the cart and pulls the dust sheet off the Forecaster; its eye lights and it ticks
   // she stops at the cart's right and a little behind it, so that the Forecaster stands clear of her in the picture
   const BY = [CART[0] + 1.4, CART[2] - 0.6];
   phase = 'job'; P.amara.walk([[AMARA[0], AMARA[2]], BY], 2.2, false);
-  await wait(2.2); P.amara.stop(); P.amara.face(toEye(BY[0], BY[1]) - 0.9); P.amara.look(SQ.eye);
+  // proud test round 1 (timing on a slow machine): her walk moves by frame time, so she is stopped when she has really reached the cart, as well
+  // as after the usual 2.2 seconds, never before; 10 seconds is only a safety limit
+  const atCart = () => Math.hypot(P.amara.root.position.x - BY[0], P.amara.root.position.z - BY[1]) < 0.6;
+  await Promise.all([wait(2.2), new Promise((r) => { const t0 = performance.now(); const f = () => (atCart() || performance.now() - t0 > 10000 ? r() : requestAnimationFrame(f)); f(); })]); P.amara.stop(); P.amara.face(toEye(BY[0], BY[1]) - 0.9); P.amara.look(SQ.eye);
   sheetK = 0; await tw(1.0, (k) => { sheetK = ease(k); }); F.sheet(false); sheetK = -1; F.eyeOn(1); eyeGlowK = 1; snd.tick(); F.print(0.25, 0.8); F.lookAt(SQ.eye);
   say([W.job]); writeRecord({ colour, done: [...new Set([...(readRecord().done || []), 0])] }); tell('end'); jingle();
   await wait(1.0); // the button comes into the band, away from the signs in the picture, and not under a pointer that is being pressed
@@ -347,7 +367,8 @@ let smogStart = 0, held = false;
 s.tick = (t, dt) => { city.tick(t, dt); tram.tick(t, dt); for (const q of quay) q.tick(t, dt); world.tick(t); lures.tick(t, (KINDS.map((k) => signs[k]).find((sg) => hover === sg.pick) || {}).lure || null);
   if (going && !held && phase === 'journey' && jT < T_STOP) setT(Math.min(T_STOP, jT + dt * SPEED));
   // Amara lifts her lantern in her left hand
-  if (amaraLift > 0.001) { const A = P.amara.arms[0]; A.rotation.x = lerp(A.rotation.x, -2.2, amaraLift); }
+  // (proud plan item 5) no higher than her shoulder: the arm turns at most to just under level, and she then lowers it to her hip again
+  if (amaraLift > 0.001) { const A = P.amara.arms[0]; A.rotation.x = lerp(A.rotation.x, AMARA_LIFT, amaraLift); }
   // the lanterns swing a little, and more when clicked; the ring under the pointer grows a little
   for (const h of pole.hangs) { h.swing = Math.max(0, h.swing - dt * 0.8); h.L.parent.rotation.z = Math.sin(t * 1.3 + h.x * 2) * 0.05 + Math.sin(t * 7) * 0.3 * h.swing; const hot = hover === h.pick && colourOpen ? 1.12 : 1; h.ring.scale.lerp(new THREE.Vector3(hot, hot, hot), Math.min(1, dt * 12)); h.ring.lookAt(...SQ.eye);
     h.ring.material.color.set(YELLOW).multiplyScalar(colour === h.id ? 1.6 : 1.3); const v = new THREE.Vector3(); h.L.getWorldPosition(v); h.name.pos.set(v.x, v.y + 0.56, v.z); }

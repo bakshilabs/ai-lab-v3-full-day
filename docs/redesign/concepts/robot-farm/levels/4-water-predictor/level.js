@@ -19,7 +19,7 @@ import { sound, ambience } from '../../farm/farm-sound.js';
 import * as REC from '../../farm/record.js';
 
 const PART = '4-water-predictor', AT = QS.get('at'), NEXT = QS.get('next'), FRAMED = window.parent !== window;
-setPlace({ number: 4, town: 'Robot Farm', level: 'Water Predictor', label: 'This is a trial level. Its words are placeholders.' });
+setPlace({ number: 4, town: 'Robot Farm', level: 'Water Predictor', label: '' });   // (round 2) nothing may say "trial" or "placeholder"
 
 // ---- the words of the brief, word for word (W.made marks the few the brief does not give; see QUESTIONS.md) -------------------------------
 const W = {
@@ -80,7 +80,12 @@ let waitFrom = null; const busy = (on) => { if (on) { if (!st.busy || waitFrom =
 // minAspect keeps the same width of the farm in view at every window size.
 // Repair after the independent review (7 Dec 2026): the camera came in from 34 units to about 15 from the lower beds, a little higher and with a
 // wider lens, so that the beds are deep enough to read, Drip and Nell stand large on the path in front of the lower beds, and the grass is a strip.
-const CAM = QS.get("cam") ? JSON.parse(QS.get("cam")) : { eye: [19, 4.6, 38.4], at: [19, -2.9, 24.4], fov: 62 };   // ?cam= is for camera tests only
+// (proud plan W1) the working view comes down to the ground on the hillside, still looking north along the six beds, so that Drip and Nell stand
+// large in the foreground; tuned from the plan's starting values ({ eye: [18.5, 3.2, 40.4], at: [18.5, -2.5, 25.6], fov: 54 }), which left Drip,
+// Nell and Kit below the picture and cut the lower beds at both sides. Before: { eye: [18.5, 4.6, 38.4], at: [18.5, -2.9, 24.4], fov: 62 }
+// (proud plan, round 2, item 6) the camera leans back: the aim's height is raised by 1.4 units (from -4.8), so that more sky shows
+const CAM_LEAN = QS.has('lean') ? +QS.get('lean') : 1.4, PPL_NORTH = 0.9;   // 0.3 at a time: at 0.6 Drip's wheels still touched the bottom; at 0.9 they stand 14 pixels above it
+const CAM = QS.get("cam") ? JSON.parse(QS.get("cam")) : { eye: [18.5, -1.1, 52.6], at: [18.5, -4.8 + CAM_LEAN, 29.2], fov: 36 };   // (proud plan W1) fov 36 (was 33) so that the upper beds' badges are whole   // proud test, round 1: half a unit west (was 19), so that the "4 Strawberries" board is not cut by the left edge   // ?cam= is for camera tests only
 const s = farmScene(16.5, { half: 30, centre: [19, 0, 28], minAspect: 2.4 });
 farmCamera(s, { ...CAM, near: 0.1 });
 const farm = buildFarm(s, { season: 'summer', time: 16.5, near: [19, 25] });
@@ -109,11 +114,44 @@ function mixLook(a, b, k) { const o = {}; for (const key of Object.keys(a)) { co
 let farShow = true;
 function applyLook(l) { const { sun, hemi, scene } = s; const dir = l.night > 0.9 ? l.moonDir : l.sun; sun.color.set(l.sunColour); sun.intensity = l.sunPower; sun.position.copy(sun.target.position).addScaledVector(dir, 120);
   hemi.color.set(l.skyLight); hemi.groundColor.set(l.groundLight); hemi.intensity = l.skyPower; scene.fog.color.set(l.haze); scene.fog.density = l.hazeK; s.sky.setLook(l);
-  rainFar.visible = farShow && Math.abs(l.time - 16.5) < 0.6; let best = KEYT[0]; for (const k of KEYT) if (Math.abs(k - l.time) < Math.abs(best - l.time)) best = k; scene.environment = ENV[best]; scene.environmentIntensity = 0.55 + 0.25 * (1 - l.night); farm.setNight(l.night); s.look = l;
+  rainFar.visible = false; bank.visible = farShow && l.night < 0.6; bankDay(st.day === 'sun'); /* (proud plan W2) the bank to the north-east replaces the farm's rain clouds in the west */ let best = KEYT[0]; for (const k of KEYT) if (Math.abs(k - l.time) < Math.abs(best - l.time)) best = k; scene.environment = ENV[best]; scene.environmentIntensity = 0.55 + 0.25 * (1 - l.night); farm.setNight(l.night); s.look = l;
   // the level's own lamps and stars follow the night; the heat shimmer is there only on the hot afternoon
   for (const lp of lamps) { lp.L.intensity = lp.power * l.night; lp.bulb.material.emissiveIntensity = 4 * l.night; } STARS.material.opacity = Math.max(0, Math.min(1, (l.night - 0.45) * 2));
   shimmer.p.visible = l.night < 0.05 && Math.abs(l.time - 16.5) < 1.2 && st.step !== 'end' && !QS.get('noshim'); }   // ?noshim= is for a test picture only
-const LOOK = { day: farmLook(16.5), night: farmLook(20), dawn: farmLook(6.5) };
+// (proud plan W2) a hot, gold late afternoon: the sun in the west (to the child's left), 20 degrees up, #ffc46b, so that the shadows of the poles,
+// flags, boards, Drip and Nell fall to the right and are longer than the things are tall; a soft blue sky light at about a third of the sun's
+// strength, so that the shadows are cool and not black; and a faint warm haze over the far fields
+const GOLD = (() => { const l = farmLook(16.5), el = 20 * Math.PI / 180; return { ...l, sun: new THREE.Vector3(-Math.cos(el), Math.sin(el), 0).normalize(), el: 20, az: 270, sunColour: '#ffc46b', skyLight: '#9fb4d8', skyPower: l.sunPower / 3, haze: '#f0d9a8' }; })();
+const LOOK = { day: GOLD, night: farmLook(20), dawn: farmLook(6.5) };
+// (proud plan W2) the rain far away: a bank of six dark blue-grey clouds, low and wide and still, on the far horizon to the north-east (the top
+// right of the picture, above the orchard), no taller than a tenth of the picture. On Sunday, when the forecast changes, it is one and a half times
+// as tall and a little nearer. It takes the place of the farm's tall rain clouds in the west, which are kept hidden
+// (proud plan, round 2, item 6) the strip is gone: the six clouds are whole block clouds like the farm's sky (stacked slabs, no longer squashed to
+// a third of their height), standing still in the top right of the sky; on Sunday they are half again as tall and spread a third further left,
+// and a thin grey veil of far rain hangs under the two clouds nearest the middle of the picture
+const BANK_VEIL = 40;   // how far the veil hangs under its cloud, in the cloud's own units (it fades out towards the bottom)
+// spread from 12 to 34 degrees right of the camera's line (the picture's right edge is at about 38), so that the six stand apart as clouds and
+// not as one slab (at 19 to 34.5 they ran together into a strip); on Sunday from about 5 degrees
+const BANK_AZ = (i, sunday) => { const a1 = 34, a0 = 12, span = (a1 - a0) * (sunday ? 4 / 3 : 1); return (a1 - span * (5 - i) / 5) * Math.PI / 180; };
+const bank = (() => { const g = new THREE.Group(), UNDER = new THREE.MeshBasicMaterial({ color: '#5a6478', fog: false }), TOP = new THREE.MeshBasicMaterial({ color: '#8a93a6', fog: false }), D = 620, R = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+  g.userData.clouds = []; g.userData.veils = [];
+  const veilTex = (() => { const c = document.createElement('canvas'); c.width = 8; c.height = 64; const x = c.getContext('2d'), gr = x.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 8, 64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  for (let i = 0; i < 6; i++) { const az = BANK_AZ(i, false), c = new THREE.Group(); c.position.set(Math.sin(az) * D, 0, -Math.cos(az) * D); c.rotation.y = -az; g.add(c); g.userData.clouds.push(c);
+    if (i < 2) { const w0 = 22 + R(i, 1) * 8, v = new THREE.Mesh(new THREE.PlaneGeometry(w0, 1), new THREE.MeshBasicMaterial({ color: '#7a8396', map: veilTex, transparent: true, opacity: 0.8, depthWrite: false, fog: false }));   // at 0.45 the veil could hardly be seen against the gold haze
+      v.position.set(0, -0.5, 4); v.scale.y = BANK_VEIL; v.position.y = -BANK_VEIL / 2 + 2; v.visible = false; c.add(v); g.userData.veils.push(v); }
+    // (round 2, item 6) each cloud narrower (was 34 to 56 wide) and its foot a little higher or lower than its neighbours', so that the six
+    // read as separate clouds with sky between them
+    c.userData.dy = R(i, 20) * 10; c.position.y = c.userData.dy;
+    const w = 20 + R(i, 1) * 10; for (let k = 0; k < 3; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(w * (0.55 + R(i, k + 2) * 0.4), 9 + R(k, i) * 5, 14), UNDER); b.position.set((k - 1) * w * 0.3, 4 + R(i, k + 7) * 3, 0); c.add(b); }
+    for (let k = 0; k < 2; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(w * (0.4 + R(i, k + 11) * 0.35), 10 + R(k, i + 5) * 8, 12), TOP); b.position.set((k - 0.5) * w * 0.35, 14 + R(i, k + 13) * 4, -2); c.add(b); } }
+  g.position.set(CAM.eye[0], CAM.eye[1] + 8, CAM.eye[2]); g.renderOrder = -5; s.scene.add(g); return g; })();
+// the bank's foot stands 6.3 degrees above the camera's level, just over the far trees at the top right of the planning view (lower, it is
+// hidden behind the rising farm); on Sunday it is drawn nearer and taller with its foot at the same angle
+const BANK_FOOT = Math.tan(6.3 * Math.PI / 180) * 620;
+const bankDay = (sunday) => { const sxz = sunday ? 0.86 : 1; bank.scale.set(sxz, sunday ? 1.5 * 0.86 : 1, sxz); bank.position.y = CAM.eye[1] + BANK_FOOT * sxz;   // nearer on Sunday: the whole bank is drawn 0.86 as far away, and half again as tall
+  bank.userData.clouds.forEach((c, i) => { const az = BANK_AZ(i, sunday); c.position.set(Math.sin(az) * 620, c.userData.dy || 0, -Math.cos(az) * 620); c.rotation.y = -az; });   // (round 2, item 6) a third further left on Sunday
+  for (const v of bank.userData.veils) v.visible = !!sunday; };
+bankDay(false);
 
 // ---- small things of this level: textures and pictures ---------------------------------------------------------------------------------
 const ctex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
@@ -187,13 +225,21 @@ function setCrops(i, state) { const o = bed[i], B = o.B; if (o.crops) { toys.rem
 
 // ---- the people, the robot and the dog --------------------------------------------------------------------------------------------------
 const faceCam = (o, turn = 0) => { o.rotation.y = Math.atan2(CAM.eye[0] - o.position.x, CAM.eye[2] - o.position.z) + turn; return o; };
-const PPL = { drip: [19.6, 33.2], nell: [26.6, 33.2], kit: [32.2, 31.75], ...(QS.get('ppl') ? JSON.parse(QS.get('ppl')) : {}) };   // ?ppl= is for camera tests only
+const DRIP_TURN = 0.75;   // (proud plan W1) Drip turned three quarters towards the child, with the beds behind it (was 0.25)
+const PPL = { drip: [19.3, 47.1], nell: [21.9, 46.9], kit: [20.7, 45.8], ...(   // (proud plan W1; was drip [19.6, 33.2], nell [26.6, 33.2], kit [32.2, 31.75] on the wall)
+QS.get('ppl') ? JSON.parse(QS.get('ppl')) : {}) };   // ?ppl= is for camera tests only
+// (proud plan, round 2, item 6) Drip, Nell and Kit step north, away from the camera, all by the same amount, so that every foot and wheel stays
+// inside the picture now that the camera leans back (?north= for the tuning only)
+{ const nz = QS.has('north') ? +QS.get('north') : PPL_NORTH; for (const k of ['drip', 'nell', 'kit']) PPL[k] = [PPL[k][0], PPL[k][1] - nz]; }
 const HOME = [PPL.drip[0], Y(PPL.drip[0], PPL.drip[1]), PPL.drip[1]];
-const drip = robot(s.g, 'drip', { at: HOME, lamp: 'sure', mood: 'happy' }); faceCam(drip, 0.25); drip.parts.water(4);
+const drip = robot(s.g, 'drip', { at: HOME, lamp: 'sure', mood: 'happy' }); faceCam(drip, DRIP_TURN); drip.parts.water(4);
 const nell = person(s.g, 'nell', { at: [PPL.nell[0], Y(PPL.nell[0], PPL.nell[1]), PPL.nell[1]], pose: 'hips', mood: 'smile' }); faceCam(nell, -0.35);
 // Nell carries a soil probe over her shoulder
 const nellProbe = group(null); { const pr = nellProbe; cyl(pr, 0, -0.9, 0, 0.035, 1.6, mat('#efe6d2', { rough: 0.6 })); ball(pr, 0, 0.72, 0, 0.07, mat('#3f9fe6', { rough: 0.5 })); nell.hold && nell.hold(pr, 'R', [0, 0, 0]); pr.rotation.x = -0.5; }
-const kit = person(s.g, 'kit', { at: [PPL.kit[0], -2.8, PPL.kit[1]], pose: 'sit', mood: 'grin' }); faceCam(kit);
+// (proud plan W1) Kit sits on the lower terrace wall when his place is on it; seated there in the new low view his head lay over bed 6, so he now
+// stands on the grass beside Nell instead, whole and inside the picture, as the plan's fallback says
+const KIT_ON_WALL = Math.abs(PPL.kit[1] - (31.75)) < 0.6;
+const kit = person(s.g, 'kit', { at: KIT_ON_WALL ? [PPL.kit[0], -2.8, PPL.kit[1]] : [PPL.kit[0], Y(PPL.kit[0], PPL.kit[1]), PPL.kit[1]], pose: KIT_ON_WALL ? 'sit' : 'hips', mood: 'grin' }); faceCam(kit, KIT_ON_WALL ? 0 : -0.3);
 function TERRACE_UPPER() { return -1.6; }
 const biscuit = dog(s.g, { at: [16.4, Y(16.4, 11.2), 11.2] }); biscuit.lie && biscuit.lie(); biscuit.rotation.y = 0.5;
 // what can hang on Drip: a small weather vane on its head, a soil probe at its side, and a paint pot
@@ -273,7 +319,7 @@ async function walkTo(who, to, sec) { const from = who.position.toArray(), isP =
   if (isP) who.pose('stand', 1); }
 const faceTo = (who, p) => { who.rotation.y = Math.atan2(p[0] - who.position.x, p[2] - who.position.z); };
 function nellHome() { nell.position.set(PPL.nell[0], Y(PPL.nell[0], PPL.nell[1]), PPL.nell[1]); faceCam(nell, -0.35); nell.pose('hips', 1); nell.look && nell.look(null); }
-function dripHome() { drip.position.set(...HOME); faceCam(drip, 0.25); }
+function dripHome() { drip.position.set(...HOME); faceCam(drip, DRIP_TURN); }
 
 // ---- the forecast sign and the diary ---------------------------------------------------------------------------------------------------
 function signNow() { fc.querySelector('.time').textContent = `${String(st.clock.h).padStart(2, '0')}:${String(st.clock.m).padStart(2, '0')}`; fc.querySelector('.day').textContent = st.clock.day; farm.setClock(st.clock.h, st.clock.m);
@@ -431,7 +477,7 @@ async function night(repeat) { const me = stage.run, f = repeat ? 2 : 1, D = st.
     const w0 = left; await tw(seg * 0.6, (k) => { arcAt(i, k); aimBeam(i); drip.parts.water(w0 - k); nightTick(); bed[i].watered = true; bed[i].wet.visible = k > 0.3; });
     left -= 1; drip.parts.spray(false); ARC.visible = false; shower.visible = false; if (me !== stage.run) return; }
   beam.g.visible = false; beam.L.intensity = 0; await roll(HOME, seg, -1); if (me !== stage.run) return;
-  faceCam(drip, 0.25); drip.userData.busy = false; lampNow(); rainFall.visible = false;
+  faceCam(drip, DRIP_TURN); drip.userData.busy = false; lampNow(); rainFall.visible = false;
   // dawn and the next afternoon, 1.3 seconds: the clouds go, the day heats up, and the plants show what happened
   const res = outcome(st.day, plan, rainy); for (const b of res.beds) { setCrops(b.n - 1, b.o); if (b.o === 'thirsty') setTimeout(sfx.creak, 800 / SPEED); if (b.o === 'flooded') setTimeout(sfx.squelch, 950 / SPEED); }
   await tw(1.3 / f, (k) => { applyLook(k < 0.45 ? mixLook(NIGHT, LOOK.dawn, ease(k / 0.45)) : mixLook(LOOK.dawn, LOOK.day, ease((k - 0.45) / 0.55))); clockAt(D, base + 810 + k * 630); if (rainy) setCloud(1 - k);
@@ -472,7 +518,7 @@ function resultTray() { const r = st.result, day = r.day, list = st.tries[day];
 // ---- the steps -------------------------------------------------------------------------------------------------------------------------
 function stepTo(name) { st.step = name; window.farm.step = name; if (name === 'sunday' || name === 'rain') setStep(W.made.stepSun); }
 function planning() { goBtn.disabled = false; for (const o of bed) { o.ring.visible = false; o.redx.classList.add('hide'); } signs.classList.add('hide'); for (let i = 0; i < 6; i++) { readingNow(i); bed[i].tag.classList.remove('hide'); } }
-function freshBeds() { for (let i = 0; i < 6; i++) { bed[i].watered = false; setCrops(i, 'fresh'); } drip.parts.water(4); drip.position.set(...HOME); faceCam(drip, 0.25); }
+function freshBeds() { for (let i = 0; i < 6; i++) { bed[i].watered = false; setCrops(i, 'fresh'); } drip.parts.water(4); drip.position.set(...HOME); faceCam(drip, DRIP_TURN); }
 function saturday({ plan = null, probed = null } = {}) { stepTo('saturday'); st.day = 'sat'; st.rain = false; st.warned = false; st.clock = { day: 'Saturday', h: 16, m: 30 }; applyLook(LOOK.day); farShow = true; applyLook(LOOK.day);
   freshBeds(); if (probed) st.probed = new Set(probed); st.pred = BEDS.map((_, i) => predict(i)); st.plan = plan ? plan.slice() : st.pred.map(flagOf); st.plan.forEach((k, i) => setFlag(i, k, false)); lampNow(); tankNow(); signNow(); diaryNow(); hangsShow(false);
   ui({ step: W.made.stepSat, say: [st.tries.sat.length ? W.made.miss : W.open], tray: [diaryEl] }); planning(); }
@@ -498,6 +544,10 @@ async function toEnd() { writeRecord(); const me = stage.run; stepTo('end'); bus
   const T = farm.places.tower, to = [T.x - 1.8, Y(T.x - 1.8, T.z + 2.6), T.z + 2.6], from = drip.position.toArray(); drip.userData.busy = true; applyLook(LOOK.day);
   // if the child chose the soil probe, Nell brings it up from the terraces and hangs it on Drip's side (BRIEF.md step 11; the director's answer 4)
   const hang = u.probe; if (hang) onDrip.probe.visible = false; nellProbe.visible = true;
+  // (proud plan W3) in the end view the camera looks west into the low sun, and the glossy puddle by bed 2's pipe (the nearest bed, at the near
+  // left of the picture) caught it as a burnt-out white shape; its shine (its reflection of the sky and its part in the glow) is lowered here
+  for (const o of bed) o.B && farm.beds[o.B.n - 1] && farm.beds[o.B.n - 1].group.traverse((m) => { if (!m.isMesh || !m.material || m.userData.dulled || m.material.roughness === undefined || m.material.roughness >= 0.2) return;
+    m.material = m.material.clone(); m.material.roughness = 0.55; m.material.envMapIntensity = 0.45; if ('clearcoat' in m.material) m.material.clearcoat = 0; m.userData.dulled = true; });
   // the end camera stands on the top terrace east of the tower, north of the beds, close enough to see Drip's and Nell's faces, with the tower beside them
   await glide({ eye: [T.x + 7.5, Y(T.x + 7.5, T.z + 4.2) + 1.9, T.z + 4.2], at: [T.x - 1.2, Y(T.x - 1.2, T.z + 2.8) + 1.3, T.z + 2.4], fov: 40 }, 2.2); if (me !== stage.run) return;
   const nAt = [T.x - 0.6, Y(T.x - 0.6, T.z + 3.5), T.z + 3.5], nFrom = [T.x - 0.4, Y(T.x - 0.4, T.z + 14.5), T.z + 14.5]; nell.position.set(...nFrom);
@@ -530,7 +580,8 @@ function hudFrame(t) { const w = view.clientWidth, h = view.clientHeight;
   if (stage.hover && bed.some((o) => o.hit === stage.hover)) YELM.emissiveIntensity = 0.35 + 0.25 * (0.5 + 0.5 * Math.sin(t * 8));
   // Drip's tank label above Drip; the forecast sign at the top left, the diary at the top right
   // Drip's tank label beside Drip's tank, on the side away from the forecast sign
-  const [dx, dy] = scr(drip.position.x + 0.55, drip.position.y + 0.75, drip.position.z); at(tankEl, dx + 8, dy - tankEl.offsetHeight / 2); tankEl.classList.toggle('hide', st.step === 'end' || st.step === 'night');
+  // (proud plan W1) the words and the small tank picture stand immediately to the left of Drip's own tank, at the height of the tank
+  const [dx, dy] = scr(drip.position.x - 0.5, drip.position.y + 0.75, drip.position.z); at(tankEl, dx - tankEl.offsetWidth - 10, dy - tankEl.offsetHeight / 2); tankEl.classList.toggle('hide', st.step === 'end' || st.step === 'night');
   at(fc, 16, h - fc.offsetHeight - 12); fc.classList.toggle("hide", ["result1", "result2", "end"].includes(st.step));
   for (const o of bed) if (o.shade) { const on = st.rain && st.day === "sun" && ["rain", "sunday"].includes(st.step); o.shade.visible = on; o.rainEl.classList.toggle("hide", !on || !!st.close); const B = o.B, [fx, fy] = scr(...tagAt(o)); at(o.rainEl, fx - 40, fy - 4); }   // to the left of the flag's tag, so that it never covers the middle of the upper bed behind it
   // the two choices sit over their own bed, clear of every other bed

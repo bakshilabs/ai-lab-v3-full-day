@@ -13,8 +13,8 @@ import { alive } from '../../reserve/alive.js';
 import { ambience, voice } from '../../reserve/reserve-sound.js';
 import { MINE, GUESS, sureHTML } from '../../reserve/machines.js';
 import { trout } from '../../reserve/animals.js';
-import { Boxes, vcMat } from '../../reserve/common.js';
-import { weedOutline, weedCells, PLACES, CAMERAS, SAMPLES, river } from '../../reserve/layout.js';
+import { Boxes, vcMat, G } from '../../reserve/common.js';
+import { weedOutline, weedCells, PLACES, CAMERAS, SAMPLES, river, TILE, waterAt } from '../../reserve/layout.js';
 
 const PART = '4-the-whole-picture', KEY = 'wildlife.v1';
 // ---- the words, copied from BRIEF.md. Those marked (builder) are placeholders of this builder where the brief gives none: see QUESTIONS.md ----------
@@ -97,7 +97,10 @@ let arrow = null; const datesSeen = new Set(); let lowSeen = new Set();
 const sR = newScene(140);
 const R = buildReserve(sR, { weed: 'today', cleared: 'all', life: 'quiet', people: { ranger: 'platformRanger' } });
 const LOOK = reserveLook('after-rain');
+// (plan round 1, item 4) the high view keeps the after-rain look without its shafts of light, which read as stripes across the sea from up there
+const LOOK_HIGH = { ...LOOK, shafts: false };
 const light = (centre, half, haze) => applyLook(sR, LOOK, { centre, half, haze });
+const lightHighView = () => applyLook(sR, LOOK_HIGH, { centre: [2, 10], half: 140, haze: 0.4 });
 const V = { eye: new THREE.Vector3(), at: new THREE.Vector3(), fov: 56, minA: 1.7 };
 sR.camera = (c) => { const f = V.fov * Math.PI / 180; c.fov = c.aspect >= V.minA ? V.fov : 2 * Math.atan(Math.tan(f / 2) * V.minA / c.aspect) * 180 / Math.PI;
   c.position.copy(V.eye); c.lookAt(V.at); c.near = 0.15; c.far = 900; };
@@ -117,8 +120,17 @@ const LOWS = {
   reeds: { eye: [-9.6, gy(-9.6, 36.2, 2.0), 36.2], at: [-1.5, gy(-1.5, 36.6, 0.6), 36.6], fov: 46, place: 'reedbeds' },
   water: { eye: [1.0, 2.0, -34.6], at: [4.2, 0.2, -42.6], fov: 46, place: 'upperRiffle' },
   pipe: { eye: [6.0, 2.0, -17.6], at: [12.4, 0.7, -21.4], fov: 46, place: 'oldPipe' },
-  pool: { eye: [-19.5, 2.5, 11.0], at: [-3, 0.4, 12.0], fov: 40, place: 'kingfisherPool' },
+  // (plan round 1, item 1) the low look at the pool looks into the middle of the carpet, not at the open west end of the pool (plan's starting values)
+  // tuned by the plan's rule: eye and aim moved together by (+7.3, -3.25), the whole way to the middle of today's carpet, until no open water showed at the bottom
+  pool: { eye: [-6.2, 2.2, 11.25], at: [8.8, 0.1, 18.25], fov: 38, place: 'kingfisherPool' },
 };
+if (QS.get('poolcam')) { const n = QS.get('poolcam').split(',').map(Number); if (n.length >= 6) Object.assign(LOWS.pool, { eye: n.slice(0, 3), at: n.slice(3, 6), fov: n[6] || LOWS.pool.fov }); }   // a checking address for tuning
+// (plan round 1, item 1) the carpet as it is today, for the low look: which places it covers, and how deep inside it a point lies
+const WEED5 = new Set(weedCells(5).map(([x, z]) => `${Math.round(x / TILE * 2)},${Math.round(z / TILE * 2)}`));
+const weedAtP = (x, z) => WEED5.has(`${Math.round((Math.floor(x / TILE) * TILE + TILE / 2) / TILE * 2)},${Math.round((Math.floor(z / TILE) * TILE + TILE / 2) / TILE * 2)}`);
+const deepIn = (x, z, r) => { if (!weedAtP(x, z)) return false; for (let a = 0; a < 16; a++) for (const rr of [r / 2, r]) if (!weedAtP(x + Math.cos(a / 16 * Math.PI * 2) * rr, z + Math.sin(a / 16 * Math.PI * 2) * rr)) return false; return true; };
+// no lily pads inside the carpet: lilies come only when the pool recovers in The Rescue Plan
+for (const [x, z] of weedCells(5)) R.clearFlora(x, z, 1.1, ['lily']);
 
 // ---- the ranger with the drone on her open hands, at the left of the platform ---------------------------------------------------------------------
 const ranger = R.people.ranger, drone = R.machines.drone;
@@ -247,7 +259,13 @@ for (const [k, p] of Object.entries(PATCHES)) { const g = new THREE.Group(); L3.
   p.el = el; p.mark = mark(el, p.tag, 'air');
   p.pick = { mesh: p.fill, can: () => canPatch(), on: () => flyDown(k) }; sR.picks.push(p.pick); }
 const canPatch = () => ready && mode === 'high' && layers.air && !drag && !carry && ['patches', 'ring', 'dates', 'arrow', 'result'].includes(step);
-function poolPatchTo(weeks) { const p = PATCHES.pool, poly = weedOutline(weeks); p.poly = poly; for (const [m, geo] of [[p.fill, shapeGeo(poly)], [p.edge, stripGeo(resample(poly, 0.8, true), 0.75, true)], [p.mine, stripGeo(resample(poly, 0.8, true), 0.7, true)]]) { m.geometry.dispose(); m.geometry = geo; }
+// (plan round 1, item 4) the carpet seen from above: one flat, even, bright green surface with no dark speckle, close to the green of the real water meadow.
+// It fades in over the reserve's own carpet of rosettes as the camera climbs above 30 and is whole above 40, so the low looks keep the rosettes.
+const carpetTop = new THREE.Mesh(shapeGeo(weedOutline(5)), new THREE.MeshLambertMaterial({ color: '#8fc23a', emissive: '#3a5a10', emissiveIntensity: 0.5, transparent: true, opacity: 0, depthWrite: false }));
+carpetTop.position.y = 0.09; carpetTop.renderOrder = 1; carpetTop.visible = false; sR.scene.add(carpetTop);
+// (plan round 1, item 1) close to, the carpet is unbroken: under the reserve's rosettes, the gaps are filled with the green of its own low mats, so no open water shows through
+const carpetUnder = new THREE.Mesh(carpetTop.geometry, new THREE.MeshLambertMaterial({ color: '#6fa84a' })); carpetUnder.position.y = 0.004; carpetUnder.visible = false; sR.scene.add(carpetUnder);
+function poolPatchTo(weeks) { const p = PATCHES.pool, poly = weedOutline(weeks); p.poly = poly; carpetTop.geometry.dispose(); carpetTop.geometry = shapeGeo(poly); carpetUnder.geometry = carpetTop.geometry; for (const [m, geo] of [[p.fill, shapeGeo(poly)], [p.edge, stripGeo(resample(poly, 0.8, true), 0.75, true)], [p.mine, stripGeo(resample(poly, 0.8, true), 0.7, true)]]) { m.geometry.dispose(); m.geometry = geo; }
   p.g.remove(p.dots); p.dots = dotsMesh(resample(poly, 1.6, true), 0.45, dotMat); p.dots.position.y = 0.62; p.dots.renderOrder = 7; p.dots.visible = !myLabel; p.g.add(p.dots); }
 function showMyLabel() { const p = PATCHES.pool; p.el.classList.add('mine'); marks.classList.add('calm'); p.el.innerHTML = `<span class="mine-dot"></span><span>${esc(WORDS.labels[1])}</span><span class="was">${esc(WORDS.spot.pool)}</span>`;
   p.el.setAttribute('aria-label', `Your label: ${WORDS.labels[1]}. Spotter's label, struck through: ${WORDS.spot.pool}`); p.fill.material = overMat(C, 0.12); p.dots.visible = false; p.mine.visible = true; }
@@ -255,8 +273,17 @@ function showMyLabel() { const p = PATCHES.pool; p.el.classList.add('mine'); mar
 // ---- switching a layer on and off ---------------------------------------------------------------------------------------------------------------
 const FIRST_SAY = { cameras: () => WORDS.onCameras, ripple: () => WORDS.onRipple, water: () => !SAMPLED.has('S4') ? WORDS.onWaterNoS4 : SAMPLED.has('S5') ? WORDS.onWater : WORDS.onWaterNoS5, air: () => WORDS.patches };
 const LAYER_VOICE = { cameras: 'chink', ripple: 'otter', water: 'plop', air: 'drone' };
-function setLayer(k, on, sec = 1) { layers[k] = on; const b = swBtns[k]; if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
-  if (on) L3[k].visible = true; const from = fades[k], to = on ? 1 : 0; tw(sec, (q) => { fades[k] = from + (to - from) * ease(q); applyFade(k); if (q >= 1 && !on) L3[k].visible = false; }); }
+// (plan round 1, item 4) the name labels of a layer show for 4 seconds when it is switched on, and then only under the pointer: one layer's at a time
+const layerOnAt = {}; let lastLayer = null, ptr = [-999, -999];
+window.addEventListener('pointermove', (e) => { ptr = [e.clientX, e.clientY]; }, { passive: true });
+function shyLabels() { const now = performance.now(), off = mode !== 'high';
+  for (const m of MARKS) { const e = m.el; if (!(e.classList.contains('ptag') || e.classList.contains('nottested'))) continue;
+    if (off || e.classList.contains('mine')) { e.classList.remove('shy'); continue; }
+    const r = e.getBoundingClientRect(), dx = Math.max(r.left - ptr[0], 0, ptr[0] - r.right), dy = Math.max(r.top - ptr[1], 0, ptr[1] - r.bottom);
+    const fresh = m.layer === lastLayer && now - (layerOnAt[m.layer] || -1e9) < 4000, near = Math.hypot(dx, dy) <= 60, hot = e.classList.contains('hot');
+    e.classList.toggle('shy', !(fresh || near || hot)); } }
+function setLayer(k, on, sec = 1) { layers[k] = on; if (on) { layerOnAt[k] = performance.now(); lastLayer = k; } const b = swBtns[k]; if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
+  if (on) L3[k].visible = true; const from = fades[k], to = on ? 1 : 0; return tw(sec, (q) => { fades[k] = from + (to - from) * ease(q); applyFade(k); if (q >= 1 && !on) L3[k].visible = false; }); }
 function applyFade(k) { const f = fades[k];
   if (k === 'water') for (const c of columns) { const h = Math.max(0.05, c.h * f); c.core.scale.y = h; c.core.position.y = h / 2; }
   L3[k].traverse((o) => { if (o.material && o.material.transparent) { if (o.userData.op == null) o.userData.op = o.material.opacity; o.material.opacity = o.userData.op * Math.min(1, f * 1.2); } });
@@ -321,7 +348,7 @@ const tpics = KINDS.map((k) => { const g = el('g', { class: 'tpic' }, gThreads);
 const myArrow = el('path', { class: 'myarrow' });
 const mkKnob = (cls, icon, label) => { const g = el('g', { class: cls, role: 'button', 'aria-label': label }); el('circle', { class: 'face', r: 26 }, g); const ic = el('path', { d: icon }, g); return g; };
 const grip = mkKnob('grip', 'M0 -14 V14 M-14 0 H14 M0 -14 l-5 5 M0 -14 l5 5 M0 14 l-5 -5 M0 14 l5 -5 M-14 0 l5 -5 M-14 0 l5 5 M14 0 l-5 -5 M14 0 l-5 5', 'Move the ring');   // (builder) names for screen readers
-const handle = mkKnob('handle', 'M-13 0 H13 M-13 0 l6 -6 M-13 0 l6 6 M13 0 l-6 -6 M13 0 l-6 6', 'Make the ring larger or smaller');
+const handle = mkKnob('handle', 'M-11 0 H11 M-11 0 l5 -5 M-11 0 l5 5 M11 0 l-5 -5 M11 0 l-5 5', 'Make the ring larger or smaller'); handle.querySelector('circle.face').setAttribute('r', 18);   // (plan round 1, item 4) radius 18
 const ghost = el('circle', { class: 'ghost', r: 40 }); ghost.style.display = 'none';
 const NOTES = [523.25, 659.25, 783.99, 1046.5];
 
@@ -336,6 +363,9 @@ let showArrows = false; const arrowBtns = {};
 function drawRing() { const show = mode === 'high' && !!ring; svg.style.display = mode === 'high' ? '' : 'none'; for (const e of [pFill, pEdge, pRim, pRope, pHit, gThreads, grip, handle]) e.style.display = show ? '' : 'none';
   drawOld(); if (!show) { myArrow.style.display = 'none'; for (const b of Object.values(arrowBtns)) b.style.display = 'none'; return; }
   const pts = ringPts(ring.x, ring.z, ring.r), d = pathOf(pts); for (const e of [pFill, pEdge, pRim, pRope, pHit]) e.setAttribute('d', d);
+  // (plan round 1, item 4) the threads' pictures show only while the pointer is on the ring
+  { const vr = $('view').getBoundingClientRect(), px = ptr[0] - vr.left, py = ptr[1] - vr.top; let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (const [x, y] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    svg.classList.toggle('hov', !!drag || !!carry || (px > x0 - 30 && px < x1 + 30 && py > y0 - 30 && py < y1 + 30)); }
   // the threads rise from the far side, between east and south, to a knot above and to the right; each has its picture on a fan under the knot
   const top = ringAt(0), rgt = ringAt(Math.PI / 2);
   // the knot stands out to the right of the ring, over the open water of the Estuary, where nothing else is drawn
@@ -349,7 +379,7 @@ function drawRing() { const show = mode === 'high' && !!ring; svg.style.display 
   const [gx, gy] = clampV(ringAt(-Math.PI * 0.78)), [hx, hy] = clampV(ringAt(Math.PI * 0.78)); grip.setAttribute('transform', `translate(${gx.toFixed(1)} ${gy.toFixed(1)})`); handle.setAttribute('transform', `translate(${hx.toFixed(1)} ${hy.toFixed(1)})`);
   // the four arrows round the ring, and the child's arrow drawn on the land
   for (const [k, a] of Object.entries(DIRS)) { const b = arrowBtns[k]; if (!b) continue; b.style.display = showArrows ? '' : 'none'; if (!showArrows) continue;
-    const [cx, cy] = toView(ring.x, 0.4, ring.z), [ex, ey] = ringAt(a), ang = Math.atan2(ey - cy, ex - cx), out = 50, [bx, by] = clampV([ex + Math.cos(ang) * out, ey + Math.sin(ang) * out], 40);
+    const [cx, cy] = toView(ring.x, 0.4, ring.z), [ex, ey] = ringAt(a), ang = Math.atan2(ey - cy, ex - cx), out = 34, [bx, by] = clampV([ex + Math.cos(ang) * out, ey + Math.sin(ang) * out], 40);
     b.style.left = `${bx}px`; b.style.top = `${by}px`; b.querySelector('svg').style.transform = `rotate(${ang}rad)`; }
   if (arrow) { const [cx, cy] = toView(ring.x, 0.4, ring.z), [ex, ey] = ringAt(DIRS[arrow], ring.r + 1), ang = Math.atan2(ey - cy, ex - cx), L = 64, w = 11, hx2 = ex + Math.cos(ang) * L, hy2 = ey + Math.sin(ang) * L, nx = -Math.sin(ang), ny = Math.cos(ang);
     const P2 = (k, s) => `${(ex + Math.cos(ang) * k + nx * s).toFixed(1)} ${(ey + Math.sin(ang) * k + ny * s).toFixed(1)}`;
@@ -438,38 +468,103 @@ const jumper = trout(R.group, [3.2, 0, -39.2], { turn: 0.6 }); jumper.scale.setS
 const POLE_TIP = [-4.6, 10.4];
 
 async function glideTo(view, sec) { const a = { eye: V.eye.clone(), at: V.at.clone(), fov: V.fov, minA: V.minA }, b = { eye: new THREE.Vector3(...view.eye), at: new THREE.Vector3(...view.at), fov: view.fov, minA: view.minA || 1.7 };
-  const down = b.eye.y < a.eye.y, me = stage.run;
-  await tw(sec, (k) => { const e = ease(k), ey = down ? e * e : 1 - (1 - e) * (1 - e); V.eye.set(a.eye.x + (b.eye.x - a.eye.x) * e, a.eye.y + (b.eye.y - a.eye.y) * ey, a.eye.z + (b.eye.z - a.eye.z) * e);
-    V.at.lerpVectors(a.at, b.at, e); V.fov = a.fov + (b.fov - a.fov) * e; V.minA = a.minA + (b.minA - a.minA) * e; });
+  const me = stage.run, lead = sec >= 2 ? 0.4 : 0.2;
+  // (plan round 1, item 5) one eased curve, slow, fast, slow, for the eye; the aim arrives 0.4 seconds before the eye, so the child sees where they are going
+  await tw(sec, (k) => { const e = ease(k), ea = ease(Math.min(1, k * sec / (sec - lead))); V.eye.lerpVectors(a.eye, b.eye, e);
+    V.at.lerpVectors(a.at, b.at, ea); V.fov = a.fov + (b.fov - a.fov) * e; V.minA = a.minA + (b.minA - a.minA) * e; });
   return me === stage.run; }
 let lowNow = null, lowRepeat = false;
 async function flyDown(k) { if (!canPatch()) return; ready = false; firstAct(); const again = lowSeen.has(k); lowRepeat = again; lowSeen.add(k); counts.decisions++; visited.add(k); PATCHES[k].el.classList.add('visited');
   beep(620, 0.07); voice('drone'); const back = step; lowNow = { k, back }; mode = 'glide'; setActs([]); tray([]); swBox.hidden = true; hideArrows(); says(again ? [WORDS.twice] : []);
-  stageLow(k); const L = LOWS[k]; const sec = again ? 1 : 2; waited(sec);
+  stageLow(k); const L = LOWS[k]; const sec = again ? 1 : 3; waited(sec); if (k === 'pool') { pool.phase = 'walk'; cootP = cootWalk(again ? 1.5 : 3); }
   light([L.at[0], L.at[2]], 40, 1); ambience('after-rain', L.place, { weed: true });
   if (!(await glideTo(L, sec))) return; mode = 'low'; step = 'low';
-  if (k === 'pool') { await poolReveal(again); return; }
+  if (k === 'pool') { closeLane(); await poolReveal(again); return; }
   says([k === 'pipe' && !SAMPLED.has('S2') ? WORDS.look.pipeNo : WORDS.look[k]]); await settle(); setActs([btn(WORDS.backUp, 'sun', backUp)]); ready = true; writeRecord(); }
-function stageLow(k) { restoreAll(); owlBranch.visible = false; pipeFish.visible = false; pole.visible = false; well.visible = false; jumper.visible = false; dropsAt = null;
+function stageLow(k) { restoreAll(); strand.visible = false; lane.visible = false; for (const d of dips) d.w = 0; owlBranch.visible = false; pipeFish.visible = false; pole.visible = false; well.visible = false; jumper.visible = false; dropsAt = null;
   const A = R.animals;
   if (k === 'wood') { const [x, z] = LOOK_AT.wood; owlBranch.visible = true; hold(A.hoot); A.hoot.position.set(x, gy(x, z, 1.5), z); A.hoot.rotation.y = -1.2; A.hoot.body.scale.setScalar(1.9); }
   if (k === 'meadow') { const [x, z] = LOOK_AT.meadow; for (const d of A.deer) hold(d); A.deer[0].position.set(x, gy(x, z), z); A.deer[0].rotation.y = -1.9; A.deer[1].position.set(x + 2.6, gy(x + 2.6, z - 2.2), z - 2.2); A.deer[1].rotation.y = -2.6; }
   if (k === 'reeds') { const [x, z] = LOOK_AT.reeds; hold(A.nib); A.nib.position.set(x, gy(x, z, 0.62), z); A.nib.rotation.y = -1.3; A.nib.body.scale.setScalar(2.2); }
   if (k === 'water') { jumper.visible = true; jumper.userData.t0 = performance.now(); }
   if (k === 'pipe') { pipeFish.visible = true; }
-  if (k === 'pool') { hold(A.coot); hold(ranger); A.coot.position.set(-2.4, 0.07, 14.2); A.coot.rotation.y = -2.3; A.coot.body.scale.setScalar(5.2);
-    rangerStands(); ranger.position.set(-12.3, 0.62, 8.8); ranger.rotation.y = 1.38; for (const a of ranger.arms) a.rotation.set(-0.9, 0, 0); dronePlate.visible = false; drone.visible = false;
-    pole.visible = true; well.visible = false; well.scale.setScalar(0.01); setPole(0); } }
+  if (k === 'pool') { hold(A.coot); hold(ranger); R.weed.setSize(5);   // (plan round 1, item 1) the carpet at its full size of today, as in the high view
+    const C0 = POOL_STAGE.coot; A.coot.position.set(C0[0], CARPET_TOP + 0.02, C0[1]); A.coot.rotation.y = POOL_STAGE.cootTurn; A.coot.body.scale.setScalar(5.2);
+    const cn = R.machines.canoe; if (cn) { hold(cn); cn.position.set(POOL_STAGE.ranger[0], 0.02, POOL_STAGE.ranger[1]); cn.rotation.y = POOL_STAGE.canoeTurn; cn.visible = true; }
+    if (!seated) { seated = true; ranger.sit(true, 0); } ranger.position.set(POOL_STAGE.ranger[0], 0.12, POOL_STAGE.ranger[1]); ranger.rotation.y = POOL_STAGE.rangerTurn; for (const a of ranger.arms) a.rotation.set(-0.9, 0, 0); dronePlate.visible = false; drone.visible = false;
+    pole.visible = true; well.visible = false; well.scale.setScalar(0.01); strand.visible = false; setPole(0);
+    placeUnderPiece(); placeLane(); } }   // (plan round 2, item 9)
+// (plan round 1, item 1) where the coot, the ranger and the pole's tip are for the low look at the pool, worked out from its camera: the coot stands on the
+// carpet at least 3 units inside its edge, on the camera's line; the pole goes through the carpet within 4 units of the camera's aim; the ranger stands on
+// the nearest dry ground to the right of the camera, so that her pole reaches in from the side of the picture
+const CARPET_TOP = 0.07;
+const POOL_STAGE = (() => { const L = LOWS.pool, ex = L.eye[0], ez = L.eye[2], dx = L.at[0] - ex, dz = L.at[2] - ez, d = Math.hypot(dx, dz), ux = dx / d, uz = dz / d;
+  // the coot stands a little to the left of the camera's line, so that it never hides the pole's hole, which is on the right towards the ranger
+  let coot = [ex + ux * 8 + uz * 2.4, ez + uz * 8 - ux * 2.4]; for (let s = 6; s <= 16; s += 0.25) { const x = ex + ux * s + uz * 2.4, z = ez + uz * s - ux * 2.4; if (deepIn(x, z, 3)) { coot = [x, z]; break; } }
+  // no dry ground lies within a pole's reach of the middle of the carpet, so the ranger sits in her canoe in the carpet, to the right of the camera's line
+  // (a choice written in QUESTIONS.md, point 18); the pole's tip is 3.6 units from the camera's aim, on the side towards her
+  const rx = -uz, rz = ux, ranger = [ex + ux * 9 + rx * 3.5, ez + uz * 9 + rz * 3.5], ta = Math.hypot(ranger[0] - L.at[0], ranger[1] - L.at[2]) || 1;
+  const tip = [L.at[0] + (ranger[0] - L.at[0]) / ta * 3.6, L.at[2] + (ranger[1] - L.at[2]) / ta * 3.6];
+  return { coot, cootTurn: Math.atan2(-ux, -uz) + 1.2, tip, ranger, canoeTurn: Math.atan2(ux, uz), rangerTurn: Math.atan2(tip[0] - ranger[0], tip[1] - ranger[1]) }; })();
+// (plan round 2, item 9) one more piece of the carpet's fill, 6 wide and 4 deep (?underpiece=8x5 for the plan's larger size), centred on the water seen at
+// the bottom middle of the picture at the low look at the pool, so that no open water shows below the coot
+const UNDER_PIECE = (QS.get('underpiece') || '6x4').split('x').map(Number);
+const underPiece = (() => { const geo = new THREE.PlaneGeometry(1, 1); geo.rotateX(-Math.PI / 2); const m = new THREE.Mesh(geo, carpetUnder.material); m.position.y = 0.004; m.receiveShadow = true;
+  const g = new THREE.Group(); g.add(m); g.visible = false; sR.scene.add(g); return g; })();
+function placeUnderPiece() { const L = LOWS.pool, vr = $('view').getBoundingClientRect(), asp = vr.width / Math.max(1, vr.height), minA = L.minA || 1.7, f = L.fov * Math.PI / 180;
+  const c = new THREE.PerspectiveCamera(asp >= minA ? L.fov : 2 * Math.atan(Math.tan(f / 2) * minA / asp) * 180 / Math.PI, asp, 0.15, 900);
+  c.position.set(...L.eye); c.lookAt(...L.at); c.updateMatrixWorld(true); c.updateProjectionMatrix();
+  const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(0, -1), c); const p = new THREE.Vector3(); if (!rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), p)) return;
+  underPiece.position.set(p.x, 0, p.z); underPiece.rotation.y = Math.atan2(L.at[0] - L.eye[0], L.at[2] - L.eye[2]); underPiece.children[0].scale.set(UNDER_PIECE[0], 1, UNDER_PIECE[1]); }
+// (plan round 2, item 9) behind the canoe, at its end away from the pole, a lane of dark water 0.8 wide and 4 long where it came through the carpet; it closes
+// over 6 seconds after the camera arrives, from the far end first (the lane's near end stays at the canoe and its length shrinks to nothing)
+const LANE = { w: 0.8, len: 4, close: 6 };
+const lane = (() => { const geo = new THREE.PlaneGeometry(1, 1); geo.rotateX(-Math.PI / 2); geo.translate(0, 0, 0.5);
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: '#12303a', transparent: true, opacity: 0.92 })); m.position.y = 0.09; const g = new THREE.Group(); g.add(m); g.visible = false; R.group.add(g); return g; })();
+function placeLane() { const cn = R.machines.canoe, [rx, rz] = POOL_STAGE.ranger, [tx, tz] = POOL_STAGE.tip, a = POOL_STAGE.canoeTurn, fwd = [Math.sin(a), Math.cos(a)];
+  const s = fwd[0] * (rx - tx) + fwd[1] * (rz - tz) > 0 ? 1 : -1, dir = [fwd[0] * s, fwd[1] * s];   // the canoe's end that lies away from the pole
+  let back = 1.2; if (cn) { const r0 = cn.rotation.y; cn.rotation.y = 0; cn.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(cn); cn.rotation.y = r0; cn.updateMatrixWorld(true);
+    if (!b.isEmpty()) back = s > 0 ? b.max.z - cn.position.z : cn.position.z - b.min.z; }
+  lane.position.set(rx + dir[0] * back, 0, rz + dir[1] * back); lane.rotation.y = Math.atan2(dir[0], dir[1]); lane.children[0].scale.set(LANE.w, 1, LANE.len); lane.visible = true; }
+function closeLane() { const me = stage.run; tw(LANE.close, (q) => { if (me !== stage.run) return; lane.children[0].scale.z = Math.max(0.001, LANE.len * (1 - q)); if (q >= 1) lane.visible = false; }); }
+// the carpet dips under the coot's feet, the pole and the pointer: up to three soft dips added to the reserve's own swell of the carpet (this level only)
+const dips = [new THREE.Vector4(0, 0, 0.5, 0), new THREE.Vector4(0, 0, 0.5, 0), new THREE.Vector4(0, 0, 0.5, 0)];
+{ const m = R.weed.mesh.material, prev = m.onBeforeCompile; m.onBeforeCompile = (sh, rr) => { if (prev) prev(sh, rr); sh.uniforms.uDips = { value: dips };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform vec4 uDips[3];').replace('#include <begin_vertex>', `#include <begin_vertex>
+#ifdef USE_INSTANCING
+  { vec2 dp = (instanceMatrix * vec4(transformed, 1.0)).xz; for (int i = 0; i < 3; i++) { float dd = length(dp - uDips[i].xy); transformed.y -= uDips[i].w * (1.0 - smoothstep(0.0, uDips[i].z, dd)); } }
+#endif`); }; m.customProgramCacheKey = () => 'weed-dips-l4'; m.needsUpdate = true; }
+const dipAt = (i, x, z, r, amt) => { dips[i].set(x, z, r, amt); };
+// a strand of weed that hangs from the pole when it lifts, and three drops that fall from it
+const strand = (() => { const b = new Boxes(); b.box(0, -0.25, 0, 0.09, 0.5, 0.05, '#7bb455'); b.box(0.04, -0.62, 0.01, 0.07, 0.32, 0.05, '#6fa84a', { rz: 0.25 }); b.box(-0.03, -0.42, -0.02, 0.18, 0.05, 0.12, '#86bd5e', { ry: 0.6 }); const g = new THREE.Group(); g.add(b.mesh(vcMat('wet'))); g.visible = false; R.group.add(g); return g; })();
+const strandDrops = [0, 1, 2].map(() => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.1, 0.05), new THREE.MeshBasicMaterial({ color: '#dceeff', transparent: true, opacity: 0.85 })); m.visible = false; R.group.add(m); return m; });
+// the dark water under the hole: a ragged disc
+{ const g = new THREE.CircleGeometry(1, 28), p = g.attributes.position; for (let i = 1; i < p.count; i++) { const k = 0.82 + 0.3 * Math.abs(Math.sin(i * 2.7) * Math.cos(i * 1.3)); p.setXY(i, p.getX(i) * k, p.getY(i) * k); } well.geometry.dispose(); well.geometry = g; well.material.color.set('#12303a'); }
+// the coot walks four steps across the carpet in 3 seconds, a small bob with each step and a dip under each footfall, then stops and turns its head to the child
+function cootWalk(sec = 3) { const c = R.animals.coot, from = c.position.clone(), a = c.rotation.y, dir = new THREE.Vector3(Math.sin(a), 0, Math.cos(a)), y0 = CARPET_TOP + 0.02;
+  let fell = -1; return tw(sec, (q) => { const s = Math.min(4, q * 4), i = Math.min(3, Math.floor(s)), f = q >= 1 ? 1 : s - i; c.position.set(from.x + dir.x * 0.25 * s, y0 + Math.sin(f * Math.PI) * 0.04, from.z + dir.z * 0.25 * s);
+    if (f > 0.9 && fell < i) { fell = i; footfall(c.position.x, c.position.z); } if (q >= 1) { const e = V.eye; c.look(e.x, e.z); } }); }
+let footT = -1e9, footXZ = [0, 0], cootHover = false, cootHop = false; const CARPET_PLANE = new THREE.Plane(new THREE.Vector3(0, 1, 0), -CARPET_TOP);
+function footfall(x, z) { footT = performance.now(); footXZ = [x, z]; }
 // the pole: from the ranger's hands out over the water; k = 0 held up, 1 touching the carpet, 1.3 pushed through
-function setPole(k) { ranger.updateMatrixWorld(true); const h = ranger.localToWorld(new THREE.Vector3(0, 1.4, 0.5)), tip = new THREE.Vector3(POLE_TIP[0], 1.6 - Math.min(1, k) * 1.55 - Math.max(0, k - 1) * 2.2, POLE_TIP[1]);
+const poleTip = new THREE.Vector3();
+function setPole(k) { ranger.updateMatrixWorld(true); const [px, pz] = POOL_STAGE.tip, h = ranger.localToWorld(new THREE.Vector3(0, 1.4, 0.5)), tip = poleTip.set(px, 1.6 - Math.min(1, k) * 1.55 - Math.max(0, k - 1) * 2.2, pz);
   const dir = tip.clone().sub(h), L = dir.length(); pole.position.copy(h); pole.children[0].scale.y = L / 7.4; pole.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize()); }
-async function poolReveal(again) { const A = R.animals, me = stage.run, T = (s) => again ? s / 2 : s; waited(T(3.6) + (again ? 1 : 2));
-  // the coot walks across the carpet, close to the camera
-  const walk = A.coot.goTo(-4.4, 12.4, again ? 1.9 : 0.95);
-  await wait(T(0.8)); if (me !== stage.run) return;
+let cootP = null; const pool = { phase: null, t0: 0 };
+// (plan round 1, item 1) the pole goes down through the carpet: it parts in a ragged hole of dark water (0.6 s) with three slow rings, the pole lifts
+// (1.0 s) with a strand of weed hanging from it that drips three drops, and the hole closes over 2.5 s
+async function poolReveal(again) { const me = stage.run, T = (s) => again ? s / 2 : s, [tx, tz] = POOL_STAGE.tip; waited(T(5.4) + (again ? 1 : 2));
+  await wait(T(0.4)); if (me !== stage.run) return;
   await tw(T(1.2), (q) => setPole(ease(q))); voice('creak'); if (me !== stage.run) return;
-  await tw(T(0.8), (q) => { setPole(1 + 0.3 * ease(q)); well.visible = true; well.scale.setScalar(0.05 + 0.75 * ease(q)); well.position.set(POLE_TIP[0], 0.09, POLE_TIP[1]); }); voice('glug'); R.ring(POLE_TIP[0], POLE_TIP[1], 1.2);
-  await walk; if (me !== stage.run) return;
+  pool.phase = 'push'; pool.t0 = performance.now(); well.position.set(tx, 0.1, tz); well.visible = true; voice('glug');
+  for (let i = 0; i < 3; i++) setTimeout(() => R.ring(tx, tz, 1.4), T(0.5) * i * 1000);
+  await tw(T(0.6), (q) => { const e = ease(q); setPole(1 + 0.3 * e); well.scale.setScalar(0.02 + 0.88 * e); dipAt(1, tx, tz, 1.5, 0.03 * e); }); if (me !== stage.run) return;
+  await wait(T(0.6)); if (me !== stage.run) return;
+  pool.phase = 'lift'; strand.visible = true;
+  await tw(T(1.0), (q) => { setPole(1.3 * (1 - ease(q))); strand.position.copy(poleTip); }); if (me !== stage.run) return;
+  pool.phase = 'close'; const close = tw(T(2.5), (q) => { const e = ease(q); well.scale.setScalar(Math.max(0.01, 0.9 * (1 - e))); dipAt(1, tx, tz, 1.5, 0.03 * (1 - e)); if (q >= 1) well.visible = false; });
+  const drip = (async () => { for (const d of strandDrops) { d.visible = true; const y0 = poleTip.y - 0.75; await tw(T(0.45), (q) => d.position.set(poleTip.x + 0.03, y0 - q * q * Math.max(0.2, y0 - CARPET_TOP), poleTip.z)); d.visible = false; } })();
+  await Promise.all([close, drip, cootP]); if (me !== stage.run) return; strand.visible = false; pool.phase = 'done';
   says([WORDS.look.pool, WORDS.name]); await settle(); if (me !== stage.run) return; offerLabels(); setActs([btn(WORDS.backUp, 'sun', backUp)]); ready = true; writeRecord(); }
 function offerLabels() { const box = document.createElement('div'); box.className = 'labels';
   WORDS.labels.forEach((w, i) => { const b = btn(w, 'sun', () => chooseLabel(i)); box.append(b); }); tray([box]); }
@@ -477,8 +572,8 @@ function chooseLabel(i) { if (!ready || step !== 'low' || lowNow?.k !== 'pool') 
   if (i !== 1) { beep(330, 0.08); says([WORDS.wrongLabel]); writeRecord(); return; }
   myLabel = WORDS.labels[1]; beep(700, 0.1); voice('pin'); showMyLabel(); says([WORDS.rightLabel]); tray([]); writeRecord(); }
 async function backUp() { if (!ready || step !== 'low') return; ready = false; beep(560, 0.07); voice('drone'); setActs([]); tray([]); says([]);
-  const L = lowNow; mode = 'glide'; const sec = lowRepeat ? 1 : 2; waited(sec); if (!(await glideTo(HIGH, sec))) return; restoreAll(); stageLow(null); rangerOnPlatform(); dronePlate.visible = false; drone.visible = false;
-  mode = 'high'; light([2, 10], 140, 0.4); ambience('after-rain', 'map', { weed: true }); swBox.hidden = false; lowNow = null;
+  const L = lowNow; mode = 'glide'; const sec = lowRepeat ? 1 : 3; waited(sec); if (!(await glideTo(HIGH, sec))) return; restoreAll(); stageLow(null); rangerOnPlatform(); dronePlate.visible = false; drone.visible = false;
+  mode = 'high'; lightHighView(); ambience('after-rain', 'map', { weed: true }); swBox.hidden = false; lowNow = null;
   if (L.back === 'patches' && myLabel) { await ringStep(); return; }
   step = L.back; resumeStep(); }
 function resumeStep() { if (step === 'patches' || step === 'layers') { says(myLabel ? [WORDS.ring] : layers.air ? [WORDS.patches] : [WORDS.layers]); ready = true; return; }
@@ -502,18 +597,62 @@ function placeDroneLabel() { if (!droneLabel) return; const h = handsAt(), [x, y
 async function launch() { if (step !== 'platform' || !ready) return; ready = false; counts.moveOn++; firstAct(); beep(600, 0.1); droneLabel?.remove(); droneLabel = null; says([]); step = 'rise'; mode = 'rise'; dropsAt = null;
   const me = stage.run, from = drone.position.clone(), eye0 = V.eye.clone(), at0 = V.at.clone(), eye1 = new THREE.Vector3(...HIGH.eye), at1 = new THREE.Vector3(...HIGH.at); waited(6);
   drone.fly(true); voice('drone'); for (const a of ranger.arms) a.rotation.set(-1.6, 0, 0);
+  // (plan round 1, item 5) the camera starts 0.6 lower and climbs through the oak's top in the first 1.5 seconds, past two leafy branches; the haze thins to
+  // 40 percent of the look's by second 4; the horizon and the sea come into view last
+  placeRiseBranches(eye0); crownToWorld(); const fog0 = LOOK.fog[2];
   await tw(6, (k) => { const lift = Math.min(1, k / 0.25), e1 = ease(lift); dronePlate.visible = k < 0.05;
     // first the drone lifts off her hands and the camera looks up at it; then both rise together and the camera turns down to the land
-    const up = Math.max(0, (k - 0.2) / 0.8), e2 = ease(up), ey = 1 - (1 - e2) * (1 - e2);
-    V.eye.set(eye0.x + (eye1.x - eye0.x) * e2, eye0.y + (eye1.y - eye0.y) * ey, eye0.z + (eye1.z - eye0.z) * e2);
+    // (repair, 9 Dec 2026: the height used to follow a fast-then-slow curve, so that the camera was nearly at the top by second 4 and the pictures at 4
+    // and 6 seconds were about as high as each other; it now climbs on the same slow, fast, slow curve as the rest of the move)
+    const up = Math.max(0, (k - 0.2) / 0.8), e2 = ease(up), ey = e2, early = (-0.6 + 9.0 * ease(Math.min(1, k / 0.25))) * (1 - e2);   // the oak's crown is about 8 units deep: the camera is through it by 1.5 seconds
+    V.eye.set(eye0.x + (eye1.x - eye0.x) * e2, eye0.y + early + (eye1.y - eye0.y) * ey, eye0.z + (eye1.z - eye0.z) * e2);
+    // (plan round 2, item 9) each leafy branch shows only round its own moment (0.3 and 0.9 seconds), so it crosses the frame once and is gone
+    for (const br of riseBranches) br.visible = Math.abs(k * 6 - br.userData.at) <= RISE_SHOW;
+    // (plan round 2, item 9) the oak's crown is not drawn while the eye is inside its box or within 0.5 of it; the trunk and limbs stay
+    if (crown) { const inC = crown.box.distanceToPoint(V.eye) <= 0.5; crown.tree.visible = !inC; crown.trunk.visible = inC; }
+    crownLog.push([+(k * 6).toFixed(2), +V.eye.y.toFixed(2), crown ? !crown.tree.visible : null]);   // for checking: the time, the eye's height, whether the crown is hidden
+    G.uFogD.value = fog0 * (1 - 0.6 * ease(Math.min(1, k / (4 / 6))));
     const dp = new THREE.Vector3(from.x + 1.2 * e1, from.y + 2.4 * e1, from.z + 0.4 * e1); if (up > 0) dp.set(V.eye.x + 3.5, V.eye.y + 2.2 + up * 6, V.eye.z - 1.2);
     drone.position.copy(dp); drone.rotation.z = Math.sin(k * 20) * 0.03;
-    const look = at0.clone().lerp(dp, 0.55 * e1 * (1 - e2)); V.at.copy(look.lerp(at1, e2)); V.fov = PLATFORM.fov + (HIGH.fov - PLATFORM.fov) * e2; V.minA = PLATFORM.minA + (HIGH.minA - PLATFORM.minA) * e2;
-    if (k > 0.5 && !lightHigh) { lightHigh = true; light([2, 10], 140, 0.4); ambience('after-rain', 'map', { weed: true }); } });
+    // (plan round 1, item 5) the camera looks out past the leaves, not up into them
+    // (repair, 9 Dec 2026: this comment used to stand in front of the three settings below on the same line, so that the aim, the angle of view and
+    // the shape never moved during the rise and jumped to the high view at its end)
+    const look = at0.clone().lerp(dp, 0.15 * e1 * (1 - e2));
+    V.at.copy(look.lerp(at1, e2)); V.fov = PLATFORM.fov + (HIGH.fov - PLATFORM.fov) * e2; V.minA = PLATFORM.minA + (HIGH.minA - PLATFORM.minA) * e2;
+    if (k > 0.5 && !lightHigh) { lightHigh = true; lightHighView(); ambience('after-rain', 'map', { weed: true }); } });
+  for (const br of riseBranches) br.visible = false; if (crown) { crown.tree.visible = true; crown.trunk.visible = false; }
   if (me !== stage.run) return; drone.visible = false; await atHigh(); }
 let lightHigh = false;
+// (plan round 1, item 5; round 2, item 9) two branches of the oak with leaves that the camera climbs past: each is placed at the height the eye has at its
+// own moment, 0.3 and 0.9 seconds into the rise, and shows only within RISE_SHOW seconds of it (the height is the same curve as in launch: in the first
+// 1.2 seconds the eye only climbs, by -0.6 + 9 * ease(t / 1.5))
+const RISE_AT = [0.3, 0.9], RISE_SHOW = 0.35;
+const riseBranches = [[-0.6, 0.2, 3.4, 0.5], [0.7, 0.9, 3.0, -0.4]].map(([ox, oz, len, ry], n) => { const b = new Boxes(), L = ['#4f8a44', '#5a9650', '#467f3e', '#63a058'];
+  b.box(ox, 0, oz, len, 0.16, 0.16, '#5b4a3c', { ry });
+  for (let i = 0; i < 9; i++) { const t = (i / 8 - 0.5) * len, x = ox + Math.cos(ry) * t, z = oz - Math.sin(ry) * t; b.box(x, 0.12 + (i % 3) * 0.07, z + ((i % 2) - 0.5) * 0.3, 0.55, 0.12, 0.42, L[i % 4], { ry: ry + i }); }
+  const g = new THREE.Group(); g.add(b.mesh(vcMat('wet'))); g.visible = false; g.userData.at = RISE_AT[n]; sR.scene.add(g); return g; });
+function placeRiseBranches(eye) { const d = new THREE.Vector3().subVectors(V.at, eye).setY(0).normalize();
+  for (const br of riseBranches) { const early = -0.6 + 9.0 * ease(Math.min(1, br.userData.at / 6 / 0.25)); br.position.set(eye.x + d.x * 1.9, eye.y + early, eye.z + d.z * 1.9); br.rotation.y = Math.atan2(d.x, d.z); } }
+// (plan round 2, item 9) the oak's crown, apart from its trunk and limbs: the tree's leaves are its green faces, so a copy of the tree's mesh keeping only
+// the brown faces (trunk, roots and limbs) stands in for the tree while the eye is inside the crown's box or within 0.5 of it
+// (repair, 9 Dec 2026) the crown's box is also made from the leaf blobs' own extents in reserve/flora.js (x -7.1 to 7.2, y 8.2 to 15.6, z -6.6 to 6.7 from
+// the oak's foot), so that the box is right even if the colours do not split; crownWhy says what was found, for checking
+let crownWhy = '', crownLocal = null;
+function crownToWorld() { if (!crown || !crownLocal) return; crown.tree.updateWorldMatrix(true, false); crown.box.copy(crownLocal).applyMatrix4(crown.tree.matrixWorld); }
+const crown = (() => { const t = R.oak && R.oak.tree; if (!t) { crownWhy = 'no tree'; return null; }
+  const g = t.geometry, pos = g.attributes.position, col = g.attributes.color, box = new THREE.Box3(), v = new THREE.Vector3(), keep = [];
+  if (col) { const n = g.index ? g.index.count : pos.count, at = (i) => (g.index ? g.index.getX(i) : i), leafy = (j) => col.getY(j) > col.getX(j) * 1.15;
+    for (let i = 0; i + 2 < n; i += 3) { const a = at(i), b = at(i + 1), c = at(i + 2); if (leafy(a)) { for (const j of [a, b, c]) box.expandByPoint(v.fromBufferAttribute(pos, j)); } else keep.push(a, b, c); } }
+  box.union(new THREE.Box3(new THREE.Vector3(-7.1, 8.2, -6.6), new THREE.Vector3(7.2, 15.6, 6.7)));
+  let trunk = new THREE.Group(); if (keep.length) { const tg = g.clone(); tg.setIndex(keep); trunk = new THREE.Mesh(tg, t.material); trunk.castShadow = trunk.receiveShadow = true; }
+  trunk.position.copy(t.position); trunk.quaternion.copy(t.quaternion); trunk.scale.copy(t.scale); trunk.visible = false; t.parent.add(trunk);
+  // (repair, 9 Dec 2026) the box was left in the tree's own coordinates, because updateMatrixWorld on the tree alone did not bring its parents up to date
+  // first; the local box is kept and turned into the world's at the start of every rise (crownToWorld)
+  crownLocal = box.clone(); t.updateWorldMatrix(true, false); box.applyMatrix4(t.matrixWorld); crownWhy = `colour ${!!col}, kept ${keep.length / 3} of ${(g.index ? g.index.count : pos.count) / 3} faces, name ${t.name}, parent ${t.parent && t.parent.type}`;
+  return { tree: t, trunk, box }; })();
+const crownLog = [];
 // 3. The high view: switch the layers on
-async function atHigh() { step = 'layers'; mode = 'high'; setView(HIGH); light([2, 10], 140, 0.4); swBox.hidden = false; says([WORDS.layers]); for (const b of Object.values(swBtns)) b.classList.add('wake'); await settle(); ready = true; }
+async function atHigh() { step = 'layers'; mode = 'high'; setView(HIGH); lightHighView(); swBox.hidden = false; says([WORDS.layers]); for (const b of Object.values(swBtns)) b.classList.add('wake'); await settle(); ready = true; }
 // 4. The ring
 async function ringStep() { step = 'ring'; ready = false; says([WORDS.ring]); tray([makeRingPlate()]); await settle(); ready = true; writeRecord(); }
 // 5. Which way is it spreading?
@@ -531,13 +670,18 @@ for (const k of Object.keys(DIRS)) { const b = document.createElement('button');
 let growPlays = 0;
 async function pickArrow(k) { if (!ready || !['arrow', 'result'].includes(step) || mode !== 'high') return; ready = false; firstAct(); counts.decisions++; arrow = k; beep(640, 0.08); voice('pin');
   for (const [q, b] of Object.entries(arrowBtns)) b.classList.toggle('chosen', q === k); const sec = growPlays ? 2 : 4; growPlays++; waited(sec); says(growPlays > 1 ? [WORDS.twice] : []);
-  const me = stage.run; for (let i = 0; i < 3; i++) { dateBtns.forEach((b, j) => b.classList.toggle('chosen', j === i)); poolPatchTo(WEEKS[i]); R.weed.setSize(WEEKS[i], 0.8 * sec / 3 / SPEED); voice('drone'); await wait(sec / 3); if (me !== stage.run) return; }
+  const me = stage.run; for (let i = 0; i < 3; i++) { dateBtns.forEach((b, j) => b.classList.toggle('chosen', j === i)); poolPatchTo(WEEKS[i]); const grow = R.weed.setSize(WEEKS[i], 0.8 * sec / 3 / SPEED); voice('drone'); await Promise.all([grow, wait(sec / 3)]); if (me !== stage.run) return; }   // (8 Dec 2026) the weed has finished growing before the next date or the result
+  arrowBtns.downstream.classList.add('said');   // (plan round 1, item 4) Florence has now spoken of downstream: only that arrow may have the turning outline
   writeRecord(); if (step === 'arrow') { says([WORDS.grown]); await wait(2.2); showResult(true); } else { says([WORDS.grown, ...resultWords()]); ready = true; } }
 // 6. The result
-async function showResult(first) { step = 'result'; ready = false; tray([]); showArrows = true; for (const k of KINDS) if (!layers[k]) setLayer(k, true, 0.6); says(resultWords());
+async function showResult(first) { step = 'result'; ready = false; tray([]); showArrows = true; const fading = []; for (const k of KINDS) if (!layers[k]) fading.push(setLayer(k, true, 0.6)); says(resultWords());
   if (first) { jingle(); evid.map(); }
+  speech.hidden = true; writeRecord(); if (first) tell('end'); await Promise.all([wait(0.6), ...fading]); /* (8 Dec 2026) every layer has faded in before the way on appears */
+  // (plan round 1, item 4) before any card: the arrows, handles, threads' pictures and legend fade (0.3 s), and the clear picture of the child's ring and
+  // the Tracker's dotted guess holds for 2 seconds; then the ranger's card comes in at the right-hand edge, no wider than 340 pixels
+  const me = stage.run; $('view').classList.add('clear'); await wait(0.3); await wait(2); if (me !== stage.run) return;
   speech.innerHTML = `<span class="who">${esc(WORDS.rangerWho)}</span>${esc(WORDS.ranger)}`; speech.hidden = false;
-  writeRecord(); if (first) tell('end'); await wait(0.6); const next = QS.get('next'); setActs([btn(next || WORDS.toMap, 'sun', goOn)]); ready = true; }
+  const next = QS.get('next'); setActs([btn(next || WORDS.toMap, 'sun', goOn)]); ready = true; }
 function goOn() { if (step !== 'result' || !ready) return; ready = false; counts.moveOn++; beep(660, 0.1); step = 'done'; writeRecord(); tell('next'); }
 
 function writeRecord() { writePart('picture', { visited: [...visited], label: myLabel, labelTries: [...labelTries], ring: ring ? { x: Math.round(ring.x * 10) / 10, z: Math.round(ring.z * 10) / 10, r: Math.round(ring.r * 10) / 10, place: placeName(ring) } : null,
@@ -547,22 +691,67 @@ function writeRecord() { writePart('picture', { visited: [...visited], label: my
 // The tick: the reserve, the marks over the land, the ring, the steam, the drops, the fish
 // =====================================================================================================================================================
 const life = alive(sR, R); life.add(ranger); life.add(pipeFish); life.add(jumper);
-sR.tick = (t, dt) => { R.tick(t, dt); tickDrops(dt); overlays.visible = V.eye.y > 30;
+sR.tick = (t, dt) => { R.tick(t, dt); tickDrops(dt);
+  // (plan round 2, item 9; repair) the crown's hiding is also applied after the reserve's own tick, every frame of the rise, in case anything sets it back
+  if (crown && mode === 'rise') { const inC = crown.box.distanceToPoint(V.eye) <= 0.5; crown.tree.visible = !inC; crown.trunk.visible = inC; } overlays.visible = V.eye.y > 30;
+  { const k = Math.max(0, Math.min(1, (V.eye.y - 30) / 10)); carpetTop.material.opacity = k; carpetTop.visible = k > 0.01; carpetUnder.visible = !!(lowNow && lowNow.k === 'pool'); underPiece.visible = carpetUnder.visible; }
+  // (plan round 1, item 1) at the low look at the pool: the carpet dips 0.03 under each footfall and springs back in 0.4 s, and dips softly under the
+  // pointer; the coot hops 0.15 and calls when the pointer comes on to it. Neither looks like a button
+  if (lowNow && lowNow.k === 'pool' && mode === 'low' || pool.phase === 'walk') { const sf = Math.max(0, 1 - (performance.now() - footT) / 400); dipAt(0, footXZ[0], footXZ[1], 0.5, 0.03 * sf);
+    const vr = $('view').getBoundingClientRect(); ndc.set((ptr[0] - vr.left) / vr.width * 2 - 1, -((ptr[1] - vr.top) / vr.height) * 2 + 1); ray.setFromCamera(ndc, cam);
+    const onCoot = ray.intersectObject(R.animals.coot, true).length > 0; if (onCoot && !cootHover && !cootHop) { cootHop = true; voice('coot'); const c = R.animals.coot, y0 = c.position.y; tw(0.3, (q) => { c.position.y = y0 + Math.sin(q * Math.PI) * 0.15; if (q >= 1) cootHop = false; }); } cootHover = onCoot;
+    const p = new THREE.Vector3(); if (!onCoot && ray.ray.intersectPlane(CARPET_PLANE, p) && weedAtP(p.x, p.z)) dipAt(2, p.x, p.z, 0.5, 0.03); else dipAt(2, 0, 0, 0.5, 0); }
   for (const s of steam) { const u = (t * 0.06 + s.userData.ph) % 1; s.position.set(s.userData.x + Math.sin(t * 0.3 + s.userData.ph * 9) * 1.5, 1 + u * 12, s.userData.z); s.material.opacity = Math.sin(u * Math.PI) * 0.35 * (mode === 'high' || mode === 'rise' ? 1 : 0.5); }
   if (pipeFish.visible) fishes.forEach((f) => { const [x, z] = f.userData.home, a = t * 0.6 + f.userData.ph; f.position.set(x + Math.sin(a) * 0.6, -0.05, z + Math.cos(a * 0.8) * 0.5); f.rotation.y = Math.atan2(Math.cos(a) * 0.6, -Math.sin(a * 0.8) * 0.4); });
   if (jumper.visible) { const u = ((performance.now() - jumper.userData.t0) / 1000 % 3.2) / 1.0; if (u < 1) { jumper.position.set(3.2 + u * 1.2, Math.sin(u * Math.PI) * 1.2 - 0.1, -39.2 - u * 0.3); jumper.rotation.z = (0.5 - u) * 1.4; if (u > 0.95 && !jumper.userData.splash) { jumper.userData.splash = true; R.ring(4.4, -39.5, 1.0); voice('rise'); } } else { jumper.position.y = -0.6; jumper.userData.splash = false; } }
-  for (const p of Object.values(PATCHES)) { const hot = (stage.hover === p.pick || p.el.matches(':hover')) && canPatch(); p.edge.visible = hot; p.el.classList.toggle('hot', hot); }
+  // (8 Dec 2026) Spotter's labels can be clicked only when the child can fly down to a patch; at any other time they are plain labels, not yellow
+  const can = canPatch(); for (const p of Object.values(PATCHES)) { const hot = (stage.hover === p.pick || p.el.matches(':hover')) && can; p.edge.visible = hot; p.el.classList.toggle('hot', hot);
+    if (p.el.getAttribute('aria-disabled') !== String(!can)) p.el.setAttribute('aria-disabled', String(!can)); }
   if (mode === 'platform') placeDroneLabel();
-  placeMarks(); drawRing(); };
+  placeMarks(); drawRing(); try { dodgeMarks(); } catch (e) { /* the ring is not built yet */ } shyLabels(); };
+
+// (8 Dec 2026) no label lies under an arrow, a thread's picture, the legend, the ranger's words or another label: a label that would is moved the
+// shortest way clear (at most 170 pixels), inside the picture, every frame
+function dodgeMarks() {
+  if (mode !== 'high') return;
+  const vr = $('view').getBoundingClientRect(), pad = 8, obs = [];
+  // (plan round 1, item 4 leftover, 9 Dec 2026) a label or a print that has just come in is still growing from 0.7 or 0.6 of its size (a 0.6-second
+  // transition), so its measured box is too small and two labels could be let lie on each other: their boxes are worked out at their full size instead,
+  // from where they are placed and their own width and height (the labels stand above their point, a print above and to the left of it)
+  const full = (e) => { const w = e.offsetWidth, h = e.offsetHeight, x = vr.left + parseFloat(e.style.left), y = vr.top + parseFloat(e.style.top), left = e.classList.contains('print') ? x - w : x - w / 2;
+    return { left, right: left + w, top: y - h, bottom: y, width: w, height: h }; };
+  const add = (e, r = e && e.getBoundingClientRect()) => { if (!e || e.style.display === 'none') return; if (r.width > 1 && r.height > 1) obs.push(r); };
+  for (const b of Object.values(arrowBtns)) add(b);
+  if (gThreads.style.display !== 'none') { for (const g of tpics) add(g); add(knot); }
+  for (const g of gOld.children) if (g.tagName === 'g') add(g);   // (repair, 9 Dec 2026) nor on an earlier ring's "n of 4" (it lay on "Carpet weed on water" in r1-l4-a/result.jpg)
+  add(grip); add(handle); if (!speech.hidden) add(speech); if (legend.classList.contains('in')) add(legend);
+  for (const m of MARKS) if (m.el.classList.contains('print') && m.el.classList.contains('in') && m.el.style.display !== 'none') add(m.el, full(m.el));   // (plan round 1, item 4) nor under a camera's print
+  const hit = (a, b) => a.left < b.right + pad && a.right > b.left - pad && a.top < b.bottom + pad && a.bottom > b.top - pad;
+  const order = MARKS.filter((m) => !m.fixed && m.el.classList.contains('in') && m.el.style.display !== 'none' && (m.el.classList.contains('ptag') || m.el.classList.contains('nottested')))
+    .sort((a, b) => (b.el.classList.contains('mine') ? 1 : 0) - (a.el.classList.contains('mine') ? 1 : 0));
+  for (const m of order) { const e = m.el, r = full(e); if (!r.width) continue;
+    if (!obs.some((o) => hit(r, o))) { obs.push(r); continue; }
+    const cands = []; for (const o of obs) cands.push([0, o.top - pad - 1 - r.bottom], [0, o.bottom + pad + 1 - r.top], [o.left - pad - 1 - r.right, 0], [o.right + pad + 1 - r.left, 0]);
+    // (repair, 9 Dec 2026) the moves along one obstacle's edges could all be blocked by the prints and labels round about, and then the label stayed on
+    // top of another ("Wood" under "Pollution" in r1-l4-a/layers4-fresh.jpg): every point of a 10-pixel grid within the same 170 pixels is tried as well
+    for (let gx = -170; gx <= 170; gx += 10) for (let gy = -170; gy <= 170; gy += 10) if (gx || gy) cands.push([gx, gy]);
+    cands.sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]));
+    let best = null;
+    for (const [dx, dy] of cands) { if (Math.hypot(dx, dy) > 170) break; const q = { left: r.left + dx, right: r.right + dx, top: r.top + dy, bottom: r.bottom + dy };
+      if (q.left < vr.left + 4 || q.right > vr.right - 4 || q.top < vr.top + 56 || q.bottom > vr.bottom - 4 || obs.some((o) => hit(q, o))) continue; best = [dx, dy]; break; }
+    if (!best) { obs.push(r); continue; }
+    e.style.left = `${parseFloat(e.style.left) + best[0]}px`; e.style.top = `${parseFloat(e.style.top) + best[1]}px`;
+    obs.push({ left: r.left + best[0], right: r.right + best[0], top: r.top + best[1], bottom: r.bottom + best[1] }); } }
 
 // sizes on the screen, for the checks of the brief: how tall a person is and how wide an animal is, in pixels (0 when it cannot be seen)
 function sizeOf(o) { if (!o || !o.visible) return 0; const b = new THREE.Box3().setFromObject(o.body || o); let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
   for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) { const [px, py, pz] = toView(x, y, z); if (pz > 1) continue; x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py); }
   return x1 > x0 ? { w: Math.round(x1 - x0), h: Math.round(y1 - y0) } : 0; }
-window.wild = { get step() { return step; }, get ready() { return ready; }, get mode() { return mode; }, record: () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }, counts,
+window.wild = { get step() { return step; }, get ready() { return ready; }, get mode() { return mode; }, get pool() { return pool.phase; }, record: () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }, counts,
   get ring() { return ring ? { ...ring } : null; }, get threads() { return { ...threads }; }, get label() { return myLabel; }, get arrow() { return arrow; }, get layers() { return { ...layers }; },
   screen: (x, z, y = 0.4) => { const r = $('view').getBoundingClientRect(), [px, py] = toView(x, y, z); return [Math.round(r.left + px), Math.round(r.top + py)]; },
   debug: () => ({ eye: V.eye.toArray().map((v) => +v.toFixed(2)), at: V.at.toArray(), P: [P.x, P.y, P.z].map((v) => +v.toFixed(2)), ranger: ranger.getWorldPosition(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2)), drone: drone.getWorldPosition(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2)), fov: cam.fov }),
+  crown: () => ({ why: crownWhy, box: crown ? [crown.box.min.toArray().map((v) => +v.toFixed(1)), crown.box.max.toArray().map((v) => +v.toFixed(1))] : null, eye0: [P.x - 1.4, P.y + 1.3, P.z + 2.2].map((v) => +v.toFixed(1)), log: crownLog.filter((e, i) => i % 6 === 0) }),
   sizes: () => ({ ranger: sizeOf(ranger), hoot: sizeOf(R.animals.hoot), nib: sizeOf(R.animals.nib), deer: sizeOf(R.animals.deer[0]), coot: sizeOf(R.animals.coot), fish: sizeOf(fishes[1]), jumper: sizeOf(jumper) }) };
 
 // =====================================================================================================================================================

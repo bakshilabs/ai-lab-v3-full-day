@@ -5,7 +5,7 @@
 // games, and every such choice is written in QUESTIONS.md. There is no score, no money, no stars, no timer and no way to fail.
 // The record of the child's work (localStorage "powercity.v1", DIRECTION.md section 8) is written by the levels; this page reads it every time the map
 // shows, and only adds a finished level to its list "done" if a level did not. Nothing is sent anywhere. EVERY WORD BELOW IS A PLACEHOLDER.
-import { $, btn, ui, esc, setPlace, PLACEHOLDER } from '../../level-kit/shell.js';
+import { $, btn, ui, esc, setPlace } from '../../level-kit/shell.js';
 import { THREE, setScene, start, QS, cam, view, canvas, tw, ease, plate, project, fit, resize, newScene } from '../../level-kit/stage.js';
 import { chime } from '../../level-kit/sound.js';
 import { buildCity, COLOURS, PLACES } from '../city/city.js';
@@ -110,7 +110,7 @@ function whyLocked(i, list) { const left = LEVELS[i].needs.filter((k) => !list.i
   return `${LEVELS[i].name} opens when you have played ${listOf(left)}.`; }
 
 // ---- the page ------------------------------------------------------------------------------------------------------------------------------
-setPlace({ number: 6, town: W.title, level: '', label: PLACEHOLDER });
+setPlace({ number: 6, town: W.title, level: '', label: '' });
 // A level plays in a frame that fills the page. Owner, 8 Dec 2026: no drop-down list. Over a level's frame the corner holds one round map button,
 // which goes back to the city map. The map itself has no corner button: its small controls ("Music on"/"Music off", "Start a new game" and
 // "AI Lab start page", with their existing words) are ordinary small buttons at its top right, where the plates keep clear of them (unclutter).
@@ -328,9 +328,20 @@ function showMap(before = null, playedBefore = null) {
   if (!before || !changed) { finishArrival(rec); return; }
   arrive(rec, oldRec, oldList); }
 // the city as it was for half a second, then a chime, and the new light arrives district by district over two seconds (DIRECTION.md section 7)
+// (PROUD-PLAN item 4) after parts 0 to 4 the camera first glides to a near view of the part's place, so that the child sees the mark the work left;
+// after Blackout Challenge and the closing it stays wide, because the whole city changes
+const GHL = PLACES.gridHall;
+const NEAR = { 0: [PLACES.canalSquare.x, 0, PLACES.canalSquare.z], 1: [-24, 0, 18], 2: [PLACES.weatherMast.x, 8, PLACES.weatherMast.z],
+  3: [PLACES.jarHall.x, 0, PLACES.jarHall.z2], 4: [GHL.x, GHL.balcony, GHL.z2 + 2.75] };
+const lerpN = (a, b, k) => a + (b - a) * k, mixV = (a, b, k) => a.map((v, j) => lerpN(v, b[j], k));
+function glide(to, sec) { const s = map.s, from = { eye: [...s.eye], at: [...s.at], fov: s.fov };
+  return tw(sec, (k) => { const e = ease(k); s.eye = mixV(from.eye, to.eye, e); s.at = mixV(from.at, to.at, e); s.fov = lerpN(from.fov, to.fov, e); fit(); }); }
 async function arrive(rec, oldRec, oldList) {
   busy = true; window.game.arriving = true; showPlates(false); const me = ++arrivals, T0 = performance.now();
-  await wait(0.5); if (me !== arrivals) return; chime();
+  const part = ended >= 0 ? ended : -1, near = NEAR[part];
+  if (near) { say(florence(played, rec)); await glide({ eye: [near[0] + 18, near[1] + 22, near[2] + 34], at: [near[0], near[1] + 4, near[2]], fov: FOV }, 1.2); }
+  else await wait(0.5);
+  if (me !== arrivals) return; chime();
   const newList = played, groups = map.marks.groups, fresh = [1, 2, 3, 4, 5, 6].filter((i) => newList.includes(i) && (!oldList.includes(i) || JSON.stringify(rec) !== JSON.stringify(oldRec)));
   // the districts light one after another, then every mark of the record is set and the new level's mark grows in
   const S0 = shown(oldRec), want = { ...BASE }; for (const i of [1, 2, 3, 4, 5]) if (newList.includes(i)) for (const d of LIT_BY[i]) want[d] = 1; if (newList.includes(6)) for (const d of Object.keys(want)) want[d] = 1;
@@ -338,6 +349,7 @@ async function arrive(rec, oldRec, oldList) {
   map.marks.set(rec, newList, false); void S0;
   const grow = (k) => { for (const i of fresh) { const g = groups[i]; if (g) g.scale.set(1, Math.max(0.001, ease(k)), 1); } };
   await tw(2, grow); if (me !== arrivals) return; grow(1); window.game.halfway = true; await holdForPicture(); window.game.halfway = false;
+  if (near) { await wait(1.5); if (me !== arrivals) return; await glide({ eye: [...EYE], at: [...AT], fov: FOV }, 1.2); if (me !== arrivals) return; }
   window.game.lastArrival = (performance.now() - T0) / 1000; finishArrival(rec); }
 const holdForPicture = () => new Promise((go) => { if (!window.game.hold) return go(); const w = () => { if (!window.game.hold) go(); else setTimeout(w, 100); }; w(); });
 let arrivals = 0;
@@ -349,7 +361,7 @@ function say(text, hold = 0) { clearTimeout(sayTimer); ui({ step: W.title, say: 
 
 // The map's small controls are in its round corner button (made at the top of the page). "AI Lab start page" goes four folders up, as City Streets,
 // Sky Routes and Robot Farm do
-function askReset() { if (busy) return; const a = $('ask'); a.hidden = false; a.querySelector('.row').replaceChildren(btn(W.resetYes, '', newGame), btn(W.resetNo, 'sun', () => { a.hidden = true; })); }
+function askReset() { if (busy) return; const a = $('ask'); a.hidden = false; a.querySelector('.row').replaceChildren(btn(W.resetYes, 'sun', newGame), btn(W.resetNo, 'sun', () => { a.hidden = true; })); }
 function newGame() { $('ask').hidden = true; played = []; writeRecord(null); if (map) map.marks.set({}, [], true); open(0, '', true); }
 
 // ---- clicking a plate -----------------------------------------------------------------------------------------------------------------------------

@@ -38,12 +38,17 @@ html, body { background: #9aa7b3; }
 .plate.slot { max-width: 96px; padding: 3px 6px 4px; border-width: 2px; box-shadow: none; }
 .plate.slot.focus { border: 3px solid var(--c); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.85); font-weight: 800; z-index: 2; }
 /* the lab's digital clock on the cabin wall: figures on a dark face, not a button */
-.plate.clock { font: 800 20px/1 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 1px; padding: 5px 9px 6px; background: #1b232b; color: #8ff0bd; border: 3px solid #3a4652; border-radius: 6px; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35); transform: translate(-50%, -50%); }
+/* (plan round 2, item 5) figures at least 16 pixels tall in the picture: 24-pixel figures */
+.plate.clock { font: 800 24px/1 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 1px; padding: 5px 9px 6px; background: #1b232b; color: #8ff0bd; border: 3px solid #3a4652; border-radius: 6px; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35); transform: translate(-50%, -50%); }
 .plate.guess.quiet { opacity: 0.62; transform: translate(-50%, -100%) scale(0.88); transform-origin: 50% 100%; }
 .plate.cap { font: 800 15px/1 var(--ui-display); padding: 4px 7px 5px; background: #26323c; color: #fff; border-color: #26323c; border-radius: 8px; box-shadow: none; transform: translate(-50%, -100%); }
 /* the names of the three bands beside the rack: not clickable, so white with a coloured edge, never yellow */
 .plate.bandname { font: 700 14px/1.15 var(--ui-body); padding: 3px 8px 4px; background: #fff; border-left: 8px solid #5fae7a; box-shadow: none; transform: translate(0, -50%); white-space: nowrap; }
 .plate.bandname.b2 { border-left-color: #9fbf8a; } .plate.bandname.b1 { border-left-color: #c98d86; }
+/* (plan round 1, item 7) the one key to the bands: plain white words with a colour swatch, no box */
+.plate.bandname { background: none; border: 0; border-radius: 0; padding: 0; color: #fff; text-shadow: 0 2px 0 rgba(20, 28, 48, .85), 0 0 3px rgba(20, 28, 48, .7); display: flex; align-items: center; gap: 6px; }
+.plate.bandname::before { content: ""; flex: none; width: 14px; height: 14px; border-radius: 3px; background: #5fae7a; box-shadow: 0 0 0 2px rgba(20, 28, 48, .55); }
+.plate.bandname.b2::before { background: #9fbf8a; } .plate.bandname.b1::before { background: #c98d86; }
 .plate.untested { font: 700 14px/1.15 var(--ui-body); color: var(--ui-ink-soft); background: #f2f2ee; border: 2px dashed var(--ui-ink-soft); box-shadow: none; transform: translate(-50%, -50%); white-space: normal; width: 64px; text-align: center; padding: 4px; }
 .plate.written { font: italic 700 16px/1.15 Georgia, 'Times New Roman', serif; color: #1f2a44; background: #f4efe2; border: 2px solid #8a7a5a; border-radius: 6px; box-shadow: 0 3px 0 rgba(31, 42, 68, 0.35); white-space: normal; width: max-content; max-width: 190px; text-align: center; transform: translate(-50%, -100%) rotate(-3deg); animation: write 0.9s steps(12) both; }
 @keyframes write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
@@ -53,6 +58,16 @@ html, body { background: #9aa7b3; }
 .plate.guess .again { display: block; font: 800 15px/1.2 var(--ui-display); color: #6d3fe0; animation: blink 0.5s ease 2; }
 .plate.guess.blink { animation: blink 0.45s ease 2; } @keyframes blink { 50% { background: #e4d8ff; } }
 .plate.guess.poor b { color: #8a1c48; }
+/* (plan round 1, item 7) a buoy's answers as one row: its name as white words, then a swatch in the band's colour for each answer with the word
+   under it. Nothing here can be clicked, so there is no box, no outline and no yellow */
+.plate.guess.row { display: flex; align-items: flex-end; gap: 8px; max-width: none; padding: 0; background: none; border: 0; box-shadow: none; border-radius: 0;
+  color: #fff; text-shadow: 0 2px 0 rgba(20, 28, 48, .85), 0 0 3px rgba(20, 28, 48, .7); white-space: nowrap; }
+.plate.guess.row .bname { font: 800 15px/1.1 var(--ui-display); align-self: center; }
+.plate.guess.row .rd { display: flex; flex-direction: column; align-items: center; gap: 3px; font: 800 14px/1 var(--ui-body); }
+.plate.guess.row .rd i { display: block; width: 22px; height: 14px; border-radius: 3px; background: #5fae7a; box-shadow: 0 0 0 2px rgba(20, 28, 48, .55); }
+.plate.guess.row .rd.b2 i { background: #9fbf8a; } .plate.guess.row .rd.b1 i { background: #c98d86; }
+.plate.guess.row .rd.again { animation: blink 0.5s ease 2; }
+.plate.guess.row.blink { animation: none; }
 
 /* ---- targets in the scene: yellow rings, yellow plates under things to drag, and their names beside them ---- */
 #targets { position: absolute; inset: 0; z-index: 4; pointer-events: none; }

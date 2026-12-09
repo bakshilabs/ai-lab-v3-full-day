@@ -104,7 +104,9 @@ async function home(page, H, i) { const words = i === 0 ? NEXT0 : NEXT; const t0
   await page.waitForFunction(() => window.game.playing < 0, null, { timeout: 20000 * SLOW }); await sleep(2300); await shot(page, `map-after-${NAMES[i]}-arriving`, false);
   await page.waitForFunction(() => !window.game.arriving && !window.game.busy, null, { timeout: 30000 * SLOW }); const a = await page.evaluate(() => window.game.lastArrival);
   state.arrivals.push([i, a]); log(`arrival took ${a.toFixed(1)} s (the whole return ${((Date.now() - t0) / 1000).toFixed(1)} s)`); await sleep(900); await shot(page, `map-after-${NAMES[i]}`);
-  const say = await page.evaluate(() => window.game.say()); log('Florence on the map:', say); }
+  const say = await page.evaluate(() => window.game.say()); log('Florence on the map:', say);
+  // (proud plan M3) on the finished map, the pointer rests on the Weed Hunt tile so that its name opens
+  if (i === 6) { const xy = (await G(page)).sign2; if (xy) { await page.mouse.move(xy[0], xy[1], { steps: 12 }); await sleep(700); await shot(page, 'map-finished-weed-hunt-tile-under-the-pointer', false); await page.mouse.move(40, 400, { steps: 8 }); await sleep(600); } } }
 
 // ---- the seven levels, each on its brief's sample path (the same path as the level's own play.mjs) ----------------------------------------------
 const PATH = {
@@ -137,6 +139,10 @@ const PATH = {
     await H.click((await T()).go, 'Finish'); await H.until(() => window.farm.step === 'end', 'the end'); await sleep(4500); await shot(page, 'table-end');
     await sleep(4000); await shot(page, 'table-end-nell-has-let-go-of-pip'); },   // Nell stops looking at Pip 1.2 s after she stacks the crate
   async 2(page, L, H) { await H.until(() => window.farm.mode() === 'tag' && !window.farm.busy(), 'the tag step', 30); await sleep(900); await shot(page, 'weeds-opens');
+    // (proud plan H2) the pointer rests on a muddy plant of the nearest row
+    // (9 Dec 2026) and on a plant in the oak's shade and one in the sun, so that all three place labels are seen
+    { const t = await H.T(); for (const [k, where] of [['1:1', 'shade'], ['1:4', 'muddy'], ['1:7', 'sunny']]) { if (!t[`plant:${k}`]) { fail(`Weed Hunt: no plant ${k} to rest the pointer on`); continue; }
+      await H.move(H.at(t[`plant:${k}`]), 8); await sleep(900); await shot(page, where === 'muddy' ? 'weeds-pointer-on-a-muddy-plant' : `weeds-pointer-on-a-${where === 'shade' ? 'plant-in-the-shade' : 'sunny-plant'}`); } }
     // one click on purpose on the sky, away from every plant: Florence says how to tag (the sentence must fit in her band)
     { const W = await H.E(() => innerWidth); await H.click([Math.round(W * 0.5), 70], 'a missed click'); await sleep(900); const s = await H.E(() => window.farm.say());
       log('after a missed click Florence says:', s); if (!/yellow ring/.test(s)) fail(`Weed Hunt: a missed click did not give the tagging sentence (it said "${s}")`); await shot(page, 'weeds-missed-click'); }
@@ -184,7 +190,7 @@ const PATH = {
     await tray('Finish'); await sleep(5500); await H.until(() => !window.farm.state().busy, 'the end', 30); await sleep(600); await shot(page, 'water-end'); },
   async 5(page, L, H) { await sleep(1500); await shot(page, 'harvest-opens'); const step = (s) => H.until((x) => window.farm.step === x && !(window.farm.busy && window.farm.busy()), s, 60, s);
     const role = (r) => H.sel(`[data-role="${r}"]`, r);
-    await H.sel('button:has-text("Start the harvest")'); await step('result'); await sleep(1800); await shot(page, 'harvest-first-result');
+    await H.sel('button:has-text("Start the harvest")'); await sleep(4500); await shot(page, 'harvest-during-the-run'); await step('result'); /* (proud plan N2) Pip's eye during the run */ await sleep(1800); await shot(page, 'harvest-first-result');
     const close = async () => { const W = await H.E(() => innerWidth), Hh = await H.E(() => innerHeight); await H.click([Math.round(W * 0.55), Math.round(Hh * 0.68)], 'close the card'); };
     for (const id of ['r6', 'r4', 'r8']) { await role(`ring:${id}`); await sleep(900); await close(); } await sleep(3000);
     await role('idea:crate'); await sleep(700); await H.sel('button:has-text("Try the next row")'); await step('ideas'); await sleep(1200); await shot(page, 'harvest-crate-result');
@@ -196,7 +202,7 @@ const PATH = {
     await role('change'); await step('camera'); for (let k = 0; k < 2; k++) { await role('page1'); await sleep(300); await role('takeout'); await sleep(400); }
     for (const id of ['red-shade1', 'greening1']) await photo(id);
     await role('run'); await step('result'); await sleep(1800); await shot(page, 'harvest-result-12');
-    await role('send'); await sleep(2600); await step('end'); await sleep(600); await shot(page, 'harvest-end'); },
+    await role('send'); await sleep(3800); await shot(page, 'harvest-send-off-3-seconds'); await step('end'); /* (proud plan N3) three seconds into the truck's leaving */ await sleep(600); await shot(page, 'harvest-end'); },
   async 6(page, L, H, mode = 'meant') { const tag = mode === 'careless' ? '-careless' : ''; await H.until(() => window.farm && window.farm.ready, 'the supper', 40); await sleep(1200); await shot(page, `supper-opens${tag}`);
     const pick = async (name, k = 0) => { const t0 = Date.now(); for (;;) { const t = await H.T(); const a = t[name] && t[name][k]; if (a) return [a.x, a.y]; if (Date.now() - t0 > 30000 * SLOW) throw new Error(`no ${name}`); await sleep(150); } };
     const c = async (name, k) => H.click(await pick(name, k), name);
@@ -209,6 +215,9 @@ const PATH = {
     // Florence's three questions: the answer cards can be pressed once they have been dealt
     const dealt = () => H.until(() => { const a = [...document.querySelectorAll('.dq-ans')]; return a.length === 3 && a.every((x) => !x.classList.contains('rf-deal') || x.classList.contains('ready')); }, 'the answers dealt', 20).then(() => sleep(500));
     const answer = async (id) => { const t0 = Date.now(); for (;;) { const t = await H.T(); const a = t.answer && t.answer.find((o) => o.id === id); if (a) return H.click([a.x, a.y], id); if (Date.now() - t0 > 20000 * SLOW) throw new Error(`no answer ${id}`); await sleep(100); } };
+    // (9 Dec 2026, QUESTIONS.md 35) the child's first answers are kept: the record's answers from an earlier play, read before this play answers anything
+    const before = await H.E(() => { let r = window.farm.record(); if (typeof r === 'string') { try { r = JSON.parse(r); } catch (e) { r = null; } } return r && r.supper && Array.isArray(r.supper.quiz) && r.supper.quiz.length ? r.supper.quiz : null; });
+    log('the record holds these answers before this play:', JSON.stringify(before));
     await c('go'); await H.until(() => window.farm.step === 'q1', 'question 1'); await dealt(); await shot(page, `supper-q1${tag}`);
     let want;
     if (mode === 'careless') { // another answer and the quiet "Go on" on question 1, then "Skip the questions" on question 2
@@ -220,8 +229,13 @@ const PATH = {
       await answer('ask'); await sleep(1400); await shot(page, 'supper-q3-the-answer-meant'); await c('qsun'); want = ['snow-cabbage', 'crop-pulled', 'ask']; }
     await H.until(() => window.farm.step === 'question', "the teacher's question", 10); await sleep(2600); await shot(page, `supper-question${tag}`);
     const sup = await H.E(() => { let r = window.farm.record(); if (typeof r === 'string') { try { r = JSON.parse(r); } catch (e) { r = null; } } return r && r.supper; });
-    log('the record keeps supper:', JSON.stringify(sup)); if (!sup || JSON.stringify(sup.quiz) !== JSON.stringify(want)) fail(`Harvest Supper: the record's supper.quiz is ${JSON.stringify(sup && sup.quiz)}, not ${JSON.stringify(want)}`);
-    await c('go'); await H.until(() => window.farm.done === true, 'the good night', 40); await sleep(900); await shot(page, `supper-good-night${tag}`);
+    const clicked = await H.E(() => window.farm.quiz); if (JSON.stringify(clicked) !== JSON.stringify(want)) fail(`Harvest Supper: this play's answers are ${JSON.stringify(clicked)}, not ${JSON.stringify(want)}`);
+    const keep = before || want; log('the record keeps supper:', JSON.stringify(sup), before ? '(the first answers, kept from the earlier play)' : '(this play is the first)');
+    if (!sup || JSON.stringify(sup.quiz) !== JSON.stringify(keep)) fail(`Harvest Supper: the record's supper.quiz is ${JSON.stringify(sup && sup.quiz)}, not ${JSON.stringify(keep)}`);
+    // (proud plan U1, and round 2 item 1) 2.5 s glide, Rosa 3.2 s, then 3 s and 6 s of the truck's drive; the last picture after Joe and Mina have turned
+    await c('go'); const tGo = Date.now() - 260;
+    if (!tag) { await sleep(Math.max(0, 8700 - (Date.now() - tGo))); await shot(page, 'supper-truck-3-seconds-into-its-drive'); await sleep(Math.max(0, 11700 - (Date.now() - tGo))); await shot(page, 'supper-truck-6-seconds-into-its-drive'); }
+    await H.until(() => window.farm.done === true && window.farm.settled === true, 'the good night', 40); await sleep(900); await shot(page, `supper-good-night${tag}`);
     const end = await H.E(() => ({ say: document.getElementById('say').innerText, btn: [...document.querySelectorAll('button')].filter((b) => b.offsetParent).map((b) => b.textContent.trim()) })); log('closing words:', end.say.replace(/\s+/g, ' '), '| buttons:', end.btn.join(' / '));
     if (/trial level/i.test(end.say)) fail('Harvest Supper: the closing words still speak of a trial level'); if (!end.btn.includes(NEXT)) fail(`Harvest Supper: no "${NEXT}" button at the end`); },
 };

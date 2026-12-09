@@ -85,7 +85,15 @@ export function buildTowns(parent, { eye, colour }) {
 
   // ---- Eco Town: a valley of homes with red and blue roofs, and the family's own home at the front --------------------------------------------
   { const T = make('ecoTown', 'Eco Town'), g = T.g; pad(T, 90, 60, '#6e9a58');
-    for (const s of [-1, 1]) { bx(g, s * 40, 0, -4, 22, 12, 56, lam('#557a48')); bx(g, s * 40, 12, -4, 14, 6, 44, lam('#5f8650')); bx(g, s * 33, 0, 18, 12, 6, 14, lam('#5f8650')); }
+    // (PROUD-PLAN round 2, item 7 = round 1, item 24) each side of the valley is three steps, each a third lower than the last towards the camera
+    // (18, 12 and 6 high, over the same 56 deep as the slab it replaces), with twelve of the shared city's own trees on it (city/places.js, tree():
+    // a trunk and three leafy cubes in the city's greens), drawn at 1.7 times, the size of the valley's other trees
+    const LEAVES = ['#4f8a3a', '#5f9c44', '#3f7a34', '#6aa84a', '#4a8a50'];
+    const cityTree = (x, y, z, sc, i) => { bx(g, x, y, z, 0.36 * sc, 1.6 * sc, 0.36 * sc, lam('#6a4a30')); bx(g, x, y + 1.4 * sc, z, 2.4 * sc, 1.6 * sc, 2.2 * sc, lam(LEAVES[i % 5]));
+      bx(g, x + 0.2 * sc, y + 2.8 * sc, z - 0.1 * sc, 1.7 * sc, 1.1 * sc, 1.7 * sc, lam(LEAVES[(i + 1) % 5])); bx(g, x - 0.5 * sc, y + 2.1 * sc, z + 0.4 * sc, 1.1 * sc, 0.9 * sc, 1.0 * sc, lam(LEAVES[(i + 2) % 5])); };
+    for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const d = 56 / 3, z = -32 + d * (k + 0.5), h = 18 * (1 - k / 3);
+      bx(g, s * 40, 0, z, 22, h, d, lam(k === 1 ? '#5f8650' : '#557a48'));
+      for (let n = 0; n < 4; n++) { const i = (s + 1) * 6 + k * 4 + n; cityTree(s * 40 + (n % 2 ? 5 : -5) + (hash(i, 4) - 0.5) * 3, h, z + (n < 2 ? -4.5 : 4.5) + (hash(i, 5) - 0.5) * 2, 1.7, i); } }
     const w = winMat(AMB, 2.2); T.wins.push(w);
     const WALLS = ['#fbf4e4', '#f4ead2', '#fff8ea', '#efe2c8'], ROOFS = ['#d2553a', '#3f78b5', '#c8643f', '#2e9b5a'];
     for (let i = 0; i < 15; i++) { const x = -24 + (i % 5) * 12 + (hash(i, 1) - 0.5) * 3, z = -20 + Math.floor(i / 5) * 9 + (hash(i, 2) - 0.5) * 2, h = 5 + hash(i, 3) * 3; if (Math.abs(x) < 7 && z > -4) continue;

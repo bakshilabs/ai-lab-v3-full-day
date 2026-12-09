@@ -15,7 +15,7 @@ export const PRESS = ['button', '.plate.tap', '.plate.nb', '.photo .pt', '.pp.on
   '.ringplate', '.datep', '.pcask', '.cmp', '.lay', '.tool', '.dpin', '.ecard', '#book .slip', '#book .card', '#book .space.open', '#book.full .glued',
   '.tcard.target', '.strip.target', '.ctray.target', '.theory .slip.target', '#ringsvg .handle', '#ringsvg .grip', '.gap', '.word', '.tok', '.sw'].join(', ');
 // the order in which the one next press is chosen: the yellow button that moves the story on first, then a thing to drag, then a place to press
-export const NEXT_ORDER = ['.btn.sun, .btn.big, .dq-btn.dq-sun', '.handleT', '.ringplate', '.grip', '.loop', '.ring', '.pp.due', '.plate.tap, .plate.nb', '.photo .pt', '.arrowp', '.datep'];
+export const NEXT_ORDER = ['.btn.sun, .btn.big, .dq-btn.dq-sun', '.handleT', '.ringplate', '.grip', '.loop.due', '.loop', '.ring', '.pp.due', '.plate.tap, .plate.nb', '.photo .pt', '.arrowp.said', '.arrowp', '.datep'];   // .arrowp.said: The Whole Picture's arrow that Florence last spoke of (plan round 1, item 4)
 // things that match but cannot be pressed now: done, used, set aside, faded out or not taking the pointer
 const OFF = '.done, .used, .done-check, .seen.done, .is-empty, .placed, [aria-disabled="true"]';
 const gone = (el) => !!el.closest('[hidden], .away, .gone-soft, .out, [data-told]');
@@ -70,10 +70,23 @@ const safe = (f) => { try { return f(); } catch (e) { return false; } };
 // of a later screen such as the Mission Debrief or Florence's questions.
 export function title() { if (new URLSearchParams(location.search).has('at')) return; let el = null, shown = false;
   const hide = () => { if (el) el.classList.add('gone'); };
+  // (8 Dec 2026) the title waits until the level is ready; over the world map of the opening it is not shown at all, because there it lay on top of
+  // the map's own names ("Sky Routes, Finished"), and the map already names the game
   const go = () => { if (shown) return true; const t = (document.getElementById('chipT') || {}).textContent || '', l = (document.getElementById('chipL') || {}).textContent || '';
-    if (!l.trim()) return false; shown = true; el = showTitle(stage.view, t.trim().replace(/[,:]\s*$/, ''), l.trim()); setTimeout(hide, 5000); return true; };
+    if (!l.trim()) return false; const w = window.wild; if (w && !w.ready) return false; if (w && w.step === 'map') { shown = true; return true; } shown = true; el = showTitle(stage.view, t.trim().replace(/[,:]\s*$/, ''), l.trim()); setTimeout(hide, 5000); holdSpeech(el); return true; };
   addEventListener('pointerdown', () => { shown = true; hide(); }, { capture: true, once: true });
-  if (!go()) { let n = 0; const iv = setInterval(() => { if (go() || ++n > 40) clearInterval(iv); }, 100); } }
+  if (!go()) { let n = 0; const iv = setInterval(() => { if (go() || ++n > 600) clearInterval(iv); }, 100); } }
+
+// (plan round 1, item 12) the title never lies over a person's words: while the title shows, and until 0.3 seconds after its fade (0.9 seconds,
+// pressable.css) has ended, the speech boxes over the picture are held back; they appear when the title has gone. The speech boxes are the ranger's
+// box in The Rescue Plan (.rsay), the ranger's words in The Whole Picture (.speech) and the speech plates (.plate.speech).
+const SPEECH = '.rsay, .view > .speech, #view > .speech, .plate.speech';
+function holdSpeech(el) { if (!el) return; const root = document.documentElement, st = document.createElement('style');
+  st.textContent = `html.wd-title-on :is(${SPEECH}) { visibility: hidden !important; }`; document.head.append(st); root.classList.add('wd-title-on');
+  let done = false; const free = () => { if (done) return; done = true; root.classList.remove('wd-title-on'); };
+  const after = () => setTimeout(free, 1200);
+  if (el.classList.contains('gone')) after(); else { const mo = new MutationObserver(() => { if (el.classList.contains('gone')) { mo.disconnect(); after(); } }); mo.observe(el, { attributes: true, attributeFilter: ['class'] }); }
+  setTimeout(free, 7000); }
 
 // ---- quiet buttons: a level's "quiet" button that stands beside the way forward ("Skip the questions", "Paddle again", "Look again") ------------
 // can be pressed but is not the point now. The shared watcher is told to leave it alone (data-press-own), and it is marked "quiet" here (click.css):

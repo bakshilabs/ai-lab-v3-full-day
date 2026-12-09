@@ -13,9 +13,13 @@
 // Port 8838, with its own web server that it stops at the end.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = process.env.SITE_ROOT ? path.resolve(process.env.SITE_ROOT) : path.resolve(here, '../../..');   // SITE_ROOT: serve the built site (games/ecotown/dist/eco-town) instead of docs/redesign
-const PORT = 8838, args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; }, has = (k) => args.includes(k);
+const PORT = +process.env.PORT || 8838, args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; }, has = (k) => args.includes(k);
 const SLOW = +process.env.SLOW || 1;   // SLOW: multiplies every waiting limit of this script, for a slow machine with software 3D (for example SLOW=20)
 const FROM = +opt('--from', 0), TO = +opt('--to', FROM), SPEEDQ = opt('--speed', ''), BACK = has('--back'), CARELESS = has('--careless'), RECORDS = has('--records'), SIZES = has('--sizes'), SHEET = has('--sheet');
+// --size 1024x768: the size of the window for an ordinary run (1280 by 720 when not given). --proof: a few extra pictures that PROUD-PLAN.md's
+// round 1 asks for (the last second of the ride, the day cards while they can be chosen, Battery Boss as Florence's second sentence arrives, a
+// lightning strike in each window of Blackout Challenge, the close view of the jars, the debrief board two seconds after it settles)
+const SIZE = opt('--size', '1280x720').split('x').map(Number), PROOF = has('--proof');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.json': 'application/json' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { if (process.env.SITE_ROOT && !q.url.startsWith('/api/')) console.log('MISSING FILE', q.url); r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
 await new Promise((r) => srv.once('listening', r));
@@ -103,18 +107,22 @@ const PATH = {
   async 0(page, L, H) { // the opening fills the whole page
     await shot(page, 'opening-world-map'); const where = (n) => H.pc((q) => window.pc.where(q), n);
     await H.click(await where('tram'), 'the tram'); await H.until(() => window.pc.T >= 12); await shot(page, 'opening-the-ride');
+    if (PROOF) { await H.until(() => window.pc.T >= 25.9); await shot(page, 'proof-the-last-second-of-the-ride'); }
     await H.until(() => window.pc.step === 'welcome' && window.pc.ready, null, 120000); await sleep(1500); await shot(page, 'opening-amara-and-the-lanterns');
     await H.click(await where('lantern-sky'), 'Sky blue'); await H.step('switch'); await sleep(1500); await shot(page, 'opening-sky-blue-chosen');
     for (const k of ['homes', 'trams', 'shops', 'glasshouses', 'stadium', 'wheel']) { await H.click(await where(`sign-${k}`), k); await sleep(2200); }
-    await shot(page, 'opening-everything-on'); await H.step('end', 60000); await sleep(1500); await shot(page, 'opening-the-forecaster'); },
+    await shot(page, 'opening-everything-on');
+    if (PROOF) { await sleep(5200); await shot(page, 'proof-opening-the-lit-city-from-above'); }   // PROUD-PLAN round 2, item 2: in the camera's 4-second hold over the city
+    await H.step('end', 60000); await sleep(1500); await shot(page, 'opening-the-forecaster'); },
   async 1(page, L, H) { await sleep(1200); await shot(page, 'demand-opens');
     const bead = async (toHour, steps = 120) => { const b = await H.box('#bead'), rr = await L.f.locator('#rail').boundingBox(); const tx = rr.x + rr.width * toHour / 24; await page.mouse.move(b[0], b[1], { steps: 4 }); await page.mouse.down(); for (let k = 1; k <= steps; k++) { await page.mouse.move(b[0] + (tx - b[0]) * k / steps, b[1]); await sleep(16); } await page.mouse.up(); await sleep(400); };
     const lantern = (i) => H.pc((k) => window.pc.lantern(k), i), place = (n) => H.box(`.pring[aria-label="${n}"]`);
+    if (PROOF) { await bead(7.0, 40); await sleep(900); await shot(page, 'proof-demand-7am-people-in-windows'); }   // PROUD-PLAN round 2, item 6
     await bead(19.2, 160); await sleep(600); await shot(page, 'demand-dragged-to-the-evening'); await bead(23.9, 40); await bead(0.5, 60); await H.step('flags'); await sleep(700);
     await H.click(await lantern(7), 'lantern 7'); await H.step('ask'); await sleep(1200); await H.click(await place('The homes'), 'the homes'); await sleep(900);
     await H.click(await lantern(16), 'lantern 16'); await H.step('ask'); await sleep(1200); await H.click(await place('The tram stop'), 'the tram stop'); await sleep(900);
     await H.click(await lantern(19), 'lantern 19'); await H.step('ask'); await sleep(1200); await H.click(await place('The homes'), 'the homes'); await sleep(900); await shot(page, 'demand-three-flags');
-    await H.step('cards'); await sleep(1800); const card = async (k) => { await H.click(await H.box(`.day[data-day="${k}"]`), k); await sleep(300); await H.click(await H.box('.trayplate'), 'the tray'); await sleep(500); };
+    await H.step('cards'); await sleep(1800); if (PROOF) await shot(page, 'proof-demand-choosing-days'); const card = async (k) => { await H.click(await H.box(`.day[data-day="${k}"]`), k); await sleep(300); await H.click(await H.box('.trayplate'), 'the tray'); await sleep(500); };
     await H.drag(await H.box('.day[data-day="thursday"]'), await H.box('.trayplate'), 24); await card('sunday'); await H.step('guess'); await sleep(2600); await shot(page, 'demand-the-pale-guess');
     await H.press('Test the guess on a real Friday'); await H.step('keep', 60000); await sleep(800); await shot(page, 'demand-first-result');
     await H.press('Try other days'); await H.step('cards'); await sleep(900); await card('monday'); await card('thursday'); await H.step('guess'); await sleep(2600);
@@ -134,7 +142,10 @@ const PATH = {
     await H.step('keep', 60000); await sleep(900); await shot(page, 'weather-first-result');
     await H.press('Try another day'); await H.step('cards'); await sleep(2600); for (const [k, n] of [7, 5, 8, 1].entries()) { await rack(k, n); await sleep(250); } await sleep(700); await H.press('Let tomorrow come');
     await H.step('keep', 60000); await sleep(900); await shot(page, 'weather-second-result'); await H.press('Keep this day'); await sleep(1500); await shot(page, 'weather-kept'); },
-  async 3(page, L, H) { await sleep(2600); await shot(page, 'battery-the-jar-hall');
+  async 3(page, L, H) {
+    if (PROOF) { await L.f.waitForFunction(() => document.querySelectorAll('#say p').length >= 2, null, { timeout: 20000, polling: 'raf' }).catch(() => log('  the second sentence did not come in 20 s'));
+      await shot(page, 'proof-battery-second-sentence-arrives'); }
+    await sleep(2600); await shot(page, 'battery-the-jar-hall');
     const plate = (j) => H.box(`.job[data-job="${j}"]`), hook = (i) => H.box(`.hook[data-i="${i}"]`);
     await H.drag(await plate('trams'), await hook(3), 30); await H.click(await plate('glasshouses'), 'glasshouses'); await sleep(500); await H.click(await hook(4), 'hook 4'); await sleep(700);
     await H.drag(await plate('water'), await hook(5)); await sleep(400); await shot(page, 'battery-three-jobs-hung');
@@ -161,12 +172,14 @@ const PATH = {
     const ring = async (p) => { const b = await H.box(`.ring[data-place="${p}"]`); if (!b) { log('  no ring', p); return false; } await H.click(b, p); await sleep(500); return true; };
     const turnTo = async (side) => { await H.press(side === 'west' ? 'Look out of the west window' : 'Look out of the east window'); await H.until((s) => window.pc.view === s && window.pc.cam === 'window', side, 30000); await sleep(500); };
     await sleep(2200); await ring('trams'); await ring('glasshouses'); await ring('water'); await turnTo('west'); await ring('hospital'); await ring('homes'); await turnTo('east'); await ring('wheel'); await sleep(800); await shot(page, 'blackout-asked-the-places');
-    await H.step('differences', 120000); await sleep(900); await H.press('Show the guess'); await sleep(900); await shot(page, 'blackout-the-pale-guess');
-    await ring('glasshouses'); await ring('stadium'); await sleep(600); await turnTo('west'); await ring('turbines'); await sleep(500);
+    // (--proof) a picture during a lightning strike: the wall of the Watch Room carries the class "strike" for the length of each flash
+    const strike = async (name) => { if (!PROOF) return; try { await L.f.waitForFunction(() => !!document.querySelector('.wall.strike'), null, { timeout: 30000, polling: 'raf' }); await shot(page, name, false); } catch (e) { log(`  no strike seen in 30 s for ${name}`); } };
+    await H.step('differences', 120000); await sleep(900); await strike('proof-blackout-strike-east'); await H.press('Show the guess'); await sleep(900); await shot(page, 'blackout-the-pale-guess');
+    await ring('glasshouses'); await ring('stadium'); await sleep(600); await turnTo('west'); if (PROOF) await shot(page, 'proof-blackout-west-with-the-guess'); await strike('proof-blackout-strike-west'); await ring('turbines'); await sleep(500);
     await H.step('newguess'); await sleep(600); await turnTo('east'); const fb = await H.box('.fcb'); await H.click(fb, 'Ask the Forecaster again');
     await H.step('decide', 60000); await sleep(700); for (const k of ['trams', 'glasshouses', 'wheel', 'stadium']) await ring(k); await shot(page, 'blackout-four-places-wait');
     await H.press('Let the night go on'); await H.step('gauge', 120000); await sleep(900); await shot(page, 'blackout-the-gauge-says-10');
-    await H.click(await H.box('.gring'), 'the gauge'); await H.step('jars'); await sleep(800); const J = await L.f.evaluate(() => window.pc.jars);
+    await H.click(await H.box('.gring'), 'the gauge'); await H.step('jars'); await sleep(800); if (PROOF) { await sleep(700); await shot(page, 'proof-blackout-the-jars-close'); } const J = await L.f.evaluate(() => window.pc.jars);
     if (J > 0) await H.click(await H.box(`.ring[data-jar="${J - 1}"]`), 'the last jar that glows'); else await H.click(await H.box('.noneplate'), 'no jars'); await sleep(600);
     await H.step('decide', 60000); await sleep(900); await H.press('Let the night go on'); await H.step('decide', 120000); await sleep(800);
     await ring('trams'); await H.press('Let the night go on'); await H.step('dawn', 120000); await sleep(600); await shot(page, 'blackout-first-light');
@@ -183,6 +196,7 @@ const PATH = {
     await sleep(3000); for (const id of ['evening', 'stadium', 'gauge']) { await sel(`.ring[data-reason="${id}"]`); await sleep(3700); } await shot(page, 'closing-three-places-opened');
     // the Mission Debrief: a card enlarged and closed, then Florence's three questions (the first answered as she meant, the second with another answer first)
     await H.step('debrief', 60000); await sleep(1200); await shot(page, 'closing-mission-debrief');
+    if (PROOF) { await page.mouse.move(6, SIZE[1] - 6, { steps: 4 }); await sleep(2000); await shot(page, 'proof-debrief-board-settled'); }
     await sel('.dq-card[data-card="battery"], .dq-card:not(.is-empty)'); await sleep(700); await shot(page, 'closing-debrief-card-enlarged'); await H.click(await H.box('.dq-big'), 'the enlarged card'); await sleep(500);
     await H.press("Florence's three questions"); await H.step('q1'); await sleep(900); await shot(page, 'closing-question-1');
     const ans = async (k) => { await sel(`.dq-answers .dq-ans:nth-child(${k + 1})`); await sleep(900); };
@@ -271,7 +285,7 @@ try {
     b = await cornerAt(page, 'Start a new game'); await press(b); await sleep(400); b = await G(page); await press(b['Yes, start a new game']); await level(page, 0); await sleep(1500); await shot(page, 'careless-new-game-started');
     if ((await page.evaluate(() => window.game.played)).length) fail('"Yes, start a new game" kept the old game'); await ctx.close();
   } else {
-    const { ctx, page } = await openGame('', fresh ? {} : state.storage); log(`run: levels ${FROM} to ${TO}`);
+    const { ctx, page } = await openGame('', fresh ? {} : state.storage, SIZE); log(`run: levels ${FROM} to ${TO} at ${SIZE.join(' by ')}`);
     for (let i = FROM; i <= TO; i++) { const t0 = Date.now();
       let L; if (i === 0) { L = await level(page, 0); await sleep(1500); } else { await mapReady(page); await shot(page, `map-before-${NAMES[i]}`); L = await clickPlate(page, i, NAMES[i]); }
       const H = hand(page, L); await chip(L, i);

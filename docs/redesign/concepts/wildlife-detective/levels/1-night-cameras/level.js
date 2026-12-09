@@ -121,7 +121,9 @@ const bC = worldAt(1062, 335, 1.75), bW = 222 / 1280 * 2 * tH * 1.75, bH = 215 /
 const board = corkBoard(room, [bC.x, boardBottom, bC.z], faceE(bC), bW, bH, boardBottom - deskTop);
 // the ranger on the window bench at the left, turned to the child, with the lantern on the bench beside her
 // (the lantern stays where the reserve put it, on the sill beside her)
-const rP = worldAt(205, 450, 3.35); const ranger = R.people.ranger; ranger.position.set(rP.x, F, rP.z); ranger.rotation.y = faceE(rP) + 0.25; ranger.face('smile');   // at the far left, turned a little towards the screen, so that the wall beside her shows
+// (plan round 2, item 10 = first plan item 17) 0.5 further from the camera along the same line of sight (it was 3.35), so that she is whole in the picture
+// (?rangerd=N tries another distance and ?rangerx=N another point across the picture, for checking the plan's condition: whole in the picture, head at most 24 percent)
+const rP = worldAt(+(new URLSearchParams(location.search).get('rangerx')) || 205, 450, +(new URLSearchParams(location.search).get('rangerd')) || 3.85); const ranger = R.people.ranger; ranger.position.set(rP.x, F, rP.z); ranger.rotation.y = faceE(rP) + 0.25; ranger.face('smile');   // at the far left, turned a little towards the screen, so that the wall beside her shows
 const RANGER_HOME = { x: rP.x, z: rP.z, turn: faceE(rP) + 0.25 };
 // the Hide's front wall, below the long window, has the ranger's things on it: a map of the reserve, a shelf, and a small lamp
 const WX = (H.inside.x1 ?? -24.35) - 0.03, wallAt = (px, py) => { const p = worldAt(px, py, 1), d = p.clone().sub(new THREE.Vector3(...E)); return new THREE.Vector3(...E).addScaledVector(d, (WX - E[0]) / d.x); };
@@ -221,7 +223,59 @@ function drawScreen() { const n = openN; if (!n) { screen.innerHTML = `<div clas
   if (panel === 'dawn' && ans[n].clip) second = `<figure class="pane next dawn"><img alt="" src="${ans[n].clip}"><span class="cap mine">${esc(AT_PLACE[p.place])}, 05:50</span></figure>`;
   screen.innerHTML = `<div class="panes${two ? ' two' : ''}">${main}${second}</div>${spotterLabel(n)}`;
   screen.querySelectorAll('.gmark').forEach((m) => { m.onpointerenter = () => lightPart(m.dataset.k, true); m.onpointerleave = () => lightPart(m.dataset.k, false); });
-  screen.querySelectorAll('.pane img').forEach((im) => { im.parentElement.onpointerenter = () => voice('chink'); }); }
+  screen.querySelectorAll('.pane img').forEach((im) => { im.parentElement.onpointerenter = () => voice('chink'); });
+  // (plan round 1, item 9) the field guide's labels never touch: of two labels within 6 pixels of each other, the lower one is moved down until it is
+  // 6 pixels clear, and a thin white line joins it to where it stood (level.css)
+  // (plan round 2, item 8) this is replaced by placeGuide: each label stands off its drawing and its measuring bar, with a thin line to its mark
+  // (9 Dec 2026) placeGuide did not work: the labels it placed were drawn away from where it measured them and some lay on each other
+  // (pictures/r2c-l1-7/). The field guide is back to round 1's placement (dodgeGuide) until placeGuide is repaired; placeGuide is kept, not called
+  const gimg = screen.querySelector('.pane.guide img'); if (gimg) { requestAnimationFrame(dodgeGuide); gimg.addEventListener('load', () => requestAnimationFrame(dodgeGuide)); } }
+// (plan round 2, item 8) each label of the field guide is placed outside the box of its drawing and outside the measuring bar: above the drawing if its
+// mark is in the drawing's upper half, below it if not, 10 pixels clear, and as near to straight above or below its mark as the other labels allow (6
+// pixels between labels). A thin line (1.5 pixels, #2a3550) runs from the label to its mark's box. guideFit() tells whether every label found room on
+// the page; when one did not, the page needs more room (?guidegap= and ?guidemargin= in photos.js)
+let guideFit = [];
+function placeGuide() { const fig = screen.querySelector('.pane.guide'), img = fig && fig.querySelector('img'); if (!img || !img.clientWidth || !openN) return;
+  const g = P.guide[PH[openN].guide]; if (!g || !g.rows) return;
+  const W = img.clientWidth, H = img.clientHeight, ox = img.offsetLeft, oy = img.offsetTop, fw = fig.clientWidth, fh = fig.clientHeight, GAP = 6, CLEAR = 10;
+  const px = (b) => ({ left: ox + b[0] * W, top: oy + b[1] * H, right: ox + (b[0] + b[2]) * W, bottom: oy + (b[1] + b[3]) * H });
+  const rows = g.rows.map((r) => { const t = px(r.thing), b = r.bar ? px(r.bar) : t; return { t, b, u: { left: Math.min(t.left, b.left), top: Math.min(t.top, b.top), right: Math.max(t.right, b.right), bottom: Math.max(t.bottom, b.bottom) } }; });
+  const obs = rows.flatMap((r) => [r.t, r.b]), cap = fig.querySelector('.cap');
+  const capBox = cap ? { left: cap.offsetLeft, top: cap.offsetTop, right: cap.offsetLeft + cap.offsetWidth, bottom: cap.offsetTop + cap.offsetHeight } : null;
+  const hit = (a, b, pad) => a.left < b.right + pad && b.left < a.right + pad && a.top < b.bottom + pad && b.top < a.bottom + pad;
+  let svg = fig.querySelector('svg.glines'); if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'glines'); svg.setAttribute('aria-hidden', 'true'); fig.append(svg); }
+  svg.setAttribute('width', fw); svg.setAttribute('height', fh); svg.setAttribute('viewBox', `0 0 ${fw} ${fh}`); svg.replaceChildren();
+  const placed = []; guideFit = [];
+  fig.querySelectorAll('.gmark').forEach((gm, i) => { const m = g.marks[i], em = gm.querySelector('em'); if (!m || !em) return;
+    const r = rows[m.row] || rows[0], mb = px(m.box), mcx = (mb.left + mb.right) / 2, mcy = (mb.top + mb.bottom) / 2;
+    em.classList.add('placed'); em.style.removeProperty('--dy'); delete em.dataset.moved;
+    const w = em.offsetWidth, h = em.offsetHeight, above = mcy < (r.t.top + r.t.bottom) / 2, y = above ? r.u.top - CLEAR - h : r.u.bottom + CLEAR;
+    let best = null;
+    // (repair, 9 Dec 2026) when two labels of one drawing want the same place and no place to the side is free at that height, the label is tried a
+    // little further out on the same side (4 pixels at a time, up to 60), so that it is still above or below its drawing and never on another label
+    for (let out = 0; out <= 60 && !best; out += 4) { const yy = above ? y - out : y + out; if (yy < 0 || yy + h > fh) continue;
+      for (let d = 0; d <= fw && !best; d += 2) for (const s of d ? [-1, 1] : [1]) { const x = mcx - w / 2 + s * d, q = { left: x, top: yy, right: x + w, bottom: yy + h };
+        if (q.left < 2 || q.right > fw - 2) continue;
+        if (placed.some((p) => hit(q, p, GAP)) || obs.some((o) => hit(q, o, CLEAR - 0.5)) || (capBox && hit(q, capBox, GAP))) continue; best = q; break; } }
+    const q = best || { left: Math.max(2, Math.min(fw - 2 - w, mcx - w / 2)), top: y, right: 0, bottom: y + h }; if (!best) q.right = q.left + w;
+    const ok = !!best && q.top >= 0 && q.bottom <= fh; placed.push(q);
+    guideFit.push({ label: m.label, ok, above, x: Math.round(q.left), y: Math.round(q.top), w: Math.round(w), fromMark: Math.round(Math.abs(q.left + w / 2 - mcx)) });
+    em.style.left = `${q.left - gm.offsetLeft - gm.clientLeft}px`; em.style.top = `${q.top - gm.offsetTop - gm.clientTop}px`;
+    const sx = Math.max(q.left + 4, Math.min(q.right - 4, mcx)), sy = above ? q.bottom : q.top, ex = Math.max(mb.left, Math.min(mb.right, sx)), ey = above ? mb.top : mb.bottom;
+    const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line'); ln.setAttribute('x1', sx); ln.setAttribute('y1', sy); ln.setAttribute('x2', ex); ln.setAttribute('y2', ey); svg.append(ln); }); }
+function dodgeGuide() { const ems = [...screen.querySelectorAll('.pane.guide .gmark em')]; if (!ems.length) return; const GAP = 6;
+  for (const e of ems) { e.style.removeProperty('--dy'); delete e.dataset.moved; }
+  const box = (e) => e.getBoundingClientRect(), near = (a, b) => a.left < b.right + GAP && b.left < a.right + GAP && a.top < b.bottom + GAP && b.top < a.bottom + GAP;
+  for (let round = 0; round < 12; round++) { let moved = false;
+    for (let i = 0; i < ems.length; i++) for (let j = i + 1; j < ems.length; j++) { const a = box(ems[i]), b = box(ems[j]); if (!near(a, b)) continue;
+      // the plan's rule: the lower one goes down, or the one with class "up" goes further up (if both have it, the upper of the two). Before this
+      // the "up" case was missing, so a label under its mark was pushed down onto the drawing's measuring bar (picture 011 of the last play)
+      const lowerIsB = (b.top + b.bottom) >= (a.top + a.bottom), ua = ems[i].classList.contains('up'), ub = ems[j].classList.contains('up');
+      let mi, goUp; if (ua !== ub) { mi = ua ? i : j; goUp = true; } else if (ua && ub) { mi = lowerIsB ? i : j; goUp = true; } else { mi = lowerIsB ? j : i; goUp = false; }
+      const m = ems[mi], q = mi === i ? a : b, o = mi === i ? b : a, dy0 = parseFloat(m.style.getPropertyValue('--dy')) || 0;
+      const dy = goUp ? dy0 - (q.bottom + GAP - o.top + 0.5) : dy0 + (o.bottom + GAP - q.top + 0.5);   // until it is 6 pixels clear
+      m.style.setProperty('--dy', `${Math.round(dy)}px`); m.dataset.moved = dy < 0 ? 'up' : ''; moved = true; }
+    if (!moved) break; } }
 function lightPart(key, on) { const hl = $('hl'); if (!hl) return; const b = P.photos[openN].marks[key]; if (!on || !b) { hl.classList.remove('on'); return; }
   const img = screen.querySelector('.pane.photo img'), fig = img.parentElement, iw = img.clientWidth, ih = img.clientHeight, ox = img.offsetLeft, oy = img.offsetTop;
   hl.style.left = `${ox + b[0] * iw}px`; hl.style.top = `${oy + b[1] * ih}px`; hl.style.width = `${b[2] * iw}px`; hl.style.height = `${b[3] * ih}px`; hl.classList.add('on'); voice('plink'); void fig; }
@@ -305,10 +359,17 @@ const STICK = R.stick || null;
 const C6V = () => { const c = R.cameras.C6, dx = 2 - c.x, dz = 39.6 - c.z, n = Math.hypot(dx, dz), u = [dx / n, dz / n], by = B.boardwalk.y; return { c, u, by, v: [c.x + u[0] * 1.35, by, c.z + u[1] * 1.35], dir: Math.atan2(dx, dz) }; };
 // where the mink stops at the Footbridge: beside the stick, its nose at the start of the first band
 function minkSpot() { const st = R.stick.position, d = R.stick.rotation.y, ax = [Math.cos(d), -Math.sin(d)], off = [Math.sin(d) * -0.35, Math.cos(d) * -0.35]; return [st.x - ax[0] * 0.79 + off[0], st.z - ax[1] * 0.79 + off[1]]; }
+// the jetty visit's camera, as offsets from the jetty's end (plan round 1, item 10). The plan's start was eye (-1.2, 2.4, 4.6), aim (2.4, -0.4, 0.4); tuned
+// by its rule (pictures r1-jetty-a and r1-jetty-b) so that the planks keep to the lower left, the branch is in the middle and the ranger is whole
+const JEYE = [1.8, 2.6, 6.4], JAT = [2.4, 0.3, 0.4];
 const VIS = {
   // side on to the measuring stick, so that both its bands and the mink beside them are seen at their true lengths
   footbridge: () => { const st = R.stick.position, mp = minkSpot(); return { ring: [st.x, st.y + 0.3, st.z], eye: [mp[0] + 1.15, st.y + 0.6, mp[1] + 0.55], at: [mp[0], st.y + 0.1, mp[1]], fov: 38 }; },   // close on the mink from the open side, with the stick's bands beside it
-  jetty: () => ({ ring: [J.end[0] + 0.4, 0.1, J.z + 0.2], eye: [J.end[0] + 1.6, J.y + 1.3, J.z + 3.2], at: [J.end[0] + 2.4, J.y + 0.3, J.z + 0.4], fov: 40 }),   // from beside the jetty, so the branch is seen against open water
+  // (plan round 1, item 10: the plan's starting camera, so the branch is the subject and the planks fill no more than the lower left; it was eye
+  // [J.end[0] + 1.6, J.y + 1.3, J.z + 3.2], at [J.end[0] + 2.4, J.y + 0.3, J.z + 0.4], fov 40)
+  // (?jeye=dx,dy,dz and ?jat=dx,dy,dz try other offsets from the jetty's end, for tuning by the plan's rule)
+  jetty: () => { const o = (k, d) => { const q = QS.get(k); const v = q ? q.split(',').map(Number) : d; return v.length === 3 && v.every(Number.isFinite) ? v : d; }, e = o('jeye', JEYE), a = o('jat', JAT);
+    return { ring: [J.end[0] + 0.4, 0.1, J.z + 0.2], eye: [J.end[0] + e[0], J.y + e[1], J.z + e[2]], at: [J.end[0] + a[0], J.y + a[1], J.z + a[2]], fov: 38 }; },
   riffle: () => { flash.updateMatrixWorld(true); const h = flash.getWorldPosition(new THREE.Vector3()); /* wherever the kingfisher sits now, on its own perch */ return { ring: [h.x - 0.5, 0.1, h.z + 0.3], eye: [h.x - 0.9, h.y + 0.0, h.z + 0.75], at: [h.x, h.y + 0.15, h.z], fov: 44 }; },
   // the same spot as photograph 7, on the boardwalk in front of the Reedbeds camera, now by daylight
   reedbeds: () => { const q = C6V(); return { ring: [q.v[0], q.by + 0.1, q.v[2]], eye: [q.v[0] - q.u[0] * 0.8, q.by + 0.8, q.v[2] - q.u[1] * 0.8], at: [q.v[0], q.by + 0.12, q.v[2]], fov: 38 }; },   // close above the boardwalk, where the reeds were cleared
@@ -353,6 +414,14 @@ function resetScenes() { for (const [o, h] of homeOf) { o.position.copy(h.p); o.
   if (fishInBill) { fishInBill.removeFromParent(); fishInBill = null; } if (stem) { stem.removeFromParent(); stem = null; }
   ranger.position.set(RANGER_HOME.x, F, RANGER_HOME.z); ranger.rotation.y = RANGER_HOME.turn; ranger.sit(true); ranger.face('smile'); }
 let fishInBill = null, stem = null; const prints = [];
+// (plan round 1, item 10) the lifted branch drips for 3 seconds: drops fall from the parts of it above the water, each leaving a small ring
+function drips(obj, sec) { const pts = []; obj.updateMatrixWorld(true); obj.traverse((o) => { if (o.isMesh) { const p = o.getWorldPosition(new THREE.Vector3()); if (p.y > 0.2) pts.push(p); } });
+  if (!pts.length) return Promise.resolve();
+  const geo = new THREE.SphereGeometry(0.03, 6, 5), mat = new THREE.MeshBasicMaterial({ color: '#d8eef0', transparent: true, opacity: 0.85 }), live = []; let made = 0;
+  return tw(sec, (k) => { const t = k * sec;
+    while (made * 0.2 <= t && made * 0.2 < sec - 0.3) { const p = pts[(made * 7) % pts.length], d = new THREE.Mesh(geo, mat); d.position.set(p.x + ((made * 13) % 5 - 2) * 0.03, p.y - 0.04, p.z); d.userData.t0 = made * 0.2; d.userData.y0 = d.position.y; R.group.add(d); live.push(d); made++; }
+    for (let i = live.length - 1; i >= 0; i--) { const d = live[i], a = t - d.userData.t0, y = d.userData.y0 - 4.9 * a * a; if (y > 0.02) { d.position.y = y; continue; } R.ring(d.position.x, d.position.z, 0.25); d.removeFromParent(); live.splice(i, 1); } })
+    .then(() => { for (const d of live) d.removeFromParent(); geo.dispose(); mat.dispose(); }); }
 const sunFill = new THREE.PointLight('#ffe2b8', 9, 5, 1.6); sunFill.visible = false; R.group.add(sunFill);
 const SCENES = {
   // the mink slips along the stones beside the measuring stick, and is plainly half its first band long; small paw prints in the mud
@@ -362,7 +431,7 @@ const SCENES = {
     dart.visible = true; dart.position.set(st.x - ax[0] * 1.6 + off[0], st.y, st.z - ax[1] * 1.6 + off[1]); await dart.goTo(st.x - ax[0] * 0.79 + off[0], st.z - ax[1] * 0.79 + off[1], 0.8); voice('patter'); dart.look(CAM.eye[0], CAM.eye[2]); },
   // the ranger hooks the dark shape with a pole and lifts the end of a mossy branch out of the water
   jetty: async () => { branch.visible = true; branch.rotation.set(0, 1.1, 0); pole = rake(R.group, [ranger.position.x + 0.35, J.y + 0.9, ranger.position.z - 0.1], { turn: 1.6 }); pole.rotation.z = -1.0; ranger.point(branch.position.x, 0, branch.position.z);
-    await tw(1.6, (k) => { const e = ease(k); branch.rotation.x = -0.45 * e; branch.rotation.z = 0.3 * e; branch.position.y = -1.1 + 1.9 * e; pole.rotation.z = -1.0 + 0.35 * e; }); R.ring(branch.position.x, branch.position.z, 1.2); voice('plop'); },
+    await tw(1.5, (k) => { const e = ease(k); branch.rotation.x = -0.45 * e; branch.rotation.z = 0.3 * e; branch.position.y = -1.1 + 1.9 * e; pole.rotation.z = -1.0 + 0.35 * e; }); R.ring(branch.position.x, branch.position.z, 1.2); voice('plop'); drips(branch, 3); },
   // trout flick over the stones, and the kingfisher dives from its branch and comes up with a fish
   riffle: async () => { flash.visible = true; shoal.position.set(flash.position.x - 0.3, -0.3, flash.position.z + 0.2); const h = flash.position.clone(), w = [h.x + 0.1, 0.0, h.z + 0.25];
     await wait(0.6); voice('kingfisher'); await tw(0.35, (k) => { flash.position.set(h.x + (w[0] - h.x) * k, h.y + (w[1] - h.y) * k * k, h.z + (w[2] - h.z) * k); flash.body.rotation.x = k * 1.2; });
@@ -402,7 +471,7 @@ s.tick = (t, dt) => { R.tick(t, dt); spot.tick(t, dt); };
 setScene(s); start();
 
 window.wild = { get step() { return step; }, record: () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }, counts, decisions: decisionLog,
-  get open() { return openN; }, get panel() { return panel; }, answers: () => Object.fromEntries(Object.entries(ans).map(([n, a]) => [n, { answer: a.answer, choice: a.choice, checks: [...a.checks], pinned: a.pinned, clip: !!a.clip }])),
+  get open() { return openN; }, get panel() { return panel; }, guideFit: () => guideFit, answers: () => Object.fromEntries(Object.entries(ans).map(([n, a]) => [n, { answer: a.answer, choice: a.choice, checks: [...a.checks], pinned: a.pinned, clip: !!a.clip }])),
   visited: () => [...visited], pending: () => [...pending], florence: () => $('say').innerText, verdicts: () => PH.slice(1).map((p) => verdict(p.n)), get ready() { return !!P; }, get mapPressed() { return mapPressed; },
   // every picture drawn at load, for checking them one by one
   pictures: () => { const o = {}; for (let n = 1; n <= 8; n++) { o[`p${n}`] = P.photos[n].main; P.photos[n].next.forEach((u, i) => { o[`p${n}-next${i + 1}`] = u; }); } for (const [k, g] of Object.entries(P.guide)) o[`guide-${k}`] = g.url; for (const [k, u] of Object.entries(P.icons)) o[`icon-${k}`] = u; return o; } };
@@ -416,7 +485,7 @@ requestAnimationFrame(() => requestAnimationFrame(async () => {
   P = makePhotos({ s, R, applyLook, NIGHT, DAWN, nest: NEST }); applyLook(s, NIGHT, { centre: [H.x, H.z], half: 40 }); ambience('night', 'hide', { weed: true });
   drawRail(); drawScreen(); drawBoard(); glass(false);
   if (!AT) { step = 'rail'; ui({ say: [W.start], tray: [] }); return; }
-  if (AT === 'photo') { openPhoto(2); check(2, 'guide'); return; }
+  if (AT === 'photo') { const n = Math.min(8, Math.max(1, +QS.get('photo') || 2)); openPhoto(n); check(n, 'guide'); return; }   // ?photo=N opens another photograph's field guide (for the pictures of each guide page)
   fill(); drawRail(); drawBoard();
   if (AT === 'shutter') { shutterStep(); return; }
   seenDawn = true; H.shutter.set(1); applyLook(s, DAWN, { centre: [H.x + 10, H.z - 4], half: 60 });

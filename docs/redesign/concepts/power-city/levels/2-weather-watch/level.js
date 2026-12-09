@@ -13,9 +13,12 @@ import { M, G, U } from '../../city/mats.js';
 import { toWorld } from '../../city/layout.js';
 
 const PART = '2-weather-watch', AT = QS.get('at'), NEXT = QS.get('next'), FRAMED = window.parent !== window;
-setPlace({ number: 6, town: 'Power City,', level: 'Weather Watch', label: 'This is a trial level. Its words are placeholders.' });
+setPlace({ number: 6, town: 'Power City,', level: 'Weather Watch', label: '' });   // owner, 8 Dec 2026: nothing says "trial" or "placeholder"; the kit's label is left empty (and click.css hides it)
 const act = document.createElement('div'); act.id = 'act'; $('say').after(act);
-const setAct = (els) => act.replaceChildren(...els);
+// PROUD-PLAN item 26: the "Earlier day" chip, once there is one, sits on the line of Florence's sentence, to the left of the buttons
+const ACT_KEEP = { el: null };
+const setAct = (els) => act.replaceChildren(...(ACT_KEEP.el ? [ACT_KEEP.el] : []), ...els);
+const actHasBtn = () => !!act.querySelector('.btn');
 const later = (sec, fn) => setTimeout(fn, sec * 1000 / SPEED);
 
 // ---- the words of the brief (placeholders) --------------------------------------------------------------------------------------------
@@ -374,14 +377,14 @@ function cardsStep() {
   step = 'cards'; task = -1; clearTimeout(restoreT); document.body.classList.add('cardsband'); said = [null, null, null, null]; setAct([]);
   F.eyeOn(1); F.print(1.1, 1.4 / SPEED); snd.tick(); later(0.45, () => snd.tick()); later(0.9, () => snd.tick());
   const row = document.createElement('div'); row.className = 'cards'; CARDS = [0, 1, 2, 3].map(cardEl); row.append(...CARDS);
-  setTray(earlier ? [row, earlier] : [row]); says([W.cards]);
+  ACT_KEEP.el = earlier; setAct([]); setTray([row]); says([W.cards]);
   CARDS.forEach((el, i) => { el.addEventListener('click', (e) => onCardClick(e, i)); el.addEventListener('pointerover', (e) => onCardHover(i, true)); el.addEventListener('pointerleave', () => onCardHover(i, false)); }); }
 // a click in the gap between two jars counts for the nearest jar
 const nearestJar = (rack, e) => { let best = null; for (const el of rack.querySelectorAll('.j')) { const r = el.getBoundingClientRect(), d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)); if (!best || d < best.d) best = { el, d }; } return best && best.d < 30 ? best.el : null; };
 function onCardClick(e, i) { const rk = e.target.closest('.rack'), j = e.target.closest('[data-n]') || (rk && nearestJar(rk, e)); if (!j || step !== 'cards' || !e.target.closest('.rack')) { if (!e.target.closest('.rack')) { nudge(CARDS[i], 'lift', 360); snd.rustle(); } return; }
   acted(); const n = +j.dataset.n, first = said[i] == null; said[i] = n; if (first) decide(`${DAYS[dayIdx].parts[i].name}: ${n}`); else log.push(`${DAYS[dayIdx].parts[i].name}: ${n} (changed)`);
   CARDS[i].querySelector('.slot').innerHTML = rackHtml(i); snd.chime(n / 10); beep(300 + n * 50, 0.08);
-  if (said.every((v) => v != null) && !act.children.length) later(0.5, () => { if (step === 'cards' && !act.children.length) setAct([btnEl(W.go, 'sun big', tomorrow)]); }); }
+  if (said.every((v) => v != null) && !actHasBtn()) later(0.5, () => { if (step === 'cards' && !actHasBtn()) setAct([btnEl(W.go, 'sun big', tomorrow)]); }); }
 let hoverT = 0; function onCardHover(i, on) { const p = DAYS[dayIdx].parts[i]; if (!p.hint || step !== 'cards') return; clearTimeout(hoverT); if (on) { if ($('say').textContent !== p.hint) says([p.hint]); } else hoverT = later(1.6, () => { if (step === 'cards') says([W.cards]); }); }
 const btnEl = (label, cls, fn) => { const b = document.createElement('button'); b.className = `btn ${cls}`; b.textContent = label; b.onclick = fn; return b; };
 
@@ -413,13 +416,19 @@ function trioHtml(i, real) { const g = jarsOf(DAYS[dayIdx].parts[i].sky), vals =
   return `<div class="trio" style="--i:${i}">${vals.map((v, k) => `<div class="mini ${cls[k]}"><span class="mrack" role="img" aria-label="${esc(W.names[k])}: ${v}">${[5, 6, 7, 8, 9, 0, 1, 2, 3, 4].map((j) => `<i${j < v ? ' class="on"' : ''}></i>`).join('')}</span><span class="mname">${esc(W.names[k])}</span></div>`).join('')}</div>`; }
 function result(real) {
   step = 'result'; plays++; const D = DAYS[dayIdx]; chime();
+  CARDS[0].parentElement.classList.add('res');   // proud plan round 2, item 10: below 1100 pixels the result cards stand in two rows of two (level.css)
   CARDS.forEach((c, i) => { c.classList.remove('unsure'); c.querySelector('.sc-pics').remove(); c.querySelector('.slot').innerHTML = trioHtml(i, real[i]); });
   const marks = said.map((v, i) => { const d = Math.abs(v - real[i]); return d <= 1 ? 'g' : d === 2 ? 'f' : 'p'; });
   tries.push({ day: dayIdx, said: said.slice(), real: real.slice(), marks });
   busy(true);
-  CARDS.forEach((c, i) => later(1.3 + i * 0.55, () => { const el = document.createElement('div'); el.className = 'sline'; el.innerHTML = `<span>${esc(W.line(said[i], D.parts[i].name, real[i]))}</span><i class="mark ${marks[i]}">${MARK[marks[i]]}</i>`; c.querySelector('.slot').append(el); beep(marks[i] === 'g' ? 760 : marks[i] === 'f' ? 560 : 420, 0.08); }));
-  later(1.3 + 4 * 0.55 + 0.4, () => { says([D.say]); busy(false); step = 'keep';
-    later(0.6, () => setAct([btnEl(W.tryB, '', tryAnother), btnEl(W.keepB, 'sun', keepDay)])); }); }
+  // proud test round 1 (timing on a slow machine): each sentence and mark waits for its card's evidence (the three racks) to have finished
+  // arriving, as well as for its usual moment, so that the mark can never come before the evidence; Florence's words wait for the last sentence.
+  const lines = CARDS.map((c, i) => Promise.all([new Promise((r) => later(1.3 + i * 0.55, r)), animsDone(c.querySelector('.trio'))]).then(() => {
+    const el = document.createElement('div'); el.className = 'sline'; el.innerHTML = `<span>${esc(W.line(said[i], D.parts[i].name, real[i]))}</span><i class="mark ${marks[i]}">${MARK[marks[i]]}</i>`; c.querySelector('.slot').append(el); beep(marks[i] === 'g' ? 760 : marks[i] === 'f' ? 560 : 420, 0.08); return animsDone(el); }));
+  Promise.all(lines).then(() => later(0.4, () => { says([D.say]); busy(false); step = 'keep';
+    later(0.6, () => setAct([btnEl(W.tryB, 'sun', tryAnother), btnEl(W.keepB, 'sun', keepDay)])); })); }
+// the arrival of a piece of the result: its own finite animations; 8 seconds is only a safety limit
+function animsDone(el, cap = 8) { if (!el) return Promise.resolve(); return Promise.race([Promise.all(el.getAnimations({ subtree: true }).filter((a) => !a.effect || a.effect.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, cap * 1000))]); }
 function tryAnother() { if (step !== 'keep') return; decide('try another day'); acted(); beep(520, 0.08);
   const last = tries[tries.length - 1]; earlier = document.createElement('div'); earlier.className = 'early';
   earlier.innerHTML = `<b>${esc(W.earlier)}</b><div class="e4">${last.said.map((v, i) => `<span><i class="y" style="height:${Math.max(4, v * 10)}%"></i><i class="r" style="height:${Math.max(4, last.real[i] * 10)}%"></i></span>`).join('')}</div>`;
