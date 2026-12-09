@@ -2,7 +2,7 @@
 
 Each build carries a version, the commit it was built from and the date. They show at the foot of the game's menu. Feedback should quote them. The version number is in `games/ecotown/package.json`.
 
-## Closing the open items of the repairs (released 9 December 2026)
+## Closing the open items of the repairs (9 December 2026; not yet released)
 
 The owner said "close open items". A Fable design agent wrote what to do for each item that the repairs had left open (the last sections of the two `PROUD-PLAN.md` files and `docs/redesign/START-PAGE-STARTED-STATE.md`), and Opus builders carried it out on the MacBook by editing code only; the main session ran their picture commands.
 
@@ -10,7 +10,7 @@ The owner said "close open items". A Fable design agent wrote what to do for eac
 - Wildlife Detective, the boat ride: the deer stands on the south bank, clear of the lamp post, and is 129 pixels tall. The dragonfly is smaller than before, flies ahead of the boat clear of the frog, the lily pad and the ducks, and darts when clicked. The brightness rule was changed by the design agent to a mean of at least 85 with at most 25 per cent dark, and the pictures meet it (88.6, 93.9 and 101.7).
 - Wildlife Detective, toys: every toy has been measured answering a real click (it starts once with one sound within a tenth of a second, moves, and comes back to rest), with a script in each level (`toyshot.mjs`). The lifted branch at the jetty now dips and drops water when clicked.
 - Start page: parts 2 to 6 show "Carry on" once the child has begun that game (`gamesStarted` in `js/series.js`).
-- Wildlife Detective passed a whole play on the built site on the MacBook. Robot Farm passed levels 0 to 3 there; the Mac's safety check refused the play of level 4, so levels 4 to 6 were played on the built site in the cloud instead.
+- Wildlife Detective passed a whole play on the built site on the MacBook. Robot Farm passed levels 0 to 3 there; the Mac's safety check refused the play of level 4, and the same play in the cloud copy was too slow to finish Water Predictor, so levels 4 to 6 have not been played on the built site since this change. Those levels were checked only in the source copy: the closing check played New Season Harvest to its end and measured the maps at both screen sizes with no problems. The release waits for the owner's word.
 
 Still open:
 
