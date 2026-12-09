@@ -62,7 +62,8 @@ export const LEVELS = [
   { id: '4-water-predictor', name: 'Water Predictor', field: 'water', at: [11.5, 12.5], pic: 'water', needs: [1], where: 'at the water tower' },
   { id: '5-new-season-harvest', name: 'New Season Harvest', field: 'harvest', at: [46, -8], pic: 'harvest', needs: [2, 3, 4], where: 'in the orchard' },
   // (proud plan, round 2, item 4) sign: where this level's sign stands, when it is not at its place (at): the east end of the supper table, on the yard
-  { id: '6-harvest-supper', name: 'Harvest Supper', field: 'supper', at: [13, -3], sign: [12.2, -17.5], pic: 'supper', needs: [5], where: 'in the farmyard' },
+  // (closing the open items, 9 December, A) wrap: while locked or open its name is set on two lines, and its sign has its own short list of places
+  { id: '6-harvest-supper', name: 'Harvest Supper', field: 'supper', at: [13, -3], sign: [12.2, -17.5], wrap: true, pic: 'supper', needs: [5], where: 'in the farmyard' },
 ];
 if (QS.get('signpt')) LEVELS[6].sign = QS.get('signpt').split(',').map(Number);   // for the tuning only
 const footOf = (L) => L.sign || L.at;   // where a level's sign stands: its own sign point if it has one, else its place
@@ -221,7 +222,7 @@ function makeMap(season, time, emblem) {
   // the signs: a wooden post in the farm and a board above it that is an HTML plate, so that it can be clicked and its words are always sharp
   const POST = mat('#6b4a2e', { tex: 'planks', rough: 0.9 });
   for (let i = 1; i < N; i++) { const L = LEVELS[i], post = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1, 0.45), POST); post.castShadow = true; s.g.add(post);
-    const p = plate(s, '', [0, 0, 0], 'sign'); p.el.addEventListener('click', () => clickSign(i)); p.el.addEventListener('pointerenter', () => { if (!p.el.classList.contains('away')) sound('tick', { gain: 0.35 }); });
+    const p = plate(s, '', [0, 0, 0], 'sign'); if (L.wrap) p.el.dataset.two = '1'; p.el.addEventListener('click', () => clickSign(i)); p.el.addEventListener('pointerenter', () => { if (!p.el.classList.contains('away')) sound('tick', { gain: 0.35 }); });
     const ft = footOf(L), sg = { i, post, p, ground: Y(ft[0], ft[1]), key: '' };
     sg.place = (h, dx = 0, dz = 0) => { sg.h = h; sg.dx = dx; sg.dz = dz; const x = ft[0] + dx, z = ft[1] + dz, g = Y(x, z); post.scale.y = h; post.position.set(x, g + h / 2, z); p.pos.set(x, g + h, z); };
     sg.place(5); M.signs.push(sg); }
@@ -402,7 +403,7 @@ function showSigns(on) { if (!map) return; for (const sg of map.signs) { sg.p.el
 // the barn door, the picture books, Long Field's patch, the greenhouse and its bench, the water tower, the terrace beds, the supper table and the
 // market truck, and every place a robot or a person can stand. Because none of that depends on how far the child has got, the signs stand in the
 // same places on every visit; the placement is kept for each size of window, so a sign never moves between visits.
-const SIGN_SPOTS = {}, SIGN_BOXES = {};   // SIGN_BOXES: the boards' boxes on the screen for each placement, so that the walkers' paths keep clear of them (M4)
+const SIGN_SPOTS = {}, SIGN_BOXES = {}, SIGN_META = {};   // SIGN_BOXES: the boards' boxes on the screen for each placement, so that the walkers' paths keep clear of them (M4)
 // (proud plan M4) the walkers' paths, fitted to the boards from the map's middle view
 function fitWalks(M, boards, r) { if (!boards) return; const s = M.s, save = [...s.eye]; s.eye = [...EYE]; fit(); M.marks.fitPaths(boards, (p) => project(p[0], p[1], p[2], r)); s.eye = save; fit(); }
 const KEEP_CLEAR = [   // [west, east, north, south, height, weight]: the boxes of the farm that the signs must not hide
@@ -416,7 +417,7 @@ const NEAR_HOME = 3000;   // (proud plan M3: every sign's foot within 90 pixels 
 const ROBOT_SPOTS = [[-4.5, -27.2], [-1.5, -27.2], [1.5, -27.2], [4.5, -27.2], [-4.4, -14.6], [-30.5, 22.2], [24, 0.5], [14.2, 11.6], [2.2, -16.4], [37.5, -9]];
 function unclutter() { if (!map || playing >= 0) return; resize(); const r = canvas.getBoundingClientRect(); if (r.width < 100 || r.height < 100) return; const M = map;
   const key = `${M.season}:${Math.round(r.width)}x${Math.round(r.height)}:${M.signs.map((sg) => (has(sg.i) ? 'p' : isOpen(sg.i) ? 'o' : 'l')).join('')}`;   // (proud plan M3) each sign is measured in its own state
-  if (SIGN_SPOTS[key]) { M.signs.forEach((sg, k) => sg.place(...SIGN_SPOTS[key][k])); fitWalks(M, SIGN_BOXES[key], r); return; }
+  if (SIGN_SPOTS[key]) { M.signs.forEach((sg, k) => sg.place(...SIGN_SPOTS[key][k])); fitWalks(M, SIGN_BOXES[key], r); if (SIGN_META[key]) Object.assign(window.game, SIGN_META[key]); return; }
   if (document.fonts && document.fonts.status !== 'loaded') { document.fonts.ready.then(() => requestAnimationFrame(unclutter)); return; }   // the signs are measured in their own font
   const s = M.s, save = [...s.eye]; s.eye = [...EYE]; fit();
   const P = (p) => project(p[0], p[1], p[2], r), GAP = 16;
@@ -437,10 +438,15 @@ function unclutter() { if (!map || playing >= 0) return; resize(); const r = can
   const stateOf = (sg) => (has(sg.i) ? 'played' : isOpen(sg.i) ? 'open' : 'locked');
   const boxAt = (sg, h, dx, dz) => { const L = LEVELS[sg.i], ft = footOf(L), x = ft[0] + dx, z = ft[1] + dz, c = P([x, M.F.ground(x, z) + h, z]), st = stateOf(sg), n = L.name, m = 8;
     if (st === 'played') { const tile = 56 + 8 + tw(n, 17) + 9; return { c, b: [c[0] - 28 - m, c[1] - 56 - 5 - m, c[0] + 28 + m, c[1]], ob: [c[0] - 28, c[1] - 56 - 8, c[0] - 28 + tile + 8, c[1]] }; }
-    const w = st === 'open' ? tw(n, 17) + 40 + 8 + 12 + 1 + 10 : tw(n, 19) + 36 + 9 + 9 + 14, hh = st === 'open' ? 52 + 5 : 50; return { c, b: [c[0] - w / 2 - m, c[1] - hh - m, c[0] + w / 2 + m, c[1]], ob: null }; };
+    // (closing the open items, A) a sign set on two lines is as wide as its widest single word
+    const nw = (px) => (L.wrap ? Math.max(...n.split(' ').map((wd) => tw(wd, px))) : tw(n, px));
+    const w = st === 'open' ? nw(17) + 40 + 8 + 12 + 1 + 10 : nw(19) + 36 + 9 + 9 + 14, hh = st === 'open' ? 52 + 5 : 50; return { c, b: [c[0] - w / 2 - m, c[1] - hh - m, c[0] + w / 2 + m, c[1]], ob: null }; };
   const stripAt = (o) => (o.ob ? [o.b[2], o.b[1], o.b[2] + 250, o.b[3]] : null);
   const home = (sg) => { const ft = footOf(LEVELS[sg.i]); return P([ft[0], M.F.ground(ft[0], ft[1]), ft[1]]); };   // (round 2, item 4) a level's own sign point, if it has one
-  const opts = M.signs.map((sg) => { const list = [], hm = home(sg); for (const h of [1.2, 2, 3, 4.5, 6, 8, 10, 13, 16]) for (const dx of [0, -1.5, 1.5, -3, 3, -4.5, 4.5, -6, 6, -8, 8, -10, 10, -14, 14, -19, 19]) for (const dz of [0, -1.5, 1.5, -3, 3, -4.5, 4.5, -6, 6, -8, 8, -10, 10, -15, 15]) { const bx = boxAt(sg, h, dx, dz), far = Math.hypot(bx.c[0] - hm[0], bx.c[1] - hm[1]); list.push({ h, dx, dz, b: bx.b, ob: bx.ob, foot: far, d: Math.abs(h - 2.5) * 6 + (Math.abs(dx) + Math.abs(dz)) * 5 + Math.max(0, far - 90) * NEAR_HOME }); } return list; });
+  // (closing the open items, A) the sign whose level has wrap gets its own short list in place of the full grid, costed in the same way
+  const WRAP_H = [12, 13, 11], WRAP_DX = { locked: [3, 1.5, 4.5, 0], open: [3, 1.5, 4.5, 0], played: [0, 1.5, -1.5] };
+  const opts = M.signs.map((sg) => { const list = [], hm = home(sg), wrap = LEVELS[sg.i].wrap, st = stateOf(sg);
+    for (const h of (wrap ? WRAP_H : [1.2, 2, 3, 4.5, 6, 8, 10, 13, 16])) for (const dx of (wrap ? WRAP_DX[st] : [0, -1.5, 1.5, -3, 3, -4.5, 4.5, -6, 6, -8, 8, -10, 10, -14, 14, -19, 19])) for (const dz of (wrap ? [0] : [0, -1.5, 1.5, -3, 3, -4.5, 4.5, -6, 6, -8, 8, -10, 10, -15, 15])) { const bx = boxAt(sg, h, dx, dz), far = Math.hypot(bx.c[0] - hm[0], bx.c[1] - hm[1]); list.push({ h, dx, dz, b: bx.b, ob: bx.ob, foot: far, d: Math.abs(h - 2.5) * 6 + (Math.abs(dx) + Math.abs(dz)) * 5 + Math.max(0, far - 90) * NEAR_HOME }); } return list; });
   // a sign keeps 24 pixels from the sides (it was 8): the waiting hop of a pressable sign tilts it past its box; at the top and bottom 8 pixels
   // stay enough, and more there pushed the farmyard's sign onto the picture books
   const out = (b) => (b && (b[0] < r.left + 24 || b[2] > r.right - 24 || b[1] < r.top + 8 || b[3] > r.bottom - 8) ? 1e7 : 0);
@@ -456,7 +462,9 @@ function unclutter() { if (!map || playing >= 0) return; resize(); const r = can
   window.game.signFeet = pick.map((o) => Math.round(o.foot));
   const softName = (j) => (j < KEEP_CLEAR.length ? `place ${j}` : j < KEEP_CLEAR.length + ROBOT_SPOTS.length ? `robot spot ${j - KEEP_CLEAR.length}` : Object.keys(M.people)[j - KEEP_CLEAR.length - ROBOT_SPOTS.length]);
   window.game.coverWhat = pick.map((o, k) => `${LEVELS[M.signs[k].i].name} (${Math.round(o.foot)} px from its place): ${soft.map((q, j) => [softName(j), Math.round(meet(o.b, q.b))]).filter((p) => p[1] > 0).map((p) => p.join(' ')).join(', ')}`);
-  s.eye = save; fit(); window.game.clash = clash; }
+  s.eye = save; fit(); window.game.clash = clash;
+  SIGN_META[key] = { clash, signFeet: window.game.signFeet };   // (closing the open items) the measures of a kept placement, for the play script
+}
 new ResizeObserver(() => { if (map && playing < 0) requestAnimationFrame(unclutter); }).observe(view);
 
 // ---- showing the map, and the arrival of what a level added ----------------------------------------------------------------------------------

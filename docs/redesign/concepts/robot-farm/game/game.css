@@ -143,3 +143,7 @@ html body .trial, html body .top .trial, html body #label.trial { display: none 
 .plate.sign.played:hover .nm { max-width: 280px; opacity: 1; margin: 0 9px 0 8px; transition-delay: 0s; }
 .plate.sign.played .tick { position: absolute; right: -8px; top: -8px; width: 18px; height: 18px; }
 .plate.sign.played .tick::after { left: 6px; top: 2px; width: 4px; height: 8px; border-width: 0 2.5px 2.5px 0; }
+
+/* (closing the open items, 9 December, A) the Harvest Supper sign, while it is locked or open, sets its name on two lines so that its board fits the
+   free strip above the farmyard; the played tile is not changed */
+.plate.sign[data-two="1"]:not(.played) .nm { white-space: normal; width: min-content; line-height: 1.05; text-align: left; }

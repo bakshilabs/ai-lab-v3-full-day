@@ -15,9 +15,11 @@ const PORT = 8818, args = process.argv.slice(2), opt = (k, d) => { const i = arg
 const SLOW = +process.env.SLOW || 1;   // SLOW: multiplies every waiting limit of this script, for a slow machine with software 3D (for example SLOW=20)
 // an option this script does not know stops it before anything is opened or any picture or pictures/state.json is replaced (a run with an unknown
 // "--careless" once played from a fresh start and replaced the saved state, 8 Dec 2026)
-{ const KNOWN = ['--from', '--to', '--size-list', '--pics'], FLAGS = ['--back', '--marks', '--sizes', '--sheet', '--extras'];
+{ const KNOWN = ['--from', '--to', '--size-list', '--pics', '--extra-query'], FLAGS = ['--back', '--marks', '--sizes', '--sheet', '--extras', '--closing'];
   for (let i = 0; i < args.length; i++) { if (KNOWN.includes(args[i])) { i++; continue; } if (!FLAGS.includes(args[i])) { console.log(`play.mjs does not know the option "${args[i]}". Known: ${[...KNOWN, ...FLAGS].join(' ')}`); process.exit(2); } } }
-const FROM = +opt('--from', 0), TO = +opt('--to', 6), BACK = args.includes('--back'), MARKS = args.includes('--marks'), SIZES = args.includes('--sizes'), SHEET = args.includes('--sheet'), EXTRAS = args.includes('--extras');
+const FROM = +opt('--from', 0), TO = +opt('--to', 6), BACK = args.includes('--back'), MARKS = args.includes('--marks'), SIZES = args.includes('--sizes'), SHEET = args.includes('--sheet'), EXTRAS = args.includes('--extras') || args.includes('--closing'), CLOSING = args.includes('--closing');
+//   --closing         (closing the open items, 9 December) the maps ?map=1, 4, 5 and 6 and the end of New Season Harvest at each size of --size-list
+//                     (default 1366x768), with the measures of the plan's proof in the log; pictures go to <pics>/closing/
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.json': 'application/json' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { if (process.env.SITE_ROOT && !q.url.startsWith('/api/')) console.log('MISSING FILE', q.url); r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
 await new Promise((r) => srv.once('listening', r));
@@ -94,6 +96,18 @@ async function mapReady(page) { await page.waitForFunction(() => window.game && 
 async function clickSign(page, i, name) { await mapReady(page); const t = await G(page); const xy = t[`sign${i}`]; if (!xy) throw new Error(`no sign ${i} on the map`);
   await page.mouse.move(xy[0], xy[1], { steps: 12 }); await sleep(450); await shot(page, `map-${name}-sign-under-the-pointer`); await page.mouse.down(); await sleep(70); await page.mouse.up(); state.signClicks++;
   return level(page, i); }
+// (closing the open items, 9 December, A) the measures the plan's proof needs, on a map: clash, the signs' foot distances, where each sign stands,
+// the Harvest Supper sign's board on the screen, and each walker with the part of its path it may use and the signs it meets
+async function measures(page, name) { const m = await page.evaluate(() => { const sg = (window.game.mapScene() && document.querySelectorAll('.plate.sign')) || [];
+    const hs = [...sg].find((e) => e.dataset.two === '1'), q = hs && hs.getBoundingClientRect();
+    return { clash: window.game.clash, feet: window.game.signFeet, spots: window.game.signSpots(), states: window.game.signState(), walkers: window.game.walkers(), vw: innerWidth, vh: innerHeight,
+      supper: q ? { l: Math.round(q.left), t: Math.round(q.top), r: Math.round(q.right), b: Math.round(q.bottom), cls: hs.className, nameLines: (() => { const n = hs.querySelector('.nm'); if (!n) return null; const lh = parseFloat(getComputedStyle(n).lineHeight) || 1; return Math.round(n.getBoundingClientRect().height / lh); })() } : null }; });
+  log(`MEASURE ${name} at ${m.vw}x${m.vh}: clash ${JSON.stringify(m.clash)} | signFeet ${JSON.stringify(m.feet)} | signSpots ${JSON.stringify(m.spots)} | states ${JSON.stringify(m.states)}`);
+  log(`MEASURE ${name}: Harvest Supper board ${JSON.stringify(m.supper)}`);
+  log(`MEASURE ${name}: walkers ${m.walkers.filter((w) => !w.name.startsWith('hen')).map((w) => `${w.name} ${w.on ? 'on' : 'off'} clip ${w.clip} from ${w.from} why "${w.why}" at [${w.at}]`).join('; ')}`);
+  if (m.feet) m.feet.slice(0, 5).forEach((f, k) => { if (f > 90) log(`MEASURE ${name} at ${m.vw}x${m.vh}: CONDITION 6 NOT MET, sign ${k + 1} stands ${f} px from its place`); });
+  if (m.clash && m.clash.length) fail(`${name} at ${m.vw}x${m.vh}: clash ${m.clash.join('; ')}`); if (m.feet && m.feet[5] > (/wraprung=2/.test(opt('--extra-query', '')) ? 110 : 90)) fail(`${name} at ${m.vw}x${m.vh}: the Harvest Supper sign's foot is ${m.feet[5]} px from its place`);
+  return m; }
 async function chip(L, i) { const c = await L.f.evaluate(() => ({ n: (document.getElementById('chipN') || {}).textContent, l: (document.getElementById('chipL') || {}).textContent }));
   if (String(c.n).trim() !== '4' || String(c.l).trim() !== CHIP[i]) fail(`level ${i}: the corner chip shows "${c.n}" and "${c.l}"`); else log(`chip: 4, ${c.l}`); }
 const counts = async (L, i) => { const c = await L.f.evaluate(() => { const k = window.farm.counts || {}; const d = Array.isArray(window.farm.decisions) ? window.farm.decisions.length : null; return { ...k, decisionList: d }; });
@@ -105,11 +119,18 @@ async function home(page, H, i) { const words = i === 0 ? NEXT0 : NEXT; const t0
   await page.waitForFunction(() => !window.game.arriving && !window.game.busy, null, { timeout: 30000 * SLOW }); const a = await page.evaluate(() => window.game.lastArrival);
   state.arrivals.push([i, a]); log(`arrival took ${a.toFixed(1)} s (the whole return ${((Date.now() - t0) / 1000).toFixed(1)} s)`); await sleep(900); await shot(page, `map-after-${NAMES[i]}`);
   const say = await page.evaluate(() => window.game.say()); log('Florence on the map:', say);
+  if ([1, 4, 5, 6].includes(i)) await measures(page, `map-after-${NAMES[i]}`);   // (closing the open items, A)
   // (proud plan M4) after Water Predictor (the last summer map, every robot at work) and on the finished night map: a second picture four seconds
   // later, with where each walker stood in both, so that the farm can be seen going about its work
   if (i === 4 || i === 6) { const w0 = await page.evaluate(() => window.game.walkers()); await sleep(4000); const w1 = await page.evaluate(() => window.game.walkers()); await shot(page, `map-after-${NAMES[i]}-4-seconds-later`);
     log('walkers (name, on, part of the path, screen place then and 4 s later):', w0.map((w, k) => `${w.name} ${w.on ? 'on' : 'off'} ${w.clip}${w.why ? ` (meets ${w.why})` : ''} [${w.at}] -> [${w1[k] ? w1[k].at : '?'}]`).join('; '));
-    for (const [k, w] of w0.entries()) if (w.on && w.clip > 0 && !w.name.startsWith('hen') && w1[k] && Math.hypot(w.at[0] - w1[k].at[0], w.at[1] - w1[k].at[1]) < 1) log(`note: ${w.name} stood in the same place in both pictures`); }
+    for (const [k, w] of w0.entries()) if (w.on && w.clip > 0 && !w.name.startsWith('hen') && w1[k] && Math.hypot(w.at[0] - w1[k].at[0], w.at[1] - w1[k].at[1]) < 1) log(`note: ${w.name} stood in the same place in both pictures`);
+    // (closing the open items, A) on the map after Water Predictor: Fern clip 1 and Nell clip 0.9 or more, each with no sign named, each moved 3 pixels or more
+    for (const nm of ['fern', 'nell']) { const a = w0.find((w) => w.name === nm), b = w1.find((w) => w.name === nm); if (!a || !b) continue; const mv = Math.round(Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1]));
+      log(`MEASURE ${nm} after ${NAMES[i]}: clip ${a.clip} why "${a.why}" moved ${mv} px in 4 s`); if (i === 4 && (a.clip < (nm === 'fern' ? 1 : 0.9) || a.why || mv < 3)) fail(`${nm} on the map after ${NAMES[i]}: clip ${a.clip}, why "${a.why}", moved ${mv} px`); }
+    await measures(page, `map-after-${NAMES[i]}-4-seconds-later`); }
+  // (closing the open items, A) on the finished map, the pointer rests on the Harvest Supper tile so that its name opens
+  if (i === 6) { const xy = (await G(page)).sign6; if (xy) { await page.mouse.move(xy[0], xy[1], { steps: 12 }); await sleep(700); await shot(page, 'map-finished-harvest-supper-tile-under-the-pointer', false); await page.mouse.move(40, 400, { steps: 8 }); await sleep(600); } }
   // (proud plan M3) on the finished map, the pointer rests on the Weed Hunt tile so that its name opens
   if (i === 6) { const xy = (await G(page)).sign2; if (xy) { await page.mouse.move(xy[0], xy[1], { steps: 12 }); await sleep(700); await shot(page, 'map-finished-weed-hunt-tile-under-the-pointer', false); await page.mouse.move(40, 400, { steps: 8 }); await sleep(600); } } }
 
@@ -295,6 +316,29 @@ if (MARKS) { // each level's mark before and after a change of its field, seen c
         await H.click(await pick('go'), 'go'); await H.until(() => window.farm.step === 'q1', 'question 1'); await H.until(() => { const a = [...document.querySelectorAll('.dq-ans')]; return a.length === 3 && a.every((x) => !x.classList.contains('rf-deal') || x.classList.contains('ready')); }, 'the answers', 20); await sleep(600);
         for (const b of await L.f.evaluate(WORDS)) fail(`${w}x${h} question 1: ${b}`); await p2.screenshot({ path: path.join(out, `debrief-q1-${w}x${h}.jpg`), type: 'jpeg', quality: 80 }); await c2.close(); } }
     log(`${w}x${h} checked`); await ctx.close(); }
+} else if (CLOSING) { // (closing the open items, 9 December) single maps by address and the end of New Season Harvest, at each size, with the plan's measures
+  const out = path.join(PICS, 'closing'); fs.mkdirSync(out, { recursive: true });
+  // --extra-query (for example wraprung=2): added to every address of this check and to the pictures' names, so that a second run does not replace the first
+  const XQ = opt('--extra-query', ''), xq = XQ ? `&${XQ}` : '', xn = XQ ? `-${XQ.replace(/[^a-z0-9]+/gi, '')}` : '';
+  for (const [w, h] of String(opt('--size-list', '1366x768')).split(',').map((s) => s.split('x').map(Number))) {
+    const pic = async (page, name) => { await page.screenshot({ path: path.join(out, `${name}-${w}x${h}${xn}.jpg`), type: 'jpeg', quality: 82 }); log('picture', `closing/${name}-${w}x${h}${xn}.jpg`); await pressCheck(page, `${name}-${w}x${h}`); for (const b of await page.evaluate(WORDS)) fail(`${name} ${w}x${h}: ${b}`); };
+    for (const m of [1, 4, 5, 6]) { const ctx = await browser.newContext({ viewport: { width: w, height: h } }), page = await ctx.newPage(); page.on('pageerror', (e) => fail(`page error at ${w}x${h} map ${m}: ${e.message}`));
+      await page.goto(`${GAME}?fx=on&map=${m}${xq}`); await page.waitForFunction(() => window.game, null, { timeout: 60000 * SLOW }); await mapReady(page); await page.mouse.move(Math.round(w / 2), h - 20); await sleep(5000);
+      await pic(page, `map${m}`); await measures(page, `map${m}`);
+      if (m === 4) { const w0 = await page.evaluate(() => window.game.walkers()); await sleep(4000); const w1 = await page.evaluate(() => window.game.walkers()); await pic(page, `map${m}-4-seconds-later`); await measures(page, `map${m}-4-seconds-later`);
+        for (const nm of ['fern', 'nell']) { const a = w0.find((x) => x.name === nm), b = w1.find((x) => x.name === nm); if (!a || !b) continue; const mv = Math.round(Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1]));
+          log(`MEASURE ${nm} map4 ${w}x${h}: clip ${a.clip} why "${a.why}" moved ${mv} px in 4 s`); if (a.clip < (nm === 'fern' ? 1 : 0.9) || a.why || mv < 3) fail(`${nm} on map 4 at ${w}x${h}: clip ${a.clip}, why "${a.why}", moved ${mv} px`); } }
+      if (m === 6) { const xy = (await G(page)).sign6; if (xy) { await page.mouse.move(xy[0], xy[1], { steps: 12 }); await sleep(700); await pic(page, 'map6-harvest-supper-tile-under-the-pointer'); } }
+      await ctx.close(); }
+    // the end of New Season Harvest, opened by address at its send-off (the level's own ?at=truck), and the turning outline of its last button
+    { const ctx = await browser.newContext({ viewport: { width: w, height: h } }), page = await ctx.newPage(); page.on('pageerror', (e) => fail(`page error at ${w}x${h} harvest end: ${e.message}`));
+      await page.goto(`${GAME}?fx=on&step=5&part=at%3Dtruck`); const L = await level(page, 5), H = hand(page, L);
+      try { await H.until(() => window.farm.step === 'end' && !(window.farm.busy && window.farm.busy()), 'the end of New Season Harvest', 90); await sleep(1500);
+        const b = await L.f.evaluate((words) => { const el = [...document.querySelectorAll('button')].find((x) => x.offsetParent && x.textContent.trim() === words); if (!el) return null; const r = el.getBoundingClientRect(); return { l: Math.round(r.left), r: Math.round(r.right), t: Math.round(r.top), b: Math.round(r.bottom), next: el.dataset.press, vw: innerWidth }; }, NEXT);
+        if (!b) fail(`harvest end ${w}x${h}: no "${NEXT}" button`); else { const room = b.vw - (b.r + 9); log(`MEASURE harvest end ${w}x${h}: button ${JSON.stringify(b)}; the outline's right edge ${b.r + 9}, ${room} px inside the window`); if (room < 4) fail(`harvest end ${w}x${h}: the outline is ${room} px inside the window`); }
+        await pic(page, 'harvest-end'); } catch (e) { fail(`harvest end ${w}x${h}: ${e.message.split('\n')[0]}`); await pic(page, 'harvest-end-stopped'); }
+      await ctx.close(); }
+    log(`${w}x${h} checked`); }
 } else if (EXTRAS) { // the rest of the map: a locked sign, the picture books, the new-game question, things that answer the mouse
   const out = path.join(PICS, 'extras'); fs.mkdirSync(out, { recursive: true }); const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }), page = await ctx.newPage();
   page.on('pageerror', (e) => fail(`page error: ${e.message}`)); await page.goto(`${GAME}?fx=on&map=3`); await page.waitForFunction(() => window.game, null, { timeout: 60000 * SLOW }); await mapReady(page);

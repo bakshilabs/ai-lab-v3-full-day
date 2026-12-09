@@ -645,9 +645,12 @@ const evid = document.createElement('div'); evid.className = 'evid'; evid.setAtt
 life = alive(s, R); for (const o of [ranger, v1, v2, fam, angler, boat, sign, ...rakes]) life.add(o);
 // (repairs after the release of 9 Dec 2026, repair 5, item 6) toys, never buttons: the kingfisher's post wobbles 0.03 radians and back with a chink; each
 // open lily dips 0.03 with one ring and a plop (a lily is answered only while it is shown, once it has opened in the weeks)
-perch.act = () => { voice('chink'); return tw(0.4, (k) => { perch.rotation.z = Math.sin(k * Math.PI * 3) * 0.03 * (1 - k); }).then(() => { perch.rotation.z = 0; }); };
+// (closing the open items, 9 December, item G) each toy counts its starts and its sounds for window.wild.toyState, and a second click while the post
+// still wobbles does not start another wobble
+const perchCount = { acts: 0, sounds: 0 }, lilyCount = LILY.map(() => ({ acts: 0, sounds: 0 }));
+perch.act = () => { if (perch.wobbling) return Promise.resolve(); perch.wobbling = true; perchCount.acts++; perchCount.sounds++; voice('chink'); return tw(0.4, (k) => { perch.rotation.z = Math.sin(k * Math.PI * 3) * 0.03 * (1 - k); }).then(() => { perch.rotation.z = 0; perch.wobbling = false; }); };
 life.add(perch);
-lilies.forEach((lg) => { lg.act = () => { if (lg.dipping) return Promise.resolve(); lg.dipping = true; voice('plop'); R.ring(lg.position.x, lg.position.z, 0.9);
+lilies.forEach((lg, i) => { lg.act = () => { if (lg.dipping) return Promise.resolve(); lg.dipping = true; lilyCount[i].acts++; lilyCount[i].sounds++; voice('plop'); R.ring(lg.position.x, lg.position.z, 0.9);
   return tw(0.4, (k) => { lg.position.y = 0.02 - Math.sin(k * Math.PI) * 0.03; }).then(() => { lg.position.y = 0.02; lg.dipping = false; }); }; life.add(lg); });
 let bob = 0;
 // (plan round 1, item 2) toys: pointing at a raft that is not the next one makes it bob; pointing at the heap makes a drip fall and shows its name
@@ -694,6 +697,32 @@ window.wild = { get step() { return step; }, get ready() { return ready; }, get 
   people: () => Object.fromEntries(Object.entries({ ranger, v1, v2, kid: fam.members[0], mum: fam.members[1], dad: fam.members[2], angler }).map(([k, p]) => { if (!p.visible) return [k, null]; p.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(p), a = proj((bb.min.x + bb.max.x) / 2, bb.min.y, (bb.min.z + bb.max.z) / 2), b2 = proj((bb.min.x + bb.max.x) / 2, bb.max.y, (bb.min.z + bb.max.z) / 2);
     const xs = [], cs = [[bb.min.x, bb.min.z], [bb.max.x, bb.max.z], [bb.min.x, bb.max.z], [bb.max.x, bb.min.z]].map(([x, z]) => proj(x, (bb.min.y + bb.max.y) / 2, z)[0]); xs.push(...cs);
     return [k, { tall: Math.round(a[1] - b2[1]), top: Math.round(b2[1]), left: Math.round(Math.min(...xs)), right: Math.round(Math.max(...xs)) }]; })) };
+
+// (closing the open items, 9 December, item G) the proof of the toys. window.wild.toys() lists each toy on show now with a point on it in pixels of the
+// page that a real click reaches: the toy is the first thing the pointer's ray meets there, nearer than the water, and nothing on the page lies over the
+// picture there. window.wild.toyState(name) gives how many times its act() has started, how many sounds that act() has called, and its moving value.
+// "lily-0" is the first lily of the list that is open
+const toyShown = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
+const toyOwner = (o) => { for (let q = o; q; q = q.parent) if (q.look || q.act || q.userData?.animal || q.userData?.person) return q; return null; };
+const toyBlocks = (h) => { const o = h.object; if (!o.isMesh || !toyShown(o)) return false; return [].concat(o.material || []).some((m) => m.visible !== false && !(m.transparent && m.opacity < 0.35)); };
+function toyPoint(obj, scene) { if (!obj || !toyShown(obj)) return null; obj.updateMatrixWorld(true); cam.updateMatrixWorld(); const b = new THREE.Box3().setFromObject(obj); if (b.isEmpty()) return null;
+  const cr = canvas.getBoundingClientRect(), pj = (v) => { const q = v.clone().project(cam); return [cr.left + (q.x + 1) / 2 * cr.width, cr.top + (1 - q.y) / 2 * cr.height, q.z]; };
+  const cs = []; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) { const p = pj(new THREE.Vector3(x, y, z)); if (p[2] < 1) cs.push(p); } if (!cs.length) return null;
+  const c = pj(b.getCenter(new THREE.Vector3())), x0 = Math.max(cr.left + 2, Math.min(...cs.map((p) => p[0]))), x1 = Math.min(cr.right - 2, Math.max(...cs.map((p) => p[0]))), y0 = Math.max(cr.top + 2, Math.min(...cs.map((p) => p[1]))), y1 = Math.min(cr.bottom - 2, Math.max(...cs.map((p) => p[1])));
+  if (x1 < x0 || y1 < y0) return null;
+  const pts = []; for (let i = 0; i <= 8; i++) for (let j = 0; j <= 8; j++) pts.push([x0 + (x1 - x0) * i / 8, y0 + (y1 - y0) * j / 8]); pts.sort((a, d) => Math.hypot(a[0] - c[0], a[1] - c[1]) - Math.hypot(d[0] - c[0], d[1] - c[1]));
+  const rc = new THREE.Raycaster(), v2 = new THREE.Vector2(), ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), gp = new THREE.Vector3(), water = R.water && R.water.mesh;
+  for (const [x, y] of pts) { if (document.elementFromPoint(x, y) !== canvas) continue; v2.set((x - cr.left) / cr.width * 2 - 1, -((y - cr.top) / cr.height) * 2 + 1); rc.setFromCamera(v2, cam);
+    const own = rc.intersectObject(obj, true).find(toyBlocks); if (!own || toyOwner(own.object) !== obj) continue;   // as reserve/alive.js finds whose answer counts
+    const first = rc.intersectObjects(scene.children, true).find(toyBlocks); if (!first || first.distance < own.distance - 1e-4) continue;
+    const w = water ? rc.intersectObject(water, false)[0] : null, gd = w ? w.distance : rc.ray.intersectPlane(ground, gp) ? rc.ray.origin.distanceTo(gp) : Infinity; if (gd < own.distance) continue;
+    return { x: Math.round(x), y: Math.round(y) }; } return null; }
+const openLily = () => lilies.findIndex((lg) => toyShown(lg) && lg.scale.x > 0.5);
+const TOYS = {
+  post: { c: () => perchCount, obj: () => perch, on: () => toyShown(perch), value: () => perch.rotation.z, rest: () => 0, amp: 0.03, sec: 0.4 },
+  'lily-0': { c: () => lilyCount[Math.max(0, openLily())], obj: () => lilies[openLily()], on: () => openLily() >= 0, value: () => lilies[Math.max(0, openLily())].position.y, rest: () => 0.02, amp: 0.03, sec: 0.4 } };
+window.wild.toys = () => Object.entries(TOYS).filter(([, t]) => t.on()).map(([name, t]) => { const p = toyPoint(t.obj(), s.scene); return { name, x: p ? p.x : null, y: p ? p.y : null }; });
+window.wild.toyState = (name) => { const t = TOYS[name]; if (!t) return null; const c = t.c(); return { acts: c.acts, sounds: c.sounds, value: +(+t.value()).toFixed(5), rest: +(+t.rest()).toFixed(5), amp: t.amp, sec: t.sec }; };
 
 requestAnimationFrame(() => requestAnimationFrame(async () => {
   PIC = await takePictures(); UW = underwater(); lookOn(LOOK);

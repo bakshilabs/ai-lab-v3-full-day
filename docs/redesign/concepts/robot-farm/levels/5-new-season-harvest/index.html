@@ -18,6 +18,8 @@
   .say { flex: 1 1 520px; max-width: 640px; height: calc(5 * 17px * 1.3 + 24px); box-sizing: border-box; overflow: hidden; font-size: 17px; line-height: 1.3; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
   .say p { margin: 0; animation: fadeUp .35s ease both; } @keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
   .tray { flex: 1 1 360px; flex-wrap: nowrap; justify-content: flex-end; align-items: center; gap: 10px; min-width: 0; }
+  /* room at the right end of the band, so that the turning outline round the last button is never cut by the window edge */
+  .tray { padding-right: 12px; }
   .tray .col { display: flex; flex-direction: column; gap: 8px; }
   .tray .labelcol { align-items: flex-end; } .tray .labelrow { display: flex; gap: 10px; align-items: stretch; } .tray .labelrow .btn { min-width: 96px; }
   .tray .btn.sun { white-space: normal; text-align: center; min-height: 52px; }

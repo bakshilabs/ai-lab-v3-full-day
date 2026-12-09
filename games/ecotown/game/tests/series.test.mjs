@@ -78,6 +78,52 @@ test('parts 2 to 6 show Done when their own game on this device has finished', a
   const Q = progress(null, true, 6, ['roads']); assert.equal(Q.roads, 'done'); assert.equal(Q.drone, 'new'); assert.equal(Q.next, 'drone');
 });
 
+test('parts 2 to 6 show Carry on when their own game on this device is part-way through (docs/redesign/START-PAGE-STARTED-STATE.md)', async () => {
+  const { gamesStarted, gamesDone, progress, LABEL } = await import('../js/series.js');
+  const store = (o) => (k) => (k in o ? o[k] : null);
+  const ids = ['roads', 'drone', 'robots', 'film', 'power'];
+  assert.equal(LABEL.started, '▶ Carry on');
+  // nothing stored: nothing started, and every part is new
+  assert.deepEqual(gamesStarted(store({})), []);
+  const none = progress(null, true, 6, [], gamesStarted(store({})));
+  assert.deepEqual(ids.map((id) => none[id]), ['new', 'new', 'new', 'new', 'new']);
+  // each started record in the plan's table gives started, one game at a time
+  const one = { roads: ['citystreets.game.v1', '1'], drone: ['skyroutes.game.v1', '[0]'], robots: ['robotfarm.game.v1', '[0,1]'], film: ['wildlife.game.v1', '{"done":[0]}'], power: ['powercity.v1', '{"colour":"mint","done":[0]}'] };
+  for (const [id, [k, v]] of Object.entries(one)) {
+    const g = store({ [k]: v });
+    assert.deepEqual(gamesStarted(g), [id], id); assert.deepEqual(gamesDone(g), [], `${id}: started is not done`);
+    const P = progress(null, true, 6, gamesDone(g), gamesStarted(g));
+    assert.equal(P[id], 'started', id); for (const o of ids.filter((x) => x !== id)) assert.equal(P[o], 'new', `${id}: ${o} unchanged`);
+  }
+  // all five part-way through together
+  const half = { 'citystreets.game.v1': '6', 'skyroutes.game.v1': '[0,1,2,3,4,5]', 'robotfarm.game.v1': '[0,1]', 'wildlife.game.v1': '{"done":[0,1,2,3,4,5,6]}', 'powercity.v1': '{"done":[0,1,2,3,4,5]}' };
+  assert.deepEqual(gamesStarted(store(half)), ids);
+  const H = progress(null, true, 6, gamesDone(store(half)), gamesStarted(store(half)));
+  assert.deepEqual(ids.map((id) => H[id]), ['started', 'started', 'started', 'started', 'started']);
+  // done wins over started: a finished record also counts as started, and the part shows done
+  const all = { 'citystreets.game.v1': '7', 'skyroutes.game.v1': '[0,1,2,3,4,5,6]', 'robotfarm.game.v1': '[0,1,2,3,4,5,6]', 'wildlife.game.v1': '{"done":[0,1,2,3,4,5,6,7]}', 'powercity.v1': '{"colour":"mint","done":[0,1,2,3,4,5,6]}' };
+  assert.deepEqual(gamesStarted(store(all)), ids);
+  const D = progress(null, true, 6, gamesDone(store(all)), gamesStarted(store(all)));
+  assert.deepEqual(ids.map((id) => D[id]), ['done', 'done', 'done', 'done', 'done']); assert.equal(D.next, null);
+  assert.equal(progress(null, true, 6, ['robots'], ['robots']).robots, 'done');
+  // a broken record counts as not started
+  const broken = { 'citystreets.game.v1': 'not json', 'skyroutes.game.v1': '{', 'robotfarm.game.v1': 'oops', 'wildlife.game.v1': '[0,1]', 'powercity.v1': '[0]' };
+  assert.deepEqual(gamesStarted(store(broken)), [], 'a broken record counts as not started');
+  // empty records count as not started
+  const empty = { 'citystreets.game.v1': '0', 'skyroutes.game.v1': '[]', 'robotfarm.game.v1': '[]', 'wildlife.game.v1': '{"done":[]}', 'powercity.v1': '{"colour":"mint","done":[]}' };
+  assert.deepEqual(gamesStarted(store(empty)), [], 'an empty list or a count of 0 is not started');
+  // a started game is still the next part when every part before it is done
+  const N = progress(null, true, 6, ['roads', 'drone'], ['robots', 'film']);
+  assert.equal(N.robots, 'started'); assert.equal(N.film, 'started'); assert.equal(N.next, 'robots');
+  assert.equal(progress(null, true, 6, [], ['robots']).next, 'roads', 'Next stays on the first part not done');
+  // existing calls are unchanged: without the fifth argument, or with an empty list, the result is the same as before
+  for (const args of [[null, false], [null, true, 3], [null, true, 6, ['roads']], [{ band: 'junior', cells: [['1,1', {}]], sessionDone: true, modules: { robots: { state: {} } } }, true]]) {
+    assert.deepEqual(progress(...args), progress(...[...args, ...Array(4 - args.length).fill(undefined)].slice(0, 4), []), JSON.stringify(args));
+  }
+  // the town is not touched by the new argument
+  assert.equal(progress(null, true, 3, [], ids).town, 'started'); assert.equal(progress(null, true, 0, [], ids).town, 'new'); assert.equal(progress(null, true, 0, [], ids).next, 'town');
+});
+
 test('the welcome film is kept in the source as a record but not linked or published (owner, 8 Dec 2026)', () => {
   const html = readFileSync(new URL('../welcome.html', import.meta.url), 'utf8');
   for (const f of ['videos/welcome/eco-town-welcome.mp4', 'videos/welcome/eco-town-welcome.vtt', 'eco-town/concepts/game/index.html', 'welcome-page.js']) assert.ok(html.includes(f), f);
