@@ -160,6 +160,7 @@ export function questions(rec, played) {
   const yes3 = () => { const out = [...QT.q3.yes]; if (!played.harvest) return out; const ph = h.photos || [], end = `At the end, Pip got ${h.last.right} of 12 apples right.`;
     const of = (p) => DATA.harvest.photos.find((a) => a.id === p.apple) || {}, redShade = (p) => { const a = of(p); return a.kind === 'red' && a.shadow; };
     if (ph.some((p) => redShade(p) && p.label === 'Ripe')) out.push(`I showed you what Pip saw, and you took a photograph of a red apple in the shadow. ${end}`);
+    else if (ph.some(redShade)) out.push(`I showed you what Pip saw, and you took a photograph of a red apple in the shadow. You gave it a different label, so Pip’s book still has no example of a ripe red apple in the shadow. ${end}`);
     else if (ph.length && !ph.some(redShade)) out.push(`You took ${photos(ph.length)}. None was of a red apple in the shadow, so Pip’s book still has no example of one. ${end}`);
     else out.push(end); return out; };
   const q1 = { robot: 'pip', kind: 'words', ids: ['asked', 'sure', 'both'], ask: QT.q1.ask, answers: QT.q1.answers.map((text) => ({ text })), right: 1, yes: yes1,

@@ -244,6 +244,13 @@ When the child took no photographs:
 
 - {last.right} is a figure from 0 to 12.
 
+Added 10 December 2026 (fourth form). Used when the child took a photograph of a red apple in the shadow, but labelled it “Not ripe yet” or “Rotten” and did not label any red apple in the shadow “Ripe”:
+
+> I showed you what Pip saw, and you took a photograph of a red apple in the shadow. You gave it a different label, so Pip’s book still has no example of a ripe red apple in the shadow. At the end, Pip got {last.right} of 12 apples right.
+
+- {last.right} is a figure from 0 to 12, written as in the other forms. The sentence uses no other placeholder.
+- If the child also labelled another red apple in the shadow “Ripe”, the first form is used instead.
+
 When New Season Harvest was not played: add nothing from the record.
 
 ### 22. The hint for the button
