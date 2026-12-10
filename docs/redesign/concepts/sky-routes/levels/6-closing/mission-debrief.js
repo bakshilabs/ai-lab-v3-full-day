@@ -229,7 +229,7 @@ function qs(ctx) { const { E, rec, P, COL, dayBoard, sameDays, RULE_ICONS } = ct
       const waitS = `With ${Ln}, ${hadToWait(L.delayed)}. With the wide path, ${didWait(R.delayed)}.`, minS = `With ${Ln}, the medicine took ${minutesPh(L.minutes)}. With the wide path, it took ${minutesPh(R.minutes)}.`;
       out.push(ok3.includes(0) ? `Yes. ${waitS}${ok3.includes(1) ? ` ${minS}` : ''}` : `Yes. ${minS}`);
       if (left === 'whole' && L.minutes === R.minutes) out.push('The medicine was just as fast.');
-      out.push('You chose the path, and the autopilot cleared it in a moment.');
+      out.push(w ? 'You chose the path, and the autopilot cleared it in a moment.' : 'The autopilot clears the path in a moment, and a person chooses it.');   // the second form is for a child who did not play Make Way! (NEW-WORDS.md)
       if (w) { out.push(fellBack ? `You kept ${PATH_LOWER[kept]}. The medicine took ${minutesPh(childNums.minutes)}, and ${hadToWait(childNums.delayed)}.` : `You kept ${PATH_LOWER[kept]}.`);
         if (kept !== 'none') out.push(w.byHand ? 'Taxi 7’s radio was broken, so your rule could not move it. You sent it down by hand.' : 'Taxi 7’s radio was broken, so your rule could not move it. The emergency drone waited for it.'); }
       return out.join(' '); },

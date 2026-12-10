@@ -149,7 +149,7 @@ body.rf-quiz .say { font-size: 21px !important; }
 .rf-q .dq-picans { position: absolute; width: 224px; min-width: 0; left: var(--fx); top: var(--fy); translate: -50% -50%; scale: .2; rotate: -40deg; opacity: 0; pointer-events: none; border-radius: 12px;
   box-shadow: 0 6px 0 var(--ui-ink), 0 14px 22px rgba(10, 8, 20, .45);
   transition: left .34s cubic-bezier(.2, .8, .3, 1), top .34s cubic-bezier(.2, .8, .3, 1), scale .34s cubic-bezier(.2, .8, .3, 1.2), rotate .34s, opacity .2s, transform 120ms, background 120ms; }
-.rf-q .dq-picans.down { left: calc(50% + (var(--k) - 1) * 244px); top: calc(100% - 118px); scale: 1; rotate: var(--rot); opacity: 1; }
+.rf-q .dq-picans.down { left: calc(50% + (var(--k) - 1) * 244px); top: calc(100% - 123px); scale: 1; rotate: var(--rot); opacity: 1; }
 .rf-q .dq-picans.ready { pointer-events: auto; }
 .rf-q .dq-picans.down:hover:not(:disabled) { rotate: 0deg; }
 .rf-q .dq-picans.is-meant { rotate: 0deg; scale: 1.06; }
