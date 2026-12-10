@@ -16,7 +16,7 @@ import { portrait } from './thought.js';
 import { example, cut } from './paint.js';
 import { weedOf } from './book.js';
 import { notPlayed } from './debrief-record.js';
-import { DATA, SPECS, weedPlant, digby, decide } from '../../farm/brain.js';
+import { DATA, SPECS, weedPlant, digby, decide, see } from '../../farm/brain.js';
 import { paintMosaic, paintThing } from '../../farm/produce.js';
 import { TRIM } from '../../farm/robots.js';
 
@@ -104,11 +104,14 @@ function ev1(played) { const box = el('div', 'rf-ev rf-ev1'); if (!played.table)
   cols.append(a, b); box.append(cols); return box; }
 // question 2: the muddy lettuce as a person sees it, beside Digby's eye; after the answer, the dock as Digby sees it, joined to it
 const MUDDY = weedPlant('lettuce', 'mud');
+// Digby's window is drawn from the traits Digby's brain sees (the mud turns the lettuce's tone brown), so that it shows the brown shape Digby
+// matched; both windows of question 2 are drawn this way so that they can be compared
+const digbySees = (plant) => ({ ...plant, ...see(plant, SPECS.weeds) });
 function ev2(played) { const box = el('div', 'rf-ev rf-ev2'); if (!played.weeds) box.append(words('rf-np', notPlayed('weeds')));
   const row = el('div', 'rf-row2');
   const f1 = el('figure', 'rf-fig'); f1.append(example({ thing: MUDDY }, 150), words('', QT.q2.muddy));
-  const f2 = el('figure', 'rf-fig'); f2.append(eyeWin('digby', MUDDY, { mud: true }, 168), words('', QT.q2.saw));
-  const f3 = el('figure', 'rf-fig rf-later'); f3.append(eyeWin('digby', weedPlant('dock', 'sun'), {}, 168), words('', QT.q2.closest));
+  const f2 = el('figure', 'rf-fig'); f2.append(eyeWin('digby', digbySees(MUDDY), {}, 168), words('', QT.q2.saw));
+  const f3 = el('figure', 'rf-fig rf-later'); f3.append(eyeWin('digby', digbySees(weedPlant('dock', 'sun')), {}, 168), words('', QT.q2.closest));
   row.append(f1, f2, el('i', 'rf-join rf-later'), f3); box.append(row); return box; }
 // question 3: Pip's August book, over the first run's two rows "In the sun" and "In the shadow"
 const RED = DATA.harvest.row.find((t) => t.kind === 'red' && !t.shadow), RED_SH = DATA.harvest.row.find((t) => t.kind === 'red' && t.shadow);
