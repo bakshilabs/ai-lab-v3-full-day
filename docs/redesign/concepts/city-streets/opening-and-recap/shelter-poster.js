@@ -103,6 +103,7 @@ const note = (text) => (text ? `<p class="cs-qnote">${esc(text)}</p>` : '');
 
 // Question 1: the opening's own results, one row for each goal the child tried, in the order tried (items 2 and 3)
 const ABOVE = { 1: 'This is the same street, from 8:00 to 8:05, with the goal you tried.', 2: 'This is the same street, from 8:00 to 8:05, with each of the two goals you tried.', 3: 'This is the same street, from 8:00 to 8:05, with each of the three goals you tried.' };
+const ABOVE_READY = 'This is the same street, from 8:00 to 8:05, with each of the three goals in the rows.';   // the rows are the ready-made ones, not this child's own (NEW-WORDS.md)
 const carsLine = (n) => (n === 0 ? 'No cars got through.' : n === 1 ? '1 car got through.' : `${n} cars got through.`);
 const busLine = (m) => (m === null ? 'The bus was still waiting at 8:05.' : `The bus got across at ${minute(m)}, ${m <= 2 ? 'on time' : 'late'}.`);
 const footLine = (n, m) => `${n === 0 ? 'Nobody on foot crossed,' : n === 1 ? '1 person on foot crossed,' : `${n} people on foot crossed,`} ${m === 0 ? 'and nobody was still waiting.' : m === 1 ? 'and 1 was still waiting.' : `and ${m} were still waiting.`}`;
@@ -112,7 +113,7 @@ function rowsOf(goals) { if (!goals) return null; const r = goals.results;
   const waiting = ['cars', 'bus'].find((g) => goals.tried.includes(g) && r[g].waiting > 0); if (!waiting) return null;
   const fewer = goals.tried.filter((g) => r[g].waiting < r[waiting].waiting); if (!fewer.length) return null;
   return { goals, waiting, crossing: fewer.includes('crossing') ? 'crossing' : fewer[0] }; }
-const rowsPic = (R, gap) => `<div class="cs-q1">${note(gap)}<p class="cs-above">${esc(ABOVE[R.goals.tried.length])}</p><div class="cs-rows">${R.goals.tried.map((g) => { const r = R.goals.results[g];
+const rowsPic = (R, gap) => `<div class="cs-q1">${note(gap)}<p class="cs-above">${esc(R.ready ? ABOVE_READY : ABOVE[R.goals.tried.length])}</p><div class="cs-rows">${R.goals.tried.map((g) => { const r = R.goals.results[g];
   return `<div class="cs-row" data-row="${g}"><span class="cs-rowcard">${goalPic(g, 92)}</span><span class="cs-rowsay"><span>${esc(carsLine(r.cars))}</span><span>${esc(busLine(r.busMin))}</span><span class="cs-foot">${esc(footLine(r.crossed, r.waiting))}</span></span></div>`; }).join('')}</div></div>`;
 
 // Question 2: the vehicles at 8 o'clock as Traffic Detective draws them, with the people inside them as heads in the windows: 11 cars with one person and 3 with two
@@ -149,7 +150,7 @@ const testsNamed = (sh, size) => { const all = sh.passed.length + sh.notPassed.l
 // ---- Florence's three questions -------------------------------------------------------------------------------------------------------------------------------
 export function questions(D) {
   // Question 1 (items 2 to 10). Without a record that holds the rows (the opening not played, or played before the opening wrote them), the rows are the sample's
-  const R = rowsOf(D.goals) || rowsOf(SAMPLE.goals), crossW = goalWords(R.crossing), crossed = R.goals.results[R.crossing].crossed;
+  const own = rowsOf(D.goals), R = own || { ...rowsOf(SAMPLE.goals), ready: true }, crossW = goalWords(R.crossing), crossed = R.goals.results[R.crossing].crossed;
   const q1 = { ask: `When my goal was ${goalWords(R.waiting)}, people on foot were still waiting at 8:05. Why were they still waiting?`, kind: 'words',
     evidence: { pic: rowsPic(R, D.goal ? '' : notPlayed('goal').text),
       move: (el) => [R.waiting, R.crossing].forEach((g, k) => { play(el.querySelector(`[data-row="${g}"] .cs-rowcard`), 'cs-hop', k * 0.45); play(el.querySelector(`[data-row="${g}"] .cs-foot`), 'cs-under', 1.1 + k * 0.8); }) },
