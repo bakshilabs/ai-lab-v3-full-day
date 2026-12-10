@@ -66,7 +66,8 @@ const results = (i, s) => { const m = s.model(i);
 // They stay in Florence's band from the test until a plan is chosen, and each result card carries its own. A tap on a postcard shows it large.
 const cards = document.createElement('div'), shots = ['', '', '']; cards.className = 'postcards';
 function drawCards(fresh = -1) { cards.replaceChildren(...shots.map((url, i) => { const b = document.createElement('button'); b.className = `pc${i === fresh ? ' new' : ''}`; b.disabled = !url; b.innerHTML = `${url ? `<img alt="" src="${url}">` : '<i></i>'}${esc(W.short[i])}`; b.onclick = () => big(i); return b; })); }
-function big(i) { if (!shots[i]) return; const el = document.createElement('div'); el.className = 'pcbig'; el.innerHTML = `<figure><img alt="" src="${shots[i]}">${esc(W.short[i])}</figure>`; el.onclick = () => el.remove(); $('view').append(el); }
+function big(i) { if (!shots[i]) return; for (const o of $('view').querySelectorAll('.pcbig')) o.remove();   // only ever one large postcard: many clicks used to stack many dark layers
+  const el = document.createElement('div'); el.className = 'pcbig'; el.innerHTML = `<figure><img alt="" src="${shots[i]}">${esc(W.short[i])}</figure>`; el.onclick = () => el.remove(); $('view').append(el); }
 drawCards();
 // the kit's result cards have no place for a picture, so the postcard is put on each card as soon as the cards are drawn
 new MutationObserver(() => { for (const card of $('over').querySelectorAll('.card')) { if (card.querySelector('.pcimg')) continue; const i = plans.findIndex((p) => card.querySelector('h3').textContent.startsWith(p.lines[0])); if (i < 0 || !shots[i]) continue; const im = document.createElement('img'); im.className = 'pcimg'; im.dataset.pressable = ''; im.alt = ''; im.src = shots[i]; im.onclick = () => big(i); card.querySelector('h3').after(im); } }).observe($('over'), { childList: true });

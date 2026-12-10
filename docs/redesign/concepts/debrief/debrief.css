@@ -107,3 +107,14 @@
 .dq-skip::after, .dq-skip::before { display: none; }
 .dq-skip:hover { translate: 0 -2px; background-color: #ffdc78; } .dq-skip:active { translate: 0 3px; box-shadow: none; }
 @keyframes dq-quiet { 0%, 100% { filter: none; } }
+
+/* "Give me a hint" (10 Dec 2026, concepts/game/QUIZ-RETHINK.md section 3). A quiet button: white with an ink edge and a small light-bulb before its words.
+   It stands first in the tray, straight after Florence's words, and "Skip the questions" moves to the right-hand end of the band.
+   It has no turning outline and no waiting effects (data-press="off"), because the three answers are the likely next press. Its words wrap rather than shrink. */
+.dq-hint, .btn.dq-hint { display: inline-flex; align-items: center; gap: 7px; min-height: 0 !important; max-width: 100%; padding: 7px 14px; margin-right: auto; background-color: var(--ui-sun); color: var(--ui-ink);
+  border: 2px solid var(--ui-ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ui-ink); font: var(--ui-t-button); font-size: 17px; line-height: 1.15; text-align: left; white-space: normal; animation: none; filter: none; }
+.dq-hint::after, .dq-hint::before { display: none; }
+.dq-hint:hover:not(:disabled), .btn.dq-hint:hover:not(:disabled) { translate: 0 -2px; background-color: #ffdc78; box-shadow: 0 5px 0 var(--ui-ink); }
+.dq-hint:active:not(:disabled), .btn.dq-hint:active:not(:disabled) { translate: 0 3px; box-shadow: none; }
+.dq-bulb { flex: none; width: 22px; height: 22px; }
+.dq-hint ~ .dq-skip { margin-right: 0; margin-left: auto; }

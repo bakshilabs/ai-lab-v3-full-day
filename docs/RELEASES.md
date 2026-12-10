@@ -2,6 +2,17 @@
 
 Each build carries a version, the commit it was built from and the date. They show at the foot of the game's menu. Feedback should quote them. The version number is in `games/ecotown/package.json`.
 
+## Eco Town's three questions, the hint button and the postcards (released 10 December 2026)
+
+The owner played Eco Town and said that Florence promises a hint that cannot be asked for, that two of the three questions were nonsense, and that many clicks on the postcards made the screen go dark.
+
+- Getting around: each click on a postcard used to add another dark layer over the picture. Now only one large postcard shows, however often a postcard is clicked.
+- The three questions were thought through again by a Fable design agent (`docs/redesign/concepts/game/QUIZ-RETHINK.md`), written by a Sonnet 5.5 writer (`QUIZ-WORDS.md`) and built by an Opus builder. They now ask about what the child saw happen: what kept the homes dry in Land, which plan did both things in Getting around (the ticks stay hidden until the child answers), and what the indoor farm did better in Food. Florence's replies use the child's own words and choices.
+- Every question screen has a "Give me a hint" button beside Florence. It shows the hint in place of the question and changes to "Show the question again". The button is in the shared question code, so it is in all six games. It was seen in pictures in Eco Town, City Streets, Sky Routes and Wildlife Detective; Robot Farm and Power City were not pictured.
+- Checked with `docs/redesign/concepts/game/quiz-check.mjs`: 80 screens at 1280 by 720 and 1366 by 768 with nothing cut off or overlapping; the contact sheets are in `docs/redesign/concepts/game/pictures/quiz-rethink/`. The 632 unit tests pass.
+
+Still open: the questions of the five other games have not been thought through again; the old `debrief-check.mjs play` mode assumes the old first question; the whole of Eco Town was not played again on the built site after this change.
+
 ## Closing the open items of the repairs (released 9 December 2026)
 
 The owner said "close open items". A Fable design agent wrote what to do for each item that the repairs had left open (the last sections of the two `PROUD-PLAN.md` files and `docs/redesign/START-PAGE-STARTED-STATE.md`), and Opus builders carried it out on the MacBook by editing code only; the main session ran their picture commands.

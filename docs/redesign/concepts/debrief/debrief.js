@@ -62,7 +62,11 @@ export function board({ title = 'Mission Debrief', frame, columns = [], env, cls
   return { el: wrap, sheet, close: () => { wrap.remove(); for (const b of into.querySelectorAll('.dq-big')) b.remove(); } }; }
 
 // ---- one of Florence's three questions --------------------------------------------------------------------------------------------------------------
-const WORDS = { place: (n, of) => `Question ${n} of ${of}`, next: 'Next question', last: 'Go on', again: 'Try again', goOn: 'Go on', skip: 'Skip the questions', meant: 'Here is the one I meant.' };
+const WORDS = { place: (n, of) => `Question ${n} of ${of}`, next: 'Next question', last: 'Go on', again: 'Try again', goOn: 'Go on', skip: 'Skip the questions', meant: 'Here is the one I meant.',
+  // the hint button and its general sentence (docs/redesign/concepts/game/QUIZ-RETHINK.md section 3; words from concepts/game/QUIZ-WORDS.md items 1 to 3, 10 Dec 2026)
+  hint: 'Give me a hint', hintBack: 'Show the question again', clueAny: 'Look closely at the picture on the left. The answer is in it.' };
+// the small light-bulb before the words of the hint button
+const BULB = '<svg class="dq-bulb" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a6.5 6.5 0 00-3.9 11.7c.8.6 1.2 1.4 1.2 2.3v.5h5.4v-.5c0-.9.4-1.7 1.2-2.3A6.5 6.5 0 0012 2.5z" fill="#ffe27a" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9.6 19.5h4.8M10.4 22h3.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 // question({ number, of, evidence, ask, kind, answers, right, yes, hint, reward, env, cls, words }) shows one question on its own screen and resolves, when the child goes on,
 // with the number of the answer clicked first, or with 'skipped' when the child pressed "Skip the questions" (the game then goes straight to its farewell).
 //   evidence  what the question is about, shown large at the left of the picture: { pic, move } where pic is HTML or an element and move(el) is its small movement
@@ -73,9 +77,11 @@ const WORDS = { place: (n, of) => `Question ${n} of ${of}`, next: 'Next question
 //   right     the number of the answer Florence was looking for, or a list of numbers when more than one is accepted
 //   yes(i)    what Florence says after answer i that she was looking for: a sentence starting "Yes.", or a list of paragraphs. After a second other answer it is said without "Yes."
 //   hint(i)   Florence's kind hint after another answer i (a string, or a function of i)
+//   clue      optional (10 Dec 2026): the hint that the button "Give me a hint" shows before any answer. Without it the button shows hint when hint is one string;
+//             when hint is a function, it shows the hint of the answers Florence is not looking for if they are all the same sentence, and otherwise words.clueAny
 //   reward(i, el) optional: the game's own small reward for the answer Florence was looking for, played with the evidence's movement (el is the evidence's box)
 //   lead      optional paragraphs that Florence says before the question the first time only (the plan's words before the first question)
-export function question({ number = 1, of = 3, evidence = {}, ask = '', kind = 'words', answers = [], right = 0, yes = () => 'Yes.', hint = '', reward, lead, env, cls = '', words = {} } = {}) {
+export function question({ number = 1, of = 3, evidence = {}, ask = '', kind = 'words', answers = [], right = 0, yes = () => 'Yes.', hint = '', clue, reward, lead, env, cls = '', words = {} } = {}) {
   const E = envOf(env), W = { ...WORDS, ...words }, into = E.into || document.body, ok = new Set([].concat(right)), last = number >= of;
   const yesOf = (i) => [].concat(typeof yes === 'function' ? yes(i) : yes), hintOf = (i) => (typeof hint === 'function' ? hint(i) : hint);
   const scr = el('div', `dq-q ${cls}`), ev = el('div', 'dq-ev'), side = el('div', 'dq-side'), place = el('p', 'dq-place', esc(W.place(number, of))), list = el('div', `dq-answers dq-${kind}`);
@@ -89,7 +95,16 @@ export function question({ number = 1, of = 3, evidence = {}, ask = '', kind = '
   const leave = (v) => { scr.remove(); E.tray([]); done(v); };
   const skip = () => { const b = mkBtn(E, W.skip, 'quiet', () => leave('skipped')); b.classList.add('dq-skip'); b.dataset.pressOwn = ''; b.dataset.press = 'off'; return b; };   // a side button: it marks itself, so no game gives it the loud waiting effects
   const onwards = () => mkBtn(E, last ? W.last : W.next, 'sun', () => leave(first));
-  let led = false; const asking = () => { E.say([...(led ? [] : [].concat(lead || [])), ask]); led = true; E.tray([skip()]); };
+  // the hint button (10 Dec 2026, QUIZ-RETHINK.md section 3): it stands first in the tray while the question is asked, and "Skip the questions" last.
+  // Pressing it plays the soft note, says the hint in the band in place of the question, makes the evidence glow for 2 seconds, and turns into "Show the question again";
+  // pressing that says the question again. Nothing is disabled, nothing is counted, and the answer clicked first is kept as before
+  const clueText = () => { if (clue) return clue; if (typeof hint !== 'function') return hint || W.clueAny;
+    const said = [...new Set(answers.map((_, k) => k).filter((k) => !ok.has(k)).map((k) => hintOf(k)).filter(Boolean))]; return said.length === 1 ? said[0] : W.clueAny; };
+  const glow = () => { ev.classList.remove('is-glow'); void ev.offsetWidth; ev.classList.add('is-glow'); clearTimeout(glow.t); glow.t = setTimeout(() => ev.classList.remove('is-glow'), 2000); };
+  const hintBtn = () => { let on = false; const b = mkBtn(E, W.hint, 'quiet', () => { note(E); on = !on; if (on) { E.say([clueText()]); glow(); } else E.say([ask]); label(); });
+    const label = () => { b.classList.toggle('is-back', on); b.innerHTML = `${on ? '' : BULB}<span class="dq-hint-t">${esc(on ? W.hintBack : W.hint)}</span>`; };
+    b.classList.add('dq-hint'); b.dataset.pressOwn = ''; b.dataset.press = 'off'; b.dataset.sound = 'own'; label(); return b; };
+  let led = false; const asking = () => { E.say([...(led ? [] : [].concat(lead || [])), ask]); led = true; E.tray([hintBtn(), skip()]); };
   // the answer Florence was looking for: the ding, a teal edge and a rise, the evidence's small movement and the game's reward, then her sentence and one yellow button
   const meant = (i, said) => { settled = true; btns.forEach((b, k) => { b.disabled = true; b.classList.add(k === i ? 'is-meant' : 'is-off'); });
     E.say(said); E.tray([skip(), onwards()]); };
@@ -97,7 +112,7 @@ export function question({ number = 1, of = 3, evidence = {}, ask = '', kind = '
     if (ok.has(i)) { ding(E); meant(i, yesOf(i)); try { if (evidence.move) evidence.move(ev); } catch (e) { /* the movement is a small extra */ } try { if (reward) reward(i, ev); } catch (e) { /* the reward is a small extra */ } return; }
     // another answer: the soft note, no cross, no red and no buzz. The answer turns pale with a dashed edge and cannot be clicked again, and the evidence glows for 2 seconds.
     // The other answers stay clickable, so that pressing one of them is the same as "Try again"
-    note(E); others++; btns[i].disabled = true; btns[i].classList.add('is-other'); ev.classList.remove('is-glow'); void ev.offsetWidth; ev.classList.add('is-glow'); setTimeout(() => ev.classList.remove('is-glow'), 2000);
+    note(E); others++; btns[i].disabled = true; btns[i].classList.add('is-other'); glow();
     if (others >= 2 || !btns.some((b, k) => !b.disabled && ok.has(k))) { const k = btns.findIndex((b, n) => ok.has(n) && !b.disabled); if (k >= 0) { const [f, ...rest] = yesOf(k); return meant(k, [W.meant, String(f).replace(/^Yes\.\s*/, ''), ...rest].filter(Boolean)); } }
     E.say([hintOf(i)]); E.tray([skip(), mkBtn(E, W.again, 'sun', asking), mkBtn(E, W.goOn, 'quiet', () => leave(first))]); }
   asking(); return finished; }

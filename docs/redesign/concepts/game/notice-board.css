@@ -108,3 +108,50 @@ body.quiz .say { font-size: 21px; }                                    /* Floren
 .et-q2 .et-fc { border: 2px solid #e6dcc6; }
 .et-q .dq-place { padding: 0; background: none; border-radius: 0; text-shadow: var(--halo); }
 .et-q .dq-place { color: #fff; text-shadow: var(--on-picture); }   /* owner, 8 Dec 2026: words on the picture are white with a thin dark edge */
+
+/* ==== Florence's three questions, rethought (10 Dec 2026, QUIZ-RETHINK.md sections 2 and 4, items 8 and 14) ==========================================
+   The evidence of each question is a row of result cards made from the record. They only tell: a paper ground with a thin pale edge, and no yellow, no dark edge,
+   no outline, no pill and no button shadow. A card's marks and sentences stay hidden until the answer Florence was looking for (class is-shown), except in question 1. */
+.et-q1n, .et-q2n, .et-q3n { display: flex; flex-direction: column; gap: 10px; }
+.et-qnote { margin: 0; font: 700 17px/1.3 var(--ui-body); color: var(--ui-ink); background: none; border: 0; }
+.et-q2n .et-strip { font-size: 17px; }
+.et-qcards { display: grid; gap: 10px; align-items: stretch; }
+.et-qcards.et-n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .et-qcards.et-n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.et-qc { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 9px 10px 10px; background: #fff; border: 2px solid #e6dcc6; border-radius: 10px; box-shadow: none; }
+.et-qhead { display: flex; align-items: center; gap: 8px; }
+.et-qhead .tagpic { flex: none; width: 48px; height: 40px; }
+.et-qhead b { display: block; font: 800 17px/1.15 var(--ui-display); }
+/* the underline that runs under a plan's second line after the answer Florence was looking for (question 1) */
+.et-qhead .et-l2 { justify-self: start; width: fit-content; background: linear-gradient(var(--dq-teal), var(--dq-teal)) no-repeat 0 100% / 0 3px; padding-bottom: 3px; transition: background-size 600ms ease-out; }
+.et-qhead .et-l2.is-under { background-size: 100% 3px; }
+.et-qrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding-top: 5px; border-top: 2px solid var(--ui-paper-dim); border-radius: 4px; }
+.et-qrow .et-check { font: 700 15px/1.2 var(--ui-body); }
+.et-qrow .mark { width: 24px; height: 24px; font-size: 15px; margin-left: auto; font-style: normal; }
+.et-qrow .et-ev { flex-basis: 100%; display: flex; align-items: center; }
+.et-qrow .et-ev .mbar i { width: 11px; height: 16px; }
+.et-qrow .et-cap { flex-basis: 100%; font: 600 15px/1.2 var(--ui-body); color: var(--ui-ink-soft); }
+.et-qrow .et-says { flex-basis: 100%; font: 600 15px/1.28 var(--ui-body); }
+.et-qc:not(.is-shown) .mark, .et-qc:not(.is-shown) .et-says { display: none; }
+.et-qc.is-shown .mark, .et-qc.is-shown .et-says { animation: et-show 380ms var(--ui-ease-pop) both; }
+.et-q1n .et-qc.is-shown .mark, .et-q1n .et-qc.is-shown .et-says { animation: none; }
+@keyframes et-show { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+.et-pulse { animation: et-pulse 700ms ease-in-out both; }
+/* question 1: the Flood picture large */
+.et-q1n .et-qrow .et-ev svg { width: auto; height: 54px; max-width: none; }
+.et-q1n .et-qhead b { font-size: 18px; }
+/* question 2: the bars and their captions */
+.et-q2n .et-qrow .et-ev .mbar { display: inline-flex; flex-wrap: wrap; gap: 2px; }
+/* question 3: the journey picture large, and each season on its own line with its label beside the sun or the snowflake */
+.et-q3n .et-qrow .et-ev > svg { width: auto; height: 40px; max-width: none; }
+.et-q3n .et-qrow .et-ev > span { display: flex !important; flex-direction: column; gap: 4px; white-space: normal !important; }
+.et-season-line { display: flex; align-items: center; gap: 6px; }
+.et-season-line > svg { width: 22px !important; height: 22px !important; }
+.et-season { display: inline-block; min-width: 62px; font: 700 15px/1.2 var(--ui-body); color: var(--ui-ink); background: none; border: 0; }
+.et-q3n .et-qhead b { font-size: 18px; }
+/* the answers of question 2: the plan's picture, large, over its name on the yellow bar */
+.et-pa2 { display: flex; justify-content: center; }
+.et-pa2 .tagpic { width: 84px; height: 66px; }
+/* question 2 has three columns of evidence: the evidence takes more of the width, so that the columns' words wrap less and the revealed sentences fit above the band */
+.dq-q.et-q:has(.et-q2n) { grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); }
+.et-q .dq-picans .et-pa2 .tagpic { width: 72px; height: 56px; }
+.et-q3n .et-season-line .mbar i { width: 14px; height: 18px; }
