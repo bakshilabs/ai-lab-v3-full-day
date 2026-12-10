@@ -194,7 +194,7 @@ body.rf-quiz .say { flex: 1 1 520px; }
 .rf-tick { width: 26px; height: 26px; left: calc(50% + 22px); bottom: 46px; }
 /* question 2: the muddy lettuce, Digby's eye and, after the answer, the dock as Digby sees it */
 .rf-row2 { display: flex; align-items: flex-start; gap: 12px; }
-.rf-fig { margin: 0; width: 180px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.rf-fig { margin: 0; width: 206px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .rf-fig > canvas { margin-top: 15px; }
 .rf-join { display: block; flex: none; width: 26px; height: 4px; margin-top: 88px; border-radius: 2px; background: #1f2a44; }
 /* question 3: Pip's August book over the two rows of the first harvest run */
