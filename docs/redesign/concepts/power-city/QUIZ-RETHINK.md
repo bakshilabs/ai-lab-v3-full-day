@@ -47,9 +47,9 @@ The order should be as above, so that the answer Florence is looking for is last
 
 **Movement after the right answer.** The words "not sure" on the afternoon card and then on the evening card are underlined one after the other, and the "real day" rows of those two cards hop once. The beacon's ring of light goes out, as now.
 
-### Question 2: Where did the evening's light come from? (Battery Boss, three picture cards)
+### Question 2: Where did most of the evening's light come from? (Battery Boss, three picture cards)
 
-**What it is about and why it is worth asking.** From 18:00 to 21:00 on the child's real day, the sun and wind filled only 2 jars and the city emptied at least 10. The lights stayed on. The question asks where the rest of the light came from. It keeps the idea of the present question 2 (a battery saves and gives back; it does not make), but the child now works it out from two numbers on their own jars, and the tempting mistake ("the jars made it") is ruled out by the evidence: the jars went down.
+**What it is about and why it is worth asking.** From 18:00 to 21:00 on the child's real day, the sun and wind filled only 2 jars and the city emptied at least 10. The lights stayed on. The question asks where most of the rest of the light came from. It keeps the idea of the present question 2 (a battery saves and gives back; it does not make), but the child now works it out from two numbers on their own jars, and the tempting mistake ("the jars made it") is ruled out by the evidence: the jars went down. For a child whose plan needed the Old Engine in the evening, "the Old Engine" is a second tempting answer, and the two numbers on the screen rule it out, because the jars always gave more.
 
 **Evidence at the left.** The child's Jar Hall day, as the present picture of eight jars with the sun at one end and the moon at the other, with these additions.
 - Under each jar, the hour at which that part ends, in figures ("3:00", "6:00" and so on to "24:00"), so that the child can find the evening.
@@ -66,17 +66,16 @@ All of this comes from `battery.jobs` (the kept plan) run through the real day, 
 2. The jars made it in the evening. (The present second picture: a jar with sparks round it.)
 3. The Old Engine made it. (A new small picture: the Old Engine with its cloud, an arrow, a home.)
 
-**The answer Florence is looking for** is worked out from the record. Answer 1 is always accepted, because with these numbers the jars are never empty when the evening begins. Answer 3 is accepted as well when the Old Engine made at least 1 jar in the child's evening. Answer 2 is never accepted. The programmer works this out from the day and does not write the numbers in.
+**The answer Florence is looking for** is answer 1, for every child. I checked all 336 ways of hanging the three jobs against the level's own sums: the jars always hold at least 7 when the evening begins, they never rise during it, and the Old Engine never makes more than 5 jars in the evening, so the jars always give the most. The programmer should still work the answer out from the day (the jars given are the level before the evening less the level after it; answer 1 is the one when that is more than the Old Engine made) and not write a number in.
 
-**Florence asks** where the rest of the light came from (draft: "In your evening the sun and wind filled 2 jars, and the city emptied {n}. Where did the rest of the light come from?").
+**Florence asks** where most of the rest of the light came from (draft: "In your evening the sun and wind filled 2 jars, and the city emptied {n}. Where did most of the rest come from?").
 
-**Florence's reply** has three forms.
+**Florence's reply** has two forms.
 - The Old Engine made nothing in the evening: the jars held {a} before the evening and {b} after it; they gave back light that the sun and wind had filled earlier in the day; jars do not make light, they save it. Then the child's part (draft: "The Forecaster guessed the day, and you chose when the big jobs happened. Your jars were ready for the evening.").
-- The Old Engine made some, and the child clicked answer 1: the same first part, and then that the jars ran out and the Old Engine made the last {e}, with pollution.
-- The Old Engine made some, and the child clicked answer 3: yes, the Old Engine made {e}, with pollution; and most of the light came from the jars, which held {a} before the evening and gave back what the sun and wind had filled earlier.
+- The Old Engine made {e} in the evening: the same first part, and then that the jars ran out before the evening ended and the Old Engine made the last {e}, with pollution. The child's part is then only "The Forecaster guessed the day, and you chose when the big jobs happened."
 Nothing tells the child that their plan was poor. The numbers say what happened.
 
-**The hint for the button (`clue`)** tells the child to look at the two numbers on the jars, before the evening and after it, and to ask whether the jars went up or down. **After "the jars made it"** the hint says that the jars went down in the evening, from {a} to {b}, and that jars which made light would go up. **After "the Old Engine made it"**, when that is not accepted, the hint says that the Old Engine did not run in the child's evening and its chimney was cold, and sends the child to the two numbers on the jars.
+**The hint for the button (`clue`)** tells the child to look at the two numbers on the jars, before the evening and after it, and to ask whether the jars went up or down. **After "the jars made it"** the hint says that the jars went down in the evening, from {a} to {b}, and that jars which made light would go up. **After "the Old Engine made it"** there are two forms. When the Old Engine did not run in the child's evening, the hint says that its chimney was cold and sends the child to the two numbers on the jars. When it did run, the hint says that the Old Engine made {e} and the jars went down from {a} to {b}, and asks which gave more.
 
 **Movement after the right answer.** The jar for 18:00 hops, then the jar for 21:00, and a short line of beads in the child's colour runs from the jars to the edge of the picture towards the city. If the Old Engine ran in the evening, its cloud puffs once after that.
 
@@ -99,7 +98,7 @@ Nothing tells the child that their plan was poor. The numbers say what happened.
 2. Lightning made the gauge stick at 10. (This is the answer Florence is looking for.)
 3. The places that waited gave light back to the jars. (Tempting, because waiting did help. A place that waits uses no light; it does not put any back.)
 
-The order should be as above. With question 1 (last) and question 2 (first, and sometimes also third), the answer Florence is looking for sits in a different place each time.
+The order should be as above. With question 1 (last) and question 2 (first), the answer Florence is looking for sits in a different place each time.
 
 **Florence asks** what had really happened (draft: "At 23:00 the jars held 7. At 1:00 the gauge said 10. What had really happened?").
 
@@ -140,14 +139,14 @@ Question 1 (Weather Watch):
 7. Two hints after another answer: after "a cloud" (the evening was a clear night); after "a strong wind" (the afternoon had only a breeze, like the morning, and the morning came true).
 
 Question 2 (Battery Boss):
-8. The question: in your evening the sun and wind filled 2 jars and the city emptied {n}; where did the rest of the light come from.
+8. The question: in your evening the sun and wind filled 2 jars and the city emptied {n}; where did most of the rest come from.
 9. Three lines for the picture cards, of the same form and length: the jars saved it earlier in the day; the jars made it in the evening; the Old Engine made it.
 10. Two plain lines for the evidence: "The sun and wind filled 2 jars." and "The city emptied {n} jars."
 11. The reply when the Old Engine made nothing in the evening: the jars held {a} before the evening and {b} after it; they gave back light that the sun and wind filled earlier; jars do not make light, they save it; the Forecaster guessed the day and you chose when the big jobs happened. A form without the child's part, for when the level was not played.
-12. The reply when the Old Engine made {e} and the child clicked the jars: as 11, then the jars ran out and the Old Engine made the last {e}, with pollution. Forms for 1 jar and for more.
-13. The reply when the Old Engine made {e} and the child clicked the Old Engine: yes, it made {e}, with pollution; most of the light came from the jars, which held {a} before the evening. Forms for 1 jar and for more.
+12. The reply when the Old Engine made {e} in the evening: as 11 without "your jars were ready", then the jars ran out before the evening ended and the Old Engine made the last {e}, with pollution. Forms for 1 jar and for more.
+13. One small label for the Old Engine in the evidence when it ran in the evening: it made {e} jars. Forms for 1 jar and for more.
 14. The hint for the button: look at the two numbers on the jars, before and after the evening; did the jars go up or down.
-15. Two hints after another answer: after "the jars made it" (the jars went down from {a} to {b}; jars that made light would go up); after "the Old Engine made it" when it did not run (its chimney was cold in your evening; look at the two numbers on the jars).
+15. Hints after another answer: after "the jars made it" (the jars went down from {a} to {b}; jars that made light would go up); after "the Old Engine made it", in two forms: when it did not run (its chimney was cold in your evening; look at the two numbers on the jars), and when it ran (the Old Engine made {e}; the jars went down from {a} to {b}; which gave more).
 
 Question 3 (Blackout Challenge):
 16. The question: at 23:00 the jars held 7; at 1:00 the gauge said 10; what had really happened.
@@ -165,11 +164,11 @@ In `docs/redesign/concepts/power-city/levels/6-closing/debrief-pc.js`:
 1. `facts(rec)` gains what the three questions need. From `weather`: whether it was played, the `said` counts of the first entry with `day` 1, and whether an entry with `day` 2 exists. From the Battery Boss day: the level before the evening (entry 5) and after it (entry 6), the jars the city emptied in the evening (10 plus the size of any job hung under part 6), and the jars the Old Engine made in the evening. From the night: `readShift(rec).gaugeTrue` and the keys that waited in `night.waits[0]`, using the good night of `shift.js` when the level was not played.
 2. The fixed numbers of Weather Watch's day 1 (the four names, the four guessed skies, "sure" or "not sure", the best guesses 8, 6, 5, 4 and the real day 8, 6, 3, 2) are copied into this file with a comment naming `levels/2-weather-watch/level.js` as their source, in the same way that `shift.js` copies level 3's numbers.
 3. `shift.js` is extended, or a small rule is added beside it, so that the real day also gives the jars the Old Engine made in each part. The rule is the one in `levels/3-battery-boss/sums.js` and must give the same numbers.
-4. `questions(F, col)` is rewritten to give the three questions above. Question 1 is `kind: 'words'` with `right: 2`. Question 2 is `kind: 'pictures'` with `right` worked out as `[0]` or `[0, 2]`. Question 3 is `kind: 'words'` with `right: 1`. Each gives `clue` (a string), `hint` as a function of the answer clicked, and `yes` as a function of the answer clicked where the reply depends on it (question 2).
+4. `questions(F, col)` is rewritten to give the three questions above. Question 1 is `kind: 'words'` with `right: 2`. Question 2 is `kind: 'pictures'` with `right: 0`, worked out from the day as section 2 says. Question 3 is `kind: 'words'` with `right: 1`. Each gives `clue` (a string), `hint` as a function of the answer clicked, and `yes` made from the record.
 5. New small pictures, drawn in this file with no words under 14 pixels: the four sky cards with their three rows of jars (question 1); the day of eight jars with hours, the two large figures, the two lines of words and the Old Engine (question 2, built on the present `jars()` and `engine()`); the picture of 1:00 with the gauge, the lightning, the still turbines, the "waited" picture and the dark Jar Hall that is revealed (question 3, built on the present `waits()`); and the third answer picture of question 2 (the Old Engine, an arrow, a home). The present third answer picture (the jar and the wind) is no longer used.
 6. Each question's `evidence.move` does the movement described: underline and hop (question 1); the two jars hop, then the beads (question 2); the Jar Hall lights and the gauge turns over to the true number (question 3). The true number of question 3 must not be anywhere in the page, in words or in an `aria-label`, before the movement runs.
 7. In `runDebrief`, the `lead` of question 1 becomes: I have three questions about today. There is no score. If you are not sure, press “Give me a hint”.
-8. `SAMPLE` and `POOR` gain a `weather` part (the sample with days 1 and 2 played, the poor one with day 1 only), and `POOR` gains a plan whose evening needs the Old Engine (for example the trams hung under part 6), so that the second and third forms of question 2's reply can be seen. The comment at the top about placeholders is brought up to date.
+8. `SAMPLE` and `POOR` gain a `weather` part (the sample with days 1 and 2 played, the poor one with day 1 only), and `POOR` gains a plan whose evening needs the Old Engine (for example the trams hung under part 6), so that the second form of question 2's reply and the second hint after "the Old Engine" can be seen. The comment at the top about placeholders is brought up to date.
 9. The parts of the file that only the old questions used (the hop on `.pc-ring` in a question, the strip in question 3) are removed from the questions and left where the board uses them.
 
 In `docs/redesign/concepts/power-city/levels/6-closing/debrief-pc.css`:
@@ -182,6 +181,6 @@ In `docs/redesign/concepts/power-city/game/QUESTIONS.md`:
 12. A short note of anything in this plan that could not be built as written.
 
 Pictures to make and look at, at 1280 by 720 and 1366 by 768, for the sample record, the poor record and the record with nothing played:
-13. Each question as asked; with the hint from the button showing; after each of the other answers; and after the answer Florence is looking for, when its movement has ended. For question 2 with the poor record, also after a click on the Old Engine. For question 3, one picture that proves the true number of jars is not visible before the answer.
+13. Each question as asked; with the hint from the button showing; after each of the other answers; and after the answer Florence is looking for, when its movement has ended. For question 2 with the poor record, the hint after a click on the Old Engine must show its second form. For question 3, one picture that proves the true number of jars is not visible before the answer.
 
 Afterwards, the table of Power City's questions in `docs/redesign/DEBRIEF-AND-QUIZ.md` (line 206 onwards) needs bringing into line with this plan. That is for the main session; this plan changes no other file.
