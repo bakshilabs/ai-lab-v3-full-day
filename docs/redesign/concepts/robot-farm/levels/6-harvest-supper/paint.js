@@ -31,6 +31,7 @@ function cut(t, size, cond = {}) { const key = `${t.id}|${t.kind || ''}|${t.leaf
   const S = Math.max(8, Math.round(size * 2)), c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'); paintThing(x, t, 0, 0, S, cond);
   const d = x.getImageData(0, 0, S, S), a = d.data; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - 244) < 6 && Math.abs(a[i + 1] - 236) < 6 && Math.abs(a[i + 2] - 220) < 6) a[i + 3] = 0; x.putImageData(d, 0, 0); CUT.set(key, c); return c; }
 const put = (x, t, px, py, sz, cond) => x.drawImage(cut(t, sz, cond), px, py, sz, sz);
+export { cut };   // (10 Dec 2026) Florence's questions sit things in crates and on the heap with it
 
 // ---- the small pictures of the first result and the last ------------------------------------------------------------------------------
 // r is { kind, n, outOf, crops }. The picture shows n things that went right; every other one is drawn as it went wrong, with a rose ring.

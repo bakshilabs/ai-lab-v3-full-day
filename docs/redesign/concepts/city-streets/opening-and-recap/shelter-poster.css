@@ -92,25 +92,38 @@ body.debrief .top .trial, body.quiz .top .trial { max-width: none; white-space: 
 .cs-q .cs-gf { top: -24px; right: 14px; }
 .cs-q .dq-ev { padding-top: 46px; }   /* the Goal frame hangs in the poster's top margin, clear of the evidence */
 .cs-q .dq-place { padding: 4px 10px 5px; background: rgba(255, 253, 246, .94); border-radius: 8px; }
-.cs-gap { display: block; padding: 8px 10px; border: 3px dashed var(--ui-ink-soft); border-radius: 8px; font: 600 18px/1.3 var(--ui-body); color: var(--ui-ink-soft); }
-.cs-q1 { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
-.cs-mine img { width: 200px; }
-.cs-others { display: flex; gap: 10px; }
-.cs-other img { width: 112px; }
-.cs-slide { animation: cs-slide 700ms var(--ui-ease-pop) both; }
-@keyframes cs-slide { from { transform: translateX(60px); opacity: 0; } to { transform: none; opacity: 1; } }
-.cs-five { display: flex; flex-direction: column; gap: 6px; }
-.cs-people { display: flex; justify-content: space-between; gap: 6px; }
-.cs-who { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; flex: 1 1 0; }
-.cs-who svg { height: 76px; width: auto; }
-.cs-who b { font: 800 15px/1.15 var(--ui-display); }
-.cs-busrow { display: flex; align-items: flex-end; gap: 6px; }
-.cs-bigbus { width: 150px; flex: none; }
-.cs-crowd { width: 100%; max-width: 330px; height: auto; }
+/* Florence's three questions as rethought on 10 Dec 2026 (../QUIZ-RETHINK.md). Nothing here can be pressed, so none of it has a yellow fill, an outline, a pill or a box */
+.cs-qnote { margin: 0 0 6px; font: 600 17px/1.3 var(--ui-body); color: var(--ui-ink-soft); }   /* "You did not play ... this time.", as plain words */
+/* question 1: one row for each goal tried, the goal card and three plain sentences */
+.cs-above { margin: 0 0 8px; font: 700 17px/1.3 var(--ui-body); color: var(--ui-ink); }
+.cs-rows { display: flex; flex-direction: column; gap: 8px; }
+.cs-row { display: flex; align-items: center; gap: 14px; }
+.cs-rowcard { flex: none; display: block; } .cs-rowcard img { width: 92px; }
+.cs-rowsay { display: flex; flex-direction: column; gap: 2px; font: 600 17px/1.3 var(--ui-body); color: var(--ui-ink); }
+.cs-foot { background: linear-gradient(#16a3a3, #16a3a3) 0 100% / 0 3px no-repeat; padding-bottom: 2px; }
+.cs-foot.cs-under { animation: cs-under 700ms ease-out both; }
+@keyframes cs-under { to { background-size: 100% 3px; } }
+.cs-rowcard.cs-hop { animation: cs-hop 600ms var(--ui-ease-pop) both; }
+@keyframes cs-hop { 40% { transform: translateY(-14px) rotate(-3deg); } 70% { transform: translateY(2px); } }
+/* question 2: the bus and the van above, the fourteen cars below, each with its count of vehicles; the people and their counts appear after the answer */
+.cs-q2 { display: flex; flex-direction: column; gap: 10px; }
+.cs-vtop { display: flex; align-items: flex-end; gap: 36px; }
+.cs-vg { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.cs-bus { display: block; width: 340px; height: auto; } .cs-van { display: block; width: 124px; height: auto; } .cs-cars { display: block; width: 518px; max-width: 100%; height: auto; }
+.cs-vl b { font: 800 18px/1.2 var(--ui-display); color: var(--ui-ink); }
+.cs-folkline { display: flex; align-items: center; gap: 8px; min-height: 26px; }
+.cs-folk { display: block; height: 26px; flex: none; }
+.cs-pc { visibility: hidden; font: 800 18px/1.2 var(--ui-display); color: var(--ui-ink); white-space: nowrap; }
+.cs-pc.is-on { visibility: visible; animation: cs-pc 450ms ease-out var(--d, 0s) both; }
+@keyframes cs-pc { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
 .cs-tiny { opacity: 0; }
-.cs-out .cs-tiny, .cs-tiny.cs-out { animation: cs-out 600ms ease-out var(--d, 0s) both; }
-@keyframes cs-out { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+.cs-out .cs-tiny, .cs-tiny.cs-out { animation: cs-out 500ms ease-out var(--d, 0s) both; }
+@keyframes cs-out { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
 .cs-count { display: block; width: 100%; height: auto; }
+/* question 3: the tiles carry their names in words under the pictures */
+.cs-nt { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; max-width: 96px; vertical-align: top; }
+.cs-tname { font: 700 14px/1.15 var(--ui-body); color: var(--ui-ink); text-align: center; }
+.cs-q3 .cs-tiles { gap: 6px 8px; align-items: flex-start; }
 .cs-q3 .cs-group small { font-size: 17px; }
 .cs-q3 .cs-tests { gap: 8px; }
 .cs-tile.cs-tip { animation: cs-tip 800ms ease-in-out both; transform-origin: 50% 100%; }

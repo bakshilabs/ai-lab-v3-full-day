@@ -99,6 +99,8 @@ In the tables, "entry" means the field of the game's record that fills the card.
 
 ### Game 2, City Streets
 
+*Note added on 10 December 2026:* this game's three questions were thought through again and rebuilt as planned in `concepts/city-streets/QUIZ-RETHINK.md`, with the words in `concepts/city-streets/QUIZ-WORDS.md`; where the questions described below differ, that plan is the newer one.
+
 **What must change to match the document.** The closing has no quiz and no debrief by name. The second look of the ride home ("The street you laid out") stays as it is. The third look ("What you did today") is replaced by the Mission Debrief, shown on the shelter poster while the bus stands at the stop. The three questions follow. Then the Goal board, the bridge and the leader's line follow as now, so the child chooses the town's goals after the questions. Traffic Detective must write one new entry, `detective: { asked: [...] }`, the things the child asked Florence to count (`'cars'`, `'vehicles'`, `'people'`), in order.
 
 **The debrief.**
@@ -127,6 +129,8 @@ In the tables, "entry" means the field of the game's record that fills the card.
 
 ### Game 3, Sky Routes
 
+*Note added on 10 December 2026:* this game's three questions were thought through again and rebuilt as planned in `concepts/sky-routes/QUIZ-RETHINK.md`, with the words in `concepts/sky-routes/QUIZ-WORDS.md`; where the questions described below differ, that plan is the newer one.
+
 **Where it comes.** The steps of the closing become: `night`, `who`, `book`, the three questions, `jobs`. "Who decides?" moves in front of the rule book and is otherwise unchanged, so that the debrief and the questions stand together. The record gains `quiz`.
 
 **The debrief is the rule book, with these changes.** A plain line "Mission Debrief" stands above its title. The page has the three headings in the shared order. Under "What happened" are the two boards that are now at the foot, "Your first day" and "Your last day". Under "The important trade-off" are two cards made from `way`: "For the emergency, the others cleared {a narrow path, a wide path or the whole sky}. The urgent flight took {minutes} minutes," and "but {delayed} other drones had to wait." With `way.path` as `'none'` they read "For the emergency, nobody moved aside. No other drone had to wait," and "but the urgent flight took {minutes} minutes." Under "What you did" are the nine numbered rules as now. If the page would be taller than the picture, the page widens to 900 pixels and the nine rules stand in two columns. The two boards and the two cards are evidence cards and can be clicked; the nine rules cannot, and have no yellow. The question for the class stays in the band as now.
@@ -146,6 +150,8 @@ In the tables, "entry" means the field of the game's record that fills the card.
 
 ### Game 4, Robot Farm (what the Harvest Supper must add)
 
+*Note added on 10 December 2026:* this game's three questions were thought through again and rebuilt as planned in `concepts/robot-farm/QUIZ-RETHINK.md`, with the words in `concepts/robot-farm/QUIZ-WORDS.md`; where the questions described below differ, that plan is the newer one.
+
 **Where it comes.** Steps 2 and 3 of the brief are the debrief, and step 4 becomes Florence's three questions in place of the three puzzles. Steps 5 to 7 are unchanged.
 
 **The debrief.** The book keeps its pages. Three plain headings are added. "What you did" stands over the four robots' pages of step 2. "What happened" stands over "The first time" and "Now" of step 3. Between them, on the same spread as step 3, "The important trade-off" has two cards from `doctor`: "Treating every plant wastes treatment. The first time, {first.wasted} were wasted," and "but treating too few lets the illness spread. The first time, it spread to {first.spread} plants. At the end: {last.spread} and {last.wasted}." Worked example, from the ready-made record: "… The first time, 1 was wasted," "but … it spread to 2 plants. At the end: 0 and 0." Where the first and last results are the same, the cards say so plainly, as the brief already does for step 3.
@@ -163,6 +169,8 @@ In the tables, "entry" means the field of the game's record that fills the card.
 The brief's "New hens" and "Night" puzzles are left out.
 
 ### Game 5, Wildlife Detective (what The River at Dawn must add)
+
+*Note added on 10 December 2026:* this game's three questions were thought through again and rebuilt as planned in `concepts/wildlife-detective/QUIZ-RETHINK.md`, with the words in `concepts/wildlife-detective/QUIZ-WORDS.md`; where the questions described below differ, that plan is the newer one.
 
 **Where it comes.** After the four greetings, the notebook opens first at a new spread, the Mission Debrief. Then the brief's page of three slips and their evidence follows as written (steps 5 and 6). Then the three questions, then step 7.
 
@@ -189,6 +197,8 @@ Worked example: a child who went to look at dawn and first moved the mink reads 
 | Hint | "Look at the slip, and at what was really in the water." | "One piece of evidence can be mistaken by itself. Which card has more than one kind?" | "Neither one is right just because it is louder. How could you find out which to trust?" |
 
 ### Game 6, Power City (what "Lights On" must add)
+
+*Note added on 10 December 2026:* this game's three questions were thought through again and rebuilt as planned in `concepts/power-city/QUIZ-RETHINK.md`, with the words in `concepts/power-city/QUIZ-WORDS.md`; where the questions described below differ, that plan is the newer one.
 
 **Where it comes.** Steps 1 and 2 of the brief (the ribbon and its three reasons) are "What happened". When all three rings are open, two pairs of cards are pegged under the ribbon with their headings, and the button "Florence's three questions" appears. The three questions come before step 3, so the keeper's lantern is given after them. Steps 3 to 5 are unchanged.
 

@@ -53,20 +53,60 @@ body.debrief #acts, body.quiz #acts { flex-wrap: nowrap; }
 .dq-q.wd-q { top: 74px; bottom: 14px; grid-template-columns: minmax(0, 1.2fr) minmax(320px, 1fr); }
 .wd-q .dq-ev { background: #fffdf6; }
 .wd-q .dq-place { padding: 4px 10px 5px; background: rgba(255, 253, 246, 0.94); border-radius: 8px; }
-.wd-q1 { display: flex; align-items: center; gap: 18px; }
-.wd-q1pic { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.wd-q1pic svg { height: 170px; }
-.wd-cap { margin: 0; font: 700 17px/1.3 var(--ui-body); color: var(--ui-ink); }
-.wd-q2 svg { height: 230px; }
-.wd-q3 { display: flex; align-items: flex-end; justify-content: center; gap: 20px; }
-.wd-buoy, .wd-tube { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.wd-buoy svg { width: 190px; height: 190px; }
-.wd-tube svg { width: 76px; height: 190px; }
-.wd-said { max-width: 200px; font: 600 17px/1.3 var(--ui-body); color: var(--ui-ink); text-align: center; }
+/* (10 Dec 2026, QUIZ-RETHINK.md) the three questions as thought through again. Nothing that only tells has a yellow fill, an outline, a pill, a box or a shadow;
+   the machines' slips keep their violet dotted edge, because that edge is the game's sign for a machine's guess */
+.wd-plain { margin: 0 0 8px; font: 700 16px/1.3 var(--ui-body); color: var(--ui-ink-soft, #4a5570); }
+.wd-went { margin: 0; font: 800 15px/1.25 var(--ui-body); color: var(--mine); }
+/* Florence's place in the questions sits over the picture, so its words are white with a thin dark edge (CLICKABLE-AND-CLUTTER.md, last section) */
+.dq-q.wd-q .dq-place { color: #fff; text-shadow: 0 0 2px #1f2a44, 0 0 2px #1f2a44, 0 1px 2px #1f2a44; opacity: 1; }
+/* question 1: three prints side by side, and three picture cards */
+.wd-prints { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.wd-print { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.wd-photo { position: relative; display: block; border-radius: 6px; overflow: visible; }
+.wd-photo .wd-photo-pic { height: auto; aspect-ratio: 240 / 130; border-radius: 6px; }
+.wd-stamp { position: absolute; left: 6px; bottom: 5px; font: 700 14px/1.1 var(--ui-body); color: #fff; text-shadow: 0 0 2px #1f2a44, 0 0 2px #1f2a44, 0 1px 2px #1f2a44; }
+.wd-mark { position: absolute; right: 5px; top: 5px; width: 36px; height: 36px; visibility: hidden; }
+.wd-mark svg { display: block; width: 100%; height: 100%; }
+.wd-print.is-shown .wd-mark { visibility: visible; animation: wd-pop 380ms var(--ui-ease-pop, ease) both; }
+.wd-print .wd-slip { padding: 6px 8px; font-size: 16px; border-radius: 8px; }
+.wd-truth { display: flex; align-items: center; gap: 7px; font: 700 15px/1.25 var(--ui-body); color: var(--ui-ink); }
+.wd-truth .wd-truth-pic { flex: none; display: block; width: 52px; height: 32px; }
+.wd-truth .wd-truth-pic svg { width: 100%; height: 100%; }
+.wd-q1q .dq-picans .dq-pic { height: 88px; padding: 4px 8px; }
+.wd-q1q .dq-picans .dq-pic svg { height: 100%; width: auto; margin: 0 auto; }
+.wd-q1q .dq-answers { gap: 9px; }
+.wd-blink { animation: wd-blink 520ms ease both; }
+@keyframes wd-blink { 40% { transform: scale(1.5); filter: brightness(1.5); } }
+@keyframes wd-pop { from { transform: scale(0.3); opacity: 0; } to { transform: none; opacity: 1; } }
+/* question 2: three places, four kinds of evidence */
+.wd-table { display: grid; grid-template-columns: minmax(118px, 0.9fr) repeat(3, minmax(0, 1fr)); gap: 0 10px; align-items: center; }
+.wd-colhead { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding-bottom: 6px; font: 800 16px/1.15 var(--ui-body); color: var(--ui-ink); }
+.wd-colhead svg { width: 64px; height: 36px; }
+.wd-rowhead { display: flex; align-items: center; gap: 6px; padding: 6px 0; font: 800 15px/1.2 var(--ui-body); color: var(--ui-ink); border-top: 1px solid #e2eaf2; }
+.wd-rowhead .wd-kind { flex: none; width: 30px; height: 30px; }
+.wd-cell { display: flex; align-items: center; gap: 6px; padding: 6px 0; min-width: 0; font: 600 15px/1.2 var(--ui-body); color: var(--ui-ink); border-top: 1px solid #e2eaf2; align-self: stretch; }
+.wd-cell .wd-cellpic { flex: none; width: 30px; height: 30px; }
+.wd-pulse { animation: wd-pulse 700ms ease both; }
+@keyframes wd-pulse { 35% { transform: scale(1.08); color: #0f6f6f; } }
+.wd-ringslot { display: none; margin-top: 8px; text-align: center; }
+.wd-ringslot.is-shown { display: block; }
+.wd-ringslot svg { display: inline-block; width: auto; height: 74px; }
+/* question 3: the two machine words at the top, and the three ways to check */
+.wd-q3top { display: flex; align-items: center; justify-content: center; gap: 22px; margin-bottom: 12px; }
+.wd-q3top .wd-slip { font-size: 18px; }
+.wd-tube { display: flex; align-items: center; gap: 6px; }
+.wd-tube-pic { width: 32px; height: 46px; }
+.wd-said { max-width: 230px; font: 600 17px/1.3 var(--ui-body); color: var(--ui-ink); }
 .wd-said b { font-weight: 800; }
-.wd-qpics .dq-picans .dq-pic { height: 70px; padding: 4px 8px; }
-.wd-qpics .dq-answers { gap: 10px; }
-.wd-svg.wd-ans { height: 100%; }
+.wd-panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.wd-panel { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; text-align: center; transition: opacity 500ms, filter 500ms, transform 500ms; }
+.wd-panel.is-pale { opacity: 0.5; filter: saturate(0.4); transform: translateY(4px); }
+.wd-ppic { display: flex; align-items: center; justify-content: center; height: 108px; }
+.wd-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 100px; min-height: 84px; padding: 6px 14px; border: 4px solid #4a5570; background: #1f2a44; border-radius: 7px; font: 800 15px/1.15 var(--ui-body); color: #9be3a0; }
+.wd-screen span { display: block; }
+.wd-tubes { display: flex; gap: 8px; } .wd-tubes .wd-tube-pic { width: 56px; height: 96px; }
+.wd-lift-pic { width: 128px; height: 105px; }
+.wd-pcap { font: 700 15px/1.25 var(--ui-body); color: var(--ui-ink); }
 .wd-hopping { animation: wd-hop 900ms var(--ui-ease-pop, ease) both; }
 @keyframes wd-hop { 30% { transform: translateY(-14px) rotate(-3deg); } 60% { transform: translateY(3px) rotate(1deg); } }
 .dq-big { top: 74px; }
@@ -79,9 +119,8 @@ body.debrief #acts, body.quiz #acts { flex-wrap: nowrap; }
 @media (max-height: 800px) {
   .wd-paper .dq-title { font-size: 22px; } .dq-sheet.wd-paper { padding: 8px 14px 10px; gap: 4px; } .wd-paper .dq-head { margin-bottom: 8px; }
   .wd-board .dq-card .dq-pic { height: 76px; } .wd-board .dq-card { padding-top: 12px; }
-  .wd-q1pic svg { height: 140px; } .wd-q2 svg { height: 200px; } .wd-buoy svg { width: 160px; height: 160px; } .wd-tube svg { width: 64px; height: 160px; }
   .wd-slip.big { font-size: 20px; }
 }
-@media (max-width: 1100px) { .wd-q1 { flex-direction: column; align-items: stretch; } .wd-q1pic svg { height: 110px; } .dq-q.wd-q { grid-template-columns: minmax(0, 1fr) minmax(300px, 1fr); } }
+@media (max-width: 1100px) { .dq-q.wd-q { grid-template-columns: minmax(0, 1fr) minmax(300px, 1fr); } }
 /* a big screen (1920 by 1080): drawn larger so that it fills the picture as it does on a laptop */
 @media (min-width: 1600px) and (min-height: 950px) { .dq-board.wd-board, .dq-q.wd-q, .dq-big { zoom: 1.3; } .dq-board.wd-board, .dq-q.wd-q, .dq-big { top: 60px; } }

@@ -111,10 +111,13 @@ export function thought(size) { const c = document.createElement('canvas'); c.wi
 }
 // a small portrait of a robot for the top of its page in the book: the farm's own robot, its lamp green, on the page's paper colour
 const LAMP_H = { pip: 1.12, digby: 1.02, fern: 1.52, drip: 1.33 }, PORTRAIT = {};
-export function portrait(name, size) { const c = document.createElement('canvas'); c.width = c.height = size * 2; c.style.width = c.style.height = `${size}px`; c.className = 'portrait';
-  if (!PORTRAIT[name]) { const h = LAMP_H[name] || 1.2, st = stage({ sky: '#f3ead8', hemi: ['#fff6e8', '#c8b090', 1.8], sun: ['#fff1dc', 2.2, [2, 4, 5]], eye: [0.55, h * 0.72, 2.0], at: [0, h * 0.58, 0], fov: 38 });
-    const rb = robot(st.sc, name, { at: [0, 0, 0], lamp: 'sure', mood: 'happy' }); rb.rotation.y = 0.25; rb.tick(0.5, 0.016); const r = renderer(); r.setSize(size * 2, size * 2, false); r.render(st.sc, st.cam);
-    const k = document.createElement('canvas'); k.width = k.height = size * 2; k.getContext('2d').drawImage(r.domElement, 0, 0); PORTRAIT[name] = k; }
-  c.getContext('2d').drawImage(PORTRAIT[name], 0, 0, c.width, c.height); return c; }
+// (10 Dec 2026, QUIZ-RETHINK.md question 1) o.lamp 'unsure' draws the robot with its pale blue lamp fully lit and the question mark on its face;
+// o.close frames the head only, so that the lamp and the face can be read in a small picture
+export function portrait(name, size, o = {}) { const c = document.createElement('canvas'); c.width = c.height = size * 2; c.style.width = c.style.height = `${size}px`; c.className = 'portrait';
+  const lamp = o.lamp === 'unsure' ? 'unsure' : 'sure', key = `${name}|${lamp}|${size}|${o.close ? 1 : 0}`;
+  if (!PORTRAIT[key]) { const h = LAMP_H[name] || 1.2, st = stage({ sky: '#f3ead8', hemi: ['#fff6e8', '#c8b090', 1.8], sun: ['#fff1dc', 2.2, [2, 4, 5]], eye: o.close ? (o.eye || [0.1, h * 1.42, 1.0]) : [0.55, h * 0.72, 2.0], at: o.close ? [0, h * 0.86, 0] : [0, h * 0.58, 0], fov: 38 });
+    const rb = robot(st.sc, name, { at: [0, 0, 0], lamp, mood: lamp === 'unsure' ? 'wonder' : 'happy' }); rb.rotation.y = 0.25; rb.tick(lamp === 'unsure' ? Math.PI / 6.4 : 0.5, 0.016); const r = renderer(); r.setSize(size * 2, size * 2, false); r.render(st.sc, st.cam);
+    const k = document.createElement('canvas'); k.width = k.height = size * 2; k.getContext('2d').drawImage(r.domElement, 0, 0); PORTRAIT[key] = k; }
+  c.getContext('2d').drawImage(PORTRAIT[key], 0, 0, c.width, c.height); return c; }
 // warm the photographs up in the background so that the first deal is instant
 export function preload() { const ids = Object.keys(PHOTOS); let i = 0; const next = () => { if (i >= ids.length) return; photo(ids[i++], 208, 156); setTimeout(next, 30); }; setTimeout(next, 200); }

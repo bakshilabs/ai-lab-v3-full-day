@@ -149,8 +149,10 @@ const LEVEL = {
     await drag(1, 'people'); await drag(4, 'people'); await p.waitForTimeout(2400); await drag(2, 'people'); await drag(3, 'people'); await drag(5, 'autopilot');
     await f.waitForSelector('button:text-is("Next")', { timeout: T }); await p.waitForTimeout(1200); await press('Next'); await until(f, () => window.sky.step === 'debrief'); await p.waitForTimeout(3200); await save(p, 'rule-book-debrief');
     await press("Florence's three questions");
-    for (let k = 1; k <= 3; k++) { await until(f, (q) => window.sky.step === q && document.querySelector('.dq-ans'), `q${k}`); await p.waitForTimeout(800); const a = f.locator('.dq-ans').first(), bb = await a.boundingBox();
-      await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2, { steps: 4 }); await p.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.waitForTimeout(1600); if (k === 2) await save(p, 'rule-book-question2');
+    for (let k = 1; k <= 3; k++) { await until(f, (q) => window.sky.step === q && document.querySelector('.dq-ans'), `q${k}`); await p.waitForTimeout(800); // the answers are clicked in order until Florence has the one she was looking for (QUIZ-RETHINK.md, 10 Dec 2026: it is no longer the first)
+      for (let i = 0; i < 3 && !(await f.locator('.dq-ans.is-meant').count()); i++) { const a = f.locator('.dq-ans').nth(i); if (await a.isDisabled()) continue; const bb = await a.boundingBox();
+        await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2, { steps: 4 }); await p.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.waitForTimeout(1600); }
+      if (k === 2) await save(p, 'rule-book-question2');
       await press(k < 3 ? 'Next question' : 'Go on'); }
     await f.waitForFunction(() => document.querySelector('.ring[data-k="drone"]'), null, { timeout: T }); await p.waitForTimeout(1500);
     await ring('drone'); await until(f, () => window.sky.step === 'end'); await p.waitForTimeout(1500); },

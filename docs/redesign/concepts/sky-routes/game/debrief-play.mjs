@@ -28,6 +28,9 @@ async function openClosing(size, part, change) { const [W, H] = size.split('x').
 async function click(p, loc) { await loc.waitFor({ state: 'visible', timeout: T }); const b = await loc.boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 5 }); await p.waitForTimeout(250); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2); }
 const press = (p, f, words) => click(p, f.locator(`button:text-is("${words}")`).last());
 const answer = (p, f, i) => click(p, f.locator('.dq-ans').nth(i));
+// the place of the answer Florence is looking for in each question (QUIZ-RETHINK.md, 10 Dec 2026), for the sample record and for no record: the third button,
+// the middle card, and the first button (the sample kept the wide path; with no record the whole sky stands against the wide path)
+const MEANT = [2, 1, 0];
 // the time from the mouse press to the moment the farewell's title shows, measured inside the page so that a slow software renderer does not count
 const watchFarewell = (f) => f.evaluate(() => { window.__c = 0; window.__t = 0; addEventListener('pointerup', () => { window.__c = performance.now(); }, { capture: true, once: true });
   new MutationObserver(() => { if (!window.__t && document.getElementById('step').textContent.includes('Robot Farm')) window.__t = performance.now(); }).observe(document.getElementById('step'), { childList: true, characterData: true, subtree: true }); });
@@ -67,9 +70,9 @@ const RUNS = {
     await p.mouse.click(60, 300); await p.waitForTimeout(500); if (await f.locator('.dq-big').count()) problems.push('sample: the enlarged card did not close');
     const h = await f.locator('.dq-head').first().boundingBox(); await p.mouse.move(h.x + 20, h.y + 8, { steps: 3 }); await p.mouse.click(h.x + 20, h.y + 8); await p.waitForTimeout(150);
     await press(p, f, "Florence's three questions"); await step(f, 'q1'); await p.waitForTimeout(900); await save(p, f, 'sample-06-q1-asked');
-    await answer(p, f, 0); await p.waitForTimeout(1300); await save(p, f, 'sample-07-q1-meant'); console.log('   Florence:', await say(f));
+    await answer(p, f, 2); await p.waitForTimeout(1300); await save(p, f, 'sample-07-q1-meant'); console.log('   Florence:', await say(f));
     await press(p, f, 'Next question'); await step(f, 'q2'); await p.waitForTimeout(900); await save(p, f, 'sample-08-q2-asked');
-    await answer(p, f, 1); await p.waitForTimeout(700); await save(p, f, 'sample-09-q2-other-hint'); console.log('   Florence:', await say(f));
+    await answer(p, f, 0); await p.waitForTimeout(700); await save(p, f, 'sample-09-q2-other-hint'); console.log('   Florence:', await say(f));
     await press(p, f, 'Try again'); await p.waitForTimeout(500); await save(p, f, 'sample-10-q2-try-again');
     await answer(p, f, 2); await p.waitForTimeout(1300); await save(p, f, 'sample-11-q2-second-other-meant'); console.log('   Florence:', await say(f));
     await press(p, f, 'Next question'); await step(f, 'q3'); await p.waitForTimeout(900); await save(p, f, 'sample-12-q3-asked');
@@ -77,35 +80,35 @@ const RUNS = {
     await watchFarewell(f); await press(p, f, 'Go on'); await step(f, 'jobs'); console.log(`   "Go on" after a hint reached the farewell ${await farewellMs(f)} ms after the press`);
     await p.waitForTimeout(3200); await save(p, f, 'sample-14-farewell'); console.log('   Florence:', await say(f));
     const rec = await f.evaluate(() => JSON.parse(localStorage.getItem('skyroutes.v1'))); console.log('   quiz kept:', JSON.stringify(rec.quiz), 'whoDecides:', JSON.stringify(rec.whoDecides));
-    if (JSON.stringify(rec.quiz) !== '[0,1,2]') problems.push(`sample: quiz kept as ${JSON.stringify(rec.quiz)}, not [0,1,2]`);
+    if (JSON.stringify(rec.quiz) !== '[2,0,2]') problems.push(`sample: quiz kept as ${JSON.stringify(rec.quiz)}, not [2,0,2]`);
     await click(p, f.locator('.ring[data-k="drone"]')); await step(f, 'end'); await p.waitForTimeout(1000); await save(p, f, 'sample-15-end');
     console.log(`   the sample run took ${Math.round((Date.now() - t0) / 1000)} s`); await p.close(); },
   // the poor record: the debrief, then "Skip the questions" on question 1
   async poor() { const { p, f } = await openClosing('1280x720', 'record=poor&at=debrief'); await step(f, 'debrief'); await p.waitForTimeout(3200); await save(p, f, 'poor-01-debrief');
     await press(p, f, "Florence's three questions"); await step(f, 'q1'); await p.waitForTimeout(900); await save(p, f, 'poor-02-q1-asked');
-    await answer(p, f, 2); await p.waitForTimeout(700); await save(p, f, 'poor-03-q1-other-hint');
+    await answer(p, f, 0); await p.waitForTimeout(700); await save(p, f, 'poor-03-q1-other-hint');
     await watchFarewell(f); await press(p, f, 'Skip the questions'); await step(f, 'jobs'); console.log(`   "Skip the questions" reached the farewell ${await farewellMs(f)} ms after the press`); await p.waitForTimeout(3000); await save(p, f, 'poor-04-after-skip');
     console.log('   Florence:', await say(f)); const rec = await f.evaluate(() => JSON.parse(localStorage.getItem('skyroutes.v1'))); console.log('   quiz kept:', JSON.stringify(rec.quiz));
     if (JSON.stringify(rec.quiz) !== '["skipped","skipped","skipped"]') problems.push(`poor: quiz kept as ${JSON.stringify(rec.quiz)}`);
     // the poor record's questions 2 and 3, answered as Florence was looking for
-    for (const q of [2, 3]) { const { p: p2, f: f2 } = await openClosing('1280x720', `record=poor&at=q${q}`); await step(f2, `q${q}`); await p2.waitForTimeout(900); await answer(p2, f2, 0); await p2.waitForTimeout(1300); await save(p2, f2, `poor-0${3 + q}-q${q}-meant`); console.log('   Florence:', await say(f2)); await p2.close(); }
+    for (const q of [2, 3]) { const { p: p2, f: f2 } = await openClosing('1280x720', `record=poor&at=q${q}`); await step(f2, `q${q}`); await p2.waitForTimeout(900); await answer(p2, f2, 1); await p2.waitForTimeout(1300); await save(p2, f2, `poor-0${3 + q}-q${q}-meant`); console.log('   Florence:', await say(f2)); await p2.close(); }
     await p.close(); },
   // no record at all: every card is the dashed card, and Florence's sentences leave out their personal part
   async none() { const { p, f } = await openClosing('1280x720', 'record=none&at=debrief'); await step(f, 'debrief'); await p.waitForTimeout(3200); await save(p, f, 'none-01-debrief');
     await press(p, f, "Florence's three questions");
-    for (const q of [1, 2, 3]) { await step(f, `q${q}`); await p.waitForTimeout(900); await save(p, f, `none-0${q * 2}-q${q}-asked`); await answer(p, f, 0); await p.waitForTimeout(1300); await save(p, f, `none-0${q * 2 + 1}-q${q}-meant`); console.log('   Florence:', await say(f)); await press(p, f, q < 3 ? 'Next question' : 'Go on'); }
+    for (const q of [1, 2, 3]) { await step(f, `q${q}`); await p.waitForTimeout(900); await save(p, f, `none-0${q * 2}-q${q}-asked`); await answer(p, f, MEANT[q - 1]); await p.waitForTimeout(1300); await save(p, f, `none-0${q * 2 + 1}-q${q}-meant`); console.log('   Florence:', await say(f)); await press(p, f, q < 3 ? 'Next question' : 'Go on'); }
     await step(f, 'jobs'); await p.waitForTimeout(2500); await save(p, f, 'none-08-farewell-thanks'); console.log('   Florence:', await say(f)); await p.close(); },
   // a level skipped: the stored record has no Make Way! (its field and Thirty in the Sky's copy of the path are taken out)
   async skipped() { const { p, f } = await openClosing('1280x720', 'at=debrief', (r) => { delete r.way; if (r.fleet) delete r.fleet.way; }); await step(f, 'debrief'); await p.waitForTimeout(3200); await save(p, f, 'skipped-01-make-way-not-played-debrief');
     await press(p, f, "Florence's three questions"); await step(f, 'q1');
-    await answer(p, f, 0); await p.waitForTimeout(400); await press(p, f, 'Next question'); await step(f, 'q2'); await answer(p, f, 0); await p.waitForTimeout(400); await press(p, f, 'Next question'); await step(f, 'q3'); await p.waitForTimeout(900);
+    await answer(p, f, 2); await p.waitForTimeout(400); await press(p, f, 'Next question'); await step(f, 'q2'); await answer(p, f, 1); await p.waitForTimeout(400); await press(p, f, 'Next question'); await step(f, 'q3'); await p.waitForTimeout(900);
     await save(p, f, 'skipped-02-q3-asked'); await answer(p, f, 0); await p.waitForTimeout(1300); await save(p, f, 'skipped-03-q3-meant'); console.log('   Florence:', await say(f)); await p.close(); },
   // Make Way! played again with a different choice: the record holds the newest choice, a narrow path, and the board shows it
   async again() { const { p, f } = await openClosing('1280x720', 'at=debrief', (r) => { r.way = { path: 'narrow', minutes: 9, delayed: 3, byHand: false }; if (r.fleet) r.fleet.way = 'narrow'; });
     await step(f, 'debrief'); await p.waitForTimeout(3200); await save(p, f, 'again-01-make-way-replayed-narrow-path'); await p.close(); },
   // the four screen sizes: the debrief and each question as asked
   async sizes() { for (const size of ['1280x720', '1366x768', '1920x1080', '1024x768']) { const { p, f } = await openClosing(size, 'record=sample&at=debrief'); await step(f, 'debrief'); await p.waitForTimeout(3200); await save(p, f, `size-${size}-debrief`);
-    await press(p, f, "Florence's three questions"); for (const q of [1, 2, 3]) { await step(f, `q${q}`); await p.waitForTimeout(900); await save(p, f, `size-${size}-q${q}`); await answer(p, f, 0); await p.waitForTimeout(400); await press(p, f, q < 3 ? 'Next question' : 'Go on'); }
+    await press(p, f, "Florence's three questions"); for (const q of [1, 2, 3]) { await step(f, `q${q}`); await p.waitForTimeout(900); await save(p, f, `size-${size}-q${q}`); await answer(p, f, MEANT[q - 1]); await p.waitForTimeout(400); await press(p, f, q < 3 ? 'Next question' : 'Go on'); }
     await step(f, 'jobs'); await p.close(); } },
 };
 for (const [name, run] of Object.entries(RUNS)) { if (only && only !== name) continue; console.log(`== ${name}`); try { await run(); } catch (e) { errors++; console.log('RUN FAILED', name, e.message.split('\n')[0]); problems.push(`${name}: the run failed: ${e.message.split('\n')[0]}`); } }

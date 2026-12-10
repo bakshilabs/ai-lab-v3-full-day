@@ -3,20 +3,41 @@
 // powercity.v1 and draws the board as a length of the Forecaster's ribbon paper pegged to a copper line over the roof of the Grid Hall at 19:00.
 // They come after the three reasons on the ribbon and before the keeper's lantern. Nothing is counted or added up. The first answers are kept in the
 // record on the device as quiz (or 'skipped'); nothing reads them and nothing is sent anywhere.
-// EVERY SENTENCE BELOW IS A PLACEHOLDER. Those in quotation marks in the plan are used word for word; the few the plan does not give are listed in
-// ../../game/QUESTIONS.md.
+// The board's sentences are as before. Florence's three questions were thought through again on 10 Dec 2026 (../../QUIZ-RETHINK.md); every sentence
+// of the questions is word for word from ../../QUIZ-WORDS.md, and anything that could not be built as written is noted in ../../game/QUESTIONS.md.
 import { use, board, question } from '../../../debrief/debrief.js';
 import { btn, setTray, esc } from '../../../level-kit/shell.js';
 import { beep, chime } from '../../../level-kit/sound.js';
-import { runDay, DEFAULT_JOBS } from './shift.js';
+import { runDay, runDayEngine, DEFAULT_JOBS, readShift, GOOD_NIGHT } from './shift.js';
 
 const isObj = (o) => o && typeof o === 'object' && !Array.isArray(o);
-// the ready-made records for checking (?record=sample | poor | none), as the plan's section 3 asks
-const SAMPLE = { colour: 'sky', done: [0, 1, 2, 3, 4, 5], battery: { jobs: { trams: 3, glasshouses: 4, water: 7 }, wasted: 1 },
+// the ready-made records for checking (?record=sample | poor | other | none), as the plan's section 3 and its programmer's list item 8 ask.
+// sample: Weather Watch's two days, a plan whose evening needs no Old Engine. poor: Weather Watch's first day only, and the trams hung under the
+// evening (18:00 to 21:00), so that the Old Engine makes 2 jars in the evening; the kept night has 1 jar left at 1:00.
+// other: for the remaining forms of the replies: the Old Engine makes 1 jar in the evening, nothing waited at 23:00 and no jar was left at 1:00.
+const SAMPLE = { colour: 'sky', done: [0, 1, 2, 3, 4, 5], weather: { days: [{ day: 1, said: [8, 6, 4, 3], real: [8, 6, 3, 2] }, { day: 2, said: [7, 7, 8, 2], real: [7, 8, 8, 2] }], kept: 1 },
+  battery: { jobs: { trams: 3, glasshouses: 4, water: 7 }, wasted: 1 },
   night: { tries: [{}, {}], kept: 1, waits: [{ glasshouses: true }], engine: [false, false, false], engineUsed: false, waited: ['glasshouses'] } };
-const POOR = { colour: 'mint', done: [0, 1, 2, 3, 4, 5], battery: { jobs: { trams: 0, glasshouses: 1, water: 2 }, wasted: 4 },
-  night: { tries: [{}], kept: 0, waits: [], engine: [true, true, false], engineUsed: true, waited: [] } };
-export const recordFor = (which, own) => (which === 'sample' ? SAMPLE : which === 'poor' ? POOR : which === 'none' ? {} : own);
+const POOR = { colour: 'mint', done: [0, 1, 2, 3, 4, 5], weather: { days: [{ day: 1, said: [6, 6, 6, 6], real: [8, 6, 3, 2] }], kept: 0 },
+  battery: { jobs: { trams: 6, glasshouses: 1, water: 2 }, wasted: 2 },
+  night: { tries: [{ jars: [7, 1, 0, 0, 0] }], kept: 0, waits: [], engine: [true, true, false], engineUsed: true, waited: [] } };
+const OTHER = { colour: 'violet', done: [0, 1, 2, 3, 4, 5], weather: { days: [{ day: 1, said: [8, 6, 5, 4], real: [8, 6, 3, 2] }], kept: 0 },
+  battery: { jobs: { trams: 0, glasshouses: 3, water: 4 }, wasted: 0 },
+  night: { tries: [{ jars: [7, 0, 0, 0, 0] }], kept: 0, waits: [{}, {}, {}], engine: [false, false, false], engineUsed: false, waited: [] } };
+export const recordFor = (which, own) => (which === 'sample' ? SAMPLE : which === 'poor' ? POOR : which === 'other' ? OTHER : which === 'none' ? {} : own);
+
+// Weather Watch's first day, copied from levels/2-weather-watch/level.js (DAYS[0], SUN, WIND and jarsOf; the four lines under the pictures are from
+// QUIZ-WORDS.md item 3). Do not change them here without changing them there. The best guesses are 8, 6, 5 and 4, and the real day 8, 6, 3 and 2.
+const WSKY = (cloud, wind, night = false) => ({ cloud, wind, night });
+const DAY1 = [{ name: 'Morning', sky: WSKY(0, 1), sure: true, guess: 8, real: 8, line: 'Clear sky. A breeze.' },
+  { name: 'Midday', sky: WSKY(0, 0), sure: true, guess: 6, real: 6, line: 'Clear sky. No wind.' },
+  { name: 'Afternoon', sky: WSKY(1, 1), sure: false, guess: 5, real: 3, line: 'Cloud half over. A breeze.' },
+  { name: 'Evening', sky: WSKY(0, 2, true), sure: false, guess: 4, real: 2, line: 'Night. Clear sky. A strong wind.' }];
+// the level's own names for the three rows and for the Forecaster's word (levels/2-weather-watch/level.js, W.names, W.sure and W.notSure)
+const ROWS = ['You said', 'The Forecaster\'s best guess', 'The real day'], SURE = 'sure', NOT_SURE = 'not sure';
+// level 3's evening: part 6, 18:00 to 21:00. The sun and wind fill 2 jars in it, and the city empties 10 on the real day before the big jobs
+const EVE = 6, EVE_FILL = 2, EVE_EMPTY = 10, JOB_SIZE = { trams: 4, glasshouses: 4, water: 2 }, REAL_DAY_EMPTY = [1, 1, 6, 2, 2, 4, 10, 2];
+const okJobs = (j) => isObj(j) && ['trams', 'glasshouses', 'water'].every((k) => Number.isInteger(j[k]) && j[k] >= 0 && j[k] < 8);
 
 // the names of the things that can wait in Blackout Challenge, in a sentence
 const NAMES = { trams: 'the tram charging', glasshouses: 'the glasshouse lamps', wheel: 'the Big Wheel', stadium: 'the stadium floodlights' };
@@ -34,7 +55,19 @@ export function facts(rec) { const r = isObj(rec) ? rec : {}, b = isObj(r.batter
   const engineParts = night ? (Array.isArray(n.engine) ? n.engine.filter(Boolean).length : n.engineUsed ? 1 : 0) : 0;
   const tries = night && Array.isArray(n.tries) && n.tries.length ? n.tries.length : 1;
   const strip = night && Array.isArray(n.strip) ? n.strip.filter((s) => typeof s === 'string' && s.startsWith('data:image')).slice(0, 5) : [];
-  return { battery, night, levels, wasted, waited, engineParts, tries, strip }; }
+  // (QUIZ-RETHINK.md, programmer's list item 1) what the three questions need
+  // Weather Watch: the child's four counts of the first entry with day 1, and whether a day 2 was played
+  const wd = isObj(r.weather) && Array.isArray(r.weather.days) ? r.weather.days.filter(isObj) : [], d1 = wd.find((d) => d.day === 1);
+  const said1 = d1 && Array.isArray(d1.said) && d1.said.length === 4 && d1.said.every((v) => v !== null && v !== '' && Number.isFinite(+v)) ? d1.said.map((v) => Math.max(0, Math.min(10, Math.round(+v)))) : null;
+  const weather = !!said1, day2 = weather && wd.some((d) => d.day === 2);
+  // Battery Boss: the kept plan through the real day: the jars before the evening (entry 5, at 18:00) and after it (entry 6, at 21:00), what the city
+  // emptied in the evening (10 and any job hung under it), and what the Old Engine made in the evening
+  const eJobs = battery && okJobs(b.jobs) ? b.jobs : DEFAULT_JOBS, day = runDayEngine(eJobs, REAL_DAY_EMPTY);
+  const eve = { before: day.level[EVE - 1], after: day.level[EVE], engine: day.engine[EVE], emptied: EVE_EMPTY + Object.keys(JOB_SIZE).reduce((s, k) => s + (eJobs[k] === EVE ? JOB_SIZE[k] : 0), 0), levels: day.level };
+  // Blackout Challenge: the jars that were really there at 1:00, and what waited at 23:00 (the good night of shift.js when the level was not played)
+  const S = readShift(r), gaugeTrue = night ? S.gaugeTrue : GOOD_NIGHT.jars[1];
+  const at23 = (night ? S.waitedAt23 : Object.keys(GOOD_NIGHT.waits[0])).filter((k) => NAMES[k]); const waited23 = Object.keys(NAMES).filter((k) => at23.includes(k));
+  return { battery, night, levels, wasted, waited, engineParts, tries, strip, weather, said1, day2, eve, gaugeTrue, waited23 }; }
 
 // ---- small pictures made from the record (no words inside them, so that every word stays at least 14 pixels) --------------------------------------------------
 // the Forecaster's ribbon: the pale guess and the bright real line, which part at three places, each marked with a small ink ring
@@ -75,7 +108,58 @@ const strip = (pics, n) => (pics.length ? `<span class="pc-strip">${pics.map((s)
 const ANSWER_PICS = [
   (col) => `<svg viewBox="0 0 300 90" class="pc-apic" aria-hidden="true"><circle cx="40" cy="40" r="18" fill="#ffd48a"/><path d="M66 40h26m-8-8l8 8-8 8" stroke="#1f2a44" stroke-width="4" fill="none"/><rect x="108" y="16" width="40" height="62" rx="8" fill="#fff" stroke="#1f2a44" stroke-width="3"/><rect x="113" y="40" width="30" height="33" rx="4" fill="${col}"/><path d="M162 40h26m-8-8l8 8-8 8" stroke="#1f2a44" stroke-width="4" fill="none"/><path d="M204 76V44l30-22 30 22v32z" fill="#ffe3a8" stroke="#1f2a44" stroke-width="3"/><rect x="226" y="52" width="16" height="16" fill="#ffd48a" stroke="#1f2a44" stroke-width="2"/></svg>`,
   (col) => `<svg viewBox="0 0 300 90" class="pc-apic" aria-hidden="true"><rect x="130" y="16" width="40" height="62" rx="8" fill="#fff" stroke="#1f2a44" stroke-width="3"/><rect x="135" y="30" width="30" height="43" rx="4" fill="${col}"/>${[[100, 20], [196, 24], [92, 62], [206, 66], [150, 6]].map(([x, y]) => `<path d="M${x} ${y - 9}l3 7 7 2-7 3-3 7-3-7-7-3 7-2z" fill="${col}" stroke="#1f2a44" stroke-width="1.5"/>`).join('')}</svg>`,
-  (col) => `<svg viewBox="0 0 300 90" class="pc-apic" aria-hidden="true"><rect x="70" y="16" width="40" height="62" rx="8" fill="#fff" stroke="#1f2a44" stroke-width="3"/><rect x="75" y="40" width="30" height="33" rx="4" fill="${col}"/>${[26, 46, 66].map((y, i) => `<path d="M124 ${y}c30-${8 + i * 2} 60 ${8 + i * 2} 120 0" stroke="#7a9cc8" stroke-width="5" fill="none" stroke-linecap="round"/>`).join('')}</svg>` ];
+  // (QUIZ-RETHINK.md item 5) the Old Engine with its cloud, an arrow, a home; it replaces the jar and the wind
+  () => `<svg viewBox="0 0 300 90" class="pc-apic" aria-hidden="true"><rect x="40" y="44" width="96" height="36" rx="6" fill="#5e5246" stroke="#1f2a44" stroke-width="2"/><rect x="108" y="16" width="16" height="32" fill="#4a4038" stroke="#1f2a44" stroke-width="2"/><rect x="52" y="54" width="30" height="16" rx="3" fill="#3a332c"/>
+    <circle cx="128" cy="12" r="10" fill="#8a7d6c"/><circle cx="148" cy="9" r="13" fill="#8a7d6c" fill-opacity=".85"/><path d="M162 50h26m-8-8l8 8-8 8" stroke="#1f2a44" stroke-width="4" fill="none"/><path d="M204 76V44l30-22 30 22v32z" fill="#ffe3a8" stroke="#1f2a44" stroke-width="3"/><rect x="226" y="52" width="16" height="16" fill="#ffd48a" stroke="#1f2a44" stroke-width="2"/></svg>` ];
+
+// ---- the evidence of the three questions (QUIZ-RETHINK.md section 2). Every caption is plain words with no box; nothing inside a picture is smaller
+//      than 14 pixels on the screen
+// question 1: a pale picture of a sky, drawn as Weather Watch draws its sky cards (levels/2-weather-watch/level.js, skySvg), with no words in it
+function skySvg(k) {
+  const nightBg = k.night ? '#cdd2e2' : '#e9f0f3', ink = '#7d8798', sun = k.night ? '<path d="M24 9a6 6 0 1 1-5-6 4.8 4.8 0 0 0 5 6z" fill="#9aa3b5"/><circle cx="34" cy="7" r="1" fill="#9aa3b5"/><circle cx="40" cy="12" r="0.8" fill="#9aa3b5"/>'
+    : '<circle cx="17" cy="10" r="5.5" fill="#f6f0dc" stroke="#b9ad8a" stroke-width="1.2"/>';
+  const cx = [78, 50, 38][k.cloud], cloudG = k.night && k.cloud === 0 ? '' : `<g fill="#ffffff" stroke="${ink}" stroke-width="1.1"><ellipse cx="${cx}" cy="15" rx="13" ry="6"/><ellipse cx="${cx - 7}" cy="12" rx="7" ry="5.5"/><ellipse cx="${cx + 5}" cy="11" rx="6" ry="5"/></g>`;
+  const shade = k.night ? '' : k.cloud === 1 ? '<rect x="34" y="36" width="12" height="11" fill="#7d8798" opacity=".38"/>' : k.cloud === 2 ? '<rect x="22" y="34" width="34" height="13" fill="#7d8798" opacity=".42"/>' : '';
+  const a = [0.1, 0.62, 1.12, 1.56][k.wind], px = 88, py = 23, tx = px - 13 * Math.sin(a), ty = py + 13 * Math.cos(a);
+  const lines = k.wind ? Array.from({ length: k.wind }, (_, i) => `<path d="M${54 - i * 3} ${24 + i * 5} q6 -2 12 0" fill="none" stroke="${ink}" stroke-width="1.1" stroke-linecap="round"/>`).join('') : '';
+  const storm = k.wind === 3 ? `<path d="M60 6 l-3 6 h4 l-3 6" fill="none" stroke="${ink}" stroke-width="1.2"/>` : '';
+  return `<svg class="pc-skypic" viewBox="0 0 100 50" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect width="100" height="50" rx="3" fill="${nightBg}"/>${sun}${cloudG}${storm}${lines}
+    <rect y="40" width="100" height="10" fill="${k.night ? '#b7bdc8' : '#dfe6d6'}"/><g fill="${k.night ? '#9aa3b5' : '#a9b6cf'}" stroke="${ink}" stroke-width=".8"><rect x="22" y="43" width="34" height="5"/><rect x="26" y="39" width="26" height="4"/><rect x="30" y="35.5" width="18" height="3.5"/></g>${shade}
+    <path d="M${px} ${py} V48" stroke="${ink}" stroke-width="1.4"/><path d="M${px} ${py} L${tx.toFixed(1)} ${ty.toFixed(1)}" stroke="#e7a98c" stroke-width="4" stroke-linecap="round"/></svg>`; }
+// a row of ten small jars with its number in figures: the child's in their colour, the best guess pale and dashed, the real day glowing on dark glass
+function jarRow(v, kind, col) { const on = kind === 'you' ? col : kind === 'f' ? '#aab4c8' : col, off = kind === 'real' ? '#3a4660' : '#ffffff', edge = kind === 'f' ? '#8d97ab' : '#1f2a44';
+  return `<span class="pc-jrow is-${kind}"><svg viewBox="0 0 120 16" aria-hidden="true">${kind === 'real' ? '<rect width="120" height="16" rx="3" fill="#1f2a44"/>' : ''}${Array.from({ length: 10 }, (_, i) => `<rect x="${2 + i * 11.8}" y="2.5" width="9" height="11" rx="2" fill="${i < v ? on : off}" stroke="${edge}" stroke-width="${kind === 'real' ? 0 : 1}"${kind === 'f' ? ' stroke-dasharray="2 1.5"' : ''}/>`).join('')}</svg><b class="pc-jnum">${v}</b></span>`; }
+function skyCards(F, col) {
+  return `<div class="pc-skies">${DAY1.map((p, i) => { const rows = [...(F.weather ? [['you', F.said1[i]]] : []), ['f', p.guess], ['real', p.real]];
+    return `<div class="pc-sky${p.sure ? '' : ' is-unsure'}" data-part="${i}"><b class="pc-sky-name">${esc(p.name)}</b>${skySvg(p.sky)}<span class="pc-sky-line">${esc(p.line)}</span><span class="pc-sky-sure"><span class="pc-u">${esc(p.sure ? SURE : NOT_SURE)}</span></span>
+      ${rows.map(([k, v]) => `<span class="pc-sky-row" data-row="${k}"><span class="pc-sky-lab">${esc(ROWS[k === 'you' ? 0 : k === 'f' ? 1 : 2])}</span>${jarRow(v, k, col)}</span>`).join('')}</div>`; }).join('')}</div>`; }
+// question 2: the Jar Hall's day, with the hour at which each part ends under its jar; the jars at 18:00 and 21:00 stand out with their numbers in large
+// figures above them, the others paler; a line of beads waits, hidden, above the last jar, from the evening's jar to the right-hand edge, towards the city
+function dayJars(E, col) { const W = 600, H = 240, top = 84, jh = 114;
+  const jarG = E.levels.map((v, i) => { const x = 36 + i * 70, h = (jh - 4) * v / 10, ev = i === EVE - 1 || i === EVE;
+    return `<g class="pc-jar${ev ? ' is-eve' : ''}" data-k="${i}" opacity="${ev ? 1 : 0.5}"><rect x="${x}" y="${top}" width="48" height="${jh}" rx="10" fill="#ffffff22" stroke="#e9dcc4" stroke-width="4"/><rect x="${x + 5}" y="${top + jh - 5 - h}" width="38" height="${h}" rx="6" fill="${col}"/><rect x="${x + 12}" y="${top - 8}" width="24" height="10" rx="3" fill="#c8963e"/>
+      ${ev ? `<text x="${x + 24}" y="${top - 18}" text-anchor="middle" class="pc-big">${v}</text>` : ''}<text x="${x + 24}" y="${top + jh + 26}" text-anchor="middle" class="pc-hour">${(i + 1) * 3}:00</text></g>`; }).join('');
+  const beads = Array.from({ length: 6 }, (_, k) => `<circle class="pc-bead" style="animation-delay:${1.3 + k * 0.12}s" cx="${506 + k * 16}" cy="${top - 26}" r="5" fill="${col}" stroke="#1f2a44" stroke-width="1.5"/>`).join('');
+  return `<svg class="pc-day" viewBox="0 0 ${W} ${H}" role="img" aria-label="The Jar Hall's day, from 3:00 to 24:00">
+    <rect x="4" y="4" width="${W - 8}" height="${H - 8}" rx="14" fill="#2c2433"/><circle cx="40" cy="36" r="16" fill="#ffd48a"/><path d="M566 20a16 16 0 1 0 16 22a12 12 0 1 1-16-22z" fill="#e8ecff"/>${jarG}${beads}</svg>`; }
+function eveningEngine(e) { return `<svg class="pc-eng2" viewBox="0 0 200 90" role="img" aria-label="${e ? 'The Old Engine ran in the evening' : 'The Old Engine stayed cold in the evening'}">
+  <rect x="30" y="44" width="110" height="38" rx="6" fill="${e ? '#5e5246' : '#4a4540'}"/><rect x="110" y="14" width="18" height="34" fill="#3f3a35"/><rect x="42" y="54" width="34" height="18" rx="3" fill="${e ? '#f0a24a' : '#3a332c'}"/>
+  ${e ? Array.from({ length: Math.min(e, 3) }, (_, i) => `<circle class="pc-puff" style="animation-delay:${2.1 + i * 0.15}s" cx="${136 + i * 22}" cy="${16 - i * 2}" r="${11 + i * 3}" fill="#8a7d6c" fill-opacity=".85"/>`).join('') : ''}</svg>`; }
+// question 3: the night at 1:00. The gauge from the Watch Room wall reads 10, with a lightning flash; the turbines stand still in the rain, blades
+// edge-on; the Jar Hall is drawn with its glass wall dark, and only after the answer is it drawn lit with the true number of jars (hall())
+function gauge() { return `<svg class="pc-gauge" viewBox="0 0 320 150" role="img" aria-label="The gauge on the Watch Room wall">
+  <rect x="70" y="14" width="180" height="122" rx="14" fill="#2b3550" stroke="#1f2a44" stroke-width="4"/><rect x="92" y="34" width="136" height="82" rx="8" fill="#0f1626"/>
+  <text x="160" y="102" text-anchor="middle" class="pc-gnum">10</text>
+  <path class="pc-flash" d="M282 10l-22 46h18l-16 42 38-56h-20l16-32z" fill="#fff3a8" stroke="#1f2a44" stroke-width="2.5" stroke-linejoin="round"/></svg>`; }
+function turbines() { const t = (x, s) => `<g transform="translate(${x} 0) scale(${s})"><path d="M-3 120L-1.5 40h3L3 120z" fill="#c9d0e0"/><circle cy="38" r="5" fill="#c9d0e0"/><path d="M-1.6 0V76" stroke="#e8ecf6" stroke-width="3.2" transform="translate(0 0)"/></g>`;
+  return `<svg class="pc-turb" viewBox="0 0 320 120" role="img" aria-label="The turbines on the ridge, standing still in the rain">
+  <rect width="320" height="120" rx="10" fill="#1c2236"/><path d="M0 112C60 84 120 78 170 88S270 104 320 92V120H0z" fill="#2c3550"/>
+  ${t(90, 0.85)}${t(170, 0.95)}${t(250, 0.8)}
+  ${Array.from({ length: 26 }, (_, i) => `<path d="M${(i * 37) % 320 + 6} ${(i * 23) % 90 + 4}l-6 14" stroke="#9fb0d6" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>`).join('')}</svg>`; }
+function hall(n, col) { const lit = n != null;
+  return `<svg class="pc-hall${lit ? ' is-lit' : ''}" viewBox="0 0 320 130" role="img" aria-label="${lit ? 'The Jar Hall, lit, with its jars' : 'The Jar Hall, with its glass wall dark'}">
+  <path d="M20 40L160 8l140 32v84H20z" fill="#3a3330" stroke="#1f2a44" stroke-width="3"/><rect x="34" y="46" width="252" height="70" rx="6" fill="${lit ? '#2c2433' : '#0d0f17'}" stroke="#6a6258" stroke-width="2"/>
+  ${lit ? `${Array.from({ length: 10 }, (_, i) => `<g class="pc-hjar" style="animation-delay:${i * 0.06}s"><rect x="${44 + i * 24}" y="58" width="18" height="48" rx="5" fill="${i < n ? col : '#3a3446'}" stroke="#e9dcc4" stroke-width="1.5"/></g>`).join('')}<text x="160" y="37" text-anchor="middle" class="pc-hnum">${n}</text>` : ''}</svg>`; }
 
 // ---- the board: three headings, always in this order ------------------------------------------------------------------------------------------------------------
 const notPlayed = (name) => `You did not play ${name} this time.`;
@@ -92,24 +176,67 @@ export function columns(F, col, happened) {
     F.night ? { id: 'tries', pic: strip(F.strip, F.tries), text: F.tries > 1 ? `You tried the storm night ${F.tries} times and kept this one.` : 'You kept your first try of the storm night.' } : { empty: true, text: notPlayed('Blackout Challenge') }];
   return [{ key: 'happened', heading: 'What happened', cards: a }, { key: 'tradeoff', heading: 'The important trade-off', cards: b, join: b.length > 1 ? join : '' }, { key: 'did', heading: 'What you did', cards: c }]; }
 
-// ---- Florence's three questions ----------------------------------------------------------------------------------------------------------------------------------
-const hopIn = (el, sel) => el.querySelectorAll(sel).forEach((t) => { t.classList.remove('pc-go'); void t.getBoundingClientRect(); t.classList.add('pc-go'); });
+// ---- Florence's three questions (QUIZ-RETHINK.md section 2; every sentence word for word from QUIZ-WORDS.md, items 1 to 21) -------------------------------
+const restart = (t, c = 'pc-go') => { if (!t) return; t.classList.remove(c); void t.getBoundingClientRect(); t.classList.add(c); };
+const later = (ms, fn) => setTimeout(fn, ms);
+const jarsWord = (e) => (e === 1 ? '1 jar' : `${e} jars`);
 export function questions(F, col) {
-  const q1 = { ask: 'The Forecaster\'s guess and the real night parted three times. Why can a good guess still turn out differently?', kind: 'words',
-    evidence: { pic: `<div class="pc-q1">${ribbon(col, true)}</div>`, move: (el) => hopIn(el, '.pc-ring') },
-    answers: [{ text: 'The weather, people and machines can do something new.' }, { text: 'The Forecaster did not try.' }, { text: 'Guesses are always wrong.' }], right: 0,
-    yes: () => 'Yes. The evening was colder, the match went on late, and lightning made a gauge stick. The guess was a good guess, and you stayed ready.',
-    hint: 'Click the three rings on your ribbon again. What changed each time?' };
-  const q2 = { ask: 'The Jar Hall is the city\'s battery. Click the picture that shows what it does.', kind: 'pictures',
-    evidence: { pic: `<div class="pc-q2">${jars(F.levels, col, true)}</div>`, move: (el) => hopIn(el, '.pc-jar') },
-    answers: [{ text: 'It saves spare power and gives it back later.', pic: ANSWER_PICS[0](col) }, { text: 'It makes new power by itself.', pic: ANSWER_PICS[1](col) }, { text: 'It makes the wind blow.', pic: ANSWER_PICS[2](col) }], right: 0,
-    yes: () => `Yes. The jars fill when the sun and wind give more than the city needs, and empty when it needs more.${F.battery ? ` On your day, ${F.wasted === 0 ? 'no jars were wasted' : F.wasted === 1 ? '1 jar was wasted' : `${F.wasted} jars were wasted`}.` : ''}`,
-    hint: 'Watch your jars again. When did they fill, and when did they empty?' };
-  const q3 = { ask: 'At 1 o\'clock the gauge stuck, and the plan no longer fitted. What did you do?', kind: 'words',
-    evidence: { pic: `<div class="pc-q3">${F.night ? strip(F.strip, F.tries) : `<p class="pc-gap">${esc(notPlayed('Blackout Challenge'))}</p>`}</div>`, move: (el) => hopIn(el, '.pc-strip img, .pc-tries rect') },
-    answers: [{ text: 'I looked at the real jars and changed the plan.' }, { text: 'I kept the old plan and waited.' }, { text: 'I switched the whole city off.' }], right: 0,
-    yes: () => `Yes. You looked at what was really there and chose what could wait${F.night && F.waited.length ? `: ${list(F.waited.map((k) => NAMES[k]))}` : ''}.`,
-    hint: 'The gauge said 10. What did the real jars show?' };
+  // ---- question 1: Weather Watch. What was the same about the two parts that fell short? -------------------------------------------------------
+  const ab = F.weather ? ` You said ${F.said1[2]} for the afternoon and ${F.said1[3]} for the evening.` : '';
+  const q1 = { kind: 'words',
+    ask: F.weather ? 'On your first day, the afternoon and the evening filled fewer jars than the Forecaster’s best guess. What was the same about those two parts?'
+      : 'On the first day, the afternoon and the evening filled fewer jars than the Forecaster’s best guess. What was the same about those two parts?',
+    evidence: { pic: `<div class="pc-qw1">${F.weather ? '' : `<p class="pc-qnote">${esc(notPlayed('Weather Watch'))}</p>`}${skyCards(F, col)}</div>`,
+      // "not sure" is underlined on the afternoon card and then on the evening card, and the real day's rows of those two cards hop once
+      move: (el) => { const c = el.querySelectorAll('.pc-sky'); [2, 3].forEach((k, n) => later(n * 700, () => { const u = c[k] && c[k].querySelector('.pc-u'); if (u) u.classList.add('is-under'); }));
+        later(1500, () => [2, 3].forEach((k) => restart(c[k] && c[k].querySelector('[data-row="real"]')))); } },
+    answers: [{ text: 'Both had a cloud over the panels.' }, { text: 'Both had a strong wind blowing.' }, { text: 'Both had “not sure” on their card.' }], right: 2,
+    yes: () => `Yes. The Forecaster was sure about the morning and the midday, and they came true. It said “not sure” about the afternoon and the evening. In those two parts, the cloud came early and the wind became a storm. The Forecaster’s “not sure” told us where to be careful.${ab}${F.weather && F.day2 ? ' On your second day, the “not sure” midday filled more jars than the best guess. “Not sure” can go either way.' : ''}`,
+    clue: 'Look at the afternoon card and the evening card. Find one thing that is on both of them, and is not on the morning card.',
+    hint: (i) => (i === 0 ? 'The evening was a clear night, with no cloud over the panels. Look for something that is on both cards.'
+      : 'The afternoon had only a breeze, like the morning, and the morning came true. Look for something that is on both cards.') };
+
+  // ---- question 2: Battery Boss. Where did most of the evening's light come from? ---------------------------------------------------------------
+  const E = F.eve, a = E.before, b = E.after, e = E.engine, given = a - b;
+  // worked out from the day, not written in: the jars gave (a - b); the jars saved it when that is more than the Old Engine made (QUIZ-RETHINK.md, question 2)
+  const r2 = given > e ? 0 : 2;
+  const jarsPart = `They went down from ${a} to ${b} during the evening, and they gave back light that the sun and wind had filled before. Jars do not make light. They save it.`;
+  const kid = 'The Forecaster guessed the day, and you chose when the big jobs happened.';
+  const yes2 = e === 0 ? `Yes. The jars saved it earlier in the day. ${jarsPart}${F.battery ? ` ${kid} Your jars were ready for the evening.` : ''}`
+    : `Yes. The jars saved most of it earlier in the day. ${jarsPart} The jars ran out before the evening ended, so the Old Engine made the last ${jarsWord(e)}, and pollution with it. ${kid}`;
+  const q2 = { kind: 'pictures',
+    ask: `In your evening, the sun and wind filled ${EVE_FILL} jars, and the city emptied ${E.emptied} jars. Where did most of the rest of the light come from?`,
+    evidence: { pic: `<div class="pc-qw2">${F.battery ? '' : `<p class="pc-qnote">${esc(notPlayed('Battery Boss'))}</p>`}${dayJars(E, col)}
+      <div class="pc-eve"><p class="pc-lines"><span>The sun and wind filled ${EVE_FILL} jars.</span><span>The city emptied ${E.emptied} jars.</span></p>
+        <span class="pc-engbox">${eveningEngine(e)}${e ? `<span class="pc-englab">${e === 1 ? 'It made 1 jar.' : `It made ${e} jars.`}</span>` : ''}</span></div></div>`,
+      // the jar for 18:00 hops, then the jar for 21:00, then a short line of beads in the child's colour runs to the edge towards the city; the Old
+      // Engine's cloud puffs once after that if it ran in the evening
+      move: (el) => { const j = el.querySelectorAll('.pc-jar.is-eve'); restart(j[0]); later(500, () => restart(j[1])); el.querySelectorAll('.pc-bead').forEach((x) => restart(x)); el.querySelectorAll('.pc-puff').forEach((x) => restart(x)); } },
+    answers: [{ text: 'The jars saved it earlier in the day.', pic: ANSWER_PICS[0](col) }, { text: 'The jars made it in the evening.', pic: ANSWER_PICS[1](col) }, { text: 'The Old Engine made it in the evening.', pic: ANSWER_PICS[2](col) }], right: r2,
+    yes: () => yes2,
+    clue: 'Look at the two numbers on the jars, before the evening and after it. Did the jars go up or down?',
+    hint: (i) => (i === 1 ? `The jars went down in the evening, from ${a} to ${b}. Jars that made light would go up.`
+      : i === 2 ? (e === 0 ? 'The Old Engine’s chimney was cold in your evening. Look at the two numbers on the jars.' : `The Old Engine made ${jarsWord(e)}. The jars went down from ${a} to ${b}. Which gave more?`)
+      : 'Look at the two numbers on the jars, before the evening and after it. Did the jars go up or down?') };
+
+  // ---- question 3: Blackout Challenge. What had really happened to the gauge? ----------------------------------------------------------------------
+  const n = F.gaugeTrue, w = F.waited23;
+  const end3 = !F.night ? 'The jars really held 5.' : n === 0 ? 'You went to look at the jars yourself. None were glowing.' : n === 1 ? 'You went to look at the jars yourself. They held 1 jar, not 10.' : `You went to look at the jars yourself. They held ${n} jars, not 10.`;
+  const q3 = { kind: 'words',
+    ask: 'At 23:00 the jars held 7. At 1:00 the gauge said 10. What had really happened?',
+    evidence: { pic: `<div class="pc-qw3">${F.night ? '' : `<p class="pc-qnote">${esc(notPlayed('Blackout Challenge'))}</p>`}<b class="pc-clock">1:00</b>
+      <div class="pc-night"><div class="pc-nl">${gauge()}<span class="pc-hallbox">${hall(null, col)}</span></div>
+        <div class="pc-nr"><span class="pc-part">${turbines()}<span class="pc-cap">The turbines have stopped.</span></span><span class="pc-cap">At 23:00 the jars held 7.</span>
+          <span class="pc-part">${waits(w, col)}<span class="pc-cap">${w.length ? `At 23:00 these waited: ${list(w.map((k) => NAMES[k]))}.` : 'At 23:00 nothing waited.'}</span></span></div></div></div>`,
+      // the Jar Hall's glass lights up with the true number of jars glowing and that number in figures; then the gauge's 10 turns over to the true
+      // number with a small tap. The true number is put into the page only here
+      move: (el) => { const box = el.querySelector('.pc-hallbox'); if (box) { box.innerHTML = hall(n, col); restart(box.firstElementChild, 'pc-light'); }
+        later(1100, () => { const g = el.querySelector('.pc-gnum'); if (g) { g.textContent = String(n); restart(el.querySelector('.pc-gauge'), 'pc-tap'); } }); } },
+    answers: [{ text: 'The storm wind filled the jars to the top.' }, { text: 'The lightning made the gauge stick at 10.' }, { text: 'The places that waited gave light back.' }], right: 1,
+    yes: () => `Yes. The turbines had stopped, so nothing was filling the jars. They could only go down. The lightning had made the gauge stick at 10. A gauge is a machine, and when its number does not fit, a keeper goes to look. ${end3}`,
+    clue: 'Look at the turbines. Could anything fill the jars while they stand still?',
+    hint: (i) => (i === 0 ? 'In a storm the turbines stop to keep themselves safe. In the picture they are standing still.'
+      : w.length ? 'A place that waits uses no light, but it does not put light back in the jars. Look at what else is in the picture at 1:00.' : 'Nothing waited at 23:00 in your night. Look at what else is in the picture at 1:00.') };
   return [q1, q2, q3]; }
 
 // ---- the board's look: the Forecaster's ribbon paper, pegged to a copper line. The line and the pegs are only alive (data-toy) ------------------------------------------------
@@ -133,7 +260,7 @@ export async function runDebrief({ view, say, onStep, rec, keep, reward, happene
   body.classList.add('pc-quiz');
   const Q = questions(F, col), quiz = []; let skipped = false;
   for (let i = first; i < 3; i++) { onStep(`q${i + 1}`);
-    const a = await question({ ...Q[i], number: i + 1, of: 3, lead: i === 0 ? 'I have three questions about today. There is no score. If you are not sure, I will give you a hint.' : undefined, cls: 'pc-q', reward: () => { try { reward(); } catch (e) { /* the reward is a small extra */ } } });
+    const a = await question({ ...Q[i], number: i + 1, of: 3, lead: i === 0 ? 'I have three questions about today. There is no score. If you are not sure, press “Give me a hint”.' : undefined, cls: `pc-q pc-qq${i + 1}`, reward: () => { try { reward(); } catch (e) { /* the reward is a small extra */ } } });
     if (a === 'skipped') { skipped = true; while (quiz.length < 3) quiz.push('skipped'); break; } quiz.push(a); }
   if (!first) try { keep(quiz); } catch (e) { /* the level still plays */ }
   body.classList.remove('pc-quiz'); setTray([]);

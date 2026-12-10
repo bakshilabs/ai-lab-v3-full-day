@@ -252,12 +252,12 @@ const PATH = {
     await c('go'); await H.until(() => window.farm.step === 'q1', 'question 1'); await dealt(); await shot(page, `supper-q1${tag}`);
     let want;
     if (mode === 'careless') { // another answer and the quiet "Go on" on question 1, then "Skip the questions" on question 2
-      await answer('snowman'); await sleep(900); await shot(page, 'supper-q1-another-answer-careless'); await c('qquiet'); await H.until(() => window.farm.step === 'q2', 'question 2', 10); await dealt();
-      await c('qskip'); want = ['snowman', 'skipped', 'skipped'];
+      await answer('asked'); await sleep(900); await shot(page, 'supper-q1-another-answer-careless'); await c('qquiet'); await H.until(() => window.farm.step === 'q2', 'question 2', 10); await dealt();
+      await c('qskip'); want = ['asked', 'skipped', 'skipped'];
     } else { // the answers Florence means
-      await answer('snow-cabbage'); await sleep(1400); await shot(page, 'supper-q1-the-answer-meant'); await c('qsun'); await H.until(() => window.farm.step === 'q2', 'question 2', 10); await dealt();
-      await answer('crop-pulled'); await sleep(1400); await shot(page, 'supper-q2-the-answer-meant'); await c('qsun'); await H.until(() => window.farm.step === 'q3', 'question 3', 10); await dealt();
-      await answer('ask'); await sleep(1400); await shot(page, 'supper-q3-the-answer-meant'); await c('qsun'); want = ['snow-cabbage', 'crop-pulled', 'ask']; }
+      await answer('sure'); await sleep(1400); await shot(page, 'supper-q1-the-answer-meant'); await c('qsun'); await H.until(() => window.farm.step === 'q2', 'question 2', 10); await dealt();
+      await answer('dock'); await sleep(1400); await shot(page, 'supper-q2-the-answer-meant'); await c('qsun'); await H.until(() => window.farm.step === 'q3', 'question 3', 10); await dealt();
+      await answer('dark'); await sleep(1400); await shot(page, 'supper-q3-the-answer-meant'); await c('qsun'); want = ['sure', 'dock', 'dark']; }
     await H.until(() => window.farm.step === 'question', "the teacher's question", 10); await sleep(2600); await shot(page, `supper-question${tag}`);
     const sup = await H.E(() => { let r = window.farm.record(); if (typeof r === 'string') { try { r = JSON.parse(r); } catch (e) { r = null; } } return r && r.supper; });
     const clicked = await H.E(() => window.farm.quiz); if (JSON.stringify(clicked) !== JSON.stringify(want)) fail(`Harvest Supper: this play's answers are ${JSON.stringify(clicked)}, not ${JSON.stringify(want)}`);

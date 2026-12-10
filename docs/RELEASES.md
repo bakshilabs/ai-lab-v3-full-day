@@ -2,6 +2,27 @@
 
 Each build carries a version, the commit it was built from and the date. They show at the foot of the game's menu. Feedback should quote them. The version number is in `games/ecotown/package.json`.
 
+## The three questions of games 2 to 6, thought through again (released 10 December 2026)
+
+The owner said of Eco Town's new questions "these are good", and then "yes, think through, revise, and update the questions in the other games". For each of City Streets, Sky Routes, Robot Farm, Wildlife Detective and Power City a Fable design agent judged the three questions and wrote a plan (`QUIZ-RETHINK.md` in the game's folder), a Sonnet 5.5 writer wrote the sentences (`QUIZ-WORDS.md`), and an Opus builder built them in the cloud copy. Every question can now be answered from the evidence on its own screen, and its answers are a real decision.
+
+- City Streets asks why people on foot were still waiting under the goal "Cars go faster", which of the cars, the bus and the van carried the most people, and what the tests tell us about the shuttle in fog. The opening now keeps which goals the child tried and what happened.
+- Sky Routes asks what made the first day and the last day different, which gap between drones was both safe and on time, and what the wide path did better in Make Way!.
+- Robot Farm asks which tomato ended up in the wrong crate (the one Pip was sure about), which tagged plant the muddy lettuce looked most like to Digby, and why Pip threw away the red apples in the shadow.
+- Wildlife Detective asks where Spotter was very sure and mistaken, where all four kinds of evidence showed trouble, and which check told us nothing new.
+- Power City asks what was the same about the two parts of the day that filled fewer jars than the Forecaster's best guess, where most of the evening's light came from, and what had really happened when the gauge said 10.
+- Checked with a `quiz-check.mjs` in each game, at 1280 by 720 and 1366 by 768, with the hint showing, after each other answer and after the answer Florence is looking for: City Streets 144 pictures, Sky Routes 112, Robot Farm 72, Wildlife Detective 72 and Power City 104, with nothing cut off or overlapping and no page errors. The main session looked at a contact sheet of each game. The contact sheets are in each game's `pictures/quiz-rethink/` folder.
+- In Robot Farm's second question the window "What Digby saw" was first built green, against Florence's words; it now shows what Digby's brain sees, which is brown.
+
+Still open:
+
+- No game was played whole on the built site after this change, and the play scripts that were changed to press the new answers were not run. Only the question screens were opened and pictured.
+- City Streets: the goal cards pictured in question 1's rows have a yellow fill although they cannot be pressed.
+- Sky Routes: the sentence for a child who did not play Make Way! was checked only by reading the code; the taxi's movement after the answer is in no picture. The numbers for the paths come from the level's own model and differ a little from the plan's.
+- Robot Farm: the pictures of question 2 for a child with no record and with a mixed record still show the window as first built; only the sample record was pictured again.
+- Wildlife Detective: in five sets of pictures the marks after the answer show their earlier position. Power City: the label "It made 1 jar." sits a little away from its jar, and after two other answers the Jar Hall stays dark.
+- This work was done in the cloud copy. The MacBook's copy of games 4 to 6 (`AI-Lab/site-check`) does not have it until it takes the working branch.
+
 ## Eco Town's three questions, the hint button and the postcards (released 10 December 2026)
 
 The owner played Eco Town and said that Florence promises a hint that cannot be asked for, that two of the three questions were nonsense, and that many clicks on the postcards made the screen go dark.

@@ -225,10 +225,10 @@ const PATH = {
       const keys = (ev[id] || []).map((e) => e.key), want = keys.includes(key) ? key : keys[0]; if (want) { await H.sel(`.card[data-slip="${id}"][data-key="${want}"]`, want); await sleep(400); } }
     await sleep(600); await shot(page, `dawn-notebook-page${tag}`); await H.sel('#bookFoot .btn', 'the notebook button');
     await H.f.locator('.dq-q').waitFor(); await sleep(600); await shot(page, `dawn-question-1${tag}`); log('q1:', await H.W(() => window.wild.said));
-    await H.pressText('.dq-ans', 'It is still a guess'); await sleep(900); await H.pressText('#acts .btn', 'Next question');
-    await sleep(500); await H.pressText('.dq-ans', 'One photograph'); await sleep(700); await shot(page, `dawn-question-2-hint${tag}`); await H.pressText('#acts .btn', 'Try again'); await H.pressText('.dq-ans', 'tracks that agree'); await sleep(1000); await H.pressText('#acts .btn', 'Next question');
+    await H.pressText('.dq-ans', 'Kingfisher Pool, 01:05'); await sleep(900); await H.pressText('#acts .btn', 'Next question');
+    await sleep(500); await H.pressText('.dq-ans', 'At the Old Pipe.'); await sleep(700); await shot(page, `dawn-question-2-hint${tag}`); await H.pressText('#acts .btn', 'Try again'); await H.pressText('.dq-ans', 'At Kingfisher Pool.'); await sleep(1000); await H.pressText('#acts .btn', 'Next question');
     await sleep(600); const q3 = await H.W(() => window.wild.said); log('q3:', q3); state.q3 = state.q3 || {}; state.q3[tag || 'play'] = q3; await shot(page, `dawn-question-3${tag}`);
-    await H.pressText('.dq-ans', 'Check again'); await sleep(1100); await H.pressText('#acts .btn', 'Go on');
+    await H.pressText('.dq-ans', 'Asking Buoy 3 again.'); await sleep(1100); await H.pressText('#acts .btn', 'Go on');
     await H.until(() => window.wild.step === 'end' && window.wild.ready, null, 60000); await sleep(600); await shot(page, `dawn-last${tag}`);
     const quiz = await H.W(() => { try { return JSON.parse(localStorage.getItem('wildlife.v1')).dawn.quiz; } catch (e) { return null; } }); log('quiz kept:', JSON.stringify(quiz)); },
 };
@@ -259,7 +259,7 @@ try {
     const L = await level(page, 7); const H = hand(page, L); await chip(L, 7);
     try { await PATH[7](page, L, H, { tag: `-${RECORDS}` }); } catch (e) { fail(`records ${RECORDS}: ${e.message.split('\n')[0]}`); await shot(page, `records-${RECORDS}-stopped`, false); }
     state = { ...state }; const q3 = state.q3 && state.q3[`-${RECORDS}`]; log(`question 3 with the record ${RECORDS}: ${q3}`);
-    if (RECORDS === 'nowater' && q3 && /your water sample/.test(q3)) fail('question 3 says "your water sample" when Rain on the River was not played');
+    if (RECORDS === 'nowater' && q3 && /Your sample said/.test(q3)) fail('question 3 says "Your sample said" when Rain on the River was not played');
     await ctx.close();
   } else if (SIZES) { // the map and the debrief at four sizes
     OUT = path.join(PICS, 'sizes'); fs.mkdirSync(OUT, { recursive: true }); for (const f of fs.readdirSync(OUT)) fs.unlinkSync(path.join(OUT, f)); shotN = 0;

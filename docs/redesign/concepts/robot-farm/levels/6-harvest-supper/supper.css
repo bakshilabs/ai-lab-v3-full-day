@@ -146,16 +146,70 @@ body.rf-quiz .say { font-size: 21px !important; }
 .rf-field canvas { border-radius: 8px; } .rf-field canvas.portrait { width: 56px !important; height: 56px !important; border-radius: 50%; border: 3px solid #2aa198; }
 .rf-q .dq-place { position: absolute; top: 74px; left: 24px; font: 800 20px/1.1 var(--ui-display); color: #fff; text-shadow: 0 2px 0 rgba(20, 28, 48, .85), 0 0 3px rgba(20, 28, 48, .7); }   /* white with a thin dark edge (owner, 8 Dec 2026) */
 .rf-q .dq-answers.dq-pictures { position: absolute; inset: 0; display: block; pointer-events: none; }
-.rf-q .dq-picans { position: absolute; width: 236px; min-width: 0; left: var(--fx); top: var(--fy); translate: -50% -50%; scale: .2; rotate: -40deg; opacity: 0; pointer-events: none; border-radius: 12px;
+.rf-q .dq-picans { position: absolute; width: 224px; min-width: 0; left: var(--fx); top: var(--fy); translate: -50% -50%; scale: .2; rotate: -40deg; opacity: 0; pointer-events: none; border-radius: 12px;
   box-shadow: 0 6px 0 var(--ui-ink), 0 14px 22px rgba(10, 8, 20, .45);
   transition: left .34s cubic-bezier(.2, .8, .3, 1), top .34s cubic-bezier(.2, .8, .3, 1), scale .34s cubic-bezier(.2, .8, .3, 1.2), rotate .34s, opacity .2s, transform 120ms, background 120ms; }
-.rf-q .dq-picans.down { left: calc(50% + (var(--k) - 1) * 252px); top: calc(100% - 140px); scale: 1; rotate: var(--rot); opacity: 1; }
+.rf-q .dq-picans.down { left: calc(50% + (var(--k) - 1) * 244px); top: calc(100% - 123px); scale: 1; rotate: var(--rot); opacity: 1; }
 .rf-q .dq-picans.ready { pointer-events: auto; }
 .rf-q .dq-picans.down:hover:not(:disabled) { rotate: 0deg; }
 .rf-q .dq-picans.is-meant { rotate: 0deg; scale: 1.06; }
-.rf-q .dq-picans .dq-pic { padding: 6px; } .rf-q .dq-picans .dq-pic canvas { width: 212px !important; height: 159px !important; border-radius: 6px; }
+.rf-q .dq-picans .dq-pic { padding: 6px; } .rf-q .dq-picans .dq-pic canvas { width: 200px !important; height: 150px !important; border-radius: 6px; }
 .rf-q .dq-picans .dq-bar { font: 700 17px/1.22 var(--ui-body); text-align: left; }
 .sup .dq-ans { font: 700 19px/1.28 var(--ui-body); }
 .rf-q .dq-answers.dq-words { position: absolute; right: 24px; top: 50%; translate: 0 -50%; width: min(420px, 38%); }
+
+/* ---- Florence's three questions as thought through again (10 Dec 2026, ../../QUIZ-RETHINK.md) -----------------------------------------------
+   Each question's evidence is a sheet of the book's paper at the top of the picture: a light edge, no dark outline and no shadow, as the shared
+   evidence has. Everything on it only tells: the words are plain ink words with no outline, pill or box; the crate signs and the plank's sign are
+   painted wood, as in Training Table, never yellow; the robot's eye windows keep the dark window and the robot's trim. The marks of question 1,
+   the second window of question 2 and the line of question 3 are in the page from the start and shown only after the answer Florence was looking for. */
+.rf-q .dq-ev { padding: 10px 16px 12px; background: #f7f0e1; border: 2px solid #e6dcc6; border-radius: 16px; box-shadow: none; }
+.rf-q .dq-ev.is-glow { box-shadow: 0 0 0 6px var(--dq-teal, #1fa69a); }
+.rf-ev { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.rf-w { display: block; font: 700 16px/1.25 var(--ui-body); color: var(--ui-ink); text-align: center; background: none; border: 0; box-shadow: none; }
+.rf-w.rf-np { font-weight: 600; font-size: 17px; }
+.sup .rf-ev canvas { border-radius: 8px; }
+.rf-sign { display: block; padding: 3px 10px 4px; margin-bottom: -2px; background: #8a6440; color: #fbf3e2; font: 800 15px/1.15 var(--ui-body); border-radius: 4px; white-space: nowrap; position: relative; z-index: 1; }
+.rf-mark { position: absolute; display: block; line-height: 0; visibility: hidden; opacity: 0; scale: .4; pointer-events: none; z-index: 2; }
+.rf-mark.on { visibility: visible; opacity: 1; scale: 1; transition: scale .35s cubic-bezier(.2, .9, .3, 1.5), opacity .2s; }
+.rf-mark svg { width: 100%; height: 100%; }
+.rf-later { visibility: hidden; opacity: 0; }
+.rf-later.on { visibility: visible; opacity: 1; transition: opacity .45s; }
+.rf-win { position: relative; display: block; line-height: 0; background: #0f1724; border: 6px solid var(--trim); border-radius: 22px; overflow: hidden; flex: none; }
+.sup .rf-win canvas.rf-mos { border-radius: 14px; image-rendering: pixelated; }
+/* Florence's words in the band take the room they need: the tray keeps only the width of its buttons, so that a long reply is wide and the band stays low */
+body.rf-quiz .tray { flex: 0 1 auto; }
+body.rf-quiz .say { flex: 1 1 520px; }
+/* question 1: two tomatoes side by side, each with what Grandad Joe calls it, how sure Pip was, and the crate it ended in */
+.rf-ev1 .rf-cols { display: grid; grid-template-columns: 228px 272px; gap: 26px; align-items: start; }
+.rf-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.rf-pip { display: flex; align-items: center; gap: 8px; min-height: 66px; }
+.rf-pip .rf-w { text-align: left; max-width: 150px; }
+.sup .rf-pip canvas.portrait { width: 62px !important; height: 62px !important; border-radius: 50%; border: 3px solid #f2604f; flex: none; }
+.rf-crate { position: relative; display: flex; flex-direction: column; align-items: center; }
+.rf-way { display: flex; align-items: flex-end; gap: 4px; }
+.rf-arrow { display: block; width: 40px; height: 20px; margin-bottom: 18px; flex: none; } .rf-arrow svg { width: 40px; height: 20px; }
+.rf-ring { width: 48px; height: 48px; left: calc(50% - 24px); bottom: 35px; }
+.rf-cross { width: 22px; height: 22px; left: calc(50% + 12px); bottom: 66px; }
+.rf-tick { width: 26px; height: 26px; left: calc(50% + 22px); bottom: 46px; }
+/* question 2: the muddy lettuce, Digby's eye and, after the answer, the dock as Digby sees it */
+.rf-row2 { display: flex; align-items: flex-start; gap: 12px; }
+.rf-fig { margin: 0; width: 206px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.rf-fig > canvas { margin-top: 15px; }
+.rf-join { display: block; flex: none; width: 26px; height: 4px; margin-top: 88px; border-radius: 2px; background: #1f2a44; }
+/* question 3: Pip's August book over the two rows of the first harvest run */
+.rf-ev3 { position: relative; align-items: stretch; }
+.rf-ev3 > .rf-np { align-self: center; }
+.rf-booktop { display: flex; align-items: center; gap: 14px; }
+.rf-abook { display: flex; gap: 14px; padding: 6px 12px 9px; background: #fbf6ea; border-top: 5px solid var(--trim); border-radius: 8px; }
+.rf-agrp { display: flex; flex-direction: column; align-items: center; gap: 3px; } .rf-alab { font-size: 15px; white-space: nowrap; }
+.rf-aths { display: flex; gap: 5px; }
+.rf-closest { max-width: 130px; text-align: left; }
+.rf-rows3 { display: grid; gap: 8px; }
+.rf-row3 { display: grid; grid-template-columns: 112px 74px 84px 104px; gap: 14px 16px; align-items: center; }
+.rf-row3 .rf-rlab { font: 800 18px/1.15 var(--ui-display); text-align: left; }
+.rf-ev3 .rf-win { border-width: 5px; border-radius: 16px; } .sup .rf-ev3 .rf-win canvas.rf-mos { border-radius: 10px; }
+.rf-lines { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 3; } .rf-lines.on { opacity: 1; transition: opacity .4s; }
+.rf-lines svg { position: absolute; left: 0; top: 0; overflow: visible; }
 
 @media (max-height: 700px) { .book { top: 52%; } .book .head .line { font-size: 15px; } .qcard .q { font-size: 34px; } }
