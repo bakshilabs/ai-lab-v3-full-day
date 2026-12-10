@@ -1,0 +1,2102 @@
+[
+ [
+  "sample-1280x720-q1",
+  "asked",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     168,
+     447
+    ],
+    "answers": [
+     185,
+     430
+    ],
+    "view": [
+     0,
+     571
+    ],
+    "bandRow": true,
+    "tray": [
+     "Give me a hint",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "sample-1280x720-q1",
+  "hint",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     168,
+     447
+    ],
+    "answers": [
+     185,
+     430
+    ],
+    "view": [
+     0,
+     571
+    ],
+    "bandRow": true,
+    "tray": [
+     "Show the question again",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "sample-1280x720-q1",
+  "other",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     168,
+     447
+    ],
+    "answers": [
+     185,
+     430
+    ],
+    "view": [
+     0,
+     571
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Try again",
+     "Go on"
+    ]
+   }
+  }
+ ],
+ [
+  "sample-1280x720-q1",
+  "meant",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     168,
+     447
+    ],
+    "answers": [
+     185,
+     430
+    ],
+    "view": [
+     0,
+     571
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Next question"
+    ]
+   }
+  }
+ ],
+ [
+  "sample-1280x720-q2",
+  "asked",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     123,
+     492
+    ],
+    "answers": [
+     111,
+     504
+    ],
+    "view": [
+     0,
+     571
+    ],
+    "bandRow": true,
+    "tray": [
+     "Give me a hint",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "sample-1280x720-q2",
+  "hint",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     123,
+     492
+    ],
+    "answers": [
+     111,
+     504
+    ],
+    "view": [
+     0,
+     571
+    ],
+    "bandRow": true,
+    "tray": [
+     "Show the question again",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "sample-1280x720-q2",
+  "other",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     123,
+     492
+    ],
+    "answers": [
+     115,
+     500
+    ],
+    "view": [
+     0,
+     571
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Try again",
+     "Go on"
+    ]
+   }
+  }
+ ],
+ [
+  "sample-1280x720-q2",
+  "meant",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     74,
+     520
+    ],
+    "answers": [
+     112,
+     482
+    ],
+    "view": [
+     0,
+     549
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Next question"
+    ]
+   }
+  }
+ ],
+ [
+  "sample-1280x720-q3",
+  "asked",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     175,
+     440
+    ],
+    "answers": [
+     185,
+     430
+    ],
+    "view": [
+     0,
+     571
+    ],
+    "bandRow": true,
+    "tray": [
+     "Give me a hint",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "sample-1280x720-q3",
+  "hint",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     175,
+     440
+    ],
+    "answers": [
+     185,
+     430
+    ],
+    "view": [
+     0,
+     571
+    ],
+    "bandRow": true,
+    "tray": [
+     "Show the question again",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "sample-1280x720-q3",
+  "other",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     175,
+     440
+    ],
+    "answers": [
+     185,
+     430
+    ],
+    "view": [
+     0,
+     571
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Try again",
+     "Go on"
+    ]
+   }
+  }
+ ],
+ [
+  "sample-1280x720-q3",
+  "meant",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     116,
+     478
+    ],
+    "answers": [
+     174,
+     420
+    ],
+    "view": [
+     0,
+     549
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Go on"
+    ]
+   }
+  }
+ ],
+ [
+  "sample-1366x768-q1",
+  "asked",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     213,
+     450
+    ],
+    "answers": [
+     209,
+     454
+    ],
+    "view": [
+     0,
+     619
+    ],
+    "bandRow": true,
+    "tray": [
+     "Give me a hint",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "sample-1366x768-q1",
+  "hint",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     213,
+     450
+    ],
+    "answers": [
+     209,
+     454
+    ],
+    "view": [
+     0,
+     619
+    ],
+    "bandRow": true,
+    "tray": [
+     "Show the question again",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "sample-1366x768-q1",
+  "other",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     213,
+     450
+    ],
+    "answers": [
+     209,
+     454
+    ],
+    "view": [
+     0,
+     619
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Try again",
+     "Go on"
+    ]
+   }
+  }
+ ],
+ [
+  "sample-1366x768-q1",
+  "meant",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     213,
+     450
+    ],
+    "answers": [
+     209,
+     454
+    ],
+    "view": [
+     0,
+     619
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Next question"
+    ]
+   }
+  }
+ ],
+ [
+  "sample-1366x768-q2",
+  "asked",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     167,
+     496
+    ],
+    "answers": [
+     135,
+     528
+    ],
+    "view": [
+     0,
+     619
+    ],
+    "bandRow": true,
+    "tray": [
+     "Give me a hint",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "sample-1366x768-q2",
+  "hint",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     167,
+     496
+    ],
+    "answers": [
+     135,
+     528
+    ],
+    "view": [
+     0,
+     619
+    ],
+    "bandRow": true,
+    "tray": [
+     "Show the question again",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "sample-1366x768-q2",
+  "other",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     167,
+     496
+    ],
+    "answers": [
+     139,
+     524
+    ],
+    "view": [
+     0,
+     619
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Try again",
+     "Go on"
+    ]
+   }
+  }
+ ],
+ [
+  "sample-1366x768-q2",
+  "meant",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     118,
+     545
+    ],
+    "answers": [
+     147,
+     516
+    ],
+    "view": [
+     0,
+     619
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Next question"
+    ]
+   }
+  }
+ ],
+ [
+  "sample-1366x768-q3",
+  "asked",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     199,
+     464
+    ],
+    "answers": [
+     209,
+     454
+    ],
+    "view": [
+     0,
+     619
+    ],
+    "bandRow": true,
+    "tray": [
+     "Give me a hint",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "sample-1366x768-q3",
+  "hint",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     199,
+     464
+    ],
+    "answers": [
+     209,
+     454
+    ],
+    "view": [
+     0,
+     619
+    ],
+    "bandRow": true,
+    "tray": [
+     "Show the question again",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "sample-1366x768-q3",
+  "other",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     199,
+     464
+    ],
+    "answers": [
+     209,
+     454
+    ],
+    "view": [
+     0,
+     619
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Try again",
+     "Go on"
+    ]
+   }
+  }
+ ],
+ [
+  "sample-1366x768-q3",
+  "meant",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     140,
+     502
+    ],
+    "answers": [
+     198,
+     444
+    ],
+    "view": [
+     0,
+     597
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Go on"
+    ]
+   }
+  }
+ ],
+ [
+  "none-1280x720-q1",
+  "asked",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     152,
+     463
+    ],
+    "answers": [
+     185,
+     430
+    ],
+    "view": [
+     0,
+     571
+    ],
+    "bandRow": true,
+    "tray": [
+     "Give me a hint",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "none-1280x720-q1",
+  "hint",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     152,
+     463
+    ],
+    "answers": [
+     185,
+     430
+    ],
+    "view": [
+     0,
+     571
+    ],
+    "bandRow": true,
+    "tray": [
+     "Show the question again",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "none-1280x720-q1",
+  "other",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     152,
+     463
+    ],
+    "answers": [
+     185,
+     430
+    ],
+    "view": [
+     0,
+     571
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Try again",
+     "Go on"
+    ]
+   }
+  }
+ ],
+ [
+  "none-1280x720-q1",
+  "meant",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     152,
+     463
+    ],
+    "answers": [
+     185,
+     430
+    ],
+    "view": [
+     0,
+     571
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Next question"
+    ]
+   }
+  }
+ ],
+ [
+  "none-1280x720-q2",
+  "asked",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     118,
+     497
+    ],
+    "answers": [
+     111,
+     504
+    ],
+    "view": [
+     0,
+     571
+    ],
+    "bandRow": true,
+    "tray": [
+     "Give me a hint",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "none-1280x720-q2",
+  "hint",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     118,
+     497
+    ],
+    "answers": [
+     111,
+     504
+    ],
+    "view": [
+     0,
+     571
+    ],
+    "bandRow": true,
+    "tray": [
+     "Show the question again",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "none-1280x720-q2",
+  "other",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     118,
+     497
+    ],
+    "answers": [
+     115,
+     500
+    ],
+    "view": [
+     0,
+     571
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Try again",
+     "Go on"
+    ]
+   }
+  }
+ ],
+ [
+  "none-1280x720-q2",
+  "meant",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     80,
+     535
+    ],
+    "answers": [
+     123,
+     492
+    ],
+    "view": [
+     0,
+     571
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Next question"
+    ]
+   }
+  }
+ ],
+ [
+  "none-1280x720-q3",
+  "asked",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     159,
+     456
+    ],
+    "answers": [
+     185,
+     430
+    ],
+    "view": [
+     0,
+     571
+    ],
+    "bandRow": true,
+    "tray": [
+     "Give me a hint",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "none-1280x720-q3",
+  "hint",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     159,
+     456
+    ],
+    "answers": [
+     185,
+     430
+    ],
+    "view": [
+     0,
+     571
+    ],
+    "bandRow": true,
+    "tray": [
+     "Show the question again",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "none-1280x720-q3",
+  "other",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     159,
+     456
+    ],
+    "answers": [
+     185,
+     430
+    ],
+    "view": [
+     0,
+     571
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Try again",
+     "Go on"
+    ]
+   }
+  }
+ ],
+ [
+  "none-1280x720-q3",
+  "meant",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     100,
+     494
+    ],
+    "answers": [
+     174,
+     420
+    ],
+    "view": [
+     0,
+     549
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Go on"
+    ]
+   }
+  }
+ ],
+ [
+  "none-1366x768-q1",
+  "asked",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     197,
+     466
+    ],
+    "answers": [
+     209,
+     454
+    ],
+    "view": [
+     0,
+     619
+    ],
+    "bandRow": true,
+    "tray": [
+     "Give me a hint",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "none-1366x768-q1",
+  "hint",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     197,
+     466
+    ],
+    "answers": [
+     209,
+     454
+    ],
+    "view": [
+     0,
+     619
+    ],
+    "bandRow": true,
+    "tray": [
+     "Show the question again",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "none-1366x768-q1",
+  "other",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     197,
+     466
+    ],
+    "answers": [
+     209,
+     454
+    ],
+    "view": [
+     0,
+     619
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Try again",
+     "Go on"
+    ]
+   }
+  }
+ ],
+ [
+  "none-1366x768-q1",
+  "meant",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     197,
+     466
+    ],
+    "answers": [
+     209,
+     454
+    ],
+    "view": [
+     0,
+     619
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Next question"
+    ]
+   }
+  }
+ ],
+ [
+  "none-1366x768-q2",
+  "asked",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     162,
+     501
+    ],
+    "answers": [
+     135,
+     528
+    ],
+    "view": [
+     0,
+     619
+    ],
+    "bandRow": true,
+    "tray": [
+     "Give me a hint",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "none-1366x768-q2",
+  "hint",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     162,
+     501
+    ],
+    "answers": [
+     135,
+     528
+    ],
+    "view": [
+     0,
+     619
+    ],
+    "bandRow": true,
+    "tray": [
+     "Show the question again",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "none-1366x768-q2",
+  "other",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     162,
+     501
+    ],
+    "answers": [
+     139,
+     524
+    ],
+    "view": [
+     0,
+     619
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Try again",
+     "Go on"
+    ]
+   }
+  }
+ ],
+ [
+  "none-1366x768-q2",
+  "meant",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     113,
+     550
+    ],
+    "answers": [
+     147,
+     516
+    ],
+    "view": [
+     0,
+     619
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Next question"
+    ]
+   }
+  }
+ ],
+ [
+  "none-1366x768-q3",
+  "asked",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     183,
+     480
+    ],
+    "answers": [
+     209,
+     454
+    ],
+    "view": [
+     0,
+     619
+    ],
+    "bandRow": true,
+    "tray": [
+     "Give me a hint",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "none-1366x768-q3",
+  "hint",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     183,
+     480
+    ],
+    "answers": [
+     209,
+     454
+    ],
+    "view": [
+     0,
+     619
+    ],
+    "bandRow": true,
+    "tray": [
+     "Show the question again",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "none-1366x768-q3",
+  "other",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     183,
+     480
+    ],
+    "answers": [
+     209,
+     454
+    ],
+    "view": [
+     0,
+     619
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Try again",
+     "Go on"
+    ]
+   }
+  }
+ ],
+ [
+  "none-1366x768-q3",
+  "meant",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     134,
+     529
+    ],
+    "answers": [
+     209,
+     454
+    ],
+    "view": [
+     0,
+     619
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Go on"
+    ]
+   }
+  }
+ ],
+ [
+  "poor-1280x720-q1",
+  "asked",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     168,
+     447
+    ],
+    "answers": [
+     185,
+     430
+    ],
+    "view": [
+     0,
+     571
+    ],
+    "bandRow": true,
+    "tray": [
+     "Give me a hint",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "poor-1280x720-q1",
+  "hint",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     168,
+     447
+    ],
+    "answers": [
+     185,
+     430
+    ],
+    "view": [
+     0,
+     571
+    ],
+    "bandRow": true,
+    "tray": [
+     "Show the question again",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "poor-1280x720-q1",
+  "other",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     168,
+     447
+    ],
+    "answers": [
+     185,
+     430
+    ],
+    "view": [
+     0,
+     571
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Try again",
+     "Go on"
+    ]
+   }
+  }
+ ],
+ [
+  "poor-1280x720-q1",
+  "meant",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     158,
+     436
+    ],
+    "answers": [
+     174,
+     420
+    ],
+    "view": [
+     0,
+     549
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Next question"
+    ]
+   }
+  }
+ ],
+ [
+  "poor-1280x720-q2",
+  "asked",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     123,
+     492
+    ],
+    "answers": [
+     111,
+     504
+    ],
+    "view": [
+     0,
+     571
+    ],
+    "bandRow": true,
+    "tray": [
+     "Give me a hint",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "poor-1280x720-q2",
+  "hint",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     123,
+     492
+    ],
+    "answers": [
+     111,
+     504
+    ],
+    "view": [
+     0,
+     571
+    ],
+    "bandRow": true,
+    "tray": [
+     "Show the question again",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "poor-1280x720-q2",
+  "other",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     123,
+     492
+    ],
+    "answers": [
+     115,
+     500
+    ],
+    "view": [
+     0,
+     571
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Try again",
+     "Go on"
+    ]
+   }
+  }
+ ],
+ [
+  "poor-1280x720-q2",
+  "meant",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     68,
+     533
+    ],
+    "answers": [
+     116,
+     486
+    ],
+    "view": [
+     0,
+     549
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Next question"
+    ]
+   }
+  }
+ ],
+ [
+  "poor-1280x720-q3",
+  "asked",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     175,
+     440
+    ],
+    "answers": [
+     185,
+     430
+    ],
+    "view": [
+     0,
+     571
+    ],
+    "bandRow": true,
+    "tray": [
+     "Give me a hint",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "poor-1280x720-q3",
+  "hint",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     175,
+     440
+    ],
+    "answers": [
+     185,
+     430
+    ],
+    "view": [
+     0,
+     571
+    ],
+    "bandRow": true,
+    "tray": [
+     "Show the question again",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "poor-1280x720-q3",
+  "other",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     175,
+     440
+    ],
+    "answers": [
+     185,
+     430
+    ],
+    "view": [
+     0,
+     571
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Try again",
+     "Go on"
+    ]
+   }
+  }
+ ],
+ [
+  "poor-1280x720-q3",
+  "meant",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     116,
+     478
+    ],
+    "answers": [
+     174,
+     420
+    ],
+    "view": [
+     0,
+     549
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Go on"
+    ]
+   }
+  }
+ ],
+ [
+  "poor-1366x768-q1",
+  "asked",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     213,
+     450
+    ],
+    "answers": [
+     209,
+     454
+    ],
+    "view": [
+     0,
+     619
+    ],
+    "bandRow": true,
+    "tray": [
+     "Give me a hint",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "poor-1366x768-q1",
+  "hint",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     213,
+     450
+    ],
+    "answers": [
+     209,
+     454
+    ],
+    "view": [
+     0,
+     619
+    ],
+    "bandRow": true,
+    "tray": [
+     "Show the question again",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "poor-1366x768-q1",
+  "other",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     213,
+     450
+    ],
+    "answers": [
+     209,
+     454
+    ],
+    "view": [
+     0,
+     619
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Try again",
+     "Go on"
+    ]
+   }
+  }
+ ],
+ [
+  "poor-1366x768-q1",
+  "meant",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     202,
+     439
+    ],
+    "answers": [
+     198,
+     444
+    ],
+    "view": [
+     0,
+     597
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Next question"
+    ]
+   }
+  }
+ ],
+ [
+  "poor-1366x768-q2",
+  "asked",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     147,
+     516
+    ],
+    "answers": [
+     135,
+     528
+    ],
+    "view": [
+     0,
+     619
+    ],
+    "bandRow": true,
+    "tray": [
+     "Give me a hint",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "poor-1366x768-q2",
+  "hint",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     147,
+     516
+    ],
+    "answers": [
+     135,
+     528
+    ],
+    "view": [
+     0,
+     619
+    ],
+    "bandRow": true,
+    "tray": [
+     "Show the question again",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "poor-1366x768-q2",
+  "other",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     147,
+     516
+    ],
+    "answers": [
+     139,
+     524
+    ],
+    "view": [
+     0,
+     619
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Try again",
+     "Go on"
+    ]
+   }
+  }
+ ],
+ [
+  "poor-1366x768-q2",
+  "meant",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     88,
+     553
+    ],
+    "answers": [
+     136,
+     506
+    ],
+    "view": [
+     0,
+     597
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Next question"
+    ]
+   }
+  }
+ ],
+ [
+  "poor-1366x768-q3",
+  "asked",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     199,
+     464
+    ],
+    "answers": [
+     209,
+     454
+    ],
+    "view": [
+     0,
+     619
+    ],
+    "bandRow": true,
+    "tray": [
+     "Give me a hint",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "poor-1366x768-q3",
+  "hint",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     199,
+     464
+    ],
+    "answers": [
+     209,
+     454
+    ],
+    "view": [
+     0,
+     619
+    ],
+    "bandRow": true,
+    "tray": [
+     "Show the question again",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "poor-1366x768-q3",
+  "other",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     199,
+     464
+    ],
+    "answers": [
+     209,
+     454
+    ],
+    "view": [
+     0,
+     619
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Try again",
+     "Go on"
+    ]
+   }
+  }
+ ],
+ [
+  "poor-1366x768-q3",
+  "meant",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     140,
+     502
+    ],
+    "answers": [
+     198,
+     444
+    ],
+    "view": [
+     0,
+     597
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Go on"
+    ]
+   }
+  }
+ ],
+ [
+  "farm-1280x720-q3",
+  "asked",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     175,
+     440
+    ],
+    "answers": [
+     185,
+     430
+    ],
+    "view": [
+     0,
+     571
+    ],
+    "bandRow": true,
+    "tray": [
+     "Give me a hint",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "farm-1280x720-q3",
+  "hint",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     175,
+     440
+    ],
+    "answers": [
+     185,
+     430
+    ],
+    "view": [
+     0,
+     571
+    ],
+    "bandRow": true,
+    "tray": [
+     "Show the question again",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "farm-1280x720-q3",
+  "other",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     175,
+     440
+    ],
+    "answers": [
+     185,
+     430
+    ],
+    "view": [
+     0,
+     571
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Try again",
+     "Go on"
+    ]
+   }
+  }
+ ],
+ [
+  "farm-1280x720-q3",
+  "meant",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     83,
+     483
+    ],
+    "answers": [
+     160,
+     406
+    ],
+    "view": [
+     0,
+     522
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Go on"
+    ]
+   }
+  }
+ ],
+ [
+  "farm-1366x768-q3",
+  "asked",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     199,
+     464
+    ],
+    "answers": [
+     209,
+     454
+    ],
+    "view": [
+     0,
+     619
+    ],
+    "bandRow": true,
+    "tray": [
+     "Give me a hint",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "farm-1366x768-q3",
+  "hint",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     199,
+     464
+    ],
+    "answers": [
+     209,
+     454
+    ],
+    "view": [
+     0,
+     619
+    ],
+    "bandRow": true,
+    "tray": [
+     "Show the question again",
+     "Skip the questions"
+    ]
+   }
+  }
+ ],
+ [
+  "farm-1366x768-q3",
+  "other",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     199,
+     464
+    ],
+    "answers": [
+     209,
+     454
+    ],
+    "view": [
+     0,
+     619
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Try again",
+     "Go on"
+    ]
+   }
+  }
+ ],
+ [
+  "farm-1366x768-q3",
+  "meant",
+  {
+   "bad": [],
+   "m": {
+    "evidence": [
+     120,
+     521
+    ],
+    "answers": [
+     198,
+     444
+    ],
+    "view": [
+     0,
+     597
+    ],
+    "bandRow": true,
+    "tray": [
+     "Skip the questions",
+     "Go on"
+    ]
+   }
+  }
+ ]
+]

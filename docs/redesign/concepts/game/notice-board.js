@@ -7,7 +7,7 @@ import { SAMPLE } from './records.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const MARK = { g: '✓', f: '–', p: '✕' };
-export const LAND = 0, FOOD = 3, SCHOOL = 5;
+export const LAND = 0, GETTING_AROUND = 1, FOOD = 3, SCHOOL = 5;
 const played = (r) => !!(r && r.plans && r.plans.length && Number.isInteger(r.pick) && r.plans[r.pick]);
 const kept = (r) => r.plans[r.pick];
 // the plan that the child tried and did not keep, or the first one tried when the child went back to it: the "first plan" of "you tried ... and then kept ..."
@@ -63,31 +63,90 @@ function wydTwo(recs, names, F) {
   if (F.none) return { empty: true, text: notPlayed(names) };
   return { id: 'six2', pic: six(recs, names), big: bigSix(recs, names), text: "You tested Florence's plans in every place before you chose." }; }
 
-// ---- Florence's three questions ------------------------------------------------------------------------------------------------------------------
-// Each gives what question() in ../debrief/debrief.js needs, and the place whose windows flash after the answer Florence was looking for (-1: every place)
+// ---- Florence's three questions (rethought on 10 Dec 2026: QUIZ-RETHINK.md section 2, words from QUIZ-WORDS.md items 5 to 19, copied word for word) --------------
+// Each gives what question() in ../debrief/debrief.js needs: the evidence, the question, the answers, which answers Florence is looking for (worked out from the marks
+// in the record, never written in), her replies, the hint for the button (clue) and the hints after another answer (hint), and the place whose windows flash (place).
 const hopIn = (el, sel) => el.querySelectorAll(sel).forEach((t, k) => { t.classList.remove('et-hop'); void t.offsetWidth; t.style.animationDelay = `${k * 0.32}s`; t.classList.add('et-hop'); });
-export function questions(recs, names) { const F = facts(recs, names), land = F.done[LAND] ? recs[LAND] : SAMPLE[LAND], food = F.done[FOOD] ? recs[FOOD] : SAMPLE[FOOD];
-  const q1 = { place: LAND, ask: 'Look at your sentence and my three plans. How did I help you plan the land?', kind: 'words',
-    evidence: { pic: `<div class="et-q1">${F.done[LAND] ? strip(recs[LAND]) : `<span class="et-strip is-gap">${esc(notPlayed([names[LAND]]))}</span>`}<span class="et-three">${land.plans.map((p) => tag(p)).join('')}</span></div>`, move: (el) => hopIn(el, '.et-three .et-tag') },
-    answers: [{ text: 'You suggested plans. I tested them and chose.' }, { text: 'You chose the plan for me.' }, { text: 'You built the town without me.' }], right: 0,
-    yes: () => `Yes. You asked, I suggested three plans, and you tested them.${F.done[LAND] ? ` You chose ${kept(recs[LAND]).name}.` : ''}`,
-    hint: 'Look at who did what. Who pressed the test button, and who chose?' };
-  const q2 = { place: FOOD, ask: 'The town needed a short journey for its food, and food all year. Click a plan where one went well and the other did not.', kind: 'pictures',
-    evidence: { pic: `<div class="et-q2">${food.plans.map((p, i) => card(p, food.rows[i], true, `et-fc" data-i="${i}`)).join('')}</div>` },
-    answers: food.plans.map((p, i) => ({ text: p.name, pic: `<span class="et-pa">${p.icon || ''}<span>${food.rows[i].map((x) => `<span class="et-row"><span class="et-check">${esc(x.check)}.</span>${x.evidence ? `<span class="et-ev">${x.evidence}</span>` : ''}</span>`).join('')}</span></span>` })), right: [0, 1],
-    yes: (i) => `Yes. ${i === 0 ? 'The gardens were close, but had little food in winter.' : 'The big farm had food all year, but its food came a long way.'} Those two needs pulled against each other.${F.done[FOOD] ? ` You kept ${kept(recs[FOOD]).name}.` : ''}`,
-    hint: 'The indoor farm did well on both checks. Look for a card where one check went well and the other did not.',
-    // the two rows of the chosen card pulse in turn
-    pulse: (el, i) => { const c = el.querySelector(`.et-fc[data-i="${i}"]`); if (c) hopIn(c, '.et-row'); } };
-  const wyd = wydTwo(recs, names, F);
-  const q3 = { place: F.changed >= 0 ? F.changed : F.asked >= 0 ? F.asked : -1, ask: 'What did you do to end up with a good plan?', kind: 'words',
-    evidence: { pic: `<div class="et-q3">${wyd.empty ? `<span class="et-strip is-gap">${esc(wyd.text)}</span>` : wyd.pic}<p class="et-qtext">${wyd.empty ? '' : esc(wyd.text)}</p></div>`,
-      move: (el) => { const a = el.querySelector('.et-arrow'); if (a) { a.classList.remove('is-draw'); void a.offsetWidth; a.classList.add('is-draw'); } else hopIn(el, '.et-cell'); } },
-    answers: [{ text: 'I looked at what the test showed, and then I chose or changed the plan.' }, { text: 'I took the first plan without looking.' }, { text: 'I asked Florence to choose.' }], right: 0,
-    yes: () => { if (F.changed >= 0) { const r = recs[F.changed]; return `Yes. In ${names[F.changed]} you tried ${r.plans[otherTried(r)].name}, saw what changed, and kept ${kept(r).name}.`; }
-      if (F.asked >= 0) return `Yes. In ${names[F.asked]} you asked me again, and my plans changed.`;
-      return `Yes.${F.none ? '' : ' You tested my plans in every place before you chose.'} Next time, press 'Try another plan' to compare two plans in the town.`; },
-    hint: 'Think about the test. What did you look at before you chose?' };
+const later = (ms, fn) => setTimeout(fn, ms);
+const pulse = (t) => { if (!t) return; t.classList.remove('et-pulse'); void t.offsetWidth; t.classList.add('et-pulse'); };
+const allGood = (rows) => !!(rows && rows.length && rows.every((x) => x.mark === 'g'));
+const hasAllGood = (r) => !!(r && r.rows && r.rows.some(allGood));
+const notTick = (rows) => (rows || []).find((x) => x.mark !== 'g');
+const q = (name) => `“${name}”`;
+// the words the child chose in a sentence, joined
+const chosen = (r) => r.sentence.filter((s) => s && typeof s === 'object').map((s) => s.word).filter(Boolean).join(' and ');
+// the caption of a piece of evidence: the words of its aria-label, shown as visible words under the bar (QUIZ-RETHINK.md item 8)
+const caption = (html) => { const m = /aria-label="([^"]*)"/.exec(html || ''); return m ? m[1].replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&') : ''; };
+// in the Food level's "Food all year" picture, each season stands on its own line with a small plain label beside the sun and the snowflake (QUIZ-WORDS.md item 19)
+const SEASON = ['Summer', 'Winter'];
+function seasons(html) { if (typeof document === 'undefined') return html; const t = document.createElement('template'); t.innerHTML = html || ''; const bars = [...t.content.querySelectorAll('.mbar')]; if (bars.length !== 2) return html;
+  bars.forEach((b, k) => { const icon = b.previousElementSibling && b.previousElementSibling.tagName.toLowerCase() === 'svg' ? b.previousElementSibling : null, line = document.createElement('span'); line.className = 'et-season-line';
+    b.parentNode.insertBefore(line, icon || b); if (icon) line.append(icon); line.insertAdjacentHTML('beforeend', `<small class="et-season">${SEASON[k]}</small>`); line.append(b); });
+  for (const n of [...t.content.querySelectorAll('*')].flatMap((e) => [...e.childNodes])) if (n.nodeType === 3 && !n.textContent.trim()) n.remove();
+  const box = document.createElement('div'); box.append(t.content.cloneNode(true)); return box.innerHTML; }
+// one result card of the questions: the plan's picture and its two lines, and for each row the check's name, its evidence picture, the caption where asked for,
+// and the row's sentence and mark, which stay hidden until the card has the class is-shown (QUIZ-RETHINK.md item 8). The card of the Mission Debrief is card() above
+const qrow = (x, o) => `<span class="et-qrow"><span class="et-check">${esc(x.check)}.</span><i class="mark ${x.mark}">${MARK[x.mark] || ''}</i>${x.evidence ? `<span class="et-ev">${o.seasons ? seasons(x.evidence) : x.evidence}</span>` : ''}${o.caption && caption(x.evidence) ? `<span class="et-cap">${esc(caption(x.evidence))}</span>` : ''}<span class="et-says">${esc(x.text)}</span></span>`;
+const qcard = (p, rows, i, o = {}) => `<div class="et-qc${o.shown ? ' is-shown' : ''}" data-i="${i}"><span class="et-qhead">${p.icon || ''}<span><b>${esc(p.lines[0] || p.name)}</b>${p.lines[1] ? `<b class="et-l2">${esc(p.lines[1])}</b>` : ''}</span></span>${rows.map((x) => qrow(x, o)).join('')}</div>`;
+
+export function questions(recs, names) { const F = facts(recs, names);
+
+  // ---- question 1: Land. Why did the homes on the hill stay dry? The record is used only when the level's three plans are the ones the answers are written for
+  const sameLand = (r) => r.plans.length === SAMPLE[LAND].plans.length && r.plans.every((p, i) => p.name === SAMPLE[LAND].plans[i].name);
+  const landMine = F.done[LAND] && sameLand(recs[LAND]), land = landMine ? recs[LAND] : SAMPLE[LAND];
+  const q1 = { place: LAND, kind: 'words',
+    ask: landMine ? 'You made it rain, and the river rose. Which of these kept the homes dry?' : 'When the river rises, which of these keeps homes dry?',
+    evidence: { pic: `<div class="et-q1n">${F.done[LAND] ? '' : `<p class="et-qnote">${esc(notPlayed([names[LAND]]))}</p>`}<div class="et-qcards et-n3">${land.plans.map((p, i) => qcard(p, land.rows[i], i, { shown: true })).join('')}</div></div>`,
+      // the second lines of the far meadow and the far hill are underlined one after the other, and the hill's card hops once
+      move: (el) => { const c = el.querySelectorAll('.et-qc'); [1, 2].forEach((k, n) => later(n * 700, () => { const l = c[k] && c[k].querySelector('.et-l2'); if (l) l.classList.add('is-under'); }));
+        later(1400, () => { if (c[2]) { c[2].classList.remove('et-hop'); void c[2].offsetWidth; c[2].classList.add('et-hop'); } }); } },
+    answers: [{ text: 'Building far from the river.' }, { text: 'Building high up.' }, { text: 'Building on a raised bank.' }], right: 1,
+    yes: () => { if (!landMine) return 'Yes. Building high up keeps homes dry. The far meadow is far from the river too, but it is low, and the water reaches it.';
+      const r = recs[LAND], x = notTick(r.rows[r.pick]); return `Yes. Building high up kept the homes dry. The far meadow was far from the river too, but it is low, and the water reached it. You asked for land that is ${chosen(r)}, and you kept ${q(kept(r).name)}.${x ? ` ${x.text}` : ''}`; },
+    clue: 'Look at the far meadow. It is far from the river. What happened to its homes?',
+    hint: (i) => (i === 0 ? 'The far meadow was far from the river too. Look at what the water did there.' : 'Look at the homes beside the river. What did the river do to their bank?') };
+
+  // ---- question 2: Getting around. Which plan did both things? Florence is looking for every plan whose rows are all ticks
+  const gaMine = F.done[GETTING_AROUND] && hasAllGood(recs[GETTING_AROUND]), ga = gaMine ? recs[GETTING_AROUND] : SAMPLE[GETTING_AROUND];
+  const both = ga.plans.map((_, i) => i).filter((i) => allGood(ga.rows[i]));
+  const gaStrip = gaMine ? strip(ga) : `${F.done[GETTING_AROUND] ? '' : `<p class="et-qnote">${esc(notPlayed([names[GETTING_AROUND]]))}</p>`}<span class="et-strip">${esc(String(SAMPLE[GETTING_AROUND].sentence[0]).replace(/^(.*?\.)\s.*$/, '$1'))}</span>`;
+  const gaEnd = (i) => { const r = recs[GETTING_AROUND], k = r.pick, a = otherTried(r), x = allGood(r.rows[k]) ? null : notTick(r.rows[k]), tail = x ? ` ${x.text}` : '';
+    if (a !== undefined) return `You tried ${q(r.plans[a].name)} first, and then kept ${q(kept(r).name)}.${tail}`;
+    if (k === i) return 'You kept it.'; return `You kept ${q(kept(r).name)}.${tail}`; };
+  const q2 = { place: GETTING_AROUND, kind: 'pictures',
+    ask: 'The town wanted people to walk to the shops, and it wanted to keep its old trees. Which plan did both?',
+    evidence: { pic: `<div class="et-q2n">${gaStrip}<div class="et-qcards et-n3">${ga.plans.map((p, i) => qcard(p, ga.rows[i], i, { caption: true })).join('')}</div></div>`,
+      // the ticks, dashes and crosses appear on the three columns, one column after another
+      move: (el) => el.querySelectorAll('.et-qc').forEach((c, k) => later(k * 450, () => c.classList.add('is-shown'))) },
+    answers: ga.plans.map((p) => ({ text: p.name, pic: `<span class="et-pa2">${p.icon || ''}</span>` })), right: both,
+    yes: (i) => { const [a, b] = ga.rows[i].map((x) => x.text); return gaMine ? `Yes. ${a} ${b} I suggested all three plans, and your test showed which one did both. ${gaEnd(i)}` : `Yes. ${a} ${b} I suggested all three plans, and the test showed which one did both.`; },
+    clue: 'Take one need at a time. First find the plans where all ten old trees stayed. Then look at the walking in those plans.',
+    hint: (i) => { const x = notTick(ga.rows[i]); return `${x ? `${x.text} ` : ''}Look for the plan where both bars are full.`; },
+    // the two bars of the chosen plan pulse in turn, after the marks have appeared
+    pulse: (el, i) => { const c = el.querySelector(`.et-qc[data-i="${i}"]`); if (c) c.querySelectorAll('.et-ev').forEach((t, k) => later(1500 + k * 600, () => pulse(t))); } };
+
+  // ---- question 3: Food. What did the indoor farm do better? The right-hand card is the plan that is good on every check; the left-hand card is the plan the child
+  // kept if it is not that one, otherwise the plan the child tried and did not keep, otherwise plan 0
+  const foodMine = F.done[FOOD] && hasAllGood(recs[FOOD]), food = foodMine ? recs[FOOD] : SAMPLE[FOOD];
+  const R = food.plans.findIndex((_, i) => allGood(food.rows[i]));
+  let L = 0; if (foodMine) { const r = recs[FOOD], a = otherTried(r); L = !allGood(r.rows[r.pick]) ? r.pick : a !== undefined ? a : 0; }
+  if (L === R) L = food.plans.findIndex((_, i) => !allGood(food.rows[i]));
+  // the answers stand for checks: answer 0 is "Food all year" (winter), answer 1 is "Short journey", answer 2 (summer) is never one Florence is looking for
+  const rowOf = (ans) => food.rows[L].findIndex((x) => (ans === 1 ? /journey/i.test(x.check) : /all year/i.test(x.check)));
+  const differ = [0, 1].filter((ans) => { const d = rowOf(ans); return d >= 0 && food.rows[L][d].mark !== 'g'; });
+  const foodEnd = () => { const r = recs[FOOD], a = otherTried(r); if (r.pick === L) return `You kept ${q(food.plans[L].name)}.`;
+    if (r.pick === R && a === L) return `You tried ${q(food.plans[L].name)} first, and then kept the indoor farm.`; return 'You kept the indoor farm.'; };
+  const q3 = { place: FOOD, kind: 'words',
+    ask: `Look at ${q(food.plans[L].name)} and the indoor farm. What did the indoor farm do better?`,
+    evidence: { pic: `<div class="et-q3n">${F.done[FOOD] ? '' : `<p class="et-qnote">${esc(notPlayed([names[FOOD]]))}</p>`}<div class="et-qcards et-n2">${[L, R].map((k) => qcard(food.plans[k], food.rows[k], k, { seasons: true })).join('')}</div></div>`,
+      // the row that differs pulses on the left-hand card and then on the right-hand card, and then the marks appear on both cards
+      move: (el) => { const c = el.querySelectorAll('.et-qc'), d = differ.map(rowOf); [0, 1].forEach((n) => later(n * 700, () => d.forEach((k) => pulse(c[n] && c[n].querySelectorAll('.et-qrow')[k]))));
+        later(1500, () => c.forEach((x) => x.classList.add('is-shown'))); } },
+    answers: [{ text: 'The indoor farm gave food in winter too.' }, { text: 'The indoor farm’s food had a shorter journey.' }, { text: 'The indoor farm gave more food in summer.' }], right: differ.length ? differ : [0],
+    yes: (i) => { const d = rowOf(i), a = food.rows[L][d].text, b = food.rows[R][d].text;
+      return foodMine ? `Yes. ${a} ${b} I suggested both plans, and your test showed the difference. ${foodEnd()}` : `Yes. ${a} ${b} I suggested both plans, and the test showed the difference.`; },
+    clue: 'Look at one row at a time. Find the row where the two pictures are different.',
+    hint: (i) => (i === 2 ? 'Both plans were full in summer. Look at the other pictures.' : i === 1 ? 'Both journeys were short. Look at the winter picture.' : 'Both plans had food in winter. Look at the journey pictures.') };
   return [q1, q2, q3]; }
 
 // ---- the town notice board: a paper sheet with four pins, on two wooden posts, under a small roof --------------------------------------------------

@@ -45,7 +45,7 @@ const W = {
   breakLine: 'It is time for a break. The next town opens next week.',
   // the Mission Debrief and Florence's three questions: the plan's placeholders, word for word (docs/redesign/DEBRIEF-AND-QUIZ.md, 7 Dec 2026)
   debriefSay: 'Here is your mission debrief. It shows what happened, and what you did.', threeQ: "Florence's three questions",
-  qLead: 'I have three questions about today. There is no score. If you are not sure, I will give you a hint.', thanks: 'Thank you. Those were my three questions.',
+  qLead: 'I have three questions about today. There is no score. If you are not sure, press “Give me a hint”.',   // QUIZ-WORDS.md item 4 (10 Dec 2026) thanks: 'Thank you. Those were my three questions.',
 };
 // a small picture for each job: a map with a pin, a drawing of a home, and a bridge
 const INK = 'fill="none" stroke="#1f2a44" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
