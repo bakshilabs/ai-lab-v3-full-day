@@ -51,20 +51,68 @@ body.pc-debrief #ov > .port, body.pc-quiz #ov > .port, body.pc-debrief #ov > svg
 .pc-q .dq-picans .dq-pic svg { display: block; width: 100%; height: 62px; }
 .pc-q .dq-picans .dq-bar { font-size: 17px; }
 .pc-q .dq-answers.dq-pictures { gap: 9px; }
-.pc-q3 .pc-strip img { height: 150px; }
-.pc-q3 .pc-tries { display: block; width: 100%; height: 200px; }
 .pc-gap { margin: 0; padding: 18px; border: 3px dashed var(--ui-ink-soft); border-radius: 10px; font: 600 18px/1.3 var(--ui-body); color: var(--ui-ink-soft); }
 
 /* the small movements of the evidence after the answer Florence was looking for */
-.pc-ring.pc-go { animation: pc-ring 900ms ease-in-out 2 both; transform-box: fill-box; transform-origin: center; }
-@keyframes pc-ring { 50% { transform: scale(1.35); stroke-width: 6; } }
 .pc-jar.pc-go { animation: pc-hop 520ms var(--ui-ease-pop) both; }
-.pc-strip img.pc-go, .pc-tries rect.pc-go { animation: pc-hop 520ms var(--ui-ease-pop) both; }
-.pc-strip img:nth-child(2), .pc-tries rect:nth-child(2) { animation-delay: .3s; } .pc-strip img:nth-child(3), .pc-tries rect:nth-child(3) { animation-delay: .6s; }
-.pc-strip img:nth-child(4), .pc-tries rect:nth-child(4) { animation-delay: .9s; } .pc-strip img:nth-child(5) { animation-delay: 1.2s; }
 @keyframes pc-hop { 40% { transform: translateY(-10px); } 70% { transform: translateY(2px); } }
-@media (prefers-reduced-motion: reduce) { .pc-go { animation: none !important; } }
+/* ---- the evidence of the three questions as thought through again (10 Dec 2026, ../../QUIZ-RETHINK.md). Every caption and label is plain words with
+   no outline, pill, box or yellow fill, and none is smaller than 14 pixels ---------------------------------------------------------------------- */
+.pc-qnote { margin: 0 0 8px; font: 700 16px/1.25 var(--ui-body); color: var(--ui-ink-soft); }
+/* question 1: the four sky cards of day 1 in one row; the evidence takes more of the width, because four cards stand side by side */
+.dq-q.pc-q.pc-qq1 { grid-template-columns: minmax(0, 1.75fr) minmax(290px, 1fr); }
+.pc-skies { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.pc-sky { display: flex; flex-direction: column; gap: 4px; padding: 8px 8px 9px; background: #fffdf6; border: 1px solid #ddd2b8; border-radius: 8px; }
+.pc-sky-name { font: 800 18px/1.1 var(--ui-display); color: var(--ui-ink); }
+.pc-q .dq-ev svg.pc-skypic { width: 100%; height: auto; max-height: none; border-radius: 4px; }
+.pc-sky-line { font: 600 15px/1.25 var(--ui-body); color: var(--ui-ink); min-height: 2.5em; }
+.pc-sky-sure { font: 800 18px/1.2 var(--ui-body); color: var(--ui-ink); }
+.pc-sky.is-unsure .pc-sky-sure { color: #8a3d12; }
+.pc-u { background-image: linear-gradient(currentColor, currentColor); background-repeat: no-repeat; background-position: 0 100%; background-size: 0 3px; transition: background-size 500ms ease-out; padding-bottom: 2px; }
+.pc-u.is-under { background-size: 100% 3px; }
+.pc-sky-row { display: flex; flex-direction: column; gap: 1px; margin-top: 3px; }
+.pc-sky-lab { font: 600 14px/1.15 var(--ui-body); color: var(--ui-ink-soft); }
+.pc-jrow { display: flex; align-items: center; gap: 5px; }
+.pc-q .dq-ev .pc-jrow svg { flex: 1 1 auto; width: auto; min-width: 0; height: 16px; max-height: none; }
+.pc-jnum { flex: none; min-width: 1.3em; text-align: right; font: 800 16px/1 var(--ui-body); color: var(--ui-ink); }
+.pc-sky-row.pc-go { animation: pc-hop 520ms var(--ui-ease-pop) both; }
+
+/* question 2: the Jar Hall's day with the hours, the two numbers of the evening, the two lines of words and the Old Engine */
+.pc-q .dq-ev svg.pc-day { max-height: 270px; }
+.pc-day .pc-hour { font: 700 17px var(--ui-body); fill: #f3ead8; }
+.pc-day .pc-big { font: 800 34px var(--ui-display); fill: #ffffff; }
+.pc-jar { transform-box: fill-box; transform-origin: center bottom; }
+.pc-bead { opacity: 0; }
+.pc-bead.pc-go { animation: pc-bead 900ms ease-out both; }
+@keyframes pc-bead { 0% { opacity: 0; transform: translateX(-50px); } 30% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+.pc-eve { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 8px; }
+.pc-lines { margin: 0; display: flex; flex-direction: column; gap: 4px; font: 700 17px/1.25 var(--ui-body); color: var(--ui-ink); }
+.pc-engbox { display: flex; align-items: center; gap: 6px; flex: none; }
+.pc-q .dq-ev svg.pc-eng2 { width: 150px; height: auto; }
+.pc-englab { font: 700 16px/1.2 var(--ui-body); color: var(--ui-ink); }
+.pc-puff { transform-box: fill-box; transform-origin: center; }
+.pc-puff.pc-go { animation: pc-puff 700ms ease-out both; }
+@keyframes pc-puff { 40% { transform: scale(1.35); } }
+
+/* question 3: the night at 1:00 */
+.pc-qw3 { display: flex; flex-direction: column; gap: 6px; }
+.pc-clock { align-self: flex-start; font: 800 40px/1 var(--ui-display); letter-spacing: 2px; color: var(--ui-ink); font-variant-numeric: tabular-nums; }
+.pc-night { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.pc-nl, .pc-nr { display: flex; flex-direction: column; gap: 8px; }
+.pc-part { display: flex; flex-direction: column; gap: 3px; }
+.pc-cap { font: 700 16px/1.25 var(--ui-body); color: var(--ui-ink); }
+.pc-gauge .pc-gnum { font: 800 64px var(--ui-display); fill: #7cf0c0; font-variant-numeric: tabular-nums; }
+.pc-gauge { transform-origin: center; }
+.pc-gauge.pc-tap { animation: pc-tap 420ms var(--ui-ease-pop) both; }
+@keyframes pc-tap { 30% { transform: translate(-3px, 2px) rotate(-1.5deg); } 60% { transform: translate(2px, -1px) rotate(1deg); } }
+.pc-hall .pc-hnum { font: 800 28px var(--ui-display); fill: #ffffff; }
+.pc-hall.pc-light { animation: pc-light 700ms ease-out both; }
+@keyframes pc-light { from { filter: brightness(.3); } to { filter: none; } }
+.pc-q .dq-ev .pc-qw3 svg { max-height: none; }
+
+@media (prefers-reduced-motion: reduce) { .pc-go, .pc-tap, .pc-light { animation: none !important; } .pc-bead { opacity: 1; } }
+
 
 /* a big screen (1920 by 1080): the board and the questions are drawn larger, so that they fill the picture as they do on a laptop */
 @media (min-width: 1600px) and (min-height: 950px) { .pc-hang { zoom: 1.3; } .dq-q.pc-q { left: 80px; right: 80px; top: 90px; bottom: 40px; }
-  .pc-q .dq-ans { font-size: 21px; } .pc-q .dq-picans .dq-bar { font-size: 20px; } .pc-q .dq-picans .dq-pic svg { height: 90px; } .pc-q .dq-ev svg { max-height: 460px; } .pc-q3 .pc-strip img { height: 220px; } .pc-q .dq-place { font-size: 21px; } }
+  .pc-q .dq-ans { font-size: 21px; } .pc-q .dq-picans .dq-bar { font-size: 20px; } .pc-q .dq-picans .dq-pic svg { height: 90px; } .pc-q .dq-ev svg { max-height: 460px; } .pc-q .dq-place { font-size: 21px; } }

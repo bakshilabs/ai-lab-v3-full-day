@@ -44,7 +44,7 @@ body.quiz .tray { flex: 0 0 auto; flex-wrap: nowrap; margin-left: auto; }
 .sr-paper .dq-card { padding: 12px 10px 8px; }
 .sr-paper .dq-card.is-empty .dq-text { color: var(--ui-ink-soft); }
 /* the two days: a board of four counts with their small pictures, as the rule book had them */
-.sr-paper .day, .dq-bigcard .day, .sr-q1 .day { display: block; }
+.sr-paper .day, .dq-bigcard .day, .sr-q1n .day { display: block; }
 .day > b { display: block; margin-bottom: 4px; font: 800 calc(19px * var(--k, 1)) / 1.1 var(--ui-display); }
 .day ul { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; font: 700 max(14px, calc(16px * var(--k, 1))) / 1.2 var(--ui-body); }
 .day li { display: flex; align-items: center; gap: 6px; } .day svg { width: 22px; height: 22px; flex: none; }
@@ -75,17 +75,7 @@ body.quiz .tray { flex: 0 0 auto; flex-wrap: nowrap; margin-left: auto; }
 .dq-q.sr-q { top: var(--srtop, 72px); bottom: 16px; grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr); }
 .sr-q .dq-ev { position: relative; background: var(--ui-paper); border: 4px solid var(--ui-ink); border-radius: 18px; box-shadow: 0 8px 0 var(--ui-shade), 0 18px 40px rgba(5, 8, 20, .45); padding: 16px 18px; max-height: 100%; overflow: hidden; }
 .sr-q .dq-place { padding: 5px 12px 6px; background: rgba(255, 250, 240, .94); border-radius: 10px; }
-.sr-q1 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; } .sr-q1.is-one { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .sr-q1 .sr-same { margin: 0; align-self: center; font: 600 19px/1.3 var(--ui-body); }
-.sr-q1 .day { padding: 10px 12px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 12px; }
-.sr-q1 .day > b { font-size: 22px; } .sr-q1 .day ul { font-size: 19px; } .sr-q1 .day svg { width: 26px; height: 26px; }
 .sr-gapcard { display: block; padding: 14px 12px; border: 3px dashed var(--ui-ink-soft); border-radius: 12px; font: 600 17px/1.3 var(--ui-body); color: var(--ui-ink-soft); }
-.sr-q2 .sr-minihead { display: flex; align-items: center; gap: 10px; margin: -16px -18px 8px; padding: 6px 16px; background: var(--fleet); border-bottom: 3px solid var(--ui-ink); }
-.sr-q2 .sr-minihead svg { width: 44px; height: 32px; padding: 2px; background: #fff; border: 2px solid var(--ui-ink); border-radius: 8px; } .sr-q2 .sr-minihead b { font: 800 20px/1.1 var(--ui-display); }
-.sr-q2 .sr-rules { font-size: 16px; }
-.sr-q3 { display: flex; flex-direction: column; gap: 10px; }
-.sr-taxi { display: block; width: 100%; height: auto; max-height: min(340px, calc(100vh - 380px)); border-radius: 12px; }
-.sr-taxi .sr-cab { transition: transform 1.6s cubic-bezier(.45, .05, .3, 1); }
-.sr-taxi.back .sr-cab { transform: translate(-38px, -54px); } .sr-taxi .sr-guide { transition: opacity .4s; } .sr-taxi.back .sr-guide { opacity: 0; }
 /* the slips of the second question: two drones on a paper slip; the child's own rule has a measured gap that opens to the child's gap */
 .sr-slip { display: flex; align-items: center; justify-content: center; min-height: 58px; padding: 6px 10px; background: #fffef8; background-image: repeating-linear-gradient(180deg, transparent 0 15px, #e6dcc6 15px 17px); }
 .sr-pair { display: flex; align-items: center; gap: 0; } .sr-pair .sr-dr { width: 46px; height: 34px; }
@@ -94,7 +84,6 @@ body.quiz .tray { flex: 0 0 auto; flex-wrap: nowrap; margin-left: auto; }
 .sr-meas::before, .sr-meas::after { content: ''; position: absolute; top: 3px; width: 3px; height: 15px; background: var(--ui-ink); } .sr-meas::before { left: 0; } .sr-meas::after { right: 0; }
 .sr-slip.is-rule .sr-meas { width: var(--gap); } .sr-slip.is-rule.apart .sr-meas { animation: sr-gap 1.6s ease-in-out; }
 @keyframes sr-gap { 0% { width: 6px; } 100% { width: var(--gap); } }
-.sr-fog { display: grid; place-items: center; width: 34px; height: 34px; margin: 0 4px; border: 2px dashed var(--ui-ink-soft); border-radius: 50%; font: 800 20px/1 var(--ui-display); color: var(--ui-ink-soft); }
 .sr-q .dq-picans .dq-bar { font-size: 17px; }
 /* the reward: three drones of the child's colour loop once over the page */
 .sr-loop { position: absolute; z-index: 8; width: 0; height: 0; pointer-events: none; }
@@ -104,14 +93,60 @@ body.quiz .tray { flex: 0 0 auto; flex-wrap: nowrap; margin-left: auto; }
 
 /* a big screen (1920 by 1080): the questions are drawn larger, so that they fill the picture as they do on a laptop */
 @media (min-width: 1600px) and (min-height: 950px) { .sr-q .dq-ans { font-size: 22px; min-height: 84px; } .sr-q .dq-picans .dq-bar { font-size: 21px; } .sr-q .dq-place { font-size: 22px; }
-  .sr-q1 .day > b { font-size: 28px; } .sr-q1 .day ul { font-size: 24px; } .sr-q1 .day svg { width: 32px; height: 32px; } .sr-q2 .sr-rules { font-size: 21px; } .sr-q2 .sr-minihead b { font-size: 26px; }
-  .sr-pair .sr-dr { width: 60px; height: 44px; } .sr-slip { min-height: 74px; } .sr-gapcard { font-size: 21px; } .sr-taxi { max-height: min(520px, calc(100vh - 380px)); } }
-@media (prefers-reduced-motion: reduce) { .sr-cover { display: none; } .sr-board .sr-rules li, .sr-loop > span { animation: none; } }
+  .sr-pair .sr-dr { width: 60px; height: 44px; } .sr-slip { min-height: 74px; } .sr-gapcard { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { .sr-cover { display: none; } .sr-board .sr-rules li, .sr-loop > span, .sr-pulse { animation: none !important; } }
 
 /* the click revision (7 Dec 2026): the page and the evidence of a question only tell, so they lose the thick ink edge and keep a soft paper edge */
 .dq-sheet.sr-paper, .sr-q .dq-ev { border: 2px solid #e6dcc6 !important; box-shadow: 0 14px 36px rgba(5, 8, 20, .45) !important; }
-.sr-q1 .day { border: 2px solid #e6dcc6; }
 /* "Question 1 of 3" only tells: white words with a thin dark edge over the night town (owner, 8 Dec 2026), and no pill */
 .sr-q .dq-place { background: none !important; padding: 0 2px; color: #fff !important; text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7); }
 /* a level that was not played only tells: plain soft words with no dashed box, as the shared debrief does for its empty cards */
 .sr-gapcard { border: 0 !important; padding: 4px 0; }
+
+/* ---- the three questions as rethought on 10 Dec 2026 (QUIZ-RETHINK.md). Everything at the left only tells: no yellow fill, no outline, no pill, no box -------- */
+.sr-q .dq-ev { padding: 12px 16px; }
+.sr-note { margin: 0 0 4px; font: 600 16px/1.25 var(--ui-body); color: var(--ui-ink-soft); }
+.sr-line { margin: 0 0 6px; font: 700 18px/1.25 var(--ui-body); color: var(--ui-ink); }
+.sr-q .ri { display: inline-block; width: 22px; height: 22px; flex: none; } .sr-q .ri svg { display: block; width: 100%; height: 100%; }
+/* question 1: the four surprises with their digital clock times, the two day boards, and the four rules for surprises written in after the answer */
+.sr-surprises { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 12px; margin: 0 0 10px; padding: 0; list-style: none; font: 700 16px/1.2 var(--ui-body); }
+.sr-surprises li { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.sr-time { font: 800 17px/1 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; letter-spacing: .04em; color: #1d5f8a; }
+.sr-days { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+.sr-q1n .day > b { font-size: 21px; } .sr-q1n .day ul { font-size: 18px; } .sr-q1n .day li { padding: 2px 4px; border-radius: 6px; } .sr-q1n .day svg { width: 24px; height: 24px; }
+.sr-four { margin: 10px 0 0; padding: 0; list-style: none; font: 600 16px/1.25 var(--ui-body); }
+.sr-four li { visibility: hidden; display: flex; align-items: flex-start; gap: 6px; padding: 1px 0; } .sr-four .sr-n { flex: none; width: 1.4em; text-align: right; font: 800 16px/1.25 var(--ui-display); } .sr-four .ri { margin-top: -1px; }
+.sr-four.is-in li { visibility: visible; animation: sr-write .4s ease-out both; animation-delay: calc(var(--j) * .35s); }
+/* a pulse on a line or a row that Florence's reply names: a soft teal wash that comes and goes, with a small swell */
+.sr-pulse { animation: sr-pulse 1.1s ease-in-out 2; }
+@keyframes sr-pulse { 0%, 100% { background: transparent; transform: none; } 45% { background: rgba(22, 163, 163, .22); transform: scale(1.04); } }
+/* question 2: one column for each gap, with a pin for each close call and each late flight; the ticks, crosses and "Your rule" are hidden until the answer */
+.sr-gaps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 10px; }
+.sr-gcol { display: flex; flex-direction: column; gap: 6px; padding: 0 4px; }
+.sr-gcol + .sr-gcol { border-left: 2px solid #ece3cf; padding-left: 10px; }
+.sr-yours { display: block; min-height: 20px; font: 800 16px/1.2 var(--ui-display); color: #0f7f7f; visibility: hidden; }
+.sr-gcol.is-told .sr-yours, .sr-pcard.is-yours .sr-yours { visibility: visible; }
+.sr-gcol.is-told .sr-yours { animation: sr-in .4s ease-out both; }
+.sr-gw { font: 800 19px/1.15 var(--ui-display); color: var(--ui-ink); }
+.sr-row { display: grid; grid-template-columns: minmax(0, 1fr) 24px; grid-template-areas: "pins mk" "count mk"; align-items: center; gap: 2px 4px; padding: 6px 0 4px; border-top: 2px solid #f0e8d6; }
+.sr-pins { grid-area: pins; display: flex; flex-wrap: wrap; gap: 3px; min-height: 22px; }
+.sr-pin { width: 20px; height: 20px; flex: none; }
+.sr-count { grid-area: count; font: 700 16px/1.2 var(--ui-body); }
+.sr-mk { grid-area: mk; opacity: 0; transform: scale(.4); transition: opacity .3s, transform .35s cubic-bezier(.3, 1.6, .5, 1); } .sr-mark { display: block; width: 24px; height: 24px; }
+.sr-gcol.is-marked .sr-mk { opacity: 1; transform: none; }
+/* question 3: two paths side by side, each with its flight, its minutes as digital clock figures and the craft that waited */
+.sr-pcards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 18px; }
+.sr-pcard { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.sr-pcard + .sr-pcard { border-left: 2px solid #ece3cf; padding-left: 18px; }
+.sr-pn { font: 800 21px/1.15 var(--ui-display); color: var(--ui-ink); }
+.sr-pcard .sr-way { max-height: 92px; }
+.sr-prow { display: flex; align-items: center; gap: 10px; padding: 3px 4px; border-radius: 8px; font: 700 17px/1.2 var(--ui-body); }
+.sr-prow[data-row="wait"] { flex-direction: column; align-items: flex-start; gap: 2px; }
+.sr-prow .sr-wait { max-height: 110px; width: 100%; }
+.sr-fig { display: inline-block; padding: 2px 8px 1px; background: #1f2a44; border-radius: 8px; font: 800 34px/1.05 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; letter-spacing: .06em; color: #9fe0ff; text-shadow: 0 0 8px rgba(159, 224, 255, .6); }
+/* the taxi's two movements: with the child's hand it sinks straight down out of the band; without, it flies on across the band and out */
+.sr-way .sr-cab { opacity: 0; }
+.sr-way .sr-cab.is-down { animation: sr-down 2.2s ease-in-out both; } .sr-way .sr-cab.is-on { animation: sr-across 2.4s ease-in-out both; }
+@keyframes sr-down { 0% { opacity: 0; transform: none; } 20% { opacity: 1; transform: none; } 45% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(44px); } }
+@keyframes sr-across { 0% { opacity: 0; transform: none; } 20% { opacity: 1; transform: none; } 40% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateX(90px); } }
+.sr-way .sr-cab.is-down, .sr-way .sr-cab.is-on { transform-box: view-box; }

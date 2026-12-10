@@ -9,6 +9,13 @@ const START = 2, CAP = 10, FILL = [4, 4, 3, 7, 8, 5, 2, 3], EMPTY = [1, 1, 6, 2,
 export function runDay(hooks, empty) { const level = []; let j = START;
   for (let i = 0; i < 8; i++) { let job = 0; for (const k of JOBS) if (hooks[k] === i) job += SIZE[k]; let v = j + FILL[i] - empty[i] - job; v = Math.max(0, Math.min(CAP, v)); level.push(v); j = v; }
   return level; }
+// (QUIZ-RETHINK.md, programmer's list item 3) the same day with what the Old Engine made in each part: below 0 the jars stay at 0 and the Old Engine
+// makes what is missing. The rule of levels/3-battery-boss/sums.js, runDay, and it gives the same levels as runDay above
+export function runDayEngine(hooks, empty) { const level = [], engine = []; let j = START;
+  for (let i = 0; i < 8; i++) { let job = 0; for (const k of JOBS) if (hooks[k] === i) job += SIZE[k]; let v = j + FILL[i] - empty[i] - job, e = 0;
+    if (v > CAP) v = CAP; if (v < 0) { e = -v; v = 0; } level.push(v); engine.push(e); j = v; }
+  return { level, engine }; }
+export const REAL_EMPTY_DAY = REAL_EMPTY;
 // the plan that level 3's brief keeps on its sample path (trams at 9:00, glasshouses at 12:00, water at 21:00), used when level 3 has not been played
 export const DEFAULT_JOBS = { trams: 3, glasshouses: 4, water: 7 };
 // level 5's good night from its brief: everything that can wait waits at 23:00 and 1:00 (the stadium too), the trams charge at 3:00, no Old Engine.
@@ -41,5 +48,7 @@ export function readShift(rec) {
   // the jars that were really there at 1:00, when the gauge stuck at 10: the jars at the end of the 23:00 part
   const gaugeTrue = whole(jars && jars[1], GOOD_NIGHT.jars[1]);
   const stadiumWaited = !!(isObj(waits[0]) && waits[0].stadium);
-  return { colour, colourName: COLOURS[name] ? name : 'mint', evening, gaugeTrue, stadiumWaited, engineUsed, from };
+  // (QUIZ-RETHINK.md, question 3) what waited in the 23:00 part: the first of the kept night's three parts (23:00, 1:00 and 3:00)
+  const waitedAt23 = isObj(waits[0]) ? Object.keys(waits[0]).filter((k) => waits[0][k]) : [];
+  return { colour, colourName: COLOURS[name] ? name : 'mint', evening, gaugeTrue, stadiumWaited, engineUsed, waitedAt23, from };
 }
