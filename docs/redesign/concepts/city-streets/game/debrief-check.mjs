@@ -57,9 +57,9 @@ try {
     await clickAt('.dq-card[data-card="shuttle"]'); await shot('played-03-card-enlarged', 600); await p.mouse.click(200, 300); await p.waitForTimeout(500);
     await hover('.cs-rail'); await shot('played-04-rail-under-pointer', 150);
     await press("Florence's three questions"); await step('q1'); await shot('played-05-q1-asked');
-    await answer(1); await shot('played-06-q1-other-hint-two-buttons', 600); await press('Try again'); await shot('played-07-q1-try-again', 400);
-    await answer(2); await shot('played-08-q1-second-other', 900); await press('Next question'); await step('q2'); await shot('played-09-q2-asked');
-    await answer(2); await shot('played-10-q2-meant-reward', 1300); await press('Next question'); await step('q3'); await shot('played-11-q3-asked');
+    await answer(0); await shot('played-06-q1-other-hint-two-buttons', 600); await press('Try again'); await shot('played-07-q1-try-again', 400);
+    await answer(1); await shot('played-08-q1-second-other', 900); await press('Next question'); await step('q2'); await shot('played-09-q2-asked');
+    await answer(0); await shot('played-10-q2-meant-reward', 1300); await press('Next question'); await step('q3'); await shot('played-11-q3-asked');
     await answer(2); await shot('played-12-q3-other-hint', 600); const t0 = Date.now(); await press('Go on'); await step('goals'); console.log('  "Go on" reached the Goal board in', Date.now() - t0, 'ms (the cut between views takes about half a second)');
     await shot('played-13-after-go-on-goal-board', 800); console.log('  quiz in the record:', JSON.parse(await record()).quiz);
     // the rest of the closing, to the end of the game
@@ -67,16 +67,16 @@ try {
     await press('Put these goals on the bridge'); await step('end'); await p.waitForFunction(() => window.game.ended === 6); await shot('played-14-the-end', 1500);
     console.log('  the record at the end:', await record()); }
   if (MODE === 'empty') { await alone(1280, 720, null); await shot('empty-01-debrief', 1500); await press("Florence's three questions"); await step('q1'); await shot('empty-02-q1-asked');
-    await answer(0); await shot('empty-03-q1-meant', 1300); await press('Next question'); await step('q2'); await shot('empty-04-q2-asked');
-    await answer(0); await shot('empty-05-q2-other-hint', 600); await answer(1); await shot('empty-06-q2-second-other', 1300); await press('Next question'); await step('q3'); await shot('empty-07-q3-asked');
-    await answer(0); await shot('empty-08-q3-meant', 1300); await press('Go on'); await step('goals'); await shot('empty-09-goal-board-thanks', 800); console.log('  quiz in the record:', JSON.parse(await record()).quiz); }
+    await answer(2); await shot('empty-03-q1-meant', 1300); await press('Next question'); await step('q2'); await shot('empty-04-q2-asked');
+    await answer(1); await shot('empty-05-q2-other-hint', 600); await answer(2); await shot('empty-06-q2-second-other', 1300); await press('Next question'); await step('q3'); await shot('empty-07-q3-asked');
+    await answer(1); await shot('empty-08-q3-meant', 1300); await press('Go on'); await step('goals'); await shot('empty-09-goal-board-thanks', 800); console.log('  quiz in the record:', JSON.parse(await record()).quiz); }
   if (MODE === 'skipped') { const rec = { goal: 'bus', street: ['walking', 'cars', 'bikes', 'bus', 'trees', 'walking'], shuttle: { passed: ['clear', 'rain'], notPassed: ['dog'], untested: ['fog', 'snow', 'ice', 'dog+rain'] }, rush: { change: 'One more bus instead of forty cars (tried, then taken back)', concert: [] } };
     await alone(1280, 720, rec); await shot('skipped-01-debrief', 1500); await press("Florence's three questions"); await step('q1'); await shot('skipped-02-q1-asked');
     const t0 = Date.now(); await press('Skip the questions'); await step('goals'); console.log('  "Skip the questions" reached the Goal board in', Date.now() - t0, 'ms'); await shot('skipped-03-after-skip', 800); console.log('  quiz in the record:', JSON.parse(await record()).quiz);
-    await alone(1280, 720, rec); await press("Florence's three questions"); await step('q1'); await answer(0); await press('Next question'); await step('q2'); await shot('skipped-04-q2-no-detective-record'); await answer(2); await shot('skipped-05-q2-meant', 1300); }
+    await alone(1280, 720, rec); await press("Florence's three questions"); await step('q1'); await answer(2); await press('Next question'); await step('q2'); await shot('skipped-04-q2-no-detective-record'); await answer(0); await shot('skipped-05-q2-meant', 1300); }
   if (MODE === 'sizes') for (const [w, h] of [[1024, 768], [1366, 768], [1920, 1080]]) { const tag = `size-${w}x${h}`; await inGame(w, h); await shot(`${tag}-debrief`, 1500);
-    await press("Florence's three questions"); await step('q1'); await shot(`${tag}-q1`); await answer(0); await shot(`${tag}-q1-meant`, 1300); await press('Next question'); await step('q2'); await shot(`${tag}-q2`);
-    await answer(1); await shot(`${tag}-q2-hint`, 600); await answer(2); await press('Next question'); await step('q3'); await shot(`${tag}-q3`); await answer(0); await press('Go on'); await step('goals'); }
+    await press("Florence's three questions"); await step('q1'); await shot(`${tag}-q1`); await answer(2); await shot(`${tag}-q1-meant`, 1300); await press('Next question'); await step('q2'); await shot(`${tag}-q2`);
+    await answer(1); await shot(`${tag}-q2-hint`, 600); await answer(0); await press('Next question'); await step('q3'); await shot(`${tag}-q3`); await answer(1); await press('Go on'); await step('goals'); }
   if (MODE === 'poor') { const POOR = { goal: 'cars', detective: { asked: ['cars'] }, route: { stops: ['Shops', 'Crossroads', 'Offices'], servesFarHomes: false }, street: ['walking', 'parking', 'cars', 'cars', 'parking', 'walking'],
       shuttle: { passed: ['clear', 'cones', 'cyclist'], notPassed: ['rain', 'dog', 'crossing', 'dark'], untested: ['fog', 'snow', 'ice'] }, rush: { change: 'Longer green lights on Cross Street', concert: [] } };   // the same as POOR in shelter-poster.js
     await alone(1280, 720, POOR); await shot('poor-01-debrief', 1500);

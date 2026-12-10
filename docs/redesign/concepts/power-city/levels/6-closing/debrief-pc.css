@@ -9,6 +9,11 @@ body.pc-quiz .say { font-size: 21px; line-height: 1.25; }                 /* Flo
 /* her greeting and the first question are two paragraphs: inside the game's frame (40 pixels shorter) they ran past the bottom of the window, so while
    the questions show her box takes all the width the "Skip the questions" button leaves, and the band is a little taller (the same on every question) */
 body.pc-quiz .band { height: 176px; min-height: 176px; }
+/* (10 Dec 2026, QUIZ-RETHINK.md) Florence's longest replies (question 1 with a second day, question 2 when the Old Engine ran) need more lines than 176
+   pixels hold: the band grows to fit her words rather than cutting them off, and the question screen stands at the top of the picture, so that the
+   evidence does not move when the band grows */
+body.pc-quiz .band { height: auto; }
+.pc-q .dq-ev, .pc-q .dq-side { align-self: start; }
 body.pc-quiz .say { flex: 1 1 0; max-width: none; }
 body.pc-quiz .tray { flex: 0 0 auto; }
 body.pc-debrief #ov > .port, body.pc-quiz #ov > .port, body.pc-debrief #ov > svg, body.pc-quiz #ov > svg { opacity: 0; pointer-events: none; }
@@ -98,7 +103,7 @@ body.pc-debrief #ov > .port, body.pc-quiz #ov > .port, body.pc-debrief #ov > svg
 .pc-qw3 { display: flex; flex-direction: column; gap: 6px; }
 .pc-clock { align-self: flex-start; font: 800 40px/1 var(--ui-display); letter-spacing: 2px; color: var(--ui-ink); font-variant-numeric: tabular-nums; }
 .pc-night { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
-.pc-nl, .pc-nr { display: flex; flex-direction: column; gap: 8px; }
+.pc-nl, .pc-nr { display: flex; flex-direction: column; gap: 14px; }
 .pc-part { display: flex; flex-direction: column; gap: 3px; }
 .pc-cap { font: 700 16px/1.25 var(--ui-body); color: var(--ui-ink); }
 .pc-gauge .pc-gnum { font: 800 64px var(--ui-display); fill: #7cf0c0; font-variant-numeric: tabular-nums; }

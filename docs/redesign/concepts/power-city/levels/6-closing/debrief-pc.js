@@ -134,12 +134,12 @@ function skyCards(F, col) {
     return `<div class="pc-sky${p.sure ? '' : ' is-unsure'}" data-part="${i}"><b class="pc-sky-name">${esc(p.name)}</b>${skySvg(p.sky)}<span class="pc-sky-line">${esc(p.line)}</span><span class="pc-sky-sure"><span class="pc-u">${esc(p.sure ? SURE : NOT_SURE)}</span></span>
       ${rows.map(([k, v]) => `<span class="pc-sky-row" data-row="${k}"><span class="pc-sky-lab">${esc(ROWS[k === 'you' ? 0 : k === 'f' ? 1 : 2])}</span>${jarRow(v, k, col)}</span>`).join('')}</div>`; }).join('')}</div>`; }
 // question 2: the Jar Hall's day, with the hour at which each part ends under its jar; the jars at 18:00 and 21:00 stand out with their numbers in large
-// figures above them, the others paler; a line of beads waits, hidden, between the evening's jar and the right-hand edge, towards the city
+// figures above them, the others paler; a line of beads waits, hidden, above the last jar, from the evening's jar to the right-hand edge, towards the city
 function dayJars(E, col) { const W = 600, H = 240, top = 84, jh = 114;
   const jarG = E.levels.map((v, i) => { const x = 36 + i * 70, h = (jh - 4) * v / 10, ev = i === EVE - 1 || i === EVE;
     return `<g class="pc-jar${ev ? ' is-eve' : ''}" data-k="${i}" opacity="${ev ? 1 : 0.5}"><rect x="${x}" y="${top}" width="48" height="${jh}" rx="10" fill="#ffffff22" stroke="#e9dcc4" stroke-width="4"/><rect x="${x + 5}" y="${top + jh - 5 - h}" width="38" height="${h}" rx="6" fill="${col}"/><rect x="${x + 12}" y="${top - 8}" width="24" height="10" rx="3" fill="#c8963e"/>
       ${ev ? `<text x="${x + 24}" y="${top - 18}" text-anchor="middle" class="pc-big">${v}</text>` : ''}<text x="${x + 24}" y="${top + jh + 26}" text-anchor="middle" class="pc-hour">${(i + 1) * 3}:00</text></g>`; }).join('');
-  const beads = Array.from({ length: 6 }, (_, k) => `<circle class="pc-bead" style="animation-delay:${1.3 + k * 0.12}s" cx="${510 + k * 15}" cy="${top + 60}" r="5" fill="${col}" stroke="#1f2a44" stroke-width="1.5"/>`).join('');
+  const beads = Array.from({ length: 6 }, (_, k) => `<circle class="pc-bead" style="animation-delay:${1.3 + k * 0.12}s" cx="${506 + k * 16}" cy="${top - 26}" r="5" fill="${col}" stroke="#1f2a44" stroke-width="1.5"/>`).join('');
   return `<svg class="pc-day" viewBox="0 0 ${W} ${H}" role="img" aria-label="The Jar Hall's day, from 3:00 to 24:00">
     <rect x="4" y="4" width="${W - 8}" height="${H - 8}" rx="14" fill="#2c2433"/><circle cx="40" cy="36" r="16" fill="#ffd48a"/><path d="M566 20a16 16 0 1 0 16 22a12 12 0 1 1-16-22z" fill="#e8ecff"/>${jarG}${beads}</svg>`; }
 function eveningEngine(e) { return `<svg class="pc-eng2" viewBox="0 0 200 90" role="img" aria-label="${e ? 'The Old Engine ran in the evening' : 'The Old Engine stayed cold in the evening'}">

@@ -57,6 +57,8 @@ body.debrief #acts, body.quiz #acts { flex-wrap: nowrap; }
    the machines' slips keep their violet dotted edge, because that edge is the game's sign for a machine's guess */
 .wd-plain { margin: 0 0 8px; font: 700 16px/1.3 var(--ui-body); color: var(--ui-ink-soft, #4a5570); }
 .wd-went { margin: 0; font: 800 15px/1.25 var(--ui-body); color: var(--mine); }
+/* Florence's place in the questions sits over the picture, so its words are white with a thin dark edge (CLICKABLE-AND-CLUTTER.md, last section) */
+.dq-q.wd-q .dq-place { color: #fff; text-shadow: 0 0 2px #1f2a44, 0 0 2px #1f2a44, 0 1px 2px #1f2a44; opacity: 1; }
 /* question 1: three prints side by side, and three picture cards */
 .wd-prints { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
 .wd-print { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
@@ -70,7 +72,7 @@ body.debrief #acts, body.quiz #acts { flex-wrap: nowrap; }
 .wd-truth { display: flex; align-items: center; gap: 7px; font: 700 15px/1.25 var(--ui-body); color: var(--ui-ink); }
 .wd-truth .wd-truth-pic { flex: none; display: block; width: 52px; height: 32px; }
 .wd-truth .wd-truth-pic svg { width: 100%; height: 100%; }
-.wd-q1q .dq-picans .dq-pic { height: 74px; padding: 4px 8px; }
+.wd-q1q .dq-picans .dq-pic { height: 88px; padding: 4px 8px; }
 .wd-q1q .dq-picans .dq-pic svg { height: 100%; width: auto; margin: 0 auto; }
 .wd-q1q .dq-answers { gap: 9px; }
 .wd-blink { animation: wd-blink 520ms ease both; }
@@ -93,17 +95,17 @@ body.debrief #acts, body.quiz #acts { flex-wrap: nowrap; }
 .wd-q3top { display: flex; align-items: center; justify-content: center; gap: 22px; margin-bottom: 12px; }
 .wd-q3top .wd-slip { font-size: 18px; }
 .wd-tube { display: flex; align-items: center; gap: 6px; }
-.wd-tube-pic { width: 26px; height: 34px; }
+.wd-tube-pic { width: 32px; height: 46px; }
 .wd-said { max-width: 230px; font: 600 17px/1.3 var(--ui-body); color: var(--ui-ink); }
 .wd-said b { font-weight: 800; }
 .wd-panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
 .wd-panel { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; text-align: center; transition: opacity 500ms, filter 500ms, transform 500ms; }
 .wd-panel.is-pale { opacity: 0.5; filter: saturate(0.4); transform: translateY(4px); }
-.wd-ppic { display: flex; align-items: center; justify-content: center; height: 100px; }
-.wd-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 86px; min-height: 64px; padding: 5px 12px; background: #1f2a44; border-radius: 7px; font: 800 14px/1.15 var(--ui-body); color: #9be3a0; }
+.wd-ppic { display: flex; align-items: center; justify-content: center; height: 108px; }
+.wd-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 100px; min-height: 84px; padding: 6px 14px; border: 4px solid #4a5570; background: #1f2a44; border-radius: 7px; font: 800 15px/1.15 var(--ui-body); color: #9be3a0; }
 .wd-screen span { display: block; }
-.wd-tubes { display: flex; gap: 6px; } .wd-tubes .wd-tube-pic { width: 40px; height: 64px; }
-.wd-lift-pic { width: 120px; height: 98px; }
+.wd-tubes { display: flex; gap: 8px; } .wd-tubes .wd-tube-pic { width: 56px; height: 96px; }
+.wd-lift-pic { width: 128px; height: 105px; }
 .wd-pcap { font: 700 15px/1.25 var(--ui-body); color: var(--ui-ink); }
 .wd-hopping { animation: wd-hop 900ms var(--ui-ease-pop, ease) both; }
 @keyframes wd-hop { 30% { transform: translateY(-14px) rotate(-3deg); } 60% { transform: translateY(3px) rotate(1deg); } }

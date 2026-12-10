@@ -116,7 +116,7 @@ function stepRide() { G.step = 'ride'; ride = 'faces'; busV = 1.25; ui({ step: '
 async function lookStreet() { if (busy) return; busy = true; beep(520, 0.1); await cut(() => { ride = 'street'; spacePlates.forEach((p) => { p.hide = false; }); G.step = 'street'; ui({ step: 'The street you laid out', say: [say.street(), say.route()], tray: [btn('Next', 'sun', lookSide)] }); }); busy = false; }
 // 2. the Mission Debrief: the bus stops at the shelter halfway along Cross Street, and the poster in its glass case shows what happened, the important trade-off
 // and what the child did (shelter-poster.js). Then Florence's three questions, one at a time. "Skip the questions" and "Go on" always lead to the Goal board at once
-const D = facts(rec), DQ = { lead: 'I have three questions about today. There is no score. If you are not sure, I will give you a hint.', say: 'Here is your mission debrief. It shows what happened, and what you did.',
+const D = facts(rec), DQ = { lead: 'I have three questions about today. There is no score. If you are not sure, press “Give me a hint”.' /* Eco Town's sentence, word for word (../QUIZ-RETHINK.md, section 3) */, say: 'Here is your mission debrief. It shows what happened, and what you did.',
   three: "Florence's three questions", thanks: 'Thank you. Those were my three questions.' };
 useDebrief({ into: $('view'), say: says, tray: (els) => setTray(els), button: (label, kind, fn) => btn(label, kind === 'sun' ? 'sun' : '', fn), note: () => beep(560, 0.09), ding: chime });
 const STOP_X = -31; let shownBoard = null, clapping = 0; const quiz = [];

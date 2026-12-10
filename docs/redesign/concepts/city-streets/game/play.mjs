@@ -155,7 +155,7 @@ const PLAY = [
     console.log('  the closing built the district at better =', await F.evaluate(() => window.part.better));
     await pause(2500); await click('Look at the street'); await step('street'); await pause(1800); await click('Next'); await step('debrief'); await pause(1800);
     // the Mission Debrief and Florence's three questions (7 Dec 2026): the answer Florence was looking for each time, then "Next question" and "Go on"
-    await click("Florence's three questions"); for (const [k, right] of [[1, 0], [2, 2], [3, 0]]) { await step(`q${k}`); await pause(900); await css(`.dq-q .dq-ans:nth-child(${right + 1})`); await pause(1500); await click(k < 3 ? 'Next question' : 'Go on'); }
+    await click("Florence's three questions"); for (const [k, right] of [[1, 2], [2, 0], [3, 1]]) /* the answers Florence is looking for since 10 Dec 2026 (../QUIZ-RETHINK.md) */ { await step(`q${k}`); await pause(900); await css(`.dq-q .dq-ans:nth-child(${right + 1})`); await pause(1500); await click(k < 3 ? 'Next question' : 'Go on'); }
     await step('goals'); await pause(1500); for (const id of ['safe', 'air', 'hospital']) { await tap('goal', id); await pause(900); }
     await click('Put these goals on the bridge'); await step('end'); } },
 ];
