@@ -114,6 +114,7 @@ for (const rec of recs) for (const [w, h] of sizes) {
     await press(p, '[data-t="qsun"]'); await p.waitForTimeout(500);
     await answer(p, right); await shot(p, `${tag}-4-meant`, 3200); m = await measure(p); report.push([tag, 'meant', m]); console.log(tag, 'meant', JSON.stringify(m));
     if (k < 2) { await press(p, '[data-t="qsun"]'); await p.waitForFunction((n) => window.farm.step === `q${n}` && [...document.querySelectorAll('.dq-q')].length === 1, k + 2, { timeout: 120000 }); } }
+  await press(p, '[data-t="qsun"]'); await p.waitForFunction(() => window.farm.step === 'question', null, { timeout: 120000 });
   const kept = await p.evaluate(() => window.farm.quiz); console.log(rec, w, 'answers kept for this play:', JSON.stringify(kept)); if (JSON.stringify(kept) !== JSON.stringify(['asked', 'lettuce', 'no-red'])) report.push([`${rec}-${w}`, 'record', { bad: [`kept ${JSON.stringify(kept)}`], m: {} }]);
   await ctx.close(); }
 fs.writeFileSync(path.join(out, `measure-${recs.join('-')}.json`), JSON.stringify(report, null, 1));

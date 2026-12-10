@@ -217,7 +217,7 @@ function qs(ctx) { const { E, rec, P, COL, dayBoard, sameDays, RULE_ICONS } = ct
   if (!ok3.length) { fellBack = !!w; left = 'whole'; L = { path: 'whole', ...WAY_GAME.whole, yours: false }; R = { path: 'wide', ...WAY_GAME.wide, yours: false }; ok3 = wayRight(L, R); }
   const card = (c) => `<div class="sr-pcard${c.yours ? ' is-yours' : ''}" data-path="${c.path}">${c.yours ? `<span class="sr-yours">${esc('Your path')}</span>` : '<span class="sr-yours" aria-hidden="true"></span>'}<b class="sr-pn">${esc(PATH_NAME[c.path])}</b>
     ${flightPic(c.path, COL, c.yours && c.path !== 'none')}<div class="sr-prow" data-row="minutes">${clockFig(c.minutes)}<span>${esc(minutesPh(c.minutes))}</span></div>
-    <div class="sr-prow" data-row="wait">${waitPic(c.path, c.delayed, COL, 24, 8, 36)}<span>${esc(waited(c.delayed))}</span></div></div>`;
+    <div class="sr-prow" data-row="wait">${waitPic(c.path, c.delayed, COL, 24, 8, c.path === 'none' ? 46 : 36)}<span>${esc(waited(c.delayed))}</span></div></div>`;
   const q3 = { kind: 'words', ask: `Look at ${PATH_LOWER[left]} and the wide path. What did the wide path do better?`,
     evidence: { pic: `<div class="sr-q3n">${P.way ? '' : `<p class="sr-note">${esc(W.notPlayed(NAME.way))}</p>`}<div class="sr-pcards">${card(L)}${card(R)}</div></div>`,
       // the row that differs pulses on the left card and then on the right; then the taxi on the child's own card sinks down or flies on

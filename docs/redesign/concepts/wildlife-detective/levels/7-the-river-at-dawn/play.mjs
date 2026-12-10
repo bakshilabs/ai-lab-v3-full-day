@@ -78,10 +78,10 @@ try {
   await F.locator('.dq-q').waitFor(); await p.waitForTimeout(500); await shot('q1'); log(`q1: ${await F.evaluate(() => window.wild.said)}`);
   if (MODE === 'careless') { await clickText('#acts .btn', 'Skip the questions'); log('careless: skipped the questions'); }
   else {
-    await clickText('.dq-ans', 'It is still a guess'); await p.waitForTimeout(900); await shot('q1-meant'); log(`q1 said: ${await F.evaluate(() => window.wild.said)}`); await clickText('#acts .btn', 'Next question');
-    await p.waitForTimeout(500); await shot('q2'); await clickText('.dq-ans', 'One photograph'); await p.waitForTimeout(700); await shot('q2-hint'); log(`q2 hint: ${await F.evaluate(() => window.wild.said)}`);
-    await clickText('#acts .btn', 'Try again'); await clickText('.dq-ans', 'tracks that agree'); await p.waitForTimeout(1200); await shot('q2-meant'); log(`q2 said: ${await F.evaluate(() => window.wild.said)}`); await clickText('#acts .btn', 'Next question');
-    await p.waitForTimeout(500); await shot('q3'); await clickText('.dq-ans', 'Check again'); await p.waitForTimeout(1200); await shot('q3-meant'); log(`q3 said: ${await F.evaluate(() => window.wild.said)}`); await clickText('#acts .btn', 'Go on');
+    await clickText('.dq-ans', 'Kingfisher Pool, 01:05'); await p.waitForTimeout(900); await shot('q1-meant'); log(`q1 said: ${await F.evaluate(() => window.wild.said)}`); await clickText('#acts .btn', 'Next question');
+    await p.waitForTimeout(500); await shot('q2'); await clickText('.dq-ans', 'At the Old Pipe.'); await p.waitForTimeout(700); await shot('q2-hint'); log(`q2 hint: ${await F.evaluate(() => window.wild.said)}`);
+    await clickText('#acts .btn', 'Try again'); await clickText('.dq-ans', 'At Kingfisher Pool.'); await p.waitForTimeout(1200); await shot('q2-meant'); log(`q2 said: ${await F.evaluate(() => window.wild.said)}`); await clickText('#acts .btn', 'Next question');
+    await p.waitForTimeout(500); await shot('q3'); await clickText('.dq-ans', 'Asking Buoy 3 again.'); await p.waitForTimeout(1200); await shot('q3-meant'); log(`q3 said: ${await F.evaluate(() => window.wild.said)}`); await clickText('#acts .btn', 'Go on');
     await p.waitForTimeout(300); await shot('thanks'); }
   // the last picture: the shelf in the Hide, the rise, and the way on
   await F.waitForFunction(() => window.wild.step === 'shelf' || window.wild.step === 'rise', null, { timeout: 30000 }); await p.waitForTimeout(1500); await shot('shelf'); await p.waitForTimeout(2000); await shot('rise');

@@ -64,8 +64,8 @@ function tray(els) { if (leftBtn) { leftBtn.remove(); leftBtn = null; } const re
 // ---- small painted parts of the evidence --------------------------------------------------------------------------------------------------
 const canvas = (w, h) => { const c = document.createElement('canvas'), r = 2; c.width = w * r; c.height = h * r; c.style.width = `${w}px`; c.style.height = `${h}px`; const x = c.getContext('2d'); x.scale(r, r); return [c, x]; };
 // a wooden crate, with the things in it sitting over its top rail
-function crate(things, w = 112, h = 74) { const [c, x] = canvas(w, h), top = h * 0.36;
-  const sz = Math.min(w / Math.max(2, things.length + 0.6), h * 0.62); things.forEach((t, k) => x.drawImage(cut(t, sz), w / 2 - (things.length * sz) / 2 + k * sz, top - sz * 0.62, sz, sz));
+function crate(things, w = 112, h = 84) { const [c, x] = canvas(w, h), top = h * 0.5;
+  const sz = Math.min(w / Math.max(1.6, things.length + 0.4), h * 0.66); things.forEach((t, k) => x.drawImage(cut(t, sz), w / 2 - (things.length * sz) / 2 + k * sz, top - sz * 0.8, sz, sz));
   x.fillStyle = '#b08452'; x.fillRect(4, top, w - 8, h - top - 2); x.fillStyle = '#8f6a40'; x.fillRect(4, top + (h - top) * 0.45, w - 8, 3); x.fillRect(4, top, w - 8, 3);
   x.fillStyle = '#7a5634'; x.fillRect(4, top, 5, h - top - 2); x.fillRect(w - 9, top, 5, h - top - 2); return c; }
 // the plank "Ask Grandad Joe": a flat board on two short legs, empty, because Grandad Joe took the tomato from it
@@ -83,7 +83,7 @@ function tagOn(x, label, cx, base, k) { x.fillStyle = '#c9b48a'; x.fillRect(cx -
   if (label === 'Keep') { x.fillStyle = '#2f9a55'; x.beginPath(); x.arc(cx, base - 56 * k, 15 * k, 0, 7); x.fill(); x.stroke(); }
   else { x.fillStyle = '#7b3fb5'; x.beginPath(); x.rect(cx - 14 * k, base - 70 * k, 28 * k, 28 * k); x.fill(); x.stroke(); } }
 // question 2's answer cards: one tagged plant in the sun, painted as a person sees it (as the book's pages paint it), with its tag planted beside it
-function plantCard(kind, label, w = 212, h = 159) { const [c, x] = canvas(w, h); x.fillStyle = '#f4ecdc'; x.fillRect(0, 0, w, h);
+function plantCard(kind, label, w = 200, h = 150) { const [c, x] = canvas(w, h); x.fillStyle = '#f4ecdc'; x.fillRect(0, 0, w, h);
   x.fillStyle = '#6a4a2c'; x.fillRect(0, h - 22, w, 22); const s = h - 14; paintThing(x, weedPlant(kind, 'sun'), w * 0.06, h - 22 - s + 14, s, {});
   x.fillStyle = '#6a4a2c'; x.fillRect(0, h - 22, w, 22); tagOn(x, label, w * 0.84, h - 16, 1.25); return c; }
 
@@ -93,10 +93,10 @@ const B5 = DATA.table.belt.find((t) => t.id === 'b5'), B6 = DATA.table.belt.find
 function ev1(played) { const box = el('div', 'rf-ev rf-ev1'); if (!played.table) box.append(words('rf-np', notPlayed('table')));
   const cols = el('div', 'rf-cols');
   const a = el('div', 'rf-col'); a.append(example({ thing: B6 }, 104), words('', QT.q1.rotten));
-  const pa = el('div', 'rf-pip'); pa.append(portrait('pip', 62), words('', QT.q1.sure)); a.append(pa);
+  const pa = el('div', 'rf-pip'); pa.append(portrait('pip', 62, { close: true }), words('', QT.q1.sure)); a.append(pa);
   const ca = el('div', 'rf-crate'); ca.append(el('span', 'rf-sign', esc(SIGN.ripe)), crate([B6])); ca.append(el('i', 'rf-mark rf-ring', '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="#c8402f" stroke-width="3"/></svg>'), el('i', 'rf-mark rf-cross', '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#c8402f"/><path d="M7.5 7.5l9 9M16.5 7.5l-9 9" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>')); a.append(ca);
   const b = el('div', 'rf-col'); b.append(example({ thing: B5 }, 104), words('', QT.q1.notRipe));
-  const pb = el('div', 'rf-pip'); pb.append(portrait('pip', 62, { lamp: 'unsure' }), words('', QT.q1.unsure)); b.append(pb);
+  const pb = el('div', 'rf-pip'); pb.append(portrait('pip', 62, { lamp: 'unsure', close: true }), words('', QT.q1.unsure)); b.append(pb);
   const way = el('div', 'rf-way'); const pl = el('div', 'rf-crate rf-plank'); pl.append(el('span', 'rf-sign', esc(SIGN.plank)), plank(110, 40));
   const cb = el('div', 'rf-crate'); cb.append(el('span', 'rf-sign', esc(SIGN.notRipe)), crate([B5]), el('i', 'rf-mark rf-tick', '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#2f9a55"/><path d="M6.5 12.5l3.6 3.6 7.4-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'));
   way.append(pl, el('i', 'rf-arrow', '<svg viewBox="0 0 40 20"><path d="M2 10h30" stroke="#1f2a44" stroke-width="3.5" stroke-linecap="round"/><path d="M27 3l9 7-9 7" fill="none" stroke="#1f2a44" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'), cb);
@@ -119,7 +119,7 @@ function ev3(played) { const box = el('div', 'rf-ev rf-ev3'); if (!played.harves
   top.append(book, words('rf-later rf-closest', QT.q3.closest)); box.append(top);
   const rows = el('div', 'rf-rows3');
   const mk = (lab, thing, cond, end, cls) => { const r = el('div', `rf-row3 ${cls}`); r.append(words('rf-rlab', lab), example({ thing }, 74), eyeWin('pip', thing, cond, 74), end); return r; };
-  rows.append(mk(QT.q3.sun, RED, {}, crate([RED, RED], 104, 74), 'rf-sun'), mk(QT.q3.shadow, RED_SH, { shadow: true }, heap([RED_SH], 104, 74), 'rf-shadow'));
+  rows.append(mk(QT.q3.sun, RED, {}, crate([RED, RED], 104, 74), 'rf-sun'), mk(QT.q3.shadow, RED_SH, { shadow: true }, heap([RED], 104, 74), 'rf-shadow'));
   box.append(rows, el('div', 'rf-lines')); return box; }
 
 // the small movement of each question's evidence, after the answer Florence was looking for
@@ -128,8 +128,10 @@ const MOVE = {
   1: (box) => { box.querySelector('.rf-ring')?.classList.add('on'); box.querySelector('.rf-cross')?.classList.add('on'); setTimeout(() => box.querySelector('.rf-tick')?.classList.add('on'), 650); },
   2: (box) => { box.querySelectorAll('.rf-later').forEach((e) => e.classList.add('on')); hop(box.querySelectorAll('.rf-win')[1]); },
   3: (box) => { const ev = box.querySelector('.rf-ev3'), from = box.querySelector('.rf-shadow .rf-win'), to = box.querySelector('[data-id="a5"]'), L = box.querySelector('.rf-lines'); if (!ev || !from || !to || !L) return;
-    const o = ev.getBoundingClientRect(), a = from.getBoundingClientRect(), b = to.getBoundingClientRect(), x1 = a.left + a.width / 2 - o.left, y1 = a.top - o.top, x2 = b.left + b.width / 2 - o.left, y2 = b.bottom - o.top;
-    L.innerHTML = `<svg width="${Math.ceil(o.width)}" height="${Math.ceil(o.height)}"><path d="M${x1} ${y1} L${x2} ${y2}" stroke="#1f2a44" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round" fill="none"/><circle cx="${x2}" cy="${y2}" r="4.5" fill="#1f2a44"/></svg>`;
+    // the line leaves the dark window at its right side, runs up the gap beside the window "In the sun", and reaches the brown rotten page from below
+    const o = ev.getBoundingClientRect(), a = from.getBoundingClientRect(), b = to.getBoundingClientRect(), sunWin = box.querySelector('.rf-sun .rf-win').getBoundingClientRect(), bk = box.querySelector('.rf-abook').getBoundingClientRect();
+    const X = (v) => Math.round(v - o.left), Y = (v) => Math.round(v - o.top), x1 = X(a.right), y1 = Y(a.top + a.height / 2), gx = X(sunWin.right + 7), gy = Y(bk.bottom + 6), x2 = X(b.left + b.width / 2), y2 = Y(b.bottom);
+    L.innerHTML = `<svg width="${Math.ceil(o.width)}" height="${Math.ceil(o.height)}"><path d="M${x1} ${y1} H${gx} V${gy} H${x2} V${y2}" stroke="#1f2a44" stroke-width="3" stroke-dasharray="7 5" stroke-linejoin="round" stroke-linecap="round" fill="none"/><circle cx="${x2}" cy="${y2}" r="4.5" fill="#1f2a44"/></svg>`;
     L.classList.add('on'); box.querySelector('.rf-closest')?.classList.add('on'); to.classList.add('rf-meantpage'); setTimeout(() => hop(to), 300); },
 };
 

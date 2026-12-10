@@ -200,10 +200,11 @@ const PATH = {
     await sel('.dq-card[data-card="battery"], .dq-card:not(.is-empty)'); await sleep(700); await shot(page, 'closing-debrief-card-enlarged'); await H.click(await H.box('.dq-big'), 'the enlarged card'); await sleep(500);
     await H.press("Florence's three questions"); await H.step('q1'); await sleep(900); await shot(page, 'closing-question-1');
     const ans = async (k) => { await sel(`.dq-answers .dq-ans:nth-child(${k + 1})`); await sleep(900); };
-    await ans(0); await sleep(1500); await shot(page, 'closing-question-1-answered'); await H.press('Next question'); await H.step('q2'); await sleep(900); await shot(page, 'closing-question-2');
+    // (10 Dec 2026, QUIZ-RETHINK.md) the answers Florence is looking for are now the third of question 1, the first of question 2 and the second of question 3
+    await ans(2); await sleep(1500); await shot(page, 'closing-question-1-answered'); await H.press('Next question'); await H.step('q2'); await sleep(900); await shot(page, 'closing-question-2');
     await ans(1); await shot(page, 'closing-question-2-hint'); await H.press('Try again'); await sleep(500); await ans(0); await sleep(1200); await shot(page, 'closing-question-2-answered'); await H.press('Next question');
-    await H.step('q3'); await sleep(900); await ans(0); await sleep(1200); await shot(page, 'closing-question-3-answered'); await H.press('Go on');
-    const quiz = await L.f.evaluate(() => { try { return JSON.parse(localStorage.getItem('powercity.v1')).quiz; } catch (e) { return null; } }); log('quiz kept:', JSON.stringify(quiz)); if (JSON.stringify(quiz) !== '[0,1,0]') fail(`the first answers kept are ${JSON.stringify(quiz)}, not [0,1,0]`);
+    await H.step('q3'); await sleep(900); await ans(1); await sleep(1200); await shot(page, 'closing-question-3-answered'); await H.press('Go on');
+    const quiz = await L.f.evaluate(() => { try { return JSON.parse(localStorage.getItem('powercity.v1')).quiz; } catch (e) { return null; } }); log('quiz kept:', JSON.stringify(quiz)); if (JSON.stringify(quiz) !== '[2,1,1]') fail(`the first answers kept are ${JSON.stringify(quiz)}, not [2,1,1]`);
     await H.step('lantern', 30000); await sleep(1500); await sel('.ring[data-thing="lantern"]'); await H.step('towns', 60000); await sleep(1200); await shot(page, 'closing-five-towns');
     for (const id of ['ecoTown', 'clockTower', 'skyTower', 'redBarn', 'rangerStation']) { await sel(`.ring[data-town="${id}"]`); await sleep(4400); }
     await H.step('jobs', 60000); await L.f.locator('button[data-go="map"]').waitFor({ state: 'visible' }); await sleep(800); await shot(page, 'closing-jobs');
