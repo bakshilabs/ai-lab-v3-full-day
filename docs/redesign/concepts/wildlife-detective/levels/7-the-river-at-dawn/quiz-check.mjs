@@ -66,7 +66,7 @@ for (const rec of recs) for (const [w, h] of sizes) {
     if (k < 2) { await p.getByRole('button', { name: 'Next question', exact: true }).click({ force: true }); await p.waitForFunction(() => document.querySelector('.dq-q')); } }
   const kept = await p.evaluate(() => { try { return JSON.parse(localStorage.getItem('wildlife.v1')).dawn.quiz; } catch (e) { return null; } }); console.log(rec, w, 'answers kept so far:', JSON.stringify(kept));
   await ctx.close(); }
-fs.writeFileSync(path.join(out, `measure-${recs.join('-')}.json`), JSON.stringify(report, null, 1));
+fs.writeFileSync(path.join(out, `measure-${recs.join("-")}-${sizes.map((s) => s.join("x")).join("-")}.json`), JSON.stringify(report, null, 1));
 const faults = report.filter(([, , m]) => m.bad.length); console.log('screens with a fault:', faults.length); for (const [t, s, m] of faults) console.log(' ', t, s, m.bad.join('; '));
 const early = report.filter(([t, s, m]) => t.endsWith('q1') && s !== 'meant' && /shown/.test(m.m.marks || '')); console.log('question 1 screens showing a mark before the answer:', early.length);
 console.log('page errors:', errors.length ? errors : 'none');
