@@ -206,7 +206,7 @@ export function questions(F, col) {
   const jarsPart = `They went down from ${a} to ${b} during the evening, and they gave back light that the sun and wind had filled before. Jars do not make light. They save it.`;
   const kid = 'The Forecaster guessed the day, and you chose when the big jobs happened.';
   const yes2 = e === 0 ? `Yes. The jars saved it earlier in the day. ${jarsPart}${F.battery ? ` ${kid} Your jars were ready for the evening.` : ''}`
-    : `Yes. The jars saved most of it earlier in the day. ${jarsPart} The jars ran out before the evening ended, so the Old Engine made the last ${jarsWord(e)}, and pollution with it. ${kid}`;
+    : `Yes. The jars saved most of it earlier in the day. ${jarsPart} The jars ran out before the evening ended, so the Old Engine made ${e === 1 ? 'one more jar of light' : `the last ${jarsWord(e)}`}, and pollution with it. ${kid}`;
   const q2 = { kind: 'pictures',
     ask: `In your evening, the sun and wind filled ${EVE_FILL} jars, and the city emptied ${E.emptied} jars. Where did most of the rest of the light come from?`,
     evidence: { pic: `<div class="pc-qw2">${F.battery ? '' : `<p class="pc-qnote">${esc(notPlayed('Battery Boss'))}</p>`}${dayJars(E, col)}

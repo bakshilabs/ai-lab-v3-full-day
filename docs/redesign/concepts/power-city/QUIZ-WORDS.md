@@ -117,7 +117,7 @@ Form for when Battery Boss was not played (leave out the last two sentences):
 
 When {e} is 1:
 
-> Yes. The jars saved most of it earlier in the day. They went down from {a} to {b} during the evening, and they gave back light that the sun and wind had filled before. Jars do not make light. They save it. The jars ran out before the evening ended, so the Old Engine made the last 1 jar, and pollution with it. The Forecaster guessed the day, and you chose when the big jobs happened.
+> Yes. The jars saved most of it earlier in the day. They went down from {a} to {b} during the evening, and they gave back light that the sun and wind had filled before. Jars do not make light. They save it. The jars ran out before the evening ended, so the Old Engine made one more jar of light, and pollution with it. The Forecaster guessed the day, and you chose when the big jobs happened.
 
 When {e} is more than 1:
 
@@ -240,3 +240,4 @@ After “The places that waited gave light back.” when nothing waited:
 - The jars' change is told as "went down from {a} to {b}" so that the sentence needs no plural form for the jars when {b} is 0 or 1.
 - In item 19, a child with no jars glowing is told "None were glowing." and has no "not 10", because "None ... not 10" would read badly.
 - Numbers of jars in the replies are figures, as in the level itself.
+- 11 December 2026: in item 12, the one-jar form now says "the Old Engine made one more jar of light, and pollution with it" instead of "made the last 1 jar", which read oddly. The form for several jars is unchanged.
