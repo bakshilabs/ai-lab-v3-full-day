@@ -6,7 +6,7 @@
 // (../QUIZ-RETHINK.md), and every sentence of the questions, the answers, the hints and her replies is from ../QUIZ-WORDS.md, word for word.
 // The part of a sentence made from the record is left out when the record does not hold it, and a part that was not played gets the dashed card
 // "You did not play ... this time." on the debrief, and the same sentence as plain words above the evidence of a question.
-import { cardPic, WORDS } from './common.js';
+import { cardPic, pic as goalArt, WORDS } from './common.js';
 import { iconEl } from '../shuttle-test/icons.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -113,8 +113,11 @@ function rowsOf(goals) { if (!goals) return null; const r = goals.results;
   const waiting = ['cars', 'bus'].find((g) => goals.tried.includes(g) && r[g].waiting > 0); if (!waiting) return null;
   const fewer = goals.tried.filter((g) => r[g].waiting < r[waiting].waiting); if (!fewer.length) return null;
   return { goals, waiting, crossing: fewer.includes('crossing') ? 'crossing' : fewer[0] }; }
+// 11 Dec 2026: the goal in a row cannot be pressed, so it is shown as the card's own small picture with its words under it as plain words (CLICKABLE-AND-CLUTTER.md,
+// section 2): no yellow, no dark edge, no box. The pressable goal cards of the opening keep their card look
+const rowCard = (g) => `<span class="cs-rowcard">${img(goalArt(g, 96))}<span class="cs-rowname">${esc(WORDS[g])}</span></span>`;
 const rowsPic = (R, gap) => `<div class="cs-q1">${note(gap)}<p class="cs-above">${esc(R.ready ? ABOVE_READY : ABOVE[R.goals.tried.length])}</p><div class="cs-rows">${R.goals.tried.map((g) => { const r = R.goals.results[g];
-  return `<div class="cs-row" data-row="${g}"><span class="cs-rowcard">${goalPic(g, 92)}</span><span class="cs-rowsay"><span>${esc(carsLine(r.cars))}</span><span>${esc(busLine(r.busMin))}</span><span class="cs-foot">${esc(footLine(r.crossed, r.waiting))}</span></span></div>`; }).join('')}</div></div>`;
+  return `<div class="cs-row" data-row="${g}">${rowCard(g)}<span class="cs-rowsay"><span>${esc(carsLine(r.cars))}</span><span>${esc(busLine(r.busMin))}</span><span class="cs-foot">${esc(footLine(r.crossed, r.waiting))}</span></span></div>`; }).join('')}</div></div>`;
 
 // Question 2: the vehicles at 8 o'clock as Traffic Detective draws them, with the people inside them as heads in the windows: 11 cars with one person and 3 with two
 // (17), the bus with twenty windows and one person in each (20), and the van with one. The people step out after the answer Florence was looking for

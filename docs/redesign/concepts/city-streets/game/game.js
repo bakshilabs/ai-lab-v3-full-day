@@ -16,7 +16,7 @@ import { cornerButton, markPressable } from '../../pressable/pressable.js'; impo
 // ---- the seven steps, in the order of play -----------------------------------------------------------------------------------------------
 // page is the part's own page, which is loaded from the part's own folder as it is. writes is what the part adds to the record
 export const STEPS = [
-  { id: 'opening', name: 'The town opens', page: '../opening-and-recap/index.html', writes: ['goal'] },
+  { id: 'opening', name: 'The town opens', page: '../opening-and-recap/index.html', writes: ['goal', 'goals'] },
   { id: 'traffic-detective', name: 'Traffic Detective', page: '../traffic-detective/index.html', writes: ['detective'] },
   { id: 'build-the-network', name: 'Plan the Bus Route', page: '../build-the-network/index.html', writes: ['route'] },
   { id: 'redesign-the-street', name: 'Redesign the Street', page: '../redesign-the-street/index.html', writes: ['street'] },
@@ -71,6 +71,9 @@ const writeRecord = (r) => { try { if (r) localStorage.setItem(RECORD, JSON.stri
 // the shuttle that passed everything it was tested on, and the far-homes bus stop with the three settings at the park gate
 export const READY = {
   goal: 'crossing',
+  // 11 Dec 2026: every goal tried in the opening and what it did to the street, as the opening writes it since 10 Dec 2026 (opening.js, finish). The numbers are the
+  // opening's own results with all three goals tried, the same on three plays (../opening-and-recap/shelter-poster.js, OPENED)
+  goals: { tried: ['cars', 'bus', 'crossing'], results: { cars: { cars: 52, busMin: null, crossed: 0, waiting: 11 }, bus: { cars: 33, busMin: 1, crossed: 0, waiting: 11 }, crossing: { cars: 20, busMin: 3, crossed: 11, waiting: 0 } } },
   detective: { asked: ['cars', 'vehicles', 'people'] },   // 7 Dec 2026: what the child asked Florence to count, for the Mission Debrief's second question
   route: { stops: ['Shops', 'School', 'Crossroads', 'Far homes', 'Offices'], servesFarHomes: true },
   street: ['walking', 'trees', 'cars', 'cars', 'bus', 'walking'],

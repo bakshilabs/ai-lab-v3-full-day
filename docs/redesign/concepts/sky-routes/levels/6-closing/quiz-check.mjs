@@ -1,20 +1,22 @@
 // Checks Florence's three questions of Sky Routes as rethought on 10 Dec 2026 (../../QUIZ-RETHINK.md), in the pre-installed Chromium, and saves pictures in pictures/quiz-rethink/.
 // Made after Eco Town's concepts/game/quiz-check.mjs. Run it from any folder:
 //   node quiz-check.mjs [records] [sizes]
-//     records: a comma list of sample, poor, none, whole, wideslow, fallback (default: all six); sizes: a comma list such as 1280x720,1366x768 (the default)
+//     records: a comma list of sample, poor, none, whole, wideslow, fallback, noway (default: all seven); sizes: a comma list such as 1280x720,1366x768 (the default)
 // For each record and size it opens ?at=q1 (or ?at=q3 for the two records that only change the third question) and, for each question, takes four pictures:
 // as asked; after "Give me a hint"; after another answer; and after the answer Florence was looking for. It measures in the page that nothing of the question
 // screen is cut off by the window, runs under Florence's band or overlaps another thing, and that no words are under 14 pixels, and prints what Florence says.
 //   whole     the child kept the whole sky without sending Taxi 7 down (8 minutes, 23 waited), set a gap of 20, and had two different days where late flights differ most
 //   wideslow  the child kept the wide path without sending Taxi 7 down (8 minutes, 6 waited), so the wide path is slower than the game's whole sky
 //   fallback  a record whose kept narrow path beats the wide path on both counts, so the game's whole sky and wide path are shown in its place
+//   noway     every level played except Make Way! (no way field, and no copy of the path in fleet): question 3 only, with each other answer clicked in turn
+//             (the second after a fresh opening of the question, because a second other answer makes Florence show the one she meant)
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(0);
 await new Promise((r) => srv.once('listening', r));
 const out = path.join(here, 'pictures/quiz-rethink'); fs.mkdirSync(out, { recursive: true });
-const recs = (process.argv[2] || 'sample,poor,none,whole,wideslow,fallback').split(','), sizes = (process.argv[3] || '1280x720,1366x768').split(',').map((s) => s.split('x').map(Number));
+const recs = (process.argv[2] || 'sample,poor,none,whole,wideslow,fallback,noway').split(','), sizes = (process.argv[3] || '1280x720,1366x768').split(',').map((s) => s.split('x').map(Number));
 const base = `http://localhost:${srv.address().port}/concepts/sky-routes/levels/6-closing/index.html`;
 
 // the records put in the device's memory as the levels would put them there
@@ -24,13 +26,15 @@ const WHOLE = { colour: 'teal', licence: { flights: 2, closeCalls: 1, lowOverPeo
   fleet: { rush: 'one', wind: 'land', pad: 'next', sensor: 'land', runs: 5, first: { close: 2, finished: 30, late: 9, noisy: 1 }, last: { close: 0, finished: 30, late: 3, noisy: 0 }, rules: { zones, extra: 0, gap: 20, heights: 2 }, way: 'whole', pads: [1, 3, 6] } };
 const WIDESLOW = { ...WHOLE, colour: 'pink', way: { path: 'wide', minutes: 8, delayed: 6, byHand: false }, fleet: { ...WHOLE.fleet, way: 'wide' } };
 const FALLBACK = { ...WHOLE, colour: 'orange', way: { path: 'narrow', minutes: 5, delayed: 3, byHand: true }, fleet: { ...WHOLE.fleet, way: 'narrow' } };
-const STORED = { whole: WHOLE, wideslow: WIDESLOW, fallback: FALLBACK };
+const NOWAY = (() => { const { way, ...r } = WHOLE, { way: fw, ...fleet } = WHOLE.fleet; void way; void fw; return { ...r, colour: 'purple', fleet }; })();
+const STORED = { whole: WHOLE, wideslow: WIDESLOW, fallback: FALLBACK, noway: NOWAY };
 // for each record: the question to start from, the answers Florence is looking for (checked against the page: the answer clicked must turn "meant"),
 // and the other answer to click for each question, chosen so that every hint after another answer is seen somewhere
 const PLAN = {
   sample: { from: 0, right: [[2], [1], [0]], other: [0, 0, 1] }, poor: { from: 0, right: [[2], [1], [1]], other: [1, 2, 0] },
   none: { from: 0, right: [[2], [1], [0]], other: [0, 2, 2] }, whole: { from: 0, right: [[2], [1], [0, 1]], other: [1, 0, 2] },
   wideslow: { from: 2, right: [null, null, [0]], other: [null, null, 1] }, fallback: { from: 2, right: [null, null, [0]], other: [null, null, 1] },
+  noway: { from: 2, right: [null, null, [0]], other: [null, null, [1, 2]] },
 };
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); const errors = [], report = [], said = [];
 const shot = async (p, name, ms) => { await p.waitForTimeout(ms); for (let k = 1; k <= 3; k++) { try { await p.screenshot({ path: path.join(out, `${name}.jpg`), type: 'jpeg', quality: 82, timeout: 240000 }); console.log('picture', name); return; } catch (e) { console.log('retry', name, e.message); } } console.log('FAILED picture', name); };
@@ -69,8 +73,12 @@ for (const rec of recs) for (const [w, h] of sizes) { const plan = PLAN[rec];
     await shot(p, `${tag}-1-asked`, k === plan.from ? 6000 : 2500); let m = await measure(p); report.push([tag, 'asked', m]); console.log(tag, 'asked', JSON.stringify(m), '|', await say(p)); said.push([tag, 'asked', await say(p)]);
     await p.locator('.dq-hint').click({ force: true }); await shot(p, `${tag}-2-hint`, 900); m = await measure(p); report.push([tag, 'hint', m]); console.log(tag, 'hint', JSON.stringify(m), '|', await say(p)); said.push([tag, 'hint', await say(p)]);
     await p.locator('.dq-hint').click({ force: true }); await p.waitForTimeout(300);
-    await p.locator('.dq-ans').nth(plan.other[k]).click({ force: true }); await shot(p, `${tag}-3-other`, 900); m = await measure(p); report.push([tag, 'other', m]); console.log(tag, 'other', JSON.stringify(m), '|', await say(p)); said.push([tag, 'other', await say(p)]);
-    if (await p.locator('.dq-ans.is-meant').count()) console.log('  NOTE: the other answer was taken as the one Florence was looking for', tag);
+    const others = [].concat(plan.other[k]);
+    for (let j = 0; j < others.length; j++) { const nm = others.length > 1 ? `other${j + 1}` : 'other';
+      // a second other answer is clicked on a fresh opening of the question, so that Florence gives its own hint and not the answer she meant
+      if (j > 0) { await p.goto(`${base}?fx=on&at=q${k + 1}${stored ? '' : `&record=${rec}`}`, { timeout: 300000 }); await p.waitForFunction(() => window.ready && document.querySelector('.dq-q'), null, { timeout: 300000 }); await p.waitForTimeout(4000); }
+      await p.locator('.dq-ans').nth(others[j]).click({ force: true }); await shot(p, `${tag}-3-${nm}`, 900); m = await measure(p); report.push([tag, nm, m]); console.log(tag, nm, JSON.stringify(m), '|', await say(p)); said.push([tag, nm, await say(p)]);
+      if (await p.locator('.dq-ans.is-meant').count()) console.log('  NOTE: the other answer was taken as the one Florence was looking for', tag); }
     await p.getByRole('button', { name: 'Try again', exact: true }).click({ force: true }); await p.waitForTimeout(400);
     const meant = plan.right[k][plan.right[k].length - 1]; await p.locator('.dq-ans').nth(meant).click({ force: true }); await shot(p, `${tag}-4-meant`, 3600); m = await measure(p); report.push([tag, 'meant', m]);
     const okMeant = await p.locator('.dq-ans').nth(meant).evaluate((e) => e.classList.contains('is-meant')); if (!okMeant) { m.bad.push(`answer ${meant + 1} was not taken as meant`); }

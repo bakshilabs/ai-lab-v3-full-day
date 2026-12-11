@@ -142,7 +142,10 @@ function dayJars(E, col) { const W = 600, H = 240, top = 84, jh = 114;
   const beads = Array.from({ length: 6 }, (_, k) => `<circle class="pc-bead" style="animation-delay:${1.3 + k * 0.12}s" cx="${506 + k * 16}" cy="${top - 26}" r="5" fill="${col}" stroke="#1f2a44" stroke-width="1.5"/>`).join('');
   return `<svg class="pc-day" viewBox="0 0 ${W} ${H}" role="img" aria-label="The Jar Hall's day, from 3:00 to 24:00">
     <rect x="4" y="4" width="${W - 8}" height="${H - 8}" rx="14" fill="#2c2433"/><circle cx="40" cy="36" r="16" fill="#ffd48a"/><path d="M566 20a16 16 0 1 0 16 22a12 12 0 1 1-16-22z" fill="#e8ecff"/>${jarG}${beads}</svg>`; }
-function eveningEngine(e) { return `<svg class="pc-eng2" viewBox="0 0 200 90" role="img" aria-label="${e ? 'The Old Engine ran in the evening' : 'The Old Engine stayed cold in the evening'}">
+// (11 Dec 2026) the picture is cut to the engine and its puffs, at the same scale as before (0.75 pixels for each unit), so that "It made … jar(s)."
+// stands close beside the engine it describes and not across an empty strip of the picture
+function eveningEngine(e) { const k = Math.min(e, 3), x0 = 26, x1 = e ? 136 + 25 * (k - 1) + 11 + 4 : 144, vw = x1 - x0;
+  return `<svg class="pc-eng2" viewBox="${x0} 0 ${vw} 90" style="width:${(vw * 0.75).toFixed(1)}px" role="img" aria-label="${e ? 'The Old Engine ran in the evening' : 'The Old Engine stayed cold in the evening'}">
   <rect x="30" y="44" width="110" height="38" rx="6" fill="${e ? '#5e5246' : '#4a4540'}"/><rect x="110" y="14" width="18" height="34" fill="#3f3a35"/><rect x="42" y="54" width="34" height="18" rx="3" fill="${e ? '#f0a24a' : '#3a332c'}"/>
   ${e ? Array.from({ length: Math.min(e, 3) }, (_, i) => `<circle class="pc-puff" style="animation-delay:${2.1 + i * 0.15}s" cx="${136 + i * 22}" cy="${16 - i * 2}" r="${11 + i * 3}" fill="#8a7d6c" fill-opacity=".85"/>`).join('') : ''}</svg>`; }
 // question 3: the night at 1:00. The gauge from the Watch Room wall reads 10, with a lightning flash; the turbines stand still in the rain, blades
@@ -232,6 +235,7 @@ export function questions(F, col) {
       // number with a small tap. The true number is put into the page only here
       move: (el) => { const box = el.querySelector('.pc-hallbox'); if (box) { box.innerHTML = hall(n, col); restart(box.firstElementChild, 'pc-light'); }
         later(1100, () => { const g = el.querySelector('.pc-gnum'); if (g) { g.textContent = String(n); restart(el.querySelector('.pc-gauge'), 'pc-tap'); } }); } },
+    revealAfter: true,
     answers: [{ text: 'The storm wind filled the jars to the top.' }, { text: 'The lightning made the gauge stick at 10.' }, { text: 'The places that waited gave light back.' }], right: 1,
     yes: () => `Yes. The turbines had stopped, so nothing was filling the jars. They could only go down. The lightning had made the gauge stick at 10. A gauge is a machine, and when its number does not fit, a keeper goes to look. ${end3}`,
     clue: 'Look at the turbines. Could anything fill the jars while they stand still?',
@@ -243,6 +247,16 @@ export function questions(F, col) {
 const pegLine = (sheet) => { const h = document.createElement('div'); h.className = 'pc-hang';
   h.innerHTML = '<i class="pc-wire" data-toy></i>' + [6, 30, 52, 74, 94].map((x) => `<i class="pc-peg" data-toy style="left:${x}%"></i>`).join('');
   sheet.classList.add('pc-paper'); h.append(sheet); return h; };
+
+// (11 Dec 2026) after two other answers the shared code shows the answer Florence was looking for without the evidence's movement. Question 3 hides the
+// true number of jars only until the child has answered (QUIZ-RETHINK.md, question 3), so when its answer is shown that way the same movement runs: the
+// Jar Hall lights up and the gauge turns over to the true number. The shared code is not changed; this watches for the answer marked as meant
+function revealing(Q) { let moved = false, obs = null; const mv = Q.evidence.move;
+  const q = { ...Q, evidence: { ...Q.evidence, move: (el) => { moved = true; mv(el); } } };
+  q.watch = (view) => { const scr = [...view.querySelectorAll('.dq-q')].pop(); if (!scr) return;
+    obs = new MutationObserver(() => { if (moved || !scr.querySelector('.dq-ans.is-meant')) return; moved = true; obs.disconnect(); try { mv(scr.querySelector('.dq-ev')); } catch (e) { /* the movement is a small extra */ } });
+    obs.observe(scr, { subtree: true, attributes: true, attributeFilter: ['class'] }); };
+  q.stop = () => { if (obs) obs.disconnect(); }; return q; }
 
 // ---- the whole part, from the board to Florence's thanks. It resolves when the child goes on to the keeper's lantern -------------------------------------------------------
 //   view      the element over the picture;  say(paragraphs) Florence's band;  onStep(name) tells the level which screen is showing ('debrief', 'q1', 'q2', 'q3', 'thanks')
@@ -260,7 +274,9 @@ export async function runDebrief({ view, say, onStep, rec, keep, reward, happene
   body.classList.add('pc-quiz');
   const Q = questions(F, col), quiz = []; let skipped = false;
   for (let i = first; i < 3; i++) { onStep(`q${i + 1}`);
-    const a = await question({ ...Q[i], number: i + 1, of: 3, lead: i === 0 ? 'I have three questions about today. There is no score. If you are not sure, press “Give me a hint”.' : undefined, cls: `pc-q pc-qq${i + 1}`, reward: () => { try { reward(); } catch (e) { /* the reward is a small extra */ } } });
+    const q = Q[i].revealAfter ? revealing(Q[i]) : { ...Q[i] };
+    const asked = question({ ...q, number: i + 1, of: 3, lead: i === 0 ? 'I have three questions about today. There is no score. If you are not sure, press “Give me a hint”.' : undefined, cls: `pc-q pc-qq${i + 1}`, reward: () => { try { reward(); } catch (e) { /* the reward is a small extra */ } } });
+    if (q.watch) q.watch(view); const a = await asked; if (q.stop) q.stop();
     if (a === 'skipped') { skipped = true; while (quiz.length < 3) quiz.push('skipped'); break; } quiz.push(a); }
   if (!first) try { keep(quiz); } catch (e) { /* the level still plays */ }
   body.classList.remove('pc-quiz'); setTray([]);

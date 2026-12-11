@@ -98,7 +98,9 @@ body.debrief .top .trial, body.quiz .top .trial { max-width: none; white-space: 
 .cs-above { margin: 0 0 8px; font: 700 17px/1.3 var(--ui-body); color: var(--ui-ink); }
 .cs-rows { display: flex; flex-direction: column; gap: 8px; }
 .cs-row { display: flex; align-items: center; gap: 14px; }
-.cs-rowcard { flex: none; display: block; } .cs-rowcard img { width: 92px; }
+.cs-rowcard { flex: none; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 112px; }   /* plain: the goal's picture and its words, no yellow, edge or box */
+.cs-rowcard img { display: block; width: 96px; height: auto; }
+.cs-rowname { font: 800 15px/1.15 var(--ui-display); color: var(--ui-ink); text-align: center; }
 .cs-rowsay { display: flex; flex-direction: column; gap: 2px; font: 600 17px/1.3 var(--ui-body); color: var(--ui-ink); }
 .cs-foot { background: linear-gradient(#16a3a3, #16a3a3) 0 100% / 0 3px no-repeat; padding-bottom: 2px; }
 .cs-foot.cs-under { animation: cs-under 700ms ease-out both; }
