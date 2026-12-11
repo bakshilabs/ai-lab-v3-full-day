@@ -4,10 +4,10 @@
 import os, re
 from PIL import Image, ImageDraw, ImageFont
 here = os.path.dirname(os.path.abspath(__file__)); d = os.path.join(here, 'pictures', 'quiz-rethink')
-RECS = ['sample', 'poor', 'none', 'whole', 'wideslow', 'fallback']
+RECS = ['sample', 'poor', 'none', 'whole', 'wideslow', 'fallback', 'noway']
 def key(f):
   m = re.match(r'^(\w+)-(\d+)x(\d+)-q(\d)-(\d)-', f)
-  return (RECS.index(m.group(1)) if m.group(1) in RECS else 99, int(m.group(2)), int(m.group(4)), int(m.group(5))) if m else (999, 0, 0, 0)
+  return (RECS.index(m.group(1)) if m.group(1) in RECS else 99, int(m.group(2)), int(m.group(4)), int(m.group(5)), f) if m else (999, 0, 0, 0, f)
 files = sorted([f for f in os.listdir(d) if f.endswith('.jpg') and not f.startswith('sheet')], key=key)
 TW, TH, GAP, LAB, PER, ROWS = 492, 277, 8, 30, 4, 6
 try: font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 17)

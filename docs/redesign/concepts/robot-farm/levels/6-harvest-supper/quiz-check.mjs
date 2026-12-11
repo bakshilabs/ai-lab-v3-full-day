@@ -1,10 +1,11 @@
 // Checks Florence's three questions of Robot Farm as thought through again on 10 Dec 2026 (../../QUIZ-RETHINK.md), in the pre-installed Chromium,
 // and saves pictures in pictures/quiz-rethink/. It copies the method of concepts/game/quiz-check.mjs. Run it from any folder:
-//   node quiz-check.mjs [records] [sizes]     records: a comma list of sample, none, mixed (default all three); sizes: 1280x720,1366x768 (default)
+//   node quiz-check.mjs [records] [sizes]     records: a comma list of sample, none, mixed, shade (default all four); sizes: 1280x720,1366x768 (default)
 //   node quiz-check.mjs --words               prints every form of Florence's replies for a set of records, and the brains' answers, without pictures
 //   node quiz-check.mjs --sheet               makes the contact sheets sheet.jpg, sheet-2.jpg, ... of the pictures already taken
 // "mixed" is a record on the device that brings out the other forms of the replies: Pip put 1 tomato in the wrong crate and asked about none,
 // Digby's tags held no muddy "Keep" tag and it pulled up fewer crops at the end, and the photographs held no red apple in the shadow.
+// "shade" is "mixed" with one photograph only, a red apple in the shadow labelled "Rotten": it brings out question 3's fourth form (11 Dec 2026).
 // For each record and size it opens ?at=q1 and, for each question, takes four pictures: as asked; after "Give me a hint"; after another answer;
 // and after the answer Florence was looking for. It measures in the page that nothing of the question screen is cut off by the window, runs
 // under Florence's band or overlaps another thing, and that no words are smaller than 14 pixels, and prints what it finds.
@@ -24,7 +25,7 @@ async function sheets(b) { const files = fs.readdirSync(out).filter((f) => f.end
     await p.waitForTimeout(300); const name = s ? `sheet-${s + 1}.jpg` : 'sheet.jpg'; await p.screenshot({ path: path.join(out, name), type: 'jpeg', quality: 80, fullPage: true }); made.push(name); }
   await p.close(); console.log('contact sheets:', made.join(', ')); }
 // the pictures in the order of the play: record, size, question, step
-function order(f) { const m = /^(sample|none|mixed)-(\d+)x\d+-q(\d)-(\d)/.exec(f); if (!m) return 1e6; return ['sample', 'none', 'mixed'].indexOf(m[1]) * 1000 + (+m[2] > 1300 ? 100 : 0) + +m[3] * 10 + +m[4]; }
+function order(f) { const m = /^(sample|none|mixed|shade)-(\d+)x\d+-q(\d)-(\d)/.exec(f); if (!m) return 1e6; return ['sample', 'none', 'mixed', 'shade'].indexOf(m[1]) * 1000 + (+m[2] > 1300 ? 100 : 0) + +m[3] * 10 + +m[4]; }
 
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(0);
 await new Promise((r) => srv.once('listening', r));
@@ -41,6 +42,7 @@ const MIXED = { emblem: 'bee',
   water: { saturday: [1, 3, 4, 6], uses: { weather: true, probe: true, colour: false }, sunday: [2, 3, 4], first: { well: 5, thirsty: 1, flooded: 0 }, last: { well: 6, thirsty: 0, flooded: 0 }, tries: 2 },
   harvest: { ideas: ['camera'], photos: [{ apple: 'russet1', label: 'Ripe' }, { apple: 'greening1', label: 'Ripe' }], first: { right: 6, thrown: 4, left: 2, rottenSent: 0 }, last: { right: 9, thrown: 2, left: 1, rottenSent: 0 }, crates: 9, tries: 1 },
   supper: { picks: [], done: false } };
+const SHADE = { ...JSON.parse(JSON.stringify(MIXED)) }; SHADE.harvest.photos = [{ apple: 'red-shade1', label: 'Rotten' }];
 
 // ---- every form of the replies, for a set of records (no pictures) -----------------------------------------------------------------------------
 if (flag('--words')) { const p = await b.newPage(); p.on('pageerror', (e) => console.log('ERR', e.message));
@@ -63,7 +65,7 @@ if (flag('--words')) { const p = await b.newPage(); p.on('pageerror', (e) => con
   await b.close(); srv.close(); process.exit(0); }
 
 // ---- the pictures and the measurements ---------------------------------------------------------------------------------------------------------
-const recs = (plain[0] || 'sample,none,mixed').split(','), sizes = (plain[1] || '1280x720,1366x768').split(',').map((s) => s.split('x').map(Number));
+const recs = (plain[0] || 'sample,none,mixed,shade').split(','), sizes = (plain[1] || '1280x720,1366x768').split(',').map((s) => s.split('x').map(Number));
 const errors = [], report = [];
 const shot = async (p, name, ms) => { await p.waitForTimeout(ms); for (let k = 1; k <= 3; k++) { try { await p.screenshot({ path: path.join(out, `${name}.jpg`), type: 'jpeg', quality: 82, timeout: 240000 }); console.log('picture', name); return; } catch (e) { console.log('retry', name, e.message); } } console.log('FAILED picture', name); };
 // what is cut off by the window, runs under the band or overlaps something else on the question screen
@@ -103,8 +105,8 @@ const answer = (p, i) => p.locator('.dq-q').last().locator('.dq-ans').nth(i).cli
 for (const rec of recs) for (const [w, h] of sizes) {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 }), p = await ctx.newPage(); p.setDefaultTimeout(240000);
   p.on('pageerror', (e) => { errors.push(`${rec} ${w}: ${e.message}`); console.log('ERR', e.message); });
-  await p.addInitScript(([r]) => { try { if (r) localStorage.setItem('robotfarm.v1', JSON.stringify(r)); else localStorage.removeItem('robotfarm.v1'); } catch (e) { /* none */ } }, [rec === 'mixed' ? MIXED : null]);
-  await p.goto(`${base}?at=q1${rec === 'mixed' ? '' : `&record=${rec}`}`); await p.waitForFunction(() => window.farm && window.farm.ready && document.querySelector('.dq-q'), null, { timeout: 240000 });
+  await p.addInitScript(([r]) => { try { if (r) localStorage.setItem('robotfarm.v1', JSON.stringify(r)); else localStorage.removeItem('robotfarm.v1'); } catch (e) { /* none */ } }, [rec === 'mixed' ? MIXED : rec === 'shade' ? SHADE : null]);
+  await p.goto(`${base}?at=q1${rec === 'mixed' || rec === 'shade' ? '' : `&record=${rec}`}`); await p.waitForFunction(() => window.farm && window.farm.ready && document.querySelector('.dq-q'), null, { timeout: 240000 });
   for (let k = 0; k < 3; k++) { const tag = `${rec}-${w}x${h}-q${k + 1}`; const right = [1, 2, 0][k], other = [0, 0, 1][k];
     if (k === 1) await cardsReady(p);
     await shot(p, `${tag}-1-asked`, k === 0 ? 6000 : 2500); let m = await measure(p); report.push([tag, 'asked', m]); console.log(tag, 'asked', JSON.stringify(m));

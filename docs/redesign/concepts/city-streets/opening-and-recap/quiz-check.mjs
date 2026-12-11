@@ -1,6 +1,6 @@
 // Checks Florence's three questions of City Streets as rethought on 10 Dec 2026 (../QUIZ-RETHINK.md), in the pre-installed Chromium, and saves pictures in
 // pictures/quiz-rethink/. It copies the method of ../../game/quiz-check.mjs (Eco Town). Run it from any folder:
-//   node quiz-check.mjs [records] [sizes]     records: a comma list of sample, none, poor, old, variant, many (default all six); sizes such as 1280x720,1366x768
+//   node quiz-check.mjs [records] [sizes] [questions]     records: a comma list of sample, none, poor, old, variant, many, ready (default the first six); sizes such as 1280x720,1366x768
 // For each record and size it opens closing.html?at=q1 and, for each question, takes four pictures: as asked; after "Give me a hint"; after another answer;
 // and after the answer Florence was looking for. It measures in the page that nothing of the question screen is cut off by the window, runs under Florence's band
 // or overlaps another thing, and that no words are smaller than 14 pixels, and prints what it finds.
@@ -19,11 +19,13 @@ const recs = (process.argv[2] || 'sample,none,poor,old,variant,many').split(',')
 const base = `http://localhost:${srv.address().port}/concepts/city-streets/opening-and-recap/closing.html`;
 const OPENED = { cars: { cars: 52, busMin: null, crossed: 0, waiting: 11 }, bus: { cars: 33, busMin: 1, crossed: 0, waiting: 11 }, crossing: { cars: 20, busMin: 3, crossed: 11, waiting: 0 } };
 const STORED = {
+  // ready (11 Dec 2026): the whole game's ready-made record as it stood before it carried goals: the goal alone, everything else as the sample
+  ready: { goal: 'crossing', detective: { asked: ['cars', 'vehicles', 'people'] }, shuttle: { passed: ['clear', 'rain', 'cones', 'cyclist', 'dog', 'crossing', 'dark', 'dog+dark', 'cyclist+rain'], notPassed: [], untested: ['fog', 'snow', 'ice'] } },
   old: { goal: 'bus', detective: { asked: ['vehicles'] }, shuttle: { passed: ['clear'], notPassed: [], untested: ['fog', 'snow', 'ice'] } },
   variant: { goal: 'bus', goals: { tried: ['bus', 'crossing'], results: { bus: OPENED.bus, crossing: OPENED.crossing } }, detective: { asked: [] }, shuttle: { passed: [], notPassed: ['clear', 'rain'], untested: ['fog', 'snow', 'ice'] } },
   many: { goal: 'crossing', goals: { tried: ['crossing', 'cars'], results: { crossing: { cars: 20, busMin: 3, crossed: 1, waiting: 10 }, cars: OPENED.cars } },
     shuttle: { passed: ['clear', 'rain', 'cones', 'cyclist', 'dog', 'crossing', 'dark', 'dog+rain', 'dog+dark', 'crossing+rain', 'crossing+dark', 'cyclist+rain', 'cyclist+dark', 'cones+rain'], notPassed: ['cones+dark'], untested: ['fog', 'snow', 'ice'] } } };
-const RIGHT = [2, 0, 1];
+const RIGHT = [2, 0, 1], QN = Math.max(1, Math.min(3, +(process.argv[4] || 3)));   // the optional third argument: how many questions to take (1 takes question 1 only)
 const b = await chromium.launch(); const errors = [], report = [];
 const shot = async (p, name, ms) => { await p.waitForTimeout(ms); for (let k = 1; k <= 3; k++) { try { await p.screenshot({ path: path.join(out, `${name}.jpg`), type: 'jpeg', quality: 82, timeout: 240000 }); console.log('picture', name); return; } catch (e) { console.log('retry', name, e.message); } } };
 // what is cut off by the window, runs under the band or overlaps something else on the question screen
@@ -52,14 +54,14 @@ for (const rec of recs) for (const [w, h] of sizes) {
   p.on('pageerror', (e) => { errors.push(`${rec} ${w}: ${e.message}`); console.log('ERR', e.message); });
   if (STORED[rec]) await p.addInitScript(`localStorage.setItem('citystreets.v1', ${JSON.stringify(JSON.stringify(STORED[rec]))});`);
   await p.goto(`${base}?fx=on&at=q1${STORED[rec] ? '' : `&record=${rec}`}`); await p.waitForFunction(() => window.part && document.querySelector('.dq-q'));
-  for (let k = 0; k < 3; k++) { const tag = `${rec}-${w}x${h}-q${k + 1}`;
+  for (let k = 0; k < QN; k++) { const tag = `${rec}-${w}x${h}-q${k + 1}`;
     await shot(p, `${tag}-1-asked`, k === 0 ? 6000 : 2500); let m = await measure(p); report.push([tag, 'asked', m]); console.log(tag, 'asked', JSON.stringify(m), '|', await p.locator('#say').innerText());
     await p.locator('.dq-hint').click({ force: true }); await shot(p, `${tag}-2-hint`, 900); m = await measure(p); report.push([tag, 'hint', m]); console.log(tag, 'hint', JSON.stringify(m), '|', await p.locator('#say').innerText());
     const others = [0, 1, 2].filter((i) => i !== RIGHT[k]), other = rec === 'sample' || rec === 'none' ? others[0] : others[1];
     await p.locator('.dq-ans').nth(other).click({ force: true }); await shot(p, `${tag}-3-other`, 900); m = await measure(p); report.push([tag, 'other', m]); console.log(tag, 'other', JSON.stringify(m), '|', await p.locator('#say').innerText());
     await p.getByRole('button', { name: 'Try again', exact: true }).click({ force: true }); await p.waitForTimeout(400);
     await p.locator('.dq-ans').nth(RIGHT[k]).click({ force: true }); await shot(p, `${tag}-4-meant`, 3800); m = await measure(p); report.push([tag, 'meant', m]); console.log(tag, 'meant', JSON.stringify(m), '|', await p.locator('#say').innerText());
-    if (k < 2) { await p.getByRole('button', { name: 'Next question', exact: true }).click({ force: true }); await p.waitForFunction((n) => document.querySelector('.dq-q .dq-place') && document.querySelector('.dq-q .dq-place').textContent.includes(`Question ${n}`), k + 2); } }
+    if (k < QN - 1) { await p.getByRole('button', { name: 'Next question', exact: true }).click({ force: true }); await p.waitForFunction((n) => document.querySelector('.dq-q .dq-place') && document.querySelector('.dq-q .dq-place').textContent.includes(`Question ${n}`), k + 2); } }
   if (STORED[rec]) console.log(rec, 'the record afterwards:', await p.evaluate(() => localStorage.getItem('citystreets.v1')));
   await ctx.close(); }
 fs.writeFileSync(path.join(out, `measure-${recs.join('-')}.json`), JSON.stringify(report, null, 1));
