@@ -19,8 +19,17 @@ const WHOLE = { colour: 'teal', licence: { flights: 2, closeCalls: 1, lowOverPeo
 const RUNS = [['sample', null, 'down'], ['whole', WHOLE, 'on']];
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); const errors = [];
 const shot = async (p, name, opts = {}) => { for (let k = 1; k <= 3; k++) { try { await p.screenshot({ path: path.join(out, `${name}.jpg`), type: 'jpeg', quality: 86, timeout: 240000, ...opts }); console.log('picture', name); return; } catch (e) { console.log('retry', name, e.message); } } console.log('FAILED picture', name); };
-for (const [rec, stored, want] of RUNS) {
-  const ctx = await b.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 }), p = await ctx.newPage(); p.setDefaultTimeout(240000);
+// the gaps, in CSS pixels at the card's drawn size, between the taxi's leftmost rotor and the emergency drone's rightmost rotor, and between the taxi's
+// right edge and the house's left edge, each with half of its stroke counted (bounding boxes, so the house gap is the narrowest it could be)
+const GAPS = () => { const svg = document.querySelector('.sr-pcard.is-yours svg.sr-way'), cab = svg.querySelector('.sr-cab');
+  const edge = (el) => { const r = el.getBoundingClientRect(), sw = parseFloat(el.closest('[stroke-width]').getAttribute('stroke-width')) * el.getScreenCTM().a / 2; return { l: r.left - sw, r: r.right + sw }; };
+  const drone = Math.max(...[...svg.querySelectorAll('ellipse[rx="7"]')].filter((e) => !cab.contains(e)).map((e) => edge(e).r));
+  const parts = [...cab.querySelectorAll('ellipse, rect')].map(edge), cabL = Math.min(...[...cab.querySelectorAll('ellipse')].map((e) => edge(e).l)), cabR = Math.max(...parts.map((e) => e.r));
+  const roof = [...svg.querySelectorAll('path[fill="#c4553f"]')][0], houseL = Math.min(...[roof, ...roof.parentNode.querySelectorAll('rect')].map((e) => edge(e).l));
+  return { pxPerUnit: +svg.getScreenCTM().a.toFixed(3), droneGap: +(cabL - drone).toFixed(1), houseGap: +(houseL - cabR).toFixed(1), opacity: +(+getComputedStyle(cab).opacity).toFixed(2) }; };
+const VIEWS = [[1280, 720, true], [1366, 768, false]];
+for (const [vw, vh, pics] of VIEWS) for (const [rec, stored, want] of RUNS) {
+  const ctx = await b.newContext({ viewport: { width: vw, height: vh }, deviceScaleFactor: 1 }), p = await ctx.newPage(); p.setDefaultTimeout(240000);
   p.on('pageerror', (e) => { errors.push(`${rec}: ${e.message}`); console.log('ERR', e.message); });
   await p.addInitScript(`try { localStorage.removeItem('skyroutes.v1'); ${stored ? `localStorage.setItem('skyroutes.v1', ${JSON.stringify(JSON.stringify(stored))});` : ''} } catch (e) {}`);
   await p.goto(`${base}?fx=on&at=q3${stored ? '' : `&record=${rec}`}`, { timeout: 300000 }); await p.waitForFunction(() => window.ready && document.querySelector('.dq-q'), null, { timeout: 300000 }); await p.waitForTimeout(5000);
@@ -28,11 +37,16 @@ for (const [rec, stored, want] of RUNS) {
   await p.locator('.dq-ans').nth(0).click({ force: true });
   // the pulse of the row that differs, held still
   await p.waitForTimeout(450); await p.evaluate(() => document.getAnimations().forEach((a) => a.pause()));
-  await shot(p, `${rec}-0-pulse`); await p.evaluate(() => document.getAnimations().forEach((a) => a.play()));
+  if (pics) await shot(p, `${rec}-0-pulse`); await p.evaluate(() => document.getAnimations().forEach((a) => a.play()));
   await p.waitForFunction(() => document.querySelector('.sr-pcard.is-yours .sr-cab.is-down, .sr-pcard.is-yours .sr-cab.is-on'), null, { timeout: 60000 });
   const cls = await p.evaluate(() => document.querySelector('.sr-pcard.is-yours .sr-cab').getAttribute('class')); console.log(rec, 'cab class:', cls, '| wanted:', want, cls.includes(`is-${want}`) ? 'OK' : 'WRONG');
   const dur = await p.evaluate(() => { const a = document.querySelector('.sr-pcard.is-yours .sr-cab').getAnimations()[0]; a.pause(); return a.effect.getComputedTiming().duration; });
   const card = p.locator('.sr-pcard.is-yours');
+  // the gaps while the cab is fully seen, and every 50 ms whether any of it is still visible while it touches the house
+  const gaps = await p.evaluate(({ src, d }) => { const G = eval(src), a = document.querySelector('.sr-pcard.is-yours .sr-cab').getAnimations()[0]; a.currentTime = 700; const seen = G(); let worst = null;
+    for (let t = 0; t < d; t += 50) { a.currentTime = t; const g = G(); if (g.opacity > 0 && (worst === null || g.houseGap < worst.houseGap)) worst = { ms: t, ...g }; } return { seen, closestToHouseWhileVisible: worst }; }, { src: `(${GAPS})`, d: dur });
+  console.log(`${vw}x${vh}`, rec, 'gaps:', JSON.stringify(gaps));
+  if (!pics) { await ctx.close(); continue; }
   for (const [i, t] of [0, 400, 800, 1200, 1700, dur - 1].entries()) {
     const at = await p.evaluate((ms) => { const c = document.querySelector('.sr-pcard.is-yours .sr-cab'), a = c.getAnimations()[0]; a.currentTime = ms; const st = getComputedStyle(c), svg = c.closest('svg').getBoundingClientRect(), r = c.getBoundingClientRect();
       return { ms: Math.round(ms), opacity: (+st.opacity).toFixed(2), transform: st.transform, cabInSvg: [Math.round(r.left - svg.left), Math.round(r.top - svg.top), Math.round(r.right - svg.left), Math.round(r.bottom - svg.top)], svg: [Math.round(svg.width), Math.round(svg.height)] }; }, t);

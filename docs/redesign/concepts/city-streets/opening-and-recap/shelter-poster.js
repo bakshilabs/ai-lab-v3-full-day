@@ -188,10 +188,13 @@ function slide(el, sel, cls) { el.querySelectorAll(sel).forEach((t, k) => { t.cl
 // ---- the bus shelter: the poster sits in its glass case, under a teal top rail, on two grey posts. The Goal frame hangs from the rail with its lamp -----------
 // The rail, the posts, the "Bus stop" flag and the Goal frame are only alive (data-toy): they wobble under the pointer and hop when clicked, with the soft note,
 // and look like nothing that can be pressed. lamp(colour) sets the Goal frame's lamp
-const goalFrame = (goal) => `<span class="cs-gf" data-toy><span class="cs-gfcard">${goal ? goalPic(goal, 58) : '<i class="cs-gfempty"></i>'}</span><i class="cs-lamp"></i></span>`;
+// plain (11 Dec 2026, the question screens): the goal is only alive there, so it is shown as in question 1's rows, its small picture on the cream ground with
+// its words in ink under it, with no yellow (CLICKABLE-AND-CLUTTER.md); the Mission Debrief's frame keeps the card
+const gfCard = (goal, plain) => (!goal ? '<i class="cs-gfempty"></i>' : plain ? `${img(goalArt(goal, 72))}<span class="cs-rowname">${esc(WORDS[goal])}</span>` : goalPic(goal, 58));
+const goalFrame = (goal, plain = false) => `<span class="cs-gf" data-toy><span class="cs-gfcard${plain && goal ? ' is-plain' : ''}">${gfCard(goal, plain)}</span><i class="cs-lamp"></i></span>`;
 export const shelter = (goal) => (sheet) => { const s = document.createElement('div'); s.className = 'cs-shelter';
   s.innerHTML = `<div class="cs-posts"><i data-toy></i><i data-toy></i></div><div class="cs-rail" data-toy><span class="cs-flag" data-toy>Bus stop</span></div>${goalFrame(goal)}`;
   sheet.classList.add('cs-poster'); const glass = document.createElement('div'); glass.className = 'cs-glass'; glass.append(sheet); s.append(glass); return s; };
 // the same Goal frame over a question's evidence, which also sits in the glass case
-export const questionCase = (scr, goal) => { const ev = scr.querySelector('.dq-ev'); if (!ev) return; ev.insertAdjacentHTML('afterbegin', `<span class="cs-evrail"></span>${goalFrame(goal)}`); };
+export const questionCase = (scr, goal) => { const ev = scr.querySelector('.dq-ev'); if (!ev) return; ev.insertAdjacentHTML('afterbegin', `<span class="cs-evrail"></span>${goalFrame(goal, true)}`); };
 export const lamp = (root, colour) => { for (const l of root.querySelectorAll('.cs-lamp')) { l.className = `cs-lamp is-${colour}`; } };

@@ -2,6 +2,24 @@
 
 Each build carries a version, the commit it was built from and the date. They show at the foot of the game's menu. Feedback should quote them. The version number is in `games/ecotown/package.json`.
 
+## The remaining issues of the questions work, solved (released 11 December 2026)
+
+The owner said "solve the issues", meaning the points still listed as open after the release above.
+
+- Wildlife Detective: the title that the play found still showing in Follow Ripple was not a fault in the game. The title behaves there as in every other level; the play's check counted ten seconds from when the page began to load, and Follow Ripple loads more slowly because it draws five postcard pictures first. The check now counts from when the title is first seen. Follow Ripple then passed its play on the built site on the MacBook with no problems.
+- Sky Routes: the taxi on the "Your path" card is a little smaller and appears further along, with a clear gap of 8.6 pixels from the emergency drone and without touching the house. With the whole sky it fades out where it is and no longer passes over the house.
+- City Streets: on the question screens the child's goal card in the "Goal" frame is a plain picture with its name, with no yellow.
+- Power City: when the Old Engine made one jar, Florence now says "the Old Engine made one more jar of light" (written by the Sonnet 5.5 writer).
+- Eco Town was played again on the MacBook: Land, Getting around, Homes, Food and School each ran to the end with their own play scripts, and the joined game on the built site went from the start page through all six levels to the ending and the first question. The Power level's play script stopped at a press; a builder found that the script pressed before the play break's places existed (a child can place turbines), repaired the script, and ran the whole level with it in the cloud copy at double speed.
+- The closings of Power City and City Streets passed again on the built site after these changes.
+
+Still open:
+
+- City Streets: the goal card on the Mission Debrief board itself is still the yellow card. The plain card was tried there and covered the "Bus stop" sign and a card's magnifier, so it was put back; it needs a design agent.
+- Sky Routes: with the whole sky the taxi now fades where it is, because the band has no room for it to fly on. Sky Routes was not played whole again after the taxi change; only the question screen was pictured.
+- Eco Town: the repaired Power play script has not finished a run on the MacBook, which went to sleep during it. The Power level's own page, opened outside the game, still ends with the words "This is the end of the trial level".
+- Movement and sound in all the games still need a person to play.
+
 ## Open items of the five games' questions, resolved (released 11 December 2026)
 
 The owner said "resolve open items". Opus builders closed the items listed under the release of 10 December, in the cloud copy, and the whole plays were run on the MacBook in a new separate folder, `AI-Lab/quiz-play` (the working branch, built there).

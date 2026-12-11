@@ -29,6 +29,9 @@ body.debrief .top .trial, body.quiz .top .trial { max-width: none; white-space: 
 /* the Goal frame hangs from the rail at the right: the goal card of the morning in a frame, with its lamp, as the signal box had it in the opening */
 .cs-gf { position: absolute; z-index: 4; right: 26px; top: -12px; display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 4px; background: #3a4258; border: 3px solid var(--ui-ink); border-radius: 10px; }
 .cs-gfcard { display: block; width: 58px; } .cs-gfcard img { display: block; width: 58px; height: auto; border-radius: 4px; }
+/* on the question screens the goal is plain, as in question 1's rows: the picture on the poster's cream ground and the name in ink, no yellow */
+.cs-gfcard.is-plain { width: 112px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 4px 6px; background: #fffdf6; border-radius: 4px; }
+.cs-gfcard.is-plain img { width: 72px; border-radius: 0; }
 .cs-gfempty { display: block; width: 54px; height: 50px; border: 2px dashed #c9d0e0; border-radius: 4px; }
 .cs-lamp { display: block; width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--ui-ink); background: #e0962a; box-shadow: 0 0 10px 2px rgba(255, 170, 60, .6); transition: background 300ms, box-shadow 300ms; }
 .cs-lamp.is-green { background: #3fdc6a; box-shadow: 0 0 16px 5px rgba(80, 240, 120, .75); animation: cs-glow 900ms ease-out 2; }
@@ -89,7 +92,7 @@ body.debrief .top .trial, body.quiz .top .trial { max-width: none; white-space: 
 .cs-q .dq-ev, .cs-q .dq-side { align-self: start; }    /* the poster and the answers stand high, so that the family on the bus can be seen below them */
 .cs-q .dq-ev { position: relative; background: #fffdf6; border: 8px solid #2f3a55; outline: 3px solid var(--ui-ink); border-top: 10px solid #16a3a3; border-radius: 10px; padding: 16px 16px 14px; }
 .cs-q .dq-ev.is-glow { box-shadow: 0 0 0 9px var(--dq-teal); }   /* 8 Dec 2026 (owner): a crisp teal edge only; the soft glow round it is gone */
-.cs-q .cs-gf { top: -24px; right: 14px; }
+.cs-q .cs-gf { top: -58px; right: 14px; }   /* 11 Dec 2026: higher, because its plain goal card with the name in words is taller; it stays clear of the evidence */
 .cs-q .dq-ev { padding-top: 46px; }   /* the Goal frame hangs in the poster's top margin, clear of the evidence */
 .cs-q .dq-place { padding: 4px 10px 5px; background: rgba(255, 253, 246, .94); border-radius: 8px; }
 /* Florence's three questions as rethought on 10 Dec 2026 (../QUIZ-RETHINK.md). Nothing here can be pressed, so none of it has a yellow fill, an outline, a pill or a box */
