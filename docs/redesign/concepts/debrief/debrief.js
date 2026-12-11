@@ -113,6 +113,6 @@ export function question({ number = 1, of = 3, evidence = {}, ask = '', kind = '
     // another answer: the soft note, no cross, no red and no buzz. The answer turns pale with a dashed edge and cannot be clicked again, and the evidence glows for 2 seconds.
     // The other answers stay clickable, so that pressing one of them is the same as "Try again"
     note(E); others++; btns[i].disabled = true; btns[i].classList.add('is-other'); glow();
-    if (others >= 2 || !btns.some((b, k) => !b.disabled && ok.has(k))) { const k = btns.findIndex((b, n) => ok.has(n) && !b.disabled); if (k >= 0) { const [f, ...rest] = yesOf(k); return meant(k, [W.meant, String(f).replace(/^Yes\.\s*/, ''), ...rest].filter(Boolean)); } }
+    if (others >= 2 || !btns.some((b, k) => !b.disabled && ok.has(k))) { const k = btns.findIndex((b, n) => ok.has(n) && !b.disabled); if (k >= 0) { const [f, ...rest] = yesOf(k); meant(k, [W.meant, String(f).replace(/^Yes\.\s*/, ''), ...rest].filter(Boolean)); try { if (evidence.move) evidence.move(ev); } catch (e) { /* the movement is a small extra */ } return; } }
     E.say([hintOf(i)]); E.tray([skip(), mkBtn(E, W.again, 'sun', asking), mkBtn(E, W.goOn, 'quiet', () => leave(first))]); }
   asking(); return finished; }
