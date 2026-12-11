@@ -2,6 +2,26 @@
 
 Each build carries a version, the commit it was built from and the date. They show at the foot of the game's menu. Feedback should quote them. The version number is in `games/ecotown/package.json`.
 
+## Open items of the five games' questions, resolved (released 11 December 2026)
+
+The owner said "resolve open items". Opus builders closed the items listed under the release of 10 December, in the cloud copy, and the whole plays were run on the MacBook in a new separate folder, `AI-Lab/quiz-play` (the working branch, built there).
+
+- City Streets: the goal cards pictured in question 1's rows are plain pictures with their names under them, with no yellow fill, box or edge. The joined game's ready-made record now carries the goals the opening writes.
+- Sky Routes: question 3 was pictured for a child who did not play Make Way!, and every sentence on it is true for that child. The taxi's movement after the answer is in a series of pictures (`levels/6-closing/pictures/quiz-taxi/`). The numbers for the paths are confirmed as the level's own, and `QUIZ-RETHINK.md` has a note saying so.
+- Robot Farm: every record's pictures were taken again, so question 2's window shows brown in all of them. Question 3's fourth reply (a red apple in the shadow given another label) was pictured and fits.
+- Wildlife Detective: all six sets of pictures were taken again.
+- Power City: the label "It made 1 jar." sits beside the Old Engine. After two other answers in question 3 the Jar Hall lights with the true number.
+- All six games: when a child gives two other answers and Florence shows the one she meant, the evidence's movement (a hidden tick, a second window, a lit hall) now plays, as it does after the answer itself. This is in the shared question code and was confirmed in a picture of Eco Town's question 2 (`concepts/game/pictures/quiz-rethink/two-others-q2.jpg`).
+- Whole plays on the built site on the MacBook, each with no page errors and no problems at its closing questions: City Streets (17 pictures, 10.6 minutes at three times the speed), Sky Routes, Robot Farm, Wildlife Detective and Power City (its first answers kept were 2, 1, 1 as its script expects).
+
+Still open:
+
+- Wildlife Detective: the whole play's own check found, in Follow Ripple at the holt, that the level's title was still on show after ten seconds. This is not from the questions work; nothing was changed for it.
+- Sky Routes: where the taxi first appears its rotors touch the emergency drone's, and with the whole sky it passes over the house while fading. City Streets: the child's goal card on the poster (a toy, not a button) still has a yellow ring. These are design points for a design agent and were left as they are.
+- Power City: when the Old Engine made one jar, Florence says "the last 1 jar". The words are the writer's and were not changed.
+- Eco Town was not played whole again; only its question 2 was opened for the shared repair.
+- Movement and sound in all the games still need a person to play.
+
 ## The three questions of games 2 to 6, thought through again (released 10 December 2026)
 
 The owner said of Eco Town's new questions "these are good", and then "yes, think through, revise, and update the questions in the other games". For each of City Streets, Sky Routes, Robot Farm, Wildlife Detective and Power City a Fable design agent judged the three questions and wrote a plan (`QUIZ-RETHINK.md` in the game's folder), a Sonnet 5.5 writer wrote the sentences (`QUIZ-WORDS.md`), and an Opus builder built them in the cloud copy. Every question can now be answered from the evidence on its own screen, and its answers are a real decision.
