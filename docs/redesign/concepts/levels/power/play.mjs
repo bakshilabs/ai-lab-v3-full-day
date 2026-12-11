@@ -15,7 +15,8 @@ for (const [n, i] of [0, 1, 2].entries()) { const name = ['solar', 'wind', 'wind
 await click('Show all three'); await shot('results', 2800);
 if (extras.includes('a')) { await click('Ask again'); await shot('ask-again', 1500); await click(SUN[w0]); await click(SPARE[w1]); await shot('ask-again-words'); await click('Ask Florence'); await has('Keep the lights on'); await shot('ask-again-plans', 900); await click('Keep the lights on'); await has('Show all three'); await shot('ask-again-night', 900); await click('Show all three'); await shot('ask-again-results', 2800); }
 // the play break: place the parts and choose a stripe, then run the day
-await r.usePlan(+plan); await idle(); await shot('place-0', 700);
+// the play break replaces the scene's spot() and isBusy() only after its camera has moved (about 1.8 s), so wait for that before the first tap; until then spot() still gives the hamlets of the test
+await r.p.evaluate(() => { window.lookSpot = window.trial.cur.spot; }); await r.usePlan(+plan); await until(() => window.trial.cur.spot !== window.lookSpot && window.trial.cur.isBusy && !window.trial.cur.isBusy()); await shot('place-0', 700);
 const nT = [0, 6, 4][plan], nR = [6, 0, 4][plan], turbs = +plan === 1 ? [2, 3, 4, 5, 6, 0] : [2, 3, 5, 0], roofs = +plan === 0 ? [0, 1, 2, 3, 4, 6] : [0, 2, 3, 6];
 // the last turbine goes beside the pond, the geese fly off, and the child moves it to another place
 for (let i = 0; i < nT; i++) { await tap('turb', turbs[i]); await pause(500); if (i === 1) await shot('place-turbines', 300); }
