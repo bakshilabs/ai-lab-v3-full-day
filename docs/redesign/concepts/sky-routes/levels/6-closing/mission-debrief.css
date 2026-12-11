@@ -148,5 +148,6 @@ body.quiz .tray { flex: 0 0 auto; flex-wrap: nowrap; margin-left: auto; }
 .sr-way .sr-cab { opacity: 0; }
 .sr-way .sr-cab.is-down { animation: sr-down 2.2s ease-in-out both; } .sr-way .sr-cab.is-on { animation: sr-across 2.4s ease-in-out both; }
 @keyframes sr-down { 0% { opacity: 0; transform: none; } 20% { opacity: 1; transform: none; } 45% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(44px); } }
-@keyframes sr-across { 0% { opacity: 0; transform: none; } 20% { opacity: 1; transform: none; } 40% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateX(90px); } }
+/* the house stands just to the right of the cab, so the cab drifts on only 2 units and is fully faded by 80 per cent, before any part of it reaches the house */
+@keyframes sr-across { 0% { opacity: 0; transform: none; } 20% { opacity: 1; transform: none; } 40% { opacity: 1; transform: none; } 80% { opacity: 0; transform: translateX(2px); } 100% { opacity: 0; transform: translateX(2px); } }
 .sr-way .sr-cab.is-down, .sr-way .sr-cab.is-on { transform-box: view-box; }

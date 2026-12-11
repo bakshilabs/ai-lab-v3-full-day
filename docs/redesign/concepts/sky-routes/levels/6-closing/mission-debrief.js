@@ -50,7 +50,8 @@ const waitPic = (path, delayed, col, max = 14, per = 7, step = 29) => { const n 
 const slip = (col, gap) => { const w = { 1: 26, 5: 70, 20: 118 }[gap] || 70;
   return `<span class="sr-slip is-rule" style="--gap:${w}px"><span class="sr-pair">${droneIcon(col, 'a')}<span class="sr-meas"><i></i></span>${droneIcon(col, 'b')}</span></span>`; };
 // the cab of a sky taxi in the child's colour (from the third question's old picture), drawn small on the pale blue band in front of the emergency drone
-const cab = (col, x, y) => `<g class="sr-cab"><g transform="translate(${x} ${y}) scale(.62)"><rect x="-22" y="-10" width="44" height="20" rx="7" fill="${col}" stroke="${INK}" stroke-width="2.8"/><rect x="-12" y="-6" width="24" height="9" rx="3" fill="#cfe9ff" stroke="${INK}" stroke-width="2"/><g fill="#fff" stroke="${INK}" stroke-width="2">${[[-24, -14], [24, -14]].map(([a, b]) => `<ellipse cx="${a}" cy="${b}" rx="10" ry="3"/>`).join('')}</g></g></g>`;
+// (at x 157 and scale .44, 71 per cent of its first size, so that its rotors keep a clear gap of about 8.6 units from the drone's right rotor and about 2.4 from the house's roof)
+const cab = (col, x, y) => `<g class="sr-cab"><g transform="translate(${x} ${y}) scale(.44)"><rect x="-22" y="-10" width="44" height="20" rx="7" fill="${col}" stroke="${INK}" stroke-width="2.8"/><rect x="-12" y="-6" width="24" height="9" rx="3" fill="#cfe9ff" stroke="${INK}" stroke-width="2"/><g fill="#fff" stroke="${INK}" stroke-width="2">${[[-24, -14], [24, -14]].map(([a, b]) => `<ellipse cx="${a}" cy="${b}" rx="10" ry="3"/>`).join('')}</g></g></g>`;
 // the two small pictures of the counts on the day boards, used as pins in the second question: "!" for a close call, a clock for a late flight
 const PIN = {
   close: `<svg class="sr-pin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#ff8a2a" stroke="${INK}" stroke-width="2"/><rect x="10.4" y="5" width="3.2" height="9" rx="1.2" fill="${INK}"/><circle cx="12" cy="17.6" r="1.8" fill="${INK}"/></svg>`,
@@ -162,7 +163,7 @@ const waited = (n) => (n === 0 ? 'no craft waited' : n === 1 ? '1 craft waited' 
 // the minutes drawn as the figures of a small digital clock
 const clockFig = (n) => `<span class="sr-fig" aria-hidden="true">${String(n).padStart(2, '0')}</span>`;
 // the flight from the hospital to Old Town along a path, with the cab of a sky taxi waiting out of sight for the movement
-const flightPic = (path, col, withCab) => urgentPic(path).replace('</svg>', `${withCab ? cab(col, 150, 46) : ''}</svg>`);
+const flightPic = (path, col, withCab) => urgentPic(path).replace('</svg>', `${withCab ? cab(col, 157, 46) : ''}</svg>`);
 
 // Which answers of question 3 the evidence supports: 0 when the wide path held up fewer craft, 1 when its medicine was sooner
 const wayRight = (L, R) => [L.delayed > R.delayed ? 0 : -1, L.minutes > R.minutes ? 1 : -1].filter((k) => k >= 0);
