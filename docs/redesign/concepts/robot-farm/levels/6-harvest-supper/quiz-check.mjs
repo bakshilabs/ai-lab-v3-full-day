@@ -3,6 +3,9 @@
 //   node quiz-check.mjs [records] [sizes]     records: a comma list of sample, none, mixed, shade (default all four); sizes: 1280x720,1366x768 (default)
 //   node quiz-check.mjs --words               prints every form of Florence's replies for a set of records, and the brains' answers, without pictures
 //   node quiz-check.mjs --sheet               makes the contact sheets sheet.jpg, sheet-2.jpg, ... of the pictures already taken
+//   node quiz-check.mjs --one-sheet           the check of BACKLOG-4-6-SHARED-PLAN.md section 5.4: the record "sample", the three questions' four states at 1280x720 and
+//                                             question 1's four states at 1366x768, measured with ../../../debrief/one-sheet-check.mjs, into pictures/quiz-rethink/sheet-one-sheet.jpg
+// Since 12 Dec 2026 there is no "Try again" and no "Show the question again": after another answer the other answers are still there to be pressed.
 // "mixed" is a record on the device that brings out the other forms of the replies: Pip put 1 tomato in the wrong crate and asked about none,
 // Digby's tags held no muddy "Keep" tag and it pulled up fewer crops at the end, and the photographs held no red apple in the shadow.
 // "shade" is "mixed" with one photograph only, a red apple in the shadow labelled "Rotten": it brings out question 3's fourth form (11 Dec 2026).
@@ -64,6 +67,26 @@ if (flag('--words')) { const p = await b.newPage(); p.on('pageerror', (e) => con
   console.log('lead:', res.lead); for (const [k, qs] of Object.entries(res.outp)) { console.log(`\n== ${k}`); qs.forEach((q, i) => { console.log(` q${i + 1} (right ${q.right}${q.check ? `, brain ${JSON.stringify(q.check)}` : ''})`); for (const s of q.yes) console.log('   ', s); }); }
   await b.close(); srv.close(); process.exit(0); }
 
+// ---- section 5.4: one sheet for each question (12 Dec 2026) -----------------------------------------------------------------------------------------
+if (flag('--one-sheet')) { const { measureSheet, contactSheet } = await import('../../../debrief/one-sheet-check.mjs'); const names = [], lines = []; let errs = 0;
+  const press = (p, sel) => p.locator(sel).last().click({ force: true, timeout: 120000 }), answer = (p, i) => p.locator('.dq-q').last().locator('.dq-ans').nth(i).click({ force: true, timeout: 120000 });
+  const cardsOk = (p) => p.waitForFunction(() => { const s = [...document.querySelectorAll('.dq-q')].pop(); const a = s ? [...s.querySelectorAll('.dq-ans')] : []; return a.length === 3 && a.every((x) => !x.classList.contains('rf-deal') || x.classList.contains('ready')); }, null, { timeout: 120000 });
+  for (const [w, h, qs] of [[1280, 720, 3], [1366, 768, 1]]) { const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 }), p = await ctx.newPage(); p.setDefaultTimeout(240000);
+    p.on('pageerror', (e) => { errs++; console.log('ERR', e.message); });
+    await p.goto(`${base}?at=q1&record=sample`); await p.waitForFunction(() => window.farm && window.farm.ready && document.querySelector('.dq-q'), null, { timeout: 240000 });
+    for (let k = 0; k < qs; k++) { const right = [1, 2, 0][k], other = [0, 0, 1][k], bands = [];
+      const step = async (st, ms) => { const n = `one-${w}x${h}-q${k + 1}-${st}`; await p.waitForTimeout(ms); for (let t = 1; t <= 3; t++) { try { await p.screenshot({ path: path.join(out, `${n}.jpg`), type: 'jpeg', quality: 82, timeout: 240000 }); break; } catch (e) { console.log('retry', n); } }
+        const m = await measureSheet(p); bands.push(m.band); names.push(n); lines.push(`${n}: ${m.bad.length ? m.bad.join('; ') : 'pass'} (band ${m.band}, evidence drawn at ${m.scale}, sheet ${m.sheet})`); console.log(lines[lines.length - 1]); };
+      if (k === 1) await cardsOk(p);
+      await step('1-asked', k === 0 ? 6000 : 2500); await press(p, '.dq-hint'); await step('2-hint', 1200); await press(p, '.dq-hint'); await p.waitForTimeout(300);
+      await answer(p, other); await step('3-other', 1200); await answer(p, right); await step('4-meant', 3200);
+      if (new Set(bands).size > 1) lines.push(`q${k + 1} at ${w}x${h}: the band's height changes ${bands.join(', ')}`);
+      if (k < qs - 1) { await press(p, '[data-t="qsun"]'); await p.waitForFunction((n) => window.farm.step === `q${n}` && [...document.querySelectorAll('.dq-q')].length === 1, k + 2, { timeout: 120000 }); } }
+    await ctx.close(); }
+  fs.writeFileSync(path.join(out, 'one-sheet.txt'), lines.join('\n') + `\npage errors: ${errs}\n`);
+  console.log(await contactSheet(b, out, names, path.join(out, 'sheet-one-sheet.jpg'), 'Robot Farm: the question sheet (BACKLOG-4-6-SHARED-PLAN.md 5.4). Rows 1 to 3: questions 1 to 3 at 1280x720. Row 4: question 1 at 1366x768.'));
+  await b.close(); srv.close(); process.exit(0); }
+
 // ---- the pictures and the measurements ---------------------------------------------------------------------------------------------------------
 const recs = (plain[0] || 'sample,none,mixed,shade').split(','), sizes = (plain[1] || '1280x720,1366x768').split(',').map((s) => s.split('x').map(Number));
 const errors = [], report = [];
@@ -113,7 +136,6 @@ for (const rec of recs) for (const [w, h] of sizes) {
     await press(p, '.dq-hint'); await shot(p, `${tag}-2-hint`, 1200); m = await measure(p); report.push([tag, 'hint', m]); console.log(tag, 'hint', JSON.stringify(m));
     await press(p, '.dq-hint'); await p.waitForTimeout(300);
     await answer(p, other); await shot(p, `${tag}-3-other`, 1200); m = await measure(p); report.push([tag, 'other', m]); console.log(tag, 'other', JSON.stringify(m));
-    await press(p, '[data-t="qsun"]'); await p.waitForTimeout(500);
     await answer(p, right); await shot(p, `${tag}-4-meant`, 3200); m = await measure(p); report.push([tag, 'meant', m]); console.log(tag, 'meant', JSON.stringify(m));
     if (k < 2) { await press(p, '[data-t="qsun"]'); await p.waitForFunction((n) => window.farm.step === `q${n}` && [...document.querySelectorAll('.dq-q')].length === 1, k + 2, { timeout: 120000 }); } }
   await press(p, '[data-t="qsun"]'); await p.waitForFunction(() => window.farm.step === 'question', null, { timeout: 120000 });

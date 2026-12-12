@@ -62,17 +62,21 @@ export function board({ title = 'Mission Debrief', frame, columns = [], env, cls
   return { el: wrap, sheet, close: () => { wrap.remove(); for (const b of into.querySelectorAll('.dq-big')) b.remove(); } }; }
 
 // ---- one of Florence's three questions --------------------------------------------------------------------------------------------------------------
-const WORDS = { place: (n, of) => `Question ${n} of ${of}`, next: 'Next question', last: 'Go on', again: 'Try again', goOn: 'Go on', skip: 'Skip the questions', meant: 'Here is the one I meant.',
+// The question panel is one sheet of paper (docs/redesign/BACKLOG-4-6-SHARED-PLAN.md, section 5, 12 Dec 2026): "Question n of 3", the lead-in before the first
+// question, the question, and under it the evidence on the left with the three answers on the right, and under the answers the place for what Florence says (.dq-fb).
+// Florence's band keeps its height and holds no words while a question is open: it holds only the buttons. debrief.css lays the sheet; a game's cls only dresses it.
+const WORDS = { place: (n, of) => `Question ${n} of ${of}`, next: 'Next question', last: 'Go on', goOn: 'Go on', skip: 'Skip the questions', meant: 'Here is the one I meant.',
   // the hint button and its general sentence (docs/redesign/concepts/game/QUIZ-RETHINK.md section 3; words from concepts/game/QUIZ-WORDS.md items 1 to 3, 10 Dec 2026)
-  hint: 'Give me a hint', hintBack: 'Show the question again', clueAny: 'Look closely at the picture on the left. The answer is in it.' };
-// the small light-bulb before the words of the hint button
+  hint: 'Give me a hint', clueAny: 'Look closely at the picture on the left. The answer is in it.' };
+// the small light-bulb before the words of the hint button and before the hint on the sheet
 const BULB = '<svg class="dq-bulb" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a6.5 6.5 0 00-3.9 11.7c.8.6 1.2 1.4 1.2 2.3v.5h5.4v-.5c0-.9.4-1.7 1.2-2.3A6.5 6.5 0 0012 2.5z" fill="#ffe27a" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9.6 19.5h4.8M10.4 22h3.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-// question({ number, of, evidence, ask, kind, answers, right, yes, hint, reward, env, cls, words }) shows one question on its own screen and resolves, when the child goes on,
+// question({ number, of, evidence, ask, kind, answers, right, yes, hint, reward, env, cls, words }) shows one question on its own sheet and resolves, when the child goes on,
 // with the number of the answer clicked first, or with 'skipped' when the child pressed "Skip the questions" (the game then goes straight to its farewell).
-//   evidence  what the question is about, shown large at the left of the picture: { pic, move } where pic is HTML or an element and move(el) is its small movement
-//             (up to 3 seconds) after the answer Florence was looking for. el is the box the picture is in
-//   ask       Florence's question, in her band
-//   kind      'words' (three yellow buttons, each one full sentence) or 'pictures' (three picture cards with a yellow frame and a yellow bar that holds their words)
+//   number, of  "Question number of of". of is optional and is 3 when it is left out; a game that asks fewer questions in a play gives the number it really asks
+//   evidence  what the question is about, shown on the sheet at the left under the question: { pic, move } where pic is HTML or an element and move(el) is its small movement
+//             (up to 3 seconds) after the answer Florence was looking for. el is the box the picture is in. A picture larger than the evidence's place is drawn smaller to fit
+//   ask       Florence's question, at the top of the sheet
+//   kind      'words' (three yellow buttons, each one full sentence) or 'pictures' (three picture cards in one row, with a yellow frame and a yellow bar that holds their words)
 //   answers   a list of { text } for words, or { pic, text } for pictures
 //   right     the number of the answer Florence was looking for, or a list of numbers when more than one is accepted
 //   yes(i)    what Florence says after answer i that she was looking for: a sentence starting "Yes.", or a list of paragraphs. After a second other answer it is said without "Yes."
@@ -80,39 +84,62 @@ const BULB = '<svg class="dq-bulb" viewBox="0 0 24 24" aria-hidden="true"><path 
 //   clue      optional (10 Dec 2026): the hint that the button "Give me a hint" shows before any answer. Without it the button shows hint when hint is one string;
 //             when hint is a function, it shows the hint of the answers Florence is not looking for if they are all the same sentence, and otherwise words.clueAny
 //   reward(i, el) optional: the game's own small reward for the answer Florence was looking for, played with the evidence's movement (el is the evidence's box)
-//   lead      optional paragraphs that Florence says before the question the first time only (the plan's words before the first question)
+//   lead      optional paragraphs that stand above the question the first time only (the plan's words before the first question)
 export function question({ number = 1, of = 3, evidence = {}, ask = '', kind = 'words', answers = [], right = 0, yes = () => 'Yes.', hint = '', clue, reward, lead, env, cls = '', words = {} } = {}) {
   const E = envOf(env), W = { ...WORDS, ...words }, into = E.into || document.body, ok = new Set([].concat(right)), last = number >= of;
   const yesOf = (i) => [].concat(typeof yes === 'function' ? yes(i) : yes), hintOf = (i) => (typeof hint === 'function' ? hint(i) : hint);
-  const scr = el('div', `dq-q ${cls}`), ev = el('div', 'dq-ev'), side = el('div', 'dq-side'), place = el('p', 'dq-place', esc(W.place(number, of))), list = el('div', `dq-answers dq-${kind}`);
-  ev.dataset.toy = ''; place.dataset.toy = ''; put(ev, evidence.pic); side.append(place, list); scr.append(ev, side); into.append(scr);
+  const scr = el('div', `dq-q ${cls}`), place = el('p', 'dq-place', esc(W.place(number, of))), askEl = el('h2', 'dq-ask', esc(ask)), body = el('div', `dq-body dq-body-${kind}`);
+  const ev = el('div', 'dq-ev'), evin = el('div', 'dq-evin'), side = el('div', 'dq-side'), list = el('div', `dq-answers dq-${kind}`), fb = el('div', 'dq-fb');
+  place.dataset.toy = ''; ev.dataset.toy = ''; put(evin, evidence.pic); ev.append(evin); side.append(list, fb); body.append(ev, side);
+  scr.append(place); const leadText = [].concat(lead || []).filter(Boolean); if (leadText.length) scr.append(el('p', 'dq-lead', leadText.map(esc).join(' ')));
+  scr.append(askEl, body); into.append(scr);
   const btns = answers.map((a, i) => { const b = el('button', `dq-ans${kind === 'pictures' ? ' dq-picans' : ''}`); b.type = 'button';
     if (kind === 'pictures') { const p = el('span', 'dq-pic'); put(p, a.pic); b.append(p, el('span', 'dq-bar', esc(a.text))); } else b.textContent = a.text;
     b.addEventListener('pointerenter', () => { if (!b.disabled) note(E); }); b.onclick = () => pick(i); list.append(b); return b; });
   toys(scr, E);
+  // the evidence stands in a place of fixed size (debrief.css: --dq-ev-w by at most --dq-ev-h); a picture that is larger is drawn smaller, from its top left corner, to fit
+  let scale = 1;
+  const fit = () => { if (!scr.isConnected) return; const cs = getComputedStyle(ev), padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth),
+      padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth), maxH = parseFloat(cs.getPropertyValue('--dq-ev-h')) || 250;
+    const aw = ev.clientWidth - (parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)), ah = maxH - padY; if (aw <= 0) return;
+    evin.style.transform = ''; evin.style.width = `${aw}px`; ev.style.height = 'auto';
+    let w = evin.scrollWidth; if (w > aw + 1) { evin.style.width = `${w}px`; w = Math.max(w, evin.scrollWidth); evin.style.width = `${w}px`; } else w = aw;
+    const h = evin.scrollHeight; scale = Math.min(1, aw / w, ah / h);
+    const dx = Math.max(0, (aw - w * scale) / 2); evin.style.transform = scale < 1 ? `translate(${dx}px, 0) scale(${scale})` : '';
+    ev.style.height = `${Math.ceil(h * scale + padY)}px`; ev.dataset.scale = scale.toFixed(3); void padX; };
+  fit(); requestAnimationFrame(fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); addEventListener('resize', fit);
+  // the evidence's movement is worked out at its own size: while it is measured and started, the picture is shown at full size, and then drawn smaller again
+  const moveEv = () => { if (!evidence.move) return; const t = evin.style.transform; evin.style.transform = ''; try { evidence.move(ev); } catch (e) { /* the movement is a small extra */ } evin.style.transform = t; };
   let first, others = 0, settled = false, done;
   const finished = new Promise((res) => { done = res; });
-  const leave = (v) => { scr.remove(); E.tray([]); done(v); };
+  const leave = (v) => { removeEventListener('resize', fit); scr.remove(); E.tray([]); document.body.removeAttribute('data-dq'); done(v); };
   const skip = () => { const b = mkBtn(E, W.skip, 'quiet', () => leave('skipped')); b.classList.add('dq-skip'); b.dataset.pressOwn = ''; b.dataset.press = 'off'; return b; };   // a side button: it marks itself, so no game gives it the loud waiting effects
   const onwards = () => mkBtn(E, last ? W.last : W.next, 'sun', () => leave(first));
+  // what Florence says stands on the sheet under the answers, after her small face; a hint has the light-bulb before it
+  const tell = (ps, bulb) => { fb.innerHTML = ''; const ps2 = [].concat(ps).filter(Boolean); if (!ps2.length) { fb.classList.remove('is-on'); return; }
+    const words2 = el('div', 'dq-fbw'); ps2.forEach((p, k) => { const e = el('p', '', `${bulb && !k ? BULB : ''}${esc(p)}`); words2.append(e); });
+    fb.append(el('span', 'dq-face'), words2); fb.classList.remove('is-on'); void fb.offsetWidth; fb.classList.add('is-on'); };
   // the hint button (10 Dec 2026, QUIZ-RETHINK.md section 3): it stands first in the tray while the question is asked, and "Skip the questions" last.
-  // Pressing it plays the soft note, says the hint in the band in place of the question, makes the evidence glow for 2 seconds, and turns into "Show the question again";
-  // pressing that says the question again. Nothing is disabled, nothing is counted, and the answer clicked first is kept as before
+  // Pressing it plays the soft note, shows the hint on the sheet under the answers and gives the evidence its teal edge for 2 seconds; pressing it again hides the hint.
+  // The question stays where it is. Nothing is disabled, nothing is counted, and the answer clicked first is kept as before
   const clueText = () => { if (clue) return clue; if (typeof hint !== 'function') return hint || W.clueAny;
     const said = [...new Set(answers.map((_, k) => k).filter((k) => !ok.has(k)).map((k) => hintOf(k)).filter(Boolean))]; return said.length === 1 ? said[0] : W.clueAny; };
   const glow = () => { ev.classList.remove('is-glow'); void ev.offsetWidth; ev.classList.add('is-glow'); clearTimeout(glow.t); glow.t = setTimeout(() => ev.classList.remove('is-glow'), 2000); };
-  const hintBtn = () => { let on = false; const b = mkBtn(E, W.hint, 'quiet', () => { note(E); on = !on; if (on) { E.say([clueText()]); glow(); } else E.say([ask]); label(); });
-    const label = () => { b.classList.toggle('is-back', on); b.innerHTML = `${on ? '' : BULB}<span class="dq-hint-t">${esc(on ? W.hintBack : W.hint)}</span>`; };
-    b.classList.add('dq-hint'); b.dataset.pressOwn = ''; b.dataset.press = 'off'; b.dataset.sound = 'own'; label(); return b; };
-  let led = false; const asking = () => { E.say([...(led ? [] : [].concat(lead || [])), ask]); led = true; E.tray([hintBtn(), skip()]); };
-  // the answer Florence was looking for: the ding, a teal edge and a rise, the evidence's small movement and the game's reward, then her sentence and one yellow button
-  const meant = (i, said) => { settled = true; btns.forEach((b, k) => { b.disabled = true; b.classList.add(k === i ? 'is-meant' : 'is-off'); });
-    E.say(said); E.tray([skip(), onwards()]); };
+  const hintBtn = () => { let on = false; const b = mkBtn(E, W.hint, 'quiet', () => { note(E); on = !on; if (on) { tell([clueText()], true); glow(); } else tell([]); b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
+    b.innerHTML = `${BULB}<span class="dq-hint-t">${esc(W.hint)}</span>`; b.setAttribute('aria-pressed', 'false');
+    b.classList.add('dq-hint'); b.dataset.pressOwn = ''; b.dataset.press = 'off'; b.dataset.sound = 'own'; return b; };
+  document.body.dataset.dq = 'on'; E.say([]); E.tray([hintBtn(), skip()]);
+  // the answer Florence was looking for: the ding, the two other answers fold away, the chosen one with its teal edge moves up under the question,
+  // Florence's reply stands under it, the evidence plays its movement and the game's reward, and one yellow button goes on
+  const meant = (i, said) => { settled = true;
+    btns.forEach((b, k) => { b.disabled = true; if (k === i) { b.classList.add('is-meant'); return; } b.classList.add('is-off');
+      const r = b.getBoundingClientRect(); b.style.maxHeight = `${r.height}px`; b.style.maxWidth = `${r.width}px`; void b.offsetWidth; b.classList.add('is-fold'); setTimeout(() => { b.style.display = 'none'; }, 260); });
+    tell(said); E.tray([skip(), onwards()]); };
   function pick(i) { if (settled || btns[i].disabled) return; if (first === undefined) first = i;
-    if (ok.has(i)) { ding(E); meant(i, yesOf(i)); try { if (evidence.move) evidence.move(ev); } catch (e) { /* the movement is a small extra */ } try { if (reward) reward(i, ev); } catch (e) { /* the reward is a small extra */ } return; }
-    // another answer: the soft note, no cross, no red and no buzz. The answer turns pale with a dashed edge and cannot be clicked again, and the evidence glows for 2 seconds.
-    // The other answers stay clickable, so that pressing one of them is the same as "Try again"
+    if (ok.has(i)) { ding(E); meant(i, yesOf(i)); moveEv(); try { if (reward) reward(i, ev); } catch (e) { /* the reward is a small extra */ } return; }
+    // another answer: the soft note, no cross, no red and no buzz. The answer turns pale with a dashed edge and cannot be clicked again, the evidence gets its teal edge
+    // for 2 seconds and Florence's hint for it stands under the answers. The other answers stay yellow and pressable: the question never left
     note(E); others++; btns[i].disabled = true; btns[i].classList.add('is-other'); glow();
-    if (others >= 2 || !btns.some((b, k) => !b.disabled && ok.has(k))) { const k = btns.findIndex((b, n) => ok.has(n) && !b.disabled); if (k >= 0) { const [f, ...rest] = yesOf(k); meant(k, [W.meant, String(f).replace(/^Yes\.\s*/, ''), ...rest].filter(Boolean)); try { if (evidence.move) evidence.move(ev); } catch (e) { /* the movement is a small extra */ } return; } }
-    E.say([hintOf(i)]); E.tray([skip(), mkBtn(E, W.again, 'sun', asking), mkBtn(E, W.goOn, 'quiet', () => leave(first))]); }
-  asking(); return finished; }
+    if (others >= 2 || !btns.some((b, k) => !b.disabled && ok.has(k))) { const k = btns.findIndex((b, n) => ok.has(n) && !b.disabled); if (k >= 0) { const [f, ...rest] = yesOf(k); meant(k, [W.meant, String(f).replace(/^Yes\.\s*/, ''), ...rest].filter(Boolean)); moveEv(); return; } }
+    tell([hintOf(i)]); E.tray([skip(), mkBtn(E, W.goOn, 'quiet', () => leave(first))]); }
+  return finished; }

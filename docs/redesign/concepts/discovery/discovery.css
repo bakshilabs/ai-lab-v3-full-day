@@ -1,0 +1,72 @@
+/* Discoveries: the look of Florence's discovery glass, the award, the discovery book and the fact card.
+   Section 1 of docs/redesign/BACKLOG-4-6-SHARED-PLAN.md. A page loads it after docs/redesign/ui/tokens.css (the colours below fall back to the same values without it).
+   Yellow is only on things that can be pressed: the book's close button, the unlocked card in the book, "Keep the card" and "My discoveries" (all made with the game's own button).
+   The glass, the slip, the book's sheet and the card are paper or a toy: no yellow, no dark outline, no button shadow, no number. Every word is 14 pixels or larger. */
+.disc-glass, .disc-slip, .disc-book, .disc-fact { --dc-teal: #16a3a3; --dc-ink: var(--ui-ink, #1f2a44); --dc-soft: var(--ui-ink-soft, #4a556e); --dc-paper: var(--ui-paper, #fffaf0); --dc-edge: #e6dcc6; }
+
+/* ---- the glass (1.2): in the kit's band, 98 pixels from the left and 14 from the bottom, 44 across; a toy, not a button ---- */
+.disc-glass { position: absolute; left: 98px; bottom: 14px; width: 44px; height: 44px; z-index: 2; cursor: default; background: none; border: 0; box-shadow: none; }
+.disc-glass[hidden] { display: none; }
+.disc-glass svg { display: block; width: 100%; height: 100%; overflow: visible; transform-origin: 46% 42%; }
+.disc-glass .dg-rim { transition: stroke-dasharray .5s ease-out; }
+.disc-glass .dg-mini { fill: #fffaf0; stroke: #c9d4d8; stroke-width: 1.4; transition: fill .4s, stroke .4s; }
+.disc-glass.dg-three .dg-mini { fill: #16a3a3; stroke: #0f8586; }
+.disc-glass .dg-spark { display: none; }
+.disc-glass.dg-full .dg-spark { display: inline; }
+/* the words under the pointer: plain dark words above the glass, with no box */
+.disc-says { position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); display: none; white-space: nowrap; font: 700 15px/1.2 var(--ui-body, system-ui, sans-serif); color: var(--dc-ink); pointer-events: none; }
+.disc-glass.dg-tell .disc-says { display: block; }
+.dg-wobble svg { animation: dg-wobble 460ms ease-in-out; } .dg-hop svg { animation: dg-hop 420ms cubic-bezier(.3,1.6,.5,1); }
+.dg-give .dg-mini { animation: dg-give 600ms ease-in-out 2; }
+@keyframes dg-wobble { 25% { transform: rotate(-9deg); } 60% { transform: rotate(7deg); } }
+@keyframes dg-hop { 40% { transform: translateY(-8px); } }
+@keyframes dg-give { 50% { transform: translateY(-3px); } }
+/* the kit's small layout (level-kit/kit.css: under 900 pixels wide or 640 high): 36 across, 70 from the left */
+@media (max-width: 900px), (max-height: 640px) { .disc-glass { width: 36px; height: 36px; left: 70px; } }
+
+/* ---- an award (1.3) ---- */
+.disc-ring { position: fixed; z-index: 1002; width: 48px; height: 48px; transform: translate(-50%, -50%); border: 4px solid #16a3a3; border-radius: 50%; pointer-events: none; box-sizing: border-box; }
+.disc-dot { position: fixed; left: 0; top: 0; z-index: 1002; width: 12px; height: 12px; border-radius: 50%; background: #16a3a3; box-shadow: 0 0 0 2px #fff; pointer-events: none; }
+/* the slip of paper: a pale ground and a thin pale edge; it never takes a click (the module watches the pointer to keep it while it is read) */
+.disc-slip { position: fixed; z-index: 1001; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 12px 18px 12px 12px; background: var(--dc-paper); border: 2px solid var(--dc-edge); border-radius: 14px; box-shadow: 0 8px 22px rgba(31, 42, 68, .16); pointer-events: none; color: var(--dc-ink); }
+.disc-slip p { margin: 0; font: 600 17px/1.3 var(--ui-body, system-ui, sans-serif); }
+.disc-kind { flex: none; display: grid; place-items: center; width: 34px; height: 34px; color: #16a3a3; }
+.disc-kind svg { width: 30px; height: 30px; }
+
+/* ---- the book (1.5) and the card (1.6): laid over the page, with the page dimmed behind ---- */
+.disc-shade { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 16px; background: rgba(31, 42, 68, .45); }
+.disc-book { box-sizing: border-box; width: min(900px, 100vw - 48px); max-height: min(500px, 100vh - 32px); overflow: auto; padding: 16px 24px 18px; background: var(--dc-paper); border: 2px solid var(--dc-edge); border-radius: 18px; box-shadow: 0 14px 40px rgba(31, 42, 68, .28); color: var(--dc-ink); font-family: var(--ui-body, system-ui, sans-serif); }
+.disc-book-head { display: flex; align-items: center; gap: 16px; }
+.disc-book-title { flex: 1; margin: 0; font: 800 24px/1.15 var(--ui-display, var(--ui-body, system-ui, sans-serif)); }
+.disc-book-head .disc-shut { flex: none; }
+.disc-book-body { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 32px; margin-top: 4px; }
+.disc-col { display: flex; flex-direction: column; }
+.disc-level h3 { margin: 10px 0 4px; font: 800 17px/1.2 var(--ui-display, var(--ui-body, system-ui, sans-serif)); }
+.disc-level ul { list-style: none; margin: 0; padding: 0; }
+.disc-level li { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; margin: 5px 0; font: 600 15px/1.3 var(--ui-body, system-ui, sans-serif); }
+.disc-mark { display: grid; place-items: center; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; }
+.disc-mark svg { width: 15px; height: 15px; }
+.is-found .disc-mark { background: #16a3a3; color: #fff; }
+.is-open .disc-mark { border: 2px dashed #9aa6b8; }
+.is-open .disc-line { color: var(--dc-soft); }
+/* the place of the fact card, at the bottom right */
+.disc-cardplace { margin-top: auto; padding-top: 12px; display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; }
+.disc-facedown { width: 58px; height: 76px; box-sizing: border-box; border: 2px dashed #b9c4cc; border-radius: 9px; background: repeating-linear-gradient(45deg, #f1f6f7 0 6px, #e6eef0 6px 12px); }
+.disc-cardsays { margin: 0; font: 600 15px/1.3 var(--ui-body, system-ui, sans-serif); color: var(--dc-soft); }
+.disc-cardbtn { display: block; width: 104px; height: 78px; padding: 0; overflow: hidden; background: #fff; border: 4px solid var(--ui-sun, #ffd257); border-radius: 10px; box-shadow: 0 5px 0 var(--ui-ink, #1f2a44); cursor: pointer; }
+.disc-cardpic, .disc-cardpic svg { display: block; width: 100%; height: 100%; }
+
+/* the fact card, large: 520 pixels wide, its picture on top (4 to 3), its title and its text */
+.disc-fact { position: relative; box-sizing: border-box; width: min(520px, 100vw - 32px); padding: 16px 18px 18px; background: var(--dc-paper); border: 2px solid var(--dc-edge); border-radius: 18px; box-shadow: 0 16px 44px rgba(31, 42, 68, .32); color: var(--dc-ink); transform-style: preserve-3d; }
+.disc-fact-pic { height: min(363px, calc(100vh - 390px)); aspect-ratio: 4 / 3; margin: 0 auto; border-radius: 10px; overflow: hidden; }
+.disc-fact-pic svg { display: block; width: 100%; height: 100%; }
+.disc-fact-title { margin: 12px 0 6px; font: 800 24px/1.15 var(--ui-display, var(--ui-body, system-ui, sans-serif)); }
+.disc-fact-text { margin: 0; font: 600 18px/1.35 var(--ui-body, system-ui, sans-serif); }
+.disc-fact-row { display: flex; justify-content: flex-end; margin-top: 12px; }
+.disc-fact-back { position: absolute; inset: -2px; border-radius: 18px; border: 2px solid #9fd3d3; background: radial-gradient(circle at 50% 50%, #ffffff 0 14%, transparent 15%), repeating-linear-gradient(45deg, #d6eeee 0 12px, #c3e5e5 12px 24px); }
+
+/* the buttons made when a game passes no button of its own: yellow, raised, because they can be pressed */
+.disc-btn { min-height: 52px; padding: 8px 20px; background: #ffd257; border: 3px solid #1f2a44; border-radius: 14px; box-shadow: 0 5px 0 #1f2a44; font: 800 19px/1.1 var(--ui-display, system-ui, sans-serif); color: #1f2a44; cursor: pointer; }
+.disc-btn:hover { background: #ffdc78; }
+
+@media (prefers-reduced-motion: reduce) { .dg-wobble svg, .dg-hop svg, .dg-give .dg-mini { animation: none; } .disc-glass .dg-rim { transition: none; } }

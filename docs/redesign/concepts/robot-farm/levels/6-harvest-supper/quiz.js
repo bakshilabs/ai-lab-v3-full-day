@@ -1,7 +1,7 @@
 // Florence's three questions at the Harvest Supper, as thought through again on 10 December 2026 (../../QUIZ-RETHINK.md, sections 2 and 3).
 // Every sentence a child reads here is the writer's, copied word for word from ../../QUIZ-WORDS.md; the names in them (the crate signs, the
 // tags, the levels, the robots and the people) are the game's own.
-// The shared code in ../../../debrief/debrief.js runs each question (the answers, "Give me a hint", "Try again", "Go on", "Skip the questions");
+// The shared code in ../../../debrief/debrief.js runs each question (the answers, "Give me a hint", "Go on", "Skip the questions");
 // this file makes the questions from the record and stages them: each question's evidence at the top of the picture, Grandad Joe dealing the
 // picture answers of question 2 on to the table like cards, and, for the answer Florence was looking for, the evidence's own small movement,
 // the robot's lamp turning green and the family clapping. Nothing is counted or added up. Florence is never wrong: the mistakes belong to Pip and Digby.
@@ -194,8 +194,7 @@ export async function ask(ctx, n = 0) {
     // the answers carry their ids, for the record and for the play scripts
     scr.querySelectorAll('.dq-ans').forEach((b, i) => { b.dataset.t = 'answer'; b.dataset.id = q.ids[i]; });
     if (q.kind === 'pictures') deal(ctx, scr, k);
-    place(scr); requestAnimationFrame(() => place(scr)); const onResize = () => place(scr); window.addEventListener('resize', onResize);
-    pending.then(() => window.removeEventListener('resize', onResize));
+    // (12 Dec 2026) the shared debrief.css now lays the evidence on the question sheet, so place() below is no longer called
     const a = await pending; if (R) R.lamp('sure');
     quiz[k] = a === 'skipped' || a === undefined ? 'skipped' : q.ids[a] || 'skipped';
     if (a === 'skipped') { for (let j = k + 1; j < 3; j++) quiz[j] = 'skipped'; ctx.keep(quiz); document.body.classList.remove('rf-quiz'); tray([]); return { quiz, thanked: false }; }

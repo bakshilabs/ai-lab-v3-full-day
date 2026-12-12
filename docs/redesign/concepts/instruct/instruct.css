@@ -1,0 +1,42 @@
+/* instruct.css: the look of the shared instruction pages (docs/redesign/BACKLOG-4-6-SHARED-PLAN.md, section 4.3). instruct.js loads it.
+   It changes nothing in a game's own look except the few things named here. */
+
+/* "Back" and "Skip the instructions": small, still, yellow buttons. instruct.js marks them data-press="quiet" with data-press-own, so that the game's
+   pressable watcher leaves them alone: no turning outline and no shine. The turning outline belongs to "Next" (the game's main yellow button). */
+.btn.ins-small { background: var(--ui-sun, #ffd257); min-height: 46px; padding: 6px 16px; font: 800 18px/1.1 var(--ui-display, system-ui, sans-serif); box-shadow: 0 4px 0 var(--ui-ink, #1f2a44); cursor: pointer; }
+.btn.ins-small[data-press="quiet"]::before, .btn.ins-small[data-press="quiet"]::after { content: none; }
+.btn.ins-small:hover { translate: 0 -2px; scale: 1; transform: none; box-shadow: 0 6px 0 var(--ui-ink, #1f2a44); background: #ffdc78; }
+.btn.ins-small:active { translate: 0 3px; box-shadow: 0 1px 0 var(--ui-ink, #1f2a44); }
+
+/* "Show me" keeps its place in the band while its demonstration plays, but cannot be pressed and has no effects */
+.btn.ins-showme.ins-playing { visibility: hidden; }
+
+/* the row of dots that shows which page this is: plain dots, ink for this page and pale for the others, with no numbers and no box */
+.ins-dots { display: inline-flex; gap: 9px; align-items: center; padding: 0 8px; background: none; border: 0; box-shadow: none; }
+.ins-dots i { display: block; width: 11px; height: 11px; border-radius: 50%; background: rgba(31, 42, 68, .2); }
+.ins-dots i.on { background: var(--ui-ink, #1f2a44); }
+
+/* while pages show, nothing in the picture has a pressable look or a pointer cursor; the round map button keeps both */
+body[data-instruct="on"] #view, body[data-instruct="on"] #view * { cursor: default !important; }
+body[data-instruct="on"] .press-corner, body[data-instruct="on"] .press-corner * { cursor: pointer !important; }
+
+/* the ring of point(): teal and dashed, never yellow, because the thing cannot be pressed during an instruction. A thin pale line on each side of the
+   dashes keeps it readable over a dark scene and a pale sky alike. It pulses slowly. */
+#ins-rings { position: fixed; inset: 0; pointer-events: none; z-index: 2147482000; overflow: hidden; }
+.ins-ring { position: absolute; box-sizing: border-box; border: 5px dashed #08857d; border-radius: 50%; pointer-events: none;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .85), inset 0 0 0 2px rgba(255, 255, 255, .85); animation: ins-pulse 2.4s ease-in-out infinite; }
+@keyframes ins-pulse { 0%, 100% { scale: 1; opacity: 1; } 50% { scale: 1.07; opacity: .8; } }
+@media (prefers-reduced-motion: reduce) { .ins-ring { animation-duration: 6s; } }
+
+/* the drawn pointer of a demonstration (ghost()): a white arrow with a dark edge; a teal ring where it presses; a ring that fills while it holds */
+.ins-ghost { position: absolute; left: 0; top: 0; width: 34px; height: 42px; margin: -2px 0 0 -3px; opacity: 0; transition: opacity .25s; filter: drop-shadow(0 3px 3px rgba(20, 28, 48, .45)); }
+.ins-ghost.in { opacity: 1; }
+.ins-ghost svg { display: block; transition: scale .12s; transform-origin: 3px 2px; }
+.ins-ghost.down svg { scale: .86; }
+.ins-ghost .ins-fill { position: absolute; left: -19px; top: -20px; width: 44px; height: 44px; border-radius: 50%; opacity: 0;
+  background: conic-gradient(#0f9e95 calc(var(--p, 0) * 1turn), transparent 0); -webkit-mask: radial-gradient(circle, transparent 15px, #000 16px); mask: radial-gradient(circle, transparent 15px, #000 16px); }
+@property --p { syntax: '<number>'; inherits: false; initial-value: 0; }
+.ins-ghost.holding .ins-fill { opacity: 1; animation: ins-fill var(--hold, 1s) linear forwards; }
+@keyframes ins-fill { from { --p: 0; } to { --p: 1; } }
+.ins-tap { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border: 3px solid #0f9e95; border-radius: 50%; pointer-events: none; animation: ins-tap .7s ease-out forwards; }
+@keyframes ins-tap { from { opacity: 1; scale: .6; } to { opacity: 0; scale: 3.2; } }
