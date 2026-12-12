@@ -5,11 +5,12 @@
    have no yellow and no button look. */
 
 /* while the debrief or a question shows, Florence's band is a little lower, so that the picture has room for the poster */
-body.debrief .band, body.quiz .band { grid-template-columns: 96px minmax(0, 1fr); min-height: 140px; padding-top: 8px; padding-bottom: 10px; }
-body.debrief .flo, body.quiz .flo { width: 96px; height: 125px; }
+body.debrief .band { grid-template-columns: 96px minmax(0, 1fr); min-height: 140px; padding-top: 8px; padding-bottom: 10px; }
+body.debrief .flo { width: 96px; height: 125px; }
 body.debrief .tray .btn.sun { margin-left: auto; }
 body.debrief .tray { flex: 0 0 auto; } body.debrief .say { flex: 1 1 360px; max-width: none; }   /* Florence's sentence takes the width it needs, so that the band stays low */
-body.quiz .say { font-size: 21px; }                                    /* Florence's question is never smaller than 20 pixels */
+/* (12 Dec 2026) the question, the evidence and the answers stand on one sheet that ../../debrief/debrief.css lays (BACKLOG-4-6-SHARED-PLAN.md, section 5);
+   this sheet keeps only their dressing, and the band keeps its normal height while a question is open */
 body.debrief .top .step:empty, body.quiz .top .step:empty { display: none; }
 body.debrief .top .trial, body.quiz .top .trial { max-width: none; white-space: nowrap; }   /* the placeholder label on one line, so that the shelter's rail stays clear of it */
 
@@ -88,13 +89,10 @@ body.debrief .top .trial, body.quiz .top .trial { max-width: none; white-space: 
 .dq-bigcard .dq-pic { display: flex; justify-content: center; }
 
 /* ---- the questions: the evidence is the poster in the glass case, and the answers stand over the street beside it --------------------------------------- */
-.dq-q.cs-q { top: 88px; bottom: 24px; grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr); align-items: start; }
-.cs-q .dq-ev, .cs-q .dq-side { align-self: start; }    /* the poster and the answers stand high, so that the family on the bus can be seen below them */
 .cs-q .dq-ev { position: relative; background: #fffdf6; border: 8px solid #2f3a55; outline: 3px solid var(--ui-ink); border-top: 10px solid #16a3a3; border-radius: 10px; padding: 16px 16px 14px; }
 .cs-q .dq-ev.is-glow { box-shadow: 0 0 0 9px var(--dq-teal); }   /* 8 Dec 2026 (owner): a crisp teal edge only; the soft glow round it is gone */
 .cs-q .cs-gf { top: -58px; right: 14px; }   /* 11 Dec 2026: higher, because its plain goal card with the name in words is taller; it stays clear of the evidence */
 .cs-q .dq-ev { padding-top: 46px; }   /* the Goal frame hangs in the poster's top margin, clear of the evidence */
-.cs-q .dq-place { padding: 4px 10px 5px; background: rgba(255, 253, 246, .94); border-radius: 8px; }
 /* Florence's three questions as rethought on 10 Dec 2026 (../QUIZ-RETHINK.md). Nothing here can be pressed, so none of it has a yellow fill, an outline, a pill or a box */
 .cs-qnote { margin: 0 0 6px; font: 600 17px/1.3 var(--ui-body); color: var(--ui-ink-soft); }   /* "You did not play ... this time.", as plain words */
 /* question 1: one row for each goal tried, the goal card and three plain sentences */
@@ -149,4 +147,4 @@ body.debrief .top .trial, body.quiz .top .trial { max-width: none; white-space: 
   .cs-poster .dq-title { font-size: 30px; } .cs-poster .dq-head { font-size: 22px; } .cs-board .dq-text { font-size: 18px; } .cs-lane { height: 25px; } .cs-lane b { font-size: 16px; } .cs-stop b { font-size: 17px; } .cs-group small { font-size: 15px; }
 }
 /* a big screen (1920 by 1080): the poster and the questions are drawn larger, so that they fill the picture as they do on a laptop */
-@media (min-width: 1600px) and (min-height: 950px) { .dq-q.cs-q, .dq-big { zoom: 1.3; } .dq-q.cs-q { top: 66px; } .dq-big { top: 50px; } }
+@media (min-width: 1600px) and (min-height: 950px) { .dq-big { zoom: 1.3; } .dq-big { top: 50px; } }

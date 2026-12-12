@@ -193,9 +193,11 @@ function layout() {
   GAUGE.style.left = `${c}px`; GAUGE.style.top = `${beamY + 30}px`;
   PAPER.width = Wv * 2; PAPER.height = L.paperH * 2; PAPER.style.cssText = `left:0;top:${L.paperY}px;width:${Wv}px;height:${L.paperH}px`;
   // PROUD-PLAN item 19: the cards lie on a strip of pale paper from the Forecaster's slot to 8 pixels short of the "now" line
-  RIB.style.left = `${L.fcX + 40}px`; RIB.style.top = `${L.ribY}px`; RIB.style.width = `${L.nowX - 8 - L.fcX - 40}px`;
-  NOWM.style.left = `${L.nowX}px`; NOWM.style.top = `${L.ribY - 2}px`;
-  ringsLayout(); hungLayout(); drawPaper();
+  // (backlog plan section 7.3) the six cards stand in one fixed row from the Forecaster's slot to the right edge of the picture, one slot each
+  L.ribX = L.fcX + 40; L.ribW = Wv - L.ribX - 6; L.slot = L.ribW / S.HOURS;
+  RIB.style.left = `${L.ribX}px`; RIB.style.top = `${L.ribY}px`; RIB.style.width = `${L.ribW}px`;
+  nowAt = -2; placeNow();
+  ringsLayout(); placeNames(); hungLayout(); drawPaper();
 }
 const tmpV = new THREE.Vector3();
 function toScreen(p) { tmpV.set(...p).project(cam); return [(tmpV.x + 1) / 2 * L.W, (1 - tmpV.y) / 2 * L.H]; }
@@ -292,8 +294,18 @@ function makeRibbon() { RIB.innerHTML = ''; CARDS.length = 0; const E = S.EVENIN
     c.addEventListener('pointerenter', () => { nudge(c, 'lift', 300); snd.rustle(); }); c.addEventListener('click', () => { nudge(c, 'curl', 500); snd.rustle(); }); } placeCards(); }
 function tiltSvg(d, unsure) { const a = clamp(d, -5, 5) * 4.6, c = unsure ? '#9aa3b4' : '#7a8396';
   return `<svg class="tilt" viewBox="0 0 44 34" aria-hidden="true"><path d="M22 30V12M12 31h20" stroke="${c}" stroke-width="2.4" fill="none" stroke-linecap="round"/><g transform="rotate(${-a} 22 12)"><path d="M4 12h36" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/><path d="M4 12v6M40 12v6" stroke="${c}" stroke-width="1.4"/><path d="M-1 18h10l-2 4H1zM35 18h10l-2 4h-6z" fill="${c}"/></g></svg>`; }
-function placeCards() { if (!L) return; const w = L.nowX - 8 - L.fcX - 40 /* the strip's own width (item 19), so that a card reaching its end is whole */, sp = Math.max(176, Math.min(214, w / 2.4)), t = clockOn ? R.t : 0;
-  CARDS.forEach((c, i) => { const x = w - (i * S.HOUR_S - t) / S.HOUR_S * sp; c.style.transform = `translateX(${(x - (L.narrow ? 172 : 186)).toFixed(1)}px)`; c.style.opacity = x > w + 30 ? 0 : x > w ? 0.45 : 1; c.classList.toggle('past', t > i * S.HOUR_S + 2); }); }
+// (backlog plan section 7.3) the cards never slide: each stands in its own slot; placeCards only says which card is "now" and which are past.
+// The dark "Now" marker steps from card to card at the start of each hour; cards whose hour has passed are paler, the cards to come stay whole.
+const hourNow = () => Math.min(S.HOURS - 1, Math.floor((clockOn ? R.t : 0) / S.HOUR_S));
+function placeCards() { if (!L) return; const cur = hourNow(), cw = Math.min(L.narrow ? 172 : 186, L.slot - 10);
+  CARDS.forEach((c, i) => { const left = `${(i * L.slot + 6).toFixed(1)}px`, wd = `${cw.toFixed(1)}px`; if (c.style.left !== left) c.style.left = left; if (c.style.width !== wd) c.style.width = wd;
+    c.style.transform = ''; c.style.opacity = ''; c.classList.toggle('past', i < cur); c.classList.toggle('now', i === cur); });
+  placeNow(); }
+let nowAt = -2;
+function placeNow() { if (!L) return; const at = ribbon ? hourNow() : -1; if (at === nowAt) return; nowAt = at;
+  NOWM.classList.toggle('oncard', at >= 0);
+  if (at >= 0) { NOWM.style.left = `${(L.ribX + at * L.slot + 2).toFixed(1)}px`; NOWM.style.top = `${L.ribY - 20}px`; }
+  else { NOWM.style.left = `${L.nowX}px`; NOWM.style.top = `${L.ribY - 2}px`; } }
 
 // ---- the lines that hang across the top of the picture --------------------------------------------------------------------------------------------
 function lineCanvas(run, w, h) { const cv = document.createElement('canvas'), k = 2; cv.width = w * k; cv.height = h * k; cv.style.width = `${w}px`; cv.style.height = `${h}px`; const x = cv.getContext('2d'); x.scale(k, k);
@@ -313,7 +325,7 @@ function hungLayout() { if (!L) return; HUNG.innerHTML = ''; const kept = runs.f
 // ---- the run ----------------------------------------------------------------------------------------------------------------------------------------
 function resetRun(evName, withRibbon) { ev = evName; ribbon = withRibbon; R = S.newRun(ev); fine = []; clockOn = false; lastHour = -1; wastedShown = 0; state = 'level';
   showThings(); showTap(); city.setJars(R.jars, true); dWaste.textContent = W.wasted(0); dClock.textContent = '17:00'; city.setHour(17); lastSetHour = 17;
-  RIB.classList.toggle('on', ribbon); NOWM.classList.toggle('on', true); if (ribbon) makeRibbon(); else { RIB.innerHTML = ''; CARDS.length = 0; } F.eyeOn(ribbon ? 1 : 0); drawPaper(); }
+  RIB.classList.toggle('on', ribbon); NOWM.classList.toggle('on', true); if (ribbon) makeRibbon(); else { RIB.innerHTML = ''; CARDS.length = 0; } F.eyeOn(ribbon ? 1 : 0); nowAt = -2; placeNow(); drawPaper(); }
 function startRun(evName, withRibbon) { busy(false); resetRun(evName, withRibbon); runN++; resBand(false);
   const words = ribbon ? [W.hourRib[ev][0]] : [W.s1a]; setBase(words); runBand(); step = 'run'; clockOn = true; lastHour = 0; F.print && F.print(0.6, 1.2); snd.tick(); }
 function hourChanged(i) { if (i === 0) return; const line = ribbon ? W.hourRib[ev][i] : W.hourNo[i]; if (line) setBase([line]); snd.tick(); }
@@ -407,22 +419,17 @@ function tick(t, dt) {
     snd.tinkle(Math.min(1, (shown.made + shown.used) / 20)); snd.jarTone(R.jars / 10); }
   // the jars: the gauge beside the tap and the great jars of the Jar Hall
   const jr = R.jars; gFill.style.width = `${jr * 10}%`; const jt = String(Math.round(jr)); if (gNum.textContent !== W.jarsN(jt)) gNum.textContent = W.jarsN(jt); if (Math.abs(city.jarCount - jr) > 0.05) city.setJars(jr);
-  for (const [i, nm] of PNAME.entries()) { const P = PANS[i]; tmpV.set(0, -18, 0); P.localToWorld(tmpV); tmpV.project(cam); const px = (tmpV.x + 1) / 2 * L.W; let py = (1 - tmpV.y) / 2 * L.H;
-    // never let a pan's name touch a ring, a ring's name or a Waiting tag: if it would, it drops below them
-    // first choice under the dish; if that touches something, just above the pan's balls; only if both touch, it drops below the obstacle
-    const hw = nm.offsetWidth / 2 + 4, hh = nm.offsetHeight + 4, hits = ([x, y]) => KEEPOUT.some((o) => x + hw > o.l && x - hw < o.r && y + hh > o.t && y - 4 < o.b);
-    let at = [px, py];
-    if (hits(at)) { tmpV.set(0, 84, 0); P.localToWorld(tmpV); tmpV.project(cam); const up = (1 - tmpV.y) / 2 * L.H - hh, side = DISH * L.bs + hw + 4;
-      // under the dish, above the pan, beside the dish (right, then left), then higher above; never pushed down into the tap's plates
-      const tries = [[px, up], [px + side, py - 34], [px - side, py - 34]];
-      for (const y of [py - 34, py, up, py + 30, up + 30, py - 70, py + 60]) for (const x of [px + side, px - side, px + 2 * side, px]) tries.push([x, y]);
-      at = tries.find((q) => q[1] > 4 && q[0] - hw > 4 && q[0] + hw < L.W - 4 && !hits(q)) ?? [px, up]; }
-    nm.style.left = `${at[0]}px`; nm.style.top = `${at[1]}px`; }
+  // (backlog plan section 7.1, point 3) the names stand still (placeNames(), in layout()) and carry the number of jars on their pans as a figure
+  for (const [i, nm] of PNAME.entries()) { const n = Math.round(i ? shown.used : shown.made), txt = `${i ? W.used : W.made} ${n}`; if (nm.textContent !== txt) nm.textContent = txt; }
   if (ribbon) placeCards(); drawPaper();
   city.tick(t, dt);
   // the leaves beside the glasshouse ring fill as the plants are given their hours
   const lh = S.lampHours(R) + (R.things.lamps && R.lampS[Math.min(5, Math.floor(R.t / S.HOUR_S))] < S.LEVEL_S && clockOn ? 0 : 0); LEAVES.querySelectorAll('i').forEach((e, k) => e.classList.toggle('on', k < lh));
 }
+// each name stands at one fixed place above its own end of the beam, clear of the highest that end reaches when the beam tips its furthest (5 jars)
+function placeNames() { if (!L) return; BAL.updateMatrixWorld(true); cam.updateMatrixWorld(); const rise = HALF * Math.sin(5 * TILT) + 26;
+  PNAME.forEach((nm, i) => { tmpV.set((i ? 1 : -1) * HALF, rise, 0); BAL.localToWorld(tmpV); tmpV.project(cam); const px = (tmpV.x + 1) / 2 * L.W, py = (1 - tmpV.y) / 2 * L.H;
+    nm.style.left = `${px.toFixed(1)}px`; nm.style.top = `${(py - nm.offsetHeight).toFixed(1)}px`; }); }
 
 // ---- toys: everything the child sees answers the pointer (DIRECTION.md section 10) ------------------------------------------------------------------
 const nudge = (e, cls, ms) => { e.classList.remove(cls); void e.offsetWidth; e.classList.add(cls); setTimeout(() => e.classList.remove(cls), ms); };
@@ -460,4 +467,4 @@ setTimeout(() => { if (step === 'hold' && baseSay[0] === W.s1a) setBase([W.s1a, 
 // for checking only (backlog plan section 7.4): ?fc=19.5 starts the evening with the forecast and runs it on to 19:30; &hold keeps the clock still
 // there; &ev=parade chooses the parade evening. It plays the evening's own sums, as the clock would.
 if (QS.has('fc')) { startRun(QS.get('ev') || 'first', true); const to = clamp((+QS.get('fc') - S.FIRST_HOUR) * S.HOUR_S, 0, RUN_S - 0.01);
-  while (R.t < to) { S.step(R, 0.05); const i = Math.min(S.HOURS - 1, Math.floor(R.t / S.HOUR_S)); if (i !== lastHour) { lastHour = i; hourChanged(i); } } }
+  while (R.t < to) { S.step(R, 0.05); const i = Math.min(S.HOURS - 1, Math.floor(R.t / S.HOUR_S)); if (i !== lastHour) { lastHour = i; hourChanged(i); } } dClock.textContent = clockText(); }

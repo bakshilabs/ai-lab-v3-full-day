@@ -3,6 +3,9 @@
 //   node quiz-check.mjs [records] [sizes]     records: a comma list of sample, none, poor, farm (default sample,none,poor); sizes: a comma list such as 1280x720,1366x768
 // For each record and size it opens ?at=q1 and, for each question, takes four pictures: as asked; after "Give me a hint"; after another answer; and after the answer
 // Florence was looking for. It measures in the page that nothing of the question screen is cut off by the window or overlaps another thing, and prints what it finds.
+//   node quiz-check.mjs --one-sheet           the check of BACKLOG-4-6-SHARED-PLAN.md section 5.4 (12 Dec 2026), with ../debrief/one-sheet-check.mjs: the record "sample",
+//                                             three questions by four states at 1280x720 and question 1 at 1366x768, into pictures/quiz-rethink/sheet-one-sheet.jpg.
+//                                             Since that day there is no "Try again" and no "Show the question again".
 // "farm" is a record in which the child kept the big farm in Food, put in the device's memory as a level would put it there.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../..');
@@ -15,6 +18,11 @@ const base = `http://localhost:${srv.address().port}/concepts/game/index.html`;
 const { SAMPLE } = await import('./records.js');
 const FARM = () => { const r = SAMPLE.map((x) => JSON.parse(JSON.stringify(x))); r[3].pick = 1; r[3].tried = [1]; return r; };
 const b = await chromium.launch(); const errors = [], report = [];
+if (process.argv.includes('--one-sheet')) { const { runOneSheet } = await import('../debrief/one-sheet-check.mjs');
+  await runOneSheet(b, { out, title: 'Eco Town: the question sheet (BACKLOG-4-6-SHARED-PLAN.md 5.4). Rows 1 to 3: questions 1 to 3 at 1280x720. Row 4: question 1 at 1366x768.',
+    open: async (ctx) => { const p = await ctx.newPage(); await p.goto(`${base}?fx=on&at=q1&record=sample`); await p.waitForFunction(() => window.game && document.querySelector('.dq-q'), null, { timeout: 240000 }); return p; },
+    right: (p, k) => p.evaluate(async (k) => { const nb = await import('./notice-board.js'); const qs = nb.questions(window.game.records, window.game.LEVELS.map((l) => l.name)); return [].concat(qs[k].right); }, k) });
+  await b.close(); srv.close(); process.exit(0); }
 const shot = async (p, name, ms) => { await p.waitForTimeout(ms); for (let k = 1; k <= 3; k++) { try { await p.screenshot({ path: path.join(out, `${name}.jpg`), type: 'jpeg', quality: 82, timeout: 240000 }); console.log('picture', name); return; } catch (e) { console.log('retry', name, e.message); } } };
 // what is cut off by the window or overlaps something else on the question screen
 const measure = (p) => p.evaluate(() => { const bad = [], R = (e) => e.getBoundingClientRect(), W = innerWidth, H = innerHeight, view = R(document.getElementById('view'));
@@ -53,7 +61,6 @@ for (const rec of recs) for (const [w, h] of sizes) {
     const right = await p.evaluate(async (k) => { const nb = await import('./notice-board.js'); const qs = nb.questions(window.game.records, window.game.LEVELS.map((l) => l.name)); return [].concat(qs[k].right); }, k);
     for (let i = 0; i < wrong; i++) if (!right.includes(i)) { other = i; break; } meant = right[0];
     await p.locator('.dq-ans').nth(other).click({ force: true }); await shot(p, `${tag}-3-other`, 900); m = await measure(p); report.push([tag, 'other', m]); console.log(tag, 'other', JSON.stringify(m), '|', await p.locator('#say').innerText());
-    await p.getByRole('button', { name: 'Try again', exact: true }).click({ force: true }); await p.waitForTimeout(400);
     await p.locator('.dq-ans').nth(meant).click({ force: true }); await shot(p, `${tag}-4-meant`, 3200); m = await measure(p); report.push([tag, 'meant', m]); console.log(tag, 'meant', JSON.stringify(m), '|', await p.locator('#say').innerText());
     if (k < 2) { await p.getByRole('button', { name: 'Next question', exact: true }).click({ force: true }); await p.waitForFunction(() => document.querySelector('.dq-q')); } }
   await ctx.close(); }
