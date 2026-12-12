@@ -6,6 +6,7 @@
 import { $, ui, btn, says, setStep, setTray, setPlace, esc } from '../../../level-kit/shell.js';
 import { THREE, newScene, setScene, start, hitBox, QS, cam, view, canvas, tw, wait } from '../../../level-kit/stage.js';
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
+import { pages, hold } from '../../../instruct/instruct.js';
 import { buildCity, CAMERAS, COLOURS } from '../../city/city.js';
 import { citizen } from '../../city/people.js';
 import { tram } from '../../city/things.js';
@@ -35,7 +36,7 @@ const SHARE = { 7: { school: 0, homes: 4, trams: 4, bakery: 1 }, 8: { school: 2,
 
 // ---- the words of the brief ---------------------------------------------------------------------------------------------------------------
 const W = {
-  s1T: 'Drag the day', s1: ['This is Lantern Street. Yesterday is saved in these lanterns. Drag the yellow bead along the rail to move through the day. A lantern rises higher when the street uses more power.'],
+  s1T: 'Drag the day', s1p: ['This is Lantern Street. Yesterday is saved in these lanterns.'], s1: ['Drag the yellow bead along the rail to move through the day. A lantern rises higher when the street uses more power.'],
   s1b: ['Look at what the people are doing when the lanterns are high.', 'Drag the yellow bead along the rail to move through the day.'],
   lit: (n) => `Lanterns lit: ${n} of 24`,
   s2T: 'Three busy times', s2: ['That is the shape of a school day. Three times of day are busier than the rest. Click a lantern at each busy time to pin a flag on it.'],
@@ -43,7 +44,7 @@ const W = {
   low: ['That lantern hangs lower than its neighbours. Look for the highest ones.'],
   flags: (n) => `Flags: ${n} of 3`,
   s3T: 'Who is using the power?', ask: (h) => `It is ${h}:00. Which place is using the most power now? Click it.`,
-  s4T: 'Days for the Forecaster', s4: ['Tomorrow is Friday, a school day. The Forecaster guesses tomorrow from days it has already seen. Give it two days to learn from. Drag two cards onto its tray, or click a card and then the tray.'],
+  s4T: 'Days for the Forecaster', s4p: ['Tomorrow is Friday, a school day. The Forecaster guesses tomorrow from days it has already seen.'], s4: ['Give it two days to learn from. Drag two cards onto its tray, or click a card and then the tray.'],
   missed: ['That card went back. Drop it on the yellow tray on the Forecaster, or click a card and then the tray.'],
   pickFirst: ['Click a card first, and then the tray.'],
   tray: "The Forecaster's tray",
@@ -339,13 +340,19 @@ function setRail(on) { railOn = on; RAIL.classList.toggle('off', !on); BEAD.disa
 // ---- the band: the clock and the counter ------------------------------------------------------------------------------------------------------------
 const CLOCK = document.createElement('div'); CLOCK.className = 'clockbox'; CLOCK.innerHTML = '<b>6:00</b><span></span>'; const dClock = CLOCK.querySelector('b'), dCount = CLOCK.querySelector('span');
 
+// ---- the shared instruction pattern (backlog plan section 9.1): pages that turn only when the child presses ------------------------------------------
+const IO = { say: says, tray: (els) => setTray(els), button: btn };
+const showPages = (list, seen, last) => pages(list.map((say) => ({ say })), { ...IO, seen, last });
+
 // ---- step 1: drag the day -------------------------------------------------------------------------------------------------------------------------------
 let step = 'drag', lighting = false, litN = 0, hintGiven = false; const litH = new Array(24).fill(false);
 function lightBetween(a, b) { const lo = Math.floor(Math.min(a, b)), hi = Math.floor(Math.max(a, b)); const order = []; for (let i = lo; i <= hi; i++) order.push(i); if (b < a) order.reverse(); for (const i of order) lightLantern(i); }
 function lightLantern(i) { if (litH[i]) return; litH[i] = true; litN++; const L = LANT[i]; L.want = Y[i]; L.kWant = 1; L.swing = 0.6; note(Y[i]); dCount.textContent = W.lit(litN);
-  if (litN === 10 && !hintGiven) { hintGiven = true; says(W.s1b); }
-  if (litN === 24) { lighting = false; busy(true); setTimeout(() => { busy(false); flagsStep(true); }, 1100); } }
-function dragStep() { step = 'drag'; lighting = true; setRail(true); dCount.textContent = W.lit(litN); ui({ step: W.s1T, say: W.s1, tray: [CLOCK] }); }
+  if (litN === 10 && !hintGiven) { hintGiven = true; says([...W.s1, W.s1b[0]]); }
+  if (litN === 24) { lighting = false; setTray([CLOCK, btn('Next', 'sun', () => { if (step !== 'drag') return; acted(); flagsStep(true); })]); } }
+async function dragStep() { step = 'drag'; setRail(false); ui({ step: W.s1T, say: [], tray: [] });
+  await showPages([W.s1p], 'powercity.demand.street', 'Next');
+  lighting = true; setRail(true); dCount.textContent = W.lit(litN); ui({ step: W.s1T, say: hintGiven ? [...W.s1, W.s1b[0]] : W.s1, tray: [CLOCK] }); }
 
 // ---- steps 2 and 3: three busy times, and who is using the power -------------------------------------------------------------------------------------
 const flagAt = [null, null, null], answered = [false, false, false]; let asking = -1, askHour = 0;
@@ -368,7 +375,7 @@ function placeClicked(k) { if (step !== 'ask') return; acted(); decide(`place ${
   const right = BUSY[asking].best.includes(k), words = placeWords(k, askHour);
   if (!right) { says([words]); return; }
   answered[asking] = true; asking = -1; for (const q in PL) PL[q].ring.show = false; chime();
-  if (answered.every(Boolean)) { step = 'between'; says([words]); busy(true); setTimeout(() => { busy(false); for (const q in PL) { PL[q].tag.show = false; PL[q].share.show = false; } cardsStep(); }, 2800); return; }
+  if (answered.every(Boolean)) { step = 'between'; hold([words], IO).then(() => { for (const q in PL) { PL[q].tag.show = false; PL[q].share.show = false; } cardsStep(); }); return; }
   // the names and small lanterns stay until the next flag, so the child can still compare by looking
   setTimeout(() => { if (step === 'ask' || step === 'flags') return; }, 0);
   flagsStep(false, [words, W.again2]); for (const q in PL) PL[q].tag.show = true; }
@@ -384,9 +391,10 @@ function miniSvg(v, w = 132, h = 46, pale = null) { const dx = w / 24; let out =
   return out + '</svg>'; }
 const CARDS = {}; const CARDROW = document.createElement('div'); CARDROW.className = 'cards';
 for (const key of ORDER) { const d = DAYS[key], b = document.createElement('button'); b.className = 'day'; b.dataset.day = key; b.innerHTML = `${miniSvg(d.v)}<span>${esc(d.name)}</span>`; b.addEventListener('pointerdown', (e) => cardDown(e, b, key)); b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectCard(key); } }); CARDS[key] = b; CARDROW.append(b); }
-function cardsStep() { step = 'cards'; cardsOn = true; onTray = []; picked = null; setRail(false); drawTray(); for (const k of ORDER) CARDS[k].classList.remove('used', 'sel', 'drag', 'back');
+async function cardsStep() { step = 'cards'; cardsOn = false; onTray = []; picked = null; setRail(false); for (const k of ORDER) CARDS[k].classList.remove('used', 'sel', 'drag', 'back');
   TRAY.classList.remove('off'); for (let i = 0; i < 24; i++) { PALE[i].opWant = 0; BRK[i].on = false; }
-  ui({ step: W.s4T, say: W.s4, tray: [CARDROW] });
+  if (!cardsStep.told) { ui({ step: W.s4T, say: [], tray: [] }); await showPages([W.s4p], 'powercity.demand.cards', 'Next'); cardsStep.told = true; if (step !== 'cards') return; }
+  cardsOn = true; drawTray(); ui({ step: W.s4T, say: W.s4, tray: [CARDROW] });
   if (!cardsStep.wheeled) { cardsStep.wheeled = true; busy(true); trayMark.show = false; ttagMark.show = false;
     // Amara wheels the Forecaster a step forward, and its eye lights
     const f0 = F.root.position.clone(), a0 = AM.root.position.clone(); AM.look(null); AM.pose('hold');
@@ -415,9 +423,9 @@ async function guessStep() { step = 'guess'; cardsOn = false; TRAY.classList.add
   const pair = onTray.slice(); guessV = avg2(pair[0], pair[1]);
   ui({ step: W.s5T, say: W.s5, tray: [CARDROW] }); F.print(0.9, 1.3); snd.tick(); setTimeout(() => snd.tick(), 500);
   await wait(1.2); for (let i = 0; i < 24; i++) { PALE[i].want = guessV[i]; PALE[i].opWant = 1; } snd.sparkle(); await wait(1.0);
-  busy(false); const go = btn(W.testB, 'sun big', () => testStep(pair)); ui({ step: W.s5T, say: W.s5, tray: [go] }); }
+  busy(false); const go = btn(W.testB, 'sun big', () => testStep(pair)); ui({ step: W.s5T, say: [...W.s5, ...W.s6], tray: [go] }); }
 async function testStep(pair) { if (step !== 'guess') return; step = 'test'; C.moveOn++; acted(); busy(true); F.tear();
-  ui({ step: W.s6T, say: W.s6, tray: [CLOCK] }); dCount.textContent = DAYS[pair[0]].short + ' and ' + DAYS[pair[1]].short;
+  ui({ step: W.s6T, say: [...W.s5, ...W.s6], tray: [CLOCK] }); dCount.textContent = DAYS[pair[0]].short + ' and ' + DAYS[pair[1]].short;
   for (let i = 0; i < 24; i++) { LANT[i].want = 0; LANT[i].kWant = 0; BRK[i].on = false; } snd.lightsOut(); await glideHour(0, 0.7);
   // the real Friday's lanterns appear one by one as its hours pass, so that nothing stands beside the pale guess until it is tested
   for (let i = 0; i < 24; i++) { LANT[i].show = false; LANT[i].h = 0; }

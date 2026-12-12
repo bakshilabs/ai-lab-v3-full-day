@@ -213,6 +213,8 @@ const hideBubbles = () => { for (const k of [...bubbles.keys()]) hideBubble(k); 
 
 // ---- the state of the level ---------------------------------------------------------------------------------------------------------------------
 let mode = 'start', busy = false, flow = 0;
+const dipEl = (() => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;inset:0;z-index:40;background:#0c1018;opacity:0;pointer-events:none;transition:opacity .12s ease'; view.append(d); return d; })();
+let runsBegun = 0;
 const tries = []; let shownTry = null, firstTry = null, opened = new Set(), peopleOut = false, camRuns = 0, endCounted = false;
 const tried = new Set(), ideasOrder = [];
 
@@ -220,23 +222,37 @@ const tried = new Set(), ideasOrder = [];
 const ROW = O.row; const byId = Object.fromEntries(ROW.map((a) => [a.thing.id, a]));
 function resetRow() { for (const a of ROW) { a.mesh.visible = true; s.g.attach(a.mesh); a.mesh.position.set(...a.home); a.mesh.rotation.set(0, 0, 0); if (a.mesh.twig) a.mesh.twig.visible = true; }
   pip.position.set(P.laneX, Y(P.laneX, P.runFrom), P.runFrom); pip.rotation.y = Math.PI; trolley.position.set(P.laneX, Y(P.laneX, P.runFrom + 1.05), P.runFrom + 1.05); trolley.rotation.y = 0; pip.lamp('sure'); pip.face('happy'); }
-const trolleySlot = (i) => new THREE.Vector3(-0.22 + (i % 3) * 0.22, 0.34 + Math.floor(i / 6) * 0.08, -0.16 + (Math.floor(i / 3) % 2) * 0.3);
-function arc(obj, to, sec, h = 0.6, spin = 0) { const from = obj.position.clone(); return tw(sec, (k) => { const e = k; obj.position.lerpVectors(from, to, e); obj.position.y += Math.sin(Math.PI * e) * h; obj.rotation.x = spin * e; }); }
+// Backlog plan 7.1 (12 Dec 2026): every slot lies inside the crate's walls and the lowest layer rests on its floor. The crate on the trolley
+// (farm.js crate(), turned a quarter and drawn at 0.92) is 0.506 wide inside (x), 0.78 long (z), with its floor's top at 0.248 and its rim at
+// 0.588; an apple is about 0.2 across (up to 0.23 for a big one) and its place is the bottom of the apple. Before, the side apples (x 0.22) went
+// through the walls and the lowest layer floated 9 centimetres above the floor; the second layer (+0.08) sank into the first.
+const trolleySlot = (i) => new THREE.Vector3(-0.135 + (i % 3) * 0.135, 0.25 + Math.floor(i / 6) * 0.14, -0.16 + (Math.floor(i / 3) % 2) * 0.3);
+// (backlog plan 7.1) the target may be a function that gives it afresh on every frame (Pip's hand, or a slot in the moving crate), so that a
+// flight always ends where its target is now and not where it was when the flight began
+function arc(obj, to, sec, h = 0.6, spin = 0) { const from = obj.position.clone(); return tw(sec, (k) => { const e = k, target = typeof to === 'function' ? to() : to; obj.position.lerpVectors(from, target, e); obj.position.y += Math.sin(Math.PI * e) * h; obj.rotation.x = spin * e; }); }
+// (backlog plan 7.2) Pip's arm has one driver: each pick raises a single "reach" (the highest of the picks under way) and the arm falls back to
+// one fixed rest angle. Before, each pick read the arm's present angle as its rest, so overlapping picks left the arm jumping and raised.
+const ARM_REST = -1.8, reaches = new Set();
+const armSet = () => { let m = 0; for (const r of reaches) m = Math.max(m, r.v); pip.parts.arm.sh.rotation.x = ARM_REST - 0.9 * m; };
+function armReach(sec) { const r = { v: 0 }; reaches.add(r); return tw(sec, (k) => { r.v = Math.sin(k * Math.PI); if (k >= 1) { r.v = 0; reaches.delete(r); } armSet(); }); }
 async function pickApple(a, d, me, o) { const grip = () => pip.parts.arm.grip.getWorldPosition(new THREE.Vector3());
   eye.show(a.thing, { shadow: a.thing.shadow }, { now: SPEED > 1 || o.fast }); eye.unsure(d.goes === 'unsure'); pip.lamp(d.goes === 'unsure' ? 'unsure' : 'sure');
-  const sh = pip.parts.arm.sh; const r0 = sh.rotation.x;
   if (d.goes === 'tree' || d.goes === 'unsure') { pip.face(d.goes === 'unsure' ? 'wonder' : 'neutral'); if (d.goes === 'unsure') sound('hm', { gain: 0.5 }); await wait(0.5); if (me !== flow) return; pip.face('happy'); pip.lamp('sure'); eye.unsure(false); return; }
   // reach and take it
-  tw(0.25, (k) => { sh.rotation.x = r0 - 0.9 * Math.sin(k * Math.PI); }); sound('servo', { gain: 0.35 });
-  await arc(a.mesh, grip(), o.fast ? 0.18 : 0.26, 0.05); if (me !== flow) return; if (a.mesh.twig) a.mesh.twig.visible = true;
-  if (d.goes === 'truck') { sound('pop', { gain: 0.6 }); const slot = trolley.localToWorld(trolleySlot(o.inCrate.n++)); await arc(a.mesh, slot, o.fast ? 0.2 : 0.3, 0.25); if (me !== flow) return; trolley.attach(a.mesh); sound('knock', { gain: 0.5 }); return; }
+  armReach(0.25); sound('servo', { gain: 0.35 });
+  await arc(a.mesh, grip, o.fast ? 0.18 : 0.26, 0.05); if (me !== flow) return; if (a.mesh.twig) a.mesh.twig.visible = true;
+  if (d.goes === 'truck') { sound('pop', { gain: 0.6 }); const n = o.inCrate.n++, slot = () => trolley.localToWorld(trolleySlot(n)); await arc(a.mesh, slot, o.fast ? 0.2 : 0.3, 0.25); if (me !== flow) return; trolley.attach(a.mesh); a.mesh.position.copy(trolleySlot(n)); a.mesh.rotation.set(0, 0, 0); sound('knock', { gain: 0.5 }); return; }   // (backlog plan 7.1) fixed at the slot's own place in the crate
   // over the shoulder: up and back over Pip, out of the picture, and down onto the compost heap where Clover is waiting
   pip.face('happy'); play('whistle'); const up = a.mesh.position.clone().add(new THREE.Vector3(2.4, 3.2, 1.2)); await arc(a.mesh, up, o.fast ? 0.35 : 0.5, 0.6, 6); if (me !== flow) return;
   const spot = new THREE.Vector3(...O.heapSpot(o.onHeap.n++)); a.mesh.position.copy(spot).add(new THREE.Vector3(0, 2.2, 0)); await tw(o.fast ? 0.3 : 0.45, (k) => { a.mesh.position.set(spot.x, spot.y + 2.2 * (1 - k * k), spot.z); }); if (me !== flow) return;
   a.mesh.position.copy(spot); sound('bonk', { gain: 0.35 }); if (a.thing.truth === 'Ripe') { clover.chew(); sound('bleat', { gain: 0.5 }); } }
 // a run: Pip travels the row in about sec seconds and decides every apple; reactions are the first run's only
 async function runRow(how, sec, o = {}) { const me = ++flow; busy = true; mode = 'run'; live(false); closePopover(); card.hide(); cardOpen = false; clearResult(); hideIdeas(); hideBubbles(); setTray([]); hideRunBtn(); showTries(false);
-  const r = runOf(how); resetRow(); camTo('row'); eyeCorner('top'); eyeOn(true); bookScale(true);
+  // (backlog plan 7.2) on a repeat the screen dips to dark for a quarter of a second while Pip, the trolley and the apples are put back and the
+  // camera cuts to the row, so that nothing is seen to jump
+  const again = runsBegun++ > 0; if (again) { dipEl.style.opacity = '1'; await wait(0.12); if (me !== flow) return null; }
+  const r = runOf(how); resetRow(); reaches.clear(); armSet(); camTo('row'); eyeCorner('top'); eyeOn(true); bookScale(true);
+  if (again) { await wait(0.25); if (me !== flow) return null; dipEl.style.opacity = '0'; }
   const dById = Object.fromEntries(r.out.map((d) => [d.thing.id, d])); const fired = new Set(), st = { n: 0 }, oh = { n: 0 }, fast = sec < 9;
   // repair, 8 Dec (proud test, round 1): every apple's flight and the cut to the heap are kept, and the run ends only when all of them have
   // landed, so that the result is never laid out while an apple is still in the air or the camera is still at the heap on a slow computer
@@ -517,7 +533,7 @@ const STEP = { start: 'start', run: 'run', result: 'result', ideas: 'ideas', 'id
 setInterval(() => setStepName(STEP[mode] || mode), 100);
 
 async function openStart() { mode = 'start'; const c = document.createElement('div'); c.className = 'season'; c.textContent = W.card; view.append(c); setTimeout(() => c.classList.add('gone'), 3000 / SPEED); setTimeout(() => c.remove(), 3800 / SPEED);
-  says([W.open]); pip.parts.arm.sh.rotation.x = -1.8; pip.face('happy'); showRunBtn(W.start, startHarvest); setTimeout(() => { if (mode === 'start') { bubble('rosa', W.rosa, 5, true); rosa.face('open'); setTimeout(() => rosa.face('smile'), 900); } }, 700 / SPEED); live(true); }
+  says([W.open]); { const sh = pip.parts.arm.sh, a0 = sh.rotation.x; tw(0.4, (k) => { sh.rotation.x = a0 + (ARM_REST - a0) * ease(k); }); } /* (backlog plan 7.2) the arm is raised by an eased movement, not at once */ pip.face('happy'); showRunBtn(W.start, startHarvest); setTimeout(() => { if (mode === 'start') { bubble('rosa', W.rosa, 5, true); rosa.face('open'); setTimeout(() => rosa.face('smile'), 900); } }, 700 / SPEED); live(true); }
 async function ready(upTo) { // the ready-made path to a later step, for ?at=
   const me = ++flow; const r0 = runOf({}); const t0 = { how: { first: true }, r: r0, name: 'first' }; tries.push(t0); firstTry = t0; O.setTime(17.6);
   if (upTo === 'wrong') { await showResult(t0, me, { glide: 0.01, quick: true }); mode = 'result'; return; }

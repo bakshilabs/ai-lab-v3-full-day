@@ -27,9 +27,13 @@ const RING_NO = '.plate.tap, .btn.gsw';
 //     notNext  optional: yellow buttons of the band that are never the next press (Blackout Challenge's "Look out of the ... window", a way to look
 //              round, while Florence asks the child to click the places)
 //     title    optional: false when the level shows its title itself at a later moment (the opening, proud plan item 3: not over the world map)
+// shared instruction pages (concepts/instruct/): nothing in the picture can be pressed while pages show; on a tryIt page only the practice thing
+const instructOff = (el) => { const m = document.body.dataset.instruct; if (!m || el.closest('.band, .press-corner')) return false;
+  return m === 'on' || (m === 'try' && !el.closest('[data-instruct-try]')); };
+
 export function clickLevel({ press = '', pick = '', next = '', off = () => false, notNext = '', title: wantTitle = true } = {}) {
   const all = [KIT, press].filter(Boolean).join(', ');
-  const isOff = (el) => el.matches(OFF_CLASS) || (el.parentElement && el.parentElement.closest(OFF_ROUND)) || getComputedStyle(el).pointerEvents === 'none' || off(el);
+  const isOff = (el) => el.matches(OFF_CLASS) || (el.parentElement && el.parentElement.closest(OFF_ROUND)) || getComputedStyle(el).pointerEvents === 'none' || off(el) || instructOff(el);
   const waiting = (sel) => (sel ? [...document.querySelectorAll(sel)].filter((el) => { const r = el.getBoundingClientRect(); const st = getComputedStyle(el);
     return r.width > 2 && !el.disabled && st.visibility !== 'hidden' && st.display !== 'none' && +st.opacity > 0.05 && !isOff(el); }) : []);
   const tick = () => {
