@@ -77,18 +77,23 @@ export function drone(parent, pos, o = {}) { const g = grp(parent, ...pos, o.tur
   return live(g, (t, dt) => { rotors.forEach((r, i) => { r.rotation.y += (flying ? 40 : 0) * dt * (i % 2 ? 1 : -1); r.material.opacity = flying ? 0.35 : 0.85; }); if (flying) g.children[0].position.y = Math.sin(t * 3) * 0.02; nav.forEach((l, i) => (l.visible = Math.sin(t * 2 + i * Math.PI) > 0)); }); }
 
 // a hull from boxes: a flat bottom, two sides that close at the ends, and gunwales. len, wid, deep, colour
-function hull(b, len, wid, deep, col, rim, o = {}) { const n = 9; for (let i = 0; i < n; i++) { const z = -len / 2 + (i + 0.5) * len / n, u = (i + 0.5) / n * 2 - 1, w = wid * (o.flat ? Math.min(1, (1 - Math.abs(u) ** 4) * 1.25) : Math.sqrt(Math.max(0.04, 1 - u * u))), lift = (o.flat ? 0.04 : 0.18) * u * u;
-    b.box(0, -deep * 0.55 + lift, z, w * 0.86, 0.08, len / n + 0.02, col); for (const s of [-1, 1]) { b.box(s * w / 2, -deep * 0.55 + lift, z, 0.07, deep + lift * 0.4, len / n + 0.02, col, { side: col }); b.box(s * w / 2, deep * 0.45 + lift * 1.4, z, 0.1, 0.06, len / n + 0.03, rim); } } }
-export function canoe(parent, pos, o = {}) { const g = grp(parent, pos[0], pos[1] ?? 0, pos[2], o.turn || 0), body = grp(g, 0, 0, 0), b = new Boxes(); hull(b, 4.4, 0.86, 0.36, '#2f6650', WOOD);
-  for (const z of [-1.3, 0, 1.3]) b.box(0, 0.04, z, 0.78, 0.05, 0.2, WOOD); b.box(0, 0.1, 1.42, 0.62, 0.06, 0.36, WOOD2); b.box(0, 0.1, -1.42, 0.62, 0.06, 0.36, WOOD2);
+// The side walls (from 0.55 of the depth below the water to 0.45 above it) and an inner floor whose top is 0.08 above the water go into a second
+// set of boxes, which the maker draws with renderOrder 2 (above the water's 1), so that the water never shows inside the hull (backlog plan 3.1).
+function hull(b, len, wid, deep, col, rim, o = {}) { const n = 9, inner = new Boxes(); for (let i = 0; i < n; i++) { const z = -len / 2 + (i + 0.5) * len / n, u = (i + 0.5) / n * 2 - 1, w = wid * (o.flat ? Math.min(1, (1 - Math.abs(u) ** 4) * 1.25) : Math.sqrt(Math.max(0.04, 1 - u * u))), lift = (o.flat ? 0.04 : 0.18) * u * u;
+    b.box(0, -deep * 0.55 + lift, z, w * 0.86, 0.08, len / n + 0.02, col); inner.box(0, 0.02, z, w - 0.07, 0.06, len / n + 0.02, col);
+    for (const s of [-1, 1]) { inner.box(s * w / 2, -deep * 0.55 + lift, z, 0.07, deep + lift * 0.4, len / n + 0.02, col, { side: col }); b.box(s * w / 2, deep * 0.45 + lift * 1.4, z, 0.1, 0.06, len / n + 0.03, rim); } }
+  return inner; }
+const addInner = (body, inner) => { const m = add(body, inner); m.renderOrder = 2; return m; };
+export function canoe(parent, pos, o = {}) { const g = grp(parent, pos[0], pos[1] ?? 0, pos[2], o.turn || 0), body = grp(g, 0, 0, 0), b = new Boxes(), inner = hull(b, 4.4, 0.86, 0.36, '#2f6650', WOOD);
+  for (const z of [-1.3, 0, 1.3]) b.box(0, 0.14, z, 0.78, 0.05, 0.2, WOOD); b.box(0, 0.1, 1.42, 0.62, 0.06, 0.36, WOOD2); b.box(0, 0.1, -1.42, 0.62, 0.06, 0.36, WOOD2);
   if (o.paddle !== false) { b.box(0.22, 0.12, 0.2, 0.06, 0.04, 1.7, WOOD2, { ry: 0.1 }); b.box(0.24, 0.1, 1.12, 0.18, 0.03, 0.44, WOOD, { ry: 0.1 }); }
-  add(body, b); g.userData.kind = 'canoe'; g.body = body; g.rock = () => { voice('creak'); return anim(1.6, (k) => { body.rotation.z = Math.sin(k * Math.PI * 3) * 0.09 * (1 - k); }); }; g.act = g.rock;
+  add(body, b); addInner(body, inner); g.userData.kind = 'canoe'; g.body = body; g.rock = () => { voice('creak'); return anim(1.6, (k) => { body.rotation.z = Math.sin(k * Math.PI * 3) * 0.09 * (1 - k); }); }; g.act = g.rock;
   return live(g, (t) => { if (!g.userData.still) { body.position.y = Math.sin(t * 1.2 + pos[0]) * 0.025; body.rotation.x = Math.sin(t * 0.9 + pos[2]) * 0.012; } }); }
-export function boat(parent, pos, o = {}) { const g = grp(parent, pos[0], pos[1] ?? 0, pos[2], o.turn || 0), body = grp(g, 0, 0, 0), b = new Boxes(); hull(b, 5.0, 1.9, 0.5, '#46596a', '#c9b494', { flat: true });
-  b.box(0, -0.18, 0, 1.6, 0.08, 4.4, '#9a7a58', { top: '#a8865f' }); for (const z of [-0.6, 0.9]) { b.box(0, -0.1, z, 1.55, 0.36, 0.34, '#8a6a4c', { top: '#9a7a58' }); }
+export function boat(parent, pos, o = {}) { const g = grp(parent, pos[0], pos[1] ?? 0, pos[2], o.turn || 0), body = grp(g, 0, 0, 0), b = new Boxes(), inner = hull(b, 5.0, 1.9, 0.5, '#46596a', '#c9b494', { flat: true });
+  b.box(0, 0.11, 0, 1.6, 0.08, 4.4, '#9a7a58', { top: '#a8865f' }); for (const z of [-0.6, 0.9]) { b.box(0, 0.2, z, 1.55, 0.36, 0.34, '#8a6a4c', { top: '#9a7a58' }); }
   b.box(0, 0.1, -2.6, 0.36, 0.5, 0.3, '#3b4650'); b.box(0, -0.4, -2.75, 0.12, 0.6, 0.12, DARK);                                                                    // the little electric motor
   b.box(0, -0.12, 1.8, 0.1, 2.8, 0.1, WOOD2); b.box(0, 2.3, 1.8, 0.1, 0.06, 0.9, WOOD2, { rx: 0 });                                                                   // the mast and its arm
-  add(body, b); const lamp = lantern(body, [0, 2.0, 2.2], { on: o.lamp ?? true }); const flag = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.36, 0.6), new THREE.MeshLambertMaterial({ color: '#f0ece4' })); flag.position.set(0, 2.42, 1.48); body.add(flag);
+  add(body, b); addInner(body, inner); const lamp = lantern(body, [0, 2.0, 2.2], { on: o.lamp ?? true }); const flag = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.36, 0.6), new THREE.MeshLambertMaterial({ color: '#f0ece4' })); flag.position.set(0, 2.42, 1.48); body.add(flag);
   g.userData.kind = 'boat'; g.body = body; g.lamp = lamp; g.flag = flag; g.rock = () => { voice('creak'); return anim(1.6, (k) => { body.rotation.z = Math.sin(k * Math.PI * 3) * 0.07 * (1 - k); }); }; g.act = g.rock;
   return live(g, (t) => { body.position.y = Math.sin(t * 1.1 + pos[0]) * 0.03; body.rotation.x = Math.sin(t * 0.8) * 0.01; flag.rotation.y = Math.sin(t * 2.3) * 0.25; }); }
 

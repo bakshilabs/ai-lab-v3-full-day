@@ -103,7 +103,7 @@ export function question({ number = 1, of = 3, evidence = {}, ask = '', kind = '
       padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth), maxH = parseFloat(cs.getPropertyValue('--dq-ev-h')) || 250;
     const aw = ev.clientWidth - (parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)), ah = maxH - padY; if (aw <= 0) return;
     evin.style.transform = ''; evin.style.width = `${aw}px`; ev.style.height = 'auto';
-    let w = evin.scrollWidth; if (w > aw + 1) { evin.style.width = `${w}px`; w = Math.max(w, evin.scrollWidth); evin.style.width = `${w}px`; } else w = aw;
+    let w = evin.scrollWidth; if (w > aw + 1) { evin.style.width = 'max-content'; w = Math.ceil(Math.max(aw, evin.offsetWidth, evin.scrollWidth)); evin.style.width = `${w}px`; w = Math.max(w, evin.scrollWidth); evin.style.width = `${w}px`; } else w = aw;
     const h = evin.scrollHeight; scale = Math.min(1, aw / w, ah / h);
     const dx = Math.max(0, (aw - w * scale) / 2); evin.style.transform = scale < 1 ? `translate(${dx}px, 0) scale(${scale})` : '';
     ev.style.height = `${Math.ceil(h * scale + padY)}px`; ev.dataset.scale = scale.toFixed(3); void padX; };

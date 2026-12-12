@@ -103,11 +103,12 @@ const path = makePath(PATH, 6);
 const TIMES = { dive: 3, board: 0.8, ride: 23, settle: 2 };
 const T_BOARD = TIMES.dive, T_RIDE = T_BOARD + TIMES.board, T_STOP = T_RIDE + TIMES.ride, T_END = T_STOP + TIMES.settle;
 // the camera of the ride, measured from the tram (ang 0 is ahead, 180 behind; rad is the distance; up the height; at the point looked at)
+// (backlog plan section 3, T4) the camera stays on one side: its angle and its distance only ever move one way until the move into the tram
 const RIG = [
-  { u: 0, ang: 150, rad: 17, up: 10, at: [2, 1.5, 0], fov: 46 },
-  { u: 0.16, ang: 105, rad: 15, up: 7, at: [3, 2, 0], fov: 46 },
-  { u: 0.36, ang: 150, rad: 22, up: 13, at: [12, 2, 0], fov: 50 },
-  { u: 0.56, ang: 168, rad: 18, up: 9, at: [16, 4, 0], fov: 52 },
+  { u: 0, ang: 150, rad: 20, up: 11, at: [2, 1.5, 0], fov: 46 },
+  { u: 0.16, ang: 156, rad: 20, up: 11, at: [3, 2, 0], fov: 46 },
+  { u: 0.36, ang: 164, rad: 18, up: 10, at: [12, 2, 0], fov: 50 },
+  { u: 0.56, ang: 172, rad: 14, up: 8, at: [16, 4, 0], fov: 52 },
   { u: 0.72, ang: 178, rad: 9, up: 4.4, at: [14, 3.4, 0], fov: 55 },
   { u: 0.8, ang: 180, rad: 3.2, up: 2.6, at: [14, 3, 0], fov: 56 },
   { u: 0.84, ang: 180, rad: 1.2, up: 2.25, at: [14, 2.5, -0.4], fov: 56 },
@@ -202,11 +203,16 @@ window.pc = { get step() { return phase === 'journey' ? jStage : phase; }, count
 
 // ---- the journey: the map, the dive, the ride, the arrival --------------------------------------------------------------------------------------
 function makePath(pts, r) { const unit = (a, b) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / d, (b[1] - a[1]) / d]; }, dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]), head = (d) => Math.atan2(-d[1], d[0]);
-  const parts = []; let from = pts[0];
-  for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], c = pts[i + 1], d0 = unit(a, b); let to = b;
+  // (backlog plan, shared 2.7) one running heading: each straight piece's heading is moved by whole turns to within half a turn of the heading
+  // the piece before it ended on, and each bend starts from that same heading, so the headings along the whole path form one unbroken line and
+  // the camera, which averages two headings a few units apart, never points backwards at a bend. (near() is kept here, inside Power City's own
+  // file; the shared world/path.js of the shared plan is another builder's work.)
+  const near = (h, ref) => h + Math.round((ref - h) / (2 * Math.PI)) * 2 * Math.PI;
+  const parts = []; let from = pts[0], last = head(unit(pts[0], pts[1]));
+  for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], c = pts[i + 1], d0 = unit(a, b), h0 = near(head(d0), last); let to = b;
     if (c) { const d1 = unit(b, c), th = Math.acos(clamp(d0[0] * d1[0] + d0[1] * d1[1], -1, 1)), t = r * Math.tan(th / 2), side = Math.sign(d0[0] * d1[1] - d0[1] * d1[0]) || 1; to = [b[0] - d0[0] * t, b[1] - d0[1] * t];
-      parts.push({ line: [from, to], len: dist(from, to), h: head(d0) }); const cen = [to[0] - d0[1] * side * r, to[1] + d0[0] * side * r]; parts.push({ cen, r, a0: Math.atan2(to[1] - cen[1], to[0] - cen[0]), th: th * side, len: r * th, h0: head(d0), h1: head(d0) - th * side }); from = [b[0] + d1[0] * t, b[1] + d1[1] * t]; }
-    else parts.push({ line: [from, to], len: dist(from, to), h: head(d0) }); }
+      parts.push({ line: [from, to], len: dist(from, to), h: h0 }); const cen = [to[0] - d0[1] * side * r, to[1] + d0[0] * side * r]; parts.push({ cen, r, a0: Math.atan2(to[1] - cen[1], to[0] - cen[0]), th: th * side, len: r * th, h0, h1: h0 - th * side }); from = [b[0] + d1[0] * t, b[1] + d1[1] * t]; last = h0 - th * side; }
+    else parts.push({ line: [from, to], len: dist(from, to), h: h0 }); }
   const length = parts.reduce((n, p) => n + p.len, 0);
   return { length, at(d) { d = clamp(d, 0, length); for (const p of parts) { if (d > p.len && p !== parts[parts.length - 1]) { d -= p.len; continue; } const k = p.len ? clamp(d / p.len) : 0;
       if (p.line) return { x: lerp(p.line[0][0], p.line[1][0], k), z: lerp(p.line[0][1], p.line[1][1], k), h: p.h }; const a = p.a0 + p.th * k; return { x: p.cen[0] + Math.cos(a) * p.r, z: p.cen[1] + Math.sin(a) * p.r, h: lerp(p.h0, p.h1, k) }; } } }; }

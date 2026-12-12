@@ -258,7 +258,7 @@ const sfx = {
 // ---- aliveness: everything answers the mouse -----------------------------------------------------------------------------------------
 const toys = alive(s, { farm, things: [drip, nell, kit, biscuit, ...bed.map((o) => o.flag), ...bed.map((o) => o.probe)], holding: () => false });
 // Drip answers more plainly than a look: a small hop and a bubble of its tank on a hover, a wave and its bubbling note on a click
-drip.userData.poke = (click, p) => { if (drip.userData.busy) return; if (p) drip.lookAt3(p.x, p.y, p.z); if (click) { drip.wave && drip.wave(); sound('drip'); } else { drip.hop && drip.hop(0.4); sound('drip', { gain: 0.35 }); } };
+drip.userData.poke = (click, p) => { if (drip.userData.busy) return; drip.lookAt3(cam.position.x, cam.position.y, cam.position.z);   /* backlog 1.1: Drip looks at the child, not at the point on its own body */ if (click) { drip.wave && drip.wave(); sound('drip'); } else { drip.hop && drip.hop(0.4); sound('drip', { gain: 0.35 }); } };
 
 // ---- the pictures over the farm: flag tags, readings, Drip's tank, the forecast sign, the diary, bubbles, signs ----------------------------
 const hud = document.createElement('div'); hud.id = 'hud'; view.append(hud);

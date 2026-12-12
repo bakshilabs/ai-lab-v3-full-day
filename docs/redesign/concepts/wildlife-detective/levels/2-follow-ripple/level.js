@@ -503,7 +503,7 @@ const riseAt = (x, z) => { const f = flickers.find((q) => q.jumping == null) || 
 // Ripple on her stone beyond. Then the camera cuts back to the bow. Her words stand on a sign by her head.
 let rangerFollow = false;
 async function rangerSide(words) { const me = stage.run, id = ++leanN;
-  ranger.visible = true; ranger.scale.setScalar(0.78); ranger.rotation.set(0, 0, 0); ranger.position.set(0, 0.02, -1.05); ranger.sit(true, 0.22); ranger.face('smile');
+  ranger.visible = true; ranger.scale.setScalar(0.78); ranger.rotation.set(0, 0, 0); ranger.position.set(0, 0.02, -1.05); ranger.sit(true, 0.32); ranger.face('smile');
   const c = canoe.position, h = canoe.rotation.y, f = [Math.sin(h), Math.cos(h)], rt = [-Math.cos(h), Math.sin(h)];
   V.free = true; stopped = false; rangerLamp.intensity = 5;
   // from the water ahead and to the right of the canoe, looking back at her face in the lantern light

@@ -223,6 +223,7 @@ function ringsLayout() { cam.updateMatrixWorld(); cam.updateProjectionMatrix();
   if (L.homeX) KEEPOUT.push({ l: L.homeX[0] - 10, r: L.homeX[1] + 10, t: L.railY - 14 - 200, b: L.railY }); // the family's balcony
   for (const e of [...Object.values(RINGS), ...Object.values(RNAMES), ...Object.values(WAITS), ...Object.values(PLATES), LEAVES, document.querySelector('.top .chip'), $('label')].filter(Boolean)) { const b = e.getBoundingClientRect(); KEEPOUT.push({ l: b.left - o.left, r: b.right - o.left, t: b.top - o.top, b: b.bottom - o.top }); } }
 const KEEPOUT = [];
+const DEV_HOLD = QS.has('fc') && QS.has('hold');   // for checking only, see ?fc= at the end of the file
 
 // ---- the evening: the run, the things, the tap and the jars -----------------------------------------------------------------------------------
 let step = 'hold', R = S.newRun('first'), ev = 'first', ribbon = false, runN = 0, clockOn = false, lastHour = -1;
@@ -368,7 +369,7 @@ let activeShown = null;
 function setActive(on) { if (on === activeShown) return; activeShown = on; for (const b of [...Object.values(RINGS), ...Object.values(PLATES)]) { b.classList.toggle('off', !on); b.setAttribute('aria-disabled', on ? 'false' : 'true'); } }
 function tick(t, dt) {
   if (!L) return; const sdt = dt * SPEED; setActive(canChange());
-  if (step === 'run' && clockOn) { S.step(R, sdt); const i = Math.min(S.HOURS - 1, Math.floor(R.t / S.HOUR_S)); if (i !== lastHour) { lastHour = i; hourChanged(i); }
+  if (step === 'run' && clockOn && !DEV_HOLD) { S.step(R, sdt); const i = Math.min(S.HOURS - 1, Math.floor(R.t / S.HOUR_S)); if (i !== lastHour) { lastHour = i; hourChanged(i); }
     if (R.clunk) { const why = R.clunk; R.clunk = null; showTap(); clunk(why); }
     if (i === 3 && R.diff <= -2) dip20 = true; if (i === 0) dip20 = false;
     if (fine.length === 0 || R.t - fine[fine.length - 1][0] >= 0.2) fine.push([+R.t.toFixed(2), +R.diff.toFixed(2)]);
@@ -456,3 +457,7 @@ const pc = window.pc = { ready: false, log: [], counts: C, get step() { return s
 setScene(s); start(); resetRun('first', false); step = 'hold'; NOWM.classList.add('on');
 setBase([W.s1a]); ui({ say: baseSay, tray: [CLOCK] });
 setTimeout(() => { if (step === 'hold' && baseSay[0] === W.s1a) setBase([W.s1a, W.s1b]); }, 3000 / SPEED);
+// for checking only (backlog plan section 7.4): ?fc=19.5 starts the evening with the forecast and runs it on to 19:30; &hold keeps the clock still
+// there; &ev=parade chooses the parade evening. It plays the evening's own sums, as the clock would.
+if (QS.has('fc')) { startRun(QS.get('ev') || 'first', true); const to = clamp((+QS.get('fc') - S.FIRST_HOUR) * S.HOUR_S, 0, RUN_S - 0.01);
+  while (R.t < to) { S.step(R, 0.05); const i = Math.min(S.HOURS - 1, Math.floor(R.t / S.HOUR_S)); if (i !== lastHour) { lastHour = i; hourChanged(i); } } }

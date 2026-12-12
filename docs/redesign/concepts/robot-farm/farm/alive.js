@@ -19,7 +19,8 @@ const SOFT = 0.5;   // toy sounds are quieter than the task's sounds
 const wob = (o, k = 1) => { o.userData.wob = Math.max(o.userData.wob || 0, k); };
 // what each kind does on a hover (h) and on a click (c). o is the object of that kind; p is the point in the world where the pointer is
 const ANSWERS = {
-  robot: { h: (o, p) => { o.lookAt3 && o.lookAt3(p.x, p.y, p.z); }, c: (o) => { o.wave && o.wave(); }, s: (o) => o.userData.robot },
+  // backlog 1.1: a robot under the pointer looks at the child (the camera), never at the point on its own body
+  robot: { h: (o) => { o.lookAt3 && o.lookAt3(cam.position.x, cam.position.y, cam.position.z); }, c: (o) => { o.wave && o.wave(); }, s: (o) => o.userData.robot },
   // a person looks at the child (the camera) and lets go after two seconds. Repair, 7 Dec: before this, a person looked at the point under the
   // pointer, which is on the person's own body, so the head twisted far round and stayed there. A level's own look in the meantime is kept.
   person: { h: (o) => { if (!o.lookAt3) return; if (!o.userData.lookWrapped) { const f = o.lookAt3; o.lookAt3 = (...a) => { o.userData.lookN = (o.userData.lookN || 0) + 1; return f(...a); }; o.userData.lookWrapped = true; }
@@ -79,9 +80,10 @@ export function alive(s, o = {}) { const farm = o.farm, list = new Set(), holdin
     if (f.obj !== over || performance.now() - overT > 1600) { over = f.obj; overT = performance.now(); answer(f.obj, f.p, false); } else if (['robot', 'person'].includes(f.obj.userData.kind)) ANSWERS[f.obj.userData.kind].h(f.obj, f.p); };
   const click = (e) => { if (holding() || stage.hover) return; const f = find(e); if (f) answer(f.obj, f.p, true); };
   canvas.addEventListener('pointermove', move); canvas.addEventListener('click', click);
-  // robots follow the pointer with their eyes at all times when idle: a point four metres in front of the camera, under the pointer
+  // robots follow the pointer with their eyes at all times when idle. Backlog 1.1: the point is on the pointer's ray at the robot's own distance
+  // from the camera, moved 0.6 m towards the camera, so it is never behind a robot that stands near the camera (that made Pip twitch)
   const tick = (t) => { for (const x of list) { const w = x.userData.wob; if (w > 0.001) { x.rotation.z = Math.sin(t * 18) * 0.035 * w; x.userData.wob = w * 0.93; if (x.userData.wob < 0.01) { x.userData.wob = 0; x.rotation.z = 0; } } }
-    if (ptr && !holding()) { const r = canvas.getBoundingClientRect(); v2.set((ptr.clientX - r.left) / r.width * 2 - 1, -((ptr.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(v2, cam); const p = ray.ray.at(4, new THREE.Vector3()); for (const rb of list) if (rb.userData.kind === 'robot' && !rb.userData.busy && rb.lookAt3) rb.lookAt3(p.x, p.y, p.z); } };
+    if (ptr && !holding()) { const r = canvas.getBoundingClientRect(); v2.set((ptr.clientX - r.left) / r.width * 2 - 1, -((ptr.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(v2, cam); const p = new THREE.Vector3(), w = new THREE.Vector3(); for (const rb of list) if (rb.userData.kind === 'robot' && !rb.userData.busy && rb.lookAt3) { (rb.head || rb).getWorldPosition(w); ray.ray.at(Math.max(0.3, w.distanceTo(cam.position) - 0.6), p); rb.lookAt3(p.x, p.y, p.z); } } };
   // labels, counters and Florence's portrait on the page: a very small nod and a soft tick, and they keep their flat look
   const label = (el) => { el.addEventListener('pointerenter', () => { if (holding()) return; el.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-2px)' }, { transform: 'translateY(0)' }], { duration: 260 }); sound('tick', { gain: SOFT * 0.5 }); }); };
   return { add, remove: (x) => list.delete(x), tick, label, list }; }
