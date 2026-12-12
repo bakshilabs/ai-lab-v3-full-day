@@ -10,7 +10,7 @@
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav' };
-const LEVEL = '/concepts/wildlife-detective/levels/3-rain-on-the-river/index.html', QUERY = 'fx=on&ready&at=bench', NAMES = ['panel', 'clock'];
+const LEVEL = '/concepts/wildlife-detective/levels/3-rain-on-the-river/index.html', QUERY = 'fx=on&ready&at=bench', NAMES = ['panel'];   // (backlog plan 6) the clock toy was removed with the clock
 const bring = async (page) => { await page.waitForTimeout(1500); };   // the bench view, once the level is ready
 const PORT = +(process.env.PORT || 8872), BASE = `http://localhost:${PORT}`;
 const out = path.join(here, 'pictures', 'close-toys', process.env.PICS_SUB || ''); fs.mkdirSync(out, { recursive: true });

@@ -232,7 +232,7 @@ function hideRanger() { leanN++; rangerIn = 0; ranger.visible = false; sayRanger
 const headOf = (p, up = 0.75) => { const v = new THREE.Vector3(); p.head.getWorldPosition(v); return [v.x, v.y + up, v.z]; };
 
 // =====================================================================================================================================================
-// The Tracker: a small screen clipped to the bow. Ripple's dot in the child's colour, the Tracker's expected way in violet dots, the time in figures
+// The Tracker: a small screen clipped to the bow. Ripple's dot in the child's colour, the Tracker's expected way in violet dots (no clock: backlog plan 5.3)
 // =====================================================================================================================================================
 const trk = { dot: [-13, -9], signal: true, guess: 'pool', time: '20:40', el: null, say: null };
 const SX = (x) => 116 + x * 3.0, SY = (z) => 10 + (z + 50) * 1.86;
@@ -253,8 +253,7 @@ function buildTracker() {
     <text class="nm" x="${SX(3)}" y="${SY(17) + 5}" text-anchor="middle" fill="#e2e9f3">${esc(WORDS.places.pool)}</text>
     <g id="trkGuess"></g>
     <circle id="trkHalo" r="11" fill="none" stroke="${C}" stroke-width="2.5" opacity="0.6"/><circle id="trkDot" r="6.5" fill="${C}" stroke="#fff" stroke-width="2"/>
-    <g id="trkNo" visibility="hidden"><rect x="8" y="40" width="108" height="30" rx="9" fill="#2a1416" stroke="#ffb3a8" stroke-width="2"/><text class="nosig" x="62" y="61" text-anchor="middle">${esc(WORDS.noSignal)}</text></g>
-    <text class="clock" id="trkClock" x="10" y="22">20:40</text></svg>`;
+    <g id="trkNo" visibility="hidden"><rect x="8" y="40" width="108" height="30" rx="9" fill="#2a1416" stroke="#ffb3a8" stroke-width="2"/><text class="nosig" x="62" y="61" text-anchor="middle">${esc(WORDS.noSignal)}</text></g></svg>`;   // (backlog plan 5.3) the Tracker's clock was removed: no choice depends on the time
   $('view').append(el); trk.el = el;
   const sayEl = document.createElement('div'); sayEl.id = 'trkSay'; sayEl.hidden = true; $('view').append(sayEl); trk.say = sayEl;
   el.addEventListener('click', () => { if (step === 'fork' && ready) return; voice('chink'); el.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-2deg) translateY(-3px)' }, { transform: 'rotate(1deg)' }, { transform: 'rotate(0)' }], { duration: 450 }); });
@@ -264,7 +263,6 @@ function drawGuess() { const g = trk.el.querySelector('#trkGuess'); if (!trk.gue
   const pts = polyPts(GUESS_WAYS[trk.guess].map(([x, z]) => [SX(x), SY(z)]), 8); g.innerHTML = pts.map(([x, y], i) => `<circle class="gd" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.8" fill="${GUESS}" style="animation-delay:${i * 40}ms"/>`).join(''); }
 function setTrkSay(words, n) { if (!words) { trk.say.hidden = true; return; } trk.say.innerHTML = `<span class="who">${esc(WORDS.trkName)}</span>${esc(words)}<span class="lamps">${sureHTML(n)}</span>`; trk.say.hidden = false; }
 function tickTracker(t) { if (!trk.el) return; const dot = trk.el.querySelector('#trkDot'), halo = trk.el.querySelector('#trkHalo'), no = trk.el.querySelector('#trkNo');
-  trk.el.querySelector('#trkClock').textContent = trk.time;
   if (trk.signal && trk.dot) { const x = SX(trk.dot[0]), y = SY(trk.dot[1]); dot.setAttribute('cx', x); dot.setAttribute('cy', y); halo.setAttribute('cx', x); halo.setAttribute('cy', y); const p = (t * 1.4) % 1; halo.setAttribute('r', 7 + p * 10); halo.setAttribute('opacity', (1 - p) * 0.8); dot.style.display = ''; halo.style.display = ''; no.setAttribute('visibility', 'hidden'); }
   else { dot.style.display = 'none'; halo.style.display = 'none'; no.setAttribute('visibility', trk.signal ? 'hidden' : 'visible'); } }
 buildTracker(); drawGuess();

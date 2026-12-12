@@ -110,7 +110,7 @@ export function arrive({ THREE, scene, world, signs = () => null, state, note = 
     // the signs: hidden under the title and the clouds; each finished town's pops as its bank lifts, the other towns' as the clouds part, the destination's last
     if (!going) { for (const id of ORDER) show(id, false); return; }
     finished.forEach((id, i) => { const at = tTown(i); if (T >= at) { if (!fired.has(id)) { fired.add(id); if (!quiet) { pop(id); note(NOTES[i] || NOTES[NOTES.length - 1], i); } else show(id, true); } } else show(id, false); });
-    others.forEach((id) => show(id, T >= TIMES.part));
+    if (T >= TIMES.part) { if (!fired.has('others')) { fired.add('others'); others.forEach((id) => show(id, true)); } } else others.forEach((id) => show(id, false));   // shown once, so that a page may hide them again afterwards
     if (here) { if (T >= END) { if (!fired.has(here)) { fired.add(here); if (!quiet) pop(here); else show(here, true); } } else show(here, false); }
     if (T >= END && !told) { told = true; over = true; done(); } }
   const api = {

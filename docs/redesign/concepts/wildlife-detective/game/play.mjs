@@ -126,10 +126,10 @@ const PATH = {
   async 1(page, L, H) { await H.step('rail'); await sleep(1500); await shot(page, 'cameras-the-rail');
     const press = (w) => H.press(w, false), print = (n) => H.sel(`.print[data-n="${n}"]`, `print ${n}`);
     await print(1); await H.step('photo'); await press('I agree with Spotter'); await H.step('rail');
-    await print(2); await H.step('photo'); await press('Open the field guide'); await sleep(900); await shot(page, 'cameras-field-guide'); await press('Show the next picture'); await sleep(800); await press('I think it is something else'); await H.step('other'); await press('A mink'); await H.step('rail');
+    await print(2); await H.step('photo'); await press('Open the field guide'); await sleep(900); await shot(page, 'cameras-field-guide'); await press('I think it is something else'); await H.step('other'); await press('A mink'); await H.step('rail');
     await print(3); await H.step('photo'); await press('I agree with Spotter'); await H.step('rail');
     await print(4); await H.step('photo'); await press('I agree with Spotter'); await H.step('rail');
-    await print(5); await H.step('photo'); await press('Show the next picture'); await sleep(800); await press('I agree with Spotter'); await H.step('rail');
+    await print(5); await H.step('photo'); await press('I agree with Spotter'); await H.step('rail');
     await print(6); await H.step('photo'); await press('Compare with the Upper Riffle camera'); await sleep(800); await press('Nobody can tell from this picture'); await H.step('rail');
     await print(7); await H.step('photo'); await press('Open the field guide'); await sleep(800); await press('I think it is something else'); await H.step('other'); await press('A water vole'); await H.step('rail');
     await print(8); await H.step('photo'); await press('I agree with Spotter'); await H.step('shutter'); await sleep(900); await shot(page, 'cameras-all-eight');

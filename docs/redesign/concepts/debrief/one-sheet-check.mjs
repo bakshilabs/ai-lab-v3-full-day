@@ -20,7 +20,8 @@ export const measureSheet = (page) => page.evaluate(() => {
   if (sr.left < lim.left - 1 || sr.right > lim.right + 1 || sr.top < lim.top - 1 || sr.bottom > lim.bottom + 1) bad.push(`the sheet is cut off (${Math.round(sr.left)},${Math.round(sr.top)},${Math.round(sr.right)},${Math.round(sr.bottom)}; room to ${Math.round(lim.bottom)})`);
   if (scr.scrollHeight > scr.clientHeight + 2 || scr.scrollWidth > scr.clientWidth + 2) bad.push('the sheet scrolls or spills');
   if (document.documentElement.scrollWidth > W + 1 || document.documentElement.scrollHeight > H + 1) bad.push('the page scrolls');
-  if (ev && evin) { const er = R(ev), ir = R(evin); if (ir.right > er.right + 2 || ir.bottom > er.bottom + 2) bad.push('the evidence is cut off'); }
+  if (ev && evin) { const er = R(ev); let cut = 0; for (const e of [evin, ...evin.querySelectorAll('*')]) { if (!vis(e)) continue; const q = R(e); if (!q.width || !q.height) continue;
+      if (q.left < er.left - 2 || q.right > er.right + 2 || q.top < er.top - 2 || q.bottom > er.bottom + 2) cut++; } if (cut) bad.push(`the evidence is cut off (${cut} parts reach past its edge)`); }
   for (const e of scr.querySelectorAll('.dq-fb, .dq-fb *, .dq-ans, .dq-ask, .dq-lead')) { if (!vis(e)) continue; const r = R(e); if (r.bottom > sr.bottom + 1 || r.right > sr.right + 1) { bad.push(`"${e.textContent.trim().slice(0, 24)}" runs off the sheet`); break; } }
   // 3. the band holds no words
   const say = document.getElementById('say') || document.querySelector('.band .say'); if (say && vis(say) && say.innerText.trim()) bad.push(`the band holds words: "${say.innerText.trim().slice(0, 40)}"`);

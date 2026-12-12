@@ -24,7 +24,7 @@ const W = {
   start: 'Spotter looked through four hundred photographs from last night and picked out eight. It has written a name on each one and how sure it is. A name from Spotter is a guess. Click a photograph to look at it.',
   pick: 'Click a photograph to look at it.',
   open: (n) => `Photograph ${n}. Check it if you like, then give your answer.`,                                   // *
-  guide: 'Open the field guide', next: 'Show the next picture', compare: 'Compare with the Upper Riffle camera',
+  guide: 'Open the field guide', compare: 'Compare with the Upper Riffle camera',
   agree: 'I agree with Spotter', other: 'I think it is something else', cannot: 'Nobody can tell from this picture', back: 'Back',
   guideSay: 'The field guide shows what it could be, at the same size against the same stick. Rest the pointer on a marked part to find it in the photograph.',   // *
   compareSay: 'The Upper Riffle picture is bright. This one is too dark to show a fish even if one were there.',
@@ -41,14 +41,14 @@ const W = {
 };
 // the eight photographs (BRIEF.md "The eight photographs"); thing names the answer, and place the place at dawn that shows the truth
 const PH = [null,
-  { n: 1, cam: 'Otter Holt camera', time: '22:14', label: 'Otter', lamps: 5, said: 'otter', truth: 'otter', place: null, guide: 'om', choices: ['mink', 'vole', 'rat'], next: 'The next picture shows the same animal in the same place.' },
-  { n: 2, cam: 'Footbridge camera', time: '23:40', label: 'Otter', lamps: 2, said: 'otter', truth: 'mink', place: 'footbridge', guide: 'om', choices: ['mink', 'vole', 'rat'], next: "In the next picture the animal's face is pointed and it is half as long as the stick's first band." },
-  { n: 3, cam: 'Kingfisher Pool underwater camera', time: '01:05', nextTimes: ['02:05', '03:05'], label: 'Pike', lamps: 5, said: 'pike', truth: 'branch', place: 'jetty', guide: 'pb', choices: ['branch', 'trout', 'otter'], next: 'The shape is in exactly the same place at 02:05 and at 03:05.' },
-  { n: 4, cam: 'Upper Riffle underwater camera', time: '05:50 yesterday', label: 'Brown trout', lamps: 5, said: 'trout', truth: 'trout', place: 'riffle', guide: 'tp', choices: ['pike', 'branch', 'otter'], next: 'The next picture shows many more fish of the same kind.' },
-  { n: 5, cam: "Upper Riffle underwater camera's bank view", time: '06:02 yesterday', label: 'Kingfisher', lamps: 2, said: 'kingfisher', truth: 'kingfisher', place: 'riffle', guide: 'kd', choices: ['dragonfly', 'heron', 'coot'], next: 'In the next picture a bird with a blue back, an orange front and a long bill sits on a branch with a fish.' },
-  { n: 6, cam: 'Kingfisher Pool underwater camera', time: '12:00 yesterday', label: 'No animals', lamps: 4, said: 'none', truth: 'cannot', place: null, guide: 'tp', choices: ['pike', 'trout', 'branch'], next: 'The next picture is just as dark.', compare: true },
-  { n: 7, cam: 'Reedbeds camera', time: '20:30', label: 'Brown rat', lamps: 3, said: 'rat', truth: 'vole', place: 'reedbeds', guide: 'vr', choices: ['vole', 'mink', 'otter'], next: "In the next picture the animal's face is round and its ears are small." },
-  { n: 8, cam: 'Kingfisher Bank camera', time: '06:30 yesterday', label: 'No animals', lamps: 5, said: 'none', truth: 'none', place: 'bank', guide: 'kd', choices: ['kingfisher', 'heron', 'dragonfly'], next: 'The next picture shows the same empty perch and nest hole.' },
+  { n: 1, cam: 'Otter Holt camera', time: '22:14', label: 'Otter', lamps: 5, said: 'otter', truth: 'otter', place: null, guide: 'om', choices: ['mink', 'vole', 'rat'] },
+  { n: 2, cam: 'Footbridge camera', time: '23:40', label: 'Otter', lamps: 2, said: 'otter', truth: 'mink', place: 'footbridge', guide: 'om', choices: ['mink', 'vole', 'rat'] },
+  { n: 3, cam: 'Kingfisher Pool underwater camera', time: '01:05', nextTimes: ['02:05', '03:05'], label: 'Pike', lamps: 5, said: 'pike', truth: 'branch', place: 'jetty', guide: 'pb', choices: ['branch', 'trout', 'otter'] },
+  { n: 4, cam: 'Upper Riffle underwater camera', time: '05:50 yesterday', label: 'Brown trout', lamps: 5, said: 'trout', truth: 'trout', place: 'riffle', guide: 'tp', choices: ['pike', 'branch', 'otter'] },
+  { n: 5, cam: "Upper Riffle underwater camera's bank view", time: '06:02 yesterday', label: 'Kingfisher', lamps: 2, said: 'kingfisher', truth: 'kingfisher', place: 'riffle', guide: 'kd', choices: ['dragonfly', 'heron', 'coot'] },
+  { n: 6, cam: 'Kingfisher Pool underwater camera', time: '12:00 yesterday', label: 'No animals', lamps: 4, said: 'none', truth: 'cannot', place: null, guide: 'tp', choices: ['pike', 'trout', 'branch'], compare: true },
+  { n: 7, cam: 'Reedbeds camera', time: '20:30', label: 'Brown rat', lamps: 3, said: 'rat', truth: 'vole', place: 'reedbeds', guide: 'vr', choices: ['vole', 'mink', 'otter'] },
+  { n: 8, cam: 'Kingfisher Bank camera', time: '06:30 yesterday', label: 'No animals', lamps: 5, said: 'none', truth: 'none', place: 'bank', guide: 'kd', choices: ['kingfisher', 'heron', 'dragonfly'] },
 ];
 const NAME = { otter: 'An otter', mink: 'A mink', vole: 'A water vole', rat: 'A brown rat', pike: 'A pike', branch: 'A branch', trout: 'Brown trout', kingfisher: 'A kingfisher', dragonfly: 'A blue dragonfly', heron: 'A heron', coot: 'A coot', none: 'No animal', cannot: 'Nobody can tell' };
 const lower = (t) => (t === 'trout' ? 'brown trout' : NAME[t][0].toLowerCase() + NAME[t].slice(1));
@@ -247,7 +247,6 @@ function drawScreen() { const n = openN; if (!n) { screen.innerHTML = `<div clas
   // (repairs after the release of 9 December, repair 1) the marks are empty and placed in pixels by placeGuide; each label is a child of the figure,
   // never of its mark, and the lines are drawn in one svg
   if (panel === 'guide') { const g = P.guide[p.guide]; second = `<figure class="pane guide"><img alt="" src="${g.url}"><span class="cap paper">Field guide</span>${g.marks.map((m, i) => `<i class="gmark" data-k="${m.key}" data-i="${i}"></i>`).join('')}${g.marks.map((m, i) => `<b class="glabel" data-i="${i}">${esc(m.label)}</b>`).join('')}<svg class="glines" aria-hidden="true"></svg></figure>`; }
-  if (panel === 'next') { const list = P.photos[n].next; second = `<div class="pane stack">${list.map((u, i) => `<figure class="pane next"><img alt="" src="${u}">${caption(n, p.nextTimes ? p.nextTimes[i] : 'next')}</figure>`).join('')}</div>`; }
   if (panel === 'compare') second = `<figure class="pane next"><img alt="" src="${P.photos[4].main}">${caption(4)}</figure>`;
   if (panel === 'dawn' && ans[n].clip) second = `<figure class="pane next dawn"><img alt="" src="${ans[n].clip}"><span class="cap mine">${esc(AT_PLACE[p.place])}, 05:50</span></figure>`;
   screen.innerHTML = `<div class="panes${two ? ' two' : ''}">${main}${second}</div>${spotterLabel(n)}`;
@@ -333,7 +332,6 @@ function lightPart(key, on) { const hl = $('hl'); if (!hl) return; const b = P.p
 // the band while a photograph is open: the checks above, the three answers below, each with a small picture
 const ICON = {
   guide: '<svg viewBox="0 0 30 30"><path d="M4 6h9a3 3 0 0 1 3 3v15a3 3 0 0 0-3-3H4zM26 6h-9a3 3 0 0 0-3 3v15a3 3 0 0 1 3-3h9z"/></svg>',
-  next: '<svg viewBox="0 0 30 30"><rect x="3" y="7" width="15" height="12" rx="2"/><rect x="11" y="11" width="15" height="12" rx="2"/></svg>',
   compare: '<svg viewBox="0 0 30 30"><rect x="2" y="8" width="12" height="14" rx="2"/><rect x="16" y="8" width="12" height="14" rx="2"/></svg>',
   agree: '<svg viewBox="0 0 30 30"><path d="M6 16l6 6 12-14"/></svg>', other: '<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="10"/><path d="M12 12a3 3 0 1 1 4 3v3M15 22v.5"/></svg>',
   cannot: '<svg viewBox="0 0 30 30"><rect x="4" y="7" width="22" height="16" rx="2"/><path d="M4 23l22-16"/></svg>',
@@ -342,13 +340,13 @@ const ibtn = (icon, label, cls, fn) => { const b = btn('', cls, fn); b.innerHTML
 function bandPhoto(n, say) { const p = PH[n], checks = document.createElement('div'), answers = document.createElement('div'); checks.className = 'row checks'; answers.className = 'row answers';
   const used = (k) => ans[n].checks.has(k);
   const chk = (k, label) => { const b = ibtn(k, label, `check${used(k) ? ' used' : ''}${panel === k ? ' on' : ''}`, () => check(n, k)); return b; };
-  checks.append(chk('guide', W.guide), chk('next', W.next)); if (p.compare) checks.append(chk('compare', W.compare));
+  checks.append(chk('guide', W.guide)); if (p.compare) checks.append(chk('compare', W.compare));
   if (ans[n].clip) checks.append(ibtn('compare', W.dawnSay.replace('.', ''), `check${panel === 'dawn' ? ' on' : ''}`, () => { panel = 'dawn'; drawScreen(); bandPhoto(n, [W.dawnSay]); }));
   answers.append(ibtn('agree', W.agree, 'sun', () => answer(n, 'agree')), ibtn('other', W.other, 'sun', () => otherChoices(n)), ibtn('cannot', W.cannot, 'sun', () => answer(n, 'cannot')));
   ui({ say, tray: [checks, answers], wide: true }); }
 function check(n, k) { if (step !== 'photo' || openN !== n) return; if (!ans[n].checks.has(k)) { ans[n].checks.add(k); decide(`check ${k} on ${n}`); } panel = k; saveRecord();
   if (k === 'guide') voice('leaf'); else beep(1300, 0.03, 'square', 0.03);
-  const say = k === 'guide' ? W.guideSay : k === 'compare' ? W.compareSay : PH[n].next; drawScreen(); bandPhoto(n, [say]); drawBoard(); }
+  const say = k === 'guide' ? W.guideSay : W.compareSay; drawScreen(); bandPhoto(n, [say]); drawBoard(); }
 function otherChoices(n) { if (step !== 'photo') return; step = 'other'; const row = document.createElement('div'); row.className = 'row choices';
   for (const t of PH[n].choices) { const b = btn('', 'sun choice', () => { if (step !== 'other') return; answer(n, 'else', t); }); b.innerHTML = `<img alt="" src="${P.icons[t]}"><span>${esc(NAME[t])}</span>`; row.append(b); }
   row.append(btn(W.back, '', () => { step = 'photo'; bandPhoto(n, [W.open(n)]); })); ui({ say: [W.otherSay], tray: [row], wide: true }); voice('leaf'); }
@@ -582,7 +580,7 @@ window.wild.toys = () => Object.entries(TOYS).filter(([, t]) => t.on()).map(([na
 window.wild.toyState = (name) => { const t = TOYS[name]; if (!t) return null; return { acts: t.c.acts, sounds: t.c.sounds, value: +(+t.value()).toFixed(5), rest: +(+t.rest()).toFixed(5), amp: t.amp, sec: t.sec }; };
 
 // ---- the sample answers of the brief, for ?at= ------------------------------------------------------------------------------------------------
-const SAMPLE = { 1: ['agree'], 2: ['else', 'mink', ['guide', 'next']], 3: ['agree'], 4: ['agree'], 5: ['agree', null, ['next']], 6: ['cannot', null, ['compare']], 7: ['else', 'vole', ['guide']], 8: ['agree'] };
+const SAMPLE = { 1: ['agree'], 2: ['else', 'mink', ['guide']], 3: ['agree'], 4: ['agree'], 5: ['agree'], 6: ['cannot', null, ['compare']], 7: ['else', 'vole', ['guide']], 8: ['agree'] };
 const fill = () => { for (const [n, [a, c, ch]] of Object.entries(SAMPLE)) { ans[n].answer = a; ans[n].choice = c || null; ans[n].pinned = true; (ch || []).forEach((k) => ans[n].checks.add(k)); } };
 
 // the pictures are drawn on the first picture after the page has its size, then the level begins

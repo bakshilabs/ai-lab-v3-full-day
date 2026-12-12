@@ -105,12 +105,15 @@ export function question({ number = 1, of = 3, evidence = {}, ask = '', kind = '
       const padY = num(cs.paddingTop) + num(cs.paddingBottom) + num(cs.borderTopWidth) + num(cs.borderBottomWidth), maxH = num(cs.getPropertyValue('--dq-ev-h')) || 250;
       const aw = ev.clientWidth - num(cs.paddingLeft) - num(cs.paddingRight), ah = maxH - padY; if (aw <= 0) return;
       evin.style.transform = ''; ev.style.height = 'auto';
-      const lay = (width) => { evin.style.width = width; const w = Math.max(evin.offsetWidth, evin.scrollWidth); return { w, h: evin.scrollHeight }; };
+      // the outer edges of everything in the evidence, so that a row that is centred and wider than its box counts on both sides
+      const lay = (width) => { evin.style.width = width; const o = evin.getBoundingClientRect(); let l = o.left, r = o.right, b = o.top + evin.scrollHeight;
+        for (const e of evin.querySelectorAll('*')) { const q = e.getBoundingClientRect(); if (!q.width && !q.height) continue; l = Math.min(l, q.left); r = Math.max(r, q.right); b = Math.max(b, q.bottom); }
+        return { w: Math.ceil(r - l), h: Math.ceil(b - o.top), off: Math.max(0, o.left - l) }; };
       let best = null; const tryW = (width) => { const m = lay(width); const sc = Math.min(1, aw / m.w, ah / m.h); if (!best || sc > best.sc + 0.001) best = { width, sc, ...m }; };
       tryW(`${aw}px`); if (best.sc < 1) { evin.style.width = 'max-content'; const most = evin.offsetWidth;
         for (const f of [1.15, 1.3, 1.5, 1.75, 2, 2.5, 3]) if (aw * f < most) tryW(`${Math.round(aw * f)}px`); tryW(`${Math.ceil(most)}px`); }
       const m = lay(best.width); scale = Math.min(1, aw / m.w, ah / m.h);
-      const dx = Math.max(0, (aw - m.w * scale) / 2); evin.style.transform = scale < 1 ? `translate(${dx}px, 0) scale(${scale})` : '';
+      const dx = Math.max(0, (aw - m.w * scale) / 2) + m.off * scale; evin.style.transform = scale < 1 || dx > 0.5 ? `translate(${dx}px, 0) scale(${scale})` : '';
       ev.style.height = `${Math.ceil(m.h * scale + padY)}px`; ev.dataset.scale = scale.toFixed(3); } finally { fitting = false; } };
   fit(); requestAnimationFrame(fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); addEventListener('resize', fit);
   let lastH = 0; const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { const h = evin.scrollHeight; if (Math.abs(h - lastH) > 1) { lastH = h; requestAnimationFrame(fit); } }) : null;

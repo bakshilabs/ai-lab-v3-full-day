@@ -32,7 +32,14 @@ html.wd-title-on .mark:is(.kingfisher, .otter, .fish, .heron) { visibility: hidd
 .ring.feet:hover { background: #ffe878; }
 .ring.feet:active { transform: translate(-50%, calc(-50% + 3px)); box-shadow: 0 1px 0 var(--ui-ink); }
 .ring.feet svg { width: 70%; height: 70%; fill: var(--ui-ink); }
-.tname { position: absolute; transform: translate(0, -50%); pointer-events: none !important; font: 700 16px/1.15 var(--ui-body); color: var(--ui-ink); background: #fff; border: 2px solid var(--ui-ink); border-radius: 10px; padding: 4px 9px 5px; white-space: nowrap; box-shadow: 0 3px 0 rgba(31, 42, 68, 0.35); }
+/* (backlog plan 10.1) a name that cannot be pressed is plain white words with a dark edge: no pill, border or shadow */
+.tname { position: absolute; transform: translate(0, -50%); pointer-events: none !important; font: 800 17px/1.15 var(--ui-body); color: #fff; background: none; border: 0; padding: 0; white-space: nowrap; box-shadow: none;
+  text-shadow: 0 2px 0 rgba(20, 28, 48, 0.85), 0 0 3px rgba(20, 28, 48, 0.7); }
+/* (backlog plan 10.1) "Walk on": the footprints and the words are one yellow button, at least 150 by 56 pixels; held: pressed during a greeting, waiting for it to end */
+.ring.feet { display: flex; align-items: center; gap: 8px; min-width: 150px; min-height: 56px; padding: 6px 16px 6px 10px; }
+.ring.feet svg { width: 40px; height: 40px; flex: none; }
+.ring.feet .fw { font: 800 20px/1.1 var(--ui-display); color: var(--ui-ink); white-space: nowrap; pointer-events: none; }
+.ring.feet.held { animation: none; transform: translate(-50%, calc(-50% + 3px)); box-shadow: 0 1px 0 var(--ui-ink) !important; background: #ffe878; }
 
 /* ---- the dotted outlines from the opening, in the child's colour; they fill solid when the animal is greeted ---- */
 #marks { position: absolute; inset: 0; z-index: 3; pointer-events: none; }

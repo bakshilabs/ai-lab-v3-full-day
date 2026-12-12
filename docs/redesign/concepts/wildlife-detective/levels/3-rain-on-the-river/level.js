@@ -168,8 +168,7 @@ P.dripCurtain(R.group, -10.15, -6.65, -15.96, (x) => 3.36 + (x + 6.6) * 0.14 * 0
 // (the reserve's screen plane sits a hair inside its dark backing box, so only the box shows; for the opening picture this level brings it 4 cm
 // forward, and puts it back afterwards, because from the bench it would be seen edge-on as a smear of tilted words at the left)
 const SCREEN_X = LAB.screen.position.x, screenForward = (on) => { LAB.screen.position.x = SCREEN_X - (on ? 0.04 : 0); };
-// (repair of 7 Dec 2026) the lab's digital clock, in figures, above the buoys' screen on the cabin wall, at 12:30 as the brief asks
-const clock = plate(sR, '12:30', [LAB.screenAt[0] + 0.02, LAB.screenAt[1] + 0.62, LAB.screenAt[2]], 'clock'); void clock;
+// (backlog plan 6) the lab's 12:30 clock was removed: no task used it
 const screen = P.buoyScreen(LAB.screen, ['B1', 'B2', 'B3', 'B4'].map((id) => ({ id, name: WORDS.buoyName[id], get value() { return buoyRead[id]; } })), WORDS.screen);
 // the canoe waits beside Buoy 3 in the pool, with the ranger sitting in it
 // the canoe lies alongside the buoy, south of it; the camera looks at both from the north-west, so that the ranger never stands between
@@ -224,14 +223,6 @@ const PANEL = (() => { const face = -6.77 - 0.03, x = face - 0.015, y0 = DECK, y
   for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.03, H / 5 - 0.02, z1 - z0), new THREE.MeshLambertMaterial({ color: i % 2 ? '#8d6b47' : '#9a7650', emissive: emis }));
     m.position.set(0, y0 + (i + 0.5) * H / 5 - cy, 0); m.receiveShadow = true; g.add(m); }
   R.group.add(g); return { g, face, y0, y1, z0, z1 }; })();
-// (plan round 2, item 5) the digital clock hangs on the panel, 60 per cent of the way up it, at the point of the panel that falls nearest to
-// x 200, y 90 of the bench picture (worked out with the bench view's own camera at 1280 wide). ?clockdz=N moves it N along the panel (less is left)
-{ const cw = canvas.clientWidth || 1280, ch = canvas.clientHeight || 530, aspect = cw / ch, v = VIEWS.bench, f = v.fov * Math.PI / 180;
-  const fov = aspect >= sR.minAspect ? v.fov : 2 * Math.atan(Math.tan(f / 2) * sR.minAspect / aspect) * 180 / Math.PI;
-  const c = new THREE.PerspectiveCamera(fov, aspect, 0.05, 700); c.position.set(...v.eye); c.lookAt(...v.at); c.updateMatrixWorld(true); c.updateProjectionMatrix();
-  const y = PANEL.y0 + 0.6 * (PANEL.y1 - PANEL.y0), x = PANEL.face - 0.02, ph = 1280 / aspect; let best = null;
-  for (let z = PANEL.z0 + 0.2; z <= PANEL.z1 - 0.2; z += 0.02) { const q = new THREE.Vector3(x, y, z).project(c); if (q.z > 1) continue; const px = (q.x + 1) / 2 * 1280, py = (1 - q.y) / 2 * ph, d = Math.hypot(px - 200, py - 90); if (!best || d < best.d) best = { d, z }; }
-  if (best) clock.pos.set(x, y, best.z + (+QS.get('clockdz') || 0)); }
 const setView = (v) => { V.eye.set(...v.eye); V.at.set(...v.at); V.fov = v.fov; };
 // a glide: the camera flies along a curve from where it is to a view. Long flights rise over the trees; short ones stay low
 async function glideTo(v, sec, o = {}) { const me = stage.run, a = { eye: V.eye.clone(), at: V.at.clone(), fov: V.fov }, e1 = new THREE.Vector3(...v.eye), a1 = new THREE.Vector3(...v.at), dist = a.eye.distanceTo(e1);
@@ -249,21 +240,15 @@ const extra = [];
 sR.tick = (t, dt) => { R.tick(t, dt); P.tickProps(t, dt); for (const f of [...extra]) f(t, dt); };
 const life = alive(sR, R); for (const o of [oxy, clr, jar, box, dip, rack]) life.add(o);
 // (repairs after the release of 9 December, repair 5) two toys on the lab's wall, neither of them a button (no outline, no yellow, no pointer hand):
-// the timber panel creaks and rocks 0.01 radians and back in 0.4 seconds; the digital clock chinks and its figures go out for 0.15 seconds and come
-// back, once. The clock is words on the page, so a click reaches it through a hit area that is not drawn, just in front of the panel where the clock
-// hangs (and through the clock's own words, if they take the pointer)
+// the timber panel creaks and rocks 0.01 radians and back in 0.4 seconds (backlog plan 6: the clock toy went with the clock)
 // (closing the open items, 9 December, item G) each toy counts its starts and its sounds for window.wild.toyState
-const panelCount = { acts: 0, sounds: 0 }, clockCount = { acts: 0, sounds: 0 }; let clockHit = null;
+const panelCount = { acts: 0, sounds: 0 };
 { const g = PANEL.g; g.userData.machine = true; let rocking = false;
   g.act = async () => { if (rocking) return; rocking = true; panelCount.acts++; panelCount.sounds++; voice('creak'); await tw(0.4, (k) => { g.rotation.x = Math.sin(k * Math.PI) * 0.01; }); g.rotation.x = 0; rocking = false; };
-  life.add(g);
-  let blinking = false; const blink = async () => { if (blinking) return; blinking = true; clockCount.acts++; clockCount.sounds++; voice('chink'); clock.el.classList.add('off'); await wait(0.15); clock.el.classList.remove('off'); blinking = false; };
-  const hit = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.26, 0.5), new THREE.MeshBasicMaterial({ visible: false })); hit.position.set(clock.pos.x - 0.02, clock.pos.y, clock.pos.z);
-  const hg = new THREE.Group(); hg.add(hit); hg.userData.machine = true; hg.act = blink; R.group.add(hg); life.add(hg); clockHit = hg;
-  clock.el.addEventListener('click', () => blink()); }
+  life.add(g); }
 // (closing the open items, 9 December, item G) the proof of the toys. window.wild.toys() lists each toy on show now with a point on it in pixels of the
 // page that a real click reaches: the toy is the first thing the pointer's ray meets there, nearer than the water, and nothing on the page lies over the
-// picture there (for the clock: its own figures, or the picture where its hit area is). window.wild.toyState(name) gives how many times its act() has
+// picture there. window.wild.toyState(name) gives how many times its act() has
 // started, how many sounds that act() has called, and its moving value
 const toyShown = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
 const toyOwner = (o) => { for (let q = o; q; q = q.parent) if (q.look || q.act || q.userData?.animal || q.userData?.person) return q; return null; };
@@ -280,14 +265,8 @@ function toyPoint(obj, scene) { if (!obj || !toyShown(obj)) return null; obj.upd
     const first = rc.intersectObjects(scene.children, true).find(toyBlocks); if (!first || first.distance < own.distance - 1e-4) continue;
     const w = water ? rc.intersectObject(water, false)[0] : null, gd = w ? w.distance : rc.ray.intersectPlane(ground, gp) ? rc.ray.origin.distanceTo(gp) : Infinity; if (gd < own.distance) continue;
     return { x: Math.round(x), y: Math.round(y) }; } return null; }
-// the clock: the middle of its figures, if a click there reaches the figures themselves or the hit area behind them
-function clockPoint() { const r = clock.el.getBoundingClientRect(); if (!r.width || getComputedStyle(clock.el).display === 'none' || getComputedStyle(clock.el).visibility === 'hidden') return null;
-  const x = r.left + r.width / 2, y = r.top + r.height / 2, e = document.elementFromPoint(x, y); if (!e) return null; if (clock.el.contains(e)) return { x: Math.round(x), y: Math.round(y) };
-  if (e !== canvas || !clockHit) return null; const cr = canvas.getBoundingClientRect(), rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2((x - cr.left) / cr.width * 2 - 1, -((y - cr.top) / cr.height) * 2 + 1), cam);
-  return rc.intersectObject(clockHit, true).length ? { x: Math.round(x), y: Math.round(y) } : null; }
 const TOYS = {
-  panel: { c: panelCount, on: () => toyShown(PANEL.g), point: () => toyPoint(PANEL.g, sR.scene), value: () => PANEL.g.rotation.x, rest: () => 0, amp: 0.01, sec: 0.4 },
-  clock: { c: clockCount, on: () => !!clock.el.getBoundingClientRect().width, point: clockPoint, value: () => (clock.el.classList.contains('off') ? 0 : 1), rest: () => 1, amp: 1, sec: 0.15 } };
+  panel: { c: panelCount, on: () => toyShown(PANEL.g), point: () => toyPoint(PANEL.g, sR.scene), value: () => PANEL.g.rotation.x, rest: () => 0, amp: 0.01, sec: 0.4 } };
 window.wild.toys = () => Object.entries(TOYS).filter(([, t]) => t.on()).map(([name, t]) => { const p = t.point(); return { name, x: p ? p.x : null, y: p ? p.y : null }; });
 window.wild.toyState = (name) => { const t = TOYS[name]; if (!t) return null; return { acts: t.c.acts, sounds: t.c.sounds, value: +(+t.value()).toFixed(5), rest: +(+t.rest()).toFixed(5), amp: t.amp, sec: t.sec }; };
 

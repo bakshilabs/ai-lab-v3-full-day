@@ -37,7 +37,7 @@ if (RECQ === 'poor') { try { localStorage.setItem(KEY, JSON.stringify({ colour: 
   ripple: { fork: 'guess', footbridge: 'guess', answer: 'food', journeys: 1 }, water: { sampled: ['S1'], buoy3: { askedAgain: 0, secondSample: false, lifted: false }, trust: 'buoy', rounds: 1 },
   picture: { label: 'Meadow grass', lit: 1, threads: { cameras: true, ripple: false, water: false, air: false } }, board: { stamps: [], pinned: 'hunter' }, rescue: { tries: [{ plan: 'weed', barrier: 'above', clear: true, patch: true }], kept: { plan: 'weed', barrier: 'above' }, barrier: 'above', clear: true, patch: true } })); } catch (e) { /* none */ } }
 if (QS.has('ready') || RECQ === 'sample') { try { const r = readRecord(); localStorage.setItem(KEY, JSON.stringify({ colour: 'turquoise', quiet: ['kingfisher', 'fish', 'dragonfly', 'otter', 'heron'],
-  cameras: { photos: [{ n: 2, spotter: 'Otter', lamps: 2, answer: 'else', choice: 'mink', checks: ['guide', 'next'], visited: true, truth: 'mink' }, { n: 3, spotter: 'Pike', lamps: 5, answer: 'agree', checks: [], visited: true, truth: 'branch' },
+  cameras: { photos: [{ n: 2, spotter: 'Otter', lamps: 2, answer: 'else', choice: 'mink', checks: ['guide'], visited: true, truth: 'mink' }, { n: 3, spotter: 'Pike', lamps: 5, answer: 'agree', checks: [], visited: true, truth: 'branch' },
     { n: 4, spotter: 'Brown trout', lamps: 5, answer: 'agree', checks: [], visited: true, truth: 'trout' }], visited: ['jetty', 'footbridge', 'riffle', 'reedbeds', 'bank'] },
   ripple: { fork: 'guess', footbridge: 'signs', answer: 'food', journeys: 1 },
   water: { sampled: ['S1', 'S2', 'S4', 'S5', 'S3'], untested: ['S6'], buoy3: { askedAgain: 2, secondSample: false, lifted: true }, trust: 'samples', rounds: 1 },
@@ -98,15 +98,12 @@ function chooseSlips() { const stamps = Array.isArray(REC.board?.stamps) ? REC.b
 function evidenceFor(id) { const out = [], add = (key, pic, text, because) => out.push({ key, pic, text, because });
   if (id === 'trout' && camRec) { const c = checksOf(4); add('bright', 'photo', 'The picture was bright and clear.', 'the picture was bright and clear');
     if (c.has('guide')) add('guide', 'book', 'The field guide showed brown trout.', 'the field guide showed brown trout');
-    if (c.has('next')) add('next', 'next', 'The next picture showed many more trout.', 'the next picture showed many more trout');
     if (sawRiffle) add('visit', 'dawn', 'At dawn I saw trout at the Upper Riffle.', 'you went to look at dawn'); }
   if (id === 'otter') { const c = checksOf(2);
     if (c.has('guide')) add('guide', 'book', 'The field guide showed a mink.', 'the field guide showed a mink');
-    if (c.has('next')) add('next', 'next', 'The next picture showed a pointed face.', 'the next picture showed a pointed face');
     if (sawBridge) add('visit', 'dawn', 'At dawn I saw a mink at the Footbridge.', 'you saw a mink at the Footbridge at dawn'); }
   if (id === 'pike') { const c = checksOf(3);
     if (sawJetty) add('visit', 'dawn', 'The dawn photograph showed a sunken branch.', 'the pike was a branch');
-    if (c.has('next')) add('next', 'next', 'The shape stayed in the same place for three hours.', 'the shape never moved');
     if (c.has('guide')) add('guide', 'book', 'The field guide showed a pike beside a branch.', 'the field guide showed how a branch can look like a pike'); }
   if (id === 'tracker' && REC.ripple) { add('cards', 'postcard', 'My postcards showed Ripple fishing at the Upper Riffle.', 'your postcards showed Ripple at the Upper Riffle');
     if (REC.ripple.fork === 'signs' || REC.ripple.footbridge === 'signs') add('signs', 'paw', 'I followed the signs on the water.', 'you followed the signs on the water'); }
@@ -143,7 +140,11 @@ const saveRecord = () => writePart('dawn', { greeted: [...greeted], ...(quiz ? {
 
 window.wild = { get step() { return step; }, get ready() { return ready; }, record: () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }, counts, decisionLog,
   get slips() { return [...ORDER]; }, get page() { return JSON.parse(JSON.stringify(pageNow)); }, get evidence() { return JSON.parse(JSON.stringify(EVID)); }, get greeted() { return [...greeted]; }, get said() { return $('say').textContent; },
-  where: (name) => { const f = WHERE[name]; if (!f) return null; return project(...f(), canvas.getBoundingClientRect()); } };
+  where: (name) => { const f = WHERE[name]; if (!f) return null; return project(...f(), canvas.getBoundingClientRect()); },
+  // (backlog plan 10.2, for the checks only) where each person's feet are, the ground or deck under them, and whether water is under them; and a camera for pictures
+  people: () => [['ranger', ranger], ...(fam.visible ? (fam.members || []).map((m, i) => [`family${i}`, m]) : []), ['angler', angler]].map(([k, o]) => { const w = o.getWorldPosition(new THREE.Vector3()), deck = onDeck(w.x, w.z), under = deck ? (J.y ?? 0.76) : gy(w.x, w.z);
+    return { who: k, x: +w.x.toFixed(2), z: +w.z.toFixed(2), y: +w.y.toFixed(2), under: +under.toFixed(2), off: +Math.abs(w.y - under).toFixed(2), deck, water: !deck && !onLand(w.x, w.z) }; }),
+  look: (eye, at, fov = 50) => { s.eye = eye; s.at = at; s.fov = fov; } };
 const WHERE = {};
 
 setPlace({ number: 5, town: 'Wildlife Detective,', level: 'The River at Dawn' });
@@ -184,6 +185,22 @@ const STOP = [
   { eye: [-19.2, 4.1, 8.4], at: [-4.0, -0.6, 19.0], fov: 46, ranger: [-12.4, 9.3], jetty: true },     // the view of the opening's photograph
 ];
 STOP.forEach((v, i) => { if (!v.jetty) v.eye[1] = eyeY(v.eye[0], v.eye[2]); });
+// (backlog plan 10.2) the ranger stood in the pool at the first three stops. A point over water is moved towards the family's path (the child's
+// eye at that stop, where the family walks) until the ground under it is land, and then 0.6 further; a point on the jetty's deck stays where it is
+const DECK = { x0: -22.5, x1: -11.8, z0: 8.0, z1: 10.4 };
+const onDeck = (x, z) => x >= DECK.x0 + 0.2 && x <= DECK.x1 - 0.2 && z >= DECK.z0 + 0.2 && z <= DECK.z1 - 0.2;
+const onLand = (x, z) => gy(x, z) > 0.05;
+function ashore([x, z], [tx, tz]) { if (onLand(x, z) || onDeck(x, z)) return [x, z]; const L = Math.hypot(tx - x, tz - z); if (L < 1e-6) return [x, z]; const dx = (tx - x) / L, dz = (tz - z) / L;
+  for (let d = 0.1; d <= L + 3; d += 0.1) { const px = x + dx * d, pz = z + dz * d; if (onLand(px, pz)) return [px + dx * 0.6, pz + dz * 0.6]; } return [x, z]; }
+STOP.forEach((v) => { if (!v.jetty) v.ranger = ashore(v.ranger, [v.eye[0], v.eye[2]]); });
+// the ranger's way from one stop to the next: points every 0.5 along the straight line, each one tested the same way against the family's path there
+function rangerPath(a, b) { const A = a.ranger, B = b.ranger, n = Math.max(2, Math.ceil(Math.hypot(B[0] - A[0], B[1] - A[1]) / 0.5)), pts = [];
+  for (let i = 1; i <= n; i++) { const k = i / n, p = [A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k], e = [a.eye[0] + (b.eye[0] - a.eye[0]) * k, a.eye[2] + (b.eye[2] - a.eye[2]) * k]; pts.push(i === n ? [...B] : ashore(p, e)); }
+  return pts; }
+// her feet are on the ground, or on the deck; she turns by the short way round (near) and never snaps round
+const near = (h, ref) => h + Math.round((ref - h) / (Math.PI * 2)) * Math.PI * 2;
+const feetY = (x, z) => (onDeck(x, z) ? (J.y ?? 0.76) : gy(x, z));
+let rWalk = null;   // { pts, i, head } while the ranger walks her path
 const setView = (v) => { s.eye = [...v.eye]; s.at = [...v.at]; s.fov = v.fov; };
 // keep trees out of the path of the walk and away from the eye at each stop
 for (let i = 0; i < 3; i++) { const a = STOP[i], b = STOP[i + 1]; for (let k = 0; k <= 10; k++) { const x = a.eye[0] + (b.eye[0] - a.eye[0]) * k / 10, z = a.eye[2] + (b.eye[2] - a.eye[2]) * k / 10; R.clearFlora(x, z, 2.2, ['alder', 'willow', 'oak', 'hazel']); R.clearFlora(x, z, 1.4, ['reed', 'sedge', 'grass']); } }
@@ -222,6 +239,13 @@ fam.visible = false;
 
 // ---- the reserve's tick and this level's after it --------------------------------------------------------------------------------------------------
 const extra = []; const bursts = [];
+// (backlog plan 10.2) while the ranger walks, her height follows the ground or the deck under her and her heading eases round the short way
+extra.push((t, dt) => { if (!rWalk) return; const p = ranger.position; p.y = feetY(p.x, p.z); const want = near(rWalk.want, rWalk.head); rWalk.head += (want - rWalk.head) * Math.min(1, dt * 8); ranger.rotation.y = rWalk.head; });
+async function walkRanger(pts, sec) { let len = 0, prev = [ranger.position.x, ranger.position.z]; for (const q of pts) { len += Math.hypot(q[0] - prev[0], q[1] - prev[1]); prev = q; }
+  const speed = Math.max(0.2, len / sec); rWalk = { head: ranger.rotation.y, want: ranger.rotation.y };
+  for (const q of pts) { const from = [ranger.position.x, ranger.position.z]; if (Math.hypot(q[0] - from[0], q[1] - from[1]) < 0.01) continue; const head = rWalk.head; rWalk.want = Math.atan2(q[0] - from[0], q[1] - from[1]);
+    const w = ranger.walkTo(q[0], q[1], speed); ranger.rotation.y = head; await w; }
+  ranger.position.y = feetY(ranger.position.x, ranger.position.z); rWalk = null; }
 let riseT = 0;
 s.tick = (t, dt) => { R.tick(t, dt); for (const f of [...extra]) f(t, dt); for (let i = bursts.length - 1; i >= 0; i--) if (!bursts[i].tick(dt)) bursts.splice(i, 1); place(); };
 // fish rise all over the pool: rings appear every second somewhere in front of the camera
@@ -235,10 +259,11 @@ let floatDown = 0; extra.push((t) => { fl.float.position.y = Math.sin(t * 1.7) *
 // =====================================================================================================================================================
 const T = {};                // name -> { el, at(), size, label }
 function target(name, at, size, label, cls, fn) { const el = document.createElement('button'); el.className = `ring ${cls || ''}`; el.dataset.name = name; el.setAttribute('aria-label', label);
-  if (cls === 'feet') el.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="14" cy="24" rx="5" ry="8"/><circle cx="11" cy="13" r="1.6"/><circle cx="14" cy="12" r="1.6"/><circle cx="17" cy="13" r="1.6"/><ellipse cx="27" cy="18" rx="5" ry="8"/><circle cx="24" cy="7" r="1.6"/><circle cx="27" cy="6" r="1.6"/><circle cx="30" cy="7" r="1.6"/></svg>';
-  const name2 = document.createElement('span'); name2.className = 'tname'; name2.textContent = label;
-  el.addEventListener('click', (e) => { e.stopPropagation(); fn(); }); layer.append(el, name2); T[name] = { el, name: name2, at, size }; WHERE[name] = at; return T[name]; }
-function untarget(name) { const t = T[name]; if (!t) return; t.el.remove(); t.name.remove(); delete T[name]; }
+  // (backlog plan 10.1) the footprints and the words "Walk on" are one yellow button: a click on the words is a click on the button, and no separate name is made
+  if (cls === 'feet') el.innerHTML = `<svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="14" cy="24" rx="5" ry="8"/><circle cx="11" cy="13" r="1.6"/><circle cx="14" cy="12" r="1.6"/><circle cx="17" cy="13" r="1.6"/><ellipse cx="27" cy="18" rx="5" ry="8"/><circle cx="24" cy="7" r="1.6"/><circle cx="27" cy="6" r="1.6"/><circle cx="30" cy="7" r="1.6"/></svg><span class="fw">${label}</span>`;
+  const name2 = cls === 'feet' ? null : document.createElement('span'); if (name2) { name2.className = 'tname'; name2.textContent = label; }
+  el.addEventListener('click', (e) => { e.stopPropagation(); fn(); }); layer.append(...[el, name2].filter(Boolean)); T[name] = { el, name: name2, at, size, wide: cls === 'feet' }; WHERE[name] = at; return T[name]; }
+function untarget(name) { const t = T[name]; if (!t) return; t.el.remove(); t.name?.remove(); delete T[name]; }
 const SHAPES = {
   kingfisher: { w: 1.2, svg: '<path d="M22 70 C22 48 36 36 52 36 C60 36 66 40 70 46 L96 44 L72 54 C72 66 62 76 48 78 L38 92 L36 78 C28 76 22 74 22 70 Z"/><circle cx="60" cy="46" r="2.5"/>', foot: 0.95 },
   otter: { w: 2.0, svg: '<path d="M18 74 C20 48 36 34 50 34 C64 34 80 48 82 74"/><circle cx="30" cy="38" r="6"/><circle cx="70" cy="38" r="6"/><circle cx="41" cy="52" r="2.5"/><circle cx="59" cy="52" r="2.5"/><path d="M6 78 Q50 70 94 78"/>', foot: 0.82 },
@@ -254,7 +279,9 @@ function outline(k, at) { if (!foundMissing.includes(k)) return; const el = docu
 async function fillOutline(k) { const o = outlines[k]; if (!o) return; o.el.classList.add('full'); await wait(1.6); await Promise.all([classDone(o.el, 'gone'), wait(0.8)]); o.el.remove();   /* (8 Dec 2026) removed only once faded */ delete outlines[k]; }
 function place() { const r = canvas.getBoundingClientRect(), vr = $('view').getBoundingClientRect(), right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
   // every target stays wholly inside the picture, clear of the band and of the edges, with room for its name at the right
-  for (const t of Object.values(T)) { let [x, y] = project(...t.at(), r); x = Math.min(Math.max(x, vr.left + t.size), vr.right - t.size / 2 - 190); y = Math.min(Math.max(y, vr.top + 90), vr.bottom - t.size / 2 - 18); t.el.style.left = `${x - vr.left}px`; t.el.style.top = `${y - vr.top}px`; t.el.style.width = t.el.style.height = `${t.size}px`;
+  for (const t of Object.values(T)) { let [x, y] = project(...t.at(), r);
+    if (t.wide) { const hw = t.el.offsetWidth / 2 || 90, hh = t.el.offsetHeight / 2 || 30; x = Math.min(Math.max(x, vr.left + hw + 12), vr.right - hw - 12); y = Math.min(Math.max(y, vr.top + 90), vr.bottom - hh - 18); t.el.style.left = `${x - vr.left}px`; t.el.style.top = `${y - vr.top}px`; continue; }
+    x = Math.min(Math.max(x, vr.left + t.size), vr.right - t.size / 2 - 190); y = Math.min(Math.max(y, vr.top + 90), vr.bottom - t.size / 2 - 18); t.el.style.left = `${x - vr.left}px`; t.el.style.top = `${y - vr.top}px`; t.el.style.width = t.el.style.height = `${t.size}px`;
     t.name.style.left = `${x - vr.left + t.size / 2 + 10}px`; t.name.style.top = `${y - vr.top}px`; }
   for (const [k, o] of Object.entries(outlines)) { const p = o.at(), [x, y] = project(...p, r), q = project(p[0] + right.x * SHAPES[k].w, p[1], p[2] + right.z * SHAPES[k].w, r), size = Math.max(80, Math.hypot(q[0] - x, q[1] - y) * 1.2);
     o.el.style.width = `${size}px`; o.el.style.height = `${size * (SHAPES[k].flat ? 0.62 : 1)}px`; o.el.style.left = `${x - vr.left}px`; o.el.style.top = `${y - vr.top}px`; o.el.style.setProperty('--foot', SHAPES[k].foot); } }
@@ -271,7 +298,7 @@ const outlineKind = { heron: 'heron', kingfisher: 'kingfisher', otter: 'otter', 
 function faceRanger(v) { ranger.rotation.y = Math.atan2(v.eye[0] - ranger.position.x, v.eye[2] - ranger.position.z); ranger.look(v.eye[0], v.eye[2]); ranger.face('smile'); }
 async function atStop(n, direct) {
   stopN = n; const v = STOP[n], who = WHO[n]; step = `s${n + 1}`; ready = false; setActs([]);
-  if (direct) { setView(v); const [rx, rz] = v.ranger; ranger.position.set(rx, v.jetty ? J.y ?? 0.76 : gy(rx, rz), rz); }
+  if (direct) { setView(v); const [rx, rz] = v.ranger; ranger.position.set(rx, feetY(rx, rz), rz); }
   faceRanger(v); light(n === 3 ? [-10, 15] : [v.at[0], v.at[2]]);
   ambience('dawn-bright', n === 0 ? 'hide' : n === 3 ? 'anglersJetty' : 'kingfisherPool', { weed: false });
   if (n === 2) { // Ripple swims in close, and her cubs follow
@@ -293,14 +320,16 @@ async function atStop(n, direct) {
   // nobody has to greet: if the child does nothing for a while, the way on still appears
   const me = n; setTimeout(() => { if (stopN === me && step === `s${me + 1}` && !greetedHere) showWay(); }, 9000);
 }
-let greetedHere = false, wayShown = false, greeting = false;
+let greetedHere = false, wayShown = false, greeting = false, walkWanted = false;
 async function greet(who) {
   if (!ready || greeting || step !== `s${stopN + 1}` || WHO[stopN] !== who) return; greeting = true; firstAct();
   untarget(who); beep(700, 0.08); if (!greeted.includes(who)) { greeted.push(who); decide(`greet ${who}`); } greetedHere = true; saveRecord();
   const done = fillOutline(outlineKind[who]);
   if (who === 'heron') await heronSpears(); else if (who === 'kingfisher') await kingfisherDives(); else if (who === 'otter') await otterRolls(); else await anglerLifts();
   await done; chime(); greeting = false;
-  if (who !== 'angler') { life.add(thing[who]); showWay(); }
+  if (who !== 'angler') { life.add(thing[who]); showWay();
+    // (backlog plan 10.1) a press on "Walk on" during the greeting was kept: the walk begins the moment the greeting ends
+    if (walkWanted) { walkWanted = false; walkOn(); } }
   else await handNotebook();
 }
 function showWay() { if (stopN >= 3 || wayShown) return; wayShown = true; const v = STOP[stopN], nx = STOP[stopN + 1];
@@ -309,24 +338,34 @@ function showWay() { if (stopN >= 3 || wayShown) return; wayShown = true; const 
   const at = [v.eye[0] + d * (0.87 * fx + 0.5 * fz), 0, v.eye[2] + d * (0.87 * fz - 0.5 * fx)]; at[1] = Math.max(gy(at[0], at[2]), -0.3) + 0.03; void nx;
   says([W.walk]); target('feet', () => at, 66, W.walkName, 'feet', walkOn); }
 async function walkOn() {
-  if (!ready || stopN >= 3 || greeting) return; ready = false; counts.moveOn++; beep(560, 0.08); voice('step'); untarget('feet'); untarget(WHO[stopN]);
+  // (backlog plan 10.1) a press during a greeting is never thrown away: it is remembered, the button shows itself pressed, and a second press adds nothing
+  if (ready && stopN < 3 && greeting) { if (!walkWanted) { walkWanted = true; T.feet?.el.classList.add('held'); beep(560, 0.05); } return; }
+  if (!ready || stopN >= 3) return; ready = false; counts.moveOn++; beep(560, 0.08); voice('step'); untarget('feet'); untarget(WHO[stopN]);
   for (const k of Object.keys(outlines)) { outlines[k].el.remove(); delete outlines[k]; }
   if (!greeted.includes(WHO[stopN])) life.add(thing[WHO[stopN]]);
   says([]); const a = STOP[stopN], b = STOP[stopN + 1], dur = 4 / (QS.has('again') ? 2 : 1); waited(dur);
   step = 'walk'; const [rx, rz] = b.ranger; const rTo = b.jetty ? [rx, rz] : [rx, rz];
-  ranger.walkTo(rTo[0], rTo[1], Math.hypot(rTo[0] - ranger.position.x, rTo[1] - ranger.position.z) / (dur * 0.8));
-  if (b.jetty) { fam.position.set(-20.5, gy(-20.5, 12), 12); fam.rotation.y = -0.6; fam.visible = true; springPlaces(false); }
+  void rTo; walkRanger(rangerPath(a, b), dur * 0.8);   // (backlog plan 10.2) along a path on land, a little ahead of the family, not straight through the pool
+  if (b.jetty) { famOffJetty(); fam.position.set(-20.5, gy(-20.5, 12), 12); fam.rotation.y = -0.6; fam.visible = true; springPlaces(false); }
   // the camera walks: a gentle step in its height, and it turns first towards the way ahead (north), then out over the pool again
   const mid = [(a.eye[0] + b.eye[0]) / 2 - 0.4, 0, (a.eye[2] + b.eye[2]) / 2];
   await tw(dur, (k) => { const e = ease(k), eye = a.eye.map((q, i) => q + (b.eye[i] - q) * e), at = a.at.map((q, i) => q + (b.at[i] - q) * e), turn = Math.sin(k * Math.PI) * 0.75;
     const dx = at[0] - eye[0], dz = at[2] - eye[2], c = Math.cos(-turn), sn = Math.sin(-turn); at[0] = eye[0] + dx * c - dz * sn; at[2] = eye[2] + dx * sn + dz * c;
     eye[1] += Math.abs(Math.sin(k * Math.PI * 5)) * 0.05 * (b.jetty ? 1 - e : 1); s.eye = eye; s.at = at; s.fov = a.fov + (b.fov - a.fov) * e; void mid; });
   if (b.jetty) { ranger.position.set(rx, J.y ?? 0.76, rz); famOnJetty(); }
-  wayShown = false; greetedHere = false; await atStop(stopN + 1, false);
+  walkWanted = false; wayShown = false; greetedHere = false; await atStop(stopN + 1, false);
 }
 
 // the family stand on the jetty beside the ranger, beyond the angler, looking back at the child
-function famOnJetty() { fam.visible = true; fam.position.set(-12.0, J.y ?? 0.76, 8.0); fam.rotation.y = -2.2; fam.look(STOP[3].eye[0], STOP[3].eye[2]); }
+// (backlog plan 10.2) two of them stood over the water. Now they stand in single file along the deck's middle line (z 9.2), 0.8 apart, feet on the deck,
+// the nearest 0.8 behind the ranger (so no closer than 0.6 to the deck's end, and not in her place); any who do not fit stand on the bank at its foot
+const FAM_HOME = fam.members ? fam.members.map((m) => m.position.clone()) : [];
+function famOffJetty() { (fam.members || []).forEach((m, i) => { m.position.copy(FAM_HOME[i]); }); }
+function famOnJetty() { fam.visible = true; fam.position.set(0, 0, 0); fam.rotation.y = 0; fam.updateMatrixWorld(true);
+  const y = J.y ?? 0.76, first = Math.min(DECK.x1 - 0.6, STOP[3].ranger[0] - 0.8), foot = [DECK.x0 - 0.8, 9.2];
+  (fam.members || []).forEach((m, i) => { let x = first - i * 0.8, z = 9.2, yy = y; if (x < DECK.x0 + 0.4) { x = foot[0] - (i * 0.8 - (first - DECK.x0 - 0.4)); yy = gy(x, z); }
+    const w = new THREE.Vector3(x, yy, z); fam.worldToLocal(w); m.position.copy(w); m.rotation.y = Math.atan2(STOP[3].eye[0] - x, STOP[3].eye[2] - z); });
+  fam.look(STOP[3].eye[0], STOP[3].eye[2]); }
 // on the way to the jetty the animals go back to where they were in the ranger's photograph of last spring
 function springPlaces(direct) { const sp = direct ? 99 : 1;
   oldGrey.goTo(SPRING.heron[0], SPRING.heron[1], 1.6 * sp, { y: -0.12 }).then(() => { oldGrey.rotation.y = 2.0; });
