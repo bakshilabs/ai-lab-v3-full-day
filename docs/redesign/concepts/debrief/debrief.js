@@ -97,22 +97,29 @@ export function question({ number = 1, of = 3, evidence = {}, ask = '', kind = '
     if (kind === 'pictures') { const p = el('span', 'dq-pic'); put(p, a.pic); b.append(p, el('span', 'dq-bar', esc(a.text))); } else b.textContent = a.text;
     b.addEventListener('pointerenter', () => { if (!b.disabled) note(E); }); b.onclick = () => pick(i); list.append(b); return b; });
   toys(scr, E);
-  // the evidence stands in a place of fixed size (debrief.css: --dq-ev-w by at most --dq-ev-h); a picture that is larger is drawn smaller, from its top left corner, to fit
-  let scale = 1;
-  const fit = () => { if (!scr.isConnected) return; const cs = getComputedStyle(ev), padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth),
-      padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth), maxH = parseFloat(cs.getPropertyValue('--dq-ev-h')) || 250;
-    const aw = ev.clientWidth - (parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)), ah = maxH - padY; if (aw <= 0) return;
-    evin.style.transform = ''; evin.style.width = `${aw}px`; ev.style.height = 'auto';
-    let w = evin.scrollWidth; if (w > aw + 1) { evin.style.width = 'max-content'; w = Math.ceil(Math.max(aw, evin.offsetWidth, evin.scrollWidth)); evin.style.width = `${w}px`; w = Math.max(w, evin.scrollWidth); evin.style.width = `${w}px`; } else w = aw;
-    const h = evin.scrollHeight; scale = Math.min(1, aw / w, ah / h);
-    const dx = Math.max(0, (aw - w * scale) / 2); evin.style.transform = scale < 1 ? `translate(${dx}px, 0) scale(${scale})` : '';
-    ev.style.height = `${Math.ceil(h * scale + padY)}px`; ev.dataset.scale = scale.toFixed(3); void padX; };
+  // the evidence stands in a place of fixed size (debrief.css: --dq-ev-w by at most --dq-ev-h). A picture that is larger is drawn smaller, from its top left corner, to fit:
+  // it is laid out at a few widths (its own place, wider, and its widest natural width) and drawn at the width that lets it be drawn largest. It is fitted again
+  // whenever its size changes, for example when the movement after the answer shows its hidden sentences
+  let scale = 1, fitting = false;
+  const fit = () => { if (!scr.isConnected || fitting) return; fitting = true; try { const cs = getComputedStyle(ev), num = (v) => parseFloat(v) || 0;
+      const padY = num(cs.paddingTop) + num(cs.paddingBottom) + num(cs.borderTopWidth) + num(cs.borderBottomWidth), maxH = num(cs.getPropertyValue('--dq-ev-h')) || 250;
+      const aw = ev.clientWidth - num(cs.paddingLeft) - num(cs.paddingRight), ah = maxH - padY; if (aw <= 0) return;
+      evin.style.transform = ''; ev.style.height = 'auto';
+      const lay = (width) => { evin.style.width = width; const w = Math.max(evin.offsetWidth, evin.scrollWidth); return { w, h: evin.scrollHeight }; };
+      let best = null; const tryW = (width) => { const m = lay(width); const sc = Math.min(1, aw / m.w, ah / m.h); if (!best || sc > best.sc + 0.001) best = { width, sc, ...m }; };
+      tryW(`${aw}px`); if (best.sc < 1) { evin.style.width = 'max-content'; const most = evin.offsetWidth;
+        for (const f of [1.15, 1.3, 1.5, 1.75, 2, 2.5, 3]) if (aw * f < most) tryW(`${Math.round(aw * f)}px`); tryW(`${Math.ceil(most)}px`); }
+      const m = lay(best.width); scale = Math.min(1, aw / m.w, ah / m.h);
+      const dx = Math.max(0, (aw - m.w * scale) / 2); evin.style.transform = scale < 1 ? `translate(${dx}px, 0) scale(${scale})` : '';
+      ev.style.height = `${Math.ceil(m.h * scale + padY)}px`; ev.dataset.scale = scale.toFixed(3); } finally { fitting = false; } };
   fit(); requestAnimationFrame(fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); addEventListener('resize', fit);
+  let lastH = 0; const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { const h = evin.scrollHeight; if (Math.abs(h - lastH) > 1) { lastH = h; requestAnimationFrame(fit); } }) : null;
+  if (ro) { lastH = evin.scrollHeight; ro.observe(evin); }
   // the evidence's movement is worked out at its own size: while it is measured and started, the picture is shown at full size, and then drawn smaller again
   const moveEv = () => { if (!evidence.move) return; const t = evin.style.transform; evin.style.transform = ''; try { evidence.move(ev); } catch (e) { /* the movement is a small extra */ } evin.style.transform = t; };
   let first, others = 0, settled = false, done;
   const finished = new Promise((res) => { done = res; });
-  const leave = (v) => { removeEventListener('resize', fit); scr.remove(); E.tray([]); document.body.removeAttribute('data-dq'); done(v); };
+  const leave = (v) => { removeEventListener('resize', fit); if (ro) ro.disconnect(); scr.remove(); E.tray([]); document.body.removeAttribute('data-dq'); done(v); };
   const skip = () => { const b = mkBtn(E, W.skip, 'quiet', () => leave('skipped')); b.classList.add('dq-skip'); b.dataset.pressOwn = ''; b.dataset.press = 'off'; return b; };   // a side button: it marks itself, so no game gives it the loud waiting effects
   const onwards = () => mkBtn(E, last ? W.last : W.next, 'sun', () => leave(first));
   // what Florence says stands on the sheet under the answers, after her small face; a hint has the light-bulb before it

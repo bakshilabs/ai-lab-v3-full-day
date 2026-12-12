@@ -184,7 +184,8 @@ const mk3 = (fn) => (label, kind, onClick) => (fn ? fn(label, kind, onClick) : f
 function cardBox(D, makeBtn, onKeep) {
   const c = D.card || {}, box = el('div', 'disc-fact');
   box.innerHTML = `<div class="disc-fact-pic">${c.pic || ''}</div><h2 class="disc-fact-title">${esc(c.title)}</h2><p class="disc-fact-text">${esc(c.text)}</p><div class="disc-fact-row"></div><div class="disc-fact-back" aria-hidden="true"></div>`;
-  const b = makeBtn(words(D).keepCard, onKeep); b.classList.add('disc-keep', 'next');   // "Keep the card" is the next press (1.6); the level kit gives .next the turning outline box.querySelector('.disc-fact-row').append(b); return box; }
+  // "Keep the card" is the next press (1.6); the level kit gives the class next the turning outline
+  const b = makeBtn(words(D).keepCard, onKeep); b.classList.add('disc-keep', 'next'); box.querySelector('.disc-fact-row').append(b); return box; }
 // shows the card large. fromGlass: it lifts from the glass and turns face up (the closing, or the map after a replay); otherwise it simply opens (from the book)
 function showCard(D, makeBtn, fromGlass) { return new Promise((res) => {
   const shade = el('div', 'disc-shade disc-shade-card'), g = glassIn(), from = fromGlass && shown(g) ? lensOf(g) : null; let closing = false;

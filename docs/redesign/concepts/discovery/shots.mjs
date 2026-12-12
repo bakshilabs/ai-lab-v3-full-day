@@ -50,15 +50,18 @@ const CHECK = () => {
   return { faults: out, info };
 };
 
-const browser = await chromium.launch();
+let browser = await chromium.launch();
+// a stalled attempt is abandoned after four minutes; the browser is started again and the picture is tried again (up to three times)
+const guard = (pr, ms = 240000) => Promise.race([pr, new Promise((_, no) => setTimeout(() => no(new Error('stalled')), ms))]);
 const results = [], files = [];
 for (const [w, h] of SIZES) for (const s of SHOTS) {
   if (w === 1366 && s.n > 5) continue; if (only && s.n !== only) continue;
   const file = `${String(s.n).padStart(2, '0')}-${s.name}-${w}x${h}.jpg`;
   for (let tries = 1; tries <= 3; tries++) {
-    const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 }), page = await ctx.newPage(), errors = [];
+    let ctx = null;
+    try { await guard((async () => {
+    ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 }); const page = await ctx.newPage(), errors = [];
     page.on('pageerror', (e) => errors.push(String(e))); page.on('console', (m) => { if (m.type() === 'warning' || m.type() === 'error') errors.push(m.text()); });
-    try {
       if (s.store) { await page.goto(BASE, { waitUntil: 'load', timeout: 120000 }); await page.evaluate((ids) => localStorage.setItem('demo.discovery.v1', JSON.stringify({ v: 1, got: Object.fromEntries(ids.map((i) => [i, 1])), card: 0, told: 0 })), s.store); }
       else await page.goto(BASE, { waitUntil: 'load', timeout: 120000 });
       if (s.store || s.q) await page.goto(BASE + s.q, { waitUntil: 'load', timeout: 120000 });
@@ -70,8 +73,10 @@ for (const [w, h] of SIZES) for (const s of SHOTS) {
       if (s.go === 'card') { await page.evaluate(() => { window.demo.card(); }); await page.waitForTimeout(s.settle); }
       const c = await page.evaluate(CHECK);
       await page.screenshot({ path: path.join(OUT, file), type: 'jpeg', quality: 86, timeout: 120000 });
-      results.push({ file, faults: [...c.faults, ...errors], info: c.info }); files.push(file); await ctx.close(); break;
-    } catch (e) { await ctx.close(); if (tries === 3) results.push({ file, faults: [`render failed: ${e.message}`] }); }
+      results.push({ file, faults: [...c.faults, ...errors], info: c.info }); files.push(file); console.log(`taken ${file}`); })()); await guard(ctx.close(), 30000).catch(() => {}); break;
+    } catch (e) { console.log(`attempt ${tries} of ${file} failed: ${e.message}`); await guard(ctx ? ctx.close() : Promise.resolve(), 20000).catch(() => {});
+      if (e.message === 'stalled') { await guard(browser.close(), 20000).catch(() => {}); browser = await chromium.launch(); }
+      if (tries === 3) results.push({ file, faults: [`render failed: ${e.message}`] }); }
   }
 }
 

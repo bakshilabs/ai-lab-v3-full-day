@@ -85,9 +85,17 @@ let waitFrom = null; const busy = (on) => { if (on) { if (!st.busy || waitFrom =
 // Nell and Kit below the picture and cut the lower beds at both sides. Before: { eye: [18.5, 4.6, 38.4], at: [18.5, -2.9, 24.4], fov: 62 }
 // (proud plan, round 2, item 6) the camera leans back: the aim's height is raised by 1.4 units (from -4.8), so that more sky shows
 const CAM_LEAN = QS.has('lean') ? +QS.get('lean') : 1.4, PPL_NORTH = 0.9;   // 0.3 at a time: at 0.6 Drip's wheels still touched the bottom; at 0.9 they stand 14 pixels above it
-const CAM = QS.get("cam") ? JSON.parse(QS.get("cam")) : { eye: [18.5, -1.1, 52.6], at: [18.5, -4.8 + CAM_LEAN, 29.2], fov: 36 };   // (proud plan W1) fov 36 (was 33) so that the upper beds' badges are whole   // proud test, round 1: half a unit west (was 19), so that the "4 Strawberries" board is not cut by the left edge   // ?cam= is for camera tests only
+const LOW = { eye: [18.5, -1.1, 52.6], at: [18.5, -4.8 + CAM_LEAN, 29.2], fov: 36 };   // the low camera, kept for the level's opening view (backlog plan 5.1)
+// Backlog plan 5.1 (12 Dec 2026): the working view, in which the child chooses beds, looks down on the two terraces from high and far with a
+// long lens, so that every bed is large enough to click. Tuned from the plan's starting values (eye [18.5, 3.4, 45.0], at [18.5, -2.7, 24.5],
+// fov 46, which left the rear beds 16 pixels deep) until, at 1280 by 720 and at 1366 by 768, each rear bed is at least 240 by 55 pixels and
+// each front bed at least 380 by 110 (measured as window.farm.sizes() measures them), with a clear strip between the rows and every name board
+// whole. With a lower or nearer camera the middle front bed cannot reach 380 pixels while bed 4's board stays inside the picture.
+const WORK = { eye: [18.91, 25.1, 67.36], at: [18.91, -2.45, 22.84], fov: 16.12 };
+const CAM = QS.get("cam") ? JSON.parse(QS.get("cam")) : WORK;   // ?cam= is for camera tests only   // (proud plan W1) fov 36 (was 33) so that the upper beds' badges are whole   // proud test, round 1: half a unit west (was 19), so that the "4 Strawberries" board is not cut by the left edge   // ?cam= is for camera tests only
 const s = farmScene(16.5, { half: 30, centre: [19, 0, 28], minAspect: 2.4 });
-farmCamera(s, { ...CAM, near: 0.1 });
+const OPENING = !AT && !QS.get('cam');   // the level opens in the low view and then moves to the working view (backlog plan 5.1)
+farmCamera(s, { ...(OPENING ? LOW : CAM), near: 0.1 });
 const farm = buildFarm(s, { season: 'summer', time: 16.5, near: [19, 25] });
 const Y = farm.ground, BEDS = farm.beds, FOOT = -3.6;
 farm.setClock(16, 30);
@@ -224,13 +232,18 @@ function setCrops(i, state) { const o = bed[i], B = o.B; if (o.crops) { toys.rem
   o.crops = g; o.state = state; o.wet.visible = state === 'well' && o.watered; o.dry.visible = state === 'thirsty'; o.pool.visible = state === 'flooded'; }
 
 // ---- the people, the robot and the dog --------------------------------------------------------------------------------------------------
-const faceCam = (o, turn = 0) => { o.rotation.y = Math.atan2(CAM.eye[0] - o.position.x, CAM.eye[2] - o.position.z) + turn; return o; };
+let FACE_EYE = OPENING ? LOW.eye : CAM.eye;   // the people face the camera of the view they are seen in
+const faceCam = (o, turn = 0) => { o.rotation.y = Math.atan2(FACE_EYE[0] - o.position.x, FACE_EYE[2] - o.position.z) + turn; return o; };
 const DRIP_TURN = 0.75;   // (proud plan W1) Drip turned three quarters towards the child, with the beds behind it (was 0.25)
 const PPL = { drip: [19.3, 47.1], nell: [21.9, 46.9], kit: [20.7, 45.8], ...(   // (proud plan W1; was drip [19.6, 33.2], nell [26.6, 33.2], kit [32.2, 31.75] on the wall)
 QS.get('ppl') ? JSON.parse(QS.get('ppl')) : {}) };   // ?ppl= is for camera tests only
 // (proud plan, round 2, item 6) Drip, Nell and Kit step north, away from the camera, all by the same amount, so that every foot and wheel stays
 // inside the picture now that the camera leans back (?north= for the tuning only)
 { const nz = QS.has('north') ? +QS.get('north') : PPL_NORTH; for (const k of ['drip', 'nell', 'kit']) PPL[k] = [PPL[k][0], PPL[k][1] - nz]; }
+// Backlog plan 5.1: in the working view Drip, Nell and Kit stand at the front corner of the beds, on the grass outside them. They stand at the
+// right-hand corner, because the forecast sign and its button take the bottom left of the picture and would cover anyone at the left corner.
+const PPL_LOW = { ...PPL }, PPL_WORK = { drip: [30.2, 32.6], nell: [31.9, 32.3], kit: [33.1, 31.9], ...(QS.get('ppl') ? PPL : {}) };
+let PPL_NOW = OPENING ? PPL_LOW : PPL_WORK; Object.assign(PPL, PPL_NOW);
 const HOME = [PPL.drip[0], Y(PPL.drip[0], PPL.drip[1]), PPL.drip[1]];
 const drip = robot(s.g, 'drip', { at: HOME, lamp: 'sure', mood: 'happy' }); faceCam(drip, DRIP_TURN); drip.parts.water(4);
 const nell = person(s.g, 'nell', { at: [PPL.nell[0], Y(PPL.nell[0], PPL.nell[1]), PPL.nell[1]], pose: 'hips', mood: 'smile' }); faceCam(nell, -0.35);
@@ -238,7 +251,7 @@ const nell = person(s.g, 'nell', { at: [PPL.nell[0], Y(PPL.nell[0], PPL.nell[1])
 const nellProbe = group(null); { const pr = nellProbe; cyl(pr, 0, -0.9, 0, 0.035, 1.6, mat('#efe6d2', { rough: 0.6 })); ball(pr, 0, 0.72, 0, 0.07, mat('#3f9fe6', { rough: 0.5 })); nell.hold && nell.hold(pr, 'R', [0, 0, 0]); pr.rotation.x = -0.5; }
 // (proud plan W1) Kit sits on the lower terrace wall when his place is on it; seated there in the new low view his head lay over bed 6, so he now
 // stands on the grass beside Nell instead, whole and inside the picture, as the plan's fallback says
-const KIT_ON_WALL = Math.abs(PPL.kit[1] - (31.75)) < 0.6;
+const KIT_ON_WALL = Math.abs(PPL_LOW.kit[1] - (31.75)) < 0.6;
 const kit = person(s.g, 'kit', { at: KIT_ON_WALL ? [PPL.kit[0], -2.8, PPL.kit[1]] : [PPL.kit[0], Y(PPL.kit[0], PPL.kit[1]), PPL.kit[1]], pose: KIT_ON_WALL ? 'sit' : 'hips', mood: 'grin' }); faceCam(kit, KIT_ON_WALL ? 0 : -0.3);
 function TERRACE_UPPER() { return -1.6; }
 const biscuit = dog(s.g, { at: [16.4, Y(16.4, 11.2), 11.2] }); biscuit.lie && biscuit.lie(); biscuit.rotation.y = 0.5;
@@ -306,7 +319,9 @@ const probeTop = (i) => { const B = BEDS[i]; return [B.x + B.w / 2 - 0.55, B.y +
 // the flag is drawn FK times larger since the repair after the review; its round tag stands just above the cloth, so the cloth shows
 const FLX = 0.6 * FK, FLY = 0.44 + 1.88 * FK, TAGY = 0.44 + 2.85 * FK;
 // an upper bed's tag stands above its flag; a lower bed's tag stands just right of its flag's cloth, so that it never covers an upper bed's board
-const tagAt = (o) => { const B = o.B; return B.n >= 4 ? [B.x + o.fx + 1.15 * FK + 0.55, B.y + FLY, B.z + o.fz] : [B.x + o.fx + 0.2, B.y + TAGY, B.z + o.fz]; };
+// (backlog plan 5.1) in the working view an upper bed's tag above its flag fell off the top of the picture, so every tag now stands just right of
+// its flag's cloth, as the lower beds' tags did already
+const tagAt = (o) => { const B = o.B; return [B.x + o.fx + 1.15 * FK + 0.55, B.y + FLY, B.z + o.fz]; };
 const flagTop = (i) => { const B = BEDS[i]; return [B.x + bed[i].fx + FLX, B.y + FLY, B.z + bed[i].fz]; };
 // a camera that shows one person or Drip large (about 300 pixels tall in a 1280 by 720 window) with the thing they are looking at
 function shot(spot, lift, focus, { dist = 5.4, fov = 36, side = 1, mixK = 0.4 } = {}) {
@@ -320,6 +335,17 @@ async function walkTo(who, to, sec) { const from = who.position.toArray(), isP =
 const faceTo = (who, p) => { who.rotation.y = Math.atan2(p[0] - who.position.x, p[2] - who.position.z); };
 function nellHome() { nell.position.set(PPL.nell[0], Y(PPL.nell[0], PPL.nell[1]), PPL.nell[1]); faceCam(nell, -0.35); nell.pose('hips', 1); nell.look && nell.look(null); }
 function dripHome() { drip.position.set(...HOME); faceCam(drip, DRIP_TURN); }
+// (backlog plan 5.1) the people's places and the way they face belong to the view: the low view of the opening, or the working view
+function placePeople(work) { PPL_NOW = work ? PPL_WORK : PPL_LOW; Object.assign(PPL, PPL_NOW); FACE_EYE = work ? CAM.eye : LOW.eye;
+  HOME[0] = PPL.drip[0]; HOME[1] = Y(PPL.drip[0], PPL.drip[1]); HOME[2] = PPL.drip[1]; dripHome(); nellHome();
+  if (!KIT_ON_WALL || work) { kit.position.set(PPL.kit[0], Y(PPL.kit[0], PPL.kit[1]), PPL.kit[1]); kit.pose('hips', 1); faceCam(kit, -0.3); } }
+// (backlog plan 5.1) the opening: the level opens in the low view, where Drip, Nell and Kit are met large; after a moment the picture dips to
+// dark for a quarter of a second while the camera and the three of them move to the working view, so that nobody is seen to jump
+const dip = (() => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;inset:0;z-index:6;background:#0c1018;opacity:0;pointer-events:none;transition:opacity .12s ease'; view.append(d); return d; })();
+async function openingToWork() { const me = stage.run; busy(true); for (const o of bed) o.tag.classList.add('hide');
+  await wait(1.5); if (me !== stage.run) return; dip.style.opacity = '1'; await wait(0.14); if (me !== stage.run) return;
+  s.eye = [...CAM.eye]; s.at = [...CAM.at]; s.fov = CAM.fov; stage.fit(); placePeople(true); await wait(0.25); if (me !== stage.run) return;
+  dip.style.opacity = '0'; await wait(0.12); busy(false); if (st.step === 'saturday') for (const o of bed) o.tag.classList.remove('hide'); }
 
 // ---- the forecast sign and the diary ---------------------------------------------------------------------------------------------------
 function signNow() { fc.querySelector('.time').textContent = `${String(st.clock.h).padStart(2, '0')}:${String(st.clock.m).padStart(2, '0')}`; fc.querySelector('.day').textContent = st.clock.day; farm.setClock(st.clock.h, st.clock.m);
@@ -403,7 +429,7 @@ function rainNow() { st.armed = false; st.rain = true; stepTo('rain'); sfx.thund
   const before = st.plan.slice(); st.pred = BEDS.map((_, i) => predict(i)); if (st.uses.weather) { for (const i of [4, 5]) { st.plan[i] = flagOf(st.pred[i]); setFlag(i, st.plan[i]); } sfx.flap(); }
   lampNow(); tankNow(); says(st.uses.weather ? [W.rainSay] : [W.rainSay, W.noticed]); return before; }
 
-// ---- the night: Saturday to Sunday, or Sunday to Monday, in 10 seconds (5 on a repeat) ------------------------------------------------------
+// ---- the night: Saturday to Sunday, or Sunday to Monday, in 7 seconds (3.5 on a repeat; backlog plan 5.2) --------------------------------------------
 const NEXTDAY = { Saturday: 'Sunday', Sunday: 'Monday' };
 function clockAt(day, mins) { const m = ((mins % 1440) + 1440) % 1440; st.clock = { day: mins >= 1440 ? NEXTDAY[day] : day, h: Math.floor(m / 60), m: Math.floor(m % 60) }; signNow(); }
 const ARC = (() => { const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: '#cfeaff', transparent: true, opacity: 0.9 }); for (let i = 0; i < 22; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), m); g.add(b); } g.visible = false; s.g.add(g); return g; })();
@@ -461,27 +487,32 @@ async function night(repeat) { const me = stage.run, f = repeat ? 2 : 1, D = st.
   for (const o of bed) { o.tag.classList.add('hide'); o.read.classList.add('hide'); }
   ui({ step: W.made.stepNight, say: repeat ? [W.made.repeat] : [W.made.night], tray: [] }); goBtn.disabled = true; hangsShow(false); kitB.classList.add('hide'); kitTail.classList.add('hide');
   const plan = st.plan.slice(), rainy = st.day === "sun" && st.rain;
-  // dusk, 1.2 seconds: the sun goes down, the lamps at the tower and the barn come on, and on Sunday the soft rain clouds gather over beds 5 and 6
-  // (the night and the result that follows it are one wait for the child, together under nine seconds: the director's answer 3)
-  await tw(1.2 / f, (k) => { applyLook(mixLook(LOOK.day, NIGHT, ease(k))); clockAt(D, base + k * 210); if (rainy) setCloud(ease(k)); }); if (me !== stage.run) return;
-  applyLook(NIGHT); sfx.night(); if (rainy) sfx.patter();
-  // the night, 4.0 seconds: the stars turn, the rain falls on beds 5 and 6 only, and Drip's lamp goes from bed to bed, lower beds from the west,
-  // then the upper beds from the east, with water falling on every bed it waters
-  const order = [3, 4, 5, 2, 1, 0].filter((i) => plan[i] === 'water'), NIGHTS = 4.0 / f, seg = NIGHTS / (order.length + 1), t0 = performance.now(); let at = drip.position.toArray(), left = 4;
-  const nightTick = () => { const tk = Math.min(1, (performance.now() - t0) / (NIGHTS * 1000 / SPEED)); s.sky.dome.rotation.y = tk * 0.5; STARS.rotation.y = tk * 0.5; clockAt(D, base + 210 + tk * 600);
-    if (rainy) { rainFall.visible = tk < 0.88; if (tk > 0.12) bed[4].wet.visible = bed[5].wet.visible = true; } };
-  const roll = (to, sec, i) => { const from = at; at = to; return tw(sec, (k) => { const e = ease(k); drip.position.set(from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e + Math.sin(k * Math.PI) * 0.5, from[2] + (to[2] - from[2]) * e); drip.rotation.y = Math.atan2(to[0] - from[0], to[2] - from[2] || 1e-6); if (i >= 0) aimBeam(i); else beam.g.visible = false; nightTick(); }); };
+  // Backlog plan 5.2 (12 Dec 2026): Drip waters in the early morning, not in the dark. Dusk falls in 1 second (on Sunday the forecast rain falls
+  // now, in the evening, on beds 5 and 6); the night passes in 1.5 seconds with nothing happening while the clock runs to 06:00; at dawn, in
+  // the first light with long shadows and no lamp beam, Drip rolls along the beds and waters each bed with a blue flag (about 3 seconds); then the
+  // day runs on to 16:30 in 1.5 seconds and the result shows. A repeat is twice as fast.
+  const DUSK = 1.0 / f, DARK = 1.5 / f, DAWN = 3.0 / f, DAY = 1.5 / f;
+  await tw(DUSK, (k) => { applyLook(mixLook(LOOK.day, NIGHT, ease(k))); clockAt(D, base + k * 210); if (rainy) { setCloud(ease(k)); rainFall.visible = k > 0.35; if (k > 0.6) bed[4].wet.visible = bed[5].wet.visible = true; } }); if (me !== stage.run) return;
+  applyLook(NIGHT); sfx.night();
+  // the night: the stars turn and the clock runs from 20:00 to 06:00; the evening rain stops early in the night and its clouds drift away
+  await tw(DARK, (k) => { s.sky.dome.rotation.y = k * 0.5; STARS.rotation.y = k * 0.5; clockAt(D, base + 210 + k * 600); if (rainy) { rainFall.visible = k < 0.4; setCloud(1 - ease(k)); } }); if (me !== stage.run) return;
+  rainFall.visible = false; if (rainy) setCloud(0);
+  // dawn: the first light comes quickly, and Drip waters in it, lower beds from the west, then the upper beds from the east
+  const order = [3, 4, 5, 2, 1, 0].filter((i) => plan[i] === 'water'), seg = DAWN / (order.length + 1.5), t0 = performance.now(), light0 = 0.18; let at = drip.position.toArray(), left = 4;
+  beam.g.visible = false; beam.L.intensity = 0;
+  const dawnTick = () => { const tk = Math.min(1, (performance.now() - t0) / (DAWN * 1000 / SPEED)); applyLook(mixLook(NIGHT, LOOK.dawn, ease(Math.min(1, tk / light0)))); s.sky.dome.rotation.y = 0.5 * (1 - Math.min(1, tk / light0)); STARS.rotation.y = s.sky.dome.rotation.y; clockAt(D, base + 810 + tk * 30); };
+  const roll = (to, sec) => { const from = at; at = to; return tw(sec, (k) => { const e = ease(k); drip.position.set(from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e + Math.sin(k * Math.PI) * 0.5, from[2] + (to[2] - from[2]) * e); drip.rotation.y = Math.atan2(to[0] - from[0], to[2] - from[2] || 1e-6); dawnTick(); }); };
   drip.userData.busy = true; drip.lamp('sure');
-  for (const i of order) { beam.g.visible = true; beam.L.intensity = 40; await roll(spot(i), seg * 0.4, i); if (me !== stage.run) return;
+  await tw(DAWN * light0 * 0.6, () => dawnTick()); if (me !== stage.run) return;
+  for (const i of order) { await roll(spot(i), seg * 0.4); if (me !== stage.run) return;
     drip.rotation.y = Math.PI; sfx.splash(); drip.parts.spray(true); ARC.visible = true; shower.userData.bed = i; shower.visible = true;
-    const w0 = left; await tw(seg * 0.6, (k) => { arcAt(i, k); aimBeam(i); drip.parts.water(w0 - k); nightTick(); bed[i].watered = true; bed[i].wet.visible = k > 0.3; });
+    const w0 = left; await tw(seg * 0.6, (k) => { arcAt(i, k); drip.parts.water(w0 - k); dawnTick(); bed[i].watered = true; bed[i].wet.visible = k > 0.3; });
     left -= 1; drip.parts.spray(false); ARC.visible = false; shower.visible = false; if (me !== stage.run) return; }
-  beam.g.visible = false; beam.L.intensity = 0; await roll(HOME, seg, -1); if (me !== stage.run) return;
-  faceCam(drip, DRIP_TURN); drip.userData.busy = false; lampNow(); rainFall.visible = false;
-  // dawn and the next afternoon, 1.3 seconds: the clouds go, the day heats up, and the plants show what happened
+  await roll(HOME, seg * 0.9); if (me !== stage.run) return;
+  faceCam(drip, DRIP_TURN); drip.userData.busy = false; lampNow();
+  // the day runs on to 16:30, and the plants show what happened
   const res = outcome(st.day, plan, rainy); for (const b of res.beds) { setCrops(b.n - 1, b.o); if (b.o === 'thirsty') setTimeout(sfx.creak, 800 / SPEED); if (b.o === 'flooded') setTimeout(sfx.squelch, 950 / SPEED); }
-  await tw(1.3 / f, (k) => { applyLook(k < 0.45 ? mixLook(NIGHT, LOOK.dawn, ease(k / 0.45)) : mixLook(LOOK.dawn, LOOK.day, ease((k - 0.45) / 0.55))); clockAt(D, base + 810 + k * 630); if (rainy) setCloud(1 - k);
-    s.sky.dome.rotation.y = 0.5 * (1 - k); STARS.rotation.y = s.sky.dome.rotation.y; }); if (me !== stage.run) return;
+  await tw(DAY, (k) => { applyLook(mixLook(LOOK.dawn, LOOK.day, ease(k))); clockAt(D, base + 840 + k * 600); }); if (me !== stage.run) return;
   // the wait goes on into the result (showResult ends it), so that the night and the result are measured as the one wait the child has
   setCloud(0); s.sky.dome.rotation.y = 0; clockAt(D, base + 1440); applyLook(LOOK.day); return res; }
 function arcAt(i, k) { const n = drip.parts.nozzle.getWorldPosition(new THREE.Vector3()), B = BEDS[i], to = new THREE.Vector3(B.x + Math.sin(k * 9) * B.w * 0.3, B.y + 0.5, B.z); ARC.children.forEach((b, j) => { const u = ((j / ARC.children.length) + k * 3) % 1; b.position.lerpVectors(n, to, u); b.position.y += Math.sin(u * Math.PI) * 1.4; }); }
@@ -651,4 +682,4 @@ if (AT === 'result1' || AT === 'learn' || AT === 'sunday' || AT === 'rain' || AT
     if (AT === 'rain' || AT === 'result2' || AT === 'end') { st.probed = new Set([1, 2]); planning(); rainNow(); }
     if (AT === 'result2' || AT === 'end') { st.plan = ['none', 'water', 'water', 'water', 'none', 'none']; const r2 = readyRes('sun', st.plan, true); st.tries.sun.push(r2); st.shown.sun = 0; st.clock = { day: 'Monday', h: 16, m: 30 }; signNow(); rainCloud.visible = false; await showResult(r2, { instant: true }); }
     if (AT === 'end') toEnd(); }
-} else saturday();
+} else { saturday(); if (OPENING) openingToWork(); }

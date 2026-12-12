@@ -84,7 +84,7 @@ export function arrive({ THREE, scene, world, signs = () => null, state, note = 
   const six = ORDER.map((id) => town(id)), cx = six.reduce((n, t) => n + wx(t.c[0]), 0) / 6, cz = six.reduce((n, t) => n + wz(t.c[1]), 0) / 6;
   const cloudMat = new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#eef6fb', emissiveIntensity: 0.35 });
   const big = []; for (let i = 0; i < 8; i++) { const row = i < 4 ? -1 : 1, col = i % 4, x = cx - 260 + col * 175 + (row > 0 ? 70 : 0), z = cz + row * 95, g = cloud(THREE, root, x, 62 + (i % 3) * 9, z, 1.9 + (i % 2) * 0.35, cloudMat, i);
-    big.push({ g, x0: x, z0: z, ox: (x - cx) * 0.55, oz: row * 300, dr: 2 + (i % 3) * 0.8 }); }
+    big.push({ g, x0: x, z0: z, ox: (x - cx) * 0.55, oz: row * 300, dr: 2 + (i % 3) * 0.8 }); }   // both rows go out of the picture (a northern row left at the map's far edge showed only as dark shadows on the water)
   // the low banks: each finished town's own, made of see-through white so that it can thin away
   const banks = finished.map((id, i) => { const t = town(id), mat = new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#eef6fb', emissiveIntensity: 0.35, transparent: true, opacity: 1, depthWrite: false }), g = new THREE.Group(); g.position.set(wx(t.c[0]), 0, wz(t.c[1])); root.add(g);
     const rx = t.r[0] * 6, rz = t.r[1] * 6; for (const [a, b, w, d, y] of [[0, 0, 1.5, 1.4, 14], [-0.45, -0.3, 0.9, 0.9, 20], [0.4, 0.25, 1, 0.9, 19], [0.1, -0.45, 0.8, 0.6, 25]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(rx * w, 9, rz * d), mat); m.position.set(rx * a, y, rz * b); m.castShadow = true; g.add(m); }
@@ -104,7 +104,7 @@ export function arrive({ THREE, scene, world, signs = () => null, state, note = 
   const show = (id, v) => { const p = sign(id); if (p) p.hide = !v; };
   function apply(quiet = false) {
     const kPart = easeOut(T / TIMES.part);
-    big.forEach((c, i) => { const drift = going ? (T - TIMES.part > 0 ? (T - TIMES.part) * c.dr : 0) : 0; c.g.position.set(c.x0 + c.ox * kPart + drift, c.g.position.y, c.z0 + c.oz * kPart); });
+    big.forEach((c, i) => { const drift = going ? (T - TIMES.part > 0 ? (T - TIMES.part) * c.dr : 0) : 0, x = c.x0 + c.ox * kPart + drift; c.g.position.set(cx - 640 + ((((x - (cx - 640)) % 1280) + 1280) % 1280), c.g.position.y, c.z0 + c.oz * kPart); });   // the big clouds drift east and come round again from the west
     banks.forEach((b) => { const k = smooth((T - tTown(b.i)) / TIMES.town); b.g.position.y = k * 28; b.mat.opacity = 1 - k; b.g.visible = k < 1; });
     stretches.forEach((s, i) => s.grow(i < finished.length - 1 ? (T - tTown(i + 1)) / TIMES.town : (T - tLast) / TIMES.last));
     // the signs: hidden under the title and the clouds; each finished town's pops as its bank lifts, the other towns' as the clouds part, the destination's last

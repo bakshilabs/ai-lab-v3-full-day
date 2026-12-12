@@ -428,7 +428,11 @@ function makeRingPlate() { const b = document.createElement('button'); b.classNa
 grip.addEventListener('pointerdown', (e) => startDrag(e, 'move')); pHit.addEventListener('pointerdown', (e) => startDrag(e, 'inside')); handle.addEventListener('pointerdown', (e) => startDrag(e, 'size'));
 pFill.addEventListener('pointerdown', (e) => startDrag(e, 'inside'));   // (backlog plan 7) the ring is moved by dragging anywhere inside it
 const canRing = () => ready && mode === 'high' && ['ring', 'dates', 'arrow', 'result'].includes(step);
-function startDrag(e, kind) { if (!canRing()) return; e.preventDefault(); e.stopPropagation(); if (carry) endCarry();
+// (backlog plan 7) a press inside the ring that lands on a handle's circle is that handle's press, whatever the browser's hit test of the picture says
+// (in the cloud's slow drawing a press on the move handle was found reaching the inside of the ring under it)
+function knobAt(e) { if (!ring) return null; const vr = $('view').getBoundingClientRect(), x = e.clientX - vr.left, y = e.clientY - vr.top, [gx, gy] = toView(ring.x, 0.4, ring.z), [hx, hy] = ringAt(restAngle());
+  if (Math.hypot(x - hx, y - hy) <= 20) return 'size'; if (Math.hypot(x - gx, y - gy) <= 27) return 'move'; return null; }
+function startDrag(e, kind) { if (!canRing()) return; e.preventDefault(); e.stopPropagation(); if (carry) endCarry(); if (kind === 'inside') kind = knobAt(e) || kind;
   const p = landAt(e.clientX, e.clientY); drag = { kind, x0: e.clientX, y0: e.clientY, moved: false, off: p && ring ? [ring.x - p.x, ring.z - p.z] : [0, 0], was: ring ? { ...ring } : null };
   window.addEventListener('pointermove', onDrag); window.addEventListener('pointerup', endDrag, { once: true }); }
 function onDrag(e) { if (!drag) return; if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 7) return;

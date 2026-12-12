@@ -42,7 +42,8 @@ body.pc-debrief #ov > .port, body.pc-quiz #ov > .port, body.pc-debrief #ov > svg
 /* ---- the questions ----------------------------------------------------------------------------------------------------------------------------- */
 .pc-q .dq-ev { background: #fbf6ea; padding: 12px 14px; }
 .pc-q .dq-ev svg { display: block; width: 100%; height: auto; max-height: 300px; }
-.pc-q .dq-ev.is-glow { box-shadow: 0 0 0 6px var(--dq-teal); }   /* the evidence's teal edge for 2 seconds is not hidden by the soft shadow in index.html */
+.pc-q .dq-ev.is-glow { box-shadow: 0 0 0 6px var(--dq-teal); }
+.dq-q.pc-q .dq-place { color: var(--ui-ink-soft); text-shadow: none; }   /* "Question 1 of 3" is on the paper of the sheet now, not on the picture: the white words of index.html are undone here */   /* the evidence's teal edge for 2 seconds is not hidden by the soft shadow in index.html */
 .pc-q .dq-ans { font-size: 18px; min-height: 64px; }
 .pc-q .dq-picans .dq-pic svg { display: block; width: 100%; height: 62px; }
 .pc-q .dq-picans .dq-bar { font-size: 17px; }
