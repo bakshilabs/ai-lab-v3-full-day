@@ -186,7 +186,7 @@ function camTo(v, sec) { const e0 = [...F.s.eye], a0 = [...F.s.at], f0 = F.s.fov
 // the hens wander slowly about their own spot; when they scatter they flap and run, then walk back
 function hensTick(t, dt) { for (const [i, h] of F.hens.entries()) { const u = h.userData; if (u.run > 0) { u.run -= dt; h.position.x += Math.sin(h.rotation.y) * dt * 1.6; h.position.z += Math.cos(h.rotation.y) * dt * 1.6; continue; }
     const home = u.home, a = t * 0.18 + i * 2.1, want = new THREE.Vector3(home.x + Math.sin(a) * 0.5, home.y, home.z + Math.cos(a * 0.8) * 0.4), d = want.clone().sub(h.position);
-    if (d.length() > 0.02) { const turn = Math.atan2(d.x, d.z) - h.rotation.y, short = turn - Math.PI * 2 * Math.round(turn / (Math.PI * 2)); h.rotation.y += short * Math.min(1, dt * 1.5);   // backlog 1.3: the shortest way round, so a hen never spins a whole turn h.position.addScaledVector(d, Math.min(1, dt * 0.6)); } } }
+    if (d.length() > 0.02) { const turn = Math.atan2(d.x, d.z) - h.rotation.y, short = turn - Math.PI * 2 * Math.round(turn / (Math.PI * 2)); /* backlog 1.3: the shortest way round, so a hen never spins a whole turn */ h.rotation.y += short * Math.min(1, dt * 1.5); h.position.addScaledVector(d, Math.min(1, dt * 0.6)); } } }
 function scatter() { F.hens.forEach((h, i) => { h.flap && h.flap(); h.rotation.y = (i ? -2.2 : 2.6); h.userData.run = 0.9; }); sound('cluck'); }
 // the yellow plates breathe a little, and brighten under the pointer
 function platesTick(t) { for (const it of items) { it.plate.visible = it.on; it.halo.visible = it.on; if (!it.on) continue;
