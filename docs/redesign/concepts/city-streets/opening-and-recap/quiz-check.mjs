@@ -27,6 +27,13 @@ const STORED = {
     shuttle: { passed: ['clear', 'rain', 'cones', 'cyclist', 'dog', 'crossing', 'dark', 'dog+rain', 'dog+dark', 'crossing+rain', 'crossing+dark', 'cyclist+rain', 'cyclist+dark', 'cones+rain'], notPassed: ['cones+dark'], untested: ['fog', 'snow', 'ice'] } } };
 const RIGHT = [2, 0, 1], QN = Math.max(1, Math.min(3, +(process.argv[4] || 3)));   // the optional third argument: how many questions to take (1 takes question 1 only)
 const b = await chromium.launch(); const errors = [], report = [];
+// --one-sheet (12 Dec 2026): the check of BACKLOG-4-6-SHARED-PLAN.md section 5.4 with ../../debrief/one-sheet-check.mjs: the record "sample", three questions by four states
+// at 1280x720 and question 1 at 1366x768, into pictures/quiz-rethink/sheet-one-sheet.jpg. Since that day there is no "Try again" and no "Show the question again".
+if (process.argv.includes('--one-sheet')) { const { runOneSheet } = await import('../../debrief/one-sheet-check.mjs');
+  await runOneSheet(b, { out, title: 'City Streets: the question sheet (BACKLOG-4-6-SHARED-PLAN.md 5.4). Rows 1 to 3: questions 1 to 3 at 1280x720. Row 4: question 1 at 1366x768.',
+    open: async (ctx) => { const p = await ctx.newPage(); await p.goto(`${base}?fx=on&at=q1&record=sample`); await p.waitForFunction(() => window.part && document.querySelector('.dq-q'), null, { timeout: 240000 }); return p; },
+    right: (p, k) => RIGHT[k] });
+  await b.close(); srv.close(); process.exit(0); }
 const shot = async (p, name, ms) => { await p.waitForTimeout(ms); for (let k = 1; k <= 3; k++) { try { await p.screenshot({ path: path.join(out, `${name}.jpg`), type: 'jpeg', quality: 82, timeout: 240000 }); console.log('picture', name); return; } catch (e) { console.log('retry', name, e.message); } } };
 // what is cut off by the window, runs under the band or overlaps something else on the question screen
 const measure = (p) => p.evaluate(() => { const bad = [], R = (e) => e.getBoundingClientRect(), W = innerWidth, H = innerHeight, view = R(document.getElementById('view'));
@@ -59,7 +66,6 @@ for (const rec of recs) for (const [w, h] of sizes) {
     await p.locator('.dq-hint').click({ force: true }); await shot(p, `${tag}-2-hint`, 900); m = await measure(p); report.push([tag, 'hint', m]); console.log(tag, 'hint', JSON.stringify(m), '|', await p.locator('#say').innerText());
     const others = [0, 1, 2].filter((i) => i !== RIGHT[k]), other = rec === 'sample' || rec === 'none' ? others[0] : others[1];
     await p.locator('.dq-ans').nth(other).click({ force: true }); await shot(p, `${tag}-3-other`, 900); m = await measure(p); report.push([tag, 'other', m]); console.log(tag, 'other', JSON.stringify(m), '|', await p.locator('#say').innerText());
-    await p.getByRole('button', { name: 'Try again', exact: true }).click({ force: true }); await p.waitForTimeout(400);
     await p.locator('.dq-ans').nth(RIGHT[k]).click({ force: true }); await shot(p, `${tag}-4-meant`, 3800); m = await measure(p); report.push([tag, 'meant', m]); console.log(tag, 'meant', JSON.stringify(m), '|', await p.locator('#say').innerText());
     if (k < QN - 1) { await p.getByRole('button', { name: 'Next question', exact: true }).click({ force: true }); await p.waitForFunction((n) => document.querySelector('.dq-q .dq-place') && document.querySelector('.dq-q .dq-place').textContent.includes(`Question ${n}`), k + 2); } }
   if (STORED[rec]) console.log(rec, 'the record afterwards:', await p.evaluate(() => localStorage.getItem('citystreets.v1')));
