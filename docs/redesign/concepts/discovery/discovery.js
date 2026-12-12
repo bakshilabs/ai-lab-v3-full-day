@@ -22,7 +22,8 @@ const TEAL = '#16a3a3', INK = '#1f2a44';
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// overlays (the ring, the dot, the slip, the book and the card) go inside the kit's page element (.ui) when there is one, because the kit's button look applies only inside it
+const host = () => document.querySelector('.ui') || document.body;
 
 // ---- the small pictures of the three kinds (1.3): an eye for notice, two things side by side for test, an arrow that bends upward for improve ----
 const KIND = {
@@ -126,10 +127,10 @@ const pointOf = (at) => { if (!at) return null; if (Array.isArray(at)) return { 
 const lensOf = (g) => { const r = g.getBoundingClientRect(); return { x: r.left + r.width * 24 / 52, y: r.top + r.height * 22 / 52 }; };
 const shown = (g) => g && !g.hidden && g.getClientRects().length > 0;
 
-function ring(p) { const r = el('div', 'disc-ring'); r.style.left = `${p.x}px`; r.style.top = `${p.y}px`; document.body.append(r);
-  const a = r.animate([{ width: '48px', height: '48px', opacity: 1 }, { width: '96px', height: '96px', opacity: 0 }], { duration: 500, easing: 'ease-out', fill: 'forwards' });
+function ring(p) { const r = el('div', 'disc-ring'); r.style.left = `${p.x}px`; r.style.top = `${p.y}px`; host().append(r);
+  const a = r.animate([{ width: '48px', height: '48px', opacity: 1 }, { width: '82px', height: '82px', opacity: 0.8, offset: 0.55 }, { width: '96px', height: '96px', opacity: 0 }], { duration: 500, easing: 'linear', fill: 'forwards' });
   a.onfinish = () => r.remove(); }
-function fly(p, q) { return new Promise((res) => { const d = el('div', 'disc-dot'); document.body.append(d);
+function fly(p, q) { return new Promise((res) => { const d = el('div', 'disc-dot'); host().append(d);
   const lift = Math.min(160, 60 + Math.hypot(q.x - p.x, q.y - p.y) * 0.25), cx = (p.x + q.x) / 2, cy = Math.min(p.y, q.y) - lift, frames = [];
   for (let i = 0; i <= 16; i++) { const t = i / 16, u = 1 - t; frames.push({ transform: `translate(${u * u * p.x + 2 * u * t * cx + t * t * q.x - 6}px, ${u * u * p.y + 2 * u * t * cy + t * t * q.y - 6}px)`, offset: t }); }
   const a = d.animate(frames, { duration: 600, easing: 'cubic-bezier(.45,.05,.45,1)', fill: 'forwards' });
@@ -146,7 +147,7 @@ function placeSlip(s) { const band = document.querySelector('.band'), view = doc
     vr = view ? view.getBoundingClientRect() : { left: 0, right: innerWidth, width: innerWidth }, top = band ? band.getBoundingClientRect().top : innerHeight;
   s.style.bottom = `${Math.max(14, innerHeight - top + 14)}px`; s.style.maxWidth = `${Math.min(440, vr.width - 28)}px`;
   if (s.dataset.side === 'right') { s.style.right = `${innerWidth - vr.right + 14}px`; s.style.left = 'auto'; } else { s.style.left = `${vr.left + 14}px`; s.style.right = 'auto'; } }
-function showSlip(s) { SLIP = s; document.body.append(s); placeSlip(s);
+function showSlip(s) { SLIP = s; host().append(s); placeSlip(s);
   if (!reduced()) s.animate([{ transform: 'translateY(26px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 340, easing: 'cubic-bezier(.2,.9,.3,1.2)' });
   const stay = () => { if (SLIP !== s) return; if (!QUEUE.length && under(s)) { s.t = setTimeout(stay, 300); return; } leave(s); };
   s.t = setTimeout(stay, 6000); }
@@ -183,14 +184,14 @@ const mk3 = (fn) => (label, kind, onClick) => (fn ? fn(label, kind, onClick) : f
 function cardBox(D, makeBtn, onKeep) {
   const c = D.card || {}, box = el('div', 'disc-fact');
   box.innerHTML = `<div class="disc-fact-pic">${c.pic || ''}</div><h2 class="disc-fact-title">${esc(c.title)}</h2><p class="disc-fact-text">${esc(c.text)}</p><div class="disc-fact-row"></div><div class="disc-fact-back" aria-hidden="true"></div>`;
-  const b = makeBtn(words(D).keepCard, onKeep); b.classList.add('disc-keep'); box.querySelector('.disc-fact-row').append(b); return box; }
+  const b = makeBtn(words(D).keepCard, onKeep); b.classList.add('disc-keep', 'next');   // "Keep the card" is the next press (1.6); the level kit gives .next the turning outline box.querySelector('.disc-fact-row').append(b); return box; }
 // shows the card large. fromGlass: it lifts from the glass and turns face up (the closing, or the map after a replay); otherwise it simply opens (from the book)
 function showCard(D, makeBtn, fromGlass) { return new Promise((res) => {
   const shade = el('div', 'disc-shade disc-shade-card'), g = glassIn(), from = fromGlass && shown(g) ? lensOf(g) : null; let closing = false;
   const close = async () => { if (closing) return; closing = true;
     if (from && !reduced()) { const r = box.getBoundingClientRect(); await box.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${from.x - (r.left + r.width / 2)}px, ${from.y - (r.top + r.height / 2)}px) scale(.06)`, opacity: 0.2 }], { duration: 500, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {}); if (g) pop(g, D, null); }
     shade.remove(); res(); };
-  const box = cardBox(D, makeBtn, close); shade.append(box); document.body.append(shade);
+  const box = cardBox(D, makeBtn, close); shade.append(box); host().append(shade);
   shade.addEventListener('click', (e) => { if (e.target === shade && !from) close(); });
   if (!from || reduced()) { box.querySelector('.disc-fact-back').remove(); if (fromGlass) sound.card(); return; }
   if (g) g.classList.add('dg-give');
@@ -231,7 +232,7 @@ function openBook(D, O) {
     b.setAttribute('aria-label', (D.card && D.card.title) || ''); b.onclick = () => { shade.style.visibility = 'hidden'; showCard(D, (l, f) => btn3(l, 'sun', f), false).then(() => { shade.style.visibility = ''; }); }; place.append(b); }
   else { const enough = shareOf(D, st) >= 0.75; place.append(el('div', 'disc-facedown'), el('p', 'disc-cardsays', esc(!finished && enough ? W.cardNotFinished : finished ? W.cardNeedsMore : W.cardNeedsBoth))); }
   right.append(place);
-  const body = el('div', 'disc-book-body'); body.append(left, right); book.append(head, body); shade.append(book); document.body.append(shade);
+  const body = el('div', 'disc-book-body'); body.append(left, right); book.append(head, body); shade.append(book); host().append(shade);
   shade.addEventListener('click', (e) => { if (e.target === shade) close(); }); document.addEventListener('keydown', key);
 }
 

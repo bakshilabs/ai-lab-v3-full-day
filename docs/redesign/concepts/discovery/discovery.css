@@ -33,26 +33,28 @@
 .disc-kind { flex: none; display: grid; place-items: center; width: 34px; height: 34px; color: #16a3a3; }
 .disc-kind svg { width: 30px; height: 30px; }
 
-/* ---- the book (1.5) and the card (1.6): laid over the page, with the page dimmed behind ---- */
+/* ---- the book (1.5) and the card (1.6): laid over the page, with the page dimmed behind ----
+   The book is at most 900 pixels wide. Section 1.5 asks for at most 500 high; with two-line sentences three levels in one column need about 560, so the sheet
+   grows to fit its words (clear words come before the space they sit in, owner 1 Dec 2026) and scrolls only if the window itself is too small. */
 .disc-shade { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 16px; background: rgba(31, 42, 68, .45); }
-.disc-book { box-sizing: border-box; width: min(900px, 100vw - 48px); max-height: min(500px, 100vh - 32px); overflow: auto; padding: 16px 24px 18px; background: var(--dc-paper); border: 2px solid var(--dc-edge); border-radius: 18px; box-shadow: 0 14px 40px rgba(31, 42, 68, .28); color: var(--dc-ink); font-family: var(--ui-body, system-ui, sans-serif); }
+.disc-book { box-sizing: border-box; width: min(900px, 100vw - 48px); max-height: calc(100vh - 32px); overflow: auto; padding: 16px 24px 18px; background: var(--dc-paper); border: 2px solid var(--dc-edge); border-radius: 18px; box-shadow: 0 14px 40px rgba(31, 42, 68, .28); color: var(--dc-ink); font-family: var(--ui-body, system-ui, sans-serif); }
 .disc-book-head { display: flex; align-items: center; gap: 16px; }
-.disc-book-title { flex: 1; margin: 0; font: 800 24px/1.15 var(--ui-display, var(--ui-body, system-ui, sans-serif)); }
+.disc-book .disc-book-title { flex: 1; margin: 0; font: 800 24px/1.15 var(--ui-display, var(--ui-body, system-ui, sans-serif)); }
 .disc-book-head .disc-shut { flex: none; }
 .disc-book-body { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 32px; margin-top: 4px; }
 .disc-col { display: flex; flex-direction: column; }
-.disc-level h3 { margin: 10px 0 4px; font: 800 17px/1.2 var(--ui-display, var(--ui-body, system-ui, sans-serif)); }
+.disc-book .disc-level h3 { margin: 8px 0 2px; font: 800 17px/1.2 var(--ui-display, var(--ui-body, system-ui, sans-serif)); }
 .disc-level ul { list-style: none; margin: 0; padding: 0; }
-.disc-level li { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; margin: 5px 0; font: 600 15px/1.3 var(--ui-body, system-ui, sans-serif); }
+.disc-level li { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; margin: 4px 0; font: 600 15px/1.25 var(--ui-body, system-ui, sans-serif); }
 .disc-mark { display: grid; place-items: center; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; }
 .disc-mark svg { width: 15px; height: 15px; }
 .is-found .disc-mark { background: #16a3a3; color: #fff; }
 .is-open .disc-mark { border: 2px dashed #9aa6b8; }
 .is-open .disc-line { color: var(--dc-soft); }
-/* the place of the fact card, at the bottom right */
-.disc-cardplace { margin-top: auto; padding-top: 12px; display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; }
+/* the place of the fact card, at the bottom right (under the right-hand column, which holds the fewer levels) */
+.disc-cardplace { padding-top: 14px; display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; }
 .disc-facedown { width: 58px; height: 76px; box-sizing: border-box; border: 2px dashed #b9c4cc; border-radius: 9px; background: repeating-linear-gradient(45deg, #f1f6f7 0 6px, #e6eef0 6px 12px); }
-.disc-cardsays { margin: 0; font: 600 15px/1.3 var(--ui-body, system-ui, sans-serif); color: var(--dc-soft); }
+.disc-book .disc-cardsays { margin: 0; font: 600 15px/1.3 var(--ui-body, system-ui, sans-serif); color: var(--dc-soft); }
 .disc-cardbtn { display: block; width: 104px; height: 78px; padding: 0; overflow: hidden; background: #fff; border: 4px solid var(--ui-sun, #ffd257); border-radius: 10px; box-shadow: 0 5px 0 var(--ui-ink, #1f2a44); cursor: pointer; }
 .disc-cardpic, .disc-cardpic svg { display: block; width: 100%; height: 100%; }
 
@@ -60,8 +62,8 @@
 .disc-fact { position: relative; box-sizing: border-box; width: min(520px, 100vw - 32px); padding: 16px 18px 18px; background: var(--dc-paper); border: 2px solid var(--dc-edge); border-radius: 18px; box-shadow: 0 16px 44px rgba(31, 42, 68, .32); color: var(--dc-ink); transform-style: preserve-3d; }
 .disc-fact-pic { height: min(363px, calc(100vh - 390px)); aspect-ratio: 4 / 3; margin: 0 auto; border-radius: 10px; overflow: hidden; }
 .disc-fact-pic svg { display: block; width: 100%; height: 100%; }
-.disc-fact-title { margin: 12px 0 6px; font: 800 24px/1.15 var(--ui-display, var(--ui-body, system-ui, sans-serif)); }
-.disc-fact-text { margin: 0; font: 600 18px/1.35 var(--ui-body, system-ui, sans-serif); }
+.disc-fact .disc-fact-title { margin: 12px 0 6px; font: 800 24px/1.15 var(--ui-display, var(--ui-body, system-ui, sans-serif)); }
+.disc-fact .disc-fact-text { margin: 0; font: 600 18px/1.35 var(--ui-body, system-ui, sans-serif); }
 .disc-fact-row { display: flex; justify-content: flex-end; margin-top: 12px; }
 .disc-fact-back { position: absolute; inset: -2px; border-radius: 18px; border: 2px solid #9fd3d3; background: radial-gradient(circle at 50% 50%, #ffffff 0 14%, transparent 15%), repeating-linear-gradient(45deg, #d6eeee 0 12px, #c3e5e5 12px 24px); }
 

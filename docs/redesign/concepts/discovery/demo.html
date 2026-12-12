@@ -37,8 +37,8 @@ const LV = ['A', 'B', 'C', 'D', 'E'], KINDS = [['notice', 5, 'noticed'], ['test'
 const D = {
   game: 'demo', key: 'demo.discovery.v1',
   events: LV.flatMap((L, i) => KINDS.map(([kind, points, verb]) => ({ id: `${L.toLowerCase()}.${kind}`, level: i + 1, points, kind,
-    why: `Sample why for level ${L}: you ${verb} something that mattered here, said in one full sentence.`,
-    clue: `Sample clue for level ${L}: where to look again for this, never the answer itself.` }))),
+    why: `Sample: you ${verb} the thing that mattered most in level ${L}.`,
+    clue: `Sample clue: look again closely at the thing in level ${L}.` }))),
   card: { title: 'Sample fact card title', text: 'Sample text of the fact card. In a game this is forty to sixty words of a real fact about the game\'s subject, written by the Sonnet writer. It does not repeat a quiz question. This sample is about as long as the real text will be, so that the size of the card can be judged.',
     pic: `<svg viewBox="0 0 400 300"><rect width="400" height="300" fill="#bfe3f4"/><rect y="200" width="400" height="100" fill="#7cc35a"/><rect x="40" y="120" width="120" height="90" fill="#c9573d"/><path d="M30 124 100 70 170 124z" fill="#8e3a28"/><rect x="85" y="160" width="30" height="50" fill="#5a2a1e"/><rect x="230" y="150" width="34" height="60" fill="#6b4a2e"/><circle cx="247" cy="130" r="40" fill="#2e9b5a"/><rect x="300" y="170" width="50" height="40" fill="#3f78b5"/><rect x="0" y="232" width="400" height="10" fill="#a98a5e"/></svg>` },
 };
