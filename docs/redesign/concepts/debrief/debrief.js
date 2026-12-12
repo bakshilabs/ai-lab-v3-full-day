@@ -125,16 +125,18 @@ export function question({ number = 1, of = 3, evidence = {}, ask = '', kind = '
       const floorY = Math.min(innerHeight, par.bottom, band && band.getBoundingClientRect().height ? band.getBoundingClientRect().top : innerHeight) - 16;
       const ah = floorY - ev.getBoundingClientRect().top - num(ss.paddingBottom) - num(ss.borderBottomWidth) - padY;
       const gap = num(bs.columnGap) || 20, inner = body.clientWidth;
-      const picMin = () => { if (kind !== 'pictures' || !btns.length) return 0; const g = num(getComputedStyle(list).columnGap) || 12; return btns.length * Math.max(num(getComputedStyle(btns[0]).minWidth), 120) + (btns.length - 1) * g; };
+      const picMin = () => { if (kind !== 'pictures' || !btns.length) return 0; const g = num(getComputedStyle(list).columnGap) || 12, bc = getComputedStyle(btns[0]);
+        const one = (num(getComputedStyle(scr).getPropertyValue('--dq-pic-min')) || 180) + (bc.boxSizing === 'border-box' ? 0 : num(bc.borderLeftWidth) + num(bc.borderRightWidth) + num(bc.paddingLeft) + num(bc.paddingRight)); return btns.length * one + (btns.length - 1) * g; };
       if (!after) after = afterCopy() || false; copy = after;
       const both = (width) => { const a = lay(evin, width); if (!copy) return a; const b = lay(copy.ci, width); return { w: Math.max(a.w, b.w), h: Math.max(a.h, b.h), off: Math.max(a.off, b.off) }; };
       const minFont = Math.min(smallest(evin), copy ? smallest(copy.ci) : 99), floor = minFont < 99 ? Math.min(1, 14 / minFont) : 0;
-      const search = (side) => { const aw = inner - gap - Math.max(side, picMin()) - padX; if (aw <= 0 || ah <= 0) return null;
+      const search = (side) => { const aw = inner - gap - side - padX; if (aw <= 0 || ah <= 0) return null;
         evin.style.width = 'max-content'; const most = Math.ceil(evin.offsetWidth); const natural = Math.min(aw, Math.max(most, Math.min(400, aw)));
         let best = null; const tryW = (w) => { const m = both(`${w}px`); const sc = Math.min(1, aw / m.w, ah / m.h); if (!best || sc > best.sc + 0.001) best = { width: w, sc, aw, ...m }; };
         tryW(natural); if (best.sc < 1) { for (const f of [0.6, 0.75, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2, 2.5, 3]) if (Math.round(aw * f) !== natural && aw * f < Math.max(most, aw) * 1.01) tryW(Math.round(aw * f)); if (most > aw) tryW(most); }
         return best; };
-      let best = search(320); if (best && best.sc < floor) { const b2 = search(300); if (b2 && b2.sc > best.sc) best = b2; }
+      // a row of picture answers keeps its cards at least --dq-pic-min wide while that leaves the evidence at 14 pixels or more; otherwise the column narrows to 320 and then 300
+      let best = null; for (const side of [...new Set([Math.max(320, picMin()), 320, 300])]) { const b2 = search(side); if (b2 && (!best || b2.sc > best.sc + 0.001)) best = b2; if (best && best.sc >= floor - 0.001) break; }
       if (!best) return;
       const m = both(`${best.width}px`); scale = Math.max(Math.min(1, best.aw / m.w, ah / m.h), floor);
       evin.style.width = `${best.width}px`; evin.style.transform = scale < 1 || m.off > 0.5 ? `translate(${m.off * scale}px, 0) scale(${scale})` : '';

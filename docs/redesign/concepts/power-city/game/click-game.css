@@ -28,3 +28,6 @@
 
 /* "Start again from the beginning?" is a question the child must answer: its paper keeps a pale edge but no dark edge or button shadow */
 .ask { border: 2px solid #d8cdb4; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+
+/* the round button is 48 by 48 pixels in every game (BACKLOG-4-6-SHARED-PLAN.md, section 3.3): the kit's .btn would make it 56 pixels tall */
+.press-corner-btn.btn { min-height: 0; padding: 0; }

@@ -34,7 +34,7 @@ body.home .step small { display: block; margin-top: 5px; font: 700 17px/1 var(--
 
 /* ---- 7 Dec 2026: what can be pressed pops out, and less clutter (../CLICK-AUDIT.md) --------------------------------------------------------------------------
    The bar above each part is gone (its buttons are in the round corner button), and the seven squares show only on the start screen, as plain words. */
-.cs-home-title { position: absolute; left: 22px; top: 18px; z-index: 3; display: flex; align-items: center; gap: 14px; pointer-events: none; color: #fff; font: 800 44px/1.05 var(--ui-display); text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7); }   /* white words with a thin dark edge (owner, 8 Dec 2026) */
+.cs-home-title { position: absolute; left: 22px; top: 74px; z-index: 3; display: flex; align-items: center; gap: 14px; pointer-events: none; color: #fff; font: 800 44px/1.05 var(--ui-display); text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7); }   /* white words with a thin dark edge (owner, 8 Dec 2026); top 74px (was 18) so that it stands under the round globe button and its words (12 Dec 2026) */
 .cs-home-title[hidden] { display: none; }
 .cs-home-title .n { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: #d9603a; color: #fff; font: 800 30px/1 var(--ui-display); text-shadow: none; }   /* the number of the game: a round mark, as on the start page of the AI Lab */
 .cs-home-title small { display: block; margin-top: 4px; font: 700 20px/1.1 var(--ui-body); }
