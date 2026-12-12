@@ -48,14 +48,13 @@
    from its top. A pale paper ground with a thin pale edge and a soft shadow: it tells, so it has no yellow and no dark outline. In reading order: "Question 1 of 3",
    the lead-in before the first question, the question, and under it the evidence on the left with the answers on the right and Florence's words under the answers.
    A game's cls may dress the paper (pins, a clipboard, a book page) but does not change the order or the places inside it. */
-:root { --dq-ev-w: 400px; --dq-ev-h: 250px; }
 .dq-q { position: absolute; top: 16px; left: 24px; right: 24px; bottom: auto; z-index: 4; box-sizing: border-box; max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px;
   padding: 14px 20px 18px; background: #fffaf0; color: var(--ui-ink); border: 2px solid #e6dcc6; border-radius: 16px; box-shadow: 0 12px 32px rgba(20, 28, 48, .30); pointer-events: auto; }
 .dq-place { margin: 0; align-self: flex-start; font: 700 15px/1.1 var(--ui-body); color: var(--ui-ink-soft); background: none; border: 0; box-shadow: none; text-shadow: none; padding: 0; }
 .dq-lead { margin: 0; font: 600 17px/1.3 var(--ui-body); color: var(--ui-ink); }
 .dq-ask { margin: 0 0 4px; font: 800 24px/1.2 var(--ui-display); color: var(--ui-ink); }
-.dq-body { display: grid; grid-template-columns: var(--dq-ev-w) minmax(0, 1fr); gap: 20px; align-items: start; }
-.dq-ev { position: relative; box-sizing: border-box; width: var(--dq-ev-w); max-height: var(--dq-ev-h); overflow: hidden; padding: 10px 12px; background: #fff; border-radius: 12px; transition: box-shadow 200ms; }
+.dq-body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: start; }   /* the evidence's width is set by debrief.js: its own size, or less when the room is smaller */
+.dq-ev { position: relative; box-sizing: border-box; overflow: hidden; padding: 10px 12px; background: #fff; border-radius: 12px; transition: box-shadow 200ms; }
 .dq-evin { transform-origin: 0 0; }
 .dq-ev.is-glow { box-shadow: 0 0 0 6px var(--dq-teal); }   /* owner, 8 Dec 2026: no glow; the evidence is picked out by a crisp teal edge for 2 seconds */
 .dq-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -147,4 +146,6 @@ body[data-dq="on"] .say:empty, body[data-dq="on"] #say:empty { display: none; }
 .dq-answers.dq-pictures .dq-ans.is-fold { max-height: none !important; max-width: 0 !important; flex: 0 0 0; padding-left: 0; padding-right: 0; }
 .dq-ans.is-meant { transform: none; animation: none; }
 .dq-hint.is-on { background-color: #fff3c9; }
-@media (max-height: 700px) { :root { --dq-ev-h: 200px; } .dq-ask { font-size: 22px; } }
+@media (max-height: 700px) { .dq-ask { font-size: 22px; } }
+/* the hidden copy that debrief.js measures the evidence's size after the answer on: no animation, so that it is measured as it ends */
+.dq-measure, .dq-measure * { animation: none !important; transition: none !important; }

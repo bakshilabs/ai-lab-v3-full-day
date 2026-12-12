@@ -3,7 +3,7 @@
 //   node debrief-check.mjs shot <query> <width> <height> <name>     one picture of the game opened with ?<query>, for example "at=debrief&record=sample"
 //   node debrief-check.mjs sizes                                     the debrief and the three questions at 1280x720, 1366x768, 1920x1080 and 1024x768, with the words that are under 14 pixels, cut or covered
 //   node debrief-check.mjs play <sample|none|changed> [width] [height]   plays the ending with the mouse: the debrief, a card enlarged and a card under the pointer, then the questions:
-//                                                     question 1 answered as Florence meant, question 2 with another answer then "Try again", question 3 with another answer then "Go on";
+//                                                     question 1 answered as Florence meant, question 2 with another answer and then the answer Florence meant, question 3 with another answer then "Go on";
 //                                                     and a second run in which "Skip the questions" is pressed on question 1. "changed" is a record in which Homes was not played
 //                                                     and a plan was changed in Power, put in the device's memory as a level would put it there.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
@@ -48,7 +48,7 @@ if (what === 'play') { const [rec = 'sample', w = 1280, h = 720] = args, tag = `
   await clickAns(p, 0); await shot(p, `${tag}-06-q1-meant`, 1800); console.log('q1 meant', await audit(p));
   await click(p, 'Next question'); await shot(p, `${tag}-07-q2-asked`, 2500); console.log('q2', await audit(p));
   await clickAns(p, 2); await shot(p, `${tag}-08-q2-other-hint`, 1500); console.log('q2 hint', await audit(p));
-  await click(p, 'Try again'); await shot(p, `${tag}-09-q2-try-again`, 800); await clickAns(p, 1); await shot(p, `${tag}-10-q2-meant`, 1800); console.log('q2 meant', await audit(p));
+  await clickAns(p, 1); await shot(p, `${tag}-10-q2-meant`, 1800);   // the question never leaves the sheet (12 Dec 2026): the other answers stay pressable after a hint console.log('q2 meant', await audit(p));
   await click(p, 'Next question'); await shot(p, `${tag}-11-q3-asked`, 2500); console.log('q3', await audit(p));
   await clickAns(p, 1); await shot(p, `${tag}-12-q3-other-hint`, 1500);
   // "Go on" after a hint leads on at once

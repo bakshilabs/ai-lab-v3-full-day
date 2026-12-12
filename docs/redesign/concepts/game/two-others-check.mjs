@@ -13,6 +13,6 @@ const right = await p.evaluate(async () => { const nb = await import('./notice-b
 const others = [0, 1, 2].filter((i) => !right.includes(i)); await p.waitForTimeout(4000);
 await p.locator('.dq-ans').nth(others[0]).click({ force: true }); await p.waitForTimeout(600);
 await p.locator('.dq-ans').nth(others[1]).click({ force: true }); await p.waitForTimeout(3500);
-console.log('Florence:', (await p.locator('#say').innerText()).slice(0, 120));
+console.log('Florence:', (await p.locator('.dq-q .dq-fb').innerText()).slice(0, 120));
 await p.screenshot({ path: path.join(here, 'pictures/quiz-rethink/two-others-q2.jpg'), type: 'jpeg', quality: 82 });
 console.log('page errors:', errors.length ? errors : 'none'); await b.close(); srv.close();

@@ -302,3 +302,14 @@ Item E (the lifted branch at the jetty) and item G (the proof of the toys) for l
 - Condition 5, judged by looking at `branch-half.jpg`, `panel-half.jpg`, `clock-half.jpg`, `canoe-half.jpg`, `post-half.jpg` and `lily-0-half.jpg` in each level's `pictures/close-toys/clo-t-1/`. No toy has a yellow fill, an outline or the turning outline. The yellow in the bench pictures of level 3 is on the game's own targets and the bottle, which can be pressed. The branch picture shows the ring of its drip on the water.
 - What the pictures cannot show. The panel's rock of 0.01 radians cannot be seen in a still picture. The post and the lily in level 6 are small and far off at Spotter's step, so their movement is hard to see. Whether any of the toys can be noticed, and how they sound, is still for someone who plays. This is the plan's own question for the owner.
 - In level 4 the script printed "(the pole did not push; going on)". This does not touch the proof. The script waits for the low look at the pool and for the level to be ready before it looks for the canoe. The canoe was on show and answered, as `canoe-half.jpg` shows. The most likely reason is that the pole's push had already ended before the script began to wait for it.
+
+## Search for "next picture" after its removal (backlog plan 4.1, 12 December 2026)
+
+After "Show the next picture" was removed from Night Cameras and from the evidence lines at dawn, the whole game folder was searched again for "next picture" and for `'next'`. What was found:
+- `game/game.js`: the sample records of `readyBefore()` hold `checks: []`, with no `'next'`, so nothing had to be removed there. The other `'next'` in `game.js` is the message a level sends when the child moves on, which is a different thing.
+- `levels/1-night-cameras/photos.js`: the comments at its top and for photograph 3 still speak of the "next pictures". The `photos[n].next` picture arrays are kept on purpose, because the dawn visits use them as their stand-in clips.
+- `levels/1-night-cameras/BRIEF.md` and the level's play script comments still describe the check as it was. They are records and were left as they are.
+- Every other `'next'` in the levels is the `?next=` address or the `{ wildlife: 'next' }` message, not the removed check.
+- An old record that still lists `'next'` among a photograph's checks is read without error: Night Cameras only tests for `'guide'` and `'compare'`, and the dawn's `evidenceFor()` no longer looks for `'next'`, so the entry is ignored.
+
+The toy proof above lists a `clock` toy in Rain on the River. That clock was removed on 12 December 2026 (backlog plan 6), and `levels/3-rain-on-the-river/toyshot.mjs` now checks only the panel.

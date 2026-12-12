@@ -60,7 +60,7 @@ export async function runOneSheet(b, { out, title, open, right, other, next, rea
       const step = async (st, ms) => { const n = `one-${w}x${h}-q${k + 1}-${st}`; await p.waitForTimeout(ms);
         for (let t = 1; t <= 3; t++) { try { await p.screenshot({ path: path.join(out, `${n}.jpg`), type: 'jpeg', quality: 82, timeout: 240000 }); break; } catch (e) { console.log('retry', n, e.message); } }
         const m = await measureSheet(p); bands.push(m.band); names.push(n);
-        lines.push(`${n}: ${m.bad.length ? m.bad.join('; ') : 'pass'} (band ${m.band}, evidence drawn at ${m.scale} of ${m.evNat.join('x')} with smallest word ${m.evMin}px, sheet ${m.sheet})`); console.log(lines[lines.length - 1]); };
+        lines.push(`${n}: ${m.bad.length ? m.bad.join('; ') : 'pass'} (band ${m.band}, evidence drawn at ${m.scale} of ${m.evNat.join('x')} with smallest word ${m.evMin}px, drawn at ${m.evMin ? (m.evMin * m.scale).toFixed(1) : '-'}px, sheet ${m.sheet})`); console.log(lines[lines.length - 1]); };
       if (ready) await ready(p, k);
       const r = await right(p, k); let o = other ? await other(p, k) : -1; if (o < 0) { const n = await p.locator('.dq-q').last().locator('.dq-ans').count(); const rs = [].concat(r); for (let i = 0; i < n; i++) if (!rs.includes(i)) { o = i; break; } }
       await step('1-asked', k === 0 ? 6000 : 2500);
