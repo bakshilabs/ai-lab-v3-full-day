@@ -1,0 +1,292 @@
+Games 4–6 | Consolidated Improvement Backlog | December 2026
+
+This working backlog will consolidate playtest feedback and agreed production decisions for Robot Farm (Game 4), Game 5 and Game 6. It uses the same format as Sky Routes. Game 4 entries below reflect the current Robot Farm review; Games 5 and 6 will be added as feedback is received.
+
+General feedback for Games 4–6
+
+
+Scope
+ | Improvement point
+ | Why it matters
+ | Proposed solution
+ | Priority
+ | Games 4–6: Rewards
+ | Implement discovery points consistently.
+ | The agreed exploration, replay and progress layer is missing from Robot Farm, Wildlife Detective and Power City.
+ | Use the shared discovery-point system in every game. Award points for genuine discovery, careful checking and meaningful decisions; explain each reward and never gate core progression.
+ | Critical
+ | Games 4–6: World entry
+ | Make the world map, completed-world state and travel into each game accurate and magical.
+ | The opening view lacks atmosphere, does not always show City Streets, and several travel moments feel rough rather than rewarding.
+ | Show the full completed route, add music/atmosphere, and use one polished transition language for travel between locations.
+ | Critical
+ | Games 4–6: Navigation
+ | Use the City Streets hamburger menu across the catalogue.
+ | Returning to the map or earlier games should not depend on which game the player is in.
+ | Provide one persistent top-left menu in every game, with access to the world map and completed games.
+ | Critical
+ | Games 4–6: Visual quality
+ | Fix character, object and environment animation defects systematically.
+ | Observed glitches include faces, boat/water layering, hovering objects, crops, bridge characters and transition animation.
+ | Complete one cross-game visual regression pass rather than treating each report as an isolated defect.
+ | Critical
+ | Games 4–6: Input clarity
+ | Make required actions and control modes obvious.
+ | Several interactions read as a click but require holding, dragging or a hidden control relationship; players cannot tell whether they succeeded.
+ | Use clear action labels, consistent click/hold conventions, visible progress and immediate confirmation. Provide reset or undo for adjustable tools.
+ | Critical
+ | Games 4–6: Instructions
+ | Put the player in control of instructional pace.
+ | Essential instructions advance before they can be read, particularly in Power City, creating confusion that carries into later questions.
+ | Use a consistent instruction pattern with ‘Next’ and ‘Back’; never auto-advance essential reading. Where an activity is unfamiliar, include a brief interactive orientation.
+ | Critical
+ | Games 4–6: Information design
+ | Use plain labels and only display information that has a clear task purpose.
+ | Unexplained counters, clocks, status colours, forecast values and terms compete for attention and make the activities harder to understand.
+ | Remove decorative or non-functional data. Translate retained information into child-friendly labels and show its consequence at the moment it matters.
+ | Critical
+ | Games 4–6: Feedback and recovery
+ | Show what the system observed, what the player decided and how to correct a weaker result.
+ | Players can finish a task without understanding the evidence or without a route to revisit mistakes.
+ | Make observations, choices and outcomes visible. Add review loops where accuracy matters, and show which items need another look without giving away the answer.
+ | Critical
+ | Games 4–6: Quiz layout
+ | Place each question together with its answer choices.
+ | Questions repeatedly sit at the bottom beside a guide character, separated from the A, B and C options.
+ | Adopt one unified quiz panel across all games: question first, choices directly below or beside it, then feedback.
+ | Critical
+ | Games 4–6: Quiz purpose
+ | Assess transferable learning and AI literacy, not unreliable recall.
+ | Questions can refer to optional or poorly understood earlier actions, so a wrong answer may reflect memory or unclear gameplay rather than learning.
+ | Use questions about evidence, prediction, classification, trade-offs, automation limits and when a person needs to intervene. Where route-specific, use the player’s own actions.
+ | Critical
+ | Games 4–6: Release standard
+ | Run a complete child-facing QA pass before the next playtest.
+ | The reported defects span launch, instruction, interaction, animation, scoring, recap and quiz states.
+ | Test each full route on mouse and touch, including mistakes, retries, alternate selections and closing sequences. Confirm language, animations, input behaviour and totals work together.
+ | Critical
+ | 
+Scope
+ | Improvement point
+ | Why it matters
+ | Proposed solution
+ | Priority
+ | Game 4: Whole game
+ | Implement discovery points.
+ | The intended point system is absent, so there is no extra reason to explore, retry or pursue a better outcome.
+ | Apply the agreed discovery-point approach to Robot Farm. Reward genuine discoveries and successful rechecks, not routine clicks; show the reason for each award and do not lock progression behind a total.
+ | Critical
+ | Game 4: Arrival map
+ | Make the opening world view more magical, accurate and complete.
+ | The map lacks atmosphere and does not show City Streets among the completed games.
+ | Add music and a more rewarding world-map arrival. Update the world state so all completed games, including City Streets, are represented accurately.
+ | Should change
+ | Game 4: Navigation
+ | Make the in-game menu available throughout the catalogue.
+ | City Streets has a top-left hamburger menu for previous games and returning; Robot Farm does not appear to offer the same control.
+ | Roll out one consistent top-left menu across every game, including a route back to the world map and completed games.
+ | Critical
+ | Game 4: Visual QA
+ | Fix the recurring character-rendering glitches.
+ | The farmer robot and dog appear to twitch or glitch at the start; the robot face glitches again in Training Table and Water Predictor.
+ | Resolve the character/face animation defects across the whole route before child testing. Treat this as a visual regression issue, not a one-scene fix.
+ | Critical
+ | Game 4: Training Table
+ | Keep the blue-tomato example and extend the activity.
+ | The blue tomato is memorable and useful, but the whole activity takes about a minute.
+ | Retain the blue tomato and add a third vegetable/classification example with a distinct teaching purpose, so the player has a little more practice before moving on.
+ | Should change
+ | Game 4: Weed Hunt
+ | Make the robot’s view, task and player choice clear.
+ | The player cannot see what the robot is assessing, why some crops appear in mud, or what ‘pick it up’ means. Children currently explain the choice rather than the game teaching it.
+ | Show the robot’s scan/view explicitly, label the decision and explain the consequence. Make muddy crops a deliberate, meaningful case: either require the player to resolve it or remove it from the scene.
+ | Critical
+ | Game 4: Weed Hunt
+ | Add a clear review-and-recovery loop.
+ | A 14/18 result gives no way to find, understand or correct the four mistakes.
+ | Show which plants need a second look, allow the player to revisit them, then confirm a complete solution. Reward accurate checking, not only first-pass speed.
+ | Critical
+ | Game 4: Water Predictor
+ | Improve bed targeting and clickable spacing.
+ | The rear beds, particularly the third leek bed, are hard to select and inspect for dry soil.
+ | Separate beds visually and enlarge or clarify hit areas. Ensure all soil checks can be identified and selected as easily as the front row.
+ | Critical
+ | Game 4: Water Predictor
+ | Use farming-accurate watering timing.
+ | The activity shows watering at night, whereas the intended farming rule here is early-morning watering.
+ | Change the visual sequence and copy so watering occurs in the early morning, or explain a deliberate exception if one is ever used.
+ | Should change
+ | Game 4: Drip’s Diary
+ | Explain Drip’s role, the diary and the hand-off between automation and human checking.
+ | It is unclear what the diary updates after a forecast change, why Drip is useful if a person always checks soil, and how colour/status information becomes an instruction to water.
+ | State what Drip monitors, what it predicts or recommends, and what the person must verify or decide. Make the forecast-to-diary-to-watering chain visible.
+ | Critical
+ | Game 4: Drip’s Diary
+ | Make the rain effect and its location clear on first encounter.
+ | It is only clear on the second day that rain affects two of six beds and therefore changes which beds should be watered.
+ | Preview rainfall directly on the affected beds before the player decides. Use a short first-time explanation and a visible connection between clouds, forecast and watering advice.
+ | Critical
+ | Game 4: Crop Doctor
+ | Preserve the diagnostic interaction and its discovery-led teaching.
+ | This was a strong, enjoyable activity: examining front and back of leaves teaches the required behaviour through play.
+ | Keep the dynamic. Polish only the initial prompt so children know they can inspect each plant, while retaining the satisfaction of discovering the front/back comparison.
+ | Keep
+ | Game 4: New Season Harvest
+ | Fix start and harvesting animation defects.
+ | The opening animation glitches; harvested fruit piles behind the cart as if it is hovering instead of being loaded.
+ | Smooth the launch transition and animate picked fruit into the cart or an obvious collection container. Test the full harvest loop at normal play speed.
+ | Critical
+ | Game 4: Harvest Super quiz
+ | Place questions with the answer choices and personalise recall questions to the player’s route.
+ | The question remains visually disconnected from its three answers. A question about muddy crops made no sense because the player had not selected one in Weed Hunt.
+ | Use one unified quiz panel. Only ask about an event the player actually experienced; otherwise ask an equivalent concept question based on their own choices.
+ | Critical
+ | Game 4: Pacing and learning
+ | Keep the 35-minute adult playtime purposeful while strengthening weak decision loops.
+ | The full game took around 35 minutes, but some key activities are too short or unclear. The strongest activity teaches through doing.
+ | Extend Training Table and add review/decision loops where needed, rather than adding passive time. Use child testing to check that the robot-training, prediction and human-oversight ideas are understood.
+ | Should change
+ | 
+ | 
+ | 
+ | 
+ | 
+ | Game 5 and Game 6 findings
+
+
+Scope
+ | Improvement point
+ | Why it matters
+ | Proposed solution
+ | Priority
+ | Game 5: Whole game
+ | Implement discovery points.
+ | The agreed exploration and replay layer is absent.
+ | Apply the shared discovery-point system to meaningful observations, evidence links and successful case-board reasoning. Show why points were awarded; do not block progress behind them.
+ | Critical
+ | Game 5: Arrival
+ | Fix the flooded-boat look and opening animation glitch.
+ | The starting image looks as if the boat has filled with water and begins with a visual defect.
+ | Correct water layering and the opening transition before release.
+ | Critical
+ | Game 5: Night Cameras
+ | Remove ‘Show me the next picture’.
+ | The control does nothing, creates false evidence and is referenced later as though it mattered.
+ | Scrap this dynamic and remove every later reference to it, including the closing lesson/debrief.
+ | Critical
+ | Game 5: Follow Ripple
+ | Make the player’s role, controls and success feedback explicit.
+ | It is unclear whether the player is steering or paddling the boat, what action is required and whether two attempts succeeded.
+ | State the player’s task before the activity; show the boat-control relationship and give immediate, visible feedback after each choice.
+ | Critical
+ | Game 5: Rain on the River
+ | Remove the fixed 12:30 lab clock.
+ | The prominent clock looks meaningful but has no connection to the task.
+ | Remove it unless time becomes a named, functional part of the activity.
+ | Should change
+ | Game 5: Whole Picture
+ | Repair the movable, resizable evidence ring.
+ | Dragging glitches; the ring can become too large and cannot be reduced, preventing a precise answer.
+ | Stabilise drag/resize behaviour, set sensible size limits and offer reset or undo. Confirm the selected area clearly.
+ | Critical
+ | Game 5: Evidence journey
+ | Make each activity generate understandable evidence for the final aerial diagnosis.
+ | Only Rain on the River made the oxygen/weed problem clear; Night Cameras and Follow Ripple did not establish what the player should notice.
+ | Give each activity a clear evidence finding and surface it after completion. Test whether Rain on the River should come earlier, or whether the other two activities need stronger guided noticing first.
+ | Critical
+ | Game 5: Case Board
+ | Connect available evidence to the theories and retain the strong case-board concept.
+ | Without understood findings from earlier activities, only water-sample evidence can be placed meaningfully.
+ | Unlock or highlight evidence cards from the player’s actual findings; show why each supports or challenges a theory. Keep the board itself, which is well made.
+ | Critical
+ | Game 5: River at Dawn
+ | Make ‘Walk On’ a simple click action.
+ | A click appears not to work; the player has to hold the button.
+ | Change to a standard click, or label it as a hold action with progress feedback if holding is genuinely necessary.
+ | Critical
+ | Game 5: River at Dawn
+ | Fix the walking-on-water and hovering-bridge visuals.
+ | The lead character appears to walk on water; bridge characters hover and add nothing to the story.
+ | Use visible waders/welly boots or shallow-water staging, and remove the hovering bridge people unless they gain a clear story function.
+ | Critical
+ | Game 5: Final quiz
+ | Assess learning and AI literacy, not fragile memory of earlier scenes.
+ | A later question about Spotter depends on remembering a first activity. Players who missed evidence cannot answer reliably.
+ | Use three questions about observation, evidence, model limits or investigation choices. Base questions on the route the player actually completed.
+ | Critical
+ | Game 5: Progression
+ | Make the investigation coherent before extending or polishing it.
+ | The case has a strong premise, but broken links between mini-games make the final diagnosis feel under-supported.
+ | Prioritise the evidence chain, controls and feedback before adding length. Child-test whether players can explain the river problem and the evidence behind it.
+ | Critical
+ | Game 5: Release QA
+ | Run a full visual and interaction regression pass.
+ | Opening, drag controls, buttons and character/bridge animation each have observed defects.
+ | Test every activity from launch to debrief, including failed and corrected evidence selections, at mouse and touch input sizes.
+ | Critical
+ | Game 6: Whole game
+ | Implement discovery points.
+ | The same agreed exploration and replay layer remains absent.
+ | Apply the shared system to meaningful forecasting, demand, storage and blackout decisions. Give immediate reasoned feedback, without gating progression.
+ | Critical
+ | Game 6: Arrival
+ | Make the world-map state and travel animation complete, magical and smooth.
+ | City Streets is missing from the world view; the bus moves erratically, weakening the transition into Power City.
+ | Show the full completed-world progression, add atmosphere/music and replace the back-and-forth bus motion with one clean travel sequence.
+ | Critical
+ | Game 6: Characters
+ | Fix Amara’s face-rendering glitch.
+ | A visible character defect appears immediately after arrival.
+ | Repair the animation before broader playtesting.
+ | Critical
+ | Game 6: Weather Watch
+ | Rewrite the jar objective.
+ | ‘How can you make this jar stay empty?’ conflicts with jars that are visibly full.
+ | Use a direct task such as ‘Test during the night and empty each jar’, matched to the actual mechanic.
+ | Should change
+ | Game 6: Instruction system
+ | Give players control over instruction pace across Demand Detective, Battery Boss, Grid Balancer and Blackout Challenge.
+ | Text moves on before it can be read, so players begin activities without understanding the rules.
+ | Use a persistent ‘Next’ control and a ‘Back’ option for instruction panels. Do not auto-advance essential reading.
+ | Critical
+ | Game 6: Battery Boss
+ | Introduce the activity and explain pollution before it affects a decision.
+ | The animation does not first show what is movable or what the player is trying to achieve; pollution appears without an established cause.
+ | Add a short interactive orientation. Explain the power source, including fossil-fuel generation, and show how it relates to pollution before asking for a trade-off.
+ | Critical
+ | Game 6: Grid Balancer
+ | Clarify terms, options and forecast behaviour.
+ | ‘Jars wasted’ and ‘rest’ are unexplained; forecast information jumps around and makes an already complex task harder to follow.
+ | Use plain labels and a short worked example. Replace the jumping forecast panel with a stable display; explain each status and its consequence.
+ | Critical
+ | Game 6: Blackout Challenge
+ | Explain the rules and decision dynamics before the challenge begins.
+ | Fast instructions and unclear mechanics make it difficult to understand what a good solution is.
+ | Use the shared paced instruction system, then one safe practice decision with feedback before the real challenge.
+ | Critical
+ | Game 6: Quiz layout
+ | Place the question above or directly beside the three answers.
+ | Questions appear below near Lauren, separated from A, B and C options. This problem now recurs across the catalogue.
+ | Use one unified quiz panel with question, answers and feedback visually grouped in every game.
+ | Critical
+ | Game 6: Quiz purpose
+ | Use learning and AI-literacy questions, not recall questions made unreliable by unclear activities.
+ | If the activities are not understood, three recall questions do not measure learning.
+ | Ask about forecasting, trade-offs, automation limits and human decisions, using the player’s own completed route where possible.
+ | Critical
+ | Game 6: Pacing
+ | Protect the useful 40-minute length by reducing confusion rather than simply shortening the game.
+ | The adult run took about 40 minutes partly because activities had to be retried to understand them.
+ | Retest duration after instructions, concepts and interface are clear. Keep decision-rich play; remove only confusion-driven repetition.
+ | Should change
+ | Game 6: Release QA
+ | Complete full-route copy, animation and interaction QA.
+ | Multiple instruction, animation, wording and layout defects affect first comprehension.
+ | Test launch, all instruction states, each energy-system branch, forecast updates, blackout result and final quiz before child playtesting.
+ | Critical
+ | 
+ | 
+ | 
+ | 
+ | 
+ | 
