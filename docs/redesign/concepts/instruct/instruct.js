@@ -131,10 +131,13 @@ export function pages(list, opts = {}) {
     if (n > 1) els.push(dots());
     if (p.tryIt && !opened[i] && safe(p.tryIt.ready)) opened[i] = true;
     if (p.tryIt && !opened[i]) {
-      const b = button(W.showMe, `${nextClass} ins-showme`, async () => {
+      const b = button(W.showMe, 'ins-showme', async () => {
         if (busy || playing[i] || over) return; const me = i; playing[me] = true; b.classList.add('ins-playing');
         try { await safe(p.tryIt.showMe); } finally { playing[me] = false; if (!over && i === me) { opened[me] = true; drawTray(); } }
       });
+      // on a tryIt page the most likely next press is the practice thing in the picture, so "Show me" is still: the main button's size and yellow,
+      // with no turning outline and no shine (main session, 12 Dec 2026). It is not 'sun', so no game's code chooses it as the next press
+      b.dataset.pressOwn = ''; b.dataset.press = 'quiet'; b.dataset.pressShine = 'no'; b.dataset.pressRing = 'no';
       b.dataset.instruct = 'showme'; if (playing[i]) b.classList.add('ins-playing'); els.push(b);
     } else {
       const isLast = i === n - 1, b = button(isLast && last ? last : W.next, `${nextClass} ins-next`, () => { if (isLast) end('done'); else go(i + 1); });

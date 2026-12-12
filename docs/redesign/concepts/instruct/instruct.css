@@ -8,6 +8,14 @@
 .btn.ins-small:hover { translate: 0 -2px; scale: 1; transform: none; box-shadow: 0 6px 0 var(--ui-ink, #1f2a44); background: #ffdc78; }
 .btn.ins-small:active { translate: 0 3px; box-shadow: 0 1px 0 var(--ui-ink, #1f2a44); }
 
+/* "Show me": the size of the game's main button, yellow and still, with no turning outline and no shine, because on a tryIt page the most likely next
+   press is the practice thing in the picture. instruct.js marks it data-press="quiet" with data-press-own and does not give it the class "sun". */
+.btn.ins-showme { background: var(--ui-sun, #ffd257); cursor: pointer; }
+.btn.ins-showme[data-press="quiet"]::before, .btn.ins-showme[data-press="quiet"]::after { content: none; }
+.btn.ins-showme[data-press="quiet"] { animation: none; outline: none; }
+.btn.ins-showme:hover { translate: 0 -2px; scale: 1; transform: none; background: #ffdc78; }
+.btn.ins-showme:active { translate: 0 3px; }
+
 /* "Show me" keeps its place in the band while its demonstration plays, but cannot be pressed and has no effects */
 .btn.ins-showme.ins-playing { visibility: hidden; }
 
