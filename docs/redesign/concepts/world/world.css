@@ -1,0 +1,15 @@
+/* The shared world files' own look (docs/redesign/BACKLOG-4-6-SHARED-PLAN.md, sections 2.4 and 2.5). arrive.js and title.js add this sheet to the page themselves. */
+
+/* ---- a sign pops in: it grows past its size and settles (the stage places a sign with translate(-50%, -100%), which is kept) ---- */
+.plate.world-pop { animation: world-pop 0.45s cubic-bezier(.2, 1.6, .4, 1) both; transform-origin: 50% 100%; }
+@keyframes world-pop { 0% { transform: translate(-50%, -100%) scale(0.2); opacity: 0; } 60% { opacity: 1; } 100% { transform: translate(-50%, -100%) scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .plate.world-pop { animation: none; } }
+
+/* ---- the title beat: the game's name and one large "Start" over the cloud-covered world; nothing else on the screen ---- */
+body[data-world-title="on"] .band, body[data-world-title="on"] .press-corner, body[data-world-title="on"] .plates,
+body[data-world-title="on"] .press-title, body[data-world-title="on"] #label, body[data-world-title="on"] .world-tools { display: none !important; }
+.world-title { position: absolute; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px; pointer-events: none; }
+.world-title h1 { margin: 0; font: 800 84px/1 var(--ui-display); letter-spacing: 0.01em; color: #fff; text-align: center;
+  text-shadow: 0 4px 0 rgba(20, 28, 48, .85), 0 0 4px rgba(20, 28, 48, .75), 0 0 2px rgba(20, 28, 48, .9); }
+.world-title .world-start { pointer-events: auto; min-width: 240px; min-height: 76px; font: 800 34px/1 var(--ui-display); padding: 16px 44px 18px; border-radius: 20px; }
+@media (max-height: 700px) { .world-title h1 { font-size: 70px; } }

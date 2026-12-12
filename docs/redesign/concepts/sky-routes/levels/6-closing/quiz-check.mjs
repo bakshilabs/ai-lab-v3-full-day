@@ -37,6 +37,15 @@ const PLAN = {
   noway: { from: 2, right: [null, null, [0]], other: [null, null, [1, 2]] },
 };
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); const errors = [], report = [], said = [];
+// --one-sheet (12 Dec 2026): the check of BACKLOG-4-6-SHARED-PLAN.md section 5.4 with ../../../debrief/one-sheet-check.mjs: the record "sample", three questions by four
+// states at 1280x720 and question 1 at 1366x768, into pictures/quiz-rethink/sheet-one-sheet.jpg. Since that day there is no "Try again" and no "Show the question again".
+if (process.argv.includes('--one-sheet')) { const { runOneSheet } = await import('../../../debrief/one-sheet-check.mjs');
+  await runOneSheet(b, { out, title: 'Sky Routes: the question sheet (BACKLOG-4-6-SHARED-PLAN.md 5.4). Rows 1 to 3: questions 1 to 3 at 1280x720. Row 4: question 1 at 1366x768.',
+    open: async (ctx) => { const p = await ctx.newPage(); await p.addInitScript(`try { localStorage.removeItem('skyroutes.v1'); } catch (e) {}`);
+      await p.goto(`${base}?fx=on&at=q1&record=sample`, { timeout: 300000 }); await p.waitForFunction(() => window.ready && document.querySelector('.dq-q'), null, { timeout: 300000 }); return p; },
+    right: (p, k) => PLAN.sample.right[k], other: (p, k) => PLAN.sample.other[k],
+    next: async (p, k) => { await p.getByRole('button', { name: 'Next question', exact: true }).click({ force: true }); await p.waitForFunction((n) => window.sky.step === `q${n}` && document.querySelector('.dq-q'), k + 2); } });
+  await b.close(); srv.close(); process.exit(0); }
 const shot = async (p, name, ms) => { await p.waitForTimeout(ms); for (let k = 1; k <= 3; k++) { try { await p.screenshot({ path: path.join(out, `${name}.jpg`), type: 'jpeg', quality: 82, timeout: 240000 }); console.log('picture', name); return; } catch (e) { console.log('retry', name, e.message); } } console.log('FAILED picture', name); };
 // what is cut off by the window, runs under the band, overlaps something else, or has words under 14 pixels on the question screen
 const measure = (p) => p.evaluate(() => { const bad = [], R = (e) => e.getBoundingClientRect(), W = innerWidth, H = innerHeight, view = R(document.getElementById('view'));
@@ -79,7 +88,6 @@ for (const rec of recs) for (const [w, h] of sizes) { const plan = PLAN[rec];
       if (j > 0) { await p.goto(`${base}?fx=on&at=q${k + 1}${stored ? '' : `&record=${rec}`}`, { timeout: 300000 }); await p.waitForFunction(() => window.ready && document.querySelector('.dq-q'), null, { timeout: 300000 }); await p.waitForTimeout(4000); }
       await p.locator('.dq-ans').nth(others[j]).click({ force: true }); await shot(p, `${tag}-3-${nm}`, 900); m = await measure(p); report.push([tag, nm, m]); console.log(tag, nm, JSON.stringify(m), '|', await say(p)); said.push([tag, nm, await say(p)]);
       if (await p.locator('.dq-ans.is-meant').count()) console.log('  NOTE: the other answer was taken as the one Florence was looking for', tag); }
-    await p.getByRole('button', { name: 'Try again', exact: true }).click({ force: true }); await p.waitForTimeout(400);
     const meant = plan.right[k][plan.right[k].length - 1]; await p.locator('.dq-ans').nth(meant).click({ force: true }); await shot(p, `${tag}-4-meant`, 3600); m = await measure(p); report.push([tag, 'meant', m]);
     const okMeant = await p.locator('.dq-ans').nth(meant).evaluate((e) => e.classList.contains('is-meant')); if (!okMeant) { m.bad.push(`answer ${meant + 1} was not taken as meant`); }
     console.log(tag, 'meant', JSON.stringify(m), '|', await say(p)); said.push([tag, 'meant', await say(p)]);

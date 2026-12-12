@@ -61,5 +61,7 @@ export function buildMap({ words, onGo }) {
   let diveK = -1;
   s.tick = (t) => { world.tick(t); const k = 0.5 + 0.5 * Math.sin(t * 2.2); glowMat.opacity = 0.16 + 0.22 * k; ring.material.opacity = 0.35 + 0.5 * k; ring.position.y = 1.2 + k * 1.5;
     if (diveK >= 0) { const e = smooth(diveK), f = smooth(clamp(diveK * 1.3)); s.eye = mix3(MAP.eye, LOW.eye, e); s.at = mix3(MAP.at, LOW.at, f); s.fov = lerp(MAP.fov, LOW.fov, e); piece.scale.setScalar(lerp(9, 1.6, e)); you.hide = diveK > 0.05; for (const q of signs) q.hide = diveK > 0.05; } };
-  return { s, signs, you, piece, setDive: (k) => { diveK = k; if (k > 0.2) setSun(PIECE[0], PIECE[1], 80); }, MAP, LOW };
+  // (backlog plan 3.2, place 1) the light moves to the brook before the dive, eased over its first half second, never in one frame part-way through it
+  const sunMix = (e) => setSun(lerp(-150, PIECE[0], e), lerp(40, PIECE[1], e), lerp(360, 80, e));
+  return { s, signs, you, piece, setDive: (k) => { diveK = k; }, sunMix, MAP, LOW };
 }

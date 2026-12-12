@@ -70,9 +70,11 @@ export function person(parent, o = {}) {
   if (st === 'long') { box(head, 0, 0.08, -0.22, 0.54, 0.5, 0.1, hair); for (const s of [-1, 1]) box(head, s * 0.27, 0.12, -0.05, 0.06, 0.42, 0.34, hair); }
   if (st === 'bun') box(head, 0, 0.56, -0.18, 0.22, 0.2, 0.2, hair);
   if (st === 'curly') { for (const [x, z] of [[-0.2, 0.1], [0.2, 0.1], [0, -0.1], [-0.22, -0.15], [0.22, -0.15]]) box(head, x, 0.52, z, 0.18, 0.14, 0.18, hair); }
-  if (o.hat) { box(head, 0, 0.5, -0.01, 0.56, 0.2, 0.52, o.hat); box(head, 0, 0.66, -0.01, 0.16, 0.1, 0.16, '#f2ece0'); box(head, 0, 0.42, 0.0, 0.58, 0.07, 0.54, '#f2ece0'); }
-  if (o.cap) { box(head, 0, 0.52, -0.02, 0.56, 0.14, 0.52, o.cap); box(head, 0, 0.47, 0.3, 0.42, 0.04, 0.2, o.cap); if (o.capBand) box(head, 0, 0.47, -0.02, 0.57, 0.04, 0.53, o.capBand); }
-  if (o.bakerHat) { box(head, 0, 0.6, -0.02, 0.5, 0.3, 0.46, '#fbf8f0'); box(head, 0, 0.82, -0.02, 0.6, 0.16, 0.56, '#fbf8f0'); }
+  // (backlog plan section 4.1) no block of a hat, cap or baker's hat has a face in the same place as a face of the head, of the hair or of another
+  // block of the hat: each is made a little larger than what it covers (checked for every look by a small script; see game/NOTES.md)
+  if (o.hat) { box(head, 0, 0.5, -0.015, 0.58, 0.2, 0.54, o.hat); box(head, 0, 0.66, -0.01, 0.16, 0.1, 0.16, '#f2ece0'); box(head, 0, 0.42, 0.0, 0.6, 0.07, 0.58, '#f2ece0'); }
+  if (o.cap) { box(head, 0, 0.52, -0.02, 0.58, 0.16, 0.55, o.cap); box(head, 0, 0.465, 0.3, 0.42, 0.04, 0.2, o.cap); if (o.capBand) box(head, 0, 0.47, -0.02, 0.6, 0.04, 0.57, o.capBand); }
+  if (o.bakerHat) { box(head, 0, 0.6, -0.02, 0.52, 0.3, 0.46, '#fbf8f0'); box(head, 0, 0.82, -0.02, 0.6, 0.16, 0.56, '#fbf8f0'); }
   // a lantern of copper and glass, with a warm light inside, carried in the left hand
   let lantern = null; if (o.lantern) { lantern = new THREE.Group(); lantern.position.set(0, -0.7, 0.08); lantern.scale.setScalar(1.55); LA.add(lantern); box(lantern, 0, -0.06, 0, 0.04, 0.12, 0.04, '#8a4a2a');
     box(lantern, 0, -0.18, 0, 0.26, 0.05, 0.26, '#b8683a'); box(lantern, 0, -0.5, 0, 0.28, 0.06, 0.28, '#b8683a'); box(lantern, 0, -0.34, 0, 0.2, 0.26, 0.2, AMBER, G(AMBER, 2.8)); for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(lantern, x * 0.12, -0.34, z * 0.12, 0.03, 0.28, 0.03, '#8a4a2a'); }
@@ -130,9 +132,9 @@ export function citizen(parent, i, o = {}) { const r = (n) => (Math.sin(i * 12.9
 // Volt, Kit's dog: a sandy dog with dark ears that wags and barks
 export function dog(parent) { const root = new THREE.Group(); parent.add(root); const g = new THREE.Group(); root.add(g); const fur = '#d9a35e', dark = '#6a4428';
   box(g, 0, 0.5, 0, 0.36, 0.34, 0.8, fur); for (const [x, z] of [[-0.12, 0.3], [0.12, 0.3], [-0.12, -0.3], [0.12, -0.3]]) box(g, x, 0.18, z, 0.1, 0.36, 0.1, fur);
-  const head = new THREE.Group(); head.position.set(0, 0.72, 0.42); g.add(head); box(head, 0, 0.08, 0.04, 0.32, 0.3, 0.32, fur); box(head, 0, 0.0, 0.24, 0.18, 0.14, 0.16, '#f0d2a8'); box(head, 0, 0.04, 0.33, 0.07, 0.06, 0.03, INK);
+  const head = new THREE.Group(); head.position.set(0, 0.72, 0.42); g.add(head); box(head, 0, 0.08, 0.04, 0.32, 0.3, 0.32, fur); box(head, 0, 0.005, 0.24, 0.18, 0.14, 0.16, '#f0d2a8'); box(head, 0, 0.04, 0.33, 0.07, 0.06, 0.03, INK);
   for (const s of [-1, 1]) { box(head, s * 0.18, 0.18, 0.0, 0.06, 0.2, 0.14, dark); box(head, s * 0.08, 0.14, 0.2, 0.05, 0.06, 0.02, INK); }
-  const collar = box(g, 0, 0.66, 0.34, 0.34, 0.06, 0.08, '#e0503a'); collar.castShadow = false;
+  const collar = box(g, 0, 0.66, 0.345, 0.34, 0.06, 0.08, '#e0503a');   // (backlog plan 4.5) the muzzle and the collar no longer share a face with the head collar.castShadow = false;
   const tail = new THREE.Group(); tail.position.set(0, 0.62, -0.4); g.add(tail); box(tail, 0, 0.12, -0.04, 0.07, 0.3, 0.07, fur).rotation.x = -0.5;
   const hit = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1, 1.1), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = 0.5; root.add(hit);
   let wag = 0, bark = 0; const phase = Math.random() * 5;

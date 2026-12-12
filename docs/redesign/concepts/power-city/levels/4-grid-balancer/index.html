@@ -136,7 +136,10 @@
   /* backlog plan section 7.3: during an evening with the forecast the "Now" marker stands at the left edge of the card of the hour that is running
      and steps from card to card; its word stands just above that card, at the foot of the paper roll, and its line runs down the card's left edge */
   .nowm.oncard::before { top: 0; height: 72px; }
-  .nowm.oncard b { margin: 0 0 0 6px; }
+  .nowm.oncard b { margin: 0 0 0 6px; color: var(--ui-ink, #1f2a44); text-shadow: none; }
+  /* the fixed row is narrower than the sliding strip was at 1280 wide, so a card's words may take three lines: they are set a little closer so that
+     the third line is whole inside the card (the words are never shortened) */
+  .rcard { padding: 1px 4px 1px 3px; line-height: 1.0; }
   /* PROUD-PLAN round 2, item 11.2: the "Waiting" tags, the row of leaves and the jar gauge only tell: no box, white words with the thin dark edge */
   .wtag span { background: none; border: 0; box-shadow: none; color: var(--pc-white); text-shadow: var(--pc-halo); }
   .wtag i { display: none; }

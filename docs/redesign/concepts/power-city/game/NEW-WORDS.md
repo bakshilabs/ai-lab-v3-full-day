@@ -26,3 +26,11 @@ The builder made the places for these words but did not write them. A writer wri
 - **What is there now.** The joining word is shown once, large, between the cards. The second card's sentence no longer repeats it, so it now begins in lower case: "the Old Engine ran in … and made pollution." or "the Old Engine never ran." The first card ends with a comma.
 - **What the words must say.** For each case the board can show (something waited and the Old Engine never ran; something waited and the Old Engine ran; nothing waited), how the first card should end and how the second card should begin, so that the first card, the joining word and the second card read as one thought with the joining word said only once. The writer also says whether the second card starts with a capital letter.
 - **Room.** Each card is about 210 pixels wide at 1280 by 720, and grows only as tall as its words.
+
+## 5. Backlog plan W39, W40 and W41: the forecast in Grid Balancer (not yet put in)
+
+The first pass of the backlog plan made the forecast cards stand still, but Florence's sentence still changes at the start of every hour of the evening (`hourChanged()` in `levels/4-grid-balancer/level.js`). Plan section 7.3 points 5 and 6 replace it with these three pieces, which the writer has not written yet.
+
+- **W39.** A second, bright line on the 20:00 card, shown after the 20:00 hour has passed on the first evening with the forecast. It must say what really happened at 20:00: no gust came. Room: one line inside a card about 175 pixels wide.
+- **W40.** Florence's one sentence for the whole of an evening without the forecast: keep the balance level, and give the plants their lamps when there is light to spare.
+- **W41.** Florence's one sentence for the whole of an evening with the forecast: the same as W40, and look one card ahead.

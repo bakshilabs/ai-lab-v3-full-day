@@ -306,7 +306,8 @@ async function travel() {
   if (step !== 'map') return; step = 'dive'; ready = false; counts.moveOn++; beep(660, 0.1); setActs([]); ui({ say: [], tray: [] });
   waited(T.dive + T.ride + T.rise);
   boatSound = boatHum(); boatSound.start();
-  await tw(T.dive, (k) => { MAP.setDive(k); veil.style.opacity = String(Math.max(0, (k - 0.45) / 0.55)); });
+  // (backlog plan 3.2, place 1) the light of the map moves to the brook as the dive begins, eased over the first half second
+  await Promise.all([tw(0.5, (k) => MAP.sunMix(k * k * (3 - 2 * k))), tw(T.dive, (k) => { MAP.setDive(k); veil.style.opacity = String(Math.max(0, (k - 0.45) / 0.55)); })]);
   ride();
 }
 
@@ -316,6 +317,8 @@ async function ride(direct) {
   ambience('dawn-mist', 'brookLanding', { weed: true });
   const v0 = bowView(0); setCam(v0); setBoat(...v0.boat); fam.visible = false;
   R.animals.ducks?.forEach((d) => d.scale.setScalar(RIDE.duckScale));   // (repair 4) the ducks' size, set when the ride begins
+  // (backlog plan 3.2, place 2) the mist veil stays closed while the reserve draws two settled frames; only then does the ride's clock start and the veil open
+  if (!direct) { veil.style.transition = 'none'; veil.style.opacity = '1'; await frames(2); await settled(veil); }
   veil.style.transition = 'opacity 1.4s ease'; requestAnimationFrame(() => { veil.style.opacity = '0'; });
   let deerDone = false, frogDone = false, duckDone = false, oarT = 0, oarSide = 1, flyT = -1;
   // the boat pulls away gently, glides at one speed, and slows to the stage

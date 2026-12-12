@@ -3,18 +3,10 @@
    19:00. The scene stays in view round it and is never dimmed. The line and the pegs are only alive: no yellow and no button look. */
 
 /* while the debrief or a question shows, Florence's band is lower, so that the picture has room for the board; the round pictures and their threads rest */
-body.pc-debrief .band, body.pc-quiz .band { height: 156px; min-height: 156px; padding-top: 6px; padding-bottom: 8px; }
-body.pc-debrief .say, body.pc-quiz .say { max-width: 900px; }
-body.pc-quiz .say { font-size: 21px; line-height: 1.25; }                 /* Florence's question is never smaller than 20 pixels */
-/* her greeting and the first question are two paragraphs: inside the game's frame (40 pixels shorter) they ran past the bottom of the window, so while
-   the questions show her box takes all the width the "Skip the questions" button leaves, and the band is a little taller (the same on every question) */
-body.pc-quiz .band { height: 176px; min-height: 176px; }
-/* (10 Dec 2026, QUIZ-RETHINK.md) Florence's longest replies (question 1 with a second day, question 2 when the Old Engine ran) need more lines than 176
-   pixels hold: the band grows to fit her words rather than cutting them off, and the question screen stands at the top of the picture, so that the
-   evidence does not move when the band grows */
-body.pc-quiz .band { height: auto; }
-.pc-q .dq-ev, .pc-q .dq-side { align-self: start; }
-body.pc-quiz .say { flex: 1 1 0; max-width: none; }
+body.pc-debrief .band { height: 156px; min-height: 156px; padding-top: 6px; padding-bottom: 8px; }
+body.pc-debrief .say { max-width: 900px; }
+/* (12 Dec 2026) the question, the evidence, the answers and Florence's words stand on one sheet that ../../../debrief/debrief.css lays
+   (BACKLOG-4-6-SHARED-PLAN.md, section 5); this sheet keeps only their dressing, and the band keeps its normal height and holds no words while a question is open */
 body.pc-quiz .tray { flex: 0 0 auto; }
 body.pc-debrief #ov > .port, body.pc-quiz #ov > .port, body.pc-debrief #ov > svg, body.pc-quiz #ov > svg { opacity: 0; pointer-events: none; }
 .tray > .btn.pc-right { margin-left: auto; }
@@ -48,10 +40,9 @@ body.pc-debrief #ov > .port, body.pc-quiz #ov > .port, body.pc-debrief #ov > svg
 .dq-big { top: 56px; }
 
 /* ---- the questions ----------------------------------------------------------------------------------------------------------------------------- */
-.dq-q.pc-q { top: 64px; bottom: 12px; grid-template-columns: minmax(0, 1.3fr) minmax(300px, 1fr); }
 .pc-q .dq-ev { background: #fbf6ea; padding: 12px 14px; }
 .pc-q .dq-ev svg { display: block; width: 100%; height: auto; max-height: 300px; }
-.pc-q .dq-place { padding: 4px 10px 5px; background: rgba(251, 246, 234, .94); border-radius: 8px; }
+.pc-q .dq-ev.is-glow { box-shadow: 0 0 0 6px var(--dq-teal); }   /* the evidence's teal edge for 2 seconds is not hidden by the soft shadow in index.html */
 .pc-q .dq-ans { font-size: 18px; min-height: 64px; }
 .pc-q .dq-picans .dq-pic svg { display: block; width: 100%; height: 62px; }
 .pc-q .dq-picans .dq-bar { font-size: 17px; }
@@ -64,8 +55,7 @@ body.pc-debrief #ov > .port, body.pc-quiz #ov > .port, body.pc-debrief #ov > svg
 /* ---- the evidence of the three questions as thought through again (10 Dec 2026, ../../QUIZ-RETHINK.md). Every caption and label is plain words with
    no outline, pill, box or yellow fill, and none is smaller than 14 pixels ---------------------------------------------------------------------- */
 .pc-qnote { margin: 0 0 8px; font: 700 16px/1.25 var(--ui-body); color: var(--ui-ink-soft); }
-/* question 1: the four sky cards of day 1 in one row; the evidence takes more of the width, because four cards stand side by side */
-.dq-q.pc-q.pc-qq1 { grid-template-columns: minmax(0, 1.75fr) minmax(290px, 1fr); }
+/* question 1: the four sky cards of day 1 in one row */
 .pc-skies { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .pc-sky { display: flex; flex-direction: column; gap: 4px; padding: 8px 8px 9px; background: #fffdf6; border: 1px solid #ddd2b8; border-radius: 8px; }
 .pc-sky-name { font: 800 18px/1.1 var(--ui-display); color: var(--ui-ink); }
@@ -119,5 +109,5 @@ body.pc-debrief #ov > .port, body.pc-quiz #ov > .port, body.pc-debrief #ov > svg
 
 
 /* a big screen (1920 by 1080): the board and the questions are drawn larger, so that they fill the picture as they do on a laptop */
-@media (min-width: 1600px) and (min-height: 950px) { .pc-hang { zoom: 1.3; } .dq-q.pc-q { left: 80px; right: 80px; top: 90px; bottom: 40px; }
-  .pc-q .dq-ans { font-size: 21px; } .pc-q .dq-picans .dq-bar { font-size: 20px; } .pc-q .dq-picans .dq-pic svg { height: 90px; } .pc-q .dq-ev svg { max-height: 460px; } .pc-q .dq-place { font-size: 21px; } }
+@media (min-width: 1600px) and (min-height: 950px) { .pc-hang { zoom: 1.3; }
+  .pc-q .dq-ans { font-size: 21px; } .pc-q .dq-picans .dq-bar { font-size: 20px; } .pc-q .dq-picans .dq-pic svg { height: 90px; } .pc-q .dq-ev svg { max-height: 460px; } }

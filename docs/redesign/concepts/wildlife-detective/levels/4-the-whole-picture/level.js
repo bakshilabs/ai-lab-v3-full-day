@@ -59,7 +59,9 @@ const WORDS = {
   kinds: { cameras: 'what the cameras saw', ripple: 'where Ripple went', water: 'the water', air: 'the picture from the air' },
   notTested: 'Not tested',
   legend: ['Oxygen in the water', 'Plenty for fish', 'Enough for fish', 'Too little for fish'],                               // the band names of level 3
-  most: 'most of the reserve',                                                                                                 // (builder)
+  most: 'most of the reserve',
+  // (backlog plan 7) the plan's working names for the ring's buttons; the writer gives the final words (NEW-WORDS.md, G1 to G7)
+  smaller: 'Smaller', larger: 'Larger', undo: 'Undo', again: 'Start again', confirm: 'This is the place', makeSmaller: 'Make it smaller', tryAgain: 'Try again', goOn: 'Go on',                                                                                                 // (builder)
 };
 const KINDS = ['cameras', 'ripple', 'water', 'air'];
 const NUM = ['none', 'one', 'two', 'three', 'four'];
@@ -352,7 +354,8 @@ const handle = mkKnob('handle', 'M-11 0 H11 M-11 0 l5 -5 M-11 0 l5 5 M11 0 l-5 -
 const ghost = el('circle', { class: 'ghost', r: 40 }); ghost.style.display = 'none';
 const NOTES = [523.25, 659.25, 783.99, 1046.5];
 
-const R0 = 8, RMIN = 3, RMAX = 75, LARGE = 34;
+// (backlog plan 7) the largest ring is 40, not 75: the middle stays in the picture and at least three quarters of the rim is inside it (fitRing)
+const R0 = 8, RMIN = 3, RMAX = 40, LARGE = 34, RSTEP = 3;
 const ringPts = (x, z, r, n = 72) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2; return toView(x + Math.cos(a) * r, 0.4, z + Math.sin(a) * r); });
 const pathOf = (pts) => `M${pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L')} Z`;
 // a point of the ring at a world angle: 0 is east (the far side, at the top), pi/2 south (right), pi west (near, at the bottom), -pi/2 north (left)
@@ -376,7 +379,9 @@ function drawRing() { const show = mode === 'high' && !!ring; svg.style.display 
   threadEls.forEach((t, i) => { const a = 0.3 + i * 0.27, [sx, sy] = ringAt(a), px = kx + (i - 1.5) * 44, py = ky + 54;
     t.line.setAttribute('d', `M${sx.toFixed(1)} ${sy.toFixed(1)} C${sx.toFixed(1)} ${(sy - 40).toFixed(1)} ${px.toFixed(1)} ${(py + 40).toFixed(1)} ${px.toFixed(1)} ${py.toFixed(1)} L${kx.toFixed(1)} ${ky.toFixed(1)}`);
     t.line.classList.toggle('lit', threads[t.k]); tpics[i].setAttribute('transform', `translate(${px.toFixed(1)} ${py.toFixed(1)})`); tpics[i].classList.toggle('lit', threads[t.k]); });
-  const [gx, gy] = clampV(ringAt(-Math.PI * 0.78)), [hx, hy] = clampV(ringAt(Math.PI * 0.78)); grip.setAttribute('transform', `translate(${gx.toFixed(1)} ${gy.toFixed(1)})`); handle.setAttribute('transform', `translate(${hx.toFixed(1)} ${hy.toFixed(1)})`);
+  // (backlog plan 7) the move handle sits at the ring's middle; the size handle is on the rim, under the pointer while it is dragged, and at rest at the
+  // point of the rim nearest the picture's middle, so that it is never off the ring, off the picture or under the legend
+  const [gx, gy] = toView(ring.x, 0.4, ring.z), [hx, hy] = ringAt(drag && drag.kind === 'size' && drag.ang != null ? drag.ang : restAngle()); grip.setAttribute('transform', `translate(${gx.toFixed(1)} ${gy.toFixed(1)})`); handle.setAttribute('transform', `translate(${hx.toFixed(1)} ${hy.toFixed(1)})`);
   // the four arrows round the ring, and the child's arrow drawn on the land
   for (const [k, a] of Object.entries(DIRS)) { const b = arrowBtns[k]; if (!b) continue; b.style.display = showArrows ? '' : 'none'; if (!showArrows) continue;
     const [cx, cy] = toView(ring.x, 0.4, ring.z), [ex, ey] = ringAt(a), ang = Math.atan2(ey - cy, ex - cx), out = 34, [bx, by] = clampV([ex + Math.cos(ang) * out, ey + Math.sin(ang) * out], 40);
@@ -384,6 +389,12 @@ function drawRing() { const show = mode === 'high' && !!ring; svg.style.display 
   if (arrow) { const [cx, cy] = toView(ring.x, 0.4, ring.z), [ex, ey] = ringAt(DIRS[arrow], ring.r + 1), ang = Math.atan2(ey - cy, ex - cx), L = 64, w = 11, hx2 = ex + Math.cos(ang) * L, hy2 = ey + Math.sin(ang) * L, nx = -Math.sin(ang), ny = Math.cos(ang);
     const P2 = (k, s) => `${(ex + Math.cos(ang) * k + nx * s).toFixed(1)} ${(ey + Math.sin(ang) * k + ny * s).toFixed(1)}`;
     myArrow.setAttribute('d', `M${P2(0, -w / 2)} L${P2(L - 22, -w / 2)} L${P2(L - 22, -w * 1.6)} L${hx2.toFixed(1)} ${hy2.toFixed(1)} L${P2(L - 22, w * 1.6)} L${P2(L - 22, w / 2)} L${P2(0, w / 2)} Z`); myArrow.style.display = showArrows ? '' : 'none'; } else myArrow.style.display = 'none'; }
+function restAngle() { const m = landAt(...viewMiddle()); if (!m || Math.hypot(m.x - ring.x, m.z - ring.z) < 0.01) return Math.PI * 0.78; return Math.atan2(m.z - ring.z, m.x - ring.x); }
+const viewMiddle = () => { const r = $('view').getBoundingClientRect(); return [r.left + r.width / 2, r.top + 56 + (r.height - 56) / 2]; };
+// (backlog plan 7) the picture is the view below its top row; the ring's middle must be in it, and at least three quarters of the rim
+const inPic = ([x, y, z]) => z < 1 && x >= 0 && x <= vw() && y >= 56 && y <= vh();
+const middleIn = (x, z) => inPic(toView(x, 0.4, z));
+function fitRing(r) { let rr = clamp(r.r, RMIN, RMAX); while (rr > RMIN) { const pts = ringPts(r.x, r.z, rr, 48); if (pts.filter(inPic).length >= 0.75 * pts.length) break; rr = Math.max(RMIN, rr - 0.5); } r.r = rr; return r; }
 function drawOld() { gOld.replaceChildren(); if (mode !== 'high') return; for (const o of tried.slice(-6)) { if (ring && Math.abs(o.x - ring.x) < 0.5 && Math.abs(o.z - ring.z) < 0.5 && Math.abs(o.r - ring.r) < 0.5) continue;
     el('path', { class: 'old', d: pathOf(ringPts(o.x, o.z, o.r, 48)) }, gOld); const [tx, ty] = clampV(toView(o.x, 0.4, o.z - o.r), 24);   // on the upstream side of the old ring, away from the threads and the labels above it
     const g = el('g', { transform: `translate(${tx.toFixed(1)} ${ty.toFixed(1)})` }, gOld); el('rect', { class: 'oldtag', x: -27, y: -13, width: 54, height: 26, rx: 8 }, g); const t = el('text', { class: 'oldtxt', 'text-anchor': 'middle', y: 5 }, g); t.textContent = `${o.n} of 4`; } }
@@ -414,39 +425,68 @@ let ringPlate = null;
 function makeRingPlate() { const b = document.createElement('button'); b.className = 'ringplate'; b.setAttribute('aria-label', WORDS.ringPlate);
   b.innerHTML = `<svg viewBox="0 0 70 62" aria-hidden="true"><ellipse cx="35" cy="34" rx="28" ry="20" fill="none" stroke="#1f2a44" stroke-width="11"/><ellipse cx="35" cy="34" rx="28" ry="20" fill="none" stroke="${C}" stroke-width="7"/><ellipse cx="35" cy="34" rx="28" ry="20" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="5 9"/></svg><span>${esc(WORDS.ringPlate)}</span>`;
   b.addEventListener('pointerdown', (e) => startDrag(e, 'plate')); ringPlate = b; return b; }
-grip.addEventListener('pointerdown', (e) => startDrag(e, 'move')); pHit.addEventListener('pointerdown', (e) => startDrag(e, 'move')); handle.addEventListener('pointerdown', (e) => startDrag(e, 'size'));
+grip.addEventListener('pointerdown', (e) => startDrag(e, 'move')); pHit.addEventListener('pointerdown', (e) => startDrag(e, 'inside')); handle.addEventListener('pointerdown', (e) => startDrag(e, 'size'));
+pFill.addEventListener('pointerdown', (e) => startDrag(e, 'inside'));   // (backlog plan 7) the ring is moved by dragging anywhere inside it
 const canRing = () => ready && mode === 'high' && ['ring', 'dates', 'arrow', 'result'].includes(step);
 function startDrag(e, kind) { if (!canRing()) return; e.preventDefault(); e.stopPropagation(); if (carry) endCarry();
   const p = landAt(e.clientX, e.clientY); drag = { kind, x0: e.clientX, y0: e.clientY, moved: false, off: p && ring ? [ring.x - p.x, ring.z - p.z] : [0, 0], was: ring ? { ...ring } : null };
   window.addEventListener('pointermove', onDrag); window.addEventListener('pointerup', endDrag, { once: true }); }
 function onDrag(e) { if (!drag) return; if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 7) return;
-  if (!drag.moved) { drag.moved = true; if (drag.kind === 'plate') { ringPlate.classList.add('used'); voice('rope'); } }
+  if (!drag.moved) { drag.moved = true; if (drag.kind === 'plate') { ringPlate.classList.add('used'); voice('rope'); } else if (drag.was) undoRing = { ...drag.was }; }
   const p = landAt(e.clientX, e.clientY), r = $('view').getBoundingClientRect();
   if (drag.kind === 'plate') { ghost.style.display = ''; ghost.setAttribute('cx', e.clientX - r.left); ghost.setAttribute('cy', e.clientY - r.top); return; }
-  if (!p) return; if (drag.kind === 'move') { ring.x = clamp(p.x + drag.off[0], -90, 90); ring.z = clamp(p.z + drag.off[1], -68, 68); }
-  else ring.r = clamp(Math.hypot(p.x - ring.x, p.z - ring.z), RMIN, RMAX); live(); }
+  if (!p) return; if (drag.kind === 'move' || drag.kind === 'inside') { const x = clamp(p.x + drag.off[0], -90, 90), z = clamp(p.z + drag.off[1], -68, 68); if (middleIn(x, z)) { ring.x = x; ring.z = z; fitRing(ring); } }
+  else { drag.ang = Math.atan2(p.z - ring.z, p.x - ring.x); ring.r = clamp(Math.hypot(p.x - ring.x, p.z - ring.z), RMIN, RMAX); fitRing(ring); } live(); }
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function endDrag(e) { window.removeEventListener('pointermove', onDrag); const d = drag; drag = null; ghost.style.display = 'none'; if (!d) return;
-  if (!d.moved) { beginCarry(d.kind); return; }
+  // (backlog plan 7) a press without a drag: the move handle lifts the ring (its clicking twin); the size handle has no carry mode, and makes the
+  // "Smaller" and "Larger" buttons pulse once instead; a press inside the ring without a drag does nothing
+  if (!d.moved) { if (d.kind === 'plate' || d.kind === 'move') beginCarry(d.kind); else if (d.kind === 'size') pulseSizers(); else passClick(e); return; }
   if (d.kind === 'plate') { const p = inView(e.clientX, e.clientY) ? landAt(e.clientX, e.clientY) : null; if (!p) { backToPlate(); return; } putRing(p.x, p.z, R0); return; }
   released(d.kind); }
+// a press inside the ring without a drag reaches whatever lies under the ring (a patch's name, the land), as it did before the inside could be dragged
+function passClick(e) { const was = [pFill.style.pointerEvents, pHit.style.pointerEvents]; pFill.style.pointerEvents = pHit.style.pointerEvents = 'none';
+  const t = document.elementFromPoint(e.clientX, e.clientY); [pFill.style.pointerEvents, pHit.style.pointerEvents] = was;
+  if (t && t !== pFill && t !== pHit) t.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY })); }
 function beginCarry(kind) { carry = kind; catcher.classList.add('on'); voice('rope'); beep(500, 0.05);
-  if (kind === 'plate') ringPlate.classList.add('carry'); if (kind === 'move') grip.classList.add('carry'); if (kind === 'size') handle.classList.add('carry'); }
-function endCarry() { carry = null; catcher.classList.remove('on'); ringPlate?.classList.remove('carry'); grip.classList.remove('carry'); handle.classList.remove('carry'); ghost.style.display = 'none'; }
+  if (kind === 'plate') ringPlate.classList.add('carry'); if (kind === 'move') { grip.classList.add('carry'); svg.classList.add('lifted'); } }
+function endCarry() { carry = null; catcher.classList.remove('on'); ringPlate?.classList.remove('carry'); grip.classList.remove('carry'); svg.classList.remove('lifted'); ghost.style.display = 'none'; }
 catcher.addEventListener('pointermove', (e) => { if (carry !== 'plate') return; const r = $('view').getBoundingClientRect(); ghost.style.display = ''; ghost.setAttribute('cx', e.clientX - r.left); ghost.setAttribute('cy', e.clientY - r.top); });
-catcher.addEventListener('click', (e) => { const kind = carry; endCarry(); const p = landAt(e.clientX, e.clientY); if (!p) { beep(300, 0.06); return; }
-  if (kind === 'plate') putRing(p.x, p.z, R0); else if (kind === 'move') { ring.x = p.x; ring.z = p.z; released('move'); } else { ring.r = clamp(Math.hypot(p.x - ring.x, p.z - ring.z), RMIN, RMAX); released('size'); } });
+catcher.addEventListener('click', (e) => { const kind = carry; endCarry();
+  // (backlog plan 7) a click on the lifted ring's move handle puts it back where it was
+  if (kind === 'move') { const vr = $('view').getBoundingClientRect(), [gx, gy] = toView(ring.x, 0.4, ring.z); if (Math.hypot(e.clientX - vr.left - gx, e.clientY - vr.top - gy) <= 28) { beep(420, 0.05); voice('rope'); return; } }
+  const p = landAt(e.clientX, e.clientY); if (!p || (kind === 'move' && !middleIn(p.x, p.z))) { beep(300, 0.06); return; }
+  if (kind === 'plate') putRing(p.x, p.z, R0); else if (kind === 'move') { undoRing = { ...ring }; ring.x = p.x; ring.z = p.z; fitRing(ring); released('move'); } });
 function backToPlate() { ringPlate?.classList.remove('used'); beep(300, 0.06); voice('rope'); }
-function putRing(x, z, r) { ring = { x, z, r }; ringPlate?.classList.add('used'); tray([]); released('place'); }
+function putRing(x, z, r) { ring = fitRing({ x, z, r }); ringPlate?.classList.add('used'); if (step === 'ring') ringTools(); else tray([]); released('place'); }
 let liveT = 0; function live() { const th = holds(ring); if (KINDS.some((k) => th[k] !== threads[k])) { const prev = threads; threads = th; lightThreads(prev); } }
 function released(kind) { counts.decisions++; voice('rope'); beep(kind === 'size' ? 640 : 600, 0.06); firstAct();
   const prev = threads; threads = holds(ring); lightThreads(prev); const n = KINDS.filter((k) => threads[k]).length;
-  tried.push({ x: Math.round(ring.x * 10) / 10, z: Math.round(ring.z * 10) / 10, r: Math.round(ring.r * 10) / 10, n });
   const all = possible().every((k) => threads[k]), large = ring.r > LARGE;
   if (step === 'result') { says([...resultWords(), ...(all && large ? [WORDS.large] : [])]); writeRecord(); return; }
-  const words = [ringWords()]; if (all && large) words.push(WORDS.large); if (step === 'dates') words.push(WORDS.dates); if (step === 'arrow') words.push(WORDS.arrowAsk); says(words); writeRecord();
-  if (step === 'ring' && all && (!large || askedLarge)) { ready = false; setTimeout(() => datesStep(), 1700 / SPEED); }
-  if (all && large) askedLarge = true; }
+  // (backlog plan 7) nothing moves on by itself after a release: the child confirms the ring with "This is the place"
+  if (step === 'ring' && confirming) ringTools();
+  const words = [ringWords()]; if (all && large) words.push(WORDS.large); if (step === 'dates') words.push(WORDS.dates); if (step === 'arrow') words.push(WORDS.arrowAsk); says(words); writeRecord(); }
+
+// ---- (backlog plan 7) the ring's tools in the tray: "Smaller", "Larger", "Undo", "Start again" and the confirming "This is the place" ----------------
+let undoRing = null, confirming = false, missed = 0; const sizers = [];
+function change(fn, kind = 'size') { if (!ring || !canRing()) return; undoRing = { ...ring }; fn(); fitRing(ring); released(kind); }
+function ringTools() { confirming = false; sizers.length = 0; const box = document.createElement('div'); box.className = 'ringtools';
+  const small = btn(WORDS.smaller, 'tool', () => change(() => { ring.r = Math.max(RMIN, ring.r - RSTEP); })), large = btn(WORDS.larger, 'tool', () => change(() => { ring.r = Math.min(RMAX, ring.r + RSTEP); }));
+  const undo = btn(WORDS.undo, 'tool', () => { if (!ring || !canRing()) return; if (!undoRing) { beep(300, 0.06); return; } ring = { ...undoRing }; undoRing = null; released('move'); });
+  const again = btn(WORDS.again, 'tool', () => { const m = landAt(...viewMiddle()); if (!m) return; change(() => { ring.x = m.x; ring.z = m.z; ring.r = R0; }, 'move'); });
+  sizers.push(small, large); box.append(small, large, undo, again); tray([box, btn(WORDS.confirm, 'sun', confirmRing)]); }
+function pulseSizers() { beep(440, 0.05); for (const b of sizers) { b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); } }
+function confirmRing() { if (!ring || !canRing() || step !== 'ring') return; firstAct(); counts.decisions++; voice('stamp'); beep(700, 0.08);
+  svg.classList.remove('flash'); void svg.getBoundingClientRect(); svg.classList.add('flash');
+  threads = holds(ring); const n = KINDS.filter((k) => threads[k]).length, all = possible().every((k) => threads[k]), large = ring.r > LARGE;
+  tried.push({ x: Math.round(ring.x * 10) / 10, z: Math.round(ring.z * 10) / 10, r: Math.round(ring.r * 10) / 10, n }); writeRecord();
+  // the three replies are built from what the ring holds (words G1 to G4 are to come from the writer; the present sentences stand in)
+  if (all && !large) { ready = false; datesStep([ringWords()]); return; }
+  confirming = true; const goOn = btn(WORDS.goOn, 'sun', () => { if (!canRing() || step !== 'ring') return; ready = false; datesStep(); });
+  goOn.classList.remove('sun');   // the way back to the ring is the likelier next press; "Go on" is still always there
+  if (all) { says([ringWords(), WORDS.large]); tray([btn(WORDS.makeSmaller, 'sun', () => change(() => { ring.r = Math.max(RMIN, ring.r - RSTEP); })), goOn]); return; }
+  missed++; says([ringWords()]); tray([btn(WORDS.tryAgain, 'sun', () => { if (!canRing()) return; ringTools(); says([ringWords()]); }), goOn]); }
 
 // =====================================================================================================================================================
 // The low looks: the camera drops in 2 seconds to a low view of a patch, and goes back up when the child clicks "Back up"
@@ -656,7 +696,7 @@ async function atHigh() { step = 'layers'; mode = 'high'; setView(HIGH); lightHi
 // 4. The ring
 async function ringStep() { step = 'ring'; ready = false; says([WORDS.ring]); tray([makeRingPlate()]); await settle(); ready = true; writeRecord(); }
 // 5. Which way is it spreading?
-async function datesStep() { step = 'dates'; ready = false; says([WORDS.dates]); await settle(); showDates(); ready = true; writeRecord(); }
+async function datesStep(lead = []) { step = 'dates'; ready = false; says([...lead, WORDS.dates]); await settle(); showDates(); ready = true; writeRecord(); }
 let dateBtns = [];
 function showDates() { const box = document.createElement('div'); box.className = 'dates'; dateBtns = WORDS.dateNames.map(([d, w], i) => { const b = document.createElement('button'); b.className = 'datep'; b.innerHTML = `<b>${esc(d)}</b><span>${esc(w)}</span>`;
   b.setAttribute('aria-label', `${d}, ${w}`); b.onclick = () => pickDate(i); box.append(b); return b; }); tray([box]); }

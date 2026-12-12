@@ -6,6 +6,9 @@
 //     done      the ids of the towns that are finished: they are drawn in full colour, and the others are pale, as if not yet reached
 //     modelled  (ix, iz) => 'land' | 'river' | null   squares that another model draws (the destination town); the map only lays plain ground or water under them
 //     clear     rectangles [x1, z1, x2, z2] in world units that the finished town's homes and trees keep out of, for the scenery beside the road
+//     streets   true draws City Streets on the map as well: its plot (pale lilac, or soft green-grey once finished) and its landmark, the clock tower on a main
+//               street with shops, a red bus and trees (docs/redesign/BACKLOG-4-6-SHARED-PLAN.md, section 2.2). Without it nothing changes, so the bus ride into
+//               City Streets, which draws the district itself, looks exactly as before. The landmark's bus is marks.roads.userData.bus, for ../../world/arrive.js
 import { THREE, B, blk, group, hash, M, texBox, tileMat } from '../../level-kit/blocks.js';
 import { tag } from '../alive/alive.js';   // everything a child sees responds (../ALIVE-PLAN.md)
 
@@ -18,7 +21,7 @@ export const mix = (a, b, t) => '#' + c0.set(a).lerp(c1.set(b), Math.max(0, Math
 // c is the middle and r the two radii, in squares. t is the colour of the plot on the owner's map. lit is the ground of the town when it is finished.
 export const TOWNS = [
   { id: 'eco', n: 1, name: 'Eco Town', c: [0, 0], r: [15, 11], t: '#f1c7b6', lit: '#8fd65c' },
-  { id: 'roads', n: 2, name: 'City Streets', c: [25, -6], r: [13, 11], t: '#d9cde0' },
+  { id: 'roads', n: 2, name: 'City Streets', c: [25, -6], r: [13, 11], t: '#d9cde0', lit: '#bcd9a6' },   // lit: the finished City Streets is the brighter, greener district (used only with streets: true)
   { id: 'sky', n: 3, name: 'Sky Routes', c: [3, -20], r: [14, 10.5], t: '#bcd3ea' },
   { id: 'robot', n: 4, name: 'Robot Farm', c: [-32, 15], r: [14, 10.5], t: '#cfe0b4' },
   { id: 'wild', n: 5, name: 'Wildlife Detective', c: [-2, 18], r: [12, 7], t: '#9fd67e' },
@@ -58,7 +61,7 @@ export function square(ix, iz) { const cx = ix + 0.5, cz = iz + 0.5, o = owner(c
 // ---- the colours ---------------------------------------------------------------------------------------------------------------------------
 const PALE = '#d6e6ea', WATER = '#bfe3f2', SEA = ['#3f9fe0', '#4aa8e6'], ROAD = '#5b5d68', RIVER = '#58b4e6', BRIDGE = '#b98a55', NECK = '#b9dba0';
 
-export function buildWorld(parent, o = {}) { const done = new Set(o.done || []), modelled = o.modelled || (() => null), clear = o.clear || [], g = group(parent, 0, 0, 0);
+export function buildWorld(parent, o = {}) { const done = new Set(o.done || []), modelled = o.modelled || (() => null), clear = o.clear || [], g = group(parent, 0, 0, 0), streets = !!o.streets, cs = town('roads');
   const pale = (hex, k = 0.3) => mix(hex, PALE, k), isDone = (t) => t && done.has(t.id), inClear = (x, z, m = 0) => clear.some(([x1, z1, x2, z2]) => x > x1 - m && x < x2 + m && z > z1 - m && z < z2 + m);
   // ---- the squares: every square of land, road, river and sea is one box, and all of them are drawn in one go
   const tiles = [];
@@ -66,6 +69,8 @@ export function buildWorld(parent, o = {}) { const done = new Set(o.done || []),
     if (mod === 'land') { tiles.push([x, -0.04, z, '#c3bba9']); continue; }
     if (mod === 'river') { tiles.push([x, -0.56, z, chk ? '#86b9d0' : '#7fb3cb']); continue; }
     const t = q.town, lit = isDone(t);
+    // streets: true. A square that no town owns and that is not road, bridge, river or sea is City Streets' land when it lies inside City Streets' plot
+    if (streets && !t && (q.kind === null || q.kind === 'bank') && ell(cs, ix + 0.5, iz + 0.5) < 1) { const on = isDone(cs), base = on ? cs.lit : pale(cs.t); tiles.push([x, 0, z, chk ? base : mix(base, on ? '#2f8a3c' : '#8fa3ad', 0.07)]); continue; }
     if (q.kind === 'road') tiles.push([x, 0.1, z, lit ? ROAD : pale(ROAD, 0.3)]);
     else if (q.kind === 'bridge') tiles.push([x, 0.1, z, lit ? BRIDGE : pale(BRIDGE, 0.2)]);
     else if (q.kind === 'river') tiles.push([x, -0.56, z, q.csRiver ? (chk ? '#86b9d0' : '#7fb3cb') : lit ? (chk ? RIVER : '#4fabdf') : pale(RIVER, 0.3)]);
@@ -84,7 +89,7 @@ export function buildWorld(parent, o = {}) { const done = new Set(o.done || []),
   // ---- one landmark for each town, large enough to be read from the height of the map -----------------------------------------------------
   // A town that is not finished has a pale landmark. p(colour) gives the colour to use
   const marks = {};
-  for (const t of TOWNS) { if (t.id === 'roads' || t.id === 'eco') continue; const lit = isDone(t), p = (hex) => (lit ? hex : mix(hex, '#eef2f2', 0.38)), q = group(g, wx(t.c[0]), 0, wz(t.c[1])); marks[t.id] = q; LANDMARK[t.id](q, p, t); tag(q, 'structure'); }
+  for (const t of TOWNS) { if ((t.id === 'roads' && !streets) || t.id === 'eco') continue; const lit = isDone(t), p = (hex) => (lit ? hex : mix(hex, '#eef2f2', 0.38)), q = group(g, wx(t.c[0]), 0, wz(t.c[1])); marks[t.id] = q; LANDMARK[t.id](q, p, t); tag(q, 'structure'); }
 
   // ---- the finished town of this map, Eco Town: homes with stepped roofs and solar tiles, trees, and wind turbines that turn ------------------
   const spin = [];
@@ -117,6 +122,16 @@ export function turbine(p, x, z, k = 1, hex = '#fbfbf6') { const t = group(p, x,
 // One landmark for each of the other towns. Each is built round the middle of its plot from plain blocks. p(colour) makes the colour pale when the town is not finished
 const steps = (q, x, z, w, d, y, n, dh, hexes, shrink = 0.72) => { for (let i = 0; i < n; i++) { const k = shrink ** i; B(q, x, z, w * k, d * k, y + i * dh, dh, hexes[i % hexes.length]); } };
 const LANDMARK = {
+  // City Streets (only with streets: true): the clock tower with a teal band (the clock is digital, so no face with hands is drawn), a stepped roof, a main street
+  // running east to west past the tower's foot with a green strip along it, six shops in two rows with awnings on the street side, a red bus and eight trees.
+  // The plan (BACKLOG-4-6-SHARED-PLAN.md, 2.2) gives every size; it does not give the shops' distance from the street, so the north row stands with its front
+  // 0.5 units back from the street's north edge and the south row with its front just behind the green strip. Nothing is yellow
+  roads(q, p) { B(q, 0, 0, 5, 5, 0, 20, p('#f3e3c6')); B(q, 0, 0, 5.6, 5.6, 14, 3, p('#16a3a3')); steps(q, 0, 0, 6.4, 6.4, 20, 3, 1.6, [p('#c9573d'), p('#b9553a')], 0.7);
+    B(q, 0, 7, 44, 5, 0, 0.12, p('#5b5d68')); B(q, 0, 10.4, 44, 1.6, 0, 0.3, p('#58b24a'));
+    const AWN = ['#e0503a', '#3f78b5', '#2e9b5a'];
+    [[-16, -1], [-6, -1], [8, -1], [18, -1], [-12, 1], [14, 1]].forEach(([x, side], i) => { const z = side < 0 ? 1 : 15; B(q, x, z, 7, 6, 0, i % 2 ? 9 : 6, p(WALLS[i % 4])); B(q, x, z - side * 3.5, 7, 1, 3.2, 0.5, p(AWN[i % 3])); });
+    const bus = group(q, -8, 0, 7); B(bus, 0, 0, 6, 2.4, 0.3, 2.6, p('#e0503a')); B(bus, 0, 0, 6.1, 2.5, 1.7, 0.6, p('#dff1f7')); q.userData.bus = bus;
+    for (let i = 0; i < 8; i++) ecoTree(q, -21 + i * 6, 10.4, 1, i); },
   // Sky Routes: a control tower beside a landing pad, with two delivery drones in the air
   sky(q, p) { B(q, -8, 4, 5, 5, 0, 20, p('#e9eef5')); B(q, -8, 4, 8.5, 8.5, 20, 3.4, p('#6f8fc0')); B(q, -8, 4, 6, 6, 23.4, 1, p('#e9eef5')); B(q, 12, 2, 18, 18, 0, 0.6, p('#8fa3c0')); B(q, 12, 2, 13, 13, 0.6, 0.15, p('#ffd257'));
     for (const [x, z, y] of [[4, -10, 17], [18, 10, 12]]) { B(q, x, z, 3.2, 3.2, y, 1.3, p('#e0503a')); B(q, x, z, 7.5, 0.7, y + 1.3, 0.3, p('#2b3a55')); B(q, x, z, 0.7, 7.5, y + 1.3, 0.3, p('#2b3a55')); B(q, x, z, 2.2, 2.2, y - 1.8, 1.8, p('#c98a5a')); } },

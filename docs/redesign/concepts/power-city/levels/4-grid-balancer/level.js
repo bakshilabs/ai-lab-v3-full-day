@@ -297,8 +297,8 @@ function tiltSvg(d, unsure) { const a = clamp(d, -5, 5) * 4.6, c = unsure ? '#9a
 // (backlog plan section 7.3) the cards never slide: each stands in its own slot; placeCards only says which card is "now" and which are past.
 // The dark "Now" marker steps from card to card at the start of each hour; cards whose hour has passed are paler, the cards to come stay whole.
 const hourNow = () => Math.min(S.HOURS - 1, Math.floor((clockOn ? R.t : 0) / S.HOUR_S));
-function placeCards() { if (!L) return; const cur = hourNow(), cw = Math.min(L.narrow ? 172 : 186, L.slot - 10);
-  CARDS.forEach((c, i) => { const left = `${(i * L.slot + 6).toFixed(1)}px`, wd = `${cw.toFixed(1)}px`; if (c.style.left !== left) c.style.left = left; if (c.style.width !== wd) c.style.width = wd;
+function placeCards() { if (!L) return; const cur = hourNow(), cw = Math.min(L.narrow ? 172 : 186, L.slot - 15);   /* the card's content width: its border and padding take 11 more pixels, and 4 are left between cards */
+  CARDS.forEach((c, i) => { const left = `${(i * L.slot + 4).toFixed(1)}px`, wd = `${cw.toFixed(1)}px`; if (c.style.left !== left) c.style.left = left; if (c.style.width !== wd) c.style.width = wd;
     c.style.transform = ''; c.style.opacity = ''; c.classList.toggle('past', i < cur); c.classList.toggle('now', i === cur); });
   placeNow(); }
 let nowAt = -2;
