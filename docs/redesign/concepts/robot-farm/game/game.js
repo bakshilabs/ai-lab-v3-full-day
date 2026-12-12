@@ -71,7 +71,7 @@ const N = LEVELS.length, page = (i) => `../levels/${LEVELS[i].id}/index.html`;
 
 // ---- the words (placeholders; DIRECTION.md gives none for the map, so these are written plainly and listed in QUESTIONS.md) ----------------------
 const W = {
-  title: 'Robot Farm', next: 'Back to the farm map', nextOpening: 'Go to the farm map', back: 'Farm map', hub: 'AI Lab start page',
+  title: 'Robot Farm', next: 'Back to the farm map', nextOpening: 'Go to the farm map', back: 'Farm map', hub: 'AI Lab start page', world: 'World map',
   reset: 'Start a new game', resetAsk: 'Start again from the beginning? Your robots\' books will be cleared.', resetYes: 'Yes, start a new game', resetNo: 'No, keep my game',
   books: 'Picture books', bookPrev: 'Turn back a page', bookNext: 'Turn the page', bookClose: 'Close the book', page: (a, b) => `Page ${a} of ${b}`,
   bookOf: { pip: "Pip's book", digby: "Digby's book", fern: "Fern's book", drip: "Drip's book" },
@@ -154,11 +154,14 @@ clickSetup({ level: 'map', title: '', press: '.plate.sign.open, .plate.sign.play
 // The map itself has no corner button: "Start a new game", "AI Lab start page" and the music button are small ordinary buttons at its top
 // right (.rf-mapbtns), with their existing words; they are never the "next" press, and the signs keep clear of them (unclutter). The opening of
 // a new game fills the whole page and has no map button, as before
-const playCorner = cornerButton({ into: $('play'), buttonClass: 'btn sun', label: W.back, map: () => leave() });
+const playCorner = cornerButton({ into: $('play'), buttonClass: 'btn sun', label: W.back, says: W.back, map: () => leave() });
+// owner, 12 Dec 2026 (BACKLOG-4-6-SHARED-PLAN.md, section 3.3): the map's round globe button at the top left goes up to the world map, and "AI Lab start page"
+// is on the world map now. The globe is hidden while a level plays (.app.asleep .view .press-corner, game.css)
+const globe = cornerButton({ into: view, icon: 'world', says: W.world, label: W.world, buttonClass: 'btn sun', map: () => { location.href = '../../world/index.html?from=robot'; } });
 const mapBtns = document.createElement('div'); mapBtns.className = 'rf-mapbtns'; view.append(mapBtns);
 const musicWords = () => (musicOn() ? 'Music on' : 'Music off');
 const musicBtn = btn(musicWords(), 'small', () => { setMusic(!musicOn()); musicBtn.textContent = musicWords(); });
-mapBtns.append(btn(W.reset, 'small', () => askReset()), btn(W.hub, 'small', () => { location.href = new URL('../../../../', location.href).href; }), musicBtn);
+mapBtns.append(btn(W.reset, 'small', () => askReset()), musicBtn);
 let titled = false;
 
 // ---- the camera of the map: a high corner in the south-west, looking north-east across the yard (DIRECTION.md section 7) -----------------------
@@ -422,7 +425,7 @@ function unclutter() { if (!map || playing >= 0) return; resize(); const r = can
   const s = M.s, save = [...s.eye]; s.eye = [...EYE]; fit();
   const P = (p) => project(p[0], p[1], p[2], r), GAP = 16;
   // the buttons and labels in the corners: a sign must never touch them
-  const hard = [...document.querySelectorAll('.top .step, .top .trial, .view .rf-mapbtns .btn')].filter((el) => el.offsetParent && el.getBoundingClientRect().width).map((el) => { const q = el.getBoundingClientRect(); return [q.left - 12, q.top - 12, q.right + 12, q.bottom + 12]; });
+  const hard = [...document.querySelectorAll('.top .step, .top .trial, .view .rf-mapbtns .btn, .view .press-corner-btn')].filter((el) => el.offsetParent && el.getBoundingClientRect().width).map((el) => { const q = el.getBoundingClientRect(); return [q.left - 12, q.top - 12, q.right + 12, q.bottom + 12]; });
   { const c = P([M.books.pos.x, M.books.pos.y, M.books.pos.z]), w = 230, h = 44; /* the plate at its widest (four books), whatever it shows now */ hard.push([c[0] - w / 2 - 10, c[1] - h - 10, c[0] + w / 2 + 10, c[1] + 10]); }
   // the places of the child's work, and where the people and robots stand
   const soft = []; const boxOf = (x0, x1, z0, z1, h) => { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; for (const x of [x0, x1]) for (const z of [z0, z1]) for (const y of [0, h]) { const q = P([x, M.F.ground(x, z) + y, z]); a = Math.min(a, q[0]); c = Math.max(c, q[0]); b = Math.min(b, q[1]); d = Math.max(d, q[1]); } return [a, b, c, d]; };

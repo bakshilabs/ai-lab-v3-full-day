@@ -41,7 +41,7 @@ export const LEVELS = [
 const N = LEVELS.length, page = (i) => `../levels/${LEVELS[i].id}/index.html`, byPart = (part) => LEVELS.findIndex((L) => L.id === part);
 const PARTS = [['colour', 'quiet'], ['cameras'], ['ripple'], ['water'], ['picture'], ['board'], ['rescue'], ['dawn']];
 const W = {
-  title: 'Wildlife Detective', next: 'Go to the reserve map', back: 'Reserve map', hub: 'AI Lab start page',
+  title: 'Wildlife Detective', next: 'Go to the reserve map', back: 'Reserve map', hub: 'AI Lab start page', world: 'World map',
   reset: 'Start a new game', resetAsk: 'Start again from the beginning? The mist will come back over the reserve.', resetYes: 'Yes, start a new game', resetNo: 'No, keep my game',
   musicOn: 'Music on', musicOff: 'Music off', notTested: 'Not tested',
 };
@@ -106,15 +106,17 @@ setPlace({ number: 5, town: W.title, level: '', label: PLACEHOLDER });
 document.body.insertAdjacentHTML('beforeend', '<div class="play ui" id="play" hidden><div id="hold"></div></div>');
 $('view').insertAdjacentHTML('beforeend', `<div class="ask" id="ask" hidden><p>${esc(W.resetAsk)}</p><div class="row"></div></div><div class="wdsay" id="wdsay" hidden></div>`);
 const app = document.querySelector('.app');
-// The top bar is gone, and there is no drop-down list (owner, 8 Dec 2026). On the map, the music, "Start a new game" and the AI Lab start page are small
-// ordinary buttons in a row at the top left (#mapbar, game.css), never the next press; the plates keep clear of them (unclutter). Over a level, the corner
+// The top bar is gone, and there is no drop-down list (owner, 8 Dec 2026). Owner, 12 Dec 2026 (BACKLOG-4-6-SHARED-PLAN.md, section 3.3): on the map, "Start a
+// new game" and the music are small ordinary buttons in a row at the top right (#mapbar, game.css), never the next press, and the round globe button at the top
+// left goes up to the world map, where "AI Lab start page" now is; the plates keep clear of both (unclutter). Over a level, the corner
 // holds one round button with a picture of a map, which goes back to the reserve map. The opening of a new game fills the whole page and has none, as before.
 { const bar = document.createElement('div'); bar.id = 'mapbar'; $('view').append(bar);
   const add = (text, press) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = text(); b.onclick = () => { press(); b.textContent = text(); }; bar.append(b); };
-  add(() => (musicOn() ? W.musicOn : W.musicOff), () => { setMusic(!musicOn()); music(); });
   add(() => W.reset, () => askReset());
-  add(() => W.hub, () => { location.href = new URL('../../../../', location.href).href; }); }
-const playCorner = cornerButton({ into: $('play'), buttonClass: 'btn', label: W.back, map: () => leave() });
+  add(() => (musicOn() ? W.musicOn : W.musicOff), () => { setMusic(!musicOn()); music(); }); }
+const globe = cornerButton({ into: $('view'), icon: 'world', says: W.world, label: W.world, buttonClass: 'btn', map: () => { location.href = '../../world/index.html?from=wild'; } });
+globe.el.classList.add('map-globe');
+const playCorner = cornerButton({ into: $('play'), buttonClass: 'btn', label: W.back, says: W.back, map: () => leave() });
 // the plates that can be pressed: the open plate is the one next press (the shared turning outline); a finished plate can be played again and is quiet
 // (reserve/click.css); a locked plate has no box at all. While the question of "Start a new game" is open, the plates cannot be pressed and its answer
 // "No, keep my game" is the one next press. The small buttons of the map are pressable but never the next press.
@@ -387,7 +389,7 @@ addEventListener('pointermove', (e) => { for (const el of document.querySelector
   const dx = Math.max(q.left - e.clientX, 0, e.clientX - q.right), dy = Math.max(q.top - e.clientY, 0, e.clientY - q.bottom); el.classList.toggle('near', q.width > 0 && Math.hypot(dx, dy) <= 50); } });
 function unclutter() { if (!map || playing >= 0) return; resize(); const r = canvas.getBoundingClientRect(); if (r.width < 100 || r.height < 100) return; const M = map, s = M.s, save = [...s.eye]; s.eye = [...EYE]; fit(); cam.updateMatrixWorld();
   const P = (p) => project(p[0], p[1], p[2], r), GAP = 10;
-  const keep = [...document.querySelectorAll('#mapbar .btn')].filter((el) => el.offsetParent && el.getBoundingClientRect().width).map((el) => { const q = el.getBoundingClientRect(); return [q.left - 8, q.top - 8, q.right + 8, q.bottom + 8]; });
+  const keep = [...document.querySelectorAll('#mapbar .btn, .view .map-globe .press-corner-btn')].filter((el) => el.offsetParent && el.getBoundingClientRect().width).map((el) => { const q = el.getBoundingClientRect(); return [q.left - 8, q.top - 8, q.right + 8, q.bottom + 8]; });
   for (const who of ['ranger', 'angler', 'scientist', 'family']) { const o = M.R.people[who]; if (!o || !o.getWorldPosition) continue; const v = o.getWorldPosition(new THREE.Vector3()), c = P([v.x, v.y + 3.5, v.z]); keep.push([c[0] - 16, c[1] - 22, c[0] + 16, c[1] + 22]); }
   // (plan round 2, item 6) the heron at the river's edge stays clear of every badge
   if (M.pool) { const hb = M.pool.heronBox(); if (hb) keep.push([hb[0] - 10, hb[1] - 10, hb[2] + 10, hb[3] + 10]); }

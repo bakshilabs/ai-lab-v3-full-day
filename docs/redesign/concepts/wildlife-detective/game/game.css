@@ -13,9 +13,10 @@
    ground, no dark edge, no button shadow; its two answers are the pressable things */
 .press-corner-btn.btn { min-height: 0; padding: 0; }
 .play.whole .press-corner { display: none; }
-#mapbar { position: absolute; left: 14px; top: 14px; z-index: 6; display: flex; gap: 10px; }
+#mapbar { position: absolute; right: 14px; top: 14px; z-index: 6; display: flex; gap: 8px; align-items: flex-start; }   /* a row at the top right, the same in every game (BACKLOG-4-6-SHARED-PLAN.md, section 3.3) */
 #mapbar .btn { min-height: 44px; padding: 6px 14px; font: 800 17px/1.1 var(--ui-display); white-space: nowrap; background: var(--ui-sun); }
 .app.asleep #mapbar { display: none; }
+.app.asleep .map-globe { display: none; }
 /* the map's opening title sits below the row of small buttons, so that it never lies across them */
 .press-title { top: 72px; }
 .ask { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 8; width: min(480px, calc(100% - 32px)); padding: 18px 20px 16px; background: var(--ui-paper); border: 2px solid #e6dcc6; border-radius: 16px; box-shadow: 0 8px 30px rgba(20, 28, 44, 0.35); }

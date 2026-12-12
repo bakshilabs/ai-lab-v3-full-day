@@ -9,7 +9,7 @@
 .say { flex: 1 1 100%; max-width: 980px; }
 
 /* the map's small buttons at its top right ("Music on", "Start a new game", "AI Lab start page"; owner, 8 Dec 2026: they replace the corner list) */
-.corner { position: absolute; right: 16px; top: 16px; z-index: 4; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.corner { position: absolute; right: 14px; top: 14px; z-index: 4; display: flex; flex-direction: row; align-items: flex-start; gap: 8px; }   /* a row, the same in every game (BACKLOG-4-6-SHARED-PLAN.md, section 3.3) */
 .btn.quiet { min-height: 40px; padding: 6px 14px; font: 700 15px/1.1 var(--ui-body); background: var(--ui-paper); box-shadow: 0 3px 0 var(--ui-ink); border-width: 2px; }
 .btn.quiet:hover { background: #fff; }
 /* the map's three small buttons can be pressed, so they are yellow (yellow means pressable) */

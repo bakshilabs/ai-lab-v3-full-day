@@ -59,11 +59,9 @@ function leave(id) { const url = new URL(NAMES[id][1], location.href).href; wind
 // ---- the band: Florence's sentence; the corner: the round house button (on the site only); the music button at the top right ------------------------
 const all = ORDER.every((id) => state.done.includes(id));
 ui({ say: all ? W.worldAll : W.world, tray: [] });
-const HOUSE = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5.5h4V20"/></svg>';
 if (ONSITE || QS.get('corner') === 'on') {
-  // Until the round button's builder adds icon: 'home' and says to cornerButton() (section 3.5), the house is put in here and the words under the pointer are this page's own
-  const c = cornerButton({ into: $('view'), label: W.home, buttonClass: 'btn', map: () => { location.href = new URL('../../../', location.href).href; } });
-  c.el.querySelector('svg').outerHTML = HOUSE; const says = document.createElement('span'); says.className = 'world-says'; says.dataset.told = 'picture'; says.textContent = W.home; c.el.append(says); c.el.classList.add('world-corner'); }
+  // the round house button: one step up from the world map, to the AI Lab start page (section 3.3); the words under the pointer come from cornerButton's says
+  cornerButton({ into: $('view'), label: W.home, says: W.home, icon: 'home', buttonClass: 'btn', map: () => { location.href = new URL('../../../', location.href).href; } }); }
 const tools = document.createElement('div'); tools.className = 'world-tools';
 const musicWords = () => (musicOn() ? W.musicOn : W.musicOff);
 const musicBtn = btn(musicWords(), 'small', () => { setMusic(!musicOn()); musicBtn.textContent = musicWords(); if (musicOn()) music(); });

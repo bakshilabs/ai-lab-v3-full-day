@@ -39,7 +39,7 @@ body.home .step small { display: block; margin-top: 5px; font: 700 17px/1 var(--
 .cs-home-title .n { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: #d9603a; color: #fff; font: 800 30px/1 var(--ui-display); text-shadow: none; }   /* the number of the game: a round mark, as on the start page of the AI Lab */
 .cs-home-title small { display: block; margin-top: 4px; font: 700 20px/1.1 var(--ui-body); }
 /* 8 Dec 2026: the start screen has no corner button. Its small controls ("AI Lab start page", "Start a new game", "Music on") are ordinary small buttons in the top right corner */
-.cs-home-tools { position: absolute; right: 16px; top: 16px; z-index: 3; display: flex; gap: 10px; align-items: flex-start; }
+.cs-home-tools { position: absolute; right: 14px; top: 14px; z-index: 3; display: flex; gap: 8px; align-items: flex-start; }   /* the same place in every game (BACKLOG-4-6-SHARED-PLAN.md, section 3.3) */
 body:not(.home) .cs-home-tools { display: none; }
 /* the seven parts on the start screen: plain numbers, a tick under each part that has been played, and the next part larger. No boxes, because they cannot be pressed */
 .prog .ui-progress { height: auto; padding: 0; gap: 8px; background: none; border: 0; box-shadow: none; }

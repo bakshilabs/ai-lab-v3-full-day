@@ -138,14 +138,14 @@ A game opens it with `../world/index.html?from=eco` (Eco Town, from `concepts/ga
 - The ribbon runs through the finished towns at once, with no cloud sequence. The moving things move.
 - One press on a sign hides the signs, dives towards that town for 0.8 seconds and opens that game's page (`../game/index.html` for Eco Town, `../<game>/game/index.html` for the others). The game opens on its own map, or on its opening if it has never been started, as it does from the start page.
 - Florence says the world sentence, or the second form when all six towns are finished.
-- The round house button, on the site only (the address contains `/eco-town/concepts/world/`), goes to the AI Lab start page, three folders up. Until the round button's builder adds `icon: 'home'` and `says` to `cornerButton()` (section 3.5), this page puts the house picture into the button itself and shows its own words to the button's right under the pointer, white with a dark edge. That builder should change the page to use the new options.
+- The round house button, on the site only (the address contains `/eco-town/concepts/world/`), goes to the AI Lab start page, three folders up. It is made by `cornerButton({ icon: 'home', says: WORDS.home })` (section 3.5; changed over by the round button's builder on 12 December 2026).
 - The music button stands at the top right. The music is Flowerbed Fields at 0.14 through `concepts/game/music.js`: it is asked for at once, which plays when the browser allows it after the press that brought the child here, and again on the first press.
 - `window.world` gives `state`, `signs`, `arrive`, `go(id)`, `went` (where a press went), `rising` and `music()` (`{ wanted, on, now }`) for play scripts.
 - For checking only: `?worlddone=`, `?worldstarted=`, `?corner=on` (shows the house button off the site), `?nogo` (stays on the page after a press) and `?hold=<seconds>` (holds the rise).
 
 What the main session adds at release: `concepts/world/` to the copied folders in `games/ecotown/build.mjs` (`index.html`, the `.js` and `.css` files; not `pictures/`, `demo.*`, `shots.mjs` or `path-check.mjs`).
 
-What the round button's builder (step 3) adds to each game: on its map screen, `cornerButton({ into: <the map's view>, icon: 'world', says: …, map: () => { location.href = '<path>/world/index.html?from=<id>'; } })`, with `<path>` `../world/` for Eco Town and `../../world/` for the others.
+What the round button's builder (step 3) added to each game (done on 12 December 2026): on its map screen, `cornerButton({ into: <the map's view>, icon: 'world', says: …, map: () => { location.href = '<path>/world/index.html?from=<id>'; } })`, with `<path>` `../world/` for Eco Town and `../../world/` for the others.
 
 ## What I did not do
 

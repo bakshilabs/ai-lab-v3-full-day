@@ -61,7 +61,8 @@
 
 /* ---- the owner's revision (8 December 2026): no drop-down list. The map's three small controls ("Start a new game", "AI Lab start page", the music)
    are small ordinary buttons at the top right of the map, one under another; they are never the next press. A level's corner holds one round map button. */
-.corner.mapctl { top: 14px; right: 14px; gap: 8px; }
+.corner.mapctl { top: 14px; right: 14px; gap: 8px; flex-direction: row; align-items: flex-start; }   /* a row, the same in every game (BACKLOG-4-6-SHARED-PLAN.md, section 3.3) */
+.app.asleep .map-globe { display: none; }
 .mapctl .btn.small { min-height: 40px; padding: 6px 14px; font: 800 16px/1.1 var(--ui-display); border-width: 2px; box-shadow: 0 3px 0 var(--ui-ink); white-space: nowrap; }
 .mapctl .btn.small:hover { box-shadow: 0 5px 0 var(--ui-ink); }
 

@@ -32,7 +32,7 @@ const N = LEVELS.length, page = (i) => `../levels/${LEVELS[i].id}/index.html`;
 
 // ---- the words (placeholders, from the brief) ------------------------------------------------------------------------------------------------
 const W = {
-  title: 'Sky Routes', next: 'Back to the town map', back: 'Town map', note: 'The words are placeholders.', hub: 'AI Lab start page', firstFlight: 'Your first flight',
+  title: 'Sky Routes', next: 'Back to the town map', back: 'Town map', note: 'The words are placeholders.', hub: 'AI Lab start page', world: 'World map', firstFlight: 'Your first flight',
   reset: 'Start a new game', resetAsk: 'Start again from the beginning? Your sky rules will be cleared.', resetYes: 'Yes, start a new game', resetNo: 'No, keep my game',
   say: {
     A: 'This is your town map. Two jobs are open: learn to fly at the Depot, or choose where the landing pads go. Click a yellow sign. You can do them in either order.',
@@ -338,7 +338,7 @@ new ResizeObserver(() => { if (map && playing < 0) requestAnimationFrame(unclutt
 // ---- showing the map, and the arrival of what a level added ----------------------------------------------------------------------------------
 function showMap(before = null, playedBefore = null) {
   if (!map) map = makeMap(); const rec = readRecord(), old = before || rec, oldList = playedBefore || played;
-  app.classList.remove('asleep'); $('play').hidden = true; $('hold').replaceChildren(levelCorner.el); levelCorner.close(); mapCtl[2].textContent = musicWords(); setScene(map); Object.assign(map, { eye: [...EYE], at: [...AT], fov: FOV }); swayOn = true;
+  app.classList.remove('asleep'); $('play').hidden = true; $('hold').replaceChildren(levelCorner.el); levelCorner.close(); mapCtl[1].textContent = musicWords(); setScene(map); Object.assign(map, { eye: [...EYE], at: [...AT], fov: FOV }); swayOn = true;
   for (const L of Object.values(layers)) L.dispose(); layers = {};
   setTime(timeOf(oldList)); for (const sg of signs) styleSign(sg, old.colour);
   for (const [name, make] of Object.entries(MAKERS)) { layers[name] = make(map, old); layers[name].show(1); } clearDark(districtLook({ time: lookNow, view: 'high' }).night);
@@ -367,10 +367,14 @@ function finishArrival(rec) { busy = false; for (const L of Object.values(layers
 // on the map only; the choice is shared with the levels as before.
 const musicWords = () => (musicOn() ? 'Music on' : 'Music off');
 view.insertAdjacentHTML('beforeend', '<div class="corner mapctl" id="corner"></div>');
-const mapCtl = [btn(W.reset, 'small sun', askReset), btn(W.hub, 'small sun', () => { location.href = new URL('../../../../', location.href).href; }), btn(musicWords(), 'small sun', () => { setMusic(!musicOn()); mapCtl[2].textContent = musicWords(); })];
+// owner, 12 Dec 2026 (BACKLOG-4-6-SHARED-PLAN.md, section 3.3): "AI Lab start page" is on the world map now. The map's row at the top right is "Start a new game"
+// and the music, and the round globe button at the top left goes up to the world map (it is hidden while a level plays: .app.asleep, game.css)
+const mapCtl = [btn(W.reset, 'small sun', askReset), btn(musicWords(), 'small sun', () => { setMusic(!musicOn()); mapCtl[1].textContent = musicWords(); })];
 $('corner').append(...mapCtl);
 const mapCorner = { close() {} };
-const levelCorner = cornerButton({ into: $('hold'), buttonClass: 'btn', label: W.back, map: () => leave() });
+const globe = cornerButton({ into: view, icon: 'world', says: W.world, label: W.world, buttonClass: 'btn', map: () => { location.href = '../../world/index.html?from=sky'; } });
+globe.el.classList.add('map-globe');
+const levelCorner = cornerButton({ into: $('hold'), buttonClass: 'btn', label: W.back, says: W.back, map: () => leave() });
 function askReset() { const a = $('ask'); a.hidden = false; a.querySelector('.row').replaceChildren(btn(W.resetYes, '', newGame), btn(W.resetNo, 'sun', () => { a.hidden = true; })); }
 function newGame() { $('ask').hidden = true; played = []; saveGame(); writeRecord(null); clearNewest(); open(0, '', true); }
 

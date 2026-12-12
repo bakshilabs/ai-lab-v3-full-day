@@ -55,7 +55,7 @@ export const LEVELS = [
 const N = LEVELS.length, page = (i) => `../levels/${LEVELS[i].id}/index.html`, byPart = (part) => LEVELS.findIndex((L) => L.id === part);
 
 const W = {
-  title: 'Power City', next: 'Back to the city map', nextOpening: 'Go to the city map', back: 'City map', hub: 'AI Lab start page',
+  title: 'Power City', next: 'Back to the city map', nextOpening: 'Go to the city map', back: 'City map', hub: 'AI Lab start page', world: 'World map',
   reset: 'Start a new game', resetAsk: 'Start again from the beginning? Your city will go dark again.', resetYes: 'Yes, start a new game', resetNo: 'No, keep my game',
   musicOn: 'Music on', musicOff: 'Music off',
 };
@@ -112,16 +112,18 @@ function whyLocked(i, list) { const left = LEVELS[i].needs.filter((k) => !list.i
 // ---- the page ------------------------------------------------------------------------------------------------------------------------------
 setPlace({ number: 6, town: W.title, level: '', label: '' });
 // A level plays in a frame that fills the page. Owner, 8 Dec 2026: no drop-down list. Over a level's frame the corner holds one round map button,
-// which goes back to the city map. The map itself has no corner button: its small controls ("Music on"/"Music off", "Start a new game" and
-// "AI Lab start page", with their existing words) are ordinary small buttons at its top right, where the plates keep clear of them (unclutter).
+// which goes back to the city map. Owner, 12 Dec 2026 (BACKLOG-4-6-SHARED-PLAN.md, section 3.3): on the map the round globe button at the top left goes up
+// to the world map, where "AI Lab start page" now is, and "Start a new game" and the music are ordinary small buttons in a row at its top right, with
+// their existing words; the plates keep clear of both (unclutter).
 document.body.insertAdjacentHTML('beforeend', '<div class="play ui" id="play" hidden><div id="hold"></div></div>');
 $('view').insertAdjacentHTML('beforeend', `<div class="ask" id="ask" hidden><p>${esc(W.resetAsk)}</p><div class="row"></div></div>`);
 const app = document.querySelector('.app');
 const musicBtn = btn(musicOn() ? W.musicOn : W.musicOff, 'quiet', () => { setMusic(!musicOn()); musicBtn.textContent = musicOn() ? W.musicOn : W.musicOff; music(); });
 const mapButtons = document.createElement('div'); mapButtons.className = 'corner'; mapButtons.id = 'corner';
-mapButtons.append(musicBtn, btn(W.reset, 'quiet', () => askReset()), btn(W.hub, 'quiet', () => { location.href = new URL('../../../../', location.href).href; }));
+mapButtons.append(btn(W.reset, 'quiet', () => askReset()), musicBtn);
 $('view').append(mapButtons);
-cornerButton({ into: $('play'), buttonClass: 'btn sun', label: W.back, map: () => leave() });
+const globe = cornerButton({ into: $('view'), icon: 'world', says: W.world, label: W.world, buttonClass: 'btn sun', map: () => { location.href = '../../world/index.html?from=power'; } });
+cornerButton({ into: $('play'), buttonClass: 'btn sun', label: W.back, says: W.back, map: () => leave() });
 // the plates that can be played, the answers of "Start again?" and the map's small buttons are marked by the shared helper; a plate is off while it is
 // put away for the arrival of the new light. Only one thing is "next" (owner, 8 Dec 2026): the open plate when exactly one is open; when two are open
 // (Demand Detective and Weather Watch after the opening) the child chooses the order, so neither is marked, and "Start again?" leans neither way.
@@ -294,7 +296,7 @@ function showPlates(on) { if (!map) return; for (const pl of map.plates) { pl.p.
 // at the camera's middle position each time the map shows, because the picture's shape depends on the window.
 function unclutter() { if (!map || playing >= 0) return; resize(); const r = canvas.getBoundingClientRect(); if (r.width < 100 || r.height < 100) return; const M = map, s = M.s, save = [...s.eye]; s.eye = [...EYE]; fit();
   const P = (p) => project(p[0], p[1], p[2], r), GAP = 12;
-  const keep = [...document.querySelectorAll('#corner .btn')].filter((el) => el.offsetParent && el.getBoundingClientRect().width).map((el) => { const q = el.getBoundingClientRect(); return [q.left - 8, q.top - 8, q.right + 8, q.bottom + 8]; });
+  const keep = [...document.querySelectorAll('#corner .btn, .view .press-corner-btn')].filter((el) => el.offsetParent && el.getBoundingClientRect().width).map((el) => { const q = el.getBoundingClientRect(); return [q.left - 8, q.top - 8, q.right + 8, q.bottom + 8]; });
   // the great jars behind the Jar Hall's glass, and the faces of the people on the square, must stay in sight
   { const JH = PLACES.jarHall, a = P([JH.x1, 1, JH.z2]), b = P([JH.x2, 7, JH.z2]); keep.push([Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])]); }
   for (const o of [M.city.people.amara, ...M.city.family].filter(Boolean)) { const v = o.root ? o.root.getWorldPosition(new THREE.Vector3()) : null; if (!v) continue; const c = P([v.x, v.y + 1.8, v.z]); keep.push([c[0] - 14, c[1] - 14, c[0] + 14, c[1] + 14]); }
