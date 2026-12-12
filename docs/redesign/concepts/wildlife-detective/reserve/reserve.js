@@ -115,6 +115,7 @@ function plantAll(parent, far) {
 // ---- applyLook --------------------------------------------------------------------------------------------------------------------------------
 let current = null;   // the reserve built most recently, which applyLook lights
 export function applyLook(s, L, o = {}) {
+  s.lastLook = [L, o];   // kept, so that the finding pictures (finding-pics.js) can put the look back
   const r = current; const sd = new THREE.Vector3(...L.sunDir).normalize(); G.uSunDir.value.copy(sd); G.uSunCol.value.set(L.sunCol);
   const centre = o.centre || [0, 0], half = o.half || 70;
   s.sun.color.set(L.sunCol); s.sun.intensity = L.sunPow; s.sun.position.set(centre[0] + sd.x * 120, Math.max(8, sd.y * 120), centre[1] + sd.z * 120); s.sun.target.position.set(centre[0], 0, centre[1]); s.sun.target.updateMatrixWorld();

@@ -97,3 +97,11 @@ html, body { background: #2a2f52; }
 /* in a narrow window Florence's words keep at least 330 pixels; the postcards and plates in the tray become narrower instead */
 @media (max-width: 1100px) { .band .right { grid-template-columns: minmax(300px, 1fr) auto; } .cmps { gap: 7px; } .cmp { width: 104px; min-height: 112px; font-size: 17px; } .pc { width: 112px; } .pc img { height: 54px; } .pcask { padding: 4px; } .pcask .pc { width: 104px; } .tres .lab { max-width: 170px; } }
 @media (max-width: 900px), (max-height: 640px) { .plate.speech { font-size: 16px; max-width: 280px; } .tlabel { font-size: 16px; max-width: 210px; } #trk { width: 210px; height: 150px; } #trkSay { bottom: 176px; font-size: 15px; max-width: 280px; } }
+
+/* (backlog plan 1.5) the evidence pile in the corner is removed from every level: it was explained nowhere. The case file holds the findings now. */
+.top .evid { display: none !important; }
+
+/* (backlog plan 5.2) words on the picture while the canoe moves, and the name of the place an arrow leads to: white words with a thin dark edge, no box */
+.tname, .tgoing { position: absolute; font: 800 20px/1.2 var(--ui-display); color: #fff; white-space: normal; width: max-content; max-width: 320px; pointer-events: none !important;
+  text-shadow: -1px -1px 0 #1f2a44, 1px -1px 0 #1f2a44, -1px 1px 0 #1f2a44, 1px 1px 0 #1f2a44, 0 2px 6px rgba(15, 20, 35, 0.6); }
+.tgoing { font-size: 22px; }

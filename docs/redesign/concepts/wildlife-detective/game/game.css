@@ -106,3 +106,19 @@
 
 /* The note that the words are placeholders is shown nowhere, not even on the map (owner, 8 Dec 2026). */
 html body .trial, html body .top .trial, html body #label.trial { display: none !important; }
+
+/* the case file (BACKLOG-PLAN.md 1.7): a paper sheet over the map, ten findings in two rows of five; paper that tells, so no yellow but its one button */
+.casefile { position: absolute; inset: 0; z-index: 30; background: rgba(12, 24, 30, 0.38); display: flex; align-items: flex-start; justify-content: center; padding-top: 70px; }
+.cf-sheet { position: relative; box-sizing: border-box; width: min(1180px, calc(100% - 48px)); max-height: calc(100% - 80px); overflow: auto; background: #fffaf0; border: 2px solid #e2d6bf; border-radius: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); padding: 14px 18px 18px; }
+.cf-sheet h2 { margin: 0 0 10px; font: 800 24px/1.2 var(--ui-display); color: #1f2a44; }
+.cf-close { position: absolute; right: 14px; top: 10px; }
+.cf-close .btn { background: var(--ui-sun); min-height: 44px; padding: 6px 16px; font: 800 17px/1.1 var(--ui-display); }
+.cf-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.cf-card { box-sizing: border-box; border: 4px solid var(--mine, #16a3a3); border-radius: 10px; padding: 6px 6px 8px; background: #fff; font: 600 16px/1.3 var(--ui-body); color: #1f2a44; min-height: 150px; }
+.cf-card img, .cf-card .cf-nopic { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 5px; background: #d9e3e0; }
+.cf-card p { margin: 6px 2px 0; }
+.cf-card.open { border: 3px dashed #8a90a0; background: #f4f2ec; }
+.cf-card.open img { filter: saturate(0.55); }
+.cf-card small { display: block; margin: 5px 2px 0; font: 500 15px/1.3 var(--ui-body); color: #5d6470; }
+.cf-card.later { border: 3px dashed #c6c1b4; background: transparent; display: flex; align-items: center; justify-content: center; text-align: center; }
+.cf-level { font: 700 16px/1.3 var(--ui-body); color: #6b6f78; }

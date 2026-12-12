@@ -154,6 +154,19 @@
   .job.off { background: #fbf4e2; border-color: transparent; }
   /* the top of the picture is the day strip, so the title of the level shows for its three seconds over the jars instead */
   .press-title { top: 330px; }
+  /* backlog plan section 6.2: the practice shows only the windows of the day; the numbers, tubes, hooks, plates, marks and the legend come with the plan */
+  #ov.practice .card2, #ov.practice .tube, #ov.practice .hook, #ov.practice .job, #ov.practice .jname, #ov.practice .ns, #ov.practice .chain,
+  #ov.practice .spk:not(.pshow), #ov.practice .puf:not(.pshow), body.bb-practice .legend { visibility: hidden; }
+  /* the window the practice asks for carries the pressable thing's own yellow look */
+  .panel.ptry { box-shadow: 0 0 0 4px var(--ui-sun), 0 0 0 7px var(--ui-ink); cursor: pointer; }
+  /* the round picture of the Old Engine, at the lower right of the scene, in the style of Blackout Challenge's round pictures of people */
+  #ov > .epic { position: absolute; right: 22px; bottom: 18px; left: auto; top: auto; width: 150px; height: 150px; border-radius: 50%; overflow: hidden; border: 4px solid #b8683a; box-shadow: 0 0 0 2px #3a1e10, 0 6px 16px rgba(0, 0, 0, .5); pointer-events: auto; background: #efe6d2; z-index: 6; }
+  .epic canvas { width: 100%; height: 100%; display: block; } .epic[hidden] { display: none; }
+  .epic.pop { animation: pop .4s var(--ui-ease-pop) both; }
+  /* backlog plan 6.4 point 4 and 11.4: the marks of the last real day stay, pale, with the shared teal dashed ring, until the next run */
+  .spk i.last, .puf i.last { opacity: .6; outline: 2px dashed #16a3a3; outline-offset: 1px; }
+  /* backlog plan 6.4 point 5: the small still yellow button that puts the jobs back */
+  .btn.putback { background: var(--ui-sun); min-height: 44px; padding: 6px 14px; font-size: 17px; }
 </style>
 </head>
 <body>
@@ -162,7 +175,7 @@
 <script type="module">
   import { clickLevel } from '../../city/click.js';
   // the three job plates and the empty hooks are the most likely next press while the plan is made
-  clickLevel({ press: '.hook, .job', pick: '.job, .hook' });
+  clickLevel({ press: '.hook, .job, .panel.ptry', pick: '.job, .hook', next: '.panel.ptry' });
 </script>
 </body>
 </html>

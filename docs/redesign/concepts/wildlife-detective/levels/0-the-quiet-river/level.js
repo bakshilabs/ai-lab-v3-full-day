@@ -15,6 +15,7 @@ import { MINE, lantern } from '../../reserve/machines.js';
 import { kingfisher, otter, otterTricks, heron, dragonfly, deer, frog } from '../../reserve/animals.js';
 import { Boxes, vcMat, mistify } from '../../reserve/common.js';
 import { buildMap } from './worldmap.js';
+import { findingFlow } from '../../reserve/found-step.js';
 import { boatHum, hollow, farBird } from './sounds.js';
 
 const PART = '0-the-quiet-river', KEY = 'wildlife.v1';
@@ -29,6 +30,9 @@ const WORDS = {
   dragonfly: 'The dragonfly is still here. Not everything has gone.',
   ranger2: 'We have three machines that watch the river for us. They guess well, and they guess fast. A detective checks. Shall we begin with the cameras?',
   again: 'Look again', toMap: 'Go to the reserve map',
+  // the finding step (BACKLOG-PLAN.md 1.5 and 1.6; WORDS-BACKLOG.md F1 and R1) and "Next" (SHARED-WORDS-BACKLOG.md item 11)
+  found: ['The angler has caught no fish in the pool for two weeks, but he still catches them above the bridge. So fish are alive in the river. We do not yet know which animals have gone, or where.'],
+  rangerQ: 'Thank you. Now we must find out which animals have gone from the river, and where they have gone.', nextW: 'Next',
   names: { coral: 'Coral', turquoise: 'Turquoise', sky: 'Sky blue', rose: 'Rose' },
   things: { kingfisher: 'the kingfisher', otter: 'the otter', fish: 'the fish', heron: 'the heron' },
   photoLabel: 'The ranger’s photograph of the pool last spring',
@@ -479,9 +483,15 @@ function result() {
   sayAngler.hide = true; sayRanger.el.textContent = WORDS.ranger2; sayRanger.hide = false; ranger.face('smile'); ranger.arms[1].rotation.x = -0.3; if (frame) frame.visible = false;
   says(resultWords(found, sawFly));
   const next = QS.get('next');
-  setTimeout(() => setActs([btn(WORDS.again, '', lookAgain), btn(next || WORDS.toMap, 'sun', goOn)]), 500 / SPEED);
+  // (BACKLOG-PLAN.md 1.5) the result is held with "Next"; the finding step follows, then the ranger's question, then the closing button as before
+  setTimeout(() => { if (step === 'result') setActs([btn(WORDS.again, '', lookAgain), btn(WORDS.nextW, 'sun', finding)]); }, 500 / SPEED);
   tell('end');
 }
+async function finding() { if (step !== 'result') return; step = 'finding'; beep(660, 0.1); const next = QS.get('next');
+  sayRanger.hide = true;
+  await findingFlow({ part: 'quiet', rec: readRecord(), scene: { s: sR, R, applyLook, reserveLook, wait: (sec) => wait(sec) }, say: says, tray: setActs, button: btn,
+    colour: MINE[colour], from: sayAngler.el || null, sayWords: WORDS.found, ranger: WORDS.rangerQ });
+  step = 'result'; says(resultWords(found, sawFly)); setActs([btn(WORDS.again, '', lookAgain), btn(next || WORDS.toMap, 'sun', goOn)]); }
 function lookAgain() { if (step !== 'result') return; counts.decisions += 0; beep(440, 0.08);
   for (const el of Object.values(outlines)) el.remove(); for (const k of Object.keys(outlines)) delete outlines[k];
   for (const b of Object.values(targets)) { b.classList.remove('done'); b.style.removeProperty('--c'); }

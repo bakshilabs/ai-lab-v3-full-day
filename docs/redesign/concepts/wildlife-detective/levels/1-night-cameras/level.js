@@ -13,6 +13,11 @@ import { MINE, GUESS, sureHTML, rake, sunkenBranch } from '../../reserve/machine
 import * as A from '../../reserve/animals.js';
 import { makePhotos, snapNow } from './photos.js';
 import { desk, monitor, spotterBox, corkBoard, handle, web, reedStem, nestBank } from './props.js';
+import { pages, point, ghost } from '../../../instruct/instruct.js';
+import { glass as discGlass, found as discFound } from '../../../discovery/discovery.js';
+import { DISCOVERIES } from '../../reserve/discoveries.js';
+import { findingFlow } from '../../reserve/found-step.js';
+import { checks as recChecks } from '../../reserve/findings.js';
 
 const PART = '1-night-cameras', KEY = 'wildlife.v1', AT = QS.get('at'), NEXT = QS.get('next');
 const FRAMED = (() => { try { return window.parent !== window; } catch (e) { return true; } })();
@@ -37,7 +42,25 @@ const W = {
   ranger: 'Plenty of fish at the Upper Riffle. Not one in the pool, as far as we can see. And Ripple did not come to the pool last night.',
   map: 'Go to the reserve map', again: 'Look at the photographs again',
   veryRow: 'Spotter was very sure', notRow: 'Spotter was not sure', notChecked: 'Not checked at dawn', found: 'Found:', you: 'You:', spotter: 'Spotter:',
-  twice: 'The repeat glides at twice the speed.',                                                                                // *
+  twice: 'The repeat glides at twice the speed.',
+  // the orientation on the first photograph (BACKLOG-PLAN.md 4.2; WORDS-BACKLOG.md N1 to N4)
+  told: [['This is a photograph from last night. The Otter Holt camera took it, and the camera stands near the otters’ home.'],
+    ['The violet dotted label is Spotter’s guess. The lamps show how sure Spotter is. A guess can be right or wrong.'],
+    ['The field guide shows what the animal could be. Rest the pointer on a marked part of the guide to find it in the photograph.'],
+    ['Now it is your turn. Pin your own answer on the photograph. It can be the same as Spotter’s, or different.']],
+  // the river strip (N5 to N8) and its three parts, named as the places are named in this level
+  stripAsk: 'Here is the river from the Upper Riffle to Kingfisher Pool. Click the part of the river where the cameras saw nothing alive.',
+  poolYes: (branch) => (branch ? 'Yes. The cameras saw no animal alive in Kingfisher Pool. The “pike” was only a branch, and the other photograph was too dark to show a fish.'
+    : 'Yes. The cameras saw no animal alive in Kingfisher Pool. Nobody went to look at the long dark shape, and the other photograph was too dark to show a fish.'),
+  notHere: { riffle: 'These prints show animals living here, so this part of the river is not empty.', footbridge: 'The camera at the Footbridge saw an animal here, so this part of the river is not empty either.' },
+  showPool: 'Let me show you the part with no animal alive in the photographs. It is Kingfisher Pool.',
+  parts: { riffle: 'The Upper Riffle', footbridge: 'The Footbridge', pool: 'Kingfisher Pool' },
+  // the finding step (F2) and the ranger's question (R2)
+  foundA: 'Many fish live at the Upper Riffle, and the cameras saw nothing alive in Kingfisher Pool, where the camera is too dark to show a fish.',
+  foundB: { 11: 'At the Footbridge you found a mink, and the “pike” in the pool was only a sunken branch.', 10: 'At the Footbridge you found a mink, but nobody went to look at the long dark shape in the pool.',
+    '01': 'The “pike” in the pool was only a sunken branch, but nobody went to see which animal was at the Footbridge.', '00': 'Nobody went to see which animal was at the Footbridge, or to look at the long dark shape in the pool.' },
+  foundU: 'We do not yet know whether the missing animals died or went somewhere else.',
+  rangerQ: 'Perhaps a hunter is taking the fish. Ripple will show us whether the animals died or moved away. Let us follow her.', nextW: 'Next',                                                                                // *
 };
 // the eight photographs (BRIEF.md "The eight photographs"); thing names the answer, and place the place at dawn that shows the truth
 const PH = [null,
@@ -233,12 +256,26 @@ const glass = (on) => { scr.setGlow(on ? 1 : 0.08); };
 // The rail of prints and the screen
 // =====================================================================================================================================================
 function drawRail() { railEl.replaceChildren(); for (let n = 1; n <= 8; n++) { const b = document.createElement('button'); b.className = 'print'; b.dataset.n = n; b.setAttribute('aria-label', `Photograph ${n}`);
-  b.innerHTML = `<img alt="" src="${thumb(n)}"><b>${n}</b>`; b.style.visibility = ans[n].pinned ? 'hidden' : ''; b.classList.toggle('on', n === openN); b.onclick = () => { if (step === 'rail' || step === 'photo' || step === 'other') openPhoto(n); };
+  b.innerHTML = `<img alt="" src="${thumb(n)}"><b>${n}</b>`; b.style.visibility = ans[n].pinned ? 'hidden' : ''; b.classList.toggle('on', n === openN); if (!oriented && n !== 1) b.setAttribute('aria-disabled', 'true'); b.onclick = () => { if (!oriented && n !== 1) return; if (step === 'rail' || step === 'photo' || step === 'other') openPhoto(n); };
   b.onpointerenter = () => voice('chink'); railEl.append(b); } }
 function openPhoto(n, o = {}) {
   if (counts.firstAction === null) counts.firstAction = Math.round(performance.now() / 100) / 10;
   openN = n; panel = o.panel || null; step = 'photo'; leanIn(); beep(1500, 0.025, 'square', 0.03); spot.setLamps(PH[n].lamps); glass(true); drawScreen(); drawRail(); drawBoard();
-  const say = o.say || (ans[n].clip ? W.dawnSay : W.open(n)); bandPhoto(n, [say]); }
+  const say = o.say || (ans[n].clip ? W.dawnSay : W.open(n)); bandPhoto(n, [say]); if (!oriented && n === 1) orient(); }
+// (BACKLOG-PLAN.md 4.2, item 1) the first photograph is the orientation: four pages in Florence's band, the third one the child tries. Until it has been
+// read, only photograph 1 can be opened from the rail (the other seven have no pages).
+let oriented = false, guideRested = false, orienting = false;
+async function orient() { if (orienting) return; orienting = true; const scr = () => screen.querySelector('.pane.photo') || screen;
+  const guideOn = () => { panel = 'guide'; drawScreen(); const g = screen.querySelector('.pane.guide'); if (g) g.setAttribute('data-instruct-try', ''); };
+  const guideOff = () => { if (openN === 1) { panel = null; drawScreen(); } };
+  const r = await pages([
+    { say: W.told[0], show: () => point(scr()), hide: () => point(null) },
+    { say: W.told[1], show: () => point(screen.querySelector('.slabel')), hide: () => point(null) },
+    { say: W.told[2], show: () => { guideRested = false; guideOn(); }, hide: () => { lightPart(null, false); },
+      tryIt: { ready: () => guideRested, showMe: () => { const m = screen.querySelector('.gmark'); if (!m) return Promise.resolve(); return ghost([{ at: m, ms: 800, then: () => lightPart(m.dataset.k, true) }, { at: { x: m.getBoundingClientRect().left - 60, y: m.getBoundingClientRect().top - 40 }, ms: 500, after: 500 }]).then(() => lightPart(m.dataset.k, false)); } } },
+    { say: W.told[3], show: () => { guideOff(); point(boardEl); }, hide: () => point(null) },
+  ], { say: says, tray: (els) => setTray(els), button: btn, seen: 'wildlife.cameras.told' });
+  oriented = true; orienting = false; drawRail(); if (r !== 'cancelled' && openN === 1 && step === 'photo') { panel = null; drawScreen(); bandPhoto(1, [W.open(1)]); } }
 // with nothing open, the screen shows a dim wall of last night's many photographs, with Spotter's eight lit in violet among them
 const PICKED = [3, 9, 14, 20, 26, 29, 33, 38];
 function drawScreen() { const n = openN; if (!n) { screen.innerHTML = `<div class="idle">${Array.from({ length: 40 }, (_, i) => { const k = PICKED.indexOf(i); return k >= 0 ? `<img class="pick" alt="" src="${thumb(k + 1)}">` : `<i style="--d:${(i * 0.37) % 3}s"></i>`; }).join('')}</div>`; hookGuide(); return; }
@@ -326,7 +363,8 @@ function placeGuide() { const fig = screen.querySelector('.pane.guide'); if (!fi
   guideFit = L.map((lb) => ({ label: lb.m.label, how: lb.how, x: lb.q ? lb.q.l : null, y: lb.q ? lb.q.t : null, w: lb.w, h: lb.h,
     hits: lb.q ? (inside(lb.q) ? 0 : 1) + fixed.filter(([o, p]) => hit(lb.q, o, p)).length + shown.filter((o) => o !== lb && hit(lb.q, o.q, 6)).length : 0 }));
   guideDim = { fw, fh }; }
-function lightPart(key, on) { const hl = $('hl'); if (!hl) return; const b = P.photos[openN].marks[key]; if (!on || !b) { hl.classList.remove('on'); return; }
+function lightPart(key, on) { if (on && key && step === 'photo' && panel === 'guide') { guideRested = true; if (oriented) { const m = screen.querySelector(`.gmark[data-k="${key}"]`); discFound(DISCOVERIES, 'cameras.guide', { at: m || undefined }); } }
+  const hl = $('hl'); if (!hl) return; const b = P.photos[openN].marks[key]; if (!on || !b) { hl.classList.remove('on'); return; }
   const img = screen.querySelector('.pane.photo img'), fig = img.parentElement, iw = img.clientWidth, ih = img.clientHeight, ox = img.offsetLeft, oy = img.offsetTop;
   hl.style.left = `${ox + b[0] * iw}px`; hl.style.top = `${oy + b[1] * ih}px`; hl.style.width = `${b[2] * iw}px`; hl.style.height = `${b[3] * ih}px`; hl.classList.add('on'); voice('plink'); void fig; }
 // the band while a photograph is open: the checks above, the three answers below, each with a small picture
@@ -352,7 +390,8 @@ function otherChoices(n) { if (step !== 'photo') return; step = 'other'; const r
   row.append(btn(W.back, '', () => { step = 'photo'; bandPhoto(n, [W.open(n)]); })); ui({ say: [W.otherSay], tray: [row], wide: true }); voice('leaf'); }
 
 // ---- answering and pinning ---------------------------------------------------------------------------------------------------------------------
-async function answer(n, kind, choice = null) { const a = ans[n]; a.answer = kind; a.choice = choice; decide(`answer ${n} ${kind}${choice ? ' ' + choice : ''}`); const wasPinned = a.pinned; a.pinned = true; pending.delete(n); saveRecord();
+async function answer(n, kind, choice = null) { const a = ans[n]; a.answer = kind; a.choice = choice;
+  { const mine = thingOf(n); if (kind !== 'agree' && mine === PH[n].truth && mine !== PH[n].said && (a.checks.size || a.clip)) discFound(DISCOVERIES, 'cameras.repin', { at: screen }); } decide(`answer ${n} ${kind}${choice ? ' ' + choice : ''}`); const wasPinned = a.pinned; a.pinned = true; pending.delete(n); saveRecord();
   step = 'flying'; ui({ say: [], tray: [] }); await leanBack(); rangerFade(true); await flyToBoard(n);   // (repair 2) she fades in once the lean back has ended voice('pin');
   openN = 0; panel = null; glass(false); spot.setLamps(0); drawScreen(); drawRail(); drawBoard();
   const left = PH.slice(1).filter((p) => !ans[p.n].pinned);
@@ -439,7 +478,7 @@ async function visit(k) { if (step !== 'window') return; step = 'gliding'; showR
   await SCENES[k](); if (me === visitN && step === 'visit') snapClip(k, v); }
 function snapClip(k, v) { if (CLIPS[k]) return; CLIPS[k] = snapNow(s.scene, CAM.eye, CAM.at, CAM.fov); }
 const CLIPS = {};
-async function backToHide(k, v) { if (step !== 'visit') return; snapClip(k, v); moved('back'); step = 'returning'; ui({ say: [], tray: [] }); resetScenes();
+async function backToHide(k, v) { if (step !== 'visit') return; discFound(DISCOVERIES, 'cameras.look', { at: [view.getBoundingClientRect().left + view.clientWidth / 2, view.getBoundingClientRect().top + view.clientHeight / 2] }); snapClip(k, v); moved('back'); step = 'returning'; ui({ say: [], tray: [] }); resetScenes();
   applyLook(s, DAWN, { centre: [H.x + 10, H.z - 4], half: 60 }); ambience('dawn-clear', 'reedbeds', { weed: true });
   await camGo(DESK_DAWN, visited.size > 1 ? 1.2 : 2, [(CAM.eye[0] + DESK.eye[0]) / 2, CAM.eye[1] + 3, (CAM.eye[2] + DESK.eye[2]) / 2]);
   // the wall changes: each print of this place gets a small dawn photograph of the truth
@@ -498,8 +537,41 @@ const SCENES = {
 // =====================================================================================================================================================
 async function result(say = []) { step = 'sorting'; ui({ say: [], tray: [] }); await rangerFade(false); await camGo(BOARD_VIEW, seenResult ? 0.8 : 1.6); step = 'result'; seenResult = true; drawBoard(); chime();
   boardEl.querySelectorAll('.rc').forEach((c, i) => { c.style.animationDelay = `${i * 0.08}s`; c.classList.add('in'); });
-  ui({ say: [...say.filter(Boolean).slice(0, 1), ...resultWords()], tray: [btn(W.again, '', tryAgain), FRAMED && NEXT ? btn(NEXT, 'sun', () => { moved('map'); tell('next'); }) : btn(W.map, 'sun', () => { moved('map'); tell('next'); mapPressed = true; })] });
+  ui({ say: [...say.filter(Boolean).slice(0, 1), ...resultWords()], tray: [btn(W.again, '', tryAgain), btn(W.nextW, 'sun', () => alive2())] });
   ranger.wave && ranger.wave(); voice('hello'); pile(true); saveRecord(); tell('end'); jingleOnce(); }
+const closingTray = () => [btn(W.again, '', tryAgain), FRAMED && NEXT ? btn(NEXT, 'sun', () => { moved('map'); tell('next'); }) : btn(W.map, 'sun', () => { moved('map'); tell('next'); mapPressed = true; })];
+// (BACKLOG-PLAN.md 4.2, item 2) "Where was anything alive?": the eight prints slide from the wall to a strip of the river, each to its camera's place,
+// from the Upper Riffle on the left; the child clicks the part where the cameras saw nothing alive. It never blocks: after two other clicks Florence
+// shows the pool.
+const STRIP_AT = { 4: 0.08, 5: 0.17, 2: 0.33, 1: 0.5, 8: 0.58, 3: 0.72, 6: 0.81, 7: 0.95 };   // along the river, by each camera's row in reserve/layout.js
+const STRIP_PART = { riffle: [0.02, 0.24], footbridge: [0.25, 0.42], pool: [0.65, 0.88] };
+const PAW = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="15" r="5"/><circle cx="5.5" cy="9" r="2.4"/><circle cx="10" cy="5.5" r="2.4"/><circle cx="14" cy="5.5" r="2.4"/><circle cx="18.5" cy="9" r="2.4"/></svg>';
+const LIVING = (t) => !!t && !['none', 'cannot', 'branch'].includes(t);
+async function alive2() { if (step !== 'result') return; step = 'strip'; moved('strip'); ui({ say: [], tray: [] });
+  const wrap = document.createElement('div'); wrap.className = 'rstrip'; wrap.style.setProperty('--mine', MINE[COLOUR] || '#16a3a3');
+  wrap.innerHTML = `<svg class="rwater" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C 160 10, 300 80, 480 50 S 800 20, 1000 60 L 1000 100 C 820 80, 640 120, 480 95 S 160 70, 0 92 Z"/></svg>`;
+  view.append(wrap); const W0 = wrap.clientWidth;
+  const plates = {}; for (const [k, [a, b]] of Object.entries(STRIP_PART)) { const pl = btn(W.parts[k], 'sun rpart', () => pick(k)); pl.style.left = `${a * 100}%`; pl.style.width = `${(b - a) * 100}%`; pl.dataset.part = k; wrap.append(pl); plates[k] = pl; }
+  const prints = {}; const br = boardEl.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+  for (let n = 1; n <= 8; n++) { const e = document.createElement('div'); e.className = 'rprint'; const t = thingOf(n); e.innerHTML = `<img alt="" src="${thumb(n)}">${LIVING(t) ? `<i class="paw">${PAW}</i>` : ''}`; e.style.left = `${STRIP_AT[n] * 100}%`; wrap.append(e); prints[n] = e;
+    const slot = boardEl.querySelector(`[data-n="${n}"]`), sr = (slot || boardEl).getBoundingClientRect(), er = e.getBoundingClientRect();
+    e.animate([{ transform: `translate(${sr.left + sr.width / 2 - (er.left + er.width / 2)}px, ${sr.top + sr.height / 2 - (er.top + er.height / 2)}px) scale(0.8)` }, { transform: 'none' }], { duration: 900, delay: n * 70, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'backwards' }); }
+  void br; void wr; void W0;
+  boardEl.classList.add('dimmed'); says([W.stripAsk]);
+  let others = 0, done = false; window.wild.strip = { asked: true, others: 0, chosen: null };
+  const partPrints = (k) => Object.keys(STRIP_AT).map(Number).filter((n) => STRIP_AT[n] >= STRIP_PART[k][0] && STRIP_AT[n] <= STRIP_PART[k][1]).map((n) => prints[n]);
+  const finish = async (words) => { if (done) return; done = true; for (const pl of Object.values(plates)) pl.setAttribute('aria-disabled', 'true'); plates.pool.classList.add('chosen'); point(partPrints('pool'));
+    window.wild.strip.chosen = 'pool'; says(words); await new Promise((go) => setTray([btn(W.nextW, 'sun', go)])); point(null); wrap.remove(); await findingStep(); boardEl.classList.remove('dimmed'); };
+  function pick(k) { if (done || step !== 'strip') return;
+    if (k === 'pool') { chime(); finish([W.poolYes(seenBranch())]); return; }
+    others++; window.wild.strip.others = others; beep(300, 0.08, 'sine', 0.05); point(partPrints(k)); plates[k].setAttribute('aria-disabled', 'true');
+    if (others >= 2) { finish([W.showPool, W.poolYes(seenBranch())]); return; }
+    says([W.notHere[k], W.stripAsk]); } }
+const seenBranch = () => visited.has('jetty') || ans[3].clip != null;
+async function findingStep() { step = 'finding'; saveRecord(); const rec = readRecord(), did = recChecks(rec), mink = did.mink ? 1 : 0, br = did.branch ? 1 : 0;
+  await findingFlow({ part: 'cameras', rec, scene: { s, R, applyLook, reserveLook, wait: (sec) => wait(sec) }, say: says, tray: (els) => setTray(els), button: btn,
+    colour: MINE[COLOUR] || '#16a3a3', from: boardEl, sayWords: [W.foundA, W.foundB[`${mink}${br}`], W.foundU], ranger: W.rangerQ });
+  step = 'result'; ui({ say: resultWords(), tray: closingTray() }); }
 let jingled = false, mapPressed = false; const jingleOnce = () => { if (!jingled) { jingled = true; setTimeout(jingle, 500); } };
 async function tryAgain() { if (step !== 'result') return; tries++; decide('look at the photographs again'); rangerSay.hidden = true; step = 'gliding'; ui({ say: [], tray: [] }); await camGo(DESK_DAWN, 1); rangerFade(true);
   step = 'wall'; drawBoard(); ui({ say: [W.pick], tray: [btn(W.lookMore, '', lookAgain), FRAMED && NEXT ? btn(NEXT, 'sun', () => { moved('map'); tell('next'); }) : btn(W.map, 'sun', () => { moved('map'); tell('next'); mapPressed = true; })] }); }
@@ -586,10 +658,10 @@ const fill = () => { for (const [n, [a, c, ch]] of Object.entries(SAMPLE)) { ans
 // the pictures are drawn on the first picture after the page has its size, then the level begins
 requestAnimationFrame(() => requestAnimationFrame(async () => {
   P = makePhotos({ s, R, applyLook, NIGHT, DAWN, nest: NEST }); applyLook(s, NIGHT, { centre: [H.x, H.z], half: 40 }); ambience('night', 'hide', { weed: true });
-  drawRail(); drawScreen(); drawBoard(); glass(false);
+  drawRail(); drawScreen(); drawBoard(); glass(false); discGlass(DISCOVERIES, { slip: 'right' });
   if (!AT) { step = 'rail'; ui({ say: [W.start], tray: [] }); return; }
   if (AT === 'photo') { const n = Math.min(8, Math.max(1, +QS.get('photo') || 2)); openPhoto(n); check(n, 'guide'); return; }   // ?photo=N opens another photograph's field guide (for the pictures of each guide page)
-  fill(); drawRail(); drawBoard();
+  oriented = true; fill(); drawRail(); drawBoard();
   if (AT === 'shutter') { shutterStep(); return; }
   seenDawn = true; H.shutter.set(1); applyLook(s, DAWN, { centre: [H.x + 10, H.z - 4], half: 60 });
   if (AT === 'window') { camSet(WINDOW); windowStep(); return; }

@@ -19,7 +19,10 @@ export const NEXT_ORDER = ['.btn.sun, .btn.big, .dq-btn.dq-sun', '.handleT', '.r
 // things that match but cannot be pressed now: done, used, set aside, faded out or not taking the pointer
 const OFF = '.done, .used, .done-check, .seen.done, .is-empty, .placed, [aria-disabled="true"]';
 const gone = (el) => !!el.closest('[hidden], .away, .gone-soft, .out, [data-told]');
-export const offNow = (el) => el.matches(OFF) || gone(el) || getComputedStyle(el).pointerEvents === 'none';
+// shared instruction pages (concepts/instruct/): nothing in the picture can be pressed while pages show; on a tryIt page only the practice thing
+const instructOff = (el) => { const m = document.body.dataset.instruct; if (!m || el.closest('.band, .press-corner')) return false;
+  return m === 'on' || (m === 'try' && !el.closest('[data-instruct-try]')); };
+export const offNow = (el) => el.matches(OFF) || gone(el) || getComputedStyle(el).pointerEvents === 'none' || instructOff(el);
 
 // a thing whose own ::after draws something (a tick, a dotted edge, a tail) keeps it: the shine is left off it
 const OWN_AFTER = '.btn.check, .btn.done-check, .pp, #ov .ring, .handleT, .plate.speech, #trk, .lay';
@@ -58,7 +61,7 @@ export function lures() {
   const loop = (now) => { const s = stage.cur;
     if (s && Array.isArray(s.picks)) for (const p of s.picks) { if (!p || !p.mesh) continue; let q = made.get(p);
       if (!q) { p.mesh.updateWorldMatrix(true, false); b.setFromObject(p.mesh); b.getSize(z); const r = Math.max(0.5, Math.min(3, Math.max(z.x, z.z) * 0.5 + 0.1)), S = s;
-        q = L.add(S.scene, { r, beam: 0, can: () => stage.cur === S && !!safe(p.can) }); made.set(p, q); }
+        q = L.add(S.scene, { r, beam: 0, can: () => stage.cur === S && !!safe(p.can) && document.body.dataset.instruct !== 'on' }); made.set(p, q); }
       if (q.g.visible || safe(p.can)) { p.mesh.updateWorldMatrix(true, false); b.setFromObject(p.mesh); b.getCenter(c); q.g.position.set(c.x, b.min.y + 0.1, c.z); } }
     L.tick(now / 1000, null); requestAnimationFrame(loop); };
   requestAnimationFrame(loop); return L; }

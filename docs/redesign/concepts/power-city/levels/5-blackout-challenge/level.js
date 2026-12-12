@@ -5,6 +5,7 @@
 // word on the screen is a placeholder from the brief, and the few words the brief does not give are listed in QUESTIONS.md.
 import { $, ui, btn, says, setPlace, esc } from '../../../level-kit/shell.js';
 import { THREE, setScene, start, QS, cam, view, canvas } from '../../../level-kit/stage.js';
+import { pages, hold, point, ghost, WORDS as INS } from '../../../instruct/instruct.js';
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { COLOURS, PLACES } from '../../city/city.js';
 import { U } from '../../city/mats.js';
@@ -31,6 +32,24 @@ const W = {
     water: 'The pump keeper says the pumps keep water in every tap and in the fire hoses. They cannot wait.', trams: 'Tilly says the trams can wait for part of the night. They need 3 parts of the night to charge, or the first tram will be late.',
     glasshouses: 'Nell says the plants can wait. They will grow a little less.', wheel: 'The wheel is closed in the storm. Only its lights are on, and they can wait.' },
   canWait: (n) => `Places that can wait: ${n} of 3`,
+  // backlog plan section 8 (words W42 to W54 in game/WORDS-BACKLOG.md); p2, the flicker and the gauge are the brief's own sentences split at full stops
+  p1: 'This is the Watch Room. The five cards at the top are the five parts of the night, two hours each, with the Forecaster’s guess for each.',
+  p2: 'The best guess for tonight is a windy night and an easy one. The wind fills 5 jars in every part of the night, and the city uses 5.',
+  asked: (n) => `Places asked: ${n} of 6`,
+  aimA: 'A good night keeps the homes and the hospital lit all night, and keeps the Old Engine off if you can.',
+  aimB: 'The first tram leaves at 6:00 only if the trams charge in at least one part of the storm.',
+  beginB: 'Begin the night', hideB: 'Hide the guess', practice: 'Practice',
+  pr1: 'This is a practice, and it does not count. Pretend that for one part of the night no wind blows. The jars hold 3 and the city wants 5.',
+  pr2: 'Each place that waits saves 1 jar. The Old Engine makes 1 jar, and pollution with it. Change things until the warning goes, then press the button.',
+  prB: 'Try this part',
+  prPlaces: (pl) => `The jars lasted, and the homes stayed lit. The cost was that ${pl} had to wait. This is the choice a keeper makes.`,
+  prEngine: 'The jars lasted, and the homes stayed lit. The cost was pollution from the Old Engine. This is the choice a keeper makes.',
+  prBoth: (pl) => `The jars lasted, and the homes stayed lit. The cost was that ${pl} had to wait, and pollution from the Old Engine. This is the choice a keeper makes.`,
+  prOut: 'The jars ran out, so the homes went dark. In the practice nothing is lost. Try again: ask a place to wait, or start the Old Engine.',
+  prAgain: 'Try the practice again',
+  darkLast: 'The homes went dark in this part last time.',
+  flick1: 'The lights flickered. The real night is not the guessed night.', flick2: 'Press \'Show the guess\' and look for what is different. Look out of both windows.',
+  gauge1: 'The gauge on the wall says 10 jars.', gauge2: 'A moment ago the jars were lower, and nothing has filled them since. That does not fit.', gauge3: 'A gauge is a machine, and lightning can make a machine stick. Let us look at the jars ourselves.',
   begin: 'Three places can wait and three can never wait. The night begins.',
   part0: 'The wind fills 5 jars and the city uses 5, as the Forecaster guessed. The jars stay at 7.',   // added
   flicker: 'The lights flickered. The real night is not the guessed night. Press \'Show the guess\' and look for what is different. Look out of both windows.',
@@ -123,6 +142,8 @@ const GAUGE = WALL.querySelector('.gauge'), GNUM = WALL.querySelector('.gnum'), 
 let gaugeShown = J;
 function drawGauge() { const v = gaugeStuck ? 10 : J; if (GNUM.textContent !== String(v)) { GNUM.textContent = String(v); nudge(GAUGE, 'jump', 500); } NEEDLE.style.transform = `rotate(${v * 18 - 90}deg)`; gaugeShown = v; }
 GAUGE.addEventListener('pointerenter', () => nudge(GAUGE, 'quiver', 500));
+// (backlog plan section 8.4) three small plain marks beside the tram depot: the parts of the night in which the trams have charged, of the three they need
+const TRAMMK = el('trammk', '<i></i><i></i><i></i>');
 const GRING = el('ring gring', '', 'button'); GRING.type = 'button'; const GNAME = el('rname gname'); GNAME.textContent = W.gaugeB;
 
 // rings on places in the picture: a yellow ring at least 64 pixels across with its name beside it; each is anchored to a point in the city
@@ -157,7 +178,11 @@ CLOCK.addEventListener('click', () => { nudge(CLOCK, 'shake'); snd.tick(); }); C
 let sayParas = [W.s1a], sumLine = '', counter = '', buttons = [], resultEl = null;
 function band() { const sumP = sumLine ? `<p class="sum">${esc(sumLine)}</p>` : ''; $('say').innerHTML = sayParas.filter(Boolean).map((p) => `<p>${esc(p)}</p>`).join('') + sumP;
   dCount.textContent = counter; dCount.hidden = !counter; const col = document.createElement('div'); col.className = buttons.length > 2 ? 'col three' : 'col'; col.append(...buttons);
-  const tray = $('tray'); tray.className = 'tray'; tray.replaceChildren(...(resultEl ? [resultEl] : []), CLOCK, col); }
+  // the shared instruction pages' buttons ("Back", the dots, "Next", "Show me") stand in a row after the level's own buttons
+  const ins = document.createElement('div'); ins.className = 'insrow'; ins.append(...insEls);
+  const tray = $('tray'); tray.className = 'tray'; tray.replaceChildren(...(resultEl ? [resultEl] : []), CLOCK, ...(buttons.length ? [col] : []), ...(insEls.length ? [ins] : [])); }
+let insEls = [];
+const IO = { say: (ps) => say(...ps), tray: (els) => { insEls = els; band(); }, button: btn };
 const say = (...ps) => { sayParas = ps; band(); };
 const setButtons = (bs) => { buttons = bs; band(); };
 // a yellow button; the newest one waits half a second before it can be pressed, so that nothing appears under a pointer that is pressing
@@ -184,6 +209,7 @@ let step = 'ask', part = 0, tryNo = 0; const asked = new Set(), tied = new Set()
 let waits = { trams: false, glasshouses: false, wheel: false, stadium: false }, engineOn = false, guessOn = false, newGuess = false;
 let tryWaits = [], tryEngine = [], tryParts = [], darkNow = false, hospitalBattery = false, strips = [], curStrip = [];
 const tries = [];
+let tramRan = [];   // (backlog plan section 8.4) the parts of the night in which the trams charged: 21:00, any storm part they ran in, and 5:00
 const hourNow = { h: 21, m: 0 };
 const setClock = (h) => { const hh = ((Math.floor(h) % 24) + 24) % 24, mm = Math.min(59, Math.floor((h - Math.floor(h)) * 60 + 1e-6)); hourNow.h = hh; hourNow.m = mm; const txt = `${hh}:${String(mm).padStart(2, '0')}`; if (dClock.textContent !== txt) dClock.textContent = txt; };
 let skyHour = 21, stormK = 0.35;
@@ -242,37 +268,37 @@ function stormLevel(k) { windNow = 0; city.setWind(0); city.setRain(k); city.set
 
 // ---- step 1 and 2: asking the places which could wait ---------------------------------------------------------------------------------------------
 const PERSON = { hospital: 'bao', homes: 'family', water: 'pump', trams: 'tilly', glasshouses: 'nell', wheel: 'wheel', stadium: 'dara' };
-let s1bShown = false;
-function askWords(extra) { return seen.has('west') && seen.has('east') ? [extra] : [extra, W.s1b]; }
 function onRing(id) {
   const R = RING[id]; if (!R.on || camMode !== 'window') { nudge(R.r, 'wig'); return; }
   if (step === 'ask' || step === 'part0') return askPlace(id);
   if (step === 'differences') return lookDiff(id);
-  if (step === 'decide') return toggleWait(id);
+  if (step === 'decide' || step === 'practice') return toggleWait(id);
   if (step === 'dawn') return bringBack(id);
 }
 function askPlace(id) {
   const R = RING[id]; decide(`asked ${id}`); showPic(PERSON[id], id); snd.hello();
   if (!asked.has(id)) { asked.add(id); if (N.WAITABLE.includes(id)) { tied.add(id); beep(660, 0.12, 'triangle', 0.07); nudge(R.bow, 'pop', 500); } }
-  if (step === 'ask') { counter = W.canWait(tied.size); say(...askWords(W.ask[id])); if (tied.size === 3 && !beginT) beginT = setTimeout(beginNight, 1000 / SPEED); }
+  // (backlog plan section 8.2, page 3) the instruction stays under each reply; the night no longer begins by itself
+  if (step === 'ask') { counter = W.asked(asked.size); say(W.ask[id], W.s1b); }
   else say(W.ask[id], W.part0);
 }
-let beginT = 0;
-onTurned = () => { if (step === 'ask' && s1bShown && sayParas.length === 2 && seen.has('west') && seen.has('east')) say(sayParas[0]); };
 
 async function beginNight() {
-  step = 'part0'; busy(true); say(W.begin, W.part0); counter = W.canWait(3); band(); canTurn = false; refreshButtons();
+  step = 'part0'; busy(true); say(W.begin, W.part0); counter = ''; band(); canTurn = false; refreshButtons();
   nowPart = 0; drawRibbon(); flows(true, 0);
-  await runClock(21, 23, 8); bright[0] = 'wind'; drawRibbon(); beep(520, 0.1);
+  await runClock(21, 23, 8); bright[0] = 'wind'; tramRan[0] = true; drawRibbon(); beep(520, 0.1);
   curStrip = [snapPic()]; tryParts = [{ end: 7, dark: false }]; curRows = [rowOf(0, {}, false, 7)];
   // 23:00: three seconds in, lightning strikes far off, every light flickers, a cut to the family at their window, and the night stops
   part = 1; nowPart = 1; drawRibbon(); setRings([]); counter = '';
   setSky(23, 0.75); stormLevel(0.8); city.setTurbineGlow(0); SC.feather(0);
   await runClock(23, 23.75, 3);
-  bolt(true); flicker(); say(W.flicker);
+  bolt(true); flicker();
   await cut('family', 2, () => { SC.setBay(0.15); setTimeout(() => SC.setBay(1), 260); setTimeout(() => SC.setBay(0.3), 520); setTimeout(() => SC.setBay(1), 700); });
   // the real night: the wind has grown into a storm, and the turbines have stopped with their blades edge-on
   turbinesStop(); busy(false);
+  // (backlog plan section 8.2, point 7) the flicker's words are two pages, shown after the cut: page 5 (Next), then page 6, which stays as a line
+  // under Florence's replies for the whole hunt
+  step = 'flicker'; refreshButtons(); await pages([{ say: [W.flick1] }], { ...IO, last: INS.next }); say(W.flick2);
   step = 'differences'; counter = W.diffs(0); setRings(['turbines', 'hospital', 'homes', 'stadium', 'glasshouses', 'jarHall']); canTurn = true; nextBolt = performance.now() + 6000; refreshButtons(); band();
 }
 function flicker() { const was = U.uLit.value.slice(); for (let i = 0; i < was.length; i++) U.uLit.value[i] = 0.12; setTimeout(() => { for (let i = 0; i < was.length; i++) U.uLit.value[i] = was[i] * 0.6; }, 160); setTimeout(() => { for (let i = 0; i < was.length; i++) U.uLit.value[i] = 0.15; }, 300); setTimeout(() => { for (let i = 0; i < was.length; i++) U.uLit.value[i] = was[i]; }, 460); snd.lightsOut(); }
@@ -285,13 +311,16 @@ function toggleGuess() { guessOn = !guessOn; decide(guessOn ? 'showed the guess'
 function applyGuess() { const p = part; const mark = pale[p] || 'wind'; SC.setGuess(guessOn, { spin: mark === 'none' ? 0 : mark === 'unsure' ? 0.5 : 1, unsure: mark === 'unsure' ? 1 : 0 }); F_look(); }
 function lookDiff(id) {
   if (found.has(id)) return;
-  if (id === 'turbines') { found.add(id); decide('found the turbines'); bright[1] = 'none'; drawRibbon(); beep(660, 0.12, 'triangle', 0.07); say(W.turbines); }
-  else if (id === 'stadium') { found.add(id); decide('found the stadium'); beep(660, 0.12, 'triangle', 0.07); showPic('dara', 'stadium', 9); say(W.stadium, W.dara); }
-  else { decide(`looked at ${id}, the same`); beep(330, 0.08); say(W.same[id] + W.sameEnd); return; }
+  const hunt = (...ps) => say(...ps, ...(found.size < 2 ? [W.flick2] : []));
+  if (id === 'turbines') { found.add(id); decide('found the turbines'); bright[1] = 'none'; drawRibbon(); beep(660, 0.12, 'triangle', 0.07); hunt(W.turbines); }
+  else if (id === 'stadium') { found.add(id); decide('found the stadium'); beep(660, 0.12, 'triangle', 0.07); showPic('dara', 'stadium', 9); hunt(W.stadium, W.dara); }
+  else { decide(`looked at ${id}, the same`); beep(330, 0.08); hunt(W.same[id] + W.sameEnd); return; }
   RING[id].found = true; counter = W.diffs(found.size); band();
-  if (found.size === 2) setTimeout(() => { if (step !== 'differences') return; step = 'newguess'; setRings([]); say(sayParas[sayParas.length - 1], W.askAgain); FCB.hidden = false; refreshButtons();
-    // in the east window the eye steps back from the glass, so that the Forecaster's cart comes into the picture
-    if (viewNow === 'east' && camMode === 'window') glideTo(cams.E1, 1.2).then(() => { camMode = 'window'; refreshButtons(); }); }, 2600 / SPEED);
+  // (section 8.2, point 8) after the second difference the reply stays and a "Next" appears; then page 7, "Ask the Forecaster again"
+  if (found.size === 2) { step = 'found'; setRings([]); canTurn = false; refreshButtons();
+    hold(sayParas.slice(), IO).then(() => { step = 'newguess'; canTurn = true; say(W.askAgain); FCB.hidden = false; refreshButtons();
+      // in the east window the eye steps back from the glass, so that the Forecaster's cart comes into the picture
+      if (viewNow === 'east' && camMode === 'window') glideTo(cams.E1, 1.2).then(() => { camMode = 'window'; refreshButtons(); }); }); }
 }
 function F_look() { if (guessOn) SC.F.eyeOn(1.2); else SC.F.eyeOn(0.8); }
 
@@ -299,7 +328,9 @@ function F_look() { if (guessOn) SC.F.eyeOn(1.2); else SC.F.eyeOn(0.8); }
 FCB.addEventListener('click', async () => { if (step !== 'newguess' || camMode !== 'window' || FCB.dataset.busy) return; FCB.dataset.busy = '1'; moveOn('asked the Forecaster again'); busy(true);
   snd.tick(); SC.F.print(1.2, 1.6); SC.F.poke(); FCB.classList.add('off'); await sleep(0.8);
   for (const [i, v] of [[1, 'none'], [2, 'none'], [3, 'unsure'], [4, 'wind']]) { pale[i] = v; drawRibbon(); snd.tick(); await sleep(0.35); }
-  newGuess = true; FCB.hidden = true; applyGuess(); await sleep(0.6); await glideTo(cams.E0, 1.2); camMode = 'window'; busy(false); decideStep(W.newGuess); });
+  newGuess = true; FCB.hidden = true; applyGuess(); await sleep(0.6); await glideTo(cams.E0, 1.2); camMode = 'window'; busy(false);
+  // (section 8.2, point 9) the new guess is its own page first; then the deciding step as before
+  step = 'guesspage'; refreshButtons(); await hold([W.newGuess], IO); decideStep(W.newGuess); });
 
 // ---- step 5: what waits -----------------------------------------------------------------------------------------------------------------------
 // Florence's words while the child decides: the step's own sentence first, then how to decide, or the warning when the jars would run out
@@ -307,10 +338,11 @@ let lead = '';
 function decideStep(first) { step = 'decide'; lead = first; const ids = ['trams', 'glasshouses', 'wheel'].concat(part === 1 ? ['stadium'] : []); setRings(ids); canTurn = true; counter = ''; updateSum(); refreshButtons(); }
 function toggleWait(id) { if (!(id in waits)) return; waits[id] = !waits[id]; decide(`${id} ${waits[id] ? 'waits' : 'comes back'} at ${N.hourText(N.HOURS[part])}`);
   if (waits[id]) { snd.lightsOut(); nudge(RING[id].tag, 'pop', 400); } else { snd.lightOn(); } beep(waits[id] ? 440 : 620, 0.1); lights(); flows(); updateSum(); }
-function updateSum() { const use = N.netUse(part, waits, engineOn); sumLine = W.sum(J, use); say(lead, use > J ? W.runOut : W.decide); }
-ENG.addEventListener('click', () => { if (step !== 'decide' || camMode !== 'window') { nudge(ENG, 'wig'); snd.click(); return; } engineOn = !engineOn; decide(engineOn ? 'started the Old Engine' : 'stopped the Old Engine');
+function updateSum() { if (step === 'practice') { const use = pracUse(); sumLine = W.sum(J, use); say(W.pr2, use > J ? W.runOut : null); return; }
+  const use = N.netUse(part, waits, engineOn); sumLine = W.sum(J, use); say(lead, use > J ? W.runOut : W.decide); }
+ENG.addEventListener('click', () => { if ((step !== 'decide' && step !== 'practice') || camMode !== 'window') { nudge(ENG, 'wig'); snd.click(); return; } engineOn = !engineOn; decide(engineOn ? 'started the Old Engine' : 'stopped the Old Engine');
   if (engineOn) { snd.cough(); city.engine.cough(); city.setEngine(0.5); } else { snd.engine(false); city.setEngine(0); snd.lightsOut(); } drawEngine(); updateSum(true); });
-function drawEngine() { ENG.textContent = engineOn ? W.engStop : W.engStart; ENG.classList.toggle('off', step !== 'decide' || camMode !== 'window'); }
+function drawEngine() { ENG.textContent = engineOn ? W.engStop : W.engStart; ENG.classList.toggle('off', (step !== 'decide' && step !== 'practice') || camMode !== 'window'); }
 
 // ---- step 6: a part runs --------------------------------------------------------------------------------------------------------------------
 let cutting = null;
@@ -330,7 +362,7 @@ async function runPart() {
     return k >= 1; });
   await cutting; cutting = null;
   setJ(R.end, false); snd.jarTone(null); snd.tinkle(0); if (e) { city.setEngine(0.15); snd.engine(false); }
-  tryParts[i] = { end: R.end, dark: R.dark }; bright[i] = 'none'; nowPart = i + 1; drawRibbon(); curStrip[i] = snapPic(); curRows[i] = rowOf(i, w, R.dark, R.end); beep(392 * Math.pow(2, J / 10), 0.12, 'triangle', 0.05);
+  tryParts[i] = { end: R.end, dark: R.dark }; tramRan[i] = !!R.ran.trams; bright[i] = 'none'; nowPart = i + 1; drawRibbon(); curStrip[i] = snapPic(); curRows[i] = rowOf(i, w, R.dark, R.end); beep(392 * Math.pow(2, J / 10), 0.12, 'triangle', 0.05);
   busy(false);
   if (i === 1) return gaugeStep();
   if (i === 2) return notYetStep();
@@ -341,9 +373,12 @@ function nextPart() { part++; darkNow = false; hospitalBattery = false; lights()
 
 // ---- step 7: the stuck gauge ------------------------------------------------------------------------------------------------------------------
 let gaugeArmed = false;
-async function gaugeStep() { nextPart(); step = 'gauge'; bolt(true); gaugeStuck = true; drawGauge(); say(W.gauge); gaugeArmed = true; canTurn = true; refreshButtons(); }
+// (section 8.2, point 11) the gauge's five sentences are three pages: two with "Next", and the third stays until the gauge's ring is pressed
+async function gaugeStep() { nextPart(); step = 'gaugepages'; canTurn = false; refreshButtons(); bolt(true); gaugeStuck = true; drawGauge();
+  await pages([{ say: [W.gauge1] }, { say: [W.gauge2] }], { ...IO, last: INS.next });
+  step = 'gauge'; say(W.gauge3); gaugeArmed = true; canTurn = true; refreshButtons(); }
 GRING.addEventListener('click', async () => { if (step !== 'gauge' || !gaugeArmed || camMode !== 'window') return; gaugeArmed = false; moveOn('look at the jars'); busy(true);
-  canTurn = false; refreshButtons(); say(W.gauge); if (viewNow === 'west') await turn('east'); city.showLines(false); /* (proud plan item 8) nothing lies across the jars in the close view */ await glideTo(cams.JARS, 1.5); camMode = 'jars'; step = 'jars'; busy(false); say(W.jarsAsk); });
+  canTurn = false; refreshButtons(); say(W.gauge3); if (viewNow === 'west') await turn('east'); city.showLines(false); /* (proud plan item 8) nothing lies across the jars in the close view */ await glideTo(cams.JARS, 1.5); camMode = 'jars'; step = 'jars'; busy(false); say(W.jarsAsk); });
 async function onJar(k) { if (step !== 'jars') return; const right = J === 0 ? k === -1 : k === J - 1; decide(`clicked jar ${k + 1}${right ? ' (right)' : ''}`);
   if (k >= 0) { city.jars[k].poke(); snd.chime(city.jars[k].fill); }
   if (!right) { beep(300, 0.1); say(W.wrongJar, W.jarsAsk); return; }
@@ -389,7 +424,7 @@ async function firstTram() {
   const Nn = N.night(tryWaits, tryEngine), onTime = Nn.tramHour === 6;
   clearN++; setClock(onTime ? 6 : 7); SC.setTram(onTime); city.stopClock.set(onTime ? 6 : 7, 0); setSky(6, 0); city.setRain(0); city.setWet(1); snd.rain(0);   // PROUD-PLAN round 2, item 9: clear at 6:00, roofs still wet (it was storm 0.15, rain 0.1)
   await cut('tilly', tryNo ? 1.2 : 2, () => { SC.tilly.pose(onTime ? 'stand' : 'arms').smile(onTime ? 3 : 0); if (onTime) { SC.tilly.wave(2); city.runners[0].t.ring(); snd.bell(); } });
-  curStrip[4] = snapPic(); curRows[4] = rowOf(4, {}, false, J); busy(false); resultStep(Nn);
+  tramRan[4] = true; curStrip[4] = snapPic(); curRows[4] = rowOf(4, {}, false, J); busy(false); resultStep(Nn);
 }
 
 // ---- step 10 and 11: the strip of small pictures, the result, and keep or try again ------------------------------------------------------------
@@ -415,7 +450,8 @@ let curRows = [], stripRows = [];
 let lastN = null;
 async function resultStep(Nn) {
   step = 'result'; lastN = Nn; setRings([]); canTurn = false; sumLine = ''; counter = '';
-  STRIP.innerHTML = stripHtml(curStrip, false, Nn.tramHour, curRows); STRIP.hidden = false; nudge(STRIP, 'drop', 900); chime(); say(W.strip); refreshButtons();
+  // (section 8.2, point 13) W.strip is a plain caption above the strip; Florence's words arrive once, after the rows, and stay
+  STRIP.innerHTML = `<p class="scap">${esc(W.strip)}</p>` + stripHtml(curStrip, false, Nn.tramHour, curRows); STRIP.hidden = false; nudge(STRIP, 'drop', 900); chime(); say(); refreshButtons();
   STRIP.querySelectorAll('figure').forEach((f) => f.addEventListener('click', () => { nudge(f, 'lift', 300); snd.click(); }));
   const rows = N.rows(Nn); const paper = document.createElement('div'); paper.className = 'paper';
   paper.innerHTML = rows.map((r, i) => `<div class="res" style="--i:${i}"><span>${esc(r.text)}</span><i class="mark ${r.mark}" aria-label="${MNAME[r.mark]}">${MARK[r.mark]}</i></div>`).join('');
@@ -424,7 +460,7 @@ async function resultStep(Nn) {
   const pics = [...STRIP.querySelectorAll('img')].map((im) => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()));
   await Promise.all([sleep(1.6), animsDone(STRIP), ...pics]); resultEl = paper; band();
   const people = []; if (Nn.lampsWaitedAll) people.push(W.nell); if (Nn.stadiumWaited) people.push(W.daraAfter);
-  await Promise.all([sleep(2.4), animsDone(paper)]); say(...people, W.last);
+  await animsDone(paper); say(...people, W.last);
   const t = { waits: tryWaits.slice(1, 4).map((w) => ({ ...w })), engine: tryEngine.slice(1, 4).map(Boolean), jars: Nn.jars, dark: Nn.dark.map((i) => N.HOURS[i]), tram: Nn.tramHour, engineParts: Nn.engineParts, pics: curStrip.slice() };
   tries.push(t); writeRec((r) => { r.night = { ...(r.night || {}), tries: tries.map(slim) }; });
   await sleep(0.6); step = 'choose'; paper.classList.add('done'); setButtons([B(W.tryB, tryAgain), B(W.keepB, keepNight)]);
@@ -436,6 +472,10 @@ async function tryAgain() {
   strips.push(curStrip.slice()); stripRows.push(curRows.slice()); STRIP.hidden = true; const oldRows = stripRows.slice(-2);
   OLD.innerHTML = strips.slice(-2).map((p, k) => `<div class="oldrow">${stripHtml(p, true, 6, oldRows[k])}</div>`).join(''); OLD.hidden = false;
   OLD.querySelectorAll('.oldrow').forEach((r) => r.addEventListener('click', () => { nudge(r, 'lift', 300); snd.click(); }));
+  // (section 8.5) a part that went dark last time carries a small plain mark on its card
+  const lastDark = (tries[tries.length - 1] || { dark: [] }).dark; ribParts.forEach((p, i) => { let m = p.querySelector('.dl'); const on = lastDark.includes(N.HOURS[i]);
+    if (on && !m) { m = document.createElement('i'); m.className = 'dl'; m.title = W.darkLast; m.setAttribute('aria-label', W.darkLast); p.append(m); } else if (!on && m) m.remove(); });
+  tramRan = [tramRan[0]];
   tryNo++; part = 1; nowPart = 1; for (let i = 2; i < 5; i++) bright[i] = null; drawRibbon();
   waits = { trams: false, glasshouses: false, wheel: false, stadium: false }; engineOn = false; city.setEngine(0); darkNow = false; hospitalBattery = false; tryWaits = []; tryEngine = []; tryParts = [tryParts[0]]; curStrip = [curStrip[0]]; curRows = [curRows[0]];
   setJ(N.START, true); featherWant = 1; city.setWind(0); for (const t of city.turbines) t.speed(0); city.setTurbineGlow(0); city.flow('ridge', 0); windNow = 0;
@@ -451,13 +491,65 @@ function keepNight() {
   setButtons([]); setTimeout(() => setButtons([B(NEXT || W.mapB, () => { moveOn('back to the city map'); try { if (FRAMED) window.parent.postMessage({ powerCity: 'next', part: PART, level: LEVEL }, '*'); else location.reload(); } catch (e) { location.reload(); } })]), 700);
 }
 
+// ---- the opening pages, the practice and the aim (backlog plan sections 8.2 and 8.3; shared instruction pages, concepts/instruct/) -------------
+// Words change only when the child presses "Next" or does what the words asked; the night never begins by itself.
+const tryMark = (els, on) => { for (const e of els) { if (on) e.dataset.instructTry = ''; else delete e.dataset.instructTry; } };
+async function intro() {
+  const ringEls = () => Object.values(RING).map((R) => R.r);
+  await pages([
+    { say: [W.p1], show: () => point(RIB), hide: () => point(null) },
+    { say: [W.p2] },
+    // page 3 (do): ask the places; "Next" appears once the three places that can wait have been asked, and the child may go on asking
+    { say: [W.s1b], show: () => { counter = W.asked(asked.size); band(); tryMark(ringEls(), true); }, hide: () => tryMark(ringEls(), false),
+      tryIt: { ready: () => tied.size === 3, showMe: async () => { const id = N.WAITABLE.find((k) => !asked.has(k)); if (!id) return; if (RING[id].view !== viewNow) await turn(RING[id].view); refreshButtons();
+        await ghost([{ at: () => { const b = RING[id].r.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }, press: true, then: () => askPlace(id) }]); } } },
+  ], { ...IO, last: INS.next });
+  await practice(); await aim(); beginNight(); }
+// the practice: one part of a pretend night with no wind, the jars at 3 and the city wanting 5; nothing from it is kept
+const pracUse = () => N.NEVER + N.WAITABLE.filter((k) => !waits[k]).length - (engineOn ? N.ENGINE : 0);
+const pracEls = () => [...N.WAITABLE.map((k) => RING[k].r), ENG];
+// the names of the places that waited, as the level already names them (NEW-WORDS.md: the writer may give them as they sit inside a sentence)
+const placeList = (ks) => { const n = ks.map((k) => W.names[k]); return n.length < 2 ? n.join('') : `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}`; };
+function prSetup() { RIB.classList.add('away'); setClock(20); counter = W.practice; setJ(3, true); waits = { trams: false, glasshouses: false, wheel: false, stadium: false }; engineOn = false; city.setEngine(0);
+  darkNow = false; hospitalBattery = false; lights(true); flows(); drawEngine(); band(); }
+function prReset() { RIB.classList.remove('away'); setJ(N.START, true); waits = { trams: false, glasshouses: false, wheel: false, stadium: false }; engineOn = false; city.setEngine(0); snd.engine(false);
+  darkNow = false; hospitalBattery = false; setClock(21); counter = ''; setRings([]); lights(true); flows(); drawEngine(); sumLine = ''; setButtons([]); }
+async function practice() {
+  step = 'practice0'; setRings([]); refreshButtons(); if (viewNow === 'west') await turn('east'); prSetup();
+  const r = await pages([
+    { say: [W.pr1] },
+    { say: [W.pr2], show: () => { step = 'practice'; canTurn = false; refreshButtons(); setRings([...N.WAITABLE]); tryMark(pracEls(), true); drawEngine(); updateSum(); }, hide: () => tryMark(pracEls(), false), tryIt: { ready: () => true } },
+  ], { ...IO, seen: 'powercity.blackout.practice', last: W.prB });
+  if (r === 'cancelled') return;
+  if (r === 'skipped') { prReset(); return; }
+  await new Promise((done) => prRun(done)); }
+// the practice part runs for four seconds, as a storm part does; then "Try the practice again" and "Next"
+async function prRun(done) {
+  if (step !== 'practice') return; moveOn('try the practice part'); step = 'prrun'; setRings([]); setButtons([]); sumLine = '';
+  const use = pracUse(), dark = use > J, start = J, e = engineOn; say(W.storm(use) + (e ? ' ' + W.engineRun : '')); flows(true, use);
+  if (e) { city.setEngine(1); snd.engine(true); city.flow('engine', 5, 'engine'); }
+  const t0 = performance.now(), d = 4000 / SPEED; let wentDark = false;
+  await until(() => { const k = Math.min(1, (performance.now() - t0) / d); const v = dark ? Math.max(0, start - start * Math.min(1, k * 2)) : start - use * k; city.setJars(clamp(v, 0, 10)); setClock(20 + 2 * k);
+    if (dark && k >= 0.5 && !wentDark) { wentDark = true; darkNow = true; hospitalBattery = true; lights(); flows(true, 0); snd.lightsOut(); say(W.dark); }
+    return k >= 1; });
+  setJ(dark ? 0 : start - use, false); if (e) { city.setEngine(0.15); snd.engine(false); }
+  const waited = N.WAITABLE.filter((k) => waits[k]);
+  say(dark ? W.prOut : waited.length && e ? W.prBoth(placeList(waited)) : e ? W.prEngine : W.prPlaces(placeList(waited)));
+  step = 'prdone';
+  const again = B(W.prAgain, () => { if (step !== 'prdone') return; moveOn('try the practice again'); prSetup(); step = 'practice'; setRings([...N.WAITABLE]); drawEngine(); updateSum(); setButtons([B(W.prB, () => prRun(done))]); });
+  const next = B(INS.next, () => { if (step !== 'prdone') return; moveOn('practice done'); prReset(); done(); });
+  setButtons(dark ? [again, next] : [next, again]); }
+// the aim: what a good night is, in two pages, and "Begin the night"
+async function aim() { step = 'aim'; setRings([]); canTurn = false; refreshButtons(); if (viewNow === 'west') await turn('east');
+  await pages([{ say: [W.aimA] }, { say: [W.aimB], show: () => point(TRAMMK), hide: () => point(null) }], { ...IO, last: W.beginB }); }
+
 // ---- the buttons in the band, from the step -----------------------------------------------------------------------------------------------
 function refreshButtons() {
   const bs = []; const still = camMode === 'window';
   if (canTurn && ['ask', 'differences', 'newguess', 'decide', 'gauge', 'dawn'].includes(step)) { const tb = turnButton(); if (!still) tb.disabled = true;
     // the turn button nods until the child has looked out of both windows, and when what is needed is out of the other window
     const need = (step === 'ask' && !(seen.has('west') && seen.has('east'))) || (step === 'newguess' && viewNow === 'west') || (step === 'gauge' && false); if (need) tb.classList.add('nod'); bs.push(tb); }
-  if (['differences', 'newguess', 'decide'].includes(step)) { const g = B(W.showB, toggleGuess, `sun gsw${guessOn ? ' pressed' : ''}`); g.setAttribute('aria-pressed', String(guessOn)); bs.push(g); }
+  if (['differences', 'newguess', 'decide'].includes(step)) { const g = B(guessOn ? W.hideB : W.showB, toggleGuess, `sun gsw${guessOn ? ' pressed' : ''}`); g.setAttribute('aria-pressed', String(guessOn)); bs.push(g); }
   if (step === 'decide') bs.push(B(W.goB, runPart, 'sun big'));
   drawEngine(); buttons = bs; band();
 }
@@ -497,13 +589,16 @@ function placeOver(t, dt) {
     const showRing = ok && R.on && !(step === 'differences' && R.found); R.r.hidden = !showRing; R.n.hidden = !showRing; R.r.classList.toggle('off', !showRing);
     R.q = showRing ? q : null; if (showRing) R.r.style.transform = `translate(${q[0] - 34}px, ${q[1] - 34}px)`;
     const bowOn = ok && tied.has(id) && step !== 'result' && step !== 'choose'; R.bow.hidden = !bowOn; if (bowOn) R.bow.style.transform = `translate(${q[0] - 20}px, ${q[1] - (showRing ? 66 : 38)}px)`;
-    const tagOn = ok && R.waiting && ['decide', 'run', 'gauge', 'dawn', 'dawnrun'].includes(step); R.tag.hidden = !tagOn; if (tagOn) R.tag.style.transform = `translate(calc(${q[0]}px - 50%), ${q[1] + (showRing ? 38 : 8)}px)`;
+    const tagOn = ok && R.waiting && ['decide', 'run', 'gauge', 'dawn', 'dawnrun', 'practice', 'prrun', 'prdone'].includes(step); R.tag.hidden = !tagOn; if (tagOn) R.tag.style.transform = `translate(calc(${q[0]}px - 50%), ${q[1] + (showRing ? 38 : 8)}px)`;
     const foundOn = ok && R.found && step === 'differences'; R.done.hidden = !foundOn; if (foundOn) R.done.style.transform = `translate(${q[0] - 30}px, ${q[1] - 30}px)`; }
   // each ring's name goes on the right of its ring, or on the left when the right would leave the picture or touch another ring or name
   const shownR = Object.values(RING).filter((R) => R.q), taken = [];
   const clash = (a) => a[0] < 8 || a[1] > w - 8 || shownR.some((o) => a[0] < o.q[0] + 36 && o.q[0] - 36 < a[1] && a[2] < o.q[1] + 36 && o.q[1] - 36 < a[3]) || taken.some((b) => a[0] < b[1] && b[0] < a[1] && a[2] < b[3] && b[2] < a[3]);
   for (const R of shownR.sort((a, b) => b.q[0] - a.q[0])) { const nw = R.n.offsetWidth || 110, q = R.q, rt = [q[0] + 40, q[0] + 40 + nw, q[1] - 14, q[1] + 14], lf = [q[0] - 40 - nw, q[0] - 40, q[1] - 14, q[1] + 14];
     const nb = !clash(rt) ? rt : !clash(lf) ? lf : (rt[1] > w - 8 ? lf : rt); taken.push(nb); R.n.style.transform = `translate(${nb[0]}px, ${q[1] - 14}px)`; }
+  // the tram's three marks, at the left of the tram depot, while the night is on
+  { const T = RING.trams, q = proj(T.at), on = steady && T.view === viewNow && inView(q) && ['aim', 'part0', 'flicker', 'differences', 'found', 'guesspage', 'decide', 'run', 'gaugepages', 'gauge', 'mend', 'dawnrun', 'dawn', 'tram'].includes(step);
+    TRAMMK.hidden = !on; if (on) { TRAMMK.style.transform = `translate(${q[0] - 44 - TRAMMK.offsetWidth}px, ${q[1] - 9}px)`; const n = Math.min(3, tramRan.filter(Boolean).length); TRAMMK.querySelectorAll('i').forEach((m, k) => m.classList.toggle('on', k < n)); } }
   // the wall strip slides with the turn: at the right edge of the west view and the left edge of the east view
   const wallOn = camMode === 'window' || camMode === 'turning'; WALL.hidden = !wallOn; if (wallOn) { const x = (1 - turnT) * (w - WALL.offsetWidth) ; WALL.style.transform = `translateX(${x}px)`; }
   // (proud plan round 2, item 1) the east window's sill and glazing bars show only while the eye stands at the east window
@@ -541,13 +636,13 @@ const pc = window.pc = { ready: false, log: [], counts: C, get step() { return s
 
 // ---- start ----------------------------------------------------------------------------------------------------------------------------------------
 setScene(s); start(); drawRibbon(); drawGauge(); lights(true); flows();
-setRings(['hospital', 'homes', 'water', 'trams', 'glasshouses', 'wheel']); canTurn = true; counter = W.canWait(0); say(W.s1a); refreshButtons();
+setRings(['hospital', 'homes', 'water', 'trams', 'glasshouses', 'wheel']); canTurn = true; counter = ''; refreshButtons();
 // index.html?look=bao (or family, tilly) holds the picture on one of the short cuts, for checking how it is framed only
 { const LOOK = QS.get('look'); if (LOOK && cams.CUTS[LOOK]) { camMode = 'cut'; cams.set(cams.CUTS[LOOK]); if (LOOK === 'bao') { darkNow = true; hospitalBattery = true; lights(true); SC.BAO.pose('hold'); }
   // what stands at a point of the picture (index.html?look=bao&probe=x,y), for checking the framing only
   const PR = (QS.get('probe') || '').split(',').map(Number); if (PR.length === 2) setTimeout(() => { const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(PR[0] / view.clientWidth * 2 - 1, 1 - PR[1] / view.clientHeight * 2), cam);
     const hit = rc.intersectObject(s.scene, true).find((h) => h.object.visible); if (!hit) { window.__probe = 'nothing'; return; } const names = []; let o = hit.object; while (o) { names.push(o.name || o.type); o = o.parent; } window.__probe = `${names.join(' < ')} at ${hit.point.toArray().map((v) => v.toFixed(1)).join(',')}`; }, 1200); } }
-setTimeout(() => { if (step === 'ask') { s1bShown = true; if (sayParas.length === 1 && sayParas[0] === W.s1a) say(W.s1a, W.s1b); } }, 3000 / SPEED);
+if (!QS.get('look')) intro();
 // the wind and the rain on the glass start with the child's first press (nothing sounds before it)
 window.addEventListener('pointerdown', () => { setTimeout(() => { snd.wind(stormK > 0.5 ? 0.9 : 0.45); snd.rain(stormK > 0.5 ? 0.9 : 0.35); snd.hum(0.5); }, 30); }, { once: true });
 new ResizeObserver(() => drawRibbon()).observe(view);

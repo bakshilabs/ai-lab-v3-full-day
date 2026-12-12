@@ -176,3 +176,6 @@ html, body { background: #1b2238; }
 /* a sheet of every picture, for checking them (?at=pictures) */
 .picsheet { position: absolute; inset: 70px 16px 16px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; overflow: auto; pointer-events: auto; background: rgba(0, 0, 0, 0.6); padding: 8px; }
 .picsheet figure { margin: 0; color: #fff; font: 700 14px/1.2 var(--ui-body); } .picsheet img { width: 100%; border-radius: 4px; }
+
+/* (backlog plan 1.5) the evidence pile in the corner is removed from every level: it was explained nowhere. The case file holds the findings now. */
+.top .evid { display: none !important; }

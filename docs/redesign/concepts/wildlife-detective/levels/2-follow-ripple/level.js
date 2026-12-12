@@ -1,7 +1,7 @@
 // Step 2 of Wildlife Detective, Follow Ripple (BRIEF.md in this folder). At dusk the child rides in the bow of the ranger's canoe behind Ripple the otter.
 // At each stop the child chooses between the Tracker's guess and the signs that can be seen. One scene: the shared reserve (../../reserve/), with the
 // canoe as the camera's rig. The Tracker is a small screen clipped to the bow (HTML over the bottom right of the picture).
-// Addresses for checking: ?at=holt | fork | pool | bridge | riffle | compare | result, ?speed=N, ?next=<words>, ?ready, ?fx=on, ?plain.
+// Addresses for checking: ?at=holt | fork | pool | bridge | riffle | compare | ask | result, ?speed=N, ?next=<words>, ?ready, ?fx=on, ?plain.
 // EVERY WORD ON SCREEN IS A PLACEHOLDER.
 import { newScene, setScene, start, cam, tw, wait, ease, plate, project, QS, SPEED, canvas, resize, THREE } from '../../../level-kit/stage.js';
 import * as stage from '../../../level-kit/stage.js';
@@ -15,6 +15,10 @@ import { MINE, GUESS, sureHTML, lantern } from '../../reserve/machines.js';
 import { owl, trout } from '../../reserve/animals.js';
 import { buildUnderwater } from '../../reserve/water.js';
 import { Boxes, vcMat, mistify } from '../../reserve/common.js';
+import { pages, hold, point, ghost } from '../../../instruct/instruct.js';
+import { glass as discGlass, found as discFound } from '../../../discovery/discovery.js';
+import { DISCOVERIES } from '../../reserve/discoveries.js';
+import { findingFlow } from '../../reserve/found-step.js';
 
 const PART = '2-follow-ripple', KEY = 'wildlife.v1';
 // ---- the numbers that Florence says, kept once, so that her words and anything on screen read the same value ------------------------------
@@ -53,6 +57,24 @@ const WORDS = {
   need: { food: 'Food', quiet: 'Quiet', holt: 'A safe holt', water: 'Good water' },
   card: { food: 'Here: many fish. In the pool: none that we can see.', quiet: 'The pool is as quiet as it always was.', holt: 'Her holt is safe and dry.', water: 'We do not know yet. Nobody has tested the water.' },
   places: { riffle: 'Upper Riffle', bridge: 'Footbridge', holt: 'Otter Holt', pool: 'Kingfisher Pool' },
+  // (backlog plan 5) the writer's words, WORDS-BACKLOG.md P1 to P12, F3, R3 and J1
+  told: ['The ranger paddles the canoe. You are the lookout, and you choose where we go.', 'The Tracker’s map shows its guess in violet dots. The dot in your colour is our canoe.',
+    'Click the yellow arrow on the water. The canoe moves a little way and stops.'],
+  going: { pool: 'The ranger is paddling to Kingfisher Pool.', ripples: 'The ranger is paddling upstream, along the ripples.', bridge: 'The ranger is paddling to the Footbridge.',
+    arch: 'The ranger is paddling on, under the arch.', riffle: 'The ranger is paddling to the Upper Riffle.', holt: 'The ranger is paddling back to the Otter Holt.' },
+  arrive: { pool: 'You followed the Tracker’s guess into Kingfisher Pool, and Ripple was not there. The Tracker guessed from thirty earlier nights, and tonight is different.',
+    ripples: 'You followed the fresh ripples upstream. We cannot see Ripple yet, but her ripples lead away from the pool.',
+    wait: 'You waited at the Footbridge and listened. You heard Ripple above the bridge, so she was not in the pool.',
+    signs: 'You followed the wet prints, and they led upstream. Ripple was not here, but she had come this way.',
+    riffle: 'You came to the Upper Riffle, and Ripple was here, fishing with plenty of fish around her.',
+    holt: 'You went back to the Otter Holt, and the holt was empty. Ripple was not there.' },
+  reply: { food: 'Yes. At the Upper Riffle there are many fish, and in Kingfisher Pool there are none that we can see. Food is what changed for Ripple, so she went to where the fish are.',
+    quiet: 'The pool is as quiet as it always was, so noise did not send Ripple away. Look at the postcards again. Which thing is different for her tonight?',
+    holt: 'Her holt is safe and dry, so her home did not send her away. Look at the postcards again. Which thing is different for her tonight?',
+    water: 'Nobody has tested the water yet, so we do not know about it. Look at the postcards again. Which thing do they show is different?' },
+  chooseAgain: 'Choose again', nextW: 'Next',
+  found: 'Ripple left Kingfisher Pool and now fishes at the Upper Riffle, so the animals moved upstream. We do not yet know what is wrong with the pool.',
+  rangerQ: 'The animals moved, so something is wrong with the pool. Some people blame the Old Pipe. Tomorrow we test the water.',
 };
 // the four things an otter needs, and what the postcards show for each: the answer sentence is built from this, as the postcards are
 const NEEDS = ['food', 'quiet', 'holt', 'water'];
@@ -86,6 +108,7 @@ window.wild = { get step() { return step; }, get ready() { return ready; }, reco
   rippleSize: () => { if (!ripple.visible) return 0; const b = new THREE.Box3().setFromObject(ripple.body), r = canvas.getBoundingClientRect(); let x0 = Infinity, x1 = -Infinity;
     for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) { const v = new THREE.Vector3(x, y, z).project(cam); if (v.z > 1) continue; const px = (v.x + 1) / 2 * r.width; x0 = Math.min(x0, px); x1 = Math.max(x1, px); } return x1 > x0 ? Math.round(x1 - x0) : 0; },
   rippleAt: () => ripple.visible ? project(ripple.position.x, ripple.position.y + 0.45, ripple.position.z, canvas.getBoundingClientRect()) : null,
+  route: () => route ? { n: route.dots.length, shown: route.dots.filter((m) => m.visible).length, solid: route.solid, end: route.end && route.end.toArray(), name: route.name ? route.name.textContent : null } : null,
   where: (name) => { const p = WHERE[name]; if (!p) return null; const r = canvas.getBoundingClientRect(); return project(...p(), r); }, at: (x, y, z) => project(x, y, z, canvas.getBoundingClientRect()) };
 const WHERE = {};
 
@@ -183,6 +206,8 @@ const STOPS = {
   bridge: { pos: [4.5, -18.0], look: [0.2, 1.0, -27.3] }, ledge: { pos: [0.6, -21.4], look: [-2.6, 0.2, -25.5] },
   holtBack: { pos: [-9.6, -12.6], look: [-13.8, 0.6, -9.0] },
   riffle: { pos: [3.0, -31.2], look: [3.9, 0.55, -43.0] },
+  // (backlog plan 5.3) a short stop after following the ripples from the Fork, looking at them across the water, so that this way too ends in a postcard
+  ripples: { pos: [-7.4, -3.0], look: [6.8, 0.2, -2.0] },
 };
 const WAYS = {
   holtFork: [[-6.0, -13.4], [-6.6, -10.4], [-7.4, -4.8], [-7.6, -1.0], [-8.4, 1.2]],
@@ -193,6 +218,8 @@ const WAYS = {
   holtBridge: [[-9.6, -12.6], [-4.8, -12.4], [0.6, -14.6], [4.5, -18.0]],
   bridgeLedge: [[4.5, -18.0], [2.8, -19.6], [0.6, -21.4]],
   bridgeRiffle: [[4.5, -18.0], [2.4, -21.4], [1.0, -25.0], [1.2, -27.3], [2.2, -29.4], [3.0, -31.2]],
+  forkRipples: [[-8.4, 1.2], [-7.9, -0.9], [-7.4, -3.0]],
+  ripplesBridge: [[-7.4, -3.0], [-7.0, -7.0], [-5.2, -11.2], [-0.5, -14.0], [4.5, -18.0]],
 };
 const curveOf = (pts) => new THREE.CatmullRomCurve3(pts.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal');
 for (const pts of Object.values(WAYS)) { const c = curveOf(pts); for (let k = 0; k <= 24; k++) { const p = c.getPointAt(k / 24); R.clearFlora(p.x, p.z, 1.6, ['reed', 'sedge', 'lily']); } }
@@ -212,12 +239,33 @@ async function glide(ways, sec, endStop, o = {}) {
     if (o.ripple) o.ripple(u, curve, k);
     const now = performance.now(); if (now - lastLook > 220) { lastLook = now; setDusk(k0 + (k1 - k0) * k, [p.x, p.z]); }
     paddleT += 1; if (k < 0.88 && Math.floor(k * sec * G / 1.25) !== Math.floor((k - 0.01) * sec * G / 1.25)) voice('paddle');
-    if (o.each) o.each(k, p);
+    if (o.each) o.each(k, p); routeTick();
     if (Math.random() < 0.05) R.ring(p.x + Math.sin(h + 1.7) * 0.5, p.z + Math.cos(h + 1.7) * 0.5, 0.5); });
   if (me !== stage.run) return false;
-  stopAt(end); setDusk(k1, [end.look[0], end.look[2]], true); stopped = true; J.way.push(ways); return true;
+  stopAt(end); setDusk(k1, [end.look[0], end.look[2]], true); stopped = true; J.way.push(ways); routeArrived(); return true;
 }
 const lerpAngle = (a, b, k) => { const d = Math.atan2(Math.sin(b - a), Math.cos(b - a)); return a + d * k; };
+
+// ---- (backlog plan 5.2) the way an arrow leads, drawn on the water: dotted while the pointer rests on the arrow, solid once the canoe goes, and shorter
+// as the canoe travels (the line itself is the progress). It is gone on arrival, with a short sound. way: { ways: [polyline, ...], name }
+const routeG = new THREE.Group(); R.group.add(routeG);
+const routeGeo = new THREE.CircleGeometry(0.11, 12); routeGeo.rotateX(-Math.PI / 2);
+const routeMat = new THREE.MeshBasicMaterial({ color: C, depthTest: false, depthWrite: false, transparent: true, opacity: 0.95, toneMapped: false });
+let route = null;
+function routeShow(way, solid) { if (route && route.way === way) { if (solid && !route.solid) { route.solid = true; for (const m of route.dots) m.visible = true; if (route.name) route.name.remove(); route.name = null; } return; }
+  routeClear(); const dots = []; let last = null;
+  for (const pts of way.ways) { const c = curveOf(pts), n = Math.max(2, Math.round(c.getLength() / 0.13)); for (let i = 0; i <= n; i++) { const p = c.getPointAt(i / n);
+    if (last && Math.hypot(p.x - last.x, p.z - last.z) < 0.08) continue; const m = new THREE.Mesh(routeGeo, routeMat); m.position.set(p.x, 0.07, p.z); m.renderOrder = 30; routeG.add(m); dots.push(m); last = p; } }
+  dots.forEach((m, i) => { m.visible = solid || i % 3 === 0; });
+  route = { way, solid, dots, gone: 0, end: dots.length ? dots[dots.length - 1].position.clone() : null, name: null };
+  if (!solid && way.name && route.end) { const nm = document.createElement('div'); nm.className = 'tname'; nm.textContent = way.name; targets.append(nm);
+    const [x, y] = toView([route.end.x, 0.3, route.end.z]), vr = vrect(); nm.style.left = `${Math.max(12, Math.min(vr.width - 12 - nm.offsetWidth, x - nm.offsetWidth / 2))}px`; nm.style.top = `${Math.max(70, Math.min(vr.height - 40, y - 34))}px`; route.name = nm; } }
+function routeClear() { if (!route) return; for (const m of route.dots) routeG.remove(m); if (route.name) route.name.remove(); route = null; }
+// while the canoe goes: the dots behind the bow go out; on arrival at the line's end the line is gone and a short sound plays
+function routeTick() { if (!route || !route.solid) return; const b = eyeOf(); let best = route.gone, bd = Infinity;
+  for (let i = route.gone; i < Math.min(route.dots.length, route.gone + 80); i++) { const p = route.dots[i].position, d = Math.hypot(p.x - b.x, p.z - b.z); if (d < bd) { bd = d; best = i; } }
+  for (let i = route.gone; i < best; i++) route.dots[i].visible = false; route.gone = best; }
+function routeArrived() { if (!route || !route.solid || !route.end) return; const d = Math.hypot(canoe.position.x - route.end.x, canoe.position.z - route.end.z); if (d < 1.6) { routeClear(); beep(820, 0.06, 'sine', 0.05); } }
 
 // ---- the ranger leans in at the left of the picture to speak in a whisper ---------------------------------------------------------------------
 const sayRanger = plate(sR, '', [0, 0, 0], 'speech right'); sayRanger.hide = true;
@@ -252,6 +300,7 @@ function buildTracker() {
     <text class="nm" x="${SX(-6.4) - 10}" y="${SY(-9) - 25}" text-anchor="end">${esc(WORDS.places.holt)}</text>
     <text class="nm" x="${SX(3)}" y="${SY(17) + 5}" text-anchor="middle" fill="#e2e9f3">${esc(WORDS.places.pool)}</text>
     <g id="trkGuess"></g>
+    <g id="trkYou"><ellipse rx="7.5" ry="3.6" fill="${C}" stroke="#0f1b26" stroke-width="2"/><ellipse rx="9.5" ry="5.6" fill="none" stroke="#fff" stroke-width="1.6"/></g>
     <circle id="trkHalo" r="11" fill="none" stroke="${C}" stroke-width="2.5" opacity="0.6"/><circle id="trkDot" r="6.5" fill="${C}" stroke="#fff" stroke-width="2"/>
     <g id="trkNo" visibility="hidden"><rect x="8" y="40" width="108" height="30" rx="9" fill="#2a1416" stroke="#ffb3a8" stroke-width="2"/><text class="nosig" x="62" y="61" text-anchor="middle">${esc(WORDS.noSignal)}</text></g></svg>`;   // (backlog plan 5.3) the Tracker's clock was removed: no choice depends on the time
   $('view').append(el); trk.el = el;
@@ -262,7 +311,10 @@ function buildTracker() {
 function drawGuess() { const g = trk.el.querySelector('#trkGuess'); if (!trk.guess) { g.innerHTML = ''; return; }
   const pts = polyPts(GUESS_WAYS[trk.guess].map(([x, z]) => [SX(x), SY(z)]), 8); g.innerHTML = pts.map(([x, y], i) => `<circle class="gd" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.8" fill="${GUESS}" style="animation-delay:${i * 40}ms"/>`).join(''); }
 function setTrkSay(words, n) { if (!words) { trk.say.hidden = true; return; } trk.say.innerHTML = `<span class="who">${esc(WORDS.trkName)}</span>${esc(words)}<span class="lamps">${sureHTML(n)}</span>`; trk.say.hidden = false; }
-function tickTracker(t) { if (!trk.el) return; const dot = trk.el.querySelector('#trkDot'), halo = trk.el.querySelector('#trkHalo'), no = trk.el.querySelector('#trkNo');
+// (backlog plan 5.1) the "you" dot: the canoe on the Tracker's map, in the child's colour, a small boat shape turned the way the canoe faces
+function tickYou() { const y = trk.el.querySelector('#trkYou'); if (!y) return; const x = SX(canoe.position.x), z = SY(canoe.position.z), h = canoe.rotation.y;
+  y.setAttribute('transform', `translate(${x.toFixed(1)} ${z.toFixed(1)}) rotate(${(Math.atan2(Math.cos(h) * 1.86, Math.sin(h) * 3.0) * 180 / Math.PI).toFixed(1)})`); }
+function tickTracker(t) { if (!trk.el) return; tickYou(); const dot = trk.el.querySelector('#trkDot'), halo = trk.el.querySelector('#trkHalo'), no = trk.el.querySelector('#trkNo');
   if (trk.signal && trk.dot) { const x = SX(trk.dot[0]), y = SY(trk.dot[1]); dot.setAttribute('cx', x); dot.setAttribute('cy', y); halo.setAttribute('cx', x); halo.setAttribute('cy', y); const p = (t * 1.4) % 1; halo.setAttribute('r', 7 + p * 10); halo.setAttribute('opacity', (1 - p) * 0.8); dot.style.display = ''; halo.style.display = ''; no.setAttribute('visibility', 'hidden'); }
   else { dot.style.display = 'none'; halo.style.display = 'none'; no.setAttribute('visibility', trk.signal ? 'hidden' : 'visible'); } }
 buildTracker(); drawGuess();
@@ -285,9 +337,16 @@ function place(l, at, size, side) { l.style.visibility = 'hidden'; targets.appen
 const ARROW = { up: '<svg viewBox="0 0 70 46"><path d="M35 4 L60 26 H46 V42 H24 V26 H10 Z"/></svg>', left: '<svg viewBox="0 0 70 46"><path d="M58 40 C58 22 48 14 30 14 V4 L8 20 L30 36 V26 C42 26 48 30 50 40 Z"/></svg>', back: '<svg viewBox="0 0 70 46"><path d="M12 40 C12 22 22 14 40 14 V4 L62 20 L40 36 V26 C28 26 22 30 20 40 Z"/></svg>',
   ear: '<svg viewBox="0 0 46 46"><path d="M14 30 C10 16 18 6 28 8 C38 10 38 22 30 26 C26 28 26 34 22 38 C18 42 12 40 12 36"/><path d="M22 18 C24 14 30 14 30 20"/></svg>',
   paw: '<svg viewBox="0 0 46 46"><ellipse cx="23" cy="30" rx="9" ry="7.5"/><circle cx="12" cy="18" r="3.6"/><circle cx="19" cy="11" r="3.6"/><circle cx="27" cy="11" r="3.6"/><circle cx="34" cy="18" r="3.6"/></svg>' };
-function arrowPlate(name, label, at, dir, side, on, icon) { const b = document.createElement('button'); b.className = `arrowp${icon ? ' icon' : ''}`; b.setAttribute('aria-label', label); b.innerHTML = ARROW[dir];
+// way (backlog plan 5.2): { ways, name, going } for an arrow that moves the canoe: while the pointer rests on it a dotted line in the child's colour lies on
+// the water to where it leads, with the place's name in white words; on the click the plate becomes plain white words that say the ranger is paddling there
+function arrowPlate(name, label, at, dir, side, on, icon, way) { const b = document.createElement('button'); b.className = `arrowp${icon ? ' icon' : ''}`; b.setAttribute('aria-label', label); b.innerHTML = ARROW[dir];
   b.style.left = `${at[0]}px`; b.style.top = `${at[1]}px`; const l = document.createElement('div'); l.className = 'tlabel'; l.textContent = label; place(l, at, 92, side);
-  const go = () => { if (b.disabled) return; on(); }; b.onclick = go; l.onclick = go; targets.append(b, l); return { b, l }; }
+  const go = () => { if (b.disabled) return; const live = ready; on(); if (way && live && !ready) { routeShow(way, true); voice('paddle'); if (way.going) going(way.going, at); } };
+  b.onclick = go; l.onclick = go;
+  if (way) for (const e of [b, l]) { e.addEventListener('pointerenter', () => { if (ready && !(route && route.solid)) routeShow(way, false); }); e.addEventListener('pointerleave', () => { if (route && !route.solid) routeClear(); }); }
+  targets.append(b, l); return { b, l }; }
+// the plain white words that stand where the plate was while the canoe moves
+function going(words, at) { const g = document.createElement('div'); g.className = 'tgoing'; g.textContent = words; targets.append(g); place(g, [at[0], at[1] - 40], 0, 'below'); }
 const clearTargets = () => targets.replaceChildren();
 // targets appear only once the canoe has stopped, and never under the pointer (they come half a second after the last press)
 const settle = () => wait(0.5);
@@ -343,7 +402,7 @@ function showOlder() { const old = cards.filter((c) => c.journey < journeys.leng
 // 1. At the Otter Holt, 20:40
 async function atHolt(direct) {
   step = 'holt'; ready = false; clearTargets(); J = newJourney(); journeys.push(J); showOlder(); tray([]); setActs([]);
-  stopAt(STOPS.holt); setDusk(0, [STOPS.holt.look[0], STOPS.holt.look[2]], true); stopped = true; hideRanger();
+  stopAt(STOPS.holt); setDusk(0, [STOPS.holt.look[0], STOPS.holt.look[2]], true); stopped = true; hideRanger(); nudged = 0; routeClear();
   ambience('dusk', 'otterHolt', { weed: true });
   trk.guess = 'pool'; trk.signal = true; trk.dot = [-13.4, -9.2]; drawGuess(); trk.el.hidden = false; setTrkSay(null);
   // Ripple slides out of the dark doorway in the roots, shakes, chirps, and swims off downstream; the light of her tag shows on her back
@@ -356,12 +415,37 @@ async function atHolt(direct) {
   await tw(T(1.6), (k) => { const e = ease(k); ripple.position.set(-12.3 + (WAITAT[0] - 0.6 + 12.3) * e, 0, -8.7 + (WAITAT[1] + 8.7) * e); ripple.rotation.y = 0.7; trk.dot = [ripple.position.x, ripple.position.z]; });
   // she waits ahead, circling slowly, while the child reads
   rippleWait = true;
+  const meH = stage.run;
+  if (G === 1 && !toldOnce) { toldOnce = true; await tellRole(); if (meH !== stage.run) return; }
   says(WORDS.holt); await settle();
   const vr = vrect(), at = [vr.width * 0.47, vr.height * 0.74];
-  arrowPlate('paddle', WORDS.paddle, at, 'up', 'right', () => goFork()); WHERE.paddle = () => [0, 0, 0];
+  arrowPlate('paddle', WORDS.paddle, at, 'up', 'right', () => goFork(), false, { ways: [holtWay()] }); WHERE.paddle = () => [0, 0, 0];
   step = 'holt'; ready = true; if (counts.firstAction == null) counts.firstAction = Math.round(performance.now() / 100) / 10;
 }
 let rippleWait = false, waitA = -Math.PI / 2; const WAITAT = [-9.8, -10.2];
+// (backlog plan 5.1) the child's role, said and shown before the first paddle: three pages, the last of which the child tries (one live arrow moves the
+// canoe one boat's length and stops). The pages show on the first journey of each visit; "Skip the instructions" shows once they were read before.
+let toldOnce = false, nudged = 0;
+const holtWay = () => nudged ? [[canoe.position.x, canoe.position.z], ...WAYS.holtFork.slice(2)] : WAYS.holtFork;
+const NUDGE = (() => { const c = curveOf(WAYS.holtFork); return c.getPointAt(1.7 / c.getLength()); })();
+async function nudge(back) { const a = [canoe.position.x, canoe.position.z], b = back ? STOPS.holt.pos : [NUDGE.x, NUDGE.z]; voice('paddle'); stopped = false;
+  await tw(T(1.1), (k) => { const e = ease(k); placeCanoe(a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e, canoe.rotation.y); V.eye.copy(eyeOf()); }); stopped = true; }
+function paddleSpot() { const p = paddle.localToWorld(new THREE.Vector3(0, 0.45, 0)), [x, y] = project(p.x, p.y, p.z, canvas.getBoundingClientRect()); return { x, y, r: 62 }; }
+async function tellRole() { let tryPlate = null;
+  const showTry = () => { if (tryPlate || nudged) return; const vr = vrect(), at = [vr.width * 0.47, vr.height * 0.74], pl = arrowPlate('try', WORDS.paddle, at, 'up', 'right', async () => {
+      if (nudged || step !== 'told') return; nudged = 1; tryPlate = null; clearTargets(); await nudge(false); }, false, null);
+    pl.b.dataset.instructTry = ''; pl.l.dataset.instructTry = ''; tryPlate = pl; };
+  const hideTry = () => { if (tryPlate) { tryPlate.b.remove(); tryPlate.l.remove(); tryPlate = null; } };
+  step = 'told'; ready = true;
+  await pages([
+    { say: [WORDS.told[0]], show: () => { paddle.visible = true; paddle.weed.visible = false; paddle.position.set(-0.65, 0.55, 2.1); paddle.rotation.set(-0.15, 0.4, 0.2); point(paddleSpot); },
+      hide: () => { point(null); paddle.visible = false; paddle.weed.visible = true; } },
+    { say: [WORDS.told[1]], show: () => point(trk.el), hide: () => point(null) },
+    { say: [WORDS.told[2]], show: showTry, hide: hideTry,
+      tryIt: { ready: () => nudged === 1, showMe: async () => { const t = tryPlate; if (!t) return; await ghost([{ at: t.b, press: true, then: () => { t.b.classList.add('gone-soft'); t.l.classList.add('gone-soft'); } }]);
+        await nudge(false); await wait(0.5); await nudge(true); t.b.classList.remove('gone-soft'); t.l.classList.remove('gone-soft'); } } },
+  ], { say: says, tray: setActs, button: btn, seen: 'wildlife.ripple.told' });
+  hideTry(); point(null); ready = false; step = 'holt'; }
 extra.push((t, dt) => { if (!rippleWait) return; waitA += dt * 0.45; ripple.position.set(WAITAT[0] + Math.sin(waitA) * 0.6, 0, WAITAT[1] + Math.cos(waitA) * 0.35); ripple.rotation.y = waitA + Math.PI / 2; trk.dot = [ripple.position.x, ripple.position.z]; });
 const shake = async () => { voice('otter'); await tw(T(0.8), (k) => { ripple.body.rotation.z = Math.sin(k * Math.PI * 6) * 0.35 * (1 - k); }); ripple.body.rotation.z = 0; };
 
@@ -373,7 +457,7 @@ const swimAhead = (lead, o = {}) => (u, curve, k) => { rippleWait = false; const
 
 async function goFork() { if (step !== 'holt' || !ready) return; ready = false; counts.moveOn++; beep(600, 0.08); clearTargets(); says([]); step = 'toFork'; waited(7);
   // the Tracker's dot runs on ahead with her; near the Fork she turns away upstream along the far bank, out of sight
-  const ok = await glide(WAYS.holtFork, 7, STOPS.fork, { dusk: 0.25, ripple: swimAhead(6.5, { vanish: 0.72 }) }); if (!ok) return;
+  const ok = await glide(holtWay(), 7, STOPS.fork, { dusk: 0.25, ripple: swimAhead(6.5, { vanish: 0.72 }) }); if (!ok) return;
   ripple.visible = false; rippleSwim = false; await atFork(); }
 
 // 2. Stop 1, the Fork, 20:50
@@ -399,17 +483,35 @@ let forkDot = false;
 extra.push((t, dt) => { if (!forkDot || !trk.dot) return; const x = trk.dot[0] + (4.0 - trk.dot[0]) * dt * 0.05, z = Math.max(-16, trk.dot[1] - dt * 0.7); trk.dot = [x, z]; });
 function look(what, b) { if (!['fork', 'forkChoose'].includes(step) || !ready) return; if (FORKSTATE.looked.has(what)) return; FORKSTATE.looked.add(what); J.looked.push(what); counts.decisions++;
   b.classList.add('done'); beep(560 + FORKSTATE.looked.size * 60, 0.07);
-  if (what === 'ripples') { fvGlint = 1.6; voice('plink'); says([WORDS.lookRipples, WORDS.choose]); }
+  if (what === 'ripples') { fvGlint = 1.6; voice('plink'); says([WORDS.lookRipples, WORDS.choose]); discFound(DISCOVERIES, 'ripple.signs', { at: b }); }
   if (what === 'tracker') { trk.el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 700, iterations: 2 }); trk.el.querySelectorAll('.gd').forEach((d, i) => d.animate([{ opacity: 1 }, { opacity: 0.2 }, { opacity: 1 }], { duration: 500, delay: i * 25 })); says([WORDS.lookTracker, WORDS.choose]); }
   if (what === 'pool') { voice('rustle'); says([WORDS.lookPool, WORDS.choose]); }
   if (step === 'fork') { step = 'forkChoose'; setTimeout(showForkChoice, 500 / SPEED); } }
 function showForkChoice() { if (step !== 'forkChoose') return; const vr = vrect();
-  arrowPlate('goGuess', WORDS.goGuess, clampTo([vr.width * 0.44, vr.height * 0.7]), 'up', 'below', () => chooseFork('guess'));
-  arrowPlate('goRipples', WORDS.goRipples, clampTo([vr.width * 0.2, vr.height * 0.66], 60), 'left', 'below', () => chooseFork('ripples')); }
+  arrowPlate('goGuess', WORDS.goGuess, clampTo([vr.width * 0.44, vr.height * 0.7]), 'up', 'below', () => chooseFork('guess'), false, { ways: [WAYS.forkPool], name: WORDS.places.pool, going: WORDS.going.pool });
+  arrowPlate('goRipples', WORDS.goRipples, clampTo([vr.width * 0.2, vr.height * 0.66], 60), 'left', 'below', () => chooseFork('ripples'), false, { ways: [WAYS.forkRipples], name: WORDS.nmRipples, going: WORDS.going.ripples }); }
 async function chooseFork(way) { if (step !== 'forkChoose' || !ready) return; ready = false; counts.decisions++; J.fork = way; beep(way === 'guess' ? 500 : 640, 0.1); clearTargets(); says([]); forkDot = false;
+  // (backlog plan 2) the discoveries of this level: both the Tracker and the signs looked at before choosing; the signs followed after looking at them
+  const mid = () => { const r = vrect(); return [r.left + r.width / 2, r.top + r.height * 0.6]; };
+  if (J.looked.includes('tracker') && J.looked.includes('ripples')) discFound(DISCOVERIES, 'ripple.compare', { at: mid() });
+  if (way === 'ripples' && J.looked.includes('ripples')) discFound(DISCOVERIES, 'ripple.revise', { at: mid() });
+  if (way === 'ripples') { step = 'toRipples'; waited(3.5); const ok = await glide(WAYS.forkRipples, 3.5, STOPS.ripples, { dusk: 0.3 }); if (!ok) return; await atRipples(); return; }
   if (way === 'guess') { step = 'toPool'; J.wentInPool = true; waited(7); setTrkSay(null);
     const ok = await glide(WAYS.forkPool, 7, STOPS.pool, { dusk: 0.375, each: () => { forkV.visible = false; } }); if (!ok) return; await atPool(); }
   else { step = 'toBridge'; forkV.visible = false; waited(8); await toBridge(WAYS.forkBridge, 8); } }
+
+// (backlog plan 5.3) after following the ripples: the canoe stops on the way upstream, a postcard of the ripples is made, and the arrival sentence is held
+async function atRipples() { step = 'ripples'; ready = false; clearTargets(); stopAt(STOPS.ripples); setDusk(0.3, [STOPS.ripples.look[0], STOPS.ripples.look[2]], true); stopped = true; forkV.visible = true; fvGlint = 1.2;
+  ambience('dusk', 'fork', { weed: true }); trk.signal = true; trk.dot = [3.0, -6.0]; trk.guess = 'pool'; drawGuess(); setTrkSay(null); const me = stage.run;
+  await wait(T(0.6)); if (me !== stage.run) return;
+  makeCard('ripples', WORDS.lookRipples, [snapNow()], [6.8, 2.4, -2.0]); showJourneyCards();
+  await hold([WORDS.arrive.ripples], HOLD); if (me !== stage.run) return;
+  await settle(); const vr = vrect();
+  arrowPlate('onRipples', WORDS.goRipples, clampTo([vr.width * 0.36, vr.height * 0.7]), 'up', 'below', () => goOnRipples(), false, { ways: [WAYS.ripplesBridge], name: WORDS.places.bridge, going: WORDS.going.bridge });
+  ready = true; }
+async function goOnRipples() { if (step !== 'ripples' || !ready) return; ready = false; counts.moveOn++; beep(600, 0.08); clearTargets(); says([]); forkV.visible = false; waited(6); await toBridge(WAYS.ripplesBridge, 6); }
+// the band's "Next" for a sentence held after an arrival (shared instruction module: no sentence the child needs is replaced by a timer)
+const HOLD = { say: says, tray: setActs, button: btn, next: WORDS.nextW };
 
 // the edge of Kingfisher Pool: nothing rings, nothing calls; the paddle comes up trailing green weed
 async function atPool() {
@@ -417,10 +519,12 @@ async function atPool() {
   paddle.visible = true; const me = stage.run;
   await tw(T(1.4), (k) => { const e = ease(k); paddle.position.set(-0.75 + 0.1 * e, -1.6 + 2.15 * e, 2.1); paddle.rotation.set(-0.35 + 0.2 * e, 0.4, 0.35 - 0.15 * e); });
   if (me !== stage.run) return; voice('glug'); R.ring(canoe.position.x - 0.9, canoe.position.z + 2.0, 0.7);
-  says(WORDS.pool); await wait(T(0.4));
+  await wait(T(0.4));
   const c = makeCard('pool', WORDS.pcPool, [snapNow()], [-4.6, 2.2, 10.4]); PICS.paddle = c.pics[0]; showJourneyCards();
+  // (backlog plan 5.3) the arrival ends with what the child followed, held with "Next"; the present sentence about the weed stays before it
+  await hold([...WORDS.pool, WORDS.arrive.pool], HOLD); if (me !== stage.run) return;
   await settle(); const vr = vrect();
-  arrowPlate('turn', WORDS.turn, clampTo([vr.width * 0.36, vr.height * 0.76]), 'back', 'right', () => turnFromPool()); ready = true;
+  arrowPlate('turn', WORDS.turn, clampTo([vr.width * 0.36, vr.height * 0.76]), 'back', 'right', () => turnFromPool(), false, { ways: [WAYS.poolFork, WAYS.forkBridge], name: WORDS.places.bridge, going: WORDS.going.bridge }); ready = true;
 }
 async function turnFromPool() { if (step !== 'pool' || !ready) return; ready = false; counts.moveOn++; beep(600, 0.08); clearTargets(); says([]); step = 'toBridge';
   paddle.visible = false; waited(4); const g0 = G; G = G * 2;   // back at twice the speed, and on upstream
@@ -440,15 +544,16 @@ async function atBridge() {
   await settle(); const vr = vrect();
   arrowPlate('wait', WORDS.wait, clampTo([vr.width * 0.24, vr.height * 0.7]), 'ear', 'below', () => chooseBridge('wait'), true);
   arrowPlate('signs', WORDS.signs, clampTo([vr.width * 0.45, vr.height * 0.7]), 'paw', 'below', () => chooseBridge('signs'), true);
-  arrowPlate('back', WORDS.back, clampTo([vr.width * 0.66, vr.height * 0.7]), 'back', 'below', () => chooseBridge('holt'));
+  arrowPlate('back', WORDS.back, clampTo([vr.width * 0.66, vr.height * 0.7]), 'back', 'below', () => chooseBridge('holt'), false, { ways: [WAYS.bridgeHolt], name: WORDS.places.holt, going: WORDS.going.holt });
   step = 'bridge'; ready = true;
 }
 async function chooseBridge(what) { if (step !== 'bridge' || !ready) return; ready = false; counts.decisions++; J.footbridge = what; beep(560, 0.1); clearTargets(); const me = stage.run;
+  if (J.wentInPool && (what === 'wait' || what === 'signs')) { const r = vrect(); discFound(DISCOVERIES, 'ripple.revise', { at: [r.left + r.width / 2, r.top + r.height * 0.6] }); }
   if (what === 'wait') { step = 'bridgeWait'; says([]); waited(6); ambience('dusk', 'footbridge', { weed: true });
     await tw(T(6), (k) => { const p = new THREE.Vector3(...STOPS.bridge.pos.map((v, i) => v)); canoe.position.z = STOPS.bridge.pos[1] - k * 0.6; V.eye.copy(eyeOf()); });
     if (me !== stage.run) return; voice('otter'); for (let i = 0; i < 3; i++) setTimeout(() => R.ring(1.2 + (i - 1) * 0.6, -27.6 - i * 0.4, 1.1 + i * 0.3), i * 380 / SPEED);
     await wait(T(0.8)); trk.signal = true; trk.dot = [2.0, -34]; trk.guess = null; drawGuess(); setTrkSay(null); beep(700, 0.08);
-    says([WORDS.pcWait]); makeCard('wait', WORDS.pcWait, [snapNow()], [1.2, 3.6, -25.4]); showJourneyCards(); await afterBridge(); }
+    says([]); makeCard('wait', WORDS.pcWait, [snapNow()], [1.2, 3.6, -25.4]); showJourneyCards(); await hold([WORDS.arrive.wait], HOLD); if (me !== stage.run) return; await afterBridge(); }
   if (what === 'signs') { step = 'toLedge'; says([]); waited(2.5);
     // the canoe drifts close to the ledge, so that each print can be seen and clicked
     const ok = await glide(WAYS.bridgeLedge, 2.5, STOPS.ledge, { dusk: 0.64 }); if (!ok) return;
@@ -458,19 +563,22 @@ async function chooseBridge(what) { if (step !== 'bridge' || !ready) return; rea
   if (what === 'holt') { step = 'toHolt'; says([]); setTrkSay(null); waited(5);
     const ok = await glide(WAYS.bridgeHolt, 5, STOPS.holtBack, { dusk: 0.66 }); if (!ok) return;
     step = 'holtBack'; ambience('dusk', 'otterHolt', { weed: true }); await wait(T(0.6)); trk.signal = true; trk.dot = [2.2, -34]; trk.guess = null; drawGuess(); beep(700, 0.08);
-    says(WORDS.holtEmpty); makeCard('holt', WORDS.pcHolt, [snapNow()], [-12.6, 2.4, -9.6]); showJourneyCards();
-    await settle(); const vr = vrect(); arrowPlate('turn', WORDS.turn, clampTo([vr.width * 0.5, vr.height * 0.74]), 'back', 'right', () => backFromHolt()); ready = true; } }
+    makeCard('holt', WORDS.pcHolt, [snapNow()], [-12.6, 2.4, -9.6]); showJourneyCards();
+    await hold([...WORDS.holtEmpty, WORDS.arrive.holt], HOLD); if (me !== stage.run) return;
+    await settle(); const vr = vrect(); arrowPlate('turn', WORDS.turn, clampTo([vr.width * 0.5, vr.height * 0.74]), 'back', 'right', () => backFromHolt(), false, { ways: [WAYS.holtBridge], name: WORDS.places.bridge, going: WORDS.going.bridge }); ready = true; } }
 async function clickPrint(i, b, l) { if (step !== 'bridgeSigns' || !ready || prints[i].visible) return; b.classList.add('done'); prints[i].visible = true; J.prints++; voice('step'); beep(500 + J.prints * 70, 0.06);
-  if (J.prints === STEP.length) { ready = false; says([WORDS.signsSay]); await wait(T(0.6)); clearTargets(); makeCard('signs', WORDS.pcSigns, [snapNow()], [-2.4, 3.0, BR.z + 1.7]); showJourneyCards(); await afterBridge(); } }
+  if (J.prints === STEP.length) { ready = false; const me = stage.run; discFound(DISCOVERIES, 'ripple.signs', { at: b }); await wait(T(0.6)); clearTargets(); makeCard('signs', WORDS.pcSigns, [snapNow()], [-2.4, 3.0, BR.z + 1.7]); showJourneyCards();
+    await hold([WORDS.arrive.signs], HOLD); if (me !== stage.run) return; await afterBridge(); } }
 async function backFromHolt() { if (step !== 'holtBack' || !ready) return; ready = false; counts.moveOn++; clearTargets(); says([]); const g0 = G; G = G * 2; waited(2.5);
   const ok = await glide(WAYS.holtBridge, 5, STOPS.bridge, { dusk: 0.68 }); G = g0; if (!ok) return; step = 'afterBridge'; await afterBridge(); }
 // after any of the three: a yellow plate on the water under the arch takes the canoe on
 async function afterBridge() { step = 'afterBridge'; ready = false; await settle(); const vr = vrect(); says([WORDS.archSay]);
   // the plate sits on the water towards the arch, kept clear of the Tracker in the bottom right
-  const at = clampTo(toView([1.0, 0.05, -26.2])); arrowPlate('arch', WORDS.arch, [Math.min(at[0], vr.width * 0.64), Math.min(Math.max(at[1], vr.height * 0.6), vr.height * 0.7)], 'up', 'below', () => goRiffle()); ready = true; }
+  const at = clampTo(toView([1.0, 0.05, -26.2])); arrowPlate('arch', WORDS.arch, [Math.min(at[0], vr.width * 0.64), Math.min(Math.max(at[1], vr.height * 0.6), vr.height * 0.7)], 'up', 'below', () => goRiffle(), false, { ways: [archWay()], name: WORDS.places.riffle, going: WORDS.going.arch }); ready = true; }
+function archWay() { const from = [canoe.position.x, canoe.position.z]; return Math.hypot(from[0] - 4.5, from[1] + 18) > 1 ? [from, [1.0, -24.6], ...WAYS.bridgeRiffle.slice(3)] : WAYS.bridgeRiffle; }
 async function goRiffle() { if (step !== 'afterBridge' || !ready) return; ready = false; counts.moveOn++; beep(600, 0.08); clearTargets(); says([]); step = 'toRiffle'; waited(8);
   ripple.visible = true; trk.signal = true;
-  const from = [canoe.position.x, canoe.position.z], way = Math.hypot(from[0] - 4.5, from[1] + 18) > 1 ? [from, [1.0, -24.6], ...WAYS.bridgeRiffle.slice(3)] : WAYS.bridgeRiffle;
+  const way = archWay();
   const ok = await glide(way, 8, STOPS.riffle, { dusk: 1, ripple: swimAhead(6, { porpoise: true }) }); if (!ok) return; await atRiffle(); }
 
 // 4. Stop 3, the Upper Riffle, 21:20: the moment of wonder
@@ -485,6 +593,7 @@ async function atRiffle() {
   const eye = eyeOf(); ripple.look(eye.x, eye.z);
   tw(T(2.6), (k) => { if (fish) fish.scale.setScalar(Math.max(0.01, 1 - k)); }).then(() => { if (fish) fish.visible = false; ripple.look(eye.x, eye.z); });
   await wait(T(1.2)); if (me !== stage.run) return;
+  await hold([WORDS.arrive.riffle], HOLD); if (me !== stage.run) return;
   await rangerSide(WORDS.ranger1); if (me !== stage.run) return;
   await findStep(); if (me !== stage.run) return;
   await compareStep();
@@ -510,7 +619,8 @@ async function rangerSide(words) { const me = stage.run, id = ++leanN;
   ranger.look(V.eye.x, V.eye.z);
   rangerFollow = true; sayRanger.el.innerHTML = `<span class="who">${esc(WORDS.ranger)}</span>${esc(words)}`; sayRanger.hide = false; voice('step');
   ranger.point(STONE[0], 0.6, STONE[1]);
-  await wait(T(4.2)); if (me !== stage.run || id !== leanN) return;
+  // (backlog plan 5.3) her words stay until the child's next press, instead of leaving after 4.2 seconds
+  await hold([], { say: () => {}, tray: setActs, button: btn, next: WORDS.nextW }); if (me !== stage.run || id !== leanN) return;
   // back to the bow; the words stay on their sign beside the stone
   rangerFollow = false; ranger.visible = false; rangerLamp.intensity = 0; V.free = false; stopAt(STOPS.riffle); stopped = true; }
 // a warm light from the canoe's lantern on the ranger's face in the side view, and a cool light over the shallows where Old Grey and Flash are
@@ -527,10 +637,12 @@ async function findStep() { if (foundOnce) return; step = 'find'; ready = false;
   const done = new Promise((resolve) => { for (const k of Object.keys(FIND)) ring(`find-${k}`, WORDS.findName[k], clampTo(toView(FIND[k]())), sizes[k], sides[k], (b) => {
     if (step !== 'find' || !ready || found.has(k)) return; found.add(k); b.classList.add('done'); beep(600 + found.size * 70, 0.07);
     if (k === 'flash' && R.animals.flash.act) R.animals.flash.act(); if (k === 'grey' && R.animals.oldGrey.act) R.animals.oldGrey.act(); if (k === 'trout') riseAt(1.3, -36.6);
-    says([WORDS.findSay[k]]); if (found.size === 3) { ready = false; setTimeout(resolve, 1600 / SPEED); } }); });
+    says([WORDS.findSay[k]]); if (found.size === 3) { ready = false; resolve(k); } }); });
   // a trout keeps rising at the same place, so that the child can see where to look
   const keep = setInterval(() => { if (step === 'find' && !found.has('trout')) riseAt(1.3, -36.6); }, 2600 / SPEED);
-  ready = true; await done; clearInterval(keep); clearTargets(); foundOnce = true; }
+  ready = true; const last = await done; clearInterval(keep);
+  // (backlog plan 12.3) the last thing found stays in words until the child presses "Next" (it was replaced after 1.6 seconds)
+  await hold([WORDS.findSay[last]], HOLD); clearTargets(); foundOnce = true; }
 
 // 5. What changed for Ripple? Four yellow plates in the band; each makes a postcard
 const NEED_ICON = { food: '<svg viewBox="0 0 58 50"><path d="M6 25 C16 12 34 12 44 25 C34 38 16 38 6 25 Z"/><path d="M44 25 L54 16 V34 Z"/><circle cx="16" cy="23" r="2"/></svg>',
@@ -556,9 +668,11 @@ async function askStep() { step = 'ask'; ready = false; says(WORDS.ask); await s
   for (const n of NEEDS) { const b = document.createElement('button'); b.className = 'pcask'; b.setAttribute('aria-label', `${WORDS.need[n]}: ${WORDS.card[n]}`); b.append(postcardEl(needCard(n)));
     b.onclick = () => chooseAnswer(n, b); wrap.append(b); }
   tray([wrap]); ready = true; }
+// (backlog plan 5.3, item 4) each answer gets its own reply from the record, with the card it rests on beside it; "Choose again" goes back to the four
+// postcards, and the result comes only on the press of "Next"
 async function chooseAnswer(n, b) { if (step !== 'ask' || !ready) return; ready = false; answer = n; counts.decisions++; beep(660, 0.1); voice('pin');
-  $('tray').querySelectorAll('.pcask').forEach((q) => { const pc = q.querySelector('.pc'); if (q === b) pc.classList.add('chosen'); q.replaceWith(pc); });
-  says(answerWords()); await wait(T(3.2)); await resultStep(); }
+  const card = postcardEl(needCard(n)); card.classList.add('chosen'); tray([card]); says([WORDS.reply[n]]); step = 'answered';
+  setActs([btn(WORDS.chooseAgain, '', () => { if (step !== 'answered') return; setActs([]); answer = null; askStep(); }), btn(WORDS.nextW, 'sun', () => { if (step !== 'answered') return; setActs([]); resultStep(); })]); ready = true; }
 
 // 6. The result: the camera rises once, and two lines glow on the water all the way down
 const lines = new THREE.Group(); R.group.add(lines);
@@ -604,9 +718,15 @@ async function resultStep() {
   // the evidence has fully arrived before the cross appears, whatever the speed (8 Dec 2026: no race with a fixed wait)
   await wait(T(0.9)); const ev = card.querySelector('.ev'); ev.classList.add('in'); await Promise.all([wait(T(0.9)), settled(ev)]); card.querySelector('.mk').classList.add('in'); beep(300, 0.12);
   writeRecord(); evid.paw(); tell('end');
-  await wait(0.6); const next = QS.get('next');
-  setActs([btn(WORDS.again, '', paddleAgain), btn(next || WORDS.toMap, 'sun', goOn)]); ready = true;
+  await wait(0.6);
+  setActs([btn(WORDS.again, '', paddleAgain), btn(WORDS.nextW, 'sun', finding)]); ready = true;
 }
+// (backlog plan 1.5) what we found: card 5 comes up from the result, is put in the case file, and the ranger says the next question
+async function finding() { if (step !== 'result' || !ready) return; ready = false; step = 'finding'; setActs([]); const me = stage.run;
+  await findingFlow({ part: 'ripple', rec: readRecord(), scene: { s: sR, R, applyLook, reserveLook, wait: (sec) => wait(sec) }, say: says, tray: setActs, button: btn,
+    colour: C, from: $('tray'), sayWords: [WORDS.found], ranger: WORDS.rangerQ });
+  if (me !== stage.run) return; step = 'result'; says(WORDS.result); const next = QS.get('next');
+  setActs([btn(WORDS.again, '', paddleAgain), btn(next || WORDS.toMap, 'sun', goOn)]); ready = true; }
 let resultRangerAt = null;
 function placeFloats() { const vr = vrect(); for (const el of floats) { const [x, y] = toView(el.pos), w = el.offsetWidth, h = el.offsetHeight; let cx = x + el.side[0], cy = y + el.side[1] + h / 2;
     cx = Math.max(w / 2 + 8, Math.min(vr.width - w / 2 - 8, cx)); cy = Math.max(h / 2 + 66, Math.min(vr.height - h / 2 - 8, cy)); el.style.left = `${cx}px`; el.style.top = `${cy}px`; }
@@ -631,6 +751,7 @@ function goOn() { if (step !== 'result' || !ready) return; ready = false; counts
 // Start: draw the postcard pictures, then open at the Otter Holt (or the step that ?at= asks for)
 // =====================================================================================================================================================
 setScene(sR); start(); takePictures(); setScene(sR);
+discGlass(DISCOVERIES, { slip: 'right' });
 const AT = QS.get('at');
 (async () => {
   if (!AT || AT === 'holt') { await atHolt(); }
@@ -644,6 +765,7 @@ const AT = QS.get('at');
       if (AT === 'riffle') { await atRiffle(); }
       else { stopAt(STOPS.riffle); setDusk(1, [4, -43], true); onStone(); riffleLife = true;
         if (AT === 'compare') { await leanRanger(WORDS.ranger1); await compareStep(); }
+        else if (AT === 'ask') { compared = [...NEEDS]; for (const n of NEEDS) cards.push(needCard(n)); await askStep(); }
         else { compared = [...NEEDS]; for (const n of NEEDS) cards.push(needCard(n)); answer = 'food'; await resultStep(); } } } }
 })();
 requestAnimationFrame(() => requestAnimationFrame(() => $('duskveil')?.classList.add('gone')));

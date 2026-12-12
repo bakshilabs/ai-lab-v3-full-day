@@ -15,6 +15,10 @@ import { MINE, GUESS, sureHTML } from '../../reserve/machines.js';
 import { trout } from '../../reserve/animals.js';
 import { Boxes, vcMat, G } from '../../reserve/common.js';
 import { weedOutline, weedCells, PLACES, CAMERAS, SAMPLES, river, TILE, waterAt } from '../../reserve/layout.js';
+import { pages, hold as holdOn, point, ghost } from '../../../instruct/instruct.js';
+import { glass as discGlass, found as discFound } from '../../../discovery/discovery.js';
+import { DISCOVERIES } from '../../reserve/discoveries.js';
+import { findingFlow } from '../../reserve/found-step.js';
 
 const PART = '4-the-whole-picture', KEY = 'wildlife.v1';
 // ---- the words, copied from BRIEF.md. Those marked (builder) are placeholders of this builder where the brief gives none: see QUESTIONS.md ----------
@@ -61,7 +65,19 @@ const WORDS = {
   legend: ['Oxygen in the water', 'Plenty for fish', 'Enough for fish', 'Too little for fish'],                               // the band names of level 3
   most: 'most of the reserve',
   // (backlog plan 7) the plan's working names for the ring's buttons; the writer gives the final words (NEW-WORDS.md, G1 to G7)
-  smaller: 'Smaller', larger: 'Larger', undo: 'Undo', again: 'Start again', confirm: 'This is the place', makeSmaller: 'Make it smaller', tryAgain: 'Try again', goOn: 'Go on',                                                                                                 // (builder)
+  smaller: 'Smaller', larger: 'Larger', undo: 'Undo', again: 'Start again', confirm: 'This is the place', makeSmaller: 'Make it smaller', tryAgain: 'Try again', goOn: 'Go on',
+  // (backlog plan 7) the writer's words, WORDS-BACKLOG.md G1 to G8 and F5
+  g1: 'Your ring holds all four kinds of evidence, and it is small. Now let us see how the carpet has changed.',
+  g2: 'Your ring holds all four kinds of evidence, but a ring round everything shows nothing. Can a smaller ring still hold all four?',
+  g3: { 3: (a, b, c, d) => `Your ring holds three of the four kinds of evidence: ${a}, ${b} and ${c}. It does not hold ${d}.`, 2: (a, b, c, d) => `Your ring holds two of the four kinds of evidence: ${a} and ${b}. It does not hold ${c} or ${d}.`,
+    1: (a, b, c, d) => `Your ring holds only one of the four kinds of evidence: ${a}. It does not hold ${b}, ${c} or ${d}.`, 0: () => 'Your ring holds none of the four kinds of evidence. Try the ring somewhere else.' },
+  g3kinds: { cameras: 'what the cameras saw', ripple: 'where Ripple went', water: 'what the water said', air: 'the picture from the air' },
+  g4: 'Look at the teal ring on the land. That kind of evidence is there, and your ring does not hold it yet.',
+  told: ['This is the whole reserve from the air. Each layer shows one kind of evidence.', 'Make the ring smaller once. Use the round handle on its edge, or press “Smaller”.', 'Your aim is the smallest ring that still holds all four kinds of evidence.'],
+  kindsLine: ['None of the four kinds of evidence are inside the ring.', 'One of the four kinds of evidence is inside the ring.', 'Two of the four kinds of evidence are inside the ring.', 'Three of the four kinds of evidence are inside the ring.', 'All four kinds of evidence are inside the ring.'],
+  liftWords: 'Click where the ring should go.',
+  found: 'A green carpet covers Kingfisher Pool, and it is growing downstream. We do not yet know whether the carpet is the cause of the trouble, or only a sign of it.',
+  nextW: 'Next',                                                                                                 // (builder)
 };
 const KINDS = ['cameras', 'ripple', 'water', 'air'];
 const NUM = ['none', 'one', 'two', 'three', 'four'];
@@ -294,6 +310,7 @@ async function pressSwitch(k) { if (!ready || !['layers', 'patches', 'ring', 'da
   firstAct(); const on = !layers[k]; counts.decisions++; beep(on ? 560 + KINDS.indexOf(k) * 60 : 420, 0.07); if (on) voice(LAYER_VOICE[k]); setLayer(k, on);
   for (const b of Object.values(swBtns)) b.classList.remove('wake');
   if (on && !everOn.has(k)) { everOn.add(k); sayLayer(k); } else if (step === 'layers' || step === 'patches') sayPatches();
+  if (on && KINDS.filter((q) => layers[q]).length >= 2) discFound(DISCOVERIES, 'picture.layers', { at: swBtns[k] });
   if (layers.air && step === 'layers') step = 'patches';
   writeRecord(); }
 function sayLayer(k) { const first = FIRST_SAY[k](); says(k !== 'air' && layers.air && !visited.has('pool') && (step === 'layers' || step === 'patches') ? [first, WORDS.patches] : [first]); }
@@ -309,6 +326,9 @@ const ICON = { cameras: '<rect x="4" y="7" width="22" height="17" rx="3"/><circl
 const swBtns = {};
 for (const k of KINDS) { const b = document.createElement('button'); b.className = 'lay'; b.setAttribute('aria-pressed', 'false'); b.innerHTML = `<svg viewBox="0 0 30 30" aria-hidden="true">${ICON[k]}</svg><span>${esc(WORDS.sw[k])}</span><i class="lamp"></i>`;
   b.onclick = () => pressSwitch(k); swBtns[k] = b; swBox.append(b); }
+// (backlog plan 7, item 4) a plain line under the four switches says, in words, how many kinds of evidence are inside the ring; it changes during a drag
+const kindsEl = document.createElement('p'); kindsEl.className = 'kinds'; kindsEl.hidden = true; swBox.append(kindsEl);
+function kindsShow() { const n = ring && mode === 'high' ? KINDS.filter((k) => threads[k]).length : -1; kindsEl.hidden = n < 0; if (n >= 0 && kindsEl.textContent !== WORDS.kindsLine[n]) kindsEl.textContent = WORDS.kindsLine[n]; }
 const setActs = (els) => acts.replaceChildren(...els);
 const tray = (els) => $('tray').replaceChildren(...els);
 const targets = document.createElement('div'); targets.id = 'targets'; $('view').append(targets);
@@ -453,8 +473,12 @@ function passClick(e) { const was = [pFill.style.pointerEvents, pHit.style.point
   const t = document.elementFromPoint(e.clientX, e.clientY); [pFill.style.pointerEvents, pHit.style.pointerEvents] = was;
   if (t && t !== pFill && t !== pHit) t.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY })); }
 function beginCarry(kind) { carry = kind; catcher.classList.add('on'); voice('rope'); beep(500, 0.05);
-  if (kind === 'plate') ringPlate.classList.add('carry'); if (kind === 'move') { grip.classList.add('carry'); svg.classList.add('lifted'); } }
-function endCarry() { carry = null; catcher.classList.remove('on'); ringPlate?.classList.remove('carry'); grip.classList.remove('carry'); svg.classList.remove('lifted'); ghost.style.display = 'none'; }
+  if (kind === 'plate') ringPlate.classList.add('carry'); if (kind === 'move') { grip.classList.add('carry'); svg.classList.add('lifted');
+    // (backlog plan 7, item 2) white words over the lifted ring say what to do
+    liftEl = document.createElement('div'); liftEl.className = 'liftwords'; liftEl.textContent = WORDS.liftWords; $('view').append(liftEl); const [gx, gy] = toView(ring.x, 0.4, ring.z - ring.r);
+    liftEl.style.left = `${Math.max(12, Math.min($('view').clientWidth - liftEl.offsetWidth - 12, gx - liftEl.offsetWidth / 2))}px`; liftEl.style.top = `${Math.max(64, gy - 44)}px`; } }
+let liftEl = null;
+function endCarry() { carry = null; catcher.classList.remove('on'); ringPlate?.classList.remove('carry'); grip.classList.remove('carry'); svg.classList.remove('lifted'); ghost.style.display = 'none'; if (liftEl) { liftEl.remove(); liftEl = null; } }
 catcher.addEventListener('pointermove', (e) => { if (carry !== 'plate') return; const r = $('view').getBoundingClientRect(); ghost.style.display = ''; ghost.setAttribute('cx', e.clientX - r.left); ghost.setAttribute('cy', e.clientY - r.top); });
 catcher.addEventListener('click', (e) => { const kind = carry; endCarry();
   // (backlog plan 7) a click on the lifted ring's move handle puts it back where it was
@@ -463,9 +487,10 @@ catcher.addEventListener('click', (e) => { const kind = carry; endCarry();
   if (kind === 'plate') putRing(p.x, p.z, R0); else if (kind === 'move') { undoRing = { ...ring }; ring.x = p.x; ring.z = p.z; fitRing(ring); released('move'); } });
 function backToPlate() { ringPlate?.classList.remove('used'); beep(300, 0.06); voice('rope'); }
 function putRing(x, z, r) { ring = fitRing({ x, z, r }); ringPlate?.classList.add('used'); if (step === 'ring') ringTools(); else tray([]); released('place'); }
-let liveT = 0; function live() { const th = holds(ring); if (KINDS.some((k) => th[k] !== threads[k])) { const prev = threads; threads = th; lightThreads(prev); } }
+let liveT = 0; function live() { const th = holds(ring); if (KINDS.some((k) => th[k] !== threads[k])) { const prev = threads; threads = th; lightThreads(prev); } kindsShow(); }
 function released(kind) { counts.decisions++; voice('rope'); beep(kind === 'size' ? 640 : 600, 0.06); firstAct();
-  const prev = threads; threads = holds(ring); lightThreads(prev); const n = KINDS.filter((k) => threads[k]).length;
+  const prev = threads; threads = holds(ring); lightThreads(prev); const n = KINDS.filter((k) => threads[k]).length; kindsShow();
+  if (telling) { if (kind === 'size' && ring.r < telling.r0 - 0.01) telling.shrunk = true; return; }
   const all = possible().every((k) => threads[k]), large = ring.r > LARGE;
   if (step === 'result') { says([...resultWords(), ...(all && large ? [WORDS.large] : [])]); writeRecord(); return; }
   // (backlog plan 7) nothing moves on by itself after a release: the child confirms the ring with "This is the place"
@@ -485,12 +510,19 @@ function confirmRing() { if (!ring || !canRing() || step !== 'ring') return; fir
   svg.classList.remove('flash'); void svg.getBoundingClientRect(); svg.classList.add('flash');
   threads = holds(ring); const n = KINDS.filter((k) => threads[k]).length, all = possible().every((k) => threads[k]), large = ring.r > LARGE;
   tried.push({ x: Math.round(ring.x * 10) / 10, z: Math.round(ring.z * 10) / 10, r: Math.round(ring.r * 10) / 10, n }); writeRecord();
-  // the three replies are built from what the ring holds (words G1 to G4 are to come from the writer; the present sentences stand in)
-  if (all && !large) { ready = false; datesStep([ringWords()]); return; }
+  // the replies are built from what the ring holds (the writer's words G1 to G4)
+  kindsShow(); point(null);
+  if (all && !large) { ready = false; discFound(DISCOVERIES, 'picture.ring', { at: grip }); datesStep([WORDS.g1]); return; }
   confirming = true; const goOn = btn(WORDS.goOn, 'sun', () => { if (!canRing() || step !== 'ring') return; ready = false; datesStep(); });
   goOn.classList.remove('sun');   // the way back to the ring is the likelier next press; "Go on" is still always there
-  if (all) { says([ringWords(), WORDS.large]); tray([btn(WORDS.makeSmaller, 'sun', () => change(() => { ring.r = Math.max(RMIN, ring.r - RSTEP); })), goOn]); return; }
-  missed++; says([ringWords()]); tray([btn(WORDS.tryAgain, 'sun', () => { if (!canRing()) return; ringTools(); says([ringWords()]); }), goOn]); }
+  if (all) { says([WORDS.g2]); tray([btn(WORDS.makeSmaller, 'sun', () => change(() => { ring.r = Math.max(RMIN, ring.r - RSTEP); })), goOn]); return; }
+  missed++; const inK = KINDS.filter((k) => threads[k]), outK = KINDS.filter((k) => !threads[k]), nm = (k) => WORDS.g3kinds[k];
+  const words = [WORDS.g3[inK.length](...inK.map(nm), ...outK.map(nm))];
+  // after three confirmed tries without every kind, the evidence the ring does not hold yet pulses on the land inside the teal ring
+  if (missed >= 3) { words.push(WORDS.g4); point(outK.filter((k) => possible().includes(k)).map((k) => () => { const [x, z] = EVIDENCE_AT[k](), [vx, vy] = toView(x, 0.4, z), vr = $('view').getBoundingClientRect(); return { x: vr.left + vx, y: vr.top + vy, r: 34 }; })); }
+  says(words); tray([btn(WORDS.tryAgain, 'sun', () => { if (!canRing()) return; point(null); ringTools(); says([ringWords()]); }), goOn]); }
+// where each kind's evidence lies on the land (the same places as holds())
+const EVIDENCE_AT = { cameras: () => [C4.x, C4.z], ripple: () => LEFT_MID, water: () => [S4.x, S4.z], air: () => [WEED_TODAY.reduce((a, c) => a + c[0], 0) / WEED_TODAY.length, WEED_TODAY.reduce((a, c) => a + c[1], 0) / WEED_TODAY.length] };
 
 // =====================================================================================================================================================
 // The low looks: the camera drops in 2 seconds to a low view of a patch, and goes back up when the child clicks "Back up"
@@ -518,7 +550,7 @@ async function glideTo(view, sec) { const a = { eye: V.eye.clone(), at: V.at.clo
     V.at.lerpVectors(a.at, b.at, ea); V.fov = a.fov + (b.fov - a.fov) * e; V.minA = a.minA + (b.minA - a.minA) * e; });
   return me === stage.run; }
 let lowNow = null, lowRepeat = false;
-async function flyDown(k) { if (!canPatch()) return; ready = false; firstAct(); const again = lowSeen.has(k); lowRepeat = again; lowSeen.add(k); counts.decisions++; visited.add(k); PATCHES[k].el.classList.add('visited');
+async function flyDown(k) { if (!canPatch()) return; ready = false; firstAct(); discFound(DISCOVERIES, 'picture.low', { at: PATCHES[k] && PATCHES[k].el }); const again = lowSeen.has(k); lowRepeat = again; lowSeen.add(k); counts.decisions++; visited.add(k); PATCHES[k].el.classList.add('visited');
   beep(620, 0.07); voice('drone'); const back = step; lowNow = { k, back }; mode = 'glide'; setActs([]); tray([]); swBox.hidden = true; hideArrows(); says(again ? [WORDS.twice] : []);
   stageLow(k); const L = LOWS[k]; const sec = again ? 1 : 3; waited(sec); if (k === 'pool') { pool.phase = 'walk'; cootP = cootWalk(again ? 1.5 : 3); }
   light([L.at[0], L.at[2]], 40, 1); ambience('after-rain', L.place, { weed: true });
@@ -698,7 +730,24 @@ const crownLog = [];
 // 3. The high view: switch the layers on
 async function atHigh() { step = 'layers'; mode = 'high'; setView(HIGH); lightHighView(); swBox.hidden = false; says([WORDS.layers]); for (const b of Object.values(swBtns)) b.classList.add('wake'); await settle(); ready = true; }
 // 4. The ring
-async function ringStep() { step = 'ring'; ready = false; says([WORDS.ring]); tray([makeRingPlate()]); await settle(); ready = true; writeRecord(); }
+async function ringStep() { step = 'ring'; ready = false; if (!toldRing) { toldRing = true; const me = stage.run; await tellRing(); if (me !== stage.run) return; }
+  says([WORDS.ring]); tray([makeRingPlate()]); await settle(); ready = true; writeRecord(); }
+// (backlog plan 7, item 8) three pages before the ring: the layers, a practice ring the child makes smaller once (by its handle or "Smaller"), and the aim.
+// The practice ring is taken away afterwards and the ring comes from its plate as before.
+let toldRing = false, telling = null;
+async function tellRing() { const m = landAt(...viewMiddle()); let box = null;
+  const place = () => { if (ring || !m) return; ring = fitRing({ x: m.x, z: m.z, r: R0 + RSTEP }); telling.r0 = ring.r; threads = holds(ring); kindsShow(); handle.setAttribute('data-instruct-try', ''); };
+  const unplace = () => { handle.removeAttribute('data-instruct-try'); };
+  telling = { shrunk: false, r0: 0 }; ready = true;
+  const sm = () => { const b = btn(WORDS.smaller, 'tool', () => change(() => { ring.r = Math.max(RMIN, ring.r - RSTEP); })); return b; };
+  const trayWith = (els) => tray(box ? [box, ...els] : els);
+  await pages([
+    { say: [WORDS.told[0]], show: () => point(swBox), hide: () => point(null) },
+    { say: [WORDS.told[1]], show: () => { place(); box = document.createElement('div'); box.className = 'ringtools'; box.append(sm()); }, hide: () => { box = null; unplace(); },
+      tryIt: { ready: () => telling && telling.shrunk, showMe: async () => { if (!ring) return; const h = handle, r1 = ring.r; await ghost([{ at: h, press: true, then: () => { ring.r = Math.max(RMIN, ring.r - RSTEP); fitRing(ring); threads = holds(ring); kindsShow(); } }]); await wait(0.9); if (ring && !telling.shrunk) { ring.r = r1; fitRing(ring); threads = holds(ring); kindsShow(); } } } },
+    { say: [WORDS.told[2]] },
+  ], { say: says, tray: trayWith, button: btn, seen: 'wildlife.picture.told' });
+  point(null); unplace(); telling = null; ring = null; undoRing = null; threads = { cameras: false, ripple: false, water: false, air: false }; kindsShow(); ready = false; }
 // 5. Which way is it spreading?
 async function datesStep(lead = []) { step = 'dates'; ready = false; says([...lead, WORDS.dates]); await settle(); showDates(); ready = true; writeRecord(); }
 let dateBtns = [];
@@ -716,7 +765,7 @@ async function pickArrow(k) { if (!ready || !['arrow', 'result'].includes(step) 
   for (const [q, b] of Object.entries(arrowBtns)) b.classList.toggle('chosen', q === k); const sec = growPlays ? 2 : 4; growPlays++; waited(sec); says(growPlays > 1 ? [WORDS.twice] : []);
   const me = stage.run; for (let i = 0; i < 3; i++) { dateBtns.forEach((b, j) => b.classList.toggle('chosen', j === i)); poolPatchTo(WEEKS[i]); const grow = R.weed.setSize(WEEKS[i], 0.8 * sec / 3 / SPEED); voice('drone'); await Promise.all([grow, wait(sec / 3)]); if (me !== stage.run) return; }   // (8 Dec 2026) the weed has finished growing before the next date or the result
   arrowBtns.downstream.classList.add('said');   // (plan round 1, item 4) Florence has now spoken of downstream: only that arrow may have the turning outline
-  writeRecord(); if (step === 'arrow') { says([WORDS.grown]); await wait(2.2); showResult(true); } else { says([WORDS.grown, ...resultWords()]); ready = true; } }
+  writeRecord(); if (step === 'arrow') { await holdOn([WORDS.grown], { say: says, tray: setActs, button: btn, next: WORDS.nextW }); if (me !== stage.run) return; showResult(true); } else { says([WORDS.grown, ...resultWords()]); ready = true; } }
 // 6. The result
 async function showResult(first) { step = 'result'; ready = false; tray([]); showArrows = true; const fading = []; for (const k of KINDS) if (!layers[k]) fading.push(setLayer(k, true, 0.6)); says(resultWords());
   if (first) { jingle(); evid.map(); }
@@ -725,7 +774,11 @@ async function showResult(first) { step = 'result'; ready = false; tray([]); sho
   // the Tracker's dotted guess holds for 2 seconds; then the ranger's card comes in at the right-hand edge, no wider than 340 pixels
   const me = stage.run; $('view').classList.add('clear'); await wait(0.3); await wait(2); if (me !== stage.run) return;
   speech.innerHTML = `<span class="who">${esc(WORDS.rangerWho)}</span>${esc(WORDS.ranger)}`; speech.hidden = false;
-  const next = QS.get('next'); setActs([btn(next || WORDS.toMap, 'sun', goOn)]); ready = true; }
+  setActs([btn(WORDS.nextW, 'sun', finding)]); ready = true; }
+// (backlog plan 1.5) what we found: card 9 comes up from the ring, is put in the case file, and the ranger says the next question (none after this level)
+async function finding() { if (step !== 'result' || !ready) return; ready = false; step = 'finding'; setActs([]); const me = stage.run;
+  await findingFlow({ part: 'picture', rec: readRecord(), scene: { s: sR, R, applyLook, reserveLook, wait: (sec) => wait(sec) }, say: says, tray: setActs, button: btn, colour: C, from: grip, sayWords: [WORDS.found], ranger: null });
+  if (me !== stage.run) return; step = 'result'; says(resultWords()); const next = QS.get('next'); setActs([btn(next || WORDS.toMap, 'sun', goOn)]); ready = true; }
 function goOn() { if (step !== 'result' || !ready) return; ready = false; counts.moveOn++; beep(660, 0.1); step = 'done'; writeRecord(); tell('next'); }
 
 function writeRecord() { writePart('picture', { visited: [...visited], label: myLabel, labelTries: [...labelTries], ring: ring ? { x: Math.round(ring.x * 10) / 10, z: Math.round(ring.z * 10) / 10, r: Math.round(ring.r * 10) / 10, place: placeName(ring) } : null,
@@ -834,6 +887,7 @@ window.wild.toyState = (name) => { const t = TOYS[name]; if (!t) return null; re
 // Start: on the platform, or at the step that ?at= asks for
 // =====================================================================================================================================================
 setScene(sR); start();
+discGlass(DISCOVERIES, { slip: 'right' });
 const AT = QS.get('at');
 (async () => {
   if (!AT || AT === 'platform') { await atPlatform(); }

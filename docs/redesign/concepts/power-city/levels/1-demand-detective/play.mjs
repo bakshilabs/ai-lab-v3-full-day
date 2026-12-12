@@ -23,7 +23,7 @@ const open = async (W, H, query = '', keep = false) => { const p = await browser
   if (!keep) await p.addInitScript(() => { try { localStorage.removeItem('powercity.v1'); } catch (e) { /* none */ } });
   // counts every sound the page starts, so that the toy check can tell whether a rest or a click made a sound
   await p.addInitScript(() => { window.__snd = 0; const A = window.AudioContext || window.webkitAudioContext; if (!A) return; for (const f of ['createOscillator', 'createBufferSource']) { const o = A.prototype[f]; A.prototype[f] = function (...a) { window.__snd++; return o.apply(this, a); }; } });
-  await p.goto(`${URL}?fx=on${query ? '&' + query : ''}`); await p.waitForFunction(() => window.pc && window.pc.ready); await p.waitForTimeout(1200); return p; };
+  await p.goto(`${URL}?fx=on${query ? '&' + query : ''}`); await p.waitForFunction(() => window.pc && window.pc.ready); await p.waitForTimeout(1200); await insAll(p); return p; };
 let shotN = 0;
 const shot = async (p, dir, name) => { fs.mkdirSync(path.join(here, dir), { recursive: true }); const f = path.join(here, dir, `${String(++shotN).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 86 });
   const st = await p.evaluate(() => ({ step: window.pc.step, hour: window.pc.hour.toFixed(2), say: document.getElementById('say').innerText.replace(/\s+/g, ' ').slice(0, 90) })); console.log(path.relative(here, f), Math.round(fs.statSync(f).size / 1024) + ' KB', st.step, st.hour, '|', st.say); };
@@ -46,7 +46,11 @@ const clickAt = async (p, xy) => { await p.mouse.move(xy[0], xy[1], { steps: 6 }
 const press = async (p, words) => { const b = await box(p, `button:text-is("${words}")`); if (!b) { console.log('  NO BUTTON', words); return false; } await clickAt(p, b); return true; };
 const lantern = (p, i) => p.evaluate((k) => window.pc.lantern(k), i);
 const place = (p, name) => box(p, `.pring[aria-label="${name}"]`);
-const waitStep = (p, st, ms = 60000) => p.waitForFunction((s) => window.pc.step === s, st, { timeout: ms });
+// the shared instruction pages (backlog plan section 9): the script presses "Next", the last page's button, a held sentence's button and the level's own
+// "Next" with the real mouse; a step counts as reached only when no run of pages is showing
+const INS = '[data-instruct="next"], [data-instruct="last"], [data-instruct="hold"], #tray button.sun:text-is("Next")';
+async function insAll(p) { for (let k = 0; k < 10; k++) { const l = p.locator(INS).first(); if (!(await l.count()) || !(await l.isVisible().catch(() => false))) return; const b = await l.boundingBox(); if (!b) return; await clickAt(p, [b.x + b.width / 2, b.y + b.height / 2]); await p.waitForTimeout(500); } }
+const waitStep = async (p, st, ms = 60000) => { const end = Date.now() + ms; for (;;) { if (await p.evaluate((s) => window.pc.step === s && !document.body.dataset.instruct, st)) return; if (Date.now() > end) throw new Error(`step ${st} not reached`); await insAll(p); await p.waitForTimeout(300); } };
 async function dragCard(p, key, toTray = true) { const c = await box(p, `.day[data-day="${key}"]`), t = await box(p, '.trayplate'); const to = toTray ? t : [t[0] + 330, t[1] - 120];
   await p.mouse.move(c[0], c[1], { steps: 4 }); await p.mouse.down(); for (let k = 1; k <= 24; k++) { await p.mouse.move(c[0] + (to[0] - c[0]) * k / 24, c[1] + (to[1] - c[1]) * k / 24); await p.waitForTimeout(16); } await p.waitForTimeout(150); await p.mouse.up(); await p.waitForTimeout(500); }
 const counts = async (p) => { const c = await p.evaluate(() => ({ ...window.pc.counts, decisions_log: window.pc.log, record: window.pc.record() })); console.log('COUNTS: presses that only move the story on', c.moveOn, '| real decisions', c.decisions, '| longest wait', c.longestWait, 's | first action', c.firstAction, 's'); console.log('DECISIONS', c.decisions_log.join('; ')); console.log('RECORD', c.record); return c; };

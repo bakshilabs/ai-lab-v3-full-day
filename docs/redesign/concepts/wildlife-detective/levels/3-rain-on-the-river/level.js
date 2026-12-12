@@ -15,6 +15,10 @@ import { MINE, dipper } from '../../reserve/machines.js';
 import { waterAt } from '../../reserve/layout.js';
 import { Boxes, vcMat } from '../../reserve/common.js';
 import * as P from './props.js';
+import { pages, hold, point, ghost } from '../../../instruct/instruct.js';
+import { glass as discGlass, found as discFound } from '../../../discovery/discovery.js';
+import { DISCOVERIES } from '../../reserve/discoveries.js';
+import { findingFlow } from '../../reserve/found-step.js';
 
 const PART = '3-rain-on-the-river', KEY = 'wildlife.v1';
 // ---- the readings of the six sampling points and the four buoys (BRIEF.md, "The readings"). Florence's words and every tube are built from these --
@@ -62,7 +66,27 @@ const WORDS = {
   notTested: 'Not tested', screen: 'The buoys', scientist: 'The river scientist', ranger: 'The ranger',            // (builder) the title of the buoys' screen
   buoyName: { B1: 'Buoy 1, Upper Riffle', B2: 'Buoy 2, the Fork', B3: 'Buoy 3, Kingfisher Pool', B4: 'Buoy 4, the Reedbeds' },
   buoyShort: { B1: 'Buoy 1', B2: 'Buoy 2', B3: 'Buoy 3', B4: 'Buoy 4' },
+  // (backlog plan 6) the writer's words, WORDS-BACKLOG.md W1 to W5, E1, F4, R4 and J1
+  told: ['Rain has stirred the river. The buoys on the screen give their readings. Now we will test the water ourselves.', 'Fill a bottle at a place on the river, and then put the bottle on a tester. Try it once.',
+    'Buoy 3 says the oxygen in Kingfisher Pool is good. We can check what Buoy 3 says.'],
+  askNew: ['Buoy 3 gave the same answer. Asking the same machine again is not a new check. Try a check that is different.'],
+  cols: ['What Buoy 3 said', 'What you did', 'What it showed'],
+  place: { S1: 'the Upper Riffle', S3: 'the mouth of Alder Brook', S4: 'Kingfisher Pool', S5: 'the Reedbeds', S6: 'the Estuary' },   // S2 waits for the writer (NEW-WORDS.md)
+  readOxy: { plenty: (pl) => `At ${pl}, the oxygen is plenty for fish.`, enough: (pl) => `At ${pl}, the oxygen is enough for fish.`, little: (pl) => `At ${pl}, the oxygen is too little for fish.` },
+  readClear: (pl, word) => word === 'clear' ? `At ${pl}, the water is clear.` : `At ${pl}, the water is ${word}.`,
+  readStrip: (pl) => `At ${pl}, the pollution strip stayed white.`,
+  found: { P: { yes: 'Kingfisher Pool has too little oxygen for fish.', no: 'We have not tested the water in Kingfisher Pool yet, and that is the place to test.' },
+    O: { yes: 'The water below the Old Pipe is clean.', no: 'We did not test the water below the Old Pipe.' },
+    B: { yes: 'Buoy 3 said the oxygen was good only because weed was wrapped round its sensor.', no: 'We have not yet seen why Buoy 3 says something different from the samples.' },
+    U: 'We do not yet know what is using up the oxygen.' },
+  rangerQ: { both: 'The water below the Old Pipe is clean, and the pool is short of oxygen. Now we need to see the whole reserve from above.',
+    noPipe: 'The pool is short of oxygen, but we did not test below the Old Pipe, so we cannot leave the pipe out yet. Now we need to see the whole reserve from above.',
+    noPool: 'We have not tested Kingfisher Pool yet. Take a sample there first, and then we will see the whole reserve from above.' },
+  another: 'Take another sample', nextW: 'Next',
 };
+// the level's own clearness words (as in the record), used in the bench's sentence about each reading
+const clearWord = (p) => READ[p].murk < 0.2 ? 'clear' : READ[p].murk < 0.5 ? 'a little cloudy' : 'murky';
+const HOLD = { say: (ps) => says(ps), tray: (els) => setActs(els), button: (l, c, f) => btn(l, c, f), next: 'Next' };
 // Florence's sentence about the rack, built from what the rack holds (the same data as the tubes)
 function trustWords() { const s = buoyCheck.second > 0, l = buoyCheck.lifted;
   if (s && l) return ['Two samples agree, and the buoy’s sensor was covered in weed.']; if (s) return ['Two samples agree.']; if (l) return ['The buoy’s sensor was covered in weed.']; return ['Your sample says there is too little oxygen for fish.']; }
@@ -94,7 +118,7 @@ const T = (sec) => sec / G;
 const order = [];                 // every sample taken, in order: { p, n } (n: the bottle's number)
 const waiting = [];               // bottles brought back and not yet tested: { p, obj }
 const tubes = [];                 // every tested tube in the rack: { p, obj, k (its place in its slot), second }
-const buoyCheck = { asked: 0, second: 0, lifted: false, trust: null };
+const buoyCheck = { asked: 0, second: 0, lifted: false, trust: null, log: [] };
 let handDone = false, round = 1, disagreed = false;
 
 window.wild = { get step() { return step; }, get ready() { return ready; }, record: () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }, counts,
@@ -379,6 +403,7 @@ async function atDeck(first) {
     screen.draw(); waited(1.9);
     const ok = await glideTo(VIEWS.deck, 1.6); if (!ok) return;
     sci.visible = true; sci.position.set(SCI_AT[0], DECK, SCI_AT[1]); sci.rotation.y = SCI_AT[2]; screenForward(false);
+    const me = stage.run; await tellTest(); if (me !== stage.run) return; says(WORDS.start);
   }
   await settle();
   // the rings: each stands on a thin post above its own place on the river. Kingfisher Pool and the places downstream can be seen from the deck; the
@@ -394,6 +419,32 @@ async function atDeck(first) {
   dodgeLabels([...targets.querySelectorAll('.tlabel')]);
   ready = true; firstAct();
 }
+
+// (backlog plan 6, item 1) three pages before the first sample; on the second the child tries one bottle on one tester, drawn small over the picture
+// (drag the bottle on to the tester, or click the bottle and then the tester). It measures nothing: it only shows how a test is started.
+async function tellTest() { let demo = null, tried = false;
+  const build = () => { if (demo) return; demo = document.createElement('div'); demo.className = 'trydemo';
+    demo.innerHTML = `<button type="button" class="tdbottle" data-instruct-try aria-label="${esc(WORDS.name.S1)}">${GRIP.bottle}</button>`
+      + `<button type="button" class="tdtester" data-instruct-try aria-label="${esc(WORDS.tester.oxygen)}"><svg viewBox="0 0 40 90" aria-hidden="true"><rect class="glass" x="8" y="4" width="24" height="80" rx="10"/><rect class="fill" x="11" y="8" width="18" height="73" rx="7"/></svg><span>${esc(WORDS.tester.oxygen)}</span></button>`;
+    $('view').append(demo); const b = demo.querySelector('.tdbottle'), t = demo.querySelector('.tdtester'); let chosen = false, down = null;
+    demo.put = (byChild) => { if (demo.classList.contains('poured')) return; demo.classList.add('poured'); b.classList.remove('chosen'); chosen = false; b.style.translate = ''; voice('glug'); beep(620, 0.08); if (byChild) tried = true; };
+    demo.reset = () => { demo.classList.remove('poured'); b.style.translate = ''; };
+    b.addEventListener('pointerdown', (e) => { if (demo.classList.contains('poured')) return; e.preventDefault(); b.setPointerCapture(e.pointerId); down = { x: e.clientX, y: e.clientY, moved: false }; });
+    b.addEventListener('pointermove', (e) => { if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; if (Math.hypot(dx, dy) > 6) down.moved = true; if (down.moved) b.style.translate = `${dx}px ${dy}px`; });
+    b.addEventListener('pointerup', (e) => { if (!down) return; const was = down; down = null;
+      if (!was.moved) { chosen = !chosen; b.classList.toggle('chosen', chosen); voice('chink'); return; }
+      const r = t.getBoundingClientRect(); if (e.clientX > r.left - 30 && e.clientX < r.right + 30 && e.clientY > r.top - 30 && e.clientY < r.bottom + 30) demo.put(true); else { b.style.translate = ''; voice('plop'); } });
+    t.addEventListener('click', () => { if (chosen) demo.put(true); });
+    demo.parts = { b, t }; };
+  const drop = () => { if (demo) { demo.remove(); demo = null; } };
+  step = 'told'; ready = true;
+  await pages([
+    { say: [WORDS.told[0]] },
+    { say: [WORDS.told[1]], show: build, hide: drop,
+      tryIt: { ready: () => tried, showMe: async () => { if (!demo) return; const d = demo; d.reset(); await ghost([{ at: d.parts.b, press: true }, { at: d.parts.t, press: true, then: () => d.put(false) }]); await wait(1.2); if (demo === d && !tried) d.reset(); } } },
+    { say: [WORDS.told[2]] },
+  ], { say: says, tray: setActs, button: btn, seen: 'wildlife.water.told' });
+  drop(); point(null); ready = false; step = 'deck'; }
 
 // 2. Taking a sample: the glide to the bank, the dipper, the bottle
 let bankP = null;
@@ -467,9 +518,13 @@ async function benchNext() { clearTargets(); step = 'bench'; ready = false;
     if (id === 'oxygen' || id === 'stand') { await pourInto(bt, oxy); await oxy.fill(r.tint, 0.18 + r.murk * 0.6); await oxy.rise(r.h, T(1.4)); }
     if (id === 'clear' || id === 'stand') { await pourInto(bt, clr); await clr.pour(r.tint, r.murk); await lookDown(r, id === 'stand' ? 0.9 : 1.6); }
     if (id === 'strips' || id === 'stand') await dipStrip(bt);
+    if ((byHand && left.size <= 1) || id === 'stand') discFound(DISCOVERIES, 'water.two', { at: midView() });
     if (left.size) { says([WORDS.handNext]); await settle(); drawTargets(); return; }
     // every test is done: the bottle becomes a tube in the river rack
-    handDone = true; capPlate.hide = true; tag.hide = true; waiting.shift(); await toRack(nb, bt); await benchNext(); };
+    handDone = true; capPlate.hide = true; tag.hide = true; waiting.shift(); await toRack(nb, bt);
+    // (backlog plan 6, item 3) the bench says what each reading counts and names its place, held with "Next"
+    const pl = WORDS.place[nb.p]; if (pl) { const me = stage.run; await hold([[WORDS.readOxy[r.oxy](pl), WORDS.readClear(pl, clearWord(nb.p)), WORDS.readStrip(pl)].join(' ')], HOLD); if (me !== stage.run) return; }
+    await benchNext(); };
   drawTargets(); firstAct(); }
 async function pourInto(bt, tester) { const from = bt.position.clone(), top = bt.parent.worldToLocal(tester.top().add(new THREE.Vector3(0.12, 0.12, -0.02)));
   await tw(T(0.35), (k) => { bt.position.lerpVectors(from, top, ease(k)); bt.rotation.z = 1.9 * ease(k); }); voice('glug'); await wait(T(0.25)); await tw(T(0.3), (k) => { bt.position.lerpVectors(top, from, ease(k)); bt.rotation.z = 1.9 * (1 - ease(k)); }); }
@@ -485,6 +540,7 @@ async function toRack(nb, bt) { const i = POINTS.indexOf(nb.p), k = tubes.filter
   const from = tube.position.clone(), to = tube.parent.worldToLocal(wp.clone()); voice('chink');
   await tw(T(0.7), (q) => { tube.position.lerpVectors(from, to, ease(q)); tube.position.y += Math.sin(q * Math.PI) * 0.3; });
   tube.strip(true); await tube.set(r.h, T(0.6)); tubes.push({ p: nb.p, obj: tube, k, second: nb.beside }); beep(520 + tubes.length * 55, 0.08);
+  if (tubes.some((t) => t.p === 'S4') && tubes.some((t) => ['S1', 'S2', 'S3'].includes(t.p))) discFound(DISCOVERIES, 'water.compare', { at: midView() });
   const cp = plate(sR, `${r.warm}°`, tube.capAt().toArray(), 'cap'); cp.hide = step === 'bench'; capTag.set(tube, cp); untested[i].hide = true; writeRecord(); }
 
 // 4. After the bench: one reading is not enough; the disagreement; the result
@@ -496,7 +552,14 @@ async function afterBench() { clearTargets(); ready = false; step = 'benchDone';
   return resultStep(); }
 
 async function disagreement() { step = 'buoyCheck'; ready = false; clearTargets(); disagreed = true; await glideTo(VIEWS.rack, 1.0); showRackSigns(true); drawGuessTags(true); voice('pin');
-  says(buoyCheck.second || buoyCheck.lifted ? trustWords() : WORDS.disagree); await settle(); checkButtons(); ready = true; }
+  says(buoyCheck.second || buoyCheck.lifted ? trustWords() : WORDS.disagree); showChecks(); await settle(); checkButtons(); ready = true; }
+// (backlog plan 6, item 2) after each of Buoy 3's checks the band shows, side by side, what the buoy said, what the child did and what it showed
+const DID = { ask: () => WORDS.ask, second: () => WORDS.second, lift: () => WORDS.lift };
+const SHOWED = { ask: () => WORDS.askNew[0], second: () => WORDS.secondSaid[0], lift: () => WORDS.liftSaid[0] };
+function showChecks() { const log = buoyCheck.log; if (!log.length) { $('tray').replaceChildren(); return; }
+  const t = document.createElement('div'); t.className = 'checks3';
+  t.innerHTML = `<div class="ch">${WORDS.cols.map((c) => `<b>${esc(c)}</b>`).join('')}</div>` + log.map((k) => `<div class="cr"><span class="said">${esc('Good')}</span><span>${esc(DID[k]())}</span><span>${esc(SHOWED[k]())}</span></div>`).join('');
+  $('tray').replaceChildren(t); }
 const ICON = { ask: '<svg viewBox="0 0 40 40"><rect x="6" y="6" width="28" height="20" rx="4"/><path d="M14 32h12M20 26v6M12 16h4M18 16h4M24 16h4"/></svg>',
   second: '<svg viewBox="0 0 40 40"><path d="M16 4h8M17 4v7l-5 5v18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V16l-5-5V4"/><path d="M12 24h16"/></svg>',
   lift: '<svg viewBox="0 0 40 40"><path d="M20 30V6M12 14l8-8 8 8"/><circle cx="20" cy="33" r="4"/></svg>' };
@@ -505,7 +568,7 @@ function checkButtons() { const els = [picBtn(WORDS.ask, 'ask', askAgain), picBt
   if (buoyCheck.second > 0 || buoyCheck.lifted) els.push(btn(WORDS.goOn, 'sun', goTrust)); setActs(els); }
 async function askAgain() { if (step !== 'buoyCheck' || !ready) return; ready = false; buoyCheck.asked++; counts.decisions++; beep(980, 0.05, 'sine'); voice('chink');
   const pl = guessTags.B3; pl.el.classList.remove('blink'); void pl.el.offsetWidth; pl.el.classList.add('blink'); drawGuessTags(true); screen.draw({ blink: 'B3', on: true }); setTimeout(() => screen.draw(), 500);
-  says(WORDS.askSaid); writeRecord(); await wait(0.5); checkButtons(); ready = true; }
+  buoyCheck.log.push('ask'); says(WORDS.askNew); showChecks(); writeRecord(); await wait(0.5); checkButtons(); ready = true; }
 async function secondSample() { if (step !== 'buoyCheck' || !ready || buoyCheck.second > 0) return; setActs([]); drawGuessTags(false); showRackSigns(false); await takeSample('S4', true); }
 // "Take a second sample beside Buoy 3" comes back to the bench, where one drag on to the test stand tests it; then the checks again
 const _afterBench = afterBench;
@@ -526,10 +589,10 @@ async function liftBuoy() { if (step !== 'buoyCheck' || !ready || buoyCheck.lift
       waited(T(3.2)); await wait(T(0.9)); ranger.point(b3.position.x, 0.6, b3.position.z); await wait(T(0.6)); voice('plop');
       if (ball) { const bp = ball.position.clone(); await tw(T(0.8), (k) => { ball.position.set(bp.x - k * 0.9, bp.y - k * 0.4, bp.z + k * 0.6); }); ball.visible = false; ball.position.copy(bp); R.ring(b3.position.x - 1, b3.position.z + 0.6, 1.0); }
       ranger.lower(); await wait(T(2)); buoyRead.B3 = 'Poor'; tag.el.innerHTML = `${esc(WORDS.buoyShort.B3)}<b>${esc(buoyRead.B3)}</b>`; tag.el.classList.add('poor', 'blink'); beep(980, 0.05, 'sine'); screen.draw();
-      buoyCheck.lifted = true; writeRecord(); says(WORDS.liftSaid); await settle(); step = 'canoeDone'; ready = true;
+      buoyCheck.lifted = true; buoyCheck.log.push('lift'); writeRecord(); discFound(DISCOVERIES, 'water.buoy', { at: midView() }); says(WORDS.liftSaid); await settle(); step = 'canoeDone'; ready = true;
       setActs([btn(WORDS.back, 'sun', async () => { if (step !== 'canoeDone' || !ready) return; ready = false; setActs([]); beep(520, 0.08); tag.hide = true; await glideTo(VIEWS.bench, 2, { intoLab: true }); await disagreement(); })]); } });
   WHERE.buoy = () => gp.toArray(); ready = true; }
-async function goTrust() { if (step !== 'buoyCheck' || !ready) return; ready = false; counts.moveOn++; beep(600, 0.08); setActs([]); await trustStep(); }
+async function goTrust() { if (step !== 'buoyCheck' || !ready) return; ready = false; counts.moveOn++; beep(600, 0.08); setActs([]); $('tray').replaceChildren(); await trustStep(); }
 async function trustStep() { step = 'trust'; ready = false; says(WORDS.trustQ); await settle();
   const pick = (who) => async () => { if (step !== 'trust' || !ready) return; ready = false; const changed = buoyCheck.trust && buoyCheck.trust !== who; buoyCheck.trust = who; if (!changed) counts.decisions++; beep(660, 0.1); voice('pin');
     says(who === 'samples' ? trustWords() : WORDS.trustBuoy); writeRecord(); await wait(0.5); drawTrust(); ready = true; };
@@ -555,8 +618,15 @@ async function resultStep() { step = 'result'; ready = false; clearTargets(); se
   // on the result only Buoy 3's plate stays over the rack, with its first answer and its answer once cleaned; the others would crowd the scientist
   for (const b of ['B1', 'B2', 'B4']) guessTags[b].hide = true;
   writeRecord(); evid.tube(); tell('end');
-  await wait(0.6); const next = QS.get('next');
-  setActs([btn(WORDS.again, 'sun', moreSamples), btn(next || WORDS.toMap, 'sun', goOn)]); ready = true; }
+  await wait(0.6);
+  setActs([btn(WORDS.another, '', moreSamples), btn(WORDS.nextW, 'sun', finding)]); ready = true; }
+// (backlog plan 1.5 and 6, item 4) what we found: cards 6, 7 and 8 from the rack, put in the case file; then the ranger's question by what was sampled
+async function finding() { if (step !== 'result' || !ready) return; ready = false; step = 'finding'; setActs([]); const me = stage.run, rec = readRecord(), w = rec.water || {}, sm = new Set(w.sampled || []), pool = sm.has('S4'), pipe = sm.has('S2'), lifted = !!(w.buoy3 && w.buoy3.lifted);
+  const F = WORDS.found, say = [F.P[pool ? 'yes' : 'no'], F.O[pipe ? 'yes' : 'no'], F.B[lifted ? 'yes' : 'no'], F.U].join(' ');
+  await findingFlow({ part: 'water', rec, scene: { s: sR, R, applyLook, reserveLook, wait: (sec) => wait(sec) }, say: says, tray: setActs, button: btn, colour: C, from: $('view'), sayWords: [say],
+    ranger: WORDS.rangerQ[!pool ? 'noPool' : pipe ? 'both' : 'noPipe'] });
+  if (me !== stage.run) return; step = 'result'; says(resultWords()); const next = QS.get('next');
+  setActs([btn(WORDS.another, '', moreSamples), btn(next || WORDS.toMap, 'sun', goOn)]); ready = true; }
 let resultSpeech = null;
 async function moreSamples() { if (step !== 'result' || !ready) return; ready = false; beep(520, 0.08); setActs([]); if (resultSpeech) resultSpeech.hide = true; round++; G = 2; drawGuessTags(false); await glideTo(VIEWS.deck, 1.2); await atDeck(false); }
 function goOn() { if (step !== 'result' || !ready) return; ready = false; counts.moveOn++; beep(660, 0.1); step = 'done'; tell('next'); }
@@ -565,7 +635,8 @@ function writeRecord() { const s = sampled(); writePart('water', { sampled: orde
   untested: POINTS.filter((p) => !s.has(p)), tubes: tubes.map((t) => ({ at: t.p, second: !!t.second })), buoy3: { askedAgain: buoyCheck.asked, secondSample: buoyCheck.second > 0, lifted: buoyCheck.lifted, reads: buoyRead.B3 }, trust: buoyCheck.trust, rounds: round }); }
 
 // a second sample beside Buoy 3 is tested at the bench like any later bottle, and then the checks show again
-const benchDoneHook = () => { if (waiting.length === 0 && order.some((o) => o.beside) && !buoyCheck.second) { buoyCheck.second = 1; writeRecord(); } };
+const benchDoneHook = () => { if (waiting.length === 0 && order.some((o) => o.beside) && !buoyCheck.second) { buoyCheck.second = 1; buoyCheck.log.push('second'); writeRecord(); discFound(DISCOVERIES, 'water.buoy', { at: midView() }); } };
+const midView = () => { const r = vrect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 extra.push(() => benchDoneHook());
 afterBenchWrap();
 function afterBenchWrap() { /* a second sample goes through toBench → benchNext → afterBench, which returns to the disagreement because the pool has a tube */ }
@@ -574,6 +645,7 @@ function afterBenchWrap() { /* a second sample goes through toBench → benchNex
 // Start: the deck (or the step that ?at= asks for)
 // =====================================================================================================================================================
 setView(VIEWS.deck); setScene(sR); start();
+discGlass(DISCOVERIES, { slip: 'right' });
 const AT = QS.get('at');
 const fake = async (list) => { for (const p of list) { order.push({ p, n: order.length + 1 }); const r = READ[p], i = POINTS.indexOf(p), k = tubes.filter((t) => t.p === p).length, wp = rack.slotWorld(i, k);
   const tube = P.rackTube(R.group, [wp.x, wp.y, wp.z], { tint: r.tint, murk: r.murk, weed: r.weed }); tube.strip(true); tube.set(r.h, 0.01); life.add(tube); tubes.push({ p, obj: tube, k }); capTag.set(tube, plate(sR, `${r.warm}°`, tube.capAt().toArray(), 'cap')); } handDone = true; };

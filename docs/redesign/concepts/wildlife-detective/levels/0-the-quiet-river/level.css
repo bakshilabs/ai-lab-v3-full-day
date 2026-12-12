@@ -54,3 +54,6 @@ html, body { background: #e6c0b8; }
 @media (max-width: 900px), (max-height: 640px) { .plate.speech { font-size: 16px; max-width: 280px; } .plate.nb { font-size: 15px; } }
 /* the shared journey's small town names (Power City, not yet reached) are 13 pixels there; no word in this game is smaller than 14 (joined game, 7 Dec 2026) */
 .plate.town { font-size: 14px; }
+
+/* (backlog plan 1.5) the evidence pile in the corner is removed from every level: it was explained nowhere. The case file holds the findings now. */
+.top .evid { display: none !important; }

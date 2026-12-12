@@ -128,6 +128,8 @@
   .ring.off, .tapb.off { visibility: hidden; opacity: 0; pointer-events: none; }
   /* PROUD-PLAN item 19: the tap plates are 56 pixels high; the Forecaster's cards lie on a strip of pale paper with a dashed top edge */
   .tapb { height: 56px; min-height: 56px; box-sizing: border-box; }
+  /* backlog plan section 7.1, point 2: the plates are a little taller so that two lines ("Leave the jars") sit whole inside, also when pressed down */
+  .tapb { height: 62px; min-height: 62px; line-height: 1.0; padding: 2px 6px 6px; }
   .ribbon { height: 52px; box-sizing: border-box; background: rgba(244, 241, 232, .92); border-top: 2px dashed #8f97a8; }
   /* PROUD-PLAN round 2, item 5.1: the word "Now" stands to the right of the "now" line, under the roll, where no card ever lies */
   .nowm { transform: none; align-items: flex-start; }
@@ -146,6 +148,21 @@
   .leaves { background: none; border: 0; }
   .gauge { background: none; border: 0; }
   .gauge b { text-shadow: var(--pc-halo); }
+  /* backlog plan section 7.1, point 4: the one state line under the hub, white words with the thin dark edge, in a fixed place */
+  .stline { transform: translateX(-50%); white-space: nowrap; font: 800 17px/1.1 var(--ui-display); color: var(--pc-white); text-shadow: var(--pc-halo); pointer-events: none; z-index: 2; }
+  #ov.fin .stline { display: none; }
+  /* section 7.3, point 5: the bright line of what really happened, on the 20:00 card; the card's picture steps aside to make room, and the line stays
+     at full strength when the card's hour has passed */
+  .rcard:has(.real) { flex-wrap: wrap; align-content: center; row-gap: 1px; }
+  .rcard:has(.real) .tilt { display: none; }
+  /* the card cannot grow downwards (it stands at the foot of the picture), so on this one card the guessed words are set a little smaller and the bright line
+     sits on one line; no word is shortened */
+  .rcard:has(.real) > span { font-size: 12.5px; }
+  .rcard .real { flex-basis: 100%; white-space: nowrap; font: 800 13px/1.1 var(--ui-display); color: var(--ui-ink, #1f2a44); background: #fff; border-radius: 4px; padding: 0 3px; }
+  .rcard.past:has(.real) { opacity: 1; } .rcard.past:has(.real) > span { opacity: .45; }
+  /* section 7.1, point 6: the "Pause" button in the band */
+  .tray .btn.pause { min-width: 120px; }
+  body.gb-paused .ring, body.gb-paused .tapb { opacity: .55; }
 </style>
 </head>
 <body>
@@ -154,7 +171,7 @@
 <script type="module">
   import { clickLevel } from '../../city/click.js';
   // the rings on the Big Wheel, the lamps and the signs, and the tap plates of the jars, are the most likely next press while an evening runs
-  clickLevel({ press: '.ring, .tapb', pick: '.ring, .tapb' });
+  clickLevel({ press: '.ring, .tapb', pick: '.ring, .tapb', notNext: '.pause' });
 </script>
 </body>
 </html>

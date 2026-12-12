@@ -20,6 +20,11 @@ import { MINE, GUESS, barrier as makeBarrier } from '../reserve/machines.js';
 import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush, playing as musicNow } from '../../game/music.js';
 // what can be pressed, and less clutter (docs/redesign/CLICKABLE-AND-CLUTTER.md, owner 7 Dec 2026; CLICK-AUDIT.md): the shared effects, the corner button and the title
 import { watchPressable, cornerButton, makeLures } from '../../pressable/pressable.js';
+import { discoveries } from '../../discovery/discovery.js';
+import { forget as forgetInstructions } from '../../instruct/instruct.js';
+import { DISCOVERIES } from '../reserve/discoveries.js';
+import { findings, newestFound, LEVEL_NAMES } from '../reserve/findings.js';
+import { savedPics, drawings, forgetPics } from '../reserve/finding-pics.js';
 
 // ---- music (game/BRIEF.md "Music") ------------------------------------------------------------------------------------------------------------
 // The owner has not chosen music for Wildlife Detective. Until the owner does, the game reuses the pieces the owner chose for Eco Town, through the same
@@ -41,9 +46,12 @@ export const LEVELS = [
 const N = LEVELS.length, page = (i) => `../levels/${LEVELS[i].id}/index.html`, byPart = (part) => LEVELS.findIndex((L) => L.id === part);
 const PARTS = [['colour', 'quiet'], ['cameras'], ['ripple'], ['water'], ['picture'], ['board'], ['rescue'], ['dawn']];
 const W = {
-  title: 'Wildlife Detective', next: 'Go to the reserve map', back: 'Reserve map', hub: 'AI Lab start page', world: 'World map',
+  title: 'Wildlife Detective', next: 'Go to the reserve map', back: 'Wildlife Detective map', hub: 'AI Lab start page', world: 'World map',
   reset: 'Start a new game', resetAsk: 'Start again from the beginning? The mist will come back over the reserve.', resetYes: 'Yes, start a new game', resetNo: 'No, keep my game',
   musicOn: 'Music on', musicOff: 'Music off', notTested: 'Not tested',
+  // the case file (WORDS-BACKLOG.md K3 to K8)
+  caseFile: 'Case file', caseTitle: 'Your case file', caseClose: 'Close',
+  caseOpen: (level) => `Not checked. You can check it in ${level}.`, caseNew: (says) => `Your case file has a new finding: ${says}.`,
 };
 
 // ---- what is remembered -------------------------------------------------------------------------------------------------------------------------
@@ -65,7 +73,9 @@ const stageOf = (list) => { let k = 0; while (k < N && list.includes(k)) k++; re
 
 // ---- what Florence says on the map (game/BRIEF.md, word for word; placeholders) -------------------------------------------------------------------
 const NUM = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
-function florence(list, rec) { const st = stageOf(list);
+function florence(list, rec) { const base = florenceBase(list, rec), st = stageOf(list), nf = st >= 1 && st <= 5 ? newestFound(rec) : null;
+  return nf ? `${base} ${W.caseNew(nf.says)}` : base; }
+function florenceBase(list, rec) { const st = stageOf(list);
   if (st >= 8) return 'Riverbend Reserve is alive. Your notebook is on the shelf in the Hide.';
   if (st === 7) { const rs = rec.rescue || {}; return `Kingfisher Pool is open water again. The River at Dawn is open at Kingfisher Bank.${rs.patch ? ' A new patch of carpet weed has started at the Reedbeds.' : ''}`; }
   if (st === 6 && triedRescue(rec)) return 'Kingfisher Pool still has no fish. The Rescue Plan is still open.';
@@ -113,7 +123,11 @@ const app = document.querySelector('.app');
 { const bar = document.createElement('div'); bar.id = 'mapbar'; $('view').append(bar);
   const add = (text, press) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = text(); b.onclick = () => { press(); b.textContent = text(); }; bar.append(b); };
   add(() => W.reset, () => askReset());
-  add(() => (musicOn() ? W.musicOn : W.musicOff), () => { setMusic(!musicOn()); music(); }); }
+  add(() => (musicOn() ? W.musicOn : W.musicOff), () => { setMusic(!musicOn()); music(); });
+  // (BACKLOG-PLAN.md 1.7) "Case file" stands after "My discoveries": the row is My discoveries, Case file, Start a new game, music
+  const cf = document.createElement('button'); cf.type = 'button'; cf.className = 'btn case-open'; cf.textContent = W.caseFile; cf.onclick = () => openCaseFile(); bar.prepend(cf); }
+// (BACKLOG-PLAN.md section 2) the discovery glass in the map's band, the book behind "My discoveries", and the fact card when it is unlocked
+const disc = discoveries(DISCOVERIES, { map: $('mapbar'), button: (label, kind, onClick) => btn(label, kind === 'sun' ? 'sun' : '', onClick), names: LEVELS.map((l) => l.name), finished: () => has(N - 1) });
 const globe = cornerButton({ into: $('view'), icon: 'world', says: W.world, label: W.world, buttonClass: 'btn', map: () => { location.href = '../../world/index.html?from=wild'; } });
 globe.el.classList.add('map-globe');
 const playCorner = cornerButton({ into: $('play'), buttonClass: 'btn', label: W.back, says: W.back, map: () => leave() });
@@ -471,13 +485,30 @@ function finishArrival(rec) { busy = false; window.game.arriving = false; if (!m
   // (repairs after the release of 9 December, repair 6, point 36) the last map is held for 3 seconds only on the way back from The River at Dawn;
   // when it shows for any other reason its buttons are there at once
   const st = stageOf(played); notUntil = st === 4 ? performance.now() + 4000 : 0; tagsShow(); holdBar(st >= 8 && backFrom === 7, 3); backFrom = -1;
-  for (const pl of map.plates) pl.key = ''; stylePlates(map); say(florence(played, rec)); requestAnimationFrame(() => requestAnimationFrame(unclutter)); showPlates(true); guardUntil = performance.now() + 600; window.game.mapShown++; music(); }
+  for (const pl of map.plates) pl.key = ''; stylePlates(map); say(florence(played, rec)); requestAnimationFrame(() => requestAnimationFrame(unclutter)); showPlates(true); guardUntil = performance.now() + 600; window.game.mapShown++; music(); try { disc.refresh(); } catch (e) { /* the map plays on */ } }
 function say(text, hold = 0) { clearTimeout(sayTimer); ui({ step: W.title, say: [text], tray: [], over: '' });
   if (hold) sayTimer = setTimeout(() => { if (playing < 0 && !busy) ui({ step: W.title, say: [florence(played, readRecord())], tray: [], over: '' }); }, hold); }
 
 // "Start a new game" (in the corner button) asks first. "AI Lab start page" goes four folders up, as the other games do
 function askReset() { if (busy) return; const a = $('ask'); a.hidden = false; a.querySelector('.row').replaceChildren(btn(W.resetYes, '', newGame), btn(W.resetNo, 'sun', () => { a.hidden = true; })); }
-function newGame() { $('ask').hidden = true; played = []; writeRecord(null); writeDone([]); open(0, '', true); }
+function newGame() { $('ask').hidden = true; played = []; writeRecord(null); writeDone([]); try { disc.reset(); } catch (e) { /* none */ } try { forgetInstructions(); } catch (e) { /* none */ } forgetPics(); open(0, '', true); }
+
+// ---- the case file (BACKLOG-PLAN.md 1.7): a paper sheet over the map with the ten findings in two rows of five, in the order of the chain --------
+// the pictures are the ones each level's finding step kept on the device, and the drawings that need no scene; a card whose picture was never kept
+// shows a plain pale place (the map's own scene has the animals and people elsewhere, so it is not photographed here)
+const caseFilePictures = () => ({ ...drawings(), ...savedPics() });
+function closeCaseFile() { const c = $('casefile'); if (c) c.remove(); }
+async function openCaseFile() { if (busy || playing >= 0) return; closeCaseFile(); const rec = readRecord(), cards = findings(rec), colour = colourOf(rec);
+  const sh = document.createElement('div'); sh.id = 'casefile'; sh.className = 'casefile'; sh.style.setProperty('--mine', colour);
+  sh.innerHTML = `<div class="cf-sheet" role="dialog" aria-label="${esc(W.caseTitle)}"><h2>${esc(W.caseTitle)}</h2><div class="cf-grid"></div><div class="cf-close"></div></div>`;
+  const grid = sh.querySelector('.cf-grid');
+  const draw = (pics) => { grid.replaceChildren(...cards.map((c) => { const e = document.createElement('div'); e.className = `cf-card ${c.state}`; e.dataset.card = c.n;
+    if (c.state === 'later') e.innerHTML = `<span class="cf-level">${esc(c.levelName)}</span>`;
+    else { const src = pics && (pics[c.pic] || pics[c.n]); e.innerHTML = `${src ? `<img alt="" src="${src}">` : '<span class="cf-nopic"></span>'}<p>${esc(c.text)}</p>${c.state === 'open' ? `<small>${esc(W.caseOpen(c.levelName))}</small>` : ''}`; }
+    return e; })); };
+  draw(caseFilePictures()); sh.querySelector('.cf-close').append(btn(W.caseClose, '', closeCaseFile));
+  sh.addEventListener('pointerdown', (e) => { if (e.target === sh) closeCaseFile(); });
+  $('view').append(sh); }
 
 // ---- clicking a plate -------------------------------------------------------------------------------------------------------------------------------
 const counts = { decisions: 0 };
@@ -490,7 +521,7 @@ function clickPlate(i) { if (playing >= 0 || busy || performance.now() < guardUn
 // The level's own page in a frame under a narrow bar (the opening of a new game fills the whole page). Its address carries "?next=" with the words of
 // its last button, and speed and fx from this page's address.
 let playing = -1, frame = null, ended = -1, snap = null, snapList = null, tidier = null;
-function open(i, extra = '', whole = false) { playing = i; ended = -1; snap = readRecord(); snapList = doneOf(); mute(true); speech.who = null; $('wdsay').hidden = true;
+function open(i, extra = '', whole = false) { closeCaseFile(); playing = i; ended = -1; snap = readRecord(); snapList = doneOf(); mute(true); speech.who = null; $('wdsay').hidden = true;
   if (i === 0 && QS.get('journey') === 'off' && !extra) extra = 'at=landing';
   const q = new URLSearchParams(); q.set('next', W.next); for (const k of ['speed', 'fx', 'plain', 'fps']) if (QS.has(k)) q.set(k, QS.get(k));
   if (QS.has('lspeed')) q.set('speed', QS.get('lspeed'));   // ?lspeed=2 plays the levels (not the map) faster, for checking only

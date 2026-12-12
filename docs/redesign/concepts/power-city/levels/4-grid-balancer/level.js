@@ -3,8 +3,9 @@
 // that can wait. First with no forecast, then with the Forecaster's pale ribbon showing what is coming. The balance's pen draws a line on a
 // paper roll, and the lines hang across the top of the picture. Every number comes from sums.js; every word on the screen is a placeholder
 // from the brief, and the few that the brief does not give are listed in QUESTIONS.md.
-import { $, ui, btn, says, setPlace, esc } from '../../../level-kit/shell.js';
-import { THREE, newScene, setScene, start, hitBox, QS, cam, view, canvas, SPEED } from '../../../level-kit/stage.js';
+import { $, ui, btn, says, setPlace, esc, setTray } from '../../../level-kit/shell.js';
+import { pages, point, ghost } from '../../../instruct/instruct.js';
+import { THREE, newScene, setScene, start, hitBox, QS, cam, view, canvas, SPEED, tw } from '../../../level-kit/stage.js';
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { buildCity, COLOURS, PLACES } from '../../city/city.js';
 import { U } from '../../city/mats.js';
@@ -23,22 +24,34 @@ document.documentElement.style.setProperty('--child', COL);
 
 // ---- the words of the brief --------------------------------------------------------------------------------------------------------------------
 const W = {
-  s1a: 'This balance shows the whole city. On the left is the power being made right now. On the right is the power being used right now. Your job is to keep it level.',
-  s1b: 'There is more power than the city is using. Switch something on, or push the tap to \'Fill the jars\'. Click any yellow thing.',
-  levelGo: 'Level. Now the evening begins. This is how the city has always done it: with no forecast. Watch the balance and keep it level.',
+  // backlog plan section 7 (words W22 to W41 and W56 in game/WORDS-BACKLOG.md): the worked example, the aim, the forecast pages and the parade page
+  p1: 'The balance shows the whole city. The left is the power being made now, and the right is the power being used now. Keep it level.',
+  p2: 'Made is heavier, so light is spilling away. Switch on the glasshouse lamps to use some of it.',
+  p3: 'That is nearer. Now save the rest: turn the tap to “Fill the jars”.',
+  p3done: 'It is level. The jars are saving the spare light for later.',
+  p4: 'Now the sun goes down.',
+  p4done: 'More is being used than made, so the lights dim. Click any yellow thing to make something wait, or to pour light back from the jars.',
+  p4level: 'The balance is level again.',
+  p5: 'The glasshouse plants need their lamps for 3 hours this evening. Each of these three leaves is one hour.',
+  p6: 'The real evening runs from 17:00 to 23:00, with no forecast this time. Keep the balance level, and give the plants their 3 hours.',
+  startB: 'Start the evening',
+  p7: 'This row of cards is the Forecaster’s forecast, one card for each hour. The dark mark shows the hour it is now.',
+  p8: 'A card that says “not sure” may turn out differently. Look at the 20:00 card.',
+  p9: 'Look one card ahead and get ready before a change comes, for example by filling the jars before the sun sets.',
+  paradeP: 'This is a different evening. There is a parade at 20:00 and 21:00, and the cards show it.',
+  real20: 'At 20:00 no gust came.',
+  eveNo: 'Keep the balance level, and light the plants’ lamps when there is light to spare.',
+  eveFc: 'Keep the balance level, light the plants’ lamps when there is light to spare, and look one card ahead.',
+  stateW: { level: 'Made and Used match, so the city is steady.', under: 'More is being used than made, so the lights dim.', over: 'More is being made than used, so light spills away.' },
+  pause: 'Pause', carryOn: 'Carry on',
   made: 'Made', used: 'Used', now: 'Now', waiting: 'Waiting',
-  tap: { pour: 'Pour from the jars', rest: 'Rest', fill: 'Fill the jars' },
+  tap: { pour: 'Pour from the jars', rest: 'Leave the jars', fill: 'Fill the jars' },
   thing: { wheel: 'The Big Wheel\'s lights', signs: 'The shop signs', lamps: 'The glasshouse lamps' },
   // what Florence says when the child clicks before the evening begins: the brief gives the lamps; the rest follow its pattern (QUESTIONS.md)
   on: { lamps: 'The glasshouse lamps are on. They use 2.', wheel: 'The Big Wheel\'s lights are on. They use 1.', signs: 'The shop signs are on. They use 1.' },
   off: { lamps: 'The glasshouse lamps are waiting.', wheel: 'The Big Wheel\'s lights are waiting.', signs: 'The shop signs are waiting.' },
-  tapSay: { fill: 'The tap is at \'Fill the jars\'. It uses 2.', pour: 'The tap is at \'Pour from the jars\'. It adds 2 to Made.', rest: 'The tap is at \'Rest\'.' },
-  full: 'The jars are full, so the tap went back to \'Rest\'.', empty: 'The jars are empty, so the tap went back to \'Rest\'.',
-  // once at each hour of the evening with no forecast (the brief gives 19:00; the others reuse the brief's own sentences, QUESTIONS.md)
-  hourNo: [null, 'The sun is getting low.', 'The sun has set. Less power is being made.', 'Watch the balance and keep it level.', 'The wind picks up a little.', 'People go to bed.'],
-  // once at each hour with the ribbon, about the card that is coming (the brief gives 17:00 and 19:00, and the gust at 20:00)
-  hourRib: { first: ['The ribbon says the sun will set at 19:00. This is the time to fill the jars.', 'The next card says: The sun sets. People are cooking.', 'The next card is not sure. The gust may not come.', 'At 20:00 the gust did not come. The ribbon said it was not sure.', 'The next card says: People go to bed.', 'Watch the balance and keep it level.'],
-    parade: ['The ribbon says the sun will set at 19:00. This is the time to fill the jars.', 'The next card says: The sun sets. People are cooking.', 'The next card is not sure. The gust may not come.', 'Watch the balance and keep it level.', 'The next card says: People go to bed.', 'Watch the balance and keep it level.'] },
+  tapSay: { fill: 'The tap is at \'Fill the jars\'. It uses 2.', pour: 'The tap is at \'Pour from the jars\'. It adds 2 to Made.', rest: 'The tap is at “Leave the jars”. The jars stay as they are.' },
+  full: 'The jars are full, so the tap went back to “Leave the jars”.', empty: 'The jars are empty, so the tap went back to “Leave the jars”.',
   cards: { first: ['17:00.', '18:00. The sun is getting low.', '19:00. The sun sets. People are cooking.', '20:00. A gust of wind may come. Not sure.', '21:00. The wind picks up a little.', '22:00. People go to bed.'],
     parade: ['17:00.', '18:00. The sun is getting low.', '19:00. The sun sets. People are cooking.', '20:00. A gust of wind may come. Not sure.', '21:00.', '22:00. People go to bed.'] },
   levelRes: (n) => `The balance was level for ${n} of the 6 hours.`,
@@ -49,7 +62,7 @@ const W = {
   same: 'The two evenings came out the same. The ribbon shows the next two hours. Try getting ready one card early.',
   again: 'Play this evening again', other: 'Try another evening', parade: 'Try the parade evening', keep: 'Keep my steadiest evening',
   kept: 'Your steadiest line will hang round the balcony.', mapB: 'Back to the city map',
-  noFc: 'With no forecast', withFc: 'With the forecast', wasted: (n) => `Jars wasted: ${n}`, jarsN: (n) => `${n} of 10`,
+  noFc: 'With no forecast', withFc: 'With the forecast', jarsN: (n) => `Jars: ${n} of 10`,
 };
 
 // ---- the counts (BUILDER-RULES.md, "Proof by a real mouse") ----------------------------------------------------------------------------------
@@ -176,6 +189,7 @@ const GAUGE = el('gauge', `<span class="gt">${'<i></i>'.repeat(10)}<em></em></sp
 const PNAME = [el('pname'), el('pname')]; PNAME[0].textContent = W.made; PNAME[1].textContent = W.used;
 const PAPER = el('paper', '', 'canvas'); const pctx = PAPER.getContext('2d');
 const RIB = el('ribbon'), NOWM = el('nowm', `<b>${esc(W.now)}</b>`);
+const STATE = el('stline');   // (backlog plan section 7.1, point 4) the state of the balance, in one fixed place under the hub
 const HUNG = el('hung');
 
 function layout() {
@@ -190,7 +204,7 @@ function layout() {
   // the three plates of the tap, in a row above the rail: pour under the Made side, rest in the middle, fill under the Used side
   const pw = narrow ? 112 : 122, gap = narrow ? 8 : 10;
   ['pour', 'rest', 'fill'].forEach((t, i) => { const b = PLATES[t]; b.style.width = `${pw}px`; b.style.left = `${c + (i - 1) * (pw + gap) - pw / 2}px`; b.style.top = `${L.plateY}px`; });
-  GAUGE.style.left = `${c}px`; GAUGE.style.top = `${beamY + 30}px`;
+  GAUGE.style.left = `${c}px`; GAUGE.style.top = `${beamY + 30}px`; STATE.style.left = `${c}px`; STATE.style.top = `${beamY + 66}px`;
   PAPER.width = Wv * 2; PAPER.height = L.paperH * 2; PAPER.style.cssText = `left:0;top:${L.paperY}px;width:${Wv}px;height:${L.paperH}px`;
   // PROUD-PLAN item 19: the cards lie on a strip of pale paper from the Forecaster's slot to 8 pixels short of the "now" line
   // (backlog plan section 7.3) the six cards stand in one fixed row from the Forecaster's slot to the right edge of the picture, one slot each
@@ -231,19 +245,23 @@ const DEV_HOLD = QS.has('fc') && QS.has('hold');   // for checking only, see ?fc
 let step = 'hold', R = S.newRun('first'), ev = 'first', ribbon = false, runN = 0, clockOn = false, lastHour = -1;
 const runs = [];   // every evening played: { ev, ribbon, line (72 points), fine (for drawing), level, lamps, wasted }
 let fine = [];     // the pen's line, a point every 0.2 seconds of the evening: [t, diff]
-let shown = { made: 0, used: 0, angle: 0, vel: 0 }, levelNow = false, levelSince = 0, state = 'level', wastedShown = 0;
-const sidesNow = () => S.sides(ev, clockOn ? R.t : 0, R.things, R.tap);
-const canChange = () => step === 'hold' || step === 'starting' || step === 'run';
+let shown = { made: 0, used: 0, angle: 0, vel: 0 }, levelNow = false, levelSince = 0, state = 'level';
+// exDrop: during the worked example (backlog plan section 7.2, page 4) the sun goes down and Made falls by this much; paused: the "Pause" button
+let exDrop = 0, paused = false;
+const sidesNow = () => { const sd = S.sides(ev, clockOn ? R.t : 0, R.things, R.tap); if (exDrop) { sd.made -= exDrop; sd.diff -= exDrop; } return sd; };
+const canChange = () => step === 'example' || ((step === 'hold' || step === 'starting' || step === 'run') && !paused);
 function thingClick(n) { acted(); if (!canChange()) { nudge(RINGS[n], 'lift', 300); snd.click(); return; }
   R.things[n] = !R.things[n]; decide(`${n} ${R.things[n] ? 'on' : 'off'} at ${clockText()}`); showThings(); const on = R.things[n];
   if (on) { snd.click(); setTimeout(() => snd.lightOn(), 90); } else snd.lightsOut();
-  if (step === 'hold') { setBase([on ? W.on[n] : W.off[n]]); checkHold(); } }
+}
 function tapClick(t) { acted(); if (!canChange()) { nudge(PLATES[t], 'lift', 300); snd.click(); return; }
   if (t === 'fill' && R.jars >= S.JARS_MAX - 1e-6) { R.tap = 'rest'; showTap(); clunk('full'); return; }
   if (t === 'pour' && R.jars <= 1e-6) { R.tap = 'rest'; showTap(); clunk('empty'); return; }
   if (R.tap === t) { nudge(PLATES[t], 'lift', 300); snd.tick(); return; }
   R.tap = t; decide(`tap ${t} at ${clockText()}`); showTap(); snd.tick(); beep(t === 'rest' ? 440 : t === 'fill' ? 520 : 360, 0.14, 'triangle', 0.06);
-  if (step === 'hold') { setBase([W.tapSay[t]]); checkHold(); } }
+  // (section 7.3, point 6) the evening's own sentence comes back when the tap is next moved after a clunk
+  if (step === 'run' && (baseSay[0] === W.full || baseSay[0] === W.empty)) setBase([eveSay()]);
+  if (t === 'fill') fillDone(); }
 function clunk(why) { snd.click(); beep(150, 0.18, 'square', 0.05); nudge(PLATES.rest, 'clunk', 500); setBase([why === 'full' ? W.full : W.empty]); }
 for (const n of Object.keys(RINGS)) RINGS[n].addEventListener('click', () => thingClick(n));
 for (const t of Object.keys(PLATES)) PLATES[t].addEventListener('click', () => tapClick(t));
@@ -253,40 +271,44 @@ function showThings() { for (const n of Object.keys(RINGS)) { const on = R.thing
 function showTap() { for (const t of Object.keys(PLATES)) PLATES[t].classList.toggle('chosen', R.tap === t); handleWant = R.tap === 'pour' ? 0.55 : R.tap === 'fill' ? -0.55 : 0;
   city.flow('jars', R.tap === 'pour' ? 7 : 0); }
 let handleWant = 0;
-function checkHold() { if (step !== 'hold' || clockOn) return; const sd = sidesNow(); if (!S.isLevel(sd.diff)) return;
-  step = 'starting'; setTimeout(() => { setBase([W.levelGo]); clockOn = true; step = 'run'; lastHour = 0; beep(1046, 0.5, 'sine', 0.05); }, 600); }
 const clockText = () => { const m = Math.min(359, Math.floor((clockOn ? R.t : 0) / S.HOUR_S * 60)); return `${S.FIRST_HOUR + Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
 
 // ---- Florence's words ---------------------------------------------------------------------------------------------------------------------------
-let baseSay = [W.s1a];
+let baseSay = [W.p1];
+const eveSay = () => (ribbon ? W.eveFc : W.eveNo);
 const setBase = (ps) => { baseSay = [].concat(ps); says(baseSay); };
 
 // ---- the band ----------------------------------------------------------------------------------------------------------------------------------
 const CLOCK = document.createElement('div'); CLOCK.className = 'clockbox'; CLOCK.innerHTML = '<b>17:00</b>'; const dClock = CLOCK.querySelector('b');
-const WASTE = document.createElement('div'); WASTE.className = 'waste'; WASTE.innerHTML = `<svg viewBox="0 0 14 14"><path d="M7 0l1.6 5.4L14 7l-5.4 1.6L7 14l-1.6-5.4L0 7l5.4-1.6z" fill="currentColor"/></svg><span></span>`; const dWaste = WASTE.querySelector('span');
-function runBand() { ui({ say: baseSay, tray: [WASTE, CLOCK] }); }
+// (section 7.1, point 6) the yellow "Pause" button in the band during an evening; it is never the next press (notNext in index.html)
+const PAUSE = btn(W.pause, 'sun pause', () => togglePause());
+function togglePause() { if (step !== 'run') return; acted(); paused = !paused; PAUSE.textContent = paused ? W.carryOn : W.pause; document.body.classList.toggle('gb-paused', paused); snd.tick(); }
+function runBand() { paused = false; PAUSE.textContent = W.pause; document.body.classList.remove('gb-paused'); ui({ say: baseSay, tray: [PAUSE, CLOCK] }); }
 
 // ---- the paper roll on the rail, the pen, and the ribbon ----------------------------------------------------------------------------------------
 const RUN_S = S.HOURS * S.HOUR_S;
 const yOf = (d, h) => h / 2 - clamp(d, -5, 5) * (h / 2 - 5) / 5;
+// (backlog plan section 7.3, main session's brief) the paper stands still and its hour marks stand with the fixed cards: the mark of each hour is
+// at the left edge of that hour's card, and the pen travels along the paper from 17:00 to 23:00 instead of the paper sliding under a still pen
+const penX = (tt) => L.ribX + tt / S.HOUR_S * L.slot;
 function drawPaper() { if (!L) return; const k = 2, Wd = L.W, h = L.paperH, x = pctx; x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, Wd, h);
-  const t = clockOn ? R.t : 0, pps = L.nowX / RUN_S, rollX = Wd - 30;
-  // the paper, from the left edge to the roll at the right
-  x.fillStyle = '#fbf6ea'; x.fillRect(0, 3, rollX, h - 6); x.strokeStyle = 'rgba(90,70,40,.35)'; x.lineWidth = 1; x.strokeRect(0.5, 3.5, rollX, h - 7);
-  // the two printed lines of the notches, and the hours printed in figures
-  x.strokeStyle = 'rgba(70,110,140,.55)'; x.setLineDash([5, 4]); for (const d of [-1, 1]) { const y = yOf(d, h); x.beginPath(); x.moveTo(0, y); x.lineTo(rollX, y); x.stroke(); } x.setLineDash([]);
+  const t = clockOn ? R.t : 0, rollW = 30, px0 = penX(t);
+  // the roll at the left, and the paper from it to the right edge
+  x.fillStyle = '#fbf6ea'; x.fillRect(rollW, 3, Wd - rollW, h - 6); x.strokeStyle = 'rgba(90,70,40,.35)'; x.lineWidth = 1; x.strokeRect(rollW + 0.5, 3.5, Wd - rollW - 1, h - 7);
+  // the two printed lines of the notches, and the hours printed in figures at the cards' edges
+  x.strokeStyle = 'rgba(70,110,140,.55)'; x.setLineDash([5, 4]); for (const d of [-1, 1]) { const y = yOf(d, h); x.beginPath(); x.moveTo(rollW, y); x.lineTo(Wd, y); x.stroke(); } x.setLineDash([]);
   x.fillStyle = 'rgba(40,52,80,.75)'; x.font = '700 14px system-ui, sans-serif'; x.textBaseline = 'middle';
-  for (let i = 0; i <= S.HOURS; i++) { const hx = L.nowX + (i * S.HOUR_S - t) * pps; if (hx < -40 || hx > rollX - 10) continue; x.fillRect(hx, h - 9, 1.5, 6);
+  for (let i = 0; i <= S.HOURS; i++) { const hx = penX(i * S.HOUR_S); if (hx > Wd - 2) continue; x.fillRect(hx, h - 9, 1.5, 6);
     // PROUD-PLAN round 2, item 5.2: the hour's figures step over the pen and are never under it
-    const label = `${S.FIRST_HOUR + i}:00`, tw = x.measureText(label).width; let lx = hx + 4;
-    if (lx < L.nowX + 8 && lx + tw > L.nowX - 8) lx = hx > L.nowX ? L.nowX + 8 : L.nowX - 8 - tw;
+    const label = `${S.FIRST_HOUR + i}:00`, tw = x.measureText(label).width; let lx = hx + 4; if (lx + tw > Wd - 2) continue;
+    if (lx < px0 + 8 && lx + tw > px0 - 8) lx = hx > px0 ? px0 + 8 : px0 - 8 - tw;
     x.fillText(label, lx, 12); }
   // the line the pen has drawn, in the child's colour, from the start of the evening up to now
-  if (fine.length > 1) { x.lineJoin = 'round'; x.lineCap = 'round'; for (const [wd, col] of [[5, 'rgba(31,42,68,.85)'], [2.6, COL]]) { x.strokeStyle = col; x.lineWidth = wd; x.beginPath(); fine.forEach(([ft, d], i) => { const px = L.nowX - (t - ft) * pps, py = yOf(d, h); if (i) x.lineTo(px, py); else x.moveTo(px, py); }); x.stroke(); } }
-  // the roll at the right, and the pen at Now
-  const g = x.createLinearGradient(rollX, 0, Wd, 0); g.addColorStop(0, '#e8dcc0'); g.addColorStop(0.5, '#fffaf0'); g.addColorStop(1, '#cbbd9c'); x.fillStyle = g; x.fillRect(rollX, 0, 30, h); x.strokeStyle = '#8a6a3a'; x.strokeRect(rollX + 0.5, 0.5, 29, h - 1);
-  const py = yOf(shown.made - shown.used, h); x.strokeStyle = '#6a4a1e'; x.lineWidth = 3; x.beginPath(); x.moveTo(L.nowX, -2); x.lineTo(L.nowX, py - 7); x.stroke();
-  x.fillStyle = '#c8963e'; x.strokeStyle = '#3a2408'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(L.nowX - 6, py - 9); x.lineTo(L.nowX + 6, py - 9); x.lineTo(L.nowX, py + 1); x.closePath(); x.fill(); x.stroke(); }
+  if (fine.length > 1) { x.lineJoin = 'round'; x.lineCap = 'round'; for (const [wd, col] of [[5, 'rgba(31,42,68,.85)'], [2.6, COL]]) { x.strokeStyle = col; x.lineWidth = wd; x.beginPath(); fine.forEach(([ft, d], i) => { const px = penX(ft), py = yOf(d, h); if (i) x.lineTo(px, py); else x.moveTo(px, py); }); x.stroke(); } }
+  const g = x.createLinearGradient(0, 0, rollW, 0); g.addColorStop(0, '#cbbd9c'); g.addColorStop(0.5, '#fffaf0'); g.addColorStop(1, '#e8dcc0'); x.fillStyle = g; x.fillRect(0, 0, rollW, h); x.strokeStyle = '#8a6a3a'; x.strokeRect(0.5, 0.5, rollW - 1, h - 1);
+  // the pen, where the evening is now
+  const py = yOf(shown.made - shown.used, h); x.strokeStyle = '#6a4a1e'; x.lineWidth = 3; x.beginPath(); x.moveTo(px0, -2); x.lineTo(px0, py - 7); x.stroke();
+  x.fillStyle = '#c8963e'; x.strokeStyle = '#3a2408'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(px0 - 6, py - 9); x.lineTo(px0 + 6, py - 9); x.lineTo(px0, py + 1); x.closePath(); x.fill(); x.stroke(); }
 // the ribbon: one pale card for each hour, moving from the Forecaster towards Now
 const CARDS = [];
 function makeRibbon() { RIB.innerHTML = ''; CARDS.length = 0; const E = S.EVENINGS[ev];
@@ -302,10 +324,10 @@ function placeCards() { if (!L) return; const cur = hourNow(), cw = Math.min(L.n
     c.style.transform = ''; c.style.opacity = ''; c.classList.toggle('past', i < cur); c.classList.toggle('now', i === cur); });
   placeNow(); }
 let nowAt = -2;
-function placeNow() { if (!L) return; const at = ribbon ? hourNow() : -1; if (at === nowAt) return; nowAt = at;
+function placeNow() { if (!L) return; const at = ribbon ? hourNow() : -1; if (at === nowAt && at >= 0) return; nowAt = at;
   NOWM.classList.toggle('oncard', at >= 0);
   if (at >= 0) { NOWM.style.left = `${(L.ribX + at * L.slot + 2).toFixed(1)}px`; NOWM.style.top = `${L.ribY - 20}px`; }
-  else { NOWM.style.left = `${L.nowX}px`; NOWM.style.top = `${L.ribY - 2}px`; } }
+  else { NOWM.style.left = `${penX(clockOn ? R.t : 0).toFixed(1)}px`; NOWM.style.top = `${L.ribY - 2}px`; } }
 
 // ---- the lines that hang across the top of the picture --------------------------------------------------------------------------------------------
 function lineCanvas(run, w, h) { const cv = document.createElement('canvas'), k = 2; cv.width = w * k; cv.height = h * k; cv.style.width = `${w}px`; cv.style.height = `${h}px`; const x = cv.getContext('2d'); x.scale(k, k);
@@ -323,18 +345,21 @@ function hungLayout() { if (!L) return; HUNG.innerHTML = ''; const kept = runs.f
     d.addEventListener('click', () => { nudge(d, 'curl', 500); snd.rustle(); }); }); }
 
 // ---- the run ----------------------------------------------------------------------------------------------------------------------------------------
-function resetRun(evName, withRibbon) { ev = evName; ribbon = withRibbon; R = S.newRun(ev); fine = []; clockOn = false; lastHour = -1; wastedShown = 0; state = 'level';
-  showThings(); showTap(); city.setJars(R.jars, true); dWaste.textContent = W.wasted(0); dClock.textContent = '17:00'; city.setHour(17); lastSetHour = 17;
+function resetRun(evName, withRibbon) { ev = evName; ribbon = withRibbon; R = S.newRun(ev); fine = []; clockOn = false; lastHour = -1; state = 'level'; exDrop = 0;
+  showThings(); showTap(); city.setJars(R.jars, true); dClock.textContent = '17:00'; city.setHour(17); lastSetHour = 17;
   RIB.classList.toggle('on', ribbon); NOWM.classList.toggle('on', true); if (ribbon) makeRibbon(); else { RIB.innerHTML = ''; CARDS.length = 0; } F.eyeOn(ribbon ? 1 : 0); nowAt = -2; placeNow(); drawPaper(); }
 function startRun(evName, withRibbon) { busy(false); resetRun(evName, withRibbon); runN++; resBand(false);
-  const words = ribbon ? [W.hourRib[ev][0]] : [W.s1a]; setBase(words); runBand(); step = 'run'; clockOn = true; lastHour = 0; F.print && F.print(0.6, 1.2); snd.tick(); }
-function hourChanged(i) { if (i === 0) return; const line = ribbon ? W.hourRib[ev][i] : W.hourNo[i]; if (line) setBase([line]); snd.tick(); }
+  setBase([eveSay()]); runBand(); step = 'run'; clockOn = true; lastHour = 0; F.print && F.print(0.6, 1.2); snd.tick(); }
+// (section 7.3, point 6) Florence's sentence no longer changes with the hour; on the first evening with the forecast, once 20:00 has passed,
+// the 20:00 card carries a second, bright line of what really happened (point 5), and it stays for the rest of the evening
+function hourChanged(i) { if (i === 0) return; if (ribbon && ev === 'first' && i >= S.EVENINGS.first.notSure + 1) realLine(); snd.tick(); }
+function realLine() { const c = CARDS[S.EVENINGS.first.notSure]; if (!c || c.querySelector('.real')) return; const e = document.createElement('b'); e.className = 'real'; e.textContent = W.real20; c.append(e); }
 function endRun() { step = 'ending'; busy(true); clockOn = true; snd.tinkle(0);
   const run = { ev, ribbon, line: R.line.slice(0, RUN_S), fine: fine.slice(), level: S.levelHours(R), lamps: S.lampHours(R), wasted: Math.floor(R.wasted + 1e-6), dip20: R.levelS[3] < S.LEVEL_S && dip20, kept: false };
   runs.push(run); writeRec((r) => { r.balance = { ...(r.balance || {}), runs: runs.map(slim) }; });
   // the paper roll lifts and hangs across the top of the picture; then the two sentences arrive
-  const lift = lineCanvas(run, Math.round(L.nowX), L.paperH); lift.className = 'flying'; lift.style.left = '0px'; lift.style.top = `${L.paperY}px`; OV.append(lift); snd.rustle();
-  fine = []; drawPaper(); requestAnimationFrame(() => { lift.style.transform = `translate(${Math.round(L.W - L.nowX * 0.9 - 16)}px, ${-(L.paperY - 20)}px) scale(.9)`; lift.style.opacity = '0.2'; });
+  const lift = lineCanvas(run, Math.round(L.ribW), L.paperH); lift.className = 'flying'; lift.style.left = `${Math.round(L.ribX)}px`; lift.style.top = `${L.paperY}px`; OV.append(lift); snd.rustle();
+  fine = []; drawPaper(); requestAnimationFrame(() => { lift.style.transform = `translate(${Math.round(L.W - L.ribX - L.ribW * 0.9 - 16)}px, ${-(L.paperY - 20)}px) scale(.9)`; lift.style.opacity = '0.2'; });
   // proud test round 1 (timing on a slow machine): the result waits for the roll's flight itself to end, as well as the usual 1.3 seconds
   const flown = new Promise((r) => { lift.addEventListener('transitionend', (e) => { if (e.propertyName === 'transform') r(); }); setTimeout(r, 6000); });
   Promise.all([delay(1300), flown]).then(() => { lift.remove(); hungLayout(); chime(); resultStep(run); }); }
@@ -356,8 +381,8 @@ function resultStep(run) { step = 'result'; busy(false);
   // because everything that can be pressed is yellow (owner, 7 Dec 2026; proud test round 1).
   const again = btn(W.again, 'sun', () => go(() => startRun(ev, run.ribbon), true));
   const hadFc = runs.some((r) => r.ribbon), hadParade = runs.some((r) => r.ev === 'parade');
-  if (!hadFc) col.append(btn(W.playFc, 'sun', () => go(() => startRun('first', true))), again);
-  else if (!hadParade) col.append(btn(W.parade, 'sun', () => go(() => startRun('parade', true))), again);
+  if (!hadFc) col.append(btn(W.playFc, 'sun', () => go(() => forecastPages())), again);
+  else if (!hadParade) col.append(btn(W.parade, 'sun', () => go(() => paradePage())), again);
   else col.append(btn(W.keep, 'sun', keepSteadiest), again, btn(W.other, 'sun', () => go(() => startRun(ev === 'first' ? 'parade' : 'first', true), true)));
   setBase(words); resBand(true); ui({ say: baseSay, tray: [paper, col] });
   Promise.all([delay(1700), animsDone(paper)]).then(() => { if (step !== 'result') return; step = 'choose'; paper.classList.add('done'); col.style.visibility = 'visible'; col.querySelectorAll('.btn').forEach((b) => { b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; }); snd.tick(); }); }
@@ -380,17 +405,19 @@ let spN = 0; const emitSpark = () => { const sp = SPARKS[spN++ % SPARKS.length];
 let activeShown = null;
 function setActive(on) { if (on === activeShown) return; activeShown = on; for (const b of [...Object.values(RINGS), ...Object.values(PLATES)]) { b.classList.toggle('off', !on); b.setAttribute('aria-disabled', on ? 'false' : 'true'); } }
 function tick(t, dt) {
-  if (!L) return; const sdt = dt * SPEED; setActive(canChange());
-  if (step === 'run' && clockOn && !DEV_HOLD) { S.step(R, sdt); const i = Math.min(S.HOURS - 1, Math.floor(R.t / S.HOUR_S)); if (i !== lastHour) { lastHour = i; hourChanged(i); }
+  if (!L) return; const sdt = dt * SPEED; setActive(canChange() || step === 'pages');
+  if (step === 'run' && clockOn && !DEV_HOLD && !paused) { S.step(R, sdt); const i = Math.min(S.HOURS - 1, Math.floor(R.t / S.HOUR_S)); if (i !== lastHour) { lastHour = i; hourChanged(i); }
     if (R.clunk) { const why = R.clunk; R.clunk = null; showTap(); clunk(why); }
     if (i === 3 && R.diff <= -2) dip20 = true; if (i === 0) dip20 = false;
     if (fine.length === 0 || R.t - fine[fine.length - 1][0] >= 0.2) fine.push([+R.t.toFixed(2), +R.diff.toFixed(2)]);
     const h = S.FIRST_HOUR + R.t / S.HOUR_S; if (Math.abs(h - lastSetHour) > 0.01) { city.setHour(Math.min(23.99, h)); lastSetHour = h; }
-    dClock.textContent = clockText(); const wv = Math.floor(R.wasted + 1e-6); if (wv !== wastedShown) { wastedShown = wv; dWaste.textContent = W.wasted(wv); nudge(WASTE, 'lift', 300); }
+    dClock.textContent = clockText();
     tickAcc += sdt; if (ribbon && tickAcc > 1) { tickAcc = 0; snd.tick(); }
     if (R.t >= RUN_S) endRun(); }
   // the numbers on the two pans arrive smoothly
-  const sd = step === 'run' || step === 'hold' || step === 'starting' ? S.sides(ev, clockOn ? R.t : 0, R.things, R.tap) : { made: shown.made, used: shown.used, diff: shown.made - shown.used };
+  // the worked example (section 7.2): the clock is still, but the tap fills or pours the jars as it would
+  if (step === 'example' && R.tap !== 'rest') { R.jars = clamp(R.jars + (R.tap === 'fill' ? 2 : -2) * sdt / S.HOUR_S, 0, S.JARS_MAX); if (R.jars <= 0 || R.jars >= S.JARS_MAX) { R.tap = 'rest'; showTap(); } }
+  const sd = ['run', 'hold', 'starting', 'example', 'pages'].includes(step) ? sidesNow() : { made: shown.made, used: shown.used, diff: shown.made - shown.used };
   shown.made += (sd.made - shown.made) * Math.min(1, dt * 6); shown.used += (sd.used - shown.used) * Math.min(1, dt * 6);
   const diff = shown.made - shown.used, want = clamp(diff, -5, 5) * TILT; shown.vel += (want - shown.angle) * dt * 60 - shown.vel * dt * 9; shown.angle += shown.vel * dt;
   if (Math.abs(shown.vel) > 0.06 && t - lastCreak > 0.5) { lastCreak = t; beep(130 + Math.random() * 40, 0.12, 'sawtooth', 0.012); }
@@ -401,17 +428,19 @@ function tick(t, dt) {
   // level, too much used, or too much made
   const lv = S.isLevel(sd.diff), st = lv ? 'level' : sd.diff < 0 ? 'under' : 'over';
   // the family react to the balance: pleased when it comes level, looking up at their flickering windows when it is not
-  if (st !== state) { const live = step === 'run' || step === 'hold' || step === 'starting';
+  if (st !== state) { const live = step === 'run' || step === 'hold' || step === 'starting' || step === 'example';
     if (st === 'level' && live) { beep(1046, 0.45, 'sine', 0.04); for (const p of FAM) { p.face(0); p.cheer(1.4); } }
     if (st !== 'level' && live) for (const [i, p] of FAM.entries()) p.face((p.root.userData.side || 1) * 0.35); // they half turn towards their flickering window, faces still to be seen
     if (st === 'under') snd.lightsOut(); state = st; }
+  // (section 7.1, point 4) the one state line under the hub, in white words; it changes only when the state changes
+  const stw = ['run', 'hold', 'starting', 'example', 'pages'].includes(step) ? W.stateW[st] : ''; if (STATE.textContent !== stw) STATE.textContent = stw;
   SCALE.userData.band.material.color.set(COL).multiplyScalar(0.6); hubGlow(lv, t);  // item 21: the arc no longer glows; only the hub and the pointer do
   const flick = Math.max(0, Math.sin(t * 13) * Math.sin(t * 5.3)), canFlick = step !== 'end' && step !== 'result' && step !== 'choose';
   const dim = !canFlick ? 1 : st === 'under' ? 0.4 + 0.25 * flick : st === 'over' ? 0.75 + 0.25 * Math.max(0, Math.sin(t * 17) * Math.sin(t * 7.1)) + 0.15 * flick : 1; homesK += (dim - homesK) * Math.min(1, dt * 8);
   for (const d of ['homes', 'school', 'bakery']) city.light(d, homesK * (0.4 + 0.6 * U.uLampK.value + 0.4), true);
   winM.color.setRGB(1, 0.82, 0.48).multiplyScalar(0.25 + 1.05 * homesK * homesK); // the family's own window dims and flickers with the homes
   city.light('square', lv || step === 'end' ? 1 : 0.55);
-  if (st === 'over' && (step === 'run' || step === 'hold')) { sparkAcc += dt * 26 * Math.min(3, sd.diff - 1); while (sparkAcc > 1) { sparkAcc--; emitSpark(); } if (t - lastPen > 0.3) { lastPen = t; snd.sparkle(); } }
+  if (st === 'over' && (step === 'run' || step === 'hold' || step === 'example')) { sparkAcc += dt * 26 * Math.min(3, sd.diff - 1); while (sparkAcc > 1) { sparkAcc--; emitSpark(); } if (t - lastPen > 0.3) { lastPen = t; snd.sparkle(); } }
   for (const sp of SPARKS) { const u = sp.userData; if (u.life <= 0) { if (sp.material.opacity) sp.material.opacity = 0; continue; } u.life -= dt * 0.7; u.v.y -= dt * 220; sp.position.addScaledVector(u.v, dt); sp.material.opacity = Math.max(0, u.life); sp.scale.setScalar(8 + 10 * u.life); }
   // beads: in from the ridge and the terraces as the sun and wind make, and out to the city
   if (Math.floor(t * 2) !== Math.floor((t - dt) * 2)) { const b = S.base(ev, clockOn ? R.t : 0), sun = clamp((19 - (S.FIRST_HOUR + (clockOn ? R.t : 0) / S.HOUR_S)) / 2, 0, 1);
@@ -421,7 +450,7 @@ function tick(t, dt) {
   const jr = R.jars; gFill.style.width = `${jr * 10}%`; const jt = String(Math.round(jr)); if (gNum.textContent !== W.jarsN(jt)) gNum.textContent = W.jarsN(jt); if (Math.abs(city.jarCount - jr) > 0.05) city.setJars(jr);
   // (backlog plan section 7.1, point 3) the names stand still (placeNames(), in layout()) and carry the number of jars on their pans as a figure
   for (const [i, nm] of PNAME.entries()) { const n = Math.round(i ? shown.used : shown.made), txt = `${i ? W.used : W.made} ${n}`; if (nm.textContent !== txt) nm.textContent = txt; }
-  if (ribbon) placeCards(); drawPaper();
+  if (ribbon) placeCards(); else placeNow(); drawPaper();
   city.tick(t, dt);
   // the leaves beside the glasshouse ring fill as the plants are given their hours
   const lh = S.lampHours(R) + (R.things.lamps && R.lampS[Math.min(5, Math.floor(R.t / S.HOUR_S))] < S.LEVEL_S && clockOn ? 0 : 0); LEAVES.querySelectorAll('i').forEach((e, k) => e.classList.toggle('on', k < lh));
@@ -445,7 +474,7 @@ LEAVES.addEventListener('click', () => { nudge(LEAVES, 'wig', 420); snd.rustle()
 NOWM.addEventListener('click', () => { nudge(NOWM, 'lift', 300); snd.tick(); });
 $('flo').addEventListener('click', () => { nudge($('flo'), 'hop', 520); snd.hello(); }); $('flo').addEventListener('pointerenter', () => nudge($('flo'), 'lean', 420));
 $('say').addEventListener('click', () => { nudge($('say'), 'lift', 300); snd.click(); });
-CLOCK.addEventListener('click', () => { nudge(CLOCK, 'shake', 420); snd.tick(); }); WASTE.addEventListener('click', () => { nudge(WASTE, 'shake', 420); snd.sparkle(); });
+CLOCK.addEventListener('click', () => { nudge(CLOCK, 'shake', 420); snd.tick(); });
 
 // ---- every picture ----------------------------------------------------------------------------------------------------------------------------------
 let frames = 0, sized = '';
@@ -454,16 +483,57 @@ s.tick = (t, dt) => { const key = `${view.clientWidth}x${view.clientHeight}x${ca
 
 // ---- for the play script: what has happened and where things are (it never calls the level's functions) ---------------------------------------------
 const pc = window.pc = { ready: false, log: [], counts: C, get step() { return step; },
-  state: () => { const sd = S.sides(ev, clockOn ? R.t : 0, R.things, R.tap); return { t: +R.t.toFixed(2), clock: clockOn, hour: S.FIRST_HOUR + Math.min(5, Math.floor(R.t / S.HOUR_S)), made: sd.made, used: sd.used, diff: sd.diff, jars: +R.jars.toFixed(2), tap: R.tap, things: { ...R.things }, ev, ribbon, levelHours: S.levelHours(R), lampHours: S.lampHours(R) }; },
+  state: () => { const sd = sidesNow(); return { t: +R.t.toFixed(2), clock: clockOn, hour: S.FIRST_HOUR + Math.min(5, Math.floor(R.t / S.HOUR_S)), made: sd.made, used: sd.used, diff: sd.diff, jars: +R.jars.toFixed(2), tap: R.tap, things: { ...R.things }, ev, ribbon, levelHours: S.levelHours(R), lampHours: S.lampHours(R) }; },
   runs: () => runs.map(slim), record: () => { try { return localStorage.getItem(REC) || ''; } catch (e) { return ''; } }, say: () => baseSay.join(' '),
   where: (name, k = 0) => { const r = canvas.getBoundingClientRect(); const T = { amara: [AM.root, 1.7], forecaster: [F.root, 2.5], family: [FAM[k] && FAM[k].root, 1.55], panL: [PANS[0], 30], panR: [PANS[1], 30], nell: [city.people.nell && city.people.nell.root, 1.2] }; const o = T[name];
     if (!o || !o[0]) return null; o[0].getWorldPosition(tmpV); const up = new THREE.Vector3(0, o[1], 0); if (name.startsWith('pan')) { o[0].localToWorld(up); tmpV.copy(up); } else { const q = new THREE.Vector3(); o[0].getWorldScale(q); tmpV.y += o[1] * q.y; } tmpV.project(cam); return [r.left + (tmpV.x + 1) / 2 * r.width, r.top + (1 - tmpV.y) / 2 * r.height]; },
   world: (p) => { const r = canvas.getBoundingClientRect(); tmpV.set(...p).project(cam); return [r.left + (tmpV.x + 1) / 2 * r.width, r.top + (1 - tmpV.y) / 2 * r.height]; } };
 
+// ---- the worked example, the aim and the forecast pages (backlog plan sections 7.2 and 9.4; shared instruction pages, concepts/instruct/) ----------
+// The words change only when the child presses "Next", or does what the words asked; the evening never starts by itself.
+const IO = { say: (ps) => setBase(ps), tray: (els) => setTray(els), button: btn };
+const tryOn = (els) => { for (const e of [...Object.values(RINGS), ...Object.values(PLATES)]) { if (els.includes(e)) e.dataset.instructTry = ''; else delete e.dataset.instructTry; } };
+const EX = { dropped: false, dropping: false, levelSaid: false };
+function sunDown() { if (EX.dropped || EX.dropping) return; EX.dropping = true; snd.tick();
+  // (page 4) the light of the scene sinks a little and Made falls from 8 to 4 over two seconds
+  tw(2, (k) => { exDrop = 4 * k; city.setHour(17 + 1.6 * k); lastSetHour = 17 + 1.6 * k; }).then(() => { exDrop = 4; EX.dropping = false; EX.dropped = true;
+    if (step === 'example' && exPage === 4) { setBase([W.p4done]); watchLevel(); } }); }
+let exPage = 0;
+function watchLevel() { const t = setInterval(() => { if (step !== 'example' || exPage !== 4) { clearInterval(t); return; }
+  if (S.isLevel(sidesNow().diff)) { clearInterval(t); EX.levelSaid = true; setBase([W.p4level]); } }, 150); }
+function fillDone() { if (step === 'example' && exPage === 3 && R.tap === 'fill' && baseSay[0] !== W.p3done) setBase([W.p3done]); }
+async function workedExample() { step = 'example';
+  const leaves = () => point(LEAVES), unpoint = () => point(null);
+  const list = [
+    { say: [W.p1], show: () => { exPage = 1; tryOn([]); } },
+    { say: [W.p2], show: () => { exPage = 2; tryOn([RINGS.lamps]); }, hide: () => tryOn([]),
+      tryIt: { ready: () => R.things.lamps, showMe: () => ghost([{ at: RINGS.lamps, press: true, then: () => { if (!R.things.lamps) thingClick('lamps'); } }]) } },
+    { say: [W.p3], show: () => { exPage = 3; tryOn([PLATES.fill]); if (R.tap === 'fill') setBase([W.p3done]); }, hide: () => tryOn([]),
+      tryIt: { ready: () => { fillDone(); return R.tap === 'fill'; }, showMe: () => ghost([{ at: PLATES.fill, press: true, then: () => { if (R.tap !== 'fill') tapClick('fill'); } }]) } },
+    { say: [W.p4], show: () => { exPage = 4; tryOn([...Object.values(RINGS), ...Object.values(PLATES)]); if (EX.dropped) { setBase([EX.levelSaid || S.isLevel(sidesNow().diff) ? W.p4level : W.p4done]); watchLevel(); } else sunDown(); }, hide: () => tryOn([]),
+      tryIt: { ready: () => EX.dropped && S.isLevel(sidesNow().diff), showMe: () => ghost([{ at: PLATES.pour, press: true, then: () => { if (R.tap !== 'pour') tapClick('pour'); } }]) } },
+    { say: [W.p5], show: () => { exPage = 5; leaves(); }, hide: unpoint },
+  ];
+  // a run has at most five pages: the aim (page 6) is its own run, with the button that starts the evening
+  const r = await pages(list, { ...IO, seen: 'powercity.balance.example', last: 'Next' });
+  if (r === 'cancelled') return;
+  exPage = 6; await pages([{ say: [W.p6] }], { ...IO, last: W.startB });
+  exDrop = 0; startRun('first', false); }
+async function forecastPages() { resBand(false); resetRun('first', true); step = 'pages';
+  const r = await pages([
+    { say: [W.p7] },
+    { say: [W.p8], show: () => point(CARDS[S.EVENINGS.first.notSure]), hide: () => point(null) },
+    { say: [W.p9] },
+  ], { ...IO, seen: 'powercity.balance.forecast', last: W.startB });
+  if (r === 'skipped') await pages([{ say: [W.p9] }], { ...IO, last: W.startB });
+  if (r === 'cancelled') return; startRun('first', true); }
+async function paradePage() { resBand(false); resetRun('parade', true); step = 'pages';
+  const r = await pages([{ say: [W.paradeP] }], { ...IO, last: W.startB }); if (r === 'cancelled') return; startRun('parade', true); }
+
 // ---- start ----------------------------------------------------------------------------------------------------------------------------------------
-setScene(s); start(); resetRun('first', false); step = 'hold'; NOWM.classList.add('on');
-setBase([W.s1a]); ui({ say: baseSay, tray: [CLOCK] });
-setTimeout(() => { if (step === 'hold' && baseSay[0] === W.s1a) setBase([W.s1a, W.s1b]); }, 3000 / SPEED);
+setScene(s); start(); resetRun('first', false); step = 'example'; NOWM.classList.add('on');
+ui({ say: [], tray: [] });
+if (!QS.has('fc')) workedExample();
 // for checking only (backlog plan section 7.4): ?fc=19.5 starts the evening with the forecast and runs it on to 19:30; &hold keeps the clock still
 // there; &ev=parade chooses the parade evening. It plays the evening's own sums, as the clock would.
 if (QS.has('fc')) { startRun(QS.get('ev') || 'first', true); const to = clamp((+QS.get('fc') - S.FIRST_HOUR) * S.HOUR_S, 0, RUN_S - 0.01);

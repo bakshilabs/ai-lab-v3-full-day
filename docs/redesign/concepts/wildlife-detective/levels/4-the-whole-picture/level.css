@@ -165,3 +165,12 @@ html, body { background: #9bbfe2; }
 .ringtools .btn.tool.pulse { animation: sizerpulse 0.6s ease-out 1; }
 @keyframes sizerpulse { 0% { scale: 1; } 40% { scale: 1.12; } 100% { scale: 1; } }
 :root #ringsvg.lifted .grip, :root #ringsvg.lifted .grip:hover { translate: 0 -8px !important; }
+
+/* (backlog plan 1.5) the evidence pile in the corner is removed from every level: it was explained nowhere. The case file holds the findings now. */
+.top .evid { display: none !important; }
+
+/* (backlog plan 7) the plain line under the four switches, and the white words over the lifted ring */
+#sw .kinds { grid-column: 1 / -1; margin: 2px 0 0; font: 700 15px/1.25 var(--ui-body); color: var(--ui-ink); }
+#sw .kinds[hidden] { display: none; }
+.liftwords { position: absolute; z-index: 30; pointer-events: none; font: 800 20px/1.2 var(--ui-display); color: #fff; width: max-content; max-width: 340px;
+  text-shadow: -1px -1px 0 #1f2a44, 1px -1px 0 #1f2a44, -1px 1px 0 #1f2a44, 1px 1px 0 #1f2a44, 0 2px 6px rgba(15, 20, 35, 0.6); }

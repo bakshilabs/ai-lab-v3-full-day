@@ -125,18 +125,31 @@ export function question({ number = 1, of = 3, evidence = {}, ask = '', kind = '
       const floorY = Math.min(innerHeight, par.bottom, band && band.getBoundingClientRect().height ? band.getBoundingClientRect().top : innerHeight) - 16;
       const ah = floorY - ev.getBoundingClientRect().top - num(ss.paddingBottom) - num(ss.borderBottomWidth) - padY;
       const gap = num(bs.columnGap) || 20, inner = body.clientWidth;
-      const picMin = () => { if (kind !== 'pictures' || !btns.length) return 0; const g = num(getComputedStyle(list).columnGap) || 12, bc = getComputedStyle(btns[0]);
-        const one = (num(getComputedStyle(scr).getPropertyValue('--dq-pic-min')) || 180) + (bc.boxSizing === 'border-box' ? 0 : num(bc.borderLeftWidth) + num(bc.borderRightWidth) + num(bc.paddingLeft) + num(bc.paddingRight)); return btns.length * one + (btns.length - 1) * g; };
       if (!after) after = afterCopy() || false; copy = after;
       const both = (width) => { const a = lay(evin, width); if (!copy) return a; const b = lay(copy.ci, width); return { w: Math.max(a.w, b.w), h: Math.max(a.h, b.h), off: Math.max(a.off, b.off) }; };
       const minFont = Math.min(smallest(evin), copy ? smallest(copy.ci) : 99), floor = minFont < 99 ? Math.min(1, 14 / minFont) : 0;
-      const search = (side) => { const aw = inner - gap - side - padX; if (aw <= 0 || ah <= 0) return null;
+      // Florence's words stand under the answers, so the answers' column must also have the room for its tallest state: all three answers with the longest hint,
+      // or the answer she was looking for with her longest reply. It is measured on a hidden copy of the column at each width that is tried
+      const sideRoom = floorY - ev.getBoundingClientRect().top - num(ss.paddingBottom) - num(ss.borderBottomWidth);
+      const ms = side.cloneNode(true); ms.classList.add('dq-measure'); ms.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;'; scr.append(ms);
+      const mBtns = [...ms.querySelectorAll('.dq-ans')], mFb = ms.querySelector('.dq-fb');
+      const texts = (k) => { const [f, ...rest] = yesOf(k); return [yesOf(k), [W.meant, String(f).replace(/^Yes\.\s*/, ''), ...rest]]; };
+      const hints = [clue, ...(typeof hint === 'function' ? answers.map((_, k) => (ok.has(k) ? '' : hintOf(k))) : [hint]), W.clueAny].filter(Boolean);
+      const states = [...hints.map((h) => [null, [h], true]), ...[...ok].filter((k) => k < answers.length).flatMap((k) => texts(k).map((t) => [k, t, false]))];
+      const sideH = (w) => { ms.style.width = `${Math.max(0, w)}px`; let hgt = 0;
+        for (const [k, ps, bulb] of states) { mBtns.forEach((b, n) => { b.classList.remove('is-fold', 'is-off', 'is-other'); b.style.maxHeight = ''; b.style.maxWidth = ''; b.style.display = k === null || n === k ? '' : 'none'; b.classList.toggle('is-meant', n === k); });
+          mFb.innerHTML = `<span class="dq-face"></span><div class="dq-fbw">${[].concat(ps).filter(Boolean).map((t, n) => `<p>${bulb && !n ? BULB : ''}${esc(t)}</p>`).join('')}</div>`; mFb.classList.add('is-on');
+          hgt = Math.max(hgt, ms.offsetHeight); } return hgt; };
+      const search = (side0) => { const aw = inner - gap - side0 - padX; if (aw <= 0 || ah <= 0) return null;
         evin.style.width = 'max-content'; const most = Math.ceil(evin.offsetWidth); const natural = Math.min(aw, Math.max(most, Math.min(400, aw)));
-        let best = null; const tryW = (w) => { const m = both(`${w}px`); const sc = Math.min(1, aw / m.w, ah / m.h); if (!best || sc > best.sc + 0.001) best = { width: w, sc, aw, ...m }; };
-        tryW(natural); if (best.sc < 1) { for (const f of [0.6, 0.75, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2, 2.5, 3]) if (Math.round(aw * f) !== natural && aw * f < Math.max(most, aw) * 1.01) tryW(Math.round(aw * f)); if (most > aw) tryW(most); }
+        // the best width is the one at which the evidence keeps 14 pixels and Florence's column fits, and then the one drawn largest; the evidence's own width comes first
+        let best = null; const rank = (c) => (c.sc >= floor - 0.001 ? 2 : 0) + (c.fits ? 1 : 0);
+        const tryW = (w) => { const m = both(`${w}px`); const sc = Math.min(1, aw / m.w, ah / m.h); const fits = sideH(inner - gap - (m.w * sc + padX)) <= sideRoom + 0.5;
+          const c = { width: w, sc, aw, fits, ...m }; if (!best || rank(c) > rank(best) || (rank(c) === rank(best) && sc > best.sc + 0.001)) best = c; };
+        tryW(natural); if (best.sc < 1 || !best.fits) { for (const f of [0.5, 0.6, 0.75, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2, 2.5, 3]) if (Math.round(aw * f) !== natural && aw * f < Math.max(most, aw) * 1.01) tryW(Math.round(aw * f)); if (most > aw) tryW(most); }
         return best; };
-      // a row of picture answers keeps its cards at least --dq-pic-min wide while that leaves the evidence at 14 pixels or more; otherwise the column narrows to 320 and then 300
-      let best = null; for (const side of [...new Set([Math.max(320, picMin()), 320, 300])]) { const b2 = search(side); if (b2 && (!best || b2.sc > best.sc + 0.001)) best = b2; if (best && best.sc >= floor - 0.001) break; }
+      // the answers' column is at least 320 pixels wide, and narrows to 300 only when that lets the evidence keep its words at 14 pixels
+      let best = null; try { for (const side0 of [320, 300]) { const b2 = search(side0); if (b2 && (!best || b2.sc > best.sc + 0.001 || (b2.fits && !best.fits))) best = b2; if (best && best.sc >= floor - 0.001 && best.fits) break; } } finally { ms.remove(); }
       if (!best) return;
       const m = both(`${best.width}px`); scale = Math.max(Math.min(1, best.aw / m.w, ah / m.h), floor);
       evin.style.width = `${best.width}px`; evin.style.transform = scale < 1 || m.off > 0.5 ? `translate(${m.off * scale}px, 0) scale(${scale})` : '';

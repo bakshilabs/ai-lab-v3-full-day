@@ -120,3 +120,6 @@ html.wd-title-on .mark:is(.kingfisher, .otter, .fish, .heron) { visibility: hidd
 #book .foot:empty { display: none; }
 #book .foot .btn { animation: pulse2 0.5s ease-in-out 2; }
 body.booking .band .say, body.booking #acts { visibility: hidden; }
+
+/* (backlog plan 1.5) the evidence pile in the corner is removed from every level: it was explained nowhere. The case file holds the findings now. */
+.top .evid { display: none !important; }
