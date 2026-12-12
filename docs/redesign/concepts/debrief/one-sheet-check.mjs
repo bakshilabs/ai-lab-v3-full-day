@@ -31,7 +31,9 @@ export const measureSheet = (page) => page.evaluate(() => {
     if (+getComputedStyle(e).opacity === 0 || e.closest('.is-fold')) continue; let op = 1; for (let x = e; x; x = x.parentElement) op *= +getComputedStyle(x).opacity; if (op < 0.05) continue;
     const f = parseFloat(getComputedStyle(e).fontSize) * (evin && evin.contains(e) ? scale : 1); if (f < 13.95) small.add(`${e.textContent.trim().slice(0, 22)} (${f.toFixed(1)}px)`); }
   if (small.size) bad.push(`words under 14px: ${[...small].slice(0, 6).join(' | ')}${small.size > 6 ? ` and ${small.size - 6} more` : ''}`);
-  return { bad, band: band ? Math.round(R(band).height) : 0, scale, sheet: [Math.round(sr.left), Math.round(sr.top), Math.round(sr.right), Math.round(sr.bottom)] }; });
+  let evMin = 99; if (evin) for (const e of evin.querySelectorAll('*')) { if (vis(e) && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) evMin = Math.min(evMin, parseFloat(getComputedStyle(e).fontSize)); }
+  const evNat = evin ? [Math.round(evin.offsetWidth), Math.round(evin.offsetHeight)] : [0, 0];
+  return { bad, band: band ? Math.round(R(band).height) : 0, scale, evNat, evMin: evMin === 99 ? null : evMin, sheet: [Math.round(sr.left), Math.round(sr.top), Math.round(sr.right), Math.round(sr.bottom)] }; });
 
 export async function contactSheet(browser, dir, names, file, title = '') {
   const p = await browser.newPage({ viewport: { width: 2000, height: 800 }, deviceScaleFactor: 1 });

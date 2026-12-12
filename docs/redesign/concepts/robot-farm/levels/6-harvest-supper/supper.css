@@ -145,6 +145,9 @@
 .rf-q .dq-picans .dq-pic { padding: 6px; } .rf-q .dq-picans .dq-pic canvas { border-radius: 6px; }
 .rf-q .dq-picans .dq-bar { font: 700 17px/1.22 var(--ui-body); text-align: left; }
 .sup .dq-ans { font: 700 19px/1.28 var(--ui-body); }
+/* (12 Dec 2026) the picture answers stand in a row on the shared question sheet: the place given to them for the deal (../../farm/click.css) is undone here */
+html body .rf-q .dq-picans.down[data-press]:not(#rf-none):not(#rf-none2) { translate: none; }
+html body .rf-q .dq-picans.down[data-press]:not(#rf-none):not(#rf-none2):hover:not(:disabled) { translate: 0 -4px; scale: none; }
 
 /* ---- Florence's three questions as thought through again (10 Dec 2026, ../../QUIZ-RETHINK.md) -----------------------------------------------
    Each question's evidence is a sheet of the book's paper at the top of the picture: a light edge, no dark outline and no shadow, as the shared

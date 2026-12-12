@@ -138,7 +138,7 @@ body[data-dq="on"] .say:empty, body[data-dq="on"] #say:empty { display: none; }
 
 /* ---- the question sheet, continued (12 Dec 2026): picture answers in one row, the fold of the other answers, and small windows --------------------------------- */
 .dq-answers.dq-pictures { flex-direction: row; align-items: stretch; gap: 12px; }
-.dq-answers.dq-pictures .dq-picans { flex: 1 1 0; min-width: 180px; }
+.dq-answers.dq-pictures .dq-picans { flex: 0 1 calc((100% - 24px) / 3); min-width: 180px; }
 .dq-picans .dq-pic canvas, .dq-picans .dq-pic svg, .dq-picans .dq-pic img { display: block; max-width: 100% !important; height: auto !important; margin: 0 auto; }
 /* the answer Florence was looking for moves up under the question: the two other answers fold away over a quarter of a second */
 .dq-ans.is-fold { min-height: 0 !important; min-width: 0 !important; max-height: 0 !important; padding-top: 0; padding-bottom: 0; border-width: 0 !important; margin: 0; opacity: 0; overflow: hidden;
