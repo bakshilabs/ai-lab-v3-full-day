@@ -163,7 +163,8 @@
   /* the strip of the night is paper the child reads, and so is the result: a pale edge, no dark edge */
   #ov > .strip { border: 2px solid #d8cdb4; }
   /* backlog plan section 8 (shared instruction pages): their buttons stand in a row after the level's own; the ribbon goes away in the practice */
-  .insrow { display: flex; align-items: center; gap: 10px; flex: none; }
+  .insrow { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex: none; }
+  .col:has(.insrow) { max-width: none; align-items: stretch; }
   #ov > .ribbon.away { display: none; }
   /* section 8.2, point 13: the plain caption above the strip of five pictures */
   #ov > .strip { flex-wrap: wrap; }

@@ -356,7 +356,7 @@ function checkTasks() {
   if (k >= 0) { tdone[k] = true; finding = words; decide(`found ${k + 1}`); beep(660, 0.1); later(0.12, () => beep(880, 0.14)); }
   listView();
   // when all three are ticked, a yellow "Next"; the child may go on playing with the sky first
-  if (tdone.every(Boolean) && !COUNT.parentNode.querySelector('[data-instruct]')) { const b = btnEl(INS.next, 'sun', () => { if (step !== 'play') return; C.moveOn++; acted(); cardsStep(); }); b.dataset.instruct = 'next'; setTray([COUNT, b]); } }
+  if (tdone.every(Boolean) && !checkTasks.next) { checkTasks.next = true; const b = btnEl(INS.next, 'sun', () => { if (step !== 'play') return; C.moveOn++; acted(); cardsStep(); }); b.dataset.instruct = 'next'; setTray([COUNT, b]); } }
 function nextTask() {}
 // ---- the band: the counter while the child is the weather ---------------------------------------------------------------------------------------
 const COUNT = document.createElement('div'); COUNT.className = 'count'; COUNT.innerHTML = '<b></b><span class="row10">' + '<i></i>'.repeat(10) + '</span>';

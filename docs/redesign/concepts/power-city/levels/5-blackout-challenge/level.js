@@ -179,8 +179,9 @@ let sayParas = [W.s1a], sumLine = '', counter = '', buttons = [], resultEl = nul
 function band() { const sumP = sumLine ? `<p class="sum">${esc(sumLine)}</p>` : ''; $('say').innerHTML = sayParas.filter(Boolean).map((p) => `<p>${esc(p)}</p>`).join('') + sumP;
   dCount.textContent = counter; dCount.hidden = !counter; const col = document.createElement('div'); col.className = buttons.length > 2 ? 'col three' : 'col'; col.append(...buttons);
   // the shared instruction pages' buttons ("Back", the dots, "Next", "Show me") stand in a row after the level's own buttons
-  const ins = document.createElement('div'); ins.className = 'insrow'; ins.append(...insEls);
-  const tray = $('tray'); tray.className = 'tray'; tray.replaceChildren(...(resultEl ? [resultEl] : []), CLOCK, ...(buttons.length ? [col] : []), ...(insEls.length ? [ins] : [])); }
+  // (under them, in the same column, so that Florence's words keep their width)
+  if (insEls.length) { const ins = document.createElement('div'); ins.className = 'insrow'; ins.append(...insEls); col.append(ins); }
+  const tray = $('tray'); tray.className = 'tray'; tray.replaceChildren(...(resultEl ? [resultEl] : []), CLOCK, ...(buttons.length || insEls.length ? [col] : [])); }
 let insEls = [];
 const IO = { say: (ps) => say(...ps), tray: (els) => { insEls = els; band(); }, button: btn };
 const say = (...ps) => { sayParas = ps; band(); };
