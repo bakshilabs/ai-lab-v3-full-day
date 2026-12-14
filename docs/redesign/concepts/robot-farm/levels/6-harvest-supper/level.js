@@ -7,7 +7,7 @@ import { setScene, start, cam, view, glide, tw, wait, ease, hitBox, QS, SPEED, T
 import { chime, jingle, beep } from '../../../level-kit/sound.js';
 import { put, KEY } from '../../farm/record.js';
 import { load as loadRecord, MODE as RECORD_MODE } from './debrief-record.js';
-import { ask as askQuestions, QW } from './quiz.js';
+import { ask as askQuestions, QW, questions as quizList } from './quiz.js';
 import { alive } from '../../farm/alive.js';
 import { sound, ambience } from '../../farm/farm-sound.js';
 import { TRIM } from '../../farm/robots.js';
@@ -31,6 +31,8 @@ const W = {
   bye: 'The city will eat well this winter. Good night, robot trainer. I wonder what Biscuit has heard, down by the river.', again: 'Play again',
   // the Mission Debrief (docs/redesign/DEBRIEF-AND-QUIZ.md, section 2 and game 4): the book's pages carry the three headings
   debriefSay: 'Here is your mission debrief. It shows what happened, and what you did.', threeQ: "Florence's three questions",
+  // (WORDS-BACKLOG.md, added 14 December, item 8) the button's words by how many questions this child is asked
+  qButton: { 3: "Florence's three questions", 2: "Florence's two questions", 1: "Florence's question", 0: "The teacher's question" },
   title: 'Mission Debrief', happened: 'What happened', tradeoff: 'The important trade-off', did: 'What you did', but: 'but',
 };
 // Florence's three questions take the place of the three puzzles below. The puzzles' code is kept, unused, so that it can be put back:
@@ -156,7 +158,7 @@ async function stepFirstLast(instant = false) { farm.step = 'firstlast'; hideZoo
   const tr = el('div', 'rf-trade'); TRADE.forEach((c, i) => { if (i) { const j = el('span', 'rf-but', esc(W.but)); toys.label(j); tr.append(j); } tr.append(tradeCard(c, i > 0)); }); right.append(tr);
   fitFL(); requestAnimationFrame(fitFL);
   // the brief's sentence about the first time and now is said only when at least one level's first day and last can be shown
-  says(FL.some((x) => !x.empty) ? [W.debriefSay, W.fl] : [W.debriefSay]); go(W.threeQ, () => (OLD_PUZZLES ? stepPuzzles() : stepQuiz(0))); }
+  says(FL.some((x) => !x.empty) ? [W.debriefSay, W.fl] : [W.debriefSay]); go(OLD_PUZZLES ? W.threeQ : W.qButton[Math.min(3, quizList(rec, played).length)], () => (OLD_PUZZLES ? stepPuzzles() : stepQuiz(0))); }
 // an evidence card of the plan's form: a white face, a yellow edge, a small yellow tab with a magnifying glass; under the pointer it lifts with the
 // soft note, and a click shows its picture 520 pixels wide with its sentence (a click anywhere closes it). A level not played gives a dashed card
 const LENS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="#fff" stroke="currentColor" stroke-width="3"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>';

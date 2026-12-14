@@ -53,7 +53,9 @@ const WORDS = {
   findAsk: ['Who else has come to the riffle tonight? Click the yellow rings to find them.'],
   findName: { flash: 'Flash', grey: 'Old Grey', trout: 'A trout' },
   findSay: { flash: 'Flash the kingfisher is asleep on her branch.', grey: 'Old Grey the heron is fishing in the shallows.', trout: 'A trout jumped for a fly. There are fish everywhere here.' },
-  pcPool: 'Kingfisher Pool, 20:55. No otter. Green weed on the paddle.', pcWait: 'We waited, and heard her above the bridge.', pcSigns: 'Wet prints leading upstream.', pcHolt: 'The holt was empty.',
+  pcPool: 'At Kingfisher Pool there was no otter, and there was green weed on the paddle.', pcWait: 'We waited, and heard her above the bridge.', pcSigns: 'Wet prints leading upstream.', pcHolt: 'The holt was empty.',
+  // (WORDS-BACKLOG.md, added 14 December, second list, items 1 and 2) the postcards of the ripples and of the Upper Riffle
+  pcRipples: 'We saw fresh ripples leading upstream.', pcRiffle: 'Ripple was fishing at the Upper Riffle.',
   need: { food: 'Food', quiet: 'Quiet', holt: 'A safe holt', water: 'Good water' },
   card: { food: 'Here: many fish. In the pool: none that we can see.', quiet: 'The pool is as quiet as it always was.', holt: 'Her holt is safe and dry.', water: 'We do not know yet. Nobody has tested the water.' },
   places: { riffle: 'Upper Riffle', bridge: 'Footbridge', holt: 'Otter Holt', pool: 'Kingfisher Pool' },
@@ -61,7 +63,9 @@ const WORDS = {
   told: ['The ranger paddles the canoe. You are the lookout, and you choose where we go.', 'The Tracker’s map shows its guess in violet dots. The dot in your colour is our canoe.',
     'Click the yellow arrow on the water. The canoe moves a little way and stops.'],
   going: { pool: 'The ranger is paddling to Kingfisher Pool.', ripples: 'The ranger is paddling upstream, along the ripples.', bridge: 'The ranger is paddling to the Footbridge.',
-    arch: 'The ranger is paddling on, under the arch.', riffle: 'The ranger is paddling to the Upper Riffle.', holt: 'The ranger is paddling back to the Otter Holt.' },
+    arch: 'The ranger is paddling on, under the arch.', riffle: 'The ranger is paddling to the Upper Riffle.', holt: 'The ranger is paddling back to the Otter Holt.',
+    // (WORDS-BACKLOG.md, added 14 December, second list, item 3) the first glide from the Otter Holt
+    fromHolt: 'The ranger is paddling away from the Otter Holt.' },
   arrive: { pool: 'You followed the Tracker’s guess into Kingfisher Pool, and Ripple was not there. The Tracker guessed from thirty earlier nights, and tonight is different.',
     ripples: 'You followed the fresh ripples upstream. We cannot see Ripple yet, but her ripples lead away from the pool.',
     wait: 'You waited at the Footbridge and listened. You heard Ripple above the bridge, so she was not in the pool.',
@@ -419,7 +423,7 @@ async function atHolt(direct) {
   if (G === 1 && !toldOnce) { toldOnce = true; await tellRole(); if (meH !== stage.run) return; }
   says(WORDS.holt); await settle();
   const vr = vrect(), at = [vr.width * 0.47, vr.height * 0.74];
-  arrowPlate('paddle', WORDS.paddle, at, 'up', 'right', () => goFork(), false, { ways: [holtWay()] }); WHERE.paddle = () => [0, 0, 0];
+  arrowPlate('paddle', WORDS.paddle, at, 'up', 'right', () => goFork(), false, { ways: [holtWay()], going: WORDS.going.fromHolt }); WHERE.paddle = () => [0, 0, 0];
   step = 'holt'; ready = true; if (counts.firstAction == null) counts.firstAction = Math.round(performance.now() / 100) / 10;
 }
 let rippleWait = false, waitA = -Math.PI / 2; const WAITAT = [-9.8, -10.2];
@@ -504,7 +508,7 @@ async function chooseFork(way) { if (step !== 'forkChoose' || !ready) return; re
 async function atRipples() { step = 'ripples'; ready = false; clearTargets(); stopAt(STOPS.ripples); setDusk(0.3, [STOPS.ripples.look[0], STOPS.ripples.look[2]], true); stopped = true; forkV.visible = true; fvGlint = 1.2;
   ambience('dusk', 'fork', { weed: true }); trk.signal = true; trk.dot = [3.0, -6.0]; trk.guess = 'pool'; drawGuess(); setTrkSay(null); const me = stage.run;
   await wait(T(0.6)); if (me !== stage.run) return;
-  makeCard('ripples', WORDS.lookRipples, [snapNow()], [6.8, 2.4, -2.0]); showJourneyCards();
+  makeCard('ripples', WORDS.pcRipples, [snapNow()], [6.8, 2.4, -2.0]); showJourneyCards();
   await hold([WORDS.arrive.ripples], HOLD); if (me !== stage.run) return;
   await settle(); const vr = vrect();
   arrowPlate('onRipples', WORDS.goRipples, clampTo([vr.width * 0.36, vr.height * 0.7]), 'up', 'below', () => goOnRipples(), false, { ways: [WAYS.ripplesBridge], name: WORDS.places.bridge, going: WORDS.going.bridge });
@@ -593,6 +597,7 @@ async function atRiffle() {
   const eye = eyeOf(); ripple.look(eye.x, eye.z);
   tw(T(2.6), (k) => { if (fish) fish.scale.setScalar(Math.max(0.01, 1 - k)); }).then(() => { if (fish) fish.visible = false; ripple.look(eye.x, eye.z); });
   await wait(T(1.2)); if (me !== stage.run) return;
+  makeCard('riffle', WORDS.pcRiffle, [snapNow()], [STONE[0], 2.4, STONE[1]]); showJourneyCards();
   await hold([WORDS.arrive.riffle], HOLD); if (me !== stage.run) return;
   await rangerSide(WORDS.ranger1); if (me !== stage.run) return;
   await findStep(); if (me !== stage.run) return;
@@ -764,7 +769,7 @@ const AT = QS.get('at');
       stopAt(STOPS.pool); setDusk(0.375, [6, 17], true); paddle.visible = true; paddle.position.set(-0.65, 0.55, 2.1); paddle.rotation.set(-0.15, 0.4, 0.2); resize(); makeCard('pool', WORDS.pcPool, [grabCanvas()], [-4.6, 2.2, 10.4]); PICS.paddle = J.cards[0].pics[0]; paddle.visible = false;
       stopAt(STOPS.bridge); setDusk(0.625, [-1, -27], true); for (const p of prints) p.visible = true; resize(); makeCard('signs', WORDS.pcSigns, [grabCanvas()], [-5.2, 3.2, BR.z + 1.7]);
       if (AT === 'riffle') { await atRiffle(); }
-      else { stopAt(STOPS.riffle); setDusk(1, [4, -43], true); onStone(); riffleLife = true;
+      else { stopAt(STOPS.riffle); setDusk(1, [4, -43], true); onStone(); riffleLife = true; resize(); makeCard('riffle', WORDS.pcRiffle, [grabCanvas()], [STONE[0], 2.4, STONE[1]]);
         if (AT === 'compare') { await leanRanger(WORDS.ranger1); await compareStep(); }
         else if (AT === 'ask') { compared = [...NEEDS]; for (const n of NEEDS) cards.push(needCard(n)); await askStep(); }
         else { compared = [...NEEDS]; for (const n of NEEDS) cards.push(needCard(n)); answer = 'food'; await resultStep(); } } } }

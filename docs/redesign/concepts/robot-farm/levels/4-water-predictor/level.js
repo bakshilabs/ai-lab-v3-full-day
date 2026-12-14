@@ -66,7 +66,7 @@ const W = {
     endWeather: 'Drip is learning from the weather only, which is the same for every bed. You can come back and change that at any time.',
     endColourToo: 'The colour of the bed has nothing to do with water. You can come back and change that at any time.',
     badgeThirsty: 'Thirsty', badgeFlooded: 'Flooded',   // the badge over a bed that went wrong, from the words of the signs (QUESTIONS.md, repair after the review)
-    stepSat: 'Saturday', stepSun: 'Sunday', stepLearn: 'What should Drip learn from?', stepNight: 'The night', stepEnd: 'Drip is ready',
+    stepSat: 'Saturday', stepSun: 'Sunday', stepLearn: 'What should Drip learn from?', stepNight: 'The night and the morning', stepEnd: 'Drip is ready',
   },
   // the writer's words for the backlog plan of 12 December 2026, copied from game/WORDS-BACKLOG.md (the item numbers are in brackets)
   B: {
@@ -83,6 +83,7 @@ const W = {
     sunNoProbe: 'Drip has made its guesses from the weather and its diary. Click a bed to push in the soil probe, then decide each flag yourself.',   // 43
     twoBeds: 'Click two beds to look closer.',   // 44
     rainSign: 'Rain this evening: beds 5 and 6',   // 45
+    drySign: 'Dry this evening: no rain on any bed',   // WORDS-BACKLOG.md, added 14 December, item 1
     rainSay: 'The forecast has changed. Rain is coming this evening to the two beds under the cloud, beds 5 and 6.',   // 46
     rainUnsure: 'There is no rainy day in Drip’s diary, so Drip is not sure.',   // 47
     lamp: 'Drip’s lamp is green when it is sure and blinking blue when it is not.',   // 101
@@ -402,7 +403,7 @@ function signNow() { fc.querySelector('.time').textContent = `${String(st.clock.
   // the clock's picture is a moon in the night and a sun in the day (the first pass's repair: it showed a sun all night)
   const h = st.clock.h + st.clock.m / 60; fc.querySelector('.cwx').innerHTML = h >= 20 || h < 6 ? SVG.moon : SVG.sun;
   const rainNews = st.rain && st.day === 'sun' && !st.step.startsWith('result') && st.step !== 'end';
-  fc.querySelector('.wx').innerHTML = rainNews ? SVG.rain : SVG.sun; fc.querySelector('.news').textContent = rainNews ? W.B.rainSign : ''; }
+  fc.querySelector('.wx').innerHTML = rainNews ? SVG.rain : SVG.sun; fc.querySelector('.news').textContent = rainNews ? W.B.rainSign : !st.rain ? W.B.drySign : ''; }
 // Drip's diary (plan 5.3): for each day and bed, a drop means the bed needed water that day, an empty square that it did not, and a faint square that the
 // bed is not in the diary yet; the key says so in words. The soil bars are gone (the reading is in the bed's panel), and the frame colours show as the
 // squares' borders only while the paint pot hangs on Drip.

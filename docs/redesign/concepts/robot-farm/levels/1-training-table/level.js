@@ -32,7 +32,7 @@ const W = {
   watch: "Watch Pip's eye. Pip is finding the closest example in the book for each tomato.",
   twice: 'This time the belt runs twice as fast.',
   count: (c) => `Pip sorted ${c.right} of ${c.n} tomatoes into the right crate, put ${c.wrong} in the wrong crate, and asked Grandad Joe about ${c.asked}.`,
-  inspect: 'Click a tomato with a red ring to see why Pip got it wrong.',
+  inspect: 'Click a tomato with a dashed ring to see why Pip got it wrong.',   // WORDS-BACKLOG.md, added 14 December, item 5
   allRight: 'Pip sorted every tomato rightly. Click any tomato to see which example Pip used.',
   askedOnly: 'Click a tomato with a pale blue ring to see why Pip asked.',   // *
   far: 'Pip had never seen anything like this, so Pip asked a person. That was the right thing to do.',
@@ -40,6 +40,7 @@ const W = {
   change: "Change Pip's examples",
   goOn: 'Go on to the new crate',
   nell: 'These are Midnight tomatoes. They are purple when they are ripe.',
+  nellBubble: 'I have brought the Midnight tomatoes.',   // WORDS-BACKLOG.md, added 14 December, item 7: Nell's bubble no longer repeats the first page
   lamp: 'A green lamp means Pip is sure, and a blinking blue lamp means Pip is not sure and will ask.',   // WORDS-BACKLOG.md item 101
   purple: 'Pip has never seen a purple tomato. What will Pip do with them? Start the belt and see.',
   purpleWhy: 'Click a purple tomato to see why.',
@@ -79,7 +80,8 @@ const PW = {
   eight: 'Pip gets all 8 right now, because the book shows smooth and wrinkled peppers in more than one colour, so Pip can only tell them apart by their skin.',
   cheer: 'Hooray! My peppers are in the right crates now.',
   goOn: 'Go on to Kit’s peppers',
-  tryKit: 'Kit’s book', trySwapped: (n) => `${n} pages swapped`,
+  tryKit: 'Kit’s book', trySwapped: (n) => (n === 1 ? '1 page swapped' : `${n} pages swapped`),   // the form for one: WORDS-BACKLOG.md, added 14 December, item 3
+  plankSign: (a) => (a === 0 ? 'Ask Grandad Joe: no peppers' : a === 1 ? 'Ask Grandad Joe: 1 pepper' : `Ask Grandad Joe: ${a} peppers`),   // added 14 December, item 4
 };
 const PLAB = ['Good to eat', 'Too old'], PCOL = [0, 2];   // Kit's two headings stand over the outer columns of the book, and his two crates are the outer crates
 const labelsNow = () => (part === 3 ? PLAB : LABELS);
@@ -317,16 +319,17 @@ async function showResult(res, { instant = false, again = false } = {}) {
   point(null); restoreEl.hidden = true;
   eye.el.style.display = 'none'; card.hide(); fill.clear();
   if (again) { clearCrates(); res.out.forEach((d) => landIn(d, true)); }
-  // 1. the crates tilt towards the child, the wrong ones lift and get a red ring, the ones on the plank a pale blue ring
+  // 1. the crates tilt towards the child, the wrong ones lift and get the teal dashed ring (rule F3; since 14 Dec 2026 for the tomatoes too, now that
+  // Florence's sentence names a dashed ring), the ones on the plank a pale blue ring
   await tiltCrates(1, instant || again); if (me !== flow) return;
-  for (const d of res.out) { const r = radius(d.thing, 'crate'); if (!d.sure) ringOn(d.m, r, '#8fd0ff'); else if (d.answer !== d.thing.truth) { d.m.position.y += 0.07; if (res.kind !== 'pepper') ringOn(d.m, r, '#e0352b'); } }   // lifted clear of its neighbours
-  // (backlog plan 3.2 step 4, rule F3) Kit's wrong peppers carry the teal dashed ring, never a red one
-  if (res.kind === 'pepper') { const wrong = res.out.filter((d) => d.sure && d.answer !== d.thing.truth); if (wrong.length) point(wrong.map((d) => () => ringAt(d.m))); }
+  for (const d of res.out) { const r = radius(d.thing, 'crate'); if (!d.sure) ringOn(d.m, r, '#8fd0ff'); else if (d.answer !== d.thing.truth) { d.m.position.y += 0.07; } }   // lifted clear of its neighbours
+  // (backlog plan 3.2 step 4, rule F3) the wrong ones carry the teal dashed ring, never a red one
+  { const wrong = res.out.filter((d) => d.sure && d.answer !== d.thing.truth); if (wrong.length) point(wrong.map((d) => () => ringAt(d.m))); }
   if (res.kind === 'pepper' && !again) { if (res.counts.wrong && res.n === 0) { P.kit.face('o'); bubble(bKit, PW.kitSad, 4.5); setTimeout(() => P.kit.face('smile'), 3000); } else if (!res.counts.wrong) { P.kit.face('open'); P.kit.wave(1.4); bubble(bKit, PW.cheer, 4.5); setTimeout(() => P.kit.face('smile'), 3000); } }
   if (step9) { P.joe.face(res.counts.wrong ? 'o' : 'smile'); if (res.counts.wrong) { clutchCap(); P.nell.pose('hips'); P.nell.face('open'); setTimeout(() => { P.nell.pose('stand'); P.nell.face('smile'); }, 2600); } }
   if (!instant) await sleep(0.9); if (me !== flow) return;
   // 2. a sign for each crate and the plank, made from the same result
-  signsEl.innerHTML = labelsNow().map((l) => `<p><i style="background:${ribbonOf(l)}"></i>${W.crateSign(l, res.per[l].right, res.per[l].wrong)}</p>`).join('') + (res.kind === 'pepper' ? '' : `<p><i class="pl"></i>${W.plankSign(res.counts.asked)}</p>`) + '<div class="mk" hidden></div>';
+  signsEl.innerHTML = labelsNow().map((l) => `<p><i style="background:${ribbonOf(l)}"></i>${W.crateSign(l, res.per[l].right, res.per[l].wrong)}</p>`).join('') + `<p><i class="pl"></i>${(res.kind === 'pepper' ? PW : W).plankSign(res.counts.asked)}</p>` + '<div class="mk" hidden></div>';
   signsEl.hidden = false; sound('tick');
   if (!instant) await sleep(0.7); if (me !== flow) return;
   // 3. Florence's sentence from the same counts, and what to click
@@ -415,21 +418,21 @@ function writeRecord(res) {
 
 // ---- trying again --------------------------------------------------------------------------------------------------------------------------------------
 function changeExamples() {
-  ++flow; phase = 'fill'; farmWin.step = 'fill'; card.hide(); signsEl.hidden = true; triesEl.hidden = true; hidePicks(); clearCrates(); tiltCrates(0, true);
+  ++flow; phase = 'fill'; farmWin.step = 'fill'; card.hide(); point(null); signsEl.hidden = true; triesEl.hidden = true; hidePicks(); clearCrates(); tiltCrates(0, true);
   choose.forEach((c) => { if (part === 1 && !DATA.table.crate.includes(c.thing)) return; c.m.userData.plate.visible = true; });
   eye.el.style.display = ''; setTray([]); layoutBook(false); afterPlace(); sound('click');
 }
 
 // ---- part two: a kind Pip has never seen ---------------------------------------------------------------------------------------------------------------------
 async function goPurple(instant = false) {
-  const me = ++flow; part = 2; phase = 'nell'; farmWin.step = 'nell'; card.hide(); signsEl.hidden = true; triesEl.hidden = true; hidePicks(); setAct(null); setTray([]); clearCrates(); tiltCrates(0, true);
+  const me = ++flow; part = 2; phase = 'nell'; farmWin.step = 'nell'; card.hide(); point(null); signsEl.hidden = true; triesEl.hidden = true; hidePicks(); setAct(null); setTray([]); clearCrates(); tiltCrates(0, true);
   pages.forEach((p) => { p.locked = true; p.c.m.userData.plate.visible = false; }); layoutBook(false); countEl.hidden = true;
   says([W.purple]);
   if (!instant) { await nellBrings(me); if (me !== flow) return; }
   // the tomatoes of the morning that are not in the book go back into the store, and the six Midnight tomatoes take the front of the crate
   choose.filter((c) => !c.page).forEach((c) => { c.m.parent && c.m.parent.remove(c.m); });
   DATA.table.midnight.forEach((t, i) => { const c = addChoice(t, i); c.m.userData.plate.visible = false; if (!instant) { c.m.scale.setScalar(0.01); tw(0.35, (k) => c.m.scale.setScalar(Math.max(0.01, ease(k)))); } });
-  if (!instant) { sound('knock'); bubble(bNell, W.nell, 5); }
+  if (!instant) { sound('knock'); bubble(bNell, W.nellBubble, 5); }
   phase = 'ready2'; farmWin.step = 'purple';
   // (backlog plan 10; WORDS-BACKLOG.md item 105) part two opens with two pages of one thing each, from the words that stand; the last page's button
   // starts the belt. ?at= paths go straight on, as before
@@ -462,7 +465,7 @@ function layoutPeppers(animate = true) {
   showCount();
 }
 const ringAt = (m) => { const r = view.getBoundingClientRect(), [x, y] = toScreen(worldOf(m, [0, (m.userData.top || 0.1) * 0.5, 0])); return { x: r.left + x, y: r.top + y, r: 30 }; };
-function pepperTryName() { const n = pages.filter((p) => p.c !== p.kit).length; return n === 0 ? PW.tryKit : n > 1 ? PW.trySwapped(n) : null; }
+function pepperTryName() { const n = pages.filter((p) => p.c !== p.kit).length; return n === 0 ? PW.tryKit : PW.trySwapped(n); }
 async function goPeppers(instant = false) {
   const me = ++flow; part = 3; phase = 'kit'; farmWin.step = 'kit'; card.hide(); point(null); signsEl.hidden = true; triesEl.hidden = true; hidePicks(); setAct(null); setTray([]); clearCrates(); tiltCrates(0, true); countEl.hidden = true; eye.el.style.display = 'none'; bNell.hidden = true;
   // the tomatoes leave the book and the crate, and the book becomes Kit's: two headings over the outer columns, and two crates

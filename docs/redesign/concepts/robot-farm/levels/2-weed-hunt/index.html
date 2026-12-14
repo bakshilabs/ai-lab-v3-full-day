@@ -80,6 +80,10 @@
   /* the first plant that needs a second look carries the turning outline (a round frame, pressable, over the plant) */
   #hud .firstring { border-radius: 50%; pointer-events: auto; cursor: pointer; background: transparent; }
   .cmpline { max-width: 330px; font: 700 16px/1.25 var(--ui-body); color: var(--ui-ink); }
+  /* (repair, 14 Dec 2026) the second result: the tries and the line that compares them in one row, the buttons under them; the tray takes more of the band */
+  .cmprow { display: flex; align-items: center; justify-content: flex-end; gap: 14px; flex: 1 0 100%; }
+  .cmprow .tries { flex: none; } .cmprow .cmpline { max-width: 270px; }
+  .right:has(.cmprow) .say { flex: 1 1 400px; } .tray:has(.cmprow) { flex: 1 1 650px; }
   .tagpics { display: flex; gap: 18px; } .tagpics figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; } .tagpics svg { width: 72px; height: 60px; } .tagpics figcaption { font: 800 17px/1.1 var(--ui-display); color: var(--ui-ink); }
   /* Digby's window at full size at the right end of the band; the band keeps room for it */
   .band:has(> .rf-eye) { min-height: 234px; padding-right: 220px; }   /* the window (190) and its caption fit inside the band */ .band .rf-eye { position: absolute; z-index: 3; } .band .rf-eye .rf-name { color: #22304a !important; text-shadow: none !important; }   /* in the band the caption is on the cream, so it is in ink like the band's words */

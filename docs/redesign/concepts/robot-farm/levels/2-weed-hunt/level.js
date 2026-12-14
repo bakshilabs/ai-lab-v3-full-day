@@ -80,6 +80,7 @@ const W = {
     some2: 'Some plants still need a second look. Click one, or change the tags and send Digby again.',
     all1: 'Digby got all 18 plants right on the first try. You can still click any plant to see what Digby saw.',
     lamp: 'Digby’s lamp is green when it is sure and blinking blue when it is not.',
+    start1: 'Click a plant in the hot sun, then choose “Keep it” or “Pull it up”.',   // WORDS-BACKLOG.md, added 14 December, item 2
   },
 };
 const ART = { carrot: 'a carrot', lettuce: 'a lettuce', kale: 'kale', thistle: 'a thistle', dock: 'a dock', bindweed: 'bindweed', pumpkin: "Mina's pumpkin" };
@@ -574,7 +575,10 @@ function placeStakes() { const l = LAY || layout(); if (stakesEl) { stakesEl.sty
 function resultTray() { const ch = btn(W.change, 'sun', changeTags); ch.dataset.role = 'change'; const fi = btn(W.finish, 'sun', finish); fi.dataset.role = 'finish'; drawTries();
   // (backlog plan 4.5) from the second result on, one line compares the two runs beside the small pictures of the tries
   let cmp = null; if (tries.length > 1 && shown > 0) { cmp = document.createElement('div'); cmp.className = 'cmpline'; cmp.dataset.told = ''; cmp.textContent = W.B.compare(tries[0].o.res.right, tries[shown].o.res.right); }
-  setTray([...(triesEl ? [triesEl] : []), ...(cmp ? [cmp] : []), ch, fi]); resultNext(); }
+  // (repair, 14 Dec 2026) the line stands in one row with the small pictures of the tries, and the two buttons in the row under them, so that the band
+  // holds both rows without anything cut off or touching its edge
+  let top = triesEl; if (cmp && triesEl) { top = document.createElement('div'); top.className = 'cmprow'; top.append(triesEl, cmp); } else if (cmp) top = cmp;
+  setTray([...(top ? [top] : []), ch, fi]); resultNext(); }
 // the next press of a result: the first ringed plant until a card has been opened, then "Change the tags"; "Finish" stays still while any plant
 // needs a second look, and is the next press when none does
 function resultNext() { const ch = document.querySelector('[data-role="change"]'), fi = document.querySelector('[data-role="finish"]'); if (!ch || !fi) return;
@@ -737,7 +741,7 @@ else if (AT === 'row4' || AT === 'result') { readyTags(SUNNY); cur = { tags: new
     sayNow([W.watch]); setTray([]); send4Btn = btn(W.send4, 'sun sendBtn send4', () => sendDigby(4)); send4Btn.dataset.role = 'send4'; send4Spot = null; hud.append(send4Btn); farmStep('row4'); live(true); } }
 else if (AT === 'end') { const rd = get('weeds'); readyTags(rd.tags.map((t) => [`${t.row}:${t.col}`, t.label])); cur = { tags: new Map(tags), o: outcome(tags), fast: false }; for (const c of TAGGABLE) c.plate.visible = false; tries.push({ tags: new Map(tags), o: cur.o }); shown = 0; firstRes = rd.first; mode = 'result'; finish(); }
 else { stageLook(); tagTray(); farmStep('tag');
-  (async () => { if (!QS.has('notold')) await introPages(); sayNow([W.B.lamp]); live(true); })(); }
+  (async () => { if (!QS.has('notold')) await introPages(); sayNow([W.B.lamp, W.B.start1]); live(true); })(); }
 // (backlog plan 4.2) the instruction run of three pages before the field: what Digby does (Digby leaves one plant and pulls up another, in a loop),
 // what a tag is (the two tags as pictures), and what Digby's eye is (point() rings the window)
 async function introPages() { const demo = { on: false };

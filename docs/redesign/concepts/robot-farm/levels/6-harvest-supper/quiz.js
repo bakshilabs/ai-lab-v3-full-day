@@ -97,7 +97,7 @@ function tray(els) { if (leftBtn) { leftBtn.remove(); leftBtn = null; } const re
 // ---- small painted parts of the evidence --------------------------------------------------------------------------------------------------
 const canvas = (w, h) => { const c = document.createElement('canvas'), r = 2; c.width = w * r; c.height = h * r; c.style.width = `${w}px`; c.style.height = `${h}px`; const x = c.getContext('2d'); x.scale(r, r); return [c, x]; };
 // a wooden crate, with the things in it sitting over its top rail
-function crate(things, w = 112, h = 84) { const [c, x] = canvas(w, h), top = h * 0.5;
+function crate(things, w = 112, h = 84, rail = 0.5) { const [c, x] = canvas(w, h), top = h * rail;
   const sz = Math.min(w / Math.max(1.6, things.length + 0.4), h * 0.66); things.forEach((t, k) => x.drawImage(cut(t, sz), w / 2 - (things.length * sz) / 2 + k * sz, top - sz * 0.8, sz, sz));
   x.fillStyle = '#b08452'; x.fillRect(4, top, w - 8, h - top - 2); x.fillStyle = '#8f6a40'; x.fillRect(4, top + (h - top) * 0.45, w - 8, 3); x.fillRect(4, top, w - 8, 3);
   x.fillStyle = '#7a5634'; x.fillRect(4, top, 5, h - top - 2); x.fillRect(w - 9, top, 5, h - top - 2); return c; }
@@ -129,21 +129,21 @@ const wrongToms = (k) => (k === 0 ? 'none' : toms(k));
 // the book as Pip remembers it, from the record's list of { id, label }; pages whose tomato is unknown are left out
 const bookOf = (list) => (Array.isArray(list) ? list : []).filter((p) => p && TOM[p.id]).map((p) => asExample(TOM[p.id], p.label, SPECS.table));
 // a book of pages under their headings, one heading to a row; the pages named in mark carry the dark outline
-function pageBook(book, heads, robot, mark = []) { const b = el('div', 'rf-abook rf-fbook'); b.style.setProperty('--trim', TRIM[robot]);
+function pageBook(book, heads, robot, mark = [], size = 46) { const b = el('div', 'rf-abook rf-fbook'); b.style.setProperty('--trim', TRIM[robot]);
   for (const lab of heads) { const items = book.filter((e) => e.label === lab); if (!items.length) continue; const g = el('div', 'rf-agrp'); g.append(words('rf-alab', lab)); const ths = el('div', 'rf-aths');
-    for (const e of items) { const c = example({ thing: e }, 46); c.dataset.id = e.id; if (mark.includes(e.id)) c.classList.add('rf-chosen'); ths.append(c); } g.append(ths); b.append(g); }
+    for (const e of items) { const c = example({ thing: e }, size); c.dataset.id = e.id; if (mark.includes(e.id)) c.classList.add('rf-chosen'); ths.append(c); } g.append(ths); b.append(g); }
   return b; }
 const pipBox = (lamp, text) => { const p = el('div', 'rf-pip'); p.append(portrait('pip', 62, { lamp, close: true }), words('', text)); return p; };
-const crateBox = (sign, things, w = 112, h = 84) => { const c = el('div', 'rf-crate'); c.append(el('span', 'rf-sign', esc(sign)), crate(things, w, h)); return c; };
+const crateBox = (sign, things, w = 112, h = 84, rail) => { const c = el('div', 'rf-crate'); c.append(el('span', 'rf-sign', esc(sign)), crate(things, w, h, rail)); return c; };
 // question 1, form A: the tomato in the crate Pip put it in, what Grandad Joe calls it and Pip with its green lamp; beside it the child's first book
 // with the page Pip chose outlined, and under the book the outline's meaning
 function evA(f) { const box = el('div', 'rf-ev rf-evA'), cols = el('div', 'rf-cols2');
-  const a = el('div', 'rf-col'); a.append(crateBox(f.d.answer, [f.d.thing], 150, 120), words('', QT.A.joe(LOWER[f.d.thing.truth])), pipBox('sure', QT.A.sure));
+  const a = el('div', 'rf-col'); a.append(crateBox(f.d.answer, [f.d.thing], 170, 150, 0.62), words('', QT.A.joe(LOWER[f.d.thing.truth])), pipBox('sure', QT.A.sure));
   const b = el('div', 'rf-col'); const key = el('div', 'rf-key'); key.append(el('i', 'rf-swatch'), words('', QT.A.chose));
   b.append(pageBook(f.book, HEADS, 'pip', [f.d.closest.id]), key); cols.append(a, b); box.append(cols); return box; }
 // question 1, form B: Kit's six pages, and the three peppers Pip put in the wrong crate with Kit's book, in those crates
-function evB(f) { const box = el('div', 'rf-ev rf-evB'); box.append(pageBook(f.book, [SIGN.good, SIGN.old], 'pip'));
-  const row = el('div', 'rf-crates'); for (const [sign, things] of f.crates) if (things.length) row.append(crateBox(sign, things, 46 * Math.max(2, things.length) + 30, 84)); box.append(row); return box; }
+function evB(f) { const box = el('div', 'rf-ev rf-evB'); box.append(pageBook(f.book, [SIGN.good, SIGN.old], 'pip', [], 68));   // (repair, 14 Dec 2026) Kit's wrinkled peppers drawn larger so that their creases read
+  const row = el('div', 'rf-crates'); for (const [sign, things] of f.crates) if (things.length) row.append(crateBox(sign, things, 64 * Math.max(2, things.length) + 30, 116, 0.56)); box.append(row); return box; }
 // question 1, form C: the tomato Pip asked about, Pip with its blue lamp, and the child's first book
 function evC(f) { const box = el('div', 'rf-ev rf-evC'), cols = el('div', 'rf-cols2');
   const a = el('div', 'rf-col'); a.append(example({ thing: f.d.thing }, 104), pipBox('unsure', QT.C.unsure));
@@ -315,6 +315,14 @@ export async function ask(ctx, n = 0) {
 .sup .rf-tagstrip canvas { border-radius: 6px; border: 2px solid #e6dcc6; }
 .rf-evE { flex-direction: row; gap: 18px; }
 .rf-evE .rf-tagstrip { max-width: 330px; }
+.rf-evB .rf-fbook .rf-aths { max-width: none; flex-wrap: nowrap; }
+/* (repair, 14 Dec 2026) question 2's picture answers stand in rows, one under another: the picture on the left and its words on the right */
+.rf-form-D .dq-answers.dq-pictures { flex-direction: column; align-items: stretch; gap: 10px; }
+.rf-form-D .dq-answers.dq-pictures .dq-picans { flex: 0 0 auto; flex-direction: row; align-items: stretch; width: 100%; min-width: 0; }
+.rf-form-D .dq-picans .dq-pic { flex: none; width: 112px; padding: 6px; display: flex; align-items: center; }
+.rf-form-D .dq-picans .dq-pic canvas { width: 100px !important; height: auto !important; }
+.rf-form-D .dq-picans .dq-bar { flex: 1 1 auto; display: flex; align-items: center; padding: 8px 14px; font-size: 18px; }
+.rf-form-D .dq-answers.dq-pictures .dq-ans.is-fold { max-width: none !important; max-height: 0 !important; flex: 0 0 0; padding-top: 0; padding-bottom: 0; margin: 0; border-width: 0; }
 `; document.head.append(st); }
 
 // The evidence stands at the top of the picture. Questions 1 and 3 keep it to the left of the answers in words; question 2 keeps it in the middle,
