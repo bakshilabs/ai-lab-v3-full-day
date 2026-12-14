@@ -9,6 +9,8 @@ import { put, KEY } from '../../farm/record.js';
 import { load as loadRecord, MODE as RECORD_MODE } from './debrief-record.js';
 import { ask as askQuestions, QW, questions as quizList } from './quiz.js';
 import { alive } from '../../farm/alive.js';
+import { factCard } from '../../../discovery/discovery.js';
+import { DISCOVERIES } from '../../farm/discoveries.js';
 import { sound, ambience } from '../../farm/farm-sound.js';
 import { TRIM } from '../../farm/robots.js';
 import { buildSupper, CAMS, TABLE, pxSize, headAt, onPage } from './scene.js';
@@ -203,7 +205,11 @@ async function stepQuiz(n = 0) { clearBook(); S.book.visible = true; bookOff(); 
     joeHand: () => onPage(P.joe.joints.armR.hand.getWorldPosition(new THREE.Vector3())),
     onQuestion: (k) => { farm.step = `q${k + 1}`; sound('hm', { gain: 0.6 }); const jh = headPos(P.joe); allLook(jh); P.joe.face('grin'); setTimeout(() => { if (farm.step === `q${k + 1}`) lookCam(); }, 1400 / Math.max(1, SPEED)); },
     keep: (quiz) => { act(); keepQuiz(quiz); } }, n);
-  keepQuiz(res.quiz); stepQuestion(false, res.thanked); }
+  keepQuiz(res.quiz);
+  // (backlog plan 8) the fact card comes after the three questions and before the farewell; when the glass is under three quarters Florence says,
+  // once, that a card is still face down
+  let fc = 'none'; try { fc = await factCard(DISCOVERIES, { finished: true, button: (label, onClick) => btn(label, 'sun', onClick) }); } catch (e) { /* the card is a small extra */ }
+  stepQuestion(false, res.thanked, fc === 'closed'); }
 // Grandad Joe's dealing hand: his right arm reaches over the table and back
 function dealArm() { const J = P.joe.joints, sh = J.armR.sh, e = J.armR.el, r0 = sh.rotation.clone(), e0 = e.rotation.x; return tw(0.42, (k) => { const on = Math.sin(k * Math.PI); sh.rotation.x = r0.x - on * 0.75; sh.rotation.z = r0.z - on * 0.25; e.rotation.x = e0 + on * 0.6; }); }
 async function puzzle(i) { pz = i; pzDone = false; const Z = PUZZLES[i]; farm.step = `puzzle${i + 1}`; lock(); talkOn = false; hush(0.3); Deal.replaceChildren(); Big.className = 'big';
@@ -229,9 +235,9 @@ function clap() { for (const who of ['joe', 'mina', 'nell', 'kit', 'rosa']) { co
 
 // ---- step 5: the teacher's question ----------------------------------------------------------------------------------------------------
 const Q = el('div', 'qcard', `<p class="q">${esc(W.q)}</p><p class="q2">${esc(W.q2)}</p>`); L.append(Q); toys.label(Q);
-async function stepQuestion(instant = false, thanked = false) { farm.step = 'question'; skipShow(false); Deal.replaceChildren(); ThBox.className = 'thought'; bookOff();
+async function stepQuestion(instant = false, thanked = false, faceDown = false) { farm.step = 'question'; skipShow(false); Deal.replaceChildren(); ThBox.className = 'thought'; bookOff();
   // after the third of Florence's questions she thanks the child; after "Skip the questions" she goes straight on
-  const said = thanked ? [QW.thanks] : []; says(said);
+  const said = thanked ? [QW.thanks] : []; if (faceDown && DISCOVERIES.words && DISCOVERIES.words.closedCard) said.push(DISCOVERIES.words.closedCard); says(said);
   talkOn = false; hush(0.25); lock(); if (instant) { s.eye = [...CAMS.wide.eye]; s.at = [...CAMS.wide.at]; s.fov = CAMS.wide.fov; } else await glide(CAMS.wide, 2); unlock();
   lookCam(); says([...said, W.qSay]); Q.className = 'qcard on'; go(W.night, () => stepNight()); }
 

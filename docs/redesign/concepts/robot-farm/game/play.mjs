@@ -26,7 +26,7 @@ const SLOW = +process.env.SLOW || 1;   // SLOW: multiplies every waiting limit o
 //                     plan), its "Try another" and the better plan; checks which discoveries were awarded and that none came twice
 //   --questions       (route F) Harvest Supper's questions inside the game, four times: with the hint, another answer first, two other answers, and skipped
 //   --closings        (route G) the end with the glass under three quarters and with every discovery, back to the map, "My discoveries", "Start a new game"
-//   --careless        (route B) the farm map and Training Table: clicks on nothing, a locked sign, double clicks, "Back" on every instruction page, the map
+//   --careless        (route B) the farm map and Crop Doctor: clicks on nothing, a locked sign, double clicks, "Back" on every instruction page, the map
 //                     button pressed twice at once, "Start a new game" answered no (Weed Hunt and Harvest Supper careless are in --back)
 const SIZE = opt('--size', '1280x720').split('x').map(Number), ALT = args.includes('--alt'), MISTAKES = args.includes('--mistakes'), QUESTIONS = args.includes('--questions'), CLOSINGS = args.includes('--closings'), CARELESS = args.includes('--careless');
 const FROM = +opt('--from', 0), TO = +opt('--to', 6), BACK = args.includes('--back'), MARKS = args.includes('--marks'), SIZES = args.includes('--sizes'), SHEET = args.includes('--sheet'), EXTRAS = args.includes('--extras') || args.includes('--closing'), CLOSING = args.includes('--closing');
@@ -49,7 +49,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // ---- the state carried between parts ----------------------------------------------------------------------------------------------------
 let state = { storage: {}, levels: {}, signClicks: 0, arrivals: [] };
 if ((FROM > 0 || BACK) && !MISTAKES && !QUESTIONS && !CLOSINGS && !CARELESS) { try { state = JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch (e) { fail('no pictures/state.json: run the earlier parts first'); } }
-else if (!MARKS && !SIZES && !SHEET && !EXTRAS) { for (const f of fs.readdirSync(PLAY)) if (f.endsWith('.jpg')) fs.unlinkSync(path.join(PLAY, f)); fs.writeFileSync(path.join(PICS, 'next-log.jsonl'), ''); }
+else if (!MARKS && !SIZES && !SHEET && !EXTRAS && !(MISTAKES && FROM > 1)) { for (const f of fs.readdirSync(PLAY)) if (f.endsWith('.jpg')) fs.unlinkSync(path.join(PLAY, f)); fs.writeFileSync(path.join(PICS, 'next-log.jsonl'), ''); }
 const saveState = async (page) => { state.storage = await page.evaluate(() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); } return o; }); fs.writeFileSync(STATE, JSON.stringify(state, null, 1)); };
 let shotN = fs.readdirSync(PLAY).filter((f) => /^\d{3}-/.test(f)).length;
 let OUT = PLAY;   // (14 Dec 2026) the routes C, F and G set it; shot() keeps writing to PLAY, which is <pics>/play
@@ -557,23 +557,23 @@ if (MARKS) { // each level's mark before and after a change of its field, seen c
       for (const e of D.filter((x) => x.level === i)) { const n = slips.filter((t) => t.includes(e.why.slice(0, 30))).length; log(`  ${e.kind} ${e.id}: ${got.includes(e.id) ? 'found' : 'not found'}, its notice rose ${n} time(s)`); if (n > 1) fail(`${NAMES[i]}: the discovery ${e.id} was awarded ${n} times`); if (e.kind === 'improve' && !got.includes(e.id)) fail(`${NAMES[i]}: the better plan did not award ${e.id}`); } }
     catch (e) { fail(`mistakes ${NAMES[i]}: ${e.message.split('\n')[0]}`); await shot(page, `${NAMES[i]}-stopped`, false); }
     await ctx.close(); }
-} else if (CARELESS) { // route B: a careless child on the farm map and in Training Table (Weed Hunt and Harvest Supper careless are in --back)
-  OUT = path.join(PICS, 'careless'); shotN = 0; const { ctx, page } = await openGame('&map=0', {});
+} else if (CARELESS) { // route B: a careless child on the farm map and in Crop Doctor, whose two instruction pages have a "Back" (Weed Hunt and Harvest Supper careless are in --back)
+  OUT = path.join(PICS, 'careless'); shotN = 0; const { ctx, page } = await openGame('&map=1', {});
   try { await mapReady(page); const press = async (xy, why) => { if (!xy) throw new Error(`no place for ${why}`); await page.mouse.move(xy[0], xy[1], { steps: 4 }); await page.mouse.down(); await sleep(50); await page.mouse.up(); };
     // clicks on the farm itself, away from the signs and buttons
     for (const xy of [[200, 200], [640, 300], [1000, 420], [80, 460], [420, 480], [900, 120]]) { if ((await page.evaluate(([x, y]) => (document.elementFromPoint(x, y) || {}).tagName, xy)) !== 'CANVAS') continue; await press(xy, 'the farm'); await sleep(250); }
     await sleep(500); await shot(page, 'careless-clicked-the-farm'); if ((await page.evaluate(() => window.game.playing)) >= 0) fail('a click on the farm opened a level');
     // a locked sign: it says what to play first
-    { const t = await G(page); if (t.sign5) { await press(t.sign5, 'the locked harvest sign'); await sleep(600); const s = await page.evaluate(() => window.game.say()); log('a locked sign: Florence says', s); if (!/opens when/.test(s)) fail('a locked sign did not say what to play first'); await shot(page, 'careless-a-locked-sign'); } else log('no locked sign is drawn at ?map=0'); }
+    { const t = await G(page); if (t.sign5) { await press(t.sign5, 'the locked harvest sign'); await sleep(600); const s = await page.evaluate(() => window.game.say()); log('a locked sign: Florence says', s); if (!/opens when/.test(s)) fail('a locked sign did not say what to play first'); await shot(page, 'careless-a-locked-sign'); } else log('no locked sign is drawn at ?map=1'); }
     // a double click on the open sign opens one level, once
-    { const t = await G(page); await page.mouse.move(t.sign1[0], t.sign1[1], { steps: 8 }); await page.mouse.dblclick(t.sign1[0], t.sign1[1]); }
-    let L = await level(page, 1); await sleep(800); { const n = await page.evaluate(() => document.querySelectorAll('#hold iframe').length); if (n !== 1) fail(`a double click opened ${n} frames`); }
+    { const t = await G(page); await page.mouse.move(t.sign3[0], t.sign3[1], { steps: 8 }); await page.mouse.dblclick(t.sign3[0], t.sign3[1]); }
+    let L = await level(page, 3); await sleep(800); { const n = await page.evaluate(() => document.querySelectorAll('#hold iframe').length); if (n !== 1) fail(`a double click opened ${n} frames`); }
     // "Back" on every instruction page, then clicks on nothing in the level
-    await pagesWithBack(page, L, 'Training Table'); for (const xy of [[300, 200], [900, 300], [640, 650]]) await press(xy, 'nothing'); await sleep(500); await shot(page, 'careless-training-table-clicked-about');
+    await pagesWithBack(page, L, 'Crop Doctor'); for (const xy of [[300, 200], [900, 300], [640, 650]]) await press(xy, 'nothing'); await sleep(500); await shot(page, 'careless-crop-doctor-clicked-about');
     // the round map button pressed twice at once: the farm map, and not the world map behind it (the globe stands in the same corner)
     { const m = (await G(page)).mapButton; if (!m) throw new Error('no map button over the level'); await page.mouse.move(m[0], m[1], { steps: 8 }); await page.mouse.dblclick(m[0], m[1]); await sleep(1500); }
-    if (!/robot-farm\/game\//.test(page.url())) fail(`a double click on the map button left the game for ${page.url()}`); await mapReady(page); await shot(page, 'careless-back-from-training-table-at-once');
-    if ((await page.evaluate(() => window.game.played)).includes(1)) fail('leaving Training Table at once marked it as played');
+    if (!/robot-farm\/game\//.test(page.url())) fail(`a double click on the map button left the game for ${page.url()}`); await mapReady(page); await shot(page, 'careless-back-from-crop-doctor-at-once');
+    if ((await page.evaluate(() => window.game.played)).includes(3)) fail('leaving Crop Doctor at once marked it as played');
     // the music button twice at once, and "Start a new game" answered no
     { const t = await G(page), m = t['Music on'] || t['Music off']; if (m) { await page.mouse.move(m[0], m[1], { steps: 6 }); await page.mouse.dblclick(m[0], m[1]); await sleep(500); } }
     await press((await G(page))['Start a new game'], 'Start a new game'); await sleep(500); await shot(page, 'careless-new-game-question'); await press((await G(page))['No, keep my game'], 'No'); await sleep(500);
