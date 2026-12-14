@@ -79,20 +79,36 @@ function hand(page, L) {
     async box(sel) { const l = f.locator(sel).first(); if (!(await l.count())) return null; if (!(await l.isVisible().catch(() => false))) return null; const b = await l.boundingBox({ timeout: 3000 }).catch(() => null); return b ? [b.x + b.width / 2, b.y + b.height / 2] : null; },
     async click(xy, why = 'a place') { if (!xy) throw new Error(`no place on the screen for ${why}`); await page.mouse.move(xy[0] - 24, xy[1] - 10, { steps: 3 }); await page.mouse.move(xy[0], xy[1], { steps: 8 }); await sleep(110); await page.mouse.down(); await sleep(70); await page.mouse.up(); await sleep(150); },
     async sel(sel, why) { const l = f.locator(sel).first(); await l.waitFor({ state: 'visible', timeout: 60000 * SLOW }); await sleep(250); const b = await l.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], why || sel); },
-    async press(words, exact = true) { let l = f.getByRole('button', { name: words, exact }).filter({ visible: true }).first();
-      if (!(await l.count())) l = f.locator('button, .btn', { hasText: words }).filter({ visible: true }).first();
-      await l.waitFor({ state: 'visible', timeout: 90000 * SLOW }); await f.waitForFunction(() => !window.wild || window.wild.ready !== false, null, { timeout: 60000 * SLOW }).catch(() => {}); await sleep(450); const b = await l.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], words); log('  pressed', JSON.stringify(words)); },
+    async press(words, exact = true) { const find = async () => { let l = f.getByRole('button', { name: words, exact }).filter({ visible: true }).first();
+        if (!(await l.count())) l = f.locator('button, .btn', { hasText: words }).filter({ visible: true }).first(); return l; };
+      // (14 Dec 2026) while the button is not in sight, the instruction pages and held sentences in its way are pressed through
+      let l = await find(); { const end = Date.now() + 90000 * SLOW; while (!(await l.count()) && Date.now() < end) { if (!(await H.insOnce(`on the way to "${words}"`))) await sleep(300); l = await find(); } }
+      await l.waitFor({ state: 'visible', timeout: 5000 * SLOW }); await f.waitForFunction(() => !window.wild || window.wild.ready !== false, null, { timeout: 60000 * SLOW }).catch(() => {}); await sleep(450); const b = await l.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], words); log('  pressed', JSON.stringify(words)); },
     async pressText(sel, text) { const l = f.locator(sel, { hasText: text }).filter({ visible: true }).first(); await l.waitFor({ state: 'visible', timeout: 60000 * SLOW }); await sleep(300); const b = await l.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], text); log('  pressed', JSON.stringify(text)); },
     async drag(from, to, steps = 22, pause = 18) { if (!from || !to) throw new Error('nothing to drag'); await page.mouse.move(from[0], from[1], { steps: 5 }); await sleep(100); await page.mouse.down(); await sleep(80); for (let k = 1; k <= steps; k++) { await page.mouse.move(from[0] + (to[0] - from[0]) * k / steps, from[1] + (to[1] - from[1]) * k / steps); await sleep(pause); } await sleep(150); await page.mouse.up(); await sleep(450); },
-    ready: (st, ms = 120000) => f.waitForFunction((s) => window.wild && window.wild.ready && (!s || [].concat(s).includes(window.wild.step)), st || null, { timeout: ms }),
-    step: (st, ms = 120000) => f.waitForFunction((s) => window.wild && [].concat(s).includes(window.wild.step), st, { timeout: ms }),
+    // (14 Dec 2026) the backlog build put instruction pages (Next, Back, Show me; "Skip the instructions" only when read before, and "Start a new game"
+    // forgets that) and held sentences (one "Next") into levels 1 to 5. insOnce presses the one in sight: the skip, else Next or the held Next, else Show me
+    async insOnce(why) { for (const k of ['skip', 'last', 'next', 'hold', 'showme']) { const l = f.locator(`[data-instruct="${k}"]`).filter({ visible: true }).first();
+        if (!(await l.count().catch(() => 0))) continue; const b = await l.boundingBox().catch(() => null); if (!b) continue; const t = (await l.textContent().catch(() => '')).replace(/\s+/g, ' ').trim();
+        await sleep(350); await H.click([b.x + b.width / 2, b.y + b.height / 2], `the instructions' "${t}"`); log(`  pressed the instructions' "${t}" (${why})`); await sleep(k === 'showme' ? 2500 : 700); return true; }
+      return false; },
+    pending: () => f.evaluate(() => !!document.body.dataset.instruct || [...document.querySelectorAll('[data-instruct="hold"]')].some((e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1; })).catch(() => false),
+    // a step counts as reached only when no instruction page or held sentence is showing; until then they are pressed through
+    async through(fn, a, ms, why) { const end = Date.now() + ms * SLOW; let n = 0;
+      for (;;) { if ((await f.evaluate(fn, a).catch(() => false)) && !(await H.pending())) return; if (Date.now() > end) throw new Error(`${why}: not reached in ${Math.round(ms * SLOW / 1000)} s (step ${await f.evaluate(() => window.wild && window.wild.step).catch(() => '?')})`);
+        if (await H.insOnce(why)) { if (++n > 60) throw new Error(`${why}: more than 60 instruction presses`); } else await sleep(250); } },
+    ready: (st, ms = 120000) => H.through((s) => window.wild && window.wild.ready && (!s || [].concat(s).includes(window.wild.step)), st || null, ms, `ready${st ? ` at ${[].concat(st).join(' or ')}` : ''}`),
+    step: (st, ms = 120000) => H.through((s) => window.wild && [].concat(s).includes(window.wild.step), st, ms, `step ${[].concat(st).join(' or ')}`),
     until: (fn, a, ms = 90000) => f.waitForFunction(fn, a, { timeout: ms }),
   };
   return H; }
 // (backlog plan, 12 Dec 2026) the instruction pages of each level are checked page by page by game/backlog-shots.mjs; this script marks them read in the
 // device memory (SEEN below), so that their first page offers "Skip the instructions", and presses it when it comes
-async function skipPages(H, ms = 15000) { const l = H.f.locator('[data-instruct="skip"]').filter({ visible: true }).first();
-  try { await l.waitFor({ state: 'visible', timeout: ms * SLOW }); } catch (e) { return false; } await sleep(300); const b = await l.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], 'Skip the instructions'); log('  pressed "Skip the instructions"'); return true; }
+// (14 Dec 2026) "Start a new game" forgets that the pages were read, so a fresh run has no skip: the pages are then pressed through one by one
+// (Show me on a page that asks the child to try). Level 1's pages come only when photograph 1 is opened; H.step and H.press press them there
+async function skipPages(H, ms = 15000) { try { await H.f.waitForFunction(() => !!document.body.dataset.instruct, null, { timeout: ms * SLOW }); } catch (e) { return false; }
+  await sleep(600); const end = Date.now() + 120000 * SLOW; while (await H.W(() => !!document.body.dataset.instruct).catch(() => false)) { if (Date.now() > end) throw new Error('the instruction pages did not end');
+    if (!(await H.insOnce('the instruction pages'))) await sleep(300); } return true; }
 // (backlog plan 1.5 and 1.6) what we found: "Next" on the result, "Put it in the case file", then the ranger's question held with "Next"
 async function findingStep(H) { await H.press('Next'); const file = H.f.locator('[data-found-file]').first(); await file.waitFor({ state: 'visible', timeout: 120000 * SLOW }); await sleep(2500);
   const b = await file.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], 'Put it in the case file'); log('  pressed "Put it in the case file"');
@@ -136,7 +152,8 @@ const PATH = {
     await H.ready('result'); await sleep(900); await shot(page, 'opening-result'); },
   async 1(page, L, H) { await skipPages(H); await H.step('rail'); await sleep(1500); await shot(page, 'cameras-the-rail');
     const press = (w) => H.press(w, false), print = (n) => H.sel(`.print[data-n="${n}"]`, `print ${n}`);
-    await print(1); await H.step('photo'); await press('I agree with Spotter'); await H.step('rail');
+    // (14 Dec 2026) opening photograph 1 brings the four instruction pages (the third asks the child to try the field guide); H.step presses them through
+    await print(1); await H.f.waitForFunction(() => !!document.body.dataset.instruct, null, { timeout: 20000 * SLOW }).catch(() => {}); await sleep(1500); await shot(page, 'cameras-photograph-1-instructions'); await H.step('photo'); await press('I agree with Spotter'); await H.step('rail');
     await print(2); await H.step('photo'); await press('Open the field guide'); await sleep(900); await shot(page, 'cameras-field-guide'); await press('I think it is something else'); await H.step('other'); await press('A mink'); await H.step('rail');
     await print(3); await H.step('photo'); await press('I agree with Spotter'); await H.step('rail');
     await print(4); await H.step('photo'); await press('I agree with Spotter'); await H.step('rail');

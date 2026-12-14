@@ -72,7 +72,7 @@ async function shot(page, name, words = true) { shotN++; const f = path.join(PLA
 
 // ---- the frame of the level being played, and the mouse in it -----------------------------------------------------------------------------
 const frameOf = (page) => page.frames().find((f) => f !== page.mainFrame() && /\/levels\//.test(f.url())) || null;
-async function level(page, i) { const t0 = Date.now(); for (;;) { const f = frameOf(page); if (f && f.url().includes(NAMES[i])) { try { if (await f.evaluate(() => !!(window.farm && (window.farm.ready !== false)))) break; } catch (e) { /* loading */ } }
+async function level(page, i) { const t0 = Date.now(); for (;;) { const f = frameOf(page); if (f && f.url().includes(NAMES[i])) { try { if (await f.evaluate(() => !!(window.farm && (window.farm.ready !== false || document.querySelector('.world-start'))))) break; } catch (e) { /* loading */ } }
     if (Date.now() - t0 > 90000 * SLOW) throw new Error(`level ${i} did not open`); await sleep(200); }
   const f = frameOf(page), box = await (await page.$('#hold iframe')).boundingBox(); return { f, ox: box.x, oy: box.y }; }
 function hand(page, L) {
@@ -87,12 +87,30 @@ function hand(page, L) {
     async where(name, sec = 30) { const t0 = Date.now(); for (;;) { const t = await H.T(); if (t && t[name]) return t[name]; if (Date.now() - t0 > sec * 1000 * SLOW) throw new Error(`no target ${name}`); await sleep(150); } },
     async sel(selector, why) { const loc = L.f.locator(selector).first(); await loc.waitFor({ state: 'visible', timeout: 30000 * SLOW }); const b = await loc.boundingBox(); await H.press([b.x + b.width / 2, b.y + b.height / 2], why || selector); },  // page pixels
     async text(words) { await H.sel(`button:visible:text-is("${words}")`, words); },
+    // (backlog plan 10, 14 Dec 2026) the shared instruction pages (../../instruct/instruct.js): waits up to `appear` seconds for them; then presses
+    // "Next" on each page and the last page's own button; on a try-it page it first does `tryIt` (what the child would do), and else presses "Show me".
+    // A level that has no pages this time (none, or not yet shown) is passed by after `appear` seconds, with a line in the log
+    async pages(why, { appear = 20, tryIt = null, picture = null } = {}) { const on = () => L.f.evaluate(() => !!document.body.dataset.instruct).catch(() => false), t0 = Date.now();
+      while (!(await on())) { if (Date.now() - t0 > appear * 1000 * SLOW) { log(`no instruction pages in ${why}`); return false; } await sleep(200); }
+      await sleep(900); if (picture) await shot(page, picture); let tried = false, n = 0; const t1 = Date.now();
+      for (;;) { const q = await L.f.evaluate(() => { const c = (e) => { if (!e || !e.offsetWidth) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; };
+          const b = document.querySelector('[data-instruct=next], [data-instruct=last]'); return { on: !!document.body.dataset.instruct, next: c(b), words: b ? b.textContent.trim() : '', showme: c(document.querySelector('[data-instruct=showme]')) }; }).catch(() => null);
+        if (q && !q.on) { log(`instruction pages of ${why}: ${n} presses`); await sleep(500); return true; }
+        if (Date.now() - t1 > 120000 * SLOW) throw new Error(`the instruction pages of ${why} did not end`);
+        if (q && q.next) { await sleep(500); await H.click(q.next, `${why}: ${q.words}`); n++; await sleep(700); }
+        else if (q && q.showme) { if (tryIt && !tried) { tried = true; await tryIt(); await sleep(800); continue; } await H.click(q.showme, `${why}: Show me`); n++; await sleep(4000); }
+        else await sleep(300); } },
   };
   return H; }
 
 // ---- the farm map -------------------------------------------------------------------------------------------------------------------------
 const G = (page) => page.evaluate(() => window.game.targets());
-async function mapReady(page) { await page.waitForFunction(() => window.game && window.game.playing < 0 && !window.game.busy && !window.game.arriving, null, { timeout: 60000 * SLOW }); await sleep(700); }
+async function mapReady(page) { await page.waitForFunction(() => window.game && window.game.playing < 0 && !window.game.busy && !window.game.arriving, null, { timeout: 60000 * SLOW }); await sleep(700); await keepFactCard(page); }
+// (backlog plan 8; discovery/README.md) once enough discoveries are found and the last level is played, the fact card arrives on the map, once; it covers
+// the signs until "Keep the card" is pressed. Gives a picture of it, then presses that button like the child
+async function keepFactCard(page) { await sleep(400); const b = await page.evaluate(() => { const e = document.querySelector('.disc-shade-card .disc-keep'); if (!e || !e.offsetWidth) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; });
+  if (!b) return false; await sleep(1500); await shot(page, 'map-the-fact-card'); await page.mouse.move(b[0], b[1], { steps: 10 }); await sleep(250); await page.mouse.down(); await sleep(70); await page.mouse.up();
+  await page.waitForFunction(() => !document.querySelector('.disc-shade-card'), null, { timeout: 20000 * SLOW }); await sleep(600); log('the fact card was kept'); return true; }
 async function clickSign(page, i, name) { await mapReady(page); const t = await G(page); const xy = t[`sign${i}`]; if (!xy) throw new Error(`no sign ${i} on the map`);
   await page.mouse.move(xy[0], xy[1], { steps: 12 }); await sleep(450); await shot(page, `map-${name}-sign-under-the-pointer`); await page.mouse.down(); await sleep(70); await page.mouse.up(); state.signClicks++;
   return level(page, i); }
@@ -117,7 +135,7 @@ async function home(page, H, i) { const words = i === 0 ? NEXT0 : NEXT; const t0
   try { await H.text(words); } catch (e) { if (i === 0) await H.click(await H.where('go'), 'go'); else throw e; }
   await page.waitForFunction(() => window.game.playing < 0, null, { timeout: 20000 * SLOW }); await sleep(2300); await shot(page, `map-after-${NAMES[i]}-arriving`, false);
   await page.waitForFunction(() => !window.game.arriving && !window.game.busy, null, { timeout: 30000 * SLOW }); const a = await page.evaluate(() => window.game.lastArrival);
-  state.arrivals.push([i, a]); log(`arrival took ${a.toFixed(1)} s (the whole return ${((Date.now() - t0) / 1000).toFixed(1)} s)`); await sleep(900); await shot(page, `map-after-${NAMES[i]}`);
+  state.arrivals.push([i, a]); log(`arrival took ${a.toFixed(1)} s (the whole return ${((Date.now() - t0) / 1000).toFixed(1)} s)`); await sleep(900); await keepFactCard(page); await shot(page, `map-after-${NAMES[i]}`);
   const say = await page.evaluate(() => window.game.say()); log('Florence on the map:', say);
   if ([1, 4, 5, 6].includes(i)) await measures(page, `map-after-${NAMES[i]}`);   // (closing the open items, A)
   // (proud plan M4) after Water Predictor (the last summer map, every robot at work) and on the finished night map: a second picture four seconds
@@ -134,9 +152,15 @@ async function home(page, H, i) { const words = i === 0 ? NEXT0 : NEXT; const t0
   // (proud plan M3) on the finished map, the pointer rests on the Weed Hunt tile so that its name opens
   if (i === 6) { const xy = (await G(page)).sign2; if (xy) { await page.mouse.move(xy[0], xy[1], { steps: 12 }); await sleep(700); await shot(page, 'map-finished-weed-hunt-tile-under-the-pointer', false); await page.mouse.move(40, 400, { steps: 8 }); await sleep(600); } } }
 
+// (backlog plan 6) Crop Doctor's two instruction pages: "Next" on page one; on page two the glass is moved over the leaf (what the child does), or "Show me"
+const doctorPages = (H, why, picture) => H.pages(why, { appear: 10, picture, tryIt: async () => { const lf = await H.where('leaf'); await H.move(H.at(lf), 14); await sleep(400); await H.move(H.at([lf[0] + 40, lf[1] + 10]), 6); await sleep(800); } });
+
 // ---- the seven levels, each on its brief's sample path (the same path as the level's own play.mjs) ----------------------------------------------
 const PATH = {
   async 0(page, L, H) { // the opening fills the whole page
+    // (backlog plan 2.2) a new game opens with the shared title beat over the clouded world; one press on "Start" parts the clouds and the towns arrive
+    if (await H.E(() => !!document.querySelector('.world-start'))) { await shot(page, 'opening-title'); await H.sel('.world-start', 'Start'); await sleep(1500); await shot(page, 'opening-clouds-part'); }
+    await H.until(() => window.farm.ready && window.farm.step === 'map', 'the world map after the title', 90); await sleep(800);
     await shot(page, 'opening-world-map'); await H.click(await H.where('fly'), 'Fly to Robot Farm', 400);
     await H.until(() => window.farm.step === 'landing', 'the landing', 60); await sleep(800); await shot(page, 'opening-landing');
     await H.until(() => window.farm.step === 'tomato' && !window.farm.busy, 'the tomato'); await H.click(await H.where('basket-tomato'), 'tomato');
@@ -145,7 +169,7 @@ const PATH = {
     for (const id of ['second-tomato', 'red-apple', 'ball', 'green-tomato']) { await H.click(await H.where(id), id); await H.until(() => window.farm.bubble, 'Pip answers'); await sleep(500); if (id === 'ball') await shot(page, 'opening-ball-pip-says-tomato'); await H.until(() => window.farm.step === 'show' && !window.farm.busy, 'show again'); }
     await H.click(await H.where('go'), 'go'); await H.until(() => window.farm.step === 'emblem' && !window.farm.busy, 'the badges'); await H.click(await H.where('badge-bee'), 'bee');
     await H.until(() => window.farm.step === 'end' && !window.farm.busy, 'the end', 60); await sleep(1200); await shot(page, 'opening-end'); },
-  async 1(page, L, H) { const T = H.T; await H.until(() => window.farm.step === 'fill', 'the crate'); await sleep(600); await shot(page, 'table-opens');
+  async 1(page, L, H) { const T = H.T; await H.until(() => window.farm.step === 'fill', 'the crate'); await H.pages('Training Table, part one', { picture: 'table-instructions' }); await sleep(600); await shot(page, 'table-opens');
     const drag = async (from, to, why) => { if (!from || !to) throw new Error(`no place for ${why}`); const a = H.at(from), b = H.at(to); await H.move(a); await sleep(150); await page.mouse.down(); await sleep(90); await H.move([(a[0] + b[0]) / 2, Math.min(a[1], b[1]) - 30], 10); await H.move(b, 10); await sleep(140); await page.mouse.up(); await sleep(420); };
     const put = async (id, label, how) => { const t = await T(); if (how === 'drag') await drag(t.tray[id], t.headings[label], id); else { await H.click(t.tray[id], id); await H.click(t.headings[label], label); } if (!(await T()).pages[id]) fail(`Training Table: ${id} did not reach the book`); };
     const back = async (id, how) => { const t = await T(); if (how === 'drag') await drag(t.pages[id], t.trayZone, id); else { await H.click(t.pages[id], id); await H.click(t.trayZone, 'crate'); } };
@@ -156,31 +180,43 @@ const PATH = {
     for (const [k, id] of ['ripe2', 'ripe3', 'ripe4', 'ripe5', 'ripe6'].entries()) await back(id, k % 2 ? 'click' : 'drag');
     await put('ripe-small', 'Ripe', 'drag'); await put('ripe-big', 'Ripe', 'click'); await put('half-medium', 'Not ripe yet', 'drag'); await put('mouldy-medium', 'Rotten', 'click'); await put('green-small', 'Not ripe yet', 'drag');
     await H.click((await T()).act, 'Start the belt'); await H.until(() => window.farm.step === 'result' && window.farm.shown, 'the second result'); await sleep(600); await shot(page, 'table-second-result');
+    // (backlog plan 10) part two opens with two instruction pages; the last page's own button starts the belt
     await H.click((await T()).go, 'Go on to the new crate'); await H.until(() => window.farm.step === 'purple', 'the new crate'); await sleep(500);
-    await H.click((await T()).act, 'Start the belt'); await H.until(() => window.farm.step === 'purple-result' && window.farm.shown, 'the purple result'); await sleep(500); await shot(page, 'table-purple-result');
+    if (!(await H.pages('Training Table, part two', { picture: 'table-nell-brings-midnight' }))) await H.click((await T()).act, 'Start the belt'); await H.until(() => window.farm.step === 'purple-result' && window.farm.shown, 'the purple result'); await sleep(500); await shot(page, 'table-purple-result');
     { const pr = (await T()).results.find((r) => r.wrong && /^p[1-4]$/.test(r.id)); await H.click(pr && pr.xy, 'a purple tomato'); await sleep(500); }
     await H.until(() => window.farm.step === 'pages' && Object.keys(window.farm.targets().tray).length === 6, 'four more pages', 30); await sleep(1200);
     await put('m1', 'Ripe', 'drag'); await put('m5', 'Rotten', 'click');
     await H.click((await T()).act, 'Start the belt'); await H.until(() => window.farm.step === 'purple-result-2' && !document.getElementById('act').hidden, 'the last result'); await sleep(600); await shot(page, 'table-purple-result-again');
+    // (backlog plan 3.2) part three, Kit's peppers: two pages, Kit's book, the belt, a wrong pepper's card, two swaps, the belt again (as the level's own play.mjs)
+    await H.click((await T()).go, "Go on to Kit's peppers"); await H.until(() => !!document.body.dataset.instruct || window.farm.step === 'peppers', 'Kit and his pages', 60);
+    await H.pages("Training Table, Kit's peppers", { picture: 'table-kit-brings-peppers' }); await H.until(() => window.farm.step === 'peppers', "Kit's book", 60); await sleep(800); await shot(page, 'table-kits-book');
+    await H.click((await T()).act, 'Start the belt'); await H.until(() => window.farm.step === 'pepper-result' && window.farm.shown, 'the pepper result', 60); await sleep(600); await shot(page, 'table-pepper-result');
+    { const pep = (await T()).results.find((r) => r.wrong); await H.click(pep && pep.xy, 'a wrong pepper'); await sleep(500); await shot(page, 'table-pepper-match-card'); }
+    await H.click((await T()).act, "Change Pip's examples"); await H.until(() => window.farm.step === 'swap', 'the swapping');
+    for (const [pg, sp] of [['k1', 's1'], ['k4', 's3']]) { await H.click((await T()).pages[pg], `page ${pg}`); await sleep(600); await H.click((await T()).tray[sp], `spare ${sp}`); await sleep(900); }
+    await shot(page, 'table-two-swaps'); await H.click((await T()).act, 'Start the belt'); await H.until(() => window.farm.step === 'pepper-result' && window.farm.shown, 'the second pepper result', 60); await sleep(600); await shot(page, 'table-pepper-result-again');
     await H.click((await T()).go, 'Finish'); await H.until(() => window.farm.step === 'end', 'the end'); await sleep(4500); await shot(page, 'table-end');
     await sleep(4000); await shot(page, 'table-end-nell-has-let-go-of-pip'); },   // Nell stops looking at Pip 1.2 s after she stacks the crate
-  async 2(page, L, H) { await H.until(() => window.farm.mode() === 'tag' && !window.farm.busy(), 'the tag step', 30); await sleep(900); await shot(page, 'weeds-opens');
-    // (proud plan H2) the pointer rests on a muddy plant of the nearest row
-    // (9 Dec 2026) and on a plant in the oak's shade and one in the sun, so that all three place labels are seen
-    { const t = await H.T(); for (const [k, where] of [['1:1', 'shade'], ['1:4', 'muddy'], ['1:7', 'sunny']]) { if (!t[`plant:${k}`]) { fail(`Weed Hunt: no plant ${k} to rest the pointer on`); continue; }
-      await H.move(H.at(t[`plant:${k}`]), 8); await sleep(900); await shot(page, where === 'muddy' ? 'weeds-pointer-on-a-muddy-plant' : `weeds-pointer-on-a-${where === 'shade' ? 'plant-in-the-shade' : 'sunny-plant'}`); } }
+  async 2(page, L, H) { await H.pages('Weed Hunt', { appear: 30, picture: 'weeds-instructions' }); await H.until(() => window.farm.mode() === 'tag' && !window.farm.busy(), 'the tag step', 30); await sleep(900); await shot(page, 'weeds-opens');
+    // (proud plan H2, 9 Dec 2026) the pointer rests on plants so that the place labels are seen. (backlog plan 4.3, 4.5) in stage one only the sunny plants
+    // and Mina's pumpkin take a press, so the plant in the sun is shown here and the muddy plant and the plant in the shade in stage two, below
+    const rest = async (list) => { const t = await H.T(); for (const [k, where] of list) { if (!t[`plant:${k}`]) { fail(`Weed Hunt: no plant ${k} to rest the pointer on`); continue; }
+      await H.move(H.at(t[`plant:${k}`]), 8); await sleep(900); await shot(page, where === 'muddy' ? 'weeds-pointer-on-a-muddy-plant' : `weeds-pointer-on-a-${where === 'shade' ? 'plant-in-the-shade' : 'sunny-plant'}`); } };
+    await rest([['1:7', 'sunny']]);
     // one click on purpose on the sky, away from every plant: Florence says how to tag (the sentence must fit in her band)
     { const W = await H.E(() => innerWidth); await H.click([Math.round(W * 0.5), 70], 'a missed click'); await sleep(900); const s = await H.E(() => window.farm.say());
       log('after a missed click Florence says:', s); if (!/yellow ring/.test(s)) fail(`Weed Hunt: a missed click did not give the tagging sentence (it said "${s}")`); await shot(page, 'weeds-missed-click'); }
     const tag = async (key, label) => { let t = await H.T(); await H.click(t[`plant:${key}`], key); await sleep(250); t = await H.T(); await H.click(t[t.keep ? (label === 'Keep' ? 'keep' : 'pull') : 'changeTag'], label); await sleep(500); };
-    const run = async (name) => { let t = await H.T(); await H.click(t.send3, 'send3'); await H.until(() => window.farm.step === 'row4' && !window.farm.busy(), 'row 4', 40);
-      for (let k = 0; k < 4; k++) { await sleep(1500); await H.click((await H.T()).send4, 'send4'); await sleep(600); if (await H.E(() => window.farm.mode() !== 'mid')) break; }
-      await H.until(() => window.farm.mode() === 'result' && !window.farm.busy() && document.querySelector('[data-role=finish]'), 'the result', 40); await sleep(600); await shot(page, name); };
+    // (backlog plan 4.3) one press on "Send Digby" sends Digby down both test rows: there is no fourth-row button
+    const run = async (name) => { let t = await H.T(); await H.click(t.send3, 'send3'); await H.until(() => window.farm.step === 'row4', 'row 4', 40);
+      await H.until(() => window.farm.mode() === 'result' && !window.farm.busy() && document.querySelector('[data-role=finish]'), 'the result', 60); await sleep(600); await shot(page, name); };
     for (const k of ['1:6', '1:7', '1:8']) await tag(k, 'Keep'); for (const k of ['2:6', '2:7', '2:8']) await tag(k, 'Pull'); await run('weeds-first-result');
-    await H.click((await H.T()).change, 'change'); await H.until(() => window.farm.mode() === 'tag' && !window.farm.busy(), 'the tag step again', 30);
+    await H.click((await H.T()).change, 'change'); await H.until(() => window.farm.mode() === 'tag' && !window.farm.busy(), 'the tag step again', 30); await sleep(600);
+    await rest([['1:1', 'shade'], ['1:4', 'muddy']]);
     await tag('3:9', 'Keep'); await tag('1:3', 'Keep'); await tag('1:4', 'Keep'); await tag('2:3', 'Pull'); await tag('2:0', 'Pull'); await tag('1:0', 'Keep'); await run('weeds-second-result');
     await H.click((await H.T()).finish, 'finish'); await H.until(() => window.farm.step === 'end' && !window.farm.busy(), 'the end', 30); await sleep(1500); await shot(page, 'weeds-end'); },
-  async 3(page, L, H) { await H.until(() => window.farm && window.farm.mode() === 'leaf' && !!window.farm.targets().leaf, 'the leaf', 40); await sleep(1500); await shot(page, 'doctor-opens');
+  async 3(page, L, H) { await H.until(() => window.farm && window.farm.mode() === 'leaf' && !!window.farm.targets().leaf, 'the leaf', 40); await sleep(1500);
+    await doctorPages(H, 'Crop Doctor', 'doctor-instructions'); await shot(page, 'doctor-opens');
     const c = async (name) => H.click(await H.where(name), name); const choose = async (P, act) => { if (P) { await c(`shelf:${P}`); await sleep(700); } await c(`act:${act}`); await sleep(500); };
     await choose(null, 'treat'); await choose('B', 'leave'); await choose('C', 'treat'); await c('shelf:D'); await sleep(3200); await c('act:leave'); await sleep(400); await choose('E', 'leave'); await choose('F', 'leave');
     await c('days'); await H.until(() => window.farm.mode() === 'result' && window.farm.marks().length === 2 && window.farm.marks().every(Boolean), 'the first result', 30); await sleep(600); await shot(page, 'doctor-first-result');
@@ -191,7 +227,9 @@ const PATH = {
     await H.until(() => ['ask', 'end'].includes(window.farm.mode()), 'Fern asks', 30); await sleep(500); await shot(page, 'doctor-fern-asks');
     const row2 = await H.E(() => window.farm.row2()); for (const o of row2.out.filter((x) => !x.sure)) { await c(`row2:${o.letter}`); await sleep(700); await c('act:leave'); await sleep(600); }
     await H.until(() => window.farm.mode() === 'end', 'the end', 15); await sleep(2200); await shot(page, 'doctor-end'); },
-  async 4(page, L, H) { await H.until(() => !!(window.farm && window.farm.state), 'the beds', 40); await sleep(1500); await shot(page, 'water-opens');
+  async 4(page, L, H) { await H.until(() => !!(window.farm && window.farm.state), 'the beds', 40); await sleep(1500);
+    // (backlog plan 5.1, 5.3) the level opens in the low view, moves to the working view, and then shows three instruction pages; the third is a try-it page
+    await H.pages('Water Predictor', { appear: 60, picture: 'water-instructions' }); await H.until(() => !window.farm.state().busy, 'the beds after the pages', 30); await sleep(600); await shot(page, 'water-opens');
     const st = () => H.E(() => window.farm.state());
     const bed = async (k) => H.click((await H.T())[`bed${k}`], `bed ${k}`);
     const probe = async (k) => { await bed(k); await H.until(() => { const s = window.farm.state(); return !s.busy && !s.close && s.open >= 0; }, 'the choices', 20); };
@@ -199,6 +237,10 @@ const PATH = {
     const away = async () => { await H.move(H.at((await H.T()).empty), 8); await sleep(150); };
     const tray = async (w) => { const t = await H.T(); const i = t.trayWords.findIndex((x) => x.includes(w)); if (i < 0) throw new Error(`no button ${w}`); await H.click(t.tray[i], w); };
     const choose = async (w) => H.click((await H.T())[w], w);
+    // (backlog plan 5.4) "Next" in the band: after choosing what Drip learns from, and Florence's sentences that wait for it (hold); then the beds take presses again
+    const next = async (why, sec = 20) => { const t0 = Date.now(); for (;;) { const t = await H.T(), i = (t.trayWords || []).findIndex((x) => x === 'Next'); if (i >= 0) { await H.click(t.tray[i], `${why}: Next`); await sleep(600); return true; }
+      if (Date.now() - t0 > sec * 1000 * SLOW) { log(`no "Next" for ${why}`); return false; } await sleep(200); } };
+    const unheld = () => H.until(() => { const s = window.farm.state(); return !s.holding && !s.busy; }, 'the beds to take presses again', 30);
     const hang = async (k) => { await H.click((await H.T())[`hang-${k}`], `hang ${k}`); await sleep(500); };
     const card = async (k) => { await H.click((await H.T())[`flag${k}`], `flag ${k}`); await H.until(() => { const s = window.farm.state(); return s.close === 'card' && s.card && !s.busy; }, 'the card', 20); await sleep(300);
       const cb = (await H.T()).card, W = await H.E(() => innerWidth); await H.click([cb && cb[0] > W / 2 ? 60 : W - 60, 300], 'away from the card'); await H.until(() => { const s = window.farm.state(); return !s.close && !s.busy; }, 'the card to close', 20); };
@@ -215,12 +257,15 @@ const PATH = {
       const g = await H.E(() => { const d = document.querySelector('.tray .diary'); if (!d) return null; const r = d.getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom), vw: innerWidth, vh: innerHeight, scale: getComputedStyle(d).scale }; });
       log('the diary under the pointer:', JSON.stringify(g)); if (!g || g.scale !== '1.5') fail(`Water Predictor: the diary did not grow under the pointer (${g && g.scale})`); else if (g.l < 0 || g.t < 0 || g.r > g.vw || g.b > g.vh) fail('Water Predictor: the grown diary leaves the window');
       await shot(page, 'water-diary-under-the-pointer'); await away(); await sleep(700); } }
+    await next('what Drip learns from'); await sleep(400); await shot(page, 'water-sunday-begins'); await next("Florence's sentence on Sunday", 10); await unheld();
     await probe(1); await empty(); await probe(4); await empty(); await away(); await H.until(() => window.farm.state().rain, 'the rain forecast', 20); await sleep(800);
+    await shot(page, 'water-the-forecast-changes'); await next('the rain forecast', 15); await unheld(); await sleep(300);
     for (const k of [5, 6]) { await probe(k); const s = await st(); if (s.plan[k - 1] !== 'none') await choose('dont'); else await empty(); }
     await away(); await result('water-monday-result', await goOn());
     await tray('Finish'); await sleep(5500); await H.until(() => !window.farm.state().busy, 'the end', 30); await sleep(600); await shot(page, 'water-end'); },
   async 5(page, L, H) { await sleep(1500); await shot(page, 'harvest-opens'); const step = (s) => H.until((x) => window.farm.step === x && !(window.farm.busy && window.farm.busy()), s, 60, s);
     const role = (r) => H.sel(`[data-role="${r}"]`, r);
+    await H.pages('New Season Harvest', { appear: 15, picture: 'harvest-instructions' });   // (backlog plan 10) the opening's first page is a shared instruction page
     await H.sel('button:has-text("Start the harvest")'); await sleep(4500); await shot(page, 'harvest-during-the-run'); await step('result'); /* (proud plan N2) Pip's eye during the run */ await sleep(1800); await shot(page, 'harvest-first-result');
     const close = async () => { const W = await H.E(() => innerWidth), Hh = await H.E(() => innerHeight); await H.click([Math.round(W * 0.55), Math.round(Hh * 0.68)], 'close the card'); };
     for (const id of ['r6', 'r4', 'r8']) { await role(`ring:${id}`); await sleep(900); await close(); } await sleep(3000);
@@ -243,22 +288,27 @@ const PATH = {
     await c('go'); await H.until(() => window.farm.step === 'firstlast', 'the debrief'); await sleep(1200); await shot(page, `supper-debrief${tag}`);
     await c('tcard'); await sleep(700); await shot(page, `supper-debrief-card-enlarged${tag}`); await H.click([40, 300], 'close the card'); await sleep(600);
     if (await H.E(() => !!document.querySelector('.big.on'))) fail('Harvest Supper: the enlarged debrief card did not close');
-    // Florence's three questions: the answer cards can be pressed once they have been dealt
-    const dealt = () => H.until(() => { const a = [...document.querySelectorAll('.dq-ans')]; return a.length === 3 && a.every((x) => !x.classList.contains('rf-deal') || x.classList.contains('ready')); }, 'the answers dealt', 20).then(() => sleep(500));
-    const answer = async (id) => { const t0 = Date.now(); for (;;) { const t = await H.T(); const a = t.answer && t.answer.find((o) => o.id === id); if (a) return H.click([a.x, a.y], id); if (Date.now() - t0 > 20000 * SLOW) throw new Error(`no answer ${id}`); await sleep(100); } };
+    // Florence's questions (backlog plan 9.2, 14 Dec 2026): each is made from the child's own record, and a question that fits nothing is left out, so a
+    // child may be asked three, two, one or none. The level's quiz.js gives the list of the last ask() (slot, form, answer ids and the answer marked right),
+    // which this script only reads. The answer cards can be pressed once they have been dealt
+    const dealt = () => H.until(() => { const q = [...document.querySelectorAll('.dq-q')].pop(), a = q ? [...q.querySelectorAll('.dq-ans')] : []; return a.length === 3 && a.every((x) => !x.classList.contains('rf-deal') || x.classList.contains('ready')); }, 'the answers dealt', 20).then(() => sleep(500));
+    const answer = async (i, why) => { const t0 = Date.now(); for (;;) { const xy = await H.E((k) => { const q = [...document.querySelectorAll('.dq-q')].pop(), a = q && q.querySelectorAll('.dq-ans')[k]; if (!a || !a.offsetWidth) return null; const r = a.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; }, i);
+      if (xy) return H.click(xy, why); if (Date.now() - t0 > 20000 * SLOW) throw new Error(`no answer ${i + 1} for ${why}`); await sleep(100); } };
     // (9 Dec 2026, QUESTIONS.md 35) the child's first answers are kept: the record's answers from an earlier play, read before this play answers anything
     const before = await H.E(() => { let r = window.farm.record(); if (typeof r === 'string') { try { r = JSON.parse(r); } catch (e) { r = null; } } return r && r.supper && Array.isArray(r.supper.quiz) && r.supper.quiz.length ? r.supper.quiz : null; });
     log('the record holds these answers before this play:', JSON.stringify(before));
-    await c('go'); await H.until(() => window.farm.step === 'q1', 'question 1'); await dealt(); await shot(page, `supper-q1${tag}`);
-    let want;
-    if (mode === 'careless') { // another answer and the quiet "Go on" on question 1, then "Skip the questions" on question 2
-      await answer('asked'); await sleep(900); await shot(page, 'supper-q1-another-answer-careless'); await c('qquiet'); await H.until(() => window.farm.step === 'q2', 'question 2', 10); await dealt();
-      await c('qskip'); want = ['asked', 'skipped', 'skipped'];
-    } else { // the answers Florence means
-      await answer('sure'); await sleep(1400); await shot(page, 'supper-q1-the-answer-meant'); await c('qsun'); await H.until(() => window.farm.step === 'q2', 'question 2', 10); await dealt();
-      await answer('dock'); await sleep(1400); await shot(page, 'supper-q2-the-answer-meant'); await c('qsun'); await H.until(() => window.farm.step === 'q3', 'question 3', 10); await dealt();
-      await answer('dark'); await sleep(1400); await shot(page, 'supper-q3-the-answer-meant'); await c('qsun'); want = ['sure', 'dock', 'dark']; }
-    await H.until(() => window.farm.step === 'question', "the teacher's question", 10); await sleep(2600); await shot(page, `supper-question${tag}`);
+    await c('go'); await H.until(() => /^q[123]$/.test(window.farm.step) || window.farm.step === 'question', 'the questions', 20);
+    const QL = await H.E(async () => (await import('./quiz.js')).current); log(`Florence asks ${QL.length} question${QL.length === 1 ? '' : 's'}:`, QL.map((q) => `slot ${q.slot + 1} form ${q.form} [${q.ids.join(', ')}] meant ${q.ids[q.right]}`).join('; '));
+    const want = ['skipped', 'skipped', 'skipped'];
+    for (let k = 0; k < QL.length; k++) { const q = QL[k], other = q.right === 0 ? 1 : 0, last = k === QL.length - 1;
+      await H.until((n) => window.farm.step === `q${n}`, `question ${k + 1}`, 15, q.slot + 1); await dealt(); await shot(page, `supper-q${q.slot + 1}${tag}`);
+      if (mode === 'careless') { // another answer and the quiet "Go on" on the first question, then "Skip the questions" on the next
+        if (k === 0) { await answer(other, `another answer (${q.ids[other]})`); await sleep(900); await shot(page, 'supper-q1-another-answer-careless'); want[q.slot] = q.ids[other]; await c('qquiet'); }   // after another answer the way on is the quiet "Go on"
+        else { await c('qskip'); break; }
+      } else { // the answers Florence means
+        await answer(q.right, `the answer meant (${q.ids[q.right]})`); await sleep(1400); await shot(page, `supper-q${q.slot + 1}-the-answer-meant`); want[q.slot] = q.ids[q.right]; await c('qsun'); }
+      if (!last) await sleep(300); }
+    await H.until(() => window.farm.step === 'question', "the teacher's question", 20); await sleep(2600); await shot(page, `supper-question${tag}`);
     const sup = await H.E(() => { let r = window.farm.record(); if (typeof r === 'string') { try { r = JSON.parse(r); } catch (e) { r = null; } } return r && r.supper; });
     const clicked = await H.E(() => window.farm.quiz); if (JSON.stringify(clicked) !== JSON.stringify(want)) fail(`Harvest Supper: this play's answers are ${JSON.stringify(clicked)}, not ${JSON.stringify(want)}`);
     const keep = before || want; log('the record keeps supper:', JSON.stringify(sup), before ? '(the first answers, kept from the earlier play)' : '(this play is the first)');
@@ -360,21 +410,20 @@ if (MARKS) { // each level's mark before and after a change of its field, seen c
 } else if (BACK) { // back into three finished levels from the farm map
   const { ctx, page } = await openGame(); await mapReady(page); await shot(page, 'back-map-at-the-start');
   // Weed Hunt again, careless this time: the first six tags only, then Finish; the map must show the weeds that were left
-  { const L = await clickSign(page, 2, 'back-weed-hunt'); const H = hand(page, L); await chip(L, 2); await H.until(() => window.farm.mode() === 'tag' && !window.farm.busy(), 'tags', 30); await sleep(800);
+  { const L = await clickSign(page, 2, 'back-weed-hunt'); const H = hand(page, L); await chip(L, 2); await H.pages('Weed Hunt again', { appear: 30, picture: 'back-weeds-instructions' }); await H.until(() => window.farm.mode() === 'tag' && !window.farm.busy(), 'tags', 30); await sleep(800);
     const tag = async (key, label) => { let t = await H.T(); await H.click(t[`plant:${key}`], key); await sleep(250); t = await H.T(); await H.click(t[t.keep ? (label === 'Keep' ? 'keep' : 'pull') : 'changeTag'], label); await sleep(500); };
     const say0 = await H.E(() => window.farm.say()); log('Weed Hunt on a replay opens with:', say0);
     // a replay starts with the tags of the last game kept; the careless child sends Digby at once
     // the careless child tags as few plants as Digby will take, all in the sunny end, and sends him at once
     let t = await H.T(); for (const [k, w] of [['1:6', 'Keep'], ['2:6', 'Pull'], ['1:7', 'Keep'], ['2:7', 'Pull'], ['1:8', 'Keep'], ['2:8', 'Pull']]) { if (t.send3) break; await tag(k, w); t = await H.T(); }
-    await H.click(t.send3, 'send3'); await H.until(() => window.farm.step === 'row4' && !window.farm.busy(), 'row 4', 40);
-    // the fourth-row button finds its place only once the camera has turned, so the press waits for that and is tried again if it missed
-    for (let k = 0; k < 4; k++) { await sleep(1500); await H.click((await H.T()).send4, 'send4'); await sleep(600); if (await H.E(() => window.farm.mode() !== 'mid')) break; }
-    try { await H.until(() => window.farm.mode() === 'result' && !window.farm.busy() && document.querySelector('[data-role=finish]'), 'the result', 40); }
+    // (backlog plan 4.3) one press sends Digby down both test rows
+    await H.click(t.send3, 'send3'); await H.until(() => window.farm.step === 'row4', 'row 4', 40);
+    try { await H.until(() => window.farm.mode() === 'result' && !window.farm.busy() && document.querySelector('[data-role=finish]'), 'the result', 60); }
     catch (e) { log('stuck at:', JSON.stringify(await H.E(() => ({ mode: window.farm.mode(), step: window.farm.step, busy: window.farm.busy(), say: window.farm.say(), t: Object.keys(window.farm.targets() || {}) })))); await shot(page, 'back-weeds-stuck', false); throw e; }
     await sleep(500); await shot(page, 'back-weeds-result');
     await H.click((await H.T()).finish, 'finish'); await H.until(() => window.farm.step === 'end' && !window.farm.busy(), 'the end', 30); await sleep(1500); await home(page, H, 2); }
   // Crop Doctor again, left half-way through by the "Farm map" button
-  { const L = await clickSign(page, 3, 'back-crop-doctor'); const H = hand(page, L); await chip(L, 3); await H.until(() => window.farm.mode() === 'leaf' && !!window.farm.targets().leaf, 'the leaf', 40); await sleep(1200);
+  { const L = await clickSign(page, 3, 'back-crop-doctor'); const H = hand(page, L); await chip(L, 3); await H.until(() => window.farm.mode() === 'leaf' && !!window.farm.targets().leaf, 'the leaf', 40); await sleep(1200); await doctorPages(H, 'Crop Doctor again', 'back-doctor-instructions');
     await H.click(await H.where('act:treat'), 'treat'); await sleep(500); await shot(page, 'back-doctor-half-way');
     // one press on the round map button over the level goes back to the farm map (owner, 8 Dec 2026: no drop-down list)
     { const m = (await G(page)).mapButton; if (!m) throw new Error('no map button over the level'); await page.mouse.move(m[0], m[1], { steps: 10 }); await sleep(400); await shot(page, 'back-doctor-map-button-under-the-pointer', false); await page.mouse.down(); await sleep(70); await page.mouse.up(); }

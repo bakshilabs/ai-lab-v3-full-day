@@ -363,8 +363,8 @@ function playAgain() { const q = new URLSearchParams(location.search); q.delete(
 
 // ---- starting, and the named moments for checking (?at=) ------------------------------------------------------------------------------------------------------
 const AT = QS.get('at');
-if (!AT || AT === 'map') { showMap(); start(); }
 if (QS.has('check')) window.journey = J;   // for the heading check of the flight only (backlog plan 2.2)
+if (!AT || AT === 'map') { showMap(); start(); }
 else { // straight into the farmyard
   setScene(F.s); start(); handOver(); landT = -1; live(); F.taxi.group.visible = false; flyOffT = null;
   const v = $('veil'); if (v) v.style.opacity = '0';

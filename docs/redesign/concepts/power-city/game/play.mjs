@@ -77,10 +77,25 @@ function hand(page, L) {
     async sel(sel, why) { const xy = await H.box(sel); if (!xy) throw new Error(`nothing visible for ${why || sel}`); await H.click(xy, why || sel); },
     async press(words) { const loc = L.f.locator(`button:visible:text-is("${words}")`).first(); await loc.waitFor({ state: 'visible', timeout: 60000 * SLOW }); await sleep(550); const b = await loc.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], words); },
     async drag(from, to, steps = 26, pause = 16) { await page.mouse.move(from[0], from[1], { steps: 4 }); await sleep(60); await page.mouse.down(); for (let k = 1; k <= steps; k++) { await page.mouse.move(from[0] + (to[0] - from[0]) * k / steps, from[1] + (to[1] - from[1]) * k / steps); await sleep(pause); } await sleep(140); await page.mouse.up(); await sleep(450); },
-    step: (st, ms = 90000) => L.f.waitForFunction((s) => [].concat(s).includes(window.pc.step), st, { timeout: ms }),
-    until: (fn, a, ms = 90000) => L.f.waitForFunction(fn, a, { timeout: ms }),
+    until: (fn, a, ms = 90000) => L.f.waitForFunction(fn, a, { timeout: ms * SLOW }),
+    // (backlog plan, 14 Dec 2026) the shared instruction pages (../../instruct/instruct.js), a held sentence's one "Next" (hold), and a level's own "Next":
+    // presses the first one that is in sight, as a child would, and gives true; on a try-it page with nothing else to press it presses "Show me"
+    async insOnce(why = 'the pages') { const xy = await H.box(INS); if (xy) { const w = await L.f.locator(INS).first().textContent().catch(() => ''); await sleep(450); await H.click(xy, `${why}: ${(w || '').trim()}`); log(`  pressed "${(w || '').trim()}" (${why})`); await sleep(650); return true; }
+      const sm = await H.box('[data-instruct="showme"]:visible'); if (sm) { await H.click(sm, `${why}: Show me`); log(`  pressed "Show me" (${why})`); await sleep(4000); return true; } return false; },
+    // waits up to `appear` seconds for such a button, then presses through until none is left
+    async insAll(why, appear = 20) { const t0 = Date.now(); while (!(await H.box(INS)) && !(await H.box('[data-instruct="showme"]:visible'))) { if (Date.now() - t0 > appear * 1000 * SLOW) return false; await sleep(250); }
+      for (let k = 0; k < 12; k++) { if (!(await H.insOnce(why))) return true; await sleep(300); } return true; },
+    // waits for a step of the level; while it waits it presses through any instruction page, held sentence or the level's own "Next". A step counts
+    // as reached only when no run of pages is showing over it
+    async step(st, ms = 90000) { const want = [].concat(st), end = Date.now() + ms * SLOW; let now = '';
+      for (;;) { const s = await L.f.evaluate((w) => ({ at: w.includes(window.pc.step), step: String(window.pc.step), ins: !!document.body.dataset.instruct }), want).catch(() => null);
+        if (s) { now = s.step; if (s.at && !s.ins) return; } if (Date.now() > end) throw new Error(`the level did not reach the step ${want.join(' or ')} (it is at ${now})`);
+        if (!(await H.insOnce(`on the way to ${want.join(' or ')}`))) await sleep(300); } },
   };
   return H; }
+
+// the buttons of the shared instruction pages, of a held sentence (hold) and a level's own "Next"
+const INS = '[data-instruct="next"]:visible, [data-instruct="last"]:visible, [data-instruct="hold"]:visible, button:visible:text-is("Next")';
 
 // ---- the city map ---------------------------------------------------------------------------------------------------------------------------
 const G = (page) => page.evaluate(() => window.game.targets());
@@ -117,14 +132,18 @@ const PATH = {
     for (const k of ['homes', 'trams', 'shops', 'glasshouses', 'stadium', 'wheel']) { await H.click(await where(`sign-${k}`), k); await sleep(2200); }
     await shot(page, 'opening-everything-on');
     if (PROOF) { await sleep(5200); await shot(page, 'proof-opening-the-lit-city-from-above'); }   // PROUD-PLAN round 2, item 2: in the camera's 4-second hold over the city
-    await H.step('end', 60000); await sleep(1500); await shot(page, 'opening-the-forecaster');
-    // (backlog plan section 9.6) the job comes as two pages: "Next" first
-    await H.until(() => document.querySelector('[data-instruct="last"], [data-instruct="next"]'), null, 60000); await H.sel('[data-instruct="last"], [data-instruct="next"]', 'Next on the job page'); await sleep(1500); await shot(page, 'opening-the-job-page-two'); },
+    // (backlog plan section 9.6) the job comes as two pages: after the camera's hold over the city and the Forecaster's unveiling, the first page waits
+    // for "Next" (the level stands at the step "job" until then), and the second page has "Go to the city map"
+    await H.until(() => { const b = document.querySelector('[data-instruct="last"], [data-instruct="next"]'); return !!(b && b.offsetWidth); }, null, 60000); await sleep(1500); await shot(page, 'opening-the-forecaster');
+    await H.sel('[data-instruct="last"], [data-instruct="next"]', 'Next on the job page'); await H.step('end', 60000); await sleep(1500); await shot(page, 'opening-the-job-page-two'); },
   async 1(page, L, H) { await sleep(1200); await shot(page, 'demand-opens');
+    // (backlog plan section 9) the street's page waits for "Next" before the bead can be dragged; after all 24 lanterns are lit the level shows its own
+    // "Next", and after the third flag Florence's sentence waits for one "Next" (both are pressed by H.step)
+    await H.insAll('Demand Detective, the first page', 20); await sleep(600);
     const bead = async (toHour, steps = 120) => { const b = await H.box('#bead'), rr = await L.f.locator('#rail').boundingBox(); const tx = rr.x + rr.width * toHour / 24; await page.mouse.move(b[0], b[1], { steps: 4 }); await page.mouse.down(); for (let k = 1; k <= steps; k++) { await page.mouse.move(b[0] + (tx - b[0]) * k / steps, b[1]); await sleep(16); } await page.mouse.up(); await sleep(400); };
     const lantern = (i) => H.pc((k) => window.pc.lantern(k), i), place = (n) => H.box(`.pring[aria-label="${n}"]`);
     if (PROOF) { await bead(7.0, 40); await sleep(900); await shot(page, 'proof-demand-7am-people-in-windows'); }   // PROUD-PLAN round 2, item 6
-    await bead(19.2, 160); await sleep(600); await shot(page, 'demand-dragged-to-the-evening'); await bead(23.9, 40); await bead(0.5, 60); await H.step('flags'); await sleep(700);
+    await bead(19.2, 160); await sleep(600); await shot(page, 'demand-dragged-to-the-evening'); await bead(23.9, 40); await bead(0.5, 60); await sleep(500); await shot(page, 'demand-all-lanterns-lit'); await H.step('flags'); await sleep(700);
     await H.click(await lantern(7), 'lantern 7'); await H.step('ask'); await sleep(1200); await H.click(await place('The homes'), 'the homes'); await sleep(900);
     await H.click(await lantern(16), 'lantern 16'); await H.step('ask'); await sleep(1200); await H.click(await place('The tram stop'), 'the tram stop'); await sleep(900);
     await H.click(await lantern(19), 'lantern 19'); await H.step('ask'); await sleep(1200); await H.click(await place('The homes'), 'the homes'); await sleep(900); await shot(page, 'demand-three-flags');
@@ -139,10 +158,13 @@ const PATH = {
     const cloudTo = async (n, steps = 30) => H.drag(await H.pc(() => window.pc.cloudRing()), await H.pc((x) => window.pc.cloudRingFor(x), n), steps);
     const windTo = async (i, steps = 24) => H.drag(await H.pc(() => window.pc.windRing()), await H.pc((k) => window.pc.stop(k), i), steps);
     const dayNight = async () => { await H.click(await H.pc(() => window.pc.dayNight()), 'day and night'); await sleep(1400); };
-    await cloudTo('over', 40); await sleep(700); await sayIs('Can you fill all ten jars?'); await cloudTo('clear', 30); await windTo(2); await sleep(900); await shot(page, 'weather-ten-jars');
-    await sayIs('Now can you make the jars stay empty?'); await dayNight(); await windTo(0); await sleep(900); await shot(page, 'weather-no-jars-at-night');
-    await sayIs('Pull the windsock all the way to a storm'); await dayNight(); await windTo(3, 30); await sleep(2600);
-    await H.step('cards', 40000); await sleep(2600); await shot(page, 'weather-four-sky-cards');
+    // (backlog plan section 9.2) page 1 waits for "Next"; page 2 turns into the list of three things at the first change of the sky. The list's own
+    // "Next" comes when all three are ticked, and the first sky-cards page waits for "Next" (H.step presses both)
+    await H.insAll('Weather Watch, the first page', 20); await H.until(() => window.pc.step === 'play0' || window.pc.step === 'play', null, 30000); await sleep(600);
+    await cloudTo('over', 40); await sleep(700); await sayIs('Find a sky that fills all ten jars.'); await shot(page, 'weather-the-list-of-three-things'); await cloudTo('clear', 30); await windTo(2); await sleep(900); await shot(page, 'weather-ten-jars');
+    await dayNight(); await windTo(0); await sleep(900); await shot(page, 'weather-no-jars-at-night');
+    await dayNight(); await windTo(3, 30); await sleep(2600); await shot(page, 'weather-storm-by-day-all-ticked');
+    await H.step('cards', 60000); await sleep(2600); await shot(page, 'weather-four-sky-cards');
     const rack = async (card, n) => H.click(await H.box(n === 0 ? `.rack[data-card="${card}"] .base` : `.rack[data-card="${card}"] .j[data-n="${n}"]`), `rack ${card}`);
     for (const [k, n] of [8, 6, 5, 4].entries()) { await rack(k, n); await sleep(250); } await sleep(700); await H.press('Let tomorrow come');
     await H.step('keep', 60000); await sleep(900); await shot(page, 'weather-first-result');
@@ -152,6 +174,13 @@ const PATH = {
     if (PROOF) { await L.f.waitForFunction(() => document.querySelectorAll('#say p').length >= 2, null, { timeout: 20000, polling: 'raf' }).catch(() => log('  the second sentence did not come in 20 s'));
       await shot(page, 'proof-battery-second-sentence-arrives'); }
     await sleep(2600); await shot(page, 'battery-the-jar-hall');
+    // (backlog plan section 6.2) the practice "Try the jars first" and the plan's pages, played as the level's own play.mjs does: "Next" on every page,
+    // the window with the yellow ring when a page asks for it, and "Show me" on the page that asks for a plate to be moved, until the hanging step stands
+    { let shown = false; for (let k = 0; ; k++) { if (await H.E(() => window.pc.step === 'hang' && !document.body.dataset.instruct)) break; if (k > 80) throw new Error('the practice did not end');
+        if (!shown && (await H.E(() => window.pc.step === 'practice'))) { await sleep(600); await shot(page, 'battery-the-practice'); shown = true; }
+        const b = (await H.box('[data-instruct="next"]:visible, [data-instruct="last"]:visible')) || (await H.box('.panel.ptry')) || (await H.box('[data-instruct="showme"]:visible'));
+        if (b) await H.click(b, 'the practice'); await sleep(900); } }
+    await sleep(800); await shot(page, 'battery-ready-to-hang-the-jobs');
     const plate = (j) => H.box(`.job[data-job="${j}"]`), hook = (i) => H.box(`.hook[data-i="${i}"]`);
     await H.drag(await plate('trams'), await hook(3), 30); await H.click(await plate('glasshouses'), 'glasshouses'); await sleep(500); await H.click(await hook(4), 'hook 4'); await sleep(700);
     await H.drag(await plate('water'), await hook(5)); await sleep(400); await shot(page, 'battery-three-jobs-hung');
@@ -162,22 +191,37 @@ const PATH = {
     const ring = (n) => H.sel(`.ring[data-thing="${n}"]`, n), tap = (t) => H.sel(`.tapb[data-tap="${t}"]`, t), act = (a) => (['lamps', 'wheel', 'signs'].includes(a) ? ring(a) : tap(a));
     const waitT = (t) => H.until((x) => (pc.step === 'run' && pc.state().t >= x) || !['hold', 'starting', 'run'].includes(pc.step) || (x <= 0 && pc.step !== 'starting'), t, 300000);
     const WAY = [[0, 'lamps'], [0, 'fill'], [12, 'rest'], [24, 'lamps'], [24, 'pour'], [48, 'rest'], [60, 'lamps'], [60, 'signs']];
+    // (backlog plan section 7.2) the worked example, done as its pages ask, as the level's own play.mjs does: "Next", the lamps on, "Next", the tap to
+    // "Fill the jars", "Next", and after the sun goes down pour from the jars; then the aim's pages and "Start the evening"
+    const insNext = async (why) => { await H.until(() => [...document.querySelectorAll('[data-instruct="next"], [data-instruct="last"]')].some((b) => b.offsetWidth), null, 120000); await sleep(500); await H.sel('[data-instruct="next"]:visible, [data-instruct="last"]:visible', why); await sleep(500); };
+    const sayIs = (w, ms = 120000) => H.until((x) => (typeof pc.say === 'function' ? pc.say() : document.getElementById('say').innerText).startsWith(x), w, ms);
+    await insNext('the example, page 1'); await ring('lamps'); await sleep(900); await shot(page, 'balance-example-lamps-on');
+    await insNext('the example, page 2'); await tap('fill'); await sleep(1200);
+    await insNext('the example, page 3'); await sayIs('More is being used'); await shot(page, 'balance-example-the-sun-goes-down');
+    await tap('pour'); await sayIs('The balance is level again.', 60000);
+    await insNext('the example, page 4'); await insNext('the example, page 5'); await sleep(400); await shot(page, 'balance-the-aim'); await insNext('Start the evening'); await H.step(['run', 'hold', 'starting'], 60000);
     await ring('lamps'); await sleep(700); await tap('fill'); await sleep(1400);
     for (const [t, a] of WAY.slice(2)) { await waitT(t + 3); await act(a); await sleep(120); if (t === 24 && a === 'pour') { await sleep(900); await shot(page, 'balance-pouring-from-the-jars'); } }
     await H.step('choose', 300000); await sleep(600); await shot(page, 'balance-first-result');
     const pressText = async (w) => { const loc = L.f.locator('button', { hasText: w }).first(); await loc.waitFor({ state: 'visible', timeout: 60000 * SLOW }); await sleep(500); const b = await loc.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], w); };
-    await pressText('Play the evening with the forecast'); await sleep(300);
+    // (backlog plan section 9.4) the forecast's pages come first; their last button starts the evening
+    await pressText('Play the evening with the forecast'); await H.insAll('the forecast pages', 20); await H.step(['run', 'hold', 'starting'], 60000); await sleep(300);
     for (const [t, a] of WAY) { if (t === 48) { await waitT(37); await shot(page, 'balance-with-the-ribbon'); } await waitT(t); await act(a); await sleep(120); }
     await H.step('choose', 300000); await sleep(600); await shot(page, 'balance-second-result');
     // the parade evening is part of the level's path (director, 7 Dec 2026): "Keep my steadiest evening" appears only after it
     const PARADE = [[0, 'lamps'], [24, 'lamps'], [48, 'pour'], [60, 'rest'], [60, 'lamps']];
-    await pressText('Try the parade evening'); await sleep(300);
+    await pressText('Try the parade evening'); await H.insAll('the parade page', 20); await H.step(['run', 'hold', 'starting'], 60000); await sleep(300);
     for (const [t, a] of PARADE) { if (t === 48) { await waitT(40); await shot(page, 'balance-the-parade-evening'); } await waitT(t); await act(a); await sleep(120); }
     await H.step('choose', 300000); await sleep(600); await shot(page, 'balance-parade-result'); await pressText('Keep my steadiest evening'); await sleep(1500); await shot(page, 'balance-kept'); },
   async 5(page, L, H) { await sleep(1500); await shot(page, 'blackout-the-watch-room');
     const ring = async (p) => { const b = await H.box(`.ring[data-place="${p}"]`); if (!b) { log('  no ring', p); return false; } await H.click(b, p); await sleep(500); return true; };
     const turnTo = async (side) => { await H.press(side === 'west' ? 'Look out of the west window' : 'Look out of the east window'); await H.until((s) => window.pc.view === s && window.pc.cam === 'window', side, 30000); await sleep(500); };
-    await sleep(2200); await ring('trams'); await ring('glasshouses'); await ring('water'); await turnTo('west'); await ring('hospital'); await ring('homes'); await turnTo('east'); await ring('wheel'); await sleep(800); await shot(page, 'blackout-asked-the-places');
+    // (backlog plan sections 8.2 and 8.3) two pages with "Next"; the third page asks the places (a try-it page). After it come the practice ("Try this
+    // part", then "Next"), the aim's two pages and "Begin the night": H.step('differences') below presses through them, as the level's own play.mjs does
+    for (let k = 0; k < 2; k++) { await H.until(() => [...document.querySelectorAll('[data-instruct="next"], [data-instruct="last"]')].some((b) => b.offsetWidth), null, 60000); await sleep(500); await H.sel('[data-instruct="next"]:visible, [data-instruct="last"]:visible', `Next on page ${k + 1}`); await sleep(700); }
+    await H.until(() => document.body.dataset.instruct === 'try', null, 30000); await sleep(800); await shot(page, 'blackout-which-places-could-wait');
+    await ring('trams'); await ring('glasshouses'); await ring('water'); await turnTo('west'); await ring('hospital'); await ring('homes'); await turnTo('east'); await ring('wheel'); await sleep(800); await shot(page, 'blackout-asked-the-places');
+    await H.step(['practice', 'prdone', 'aim', 'part0', 'flicker', 'differences'], 60000);
     // (--proof) a picture during a lightning strike: the wall of the Watch Room carries the class "strike" for the length of each flash
     const strike = async (name) => { if (!PROOF) return; try { await L.f.waitForFunction(() => !!document.querySelector('.wall.strike'), null, { timeout: 30000, polling: 'raf' }); await shot(page, name, false); } catch (e) { log(`  no strike seen in 30 s for ${name}`); } };
     await H.step('differences', 120000); await sleep(900); await strike('proof-blackout-strike-east'); await H.press('Show the guess'); await sleep(900); await shot(page, 'blackout-the-pale-guess');
@@ -208,13 +252,22 @@ const PATH = {
     await sel('.dq-card[data-card="battery"], .dq-card:not(.is-empty)'); await sleep(700); await shot(page, 'closing-debrief-card-enlarged'); await H.click(await H.box('.dq-big'), 'the enlarged card'); await sleep(500);
     await H.press("Florence's three questions"); await H.step('q1'); await sleep(900); await shot(page, 'closing-question-1');
     const ans = async (k) => { await sel(`.dq-answers .dq-ans:nth-child(${k + 1})`); await sleep(900); };
-    // (10 Dec 2026, QUIZ-RETHINK.md) the answers Florence is looking for are now the third of question 1, the first of question 2 and the second of question 3
-    await ans(2); await sleep(1500); await shot(page, 'closing-question-1-answered'); await H.press('Next question'); await H.step('q2'); await sleep(900); await shot(page, 'closing-question-2');
-    await ans(1); await shot(page, 'closing-question-2-hint'); await H.press('Try again'); await sleep(500); await ans(0); await sleep(1200); await shot(page, 'closing-question-2-answered'); await H.press('Next question');
-    await H.step('q3'); await sleep(900); await ans(1); await sleep(1200); await shot(page, 'closing-question-3-answered'); await H.press('Go on');
+    // (14 Dec 2026) question 2 has two forms, chosen from the child's night, and the answer meant differs between them; since 12 Dec there is no
+    // "Try again": after another answer the other answers stay pressable. So each question is answered in the order given, one answer after another,
+    // until Florence shows the answer she meant (after two other answers she shows it herself). The first answers are the ones the record keeps
+    const meantShown = () => H.E(() => { const q = [...document.querySelectorAll('.dq-q')].pop(); return !!(q && q.querySelector('.dq-ans.is-meant')); });
+    const answerUntilMeant = async (order, name) => { const first = order[0]; for (const [n, k] of order.entries()) { if (await meantShown()) break;
+        const ok = await H.E((i) => { const q = [...document.querySelectorAll('.dq-q')].pop(), b = q && q.querySelectorAll('.dq-answers .dq-ans')[i]; return !!(b && !b.disabled && b.offsetWidth); }, k); if (!ok) continue;
+        await ans(k); if (n === 0 && !(await meantShown())) { await sleep(600); await shot(page, `${name}-another-answer`); } }
+      await sleep(1500); if (!(await meantShown())) fail(`${name}: Florence did not show the answer she meant`); await shot(page, `${name}-answered`); return first; };
+    const firsts = [];
+    // (10 Dec 2026, QUIZ-RETHINK.md) question 1: the third answer is the one meant; question 2: another answer first (the third is never the one meant)
+    firsts.push(await answerUntilMeant([2, 0, 1], 'closing-question-1')); await H.press('Next question'); await H.step('q2'); await sleep(900); await shot(page, 'closing-question-2');
+    firsts.push(await answerUntilMeant([2, 0, 1], 'closing-question-2')); await H.press('Next question');
+    await H.step('q3'); await sleep(900); firsts.push(await answerUntilMeant([1, 0, 2], 'closing-question-3')); await H.press('Go on');
     // (backlog plan section 2) the fact card, when the discoveries open it: look at it and keep it
     await sleep(2500); const keep = await H.box('.disc-keep'); if (keep) { await shot(page, 'closing-the-fact-card'); await H.click(keep, 'Keep the card'); await sleep(1500); }
-    const quiz = await L.f.evaluate(() => { try { return JSON.parse(localStorage.getItem('powercity.v1')).quiz; } catch (e) { return null; } }); log('quiz kept:', JSON.stringify(quiz)); if (JSON.stringify(quiz) !== '[2,1,1]') fail(`the first answers kept are ${JSON.stringify(quiz)}, not [2,1,1]`);
+    const quiz = await L.f.evaluate(() => { try { return JSON.parse(localStorage.getItem('powercity.v1')).quiz; } catch (e) { return null; } }); log('quiz kept:', JSON.stringify(quiz)); if (JSON.stringify(quiz) !== JSON.stringify(firsts)) fail(`the first answers kept are ${JSON.stringify(quiz)}, not ${JSON.stringify(firsts)}`);
     await H.step('lantern', 30000); await sleep(1500); await sel('.ring[data-thing="lantern"]'); await H.step('towns', 60000); await sleep(1200); await shot(page, 'closing-five-towns');
     for (const id of ['ecoTown', 'clockTower', 'skyTower', 'redBarn', 'rangerStation']) { await sel(`.ring[data-town="${id}"]`); await sleep(4400); }
     await H.step('jobs', 60000); await L.f.locator('button[data-go="map"]').waitFor({ state: 'visible' }); await sleep(800); await shot(page, 'closing-jobs');
