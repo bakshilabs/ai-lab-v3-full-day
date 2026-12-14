@@ -277,7 +277,15 @@ function rangerSays(text) { const tok = ++sayTok; if (!text) { rsay.hidden = tru
   showRangerSpeech(text); }
 function showRangerSpeech(text) { rsay.innerHTML = `<b>The ranger</b><p>${esc(text)}</p>`; rsay.hidden = false; placeSpeech(); ranger.face('smile'); }
 function placeSpeech() { if (rsay.hidden) return; ranger.head.getWorldPosition(v3); const [hx, hy] = proj(v3.x, v3.y + 0.3, v3.z), W2 = view.clientWidth;
-  const w = rsay.offsetWidth, h = rsay.offsetHeight; let x = hx + 46, y = Math.max(74, hy - h - 6); if (x + w > W2 - 12) x = W2 - 12 - w; rsay.style.left = `${Math.round(x)}px`; rsay.style.top = `${Math.round(y)}px`;
+  const w = rsay.offsetWidth, h = rsay.offsetHeight; let x = hx + 46, y = Math.max(74, hy - h - 6); if (x + w > W2 - 12) x = W2 - 12 - w;
+  // (repair pass, 14 Dec 2026) while the barrier lines show, the bubble stands where it covers none of them or their names: beside the head, then to its left, then below it
+  if (showBars) { const vr = view.getBoundingClientRect(), H2 = view.clientHeight, keep = [];
+    for (const e of Object.values(barEls)) for (const el of [e.l, e.lab]) { if (!el || el.hidden) continue; const r = el.getBoundingClientRect(); if (r.width || r.height) keep.push({ l: r.left - vr.left - 8, t: r.top - vr.top - 8, r: r.right - vr.left + 8, b: r.bottom - vr.top + 8 }); }
+    const clear = (cx, cy) => !keep.some((o) => cx < o.r && o.l < cx + w && cy < o.b && o.t < cy + h);
+    const fitX = (v) => Math.max(12, Math.min(W2 - 12 - w, v)), fitY = (v) => Math.max(74, Math.min(H2 - 12 - h, v));
+    const tries = [[x, y], [fitX(hx - 46 - w), y], [fitX(hx - w / 2), fitY(hy + 40)], [fitX(hx + 46), fitY(hy + 40)], [fitX(hx - 46 - w), fitY(hy + 40)]];
+    const ok = tries.find(([cx, cy]) => clear(cx, cy)); if (ok) [x, y] = ok; }
+  rsay.style.left = `${Math.round(x)}px`; rsay.style.top = `${Math.round(y)}px`;
   rsay.style.setProperty('--tail', `${Math.max(14, Math.min(w - 30, hx - x))}px`); }
 
 // ---- the rope loops and the heap plate -------------------------------------------------------------------------------------------------------

@@ -178,7 +178,7 @@ export function showDebrief({ rec, colour, shapes, found, back, onNext }) {
     Array.isArray(rec.quiet) ? { pic: animalsPic(found, shapes), text: back } : notPlayed('quiet'),
     // the dashed card for The Rescue Plan stands here only, and only when no plan was tried, so that it is never shown twice
     f.clear ? { pic: poolPic(), text: 'The crew cleared the carpet weed, and Kingfisher Pool is full of sky again.' } : f.tried.length ? null : notPlayed('rescue')].filter(Boolean),
-    note: happenedNote(rec, f) };
+  };
   const trade = f.cam ? { heading: 'The important trade-off', join: 'but', cards: [
     { pic: slipPic(), text: 'Spotter was very sure, and that was quick,' },
     f.pikeVisited ? { pic: branchPic(true), text: 'going to look took longer and showed a branch.' } : { pic: branchPic(false), text: 'nobody went to look that time, and the pike was a branch.' }] }
@@ -187,11 +187,19 @@ export function showDebrief({ rec, colour, shapes, found, back, onNext }) {
   const did = { heading: 'What you did', cards: [
     f.tried.length ? { pic: plansPic(f.tried, colour, !!f.keptPlan), text: first === 'weed' && f.tried.length === 1 ? 'You chose to clear the carpet weed.' : `You tried ${PLAN[first]} first. The river lost three weeks, and you looked at the case again.` } : null,
     f.pinned ? { pic: boardPic(f.pinned, colour), text: D.board(THEORY_NAME[f.pinned]) } : notPlayed('board')].filter(Boolean),
-    note: didNote(f) };
+  };
   const b = board({ title: 'Mission Debrief', cls: 'wd-board', frame: notebookFrame, columns: [happened, trade, did] });
   document.body.classList.add('debrief');
-  say([WORDS.debrief]); tray([mk(WORDS.turn, 'sun', () => { b.close(); document.body.classList.remove('debrief'); onNext(); })]);
-  return b; }
+  // (repair pass, 14 Dec 2026, main session's decision) the two paragraphs of the debrief stand on a page of their own after the board, each at the full width
+  // of the page under its column's heading; "Turn the page" leads from the board to this page and from this page to the questions
+  const notes = [[happened.heading, happenedNote(rec, f)], [did.heading, didNote(f)]].filter(([, t]) => t);
+  const live = { close: () => b.close() }, finish = () => { live.close(); document.body.classList.remove('debrief'); onNext(); };
+  const notesPage = () => { b.close(); const p = board({ title: 'Mission Debrief', cls: 'wd-board wd-notesboard', frame: notebookFrame, columns: [] });
+    for (const [h, t] of notes) { const sec = document.createElement('section'); sec.className = 'wd-para'; const hh = document.createElement('h3'); hh.className = 'dq-head'; hh.textContent = h; hh.dataset.toy = '';
+      const pp = document.createElement('p'); pp.textContent = t; pp.dataset.toy = ''; sec.append(hh, pp); p.sheet.append(sec); }
+    live.close = () => p.close(); tray([mk(WORDS.turn, 'sun', finish)]); };
+  say([WORDS.debrief]); tray([mk(WORDS.turn, 'sun', () => { if (notes.length) notesPage(); else finish(); })]);
+  return live; }
 
 // ---- the words of the three questions, word for word from ../../QUIZ-WORDS.md (the numbers are that file's items) -----------------------------------
 const Q = {

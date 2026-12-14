@@ -133,3 +133,9 @@ body.debrief #acts, body.quiz #acts { flex-wrap: nowrap; }
 }
 /* a big screen (1920 by 1080): drawn larger so that it fills the picture as it does on a laptop */
 @media (min-width: 1600px) and (min-height: 950px) { .dq-board.wd-board, .dq-big { zoom: 1.3; } .dq-board.wd-board, .dq-big { top: 60px; } }
+
+/* (repair pass, 14 Dec 2026) the page of the two debrief paragraphs: each across the whole page, words at 17 pixels; the page scrolls rather than run under the band */
+.wd-notesboard .dq-cols { display: none; }
+.wd-notesboard .dq-sheet.wd-paper { overflow-y: auto; }
+.wd-para { margin: 4px 0 10px; }
+.wd-para p { margin: 0; font: 600 17px/28px var(--ui-body); color: var(--ui-ink); }

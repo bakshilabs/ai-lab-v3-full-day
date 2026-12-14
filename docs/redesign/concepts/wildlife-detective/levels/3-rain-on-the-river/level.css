@@ -7,11 +7,11 @@ html, body { background: #9aa7b3; }
 .band .right { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "say tray" "acts tray"; align-items: start; gap: 8px 16px; }
 .band .say { grid-area: say; max-width: none; }
 .band .tray { grid-area: tray; align-self: center; flex-wrap: nowrap; }
-#acts { grid-area: acts; display: flex; flex-wrap: wrap; gap: 10px 12px; }
+#acts { grid-area: acts; display: flex; flex-wrap: wrap; gap: 10px 12px; padding-left: 10px; }   /* (repair pass) clear of Florence's glass */
 #acts:empty { display: none; }
 #say:empty { visibility: hidden; }
 .band .tray:empty { display: none; }
-#acts .btn { animation: pulse2 0.5s ease-in-out 2; } @keyframes pulse2 { 50% { scale: 1.05; } }
+#acts .btn { animation: pulse2 0.5s ease-in-out 2; transform-origin: left center; }   /* (repair pass, 14 Dec 2026) the pulse grows rightwards, so a button that wraps to the left edge never reaches Florence's glass */ @keyframes pulse2 { 50% { scale: 1.05; } }
 #acts .btn.chosen { outline: 4px solid var(--ui-ink); outline-offset: 2px; }
 /* a button with a small picture beside its words (the three checks on Buoy 3) */
 .btn.pic { display: inline-flex; align-items: center; gap: 10px; text-align: left; max-width: 300px; white-space: normal; line-height: 1.2; }
