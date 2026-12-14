@@ -1,6 +1,6 @@
 # Level 4: Abort Drill
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every word in quotation marks below is a placeholder for the child's screen and is used exactly as written. About 8 minutes. Port 8965.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. This brief was revised on 14 December 2026 to the standard of `docs/redesign/GAMES-7-12-UPDATE.md`. The words in quotation marks below are used exactly as written until the writer's file replaces them; a sentence marked "needed" is not written here, is listed in `../../WORDS-NEEDED.md`, and comes from the writer. Nothing on the screen says "trial" or "placeholder". About 8 and a half minutes. Port 8965.
 
 The level's name is the owner's. In the words the child reads, the drill is called "the emergency drill", and "abort" is explained once, by Captain Imani, as "stopping the flight to keep the crew safe".
 
@@ -24,7 +24,8 @@ On launch day, trouble may come too fast for anybody to think. So the thinking i
 - **Beside each lamp are two sockets**, side by side, under two headings that run across the top of the board: **"On the pad, before the engines start"** and **"After lift-off"**. That makes six sockets. A wire comes out of each socket and ends in a round plug.
 - **Down the right side of the board** are four response posts, one above the other, each at least 120 pixels wide with a picture and a name: **"Carry on"** (an arrow straight ahead), **"Hold the countdown"** (the red octagon with the white bar), **"Hand control to the pilot"** (a hand on a stick) and **"Escape"** (the capsule under a parachute). Each post can take any number of plugs.
 - **Under each socket** is a small round disc, at least 56 pixels across, which runs the drill for that socket.
-- **Under each socket, after its drill has been run**, a small flat result picture shows what happened, as described in step 7. It is not yellow.
+- **Under each socket, after its drill has been run**, a small result picture shows what happened, as described in step 7. It is painted on the board, it is not yellow, and it has no pill or outline of its own.
+- **Beside the board's foot**, a small still yellow button whose words are needed (W16) puts all six plugs back in "Carry on". It shows only when a plug has been moved.
 - When the level opens, all six plugs are in "Carry on".
 
 ## The outcomes
@@ -61,29 +62,43 @@ A drill is pretend, and everybody on the platform says so. Kestrel never leaves 
 
 ## Step by step
 
-1. **The level opens live.** Tomas pulls Flump's last strap tight and pats the painted face. Imani turns from the rail. Imani, in a bubble above her head: "If something goes wrong on launch day, there may be no time to think. So we do the thinking today. This board tells Kestrel what to do by itself. That is called a fail-safe." Tick prints a line. Tick: "Ordinary plan. Nothing goes wrong. Carry on." Florence: "Tick's plan has every wire in Carry on. Press the disc under a socket to run that drill and see what Carry on does." The six discs are yellow. The first action is possible within 6 seconds.
-2. **The first drill.** The child presses any disc. The drill runs with "Carry on" and ends with "Drill stopped: no safe plan." Florence: "Nothing answered the trouble, so the drill was stopped. Flop and Flump are only dummies. Now give Kestrel a better plan. Drag a plug to a different post, or click a plug and then click a post."
+1. **The level opens with two instruction pages** (`pages()`, `seen: 'rocketbase.abort.told'`). Tomas pulls Flump's last strap tight and pats the painted face. Imani turns from the rail.
+   - Page `told-1`. Imani's bubble opens above her head and stays while the page shows: "If something goes wrong on launch day, there may be no time to think. So we do the thinking today. This board tells Kestrel what to do by itself. That is called a fail-safe." `point()` rings Flop and Flump at the capsule's window. Florence: one sentence that is needed (W17).
+   - Page `told-2`. `point()` rings, in turn, the three trouble lamps, the two headings and the four posts. Florence: one or two sentences that are needed (W18). The page's button is "Next".
+   Then play begins. Tick prints a line. Tick, in a bubble that stays until a disc is pressed: "Ordinary plan. Nothing goes wrong. Carry on." Florence: "Tick's plan has every wire in Carry on. Press the disc under a socket to run that drill and see what Carry on does." The six discs are yellow. "Pause" stands at the left end of the band while any drill runs.
+2. **The first drill.** The child presses any disc. The drill runs with "Carry on" and ends with "Drill stopped: no safe plan." Then, held (`hold()`, name `stopped`): Florence: "Nothing answered the trouble, so the drill was stopped. Flop and Flump are only dummies." "Next". Then one page that asks the child to try (`pages()` with `tryIt`, name `plug`), with `point()` on the six plugs: Florence: "Now give Kestrel a better plan. Drag a plug to a different post, or click a plug and then click a post." The page is ready when the child has picked a plug up or moved one. "Show me" plays a drawn pointer that clicks one plug, so that the wire stretches and the four posts lift, and then clicks that plug's own post to put it back; it moves no plug, because showing a choice would be advice. The page's button is "Next".
 3. **Looking at the troubles.** Each trouble lamp carries a yellow ring. A click lights it and opens a small card beside it that says what it senses: "The hatch has two sensors. One of them is blinking. Nobody knows yet whether the hatch is shut." or "Compass has fewer than two sources it can use. It has said so." or "The engines' pressure is falling. They are losing their push." Florence, the first time: "It helps to know what each trouble means before you choose its plan."
-4. **Wiring.** All six plugs are on yellow plates. While a plug is held, the four posts glow and the camera is still; the wire stretches from its socket to the pointer. Each plug placed is a decision. A plug can be moved as often as the child likes. When a plug is moved, the result picture under its socket clears, because that plan has not been drilled.
-5. **Running drills.** The child presses any disc to run that socket's drill with its present wire. This causes something and does not count as moving on. Florence says what happened in one sentence, with the reason from the list of outcomes, for example: "Hold worked. Tomas looked, the hatch was shut, and the clock started again." or "Hold did nothing. A rocket in the air cannot be held."
+4. **Wiring.** All six plugs are on yellow plates. While a plug is held, the four posts lift and their rings thicken, without any glow, and the camera is still; the wire stretches from its socket to the pointer. Each plug placed is a decision. A plug can be moved as often as the child likes. When a plug is moved, the result picture under its socket clears, because that plan has not been drilled.
+5. **Running drills.** The child presses any disc to run that socket's drill with its present wire. This causes something and does not count as moving on. Florence says what happened in one sentence, with the reason from the list of outcomes, and the sentence stays until the child's next click. Three are written: "Hold worked. Tomas looked, the hatch was shut, and the clock started again.", "Hold did nothing. A rocket in the air cannot be held." and, for Escape, "Escape kept the crew safe and gave up the flight." The other eight are needed (W19 to W26), one for each remaining kind of outcome.
 6. **The same trouble at two moments.** The first time the child has run one trouble at both of its moments, Florence says once: "The same trouble needed a different plan after lift-off. The moment matters."
 7. **The result pictures.** After a drill, the small picture under its socket shows the outcome in shape and words, never colour alone: the teal circle with "Safe. Flight goes on.", a parachute with "Safe. Flight lost.", or the red octagon with "No safe plan."
 8. **Escape.** The first time any drill is run with its plug in "Escape", it is shown in full, 9 seconds. The four nozzles of the escape tower fire with white flame and a sharp whoosh; the capsule leaps off the top of Kestrel, up and away to the right over the sea; the camera cuts to a wide view from the beach, low, with oystercatchers running in the foreground; three orange and white parachutes open with a flap; the capsule swings and comes down on the calm sea with a splash; the orange recovery boat is already on its way. The camera cuts back to the platform, where a crane is setting a second practice capsule on top of Kestrel. Flop is pulled out of the hatch of the boat's capsule in a small picture in the corner of the drill clock, waving one floppy mitten. Imani: "Both dummies safe. But that capsule is wet through, and Kestrel will not fly this month." Florence: "Escape kept the crew safe and gave up the flight." Later Escape drills in this level play a short form of 3 seconds: the whoosh, the capsule gone, a parachute in the far sky, and the crane.
 9. **The full drill is offered** when the child has run at least three drills, with at least one at each moment. The yellow button "Run all six drills" appears on the platform rail under the board, in its own fixed place. Florence: "When your board is ready, Captain Imani will run all six drills one after another."
 10. **The full drill**, 12 seconds. Imani blows a short whistle. The six drills run in turn at two seconds each, in short form: the lamp, the spark along the wire, the response, and the result picture appearing under the socket. Flop and Flump are thrown about, flop, and are propped up again by Tomas between drills. Zara takes the stick when it is hers.
-11. **The result, evidence first.** The six result pictures stand under their sockets. Then a strip prints from the drill clock and Imani reads it; it gives two counts, for example "6 of 6 drills ended safely. 5 of 6 flights went on." Florence says one sentence made from the same counts, and then one more that depends on the board:
-    - If any drill had no safe plan: "Two drills had no safe plan. Look at their sockets and try a different post." (with the true count).
+11. **The result, evidence first.** The six result pictures stand under their sockets. Then a strip prints from the drill clock and Imani reads it; it gives two counts, for example "6 of 6 drills ended safely. 5 of 6 flights went on." Florence says the strip's own two sentences, so that the two always agree, and then one more that depends on the board:
+    - If any drill had no safe plan: "Two drills had no safe plan. Look at their sockets and try a different post." (with the true count; the form for exactly one drill is needed, W27). Each such socket gets the teal dashed ring that means "this deserves another look".
     - If all six were safe and fewer than five flights went on: "Every drill ended safely. Some of these troubles have a gentler safe plan that keeps the flight as well. Escape is for when nothing else is safe."
     - If all six were safe and five flights went on: "Every drill ended safely, and Kestrel only gave up the flight when nothing else was safe. For failing engines after lift-off, Escape was the best plan there was."
     The mark comes last and it is for safety only: a tick when 6 ended safely, a dash when 4 or 5 did, a cross when 3 or fewer did. The count of flights carries no mark.
 12. **Trying again.** Two buttons. On the rail: "Change the board and drill again". At the right end of the band: "Finish" (moving on). "Change the board and drill again" returns to step 4 with the wires as the child left them. Repeat drills play at twice the speed, and Florence says so. Earlier full drills stay listed on the rail as buttons, "First drill", "Second drill" and so on, each with a small picture of its board and its two counts, and each can be shown again without running. The result of the first full drill is written to the record at step 11 of the first try and never replaced.
 13. **The end.** Tomas lifts Flop and Flump out and sits them against the rail, where they flop over. Imani paints a small parachute badge on a card for the Evidence Wall. Imani: "Now Kestrel knows what to do when we do not have time to tell it." Florence: "The four tests are done. Launch is before dawn tomorrow." Button at the right end: "Play again" when opened by itself, or the words given by `?next`.
 
-## Discovery Points (each once only, through `base/points.js`)
+## Where the words wait, and which press is the next one
 
-- `abort.triggers`, 5 points: the child has clicked all three trouble lamps and read what each senses. Florence adds: "You found out what each trouble means."
-- `abort.timing`, 5 points: the child has run the same trouble at both moments. Florence's sentence in step 6 is the acknowledgement.
-- `abort.safest`, 10 points: a full drill has ended with 6 of 6 safe, after the child moved at least one plug because of what a drill showed. Florence adds: "You changed the plan after the drill showed you something, and now every drill ends safely."
+- **Nothing here moves on by itself.** The two opening pages, the held sentence after the first drill and the page for the plug wait for the child. The words that accompany a drill the child is watching pass with the drill, and the sentence that says what happened stays until the child's next click. The first Escape is watched for 9 seconds; Imani's bubble and Florence's sentence after it stay.
+- **One bubble and one card at a time.** No bubble or card covers a plug, a post, a disc or a lamp, and nobody on the platform is hidden by the board.
+- **The next press**: "Next" on each page and on the held sentence; in step 1 the disc under the first socket ("Hatch sensor blinks", on the pad). **No plug and no post ever has the turning outline**, because the wiring is the child's own decision. After a plug has been moved, the disc under its socket has the outline, because that plan has not been drilled. When nothing is waiting to be drilled, the first trouble lamp that has not been looked at has it, and after all three, nothing has it until "Run all six drills" is offered, which then has it. After the result the outline is on "Change the board and drill again" when any drill had no safe plan, and on "Finish" when all six were safe.
+- **"Pause"** is a small still yellow button at the left end of the band while a single drill, the first Escape or the full drill runs. It stops the drill clock, the picture and the sound where they are, and the same button carries on.
+- **The slip of a discovery rises at the left** (the module's default), over the foot of the capsule, where nothing can be pressed.
+- **Review and recovery.** Earlier full drills stay listed on the rail and can be shown again. A plug can be moved as often as the child likes, all six can be put back at once, and "Change the board and drill again" takes away no badge and no discovery.
+
+## Discoveries (each once only, with the shared module's `found()`)
+
+The level calls `glass(DISCOVERIES)` once when its page is built. The slip carries the discovery's sentence, and Florence does not say it as well.
+
+- `abort.triggers`, noticing: the child has clicked the third of the three trouble lamps and its card is open. `at` is that lamp. The slip says: "You found out what each trouble means."
+- `abort.timing`, testing: the child has run the same trouble at both moments and the second result is on the board. `at` is the pair of sockets. The slip's sentence is needed (W28). Florence's sentence in step 6 is said as well, because it is the idea of the level and not only an acknowledgement.
+- `abort.safest`, improving: a full drill has ended with 6 of 6 safe, after the child moved at least one plug because of what a drill showed. `at` is the board. The slip says: "You changed the plan after the drill showed you something, and now every drill ends safely."
 
 ## What each choice changes
 
@@ -99,17 +114,17 @@ Field `abort`: `{ wiring: { hatchPad, compassPad, enginePad, hatchAir, compassAi
 
 Wind in the steelwork and the sea far below; a soft "pock" for a plug pulled and a firmer one for a plug pushed home; a quick rising run of notes for the spark along the wire; the two-note warning chime; the clunk of the clock holding; a low falling tone for "no safe plan", never a buzzer; the whoosh and pop of the escape tower, the flap of parachutes and a splash; Imani's whistle; the ding for a result with a tick; the tune at the end.
 
-## The four counts expected
+## The counts expected
 
-Presses that only move on: 2 ("Finish" and the last button). Decisions: at least 6 on the sample path (six plugs). Longest wait: 12 seconds (the full drill). First action: within 6 seconds.
+Presses that only move on: 2 ("Finish" and the last button). "Next" presses: 4 on the sample path (two opening pages, the held sentence and the page for the plug). Decisions: at least 6 on the sample path (six plugs). Longest wait: 12 seconds (the full drill). First action: "Next" within 6 seconds.
 
 ## The sample path for `play.mjs`
 
-Run the drill for the hatch sensor on the pad with Carry on. Click the three trouble lamps. Move the hatch plug on the pad to Hold and run it. Move the hatch plug after lift-off to Hold and run it (it does nothing). Move it to Hand control to the pilot and run it. Move all three engine and Compass plugs: Compass on the pad to Hold, Compass after lift-off to Escape, engine on the pad to Escape, engine after lift-off to Escape; run engine after lift-off (the full Escape). Run all six drills (6 safe, 3 flights went on). Change the board: Compass after lift-off to Hand control to the pilot, engine on the pad to Hold. Run all six again (6 safe, 5 went on). Finish. The `--again` path leaves engine after lift-off on Hand control to the pilot for the first full drill.
+Turn the two pages, waiting 30 seconds without the mouse on each. Run the drill for the hatch sensor on the pad with Carry on. Press "Next" on the held sentence and pick a plug up on the page for the plug. Click the three trouble lamps. Move the hatch plug on the pad to Hold and run it. Move the hatch plug after lift-off to Hold and run it (it does nothing). Move it to Hand control to the pilot and run it. Move all three engine and Compass plugs: Compass on the pad to Hold, Compass after lift-off to Escape, engine on the pad to Escape, engine after lift-off to Escape; run engine after lift-off (the full Escape). Run all six drills (6 safe, 3 flights went on). Change the board: Compass after lift-off to Hand control to the pilot, engine on the pad to Hold. Run all six again (6 safe, 5 went on). Finish. The `--again` path uses "Skip the instructions", presses "Show me" on the page for the plug, presses "Pause" in the middle of the first Escape, puts all six plugs back with the one button once, and leaves engine after lift-off on Hand control to the pilot for the first full drill. Each path takes a picture of every discovery's slip as it appears.
 
 ## Names for `?at=`
 
-`board`, `first-drill`, `wiring`, `escape`, `beach`, `result`, `end`.
+`told-1`, `told-2`, `board`, `first-drill`, `stopped`, `plug`, `lamps`, `wiring`, `escape`, `beach`, `full-drill`, `result`, `end`. Every one opens alone.
 
 ## Finished when
 
@@ -120,6 +135,12 @@ Run the drill for the hatch sensor on the pad with Carry on. Click the three tro
 - Flop and Flump can be seen through the hatch and the window in every drill.
 - Florence's counts equal the strip and the six result pictures on every try.
 - Imani, Zara and Tomas are at the sizes given and react in every drill.
+- Every page and the held sentence are unchanged after 30 seconds without the mouse; "Show me" leads to "Next" and moves no plug; and "Skip the instructions" shows on a second visit.
+- Only one thing has the turning outline in every picture, no plug and no post ever has it, and nothing glows.
+- Each of the three slips appears at the left above the band and covers nothing that can be pressed.
+- "Pause" stops a drill within a fifth of a second and nothing moves while it is paused.
+- Every pointing ring rings its target and stays on the screen at 1280 by 720 and at 1366 by 768.
+- `play.mjs` runs both paths to the end and is changed whenever a step of this level changes.
 
 ## The three things most likely to go wrong
 

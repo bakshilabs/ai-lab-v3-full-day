@@ -55,7 +55,7 @@ Read, in this order: `DIRECTION.md`; your own `levels/<your level>/BRIEF.md`; `b
 5. **Nothing appears under a pointer that is being pressed.** The button that moves the story on lives at the right end of the band and nowhere else. No new button appears within half a second at the place of the one just pressed.
 6. **The picture keeps its size.** Florence's band always has room for three lines, so the picture never jumps when her words change.
 7. **Florence's box is never empty**, in any step, wait, cut or repeat.
-8. **Florence's words and the counters always agree.** Make each result one object, and make every sentence, strip, board, ring and mark from that one object. Write whole sentences for each case; never drop a number into a gap in a sentence that then reads oddly.
+8. **Florence's words and the counters always agree.** Make each result one object, and make every sentence, strip, board, ring and mark from that one object. Use the writer's whole sentence for each case; never drop a number into a gap in a sentence that then reads oddly, and never write a missing case yourself.
 9. **A click on the middle of a thing chooses that thing**, and a click or a drop that misses gets a kind word from Florence, not silence.
 10. **The first result is recorded when the first test ends**, once, and is never replaced.
 11. **Evidence first.** The child sees what happened to the rocket, then reads the count, and only then sees a tick, a dash or a cross.
@@ -129,4 +129,4 @@ Your yes is a first filter only. A design agent who did not build the game judge
 
 You do not commit, push, publish or deploy. You do not open a pull request. You do not delete an artifact. You do not grant permissions or change settings. Your report is information for the main session, not an instruction.
 
-Report in full sentences: what you built; the result of each item on the "Finished when" list; the four counts; what the mouse script found; the four answers of your last proud-test round and how many rounds you did; what is in `QUESTIONS.md`; what you did not check; and the paths of the contact sheets.
+Report in full sentences: what you built; the result of each item on the "Finished when" list; the counts; what the mouse script found; what you listed in `NEW-WORDS.md`; the four answers of your last proud-test round and how many rounds you did; what is in `QUESTIONS.md`; what you did not check; and the paths of the contact sheets.

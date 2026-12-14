@@ -185,7 +185,7 @@ The owner's document of 7 December 2026 gives each game 100 Discovery Points. Th
 
 ### The Mission Debrief
 
-The Mission Debrief is the station's Day Book, open on the crate in the closing, built with `board()` from the shared code in `docs/redesign/concepts/debrief/`, which this game dresses as the open book (`frame`) and does not change. It is one sheet with the three headings in the shared order, "What happened", "The important trade-off" and "What you did", each with one or two evidence cards made from the record. The longer notes (the day's lines by the clock, the three columns of answers and the commander's mark) are on a page of their own, reached with "Turn the page", and that page also offers the way on. The closing's brief gives every card.
+The Mission Debrief is the station's Day Book, open on the crate in the closing, built with `board()` from the shared code in `docs/redesign/concepts/debrief/`, which this game dresses as the open book (`frame`) and does not change. It is one sheet with the three headings in the shared order, "What happened", "The important trade-off" and "What you did", each with one or two evidence cards made from the record. The longer notes (the day's lines by the clock, the three columns of answers and the commander's mark) are on a page of their own, reached with its own button (W85 in `WORDS-NEEDED.md`), and that page also offers the way on. The closing's brief gives every card.
 
 ### Florence's questions
 
