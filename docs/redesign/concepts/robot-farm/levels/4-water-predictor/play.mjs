@@ -29,10 +29,9 @@ async function emptyClick() { const t = await T(); await click(...t.empty, 'the 
 async function probeAndClose(k, name) { await bed(k);
   if (name) { await page.waitForFunction((i) => { const s = window.farm.state(); return s.close === 'probe' && s.probed.includes(i); }, k - 1, { timeout: 15000 }); await pause(350); await shot(name); }
   await page.waitForFunction(() => { const s = window.farm.state(); return !s.busy && !s.close && s.open >= 0; }, null, { timeout: 15000 }); }
-// a click on a flag glides in to the bed, Drip rolls in and the match card opens beside Drip; any click closes it and the camera glides back
-async function card(k, name) { const t = await T(); await click(t[`flag${k}`][0], t[`flag${k}`][1], `the flag of bed ${k}`);
-  await page.waitForFunction(() => { const s = window.farm.state(); return s.close === 'card' && s.card && !s.busy; }, null, { timeout: 15000 }); await pause(300); await shot(name);
-  const cb = (await T()).card; await click(cb && cb[0] > W / 2 ? 60 : W - 60, 300, 'anywhere away from the card, to close it'); await page.waitForFunction(() => { const s = window.farm.state(); return !s.close && !s.busy; }, null, { timeout: 15000 }); }
+// (14 Dec 2026) backlog plan 5.1 and 5.5 took the flag buttons over the beds away: what Drip saw and its closest example (the match card of before)
+// are now in the bed's panel, which opens when the bed is clicked. A flag can no longer be clicked, so card() only notes it and presses nothing
+async function card(k, name) { console.log(`  (no ${name}: the flag of bed ${k} is no longer a button; its match card is in the bed's panel)`); }
 async function choose(which) { const t = await T(); const r = t[which]; await click(r[0], r[1], which); }
 async function tray(word) { const t = await T(); const i = t.trayWords.findIndex((w) => w.includes(word)); if (i < 0) throw new Error(`no button "${word}" in the band: ${t.trayWords.join(' | ')}`); await click(t.tray[i][0], t.tray[i][1], word); }
 // (backlog plan 5.3) the shared instruction pages: "Next" on each page and the last page's own button; "Show me" first on a page that waits

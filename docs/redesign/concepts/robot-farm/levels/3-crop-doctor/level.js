@@ -473,7 +473,7 @@ const farm_ = window.farm = {
 };
 
 // ---- start ----------------------------------------------------------------------------------------------------------------------------------------------------
-setScene(s); start(); discoveryGlass(DISCOVERIES); ambience(12.5); setDoses(DOSES); leafPose(); camTo('leaf', 0);
+setScene(s); start(); discoveryGlass(DISCOVERIES, { slip: 'top' }); ambience(12.5); setDoses(DOSES); leafPose(); camTo('leaf', 0);
 requestAnimationFrame(() => requestAnimationFrame(() => $('fade').classList.add('gone')));
 const READY = get('doctor');
 function readyActs() { Object.assign(acts, READY.acts); P.shelf.forEach((it) => it.setMark(acts[it.L])); LETTERS.forEach((L) => P.pots[potOf(L)].mark(acts[L])); setDoses(DOSES - usedDoses()); seen.wiped.C = true; seen.turned.E = true; firstUnsureSeen = true; }

@@ -872,4 +872,4 @@ if (AT === 'result1' || AT === 'learn' || AT === 'sunday' || AT === 'rain' || AT
     if (AT === 'result2' || AT === 'end') { st.plan = ['none', 'water', 'water', 'water', 'none', 'none']; const r2 = readyRes('sun', st.plan, true); st.tries.sun.push(r2); st.shown.sun = 0; st.clock = { day: 'Monday', h: 16, m: 30 }; signNow(); rainCloud.visible = false; await showResult(r2, { instant: true }); }
     if (AT === 'end') toEnd(); }
 } else { saturday(); (async () => { const me = stage.run; if (OPENING) await openingToWork(); if (me === stage.run && !QS.has('notold')) await introPages(); })(); }
-glass(DISCOVERIES);   // Florence's discovery glass in her band (shared plan section 1.2)
+glass(DISCOVERIES, { slip: 'top' });   // (14 Dec 2026) the slip at the top left, beside the map button, not over "Let tomorrow come"; Florence's discovery glass in her band (shared plan section 1.2)

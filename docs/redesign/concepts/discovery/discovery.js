@@ -112,7 +112,7 @@ function drawGlass(g, D, st = read(D)) { if (!g) return; const s = shareOf(D, st
   g.setAttribute('aria-label', words(D).glassSays); }
 
 export function glass(D, o = {}) {
-  check(D); expose(D); takeSound(o); if (o.slip) SLIP_SIDE = o.slip === 'right' ? 'right' : 'left';
+  check(D); expose(D); takeSound(o); if (o.slip) SLIP_SIDE = o.slip === 'right' ? 'right' : o.slip === 'top' ? 'top' : 'left';
   if (typeof document === 'undefined') return null;
   const band = o.band || document.querySelector('.band'); if (!band) return null;
   let g = band.querySelector(':scope > .disc-glass');
@@ -144,7 +144,10 @@ let SLIP = null; const QUEUE = []; let PTR = { x: -1, y: -1 };
 if (typeof document !== 'undefined') document.addEventListener('pointermove', (e) => { PTR = { x: e.clientX, y: e.clientY }; }, { passive: true, capture: true });
 const under = (node) => { const r = node.getBoundingClientRect(); return PTR.x >= r.left && PTR.x <= r.right && PTR.y >= r.top && PTR.y <= r.bottom; };
 function placeSlip(s) { const band = document.querySelector('.band'), view = document.getElementById('view') || (band && band.previousElementSibling),
-    vr = view ? view.getBoundingClientRect() : { left: 0, right: innerWidth, width: innerWidth }, top = band ? band.getBoundingClientRect().top : innerHeight;
+    vr = view ? view.getBoundingClientRect() : { left: 0, top: 0, right: innerWidth, width: innerWidth }, top = band ? band.getBoundingClientRect().top : innerHeight;
+  // (14 Dec 2026) slip: 'top' puts the slip at the top left of the picture, just to the right of the round map button in the corner (48 pixels, 14 from
+  // the edges, pressable/pressable.css) and level with its middle; the default ('left') and 'right' stand at the foot of the picture as before
+  if (s.dataset.side === 'top') { s.style.top = `${vr.top + 38}px`; s.style.translate = '0 -50%'; s.style.bottom = 'auto'; s.style.left = `${vr.left + 14 + 48 + 12}px`; s.style.right = 'auto'; s.style.maxWidth = `${Math.min(440, vr.width - 88)}px`; return; }
   s.style.bottom = `${Math.max(14, innerHeight - top + 14)}px`; s.style.maxWidth = `${Math.min(440, vr.width - 28)}px`;
   if (s.dataset.side === 'right') { s.style.right = `${innerWidth - vr.right + 14}px`; s.style.left = 'auto'; } else { s.style.left = `${vr.left + 14}px`; s.style.right = 'auto'; } }
 function showSlip(s) { SLIP = s; host().append(s); placeSlip(s);

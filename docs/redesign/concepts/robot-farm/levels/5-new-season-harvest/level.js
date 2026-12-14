@@ -536,7 +536,7 @@ const farm_ = window.farm = {
 const setStepName = (n) => { farm_.step = n; };
 
 // ---- start ----------------------------------------------------------------------------------------------------------------------------------------------
-setScene(s); start(); glass(DISCOVERIES); ambience(17.5); resetRow(); drawBook(); bookScale(true); eyeCorner('top');
+setScene(s); start(); glass(DISCOVERIES, { slip: 'top' }); ambience(17.5); resetRow(); drawBook(); bookScale(true); eyeCorner('top');
 // Pip's eye is never an empty box: from the first moment it shows, as a mosaic, the first apple of the row that Pip is facing (proud test, round 1)
 { const dir = Math.sign(P.runTo - P.runFrom) || -1, first = [...ROW].sort((a, b) => dir * (a.home[2] - b.home[2]))[0]; if (first) eye.show(first.thing, { shadow: first.thing.shadow }, { now: true }); }
 requestAnimationFrame(() => requestAnimationFrame(() => $('fade').classList.add('gone')));

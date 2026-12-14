@@ -734,7 +734,7 @@ const farm_ = window.farm = {
 };
 
 // ---- start ----------------------------------------------------------------------------------------------------------------------------------------------------
-setScene(s); start(); glass(DISCOVERIES); layout(); kidsToEdge(); eyeCorner('band'); dig.position.set(XW - 0.9, GY(XW - 0.9, ROWZ[3]), ROWZ[3]); tagTray(); ambience(10);
+setScene(s); start(); glass(DISCOVERIES, { slip: 'top' }); layout(); kidsToEdge(); eyeCorner('band'); dig.position.set(XW - 0.9, GY(XW - 0.9, ROWZ[3]), ROWZ[3]); tagTray(); ambience(10);
 requestAnimationFrame(() => requestAnimationFrame(() => $('fade').classList.add('gone')));
 const SUNNY = [['1:6', 'Keep'], ['1:7', 'Keep'], ['1:8', 'Keep'], ['2:6', 'Pull'], ['2:7', 'Pull'], ['2:8', 'Pull']];
 function readyTags(list) { tags.clear(); for (const [k, v] of list) tags.set(k, v); showTags(tags); }

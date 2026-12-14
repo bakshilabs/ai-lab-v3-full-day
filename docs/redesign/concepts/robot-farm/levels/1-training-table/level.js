@@ -598,7 +598,7 @@ function targets() {
 const SAMPLE = [['ripe1', 'Ripe'], ['ripe2', 'Ripe'], ['ripe3', 'Ripe'], ['ripe4', 'Ripe'], ['ripe5', 'Ripe'], ['ripe6', 'Ripe'], ['green-medium', 'Not ripe yet'], ['brown-medium', 'Rotten']];
 const GOOD = [['ripe1', 'Ripe'], ['ripe-small', 'Ripe'], ['ripe-big', 'Ripe'], ['green-medium', 'Not ripe yet'], ['half-medium', 'Not ripe yet'], ['brown-medium', 'Rotten'], ['mouldy-medium', 'Rotten'], ['green-small', 'Not ripe yet']];
 function setBook(list, locked = false) { for (const [id, label] of list) { const c = choose.find((x) => x.thing.id === id && !x.page && x.m.parent); if (!c) continue; const p = { c, label, locked }; pages.push(p); c.page = p; } layoutBook(false); }
-setScene(s); start(); glass(DISCOVERIES); const shownAt = performance.now();   // the first action is counted from the first picture
+setScene(s); start(); glass(DISCOVERIES, { slip: 'top' }); const shownAt = performance.now();   // the first action is counted from the first picture
 async function opening() {
   ui({ say: [W.open], tray: [] });
   if (AT) { await openAt(AT); return; }
