@@ -408,6 +408,8 @@ function writeRecord(res) {
   if (res.kind === 'first') v.last = c; else v.purple = c;
   // (backlog plan 9.2) the book of the first belt, kept once, so that Florence's question at the supper is about this child's own first book
   if (res.kind === 'first' && !cur.firstBook) v.firstBook = v.book;
+  // and how many times the first belt ran, so that the question can tell a child who kept the first book from one who changed it
+  if (res.kind === 'first') v.firstTries = tries.first.length; else if (typeof cur.firstTries !== 'number') v.firstTries = tries.first.length;
   put('table', v);
 }
 
