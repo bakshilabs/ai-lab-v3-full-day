@@ -1,6 +1,8 @@
 # Level 5: Inventor Showdown, with the final challenge
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every word in quotation marks below is a placeholder for the child's screen and is used exactly as written. About 9 minutes. Port 8886.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Words in quotation marks below are the words for the child's screen and are used exactly as written, unless `../../WORDS-WRITTEN.md` gives newer ones. A place marked "words needed" has no sentence yet: it is listed in `../../WORDS-NEEDED.md`, and you leave it empty until the writer's sentence is in `WORDS-WRITTEN.md`. Nothing on the screen says "trial" or "placeholder". About 10 minutes. Port 8886.
+
+This brief was revised on 14 December 2026 to agree with `docs/redesign/GAMES-7-12-UPDATE.md`: the instructions are pages with a page on which the child tries tying a ribbon, the Discovery Points are discoveries, only the next press has the turning outline, and the level has review and recovery.
 
 ## What this level is for
 
@@ -15,10 +17,10 @@ Tower Court at 18:30. The sun is low in the west, on the left of the picture, an
 ## The three views
 
 - **The tower view, for every ride.** The camera stands in Tower Court at about (5.5, 3.7), at a child's eye height, looking north and up, so that the whole south face of the tower is in the picture from the paving to the tank, a little right of the centre. The loft's balcony and gate are at the top, and Mr Bao's landing is half-way up with Mr Bao on it, at least 150 pixels tall, holding his laundry basket. At the foot of the tower stand Nan Dot, at least 240 pixels tall, and Pickle, at least 150 pixels long. Juno stands at the left front, at least 240 pixels tall, and Ms Fizz stands on a crate beside her, at least 260 pixels tall. The crowd is a row of heads and shoulders along the bottom edge, no more than 90 pixels high, with a clear gap in front of the foot of the tower so that Pickle is never hidden. Tin Pickle sits on Gus's cart of spares at the right edge, with Gus beside it, at least 240 pixels tall.
-- **The faces view, for the requests.** The camera comes down and close in two seconds. Juno, Nan Dot and Ms Fizz stand in a row facing the camera, from left to right, each face at least 200 pixels tall, with Pickle at Nan Dot's feet and the foot of the tower and the invention behind them. Above each person's head is a request card about 300 pixels wide. The brief card hangs at the top left under the pill, and under it is the photograph rail, which holds up to six small photographs.
+- **The faces view, for the requests.** The camera comes down and close in two seconds. Juno, Nan Dot and Ms Fizz stand in a row facing the camera, from left to right, each face at least 200 pixels tall, with Pickle at Nan Dot's feet and the foot of the tower and the invention behind them. Above each person's head is a request card about 300 pixels wide, a piece of paper with a small tail towards the speaker. The request cards and the brief card all begin 92 pixels from the top, so that the strip beside the round map button stays clear for the discovery slip. The brief card hangs at the top left, below the round map button, and under it is the photograph rail, which holds up to six small photographs.
 - **The change view.** As in the Crash Dome: the camera stands close to the invention at the foot of the tower, about 400 pixels tall, with Gus's cart of spares opened out behind it as a pegboard of every part, the umbrella and, once Nan Dot has asked for it, the low step.
 
-The Spark Tube lies along the top right in every view.
+**The corner, the band and the labels.** The round map button is at the top left in every view. The level's title, "Inventor Showdown", shows for three seconds with `showTitle()`. Florence's discovery glass stands in her band (`glass(DISCOVERIES, { slip: 'top' })`): the slip rises at the top left beside the round map button, because the starter, the crowd and the buttons of the change view lie along the bottom. Captions of photographs are paper; names are plain white words with a dark edge. The tower's own digital clock is the only clock.
 
 ## A ride at the tower
 
@@ -57,7 +59,7 @@ A yellow button "Change a part myself" is always in the action place in the face
 
 ## The defence
 
-The button "This is my invention" is at the right end of the band in the faces view from the first ride onwards. When the child presses it, Ms Fizz raises her hat. Ms Fizz: "Inventor! People asked for changes that you did not make. Tell the fair why." The request cards that still ask for something stay up; the others fold away. Florence: "Answer each request with evidence. Click a request, and then click the rule or the photograph that answers it." The rule tickets on the brief card and the photographs on the rail gain yellow plates. The child clicks a request card and then a ticket or a photograph, or drags from one to the other, and a ribbon in the child's colour is tied between them. Each tie is a decision.
+The button "This is my invention" is at the right end of the band in the faces view from the first ride onwards. When the child presses it, Ms Fizz raises her hat. Ms Fizz: "Inventor! People asked for changes that you did not make. Tell the fair why." The request cards that still ask for something stay up; the others fold away. Florence: "Answer each request with evidence. Click a request, and then click the rule or the photograph that answers it." The rule tickets on the brief card and the photographs on the rail gain yellow plates. The child clicks a request card and then a ticket or a photograph, and a ribbon in the child's colour is tied between them. Tying is click and then click only; there is no dragging in this level. Each tie is a decision.
 
 - **A tie is true** when the ticket is a rule that the requested change would break, or when the photograph shows a ride or a test in which the requested part failed. The ribbon holds, the person nods, and says one sentence. Juno: "All right. Rockets and long backs do not mix. It is still slow." Ms Fizz: "Quiet. For a dog. Well, I suppose it is his lift."
 - **A tie is not true** when the ticket or the photograph has nothing to do with the request. The ribbon slips off and Florence says what is so, for example: "The rule about the stairs does not answer Juno. What would rocket boosters do to Pickle?"
@@ -73,16 +75,30 @@ The button "This is my invention" is at the right end of the band in the faces v
    - In this level the brief counts as met only when `yard/judge.js` says it is met and Pickle himself rode, because the first line of the brief is "For Pickle the dog".
    - "Made for Pickle", when the brief is met, Pickle rode, he stayed dry, the stairs are free and the low step is fitted. Ms Fizz: "It is not the grandest thing at the fair. It is the one that does its job." Nan Dot wipes her glasses.
    - "Meets its brief", when the brief is met but something Pickle needs is still missing. Nan Dot says what, for example: "It does everything your card says. The card never said he must stay dry."
-   - "Still in the workshop", when the brief is not met. Ms Fizz: "Every inventor on the Wall of Glorious Flops came back and tried again." A yellow button "Go back to the requests" is in the action place.
+   - "Still in the workshop", when the brief is not met. Ms Fizz: "Every inventor on the Wall of Glorious Flops came back and tried again."
+   - A yellow button "Go back to the requests" is in the action place after every rosette, so that the child can always go back and change the invention. After "Meets its brief" and "Still in the workshop" it is the next press and the last button is still. After "Made for Pickle" it is still and the last button is the next press.
 4. Florence's sentence is made from the record, for example: "You turned down the rockets and the horn, and you answered both with your brief. You added the low step because Nan Dot asked. The Sausage Lift meets all 3 rules." Button at the right end: "Go to the yard map", or the words given by `?next`.
 
 ## Step by step
 
-1. **The level opens live in the tower view.** The crowd murmurs, Ms Fizz spreads her arms, and the starter on the invention has its yellow plate. Ms Fizz: "And now, on the real tower, with the real dog!" Florence: "This is the real thing. Press the starter and see how your invention does." The first action is possible within 5 seconds.
-2. **The first ride**, as described. Its result is written to the record once.
-3. **The three requests.** Florence: "Three people, three requests. You cannot please all of them. You can check any request against your brief, and you can try it on the tower before you decide."
-4. **The child checks, tries, keeps, takes off and changes**, as often as they like.
-5. **The defence**, and then **the result**.
+Each step says what kind each sentence is (section 12 of the direction) and names the one next press. The name in brackets is the step's `?at=` address.
+
+1. **The level opens in the tower view (`open`).** The crowd murmurs, Ms Fizz spreads her arms, and the starter on the invention has its yellow plate and is the next press. The title shows for three seconds. Ms Fizz, in a speech bubble that stays: "And now, on the real tower, with the real dog!" Florence's standing sentence: "This is the real thing. Press the starter and see how your invention does." The first press is possible within 5 seconds.
+2. **The first ride (`ride1`)**, as described. Its result is written to the record once. Florence's sentence about the ride is a held sentence with "Next"; the camera goes to the faces view only when the child presses it. The same holds after every later ride.
+3. **The three requests (`requests`).** The first time, one run of instruction pages, `pages()` with `seen: 'inventions.show.told'`, with "Next" as the next press:
+   - `requests.1`: "Three people, three requests. You cannot please all of them." with `point()` round the three request cards.
+   - `requests.2`: "You can check any request against your brief, and you can try it on the tower before you decide." with `point()` round the two buttons on Juno's card. This sentence stays in the band after the run.
+4. **The child checks, tries, keeps, takes off and changes (`check`, `try`)**, as often as they like. The next press is "Check it against my brief" on the first request card, from the left, that names a change and has not been checked. After "Try this" it is the invention's starter. Between "Keep it" and "Take it off again" the child is choosing, so neither has the turning outline. When every request that names a change has been checked or tried, the next press is "This is my invention". "Change a part myself" is always still.
+5. **The defence (`defence`).** Ms Fizz, as a held sentence with "Next": "Inventor! People asked for changes that you did not make. Tell the fair why." Then, the first time, one `tryIt` page (`defence.1`, with `seen: 'inventions.show.defence.told'`): "Answer each request with evidence. Click a request, and then click the rule or the photograph that answers it." The practice things are the request cards, the rule tickets and the photographs, and a ribbon tied here counts. `ready()` is true once the child has tied or tried one ribbon. "Show me" plays `ghost()`: the drawn pointer clicks the first request card and then the first rule ticket, a ribbon is drawn between them, and it is taken away again. The sentence stays in the band afterwards. The next press is the first request card that is neither tied nor left; once a card is selected the child is choosing the evidence, so nothing has the turning outline. When every card is tied or left, "Hear the result" is the next press.
+6. **The result (`board`, `end`)**, as described under "The result". The judges' board fills while the child watches and stays on the screen. The people's sentences are in speech bubbles that stay, and Florence's sentence made from the record is a standing sentence.
+
+## Review and recovery
+
+- **Earlier tries stay on show.** Every ride leaves a photograph with its caption on the rail, so the child can compare the invention as it was with each change that was tried. A click on a photograph shows it large with its caption.
+- **Every choice can be changed.** A change that was tried can be kept or taken off again; a part can be changed in the change view; a ribbon can be untied by clicking it; "Go back to the requests" is offered during the defence when nothing answers a request, and after every rosette.
+- **What deserves another look is marked, not explained.** During the defence, a request card that is neither tied nor left carries a teal dashed ring.
+- **A tie that is not true costs nothing.** The ribbon slips off, Florence says what is so, and the child ties again.
+- **Afterwards** the child can play the Showdown again from the yard map, where the first page of each run offers "Skip the instructions". Going back never removes a rosette that was earned from the record, a photograph or a discovery; the yard map shows the newest result.
 
 ## Results that must come out
 
@@ -96,40 +112,49 @@ The button "This is my invention" is at the right end of the band in the faces v
 - Every change kept changes the invention on the tower for good, through `record.setBuild()`.
 - On the yard map the invention is fixed to the tower as the child left it, with its rosette on the name board, and Pickle's face is at the loft window if Pickle rode.
 
-## Discovery Points
+## Discoveries
 
-- **Compare a request to the brief, 5 points (`show.brief`).** Earned once, when the child presses "Check it against my brief" on any request.
-- **Compare an alternative, 5 points (`show.alt`).** Earned once, when the child presses "Try this" on any request and runs the ride.
-- **Defend the design, 10 points (`show.defend`).** Earned once, when the child reaches the result with at least one request turned down, every request that was turned down tied to evidence that is true, none left unanswered, and an invention that meets the brief.
+The level calls `found(DISCOVERIES, id, { at })` from the shared discovery module at these three moments. The child sees a slip of paper with the reason; the child never sees points or a number. The numbers in brackets are the weights in the ledger and stay in code.
+
+- **`show.brief` (noticing, 5).** Awarded once, when the child has pressed "Check it against my brief" on any request and the check's line is on the screen. `at` is the brief card. The `why` sentence must say that the child set a request beside the brief before deciding. The `clue` sentence must say that each request card has a button that sets the request beside the brief.
+- **`show.alt` (testing, 5).** Awarded once, when the child has pressed "Try this" on any request, has run the ride, and the ride's result is on the screen. `at` is the new photograph on the rail. The `why` sentence must say that the child tried a request on the real tower and saw what happened. The `clue` sentence must say that a request can be tried on the tower before the child decides.
+- **`show.defend` (improving, 10).** Awarded once, when the child reaches the result with at least one request turned down, every request that was turned down tied to evidence that is true, none left unanswered, and an invention that meets the brief. `at` is the rosette. The `why` sentence must say that the child kept an invention that does what its brief says and answered each request they turned down with a rule or a photograph. The `clue` sentence must send the child to tie every request they turned down to the rule or the photograph that truly answers it.
+
+In the "My discoveries" book this level's heading is "Inventor Showdown", with these three lines in this order.
 
 ## The record
 
-Field `showdown`: `{ rides, first: { rider, facts }, tries: [ { who, change, kept } ], ties: [ { who, evidence, held } ], unanswered: [ ], final: { rider, facts, rosette } }`, where `rosette` is `'made'`, `'brief'` or `'workshop'`. `first` is written once, at the end of the first ride. Ready-made value: the first ride with Pickle lifted in by Gus; Juno's rockets tried and taken off; the low step kept; Juno tied to "gentle" and Ms Fizz to "quiet"; `rosette: 'made'`.
+Field `showdown`: `{ rides, first: { rider, facts }, tries: [ { who, change, kept } ], ties: [ { who, evidence, held } ], unanswered: [ ], final: { rider, facts, rosette } }`, where `rosette` is `'made'`, `'brief'` or `'workshop'`. `first` is written once, at the end of the first ride. The field also holds `rounds: [ { rules, build, requests: [ { who, change } ] } ]`, one entry each time the three requests are worked out (the newest six are kept); Florence's third question in the closing is built from it. Ready-made value: the first ride with Pickle lifted in by Gus; Juno's rockets tried and taken off; the low step kept; Juno tied to "gentle" and Ms Fizz to "quiet"; `rosette: 'made'`.
 
 ## Sounds
 
-The murmur of the crowd, which hushes when the starter is pressed; the tick of the winch or the sound of whichever way up is fitted; the patter of the shower and one far roll of soft thunder; Pickle's paws on the low step and his one small happy bark at the top; gasps and laughter from the crowd; the clank of a part being fitted; a silky swish for a ribbon that holds and a small "fwip" for one that slips off; a drum roll on a biscuit tin before the rosette; the chime of the Spark Tube.
+The murmur of the crowd, which hushes when the starter is pressed; the tick of the winch or the sound of whichever way up is fitted; the patter of the shower and one far roll of soft thunder; Pickle's paws on the low step and his one small happy bark at the top; gasps and laughter from the crowd; the clank of a part being fitted; a silky swish for a ribbon that holds and a small "fwip" for one that slips off; a drum roll on a biscuit tin before the rosette. The sounds of a discovery are the shared module's own.
 
 ## The four counts expected
 
-Presses that only move on: 3 ("This is my invention", "Hear the result" and the last button). Decisions: at least 6 (requests tried, kept or taken off, parts changed, and ribbons tied), usually 8. Longest wait: 6 seconds. First action: within 5 seconds.
+Presses that only move on: 3 ("This is my invention", "Hear the result" and the last button). Presses on instruction pages and held sentences: 7 in the sample play (one after each of three rides, two on the requests, one after Ms Fizz and one on the defence page). Decisions: at least 6 (requests tried, kept or taken off, parts changed, and ribbons tied), usually 8. Longest wait: 6 seconds. First press: within 5 seconds.
 
 ## The sample path for `play.mjs`
 
-With the ready-made invention after the Crash Dome: the first ride; check Juno's request against the brief; try it, watch, and take it off again; check Ms Fizz's request; try Nan Dot's low step and keep it; press "This is my invention"; tie Juno to "stairs free" (it slips), then to the photograph of the rockets; tie Ms Fizz to "quiet"; hear the result. With `--again`: keep Ms Fizz's horn, watch Pickle hide, read Nan Dot's new request, take the horn off through her "Try this"; refuse the low step and leave Nan Dot unanswered, to reach "Meets its brief".
+With the ready-made invention after the Crash Dome: the first ride; press "Next"; read the two pages, pressing "Back" once; check Juno's request against the brief; try it, watch, and take it off again; check Ms Fizz's request; try Nan Dot's low step and keep it; press "This is my invention"; press "Next" after Ms Fizz; press "Show me" on the defence page; tie Juno to "stairs free" (it slips), then to the photograph of the rockets; tie Ms Fizz to "quiet"; hear the result. With `--again`: keep Ms Fizz's horn, watch Pickle hide, read Nan Dot's new request, take the horn off through her "Try this"; refuse the low step and leave Nan Dot unanswered, to reach "Meets its brief", and then use "Go back to the requests". With `--return`: play the level a second time, use "Skip the instructions", and check that no discovery is awarded twice.
+
+The play script is written with the level and kept up with it, as section 6 of the rules says.
 
 ## Names for `?at=`
 
-`open`, `ride1`, `requests`, `check`, `try`, `defence`, `board`, `end`.
+`open`, `ride1`, `requests`, `requests.1`, `requests.2`, `check`, `try`, `keep`, `change`, `defence`, `defence.1`, `tie`, `board`, `end`. Every step and every instruction page can be opened alone.
 
 ## Finished when
 
-- The whole tower is in the tower view at every screen size, with the invention's path, the stairs, Mr Bao, the loft gate and Pickle all in view and nothing hidden by the crowd.
+- The whole tower is in the tower view at 1280 by 720 and 1366 by 768, with the invention's path, the stairs, Mr Bao, the loft gate and Pickle all in view and nothing hidden by the crowd.
 - Every way up is fitted to the real tower believably and nothing passes through the stairs, the wall or a person. The builder makes one picture of each of the six.
 - The four sets of results come out, and the requests, the checks, the captions, Florence's sentences, the judges' board and the rosette are all made from the same result.
 - Pickle is never in an invention that fails to lift, hold, be gentle or be quiet, in any path the careless mouse can find.
 - In the faces view, three request cards with two buttons each, the brief card, six photographs and the ribbons can all be read and clicked without anything lying over a face.
-- A ribbon can be tied by click and click and by dragging, and a ribbon that holds stays tied to its two ends when the picture changes size.
+- A ribbon is tied by click and then click, and a ribbon that stays tied keeps to its two ends when the picture changes size.
+- The three discoveries are awarded once each on the sample path, and each slip, pictured at the moment it appears beside the round map button, covers neither the brief card, a request card nor anything that can be pressed.
+- No instruction page or held sentence changes by itself in 30 seconds, "Show me" leaves no ribbon behind, and the `point()` rings ring their targets and stay on the screen at both sizes.
+- At every step exactly one thing has the turning outline, as the steps say, or none while the child is choosing. Nothing glows, and nothing that only tells has a pill, a box or an outline.
 
 ## The three things most likely to go wrong
 
