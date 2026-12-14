@@ -110,7 +110,13 @@ async function skipPages(H, ms = 15000) { try { await H.f.waitForFunction(() => 
   await sleep(600); const end = Date.now() + 120000 * SLOW; while (await H.W(() => !!document.body.dataset.instruct).catch(() => false)) { if (Date.now() > end) throw new Error('the instruction pages did not end');
     if (!(await H.insOnce('the instruction pages'))) await sleep(300); } return true; }
 // (backlog plan 1.5 and 1.6) what we found: "Next" on the result, "Put it in the case file", then the ranger's question held with "Next"
-async function findingStep(H) { await H.press('Next'); const file = H.f.locator('[data-found-file]').first(); await file.waitFor({ state: 'visible', timeout: 120000 * SLOW }); await sleep(2500);
+// (14 Dec 2026) in Night Cameras the result's "Next" first shows the river from the Upper Riffle to Kingfisher Pool and asks where the cameras saw
+// nothing alive (level.js alive2, step 'strip'); Kingfisher Pool is the answer meant, and the band's "Next" after it brings the finding step
+async function findingStep(H) { await H.press('Next');
+  try { await H.f.waitForFunction(() => window.wild && (window.wild.step === 'strip' || window.wild.step === 'finding' || !!document.querySelector('[data-found-file]')), null, { timeout: 20000 * SLOW }); } catch (e) { /* went on as before */ }
+  if ((await H.W(() => window.wild && window.wild.step).catch(() => '')) === 'strip') { await sleep(2000); await shot(H.page, 'cameras-the-river-strip');
+    await H.sel('.rpart[data-part="pool"]', 'Kingfisher Pool'); log('  pressed "Kingfisher Pool"'); await sleep(1500); await shot(H.page, 'cameras-the-river-strip-answered'); await H.press('Next'); }
+  const file = H.f.locator('[data-found-file]').first(); await file.waitFor({ state: 'visible', timeout: 120000 * SLOW }); await sleep(2500);
   const b = await file.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], 'Put it in the case file'); log('  pressed "Put it in the case file"');
   const hold = H.f.locator('[data-instruct="hold"]').filter({ visible: true }).first(); try { await hold.waitFor({ state: 'visible', timeout: 20000 * SLOW }); await sleep(500); const c = await hold.boundingBox(); await H.click([c.x + c.width / 2, c.y + c.height / 2], 'Next'); log('  pressed the ranger\'s "Next"'); } catch (e) { /* no question from the ranger after this level */ } }
 const SEEN = Object.fromEntries(['cameras', 'ripple', 'water', 'picture', 'board'].map((k) => [`instruct:seen:wildlife.${k}.told`, '1']));
