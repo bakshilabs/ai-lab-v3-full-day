@@ -488,7 +488,7 @@ try {
     await shot(page, 'careless-the-map-button-over-a-level');
     await viaCorner(page, 'Reserve map'); await page.waitForFunction(() => window.game.playing < 0, null, { timeout: 20000 * SLOW }); for (const xy of [[640, 300], [700, 250]]) await press(xy); await sleep(300);
     await mapReady(page); await shot(page, 'careless-map-after-leaving-cameras');
-    { const c = await page.evaluate(() => document.querySelectorAll('.view .press-corner, .press-corner-menu').length); if (c) fail(`the map shows ${c} corner buttons or lists`); }
+    { const c = await page.evaluate(() => document.querySelectorAll('.view .press-corner:not(.map-globe), .press-corner-menu').length); if (c) fail(`the map shows ${c} corner buttons or lists besides the globe`); }
     // music off and on with the map's small button, and "Start a new game" answered no
     b = await G(page); const m0 = Object.keys(b).find((k) => /^Music (on|off)$/.test(k) && b[k]); if (!m0) throw new Error('no music button on the map'); await press(b[m0]); await sleep(300);
     b = await G(page); const m1 = Object.keys(b).find((k) => /^Music (on|off)$/.test(k) && b[k]); if (!m1 || m1 === m0) fail('the music button did not change'); else await press(b[m1]); await sleep(300);
