@@ -1,5 +1,7 @@
 # Operation Surprise: the direction
 
+> **Read `docs/redesign/GAMES-7-12-UPDATE.md` first (14 December 2026).** It lists what the owner changed in games 1 to 6 after this document was written. Where the two disagree, the update wins: nothing says "trial" or "placeholder", the child never sees "points", there is no menu, a game begins with a title screen and the world map, instructions are pages with "Next" and "Back", and words are written by the Sonnet 5.5 writer.
+
 This is the written direction for game 9 of the AI Lab, for children aged 8 to 12 and designed mainly for ages 10 to 11. It is the third game of chapter 2, "Bring the City to Life". One director made every decision here: the story, the place, the cameras, the light, the activities, the pace, the sound and the placeholder words. Builders build what is written and make no design decisions of their own. Every word that a child would read is a placeholder and is labelled as one. Nothing here is built yet, and nothing is built until the owner has seen this plan.
 
 The games before this one were about towns, skies, farms, rivers and power stations. This one is about a single house. It is the smallest place in the whole world map, and it is small on purpose: the child is indoors, among one family, close to their faces, and the secret they are keeping is a happy one.

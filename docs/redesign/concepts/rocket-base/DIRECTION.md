@@ -1,5 +1,7 @@
 # Rocket Base: the direction
 
+> **Read `docs/redesign/GAMES-7-12-UPDATE.md` first (14 December 2026).** It lists what the owner changed in games 1 to 6 after this document was written. Where the two disagree, the update wins: nothing says "trial" or "placeholder", the child never sees "points", there is no menu, a game begins with a title screen and the world map, instructions are pages with "Next" and "Back", and words are written by the Sonnet 5.5 writer.
+
 Rocket Base is game 12 of the AI Lab, for children aged 8 to 12, and it is designed mainly for children of 10 and 11. It is the last game of chapter 2, "Bring the City to Life". This document is the whole direction of the game. One director made every decision here: the story, the place, the cameras, the light, the activities, the numbers, the pace, the sound and the words. Builders build what is written and make no design decisions of their own. Every word that a child would read is a placeholder written by the director, and the game labels its words as placeholders. Nothing here is built, and nothing is built until the owner has seen this plan.
 
 If you are a builder, read this document, then `BUILDER-RULES.md`, then the brief of your own level in `levels/<n>-<name>/BRIEF.md`.

@@ -261,7 +261,11 @@ const PATH = {
       await H.sel(`#targets .ring[data-name="${WHO[i]}"]`, WHO[i]); await sleep(1500); if (i < 3) { await H.f.locator('#targets .ring.feet').waitFor(); await H.sel('#targets .ring.feet', 'walk on'); } }
     await waitStep('debrief'); await sleep(1000); await shot(page, `dawn-debrief${tag}`); log('debrief cards:', await H.W(() => [...document.querySelectorAll('.dq-card')].map((e) => `${e.classList.contains('is-empty') ? '[dashed] ' : ''}${(e.querySelector('.dq-text') || e).textContent.replace(/\s+/g, ' ').trim().slice(0, 90)}`).join(' | ')));
     if (o.stopAtDebrief) return;
-    await H.pressText('#acts .btn', 'Turn the page'); await waitStep('book'); await sleep(700);
+    // (14 Dec 2026, repair pass) the debrief has two pages: "Turn the page" leads from the board to the notes page ("What happened", "What you did"),
+    // and the same button on the notes page leads on to the case notebook
+    await H.pressText('#acts .btn', 'Turn the page'); await sleep(1500);
+    if (await H.W(() => !!document.querySelector('.wd-notesboard'))) { await sleep(800); await shot(page, `dawn-debrief-notes${tag}`); await H.pressText('#acts .btn', 'Turn the page'); }
+    await waitStep('book'); await sleep(700);
     const slips = await H.W(() => window.wild.slips), ev = await H.W(() => window.wild.evidence), plan = { trout: ['trusted', 'visit'], otter: ['questioned', 'guide'], pike: ['not', 'visit'] };
     for (const [k, id] of slips.entries()) { const [sp, key] = plan[id] || [['trusted', 'questioned', 'not'][k], null]; await H.drag(await H.box(`.left .slip[data-slip="${id}"]`), await H.box(`.space[data-space="${sp}"]`), 30); await sleep(500);
       const keys = (ev[id] || []).map((e) => e.key), want = keys.includes(key) ? key : keys[0]; if (want) { await H.sel(`.card[data-slip="${id}"][data-key="${want}"]`, want); await sleep(400); } }

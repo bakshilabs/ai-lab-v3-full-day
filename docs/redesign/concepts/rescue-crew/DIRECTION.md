@@ -1,5 +1,7 @@
 # Rescue Crew: the direction
 
+> **Read `docs/redesign/GAMES-7-12-UPDATE.md` first (14 December 2026).** It lists what the owner changed in games 1 to 6 after this document was written. Where the two disagree, the update wins: nothing says "trial" or "placeholder", the child never sees "points", there is no menu, a game begins with a title screen and the world map, instructions are pages with "Next" and "Back", and words are written by the Sonnet 5.5 writer.
+
 This is the written direction for game 11 of the AI Lab, for children aged 8 to 12, designed mainly for ages 10 to 11. One director made every decision here: the story, the place, the cameras, the light, the activities, the pace, the sound and the words. Builders build what is written and make no design decisions of their own. Every word that a child would read is a placeholder and is labelled as one. Nothing here is built yet, and nothing is built until the owner has seen this plan.
 
 Rescue Crew is one of the games about doubting a machine's answer. It must also be the calmest game about an emergency that a child has ever played. Nobody in it is shown hurt, nobody is in danger of dying, nothing burns, nothing floods and there are no sirens. The emergency is a great fall of snow, which is beautiful, quiet and safe, and which still makes every decision matter because people are stuck, cold and waiting.

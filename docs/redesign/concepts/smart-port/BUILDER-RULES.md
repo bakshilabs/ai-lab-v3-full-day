@@ -1,5 +1,7 @@
 # Rules for every builder of Smart Port
 
+> **Read `docs/redesign/GAMES-7-12-UPDATE.md` first (14 December 2026).** It lists what the owner changed in games 1 to 6 after this document was written. Where the two disagree, the update wins: nothing says "trial" or "placeholder", the child never sees "points", there is no menu, a game begins with a title screen and the world map, instructions are pages with "Next" and "Back", and words are written by the Sonnet 5.5 writer.
+
 Smart Port is game 10 of the AI Lab for children aged 8 to 12. One director made every design decision: the story, the place, the look, the cameras, the words, the rules and the numbers. Builders build exactly what is written. These rules began as the rule files of Sky Routes and Robot Farm and take in what the independent reviews of Sky Routes found.
 
 Look and feel are part of the first build, not a later upgrade. A port can easily come out grey and flat. This one must come out as a bright toy box beside a living sea.

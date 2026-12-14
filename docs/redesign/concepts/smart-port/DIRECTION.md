@@ -1,5 +1,7 @@
 # Smart Port: the direction
 
+> **Read `docs/redesign/GAMES-7-12-UPDATE.md` first (14 December 2026).** It lists what the owner changed in games 1 to 6 after this document was written. Where the two disagree, the update wins: nothing says "trial" or "placeholder", the child never sees "points", there is no menu, a game begins with a title screen and the world map, instructions are pages with "Next" and "Back", and words are written by the Sonnet 5.5 writer.
+
 This is the written direction for game 10 of the AI Lab, for children aged 8 to 12, designed mainly for ages 10 and 11. It is the fourth game of chapter 2, "Bring the City to Life". One director made every decision here: the story, the place, the cameras, the light, the activities, the pace, the sound and the words. Builders build what is written and make no design decisions of their own. Every word that a child would read is a placeholder and is labelled as one. Nothing here is built yet, and nothing is built until the owner has seen this plan.
 
 The earlier games were about one machine at a time: a town plan, a shuttle, an autopilot, a farm robot, a camera, a forecaster. Smart Port is the first game about a team of machines. Its pictures are therefore full of things being passed from one to another: a box from a crane to a carrier, a paper slip from one agent to the next, a message whistling through a glass tube. The child's eye should always be able to follow one thing as it changes hands.

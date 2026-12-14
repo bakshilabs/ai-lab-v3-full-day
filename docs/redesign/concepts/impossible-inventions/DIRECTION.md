@@ -1,5 +1,7 @@
 # Impossible Inventions: the direction
 
+> **Read `docs/redesign/GAMES-7-12-UPDATE.md` first (14 December 2026).** It lists what the owner changed in games 1 to 6 after this document was written. Where the two disagree, the update wins: nothing says "trial" or "placeholder", the child never sees "points", there is no menu, a game begins with a title screen and the world map, instructions are pages with "Next" and "Back", and words are written by the Sonnet 5.5 writer.
+
 This is the written direction for game 8 of the AI Lab, for children aged 8 to 12 and designed mainly for ages 10 to 11. It is the second game of chapter 2, "Bring the City to Life". One director made every decision here: the story, the place, the cameras, the light, the activities, the pace, the sound and the words. Builders build what is written and make no design decisions of their own. Every word that a child would read is a placeholder and is labelled as one. Nothing here is built yet, and nothing is built until the owner has seen this plan.
 
 Robot Farm is about a few robots on open ground, Wildlife Detective is about quiet looking on a river, and Power City is about a whole city seen from a control room. Impossible Inventions is different from all three on purpose. It is small, crowded and funny. The whole game happens in one yard that a child could walk across in a minute, everything in it is hand-made and slightly ridiculous, and the hour follows one object, the child's own invention, from a card on a board to a real machine on a real building.
