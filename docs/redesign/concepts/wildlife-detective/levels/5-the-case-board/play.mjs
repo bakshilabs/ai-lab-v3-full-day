@@ -2,7 +2,7 @@
 // pixel positions, inside a frame, as the joined game will hold it. Saves pictures to pictures/play/ and makes a contact sheet of them
 // (pictures/play/sheet.jpg, copied to pictures/sheet.jpg for the default run).
 //   node play.mjs [--again] [--size 1024x768] [--record ready|empty|alt]
-// --again plays the try-again path: card 7 first goes on "Fits" under the pipe theory, the child weighs, answers "Yes, I will move it",
+// --again plays the try-again path: card 7 first goes on "Fits" under the pipe theory, the child weighs, answers "Move it",
 // moves it, and weighs again; then the path goes on as before.
 // It prints every page error, the record, the four counts, the frame messages and the words of the last button (set by ?next=).
 // It serves docs/redesign on port 8826 and stops the server at the end.
@@ -30,10 +30,10 @@ const t0 = Date.now(), secs = () => ((Date.now() - t0) / 1000).toFixed(1);
 try {
   const page = await browser.newPage({ viewport: { width: W, height: H } }); page.setDefaultTimeout(90000);
   page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)); });
-  await page.goto(`${BASE}${LEVEL}?plain`); await page.evaluate(([kind, alt]) => { try { localStorage.removeItem('wildlife.v1'); if (kind === 'alt') localStorage.setItem('wildlife.v1', JSON.stringify(alt)); } catch (e) { /* none */ } }, [REC, ALT]);
+  await page.goto(`${BASE}${LEVEL}?plain`); await page.evaluate(([kind, alt]) => { try { localStorage.removeItem('wildlife.v1'); localStorage.setItem('instruct:seen:wildlife.board.told', '1'); if (kind === 'alt') localStorage.setItem('wildlife.v1', JSON.stringify(alt)); } catch (e) { /* none */ } }, [REC, ALT]);
   await page.goto(`${BASE}/__frame.html`);
   const fr = page.frameLocator('#f'), frame = () => page.frame({ url: /5-the-case-board\/index\.html/ });
-  await page.waitForFunction(() => { const f = document.getElementById('f'); return f && f.contentWindow && f.contentWindow.wild && f.contentWindow.wild.ready; }, null, { timeout: 90000 });
+  await page.waitForFunction(() => { const f = document.getElementById('f'); const w = f && f.contentWindow && f.contentWindow.wild; return w && (w.ready || w.step === 'arriving' || w.step === 'told'); }, null, { timeout: 90000 });
   const wild = (fn, a) => frame().evaluate(fn, a);
   const step = () => wild(() => window.wild.step);
   const until = async (fn, what, ms = 30000) => { const end = Date.now() + ms; while (Date.now() < end) { if (await wild(fn)) return true; await page.waitForTimeout(120); } problems.push(`waited too long for ${what}`); return false; };
@@ -51,6 +51,10 @@ try {
   const pinsNow = () => wild(() => window.wild.board().pins);
   const pinCard = async (k, where) => { await drag(card(k), strip(where), `card ${k} to ${where}`); const p = await pinsNow(); const [t, s] = where.split(':'); if (!p[k] || p[k].theory !== t || p[k].strip !== s) problems.push(`card ${k} did not pin on ${where}`); };
 
+  // (backlog plan 8.1 and 12, 14 Dec 2026) a click on the board ends the cards' arrival; the instruction pages are marked read above, so their first page offers "Skip the instructions"
+  if ((await step()) === 'arriving') { await page.waitForTimeout(1500); await glide(W / 2, H / 3); await page.mouse.down(); await page.mouse.up(); console.log(`${secs()}s  click the board, to end the arrival`); }
+  { const sk = fr.locator('[data-instruct="skip"]'); try { await sk.waitFor({ state: 'visible', timeout: 30000 }); await click(sk, 'Skip the instructions'); } catch (e) { problems.push('no "Skip the instructions" on the first page'); } }
+  await until(() => window.wild.ready && !document.body.dataset.instruct, 'the board to be ready after the instructions');
   console.log(`${secs()}s  ready; first action allowed at ${(await wild(() => window.wild.counts.firstAction))} s after the page started`);
   await page.waitForTimeout(600); await shot('the-room');
   // a look at a card's sentence under the pointer
@@ -66,14 +70,15 @@ try {
   // weigh
   await click(button('Weigh the theories'), 'Weigh the theories');
   if (AGAIN) { await until(() => window.wild.step === 'ask', 'Florence to ask'); await shot('florence-asks-once'); console.log(`        Florence: ${await wild(() => window.wild.florence())}`);
-    await click(button('Yes, I will move it'), 'Yes, I will move it'); await pinCard(7, 'pipe:not'); await shot('card-7-moved');
+    await click(button('Move it'), 'Move it'); await pinCard(7, 'pipe:not'); await shot('card-7-moved');
     await click(button('Weigh the theories'), 'Weigh the theories'); }
   await page.waitForTimeout(1200); await shot('weighing');
   await until(() => window.wild.step === 'stamp', 'the weighing to end'); await page.waitForTimeout(500); await shot('weighed');
   console.log(`        Florence: ${await wild(() => window.wild.florence())}`);
   { const c = await wild(() => window.wild.check()); for (const t of Object.keys(c.nets)) if (c.nets[t] !== Math.round(c.shown[t]) || c.steps[t] !== Math.abs(c.nets[t])) problems.push(`after weighing, ${t}: board ${c.nets[t]}, height ${c.shown[t]}, markers ${c.steps[t]}`);
     const said = await wild(() => window.wild.florence()); if (!said.includes(c.words.split('.')[0])) problems.push('Florence does not say what the board shows'); }
-  await page.waitForTimeout(3800); await shot('florence-asks-for-the-stamp'); console.log(`        Florence: ${await wild(() => window.wild.florence())}`);
+  // (backlog plan 12.3) the board's words are held with "Next" before Florence asks for the stamp
+  await click(fr.locator('[data-instruct="hold"]'), 'Next, after the board\'s words'); await page.waitForTimeout(800); await shot('florence-asks-for-the-stamp'); console.log(`        Florence: ${await wild(() => window.wild.florence())}`);
   // one machine answer not to trust, and the card that shows why (if the child's own record has no reason for the pike, another slip)
   const tries = [['pike', [3]], ['report', [3, 5, 6, 8, 9, 10]], ['tracker', [5]], ['buoy', [8, 6]], ['meadow', [9]]]; let stamped = false;
   for (const [slip, ks] of tries) {

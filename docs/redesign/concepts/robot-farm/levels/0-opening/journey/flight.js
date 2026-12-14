@@ -19,6 +19,9 @@ const smooth = (t) => { t = clamp(t); return t * t * t * (t * (t * 6 - 15) + 10)
 
 // ---- the times, in seconds after the press at normal speed. The farmyard part of the landing (level.js) takes LAND more, so the whole wait is 11 seconds
 export const TIMES = { lift: 0.25, dive: 2.1, fly: 8.25, veil0: 7.7, hand: 8.6, land: 2.4, words2: 4.3 };
+// (coordinator's decision, 14 Dec 2026) the turn from the north-facing map camera to the chase camera behind the southbound taxi happens while the white
+// cloud veil covers the whole picture: the veil rises from cloud0 to cloud1, stays whole until cloud2 and clears by cloud3; the camera changes at swap
+export const CLOUD = { cloud0: 0.35, cloud1: 0.8, swap: 1.0, cloud2: 1.25, cloud3: 1.75 };
 // ---- where things are on the world map (its units: one square is 6) ---------------------------------------------------------------------------------
 const FARM = [wx(-32), wz(15)];                                  // the middle of the Robot Farm plot; the farm's own units are the map's, from this middle
 const YARD = [FARM[0] + 6, FARM[1] - 15];                         // the farmyard (layout.js: the yard is at (6, -15) in the farm's units)
@@ -92,7 +95,7 @@ export function makeJourney({ words, colour, onWords, onHand, wait = false, note
   function setT(t) { T = t; const u = clamp((t - TIMES.lift) / (TIMES.fly - TIMES.lift)), q = way.at(u), y = height(u), K = lerp(MAPK, FLYK, smooth(t / TIMES.dive));
     T0.position.set(q.x, y, q.z); T0.rotation.y = q.h + Math.sin(u * Math.PI * 3) * 0.04; T0.rotation.z = -Math.sin(Math.min(1, t / 1.2) * Math.PI) * 0.06; T0.scale.setScalar(K);
     taxi.spin(going ? clamp(t / 0.5) : 0.15);
-    const C = chase([q.x, y, q.z], q.h), e = smooth(t / TIMES.dive), w = smooth((u - 0.78) / 0.22);
+    const C = chase([q.x, y, q.z], q.h), e = t < CLOUD.swap ? 0 : 1, w = smooth((u - 0.78) / 0.22);
     let eye = mix3(M0.eye, C.eye, e), at = mix3(M0.at, C.at, e), fov = lerp(M0.fov, C.fov, e);
     eye = mix3(eye, END.eye, w); at = mix3(at, END.at, w); fov = lerp(fov, END.fov, w);
     s.eye = eye; s.at = at; s.fov = fov; cam.far = 2400; cam.near = clamp(Math.hypot(eye[0] - at[0], eye[1] - at[1], eye[2] - at[2]) / 120, 0.5, 4);
@@ -100,7 +103,8 @@ export function makeJourney({ words, colour, onWords, onHand, wait = false, note
     farmSun.intensity = FARM_LIGHT * (1 - e);   // (proud plan O1) only on the world map; gone once the taxi has dived
     setSun(lerp(MAP.at[0], q.x, e), lerp(MAP.at[2], q.z, e), lerp(330, HALF, e));
     for (const p of signs) p.hide = going;
-    if (veil) veil.style.opacity = String(smooth((t - TIMES.veil0) / (TIMES.hand - TIMES.veil0)));
+    const cloud = t < CLOUD.cloud2 ? smooth((t - CLOUD.cloud0) / (CLOUD.cloud1 - CLOUD.cloud0)) : 1 - smooth((t - CLOUD.cloud2) / (CLOUD.cloud3 - CLOUD.cloud2));
+    if (veil) veil.style.opacity = String(Math.max(cloud, smooth((t - TIMES.veil0) / (TIMES.hand - TIMES.veil0))));
     if (going) { const n = t < TIMES.words2 ? 1 : 2; if (n !== said) { said = n; onWords(n); } }
     if (going && t >= TIMES.hand && !handed) { handed = true; onHand(); } }
   // every town sign is kept wholly inside the picture, whatever the window's size (inside the joined game it is 40 pixels shorter): a sign that would
@@ -135,7 +139,7 @@ export function makeJourney({ words, colour, onWords, onHand, wait = false, note
     jump(t) { going = true; held = true; setT(t); }, release() { held = false; },
     signAt: (id) => SIGN_ID[id] || null, arr, world,
     // for checking only (backlog plan 2.2): the taxi's heading and the camera's heading, in radians, at the moment shown
-    headings: () => ({ taxi: T0.rotation.y, cam: Math.atan2(s.at[0] - s.eye[0], s.at[2] - s.eye[2]) }) };
+    headings: () => ({ taxi: T0.rotation.y, cam: Math.atan2(s.at[0] - s.eye[0], s.at[2] - s.eye[2]), veil: veil ? +veil.style.opacity : 0 }) };
   return api;
 }
 

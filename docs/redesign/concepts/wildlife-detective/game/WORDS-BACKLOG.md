@@ -975,3 +975,38 @@ The lead-in sentence, the thanks and the “Give me a hint” button are shared 
 ## Totals
 
 131 items written. Items from the plan’s section 14 list: F1 to F5, R1 to R4, D1 to D32, N1 to N8, P1 to P12 (and P9b), W1 to W5 (and E1), G1 to G8, B1 to B8, C1 to C20, Q1 to Q14, X1. Extra items I added for words the plan names without a number: K1 to K8 (the case file), V1, T1, E1, E2, J1.
+
+## Added 14 December (second list)
+
+Written for the open items in `docs/redesign/concepts/wildlife-detective/game/NEW-WORDS.md` ("Words still missing after the backlog plan"). Every text inside quotation marks is to be used exactly as it stands, with the curly quotes. Nothing here changes code.
+
+Not written again, because it is already answered: the raking sentence of The Rescue Plan is in the game (`W.floRake`, from `WORDS-WRITTEN.md`).
+
+### 1. Follow Ripple, the postcard of the stop at the ripples
+
+- **Where.** The postcard made at the ripples, in place of Florence's sentence from the fork. The postcards are 112 pixels wide and the words wrap.
+- **Final words.** "We saw fresh ripples leading upstream." (6 words)
+- **Forms.** One form.
+
+### 2. Follow Ripple, the postcard of the stop at the Upper Riffle
+
+- **Where.** A new postcard made when the canoe reaches the Upper Riffle.
+- **Final words.** "Ripple was fishing at the Upper Riffle." (7 words)
+- **Forms.** One form.
+
+### 3. Follow Ripple, P4 for the first glide from the Otter Holt
+
+- **Where.** The plain white words where the arrow plate was, while the canoe leaves the Otter Holt for the first time.
+- **Final words.** "The ranger is paddling away from the Otter Holt." (9 words)
+- **Forms.** One form. The glide back to the holt keeps "The ranger is paddling back to the Otter Holt."
+
+### 4. Follow Ripple, the postcard `pcPool` without the time
+
+- **Where.** The postcard made at Kingfisher Pool, in place of "Kingfisher Pool, 20:55. No otter. Green weed on the paddle."
+- **Final words.** "At Kingfisher Pool there was no otter, and there was green weed on the paddle." (15 words)
+- **Forms.** One form.
+
+### 5. Rain on the River, E2
+
+- **Where.** Florence's band in Rain on the River, where E2 asked for "Buoy 3’s answer on the screen is a machine’s answer, and we can check it."
+- **Decision.** No new words. Page 3 (W3) already says "Buoy 3 says the oxygen in Kingfisher Pool is good. We can check what Buoy 3 says." That says the same thing, so E2 is dropped for this level and W3 is the one place that says it.

@@ -1024,3 +1024,61 @@ Page 2:
 - Item 90: "Keep it" and "Pull it up" replace "Keep" and "Pull" in the supper questions.
 - Item 94: the second and third answers use a small green seedling.
 - Item 104: the words already on the orchard boards.
+
+## Added 14 December (second list)
+
+Written for the open items in `docs/redesign/concepts/robot-farm/NEW-WORDS.md` ("Water Predictor, the watering at dawn" and "Words still missing after the backlog build"). Every text inside quotation marks is to be used exactly as it stands, with the curly quotes. Parts in curly braces are filled in by the game. Nothing here changes code.
+
+Not written again, because they are already answered: the red apple in the shadow that was labelled something other than "Ripe" is the fourth form of item 21 in `QUIZ-WORDS.md`; Nell's sentence about watering early (item 32) and the new caption for the night (item 33) are in the backlog above; the three Weed Hunt place labels are in `WORDS-WRITTEN.md`; and the count "{n} of 6 plants have a plan" (item 103) is already written.
+
+### Water Predictor, step label for the night and the morning (NEW-WORDS "dawn" item 3)
+
+- **Where.** The step label that now covers the night and the morning (`stepNight`, today "The night").
+- **Final words.** "The night and the morning"
+- **Forms.** One form. It is a label, so it has no full stop.
+
+### 1. Water Predictor, the forecast sign on a sunny day (NEW-WORDS second list, item 1)
+
+- **Where.** The sign at the top left of the picture, beside the picture of the sun, on Saturday and on a sunny Sunday. It matches item 45, "Rain this evening: beds 5 and 6".
+- **Final words.** "Dry this evening: no rain on any bed" (8 words)
+- **Forms.** One form.
+
+### 2. Weed Hunt, stage one, what to do after the instruction pages (item 2)
+
+- **Where.** Florence's band, after the three instruction pages. It is said together with the sentence about Digby's lamp (item 101), and comes after it.
+- **Final words.** "Click a plant in the hot sun, then choose “Keep it” or “Pull it up”." (15 words)
+- **Forms.** One form.
+
+### 3. Training Table, Kit's peppers, the name of a try with one page swapped (item 3)
+
+- **Where.** The strip of earlier tries (item 102), when exactly one page of Kit's book was swapped.
+- **Final words.** "1 page swapped"
+- **Forms.** Two forms with the form already written: for one page, "1 page swapped"; for several pages, "{n} pages swapped".
+
+### 4. Training Table, Kit's peppers, the board "Ask Grandad Joe" (item 4)
+
+- **Where.** The last line of the result's signs in part three.
+- **Final words.** "Ask Grandad Joe: {n} peppers"
+- **Forms.** For none, which is what part three always shows because Pip is never unsure there: "Ask Grandad Joe: no peppers". For one: "Ask Grandad Joe: 1 pepper".
+
+### 5. Training Table, parts one and two, the sentence about the ring on a wrong tomato (item 5)
+
+- **Where.** Florence's band at the first result (`W.inspect`), replacing "Click a tomato with a red ring to see why Pip got it wrong."
+- **Final words.** "Click a tomato with a dashed ring to see why Pip got it wrong." (13 words)
+- **Forms.** One form. It names the dashes and not a colour, so the builder may make the ring teal. TO CHECK: the sentence "Click a tomato with a pale blue ring to see why Pip asked." (`W.askedOnly`) names a colour that could be mistaken for teal, so the builder may prefer to change that sentence to "Click a tomato with a pale ring to see why Pip asked." only if the two rings look alike.
+
+### 7. Training Table, part two, Nell's speech bubble (item 7)
+
+- **Where.** Nell's bubble, shown for five seconds when she sets down the crate of Midnight tomatoes. The first instruction page keeps "These are Midnight tomatoes. They are purple when they are ripe."
+- **Final words.** "I have brought the Midnight tomatoes." (6 words)
+- **Forms.** One form. The bubble no longer repeats the page.
+
+### 8. Harvest Supper, the button that opens Florence's questions (item 8)
+
+- **Where.** The button before the questions (`W.threeQ`, today "Florence's three questions").
+- **Final words**, by how many questions are asked:
+  - three: "Florence's three questions"
+  - two: "Florence's two questions"
+  - one: "Florence's question"
+  - none: "The teacher's question"
+- **Forms.** The four forms above. The "none" form is the button that goes straight on to the teacher's question, which the game already calls "the teacher's question".
