@@ -111,12 +111,15 @@ If any answer is not a plain yes, write down exactly what stands in the way, rep
 
 Your yes is a first filter only. A design agent that did not build the game judges the proud test from the game's pictures and writes `game/PROUD-PLAN.md`, which a builder then carries out. An independent reviewer will also judge the contact sheets, and then play the joined game with the mouse, once straight through, once carelessly and once going back into levels from the house map. Their repairs are instructions.
 
-## 9. The builder of the house has four more duties
+## 9. The builder of the house has six more duties
 
 1. Prove every "result that must come out" in every brief with `house/nook-check.mjs`, run by plain Node, together with the largest and smallest number of clue cards each level can add, and list the results in `house/README.md`.
 2. Deliver the eight postcards named in section 14 of the direction, and rework the house until each is a picture to be proud of, before any level is started.
 3. Give `house/alive.js` an answer for every kind of thing the house can draw, so that no level has anything dead in it.
 4. Make the house open in each of the five ways the levels need (from inside a room, from above, from the hall floor looking up, from the side, and whole) and show each opening in a postcard.
+
+5. Write the ledger `house/discoveries.js` in the form the discovery module's README gives, with the fifteen events named in the five mini-games' briefs, their kinds, and the writer's sentences D1 to D15 and D1c to D15c from `WORDS-WRITTEN.md`; the module must load it without a warning. Build no meter.
+6. Build the said slip (`house/said.js`) and the Sensor Vision button in its place at the bottom left of the picture, and show both in a postcard with a discovery slip at the top, to prove that none of the three covers another or anything pressable.
 
 ## 10. The builder of the joined game has nine more duties
 

@@ -114,7 +114,7 @@ All three can be earned on a later play from the house map. Nothing waits for th
 3. "Anything you leave, the house will ask you about as it happens. The house waits a little while you choose."
 4. W22, with a teal pointing ring round the place in the band where "Pause" will stand.
 
-**Held sentences.** The two about 12 clues; "Nothing is set yet. The house will ask you about everything as it happens. Start when you are ready."; W23 for the whole of the half hour; "With Nook off, nothing is collected. The house cannot help either. You can switch it back on.", which appears when the child pulls the lever and stays until the child's next press, after which W23 returns; and "This time the quiet minutes go by faster.", which stands in place of W23 for the first ten seconds of a repeat only if the child presses nothing, because it is said at the press of "Change the house and run it again" and stays through part one.
+**Held sentences.** The two about 12 clues; "Nothing is set yet. The house will ask you about everything as it happens. Start when you are ready."; W23 for the whole of the half hour; "With Nook off, nothing is collected. The house cannot help either. You can switch it back on.", which appears when the child pulls the lever and stays until the child's next press, after which W23 returns; and "This time the quiet minutes go by faster.", which is said at the press of "Change the house and run it again" and stays in part one until the child's next press.
 
 ## The next press
 

@@ -78,6 +78,8 @@ body[data-dq="on"] .say:empty, body[data-dq="on"] #say:empty { display: none; }
 .dq-picans { display: flex; flex-direction: column; min-width: 180px; padding: 0; overflow: hidden; background: #fff; border: 6px solid var(--ui-sun); outline: 2px solid var(--ui-ink); outline-offset: 0; }
 .dq-picans .dq-pic { display: block; padding: 6px 8px; }
 .dq-picans .dq-bar { display: block; padding: 6px 10px 7px; background: var(--ui-sun); font: 700 17px/1.2 var(--ui-body); }
+/* (14 Dec 2026) the tiles of a row are stretched to the tallest; the label bar takes the rest of the height, so a one-line label is filled like a two-line one */
+.dq-picans .dq-bar { flex: 1 0 auto; }
 /* after another answer: pale cream with a dashed ink edge, and it cannot be clicked again. There is no cross, no red and no buzz */
 .dq-ans.is-other { background: var(--dq-cream); border: 3px dashed var(--ui-ink); outline: 0; box-shadow: none; transform: translateY(4px); cursor: default; color: var(--ui-ink); }
 .dq-ans.is-other .dq-bar { background: var(--dq-cream); }

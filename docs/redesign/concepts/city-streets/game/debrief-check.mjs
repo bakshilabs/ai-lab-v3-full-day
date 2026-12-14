@@ -1,7 +1,7 @@
 // Plays the Mission Debrief and Florence's three questions of City Streets with the mouse and saves pictures of them in pictures/debrief/ (7 Dec 2026).
 // Every click is a real mouse click at the place where the button, the card or the answer is on the screen.
 //   node debrief-check.mjs played    the whole game at 1280 by 720 from step 7 with its ready-made record: the debrief, a card under the pointer and enlarged,
-//                                    question 1 with two other answers ("Try again" between them), question 2 answered, question 3 with "Go on" after a hint,
+//                                    question 1 with two other answers (Florence then shows the answer she meant), question 2 answered, question 3 with "Go on" after a hint,
 //                                    then the Goal board, the bridge and the end of the game, and the record afterwards
 //   node debrief-check.mjs empty     the closing as it stands in the game (1280 by 680) with an empty record on the device
 //   node debrief-check.mjs skipped   the same with a record in which Plan the Bus Route and Traffic Detective were not played; "Skip the questions" on question 1
@@ -57,8 +57,10 @@ try {
     await clickAt('.dq-card[data-card="shuttle"]'); await shot('played-03-card-enlarged', 600); await p.mouse.click(200, 300); await p.waitForTimeout(500);
     await hover('.cs-rail'); await shot('played-04-rail-under-pointer', 150);
     await press("Florence's three questions"); await step('q1'); await shot('played-05-q1-asked');
-    await answer(0); await shot('played-06-q1-other-hint-two-buttons', 600); await press('Try again'); await shot('played-07-q1-try-again', 400);
-    await answer(1); await shot('played-08-q1-second-other', 900); await press('Next question'); await step('q2'); await shot('played-09-q2-asked');
+    // (14 Dec 2026, shared sheet) no "Try again" since 12 Dec: after another answer the other answers stay pressable beside "Go on"; after a second other
+    // answer Florence shows the answer she meant herself, and "Next question" goes on
+    await answer(0); await shot('played-06-q1-other-hint', 600);
+    await answer(1); await shot('played-08-q1-second-other-meant-shown', 1300); await press('Next question'); await step('q2'); await shot('played-09-q2-asked');
     await answer(0); await shot('played-10-q2-meant-reward', 1300); await press('Next question'); await step('q3'); await shot('played-11-q3-asked');
     await answer(2); await shot('played-12-q3-other-hint', 600); const t0 = Date.now(); await press('Go on'); await step('goals'); console.log('  "Go on" reached the Goal board in', Date.now() - t0, 'ms (the cut between views takes about half a second)');
     await shot('played-13-after-go-on-goal-board', 800); console.log('  quiz in the record:', JSON.parse(await record()).quiz);
