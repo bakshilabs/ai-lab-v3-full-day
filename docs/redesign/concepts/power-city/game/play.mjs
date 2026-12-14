@@ -319,6 +319,12 @@ try {
       await H.step('end', 60000); await sleep(1200); await home(page, H, 0); const col = JSON.parse(await page.evaluate(() => window.game.record())).colour; if (col !== 'violet') fail(`the map's record shows ${col}, not violet`); }
     // Battery Boss again, left half-way through by the "City map" button: the record and the map must not change
     { const before = await page.evaluate(() => window.game.record()); const L = await clickPlate(page, 3, 'back-battery'); const H = hand(page, L); await chip(L, 3); await sleep(2500);
+      // (14 Dec 2026) the level now begins in the jar hall with the practice and the plan's pages (the skip when it is offered): pressed through, as in
+      // PATH[3], until the jobs can be hung
+      for (let k = 0; ; k++) { if (await H.E(() => window.pc.step === 'hang' && !document.body.dataset.instruct)) break; if (k > 80) throw new Error('Battery Boss again: the practice did not end');
+        const b = (await H.box('[data-instruct="skip"]:visible')) || (await H.box('[data-instruct="next"]:visible, [data-instruct="last"]:visible')) || (await H.box('.panel.ptry')) || (await H.box('[data-instruct="showme"]:visible'));
+        if (b) await H.click(b, 'the practice, again'); await sleep(900); }
+      await sleep(800);
       await H.drag(await H.box('.job[data-job="trams"]'), await H.box('.hook[data-i="0"]')); await sleep(500); await shot(page, 'back-battery-half-way');
       const cm = await cornerAt(page, 'City map'); if (!cm) throw new Error('no "City map" in the corner button'); await page.mouse.move(cm[0], cm[1], { steps: 10 }); await sleep(200); await page.mouse.down(); await sleep(70); await page.mouse.up();
       await mapReady(page); await shot(page, 'back-map-after-leaving-battery-half-way'); const after = await page.evaluate(() => window.game.record()); if (JSON.parse(before).battery && JSON.stringify(JSON.parse(before).battery.jobs) !== JSON.stringify(JSON.parse(after).battery.jobs)) fail('leaving Battery Boss half-way changed the kept plan'); }

@@ -184,7 +184,10 @@ const PATH = {
     await H.ready(['find', 'compare', 'ask']);
     if ((await H.W(() => window.wild.step)) === 'find') { await sleep(600); await shot(page, `ripple-the-riffle${other ? '-again' : ''}`); for (const w of ['Flash', 'Old Grey', 'A trout']) await H.press(w); await H.ready(['compare', 'ask']); }
     if ((await H.W(() => window.wild.step)) === 'compare') for (const w of ['Food', 'Quiet', 'A safe holt', 'Good water']) await H.press(w);
-    await H.ready('ask'); await sleep(600); await H.sel('button[aria-label^="Food:"]', 'the answer Food'); await H.ready('result'); await sleep(900); await shot(page, `ripple-result${other ? '-again' : ''}`); },
+    await H.ready('ask'); await sleep(600); await H.sel('button[aria-label^="Food:"]', 'the answer Food');
+    // (14 Dec 2026, backlog plan 5.3) Florence replies to the answer (step 'answered') with "Choose again" and "Next"; the result comes on "Next"
+    await H.step(['answered', 'result']); if ((await H.W(() => window.wild.step)) === 'answered') { await sleep(900); await shot(page, `ripple-florence-replies${other ? '-again' : ''}`); await H.press('Next'); }
+    await H.ready('result'); await sleep(900); await shot(page, `ripple-result${other ? '-again' : ''}`); },
   async 3(page, L, H) { const press = (w) => H.pressText('#acts button', w);
     const sample = async (point, last) => { await H.ready('deck'); await H.sel(`.ring[data-name="${point}"]`, point); await H.ready('bank'); await H.drag(await H.box('.grip'), await H.box('.ring[data-name="dipRing"]')); await H.ready('bankFull'); await press('Back to the lab'); if (!last) await H.ready('deck'); };
     const standOne = async () => { await H.ready('bench'); await H.drag(await H.box('.grip'), await H.box('.ring[data-name="stand"]')); };

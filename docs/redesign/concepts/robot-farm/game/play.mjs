@@ -236,15 +236,17 @@ const PATH = {
     const empty = async () => H.click((await H.T()).empty, 'the grass');
     const away = async () => { await H.move(H.at((await H.T()).empty), 8); await sleep(150); };
     const tray = async (w) => { const t = await H.T(); const i = t.trayWords.findIndex((x) => x.includes(w)); if (i < 0) throw new Error(`no button ${w}`); await H.click(t.tray[i], w); };
-    const choose = async (w) => H.click((await H.T())[w], w);
+    const choose = async (w) => H.click(await tgt(w), w);
     // (backlog plan 5.4) "Next" in the band: after choosing what Drip learns from, and Florence's sentences that wait for it (hold); then the beds take presses again
     const next = async (why, sec = 20) => { const t0 = Date.now(); for (;;) { const t = await H.T(), i = (t.trayWords || []).findIndex((x) => x === 'Next'); if (i >= 0) { await H.click(t.tray[i], `${why}: Next`); await sleep(600); return true; }
       if (Date.now() - t0 > sec * 1000 * SLOW) { log(`no "Next" for ${why}`); return false; } await sleep(200); } };
     const unheld = () => H.until(() => { const s = window.farm.state(); return !s.holding && !s.busy; }, 'the beds to take presses again', 30);
-    const hang = async (k) => { await H.click((await H.T())[`hang-${k}`], `hang ${k}`); await sleep(500); };
-    const card = async (k) => { await H.click((await H.T())[`flag${k}`], `flag ${k}`); await H.until(() => { const s = window.farm.state(); return s.close === 'card' && s.card && !s.busy; }, 'the card', 20); await sleep(300);
+    // (14 Dec 2026) a flag, a hook or a choice is missing from the targets while the camera glides back from a bed (the tags are hidden then): wait for it
+    const tgt = async (name, sec = 20) => { const t0 = Date.now(); for (;;) { const xy = (await H.T())[name], s = await st(); if (xy && !s.busy) return xy; if (Date.now() - t0 > sec * 1000 * SLOW) return xy; await sleep(200); } };
+    const hang = async (k) => { await H.click(await tgt(`hang-${k}`), `hang ${k}`); await sleep(500); };
+    const card = async (k) => { await H.click(await tgt(`flag${k}`), `flag ${k}`); await H.until(() => { const s = window.farm.state(); return s.close === 'card' && s.card && !s.busy; }, 'the card', 20); await sleep(300);
       const cb = (await H.T()).card, W = await H.E(() => innerWidth); await H.click([cb && cb[0] > W / 2 ? 60 : W - 60, 300], 'away from the card'); await H.until(() => { const s = window.farm.state(); return !s.close && !s.busy; }, 'the card to close', 20); };
-    const goOn = async () => { const b = await st(); await H.click((await H.T()).go, 'Let tomorrow come'); await sleep(400); const s = await st(); if (/not checked every bed/.test(s.say)) await H.click((await H.T()).go, 'Let tomorrow come'); return b.tries.sat + b.tries.sun; };
+    const goOn = async () => { const b = await st(); await H.click(await tgt('go'), 'Let tomorrow come'); await sleep(400); const s = await st(); if (/not checked every bed/.test(s.say)) await H.click((await H.T()).go, 'Let tomorrow come'); return b.tries.sat + b.tries.sun; };
     const result = async (name, had) => { await H.until((h) => { const s = window.farm.state(); return s.tries.sat + s.tries.sun > h && s.result && !s.busy && s.signs.length >= 5; }, 'the result', 60, had); await sleep(500); await shot(page, name); };
     await probe(1); await empty(); await probe(3); await empty(); await card(5); await result('water-first-result', await goOn());
     await tray('Change the flags'); await sleep(600);
