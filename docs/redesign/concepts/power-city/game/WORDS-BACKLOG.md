@@ -216,3 +216,58 @@ These repair existing words, as the task asked.
 4. To check, section 5, the second sentence over the world map: the plan's shared section makes the Finished signs follow the record, which is option c in `QUESTIONS.md` 14, but the owner has not chosen an option.
 5. To check, W22: "Leave the jars" is my best name; "Rest" meant the jars stay as they are. If it does not fit the plate, the plate is made wider, not the name shortened.
 6. To check, W66: the plan asks for the reply to name what the child chose, so the longest form is close to the 60-word limit.
+
+## Added 14 December
+
+Written for the places that `NEW-WORDS.md` items 6 to 9 name, and for two sentences that are wrong for some nights. Every text inside quotation marks is to be used exactly as it stands, with the curly quotes. Parts in curly braces are filled in by the game. Nothing here changes code.
+
+### A. Weather Watch, the sentence about the "not sure" parts swaying (NEW-WORDS item 6)
+
+- **Where.** Weather Watch, the sky cards step, third opening page (plan section 9.2). The first sentence of the present `W.cards` stays as the first line of the page, and this sentence is the second line. Florence points at the sky cards while she says it.
+- **Final words.** "A part that sways and says “not sure” is a part the Forecaster cannot guess well." (16 words)
+- **Forms.** One form. The page then reads: "The Forecaster has guessed tomorrow’s sky in four parts. A part that sways and says “not sure” is a part the Forecaster cannot guess well."
+
+### B. Blackout Challenge, the names of places inside a sentence (NEW-WORDS item 7)
+
+- **Where.** `levels/5-blackout-challenge/level.js`, `W.prPlaces` and `W.prBoth`, in the places where the practice sentence W51 names {places}. These are for use inside a sentence, with a lower-case start, joined with commas and a last "and". The plate names in `W.names` stay as they are on the plates.
+- **Final words**, by the code's keys:
+  - `hospital`: "the hospital"
+  - `homes`: "the homes"
+  - `water`: "the water tower"
+  - `trams`: "the tram depot"
+  - `glasshouses`: "the glasshouses"
+  - `wheel`: "the Big Wheel"
+  - `stadium`: "the stadium"
+  - `turbines`: "the turbines"
+  - `jarHall`: "the Jar Hall"
+- **Forms.** One place: "The cost was that the tram depot had to wait." Two places: "the tram depot and the Big Wheel". Three or more: "the tram depot, the glasshouses and the Big Wheel". The verb "had to wait" fits one place or many, so W51 needs no other change.
+
+### C. Mission Debrief, question 3, the evidence when nothing waited (NEW-WORDS item 8)
+
+- **Where.** `levels/6-closing/debrief-pc.js`, question 3, in the place under Nurse Bao and Coach Dara, shown only when the child asked no place to wait during the storm.
+- **Final words.** "You asked no place to wait in the storm." (9 words)
+- **Forms.** One form. It is plain words with no box, and no tick, dash or cross.
+
+### D. Mission Debrief, question 3, the names in Florence’s reply (NEW-WORDS item 9)
+
+- **Where.** `levels/6-closing/debrief-pc.js`, `THE`, used in the reply W66 ("You asked the people and chose: {choice}.").
+- **Final words.** Confirmed as they stand: "the trams", "the glasshouses", "the Big Wheel" and "the stadium". Each reads well after "the" is already in the name and before "waited", for example "the glasshouses and the stadium waited", "the Big Wheel waited" and "the trams, the glasshouses and the stadium waited".
+- **Forms.** One place: "{place} waited" (for example "the Big Wheel waited"). Two places: "{a} and {b} waited". Three or more: "{a}, {b} and {c} waited". None: "nothing waited".
+
+### E. Blackout Challenge, the result caption `W.last`
+
+- **Where.** `levels/5-blackout-challenge/level.js`, `W.last`, said by Florence after the people’s words at the result (line 468). Today it says "You changed the plan" even after a night in which the child changed nothing.
+- **Form 1, the child changed the plan in this night** (keeps the present sentence): "The Forecaster guessed an easy night. The real night was a storm. You saw the difference, and you changed the plan." (21 words)
+- **Form 2, the child saw the difference but changed nothing** (true, kind, no blame): "The Forecaster guessed an easy night. The real night was a storm. You saw the difference, and you kept your plan as it was." (24 words)
+
+### F. Mission Debrief, the Jar Hall card (the "What you did" column)
+
+- **Where.** `levels/6-closing/debrief-pc.js`, the card with the id `battery`, built from `F.wasted` (line 211). Plan section 7.1 removed the "Jars wasted" counter, and the level now shows waste as light that spills away (W10, W24). The card therefore no longer says "wasted".
+- **Final words.** The first sentence stays as it is: "In the Jar Hall you saved spare power for the evening." The second sentence has three forms, by `F.wasted`:
+  - none: "No light spilled away."
+  - exactly 1: "Light for 1 jar spilled away."
+  - 2 or more: "Light for {n} jars spilled away."
+- **Forms.** The whole card, in each of the three forms:
+  - "In the Jar Hall you saved spare power for the evening. No light spilled away."
+  - "In the Jar Hall you saved spare power for the evening. Light for 1 jar spilled away."
+  - "In the Jar Hall you saved spare power for the evening. Light for {n} jars spilled away."

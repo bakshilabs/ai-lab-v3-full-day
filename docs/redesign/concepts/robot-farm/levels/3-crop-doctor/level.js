@@ -19,7 +19,8 @@ import { leafArt, magnifier } from './leafart.js';
 import { LETTERS, PLANTS, POTS, potOf, DOSES, fernSays, runDays, sentence, tags as tagWords, marks as markOf, card as cardWords, SECOND, secondRow, endSentence } from './model.js';
 import { sfx } from './sfx.js';
 import { pages as instructPages, point, ghost } from '../../../instruct/instruct.js';
-import { INSTRUCT_WORDS } from '../../farm/discoveries.js';
+import { DISCOVERIES, INSTRUCT_WORDS } from '../../farm/discoveries.js';
+import { glass as discoveryGlass, found } from '../../../discovery/discovery.js';
 
 const PART = '3-crop-doctor', AT = QS.get('at'), NEXT = QS.get('next'), FRAMED = window.parent !== window;
 setPlace({ number: 4, town: 'Robot Farm', level: 'Crop Doctor', label: '' });   // (round 2) nothing may say "trial" or "placeholder"
@@ -84,6 +85,9 @@ const el = (tag, cls, html = '') => { const e = document.createElement(tag); if 
 const cal = el('div', '', '<div class="page"><i></i><b>Day 1</b></div>'); cal.id = 'cal'; hud.append(cal); const calPage = cal.querySelector('.page'), calDay = cal.querySelector('b');
 const cork = el('div', ''); cork.id = 'cork'; hud.append(cork);
 { const art = leafArt(); W.cards.forEach((w, k) => { const c = el('div', 'sym'), cv = document.createElement('canvas'); cv.width = cv.height = 96; art.paint(['blight', 'curled', 'old'][k], false); cv.getContext('2d').drawImage(art.hi, 0, 0, 96, 96); c.append(cv, el('span', '', w)); cork.append(c); }); }
+// (backlog plan 8, doctor.compare) on a leaf Fern is not sure of, looking at two or more of the three cards before choosing
+const cardsLooked = {}; [...cork.querySelectorAll('.sym')].forEach((c, k) => c.addEventListener('pointerenter', () => { if (mode !== 'leaf' || acts[curL] || fernSays(curL).sure) return; const set = (cardsLooked[curL] ??= new Set()); set.add(k);
+  if (set.size >= 2) { const r = cork.getBoundingClientRect(); found(DISCOVERIES, 'doctor.compare', { at: [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)] }); } }));
 const bottle = el('div', '', '<div class="cork"></div><div class="neck"></div><div class="body"><i class="band3"></i><i class="band3"></i><i class="band3"></i></div>'); bottle.id = 'bottle'; hud.append(bottle);
 const bands = [...bottle.querySelectorAll('.band3')];
 const turnBtn = btn(W.turn, 'sun stand', () => turnLeaf()); turnBtn.dataset.role = 'turn';
@@ -126,6 +130,7 @@ function leafBox() { if (!P.leafObj) return null; const r = view.getBoundingClie
 function leafRingOn() { if (glassSeen) return; if (!leafRing) { leafRing = document.createElement('div'); leafRing.className = 'cd-leafring'; leafRing.dataset.pressOwn = ''; leafRing.dataset.press = 'next'; view.append(leafRing); }
   const step = () => { leafRingRaf = requestAnimationFrame(step); const b = leafBox(); if (!b || mode !== 'leaf' || viewName !== 'leaf') { leafRing.hidden = true; return; } leafRing.hidden = false; const pad = 10; leafRing.style.left = `${b[0] - pad}px`; leafRing.style.top = `${b[1] - pad}px`; leafRing.style.width = `${b[2] - b[0] + 2 * pad}px`; leafRing.style.height = `${b[3] - b[1] + 2 * pad}px`; };
   cancelAnimationFrame(leafRingRaf); step(); }
+const leafXY = () => { const r = view.getBoundingClientRect(), b = leafBox(); return b ? [Math.round(r.left + (b[0] + b[2]) / 2), Math.round(r.top + (b[1] + b[3]) / 2)] : [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; };
 function leafRingOff() { cancelAnimationFrame(leafRingRaf); if (leafRing) { leafRing.remove(); leafRing = null; } }
 // (backlog plan 6) the opening: two instruction pages. The first rings Fern's lamp; the second is a try-it page on which the child moves the glass over the leaf
 async function openingPages() {
@@ -173,8 +178,10 @@ function choose(a) {
 }
 async function turnLeaf() { if (busy || mode !== 'leaf') return; busy = true; sfx('swish'); sound('rustle', { gain: 0.6 }); const lf = P.leafObj, from = lf.rotation.y, to = under ? 0 : Math.PI; under = !under; if (under) seen.turned[curL] = true;
   glass.hide(); await tw(0.6, (k) => { lf.rotation.y = from + (to - from) * ease(k); }); busy = false;
+  // (backlog plan 8, doctor.look) turning a leaf over and finding something on its underside
+  if (under && PLANTS[curL].under) found(DISCOVERIES, 'doctor.look', { at: leafXY() });
   joe.nod(); if (under && curL === 'E') { fern.face('wonder'); joe.face('o'); setTimeout(() => joe.face('smile'), 1400); } }
-async function wipeLeaf() { if (busy || mode !== 'leaf') return; busy = true; sfx('squeak'); const L = curL, mud = PLANTS[L].mud;
+async function wipeLeaf() { if (busy || mode !== 'leaf') return; busy = true; sfx('squeak'); const L = curL, mud = PLANTS[L].mud; if (mud) found(DISCOVERIES, 'doctor.look', { at: leafXY() });   // (backlog plan 8) wiping plant C's leaf
   if (under) { const lf = P.leafObj; await tw(0.4, (k) => { lf.rotation.y = Math.PI * (1 - ease(k)); }); under = false; }
   if (mud && !seen.wiped[L]) { const art = P.art.front; for (let i = 1; i <= 3; i++) { art.paint('mud', false, { wiped: i / 3 }); await wait(0.15); } seen.wiped[L] = true; P.showLeaf(L, { wiped: 1 });
     sayNow([W.cWiped]); fern.face('oops'); sound('bonk', { gain: 0.35 }); joe.face('o'); setTimeout(() => joe.face('smile'), 1500); showFern(ANSWER(fernSays(L)), true, true); }
@@ -276,6 +283,9 @@ async function showResult(r, live_) {
   if (live_) await wait(0.7);
   markOf(r).forEach((m, i) => { const row = el('div', 'markrow', `<span></span><i class="mark ${m.mark}">${MARK[m.mark]}</i>`); row.querySelector('span').textContent = m.name; tagEls[i].append(row); });
   if (live_ && r.spread === 0 && r.wasted === 0) chime();
+  // (backlog plan 8, doctor.revise) a later result with less spread and waste than the first, or a first result with none at all
+  if (live_ && firstRes && ((tries.length > 1 && r.spread <= firstRes.spread && r.wasted <= firstRes.wasted && r.spread + r.wasted < firstRes.spread + firstRes.wasted) || (tries.length === 1 && r.spread === 0 && r.wasted === 0))) {
+    const vr = view.getBoundingClientRect(); P.pots[6].g.updateMatrixWorld(); const p = new THREE.Vector3(0, 0.3, 0).applyMatrix4(P.pots[6].g.matrixWorld).project(cam); found(DISCOVERIES, 'doctor.revise', { at: [Math.round(vr.left + (p.x + 1) / 2 * vr.width), Math.round(vr.top + (1 - p.y) / 2 * vr.height)] }); }
   LETTERS.forEach((L) => { P.pots[potOf(L)].plate.visible = true; });
   fern.face(r.spread ? 'neutral' : 'proud'); joe.face(r.spread ? 'smile' : 'grin'); if (!r.spread) joe.nod();
   resultTray(); busy = false; live(true); farmStep('result');
@@ -463,7 +473,7 @@ const farm_ = window.farm = {
 };
 
 // ---- start ----------------------------------------------------------------------------------------------------------------------------------------------------
-setScene(s); start(); ambience(12.5); setDoses(DOSES); leafPose(); camTo('leaf', 0);
+setScene(s); start(); discoveryGlass(DISCOVERIES); ambience(12.5); setDoses(DOSES); leafPose(); camTo('leaf', 0);
 requestAnimationFrame(() => requestAnimationFrame(() => $('fade').classList.add('gone')));
 const READY = get('doctor');
 function readyActs() { Object.assign(acts, READY.acts); P.shelf.forEach((it) => it.setMark(acts[it.L])); LETTERS.forEach((L) => P.pots[potOf(L)].mark(acts[L])); setDoses(DOSES - usedDoses()); seen.wiped.C = true; seen.turned.E = true; firstUnsureSeen = true; }

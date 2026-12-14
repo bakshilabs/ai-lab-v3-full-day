@@ -11,7 +11,8 @@ import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { DATA, SPECS, asExample, sortAll } from '../../farm/brain.js';
 import { robotEye, matchCard } from '../../farm/eye.js';
 import { pages as instructPages, point } from '../../../instruct/instruct.js';
-import { INSTRUCT_WORDS } from '../../farm/discoveries.js';
+import { DISCOVERIES, INSTRUCT_WORDS } from '../../farm/discoveries.js';
+import { glass, found } from '../../../discovery/discovery.js';
 import { alive } from '../../farm/alive.js';
 import { sound, ambience } from '../../farm/farm-sound.js';
 import { get, put, first as firstRecord } from '../../farm/record.js';
@@ -332,7 +333,7 @@ async function showResult(res, { instant = false, again = false } = {}) {
   // 4. the mark comes last
   const mk = signsEl.querySelector('.mk'); mk.innerHTML = `<i class="mark ${res.mark}">${{ g: '✓', f: '–', p: '✕' }[res.mark]}</i>`; mk.hidden = false; if (res.mark === 'g' && !again) chime();
   // the record: the first result once, and always the newest
-  if (!again) writeRecord(res);
+  if (!again) { writeRecord(res); discoverAfter(res); }
   // what can be clicked now: the tomatoes to look at, the try-again button and the button that moves on
   makeResultPicks(res); drawTries(res.kind); farmWin.shown = res;
   // (backlog plan 3.1) after a result with a tomato in the wrong crate, the next press is the change button and the button that moves on stays still
@@ -355,6 +356,8 @@ function makeResultPicks(res) { hidePicks();
 let cardsOpened = 0;
 function openCard(d, res) {
   card.show({ seen: d.thing, closest: d.closest, words: cardWords(d, res) }); sound('click', { gain: 0.6 }); cardsOpened++;
+  // (backlog plan 8, table.why) the first match card of a tomato or pepper that Pip put in the wrong crate or asked about
+  if (!d.sure || d.answer !== d.thing.truth) found(DISCOVERIES, 'table.why', { at: pageXY(d.m) });
   if (part === 2 && res.n === 0 && phase === 'result' && farmWin.step === 'purple-result') { const me = flow; setTimeout(() => { if (me === flow && phase === 'result') startPages(false, true); }, 3500 / SPEED); }
 }
 // Florence's sentence on the match card: always true of this book and this tomato (QUESTIONS.md)
@@ -380,6 +383,15 @@ function drawTries(kind) {
     b.onclick = () => { if (phase !== 'result' || res === shownTry) return; beep(600); showResult(res, { instant: true, again: true }); }; return b; }));
   triesEl.hidden = false;
 }
+// (backlog plan 8) the discoveries that a new result can give: a page of a kind the book did not have that put a wrong tomato right (table.missing),
+// and in part three a book that does better than Kit's (table.lopsided)
+const pageXY = (m) => { const r = view.getBoundingClientRect(), [x, y] = toScreen(worldOf(m, [0, (m.userData.top || 0.1) * 0.5, 0])); return [Math.round(r.left + x), Math.round(r.top + y)]; };
+function discoverAfter(res) {
+  const list = tries[res.kind], prev = list.length > 1 ? list[list.length - 2] : null;
+  if (res.kind === 'pepper') { if (list.length > 1 && res.counts.right > list[0].counts.right) found(DISCOVERIES, 'table.lopsided', { at: pageXY(P.book) }); return; }
+  if (!prev) return; const kindOf = (e) => `${e.colour}|${e.skin}`, before = new Set(prev.book.map(kindOf)), fresh = res.book.filter((e) => !before.has(kindOf(e)));
+  if (!fresh.length) return; const was = new Map(prev.out.map((d) => [d.thing.id, d])), fixed = res.out.some((d) => { const w = was.get(d.thing.id); return w && (!w.sure || w.answer !== w.thing.truth) && d.sure && d.answer === d.thing.truth; });
+  if (!fixed) return; const pg = pages.find((p) => fresh.some((e) => e.id === p.c.thing.id)); found(DISCOVERIES, 'table.missing', { at: pg ? pageXY(pg.c.m) : pageXY(P.book) }); }
 function writeRecord(res) {
   const cur = get('table'), c = { right: res.counts.right, wrong: res.counts.wrong, asked: res.counts.asked };
   if (res.kind === 'first' && recordFirst) { firstRecord('table', c); recordFirst = false; }
@@ -564,7 +576,7 @@ function targets() {
 const SAMPLE = [['ripe1', 'Ripe'], ['ripe2', 'Ripe'], ['ripe3', 'Ripe'], ['ripe4', 'Ripe'], ['ripe5', 'Ripe'], ['ripe6', 'Ripe'], ['green-medium', 'Not ripe yet'], ['brown-medium', 'Rotten']];
 const GOOD = [['ripe1', 'Ripe'], ['ripe-small', 'Ripe'], ['ripe-big', 'Ripe'], ['green-medium', 'Not ripe yet'], ['half-medium', 'Not ripe yet'], ['brown-medium', 'Rotten'], ['mouldy-medium', 'Rotten'], ['green-small', 'Not ripe yet']];
 function setBook(list, locked = false) { for (const [id, label] of list) { const c = choose.find((x) => x.thing.id === id && !x.page && x.m.parent); if (!c) continue; const p = { c, label, locked }; pages.push(p); c.page = p; } layoutBook(false); }
-setScene(s); start(); const shownAt = performance.now();   // the first action is counted from the first picture
+setScene(s); start(); glass(DISCOVERIES); const shownAt = performance.now();   // the first action is counted from the first picture
 async function opening() {
   ui({ say: [W.open], tray: [] });
   if (AT) { await openAt(AT); return; }

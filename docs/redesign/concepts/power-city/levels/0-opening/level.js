@@ -138,6 +138,9 @@ const TOKEN = 6;
 // the yellow ring round the waiting tram on the map, which is the thing to click
 const ringG = new THREE.Group(); s.g.add(ringG);
 const ringMesh = new THREE.Mesh(new THREE.RingGeometry(5.0, 7.2, 64), new THREE.MeshBasicMaterial({ color: new THREE.Color(YELLOW).multiplyScalar(0.95), side: THREE.DoubleSide })); ringMesh.rotation.x = -Math.PI / 2; ringMesh.position.y = 0.4; ringG.add(ringMesh);
+// (backlog build, 14 Dec 2026) on the world map Florence asks the child to click the Power City sign, so only the sign looks pressable: the tram's yellow
+// ring and its pulsing lure are not shown. The tram can still be clicked and still starts the ride.
+ringMesh.visible = false;
 const tramGlow = glowSprite('#ffd9a8', 16, 0.5); tramGlow.position.y = 2; tram.root.add(tramGlow);
 hitBox(s, ringG, 0, 0, 0, 15, 5, 15, () => jStage === 'map', () => setOff());
 
@@ -190,7 +193,7 @@ const ring = canalRing(city.root), smog = pollutionBank(city.root);
 // rings, and their names are yellow plates that have the waiting effects. Owner, 8 Dec 2026: no glow, so the lures keep their pulsing ground ring
 // and lose the beam of light (the shared file no longer draws sparkles).
 const lures = makeLures(THREE, cam, canvas);
-lures.add(ringG, { r: 7.4, beam: 0, can: () => phase === 'journey' && jStage === 'map' && ringG.visible && !titleOn() });
+lures.add(ringG, { r: 7.4, beam: 0, can: () => false });   // (14 Dec 2026) see ringMesh above: the sign is the thing to click
 for (const k of KINDS) { const sg = signs[k]; sg.lure = lures.add(sg.board, { y: -0.95, r: 0.8, beam: 0, can: () => phase === 'switch' && !lit[k] }); }
 const band = duskBand(city.root, SQ.eye), dfx = districtFx(city.root, PLACES);
 // the level's own things answer the pointer too (DIRECTION.md section 10), without looking like buttons: a lit sign wobbles and clicks, a lantern
