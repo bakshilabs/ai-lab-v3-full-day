@@ -93,7 +93,7 @@ Press "Start". Wait for the arrival on the world map and press the sign of Smart
 
 - The four places are separate, each can be clicked on its own middle, and the beam plainly points at the one chosen.
 - A child can see the lorries queue and the second ship wait without reading a word.
-- Florence's count equals the wooden tag for every way of playing.
+- Florence's count equals the white words beside it for every way of playing.
 - Marla, Finn and Atlas are at the sizes given, and their faces follow what happens.
 - The sun has plainly risen between the first picture and the last.
 - The chosen flag shows on the mast, on three cranes and on four agents, and box 07 carries the flag and the picture.

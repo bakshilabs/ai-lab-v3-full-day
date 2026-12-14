@@ -1,6 +1,6 @@
 # Level 5: Port Rush, the final challenge
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every word in quotation marks below is a placeholder for the child's screen and is used exactly as written. About 11 minutes. Port 9106.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. The words in quotation marks below are the working words for the child's screen. Use them exactly as written until the Sonnet 5.5 writer's words arrive, write none of your own, and show no note anywhere that says "trial" or "placeholder". This brief was revised on 14 December 2026 to agree with `docs/redesign/GAMES-7-12-UPDATE.md`. About 11 minutes. Port 9106.
 
 ## What this level is for
 
@@ -22,7 +22,7 @@ Marla stands at the window on the left, in profile, at least 300 pixels tall, wi
 
 ## The board of six switches
 
-A wooden board with six big rocker switches in two rows of three. Each switch is 150 pixels wide, has a small picture and a sentence above it, and has two ends, with the words "Agents decide" at the left end and "Ask me first" at the right. Both ends are yellow, because either can be clicked. A switch that has not been set stands level, in the middle. The six kinds of thing are:
+A wooden board with six big rocker switches in two rows of three. Each switch is 150 pixels wide, has a small picture and a sentence above it, and has two ends, with the words "Agents decide" at the left end and "Ask me first" at the right. Both ends are yellow, because either can be clicked. A switch that has not been set stands level, in the middle. Each switch's picture is the same picture that the canisters of that kind carry in the rack, so that the child can see which switch a canister belongs to. The six kinds of thing are:
 
 1. "A lorry comes early or late."
 2. "Two boxes could swap rows to save a trip."
@@ -31,7 +31,7 @@ A wooden board with six big rocker switches in two rows of three. Each switch is
 5. "An urgent box wants to go first."
 6. "A late ship wants another ship's cranes."
 
-A click on a switch's picture, which stands on a small yellow plate, opens a card with one plain sentence about what the agents would do alone:
+A click on a switch's picture, which stands on a small yellow plate, opens a card with one plain sentence about what the agents would do alone. The card stays open until the child clicks anywhere else, and covers no switch:
 
 1. "Rumble lets the lorry load as soon as its box is ready."
 2. "Tally swaps the boxes if it saves a trip."
@@ -79,33 +79,55 @@ The shift is three hours. Each hour plays in 18 seconds. Eight things happen, al
 ## The canisters, the notes and the spyglass
 
 - **A question.** When a kind that is set to "Ask me first" happens, everything in that part of the port stops where it is, the tower clock stops, a canister with a blue-and-white flag whistles up into the rack, the spyglass shows the event close, and a card opens over the lower middle of the window with the agent's face, its question and the answers as yellow buttons, each at least 200 pixels wide. Marla and Finn turn to the child. When the child answers, the clock starts again.
-- **A note.** When a kind that is set to "Agents decide" happens, nothing stops. A plain canister with no flag arrives in the rack, the spyglass shows the event for 3 seconds, and a small paper note unrolls beside the canister with one sentence, for example "Rumble let the early lorry load." or "Lofty kept lifting in the wind." The note stays in the rack for the rest of the shift.
+- **A note.** When a kind that is set to "Agents decide" happens, nothing stops. A plain canister with no flag arrives in the rack, the spyglass shows the event for 3 seconds, and a small paper note unrolls beside the canister, covering no yellow cap, with one sentence, for example "Rumble let the early lorry load." or "Lofty kept lifting in the wind." The note stays in the rack for the rest of the shift.
 - **Looking behind an event.** Every canister in the rack has a yellow cap. A click opens that event's hand-off card in the spyglass: what the agent was told, what it did, and what it told the next. While a card is open, the clock stops. This is how the child inspects.
 - At most one card is open at a time. The rack holds eight canisters side by side without overlapping.
 
 ## Step by step
 
-1. **The level opens on the board of switches**, with the port in gold light beyond it and the six switches level. Marla: "The fog is lifting and Kittiwake is two hours late. It will be a busy evening." Florence: "Tonight the team runs the port. You decide what they may settle alone and what they must ask you first. Click a picture to see what the agents would do alone. Then set each switch." The first action is possible within 5 seconds.
-2. **Setting the switches.** Each switch set is a decision. A switch can be changed as often as the child likes. Florence says nothing about which end is better.
-3. **The button "Start the first hour"** is yellow, sits in the action place, and appears when all six switches are set. Florence: "All six are set. Start the first hour when you are ready."
-4. **The first hour, 18 seconds and the questions.** The port works. Boxes cross the quay, canisters whistle along the tube, lorries come and go at the gate, and the light turns from gold to rose. The three events happen. Florence's box, while the hour runs: "The team is working. A canister with a flag is a question for you. A canister without one is something the agents settled alone."
+1. **The level opens on the board of switches**, with the port in gold light beyond it and the six switches level, and with the instruction pages listed under "The instruction pages" below. The first press is possible at once. A switch that the child sets on the third page stays as the child set it.
+2. **Setting the switches.** Each switch set is a decision. A switch can be changed as often as the child likes. Florence says nothing about which end is better, and nothing has the turning outline while the switches are being set.
+3. **The button "Start the first hour"** is yellow, sits in the action place, appears when all six switches are set, and has the turning outline. Florence: "All six are set. Start the first hour when you are ready." The first time it is pressed in a play of the level, the hour does not start at once: one sentence is held with `hold()` and the button "Next" at the right end. The sentence is: "The team is working. A canister with a flag is a question for you. A canister without one is something the agents settled alone." While it is held, two pale sample canisters stand in the rack, one with a flag and one without, each ringed with `point()`. The hour starts when the child presses "Next". The sentence is not shown again before the second or third hour or on a later shift.
+4. **The first hour, 18 seconds and the questions.** The port works. Boxes cross the quay, canisters whistle along the tube, lorries come and go at the gate, and the light turns from gold to rose. The three events happen. While an hour runs, Florence's box holds the newest note or question in the agents' own words, so it is never empty, and nothing in it is a sentence the child needs later. **"Pause"** is a small still yellow button in the action place for as long as an hour runs: one press stops the clock and everything in the port, and one more press goes on (sentences 2 and 3 in `WORDS-NEEDED.md`). While the port is paused the canisters in the rack can still be opened.
 5. **Between the hours.** When an hour ends, the clock stops. Florence gives one sentence made from that hour, for example: "In that hour the port asked you 1 thing and the agents settled 2 alone." The switches can be changed. The button in the action place now says "Start the second hour", and after that "Start the third hour".
-6. **The second hour.** Kittiwake slides in with her horn and all her deck lamps lit. The spyglass shows Captain Bo on the bridge wing. The two events about her follow each other closely, so that the child can feel that they belong together. If the medicine comes ashore, Tally carries box 50 the length of the quay to the River Steps, Asha wheels it on to the hospital boat, and the boat crosses the river mouth with a white wake. When it arrives, the hospital's one lit window is joined by a second, and the time flaps up on a plain plate at the left of the rack: "Medicine at the hospital 19:05".
+6. **The second hour.** Kittiwake slides in with her horn and all her deck lamps lit. The spyglass shows Captain Bo on the bridge wing. The two events about her follow each other closely, so that the child can feel that they belong together. If the medicine comes ashore, Tally carries box 50 the length of the quay to the River Steps, Asha wheels it on to the hospital boat, and the boat crosses the river mouth with a white wake. When it arrives, the hospital's one lit window is joined by a second, and the time shows at the left of the rack in plain white words with a dark edge, with no plate: "Medicine at the hospital 19:05".
 7. **The third hour.** The floodlights come on. The flags snap and the wind gauge spins faster and shows "45". If Lofty keeps lifting, the spyglass shows one box swing wide on its wires and come down crooked across pad 2 with a deep bong, Jonah running up with both hands raised, and Lofty's eyes very round. Nobody is under it and nothing is broken. If lifting stops, the three cranes stand still with their booms up for a moment while the gust passes, and Lofty's flag is down.
-8. **The result, evidence first.** At 20:30 the port stands lit in the blue dusk. A strip of three small pictures, one for each hour, slides up over the lower window, each 240 pixels wide, each showing that hour's most telling moment. Then four plain wooden tags hang under the strip: "Medicine at the hospital 19:05. Needed by 19:15."; "Things that went wrong: 0"; "Boxes moved: 24 of 30"; and "The port waited for you 4 times". Florence's sentences are made from the same result:
+8. **The result, evidence first.** At 20:30 the port stands lit in the blue dusk. A strip of three small pictures, one for each hour, slides up over the lower window, each 240 pixels wide, each showing that hour's most telling moment. Then four lines of plain white words with a dark edge stand under the strip: "Medicine at the hospital 19:05. Needed by 19:15."; a line that says how many things went wrong, as a full phrase with its number and never as a label with a colon (sentence 31 in `WORDS-NEEDED.md`; until it is written the working words are "Things that went wrong: 0"); "Boxes moved: 24 of 30"; and "The port waited for you 4 times". Florence's sentences are made from the same result:
    - For the first result named above: "The agents settled everything alone. They moved 25 of 30 boxes. But the medicine reached the hospital at 20:10, the school dinners went warm, and a box swung in the wind. Each agent looked after its own job. Nobody weighed one need against another."
    - For the second: "The team asked you 4 things and settled 4 alone. The medicine reached the hospital at 19:05 and nothing went wrong. You moved 24 of 30 boxes, 1 fewer than the agents would have moved alone. That is what the safe choices cost."
    - For the third: "The port asked you 8 things. Nothing went wrong and the medicine was on time, but the port waited for you 8 times and moved 20 of 30 boxes. Four of those questions the agents could have settled alone."
    - For any other result, the sentences are put together from the same parts: how many were asked and how many settled alone; the medicine's time and whether that was in time; each thing that went wrong, by name; the boxes moved; and, where it is true, which questions the agents could have settled alone or which things a person should have been asked.
-   Then two marks only: for "The medicine was in time", a tick at 19:15 or before, a dash at 19:20, a cross later; and for "Nothing went wrong", a tick for none, a dash for one, a cross for two. The tags "Boxes moved" and "The port waited for you" have no mark, because neither is simply good or bad. Each picture in the strip stands on a yellow edge, and a click shows that moment large in the window with its hand-off card. Trying again: "Run the shift again" in the action place returns to the board with the switches as they were; the three hours then play at twice the speed, 9 seconds each, with Florence saying so, and every question set to "Ask me first" is asked again. Earlier shifts are listed as buttons, each with its four tags in small. At the right end: "Keep this shift". The first result is written to the record once.
-9. **Two shifts together.** When the child has finished two shifts that differ in a switch or an answer, the two strips are shown one above the other while the pointer is on either try button, and Florence asks: "What changed?"
+   Then two marks only: for "The medicine was in time", a tick at 19:15 or before, a dash at 19:20, a cross later; and for "Nothing went wrong", a tick for none, a dash for one, a cross for two. The lines "Boxes moved" and "The port waited for you" have no mark, because neither is simply good or bad. Each picture in the strip stands on a yellow edge, and a click shows that moment large in the window with its hand-off card. A picture in the strip that shows something that went wrong wears the teal dashed ring. When the medicine was late or anything went wrong, "Run the shift again" has the turning outline and "Keep this shift" stays still; otherwise the outline is on "Keep this shift". Trying again: "Run the shift again" in the action place returns to the board with the switches as they were; the three hours then play at twice the speed, 9 seconds each, with Florence saying so, and every question set to "Ask me first" is asked again. Earlier shifts are listed as buttons, each with its four lines in small. At the right end: "Keep this shift". The first result is written to the record once.
+9. **Two shifts together.** When the child has finished a second shift that differs from the first in a switch or an answer, its result shows with the first shift's strip and four lines standing in small above the new ones, without the child having to keep the pointer anywhere, and Florence asks: "What changed?" A click on a try button shows that shift large again, and a second click puts the newest back.
 10. **The end.** The camera stays. Marla puts her mug down on the board of switches and says: "That is how I would have set them," if the kept shift had nothing wrong, the medicine in time and no more than 5 questions; and otherwise: "A hard evening. The board is yours to set again whenever you like." Florence, made from the record: "Tonight the agents did the work, and you chose what they had to bring to a person. The medicine reached the hospital at 19:05." Button at the right end: "Play again", or the words given by `?next`.
 
-## Discovery Points
+## Discoveries
 
-- **Looking closely, 5 points, `rush.inspect`.** Earned the first time the child opens the hand-off card behind an event during a shift, whether it was a question or a note. Florence: "You looked at what an agent was told before you judged what it did."
-- **Comparing, 5 points, `rush.compare`.** Earned when the child has finished two shifts that differ and has seen the two strips together in step 9. Florence: "You ran the evening two ways and saw what each way cost."
-- **Putting it right, 10 points, `rush.coordinate`.** Earned at the first finished shift in which the medicine was in time and nothing went wrong. Florence: "The team did the work, and the decisions that mattered came to a person."
+The level calls `glass(DISCOVERIES, { slip: 'top' })` once, so that the slip of paper rises at the top left beside the round map button and never over the board of switches or the rack. Each discovery is given once with `found()`. Florence does not say the sentence in her band: the slip shows it.
+
+- **Noticing, `rush.inspect`, kind `notice`.** The child looks at what an agent was told before judging what it did. It is given the first time the child opens the hand-off card behind an event during a shift, whether the event was a question or a note, with `at` on that canister. Working `why`: "You looked at what an agent was told before you judged what it did."
+- **Testing, `rush.compare`, kind `test`.** The child runs the evening two ways and sees what each way cost. It is given when a second, different shift's result is on the screen with the first in small above it (step 9), with `at` on the two strips. Working `why`: "You ran the evening two ways and saw what each way cost."
+- **Improving, `rush.coordinate`, kind `improve`.** The child runs a shift in which the medicine is in time and nothing goes wrong. It is given at the first finished shift of that kind, also when it is the child's first shift, with `at` on the hospital's lit windows. The present words do not begin with "You", so a new `why` is needed (sentence 27 in `WORDS-NEEDED.md`).
+
+**What the "My discoveries" book lists for Port Rush:** these three lines, in this order, each with its `why` when found and its `clue` when not (sentences 28 to 30 in `WORDS-NEEDED.md`). The clue for the first must say that every canister in the rack can be opened. The clue for the second must say that the shift can be run again with the switches set another way. The clue for the third must say that the hospital needs the medicine by 19:15, and ask which things the agents should bring to a person, without naming a switch.
+
+## The instruction pages
+
+One run, made with `pages()`, with `seen: 'smartport.rush.told'`. The last page's button says "Next".
+
+1. Marla's bubble, which stays for this page: "The fog is lifting and Kittiwake is two hours late. It will be a busy evening." Florence: "Tonight the team runs the port. You decide what they may settle alone and what they must ask you first." `show()` rings the board of switches with `point()`. Address: `told1`.
+2. A page that asks the child to try. Florence: "Click a picture to see what the agents would do alone." Only the six pictures answer. `ready()` is true once the child has opened one card. "Show me" plays `ghost()`: the drawn pointer clicks the picture of the first switch, and its card opens and closes. Address: `told2`.
+3. A page that asks the child to try. Florence: "Then set each switch." The two ends of every switch answer. `ready()` is true once the child has set one switch, and it stays set. "Show me" plays `ghost()`: the drawn pointer tips the second switch to one end and then back to level, so that it shows the action and gives nothing away. Address: `told3`.
+
+On a later play, page 1 also offers "Skip the instructions".
+
+## The next press, step by step
+
+The pages: "Next". Setting the switches: nothing. With all six set: "Start the first hour", and then "Next" on the held sentence. While an hour runs: nothing, except that an open question's answers are a free choice among yellow buttons and none has the outline. Between the hours: "Start the second hour" and then "Start the third hour". The result: "Run the shift again", or "Keep this shift" when the medicine was in time and nothing went wrong. Then the last button.
+
+## Review and recovery
+
+The switches can be changed before the first hour and between the hours. Every canister in the rack can be opened again at any time, during the shift and at the result. "Run the shift again" returns with the switches as they were, earlier shifts stay listed and can be shown again, and the first shift stays in small beside a second one. The port can be paused. An answer to an agent's question cannot be taken back within the same shift: this is the one place in the game where the click that chooses also settles, because the port is waiting on the answer and that wait is what the level is about. The port's clock is stopped while the question is open, so nothing hurries the child, and the way to choose differently is to run the shift again. Going back loses nothing.
 
 ## What each choice changes
 
@@ -122,26 +144,31 @@ The eight-bit piece, quietly, from the joined game. The hum of the glass room; w
 
 ## The four counts expected
 
-Presses that only move on: 2 ("Keep this shift" and the last button). Decisions: at least 6 (the six switches), usually 10 to 14 with the answers. Longest wait: 18 seconds, which is one hour with every switch on "Agents decide". This is longer than the usual 12 seconds, by the director's decision, because the first play-test of Sky Routes found its day too quick to watch; during that time three events are shown in the spyglass, so the child is never looking at nothing. First action: within 5 seconds.
+Presses that only move on: 3 ("Next" on the held sentence, "Keep this shift" and the last button). Presses on the three instruction pages are counted apart. Decisions: at least 6 (the six switches), usually 10 to 14 with the answers. Longest wait: 18 seconds, which is one hour with every switch on "Agents decide". This is longer than the usual 12 seconds, by the director's decision, because the first play-test of Sky Routes found its day too quick to watch; during that time three events are shown in the spyglass, so the child is never looking at nothing. First action: possible at once on the pages, and within 5 seconds of leaving the last page.
 
 ## The sample path for `play.mjs`
 
-Open the cards of switches 4 and 6. Set every switch to "Agents decide". Run the three hours, opening the note "Lofty kept lifting in the wind" in the third. Read the result. Run the shift again with switches 3, 4, 5 and 6 on "Ask me first", answering "Marla, please open it and look.", "Give Kittiwake one of Puffin's cranes now.", "Yes, lift the medicine first." and "Stop lifting until the wind drops." Look at the two shifts together. Click the second picture of the strip. Keep this shift. End.
+Read page 1; on page 2 press "Show me", then open the card of switch 4 yourself, then "Next"; on page 3 press "Back" and "Next", set switch 1 to "Agents decide", then "Next". Open the card of switch 6. Set every switch to "Agents decide". Start the first hour, read the held sentence and press "Next". Press "Pause" once in the first hour and go on. Run the three hours, opening the note "Lofty kept lifting in the wind" in the third. Read the result. Run the shift again with switches 3, 4, 5 and 6 on "Ask me first", answering "Marla, please open it and look.", "Give Kittiwake one of Puffin's cranes now.", "Yes, lift the medicine first." and "Stop lifting until the wind drops." Check that the first shift stands in small above the second, and click a try button to show it large. Click the second picture of the strip. Keep this shift. End. Then open the level a second time and check "Skip the instructions", that the held sentence shows once in that play, and that no discovery is given twice. The play script is written with the level and changed whenever a step or a page changes.
 
 ## Names for `?at=`
 
-`board`, `hour1`, `question`, `kittiwake`, `medicine`, `wind`, `result`, `compare`, `end`.
+`told1`, `told2`, `told3`, `board`, `set` (all six set), `ready` (the held sentence), `hour1`, `paused`, `question`, `note`, `between` (between two hours), `kittiwake`, `medicine`, `wind`, `result`, `compare`, `end`.
 
 ## Finished when
 
 - From the tower a child can follow the medicine's box with the eye from Kittiwake to the hospital boat, and can see the boat cross the water.
 - The spyglass shows every event close, with faces, and never covers the rack, the card, the clock or the wind gauge.
-- A question's card, the rack of eight canisters, the board of switches and the strip never overlap one another at any of the four screen sizes.
+- A question's card, the rack of eight canisters, the board of switches and the strip never overlap one another at 1280 by 720 or at 1366 by 768.
 - The clock truly stops while a question or a card is open, and a slow child gets exactly the same result as a quick one.
-- All the results that must come out do come out, proved by `port/sim-check.mjs`, and every figure in Florence's sentences equals the tag that shows the same thing, for every one of the possible evenings. The builder checks this by running every combination of the six switches with each answer through `port/sim-check.mjs` and comparing the sentence with the object.
+- All the results that must come out do come out, proved by `port/sim-check.mjs`, and every figure in Florence's sentences equals the line that shows the same thing, for every one of the possible evenings. The builder checks this by running every combination of the six switches with each answer through `port/sim-check.mjs` and comparing the sentence with the object.
 - The box in the wind is plainly a near thing with nobody under it, and is not frightening.
 - The three hours look different from one another: gold, rose, and blue with floodlights.
 - Nothing moving passes through anything else: no carrier through a stack, no lorry through a barrier, no boat through the quay.
+
+- Each instruction page and the held sentence still show the same words after 30 seconds without a press, and each ring is whole on the screen at both sizes.
+- "Pause" stops the clock and the port, and a paused child gets exactly the same result as any other.
+- Each of the three discoveries is pictured at the moment it is made, and its slip, ring and dot cover nothing that can be pressed.
+- Nothing that only tells has a box, a plate or a pill, no number stands without its name, nothing is red, and at each step only the thing named above has the turning outline.
 
 ## The three things most likely to go wrong
 

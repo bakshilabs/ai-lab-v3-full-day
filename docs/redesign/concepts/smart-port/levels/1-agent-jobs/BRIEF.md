@@ -128,7 +128,7 @@ Read page 1; go on to page 2, back and on again; on page 3 press "Show me", then
 
 - Every tag can be read whole at 1280 by 720 and at 1366 by 768, on Atlas, on a hook and while held.
 - A tag dropped anywhere that is not a hook glides back to where it came from, and Florence says: "That is not a hook. Drop the tag on an agent's hook."
-- All the results that must come out do come out, proved by `port/sim-check.mjs`, and Florence's count equals the wooden tag on every try.
+- All the results that must come out do come out, proved by `port/sim-check.mjs`, and Florence's count equals the white words beside it on every try.
 - In the trial hour a child can follow at least one box from the ship to a lorry with their eye, and can see a canister cross at each hand-off.
 - An agent with a job that does not fit is funny and plain to see, and is never shown as broken or sad.
 - The faces are at the sizes given in both views.
