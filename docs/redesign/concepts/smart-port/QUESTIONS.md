@@ -1,0 +1,33 @@
+# Smart Port: questions from the builder of the port
+
+These are the places where the direction and the briefs disagree with each other, or say nothing, and where the builder of the port chose the smallest thing that kept the work moving. Each one says what was done, so that the director or the owner can say whether it stands. The builder made no other choice of design.
+
+## Choices made in the port that need a yes or a no
+
+1. **The tower's balcony was widened into a terrace on the east side.** The closing's brief puts Marla and Finn on the balcony of the tower at night, with the port lit below. With the narrow balcony of the direction (a ring about 0.9 wide), the camera stood inside the glass room and the two people were seen from behind and on top of each other. The balcony is now the same narrow ring on three sides and a terrace about 3.8 deep on the east side, over the port. The mast moved to the terrace's south-east corner and the pennants were moved to match. Should the terrace stay?
+2. **The terrace now stands in front of Port Rush's camera.** Port Rush's camera stands in the glass room and looks east over the port at sunset. Because of the terrace, about the lower half of that picture is now the terrace's floor, and Marla and Finn are seen from behind as they look out. The camera was lifted and aimed a little higher to show more of the port, but the floor still fills much of the picture. If the terrace stays, Port Rush may need its camera moved out onto the terrace, or the terrace may need to be shorter. This is a question of direction, so it was left.
+3. **Long Stay's middle lane is kept free of boxes.** The message tube runs north through the yard along column 8. In the fog postcard, a stack of Long Stay boxes stood in that lane and hid Lofty. Column 8 of Long Stay now has no boxes. Is that right for the levels that count the boxes in Long Stay?
+4. **The quay shed is a stand-in.** Crane Scheduler's camera stands "on the roof of the quay shed", but the quay shed is not among the landmarks of DIRECTION.md section 4. The demonstration places a plain roof under the camera (in `demo.js` only), and `layout.js` marks the place `quayShed` with a note. Should the quay shed be a landmark of the port, and what does it look like?
+5. **How the lamps and the lighthouse answer a click.** DIRECTION.md section 11 says that lamps glow brighter for a moment and that the lighthouse winks. A lamp now glows brighter for 0.6 seconds and settles back, and the lighthouse flashes its lamp once while its beam sweeps half a turn. Both are the smallest form of what the direction says.
+6. **The things that are evidence answer with a sound only.** The plug posts, the Port Board, the canisters, the job tags and the berth signs make a quiet sound under the pointer and do not move, because DIRECTION.md section 11 says that a toy never moves a target and never changes evidence. Is that right for each of them?
+
+## Places where the briefs cannot all be met
+
+7. **The sizes on screen that are not possible from the camera the brief gives.**
+   - Crane Scheduler: the camera must see all three cranes and all three berths, which puts it about 35 units from the rail. From there Lofty in the cab of crane B is about 4 pixels high (the brief asks 70 for its face), and Jonah on the ladder of crane C is about 29 pixels high (the brief asks 150). Both can be seen only in a closer view, which is a choice for that level's builder.
+   - Where a brief asks a size of an agent's "face" (Lofty 220 in Hand-off Debugger, Tally 200 in Container Sort), the port measures the whole agent, because a face of that size would fill the screen. The measured sizes are in each postcard's `measures.json`.
+   - Container Sort: Tally sitting on the straddle carrier, which is 6.6 units high, cannot be 200 pixels high in the same picture as the box on the turntable. In the postcard Tally stands beside the carrier.
+   - Agent Jobs: the five agents in a row are each 203 to 239 pixels high at 1280 by 720 (the brief asks 240), because all five, Marla and Finn must fit in one picture. At 1366 by 768 three of them reach 240.
+   - The opening: Finn is 216 pixels high at 1280 by 720 (the brief asks 220) and 234 at 1366 by 768.
+8. **The light in Agent Jobs.** The brief wants the light to come from the sea on the right, but the Port Board is on the tower's landward wall. With the camera facing the board, the sun at 07:30 is behind the camera and the shadows fall away from it.
+9. **Atlas in the opening.** The brief puts Atlas "at the foot of the tower at left", but its camera looks east with the tower behind it. In the postcard Atlas stands at the left on the quay near the tower's end of the port.
+10. **Tally's hut** stands in the middle of Long Stay, where the direction places it, and so it is close behind the pads in the Hand-off Debugger's view.
+11. **Port Rush's hospital and River Steps** lie to the west, behind a camera that looks east, so they are not in that picture. The level will need to show them another way, for example through the spyglass.
+12. **The closing's flag.** The house flag at the top of the mast is above the top of the closing's picture. The pennants that run from the mast are in the picture.
+13. **The closing's Finn sits on the terrace rail's lower bar.** In the picture he reads as sitting on nothing in particular, because the rail is thin. A level may want a bench or a box for him to sit on.
+
+## Points carried over from the proof of the results
+
+14. `sim.js` gives Port Rush a list of figures (`rushFigures`) so that the level's builder can check that each of Florence's sentences carries the result's own figures. This is an addition for checking only.
+15. In Container Sort, when the Cold Row is full and the child answers "Put box 20 in Long Stay", box 20 goes to Long Stay and its yoghurt goes warm, as the brief says.
+16. In Agent Jobs, the rule that a cold box goes warm applies only when at least 3 boxes got through, because a box that never left the ship cannot go warm. The brief does not say this in so many words.

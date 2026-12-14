@@ -1,0 +1,37 @@
+// Rocket Base: the game's record on the device (key 'rocketbase.v1'). No name is ever asked or kept (owner, 7 Dec 2026).
+// Every read and write is wrapped in try/catch, and the game works when the device keeps nothing (a private window, blocked storage).
+//   import { record, save, ready } from '../../base/record.js';
+//   record()            the whole record, or {} ; record().nav is a level's field
+//   save('nav', value)  writes one level's field
+//   ready('nav')        the ready-made value a level uses when it is opened from the map before its earlier levels were played
+//   played(level), markPlayed(level), clear()
+// IMPORTANT for each level's builder: the field `nav` and its ready-made value are exact, from the brief of Navigation Malfunction.
+// Every other field below was written from the builder's earlier reading of the briefs and is marked "to be checked against the brief":
+// compare it with the section "The record" of your own BRIEF.md before using it (see HANDOVER.md in the game folder).
+export const KEY = 'rocketbase.v1';
+export const SHAPES = {
+  patch: { checked: false, shape: "the colour and the mission patch chosen in the opening: { colour, patch } (to be checked against the brief)" },
+  engine: { checked: false, shape: "{ firings: { A: { result, fixed }, B: { result, fixed } }, tries } (to be checked against the brief)" },
+  shake: { checked: false, shape: "{ braces: [part], held, loose: [part], tries } (to be checked against the brief)" },
+  nav: { checked: true, shape: "{ solved: [{ trouble, tries }], double: { taped: [source], handedOver }, first, last: { solvedCount, handedOver }, tries }" },
+  abort: { checked: false, shape: "{ board: { socket: response }, safe, goesOn, tries } (to be checked against the brief)" },
+  count: { checked: false, shape: "{ path: [{ time, decision, outcome }], launch: { time, nextMorning } } (to be checked against the brief)" },
+  debrief: { checked: false, shape: "the shared Mission Debrief's first answers to Florence's three questions (to be checked against the brief)" },
+};
+const READY = {
+  patch: { colour: 'teal', patch: 'kestrel' },   // as the sample pictures use
+  engine: { firings: { A: { result: 'whole', fixed: 'sensor' }, B: { result: 'whole', fixed: 'clamp' } }, tries: 1 },
+  shake: { braces: ['antennaDish', 'solarHinge', 'pipeBracket', 'boltRing'], held: 8, loose: [], tries: 1 },
+  // the brief gives `solved` and `double` exactly; `first`, `last` and `tries` here are the builder's reading of them (first: none recorded)
+  nav: { solved: [{ trouble: 'gyro', tries: 1 }, { trouble: 'route', tries: 2 }], double: { taped: ['gyro', 'star'], handedOver: true }, first: null, last: { solvedCount: 2, handedOver: true }, tries: 1 },
+  abort: { board: { 'hatch.pad': 'hold', 'compass.pad': 'hold', 'pressure.pad': 'hold', 'hatch.air': 'pilot', 'compass.air': 'pilot', 'pressure.air': 'escape' }, safe: 6, goesOn: 5, tries: 1 },
+  count: { path: [{ time: '05:42', decision: 'wait', outcome: 'wait' }, { time: '06:02', decision: 'wait', outcome: 'wait' }, { time: '06:22', decision: 'go', outcome: 'launch' }], launch: { time: '06:24', nextMorning: false } },
+};
+const read = () => { try { const s = localStorage.getItem(KEY); const r = s ? JSON.parse(s) : {}; return r && typeof r === 'object' ? r : {}; } catch (e) { return {}; } };
+const write = (r) => { try { localStorage.setItem(KEY, JSON.stringify(r)); return true; } catch (e) { return false; } };
+export const record = () => read();
+export function save(field, value) { const r = read(); r[field] = value; return write(r); }
+export function ready(field) { const r = read(); return r[field] !== undefined ? r[field] : (READY[field] !== undefined ? JSON.parse(JSON.stringify(READY[field])) : null); }
+export function played(level) { const r = read(); return Array.isArray(r.played) && r.played.includes(level); }
+export function markPlayed(level) { const r = read(); r.played = Array.isArray(r.played) ? r.played : []; if (!r.played.includes(level)) r.played.push(level); return write(r); }
+export function clear() { try { localStorage.removeItem(KEY); } catch (e) { /* nothing kept */ } }

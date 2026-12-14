@@ -1,0 +1,54 @@
+Level 0, the opening
+  yes  No clicks moves 0 boxes, and 12 lorries wait
+  yes  Perfect play moves 4 boxes
+  yes  Pointing at the harbour mouth once and then only at the crane moves 0 boxes and leaves 6 on the quay
+  yes  A search of every choice in every 3-second slot moves at most 4 boxes
+  yes  20,000 random click lists move at most 4 boxes
+  yes  The lorries waiting at the end are always 12 less the boxes moved
+Level 1, Agent Jobs
+  yes  All nine tags on Atlas: 2 reached, box 05 not yet moved, nothing warm
+  yes  Every tag on the owner it fits: 6 reached, nothing warm, box 05 right
+  yes  The same with tag 9 on Atlas: 5 reached and box 05 in Long Stay
+  yes  The same with tag 6 on the rack: 6 reached and the cold box warm
+  yes  Tag 3 on Beacon: 0 reached, the boxes still on the ship, Beacon's flag up
+  yes  Tags 1 to 8 fitted and tag 9 on Rumble: 5 reached, Rumble's flag up, box 05 waiting on its pad
+  yes  The sample path's second team: 5 reached, the cold box warm, box 05 in Long Stay
+  yes  200,000 random teams: reached is 0 to 6, a stopped chain moves nothing, and only Marla gets box 05 right
+Level 2, Container Sort
+  yes  Following Tally every time with no stamps: 8 of 11, box 16 spoiled by its row, 17 late, 19 unsafe by its row, 20 in the Cold Row with no question
+  yes  Box 16 to the Cold Row without a stamp: spoiled by its slip
+  yes  Stamping 16, 17 and 19, following Tally and sending box 03 to the Fast Lane: 11 of 11
+  yes  Box 18 stamped "Keep cold": Tally proposes the Cold Row, the lever springs back, and the box is a muddle
+  yes  The full Cold Row answered "Put box 20 in Long Stay": the yoghurt goes warm
+  yes  The full Cold Row answered "Unplug box 12": the ice lollies go warm
+  yes  Box 17 with another time stamped is still late
+Level 3, Crane Scheduler
+  yes  The cranes left where they start: Sea Otter done at 12:00, Northern Star late with 3 loads at 14:00, Puffin late
+  yes  The cranes left where they start give 8 idle hours
+  yes  The plan of the brief: Northern Star and Sea Otter done at 14:00, Puffin at 15:00, no ship late, no idle hour
+  yes  A and B on Sea Otter at 10:00 and B to E1 from 11:00: Northern Star done at 14:00 exactly
+  yes  B on E1 only from 12:00: Northern Star has 1 load at 14:00 and is late
+  yes  No plan finishes Northern Star before 14:00 (4000 plans of the first three hours tried; the earliest is 14:00)
+  yes  A plan in which a crane passes another, or two cranes share a place, is not valid
+Level 4, Hand-off Debugger
+  yes  No change: 2 right, 1 stopped, 0 left
+  yes  The number alone: 3, 0, 0 and slow
+  yes  The number and the pad: 3, 0, 0 and not slow
+  yes  The pad alone: 2, 1, 0
+  yes  The colour and the time: 2, 1, 0
+  yes  Rumble's switch alone: 2, 0, 1
+  yes  Tally's switch alone: 1, 2, 0
+  yes  Lofty's switch alone: 1, 1, 0
+  yes  The number with Rumble's switch: 3, 0, 0
+  yes  Beacon's switch alone changes nothing: 2, 1, 0
+Level 5, Port Rush
+  yes  Every switch on "Agents decide": 25 moved, no questions, the dinners and the box in the wind, medicine at 20:10
+  yes  Switches 3 to 6 on "Ask me first" with the four good answers: 24 moved, 4 questions, nothing wrong, medicine at 19:05
+  yes  Every switch on "Ask me first", the good answers and "yes" to the rest: 20 moved, 8 questions, nothing wrong, medicine at 19:05
+  yes  Switch 5 on "Ask me first" with "medicine first" and switch 6 on "Agents decide": medicine at 19:50, late
+  yes  Every one of the 2700 possible evenings gives a result whose figures agree (moved = 30 less the costs, questions and settled alone add up to 8, on time exactly when the medicine is at 19:15 or before); 524 different results
+  yes  The brief's sentence for 25 moved carries the result's own figures
+  yes  The brief's sentence for 24 moved carries the result's own figures
+  yes  The brief's sentence for 20 moved carries the result's own figures
+
+46 results came out and 0 did not.
