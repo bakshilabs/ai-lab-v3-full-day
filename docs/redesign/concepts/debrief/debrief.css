@@ -161,3 +161,11 @@ html body[data-dq="on"] .band .flo { width: 68px !important; height: 88px !impor
 /* while debrief.js measures where Florence's words fit, answers that are folding away count as gone */
 .dq-placing .dq-ans.is-fold { display: none !important; }
 
+
+/* ---- the band's buttons while a question is open: the same places and colours in all six games (small points, 14 Dec 2026) -------------------------------------
+   As in Robot Farm: "Skip the questions" at the left end of the band, beside Florence, with "Give me a hint" just after it; the way on ("Go on" or "Next question",
+   class dq-on from debrief.js) at the right end, with the yellow fill. Each game's own tray rules (a tray pushed to the right, a skip pushed to the left by its
+   margin, a quiet white "Go on") are overruled here only while body carries data-dq="on". */
+html body[data-dq="on"] .band .tray, html body[data-dq="on"] .band #acts { flex: 1 1 auto !important; margin-left: 0 !important; justify-content: flex-start !important; flex-wrap: nowrap !important; }
+html body[data-dq="on"] .band .dq-skip, html body[data-dq="on"] .band .dq-hint { margin-left: 0 !important; margin-right: 0 !important; }
+html body[data-dq="on"] .band .dq-on { margin-left: auto !important; background: var(--ui-sun, #ffd257) !important; color: var(--ui-ink, #1f2a44) !important; }

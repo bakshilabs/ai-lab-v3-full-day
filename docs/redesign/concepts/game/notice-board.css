@@ -150,3 +150,11 @@ body.debrief .tray .btn.sun { margin-left: auto; }
 .et-pa2 .tagpic { width: 84px; height: 66px; }
 .et-q .dq-picans .et-pa2 .tagpic { width: 72px; height: 56px; }
 .et-q3n .et-season-line .mbar i { width: 14px; height: 18px; }
+/* (small points, 14 Dec 2026) question 2's picture answers stand in rows, one under another, as Robot Farm's question 2 does (.rf-form-D in
+   robot-farm/levels/6-harvest-supper/quiz.js): the plan's picture on the left and its name on the yellow bar on the right, at most two lines.
+   Question 2 is Eco Town's only question with picture answers. */
+.et-q .dq-answers.dq-pictures { flex-direction: column; align-items: stretch; gap: 10px; }
+.et-q .dq-answers.dq-pictures .dq-picans { flex: 0 0 auto; flex-direction: row; align-items: stretch; width: 100%; min-width: 0; }
+.et-q .dq-picans .dq-pic { flex: none; width: 96px; padding: 6px; display: flex; align-items: center; justify-content: center; }
+.et-q .dq-picans .dq-bar { flex: 1 1 auto; display: flex; align-items: center; padding: 8px 14px; font-size: 18px; }
+.et-q .dq-answers.dq-pictures .dq-ans.is-fold { max-width: none !important; max-height: 0 !important; flex: 0 0 0; padding-top: 0; padding-bottom: 0; margin: 0; border-width: 0; }

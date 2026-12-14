@@ -126,3 +126,10 @@ html body .trial, html body .top .trial, html body #label.trial { display: none 
 .map-globe { transition: opacity 0.4s; }
 .map-globe.held { opacity: 0; pointer-events: none; transition: none; }
 .map-globe.held * { pointer-events: none !important; }
+/* (small points, 14 Dec 2026) the discovery book on the map stands between the row of buttons at the top and Florence's words in the band, as Robot Farm's
+   does: it is laid out in the room from 70 pixels below the top to 128 pixels above the bottom (the band is 176 pixels high and its words begin 56 pixels
+   below its top), a little wider and with a little less space between lines, so that all six levels' lines fit without scrolling. Words stay 15 pixels. */
+.disc-shade.disc-shade-book { padding: 70px 16px 128px; }
+.disc-shade-book .disc-book { width: min(1000px, 100vw - 48px); max-height: calc(100vh - 198px); padding: 12px 24px 14px; }
+.disc-shade-book .disc-level li { margin: 2px 0; line-height: 1.2; }
+.disc-shade-book .disc-book .disc-level h3 { margin-top: 6px; }

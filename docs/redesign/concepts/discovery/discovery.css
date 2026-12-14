@@ -4,8 +4,9 @@
    The glass, the slip, the book's sheet and the card are paper or a toy: no yellow, no dark outline, no button shadow, no number. Every word is 14 pixels or larger. */
 .disc-glass, .disc-slip, .disc-book, .disc-fact { --dc-teal: #16a3a3; --dc-ink: var(--ui-ink, #1f2a44); --dc-soft: var(--ui-ink-soft, #4a556e); --dc-paper: var(--ui-paper, #fffaf0); --dc-edge: #e6dcc6; }
 
-/* ---- the glass (1.2): in the kit's band, 98 pixels from the left and 14 from the bottom, 44 across; a toy, not a button ---- */
-.disc-glass { position: absolute; left: 98px; bottom: 14px; width: 44px; height: 44px; z-index: 2; cursor: default; background: none; border: 0; box-shadow: none; }
+/* ---- the glass (1.2): in the kit's band, at Florence's feet; a toy, not a button ----
+   (small points, 14 Dec 2026) a little larger, so that it is noticed: 52 across (it was 44), 94 pixels from the left and 12 from the bottom (it was 98 and 14) */
+.disc-glass { position: absolute; left: 94px; bottom: 12px; width: 52px; height: 52px; z-index: 2; cursor: default; background: none; border: 0; box-shadow: none; }
 .disc-glass[hidden] { display: none; }
 .disc-glass svg { display: block; width: 100%; height: 100%; overflow: visible; transform-origin: 46% 42%; }
 .disc-glass .dg-rim { transition: stroke-dasharray .5s ease-out; }
@@ -13,8 +14,9 @@
 .disc-glass.dg-three .dg-mini { fill: #16a3a3; stroke: #0f8586; }
 .disc-glass .dg-spark { display: none; }
 .disc-glass.dg-full .dg-spark { display: inline; }
-/* the words under the pointer: plain dark words above the glass, with no box */
-.disc-says { position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); display: none; white-space: nowrap; font: 700 15px/1.2 var(--ui-body, system-ui, sans-serif); color: var(--dc-ink); pointer-events: none; }
+/* the words under the pointer: plain dark words with no box. (small points, 14 Dec 2026) They stand to the right of the glass, level with it, so that they never
+   cover Florence (they used to be centred above the glass and ran over her) */
+.disc-says { position: absolute; left: calc(100% + 10px); top: 50%; transform: translateY(-50%); display: none; white-space: nowrap; font: 700 15px/1.2 var(--ui-body, system-ui, sans-serif); color: var(--dc-ink); pointer-events: none; }
 .disc-glass.dg-tell .disc-says { display: block; }
 .dg-wobble svg { animation: dg-wobble 460ms ease-in-out; } .dg-hop svg { animation: dg-hop 420ms cubic-bezier(.3,1.6,.5,1); }
 .dg-give .dg-mini { animation: dg-give 600ms ease-in-out 2; }

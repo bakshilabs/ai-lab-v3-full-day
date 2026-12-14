@@ -26,11 +26,17 @@ const audit = (p) => p.evaluate(() => { const bad = [], view = document.getEleme
     for (const q of rects) { const inBand = !!e.closest('.band'); const lim = inBand ? { top: 0, bottom: innerHeight, left: 0, right: innerWidth } : view; if (q.bottom > lim.bottom + 1 || q.top < lim.top - 1 || q.right > lim.right + 1 || q.left < lim.left - 1) { bad.push(`outside: ${t.slice(0, 40)}`); break; }
       let a = e; while (a && a !== document.body) { const s = getComputedStyle(a); if (/(hidden|clip|auto|scroll)/.test(s.overflow + s.overflowX + s.overflowY)) { const ar = a.getBoundingClientRect(); if (q.bottom > ar.bottom + 1 || q.right > ar.right + 1) { bad.push(`cut: ${t.slice(0, 40)}`); break; } } a = a.parentElement; }
       const x = (q.left + q.right) / 2, y = (q.top + q.bottom) / 2, top = document.elementFromPoint(x, y); if (top && !e.contains(top) && !top.contains(e) && !top.closest('.dq-tab')) { bad.push(`covered by ${top.className || top.tagName}: ${t.slice(0, 40)}`); break; } } }
-  const words = document.body.innerText; for (const w of ['score', 'right', 'wrong', 'incorrect', 'points', 'star']) if (new RegExp(`\\b${w}\\b`, 'i').test(words)) bad.push(`word "${w}" on the page`);
+  // (small points, 14 Dec 2026) the lead-in before question 1 says that there is no score; that sentence is the shared one and is not an alarm
+  let words = document.body.innerText; for (const l of document.querySelectorAll('.dq-lead')) if (l.innerText.trim()) words = words.split(l.innerText.trim()).join(' ');
+  for (const w of ['score', 'right', 'wrong', 'incorrect', 'points', 'star']) if (new RegExp(`\\b${w}\\b`, 'i').test(words)) bad.push(`word "${w}" on the page`);
   return [...new Set(bad)]; });
 // pressable things move a little while they wait (owner, 7 Dec 2026), so a click waits until the button is shown and does not wait for it to stand still
 const click = async (p, text) => { const l = p.getByRole('button', { name: text, exact: true }); await l.waitFor({ state: 'visible' }); await l.click({ force: true }); };
 const clickAns = (p, k) => p.locator('.dq-ans').nth(k).click({ force: true });
+// (small points, 14 Dec 2026) the answers Florence is looking for are read from the questions as the game builds them from its record (as quiz-check.mjs does),
+// not written here as numbers, because they change when a question or a record changes. others(k) are the answers of question k that she is not looking for
+const meantOf = (p) => p.evaluate(async () => { const nb = await import('./notice-board.js'); return nb.questions(window.game.records, window.game.LEVELS.map((l) => l.name)).map((q) => [].concat(q.right)); });
+const othersOf = (R, k) => [0, 1, 2].filter((i) => !R[k].includes(i));
 const CHANGED = async () => { const { SAMPLE } = await import('./records.js'); const r = SAMPLE.map((x) => JSON.parse(JSON.stringify(x))); r[2] = null; r[4].tried = [0, 2]; r[3].asks = 1; return r; };
 
 if (what === 'shot') { const [q = 'at=debrief&record=sample', w = 1280, h = 720, name = 'test'] = args; const { p } = await page(w, h, q); await shot(p, name, 6000); console.log(await audit(p)); }
@@ -44,19 +50,20 @@ if (what === 'play') { const [rec = 'sample', w = 1280, h = 720] = args, tag = `
   await p.evaluate(() => window.game.ending()); await shot(p, `${tag}-01-town-at-dusk`, 5000);
   await click(p, 'Next'); await shot(p, `${tag}-02-debrief`, 3500); console.log('debrief', await audit(p));
   const cards = p.locator('.dq-card:not(.is-empty)'); if (await cards.count()) { await cards.first().hover(); await shot(p, `${tag}-03-card-under-pointer`, 600); await cards.last().click({ force: true }); await shot(p, `${tag}-04-card-enlarged`, 1200); console.log('enlarged', await audit(p)); await p.mouse.click(30, 300); await p.waitForTimeout(500); }
-  await click(p, "Florence's three questions"); await shot(p, `${tag}-05-q1-asked`, 2500); console.log('q1', await audit(p));
-  await clickAns(p, 0); await shot(p, `${tag}-06-q1-meant`, 1800); console.log('q1 meant', await audit(p));
+  await click(p, "Florence's three questions"); const R = await meantOf(p); console.log('answers Florence is looking for:', JSON.stringify(R));
+  await shot(p, `${tag}-05-q1-asked`, 2500); console.log('q1', await audit(p));
+  await clickAns(p, R[0][0]); await shot(p, `${tag}-06-q1-meant`, 1800); console.log('q1 meant', await audit(p));
   await click(p, 'Next question'); await shot(p, `${tag}-07-q2-asked`, 2500); console.log('q2', await audit(p));
-  await clickAns(p, 2); await shot(p, `${tag}-08-q2-other-hint`, 1500); console.log('q2 hint', await audit(p));
+  await clickAns(p, othersOf(R, 1)[0]); await shot(p, `${tag}-08-q2-other-hint`, 1500); console.log('q2 hint', await audit(p));
   // the question never leaves the sheet (12 Dec 2026): the other answers stay pressable after a hint
-  await clickAns(p, 1); await shot(p, `${tag}-10-q2-meant`, 1800); console.log('q2 meant', await audit(p));
+  await clickAns(p, R[1][0]); await shot(p, `${tag}-10-q2-meant`, 1800); console.log('q2 meant', await audit(p));
   await click(p, 'Next question'); await shot(p, `${tag}-11-q3-asked`, 2500); console.log('q3', await audit(p));
-  await clickAns(p, 1); await shot(p, `${tag}-12-q3-other-hint`, 1500);
+  await clickAns(p, othersOf(R, 2)[0]); await shot(p, `${tag}-12-q3-other-hint`, 1500);
   // "Go on" after a hint leads on at once
   const t0 = Date.now(); await click(p, 'Go on'); await p.waitForFunction(() => !document.querySelector('.dq-q')); console.log('Go on after a hint took', Date.now() - t0, 'ms');
   await shot(p, `${tag}-13-farewell`, 2500); console.log('quiz kept in memory:', JSON.stringify(await p.evaluate(() => window.game.quiz)));
   // a second run: a second other answer on question 1, then "Skip the questions"
-  await p.evaluate(() => { window.game.ask(0); }); await p.waitForTimeout(800); await clickAns(p, 1); await clickAns(p, 2); await shot(p, `${tag}-14-q1-second-other-meant`, 1800);
+  await p.evaluate(() => { window.game.ask(0); }); await p.waitForTimeout(800); for (const i of othersOf(R, 0).slice(0, 2)) await clickAns(p, i); await shot(p, `${tag}-14-q1-second-other-meant`, 1800);
   await click(p, 'Next question'); await p.waitForTimeout(600); const t1 = Date.now(); await click(p, 'Skip the questions'); await p.waitForFunction(() => !document.querySelector('.dq-q')); console.log('Skip took', Date.now() - t1, 'ms');
   await shot(p, `${tag}-15-after-skip`, 2000); console.log('quiz kept in memory:', JSON.stringify(await p.evaluate(() => window.game.quiz)));
   console.log('stored on the device:', await p.evaluate(() => Object.keys(localStorage).join(', ')));

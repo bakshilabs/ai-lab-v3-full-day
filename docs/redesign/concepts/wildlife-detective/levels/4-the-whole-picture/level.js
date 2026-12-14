@@ -736,15 +736,19 @@ async function ringStep() { step = 'ring'; ready = false; if (!toldRing) { toldR
 // (backlog plan 7, item 8) three pages before the ring: the layers, a practice ring the child makes smaller once (by its handle or "Smaller"), and the aim.
 // The practice ring is taken away afterwards and the ring comes from its plate as before.
 let toldRing = false, telling = null;
-// (repair pass, 14 Dec 2026) the ring on page 1 goes round the four layer buttons only, and is wide enough (the box times 1.42) to pass outside their corners
+// (repair pass, 14 Dec 2026) the ring on page 1 goes round the four layer buttons only
 const layersRing = () => { const bs = Object.values(swBtns).filter((b) => b && b.isConnected).map((b) => b.getBoundingClientRect()).filter((r) => r.width > 0); if (!bs.length) return null;
   const l = Math.min(...bs.map((r) => r.left)), t = Math.min(...bs.map((r) => r.top)), r = Math.max(...bs.map((q) => q.right)), b = Math.max(...bs.map((q) => q.bottom));
-  // it stays clear of the instructions' own buttons on its left ("Next"): if 1.42 times the box would reach them, the ring is made narrower and
-  // taller instead, so that it still passes outside the four buttons' corners
-  const x = (l + r) / 2, y = (t + b) / 2, hw = (r - l) / 2, hh = (b - t) / 2; let rx = hw * 1.42, ry = hh * 1.42;
-  const left = [...document.querySelectorAll('[data-instruct]')].map((e) => e.getBoundingClientRect()).filter((q) => q.width > 0 && q.right <= l && q.bottom > t - ry && q.top < b + ry);
-  if (left.length) { const room = x - Math.max(...left.map((q) => q.right)) - 8; if (room < rx) { rx = Math.max(hw * 1.04, room); ry = hh / Math.sqrt(1 - (hw / rx) ** 2); } }
-  return { x, y, w: rx * 2, h: ry * 2 }; };
+  // (small points, 14 Dec 2026) the four buttons fill the band's corner, so no oval can pass outside their corners and stay on the screen (the oval of 1.42
+  // times the box ran off the bottom and right). The ring is therefore drawn as a rounded box round the four buttons (class wd-boxring, level.css): up to 10
+  // pixels outside them, less where the window's edge or the instructions' "Next" is nearer, so that it stays on the screen at the top of its pulse (1.07 times)
+  const x = (l + r) / 2, y = (t + b) / 2, hw = (r - l) / 2, hh = (b - t) / 2;
+  const left = [...document.querySelectorAll('[data-instruct]')].map((e) => e.getBoundingClientRect()).filter((q) => q.width > 0 && q.right <= l && q.bottom > t - 20 && q.top < b + 20);
+  const roomX = Math.min(innerWidth - x, x - (left.length ? Math.max(...left.map((q) => q.right)) : 0)), roomY = Math.min(innerHeight - y, y);
+  const fit = (room, half) => Math.max(2, Math.min(10, (room - 3) / 1.07 - half)), px = fit(roomX, hw), py = fit(roomY, hh);
+  return { x, y, w: (hw + px) * 2, h: (hh + py) * 2 }; };
+// the rounded box shape for that ring: the instructions module draws its rings as ovals, so the level marks this one after point() has made it
+const boxRing = () => { for (const e of document.querySelectorAll('#ins-rings .ins-ring')) e.classList.add('wd-boxring'); };
 async function tellRing() { const m = landAt(...viewMiddle()); let box = null;
   const place = () => { if (ring || !m) return; ring = fitRing({ x: m.x, z: m.z, r: R0 + RSTEP }); telling.r0 = ring.r; threads = holds(ring); kindsShow(); handle.setAttribute('data-instruct-try', ''); };
   const unplace = () => { handle.removeAttribute('data-instruct-try'); };
@@ -752,7 +756,7 @@ async function tellRing() { const m = landAt(...viewMiddle()); let box = null;
   const sm = () => { const b = btn(WORDS.smaller, 'tool', () => change(() => { ring.r = Math.max(RMIN, ring.r - RSTEP); })); return b; };
   const trayWith = (els) => tray(box ? [box, ...els] : els);   // the instruct module draws the tray before a page's show(), so show() also puts the box in the tray itself
   await pages([
-    { say: [WORDS.told[0]], show: () => point(layersRing), hide: () => point(null) },
+    { say: [WORDS.told[0]], show: () => { point(layersRing); boxRing(); }, hide: () => point(null) },
     { say: [WORDS.told[1]], show: () => { place(); box = document.createElement('div'); box.className = 'ringtools'; box.append(sm()); $('tray').prepend(box); }, hide: () => { box = null; unplace(); },
       tryIt: { ready: () => telling && telling.shrunk, showMe: async () => { if (!ring) return; const h = handle, r1 = ring.r; await showHand([{ at: h, press: true, then: () => { ring.r = Math.max(RMIN, ring.r - RSTEP); fitRing(ring); threads = holds(ring); kindsShow(); } }]); await wait(0.9); if (ring && !telling.shrunk) { ring.r = r1; fitRing(ring); threads = holds(ring); kindsShow(); } } } },
     { say: [WORDS.told[2]] },

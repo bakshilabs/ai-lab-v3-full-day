@@ -172,7 +172,10 @@ export function question({ number = 1, of = 3, evidence = {}, ask = '', kind = '
   const finished = new Promise((res) => { done = res; });
   const leave = (v) => { removeEventListener('resize', refit); if (ro) ro.disconnect(); scr.remove(); E.tray([]); clearTimeout(bandBack); bandBack = setTimeout(() => { if (!document.querySelector('.dq-q')) document.body.removeAttribute('data-dq'); }, 60); done(v); };
   const skip = () => { const b = mkBtn(E, W.skip, 'quiet', () => leave('skipped')); b.classList.add('dq-skip'); b.dataset.pressOwn = ''; b.dataset.press = 'off'; return b; };   // a side button: it marks itself, so no game gives it the loud waiting effects
-  const onwards = () => mkBtn(E, last ? W.last : W.next, 'sun', () => leave(first));
+  // (small points, 14 Dec 2026) the way on ("Next question", or "Go on") is marked dq-on: debrief.css puts it at the right end of the band and gives it the yellow
+  // fill in every game, the same as in Robot Farm
+  const onBtn = (b) => { b.classList.add('dq-on'); return b; };
+  const onwards = () => onBtn(mkBtn(E, last ? W.last : W.next, 'sun', () => leave(first)));
   // what Florence says stands on the sheet under the answers, after her small face; a hint has the light-bulb before it
   const tell = (ps, bulb) => { fb.innerHTML = ''; const ps2 = [].concat(ps).filter(Boolean); if (!ps2.length) { fb.classList.remove('is-on'); return; }
     const words2 = el('div', 'dq-fbw'); ps2.forEach((p, k) => { const e = el('p', '', `${bulb && !k ? BULB : ''}${esc(p)}`); words2.append(e); });
@@ -186,7 +189,7 @@ export function question({ number = 1, of = 3, evidence = {}, ask = '', kind = '
       if (fb.parentNode !== side) side.append(fb); fb.classList.remove('is-wide'); const inSide = past(); if (inSide <= 0.5) return;
       body.append(fb); fb.classList.add('is-wide'); if (past() > inSide) { side.append(fb); fb.classList.remove('is-wide'); }
     } finally { scr.classList.remove('dq-placing'); } };
-  // the hint button (10 Dec 2026, QUIZ-RETHINK.md section 3): it stands first in the tray while the question is asked, and "Skip the questions" last.
+  // the hint button (10 Dec 2026, QUIZ-RETHINK.md section 3): it stands in the tray while the question is asked, after "Skip the questions" (14 Dec 2026).
   // Pressing it plays the soft note, shows the hint on the sheet under the answers and gives the evidence its teal edge for 2 seconds; pressing it again hides the hint.
   // The question stays where it is. Nothing is disabled, nothing is counted, and the answer clicked first is kept as before
   const clueText = () => { if (clue) return clue; if (typeof hint !== 'function') return hint || W.clueAny;
@@ -195,7 +198,7 @@ export function question({ number = 1, of = 3, evidence = {}, ask = '', kind = '
   const hintBtn = () => { let on = false; const b = mkBtn(E, W.hint, 'quiet', () => { note(E); on = !on; if (on) { tell([clueText()], true); glow(); } else tell([]); b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
     b.innerHTML = `${BULB}<span class="dq-hint-t">${esc(W.hint)}</span>`; b.setAttribute('aria-pressed', 'false');
     b.classList.add('dq-hint'); b.dataset.pressOwn = ''; b.dataset.press = 'off'; b.dataset.sound = 'own'; return b; };
-  E.say([]); E.tray([hintBtn(), skip()]);
+  E.say([]); E.tray([skip(), hintBtn()]);   // (small points, 14 Dec 2026) the same order in every game: "Skip the questions" first, then "Give me a hint"
   // the answer Florence was looking for: the ding, the two other answers fold away, the chosen one with its teal edge moves up under the question,
   // Florence's reply stands under it, the evidence plays its movement and the game's reward, and one yellow button goes on
   const meant = (i, said) => { settled = true;
@@ -208,5 +211,5 @@ export function question({ number = 1, of = 3, evidence = {}, ask = '', kind = '
     // for 2 seconds and Florence's hint for it stands under the answers. The other answers stay yellow and pressable: the question never left
     note(E); others++; btns[i].disabled = true; btns[i].classList.add('is-other'); glow();
     if (others >= 2 || !btns.some((b, k) => !b.disabled && ok.has(k))) { const k = btns.findIndex((b, n) => ok.has(n) && !b.disabled); if (k >= 0) { const [f, ...rest] = yesOf(k); meant(k, [W.meant, String(f).replace(/^Yes\.\s*/, ''), ...rest].filter(Boolean)); moveEv(); return; } }
-    tell([hintOf(i)]); E.tray([skip(), mkBtn(E, W.goOn, 'quiet', () => leave(first))]); }
+    tell([hintOf(i)]); E.tray([skip(), onBtn(mkBtn(E, W.goOn, 'quiet', () => leave(first)))]); }
   return finished; }

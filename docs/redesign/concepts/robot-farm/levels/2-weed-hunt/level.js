@@ -253,8 +253,12 @@ const card = matchCard(view, { robot: 'digby' });
 // In the tagging step the robot's eye sits in Florence's band, beside the tag counter, so that nothing covers the field; in the row view it
 // sits at the top right of the picture.
 function eyeCorner(where) { const band = document.querySelector('.band');
+  // (small points, 14 Dec 2026) in the band the caption "What Digby sees" keeps at least 10 pixels clear of the bottom of the screen: the window stands 2 pixels
+  // higher, and the caption sits 2 pixels under the window (it was 6) with its line 21 pixels high (it was 25; the words stay 20 pixels). The window stays at full size.
+  const name = eye.el.querySelector('.rf-name'), inBand = where === 'band' && !!band;
+  if (name) Object.assign(name.style, inBand ? { marginTop: '2px', lineHeight: '21px' } : { marginTop: '', lineHeight: '' });
   // (backlog plan 4.3) in the band the window is at full size, at the band's right end, from the start of the level
-  if (where === 'band' && band) { if (eye.el.parentNode !== band) band.append(eye.el); Object.assign(eye.el.style, { top: '4px', bottom: 'auto', left: 'auto', right: '16px', transform: 'none', transformOrigin: 'right center', display: '' }); return; }
+  if (inBand) { if (eye.el.parentNode !== band) band.append(eye.el); Object.assign(eye.el.style, { top: '2px', bottom: 'auto', left: 'auto', right: '16px', transform: 'none', transformOrigin: 'right center', display: '' }); return; }
   if (eye.el.parentNode !== view) view.append(eye.el);
   Object.assign(eye.el.style, { transform: '', transformOrigin: '' }, where === 'top' ? { top: '64px', bottom: 'auto', right: '16px' } : { top: 'auto', bottom: '16px', right: '16px' }); }
 const condOf = (c) => ({ mud: c.zone === 'mud', shade: c.zone === 'shade' });
