@@ -10,8 +10,15 @@
 //   a.hold(T) / a.release()   for pictures only: show the sequence as it is T seconds after begin() and stay there
 //   a.T, a.over, a.END, a.route(fromId, toId)   for checking
 // The look of the map (the sky, the haze, the warm sun from the south-east) is MAP_LOOK, and mapLook(s, { drawSky, renderer }) puts it on a kit scene.
-import { ORDER } from './state.js';
+//
+// Chapter 2 (games 7 to 12): pass state = worldState('<id of chapter 2>'). arrive() then draws the six towns of chapter 2 as models of their own (towns2.js),
+// uncovers the six towns of chapter 1 together as the clouds part, with one chord (CHORD, each note given to note(f, -1)), uncovers the finished towns of
+// chapter 2 one after another as before, runs the ribbon from Power City through them to this game's town, and shows the later towns of chapter 2 when the
+// clouds have parted. signs(id) is asked for all twelve towns (signs2.js makes them). Chapter 1 is exactly as before.
+import { ORDER, ORDER2, ALL } from './state.js';
 import { wx, wz, isRoad, town, EDGE } from '../city-streets/journey/world.js';
+import { makeRoutes, ribbonChain } from './routes.js';
+import { chapter2Towns, MOVERS2 } from './towns2.js';
 
 // ---- the look of every world map (section 2.5, item 7) -------------------------------------------------------------------------------------------
 export const MAP_LOOK = { sky: ['#7fbff0', '#afd8f3', '#dff1f7'], haze: 0.0003, sunColour: '#fff1d6', sunPower: 2.9, lightPower: 1.35, sun: [52, 70, 46] };   // the sun stands in the south-east (+x east, +z south)
@@ -24,21 +31,15 @@ export function mapLook(s, { drawSky, renderer, THREE } = {}) { const L = MAP_LO
 
 // the rising scale of notes, one for each finished town in turn (hertz)
 export const NOTES = [523, 587, 659, 698, 784];
+export const CHORD = [392, 494, 587];   // chapter 2: the six towns of chapter 1 appear together, with these three notes at once
 export const TIMES = { part: 1.2, town: 0.7, last: 0.7 };   // the clouds part, each finished town, the last stretch of ribbon to the destination (seconds)
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), smooth = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
 const easeOut = (t) => 1 - (1 - clamp(t)) ** 3;
 
-// ---- the roads as a grid of squares, and the shortest way along them between two towns -----------------------------------------------------------
-let ROAD = null;
-const roads = () => { if (ROAD) return ROAD; ROAD = new Set(); for (let iz = EDGE.z0; iz <= EDGE.z1; iz++) for (let ix = EDGE.x0; ix <= EDGE.x1; ix++) if (isRoad(ix, iz)) ROAD.add(ix + ',' + iz); return ROAD; };
-const nearestRoad = (t) => { let best = null, bd = Infinity; for (const k of roads()) { const [ix, iz] = k.split(',').map(Number), d = (ix + 0.5 - t.c[0]) ** 2 + (iz + 0.5 - t.c[1]) ** 2; if (d < bd) { bd = d; best = [ix, iz]; } } return best; };
+// ---- the roads as a grid of squares, and the shortest way along them between two towns (routes.js, which path-check.mjs also runs under Node) ------
 // the squares along the roads from the road square nearest town a's middle to the one nearest town b's (a breadth-first search over the four neighbours)
-export function route(a, b) { const R = roads(), s = nearestRoad(town(a)), e = nearestRoad(town(b)); if (!s || !e) return [];
-  const key = (p) => p[0] + ',' + p[1], from = new Map([[key(s), null]]), q = [s];
-  while (q.length) { const p = q.shift(); if (p[0] === e[0] && p[1] === e[1]) break; for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = [p[0] + dx, p[1] + dz], k = key(n); if (R.has(k) && !from.has(k)) { from.set(k, p); q.push(n); } } }
-  if (!from.has(key(e))) return [];
-  const out = []; for (let p = e; p; p = from.get(key(p))) out.push(p); return out.reverse(); }
+export const { route } = makeRoutes({ isRoad, town, EDGE });
 
 // a stretch of ribbon: straight runs laid just above the road, each a thin box that grows from its start. grow(k) shows the share k of the whole stretch
 function ribbon(THREE, parent, squares, mat, width) { const g = new THREE.Group(); parent.add(g); const runs = []; let total = 0;
@@ -77,11 +78,14 @@ function cloud(THREE, parent, x, y, z, k, mat, seed) { const g = new THREE.Group
 export const css = () => { if (typeof document === 'undefined' || document.querySelector('link[data-world-css]')) return; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./world.css', import.meta.url).href; l.dataset.worldCss = ''; document.head.append(l); };
 
 export function arrive({ THREE, scene, world, signs = () => null, state, note = () => {}, done = () => {}, wait = false, instant = false, ribbonWidth = 0.5 }) {
-  css(); const parent = scene && scene.g ? scene.g : scene, here = state.here || null;
-  const finished = ORDER.filter((id) => state.done.includes(id)), chain = here ? [...finished, here] : finished;
+  css(); const parent = scene && scene.g ? scene.g : scene, here = state.here || null, ch2 = state.chapter === 2;
+  if (ch2) chapter2Towns(world, state);   // the towns of chapter 2 as models of their own, in their places, before anything is uncovered
+  const EVERY = ch2 ? ALL : ORDER;   // the towns whose signs this arrival hides and shows
+  // finished: the towns uncovered one after another. In chapter 2 these are the finished towns of chapter 2; chapter 1's six are uncovered together (first)
+  const finished = (ch2 ? ORDER2 : ORDER).filter((id) => state.done.includes(id)), first = ch2 ? ORDER.slice() : [], chain = ribbonChain({ chapter: ch2 ? 2 : 1, finished, here });
   const root = new THREE.Group(); parent.add(root);
-  // the middle of the six towns, which the big clouds cover and part from
-  const six = ORDER.map((id) => town(id)), cx = six.reduce((n, t) => n + wx(t.c[0]), 0) / 6, cz = six.reduce((n, t) => n + wz(t.c[1]), 0) / 6;
+  // the middle of the six towns (all twelve in chapter 2), which the big clouds cover and part from
+  const six = EVERY.map((id) => town(id)), cx = six.reduce((n, t) => n + wx(t.c[0]), 0) / six.length, cz = six.reduce((n, t) => n + wz(t.c[1]), 0) / six.length;
   const cloudMat = new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#eef6fb', emissiveIntensity: 0.35 });
   const big = []; for (let i = 0; i < 8; i++) { const row = i < 4 ? -1 : 1, col = i % 4, x = cx - 260 + col * 175 + (row > 0 ? 70 : 0), z = cz + row * 95, g = cloud(THREE, root, x, 62 + (i % 3) * 9, z, 1.9 + (i % 2) * 0.35, cloudMat, i);
     big.push({ g, x0: x, z0: z, ox: (x - cx) * 0.55, oz: row * 300, dr: 2 + (i % 3) * 0.8 }); }   // both rows go out of the picture (a northern row left at the map's far edge showed only as dark shadows on the water)
@@ -92,13 +96,14 @@ export function arrive({ THREE, scene, world, signs = () => null, state, note = 
   // the ribbon of light: one stretch from each town of the chain to the next
   const ribMat = new THREE.MeshBasicMaterial({ color: new THREE.Color('#d6fbf5').multiplyScalar(1.5), toneMapped: false });
   const stretches = []; for (let i = 1; i < chain.length; i++) stretches.push(ribbon(THREE, root, route(chain[i - 1], chain[i]), ribMat, ribbonWidth));
-  // the movers of the finished towns
-  const movers = finished.map((id) => (MOVERS[id] && world.marks[id] ? MOVERS[id](THREE, world.marks[id]) : null)).filter(Boolean);
+  // the movers of the finished towns (in chapter 2, of chapter 1's six as well)
+  const moving = [...first, ...finished], MV = { ...MOVERS, ...(ch2 ? MOVERS2 : {}) };
+  const movers = moving.map((id) => (MV[id] && world.marks[id] ? MV[id](THREE, world.marks[id]) : null)).filter(Boolean);
 
   // ---- the timeline: everything is worked out from T, the seconds since begin(), so that any moment can be shown again exactly ------------------
   const tTown = (i) => TIMES.part + i * TIMES.town, tLast = tTown(finished.length), END = here ? tLast + TIMES.last : tLast;
   const sign = (id) => { const p = signs(id); return p ? (p.el ? p : { el: p, set hide(v) { p.style.visibility = v ? 'hidden' : ''; } }) : null; };
-  const others = ORDER.filter((id) => !chain.includes(id));
+  const others = (ch2 ? ORDER2 : ORDER).filter((id) => !chain.includes(id));   // chapter 2: the later towns of chapter 2, which are not open yet
   const fired = new Set(); let T = 0, going = !wait, held = false, over = false, told = false;
   const pop = (id) => { const p = sign(id); if (!p) return; p.hide = false; p.el.classList.remove('world-pop'); void p.el.offsetWidth; p.el.classList.add('world-pop'); };
   const show = (id, v) => { const p = sign(id); if (p) p.hide = !v; };
@@ -106,9 +111,12 @@ export function arrive({ THREE, scene, world, signs = () => null, state, note = 
     const kPart = easeOut(T / TIMES.part);
     big.forEach((c, i) => { const drift = going ? (T - TIMES.part > 0 ? (T - TIMES.part) * c.dr : 0) : 0, x = c.x0 + c.ox * kPart + drift; c.g.position.set(cx - 640 + ((((x - (cx - 640)) % 1280) + 1280) % 1280), c.g.position.y, c.z0 + c.oz * kPart); });   // the big clouds drift east and come round again from the west
     banks.forEach((b) => { const k = smooth((T - tTown(b.i)) / TIMES.town); b.g.position.y = k * 28; b.mat.opacity = 1 - k; b.g.visible = k < 1; });
-    stretches.forEach((s, i) => s.grow(i < finished.length - 1 ? (T - tTown(i + 1)) / TIMES.town : (T - tLast) / TIMES.last));
+    // stretch i runs from chain[i] to chain[i + 1] and grows while chain[i + 1] is uncovered (in chapter 2 the chain starts one town earlier, at Power City)
+    const lead = ch2 ? 0 : 1; stretches.forEach((s, i) => s.grow(i + lead < finished.length ? (T - tTown(i + lead)) / TIMES.town : (T - tLast) / TIMES.last));
     // the signs: hidden under the title and the clouds; each finished town's pops as its bank lifts, the other towns' as the clouds part, the destination's last
-    if (!going) { for (const id of ORDER) show(id, false); return; }
+    if (!going) { for (const id of EVERY) show(id, false); return; }
+    // chapter 2: chapter 1's six towns appear together as the clouds part, with one chord
+    if (first.length) { if (T >= TIMES.part) { if (!fired.has('first')) { fired.add('first'); if (!quiet) { first.forEach(pop); CHORD.forEach((f) => note(f, -1)); } else first.forEach((id) => show(id, true)); } } else first.forEach((id) => show(id, false)); }
     finished.forEach((id, i) => { const at = tTown(i); if (T >= at) { if (!fired.has(id)) { fired.add(id); if (!quiet) { pop(id); note(NOTES[i] || NOTES[NOTES.length - 1], i); } else show(id, true); } } else show(id, false); });
     if (T >= TIMES.part) { if (!fired.has('others')) { fired.add('others'); others.forEach((id) => show(id, true)); } } else others.forEach((id) => show(id, false));   // shown once, so that a page may hide them again afterwards
     if (here) { if (T >= END) { if (!fired.has(here)) { fired.add(here); if (!quiet) pop(here); else show(here, true); } } else show(here, false); }

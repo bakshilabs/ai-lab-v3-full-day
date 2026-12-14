@@ -128,7 +128,7 @@ const app = document.querySelector('.app');
   const cf = document.createElement('button'); cf.type = 'button'; cf.className = 'btn case-open'; cf.textContent = W.caseFile; cf.onclick = () => openCaseFile(); bar.prepend(cf); }
 // (BACKLOG-PLAN.md section 2) the discovery glass in the map's band, the book behind "My discoveries", and the fact card when it is unlocked
 const disc = discoveries(DISCOVERIES, { map: $('mapbar'), button: (label, kind, onClick) => btn(label, kind === 'sun' ? 'sun' : '', onClick), names: LEVELS.map((l) => l.name), finished: () => has(N - 1) });
-const globe = cornerButton({ into: $('view'), icon: 'world', says: W.world, label: W.world, buttonClass: 'btn', map: () => { location.href = '../../world/index.html?from=wild'; } });
+const globe = cornerButton({ into: $('view'), icon: 'world', says: W.world, label: W.world, buttonClass: 'btn', map: () => { if (busy || performance.now() < guardUntil) return; location.href = '../../world/index.html?from=wild'; } });   // (14 Dec 2026) a double click on the map button over a level lands on the globe in the same corner: the globe waits as the plates do
 globe.el.classList.add('map-globe');
 const playCorner = cornerButton({ into: $('play'), buttonClass: 'btn', label: W.back, says: W.back, map: () => leave() });
 // the plates that can be pressed: the open plate is the one next press (the shared turning outline); a finished plate can be played again and is quiet
