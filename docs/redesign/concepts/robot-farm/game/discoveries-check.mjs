@@ -6,7 +6,7 @@
 // It serves docs/redesign on port 8846 and stops its own server. Renders in the cloud are slow (one or two pictures a second): one event takes one to
 // three minutes there. On a failure it saves a picture in pictures/discoveries-check/.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
-const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
+const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../../..');
 const arg = (n, d = null) => { const i = process.argv.indexOf(n); return i < 0 ? d : process.argv[i + 1] || true; };
 const ONLY = arg('--only') ? String(arg('--only')).split(',') : null, PORT = 8846, LV = 'docs/redesign/concepts/robot-farm/levels';
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.json': 'application/json' };
@@ -51,7 +51,12 @@ const PATHS = {
   'water.compare': { at: '4-water-predictor/index.html?at=result1', steps: async (h) => { await h.until(() => !!window.farm.state().result && !window.farm.state().busy, 90);
     for (const n of [1, 2, 3, 4, 5, 6]) { if (await h.farm(() => window.discovery && window.discovery.got().includes('water.compare') && window.discovery.last)) break; await h.click((await h.T())[`bed${n}`]); await h.pause(1200); } } },
   // after the rain comes, every bed is decided (the plan of ?at=result2: beds 5 and 6, under the cloud, are not watered) and tomorrow is let come
-  'water.rain': { at: '4-water-predictor/index.html?at=rain', steps: async (h) => { await h.until(() => window.farm.state().rain && !window.farm.state().busy && !window.farm.state().holding, 90);
+  'water.rain': { at: '4-water-predictor/index.html?at=rain', steps: async (h) => { await h.until(() => window.farm.state().rain && !window.farm.state().busy, 90);
+    // the rain's held words wait for their button ("Next", or the last page's button) before the beds take presses
+    for (let k = 0; k < 6 && await h.farm(() => window.farm.state().holding); k++) { await h.pause(800);
+      const xy = await h.farm(() => { const b = document.querySelector('[data-instruct=hold]') || document.querySelector('[data-instruct=last]') || document.querySelector('[data-instruct=next]'); if (!b) return null; const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+      if (xy) await h.click(xy); await h.pause(1000); }
+    await h.until(() => !window.farm.state().holding, 30);
     const plan = ['dont', 'water', 'water', 'water', 'dont', 'dont'];
     for (const [i, c] of plan.entries()) { await h.click((await h.T())[`bed${i + 1}`]); await h.until(() => !window.farm.state().busy, 30); await h.pause(900); const b = (await h.T())[c]; if (b) { await h.click(b.slice(0, 2)); await h.pause(900); } }
     await h.click(((await h.T()).go || []).slice(0, 2)); await h.until(() => window.farm.state().step === 'result2' && !window.farm.state().busy, 150); await h.pause(1500); } },
@@ -62,9 +67,10 @@ const PATHS = {
   'harvest.test': { at: '5-new-season-harvest/index.html?at=ideas', steps: async (h) => { await h.until(() => window.farm.mode() === 'ideas' && !window.farm.busy(), 90);
     await h.click(role('idea:crate')(await h.T())); await h.until(() => window.farm.mode() === 'idea-ready' && !window.farm.busy(), 30); await h.click(role('run')(await h.T()));
     await h.until(() => ['ideas', 'result'].includes(window.farm.mode()) && !window.farm.busy(), 90); await h.pause(1500); } },
-  'harvest.update': { at: '5-new-season-harvest/index.html?at=ideas', steps: async (h) => { await h.until(() => window.farm.mode() === 'ideas' && !window.farm.busy(), 90);
-    await h.click(role('idea:crate')(await h.T())); await h.until(() => window.farm.mode() === 'idea-ready' && !window.farm.busy(), 30); await h.click(role('run')(await h.T()));
-    await h.until(() => ['ideas', 'result'].includes(window.farm.mode()) && !window.farm.busy(), 90); await h.pause(1500); } },
+  // (repair, 14 Dec 2026) Kit's crate gets no more apples right than the first run (6 of 12), so it cannot award this; the camera run of ?at=dusk
+  // (three new photographs, labelled "Ripe") is the shortest path to a run with more right
+  'harvest.update': { at: '5-new-season-harvest/index.html?at=dusk', steps: async (h) => {
+    await h.until(() => window.farm.mode() === 'result' && !window.farm.busy(), 150); await h.pause(1500); } },
 };
 // Crop Doctor's two opening pages: Next, then the glass moved over the leaf, then the last button
 async function cdPages(h) { await h.until(() => document.body.dataset.instruct === 'on', 60); await h.pause(800);
