@@ -244,8 +244,9 @@ const PATH = {
     // (14 Dec 2026) a flag, a hook or a choice is missing from the targets while the camera glides back from a bed (the tags are hidden then): wait for it
     const tgt = async (name, sec = 20) => { const t0 = Date.now(); for (;;) { const xy = (await H.T())[name], s = await st(); if (xy && !s.busy) return xy; if (Date.now() - t0 > sec * 1000 * SLOW) return xy; await sleep(200); } };
     const hang = async (k) => { await H.click(await tgt(`hang-${k}`), `hang ${k}`); await sleep(500); };
-    const card = async (k) => { await H.click(await tgt(`flag${k}`), `flag ${k}`); await H.until(() => { const s = window.farm.state(); return s.close === 'card' && s.card && !s.busy; }, 'the card', 20); await sleep(300);
-      const cb = (await H.T()).card, W = await H.E(() => innerWidth); await H.click([cb && cb[0] > W / 2 ? 60 : W - 60, 300], 'away from the card'); await H.until(() => { const s = window.farm.state(); return !s.close && !s.busy; }, 'the card to close', 20); };
+    // (14 Dec 2026) backlog plan 5.1 and 5.5 took the flag buttons over the beds away: what Drip saw and its closest example (the match card of before)
+    // are now in the bed's panel, which opens when the bed is clicked. A flag can no longer be clicked, so the script no longer presses one
+    const card = async (k) => { log(`  (the flag of bed ${k} is no longer a button; its match card is in the bed's panel)`); };
     const goOn = async () => { const b = await st(); await H.click(await tgt('go'), 'Let tomorrow come'); await sleep(400); const s = await st(); if (/not checked every bed/.test(s.say)) await H.click((await H.T()).go, 'Let tomorrow come'); return b.tries.sat + b.tries.sun; };
     const result = async (name, had) => { await H.until((h) => { const s = window.farm.state(); return s.tries.sat + s.tries.sun > h && s.result && !s.busy && s.signs.length >= 5; }, 'the result', 60, had); await sleep(500); await shot(page, name); };
     await probe(1); await empty(); await probe(3); await empty(); await card(5); await result('water-first-result', await goOn());
