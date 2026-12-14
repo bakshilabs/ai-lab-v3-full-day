@@ -42,7 +42,7 @@ const until = async (fn, what, sec = 40) => { const t0 = Date.now(); while (Date
 async function open() { p = await b.newPage({ viewport: { width: 1280, height: 720 } }); errors = [];
   p.on('pageerror', (e) => { errors.push(e.message); console.log('PAGE ERROR', e.message); }); p.on('console', (m) => { if (m.type() === 'error') { errors.push(m.text()); console.log('CONSOLE', m.text()); } });
   await p.addInitScript(() => { try { localStorage.removeItem('robotfarm.v1'); } catch (e) { /* none */ } });
-  await p.goto(`http://localhost:${PORT}/concepts/robot-farm/levels/2-weed-hunt/index.html?fx=on`); await p.waitForFunction(() => window.farm, null, { timeout: 60000 });
+  await p.goto(`http://localhost:${PORT}/concepts/robot-farm/levels/2-weed-hunt/index.html?fx=on&notold`);   /* notold: past the instruction pages, which play.mjs reads */ await p.waitForFunction(() => window.farm, null, { timeout: 60000 });
   await until(() => window.farm.mode() === 'tag' && !window.farm.busy(), 'the tag step', 20); await pause(600); }
 async function numbersTrue(name) { const say = await F(() => window.farm.say()), st = await F(() => window.farm.stakes()), sh = await F(() => window.farm.shown());
   const num = (re) => { const m = say.match(re); return !m ? 0 : m[1] === 'no' ? 0 : +m[1]; };
@@ -65,17 +65,17 @@ console.log('   tags after double clicks:', (await F(() => window.farm.tags())).
 await until(() => !!window.farm.targets().send3, 'the send button', 5); t = await T(); await dbl(t.send3); await shot('careless-sent-at-once');
 for (let i = 0; i < 8; i++) { await click(EMPTY[i % EMPTY.length], 2); await click([640, 260], 2); }
 await shot('careless-clicks-during-row3');
-await until(() => !!window.farm.targets().send4, 'the fourth-row button', 20); t = await T(); await dbl(t.send4);
+/* (backlog plan 4.3) one press sends Digby down both rows: there is no fourth-row button */
 for (let i = 0; i < 6; i++) await click([640 + i * 30, 300], 2);
-await until(() => window.farm.mode() === 'result' && !window.farm.busy() && !!window.farm.targets().finish, 'the result', 30); await pause(400);
+await until(() => window.farm.mode() === 'result' && !window.farm.busy() && !!window.farm.targets().finish, 'the result', 60); await pause(400);
 await shot('careless-result'); await numbersTrue('careless result');
 t = await T(); for (const k of Object.keys(t).filter((k) => k.startsWith('label:'))) await click(t[k], 3);
 t = await T(); const why = Object.keys(t).find((k) => k.startsWith('why:')); if (why) { await dbl(t[why]); await shot('careless-card'); if (!(await F(() => window.farm.card))) fail('the match card is empty'); }
 t = await T(); await dbl(t.change); for (let i = 0; i < 6; i++) await click(EMPTY[i], 2); await shot('careless-during-put-back');
 await until(() => window.farm.mode() === 'tag' && !window.farm.busy(), 'the tag step again', 20); await bandOk('after the put-back');
 const kept = await F(() => window.farm.tags()); if (kept.length < 3) fail(`tags were lost on the way back (${kept.join(' ')})`); else ok(`the tags were kept (${kept.length})`);
-t = await T(); await dbl(t.send3); await until(() => !!window.farm.targets().send4, 'the fourth-row button', 20); t = await T(); await dbl(t.send4);
-await until(() => window.farm.mode() === 'result' && !window.farm.busy() && !!window.farm.targets().finish, 'the second result', 30); await numbersTrue('careless second result');
+t = await T(); await dbl(t.send3);   /* one press works both rows (backlog plan 4.3) */
+await until(() => window.farm.mode() === 'result' && !window.farm.busy() && !!window.farm.targets().finish, 'the second result', 60); await numbersTrue('careless second result');
 t = await T(); await dbl(t.finish); for (let i = 0; i < 4; i++) await click(EMPTY[i], 2);
 await until(() => window.farm.step === 'end' && !window.farm.busy(), 'the end', 15); await pause(800); await shot('careless-end'); await bandOk('at the end');
 if (errors.length) fail(`careless play: ${errors.length} page errors`); else ok('careless play reached the end with no page error');
@@ -103,15 +103,14 @@ await tagBy('1:6', 'takeAway'); if ((await F(() => window.farm.tags())).some((x)
 await tagBy('1:7', 'keep'); await tagBy('2:7', 'pull'); await shot('dead-middle-tagged');
 await until(() => !!window.farm.targets().send3, 'the send button', 5); t = await T(); await click(t.send3); await pause(400);
 if ((await F(() => window.farm.step)) !== 'row3') fail('the send button did not start the run'); else ok('Send Digby down the third row answered');
-await until(() => !!window.farm.targets().send4, 'the fourth-row button', 25); t = await T(); await shot('dead-middle-send4'); await click(t.send4); await pause(400);
-if ((await F(() => window.farm.mode())) !== 'run') fail('the fourth-row button did not start the run'); else ok('Send Digby down the fourth row answered');
-await until(() => window.farm.mode() === 'result' && !window.farm.busy() && !!window.farm.targets().finish, 'the result', 30); await pause(500);
+await until(() => window.farm.step === 'row4', 'the fourth row, with no second press (backlog plan 4.3)', 40); ok('Digby went on to the fourth row by itself');
+await until(() => window.farm.mode() === 'result' && !window.farm.busy() && !!window.farm.targets().finish, 'the result', 60); await pause(500);
 t = await T(); const whys = Object.keys(t).filter((k) => k.startsWith('why:')); let cards = 0;
 for (const k of whys) { await click(t[k]); const c = await F(() => document.querySelector('.rf-card') && document.querySelector('.rf-card').dataset.for); if (c === k.slice(4)) cards++; else fail(`${k} did not show its own card (showed ${c})`); await click(EMPTY[1], 3); }
 ok(`${cards} of ${whys.length} red-ringed plants showed their own card`); await click(t[whys[0]]); await shot('dead-middle-card'); await click(EMPTY[1], 3);
 t = await T(); await click(t.change); await until(() => window.farm.mode() === 'tag' && !window.farm.busy(), 'the tag step again', 20); ok('Change the tags answered');
-t = await T(); await click(t.send3); await until(() => !!window.farm.targets().send4, 'the fourth-row button', 25); t = await T(); await click(t.send4);
-await until(() => window.farm.mode() === 'result' && !window.farm.busy() && !!window.farm.targets().try0, 'the second result with tries', 30); await pause(400);
+t = await T(); await click(t.send3);   /* one press works both rows (backlog plan 4.3) */
+await until(() => window.farm.mode() === 'result' && !window.farm.busy() && !!window.farm.targets().try0, 'the second result with tries', 60); await pause(400);
 t = await T(); await click(t.try0); await pause(700); t = await T(); await shot('dead-middle-try1');
 if (await until(() => { const e = document.querySelector('[data-role=try0]'); return e && e.getAttribute('aria-pressed') === 'true' && window.farm.shown().tags === 3; }, 'Try 1 to show', 3)) ok('Try 1 answered and its three tags are shown');
 await click(t.try1); await pause(700); t = await T(); await click(t.finish); await pause(500);

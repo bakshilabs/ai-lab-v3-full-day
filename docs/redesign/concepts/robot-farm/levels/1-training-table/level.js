@@ -406,6 +406,8 @@ function writeRecord(res) {
   if (res.kind === 'pepper') { const pp = cur.peppers || {}; put('table', { ...cur, peppers: { first: pp.first || { right: c.right, wrong: c.wrong }, last: { right: c.right, wrong: c.wrong }, swapped: res.swapped, tries: tries.pepper.length } }); return; }
   const v = { ...cur, book: pages.map((p) => ({ id: p.c.thing.id, label: p.label })), tries: tries.first.length + tries.purple.length };
   if (res.kind === 'first') v.last = c; else v.purple = c;
+  // (backlog plan 9.2) the book of the first belt, kept once, so that Florence's question at the supper is about this child's own first book
+  if (res.kind === 'first' && !cur.firstBook) v.firstBook = v.book;
   put('table', v);
 }
 
@@ -560,7 +562,10 @@ function placeOverlays() {
     if (el === bJoe || el === bNell || el === bKit) for (const o of [eye.el, signsEl]) { if (!o || o.hidden || o.style.display === 'none') continue; const q = o.getBoundingClientRect(); if (!q.width) continue;
       const nl = b.left + (l - (x + dx)), nt = b.top + (t - (y + dy)); if (nl < q.right && nl + b.width > q.left && nt < q.bottom && nt + b.height > q.top) l -= nl + b.width - q.left + 8; }
     el.style.left = `${l}px`; el.style.top = `${t}px`; };
-  put(actEl, worldOf(P.ctrl, [0, 0.12, 0.06])); put(countEl, worldOf(P.book, [0, 0.05, P.BOOK.d / 2 + 0.05]), 0, 8);
+  put(actEl, worldOf(P.ctrl, [0, 0.12, 0.06]));
+  // the strip of earlier tries stands at the bottom right; the button above the control box moves up clear of it when the two would meet (seen 14 Dec 2026)
+  if (!triesEl.hidden && !actEl.hidden) { const a = actEl.getBoundingClientRect(), t = triesEl.getBoundingClientRect(); if (t.width && a.bottom > t.top - 8 && a.right > t.left && a.left < t.right) actEl.style.top = `${parseFloat(actEl.style.top) - (a.bottom - t.top + 10)}px`; }
+  put(countEl, worldOf(P.book, [0, 0.05, P.BOOK.d / 2 + 0.05]), 0, 8);
   put(bJoe, P.joe.headTop(), 0, -10); put(bNell, P.nell.headTop(), 0, -10); if (P.kit.visible) put(bKit, P.kit.headTop(), 0, -10);
   if (!spareEl.hidden) put(spareEl, worldOf(P.tray, [0, 0.03, P.TR.d / 2 + 0.02]), 0, 10); if (!restoreEl.hidden) put(restoreEl, worldOf(P.book, [0, 0.05, P.BOOK.d / 2 + 0.05]), 0, 44);
   const now = performance.now(); for (const b of [bJoe, bNell, bKit]) if (!b.hidden && +b.dataset.until < now) b.hidden = true;

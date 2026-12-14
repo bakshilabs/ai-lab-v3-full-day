@@ -21,6 +21,12 @@ try {
     for (const at of ['leafA', 'leafC', 'days', 'result', 'teach', 'row2', 'end']) { await page.goto(`${URL0}?at=${at}`); await sleep(at === 'days' ? 6000 : at === 'row2' ? 7000 : at === 'end' ? 16000 : 4500); await M.shot(`at-${at}`); }
   } else {
     await page.goto(URL0); await M.until(() => window.farm && window.farm.mode() === 'leaf' && !!window.farm.targets().leaf, 30000); await sleep(1500);
+    // (backlog plan 6) the two instruction pages: "Next" on page one; on page two the glass is moved over the leaf (or "Show me" is pressed), then "Look at the leaf"
+    { const pressAt = async (sel) => { const b = await page.$(sel); if (!b) return false; const r = await b.boundingBox(); if (!r) return false; await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2, { steps: 8 }); await sleep(150); await page.mouse.down(); await sleep(70); await page.mouse.up(); await sleep(700); return true; };
+      await M.shot('page-1'); await pressAt('[data-instruct=next]'); await sleep(900); await M.shot('page-2');
+      const lf = await M.where('leaf'); await page.mouse.move(lf[0], lf[1], { steps: 14 }); await sleep(400); await page.mouse.move(lf[0] + 40, lf[1] + 10, { steps: 6 }); await sleep(800);
+      if (!(await pressAt('[data-instruct=last]'))) { await pressAt('[data-instruct=showme]'); await sleep(5000); await pressAt('[data-instruct=last]'); }
+      await M.until(() => !document.body.dataset.instruct, 20000); await sleep(800); }
     await M.shot('opens-on-A');
     // the magnifying glass over A's spots, then treat A
     const leaf = await M.where('leaf'); await M.move(leaf[0] - 30, leaf[1] - 40, 14); await sleep(500); await M.shot('glass-over-A');

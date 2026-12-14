@@ -19,7 +19,7 @@ const ok = (cond, what) => { if (cond) { console.log(`   ok: ${what}`); notes.pu
 const open = async (query = '', size = [1280, 720]) => { const p = await browser.newPage({ viewport: { width: size[0], height: size[1] } }); p.setDefaultTimeout(120000);
   p.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); }); p.on('console', (m) => { if (m.type() === 'error') { errors++; console.log('CONSOLE ERROR', m.text().slice(0, 300)); } });
   await p.addInitScript(() => { try { localStorage.removeItem('robotfarm.v1'); } catch (e) { /* no record */ } });
-  await p.goto(`${URL}?fx=on${query ? '&' + query : ''}`); await p.waitForFunction(() => window.farm && window.farm.ready, null, { timeout: 120000 }); return p; };
+  await p.goto(`${URL}?fx=on&notitle${query ? '&' + query : ''}`);   /* notitle: past the shared title beat (backlog plan 2.2), so the map's arrival plays at once */ await p.waitForFunction(() => window.farm && window.farm.ready, null, { timeout: 120000 }); return p; };
 const save = async (p, name) => { const file = path.join(here, out, `${String(++n).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 82 }); console.log(`${out}/${path.basename(file)}`); };
 const state = (p) => p.evaluate(() => ({ step: window.farm.step, busy: window.farm.busy, counts: { ...window.farm.counts }, shown: window.farm.shown, said: window.farm.said, bubble: window.farm.bubble, record: window.farm.record(), targets: { ...window.farm.targets } }));
 const where = (p, name) => p.waitForFunction((q) => window.farm.targets[q], name, { timeout: 60000 }).then((h) => h.jsonValue());

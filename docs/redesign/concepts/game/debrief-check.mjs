@@ -48,7 +48,8 @@ if (what === 'play') { const [rec = 'sample', w = 1280, h = 720] = args, tag = `
   await clickAns(p, 0); await shot(p, `${tag}-06-q1-meant`, 1800); console.log('q1 meant', await audit(p));
   await click(p, 'Next question'); await shot(p, `${tag}-07-q2-asked`, 2500); console.log('q2', await audit(p));
   await clickAns(p, 2); await shot(p, `${tag}-08-q2-other-hint`, 1500); console.log('q2 hint', await audit(p));
-  await clickAns(p, 1); await shot(p, `${tag}-10-q2-meant`, 1800);   // the question never leaves the sheet (12 Dec 2026): the other answers stay pressable after a hint console.log('q2 meant', await audit(p));
+  // the question never leaves the sheet (12 Dec 2026): the other answers stay pressable after a hint
+  await clickAns(p, 1); await shot(p, `${tag}-10-q2-meant`, 1800); console.log('q2 meant', await audit(p));
   await click(p, 'Next question'); await shot(p, `${tag}-11-q3-asked`, 2500); console.log('q3', await audit(p));
   await clickAns(p, 1); await shot(p, `${tag}-12-q3-other-hint`, 1500);
   // "Go on" after a hint leads on at once

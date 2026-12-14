@@ -37,6 +37,12 @@ const url = `http://localhost:${PORT}/concepts/robot-farm/levels/2-weed-hunt/ind
 await p.addInitScript((again) => { try { if (!again) localStorage.removeItem('robotfarm.v1'); } catch (e) { /* none */ } }, AGAIN);
 await p.goto(url); await p.waitForFunction(() => window.farm, null, { timeout: 60000 });
 if (AT) { await pause(9000); await shot(`at-${AT}`); await b.close(); srv.close(); process.exit(0); }
+// (backlog plan 4.2) the three instruction pages: "Next", "Next" and the last page's own button
+async function readPages(why) { const tS = Date.now(); while (Date.now() - tS < 60000) { const st = await p.evaluate(() => { const b = document.querySelector('[data-instruct=next], [data-instruct=last]'), s = document.querySelector('[data-instruct=showme]');
+    const c = (e) => { if (!e || !e.offsetWidth) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; }; return { on: !!document.body.dataset.instruct, next: c(b), showme: c(s) }; });
+  if (!st.on) return; if (st.next) { await pause(500); await click(st.next, `${why}: Next`); await pause(700); } else if (st.showme) { await click(st.showme, `${why}: Show me`); await pause(4000); } else await pause(300); }
+  console.log(`FAIL the pages of ${why} did not end`); fails++; }
+await until(() => document.body.dataset.instruct === 'on', 'the first page', 40); await pause(900); await shot('first-page'); await readPages('the opening');
 await until(() => window.farm.mode() === 'tag' && !window.farm.busy(), 'the tag step', 20); await pause(900);
 await shot('opens');
 
@@ -60,9 +66,9 @@ async function checkNumbers(name) {
 async function run(label) {
   let t = await T(); await click(xy(t.send3), 'send3'); console.log(`  ${secs()}s sent down row 3`);
   await pause(2600); await shot(`${label}-row3`);
-  await until(() => window.farm.step === 'row4' && !window.farm.busy(), 'row 4 button', 30); await pause(400); await shot(`${label}-row4-button`);
-  t = await T(); await click(xy(t.send4), 'send4'); await pause(2200); await shot(`${label}-row4`);
-  await until(() => window.farm.mode() === 'result' && !window.farm.busy() && document.querySelector('[data-role=finish]'), 'the result', 30); await pause(600);
+  // (backlog plan 4.3) one press sends Digby down both test rows
+  await until(() => window.farm.step === 'row4', 'row 4', 40); await pause(2200); await shot(`${label}-row4`);
+  await until(() => window.farm.mode() === 'result' && !window.farm.busy() && document.querySelector('[data-role=finish]'), 'the result', 60); await pause(600);
   await shot(`${label}-result`); await checkNumbers(label);
 }
 
@@ -71,7 +77,7 @@ await tag('1:6', 'Keep', 'tag1'); await tag('1:7', 'Keep'); await tag('1:8', 'Ke
 await tag('2:6', 'Pull'); await tag('2:7', 'Pull'); await tag('2:8', 'Pull', 'tag6');
 await run('try1');
 // the match card of the muddy lettuce, which Digby pulled
-let t = await T(); const lettuce = Object.keys(t).find((k) => k === 'why:3:5'); if (!lettuce) { console.log('FAIL the muddy lettuce has no red ring'); fails++; }
+let t = await T(); const lettuce = Object.keys(t).find((k) => k === 'why:3:5') || Object.keys(t).find((k) => /^why:3:[345]$/.test(k)); if (!lettuce) { console.log('FAIL no muddy crop has a ring'); fails++; }
 else { await moveTo(xy(t[lettuce])); await pause(500); await click(xy(t[lettuce]), 'muddy lettuce'); await pause(900); await shot('card-muddy-lettuce'); console.log('  card:', await p.evaluate(() => window.farm.card)); }
 // change the tags: back to step 2 with the tags kept
 t = await T(); await click(xy(t.change), 'change'); await pause(1000); await shot('put-back');

@@ -11,6 +11,8 @@ const say = () => p.evaluate(() => window.farm.say());
 const closeCard = () => R.clickAt(p, 700, 470);
 try {
   await p.waitForTimeout(1500); await R.shot(p, 'start', 'The row view at 17:30, the season card and Rosa calling'); await p.waitForTimeout(2200); await R.shot(p, 'start-2', 'The card has gone; the button is on the trolley');
+  // (backlog plan 10) the opening's first page is a shared instruction page; its "Next" leaves the second sentence and the button
+  if (await p.$('[data-instruct=next], [data-instruct=last]')) { await R.press(p, '[data-instruct=next], [data-instruct=last]'); await p.waitForTimeout(900); }
   await R.press(p, 'button:has-text("Start the harvest")'); log('started');
   for (const [ms, n] of [[1500, 'run-a'], [1400, 'run-heap'], [1500, 'run-b'], [2600, 'run-c']]) { await p.waitForTimeout(ms); await R.shot(p, n, 'The first run'); }
   await R.step(p, 'result'); await p.waitForTimeout(1800); await R.shot(p, 'wrong', `The first result: ${await say()}`); log('result 1', JSON.stringify(await p.evaluate(() => window.farm.shown())));
