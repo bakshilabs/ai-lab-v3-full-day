@@ -76,7 +76,7 @@ if (flag('--one-sheet')) { const { measureSheet, contactSheet } = await import('
     await p.goto(`${base}?at=q1&record=sample`); await p.waitForFunction(() => window.farm && window.farm.ready && document.querySelector('.dq-q'), null, { timeout: 240000 });
     for (let k = 0; k < qs; k++) { const right = [1, 2, 0][k], other = [0, 0, 1][k], bands = [];
       const step = async (st, ms) => { const n = `one-${w}x${h}-q${k + 1}-${st}`; await p.waitForTimeout(ms); for (let t = 1; t <= 3; t++) { try { await p.screenshot({ path: path.join(out, `${n}.jpg`), type: 'jpeg', quality: 82, timeout: 240000 }); break; } catch (e) { console.log('retry', n); } }
-        const m = await measureSheet(p); bands.push(m.band); names.push(n); lines.push(`${n}: ${m.bad.length ? m.bad.join('; ') : 'pass'} (band ${m.band}, evidence drawn at ${m.scale} of ${m.evNat.join("x")} with smallest word ${m.evMin}px, sheet ${m.sheet})`); console.log(lines[lines.length - 1]); };
+        const m = await measureSheet(p); bands.push(m.band); names.push(n); lines.push(`${n}: ${m.bad.length ? m.bad.join('; ') : 'pass'} (band ${m.band}, evidence drawn at ${m.scale} of ${m.evNat.join("x")} with smallest word ${m.evMin}px, drawn at ${m.evMin ? (m.evMin * m.scale).toFixed(1) : '-'}px, ${m.picMin ? `narrowest picture answer ${m.picMin}px, ` : ''}sheet ${m.sheet})`); console.log(lines[lines.length - 1]); };
       if (k === 1) await cardsOk(p);
       await step('1-asked', k === 0 ? 6000 : 2500); await press(p, '.dq-hint'); await step('2-hint', 1200); await press(p, '.dq-hint'); await p.waitForTimeout(300);
       await answer(p, other); await step('3-other', 1200); await answer(p, right); await step('4-meant', 3200);

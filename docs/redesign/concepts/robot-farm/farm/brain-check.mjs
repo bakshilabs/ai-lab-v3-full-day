@@ -42,6 +42,25 @@ console.log('\nLevel 1, Training Table');
     const r = sortAll(D.belt2, [...book(S, pick.map(truth)), ...add], S); worst = Math.min(worst, r.right); }
   say(worst >= 7, 'The same holds for every book of up to 8 from the crate with at least one ripe, one not ripe yet and one rotten example', `${nAll} books; the fewest right was ${worst} of 8`); }
 
+// ---- Level 1, part three: Kit's peppers (plan 3.2: five, six, seven and eight of eight) -------------------------------------------------
+console.log("\nLevel 1, part three: Kit's peppers");
+{ const D = DATA.table, S = SPECS.table, sp = (id) => byId(D.spare, id);
+  const kit = book(S, D.kitBook.map((t) => [t, t.truth]));
+  const swap = (b, pairs) => { const out = b.slice(); for (const [at, th] of pairs) out[at] = asExample(th, out[at].label, S); return out; };
+  const runP = (b) => sortAll(D.pepperBelt, b, S);
+  const r0 = runP(kit), wrong0 = r0.out.filter((d) => d.answer !== d.thing.truth).map((d) => `${d.thing.colour} ${d.thing.skin}`);
+  say(r0.right === 5 && r0.asked === 0 && r0.out.every((d) => d.sure), "Kit's book (three red smooth Good to eat, three green wrinkled Too old): Pip is sure every time and sorts 5 of 8", `right ${r0.right}, wrong ${wrong0.join(', ')}`);
+  say(wrong0.filter((w) => w === 'green smooth').length === 2 && wrong0.includes('red wrinkled'), 'The three wrong peppers are the two good green ones and the wrinkled red one');
+  const both = runP(swap(kit, [[0, sp('s1')], [3, sp('s3')]]));
+  say(both.right === 8, 'One green smooth page under Good to eat and one red wrinkled page under Too old: 8 of 8, the orange peppers too', `right ${both.right}, asked ${both.asked}`);
+  const green = runP(swap(kit, [[0, sp('s1')]]));
+  say(green.right === 7, 'Only the green smooth page added: 7 of 8', `right ${green.right}, asked ${green.asked}`);
+  const red = runP(swap(kit, [[3, sp('s3')]]));
+  say(red.right === 6, 'Only the red wrinkled page added: 6 of 8', `right ${red.right}, asked ${red.asked}`);
+  // whichever page of a heading is swapped out, the result is the same
+  let same = true; for (const g of [0, 1, 2]) for (const o of [3, 4, 5]) if (runP(swap(kit, [[g, sp('s2')], [o, sp('s4')]])).right !== 8) same = false;
+  say(same, 'It does not matter which Good to eat page and which Too old page are swapped out: always 8 of 8'); }
+
 // ---- Level 2, Weed Hunt ---------------------------------------------------------------------------------------------------------------
 console.log('\nLevel 2, Weed Hunt');
 { const W = DATA.weeds, zones = ['shade', 'mud', 'sun'], tagPlants = [], testPlants = [];

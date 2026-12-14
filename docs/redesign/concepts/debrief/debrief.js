@@ -69,6 +69,7 @@ const WORDS = { place: (n, of) => `Question ${n} of ${of}`, next: 'Next question
   // the hint button and its general sentence (docs/redesign/concepts/game/QUIZ-RETHINK.md section 3; words from concepts/game/QUIZ-WORDS.md items 1 to 3, 10 Dec 2026)
   hint: 'Give me a hint', clueAny: 'Look closely at the picture on the left. The answer is in it.' };
 // the small light-bulb before the words of the hint button and before the hint on the sheet
+let bandBack = 0;   // the timer that gives Florence's band back its height after the last question
 const BULB = '<svg class="dq-bulb" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a6.5 6.5 0 00-3.9 11.7c.8.6 1.2 1.4 1.2 2.3v.5h5.4v-.5c0-.9.4-1.7 1.2-2.3A6.5 6.5 0 0012 2.5z" fill="#ffe27a" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9.6 19.5h4.8M10.4 22h3.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 // question({ number, of, evidence, ask, kind, answers, right, yes, hint, reward, env, cls, words }) shows one question on its own sheet and resolves, when the child goes on,
 // with the number of the answer clicked first, or with 'skipped' when the child pressed "Skip the questions" (the game then goes straight to its farewell).
@@ -93,6 +94,7 @@ export function question({ number = 1, of = 3, evidence = {}, ask = '', kind = '
   place.dataset.toy = ''; ev.dataset.toy = ''; put(evin, evidence.pic); ev.append(evin); side.append(list, fb); body.append(ev, side);
   scr.append(place); const leadText = [].concat(lead || []).filter(Boolean); if (leadText.length) scr.append(el('p', 'dq-lead', leadText.map(esc).join(' ')));
   scr.append(askEl, body); into.append(scr);
+  clearTimeout(bandBack); document.body.dataset.dq = 'on';   // Florence's band is short while a question is open (debrief.css), so the room is measured from the short band
   const btns = answers.map((a, i) => { const b = el('button', `dq-ans${kind === 'pictures' ? ' dq-picans' : ''}`); b.type = 'button';
     if (kind === 'pictures') { const p = el('span', 'dq-pic'); put(p, a.pic); b.append(p, el('span', 'dq-bar', esc(a.text))); } else b.textContent = a.text;
     b.addEventListener('pointerenter', () => { if (!b.disabled) note(E); }); b.onclick = () => pick(i); list.append(b); return b; });
@@ -130,15 +132,17 @@ export function question({ number = 1, of = 3, evidence = {}, ask = '', kind = '
       const minFont = Math.min(smallest(evin), copy ? smallest(copy.ci) : 99), floor = minFont < 99 ? Math.min(1, 14 / minFont) : 0;
       // Florence's words stand under the answers, so the answers' column must also have the room for its tallest state: all three answers with the longest hint,
       // or the answer she was looking for with her longest reply. It is measured on a hidden copy of the column at each width that is tried
+      const picSide = () => { if (kind !== 'pictures' || !btns.length) return 0; const bc = getComputedStyle(btns[0]), g = num(getComputedStyle(list).columnGap) || 12;
+        const one = 150 + (bc.boxSizing === 'border-box' ? 0 : num(bc.borderLeftWidth) + num(bc.borderRightWidth) + num(bc.paddingLeft) + num(bc.paddingRight)); return btns.length * one + (btns.length - 1) * g; };   // picture answers at least 150 pixels wide where the room allows
       const sideRoom = floorY - ev.getBoundingClientRect().top - num(ss.paddingBottom) - num(ss.borderBottomWidth);
       const ms = side.cloneNode(true); ms.classList.add('dq-measure'); ms.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;'; scr.append(ms);
       const mBtns = [...ms.querySelectorAll('.dq-ans')], mFb = ms.querySelector('.dq-fb');
       const texts = (k) => { const [f, ...rest] = yesOf(k); return [yesOf(k), [W.meant, String(f).replace(/^Yes\.\s*/, ''), ...rest]]; };
       const hints = [clue, ...(typeof hint === 'function' ? answers.map((_, k) => (ok.has(k) ? '' : hintOf(k))) : [hint]), W.clueAny].filter(Boolean);
-      const states = [...hints.map((h) => [null, [h], true]), ...[...ok].filter((k) => k < answers.length).flatMap((k) => texts(k).map((t) => [k, t, false]))];
+      const states = [[null, [], false]];   // the answers alone: Florence's words never narrow the evidence; when they do not fit under the answers they run under both columns (placeFb())
       const sideH = (w) => { ms.style.width = `${Math.max(0, w)}px`; let hgt = 0;
         for (const [k, ps, bulb] of states) { mBtns.forEach((b, n) => { b.classList.remove('is-fold', 'is-off', 'is-other'); b.style.maxHeight = ''; b.style.maxWidth = ''; b.style.display = k === null || n === k ? '' : 'none'; b.classList.toggle('is-meant', n === k); });
-          mFb.innerHTML = `<span class="dq-face"></span><div class="dq-fbw">${[].concat(ps).filter(Boolean).map((t, n) => `<p>${bulb && !n ? BULB : ''}${esc(t)}</p>`).join('')}</div>`; mFb.classList.add('is-on');
+          mFb.innerHTML = `<span class="dq-face"></span><div class="dq-fbw">${[].concat(ps).filter(Boolean).map((t, n) => `<p>${bulb && !n ? BULB : ''}${esc(t)}</p>`).join('')}</div>`; mFb.classList.toggle('is-on', [].concat(ps).filter(Boolean).length > 0);
           hgt = Math.max(hgt, ms.offsetHeight); } return hgt; };
       const search = (side0) => { const aw = inner - gap - side0 - padX; if (aw <= 0 || ah <= 0) return null;
         evin.style.width = 'max-content'; const most = Math.ceil(evin.offsetWidth); const natural = Math.min(aw, Math.max(most, Math.min(400, aw)));
@@ -151,7 +155,7 @@ export function question({ number = 1, of = 3, evidence = {}, ask = '', kind = '
         tryW(natural); if (best.sc < 1 || best.ovf > 0) { for (const f of [0.5, 0.6, 0.75, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2, 2.5, 3]) if (Math.round(aw * f) !== natural && aw * f < Math.max(most, aw) * 1.01) tryW(Math.round(aw * f)); if (most > aw) tryW(most); }
         return best; };
       // the answers' column is at least 320 pixels wide, and narrows to 300 only when that lets the evidence keep its words at 14 pixels
-      let best = null; try { for (const side0 of [320, 300]) { const b2 = search(side0); if (b2 && (!best || b2.ovf < best.ovf - 0.5 || (Math.abs(b2.ovf - best.ovf) <= 0.5 && b2.e > best.e + 0.001))) best = b2; if (best && best.sc >= floor - 0.001 && best.ovf <= 0.5) break; } } finally { ms.remove(); }
+      let best = null; try { for (const side0 of [...new Set([Math.max(320, picSide()), 320, 300])]) { const b2 = search(side0); if (b2 && (!best || b2.ovf < best.ovf - 0.5 || (Math.abs(b2.ovf - best.ovf) <= 0.5 && b2.e > best.e + 0.001))) best = b2; if (best && best.sc >= floor - 0.001 && best.ovf <= 0.5) break; } } finally { ms.remove(); }
       if (!best) return;
       const m = both(`${best.width}px`); scale = Math.max(Math.min(1, best.aw / m.w, ah / m.h), floor);
       evin.style.width = `${best.width}px`; evin.style.transform = scale < 1 || m.off > 0.5 ? `translate(${m.off * scale}px, 0) scale(${scale})` : '';
@@ -166,13 +170,22 @@ export function question({ number = 1, of = 3, evidence = {}, ask = '', kind = '
   // the evidence's movement is worked out at its own size: while it is measured and started, the picture is shown at full size, and then drawn smaller again
   const moveEv = () => { if (!evidence.move) return; const t = evin.style.transform; evin.style.transform = ''; try { evidence.move(ev); } catch (e) { /* the movement is a small extra */ } evin.style.transform = t; };
   const finished = new Promise((res) => { done = res; });
-  const leave = (v) => { removeEventListener('resize', refit); if (ro) ro.disconnect(); scr.remove(); E.tray([]); document.body.removeAttribute('data-dq'); done(v); };
+  const leave = (v) => { removeEventListener('resize', refit); if (ro) ro.disconnect(); scr.remove(); E.tray([]); clearTimeout(bandBack); bandBack = setTimeout(() => { if (!document.querySelector('.dq-q')) document.body.removeAttribute('data-dq'); }, 60); done(v); };
   const skip = () => { const b = mkBtn(E, W.skip, 'quiet', () => leave('skipped')); b.classList.add('dq-skip'); b.dataset.pressOwn = ''; b.dataset.press = 'off'; return b; };   // a side button: it marks itself, so no game gives it the loud waiting effects
   const onwards = () => mkBtn(E, last ? W.last : W.next, 'sun', () => leave(first));
   // what Florence says stands on the sheet under the answers, after her small face; a hint has the light-bulb before it
   const tell = (ps, bulb) => { fb.innerHTML = ''; const ps2 = [].concat(ps).filter(Boolean); if (!ps2.length) { fb.classList.remove('is-on'); return; }
     const words2 = el('div', 'dq-fbw'); ps2.forEach((p, k) => { const e = el('p', '', `${bulb && !k ? BULB : ''}${esc(p)}`); words2.append(e); });
-    fb.append(el('span', 'dq-face'), words2); fb.classList.remove('is-on'); void fb.offsetWidth; fb.classList.add('is-on'); };
+    fb.append(el('span', 'dq-face'), words2); fb.classList.remove('is-on'); void fb.offsetWidth; fb.classList.add('is-on'); placeFb(); };
+  // Florence's words stand under the answers. When that would take the sheet past the room above the band, they run across the whole sheet under both columns
+  // instead (main session's decision, 12 Dec 2026), whichever leaves less past the room. Answers that are folding away are counted as gone
+  const placeFb = () => { const band = document.querySelector('.band'), par = scr.offsetParent ? scr.offsetParent.getBoundingClientRect() : { bottom: innerHeight };
+    const floorY = Math.min(innerHeight, par.bottom, band && band.getBoundingClientRect().height ? band.getBoundingClientRect().top : innerHeight) - 16;
+    const past = () => scr.getBoundingClientRect().bottom - floorY;
+    scr.classList.add('dq-placing'); try {
+      if (fb.parentNode !== side) side.append(fb); fb.classList.remove('is-wide'); const inSide = past(); if (inSide <= 0.5) return;
+      body.append(fb); fb.classList.add('is-wide'); if (past() > inSide) { side.append(fb); fb.classList.remove('is-wide'); }
+    } finally { scr.classList.remove('dq-placing'); } };
   // the hint button (10 Dec 2026, QUIZ-RETHINK.md section 3): it stands first in the tray while the question is asked, and "Skip the questions" last.
   // Pressing it plays the soft note, shows the hint on the sheet under the answers and gives the evidence its teal edge for 2 seconds; pressing it again hides the hint.
   // The question stays where it is. Nothing is disabled, nothing is counted, and the answer clicked first is kept as before
@@ -182,7 +195,7 @@ export function question({ number = 1, of = 3, evidence = {}, ask = '', kind = '
   const hintBtn = () => { let on = false; const b = mkBtn(E, W.hint, 'quiet', () => { note(E); on = !on; if (on) { tell([clueText()], true); glow(); } else tell([]); b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
     b.innerHTML = `${BULB}<span class="dq-hint-t">${esc(W.hint)}</span>`; b.setAttribute('aria-pressed', 'false');
     b.classList.add('dq-hint'); b.dataset.pressOwn = ''; b.dataset.press = 'off'; b.dataset.sound = 'own'; return b; };
-  document.body.dataset.dq = 'on'; E.say([]); E.tray([hintBtn(), skip()]);
+  E.say([]); E.tray([hintBtn(), skip()]);
   // the answer Florence was looking for: the ding, the two other answers fold away, the chosen one with its teal edge moves up under the question,
   // Florence's reply stands under it, the evidence plays its movement and the game's reward, and one yellow button goes on
   const meant = (i, said) => { settled = true;

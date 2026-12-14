@@ -15,7 +15,7 @@
 //   COLOURS: the colour of every trait word
 import { THREE, mat, box, cyl, ball as sphere, group, hash, canvasTex } from './mats.js';
 export const COLOURS = { red: '#d42f27', green: '#6cab37', half: '#c6a23a', brown: '#6e4a2c', purple: '#47224f', dark: '#4a2422', pale: '#b9c98a', spotted: '#7a9a44', dotted: '#86b04e',
-  russet: '#9a6a3a', greening: '#93c04a', rubber: '#d8312c', leafGreen: '#4f9a3a' };
+  russet: '#9a6a3a', greening: '#93c04a', rubber: '#d8312c', leafGreen: '#4f9a3a', orange: '#e8741c' };
 const SIZE = { small: 0.75, medium: 1, big: 1.28 };
 const CALYX = mat('#3f8a2e', { rough: 0.6 });
 
@@ -37,6 +37,26 @@ export function tomato(parent, t, o = {}) {
     for (let i = 0; i < 3; i++) sphere(g, Math.cos(i * 2 + 1) * r * 0.7, body.position.y + r * 0.3, Math.sin(i * 2 + 1) * r * 0.7, r * 0.28, mat('#8a9a6a', { rough: 1 }), { seg: 8, seg2: 6 }); }
   if (wr) for (let i = 0; i < 5; i++) sphere(g, Math.cos(i * 1.7) * r * 0.85, body.position.y + Math.sin(i) * r * 0.3, Math.sin(i * 1.7) * r * 0.85, r * 0.2, mat('#3a2616', { rough: 0.9 }), { seg: 8, seg2: 6, sy: 0.4 });
   g.userData.r = r; g.userData.top = r * 2; return g;
+}
+// Kit's sweet pepper (backlog plan 3.2): colour 'red' | 'green' | 'orange' (orange, never yellow: yellow is kept for buttons), skin 'smooth' | 'wrinkled'.
+// A smooth pepper stands tall on four lobes with a glossy skin and a green stalk; a wrinkled one is slumped and leaning, dull, with deep dark creases
+// and a dry brown stalk, so that the skin can be seen at the size of a book page.
+const PEPPER = { red: '#c4221b', green: '#3d8a26', orange: '#e8741c' };
+export function pepper(parent, t, o = {}) {
+  const g = group(parent, ...(o.at || [0, 0, 0])); g.userData.kind = 'fruit'; g.userData.thing = t; const r = 0.045 * SIZE[t.size || 'medium'] * (o.scale || 1);
+  const wr = t.skin === 'wrinkled', ph = hash(r * 51, (t.id || '').length);
+  const geo = lumpy(r, (n) => { const a = Math.atan2(n.z, n.x); let f = 1 + 0.11 * Math.cos(a * 4) * (1 - Math.abs(n.y) * 0.6) - (n.y > 0.8 ? 0.18 : 0) - (n.y < -0.85 ? 0.08 : 0);
+    if (wr) f += 0.13 * Math.sin(n.x * 17 + ph) * Math.sin(n.z * 15 + ph * 2) * Math.cos(n.y * 11) - 0.06 * Math.abs(Math.sin(a * 7 + n.y * 5)); return f; });
+  geo.scale(1, wr ? 0.86 : 1.18, 1);
+  const col = new THREE.Color(PEPPER[t.colour] || PEPPER.red); if (wr) col.offsetHSL(0, -0.18, -0.12);
+  const m = wr ? mat('#' + col.getHexString(), { rough: 0.85 }) : mat('#' + col.getHexString(), { clear: true, rough: 0.22 });
+  const body = new THREE.Mesh(geo, m); body.castShadow = body.receiveShadow = true; body.position.y = r * (wr ? 0.86 : 1.18); g.add(body);
+  if (wr) { body.rotation.z = 0.22; body.rotation.x = -0.1;
+    // the deep creases: dark sunken strips down the sides
+    const D = mat('#2a1a10', { rough: 0.95 }); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + ph; const c = box(body, Math.cos(a) * r * 0.86, (hash(i, 7) - 0.5) * r * 0.2 - r * 0.25, Math.sin(a) * r * 0.86, r * 0.09, r * 0.55, r * 0.09, D, { cast: false }); c.rotation.y = -a; c.rotation.z = (hash(i, 3) - 0.5) * 0.4; } }
+  const stalk = cyl(g, 0, body.position.y + r * (wr ? 0.8 : 1.05), 0, r * 0.11, r * 0.5, wr ? mat('#6a5030', { rough: 0.9 }) : CALYX); stalk.rotation.z = wr ? 0.6 : 0.15;
+  cyl(g, 0, body.position.y + r * (wr ? 0.7 : 0.95), 0, r * 0.3, r * 0.1, wr ? mat('#5a4426', { rough: 0.9 }) : CALYX);
+  g.userData.r = r; g.userData.top = r * 2.4; return g;
 }
 export function apple(parent, t, o = {}) {
   const g = group(parent, ...(o.at || [0, 0, 0])); g.userData.kind = 'fruit'; g.userData.thing = t; const r = 0.042 * SIZE[t.size || 'medium'] * (o.scale || 1), ph = hash(r * 77, 3);
@@ -164,6 +184,13 @@ export function paintThing(ctx, t, x, y, size, cond = {}) { ctx.save(); ctx.tran
     if (t.zone === 'mud') { ctx.fillStyle = 'rgba(100,70,40,0.65)'; for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.arc((hash(i) - 0.5) * s * 1.2, (hash(i, 2) - 0.5) * s * 1.2, s * 0.1, 0, 7); ctx.fill(); } }
     if (t.zone === 'shade') { ctx.fillStyle = 'rgba(20,30,40,0.35)'; ctx.fillRect(-s, -s, size, size); } }
   else if (t.marks || t.edge) { ctx.drawImage(leafTex(t.colour === 'spotted' ? (t.marks === 'splashes' ? 'mud' : 'blight') : t.colour === 'pale' ? 'old' : t.colour === 'dotted' ? 'dotted' : t.edge === 'curled' ? 'curled' : 'healthy').userData.canvas, -s, -s, size, size); }
+  else if (t.pepper) { const rr = s * 0.5, col = new THREE.Color(PEPPER[t.colour] || PEPPER.red), wr = t.skin === 'wrinkled'; if (wr) col.offsetHSL(0, -0.18, -0.12); ctx.save(); if (wr) { ctx.rotate(0.22); ctx.scale(1.05, 0.86); }
+    const g = ctx.createRadialGradient(-rr * 0.3, -rr * 0.3, rr * 0.1, 0, 0, rr * 1.2); g.addColorStop(0, col.clone().offsetHSL(0, 0, wr ? 0.04 : 0.16).getStyle()); g.addColorStop(1, col.clone().offsetHSL(0, 0, -0.1).getStyle()); ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(-rr * 0.75, -rr * 0.75); ctx.bezierCurveTo(-rr * 0.2, -rr * 0.95, rr * 0.2, -rr * 0.95, rr * 0.75, -rr * 0.75); ctx.bezierCurveTo(rr * 1.05, -rr * 0.2, rr * 0.95, rr * 0.7, rr * 0.5, rr * 1.0); ctx.bezierCurveTo(rr * 0.25, rr * 0.8, -rr * 0.25, rr * 0.8, -rr * 0.5, rr * 1.0); ctx.bezierCurveTo(-rr * 0.95, rr * 0.7, -rr * 1.05, -rr * 0.2, -rr * 0.75, -rr * 0.75); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = Math.max(1, rr * 0.04); ctx.beginPath(); ctx.moveTo(0, -rr * 0.8); ctx.quadraticCurveTo(rr * 0.08, rr * 0.1, 0, rr * 0.85); ctx.stroke();
+    if (wr) { ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = Math.max(1.6, rr * 0.07); for (let i = 0; i < 6; i++) { const x0 = (i / 5 - 0.5) * rr * 1.4; ctx.beginPath(); ctx.moveTo(x0, -rr * 0.6); ctx.quadraticCurveTo(x0 + (i % 2 ? 1 : -1) * rr * 0.18, 0, x0 * 0.8, rr * 0.7); ctx.stroke(); } }
+    else { ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.ellipse(-rr * 0.4, -rr * 0.3, rr * 0.12, rr * 0.3, 0.3, 0, 7); ctx.fill(); }
+    ctx.fillStyle = wr ? '#6a5030' : '#3f8a2e'; ctx.fillRect(-rr * 0.08, -rr * 1.25, rr * 0.16, rr * 0.45); ctx.restore(); }
   else { const rr = s * ({ small: 0.42, medium: 0.55, big: 0.7 }[t.size] || 0.55); let col = t.colour === 'half' ? null : COLOURS[t.colour] || '#d42f27'; if (t.kind === 'russet' || t.skin === 'rough') col = COLOURS.russet; if (t.kind === 'greening') col = COLOURS.greening;
     const g = ctx.createRadialGradient(-rr * 0.35, -rr * 0.35, rr * 0.1, 0, 0, rr); if (col) { g.addColorStop(0, new THREE.Color(col).offsetHSL(0, 0, 0.15).getStyle()); g.addColorStop(1, new THREE.Color(col).offsetHSL(0, 0, -0.1).getStyle()); } else { g.addColorStop(0, '#9cc24a'); g.addColorStop(0.5, '#d6a93a'); g.addColorStop(1, '#e0702f'); }
     ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, rr * 0.08, rr, rr * 0.88, 0, 0, 7); ctx.fill();

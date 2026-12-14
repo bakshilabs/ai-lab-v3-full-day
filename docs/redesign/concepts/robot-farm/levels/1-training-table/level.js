@@ -10,6 +10,8 @@ import { THREE, setScene, start, QS, SPEED, cam, view, canvas, tw, wait, ease, h
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { DATA, SPECS, asExample, sortAll } from '../../farm/brain.js';
 import { robotEye, matchCard } from '../../farm/eye.js';
+import { pages as instructPages, point } from '../../../instruct/instruct.js';
+import { INSTRUCT_WORDS } from '../../farm/discoveries.js';
 import { alive } from '../../farm/alive.js';
 import { sound, ambience } from '../../farm/farm-sound.js';
 import { get, put, first as firstRecord } from '../../farm/record.js';
@@ -56,6 +58,31 @@ const W = {
   plankSign: (a) => `Ask Grandad Joe: ${a} ${a === 1 ? 'tomato' : 'tomatoes'}`,   // *
   tries: ['First try', 'Second try', 'Third try', 'Fourth try', 'Fifth try', 'Sixth try', 'Seventh try', 'Eighth try', 'Ninth try', 'Tenth try'],
 };
+// (backlog plan 3.2) part three, Kit's peppers: the writer's words, WORDS-BACKLOG.md items 1 to 13 and 102
+const PW = {
+  i1: 'A good pepper has smooth skin, and a wrinkled pepper is too old. The colour does not matter, because red, green and orange peppers can all be good.',
+  i2: 'Kit has made a book for Pip, with three peppers under each heading. Let us see how Pip does with it.',
+  open: 'Open Kit’s book',
+  kitIn: 'Pip, I made you a book of peppers. It took me two minutes!',
+  kitSad: 'Oh no. Some of my good peppers went in the Too old crate.',
+  count: (c) => (c.wrong ? `Pip sorted ${c.right} of 8 peppers into the right crate and put ${c.wrong} ${c.wrong === 1 ? 'pepper' : 'peppers'} in the wrong crate.` : 'Pip sorted all 8 peppers into the right crate.'),
+  card: (t, e) => `This pepper is ${t.colour}, with ${t.skin} skin. The closest page in Pip’s book is a ${e.colour} pepper, with ${e.skin} skin, under “${e.label}”.`,
+  ask: 'Look at the three pages under “Too old”. What do they have in common, apart from the wrinkled skin?',
+  spare: 'Spare peppers',
+  swap: 'Click a page in the book, then click a spare pepper to swap them. Click a swapped page again to put Kit’s pepper back.',
+  changed: (n) => `${n} of 6 pages changed`,
+  restore: 'Put Kit’s book back',
+  more: 'Pip sorted more peppers rightly this time, but the book is still missing something. Look at the peppers that are still in the wrong crate.',
+  less: 'That did not help Pip yet. Look at the peppers in the wrong crate, then change the book again.',
+  eight: 'Pip gets all 8 right now, because the book shows smooth and wrinkled peppers in more than one colour, so Pip can only tell them apart by their skin.',
+  cheer: 'Hooray! My peppers are in the right crates now.',
+  goOn: 'Go on to Kit’s peppers',
+  tryKit: 'Kit’s book', trySwapped: (n) => `${n} pages swapped`,
+};
+const PLAB = ['Good to eat', 'Too old'], PCOL = [0, 2];   // Kit's two headings stand over the outer columns of the book, and his two crates are the outer crates
+const labelsNow = () => (part === 3 ? PLAB : LABELS);
+const crateOf = (label) => (part === 3 ? P.crates[PCOL[PLAB.indexOf(label)]] : P.crates[LABELS.indexOf(label)]);
+const ribbonOf = (label) => (part === 3 ? RIBBON[LABELS[PCOL[PLAB.indexOf(label)]]] : RIBBON[label]);
 const tryName = (i) => W.tries[i] || `Try number ${i + 1}`;
 const ADJ = { Ripe: 'ripe', 'Not ripe yet': 'not ripe yet', Rotten: 'rotten' };
 const COLOUR = { red: 'red', green: 'green', half: 'half green and half orange', brown: 'brown', purple: 'purple' };
@@ -79,8 +106,8 @@ ambience(7.5);
 
 // overlays on the picture: the button of the belt, the page counter, the bubbles of Grandad Joe and Nell, the signs of the result, earlier tries
 view.insertAdjacentHTML('beforeend', `<button class="btn sun tt-act" id="act" hidden></button><div class="tt-count" id="count" hidden></div>
-  <div class="tt-bub" id="bJoe" hidden></div><div class="tt-bub" id="bNell" hidden></div><div class="tt-signs" id="signs" hidden></div><div class="tt-tries" id="tries" hidden></div>`);
-const actEl = $('act'), countEl = $('count'), bJoe = $('bJoe'), bNell = $('bNell'), signsEl = $('signs'), triesEl = $('tries');
+  <div class="tt-bub" id="bJoe" hidden></div><div class="tt-bub" id="bNell" hidden></div><div class="tt-bub" id="bKit" hidden></div><div class="tt-spare" id="spareLab" data-told="picture" hidden></div><button class="btn tt-restore" id="restore" hidden></button><div class="tt-signs" id="signs" hidden></div><div class="tt-tries" id="tries" hidden></div>`);
+const actEl = $('act'), countEl = $('count'), bJoe = $('bJoe'), bNell = $('bNell'), bKit = $('bKit'), spareEl = $('spareLab'), restoreEl = $('restore'), signsEl = $('signs'), triesEl = $('tries');
 A.label(countEl); A.label(signsEl); A.label($('flo')); A.label($('say'));
 
 // ---- small helpers ------------------------------------------------------------------------------------------------------------------------------
@@ -106,7 +133,7 @@ const byId = Object.fromEntries([...DATA.table.crate, ...DATA.table.midnight].ma
 const choose = []; let part = 1, phase = 'start', held = null, chosen = null;
 function addChoice(thing, slot) { const m = makeTomato(P.tray, thing, 'tray'); m.position.set(...P.traySlots[slot]); const r = radius(thing, 'tray'); plateUnder(m, r);
   const c = { thing, m, slot, page: null, r }; c.pick = hitBox(s, m, 0, -0.01, 0, r * 2.6, r * 2.4, r * 2.6, () => canTake(c), () => {}); c.pick.mesh.userData.choice = c; choose.push(c); return c; }
-const canTake = (c) => (phase === 'fill' || phase === 'pages') && !(c.page && c.page.locked) && !!c.m.parent;
+const canTake = (c) => (c.thing.pepper ? phase === 'swap' && !!c.m.parent && (!!c.page || !!c.spareOk) : (phase === 'fill' || phase === 'pages') && !(c.page && c.page.locked) && !!c.m.parent);
 TRAY_ORDER.forEach((id, i) => addChoice(byId[id], i));
 
 // the drop places: each heading with its whole column, and the crate of tomatoes
@@ -119,12 +146,13 @@ let pages = [], capacity = 8;
 const pagesNew = () => pages.filter((p) => !p.locked);
 const book = () => pages.map((p) => asExample(p.c.thing, p.label, SPECS.table));
 function layoutBook(animate = true) {
+  if (part === 3) { layoutPeppers(animate); return; }
   const used = pagesNew().length;
   P.pockets.forEach((pk, i) => { pk.visible = part === 1 ? i < 8 && i >= used : i >= 8 && i - 8 >= used; });
   LABELS.forEach((lab, col) => { const list = pages.filter((p) => p.label === lab); list.forEach((p, k) => { const to = P.pageAt(col, k, list.length); p.c.m.scale.setScalar(TOM_SCALE.page / TOM_SCALE.tray); place(p.c, P.book, to, animate ? 0.28 : 0); }); });
   showCount();
 }
-function showCount() { const n = pagesNew().length; countEl.textContent = part === 1 ? W.used(n) : W.usedNew(n); countEl.hidden = !(phase === 'fill' || phase === 'pages'); }
+function showCount() { countEl.classList.toggle('plain', part === 3); if (part === 3) countEl.dataset.told = 'picture'; if (part === 3) { countEl.textContent = PW.changed(pages.filter((p) => p.c !== p.kit).length); countEl.hidden = phase !== 'swap'; return; } const n = pagesNew().length; countEl.textContent = part === 1 ? W.used(n) : W.usedNew(n); countEl.hidden = !(phase === 'fill' || phase === 'pages'); }
 // moves a drawn tomato to a place in a group: in an arc over the table when sec > 0
 function place(c, parent, to, sec = 0.28, arc = 0.08) {
   const m = c.m, me = (m.userData.moveN || 0) + 1; m.userData.moveN = me;
@@ -204,6 +232,7 @@ window.addEventListener('pointerup', (e) => {
 let lastDrag = 0;
 canvas.addEventListener('click', (e) => {
   if (held || performance.now() - lastDrag < 350) return;
+  if (phase === 'swap') { swapClick(e); return; }
   if (phase === 'result') { const rp = first(resultPicks, e); if (rp) openCard(rp.d, shownTry); else { card.hide(); pulse($('say')); } return; }
   if (!(phase === 'fill' || phase === 'pages')) return;
   if (chosen && chosen.page && overTray(e)) { const c = chosen; chosen = null; dropOn(c, trayZone, false); return; }
@@ -227,14 +256,15 @@ function hoverJoe(e) { if (!(phase === 'fill' || phase === 'pages') || held) ret
   const t = c.thing; bubble(bJoe, t.truth === 'Rotten' ? (t.skin === 'mouldy' ? W.joe.mouldy : W.joe.wrinkled) : W.joe[t.truth], 2.6); P.joe.lookAt3(...worldOf(c.m).toArray()); }
 
 // ---- the belt ---------------------------------------------------------------------------------------------------------------------------------------
-const tries = { first: [], purple: [] }; let beltOn = 0, shownTry = null, recordFirst = true;
+const tries = { first: [], purple: [], pepper: [] }; let beltOn = 0, shownTry = null, recordFirst = true;
 function clearCrates() { for (const c of P.crates) for (const m of [...c.group.children]) if (m.userData.kind === 'tomato') c.group.remove(m); for (const m of [...P.plank.children]) if (m.userData.kind === 'tomato') P.plank.remove(m); hidePicks(); }
 let resultPicks = [];
 function hidePicks() { s.picks = s.picks.filter((p) => !resultPicks.includes(p)); resultPicks = []; }
 async function runBelt(kind, o = {}) {
-  const me = ++flow, things = kind === 'first' ? DATA.table.belt : DATA.table.belt2, list = tries[kind], fast = list.length > 0 || o.fast, instant = !!o.instant;
+  const me = ++flow, things = kind === 'first' ? DATA.table.belt : kind === 'pepper' ? DATA.table.pepperBelt : DATA.table.belt2, list = tries[kind], fast = list.length > 0 || o.fast, instant = !!o.instant;
+  point(null); selPage = null; restoreEl.hidden = true;
   const r = sortAll(things, book(), SPECS.table), res = makeResult(kind, r, list.length);
-  phase = 'run'; farmWin.step = kind === 'first' ? 'belt' : 'belt2'; farmWin.shown = null; setAct(null); countEl.hidden = true; signsEl.hidden = true; triesEl.hidden = true; card.hide(); unchoose(true); glowHeadings(false);
+  phase = 'run'; farmWin.step = kind === 'first' ? 'belt' : kind === 'pepper' ? 'belt3' : 'belt2'; farmWin.shown = null; setAct(null); countEl.hidden = true; signsEl.hidden = true; triesEl.hidden = true; card.hide(); unchoose(true); glowHeadings(false);
   choose.forEach((c) => { c.m.userData.plate.visible = false; }); clearCrates(); tiltCrates(0, instant);
   ui({ say: fast ? [W.twice, W.watch] : [W.watch], tray: [] }); bJoe.hidden = true;
   const t0 = performance.now(); fill.clear();
@@ -249,9 +279,9 @@ async function runBelt(kind, o = {}) {
   list.push(res); showResult(res, { instant });
 }
 function makeResult(kind, r, n) {
-  const per = Object.fromEntries(LABELS.map((l) => [l, { right: 0, wrong: 0 }]));
+  const per = Object.fromEntries(labelsNow().map((l) => [l, { right: 0, wrong: 0 }]));
   for (const d of r.out) if (d.sure) per[d.answer][d.answer === d.thing.truth ? 'right' : 'wrong']++;
-  return { kind, n, out: r.out, book: book(), counts: { right: r.right, wrong: r.wrong, asked: r.asked, n: r.out.length }, per, mark: r.wrong === 0 ? 'g' : r.wrong <= 3 ? 'f' : 'p' };
+  return { kind, n, name: kind === 'pepper' ? pepperTryName() : null, swapped: kind === 'pepper' ? pages.filter((p) => p.c !== p.kit).map((p) => p.c.thing.id) : null, out: r.out, book: book(), counts: { right: r.right, wrong: r.wrong, asked: r.asked, n: r.out.length }, per, mark: r.wrong === 0 ? 'g' : r.wrong <= 3 ? 'f' : 'p' };
 }
 // one tomato rides the belt to Pip, Pip looks, and its arm flicks it into a crate or sets it on the plank
 async function rideOne(d, ride, flick, me) {
@@ -267,28 +297,33 @@ async function rideOne(d, ride, flick, me) {
 }
 const fill = new Map();
 function slotFor(d) { if (!d.sure) { const k = fill.get('plank') || 0; fill.set('plank', k + 1); return { parent: P.plank, at: P.plankSlots[Math.min(k, P.plankSlots.length - 1)], where: 'plank' }; }
-  const c = P.crates[LABELS.indexOf(d.answer)], k = fill.get(d.answer) || 0; fill.set(d.answer, k + 1); return { parent: c.group, at: c.slots[Math.min(k, c.slots.length - 1)], where: d.answer }; }
+  const c = crateOf(d.answer), k = fill.get(d.answer) || 0; fill.set(d.answer, k + 1); return { parent: c.group, at: c.slots[Math.min(k, c.slots.length - 1)], where: d.answer }; }
 function landIn(d, instant, dest) { if (instant) dest = slotFor(d); const m = makeTomato(dest.parent, d.thing, 'crate'); m.position.set(...dest.at); m.userData.out = d; d.m = m; return m; }
 function armFlick(sec) { const a = P.pip.parts.arm; const r0 = a.sh.rotation.clone(); tw(sec, (k) => { const on = Math.sin(Math.PI * k); a.sh.rotation.x = r0.x - on * 0.9; a.sh.rotation.z = r0.z + on * 0.5; if (k >= 1) a.sh.rotation.copy(r0); }); sound('servo', { gain: 0.25 }); }
 function tiltCrates(k, instant) { const set = (q) => P.crates.forEach((c) => { c.group.rotation.x = P.CR.a - 0.22 * (1 - q); }); if (instant) set(k); else { const k0 = 1 - k; return tw(0.6, (q) => set(k0 + (k - k0) * ease(q))); } }
 
 // ---- the result: evidence first, then the counts, then Florence's sentence, then the mark -------------------------------------------------------------
 async function showResult(res, { instant = false, again = false } = {}) {
-  const me = ++flow, step9 = res.kind === 'purple' && res.n === 0 && !again; phase = 'result'; shownTry = res; farmWin.result = res; farmWin.shown = null; farmWin.step = res.kind === 'first' ? 'result' : step9 ? 'purple-result' : 'purple-result-2';
+  const me = ++flow, step9 = res.kind === 'purple' && res.n === 0 && !again; phase = 'result'; shownTry = res; farmWin.result = res; farmWin.shown = null; farmWin.step = res.kind === 'first' ? 'result' : res.kind === 'pepper' ? 'pepper-result' : step9 ? 'purple-result' : 'purple-result-2';
+  point(null); restoreEl.hidden = true;
   eye.el.style.display = 'none'; card.hide(); fill.clear();
   if (again) { clearCrates(); res.out.forEach((d) => landIn(d, true)); }
   // 1. the crates tilt towards the child, the wrong ones lift and get a red ring, the ones on the plank a pale blue ring
   await tiltCrates(1, instant || again); if (me !== flow) return;
-  for (const d of res.out) { const r = radius(d.thing, 'crate'); if (!d.sure) ringOn(d.m, r, '#8fd0ff'); else if (d.answer !== d.thing.truth) { d.m.position.y += 0.07; ringOn(d.m, r, '#e0352b'); } }   // lifted clear of its neighbours
+  for (const d of res.out) { const r = radius(d.thing, 'crate'); if (!d.sure) ringOn(d.m, r, '#8fd0ff'); else if (d.answer !== d.thing.truth) { d.m.position.y += 0.07; if (res.kind !== 'pepper') ringOn(d.m, r, '#e0352b'); } }   // lifted clear of its neighbours
+  // (backlog plan 3.2 step 4, rule F3) Kit's wrong peppers carry the teal dashed ring, never a red one
+  if (res.kind === 'pepper') { const wrong = res.out.filter((d) => d.sure && d.answer !== d.thing.truth); if (wrong.length) point(wrong.map((d) => () => ringAt(d.m))); }
+  if (res.kind === 'pepper' && !again) { if (res.counts.wrong && res.n === 0) { P.kit.face('o'); bubble(bKit, PW.kitSad, 4.5); setTimeout(() => P.kit.face('smile'), 3000); } else if (!res.counts.wrong) { P.kit.face('open'); P.kit.wave(1.4); bubble(bKit, PW.cheer, 4.5); setTimeout(() => P.kit.face('smile'), 3000); } }
   if (step9) { P.joe.face(res.counts.wrong ? 'o' : 'smile'); if (res.counts.wrong) { clutchCap(); P.nell.pose('hips'); P.nell.face('open'); setTimeout(() => { P.nell.pose('stand'); P.nell.face('smile'); }, 2600); } }
   if (!instant) await sleep(0.9); if (me !== flow) return;
   // 2. a sign for each crate and the plank, made from the same result
-  signsEl.innerHTML = LABELS.map((l) => `<p><i style="background:${RIBBON[l]}"></i>${W.crateSign(l, res.per[l].right, res.per[l].wrong)}</p>`).join('') + `<p><i class="pl"></i>${W.plankSign(res.counts.asked)}</p><div class="mk" hidden></div>`;
+  signsEl.innerHTML = labelsNow().map((l) => `<p><i style="background:${ribbonOf(l)}"></i>${W.crateSign(l, res.per[l].right, res.per[l].wrong)}</p>`).join('') + (res.kind === 'pepper' ? '' : `<p><i class="pl"></i>${W.plankSign(res.counts.asked)}</p>`) + '<div class="mk" hidden></div>';
   signsEl.hidden = false; sound('tick');
   if (!instant) await sleep(0.7); if (me !== flow) return;
   // 3. Florence's sentence from the same counts, and what to click
   const c = res.counts, lines = [];
-  if (res.kind === 'first') lines.push(W.count(c), c.wrong ? W.inspect : c.asked ? W.askedOnly : W.allRight);
+  if (res.kind === 'pepper') lines.push(PW.count(c), res.n === 0 && c.wrong ? PW.ask : !c.wrong ? PW.eight : c.right >= 6 ? PW.more : PW.less);
+  else if (res.kind === 'first') lines.push(W.count(c), c.wrong ? W.inspect : c.asked ? W.askedOnly : W.allRight);
   else if (res.n === 0) lines.push(W.count(c), c.wrong ? W.purpleWhy : c.asked ? W.askedOnly : W.allRight);
   else if (c.wrong === 0 && c.asked === 0 && book().some((e) => e.colour === 'purple')) lines.push(W.nowAll(c));
   else lines.push(W.count(c), W.again);
@@ -300,10 +335,14 @@ async function showResult(res, { instant = false, again = false } = {}) {
   if (!again) writeRecord(res);
   // what can be clicked now: the tomatoes to look at, the try-again button and the button that moves on
   makeResultPicks(res); drawTries(res.kind); farmWin.shown = res;
-  if (res.kind === 'first') { setAct(W.change, () => changeExamples()); setTray([btn(W.goOn, 'sun tt-go', () => { C.moveOn++; goPurple(); })]); }
+  // (backlog plan 3.1) after a result with a tomato in the wrong crate, the next press is the change button and the button that moves on stays still
+  const hold = c.wrong ? ' tt-hold' : '';
+  if (res.kind === 'first') { setAct(W.change, () => changeExamples()); setTray([btn(W.goOn, 'sun tt-go' + hold, () => { C.moveOn++; goPurple(); })]); }
   // the purple tomatoes can be clicked to see why, and a plain button also moves on, so that a child who does not click one is never stuck
   else if (step9) { setAct(null); setTray(c.wrong ? [btn(W.toPages, 'sun tt-go', () => { if (phase === 'result' && farmWin.step === 'purple-result') { C.moveOn++; startPages(); } })] : []); if (!c.wrong) setTimeout(() => { if (me === flow && part === 2 && phase === 'result') startPages(); }, 2600 / SPEED); }
-  else { setAct(W.changeNew, () => startPages(true)); setTray([btn(W.finish, 'sun tt-go', () => { C.moveOn++; endStep(); })]); }
+  else if (res.kind === 'pepper') { setAct(W.change, () => startSwap()); setTray([btn(W.finish, 'sun tt-go' + hold, () => { C.moveOn++; endStep(); })]); }
+  // (backlog plan 3.2, WORDS-BACKLOG item 13) after the purple tomatoes the way on is Kit's peppers; Finish comes at the end of part three
+  else { setAct(W.changeNew, () => startPages(true)); setTray([btn(PW.goOn, 'sun tt-go' + hold, () => { C.moveOn++; goPeppers(); })]); }
 }
 function clutchCap() { const arm = P.joe.joints.armR; const r0 = arm.sh.rotation.clone(), e0 = arm.el.rotation.clone(); tw(0.4, (k) => { arm.sh.rotation.set(r0.x + (-2.5 - r0.x) * k, 0, r0.z + (-0.5 - r0.z) * k); arm.el.rotation.x = e0.x + (-1.3 - e0.x) * k; }).then(() => sleep(1.8)).then(() => tw(0.5, (k) => { arm.sh.rotation.set(-2.5 + (r0.x + 2.5) * k, 0, -0.5 + (r0.z + 0.5) * k); arm.el.rotation.x = -1.3 + (e0.x + 1.3) * k; })); P.joe.face('wince'); setTimeout(() => P.joe.face('smile'), 2600); }
 function makeResultPicks(res) { hidePicks();
@@ -321,6 +360,7 @@ function openCard(d, res) {
 // Florence's sentence on the match card: always true of this book and this tomato (QUESTIONS.md)
 function cardWords(d, res) {
   const t = d.thing, ex = d.closest, bk = res.book;
+  if (t.pepper && ex) return PW.card(t, ex);
   if (!d.sure) return d.why === 'tie' ? W.tie : W.far;
   const exDesc = (e) => (e.label === e.truth || !e.truth ? (e.label === 'Not ripe yet' ? `a ${COLOUR[e.colour]} one that is not ripe yet` : `a ${ADJ[e.label]} ${COLOUR[e.colour]} one`) : `a ${COLOUR[e.colour]} one that is in the book under ${e.label}`);
   if (d.answer === t.truth) return `This tomato is ${ADJ[t.truth]}. The closest example in Pip's book was ${exDesc(ex)}, so Pip put it in the ${t.truth} crate.`;
@@ -335,14 +375,15 @@ function drawTries(kind) {
   const list = tries[kind]; if (list.length < 2) { triesEl.hidden = true; return; }
   triesEl.replaceChildren(...list.map((res, i) => { const b = document.createElement('button'); b.className = `tt-try${res === shownTry ? ' on' : ''}`; b.setAttribute('aria-pressed', String(res === shownTry));
     const cv = document.createElement('canvas'); cv.width = 96; cv.height = 40; const x = cv.getContext('2d');
-    LABELS.forEach((l, k) => { const x0 = 4 + k * 31; x.fillStyle = '#b88a58'; x.fillRect(x0, 4, 27, 32); res.out.filter((d) => d.sure && d.answer === l).forEach((d, j) => { const cx = x0 + 7 + (j % 2) * 13, cy = 10 + Math.floor(j / 2) * 5; x.fillStyle = { red: '#d42f27', green: '#5e9a3a', half: '#e08a2a', brown: '#6b4a2c', purple: '#4b2a5e' }[d.thing.colour]; x.beginPath(); x.arc(cx, cy, 3.4, 0, 7); x.fill(); if (d.answer !== d.thing.truth) { x.strokeStyle = '#e0352b'; x.lineWidth = 1.6; x.stroke(); } }); });
-    const lab = document.createElement('span'); lab.textContent = tryName(i); b.append(cv, lab);
+    labelsNow().forEach((l, k) => { const x0 = 4 + k * 31; x.fillStyle = '#b88a58'; x.fillRect(x0, 4, 27, 32); res.out.filter((d) => d.sure && d.answer === l).forEach((d, j) => { const cx = x0 + 7 + (j % 2) * 13, cy = 10 + Math.floor(j / 2) * 5; x.fillStyle = { red: '#d42f27', green: '#5e9a3a', half: '#e08a2a', brown: '#6b4a2c', purple: '#4b2a5e', orange: '#e8741c' }[d.thing.colour]; x.beginPath(); x.arc(cx, cy, 3.4, 0, 7); x.fill(); if (d.answer !== d.thing.truth) { x.strokeStyle = '#e0352b'; x.lineWidth = 1.6; x.stroke(); } }); });
+    const lab = document.createElement('span'); lab.textContent = res.name || tryName(i); b.append(cv, lab);
     b.onclick = () => { if (phase !== 'result' || res === shownTry) return; beep(600); showResult(res, { instant: true, again: true }); }; return b; }));
   triesEl.hidden = false;
 }
 function writeRecord(res) {
   const cur = get('table'), c = { right: res.counts.right, wrong: res.counts.wrong, asked: res.counts.asked };
   if (res.kind === 'first' && recordFirst) { firstRecord('table', c); recordFirst = false; }
+  if (res.kind === 'pepper') { const pp = cur.peppers || {}; put('table', { ...cur, peppers: { first: pp.first || { right: c.right, wrong: c.wrong }, last: { right: c.right, wrong: c.wrong }, swapped: res.swapped, tries: tries.pepper.length } }); return; }
   const v = { ...cur, book: pages.map((p) => ({ id: p.c.thing.id, label: p.label })), tries: tries.first.length + tries.purple.length };
   if (res.kind === 'first') v.last = c; else v.purple = c;
   put('table', v);
@@ -382,9 +423,71 @@ function startPages(again = false, keepCard = false) {
   eye.el.style.display = ''; layoutBook(false); afterPlace(); if (again) sound('click');
 }
 
+// ---- part three: Kit's peppers (backlog plan 3.2) -----------------------------------------------------------------------------------------------------------
+// Kit's book has six pages; the spare crate (the crate to choose from) holds eight more peppers. The child clicks a page and then a spare pepper to swap
+// them; a swapped page clicked again gets Kit's pepper back. Kit's own peppers that wait in the crate after a swap only come back by that click.
+let selPage = null;
+function addPepper(thing, slot) { const c = addChoice(thing, slot == null ? 0 : slot); c.slot = slot; c.spareOk = slot != null; c.m.userData.plate.visible = false; return c; }
+function layoutPeppers(animate = true) {
+  PLAB.forEach((lab, i) => { const list = pages.filter((p) => p.label === lab); list.forEach((p, k) => { const to = P.pageAt(PCOL[i], k, list.length); p.c.m.scale.setScalar(TOM_SCALE.page / TOM_SCALE.tray); place(p.c, P.book, to, animate ? 0.28 : 0); }); });
+  for (const c of choose) if (!c.page && c.m.parent && c.slot != null) { c.m.scale.setScalar(1); place(c, P.tray, P.traySlots[c.slot], animate ? 0.3 : 0); }
+  showCount();
+}
+const ringAt = (m) => { const r = view.getBoundingClientRect(), [x, y] = toScreen(worldOf(m, [0, (m.userData.top || 0.1) * 0.5, 0])); return { x: r.left + x, y: r.top + y, r: 30 }; };
+function pepperTryName() { const n = pages.filter((p) => p.c !== p.kit).length; return n === 0 ? PW.tryKit : n > 1 ? PW.trySwapped(n) : null; }
+async function goPeppers(instant = false) {
+  const me = ++flow; part = 3; phase = 'kit'; farmWin.step = 'kit'; card.hide(); point(null); signsEl.hidden = true; triesEl.hidden = true; hidePicks(); setAct(null); setTray([]); clearCrates(); tiltCrates(0, true); countEl.hidden = true; eye.el.style.display = 'none'; bNell.hidden = true;
+  // the tomatoes leave the book and the crate, and the book becomes Kit's: two headings over the outer columns, and two crates
+  const old = new Set(choose.map((c) => c.pick)); s.picks = s.picks.filter((p) => !old.has(p)); for (const c of choose) { c.page = null; c.m.parent && c.m.parent.remove(c.m); } choose.length = 0; pages = [];
+  if (P.ext.parent) P.ext.parent.remove(P.ext); P.pockets.forEach((pk) => { pk.visible = false; });
+  P.headings[1].group.visible = false; P.headings[0].setText(PLAB[0]); P.headings[2].setText(PLAB[1]);
+  P.crates[1].base.visible = false; P.crates[0].setText(PLAB[0]); P.crates[2].setText(PLAB[1]);
+  DATA.table.spare.forEach((t, i) => addPepper(t, i));
+  const kitPages = DATA.table.kitBook.map((t) => { const c = addPepper(t, null); const p = { c, label: t.truth, locked: false, kit: c }; c.page = p; c.m.visible = false; return p; });
+  layoutPeppers(false); spareEl.textContent = PW.spare; spareEl.hidden = false;
+  if (!instant) { await kitBrings(me); if (me !== flow) return; } else { P.kit.visible = true; P.kit.position.copy(V(...P.at(-0.72, 0, 2.5))); P.kit.rotation.y = 0; }
+  if (!instant) { bubble(bKit, PW.kitIn, 4.5); sound('knock'); }
+  const smooth = choose.find((c) => c.thing.id === 's7'), wrinkled = choose.find((c) => c.thing.id === 's3');
+  if (!instant || AT === 'peppers') { const r = await instructPages([
+      { say: [PW.i1], show: () => point([() => ringAt(smooth.m), () => ringAt(wrinkled.m)]), hide: () => point(null) },
+      { say: [PW.i2] },
+    ], { say: says, tray: setTray, button: btn, last: PW.open, seen: 'robotfarm.table.peppers.told', words: INSTRUCT_WORDS }); if (me !== flow || r === 'cancelled') return; }
+  // Kit's book opens: its six pages appear under the two headings
+  pages = kitPages; kitPages.forEach((p, i) => { const m = p.c.m; m.visible = true; if (!instant) { m.scale.setScalar(0.01); setTimeout(() => tw(0.3, (k) => m.scale.setScalar(Math.max(0.01, ease(k)) * TOM_SCALE.page / TOM_SCALE.tray)), i * 120); } });
+  layoutPeppers(false); if (!instant) sound('pop');
+  phase = 'ready3'; farmWin.step = 'peppers'; says([PW.i2]); setTray([]); setAct(W.start, () => runBelt('pepper'));
+}
+async function kitBrings(me) {
+  const k = P.kit, from = V(...P.at(-3.4, 0, 4.9)), to = V(...P.at(-0.72, 0, 2.5)); k.position.copy(from); k.visible = true; const box1 = group(null); box(box1, 0, 0, 0, 0.36, 0.16, 0.26, mat('#b88a58', { tex: 'planks', rough: 0.85 })); k.hold(box1, 'R', [0.16, -0.18, 0.16]);
+  k.pose('hold'); k.lookAt3(...worldOf(P.tray).toArray());
+  await tw(2.2, (q) => { k.position.lerpVectors(from, to, ease(q)); k.pose('walk', Math.sin(q * 30)); k.rotation.y = 0.6 + (0 - 0.6) * Math.min(1, q * 1.6); }); if (me !== flow) return;
+  k.pose('hold'); await tw(0.4, (q) => { box1.position.y = -0.18 - 0.22 * q; }); box1.parent && box1.parent.remove(box1); k.pose('stand'); k.face('smile'); k.look(false);
+}
+function startSwap() {
+  ++flow; phase = 'swap'; farmWin.step = 'swap'; card.hide(); point(null); signsEl.hidden = true; triesEl.hidden = true; hidePicks(); setTray([]); clearCrates(); tiltCrates(0, true); selPage = null;
+  for (const c of choose) c.m.userData.plate.visible = !c.page && c.spareOk;
+  eye.el.style.display = ''; layoutPeppers(false); says([PW.swap]); restoreEl.textContent = PW.restore; restoreEl.hidden = false; setAct(W.start, () => runBelt('pepper')); showCount(); sound('click');
+}
+function pickPage(p) { if (selPage) { selPage.c.m.position.y -= 0.04; } selPage = p; if (p) { p.c.m.position.y += 0.04; eye.show(p.c.thing); sound('pop', { gain: 0.6 }); } for (const c of choose) c.m.userData.plate.visible = !c.page && c.spareOk; }
+function swapIn(p, spare) {
+  const out = p.c; selPage = null; out.page = null; if (out === p.kit) { out.slot = spare.slot; out.spareOk = false; } else { out.slot = spare.slot; out.spareOk = true; }
+  spare.slot = null; spare.page = p; p.c = spare; spare.m.userData.plate.visible = false; C.decisions++;
+  layoutPeppers(); sound('pop'); beep(520, 0.1, 'triangle', 0.07); pipSees(spare.thing); setTimeout(() => sound('pip', { gain: 0.7 }), 160);
+  for (const c of choose) c.m.userData.plate.visible = !c.page && c.spareOk;
+}
+function putBack(p) { if (p.c === p.kit) return; const sp = p.c, k = p.kit; selPage = null; sp.slot = k.slot; sp.spareOk = true; sp.page = null; k.slot = null; k.spareOk = false; k.page = p; p.c = k; C.decisions++; layoutPeppers(); sound('knock', { gain: 0.5 }); for (const c of choose) c.m.userData.plate.visible = !c.page && c.spareOk; }
+function swapClick(e) {
+  const hit = first(choicePicks(), e), c = hit && hit.mesh.userData.choice; card.hide();
+  if (!c) { if (selPage) { pickPage(null); layoutPeppers(); } says([PW.swap]); pulse($('say')); return; }
+  if (c.page) { if (selPage === c.page) { pickPage(null); layoutPeppers(); return; } if (!selPage && c.page.c !== c.page.kit) { putBack(c.page); return; } pickPage(c.page); return; }
+  if (!selPage) { says([PW.swap]); pulse($('say')); return; }
+  swapIn(selPage, c);
+}
+restoreEl.onclick = () => { if (phase !== 'swap') return; for (const p of pages) putBack(p); selPage = null; sound('click'); };
+
 // ---- the end ------------------------------------------------------------------------------------------------------------------------------------------------
 async function endStep(instant = false) {
-  const me = ++flow; phase = 'end'; farmWin.step = 'end'; card.hide(); signsEl.hidden = true; triesEl.hidden = true; hidePicks(); setAct(null); countEl.hidden = true; eye.el.style.display = 'none';
+  const me = ++flow; phase = 'end'; farmWin.step = 'end'; card.hide(); point(null); spareEl.hidden = true; restoreEl.hidden = true; signsEl.hidden = true; triesEl.hidden = true; hidePicks(); setAct(null); countEl.hidden = true; eye.el.style.display = 'none';
   // the end button only answers after a moment, so the second half of a double click on Finish does not press it
   const endAt = performance.now(), settled = () => performance.now() - endAt > 900;
   const tray = []; if (FRAMED && NEXT) tray.push(btn(NEXT, 'sun tt-go', () => { if (!settled()) return; C.moveOn++; try { window.parent.postMessage({ robotFarm: 'next', part: PART }, '*'); } catch (e) { /* fine */ } }));
@@ -408,7 +511,7 @@ async function endStep(instant = false) {
 const nellA = V(...P.at(-3.2, 0, 4.6)), nellB = V(...P.at(-2.45, 0, 3.7)); let nellT = 0;
 const pepA = V(...P.at(-3.9, 0, 3.0)), pepB = V(...P.at(-2.9, 0, 2.6));   // Pepper's walk is out of the picture; she is heard, not hovered
 s.tick = (t, dt) => {
-  P.farm.tick(t, dt); P.pip.tick(t, dt); P.joe.tick(t, dt); P.nell.tick(t, dt); P.biscuit.tick && P.biscuit.tick(t, dt); P.mog.tick && P.mog.tick(t, dt); P.pepper.tick && P.pepper.tick(t, dt); P.swallows.forEach((b) => b.tick && b.tick(t, dt)); if (s.sky) s.sky.tick(t, cam.position); A.tick(t);
+  P.farm.tick(t, dt); P.pip.tick(t, dt); P.joe.tick(t, dt); P.nell.tick(t, dt); if (P.kit.visible) P.kit.tick(t, dt); P.biscuit.tick && P.biscuit.tick(t, dt); P.mog.tick && P.mog.tick(t, dt); P.pepper.tick && P.pepper.tick(t, dt); P.swallows.forEach((b) => b.tick && b.tick(t, dt)); if (s.sky) s.sky.tick(t, cam.position); A.tick(t);
   if (beltOn) P.beltTex.offset.y -= dt * 1.2 * beltOn;
   // the toys of this level: a short shake when touched
   for (const o of [P.book, P.belt, P.ctrl, P.tray, P.plank]) { const w = o.userData.wobT; if (w) { const k = (performance.now() - w) / 650; o.position.y = (o.userData.y0 ??= o.position.y) + (k < 1 ? Math.sin(k * Math.PI * 3) * 0.006 * (1 - k) * (o.userData.kindK || 1) : 0); if (o === P.plank) o.rotation.z = k < 1 ? Math.sin(k * Math.PI * 4) * 0.05 * (1 - k) : 0; if (k >= 1) o.userData.wobT = 0; } }   // the plank rocks on the table
@@ -430,12 +533,13 @@ function placeOverlays() {
     if (bl + b.width > vr.width - 16) l -= bl + b.width - (vr.width - 16); else if (bl < 16) l += 16 - bl;
     if (bt < 64) t += 64 - bt;
     // and a speech bubble never slides under Pip's eye window or the signs
-    if (el === bJoe || el === bNell) for (const o of [eye.el, signsEl]) { if (!o || o.hidden || o.style.display === 'none') continue; const q = o.getBoundingClientRect(); if (!q.width) continue;
+    if (el === bJoe || el === bNell || el === bKit) for (const o of [eye.el, signsEl]) { if (!o || o.hidden || o.style.display === 'none') continue; const q = o.getBoundingClientRect(); if (!q.width) continue;
       const nl = b.left + (l - (x + dx)), nt = b.top + (t - (y + dy)); if (nl < q.right && nl + b.width > q.left && nt < q.bottom && nt + b.height > q.top) l -= nl + b.width - q.left + 8; }
     el.style.left = `${l}px`; el.style.top = `${t}px`; };
   put(actEl, worldOf(P.ctrl, [0, 0.12, 0.06])); put(countEl, worldOf(P.book, [0, 0.05, P.BOOK.d / 2 + 0.05]), 0, 8);
-  put(bJoe, P.joe.headTop(), 0, -10); put(bNell, P.nell.headTop(), 0, -10);
-  const now = performance.now(); for (const b of [bJoe, bNell]) if (!b.hidden && +b.dataset.until < now) b.hidden = true;
+  put(bJoe, P.joe.headTop(), 0, -10); put(bNell, P.nell.headTop(), 0, -10); if (P.kit.visible) put(bKit, P.kit.headTop(), 0, -10);
+  if (!spareEl.hidden) put(spareEl, worldOf(P.tray, [0, 0.03, P.TR.d / 2 + 0.02]), 0, 10); if (!restoreEl.hidden) put(restoreEl, worldOf(P.book, [0, 0.05, P.BOOK.d / 2 + 0.05]), 0, 44);
+  const now = performance.now(); for (const b of [bJoe, bNell, bKit]) if (!b.hidden && +b.dataset.until < now) b.hidden = true;
 }
 
 // ---- the screen places of the targets, for the mouse script only -----------------------------------------------------------------------------------------------
@@ -450,6 +554,7 @@ function targets() {
     trayZone: off(xy(worldOf(P.tray, [0, 0.03, 0]))),
     empty: off(xy(worldOf(R, [-0.2, 2.2, -6]))), table: off(xy(worldOf(R, [1.2, TABLE_Y, -0.9]))),
     results: resultPicks.map((p) => ({ id: p.d.thing.id, wrong: p.d.sure && p.d.answer !== p.d.thing.truth, asked: !p.d.sure, xy: off(xy(worldOf(p.d.m, [0, p.d.m.children[0].position.y, 0]))) })),
+    restore: centre(restoreEl), instructNext: centre(document.querySelector('[data-instruct=next], [data-instruct=last]')), kit: P.kit.visible ? off(xy(P.kit.headTop())) : null,
     act: centre(actEl), go: centre(document.querySelector('.tt-go')), tries: [...triesEl.querySelectorAll('button')].map(centre), signs: centre(signsEl), count: centre(countEl), card: centre(card.el.classList.contains('on') ? card.el : null),
     alive: { pip: off(xy(worldOf(P.pip, [0, 1.2, 0]))), joe: off(xy(P.joe.headTop().add(V(0, -0.35, 0)))), nell: off(xy(P.nell.headTop().add(V(0, -0.3, 0)))), mog: off(xy(worldOf(P.mog, [0, 0.1, 0]))), swallow: off(xy(worldOf(P.swallows[1], [0, 0.03, 0]))), crate: off(xy(worldOf(P.crates[1].group, [0, 0.03, 0.2]))), plank: off(xy(worldOf(P.plank, [0, 0.03, 0.1]))), belt: off(xy(V(...P.beltAt(0.5)).applyMatrix4(R.matrixWorld))), ctrl: off(xy(worldOf(P.ctrl, [0.02, 0.16, -0.1]))), book: off(xy(worldOf(P.book, [0.25, 0.05, 0.24]))), stack: off(xy(worldOf(P.stack, [0, 0.4, 0]))), heading: off(xy(worldOf(P.headings[0].board))) },
   };
@@ -473,6 +578,10 @@ async function opening() {
 async function openAt(at) {
   phase = 'fill'; C.firstAction = +(performance.now() / 1000).toFixed(1); eye.el.style.display = ''; eyeFirst(); layoutBook(false);
   if (at === 'fill') { farmWin.step = 'fill'; return; }
+  // (backlog plan 3.2) part three: ?at=peppers shows Kit's instruction pages, pepper-result the first belt, swap the swapping, pepper-eight a book of eight
+  if (at === 'peppers') { await goPeppers(true); return; }
+  if (at === 'pepper-result' || at === 'swap' || at === 'pepper-eight') { await goPeppers(true); await runBelt('pepper', { instant: true }); if (at === 'pepper-result') return; startSwap(); if (at === 'swap') return;
+    swapIn(pages[0], choose.find((c) => c.thing.id === 's1')); swapIn(pages[3], choose.find((c) => c.thing.id === 's3')); await runBelt('pepper', { instant: true, fast: true }); return; }
   setBook(SAMPLE); afterPlace(); await runBelt('first', { instant: true });
   if (at === 'result') return;
   if (at === 'end') { pages.forEach((p) => { p.c.page = null; }); pages = []; setBook(GOOD); }

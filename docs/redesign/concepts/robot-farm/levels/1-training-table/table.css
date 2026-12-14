@@ -45,3 +45,13 @@
 /* the stage lays every canvas in the picture over the whole picture; the card's two pictures must sit in their own figures */
 .rf-card canvas { position: static !important; inset: auto !important; display: block !important; margin: 0 auto !important; width: 124px !important; height: 124px !important; }
 .rf-card p { max-width: 280px !important; font-size: 16px !important; }
+
+/* (backlog plan 3.2) Kit's peppers: the label over the spare crate and the count of pages changed are plain words on the picture (white with a dark edge,
+   no box); "Put Kit's book back" is a still button under the book (rule I8) */
+.tt-spare { position: absolute; z-index: 3; transform: translate(-50%, 0); font: 800 19px/1.2 var(--ui-body); color: #fff; white-space: nowrap; pointer-events: none;
+  text-shadow: -1px -1px 0 #1d2638, 1px -1px 0 #1d2638, -1px 1px 0 #1d2638, 1px 1px 0 #1d2638, 0 2px 3px rgba(0, 0, 0, .45); }
+.tt-spare[hidden] { display: none; }
+.tt-count.plain { background: none; border: 0; padding: 0; color: #fff; font-size: 18px; font-weight: 800;
+  text-shadow: -1px -1px 0 #1d2638, 1px -1px 0 #1d2638, -1px 1px 0 #1d2638, 1px 1px 0 #1d2638, 0 2px 3px rgba(0, 0, 0, .45); }
+.tt-restore { position: absolute; z-index: 4; transform: translate(-50%, 0); white-space: nowrap; }
+.tt-restore[hidden] { display: none; }

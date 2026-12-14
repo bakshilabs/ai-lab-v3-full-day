@@ -253,7 +253,7 @@ const card = matchCard(view, { robot: 'digby' });
 // sits at the top right of the picture.
 function eyeCorner(where) { const band = document.querySelector('.band');
   // (backlog plan 4.3) in the band the window is at full size, at the band's right end, from the start of the level
-  if (where === 'band' && band) { if (eye.el.parentNode !== band) band.append(eye.el); Object.assign(eye.el.style, { top: '50%', bottom: 'auto', left: 'auto', right: '16px', transform: 'translateY(-50%)', transformOrigin: 'right center', display: '' }); return; }
+  if (where === 'band' && band) { if (eye.el.parentNode !== band) band.append(eye.el); Object.assign(eye.el.style, { top: '8px', bottom: 'auto', left: 'auto', right: '16px', transform: 'none', transformOrigin: 'right center', display: '' }); return; }
   if (eye.el.parentNode !== view) view.append(eye.el);
   Object.assign(eye.el.style, { transform: '', transformOrigin: '' }, where === 'top' ? { top: '64px', bottom: 'auto', right: '16px' } : { top: 'auto', bottom: '16px', right: '16px' }); }
 const condOf = (c) => ({ mud: c.zone === 'mud', shade: c.zone === 'shade' });
@@ -434,6 +434,9 @@ function freeSpot(el, spots, withPlates) { const vr = view.getBoundingClientRect
 function placeSend() { const w = view.clientWidth + view.clientHeight * 10000; if (w !== spotW) { spotW = w; sendSpot = send4Spot = null; }
   if (sendBtn) { if (!sendSpot) { const l = LAY || layout(); sendSpot = freeSpot(sendBtn, [() => ({ left: '8px', top: `${Math.max(74, Math.round(l.at(XW, ROWZ[4] - 1.2)[1] - sendBtn.offsetHeight / 2))}px` }), () => { const d = screenBoxOf(dig); return { left: '8px', top: `${Math.round(Math.max(74, d ? d[3] + 8 : 74))}px` }; }, { left: '8px', bottom: '8px' }], true); }
     Object.assign(sendBtn.style, { left: 'auto', right: 'auto', top: 'auto', bottom: 'auto' }, sendSpot); }
+  // the count of tagged plants never lies under "Send Digby": when the button stands at the bottom left, the count moves to its right
+  { const vr = view.getBoundingClientRect(), sb = sendBtn && sendBtn.isConnected ? sendBtn.getBoundingClientRect() : null, cb = counter.getBoundingClientRect();
+    const hit = sb && sb.width && cb.width && sb.bottom > cb.top - 4 && sb.top < cb.bottom + 4; const want = hit ? `${Math.round(sb.right - vr.left + 14)}px` : '16px'; if (counter.style.left !== want) counter.style.left = want; }
   if (send4Btn && camK >= 1) { if (!send4Spot) send4Spot = freeSpot(send4Btn, [{ right: '16px', bottom: '16px' }, { left: '16px', bottom: '16px' }, { right: '16px', bottom: '96px' }], false);
     Object.assign(send4Btn.style, { left: 'auto', right: 'auto', top: 'auto', bottom: 'auto' }, send4Spot); } }
 

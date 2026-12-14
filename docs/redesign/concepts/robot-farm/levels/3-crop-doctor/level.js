@@ -18,6 +18,8 @@ import { buildPlace, VIEWS, LEAF_AT, LEAF_TILT, BENCH, potX, ROW2, dayOneLooks, 
 import { leafArt, magnifier } from './leafart.js';
 import { LETTERS, PLANTS, POTS, potOf, DOSES, fernSays, runDays, sentence, tags as tagWords, marks as markOf, card as cardWords, SECOND, secondRow, endSentence } from './model.js';
 import { sfx } from './sfx.js';
+import { pages as instructPages, point, ghost } from '../../../instruct/instruct.js';
+import { INSTRUCT_WORDS } from '../../farm/discoveries.js';
 
 const PART = '3-crop-doctor', AT = QS.get('at'), NEXT = QS.get('next'), FRAMED = window.parent !== window;
 setPlace({ number: 4, town: 'Robot Farm', level: 'Crop Doctor', label: '' });   // (round 2) nothing may say "trial" or "placeholder"
@@ -26,7 +28,11 @@ const hud = $('hud');
 
 // ---- the words of the brief ------------------------------------------------------------------------------------------------------------------
 const W = {
-  open: 'Fern looks at leaves and says if a plant is sick. A green lamp means Fern has seen a leaf like this. Move the magnifying glass over the leaf and look for yourself. Then choose what to do.',
+  // (backlog plan 6) the four sentences of the old opening became two instruction pages (WORDS-BACKLOG items 48 and 49); the band then holds item 50
+  open: 'Look closely at the leaf, then choose what to do.',
+  page1: 'Fern says if a plant is sick. A green lamp means she has seen a leaf like it, and a blinking blue lamp means she is not sure.',
+  page2: 'Move the magnifying glass over the leaf and look closely. Then you will choose what to do with the plant.',
+  page2last: 'Look at the leaf',
   c: 'Fern says this one is sick too, and her lamp is green. Look closely. Do these spots have rings?',
   cWiped: "The spots wiped off. It was mud. Fern was sure, and Fern was wrong. Click Fern's answer to see why.",
   match: "Brown marks on a green leaf looked like Fern's examples of blight. Fern has never seen a muddy leaf.",
@@ -113,13 +119,30 @@ function benchPose() { fern.position.set(SP.fernBench[0], 0, SP.fernBench[1]); j
   P.trolley.visible = P.stand.visible = P.holder.visible = false; eye.el.style.opacity = 0; cork.hidden = true; bottle.hidden = true; fern.lamp('sure'); fern.face('happy'); face(joe, 27.6, 1.6); }
 
 // ---- the leaf view: looking and deciding ----------------------------------------------------------------------------------------------------
-const acts = {}; let curL = 'A', under = false, busy = false, mode = 'leaf', firstUnsureSeen = false;
+const acts = {}; let curL = 'A', under = false, busy = false, mode = 'leaf', firstUnsureSeen = false, glassSeen = false;
+// the turning outline round the leaf under the magnifying glass, after the instruction pages and until the glass has passed over the leaf
+let leafRing = null, leafRingRaf = 0;
+function leafBox() { if (!P.leafObj) return null; const r = view.getBoundingClientRect(), b = new THREE.Box3().setFromObject(P.leafObj), xs = [], ys = []; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) { v3.set(x, y, z).project(cam); xs.push((v3.x + 1) / 2 * r.width); ys.push((1 - v3.y) / 2 * r.height); } return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; }
+function leafRingOn() { if (glassSeen) return; if (!leafRing) { leafRing = document.createElement('div'); leafRing.className = 'cd-leafring'; leafRing.dataset.pressOwn = ''; leafRing.dataset.press = 'next'; view.append(leafRing); }
+  const step = () => { leafRingRaf = requestAnimationFrame(step); const b = leafBox(); if (!b || mode !== 'leaf' || viewName !== 'leaf') { leafRing.hidden = true; return; } leafRing.hidden = false; const pad = 10; leafRing.style.left = `${b[0] - pad}px`; leafRing.style.top = `${b[1] - pad}px`; leafRing.style.width = `${b[2] - b[0] + 2 * pad}px`; leafRing.style.height = `${b[3] - b[1] + 2 * pad}px`; };
+  cancelAnimationFrame(leafRingRaf); step(); }
+function leafRingOff() { cancelAnimationFrame(leafRingRaf); if (leafRing) { leafRing.remove(); leafRing = null; } }
+// (backlog plan 6) the opening: two instruction pages. The first rings Fern's lamp; the second is a try-it page on which the child moves the glass over the leaf
+async function openingPages() {
+  const lampAt = () => { const r = view.getBoundingClientRect(); fern.updateMatrixWorld(); const p = fern.head.localToWorld(new THREE.Vector3(0, 0.31, -0.02)); p.project(cam); return { x: r.left + (p.x + 1) / 2 * r.width, y: r.top + (1 - p.y) / 2 * r.height, r: 30 }; };
+  const leafAt = (dx = 0) => () => { const r = view.getBoundingClientRect(), b = leafBox(); return b ? { x: r.left + (b[0] + b[2]) / 2 + dx, y: r.top + (b[1] + b[3]) / 2 } : { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+  const res = await instructPages([
+    { say: [W.page1], show: () => point(lampAt), hide: () => point(null) },
+    { say: [W.page2], tryIt: { ready: () => glassSeen, showMe: () => ghost([{ at: leafAt(-60), ms: 700 }, { at: leafAt(40), ms: 900 }, { at: leafAt(0), ms: 600 }]) } },
+  ], { say: sayNow, tray: setTray, button: btn, last: W.page2last, seen: 'robotfarm.doctor.told', words: INSTRUCT_WORDS });
+  point(null); if (mode !== 'leaf') return res; sayNow(plantSay(curL)); leafTray(); leafRingOn(); return res; }
 const seen = { turned: {}, wiped: {} };
 let doses = DOSES;
 const usedDoses = () => LETTERS.filter((L) => acts[L] === 'treat').length;
 const allSet = () => LETTERS.every((L) => acts[L]);
 function plantSay(L) { const f = fernSays(L); if (allSet()) return [W.allSet]; if (L === 'C') return [seen.wiped.C ? W.cWiped : W.c]; if (!f.sure) return [W.unsure]; return [W.open]; }
-function actButtons(onPick, chosen) { return ['treat', 'watch', 'leave'].map((a) => { const b = btn('', `sun act${chosen === a ? ' chosen' : ''}`, () => onPick(a)); b.innerHTML = `${ICON[a]}<span>${W[a]}</span>`; b.dataset.role = `act:${a}`; return b; }); }
+// (backlog plan 6) until the glass has passed over the leaf once, the three choices stay still (no waiting effects), and the leaf has the turning outline
+function actButtons(onPick, chosen) { return ['treat', 'watch', 'leave'].map((a) => { const b = btn('', `sun act${chosen === a ? ' chosen' : ''}`, () => onPick(a)); b.innerHTML = `${ICON[a]}<span>${W[a]}</span>`; b.dataset.role = `act:${a}`; if (!glassSeen && onPick === choose) { b.dataset.pressOwn = ''; b.dataset.press = 'quiet'; } return b; }); }
 function leafTray() { const nx = btn(W.next, 'sun', () => { beep(); const i = LETTERS.indexOf(curL); showPlant(LETTERS[(i + 1) % 6]); }); nx.dataset.role = 'next'; tray(actButtons(choose, acts[curL]), nx); }
 
 async function showPlant(L, first = false) {
@@ -167,6 +190,7 @@ function pxPerUnit() { const lf = P.leafObj, sz = 0.34; lf.updateMatrixWorld(); 
   return Math.hypot((a.x - b.x) / 2 * view.clientWidth, (a.y - b.y) / 2 * view.clientHeight) / 1; }
 let lastPtr = null;
 function moveGlass(e) { if (mode !== 'leaf' || busy) { glass.hide(); view.classList.remove('glassy'); return; } const h = leafHit(e); if (!h) { glass.hide(); view.classList.remove('glassy'); return; }
+  if (!glassSeen) { glassSeen = true; leafRingOff(); if (mode === 'leaf' && !document.body.dataset.instruct) leafTray(); }
   view.classList.add('glassy'); if (tinged !== curL + under) { tinged = curL + under; sfx('ting'); }
   // the glass is centred on the pointer, but never comes down over the stand's two buttons
   const top = Math.min(turnBtn.getBoundingClientRect().top, wipeBtn.getBoundingClientRect().top) - view.getBoundingClientRect().top; const y = Math.min(h.y, top - 82);
@@ -451,4 +475,5 @@ function readyActs() { Object.assign(acts, READY.acts); P.shelf.forEach((it) => 
     for (const L of READY.added) await pickExample(L); if (AT === 'row2') { sendFern(); return; }
     await sendFern(); if (mode === 'ask') { for (const o of row2.out.filter((x) => !x.sure)) { openSmall(SECOND.indexOf(o.letter)); chooseRow2(o.letter === 'E' || o.letter === 'A' ? 'treat' : 'leave'); } } return; }
   showPlant('A', true); live(true);
+  await openingPages();
 })();
