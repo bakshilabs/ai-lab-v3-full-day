@@ -159,7 +159,7 @@ clickSetup({ level: 'map', title: '', press: '.plate.sign.open, .plate.sign.play
 const playCorner = cornerButton({ into: $('play'), buttonClass: 'btn sun', label: W.back, says: W.back, map: () => leave() });
 // owner, 12 Dec 2026 (BACKLOG-4-6-SHARED-PLAN.md, section 3.3): the map's round globe button at the top left goes up to the world map, and "AI Lab start page"
 // is on the world map now. The globe is hidden while a level plays (.app.asleep .view .press-corner, game.css)
-const globe = cornerButton({ into: view, icon: 'world', says: W.world, label: W.world, buttonClass: 'btn sun', map: () => { location.href = '../../world/index.html?from=robot'; } });
+const globe = cornerButton({ into: view, icon: 'world', says: W.world, label: W.world, buttonClass: 'btn sun', map: () => { if (busy || performance.now() < guardUntil) return; location.href = '../../world/index.html?from=robot'; } });   // (14 Dec 2026) a double click on the map button over a level lands on the globe in the same corner: the globe waits as the plates do
 const mapBtns = document.createElement('div'); mapBtns.className = 'rf-mapbtns'; view.append(mapBtns);
 const musicWords = () => (musicOn() ? 'Music on' : 'Music off');
 const musicBtn = btn(musicWords(), 'small', () => { setMusic(!musicOn()); musicBtn.textContent = musicWords(); });

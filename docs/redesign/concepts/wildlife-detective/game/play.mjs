@@ -14,6 +14,15 @@ import { createRequire } from 'module'; import fs from 'fs'; import http from 'h
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = process.env.SITE_ROOT ? path.resolve(process.env.SITE_ROOT) : path.resolve(here, '../../..');   // SITE_ROOT: serve the built site (games/ecotown/dist/eco-town) instead of docs/redesign
 const PORT = +(process.env.PORT || 8829), args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; }, has = (k) => args.includes(k);
 const SLOW = +process.env.SLOW || 1;   // SLOW: multiplies every waiting limit of this script, for a slow machine with software 3D (for example SLOW=20)
+// The routes of the release check (docs/redesign/BACKLOG-4-6-SHARED-PLAN.md section 7) that the flags above did not cover, added 14 Dec 2026:
+//   --size 1366x768   (routes A and H) the size of the window for an ordinary run and for the routes below (1280 by 720 when not given)
+//   --alt             (route D) with --from/--to: Coral in the opening, the ripples and the waiting in Follow Ripple, and The Rescue Plan tried again with the
+//                     barrier in the brook. Run it in its own pictures folder (PICS_SUB=alternates), --from 0 --to 0 --alt, then each level to 7 with --alt
+//   --mistakes        (route C) levels 1 to 6 each by itself from the ready-made record with no discoveries: the straight route's first try (the weaker
+//                     plan), its "Try another" and the better plan; checks which discoveries were awarded and that none came twice (pictures/mistakes/)
+//   --questions       (route F) the questions inside the game, four times: with the hint, another answer first, two other answers, and skipped (pictures/questions/)
+//   --closings        (route G) the end with the glass under three quarters and with every discovery, back to the map, "My discoveries", "Start a new game"
+const SIZE = opt('--size', '1280x720').split('x').map(Number), ALT = has('--alt'), MISTAKES = has('--mistakes'), QUESTIONS = has('--questions'), CLOSINGS = has('--closings');
 const FROM = +opt('--from', 0), TO = +opt('--to', FROM), BACK = has('--back'), AGAIN6 = has('--rescue-again'), CARELESS = has('--careless'), RECORDS = opt('--records', ''), SIZES = has('--sizes'), SHEET = has('--sheet');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.json': 'application/json' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { if (process.env.SITE_ROOT && !q.url.startsWith('/api/')) console.log('MISSING FILE', q.url); r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
@@ -29,8 +38,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---- the state carried between runs --------------------------------------------------------------------------------------------------------
 let state = { storage: {}, levels: {}, plateClicks: 0, arrivals: [], florence: [] };
-const fresh = FROM === 0 && !BACK && !AGAIN6 && !CARELESS && !RECORDS && !SIZES && !SHEET;
-if (!fresh && !RECORDS && !SIZES && !SHEET && !CARELESS) { try { state = JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch (e) { fail('no pictures/state.json: run the earlier parts first'); } }
+const fresh = FROM === 0 && !BACK && !AGAIN6 && !CARELESS && !RECORDS && !SIZES && !SHEET && !MISTAKES && !QUESTIONS && !CLOSINGS;
+if (!fresh && !RECORDS && !SIZES && !SHEET && !CARELESS && !MISTAKES && !QUESTIONS && !CLOSINGS) { try { state = JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch (e) { fail('no pictures/state.json: run the earlier parts first'); } }
 if (fresh) for (const f of fs.readdirSync(PLAY)) if (f.endsWith('.jpg')) fs.unlinkSync(path.join(PLAY, f));
 const saveState = async (page) => { state.storage = await page.evaluate(() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); } return o; }); fs.writeFileSync(STATE, JSON.stringify(state, null, 1)); };
 let OUT = PLAY, shotN = fs.readdirSync(PLAY).filter((f) => /^\d{3}-/.test(f)).length;
@@ -294,6 +303,70 @@ async function sheetOf(dir, to, cols = 6) { if (!fs.existsSync(dir)) return; con
   const pg = await browser.newPage({ viewport: { width: cols * (W + 6) + 6, height: 400 } });
   await pg.setContent(`<body style="margin:0;background:#1f2a44;font:600 14px sans-serif;color:#fff"><div style="display:grid;grid-template-columns:repeat(${cols},${W}px);gap:6px;padding:6px">${files.map((f) => `<figure style="margin:0"><img style="width:${W}px;display:block" src="data:image/jpeg;base64,${fs.readFileSync(path.join(dir, f)).toString('base64')}"><figcaption style="padding:2px">${f.replace('.jpg', '')}</figcaption></figure>`).join('')}</div></body>`);
   await sleep(800); await pg.screenshot({ path: to, type: 'jpeg', quality: 78, fullPage: true }); await pg.close(); log(`sheet: ${path.relative(here, to)} with ${files.length} pictures`); }
+// ---- the routes C, F and G of the release check (BACKLOG-4-6-SHARED-PLAN.md section 7), 14 Dec 2026 ------------------------------------------------
+// the question sheet of the shared debrief code (../../debrief/debrief.js): the last .dq-q is the question on show; its answers are .dq-ans; "Give me a hint" is
+// .dq-hint and "Skip the questions" .dq-skip in the band; the way on is .dq-on ("Next question" or "Go on"); Florence's words stand on the sheet in .dq-fb.is-on;
+// the answer she meant carries .is-meant once it is shown (after it is pressed, or after two other answers)
+const QSTATE = () => { const q = [...document.querySelectorAll('.dq-q')].pop(); if (!q) return null; const a = [...q.querySelectorAll('.dq-answers .dq-ans')];
+  const fb = q.querySelector('.dq-fb.is-on'), vis = (b) => b.offsetWidth > 0 && getComputedStyle(b).visibility !== 'hidden';
+  return { ask: ((q.querySelector('.dq-ask') || {}).innerText || '').replace(/\s+/g, ' ').trim(), n: a.length, meant: a.findIndex((b) => b.classList.contains('is-meant')), open: a.map((b) => !b.disabled && vis(b)),
+    said: fb ? fb.innerText.replace(/\s+/g, ' ').trim() : '', on: [...document.querySelectorAll('.dq-on')].filter(vis).map((b) => b.textContent.trim()), skip: [...document.querySelectorAll('.dq-skip')].some(vis), hint: [...document.querySelectorAll('.dq-hint')].some(vis) }; };
+// the mouse in the level's frame, by selector, with no help from the game's own hand() (the three games' hands differ)
+const qbox = async (L, sel) => { const l = L.f.locator(sel).first(); if (!(await l.count().catch(() => 0))) return null; if (!(await l.isVisible().catch(() => false))) return null; const b = await l.boundingBox().catch(() => null); return b ? [b.x + b.width / 2, b.y + b.height / 2] : null; };
+const qclick = async (page, xy, why) => { if (!xy) throw new Error(`no place on the screen for ${why}`); await page.mouse.move(xy[0] - 20, xy[1] - 8, { steps: 3 }); await page.mouse.move(xy[0], xy[1], { steps: 6 }); await sleep(120); await page.mouse.down(); await sleep(70); await page.mouse.up(); };
+const qsel = async (page, L, sel, why) => { const l = L.f.locator(sel).first(); await l.waitFor({ state: 'visible', timeout: 60000 * SLOW }); await sleep(300); await qclick(page, await qbox(L, sel), why || sel); };
+const qwait = (L, fn, ms = 60000) => L.f.waitForFunction(fn, null, { timeout: ms * SLOW });
+async function sheetMeasure(L, name) { try { const { measureSheet } = await import('../../debrief/one-sheet-check.mjs'); const m = await measureSheet(L.f); for (const b of m.bad) fail(`${name}: ${b}`); } catch (e) { fail(`${name}: the sheet could not be measured (${e.message.split('\n')[0]})`); } }
+// one question in one of the four states; meant is the number of the answer Florence means when it is known (learnt in the first pass), or -1
+async function oneQuestion(page, L, mode, meant, name) {
+  const Q = () => L.f.evaluate(QSTATE), ansSel = (k) => `.dq-q >> nth=-1 >> .dq-answers .dq-ans >> nth=${k}`;
+  const press = async (k) => { const xy = await qbox(L, ansSel(k)); if (!xy) throw new Error(`${name}: answer ${k + 1} is not on the screen`); await qclick(page, xy, `answer ${k + 1}`); await sleep(1100); };
+  await qwait(L, () => { const q = [...document.querySelectorAll('.dq-q')].pop(); return !!(q && q.querySelectorAll('.dq-ans').length && [...document.querySelectorAll('.dq-skip')].some((b) => b.offsetWidth)); }); await sleep(1200);
+  let q = await Q(); log(`${name}: "${q.ask}"`); await shot(page, `${name}-asked`); await sheetMeasure(L, `${name} asked`); if (!q.skip || !q.hint) fail(`${name}: the band does not hold "Skip the questions" and "Give me a hint"`);
+  const others = [...Array(q.n).keys()].filter((k) => k !== meant);
+  if (mode === 'hint') { await qsel(page, L, '.dq-hint', 'Give me a hint'); await sleep(1200); q = await Q(); log(`  the hint: ${q.said}`); if (!q.said) fail(`${name}: "Give me a hint" showed no words on the sheet`); await shot(page, `${name}-the-hint`); await sheetMeasure(L, `${name} hint`);
+    for (let k = 0; k < q.n && (await Q()).meant < 0; k++) await press(meant >= 0 ? meant : k); }
+  else if (mode === 'other') { if (meant < 0) throw new Error(`${name}: the answer meant is not known (run the hint pass first)`); await press(others[0]); q = await Q(); log(`  after another answer: ${q.said}`);
+    if (q.meant >= 0) fail(`${name}: after one other answer the answer meant is already shown`); if (!q.said) fail(`${name}: no hint on the sheet after another answer`); if (!q.open[meant]) fail(`${name}: after another answer the answer meant cannot be pressed`);
+    await shot(page, `${name}-another-answer`); await sheetMeasure(L, `${name} another answer`); await press(meant); }
+  else if (mode === 'two') { if (meant < 0) throw new Error(`${name}: the answer meant is not known (run the hint pass first)`); await press(others[0]); await press(others[1]); await sleep(1500); q = await Q();
+    if (q.meant !== meant) fail(`${name}: after two other answers Florence did not show answer ${meant + 1} (it shows ${q.meant + 1})`); log(`  after two other answers: ${q.said}`); }
+  await sleep(1200); q = await Q(); if (q.meant < 0) fail(`${name}: the answer meant was never shown`); await shot(page, `${name}-the-answer-meant`); await sheetMeasure(L, `${name} answer meant`);
+  if (!q.on.length) fail(`${name}: no way on after the answer meant`); log(`  the way on: ${q.on.join(' / ')}`);
+  const learnt = q.meant; await qsel(page, L, '.dq-on:visible', q.on[0] || 'the way on'); await sleep(900); return learnt; }
+
+// (route B) a careless child on the shared instruction pages (../../instruct/instruct.js): "Back" is pressed once on every page that has it, then "Next"
+// again, so that every page is seen twice; a try-it page is passed with "Show me". Gives the number of presses of "Back"
+async function pagesWithBack(page, L, why, appear = 30) { const on = () => L.f.evaluate(() => !!document.body.dataset.instruct).catch(() => false), t0 = Date.now();
+  while (!(await on())) { if (Date.now() - t0 > appear * 1000 * SLOW) { log(`no instruction pages in ${why}`); return 0; } await sleep(250); }
+  let at = 0, backs = 0; const backed = new Set(), t1 = Date.now();
+  for (;;) { if (!(await on())) break; if (Date.now() - t1 > 180000 * SLOW) throw new Error(`the instruction pages of ${why} did not end`);
+    const back = await qbox(L, '[data-instruct="back"]:visible'), next = await qbox(L, '[data-instruct="next"]:visible, [data-instruct="last"]:visible'), show = await qbox(L, '[data-instruct="showme"]:visible');
+    if (back && !backed.has(at)) { backed.add(at); await qclick(page, back, `${why}: Back`); backs++; at--; await sleep(900); if (backs === 1) await shot(page, `${why.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}-a-page-back`); continue; }
+    if (next) { await qclick(page, next, `${why}: Next`); at++; await sleep(900); continue; }
+    if (show) { await qclick(page, show, `${why}: Show me`); await sleep(4500); continue; }
+    await sleep(300); }
+  log(`${why}: "Back" pressed ${backs} times on the instruction pages`); if (!backs) log(`  (no page of ${why} offered "Back")`); return backs; }
+// route F: the four passes. open(size) gives { ctx, page, L } with the first question on its way; farewell(L) gives true once the level has gone on to its
+// farewell after "Skip the questions"; quizOf(page, L) reads the answers kept in the record
+async function questionsRoute({ open, farewell, quizOf }) {
+  OUT = path.join(PICS, 'questions'); fs.mkdirSync(OUT, { recursive: true }); shotN = 0; let meant = [];
+  for (const mode of ['hint', 'other', 'two', 'skip']) { const { ctx, page, L } = await open(SIZE); log(`questions, the pass "${mode}" at ${SIZE.join('x')}`);
+    try { if (mode === 'skip') { await qwait(L, () => [...document.querySelectorAll('.dq-skip')].some((b) => b.offsetWidth)); await sleep(1200); await shot(page, 'skip-question-1-asked');
+        await qsel(page, L, '.dq-skip', 'Skip the questions'); await qwait(L, farewell, 120000).catch(() => fail('"Skip the questions" did not lead to the farewell')); await sleep(1500); await shot(page, 'skip-the-farewell');
+        if (await L.f.evaluate(() => !!document.querySelector('.dq-q:not([hidden])') && [...document.querySelectorAll('.dq-ans')].some((b) => b.offsetWidth))) fail('after "Skip the questions" a question still shows');
+        log('the record keeps after skipping:', JSON.stringify(await quizOf(page, L))); }
+      else { const got = []; for (let k = 0; k < 3; k++) { if (!(await L.f.evaluate(() => [...document.querySelectorAll('.dq-q')].length > 0))) break;
+          const before = await L.f.evaluate(() => document.querySelectorAll('.dq-q').length);
+          got[k] = await oneQuestion(page, L, mode, mode === 'hint' ? -1 : (meant[k] ?? -1), `${mode}-q${k + 1}`);
+          // the next question, or the end of the questions
+          const t0 = Date.now(); while (Date.now() - t0 < 20000 * SLOW) { const s = await L.f.evaluate((b) => { const q = [...document.querySelectorAll('.dq-q')].pop(); return { more: document.querySelectorAll('.dq-q').length > b || (q && q.querySelector('.dq-ans:not([disabled])') && !q.querySelector('.is-meant')), gone: !q || !q.offsetWidth }; }, before); if (s.more || s.gone) break; await sleep(300); }
+          if (await L.f.evaluate(() => { const q = [...document.querySelectorAll('.dq-q')].pop(); return !q || !q.offsetWidth; })) break; }
+        if (mode === 'hint') { meant = got; log('the answers Florence means:', meant.map((m) => m + 1).join(', ')); }
+        await sleep(2500); await shot(page, `${mode}-after-the-questions`); log(`the record keeps after the pass "${mode}":`, JSON.stringify(await quizOf(page, L))); } }
+    catch (e) { fail(`questions "${mode}": ${e.message.split('\n')[0]}`); await shot(page, `${mode}-stopped`, false); }
+    await ctx.close(); } }
+
 const SIZESET = [[1280, 720], [1366, 768], [1920, 1080], [1024, 768]];
 const lq = (i) => (LSPEED[i] ? `&lspeed=${LSPEED[i]}` : '');
 const RECS = (() => { const PH = (n, camera, spotter, lamps, answer, choice, visited, truth) => ({ n, camera, spotter, lamps, answer, choice, checks: [], visited, truth });
@@ -313,6 +386,51 @@ try {
     state = { ...state }; const q3 = state.q3 && state.q3[`-${RECORDS}`]; log(`question 3 with the record ${RECORDS}: ${q3}`);
     if (RECORDS === 'nowater' && q3 && /Your sample said/.test(q3)) fail('question 3 says "Your sample said" when Rain on the River was not played');
     await ctx.close();
+  } else if (QUESTIONS) { // route F: the questions of The River at Dawn inside the game, from the map's ready-made record
+    await questionsRoute({
+      open: async (size) => { const { ctx, page } = await openGame('&step=7&part=at%3Dq1', {}, size); const L = await level(page, 7); return { ctx, page, L }; },
+      // after "Skip the questions" the level goes on to its farewell; with no fact card due, Florence's sentence that a card is face down waits first on one "Next"
+      farewell: () => !!window.wild && (window.wild.step === 'end' || !!document.querySelector('[data-instruct="hold"]') || !!document.querySelector('.disc-shade-card')),
+      quizOf: (page, L) => L.f.evaluate(() => { try { return JSON.parse(localStorage.getItem('wildlife.v1')).dawn.quiz; } catch (e) { return null; } }) });
+  } else if (CLOSINGS) { // route G: the two ends, the map afterwards, "My discoveries" and "Start a new game"
+    OUT = path.join(PICS, 'closings'); fs.mkdirSync(OUT, { recursive: true }); shotN = 0; const DKEY = 'wildlife.discovery.v1';
+    const pressAt = async (page, xy, why) => { if (!xy) throw new Error(`no "${why}" on the screen`); await page.mouse.move(xy[0], xy[1], { steps: 8 }); await sleep(200); await page.mouse.down(); await sleep(60); await page.mouse.up(); };
+    for (const full of [false, true]) { const name = full ? 'every-discovery' : 'under-three-quarters'; const { ctx, page } = await openGame('&step=7', {}, SIZE);
+      try { const D = await page.evaluate(async () => { const m = await import('../reserve/discoveries.js'), k = await import('../../discovery/discovery.js'); return { ids: m.DISCOVERIES.events.map((e) => e.id), closed: (m.DISCOVERIES.words || {}).closedCard || k.WORDS.closedCard }; });
+        await page.evaluate(([k, ids, all]) => { if (all) localStorage.setItem(k, JSON.stringify({ v: 1, got: Object.fromEntries(ids.map((i) => [i, 1])), card: 0, told: 0 })); else localStorage.removeItem(k); }, [DKEY, D.ids, full]);
+        const L = await level(page, 7); const H = hand(page, L); await chip(L, 7);
+        await L.f.evaluate(() => { window.__said = []; window.__card = false; new MutationObserver(() => { const s = document.getElementById('say'), t = s ? s.innerText.replace(/\s+/g, ' ').trim() : ''; if (t && window.__said[window.__said.length - 1] !== t) window.__said.push(t); if (document.querySelector('.disc-shade-card')) window.__card = true; }).observe(document.body, { childList: true, subtree: true, characterData: true }); });
+        await PATH[7](page, L, H, { tag: `-${name}` });
+        const seen = await L.f.evaluate(() => ({ said: window.__said, card: window.__card })); const said = seen.said.filter((t) => t.includes(D.closed.slice(0, 40))).length;
+        log(`${name}: the card shown ${seen.card}; Florence's sentence that a card is face down said ${said} time(s)`);
+        if (full && !seen.card) fail(`${name}: the fact card did not show`); if (!full && seen.card) fail(`${name}: the fact card showed with no discoveries`);
+        if (!full && said !== 1) fail(`${name}: Florence said that a card is face down ${said} times, not once`); if (full && said) fail(`${name}: Florence said that a card is face down although the card was shown`);
+        await home(page, H, 7, `-${name}`);
+        await viaCorner(page, 'My discoveries'); await page.waitForSelector('.disc-shade-book', { timeout: 20000 * SLOW }); await sleep(900); await shot(page, `${name}-my-discoveries`);
+        const book = await page.evaluate(() => ({ down: !!document.querySelector('.disc-facedown'), card: !!document.querySelector('.disc-cardbtn'), says: ((document.querySelector('.disc-cardsays') || {}).textContent || '').trim() })); log(`${name}: the book`, JSON.stringify(book));
+        if (full ? !book.card : !book.down) fail(`${name}: "My discoveries" does not show the ${full ? 'card' : 'face-down card'}`);
+        { const b = await page.locator('.disc-shut').first().boundingBox(); await pressAt(page, [b.x + b.width / 2, b.y + b.height / 2], 'close the book'); await sleep(700); }
+        if (full) { await mapReady(page); await viaCorner(page, 'Start a new game'); await sleep(600); await pressAt(page, (await G(page))['Yes, start a new game'], 'Yes, start a new game');
+          const L0 = await level(page, 0); await L0.f.waitForSelector('.world-start', { state: 'visible', timeout: 60000 * SLOW }).catch(() => fail('after "Start a new game" the title beat did not show')); await sleep(1200); await shot(page, 'new-game-the-title-beat');
+          const st = await page.evaluate((k) => ({ rec: window.game.record(), disc: localStorage.getItem(k), played: window.game.played }), DKEY); log('after "Start a new game":', JSON.stringify(st));
+          let got = 0; try { got = Object.keys(JSON.parse(st.disc).got || {}).length; } catch (e) { /* cleared */ } if (got) fail(`"Start a new game" kept ${got} discoveries`);
+          if (st.played.length) fail(`"Start a new game" kept the levels played ${JSON.stringify(st.played)}`); } }
+      catch (e) { fail(`closings ${name}: ${e.message.split('\n')[0]}`); await shot(page, `${name}-stopped`, false); }
+      await ctx.close(); }
+  } else if (MISTAKES) { // route C: each level by itself, its first try (the weaker plan), "Try another" and the better plan, with the discoveries counted
+    OUT = path.join(PICS, 'mistakes'); fs.mkdirSync(OUT, { recursive: true }); shotN = 0; const DKEY = 'wildlife.discovery.v1';
+    for (let i = Math.max(1, +opt('--from', 1)); i <= Math.min(6, +opt('--to', 6)); i++) { const { ctx, page } = await openGame(`&step=${i}${lq(i)}`, {}, SIZE);
+      try { const D = await page.evaluate(async () => (await import('../reserve/discoveries.js')).DISCOVERIES.events.map((e) => ({ id: e.id, level: e.level, kind: e.kind, why: e.why })));
+        const L = await level(page, i); const H = hand(page, L); await chip(L, i);
+        await L.f.evaluate(() => { window.__slips = []; new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 && n.classList.contains('disc-slip')) window.__slips.push(n.textContent.replace(/\s+/g, ' ').trim()); }).observe(document.body, { childList: true, subtree: true }); });
+        await PATH[i](page, L, H, {});
+        if (i <= 4 && !(await H.f.locator('button', { hasText: 'Go to the reserve map' }).filter({ visible: true }).count())) await findingStep(H);   // the finding that ends levels 1 to 4 awards too
+        await sleep(1500); const slips = await L.f.evaluate(() => window.__slips), got = await page.evaluate((k) => { try { return Object.keys(JSON.parse(localStorage.getItem(k)).got || {}); } catch (e) { return []; } }, DKEY);
+        log(`${NAMES[i]}: discoveries on the device ${JSON.stringify(got)}; notices ${slips.length}`);
+        for (const e of D.filter((x) => x.level === i)) { const n = slips.filter((t) => t.includes(e.why.slice(0, 30))).length; log(`  ${e.kind} ${e.id}: ${got.includes(e.id) ? 'found' : 'not found'}, its notice rose ${n} time(s)`); if (n > 1) fail(`${NAMES[i]}: the discovery ${e.id} was awarded ${n} times`); if (e.kind === 'improve' && !got.includes(e.id)) fail(`${NAMES[i]}: the better plan did not award ${e.id}`); }
+        await shot(page, `${NAMES[i]}-the-end`); }
+      catch (e) { fail(`mistakes ${NAMES[i]}: ${e.message.split('\n')[0]}`); await shot(page, `${NAMES[i]}-stopped`, false); }
+      await ctx.close(); }
   } else if (SIZES) { // the map and the debrief at four sizes
     OUT = path.join(PICS, 'sizes'); fs.mkdirSync(OUT, { recursive: true }); for (const f of fs.readdirSync(OUT)) fs.unlinkSync(path.join(OUT, f)); shotN = 0;
     for (const [w, h] of SIZESET) { for (const m of [3, 6]) { const { ctx, page } = await openGame(`&map=${m}`, {}, [w, h]); await mapReady(page); await sleep(1200);
@@ -364,7 +482,7 @@ try {
     // (14 Dec 2026, backlog plan 4.2) until the first photograph's four pages have been read, only photograph 1 opens: a careless click on print 2 must
     // open nothing; then print 1 is opened and its pages pressed through (H.step), as a child would
     await H.sel('.print[data-n="2"]', 'print 2'); await sleep(900); if ((await H.W(() => window.wild.step)) === 'photo') fail('Night Cameras: print 2 opened before the first photograph had been read'); else log('print 2 waits until photograph 1 has been read');
-    await H.sel('.print[data-n="1"]', 'print 1'); await H.step('photo'); await H.press('I agree with Spotter', false); await sleep(400);
+    await H.sel('.print[data-n="1"]', 'print 1'); await pagesWithBack(page, L, 'Night Cameras, photograph 1', 20); await H.step('photo'); await H.press('I agree with Spotter', false); await sleep(400);
     // over a level there is one round map button and no list (owner, 8 Dec 2026)
     { const c = await page.evaluate(() => ({ buttons: document.querySelectorAll('#play .press-corner-btn').length, menus: document.querySelectorAll('#play .press-corner-menu').length })); if (c.buttons !== 1 || c.menus) fail(`over a level: ${c.buttons} corner buttons and ${c.menus} lists`); else log('over a level: one map button, no list'); }
     await shot(page, 'careless-the-map-button-over-a-level');
@@ -382,19 +500,20 @@ try {
       if (st.playing !== 0 || st.played.length || (st.record && st.record !== '{}' && st.record !== 'null')) fail(`"Yes, start a new game" left ${JSON.stringify(st)}`); else log('"Yes, start a new game" opened the opening with nothing played'); }
     await ctx.close();
   } else {
-    const { ctx, page } = await openGame(lq(FROM), fresh ? {} : state.storage); log(`run: levels ${FROM} to ${TO}`);
+    const { ctx, page } = await openGame(lq(FROM), fresh ? {} : state.storage, SIZE); log(`run: levels ${FROM} to ${TO} at ${SIZE.join(' by ')}${ALT ? ', the other choices' : ''}`);
     for (let i = FROM; i <= TO; i++) { const t0 = Date.now();
       let L; if (i === 0) L = await level(page, 0); else { await mapReady(page); await shot(page, `map-before-${NAMES[i]}`); L = await clickPlate(page, i, NAMES[i]); }
       const H = hand(page, L); await chip(L, i);
-      try { await PATH[i](page, L, H); } catch (e) { fail(`${NAMES[i]}: ${e.message.split('\n')[0]}`); await shot(page, `${NAMES[i]}-stopped`, false); break; }
+      try { await PATH[i](page, L, H, !ALT ? {} : i === 0 ? { colour: 'Coral' } : i === 2 ? { other: true } : i === 6 ? { again: true, barrier: 'brook' } : {}); } catch (e) { fail(`${NAMES[i]}: ${e.message.split('\n')[0]}`); await shot(page, `${NAMES[i]}-stopped`, false); break; }
       await counts(L, i); await home(page, H, i); state.levels[i].seconds = Math.round((Date.now() - t0) / 1000); log(`${NAMES[i]} took ${state.levels[i].seconds} s with the map`);
       log('music:', JSON.stringify(await page.evaluate(() => window.game.music()))); await saveState(page); }
     log('record:', (await page.evaluate(() => window.game.record()) || '').replace(/data:image\/[a-z]+;base64,[A-Za-z0-9+/=]+/g, '<picture>').slice(0, 1400));
     await ctx.close(); }
 } catch (e) { fail(`stopped: ${e.message.split('\n')[0]} ${(e.stack || '').split('\n').find((l) => l.includes('play.mjs')) || ''}`); }
-if (!RECORDS && !SIZES && !CARELESS && !SHEET && !BACK && !AGAIN6) { const lv = Object.values(state.levels), sum = (k) => lv.reduce((n, c) => n + (+c[k] || 0), 0);
+if (!RECORDS && !SIZES && !CARELESS && !SHEET && !BACK && !AGAIN6 && !MISTAKES && !QUESTIONS && !CLOSINGS) { const lv = Object.values(state.levels), sum = (k) => lv.reduce((n, c) => n + (+c[k] || 0), 0);
   log(`totals over ${lv.length} levels: presses that only move on ${sum('moveOn')}, decisions ${sum('decisions')} + ${state.plateClicks} plates chosen; arrivals ${state.arrivals.map((a) => (+a[1]).toFixed(1)).join(', ')} s`); }
 if (SHEET) { await sheetOf(PLAY, path.join(PICS, 'sheet-play.jpg'), 6); await sheetOf(path.join(PICS, 'back'), path.join(PICS, 'sheet-back.jpg'), 5); await sheetOf(path.join(PICS, 'records'), path.join(PICS, 'sheet-records.jpg'), 5); await sheetOf(path.join(PICS, 'sizes'), path.join(PICS, 'sheet-sizes.jpg'), 4); await sheetOf(path.join(PICS, 'careless'), path.join(PICS, 'sheet-careless.jpg'), 4); }
+for (const [on, dir] of [[MISTAKES, 'mistakes'], [QUESTIONS, 'questions'], [CLOSINGS, 'closings']]) if (SHEET || on) await sheetOf(path.join(PICS, dir), path.join(PICS, `sheet-${dir}.jpg`), 4);
 { const odd = nextLog.filter(([, n]) => n.length !== 1); console.log(`\nscreens pictured: ${nextLog.length}; with exactly one next press: ${nextLog.length - odd.length}; with none or more than one: ${odd.length}`); for (const [n, x] of odd) console.log(`  ${n}: ${x.length} ${JSON.stringify(x)}`); }
 console.log(`\nproblems: ${problems.length}`); for (const q of [...new Set(problems)]) console.log('  ' + q);
 await browser.close(); srv.close(); process.exitCode = problems.length ? 1 : 0;

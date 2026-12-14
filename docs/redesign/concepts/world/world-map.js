@@ -10,14 +10,18 @@ import { newScene, setScene, start, plate, cam, drawSky, renderer, QS, THREE } f
 import { cornerButton } from '../pressable/pressable.js';
 import { buildWorld, TOWNS, town, wx, wz } from '../city-streets/journey/world.js';
 import { playPiece, isOn as musicOn, setOn as setMusic, playing } from '../game/music.js';
-import { worldState, ORDER, NAMES } from './state.js';
+import { worldState, ORDER, ORDER2, ALL, NAMES, chapter2Reached } from './state.js';
+import { SIGN_AT2 as SIGN_AT_ALL, roundSign, MAP2 } from './signs2.js';
 import { arrive, mapLook } from './arrive.js';
 import { WORDS as W } from './words.js';
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, mix3 = (p, q, k) => p.map((v, i) => v + (q[i] - v) * k);
 const smooth = (t) => { t = clamp(t); return t * t * t * (t * (t * 6 - 15) + 10); };
 const ONSITE = /\/eco-town\/concepts\/world\//.test(location.pathname);
-const state = worldState(null), from = ORDER.includes(QS.get('from')) ? QS.get('from') : null;
+// Chapter 2 (games 7 to 12): the map shows all twelve towns when the child comes from a game of chapter 2 (?from=fest), when ?chapter=2 is given, or when
+// a game of chapter 2 is finished or started on this device. Otherwise it is the chapter 1 map, exactly as before.
+const CH2 = ORDER2.includes(QS.get('from')) || QS.get('chapter') === '2' || chapter2Reached();
+const state = CH2 ? worldState(null, { chapter: 2 }) : worldState(null), from = (CH2 ? ALL : ORDER).includes(QS.get('from')) ? QS.get('from') : null;
 
 // ---- the scene, in the look of every world map (arrive.js MAP_LOOK) ----------------------------------------------------------------------------------
 const s = newScene(330, mapLook(null)); mapLook(s, { drawSky, renderer, THREE });
@@ -30,16 +34,23 @@ const world = buildWorld(s.g, { done: state.done, streets: true });
 const SIGN_AT = { eco: [wx(0), 30, wz(-1)], roads: [wx(25), 32, wz(-6)], sky: [wx(3), 32, wz(-21)], robot: [wx(-32), 28, wz(13)], wild: [wx(-2), 26, wz(17)], power: [wx(-25), 30, wz(-9)] };
 let going = false;
 const signs = {};
-for (const id of ORDER) { const t = town(id), isDone = state.done.includes(id), isStarted = state.started.includes(id), isNext = id === state.next;
+if (!CH2) for (const id of ORDER) { const t = town(id), isDone = state.done.includes(id), isStarted = state.started.includes(id), isNext = id === state.next;
   const p = plate(s, '', SIGN_AT[id], `town wsign tap${isDone ? ' done' : ''}${isNext ? ' next' : ''}`);
   p.el.innerHTML = `<b>${t.n}</b><span>${t.name}</span>${isDone ? `<em class="fin">${W.done}</em>` : isStarted ? `<em>${W.started}</em>` : isNext ? `<em>${W.next}</em>` : ''}`;
+  p.el.setAttribute('role', 'button'); p.el.onclick = () => go(id); signs[id] = p; }
+// chapter 2: the six towns of chapter 1 are small round yellow ticks that can be pressed (the name shows under the pointer); the six of chapter 2 have the
+// signs above, and the first of them that is not finished is the next press
+if (CH2) for (const id of ALL) { const t = town(id), ch1 = ORDER.includes(id), isDone = state.done.includes(id), isStarted = state.started.includes(id), isNext = id === state.next; let p;
+  if (ch1) { p = roundSign(s, plate, id, 'tick', false, SIGN_AT_ALL); p.el.classList.add('tap'); delete p.el.dataset.told; p.el.dataset.pressShine = 'no'; }
+  else { p = plate(s, '', SIGN_AT_ALL[id], `town wsign tap${isDone ? ' done' : ''}${isNext ? ' next' : ''}`);
+    p.el.innerHTML = `<b>${t.n}</b><span>${t.name}</span>${isDone ? `<em class="fin">${W.done}</em>` : isStarted ? `<em>${W.started}</em>` : isNext ? `<em>${W.next}</em>` : ''}`; }
   p.el.setAttribute('role', 'button'); p.el.onclick = () => go(id); signs[id] = p; }
 
 // ---- the ribbon, the movers and the clouds, drawn at once (no cloud sequence here) -----------------------------------------------------------------
 const a = arrive({ THREE, scene: s, world, signs: (id) => signs[id], state, instant: true });
 
 // ---- the camera: it starts low over the town the child came from and rises to the whole world --------------------------------------------------------
-const MAP = { eye: [-176, 392, 314], at: [-166, 0, 18], fov: 40 };
+const MAP = CH2 ? MAP2 : { eye: [-176, 392, 314], at: [-166, 0, 18], fov: 40 };
 const low = (id) => { const t = town(id), x = wx(t.c[0]), z = wz(t.c[1]); return { eye: [x - 8, 70, z + 92], at: [x, 0, z], fov: 44 }; };
 const START = from ? low(from) : MAP; Object.assign(s, { eye: [...START.eye], at: [...START.at], fov: START.fov });
 let riseT = from ? 0 : 1.5; const RISE = 1.5, HOLD = QS.has('hold') ? +QS.get('hold') : null;
@@ -57,8 +68,9 @@ function go(id) { if (going) return; going = true; for (const p of Object.values
 function leave(id) { const url = new URL(NAMES[id][1], location.href).href; window.world.went = url; if (!QS.has('nogo')) location.href = url; }
 
 // ---- the band: Florence's sentence; the corner: the round house button (on the site only); the music button at the top right ------------------------
-const all = ORDER.every((id) => state.done.includes(id));
-ui({ say: all ? W.worldAll : W.world, tray: [] });
+const all = (CH2 ? ALL : ORDER).every((id) => state.done.includes(id));
+// all twelve finished: the second form for twelve towns is not written yet (NEW-WORDS.md, worldAll2), so the usual sentence stands until it is
+ui({ say: all ? (CH2 ? W.worldAll2 || W.world : W.worldAll) : W.world, tray: [] });
 if (ONSITE || QS.get('corner') === 'on') {
   // the round house button: one step up from the world map, to the AI Lab start page (section 3.3); the words under the pointer come from cornerButton's says
   cornerButton({ into: $('view'), label: W.home, says: W.home, icon: 'home', buttonClass: 'btn', map: () => { location.href = new URL('../../../', location.href).href; } }); }
@@ -71,5 +83,5 @@ tools.append(musicBtn); $('view').append(tools);
 let wanted = null; const music = () => { wanted = { name: 'flowerbed-fields', vol: 0.14 }; playPiece(wanted.name, wanted.vol); };
 music(); addEventListener('pointerdown', music, { once: true, capture: true });
 
-window.world = { state, went: null, arrive: a, signs, music: () => ({ wanted, on: musicOn(), now: playing() }), go, get rising() { return riseT < RISE; } };
+window.world = { chapter: CH2 ? 2 : 1, state, went: null, arrive: a, signs, music: () => ({ wanted, on: musicOn(), now: playing() }), go, get rising() { return riseT < RISE; } };
 setScene(s); start();

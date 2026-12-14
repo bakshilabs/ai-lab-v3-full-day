@@ -10,6 +10,19 @@ The files:
 - `shots.mjs` takes the pictures of section 1.8 from the demo, runs that section's checks and makes `pictures/sheet.jpg`. Run it with `node docs/redesign/concepts/discovery/shots.mjs` (or with a picture number, to take one picture as a test).
 - `NEW-WORDS.md` lists every word the module shows, for the Sonnet writer.
 
+**Games of chapter 2 (games 7 to 12; added 14 December 2026).** The module needs no change for them: it never reads a game's name or order, only the ledger it is given. A game of chapter 2 uses it exactly as below, with its ledger in its own shared place, a `game` name of its own and a `key` of its own, as its direction gives them:
+
+| Game | Ledger | `game` | `key` | Its id on the world map |
+|---|---|---|---|---|
+| 7 Festival Frenzy | `festival-frenzy/ground/discoveries.js` | `'festival-frenzy'` | `'festival.discovery.v1'` | `fest` |
+| 8 Impossible Inventions | `impossible-inventions/yard/discoveries.js` | `'impossible-inventions'` | `'inventions.discovery.v1'` | `inv` |
+| 9 Operation Surprise | `operation-surprise/house/discoveries.js` | `'operation-surprise'` | `'opsurprise.discovery.v1'` | `surp` |
+| 10 Smart Port | `smart-port/port/discoveries.js` | `'smart-port'` | `'smartport.discovery.v1'` | `port` |
+| 11 Rescue Crew | `rescue-crew/valley/discoveries.js` | `'rescue-crew'` | `'rescuecrew.discovery.v1'` | `resc` |
+| 12 Rocket Base | `rocket-base/base/discoveries.js` | `'rocket-base'` | `'rocketbase.discovery.v1'` | `rock` |
+
+The `game` names follow the pattern of chapter 1 (the game's folder name); the directions give the folders and keys but not the `game` name, which is only used in the module's warnings. The discovery glass and the world map do not depend on each other: the title beat (`../world/title.js`) hides the glass while the title shows, and the world map of chapter 2 is described in `../world/README.md` ("Chapter 2"). The discoveries of a game are kept apart from its record and from its list of finished steps, which is what the world map reads (`festival.game.v1` and so on).
+
 The interface below is section 1.1 of the plan, word for word. The notes after it say how the built module reads the few points that the plan leaves open.
 
 ---

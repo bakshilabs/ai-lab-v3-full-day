@@ -126,7 +126,7 @@ mapButtons.append(btn(W.reset, 'quiet', () => askReset()), musicBtn);
 $('view').append(mapButtons);
 // the discovery book (BACKLOG-PLAN section 2.1): "My discoveries" joins the map's small buttons; the glass is drawn again each time the map shows
 const disc = discoveries(DISCOVERIES, { map: mapButtons, button: (label, kind, onClick) => btn(label, kind === 'sun' ? 'sun' : 'quiet', onClick), names: LEVELS.map((L) => L.name), finished: () => played.includes(6) });
-const globe = cornerButton({ into: $('view'), icon: 'world', says: W.world, label: W.world, buttonClass: 'btn sun', map: () => { location.href = '../../world/index.html?from=power'; } });
+const globe = cornerButton({ into: $('view'), icon: 'world', says: W.world, label: W.world, buttonClass: 'btn sun', map: () => { if (busy || performance.now() < guardUntil) return; location.href = '../../world/index.html?from=power'; } });   // (14 Dec 2026) a double click on the map button over a level lands on the globe in the same corner: the globe waits as the plates do
 cornerButton({ into: $('play'), buttonClass: 'btn sun', label: W.back, says: W.back, map: () => leave() });
 // the plates that can be played, the answers of "Start again?" and the map's small buttons are marked by the shared helper; a plate is off while it is
 // put away for the arrival of the new light. Only one thing is "next" (owner, 8 Dec 2026): the open plate when exactly one is open; when two are open
