@@ -12,3 +12,5 @@ Florence still says "Now pull the weed to the bank. Drag a raft of weed to the h
 - Follow Ripple, P4 for the glide from the Otter Holt: the plan's P4 words that replace the arrow while the canoe moves exist for the other glides but not for the first one from the holt.
 - Follow Ripple, `pcPool` still says "Kingfisher Pool, 20:55. ...". Plan 12.5 removes the times from postcards, so the line needs its words without the time.
 - Rain on the River, E2: the writer's sentence "Buoy 3’s answer on the screen is a machine’s answer, and we can check it." has no place that does not repeat page 3 (W3). The writer or the design agent should say whether page 3's words should take it in.
+
+All four points above were answered by the writer on 14 December (WORDS-BACKLOG.md, "Added 14 December (second list)"). The three Follow Ripple sets are in the game word for word; E2 is dropped because page 3 already says it.

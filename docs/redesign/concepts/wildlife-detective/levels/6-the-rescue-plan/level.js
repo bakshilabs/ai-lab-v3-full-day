@@ -284,7 +284,10 @@ function placeSpeech() { if (rsay.hidden) return; ranger.head.getWorldPosition(v
     const clear = (cx, cy) => !keep.some((o) => cx < o.r && o.l < cx + w && cy < o.b && o.t < cy + h);
     const fitX = (v) => Math.max(12, Math.min(W2 - 12 - w, v)), fitY = (v) => Math.max(74, Math.min(H2 - 12 - h, v));
     const tries = [[x, y], [fitX(hx - 46 - w), y], [fitX(hx - w / 2), fitY(hy + 40)], [fitX(hx + 46), fitY(hy + 40)], [fitX(hx - 46 - w), fitY(hy + 40)]];
-    const ok = tries.find(([cx, cy]) => clear(cx, cy)); if (ok) [x, y] = ok; }
+    let ok = tries.find(([cx, cy]) => clear(cx, cy));
+    // none of those is clear: the clear place nearest the first one, looked for in steps of 16 pixels over the picture
+    if (!ok) { let best = Infinity; for (let cy = 74; cy <= H2 - 12 - h; cy += 16) for (let cx = 12; cx <= W2 - 12 - w; cx += 16) { const d = Math.hypot(cx - x, cy - y); if (d < best && clear(cx, cy)) { best = d; ok = [cx, cy]; } } }
+    if (ok) [x, y] = ok; }
   rsay.style.left = `${Math.round(x)}px`; rsay.style.top = `${Math.round(y)}px`;
   rsay.style.setProperty('--tail', `${Math.max(14, Math.min(w - 30, hx - x))}px`); }
 

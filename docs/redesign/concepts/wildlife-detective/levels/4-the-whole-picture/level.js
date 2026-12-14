@@ -739,7 +739,12 @@ let toldRing = false, telling = null;
 // (repair pass, 14 Dec 2026) the ring on page 1 goes round the four layer buttons only, and is wide enough (the box times 1.42) to pass outside their corners
 const layersRing = () => { const bs = Object.values(swBtns).filter((b) => b && b.isConnected).map((b) => b.getBoundingClientRect()).filter((r) => r.width > 0); if (!bs.length) return null;
   const l = Math.min(...bs.map((r) => r.left)), t = Math.min(...bs.map((r) => r.top)), r = Math.max(...bs.map((q) => q.right)), b = Math.max(...bs.map((q) => q.bottom));
-  return { x: (l + r) / 2, y: (t + b) / 2, w: (r - l) * 1.42, h: (b - t) * 1.42 }; };
+  // it stays clear of the instructions' own buttons on its left ("Next"): if 1.42 times the box would reach them, the ring is made narrower and
+  // taller instead, so that it still passes outside the four buttons' corners
+  const x = (l + r) / 2, y = (t + b) / 2, hw = (r - l) / 2, hh = (b - t) / 2; let rx = hw * 1.42, ry = hh * 1.42;
+  const left = [...document.querySelectorAll('[data-instruct]')].map((e) => e.getBoundingClientRect()).filter((q) => q.width > 0 && q.right <= l && q.bottom > t - ry && q.top < b + ry);
+  if (left.length) { const room = x - Math.max(...left.map((q) => q.right)) - 8; if (room < rx) { rx = Math.max(hw * 1.04, room); ry = hh / Math.sqrt(1 - (hw / rx) ** 2); } }
+  return { x, y, w: rx * 2, h: ry * 2 }; };
 async function tellRing() { const m = landAt(...viewMiddle()); let box = null;
   const place = () => { if (ring || !m) return; ring = fitRing({ x: m.x, z: m.z, r: R0 + RSTEP }); telling.r0 = ring.r; threads = holds(ring); kindsShow(); handle.setAttribute('data-instruct-try', ''); };
   const unplace = () => { handle.removeAttribute('data-instruct-try'); };
