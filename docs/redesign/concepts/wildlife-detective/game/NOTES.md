@@ -313,3 +313,49 @@ After "Show the next picture" was removed from Night Cameras and from the eviden
 - An old record that still lists `'next'` among a photograph's checks is read without error: Night Cameras only tests for `'guide'` and `'compare'`, and the dawn's `evidenceFor()` no longer looks for `'next'`, so the entry is ignored.
 
 The toy proof above lists a `clock` toy in Rain on the River. That clock was removed on 12 December 2026 (backlog plan 6), and `levels/3-rain-on-the-river/toyshot.mjs` now checks only the panel.
+
+## The backlog plan, second builder (12 December 2026)
+
+This section records what the second builder of `BACKLOG-PLAN.md` did after the first pass, and the points it could not settle. Pictures are in `pictures/backlog-build/`, with one contact sheet `sheet-<level>.jpg` for each level.
+
+### Timed words (plan 12.3 and the shared plan 4.4)
+
+All eight `level.js` files were searched for places where Florence's words, or a person's words, are followed by a timed wait and then replaced by new words. What was found, and what each became:
+- The Quiet River: no such place. The waits are in the lift of the notebook, the walk and the jetty, and the band is empty during each of them. The ride has no sentences.
+- Night Cameras: no such place. The waits are in camera moves and in the dawn visits, with no words in the band.
+- Follow Ripple: the ranger's words at the Upper Riffle (`rangerSide`, 4.2 seconds) were already held until the child's next press (first pass). The arrival sentences are held with "Next" (`HOLD`). "We paddle again, at twice the speed." only goes with the swim the child is watching, and is replaced when the swim ends; it was left. The move from the comparison to the question 0.9 seconds after the last card follows the child's own last click, not a timer over unread words; it was left. At the Footbridge the band's words stay while the Tracker's guess appears, so nothing is replaced.
+- Rain on the River: on the first visit the start words stood during the 3.5-second opening and were then replaced by the instruction pages. They now wait: the band is empty during the opening, and the start words come after the pages, when the rings stand. The other waits follow the child's own presses.
+- The Whole Picture: `released()` and `WORDS.grown` were already repaired in the first pass (the ring is confirmed by "This is the place", and the grown sentence is held with "Next"). The question about the arrows 1.2 seconds after the third date follows the child's own click on the last date; it was left.
+- The Case Board: after weighing, the board's words were replaced by the stamp's instruction after 3.6 seconds. They are now held with "Next" (the shared `hold` button look, `data-instruct="hold"`), and the stamp tool comes after it. The ranger's "Take your time" is hidden after 7 seconds with nothing put in its place; it was left. The ranger's verdict after "Present the case" is added beside Florence's words, not in their place; it was left.
+- The Rescue Plan: the ranger's words at the barrier now stay until the child places a barrier (first pass of this builder). The other waits show proofs and the weeks, with Florence's words added after them, not replaced.
+- The River at Dawn: the words said while the ranger hands over the notebook stay on the board of the Mission Debrief as the card of what came back, so they are not lost; it was left.
+
+### A click that does nothing useful (plan 12.4, words X1)
+
+`reserve/click.js` now gives every level the soft note and, the first time in a visit, the level's X1 sentence under Florence's words, when the child clicks something that only tells (Florence's words, paper, a label, an empty part of the band). The sentence goes at the next change of her words. A click in the 3D picture is left alone, because every click there already answers as a toy (`reserve/alive.js`). The design agent should confirm this reading, because the shared plan's I6 could also be read as covering clicks on the picture.
+
+### The violet dotted look said in words (plan 12.5, words E2)
+
+E2 is said in The Whole Picture the first time Spotter's picture from the air is switched on, before the words about the patches, and on the first page of the Case Board's instruction pages. Night Cameras and Follow Ripple already say it in N2 and P2, so it was not repeated there, as the writer allowed. Rain on the River was left without it: page 3 (W3) already says "We can check what Buoy 3 says", and adding E2 to page 1 or page 3 would put two sentences of the same meaning side by side or go past the 30 words of a page. The design agent should decide whether E2 is wanted there and where.
+
+### The closing questions (plan 11)
+
+Questions 1 and 3 are replaced and question 2 keeps its table with the findings' words, in `levels/7-the-river-at-dawn/closing-debrief.js`; `QUIZ-RETHINK.md` has a dated section 5. Points for the design agent:
+- The cards of question 1 use the photographs the levels made of the reserve when the device holds them (`reserve/finding-pics.js`), and otherwise drawings. The Tracker's card and the fallback for the ranger's pole are simple drawings by this builder, made because no picture of them existed. The pole card uses the air picture of the green carpet (card 9) when the device holds it, which shows the carpet but not the pole.
+- The evidence of question 1 shows the three cards with their pictures and source lines, and the three answers show the same pictures with the card titles in their yellow bars, as the earlier question 1 did with its prints. After the answer Florence is looking for, a tick stands on the card that was seen; Spotter's and the Tracker's cards get no mark, because they were guesses rather than mistakes to mark.
+- The first answers are still kept in the record's `dawn.quiz` as a list of three (question 1 first, question 3 last), not as `quiz.q1` and `quiz.q3`, because `game/play.mjs` and `quiz-check.mjs` read that list.
+- The old words of the retired questions are left in the file's `Q` list as a record; nothing uses them.
+- The Mission Debrief's "What happened" and "What you did" keep their picture cards, and the sentences of Q14 stand under them as each column's note. The board card's sentence is now Q14's "You pinned your case on the ... theory."
+- The fact card is shown after the questions and before the farewell (`factCard()` of the shared discovery module); when a card is still face down, Florence says so once, held with "Next".
+
+### Other points
+- Follow Ripple: at the fork and at the holt the hovered route lies out of the camera's view (the pool route runs behind the Tracker's card at the right, the ripples route behind the camera). The route's name is now shown only when its end is inside the picture, so it no longer sticks to the top right corner. Whether the camera should change is for the design agent.
+- Follow Ripple: the finding step's ranger box no longer lies over the ranger's own words from the result; those are hidden during the step and come back after it.
+- Dark soft blobs appear over the water and the trees in many pictures of levels 0, 2 and 3 in this software renderer. They were not diagnosed; they may be the reserve's dark bushes or a sprite drawn wrongly without a graphics card.
+- The postcard words for the ripples and the riffle stops and the P4 words for the holt glide do not exist yet; `pcPool` still says "20:55", although plan 12.5 removes the times from postcards. These are words for the writer.
+- The Case Board shows a card's reason in Florence's band after a pin and in the card's hover note, not as a line under the card, because there is no room under the stubs; "Go and check" is in the hover note of an open card, not on the card's back. B6 (the line for a card that fits two theories) is said after the reason.
+- The boat's thwarts were lowered to a thin plank just below the top of its sides; the canoe's were already below its sides and were left.
+- The world map's City Streets sign was moved to stand beside the streets that `buildWorld(..., { streets: true })` now draws; it has not yet been checked in a picture.
+- `worldState('wild')` is used where the plan says `worldState('wildlife')`, because the game's id in the shared world files is `wild`.
+- `game/play.mjs` was updated for the new steps (the title's "Start", "Skip the instructions" with the runs marked read, the finding steps, the ring's "This is the place", the Case Board's arrival and its "Next" after weighing, the new questions and the fact card). It has not been run, because whole plays were not part of this builder's work.
+- Check of second names for the same thing (plan D5): a search of the levels and the closing questions found only "green weed" (three times, always the weed on the paddle at Kingfisher Pool) and "the riffle" (once in words the child reads, in Follow Ripple's question "Who else has come to the riffle tonight?"; the other times are in code comments). Neither is a second name for a place on the map, so nothing was changed.

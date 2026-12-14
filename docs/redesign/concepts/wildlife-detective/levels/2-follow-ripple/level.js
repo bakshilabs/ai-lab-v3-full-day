@@ -259,7 +259,7 @@ function routeShow(way, solid) { if (route && route.way === way) { if (solid && 
   dots.forEach((m, i) => { m.visible = solid || i % 3 === 0; });
   route = { way, solid, dots, gone: 0, end: dots.length ? dots[dots.length - 1].position.clone() : null, name: null };
   if (!solid && way.name && route.end) { const nm = document.createElement('div'); nm.className = 'tname'; nm.textContent = way.name; targets.append(nm);
-    const [x, y] = toView([route.end.x, 0.3, route.end.z]), vr = vrect(); nm.style.left = `${Math.max(12, Math.min(vr.width - 12 - nm.offsetWidth, x - nm.offsetWidth / 2))}px`; nm.style.top = `${Math.max(70, Math.min(vr.height - 40, y - 34))}px`; route.name = nm; } }
+    const [x, y] = toView([route.end.x, 0.3, route.end.z]), vr = vrect(); if (!(x > 0 && x < vr.width && y > 0 && y < vr.height)) { nm.remove(); return; } nm.style.left = `${Math.max(12, Math.min(vr.width - 12 - nm.offsetWidth, x - nm.offsetWidth / 2))}px`; nm.style.top = `${Math.max(70, Math.min(vr.height - 40, y - 34))}px`; route.name = nm; } }
 function routeClear() { if (!route) return; for (const m of route.dots) routeG.remove(m); if (route.name) route.name.remove(); route = null; }
 // while the canoe goes: the dots behind the bow go out; on arrival at the line's end the line is gone and a short sound plays
 function routeTick() { if (!route || !route.solid) return; const b = eyeOf(); let best = route.gone, bd = Infinity;
@@ -723,9 +723,10 @@ async function resultStep() {
 }
 // (backlog plan 1.5) what we found: card 5 comes up from the result, is put in the case file, and the ranger says the next question
 async function finding() { if (step !== 'result' || !ready) return; ready = false; step = 'finding'; setActs([]); const me = stage.run;
+  const rangerWas = sayRanger.hide; sayRanger.hide = true;   // the finding step's own ranger bubble must not sit over this one
   await findingFlow({ part: 'ripple', rec: readRecord(), scene: { s: sR, R, applyLook, reserveLook, wait: (sec) => wait(sec) }, say: says, tray: setActs, button: btn,
     colour: C, from: $('tray'), sayWords: [WORDS.found], ranger: WORDS.rangerQ });
-  if (me !== stage.run) return; step = 'result'; says(WORDS.result); const next = QS.get('next');
+  if (me !== stage.run) return; sayRanger.hide = rangerWas; step = 'result'; says(WORDS.result); const next = QS.get('next');
   setActs([btn(WORDS.again, '', paddleAgain), btn(next || WORDS.toMap, 'sun', goOn)]); ready = true; }
 let resultRangerAt = null;
 function placeFloats() { const vr = vrect(); for (const el of floats) { const [x, y] = toView(el.pos), w = el.offsetWidth, h = el.offsetHeight; let cx = x + el.side[0], cy = y + el.side[1] + h / 2;

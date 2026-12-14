@@ -122,3 +122,7 @@ html body .trial, html body .top .trial, html body #label.trial { display: none 
 .cf-card small { display: block; margin: 5px 2px 0; font: 500 15px/1.3 var(--ui-body); color: #5d6470; }
 .cf-card.later { border: 3px dashed #c6c1b4; background: transparent; display: flex; align-items: center; justify-content: center; text-align: center; }
 .cf-level { font: 700 16px/1.3 var(--ui-body); color: #6b6f78; }
+/* (backlog plan 3) the round globe button hides with the row during an arrival */
+.map-globe { transition: opacity 0.4s; }
+.map-globe.held { opacity: 0; pointer-events: none; transition: none; }
+.map-globe.held * { pointer-events: none !important; }

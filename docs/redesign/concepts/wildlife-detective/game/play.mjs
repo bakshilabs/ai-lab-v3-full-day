@@ -89,6 +89,15 @@ function hand(page, L) {
     until: (fn, a, ms = 90000) => f.waitForFunction(fn, a, { timeout: ms }),
   };
   return H; }
+// (backlog plan, 12 Dec 2026) the instruction pages of each level are checked page by page by game/backlog-shots.mjs; this script marks them read in the
+// device memory (SEEN below), so that their first page offers "Skip the instructions", and presses it when it comes
+async function skipPages(H, ms = 15000) { const l = H.f.locator('[data-instruct="skip"]').filter({ visible: true }).first();
+  try { await l.waitFor({ state: 'visible', timeout: ms * SLOW }); } catch (e) { return false; } await sleep(300); const b = await l.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], 'Skip the instructions'); log('  pressed "Skip the instructions"'); return true; }
+// (backlog plan 1.5 and 1.6) what we found: "Next" on the result, "Put it in the case file", then the ranger's question held with "Next"
+async function findingStep(H) { await H.press('Next'); const file = H.f.locator('[data-found-file]').first(); await file.waitFor({ state: 'visible', timeout: 120000 * SLOW }); await sleep(2500);
+  const b = await file.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], 'Put it in the case file'); log('  pressed "Put it in the case file"');
+  const hold = H.f.locator('[data-instruct="hold"]').filter({ visible: true }).first(); try { await hold.waitFor({ state: 'visible', timeout: 20000 * SLOW }); await sleep(500); const c = await hold.boundingBox(); await H.click([c.x + c.width / 2, c.y + c.height / 2], 'Next'); log('  pressed the ranger\'s "Next"'); } catch (e) { /* no question from the ranger after this level */ } }
+const SEEN = Object.fromEntries(['cameras', 'ripple', 'water', 'picture', 'board'].map((k) => [`instruct:seen:wildlife.${k}.told`, '1']));
 
 // ---- the reserve map ---------------------------------------------------------------------------------------------------------------------------
 const G = (page) => page.evaluate(() => window.game.targets());
@@ -107,6 +116,7 @@ async function chip(L, i) { const c = await L.f.evaluate(() => [...document.quer
 const counts = async (L, i) => { const c = await L.f.evaluate(() => ({ ...(window.wild.counts || {}) })).catch(() => ({})); state.levels[i] = { ...c }; log(`counts ${NAMES[i]}`, JSON.stringify(c)); };
 // back to the map by the level's own last button, then the arrival: a picture while the change arrives, and one when it has come
 async function home(page, H, i, tag = '') { const t0 = Date.now();
+  if (i <= 4 && !(await H.f.locator('button', { hasText: 'Go to the reserve map' }).filter({ visible: true }).count())) await findingStep(H);
   await H.press('Go to the reserve map', false);
   await page.waitForFunction(() => window.game.playing < 0, null, { timeout: 30000 * SLOW }); await sleep(1900); await shot(page, `map-after-${NAMES[i]}${tag}-the-change-arrives`, false);
   await page.waitForFunction(() => !window.game.arriving && !window.game.busy, null, { timeout: 40000 * SLOW }); const a = await page.evaluate(() => window.game.lastArrival);
@@ -117,13 +127,14 @@ async function home(page, H, i, tag = '') { const t0 = Date.now();
 // ---- the levels, each on its brief's sample path (the same path as the level's own play.mjs) ----------------------------------------------------
 const PATH = {
   async 0(page, L, H, o = {}) { // the opening fills the whole page; o.colour and o.landing for the replay from the map
-    if (!o.landing) { await H.ready('map'); await sleep(900); await shot(page, 'opening-world-map'); await H.press('Travel to Riverbend Reserve'); await sleep(4500); await shot(page, 'opening-the-ride'); }
+    if (!o.landing) { if (await H.W(() => !!(window.wild && window.wild.title))) { await H.sel('.world-start', 'Start'); await H.until(() => window.wild.arrived, null, 120000 * SLOW); }
+      await H.ready('map'); await sleep(900); await shot(page, 'opening-world-map'); await H.press('Travel to Riverbend Reserve'); await sleep(4500); await shot(page, 'opening-the-ride'); }
     await H.ready('colour'); await sleep(800); await shot(page, `opening-landing${o.landing ? '-again' : ''}`);
     const c = H.f.getByText(o.colour || 'Turquoise', { exact: true }).first(); await c.waitFor({ state: 'visible' }); const b = await c.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], o.colour || 'Turquoise');
     await H.ready('find'); await sleep(900); await shot(page, 'opening-jetty');
     for (const w of ['The kingfisher', 'The rings of the fish', 'The dragonfly', 'The otter', 'The heron']) { await H.press(w); await sleep(1100); }
     await H.ready('result'); await sleep(900); await shot(page, 'opening-result'); },
-  async 1(page, L, H) { await H.step('rail'); await sleep(1500); await shot(page, 'cameras-the-rail');
+  async 1(page, L, H) { await skipPages(H); await H.step('rail'); await sleep(1500); await shot(page, 'cameras-the-rail');
     const press = (w) => H.press(w, false), print = (n) => H.sel(`.print[data-n="${n}"]`, `print ${n}`);
     await print(1); await H.step('photo'); await press('I agree with Spotter'); await H.step('rail');
     await print(2); await H.step('photo'); await press('Open the field guide'); await sleep(900); await shot(page, 'cameras-field-guide'); await press('I think it is something else'); await H.step('other'); await press('A mink'); await H.step('rail');
@@ -138,7 +149,7 @@ const PATH = {
       await press('Back to the Hide'); await H.step('wall'); await sleep(700); if (more) { await press('Go and look at another place'); await H.step('window'); } }
     await H.sel('.pp[data-n="3"]', 'pinned print 3'); await H.step('photo'); await press('I think it is something else'); await H.step('other'); await press('A branch');
     await H.step('result'); await sleep(2600); await shot(page, 'cameras-result'); },
-  async 2(page, L, H, o = {}) { const other = !!o.other; await H.ready('holt'); await sleep(700); await shot(page, `ripple-holt${other ? '-again' : ''}`);
+  async 2(page, L, H, o = {}) { const other = !!o.other; await skipPages(H); await H.ready('holt'); await sleep(700); await shot(page, `ripple-holt${other ? '-again' : ''}`);
     await H.press('Paddle after her'); await H.ready('fork'); await sleep(600); await shot(page, 'ripple-the-fork');
     await H.press('The ripples'); await sleep(500);
     if (!other) { await H.press('The Tracker'); await sleep(500); await H.press('Follow the Tracker’s guess into the pool'); await H.ready('pool'); await sleep(700); await shot(page, 'ripple-in-the-pool'); await H.press('Turn round and follow her'); }
@@ -154,7 +165,7 @@ const PATH = {
   async 3(page, L, H) { const press = (w) => H.pressText('#acts button', w);
     const sample = async (point, last) => { await H.ready('deck'); await H.sel(`.ring[data-name="${point}"]`, point); await H.ready('bank'); await H.drag(await H.box('.grip'), await H.box('.ring[data-name="dipRing"]')); await H.ready('bankFull'); await press('Back to the lab'); if (!last) await H.ready('deck'); };
     const standOne = async () => { await H.ready('bench'); await H.drag(await H.box('.grip'), await H.box('.ring[data-name="stand"]')); };
-    await H.ready('deck'); await sleep(800); await shot(page, 'rain-the-deck');
+    await skipPages(H, 40000); await H.ready('deck'); await sleep(800); await shot(page, 'rain-the-deck');
     await sample('S1'); await sample('S2'); await sample('S4', true);
     await H.ready('bench'); await shot(page, 'rain-the-bench');
     for (const id of ['oxygen', 'clear', 'strips']) { await H.drag(await H.box('.grip'), await H.box(`.ring[data-name="${id}"]`)); await sleep(700); await H.ready(); }
@@ -179,14 +190,17 @@ const PATH = {
     await H.drag(await H.box('.ringplate'), await world(13.2, -21.2)); await H.ready();
     { const r = await ring(), a = -Math.PI * 0.78; await H.drag(await H.box('#ringsvg .grip'), await world(0 + Math.cos(a) * r.r, 15 + Math.sin(a) * r.r)); await H.ready(); }
     { const r = await ring(), a = Math.PI * 0.78; await H.drag(await H.box('#ringsvg .handle'), await world(r.x + Math.cos(a) * 17.5, r.z + Math.sin(a) * 17.5)); await H.ready(); }
+    if (await H.f.locator('button', { hasText: 'This is the place' }).filter({ visible: true }).count()) await H.press('This is the place');   // (backlog plan 7) the ring is confirmed by the child
     await H.ready('dates'); await shot(page, 'picture-the-ring');
     for (let i = 0; i < 3; i++) { const l = H.f.locator('.datep').nth(i); const b = await l.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], `date ${i}`); await sleep(900); }
     // (plan round 1, item 4) the result now holds the clear picture for 2 seconds after a 0.3-second fade before the card comes in, so the picture waits longer
     await H.ready('arrow'); await H.sel('.arrowp[data-dir="downstream"]', 'the arrow downstream'); await H.ready('result'); await sleep(3600); await shot(page, 'picture-result'); },
-  async 5(page, L, H) { await H.ready(); await sleep(900); await shot(page, 'board-the-room');
+  async 5(page, L, H) { if (await H.W(() => window.wild.step === 'arriving')) { await sleep(1500); await H.click(H.at([200, 200]), 'the board, to end the arrival'); }   // (backlog plan 8.1) a click ends the cards' arrival
+    await skipPages(H); await H.ready(); await sleep(900); await shot(page, 'board-the-room');
     const card = (k) => H.box(`button.ecard[data-card="${k}"]`), strip = async (k) => { const l = H.f.locator(`[data-drop="${k}"]`).first(); const b = await l.boundingBox(); return [b.x + b.width / 2, b.y + Math.min(b.height / 2, 60)]; };
     for (const [k, where] of [[1, 'hunter:not'], [2, 'hunter:fits'], [3, 'hunter:not'], [7, 'pipe:not'], [5, 'weed:fits'], [6, 'weed:fits'], [8, 'weed:fits'], [9, 'weed:fits'], [10, 'weed:fits']]) await H.drag(await card(k), await strip(where), 30);
-    await shot(page, 'board-cards-pinned'); await H.press('Weigh the theories'); await H.until(() => window.wild.step === 'stamp', null, 60000); await sleep(4300); await shot(page, 'board-weighed');
+    await shot(page, 'board-cards-pinned'); await H.press('Weigh the theories'); await H.until(() => window.wild.step === 'stamp', null, 60000); await sleep(1500); await shot(page, 'board-weighed');
+    await H.sel('[data-instruct="hold"]', 'Next, after the board\'s words');   // (backlog plan 12.3) the board's words are held with "Next" before the stamp
     let stamped = false;
     for (const [slip, ks] of [['pike', [3]], ['report', [3, 5, 6, 8, 9, 10]], ['tracker', [5]], ['buoy', [8, 6]], ['meadow', [9]]]) {
       await H.drag(await H.box('.tool.stamp'), await H.box(`[data-slip="${slip}"]`), 26); await sleep(300); if ((await H.W(() => window.wild.step)) !== 'reason') continue;
@@ -225,10 +239,13 @@ const PATH = {
       const keys = (ev[id] || []).map((e) => e.key), want = keys.includes(key) ? key : keys[0]; if (want) { await H.sel(`.card[data-slip="${id}"][data-key="${want}"]`, want); await sleep(400); } }
     await sleep(600); await shot(page, `dawn-notebook-page${tag}`); await H.sel('#bookFoot .btn', 'the notebook button');
     await H.f.locator('.dq-q').waitFor(); await sleep(600); await shot(page, `dawn-question-1${tag}`); log('q1:', await H.W(() => window.wild.said));
-    await H.pressText('.dq-ans', 'Kingfisher Pool, 01:05'); await sleep(900); await H.pressText('#acts .btn', 'Next question');
-    await sleep(500); await H.pressText('.dq-ans', 'At the Old Pipe.'); await sleep(700); await shot(page, `dawn-question-2-hint${tag}`); await H.pressText('#acts .btn', 'Try again'); await H.pressText('.dq-ans', 'At Kingfisher Pool.'); await sleep(1000); await H.pressText('#acts .btn', 'Next question');
+    // (backlog plan 11, 12 Dec 2026) question 1: the third card is the thing that was seen; question 2: one other answer, then Kingfisher Pool; question 3: the dark photograph
+    await H.sel('.dq-ans >> nth=2', 'the card that was seen'); await sleep(900); await H.pressText('#acts .btn', 'Next question');
+    await sleep(500); await H.pressText('.dq-ans', 'At the Old Pipe.'); await sleep(700); await shot(page, `dawn-question-2-hint${tag}`); await H.pressText('.dq-ans', 'At Kingfisher Pool.'); await sleep(1000); await H.pressText('#acts .btn', 'Next question');
     await sleep(600); const q3 = await H.W(() => window.wild.said); log('q3:', q3); state.q3 = state.q3 || {}; state.q3[tag || 'play'] = q3; await shot(page, `dawn-question-3${tag}`);
-    await H.pressText('.dq-ans', 'Asking Buoy 3 again.'); await sleep(1100); await H.pressText('#acts .btn', 'Go on');
+    await H.pressText('.dq-ans', 'The photograph is too dark to tell us about any fish.'); await sleep(1100); await H.pressText('#acts .btn', 'Go on');
+    // (backlog plan 2) the fact card, or Florence's sentence that a card is still face down, held with "Next"
+    for (const sel of ['.dc-keep, button:has-text("Keep the card")', '[data-instruct="hold"]']) { const l = H.f.locator(sel).filter({ visible: true }).first(); try { await l.waitFor({ state: 'visible', timeout: 6000 * SLOW }); await sleep(800); await shot(page, `dawn-fact-card${tag}`); const b = await l.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], 'the fact card'); break; } catch (e) { /* not shown */ } }
     await H.until(() => window.wild.step === 'end' && window.wild.ready, null, 60000); await sleep(600); await shot(page, `dawn-last${tag}`);
     const quiz = await H.W(() => { try { return JSON.parse(localStorage.getItem('wildlife.v1')).dawn.quiz; } catch (e) { return null; } }); log('quiz kept:', JSON.stringify(quiz)); },
 };
@@ -236,7 +253,7 @@ const PATH = {
 // ---- a run of the game ---------------------------------------------------------------------------------------------------------------------------
 async function openGame(query = '', storage = null, size = [1280, 720]) { const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] } }), page = await ctx.newPage();
   page.on('pageerror', (e) => fail(`page error: ${e.message}`)); page.on('console', (m) => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) fail(`console error: ${m.text().slice(0, 200)}`); });
-  await page.addInitScript((s) => { try { if (!sessionStorage.getItem('wd-loaded') && window.top === window) { localStorage.clear(); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); sessionStorage.setItem('wd-loaded', '1'); } } catch (e) { /* none */ } }, storage || {});
+  await page.addInitScript((s) => { try { if (!sessionStorage.getItem('wd-loaded') && window.top === window) { localStorage.clear(); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); sessionStorage.setItem('wd-loaded', '1'); } } catch (e) { /* none */ } }, { ...SEEN, ...(storage || {}) });
   await page.goto(`${GAME}?fx=on${query}`); await page.waitForFunction(() => window.game, null, { timeout: 60000 * SLOW }); return { ctx, page }; }
 async function sheetOf(dir, to, cols = 6) { if (!fs.existsSync(dir)) return; const files = fs.readdirSync(dir).filter((f) => /\.jpg$/.test(f) && !/sheet/.test(f)).sort(); if (!files.length) return; const W = Math.floor((2400 - 6) / cols) - 6;
   const pg = await browser.newPage({ viewport: { width: cols * (W + 6) + 6, height: 400 } });

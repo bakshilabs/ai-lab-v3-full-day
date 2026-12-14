@@ -7,6 +7,8 @@ import { $, ui, btn, says, setStep, setTray, setPlace, esc } from '../../../leve
 import { THREE, newScene, setScene, start, hitBox, QS, cam, view, canvas, tw, wait } from '../../../level-kit/stage.js';
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { pages, hold } from '../../../instruct/instruct.js';
+import { glass, found } from '../../../discovery/discovery.js';
+import { DISCOVERIES } from '../../city/discoveries.js';
 import { buildCity, CAMERAS, COLOURS } from '../../city/city.js';
 import { citizen } from '../../city/people.js';
 import { tram } from '../../city/things.js';
@@ -375,7 +377,7 @@ function placeClicked(k) { if (step !== 'ask') return; acted(); decide(`place ${
   const right = BUSY[asking].best.includes(k), words = placeWords(k, askHour);
   if (!right) { says([words]); return; }
   answered[asking] = true; asking = -1; for (const q in PL) PL[q].ring.show = false; chime();
-  if (answered.every(Boolean)) { step = 'between'; hold([words], IO).then(() => { for (const q in PL) { PL[q].tag.show = false; PL[q].share.show = false; } cardsStep(); }); return; }
+  if (answered.every(Boolean)) { found(DISCOVERIES, 'demand.busy', { at: PL[k].ring.el }); step = 'between'; hold([words], IO).then(() => { for (const q in PL) { PL[q].tag.show = false; PL[q].share.show = false; } cardsStep(); }); return; }
   // the names and small lanterns stay until the next flag, so the child can still compare by looking
   setTimeout(() => { if (step === 'ask' || step === 'flags') return; }, 0);
   flagsStep(false, [words, W.again2]); for (const q in PL) PL[q].tag.show = true; }
@@ -444,9 +446,12 @@ function resultStep(pair) { step = 'result'; const rows = resultsOf(pair), paper
   paper.innerHTML = rows.map((r, i) => `<div class="res" style="--i:${i}"><span>${esc(r.text)}</span><i class="mark ${r.mark}" aria-label="${r.mark === 'g' ? 'close' : r.mark === 'f' ? 'too low' : 'far too high'}">${MARKS[r.mark]}</i></div>`).join('');
   resBand(true); ui({ step: W.s7T, say: W.s7, tray: [paper] }); chime();
   Promise.all([delay(1500), animsDone(paper)]).then(() => { if (step !== 'result') return; step = 'keep';
-    paper.classList.add('done'); const col = document.createElement('div'); col.className = 'col'; col.append(btn(W.keepB, 'sun', () => keep(pair)), btn(W.tryB, 'sun', () => tryOther(pair)));
+    paper.classList.add('done'); found(DISCOVERIES, 'demand.test', { at: paper }); if (rows.every((r) => r.mark === 'g')) found(DISCOVERIES, 'demand.fit', { at: lanternAt(12) });
+    const col = document.createElement('div'); col.className = 'col'; col.append(btn(W.keepB, 'sun', () => keep(pair)), btn(W.tryB, 'sun', () => tryOther(pair)));
     ui({ step: W.s8T, say: W.s7, tray: [paper, col] }); }); }
 // while the result is shown, Florence's words take a narrower column so that the three rows and the two buttons fit in the band
+// the place on the page of lantern i of the real Friday's string, for the award of demand.fit (BACKLOG-PLAN section 2.2)
+function lanternAt(i) { const r = canvas.getBoundingClientRect(), L = LANT[i]; projV.set(L.x, L.g.position.y, LZ).project(cam); return [r.left + (projV.x + 1) / 2 * r.width, r.top + (1 - projV.y) / 2 * r.height]; }
 function resBand(on) { document.querySelector('.band').classList.toggle('res', on); }
 function tryOther(pair) { if (step !== 'keep') return; decide('try other days'); acted(); beep(520, 0.08); resBand(false); showEarlier(); cardsStep(); }
 function showEarlier() { const el = $('first'); const shown = tries.slice(-2).reverse(); const more = tries.length - shown.length;
@@ -498,6 +503,7 @@ const pc = window.pc = { ready: false, log: [], counts: C, get step() { return s
 
 // ---- start -------------------------------------------------------------------------------------------------------------------------------------------------
 setScene(s); start(); drawBead(); city.setHour(hour); layout();
+glass(DISCOVERIES);   // Florence's discovery glass, once at the start (BACKLOG-PLAN section 2.1)
 if (AT === 'flags' || AT === 'cards' || AT === 'result') {
   for (let i = 0; i < 24; i++) { litH[i] = true; LANT[i].want = LANT[i].h = Y[i]; LANT[i].kWant = LANT[i].k = 1; } litN = 24;
   if (AT === 'flags') flagsStep(true);

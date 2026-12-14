@@ -34,3 +34,27 @@ The first pass of the backlog plan made the forecast cards stand still, but Flor
 - **W39.** A second, bright line on the 20:00 card, shown after the 20:00 hour has passed on the first evening with the forecast. It must say what really happened at 20:00: no gust came. Room: one line inside a card about 175 pixels wide.
 - **W40.** Florence's one sentence for the whole of an evening without the forecast: keep the balance level, and give the plants their lamps when there is light to spare.
 - **W41.** Florence's one sentence for the whole of an evening with the forecast: the same as W40, and look one card ahead.
+
+## Backlog plan, second pass (12 December 2026): words that are still missing
+
+The builder of the second pass put in every sentence of `WORDS-BACKLOG.md` (W1 to W67) and of `docs/redesign/SHARED-WORDS-BACKLOG.md` that has a place. The places below have no written words yet, so the builder left them as described and wrote nothing new.
+
+### 6. Weather Watch, the sentence about the "not sure" parts swaying
+
+- **Where.** Plan section 9.2, the third opening page of Weather Watch, which points at the sky cards and says that a part marked "not sure" sways. `WORDS-BACKLOG.md` has no sentence for it.
+- **What is there now.** The cards step shows its first sentence as a page with "Next" and then its second sentence (the present `W.cards`, split at its first full stop). Nothing is said about the swaying.
+
+### 7. Blackout Challenge, the names of places inside the practice sentence (W51)
+
+- **Where.** `levels/5-blackout-challenge/level.js`, `W.prPlaces` and `W.prBoth`, which name the places that waited in the practice ("{places}").
+- **What is there now.** The level joins its own plate names (`W.names`) with commas and "and". They begin with a capital letter, so the sentence reads "The cost was that Tram depot had to wait" (picture `pictures/backlog-build/5-blackout/10-practice-lasted.jpg`).
+- **What the words must say.** The name of each place that can wait as it stands inside a sentence (for example "the tram depot", "the glasshouses", "the Big Wheel").
+
+### 8. Closing question 3, the evidence when nothing waited
+
+- **Where.** `levels/6-closing/debrief-pc.js`, question 3, under Nurse Bao and Coach Dara. Plan 10.4 asks for "the plain words that nothing waited" when the child asked no place to wait during the storm.
+- **What is there now.** Nothing is shown there in that case. Florence's reply already says "nothing waited".
+
+### 9. Closing question 3, the names in the reply (W66, to check)
+
+- **Where.** `levels/6-closing/debrief-pc.js`, `THE`. W66 gives the example "the glasshouses and the trams waited". For the other two places the builder used "the Big Wheel" (as in W62) and "the stadium". The writer should confirm or replace these two.

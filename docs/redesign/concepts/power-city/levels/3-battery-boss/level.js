@@ -6,6 +6,8 @@
 import { $, ui, btn, says, setPlace, esc, setTray } from '../../../level-kit/shell.js';
 import { THREE, newScene, setScene, start, hitBox, QS, cam, view, canvas, tw, wait, renderer } from '../../../level-kit/stage.js';
 import { pages, point, ghost } from '../../../instruct/instruct.js';
+import { glass, found } from '../../../discovery/discovery.js';
+import { DISCOVERIES, cleanLess } from '../../city/discoveries.js';
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { buildCity, CAMERAS, COLOURS, PLACES } from '../../city/city.js';
 import { person } from '../../city/people.js';
@@ -350,7 +352,12 @@ function resultStep(R) { step = 'result'; lastR = R;
   const paper = document.createElement('div'); paper.className = 'paper';
   paper.innerHTML = rows.map((r, i) => `<div class="res" style="--i:${i}"><span>${esc(r.text)}</span><i class="mark ${r.mark}" aria-label="${MNAME[r.mark]}">${MARKS[r.mark]}</i></div>`).join('');
   resBand(true); setBase([florenceAfter(R)]); ui({ say: baseSay, tray: [paper] }); chime();
-  Promise.all([delay(1700), animsDone(paper)]).then(() => { if (step !== 'result') return; step = 'choose'; paper.classList.add('done'); const col = document.createElement('div'); col.className = 'col';
+  Promise.all([delay(1700), animsDone(paper)]).then(() => { if (step !== 'result') return; step = 'choose'; paper.classList.add('done');
+    found(DISCOVERIES, 'battery.run', { at: paper });
+    // battery.clean: no jars from the Old Engine, or fewer than an earlier try (the reason's form B, from the copy of the ledger cleanLess)
+    const before = tries.slice(0, -1).map((t) => t.totalEngine), jarsAt = pc.where('jar', 4);
+    if (R.totalEngine === 0) found(DISCOVERIES, 'battery.clean', { at: jarsAt }); else if (before.length && R.totalEngine < Math.max(...before)) found(cleanLess, 'battery.clean', { at: jarsAt });
+    const col = document.createElement('div'); col.className = 'col';
     col.append(btn(W.changeB, 'sun', changePlan), btn(W.keepB, 'sun', keepPlan)); ui({ say: baseSay, tray: [paper, col] }); }); }
 // proud test round 1 (timing on a slow machine): the buttons come when the result rows have finished arriving AND at least the usual time has
 // passed, not after a fixed wait alone. Endless animations are not waited for; 8 seconds is only a safety limit.
@@ -435,7 +442,8 @@ function shoot(scene, camera, cv) { const r = renderer, pr = r.getPixelRatio(), 
   const src = r.domElement; cv.getContext('2d').drawImage(src, 0, src.height - h * pr, w * pr, h * pr, 0, 0, cv.width, cv.height);
   r.setViewport(vp4); r.setScissor(sc4); r.setScissorTest(scOn); }
 // the discovery ledger's calls are added here (backlog plan section 2)
-function looked(at) { void at; }
+// battery.look (BACKLOG-PLAN section 2.2): the first click on a spill mark, a puff mark or the evening's "not sure" card while hanging the jobs
+function looked(at) { found(DISCOVERIES, 'battery.look', { at }); }
 
 // ---- toys: everything the child sees answers the pointer (DIRECTION.md section 10) --------------------------------------------------------------
 for (const p of KEEPERS) hitBox(s, p.root, 0, 0, 0, 0.9, 2.1, 0.9, () => true, () => { p.poke([EYE[0], EYE[1], EYE[2]]); snd.hello(); });
@@ -470,6 +478,7 @@ const pc = window.pc = { ready: false, log: [], counts: C, get step() { return s
 
 // ---- start ---------------------------------------------------------------------------------------------------------------------------------------
 setScene(s); start(); layout(); drawGuess(true);
+glass(DISCOVERIES);   // Florence's discovery glass, once at the start (BACKLOG-PLAN section 2.1)
 // for checking only: ?epic=x,y,z,ax,ay,az shows the round picture of the Old Engine, running, from that camera (offsets from the engine house)
 if (QS.has('epic')) { const v = QS.get('epic').split(',').map(Number); if (v.length === 6) { eCam.position.set(EH.x + v[0], v[1], EH.z + v[2]); eCam.lookAt(EH.x + v[3], v[4], EH.z + v[5]); }
   engineWant = 1; city.flow('engine', 6, 'engine'); picShow(true); } else practice();

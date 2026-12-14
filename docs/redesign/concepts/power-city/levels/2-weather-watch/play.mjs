@@ -23,7 +23,13 @@ const open = async (W, H, query = '', keep = false) => { const p = await browser
   p.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); }); p.on('console', (m) => { if (m.type() === 'error') { errors++; console.log('CONSOLE', m.text().slice(0, 300)); } });
   if (!keep) await p.addInitScript(() => { try { localStorage.removeItem('powercity.v1'); } catch (e) { /* none */ } });
   await p.addInitScript(() => { window.__snd = 0; const A = window.AudioContext || window.webkitAudioContext; if (!A) return; for (const f of ['createOscillator', 'createBufferSource']) { const o = A.prototype[f]; A.prototype[f] = function (...a) { window.__snd++; return o.apply(this, a); }; } });
-  await p.goto(`${URL}?fx=on${query ? '&' + query : ''}`); await p.waitForFunction(() => window.pc && window.pc.ready); await p.waitForTimeout(1200); return p; };
+  await p.goto(`${URL}?fx=on${query ? '&' + query : ''}`); await p.waitForFunction(() => window.pc && window.pc.ready); await p.waitForTimeout(1200); await insNext(p); return p; };
+// the shared instruction pages (backlog plan section 9.2): the opening page, and the first sky-cards page, each wait for "Next"
+const insNext = async (p) => { const l = p.locator('[data-instruct="next"], [data-instruct="last"]').first(); try { await l.waitFor({ state: 'visible', timeout: 20000 }); } catch (e) { return; } const b = await l.boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 6 }); await p.mouse.down(); await p.mouse.up(); await p.waitForTimeout(500); };
+// when all three things are found: the list stays for 20 seconds without a press, then "Next" and the first page of the sky cards
+const toCards = async (p) => { await p.waitForFunction(() => document.querySelector('[data-instruct="next"]'), null, { timeout: 60000 }); const before = await p.evaluate(() => [window.pc.step, document.getElementById('say').innerText]);
+  await p.waitForTimeout(20000); const after = await p.evaluate(() => [window.pc.step, document.getElementById('say').innerText]); console.log('  the list after 20 seconds without a press:', before[0] === after[0] && before[1] === after[1] ? 'unchanged' : 'CHANGED', after[0]);
+  await insNext(p); await insNext(p); };
 let shotN = 0;
 const shot = async (p, dir, name) => { fs.mkdirSync(path.join(here, dir), { recursive: true }); const f = path.join(here, dir, `${String(++shotN).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 86 });
   const st = await p.evaluate(() => ({ step: window.pc.step, total: window.pc.total, sky: window.pc.sky(), say: document.getElementById('say').innerText.replace(/\s+/g, ' ').slice(0, 100) })); console.log(path.relative(here, f), Math.round(fs.statSync(f).size / 1024) + ' KB', st.step, 'jars', st.total, JSON.stringify(st.sky), '|', st.say); };
@@ -72,14 +78,14 @@ async function samplePath(dir) {
   const p = await open(1280, 720); await shot(p, dir, 'start-breeze-and-sun-8-jars'); await fitCheck(p, 'start');
   // the first move: the cloud right over the terraces
   await cloudTo(p, 'over', 40); await p.waitForTimeout(700); await shot(p, dir, 'cloud-over-the-terraces');
-  await sayIs(p, 'Can you fill all ten jars?'); await shot(p, dir, 'task-1-ten-jars');
+  await sayIs(p, 'Find a sky that fills all ten jars.'); await shot(p, dir, 'the-list-of-three-things');
   await cloudTo(p, 'clear', 30); await windTo(p, 2); await p.waitForTimeout(900); await shot(p, dir, 'ten-jars-clear-sun-strong-wind');
-  await sayIs(p, 'Now can you make the jars stay empty?'); await dayNight(p); await shot(p, dir, 'night-four-jars');
+  await dayNight(p); await shot(p, dir, 'night-four-jars');
   // the wind to no wind by two clicks: the ring, then the stop
   await clickAt(p, await pcv(p, () => window.pc.windRing())); await p.waitForTimeout(400); await shot(p, dir, 'two-clicks-ring-armed');
   await clickAt(p, await pcv(p, () => window.pc.stop(0))); await p.waitForTimeout(900); await shot(p, dir, 'no-jars-night-no-wind');
-  await sayIs(p, 'Pull the windsock all the way to a storm'); await dayNight(p); await windTo(p, 3, 30); await p.waitForTimeout(2600); await shot(p, dir, 'storm-by-day-turbines-stop');
-  await waitStep(p, 'cards', 30000); await p.waitForTimeout(2600); await shot(p, dir, 'four-sky-cards'); await fitCheck(p, 'cards');
+  await dayNight(p); await windTo(p, 3, 30); await p.waitForTimeout(2600); await shot(p, dir, 'storm-by-day-turbines-stop-all-ticked');
+  await toCards(p); await waitStep(p, 'cards', 30000); await p.waitForTimeout(2600); await shot(p, dir, 'four-sky-cards'); await fitCheck(p, 'cards');
   await p.mouse.move(...(await box(p, '.scard[data-part="Afternoon"] .sc-head'))); await p.waitForTimeout(600); await shot(p, dir, 'afternoon-not-sure-hint');
   await windTo(p, 1); await cloudTo(p, 'half'); await p.waitForTimeout(800); await shot(p, dir, 'trying-the-afternoon-sky');
   await setRacks(p, [8, 6, 5, 4], dir, 'four-racks-set'); await fitCheck(p, 'racks set');
@@ -106,7 +112,7 @@ async function carelessPath(dir) {
   await windTo(p, 3, 10); await p.waitForTimeout(2200); await shot(p, dir, 'storm-by-day-first');
   await windTo(p, 2, 10); await cloudTo(p, 'clear', 10); await p.waitForTimeout(3000);
   await windTo(p, 0, 10); await dayNight(p); await p.waitForTimeout(3600); await shot(p, dir, 'all-three-found');
-  await waitStep(p, 'cards', 40000); await p.waitForTimeout(2400);
+  await toCards(p); await waitStep(p, 'cards', 40000); await p.waitForTimeout(2400);
   // clicks between two jars, the base twice, and changes a rack three times
   const a = await rackJar(p, 0, 3), b = await rackJar(p, 0, 4); await clickAt(p, [(a[0] + b[0]) / 2, a[1]]); await p.waitForTimeout(250);
   await clickAt(p, await rackJar(p, 1, 0)); await clickAt(p, await rackJar(p, 1, 0)); await clickAt(p, await rackJar(p, 1, 10)); await clickAt(p, await rackJar(p, 1, 2));

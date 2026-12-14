@@ -105,7 +105,11 @@ async function home(page, H, i) { const words = i === 0 ? 'Go to the city map' :
 // ---- the seven levels, each on its brief's sample path (the same path as the level's own play.mjs) ----------------------------------------------
 const PATH = {
   async 0(page, L, H) { // the opening fills the whole page
-    await shot(page, 'opening-world-map'); const where = (n) => H.pc((q) => window.pc.where(q), n);
+    const where = (n) => H.pc((q) => window.pc.where(q), n);
+    // (backlog plan section 3) a new game opens on the title beat: press its Start, then the arrival over the world map plays to its end
+    const start = await H.box('.world-start'); if (start) { await shot(page, 'opening-title-beat'); await H.click(start, 'Start'); }
+    await H.until(() => !window.pc.arrive() || window.pc.arrive().over, null, 120000); await sleep(800);
+    await shot(page, 'opening-world-map');
     await H.click(await where('tram'), 'the tram'); await H.until(() => window.pc.T >= 12); await shot(page, 'opening-the-ride');
     if (PROOF) { await H.until(() => window.pc.T >= 25.9); await shot(page, 'proof-the-last-second-of-the-ride'); }
     await H.until(() => window.pc.step === 'welcome' && window.pc.ready, null, 120000); await sleep(1500); await shot(page, 'opening-amara-and-the-lanterns');
@@ -113,7 +117,9 @@ const PATH = {
     for (const k of ['homes', 'trams', 'shops', 'glasshouses', 'stadium', 'wheel']) { await H.click(await where(`sign-${k}`), k); await sleep(2200); }
     await shot(page, 'opening-everything-on');
     if (PROOF) { await sleep(5200); await shot(page, 'proof-opening-the-lit-city-from-above'); }   // PROUD-PLAN round 2, item 2: in the camera's 4-second hold over the city
-    await H.step('end', 60000); await sleep(1500); await shot(page, 'opening-the-forecaster'); },
+    await H.step('end', 60000); await sleep(1500); await shot(page, 'opening-the-forecaster');
+    // (backlog plan section 9.6) the job comes as two pages: "Next" first
+    await H.until(() => document.querySelector('[data-instruct="last"], [data-instruct="next"]'), null, 60000); await H.sel('[data-instruct="last"], [data-instruct="next"]', 'Next on the job page'); await sleep(1500); await shot(page, 'opening-the-job-page-two'); },
   async 1(page, L, H) { await sleep(1200); await shot(page, 'demand-opens');
     const bead = async (toHour, steps = 120) => { const b = await H.box('#bead'), rr = await L.f.locator('#rail').boundingBox(); const tx = rr.x + rr.width * toHour / 24; await page.mouse.move(b[0], b[1], { steps: 4 }); await page.mouse.down(); for (let k = 1; k <= steps; k++) { await page.mouse.move(b[0] + (tx - b[0]) * k / steps, b[1]); await sleep(16); } await page.mouse.up(); await sleep(400); };
     const lantern = (i) => H.pc((k) => window.pc.lantern(k), i), place = (n) => H.box(`.pring[aria-label="${n}"]`);
@@ -195,6 +201,8 @@ const PATH = {
     const sel = async (s) => { const loc = L.f.locator(s.startsWith('.ring') ? `${s}:not(.gone)` : s).first(); await loc.waitFor({ state: 'visible', timeout: 60000 * SLOW }); await sleep(200); const b = await loc.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], s); };
     await sleep(3000); for (const id of ['evening', 'stadium', 'gauge']) { await sel(`.ring[data-reason="${id}"]`); await sleep(3700); } await shot(page, 'closing-three-places-opened');
     // the Mission Debrief: a card enlarged and closed, then Florence's three questions (the first answered as she meant, the second with another answer first)
+    // (backlog plan section 9) Florence's sentence before the Mission Debrief now waits on one "Next"
+    await H.until(() => document.querySelector('[data-instruct="hold"]'), null, 60000); await sleep(600); await shot(page, 'closing-the-hold-before-the-debrief'); await sel('[data-instruct="hold"]');
     await H.step('debrief', 60000); await sleep(1200); await shot(page, 'closing-mission-debrief');
     if (PROOF) { await page.mouse.move(6, SIZE[1] - 6, { steps: 4 }); await sleep(2000); await shot(page, 'proof-debrief-board-settled'); }
     await sel('.dq-card[data-card="battery"], .dq-card:not(.is-empty)'); await sleep(700); await shot(page, 'closing-debrief-card-enlarged'); await H.click(await H.box('.dq-big'), 'the enlarged card'); await sleep(500);
@@ -204,6 +212,8 @@ const PATH = {
     await ans(2); await sleep(1500); await shot(page, 'closing-question-1-answered'); await H.press('Next question'); await H.step('q2'); await sleep(900); await shot(page, 'closing-question-2');
     await ans(1); await shot(page, 'closing-question-2-hint'); await H.press('Try again'); await sleep(500); await ans(0); await sleep(1200); await shot(page, 'closing-question-2-answered'); await H.press('Next question');
     await H.step('q3'); await sleep(900); await ans(1); await sleep(1200); await shot(page, 'closing-question-3-answered'); await H.press('Go on');
+    // (backlog plan section 2) the fact card, when the discoveries open it: look at it and keep it
+    await sleep(2500); const keep = await H.box('.disc-keep'); if (keep) { await shot(page, 'closing-the-fact-card'); await H.click(keep, 'Keep the card'); await sleep(1500); }
     const quiz = await L.f.evaluate(() => { try { return JSON.parse(localStorage.getItem('powercity.v1')).quiz; } catch (e) { return null; } }); log('quiz kept:', JSON.stringify(quiz)); if (JSON.stringify(quiz) !== '[2,1,1]') fail(`the first answers kept are ${JSON.stringify(quiz)}, not [2,1,1]`);
     await H.step('lantern', 30000); await sleep(1500); await sel('.ring[data-thing="lantern"]'); await H.step('towns', 60000); await sleep(1200); await shot(page, 'closing-five-towns');
     for (const id of ['ecoTown', 'clockTower', 'skyTower', 'redBarn', 'rangerStation']) { await sel(`.ring[data-town="${id}"]`); await sleep(4400); }

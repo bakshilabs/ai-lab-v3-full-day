@@ -142,19 +142,22 @@ export function question({ number = 1, of = 3, evidence = {}, ask = '', kind = '
           hgt = Math.max(hgt, ms.offsetHeight); } return hgt; };
       const search = (side0) => { const aw = inner - gap - side0 - padX; if (aw <= 0 || ah <= 0) return null;
         evin.style.width = 'max-content'; const most = Math.ceil(evin.offsetWidth); const natural = Math.min(aw, Math.max(most, Math.min(400, aw)));
-        // the best width is the one at which the evidence keeps 14 pixels and Florence's column fits, and then the one drawn largest; the evidence's own width comes first
-        let best = null; const rank = (c) => (c.sc >= floor - 0.001 ? 2 : 0) + (c.fits ? 1 : 0);
-        const tryW = (w) => { const m = both(`${w}px`); const sc = Math.min(1, aw / m.w, ah / m.h); const fits = sideH(inner - gap - (m.w * sc + padX)) <= sideRoom + 0.5;
-          const c = { width: w, sc, aw, fits, ...m }; if (!best || rank(c) > rank(best) || (rank(c) === rank(best) && sc > best.sc + 0.001)) best = c; };
-        tryW(natural); if (best.sc < 1 || !best.fits) { for (const f of [0.5, 0.6, 0.75, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2, 2.5, 3]) if (Math.round(aw * f) !== natural && aw * f < Math.max(most, aw) * 1.01) tryW(Math.round(aw * f)); if (most > aw) tryW(most); }
+        // each width is drawn at the scale that fits the room, but never under the 14-pixel scale; the best width is the one that leaves the least of the evidence and of
+        // Florence's column past the room, and then the one drawn largest; the evidence's own width comes first
+        let best = null;
+        const tryW = (w) => { const m = both(`${w}px`); const sc = Math.min(1, aw / m.w, ah / m.h), e = Math.max(sc, floor), evW = m.w * e + padX, sw = inner - gap - evW;
+          const ovf = Math.max(0, m.h * e - ah, sideH(sw) - sideRoom) + Math.max(0, 300 - sw) * 4;   // the sheet ends under the taller of its two columns
+          const c = { width: w, sc, e, ovf, aw, ...m }; if (!best || c.ovf < best.ovf - 0.5 || (Math.abs(c.ovf - best.ovf) <= 0.5 && e > best.e + 0.001)) best = c; };
+        tryW(natural); if (best.sc < 1 || best.ovf > 0) { for (const f of [0.5, 0.6, 0.75, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2, 2.5, 3]) if (Math.round(aw * f) !== natural && aw * f < Math.max(most, aw) * 1.01) tryW(Math.round(aw * f)); if (most > aw) tryW(most); }
         return best; };
       // the answers' column is at least 320 pixels wide, and narrows to 300 only when that lets the evidence keep its words at 14 pixels
-      let best = null; try { for (const side0 of [320, 300]) { const b2 = search(side0); if (b2 && (!best || b2.sc > best.sc + 0.001 || (b2.fits && !best.fits))) best = b2; if (best && best.sc >= floor - 0.001 && best.fits) break; } } finally { ms.remove(); }
+      let best = null; try { for (const side0 of [320, 300]) { const b2 = search(side0); if (b2 && (!best || b2.ovf < best.ovf - 0.5 || (Math.abs(b2.ovf - best.ovf) <= 0.5 && b2.e > best.e + 0.001))) best = b2; if (best && best.sc >= floor - 0.001 && best.ovf <= 0.5) break; } } finally { ms.remove(); }
       if (!best) return;
       const m = both(`${best.width}px`); scale = Math.max(Math.min(1, best.aw / m.w, ah / m.h), floor);
       evin.style.width = `${best.width}px`; evin.style.transform = scale < 1 || m.off > 0.5 ? `translate(${m.off * scale}px, 0) scale(${scale})` : '';
       ev.style.width = `${Math.ceil(m.w * scale + padX)}px`; ev.style.height = `${Math.ceil(m.h * scale + padY)}px`;
       ev.dataset.scale = scale.toFixed(3); if (scale > Math.min(1, best.aw / m.w, ah / m.h) + 0.001) ev.dataset.under = `${Math.round(minFont * Math.min(1, best.aw / m.w, ah / m.h) * 10) / 10}`; else delete ev.dataset.under;
+      if (best.ovf > 0.5) ev.dataset.over = `${Math.round(best.ovf)}`; else delete ev.dataset.over;   // how many pixels of the sheet could not be kept inside the room
     } finally { if (copy) copy.c.style.display = 'none'; fitting = false; } };
   const refit = () => { if (after) { after.c.style.display = ''; } fit(); };
   fit(); requestAnimationFrame(refit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit); addEventListener('resize', refit);

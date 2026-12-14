@@ -15,7 +15,7 @@ import { MINE, GUESS, sureHTML } from '../../reserve/machines.js';
 import { trout } from '../../reserve/animals.js';
 import { Boxes, vcMat, G } from '../../reserve/common.js';
 import { weedOutline, weedCells, PLACES, CAMERAS, SAMPLES, river, TILE, waterAt } from '../../reserve/layout.js';
-import { pages, hold as holdOn, point, ghost } from '../../../instruct/instruct.js';
+import { pages, hold as holdOn, point, ghost as showHand } from '../../../instruct/instruct.js';
 import { glass as discGlass, found as discFound } from '../../../discovery/discovery.js';
 import { DISCOVERIES } from '../../reserve/discoveries.js';
 import { findingFlow } from '../../reserve/found-step.js';
@@ -33,6 +33,7 @@ const WORDS = {
   onWater: 'The oxygen is low at the pool and on the line just below it.',
   onWaterNoS5: 'The oxygen is low at the pool. We did not test just below it.',                                              // (builder)
   onWaterNoS4: 'We did not test the water of Kingfisher Pool. Everywhere we tested has enough oxygen for fish.',              // (builder)
+  dotted: 'The violet dotted names are Spotter’s guesses.',   // (backlog plan 12.5) WORDS-BACKLOG.md E2, said the first time Spotter's picture is switched on
   patches: 'Spotter has named every patch of ground. Look closely. Is every name right? Click any patch to fly down and look.',
   spot: { wood: 'Wood', meadow: 'Meadow grass', reeds: 'Reeds', water: 'Water', pipe: 'Pollution', pool: 'Meadow grass' },
   // what Florence says in each low look. The pipe's and the pool's are the brief's; the others are (builder)
@@ -313,7 +314,7 @@ async function pressSwitch(k) { if (!ready || !['layers', 'patches', 'ring', 'da
   if (on && KINDS.filter((q) => layers[q]).length >= 2) discFound(DISCOVERIES, 'picture.layers', { at: swBtns[k] });
   if (layers.air && step === 'layers') step = 'patches';
   writeRecord(); }
-function sayLayer(k) { const first = FIRST_SAY[k](); says(k !== 'air' && layers.air && !visited.has('pool') && (step === 'layers' || step === 'patches') ? [first, WORDS.patches] : [first]); }
+function sayLayer(k) { const first = FIRST_SAY[k](); if (k === 'air') { says([WORDS.dotted, first]); return; } says(k !== 'air' && layers.air && !visited.has('pool') && (step === 'layers' || step === 'patches') ? [first, WORDS.patches] : [first]); }
 function sayPatches() { if (layers.air && !visited.has('pool')) says([WORDS.patches]); else if (!layers.air) says([WORDS.layers]); }
 
 // ---- the band: Florence's words, the buttons under them, the tools of the step, and the four switches ------------------------------------------------
@@ -740,11 +741,11 @@ async function tellRing() { const m = landAt(...viewMiddle()); let box = null;
   const unplace = () => { handle.removeAttribute('data-instruct-try'); };
   telling = { shrunk: false, r0: 0 }; ready = true;
   const sm = () => { const b = btn(WORDS.smaller, 'tool', () => change(() => { ring.r = Math.max(RMIN, ring.r - RSTEP); })); return b; };
-  const trayWith = (els) => tray(box ? [box, ...els] : els);
+  const trayWith = (els) => tray(box ? [box, ...els] : els);   // the instruct module draws the tray before a page's show(), so show() also puts the box in the tray itself
   await pages([
     { say: [WORDS.told[0]], show: () => point(swBox), hide: () => point(null) },
-    { say: [WORDS.told[1]], show: () => { place(); box = document.createElement('div'); box.className = 'ringtools'; box.append(sm()); }, hide: () => { box = null; unplace(); },
-      tryIt: { ready: () => telling && telling.shrunk, showMe: async () => { if (!ring) return; const h = handle, r1 = ring.r; await ghost([{ at: h, press: true, then: () => { ring.r = Math.max(RMIN, ring.r - RSTEP); fitRing(ring); threads = holds(ring); kindsShow(); } }]); await wait(0.9); if (ring && !telling.shrunk) { ring.r = r1; fitRing(ring); threads = holds(ring); kindsShow(); } } } },
+    { say: [WORDS.told[1]], show: () => { place(); box = document.createElement('div'); box.className = 'ringtools'; box.append(sm()); $('tray').prepend(box); }, hide: () => { box = null; unplace(); },
+      tryIt: { ready: () => telling && telling.shrunk, showMe: async () => { if (!ring) return; const h = handle, r1 = ring.r; await showHand([{ at: h, press: true, then: () => { ring.r = Math.max(RMIN, ring.r - RSTEP); fitRing(ring); threads = holds(ring); kindsShow(); } }]); await wait(0.9); if (ring && !telling.shrunk) { ring.r = r1; fitRing(ring); threads = holds(ring); kindsShow(); } } } },
     { say: [WORDS.told[2]] },
   ], { say: says, tray: trayWith, button: btn, seen: 'wildlife.picture.told' });
   point(null); unplace(); telling = null; ring = null; undoRing = null; threads = { cameras: false, ripple: false, water: false, air: false }; kindsShow(); ready = false; }

@@ -63,6 +63,14 @@ console.log('\nLevel 2, Weed Hunt');
   const pool = [...tagPlants.filter((p) => p.zone !== 'mud' && p.kind !== 'dock'), pumpkin]; let unsure = true, n = 0;
   for (let mask = 1; mask < 1 << pool.length; mask++) { const tags = pool.filter((_, i) => mask & (1 << i)); if (tags.length > 12) continue; n++; for (const p of testPlants.filter((q) => q.kind === 'dock')) if (digby(p, tags.map(tag)).act !== 'ask') unsure = false; }
   say(unsure, 'With no brown example at all, Digby is not sure about the dock and stops to ask', `${n} sets of tags checked`);
+  // backlog plan 4.5 (12 Dec 2026): stage two. With the six sunny tags kept, the child tags in the mud and the shade of the tagging rows.
+  const sun6 = sunny, mudCrops = ['carrot', 'lettuce', 'kale'].map((k) => tag(pick('mud', k)));
+  const s2a = run([...sun6, ...mudCrops]);
+  say(s2a.out.filter((d) => d.p.zone === 'mud' && d.p.crop).every((d) => d.act === 'keep'), 'Stage two: the six sunny tags and the three muddy crops tagged "Keep it": every muddy crop in the test rows is kept', `right ${s2a.right} of 18; pumpkin ${s2a.pumpkin.act}; wrong: ${s2a.out.filter((d) => d.right === false).map((d) => `${d.p.zone} ${d.p.kind}`).join(', ') || 'none'}; asked: ${s2a.out.filter((d) => d.act === 'ask').map((d) => `${d.p.zone} ${d.p.kind}`).join(', ') || 'none'}`);
+  const shadeWeeds = tagPlants.filter((p) => p.zone === 'shade' && !p.crop).map(tag), s2b = run([...sun6, ...mudCrops, ...shadeWeeds]);
+  say(s2b.out.filter((d) => d.p.zone === 'shade' && !d.p.crop).every((d) => d.act === 'pull'), '... and with the shaded weeds tagged "Pull it up" as well (the extra discovery): every shaded weed in the test rows is pulled', `right ${s2b.right} of 18; pumpkin ${s2b.pumpkin.act}; wrong: ${s2b.out.filter((d) => d.right === false).map((d) => `${d.p.zone} ${d.p.kind}`).join(', ') || 'none'}; asked: ${s2b.out.filter((d) => d.act === 'ask').map((d) => `${d.p.zone} ${d.p.kind}`).join(', ') || 'none'}`);
+  const s2c = run([...sun6, tag(pumpkin), ...mudCrops, ...tagPlants.filter((p) => p.zone === 'mud' && !p.crop).map(tag), ...shadeWeeds]);
+  console.log(`     (stage two with the pumpkin, all six muddy plants and the shaded weeds tagged: right ${s2c.right} of 18, pumpkin ${s2c.pumpkin.act}, wrong: ${s2c.out.filter((d) => d.right === false).map((d) => `${d.p.zone} ${d.p.kind}`).join(', ') || 'none'}, asked: ${s2c.out.filter((d) => d.act === 'ask').map((d) => `${d.p.zone} ${d.p.kind}`).join(', ') || 'none'})`);
   // the ready-made "last" of the record: what brain.js gives for the twelve tags
   console.log(`     (the record's ready-made weeds.last is { right: ${r2.right}, cropsPulled: ${r2.out.filter((d) => d.act === 'pull' && d.p.crop).length}, weedsLeft: ${r2.out.filter((d) => d.act === 'keep' && !d.p.crop).length}, asked: ${r2.out.filter((d) => d.act === 'ask').length} })`); }
 

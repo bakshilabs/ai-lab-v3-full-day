@@ -392,7 +392,8 @@ async function atDeck(first) {
   sci.position.set(SCI_AT[0], DECK, SCI_AT[1]); sci.rotation.y = SCI_AT[2]; sci.visible = true; sci.face('thought');
   ambience('rain', 'boathouseLab', { weed: false }); placeInCrate();
   screen.draw();
-  says(first ? WORDS.start : round > 1 ? WORDS.againSay : [WORDS.more]);
+  // (backlog plan 12.3) on the first visit the start words wait until the pages are done and the rings stand, instead of being replaced by the pages on a timer
+  says(first ? [] : round > 1 ? WORDS.againSay : [WORDS.more]);
   if (first) {
     // the opening: under the awning, the scientist beside the buoys' screen points at its four violet "Good"s; then the camera lifts over the
     // test bench and out to the deck's open end, over the river

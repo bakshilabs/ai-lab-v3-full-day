@@ -52,33 +52,41 @@ const jar = async (p, k) => { const b = await box(p, `.ring[data-jar="${k}"]`); 
 const waitStep = (p, st, ms = 90000) => p.waitForFunction((s) => [].concat(s).includes(window.pc.step), st, { timeout: ms });
 const waitCam = (p, m, ms = 30000) => p.waitForFunction((s) => window.pc.cam === s, m, { timeout: ms });
 const turnTo = async (p, side) => { const ok = await press(p, side === 'west' ? 'Look out of the west window' : 'Look out of the east window'); if (!ok) return; await p.waitForFunction((s) => window.pc.view === s && window.pc.cam === 'window', side, { timeout: 30000 }); await p.waitForTimeout(500); };
+// the instruction pages (BACKLOG-PLAN section 8): presses "Next" (or the last button of a run, or the one "Next" under a held sentence)
+const insNext = async (p) => { const b = await box(p, '.tray button[data-instruct="next"], .tray button[data-instruct="last"], .tray button[data-instruct="hold"]'); if (!b) { console.log('  NO INSTRUCTION BUTTON'); return false; } await p.waitForTimeout(550); await clickAt(p, b); await p.waitForTimeout(700); return true; };
+// presses through instruction pages until the step is one of those given
+const insUntil = async (p, st, max = 6) => { for (let i = 0; i < max; i++) { if ([].concat(st).includes(await p.evaluate(() => window.pc.step))) return; if (!(await insNext(p))) await p.waitForTimeout(1500); } await waitStep(p, st); };
+// the practice part after the asking: one press of "Try this part" with nothing changed (the jars run out), then "Next", then the two aim pages
+const practiceAndAim = async (p, dir) => { await insNext(p); await press(p, 'Try this part'); await p.waitForFunction(() => window.pc.step === 'prdone', null, { timeout: 60000 }); await p.waitForTimeout(600); if (dir) await shot(p, dir, 'the-practice-jars-ran-out');
+  await press(p, 'Next'); await p.waitForTimeout(1500); await insNext(p); if (dir) await shot(p, dir, 'the-first-tram-needs-one-charge'); await press(p, 'Begin the night'); };
 const counts = async (p) => { const c = await p.evaluate(() => ({ ...window.pc.counts, decisions_log: window.pc.log, record: window.pc.record() })); console.log('COUNTS: presses that only move the story on', c.moveOn, '| real decisions', c.decisions, '| longest wait', c.longestWait, 's | first action', c.firstAction, 's'); console.log('DECISIONS', c.decisions_log.join('; '));
   console.log('RECORD', c.record.replace(/data:image\/jpeg;base64,[A-Za-z0-9+/=]+/g, '<picture>').slice(0, 1500)); return c; };
 
 async function samplePath(dir) {
   const p = await open(1280, 720); const t0 = Date.now(); await shot(p, dir, 'the-watch-room-east-window'); await fitCheck(p, 'start');
-  await p.waitForTimeout(2200); await shot(p, dir, 'florence-asks-which-places-could-wait');
+  await insNext(p); await insNext(p); await p.waitForTimeout(800); await shot(p, dir, 'florence-asks-which-places-could-wait');
   await ring(p, 'trams'); await p.waitForTimeout(500); await shot(p, dir, 'tilly-says-the-trams-can-wait');
   await ring(p, 'glasshouses'); await ring(p, 'water'); await p.waitForTimeout(400); await shot(p, dir, 'the-pump-keeper-says-no');
   await turnTo(p, 'west'); await shot(p, dir, 'the-west-window'); await fitCheck(p, 'west');
   await ring(p, 'hospital'); await p.waitForTimeout(400); await shot(p, dir, 'nurse-bao-says-never');
   await ring(p, 'homes'); await turnTo(p, 'east'); await ring(p, 'wheel'); await p.waitForTimeout(800); await shot(p, dir, 'three-ribbons-tied');
+  await insNext(p); await practiceAndAim(p, dir);
   await waitStep(p, 'part0'); await p.waitForTimeout(3500); await shot(p, dir, 'the-night-begins-21');
   await waitCam(p, 'cut', 30000); await p.waitForTimeout(700); await shot(p, dir, 'cut-the-family-at-their-window');
-  await waitStep(p, 'differences'); await p.waitForTimeout(900); await shot(p, dir, 'the-lights-flickered');
+  await waitStep(p, ['flicker', 'differences']); await p.waitForTimeout(900); await shot(p, dir, 'the-lights-flickered'); await insUntil(p, 'differences');
   await press(p, 'Show the guess'); await p.waitForTimeout(900); await shot(p, dir, 'the-pale-guess-over-the-real-city-east'); await fitCheck(p, 'differences east');
   await ring(p, 'glasshouses'); await shot(p, dir, 'the-glasshouses-are-the-same');
   await ring(p, 'stadium'); await p.waitForTimeout(600); await shot(p, dir, 'the-stadium-is-different-coach-dara');
   await turnTo(p, 'west'); await shot(p, dir, 'the-pale-turbines-turn-the-real-ones-stand'); await fitCheck(p, 'differences west');
   await ring(p, 'turbines'); await p.waitForTimeout(500); await shot(p, dir, 'the-turbines-are-different');
-  await waitStep(p, 'newguess'); await p.waitForTimeout(600); await turnTo(p, 'east'); await shot(p, dir, 'ask-the-forecaster-again');
+  await waitStep(p, ['found', 'newguess']); await insUntil(p, 'newguess'); await p.waitForTimeout(600); await turnTo(p, 'east'); await shot(p, dir, 'ask-the-forecaster-again');
   const fb = await box(p, '.fcb'); if (fb) await clickAt(p, fb); else console.log('  NO FORECASTER BUTTON');
   await p.waitForTimeout(1200); await shot(p, dir, 'the-forecaster-prints-a-new-guess');
-  await waitStep(p, 'decide'); await p.waitForTimeout(700); await shot(p, dir, 'the-new-guess-not-sure-band');
+  await waitStep(p, ['guesspage', 'decide']); await insUntil(p, 'decide'); await p.waitForTimeout(700); await shot(p, dir, 'the-new-guess-not-sure-band');
   for (const k of ['trams', 'glasshouses', 'wheel']) await ring(p, k); await p.waitForTimeout(300); await shot(p, dir, 'three-places-wait-at-23'); await fitCheck(p, 'decide 23');
   await ring(p, 'stadium'); await p.waitForTimeout(500); await shot(p, dir, 'the-stadium-waits-too');
   await press(p, 'Let the night go on'); await p.waitForTimeout(4200); await shot(p, dir, 'the-23-part-runs');
-  await waitStep(p, 'gauge'); await p.waitForTimeout(900); await shot(p, dir, 'the-gauge-says-10'); await fitCheck(p, 'gauge');
+  await waitStep(p, ['gaugepages', 'gauge']); await insUntil(p, 'gauge'); await p.waitForTimeout(900); await shot(p, dir, 'the-gauge-says-10'); await fitCheck(p, 'gauge');
   const gr = await box(p, '.gring'); if (gr) await clickAt(p, gr); else console.log('  NO GAUGE RING');
   await waitStep(p, 'jars'); await p.waitForTimeout(800); await shot(p, dir, 'the-jars-close-up'); await fitCheck(p, 'jars');
   await jar(p, 7); await shot(p, dir, 'a-wrong-jar-look-again');
@@ -97,7 +105,7 @@ async function samplePath(dir) {
   console.log('FIRST TRY took', Math.round((Date.now() - t0) / 1000), 's of script time');
   // a second try at double speed: everything on at 23:00, the Old Engine at 1:00, so that the jars run out
   await press(p, 'Try the night again'); await waitStep(p, 'decide'); await p.waitForTimeout(800); await shot(p, dir, 'try-again-the-earlier-strip-stays');
-  await press(p, 'Let the night go on'); await waitStep(p, 'gauge'); await p.waitForTimeout(500);
+  await press(p, 'Let the night go on'); await waitStep(p, ['gaugepages', 'gauge']); await insUntil(p, 'gauge'); await p.waitForTimeout(500);
   const gr2 = await box(p, '.gring'); await clickAt(p, gr2); await waitStep(p, 'jars'); await p.waitForTimeout(500); await shot(p, dir, 'try-again-no-jar-glows');
   const nb = await box(p, '.noneplate'); await clickAt(p, nb); await waitStep(p, 'decide'); await p.waitForTimeout(500);
   const eb = await box(p, '.engplate'); await clickAt(p, eb); await p.waitForTimeout(600); await shot(p, dir, 'try-again-the-old-engine-and-the-warning');
@@ -117,19 +125,20 @@ async function carelessPath(dir) {
   const p = await open(1280, 720, 'speed=2'); shotN = 0;
   for (const xy of [[300, 300], [640, 120], [900, 450], [200, 480]]) { await clickAt(p, xy); await p.waitForTimeout(150); }
   const tb = await box(p, 'button:text-is("Look out of the west window")'); await clickAt(p, tb); await p.waitForTimeout(120); await clickAt(p, tb); await p.waitForTimeout(2500);
-  await shot(p, dir, 'pressed-turn-twice'); await fitCheck(p, 'careless turn twice');
+  await shot(p, dir, 'pressed-turn-twice'); await fitCheck(p, 'careless turn twice'); await insNext(p); await insNext(p);
   await ringsBoth(p, ['hospital', 'homes', 'trams']); await ring(p, 'trams'); await ring(p, 'trams');
   await ringsBoth(p, ['water', 'glasshouses', 'wheel']); await shot(p, dir, 'asked-everyone-twice-over');
-  await waitStep(p, 'differences', 60000); await p.waitForTimeout(500);
+  await insNext(p); await practiceAndAim(p, null);
+  await waitStep(p, ['flicker', 'differences'], 60000); await insUntil(p, 'differences'); await p.waitForTimeout(500);
   await ring(p, 'jarHall'); await ring(p, 'glasshouses'); await shot(p, dir, 'clicked-the-same-places-without-the-guess');
   await press(p, 'Show the guess'); await p.waitForTimeout(300); await press(p, 'Show the guess'); await p.waitForTimeout(300); await press(p, 'Show the guess');
-  await ringsBoth(p, ['stadium', 'turbines']); await waitStep(p, 'newguess', 30000); await p.waitForTimeout(400);
+  await ringsBoth(p, ['stadium', 'turbines']); await waitStep(p, ['found', 'newguess'], 30000); await insUntil(p, 'newguess'); await p.waitForTimeout(400);
   if ((await p.evaluate(() => window.pc.view)) !== 'east') await turnTo(p, 'east');
   const fb = await box(p, '.fcb'); await clickAt(p, fb); await p.waitForTimeout(100); await clickAt(p, fb);
-  await waitStep(p, 'decide'); await p.waitForTimeout(500);
+  await waitStep(p, ['guesspage', 'decide']); await insUntil(p, 'decide'); await p.waitForTimeout(500);
   for (let i = 0; i < 3; i++) await ring(p, 'trams'); await shot(p, dir, 'changed-its-mind-three-times-then-left-it'); await fitCheck(p, 'careless decide');
   const gb = await box(p, 'button:text-is("Let the night go on")'); await clickAt(p, gb); await p.waitForTimeout(150); await clickAt(p, gb);
-  await waitStep(p, 'gauge', 60000); await p.waitForTimeout(400); await shot(p, dir, 'the-gauge-says-10');
+  await waitStep(p, ['gaugepages', 'gauge'], 60000); await insUntil(p, 'gauge'); await p.waitForTimeout(400); await shot(p, dir, 'the-gauge-says-10');
   await clickAt(p, await box(p, '.gring')); await waitStep(p, 'jars'); await p.waitForTimeout(500);
   const J = await p.evaluate(() => window.pc.jars); if (J > 0) { await clickAt(p, await box(p, '.noneplate')); await p.waitForTimeout(400); }
   await jar(p, 9); await shot(p, dir, 'wrong-twice'); await rightJar(p);
@@ -145,13 +154,13 @@ async function carelessPath(dir) {
 // the main steps at a smaller size, quickly, with the fit check at each
 async function sizePath(dir, W, H) {
   const p = await open(W, H, 'speed=4'); const L = `${W}x${H}`; await shot(p, dir, `${L}-start`); await fitCheck(p, `${L} start`);
-  await ringsBoth(p, ['hospital', 'homes', 'water', 'trams', 'glasshouses', 'wheel']); await waitStep(p, 'differences', 60000); await p.waitForTimeout(400);
+  await insNext(p); await insNext(p); await ringsBoth(p, ['hospital', 'homes', 'water', 'trams', 'glasshouses', 'wheel']); await insNext(p); await practiceAndAim(p, null); await waitStep(p, ['flicker', 'differences'], 60000); await insUntil(p, 'differences'); await p.waitForTimeout(400);
   if ((await p.evaluate(() => window.pc.view)) !== 'east') await turnTo(p, 'east');
   await press(p, 'Show the guess'); await p.waitForTimeout(500); await shot(p, dir, `${L}-differences`); await fitCheck(p, `${L} differences`);
-  await ringsBoth(p, ['stadium', 'turbines']); await waitStep(p, 'newguess', 30000); if ((await p.evaluate(() => window.pc.view)) !== 'east') await turnTo(p, 'east');
-  await clickAt(p, await box(p, '.fcb')); await waitStep(p, 'decide'); await p.waitForTimeout(400);
+  await ringsBoth(p, ['stadium', 'turbines']); await waitStep(p, ['found', 'newguess'], 30000); await insUntil(p, 'newguess'); if ((await p.evaluate(() => window.pc.view)) !== 'east') await turnTo(p, 'east');
+  await clickAt(p, await box(p, '.fcb')); await waitStep(p, ['guesspage', 'decide']); await insUntil(p, 'decide'); await p.waitForTimeout(400);
   for (const k of ['trams', 'glasshouses', 'wheel', 'stadium']) await ring(p, k); await shot(p, dir, `${L}-decide`); await fitCheck(p, `${L} decide`);
-  await press(p, 'Let the night go on'); await waitStep(p, 'gauge', 60000); await p.waitForTimeout(300); await shot(p, dir, `${L}-gauge`); await fitCheck(p, `${L} gauge`);
+  await press(p, 'Let the night go on'); await waitStep(p, ['gaugepages', 'gauge'], 60000); await insUntil(p, 'gauge'); await p.waitForTimeout(300); await shot(p, dir, `${L}-gauge`); await fitCheck(p, `${L} gauge`);
   await clickAt(p, await box(p, '.gring')); await waitStep(p, 'jars'); await p.waitForTimeout(400); await shot(p, dir, `${L}-jars`); await fitCheck(p, `${L} jars`); await rightJar(p);
   await waitStep(p, 'decide'); await press(p, 'Let the night go on'); await waitStep(p, 'decide', 60000); await ring(p, 'trams'); await press(p, 'Let the night go on');
   await waitStep(p, 'dawn', 60000); await p.waitForTimeout(300); await shot(p, dir, `${L}-dawn`); await fitCheck(p, `${L} dawn`); await ringsBoth(p, ['glasshouses', 'wheel', 'trams', 'homes', 'hospital']);

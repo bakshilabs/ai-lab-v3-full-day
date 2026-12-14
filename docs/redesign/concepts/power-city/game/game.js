@@ -14,6 +14,8 @@ import { childGlow, paleMat } from '../city/mats.js';
 import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush, playing as musicNow } from '../../game/music.js';
 // what can be pressed, and less clutter (docs/redesign/CLICKABLE-AND-CLUTTER.md, owner 7 Dec 2026): the shared effects, used unchanged; CLICK-AUDIT.md
 import { watchPressable, showTitle, cornerButton, makeLures } from '../../pressable/pressable.js';
+import { discoveries } from '../../discovery/discovery.js';
+import { DISCOVERIES } from '../city/discoveries.js';
 
 // ---- music (DIRECTION.md section 9) ----------------------------------------------------------------------------------------------------------
 // The owner has not chosen music for Power City. Until the owner does, the game plays the four pieces the owner chose for Eco Town, through the same
@@ -122,6 +124,8 @@ const musicBtn = btn(musicOn() ? W.musicOn : W.musicOff, 'quiet', () => { setMus
 const mapButtons = document.createElement('div'); mapButtons.className = 'corner'; mapButtons.id = 'corner';
 mapButtons.append(btn(W.reset, 'quiet', () => askReset()), musicBtn);
 $('view').append(mapButtons);
+// the discovery book (BACKLOG-PLAN section 2.1): "My discoveries" joins the map's small buttons; the glass is drawn again each time the map shows
+const disc = discoveries(DISCOVERIES, { map: mapButtons, button: (label, kind, onClick) => btn(label, kind === 'sun' ? 'sun' : 'quiet', onClick), names: LEVELS.map((L) => L.name), finished: () => played.includes(6) });
 const globe = cornerButton({ into: $('view'), icon: 'world', says: W.world, label: W.world, buttonClass: 'btn sun', map: () => { location.href = '../../world/index.html?from=power'; } });
 cornerButton({ into: $('play'), buttonClass: 'btn sun', label: W.back, says: W.back, map: () => leave() });
 // the plates that can be played, the answers of "Start again?" and the map's small buttons are marked by the shared helper; a plate is off while it is
@@ -357,14 +361,14 @@ const holdForPicture = () => new Promise((go) => { if (!window.game.hold) return
 let arrivals = 0;
 const wait = (sec) => tw(sec, () => {});
 function finishArrival(rec) { busy = false; window.game.arriving = false; if (!map) return; for (const g of Object.values(map.marks.groups)) g.scale.set(1, 1, 1);
-  for (const pl of map.plates) pl.key = ''; stylePlates(map); say(florence(played, rec)); requestAnimationFrame(() => requestAnimationFrame(unclutter)); showPlates(true); guardUntil = performance.now() + 600; window.game.mapShown++; music(); }
+  for (const pl of map.plates) pl.key = ''; stylePlates(map); say(florence(played, rec)); requestAnimationFrame(() => requestAnimationFrame(unclutter)); showPlates(true); guardUntil = performance.now() + 600; window.game.mapShown++; music(); disc.refresh(); }
 function say(text, hold = 0) { clearTimeout(sayTimer); ui({ step: W.title, say: [text], tray: [], over: '' });
   if (hold) sayTimer = setTimeout(() => { if (playing < 0 && !busy) ui({ step: W.title, say: [florence(played, readRecord())], tray: [], over: '' }); }, hold); }
 
 // The map's small controls are in its round corner button (made at the top of the page). "AI Lab start page" goes four folders up, as City Streets,
 // Sky Routes and Robot Farm do
 function askReset() { if (busy) return; const a = $('ask'); a.hidden = false; a.querySelector('.row').replaceChildren(btn(W.resetYes, 'sun', newGame), btn(W.resetNo, 'sun', () => { a.hidden = true; })); }
-function newGame() { $('ask').hidden = true; played = []; writeRecord(null); if (map) map.marks.set({}, [], true); open(0, '', true); }
+function newGame() { $('ask').hidden = true; played = []; writeRecord(null); disc.reset(); if (map) map.marks.set({}, [], true); open(0, '', true); }
 
 // ---- clicking a plate -----------------------------------------------------------------------------------------------------------------------------
 const counts = { decisions: 0 };

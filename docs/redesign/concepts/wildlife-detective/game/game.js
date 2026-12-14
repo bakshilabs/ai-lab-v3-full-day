@@ -373,7 +373,8 @@ function boxPx(obj, r) { const b = new THREE.Box3().setFromObject(obj); if (b.is
 // (plan round 2, item 3) the last map, after The River at Dawn: it holds for 3 seconds with Florence's sentence and no small buttons, then the buttons of
 // #mapbar fade in over 0.4 seconds (game.css)
 let barTimer = 0;
-function holdBar(on, sec = 0) { clearTimeout(barTimer); const b = $('mapbar'); b.classList.toggle('held', on); if (on && sec) barTimer = setTimeout(() => b.classList.remove('held'), sec * 1000); }
+// (backlog plan 3) the round globe button hides with the row during an arrival, and comes back with it
+function holdBar(on, sec = 0) { clearTimeout(barTimer); const b = $('mapbar'), gl = globe.el; b.classList.toggle('held', on); gl.classList.toggle('held', on); if (on && sec) barTimer = setTimeout(() => { b.classList.remove('held'); gl.classList.remove('held'); }, sec * 1000); }
 
 // ---- the people on the map, and what they say while the pointer rests on them (game/BRIEF.md "People on the map") ----------------------------------
 const speech = { who: null };
@@ -535,13 +536,17 @@ function tidy(f) { if (f !== frame) return; try { const d = f.contentDocument, h
 function levelEnded(i) { if (i < 0) return; if (i === 6 && !rescued(readRecord())) return; ended = i; const d = doneOf(); if (!d.includes(i)) writeDone([...d, i]); played = doneOf(); }
 // back to the reserve map. A level left half-way (no "end" arrived) has its part of the record put back as it was, so that the map and the closing show
 // only finished work; The Rescue Plan keeps a wrong try when nothing had been kept before, so that the map can show the carpet grown (QUESTIONS.md)
-function leave() { if (playing < 0) return; const i = playing;
+function leave() { if (playing < 0) return; const i = playing; checkFrom = -1;
   if (ended !== i && snap) { const r = readRecord(); const keepTry = i === 6 && !rescued(snap) && triedRescue(r) && !rescued(r);
     if (!keepTry) { for (const k of PARTS[i]) { if (k in snap) r[k] = snap[k]; else delete r[k]; } writeRecord(r); } }
   playing = -1; backFrom = i; if (tidier) tidier.disconnect(); tidier = null; frame = null; showMap(snap, snapList); music(); }
 addEventListener('message', (e) => { if (!frame || e.source !== frame.contentWindow || !isObj(e.data) || !e.data.wildlife) return;
   const i = byPart(e.data.part); if (i !== playing) return;
-  if (e.data.wildlife === 'end') levelEnded(i); else if (e.data.wildlife === 'next') { levelEnded(i); leave(); } });
+  // (backlog plan 8.1, item 4) "Go and check" on the Case Board: its board is already saved; the level of that card opens, and when it ends the board
+  // opens again, rebuilt from the record with the card in its found form
+  if (e.data.wildlife === 'check') { const to = Math.floor(+e.data.level); if (i === 5 && to >= 0 && to < 5) { checkFrom = i; ended = -1; open(to); } return; }
+  if (e.data.wildlife === 'end') levelEnded(i); else if (e.data.wildlife === 'next') { levelEnded(i); if (checkFrom >= 0) { const b = checkFrom; checkFrom = -1; open(b); return; } leave(); } });
+let checkFrom = -1;
 // an empty scene that costs nothing to draw, behind a level while it is played
 const empty = (() => { const s = newScene(10, {}); Object.assign(s, { eye: [0, 3, 10], at: [0, 3, 0], fov: 40, still: true }); return s; })();
 

@@ -410,9 +410,9 @@ async function jobStep() { step = 'job'; says([PLANS[plan].text]); setActs([]);
 // =====================================================================================================================================================
 // Step 2b: the barrier, placed from above
 // =====================================================================================================================================================
-async function barrierStep() { step = 'barrier'; rangerSays(W.rangerBarrier); says([W.floBarrier]); setActs([]); waited(3); await glide(HIGH, 3); rangerSays(''); showBars = true; step = 'barrier'; }
+async function barrierStep() { step = 'barrier'; rangerSays(W.rangerBarrier); says([W.floBarrier]); setActs([]); waited(3); await glide(HIGH, 3); showBars = true; step = 'barrier'; }   // (backlog plan 12.3) the ranger's words stay until the child places the barrier
 async function placeBarrier(id) {
-  if (!(step === 'barrier' || step === 'moving' || step === 'again')) return; if (bar === id && step === 'barrier') return; const wasStep = step; decide(`barrier:${id}`); bar = id; beep(620, 0.08); voice('paddle'); showBars = true;
+  if (!(step === 'barrier' || step === 'moving' || step === 'again')) return; if (bar === id && step === 'barrier') return; const wasStep = step; decide(`barrier:${id}`); rangerSays(''); bar = id; beep(620, 0.08); voice('paddle'); showBars = true;
   step = 'drawing'; const [[x0, z0], [x1, z1]] = BARS[id], fast = wasStep !== 'barrier' ? 0.8 : 1.6; tug.visible = true; bar3.visible = true; waited(fast);
   await tw(fast, (k) => { const e = ease(k), x = x0 + (x1 - x0) * e, z = z0 + (z1 - z0) * e; tug.position.set(x, 0, z); tug.rotation.y = Math.atan2(x1 - x0, z1 - z0); if (k > 0.04) setBarrier([[x0, z0], [x, z]]); });
   setBarrier([[x0, z0], [x1, z1]]); tug.visible = false; voice('rope');

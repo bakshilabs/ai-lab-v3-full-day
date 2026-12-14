@@ -106,7 +106,37 @@ body.pc-debrief #ov > .port, body.pc-quiz #ov > .port, body.pc-debrief #ov > svg
 @keyframes pc-light { from { filter: brightness(.3); } to { filter: none; } }
 .pc-q .dq-ev .pc-qw3 svg { max-height: none; }
 
-@media (prefers-reduced-motion: reduce) { .pc-go, .pc-tap, .pc-light { animation: none !important; } .pc-bead { opacity: 1; } }
+/* question 2 (12 Dec 2026, BACKLOG-PLAN section 10.3): three plain lines, then the child's three storm parts side by side, each with the bows of the places
+   that waited, the Old Engine cold or with its cloud, and the homes lit or dark. No ticks, dashes or crosses. All plain: no outline, pill or yellow */
+.pc-qw2n { display: flex; flex-direction: column; gap: 10px; }
+.pc-parts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.pc-spart { display: flex; flex-direction: column; gap: 4px; }
+.pc-shour { font: 800 18px/1.1 var(--ui-display); color: var(--ui-ink); font-variant-numeric: tabular-nums; }
+.pc-spic { display: block; transform-origin: center bottom; }
+.pc-spic img, .pc-q .dq-ev .pc-spic svg { display: block; width: 100%; height: 86px; object-fit: cover; border-radius: 6px; max-height: none; }
+.pc-sunder { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 2px 4px; }
+.pc-hopper { display: inline-block; transform-origin: center bottom; }
+.pc-q .dq-ev svg.pc-place { width: 36px; height: 35px; max-height: none; }
+.pc-q .dq-ev svg.pc-esmall { width: 45px; height: 30px; max-height: none; }
+.pc-q .dq-ev svg.pc-homes { width: 35px; height: 30px; max-height: none; }
+.pc-spic.pc-go, .pc-hopper.pc-go, .pc-nod.pc-go { animation: pc-hop 520ms var(--ui-ease-pop) both; }
+/* question 3 (BACKLOG-PLAN section 10.4): the Forecaster's second ribbon on the left; Nurse Bao and Coach Dara with their sentences on the right, and under
+   them the places the child asked to wait, with their bows */
+.pc-q3row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px; align-items: start; }
+.pc-fcrib { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding-bottom: 30px; }
+.pc-fcard { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; background: #fffdf6; border: 1px solid #ddd2b8; border-radius: 8px; opacity: .92; }
+.pc-fcard b { font: 800 17px/1 var(--ui-display); color: var(--ui-ink); font-variant-numeric: tabular-nums; }
+.pc-q .dq-ev svg.pc-wi { width: 40px; height: 26px; max-height: none; stroke: #8d97ab; }
+.pc-fcband { position: absolute; left: calc(50% - 3px); right: -2px; bottom: 0; height: 26px; display: flex; align-items: center; justify-content: center; border-radius: 13px; background: rgba(176, 140, 90, .22); }
+.pc-fcband span { font: 800 16px/1 var(--ui-body); color: #8a3d12; }
+.pc-q3r { display: flex; flex-direction: column; gap: 8px; }
+.pc-who { display: flex; align-items: flex-start; gap: 8px; }
+.pc-face { flex: none; display: block; transform-origin: center bottom; }
+.pc-q .dq-ev .pc-face svg { width: 52px; height: 52px; max-height: none; }
+.pc-chose { display: flex; flex-wrap: wrap; gap: 4px; min-height: 0; }
+.pc-q .dq-ev .pc-chose svg.pc-place { width: 44px; height: 43px; }
+
+@media (prefers-reduced-motion: reduce) { .pc-go, .pc-tap, .pc-light, .pc-hopper, .pc-spic, .pc-nod { animation: none !important; } .pc-bead { opacity: 1; } }
 
 
 /* a big screen (1920 by 1080): the board and the questions are drawn larger, so that they fill the picture as they do on a laptop */

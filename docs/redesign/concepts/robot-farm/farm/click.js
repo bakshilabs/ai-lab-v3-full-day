@@ -14,7 +14,10 @@ sheet('../../pressable/pressable.css'); sheet('./click.css');
 
 // buttons, and the kit's plates that can be tapped, are pressable everywhere; the yellow buttons are the most likely next press
 const PRESS = 'button, .plate.tap', NEXT = '.btn.sun';
-const quiet = (el) => !!el.closest('[hidden], .press-corner-menu') || el.classList.contains('used') || el.getAttribute('aria-hidden') === 'true';
+// shared instruction pages (concepts/instruct/): nothing in the picture can be pressed while pages show; on a tryIt page only the practice thing
+const instructOff = (el) => { const m = document.body.dataset.instruct; if (!m || el.closest('.band, .press-corner')) return false;
+  return m === 'on' || (m === 'try' && !el.closest('[data-instruct-try]')); };
+const quiet = (el) => !!el.closest('[hidden], .press-corner-menu') || el.classList.contains('used') || el.getAttribute('aria-hidden') === 'true' || instructOff(el);
 
 // noNext: a selector for buttons that are never the "next" press although they are yellow (a question with equal answers: owner, 8 Dec 2026)
 export function clickSetup({ level = '', press = '', next = '', noNext = '', off = null, noShine = '', title = null, small = 'Robot Farm', lureSkip = null, lureSmall = null, lures = true, titleMs = 3000, titleWhen = null, lureY = null } = {}) {
@@ -63,7 +66,7 @@ function lureLoop({ skip, small, lureY = null }) {
       box.setFromObject(p.mesh); box.getSize(size); const many = (c.picks || []).length > 3;
       const r = many ? Math.max(0.05, Math.min(size.x, size.z) * 0.32) : Math.max(0.06, Math.min(Math.max(size.x, size.z) * 0.55, Math.min(size.x, size.z) * 0.62));
       const beam = 0;   // owner, 8 Dec 2026: the ring on the ground stays, with no beam of light above it
-      const q = L.add(c.scene, { r, beam, small: small ? !!small(p) : many, can: () => { try { return !!p.can() && seen(p.mesh); } catch (e) { return false; } } }); q.pick = p; q.many = many; byPick.set(p, q);
+      const q = L.add(c.scene, { r, beam, small: small ? !!small(p) : many, can: () => { try { return !!p.can() && seen(p.mesh) && document.body.dataset.instruct !== 'on'; } catch (e) { return false; } } }); q.pick = p; q.many = many; byPick.set(p, q);
       q.g.traverse((o) => { o.raycast = () => {}; });   // a lure never catches the pointer: the level's own picking and its toys see through it
     }
     // lureY: a level whose pick boxes reach down into the ground (Weed Hunt's) says where the ground is, so that the ring lies on the soil and

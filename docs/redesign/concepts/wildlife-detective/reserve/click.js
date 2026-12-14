@@ -100,4 +100,27 @@ function quiet() { for (const el of document.querySelectorAll(QUIET)) { if (!el.
 function quietButtons() { new MutationObserver(quiet).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'disabled', 'hidden', 'style'] });
   quiet(); setInterval(quiet, 260); }
 
-quietButtons(); pressable(); lures(); title();
+// ---- (backlog plan 12.4, words X1 from game/WORDS-BACKLOG.md) a click that does nothing useful: the soft note and one sentence ------------------
+// A click on something that only tells (Florence's words, a card of paper, a label, an empty part of the band) plays the toy's soft note and, the first
+// time in a visit to the level, adds the level's one sentence under Florence's words, saying what can be clicked now. The sentence goes again at the
+// next change of her words. A click in the 3D picture is left alone: every click there already answers as a toy (reserve/alive.js).
+const X1 = { '0-the-quiet-river': 'There is nothing to press there. Click a yellow thing in the picture, or the yellow button.',
+  '1-night-cameras': 'There is nothing to press there. Click a photograph, or a yellow button.',
+  '2-follow-ripple': 'There is nothing to press there. Click a yellow arrow on the water, or a yellow ring.',
+  '3-rain-on-the-river': 'There is nothing to press there. Click a yellow ring on the river, or a yellow thing on the bench.',
+  '4-the-whole-picture': 'There is nothing to press there. Click a yellow button, or the ring and its round handles.',
+  '5-the-case-board': 'There is nothing to press there. Click a card, a strip, or a yellow button.',
+  '6-the-rescue-plan': 'There is nothing to press there. Click a yellow rope on a raft, or a yellow button.',
+  '7-the-river-at-dawn': 'There is nothing to press there. Click a yellow thing in the picture.' };
+const X1_FREE = `${PRESS}, canvas, a, input, label, select, textarea, [data-toy], [data-instruct], [data-instruct-free], .press-corner, [class^="dg-"], [class*=" dg-"], #mapbar, .world-start, .note, .dq-ans, .slip, .str, [data-drop], [data-slip], [data-card], .tcard, .dpin, .tool, #ringsvg .rimhit, #ringsvg .grip, #ringsvg .handle, [role="button"], .ringplate, .datep, .arrowp, .ring, .grip, .trydemo, .plancard, .trythumb`;   // (second builder) the levels' own pressable things, so a press on them never says "nothing to press"
+function uselessClicks() { const id = (location.pathname.match(/levels\/([^/]+)\//) || [])[1], words = X1[id]; if (!words) return; let said = false, line = null;
+  const soft = () => import('../../level-kit/sound.js').then((k) => { try { k.beep && k.beep(560, 0.09); } catch (e) { /* no sound */ } }).catch(() => {});
+  addEventListener('click', (e) => { const t = e.target; if (!(t instanceof Element) || document.body.dataset.instruct) return;
+    if (!t.closest('.band, #view, .view')) return; if (t.closest(X1_FREE)) return;
+    soft(); if (said) return; const say = document.getElementById('say'); if (!say) return; said = true;
+    line = document.createElement('p'); line.className = 'x1'; line.textContent = words; say.append(line);
+    const mo = new MutationObserver(() => { if (!line || !line.isConnected) { mo.disconnect(); return; } if ([...say.childNodes].some((n) => n !== line && n.nodeType === 1 && !n.dataset.x1seen)) { line.remove(); line = null; mo.disconnect(); } });
+    for (const n of say.children) if (n !== line) n.dataset.x1seen = '1';
+    mo.observe(say, { childList: true }); }, true); }
+
+quietButtons(); pressable(); lures(); title(); uselessClicks();

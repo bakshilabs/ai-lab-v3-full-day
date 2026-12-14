@@ -19,6 +19,10 @@ import { heron, kingfisher, otter, otterTricks, trout, dragonfly } from '../../r
 import { plant } from '../../reserve/flora.js';
 import * as P from './props.js';
 import { initDebrief, showDebrief, askQuestions } from './closing-debrief.js';
+import { findings, checks } from '../../reserve/findings.js';
+import { factCard } from '../../../discovery/discovery.js';
+import { hold } from '../../../instruct/instruct.js';
+import { DISCOVERIES } from '../../reserve/discoveries.js';
 
 const PART = '7-the-river-at-dawn', KEY = 'wildlife.v1', AT = QS.get('at'), NEXT = QS.get('next');
 const FRAMED = (() => { try { return window.parent !== window; } catch (e) { return true; } })();
@@ -95,26 +99,28 @@ function chooseSlips() { const stamps = Array.isArray(REC.board?.stamps) ? REC.b
   for (const id of ['trout', 'otter', 'pike']) if (list.length < 3 && !list.includes(id)) list.push(id);
   return list.slice(0, 3); }
 // the child's own evidence for each answer, from the record only. because is how Florence names it when she reads the page back
+// (backlog plan 10.3) where a line is one of the child's own findings, it quotes the sentence the child filed (reserve/findings.js)
+const FD = Object.fromEntries(findings(REC).map((c) => [c.n, c])), filed = (n) => (FD[n] && FD[n].state === 'found' ? FD[n] : null);
 function evidenceFor(id) { const out = [], add = (key, pic, text, because) => out.push({ key, pic, text, because });
   if (id === 'trout' && camRec) { const c = checksOf(4); add('bright', 'photo', 'The picture was bright and clear.', 'the picture was bright and clear');
     if (c.has('guide')) add('guide', 'book', 'The field guide showed brown trout.', 'the field guide showed brown trout');
     if (sawRiffle) add('visit', 'dawn', 'At dawn I saw trout at the Upper Riffle.', 'you went to look at dawn'); }
   if (id === 'otter') { const c = checksOf(2);
     if (c.has('guide')) add('guide', 'book', 'The field guide showed a mink.', 'the field guide showed a mink');
-    if (sawBridge) add('visit', 'dawn', 'At dawn I saw a mink at the Footbridge.', 'you saw a mink at the Footbridge at dawn'); }
+    if (filed(2) && checks(REC).mink) add('found', 'photo', filed(2).text, filed(2).says); else if (sawBridge) add('visit', 'dawn', 'At dawn I saw a mink at the Footbridge.', 'you saw a mink at the Footbridge at dawn'); }
   if (id === 'pike') { const c = checksOf(3);
-    if (sawJetty) add('visit', 'dawn', 'The dawn photograph showed a sunken branch.', 'the pike was a branch');
+    if (filed(3) && checks(REC).branch) add('found', 'photo', filed(3).text, filed(3).says); else if (sawJetty) add('visit', 'dawn', 'The dawn photograph showed a sunken branch.', 'the pike was a branch');
     if (c.has('guide')) add('guide', 'book', 'The field guide showed a pike beside a branch.', 'the field guide showed how a branch can look like a pike'); }
-  if (id === 'tracker' && REC.ripple) { add('cards', 'postcard', 'My postcards showed Ripple fishing at the Upper Riffle.', 'your postcards showed Ripple at the Upper Riffle');
+  if (id === 'tracker' && REC.ripple) { if (filed(5)) add('cards', 'postcard', filed(5).text, filed(5).says); else add('cards', 'postcard', 'My postcards showed Ripple fishing at the Upper Riffle.', 'your postcards showed Ripple at the Upper Riffle');
     if (REC.ripple.fork === 'signs' || REC.ripple.footbridge === 'signs') add('signs', 'paw', 'I followed the signs on the water.', 'you followed the signs on the water'); }
   if (id === 'buoy' && REC.water) { const b = REC.water.buoy3 || {};
-    if (Array.isArray(REC.water.sampled) && REC.water.sampled.includes('S4')) add('sample', 'tube', 'My own sample from the pool had too little oxygen.', 'your own sample had too little oxygen');
+    if (Array.isArray(REC.water.sampled) && REC.water.sampled.includes('S4')) { if (filed(6)) add('sample', 'tube', filed(6).text, filed(6).says); else add('sample', 'tube', 'My own sample from the pool had too little oxygen.', 'your own sample had too little oxygen'); }
     if (b.secondSample) add('second', 'tube', 'A second sample beside the buoy agreed.', 'a second sample agreed');
-    if (b.lifted) add('lifted', 'buoy', 'Its sensor was wrapped in weed.', 'its sensor was wrapped in weed'); }
-  if (id === 'meadow') { if (REC.picture && REC.picture.label && REC.picture.label !== 'Meadow grass') add('drone', 'drone', 'The drone flew low and saw weed on water.', 'the drone showed weed on water');
+    if (b.lifted) { if (filed(8) && checks(REC).lifted) add('lifted', 'buoy', filed(8).text, filed(8).says); else add('lifted', 'buoy', 'Its sensor was wrapped in weed.', 'its sensor was wrapped in weed'); } }
+  if (id === 'meadow') { if (REC.picture && REC.picture.label && REC.picture.label !== 'Meadow grass') { if (filed(9)) add('drone', 'drone', filed(9).text, filed(9).says); else add('drone', 'drone', 'The drone flew low and saw weed on water.', 'the drone showed weed on water'); }
     if (REC.board) add('pole', 'pole', 'The ranger found water under the green patch.', 'the ranger found water under it'); }
   if (id === 'report' && REC.board) { if (REC.board.pinned === 'weed') add('board', 'board', 'My case board held the carpet weed theory up.', 'your case board pointed to the carpet weed');
-    if (sawJetty) add('visit', 'dawn', 'The pike was a sunken branch.', 'the pike was a branch'); }
+    if (filed(3) && checks(REC).branch) add('found', 'photo', filed(3).text, filed(3).says); else if (sawJetty) add('visit', 'dawn', 'The pike was a sunken branch.', 'the pike was a branch'); }
   return out.slice(0, 4); }
 const SPACE_IDS = ['trusted', 'questioned', 'not'];
 const VERB = { trusted: 'You trusted', questioned: 'You questioned', not: 'You did not trust' };
@@ -501,6 +507,9 @@ async function toQuestions(ev, from = 1) {
   const pike = pageNow.pike, e = pike && EVID.pike.find((x) => x.key === pike.evidence);
   quiz = await askQuestions({ rec: readRecord(), colour: COL, pageEvidence: e ? e.text : null, moves: quizMoves, from, onAnswer: (a) => { quiz = a; saveRecord(); } });
   saveRecord(); if (!quiz.includes('skipped')) await wait(1.6);
+  // (backlog plan 2) the fact card, after the three questions and before the farewell; when a card is still face down, Florence says so once, held with "Next"
+  const fc = await factCard(DISCOVERIES, { finished: true, button: (label, onClick) => btn(label, 'sun', onClick) });
+  if (fc === 'closed') await hold([DISCOVERIES.words.closedCard], { say: says, tray: setActs, button: btn, next: 'Next' });
   await lastPicture(false); }
 function openBook() { step = 'book'; ready = true; says([]); book.hidden = false; book.classList.remove('shut'); requestAnimationFrame(() => book.classList.add('open'));
   document.body.classList.add('booking'); voice('rustle'); drawBook(); }

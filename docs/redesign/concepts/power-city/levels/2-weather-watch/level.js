@@ -9,6 +9,8 @@ import { THREE, newScene, setScene, start, hitBox, QS, cam, view, canvas, tw, SP
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { buildCity, CAMERAS, COLOURS } from '../../city/city.js';
 import { pages, point, WORDS as INS } from '../../../instruct/instruct.js';
+import { glass, found } from '../../../discovery/discovery.js';
+import { DISCOVERIES } from '../../city/discoveries.js';
 import { jar, beads, puffCloud } from '../../city/things.js';
 import { M, G, U } from '../../city/mats.js';
 import { toWorld } from '../../city/layout.js';
@@ -353,7 +355,8 @@ function checkTasks() {
   note = '';
   const stormByDay = windStop === 3 && !night; let k = -1, words = '';
   if (total === 10 && !tdone[0]) { k = 0; words = W.t1done; } else if (total === 0 && !tdone[1]) { k = 1; words = windStop === 3 ? W.t2storm : W.t2calm; } else if (stormByDay && !tdone[2]) { k = 2; words = W.t3done; }
-  if (k >= 0) { tdone[k] = true; finding = words; decide(`found ${k + 1}`); beep(660, 0.1); later(0.12, () => beep(880, 0.14)); }
+  if (k >= 0) { tdone[k] = true; finding = words; decide(`found ${k + 1}`); beep(660, 0.1); later(0.12, () => beep(880, 0.14));
+    if (k === 2) found(DISCOVERIES, 'weather.storm', { at: pc.turbine(0) }); }
   listView();
   // when all three are ticked, a yellow "Next"; the child may go on playing with the sky first
   if (tdone.every(Boolean) && !checkTasks.next) { checkTasks.next = true; const b = btnEl(INS.next, 'sun', () => { if (step !== 'play') return; C.moveOn++; acted(); cardsStep(); }); b.dataset.instruct = 'next'; setTray([COUNT, b]); } }
@@ -445,7 +448,7 @@ function result(real) {
   // arriving, as well as for its usual moment, so that the mark can never come before the evidence; Florence's words wait for the last sentence.
   const lines = CARDS.map((c, i) => Promise.all([new Promise((r) => later(1.3 + i * 0.55, r)), animsDone(c.querySelector('.trio'))]).then(() => {
     const el = document.createElement('div'); el.className = 'sline'; el.innerHTML = `<span>${esc(W.line(said[i], D.parts[i].name, real[i]))}</span><i class="mark ${marks[i]}">${MARK[marks[i]]}</i>`; c.querySelector('.slot').append(el); beep(marks[i] === 'g' ? 760 : marks[i] === 'f' ? 560 : 420, 0.08); return animsDone(el); }));
-  Promise.all(lines).then(() => later(0.4, () => { says([D.say]); busy(false); step = 'keep';
+  Promise.all(lines).then(() => { const row = CARDS[0].parentElement; found(DISCOVERIES, 'weather.day', { at: row }); if (marks.filter((m) => m === 'g').length >= 3) found(DISCOVERIES, 'weather.count', { at: row }); }).then(() => later(0.4, () => { says([D.say]); busy(false); step = 'keep';
     later(0.6, () => setAct([btnEl(W.tryB, 'sun', tryAnother), btnEl(W.keepB, 'sun', keepDay)])); })); }
 // the arrival of a piece of the result: its own finite animations; 8 seconds is only a safety limit
 function animsDone(el, cap = 8) { if (!el) return Promise.resolve(); return Promise.race([Promise.all(el.getAnimations({ subtree: true }).filter((a) => !a.effect || a.effect.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, cap * 1000))]); }
@@ -530,6 +533,7 @@ cam.updateMatrixWorld(); cam.updateProjectionMatrix();
   CLOUD_W.clear = clear ? shadeAt(clear.u, clear.v) : shadeAt(SKYBOX.u0, SKYBOX.v0); pc.cloudAt = { over: CLOUD_AT.over, half: CLOUD_AT.half, clear: CLOUD_AT.clear, overCover: +best.c.toFixed(2), halfCover: +half.c.toFixed(2) }; }
 [cu, cv] = CLOUD_AT.clear; compute(); countView(); lastWindSnd = windStop;
 const START_SKY = { cu, cv, windStop, night };
+glass(DISCOVERIES);   // Florence's discovery glass, once at the start (BACKLOG-PLAN section 2.1)
 if (AT === 'cards' || AT === 'result') { tdone.fill(true); cardsStep(); if (AT === 'result') { said = [5, 6, 4, 2]; CARDS.forEach((c, i) => { c.querySelector('.slot').innerHTML = rackHtml(i); }); later(0.4, tomorrow); } }
 else { setTray([COUNT]);
   // (section 9.2, point 1) page 1 (Next), then page 2, which turns into the list at the child's first change of the sky

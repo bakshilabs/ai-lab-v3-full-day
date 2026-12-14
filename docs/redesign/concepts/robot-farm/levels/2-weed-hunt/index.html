@@ -9,6 +9,7 @@
      ready-made tags, and ?next=<words> gives the last picture a button with those words, for the joined game. -->
 <link rel="stylesheet" href="../../../../ui/tokens.css">
 <link rel="stylesheet" href="../../../level-kit/kit.css">
+<link rel="stylesheet" href="../../../discovery/discovery.css">
 <style>
   html, body { background: #9fc8e6; }
   /* the kit's step pill is yellow and cannot be clicked, so it is not used here (yellow means clickable) */
@@ -63,6 +64,25 @@
   #fade { position: fixed; inset: 0; z-index: 50; background: #9fc8e6; pointer-events: none; transition: opacity .5s ease; } #fade.gone { opacity: 0; }
   @media (max-height: 700px) { .band { height: 180px; min-height: 180px; } .flo { height: 140px; } .say { font-size: 18px; height: calc(4 * 18px * 1.3 + 24px); } .bub { font-size: 16px; } .stake b { font-size: 16px; } .markrow { font-size: 15px; } }
   @media (max-width: 1100px) { .say { flex-basis: 420px; height: calc(5 * 19px * 1.3 + 26px); } .btn.try canvas { width: 48px !important; min-width: 48px; } .btn.try { min-width: 0; padding: 5px 10px; gap: 6px; } .choose .btn { min-width: 100px; font-size: 19px; } }
+  /* ---- backlog plan of 12 December 2026, section 4 ---- */
+  /* the tag chooser: two large buttons with their pictures and words, and the line under them (white words on the picture) */
+  #hud .choose.big { display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: auto; }
+  .choose.big .crow { display: flex; gap: 10px; }
+  .choose.big .btn { display: flex; align-items: center; gap: 10px; min-height: 64px; min-width: 150px; padding: 6px 16px 6px 10px; font: 800 22px/1.05 var(--ui-display); white-space: nowrap; }
+  .choose.big .btn svg { width: 48px; height: 40px; flex: none; }
+  .choose.big .btn.on { outline: 4px solid var(--ui-ink); outline-offset: 2px; }
+  .choose.big .btn.away { background: #fff; min-width: 0; font-size: 18px; }
+  .choose.big .cline { margin: 0; max-width: 420px; text-align: center; color: #fff; font: 800 18px/1.2 var(--ui-display); text-shadow: 0 0 2px #141c30, 0 0 2px #141c30, 0 2px 0 #141c30; }
+  /* the count and the names of the places: white words with a thin dark edge, no box */
+  #hud .count { left: 16px; bottom: 12px; padding: 0; border: 0; background: none; color: #fff; font: 800 20px/1.2 var(--ui-display); text-shadow: 0 0 2px #141c30, 0 0 2px #141c30, 0 2px 0 #141c30; }
+  #hud .placename { transform: translate(-50%, -50%); white-space: nowrap; color: #fff; font: 800 20px/1 var(--ui-display); text-shadow: 0 0 2px #141c30, 0 0 2px #141c30, 0 2px 0 #141c30; pointer-events: none; }
+  #hud .lookline { left: 50%; top: 14px; transform: translateX(-50%); color: #fff; font: 800 21px/1.2 var(--ui-display); text-shadow: 0 0 2px #141c30, 0 0 2px #141c30, 0 2px 0 #141c30; white-space: nowrap; }
+  /* the first plant that needs a second look carries the turning outline (a round frame, pressable, over the plant) */
+  #hud .firstring { border-radius: 50%; pointer-events: auto; cursor: pointer; background: transparent; }
+  .cmpline { max-width: 330px; font: 700 16px/1.25 var(--ui-body); color: var(--ui-ink); }
+  .tagpics { display: flex; gap: 18px; } .tagpics figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; } .tagpics svg { width: 72px; height: 60px; } .tagpics figcaption { font: 800 17px/1.1 var(--ui-display); color: var(--ui-ink); }
+  /* Digby's window at full size at the right end of the band; the band keeps room for it */
+  .band:has(> .rf-eye) { min-height: 212px; padding-right: 220px; } .band .rf-eye { position: absolute; z-index: 3; }
 </style>
 </head>
 <body>
@@ -70,6 +90,6 @@
 <script type="module" src="level.js"></script>
 <!-- what can be pressed has the waiting effects, and what only tells is plain words (docs/redesign/CLICKABLE-AND-CLUTTER.md; farm/click.js).
      The eighteen plants of the two nearest rows can all be tagged at once, so their lures are the quieter kind -->
-<script type="module">import { clickSetup } from '../../farm/click.js'; clickSetup({ level: 'weeds', off: (el) => el.matches('.btn.try.on'), lureSmall: () => true, lureY: (p, b) => b.min.y + 0.075 });   /* each plant's box starts 0.05 below the ground, so the ring is lifted to lie just on the soil */</script>
+<script type="module">import { clickSetup } from '../../farm/click.js'; clickSetup({ level: 'weeds', off: (el) => el.matches('.btn.try.on'), noNext: '.wh-nonext', lureSmall: () => true, lureY: (p, b) => b.min.y + 0.075 });   /* each plant's box starts 0.05 below the ground, so the ring is lifted to lie just on the soil */</script>
 </body>
 </html>

@@ -5,6 +5,8 @@
 // from the brief, and the few that the brief does not give are listed in QUESTIONS.md.
 import { $, ui, btn, says, setPlace, esc, setTray } from '../../../level-kit/shell.js';
 import { pages, point, ghost } from '../../../instruct/instruct.js';
+import { glass, found } from '../../../discovery/discovery.js';
+import { DISCOVERIES } from '../../city/discoveries.js';
 import { THREE, newScene, setScene, start, hitBox, QS, cam, view, canvas, SPEED, tw } from '../../../level-kit/stage.js';
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { buildCity, COLOURS, PLACES } from '../../city/city.js';
@@ -250,15 +252,21 @@ let shown = { made: 0, used: 0, angle: 0, vel: 0 }, levelNow = false, levelSince
 let exDrop = 0, paused = false;
 const sidesNow = () => { const sd = S.sides(ev, clockOn ? R.t : 0, R.things, R.tap); if (exDrop) { sd.made -= exDrop; sd.diff -= exDrop; } return sd; };
 const canChange = () => step === 'example' || ((step === 'hold' || step === 'starting' || step === 'run') && !paused);
+// balance.sides (BACKLOG-PLAN section 2.2): two flags, one for each side; set when a press in a real evening (not the worked example) brings the
+// balance nearer to level from a tilt of 2 or more on that side
+const sidesSeen = { made: false, used: false };
+function sidesCheck(d0) { if (!['run', 'hold', 'starting'].includes(step)) return; const d1 = sidesNow().diff; if (Math.abs(d1) >= Math.abs(d0)) return;
+  if (d0 >= 2) sidesSeen.made = true; if (d0 <= -2) sidesSeen.used = true; if (sidesSeen.made && sidesSeen.used) found(DISCOVERIES, 'balance.sides', { at: hubAt() }); }
+const hubAt = () => { const r = OV.getBoundingClientRect(); return [r.left + L.c, r.top + L.beamY]; };
 function thingClick(n) { acted(); if (!canChange()) { nudge(RINGS[n], 'lift', 300); snd.click(); return; }
-  R.things[n] = !R.things[n]; decide(`${n} ${R.things[n] ? 'on' : 'off'} at ${clockText()}`); showThings(); const on = R.things[n];
+  const d0 = sidesNow().diff; R.things[n] = !R.things[n]; sidesCheck(d0); decide(`${n} ${R.things[n] ? 'on' : 'off'} at ${clockText()}`); showThings(); const on = R.things[n];
   if (on) { snd.click(); setTimeout(() => snd.lightOn(), 90); } else snd.lightsOut();
 }
 function tapClick(t) { acted(); if (!canChange()) { nudge(PLATES[t], 'lift', 300); snd.click(); return; }
   if (t === 'fill' && R.jars >= S.JARS_MAX - 1e-6) { R.tap = 'rest'; showTap(); clunk('full'); return; }
   if (t === 'pour' && R.jars <= 1e-6) { R.tap = 'rest'; showTap(); clunk('empty'); return; }
   if (R.tap === t) { nudge(PLATES[t], 'lift', 300); snd.tick(); return; }
-  R.tap = t; decide(`tap ${t} at ${clockText()}`); showTap(); snd.tick(); beep(t === 'rest' ? 440 : t === 'fill' ? 520 : 360, 0.14, 'triangle', 0.06);
+  const d0 = sidesNow().diff; R.tap = t; sidesCheck(d0); decide(`tap ${t} at ${clockText()}`); showTap(); snd.tick(); beep(t === 'rest' ? 440 : t === 'fill' ? 520 : 360, 0.14, 'triangle', 0.06);
   // (section 7.3, point 6) the evening's own sentence comes back when the tap is next moved after a clunk
   if (step === 'run' && (baseSay[0] === W.full || baseSay[0] === W.empty)) setBase([eveSay()]);
   if (t === 'fill') fillDone(); }
@@ -385,7 +393,10 @@ function resultStep(run) { step = 'result'; busy(false);
   else if (!hadParade) col.append(btn(W.parade, 'sun', () => go(() => paradePage())), again);
   else col.append(btn(W.keep, 'sun', keepSteadiest), again, btn(W.other, 'sun', () => go(() => startRun(ev === 'first' ? 'parade' : 'first', true), true)));
   setBase(words); resBand(true); ui({ say: baseSay, tray: [paper, col] });
-  Promise.all([delay(1700), animsDone(paper)]).then(() => { if (step !== 'result') return; step = 'choose'; paper.classList.add('done'); col.style.visibility = 'visible'; col.querySelectorAll('.btn').forEach((b) => { b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; }); snd.tick(); }); }
+  Promise.all([delay(1700), animsDone(paper)]).then(() => { if (step !== 'result') return; step = 'choose'; paper.classList.add('done');
+    if (run.ribbon && run.ev === 'first' && runs.some((r) => !r.ribbon)) found(DISCOVERIES, 'balance.compare', { at: HUNG.querySelector('.hline') || HUNG });
+    if (run.level >= 5 && run.lamps >= S.PLANTS_NEED) found(DISCOVERIES, 'balance.both', { at: paper });
+    col.style.visibility = 'visible'; col.querySelectorAll('.btn').forEach((b) => { b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; }); snd.tick(); }); }
 function go(fn, decision = false) { if (step !== 'choose') return; step = 'between'; acted(); if (decision) decide('play another evening'); else C.moveOn++; beep(520, 0.08); fn(); }
 const resBand = (on) => document.querySelector('.band').classList.toggle('res', on);
 function keepSteadiest() { if (step !== 'choose') return; step = 'end'; C.moveOn++; acted(); jingle(); resBand(false);
@@ -532,6 +543,7 @@ async function paradePage() { resBand(false); resetRun('parade', true); step = '
 
 // ---- start ----------------------------------------------------------------------------------------------------------------------------------------
 setScene(s); start(); resetRun('first', false); step = 'example'; NOWM.classList.add('on');
+glass(DISCOVERIES);   // Florence's discovery glass, once at the start (BACKLOG-PLAN section 2.1)
 ui({ say: [], tray: [] });
 if (!QS.has('fc')) workedExample();
 // for checking only (backlog plan section 7.4): ?fc=19.5 starts the evening with the forecast and runs it on to 19:30; &hold keeps the clock still

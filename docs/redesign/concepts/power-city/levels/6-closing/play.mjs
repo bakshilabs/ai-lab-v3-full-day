@@ -55,6 +55,14 @@ async function careful(p, tag, pics = true) {
   await p.waitForTimeout(4000);   // a careful child reads the first sentence
   const order = ['evening', 'stadium', 'gauge'];
   for (let i = 0; i < 3; i++) { await clickSel(p, `.ring[data-reason="${order[i]}"]`); if (pics && i === 0) { await p.waitForTimeout(1500); await shot(p, `${tag}02-evening-opening`); } await p.waitForTimeout(3600); if (pics && i === 1) await shot(p, `${tag}03-two-open`); }
+  // (backlog plan section 9) Florence's sentence waits on one "Next"; then the Mission Debrief and the three questions (sections 10 and 2), and the fact card if it opens
+  await clickSel(p, '[data-instruct="hold"]'); await waitStep(p, 'debrief'); await p.waitForTimeout(1200); if (pics) await shot(p, `${tag}03b-mission-debrief`);
+  await clickText(p, "Florence's three questions"); await waitStep(p, 'q1'); await p.waitForTimeout(900);
+  const ans = async (k) => { await clickSel(p, `.dq-answers .dq-ans:nth-child(${k + 1})`); await p.waitForTimeout(1500); };
+  await ans(2); await clickText(p, 'Next question'); await waitStep(p, 'q2'); await p.waitForTimeout(900); if (pics) await shot(p, `${tag}03c-question-2`);
+  await ans(0); await clickText(p, 'Next question'); await waitStep(p, 'q3'); await p.waitForTimeout(900); if (pics) await shot(p, `${tag}03d-question-3`);
+  await ans(1); await clickText(p, 'Go on'); await p.waitForTimeout(2500);
+  if (await p.locator('.disc-keep').count()) { if (pics) await shot(p, `${tag}03e-fact-card`); await clickSel(p, '.disc-keep'); }
   await waitStep(p, 'lantern'); await p.waitForTimeout(700); if (pics) { await shot(p, `${tag}04-three-open-and-lantern`); await yellowCheck(p, tag + 'lantern'); }
   await p.waitForTimeout(2500); await clickSel(p, '.ring[data-thing="lantern"]'); await p.waitForTimeout(1300); if (pics) await shot(p, `${tag}05-lantern-rising`);
   await p.waitForTimeout(1300); if (pics) await shot(p, `${tag}06-beacon-ring`);

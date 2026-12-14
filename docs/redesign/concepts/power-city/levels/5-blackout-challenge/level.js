@@ -6,6 +6,8 @@
 import { $, ui, btn, says, setPlace, esc } from '../../../level-kit/shell.js';
 import { THREE, setScene, start, QS, cam, view, canvas } from '../../../level-kit/stage.js';
 import { pages, hold, point, ghost, WORDS as INS } from '../../../instruct/instruct.js';
+import { glass, found as award } from '../../../discovery/discovery.js';   // "found" is this level's set of differences found
+import { DISCOVERIES } from '../../city/discoveries.js';
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { COLOURS, PLACES } from '../../city/city.js';
 import { U } from '../../city/mats.js';
@@ -318,7 +320,8 @@ function lookDiff(id) {
   else { decide(`looked at ${id}, the same`); beep(330, 0.08); hunt(W.same[id] + W.sameEnd); return; }
   RING[id].found = true; counter = W.diffs(found.size); band();
   // (section 8.2, point 8) after the second difference the reply stays and a "Next" appears; then page 7, "Ask the Forecaster again"
-  if (found.size === 2) { step = 'found'; setRings([]); canTurn = false; refreshButtons();
+  if (found.size === 2) { { const q = proj(RING[id].at), r = view.getBoundingClientRect(); award(DISCOVERIES, 'blackout.differences', { at: [r.left + q[0], r.top + q[1]] }); }
+    step = 'found'; setRings([]); canTurn = false; refreshButtons();
     hold(sayParas.slice(), IO).then(() => { step = 'newguess'; canTurn = true; say(W.askAgain); FCB.hidden = false; refreshButtons();
       // in the east window the eye steps back from the glass, so that the Forecaster's cart comes into the picture
       if (viewNow === 'east' && camMode === 'window') glideTo(cams.E1, 1.2).then(() => { camMode = 'window'; refreshButtons(); }); }); }
@@ -383,6 +386,7 @@ GRING.addEventListener('click', async () => { if (step !== 'gauge' || !gaugeArme
 async function onJar(k) { if (step !== 'jars') return; const right = J === 0 ? k === -1 : k === J - 1; decide(`clicked jar ${k + 1}${right ? ' (right)' : ''}`);
   if (k >= 0) { city.jars[k].poke(); snd.chime(city.jars[k].fill); }
   if (!right) { beep(300, 0.1); say(W.wrongJar, W.jarsAsk); return; }
+  award(DISCOVERIES, 'blackout.gauge', { at: GAUGE });
   step = 'mend'; busy(true); beep(660, 0.12, 'triangle', 0.07); city.showLines(true); await glideTo(cams.E0, 1.5); camMode = 'window'; viewNow = 'east';
   glassTap(); gaugeStuck = false; drawGauge(); busy(false); decideStep(W.mended(J)); }
 function glassTap() { nudge(GAUGE, 'tap', 600); snd.plink(); setTimeout(() => snd.click(), 120); }
@@ -464,6 +468,7 @@ async function resultStep(Nn) {
   await animsDone(paper); say(...people, W.last);
   const t = { waits: tryWaits.slice(1, 4).map((w) => ({ ...w })), engine: tryEngine.slice(1, 4).map(Boolean), jars: Nn.jars, dark: Nn.dark.map((i) => N.HOURS[i]), tram: Nn.tramHour, engineParts: Nn.engineParts, pics: curStrip.slice() };
   tries.push(t); writeRec((r) => { r.night = { ...(r.night || {}), tries: tries.map(slim) }; });
+  if (Nn.dark.length === 0 && Nn.engineParts === 0) award(DISCOVERIES, 'blackout.night', { at: STRIP });
   await sleep(0.6); step = 'choose'; paper.classList.add('done'); setButtons([B(W.tryB, tryAgain), B(W.keepB, keepNight)]);
 }
 const slim = (t) => ({ waits: t.waits, engine: t.engine, jars: t.jars, dark: t.dark, tram: t.tram, engineParts: t.engineParts, pics: t.pics });
@@ -526,7 +531,7 @@ async function practice() {
   await new Promise((done) => prRun(done)); }
 // the practice part runs for four seconds, as a storm part does; then "Try the practice again" and "Next"
 async function prRun(done) {
-  if (step !== 'practice') return; moveOn('try the practice part'); step = 'prrun'; setRings([]); setButtons([]); sumLine = '';
+  if (step !== 'practice') return; moveOn('try the practice part'); step = 'prrun'; drawEngine(); setRings([]); setButtons([]); sumLine = '';
   const use = pracUse(), dark = use > J, start = J, e = engineOn; say(W.storm(use) + (e ? ' ' + W.engineRun : '')); flows(true, use);
   if (e) { city.setEngine(1); snd.engine(true); city.flow('engine', 5, 'engine'); }
   const t0 = performance.now(), d = 4000 / SPEED; let wentDark = false;
@@ -644,6 +649,7 @@ setRings(['hospital', 'homes', 'water', 'trams', 'glasshouses', 'wheel']); canTu
   const PR = (QS.get('probe') || '').split(',').map(Number); if (PR.length === 2) setTimeout(() => { const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(PR[0] / view.clientWidth * 2 - 1, 1 - PR[1] / view.clientHeight * 2), cam);
     const hit = rc.intersectObject(s.scene, true).find((h) => h.object.visible); if (!hit) { window.__probe = 'nothing'; return; } const names = []; let o = hit.object; while (o) { names.push(o.name || o.type); o = o.parent; } window.__probe = `${names.join(' < ')} at ${hit.point.toArray().map((v) => v.toFixed(1)).join(',')}`; }, 1200); } }
 if (!QS.get('look')) intro();
+glass(DISCOVERIES);   // Florence's discovery glass, once at the start (BACKLOG-PLAN section 2.1)
 // the wind and the rain on the glass start with the child's first press (nothing sounds before it)
 window.addEventListener('pointerdown', () => { setTimeout(() => { snd.wind(stormK > 0.5 ? 0.9 : 0.45); snd.rain(stormK > 0.5 ? 0.9 : 0.35); snd.hum(0.5); }, 30); }, { once: true });
 new ResizeObserver(() => drawRibbon()).observe(view);

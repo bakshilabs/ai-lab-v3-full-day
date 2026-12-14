@@ -9,6 +9,8 @@
 import { use, board, question } from '../../../debrief/debrief.js';
 import { sureHTML } from '../../reserve/machines.js';
 import { PLACES } from '../../reserve/layout.js';
+import { THEORY_NAME } from '../../reserve/findings.js';
+import { savedPics, drawings } from '../../reserve/finding-pics.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const LEVEL = { quiet: 'The Quiet River', cameras: 'Night Cameras', water: 'Rain on the River', picture: 'The Whole Picture', board: 'The Case Board', rescue: 'The Rescue Plan' };
@@ -47,7 +49,11 @@ function facts(rec) {
   const sampled = new Set(water && Array.isArray(water.sampled) ? water.sampled : []);
   const ringPlace = pic && pic.ring && typeof pic.ring === 'object' && typeof pic.ring.place === 'string' && pic.ring.place ? pic.ring.place : null;
   const asked = b3.askedAgain === true ? 1 : Number.isFinite(b3.askedAgain) ? Math.max(0, Math.round(b3.askedAgain)) : 0;
-  return { cam, pikeVisited, rs, tried, keptPlan, clear, pic, lit, threads, water, b3, pinned: rec.board && THEORY[rec.board.pinned] ? rec.board.pinned : null, board: rec.board || null,
+  // (backlog plan 11, Q13 and Q14) what the child did, for the rebuilt debrief and the third question
+  const photos = cam ? cam.photos : [], guide = photos.some((p) => p && Array.isArray(p.checks) && p.checks.includes('guide'));
+  const rp = rec.ripple && typeof rec.ripple === 'object' ? rec.ripple : null, rtries = rp && Array.isArray(rp.tries) && rp.tries.length ? rp.tries : rp ? [rp] : [];
+  const trackerFirst = !!(rtries[0] && rtries[0].wentInPool), saidCannot = !!(photoOf(6) && photoOf(6).answer === 'cannot');
+  return { cam, guide, dawnVisit: visited.size > 0, ripple: rp, trackerFirst, saidCannot, pikeVisited, rs, tried, keptPlan, clear, pic, lit, threads, water, b3, pinned: rec.board && THEORY[rec.board.pinned] ? rec.board.pinned : null, board: rec.board || null,
     went, pinnedBranch, s1: sampled.has('S1'), s2: sampled.has('S2'), s4: sampled.has('S4'), sample: sampled.size > 0, ringPlace, asked, second: !!b3.secondSample, lifted: !!b3.lifted };
 }
 
@@ -143,13 +149,36 @@ function notebookFrame(sheet) { const nb = document.createElement('div'); nb.cla
 
 export function initDebrief({ into, say, tray, button, note, ding }) { use({ into, say, tray, button, note, ding }); }
 
+// (backlog plan 11, words Q14 from ../../game/WORDS-BACKLOG.md) "What happened" walks the chain with the child's own findings, and "What you did" names the
+// checks the child made. Each sentence is said only when the record holds what it says; the sentences stand under the column's cards as its note.
+const D = {
+  cams: 'The cameras saw many fish at the Upper Riffle, and no animal alive in Kingfisher Pool.',
+  ripple: 'Ripple left the pool and now fishes at the Upper Riffle, so the animals moved.',
+  waterPipe: 'The water in the pool has too little oxygen for fish, and the water below the Old Pipe is clean.',
+  waterNoPipe: 'The water in the pool has too little oxygen for fish. We did not test the water below the Old Pipe.',
+  air: 'A green carpet of weed covers the pool, and it is growing downstream.',
+  so: 'So the evidence points to the carpet weed, and not to a hunter or to the Old Pipe.',
+  guide: 'You checked photographs with the field guide.', dawn: 'You went to look at dawn.',
+  signs: 'You followed the signs on the water, and not only the Tracker’s guess.', trackerFirst: 'You followed the Tracker’s guess into the pool first, and then you followed the signs.',
+  samples: 'You took samples of the river water yourself.', buoy: 'You checked Buoy 3 with a second sample or by lifting it out, and not only by asking it again.',
+  ring: 'You drew a ring round the place where the evidence meets.', board: (name) => `You pinned your case on the ${name} theory.`,
+};
+function happenedNote(rec, f) { const out = [];
+  if (f.cam) out.push(D.cams); if (f.ripple) out.push(D.ripple); if (f.water) out.push(f.s2 ? D.waterPipe : D.waterNoPipe); if (f.pic) out.push(D.air);
+  if (f.water && f.pic) out.push(D.so); return out.join(' ') || null; }
+function didNote(f) { const out = [];
+  if (f.guide) out.push(D.guide); if (f.dawnVisit) out.push(D.dawn); if (f.ripple) out.push(f.trackerFirst ? D.trackerFirst : D.signs);
+  if (f.sample) out.push(D.samples); if (f.water && (f.second || f.lifted)) out.push(D.buoy); if (f.pic && f.ringPlace) out.push(D.ring);
+  return out.join(' ') || null; }
+
 // the Mission Debrief. onNext is the one yellow button's action. Gives back { close }
 export function showDebrief({ rec, colour, shapes, found, back, onNext }) {
   const f = facts(rec), say = use({}).say, tray = use({}).tray, mk = use({}).button;
   const happened = { heading: 'What happened', cards: [
     Array.isArray(rec.quiet) ? { pic: animalsPic(found, shapes), text: back } : notPlayed('quiet'),
     // the dashed card for The Rescue Plan stands here only, and only when no plan was tried, so that it is never shown twice
-    f.clear ? { pic: poolPic(), text: 'The crew cleared the carpet weed, and Kingfisher Pool is full of sky again.' } : f.tried.length ? null : notPlayed('rescue')].filter(Boolean) };
+    f.clear ? { pic: poolPic(), text: 'The crew cleared the carpet weed, and Kingfisher Pool is full of sky again.' } : f.tried.length ? null : notPlayed('rescue')].filter(Boolean),
+    note: happenedNote(rec, f) };
   const trade = f.cam ? { heading: 'The important trade-off', join: 'but', cards: [
     { pic: slipPic(), text: 'Spotter was very sure, and that was quick,' },
     f.pikeVisited ? { pic: branchPic(true), text: 'going to look took longer and showed a branch.' } : { pic: branchPic(false), text: 'nobody went to look that time, and the pike was a branch.' }] }
@@ -157,7 +186,8 @@ export function showDebrief({ rec, colour, shapes, found, back, onNext }) {
   const first = f.tried[0];
   const did = { heading: 'What you did', cards: [
     f.tried.length ? { pic: plansPic(f.tried, colour, !!f.keptPlan), text: first === 'weed' && f.tried.length === 1 ? 'You chose to clear the carpet weed.' : `You tried ${PLAN[first]} first. The river lost three weeks, and you looked at the case again.` } : null,
-    f.pinned ? { pic: boardPic(f.pinned, colour), text: `You pinned this theory: ${THEORY[f.pinned]}` } : notPlayed('board')].filter(Boolean) };
+    f.pinned ? { pic: boardPic(f.pinned, colour), text: D.board(THEORY_NAME[f.pinned]) } : notPlayed('board')].filter(Boolean),
+    note: didNote(f) };
   const b = board({ title: 'Mission Debrief', cls: 'wd-board', frame: notebookFrame, columns: [happened, trade, did] });
   document.body.classList.add('debrief');
   say([WORDS.debrief]); tray([mk(WORDS.turn, 'sun', () => { b.close(); document.body.classList.remove('debrief'); onNext(); })]);
@@ -176,9 +206,10 @@ const Q = {
     'Spotter was mistaken here, but it lit only two lamps, so it was not sure. Look for a mistake with five lamps.'],                            // 8
   ask2: 'Look at what each kind of evidence said in these three places. Where did all four show trouble?',                                       // 9
   rows: { cameras: 'What the cameras saw', ripple: 'Where Ripple went', water: 'What the water said', air: 'The picture from the air' },          // 10
+  // (backlog plan 11, words Q8 from ../../game/WORDS-BACKLOG.md) a cell that matches a finding uses the finding's own words; the others are as they were
   cells: { pipe: { cameras: 'There is no camera here', ripple: 'Ripple still swims here', water: 'The water is clean', air: 'There is an orange stain' },   // 11
-    pool: { cameras: 'No animals were seen', ripple: 'Ripple left this place', water: 'Too little oxygen', air: 'A green carpet on the water' },
-    riffle: { cameras: 'Many fish were seen', ripple: 'Ripple fishes here now', water: 'Plenty of oxygen', air: 'The water is clear' } },
+    pool: { cameras: 'The camera is too dark to show a fish', ripple: 'Ripple left Kingfisher Pool', water: 'Too little oxygen for fish', air: 'A green carpet covers the pool' },
+    riffle: { cameras: 'Many fish live here', ripple: 'Ripple now fishes here', water: 'Plenty of oxygen', air: 'The water is clear' } },
   untested: 'Not tested',
   answers2: ['At the Old Pipe.', 'At Kingfisher Pool.', 'At the Upper Riffle.'],                                                                // 12
   yes2: 'Yes. At Kingfisher Pool the cameras, Ripple, the water and the picture from the air all showed trouble. At the Old Pipe only the picture from the air did.',   // 13
@@ -202,6 +233,46 @@ const Q = {
   hint3: ['That was new water from the pool, and it agreed with the first sample. Now two samples say the same. Look for the check that only asked the same thing again.',   // 24
     'That showed weed round the sensor, which nobody had seen before. Look for the check that showed nothing we did not already have.'],
 };
+// (backlog plan 11, 12 Dec 2026) questions 1 and 3 replaced: words Q1 to Q7 and Q9 to Q13 of ../../game/WORDS-BACKLOG.md, word for word. The Buoy 3 question is retired
+const N = {
+  ask1: 'Which of these was seen, and not guessed?',                                                                                              // Q1
+  a: { title: 'Spotter said: Pike. Very sure.', line: 'Spotter is the camera’s computer. It names what it thinks a photograph shows.' },          // Q2
+  b: { title: 'The Tracker said: Ripple will swim to Kingfisher Pool.', line: 'The Tracker worked this out from thirty earlier nights.' },
+  c: { branch: { title: 'The ranger lifted the branch out of the water.', line: 'You saw it at dawn, and it was a branch, not a pike.' },            // Q3
+    mink: { title: 'You saw a mink at dawn by the Footbridge.', line: 'It was in front of your eyes, so nobody had to guess.' },
+    bottle: { title: 'Your own bottle from Kingfisher Pool.', line: 'You tested it, and the tube showed too little oxygen.' },
+    pole: { title: 'The ranger pushed a pole through the green carpet.', line: 'The pole went through into water, so the ranger saw what lay under it.' } },
+  clue1: 'A guess is worked out by a machine. Something seen is in front of a person’s eyes. Which one was seen?',                                 // Q4
+  hint1: ['The lamps show how sure Spotter is. They do not show that Spotter looked.', 'Thirty earlier nights are not tonight. The Tracker did not see tonight.'],   // Q5, Q6
+  yes1: { branch: 'Yes. This one was seen. The ranger lifted the branch out of the water, and you saw that it was not a pike. Spotter was very sure, and the Tracker guessed from old nights. Seeing settled it.',   // Q7
+    mink: 'Yes. This one was seen. You saw the mink at dawn with your own eyes. Spotter only guessed from a photograph, and the Tracker only guessed from old nights. Seeing settles more than a guess.',
+    bottle: 'Yes. This one was seen. You took a bottle from the pool and saw the tube for yourself. Spotter and the Tracker only guessed. What you see for yourself is stronger than a very sure guess.',
+    pole: 'Yes. This one was seen. The ranger pushed a pole through the carpet and found water under it. Spotter and the Tracker only guessed. Seeing is stronger than a very sure guess.' },
+  ask3: 'What can this photograph really tell us about the fish?',                                                                                // Q9
+  dark: 'Kingfisher Pool camera. Spotter said: No animals.', bright: 'Upper Riffle camera. Spotter said: Brown trout.',                          // Q10
+  both: 'Both cameras are the same kind, but the one in Kingfisher Pool is in murky water.',
+  answers3: ['There were no fish in the pool.', 'A fish was hiding in the dark.', 'The photograph is too dark to tell us about any fish.'],      // Q11
+  clue3: 'Look at how much of the dark photograph you can make out. Could a fish be shown in it?',                                                // Q12
+  hint3: ['An empty photograph is not the same as one that is too dark to show anything. Could you see a fish here if one was there?', 'Nothing in the photograph shows a fish. Look at what you can really see in it.'],
+  yes3: 'Yes. The photograph is too dark to show a fish, so it cannot tell us whether there were fish or not.',                                   // Q13
+  saidP: 'You said the same in Night Cameras: nobody can tell from this picture.',
+  ownS: 'What did tell us about the pool was your own sample, which showed too little oxygen.', sciX: 'What did tell us about the pool was the scientist’s sample, which showed too little oxygen.',
+};
+// the small pictures of question 1 and question 3: the photographs the levels made of the reserve when the record holds them (reserve/finding-pics.js), and
+// otherwise the drawings of finding-pics.js and of this file
+const imgOf = (url) => (url ? `<img class="wd-qimg" alt="" src="${url}">` : '');
+const picOf = (key) => { const saved = savedPics(); if (saved[key]) return saved[key]; try { return drawings()[key] || null; } catch (e) { return null; } };
+// the Tracker's violet dotted guess into Kingfisher Pool, drawn simply (builder)
+const trackerPic = () => svg('0 0 240 130', `<rect width="240" height="130" rx="6" fill="#1f2a44"/><path d="M20 30c40 10 60 30 90 34s60 0 110 20" stroke="#5fa9c9" stroke-width="16" fill="none" stroke-linecap="round"/>
+  <ellipse cx="176" cy="96" rx="34" ry="16" fill="#3f6a6c" stroke="#9ccfe4" stroke-width="2"/><path d="M30 34c40 12 70 36 100 44s30 12 46 18" stroke="#a98bff" stroke-width="5" stroke-dasharray="2 9" fill="none" stroke-linecap="round"/>
+  <circle cx="30" cy="34" r="7" fill="#fff" stroke="#a98bff" stroke-width="3"/>`, 'wd-wide');
+// the ranger's pole pushed through the green carpet into dark water, drawn simply (builder)
+const polePic = () => svg('0 0 240 130', `${SKY}<rect width="240" height="44" fill="url(#wdSky)"/><rect y="42" width="240" height="88" fill="#6fa84a"/><g fill="#5c9a3c"><ellipse cx="40" cy="70" rx="26" ry="6"/><ellipse cx="190" cy="96" rx="30" ry="7"/></g>
+  <ellipse cx="128" cy="88" rx="22" ry="8" fill="#2b4a55" stroke="#1f2a44" stroke-width="2"/><path d="M168 10L130 92" stroke="#7a5a3a" stroke-width="6" stroke-linecap="round"/>
+  <g stroke="#9ccfe4" stroke-width="2" fill="none"><ellipse cx="128" cy="88" rx="30" ry="11"/></g>`, 'wd-wide');
+// the thing that was seen (card C): the first that the record holds, in the plan's order
+function seenThing(f) { if (f.pikeVisited) return 'branch'; if (f.went[2]) return 'mink'; if (f.s4) return 'bottle'; return 'pole'; }
+const seenPic = (k) => (k === 'branch' ? imgOf(picOf(3)) || branchPic(true) : k === 'mink' ? imgOf(picOf(2)) || TRUTH[1] : k === 'bottle' ? imgOf(picOf(6)) || tubeSmall() : imgOf(picOf(9)) || polePic());
 // the facts of the three photographs, the same for every child (Night Cameras, photographs 1 to 3)
 const PRINTS = [{ name: 'Otter', lamps: 5, mark: 'tick' }, { name: 'Otter', lamps: 2, mark: 'cross' }, { name: 'Pike', lamps: 5, mark: 'cross' }];
 const plain = (t, cls = 'wd-plain') => `<p class="${cls}">${esc(t)}</p>`;
@@ -216,20 +287,17 @@ export async function askQuestions({ rec, colour, moves = {}, onAnswer, from = 1
   const done = (v) => { answers.push(v); if (onAnswer) onAnswer([...answers]); return v; };
   const skipRest = () => { while (answers.length < 3) answers.push('skipped'); if (onAnswer) onAnswer([...answers]); document.body.classList.remove('quiz'); return answers; };
 
-  // 1. Where was Spotter very sure and mistaken? Three prints, with no mark until the answer Florence is looking for
+  // 1. (backlog plan 11, 12 Dec 2026) Which of these was seen, and not guessed? Three plain cards side by side: Spotter's slip, the Tracker's line, and one thing the
+  // child saw (from the record). The three cards are the answers; the tick stands on the card that was seen only after the answer Florence was looking for
   if (from <= 1) {
-    const print = (p, i) => `<div class="wd-print" data-i="${i}"><span class="wd-photo">${photoPic(i)}<span class="wd-stamp">${esc(Q.cards[i])}</span><i class="wd-mark ${p.mark}">${MARK[p.mark]}</i></span>
-      <span class="wd-slip"><b>Spotter:</b> ${esc(p.name)}. <span class="lamps">${sureHTML(p.lamps)}</span></span>
-      <span class="wd-truth">${truthPic(i)}<span>${esc(Q.really[i])}</span></span>${f.cam && f.went[i + 1] ? plain(Q.went, 'wd-went') : ''}</div>`;
-    const ev1 = `<div class="wd-q1">${f.cam ? '' : plain(notPlayed('cameras').text)}<div class="wd-prints">${PRINTS.map(print).join('')}</div></div>`;
-    const a1 = await question({ number: 1, lead: WORDS.lead, ask: Q.ask1, kind: 'pictures', cls: 'wd-q wd-qpics wd-q1q',
-      evidence: { pic: ev1, move: (el) => { const pr = el.querySelectorAll('.wd-print'), lamps = pr[2].querySelectorAll('.lamps .sure > span:not(:last-child)');
-        timed([...lamps], 160, (l) => { l.classList.remove('wd-blink'); void l.offsetWidth; l.classList.add('wd-blink'); });
-        setTimeout(() => hop(pr[2].querySelector('.wd-truth')), 5 * 160 + 300);
-        setTimeout(() => timed([...pr], 380, (p) => p.classList.add('is-shown')), 5 * 160 + 1100); } },
-      answers: Q.cards.map((t, i) => ({ pic: photoPic(i), text: t })), right: 2, clue: Q.clue1,
-      yes: () => [Q.yes1, f.pikeVisited ? Q.end1went : f.pinnedBranch ? Q.end1pinned : ''].filter(Boolean).join(' '),
-      hint: (i) => Q.hint1[i] || Q.clue1, reward: () => moves.q1 && moves.q1() });
+    const k = seenThing(f), C = N.c[k], cards = [{ pic: imgOf(picOf('3alt')) || photoPic(2), ...N.a, slip: true }, { pic: trackerPic(), ...N.b }, { pic: seenPic(k), ...C }];
+    const card = (c, i) => `<div class="wd-print wd-qcard" data-i="${i}"><span class="wd-photo">${c.pic}${i === 2 ? `<i class="wd-mark tick">${MARK.tick}</i>` : ''}</span>
+      ${c.slip ? `<span class="wd-slip"><b>Spotter:</b> Pike. <span class="lamps">${sureHTML(5)}</span></span>` : ''}<span class="wd-qline">${esc(c.line)}</span></div>`;
+    const ev1 = `<div class="wd-q1">${f.cam ? '' : plain(notPlayed('cameras').text)}<div class="wd-prints">${cards.map(card).join('')}</div></div>`;
+    const a1 = await question({ number: 1, lead: WORDS.lead, ask: N.ask1, kind: 'pictures', cls: 'wd-q wd-qpics wd-q1q',
+      evidence: { pic: ev1, move: (el) => { const pr = el.querySelectorAll('.wd-print'); hop(pr[2].querySelector('.wd-photo')); setTimeout(() => pr[2].classList.add('is-shown'), 500); } },
+      answers: cards.map((c) => ({ pic: c.pic, text: c.title })), right: 2, clue: N.clue1,
+      yes: () => N.yes1[k], hint: (i) => N.hint1[i] || N.clue1, reward: () => moves.q1 && moves.q1() });
     if (done(a1) === 'skipped') return skipRest(); }
 
   // 2. Where did all four kinds of evidence show trouble? A table of three places and four kinds, with no sign of trouble before the answer
@@ -250,20 +318,14 @@ export async function askQuestions({ rec, colour, moves = {}, onAnswer, from = 1
       hint: (i) => (i === 0 ? (f.s2 ? Q.hint2.pipeTested : Q.hint2.pipeUntested) : i === 2 ? Q.hint2.riffle : Q.clue2), reward: () => moves.q2 && moves.q2() });
     if (done(a2) === 'skipped') return skipRest(); }
 
-  // 3. Which check told us nothing new? The disagreement at the top, and the three ways to check under it
-  const goods = 2 + Math.min(Math.max(f.asked - 1, 0), 3);
-  const top = `<div class="wd-q3top"><span class="wd-slip"><b>Buoy 3:</b> Oxygen good.</span><span class="wd-tube">${tubeSmall()}<span class="wd-said"><b>${f.sample ? 'Your sample:' : 'A sample:'}</b> Too little oxygen for fish.</span></span></div>`;
-  const did = [f.water && f.asked > 0, f.water && f.second, f.water && f.lifted];
-  const panelPics = [`<span class="wd-screen">${Array.from({ length: goods }, () => '<span>Good</span>').join('')}</span>`,
-    `<span class="wd-tubes">${tubeSmall()}${tubeSmall()}</span>`, liftedPic()];
-  const panels = `<div class="wd-panels">${Q.panels.map((t, i) => `<div class="wd-panel" data-i="${i}"><span class="wd-ppic">${panelPics[i]}</span><span class="wd-pcap">${esc(t)}</span>${did[i] ? plain(Q.did, 'wd-went') : ''}</div>`).join('')}</div>`;
-  const ev3 = `<div class="wd-q3">${f.water ? '' : plain(notPlayed('water').text)}${top}${panels}</div>`;
-  const parts3 = () => { const out = [Q.yes3]; if (f.water && f.asked === 1) out.push(Q.asked1); else if (f.water && f.asked > 1) out.push(Q.askedN(f.asked));
-    if (f.water && f.second) out.push(Q.second3); if (f.water && f.lifted) out.push(Q.lifted3); if (!(f.water && (f.second || f.lifted))) out.push(Q.general3); return out.join(' '); };
-  const a3 = await question({ number: 3, ask: Q.ask3(f.sample), kind: 'words', cls: 'wd-q wd-q3q',
-    evidence: { pic: ev3, move: (el) => { const p = el.querySelectorAll('.wd-panel'); timed([...p[0].querySelectorAll('.wd-screen span')], 200, (g) => { g.classList.remove('wd-blink'); void g.offsetWidth; g.classList.add('wd-blink'); });
-      const t = goods * 200 + 300; setTimeout(() => p[0].classList.add('is-pale'), t); setTimeout(() => hop(p[1].querySelector('.wd-tubes')), t + 400); setTimeout(() => hop(p[2].querySelector('.wd-weed')), t + 1100); } },
-    answers: Q.answers3.map((t) => ({ text: t })), right: 0, clue: Q.clue3,
-    yes: parts3, hint: (i) => Q.hint3[i - 1] || Q.clue3, reward: () => moves.q3 && moves.q3() });
+  // 3. (backlog plan 11, 12 Dec 2026) What can this photograph really tell us about the fish? The dark photograph of the pool's camera beside the bright one of the
+  // Upper Riffle; on the answer Florence was looking for, the dark photograph brightens a little and still shows nothing
+  const ev3 = `<div class="wd-q3n">${f.cam ? '' : plain(notPlayed('cameras').text)}<div class="wd-twin">
+      <figure class="wd-shot wd-dark"><span class="wd-photo">${imgOf(picOf(4))}</span><span class="wd-slip"><b>Spotter:</b> No animals. <span class="lamps">${sureHTML(4)}</span></span><figcaption>${esc(N.dark)}</figcaption></figure>
+      <figure class="wd-shot"><span class="wd-photo">${imgOf(picOf(1))}</span><figcaption>${esc(N.bright)}</figcaption></figure></div>${plain(N.both, 'wd-both')}</div>`;
+  const a3 = await question({ number: 3, ask: N.ask3, kind: 'words', cls: 'wd-q wd-q3q',
+    evidence: { pic: ev3, move: (el) => { const d = el.querySelector('.wd-dark .wd-photo'); if (d) d.classList.add('is-lit'); } },
+    answers: N.answers3.map((t) => ({ text: t })), right: 2, clue: N.clue3,
+    yes: () => [N.yes3, f.saidCannot ? N.saidP : '', f.s4 ? N.ownS : N.sciX].filter(Boolean).join(' '), hint: (i) => N.hint3[i] || N.clue3, reward: () => moves.q3 && moves.q3() });
   if (done(a3) === 'skipped') return skipRest();
   document.body.classList.remove('quiz'); say([WORDS.thanks]); return answers; }
