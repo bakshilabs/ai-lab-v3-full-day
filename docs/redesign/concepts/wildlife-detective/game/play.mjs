@@ -68,7 +68,9 @@ async function probe(page, name) { const out = [await page.evaluate(PROBE).catch
 async function shot(page, name, words = true) { shotN++; const f = path.join(OUT, `${String(shotN).padStart(3, '0')}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 82 }); log('picture', path.relative(here, f)); await probe(page, name); if (words) await checkWords(page, name); }
 
 // ---- the frame of the level being played, and the mouse in it -----------------------------------------------------------------------------
-async function level(page, i) { const t0 = Date.now(); for (;;) { const f = frameOf(page); if (f && f.url().includes(NAMES[i])) { try { if (await f.evaluate(() => !!(window.wild && window.wild.ready))) break; } catch (e) { /* loading */ } }
+async function level(page, i) { const t0 = Date.now(); for (;;) { const f = frameOf(page); if (f && f.url().includes(NAMES[i])) { // (14 Dec 2026) The Case Board is open while its cards arrive and through its three instruction pages, but sets ready only after them: the level is
+      // open there once its step is 'arriving', 'told' or 'pin' (PATH[5] ends the arrival with a click and presses the pages)
+      try { if (await f.evaluate((five) => !!(window.wild && (window.wild.ready || (five && ['arriving', 'told', 'pin'].includes(window.wild.step)))), i === 5)) break; } catch (e) { /* loading */ } }
     if (Date.now() - t0 > 150000 * SLOW) throw new Error(`level ${i} did not open`); await sleep(250); }
   const f = frameOf(page), box = await (await page.$('#hold iframe')).boundingBox(); return { f, ox: box.x, oy: box.y }; }
 function hand(page, L) {

@@ -301,7 +301,10 @@ const PATH = {
     const before = await H.E(() => { let r = window.farm.record(); if (typeof r === 'string') { try { r = JSON.parse(r); } catch (e) { r = null; } } return r && r.supper && Array.isArray(r.supper.quiz) && r.supper.quiz.length ? r.supper.quiz : null; });
     log('the record holds these answers before this play:', JSON.stringify(before));
     await c('go'); await H.until(() => /^q[123]$/.test(window.farm.step) || window.farm.step === 'question', 'the questions', 20);
-    const QL = await H.E(async () => (await import('./quiz.js')).current); log(`Florence asks ${QL.length} question${QL.length === 1 ? '' : 's'}:`, QL.map((q) => `slot ${q.slot + 1} form ${q.form} [${q.ids.join(', ')}] meant ${q.ids[q.right]}`).join('; '));
+    // (14 Dec 2026) the level sets its step to q1 a moment before quiz.js has made the list, so the list is read once the first question stands on the
+    // screen (or once the level has gone on to the teacher's question, when Florence has nothing to ask)
+    const QL = await (async () => { const t0 = Date.now(); for (;;) { const r = await H.E(async () => { const m = await import('./quiz.js'); return { cur: m.current, q: !!document.querySelector('.dq-q'), step: window.farm.step }; });
+      if (r.cur.length && r.q) return r.cur; if (r.step === 'question') return []; if (Date.now() - t0 > 30000 * SLOW) { fail(`Harvest Supper: no list of questions (step ${r.step})`); return r.cur; } await sleep(300); } })(); log(`Florence asks ${QL.length} question${QL.length === 1 ? '' : 's'}:`, QL.map((q) => `slot ${q.slot + 1} form ${q.form} [${q.ids.join(', ')}] meant ${q.ids[q.right]}`).join('; '));
     const want = ['skipped', 'skipped', 'skipped'];
     for (let k = 0; k < QL.length; k++) { const q = QL[k], other = q.right === 0 ? 1 : 0, last = k === QL.length - 1;
       await H.until((n) => window.farm.step === `q${n}`, `question ${k + 1}`, 15, q.slot + 1); await dealt(); await shot(page, `supper-q${q.slot + 1}${tag}`);
