@@ -178,7 +178,10 @@ const PATH = {
     await H.press('Paddle after her'); await H.ready('fork'); await sleep(600); await shot(page, 'ripple-the-fork');
     await H.press('The ripples'); await sleep(500);
     if (!other) { await H.press('The Tracker'); await sleep(500); await H.press('Follow the Tracker’s guess into the pool'); await H.ready('pool'); await sleep(700); await shot(page, 'ripple-in-the-pool'); await H.press('Turn round and follow her'); }
-    else await H.press('Follow the ripples upstream');
+    else { await H.press('Follow the ripples upstream');
+      // (14 Dec 2026) the other way stops at the ripples (step 'ripples'): Florence's sentence is held with "Next" (pressed by H.ready), and a second
+      // plate with the same words leads on to the Footbridge
+      await H.ready(['ripples', 'bridge']); if ((await H.W(() => window.wild.step)) === 'ripples') { await sleep(600); await shot(page, 'ripple-the-ripples-again'); await H.press('Follow the ripples upstream'); } }
     await H.ready('bridge'); await sleep(600); await shot(page, `ripple-the-footbridge${other ? '-again' : ''}`);
     if (!other) { await H.press('Look for signs'); await H.ready('bridgeSigns'); for (let i = 1; i <= 4; i++) await H.press(String(i)); }
     else await H.press('Wait and listen');
@@ -358,7 +361,10 @@ try {
     if ((await page.evaluate(() => window.game.played)).includes(2)) fail('leaving Follow Ripple at once marked it as played');
     // Night Cameras again, careless clicks in the frame, then left half-way
     t = await G(page); await press(t.plate1); L = await level(page, 1); let H = hand(page, L); for (const xy of [[300, 200], [900, 300], [640, 650]]) await press(xy); await sleep(400);
-    await H.sel('.print[data-n="2"]', 'print 2'); await H.step('photo'); await H.press('I agree with Spotter', false); await sleep(400);
+    // (14 Dec 2026, backlog plan 4.2) until the first photograph's four pages have been read, only photograph 1 opens: a careless click on print 2 must
+    // open nothing; then print 1 is opened and its pages pressed through (H.step), as a child would
+    await H.sel('.print[data-n="2"]', 'print 2'); await sleep(900); if ((await H.W(() => window.wild.step)) === 'photo') fail('Night Cameras: print 2 opened before the first photograph had been read'); else log('print 2 waits until photograph 1 has been read');
+    await H.sel('.print[data-n="1"]', 'print 1'); await H.step('photo'); await H.press('I agree with Spotter', false); await sleep(400);
     // over a level there is one round map button and no list (owner, 8 Dec 2026)
     { const c = await page.evaluate(() => ({ buttons: document.querySelectorAll('#play .press-corner-btn').length, menus: document.querySelectorAll('#play .press-corner-menu').length })); if (c.buttons !== 1 || c.menus) fail(`over a level: ${c.buttons} corner buttons and ${c.menus} lists`); else log('over a level: one map button, no list'); }
     await shot(page, 'careless-the-map-button-over-a-level');

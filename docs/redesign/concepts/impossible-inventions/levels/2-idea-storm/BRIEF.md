@@ -1,6 +1,8 @@
 # Level 2: Idea Storm
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every word in quotation marks below is a placeholder for the child's screen and is used exactly as written. About 8 minutes. Port 8883.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Words in quotation marks below are the words for the child's screen and are used exactly as written, unless `../../WORDS-WRITTEN.md` gives newer ones. A place marked "words needed" has no sentence yet: it is listed in `../../WORDS-NEEDED.md`, and you leave it empty until the writer's sentence is in `WORDS-WRITTEN.md`. Nothing on the screen says "trial" or "placeholder". About 8 and a half minutes. Port 8883.
+
+This brief was revised on 14 December 2026 to agree with `docs/redesign/GAMES-7-12-UPDATE.md`: the instructions are pages, the Discovery Points are discoveries, only the next press has the turning outline, and the level has review and recovery.
 
 ## What this level is for
 
@@ -20,10 +22,11 @@ One camera, which does not move. It looks down at about 40 degrees onto a round 
 - **Popper** stands behind the turntable at the top centre, with at least 260 pixels of its globe and stand in view, its slot and its lever facing the camera.
 - **The ticket** of the front model stands on a copper clip behind it, about 240 by 150 pixels, tilted to face the camera, with its name, its claim and a flap marked "Small print".
 - **Juno** leans on the rim of the table at the left, her face at least 200 pixels tall, watching whatever the child does.
-- **The brief card** hangs on the tent pole at the top left, under the pill.
+- **The brief card** hangs on the tent pole at the top left, below the round map button and clear of it.
 - **The parts rail** is a board down the right edge of the picture with eight hooks, one above another, each hook's place about 70 pixels tall.
-- **The trapdoor lever** is on the rim of the table at the bottom right, with a yellow handle, beside the front place. Above it, at the top right under the Spark Tube, a string with six pegs is marked "Thrown out".
+- **The trapdoor lever** is on the rim of the table at the bottom right, with a yellow handle, beside the front place. Above it, at the top right, a string with six pegs is marked "Thrown out" in plain white words with a dark edge.
 - Mango the cat sits on a crate at the bottom left corner and bats at any model that turns past her.
+- **The corner, the band and the labels.** The round map button is at the top left. The level's title, "Idea Storm", shows for three seconds with `showTitle()`. Florence's discovery glass stands in her band (`glass(DISCOVERIES)`, with the slip in its usual place at the lower left, where only Mango and Juno are, and neither can be pressed). Names of parts and the counter are plain white words with a dark edge; tickets, flaps and stamps are paper.
 
 ## The six ideas
 
@@ -40,7 +43,7 @@ They come out in this order, and they stand round the turntable in this order, w
 
 - **Bring an idea to the front.** Each of the five models that are not in front stands on a yellow plate. A click turns the table for one second and brings that model to the front. This is free and is not a decision.
 - **Lift the flap.** The flap "Small print" has a yellow tab. A click folds it up and shows Popper's guess in large words, and Florence reads it: "Popper's small print says: Popper guessed that a dog weighs about as much as a kitten. Is that true of Pickle?" The flap stays up.
-- **Pick a part.** Each part of the front model carries a yellow ring, and so does the model's stand, which means the whole idea. A click on a part lifts it a little and shows its name on a plain plate, for example "The rocket boosters". Two yellow buttons then show in the band, in the action place: "Take this part" and "This part breaks a rule". A click on the stand shows the name of the idea and one button, "This idea misses a rule".
+- **Pick a part.** Each part of the front model carries a yellow ring, and so does the model's stand, which means the whole idea. A click on a part lifts it a little and shows its name in plain white words with a dark edge, for example "The rocket boosters". Two yellow buttons then show in the band, in the action place: "Take this part" and "This part breaks a rule". The child is choosing between them, so neither has the turning outline. A click on the stand shows the name of the idea and one button, "This idea misses a rule".
 - **Take this part.** The part flies to the next free hook on the rail and leaves a pale outline on the model. This is a decision. A click on a part on the rail sends it back to its model. If all eight hooks are full, the rail rattles and Florence says: "The rail holds eight parts. Send one back to make room."
 - **This part breaks a rule.** The rule tickets on the brief card gain yellow plates, and Florence says: "Which rule on your brief does it break? Click the rule." The child clicks one. This is a decision.
   - If it is true, the model shows it in at most 3 seconds, with the toy Pickle, and then a stamp in navy ink lands on the ticket, with a small cross beside the words, for example "Breaks your rule: quiet". For a loud part, rings of sound spread from it and the toy Pickle's ears go flat. For a part that is not gentle, the toy Pickle is bounced off his seat and lands on the table. For a part on the stairs, a toy figure with a basket is stuck behind it on the toy stairs. Florence says what was seen, for example: "The rocket boosters are loud. Your brief says quiet."
@@ -52,24 +55,41 @@ The results that must come out of `yard/judge.js`: the parts that break "quiet" 
 
 ## Step by step
 
-1. **The level opens live.** The turntable is empty. The brief card lies on the rim of the table on a yellow plate. Florence: "Popper is ready. Click your brief to post it into Popper's slot." The first action is possible within 3 seconds.
-2. **The child clicks the card.** It flies into the slot and a copy hangs itself on the tent pole. Popper's lever gains its yellow handle. Florence: "Popper has read your brief. Pull the lever."
-3. **The storm, 6 seconds.** Six capsules pop out, one each second, bounce onto the six stands and open. Juno counts on her fingers. Florence, while it happens: "Six ideas in six seconds." Then: "Popper has made six ideas and has not tested one of them. Popper's favourite is in front. Look at each idea, keep the parts that could help Pickle, and throw out the ideas that break your brief."
-4. **The child judges**, in any order, with the actions above. Florence's standing sentence, when nothing else is being said, is made from the state: "You have looked at 2 of the 6 ideas. Click another to bring it to the front." An idea counts as looked at when it has been in front and the child has lifted its flap, picked one of its parts or thrown it out. A plain counter beside the "Thrown out" string says the same: "Ideas looked at: 2 of 6".
-5. **Juno has opinions.** When the child throws out Rocket Kennel 3000, Juno clutches her goggles: "But that is the best one! It has rockets!" When the child takes the rope hoist: "That old thing? It is just a rope." When the child takes parts from two different ideas: "Wait. You can do that? Mix them up?" Each is said once.
-6. **The button "Take my parts to the workshop"** appears at the right end of the band when the rail holds at least one way up and at least one seat. Before that, the standing sentence names what is missing: "You have no way up yet. Without one, nothing gets Pickle up the tower." or "You have no seat yet. Pickle needs something to ride in."
-7. **The child presses the button.** The rail lifts off its board and Juno carries it out. The ideas still on the table drop back into Popper's globe, which swallows them with a rattle. The drawings of the ideas the child threw out fly out through the flap towards the Wall of Glorious Flops. Florence's sentence is made from the record, for example: "You kept 7 parts from 4 different ideas and threw out 3 ideas. Popper made the ideas. You did the judging." Button at the right end: "Go to the yard map", or the words given by `?next`.
+Each step says what kind each sentence is (section 12 of the direction) and names the one next press. The name in brackets is the step's `?at=` address. Every sentence of Florence's that answers something the child did is a standing sentence: it stays until the child's next press.
+
+1. **The level opens (`open`).** The turntable is empty. The title shows for three seconds. The brief card lies on the rim of the table on a yellow plate and is the next press. Standing sentence: "Popper is ready. Click your brief to post it into Popper's slot." The first press is possible within 3 seconds.
+2. **The child clicks the card (`post`).** It flies into the slot and a copy hangs itself on the tent pole. Popper's lever gains its yellow handle and is the next press. Standing sentence: "Popper has read your brief. Pull the lever."
+3. **The storm, 6 seconds (`storm`).** Six capsules pop out, one each second, bounce onto the six stands and open. Juno counts on her fingers. Florence, while it happens: "Six ideas in six seconds." Nothing can be pressed during the storm. When it ends, one run of instruction pages, `pages()` with `seen: 'inventions.storm.told'`. "Next" is the next press on each page.
+   - `storm.1`: "Six ideas in six seconds. Popper has made six ideas and has not tested one of them." with `point()` round the turntable.
+   - `storm.2`: "Popper's favourite is in front. Look at each idea, keep the parts that could help Pickle, and throw out the ideas that break your brief." with `point()` round the front model, the parts rail and the trapdoor lever.
+   - `storm.3`, a `tryIt` page: one sentence (words needed, item 4 of `WORDS-NEEDED.md`) that says to click a part of the idea in front to pick it, and that the band then offers what to do with it. The practice things are the parts of the front model; on this page a click only lifts the part and shows its name. `ready()` is true once the child has picked a part. "Show me" plays `ghost()`: the drawn pointer clicks the kennel pod, which lifts, shows its name and settles back.
+4. **The child judges (`judge`)**, in any order, with the actions above. Florence's standing sentence, when nothing else is being said, is made from the state. When the idea in front has been looked at: "You have looked at 2 of the 6 ideas. Click another to bring it to the front." When the idea in front has not been looked at yet, a second form is used (words needed, item 5: it gives the same count and says to lift the flap or pick a part of the idea in front). An idea counts as looked at when it has been in front and the child has lifted its flap, picked one of its parts or thrown it out. A plain counter beside the "Thrown out" string says the same: "Ideas looked at: 2 of 6".
+   - **The next press** is chosen in this order. If the idea in front has not been looked at and its flap is down, it is the flap's yellow tab. If a part is picked or a rule is being asked for, nothing has the turning outline, because the child is choosing. If the ticket of the idea in front carries a true stamp, it is the trapdoor lever. Otherwise it is the plate of the next idea round the table that has not been looked at. When all six have been looked at and the rail holds a way up and a seat, it is "Take my parts to the workshop".
+5. **Juno has opinions**, as remarks. When the child throws out Rocket Kennel 3000, Juno clutches her goggles: "But that is the best one! It has rockets!" When the child takes the rope hoist: "That old thing? It is just a rope." When the child takes parts from two different ideas: "Wait. You can do that? Mix them up?" Each is said once, in a speech bubble that stays until the child's next press and covers nothing that can be pressed.
+6. **The button "Take my parts to the workshop" (`rail`)** appears at the right end of the band when the rail holds at least one way up and at least one seat. It is still until all six ideas have been looked at, and then it is the next press. Before it appears, the standing sentence names what is missing: "You have no way up yet. Without one, nothing gets Pickle up the tower." or "You have no seat yet. Pickle needs something to ride in."
+7. **The child presses the button (`end`).** The rail lifts off its board and Juno carries it out. The ideas still on the table drop back into Popper's globe, which swallows them with a rattle. The drawings of the ideas the child threw out fly out through the flap towards the Wall of Glorious Flops. Florence's standing sentence is made from the record, for example: "You kept 7 parts from 4 different ideas and threw out 3 ideas. Popper made the ideas. You did the judging." Button at the right end, the next press: "Go to the yard map", or the words given by `?next`.
+
+## Review and recovery
+
+- **Earlier judgements stay on show.** Every stamp the child earned stays on its ticket, every lifted flap stays up, and the tickets of the ideas thrown out hang on the "Thrown out" string, so the child can read back over what they found.
+- **Every choice can be changed.** A click on a ticket on the string brings that idea back; a click on a part on the rail sends it back to its model; any idea can be brought to the front again. Nothing is final until the child presses "Take my parts to the workshop".
+- **A pointing that is not true costs nothing.** The part gives a small shake, Florence says what is true of it, and the child points again.
+- **Afterwards** the child can come back from the workshop with "Fetch more parts from the tent", and can play Idea Storm again from the yard map, where the first page offers "Skip the instructions". Every later level reads the newest rail.
 
 ## What each choice changes
 
 - The parts on the rail are the only parts on the pegboard in Frankenstein Builder.
 - The ideas thrown out hang as framed drawings on the Wall of Glorious Flops on the yard map, each with its stamps, and the parts kept stand in the window of the child's shed.
 
-## Discovery Points
+## Discoveries
 
-- **Inspect the guesses, 5 points (`storm.assume`).** Earned once, when the child has lifted the "Small print" flap on three different ideas.
-- **Combine ideas, 5 points (`storm.combine`).** Earned once, when the rail holds parts from at least two different ideas at the same moment.
-- **Throw out an idea that breaks the brief, 10 points (`storm.reject`).** Earned once, when the child throws out an idea whose ticket already carries a true stamp, "Breaks your rule" or "Misses your rule", that the child put there.
+The level calls `found(DISCOVERIES, id, { at })` from the shared discovery module at these three moments. The child sees a slip of paper with the reason; the child never sees points or a number. The numbers in brackets are the weights in the ledger and stay in code.
+
+- **`storm.assume` (noticing, 5).** Awarded once, when the child has lifted the "Small print" flap on three different ideas. `at` is the third flap. The `why` sentence must say that the child read Popper's small print and found the guesses behind its ideas. The `clue` sentence must say that every ticket has a flap, and send the child to lift more of them.
+- **`storm.combine` (testing, 5).** Awarded once, when the rail holds parts from at least two different ideas at the same moment. `at` is the rail. The `why` sentence must say that the child kept parts from more than one of Popper's ideas. The `clue` sentence must send the child to look at the parts of more than one idea before the rail is full.
+- **`storm.reject` (improving, 10).** Awarded once, when the child throws out an idea whose ticket already carries a true stamp, "Breaks your rule" or "Misses your rule", that the child put there. `at` is the ticket as it flies to the string. The `why` sentence must say that the child found the rule an idea breaks and then threw the idea out. The `clue` sentence must say to point to the part that breaks a rule on the brief before throwing an idea out.
+
+In the "My discoveries" book this level's heading is "Idea Storm", with these three lines in this order.
 
 ## The record
 
@@ -77,19 +97,21 @@ Field `storm`: `{ flaps: [ ideas ], stamps: { idea: [ rules ] }, rail: [ up to e
 
 ## Sounds
 
-The muffled fair outside and Popper's hum; six quick "pock" sounds and six small bounces for the storm; the creak of the turntable; a paper flick for the flap; a soft "tink" as a part goes onto a hook; each part's own small sound when it is picked; the thump of the stamp; the slide whistle and a far soft "flump" for an idea thrown out; Mango's "mrrp"; the chime of the Spark Tube.
+The muffled fair outside and Popper's hum; six quick "pock" sounds and six small bounces for the storm; the creak of the turntable; a paper flick for the flap; a soft "tink" as a part goes onto a hook; each part's own small sound when it is picked; the thump of the stamp; the slide whistle and a far soft "flump" for an idea thrown out; Mango's "mrrp". The sounds of a discovery are the shared module's own.
 
 ## The four counts expected
 
-Presses that only move on: 2. Decisions: at least 8 (parts taken, rules pointed at and ideas thrown out), usually 12 to 15. Longest wait: 6 seconds, the storm. First action: within 3 seconds.
+Presses that only move on: 2. Presses on instruction pages: 3 in a straight play. Decisions: at least 8 (parts taken, rules pointed at and ideas thrown out), usually 12 to 15. Longest wait: 6 seconds, the storm. First press: within 3 seconds.
 
 ## The sample path for `play.mjs`
 
-Post the brief and pull the lever. On Rocket Kennel 3000: lift the flap, say the kennel pod breaks "gentle" (not true), say the rocket boosters break "quiet" (true), take the kennel pod, throw the idea out. On the Sky Sausage: lift the flap, take the balloon bunch and the wicker basket. On the Boing-o-matic: say the giant spring breaks "gentle", take the safety strap, throw it out. On the Stair Muncher: lift the flap, say the stair crawler breaks "stairs free", take the stair crawler and the tin tub. On the Magic Carpet: take the cushion. On the Bucket Hoist: lift the flap and take the rope hoist. Bring Rocket Kennel 3000 back from the string and throw it out again. Go on. With `--again`: fill all eight hooks and try a ninth; try to go on with no way up.
+Post the brief and pull the lever. Read the three pages, pressing "Back" once and picking a part on the third. On Rocket Kennel 3000: lift the flap, say the kennel pod breaks "gentle" (not true), say the rocket boosters break "quiet" (true), take the kennel pod, throw the idea out. On the Sky Sausage: lift the flap, take the balloon bunch and the wicker basket. On the Boing-o-matic: say the giant spring breaks "gentle", take the safety strap, throw it out. On the Stair Muncher: lift the flap, say the stair crawler breaks "stairs free", take the stair crawler and the tin tub. On the Magic Carpet: take the cushion. On the Bucket Hoist: lift the flap and take the rope hoist. Bring Rocket Kennel 3000 back from the string and throw it out again. Go on. With `--again`: fill all eight hooks and try a ninth; try to go on with no way up. With `--return`: play the level a second time, use "Skip the instructions", and check that no discovery is awarded twice.
+
+The play script is written with the level and kept up with it, as section 6 of the rules says.
 
 ## Names for `?at=`
 
-`open`, `storm`, `front1`, `stamp`, `rail`, `end`.
+`open`, `post`, `storm`, `storm.1`, `storm.2`, `storm.3`, `judge`, `front1`, `flap`, `pick`, `rule`, `stamp`, `out`, `rail`, `end`. Every step and every instruction page can be opened alone.
 
 ## Finished when
 
@@ -98,6 +120,9 @@ Post the brief and pull the lever. On Rocket Kennel 3000: lift the flap, say the
 - The ticket, the flap, the stamps, the brief card, the rail, the string and Juno's speech bubble never lie over one another or over the front model, with six stamps on one ticket and eight parts on the rail.
 - The storm takes 6 seconds and no more, and Florence's box is never empty during it.
 - Florence's counts in steps 4 and 7 equal the counter and the record.
+- The three discoveries are awarded once each on the sample path, and each slip, pictured at the moment it appears, covers nothing that can be pressed. Juno's speech bubbles cover nothing that can be pressed either.
+- No instruction page changes by itself in 30 seconds, and the `point()` rings ring their targets and stay on the screen at both sizes.
+- At every step exactly one thing has the turning outline, chosen as step 4 says, or none while the child is choosing. Nothing glows, and nothing that only tells has a pill, a box or an outline.
 
 ## The three things most likely to go wrong
 
