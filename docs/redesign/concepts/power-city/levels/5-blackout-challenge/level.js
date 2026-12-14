@@ -83,10 +83,14 @@ const W = {
   dawn: 'The wind is back, at the late end of the Forecaster\'s band. Bring the city back. Click each place that is waiting.',
   strip: 'Here is your night, from 21:00 to first light.',   // added
   nell: 'Nell says the plants had a dark night and will be a day late.', daraAfter: 'Coach Dara says the match will be finished tomorrow.',
+  // (WORDS-BACKLOG, Added 14 December, E) form 1 when the child changed the plan in this night, form 2 when nothing was changed
   last: 'The Forecaster guessed an easy night. The real night was a storm. You saw the difference, and you changed the plan.',
+  lastKept: 'The Forecaster guessed an easy night. The real night was a storm. You saw the difference, and you kept your plan as it was.',
   tryB: 'Try the night again', keepB: 'Keep this night', mapB: 'Back to the city map',
   toEast: 'Look out of the east window', toWest: 'Look out of the west window', notSure: 'not sure', jarsWord: 'jars',
   // the names that stand beside the rings (added: the brief asks for a name beside each ring and does not give them)
+  // (WORDS-BACKLOG, Added 14 December, B) the places as they stand inside a sentence; the plates keep W.names
+  inNames: { hospital: 'the hospital', homes: 'the homes', water: 'the water tower', trams: 'the tram depot', glasshouses: 'the glasshouses', wheel: 'the Big Wheel', stadium: 'the stadium', turbines: 'the turbines', jarHall: 'the Jar Hall' },
   names: { hospital: 'Hospital', homes: 'Homes', water: 'Water tower', trams: 'Tram depot', glasshouses: 'Glasshouses', wheel: 'Big Wheel', turbines: 'Turbines', stadium: 'Stadium', jarHall: 'Jar Hall' },
 };
 
@@ -465,7 +469,10 @@ async function resultStep(Nn) {
   const pics = [...STRIP.querySelectorAll('img')].map((im) => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()));
   await Promise.all([sleep(1.6), animsDone(STRIP), ...pics]); resultEl = paper; band();
   const people = []; if (Nn.lampsWaitedAll) people.push(W.nell); if (Nn.stadiumWaited) people.push(W.daraAfter);
-  await animsDone(paper); say(...people, W.last);
+  // (14 Dec 2026, E) the plan counts as changed when any place was asked to wait or the Old Engine was started in any part of this night; this is read
+  // from what the night already records (tryWaits, tryEngine), and nothing new is stored
+  const changed = tryWaits.some((w) => w && Object.values(w).some(Boolean)) || tryEngine.some(Boolean);
+  await animsDone(paper); say(...people, changed ? W.last : W.lastKept);
   const t = { waits: tryWaits.slice(1, 4).map((w) => ({ ...w })), engine: tryEngine.slice(1, 4).map(Boolean), jars: Nn.jars, dark: Nn.dark.map((i) => N.HOURS[i]), tram: Nn.tramHour, engineParts: Nn.engineParts, pics: curStrip.slice() };
   tries.push(t); writeRec((r) => { r.night = { ...(r.night || {}), tries: tries.map(slim) }; });
   if (Nn.dark.length === 0 && Nn.engineParts === 0) award(DISCOVERIES, 'blackout.night', { at: STRIP });
@@ -515,7 +522,7 @@ async function intro() {
 const pracUse = () => N.NEVER + N.WAITABLE.filter((k) => !waits[k]).length - (engineOn ? N.ENGINE : 0);
 const pracEls = () => [...N.WAITABLE.map((k) => RING[k].r), ENG];
 // the names of the places that waited, as the level already names them (NEW-WORDS.md: the writer may give them as they sit inside a sentence)
-const placeList = (ks) => { const n = ks.map((k) => W.names[k]); return n.length < 2 ? n.join('') : `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}`; };
+const placeList = (ks) => { const n = ks.map((k) => W.inNames[k]); return n.length < 2 ? n.join('') : `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}`; };
 function prSetup() { RIB.classList.add('away'); setClock(20); counter = W.practice; setJ(3, true); waits = { trams: false, glasshouses: false, wheel: false, stadium: false }; engineOn = false; city.setEngine(0);
   darkNow = false; hospitalBattery = false; lights(true); flows(); drawEngine(); band(); }
 function prReset() { RIB.classList.remove('away'); setJ(N.START, true); waits = { trams: false, glasshouses: false, wheel: false, stadium: false }; engineOn = false; city.setEngine(0); snd.engine(false);

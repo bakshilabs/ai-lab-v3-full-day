@@ -58,3 +58,5 @@ The builder of the second pass put in every sentence of `WORDS-BACKLOG.md` (W1 t
 ### 9. Closing question 3, the names in the reply (W66, to check)
 
 - **Where.** `levels/6-closing/debrief-pc.js`, `THE`. W66 gives the example "the glasshouses and the trams waited". For the other two places the builder used "the Big Wheel" (as in W62) and "the stadium". The writer should confirm or replace these two.
+
+Items 6 to 9 above were answered by the writer on 14 December (`WORDS-BACKLOG.md`, "Added 14 December", A to D) and are now in the game.

@@ -32,7 +32,7 @@ const W = {
   p1: 'Kit looks after the sun terraces and the turbines. The rack on her deck shows how many jars the sky would fill.',
   p2: 'For a moment, you are the weather. Drag the cloud, pull the windsock, or click the sun and moon, then watch the jars.',
   t: ['Find a sky that fills all ten jars.', 'Find a sky that fills no jars at all. The sun and the wind both have to stop giving.', 'Make a storm in daylight, and look at what the turbines do.'],
-  cards1: "The Forecaster has guessed tomorrow's sky in four parts.", cards2: 'For each part, say how many jars it will fill. Click a jar to fill the rack up to there. You can set the sky above to try things out.',
+  cards1: 'The Forecaster has guessed tomorrow’s sky in four parts.', cardsSway: 'A part that sways and says “not sure” is a part the Forecaster cannot guess well.', cards2: 'For each part, say how many jars it will fill. Click a jar to fill the rack up to there. You can set the sky above to try things out.',
   backB: 'Put the sky back',
   t1done: 'Ten jars. That takes clear sun and a strong wind together.',
   t2calm: 'No jars at all. It is night, and there is no wind.', t2storm: 'No jars at all. It is night, and in a storm the turbines stop.',
@@ -396,7 +396,7 @@ function cardsStep() {
   const back = btnEl(W.backB, 'sun skyback', putSkyBack);
   const after = () => { if (step !== 'cards') return; says([W.cards2]); setTray([row, back]); };
   if (cardsStep.told) { after(); return; } cardsStep.told = true;
-  pages([{ say: [W.cards1] }], { say: says, tray: (els) => setTray([row, ...els]), button: (l, c, f) => btnEl(l, c, f), last: INS.next }).then(after); }
+  pages([{ say: [W.cards1, W.cardsSway], show: () => point(row), hide: () => point(null) }], { say: says, tray: (els) => setTray([row, ...els]), button: (l, c, f) => btnEl(l, c, f), last: INS.next }).then(after); }
 // (section 5.2, point 5) a way back: the cloud, the windsock and the sun and moon go back to the level's starting sky
 function putSkyBack() { if (step !== 'cards' || !handlesOn) return; acted(); snd.rustle(); disarm(); if (night !== START_SKY.night) setNight(START_SKY.night);
   snapWind(START_SKY.windStop); changed('wind'); const c0 = [cu, cv]; tw(0.8, (k) => { cu = mix(c0[0], START_SKY.cu, k); cv = mix(c0[1], START_SKY.cv, k); }).then(() => changed('cloud')); }

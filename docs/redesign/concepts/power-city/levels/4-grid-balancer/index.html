@@ -56,9 +56,9 @@
   .paper { pointer-events: auto; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .4)); z-index: 2; }
   .paper.curl { animation: curl .5s ease; } @keyframes curl { 30% { transform: translateY(-3px) skewX(-2deg); } 70% { transform: translateY(1px) skewX(1deg); } }
   .paper.lift { margin-top: -2px; }
-  .ribbon { height: 52px; overflow: hidden; opacity: 0; transition: opacity .6s; z-index: 2; }
+  .ribbon { height: 72px; overflow: hidden; opacity: 0; transition: opacity .6s; z-index: 2; }
   .ribbon.on { opacity: 1; pointer-events: auto; }
-  .rcard { position: absolute; left: 0; top: 2px; display: flex; gap: 4px; align-items: center; width: 186px; height: 46px; padding: 2px 6px 2px 3px; background: var(--pale); border: 2px dashed #8f97a8; border-radius: 8px; box-shadow: 0 2px 6px rgba(0, 0, 0, .3); font: 700 14px/1.1 var(--ui-body); color: #3a4258; pointer-events: auto; transition: opacity .4s; }
+  .rcard { position: absolute; left: 0; top: 2px; display: flex; gap: 4px; align-items: center; width: 186px; height: 66px; padding: 2px 6px 2px 3px; background: var(--pale); border: 2px dashed #8f97a8; border-radius: 8px; box-shadow: 0 2px 6px rgba(0, 0, 0, .3); font: 700 14px/1.1 var(--ui-body); color: #3a4258; pointer-events: auto; transition: opacity .4s; }
   @media (max-width: 1100px) { .rcard { width: 172px; } }
   .rcard .tilt { width: 34px; height: 28px; flex: none; }
   .rcard.unsure { animation: sway 2.6s ease-in-out infinite; box-shadow: 0 0 0 5px rgba(255, 255, 255, .45), 0 0 16px 6px rgba(255, 255, 255, .55); }
@@ -131,10 +131,10 @@
   .tapb { height: 56px; min-height: 56px; box-sizing: border-box; }
   /* backlog plan section 7.1, point 2: the plates are a little taller so that two lines ("Leave the jars") sit whole inside, also when pressed down */
   .tapb { height: 62px; min-height: 62px; line-height: 1.0; padding: 2px 6px 6px; }
-  .ribbon { height: 52px; box-sizing: border-box; background: rgba(244, 241, 232, .92); border-top: 2px dashed #8f97a8; }
+  .ribbon { height: 72px; box-sizing: border-box; background: rgba(244, 241, 232, .92); border-top: 2px dashed #8f97a8; }
   /* PROUD-PLAN round 2, item 5.1: the word "Now" stands to the right of the "now" line, under the roll, where no card ever lies */
   .nowm { transform: none; align-items: flex-start; }
-  .nowm::before { left: -1.5px; height: 52px; }
+  .nowm::before { left: -1.5px; height: 72px; }
   .nowm b { margin: 14px 0 0 8px; }
   /* backlog plan section 7.3: during an evening with the forecast the "Now" marker stands at the left edge of the card of the hour that is running
      and steps from card to card; its word stands just above that card, at the foot of the paper roll, and its line runs down the card's left edge */
@@ -158,8 +158,8 @@
   .rcard:has(.real) .tilt { display: none; }
   /* the card cannot grow downwards (it stands at the foot of the picture), so on this one card the guessed words are set a little smaller and the bright line
      sits on one line; no word is shortened */
-  .rcard:has(.real) > span { font-size: 12.5px; }
-  .rcard .real { flex-basis: 100%; white-space: nowrap; font: 800 13px/1.1 var(--ui-display); color: var(--ui-ink, #1f2a44); background: #fff; border-radius: 4px; padding: 0 3px; }
+  .rcard:has(.real) > span { font-size: 14px; }
+  .rcard .real { flex-basis: 100%; white-space: normal; font: 800 14px/1.1 var(--ui-display); color: var(--ui-ink, #1f2a44); background: #fff; border-radius: 4px; padding: 0 3px; }
   .rcard.past:has(.real) { opacity: 1; } .rcard.past:has(.real) > span { opacity: .45; }
   /* section 7.1, point 6: the "Pause" button in the band */
   .tray .btn.pause { min-width: 120px; }

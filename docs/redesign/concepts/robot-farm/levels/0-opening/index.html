@@ -14,6 +14,6 @@
 <body>
 <script type="module" src="level.js"></script>
 <!-- what can be pressed has the waiting effects, and what only tells is plain words (docs/redesign/CLICKABLE-AND-CLUTTER.md; farm/click.js) -->
-<script type="module">import { clickSetup } from '../../farm/click.js'; clickSetup({ level: 'opening', titleWhen: () => !['map', 'journey', 'landing'].includes(window.farm.step) });</script>
+<script type="module">import { clickSetup } from '../../farm/click.js'; clickSetup({ level: 'opening', title: '' });   /* (backlog plan 2.2) the shared title beat takes the place of the three-second title */</script>
 </body>
 </html>

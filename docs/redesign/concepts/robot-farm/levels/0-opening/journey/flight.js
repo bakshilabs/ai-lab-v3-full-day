@@ -9,6 +9,10 @@ import { newScene, plate, cam, drawSky, SPEED, THREE } from '../../../../level-k
 import { B, group } from '../../../../level-kit/blocks.js';
 import { buildWorld, TOWNS, wx, wz, ecoTree } from '../../../../city-streets/journey/world.js';
 import { airTaxi } from '../taxi.js';
+// (backlog plan 2) the shared world: which towns are finished (world/state.js), the arrival on the map and the map's look (world/arrive.js)
+import { worldState } from '../../../../world/state.js';
+import { arrive, mapLook } from '../../../../world/arrive.js';
+const WS = worldState('robot'), DONE = WS.done;
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, mix3 = (p, q, k) => p.map((v, i) => v + (q[i] - v) * k);
 const smooth = (t) => { t = clamp(t); return t * t * t * (t * (t * 6 - 15) + 10); };
@@ -42,11 +46,12 @@ function makeWay(pts) { const N = 400, P = []; const cr = (a, b, c, d, t) => 0.5
   return { total, at(u) { const s = clamp(u) * total; let i = 1; while (i < L.length - 1 && L[i] < s) i++; const k = (s - L[i - 1]) / Math.max(1e-6, L[i] - L[i - 1]), a = P[i - 1], b = P[i];
     return { x: lerp(a[0], b[0], k), z: lerp(a[1], b[1], k), h: Math.atan2(b[0] - a[0], b[1] - a[1]) }; } }; }
 
-export function makeJourney({ words, colour, onWords, onHand }) {
+export function makeJourney({ words, colour, onWords, onHand, wait = false, note = () => {}, arrived = () => {}, onGo = null }) {
   const W = words, A = LOOK.from, Z = LOOK.to, HALF = 70;
   const s = newScene(HALF, { skies: [A.sky, Z.sky, Z.sky], haze: A.haze, sunColour: A.sunColour, sunPower: A.sunPower, lightPower: A.lightPower, sun: SUN, skyLight: '#c9c4e8', groundLight: '#b89a84' });
   Object.assign(s, { still: true, minAspect: 1.7, bloom: 0.55, eye: [0, 100, 100], at: [0, 0, 0], fov: 40 });
-  const g = s.g, world = buildWorld(g, { done: ['eco', 'roads', 'sky'] });
+  // (backlog plan 2.1) City Streets has its own plot and clock tower (streets: true), and the finished towns come from the device
+  const g = s.g, world = buildWorld(g, { done: DONE, streets: true });
   world.marks.robot.visible = false;              // the map's small pale picture of the farm gives way to the farm in full colour (below)
   buildFarmToken(g);
   // (proud plan O1) the dawn light on the farm's plot (see FARM_LIGHT above): no fall-off with distance (decay 0), a cone that just covers the plot
@@ -60,7 +65,10 @@ export function makeJourney({ words, colour, onWords, onHand }) {
 
   // ---- the signs of the towns: the finished ones have a tick, and Robot Farm is marked as next (it is not yellow: only the band's button is pressed)
   const SIGNS = { roads: [10, 30, -40], eco: [-150, 30, -2], power: [-300, 26, -34], sky: [-214, 30, -58], fest: [-81, 22, -40], resc: [-56, 18, 56], surp: [-214, 16, 84], inv: [-30, 18, -150], rock: [34, 30, -170], port: [52, 24, 50], wild: [-150, 24, 116], robot: [-346, 26, 74] };
-  const signs = TOWNS.map((t) => { const done = ['eco', 'roads', 'sky'].includes(t.id), next = t.id === 'robot', [x, , z] = world.labelAt(t), at = SIGNS[t.id] || [x, 22, z];
+  // (backlog plan 2.1) the City Streets sign stands over the clock tower (world/README.md: about [wx(25), y, wz(-6)]); only the six towns of chapter 1 have a sign
+  SIGNS.roads = [wx(25), 34, wz(-6)];
+  const SIX = TOWNS.filter((t) => t.n <= 6);
+  const signs = SIX.map((t) => { const done = DONE.includes(t.id), next = t.id === 'robot', [x, , z] = world.labelAt(t), at = SIGNS[t.id] || [x, 22, z];
     const p = plate(s, '', at, `town${done ? ' done' : ''}${next ? ' next' : ''}`); p.el.innerHTML = `<b>${t.n}</b>${t.name}${done ? `<em>${W.done}</em>` : ''}${next ? `<em>${W.nextTown}</em>` : ''}`; return p; });
 
   // ---- the taxi on the pad beside the Sky Tower -------------------------------------------------------------------------------------------------
@@ -100,7 +108,7 @@ export function makeJourney({ words, colour, onWords, onHand }) {
   const box = document.getElementById('plates');
   // When a sign moved in this way would lie over a more important sign (Robot Farm first, then the finished towns, then the others), it is not shown,
   // as on a printed map where a small name gives way to a big one: a sign is never drawn over another one.
-  const RANK = ['robot', 'eco', 'roads', 'sky'], order = TOWNS.map((t, i) => [t, i]).sort((a, b) => ((RANK.indexOf(a[0].id) + 1) || 99) - ((RANK.indexOf(b[0].id) + 1) || 99)).map(([, i]) => i);
+  const RANK = ['robot', 'eco', 'roads', 'sky'], order = SIX.map((t, i) => [t, i]).sort((a, b) => ((RANK.indexOf(a[0].id) + 1) || 99) - ((RANK.indexOf(b[0].id) + 1) || 99)).map(([, i]) => i);
   function keepSignsIn() { if (!box) return; const v = box.getBoundingClientRect(), pad = 6, top = 76, placed = [];
     for (const i of order) { const el = signs[i].el; if (el.style.display === 'none') continue; const mx = parseFloat(el.style.marginLeft) || 0, my = parseFloat(el.style.marginTop) || 0, r = el.getBoundingClientRect();
       const L = r.left - mx, R = r.right - mx, T = r.top - my, B = r.bottom - my; let dx = 0, dy = 0;
@@ -115,13 +123,19 @@ export function makeJourney({ words, colour, onWords, onHand }) {
         for (const s of tries) { const n = { l: q.l, r: q.r, t: q.t + s, b: q.t + s + h }; if (fits(n) && !hits(n)) { dy += s; q = n; o = null; break; } } }
       el.style.marginTop = `${Math.round(dy)}px`;
       el.style.visibility = o ? 'hidden' : ''; if (!o) placed.push(q); } }
-  s.tick = (t, dt) => { keepSignsIn(); dt = Math.min(0.25, lastT ? t - lastT : 0) * SPEED; lastT = t; world.tick(t); taxi.tick(t, dt / SPEED); if (going && !held && !handed) setT(Math.min(TIMES.hand, T + dt)); };
+  // (backlog plan 2.2) the shared arrival: the clouds part, the finished towns appear in turn with the ribbon of light, and Robot Farm's sign pops last.
+  // The map has the shared look (world/arrive.js MAP_LOOK) while it waits; the flight's own dawn look takes over at the press.
+  const SIGN_ID = {}; SIX.forEach((t, i) => { SIGN_ID[t.id] = signs[i]; });
+  const arr = arrive({ THREE, scene: s, world, signs: (id) => SIGN_ID[id] || null, state: WS, note, wait, done: () => { const p = SIGN_ID.robot; if (p && onGo) { p.el.classList.add('tap'); p.el.onclick = () => onGo(); } arrived(); } });
+  s.tick = (t, dt) => { keepSignsIn(); const dt0 = dt; dt = Math.min(0.25, lastT ? t - lastT : 0) * SPEED; lastT = t; world.tick(t); arr.tick(t, dt0 || dt / SPEED || 0); if (!going) mapLook(s, { drawSky }); taxi.tick(t, dt / SPEED); if (going && !held && !handed) setT(Math.min(TIMES.hand, T + dt)); };
   setT(0);
   const api = { s, TIMES, get T() { return T; }, get going() { return going; }, get handed() { return handed; },
     setOff() { if (going) return false; going = true; setT(0.0001); return true; },
     // for checking only: shows the journey as it is t seconds after the press, and holds it there
     jump(t) { going = true; held = true; setT(t); }, release() { held = false; },
-    signAt: (id) => signs[TOWNS.findIndex((t) => t.id === id)] };
+    signAt: (id) => SIGN_ID[id] || null, arr, world,
+    // for checking only (backlog plan 2.2): the taxi's heading and the camera's heading, in radians, at the moment shown
+    headings: () => ({ taxi: T0.rotation.y, cam: Math.atan2(s.at[0] - s.eye[0], s.at[2] - s.eye[2]) }) };
   return api;
 }
 

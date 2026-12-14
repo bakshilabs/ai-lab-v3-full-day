@@ -127,13 +127,18 @@ body.pc-debrief #ov > .port, body.pc-quiz #ov > .port, body.pc-debrief #ov > svg
 .pc-fcard { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; background: #fffdf6; border: 1px solid #ddd2b8; border-radius: 8px; opacity: .92; }
 .pc-fcard b { font: 800 17px/1 var(--ui-display); color: var(--ui-ink); font-variant-numeric: tabular-nums; }
 .pc-q .dq-ev svg.pc-wi { width: 40px; height: 26px; max-height: none; stroke: #8d97ab; }
-.pc-fcband { position: absolute; left: calc(50% - 3px); right: -2px; bottom: 0; height: 26px; display: flex; align-items: center; justify-content: center; border-radius: 13px; background: rgba(176, 140, 90, .22); }
-.pc-fcband span { font: 800 16px/1 var(--ui-body); color: #8a3d12; }
+/* (14 Dec 2026) "not sure" is only told, so it is plain words with no pill, box or outline: italic, under the 3:00 and 5:00 cards, with the level's
+   gentle sway (as the Watch Room draws it in Blackout Challenge) */
+.pc-fcband { position: absolute; left: calc(50% - 3px); right: -2px; bottom: 0; height: 26px; display: flex; align-items: center; justify-content: center; }
+.pc-fcband span { font: italic 800 16px/1 var(--ui-body); color: #8a3d12; display: inline-block; animation: pcSway 2.6s ease-in-out infinite; }
+@keyframes pcSway { 0%, 100% { transform: rotate(-2.2deg); } 50% { transform: rotate(2.2deg); } }
+@media (prefers-reduced-motion: reduce) { .pc-fcband span { animation: none; } }
 .pc-q3r { display: flex; flex-direction: column; gap: 8px; }
 .pc-who { display: flex; align-items: flex-start; gap: 8px; }
 .pc-face { flex: none; display: block; transform-origin: center bottom; }
 .pc-q .dq-ev .pc-face svg { width: 52px; height: 52px; max-height: none; }
 .pc-chose { display: flex; flex-wrap: wrap; gap: 4px; min-height: 0; }
+.pc-chose .pc-none { font: 700 16px/1.25 var(--ui-body); color: var(--ui-ink); }   /* (14 Dec 2026) plain words, no box, no mark */
 .pc-q .dq-ev .pc-chose svg.pc-place { width: 44px; height: 43px; }
 
 @media (prefers-reduced-motion: reduce) { .pc-go, .pc-tap, .pc-light, .pc-hopper, .pc-spic, .pc-nod { animation: none !important; } .pc-bead { opacity: 1; } }

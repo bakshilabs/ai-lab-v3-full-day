@@ -28,7 +28,9 @@ const OTHER = { colour: 'violet', done: [0, 1, 2, 3, 4, 5], weather: { days: [{ 
 // dark, a night in which the homes went dark at 1:00 and 3:00 (question 2, form B)
 const LIT = { ...SAMPLE, night: { tries: [{}], kept: 0, waits: [{ trams: true, glasshouses: true, wheel: true, stadium: true }, { trams: true, glasshouses: true, wheel: true }, { glasshouses: true, wheel: true }], engine: [false, false, true], engineUsed: true, dark: [], ranOut: false, tram: 7, waited: ['trams', 'glasshouses', 'wheel', 'stadium'] } };
 const DARK = { ...SAMPLE, night: { tries: [{}, {}], kept: 1, waits: [{}, { glasshouses: true }, {}], engine: [false, false, false], engineUsed: false, dark: [1, 3], ranOut: true, tram: 6, waited: ['glasshouses'] } };
-export const recordFor = (which, own) => (which === 'sample' ? SAMPLE : which === 'poor' ? POOR : which === 'other' ? OTHER : which === 'lit' ? LIT : which === 'dark' ? DARK : which === 'none' ? {} : own);
+// (14 Dec 2026) for checking only: a night in which the child asked no place to wait (question 3's words for nothing waited)
+const NOWAIT = { ...SAMPLE, night: { tries: [{}], kept: 0, waits: [{}, {}, {}], engine: [false, false, false], engineUsed: false, dark: [1, 3], ranOut: true, tram: 6, waited: [] } };
+export const recordFor = (which, own) => (which === 'nowait' ? NOWAIT : which === 'sample' ? SAMPLE : which === 'poor' ? POOR : which === 'other' ? OTHER : which === 'lit' ? LIT : which === 'dark' ? DARK : which === 'none' ? {} : own);
 
 // Weather Watch's first day, copied from levels/2-weather-watch/level.js (DAYS[0], SUN, WIND and jarsOf; the four lines under the pictures are from
 // QUIZ-WORDS.md item 3). Do not change them here without changing them there. The best guesses are 8, 6, 5 and 4, and the real day 8, 6, 3 and 2.
@@ -208,7 +210,7 @@ export function columns(F, col, happened) {
       // (PROUD-PLAN round 2, item 8) the joining word is shown once, as the large word between the two cards, so the second card's sentence is shown
       // without it (it was "but the Old Engine …" / "and the Old Engine …"); the writer's words (WORDS-WRITTEN.md 4, 9 Dec 2026) begin it with a capital
       { id: 'engine', pic: engine(F.engineParts), text: F.engineParts ? (F.engineParts === 1 ? 'The Old Engine ran in 1 part of the night and made pollution.' : `The Old Engine ran in ${F.engineParts} parts of the night and made pollution.`) : 'The Old Engine never ran.' }]; }
-  const c = [F.battery ? { id: 'battery', pic: jars(F.levels, col), big: jars(F.levels, col, true), text: `In the Jar Hall you saved spare power for the evening. ${F.wasted === 0 ? 'No jars were wasted.' : F.wasted === 1 ? '1 jar was wasted.' : `${F.wasted} jars were wasted.`}` } : { empty: true, text: notPlayed('Battery Boss') },
+  const c = [F.battery ? { id: 'battery', pic: jars(F.levels, col), big: jars(F.levels, col, true), text: `In the Jar Hall you saved spare power for the evening. ${F.wasted === 0 ? 'No light spilled away.' : F.wasted === 1 ? 'Light for 1 jar spilled away.' : `Light for ${F.wasted} jars spilled away.`}` } : { empty: true, text: notPlayed('Battery Boss') },
     F.night ? { id: 'tries', pic: strip(F.strip, F.tries), text: F.tries > 1 ? `You tried the storm night ${F.tries} times and kept this one.` : 'You kept your first try of the storm night.' } : { empty: true, text: notPlayed('Blackout Challenge') }];
   return [{ key: 'happened', heading: 'What happened', cards: a }, { key: 'tradeoff', heading: 'The important trade-off', cards: b, join: b.length > 1 ? join : '' }, { key: 'did', heading: 'What you did', cards: c }]; }
 
@@ -264,7 +266,7 @@ export function questions(F, col) {
     <div class="pc-q3l">${fcRibbon()}</div>
     <div class="pc-q3r"><span class="pc-who"><span class="pc-face pc-nod">${face('bao')}</span><span class="pc-cap">Nurse Bao says the hospital can never wait. People there need its machines all night.</span></span>
       <span class="pc-who"><span class="pc-face pc-nod">${face('dara')}</span><span class="pc-cap">Coach Dara says the match can be finished tomorrow afternoon if the lights must go off. The way out has its own lamps.</span></span>
-      <span class="pc-chose">${chose.map((k) => `<span class="pc-hopper pc-bowed">${placeIcon(k, col, true)}</span>`).join('')}</span></div></div></div>`;
+      <span class="pc-chose">${played && !chose.length ? `<span class="pc-none">${esc('You asked no place to wait in the storm.')}</span>` : chose.map((k) => `<span class="pc-hopper pc-bowed">${placeIcon(k, col, true)}</span>`).join('')}</span></div></div></div>`;   // (WORDS-BACKLOG, Added 14 December, C)
   const q3 = { kind: 'words', ask: 'The Forecaster could not tell you one of these things. Which one?',
     evidence: { pic: ev3, move: (el) => { el.querySelectorAll('.pc-nod').forEach((x) => restart(x)); el.querySelectorAll('.pc-bowed').forEach((x, i) => later(700 + i * 300, () => restart(x))); } },
     answers: [{ text: 'How much wind the storm would bring.' }, { text: 'Which places should wait.' }, { text: 'When the storm might ease.' }], right: 1,

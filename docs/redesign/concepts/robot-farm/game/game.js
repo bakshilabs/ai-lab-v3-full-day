@@ -26,6 +26,8 @@ import { playPiece, isOn as musicOn, setOn as setMusic, hush, playing as musicNo
 // (docs/redesign/CLICKABLE-AND-CLUTTER.md, owner 7 Dec 2026; the shared effects are ../../pressable/, Robot Farm's use of them ../farm/click.js)
 import { cornerButton, showTitle } from '../../pressable/pressable.js';
 import { clickSetup } from '../farm/click.js';
+import { discoveries } from '../../discovery/discovery.js';
+import { DISCOVERIES } from '../farm/discoveries.js';
 
 // ---- music (DIRECTION.md section 9) ----------------------------------------------------------------------------------------------------------
 // The owner has not chosen music for Robot Farm. Until the owner does, the game reuses three of the four pieces the owner chose for Eco Town, through
@@ -162,6 +164,9 @@ const mapBtns = document.createElement('div'); mapBtns.className = 'rf-mapbtns';
 const musicWords = () => (musicOn() ? 'Music on' : 'Music off');
 const musicBtn = btn(musicWords(), 'small', () => { setMusic(!musicOn()); musicBtn.textContent = musicWords(); });
 mapBtns.append(btn(W.reset, 'small', () => askReset()), musicBtn);
+// (backlog plan 8; discovery/README.md) "My discoveries" is put first in the row by the module; the glass shows in the map's band, and the fact card
+// arrives on the map when it has just been unlocked
+const disc = discoveries(DISCOVERIES, { map: mapBtns, button: (label, kind, onClick) => btn(label, kind === 'sun' ? 'sun' : 'small', onClick), names: LEVELS.map((l) => l.name), finished: () => has(LEVELS.length - 1) });
 let titled = false;
 
 // ---- the camera of the map: a high corner in the south-west, looking north-east across the yard (DIRECTION.md section 7) -----------------------
@@ -529,14 +534,14 @@ const holdForPicture =() => new Promise((go) => { if (!window.game.hold) return 
 let arrivals = 0;
 const wait = (sec) => tw(sec, () => {});
 function finishArrival(rec) { busy = false; window.game.arriving = false; if (!map) return; map.marks.set(rec, played); for (const g of Object.values(map.marks.groups)) g.scale.set(1, 1, 1); setTime(timeOf(played));
-  for (const sg of map.signs) sg.key = ''; styleSigns(map); ui({ step: W.title, say: florence(played, rec), tray: [], over: '' }); requestAnimationFrame(() => requestAnimationFrame(unclutter)); showSigns(true); guardUntil = performance.now() + 600; window.game.mapShown++; air(); music(); }
+  for (const sg of map.signs) sg.key = ''; styleSigns(map); ui({ step: W.title, say: florence(played, rec), tray: [], over: '' }); disc.refresh(); requestAnimationFrame(() => requestAnimationFrame(unclutter)); showSigns(true); guardUntil = performance.now() + 600; window.game.mapShown++; air(); music(); }
 
 // the two quiet buttons at the top right of the map
 // "AI Lab start page" goes four folders up, as City Streets and Sky Routes do; on the AI Lab site that is where the start page is expected
 // (they are now the small buttons at the top right of the map, made once at the top of this file; corner() keeps the music words up to date)
 function corner() { musicBtn.textContent = musicWords(); }
 function askReset() { if (busy) return; const a = $('ask'); a.hidden = false; a.querySelector('.row').replaceChildren(btn(W.resetYes, '', newGame), btn(W.resetNo, 'sun', () => { a.hidden = true; })); }
-function newGame() { $('ask').hidden = true; played = []; saveGame(); writeRecord(null); open(0, '', true); }
+function newGame() { $('ask').hidden = true; played = []; saveGame(); writeRecord(null); disc.reset(); open(0, '', true); }
 
 // ---- the picture books (DIRECTION.md section 7: they can be clicked on the map to see the child's own examples, page by page) -----------------------
 function bookRobots(list = played) { return ['pip', 'digby', 'fern', 'drip'].filter((r, k) => list.includes([1, 2, 3, 4][k])); }

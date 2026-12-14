@@ -47,7 +47,10 @@ export function foundStep({ cards = [], say, tray, button, colour = '#16a3a3', f
     const b = button(W.file, 'sun', async () => { b.disabled = true; b.dataset.press = 'off'; root.dataset.foundStep = 'filing';
       // the folder stands in the band, just to the right of the button that filed the cards (the right end of some bands holds a picture)
       const band = document.querySelector('.band') || document.body, folder = mk('div', 'fs-folder', `${FOLDER}<span></span>`); band.appendChild(folder);
-      { const br = band.getBoundingClientRect(), bb = b.getBoundingClientRect(); folder.style.left = `${Math.round(bb.right - br.left + 28)}px`; folder.style.top = `${Math.round(bb.top - br.top + bb.height / 2 - 21)}px`; }
+      { const br = band.getBoundingClientRect(), bb = b.getBoundingClientRect(); folder.style.left = `${Math.round(bb.right - br.left + 28)}px`; folder.style.top = `${Math.round(bb.top - br.top + bb.height / 2 - 21)}px`;
+        // (second builder) where the button stands at the band's right end, the folder stands to its left, so that it stays on the screen
+        // (the line beside the folder, 230 pixels and its gap, is filled in after the cards land, so its width is added here)
+        const fw = folder.getBoundingClientRect().width + 238; if (bb.right - br.left + 28 + fw > br.width - 12) folder.style.left = `${Math.max(12, Math.round(bb.left - br.left - 28 - fw))}px`; }
       const fr = folder.getBoundingClientRect(), fx = fr.left + 28, fy = fr.top + 20;
       for (let i = 0; i < els.length; i++) { const e = els[i], r = e.getBoundingClientRect();
         e.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${fx - (r.left + r.width / 2)}px, ${fy - (r.top + r.height / 2)}px) scale(0.12)`, opacity: 0.2 }], { duration: 520, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' });

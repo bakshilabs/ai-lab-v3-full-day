@@ -253,7 +253,7 @@ const card = matchCard(view, { robot: 'digby' });
 // sits at the top right of the picture.
 function eyeCorner(where) { const band = document.querySelector('.band');
   // (backlog plan 4.3) in the band the window is at full size, at the band's right end, from the start of the level
-  if (where === 'band' && band) { if (eye.el.parentNode !== band) band.append(eye.el); Object.assign(eye.el.style, { top: '8px', bottom: 'auto', left: 'auto', right: '16px', transform: 'none', transformOrigin: 'right center', display: '' }); return; }
+  if (where === 'band' && band) { if (eye.el.parentNode !== band) band.append(eye.el); Object.assign(eye.el.style, { top: '4px', bottom: 'auto', left: 'auto', right: '16px', transform: 'none', transformOrigin: 'right center', display: '' }); return; }
   if (eye.el.parentNode !== view) view.append(eye.el);
   Object.assign(eye.el.style, { transform: '', transformOrigin: '' }, where === 'top' ? { top: '64px', bottom: 'auto', right: '16px' } : { top: 'auto', bottom: '16px', right: '16px' }); }
 const condOf = (c) => ({ mud: c.zone === 'mud', shade: c.zone === 'shade' });
@@ -726,7 +726,7 @@ const farm_ = window.farm = {
 };
 
 // ---- start ----------------------------------------------------------------------------------------------------------------------------------------------------
-setScene(s); start(); layout(); kidsToEdge(); eyeCorner('band'); dig.position.set(XW - 0.9, GY(XW - 0.9, ROWZ[3]), ROWZ[3]); tagTray(); ambience(10);
+setScene(s); start(); glass(DISCOVERIES); layout(); kidsToEdge(); eyeCorner('band'); dig.position.set(XW - 0.9, GY(XW - 0.9, ROWZ[3]), ROWZ[3]); tagTray(); ambience(10);
 requestAnimationFrame(() => requestAnimationFrame(() => $('fade').classList.add('gone')));
 const SUNNY = [['1:6', 'Keep'], ['1:7', 'Keep'], ['1:8', 'Keep'], ['2:6', 'Pull'], ['2:7', 'Pull'], ['2:8', 'Pull']];
 function readyTags(list) { tags.clear(); for (const [k, v] of list) tags.set(k, v); showTags(tags); }
@@ -736,7 +736,7 @@ else if (AT === 'row4' || AT === 'result') { readyTags(SUNNY); cur = { tags: new
   else { lay({ out: new Map([...cur.o.out].filter(([k]) => k.startsWith('3:'))) }); dig.position.set(XW - 0.9, GY(XW - 0.9, ROWZ[4]), ROWZ[4]); eyeCorner('top'); camFn = rowPose; camK = 1; walkers = true; kit.position.copy(kidAt('kit')); mina.position.copy(kidAt('mina')); mode = 'mid';
     sayNow([W.watch]); setTray([]); send4Btn = btn(W.send4, 'sun sendBtn send4', () => sendDigby(4)); send4Btn.dataset.role = 'send4'; send4Spot = null; hud.append(send4Btn); farmStep('row4'); live(true); } }
 else if (AT === 'end') { const rd = get('weeds'); readyTags(rd.tags.map((t) => [`${t.row}:${t.col}`, t.label])); cur = { tags: new Map(tags), o: outcome(tags), fast: false }; for (const c of TAGGABLE) c.plate.visible = false; tries.push({ tags: new Map(tags), o: cur.o }); shown = 0; firstRes = rd.first; mode = 'result'; finish(); }
-else { stageLook(); tagTray(); farmStep('tag'); glass(DISCOVERIES);
+else { stageLook(); tagTray(); farmStep('tag');
   (async () => { if (!QS.has('notold')) await introPages(); sayNow([W.B.lamp]); live(true); })(); }
 // (backlog plan 4.2) the instruction run of three pages before the field: what Digby does (Digby leaves one plant and pulls up another, in a loop),
 // what a tag is (the two tags as pictures), and what Digby's eye is (point() rings the window)

@@ -196,7 +196,7 @@ const HUNG = el('hung');
 
 function layout() {
   const Wv = view.clientWidth, Hv = view.clientHeight; if (!Wv || !Hv) return; const narrow = Wv < 1100;
-  const railY = Hv - 92, beamY = railY - (narrow ? 190 : 198), c = Math.round(Wv * (narrow ? 0.54 : 0.55));
+  const railY = Hv - 112, beamY = railY - (narrow ? 190 : 198), c = Math.round(Wv * (narrow ? 0.54 : 0.55));
   L = { W: Wv, H: Hv, narrow, railY, beamY, c, paperY: railY - 4, paperH: 40, ribY: railY + 40, amX: Wv - (narrow ? 100 : 108), fcX: narrow ? 96 : 104, nowX: c, plateY: railY - 4 - 68 };  // PROUD-PLAN item 19: the plates (56 high) stand wholly above the roll with 12 pixels clear
   cam.aspect = Wv / Hv; s.eye = EYE; // the stage has already fitted the camera; read its angle of view
   // below 1280 wide the whole balance is drawn smaller in proportion, so that the family's balcony fits beside it
@@ -210,6 +210,8 @@ function layout() {
   PAPER.width = Wv * 2; PAPER.height = L.paperH * 2; PAPER.style.cssText = `left:0;top:${L.paperY}px;width:${Wv}px;height:${L.paperH}px`;
   // PROUD-PLAN item 19: the cards lie on a strip of pale paper from the Forecaster's slot to 8 pixels short of the "now" line
   // (backlog plan section 7.3) the six cards stand in one fixed row from the Forecaster's slot to the right edge of the picture, one slot each
+  // (14 Dec 2026) the strip of cards is 72 pixels high (it was 52), so that every word on a card is at least 14 pixels; the rail and the balance stand
+  // 20 pixels higher to make that room
   L.ribX = L.fcX + 40; L.ribW = Wv - L.ribX - 6; L.slot = L.ribW / S.HOURS;
   RIB.style.left = `${L.ribX}px`; RIB.style.top = `${L.ribY}px`; RIB.style.width = `${L.ribW}px`;
   nowAt = -2; placeNow();

@@ -40,6 +40,7 @@ const W = {
   change: "Change Pip's examples",
   goOn: 'Go on to the new crate',
   nell: 'These are Midnight tomatoes. They are purple when they are ripe.',
+  lamp: 'A green lamp means Pip is sure, and a blinking blue lamp means Pip is not sure and will ask.',   // WORDS-BACKLOG.md item 101
   purple: 'Pip has never seen a purple tomato. What will Pip do with them? Start the belt and see.',
   purpleWhy: 'Click a purple tomato to see why.',
   purpleCard: "These tomatoes are ripe. But they are dark, and the closest example in Pip's book was a brown, rotten one. Pip did not get worse. The tomatoes changed, and the book did not.",
@@ -53,8 +54,8 @@ const W = {
   playAgain: 'Play again',
   joe: { Ripe: 'That one is ripe.', 'Not ripe yet': 'Not ripe yet. Give it a week.', mouldy: 'Rotten. See the mould?', wrinkled: 'Rotten. See how wrinkled it is?' },   // the wrinkled one is *
   joeHm: 'Hm. I would not call it that, but it is your book.',
-  used: (n) => `${n} of 8 pages used`,
-  usedNew: (n) => `${n} of 4 new pages used`,   // *
+  used: (n) => `${n} of 8 pages filled`,   // WORDS-BACKLOG.md item 103
+  usedNew: (n) => `${n} of 4 new pages filled`,   // * WORDS-BACKLOG.md item 103
   crateSign: (lab, r, w) => `${lab} crate: ${r} right, ${w} wrong`,
   plankSign: (a) => `Ask Grandad Joe: ${a} ${a === 1 ? 'tomato' : 'tomatoes'}`,   // *
   tries: ['First try', 'Second try', 'Third try', 'Fourth try', 'Fifth try', 'Sixth try', 'Seventh try', 'Eighth try', 'Ninth try', 'Tenth try'],
@@ -85,6 +86,13 @@ const labelsNow = () => (part === 3 ? PLAB : LABELS);
 const crateOf = (label) => (part === 3 ? P.crates[PCOL[PLAB.indexOf(label)]] : P.crates[LABELS.indexOf(label)]);
 const ribbonOf = (label) => (part === 3 ? RIBBON[LABELS[PCOL[PLAB.indexOf(label)]]] : RIBBON[label]);
 const tryName = (i) => W.tries[i] || `Try number ${i + 1}`;
+// (backlog plan 10, rule D) in parts one and two each try is named by what the child changed in the book (WORDS-BACKLOG.md item 102); a try that fits
+// none of these keeps the name above
+const TW = { firstBook: 'First book', oneAdded: 'One page added', added: (n) => `${n} pages added`, changed: (n) => `${n} pages changed` };
+const pageKeys = () => pages.map((p) => `${p.c.thing.id}|${p.label}`);
+function bookTryName(kind, n) { if (kind === 'first' && n === 0) return TW.firstBook; const prev = tries[kind][n - 1]; if (!prev || !prev.keys) return null;
+  const now = pageKeys(), added = now.filter((k) => !prev.keys.includes(k)).length, removed = prev.keys.filter((k) => !now.includes(k)).length;
+  if (!added && !removed) return null; if (!removed) return added === 1 ? TW.oneAdded : TW.added(added); return TW.changed(Math.max(added, removed)); }
 const ADJ = { Ripe: 'ripe', 'Not ripe yet': 'not ripe yet', Rotten: 'rotten' };
 const COLOUR = { red: 'red', green: 'green', half: 'half green and half orange', brown: 'brown', purple: 'purple' };
 
@@ -180,7 +188,7 @@ function putOnPage(c, labelIndex) {
 function takeOff(c) { if (!c.page) return; pages = pages.filter((p) => p !== c.page); c.page = null; place(c, P.tray, homeOf(c), 0.3); layoutBook(); sound('knock', { gain: 0.5 }); afterPlace(); }
 function afterPlace() {
   const n = pagesNew().length;
-  if (part === 1) { says([n >= 8 ? W.full : n >= 3 ? W.three : W.open]); setAct(n >= 3 ? W.start : null, () => runBelt('first')); }
+  if (part === 1) { says([n >= 8 ? W.full : n >= 3 ? W.three : W.open.split('. ').slice(2).join('. ')]); /* (backlog plan 10) after the first page, the band keeps only the second page's words */ setAct(n >= 3 ? W.start : null, () => runBelt('first')); }
   else { says([W.pages]); setAct(n >= 1 ? W.start : null, () => runBelt('purple')); }
 }
 async function pipSees(thing) { const b = P.pip.body; eye.el.style.display = ''; eye.show(thing); await tw(0.25, (k) => { b.rotation.x = 0.16 * ease(k); }); await tw(0.35, (k) => { b.rotation.x = 0.16 * (1 - ease(k)); }); }
@@ -282,7 +290,7 @@ async function runBelt(kind, o = {}) {
 function makeResult(kind, r, n) {
   const per = Object.fromEntries(labelsNow().map((l) => [l, { right: 0, wrong: 0 }]));
   for (const d of r.out) if (d.sure) per[d.answer][d.answer === d.thing.truth ? 'right' : 'wrong']++;
-  return { kind, n, name: kind === 'pepper' ? pepperTryName() : null, swapped: kind === 'pepper' ? pages.filter((p) => p.c !== p.kit).map((p) => p.c.thing.id) : null, out: r.out, book: book(), counts: { right: r.right, wrong: r.wrong, asked: r.asked, n: r.out.length }, per, mark: r.wrong === 0 ? 'g' : r.wrong <= 3 ? 'f' : 'p' };
+  return { kind, n, keys: pageKeys(), name: kind === 'pepper' ? pepperTryName() : bookTryName(kind, n), swapped: kind === 'pepper' ? pages.filter((p) => p.c !== p.kit).map((p) => p.c.thing.id) : null, out: r.out, book: book(), counts: { right: r.right, wrong: r.wrong, asked: r.asked, n: r.out.length }, per, mark: r.wrong === 0 ? 'g' : r.wrong <= 3 ? 'f' : 'p' };
 }
 // one tomato rides the belt to Pip, Pip looks, and its arm flicks it into a crate or sets it on the plank
 async function rideOne(d, ride, flick, me) {
@@ -418,8 +426,12 @@ async function goPurple(instant = false) {
   choose.filter((c) => !c.page).forEach((c) => { c.m.parent && c.m.parent.remove(c.m); });
   DATA.table.midnight.forEach((t, i) => { const c = addChoice(t, i); c.m.userData.plate.visible = false; if (!instant) { c.m.scale.setScalar(0.01); tw(0.35, (k) => c.m.scale.setScalar(Math.max(0.01, ease(k)))); } });
   if (!instant) { sound('knock'); bubble(bNell, W.nell, 5); }
-  phase = 'ready2'; farmWin.step = 'purple'; says([W.purple]);
-  setAct(W.start, () => runBelt('purple'));
+  phase = 'ready2'; farmWin.step = 'purple';
+  // (backlog plan 10; WORDS-BACKLOG.md item 105) part two opens with two pages of one thing each, from the words that stand; the last page's button
+  // starts the belt. ?at= paths go straight on, as before
+  if (!instant) { const r = await instructPages([{ say: [W.nell] }, { say: [W.purple] }], { say: says, tray: setTray, button: btn, last: W.start, seen: 'robotfarm.table.purple.told', words: INSTRUCT_WORDS });
+    if (me !== flow || r === 'cancelled') return; says([W.purple]); runBelt('purple'); return; }
+  says([W.purple]); setAct(W.start, () => runBelt('purple'));
 }
 async function nellBrings(me) {
   const n = P.nell, from = n.position.clone(), to = V(...P.at(-1.18, 0, 2.35)); const box1 = group(null); box(box1, 0, 0, 0, 0.42, 0.18, 0.3, mat('#b88a58', { tex: 'planks', rough: 0.85 })); n.hold(box1, 'R', [0.18, -0.2, 0.18]);
@@ -580,6 +592,11 @@ setScene(s); start(); glass(DISCOVERIES); const shownAt = performance.now();   /
 async function opening() {
   ui({ say: [W.open], tray: [] });
   if (AT) { await openAt(AT); return; }
+  // (backlog plan 10; WORDS-BACKLOG.md item 105) the opening is split into pages of one thing each, from the words that stand: the first page is a run of
+  // the shared instruction pages with the lamp's meaning (item 101); the second ("Drag a tomato onto a heading ...") stays in the band while the child
+  // fills the book, as it did. The crate settles meanwhile
+  { const OPEN = W.open.split(/(?<=\.) /); says([OPEN.slice(0, 2).join(' ')]);
+    instructPages([{ say: [OPEN.slice(0, 2).join(' '), W.lamp] }], { say: says, tray: setTray, button: btn, seen: 'robotfarm.table.told', words: INSTRUCT_WORDS }).then((r) => { if (r !== 'cancelled' && part === 1 && pages.length === 0) says([OPEN.slice(2).join(' ')]); }); }
   // Grandad Joe tips the crate towards the child, and the sixteen tomatoes settle, each on its yellow plate
   // the child can act at once, while the crate is still settling
   phase = 'fill'; farmWin.step = 'fill'; C.firstAction = +((performance.now() - shownAt) / 1000).toFixed(1); eye.el.style.display = ''; eyeFirst(); layoutBook(false);
