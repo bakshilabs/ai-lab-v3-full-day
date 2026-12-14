@@ -1,0 +1,303 @@
+# Rescue Crew: words written
+
+Written on 14 December 2026 by the Sonnet 5.5 writer for the 87 items in `WORDS-NEEDED.md`. Each item keeps its number. Words in curly brackets, such as {n} or {time}, are filled in by the game from the record; the line under the item says what goes there. Every word on screen is given exactly as it should appear. "Very sure" is Scout's or Tally's own label and is quoted as such. Florence never says how sure she is.
+
+## W1
+Valley map
+
+## W2
+Go to the world map
+
+## W3
+Pause
+
+## W4
+Carry on
+
+## W5
+The things with a dashed ring round them are worth another look, and you do not have to do anything about them.
+
+## W6
+Nothing happens there, but the telescope turns towards a little flag when you click the flag.
+
+## W7
+Three forms, one for each step.
+- Step with the telephones: Nothing happens there, but you can click a ringing telephone.
+- Step with the lamps: Nothing happens there, but you can click a blinking lamp.
+- Step with the tokens and cards: Nothing happens there, but you can click a token or a card.
+
+Assumed: the three steps are the telephones, the lamps, and the tokens and cards, in that order.
+
+## W8
+Nothing happens there, but you can pick up a helper from the edge of the table and set it down on a place.
+
+## W9
+Nothing happens there, but you can open the links under the slip and move the lever.
+
+## W10
+Nothing happens there, but a room with a fluttering flag has something waiting in it.
+
+## W11
+Drag a telephone token on to a card with a question mark, or click the token and then click the card.
+
+## W12
+Battery cells: {n} of 4
+
+{n} is the number of cells left.
+
+## W13
+Give Tally this answer
+
+The same words for all three positions of the lever.
+
+## W14
+Three forms.
+- One place: You helped one place in the first hour at the Snow Table.
+- Several places: You helped {n} places in the first hour at the Snow Table.
+- All five: You helped all five places in the first hour at the Snow Table.
+
+{n} is the number of places helped, from two to four, written as a figure.
+
+## W15
+Three forms.
+- Someone waited: {names} waited in the first hour. Choosing who goes first was the commander's job, and the commander was you.
+- Nobody waited: Nobody waited in the first hour, because {what_you_did}.
+- Tried the hour again and fewer waited: In the first hour {names} waited. When you tried the hour again, fewer people waited: {names_second}.
+
+{names} is the people or places that waited, written as a list ("Mr Ade and Dot"). {what_you_did} is a short clause from the record, such as "you sent the plough to the bridge first". {names_second} is the list from the second try.
+
+## W16
+Look at the two photographs. What do they show about Scout saying “Very sure”?
+
+## W17
+“Very sure” was right at both marks.
+
+## W18
+“Very sure” was right at one mark and not at the other.
+
+## W19
+“Very sure” was not right at either mark.
+
+## W20
+Look at each photograph and ask yourself whether there are people in it.
+
+## W21
+Look at the photograph of the allotments. Who is wearing the coats?
+
+## W22
+Look at the photograph of the hill. Two people are waving there.
+
+## W23
+Scout was very sure at both marks. On the hill it was right, and at the allotments it was not. “Very sure” tells you how sure a machine is, not whether it is right. You looked low first, so the sled team did not make a trip for scarecrows.
+
+## W24
+Scout was very sure at both marks. On the hill it was right, and at the allotments it was not. “Very sure” tells you how sure a machine is, not whether it is right. The sled team’s trip to the scarecrows took 20 minutes.
+
+## W25
+Scout was very sure at both marks. On the hill it was right, and at the allotments it was not. “Very sure” tells you how sure a machine is, not whether it is right. You found the family another way, so you did not need that mark.
+
+## W26
+You did not look here. This is what was there.
+
+## W27
+Which of these three reports came from the place that could wait least?
+
+## W28
+Mr Finch, by telephone
+
+## W29
+Mo the bus driver, by radio
+
+## W30
+The power sensor’s lamp for Pine Row
+
+## W31
+Look at the need cards. Find the place where things are getting worse.
+
+## W32
+Look at the last window of Mr Finch’s card. It says he can wait.
+
+## W33
+Look at the bus’s card. There are nine people, they are warm, and it is not getting worse, so they can wait safely.
+
+## W34
+The lamp said only two words, and nobody had told the station who lived there. Tally put the loudest report first. A crew goes first to the people who cannot wait safely. You sent the crew to Mr Ade first, and they reached him at {time}.
+
+{time} is the time the crew reached Mr Ade, as digital clock figures, such as 7:55.
+
+## W35
+The lamp said only two words, and nobody had told the station who lived there. Tally put the loudest report first. A crew goes first to the people who cannot wait safely. The second time, the crew reached Mr Ade in good time, at {time}.
+
+{time} is the time from the second try.
+
+## W36
+The lamp said only two words, and nobody had told the station who lived there. Tally put the loudest report first. A crew goes first to the people who cannot wait safely. A neighbour reached Mr Ade first, at {time}.
+
+{time} is the time the neighbour reached him.
+
+## W37
+Tally was very sure both times. What told the sound plan from the plan that was not sound?
+
+## W38
+The number of lamps Tally had lit on its slip.
+
+## W39
+One report was stuck, and one was older than a person’s news.
+
+Assumed: "newer than the person's news" in the list means that the person's news was the newer one, so the report is described as older than it.
+
+## W40
+Whether a person disagreed with Tally’s plan.
+
+## W41
+Look for something that is different in the two columns. Something that is the same in both cannot tell them apart.
+
+## W42
+Count the lamps on Tally’s two slips.
+
+## W43
+Mrs Pell spoke up about the bridge, and Mr Finch spoke up about the lane. A person disagreed both times.
+
+## W44
+Snow Post 4 was stuck, and Tally believed it. Bo had cleared the tree after Mr Finch saw it. A commander looks at the reports under a plan. Both of your answers fitted: the box passed the bridge at {bridge_time}, and the lane was open at {lane_time}.
+
+{bridge_time} and {lane_time} are the times from the record, as digital clock figures.
+
+## W45
+Snow Post 4 was stuck, and Tally believed it. Bo had cleared the tree after Mr Finch saw it. A commander looks at the reports under a plan. At the bridge, the box arrived late, at {bridge_time}. At Mill Lane, the lane was open and the box passed at {lane_time}.
+
+## W46
+Snow Post 4 was stuck, and Tally believed it. Bo had cleared the tree after Mr Finch saw it. A commander looks at the reports under a plan. At the bridge, the box went the longer way round and arrived at {bridge_time}. At Mill Lane, it went the longer way round and arrived at {lane_time}.
+
+## W47
+Snow Post 4 was stuck, and Tally believed it. Bo had cleared the tree after Mr Finch saw it. A commander looks at the reports under a plan. At the bridge, the box arrived late, at {bridge_time}. At Mill Lane, it went the longer way round and arrived at {lane_time}.
+
+## W48
+A drift as high as the fence lies across the road at the bridge.
+
+## W49
+The lane is open, with the cut logs piled at the side.
+
+## W50
+You asked about a report and found out what it had not said.
+
+## W51
+You compared two places window by window before you chose which came first.
+
+## W52
+You found out who could not wait and sent the crew to them first.
+
+## W53
+You looked closely at a mark Scout was very sure about and saw what was really there.
+
+## W54
+You compared Scout’s order with where the footprints led.
+
+## W55
+You used what people saw, and what you saw yourself, to send the team straight to the family.
+
+## W56
+You found out what a helper can do before you sent it.
+
+## W57
+You put two plans side by side and saw who waited in each.
+
+## W58
+You made a plan that reached the people who would otherwise have waited.
+
+## W59
+You looked at where one of Tally’s reports came from and found that it was stuck or old.
+
+## W60
+You asked a question that tested a report you had looked at.
+
+## W61
+You changed Tally’s plan and named the report that was not right.
+
+## W62
+You noticed that something had changed since Tally’s news came in.
+
+## W63
+You compared what Tally had written on a card with what a person had said.
+
+## W64
+You gave each of Tally’s plans the answer it needed.
+
+## W65
+Some cards have question marks, and Sam can ring people back.
+
+## W66
+A card can be held up against a card that is already hanging.
+
+## W67
+Find out more about the quietest reports before the crew leaves.
+
+## W68
+Scout was very sure at two of its marks, and the camera picture from low down shows what is really there.
+
+## W69
+Something by the car park can be seen only in the camera picture.
+
+## W70
+Before the team goes anywhere, look for the things that only a person would notice.
+
+## W71
+Every piece has something written on its underside.
+
+## W72
+Once an hour has run, two plans can be looked at side by side.
+
+## W73
+Look at who is on the waiting shelf after an hour, and at what each helper can do.
+
+## W74
+Every link has a source, and the times and the readings on a source are worth reading.
+
+## W75
+Open a link first, and then use the one question on it.
+
+## W76
+When you change a plan, you have to name the link that cannot be trusted.
+
+## W77
+At 16:15, something new stands on the Snow Table.
+
+## W78
+Read everything on the desk in the Call Room at 16:00 before you answer.
+
+## W79
+Some plans only need to go ahead, some need a look, and some need changing, and what lies in the room shows which.
+
+## W80
+What Heat Cameras See
+
+## W81
+A rescue drone’s heat camera sees warmth, not light. That means it can find a warm person in complete darkness. Warm animals, running engines and steaming compost glow in it too, so they can look like people. That is why rescue crews always check what the camera has found before they decide.
+
+Facts confirmed: heat (infrared) cameras detect warmth, work without light, and show any warm object, including animals, engines and compost. That is 50 words.
+
+## W82
+Four forms.
+- 3 left: Sam has all 3 ring-backs left.
+- 2 left: Sam has 2 of 3 ring-backs left.
+- 1 left: Sam has 1 of 3 ring-backs left.
+- None: Sam has no ring-backs left.
+
+## W83
+Hang the cards
+
+## W84
+Start over
+
+## W85
+Day Book notes
+
+## W86
+Back to the Debrief
+
+## W87
+Sam rang back
+
+---
+
+Report notes. Items written: 87 of 87. Replies W23 to W25, W34 to W36 and W44 to W47 do not begin with "Yes." because they are shown after any answer, not only the one Florence was looking for. Items I was least sure of: W7 (which three steps), W39 (the meaning of "newer than the person's news"), W15 (the exact clause for "what you did"), and W84, which is "Start over" and should be checked against the other games' reset button.
