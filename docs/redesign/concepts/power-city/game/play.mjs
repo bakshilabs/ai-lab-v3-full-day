@@ -83,10 +83,12 @@ function hand(page, L) {
     E: (fn, a) => L.f.evaluate(fn, a),
     at: (xy) => (xy ? [xy[0] + L.ox, xy[1] + L.oy] : null),                    // a point in the level's own pixels, on the page
     pc: async (fn, a) => H.at(await L.f.evaluate(fn, a)),                       // a point that the level's window.pc gives, on the page
-    async box(sel) { const l = L.f.locator(sel).first(); if (!(await l.count())) return null; if (!(await l.isVisible().catch(() => false))) return null; const b = await l.boundingBox({ timeout: 3000 }).catch(() => null); return b ? [b.x + b.width / 2, b.y + b.height / 2] : null; },
+    async box(sel) { const l = L.f.locator(sel).first(); if (!(await l.count())) return null; if (!(await l.isVisible().catch(() => false))) return null; const b = await l.boundingBox({ timeout: 3000 * SLOW }).catch(() => null); return b ? [b.x + b.width / 2, b.y + b.height / 2] : null; },
     async move(xy, steps = 8) { await page.mouse.move(xy[0], xy[1], { steps }); },
     async click(xy, why = 'a place') { if (!xy) throw new Error(`no place on the screen for ${why}`); await page.mouse.move(xy[0] - 24, xy[1] - 10, { steps: 3 }); await page.mouse.move(xy[0], xy[1], { steps: 6 }); await sleep(90); await page.mouse.down(); await sleep(70); await page.mouse.up(); },
-    async sel(sel, why) { const xy = await H.box(sel); if (!xy) throw new Error(`nothing visible for ${why || sel}`); await H.click(xy, why || sel); },
+    // (15 Dec 2026) on a slow machine the box can be missed while the page is busy drawing: looked for again for up to 15 seconds (times SLOW)
+    async wbox(sel, ms = 15000) { let xy = await H.box(sel); for (const t0 = Date.now(); !xy && Date.now() - t0 < ms * SLOW;) { await sleep(250); xy = await H.box(sel); } return xy; },
+    async sel(sel, why) { const xy = await H.wbox(sel); if (!xy) throw new Error(`nothing visible for ${why || sel}`); await H.click(xy, why || sel); },
     async press(words) { const loc = L.f.locator(`button:visible:text-is("${words}")`).first(); await loc.waitFor({ state: 'visible', timeout: 60000 * SLOW }); await sleep(550); const b = await loc.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], words); },
     async drag(from, to, steps = 26, pause = 16) { await page.mouse.move(from[0], from[1], { steps: 4 }); await sleep(60); await page.mouse.down(); for (let k = 1; k <= steps; k++) { await page.mouse.move(from[0] + (to[0] - from[0]) * k / steps, from[1] + (to[1] - from[1]) * k / steps); await sleep(pause); } await sleep(140); await page.mouse.up(); await sleep(450); },
     until: (fn, a, ms = 90000) => L.f.waitForFunction(fn, a, { timeout: ms * SLOW }),
@@ -134,7 +136,8 @@ const PATH = {
   async 0(page, L, H, o = {}) { // the opening fills the whole page (o.alt: route D, mint and the signs in the other order)
     const where = (n) => H.pc((q) => window.pc.where(q), n);
     // (backlog plan section 3) a new game opens on the title beat: press its Start, then the arrival over the world map plays to its end
-    const start = await H.box('.world-start'); if (start) { await shot(page, 'opening-title-beat'); await H.click(start, 'Start'); }
+    const start = await H.wbox('.world-start', 60000); if (start)   // (15 Dec 2026) waited for: a slow page draws it late
+      { await shot(page, 'opening-title-beat'); await H.click(start, 'Start'); }
     await H.until(() => !window.pc.arrive() || window.pc.arrive().over, null, 120000); await sleep(800);
     await shot(page, 'opening-world-map');
     await H.click(await where('tram'), 'the tram'); await H.until(() => window.pc.T >= 12); await shot(page, 'opening-the-ride');
@@ -194,15 +197,21 @@ const PATH = {
     // the window with the yellow ring when a page asks for it, and "Show me" on the page that asks for a plate to be moved, until the hanging step stands
     { let shown = false; for (let k = 0; ; k++) { if (await H.E(() => window.pc.step === 'hang' && !document.body.dataset.instruct)) break; if (k > 80) throw new Error('the practice did not end');
         if (!shown && (await H.E(() => window.pc.step === 'practice'))) { await sleep(600); await shot(page, 'battery-the-practice'); shown = true; }
-        const b = (await H.box('[data-instruct="next"]:visible, [data-instruct="last"]:visible')) || (await H.box('.panel.ptry')) || (await H.box('[data-instruct="showme"]:visible'));
+        const nx = await H.box('[data-instruct="next"]:visible, [data-instruct="last"]:visible'), pt = nx ? null : await H.box('.panel.ptry'), sm = nx || pt ? null : await H.box('[data-instruct="showme"]:visible'), b = nx || pt || sm;
+        log(`  practice ${k}: step ${await H.E(() => `${window.pc.step} ${document.body.dataset.instruct || ''} "${(document.getElementById('say') || {}).innerText || ''}"`.replace(/\s+/g, ' ').slice(0, 90))}; pressing ${nx ? 'Next' : pt ? 'the window' : sm ? 'Show me' : 'nothing'}`);
         if (b) await H.click(b, 'the practice'); await sleep(900); } }
     await sleep(800); await shot(page, 'battery-ready-to-hang-the-jobs');
-    const plate = (j) => H.box(`.job[data-job="${j}"]`), hook = (i) => H.box(`.hook[data-i="${i}"]`);
-    await H.drag(await plate('trams'), await hook(3), 30); await H.click(await plate('glasshouses'), 'glasshouses'); await sleep(500); await H.click(await hook(4), 'hook 4'); await sleep(700);
-    await H.drag(await plate('water'), await hook(5)); await sleep(400); await shot(page, 'battery-three-jobs-hung');
+    // (15 Dec 2026) on a slow page the plates and hooks are still gliding to their places when the pages end: a place is read only once it has stood still
+    const still = async (sel) => { let a = await H.wbox(sel); for (let k = 0; k < 40; k++) { await sleep(400); const b = await H.wbox(sel); if (a && b && Math.hypot(a[0] - b[0], a[1] - b[1]) < 1) return b; a = b; } return a; };
+    const plate = (j) => still(`.job[data-job="${j}"]`), hook = (i) => still(`.hook[data-i="${i}"]`);
+    // a drag is tried again (up to three times, as a child would) only when the plate did not land on its hook; the level's window.pc.hooks() is read, never changed
+    const hang = async (j, i, how = 'drag') => { for (let n = 0; n < 3; n++) { if (how === 'click') { await H.click(await plate(j), j); await sleep(500); await H.click(await hook(i), `hook ${i}`); } else await H.drag(await plate(j), await hook(i), 30);
+        if (await H.until((x) => window.pc.hooks()[x[0]] === x[1], [j, i], 8000).then(() => true, () => false)) return; log(`  ${j} did not land on hook ${i}; again`); } throw new Error(`${j} could not be hung on hook ${i}`); };
+    // (15 Dec 2026) the water tower goes first: "Show me" on the plan's first page hangs it on hook 3 (9:00 to 12:00), the trams' hook in the sample plan
+    await hang('water', 5); await sleep(400); await hang('trams', 3); await hang('glasshouses', 4, 'click'); await sleep(700); await shot(page, 'battery-three-jobs-hung');
     await H.press('Run the day'); await sleep(7000); await shot(page, 'battery-the-day-runs'); await H.step('choose', 60000); await sleep(800); await shot(page, 'battery-first-result');
     if (o.alt) { await H.press('Keep this plan'); await sleep(1500); await shot(page, 'battery-kept-the-first-plan'); return; }   // (route D, --alt)
-    await H.press('Change the plan'); await H.step('hang'); await sleep(900); await H.drag(await plate('water'), await hook(7)); await sleep(500);
+    await H.press('Change the plan'); await H.step('hang'); await sleep(900); await hang('water', 7); await sleep(500);
     await H.press('Run the day'); await H.step('choose', 60000); await sleep(800); await shot(page, 'battery-second-result'); await H.press('Keep this plan'); await sleep(1500); await shot(page, 'battery-kept'); },
   async 4(page, L, H) { await sleep(3600); await shot(page, 'balance-opens');
     const ring = (n) => H.sel(`.ring[data-thing="${n}"]`, n), tap = (t) => H.sel(`.tapb[data-tap="${t}"]`, t), act = (a) => (['lamps', 'wheel', 'signs'].includes(a) ? ring(a) : tap(a));
@@ -231,7 +240,7 @@ const PATH = {
     for (const [t, a] of PARADE) { if (t === 48) { await waitT(40); await shot(page, 'balance-the-parade-evening'); } await waitT(t); await act(a); await sleep(120); }
     await H.step('choose', 300000); await sleep(600); await shot(page, 'balance-parade-result'); await pressText('Keep my steadiest evening'); await sleep(1500); await shot(page, 'balance-kept'); },
   async 5(page, L, H) { await sleep(1500); await shot(page, 'blackout-the-watch-room');
-    const ring = async (p) => { const b = await H.box(`.ring[data-place="${p}"]`); if (!b) { log('  no ring', p); return false; } await H.click(b, p); await sleep(500); return true; };
+    const ring = async (p, ms = 10000) => { const b = await H.wbox(`.ring[data-place="${p}"]`, ms); if (!b) { log('  no ring', p); return false; } await H.click(b, p); await sleep(500); return true; };
     const turnTo = async (side) => { await H.press(side === 'west' ? 'Look out of the west window' : 'Look out of the east window'); await H.until((s) => window.pc.view === s && window.pc.cam === 'window', side, 30000); await sleep(500); };
     // (backlog plan sections 8.2 and 8.3) two pages with "Next"; the third page asks the places (a try-it page). After it come the practice ("Try this
     // part", then "Next"), the aim's two pages and "Begin the night": H.step('differences') below presses through them, as the level's own play.mjs does
@@ -246,17 +255,17 @@ const PATH = {
     await H.step('newguess'); await sleep(600); await turnTo('east'); const fb = await H.box('.fcb'); await H.click(fb, 'Ask the Forecaster again');
     await H.step('decide', 60000); await sleep(700); for (const k of ['trams', 'glasshouses', 'wheel', 'stadium']) await ring(k); await shot(page, 'blackout-four-places-wait');
     await H.press('Let the night go on'); await H.step('gauge', 120000); await sleep(900); await shot(page, 'blackout-the-gauge-says-10');
-    await H.click(await H.box('.gring'), 'the gauge'); await H.step('jars'); await sleep(800); if (PROOF) { await sleep(700); await shot(page, 'proof-blackout-the-jars-close'); } const J = await L.f.evaluate(() => window.pc.jars);
-    if (J > 0) await H.click(await H.box(`.ring[data-jar="${J - 1}"]`), 'the last jar that glows'); else await H.click(await H.box('.noneplate'), 'no jars'); await sleep(600);
+    await H.click(await H.wbox('.gring'), 'the gauge'); await H.step('jars'); await sleep(800); if (PROOF) { await sleep(700); await shot(page, 'proof-blackout-the-jars-close'); } const J = await L.f.evaluate(() => window.pc.jars);
+    if (J > 0) await H.click(await H.wbox(`.ring[data-jar="${J - 1}"]`), 'the last jar that glows'); else await H.click(await H.wbox('.noneplate'), 'no jars'); await sleep(600);
     await H.step('decide', 60000); await sleep(900); await H.press('Let the night go on'); await H.step('decide', 120000); await sleep(800);
     await ring('trams'); await H.press('Let the night go on'); await H.step('dawn', 120000); await sleep(600); await shot(page, 'blackout-first-light');
     // as the level's own sample path: the glasshouses and the Big Wheel, and then the level cuts to the tram stop and shows its result by itself.
     // Rings are looked for again only while the level is still at first light, because once the result opens they go away mid-click.
     const atDawn = () => L.f.evaluate(() => window.pc.step === 'dawn');
-    await ring('glasshouses'); await sleep(500); if (await atDawn()) await ring('wheel');
+    await ring('glasshouses'); await sleep(500); if (await atDawn()) await ring('wheel', 2000);
     for (let n = 0; n < 2 && (await H.until(() => window.pc.step !== 'dawn', null, 25000).then(() => false, () => true)); n++)
       for (const side of ['east', 'west']) { if (!(await atDawn())) break; if ((await L.f.evaluate(() => window.pc.view)) !== side) await turnTo(side);
-        for (const k of ['glasshouses', 'wheel', 'trams', 'hospital', 'homes', 'stadium', 'water']) if ((await atDawn()) && (await H.box(`.ring[data-place="${k}"]`))) await ring(k); }
+        for (const k of ['glasshouses', 'wheel', 'trams', 'hospital', 'homes', 'stadium', 'water']) if ((await atDawn()) && (await H.box(`.ring[data-place="${k}"]`))) await ring(k, 2000); }
     await H.step('choose', 120000); await sleep(800); await shot(page, 'blackout-the-strip-of-the-night'); await H.press('Keep this night'); await sleep(1500); await shot(page, 'blackout-kept'); },
   async 6(page, L, H, o = {}) { await H.step('reasons'); await sleep(600); await shot(page, 'closing-the-ribbon');
     const sel = async (s) => { const loc = L.f.locator(s.startsWith('.ring') ? `${s}:not(.gone)` : s).first(); await loc.waitFor({ state: 'visible', timeout: 60000 * SLOW }); await sleep(200); const b = await loc.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], s); };

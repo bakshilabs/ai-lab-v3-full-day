@@ -87,8 +87,10 @@ function hand(page, L) {
     f, page,
     at: (xy) => (xy ? [xy[0] + L.ox, xy[1] + L.oy] : null),                    // a point in the level's own pixels, on the page
     W: (fn, a) => f.evaluate(fn, a),
-    async box(sel) { const l = f.locator(sel).first(); if (!(await l.count())) return null; if (!(await l.isVisible().catch(() => false))) return null; const b = await l.boundingBox({ timeout: 3000 }).catch(() => null); return b ? [b.x + b.width / 2, b.y + b.height / 2] : null; },
+    async box(sel) { const l = f.locator(sel).first(); if (!(await l.count())) return null; if (!(await l.isVisible().catch(() => false))) return null; const b = await l.boundingBox({ timeout: 3000 * SLOW }).catch(() => null); return b ? [b.x + b.width / 2, b.y + b.height / 2] : null; },
     async click(xy, why = 'a place') { if (!xy) throw new Error(`no place on the screen for ${why}`); await page.mouse.move(xy[0] - 24, xy[1] - 10, { steps: 3 }); await page.mouse.move(xy[0], xy[1], { steps: 8 }); await sleep(110); await page.mouse.down(); await sleep(70); await page.mouse.up(); await sleep(150); },
+    // (15 Dec 2026) on a slow machine a box can be missed while the page is busy drawing: looked for again for up to 15 seconds (times SLOW)
+    async wbox(sel, ms = 15000) { let xy = await H.box(sel); for (const t0 = Date.now(); !xy && Date.now() - t0 < ms * SLOW;) { await sleep(250); xy = await H.box(sel); } return xy; },
     async sel(sel, why) { const l = f.locator(sel).first(); await l.waitFor({ state: 'visible', timeout: 60000 * SLOW }); await sleep(250); const b = await l.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], why || sel); },
     async press(words, exact = true) { const find = async () => { let l = f.getByRole('button', { name: words, exact }).filter({ visible: true }).first();
         if (!(await l.count())) l = f.locator('button, .btn', { hasText: words }).filter({ visible: true }).first(); return l; };
@@ -279,7 +281,7 @@ const PATH = {
     if (await H.W(() => !!document.querySelector('.wd-notesboard'))) { await sleep(800); await shot(page, `dawn-debrief-notes${tag}`); await H.pressText('#acts .btn', 'Turn the page'); }
     await waitStep('book'); await sleep(700);
     const slips = await H.W(() => window.wild.slips), ev = await H.W(() => window.wild.evidence), plan = { trout: ['trusted', 'visit'], otter: ['questioned', 'guide'], pike: ['not', 'visit'] };
-    for (const [k, id] of slips.entries()) { const [sp, key] = plan[id] || [['trusted', 'questioned', 'not'][k], null]; await H.drag(await H.box(`.left .slip[data-slip="${id}"]`), await H.box(`.space[data-space="${sp}"]`), 30); await sleep(500);
+    for (const [k, id] of slips.entries()) { const [sp, key] = plan[id] || [['trusted', 'questioned', 'not'][k], null]; await H.drag(await H.wbox(`.left .slip[data-slip="${id}"]`), await H.wbox(`.space[data-space="${sp}"]`), 30); await sleep(500);
       const keys = (ev[id] || []).map((e) => e.key), want = keys.includes(key) ? key : keys[0]; if (want) { await H.sel(`.card[data-slip="${id}"][data-key="${want}"]`, want); await sleep(400); } }
     await sleep(600); await shot(page, `dawn-notebook-page${tag}`); await H.sel('#bookFoot .btn', 'the notebook button');
     await H.f.locator('.dq-q').waitFor(); await sleep(600); await shot(page, `dawn-question-1${tag}`); log('q1:', await H.W(() => window.wild.said));
