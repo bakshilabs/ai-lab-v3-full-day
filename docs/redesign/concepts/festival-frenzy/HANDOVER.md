@@ -60,6 +60,8 @@ NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Use
 
 The whole play prints the four counts, the record, the first try and the discoveries made, and its contact sheet is `pictures/play-1/sheet.jpg`. The last pictures that were taken, before the layout repair, are in `pictures/at-1/`.
 
+**Run in the handover pass (15 December 2026).** The whole play was run (first as `play-1` by the main session, then as `play-2` to `play-7` after repairs to `play.mjs` and the level) and passes as `pictures/play-7/`. The 1366 by 768 command was run exactly as written and wrote `pictures/at-1366/`. The `at-3` picture command was not run, because the whole play pictures the same steps. Details are in the level's `NOTES.md`.
+
 ## For You Festival (level 2)
 
 ### 4. The third test picture of the table view (15 December 2026)
@@ -93,6 +95,8 @@ NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Use
 ```
 NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/festival-frenzy/levels/2-for-you-festival/look.mjs look-1 "look=mainStage" "look=drumCircle" "look=littleStage" "look=ukuleleTree" "look=pixelTent" "look=mazeOfMirrors" "look=giantChess" "look=robotRace" "look=pizzaWheel" "look=noodleCart" "look=iceLollyLab" "look=fruitKebabBar" "look=goalWall" "look=climbingWall" "look=skippingSquare" "look=hoopLane" "look=potteryWheel" "look=badgeBench" "look=kiteWorkshop" "look=paintWall" "look=goalWall&who=tariq" "look=potteryWheel&who=wren"
 ```
+
+**Run in the handover pass (15 December 2026).** All three commands of this section were run exactly as written: the whole play wrote `pictures/play-1/` and passed, the key steps wrote `pictures/at-1366/` and the walk views wrote `pictures/look-1/`. After repairs the whole play was run again as `play-2` and `play-3`, which passes. The test picture of section 4 was not run, because the whole play pictures the finished level. Details are in the level's `NOTES.md`.
 
 What to look for in those pictures, because none of it could be checked by eye: whether the visitors' faces are clear of the route cards (the cards sit just under each chin); whether Marlo's bubble, top right, covers his face; whether Tip and its jars are inside the picture at the left end; whether the block in the right-hand corner (the lines of a walk, "Walks so far" and "Back to Tip’s route") lies over the model's right edge or over Wren's row; whether the walk view's camera ends inside a tent; and whether the walk, which must cover up to about 70 units of path in 8 seconds, looks like a run.
 

@@ -230,7 +230,10 @@ function camTick(dt) { if (S.view !== 'walk') return; if (WC.fixed) { WC.eye.set
     const [ax, az] = side(WC.side), [bx, bz] = side(-WC.side); if (!onPath(p.x + ax * d, p.z + az * d) && onPath(p.x + bx * d, p.z + bz * d)) WC.side = -WC.side;
     [dx, dz] = side(WC.side); const l = Math.hypot(dx, dz); dx /= l; dz /= l; }
   WC.want.set(p.x + dx * d, p.y + 1.45 * k, p.z + dz * d); const at = new THREE.Vector3(p.x, p.y + H * 0.55, p.z);
-  if (WC.snap) { WC.eye.copy(WC.want); WC.at.copy(at); WC.snap = false; } else { const r = 1 - Math.exp(-dt * (WC.stop ? 3 : 6)); WC.eye.lerp(WC.want, r); WC.at.lerp(at, r); } }
+  // the camera always looks at the visitor, and its place follows closely, so that a fast walk never leaves the visitor out of the picture
+  if (WC.snap) { WC.eye.copy(WC.want); WC.at.copy(at); WC.snap = false; } else { const r = 1 - Math.exp(-dt * (WC.stop ? 3 : 12)); WC.eye.lerp(WC.want, r); WC.at.copy(at);
+    // never closer than most of the set distance, so that the camera never ends inside the visitor when they turn towards it
+    const hx = WC.eye.x - p.x, hz = WC.eye.z - p.z, hl = Math.hypot(hx, hz), min = d * 0.8; if (hl < min) { if (hl > 1e-3) { WC.eye.x = p.x + hx / hl * min; WC.eye.z = p.z + hz / hl * min; } else WC.eye.copy(WC.want); } } }
 function setView(which) { S.view = which; if (which === 'walk') { s.camera = walkCam; s.still = true; } else { delete s.camera; Object.assign(s, { eye: [...TABLE_VIEW.eye], at: [...TABLE_VIEW.at], fov: TABLE_VIEW.fov }); for (const v of [...VIS, 'bo']) walkers[v].root.visible = false; }
   const t = which === 'table'; for (const v of VIS) { UI[v].card.style.visibility = t ? '' : 'hidden'; UI[v].row.style.visibility = t ? '' : 'hidden'; } fb.style.visibility = t ? '' : 'hidden'; walkFeet.hidden = t; if (!t) { bubble(null); closeModal(); clearSel(); } }
 async function fade(fn) { fd.style.opacity = 0; await tw(0.25, (k) => { fd.style.opacity = k; }); await fn(); await tw(0.25, (k) => { fd.style.opacity = 1 - k; }); }
@@ -291,7 +294,7 @@ async function topFourResult() { setStep('topfour-result'); S.mode = 'topfour-re
   await held(topFourWords(TOP)); await tipStep(); }
 
 // ---- step 5: Tip's routes ------------------------------------------------------------------------------------------------------------------------
-async function tipStep() { setStep('tip'); S.mode = 'tip'; for (const v of VIS) { flip(v, false); fillSlots(v, []); } sayNow([]);
+async function tipStep() { setStep('tip'); S.mode = 'tip'; for (const v of VIS) { flip(v, false); fillSlots(v, []); } sayNow(topFourWords(TOP));   // the band is never empty: the Top Four result stays until the writer gives a sentence for this moment (game/NEW-WORDS.md)
   const b = btn(W.askTip, 'sun', () => { pressed(); C.decisions++; askTip(); }); setTray([b, sp()]); setNext(b); }
 async function askTip(instant = false) { setStep('tip'); setTray([]); setBusy(true);
   for (const v of VIS) { const [x, z] = PEOPLE_AT[v];

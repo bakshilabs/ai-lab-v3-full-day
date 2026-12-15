@@ -27,7 +27,7 @@ async function open(q = '') { const p = await ctx.newPage(); p.on('pageerror', (
   await p.goto(`http://localhost:${PORT}/${folder}/index.html?fx=on${q}`); await p.waitForFunction(() => window.fest && document.querySelector('#say p'), null, { timeout: 180000 }); await sleep(1500); return p; }
 async function shot(p, name) { n++; const file = path.join(out, `${String(n).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 84 }); shots.push(file);
   const words = await p.evaluate(() => document.querySelector('#say') ? document.querySelector('#say').innerText.replace(/\s+/g, ' ') : ''); console.log(path.basename(file), Math.round(fs.statSync(file).size / 1024) + ' KB', '|', words.slice(0, 170)); }
-const until = async (p, fn, arg, ms = 90000) => p.waitForFunction(fn, arg, { timeout: ms, polling: 100 });
+const until = async (p, fn, arg = null, ms = 90000) => p.waitForFunction(fn, arg, { timeout: ms, polling: 100 });
 const T = (p) => p.evaluate(() => window.fest.targets());
 async function press(p, sel) { const el = await p.waitForSelector(sel, { state: 'visible', timeout: 60000 }); await sleep(250); await el.click(); await sleep(300); }
 async function at(p, pt, what) { if (!pt) throw new Error(`nothing to click for ${what}`); await p.mouse.move(pt.x, pt.y, { steps: 6 }); await sleep(150); await p.mouse.click(pt.x, pt.y); await sleep(350); console.log('   click', what); }
@@ -38,7 +38,7 @@ async function drag(p, id, v, i, mid) { const t = await T(p), a = t.blocks[id], 
   for (let k = 1; k <= 16; k++) { await p.mouse.move(a.x + (s.x - a.x) * k / 16, a.y + (s.y - a.y) * k / 16); await sleep(25); } if (mid) await shot(p, mid); await p.mouse.up(); await sleep(900); console.log('   drag', id, '->', v, i + 1); }
 // clicks a block, then a slot
 async function clickPlace(p, id, v, i) { const t = await T(p); await at(p, t.blocks[id], id); await at(p, (await T(p)).slots[v][i], `${v} slot ${i + 1}`); await sleep(700); }
-async function walkWith(p, v, mid) { await free(p); await at(p, (await T(p)).walk[v], `walk with ${v}`); if (mid) { await sleep(3500); await shot(p, mid); }
+async function walkWith(p, v, mid) { await free(p); await at(p, (await T(p)).walk[v], `walk with ${v}`); if (mid) { await sleep(1800); await shot(p, `${mid}-a`); await sleep(1400); await shot(p, `${mid}-b`); }
   await until(p, () => !window.fest.busy && (window.fest.phase === 'free' || window.fest.phase === 'drag')); await sleep(600);
   const r = await p.evaluate(() => ({ lines: window.fest.lines(), bubble: window.fest.bubble(), route: window.fest.routes() })); console.log('  ', v, JSON.stringify(r.route[v]), '|', r.lines.join(' / '), '|', r.bubble); }
 const closeCard = async (p) => { await p.mouse.click(W - 40, Math.round(H * 0.12)); await sleep(500); };

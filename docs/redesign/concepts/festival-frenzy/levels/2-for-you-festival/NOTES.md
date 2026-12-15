@@ -47,3 +47,21 @@ On the sample path the level should count 2 presses that only move on ("Finish" 
 2. **Does it need more activities or scenes?** Not more; it needs the ones it has to be seen and repaired. The brief's activities are all built.
 3. **Am I proud of it?** No, not yet. I am proud of the logic, which `words-check.mjs` shows to be right, but I have not seen a single picture of the finished level, and a level I have not seen I cannot be proud of.
 4. **Am I impressed by the experience?** I cannot answer that honestly without pictures. The weakest parts on paper are the crowded table view and the very fast walk.
+
+## The handover pass (15 December 2026)
+
+The handed-over commands of section 5 of `HANDOVER.md` were run on the MacBook after the owner approved them. The test picture of section 4 was not run, because the whole play now pictures the finished level.
+
+- In `play.mjs` the waits now give the browser `null` as their argument (in level 1 a wait without it timed out although the button was there). The first whole play, `pictures/play-1`, then passed with no errors.
+- Repairs after `play-1`: the walk view lost the visitor during a walk (`play-1/23-walk-wren.jpg` shows only the path), and in one picture of `play-2` the camera stood almost inside Wren's arm. The walk camera now always looks at the visitor, follows twice as closely, and never comes nearer than four fifths of its set distance (`camTick` in `level.js`). Florence's band was empty while "Ask Tip for a route for each of them" waited; it now keeps the Top Four result sentence, and the missing sentence is listed in `../../game/NEW-WORDS.md`. The play script now takes two pictures in each walk, at about 2 and 3 seconds.
+- The last whole play, `pictures/play-3/sheet.jpg` (43 pictures), passed with no errors. Its counts: 1 press that only moves on ("Play again" is not pressed), 30 decisions, 7 presses on pages and held sentences, the longest wait 12.3 seconds and the first action 1.6 seconds after the page. The instruction page had the same words after 30 seconds, "Show me" changed no route, a missed drop got Florence's sentence, and "Skip the instructions" worked on the second opening. All eight results of the brief came out as written (the Top Four 3, 8 and 7 smiles with Ines sitting down; Tip's routes 9 with Ines sitting down after 23 cells, 12 and 4; Ines's 19-cell route 12 smiles; Wren's 21-cell route 11 smiles from 3 kinds; Wren's jars after learning games 6, food 2, making 4 and music 2). The three discoveries were made (`routes.why`, `routes.compare`, `routes.learn`).
+- The walk view at all twenty attractions, with Ines, Tariq and Wren, is `pictures/look-1/sheet.jpg`: no camera ends inside a tent, and the visitor stands in front of the place each time. The key steps at 1366 by 768 are `pictures/at-1366/sheet.jpg`, with no errors.
+
+What is still wrong, for the design agent:
+
+- The longest wait is 12.3 seconds, just over the rules' 12 and well over the brief's 9.
+- In a moving walk the visitor is still often seen from behind or partly behind a post or sign, and in a fast repeat the camera can stand so close that Ines's head is cut by the top edge (`play-3/14-walk-ines-a.jpg`, `29-walk-ines-again-a.jpg`, `15-walk-ines-b.jpg`). The brief asks for the face in view.
+- The block of a walk's lines at the right of the table touches Wren's wristband and lies over Marlo (`play-1/30-result-wren-21.jpg`), and Marlo's head is cut by the right edge.
+- Marlo's bubble at the top right covers the top of his head at 1366 by 768 (`at-1366/03-topfour-1366x768.jpg`), and in the closing picture at 1366 by 768 Tariq walks very close to the camera (`at-1366/13-end-1366x768.jpg`).
+- After the dragging page, Florence's band keeps the dragging page's sentence for the rest of the level, including after "Show Tip's new route".
+- The sizes of the table view still do not meet the brief (QUESTIONS.md item 27). `mouse.mjs` has not been written.

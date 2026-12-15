@@ -26,12 +26,13 @@ async function open(q = '') { const p = await ctx.newPage(); p.on('pageerror', (
   await p.goto(`http://localhost:${PORT}/${folder}/index.html?fx=on${q}`); await p.waitForFunction(() => window.fest && document.querySelector('#say p'), null, { timeout: 180000 }); await sleep(1500); return p; }
 async function shot(p, name) { n++; const file = path.join(out, `${String(n).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 84 }); shots.push(file);
   const words = await p.evaluate(() => document.querySelector('#say') ? document.querySelector('#say').innerText.replace(/\s+/g, ' ') : ''); console.log(path.basename(file), Math.round(fs.statSync(file).size / 1024) + ' KB', '|', words.slice(0, 160)); }
-const until = async (p, fn, arg, ms = 60000) => p.waitForFunction(fn, arg, { timeout: ms, polling: 100 });
+const until = async (p, fn, arg = null, ms = 60000) => p.waitForFunction(fn, arg, { timeout: ms, polling: 100 });
 const T = (p) => p.evaluate(() => window.fest.targets());
 async function press(p, sel) { const el = await p.waitForSelector(sel, { state: 'visible', timeout: 60000 }); await sleep(250); await el.click(); await sleep(300); }
 const pressHold = (p) => press(p, '[data-instruct="hold"]');
 const pressNext = (p) => press(p, '[data-instruct="next"]');
-async function ready(p) { await until(p, () => window.fest.phase === 'play' && window.fest.cur() && !document.querySelector('.rail.rnot').hidden && !document.querySelector('.rail.rnot').disabled); await sleep(400); }
+// the act can be decided in round play, and on the second instruction page (phase 'try'), where the child's first action is made
+async function ready(p) { await until(p, () => (window.fest.phase === 'play' || window.fest.phase === 'try') && window.fest.cur() && !document.querySelector('.rail.rnot').hidden && !document.querySelector('.rail.rnot').disabled); await sleep(400); }
 // one action on the act on the turntable: a fling with the mouse, or a press on one of the rail buttons
 async function act(p, did, how = 'button', o = {}) { await ready(p); const before = await p.evaluate(() => window.fest.record() ? 0 : 0); void before;
   const t = await T(p), who = await p.evaluate(() => window.fest.cur());
@@ -47,7 +48,9 @@ try {
     const p = await open();
     // the two instruction pages
     await shot(p, 'page-1'); await pressNext(p); await shot(p, 'page-2'); await press(p, '[data-instruct="back"]'); await pressNext(p);
-    await press(p, '[data-instruct="showme"]'); await sleep(1600); await shot(p, 'show-me'); await until(p, () => !!document.querySelector('[data-instruct="last"], [data-instruct="next"]'));
+    console.log('   frames in one second:', await p.evaluate(() => new Promise((r) => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 1000) requestAnimationFrame(f); else r(n); }; requestAnimationFrame(f); })));
+    const sm0 = Date.now(); await press(p, '[data-instruct="showme"]'); await sleep(1600); await shot(p, 'show-me'); await until(p, () => !!document.querySelector('[data-instruct="last"], [data-instruct="next"]'), null, 180000);
+    console.log('   "Show me" ended after', Math.round((Date.now() - sm0) / 100) / 10, 'seconds');
     // the child sends the drummer off to the right on page 2, with the mouse
     await act(p, 'more', 'fling', { mid: 'fling-drummer' }); await sleep(900); await shot(p, 'page-2-sent');
     await press(p, '[data-instruct="last"]'); await heldIfAny(p, 'first-more');
@@ -94,6 +97,7 @@ try {
   const sp = await ctx.newPage(); await sp.setViewportSize({ width: cols * (cw + 10) + 10, height: 400 });
   await sp.setContent(`<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#f4efe4;font:600 13px system-ui,sans-serif;color:#1d2433}main{display:grid;grid-template-columns:repeat(${cols},${cw}px);gap:10px;padding:10px}figure{margin:0}img{width:${cw}px;height:${ch}px;display:block}figcaption{padding:3px 2px}</style><main>${cells}</main>`);
   await sp.screenshot({ path: path.join(out, 'sheet.jpg'), type: 'jpeg', quality: 80, fullPage: true }); console.log('sheet', shots.length, 'pictures', path.join(out, 'sheet.jpg'));
-} catch (e) { errors++; console.log('PLAY STOPPED:', e.message.split('\n')[0]); try { const pages = ctx.pages(); if (pages[0]) { await pages[0].screenshot({ path: path.join(out, 'stopped.jpg'), type: 'jpeg', quality: 80 }); console.log('words now:', await pages[0].evaluate(() => document.querySelector('#say').innerText), 'step', await pages[0].evaluate(() => window.fest.step + ' ' + window.fest.phase)); } } catch (e2) { /* nothing more */ } }
+} catch (e) { errors++; console.log('PLAY STOPPED:', e.message.split('\n')[0]); try { const pages = ctx.pages(); if (pages[0]) { await pages[0].screenshot({ path: path.join(out, 'stopped.jpg'), type: 'jpeg', quality: 80 }); console.log('words now:', await pages[0].evaluate(() => document.querySelector('#say').innerText), 'step', await pages[0].evaluate(() => window.fest.step + ' ' + window.fest.phase));
+  console.log('band buttons now:', await pages[0].evaluate(() => [...document.querySelectorAll('#tray > *')].map((e) => `${e.tagName}.${e.className}[${e.dataset.instruct || ''}]${e.hidden ? ' hidden' : ''}`).join(' | '))); } } catch (e2) { /* nothing more */ } }
 finally { await b.close(); srv.close(); }
 console.log(errors ? `${errors} errors` : 'no errors'); process.exit(errors ? 1 : 0);

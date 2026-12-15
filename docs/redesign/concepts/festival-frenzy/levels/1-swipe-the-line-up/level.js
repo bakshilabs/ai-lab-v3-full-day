@@ -439,7 +439,11 @@ s.tick = (t, dt) => { ground.tick(t, dt); dress.tick(t, dt); tip.tick(t, dt); ma
   if (lineWanted && !S.holding) { lineWanted = false; refreshLine(); }
   // the rings round the jars and the line follow them
   if (!ringJars.hidden) { const b = boxOf(null, KINDS.map((k) => tip.jars[k].g)); Object.assign(ringJars.style, { left: `${b.x - 8}px`, top: `${b.y - 8}px`, width: `${b.w + 16}px`, height: `${b.h + 16}px` }); }
-  if (!ringLine.hidden) { const acts = [...S.lineActors.values()]; if (acts.length) { const b = boxOf(null, acts.map((a) => a.perf.g)); Object.assign(ringLine.style, { left: `${b.x - 8}px`, top: `${b.y - 8}px`, width: `${b.w + 16}px`, height: `${b.h + 16}px` }); } }
+  if (!ringLine.hidden) { const acts = [...S.lineActors.values()]; if (acts.length) { const b = boxOf(null, acts.map((a) => a.perf.g));
+    // the ring stops above the shelf of actions and short of the act on the turntable, so that it never lies over a token or the act that can be flung
+    // (it still passes behind "Not for me", which stands above it and takes its own presses)
+    const ca = S.cur && S.cur.ready ? actBox(S.cur) : null, x1 = Math.min(b.x + b.w + 8, ca ? ca.x - 6 : 1e9), y1 = Math.min(b.y + b.h + 8, view.clientHeight - 56 - 4);
+    Object.assign(ringLine.style, { left: `${b.x - 8}px`, top: `${b.y - 8}px`, width: `${Math.max(40, x1 - b.x + 8)}px`, height: `${Math.max(40, y1 - b.y + 8)}px` }); } }
   stayTick(Math.min(0.1, t - lastT || 0)); lastT = t; };
 
 // ---- what a play script reads (window.fest) ----------------------------------------------------------------------------------------------------

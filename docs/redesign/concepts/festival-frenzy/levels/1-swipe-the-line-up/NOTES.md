@@ -46,3 +46,22 @@ From the brief: presses that only move on 3; decisions at least 16 on the sample
 - The yellow rings round the jars and the line, and round the tokens in step 10, are drawn with a dark outline; they have not been checked against the rule that only one thing has the turning outline.
 - The sentences the level makes from the jars beyond the brief's examples are listed in `../../game/NEW-WORDS.md` for the writer.
 - `ground/discoveries.js` has the writer's sentences W55 to W57 and W70 to W72 for this level's three discoveries; they were put there before this round, as the ground's README asked, and the other twelve are still empty.
+
+## The handover pass (15 December 2026)
+
+The whole play was run on the MacBook after the owner approved the handed-over commands. The picture command of section 3 of `HANDOVER.md` was not run, because the whole play now pictures the same steps.
+
+- The first runs (`pictures/play-1` to `play-4`) stopped on the second instruction page. Two faults in `play.mjs` were the cause, not the level. The waits were sent to the browser without an argument, and after the argument was given as `null` the wait after "Show me" passed in about 7 seconds (the cause is not proved, but every wait has passed since). The script's `ready()` also waited for the round's phase "play", while the child's first fling on the practice page happens in the phase "try"; it now accepts both. The script also prints the frames in one second and how long "Show me" took.
+- The run `pictures/play-5` stopped in round 2: a press on "Not for me" opened the why card instead, because the clickable ring round the line in the wings lay over that button and over the shelf of tokens. The rail buttons, the shelf and the list of tries now stand above the rings in `index.html`, and the ring round the line now stops above the shelf and short of the act on the turntable (`level.js`).
+- The whole play now passes with no errors: `pictures/play-7/sheet.jpg` (29 pictures, and the same in `play-6`). It printed these counts: 3 presses that only move on, 40 decisions, 13 presses on pages and held sentences, the longest wait 6 seconds and the first action on the second page. The record after the play: first jars music 5 and food 1 with a line of six music acts, last jars music 4 and every other jar 1, `called` true, 2 tries. The three discoveries were made (`lineup.pattern`, `lineup.fardoor`, `lineup.changed`). "Show me" sent no act away, "Take that back" put the Pottery Wheel back, and "Skip the instructions" was offered and worked on the second opening.
+- The key steps at 1366 by 768 are in `pictures/at-1366/sheet.jpg`, with no errors.
+
+What is still wrong, for the design agent:
+
+- The ring round the line in the wings still passes behind "Not for me" on the screen. Presses now reach the button, but the button looks as if it sits inside the ring.
+- In round 1, Florence's band looks empty in some pictures (`play-7/08-round1.jpg`, `21-start-again.jpg`) although the words are in the page; it looks like a fade caught half-way.
+- After a second try in which every jar holds 1 marble, the end of round 1 says "Your fullest jar is music, with 1 marble." when no jar is fuller than another.
+- In round 2 the line repeats the Main Stage's tuba player several times in a row once both new music acts have been shown (from `ground/tip.js`).
+- With several tries kept, the list "Jars you have filled" grows down over Marlo's face (`at-1366/09-again-1366x768.jpg`).
+- An act leaving to the left can lie across Tip's jars for a moment (`at-1366/03-round1-1366x768.jpg`).
+- The longest wait was 6 seconds against the brief's 3. `mouse.mjs` has still not been written, so the careless play and the hover check have not been done.

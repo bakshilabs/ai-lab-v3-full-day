@@ -45,3 +45,12 @@
 2. **Does it need more activities or scenes?** No new activity is needed: looking out, opening windows, turning the wheel, testing and comparing tries are all there and each is different in the hand. The hour scenes are the weakest part; they would be stronger if each visit had more movement than Bo's reaction.
 3. **Am I proud of it?** Not fully. The film, the windows with their rainbow rims, the wheel and the result with evidence before marks work well, and the play has no errors. But the inside of the bubble is crowded and the outside places are not plain enough at a glance, which is the heart of the idea.
 4. **Am I impressed by the experience?** Partly. Opening a window and seeing the colour come through is a good moment, and seeing 8 smiles beside 18 makes the lesson plain. The first picture does not yet make a child want to look outside as much as it should.
+
+## The handover pass (15 December 2026)
+
+`HANDOVER.md` held no command for this level, because its builder had already played it. To check it against the ground as it is now, the same play script was run again on the MacBook with new run names. Nothing in the level was changed.
+
+- The whole play, `pictures/play-5/sheet.jpg` (28 pictures), passed with no errors. The counts were the same as before: 1 move on, 6 decisions, 6 pages, the longest wait 11.1 seconds and the first action 1.5 seconds after the page. The hours gave 9 smiles with nothing changed, 8 with the music and making windows at "3 in 4 new", and 18 with the Climbing Wall for the sport window at "2 in 4 new". The record held the three tries, and the three discoveries were made. The page's words were the same after 30 seconds, and "Skip the instructions" worked.
+- The key steps at 1366 by 768 are `pictures/at-1366-3/sheet.jpg`, with no errors.
+
+What is still wrong, for the design agent, besides the list above: in the first picture of Bo's hour (`play-5/03-hour-closed.jpg`) Bo stands at the right edge with his back to the camera, so his face cannot be seen at that visit.
