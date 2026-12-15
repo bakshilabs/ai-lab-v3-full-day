@@ -538,7 +538,8 @@ async function jump(at) {
   if (at === 'ravi') return spillOne();
   if (at === 'told-1') return told();
   if (at === 'told-2') { const p = told(); await wait(0.5); document.querySelector('[data-instruct="next"]')?.click(); await wait(0.3); vision.set(true); return p; }
-  S.tagToldDone = !/^tag-/.test(at);
+  // the tag pages come after the first fork, so at fork1 (as at the tag pages) they have not been shown yet, as in a first play (handover pass)
+  S.tagToldDone = !/^tag-|^fork1$/.test(at);
   if (at === 'fork1') return forkAt('spill1');
   if (/^tag-/.test(at)) { await forkAt('spill1'); choose('smokeEar'); COUNTS.decisions = 0; const n = +at.split('-')[1]; for (let k = 1; k < n; k++) { await wait(0.4); document.querySelector('[data-instruct="next"]')?.click(); } return; }
   if (/^check-ravi-/.test(at)) { S.tags.ear = at.split('-')[2]; refreshHung(); await goView('living', 0, { instant: true }); return check('ravi'); }

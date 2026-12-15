@@ -50,3 +50,9 @@ Still wrong:
 - The hung "Ask the person first" tag lies over the hat's counter in the hall views, and in the result's Teddy note its words are cut off ("Ask the perso").
 - On the result, the slip at the top left touches the first note.
 - The dial view is crowded with threads, and the stud labels are hard to read over them.
+
+## Repair pass, 15 December 2026 (later)
+
+- **The careless run (`--clicks`) now passes** with no page errors, and Florence's counts agree with the notes for all three dial positions (`pictures/run-20261215-221653-clicks/sheet.jpg`). The cause was not the `spill.both` discovery. The careless run starts at `?at=fork1`, and the jump to that step set `S.tagToldDone` to true, so choosing the ear went straight to the tag step and the tag pages never came, although in a real play the pages have not yet been shown at that point. The jump now leaves `S.tagToldDone` false at `fork1`, as it already did for the `tag-` steps (`level.js`, in `jump`). In the sample path the pages came because the level was played from the start. Two pictures and two lines of output were added to `--clicks` (the ear's card, the step after choosing the ear, and what lies under the choice button); no check was changed.
+- **The sample path still plays from start to end with the same result as before:** Florence's counts agree on both tries, the discoveries `spill.both`, `spill.tags` and `spill.job` are found, "Skip the instructions" shows and works on both runs of pages, and the count check still prints false because the longest wait is 13.9 seconds (the script allows 9) and the first action comes at 15.1 seconds (it allows 14). That is the pace question for the director, and the check was not changed. Sheet: `pictures/run-20261215-221823-sample/sheet.jpg`.
+- The other points under "Still wrong" above still stand; in the careless run's result the hung "Ask the person first" tag's words are still cut off in the Teddy note.

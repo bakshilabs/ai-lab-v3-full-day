@@ -110,7 +110,9 @@ async function samplePath() {
 }
 async function clicks() { const ctx = await b.newContext(); let p = await open(ctx, '&at=fork1&record=none'); await sec(p, 2);
   await press(p, ss('ring-sofaLamp')); await sec(p, 0.4); await press(p, ss('from-sofaLamp')); await sec(p, 0.6); await shot(p, 'chose-lamp');
-  await press(p, ss('ring-smokeEar')); await sec(p, 0.4); await press(p, ss('from-smokeEar')); await sec(p, 0.8);
+  await press(p, ss('ring-smokeEar')); await sec(p, 0.4); await shot(p, 'card-ear');
+  { const [fx, fy] = await mid(p, ss('from-smokeEar')); console.log('the ear\'s choice button is at', Math.round(fx), Math.round(fy), 'and the thing on top there is', await p.evaluate(([x, y]) => { const t = document.elementFromPoint(x, y); return t ? `${t.tagName}.${t.className} ${t.dataset ? t.dataset.ss || '' : ''}` : 'nothing'; }, [fx, fy])); }
+  await press(p, ss('from-smokeEar')); await sec(p, 0.8); await shot(p, 'chose-ear'); console.log('after choosing the ear the step is', await step(p));
   await until(p, () => !!document.querySelector('[data-instruct]'), null, 20000); await next(p); await next(p); await sec(p, 0.5);
   await dropAway(p, 'ask'); await sec(p, 0.4); await shot(p, 'dropped-away');
   await clickHang(p, 'ask', 'smokeEar'); await sec(p, 0.4); await shot(p, 'click-hung'); await next(p, 'last'); await waitChecked(p); await sec(p, 0.4); await shot(p, 'checked-ask');
