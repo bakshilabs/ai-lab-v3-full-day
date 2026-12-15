@@ -160,6 +160,7 @@ const mid = (e) => { const r = e.getBoundingClientRect(); return r.width ? [Math
 const shownEl = (e) => !e.hidden && e.style.display !== 'none' && e.style.visibility !== 'hidden';
 const vis = (e, on) => { e.style.visibility = on ? '' : 'hidden'; };
 let ringPlaces = {};
+const restRing = {};
 function place() {
   const judging = ST.step === 'judge' && !ST.done, f = frontSl(), turning = ST.busy && ST.turning;
   const W0 = view.clientWidth, H0 = view.clientHeight;
@@ -168,20 +169,28 @@ function place() {
   // the front ticket on its clip, at the right of the idea in front, never over the model, the rail or the lever
   for (const idea of IDEAS) { const t = tickets[idea.id], show = (judging || ST.step === 'judge') && f && f.id === idea.id && !turning && ST.step !== 'end'; t.hidden = !show; }
   if (f && !tickets[f.id].hidden) { const t = tickets[f.id], mb = pxBox(Wd.modelBox(f)), rb = Wd.railBox(); const tw0 = t.offsetWidth, th = t.offsetHeight;
-    let x = mb[2] + 18; x = Math.min(x, rb.x - tw0 - 14); let y = Math.round((mb[1] + mb[3]) / 2 - th / 2) - 30; y = Math.max(138, Math.min(H0 - th - 8, y));
+    // handover pass: the ticket starts right of the trapdoor lever's ring, which it covered before
+    const trapX = toView(Wd.anchors.trap())[0] + 44;
+    let x = Math.max(mb[2] + 18, trapX); x = Math.min(x, rb.x - tw0 - 14); let y = Math.round((mb[1] + mb[3]) / 2 - th / 2) - 30; y = Math.max(138, Math.min(H0 - th - 8, y));
     t.style.left = `${x}px`; t.style.top = `${y}px`; }
   // the rings of the parts of the idea in front; two rings never lie over one another (each is pushed half the overlap away from the other)
   const rp = [];
   for (const [id, b] of Object.entries(rings)) { const on = judging && !turning && f && sourceOf(id) === f.id && !ST.rail.includes(id) && !ST.done;
-    vis(b, on || (ST.trying && f && sourceOf(id) === f.id)); if (!(on || ST.trying) || !f || sourceOf(id) !== f.id || ST.rail.includes(id)) continue; const a = Wd.partAnchor(f, id); if (!a) continue;
-    const [x, y] = toView(a); rp.push({ b, x, y, r: 30, id }); }
-  if (f && judging && !turning) { const [x, y] = toView(Wd.standAnchor(f)); rp.push({ b: standRing, x, y: y + 6, r: 30, fixed: true }); vis(standRing, true); } else vis(standRing, false);
-  for (let pass = 0; pass < 4; pass++) for (let i = 0; i < rp.length; i++) for (let j = i + 1; j < rp.length; j++) { const a = rp[i], c = rp[j], dx = c.x - a.x, dy = c.y - a.y, dd = Math.hypot(dx, dy) || 1, gap = a.r + c.r + 6;
+    vis(b, on || (ST.trying && f && sourceOf(id) === f.id)); if (!(on || ST.trying) || !f || sourceOf(id) !== f.id || ST.rail.includes(id)) continue;
+    // handover pass: while the model acts out its claim, its rings stay where its parts rest, so that a moving ring never escapes the pointer
+    let xy = Wd.acting() && restRing[id] && restRing[id].f === f.id ? restRing[id].xy : null;
+    if (!xy) { const a = Wd.partAnchor(f, id); if (!a) continue; xy = toView(a); if (!Wd.acting() && !ST.busy) restRing[id] = { f: f.id, xy }; }
+    // handover pass: the radius is the ring's real half-width with its border (68 pixels across), not 30, so pushed rings no longer touch
+    const [x, y] = xy; rp.push({ b, x, y, r: (b.offsetWidth || 68) / 2, id }); }
+  if (f && judging && !turning) { const [x, y] = toView(Wd.standAnchor(f)); rp.push({ b: standRing, x, y: y + 6, r: (standRing.offsetWidth || 74) / 2, fixed: true }); vis(standRing, true); } else vis(standRing, false);
+  for (let pass = 0; pass < 8; pass++) for (let i = 0; i < rp.length; i++) for (let j = i + 1; j < rp.length; j++) { const a = rp[i], c = rp[j], dx = c.x - a.x, dy = c.y - a.y, dd = Math.hypot(dx, dy) || 1, gap = a.r + c.r + 6;
     if (dd < gap) { const push = (gap - dd) / (a.fixed || c.fixed ? 1 : 2), ux = dx / dd, uy = dy / dd; if (!a.fixed) { a.x -= ux * push; a.y -= uy * push; } if (!c.fixed) { c.x += ux * push; c.y += uy * push; } } }
   ringPlaces = {}; for (const p of rp) { p.b.style.left = `${p.x}px`; p.b.style.top = `${p.y}px`; if (p.id) ringPlaces[p.id] = [p.x, p.y]; }
   // the picked part's name, above its ring
   if (ST.picked && (ST.picked.kind === 'idea' || ringPlaces[ST.picked.id])) { nameLab.hidden = false; const [x, y] = ST.picked.kind === 'idea' ? [parseFloat(standRing.style.left), parseFloat(standRing.style.top)] : ringPlaces[ST.picked.id];
-    nameLab.style.left = `${Math.max(8, Math.min(W0 - nameLab.offsetWidth - 8, x - nameLab.offsetWidth / 2))}px`; nameLab.style.top = `${y - 34 - 26}px`; } else nameLab.hidden = true;
+    // handover pass: the name stands just under the front stand's ring, where nothing can be pressed (above the ring it lay over the other rings and plates)
+    const sy = parseFloat(standRing.style.top) || y; const ny = Math.min(H0 - nameLab.offsetHeight - 4, sy + 26);
+    nameLab.style.left = `${Math.max(8, Math.min(W0 - nameLab.offsetWidth - 8, x - nameLab.offsetWidth / 2))}px`; nameLab.style.top = `${ny}px`; } else nameLab.hidden = true;
   // the plates under the other ideas
   for (const sl of slots) { const p = plates[sl.id], on = judging && !turning && sl.shown && sl !== f; vis(p, on); Wd.setPlate(sl, on); if (!on) continue;
     // the yellow plate is drawn in the picture under the model; the button is a clear round place over the model and its plate
@@ -206,7 +215,7 @@ function place() {
   for (const [id, b] of Object.entries(strTickets)) T[`str:${id}`] = !b.hidden ? mid(b) : null;
   ST.rail.forEach((id, i) => { T[`rail:${id}`] = mid(railRings[i]); }); for (const id of Object.keys(PARTS)) if (!ST.rail.includes(id)) T[`rail:${id}`] = null;
   if (card) for (const t of card.el.querySelectorAll('.ticket')) T[`rule:${t.dataset.rule}`] = t.classList.contains('ii-rp') ? mid(t) : null;
-  for (const id of Object.keys(PARTS)) { const sl = f; T[`mid:${id}`] = sl && sourceOf(id) === sl.id && !ST.rail.includes(id) ? (() => { const a = Wd.partAnchor(sl, id); return a ? pageXY(toView(a)) : null; })() : null; }
+  for (const id of Object.keys(PARTS)) { const sl = f; T[`mid:${id}`] = sl && sourceOf(id) === sl.id && !ST.rail.includes(id) ? (() => { if (Wd.acting() && restRing[id] && restRing[id].f === sl.id) return pageXY(restRing[id].xy); const a = Wd.partAnchor(sl, id); return a ? pageXY(toView(a)) : null; })() : null; }
   T.workshop = workshopBtn && workshopBtn.isConnected ? mid(workshopBtn) : null;
   requestAnimationFrame(place);
 }

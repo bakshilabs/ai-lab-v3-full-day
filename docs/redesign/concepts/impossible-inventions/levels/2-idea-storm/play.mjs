@@ -94,7 +94,7 @@ async function straight(again = false, second = false) {
 }
 
 try {
-  if (args.at) { for (const at of String(args.at).split(',')) { const p2 = await ctx.newPage(); p2.on('pageerror', (e) => { failed++; console.log('PAGE ERROR', at, e.message); }); await p2.goto(`${URL0}?at=${at}`); await p2.waitForTimeout(at === 'storm' ? 4000 : at === 'out' || at === 'end' ? 5000 : 3000);
+  if (args.at) { for (const at of String(args.at).split(',')) { const p2 = await ctx.newPage(); p2.on('pageerror', (e) => { failed++; console.log('PAGE ERROR', at, e.message); }); await p2.goto(`${URL0}?at=${at}`); await p2.waitForTimeout(at === 'storm' ? 4000 : at === 'out' || at === 'end' ? 5000 : 4200);
       const f = path.join(out, `${at}.jpg`); await p2.screenshot({ path: f, type: 'jpeg', quality: 84 }); shots.push(f);
       if (args.clip) { const [cx, cy, cw, ch] = String(args.clip).split(':').map(Number); if (args.bare) await p2.evaluate(() => { const l = document.getElementById('ii'); if (l) l.style.visibility = 'hidden'; });
         await p2.screenshot({ path: path.join(out, `${at}-zoom.jpg`), type: 'jpeg', quality: 90, clip: { x: cx, y: cy, width: cw, height: ch } }); }

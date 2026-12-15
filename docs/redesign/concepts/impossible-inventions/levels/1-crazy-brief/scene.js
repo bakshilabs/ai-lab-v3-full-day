@@ -13,7 +13,7 @@ import { IDEA, SAMPLES, oddModel } from '../../yard/popper.js';
 import { sound } from '../../yard/yard-sound.js';
 
 // ---- the camera (QUESTIONS.md, Crazy Brief: the brief's sizes of the people and the door in full view decide it) ------------------------------
-export const CAM = { eye: [11.4, 1.35, -3.2], at: [9.8, 2.6, -12.0], fov: 56 };
+export const CAM = { eye: [11.4, 1.35, -3.2], at: [9.8, 2.2, -12.0], fov: 56 };   // handover pass: at.y 2.6 -> 2.2, so Pickle is not cut by the band
 // ?tune={...} replaces the camera's and the places' numbers, for the builder's checks of the layout only
 const TUNE = (() => { try { return JSON.parse(new URLSearchParams(location.search).get('tune') || '{}'); } catch (e) { return {}; } })();
 if (TUNE.cam) Object.assign(CAM, TUNE.cam);
@@ -30,12 +30,14 @@ const EYE = CAM.eye;
 
 // where everyone stands (distance from the eye, place across the picture): the left third the machines, the middle the people, the right the stairs
 export const PLACE = {
-  popper: [8.5, -0.40], shelf: [4.8, -0.385], before: [4.6, -0.43], now: [4.6, -0.335],
+  // handover pass, 15 Dec 2026: popper -0.40 -> -0.365 (was cut by the left edge), nanDot 0.04 -> 0.055 (clear of the tickets' column),
+  // pickle [3.3, 0.17] -> [3.6, 0.205] (was cut by the band and then hidden by the trolley), fizz [5.0, 0.43] -> [5.6, 0.38] (was cut by the right edge)
+  popper: [8.5, -0.365], shelf: [4.8, -0.385], before: [4.6, -0.43], now: [4.6, -0.335],
   board: [5.6, -0.18],
-  nanDot: [3.2, 0.04], pickle: [3.3, 0.17], trolley: [3.0, 0.12], bench: [5.4, 0.14],
-  juno: [3.3, 0.33], fizz: [5.0, 0.43], soup: [8.5, 0.25],
+  nanDot: [3.2, 0.055], pickle: [3.6, 0.205], trolley: [3.0, 0.12], bench: [5.4, 0.14],
+  juno: [3.3, 0.33], fizz: [5.6, 0.38], soup: [8.5, 0.25],
 };
-const BOARD_TALL = 1.45, SAMPLE_K = 0.42, SHELF_H = 0.98;
+const BOARD_TALL = 1.45, SAMPLE_K = 0.58, SHELF_H = 1.22;   // handover pass, 15 Dec 2026: samples larger, shelf higher so their tags stay above the band (were 0.42 and 0.98)
 if (TUNE.place) Object.assign(PLACE, TUNE.place);
 
 export function makeWorld(o = {}) {

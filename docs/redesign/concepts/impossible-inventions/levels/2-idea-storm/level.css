@@ -73,6 +73,7 @@ html, body { background: #1b2340; }
   background: radial-gradient(circle, #f58a72 0 52%, #d84a38 53% 58%, #ef6a55 59%); box-shadow: 0 3px 5px rgba(20,28,48,.35); transform: rotate(10deg); }
 .ii-ticket .rosette span { font: 800 14px/1.05 "Trebuchet MS", system-ui, sans-serif; color: #fff; text-shadow: 0 1px 0 rgba(100,20,10,.6); width: 58px; }
 .ii-ticket.grand .claim { padding-right: 40px; }
+.ii-ticket.grand .name { padding-right: 50px; }   /* handover pass: the rosette covered the end of "Rocket Kennel 3000" */
 /* the plainest: small and printed in grey */
 .ii-ticket.plain { width: 206px; }
 .ii-ticket.plain .paper { background: #eeece6; border-top-color: #9aa0a8; color: #5a5f68; }

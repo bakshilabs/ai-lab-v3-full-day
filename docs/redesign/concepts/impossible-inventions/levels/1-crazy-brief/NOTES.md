@@ -30,3 +30,11 @@ The camera, the places, the board's height, the size of the samples, the tickets
 - Ten of Popper's tickets have no claim yet (`../../game/NEW-WORDS.md`, items 1 to 10), so those samples show only their name.
 - The "pocket", "sparkle" and second-play paths (`--again`, `--return`) were not played in this session.
 - The brief's "no instruction page changes by itself in 30 seconds" check (`--still`) was not run in this session.
+
+## Handover pass (15 December 2026)
+
+The handed-over probe `t4` and play `b3` were run. `b3` reported no problems, but its pictures showed Florence's words running out of her band, the samples' tags running under the band, the tickets on top of each other, Popper cut at the left edge, Ms Fizz cut at the right edge and Pickle cut by the band. These were repaired without changing the design: the camera looks a little lower (`CAM.at` y 2.6 to 2.2), four characters stand a little further in (`PLACE` in `scene.js`), the sample boards are smaller (`SAMPLE_K` 0.42 to 0.58 of the board, `SHELF_H` 0.98 to 1.22), Florence's band uses 17px words, the tickets hang one below another by their real heights, starting below the discovery slip, and anything hidden in the overlay layer really is hidden (the sample cards stayed on screen after Popper was wheeled away). Round `b4` found the discovery slip over the top ticket and Pickle behind the trolley; both were repaired. Round `b5` played to the end with no problems (`pictures/b5/sheet.jpg`). The key screens at 1366 by 768 were taken as `k1` and, after the hidden-cards repair, again as `k2` with no problems (`pictures/k2/sheet.jpg`).
+
+The Mac's safety check refused the careless play (`--run=a1 --again`, in a form with a filter on its output) and the handed-over return play (`--run=r2 --return`), so the "pocket", "sparkle" and second-play paths have still not been played.
+
+Still wrong, seen in the pictures and left for the designer: Nan Dot's legs are cut by the band; Popper stands partly behind the brick toy stairs of the larger samples; a stray painted letter "e" shows behind the "For:" reel; the first press comes at about 3 seconds.

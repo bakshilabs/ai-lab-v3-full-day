@@ -3,7 +3,7 @@
 html, body { background: #1b2340; }
 /* the band keeps one height in every step (three lines of Florence's words), so that the picture never changes size */
 .band { height: 200px; min-height: 200px; align-items: center; }
-.say { font-size: 19px; line-height: 1.28; max-width: 760px; }
+.say { font-size: 17px; line-height: 1.24; max-width: 760px; }   /* handover pass: 19px ran Florence's three sentences of a pull out of her band */
 .say p { margin: 0 0 4px; }
 .tray { flex-wrap: nowrap; }
 .trial { display: none !important; }
@@ -11,6 +11,7 @@ html, body { background: #1b2340; }
 /* ---- the layer over the picture ---- */
 #ii { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }
 #ii > * { position: absolute; }
+#ii > [hidden] { display: none !important; }   /* handover pass: .ii-samp's display:flex beat [hidden], so the samples' cards stayed after Popper was wheeled away (and sat at the top left in ?at=end) */
 .ii-told { color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7); font-weight: 800; pointer-events: none; white-space: nowrap; }
 
 /* a yellow ring round a thing in the picture that can be looked at: a ring with a dark edge, empty in the middle so the thing shows through */

@@ -181,8 +181,8 @@ function place() {
   vis(film, rep); vis(scrub, rep); if (rep) { scrub.style.left = `${Wv * 0.2}px`; scrub.style.width = `${Wv * 0.6}px`; scrub.style.top = `${Hv - 62 * sc}px`; placeHandle(); }
   partXY = placesXY();
   // rings that would sit on each other are pushed apart sideways, so that each part can be clicked on its own
-  const ps = Object.entries(prings).map(([id, r]) => [r, ringXY(id)]).filter(([, xy]) => xy).map(([r, xy]) => [r, [...xy]]); const gap = 76;
-  for (let it = 0; it < 6; it++) for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) { const a = ps[i][1], b = ps[j][1], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy); if (d >= gap) continue; const push = (gap - d) / 2, sx = dx >= 0 ? 1 : -1; a[0] -= sx * push; b[0] += sx * push; }
+  const ps = Object.entries(prings).map(([id, r]) => [r, ringXY(id)]).filter(([, xy]) => xy).map(([r, xy]) => [r, [...xy]]); const ringGap = 76;   // handover pass: renamed from gap, which was already declared above
+  for (let it = 0; it < 6; it++) for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) { const a = ps[i][1], b = ps[j][1], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy); if (d >= ringGap) continue; const push = (ringGap - d) / 2, sx = dx >= 0 ? 1 : -1; a[0] -= sx * push; b[0] += sx * push; }
   for (const [r, xy] of ps) { r.style.left = `${xy[0]}px`; r.style.top = `${xy[1]}px`; vis(r, rep && !ST.busy); }
   // the spares wall at the right of the change view, and a ring on each place of the invention
   vis(wall, chg && !ST.busy); if (chg) { wall.style.right = `${16 * sc}px`; wall.style.top = `${10 * sc}px`; }
@@ -193,7 +193,13 @@ function place() {
     // a fitted extra shows its small picture inside its ring, because the part itself is drawn on the seat
     if (kind === 'extra') { const want = placeHas(p) || ''; if (r.dataset.has !== want) { r.dataset.has = want; r.innerHTML = want && PICS[want] ? `<img alt="" src="${PICS[want]}">` : ''; } } }
   // the labels tied to parts, the "Tested" tag, the card of what went wrong
-  for (const t of tags.children) { const xy = ringXY(t.dataset.part); if (!xy) { vis(t, false); continue; } t.style.left = `${xy[0] + 40 * sc}px`; t.style.top = `${xy[1] - 10 * sc}px`; vis(t, !end && !chg); }
+  // handover pass: a label follows its ring where the rings were pushed apart, and stands under its ring when beside it would cover another ring or a plate
+  { const vr = view.getBoundingClientRect(), keep = [...Object.values(prings).filter((r) => !r.hidden).map((r) => { const q = r.getBoundingClientRect(); return [q.left - vr.left, q.top - vr.top, q.right - vr.left, q.bottom - vr.top, r.dataset.part]; }), ...[...gantry.children].map((p) => { const q = p.getBoundingClientRect(); return [q.left - vr.left, q.top - vr.top, q.right - vr.left, q.bottom - vr.top, '']; })];
+  for (const t of tags.children) { let xy = ringXY(t.dataset.part); if (!xy) { vis(t, false); continue; } const pr = prings[t.dataset.part]; if (pr && pr.style.left) xy = [parseFloat(pr.style.left), parseFloat(pr.style.top)];
+    const w = t.offsetWidth, h = t.offsetHeight, rr = pr ? pr.offsetWidth / 2 : 33; let lx = xy[0] + 40 * sc, ly = xy[1] - 10 * sc;
+    const hits = (x, y) => keep.some(([a, b, c, d, id]) => id !== t.dataset.part && x < c + 4 && x + w > a - 4 && y < d + 4 && y + h > b - 4);
+    if (hits(lx, ly)) { lx = xy[0] - w / 2; ly = xy[1] + rr + 6; }
+    t.style.left = `${lx}px`; t.style.top = `${ly}px`; vis(t, !end && !chg); } }
   { const ib = Wd.anchors.invention(); if (ib) { const [x, y] = toView(ib); testedTag.style.left = `${x + 40 * sc}px`; testedTag.style.top = `${y - 20 * sc}px`; } vis(testedTag, ST.tested && !chg); }
   // the card of what went wrong stands in the middle, just above the scrub bar
   // the card of what went wrong stands just above the scrub bar, to the right of the parts' rings

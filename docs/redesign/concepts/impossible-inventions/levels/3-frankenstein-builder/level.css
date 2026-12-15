@@ -108,6 +108,6 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 
 /* ---- the speech of Juno and Nan Dot: a pale ground with a small tail towards the speaker, no outline ---- */
 .ii-bub { z-index: 8; max-width: 270px; padding: 9px 13px; border-radius: 14px; background: #fffdf7; color: #26355e; font: 700 17px/1.28 "Trebuchet MS", system-ui, sans-serif;
-  box-shadow: 0 3px 8px rgba(20,28,48,.28); pointer-events: none; transform-origin: 50% 100%; animation: iiPop .22s ease-out; z-index: 4; }
+  box-shadow: 0 3px 8px rgba(20,28,48,.28); pointer-events: none; transform-origin: 50% 100%; animation: iiPop .22s ease-out; }   /* handover pass: a second z-index of 4 put Juno's bubble under the brief card (6), which hid her words */
 .ii-bub::after { content: ''; position: absolute; left: var(--tail, 50%); bottom: -11px; margin-left: -10px; border: 11px solid transparent; border-bottom: 0; border-top-color: #fffdf7; }
 @keyframes iiPop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }

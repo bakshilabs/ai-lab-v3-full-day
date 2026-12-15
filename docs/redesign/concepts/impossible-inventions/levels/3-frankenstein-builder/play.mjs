@@ -78,7 +78,7 @@ async function straight(second = false) {
   if (second) { const skip = await page.locator('[data-instruct="skip"]').count(); console.log(`  second play: "Skip the instructions" ${skip ? 'is offered' : 'is NOT offered'}`); if (!skip) failed++; await band('[data-instruct="skip"]', 700); await shot('skipped'); }
   else {
     await shot('open.1'); await still('open.1'); await band('[data-instruct="next"]'); await shot('open.2'); await band('[data-instruct="back"]'); await band('[data-instruct="next"]'); await still('open.2');
-    await band('[data-instruct="next"]'); await shot('open.3'); await band('[data-instruct="showme"]', 900); await shot('open.3-showme'); await sleep(2500);
+    await band('[data-instruct="next"]'); await shot('open.3'); await band('[data-instruct="showme"]', 900); await shot('open.3-showme'); await sleep(4000);   // handover pass: "Show me" takes about 3.4 seconds; 2.5 seconds checked the stand before the part had glided back
     const empty = await page.evaluate(() => !window.fair.state.fit.way); console.log(`  "Show me" ${empty ? 'left the stand as it was' : 'LEFT A PART ON THE STAND'}`); if (!empty) failed++;
     await band('[data-instruct="next"], [data-instruct="last"]'); await shot('open.4'); await still('open.4'); await band('[data-instruct="last"], [data-instruct="next"]', 700); }
   await shot('fit-empty');

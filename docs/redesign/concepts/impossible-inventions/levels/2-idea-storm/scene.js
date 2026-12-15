@@ -14,10 +14,12 @@ import { sound } from '../../yard/yard-sound.js';
 // ?tune={...} replaces the camera's and the places' numbers, for the builder's checks of the layout only
 const TUNE = (() => { try { return JSON.parse(new URLSearchParams(location.search).get('tune') || '{}'); } catch (e) { return {}; } })();
 // the camera: its distance from the middle of the turntable, how far it looks down, and how far the point it looks at sits from the middle
-export const CAM = { dist: 6.9, down: 40, fov: 44, lookUp: 0.62, lookBack: 0.35, ...(TUNE.cam || {}) };
+// handover pass: dist 6.9 -> 5.6; at 6.9 the turntable was about 250 pixels across (the brief asks 520), and the plates of the five other ideas lay over the front idea's rings
+export const CAM = { dist: 5.6, down: 40, fov: 44, lookUp: 0.62, lookBack: 0.35, ...(TUNE.cam || {}) };
 // the places, in units from the middle of the turntable: along the line to the camera (+ towards it) and across the picture (+ to the right)
 export const PLACE = { popper: [-2.05, 0.05], juno: [1.55, -1.55], mango: [2.05, -1.95], lever: [0.98, 0.98], clip: [0.25, 1.02], ...(TUNE.place || {}) };
-export const SIZE = { table: 1.22, ring: 0.84, ringFront: 1.04, small: 0.31, big: 0.72, turnM: -0.54, invFront: 1.5, ...(TUNE.size || {}) };
+// handover pass: small 0.31 -> 0.36, big 0.72 -> 0.5, invFront 1.5 -> 0.9 (the front idea was about 720 pixels across and hid the five others)
+export const SIZE = { table: 1.22, ring: 0.84, ringFront: 1.04, small: 0.36, big: 0.5, turnM: -0.54, invFront: 0.9, ...(TUNE.size || {}) };
 const TURN_M = SIZE.turnM; const lerp = (a, b, k) => a + (b - a) * k, ease = (k) => k * k * (3 - 2 * k);
 
 export function makeWorld(o = {}) {
@@ -142,7 +144,10 @@ export function makeWorld(o = {}) {
     if (way === 'carpet') { c.position.set(c0.x, c0.y + k * 0.9, c0.z - k * 1.2); return; }
     if (way === 'crawler') { const a = Math.min(1, k * 2.2), b = Math.max(0, (k - 0.45) / 0.55); c.position.set(lerp(0, S.foot, a) + (S.topX - S.foot) * b, S.top * 0.95 * b, S.z * a); return; }
     c.position.set(c0.x, c0.y + S.top * 0.9 * k, c0.z); }
-  async function act(sl, o = {}) { const me = ++actState.n, way = sl.idea.parts.wayUp, still = () => me === actState.n; const g = o.gain ?? 0.35;
+  // handover pass: actState.on is true while a loop plays, so that the level can keep the parts' rings at their resting places (a ring that flew with
+  // its part could not be clicked)
+  async function act(sl, o = {}) { const me = ++actState.n; actState.on = true; try { await actOnce(sl, o, me); } finally { if (me === actState.n) actState.on = false; } }
+  async function actOnce(sl, o, me) { const way = sl.idea.parts.wayUp, still = () => me === actState.n; const g = o.gain ?? 0.35;
     if (way === 'rockets') { sound('rockets', { gain: g, toy: true }); sl.inv.trick('rockets'); }
     else if (way === 'spring') { sound('spring', { gain: g, toy: true }); sl.inv.trick('spring'); }
     else if (way === 'balloons') sound('balloons', { gain: g, toy: true });
@@ -153,7 +158,8 @@ export function makeWorld(o = {}) {
     await tw(up, (q) => { if (still()) setCarrier(sl, way === 'spring' ? Math.sin(q * Math.PI / 2) : ease(q)); }); if (!still()) return;
     sl.tp.wag(1.2); await wait(0.7); if (!still()) return;
     await tw(0.9, (q) => { if (still()) setCarrier(sl, 1 - ease(q)); }); if (!still()) return; setCarrier(sl, 0); }
-  const stopAct = (sl) => { actState.n++; if (sl) setCarrier(sl, 0); };
+  const stopAct = (sl) => { actState.n++; actState.on = false; if (sl) setCarrier(sl, 0); };
+  const acting = () => actState.on;
 
   // ---- what the model shows when the child points at a part that truly breaks a rule (at most 3 seconds) ----
   const fx = group(yard.root);
@@ -212,7 +218,7 @@ export function makeWorld(o = {}) {
   const measure = () => { const out = {}; const things = { popper: yard.popper.root, juno: F.juno.root, junoHead: F.juno.head, mango: mg.root, turntable: TT, lever: LV };
     for (const sl of slots) if (sl.shown) things['m' + sl.i] = sl.m.root;
     for (const [k, ob] of Object.entries(things)) { const b = new THREE.Box3().setFromObject(ob); if (b.isEmpty()) continue; out[k] = pxBox(b); } return out; };
-  return { s, yard, F, TT, slots, hung, setPlate, anchors, measure, partAnchor, standAnchor, baseAnchor, topAnchor, modelBox, modelBoxAll, frontness, turnTo, setFront, act, stopAct, setCarrier,
+  return { s, yard, F, TT, slots, hung, setPlate, anchors, measure, partAnchor, standAnchor, baseAnchor, topAnchor, modelBox, modelBoxAll, frontness, turnTo, setFront, act, stopAct, acting, setCarrier,
     soundRings, bounceOff, stuckOnStairs, dullShake, slowGo, shakePart, liftPart, setPale, pullPopper, capsule, drop, rise, swallow, hang, unhang, restack, railBox, hookAt, slotPx, RAIL,
     setTrapHandle, screenAt, ticks, wpos, PHI, eye };
 }

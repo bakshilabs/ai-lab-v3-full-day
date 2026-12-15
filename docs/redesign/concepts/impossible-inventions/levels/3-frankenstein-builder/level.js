@@ -150,16 +150,19 @@ function place() {
     vis(rings[p], on); rings[p].style.left = `${x}px`; rings[p].style.top = `${y}px`; rings[p].classList.toggle('filled', !!ST.fit[p]); rings[p].classList.toggle('target', !!fits);
     // a fitted extra shows its small picture inside its bracket's ring, because the part itself is drawn on the seat
     if (KIND_OF[p] === 'extra') { const want = ST.fit[p] || ''; if (rings[p].dataset.has !== want) { rings[p].dataset.has = want; rings[p].innerHTML = want ? `<img alt="" src="${partPic(want)}">` : ''; } }
-    const l = labs[p]; vis(l, !rolling && !ST.compare && !nameBoard); if (p === 'way') { const [, ty] = toView(Wd.anchors.top()); l.style.left = `${x - l.offsetWidth / 2}px`; l.style.top = `${ty - l.offsetHeight + 4 * sc}px`; }
+    const l = labs[p]; vis(l, !rolling && !ST.compare && !nameBoard); if (p === 'way') { const [, ty] = toView(Wd.anchors.top()); l.style.left = `${x - l.offsetWidth / 2}px`; l.style.top = `${Math.min(ty - l.offsetHeight + 4 * sc, y - rings[p].offsetWidth / 2 - l.offsetHeight - 2)}px`; }   // handover pass: never over the socket's ring
     else if (p === 'seat') { l.style.left = `${x - 44 * sc - l.offsetWidth}px`; l.style.top = `${y - l.offsetHeight / 2}px`; } else { l.style.left = `${x + 34 * sc}px`; l.style.top = `${y - l.offsetHeight / 2}px`; } }
   // the tags: one on the join of the way up and the seat, one on each fitted extra that has a seat to work with
   const I = inv(); const want = new Set(); if (I.wayUp && I.seat) want.add('join'); for (const e of I.extras) if (I.seat && tagWords(e, I)) want.add(e); else if (['bell', 'horn', 'glitter'].includes(e)) want.add(e);
   for (const [k, t] of Object.entries(tags)) if (!want.has(k)) vis(t, false);
-  for (const k of want) { const t = tagFor(k); let xy; if (k === 'join') { const [jx, jy] = toView(Wd.anchors.join()); xy = [jx - 64 * sc, jy]; } else { const p = placeOf(k); const [bx, by] = placeXY[p]; xy = [bx + 64 * sc, by]; }
+  for (const k of want) { const t = tagFor(k); let xy; if (k === 'join') { const [jx, jy] = toView(Wd.anchors.join()); xy = [jx - 64 * sc, jy];
+      // handover pass: the join's tag keeps clear of the seat's ring (they touched)
+      const [qx, qy] = placeXY.seat, need = rings.seat.offsetWidth / 2 + t.offsetWidth / 2 + 6; if (Math.hypot(xy[0] - qx, xy[1] - qy) < need) xy[0] = qx - Math.sqrt(Math.max(0, need * need - (xy[1] - qy) ** 2)); } else { const p = placeOf(k); const [bx, by] = placeXY[p]; xy = [bx + 64 * sc, by]; }
     const tOn = !rolling && !ST.busy && !ST.drag && !ST.held && !ST.compare && !nameBoard && ST.step !== 'open'; vis(t, tOn); t.style.left = `${xy[0]}px`; t.style.top = `${xy[1]}px`;
-    if (k !== 'join' && tOn) vis(labs[placeOf(k)], false); }
+    if (k !== 'join' && tOn) vis(labs[placeOf(k)], false);
+    if (k === 'join' && tOn) vis(labs.seat, false); }   // handover pass: as for the extras, the join's tag takes the place of the word "Seat" beside it
   // the dial on the left post, and its line under it
-  const [dx, dy] = toView(Wd.anchors.dial()); const ds = Math.round(112 * sc); dial.style.width = dial.style.height = `${ds}px`; dial.style.left = `${dx - ds + 10 * sc}px`; dial.style.top = `${dy - ds / 2}px`; vis(dial, !rolling);
+  const [dx, dy] = toView(Wd.anchors.dial()); const ds = Math.round(112 * sc); dial.style.width = dial.style.height = `${ds}px`; dial.style.left = `${dx - ds + 10 * sc}px`; dial.style.top = `${dy - ds / 2}px`; vis(dial, !rolling && !nameBoard);   // handover pass: the name board covers the dial, whose box lay over the reels' arrows
   dialLine.style.width = `${210 * sc}px`; dialLine.style.left = `${dx - ds / 2 + 10 * sc - 105 * sc}px`; dialLine.style.top = `${dy + ds / 2 + 2 * sc}px`; vis(dialLine, !rolling);
   // the chalk on the board, the cord's handle at its right, the rail of tries under it
   const cb = Wd.chalkBox(); CH.size(cb.w, cb.h); board.style.left = `${cb.x}px`; board.style.top = `${cb.y}px`;
@@ -228,7 +231,10 @@ function openTag(k) { if (ST.busy) return; closeTag(); const I = inv(); const wo
   layer.append(cardEl); placeCard(); found(DISCOVERIES, 'build.inspect', { at: tags[k] }); }
 function closeTag() { if (cardEl) cardEl.remove(); cardEl = null; ST.tagOpen = null; }
 const partPic = (id) => PICS[id] || (PICS[id] = Wd.partPictures([id])[id]);
-function placeCard() { if (!cardEl) return; const cb = Wd.chalkBox(), Wv = view.clientWidth; const w = cardEl.offsetWidth; cardEl.style.left = `${Math.max(card.el.offsetLeft + card.el.offsetWidth + 16, Math.min(cb.x - w - 20, Wv * 0.5 - w / 2 - 40))}px`; cardEl.style.top = `${10 * view.clientHeight / 520}px`; }
+function placeCard() { if (!cardEl) return; const cb = Wd.chalkBox(), Wv = view.clientWidth; const w = cardEl.offsetWidth; cardEl.style.left = `${Math.max(card.el.offsetLeft + card.el.offsetWidth + 16, Math.min(cb.x - w - 20, Wv * 0.5 - w / 2 - 40))}px`; cardEl.style.top = `${10 * view.clientHeight / 520}px`;
+  // handover pass: where that place would cover a ring or a tag (the socket's ring at the top of the stand), the card lies over the brief card instead, which cannot be pressed here
+  const cr = cardEl.getBoundingClientRect(), hit = [...layer.querySelectorAll('.ii-ring, .ii-tag')].some((e) => { if (e.style.visibility === 'hidden' || e.hidden) return false; const q = e.getBoundingClientRect(); return q.width > 2 && q.left < cr.right && q.right > cr.left && q.top < cr.bottom && q.bottom > cr.top; });
+  if (hit) { cardEl.style.left = `${card.el.offsetLeft + 8}px`; cardEl.style.top = `${card.el.offsetTop + 8}px`; cardEl.style.zIndex = '7'; } }
 
 // ---- pulling the cord, and what the chalkboard shows ----------------------------------------------------------------------------------------------
 function tryOf(I) { const f = facts(I), way = I.wayUp, seat = I.seat, r = brief.rules || []; const lines = [];

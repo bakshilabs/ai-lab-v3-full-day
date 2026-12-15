@@ -179,8 +179,10 @@ function place() {
   Object.assign(board.style, { left: `${bx}px`, top: `${by}px`, width: `${bw}px`, height: `${bh}px` });
   // the tickets: on their hooks down the right side of the board, or in the clips
   const vr = view.getBoundingClientRect();
+  // the hooks stand one below another by the real heights of the tickets, so that a ticket of three lines never lies over the next (handover pass)
+  let hookY = Math.max(84, by - 24);   // below the discovery slip, which rises at the top left
   TICKETS.forEach((r, i) => { const t = tickets[r], ci = ST.rules.indexOf(r); let tx, ty;
-    const step = Math.min(64, Math.max(54, bh / 6.4)), hx = bx + bw + 10, hy = by + 6 + i * step; hooks[r].style.left = `${hx + 60}px`; hooks[r].style.top = `${hy - 4}px`;
+    const step = Math.max(Math.min(64, Math.max(54, bh / 6.4)), (t.el.offsetHeight || 0) + 3), hx = bx + bw + 10, hy = hookY; hookY += step; hooks[r].style.left = `${hx + 60}px`; hooks[r].style.top = `${hy - 4}px`;
     if (ci >= 0) { const cr = clipEls[ci].getBoundingClientRect(); tx = cr.left - vr.left + 24; ty = cr.top - vr.top + (cr.height - t.el.offsetHeight) / 2; t.el.style.width = `${Math.max(120, cr.width - 28)}px`; }
     else { tx = hx; ty = hy; t.el.style.width = '122px'; }
     if (t.x === null) { t.x = tx; t.y = ty; } const k = Math.min(1, dt * 12); t.x = lerp(t.x, tx, k); t.y = lerp(t.y, ty, k);
