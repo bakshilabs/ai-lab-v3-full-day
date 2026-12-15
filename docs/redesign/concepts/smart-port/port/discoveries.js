@@ -27,9 +27,9 @@ export const DISCOVERIES = {
     { id: 'handoff.test', level: 4, points: 5, kind: 'test', why: 'You tested one hand-off by itself and saw what the message left out.', clue: 'You can send a test box across one hand-off at a time.' },
     { id: 'handoff.repair', level: 4, points: 10, kind: 'improve', why: 'You changed the message, not the agents, and three boxes went through the fog to the right place.', clue: 'There are agents to change and messages to change, so which change gets three boxes through?' },
     // Port Rush
-    { id: 'rush.inspect', level: 5, points: 5, kind: 'notice', why: 'You looked at what an agent was told before you judged what it did.', clue: '' },   // clue: sentence 28
-    { id: 'rush.compare', level: 5, points: 5, kind: 'test', why: 'You ran the evening two ways and saw what each way cost.', clue: '' },   // clue: sentence 29
-    { id: 'rush.coordinate', level: 5, points: 10, kind: 'improve', why: '', clue: '' },                                            // why: sentence 27; clue: sentence 30
+    { id: 'rush.inspect', level: 5, points: 5, kind: 'notice', why: 'You looked at what an agent was told before you judged what it did.', clue: 'Every canister in the rack can be opened.' },   // clue: sentence 28
+    { id: 'rush.compare', level: 5, points: 5, kind: 'test', why: 'You ran the evening two ways and saw what each way cost.', clue: 'You can run the shift again with the switches set another way.' },   // clue: sentence 29
+    { id: 'rush.coordinate', level: 5, points: 10, kind: 'improve', why: 'You ran a shift in which the team did the work and the decisions that mattered came to a person.', clue: 'The hospital needs the medicine by 19:15, so which things should the agents bring to a person?' },                                            // why: sentence 27; clue: sentence 30
   ],
   card: {
     title: '',   // sentence 32 in WORDS-NEEDED.md, three to six words, still to be written

@@ -1,0 +1,146 @@
+/* Port Rush: the level's own looks. Yellow fill or a yellow edge only on things the child can press (the switch pictures, both ends of every
+   switch, the canister caps, the answers, the pictures of the strip). Words over the picture are white with a thin dark edge. Paper (the cards
+   behind the switches, the notes, the hand-off card) has dark words. Tell-only things (the clock, the wind gauge, the rack) have no pill or box
+   of their own beyond the brass and wood they are made of. */
+#pr { position: absolute; inset: 0; pointer-events: none; z-index: 4; font-family: var(--ui-body, Inter, sans-serif); color: var(--ui-ink, #1f2a44); }
+#pr > * { position: absolute; left: 0; top: 0; pointer-events: auto; }
+#pr [hidden] { display: none !important; }
+#pr > [data-press]:hover, #pr > [data-press]:active { scale: none; }
+.pr-white { color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.75), 1px 0 0 rgba(20,28,48,.6), -1px 0 0 rgba(20,28,48,.6); }
+
+/* ---- the wooden board of six rocker switches, on the desk -------------------------------------------------------------------------------- */
+.pr-board { display: grid; grid-template-columns: repeat(3, 150px); gap: 8px 10px; padding: 10px 12px 12px; border-radius: 10px;
+  background: linear-gradient(180deg, #9a6a3c, #84552d 60%, #6f4624); box-shadow: inset 0 2px 0 rgba(255,230,190,.35), 0 5px 0 #4a2d14, 0 12px 22px rgba(10,14,28,.45); }
+.pr-board.off { filter: saturate(.85); }
+.pr-sw { display: flex; flex-direction: column; gap: 6px; }
+.pr-swtop { display: grid; grid-template-columns: 46px 1fr; gap: 6px; align-items: start; min-height: 66px; }
+.pr-swtext { margin: 0; font: 700 14px/1.17 var(--ui-body, Inter, sans-serif); color: #fff; text-shadow: 0 1px 0 rgba(40,20,4,.8); }
+/* the small picture of the kind: a yellow-edged plate, which opens the card of what the agents would do alone */
+.pr-pic { width: 46px; height: 40px; padding: 3px; border-radius: 8px; cursor: pointer; background: #f7f1e2; border: 3px solid #ffd257; box-shadow: 0 0 0 1.5px rgba(31,42,68,.7), 0 3px 0 #4a2d14; }
+.pr-pic svg { width: 100%; height: 100%; display: block; }
+.pr-pic.open { background: #fff7d6; translate: 0 2px; box-shadow: 0 0 0 1.5px rgba(31,42,68,.9), 0 1px 0 #4a2d14; }
+/* the rocker: a dark bed with two yellow ends; the set end is pressed down, the other stands up; level when not set */
+.pr-rocker { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0; height: 56px; padding: 4px; border-radius: 12px; background: #2a2f3a; box-shadow: inset 0 3px 6px rgba(0,0,0,.6), 0 1px 0 rgba(255,230,190,.3); }
+.pr-bar { position: absolute; left: 50%; top: 6px; bottom: 6px; width: 2px; margin-left: -1px; background: rgba(31,42,68,.55); pointer-events: none; z-index: 2; }
+#pr .pr-end { position: relative; display: grid; place-items: center; padding: 2px 4px; cursor: pointer; border: 0; color: #1f2a44; font: 800 13.5px/1.08 var(--ui-body, Inter, sans-serif) !important; min-height: 0; min-width: 0; text-align: center;
+  background: linear-gradient(180deg, #ffe58a, #ffd257 60%, #efbb36); transition: transform .14s, box-shadow .14s, filter .14s; }
+.pr-end.pr-agents { border-radius: 9px 0 0 9px; transform-origin: 100% 50%; }
+.pr-end.pr-ask { border-radius: 0 9px 9px 0; transform-origin: 0 50%; }
+.pr-rocker[data-v="level"] .pr-end { box-shadow: 0 3px 0 #b88a1e; }
+.pr-rocker[data-v="agents"] .pr-agents, .pr-rocker[data-v="ask"] .pr-ask { transform: translateY(3px) scaleY(.94); box-shadow: inset 0 3px 6px rgba(120,80,0,.55); filter: brightness(.93); }
+.pr-rocker[data-v="agents"] .pr-ask, .pr-rocker[data-v="ask"] .pr-agents { transform: translateY(-2px); box-shadow: 0 5px 0 #b88a1e; }
+/* the set end carries a small lamp, so that which end is down does not rest on shading alone */
+.pr-end.on::before { content: ''; position: absolute; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: #2f9a62; box-shadow: 0 0 0 2px #fff, 0 0 8px #49d18a; }
+.pr-end.pr-agents.on::before { left: 6px; } .pr-end.pr-ask.on::before { right: 6px; }
+.pr-sw.locked .pr-end { cursor: default; }
+.pr-mug { position: absolute; right: -18px; top: -30px; width: 44px; height: 44px; pointer-events: none; }
+.pr-mug svg { width: 100%; height: 100%; }
+
+/* the card of a kind: one sentence on paper above the board */
+.pr-swcard { display: flex; gap: 10px; align-items: center; width: 470px; padding: 10px 14px; background: #fbf6ea; border-radius: 8px; box-shadow: 0 8px 18px rgba(16,22,40,.38); z-index: 8; pointer-events: none !important; }
+.pr-swcardpic { flex: none; width: 54px; height: 42px; }
+.pr-swcardpic svg { width: 100%; height: 100%; }
+.pr-swcard p { margin: 0; font: 700 18px/1.25 var(--ui-body, Inter, sans-serif); }
+
+/* ---- the tower's clock and wind gauge: brass instruments, no pill ---------------------------------------------------------------------- */
+.pr-instr { display: flex; align-items: center; gap: 16px; pointer-events: none !important; }
+.pr-clock { font: 800 34px/1 'Courier New', ui-monospace, monospace; letter-spacing: 1px; color: #ffb45a; padding: 6px 12px; border-radius: 6px; background: #14161c; box-shadow: inset 0 0 0 2px #3a3f48, 0 0 0 3px #b98a3e, 0 4px 10px rgba(10,14,28,.45); text-shadow: 0 0 8px rgba(255,150,60,.7); }
+.pr-gauge { display: grid; grid-template-columns: 44px auto; grid-template-rows: auto auto; column-gap: 8px; align-items: center; }
+.pr-cups { grid-row: 1 / span 2; width: 44px; height: 44px; position: relative; border-radius: 50%; }
+.pr-cups::before { content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: #b98a3e; box-shadow: 0 0 0 2px #1f2a44; }
+.pr-cups i { position: absolute; left: 50%; top: 50%; width: 22px; height: 3px; background: #1f2a44; transform-origin: 0 50%; }
+.pr-cups i::after { content: ''; position: absolute; right: -6px; top: -5px; width: 12px; height: 12px; border-radius: 50%; background: #e7e9ee; box-shadow: inset 0 0 0 2px #1f2a44; }
+.pr-cups i:nth-child(1) { transform: rotate(0deg); } .pr-cups i:nth-child(2) { transform: rotate(120deg); } .pr-cups i:nth-child(3) { transform: rotate(240deg); }
+.pr-wind { font: 800 30px/1 'Courier New', ui-monospace, monospace; color: #fff; padding: 2px 8px; border-radius: 4px; background: #14161c; box-shadow: inset 0 0 0 2px #3a3f48; justify-self: start; }
+.pr-safe { font: 700 14px/1.2 var(--ui-body, Inter, sans-serif); color: #1f2a44; padding: 3px 7px; margin-top: 4px; background: #e9edf2; border-radius: 2px; box-shadow: inset 0 0 0 1px #8a93a3; }
+
+/* ---- the brass rack of the message tube along the bottom of the window ---------------------------------------------------------------- */
+.pr-rack { width: 760px; pointer-events: none !important; }
+.pr-slots { display: grid; grid-template-columns: repeat(8, 1fr); gap: 0; align-items: end; height: 92px; padding: 0 6px 6px; border-radius: 10px;
+  background: linear-gradient(180deg, rgba(185,138,62,0) 0 34%, #c99a4e 34% 40%, #8a6630 40% 44%, rgba(40,32,22,.55) 44% 90%, #b98a3e 90%); position: relative; }
+.pr-slot { position: relative; height: 86px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.pr-can { position: relative; width: 70px; height: 70px; }
+.pr-can.fly { animation: pr-fly .7s cubic-bezier(.2,.8,.3,1.1) both; }
+@keyframes pr-fly { from { transform: translateX(-640px); opacity: .2; } to { transform: none; opacity: 1; } }
+.pr-glass { position: absolute; inset: 8px 4px 4px; border-radius: 12px; background: linear-gradient(90deg, rgba(220,235,245,.55), rgba(255,255,255,.85) 40%, rgba(190,210,225,.6)); box-shadow: inset 0 0 0 2px #8a6630, 0 3px 6px rgba(10,14,28,.4); overflow: hidden; }
+.pr-kind { position: absolute; left: 6px; right: 6px; bottom: 4px; height: 28px; opacity: .95; }
+.pr-kind svg { width: 100%; height: 100%; }
+.pr-light { position: absolute; left: 6px; right: 6px; top: 4px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.85); }
+.pr-flag { position: absolute; right: -6px; top: -10px; width: 26px; height: 18px; background: repeating-linear-gradient(90deg, #2f6fd0 0 6px, #fff 6px 12px); border-radius: 2px; box-shadow: 0 0 0 1.5px #1f2a44; transform-origin: 0 100%; animation: pr-flap 1.4s ease-in-out infinite; pointer-events: none; }
+.pr-flag::before { content: ''; position: absolute; left: -3px; top: 0; width: 3px; height: 26px; background: #1f2a44; }
+@keyframes pr-flap { 50% { transform: skewY(-6deg) scaleX(.92); } }
+/* the yellow cap of each canister, which opens its hand-off card */
+.pr-cap { position: absolute; left: 50%; top: -6px; width: 44px; height: 24px; margin-left: -22px; padding: 0; cursor: pointer; border: 3px solid #fff; border-radius: 10px 10px 6px 6px; background: linear-gradient(180deg, #ffe58a, #ffd257 60%, #efbb36); box-shadow: 0 0 0 1.5px rgba(31,42,68,.75), 0 3px 0 #b88a1e; pointer-events: auto; }
+.pr-cap.open { background: #fff3c4; translate: 0 2px; box-shadow: 0 0 0 1.5px rgba(31,42,68,.9), 0 1px 0 #b88a1e; }
+.pr-can.pr-sample { opacity: .55; }
+/* the paper note above a canister the agents settled alone; it unrolls and stays */
+.pr-note { position: absolute; left: 3px; right: 3px; bottom: 82px; margin: 0; padding: 6px 7px; background: #fbf6ea; border-radius: 4px; box-shadow: 0 4px 10px rgba(16,22,40,.35); font: 700 12.5px/1.2 var(--ui-body, Inter, sans-serif); color: #1f2a44; transform-origin: 50% 100%; transform: scaleY(0); transition: transform .45s cubic-bezier(.2,.8,.3,1.2); pointer-events: none; }
+.pr-note.open { transform: none; }
+
+/* the medicine's time, in white words above the board */
+.pr-med { margin: 0; font: 800 22px/1.15 var(--ui-body, Inter, sans-serif); pointer-events: none !important; }
+
+/* ---- an agent's question: face, question, answers as yellow buttons -------------------------------------------------------------------- */
+.pr-qcard { display: flex; gap: 14px; align-items: flex-start; width: 500px; padding: 14px 16px; background: #fbf6ea; border-radius: 12px; box-shadow: 0 10px 24px rgba(16,22,40,.45); z-index: 8; }
+.pr-qhead { flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 76px; }
+.pr-qhead b { font: 800 16px/1 var(--ui-display, 'Bricolage Grotesque', Georgia, serif); }
+.pr-face { position: relative; width: 70px; height: 58px; border-radius: 12px; background: #20242e; box-shadow: 0 0 0 4px var(--trim), 0 4px 8px rgba(16,22,40,.4); }
+.pr-eyes { position: absolute; left: 12px; right: 12px; top: 16px; display: flex; justify-content: space-between; }
+.pr-eyes i { width: 13px; height: 13px; border-radius: 50%; background: #7ff0ff; box-shadow: 0 0 8px #7ff0ff; animation: pr-blink 4s infinite; }
+@keyframes pr-blink { 0%, 92%, 100% { transform: none; } 95% { transform: scaleY(.15); } }
+.pr-mouth { position: absolute; left: 24px; right: 24px; bottom: 12px; height: 5px; border-radius: 3px; background: #7ff0ff; opacity: .85; }
+.pr-qbody { flex: 1; }
+.pr-qtext { margin: 0 0 10px; font: 700 19px/1.28 var(--ui-body, Inter, sans-serif); }
+.pr-answers { display: flex; flex-direction: column; gap: 8px; }
+.pr-ans { min-width: 200px; min-height: 46px; padding: 8px 14px; cursor: pointer; text-align: left; border: 3px solid #fff; border-radius: 12px; color: #1f2a44; font: 800 17px/1.2 var(--ui-body, Inter, sans-serif);
+  background: linear-gradient(180deg, #ffe58a, #ffd257 60%, #efbb36); box-shadow: 0 0 0 1.5px rgba(31,42,68,.6), 0 4px 0 #b88a1e, 0 8px 14px rgba(16,22,40,.25); }
+
+/* ---- the hand-off card behind a canister: told, did, told the next ------------------------------------------------------------------ */
+.pr-evcard { display: flex; align-items: stretch; gap: 8px; padding: 12px; background: #fbf6ea; border-radius: 12px; box-shadow: 0 10px 24px rgba(16,22,40,.45); z-index: 8; }
+.pr-evcard section { width: 150px; display: flex; flex-direction: column; gap: 6px; }
+.pr-evcard section.pr-didsec { width: 200px; }
+.pr-evcard h3 { margin: 0; font: 800 15px/1.15 var(--ui-display, 'Bricolage Grotesque', Georgia, serif); }
+.pr-arrow { align-self: center; font: 900 24px/1 sans-serif; font-style: normal; color: #7a8296; }
+.pr-pane { flex: 1; border-radius: 6px; overflow: hidden; position: relative; }
+.pr-paper { padding: 8px 10px; background: #fffdf6; box-shadow: inset 0 0 0 1px rgba(31,42,68,.18); }
+.pr-paper p { margin: 0; font: 700 15px/1.28 'Courier New', ui-monospace, monospace; color: #1f2a44; }
+.pr-did { background: #c9d3dc; min-height: 112px; }
+.pr-did img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pr-evcard.big section { width: 210px; } .pr-evcard.big section.pr-didsec { width: 360px; }
+.pr-evcard.big .pr-did { min-height: 200px; }
+.pr-evcard.big .pr-paper p { font-size: 17px; }
+
+/* ---- the result: three pictures on yellow edges and four lines of white words -------------------------------------------------------- */
+.pr-res, .pr-prev { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.pr-res.slide { animation: pr-up .6s cubic-bezier(.2,.8,.3,1) both; }
+@keyframes pr-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.pr-strip { display: flex; gap: 10px; }
+.pr-shot { width: 240px; height: 135px; padding: 0; cursor: pointer; border: 4px solid #ffd257; border-radius: 10px; overflow: hidden; background: #1f2a44; box-shadow: 0 0 0 1.5px rgba(31,42,68,.8), 0 4px 0 #b88a1e, 0 8px 16px rgba(16,22,40,.4); }
+.pr-shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pr-lines { display: grid; grid-template-columns: 1fr 1fr; column-gap: 26px; row-gap: 2px; }
+.pr-lines p { margin: 0; font: 800 21px/1.25 var(--ui-body, Inter, sans-serif); display: flex; align-items: center; gap: 10px; }
+.pr-mark { font-style: normal; flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; color: #fff; font-size: 19px; text-shadow: none; box-shadow: 0 0 0 2px #fff; }
+.pr-mark.g { background: #2f9a62; } .pr-mark.f { background: #8a8f99; } .pr-mark.p { background: #5a6478; }
+/* the first shift in small, standing above the new one: nothing in it can be pressed */
+.pr-prev { opacity: .92; pointer-events: none !important; flex-direction: row; align-items: center; gap: 12px; }
+.pr-prev .pr-strip { gap: 5px; }
+.pr-prev .pr-lines { grid-template-columns: 1fr; }
+.pr-prev .pr-shot { width: 100px; height: 56px; border: 2px solid rgba(255,255,255,.75); box-shadow: 0 3px 8px rgba(16,22,40,.35); cursor: default; }
+.pr-prev .pr-lines p { font-size: 15px; font-weight: 700; }
+.pr-prev .pr-mark { width: 22px; height: 22px; font-size: 13px; }
+
+/* ---- the tray: earlier shifts listed as small buttons ---------------------------------------------------------------------------- */
+.pr-tries { display: flex; gap: 6px; }
+.pr-tries:empty { display: none; }
+.btn.pr-try { display: flex; flex-direction: column; align-items: flex-start; padding: 4px 10px; min-height: 0; font-size: 12px; line-height: 1.2; font-weight: 700; max-width: 210px; text-align: left; }
+.btn.pr-try.on { outline: 3px solid #1f2a44; }
+
+/* ---- Marla's bubble ------------------------------------------------------------------------------------------------------------ */
+.pr-bubble { margin: 0; max-width: 320px; padding: 10px 14px; background: #fff; border-radius: 14px; font: 600 18px/1.28 var(--ui-body, Inter, sans-serif); box-shadow: 0 6px 16px rgba(16,22,40,.35); pointer-events: none !important; z-index: 7; }
+.pr-bubble::after { content: ''; position: absolute; left: 50%; bottom: -9px; margin-left: -9px; border: 9px solid transparent; border-bottom: 0; border-top-color: #fff; }
+
+/* the spyglass stands above the rack and the cards */
+.pr-spy { z-index: 9 !important; }
+
+/* at the result the notes roll up into their canisters, so that the four lines stand clear over the window */
+.pr-rack.rolled .pr-note { transform: scaleY(0); }

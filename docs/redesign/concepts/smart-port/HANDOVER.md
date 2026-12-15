@@ -69,3 +69,34 @@ NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Use
 Earlier the same day the safety check also refused a one-off look at the plug picture (`--out=probe1 --at=plug` with an `--eval` that listed the objects within 9 metres of the camera). It was only to find out which two boxes stand at the sides of the plug picture, it is not needed, and it was not run in any other form.
 
 What to look for in those pictures: the plug picture (Tally on its carrier above box 09, Marla at the left, Finn and Lofty at the right, three hooks each below its bubble and inside the picture); the pad words in the test and result pictures (one line each, none on top of another); the test card of "Lofty to Tally" (the replay beside the slip, the card above the collars); the gate in the spyglass during the test and the result; the mast stop (Beacon's view no longer blocked by crane A); the play's report of counts, outlines, overlaps and the 30-second still pages.
+
+## Port Rush (levels/5-port-rush)
+
+On 15 December 2026 the safety check refused the builder's first whole play of the level. The refused command first changed one line of `scene.js` with a short Python script (the River Steps view of the spyglass; that change was then made with an ordinary edit) and then ran the play, keeping only the last 40 lines of its report:
+
+```
+cd /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/smart-port/levels/5-port-rush && /usr/bin/python3 - <<'EOF'
+p='scene.js'; s=open(p).read()
+a="steps: () => ({ eye: [-39.0, 5.0, -3.0], at: [-46, 0.8, 3.5], fov: 34 }),"
+assert a in s
+s=s.replace(a,"steps: () => ({ eye: [-41.5, 6.0, -5.0], at: [-51, 0.6, 4], fov: 40 }),")
+open(p,'w').write(s)
+EOF
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/smart-port/levels/5-port-rush/play.mjs --out=run1 2>&1 | grep -v "^[0-9][0-9]-" | tail -40
+```
+
+Before that, single pictures had been taken with `--at` (`pictures/test1`, `test2`, `cam-a` to `cam-n`, `keys1`, `keys2`), and the faults they showed were repaired in code. The builder did not run the play in any other form and from then on only edited code and wrote notes.
+
+The whole play at 1280 by 720, with its contact sheet in `levels/5-port-rush/pictures/run1/sheet.jpg`:
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/smart-port/levels/5-port-rush/play.mjs --out=run1
+```
+
+After it, the key screens at the other laptop size:
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/smart-port/levels/5-port-rush/play.mjs --out=keys-1366 --size=1366x768 --at=told1,board,question,between,kittiwake,medicine,wind,result,compare,end
+```
+
+What to look for: the report's last line ("0 problems, 0 page errors"); the two results the script checks (25 boxes moved, nothing asked, the school dinners and the wind, medicine at 20:10; then 24 moved, 4 asked, nothing wrong, medicine at 19:05); the clock standing still while paused and while a card is open; the held sentence once in each play; the first shift in small above the second with no overlap (`keys2` showed an overlap that has since been repaired in code); the River Steps and the hospital boat in the spyglass at about 19:02 (the view was changed after `keys2`, where it showed only water); the three pictures of the strip, none of them black; the 30-second still pages.
