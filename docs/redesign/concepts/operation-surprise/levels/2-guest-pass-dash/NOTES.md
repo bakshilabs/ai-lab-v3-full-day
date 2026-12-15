@@ -26,3 +26,13 @@ One shared file was changed: `house/nook.js`. The house builder left the two clu
 - **Florence's box is empty** after the child's first press on the porch, because her held sentence clears on the next press, as the brief says; it looks bare.
 - **Portraits** in the result are pictures taken by the close-up camera on the porch; Pop's and the cousins' are less clear than the others.
 - Words that the writer still has to supply are listed in `../../game/NEW-WORDS.md` under "Guest Pass Dash".
+
+## Handover pass, 15 December 2026
+
+A helper played the level twice and took the key screens once.
+
+- **The sample path passes** with no page errors. The first run (`pictures/run-20261215-210441-sample/`) passed as it was. Florence's box was empty after the first press on the porch, so the visitors' sentence after the trolley is now said in the box and not held (`level.js`, in `afterTrolley`). The second run passed too: `pictures/run-20261215-210714-sample/sheet.jpg`. Counts: presses that only move on 1, pages 6, decisions 37, longest wait 12 seconds, first action at 8.6 seconds. Florence's counts equalled the sentences on both tries, all three discoveries were found, and "Skip the instructions" worked.
+- **The key screens at 1366 by 768** gave no page errors: `pictures/run-20261215-210927-at/sheet.jpg`.
+- The handed-over edit that would remove `bands` from the record was not run: it is a change to code that the Mac's safety check had refused, not a play or picture command.
+
+Still wrong: at `?at=length` Florence's box is empty; at `?at=end` no last button and no list show; the porch is crowded, the rings overlap each other and people are small (as above); the record's `first` and `kept` still hold `bands`.

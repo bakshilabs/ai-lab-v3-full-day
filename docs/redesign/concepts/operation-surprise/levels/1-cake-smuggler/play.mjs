@@ -56,6 +56,8 @@ async function gardenRun(p) {
     const g = await p.evaluate(() => { const G = window.surprise.garden, st = window.surprise.step; if (!G) return { st }; const [e, s] = G.at();
       return { st, scene: G.scene, u: G.u, len: G.len(), fork: G.fork, e, s, wet: [G.sprWet(0), G.sprWet(1)], munch: G.munchE(), lined: [G.lined(1), G.lined(3)], doors: [G.doorK(0), G.doorK(1)] }; });
     if (g.st !== 'garden') break;
+    // the level stops Juno when the picture cuts to the next scene, so a child lets go and holds again there
+    if (g.scene !== gardenRun.lastScene) { gardenRun.lastScene = g.scene; if (down) { await p.mouse.up(); down = false; await sec(p, 0.4); } }
     if (Date.now() - (gardenRun.logT || 0) > 5000) { gardenRun.logT = Date.now(); console.log('garden', JSON.stringify(g), 'mouse down:', down); if (++gardenRun.logs % 6 === 0) await shot(p, 'garden-walking'); }
     if (g.fork) { if (down) { await p.mouse.up(); down = false; } await sec(p, 0.5); await shot(p, 'garden-fork'); await press(p, '[data-cs="arm-stones"]'); await p.mouse.move(mx, my); continue; }
     let go = true;

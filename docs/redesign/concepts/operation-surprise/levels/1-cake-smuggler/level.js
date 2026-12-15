@@ -100,6 +100,7 @@ async function partOne(o = {}) {
   async function choose(r) { if (S.part !== 'choose') return; S.part = 'going'; decide(); vision.close(); hush(); partTick = null; lines.innerHTML = ''; clearLayer(); speak('juno', SAYS[r], 2800); snd('pat');
     const to = r === 'kitchen' ? CAMERAS.kitchen : r === 'garden' ? (await import('./routes.js')).GARDEN_CAM : TUBE_CAM; await glide({ eye: to.eye, at: to.at, fov: to.fov }, 3); if (my !== S.gen) return;
     hush(); const first = !told[r]; told[r] = true; await (r === 'kitchen' ? kitchen : r === 'garden' ? garden : tubes)({ pages: first }); await arrival(r); }
+  window.surprise.partOne = { signs, rings, openCard, choose };
   // the opening of the level: Juno's question, and the first run of instruction pages
   if (o.pages) {
     const q = speak('juno', 'Three ways in. Which one has the fewest eyes?', 0);
@@ -113,6 +114,7 @@ async function partOne(o = {}) {
   }
   pagesOn = false;
   if (second) holdSay('The ways you have tried keep their cards. You can compare them.');
+  else if (!o.pages) says(['Then click a signpost to choose a way.']);   // Florence's box is never empty (handover pass)
   window.surprise.partOne = { signs, rings, openCard, choose };
 }
 function runCard(run) { const c = el('button', 'cs-run'); c.type = 'button'; c.dataset.cs = `run-${run.route}`; c.setAttribute('aria-label', SIGN[run.route]);

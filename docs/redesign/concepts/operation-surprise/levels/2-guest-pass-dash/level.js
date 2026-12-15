@@ -269,7 +269,8 @@ async function afterTrolley() {
   const my = S.gen; S.part = 'building'; S.waves = 1; buildingTray();
   if (S.given.has('trolley')) { const p = pathBetween('library', [V.trolley.e, V.trolley.s], 'kitchen', SPOT.job.trolley, 0); snd('whirr'); moveAlong('trolley', p, 5.5).then(() => { if (my === S.gen) V.trolley.ang = faceCam('trolley'); }); }
   const jp = pathBetween('library', [V.juno.e, V.juno.s], 'hall', [28.9, 10.3], 0.2); poseAll('juno', 'stand', 'smile'); moveAlong('juno', jp, 4.4).then(() => { if (my !== S.gen) return; V.juno.ang = faceCam('juno'); poseAll('juno', 'clip', 'smile'); });
-  holdSay(SAY.visitors);
+  // held, and kept after the child's next press, so that Florence's box is never empty on the porch (BUILDER-RULES 4.7; handover pass)
+  says([SAY.visitors]);
   await arrive(['dot', 'pop']);
 }
 // visitors come up the path and stand on the porch; the doorbell rings

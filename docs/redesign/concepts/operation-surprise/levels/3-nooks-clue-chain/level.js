@@ -3,7 +3,7 @@
 // tubes and runs the afternoon again.
 //   ?at= told-1 told-2 start guess trace trace-joined parts-1 parts-2 parts-3 fit run result result-bell result-corks closer again end
 import { s, house, folk, hat, AT, NEXT_WORDS, COLOUR, PARTY_HEX, says, setTray, btn, el, stage, pageOf, stageOf, scr, snd, SFX, speak, hush, holdSay, toyOff, setHat, tickers,
-  go, view, lid, hubPx, SPOTS, faceCam, W, tapRing, clock, THREE, cup } from './core.js';
+  go, view, lid, hubPx, SPOTS, faceCam, W, tapRing, clock, THREE, cup, setFloor } from './core.js';
 import { DEV, PORT, TOP_Y, PAN, BELL, CH, ports, tops, showFit, FUNNEL_WORDS, FUNNEL_SVG, CORK_SVG, JAR_SVG, runAfternoon, runState, tipToRail, railFrom, panFrom, split, trace,
   playScene, drawScene, failed, shutter, resetPorts, clearMarbles, demoMarble, tryPic, railAt, MARBLE, clearQueue } from './machine.js';
 import { chainRun, CARDS, CHAIN_MARBLE, CHAIN_PAIRS } from '../../house/nook.js';
@@ -80,7 +80,7 @@ const funnelPlates = BOX.x.map((x, i) => { const b = el('button', 'cc-part', FUN
 const jarPlate = (() => { const b = el('button', 'cc-part cc-jar', JAR_SVG); b.type = 'button'; b.dataset.cc = 'corks'; b.dataset.instructTry = ''; b.setAttribute('aria-label', 'The jar of corks');
   Object.assign(b.style, { left: `${JAR.x - 38}px`, top: `${JAR.y - 43}px` }); stage.append(b); b.addEventListener('pointerdown', (e) => beginHold('cork', 'jar', e)); b.addEventListener('click', (e) => e.preventDefault()); return b; })();
 const boxWords = el('div', 'cc-tell cc-partwords', 'Collect only what the job needs'); Object.assign(boxWords.style, { left: `${BOX.x[1] - 98}px`, top: '372px' });
-const jarWords = el('div', 'cc-tell', 'Switched off'); Object.assign(jarWords.style, { left: `${JAR.x - 50}px`, top: '380px', width: '100px', textAlign: 'center' });
+const jarWords = el('div', 'cc-tell', 'Switched off'); Object.assign(jarWords.style, { left: `${JAR.x - 65}px`, top: '382px', width: '130px', textAlign: 'center' });   // one line, clear of the jar (handover pass)
 const leftWords = el('div', 'cc-tell cc-left'); Object.assign(leftWords.style, { left: `${BOX.x[0] - 132}px`, top: '440px', textAlign: 'right' });
 stage.append(boxWords, jarWords, leftWords);
 // the bell on its spring, and the yellow ring it carries when it can be pressed
@@ -93,7 +93,7 @@ bellRing.addEventListener('click', () => clickBell());
 bell.addEventListener('click', () => { if (!bellRing.hidden) return clickBell(); ringBell(0.4); });
 function ringBell(v = 1) { bell.classList.remove('cc-ringing'); void bell.offsetWidth; bell.classList.add('cc-ringing'); if (v >= 1) snd('bell'); else SFX.ovenBell(); }
 const panWords = el('div', 'cc-tell cc-panwords'); Object.assign(panWords.style, { left: `${PAN.x}px`, top: `${PAN.y + 26}px` }); panWords.hidden = true; stage.append(panWords);
-const jobsSign = el('div', 'cc-tell cc-jobs'); Object.assign(jobsSign.style, { left: '720px', top: '362px', width: '240px' }); jobsSign.hidden = true; stage.append(jobsSign);
+const jobsSign = el('div', 'cc-tell cc-jobs'); Object.assign(jobsSign.style, { left: '762px', top: '352px', width: '390px' }); jobsSign.hidden = true; stage.append(jobsSign);   // one line, above the marbles on the rail (handover pass)
 const markEl = el('div', 'cc-mark'); Object.assign(markEl.style, { left: `${PAN.x + 150}px`, top: `${PAN.y + 52}px` }); markEl.hidden = true; stage.append(markEl);
 const hint = el('div', 'cc-tell cc-hint'); hint.hidden = true; stage.append(hint);
 let card = null;
@@ -227,7 +227,7 @@ const nookSpot = () => { const h = hubPx(); return h.c ? [h.c[0] - 170, h.c[1] -
 async function clickBell() {
   if (S.part !== 'guess') return; hush(); bellRing.hidden = true; ringBell(0.4); S.part = 'back';
   const items = await tipToRail(runState.pan.length ? runState.pan : panFrom(S.firstRun || chainRun(OPEN())));
-  S.rail = items; railPlates(); says([SAY.back]);
+  S.rail = items; railPlates(); says([SAY.back]); setFloor(SAY.back);
 }
 // the yellow plates under the marbles on the rail
 let plates = [];
@@ -271,7 +271,7 @@ async function partsPages() {
   S.pagesOn = false; S.page = -1; if (my !== S.gen || res === 'cancelled') return;
   fitting();
 }
-function fitting(start = null) { S.part = 'fit'; S.tryStart = start ? { ...start } : { ...S.fit }; resetPorts(); clearRail(); markEl.hidden = true; jobsSign.hidden = true; panWords.hidden = true; for (const d of DEV) portPlates[d].hidden = true;
+function fitting(start = null) { S.part = 'fit'; setFloor(SAY.parts[2]); S.tryStart = start ? { ...start } : { ...S.fit }; resetPorts(); clearRail(); markEl.hidden = true; jobsSign.hidden = true; panWords.hidden = true; for (const d of DEV) portPlates[d].hidden = true;
   says([SAY.parts[2]]); refreshFits(); fitTray(); }
 function clearRail() { clearMarbles(); for (const p of plates) p.remove(); plates = []; S.rail = []; for (const c of S.cards || []) c.remove(); S.cards = []; trace(null); }
 // 5. The test
@@ -312,7 +312,7 @@ async function result(entry, o = {}) {
   await dl(0.6); if (my !== S.gen) return;
   // then the counts: two plain signs and one sentence from Florence, all from the same result
   entry.panWords = panWords.textContent; entry.jobsWords = jobsWordsOf(r); jobsSign.textContent = entry.jobsWords; jobsSign.hidden = false;
-  entry.said = countWords(r); says([entry.said]); setHat(r.clues.length);
+  entry.said = countWords(r); says([entry.said]); setFloor(entry.said); setHat(r.clues.length);
   await dl(0.8); if (my !== S.gen) return;
   // then the mark
   entry.mark = markOf(entry.fittings, r); markEl.className = `cc-mark ${entry.mark}`; markEl.innerHTML = `<span>${MARK[entry.mark]}</span>`; markEl.hidden = false; if (entry.mark === 'g') chime();

@@ -107,7 +107,10 @@ export function speak(who, text, at) { hush(); const b = bubble(view, { who, tex
 export function hush() { for (const b of bubbles) b.remove(); bubbles = []; }
 
 // ---- Florence's words held until the child's next press ---------------------------------------------------------------------------------
-export function holdSay(text) { says([text]); const me = text; setTimeout(() => document.addEventListener('pointerdown', (e) => { if (e.target.closest && e.target.closest('#tray')) return; const p = document.querySelector('#say p'); if (p && p.textContent === me) says([]); }, { once: true, capture: true }), 60); }
+// when a held sentence goes, Florence's box falls back to the step's own sentence (setFloor), so that it is never empty (BUILDER-RULES 4.7; handover pass)
+let floor = '';
+export function setFloor(text) { floor = text || ''; }
+export function holdSay(text) { says([text]); const me = text; setTimeout(() => document.addEventListener('pointerdown', (e) => { if (e.target.closest && e.target.closest('#tray')) return; const p = document.querySelector('#say p'); if (p && p.textContent === me && floor && floor !== me) says([floor]); }, { once: true, capture: true }), 60); }
 
 // ---- the toys: everything a child sees answers the pointer (house/alive.js); a click on empty floor or wall gives a small pale ring and a soft tap ---
 const ray = new THREE.Raycaster(), v2 = new THREE.Vector2(); let hovT = 0;

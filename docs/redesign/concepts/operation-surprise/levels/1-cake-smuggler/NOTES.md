@@ -30,3 +30,22 @@ The second round of pictures, which would have shown those repairs, was refused 
 2. **Does it need more activities or scenes?** Not more; it needs the ones it has to be seen and polished. Each way plays differently (clicking in time, holding to walk, setting levers ahead of a pod), which is what the brief asks for.
 3. **Am I proud of it?** No, not yet. The structure is complete and follows the brief closely, but I have seen only five pictures of it, all before the first repairs, and a level I have not watched being played from start to end is not one I can be proud of.
 4. **Am I impressed by the experience?** No, not yet, for the same reason. The kitchen picture looked warm and readable; the garden and tubes pictures were not good enough before the repairs, and I have not seen them since.
+
+## Handover pass, 15 December 2026
+
+A helper ran the handed-over commands and made repairs, three rounds at most. These are what was played and what was changed.
+
+- **The sample path (`node play.mjs`) does not yet pass.** It was played four times. The first run stopped in the kitchen, because tiles 5 and 6 lay under the Sensor Vision words and off the picture; the tiles were moved (`routes.js`, `TILES`), and the kitchen now passes to the pantry. The later runs stopped in the garden. Two were faults of the play script (the mouse was held down over Florence's band, not over the picture) and were repaired. The last run (`pictures/run-20261215-205227-garden/sheet.jpg`) crossed the lawn and stopped at the pond, because the level stops Juno at each cut of the camera and the script went on holding the mouse. The script now lets go at a change of scene, but that repair has not been played, because the three rounds were used.
+- **The tubes way (`node play.mjs --route tubes`) passes** with no page errors (`pictures/run-20261215-205921-tubes/sheet.jpg`). Counts: presses that only move on 1, "Next" presses 5, decisions 7, first action at 2.7 seconds. A lever pressed while paused did not move. The discoveries `cake.eyes` and `cake.ways` were found, and "Skip the instructions" showed and worked.
+- **The key screens at 1366 by 768 (`node play.mjs --at all`)** gave one page error, at `?at=told-2` ("Cannot read properties of undefined (reading 'openCard')"); `window.surprise.partOne` is now set before the pages start. That repair has not been seen in a picture. Sheet: `pictures/run-20261215-210200-at/sheet.jpg`.
+- **Florence's box was empty** at several steps, because a held sentence cleared the band on the next press. The held sentence now falls back to the way's standing sentence (`core.js`, `setFloor`), each way sets that sentence from the brief's existing words, and part one says the existing signpost sentence when there are no pages. Not yet seen in a picture.
+- **The evidence row covered the Sensor Vision words** on the result; those words are hidden while the result shows (`level.css`, `.cs-resulting`).
+- The first handed-over test pictures (`--at told-1,garden-lawn,tubes,result --size 1280x720`) were not run separately, because the whole plays cover the same screens.
+
+Still wrong:
+
+- The garden sample path has not passed (see above).
+- The garden cameras at the pond and the greenhouse stand inside the greenhouse, and the kitchen camera cannot see the pantry door. These are camera choices for the director.
+- The result's clue cards use 12 and 13 pixel words, below the 14 pixel smallest size. The command that would have raised them to 14 pixels was refused by the Mac's safety check and was not tried another way.
+- People are still far smaller than the brief asks. On the patio, the arm labels lie over Juno. A discovery slip briefly covers the hat's words in the kitchen. Juno's list has no words yet. The tubes picture does not show the people or the pod clearly.
+- The play script does not yet check that Florence's sentence and the counter agree.

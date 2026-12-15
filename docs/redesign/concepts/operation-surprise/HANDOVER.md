@@ -45,6 +45,8 @@ NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Use
 NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/levels/1-cake-smuggler/play.mjs --at all
 ```
 
+**Handover pass, 15 December 2026.** Item 1 was not run (the builder had already dropped it). Of item 2, the sample path was run four times (it still stops in the garden), `--route tubes` once (it passes) and `--at all` once; the first command, the 1280 by 720 test pictures, was not run separately because the plays cover the same screens. One new command was refused: a `sed` that would have raised the result clue cards' words from 12 and 13 pixels to 14 pixels in `level.css`. The level's `NOTES.md` says what was played and what is still wrong.
+
 ## Guest Pass Dash
 
 1. One small edit by shell command was refused as an "auto-mode bypass" on 15 December 2026, after many similar edits had passed. It would have removed the copy of the bands from the record's `first` and `kept` summaries, so that the record matches the brief exactly. The builder did not run it again or in any other way. The command, run from any folder:
@@ -54,6 +56,8 @@ cd /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operat
 ```
 
 Every play, picture and contact-sheet command of this level ran without a refusal.
+
+**Handover pass, 15 December 2026.** Item 1 was not run, because it is an edit to code, not a play or picture command. The sample path was played twice (it passes) and `--at all` was run once. See the level's `NOTES.md`.
 
 ## Nook's Clue Chain
 
@@ -74,6 +78,8 @@ NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Use
 
 The sample path (the second command) prints whether the counts on the pan, in Florence's sentence and on the rail agree on both tries, the four counts against the brief, the record, the discoveries, and whether "Skip the instructions" shows and works on both runs of pages. Each run ends with the path of its contact sheet.
 
+**Handover pass, 15 December 2026.** Item 1 was not run (nothing waited on it). Of item 2, the first command was not run separately because the plays cover the same screens; the sample path was played three times (every step passes, the count check prints false on presses that only move on), `--corks` twice (it passes) and `--at all` once. See the level's `NOTES.md`.
+
 ## Secret Spill!
 
 1. The first test picture of this level was refused as an "auto-mode bypass" on 15 December 2026. It was the first browser command of the level, so no picture of Secret Spill! has been taken and nothing in it has been seen. The builder did not run it again or in any other way, and carried on with code only (the scripts pass `node --check`). These are the commands to run, one after another (the first is the refused one):
@@ -86,6 +92,8 @@ NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Use
 ```
 
 The sample path (the second command) follows the brief's sample path, prints whether Florence's counts agree with the three notes in the result on both tries, the four counts against the brief, the record and the discoveries, and whether "Skip the instructions" shows and works on both runs of pages. `--clicks` hangs a tag by click-then-click, drops one on the wall, and plays the result of each dial position. Each run ends with the path of its contact sheet. Because nothing has been seen, the first run is likely to stop on a fault: the line `FAILED` and the last picture's name say where.
+
+**Handover pass, 15 December 2026.** All four commands were run: `--test` once (no page errors), the sample path three times (it plays to the end; the count check prints false on the longest wait and the first action), `--clicks` once (it stops when the tag pages do not appear) and `--at all` once (no page errors). One new command was refused: a probe with `play.mjs --eval fork1 --js ...` that would have pressed the lamp, the ear and the ear's choice button in the page and printed the step. See the level's `NOTES.md`.
 
 ## Surprise Countdown
 

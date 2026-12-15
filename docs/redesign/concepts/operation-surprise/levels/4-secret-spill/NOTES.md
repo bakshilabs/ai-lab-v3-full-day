@@ -33,3 +33,20 @@ The level counts them in `window.surprise.counts`, and the sample path prints th
 - The "Show me" on the third tag page moves a drawn tag to the ear and back, but the tag does not follow the pointer smoothly on the way.
 - Several of Florence's sentences are missing (listed in `game/NEW-WORDS.md`), and the nearest written sentence stands in their place.
 - `READY.spill` in the house and the brief's ready value disagree (`QUESTIONS.md`, item 9).
+
+## Handover pass, 15 December 2026
+
+A helper opened the level in a browser for the first time and ran the handed-over commands.
+
+- **The test picture (`--test`)** loaded with no page errors (`pictures/run-20261215-212318-test/`).
+- **The sample path plays from start to end with no page errors, but its count check prints false.** It was played three times. The first run showed the three notes on the result piled over the people's heads and running off the top of the picture; they now stand in one row near the top (`level.js`, in `result`). The second run stopped on a missing import, which was added. In the last run (`pictures/run-20261215-213107-sample/sheet.jpg`) Florence's counts agreed on both tries, the discoveries `spill.both`, `spill.tags` and `spill.job` were found, and "Skip the instructions" worked. The check fails because the longest wait was 13.8 seconds (the script allows 9) and the first action came at 15.0 seconds (it allows 14); presses that only move on were 4. The opening spill and title take that long; this is a question of pace for the director, and the check was not changed.
+- **The careless run (`--clicks`) stops.** After the lamp is chosen and refused, the ear's card is opened for the first time and its choice button pressed 0.4 seconds later; the tag pages never appear within 20 seconds (`pictures/run-20261215-213442-clicks/`). In the sample path the ear's card had been opened earlier and the same press works. The cause has not been found: the helper's one probe was refused by the Mac's safety check, and the three rounds of repair were used. A likely place to look is the discovery that appears when the second card is opened (`spill.both` in `openCard`).
+- **The key screens at 1366 by 768 (`--at all`)** gave no page errors: `pictures/run-20261215-213621-at/sheet.jpg`.
+
+Still wrong:
+
+- Florence's box is empty during the opening spill (about 15 seconds) and at `?at=ravi`, `check-ravi-ask`, `check-ravi-off`, `fork2` and `check-teddy-ask`.
+- On the tag pages the tray grows to two rows, so the picture shrinks.
+- The hung "Ask the person first" tag lies over the hat's counter in the hall views, and in the result's Teddy note its words are cut off ("Ask the perso").
+- On the result, the slip at the top left touches the first note.
+- The dial view is crowded with threads, and the stud labels are hard to read over them.

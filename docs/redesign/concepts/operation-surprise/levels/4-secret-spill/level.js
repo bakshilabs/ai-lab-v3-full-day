@@ -5,7 +5,7 @@
 //        check-teddy-off phone-told box box-told dial call-anything call-hello call-nothing result again end
 import { s, house, folk, hat, AT, NEXT_WORDS, COLOUR, PARTY_HEX, says, setTray, btn, el, esc, scr, pageOf, viewOf, snd, SFX, speak, hush, slip, unslip, setHat, tickers,
   go, view, THREE, wait, tw, ease, VIEWS, goView, camState, place, headOf, walk, stopWalks, SPOTS, ROW, faceCam, screen, clock, toaster, tin, towel, flicker,
-  devAt, vision, showThread, brightenThread, threadState, THREADS, knotAt, over, resetKnotTone, W } from './core.js';
+  devAt, vision, showThread, brightenThread, threadState, THREADS, knotAt, over, resetKnotTone, W, layer } from './core.js';
 import { spillRun, spillSource } from '../../house/nook.js';
 import { faceSVG } from '../../house/folk.js';
 import { NOOK_FACE } from '../../house/said.js';
@@ -431,7 +431,10 @@ async function result(entry, o = {}) {
     ['dad', entry.lines.dad, `${dialSVG(entry.dial, 28)}<span>${esc(DIAL[entry.dial])}</span>`, () => { const v = screen.at(); v.y += 0.35; return v; }, entry.dial === 'anything' ? 1 : 0]];
   for (const [who, text, by, at, bad] of rows) {
     const n = el('div', 'ss-note', `<p>${faceSVG(who, 26)}<span><b>${esc(who === 'dad' ? 'Dad' : who === 'ravi' ? 'Uncle Ravi' : 'Teddy')}</b></span></p><p>${text ? `${NOOK_FACE(24)}<span>${esc(text)}</span>` : SILENT}</p><div class="ss-by">${by}</div>`);
-    n.dataset.unwanted = String(bad); noteOver(n, at); snd('page'); await dl(0.45); if (!live(my)) return; }
+    // the three notes stand in a row in the order of the people below them, under the discovery slip, so that they never cover each other
+    // or run off the top of the picture (they overlapped when each was hung over its own head; handover pass)
+    n.dataset.unwanted = String(bad); void at; const k = notes.length; layer.append(n);
+    Object.assign(n.style, { left: `${Math.round(view.clientWidth / 2 + (k - 1) * 270)}px`, top: '84px', transform: 'translate(-50%, 0)' }); notes.push({ node: n }); snd('page'); await dl(0.45); if (!live(my)) return; }
   await dl(0.5); if (!live(my)) return;
   // then the counts, from the same result
   says([entry.said]);

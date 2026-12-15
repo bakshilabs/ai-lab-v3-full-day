@@ -25,3 +25,15 @@ Only one picture has been taken: the result screen at 1280 by 720 (`pictures/run
 - The run's timing was shortened to keep the longest wait near nine seconds; the play script prints the measured wait.
 - Four device cards have no "Its job" and "It collected" lines yet (`game/NEW-WORDS.md`).
 - The house hat's words ("Nook has 2 clues. Nook tells Dad at 12.") and the teal shapes above the portholes come from the house; the builder did not change them.
+
+## Handover pass, 15 December 2026
+
+A helper played the level three times, played the corked run twice and took the key screens once.
+
+- **The sample path plays from start to end with no page errors, but its count check prints false.** The first run stopped because the script looked for `rail-chain-plates`, which the level names `rail-list`; the script was corrected. The jobs sign was then hidden by a repair of the helper's and was put right. In the last run (`pictures/run-20261215-211729-sample/sheet.jpg`) every step passed; Florence's counts agreed on both tries; the longest wait was 8.6 seconds and the first action came at 8.7 seconds; the discoveries `chain.trace`, `chain.pan` and `chain.quiet` were found; and "Skip the instructions" worked on both sets of pages. The check fails only on presses that only move on (1, where 2 is expected), because the script reads the counts before the last button, which only reloads. The check was not changed.
+- **Florence's box was empty** after held sentences; it now falls back to the step's standing sentence (`core.js`, `setFloor`, set at fitting, at each result and after the bell). The jar's words now sit on one line clear of the jar, and the jobs sign sits to the right, clear of the rail.
+- **The corked run (`--corks`)** first stopped because a comment in the script had swallowed the loop that drags the corks; the loop was put back on its own line. It then passed with no page errors: `pictures/run-20261215-212107-corks/sheet.jpg`.
+- **The key screens at 1366 by 768** gave no page errors: `pictures/run-20261215-212146-at/sheet.jpg`.
+- The handed-over test pictures and the handed-over edit (item 1) were not run separately; the whole plays cover them.
+
+Still wrong: on the result, a discovery slip at the top left covers the tops of portholes 1 and 2; the teal half-circles above the portholes are cut off at the top of the picture; at the end the portholes turn into plain teal discs; the jobs sign touches the edge of the pan.

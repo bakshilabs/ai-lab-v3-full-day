@@ -81,7 +81,8 @@ async function samplePath() {
   await pressText(p, 'Run the afternoon'); await sec(p, 2); await shot(p, 'run-2');
   await waitResult(p); await sec(p, 2.6); await shot(p, 'result-2');
   const r2 = await p.evaluate(() => window.surprise.result); agree('second try', r2);
-  await press(p, '[data-cc="rail-chain-plates"]'); await sec(p, 0.8); await shot(p, 'closer-plates');
+  // a single marble's plate is named after its device (the plates marble comes from the shopping list, `list`); only joined marbles use the card's name
+  await press(p, '[data-cc="rail-list"]'); await sec(p, 0.8); await shot(p, 'closer-plates');
   await press(p, '#tray [data-cc="try-0"]'); await sec(p, 1.2); await shot(p, 'first-again'); await press(p, '#tray [data-cc="try-1"]'); await sec(p, 1.2);
   await pressText(p, 'Go on'); await until(p, () => !!document.querySelector('#tray [data-cc="last"]'), null, 60000); await sec(p, 3.5); await shot(p, 'end'); await sec(p, 3); await shot(p, 'end-later');
   const info = await p.evaluate(() => ({ counts: window.surprise.counts, record: window.surprise.record(), got: window.discovery && window.discovery.got && window.discovery.got() }));
@@ -101,7 +102,8 @@ async function samplePath() {
   await p.close(); await ctx.close();
 }
 async function corks() { const ctx = await b.newContext(); const p = await open(ctx, '&at=fit&record=none'); await sec(p, 2);
-  await pressText(p, 'Start again'); await sec(p, 0.6); await shot(p, 'cleared');   // takes the sample funnels of ?at=fit back off for (const d of ['peep', 'calendar', 'list', 'speaker', 'lights']) await drag(p, 'cork', d); await sec(p, 0.6); await shot(p, 'corked');
+  await pressText(p, 'Start again'); await sec(p, 0.6); await shot(p, 'cleared');   // takes the sample funnels of ?at=fit back off
+  for (const d of ['peep', 'calendar', 'list', 'speaker', 'lights']) await drag(p, 'cork', d); await sec(p, 0.6); await shot(p, 'corked');
   console.log('fittings', JSON.stringify(await fits(p)));
   await pressText(p, 'Run the afternoon'); await sec(p, 3.5); await shot(p, 'run-corks'); await waitResult(p); await sec(p, 2.6); await shot(p, 'result-corks');
   agree('all corked', await p.evaluate(() => window.surprise.result));
