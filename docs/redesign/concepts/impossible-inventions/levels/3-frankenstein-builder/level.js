@@ -150,14 +150,16 @@ function place() {
     vis(rings[p], on); rings[p].style.left = `${x}px`; rings[p].style.top = `${y}px`; rings[p].classList.toggle('filled', !!ST.fit[p]); rings[p].classList.toggle('target', !!fits);
     // a fitted extra shows its small picture inside its bracket's ring, because the part itself is drawn on the seat
     if (KIND_OF[p] === 'extra') { const want = ST.fit[p] || ''; if (rings[p].dataset.has !== want) { rings[p].dataset.has = want; rings[p].innerHTML = want ? `<img alt="" src="${partPic(want)}">` : ''; } }
-    const l = labs[p]; vis(l, !rolling && !ST.compare && !nameBoard); if (p === 'way') { const [, ty] = toView(Wd.anchors.top()); l.style.left = `${x - l.offsetWidth / 2}px`; l.style.top = `${Math.min(ty - l.offsetHeight + 4 * sc, y - rings[p].offsetWidth / 2 - l.offsetHeight - 2)}px`; }   // handover pass: never over the socket's ring
+    const l = labs[p]; vis(l, !rolling && !ST.compare && !nameBoard); if (p === 'way') { const [, ty] = toView(Wd.anchors.top()); l.style.left = `${x - l.offsetWidth / 2}px`; l.style.top = `${Math.min(ty - l.offsetHeight + 4 * sc, y - rings[p].offsetWidth * 0.56 - l.offsetHeight - 4)}px`; }   // handover pass: never over the socket's ring, even while it swells on hover or in its waiting movement
     else if (p === 'seat') { l.style.left = `${x - 44 * sc - l.offsetWidth}px`; l.style.top = `${y - l.offsetHeight / 2}px`; } else { l.style.left = `${x + 34 * sc}px`; l.style.top = `${y - l.offsetHeight / 2}px`; } }
   // the tags: one on the join of the way up and the seat, one on each fitted extra that has a seat to work with
   const I = inv(); const want = new Set(); if (I.wayUp && I.seat) want.add('join'); for (const e of I.extras) if (I.seat && tagWords(e, I)) want.add(e); else if (['bell', 'horn', 'glitter'].includes(e)) want.add(e);
   for (const [k, t] of Object.entries(tags)) if (!want.has(k)) vis(t, false);
   for (const k of want) { const t = tagFor(k); let xy; if (k === 'join') { const [jx, jy] = toView(Wd.anchors.join()); xy = [jx - 64 * sc, jy];
       // handover pass: the join's tag keeps clear of the seat's ring (they touched)
-      const [qx, qy] = placeXY.seat, need = rings.seat.offsetWidth / 2 + t.offsetWidth / 2 + 6; if (Math.hypot(xy[0] - qx, xy[1] - qy) < need) xy[0] = qx - Math.sqrt(Math.max(0, need * need - (xy[1] - qy) ** 2)); } else { const p = placeOf(k); const [bx, by] = placeXY[p]; xy = [bx + 64 * sc, by]; }
+      const [qx, qy] = placeXY.seat, need = rings.seat.offsetWidth / 2 + t.offsetWidth / 2 + 6; if (Math.hypot(xy[0] - qx, xy[1] - qy) < need) xy[0] = qx - Math.sqrt(Math.max(0, need * need - (xy[1] - qy) ** 2));
+      // second handover pass: their square boxes must not touch either, so while they share a height the tag stands fully left of the ring
+      const sideBy = (rings.seat.offsetWidth + t.offsetWidth) / 2 + 8; if (Math.abs(xy[1] - qy) < sideBy) xy[0] = Math.min(xy[0], qx - sideBy); } else { const p = placeOf(k); const [bx, by] = placeXY[p]; xy = [bx + 64 * sc, by]; }
     const tOn = !rolling && !ST.busy && !ST.drag && !ST.held && !ST.compare && !nameBoard && ST.step !== 'open'; vis(t, tOn); t.style.left = `${xy[0]}px`; t.style.top = `${xy[1]}px`;
     if (k !== 'join' && tOn) vis(labs[placeOf(k)], false);
     if (k === 'join' && tOn) vis(labs.seat, false); }   // handover pass: as for the extras, the join's tag takes the place of the word "Seat" beside it

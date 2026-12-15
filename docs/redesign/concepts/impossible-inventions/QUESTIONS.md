@@ -106,3 +106,19 @@ Each of these is the smallest choice that kept the work moving where the brief a
 75. **The discovery show.defend** needs an invention that meets its brief with Pickle riding, at least one request turned down, every turned-down request tied to evidence that holds, and none left unanswered.
 76. **The judges' board lines for the rules** other than "quiet" show the ticket's own words ("It must be gentle. No bumps.") with the egg's sentence after "gentle", because the brief gives only the line for "quiet".
 77. **The discovery entries' why and clue** for show.brief, show.alt and show.defend were filled in the shared `yard/discoveries.js` from WORDS-WRITTEN items 71 to 76, in the same form the Crash Dome's builder used for its own entries.
+
+## A hat for a fish (levels/0-opening/)
+
+These are the places where the brief was silent and the builder of the opening chose the smallest thing that kept the level moving.
+
+78. **The ride uses the shared world files and the level's own route,** in the way Power City's opening does, and not the City Streets journey engine, because that engine draws its own signs and its own family token, which the brief does not want.
+79. **The Bubble Trike is the level's own vehicle** (`levels/0-opening/trike.js`). It waits at the gate of Festival Frenzy on the map, and it stops at the bottom right of the picture, a little inside the arch.
+80. **The map's plot and the yard are one row apart.** The map's spur road lies one row north of Fair Lane once the plot is moved under the yard, so the route makes a small turn at x = 33 to meet the lane.
+81. **The yard is built when the child presses the sign,** not behind the title or the map, and it appears from a little before half-way through the ride.
+82. **The morning sounds start in the last third of the ride,** as the direction asks, and not at "Start" as step 1 of the brief says. Music is left to the joined game. The message `{ impossibleInventions: 'start' }` sent at Start is the builder's own.
+83. **Framing.** With Popper at least 420 pixels tall, the tower's clock is probably out of view in the opening picture, and Juno is partly cut at the bottom. The shed door cannot fill the middle third of the picture with the flag in view, so the shed camera shows both.
+84. **Painting and stamping.** Juno walks to the door and paints it with a roller. The board of six stamps stands on legs beside the door, to the right in the picture, and appears after the first colour is chosen.
+85. **Popper's stand** (two red shelves to its left) is the level's own prop. The fourth and fifth ideas go on the upper shelf. The five ideas are the level's own models (`models.js`), richer than the yard's odd model.
+86. **Sounds the yard does not have** were replaced: the chain by "tick", the swish of paint by "splat", the thump of the stamp by "bonk", and the flutter of the flag by "rattle" and "hoist".
+87. **Decisions are counted per click,** so the sample path gives four.
+88. **The plates under the tins and stamps stop being yellow** after "My shed is ready", because nothing on them can be pressed any more.

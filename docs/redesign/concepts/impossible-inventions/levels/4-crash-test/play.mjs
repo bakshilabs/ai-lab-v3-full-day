@@ -58,6 +58,21 @@ async function straight(second = false) {
   // the rain: the wheel is clicked shut once during the ride, then opened again
   await clickAt('ctl:rain', 1600); await clickAt('ctl:rain', 300); await idle(); await sleep(400); await shot('rain-shut');
   const s1 = await say(); if (!/The rain has to fall for the whole ride/.test(s1)) { console.log('  the wheel shut WITHOUT the sentence about the rain'); failed++; }
+  // a second visit starts from the invention as the first visit left it (BRIEF.md: "Each change of a part changes the invention for the rest of the game"),
+  // so with the umbrella already fitted the rain passes: Florence's held sentence on the first result of this visit, no Nan Dot or Gus, and the "Tested" tag with no change
+  if (second && (await fair()).build.extras.includes('umbrella')) {
+    await test('rain', 'rain-dry'); await sleep(800);
+    const st = await page.evaluate(() => { const P = window.fair.state.plates.rain, r = P && P.runs[P.runs.length - 1]; return { pass: !!(r && r.pass), tested: !!window.fair.state.tested, holds: document.querySelectorAll('[data-instruct="hold"]').length }; });
+    if (!st.pass) { console.log('  second play: the rain did NOT pass with the umbrella fitted'); failed++; }
+    if (st.holds) { console.log('  second play: a held sentence still waits after the rain passed'); failed++; }
+    if (!st.tested) { console.log('  second play: the "Tested" tag was NOT given after all four passed'); failed++; }
+    await shot('tested');
+    await bandText('Take it to the tower', 400); await idle(); await sleep(600); await shot('end');
+    const f = await fair(); console.log('  step', f.step, 'counts', JSON.stringify(f.counts)); console.log('  discoveries', f.got.join(', ')); console.log('  record crash', JSON.stringify(f.record)); console.log('  record build', JSON.stringify(f.build));
+    const ok = f.record && f.record.tested && f.build.extras.includes('umbrella') && !f.build.extras.includes('strap') && f.record.first && f.record.first.rain === false && f.record.firstRain && f.record.firstRain.seat === 'pod';
+    console.log(`  the record ${ok ? 'still holds' : 'does NOT still hold'} the tag, the umbrella in place of the strap, the first results and the first rain`); if (!ok) failed++;
+    for (const id of ['crash.inspect', 'crash.test', 'crash.improve']) if (!f.got.includes(id)) { console.log(`  discovery ${id} NOT kept`); failed++; }
+    return f; }
   await test('rain', 'rainfail', { hold: false }); await held(); await shot('nan'); await held(); await shot('gus'); await held(); await shot('rain-found');
   // the replay of the rain, with its tryIt page
   await bandText('Watch it again slowly', 900); await shot('replay.1'); await band('[data-instruct="showme"]', 600); await sleep(3200); await shot('replay-showme');
@@ -83,7 +98,7 @@ async function again() {
   await page.goto(URL0); await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('inventions.v1', JSON.stringify({ brief: { who: 'pickle', need: 'loft', rules: ['sparkly'] }, build: { wayUp: 'rockets', seat: 'pod', extras: ['glitter'], name: ['Sky', 'Whizzer'] } })); });
   await page.goto(URL0); await sleep(3500); await band('[data-instruct="last"], [data-instruct="next"]', 700);
   await test('weigh', 'again-weigh'); await test('ride', 'again-ride');
-  await clickAt('add:ride', 700); await shot('again-rule-added'); const br = (await fair()).brief; console.log('  the brief now holds', br.rules.join(', ')); if (!br.rules.includes('quiet')) { console.log('  "quiet" was NOT added'); failed++; }
+  await clickAt('add:ride:quiet', 700); await shot('again-rule-added'); const br = (await fair()).brief; console.log('  the brief now holds', br.rules.join(', ')); if (!br.rules.includes('quiet')) { console.log('  "quiet" was NOT added'); failed++; }
   await bandText('Watch it again slowly', 900); await band('[data-instruct="showme"]', 600); await sleep(3200); await band('[data-instruct="last"], [data-instruct="next"]', 700); await shot('again-replay');
   await clickAt('part:rockets', 900); await shot('again-label');
   await bandText('Change one part', 400); await idle(); await sleep(300); await clickAt('spare:hoist', 300); await clickAt('place:way', 900); await shot('again-hoist');

@@ -1,0 +1,41 @@
+/* A hat for a fish (levels/0-opening/BRIEF.md): the things of this level that lie over the picture. Yellow only on what can be pressed (here the
+   yellow is in the picture itself: the lever's handle, the tins' plates and the stamps' plates, and the buttons over them are empty circles that take
+   the click and the turning outline); words on the picture are white with a thin dark edge; the tickets and speech are pale paper. */
+html, body { background: #1b2340; }
+.band { height: 200px; min-height: 200px; align-items: center; }
+.say { font-size: 19px; line-height: 1.28; max-width: 780px; }
+.say p { margin: 0 0 4px; }
+.tray { flex-wrap: nowrap; }
+.trial { display: none !important; }
+/* "Skip the ride": small and still (the brief) */
+.tray .btn.skip { font-size: 15px; padding: 8px 14px; min-height: 0; }
+
+#ii { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }
+#ii > * { position: absolute; }
+#ii > [hidden] { display: none !important; }
+
+/* the round, empty buttons over the lever's handle, the tins and the stamps: no fill and no outline of their own */
+.ii-lever, .ii-pick { width: 64px; height: 64px; margin: 0; translate: -50% -50%; border-radius: 50%; border: 0; padding: 0; background: transparent; cursor: pointer; pointer-events: auto; }
+.ii-lever:hover, .ii-pick:hover { translate: -50% -50%; scale: 1.04; }
+.ii-lever:active, .ii-pick:active { translate: -50% -50%; scale: .96; }
+.ii-lever.off, .ii-lever.busy, .ii-pick.off { pointer-events: none; }
+.ii-pick.chosen::after { content: ''; position: absolute; left: 50%; bottom: -6px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px #26355e; }
+
+/* the tickets above Popper's ideas: paper with a coral top edge, never pressable */
+.ii-ticket { max-width: 170px; padding: 5px 8px 6px; background: #fbf3e2; border-radius: 3px; border-top: 4px solid #d8473a; box-shadow: 0 2px 4px rgba(20,28,48,.32);
+  font: 600 14px/1.2 "Trebuchet MS", system-ui, sans-serif; color: #26355e; text-align: center; pointer-events: none; animation: iiTk .3s ease-out; }
+.ii-ticket b { display: block; font-weight: 800; font-size: 15px; }
+.ii-ticket span { display: block; margin-top: 2px; }
+@keyframes iiTk { from { transform: translateY(8px) scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* speech: a pale ground with a small tail towards the speaker, no outline */
+.ii-bub { max-width: 300px; padding: 9px 13px; border-radius: 14px; background: #fffdf7; color: #26355e; font: 700 18px/1.28 "Trebuchet MS", system-ui, sans-serif;
+  box-shadow: 0 3px 8px rgba(20,28,48,.28); pointer-events: none; transform-origin: 50% 100%; animation: iiPop .22s ease-out; }
+.ii-bub::after { content: ''; position: absolute; left: var(--tail, 50%); bottom: -11px; margin-left: -10px; border: 11px solid transparent; border-bottom: 0; border-top-color: #fffdf7; }
+@keyframes iiPop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* the bubble that pops on the camera at the arrival */
+.ii-pop { left: 50%; top: 46%; width: 70vh; height: 70vh; margin: -35vh 0 0 -35vh; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.55), rgba(220,246,255,.18) 38%, rgba(190,230,255,.06) 62%, rgba(255,255,255,.35) 70%, rgba(255,255,255,0) 72%);
+  animation: iiBurst .85s ease-out forwards; }
+@keyframes iiBurst { 0% { transform: scale(.7); opacity: .95; } 55% { transform: scale(1.05); opacity: .9; } 70% { transform: scale(1.5); opacity: .5; } 100% { transform: scale(2.1); opacity: 0; } }
