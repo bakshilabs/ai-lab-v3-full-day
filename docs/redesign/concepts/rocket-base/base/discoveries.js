@@ -6,7 +6,16 @@
 // writer's sentences go into `why` and `clue`. The ids may be renamed to match the direction until the game is released, never after.
 // base/discoveries-check.mjs reports what is still missing.
 const ev = (level, word, kind) => ({ id: `${word}.${kind}`, level, points: kind === 'improve' ? 10 : 5, kind, for: '', why: '', clue: '' });
-const LEVEL_WORDS = [[2, 'shake'], [3, 'nav'], [4, 'abort'], [5, 'count']];
+const LEVEL_WORDS = [[3, 'nav'], [4, 'abort'], [5, 'count']];
+// Shake Test, filled in by its level's builder from its brief ("Discoveries") and the writer's W106 to W108 (ids as the brief names them)
+const SHAKE = [
+  { id: 'shake.inspect', level: 2, points: 5, kind: 'notice', for: 'after a shake of the child’s own, the child has read the paint line of a third part',
+    why: 'You looked at the evidence on the rocket itself.', clue: 'After a shake, look at the paint lines of several parts.' },
+  { id: 'shake.compare', level: 2, points: 5, kind: 'test', for: 'the child has opened a part whose history shows two different results from two different shakes',
+    why: 'You found that the kind of shake changes the answer.', clue: 'Look at the same part after two different shakes.' },
+  { id: 'shake.improve', level: 2, points: 10, kind: 'improve', for: 'a part that came loose in one of the child’s shakes was braced and then held in a later shake; or the child measured a part that moved a little and then did what Priya’s answer supported; or the first long launch shake ended with 8 of 8 held',
+    why: 'You used what the test showed to decide where a brace should go.', clue: 'What a shake or Priya’s gauge showed can help you decide where a brace goes.' },
+];
 // Engine Fire, filled in by its level's builder from DIRECTION.md section 9, the brief and the writer's W103 to W105 (ids as the direction names them)
 const ENGINE = [
   { id: 'engine.inspect', level: 1, points: 5, kind: 'notice', for: 'at a warning, the child clicked a gauge and its pair stands side by side',
@@ -19,6 +28,6 @@ const ENGINE = [
 export const DISCOVERIES = {
   game: 'rocket-base',
   key: 'rocketbase.discovery.v1',
-  events: [...ENGINE, ...LEVEL_WORDS.flatMap(([level, word]) => ['notice', 'test', 'improve'].map((kind) => ev(level, word, kind)))],
+  events: [...ENGINE, ...SHAKE, ...LEVEL_WORDS.flatMap(([level, word]) => ['notice', 'test', 'improve'].map((kind) => ev(level, word, kind)))],
   card: { title: '', text: '', pic: '' },   // the fact card: title W70 and text from the writer; the picture is drawn when the words are known
 };

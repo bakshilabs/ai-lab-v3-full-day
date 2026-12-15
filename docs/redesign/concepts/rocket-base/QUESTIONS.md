@@ -32,3 +32,20 @@ The builder of Engine Fire wrote these on 15 December 2026. In each case the bri
 13. **The beacon's sweeping beam is left out in this level.** Placed on the console close to the eye, the beam swept across the whole picture as a large red disc. The dome still turns and lights the console red. "Nothing glows" is kept.
 14. **The record's `a` and `b` are the latest try's.** `first` is written once at the first try's result and never replaced; `a`, `b` and `last` are those of the latest try.
 15. **The brief's port.** The brief names port 8962 for the play script; this level's scripts use port 8912, as the builder was told.
+
+## Shake Test (level 2)
+
+The builder of Shake Test wrote this list on 15 December 2026. Where the brief was silent or could not all be met, the builder chose the smallest thing and lists it here. It wrote no sentence that a child reads.
+
+1. **The sizes in the picture cannot all be met together.** The brief asks for the rocket section at least 470 pixels tall, Priya at least 300, Zara at least 260 and Tick at least 180, all at the same time and with the camera on the floor. The base builds the top half of Kestrel about 24 units tall (the brief says "about four squares") on a table 2 units high, and the people are about 2 units tall. With the whole section in the picture (about 440 to 520 pixels), the people are only 35 to 60 pixels tall. The builder kept the rocket section large, because the eight rings and the paint lines need it, and the people small. Should the base's rocket section be shorter, or should the people be drawn larger than life, or should the camera be nearer to the people and show only part of the rocket?
+2. **Zara stands on the right, not at the far left.** At the far left of the picture the floor is under the control desk. Zara leans on her own teal rail just right of Priya's lift, where she can be seen.
+3. **Tick stands just right of the control desk**, at the left foot of the table, because the floor further left is under the desk.
+4. **The control desk and the brace trolley are drawn over the picture** as two panels in the lower corners, not as things in the 3D hall, because at the camera's height the floor is a thin strip at the bottom of the picture.
+5. **"Run the long launch shake" sits under "Shake"** in the desk's column of buttons, because there is no room to its right.
+6. **The hall can be seen past its walls.** From the camera's place the sky shows through the great door behind the rocket and above the far wall at the left edge. The builder did not change the base's hall.
+7. **Florence's sentence said once replaces her standing words until the next click**, instead of being added above them. Three paragraphs made the band taller, which made the picture smaller and moved every ring under the pointer.
+8. **Nothing has the turning outline while Kestrel is too heavy**, except the next unread ring when one is waiting. The brief does not say which press is most likely then.
+9. **The brace trolley waits until the first shake of the child's own** (its braces are grey until then), because Florence's words for fitting braces come after that shake.
+10. **"Change the braces and test again" also shows after eight of eight.** The turning outline is then on "Finish".
+11. **The camera pod and the solar panel hinge have no "Ask Priya to measure it"** unless they moved a little and Priya has an answer for them in the brief. The solar panel hinge has no answer in the brief, so the button is not offered for it (see game/NEW-WORDS.md).
+12. **Files of the shared place that the builder changed**, to finish what the level needed: `base/base-sound.js` (the sounds thud, swish, rattle, ring, squeak, steps, clack, dial, ding and tune, the last two already used by Engine Fire but missing), `base/record.js` (the exact shape and a ready value for the field `shake`), `base/evidence.js` (it now reads the last try of `shake`), and `base/discoveries.js` (the three discoveries of this level, with the brief's words).

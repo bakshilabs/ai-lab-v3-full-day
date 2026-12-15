@@ -1,0 +1,43 @@
+picture 01-told-1.jpg step told-1 next next
+picture 02-told-2.jpg step told-2 next last
+picture 03-second-visit-skip.jpg step told-1 next next
+picture 04-ordinary.jpg step ordinary next shake
+picture 05-ordinary-shaking.jpg step ordinary-shake next (none)
+picture 06-passed.jpg step passed next hold
+picture 07-dials.jpg step dials next handle-strength
+picture 08-dials-after-show-me.jpg step dials next handle-strength
+picture 09-explore.jpg step explore next shake
+picture 10-shake-3B-shaking.jpg step shaking next (none)
+picture 11-shake-3B-after.jpg step explore next ring-antennaDish
+picture 12-closeup-3B.jpg step explore next ring-solarHinge
+picture 13-brace-1.jpg step brace-1 next ring-solarHinge
+picture 14-brace-2.jpg step brace-2 next ring-solarHinge
+picture 15-brace-held-antennaDish.jpg step braces next (none)
+braces now ["antennaDish","solarHinge"]
+braces now ["antennaDish","solarHinge","pipeBracket"]
+braces now ["antennaDish","solarHinge","pipeBracket","boltRing"]
+picture 16-missed-brace.jpg step braces next ring-solarHinge
+picture 17-brace-held-cableBundle.jpg step braces next (none)
+braces now ["antennaDish","solarHinge","pipeBracket","boltRing","cableBundle"]
+picture 18-too-heavy.jpg step too-heavy next ring-solarHinge
+picture 19-every-brace-off.jpg step braces next ring-solarHinge
+picture 20-shake-2S-shaking.jpg step shaking next (none)
+picture 21-shake-2S-after.jpg step explore next ring-antennaDish
+braces now ["boltRing"]
+braces now ["boltRing","pipeBracket"]
+picture 22-brace-held-antennaDish.jpg step braces next (none)
+braces now ["boltRing","pipeBracket","antennaDish"]
+picture 23-brace-held-solarHinge.jpg step braces next (none)
+braces now ["boltRing","pipeBracket","antennaDish","solarHinge"]
+picture 24-result-again-shaking.jpg step launch next (none)
+picture 25-result-again.jpg step result next finish
+board 8 of 8 parts held. Nothing came loose. | Florence 8 of 8 parts held. Nothing came loose.
+picture 26-slip.jpg step end next (none)
+picture 27-end.jpg step end next end
+counts {"moveOn":1,"decisions":14,"nexts":4,"longestWait":11.7,"firstAction":1}
+record {"tried":[{"strength":3,"way":"B"},{"strength":2,"way":"S"}],"seen":{"antennaDish":[{"strength":3,"way":"B","state":"loose"}]},"measured":[],"braces":["boltRing","pipeBracket","antennaDish","solarHinge"],"bothTried":true,"first":{"held":8,"loose":[]},"last":{"held":8,"loose":[]},"tries":1}
+stored rocketbase.v1 {"shake":{"tried":[{"strength":3,"way":"B"},{"strength":2,"way":"S"}],"seen":{"antennaDish":[{"strength":3,"way":"B","state":"loose"}]},"measured":[],"braces":["boltRing","pipeBracket","antennaDish","solarHinge"],"bothTried":true,"first":{"held":8,"loose":[]},"last":{"held":8,"loose":[]},"tries":1}}
+stored instruct:seen:rocketbase.shake.told 1
+stored rocketbase.discovery.v1 {"v":1,"got":{"shake.improve":1},"card":0,"told":0}
+stored instruct:seen:rocketbase.shake.braces 1
+sheet /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/2-shake-test/pictures/play-again-1280x720-20261215-040959/sheet.jpg pictures 27 errors 0

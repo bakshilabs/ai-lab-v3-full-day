@@ -35,3 +35,25 @@ cd /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts && sed
 ```
 
 What it was needed for: the exact names that the discovery glass, the record and the base's sounds export. The level uses the names the builder had read earlier (`glass`, `found`, `DISCOVERIES`, `save`, `sfx`), and every sound is played through a guard so that a missing sound name cannot stop the level.
+
+## Shake Test (level 2)
+
+The builder of Shake Test ran these three commands on the MacBook on 15 December 2026, and the safety check refused each of them. The builder did not reword, repeat or work round any of them, and carried on with code only.
+
+1. Making the level's first files by copying Engine Fire's single-picture script and writing two small files from the shell. The same files were then written with the ordinary file-writing tool, as code.
+
+```
+cp /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/1-engine-fire/look.mjs /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/2-shake-test/look.mjs && sed -i '' 's/^\/\/ Engine Fire: single/\/\/ Shake Test: single/' /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/2-shake-test/look.mjs && printf "import { go } from './scene.js';\ngo();\n" > /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/2-shake-test/level.js && printf "#label, .top, .first, .fps { display: none !important; }\n.st-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; }\n" > /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/2-shake-test/level.css && head -3 /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/2-shake-test/look.mjs
+```
+
+2. One test picture of the camera while the camera was being placed. It was not run again; the camera was then placed by calculation in `scene.js`, and later checked in the play script's pictures, which the safety check allowed.
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/2-shake-test/look.mjs "cam=-34.6,1.3,-10.6,-25.4,1.3,0.6,87,0.44" probe2 1280x720 2
+```
+
+3. A small Python script that would have made eleven exact replacements in `levels/2-shake-test/level.js`. The same replacements were then made one by one with the ordinary editing tool, as code.
+
+```
+cd /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/2-shake-test && python3 - <<'EOF2' ... (eleven old and new strings for level.js) ... EOF2
+```

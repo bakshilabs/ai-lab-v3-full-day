@@ -31,6 +31,17 @@ const SOUNDS = {
   thunk: () => { noise(0.1, 0.08, 180, 0, 1); tone(80, 0.16, 'sine', 0.07, 0, 0.7); },
   note: () => { tone(988, 0.08, 'square', 0.025); tone(1318, 0.1, 'square', 0.025, 0.09); },   // Tick's two square notes
   buoy: () => { tone(392, 1.6, 'sine', 0.025); tone(784, 1.2, 'sine', 0.01); },   // a far bell buoy
+  // added by the Shake Test builder for its brief's sounds (levels/2-shake-test/BRIEF.md, "Sounds"); 'ding' and 'tune' are also used by Engine Fire
+  thud: () => { noise(0.09, 0.07, 140, 0, 1); tone(62, 0.14, 'sine', 0.06, 0, 0.7); },   // the shake table's drum for up and down
+  swish: () => noise(0.16, 0.05, 900, 0, 0.7),   // the shake table's drum for side to side
+  rattle: () => { for (let i = 0; i < 5; i++) noise(0.025, 0.04, 3200, i * 0.035, 4); },   // loose metal rattling in a strong shake
+  ring: () => { tone(1760, 0.5, 'sine', 0.035); tone(2637, 0.35, 'sine', 0.015, 0.01); },   // a bolt ringing on the concrete floor
+  squeak: () => tone(2100, 0.16, 'sine', 0.02, 0, 1.25),   // Priya's paint pen
+  steps: () => { for (let i = 0; i < 3; i++) noise(0.05, 0.02, 500, i * 0.42, 2); },   // far footsteps in the hall
+  clack: () => { noise(0.05, 0.09, 2600, 0, 3); tone(320, 0.08, 'square', 0.03); },   // a brace snapping onto a part
+  dial: () => noise(0.03, 0.06, 4200, 0, 5),   // the click of a dial
+  ding: () => { tone(1318, 0.6, 'sine', 0.05); tone(1976, 0.4, 'sine', 0.02, 0.02); },   // a result with a tick
+  tune: () => { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.28, 'triangle', 0.05, i * 0.16)); },   // the small tune at the end of a level
 };
 // A level's continuing sounds: loop('engine') gives { level(v), stop() } for a sound that runs until it is stopped. level(v) swells to v over about
 // a second (the engine is never sudden). 'engine' is a deep round rumble with a crackle, muffled as if through ear defenders; 'sea' is the sea on the cliff;

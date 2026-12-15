@@ -18,3 +18,9 @@ The builder of Engine Fire wrote this list on 15 December 2026. It wrote no sent
 4. **Florence while Gus walks out and back.** The band keeps the last sentence (for example "What should we do? You can also keep looking first.") while Gus is out at the stand.
 5. **The heat pair in the second firing.** The level uses the in-band sentence of the first firing with the figure filled in: "Both read 66. They agree, and they are in the usual band."
 6. **Florence during the clean burn and during the second try's burns.** The level uses "The engine is at full power. All six readings are in their usual bands." once the engine lights.
+
+## Shake Test (level 2)
+
+1. **Priya's answer for the solar panel hinge** when it moved a little and the child asks her to measure it. The brief gives answers only for the fuel pipe bracket, the cable bundle and the camera pod. Until it is written, "Ask Priya to measure it" is not offered for the solar panel hinge.
+2. **The names of tries after the tenth** ("Eleventh try" and on). The level shows "Tenth try" for every try after the tenth.
+3. **Florence while the long launch shake runs.** The band keeps her last sentence; on a repeat it says "This time the table shakes twice as fast."
