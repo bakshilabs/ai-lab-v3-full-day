@@ -30,3 +30,10 @@ The builder of Engine Fire wrote this list on 15 December 2026. It wrote no sent
 1. **What a source says when its dot is neither on the centre line nor far to the right.** The brief gives two sentences: "The star camera says we are on the centre line." and "The gyro says we are far to the right of the centre." The level uses them for every source (with "The star camera", "The gyro" or "The ground radar" in front). For a dot a little to the right, or to the left of the centre (the radar in Tomas's test, the gyro early in a flight), Florence says nothing new and only the dot shows. Two or three sentences are needed: "a little to the right of the centre", "to the left of the centre", and perhaps "far to the left of the centre".
 2. **Florence when a flight is flown again at twice the speed.** Every "Fly again" and every trouble after "Throw more trouble" plays at twice the speed; the band keeps her last sentence.
 3. **A missed tape in Tomas's test.** In part three the tape goes on sensors only. A press on the wind map or the route plan there uses the general sentence "Put the tape on a sensor, the wind map or the route plan.", which names two things the child cannot use at that moment.
+
+## Abort Drill (level 4)
+
+1. **What "abort" means.** The brief asks Imani to say once what an abort is (stopping the flight to keep the crew safe), but no sentence for it is written. The level goes on without it; Imani's written sentences are used as they stand.
+2. **Florence when a full drill is run again at twice the speed.** The band keeps her last sentence.
+3. **The number words in "{N} drills had no safe plan."** The level writes Two, Three, Four, Five or Six at the start of the sentence. The writer should confirm this form, or give a sentence for each number.
+4. **The drill clock before any drill.** It shows a dim "T-minus 32" with no words under it; the writer may want a short label there.

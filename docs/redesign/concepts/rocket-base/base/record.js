@@ -14,7 +14,7 @@ export const SHAPES = {
   engine: { checked: true, shape: "{ a: { response, looked: [...], action, heat2 }, b: { response, looked: [...], action, triedSwap, damage }, clean, first: { aLooked, bFixedBeforeCrack, damage }, last: { aLooked, bFixedBeforeCrack, damage }, tries }" },
   shake: { checked: true, shape: "{ tried: [{ strength, way }], seen: { part: [{ strength, way, state }] }, measured: [part], braces: [part], bothTried, first: { held, loose: [part] }, last: { held, loose: [part] }, tries }" },
   nav: { checked: true, shape: "{ solved: [{ trouble, tries }], double: { taped: [source], handedOver }, first, last: { solvedCount, handedOver }, tries }" },
-  abort: { checked: false, shape: "{ board: { socket: response }, safe, goesOn, tries } (to be checked against the brief)" },
+  abort: { checked: true, shape: "{ wiring: { hatchPad, compassPad, enginePad, hatchAir, compassAir, engineAir }, looked: [trouble], drills: [{ trouble, moment, response, outcome }], first: { safe, kept }, last: { safe, kept }, tries } ; each wire is 'carry' | 'hold' | 'pilot' | 'escape'" },
   count: { checked: false, shape: "{ path: [{ time, decision, outcome }], launch: { time, nextMorning } } (to be checked against the brief)" },
   debrief: { checked: false, shape: "the shared Mission Debrief's first answers to Florence's three questions (to be checked against the brief)" },
 };
@@ -28,7 +28,9 @@ const READY = {
     measured: ['pipeBracket', 'cableBundle'], braces: ['antennaDish', 'solarHinge', 'pipeBracket', 'boltRing'], bothTried: true, first: { held: 7, loose: ['boltRing'] }, last: { held: 8, loose: [] }, tries: 2 },
   // the brief gives `solved` and `double` exactly; `first`, `last` and `tries` here are the builder's reading of them (first: none recorded)
   nav: { solved: [{ trouble: 'gyro', tries: 1 }, { trouble: 'route', tries: 2 }], double: { taped: ['gyro', 'star'], handedOver: true }, first: null, last: { solvedCount: 2, handedOver: true }, tries: 1 },
-  abort: { board: { 'hatch.pad': 'hold', 'compass.pad': 'hold', 'pressure.pad': 'hold', 'hatch.air': 'pilot', 'compass.air': 'pilot', 'pressure.air': 'escape' }, safe: 6, goesOn: 5, tries: 1 },
+  // the brief's ready-made value (checked by the Abort Drill builder): the best board, first { safe: 5, kept: 4 }, last { safe: 6, kept: 5 }
+  abort: { wiring: { hatchPad: 'hold', compassPad: 'hold', enginePad: 'hold', hatchAir: 'pilot', compassAir: 'pilot', engineAir: 'escape' }, looked: ['hatch', 'compass', 'engine'], drills: [],
+    first: { safe: 5, kept: 4 }, last: { safe: 6, kept: 5 }, tries: 2 },
   count: { path: [{ time: '05:42', decision: 'wait', outcome: 'wait' }, { time: '06:02', decision: 'wait', outcome: 'wait' }, { time: '06:22', decision: 'go', outcome: 'launch' }], launch: { time: '06:24', nextMorning: false } },
 };
 const read = () => { try { const s = localStorage.getItem(KEY); const r = s ? JSON.parse(s) : {}; return r && typeof r === 'object' ? r : {}; } catch (e) { return {}; } };

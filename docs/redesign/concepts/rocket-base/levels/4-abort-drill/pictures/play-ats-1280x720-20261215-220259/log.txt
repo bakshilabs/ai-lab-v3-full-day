@@ -1,0 +1,14 @@
+picture 01-at-told-1.jpg step told-1 next next | says Flop and Flump are the two test dummies. They sit in the astronauts’ seats for every drill, so nobody can be hurt.
+picture 02-at-told-2.jpg step told-2 next last | says The troubles are on the left, and each has one socket for before the engines start and one for after lift-off. On the right are the four things Kestrel can do.
+picture 03-at-board.jpg step board next disc-hatch.pad | says Tick’s plan has every wire in Carry on. Press the disc under a socket to run that drill and see what Carry on does.
+picture 04-at-first-drill.jpg step first-drill next (none) | says Tick’s plan has every wire in Carry on. Press the disc under a socket to run that drill and see what Carry on does.
+picture 05-at-stopped.jpg step stopped next hold | says Nothing answered the trouble, so the drill was stopped. Flop and Flump are only dummies.
+picture 06-at-plug.jpg step plug next (none) | says Now give Kestrel a better plan. Drag a plug to a different post, or click a plug and then click a post.
+picture 07-at-lamps.jpg step wiring next lamp-pressure | says It helps to know what each trouble means before you choose its plan.
+picture 08-at-wiring.jpg step wiring next (none) | says It helps to know what each trouble means before you choose its plan.
+picture 09-at-escape.jpg step escape next (none) | says It helps to know what each trouble means before you choose its plan.
+picture 10-at-beach.jpg step escape next (none) | says It helps to know what each trouble means before you choose its plan.
+picture 11-at-full-drill.jpg step full-drill next (none) | says When your board is ready, Captain Imani will run all six drills one after another.
+picture 12-at-result.jpg step result-done next finish | says 6 of 6 drills ended safely.5 of 6 flights went on.Every drill ended safely, and Kestrel only gave up the flight when nothing else was safe. For failing engines 
+picture 13-at-end.jpg step end next end | says The four tests are done. Launch is before dawn tomorrow.
+sheet /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/4-abort-drill/pictures/play-ats-1280x720-20261215-220259/sheet.jpg pictures 13 errors 0

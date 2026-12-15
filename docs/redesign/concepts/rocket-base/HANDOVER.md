@@ -82,3 +82,11 @@ A later builder ran the handed-over commands after the owner's approval.
 - Navigation Malfunction: the single picture `probe3` has been run (allowed). The sample path `play.mjs` has been run (allowed, no page errors). After two small repairs, `play.mjs --again` has been run (allowed, no page errors). `play.mjs --ats --size 1366x768` was refused by the safety check again and has NOT been run. A second run of `play.mjs` after the repairs was also refused and has NOT been run. Details are in the level's `NOTES.md`.
 - Engine Fire and Shake Test: their commands above were reading commands, one test picture and file-making commands whose purpose has passed (the level files exist and both levels were played whole by their builders), so they were not run. Neither level had a handed-over whole-play command.
 - Sections 1 and 2 (the shared base) were not run: the base is outside this pass.
+
+## Abort Drill (level 4)
+
+The builder of Abort Drill ran this command on the MacBook on 15 December 2026, while placing the camera, and the safety check refused it. It made two edits to `levels/4-abort-drill/scene.js` (the camera turned further to the right, and Tomas turned towards the camera with his hands forward) and then took the seventh single test picture. The builder did not reword, repeat or work round it: the two edits were then made with the ordinary editing tool, as code, and no more single test pictures were taken with `look.mjs`.
+
+```
+cd /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/4-abort-drill && sed -i '' -e 's/PX + 6, TY + 1.2, PZ + 3.0, 84, 0.12\]/PX + 6, TY + 1.2, PZ + 7.5, 84, 0.12]/' -e '100s/tomas.look(hw.toArray()); }/tomas.root.rotation.y += TUNE("tomasTurn", [0.9])[0]; tomas.pose("stick"); tomas.look(null); }/' scene.js && sed -n 100p scene.js && node --input-type=module --check < scene.js && NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/4-abort-drill/look.mjs "x=1" seventh 1280x720 2
+```

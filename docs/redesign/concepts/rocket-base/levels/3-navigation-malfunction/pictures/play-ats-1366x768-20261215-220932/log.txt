@@ -1,0 +1,16 @@
+picture 01-at-told-1.jpg step told-1 next next | says This is Compass, the navigation computer.
+picture 02-at-told-2.jpg step told-2 next last | says Compass works out where we are from the star camera, the gyro and the ground radar.
+picture 03-at-ordinary.jpg step ordinary next fly | says Press Fly to watch an ordinary flight.
+picture 04-at-choose.jpg step choose next (none) | says Flip one of the three switches above the window, then press Fly. Compass does not know which one you chose.
+picture 05-at-freeze.jpg step freeze next ins-star | says I have paused the simulation. Compass says it is on course, but something is wrong. Click things on the panel to find out what.
+picture 06-at-dots.jpg step freeze next tape | says Two dots agree and one stands by itself.
+picture 07-at-tape.jpg step tape next (none) | says What do you think went wrong? Drag the tape onto the thing you want Compass to stop trusting, or click the tape and then click it. Then we f
+picture 08-at-not-it.jpg step not-it next (none) | says The same thing happened, so that was not the cause. Take the tape off and look again.
+picture 09-at-fixed.jpg step solved next hold | says Twelve rings of twelve. The gyro was drifting. That was a part going wrong.
+picture 10-at-solved.jpg step solved next hold | says Twelve rings of twelve. The gyro was drifting. That was a part going wrong.
+picture 11-at-double.jpg step double next fly | says Two things are wrong at the same time. Press Fly.
+picture 12-at-cannot-tell.jpg step cannot-tell next hand | says Compass has one source left and nothing to check it against. So Compass says it cannot tell. That is the right thing for it to say.
+picture 13-at-zara.jpg step result next finish | says Two troubles together: Compass said it could not tell, and Zara flew.
+picture 14-at-result.jpg step result next finish | says Two troubles together: Compass said it could not tell, and Zara flew.
+picture 15-at-end.jpg step end next end | says Compass has met trouble on the ground, where it is safe to meet it. But what should Kestrel do by itself when something goes wrong on launch
+sheet /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/3-navigation-malfunction/pictures/play-ats-1366x768-20261215-220932/sheet.jpg pictures 15 errors 0

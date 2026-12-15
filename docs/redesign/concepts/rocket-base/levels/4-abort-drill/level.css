@@ -1,0 +1,130 @@
+/* Abort Drill's own look, on top of the level kit, the pressable kit and the discovery glass. Yellow fill only on things that can be pressed (the
+   discs, the plates of the plugs, the rings of the lamps when they can be clicked, the buttons); words that only tell are white with a thin dark edge
+   and have no box, or are painted on the pale board itself (docs/redesign/CLICKABLE-AND-CLUTTER.md). The board is laid out in the design frame of
+   scene.js and scaled with the picture by level.js. */
+#label, .top, .first, .fps { display: none !important; }
+.ad-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; --ink: #1f2a44; --sun: var(--ui-sun, #ffd257); font-family: var(--ui-body, system-ui, sans-serif); }
+.ad-layer > * { pointer-events: auto; }
+.ad-layer [hidden] { display: none !important; }
+.ad-layer.beach > :not(.ad-keep) { visibility: hidden; }
+.ad-tell { color: #fff; text-shadow: 0 2px 0 rgba(20, 28, 48, .85), 0 0 3px rgba(20, 28, 48, .8), 0 0 1px rgba(20, 28, 48, .95); font: 800 16px/1.15 var(--ui-body, system-ui, sans-serif); pointer-events: none !important; position: absolute; white-space: nowrap; }
+.ad-ink { color: var(--ink); }
+
+/* ---- the board: a large pale board on two legs, part of the platform ---- */
+.ad-board { position: absolute; left: 0; top: 0; width: 530px; height: 368px; transform-origin: 0 0; }
+.ad-face { position: absolute; inset: 0; border-radius: 14px; background: linear-gradient(170deg, #f7f3e8, #ebe4d2 70%, #e0d8c2); border: 4px solid #5a606c;
+  box-shadow: inset 0 2px 0 #fffdf6, inset 0 -8px 16px rgba(120, 100, 60, .12), 0 14px 26px rgba(20, 24, 40, .35); }
+.ad-face::before { content: ''; position: absolute; left: 104px; top: 8px; bottom: 8px; width: 2px; background: rgba(90, 96, 108, .25); }
+.ad-face::after { content: ''; position: absolute; left: 346px; top: 8px; bottom: 8px; width: 2px; background: rgba(90, 96, 108, .25); }
+.ad-leg { position: absolute; top: 360px; width: 14px; height: 120px; background: linear-gradient(90deg, #4a505c, #6a7282 50%, #3a3f4a); border-radius: 3px; box-shadow: 0 6px 8px rgba(0, 0, 0, .3); }
+.ad-leg.l { left: 60px; } .ad-leg.r { left: 456px; }
+.ad-head { position: absolute; top: 6px; width: 118px; text-align: center; font: 800 13px/1.15 var(--ui-body, system-ui, sans-serif); z-index: 2; pointer-events: none; }
+.ad-board > * { z-index: 1; }
+.ad-board .ad-face, .ad-board .ad-leg { z-index: 0; }
+
+/* the trouble lamps: round lamps with a picture; a yellow ring when they can be clicked */
+.ad-lamp { position: absolute; left: 22px; width: 64px; height: 64px; padding: 0; border-radius: 50%; border: 0; cursor: default; background: none; z-index: 3;
+  box-shadow: 0 0 0 4px #6b7383, 0 5px 0 4px rgba(0, 0, 0, .25); transition: transform .18s, box-shadow .18s; }
+.ad-lamp .glass { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #4a5468, #232a38 70%); }
+.ad-lamp.lit .glass { background: radial-gradient(circle at 40% 30%, #ffe0a0, #ffb347 55%, #e8862a); }
+.ad-lamp.lit .glass svg * { stroke: #1f2a44; }
+.ad-lamp.pressable { cursor: pointer; box-shadow: 0 0 0 5px var(--sun), 0 0 0 7px var(--ink), 0 6px 0 7px rgba(0, 0, 0, .25); }
+.ad-lamp.pressable:hover:not(:disabled) { transform: translateY(-3px); }
+.ad-lamp:disabled { cursor: default; }
+.ad-lampname { position: absolute; left: 2px; width: 102px; text-align: center; font: 800 12px/1.12 var(--ui-body, system-ui, sans-serif); pointer-events: none; z-index: 2; }
+.ad-card { position: absolute; left: -214px; width: 200px; padding: 10px 12px; border-radius: 10px; background: #fffdf6; color: var(--ink); z-index: 6;
+  box-shadow: 0 0 0 2px var(--ink), 0 10px 18px rgba(0, 0, 0, .35); font: 700 14px/1.25 var(--ui-body, system-ui, sans-serif); pointer-events: none; }
+.ad-card b { display: block; font-size: 13px; margin-bottom: 4px; opacity: .75; }
+.ad-card::after { content: ''; position: absolute; right: -10px; top: 26px; border: 8px solid transparent; border-left-color: var(--ink); }
+
+/* the sockets: a socket hole, the yellow disc that runs the drill, and the result picture under it */
+.ad-cell { position: absolute; width: 118px; height: 100px; border-radius: 12px; z-index: 2; pointer-events: none; }
+.ad-cell > * { pointer-events: auto; }
+.ad-cell .hole { position: absolute; left: 96px; width: 16px; height: 16px; border-radius: 50%; background: #1d2230; box-shadow: 0 0 0 3px var(--c), inset 0 2px 3px rgba(0, 0, 0, .6); pointer-events: none; }
+.ad-cell.pad .hole { top: 2px; } .ad-cell.air .hole { top: 28px; }
+.ad-disc { position: absolute; left: 8px; top: 10px; width: 56px; height: 56px; padding: 0; border-radius: 50%; border: 3px solid var(--ink); cursor: pointer; display: grid; place-items: center;
+  background: radial-gradient(circle at 40% 30%, #ffe97a, var(--sun) 60%, #f0be1a); box-shadow: 0 5px 0 var(--ink), 0 7px 10px rgba(0, 0, 0, .3); transition: transform .15s; }
+.ad-disc:hover:not(:disabled) { transform: translateY(-2px); }
+.ad-disc:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
+.ad-disc:disabled { cursor: default; }
+.ad-layer[data-ad-busy] .ad-disc:disabled { filter: saturate(.35) brightness(.95); }
+.ad-cell .res { position: absolute; left: 2px; top: 68px; width: 116px; height: 32px; display: flex; align-items: center; gap: 5px; pointer-events: none; color: var(--ink); font: 800 12px/1.1 var(--ui-body, system-ui, sans-serif); }
+.ad-cell .res svg { flex: none; }
+.ad-cell .res.in { animation: ad-in .4s ease-out; }
+.ad-cell.look { box-shadow: 0 0 0 3px #f7f3e8; outline: 3px dashed #1f9a96; outline-offset: 0; animation: ad-look 2.4s ease-in-out infinite; }
+@keyframes ad-look { 50% { outline-offset: 3px; } }
+@keyframes ad-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* the wires and the plugs */
+.ad-wires { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; overflow: visible; }
+.ad-plug { position: absolute; width: 24px; height: 24px; margin: -12px 0 0 -12px; padding: 0; border-radius: 50%; border: 2px solid var(--ink); background: #9aa2ae; z-index: 4; cursor: default; display: grid; place-items: center;
+  box-shadow: 0 3px 0 var(--ink); transition: transform .15s; touch-action: none; }
+.ad-plug i { width: 14px; height: 14px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .55); }
+.ad-plug.pressable { background: var(--sun); cursor: grab; }
+.ad-plug.pressable:hover:not(:disabled) { transform: translateY(-2px) scale(1.12); }
+.ad-plug.held { transform: scale(1.25); cursor: grabbing; box-shadow: 0 8px 10px rgba(0, 0, 0, .35); z-index: 8; pointer-events: none; }
+.ad-plug:disabled { cursor: default; }
+
+/* the posts: steel plates with a picture and a name; they lift, and their rings thicken, while a plug is held (no glow) */
+.ad-post { position: absolute; width: 120px; height: 72px; border-radius: 12px; background: linear-gradient(#dfe3ea, #c3c9d4); box-shadow: 0 0 0 2px #5a606c, 0 4px 0 #5a606c; transition: transform .18s, box-shadow .18s; }
+.ad-post .slots { position: absolute; left: 4px; top: 3px; width: 44px; height: 66px; display: grid; grid-template-columns: 22px 22px; grid-auto-rows: 22px; }
+.ad-post .slots i { margin: 5px; border-radius: 50%; background: #3a404c; box-shadow: inset 0 2px 2px rgba(0, 0, 0, .5); }
+.ad-post .pic { position: absolute; left: 48px; right: 2px; top: 2px; display: grid; place-items: center; }
+.ad-post .nm { position: absolute; left: 46px; right: 1px; top: 31px; text-align: center; color: var(--ink); font: 800 11.5px/1.08 var(--ui-body, system-ui, sans-serif); }
+.ad-post.lit { background: linear-gradient(#fff4d6, #f3dca0); }
+.ad-board.holding .ad-post { transform: translateY(-4px); box-shadow: 0 0 0 4px #1f2a44, 0 9px 0 #5a606c; cursor: pointer; }
+.ad-board.holding, .ad-board.holding * { cursor: grabbing; }
+
+/* the drill clock: a digital display on top of the board */
+.ad-clock { position: absolute; left: 10px; top: -76px; width: 300px; height: 72px; border-radius: 10px; display: flex; align-items: center; gap: 8px; padding: 0 10px; box-sizing: border-box;
+  background: linear-gradient(#20252f, #12161d); border: 3px solid #3a404c; box-shadow: 0 6px 10px rgba(0, 0, 0, .35); z-index: 3; pointer-events: none; }
+.ad-clock .inset { display: none; }
+.ad-clock.inset-on .inset { display: block; flex: none; }
+.ad-clock .inset svg { display: block; border-radius: 6px; box-shadow: 0 0 0 2px #fff; }
+.ad-clock .oct { display: none; flex: none; }
+.ad-clock.stop .oct { display: block; }
+.ad-clock .txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ad-clock.idle .time { opacity: .38; }
+.ad-clock .time { color: #ffb84d; font: 800 26px/1 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .02em; }
+.ad-clock .msg { color: #fff; font: 700 13px/1.15 var(--ui-body, system-ui, sans-serif); }
+.ad-ticksign { font-size: 18px; transform: translateX(-100%); }
+
+/* the rail under the board */
+.ad-rail { position: absolute; left: 0; top: 0; transform-origin: 0 0; width: 530px; height: 58px; display: flex; align-items: center; gap: 12px; }
+.btn.ad-y { background: var(--sun); color: var(--ink); }
+.ad-small { min-height: 42px; max-width: 190px; padding: 4px 12px; font-size: 15px; line-height: 1.1; white-space: normal; }
+.ad-main { margin-left: auto; min-height: 48px; max-width: 300px; padding: 6px 16px; font-size: 18px; line-height: 1.1; white-space: normal; }
+.ad-main:disabled { filter: saturate(.2); opacity: .6; }
+
+/* the earlier full drills, by the clock */
+.ad-chips { position: absolute; left: 0; top: 0; transform-origin: 0 0; width: 214px; display: flex; flex-direction: column; gap: 4px; }
+.ad-chip { display: flex; align-items: center; gap: 6px; height: 38px; padding: 2px 8px; border-radius: 9px; border: 2px solid var(--ink); background: var(--sun); color: var(--ink); cursor: pointer; box-shadow: 0 3px 0 var(--ink); text-align: left; }
+.ad-chip:hover { transform: translateY(-2px); }
+.ad-chip svg { flex: none; }
+.ad-chip b { display: block; font: 800 11.5px/1.1 var(--ui-body, system-ui, sans-serif); }
+.ad-chip small { display: block; font: 700 10.5px/1.1 var(--ui-body, system-ui, sans-serif); }
+
+/* the strip from the drill clock */
+.ad-strip { position: absolute; left: 0; top: 0; transform-origin: 0 0; width: 310px; display: flex; gap: 8px; align-items: center; padding: 8px 10px; box-sizing: border-box; background: #fbf8f0; color: var(--ink);
+  border-radius: 4px; box-shadow: 0 0 0 2px var(--ink), 0 14px 30px rgba(0, 0, 0, .45); z-index: 8; background-image: repeating-linear-gradient(#fbf8f0 0 27px, #e8e2d2 27px 28px); }
+.ad-strip.printing { animation: ad-print 1.4s ease-out; }
+@keyframes ad-print { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+.ad-strip .mini svg { display: block; }
+.ad-strip p { margin: 0 0 4px; white-space: nowrap; font: 800 15px/1.25 var(--ui-body, system-ui, sans-serif); }
+.ad-strip .mark { display: inline-grid; vertical-align: middle; width: 24px; height: 24px; font-size: 15px; font-style: normal; margin-left: 4px; }
+
+/* bubbles */
+.ad-bubble { position: absolute; max-width: 400px; padding: 10px 14px; border-radius: 16px; background: #fff; color: var(--ink); font: 700 17px/1.28 var(--ui-body, system-ui, sans-serif); transform-origin: 0 0;
+  box-shadow: 0 0 0 2px var(--ink), 0 6px 12px rgba(0, 0, 0, .3); pointer-events: none !important; z-index: 7; }
+.ad-bubble.imani { width: 310px; box-sizing: border-box; padding: 7px 12px; font-size: 15px; line-height: 1.22; }
+.ad-bubble.imani::after { content: ''; position: absolute; right: 30px; bottom: -14px; border: 9px solid transparent; border-top-color: #fff; filter: drop-shadow(0 2px 0 var(--ink)); }
+.ad-bubble.imani.wide { width: 516px; padding: 9px 14px; font-size: 16.5px; }
+.ad-bubble.imani.wide::after { right: auto; bottom: auto; left: -14px; top: 70px; border-top-color: transparent; border-right-color: #fff; filter: drop-shadow(-2px 0 0 var(--ink)); }
+.ad-bubble.tick { width: 420px; box-sizing: border-box; padding: 6px 14px; }
+.ad-bubble.tick::after { content: ''; position: absolute; right: -14px; top: 20px; border: 9px solid transparent; border-left-color: #fff; filter: drop-shadow(2px 0 0 var(--ink)); }
+.ad-bubble .who { display: block; font-size: 13px; font-weight: 800; opacity: .65; }
+
+.ad-badge { position: absolute; z-index: 9; pointer-events: none !important; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .5)); }
+.btn.ad-pause { display: inline-flex; align-items: center; gap: 6px; background: var(--sun); color: var(--ink); min-height: 44px; padding: 4px 14px; font-size: 17px; }
+.btn.ad-pause svg { width: 16px; height: 16px; }
+body.ad-paused .ad-layer *, body.ad-paused .ad-layer { animation-play-state: paused !important; }

@@ -68,3 +68,24 @@ The builder of Navigation Malfunction wrote this list on 15 December 2026. Where
 12. **After "not it", "Fly again" is hidden** until the tape is taken off and put on something else.
 13. **No switch has the turning outline on the choosing screen.** The brief does not say which of the three is the most likely press; "Fly" takes the outline once a switch is on.
 14. **Files of the shared place that the builder changed:** `base/discoveries.js`, which now holds the three discoveries of this level (`NAV`, with the brief's words and the clues W109 to W111) in place of the empty events for level 3.
+
+## Abort Drill (level 4)
+
+The builder of Abort Drill made these smallest choices where the brief was silent. Each can be changed in `levels/4-abort-drill/`.
+
+1. **The camera is not the base's tower camera.** With the base's camera, the escape tower, the faces of the crew and the board could not all be seen at once, so the camera stands on the tower walkway looking across the capsule, with Imani in the middle, Zara and Tick at the right edge and Tomas in front at the left, seen from behind. Zara's and Tick's faces are partly cut by the right edge, and Tomas's face is not seen.
+2. **The abort board is drawn as a flat panel over the picture**, not as a thing in the three-dimensional scene, so that its words stay sharp and its plugs can be dragged with the mouse.
+3. **After the first drill, the sentence about looking at the lamps first stays in Florence's band** as standing words until another sentence replaces it.
+4. **The list of earlier full drills shows the first and the latest two only**, in one column above the board, so that it never covers the board.
+5. **Before any drill the drill clock shows a dim "T-minus 32"** so that its place is understood before it starts counting.
+6. **Imani's speech bubble stands above the board when she gives her first explanation** (it is longer), and beside her head at every other time.
+7. **The beach shot of the escape** is filmed from behind the oystercatchers on the beach, with the capsule falling under its parachutes from above the sea to the splash point and the boat waiting.
+8. **The lamp card** (what a trouble means) opens beside the lamp that was pressed, over Imani's coat.
+9. **The sentence "{N} drills had no safe plan" uses number words** (Two to Six) at the start of the sentence.
+10. **The level counts as finished in the record after two full drills** (`READY.abort` in `base/record.js` has `tries: 2`).
+11. **New sounds were added to the base's sound file** (`pock`, `plug`, `spark`, `fall`, `whoosh`, `pop`, `splash`, `whistle`), built from the base's own tones in the same way as its other sounds.
+12. **Flump is drawn a little smaller** so that both dummies fit in the capsule window.
+13. **For Hold on the pad with the compass or engine trouble,** Imani nods with her clipboard, as she does for the hatch, because the brief only describes Tomas looking at the hatch.
+14. **During a pretend lift-off, the words "Pretend lift-off" stand at the lower right of the picture**, under Tick, so that they never cover the board.
+15. **Repeat full drills play at twice the speed**, as in the earlier levels, and Florence says nothing about it.
+16. **Files of the shared place that the builder changed:** `base/base-sound.js` (the new sounds), `base/record.js` (the shape of the `abort` field and its ready state), `base/evidence.js` (it reads the last full drill, with a fallback to the first) and `base/discoveries.js` (the three discoveries of this level, `abort.triggers`, `abort.timing` and `abort.safest`, and the level's discovery count).

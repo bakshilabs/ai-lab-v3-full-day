@@ -1,0 +1,44 @@
+picture 01-told-1.jpg step told-1 next next | says Flop and Flump are the two test dummies. They sit in the astronauts’ seats for every drill, so nobody can be hurt.
+picture 02-told-2.jpg step told-2 next last | says The troubles are on the left, and each has one socket for before the engines start and one for after lift-off. On the right are the four things Kestrel can do.
+picture 03-second-visit-skip.jpg step told-1 next next | says Flop and Flump are the two test dummies. They sit in the astronauts’ seats for every drill, so nobody can be hurt.
+picture 04-board.jpg step board next disc-hatch.pad | says Tick’s plan has every wire in Carry on. Press the disc under a socket to run that drill and see what Carry on does.
+picture 05-first-drill-running.jpg step first-drill next (none) | says Tick’s plan has every wire in Carry on. Press the disc under a socket to run that drill and see what Carry on does.
+picture 06-first-drill.jpg step stopped next hold | says Nothing answered the trouble, so the drill was stopped. Flop and Flump are only dummies.
+drill hatch.air carryOn -> none | clock T-plus 7 Drill stopped: no safe plan
+picture 07-stopped.jpg step stopped next hold | says Nothing answered the trouble, so the drill was stopped. Flop and Flump are only dummies.
+picture 08-plug.jpg step plug next (none) | says Now give Kestrel a better plan. Drag a plug to a different post, or click a plug and then click a post.
+picture 09-show-me.jpg step plug next (none) | says Now give Kestrel a better plan. Drag a plug to a different post, or click a plug and then click a post.
+picture 10-after-show-me.jpg step plug next last | says Now give Kestrel a better plan. Drag a plug to a different post, or click a plug and then click a post.
+after Show me {"hatch.pad":"carryOn","hatch.air":"carryOn","compass.pad":"carryOn","compass.air":"carryOn","pressure.pad":"carryOn","pressure.air":"carryOn"}
+picture 11-missed-plug.jpg step wiring next lamp-hatch | says Push the plug into one of the four posts.
+picture 12-lamp-compass.jpg step wiring next lamp-hatch | says It helps to know what each trouble means before you choose its plan.
+picture 13-first-escape-leap.jpg step escape next (none) | says It helps to know what each trouble means before you choose its plan.
+picture 14-first-escape-paused.jpg step escape next (none) | says It helps to know what each trouble means before you choose its plan.
+paused: nothing moved
+picture 15-first-escape-beach.jpg step escape next (none) | says It helps to know what each trouble means before you choose its plan.
+picture 16-first-escape-crane.jpg step escape next (none) | says It helps to know what each trouble means before you choose its plan.
+picture 17-first-escape.jpg step escaped next lamp-hatch | says Escape kept the crew safe and gave up the flight.
+drill pressure.air escape -> lost | clock T-plus 5 
+picture 18-all-in-escape.jpg step escaped next disc-hatch.pad | says It helps to know what each trouble means before you choose its plan.
+picture 19-all-back.jpg step escaped next disc-hatch.pad | says It helps to know what each trouble means before you choose its plan.
+picture 20-hold-on-pad.jpg step drilled next disc-hatch.air | says Hold worked. Tomas looked, the hatch was shut, and the clock started again.When your board is ready, Captain Imani will run all six drills one after another.
+drill hatch.pad hold -> goesOn | clock T-minus 30 
+picture 21-pilot-without-engines.jpg step drilled next disc-hatch.air | says That did nothing. Nobody can fly a rocket whose engines are failing.
+drill pressure.air pilot -> none | clock T-plus 5 Drill stopped: the pilot cannot fly without engines.
+picture 22-slip.jpg step drilled next disc-hatch.air | says When your board is ready, Captain Imani will run all six drills one after another.
+picture 23-first-full-drill-running.jpg step full-drill next (none) | says When your board is ready, Captain Imani will run all six drills one after another.
+picture 24-first-full-drill.jpg step result-done next change | says 5 of 6 drills ended safely.5 of 6 flights went on.One drill had no safe plan. Look at its socket and try a different post.
+full drill: 5 safe, 5 went on; Florence and the strip agree with the six pictures
+picture 25-best-board.jpg step wiring next disc-pressure.air | says When your board is ready, Captain Imani will run all six drills one after another.
+picture 26-second-full-drill-running.jpg step full-drill next (none) | says When your board is ready, Captain Imani will run all six drills one after another.
+picture 27-second-full-drill.jpg step result-done next finish | says 6 of 6 drills ended safely.5 of 6 flights went on.Every drill ended safely, and Kestrel only gave up the flight when nothing else was safe. For failing engines 
+full drill: 6 safe, 5 went on; Florence and the strip agree with the six pictures
+picture 28-slip.jpg step result-done next finish | says 6 of 6 drills ended safely.5 of 6 flights went on.Every drill ended safely, and Kestrel only gave up the flight when nothing else was safe. For failing engines 
+picture 29-end.jpg step end next end | says The four tests are done. Launch is before dawn tomorrow.
+counts {"moveOn":1,"decisions":15,"nexts":2,"longestWait":15.6,"firstAction":1.5}
+record {"wiring":{"hatchPad":"hold","hatchAir":"pilot","compassPad":"hold","compassAir":"pilot","enginePad":"hold","engineAir":"escape"},"looked":["compass","hatch","engine"],"drills":[{"trouble":"hatch","moment":"air","response":"carry","outcome":"none"},{"trouble":"engine","moment":"air","response":"escape","outcome":"lost"},{"trouble":"hatch","moment":"pad","response":"hold","outcome":"goesOn"},{"trouble":"engine","moment":"air","response":"pilot","outcome":"none"},{"trouble":"hatch","moment":"pad","response":"hold","outcome":"goesOn"},{"trouble":"hatch","moment":"air","response":"pilot","outcome":"goesOn"},{"trouble":"compass","moment":"pad","response":"hold","outcome":"goesOn"},{"trouble":"compass","moment":"air","response":"pilot","outcome":"goesOn"},{"trouble":"engine","moment":"pad","response":"hold","outcome":"goesOn"},{"trouble":"engine","moment":"air","response":"pilot","outcome":"none"},{"trouble":"hatch","moment":"pad","response":"hold","outcome":"goesOn"},{"trouble":"hatch","moment":"air","response":"pilot","outcome":"goesOn"},{"trouble":"compass","moment":"pad","response":"hold","outcome":"goesOn"},{"trouble":"compass","moment":"air","response":"pilot","outcome":"goesOn"},{"trouble":"engine","moment":"pad","response":"hold","outcome":"goesOn"},{"trouble":"engine","moment":"air","response":"escape","outcome":"lost"}],"first":{"safe":5,"kept":5},"last":{"safe":6,"kept":5},"tries":2}
+stored rocketbase.discovery.v1 {"v":1,"got":{"abort.triggers":1,"abort.safest":1},"card":0,"told":0}
+stored rocketbase.v1 {"abort":{"wiring":{"hatchPad":"hold","hatchAir":"pilot","compassPad":"hold","compassAir":"pilot","enginePad":"hold","engineAir":"escape"},"looked":["compass","hatch","engine"],"drills":[{"trouble":"hatch","moment":"air","response":"carry","outcome":"none"},{"trouble":"engine","moment":"air","response":"escape","outcome":"lost"},{"trouble":"hatch","moment":"pad","response":"hold","outcome":"goesOn"},{"trouble":"engine","moment":"air","response":"pilot","outcome":"none"},{"trouble":"hatch","moment":"pad","response":"hold","outcome":"goesOn"},{"trouble":"hatch","moment":"air","response":"pilot","outcome":"goesOn"},{"trouble":"compass","moment":"pad","response":"hold","outcome":"goesOn"},{"trou
+stored instruct:seen:rocketbase.abort.told 1
+slips seen 2
+sheet /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/4-abort-drill/pictures/play-again-1280x720-20261215-222328/sheet.jpg pictures 29 errors 0

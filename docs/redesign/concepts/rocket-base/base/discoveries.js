@@ -6,7 +6,16 @@
 // writer's sentences go into `why` and `clue`. The ids may be renamed to match the direction until the game is released, never after.
 // base/discoveries-check.mjs reports what is still missing.
 const ev = (level, word, kind) => ({ id: `${word}.${kind}`, level, points: kind === 'improve' ? 10 : 5, kind, for: '', why: '', clue: '' });
-const LEVEL_WORDS = [[4, 'abort'], [5, 'count']];
+const LEVEL_WORDS = [[5, 'count']];
+// Abort Drill, filled in by its level's builder from its brief ("Discoveries") and the writer's W28 and W112 to W114 (ids as the brief names them)
+const ABORT = [
+  { id: 'abort.triggers', level: 4, points: 5, kind: 'notice', for: 'the child has clicked the third of the three trouble lamps and its card is open',
+    why: 'You found out what each trouble means.', clue: 'The three lamps on the left of the board can be clicked.' },
+  { id: 'abort.timing', level: 4, points: 5, kind: 'test', for: 'the child has run the same trouble at both moments and the second result is on the board',
+    why: 'You ran the same trouble before the engines started and after lift-off, and saw that it needed a different plan.', clue: 'Try running one trouble at both of its moments.' },
+  { id: 'abort.safest', level: 4, points: 10, kind: 'improve', for: 'a full drill has ended with 6 of 6 safe, after the child moved at least one plug because of what a drill showed',
+    why: 'You changed the plan after the drill showed you something, and now every drill ends safely.', clue: 'A drill that stopped shows you which plug to move.' },
+];
 // Navigation Malfunction, filled in by its level's builder from its brief ("Discoveries") and the writer's W109 to W111 (ids as the brief names them)
 const NAV = [
   { id: 'nav.sources', level: 3, points: 5, kind: 'notice', for: 'in one freeze, the third dot has gone up on "Where are we?"',
@@ -37,6 +46,6 @@ const ENGINE = [
 export const DISCOVERIES = {
   game: 'rocket-base',
   key: 'rocketbase.discovery.v1',
-  events: [...ENGINE, ...SHAKE, ...NAV, ...LEVEL_WORDS.flatMap(([level, word]) => ['notice', 'test', 'improve'].map((kind) => ev(level, word, kind)))],
+  events: [...ENGINE, ...SHAKE, ...NAV, ...ABORT, ...LEVEL_WORDS.flatMap(([level, word]) => ['notice', 'test', 'improve'].map((kind) => ev(level, word, kind)))],
   card: { title: '', text: '', pic: '' },   // the fact card: title W70 and text from the writer; the picture is drawn when the words are known
 };

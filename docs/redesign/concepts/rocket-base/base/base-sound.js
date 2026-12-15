@@ -42,6 +42,15 @@ const SOUNDS = {
   dial: () => noise(0.03, 0.06, 4200, 0, 5),   // the click of a dial
   ding: () => { tone(1318, 0.6, 'sine', 0.05); tone(1976, 0.4, 'sine', 0.02, 0.02); },   // a result with a tick
   tune: () => { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.28, 'triangle', 0.05, i * 0.16)); },   // the small tune at the end of a level
+  // added by the Abort Drill builder for its brief's sounds (levels/4-abort-drill/BRIEF.md, "Sounds")
+  pock: () => { tone(520, 0.06, 'sine', 0.06, 0, 0.6); noise(0.04, 0.04, 1400, 0, 2); },   // a plug pulled out of its post
+  plug: () => { tone(300, 0.09, 'sine', 0.08, 0, 0.55); noise(0.05, 0.07, 900, 0, 2); },   // a plug pushed home, firmer
+  spark: () => { [0, 0.05, 0.1, 0.15, 0.2].forEach((a, i) => tone(700 + i * 160, 0.05, 'square', 0.02, a)); },   // the spark running along a wire
+  fall: () => tone(330, 0.9, 'sine', 0.06, 0, 0.5),   // a low falling tone for "no safe plan" (never a buzzer)
+  whoosh: () => { noise(1.4, 0.13, 700, 0, 0.5); noise(0.5, 0.08, 2400, 0, 0.7); },   // the escape tower firing
+  pop: () => { noise(0.08, 0.1, 1600, 0, 1.5); tone(240, 0.1, 'sine', 0.05, 0, 0.6); },
+  splash: () => { noise(1.1, 0.11, 500, 0, 0.6); noise(0.6, 0.06, 2200, 0.1, 0.8); },
+  whistle: () => { tone(2200, 0.32, 'sine', 0.05); tone(2350, 0.25, 'sine', 0.03, 0.02); },   // Captain Imani's short whistle
 };
 // A level's continuing sounds: loop('engine') gives { level(v), stop() } for a sound that runs until it is stopped. level(v) swells to v over about
 // a second (the engine is never sudden). 'engine' is a deep round rumble with a crackle, muffled as if through ear defenders; 'sea' is the sea on the cliff;
