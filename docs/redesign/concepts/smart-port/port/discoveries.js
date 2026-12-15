@@ -11,9 +11,9 @@ export const DISCOVERIES = {
   key: 'smartport.discovery.v1',
   events: [
     // Agent Jobs
-    { id: 'jobs.inspect', level: 1, points: 5, kind: 'notice', why: '', clue: '' },                                               // why: sentence 9; clue: sentence 10
-    { id: 'jobs.compare', level: 1, points: 5, kind: 'test', why: 'You tried two teams and saw which one moved more boxes.', clue: '' },   // clue: sentence 11
-    { id: 'jobs.boundary', level: 1, points: 10, kind: 'improve', why: 'You gave the one decision no machine could take to a person.', clue: '' },   // clue: sentence 12
+    { id: 'jobs.inspect', level: 1, points: 5, kind: 'notice', why: 'You found out what each agent can see, and that showed you which jobs fit.', clue: 'Each agent can show you what it can see.' },                                               // why: sentence 9; clue: sentence 10
+    { id: 'jobs.compare', level: 1, points: 5, kind: 'test', why: 'You tried two teams and saw which one moved more boxes.', clue: 'You can try a second team and set it beside the first.' },   // clue: sentence 11
+    { id: 'jobs.boundary', level: 1, points: 10, kind: 'improve', why: 'You gave the one decision no machine could take to a person.', clue: 'One of the nine jobs is about a box that nobody can read, so who could find out what is inside it?' },   // clue: sentence 12
     // Container Sort
     { id: 'sort.inspect', level: 2, points: 5, kind: 'notice', why: 'You looked at the box itself, and not only at its paper.', clue: '' },   // clue: sentence 14
     { id: 'sort.test', level: 2, points: 5, kind: 'test', why: 'You checked the slip against where it came from.', clue: '' },   // clue: sentence 15

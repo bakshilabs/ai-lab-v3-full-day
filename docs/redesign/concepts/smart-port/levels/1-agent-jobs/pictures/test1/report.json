@@ -1,0 +1,8 @@
+{
+ "notes": [
+  "row: layout nobody1 overlaps atlas0; nobody3 overlaps atlas0; nobody3 overlaps atlas3; nobody5 overlaps atlas3; nobody5 overlaps atlas6; nobody7 overlaps atlas6; nobody8 off the picture; atlas0 overlaps nobody1; atlas0 overlaps nobody3; atlas3 overlaps nobody3; atlas3 overlaps nobody5; atlas6 overlaps nobody5; atlas6 overlaps nobody7; rumble2 off the picture",
+  "01-row.jpg  129 KB  outline on 1"
+ ],
+ "problems": [],
+ "errors": 0
+}

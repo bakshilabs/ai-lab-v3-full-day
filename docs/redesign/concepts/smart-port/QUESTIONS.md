@@ -31,3 +31,17 @@ These are the places where the direction and the briefs disagree with each other
 14. `sim.js` gives Port Rush a list of figures (`rushFigures`) so that the level's builder can check that each of Florence's sentences carries the result's own figures. This is an addition for checking only.
 15. In Container Sort, when the Cold Row is full and the child answers "Put box 20 in Long Stay", box 20 goes to Long Stay and its yoghurt goes warm, as the brief says.
 16. In Agent Jobs, the rule that a cold box goes warm applies only when at least 3 boxes got through, because a box that never left the ship cannot go warm. The brief does not say this in so many words.
+
+## Points from the builder of Agent Jobs (15 December 2026)
+
+17. **The size of the tags.** The brief asks for tags of 150 by 64 pixels. Nine tags on Atlas, the rack's tags and one column for each of four agents and Marla cannot stand side by side at that size in a picture 1280 pixels wide. The tags are 116 by 84 pixels, with 12.5-pixel words in up to five lines and a small picture beside them, so that every sentence can be read whole. Atlas and the "Nobody yet" rack show their tags in up to three columns of three, and each agent shows one column. The columns stand under the owners' faces and are pushed apart just enough that none overlaps another or leaves the picture.
+18. **The free hooks.** A free hook shows only while a tag is held or chosen, as a small yellow plate with a brass hook. Atlas and the rack have nine hooks each, so only their next free hook shows, to keep the picture calm.
+19. **"Nobody yet".** The 3D sign on the rack stands at the very left of the picture and is mostly hidden, so the rack's name is also written in white words with a thin dark edge above its column of tags.
+20. **The cab view.** The brief's cab view from the west end of the quay looked through the legs of crane A. The trial hour is seen from high over the water beyond the booms of cranes A and B, looking inland over Sea Otter, the pads, the yard, the gate and the clock tower (`CAB_CAM` in `levels/1-agent-jobs/scene.js`). The agents are small in this view; the plates with their names and the spyglass carry the detail.
+21. **Finn.** Finn sat on a bollard in front of Marla and hid her, so his bollard was moved further right; he is now mostly out of the roll-call picture.
+22. **The white words of the result** stand at the top left of the picture, beside the map button, rather than beside the gate, because at the gate they lay under the plates.
+23. **Plates on piles of boxes** carry a picture of boxes and no name; plates on agents carry the agent's name in white words underneath. Plates that would cover each other are pushed apart.
+24. **The earlier try in small.** The row of owners from the try just before stands in small above the row of the try on show. Each try also has a button in the band that shows it large again.
+25. **Atlas's guess on its hand-off card.** In "What Atlas did", Atlas's guess about box 05 is a grey circle with a question mark, not a tick, because the guess sent the box to the wrong row.
+26. **The hand-off card's titles** follow DIRECTION.md section 3: "What Atlas was told", "What Atlas did", "What Atlas told Rumble". The next agent for each owner is Beacon to Lofty, Lofty to Tally, Tally to Rumble, Rumble to Priya, Atlas to Rumble and Marla to Tally.
+27. **"Put everything back"** is a smaller yellow button beside "Run a trial hour".
