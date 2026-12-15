@@ -10,9 +10,9 @@ export const DISCOVERIES = {
   game: 'festival-frenzy',
   key: 'festival.discovery.v1',
   events: [
-    { id: 'lineup.pattern', level: 1, points: 5, kind: 'notice', why: '', clue: '' },
-    { id: 'lineup.fardoor', level: 1, points: 5, kind: 'test', why: '', clue: '' },
-    { id: 'lineup.changed', level: 1, points: 10, kind: 'improve', why: '', clue: '' },
+    { id: 'lineup.pattern', level: 1, points: 5, kind: 'notice', why: 'You looked at why Tip chose the line, and saw that the fullest jar decides it.', clue: 'Look closely at Tip’s jars, or at the line in the wings, while Tip is choosing.' },
+    { id: 'lineup.fardoor', level: 1, points: 5, kind: 'test', why: 'You called in an act that Tip had not picked, to see it for yourself.', clue: 'Somebody is waiting behind the far door.' },
+    { id: 'lineup.changed', level: 1, points: 10, kind: 'improve', why: 'You did something different, and the kinds of act in Tip’s line changed.', clue: 'The line follows the jars, so try teaching Tip in a different way.' },
     { id: 'routes.why', level: 2, points: 5, kind: 'notice', why: '', clue: '' },
     { id: 'routes.compare', level: 2, points: 5, kind: 'test', why: '', clue: '' },
     { id: 'routes.learn', level: 2, points: 10, kind: 'improve', why: '', clue: '' },

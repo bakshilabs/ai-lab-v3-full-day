@@ -40,3 +40,22 @@ node --input-type=module --check < /Users/arpan.bakshi/Documents/AI-Lab/games-7-
 ```
 
 (The four lists of replacements inside the script are shortened here; each replacement is now in the files, made with the file editor.)
+
+## Pick the Line-up (level 1)
+
+### 3. The pictures after the layout repair (15 December 2026)
+
+The builder of Pick the Line-up changed the layout of the level (the camera's lens, Tip's place on its crate, the far door between the act's back canvas and Tip on a raised step, the line in the wings, the walking paths at the deck's edge, the climber's frame and the closing positions) and then sent the command below, which checks the module and takes four single steps as pictures. The Mac's safety check refused it. It was not reworded or retried, and no picture of the level has been taken since these changes. The module check by itself passes. **What waits on the main session** is this command, exactly as it was sent:
+
+```
+node --input-type=module --check < /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/festival-frenzy/levels/1-swipe-the-line-up/level.js && NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/festival-frenzy/levels/1-swipe-the-line-up/play.mjs at-3 --at page-1,queue,fardoor,end
+```
+
+It writes to the new folder `levels/1-swipe-the-line-up/pictures/at-3/` and ends with "sheet 4 pictures". After that, the level still needs its whole play, which no one has run yet, and its key steps at 1366 by 768. Each writes to its own new folder:
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/festival-frenzy/levels/1-swipe-the-line-up/play.mjs play-1 --back
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/festival-frenzy/levels/1-swipe-the-line-up/play.mjs at-1366 --size 1366x768 --at page-1,page-2,round1,jars,queue,why,fardoor,question,again,end
+```
+
+The whole play prints the four counts, the record, the first try and the discoveries made, and its contact sheet is `pictures/play-1/sheet.jpg`. The last pictures that were taken, before the layout repair, are in `pictures/at-1/`.
