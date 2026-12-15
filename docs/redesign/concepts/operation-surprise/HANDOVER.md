@@ -115,3 +115,27 @@ NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Use
 ```
 
 `--at all` pictures the brief's 29 names at 1366 by 768. `--idle` checks that a play that touches nothing ends in the quiet surprise with Nook holding 8; `--off` checks that with the main switch pulled no card is added and Dad comes home at 17:52; `--twelve` starts from 13 clues and pictures the two held sentences. The sample path follows the brief's sample path through two runs of the half hour, checks that nothing changes while paused, prints whether the count beside the hat, the count in Florence's sentence and the ending agree on both tries, the four counts, the record, the discoveries and the people's heights in pixels, and checks "Skip the instructions" on a second visit. Because nothing has been seen, the first runs are likely to stop on a fault: the line `FAILED` and the last picture's name say where.
+
+## The opening
+
+1. A command that only read City Streets' journey files, to learn how the shared ride is put together, was refused as an "auto-mode bypass" on 15 December 2026. The builder did not run it again or in any other way, and read the same files one by one with the file reader instead. This is the refused command as it was given:
+
+```
+cd /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/city-streets/journey && wc -l *.js *.md && head -c 6000 NOTES.md && grep -n "export" journey.js world.js eco-to-streets.js | cut -c1-300
+```
+
+2. A check of the ride's camera under Node, which printed how fast the camera turns at each moment of the ride, was refused as an "auto-mode bypass" on 15 December 2026 (an earlier check of the same kind had run). The builder did not run it again; `play.mjs` measures the same thing in the page instead (`turn` in its output). The refused command:
+
+```
+node --input-type=module -e "import('/Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/levels/0-opening/route.js').then(m=>{let last=m.camHeading(0),out=[];for(let i=1;i<=900;i++){const u=i/900,h=m.camHeading(u);let d=h-last;d=d-2*Math.PI*Math.round(d/(2*Math.PI));const r=Math.abs(d)*180/Math.PI/(9/900);if(i%20==0||r>40)out.push(u.toFixed(3)+':'+r.toFixed(0));last=h;}console.log(out.join(' '))})"
+```
+
+3. The first test picture of the opening was refused as an "auto-mode bypass" on 15 December 2026. The builder did not run it again or in any other way, so no picture of the opening has been seen yet. All four files (`level.js`, `props.js`, `route.js`, `play.mjs`) pass `node --input-type=module --check`. These are the commands that wait to be run, one after another; each writes a new folder under `levels/0-opening/pictures/` and ends with a contact sheet `sheet.jpg` in it:
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/levels/0-opening/play.mjs --test --run=t1 2>&1 | tail -40
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/levels/0-opening/play.mjs --run=r1 2>&1 | tail -60
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/levels/0-opening/play.mjs --at=all --size=1366x768 --run=k1 2>&1 | tail -40
+```
+
+The first runs are likely to stop on a fault, because nothing has been seen: the line `FAILED` and the last picture's name say where. Things to look at first in the pictures: whether the van stands clear of the house at its stop (4.4, 15.6); whether the camera turns no faster than 40 degrees a second on the ride (`turn` in the output; the end blend was widened and not measured again); the four rolls and their names beside Granny; the rings for the gate sensor and the "Garden gate" plate, which are held at the right edge of the picture because the sensor stands outside the porch view; and the people's heights against 300, 280 and 220 pixels.

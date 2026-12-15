@@ -111,3 +111,24 @@ The builder took the smallest choice in each of these and did not decide them. N
 11. **The round map button** is not drawn by this level, as in the four levels before it; the close-up window leaves room for it at the top left.
 12. **`?start=` and the sample path's record.** `?start=13` starts Nook's hat at 13 for `--twelve` and the `?at=` pictures, in place of making a record of 13 clues. The sample path puts a record on the device in which the welcome dial says anything Nook knows (the rest ready-made), so that Nook asks about Dad as the brief's sample path expects; with the ready-made record the dial says hello and Nook does not ask.
 13. **The shared house** was finished for this level: `house/nook.js` now holds the words of this level's clue cards, `countdownRun()` and `COUNT_PEEP`; `house/record.js` holds the brief's ready-made value for `countdown`; and `house/nook-check.mjs` proves the brief's seven results. The card `guest-seen` is made by Blink, the shelf camera, as the brief says (the house had Peep).
+
+## The opening
+
+The builder took the smallest choice in each of these and did not decide them. Nothing of the opening has been seen in a picture yet, because the first test picture was refused on the Mac (HANDOVER.md, "The opening", item 3).
+
+1. **One scene for the map and the porch.** The world map is turned half a circle and placed so that Florence's house in the map stands where the modelled house stands. The ride then dives from the map into the same scene, and no second scene is loaded.
+2. **The level's own van.** The house's van is hidden and the level uses a copy of it with the cupboard door closed. Its stop was moved from (3.7, 14.3) to (4.4, 15.6), because at the first stop the van's front-left corner stood inside the house.
+3. **The ride's camera** follows behind the van along the road. Near the end it turns to look at the porch; that turn was spread over the last quarter of the ride (it was over the last eighth), because a check under Node measured the camera turning at 67 degrees a second against the 40 allowed. The new turn has not been measured again; `play.mjs` measures it in the page.
+4. **The porch camera is kept as the brief gives it,** so the gate sensor stands outside the picture. Its yellow ring and the "Garden gate" plate of the test are held at the right edge of the picture, beside where the sensor is.
+5. **The bakery on the map** is a small shop with an awning, a sign of honeycomb shapes without words, cakes in the window and a baker who waves when the van passes. The brief names the bakery but not how it looks.
+6. **The basket of bunting rolls** stands on a stool at Granny Wren's right hand, with the four rolls side by side, so that all four can be seen and pressed from the porch camera.
+7. **Dad and Mum wheel their bicycles away** towards the gate behind the camera after Dad's lines, with a ring of each bell and Mum's wink.
+8. **Florence's band during Dad's scene** keeps the sentence about arriving (W.ride2), because the band must never be empty and the brief gives no sentence there.
+9. **The labels of the two test plates,** "Front door" and "Garden gate", are the builder's; they are listed in `game/NEW-WORDS.md`.
+10. **The count of Next presses.** The "Next" after the test makes nine presses of Next in the sample path against the brief's eight.
+11. **The record's names** for the devices looked at are `peep`, `lamp`, `doormat`, `gate` and `letterbox`.
+12. **The round map button and the last button** go to `../../game/index.html`, which does not exist yet; the joined game must supply it.
+13. **The world's id for Florence's house** is `surp`, as in the shared world files, not `surprise`.
+14. **The first action** is timed from the arrival on the porch, and only real presses count.
+15. **Playing the level again without `?at=`,** when the record already has a colour or an opening, starts at the map, so that the title does not show again part-way through the game.
+16. **The port** is 8909, like the other levels of this game, not 8931 as the brief says.

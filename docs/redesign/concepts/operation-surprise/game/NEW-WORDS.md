@@ -68,3 +68,12 @@ The builder used the nearest written sentence in each place and wrote no new sen
 4. **Florence's sentence for the quiet surprise.** The brief gives examples only for the surprise and for Dad knowing; the level uses W25's third form ("Dad was surprised even though something was missing, because Nook held only {number} clues when he asked, and Nook tells at 12.").
 5. **The small labels under the four result pictures** are the times only ("17:33", "17:38 · 17:41", "17:50", "17:54"), because the brief gives no words for them.
 6. **The names of the five rings for a screen reader** are the builder's short ids, not sentences.
+
+## The opening
+
+The builder used the nearest written sentence in each place and wrote no new sentence of its own; these want words from the writer.
+
+1. **The labels of the two plates of the test,** where the child chooses how Teddy leaves. In use now: "Front door" and "Garden gate".
+2. **The words on the destination sign of the world map.** In use now: "Ride to Florence’s house".
+3. **Florence's band during Dad's scene.** No sentence is given there; the band keeps the arrival sentence (W.ride2).
+4. **The names under the four bunting rolls.** In use now: "Coral", "Teal", "Violet" and "Leaf green", taken from the colours in the brief.
