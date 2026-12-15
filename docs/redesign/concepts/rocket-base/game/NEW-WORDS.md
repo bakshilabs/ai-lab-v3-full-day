@@ -24,3 +24,9 @@ The builder of Engine Fire wrote this list on 15 December 2026. It wrote no sent
 1. **Priya's answer for the solar panel hinge** when it moved a little and the child asks her to measure it. The brief gives answers only for the fuel pipe bracket, the cable bundle and the camera pod. Until it is written, "Ask Priya to measure it" is not offered for the solar panel hinge.
 2. **The names of tries after the tenth** ("Eleventh try" and on). The level shows "Tenth try" for every try after the tenth.
 3. **Florence while the long launch shake runs.** The band keeps her last sentence; on a repeat it says "This time the table shakes twice as fast."
+
+## Navigation Malfunction (level 3)
+
+1. **What a source says when its dot is neither on the centre line nor far to the right.** The brief gives two sentences: "The star camera says we are on the centre line." and "The gyro says we are far to the right of the centre." The level uses them for every source (with "The star camera", "The gyro" or "The ground radar" in front). For a dot a little to the right, or to the left of the centre (the radar in Tomas's test, the gyro early in a flight), Florence says nothing new and only the dot shows. Two or three sentences are needed: "a little to the right of the centre", "to the left of the centre", and perhaps "far to the left of the centre".
+2. **Florence when a flight is flown again at twice the speed.** Every "Fly again" and every trouble after "Throw more trouble" plays at twice the speed; the band keeps her last sentence.
+3. **A missed tape in Tomas's test.** In part three the tape goes on sensors only. A press on the wind map or the route plan there uses the general sentence "Put the tape on a sensor, the wind map or the route plan.", which names two things the child cannot use at that moment.

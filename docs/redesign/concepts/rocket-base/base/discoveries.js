@@ -6,7 +6,16 @@
 // writer's sentences go into `why` and `clue`. The ids may be renamed to match the direction until the game is released, never after.
 // base/discoveries-check.mjs reports what is still missing.
 const ev = (level, word, kind) => ({ id: `${word}.${kind}`, level, points: kind === 'improve' ? 10 : 5, kind, for: '', why: '', clue: '' });
-const LEVEL_WORDS = [[3, 'nav'], [4, 'abort'], [5, 'count']];
+const LEVEL_WORDS = [[4, 'abort'], [5, 'count']];
+// Navigation Malfunction, filled in by its level's builder from its brief ("Discoveries") and the writer's W109 to W111 (ids as the brief names them)
+const NAV = [
+  { id: 'nav.sources', level: 3, points: 5, kind: 'notice', for: 'in one freeze, the third dot has gone up on "Where are we?"',
+    why: 'You asked all three sources, not just one.', clue: 'When the simulator freezes, there are three instruments you can ask.' },
+  { id: 'nav.compare', level: 3, points: 5, kind: 'test', for: 'the child has seen one freeze in which one dot stood apart and one in which all three agreed, at the moment the second is on the screen',
+    why: 'You found that sensors can agree and Compass can still be wrong.', clue: 'Throw a different kind of trouble, and put the dots up again.' },
+  { id: 'nav.diagnose', level: 3, points: 10, kind: 'improve', for: 'the child pointed at a culprit and the flight after it reached ring 12',
+    why: 'You changed one thing, flew again, and the flight proved it.', clue: 'A flight after one change shows you whether that change was the cause.' },
+];
 // Shake Test, filled in by its level's builder from its brief ("Discoveries") and the writer's W106 to W108 (ids as the brief names them)
 const SHAKE = [
   { id: 'shake.inspect', level: 2, points: 5, kind: 'notice', for: 'after a shake of the child’s own, the child has read the paint line of a third part',
@@ -28,6 +37,6 @@ const ENGINE = [
 export const DISCOVERIES = {
   game: 'rocket-base',
   key: 'rocketbase.discovery.v1',
-  events: [...ENGINE, ...SHAKE, ...LEVEL_WORDS.flatMap(([level, word]) => ['notice', 'test', 'improve'].map((kind) => ev(level, word, kind)))],
+  events: [...ENGINE, ...SHAKE, ...NAV, ...LEVEL_WORDS.flatMap(([level, word]) => ['notice', 'test', 'improve'].map((kind) => ev(level, word, kind)))],
   card: { title: '', text: '', pic: '' },   // the fact card: title W70 and text from the writer; the picture is drawn when the words are known
 };

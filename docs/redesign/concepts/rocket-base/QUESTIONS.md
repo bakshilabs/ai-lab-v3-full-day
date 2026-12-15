@@ -49,3 +49,22 @@ The builder of Shake Test wrote this list on 15 December 2026. Where the brief w
 10. **"Change the braces and test again" also shows after eight of eight.** The turning outline is then on "Finish".
 11. **The camera pod and the solar panel hinge have no "Ask Priya to measure it"** unless they moved a little and Priya has an answer for them in the brief. The solar panel hinge has no answer in the brief, so the button is not offered for it (see game/NEW-WORDS.md).
 12. **Files of the shared place that the builder changed**, to finish what the level needed: `base/base-sound.js` (the sounds thud, swish, rattle, ring, squeak, steps, clack, dial, ding and tune, the last two already used by Engine Fire but missing), `base/record.js` (the exact shape and a ready value for the field `shake`), `base/evidence.js` (it now reads the last try of `shake`), and `base/discoveries.js` (the three discoveries of this level, with the brief's words).
+
+## Navigation Malfunction (level 3)
+
+The builder of Navigation Malfunction wrote this list on 15 December 2026. Where the brief was silent or could not all be met, the builder chose the smallest thing and lists it here. It wrote no sentence that a child reads.
+
+1. **The window spans the middle, not the whole upper half.** The base's cockpit window is about 2.6 times as wide as it is high. With its top and bottom where the brief wants them, it is about 500 pixels wide at 1280 by 720, between Zara and Tomas.
+2. **The instrument panel, the switches and the cards are drawn over the picture**, as a steel console across the foot of the picture and a switch strip at the top right, laid out in a design frame of 1280 by 530 and scaled with the picture. The base's own small instruments, screen, fuel gauge and tape are hidden, because at the camera's distance they were a few pixels across.
+3. **Tomas stands inside the cockpit at the right edge**, near the camera, in three-quarter view with his tablet. The base's round hatch cannot be seen from the child's seat, so with the base's placing he was out of view. Booster's tail at the hatch is therefore not seen either.
+4. **The rings slide the way the model moves them**, opposite to the rocket's sideways place. A ring disappears once it reaches the window instead of passing through the cockpit.
+5. **The base's sounds are reused under the level's own names** (`SOUND` in `level.js`): a ring passed on the line is the chime, off the line a thud, the freeze a clunk, the tape a rattle, a look a beep, a switch a clack, Compass's sign a spin, Tomas's two troubles failing a rumble, Tick on the radio a buzz, the strip printing a ratchet. `base/base-sound.js` was not changed.
+6. **Tomas's test with the radar among two tapes.** The model would say that Compass cannot tell. Following the brief, the flight still goes off its path: the flight is worked out with the tape that is not on the radar, and Florence says "That did not help. Try covering a different one."
+7. **In Tomas's test only the three sensors take tape.** The cards do not.
+8. **The wind map's date is a calendar page** with the figure 1 (yesterday) or 2 (today), and the time in figures under it. The fuel gauge is marked by a pump picture, not by a word.
+9. **The tape's page opens at the child's first press on the tape**, as Shake Test does for its braces. "Show me" lifts the tape and puts it back, and tapes nothing.
+10. **Tries for one trouble are counted at each "Fly again"** with the tape on something.
+11. **After "Throw more trouble", "On to Tomas's test" appears once one more trouble is solved in that round**, and the three switches open again.
+12. **After "not it", "Fly again" is hidden** until the tape is taken off and put on something else.
+13. **No switch has the turning outline on the choosing screen.** The brief does not say which of the three is the most likely press; "Fly" takes the outline once a switch is on.
+14. **Files of the shared place that the builder changed:** `base/discoveries.js`, which now holds the three discoveries of this level (`NAV`, with the brief's words and the clues W109 to W111) in place of the empty events for level 3.

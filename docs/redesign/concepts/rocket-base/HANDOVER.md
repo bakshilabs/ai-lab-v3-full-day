@@ -57,3 +57,20 @@ NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Use
 ```
 cd /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/2-shake-test && python3 - <<'EOF2' ... (eleven old and new strings for level.js) ... EOF2
 ```
+
+## Navigation Malfunction (level 3)
+
+The builder of Navigation Malfunction ran this command on the MacBook on 15 December 2026, and the safety check refused it. It was the second test picture of the cockpit's camera, with the camera, Zara, Tomas and Compass moved by the address words (the first test picture, the same command with `"x=1" first`, had been allowed a minute before). The builder did not reword, repeat or work round it, and carried on with code only: the camera and the people were then placed by calculation in `levels/3-navigation-malfunction/scene.js` and checked in the play script's pictures.
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/3-navigation-malfunction/look.mjs "cam=0.05,1.45,0.8,0.05,1.62,-6,56,0&zara=-0.95,0,-0.15,-0.75,1&tomas=2.05,0,-0.75,-1.1,1&compass=0.05,1.1,-1.25,0.9" second 1280x720 2
+```
+
+The builder of Navigation Malfunction also ran the whole play script once with short waits (`play.mjs --short`, allowed, 53 pictures, no page errors; contact sheet `levels/3-navigation-malfunction/pictures/play-sample-1280x720-20261215-053706/sheet.jpg`) and two single pictures with `look.mjs` (allowed). After it then moved Tomas into the cockpit and hid the rings that have reached the window, the safety check refused this third single picture. The builder did not reword, repeat or work round it, and ran no more pictures. The changes made after the last allowed picture (Tomas standing inside the cockpit at the right edge, the rings and the storm cloud faded before they reach the window, Fly hidden in the ready-made freezes) have not been seen in a picture. These are the commands still to run, in this order: the refused one, then the three runs of the play script, each of which writes its own new folder and contact sheet.
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/3-navigation-malfunction/look.mjs "at=double&record=none" probe3 1280x720 4
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/3-navigation-malfunction/play.mjs
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/3-navigation-malfunction/play.mjs --again
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/3-navigation-malfunction/play.mjs --ats --size 1366x768
+```
