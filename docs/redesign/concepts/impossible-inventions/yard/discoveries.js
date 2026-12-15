@@ -29,7 +29,9 @@ export const DISCOVERIES = {
     { ...E('crash.inspect', 4, 5, 'notice'), why: 'You watched a failure again slowly and found the part that failed.', clue: 'Watch a failed test again slowly, and look for the moment the trouble starts.' },
     { ...E('crash.test', 4, 5, 'test'), why: 'You tested your invention in four different ways.', clue: 'There are four controls on the desk, and each one tries something different.' },
     { ...E('crash.improve', 4, 10, 'improve'), why: 'You changed one part after a failure, and then the same test passed.', clue: 'After a failed test, change one part and run that test again.' },
-    E('show.brief', 5, 5, 'notice'), E('show.alt', 5, 5, 'test'), E('show.defend', 5, 10, 'improve'),
+    { ...E('show.brief', 5, 5, 'notice'), why: 'You set a request beside your brief before you decided.', clue: 'Each request card has a button that sets the request beside your brief.' },
+    { ...E('show.alt', 5, 5, 'test'), why: 'You tried a request on the real tower and saw what happened.', clue: 'You can try a request on the tower before you decide.' },
+    { ...E('show.defend', 5, 10, 'improve'), why: 'You kept an invention that does what its brief says, and you answered each request you turned down with a rule or a photograph.', clue: 'Tie every request you turned down to the rule or the photograph that truly answers it.' },
   ],
   card: {
     title: '',

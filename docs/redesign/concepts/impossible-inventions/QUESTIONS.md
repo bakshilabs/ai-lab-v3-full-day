@@ -88,3 +88,21 @@ Each of these is the smallest choice that kept the work moving where the brief a
 60. **In a replay, nothing has the turning outline once the handle has been moved.** The next press is the part that failed, and marking it would give the answer away; all the rings are pressable and none is marked. In the change view, likewise, no spare is marked until one has been fitted.
 61. **Presses on held sentences are more than the brief's 9.** A straight play counts 14 presses with an instruction button: one "last" page, eight "Next" presses on held sentences of Nan Dot, Gus and Florence, one "Show me" and four presses that the instruct module counts while the practice page is open ("try"). The brief counts 9.
 62. **After a change, Florence's standing sentence** is the plates' own "Not tested since your change", because the brief gives no sentence for that moment.
+
+## Inventor Showdown (levels/5-inventor-showdown/)
+
+63. **The sizes of the people in the tower view.** The whole tower must be in the picture, so at the tower's foot there are only about 26 pixels to a unit, and the brief's Nan Dot of 240 pixels, Pickle of 150 and Mr Bao of 150 cannot be met there. The builder kept the whole tower; Juno, Ms Fizz and Gus stand large at the front (cut by the bottom edge), Nan Dot and Pickle stand in the clear gap nearer the camera, and Mr Bao stays small on his landing. The camera uses a lens shift so that the tower's walls stay upright.
+64. **Pickle in the faces view** sits on a low wall in front of and between Juno and Nan Dot, not at Nan Dot's feet, because at the size of the faces his body would be cut by the bottom edge.
+65. **The photographs' captions** do not fit at 14 pixels under six small photographs in the left column. The rail shows only the photographs, each on a yellow plate; a click shows the photograph large beside the rail, with its caption in full.
+66. **"The brief swings out beside the request card"** is done as a swing of the brief card where it hangs; each rule that the change would break shakes and gains a red cross.
+67. **The judges' board** is paper on an easel at the right of the tower view, not beside Ms Fizz, because she stands at the left front under the brief card.
+68. **There is no thunder sound** in the yard's sounds; the ride uses a low hum where the brief has thunder. The lanterns are not relit at the result.
+69. **The wet shake** happens at the top, at the loft door, not over Nan Dot.
+70. **While a try waits for "Keep it" or "Take it off again"**, the other cards' buttons and the band's buttons are hidden, so that the child answers the try first.
+71. **"Try this" is offered only when the part can be fitted.** When it cannot, the card says "There is no free place for an extra." or, for weight, the Crash Dome's weigh sentence.
+72. **What holds a ribbon.** A rule holds when the requested change would break it on the brief; a photograph holds when its ride had the requested part and that part failed in it (loud and not quiet, bumpy and not gentle, or on the stairs and the stairs not free). Nan Dot's card always slips, and nothing answers the glitter trail, so that card can only be left unanswered or the child goes back.
+73. **Pickle rides only when** the invention lifts, holds, is gentle and is quiet; otherwise Tin Pickle rides and Nan Dot says "Not with my Pickle in it. Tin Pickle first."
+74. **The rosettes.** "Made for Pickle" when the brief is met, Pickle rode, he stayed dry, the stairs are free and the low step is fitted; "Meets its brief" when the brief is met and Pickle rode; otherwise "Still in the workshop".
+75. **The discovery show.defend** needs an invention that meets its brief with Pickle riding, at least one request turned down, every turned-down request tied to evidence that holds, and none left unanswered.
+76. **The judges' board lines for the rules** other than "quiet" show the ticket's own words ("It must be gentle. No bumps.") with the egg's sentence after "gentle", because the brief gives only the line for "quiet".
+77. **The discovery entries' why and clue** for show.brief, show.alt and show.defend were filled in the shared `yard/discoveries.js` from WORDS-WRITTEN items 71 to 76, in the same form the Crash Dome's builder used for its own entries.

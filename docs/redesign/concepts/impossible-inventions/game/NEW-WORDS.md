@@ -61,3 +61,16 @@ The builder wrote none of these as new sentences. Each place works now with the 
 7. **The double-speed note** when the four tests run again together. The level borrows the sentence of level 3's brief.
 8. **Florence's standing sentence after a change**, before the tests are run again. The level uses the plates' "Not tested since your change".
 9. **Florence's held sentence after the first ride.** The level joins the plate's three reading sentences ("The egg is whole. His ears stayed down. It is quiet. Gus walked down the stairs.").
+
+## Inventor Showdown (levels/5-inventor-showdown/)
+
+1. **The ride sentence when Pickle gets in by the low step** (no "Gus had to lift him in."). The level says only "Pickle rode up to the loft." and the rain sentence.
+2. **Evidence for the stairs** on the judges' board and in the ride sentence ("Mr Bao walked down his stairs" or not). The level shows the ticket's words alone.
+3. **The photograph captions** other than the brief's example ("With the rocket boosters: Pickle hid, and the egg smashed."). The level makes them as "With <the part>: <the ride sentence>" or "<The name>: <the ride sentence>".
+4. **Florence's ride sentences** for Tin Pickle beyond the brief's example; the level joins the Crash Dome's plate sentences ("The egg is smashed.", "His ears sprang up. It is loud.", "He fell out.") and "Pickle is under the bench."
+5. **Florence's sentence when a ribbon slips**, other than the brief's Juno-and-stairs example. The level says the defence instruction again.
+6. **The "nothing answers" sentence for Ms Fizz**, and for the glitter trail. The level fills the brief's Juno sentence with her name and her part ("You could try her horn ...").
+7. **What Nan Dot says at "Meets its brief" when the low step is missing** (the brief's example is about staying dry). The level uses her request about the low step.
+8. **The forms of the closing sentence** other than the brief's example: one request turned down, none turned down, the brief not met ("The Sausage Lift meets 2 of the 3 rules.").
+9. **The judges' board lines** for "gentle", "stairs free", "sparkly" and "fast". The level shows the ticket's words, with the egg's sentence after "gentle".
+10. **A ride that never lifts** uses the Crash Dome's weigh sentence ("Weight 13. The rope hoist can carry 16.") after "Tin Pickle rode."
