@@ -50,3 +50,19 @@ Where the brief was silent, the builder chose the smallest thing. Each choice is
 8. **The tries buttons.** Each earlier try is a small still yellow button with a drawing of its three rails; its rails are shown as six small cards, with 3 Pine Row and Brook House in a warm colour. The brief does not say how the rails are drawn.
 9. **Blankets.** Brook House's "blankets" state cannot be shown in the round picture because the shared people have no blanket; the lounge is only darker.
 10. **The rails frame.** The level hangs its cards on a frame of its own on the page at the right of the picture (400 pixels wide), and hides the shared 3D rails, because the cards must be read on the rails.
+
+## Search Drone (levels/2-search-drone), from its builder
+
+Where the brief was silent, the builder chose the smallest thing. Each choice is listed here so that the director can keep it or change it.
+
+1. **The flying camera.** Scout is seen from behind and above, about 22 degrees down, 27 units back and turned 13 degrees, and Scout's model is drawn 2.3 times its size so that it reads at that distance.
+2. **Heron Hut is the level's own.** The shared valley had no hut at mark 3, so the level builds one (stepped roof with snow, chimney, a lit window, three pairs of boots and a sledge by the door). It also adds the deer, the heron by the warm pipe, the scarecrows and compost heap, and Jas and Ravi's sledge.
+3. **The rings over the marks** are page elements placed over the 3D picture. When a mark is behind a hill or a building (tested against the scene every few frames) or off the picture, its ring becomes a yellow arrow along the bottom edge. Mark 4's ring is still drawn over a building near the car park in the opening view, because that building is not caught by the test.
+4. **Lines over the trees.** Scout's order line, the footprints line and the tracks on the result map are drawn over the trees so that they can be seen, except the footprints line on the ground. The sled team's tracks are in the crew's colour from the record.
+5. **Stop times on the result map** are the time the team arrived at each place (the time it was back, less half the trip).
+6. **The heat picture stays on during the sled team's trips** if the child had it on when they pressed "Send the sled team here".
+7. **The footprints ring** shows in both the camera picture and the heat picture.
+8. **The photographs** are pinned down the left of the screen as small pictures. Only the newest one shows its line of words; the others show theirs when the pointer is over them.
+9. **"Change the order"**, the third answer on the slip, needed a step in the shared `valley/day.js` (`{ change: n }`); see the report.
+10. **The family scene.** The family stand in front of the door and the sled team stops beside them, seen from a little higher than the low look at the hut. This was the last change and has not been seen in a picture (see HANDOVER.md).
+11. **The end.** The camera looks at Grandma Bea's car, with Bo moved beside it, before the last button.

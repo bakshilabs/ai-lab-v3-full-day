@@ -44,3 +44,28 @@ Still to run for this level: command 4 (it writes `levels/1-triage-desk/pictures
 ```
 NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/1-triage-desk/play.mjs --run=k1366 --size=1366x768 --at=calls,ringback,hang,sidebyside,ready,mark,end
 ```
+
+## Search Drone (levels/2-search-drone)
+
+1. On 15 Dec 2026, five small replacements in `levels/2-search-drone/scene.js` (the camera of mark 2, the footprints' place, the deer's places, the sled team's stop at mark 2, and the size of the compost heap's glow), written as a short inline Python script run after a `cd` into the level's folder. The Mac's check refused it. The same five replacements were then made one by one with the ordinary editing tool, so nothing is waiting on this one. The command began:
+
+```
+cd /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/2-search-drone && python3 - <<'EOF'
+```
+
+2. On 15 Dec 2026, after the family scene's camera was moved (the family now stand in front of the door and the sled team stops close beside them), the Mac's check refused this picture command. Its first half, the syntax check, was then run on its own and passed. The picture of the family scene after this change has not been made, so the new framing has not been seen.
+
+```
+node --input-type=module --check < /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/2-search-drone/level.js && NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/2-search-drone/play.mjs --run=a4 --at=family 2>&1 | tail -3
+```
+
+The builder did not try any further picture command after that refusal. These are the commands still waiting, in order, each to be run on its own:
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/2-search-drone/play.mjs --run=a4 --at=family
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/2-search-drone/play.mjs --run=p6
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/2-search-drone/play.mjs --run=p7 --second
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/2-search-drone/play.mjs --run=k1 --size=1366x768 --at=fly,low-1,low-3,low-4,result,mark,end
+```
+
+Each run writes its pictures and `sheet.jpg` to `levels/2-search-drone/pictures/<run>/` and prints "no problems" or the list of problems at the end. The last full play that ran (p5, before the last camera changes) showed no problems; its sheet is `levels/2-search-drone/pictures/p5/sheet.jpg`.

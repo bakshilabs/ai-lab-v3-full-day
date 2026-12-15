@@ -23,3 +23,14 @@ Sentences the level needs that neither the brief nor WORDS-WRITTEN gives. Each p
 5. The "look closer" sentence for Brook House, the school bus, the tree and the barn roof. The brief gives sentences only for 3 Pine Row and Mr Finch's car; for the other four, Florence's words stay as they were.
 6. What Sam says when a token is dropped on a card with no question marks other than the tree. The level uses W7 ("Nothing happens there, but you can click a token or a card.").
 7. The school bus facts line when the bus is reached fifth or sixth: "The school bus: The children have sung every song they know." The second half is from the brief; the joining is the builder's.
+
+## Search Drone (levels/2-search-drone)
+
+Sentences the level needs that neither the brief nor WORDS-WRITTEN gives. Each place uses the nearest written sentence, or one made from the brief's own pattern or description, until the writer supplies one. In `level.js` each is marked `NEW-WORDS`.
+
+1. What a trip found and what it cost, for marks 4 and 5. The brief gives marks 1 and 2. The level uses "The team found Jas and Ravi with their sledge. That trip took 20 minutes." and "The team found warm water steaming out of a pipe, with a heron standing beside it. That trip took 20 minutes."
+2. The line of words under a photograph. The brief gives only mark 1 in the camera picture. The level makes the camera captions of marks 2 to 5 and the heat captions of all five marks from the brief's descriptions of the marks (for example "Mark 2: three deer under the firs." and "Mark 3: a soft glow at the chimney and a faint glow behind one window.").
+3. The wasted-trips fact when no trip or more than one trip was wasted. The brief gives only the form with 1. The level uses "The sled team made 0 trips that were not needed." and "The sled team made 2 trips that were not needed." (the number changes). The 0 form in particular should be written properly.
+4. Florence's result sentence when no trip was wasted ("The team went straight to the hut. The family were reached at 10:35.") and when two or more were ("The team went to the scarecrows, then to the deer first, and then to the hut. ..."). The brief gives only the form with one wasted trip.
+5. The "look closer" sentences for marks 2 and 5. The brief gives sentences for marks 1, 3 and 4 only; for marks 2 and 5 nothing is shown when the child opens the stop.
+6. Juno's battery swap. The brief says the swap costs 20 minutes but gives no sentence, so the level plays only a sound (a radio click and a clunk) and the battery fills again; the clock on Juno's tablet moves on by 20 minutes.
