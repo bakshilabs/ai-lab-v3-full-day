@@ -36,3 +36,16 @@ Each place below works for now with the nearest sentence already written, as sho
 5. **Florence when the test is run again** at twice the speed. Nothing is written; she repeats "Every box is in a row. Now the lorries come, and Rumble loads each one by its slip."
 6. **"All 11 boxes went on in good order."** is followed by "You put three slips right, and every agent after Tally could trust them." only when exactly three slips were put right. For one, two or four slips nothing more is written, and the first sentence stands alone.
 7. **Florence during the test.** Nothing is written for her while the lorries come; the band keeps "Every box is in a row ...".
+
+## Crane Scheduler: sentences still missing (builder of level 3, 15 December 2026)
+
+Each place below works for now with the nearest sentence already written, as shown.
+
+1. **Florence after an hour in which no load was lifted.** The brief gives "In that hour the cranes lifted 2 loads, and crane C was being oiled." and "In that hour crane A had nothing to lift." For now she says "In that hour the cranes lifted no loads", on the brief's pattern, followed by its cause.
+2. **Florence after an hour in which two or three cranes had nothing to lift.** For now she names them all: "In that hour the cranes lifted 1 load, and crane A and crane C had nothing to lift."
+3. **Florence after an hour in which every crane lifted and none was oiled.** For now she says only the first part: "In that hour the cranes lifted 3 loads."
+4. **The result sentence when Northern Star is late for another reason** than one crane in the first hours (for example two cranes on it at first, but taken away too soon). For now she says "Northern Star missed the tide." made on the brief's pattern. There is no written sentence either for Sea Otter or Puffin being late, which the shared results can give only when a plan leaves them without a crane; for now "Sea Otter missed the tide." and "Puffin missed the tide."
+5. **The result sentence when all three ships sailed on time but a crane stood idle.** For now she says "All 3 ships sailed on time." followed by the result's fourth line, for example "A crane stood with nothing to lift for 2 hours."
+6. **Florence when a frame of the strip is opened** after the result. For now she repeats that hour's sentence.
+7. **Florence when a plan is played again at twice the speed**, and when the child goes back one hour to 10:00. For now she repeats the sentence of the hour before, or at 10:00 "Three things are true for everyone. ..." from the second run of pages.
+8. **The words on each earlier plan's button** in the band. For now each says "2 of 3 ships sailed on time" (or "All 3 ships sailed on time"), the first part of the result sentence without its full stop.

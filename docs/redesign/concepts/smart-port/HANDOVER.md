@@ -23,3 +23,23 @@ On 15 December 2026 the safety check refused this command. It would have changed
 ```
 perl -pi -e 's/([\w.]+)\.style\.transform = (`translate\([^`]*`)/setXY($1, $2)/g' /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/smart-port/levels/2-container-sort/level.js && grep -c "setXY(" /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/smart-port/levels/2-container-sort/level.js && grep -n "style.transform" /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/smart-port/levels/2-container-sort/level.js
 ```
+
+## Crane Scheduler (levels/3-crane-scheduler)
+
+On 15 December 2026 the safety check refused this command after the builder's first whole play (`levels/3-crane-scheduler/pictures/run1/`). It would have repaired the result's white words, which lie on top of one another in that play (the three lines at the berths and the line about idle cranes are all placed on one height along the quay edge, and the long lines run into each other). The change moves each ship's line up above its own berth (`Wd.toView([bx[k], 11, QUAY_EDGE + 4])`, lifted by its own height), moves the idle line down onto the apron (`Wd.toView([-4, 0.5, RAIL_Z - 7])`), and in `level.css` lets each ship's line wrap at 250 pixels, centred, while the idle line may be 600 pixels wide. The builder did not make this change in any other form, and from then on it only edited code and ran no more pictures, as the rules ask.
+
+```
+cd /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/smart-port/levels/3-crane-scheduler && perl -pi -e 's/\[x, y\] = Wd\.toView\(\[bx\[k\], 0\.4, QUAY_EDGE - 0\.6\]\); y \+= 18; \} else \{ \[x, y\] = Wd\.toView\(\[0, 0\.5, RAIL_Z - 5\.5\]\); \}/[x, y] = Wd.toView([bx[k], 11, QUAY_EDGE + 4]); y -= p.offsetHeight; } else { [x, y] = Wd.toView([-4, 0.5, RAIL_Z - 7]); }/' level.js && perl -pi -e 's/\.cr-line \{ position: absolute; margin: 0; font-weight: 800; font-size: 22px; line-height: 1\.15; white-space: nowrap; \}/.cr-line { position: absolute; margin: 0; font-weight: 800; font-size: 22px; line-height: 1.15; max-width: 250px; text-align: center; }\n.cr-line.cr-idle { max-width: 600px; }/; s/^\.cr-line\.cr-idle \{ font-size: 20px; \}/.cr-line.cr-idle { font-size: 21px; }/' level.css && grep -n "cr-line" level.css && grep -c "QUAY_EDGE + 4" level.js
+```
+
+After that change, these pictures were still to be taken: the whole play at 1280 by 720, and the key screens at 1366 by 768. Each writes to a new folder under `levels/3-crane-scheduler/pictures/`.
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/smart-port/levels/3-crane-scheduler/play.mjs --out=run2
+```
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/smart-port/levels/3-crane-scheduler/play.mjs --out=keys-1366 --size=1366x768 --at=lists,told3,plan1,plan10,card,lowwater,result,board
+```
+
+Changes made in code after `run1` and before the refusal, which no picture has shown yet: the camera turned about 5 degrees to the west, so that the West berth is clear of Marla and Finn; Marla, Finn and the tide board moved on the shed roof; a smaller roof wing; the cab rings a little lower, away from the strip; the hour shortened to fit in 4 seconds; the card moved up, away from the discovery note at the bottom left; new views in the spyglass for Jonah (from the side, so that his face shows) and for the Port Board (from the north-east, past crane A).

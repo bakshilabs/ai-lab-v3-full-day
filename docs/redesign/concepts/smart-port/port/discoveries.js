@@ -19,9 +19,9 @@ export const DISCOVERIES = {
     { id: 'sort.test', level: 2, points: 5, kind: 'test', why: 'You checked the slip against where it came from.', clue: '' },   // clue: sentence 15
     { id: 'sort.correct', level: 2, points: 10, kind: 'improve', why: 'You put the slip right, and the agents further on did the right thing with it.', clue: '' },   // clue: sentence 16
     // Crane Scheduler
-    { id: 'cranes.inspect', level: 3, points: 5, kind: 'notice', why: 'You found the three things that are true for every agent.', clue: '' },   // clue: sentence 18
-    { id: 'cranes.compare', level: 3, points: 5, kind: 'test', why: 'You planned the six hours two ways and can see what changed.', clue: '' },   // clue: sentence 19
-    { id: 'cranes.bottleneck', level: 3, points: 10, kind: 'improve', why: '', clue: '' },                                          // why: sentence 17; clue: sentence 20
+    { id: 'cranes.inspect', level: 3, points: 5, kind: 'notice', why: 'You found the three things that are true for every agent.', clue: 'Some things on the quay will tell you something when you click them.' },
+    { id: 'cranes.compare', level: 3, points: 5, kind: 'test', why: 'You planned the six hours two ways and can see what changed.', clue: 'You can plan the six hours a second time and set the two plans one above the other.' },
+    { id: 'cranes.bottleneck', level: 3, points: 10, kind: 'improve', why: 'You made one plan with which every ship sailed on time.', clue: 'The deep ship cannot wait for the tide, so how many cranes does it need in the first hours?' },
     // Hand-off Debugger
     { id: 'handoff.trace', level: 4, points: 5, kind: 'notice', why: 'You followed the message all the way back to the ship.', clue: '' },   // clue: sentence 22
     { id: 'handoff.test', level: 4, points: 5, kind: 'test', why: 'You tested one hand-off by itself and saw what the message left out.', clue: '' },   // clue: sentence 23
