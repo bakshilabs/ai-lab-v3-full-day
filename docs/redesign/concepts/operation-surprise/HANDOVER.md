@@ -86,3 +86,24 @@ NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Use
 ```
 
 The sample path (the second command) follows the brief's sample path, prints whether Florence's counts agree with the three notes in the result on both tries, the four counts against the brief, the record and the discoveries, and whether "Skip the instructions" shows and works on both runs of pages. `--clicks` hangs a tag by click-then-click, drops one on the wall, and plays the result of each dial position. Each run ends with the path of its contact sheet. Because nothing has been seen, the first run is likely to stop on a fault: the line `FAILED` and the last picture's name say where.
+
+## Surprise Countdown
+
+1. The first test picture of this level was refused as an "auto-mode bypass" on 15 December 2026. It was run with a small probe in place of the level, before the level was written, so no picture of Surprise Countdown has been taken and nothing in it has been seen. The builder did not run it again or in any other way, and carried on with code only: the level and its scripts pass `node --check`, and `house/nook-check.mjs` proves the level's rules ("all proved"). This is the refused command as it was given; `play.mjs` has since been replaced by the full play script, whose `--test` takes one picture of `?at=ready`:
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/levels/5-surprise-countdown/play.mjs --test 2>&1 | tail -15
+```
+
+These are the commands that wait to be run, one after another (each writes a new folder under `levels/5-surprise-countdown/pictures/` and ends with the path of its contact sheet):
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/levels/5-surprise-countdown/play.mjs --test 2>&1 | tail -15
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/levels/5-surprise-countdown/play.mjs --at all 2>&1 | tail -40
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/levels/5-surprise-countdown/play.mjs --idle 2>&1 | tail -30
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/levels/5-surprise-countdown/play.mjs --off 2>&1 | tail -30
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/levels/5-surprise-countdown/play.mjs --twelve 2>&1 | tail -20
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/levels/5-surprise-countdown/play.mjs 2>&1 | tail -60
+```
+
+`--at all` pictures the brief's 29 names at 1366 by 768. `--idle` checks that a play that touches nothing ends in the quiet surprise with Nook holding 8; `--off` checks that with the main switch pulled no card is added and Dad comes home at 17:52; `--twelve` starts from 13 clues and pictures the two held sentences. The sample path follows the brief's sample path through two runs of the half hour, checks that nothing changes while paused, prints whether the count beside the hat, the count in Florence's sentence and the ending agree on both tries, the four counts, the record, the discoveries and the people's heights in pixels, and checks "Skip the instructions" on a second visit. Because nothing has been seen, the first runs are likely to stop on a fault: the line `FAILED` and the last picture's name say where.

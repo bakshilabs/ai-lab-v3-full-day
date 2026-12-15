@@ -96,7 +96,10 @@ export async function addClue(id, fromWorld, over = {}) {
 export async function paleCard(id, fromWorld, instant = false) { const c = PALE[id] || {}, from = fromWorld ? pagePt(fromWorld) : null; snd('page'); await hat.card({ from: from || undefined, device: c.device, text: c.text, pale: true, instant }); }
 
 // ---- Florence's words held until the child's next press ---------------------------------------------------------------------------------------
-export function holdSay(text) { says([text]); const me = text; setTimeout(() => document.addEventListener('pointerdown', () => { const p = document.querySelector('#say p'); if (p && p.textContent === me) says([]); }, { once: true, capture: true }), 60); }
+// when a held sentence goes, Florence's box falls back to the route's own instruction sentence, so that it is never empty (BUILDER-RULES 4.7)
+let floor = '';
+export function setFloor(text) { floor = text || ''; }
+export function holdSay(text) { says([text]); const me = text; setTimeout(() => document.addEventListener('pointerdown', () => { const p = document.querySelector('#say p'); if (p && p.textContent === me && floor && floor !== me) says([floor]); }, { once: true, capture: true }), 60); }
 
 // ---- the camera --------------------------------------------------------------------------------------------------------------------------------
 export function cut(c) { s.eye = [...c.eye]; s.at = [...c.at]; s.fov = c.fov; fit(); }

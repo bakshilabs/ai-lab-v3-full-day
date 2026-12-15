@@ -3,7 +3,7 @@
 //   ?at= told-1 told-2 choose choose-again kitchen-told kitchen kitchen-beep kitchen-frosty kitchen-ladle garden-told-1 garden-told-2 garden-lawn
 //        garden-pond garden-greenhouse tubes-told-1 tubes-told-2 tubes tubes-paused arrival result card keep end
 import { S, s, house, folk, vision, dev, box, hat, view, THREE, W, AT, NEXT_WORDS, says, setTray, btn, el, track, clearLayer, scr, pagePt, put, hideAll, speak, hush, devAt,
-  cakeTop, drawCake, snd, holdSay, cut, camOf, tickers, lines, layer, rec, saveCake, setHat, onCardHooks, go, CARDS, SPEED } from './core.js';
+  cakeTop, drawCake, snd, holdSay, setFloor, cut, camOf, tickers, lines, layer, rec, saveCake, setHat, onCardHooks, go, CARDS, SPEED } from './core.js';
 import { kitchen, garden, tubes, TUBE_CAM } from './routes.js';
 import { cakeSVG } from './props.js';
 import { CAMERAS, DEVICES, NOT_CONNECTED } from '../../house/layout.js';
@@ -57,7 +57,7 @@ const svgLine = (r, d) => { const p = PAT[r]; return `<path d="${d}" fill="none"
 // ============================================================================================================================================
 let partTick = null; tickers.push((t, d) => { if (partTick) partTick(t, d); });
 async function partOne(o = {}) {
-  S.gen++; const my = S.gen; S.part = 'choose'; S.route = ''; S.paused = false; partTick = null; clearLayer(); hush(); hideAll(); cakeTop.classList.add('hide'); hat.close(); setTray([]); says([]);
+  S.gen++; const my = S.gen; S.part = 'choose'; S.route = ''; S.paused = false; partTick = null; clearLayer(); hush(); hideAll(); cakeTop.classList.add('hide'); hat.close(); setTray([]); says([]); setFloor(''); view.classList.remove('cs-resulting');
   S.clues = []; setHat(); thisVisit = new Set(); S.visits++;
   for (const g of Object.values((await import('./routes.js')).PROPS)) if (g) g.visible = false;
   if (house.tubes) house.tubes.visible = true; if (house.van) house.van.visible = true; (house.sprinklers || []).forEach((p) => (p.visible = true)); (house.stones || []).forEach((p) => (p.visible = true));
@@ -97,7 +97,7 @@ async function partOne(o = {}) {
   function openCard(id) { if (S.part !== 'choose') return; vision.card(id); snd('deviceTick'); decide(); const fresh = !thisVisit.has(id); thisVisit.add(id); opened.add(id); rings[id].classList.add('done');
     rec.looked = [...opened]; saveCake();
     if (fresh) { const ways = new Set([...opened].map((x) => ON_WAY[x])); if (opened.size >= 3 && ways.size >= 2) found(DISCOVERIES, 'cake.eyes', { at: (() => { const q = rings[id].getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; })() }); } }
-  async function choose(r) { if (S.part !== 'choose') return; S.part = 'going'; decide(); vision.close(); hush(); says([]); partTick = null; lines.innerHTML = ''; clearLayer(); speak('juno', SAYS[r], 2800); snd('pat');
+  async function choose(r) { if (S.part !== 'choose') return; S.part = 'going'; decide(); vision.close(); hush(); partTick = null; lines.innerHTML = ''; clearLayer(); speak('juno', SAYS[r], 2800); snd('pat');
     const to = r === 'kitchen' ? CAMERAS.kitchen : r === 'garden' ? (await import('./routes.js')).GARDEN_CAM : TUBE_CAM; await glide({ eye: to.eye, at: to.at, fov: to.fov }, 3); if (my !== S.gen) return;
     hush(); const first = !told[r]; told[r] = true; await (r === 'kitchen' ? kitchen : r === 'garden' ? garden : tubes)({ pages: first }); await arrival(r); }
   // the opening of the level: Juno's question, and the first run of instruction pages
@@ -125,13 +125,14 @@ const EYE = '<svg width="24" height="18" viewBox="0 0 30 20" aria-hidden="true">
 // ============================================================================================================================================
 const SUN_CAM = camOf(26.2, 32.6, 1.4, 21.6, 28.7, 1.25, 50);
 async function arrival(route, o = {}) {
-  S.gen++; const my = S.gen; S.part = 'arrival'; partTick = null; clearLayer(); hush(); hideAll(); setTray([]); cakeTop.classList.add('hide'); vision.close(); setTimeout(() => hat.close(), 2600 / SPEED);
+  S.gen++; const my = S.gen; S.part = 'arrival'; partTick = null; setFloor(''); clearLayer(); hush(); hideAll(); setTray([]); cakeTop.classList.add('hide'); vision.close(); setTimeout(() => hat.close(), 2600 / SPEED);
   const routesMod = await import('./routes.js'); for (const g of Object.values(routesMod.PROPS)) if (g) g.visible = false; if (house.tubes) house.tubes.visible = true; if (house.van) house.van.visible = false;
   house.open('none', 0); cut(SUN_CAM);
   const juno = put('juno', route === 'garden' ? 33.4 : 24.2, route === 'garden' ? 31.0 : 26.6, 'tiptoe', 'smile'); folk.juno.root.add(box.root); box.root.position.set(0, 0.62, 0.34); box.root.rotation.set(0, 0, 0); box.root.scale.setScalar(1); box.setFlowers(10 - S.lost);
   const teddy = put('teddy', 22.3, 29.7, 'stand', 'grin', [21, 28.2]);
   if (route === 'garden') { if (house.gardenDoor) try { house.gardenDoor(1); } catch (e) { /* the door */ } } else if (house.slideBookcase) house.slideBookcase(1, 1.2);
-  const cab = el('div', 'cs-label cs-tell', NOT_CONNECTED); cab.hidden = true; track(cab, () => W(21, 28.2, 2.9)); partTick = () => { cab.hidden = !vision.on; };
+  const cab = el('div', 'cs-label cs-tell', NOT_CONNECTED); cab.hidden = true; track(cab, () => W(21, 28.2, 2.9)); partTick = () => { cab.hidden = !vision.on || S.part !== 'arrival'; };
+  view.classList.remove('cs-resulting');
   const a = juno.root.position.clone(), b = W(23.5, 29.9); juno.face(Math.atan2(b.x - a.x, b.z - a.z)); snd('tiptoe');
   await tw(o.instant ? 0.01 : 2.2, (q) => { juno.root.position.lerpVectors(a, b, ease(q)); }); if (my !== S.gen) return;
   juno.face(Math.atan2(s.eye[0] - juno.root.position.x, s.eye[2] - juno.root.position.z)); juno.pose('up');
@@ -145,7 +146,7 @@ async function arrival(route, o = {}) {
 }
 let flipped = false;
 async function result(run, o = {}) {
-  const my = S.gen; S.part = 'result'; S.lastResult = run; flipped = false; S.clues = [...run.clues]; S.lost = 10 - run.flowers; setHat();
+  const my = S.gen; S.part = 'result'; S.lastResult = run; flipped = false; view.classList.add('cs-resulting'); S.clues = [...run.clues]; S.lost = 10 - run.flowers; setHat();
   const dl = (sec) => (o.instant ? Promise.resolve() : wait(sec));
   // evidence first: the way on a small drawing of the house, what was chosen on it, and the cake
   const ev = el('div', 'cs-evidence'); layer.append(ev);

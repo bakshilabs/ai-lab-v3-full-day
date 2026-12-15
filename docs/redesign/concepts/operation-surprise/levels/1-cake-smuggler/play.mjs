@@ -51,11 +51,12 @@ async function gardenRun(p) {
   await p.mouse.move(mx, my); await p.mouse.down(); await sec(p, 1.2); await p.mouse.up(); await sec(p, 0.4);
   await next(p, 'next'); await shot(p, 'garden-page-2'); await next(p, 'last'); await sec(p, 0.4);
   // walk by holding the mouse button, and let go before a danger; one stepping stone is taken out of time on purpose (one splash)
-  let down = false, shotLawn = false, shotGreen = false; const t0 = Date.now();
+  let down = false, shotLawn = false, shotGreen = false; const t0 = Date.now(); gardenRun.logs = 0;
   while (Date.now() - t0 < 180000) {
     const g = await p.evaluate(() => { const G = window.surprise.garden, st = window.surprise.step; if (!G) return { st }; const [e, s] = G.at();
       return { st, scene: G.scene, u: G.u, len: G.len(), fork: G.fork, e, s, wet: [G.sprWet(0), G.sprWet(1)], munch: G.munchE(), lined: [G.lined(1), G.lined(3)], doors: [G.doorK(0), G.doorK(1)] }; });
     if (g.st !== 'garden') break;
+    if (Date.now() - (gardenRun.logT || 0) > 5000) { gardenRun.logT = Date.now(); console.log('garden', JSON.stringify(g), 'mouse down:', down); if (++gardenRun.logs % 6 === 0) await shot(p, 'garden-walking'); }
     if (g.fork) { if (down) { await p.mouse.up(); down = false; } await sec(p, 0.5); await shot(p, 'garden-fork'); await press(p, '[data-cs="arm-stones"]'); await p.mouse.move(mx, my); continue; }
     let go = true;
     if (g.scene === 'lawn') { if (!shotLawn && g.s > 11.6) { shotLawn = true; await shot(p, 'garden-lawn'); }
@@ -63,7 +64,7 @@ async function gardenRun(p) {
       if (14.0 - g.s > 0 && 14.0 - g.s < 0.8 && Math.abs(g.munch - 43.6) < 1.6) go = false; }
     if (g.scene === 'pond' && g.e - 47.8 > 0 && g.e - 47.8 < 0.5 && !g.lined[0]) go = false;      // the second stone is waited for; the fourth is not
     if (g.scene === 'green') { if (!shotGreen && g.u > 2.0) { shotGreen = true; await shot(p, 'garden-greenhouse'); } [52.0, 46.0].forEach((de, i) => { if (g.e - de > -0.1 && g.e - de < 0.8 && g.doors[i] < 0.99) go = false; }); }
-    if (go && !down) { await p.mouse.down(); down = true; } else if (!go && down) { await p.mouse.up(); down = false; }
+    if (go && !down) { await p.mouse.move(mx, my); await p.mouse.down(); down = true; } else if (!go && down) { await p.mouse.up(); down = false; }
     await p.waitForTimeout(60);
   }
   if (down) await p.mouse.up();

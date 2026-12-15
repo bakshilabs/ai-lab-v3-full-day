@@ -17,7 +17,10 @@ export const READY = {
   chain: { fittings: { peep: 'funnel', calendar: 'funnel', list: 'open', speaker: 'funnel', lights: 'open' },
     first: { clues: ['chain-calendar', 'chain-song', 'joined-birthday'], jobs: 5, bell: true }, kept: { clues: ['chain-plates', 'chain-lamp'], jobs: 5, bell: false }, tries: 2 },
   spill: { dial: 'hello', kept: { clues: ['dad-coats'] } },                                                                       // (b)
-  countdown: { kept: { clues: ['music-everywhere', 'music-title', 'glow-seen', 'power-room'], ending: 'quiet' } },               // (b)
+  // Surprise Countdown: the brief's own ready-made value (filled in by that level's builder on 15 December 2026)
+  countdown: { set: { music: 'player', peep: 'chime', blinds: 'closed', meter: 'house', speaker: 'funnel', band: 'sun', dad: null, teddy: true, hide: true, mainOff: false },
+    first: { boxes: 4, clues: ['music-everywhere', 'music-title', 'door-drone', 'power-room'], total: 8, ending: 'surprise' },
+    kept: { boxes: 4, clues: [], total: 4, ending: 'surprise' }, tries: 2 },
   party: { quiz: [], forgot: true },
 };
 

@@ -57,3 +57,14 @@ The builder of Secret Spill! wrote no sentence of its own. Every sentence on scr
 - **The count sentence with one clue.** The brief gives "Nook collected {n} clues."; the builder used "clue" for one, as in the earlier levels.
 - **The labels of the three yellow portraits** after "Change a tag or the dial" are the device names from the house ("The smoke alarm's ear", "The toothbrush stand", "The welcome voice").
 - **The lines of Juno's list at the end.** Drawn with five small pictures and no words, as in the earlier levels; the fourth line is ticked.
+
+## Surprise Countdown
+
+The builder used the nearest written sentence in each place and wrote no new sentence of its own; these want words from the writer.
+
+1. **The short line under each chip** saying what it would collect. The brief gives two ("Collects: nothing." and "Collects: who came to the door."). The other chips that collect something show small pink clue cards, one for each card, in place of words: Nook's speakers in every room (2), Measure every room (1), Collect everything on the hall speaker (1), and Yes, tell him who is here (2).
+2. **What Nook says when it asks** at the music, the lights and the hall speaker. Nook plays its three notes and the close-up window shows the thing, but there is no bubble, because the brief gives words only for the question about Dad.
+3. **The lines under an opened result picture.** The brief gives one example ("You chose Nook's speakers in every room. Nook collected 2 clues. The old record player would have collected none."). The level builds the other lines in the same pattern from the chip words, for example "You chose ring the chime only. Nook collected none." and "Record who comes would have collected 1 clue.", and for Mr Okoro "You chose the Sun Room, until the party. Nook collected none." These read awkwardly and need the writer's words. The plain sentence for a machine that acted because nobody answered ("in the sentence Florence would have said during the run") is missing, so those pictures use the same pattern.
+4. **Florence's sentence for the quiet surprise.** The brief gives examples only for the surprise and for Dad knowing; the level uses W25's third form ("Dad was surprised even though something was missing, because Nook held only {number} clues when he asked, and Nook tells at 12.").
+5. **The small labels under the four result pictures** are the times only ("17:33", "17:38 · 17:41", "17:50", "17:54"), because the brief gives no words for them.
+6. **The names of the five rings for a screen reader** are the builder's short ids, not sentences.

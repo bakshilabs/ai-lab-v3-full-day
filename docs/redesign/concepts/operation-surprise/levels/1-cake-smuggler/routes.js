@@ -7,7 +7,7 @@ import { CAMERAS } from '../../house/layout.js';
 import { pages, point, ghost } from '../../../instruct/instruct.js';
 import { tw, wait, ease } from '../../../level-kit/stage.js';
 import { S, s, house, folk, vision, dev, box, view, THREE, W, says, setTray, btn, el, track, untrack, clearLayer, scr, put, hideAll, speak, hush, devAt, machineHead,
-  drawCake, cakeTop, loseFlower, snd, addClue, paleCard, holdSay, cut, camOf, tickers, lines, layer, SPEED } from './core.js';
+  drawCake, cakeTop, loseFlower, snd, addClue, paleCard, holdSay, setFloor, cut, camOf, tickers, lines, layer, SPEED } from './core.js';
 import { ambience } from '../../house/house-sound.js';
 import { kitchenTiles, blinkCone, sprinkler, stone, slidingDoor, tubeNet, soilFace, pod, hatch } from './props.js';
 
@@ -17,14 +17,19 @@ let tick = null; tickers.push((t, d) => { if (tick) tick(t, d); });
 function begin(route) { S.gen++; tick = null; S.route = route; S.part = route; S.clues = []; S.lost = 0; S.mins = 0; S.paused = false; clearLayer(); hush(); hideAll(); vision.close();
   for (const g of Object.values(PROPS)) if (g) g.visible = false; if (house.tubes) house.tubes.visible = true; if (house.van) house.van.visible = true;
   (house.sprinklers || []).forEach((p) => (p.visible = true)); (house.stones || []).forEach((p) => (p.visible = true)); folk.juno.root.add(box.root); box.root.position.set(0, 0.62, 0.34); box.root.rotation.set(0, 0, 0); box.root.scale.setScalar(1); box.root.visible = true;
-  cakeTop.classList.remove('hide'); drawCake(); }
+  cakeTop.classList.remove('hide'); drawCake(); setFloor(FLOOR[route]); says([FLOOR[route]]); }
+// Florence's box falls back to the route's first instruction sentence whenever nothing else is said, so that it is never empty
+const FLOOR = { kitchen: 'Click the floor tile with the ring, and Juno will tiptoe one tile. The machines in the kitchen will offer to help as she passes.',
+  garden: 'Hold the mouse button down to walk. Let go to stop.', tubes: 'The pod travels by itself. Click a lever to change which way its junction sends the pod.' };
 export const PROPS = { kitchen: null, garden: null, tubes: null };
 const group = (name) => { if (!PROPS[name]) { PROPS[name] = new THREE.Group(); house.root.add(PROPS[name]); } PROPS[name].visible = true; return PROPS[name]; };
 
 // ============================================================================================================================================
 // Route A: through the kitchen
 // ============================================================================================================================================
-export const TILES = [[39.25, 11.35], [38.45, 12.55], [37.65, 13.75], [36.95, 15.25], [35.6, 16.3], [33.55, 17.45]];
+// tiles 5 and 6 stand where the kitchen camera can see them: the pantry door itself is beside the camera, out of the picture, and a tile nearer
+// to it fell under the Sensor Vision button's words or below the picture, where it could not be pressed (handover pass, 15 December 2026)
+export const TILES = [[39.25, 11.35], [38.45, 12.55], [37.65, 13.75], [36.95, 15.25], [36.35, 14.55], [35.75, 15.0]];
 const JSTART = [39.95, 10.35];
 let kitProps = null;
 function kitchenProps() { if (kitProps) { PROPS.kitchen.visible = true; return kitProps; } const g = group('kitchen');

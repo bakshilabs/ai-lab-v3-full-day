@@ -91,3 +91,5 @@
 
 /* the evidence strip has room at 1280 by 720: narrower at smaller heights */
 @media (max-height: 740px) { .cs-clue { width: 136px; min-height: 116px; font-size: 12px; } .cs-clues { top: 132px; } }
+/* at the result the evidence row stands beside the Sensor Vision button, so the words beside the button make way for it (handover pass) */
+.cs-resulting .os-vision .os-tell { visibility: hidden; }
