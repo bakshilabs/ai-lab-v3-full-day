@@ -13,7 +13,9 @@ export const READY = {
   cake: { looked: [], runs: [{ route: 'kitchen', flowers: 10, clues: ['bakery-label', 'box-seen'], choices: { beep: 'read', seen: true, frosty: 'cold', ladle: 'job' } }],
     first: { route: 'kitchen', flowers: 10, clues: ['bakery-label', 'box-seen'] }, kept: { route: 'kitchen', flowers: 10, clues: [] } },
   passes: { bands: {}, first: { served: 6, wandered: 1, always: 1, clues: ['trolley-map'] }, kept: { served: 6, wandered: 0, always: 0, clues: [] }, tries: 1 },
-  chain: { fittings: { peep: 'funnel', hallSpeaker: 'funnel' }, kept: { clues: ['chain-song', 'chain-calendar'] } },          // (b)
+  // Nook's Clue Chain: the brief's own ready-made value (filled in by that level's builder on 15 December 2026)
+  chain: { fittings: { peep: 'funnel', calendar: 'funnel', list: 'open', speaker: 'funnel', lights: 'open' },
+    first: { clues: ['chain-calendar', 'chain-song', 'joined-birthday'], jobs: 5, bell: true }, kept: { clues: ['chain-plates', 'chain-lamp'], jobs: 5, bell: false }, tries: 2 },
   spill: { dial: 'hello', kept: { clues: ['dad-coats'] } },                                                                       // (b)
   countdown: { kept: { clues: ['music-everywhere', 'music-title', 'glow-seen', 'power-room'], ending: 'quiet' } },               // (b)
   party: { quiz: [], forgot: true },

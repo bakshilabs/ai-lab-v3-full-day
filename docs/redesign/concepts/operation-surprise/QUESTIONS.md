@@ -57,3 +57,22 @@ The builder of Guest Pass Dash chose the smallest thing that kept the level movi
 15. **Sensor Vision's button is put away** once the front door has been opened; it comes back when the child changes the bands.
 16. **Juno's list at the end** is drawn small at the right of the picture, so that it does not cover the Sun Room. It has no words (see `game/NEW-WORDS.md`).
 17. **The trail colours** are dark blue for Dot, purple for Aunt Mabel, pink for the cousins, brown for Mr Okoro, orange-brown wheel lines for Trolley and green loops for Pop. None is yellow.
+
+## Nook's Clue Chain
+
+The builder of Nook's Clue Chain made these smallest choices where the direction and the brief are silent or disagree with the house. Each can be changed without changing the rest of the level.
+
+1. **The sides of the hall.** The brief puts the stairs on the right and the kitchen doorway on the left; the house (house item 1 above, and the `chain` postcard) has them the other way round. The level follows the house: Juno and Teddy sit on the stairs at the left, and Granny Wren stands at the kitchen doorway at the right.
+2. **Nook's hub is moved lower and to the right** (to about three quarters of the way across the picture), because in the house the hub hangs at the top middle, where the row of five portholes must go. The pan hangs under the hub on three drawn chains, and the bell stands beside the pan.
+3. **Sensor Vision is not in this level.** The brief does not mention it, and its rings over the portholes could not be pressed here, which would break the rule that yellow is only for pressable things.
+4. **The level's port is 8909**, as for the earlier levels of this game, and not the 8934 the brief names.
+5. **The record's names for the fittings** are the brief's (`peep`, `calendar`, `list`, `speaker`, `lights`), not the house's older `hallSpeaker`. `READY.chain` in `house/record.js` was filled in with the brief's ready-made value.
+6. **Working backwards.** A click on a joined marble splits it into its two marbles with the small "Nook joined two clues" card between them, and counts as one look. A click on a single marble, or on one half of a split one, lights its tube back to its porthole, replays the scene larger in the card at the upper left, and counts as one look. The second run of instruction pages begins after three looks, or at once when the child presses a part on the hall table.
+7. **"The song marble" in the sample path** is taken to mean the joined birthday marble, because on the first run the song marble is always joined with the calendar's.
+8. **"The bell rang."** is used as the plain opposite of the brief's "The bell did not ring." in the count sentence. It is listed in `game/NEW-WORDS.md`.
+9. **The mark** is a tick when the bell is silent and all five jobs got done, a cross only when all five tubes are left open, and a dash for every other try.
+10. **"Start again"** puts back the fittings the try began with (on the first try, nothing fitted; after "Change the parts", that try's fittings). It shows only once something has been fitted or changed.
+11. **The porthole that can be pressed after a test** is the small hanging paper cross under a porthole whose job did not get done, not the whole porthole, so that the strip along the top of the picture, where the discovery slip rises, holds nothing pressable.
+12. **The timing of a run.** The five scenes start one second apart, and each marble drops when its scene is well under way, so that a whole run takes about nine seconds while no marble takes less than three seconds from top to pan.
+13. **Teddy and Granny Wren at the end** walk from the stairs and the kitchen doorway towards the library door with the balloons and a stack of paper plates, and go out of sight there. The places on their way are the builder's guess from the house plan and have not been seen in a picture.
+14. **The funnels left** are shown as words beside the parts box ("2 of 3 funnels left"), and the used funnel plates leave the box.

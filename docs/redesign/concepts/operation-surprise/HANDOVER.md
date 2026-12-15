@@ -54,3 +54,22 @@ cd /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operat
 ```
 
 Every play, picture and contact-sheet command of this level ran without a refusal.
+
+## Nook's Clue Chain
+
+1. One small edit by shell command was refused as an "auto-mode bypass" on 15 December 2026. It would have moved the hall table and the parts box 20 pixels to the left and widened the "funnels left" words, after the funnel plates had been moved left. The builder did not run it again or in any other way: it put the funnel plates back where the box stands instead, so nothing waits on this command. It is recorded here as the rules ask. The command:
+
+```
+sed -i '' -e 's/^\.cc-table { left: 270px;/.cc-table { left: 250px;/' -e 's/^\.cc-box { left: 300px;/.cc-box { left: 282px;/' -e 's/^\.cc-left { width: 90px;/.cc-left { width: 110px;/' /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/levels/3-nooks-clue-chain/level.css && sed -i '' -e 's/left: `${BOX.x\[0\] - 132}px`, top: .440px., textAlign/left: `${BOX.x[0] - 150}px`, top: '"'"'440px'"'"', textAlign/' /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/levels/3-nooks-clue-chain/level.js && grep -n "cc-table {\|cc-box {\|cc-left {" /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/levels/3-nooks-clue-chain/level.css && grep -n "BOX.x\[0\] - " /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/levels/3-nooks-clue-chain/level.js
+```
+
+2. The second round of test pictures was refused as an "auto-mode bypass" on 15 December 2026, straight after item 1. The first test picture (`pictures/run-20261215-044006-test/`) had run without trouble. The builder did not run it again or in any other way, and carried on with code only, so nothing after that first picture has been seen: the new places of the chambers, the lights loop, the rail, the jar, the mark and the porthole plates (the hanging paper crosses) are unchecked. These are the commands to run, one after another (the first is the refused one):
+
+```
+node --input-type=module --check < /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/levels/3-nooks-clue-chain/level.js && node --input-type=module --check < /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/levels/3-nooks-clue-chain/machine.js && NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/levels/3-nooks-clue-chain/play.mjs --at guess,trace-joined,parts-3,fit,result,result-corks --size 1280x720
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/levels/3-nooks-clue-chain/play.mjs
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/levels/3-nooks-clue-chain/play.mjs --corks
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/levels/3-nooks-clue-chain/play.mjs --at all
+```
+
+The sample path (the second command) prints whether the counts on the pan, in Florence's sentence and on the rail agree on both tries, the four counts against the brief, the record, the discoveries, and whether "Skip the instructions" shows and works on both runs of pages. Each run ends with the path of its contact sheet.

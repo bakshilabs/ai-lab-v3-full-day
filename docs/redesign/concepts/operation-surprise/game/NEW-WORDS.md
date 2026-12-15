@@ -30,3 +30,17 @@ The builder of Guest Pass Dash wrote no new sentence of its own design; where th
 - **Florence's sentence for a machine that waits until six** (the brief says "and Florence says so"). None is shown yet.
 - **The lines of Juno's list.** Drawn with five small pictures and no words; the second line (the guest pass) is ticked.
 - **The opening.** While Trolley rolls to the bookcase, Florence's box shows page 1's sentence early, so that it is never empty.
+
+## Nook's Clue Chain
+
+The builder of Nook's Clue Chain wrote no sentence of its own. Every sentence on screen is the brief's or the writer's; where a place had none, the nearest written sentence is shown, and the place is listed here for the writer.
+
+- **The device cards of four devices.** The brief gives the card of the shopping list ("Its job: ordering what runs out." and "It collected: every single thing on the list."). The cards of Peep, the family calendar, the hall speaker and the light switches have no "Its job" or "It collected" lines yet; in use now is the device's name and its marble's own sentence ("Six visitors came today." and so on).
+- **"The bell rang."** In the count sentence after a try that rang the bell, as the plain opposite of the brief's "The bell did not ring."
+- **Florence while the marbles roll.** On the first run, and on a first test, Florence's box shows instruction page 1's sentence ("This is how Nook guesses. Each thing Nook collects rolls down a tube as a marble."); on a repeat run it shows the brief's "This time the afternoon runs twice as fast."
+- **Florence while the marbles lie on the rail before the parts are offered.** In use now: D7c, "Start at Nook’s guess in the hall, and follow the tubes back the other way."
+- **Florence during fitting, after the instruction pages.** In use now: page 3's sentence, "Drag them onto the tops of the tubes. You can also click a part and then click a tube."
+- **The words under the open tops of the tubes and on the hall table.** In use now are the brief's names of the three kinds of fitting ("Collect everything", "Collect only what the job needs", "Switched off") and the brief's five funnel sentences.
+- **The joined birthday marble when the child opens it while working backwards.** The brief gives Florence's sentence for the plates; for the birthday marble the brief's sentence from "Looking closer" is used ("The song and the calendar were both left open. Together they told Nook it is a birthday and Dad is being kept away.").
+- **The lines of Juno's list at the end.** Drawn with five small pictures and no words, as in Guest Pass Dash; the third line (the balloons and plates) is ticked, with the first two ticked when Cake Smuggler and Guest Pass Dash have been kept.
+- **"1 clue".** The brief gives "{n} clues"; the builder used "clue" for one, as in Cake Smuggler.

@@ -1,7 +1,7 @@
 // Proves Nook's rules with a plain Node run (DIRECTION.md section 3): every "result that must come out" of Cake Smuggler, the results of Guest Pass
 // Dash that this file can reach, the largest and smallest number of cards each level can add, and the ready-made shelf.
 //   node /full/path/house/nook-check.mjs        prints each proof and ends with "all proved" or the number that failed
-import { cakeRun, passesClues, levelCards, shelf, count, tellsDad, MOST, CARDS, TELLS_AT, biggest } from './nook.js';
+import { cakeRun, passesClues, levelCards, shelf, count, tellsDad, MOST, CARDS, TELLS_AT, biggest, chainRun, CHAIN_DEVICES, CHAIN_PAIRS } from './nook.js';
 import { READY } from './record.js';
 
 let bad = 0; const ok = (cond, what) => { console.log(cond ? 'proved ' : 'FAILED ', what); if (!cond) bad++; };
@@ -37,6 +37,23 @@ ok(passesClues({ trolley: { width: 'thin', lasts: 'visit' }, pop: { width: 'thin
 ok(passesClues({ trolley: { width: 'broad', lasts: 'always' }, pop: { width: 'thin' } }).includes('trolley-map'), "With Juno's first band left on Trolley and fitting bands for the rest, trolley-map is added.");
 ok(widths.every((w) => passesClues({ pop: { width: 'broad' }, trolley: { width: w } }).includes('drone-photos')) && widths.every((w) => !passesClues({ pop: { width: 'thin' }, trolley: { width: w } }).includes('drone-photos')), 'A broad band on Pop adds drone-photos. A thin band on Pop never does.');
 ok(passRuns.every((r) => r.length <= MOST.passes), `No set of bands adds more than ${MOST.passes} clue cards.`);
+
+// ---- Nook's Clue Chain (proved by the level's builder, 15 December 2026) -------------------------------------------------------------------
+const CD = CHAIN_DEVICES, fitOf = (funnels = [], corks = []) => Object.fromEntries(CD.map((d) => [d, funnels.includes(d) ? 'funnel' : corks.includes(d) ? 'cork' : 'open']));
+const ch0 = chainRun(fitOf());
+ok(ch0.clues.length === 7 && ch0.bell, 'Nook\'s Clue Chain: with nothing fitted, 7 clues reach the pan and the bell rings.');
+const chA = chainRun(fitOf(['peep', 'calendar', 'speaker']));
+ok(chA.marbles.join() === 'chain-plates,chain-lamp' && !chA.joins.length && chA.clues.length === 2 && !chA.bell && chA.jobs === 5, 'With funnels on Peep, the calendar and the hall speaker, the plates and the lamp reach the pan, do not join, the count is 2, the bell does not ring and all five jobs get done.');
+const chB = chainRun(fitOf(['peep', 'list', 'lights']));
+ok(chB.marbles.length === 2 && chB.marbles.includes('chain-song') && chB.marbles.includes('chain-calendar') && chB.joins.join() === 'joined-birthday' && chB.clues.length === 3 && chB.bell, 'With funnels on Peep, the shopping list and the light switches, the song and the calendar reach the pan and join, the count is 3, and the bell rings.');
+const threes = all([CD, CD, CD]).filter(([a, b, c]) => a < b && b < c).map((f) => ({ f, r: chainRun(fitOf(f)) }));
+const pairOpen = (f) => { const open = CD.filter((d) => !f.includes(d)); return CHAIN_PAIRS.some((p) => p.of.every((d) => open.includes(d))); };
+ok(threes.length === 10 && threes.every(({ f, r }) => r.bell === pairOpen(f)) && threes.filter(({ r }) => !r.bell).length === 8, 'With any three funnels and no corks, the bell rings if and only if the two devices left open are a pair that joins; 8 of the 10 ways leave it silent.');
+const ch5 = chainRun(fitOf([], CD));
+ok(ch5.clues.length === 0 && !ch5.bell && ch5.jobs === 0, 'With five corks, no clue reaches the pan, the bell does not ring, and no job gets done.');
+const chAll = all(CD.map(() => ['open', 'funnel', 'cork'])).map((v) => chainRun(Object.fromEntries(CD.map((d, i) => [d, v[i]]))));
+const chMin = Math.min(...chAll.map((r) => r.clues.length)), chMax = Math.max(...chAll.map((r) => r.clues.length));
+ok(chAll.length === 243 && chMin === 0 && chMax === MOST.chain && chAll.every((r) => r.bell === (r.clues.length >= 3)), `Nook's Clue Chain can add from ${chMin} to ${chMax} clue cards over all 243 sets of fittings (the most is ${MOST.chain}).`);
 
 // ---- every level: never more than its most, only its own cards -----------------------------------------------------------------------------
 for (const lv of Object.keys(MOST)) { const own = Object.keys(CARDS).filter((id) => CARDS[id].level === lv);

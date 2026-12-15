@@ -26,14 +26,15 @@ export const CARDS = {
   // Guest Pass Dash: the words are the brief's (levels/2-guest-pass-dash/BRIEF.md), filled in by that level's builder on 15 December 2026
   'trolley-map':        { level: 'passes', device: 'Trolley, the delivery robot', text: 'Its map shows a hidden room with balloons in it.' },
   'drone-photos':       { level: 'passes', device: 'Pop, the balloon drone', text: 'Its photographs show a table laid for a party.' },
-  // Nook's Clue Chain: the five marbles and the two joinings. These names are the builder's; the brief's own names win (QUESTIONS.md).
-  'chain-visitors':     { level: 'chain', device: '', text: '' },
-  'chain-calendar':     { level: 'chain', device: 'The family calendar', text: '' },
-  'chain-plates':       { level: 'chain', device: '', text: '' },
-  'chain-song':         { level: 'chain', device: '', text: '' },
-  'chain-lamp':         { level: 'chain', device: '', text: '' },
-  'joined-eat':         { level: 'chain', device: 'Nook', text: '', joined: [] },
-  'joined-birthday':    { level: 'chain', device: 'Nook', text: '', joined: ['chain-song', 'chain-calendar'] },
+  // Nook's Clue Chain: the five marbles and the two joinings. The names are the house builder's; the device names and sentences are the brief's
+  // (levels/3-nooks-clue-chain/BRIEF.md), filled in by that level's builder on 15 December 2026. A joined card is titled "Nook joined two clues".
+  'chain-visitors':     { level: 'chain', device: 'Peep, the doorbell camera', text: 'Six visitors came today.' },
+  'chain-calendar':     { level: 'chain', device: 'The family calendar', text: 'Dad\'s plans changed. He is out until six.' },
+  'chain-plates':       { level: 'chain', device: 'The shopping list', text: 'Twenty paper plates are on the list.' },
+  'chain-song':         { level: 'chain', device: 'The hall speaker', text: 'Somebody was singing Happy Birthday.' },
+  'chain-lamp':         { level: 'chain', device: 'The light switches', text: 'The library lights were on all afternoon.' },
+  'joined-eat':         { level: 'chain', device: 'Nook', title: 'Nook joined two clues', text: 'Many people are coming to eat.', joined: ['chain-visitors', 'chain-plates'] },
+  'joined-birthday':    { level: 'chain', device: 'Nook', title: 'Nook joined two clues', text: 'A birthday, and Dad is being kept away.', joined: ['chain-song', 'chain-calendar'] },
   'dad-coats':          { level: 'spill', device: 'The welcome voice', text: '' },
   'music-everywhere':   { level: 'countdown', device: '', text: '' },
   'music-title':        { level: 'countdown', device: '', text: '' },
@@ -88,6 +89,23 @@ export function passesClues(bands = {}) {
   if (wide(t.width)) out.push('trolley-map');
   if (wide(p.width)) out.push('drone-photos');
   return out;
+}
+
+// ---- Nook's Clue Chain (levels/3-nooks-clue-chain/BRIEF.md) -----------------------------------------------------------------------------
+// fittings: { peep, calendar, list, speaker, lights }, each 'open' (collect everything), 'funnel' (collect only what the job needs) or 'cork'
+// (switched off). An open tube sends its marble; a funnel or a cork sends none. Two pairs join into one larger marble that counts as three clues
+// (its two marbles and the card "Nook joined two clues"). The bell rings when the pan holds three clues or more. A cork stops the job.
+// Returns { clues, marbles, joins, jobs, done: { peep: true, ... }, bell }; marbles are the card names of the single marbles that roll, in tube order.
+export const CHAIN_DEVICES = ['peep', 'calendar', 'list', 'speaker', 'lights'];
+export const CHAIN_MARBLE = { peep: 'chain-visitors', calendar: 'chain-calendar', list: 'chain-plates', speaker: 'chain-song', lights: 'chain-lamp' };
+export const CHAIN_PAIRS = [{ id: 'joined-eat', of: ['peep', 'list'] }, { id: 'joined-birthday', of: ['speaker', 'calendar'] }];
+export const CHAIN_BELL = 3;
+export function chainRun(fittings = {}) {
+  const fit = (d) => (['open', 'funnel', 'cork'].includes(fittings[d]) ? fittings[d] : 'open');
+  const open = CHAIN_DEVICES.filter((d) => fit(d) === 'open'), done = Object.fromEntries(CHAIN_DEVICES.map((d) => [d, fit(d) !== 'cork']));
+  const marbles = open.map((d) => CHAIN_MARBLE[d]), joins = CHAIN_PAIRS.filter((p) => p.of.every((d) => open.includes(d))).map((p) => p.id);
+  const clues = [...marbles, ...joins];
+  return { clues, marbles, joins, jobs: CHAIN_DEVICES.filter((d) => done[d]).length, done, bell: clues.length >= CHAIN_BELL };
 }
 
 // A level hands over the cards of a run; this keeps only the level's own cards, each once, and never more than the level's most.
