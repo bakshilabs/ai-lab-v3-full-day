@@ -245,8 +245,10 @@ const PATH = {
     await H.sel('[data-instruct="hold"]', 'Next, after the board\'s words');   // (backlog plan 12.3) the board's words are held with "Next" before the stamp
     let stamped = false;
     for (const [slip, ks] of [['pike', [3]], ['report', [3, 5, 6, 8, 9, 10]], ['tracker', [5]], ['buoy', [8, 6]], ['meadow', [9]]]) {
-      await H.drag(await H.box('.tool.stamp'), await H.box(`[data-slip="${slip}"]`), 26); await sleep(300); if ((await H.W(() => window.wild.step)) !== 'reason') continue;
-      for (const k of ks) { if (!(await H.W((c) => !!window.wild.board().pins[c], k))) continue; await H.click(await card(k), `card ${k}`); await sleep(500); if ((await H.W(() => window.wild.step)) === 'reason') { await sleep(700); continue; } stamped = true; break; }
+      await H.drag(await H.wbox('.tool.stamp'), await H.wbox(`[data-slip="${slip}"]`), 26); await sleep(300); await H.until(() => window.wild.step === 'reason', null, 10000 * SLOW).catch(() => {}); if ((await H.W(() => window.wild.step)) !== 'reason') continue;
+      for (const k of ks) { if (!(await H.W((c) => !!window.wild.board().pins[c], k))) continue; await H.click(await card(k), `card ${k}`); await sleep(500);
+        // (15 Dec 2026) on a slow page the level answers the click a few seconds later: the step is read again until it changes, for up to 10 seconds (times SLOW)
+        await H.until(() => window.wild.step !== 'reason', null, 10000 * SLOW).catch(() => {}); if ((await H.W(() => window.wild.step)) === 'reason') { await sleep(700); continue; } stamped = true; break; }
       if (stamped) break; }
     if (!stamped) fail('The Case Board: no slip could be stamped with a reason');
     await H.drag(await H.box('.tool.pin'), await H.box('.theory[data-theory="weed"] .tcard'), 26); await sleep(400); await shot(page, 'board-pinned');
