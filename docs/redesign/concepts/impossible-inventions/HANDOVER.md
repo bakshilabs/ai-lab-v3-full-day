@@ -1,5 +1,30 @@
 # Commands the Mac's safety check refused, for the main session to run
 
+## Frankenstein Builder (levels/3-frankenstein-builder/)
+
+On 15 December 2026 the Mac's safety check refused this command from the builder of Frankenstein Builder (reason given: "Auto-Mode Bypass"). It was an in-place text edit of the builder's own new file; it was not reworded or retried as a shell command, and the same three small code changes were then made with the ordinary file-editing tool. Nothing needs to be run for it.
+
+```
+cd /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/impossible-inventions/levels/3-frankenstein-builder && perl -0pi -e "s/sound\('ding', \{ gain: 0.7 \}\), sound\('bell', \{ gain: 0.5 \}\)/sound('bell', { gain: 0.6 })/; s/ C.moveOn \+= 0; C.decisions\+\+;/ ST.warned = false;/; s/if \(!ST.trying \|\| !ST.demo\) ST.childFits\+\+;/ST.childFits++;/" level.js && grep -c "ding\|moveOn += 0" level.js; cat ../2-idea-storm/index.html | sed -n 1,5p
+```
+
+Later the same day the Mac's safety check refused this picture command from the same builder (reason given: "Auto-Mode Bypass"), although five picture commands of the same form had run just before. The builder did not reword or retry it and made no more pictures after it; everything after it was done in code only and has not been seen in a picture.
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/impossible-inventions/levels/3-frankenstein-builder/play.mjs --run=t6 --at=open.2 "--q=tune=%7B%22cam%22%3A%7B%22y%22%3A1.65%7D%2C%22size%22%3A%7B%22nanY%22%3A0.14%7D%2C%22place%22%3A%7B%22nan%22%3A%5B2.25%2C1.45%5D%7D%7D" --clip=760:200:520:320
+```
+
+It would have taken one picture of the second instruction page with a test camera and Nan Dot's place, and a close picture of Nan Dot. It no longer needs to run, because the camera and the place it tested are now the level's own. What the main session should run instead, one after another, and look at:
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/impossible-inventions/levels/3-frankenstein-builder/play.mjs --run=r1
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/impossible-inventions/levels/3-frankenstein-builder/play.mjs --run=r1-again --again --return
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/impossible-inventions/levels/3-frankenstein-builder/play.mjs --run=r1-1366 --size=1366x768 --at=open.1,open.3,fit,heavy,tag,chalk,again,name,end
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/impossible-inventions/levels/3-frankenstein-builder/play.mjs --run=r1-pairs --pairs
+```
+
+The first is the whole sample path at 1280 by 720; the second adds the crawler and bucket, a seat dropped on the socket, "Fetch more parts from the tent" and a second play that skips the instructions; the third is the key screens at 1366 by 768; the fourth is the sheet of all 36 pairs of way up and seat. Each prints its problems and ends with the path of its contact sheet (`pictures/<run>/sheet.jpg`). The full sample path has never been run, so the first run may stop on a fault in the play script or the level; its last picture is then `pictures/r1/failed.jpg`. Things to look at in the pictures: whether Nan Dot's head shows below the chalkboard and clear of the tabs of earlier tries; whether Juno's speech bubble hides the brief card for too long; whether the chalk lines fit on the board; whether the name board sits clear of the top of the stand.
+
 ## Crazy Brief (levels/1-crazy-brief/)
 
 On 15 December 2026 the Mac's safety check refused this command from the builder of Crazy Brief, although the same command with other `--run` names had run several times just before. The builder did not reword or retry it and made no more pictures after it.
