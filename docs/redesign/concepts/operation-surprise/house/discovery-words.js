@@ -1,11 +1,36 @@
-// The sentences of the discoveries and the fact card's title, from WORDS-WRITTEN.md once the Sonnet 5.5 writer has written them
-// (D1 to D15, D1c to D15c, and W9 in WORDS-NEEDED.md). None is written yet, so every entry is empty; the builder of the house writes none.
-// A builder copies each one here exactly as WORDS-WRITTEN.md gives it, under the same number.
+// The sentences of the discoveries and the fact card's title, copied word for word from WORDS-WRITTEN.md (written by the Sonnet 5.5 writer on
+// 14 December 2026): D1 to D15, D1c to D15c, and W9. The builder of Cake Smuggler copied them here on 15 December 2026, because the house
+// left this file empty and the discovery module needs them (house/README.md, "discoveries.js"). No word here was written by a builder.
 export const WORDS = {
-  D1: '', D1c: '', D2: '', D2c: '', D3: '', D3c: '',
-  D4: '', D4c: '', D5: '', D5c: '', D6: '', D6c: '',
-  D7: '', D7c: '', D8: '', D8c: '', D9: '', D9c: '',
-  D10: '', D10c: '', D11: '', D11c: '', D12: '', D12c: '',
-  D13: '', D13c: '', D14: '', D14c: '', D15: '', D15c: '',
-  W9: '',
+  D1: 'You looked at what the machines on each way would record about the cake box.',
+  D1c: 'Switch on Sensor Vision in Cake Smuggler, and look at the machines along each way.',
+  D2: 'You carried the cake in by two ways, and you could set what each one cost beside the other.',
+  D2c: 'Carry the cake in again by a different way, and compare it with the first.',
+  D3: 'You found a way that kept the cake whole and gave Nook almost nothing.',
+  D3c: 'Look for a way that keeps every sugar flower on the cake and leaves Nook very little.',
+  D4: 'You asked the visitors what they came for before you chose their bands.',
+  D4c: 'Click a visitor on the porch before you give them a band.',
+  D5: 'You followed the footprints to see where a band was really used.',
+  D5c: 'After the afternoon runs, look at the footprints on the floor.',
+  D6: 'You gave a visitor a band that fitted the visit and ran out afterwards.',
+  D6c: 'Look at one visitor’s band again, and at how long it lasts.',
+  D7: 'You traced Nook’s guess back to the ordinary things it was made from.',
+  D7c: 'Start at Nook’s guess in the hall, and follow the tubes back the other way.',
+  D8: 'You ran the afternoon with your own parts and looked at what still reached Nook.',
+  D8c: 'Fit your own parts to the tubes, then run the afternoon and look at the pan.',
+  D9: 'You left Nook two clues that do not belong together, and every job in the house still worked.',
+  D9c: 'Look at the five jobs in the house when Nook has only a few clues.',
+  D10: 'You looked at what both things could sense before you decided where the words came from.',
+  D10c: 'Turn on Sensor Vision in Secret Spill, and look at both things before you choose.',
+  D11: 'You tried a second mend and saw how the greeting changed.',
+  D11c: 'Try a different tag on the same thing, and listen to the greeting again.',
+  D12: 'You kept what each thing collects with its own job, and Nook still said hello.',
+  D12c: 'Look for a tag that keeps each thing to its own job, and then listen to the hello.',
+  D13: 'You looked at what each helper would collect before the clock started.',
+  D13c: 'Before the half hour starts, click each helper and read what it would collect.',
+  D14: 'You looked at what your choice collected beside what the other choice would have.',
+  D14c: 'Click a helper’s choice, and then look at what the other choice would collect.',
+  D15: 'You let the house help with every job, and Nook still could not guess.',
+  D15c: 'Run the half hour again, and look at what each helper collected.',
+  W9: 'A sealed letter tells a story',
 };

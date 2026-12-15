@@ -19,3 +19,28 @@ cd /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operat
 ```
 NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node --input-type=module --check < /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/house/devices.js && echo devices ok
 ```
+
+## Cake Smuggler
+
+1. Two small text replacements in the level's own `core.js` and `play.mjs` (a debugging helper and an `--eval` option for the play script), made with a Python script in one command, followed by the syntax checks. It was refused as an "auto-mode bypass". The builder did not run it in any other way; it made its later changes to its own files with the editing tool, one change at a time, and dropped the `--eval` option.
+
+```
+cd /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/levels/1-cake-smuggler && python3 - <<'EOF'
+p='core.js'; s=open(p).read()
+s=s.replace("export function go() { setScene(s); start(); }","export function go() { setScene(s); start(); }\n// for the play script: where world points are on the picture\nwindow.csDebug = { scr, W: (e, sv, y) => W(e, sv, y), folk, house, cam };")
+open(p,'w').write(s)
+p='play.mjs'; s=open(p).read()
+s=s.replace("try {\n  if (TEST)","try {\n  if (opt('--eval', '')) { const ctx = await b.newContext(); const p = await open(ctx, `&at=${opt('--page', 'choose')}&record=none`); await sec(p, 2); console.log(JSON.stringify(await p.evaluate(opt('--eval', '')))); await ctx.close(); }\n  else if (TEST)")
+open(p,'w').write(s)
+EOF
+node --input-type=module --check < play.mjs && node --input-type=module --check < core.js && echo ok
+```
+
+2. The second round of test pictures, after the first round's repairs (the signposts moved onto the open lawn, the garden camera further back, thinner tubes and a larger pod, the result's clue cards made smaller). The same script had run once without trouble the same day (`pictures/run-20261215-005132-at/`); this time it was refused as an "auto-mode bypass". The builder did not run it again or in any other way. Nothing after the first round of pictures has been seen in a picture, and the sample path (`node play.mjs`, `node play.mjs --route tubes`) and the 1366 by 768 key screens (`node play.mjs --at all`) have not been run at all. These are the commands to run, one after another:
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/levels/1-cake-smuggler/play.mjs --at told-1,garden-lawn,tubes,result --size 1280x720 2>&1 | tail -20
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/levels/1-cake-smuggler/play.mjs
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/levels/1-cake-smuggler/play.mjs --route tubes
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/levels/1-cake-smuggler/play.mjs --at all
+```

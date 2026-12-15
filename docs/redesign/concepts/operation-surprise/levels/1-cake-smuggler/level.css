@@ -1,0 +1,93 @@
+/* Cake Smuggler's own look, on top of the level kit, the pressable kit and the house's sheet. Yellow fill is only on things that can be pressed;
+   words that only tell are white with a thin dark edge and have no box (docs/redesign/CLICKABLE-AND-CLUTTER.md). */
+#label, .top, .first, .fps { display: none !important; }
+
+.cs-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.cs-layer > * { pointer-events: auto; }
+.cs-layer svg.cs-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.cs-tell { color: #fff; text-shadow: 0 2px 0 rgba(20, 28, 48, .85), 0 0 3px rgba(20, 28, 48, .75), 0 0 1px rgba(20, 28, 48, .95); font: 700 17px/1.3 var(--font-ui, system-ui, sans-serif); }
+
+/* the yellow rings that stand on the devices while Sensor Vision is on: a ring, empty in the middle, raised like a button */
+.cs-ring { position: absolute; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: transparent;
+  box-shadow: inset 0 0 0 9px #ffdf3d, inset 0 0 0 11px #c99a12, 0 0 0 2px #1f2a44, 0 5px 0 rgba(31, 42, 68, .55); transition: transform .15s ease; }
+.cs-ring:hover { transform: scale(1.1); }
+.cs-ring.done { box-shadow: inset 0 0 0 9px #ffeb8a, inset 0 0 0 11px #d6b23a, 0 0 0 2px #1f2a44, 0 3px 0 rgba(31, 42, 68, .45); }
+.cs-ring[hidden] { display: none; }
+
+/* the signposts: a yellow board on a post, beside the van */
+.cs-sign { position: absolute; transform: translate(-50%, -100%); border: 0; padding: 0; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
+.cs-sign .board { display: flex; align-items: center; gap: 8px; padding: 8px 14px 9px; border-radius: 10px; background: linear-gradient(#ffe97a, #ffdf3d 55%, #f2c21d); color: #1f2a44;
+  font: 800 18px/1.15 var(--font-ui, system-ui, sans-serif); border: 3px solid #1f2a44; box-shadow: 0 5px 0 #1f2a44; white-space: nowrap; }
+.cs-sign .board svg { flex: none; }
+.cs-sign .post { width: 8px; height: 26px; background: #6b4a2c; border: 2px solid #1f2a44; border-top: 0; }
+.cs-sign:hover .board { transform: translateY(-2px); }
+
+/* the small result card that stands by a signpost once its way has been tried */
+.cs-run { position: absolute; transform: translate(-50%, 0); display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; cursor: pointer;
+  background: #fff6c8; border: 3px solid #1f2a44; box-shadow: 0 4px 0 #1f2a44; font: 800 16px/1 var(--font-ui, system-ui, sans-serif); color: #1f2a44; }
+.cs-run .n { display: inline-flex; align-items: center; gap: 3px; }
+.cs-run.pick { background: #ffdf3d; }
+
+/* the cake box and the house clock at the top left, under the round map button: plain, with no box round them */
+.cs-cake { position: absolute; left: 14px; top: 70px; z-index: 5; display: flex; align-items: center; gap: 12px; pointer-events: none; }
+.cs-cake svg { width: 96px; height: 112px; filter: drop-shadow(0 4px 4px rgba(20, 28, 48, .35)); }
+.cs-cake .cs-tell { max-width: 230px; }
+.cs-clock { font: 800 24px/1 ui-monospace, Menlo, monospace; letter-spacing: 1px; }
+.cs-cake.hide { display: none; }
+
+/* the kitchen's floor tiles: the next one carries a yellow ring */
+.cs-tile { position: absolute; width: 96px; height: 50px; margin: -25px 0 0 -48px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: rgba(255, 223, 61, .18);
+  box-shadow: inset 0 0 0 7px #ffdf3d, 0 0 0 2px #1f2a44, 0 4px 0 rgba(31, 42, 68, .5); }
+.cs-tile:hover { background: rgba(255, 223, 61, .4); }
+.cs-tile[hidden] { display: none; }
+
+/* a label beside a ring in the picture (Granny's bowl): plain words */
+.cs-label { position: absolute; transform: translate(-50%, 0); white-space: nowrap; pointer-events: none; }
+
+/* the names of the garden's dangers, under the pointer while Sensor Vision is off */
+.cs-danger { position: absolute; width: 90px; height: 90px; margin: -45px 0 0 -45px; border-radius: 50%; }
+.cs-dname { position: absolute; z-index: 9; transform: translate(-50%, 16px); pointer-events: none; white-space: nowrap; }
+
+/* the fork in the garden: a post with two yellow arms */
+.cs-arm { position: absolute; transform: translate(0, -50%); border: 3px solid #1f2a44; cursor: pointer; padding: 9px 22px 10px 16px; font: 800 18px/1.1 var(--font-ui, system-ui, sans-serif); color: #1f2a44;
+  background: linear-gradient(#ffe97a, #ffdf3d 55%, #f2c21d); box-shadow: 0 5px 0 #1f2a44; clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%); white-space: nowrap; }
+
+/* the levers of the tubes, each in its room above its junction, joined to it by a drawn line */
+.cs-lever { position: absolute; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 14px; cursor: pointer; border: 3px solid #1f2a44; padding: 0;
+  background: linear-gradient(#ffe97a, #ffdf3d 55%, #f2c21d); box-shadow: 0 5px 0 #1f2a44; display: grid; place-items: center; }
+.cs-lever svg { width: 44px; height: 44px; transition: transform .25s ease; }
+.cs-lever.loop svg { transform: scaleX(-1); }
+.cs-lever:disabled { filter: saturate(.25) brightness(.95); cursor: default; }
+.cs-plate { position: absolute; border-radius: 18px; pointer-events: none; }
+
+/* the result: the three things of the evidence side by side, the clue cards under the hat, and the sentences with their marks */
+.cs-evidence { position: absolute; left: 96px; right: 14px; bottom: 10px; z-index: 5; display: flex; gap: 14px; align-items: flex-end; pointer-events: none; }
+.cs-ev { background: rgba(251, 246, 234, .96); border-radius: 12px; padding: 8px 10px; box-shadow: 0 4px 12px rgba(20, 28, 48, .25); color: #1f2a44; }
+.cs-ev.plain { background: none; box-shadow: none; padding: 0; }
+.cs-ev svg { display: block; }
+.cs-ev .chips { display: flex; flex-wrap: wrap; gap: 6px; max-width: 300px; }
+.cs-ev .chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 4px; font: 700 14px/1.2 var(--font-ui, system-ui, sans-serif); color: #3a4052; }
+.cs-sent { max-width: 330px; display: flex; flex-direction: column; gap: 6px; padding-bottom: 4px; }
+.cs-sent p { margin: 0; display: flex; align-items: center; gap: 10px; }
+.cs-mark { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font: 900 22px/1 var(--font-ui, system-ui, sans-serif); color: #fff; border: 2px solid #fff; flex: none; }
+.cs-mark.g { background: #2f8a4a; } .cs-mark.f { background: #8a7a2f; } .cs-mark.p { background: #b03a3a; }
+.cs-clues { position: absolute; right: 14px; top: 140px; z-index: 6; display: flex; gap: 10px; flex-direction: row-reverse; max-width: 820px; }
+#view .cs-clue { position: relative; width: 156px; height: 150px; border: 0; padding: 6px 6px 9px; border-radius: 12px; cursor: pointer; background: linear-gradient(#ffe97a, #ffdf3d 60%, #f2c21d);
+  box-shadow: 0 0 0 2px #1f2a44, 0 5px 0 #1f2a44; text-align: left; color: #3a1f33; font: 600 13px/1.25 var(--font-ui, system-ui, sans-serif); min-height: 0; transition: transform .3s ease; }
+#view .cs-clue * { font-size: 13px; line-height: 1.25; }
+#view .cs-clue .face { background: #ffe3ef; border-radius: 8px; padding: 6px 7px; height: 100%; box-sizing: border-box; overflow: hidden; }
+#view .cs-clue .head { display: flex; align-items: center; gap: 6px; font-weight: 800; color: #8a2f60; margin-bottom: 4px; }
+#view .cs-clue .head span { font-size: 12px; line-height: 1.15; }
+#view .cs-clue .head i { width: 28px; height: 28px; flex: none; border-radius: 6px; background: #fff6fa; display: grid; place-items: center; }
+#view .cs-clue .head i svg { width: 22px; height: 16px; }
+.cs-clue.back .face { background: #f2f6ff; color: #1f2a44; }
+.cs-clue.flip { animation: cs-flip .35s ease; }
+@keyframes cs-flip { 0% { transform: rotateY(0); } 50% { transform: rotateY(90deg); } 100% { transform: rotateY(0); } }
+.cs-clue.in { animation: cs-in .5s ease-out both; }
+@keyframes cs-in { from { transform: translateX(60px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Juno's list: a sheet of paper with small pictures, the first line ticked */
+.cs-list { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -54%) rotate(-2deg); z-index: 7; pointer-events: none; filter: drop-shadow(0 10px 14px rgba(20, 28, 48, .35)); }
+
+/* the evidence strip has room at 1280 by 720: narrower at smaller heights */
+@media (max-height: 740px) { .cs-clue { width: 136px; min-height: 116px; font-size: 12px; } .cs-clues { top: 132px; } }
