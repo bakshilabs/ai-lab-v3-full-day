@@ -45,3 +45,28 @@ These are the places where the direction and the briefs disagree with each other
 25. **Atlas's guess on its hand-off card.** In "What Atlas did", Atlas's guess about box 05 is a grey circle with a question mark, not a tick, because the guess sent the box to the wrong row.
 26. **The hand-off card's titles** follow DIRECTION.md section 3: "What Atlas was told", "What Atlas did", "What Atlas told Rumble". The next agent for each owner is Beacon to Lofty, Lofty to Tally, Tally to Rumble, Rumble to Priya, Atlas to Rumble and Marla to Tally.
 27. **"Put everything back"** is a smaller yellow button beside "Run a trial hour".
+
+## Points from the builder of Container Sort (15 December 2026)
+
+Where the brief is silent, the builder chose the smallest thing that works. Each of these needs a yes or a no.
+
+28. **The order of the levers.** The five levers stand from left to right in the order in which their tracks leave the turntable as the child sees them: Cold Row, Fast Lane, Long Stay, Safe Bay, Ship Row.
+29. **The colours of the rows.** Cold Row is light blue, Fast Lane green, Long Stay violet, Safe Bay coral red and Ship Row dark blue. Each lever's edge, its track's two edges and its lane sign share the colour.
+30. **The lane signs** stand on tall posts beside their tracks, at different heights, so that every sign can be seen above the box and none hides another or "Send the lorries".
+31. **Tally stands beside the turntable at the left, on the near side**, not on the straddle carrier over the far side (point 19 above gives the reason). It stands just right of the slip, so that the slip does not hide it. While the ship's list is shown beside the slip, the list covers Tally for those seconds.
+32. **The camera of the turntable view** is a little higher than a child's eye (`TURN_CAM` in `levels/2-container-sort/scene.js`), because the message tube runs along the quay between the camera and the turntable; from a lower camera the tube crossed the middle of the box. From this height the tube runs along the bottom of the picture behind the frame of levers, and it still crosses Tally's base and Finn's legs.
+33. **Finn is 187 to 204 pixels tall, not the brief's 230.** Nearer to the camera his feet leave the bottom of the picture, and further right he leaves its edge. His desk stands to his right.
+34. **The arrows** stand at the two ends of the frame of levers, at the foot of the turntable, so that they cover neither Tally nor the box.
+35. **The level has its own small tube station** on a post at the right edge of the picture, with "Ask the ship" over it. A canister leaves it along the port's main tube for the ship.
+36. **Two markings the port does not draw** were added on the level's boxes: a second orange diamond on one end of a box to keep apart (the brief asks for one on a side and one on an end), and the word "Hospital" beside the blue cross on box 17.
+37. **No fridge hum.** The port has no hum sound, so a box's fridge unit turns its fan but makes no hum.
+38. **The clock of the test** is shown as white figures in the top right corner of the gate view, besides the tower clock in the picture.
+39. **Choosing which box comes back from a row.** When a row holds more than one box, a click on its lane sign shows small yellow plates with the boxes' numbers above the sign, and the child clicks one.
+40. **"Send the lorries"** stands at the top of the picture on a small barrier, as the brief says, although the builders' rules put a button that moves the story on in the band. It has the turning outline.
+41. **No pause during the test.** The test is about 10 seconds after the camera's two-second move, and about half that when run again.
+42. **The boxes of the result** stand in a row to the right of the gate with their doors (and numbers) towards the camera, each with its yellow plate above it and the teal dashed ring round it. The rings are hidden while a hand-off card is open and come back when it closes.
+43. **The box sent to the wrong row in the test** (Jonah's scene) slides away on its own; Tally does not carry it.
+44. **The shared yard's three boxes in the Cold Row** are hidden in this level, because here the Cold Row holds box 03 and the boxes that the child sends to it.
+45. **The yellow buttons placed over the picture do not grow on hover**, they only lift. The shared hover growth also scaled their placement and threw them about 60 pixels sideways. The proper repair is in `HANDOVER.md` (Container Sort).
+46. **Tally's bubble may lie over the top third of the box**, where no marking is drawn.
+47. **The discovery "Improving" (`sort.correct`)** is given on the first result in which a box whose slip the child stamped went on in good order. In the brief's sample path this is the first result, because box 19 was stamped "Keep apart".

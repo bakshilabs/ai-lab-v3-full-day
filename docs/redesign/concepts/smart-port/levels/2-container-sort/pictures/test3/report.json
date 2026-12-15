@@ -1,0 +1,13 @@
+{
+ "notes": [
+  "01-box11.jpg  153 KB  outline on 1  box 499px wide",
+  "box11: sizes {\"tally\":256,\"finn\":210,\"rumble\":25,\"priya\":27,\"marla\":26}",
+  "02-box16.jpg  156 KB  outline on 0  box 513px wide",
+  "box16: sizes {\"tally\":256,\"finn\":210,\"rumble\":25,\"priya\":27,\"marla\":26}"
+ ],
+ "problems": [
+  "box11: bub overlaps box; arrowR overlaps box",
+  "box16: bub overlaps box; arrowR overlaps box"
+ ],
+ "errors": 0
+}
