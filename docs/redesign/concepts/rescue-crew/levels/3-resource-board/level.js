@@ -179,8 +179,13 @@ function homeOf(p) { const a = ST.at[p];
   if (a.kind === 'front') { const d = dockPos(a.place, a.i), f = frontPos(a.place, a.i), k = ease(clamp(a.k, 0, 1)), lift = p === 'scout' ? 26 * Math.min(1, a.k * 5) : 0; return [d[0] + (f[0] - d[0]) * k, d[1] + (f[1] - d[1]) * k - lift]; }
   if (a.kind === 'held') return ST.ptr;
   return [0, 0]; }
-// every thing over the picture stands at left 0, top 0 and is moved by its transform: centred on the point, or standing on it ('b')
-const setXY = (e, x, y, anchor = 'c') => { e.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, ${anchor === 'b' ? '-100%' : '-50%'})`; };
+// every thing over the picture is placed by its left and top, and its transform only centres it on the point, or stands it on it ('b').
+// Repair pass (15 Dec 2026): the point used to be in the transform as well. The shared hover of pressable.css (scale: 1.06) then scaled that
+// whole translation about the element's own corner, so a hovered piece or tab jumped 6% of its distance from the picture's left and top edges,
+// away from the pointer (Scout on the farm's dock jumped about 50 pixels, so the press landed on the dock; the tab of a piece in the tray jumped
+// off its piece, so the press landed on the piece). With left and top, the hover grows the thing in place, as pressable.css intends.
+const setXY = (e, x, y, anchor = 'c') => { const l = `${Math.round(x)}px`, t = `${Math.round(y)}px`, tr = `translate(-50%, ${anchor === 'b' ? '-100%' : '-50%'})`;
+  if (e.style.left !== l) e.style.left = l; if (e.style.top !== t) e.style.top = t; if (e.style.transform !== tr) e.style.transform = tr; };
 function place() {
   const now = performance.now(), on = (e, v) => { if (e.hidden === v) e.hidden = !v; };
   const placing = ST.step === 'place' || ST.step === 'table' || ST.step === 'tally';

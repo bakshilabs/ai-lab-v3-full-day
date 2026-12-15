@@ -23,6 +23,13 @@ const ctx = await b.newContext({ viewport: { width: VW, height: VH } });
 let n = 0, failed = 0; const log = [], T0 = Date.now(); const shots = [];
 const page = await ctx.newPage(); page.on('pageerror', (e) => { failed++; console.log('PAGE ERROR', e.message); }); page.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) console.log('CONSOLE', m.text().slice(0, 300)); });
 const sleep = (ms) => page.waitForTimeout(ms);
+// diagnostics only (they change no check): every press the window sees first (capture) and whether it came back out (bubble), kept as the last 14
+await page.addInitScript(() => { const d = (e) => (e && e.tagName ? `${e.tagName.toLowerCase()}.${String(e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className || '').replace(/ /g, '.')}${e.dataset && e.dataset.piece ? `[${e.dataset.piece}]` : ''}` : String(e));
+  window.__ev = []; const add = (o) => { window.__ev.push(o); if (window.__ev.length > 14) window.__ev.shift(); };
+  for (const t of ['pointerdown', 'mousedown', 'pointerup', 'click']) { window.addEventListener(t, (e) => add({ t, ph: 'in', x: e.clientX, y: e.clientY, tg: d(e.target), btn: e.buttons, pid: e.pointerId }), true); document.addEventListener(t, (e) => add({ t, ph: 'out', tg: d(e.target), dp: e.defaultPrevented }), false); } });
+const why = (x, y) => page.evaluate(([x, y]) => { const d = (e) => `${e.tagName.toLowerCase()}.${String(e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className).replace(/ /g, '.')}${e.dataset && e.dataset.piece ? `[${e.dataset.piece}]` : ''}`;
+  const cs = (e) => { if (!e) return null; const c = getComputedStyle(e), r = e.getBoundingClientRect(); return { z: c.zIndex, pos: c.position, pe: c.pointerEvents, tr: c.transform, tl: c.translate, sc: c.scale, press: e.dataset.press || null, at: e.dataset.at || null, hidden: e.hidden, r: [r.left, r.top, r.width, r.height].map(Math.round) }; };
+  return JSON.stringify({ under: document.elementsFromPoint(x, y).slice(0, 6).map(d), scout: cs(document.querySelector('.rb-piece[data-piece="scout"]')), tab: cs(document.querySelectorAll('.rb-tab')[4]), ev: window.__ev, lastDown: window.rescue.state.lastDown || null }); }, [x, y]);
 async function shot(name) { n++; const f = path.join(out, `${String(n).padStart(2, '0')}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 84 }); shots.push(f); await check(name); log.push(`${((Date.now() - T0) / 1000).toFixed(1)}s ${name}`); }
 async function check(name) { const r = await page.evaluate(() => { const vis = (e) => { const q = e.getBoundingClientRect(); return q.width > 2 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[hidden]'); };
     const nx = [...document.querySelectorAll('.pc-next')].filter(vis);
@@ -50,6 +57,7 @@ async function drag(piece, dock, { midShot = null, wait = 450 } = {}) { const [x
   await page.mouse.move(x0, y0, { steps: 4 }); await sleep(80); await page.mouse.down(); await sleep(80);
   // when the press did not lift the piece, say what lay under the pointer and how the level stood (it changes no check)
   const lifted = await page.evaluate((p) => window.rescue.state.held === p, piece);
+  if (!lifted) console.log(`  ${piece} why:`, await why(x0, y0));
   if (!lifted) console.log(`  ${piece} was not lifted:`, await page.evaluate(([x, y]) => { const S = window.rescue.state, d = (e) => `${e.tagName.toLowerCase()}.${String(e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className).replace(/ /g, '.')}${e.dataset && e.dataset.piece ? `[${e.dataset.piece}]` : ''}${e.dataset && e.dataset.place ? `[${e.dataset.place}]` : ''}`;
     return JSON.stringify({ under: document.elementsFromPoint(x, y).slice(0, 6).map(d), step: S.step, held: S.held, slipOpen: S.slipOpen, watchAsk: S.watchAsk, roundBusy: S.roundBusy, round: S.round, instruct: document.body.dataset.instruct || null, anim: Object.keys(S.anim), at: S.at, lastDown: S.lastDown || null }); }, [x0, y0]));
   await page.mouse.move((x0 + x1) / 2, (y0 + y1) / 2 - 30, { steps: 10 }); await sleep(120);
@@ -76,9 +84,13 @@ async function straight(second = false, tickFirst = false) {
     await sleep(30000); const w1 = await R(() => `${document.getElementById('say').innerText}|${window.rescue.bubble()}|${document.querySelector('.tray') ? document.querySelector('.tray').innerText : ''}`);
     expect('the first page waited 30 seconds unchanged', w0 === w1);
     await band('[data-instruct="next"]'); await shot('table-2'); await band('[data-instruct="next"]', 700); await shot('table-3');
-    await band('[data-instruct="showme"]', 9500); const after = await R(() => ({ plan: window.rescue.plan(), turned: window.rescue.state.turned, held: window.rescue.state.held }));
+    await band('[data-instruct="showme"]', 9500);
+    // repair pass: "Show me" can run past 9.5 seconds; a turn made while it still runs counts as part of the demonstration (ST.demo), so wait for its end
+    { let k = 0; while (k < 60 && (await R(() => window.rescue.state.demo))) { await sleep(200); k++; } console.log(`  "Show me" ended ${(k * 0.2).toFixed(1)} s after the 9.5 s wait`); }
+    const after = await R(() => ({ plan: window.rescue.plan(), turned: window.rescue.state.turned, held: window.rescue.state.held }));
     expect('"Show me" left nothing placed', Object.values(after.plan).every((v) => !v) && !after.turned && !after.held, JSON.stringify(after)); await shot('shown');
-    if (!tickFirst) { await clickAt('tab:scout', 700); await shot('underside'); }
+    if (!tickFirst) { { const [tx, ty] = await target('tab:scout'); await page.mouse.move(tx, ty, { steps: 4 }); await sleep(200); console.log('  tab:scout why (before the press):', await why(tx, ty)); }
+      await clickAt('tab:scout', 700); { const [tx, ty] = await target('tab:scout').catch(() => [0, 0]); console.log('  tab:scout why (after):', await why(tx, ty), 'turned', await R(() => `${window.rescue.state.turned} everTurned=${[...window.rescue.state.everTurned]} demo=${window.rescue.state.demo}`)); } await shot('underside'); }
     await band('[data-instruct="last"], [data-instruct="next"]', 700);
   }
   await waitStep('place', 8000); await shot('place-start');

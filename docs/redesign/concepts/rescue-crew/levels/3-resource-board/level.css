@@ -1,6 +1,6 @@
 /* Resource Board (BRIEF.md): the layer over the Map Room. Pressable things are raised and yellow; paper that only tells is plain paper; words on
-   the picture are white with a thin dark edge (../../valley/click.css). Every thing over the picture stands at left 0, top 0 and is moved by
-   its transform from level.js. Sizes are for the picture of 1280 by about 524. */
+   the picture are white with a thin dark edge (../../valley/click.css). Every thing over the picture is placed by its left and top from
+   level.js (setXY), and its transform only centres it there, so that the shared hover's scale grows it in place. Sizes are for the picture of 1280 by about 524. */
 .rb-layer { position: absolute; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
 .rb-layer > * { pointer-events: auto; }
 .rb-layer > .rb-line, .rb-layer > .rb-dash, .rb-layer > .rb-ghost, .rb-layer > .rb-round, .rb-layer > .rb-facts, .rb-layer > .rb-mark, .rb-layer > .rb-card { pointer-events: none; }
