@@ -1,7 +1,7 @@
 // Proves Nook's rules with a plain Node run (DIRECTION.md section 3): every "result that must come out" of Cake Smuggler, the results of Guest Pass
 // Dash that this file can reach, the largest and smallest number of cards each level can add, and the ready-made shelf.
 //   node /full/path/house/nook-check.mjs        prints each proof and ends with "all proved" or the number that failed
-import { cakeRun, passesClues, levelCards, shelf, count, tellsDad, MOST, CARDS, TELLS_AT, biggest, chainRun, CHAIN_DEVICES, CHAIN_PAIRS } from './nook.js';
+import { cakeRun, passesClues, levelCards, shelf, count, tellsDad, MOST, CARDS, TELLS_AT, biggest, chainRun, CHAIN_DEVICES, CHAIN_PAIRS, spillRun, spillSource, SPILL_TAGS, SPILL_DIAL } from './nook.js';
 import { READY } from './record.js';
 
 let bad = 0; const ok = (cond, what) => { console.log(cond ? 'proved ' : 'FAILED ', what); if (!cond) bad++; };
@@ -54,6 +54,15 @@ ok(ch5.clues.length === 0 && !ch5.bell && ch5.jobs === 0, 'With five corks, no c
 const chAll = all(CD.map(() => ['open', 'funnel', 'cork'])).map((v) => chainRun(Object.fromEntries(CD.map((d, i) => [d, v[i]]))));
 const chMin = Math.min(...chAll.map((r) => r.clues.length)), chMax = Math.max(...chAll.map((r) => r.clues.length));
 ok(chAll.length === 243 && chMin === 0 && chMax === MOST.chain && chAll.every((r) => r.bell === (r.clues.length >= 3)), `Nook's Clue Chain can add from ${chMin} to ${chMax} clue cards over all 243 sets of fittings (the most is ${MOST.chain}).`);
+
+// ---- Secret Spill (added by the level's builder on 15 December 2026) ---------------------------------------------------------------------------
+const spAll = all([SPILL_TAGS, SPILL_TAGS, SPILL_DIAL]).map(([ear, stand, dial]) => ({ ear, stand, dial, r: spillRun({ ear, stand, dial }) }));
+ok(spAll.filter((x) => x.dial === 'anything').every((x) => x.r.clues.length === 1 && x.r.clues[0] === 'dad-coats'), 'Secret Spill: with the dial left at "Say anything Nook knows", dad-coats is added, whatever the tags.');
+ok(spAll.filter((x) => x.dial !== 'anything').every((x) => x.r.clues.length === 0), 'Secret Spill: with the dial at either other position, no clue card is added.');
+ok(spAll.every((x) => x.r.done.ear === (x.ear !== 'off') && x.r.done.stand === (x.stand !== 'off')), 'Secret Spill: "Switch it off" on the ear or the stand stops that device\'s own job; the other two tags never do.');
+ok(!spillSource('fork1', 'sofaLamp') && !spillSource('fork2', 'tap') && spillSource('fork1', 'smokeEar') && spillSource('fork2', 'toothbrush'), 'Secret Spill: the lamp and the tap can never be accepted as the place the words came from.');
+ok(spAll.every((x) => x.r.mark === (x.dial === 'anything' ? 'p' : x.dial === 'hello' && x.ear !== 'off' && x.stand !== 'off' ? 'g' : 'f')), 'Secret Spill: a tick only with both devices working and the dial on "hello"; a cross whenever Dad heard about the coats; a dash otherwise.');
+ok(Math.max(...spAll.map((x) => levelCards('spill', x.r.clues).length)) === MOST.spill && Math.min(...spAll.map((x) => x.r.clues.length)) === 0, `Secret Spill adds from 0 to ${MOST.spill} clue card over all 27 sets of tags and dial.`);
 
 // ---- every level: never more than its most, only its own cards -----------------------------------------------------------------------------
 for (const lv of Object.keys(MOST)) { const own = Object.keys(CARDS).filter((id) => CARDS[id].level === lv);

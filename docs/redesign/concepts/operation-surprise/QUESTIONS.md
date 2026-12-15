@@ -76,3 +76,20 @@ The builder of Nook's Clue Chain made these smallest choices where the direction
 12. **The timing of a run.** The five scenes start one second apart, and each marble drops when its scene is well under way, so that a whole run takes about nine seconds while no marble takes less than three seconds from top to pan.
 13. **Teddy and Granny Wren at the end** walk from the stairs and the kitchen doorway towards the library door with the balloons and a stack of paper plates, and go out of sight there. The places on their way are the builder's guess from the house plan and have not been seen in a picture.
 14. **The funnels left** are shown as words beside the parts box ("2 of 3 funnels left"), and the used funnel plates leave the box.
+
+## Secret Spill!
+
+The builder of Secret Spill! made these smallest choices where the direction and the brief are silent or disagree with the house. Each can be changed without changing the rest of the level.
+
+1. **Sensor Vision's own rings and threads are hidden in this level.** Only this level's pink thread is drawn, and yellow rings are laid over the picture only on the devices that can be pressed at that moment, so that yellow stays only for pressable things.
+2. **The hall clock is moved to the back wall of the hall**, because the house's clock faces away from this level's camera. It shows the time only at the telephone (16:55 to 17:00).
+3. **The level's own props:** the round hall screen where Dad's face appears, the toaster on a small side table in the kitchen doorway, Granny Wren's biscuit tin and tea towel, and the two brass junction boxes where the thread divides.
+4. **The said slip is the level's own copy** (with the house's look), because the house's slip needs at least two lines and a greeting of one line must keep its slip with its tag.
+5. **In the result, the three greetings are paper notes** over Ravi, Teddy and Dad's screen, not three open bubbles, because only one bubble may be open at a time.
+6. **The first knot of Teddy's thread is part of the way up the stairs,** because the landing floor hides the top of the stairs from the hall view.
+7. **The port is 8909**, as for the earlier levels of this game, not the one the brief names.
+8. **"Answer the telephone" appears** once the clock reaches 17:00 after the box is opened, and after the welcome box's held sentences.
+9. **`READY.spill` in `house/record.js` was left as it was** (`kept` with the clue `dad-coats`). The brief's ready value has `kept` with no clues, which would make the ready shelf one card short and break the proof "4 cards when Countdown begins" in `house/nook-check.mjs`. Which one is right is for the director.
+10. **"Choose another tag" replays the greeting at normal speed;** only a change made from the result plays at twice the speed, as the brief says.
+11. **"Change a tag or the dial" offers no way back** to the result without making a change; the three portraits are the only buttons.
+12. **The house was finished in two places** (`house/nook.js` and `house/nook-check.mjs`): the text of the clue `dad-coats` and the function `spillRun` with its proofs. `nook-check.mjs` prints "all proved".

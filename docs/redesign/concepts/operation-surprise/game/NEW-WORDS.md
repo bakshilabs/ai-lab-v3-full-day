@@ -44,3 +44,16 @@ The builder of Nook's Clue Chain wrote no sentence of its own. Every sentence on
 - **The joined birthday marble when the child opens it while working backwards.** The brief gives Florence's sentence for the plates; for the birthday marble the brief's sentence from "Looking closer" is used ("The song and the calendar were both left open. Together they told Nook it is a birthday and Dad is being kept away.").
 - **The lines of Juno's list at the end.** Drawn with five small pictures and no words, as in Guest Pass Dash; the third line (the balloons and plates) is ticked, with the first two ticked when Cake Smuggler and Guest Pass Dash have been kept.
 - **"1 clue".** The brief gives "{n} clues"; the builder used "clue" for one, as in Cake Smuggler.
+
+## Secret Spill!
+
+The builder of Secret Spill! wrote no sentence of its own. Every sentence on screen is the brief's or the writer's; where a place had none, the nearest written sentence is shown, and the place is listed here for the writer.
+
+- **Florence after Teddy's check with "Use it only for its job" or "Ask the person first".** The brief gives Florence's sentence after Ravi's check ("The ear still does its job. What it hears stays with that job.") and after "Switch it off" for both. In use now after Teddy's check: "Another one. You know what to do."
+- **Florence during Teddy's spill and chase.** In use now: "Another one. You know what to do."
+- **Florence after the telephone call with "Say anything Nook knows" or "Say hello and the person's name. Nothing else."** The brief gives a sentence only for "Say nothing at all". In use now: the first held sentence at the telephone ("Dad telephones the house at five o'clock every Saturday. ...").
+- **A sentence for the replay at twice the speed** after "Change a tag or the dial". None is shown.
+- **Florence's closing sentence for a result that is not the polite welcome.** The brief gives only the good one ("Nook still says hello to everyone, ..."). In use now: W30 for the dial position and, for each device left off, W27 with "the ear" or "the toothbrush stand".
+- **The count sentence with one clue.** The brief gives "Nook collected {n} clues."; the builder used "clue" for one, as in the earlier levels.
+- **The labels of the three yellow portraits** after "Change a tag or the dial" are the device names from the house ("The smoke alarm's ear", "The toothbrush stand", "The welcome voice").
+- **The lines of Juno's list at the end.** Drawn with five small pictures and no words, as in the earlier levels; the fourth line is ticked.

@@ -73,3 +73,16 @@ NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Use
 ```
 
 The sample path (the second command) prints whether the counts on the pan, in Florence's sentence and on the rail agree on both tries, the four counts against the brief, the record, the discoveries, and whether "Skip the instructions" shows and works on both runs of pages. Each run ends with the path of its contact sheet.
+
+## Secret Spill!
+
+1. The first test picture of this level was refused as an "auto-mode bypass" on 15 December 2026. It was the first browser command of the level, so no picture of Secret Spill! has been taken and nothing in it has been seen. The builder did not run it again or in any other way, and carried on with code only (the scripts pass `node --check`). These are the commands to run, one after another (the first is the refused one):
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/levels/4-secret-spill/play.mjs --test 2>&1 | tail -30
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/levels/4-secret-spill/play.mjs
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/levels/4-secret-spill/play.mjs --clicks
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/levels/4-secret-spill/play.mjs --at all
+```
+
+The sample path (the second command) follows the brief's sample path, prints whether Florence's counts agree with the three notes in the result on both tries, the four counts against the brief, the record and the discoveries, and whether "Skip the instructions" shows and works on both runs of pages. `--clicks` hangs a tag by click-then-click, drops one on the wall, and plays the result of each dial position. Each run ends with the path of its contact sheet. Because nothing has been seen, the first run is likely to stop on a fault: the line `FAILED` and the last picture's name say where.

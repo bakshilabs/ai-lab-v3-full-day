@@ -35,7 +35,8 @@ export const CARDS = {
   'chain-lamp':         { level: 'chain', device: 'The light switches', text: 'The library lights were on all afternoon.' },
   'joined-eat':         { level: 'chain', device: 'Nook', title: 'Nook joined two clues', text: 'Many people are coming to eat.', joined: ['chain-visitors', 'chain-plates'] },
   'joined-birthday':    { level: 'chain', device: 'Nook', title: 'Nook joined two clues', text: 'A birthday, and Dad is being kept away.', joined: ['chain-song', 'chain-calendar'] },
-  'dad-coats':          { level: 'spill', device: 'The welcome voice', text: '' },
+  // Secret Spill: the words are the brief's (levels/4-secret-spill/BRIEF.md, step 13), filled in by that level's builder on 15 December 2026
+  'dad-coats':          { level: 'spill', device: 'The welcome voice', text: 'Nook\'s welcome voice told Dad: six coats are on the pegs.' },
   'music-everywhere':   { level: 'countdown', device: '', text: '' },
   'music-title':        { level: 'countdown', device: '', text: '' },
   'door-drone':         { level: 'countdown', device: 'Peep, the doorbell camera', text: '' },
@@ -106,6 +107,22 @@ export function chainRun(fittings = {}) {
   const marbles = open.map((d) => CHAIN_MARBLE[d]), joins = CHAIN_PAIRS.filter((p) => p.of.every((d) => open.includes(d))).map((p) => p.id);
   const clues = [...marbles, ...joins];
   return { clues, marbles, joins, jobs: CHAIN_DEVICES.filter((d) => done[d]).length, done, bell: clues.length >= CHAIN_BELL };
+}
+
+// ---- Secret Spill (levels/4-secret-spill/BRIEF.md; added by the level's builder on 15 December 2026) -------------------------------------------
+// ear and stand: the tag hung on the smoke alarm's ear and on the toothbrush stand, 'job' ("Use it only for its job"), 'ask' ("Ask the person
+// first") or 'off' ("Switch it off"). dial: the welcome box's dial, 'anything', 'hello' or 'nothing'. Ravi and Teddy are greeted again after their
+// tags are hung, so neither hears anything unwanted; Dad hears about the coats only when the dial says anything Nook knows, and is not greeted at all
+// when it says nothing. "Switch it off" stops that device's own job; the other two tags never do. The lamp and the tap never sent the words.
+// Returns { clues, unwanted, jobs, greeted, dadGreeted, done: { ear, stand }, mark } where mark is 'g' (tick), 'f' (dash) or 'p' (cross).
+export const SPILL_TAGS = ['job', 'ask', 'off'], SPILL_DIAL = ['anything', 'hello', 'nothing'];
+export const SPILL_SOURCE = { fork1: 'smokeEar', fork2: 'toothbrush' };
+export const spillSource = (fork, device) => SPILL_SOURCE[fork] === device;
+export function spillRun({ ear = 'job', stand = 'job', dial = 'anything' } = {}) {
+  const done = { ear: ear !== 'off', stand: stand !== 'off' }, jobs = (done.ear ? 1 : 0) + (done.stand ? 1 : 0), dadGreeted = dial !== 'nothing';
+  const unwanted = dial === 'anything' ? 1 : 0, clues = dial === 'anything' ? ['dad-coats'] : [], greeted = 2 + (dadGreeted ? 1 : 0);
+  const mark = clues.length ? 'p' : !unwanted && jobs === 2 && dadGreeted ? 'g' : 'f';
+  return { clues, unwanted, jobs, greeted, dadGreeted, done, mark };
 }
 
 // A level hands over the cards of a run; this keeps only the level's own cards, each once, and never more than the level's most.
