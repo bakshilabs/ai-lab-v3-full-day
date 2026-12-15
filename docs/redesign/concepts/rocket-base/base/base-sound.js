@@ -24,6 +24,25 @@ const SOUNDS = {
   clunk: () => { noise(0.12, 0.09, 220, 0, 1); tone(90, 0.12, 'sine', 0.07, 0, 0.7); },
   hiss: () => noise(0.6, 0.05, 3200, 0, 0.6),
   rumble: () => { noise(1.4, 0.12, 90, 0, 0.7); tone(55, 1.2, 'sawtooth', 0.04, 0, 0.8); },   // an engine or a launch, far off
+  // added by the Engine Fire builder for its brief's sounds (DIRECTION.md section 10), which the base did not have yet
+  chime: () => { tone(660, 0.5, 'sine', 0.07); tone(494, 0.7, 'sine', 0.07, 0.32); },   // the two-note warning chime: never a siren or a buzzer
+  ratchet: () => { for (let i = 0; i < 7; i++) noise(0.03, 0.08, 2600, i * 0.06, 3); },   // Gus's spanner
+  bzzt: () => { tone(120, 0.18, 'sawtooth', 0.03, 0, 1.1); noise(0.15, 0.04, 4000, 0, 2); },   // a small electric "bzzt" for a loose wire
+  thunk: () => { noise(0.1, 0.08, 180, 0, 1); tone(80, 0.16, 'sine', 0.07, 0, 0.7); },
+  note: () => { tone(988, 0.08, 'square', 0.025); tone(1318, 0.1, 'square', 0.025, 0.09); },   // Tick's two square notes
+  buoy: () => { tone(392, 1.6, 'sine', 0.025); tone(784, 1.2, 'sine', 0.01); },   // a far bell buoy
 };
+// A level's continuing sounds: loop('engine') gives { level(v), stop() } for a sound that runs until it is stopped. level(v) swells to v over about
+// a second (the engine is never sudden). 'engine' is a deep round rumble with a crackle, muffled as if through ear defenders; 'sea' is the sea on the cliff;
+// 'hum' is the hum of the slot glass.
+export function loop(name) { const L = { level() { return L; }, stop() {} }; try { if (!unlock()) { L.pending = true; return L; }
+  const n = Math.floor(ctx.sampleRate * 2), b = ctx.createBuffer(1, n, ctx.sampleRate), a = b.getChannelData(0); let last = 0; for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; last = name === 'sea' ? last * 0.995 + w * 0.05 : w; a[i] = name === 'sea' ? last * 4 : w; }
+  const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = name === 'engine' ? 260 : name === 'sea' ? 700 : 150; const g = ctx.createGain(); g.gain.value = 0.0001;
+  s.connect(f); f.connect(g); g.connect(master); s.start(); let o = null, og = null;
+  if (name === 'engine' || name === 'hum') { o = ctx.createOscillator(); o.type = name === 'engine' ? 'sawtooth' : 'sine'; o.frequency.value = name === 'engine' ? 46 : 118; og = ctx.createGain(); og.gain.value = name === 'engine' ? 0.25 : 0.6; const of = ctx.createBiquadFilter(); of.type = 'lowpass'; of.frequency.value = 180; o.connect(of); of.connect(og); og.connect(g); o.start(); }
+  let crack = null; if (name === 'engine') { const hp = ctx.createBiquadFilter(); hp.type = 'bandpass'; hp.frequency.value = 1800; hp.Q.value = 0.6; const cg = ctx.createGain(); cg.gain.value = 0.12; s.connect(hp); hp.connect(cg); cg.connect(g); crack = cg; }
+  L.level = (v, sec = 1) => { try { const t = ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), t); g.gain.exponentialRampToValueAtTime(Math.max(0.0001, v), t + sec); if (crack) crack.gain.setTargetAtTime(v > 0.2 ? 0.14 : 0.0, t, 0.3); } catch (e) { /* sound is a nicety */ } return L; };
+  L.stop = () => { try { L.level(0.0001, 0.4); setTimeout(() => { try { s.stop(); if (o) o.stop(); } catch (e) { /* gone */ } }, 600); } catch (e) { /* gone */ } };
+  } catch (e) { /* sound is a nicety */ } return L; }
 export function sfx(name) { try { if (!unlock() || !SOUNDS[name]) return false; SOUNDS[name](); return true; } catch (e) { return false; } }
 export const SOUND_NAMES = Object.keys(SOUNDS);

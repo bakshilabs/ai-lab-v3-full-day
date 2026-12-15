@@ -1,0 +1,50 @@
+picture 01-title.jpg step told-1
+picture 02-told-1.jpg step told-1
+picture 03-told-1-after-wait.jpg step told-1
+waited 30 s on told-1: the words did not change
+picture 04-told-2.jpg step told-2
+picture 05-told-2-after-wait.jpg step told-2
+waited 30 s on told-2: the words did not change
+picture 06-told-3.jpg step told-3
+picture 07-told-3-after-wait.jpg step told-3
+waited 30 s on told-3: the words did not change
+picture 08-told-4.jpg step told-4
+picture 09-told-4-after-wait.jpg step told-4
+waited 30 s on told-4: the words did not change
+picture 10-told-4-low.jpg step told-4
+picture 11-ready.jpg step ready
+picture 12-burn-a.jpg step ready
+picture 13-warning-a.jpg step warning-a
+picture 14-look-a.jpg step look-a
+picture 15-slip.jpg step look-a
+picture 16-look-a-heat.jpg step look-a
+picture 17-look-a-plug-2.jpg step action-a
+picture 18-look-a-gus.jpg step action-a
+picture 19-action-a.jpg step action-a
+picture 20-slip.jpg step swap-a
+picture 21-swap-a.jpg step swap-a
+picture 22-result-a.jpg step result-a
+picture 23-result-a-after-wait.jpg step result-a
+waited 30 s on result-a: the words did not change
+picture 24-slip.jpg step ready-b
+picture 25-ready-b.jpg step ready-b
+picture 26-burn-b.jpg step ready-b
+picture 27-warning-b.jpg step warning-b
+picture 28-look-b.jpg step look-b
+picture 29-look-b-shake.jpg step look-b
+picture 30-look-b-heatpic.jpg step action-b
+picture 31-action-b.jpg step action-b
+picture 32-fix-b-gus-at-the-stand.jpg step fix-b
+picture 33-clean-ready.jpg step clean
+picture 34-clean-burn.jpg step clean
+picture 35-result.jpg step result
+picture 36-result-after-wait.jpg step result
+waited 30 s on result: the words did not change
+picture 37-again.jpg step again
+picture 38-end.jpg step end
+counts {"moveOn":1,"decisions":4,"nexts":6,"longestWait":46.7,"firstAction":31.8}
+record {"a":{"response":"low","looked":["heat","plug2","gus"],"action":"swap","heat2":81},"b":{"response":"low","looked":["shake","heatpic"],"action":"fix","triedSwap":false,"damage":false},"clean":true,"first":{"aLooked":true,"bFixedBeforeCrack":true,"damage":false},"last":{"aLooked":true,"bFixedBeforeCrack":true,"damage":false},"tries":1}
+stored instruct:seen:rocketbase.engine.told 1
+stored rocketbase.discovery.v1 {"v":1,"got":{"engine.inspect":1,"engine.test":1,"engine.safe":1},"card":0,"told":0}
+stored rocketbase.v1 {"engine":{"a":{"response":"low","looked":["heat","plug2","gus"],"action":"swap","heat2":81},"b":{"response":"low","looked":["shake","heatpic"],"action":"fix","triedSwap":false,"damage":false},"clean":true,"first":{"aLooked":true,"bFixedBeforeCrack":true,"damage":false},"last":{"aLooked":true,"bFixedBeforeCrack":true,"damage":false},"tries":1}}
+sheet /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/1-engine-fire/pictures/play-sample-1280x720-20261215-015426/sheet.jpg pictures 38 errors 0

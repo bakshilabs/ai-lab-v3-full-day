@@ -13,7 +13,8 @@ export const CASES = {
 };
 const pick = (level, f) => {
   if (!f) return null;
-  if (level === 'engine') { const a = f.firings && f.firings.A && f.firings.A.fixed === 'sensor', b = f.firings && f.firings.B && f.firings.B.fixed === 'clamp'; return { case: a && b ? 'bothFixed' : a ? 'sensorOnly' : b ? 'clampOnly' : 'neither', figures: {} }; }
+  // the field's shape is the brief's (checked by the Engine Fire builder): a.aLooked and b.bFixedBeforeCrack come from `last`
+  if (level === 'engine') { const L = f.last || {}, a = !!L.aLooked, b = !!L.bFixedBeforeCrack; return { case: a && b ? 'bothFixed' : a ? 'sensorOnly' : b ? 'clampOnly' : 'neither', figures: {} }; }
   if (level === 'shake') { const over = (f.braces || []).length > 4; return { case: over ? 'overWeight' : f.held === 8 ? 'allHeld' : f.held === 7 ? 'oneLoose' : 'someLoose', figures: { held: f.held, of: 8 } }; }
   if (level === 'nav') { const n = (f.solved || []).length, h = !!(f.double && f.double.handedOver); return { case: n >= 3 && h ? 'allSolvedHandedOver' : n >= 3 ? 'allSolved' : n > 0 ? 'someSolved' : h ? 'handedOverOnly' : 'someSolved', figures: { solved: n, of: 3 } }; }
   if (level === 'abort') { return { case: f.safe === 6 && f.goesOn === 5 ? 'bestBoard' : f.safe === 6 ? 'allSafe' : 'someUnsafe', figures: { safe: f.safe, of: 6, goesOn: f.goesOn } }; }

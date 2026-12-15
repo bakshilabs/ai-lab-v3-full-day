@@ -7,3 +7,14 @@ The builder of the shared base wrote this list on 14 December 2026. The builder 
 3. **The Evidence Wall's sentences (W119 to W139).** `base/evidence.js` chooses the case of each of the four cards and leaves `WORDS` empty. Each case needs the writer's sentence, keyed as `'<level>.<case>'`.
 4. **Tick's paper checklist.** Tick prints lines on its paper strip (`B.tick_.print(lines)`). The base prints nothing; the lines come from the levels' briefs and the writer.
 5. **The label on the cockpit's fuel gauge.** The bunker's six gauges carry the names from the brief of Engine Fire (Heat 1, Heat 2, Pressure 1, Pressure 2, Shake 1, Shake 2), and the cockpit's screen carries "Where are we?" from the brief of Navigation Malfunction. The cockpit's fuel gauge is drawn without a label, because the builder found no label for it in the plan; the level builder passes one as the gauge's `name` if the brief or the writer gives it.
+
+## Engine Fire (level 1)
+
+The builder of Engine Fire wrote this list on 15 December 2026. It wrote no sentence that a child reads. Where a sentence is missing, the level uses the nearest written one, as listed.
+
+1. **Florence at the second warning's "Low".** The brief gives Florence's sentence for easing back to Low only in the first firing. The level uses the same sentence in the second firing: "Good. The engine is burning gently and nothing is getting worse. Now look closer. Click any gauge, the heat picture, a wire in the junction box, or Gus."
+2. **The words on "Pause" while paused.** The button keeps the word "Pause" and shows a play sign while the burn is paused. A word for carrying on (for example "Carry on") is needed.
+3. **Gus finding the clamp wet with frost** (step 12, after a stop at the second warning). The brief describes it but gives no sentence. Gus walks out and back without a bubble, and then only "Shut down and fix the fuel pipe" is offered.
+4. **Florence while Gus walks out and back.** The band keeps the last sentence (for example "What should we do? You can also keep looking first.") while Gus is out at the stand.
+5. **The heat pair in the second firing.** The level uses the in-band sentence of the first firing with the figure filled in: "Both read 66. They agree, and they are in the usual band."
+6. **Florence during the clean burn and during the second try's burns.** The level uses "The engine is at full power. All six readings are in their usual bands." once the engine lights.

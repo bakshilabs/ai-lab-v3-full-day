@@ -25,3 +25,13 @@ ls -l /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/roc
 ```
 
 What was done without it: the picture script `base/shoot.mjs` had already reported each of the nine pictures as saved at 1280 by 720 with no page errors, with its size in kilobytes, and made `sheet.jpg`. The builder did not look at the files again in another way.
+
+## Engine Fire (level 1): reading the shared files' exports
+
+The builder of Engine Fire ran this command on the MacBook on 15 December 2026, while writing the level's steps, and the safety check refused it. The builder did not reword, repeat or work round it, and carried on with code only, using what it had already read of these files earlier the same day.
+
+```
+cd /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts && sed -n 110,210p discovery/discovery.js | grep -n "export\|o\.\w*" | head -30; grep -n "^export" rocket-base/base/record.js rocket-base/base/discoveries.js rocket-base/base/base-sound.js rocket-base/base/evidence.js; grep -n "const S = {\|^  [a-z]*:" rocket-base/base/base-sound.js | head -40
+```
+
+What it was needed for: the exact names that the discovery glass, the record and the base's sounds export. The level uses the names the builder had read earlier (`glass`, `found`, `DISCOVERIES`, `save`, `sfx`), and every sound is played through a guard so that a missing sound name cannot stop the level.

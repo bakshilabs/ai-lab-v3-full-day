@@ -11,7 +11,7 @@
 export const KEY = 'rocketbase.v1';
 export const SHAPES = {
   patch: { checked: false, shape: "the colour and the mission patch chosen in the opening: { colour, patch } (to be checked against the brief)" },
-  engine: { checked: false, shape: "{ firings: { A: { result, fixed }, B: { result, fixed } }, tries } (to be checked against the brief)" },
+  engine: { checked: true, shape: "{ a: { response, looked: [...], action, heat2 }, b: { response, looked: [...], action, triedSwap, damage }, clean, first: { aLooked, bFixedBeforeCrack, damage }, last: { aLooked, bFixedBeforeCrack, damage }, tries }" },
   shake: { checked: false, shape: "{ braces: [part], held, loose: [part], tries } (to be checked against the brief)" },
   nav: { checked: true, shape: "{ solved: [{ trouble, tries }], double: { taped: [source], handedOver }, first, last: { solvedCount, handedOver }, tries }" },
   abort: { checked: false, shape: "{ board: { socket: response }, safe, goesOn, tries } (to be checked against the brief)" },
@@ -20,7 +20,9 @@ export const SHAPES = {
 };
 const READY = {
   patch: { colour: 'teal', patch: 'kestrel' },   // as the sample pictures use
-  engine: { firings: { A: { result: 'whole', fixed: 'sensor' }, B: { result: 'whole', fixed: 'clamp' } }, tries: 1 },
+  // the brief's ready-made value: both responses low, A swap, B fix, heat2 90, triedSwap false, damage false, clean true (checked by the Engine Fire builder)
+  engine: { a: { response: 'low', looked: ['heat', 'plug2', 'gus'], action: 'swap', heat2: 90 }, b: { response: 'low', looked: ['shake', 'heatpic'], action: 'fix', triedSwap: false, damage: false }, clean: true,
+    first: { aLooked: true, bFixedBeforeCrack: true, damage: false }, last: { aLooked: true, bFixedBeforeCrack: true, damage: false }, tries: 1 },
   shake: { braces: ['antennaDish', 'solarHinge', 'pipeBracket', 'boltRing'], held: 8, loose: [], tries: 1 },
   // the brief gives `solved` and `double` exactly; `first`, `last` and `tries` here are the builder's reading of them (first: none recorded)
   nav: { solved: [{ trouble: 'gyro', tries: 1 }, { trouble: 'route', tries: 2 }], double: { taped: ['gyro', 'star'], handedOver: true }, first: null, last: { solvedCount: 2, handedOver: true }, tries: 1 },
