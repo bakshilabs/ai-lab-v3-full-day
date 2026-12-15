@@ -327,6 +327,11 @@ const PATH = {
       } else { // the answers Florence means
         await answer(q.right, `the answer meant (${q.ids[q.right]})`); await sleep(1400); await shot(page, `supper-q${q.slot + 1}-the-answer-meant`); want[q.slot] = q.ids[q.right]; await c('qsun'); }
       if (!last) await sleep(300); }
+    // (15 Dec 2026) the fact card now comes inside the level, after the three questions and before the teacher's question (level.js stepQuiz): when it
+    // shows, it is looked at and kept with "Keep the card", as a child would
+    await H.until(() => window.farm.step === 'question' || !!(document.querySelector('.disc-shade-card .disc-keep') || {}).offsetWidth, "the fact card or the teacher's question", 30);
+    { const kb = await H.E(() => { const e = document.querySelector('.disc-shade-card .disc-keep'); if (!e || !e.offsetWidth) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; });
+      if (kb) { await sleep(1200); await shot(page, `supper-the-fact-card${tag}`); await H.click(kb, 'Keep the card'); await H.until(() => !document.querySelector('.disc-shade-card'), 'the fact card to close', 20); log('the fact card was kept, in the level'); } }
     await H.until(() => window.farm.step === 'question', "the teacher's question", 20); await sleep(2600); await shot(page, `supper-question${tag}`);
     const sup = await H.E(() => { let r = window.farm.record(); if (typeof r === 'string') { try { r = JSON.parse(r); } catch (e) { r = null; } } return r && r.supper; });
     const clicked = await H.E(() => window.farm.quiz); if (JSON.stringify(clicked) !== JSON.stringify(want)) fail(`Harvest Supper: this play's answers are ${JSON.stringify(clicked)}, not ${JSON.stringify(want)}`);
@@ -523,14 +528,17 @@ if (MARKS) { // each level's mark before and after a change of its field, seen c
 } else if (CLOSINGS) { // route G: the two ends, the map afterwards, "My discoveries" and "Start a new game"
   OUT = path.join(PICS, 'closings'); shotN = 0; const DKEY = 'robotfarm.discovery.v1';
   const pressAt = async (page, xy, why) => { if (!xy) throw new Error(`no "${why}" on the screen`); await page.mouse.move(xy[0], xy[1], { steps: 8 }); await sleep(200); await page.mouse.down(); await sleep(60); await page.mouse.up(); };
-  const watchSaid = (fr) => fr.evaluate(() => { window.__said = []; const s = document.getElementById('say'); if (!s) return; new MutationObserver(() => { const t = s.innerText.replace(/\s+/g, ' ').trim(); if (t && window.__said[window.__said.length - 1] !== t) window.__said.push(t); }).observe(s, { childList: true, subtree: true, characterData: true }); });
+  const watchSaid = (fr) => fr.evaluate(() => { window.__said = []; const s = document.getElementById('say'); if (!s) return; new MutationObserver(() => { const t = s.innerText.replace(/\s+/g, ' ').trim(); if (window.__said[window.__said.length - 1] !== t) window.__said.push(t); }).observe(s, { childList: true, subtree: true, characterData: true }); });
   for (const full of [false, true]) { const name = full ? 'every-discovery' : 'under-three-quarters'; const { ctx, page } = await openGame('&step=6', {});
     try { const D = await page.evaluate(async () => { const m = await import('../farm/discoveries.js'), k = await import('../../discovery/discovery.js'); return { ids: m.DISCOVERIES.events.map((e) => e.id), closed: (m.DISCOVERIES.words || {}).closedCard || k.WORDS.closedCard }; });
       await page.evaluate(([k, ids, all]) => { if (all) localStorage.setItem(k, JSON.stringify({ v: 1, got: Object.fromEntries(ids.map((i) => [i, 1])), card: 0, told: 0 })); else localStorage.removeItem(k); }, [DKEY, D.ids, full]);
       const L = await level(page, 6); const H = hand(page, L); await chip(L, 6); await watchSaid(L.f); await watchSaid(page.mainFrame());
       await PATH[6](page, L, H, 'meant'); const inLevel = await L.f.evaluate(() => window.__said || []); await home(page, H, 6);
       const onMap = await page.evaluate(() => window.__said || []), led = await page.evaluate((k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, DKEY);
-      const said = [...inLevel, ...onMap].filter((t) => t.includes(D.closed.slice(0, 40))).length; log(`${name}: the ledger ${JSON.stringify(led && { card: led.card, told: led.told, found: Object.keys(led.got || {}).length })}; Florence's sentence that a card is face down said ${said} time(s)`);
+      // (15 Dec 2026) the sentence counts once each time it comes into Florence's band; it stays in the band while her next sentence is added under it
+      // (stepQuestion in levels/6-harvest-supper/level.js), and that is not a second saying
+      const has = (t) => t.includes(D.closed.slice(0, 40)), comes = (list) => list.filter((t, k) => has(t) && !(k > 0 && has(list[k - 1]))).length;
+      const said = comes(inLevel) + comes(onMap); log(`${name}: the ledger ${JSON.stringify(led && { card: led.card, told: led.told, found: Object.keys(led.got || {}).length })}; Florence's sentence that a card is face down said ${said} time(s)`);
       if (full && !(led && led.card)) fail(`${name}: the fact card did not show`); if (!full && led && led.card) fail(`${name}: the fact card showed with no discoveries`);
       if (!full && said !== 1) fail(`${name}: Florence said that a card is face down ${said} times, not once`); if (full && said) fail(`${name}: Florence said that a card is face down although the card was shown`);
       await shot(page, `${name}-back-on-the-map`);
