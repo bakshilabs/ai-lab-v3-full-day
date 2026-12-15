@@ -45,7 +45,7 @@
 .aj-count p { margin: 0 0 4px; }
 .aj-mark { display: flex; align-items: center; gap: 10px; font-size: 20px; }
 .aj-mark .mk { font-style: normal; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; color: #fff; font-size: 22px; -webkit-text-stroke: 0; text-shadow: none; }
-.aj-mark .mk.g { background: #2f9a62; } .aj-mark .mk.f { background: #8a8f99; } .aj-mark .mk.p { background: #c4473f; }
+.aj-mark .mk.g { background: #2f9a62; } .aj-mark .mk.f { background: #8a8f99; } .aj-mark .mk.p { background: #5a6478; }
 .aj-mini { left: 12px !important; top: auto !important; bottom: 12px; pointer-events: none !important; display: flex; flex-direction: column; gap: 6px; }
 .aj-minirow { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; font-size: 15px; text-shadow: 0 0 2px #1f2a44, 0 1px 3px rgba(16,22,40,.9); }
 .aj-minirow p { margin: 0; }

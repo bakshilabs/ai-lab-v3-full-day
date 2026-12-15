@@ -16,6 +16,8 @@ The two `grep` filters only shorten what is printed; the play writes its picture
 NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/smart-port/levels/1-agent-jobs/play.mjs --out=keys-1366 --size=1366x768 --at=told1,told3,row,card,result,compare,end
 ```
 
+**Run on 15 December 2026 (handover pass):** both commands above were run as written and passed (`pictures/play6/`, `pictures/keys-1366/`). After a small repair (the red fill of the cross), the next whole play, `play.mjs --out=play7` with the same filters, was refused by the safety check and has not been run.
+
 ## Container Sort (levels/2-container-sort)
 
 On 15 December 2026 the safety check refused this command. It would have changed every place in `level.js` that sets an overlay's place with `el.style.transform = \`translate(...)\`` into a call `setXY(el, \`translate(...)\`)`, so that the overlays are placed with `left` and `top`. The reason: the shared hover effect (`scale: 1.06` in `pressable/pressable.css`) also scales the `transform` translation, so a yellow button placed with `transform` jumps about 60 pixels to the right while the pointer is on it ("Ask the ship" was cut by the right edge). A helper `setXY` that reads the two numbers from the string and sets `left` and `top` would also have to be added near the top of `level.js`. The builder did not make this change in any other form; it used a smaller repair in `level.css` instead (no `scale` on hover for the overlays placed with `transform`), which keeps the lift of 4 pixels but not the growth.
@@ -23,6 +25,8 @@ On 15 December 2026 the safety check refused this command. It would have changed
 ```
 perl -pi -e 's/([\w.]+)\.style\.transform = (`translate\([^`]*`)/setXY($1, $2)/g' /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/smart-port/levels/2-container-sort/level.js && grep -c "setXY(" /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/smart-port/levels/2-container-sort/level.js && grep -n "style.transform" /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/smart-port/levels/2-container-sort/level.js
 ```
+
+**Not run in the handover pass (15 December 2026):** this command changes code, the builder had already made a smaller repair in `level.css`, and the main session asked only for a look at Container Sort's last contact sheet. It stays here for a decision.
 
 ## Crane Scheduler (levels/3-crane-scheduler)
 
@@ -41,5 +45,7 @@ NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Use
 ```
 NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/smart-port/levels/3-crane-scheduler/play.mjs --out=keys-1366 --size=1366x768 --at=lists,told3,plan1,plan10,card,lowwater,result,board
 ```
+
+**Run on 15 December 2026 (handover pass):** the repair command, the whole play `run2` and the key screens `keys-1366` were all run as written. Two further repairs followed, played as `run3` and `run4`; see the level's `NOTES.md`.
 
 Changes made in code after `run1` and before the refusal, which no picture has shown yet: the camera turned about 5 degrees to the west, so that the West berth is clear of Marla and Finn; Marla, Finn and the tide board moved on the shed roof; a smaller roof wing; the cab rings a little lower, away from the strip; the hour shortened to fit in 4 seconds; the card moved up, away from the discovery note at the bottom left; new views in the spyglass for Jonah (from the side, so that his face shows) and for the Port Board (from the north-east, past crane A).

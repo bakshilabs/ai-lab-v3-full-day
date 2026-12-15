@@ -270,11 +270,16 @@ function layout() { requestAnimationFrame(layout); const vw = view.clientWidth, 
   if (!bub.hidden) setXY(bub, vw - bub.offsetWidth - 16, 252);
   if (!muddleWords.hidden) { const [x, y] = Wd.toView([0, 9.5, RAIL_Z]); setXY(muddleWords, x - muddleWords.offsetWidth / 2, y - muddleWords.offsetHeight / 2); }
   // the card at the bottom middle of the picture, over the apron, under the squares and the cabs
-  setXY(card, (vw - card.offsetWidth) / 2, Math.round(vh * 0.47));
+  // (handover pass: at 0.47 of the height the card lay over the tide board and the buffers, which are targets; it now sits at the foot of
+  //  the picture, clear of the discovery slip at the bottom left)
+  setXY(card, Math.max((vw - card.offsetWidth) / 2, 470), vh - card.offsetHeight - 16);
   if (!resWords.hidden) { const ls = resWords.querySelectorAll('.cr-line'); const bx = { star: BERTHS.East.x, otter: BERTHS.Middle.x, puffin: BERTHS.West.x };
     resWords.style.left = '0px'; resWords.style.top = '0px';
-    ls.forEach((p) => { const k = p.dataset.ship; let x, y; if (k) { [x, y] = Wd.toView([bx[k], 0.4, QUAY_EDGE - 0.6]); y += 18; } else { [x, y] = Wd.toView([0, 0.5, RAIL_Z - 5.5]); } p.style.left = `${Math.round(Math.max(8, Math.min(vw - p.offsetWidth - 8, x - p.offsetWidth / 2)))}px`; p.style.top = `${Math.round(y)}px`; }); }
-  if (!marks.hidden) setXY(marks, (vw - marks.offsetWidth) / 2, vh - marks.offsetHeight - 16); }
+    // (handover pass: a ship's line never rises into the strip, or into the pale strip of the last plan above it)
+    const stripFoot = (stripPale.hidden ? 6 : 6 + 92) + strip.offsetHeight + 8;
+    ls.forEach((p) => { const k = p.dataset.ship; let x, y; if (k) { [x, y] = Wd.toView([bx[k], 11, QUAY_EDGE + 4]); y = Math.max(y - p.offsetHeight, stripFoot); } else { [x, y] = Wd.toView([-4, 0.5, RAIL_Z - 7]); } p.style.left = `${Math.round(Math.max(8, Math.min(vw - p.offsetWidth - 8, x - p.offsetWidth / 2)))}px`; p.style.top = `${Math.round(y)}px`; }); }
+  // (handover pass: the marks keep clear of the discovery slip at the bottom left)
+  if (!marks.hidden) setXY(marks, Math.max((vw - marks.offsetWidth) / 2, 470), vh - marks.offsetHeight - 16); }
 requestAnimationFrame(layout);
 
 // ---- the muddle: what happened when each agent booked the cranes alone (a fixed scene of 8 seconds, not a result of the numbers) ----------------

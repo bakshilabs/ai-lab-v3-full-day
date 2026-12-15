@@ -26,6 +26,19 @@ The first follows the brief's sample path with the mouse and checks, on the way:
 
 After play5 two repairs were made and seen only in single pictures (`pictures/cab4`): the cab view now looks inland from high over the water, and the plates on agents carry their names and are pushed apart so that none covers another. The whole play after these repairs (`play6`) and the pictures at 1366 by 768 were refused by the safety check and are written in `../../HANDOVER.md`.
 
+## Handover pass (15 December 2026)
+
+The handed-over whole play `play6` was run as written and passed: no problems and no page errors; Florence's count and the white words agreed on all three tries (2, 5 and 6 of 6); the three discoveries came once each and not again on the second play, which offered "Skip the instructions". Its sheet is `pictures/play6/sheet.jpg`. The key screens at 1366 by 768 were then taken with the handed-over command (`pictures/keys-1366/sheet.jpg`): no problems and no page errors, never more than one turning outline, and all words whole.
+
+One repair was made after `play6`: the cross of the mark had a red fill (`#c4473f`), which the direction forbids; it now has the slate fill that Container Sort and Crane Scheduler use (`#5a6478`), in `level.css`. The whole play after this repair (`play7`) was refused by the Mac's safety check and was not run, so the repair has not been seen in a picture.
+
+What the pictures still show:
+
+- In `play6` the third trial hour took 79 seconds at double speed (the first two took 13 and 25), where `play5` took under 5. The Mac was shared with about twelve builders at the time, so this may be load, but it was not checked.
+- When the third result shows, the discovery slip at the top left covers the count and the mark ("6 of 6 boxes..." and "The boxes got through") while it is up.
+- When three earlier tries are listed, the band grows taller and the picture shrinks (from about 530 to about 485 pixels high at 1280 by 720), against the rule that the picture keeps its size.
+- The cab view's spyglass (pictures 08, 12 and 17) still shows dark close-ups.
+
 ## The four questions
 
 1. **Is the level long enough?** Yes for its part of the hour. A child reads three short pages, meets the agents through their cards, moves nine tags, watches an hour of about twelve seconds, reads the evidence and the hand-off cards, and usually tries two or three teams. That is about eight to ten minutes.
