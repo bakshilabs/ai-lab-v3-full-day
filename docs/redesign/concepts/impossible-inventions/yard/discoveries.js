@@ -19,7 +19,10 @@ export const DISCOVERIES = {
   game: 'impossible-inventions',
   key: 'inventions.discovery.v1',
   events: [
-    E('brief.need', 1, 5, 'notice'), E('brief.compare', 1, 5, 'test'), E('brief.solvable', 1, 10, 'improve'),
+    // Crazy Brief: the writer's words, WORDS-WRITTEN.md items 47 to 52 (filled in by the builder of Crazy Brief, 14 December 2026)
+    { ...E('brief.need', 1, 5, 'notice'), why: 'You looked closely at Pickle and worked out who needs help and what he needs.', clue: 'Look closely at who is stuck at the foot of the stairs before you set the reels.' },
+    { ...E('brief.compare', 1, 5, 'test'), why: 'You changed the rules, pulled the lever again and saw Popper’s idea change.', clue: 'Pull the lever with one set of rules, and again with another. Then look at the two ideas side by side.' },
+    { ...E('brief.solvable', 1, 10, 'improve'), why: 'You wrote a brief whose rules came from what Pickle and his neighbours need.', clue: 'Some rules are only other people’s wishes. Look at the things with rings before you choose your rules.' },
     E('storm.assume', 2, 5, 'notice'), E('storm.combine', 2, 5, 'test'), E('storm.reject', 2, 10, 'improve'),
     E('build.inspect', 3, 5, 'notice'), E('build.test', 3, 5, 'test'), E('build.revise', 3, 10, 'improve'),
     E('crash.inspect', 4, 5, 'notice'), E('crash.test', 4, 5, 'test'), E('crash.improve', 4, 10, 'improve'),

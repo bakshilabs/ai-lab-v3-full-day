@@ -1,0 +1,4 @@
+[
+  { "name": "look", "at": "look" },
+  { "name": "three", "at": "three", "wait": 4000 }
+]

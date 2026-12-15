@@ -1,0 +1,93 @@
+/* Crazy Brief (levels/1-crazy-brief/BRIEF.md): the things of this level that lie over the picture. Yellow only on what can be pressed;
+   words on the picture are white with a thin dark edge; paper (tickets, tags, the vet's card, speech) is pale with no yellow and no button shadow. */
+html, body { background: #1b2340; }
+/* the band keeps one height in every step (three lines of Florence's words), so that the picture never changes size */
+.band { height: 200px; min-height: 200px; align-items: center; }
+.say { font-size: 19px; line-height: 1.28; max-width: 760px; }
+.say p { margin: 0 0 4px; }
+.tray { flex-wrap: nowrap; }
+.trial { display: none !important; }
+
+/* ---- the layer over the picture ---- */
+#ii { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }
+#ii > * { position: absolute; }
+.ii-told { color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7); font-weight: 800; pointer-events: none; white-space: nowrap; }
+
+/* a yellow ring round a thing in the picture that can be looked at: a ring with a dark edge, empty in the middle so the thing shows through */
+.ii-ring { width: 74px; height: 74px; margin: -37px 0 0 -37px; border-radius: 50%; border: 6px solid var(--ui-sun, #ffd23f); background: transparent; padding: 0;
+  box-shadow: 0 0 0 2px #26355e, inset 0 0 0 2px #26355e, 0 4px 0 rgba(20,28,48,.55); cursor: pointer; pointer-events: auto; transition: transform 120ms; }
+.ii-ring:hover { transform: scale(1.08); }
+.ii-ring:active { transform: scale(.96); }
+.ii-ring.big { width: 92px; height: 92px; margin: -46px 0 0 -46px; }
+.ii-ring.small { width: 60px; height: 60px; margin: -30px 0 0 -30px; }
+.ii-ring.off { visibility: hidden; }
+
+/* ---- the Brief Board: chalk words, two reels and three clips, laid over the board's chalk face ---- */
+.ii-board { pointer-events: none; display: flex; flex-direction: column; align-items: stretch; gap: 3px; padding: 6px 10px; box-sizing: border-box; color: #eef3ea; }
+.ii-board .lab { font: 800 18px/1.1 "Trebuchet MS", system-ui, sans-serif; color: #f1f5ec; letter-spacing: .3px; text-shadow: 0 0 1px rgba(255,255,255,.4); }
+.ii-reel { display: grid; grid-template-columns: 1fr 52px; grid-template-rows: auto auto; gap: 4px 8px; align-items: center; }
+.ii-reel .ii-arrow.up { grid-column: 2; grid-row: 1; } .ii-reel .ii-arrow.down { grid-column: 2; grid-row: 2; } .ii-reel .ii-win { grid-column: 1; grid-row: 1 / 3; align-self: stretch; display: grid; place-items: center; }
+.ii-arrow { width: 52px; height: 26px; padding: 0; border-radius: 10px; display: grid; place-items: center; pointer-events: auto; position: relative;
+  background: var(--ui-sun, #ffd23f); border: 3px solid #26355e; box-shadow: 0 4px 0 #26355e; cursor: pointer; }
+.ii-arrow svg { width: 22px; height: 16px; display: block; }
+.ii-arrow:hover { background: #ffdc78; }
+.ii-arrow:active { box-shadow: 0 0 0 #26355e; transform: translateY(4px); }
+.ii-win { width: 100%; min-height: 40px; box-sizing: border-box; padding: 6px 8px; border-radius: 6px; background: #fbf5e6; color: #26355e; text-align: center;
+  font: 800 18px/1.15 "Trebuchet MS", system-ui, sans-serif; box-shadow: inset 0 3px 0 rgba(0,0,0,.18); overflow: hidden; position: relative; }
+.ii-win span { display: block; }
+.ii-win.turn span { animation: iiTurn .26s ease-out; }
+@keyframes iiTurn { from { transform: translateY(-70%); opacity: 0; } to { transform: none; opacity: 1; } }
+.ii-win.q { color: #8a7a62; }
+.ii-clips { display: flex; flex-direction: column; gap: 3px; }
+.ii-clip { position: relative; min-height: 62px; box-sizing: border-box; padding-left: 26px; display: flex; align-items: center; }
+.ii-clip::before { content: ''; position: absolute; left: 4px; top: 50%; width: 14px; height: 30px; margin-top: -15px; border: 3px solid #c8cdd4; border-radius: 8px; box-sizing: border-box; }
+.ii-clip.empty::after { content: ''; position: absolute; left: 28px; right: 6px; top: 50%; border-top: 2px dashed rgba(238,243,234,.45); }
+
+/* the rule tickets: paper with a small drawing; once they can be clipped (step 4) each stands on a yellow plate */
+.ii-tk { width: 150px; padding: 0; border: 0; background: none; text-align: left; position: relative; pointer-events: none; transition: none; }
+.ii-tk .paper { display: flex; align-items: center; gap: 6px; min-height: 44px; box-sizing: border-box; padding: 4px 7px 4px 5px; background: #fffdf6; border: 1px dashed #c9b89a; border-radius: 3px;
+  font: 700 13px/1.18 "Trebuchet MS", system-ui, sans-serif; color: #26355e; box-shadow: 0 2px 3px rgba(20,28,48,.25); }
+.ii-tk .paper svg { flex: 0 0 22px; width: 22px; height: 22px; }
+.ii-tk.plated { padding: 5px; background: var(--ui-sun, #ffd23f); border: 3px solid #26355e; border-radius: 10px; box-shadow: 0 4px 0 #26355e; cursor: pointer; pointer-events: auto; }
+.ii-tk.plated .paper { box-shadow: none; }
+.ii-tk.plated:hover { background: #ffdc78; }
+.ii-tk.plated:active { box-shadow: 0 0 0 #26355e; transform: translateY(4px); }
+.ii-tk.rattle { animation: iiRattle .4s linear; }
+@keyframes iiRattle { 0%,100% { translate: 0 0; } 20% { translate: -4px 0; } 40% { translate: 4px 0; } 60% { translate: -3px 0; } 80% { translate: 3px 0; } }
+.ii-hook { width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #3a3f4a; box-shadow: 0 1px 0 rgba(255,255,255,.35); pointer-events: none; }
+.ii-board .ii-tk { width: 100%; }
+
+/* the line of light that runs along the board while Popper reads it */
+.ii-sweep { height: 10px; border-radius: 5px; background: linear-gradient(90deg, rgba(255,250,220,0), #fffbe6 30%, #fffbe6 70%, rgba(255,250,220,0));
+  box-shadow: 0 0 18px 6px rgba(255,246,200,.7); pointer-events: none; opacity: 0; }
+
+/* ---- the samples on Popper's shelf: a plain label, the ticket and three fact tags (all paper, none pressable) ---- */
+.ii-lab { font-size: 18px; }
+.ii-samp { width: 124px; display: flex; flex-direction: column; gap: 3px; pointer-events: none; }
+.ii-sticket { background: #fbf3e2; border-radius: 3px; padding: 4px 6px; font: 600 14px/1.18 "Trebuchet MS", system-ui, sans-serif; color: #26355e; box-shadow: 0 2px 3px rgba(20,28,48,.3);
+  border-top: 4px solid #d8473a; }
+.ii-sticket b { display: block; font-weight: 800; font-size: 14px; }
+.ii-sticket i { display: block; font-style: normal; color: #b23a30; font-weight: 800; }
+.ii-tags { display: flex; flex-direction: column; gap: 2px; }
+.ii-tag { display: flex; align-items: center; gap: 5px; background: #f6f1e6; border-radius: 2px; padding: 1px 6px 1px 3px; font: 700 14px/1.2 "Trebuchet MS", system-ui, sans-serif; color: #26355e;
+  box-shadow: 0 1px 2px rgba(20,28,48,.3); }
+.ii-tag svg { flex: 0 0 18px; width: 18px; height: 18px; }
+.ii-tag.changed { animation: iiTag .9s ease-out 2; }
+@keyframes iiTag { 0%,100% { transform: none; } 30% { transform: scale(1.08) rotate(-2deg); } }
+
+/* ---- speech: a pale ground with a small tail towards the speaker, no outline ---- */
+.ii-bub { max-width: 300px; padding: 9px 13px; border-radius: 14px; background: #fffdf7; color: #26355e; font: 700 17px/1.28 "Trebuchet MS", system-ui, sans-serif;
+  box-shadow: 0 3px 8px rgba(20,28,48,.28); pointer-events: none; transform-origin: 50% 100%; animation: iiPop .22s ease-out; }
+.ii-bub::after { content: ''; position: absolute; left: var(--tail, 50%); bottom: -11px; margin-left: -10px; border: 11px solid transparent; border-bottom: 0; border-top-color: #fffdf7; }
+.ii-bub.wide { max-width: 360px; }
+.ii-bub b { display: block; font-size: 14px; color: #7a6a58; font-weight: 800; margin-bottom: 2px; }
+@keyframes iiPop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---- the vet's card, turned to face the child, large ---- */
+.ii-vet { width: 230px; padding: 10px 12px 12px; background: #fbf8f0; border-radius: 4px; box-shadow: 0 6px 14px rgba(20,28,48,.35); color: #26355e; pointer-events: none;
+  font: 800 17px/1.25 "Trebuchet MS", system-ui, sans-serif; text-align: center; border-top: 5px solid #26355e; animation: iiSwing .5s ease-out; transform-origin: 50% 0; }
+.ii-vet svg { width: 190px; height: 76px; display: block; margin: 2px auto 6px; }
+@keyframes iiSwing { 0% { transform: perspective(600px) rotateY(80deg) scale(.4); opacity: 0; } 60% { transform: perspective(600px) rotateY(-12deg) scale(1.02); opacity: 1; } 100% { transform: none; } }
+
+/* ---- the cream card that slides out of the board (step 6) ---- */
+.ii-card { transition: left .9s cubic-bezier(.3,.8,.3,1), top .9s cubic-bezier(.3,.8,.3,1), transform .9s; }
