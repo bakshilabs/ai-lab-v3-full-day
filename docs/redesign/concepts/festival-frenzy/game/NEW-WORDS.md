@@ -45,3 +45,15 @@ The brief gives these only as examples. The level fills them in from the results
 - Step 13 when two or three visitors still sit down: "Each of them has a route now. Ines and Wren still have to sit down before the end. You can come back and change it."
 - Step 13 when nobody sits down but someone has fewer than 10 smiles: "Each of them has a route now. You can come back and change it."
 - Missing: Wren's words about Bo going to the Pixel Tent "for the fifth time" in step 13. The level shows Bo running and nobody speaks.
+
+## The Bubble: sentences the level makes in the brief's pattern
+
+The brief gives these only as examples. The level fills them in from the hour (`levels/3-the-bubble/words.js`), and `words-check.mjs` shows that the brief's own examples come out word for word. These are the forms it can show that the brief does not give word for word, and two sentences it needs that the brief does not give at all. The writer may want to confirm or replace them.
+
+- Step 2, a place's card for each of the four places: "{The place}. Bo's {kind} jar is empty, so Tip has never shown him this." and, for food, "{The place}. Bo's food jar has 1 marble, far fewer than his games jar, so Tip does not show him this." (the brief gives the Climbing Wall and the Pizza Wheel).
+- Step 7 when a new favourite is found: "Bo got {n} smiles of 24. He still had {number word} game tent(s), and he found {the place}, which he loves."
+- Missing, step 7: a sentence for an hour in which something new was tried, nothing new was loved, and most visits were not things he does not care for. The level shows "Bo got {n} smiles of 24. He found nothing new that he loved." (for example the food and sport windows at "2 in 4 new" find the Climbing Wall, but "1 in 4 new" with the food window alone does not).
+- Step 8, a why card for a game tent: "This was the {first to eighth} game tent. Tip picked it because the games jar is full." followed, from the third game tent on, by "Bo has had enough of games for now, and Tip does not count that."
+- Step 9, when Tip's jar for a kind gains its first marbles: "Tip has put marbles in Bo's {kind} jar. It could only learn that because you let {kind} in."
+- Missing, step 11: a closing sentence for a bubble with a window in which nothing new was loved. The level shows "Bo's bubble has a window now." and then "Listen. Something is happening at the Little Stage."
+- After "Change the bubble and try again", Florence's standing sentence is the window sentence ("Now turn the wheel...") when a window is open, and the step 1 standing sentence ("Click the pale places outside...") when none is.

@@ -1,0 +1,82 @@
+/* The Bubble (levels/3-the-bubble/BRIEF.md): what lies over the picture. Yellow only on what can be pressed; words that only tell are white with
+   a thin dark edge and have no box; the card and the tags are paper, the wheel and the rail are wood. */
+html, body { background: #1b2340; }
+.band { height: 190px; min-height: 190px; }
+.say { font-size: 19px; line-height: 1.3; }
+.say p { animation: fadeUp .35s ease both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+#label { display: none !important; }
+#ov { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+#ov > * { position: absolute; }
+#ov [hidden] { display: none !important; }
+.told { color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7); font: 800 17px/1.25 var(--ui-body); pointer-events: auto; white-space: nowrap; }
+.act-sp { flex: 1 1 auto; }
+
+/* ---- the pale places: a thin yellow ring that is still; the open windows: a thin yellow ring at the window's edge ---- */
+.ring { width: 110px; height: 110px; margin: -55px 0 0 -55px; border-radius: 50%; border: 4px solid var(--ui-sun); box-shadow: 0 0 0 2px rgba(29,36,51,.75), inset 0 0 0 2px rgba(29,36,51,.45); background: transparent; padding: 0; cursor: pointer; pointer-events: auto; }
+.ring.win { border-width: 4px; }
+.ring:focus-visible { outline: 3px solid #1d2433; }
+/* the paper tag on a window's edge: the kind's picture sign and its name */
+.tag { display: flex; align-items: center; gap: 6px; padding: 5px 10px 5px 8px; background: #fbf6ec; color: #1d2433; border-radius: 4px 10px 10px 4px; font: 800 16px/1 var(--ui-body); box-shadow: 0 4px 10px rgba(20,24,40,.25); pointer-events: none; transform-origin: 0 50%; animation: tagSwing 2.8s ease-in-out infinite; }
+.tag::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #c9b9a2; box-shadow: inset 0 0 0 2px #8a7a62; margin-right: 2px; }
+.tag svg { width: 22px; height: 22px; }
+@keyframes tagSwing { 0%, 100% { rotate: -3deg; } 50% { rotate: 3deg; } }
+
+/* ---- the card of a pale place: paper, with a clear picture of the place in colour, its sentence and one yellow button ---- */
+.card { width: 330px; padding: 12px 14px 14px; background: #fbf6ec; color: #1d2433; border-radius: 14px; box-shadow: 0 12px 30px rgba(20,24,40,.3); pointer-events: auto; display: flex; flex-direction: column; gap: 10px; z-index: 12; }
+.card canvas { width: 302px; height: 150px; border-radius: 9px; display: block; background: #cfd8e6; }
+.card p { margin: 0; font: 600 17px/1.32 var(--ui-body); }
+.card .btn { align-self: flex-start; }
+.card.small { width: auto; padding: 10px; }
+
+/* ---- the wheel: a wooden wheel with a yellow rim on a post, with its four notches painted on the board ---- */
+.dial { width: 300px; height: 248px; pointer-events: none; }
+.dial svg.board { position: absolute; inset: 0; width: 300px; height: 248px; pointer-events: none; }
+.dial .wheel { position: absolute; width: 150px; height: 150px; left: 128px; top: 76px; border-radius: 50%; padding: 0; border: none; background: transparent; cursor: grab; pointer-events: auto; touch-action: none; }
+.dial .wheel svg { width: 150px; height: 150px; display: block; transition: transform .22s cubic-bezier(.3,1.4,.5,1); }
+.dial .wheel.drag svg { transition: none; } .dial .wheel.drag { cursor: grabbing; }
+.dial .notch { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px 6px; background: transparent; border: none; color: #4a2e14; font: 800 15px/1.05 var(--ui-body); cursor: pointer; pointer-events: auto; white-space: nowrap; border-radius: 8px; }
+.dial .notch svg { width: 38px; height: 12px; }
+.dial .notch.on { color: #1d2433; text-decoration: underline 3px #1d2433; text-underline-offset: 3px; }
+.dial.spring .wheel svg { animation: spring .5s ease-out; } @keyframes spring { 30% { rotate: 14deg; } 60% { rotate: -6deg; } }
+
+/* ---- the rail along the bottom: eight round hollows under the words "Bo's next hour" ---- */
+.rail { left: 50%; bottom: 6px; width: 560px; margin-left: -280px; height: 84px; pointer-events: none; }
+.rail .wood { position: absolute; inset: 14px 0 0 0; border-radius: 14px; background: linear-gradient(#c9a26a, #a77e4c); box-shadow: inset 0 3px 0 rgba(255,255,255,.25), 0 6px 14px rgba(20,24,40,.35); }
+.rail .holes { position: absolute; left: 22px; top: 18px; display: flex; gap: 12px; }
+.rail .hole { position: relative; width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #6f5230 0 55%, #84623a 70%); box-shadow: inset 0 4px 6px rgba(0,0,0,.45); }
+.rail .hole .sm { position: absolute; left: 50%; bottom: -12px; transform: translateX(-50%); display: flex; gap: 3px; }
+.rail .hole .sm i { width: 9px; height: 9px; border-radius: 50%; background: #e2465e; box-shadow: 0 0 0 1.5px #fbf6ec; }
+.rail .name { position: absolute; left: 6px; top: -16px; }
+.token { position: absolute; left: 0; top: 0; width: 52px; height: 52px; border-radius: 50%; padding: 0; border: none; background: transparent; pointer-events: auto; }
+.token svg { width: 52px; height: 52px; display: block; }
+.token.ringed { box-shadow: 0 0 0 3px var(--ui-sun), 0 0 0 5px rgba(29,36,51,.8); cursor: pointer; }
+.token.drop { animation: drop .45s cubic-bezier(.4,1.6,.6,1) both; } @keyframes drop { from { transform: translateY(-70px) scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
+.lines { left: 50%; transform: translateX(-50%); bottom: 124px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; pointer-events: none; }
+.lines .ln { display: flex; align-items: center; gap: 8px; pointer-events: auto; }
+.lines .mark { flex: none; width: 26px; height: 26px; font-size: 16px; opacity: 0; transition: opacity .3s; }
+.lines.marked .mark { opacity: 1; }
+
+/* ---- the test button in its fixed place, "Put the bubble back" beside the wheel, and the tries ---- */
+.testbtn { left: 16px; bottom: 16px; pointer-events: auto; }
+.putback { pointer-events: auto; }
+.putback.btn, .use.btn { min-height: 48px; padding: 6px 14px; font-size: 17px; }
+.tries { left: 16px; bottom: 84px; display: flex; flex-direction: column; gap: 6px; pointer-events: none; max-width: 214px; }
+.tries .row { display: flex; flex-wrap: wrap; gap: 6px; max-width: 214px; }
+.tries .try { display: flex; flex-direction: column; gap: 3px; padding: 5px 6px; border-radius: 9px; border: 3px solid var(--ui-sun); background: #fbf6ec; box-shadow: 0 0 0 2px #1d2433; cursor: pointer; pointer-events: auto; }
+.tries .try .toks { display: grid; grid-template-columns: repeat(4, 17px); gap: 1px; } .tries .try .toks svg { width: 17px; height: 17px; }
+.tries .try .set { display: flex; align-items: center; gap: 4px; } .tries .try .set svg.dots { width: 34px; height: 11px; } .tries .try .set svg.k { width: 16px; height: 16px; }
+.tries .try.now { background: #e3eaf5; }
+.tries .use { pointer-events: auto; align-self: flex-start; }
+
+/* ---- a person's speech: a pale ground with a small tail towards the speaker, no dark outline ---- */
+.bub { max-width: 280px; padding: 10px 14px; background: #fffdf6; border-radius: 16px; font: 700 18px/1.3 var(--ui-body); color: #1d2433; box-shadow: 0 6px 16px rgba(20,24,40,.22); pointer-events: none; white-space: nowrap; }
+.bub::after { content: ''; position: absolute; top: 22px; left: -18px; border: 10px solid transparent; border-right-color: #fffdf6; }
+.bub.r::after { left: auto; right: -18px; border-right-color: transparent; border-left-color: #fffdf6; }
+
+/* ---- the why card is the ground's (why.js); the marbles that fly, the soft wipe of Bo's hour ---- */
+.marble { left: 0; top: 0; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset -3px -4px 0 rgba(0,0,0,.18), inset 3px 3px 0 rgba(255,255,255,.35), 0 3px 6px rgba(20,24,40,.35); z-index: 8; pointer-events: none; }
+.wipe { inset: 0; pointer-events: none; z-index: 2; opacity: 0; background: linear-gradient(100deg, rgba(255,250,240,0) 0%, rgba(255,250,240,.96) 18%, rgba(240,230,255,.96) 50%, rgba(220,246,250,.96) 82%, rgba(255,250,240,0) 100%); background-size: 260% 100%; }
+.wipe.go { animation: wipe .5s ease-in-out both; } .wipe.fast { animation-duration: .3s; }
+@keyframes wipe { 0% { opacity: 1; background-position: 120% 0; } 50% { opacity: 1; background-position: 50% 0; } 100% { opacity: 0; background-position: -20% 0; } }
+.fade { inset: 0; background: #fff8ea; opacity: 0; pointer-events: none; z-index: 20; }
