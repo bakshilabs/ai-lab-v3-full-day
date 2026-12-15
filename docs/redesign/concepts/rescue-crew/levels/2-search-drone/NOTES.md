@@ -18,3 +18,7 @@
 4. The opening only briefly shows the rescue team.
 5. Several sentences are made from the brief's patterns until the writer supplies them (`../../game/NEW-WORDS.md`), and marks 2 and 5 have no "look closer" sentence.
 6. `sourceCard` is imported in `level.js` but no longer used.
+
+## Handover pass (15 Dec 2026)
+
+Nothing in this level was played or changed in this pass. The Mac's safety check refused the first two handed-over commands, exactly as written in `../../HANDOVER.md` (`--run=a4 --at=family` and `--run=p6`), and they were not reworded or retried. The family scene's new framing, the full play after the last camera changes, the `--second` play and the key screens at 1366 by 768 are therefore still unseen, and the list above still stands. The last full play that ran is still p5 (`pictures/p5/sheet.jpg`).

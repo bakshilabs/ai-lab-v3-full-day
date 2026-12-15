@@ -189,20 +189,21 @@ function place() {
     const [bx, by] = bpos(id);
     const c = cards[id]; if (!c.hidden) setXY(c, bx, by - 54, 'b');
     for (const i of [0, 1]) { const d = docks[id][i], show = placing && act.includes(id); on(d, show); if (show) { const [x, y] = dockPos(id, i); setXY(d, x, y); } }
-    if (!flags[id].hidden) setXY(flags[id], bx + 54, by - 26);
-    if (!waits[id].hidden) setXY(waits[id], bx - 58, by - 20);
+    // handover pass: at 54 and 58 pixels a flag's time ran under the next place's waiting figure (pictures/a1/mark1.jpg)
+    if (!flags[id].hidden) setXY(flags[id], bx + 40, by - 26);
+    if (!waits[id].hidden) setXY(waits[id], bx - 40, by - 20);
   }
   // the pieces: where they belong, or on their way there
   for (const p of PIECES) { let [x, y] = homeOf(p); const a = ST.anim[p];
     if (a) { const k = clamp((now - a.t0) / a.ms, 0, 1); if (k >= 1) delete ST.anim[p]; else { const e = ease(k); x = a.from[0] + (x - a.from[0]) * e; y = a.from[1] + (y - a.from[1]) * e - Math.sin(Math.PI * k) * 26; } }
     const b = pieces[p]; setXY(b, x, y); b.dataset.at = ST.at[p].kind;
-    const t = tabs[p], tabOn = ST.at[p].kind === 'tray' && placing && !ST.anim[p]; on(t, tabOn); if (tabOn) setXY(t, x + 36, y - 30);
+    const t = tabs[p], tabOn = ST.at[p].kind === 'tray' && placing && !ST.anim[p]; on(t, tabOn); if (tabOn) setXY(t, x + 38, y - 24);
     const u = unders[p]; if (!u.hidden) setXY(u, clamp(x, 120, view.clientWidth - 120), y - 34, 'b'); }
   if (ST.ghosts) for (const p of PIECES) { const pl = TALLY[p], i = PIECES.filter((q) => TALLY[q] === pl).indexOf(p); const [x, y] = dockPos(pl, i); setXY(ghosts[p], x, y); }
   if (!stand.hidden) { const [x, y] = proj(X.spots.charge); setXY(stand, x, y + 14); }
   if (!slipEl.hidden) { const [x, y] = proj(X.spots.slip); setXY(slipEl, Math.min(x, view.clientWidth - 92), y); }
   if (!startB.hidden) { const [x, y] = proj(X.spots.start); setXY(startB, Math.max(x, 100), Math.min(y, view.clientHeight - 30)); }
-  if (!standLine.hidden) { const [x, y] = dockPos('pine', 0); setXY(standLine, view.clientWidth / 2, y + 44); void x; }
+  if (!standLine.hidden) { const [x, y] = dockPos('pine', 0); setXY(standLine, view.clientWidth / 2, y + 36); void x; }   // handover pass: at 44 the pieces' turn-over tabs covered the sentence
   // the dashed line from the held piece to the dock it would land on
   const target = ST.held ? nearestDock(ST.ptr, true) : null;
   if (target) { const [x, y] = dockPos(target.place, target.i); dash.setAttribute('x1', ST.ptr[0]); dash.setAttribute('y1', ST.ptr[1]); dash.setAttribute('x2', x); dash.setAttribute('y2', y); lineSvg.style.display = 'block'; }

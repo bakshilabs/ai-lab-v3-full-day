@@ -120,7 +120,10 @@ export function makeScene() {
     hidden(); pl.set(state, r);
     for (const who of Object.values(P)) if (who.root.visible) who.tick(T + 3, 0.016);   // let a wave and a smile show in the still
     V.setCentre(pl.centre, 16); V.setHour(h);
-    const c = renderer.domElement; capCam.aspect = c.width / c.height; capCam.fov = 40; capCam.position.set(...pl.eye); capCam.lookAt(...pl.at); capCam.updateProjectionMatrix(); capCam.updateMatrixWorld();
+    const c = renderer.domElement; capCam.aspect = c.width / c.height; capCam.fov = 40;
+    // handover pass: an eye or a look-point written as a plain height can end below the valley's ground, which gave flat or dark round pictures; keep both above it
+    const eyeY = Math.max(pl.eye[1], V.groundAt(pl.eye[0], pl.eye[2]) + 1.5), atY = Math.max(pl.at[1], V.groundAt(pl.at[0], pl.at[2]) + 0.6);
+    capCam.position.set(pl.eye[0], eyeY, pl.eye[2]); capCam.lookAt(pl.at[0], atY, pl.at[2]); capCam.updateProjectionMatrix(); capCam.updateMatrixWorld();
     renderer.setRenderTarget(null); renderer.render(s.scene, capCam);
     const side = Math.min(c.width, c.height); cx.drawImage(c, (c.width - side) / 2, (c.height - side) / 2, side, side, 0, 0, 300, 300);
     const url = cnv.toDataURL('image/jpeg', 0.88);

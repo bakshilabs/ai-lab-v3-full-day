@@ -1,6 +1,8 @@
 /* Triage Desk (BRIEF.md): the layer over the picture of the Call Room. Pressable things are raised and yellow; paper that only tells is plain
    paper; words on the picture are white with a thin dark edge (../../valley/click.css). Sizes are for the picture of 1280 by about 524. */
 .rc-layer { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+/* dragging a token or a card must not select the words on the cards (blue highlight seen in run r7) */
+.rc-layer, .rc-layer * { -webkit-user-select: none; user-select: none; }
 .rc-layer > * { pointer-events: auto; }
 .rc-layer > .rc-line { pointer-events: none; }
 .rc-layer [hidden] { display: none !important; }

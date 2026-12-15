@@ -53,7 +53,10 @@ async function straight(second = false) {
   await clickAt('slip', 900); await shot('tally-source'); await clickAt('overlay', 900);
   await shot('ringback-1');
   if (second) await band('[data-instruct="skip"]');
-  if (!second) { await band('[data-instruct="next"]'); await shot('ringback-2'); await band('[data-instruct="showme"]', 3600); await shot('ringback-shown'); }
+  if (!second) { await band('[data-instruct="next"]'); await shot('ringback-2'); await band('[data-instruct="showme"]', 3600);
+    // handover pass: wait until the drawn pointer has finished (in r7 and r8 the drag started while "Show me" still played, so A was never rung)
+    await page.waitForFunction(() => !document.querySelector('.ins-playing') && !document.querySelector('.rc-token.rc-ghosted'), null, { timeout: 15000 }).catch(() => { console.log('  [ringback-shown] "Show me" did not finish'); failed++; });
+    await sleep(300); await shot('ringback-shown'); }
   await drag('token', 'card:A', 900); await shot('rung-A');
   if (!second) await band('[data-instruct="last"], [data-instruct="next"]');
   await clickAt('token', 300); await clickAt('card:C', 900); await shot('rung-C');
@@ -88,7 +91,7 @@ async function straight(second = false) {
 }
 
 try {
-  if (args.at) { for (const at of String(args.at).split(',')) { const p2 = await ctx.newPage(); p2.on('pageerror', (e) => { failed++; console.log('PAGE ERROR', at, e.message); }); await p2.goto(`${URL0}?at=${at}`); await p2.waitForTimeout(['test', 'result', 'mark', 'inspect', 'again', 'end'].includes(at) ? 9000 : 3200); const f = path.join(out, `${at}.jpg`); await p2.screenshot({ path: f, type: 'jpeg', quality: 84 }); shots.push(f); console.log(at, 'saved'); await p2.close(); } }
+  if (args.at) { for (const at of String(args.at).split(',')) { const p2 = await ctx.newPage(); p2.on('pageerror', (e) => { failed++; console.log('PAGE ERROR', at, e.message); }); await p2.goto(`${URL0}?at=${at}`); await p2.waitForTimeout(['test', 'result', 'mark', 'inspect', 'again', 'end'].includes(at) ? 17000 : 4500); /* handover pass: 9 s caught the morning still running and 3.2 s the level's name still showing */ const f = path.join(out, `${at}.jpg`); await p2.screenshot({ path: f, type: 'jpeg', quality: 84 }); shots.push(f); console.log(at, 'saved'); await p2.close(); } }
   else { const first = await straight(false); if (args.second) { const before = first.got.length; const s2 = await straight(true); console.log(`  discoveries after the second play: ${s2.got.length} (first play ${before}); each id once:`, new Set(s2.got).size === s2.got.length); } }
   console.log(log.join('\n'));
   const cells = shots.map((f) => `<figure><img src="data:image/jpeg;base64,${fs.readFileSync(f).toString('base64')}"><figcaption>${path.basename(f)}</figcaption></figure>`).join('');

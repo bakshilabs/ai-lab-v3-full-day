@@ -45,6 +45,8 @@ Still to run for this level: command 4 (it writes `levels/1-triage-desk/pictures
 NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/1-triage-desk/play.mjs --run=k1366 --size=1366x768 --at=calls,ringback,hang,sidebyside,ready,mark,end
 ```
 
+**Handover pass, 15 Dec 2026:** command 4 was run as written (`r7`, no problems) and, after repairs, again as `r9` (no problems). The key-screens command was run as written (`k1366`); after a repair to the script's waiting times its rerun as `k1366b` was refused by the Mac. See `levels/1-triage-desk/NOTES.md`, "Handover pass".
+
 ## Search Drone (levels/2-search-drone)
 
 1. On 15 Dec 2026, five small replacements in `levels/2-search-drone/scene.js` (the camera of mark 2, the footprints' place, the deer's places, the sled team's stop at mark 2, and the size of the compost heap's glow), written as a short inline Python script run after a `cd` into the level's folder. The Mac's check refused it. The same five replacements were then made one by one with the ordinary editing tool, so nothing is waiting on this one. The command began:
@@ -69,6 +71,8 @@ NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Use
 ```
 
 Each run writes its pictures and `sheet.jpg` to `levels/2-search-drone/pictures/<run>/` and prints "no problems" or the list of problems at the end. The last full play that ran (p5, before the last camera changes) showed no problems; its sheet is `levels/2-search-drone/pictures/p5/sheet.jpg`.
+
+**Handover pass, 15 Dec 2026:** the first two of these (`a4 --at=family` and `p6`) were refused by the Mac exactly as written, so none of the four has run. All four are still waiting.
 
 ## Resource Board (levels/3-resource-board)
 
@@ -99,3 +103,5 @@ NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Use
 ```
 
 The first is the quickest look at the layout (single pictures by their step addresses) and should be looked at before the rest: the places on the model, the cards, the docks and the tray were placed by calculation from the camera, never from a picture, and may need moving (see `levels/3-resource-board/NOTES.md`, "What is still wrong"). Each run writes its pictures and `sheet.jpg` to `levels/3-resource-board/pictures/<run>/` and prints "no problems" or the list of problems at the end; `p1` takes about three minutes, because it leaves the first instruction page alone for 30 seconds and holds "Pause" for ten.
+
+**Handover pass, 15 Dec 2026:** run as written: `a1`, `p1` and `p3 --second`; after repairs, `p1` again as `p1b`. Refused by the Mac exactly as written: `p2 --tickfirst` and `k1 --size=1366x768 ...`; both are still waiting. No whole play passes yet; see `levels/3-resource-board/NOTES.md`, "Handover pass".

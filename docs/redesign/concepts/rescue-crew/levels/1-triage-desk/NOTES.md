@@ -25,3 +25,23 @@ The whole sample path was played at 1280 by 720 with `play.mjs` (run `r4`, conta
 5. Some sentences are made by the builder from the brief's examples (listed in `../../game/NEW-WORDS.md`) and need the writer.
 6. Brook House's blankets cannot be shown; the shared people have no blanket.
 7. A ringing telephone jiggles by the same amount whatever its size; the change that would scale it was refused and left out.
+
+## Handover pass (15 Dec 2026)
+
+The handed-over whole play was run as it stood (`--run=r7 --second`) and passed with no problems, but its pictures showed three faults, which were repaired:
+
+1. Dragging a token or a card selected the words on the cards, which then showed a blue highlight. `level.css` now sets `user-select: none` on the layer over the picture.
+2. Three of the six round pictures were flat or dark (Brook House showed a bare wall, the tree a dark blue patch, the barn a flat green wall), because their cameras were written as plain heights and ended below the valley's ground. `scene.js` (`snap`) now keeps the eye at least 1.5 above the ground and the look-point at least 0.6 above it. Brook House now shows a resident with the thermometer, and the tree shows Bo by the logs. The barn roof (place F) still shows only a flat wall: its camera is above the ground but looks straight at a wall, and choosing a new camera is a decision for the director.
+3. On the first play the token dropped on Mr Finch's card was never rung (the record held only C and F), because the play script dragged while "Show me" was still playing. `play.mjs` now waits until the drawn pointer has finished. The level itself was not changed for this.
+
+After the repairs, `--run=r8 --second` showed one new fault caused by a trial move of the result layout (the discovery slip covered the round pictures); that move was taken back. `--run=r9 --second` then passed with no problems: the record holds A, C and F, the three discoveries come in the brief's order, and the counts are 2 move-on presses, 15 decisions, a longest wait of 8.7 seconds and a first action at 7.3 seconds on the first play (3.5 on the second). Contact sheet: `pictures/r9/sheet.jpg`.
+
+The key screens at 1366 by 768 were taken once (`--run=k1366`, `pictures/k1366/sheet.jpg`). In that run "mark" and "end" caught the morning still running, and the other screens caught the level's name still showing over Tally's slip, because the script waited only 9 and 3.2 seconds. `play.mjs` now waits 17 and 4.5 seconds, but the Mac refused the run that would show it (`--run=k1366b`), so the mark and the end at 1366 by 768 have still not been seen.
+
+Still wrong after this pass:
+
+- On the result screen at 1280 by 720 the "Now we know" cards cover the lower part of the two fact papers (in `pictures/r7/22-mark.jpg` the second line of the Brook House paper is hidden). There is not enough height for the round pictures, the mark, the papers and the cards one under another; moving the round pictures up puts them under the discovery slip. How to lay these out is a decision for the director.
+- The barn's round picture (see 2 above).
+- While two cards stand side by side, the band still shows the last "Nothing happens there" sentence; the brief gives no sentence for that moment.
+- Tally's dial on the shared machine (`valley/machines.js`) is a cream face with figures round the edge and one hand, and at a glance it reads as a clock with hands. It is drawn in the shared valley, which this pass may not change.
+- Items 1, 3, 4, 5, 6 and 7 of the list above still stand.

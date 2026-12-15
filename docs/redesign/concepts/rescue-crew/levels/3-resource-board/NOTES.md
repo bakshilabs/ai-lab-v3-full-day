@@ -46,3 +46,29 @@ Presses that only move on: 3, not the brief's 2. They are "On to the second hour
 2. **Does it need more activities or scenes?** No. It has the brief's activities: turning pieces over, Tally's slip with three answers, placing by drag or by click, two hours, round pictures, the comparison and the second hour with its new place. Adding more would go beyond the brief.
 3. **Am I proud of it?** No, not yet. I cannot be proud of a level I have not seen once. The logic follows the brief closely and the shared day's results come out as the brief says they must, but whether the Snow Table is "a picture to be proud of", whether the cards stay clear of the faces and the docks, and whether a held piece sits exactly under the pointer can only be judged from pictures.
 4. **Am I impressed by the experience?** I cannot say. The design in the brief is a good one, and the code carries all of it, but an experience is judged by playing it, and nobody has.
+
+## Handover pass (15 Dec 2026)
+
+The level has now been seen and played. Runs: `--run=a1 --at=...` (single pictures, `pictures/a1/sheet.jpg`), `--run=p1` (whole play, `pictures/p1/sheet.jpg`), then after repairs `--run=p1b` (`pictures/p1b/sheet.jpg`) and `--run=p3 --second` (`pictures/p3/sheet.jpg`, the last contact sheet). There were no page errors in any run. No whole play passes yet.
+
+What was seen and repaired, in `level.js`:
+
+1. The line "As it stands, …" under the model was covered by the pieces' turn-over tabs. The line now stands 36 pixels under the docks instead of 44, and each tab sits 38 pixels right and 24 pixels up from its piece instead of 36 and 30. In p1b the line is whole.
+2. On the result, 3 Pine Row's flag and time ran under the pavilion's waiting figure. Flags now stand 40 pixels right of their place and waiting figures 40 pixels left, instead of 54 and 58.
+
+And in `play.mjs`: after "Try the hour again" and at the start of the second hour the script now waits 0.8 seconds for the pieces to be drawn on their docks before it reads where they are. That did not cure the fault below.
+
+What is still wrong:
+
+1. **Scout cannot be moved off the farm after "Try the hour again".** On every run, the drag of Scout from the farm's dock to 3 Pine Row does not lift it (in `pictures/p1b/16-place.jpg`, taken half-way through the drag, nothing is held), while the plough, the truck, Trundle and the van move from their docks as they should. So the tick plan is never made: the record shows Scout still at the farm, `board.underside` is never awarded, 3 Pine Row waits in the first hour, and the second hour then gives a dash instead of the brief's tick. The cause was not found by reading the code. The tick-first run (`--run=p2 --tickfirst`), which would show whether Scout can be lifted from the tray at all, was refused by the Mac.
+2. With `--second`, the script expects a tick in the second hour although the second play does not make the tick plan first, so that check cannot pass on the second play as the script is written.
+3. "Show me" took longer than the script's 9.5 seconds once (p1b), so the check found the plough still held; in p1 and p3 it passed.
+4. While each hour runs, nobody speaks: the band holds only "Pause" and no sentence. The brief gives no sentence for that moment.
+5. The longest wait counted is about 20 seconds, against 9 in the brief, and the first action about 32 seconds because the script leaves the first page alone for 30 seconds.
+6. The tower clock at the top of the picture is cut by the top edge ("12:00" shows only its lower half).
+7. Tally stands at the right end of the table, and its dial (drawn in the shared `valley/machines.js`) is a cream face with figures round the edge and one hand, which reads as a round clock with hands. It is in the shared valley, which this pass may not change.
+8. When the result has three buttons in the band ("Try the hour again", "Compare two plans", "On to the second hour"), the band grows and the picture becomes shorter (`pictures/p1/23-compare.jpg`), against the rule that the picture keeps its size.
+9. The underside paper of a turned piece covers the docks and the line under the model while it is open (`pictures/a1/underside.jpg`).
+10. The need cards cover the crew's bodies below their faces; the faces stay clear.
+11. Items 2 to 8 of "What is still wrong, or not known" above still stand; item 1 is answered by the pictures above.
+12. The key screens at 1366 by 768 (`--run=k1`) were refused by the Mac and have not been taken.

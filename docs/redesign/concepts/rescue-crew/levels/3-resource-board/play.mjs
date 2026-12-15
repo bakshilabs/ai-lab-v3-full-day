@@ -102,6 +102,8 @@ async function straight(second = false, tickFirst = false) {
     await clickAt('wait:pavilion', 2400); await shot('picture'); await clickAt('overlay', 1200);
     // try again: Scout to 3 Pine Row, the plough to the bridge hill, the truck to Brook House, Trundle to the pavilion, the van to Brook House
     await bandText('Try the hour again', 900); await shot('again'); await band('[data-instruct="hold"]', 700); await waitStep('place');
+    // handover pass: let the pieces be drawn back on their docks before reading where Scout is (in p1 the drag began where Scout stood during the hour)
+    await sleep(800);
     await drag('scout', 'pine:0', { midShot: 'place' }); await slipShot('board.underside');
     await drag('plough', 'bridge:free'); await drag('truck', 'brook:free'); await drag('trundle', 'pavilion:0'); await drag('van', 'brook:free'); await shot('tick-plan');
     await clickAt('start', 300); await waitStep('hour', 3000); await waitHold(); await sleep(300);
@@ -115,7 +117,7 @@ async function straight(second = false, tickFirst = false) {
   if (await page.locator('[data-instruct="hold"]').count()) { await shot('told'); await band('[data-instruct="hold"]', 900); }
   if (second) { const skip = await page.locator('[data-instruct="skip"]').count(); if (skip) await band('[data-instruct="skip"]', 600); else await band('[data-instruct="last"], [data-instruct="next"]', 600); }
   else { await sleep(3800); await shot('hour2-page'); await band('[data-instruct="last"], [data-instruct="next"]', 700); }
-  await waitStep('place'); await drag('truck', 'farm:0'); await drag('van', 'school:0'); await shot('hour2-ready');
+  await waitStep('place'); await sleep(800); await drag('truck', 'farm:0'); await drag('van', 'school:0'); await shot('hour2-ready');
   await clickAt('start', 300); await waitStep('hour', 3000); await sleep(2200); await shot('hour2');
   await waitHold(); await sleep(300); await shot('result2'); await band('[data-instruct="hold"]', 900); await waitStep('mark2'); await shot('mark2');
   const L3 = await R(() => window.rescue.last()); if (!tickFirst) expect('the truck to the farm and the van to the school hall give a tick', L3.mark === 'tick', JSON.stringify(L3));
