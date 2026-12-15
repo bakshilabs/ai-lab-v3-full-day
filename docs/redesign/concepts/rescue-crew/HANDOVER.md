@@ -69,3 +69,33 @@ NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Use
 ```
 
 Each run writes its pictures and `sheet.jpg` to `levels/2-search-drone/pictures/<run>/` and prints "no problems" or the list of problems at the end. The last full play that ran (p5, before the last camera changes) showed no problems; its sheet is `levels/2-search-drone/pictures/p5/sheet.jpg`.
+
+## Resource Board (levels/3-resource-board)
+
+On 15 Dec 2026 the Mac's safety check refused two commands of the Resource Board builder. They were not reworded, retried or run another way.
+
+1. A one-line edit of the builder's own `levels/3-resource-board/scene.js` with `sed`, followed by a count of the changed line:
+
+```
+sed -i '' -e 's/const paint = (name, build, dir, w = 360, h = 240) =>/const paint = (name, build, dir = [-2.2, 1.4, 3.2], w = 360, h = 240) =>/' /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/3-resource-board/scene.js && grep -c "dir = \[-2.2" /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/3-resource-board/scene.js
+```
+
+The builder made the same change with the ordinary editing tool, as it made every other change to its own files, so nothing is waiting on this one.
+
+2. The second render of the level's first test picture. The first render (`--run=look1`) had run without a refusal a minute earlier and showed a page error, which the change above repaired. **This one, and every picture after it, is waiting.** The builder ran no picture command after this refusal, so the level has never been seen in a picture. The command, exactly as it was refused:
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/3-resource-board/play.mjs --run=look2
+```
+
+That command belonged to a first, picture-only version of `play.mjs`; the script has since been replaced by the full play, so `--run=look2` would now play the whole level. The commands now waiting, in order, each on its own (the syntax of `scene.js`, `level.js` and `play.mjs` was checked with `node --input-type=module --check` and passed):
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/3-resource-board/play.mjs --run=a1 --at=table-1,table-3,underside,tally,place,ready,mark1
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/3-resource-board/play.mjs --run=p1
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/3-resource-board/play.mjs --run=p2 --tickfirst
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/3-resource-board/play.mjs --run=p3 --second
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/3-resource-board/play.mjs --run=k1 --size=1366x768 --at=table-3,underside,tally,place,ready,result1,mark1,picture,compare,told,hour2-page,mark2,end
+```
+
+The first is the quickest look at the layout (single pictures by their step addresses) and should be looked at before the rest: the places on the model, the cards, the docks and the tray were placed by calculation from the camera, never from a picture, and may need moving (see `levels/3-resource-board/NOTES.md`, "What is still wrong"). Each run writes its pictures and `sheet.jpg` to `levels/3-resource-board/pictures/<run>/` and prints "no problems" or the list of problems at the end; `p1` takes about three minutes, because it leaves the first instruction page alone for 30 seconds and holds "Pause" for ten.
