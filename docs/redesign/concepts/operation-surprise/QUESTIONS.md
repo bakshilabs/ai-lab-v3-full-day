@@ -35,3 +35,25 @@ The builder of Cake Smuggler chose the smallest thing that kept the level moving
 12. **The back of a clue card** shows the device and the words of the choice that made it (for example “Read the label”), because only Frosty's sentence is written (see `game/NEW-WORDS.md`).
 13. **"Nook collected 1 clue on this way."** The brief's sentence is written for a number above one; for exactly one the builder used "clue".
 14. **Choosing which run to keep** shows the newest run of each way tried as a row of small cards in the middle of the picture, with Florence's written sentence "The ways you have tried keep their cards. You can compare them." in place of a sentence about choosing (see `game/NEW-WORDS.md`).
+
+## Guest Pass Dash
+
+The builder of Guest Pass Dash chose the smallest thing that kept the level moving wherever the brief and the direction were silent. Each choice is listed here so that the director can confirm or change it.
+
+1. **The port is 8909**, as the task gave it, not 8933 as the brief gives it. If another level's script already serves the same folder on 8909, `play.mjs` uses that server.
+2. **People are smaller than the brief asks** (about 45 to 55 pixels on the porch, not 170). The camera is the house postcard's, a little lower and further back (`CAM` in `core.js`), so that the porch and the Sun Room are both in the picture. Every visitor is drawn 1.7 times larger than in the house's other levels, with a head 1.5 times larger, and the close-up window shows faces. The porch spots were spread out along the front of the house so that the visitors do not stand on each other.
+3. **The close-up window looks at a visitor along the line from the main camera**, so that whatever the main camera can see of a face, the window sees too. A visitor who has gone home is shown by the picture taken of them on the porch.
+4. **The inner doors are the level's own low door leaves**, because the house's doorways have none. The porch canopy and the Sun Room's glass roof are hidden, because the brief lifts the roofs away.
+5. **Only Trolley carries a ring while Sensor Vision is on**, because only Trolley's card has words in this level.
+6. **What counts as a room they did not need.** Mr Okoro's sandwich counts as one room (the kitchen). The cousins' trip upstairs counts as one room. Pop with the broad band counts nine.
+7. **A party band on Dot, Mr Okoro or Pop is not a fault** in the rules: they have gone home, so it does nothing in the afternoon and does not last until next week.
+8. **A machine with "Until the party"** waits in the last room it reached; its portrait sentence is "Got to the kitchen." (no "and went home").
+9. **The hall clock runs 13:30 to 14:00 in the first 8 seconds and 14:00 to 18:00 in the last 4**, so that the 13:50 moment can be seen.
+10. **The band plates cannot be pressed while a visitor's length chips are open.** They are greyed until a length is chosen.
+11. **"Start again" keeps Trolley's band** when Trolley was given it during the instruction pages, before any visitor arrived; it puts back every band given on the porch in that try. (Read literally, the brief would put Juno's broad band back on Trolley.)
+12. **If the child skips the instructions without giving Trolley a band,** Trolley keeps Juno's band and Dot and Pop arrive at once; the chips open for Trolley as soon as a band is given to it.
+13. **The tries** are buttons in the band, each with a small plan of that try's trails. **Before and After** are two small plans side by side at the top right of the picture, under the hat, not inside the round close-up window, which is too small for two plans.
+14. **The length chips open above the visitor's head, over the middle of the house**, and are kept to the right of the close-up window; at the porch there is no room beside a visitor that does not cover another visitor.
+15. **Sensor Vision's button is put away** once the front door has been opened; it comes back when the child changes the bands.
+16. **Juno's list at the end** is drawn small at the right of the picture, so that it does not cover the Sun Room. It has no words (see `game/NEW-WORDS.md`).
+17. **The trail colours** are dark blue for Dot, purple for Aunt Mabel, pink for the cousins, brown for Mr Okoro, orange-brown wheel lines for Trolley and green loops for Pop. None is yellow.

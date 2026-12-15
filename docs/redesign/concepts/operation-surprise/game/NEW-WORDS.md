@@ -19,3 +19,14 @@ The builder of Cake Smuggler wrote no sentence a child reads. These places still
 - **The sentence that asks the child to click the run to keep**, when two or more ways have cards. For now Florence says "The ways you have tried keep their cards. You can compare them."
 - **The five lines of Juno's list.** The list is drawn with five small pictures (the cake, a guest pass, a chain of clues, a drop, a digital clock) and no words; the first line is ticked.
 - **"Nook collected 1 clue on this way."** The brief gives the sentence for more than one clue; the builder used "clue" for one. The writer may want to confirm it.
+
+## Guest Pass Dash
+
+The builder of Guest Pass Dash wrote no new sentence of its own design; where the brief gave only examples, the builder followed the examples' pattern. These places need the writer to confirm or replace the words.
+
+- **The sentences under the portraits** beyond the brief's four examples. In use now: "Got to the Sun Room." for a guest who stayed, "Got to the kitchen." for a machine that waits until six, "Got to the hall and went home." and "Got to the garage and went home." in the pattern of "Got to the kitchen and went home.", and "Went into one room they did not need." for a person, in the pattern of "Went into four rooms it did not need."
+- **Florence's counts with 0 or 1.** The brief's example is for one band and one clue. In use now: "0 visitors went into rooms they did not need.", "0 bands still work next week.", "Nook collected 0 clues." and "6 of 6 visitors got what they came for." The writer may prefer other words for nought.
+- **"Looking closer" sentences** beyond the two examples. For a person who went into rooms they did not need, or a band that still works next week, Florence uses the W28 forms; for a visitor with no fault, she repeats the sentence under the portrait.
+- **Florence's sentence for a machine that waits until six** (the brief says "and Florence says so"). None is shown yet.
+- **The lines of Juno's list.** Drawn with five small pictures and no words; the second line (the guest pass) is ticked.
+- **The opening.** While Trolley rolls to the bookcase, Florence's box shows page 1's sentence early, so that it is never empty.

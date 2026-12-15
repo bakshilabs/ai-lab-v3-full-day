@@ -44,3 +44,13 @@ NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Use
 NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/levels/1-cake-smuggler/play.mjs --route tubes
 NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/levels/1-cake-smuggler/play.mjs --at all
 ```
+
+## Guest Pass Dash
+
+1. One small edit by shell command was refused as an "auto-mode bypass" on 15 December 2026, after many similar edits had passed. It would have removed the copy of the bands from the record's `first` and `kept` summaries, so that the record matches the brief exactly. The builder did not run it again or in any other way. The command, run from any folder:
+
+```
+cd /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/levels/2-guest-pass-dash && sed -i '' -e 's/const summary = (day, bands) => ({ served: day.served, wandered: day.wandered, always: day.always, clues: \[...day.clues\], bands: JSON.parse(JSON.stringify(bands)) });/const summary = (day) => ({ served: day.served, wandered: day.wandered, always: day.always, clues: [...day.clues] });/' level.js && grep -n "const summary" level.js
+```
+
+Every play, picture and contact-sheet command of this level ran without a refusal.

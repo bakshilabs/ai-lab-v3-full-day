@@ -23,8 +23,9 @@ export const CARDS = {
   'tube-destination':   { level: 'cake', device: 'The parcel tubes', text: 'A parcel was sent to the library hatch.' },
   'cold-fragile':       { level: 'cake', device: 'The parcel tubes', text: 'Keep cold. Handle with care.' },
   'joined-bakery-room': { level: 'cake', device: 'Nook', text: 'Nook joined two clues: a parcel from a bakery went to a room that nobody uses.', joined: ['bakery-label', 'tube-destination'] },
-  'trolley-map':        { level: 'passes', device: 'Trolley, the delivery robot', text: '' },
-  'drone-photos':       { level: 'passes', device: 'Pop, the balloon drone', text: '' },
+  // Guest Pass Dash: the words are the brief's (levels/2-guest-pass-dash/BRIEF.md), filled in by that level's builder on 15 December 2026
+  'trolley-map':        { level: 'passes', device: 'Trolley, the delivery robot', text: 'Its map shows a hidden room with balloons in it.' },
+  'drone-photos':       { level: 'passes', device: 'Pop, the balloon drone', text: 'Its photographs show a table laid for a party.' },
   // Nook's Clue Chain: the five marbles and the two joinings. These names are the builder's; the brief's own names win (QUESTIONS.md).
   'chain-visitors':     { level: 'chain', device: '', text: '' },
   'chain-calendar':     { level: 'chain', device: 'The family calendar', text: '' },
@@ -78,13 +79,14 @@ export function cakeRun(route, c = {}) {
   return { route, clues, pale, lost, flowers: 10 - lost };
 }
 
-// ---- Guest Pass Dash (as far as this builder read its brief; the level's own passes.js decides) -------------------------------------------
-// bands: { trolley: { width: 'thin' | 'middle' | 'broad', lasts: 'visit' | 'always' }, pop: { width } }. Juno's first band on Trolley is the broad one
-// that lasts always; it lets Trolley map the house, and Trolley comes in next Tuesday. A broad band on Pop lets Pop take photographs.
+// ---- Guest Pass Dash (the level's own passes.js decides everything; this is the same rule for the cards, proved equal by its passes-check.mjs) ---
+// bands: { trolley: { width: 'thin' | 'middle' | 'broad', length }, pop: { width, length } }. A machine goes everywhere its band allows: with a band
+// for the whole ground floor or wider, Trolley maps every room (its map then includes the Sun Room) and Pop photographs every room. The length of the
+// band does not change the cards (corrected by the level's builder on 15 December 2026; the house's first model also gave trolley-map for "always").
 export function passesClues(bands = {}) {
-  const out = [], t = bands.trolley || {}, p = bands.pop || {};
-  if (t.width === 'broad' || t.lasts === 'always') out.push('trolley-map');
-  if (p.width === 'broad') out.push('drone-photos');
+  const out = [], t = bands.trolley || {}, p = bands.pop || {}, wide = (w) => w === 'middle' || w === 'broad';
+  if (wide(t.width)) out.push('trolley-map');
+  if (wide(p.width)) out.push('drone-photos');
   return out;
 }
 
