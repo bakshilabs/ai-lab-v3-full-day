@@ -82,3 +82,25 @@ The builder of the shared ground made no design decisions. Where the plan was si
 58. **Marlo and Tip on the Lookout's platform.** The camera stands 2.8 units above the platform and close to its front rail, and nothing on the 4.8-unit platform is more than about 2.6 units in front of it, so Marlo cannot be a whole figure of about 330 pixels at the left edge, and Tip cannot be a whole figure beside him. The smallest change that keeps Marlo's face clear was taken: Marlo at (11.3, -14.6) at the corner of the rail, about 440 pixels tall and cut at the waist by his two switches, and Tip at (11.75, -14.25) at his back at the left edge, with its face and jars showing. A whole Marlo and Tip would need the camera further back and higher, or a larger platform; that changes the picture and is a decision for the direction.
 59. **The list "Plans you have held"** stands beneath the row of round pictures, right of Marlo's face and left of the three counts, and shows only while the desk is the child's (not during the trend of a return visit). The brief puts it down the left of the board desk, where the lever and the counts already stand.
 60. **The "Second show" slip** hangs just below the Little Stage, or, when Luna Loop sings on the Main Stage, left of the lever over the stage's roof, so that it never covers the desk, the counts or the held plans.
+
+## Fake Out! (level 5): the level builder's small choices (15 December 2026)
+
+61. **The ground's discovery ledger had empty sentences for `fake.cues`, `fake.sources` and `fake.notice`.** The level's builder filled them from WORDS-WRITTEN.md (W67 with W82, W68 with W83, W69 with W84), as for the levels before. This is a change to the shared ground file `ground/discoveries.js`, made only to finish what was left empty.
+62. **The path to Mirror Pond cannot be seen from the plaza view.** The pond, the Boathouse and the Big Board stand behind the plaza camera, which looks west at the Buzz Wall. The stream of lanterns therefore walks off at the far right of the picture towards the hedge, and the Boathouse is shown only in round pictures. Showing the real path would need a different camera, which is a decision for the direction.
+63. **The programme view turns 72 degrees, not 40,** because at 40 degrees the board is not in the picture from where the camera stands. The programme board is a printed board beside the hand post, 2.7 units from the camera, and it is drawn without the night haze so that its dark words stay dark.
+64. **Pia walks beside the camera** in the thread views and the programme view, so that she is in every picture, as the brief asks.
+65. **The emblem on the copied stamp** is the next one after the child's in the order kite, wave, leaf, drum.
+66. **"Stop here" holds the clip and plays it again on the next press.** The brief gives no word for playing on, so the button keeps its words (listed in game/NEW-WORDS.md).
+67. **A check counts towards the stream only the first time it is opened** while Tip is boosting.
+68. **Florence's sentence for the last hour repeats its three lines,** because the brief says it is made from the same three.
+69. **A repeat run of the last hour skips the stamps,** which the child has already compared once.
+70. **The crew's notice at Pia's side stands at the right of the picture,** not tight against her hand, so that it does not cover her face. While a round picture is open at the top right, the notice moves down beneath it and the stream counter moves to the bottom edge, so that the round, the notice and the counter never lie over each other.
+71. **The check rings are hidden while the notice is forward,** because Pia's two rings otherwise lie over "Clear the notice". A click on the notice puts it back at Pia's side and brings the rings back.
+72. **Cards narrow to about 126 pixels** when six or seven are in the tray, so that the tray stops short of the notice. The tray is put away in part two and at the end.
+73. **The tray is hidden on page 3,** because it covers Tip's jars, which that page points at.
+74. **The kind sentences of step 9 are said only once,** across tries.
+75. **The rule board is not hung in 3D on Tip's home post at the end;** the board is a flat panel that the end screen removes.
+76. **At the start of the last hour the notice and the "Not true" strip are taken off the clip,** so that the second clip can be seen.
+77. **The source page and Pia's badge** are placed from where the charging post and Pia's face fall on the screen.
+78. **Posting the notice folds Tip's megaphone but is not a pause,** so a child who never presses "Pause Tip's boost" is recorded as `pausedAfter: 'never'`.
+79. **A round picture at the top right still lies over part of the yellow box round the "Programme" sign,** which stands in the same corner. Moving either one is a decision about the picture.

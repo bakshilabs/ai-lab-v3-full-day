@@ -131,3 +131,7 @@ The safety check refused this read-only search and module check, sent after the 
 ```
 grep -n "layout()" /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/festival-frenzy/levels/4-go-viral/level.js | cut -c1-160; node --input-type=module --check < /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/festival-frenzy/levels/4-go-viral/level.js && echo ok
 ```
+
+## Fake Out! (level 5)
+
+The Mac's safety check refused no command for the builder of Fake Out! (15 December 2026), so there is nothing to run here for this level.

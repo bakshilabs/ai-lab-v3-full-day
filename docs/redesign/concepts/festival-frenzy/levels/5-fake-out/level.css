@@ -1,0 +1,158 @@
+/* Fake Out! (levels/5-fake-out/BRIEF.md): what lies over the picture. Yellow only on what can be pressed; words that only tell are white with a thin
+   dark edge and have no box. The evidence cards, the crew's notice, the page on the charging post, the programme and the rule board are real paper,
+   card and wood and keep their own dark words. */
+html, body { background: #141b38; }
+.band { height: 190px; min-height: 190px; }
+.say { font-size: 19px; line-height: 1.3; }
+.say p { animation: fadeUp .35s ease both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+#label { display: none !important; }
+#ov { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+#ov > * { position: absolute; }
+#ov [hidden] { display: none !important; }
+.view #ov canvas { position: relative; inset: auto; display: block; }
+.told { color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.9), 0 0 3px rgba(20,28,48,.8), 0 0 1px #141c30; font: 800 17px/1.25 var(--ui-body); pointer-events: auto; white-space: nowrap; }
+.act-sp { flex: 1 1 auto; }
+
+/* ---- the counter beside the screen, the page that posted the clip, the stream's counter and the result's lines ---- */
+.pagetag { display: flex; align-items: center; gap: 8px; pointer-events: none; }
+.view #ov .pagetag canvas { width: 30px; height: 30px; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,.5); }
+.pagetag .told { font-size: 16px; }
+.watched { display: flex; align-items: center; gap: 6px; }
+.watched svg { width: 18px; height: 22px; overflow: visible; }
+.watched svg path { fill: #fff; stroke: #141c30; stroke-width: 1.5; }
+.watched.up svg { animation: arrowUp 0.9s ease-in-out infinite; }
+.watched.flat svg { transform: rotate(90deg); }
+@keyframes arrowUp { 0%, 100% { transform: translateY(2px); opacity: .75; } 50% { transform: translateY(-4px); opacity: 1; } }
+.streamc { font-size: 17px; display: flex; align-items: center; gap: 8px; }
+.streamc .mark { width: 26px; height: 26px; font-size: 16px; }
+.streamc .mark:empty { display: none; }
+
+/* ---- the pause plate on Tip's megaphone ---- */
+.pauseplate.btn { width: 170px; min-height: 60px; padding: 4px 10px; font-size: 16px; line-height: 1.15; pointer-events: auto; }
+
+/* ---- the five yellow rings, and the rings along the thread and on the programme's lines ---- */
+.yring { width: 56px; height: 56px; margin: 0; padding: 0; border: 5px solid var(--ui-sun); border-radius: 50%; background: rgba(255,223,61,.08); box-shadow: 0 0 0 2px #1d2433, inset 0 0 0 2px #1d2433; cursor: pointer; pointer-events: auto; transform: translate(-50%, -50%); }
+.yring.box { border-radius: 14px; transform: none; border-width: 4px; background: transparent !important; backdrop-filter: none !important; filter: none !important; opacity: 1 !important; }
+.yring:hover { background: rgba(255,223,61,.22); }
+
+/* ---- the clip, slowly ---- */
+.bigclip { width: 640px; pointer-events: auto; z-index: 6; }
+.bigclip .frame { position: relative; width: 640px; height: 364px; border-radius: 10px; overflow: hidden; border: 6px solid #1e2230; box-shadow: 0 14px 34px rgba(5,8,20,.6); background: #000; box-sizing: content-box; cursor: crosshair; }
+.view #ov .bigclip canvas.c { display: block; width: 640px; height: 364px; }
+.bigclip .hov, .bigclip .oddmark { position: absolute; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; border: 2px solid rgba(255,255,255,.9); box-shadow: 0 0 0 1px rgba(20,28,48,.8); pointer-events: none; }
+.bigclip .oddmark { border-width: 4px; border-color: #fff; }
+.bigclip .oddw { position: absolute; transform: translate(-50%, 0); margin-top: 34px; pointer-events: none; }
+.bigclip .stop.btn { display: block; margin: 10px auto 0; min-height: 50px; padding: 6px 22px; font-size: 18px; }
+.bigclip .stop.btn.on { transform: translateY(3px); box-shadow: 0 1px 0 #1d2433, inset 0 0 0 3px #1d2433; }
+.closebtn.btn { min-height: 48px; padding: 6px 18px; font-size: 18px; pointer-events: auto; z-index: 7; }
+
+/* ---- a visitor's speech, and the round pictures ---- */
+.bub { max-width: 300px; padding: 10px 14px; background: #fffdf6; border-radius: 16px; font: 700 18px/1.3 var(--ui-body); color: #1d2433; box-shadow: 0 6px 16px rgba(20,24,40,.3); pointer-events: none; z-index: 8; }
+.bub::after { content: ''; position: absolute; top: 22px; right: -18px; border: 10px solid transparent; border-left-color: #fffdf6; }
+.bub.up::after { top: auto; bottom: -18px; right: auto; left: 30px; border-left-color: transparent; border-top-color: #fffdf6; }
+.bub.r::after { right: auto; left: -18px; border-left-color: transparent; border-right-color: #fffdf6; }
+.round { width: 260px; height: 260px; pointer-events: none; z-index: 6; }
+.view #ov .round canvas, .view #ov .hrounds canvas, .view #ov .hround canvas { display: block; width: 100%; height: 100%; border-radius: 50%; border: 5px solid #fbf6ec; box-shadow: 0 10px 24px rgba(5,8,20,.5); background: #2a3050; box-sizing: border-box; animation: popIn .4s cubic-bezier(.3,1.4,.5,1) both; }
+@keyframes popIn { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---- the evidence cards: cream card with dark words, each standing on a yellow plate in the tray ---- */
+.cards { display: flex; gap: 8px; align-items: flex-end; pointer-events: none; z-index: 5; }
+.cplate { width: var(--cw, 168px); height: 116px; padding: 5px; box-sizing: border-box; border-radius: 12px; background: var(--ui-sun); border: 3px solid #1d2433; box-shadow: 0 4px 0 #1d2433; pointer-events: auto; cursor: grab; touch-action: none; animation: dropIn .45s cubic-bezier(.3,1.4,.5,1) both; }
+@keyframes dropIn { from { transform: translateY(-40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.cplate.chosen { outline: 4px solid #1d2433; outline-offset: 2px; transform: translateY(-6px); }
+.ecard { position: relative; width: 100%; height: 100%; box-sizing: border-box; padding: 5px 7px; border-radius: 7px; background: #fbf4e2; color: #1d2433; display: flex; flex-direction: column; gap: 2px; }
+.ecard .pic { width: 30px; height: 24px; }
+.ecard .pic svg { width: 30px; height: 24px; }
+.ecard .w { font: 800 13.5px/1.16 var(--ui-body); }
+.ecard .mk { position: absolute; right: 5px; top: 5px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 900 14px/1 var(--ui-body); font-style: normal; color: #fff; background: #6a7080; opacity: 0; transition: opacity .3s; }
+.ecard .mk.g { background: #2a8a5a; }
+.said .ecard .mk { opacity: 1; }
+.cards.narrow .cplate { height: 124px; }
+.cards.narrow .ecard .w { font-size: 12px; line-height: 1.14; }
+.cards.narrow .ecard { padding: 4px 5px; }
+.dragc { position: fixed; z-index: 50; pointer-events: none; transform: rotate(-3deg) scale(1.04); box-shadow: 0 16px 26px rgba(0,0,0,.4); animation: none; }
+
+/* ---- the crew's notice: paper with three slots ---- */
+.notice { width: 300px; height: 200px; box-sizing: border-box; padding: 10px 12px; border-radius: 6px; background: #fdf9ef; color: #1d2433; box-shadow: 0 10px 24px rgba(5,8,20,.5); pointer-events: auto; cursor: pointer; transform-origin: 0 0; transition: transform .35s ease; z-index: 4; }
+.notice h4 { margin: 0 0 8px; font: 900 17px/1.15 var(--ui-body); text-align: center; letter-spacing: .01em; }
+.notice h4::after { content: ''; display: block; height: 3px; margin: 5px auto 0; width: 60%; background: #c43a4a; border-radius: 2px; }
+.notice .slots { display: flex; gap: 8px; justify-content: center; }
+.notice .slot { position: relative; width: 84px; height: 120px; box-sizing: border-box; border: 3px dashed #8a8f9c; border-radius: 8px; background: #f2ecdd; }
+.notice.fwd { z-index: 7; cursor: default; }
+.notice .slot .ecard { position: absolute; inset: 2px; width: auto; height: auto; padding: 3px 5px; cursor: grab; touch-action: none; }
+.notice .slot .ecard .w { font-size: 11px; line-height: 1.12; }
+.notice .slot .ecard .pic, .notice .slot .ecard .pic svg { width: 22px; height: 18px; }
+.notice .slot .ecard .mk { width: 16px; height: 16px; font-size: 11px; }
+.notice:not(.fwd) .slot .ecard .w { font-size: 9px; }
+.notice .says { margin-top: 6px; text-align: center; font: 900 18px/1.1 var(--ui-body); color: #8a2a3a; min-height: 20px; }
+.view #ov .notice .stampmark { position: absolute; right: 14px; bottom: 10px; width: 86px; height: 86px; opacity: 0; transform: scale(1.6) rotate(-14deg); transition: opacity .12s, transform .18s cubic-bezier(.3,1.6,.5,1); pointer-events: none; }
+.notice.stamped .stampmark { opacity: .92; transform: scale(1) rotate(-14deg); }
+.sayplates { display: flex; gap: 10px; pointer-events: none; z-index: 7; }
+.sayplates .btn { min-height: 52px; padding: 6px 16px; font-size: 17px; pointer-events: auto; }
+.sayplates .btn.on { transform: translateY(3px); box-shadow: 0 1px 0 #1d2433, inset 0 0 0 3px #1d2433; background: #ffe27a; }
+.clearbtn.btn { min-height: 40px; padding: 4px 12px; font-size: 15px; pointer-events: auto; z-index: 7; }
+
+/* ---- the notices posted, under the top strip ---- */
+.posted { display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+.posted .head { font-size: 16px; }
+.posted .row { display: flex; flex-direction: column; gap: 6px; }
+.posted .pn { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 9px; border: 3px solid var(--ui-sun); background: #fbf6ec; box-shadow: 0 0 0 2px #1d2433; cursor: pointer; pointer-events: auto; color: #1d2433; font: 800 14px/1.15 var(--ui-body); text-align: left; }
+.posted .pn.now { background: #e3eaf5; }
+.posted .pn svg { width: 34px; height: 26px; flex: none; }
+.posted .pn i { font-style: normal; display: inline-flex; align-items: center; gap: 2px; margin-right: 6px; }
+.posted .pn i.g::after { content: '✓'; } .posted .pn i.f::after { content: '–'; } .posted .pn i.p::after { content: '✕'; }
+
+/* ---- the page on the charging post, and Pia's crew badge: the two stamps ---- */
+.srcpage { width: 290px; padding: 12px 14px 14px; border-radius: 12px; background: #1e2a3a; color: #eaf6ff; box-shadow: 0 0 0 4px #3a3f4c, 0 14px 30px rgba(5,8,20,.55); pointer-events: none; z-index: 6; }
+.srcpage p { margin: 0 0 10px; font: 800 17px/1.3 var(--ui-body); }
+.badge { width: 190px; padding: 10px 12px 12px; border-radius: 12px; background: #2f5fb8; color: #fff; box-shadow: 0 14px 30px rgba(5,8,20,.5); pointer-events: none; z-index: 6; text-align: center; }
+.badge .bt { font: 900 15px/1.1 var(--ui-body); margin-bottom: 8px; }
+.stplate { display: block; margin: 0 auto; padding: 8px; border-radius: 16px; background: var(--ui-sun); border: 3px solid #1d2433; box-shadow: 0 4px 0 #1d2433; cursor: pointer; pointer-events: auto; position: relative; }
+.view #ov .stplate canvas { display: block; width: 132px; height: 132px; }
+.stplate .emring { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; border: 4px solid #3fe0d0; box-shadow: 0 0 0 2px #1d2433; opacity: 0; transition: opacity .3s; pointer-events: none; }
+.stplate.ringed .emring { opacity: 1; }
+
+/* ---- part two: the rule board, the last hour's round pictures, the two stamps ---- */
+.ruleboard { width: 520px; padding: 12px 16px 14px; box-sizing: border-box; border-radius: 12px; background: linear-gradient(#9a7048, #7a5430); box-shadow: inset 0 2px 0 rgba(255,255,255,.2), 0 14px 30px rgba(5,8,20,.55); color: #fbf0dc; pointer-events: none; z-index: 5; }
+.ruleboard h4 { margin: 0 0 8px; text-align: center; font: 900 24px/1 'Comic Sans MS', 'Chalkboard SE', var(--ui-body); color: #fff6e0; text-shadow: 0 2px 0 rgba(60,30,10,.6); }
+.ruleboard .row { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 8px; background: rgba(60,34,14,.35); margin-bottom: 8px; pointer-events: auto; cursor: default; }
+.ruleboard .row .nm { width: 150px; font: 800 16px/1.15 var(--ui-body); }
+.ruleboard .row .val { display: flex; align-items: center; gap: 8px; font: 800 17px/1.15 var(--ui-body); }
+.ruleboard .dots i { display: inline-block; width: 16px; height: 16px; margin-right: 4px; border-radius: 50%; background: #fbf0dc; }
+.ruleboard .dots i.on { box-shadow: 0 0 0 3px #3fe0d0; background: #ffd9a0; }
+.ruleboard .horn svg { width: 40px; height: 24px; }
+.ruleboard .row3 { flex-wrap: wrap; margin-bottom: 0; }
+.ruleboard .row3 .nm { width: 100%; }
+.ruleboard .plates { display: flex; gap: 12px; position: relative; padding-left: 0; }
+.ruleboard .plates .btn { width: 220px; min-height: 64px; padding: 4px 10px; font-size: 16px; line-height: 1.15; pointer-events: auto; }
+.ruleboard .plates .btn.on { transform: translateY(3px); box-shadow: 0 1px 0 #1d2433, inset 0 0 0 3px #1d2433; background: #ffe27a; }
+.whatnow { display: flex; align-items: center; gap: 6px; font-size: 15px; z-index: 6; pointer-events: none; white-space: nowrap; }
+.whatnow svg { width: 26px; height: 20px; } .whatnow svg path { fill: #fff; stroke: #141c30; stroke-width: 1.5; }
+.runbtn.btn { min-height: 56px; padding: 6px 20px; font-size: 18px; pointer-events: auto; z-index: 7; }
+.hround { width: 300px; height: 300px; pointer-events: none; z-index: 6; }
+.hrounds { display: flex; gap: 16px; pointer-events: none; z-index: 6; }
+.hrounds .col { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 300px; }
+.hrounds .cv { width: 230px; height: 230px; }
+.hrounds .ln { white-space: normal; text-align: center; font-size: 16px; display: flex; align-items: flex-start; gap: 6px; justify-content: center; }
+.hrounds .ln .mark { flex: none; width: 24px; height: 24px; font-size: 15px; }
+.hrounds .ln .mark:empty { display: none; }
+.stamps2 { display: flex; gap: 40px; pointer-events: none; z-index: 7; }
+.stamps2 .holder { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 14px 14px; border-radius: 12px; }
+.stamps2 .holder.screen { background: #1e2a3a; color: #eaf6ff; box-shadow: 0 0 0 4px #3a3f4c, 0 14px 30px rgba(5,8,20,.5); }
+.stamps2 .holder.paper { background: #fbf6ec; color: #1d2433; box-shadow: 0 14px 30px rgba(5,8,20,.5); }
+.stamps2 .holder.paper .hd { background: #2f5fb8; color: #fbf6ec; padding: 2px 12px; border-radius: 4px; }
+.stamps2 .hd { font: 900 16px/1.1 var(--ui-body); }
+.view #ov .stamps2 .stplate canvas { width: 180px; height: 180px; }
+.stamps2 .stplate .emring { width: 104px; height: 104px; margin: -52px 0 0 -52px; }
+body.locked #ov .cplate, body.locked #ov .yring { cursor: default; }
+
+/* the words that respond when the pointer is on them get the class "over"; the level kit's own .over rule must not turn them into a wide box */
+#ov .over { right: auto; bottom: auto; gap: normal; grid-template-columns: none; z-index: auto; }
+#ov > .told.over { display: block; }
+#ov .streamc.over, #ov .watched.over, #ov .whatnow.over { display: flex; }
+#ov .hrounds .ln.over { position: static; display: flex; }
+#ov .posted .told.over { position: static; display: block; }
+
+/* the evidence cards belong to part one; in part two and at the end the tray is put away */
+.view #ov .cards.gone { display: none; }

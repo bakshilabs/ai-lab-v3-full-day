@@ -22,9 +22,9 @@ export const DISCOVERIES = {
     { id: 'viral.why', level: 4, points: 5, kind: 'notice', why: 'You looked at why Tip put an act at the top of the Big Board.', clue: 'Look closely at a slat on the Big Board.' },
     { id: 'viral.megaphone', level: 4, points: 5, kind: 'test', why: 'You tested how loudly Tip shouts, and saw two different crowds.', clue: 'Hold one plan, change how loudly Tip shouts, then hold another.' },
     { id: 'viral.revise', level: 4, points: 10, kind: 'improve', why: 'You found a plan with nobody outside the ropes and somebody watching every act.', clue: 'There is a plan that is fair to the fans and to the other acts. Keep testing.' },
-    { id: 'fake.cues', level: 5, points: 5, kind: 'notice', why: '', clue: '' },
-    { id: 'fake.sources', level: 5, points: 5, kind: 'test', why: '', clue: '' },
-    { id: 'fake.notice', level: 5, points: 10, kind: 'improve', why: '', clue: '' },
+    { id: 'fake.cues', level: 5, points: 5, kind: 'notice', why: 'You found something odd in the clip when it played slowly.', clue: 'Play the clip slowly and look hard.' },
+    { id: 'fake.sources', level: 5, points: 5, kind: 'test', why: 'You collected proof from two different sources.', clue: 'More than one person or place would know whether the show is real.' },
+    { id: 'fake.notice', level: 5, points: 10, kind: 'improve', why: 'You posted a notice with proof from two sources that said the clip was not true.', clue: 'A notice works best with proof from more than one source.' },
   ],
   card: {
     title: '',

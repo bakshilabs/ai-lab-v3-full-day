@@ -57,3 +57,20 @@ The brief gives these only as examples. The level fills them in from the hour (`
 - Step 9, when Tip's jar for a kind gains its first marbles: "Tip has put marbles in Bo's {kind} jar. It could only learn that because you let {kind} in."
 - Missing, step 11: a closing sentence for a bubble with a window in which nothing new was loved. The level shows "Bo's bubble has a window now." and then "Listen. Something is happening at the Little Stage."
 - After "Change the bubble and try again", Florence's standing sentence is the window sentence ("Now turn the wheel...") when a window is open, and the step 1 standing sentence ("Click the pale places outside...") when none is.
+
+## For You Festival: found in the handover pass (15 December 2026)
+
+- Missing, step 5: a sentence for Florence's band while "Ask Tip for a route for each of them" waits, after the Top Four result's "Next". The band was empty there. The level now keeps the Top Four result sentence on show until the writer gives one.
+
+## Fake Out!: sentences the level makes in the brief's pattern, and sentences still missing
+
+The level fills these in from the result (`levels/5-fake-out/words.js`), and `words-check.mjs` shows that the brief's own three examples come out word for word. The writer may want to confirm or replace them.
+
+- Step 12, a notice with proof from two or more sources after a boosted start: "{n} people set off, because Tip went on boosting the clip while you checked. All but {m} turned back."
+- Step 12, a notice with proof from one source: "{n} people set off. Your notice had proof from one source. {m} still believed the clip." (with the boosted first sentence when more than 40 set off).
+- Step 12, a notice without proof that is not "Watched 9,400 times" alone: "{n} people set off. Your notice had no proof from a source, which gave them no reason to change their minds. {m} still believed the clip."
+- Step 12, a notice that says the clip is true: "{n} people set off. Your notice said the clip was true. {m} still believed it and walked to the Boathouse Stage."
+- Step 14, row 2: "You made this rule for the Big Board. To change it, play Go Viral! again." (made in the pattern of the row 1 sentence) and the row's words "Tip speaks at {Loud, Normal or Quiet}" (the brief gives "Tip speaks at Normal").
+- Missing, step 4: words for the "Stop here" button while the clip is held, to play it on. The button keeps "Stop here" and shows that it is held by its pressed look.
+- Missing, step 15: a sentence for Florence's band while the three moments of the last hour play. The band keeps the step 14 sentence.
+- Missing, step 10: a sentence for the second and later times the notice is brought forward. The level repeats the notice page's sentence ("Put up to three cards on the notice...").
