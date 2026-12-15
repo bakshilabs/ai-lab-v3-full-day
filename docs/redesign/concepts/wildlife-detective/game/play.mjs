@@ -241,7 +241,12 @@ const PATH = {
     await skipPages(H); await H.ready(); await sleep(900); await shot(page, 'board-the-room');
     const card = (k) => H.box(`button.ecard[data-card="${k}"]`), strip = async (k) => { const l = H.f.locator(`[data-drop="${k}"]`).first(); const b = await l.boundingBox(); return [b.x + b.width / 2, b.y + Math.min(b.height / 2, 60)]; };
     for (const [k, where] of [[1, 'hunter:not'], [2, 'hunter:fits'], [3, 'hunter:not'], [7, 'pipe:not'], [5, 'weed:fits'], [6, 'weed:fits'], [8, 'weed:fits'], [9, 'weed:fits'], [10, 'weed:fits']]) await H.drag(await card(k), await strip(where), 30);
-    await shot(page, 'board-cards-pinned'); await H.press('Weigh the theories'); await H.until(() => window.wild.step === 'stamp', null, 60000); await sleep(1500); await shot(page, 'board-weighed');
+    await shot(page, 'board-cards-pinned'); await H.press('Weigh the theories');
+    // (15 Dec 2026, backlog plan 8.3 item 4) when a pin goes against the table, Florence asks about it at the weighing ("Move it" or "Leave it"; at most two
+    // cards). This happens on the --alt route, where Night Cameras was played the other way; the script leaves the card where it is, a child's own choice
+    for (let n = 0; n < 3; n++) { await H.until(() => ['stamp', 'ask'].includes(window.wild.step), null, 60000 * SLOW); if ((await H.W(() => window.wild.step)) !== 'ask') break;
+      await sleep(1200); await shot(page, 'board-florence-asks-about-a-card'); await H.press('Leave it'); await sleep(900); }
+    await H.until(() => window.wild.step === 'stamp', null, 60000 * SLOW); await sleep(1500); await shot(page, 'board-weighed');
     await H.sel('[data-instruct="hold"]', 'Next, after the board\'s words');   // (backlog plan 12.3) the board's words are held with "Next" before the stamp
     let stamped = false;
     for (const [slip, ks] of [['pike', [3]], ['report', [3, 5, 6, 8, 9, 10]], ['tracker', [5]], ['buoy', [8, 6]], ['meadow', [9]]]) {
