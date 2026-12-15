@@ -105,3 +105,33 @@ NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Use
 The first is the quickest look at the layout (single pictures by their step addresses) and should be looked at before the rest: the places on the model, the cards, the docks and the tray were placed by calculation from the camera, never from a picture, and may need moving (see `levels/3-resource-board/NOTES.md`, "What is still wrong"). Each run writes its pictures and `sheet.jpg` to `levels/3-resource-board/pictures/<run>/` and prints "no problems" or the list of problems at the end; `p1` takes about three minutes, because it leaves the first instruction page alone for 30 seconds and holds "Pause" for ten.
 
 **Handover pass, 15 Dec 2026:** run as written: `a1`, `p1` and `p3 --second`; after repairs, `p1` again as `p1b`. Refused by the Mac exactly as written: `p2 --tickfirst` and `k1 --size=1366x768 ...`; both are still waiting. No whole play passes yet; see `levels/3-resource-board/NOTES.md`, "Handover pass".
+
+## Override Room (levels/4-override-room)
+
+Commands that the Mac's safety check refused for the Override Room's builder (15 Dec 2026), exactly as written. None was reworded or retried.
+
+1. A small edit of the builder's own two files (the same edits were then made with the editor):
+
+```
+sed -i '' "s/console.log('PAGE ERROR', at, e.message)/console.log('PAGE ERROR', at, e.stack)/" /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/4-override-room/play.mjs && sed -i '' "s/shoot({ ...c, fov: 46 })/shoot({ ...c.cam, fov: 46 })/" /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/4-override-room/scene.js && grep -c "e.stack" /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/4-override-room/play.mjs
+```
+
+2. The whole play again, to read the list of r5's six problems (r5 itself ran; its list scrolled out of the kept output):
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/4-override-room/play.mjs --run=r5b --second 2>&1 | grep -iv "^[0-9.]*s " | head -60
+```
+
+3. The key screens at 1366x768 (the whole play at that size, with its output kept in a log file):
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/4-override-room/play.mjs --run=r6-1366 --size=1366x768 > /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/4-override-room/play-r6-1366.log 2>&1; tail -5 /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/4-override-room/play-r6-1366.log
+```
+
+4. A wording repair in the builder's own section of `QUESTIONS.md` (item 9 should say the port comes from level 3's play script, and item 10 should not quote the discovery's words, which the builder did not check against WORDS-WRITTEN):
+
+```
+cd /Users/arpan.bakshi/Documents/AI-Lab/games-7-12 && sed -i '' -e 's/not the brief.s 8915, as levels 1 to 3 do\./not the brief'"'"'s 8915, because it was made from level 3'"'"'s play script./' -e 's/^10\. \*\*The reason discovery\*\* ("You changed Tally.s plan and named the report that was wrong") is given/10. **The reason discovery** is given/' docs/redesign/concepts/rescue-crew/QUESTIONS.md && tail -3 docs/redesign/concepts/rescue-crew/QUESTIONS.md
+```
+
+What waits: commands 2 and 3 (or simply a new whole play, for example `--run=r7 --second`, and one at `--size=1366x768`). The level was last played whole in r5 (`levels/4-override-room/pictures/r5/sheet.jpg`), which ended with 6 problems whose names were not kept. See `levels/4-override-room/NOTES.md`.

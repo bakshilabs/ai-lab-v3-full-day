@@ -86,3 +86,18 @@ Where the brief was silent, the builder chose the smallest thing. Each choice is
 13. **"Compare two plans"** opens over the picture with two small drawn models, each made of small pictures of the places, the pieces under them, a flag where a place was helped and its own small waiting shelf. The second model starts at Tally's plan in the first hour, and the two small yellow arrows go through Tally's plan and the earlier tries. A click on either model or outside them closes it.
 14. **The pieces' small pictures** are painted once from the valley's own machine models, on a transparent ground, and the waiting figure is one of the valley's people painted in the colours of pale wood, sitting on a stool and looking down. The figure does not hold a watch, because the valley's people have no arm the level can move.
 15. **The round pictures** are taken in the valley at the real place when the flag or figure is clicked. Who stands there follows the brief (the residents of Brook House, the drivers on the bridge hill or, after two hours, at Mrs Pell's hut with tea, Mr Ade at his door with Mrs Kaur or Scout, the three children at the pavilion, Farmer Wyn and the sheep, the school hall lit or dark).
+
+## Override Room (levels/4-override-room), from its builder
+
+Where the brief left a choice open or could not be met as written, the builder did the smallest thing and lists it here.
+
+1. **The camera and the people.** The camera stands further back than in the postcard (field of view 50) and Captain Ife, Tally and Maple stand nearer the walls, so that the paper on the table does not lie over their faces.
+2. **The wall clock moves** from the far left corner, where the slip would lie over it, to the far wall above Captain Ife. Captain Ife has no mug.
+3. **The links wrap onto two or three lines.** The brief asks for one line at 16 pixels or more; three links side by side cannot do that at about 220 pixels each. The words were kept whole and the links made taller.
+4. **The clinic's nurse and the power company** have no named person in the valley, so each has a plain portrait. The power company's answer is shown on note paper.
+5. **Mill Lane's link 2** (Bo's plough log) has no "old news" stamp, because its time comes from the child's own Triage Desk result.
+6. **Captain Ife's "Then ..." sentences** are held in her bubble until "Next" is pressed.
+7. **The result** is laid out as the slip above a row of the stamp, the fact and the round picture, not side by side; the round picture is 340 pixels across and not 420, so that it does not cover the lever.
+8. **"Finish" twice.** The summary after the third decision has its own "Finish", so the sample path has five presses of a move-on button and not four.
+9. **The play uses port 8911,** not the brief's 8915, as levels 1 to 3 do.
+10. **The reason discovery** ("You changed Tally's plan and named the report that was wrong") is given at Brook House when the first link named is a broken one; on the bridge's second try in the sample path the first link named holds, so it is not given there.

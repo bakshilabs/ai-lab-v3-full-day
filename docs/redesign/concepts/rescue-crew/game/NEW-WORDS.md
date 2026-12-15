@@ -47,3 +47,14 @@ Sentences the level needs that neither the brief nor WORDS-WRITTEN gives. Each p
 6. "Try the hour again" in the second hour. The brief's sentence begins "Let us go back to noon."; in the second hour the level leaves that part out and says "Your pieces are where you put them. This time the hour goes twice as fast."
 7. The end, for results the brief's two examples do not cover: a tick in the second hour after a first hour that left people waiting (the level says only "Nobody waited twice."), and a second hour in which only the school hall is still waiting (the level says "Everyone has been reached now, and everyone is well. You can come back and try the hours again at any time.").
 8. The first hour's Captain Ife bubble at "told" is said once for every waiting place together, not once for each place.
+
+## Override Room (levels/4-override-room)
+
+Sentences the level needs that neither the brief nor WORDS-WRITTEN gives. Each place uses the nearest written sentence, or one made from the brief's own pattern, until the writer supplies one. In `level.js` they are in `W` and `D` and marked `NEW-WORDS`.
+
+1. What Florence says when the child names a link that is sound. The brief gives the clinic's link only ("That link is sound: the clinic's nurse rang ten minutes ago. ..."); every other sound link uses "That link is sound. Look for the report that is old, or that does not fit the others."
+2. What Florence says when the child decides the second or third decision again. The brief gives only the bridge's "Let us go back to half past two. ..."; the others use "The slip and the notes are as they were. You may ask one question again."
+3. The facts after each result. The level makes them from the brief's examples: "The medicine box arrived at 15:00, 10 minutes late.", "The heater fuel reached Brook House at 15:05, in time." (and "..., 5 minutes late." when late) and "The residents were in the warm school hall at 15:50."
+4. Florence's "why" after the bridge when the plan was changed. The brief gives the sentence after "Go ahead"; after "Change it" the level uses only its second half, "Snow Post 4 was stuck at 2 centimetres, and Tally believed it." The lane and Brook House use the same sentence after either answer.
+5. A caption for Brook House's round picture (Scout over Brook House). W48 and W49 give the bridge and Mill Lane; Brook House has none, so its picture opens without words.
+6. Florence's first sentence for the second and third decisions. The brief gives "Tally has a recommendation, and it is very sure." for the first; the others use only "A recommendation stands on the reports under it. Click a link to see where it came from."
