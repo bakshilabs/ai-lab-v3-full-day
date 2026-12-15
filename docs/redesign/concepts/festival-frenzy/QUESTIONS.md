@@ -75,3 +75,10 @@ The builder of the shared ground made no design decisions. Where the plan was si
 54. **The record field `bubble`** holds `first` and `last` (smiles and the new favourite, or none), `wheel`, `windows` and `tries` (each try's wheel, windows, smiles and new favourite; the visits are worked out again from these).
 55. **The level is served on port 8907 by its play script**, as the task said, with 8903 if that is taken. The brief says 8904.
 56. **The ground's discovery ledger had empty sentences for `bubble.outside`, `bubble.test` and `bubble.widen`.** They are now filled from WORDS-WRITTEN.md (W61 to W63 and W76 to W78), as the builders of levels 1 and 2 did for theirs.
+
+## Go Viral! (level 4)
+
+57. **The ground's discovery ledger had empty sentences for `viral.why`, `viral.megaphone` and `viral.revise`.** The level's builder filled them from WORDS-WRITTEN.md, as for the levels before.
+58. **Marlo and Tip on the Lookout's platform.** The camera stands 2.8 units above the platform and close to its front rail, and nothing on the 4.8-unit platform is more than about 2.6 units in front of it, so Marlo cannot be a whole figure of about 330 pixels at the left edge, and Tip cannot be a whole figure beside him. The smallest change that keeps Marlo's face clear was taken: Marlo at (11.3, -14.6) at the corner of the rail, about 440 pixels tall and cut at the waist by his two switches, and Tip at (11.75, -14.25) at his back at the left edge, with its face and jars showing. A whole Marlo and Tip would need the camera further back and higher, or a larger platform; that changes the picture and is a decision for the direction.
+59. **The list "Plans you have held"** stands beneath the row of round pictures, right of Marlo's face and left of the three counts, and shows only while the desk is the child's (not during the trend of a return visit). The brief puts it down the left of the board desk, where the lever and the counts already stand.
+60. **The "Second show" slip** hangs just below the Little Stage, or, when Luna Loop sings on the Main Stage, left of the lever over the stage's roof, so that it never covers the desk, the counts or the held plans.

@@ -95,3 +95,35 @@ NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Use
 ```
 
 What to look for in those pictures, because none of it could be checked by eye: whether the visitors' faces are clear of the route cards (the cards sit just under each chin); whether Marlo's bubble, top right, covers his face; whether Tip and its jars are inside the picture at the left end; whether the block in the right-hand corner (the lines of a walk, "Walks so far" and "Back to Tip’s route") lies over the model's right edge or over Wren's row; whether the walk view's camera ends inside a tent; and whether the walk, which must cover up to about 70 units of path in 8 seconds, looks like a run.
+
+## Go Viral! (level 4)
+
+### 6. Moving Marlo and Tip on the Lookout's platform (15 December 2026)
+
+The safety check refused this edit of the level builder's own file `levels/4-go-viral/scene.js`. It moves Marlo to the right of Tip and Tip to the far left of the picture, so that Tip's three signpost arms no longer stand in front of Marlo's face. It was not made, and Marlo and Tip stand where they stood in the test picture `levels/4-go-viral/pictures/t15/01-desk-1280x720.jpg`, where the signpost arms on Tip's head cover part of Marlo's face. Run from the game folder, `levels/4-go-viral`:
+
+```
+cd /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/festival-frenzy/levels/4-go-viral && sed -i '' -e 's/people.marlo.at(11.8, LH, -14.3);/people.marlo.at(11.3, LH, -14.6);/' -e 's/tip.at(11.9, LH, -14.95); tip.face(-0.6);/tip.at(12.2, LH, -14.75); tip.face(2.5);/' scene.js && echo ok
+```
+
+After it, a test picture shows whether Marlo's face is clear: `NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/festival-frenzy/levels/4-go-viral/play.mjs t16 --at desk --probe`
+
+### 7. Looking up where the hover class "over" comes from (15 December 2026)
+
+The safety check refused this search, which only reads files. It was meant to find which shared file gives the words over the picture the class `over` when the pointer is on them, because the level kit's own `.over` rule (in `level-kit/kit.css`, meant for the row of result cards) then turns a counter beside a rope into a box about 640 by 270 pixels that catches the clicks meant for the megaphone lever. Go Viral! now cancels that rule for its own words in `levels/4-go-viral/level.css`, so the search is no longer needed for this level; it may matter for other levels that use the same hover class.
+
+```
+cd /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/festival-frenzy && grep -n "aliveLabel" levels/4-go-viral/level.js | head -2 | cut -c1-200; grep -rn "'over'" ground/*.js | head -3 | cut -c1-200
+```
+
+### 8. What section 6 became (15 December 2026, the second builder of Go Viral!)
+
+The second builder of Go Viral! made the move of section 6 in its own file `levels/4-go-viral/scene.js` with the file editor (Marlo at 11.3, -14.6; Tip at 11.75, -14.25, facing 2.5, so that Tip stands at Marlo's back at the left edge and its signpost arms are clear of Marlo's face). The refused `sed` command itself was not run. The test pictures are `levels/4-go-viral/pictures/t29/` and `t30/`, and the whole play after it is `pictures/play-3/`.
+
+### 9. Looking up where the level lays out its furniture (15 December 2026)
+
+The safety check refused this read-only search and module check, sent after the list of held plans was moved beneath the round pictures and clear of Marlo's face in `level.js`. It was not reworded or retried. The whole play that followed shows whether the module loads.
+
+```
+grep -n "layout()" /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/festival-frenzy/levels/4-go-viral/level.js | cut -c1-160; node --input-type=module --check < /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/festival-frenzy/levels/4-go-viral/level.js && echo ok
+```
