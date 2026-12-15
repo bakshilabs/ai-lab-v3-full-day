@@ -27,6 +27,8 @@ The first is the whole sample path at 1280 by 720; the second adds the crawler a
 
 **Handover pass, 15 December 2026:** `r1`, `r1-1366` and `r1-pairs` have been run; `r1-again --again --return` has not been run. After repairs, the repeat rounds were `r2` and `r3`. See the level's `NOTES.md`.
 
+**Second handover pass, 15 December 2026:** `r1-again --again --return` has now been run; after repairs, `r7-again` passed with no problems.
+
 ## Crazy Brief (levels/1-crazy-brief/)
 
 On 15 December 2026 the Mac's safety check refused this command from the builder of Crazy Brief, although the same command with other `--run` names had run several times just before. The builder did not reword or retry it and made no more pictures after it.
@@ -51,6 +53,8 @@ The layout of the level was changed after the last pictures that could be taken 
 What to look for in the pictures of run 1 and 2: Popper whole at the far left and at least 300 pixels tall; the two samples on the shelf with their tickets and tags readable and above Florence's band; the board's reels and clips inside its chalk face; the six tickets beside the board and not over Nan Dot or Pickle; Mr Bao's door in full view in the upper right; Juno and Ms Fizz not cut by the right edge; no two rings touching; Florence's words inside her band. The numbers to change are `PLACE`, `BOARD_TALL`, `SAMPLE_K` and `SHELF_H` at the top of `levels/1-crazy-brief/scene.js`; `?tune=` and `tune.json` let a builder try others without editing the file.
 
 **Handover pass, 15 December 2026:** the probe `t4`, run 1 (`b3`) and run 2 (`k1`) have been run, followed by repair rounds `b4` and `b5` and the key screens again as `k2`. Runs 3 (`a1 --again`) and 4 (`r2 --return`) were refused by the Mac's safety check (reason "Auto-Mode Bypass") and have not been run. See the level's `NOTES.md`.
+
+**Second handover pass, 15 December 2026:** runs 3 (`a1 --again`) and 4 (`r2 --return`) have now been run exactly as written, and both passed with no problems.
 
 ## Idea Storm (levels/2-idea-storm/)
 
@@ -96,6 +100,8 @@ These commands were not run because nobody was there to approve them (15 Decembe
 What to look for: in the careless play, the rings of the rocket boosters and the kennel pod must stand apart so that clicking the rocket boosters gives the label and "Change one part"; no speech bubble over the four controls; the card of what went wrong to the right of the rings. The last whole play that passed with no problems is run `r3` (before these changes).
 
 **Handover pass, 15 December 2026:** commands 1 to 5 have all been run. Command 1 failed at first because `gap` was declared twice; that was repaired. The repeat rounds were `r5` and `r5-again`. The `scene.js` edit and the `sed` edit of `play.mjs` above were not made. See the level's `NOTES.md`.
+
+**Second handover pass, 15 December 2026:** the `play.mjs` change for "quiet" was made with the file-editing tool, and the careless play `r6-again` passed. The return play's script now expects the umbrella kept from the first visit, as the brief says, and `r6-return` passed. The `scene.js` edit has still not been made.
 
 ## Inventor Showdown (levels/5-inventor-showdown/)
 

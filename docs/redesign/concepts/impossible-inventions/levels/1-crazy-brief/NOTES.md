@@ -38,3 +38,7 @@ The handed-over probe `t4` and play `b3` were run. `b3` reported no problems, bu
 The Mac's safety check refused the careless play (`--run=a1 --again`, in a form with a filter on its output) and the handed-over return play (`--run=r2 --return`), so the "pocket", "sparkle" and second-play paths have still not been played.
 
 Still wrong, seen in the pictures and left for the designer: Nan Dot's legs are cut by the band; Popper stands partly behind the brick toy stairs of the larger samples; a stray painted letter "e" shows behind the "For:" reel; the first press comes at about 3 seconds.
+
+## Second handover pass (15 December 2026)
+
+The two plays that had been refused were run exactly as HANDOVER.md gives them, and both now ran. The careless play `a1 --again` played the whole path with the "pocket" rule (Florence says it cannot be met) and the "sparkle" rule, and ended with the record, the samples and the three discoveries right and no problems (`pictures/a1/sheet.jpg`). The return play `r2 --return` played the level twice; the second play offered "Skip the instructions" on both runs of instruction pages, awarded no discovery twice, and reported no problems (`pictures/r2/sheet.jpg`). Nothing needed repair. Seen in the pictures and left for the designer: the level's title still shows faintly in the first pictures after "Skip the instructions"; the items under "Still wrong" above still stand.
