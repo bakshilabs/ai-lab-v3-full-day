@@ -1,0 +1,57 @@
+picture 01-told-1.jpg step told-1 next next | says This is Compass, the navigation computer.
+picture 02-told-2.jpg step told-2 next last | says Compass works out where we are from the star camera, the gyro and the ground radar.
+picture 03-second-visit-skip.jpg step told-1 next next | says This is Compass, the navigation computer.
+picture 04-ordinary.jpg step ordinary next (none) | says Press Fly to watch an ordinary flight.
+picture 05-ordinary-flying.jpg step ordinary-flight next (none) | says Press Fly to watch an ordinary flight.
+picture 06-passed.jpg step choose next (none) | says Flip one of the three switches above the window, then press Fly. Compass does not know which one you chose.
+picture 07-wind-switch.jpg step choose next (none) | says Flip one of the three switches above the window, then press Fly. Compass does not know which one you chose.
+picture 08-wind-flying.jpg step flying next (none) | says Flip one of the three switches above the window, then press Fly. Compass does not know which one you chose.
+picture 09-wind-freeze.jpg step freeze next (none) | says I have paused the simulation. Compass says it is on course, but something is wrong. Click things on the panel to find out what.
+picture 10-look-fuel.jpg step freeze next ins-star | says The fuel is below its usual band. Compass is working harder than it should.
+picture 11-wind-wind-map.jpg step freeze next (none) | says This wind map is from yesterday at 12:30.
+picture 12-slip.jpg step freeze next tape | says All three dots agree. The sensors are telling the same story, so the trouble is somewhere else.
+picture 13-wind-dots.jpg step freeze next tape | says All three dots agree. The sensors are telling the same story, so the trouble is somewhere else.
+picture 14-tape-page.jpg step tape next (none) | says What do you think went wrong? Drag the tape onto the thing you want Compass to stop trusting, or click the tape and then click it. Then we f
+picture 15-tape-after-show-me.jpg step tape next tape | says What do you think went wrong? Drag the tape onto the thing you want Compass to stop trusting, or click the tape and then click it. Then we f
+picture 16-tape-held-windMap.jpg step tape next last | says What do you think went wrong? Drag the tape onto the thing you want Compass to stop trusting, or click the tape and then click it. Then we f
+picture 17-missed-tape.jpg step frozen next fly | says All three dots agree. The sensors are telling the same story, so the trouble is somewhere else.
+picture 18-wind-fixed-flying.jpg step fixed next (none) | says All three dots agree. The sensors are telling the same story, so the trouble is somewhere else.
+picture 19-wind-fixed-paused.jpg step fixed next (none) | says All three dots agree. The sensors are telling the same story, so the trouble is somewhere else.
+picture 20-wind-fixed.jpg step solved next hold | says Twelve rings of twelve. The wind map was a day old. That was out-of-date information.
+picture 21-slip.jpg step solved next hold | says Twelve rings of twelve. The wind map was a day old. That was out-of-date information.
+picture 22-wind-solved.jpg step solved next hold | says Twelve rings of twelve. The wind map was a day old. That was out-of-date information.
+picture 23-gyro-switch.jpg step choose next (none) | says That is one trouble Compass can now cope with. Flip a different switch.
+picture 24-gyro-flying.jpg step flying next (none) | says That is one trouble Compass can now cope with. Flip a different switch.
+picture 25-gyro-freeze.jpg step freeze next (none) | says I have paused the simulation. Compass says it is on course, but something is wrong. Click things on the panel to find out what.
+picture 26-slip.jpg step freeze next tape | says Two dots agree and one stands by itself.
+taped now ["gyro"]
+picture 27-gyro-fixed-flying.jpg step fixed next (none) | says Two dots agree and one stands by itself.
+picture 28-gyro-fixed.jpg step solved next hold | says Twelve rings of twelve. The gyro was drifting. That was a part going wrong.
+picture 29-gyro-solved.jpg step solved next hold | says Twelve rings of twelve. The gyro was drifting. That was a part going wrong.
+picture 30-double.jpg step double next (none) | says Two things are wrong at the same time. Press Fly.
+picture 31-double-flying.jpg step flying next (none) | says Two things are wrong at the same time. Press Fly.
+picture 32-double-freeze.jpg step double-frozen next (none) | says I have paused the simulation. Compass says it is on course, but something is wrong. Click things on the panel to find out what.
+picture 33-double-dots.jpg step double-frozen next tape | says No two dots agree. I cannot tell from these which sensor is right.
+picture 34-tape-held-radar.jpg step double-frozen next (none) | says No two dots agree. I cannot tell from these which sensor is right.
+taped now ["radar"]
+picture 35-double-radar-flying.jpg step still-off next (none) | says Compass is still off its path. One of the two sensors it is using must be wrong as well.
+picture 36-double-radar.jpg step still-off next (none) | says Compass is still off its path. One of the two sensors it is using must be wrong as well.
+taped now ["radar","gyro"]
+picture 37-double-two-tapes-flying.jpg step still-off next (none) | says That did not help. Try covering a different one.
+picture 38-double-two-tapes.jpg step still-off next (none) | says That did not help. Try covering a different one.
+taped now ["gyro"]
+picture 39-radar-off.jpg step still-off next fly | says That did not help. Try covering a different one.
+taped now ["gyro","star"]
+picture 40-cannot-tell.jpg step cannot-tell next (none) | says Compass has one source left and nothing to check it against. So Compass says it cannot tell. That is the right thing for it to say.
+picture 41-zara-flying.jpg step zara next (none) | says Compass has one source left and nothing to check it against. So Compass says it cannot tell. That is the right thing for it to say.
+picture 42-zara-done.jpg step zara-done next (none) | says Compass has one source left and nothing to check it against. So Compass says it cannot tell. That is the right thing for it to say.
+picture 43-strip-printing.jpg step result next (none) | says Two troubles together: Compass said it could not tell, and Zara flew.
+picture 44-result.jpg step result next finish | says Two troubles together: Compass said it could not tell, and Zara flew.
+picture 45-end.jpg step end next end | says Compass has met trouble on the ground, where it is safe to meet it. But what should Kestrel do by itself when something goes wrong on launch
+counts {"moveOn":2,"decisions":8,"nexts":3,"longestWait":10.6,"firstAction":1.1}
+record {"solved":[{"trouble":"wind","tries":1},{"trouble":"gyro","tries":1}],"double":{"taped":["gyro","star"],"handedOver":true},"first":{"trouble":"wind","tries":1},"last":{"solvedCount":2,"handedOver":true},"tries":1}
+stored rocketbase.discovery.v1 {"v":1,"got":{"nav.sources":1,"nav.diagnose":1,"nav.compare":1},"card":0,"told":0}
+stored rocketbase.v1 {"nav":{"solved":[{"trouble":"wind","tries":1},{"trouble":"gyro","tries":1}],"double":{"taped":["gyro","star"],"handedOver":true},"first":{"trouble":"wind","tries":1},"last":{"solvedCount":2,"handedOver":true},"tries":1}}
+stored instruct:seen:rocketbase.nav.tape 1
+stored instruct:seen:rocketbase.nav.told 1
+sheet /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/3-navigation-malfunction/pictures/play-again-1280x720-20261215-204140/sheet.jpg pictures 45 errors 0

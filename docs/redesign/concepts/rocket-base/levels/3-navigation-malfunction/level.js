@@ -286,7 +286,7 @@ function updateNext() { let pick = null;
     else { const k = LOOK_ORDER.find((x) => !S.looked.has(x) && !S.taped.includes(x)); pick = k ? THINGS[k] : null; } }
   for (const e of NEXTABLE()) e.classList.toggle('next', e === pick && !e.hidden && !e.disabled); }
 function showFlyAgain(on) { flyB.textContent = WD.flyAgain; flyB.dataset.nm = 'fly'; flyB.hidden = !on; flyB.disabled = false; updateNext(); }
-tickers.push(() => { flyB.disabled = S.busy || S.flying || !!S.held || (S.phase === 'choose' && !S.switchOn); for (const b of Object.values(THINGS)) b.disabled = !(S.phase === 'frozen' && !S.flying) && document.body.dataset.instruct !== 'try'; });
+tickers.push(() => { flyB.disabled = S.busy || S.flying || !!S.held || S.phase === 'pages' /* handover pass: grey while the opening pages are open, where a press did nothing */ || (S.phase === 'choose' && !S.switchOn); for (const b of Object.values(THINGS)) b.disabled = !(S.phase === 'frozen' && !S.flying) && document.body.dataset.instruct !== 'try'; });
 
 // ---- the steps -----------------------------------------------------------------------------------------------------------------------------------
 let flyWait = null; flyB.addEventListener('click', (e) => { e.stopPropagation(); if (flyB.disabled || S.flying || S.busy) return; const f = flyWait; flyWait = null; if (f) f(); });
@@ -408,8 +408,11 @@ async function end() {
 
 // ---- the two opening pages -------------------------------------------------------------------------------------------------------------------------
 const compassPt = () => { const q = scr(at3.compass()); if (!q) return null; const r = view.getBoundingClientRect(); return { x: r.left + q[0], y: r.top + q[1], r: 74 * dsk() }; };
+let zaraT = 0;
 const PAGES = [
-  { say: [WD.told1], show() { setStep('told-1'); bubble('zara', WD.told1Zara); call(zara, 'nod'); point(compassPt); }, hide() { bubbleOff(); } },
+  { say: [WD.told1], show() { setStep('told-1'); const me = ++zaraT; // handover pass: Zara's bubble waits until the level's title has faded, so the two never overlap
+      const say = () => { if (me !== zaraT) return; if (document.querySelector('.press-title:not(.gone)')) { setTimeout(say, 200); return; } bubble('zara', WD.told1Zara); call(zara, 'nod'); };
+      say(); point(compassPt); }, hide() { ++zaraT; bubbleOff(); } },
   { say: [WD.told2], show() { setStep('told-2'); point([INS.star, INS.gyro, INS.radar], { pad: 6 }); }, hide() {} },
 ];
 async function told(from = 0) {

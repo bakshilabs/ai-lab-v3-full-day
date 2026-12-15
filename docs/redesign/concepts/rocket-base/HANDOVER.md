@@ -74,3 +74,11 @@ NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Use
 NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/3-navigation-malfunction/play.mjs --again
 NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/3-navigation-malfunction/play.mjs --ats --size 1366x768
 ```
+
+## Handover pass, 15 December 2026 (evening): what has now been run
+
+A later builder ran the handed-over commands after the owner's approval.
+
+- Navigation Malfunction: the single picture `probe3` has been run (allowed). The sample path `play.mjs` has been run (allowed, no page errors). After two small repairs, `play.mjs --again` has been run (allowed, no page errors). `play.mjs --ats --size 1366x768` was refused by the safety check again and has NOT been run. A second run of `play.mjs` after the repairs was also refused and has NOT been run. Details are in the level's `NOTES.md`.
+- Engine Fire and Shake Test: their commands above were reading commands, one test picture and file-making commands whose purpose has passed (the level files exist and both levels were played whole by their builders), so they were not run. Neither level had a handed-over whole-play command.
+- Sections 1 and 2 (the shared base) were not run: the base is outside this pass.
