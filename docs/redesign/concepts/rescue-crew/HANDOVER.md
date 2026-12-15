@@ -19,3 +19,28 @@ NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Use
 ```
 
 It serves `docs/` on port 8911, writes eleven pictures of 1280 by 720 and a contact sheet `sheet.jpg` to `rescue-crew/pictures/test5/`, and takes about three seconds a picture. The cards sample (`valley/cards-demo.html`) shows its photograph from `../pictures/samples/carpark.jpg`; after the run, copy `pictures/test5/carpark.jpg` to `pictures/samples/carpark.jpg` (or render with `--out=samples`) so that the photograph appears, and render `cards` once more.
+
+## Triage Desk (levels/1-triage-desk)
+
+The Mac's safety check refused these commands while the level was being built. None of them was reworded or retried. The first two were only conveniences (reading files that were then read with the Read tool, and a small change to how much a ringing telephone jiggles, which was left out). The last two are the whole play of the level after the last changes; they still need to be run, as they stand, to see the final state.
+
+1. Refused while reading the shared files:
+```
+cat /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/valley/demo.html /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/valley/click.css; cat /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/impossible-inventions/levels/1-crazy-brief/index.html | head -40; cd /Users/arpan.bakshi/Documents/AI-Lab/games-7-12 && git log --oneline | head -5
+```
+2. Refused while changing the jiggle of a ringing telephone so that it follows the telephone's size (not done):
+```
+cd /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/1-triage-desk && perl -0pi -e 's/\* \(loud \? 0\.05 : 0\.014\) \* burst;/* (loud ? 0.05 : 0.014) * burst * p.scale.x;/' scene.js && grep -c "burst \* p.scale.x" scene.js && node --input-type=module --check < scene.js && echo OK
+```
+3. Refused: the whole play, twice through, after the last round of changes:
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/1-triage-desk/play.mjs --run=r6 --second 2>&1 | grep -v "^  [a-z0-9-]*: next=" | head -60
+```
+4. Refused: the same play without the filter:
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/1-triage-desk/play.mjs --run=r7 --second
+```
+Still to run for this level: command 4 (it writes `levels/1-triage-desk/pictures/r7/` and its `sheet.jpg`), and the key screens at 1366 by 768, which were never taken:
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/1-triage-desk/play.mjs --run=k1366 --size=1366x768 --at=calls,ringback,hang,sidebyside,ready,mark,end
+```

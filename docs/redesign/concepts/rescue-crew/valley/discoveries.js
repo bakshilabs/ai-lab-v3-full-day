@@ -4,7 +4,42 @@
 // The `why` and `clue` sentences and the fact card's title and text are written by the Sonnet 5.5 writer (WORDS-NEEDED.md, W50 to W81). They
 // are not written yet, so each is empty here and `words` names the sentence that goes in; the module warns about the empty sentences until
 // they are filled in (QUESTIONS.md). Nothing in the game reads the total.
-const E = (id, level, points, kind, why, clue) => ({ id, level, points, kind, why: '', clue: '', words: { why, clue } });
+// 15 Dec 2026 (builder of Triage Desk, finishing the valley's open item): the writer's sentences from ../WORDS-WRITTEN.md, copied word for word
+const WW = {
+  W50: 'You asked about a report and found out what it had not said.',
+  W51: 'You compared two places window by window before you chose which came first.',
+  W52: 'You found out who could not wait and sent the crew to them first.',
+  W53: 'You looked closely at a mark Scout was very sure about and saw what was really there.',
+  W54: 'You compared Scout’s order with where the footprints led.',
+  W55: 'You used what people saw, and what you saw yourself, to send the team straight to the family.',
+  W56: 'You found out what a helper can do before you sent it.',
+  W57: 'You put two plans side by side and saw who waited in each.',
+  W58: 'You made a plan that reached the people who would otherwise have waited.',
+  W59: 'You looked at where one of Tally’s reports came from and found that it was stuck or old.',
+  W60: 'You asked a question that tested a report you had looked at.',
+  W61: 'You changed Tally’s plan and named the report that was not right.',
+  W62: 'You noticed that something had changed since Tally’s news came in.',
+  W63: 'You compared what Tally had written on a card with what a person had said.',
+  W64: 'You gave each of Tally’s plans the answer it needed.',
+  W65: 'Some cards have question marks, and Sam can ring people back.',
+  W66: 'A card can be held up against a card that is already hanging.',
+  W67: 'Find out more about the quietest reports before the crew leaves.',
+  W68: 'Scout was very sure at two of its marks, and the camera picture from low down shows what is really there.',
+  W69: 'Something by the car park can be seen only in the camera picture.',
+  W70: 'Before the team goes anywhere, look for the things that only a person would notice.',
+  W71: 'Every piece has something written on its underside.',
+  W72: 'Once an hour has run, two plans can be looked at side by side.',
+  W73: 'Look at who is on the waiting shelf after an hour, and at what each helper can do.',
+  W74: 'Every link has a source, and the times and the readings on a source are worth reading.',
+  W75: 'Open a link first, and then use the one question on it.',
+  W76: 'When you change a plan, you have to name the link that cannot be trusted.',
+  W77: 'At 16:15, something new stands on the Snow Table.',
+  W78: 'Read everything on the desk in the Call Room at 16:00 before you answer.',
+  W79: 'Some plans only need to go ahead, some need a look, and some need changing, and what lies in the room shows which.',
+  W80: 'What Heat Cameras See',
+  W81: 'A rescue drone’s heat camera sees warmth, not light. That means it can find a warm person in complete darkness. Warm animals, running engines and steaming compost glow in it too, so they can look like people. That is why rescue crews always check what the camera has found before they decide.',
+};
+const E = (id, level, points, kind, why, clue) => ({ id, level, points, kind, why: WW[why] || '', clue: WW[clue] || '', words: { why, clue } });
 export const DISCOVERIES = {
   game: 'rescue-crew',
   key: 'rescuecrew.discovery.v1',
@@ -27,7 +62,7 @@ export const DISCOVERIES = {
   ],
   // the fact card, about heat cameras (the closing's brief, step 5): Juno at night with her tablet showing a heat picture of two bright shapes,
   // and Scout's lamp in the dark showing what they are, a person waving and a deer. Title W80 and text W81 are the writer's.
-  card: { title: '', text: '', words: { title: 'W80', text: 'W81' }, pic: cardPicture() },
+  card: { title: WW.W80, text: WW.W81, words: { title: 'W80', text: 'W81' }, pic: cardPicture() },
 };
 
 function cardPicture() {

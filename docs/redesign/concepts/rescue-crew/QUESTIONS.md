@@ -35,3 +35,18 @@ Where the plan was silent or could not be followed exactly, the builder of the s
 16. **Tally's dial.** Tally's gauge is round with a needle, so at a glance it looks a little like a clock face. It is a gauge, not a clock, so the digital clock rule does not apply, but the director may prefer a bar.
 
 17. **The sample pictures of the final round were not rendered.** The Mac refused the last render command (see `HANDOVER.md`, item 3). The newest pictures are in `pictures/test4/`, made before the last changes to the cameras, the people's places, the haze, the snowflakes and the tower windows, and the cards sample has never been rendered.
+
+## Triage Desk (levels/1-triage-desk), from its builder
+
+Where the brief was silent, the builder chose the smallest thing. Each choice is listed here so that the director can keep it or change it.
+
+1. **Ringing back B and D on the second morning.** The sample path rings back B and D after "Try the morning again", but step 10 says the answers learned in the first morning stay on the cards. After the sample's first morning, B and D have no question marks left, so the tokens go back to the rack and Florence says W7 ("...click a token or a card."). Only the tree (E) has its own sentence from Sam. Which should win: the sample path or step 10?
+2. **"Start over" (W84).** WORDS-NEEDED describes W84 as starting the level again, but the brief uses it for taking all six cards back to the desk. The builder used it for the cards, as the brief says.
+3. **When the third discovery is given.** `triage.need` is given at the result when 3 Pine Row and Brook House are both on the Now rail and both cards were without question marks when the crew left (rung back, or learned on an earlier morning).
+4. **The Day Book lines.** The level writes one line for each place in the order reached: `{ time, answer: null, about: <letter> }`. The brief names the Day Book but not its fields.
+5. **Where Mr Finch's car stands for its round picture.** Bea's car is moved to the edge of Eco Town for that picture and put back afterwards; the map has no drive for Mr Finch.
+6. **Mr Ade's ring-back.** The answer is shown with Mr Ade's own portrait, because the sensor lamp has no caller.
+7. **The look of the six ringing things.** The shared station's telephones, radio and lamps are small and plain. The level stands them where their cards will lie and sizes each to about 104 pixels wide; the three on the step read as telephones, but the radio and the two lamps close to the seat look like dark boxes with brown domes. The shared valley could give them more shape.
+8. **The tries buttons.** Each earlier try is a small still yellow button with a drawing of its three rails; its rails are shown as six small cards, with 3 Pine Row and Brook House in a warm colour. The brief does not say how the rails are drawn.
+9. **Blankets.** Brook House's "blankets" state cannot be shown in the round picture because the shared people have no blanket; the lounge is only darker.
+10. **The rails frame.** The level hangs its cards on a frame of its own on the page at the right of the picture (400 pixels wide), and hides the shared 3D rails, because the cards must be read on the rails.
