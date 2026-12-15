@@ -25,7 +25,10 @@ export const DISCOVERIES = {
     { ...E('brief.solvable', 1, 10, 'improve'), why: 'You wrote a brief whose rules came from what Pickle and his neighbours need.', clue: 'Some rules are only other people’s wishes. Look at the things with rings before you choose your rules.' },
     E('storm.assume', 2, 5, 'notice'), E('storm.combine', 2, 5, 'test'), E('storm.reject', 2, 10, 'improve'),
     E('build.inspect', 3, 5, 'notice'), E('build.test', 3, 5, 'test'), E('build.revise', 3, 10, 'improve'),
-    E('crash.inspect', 4, 5, 'notice'), E('crash.test', 4, 5, 'test'), E('crash.improve', 4, 10, 'improve'),
+    // Crash Test: the writer's words, WORDS-WRITTEN.md items 65 to 70 (filled in by the builder of Crash Test, 15 December 2026)
+    { ...E('crash.inspect', 4, 5, 'notice'), why: 'You watched a failure again slowly and found the part that failed.', clue: 'Watch a failed test again slowly, and look for the moment the trouble starts.' },
+    { ...E('crash.test', 4, 5, 'test'), why: 'You tested your invention in four different ways.', clue: 'There are four controls on the desk, and each one tries something different.' },
+    { ...E('crash.improve', 4, 10, 'improve'), why: 'You changed one part after a failure, and then the same test passed.', clue: 'After a failed test, change one part and run that test again.' },
     E('show.brief', 5, 5, 'notice'), E('show.alt', 5, 5, 'test'), E('show.defend', 5, 10, 'improve'),
   ],
   card: {

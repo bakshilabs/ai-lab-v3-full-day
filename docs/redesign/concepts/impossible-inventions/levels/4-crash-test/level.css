@@ -1,0 +1,129 @@
+/* Crash Test (levels/4-crash-test/BRIEF.md): the things of this level that lie over the picture. Yellow only on what can be pressed; words on the
+   picture are white with a thin dark edge; paper (the plates, the labels, the speech) is pale with no yellow and no button shadow. */
+html, body { background: #1b2340; }
+.band { height: 200px; min-height: 200px; align-items: center; }
+.say { font-size: 19px; line-height: 1.28; max-width: 760px; }
+.say p { margin: 0 0 4px; }
+.tray { flex-wrap: nowrap; justify-content: flex-start; }
+.tray .ii-push { flex: 1 1 auto; }
+.trial { display: none !important; }
+
+#ii { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }
+#ii > * { position: absolute; }
+.ii-told { color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7); font-weight: 800; pointer-events: none; }
+#ii > .ct-hung { left: 16px; top: 92px; }
+body[data-ct-view="change"] #ii > .ct-hung { opacity: 0; transition: opacity .4s; }
+
+/* ---- the results board: a steel bar across the top, and four paper plates hung from it on two hooks each ---- */
+.ct-gantry { display: flex; align-items: flex-start; gap: var(--gap); padding: 10px 10px 0; pointer-events: none; }
+.ct-gantry::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 10px; background: linear-gradient(#5a616e, #3a3f4a); box-shadow: 0 3px 4px rgba(20,28,48,.4); }
+.ct-plate { position: relative; width: var(--pw); margin-top: 12px; padding: 6px 7px calc(30px * var(--sc, 1)); background: #fbf5e6; border-radius: 3px; color: #26355e; box-shadow: 0 6px 10px rgba(20,28,48,.32);
+  font: 700 calc(13px * var(--sc, 1))/1.22 "Trebuchet MS", system-ui, sans-serif; transform-origin: 50% -12px; }
+.ct-plate .hook { position: absolute; top: -14px; width: 2px; height: 16px; background: #5a616e; }
+.ct-plate .hook.l { left: 22%; } .ct-plate .hook.r { right: 22%; }
+.ct-plate .t { display: block; font: 900 calc(15px * var(--sc, 1))/1.1 "Trebuchet MS", system-ui, sans-serif; margin-bottom: 4px; }
+.ct-plate .pic { height: calc(60px * var(--sc, 1)); border-radius: 2px; background: #e9e0cc; overflow: hidden; }
+.ct-plate .pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ct-plate .pic img[src=""] { display: none; }
+.ct-plate .rows { margin-top: 4px; }
+.ct-plate .row { display: flex; align-items: flex-start; gap: 3px; margin-top: 3px; }
+.ct-plate .row .ic, .ct-plate .row .tk { flex: 0 0 auto; width: calc(18px * var(--sc, 1)); height: calc(18px * var(--sc, 1)); }
+.ct-plate .row .tk { background: #fffdf6; border: 1px dashed #c9b89a; border-radius: 2px; }
+.ct-plate .row svg { width: 100%; height: 100%; display: block; }
+.ct-plate .row .tx { flex: 1 1 auto; min-width: 0; }
+.ct-plate .row .rm { flex: 0 0 auto; width: calc(18px * var(--sc, 1)); height: calc(18px * var(--sc, 1)); }
+.ct-plate .notOn { margin: 3px 0 0; padding-top: 3px; border-top: 1px dashed #c9b89a; font-size: .95em; }
+.ct-plate .mark { position: absolute; right: 4px; bottom: -14px; width: calc(38px * var(--sc, 1)); height: calc(38px * var(--sc, 1)); border-radius: 50%; background: #fbf5e6; box-shadow: 0 2px 4px rgba(20,28,48,.3); }
+.ct-plate .mark:empty { display: none; }
+.ct-plate .mark svg { width: 100%; height: 100%; display: block; }
+.ct-plate.fresh { animation: ctSwing .6s ease-out; }
+.ct-plate.ring { outline: 3px dashed #1f9e96; outline-offset: 4px; }
+.ct-plate .stale { display: none; position: absolute; left: 6px; right: 6px; top: calc(26px * var(--sc, 1)); padding: 4px 6px; background: #e9e2d0; color: #26355e; text-align: center; font-weight: 800; border-radius: 2px; }
+.ct-plate.stale .stale { display: block; }
+.ct-plate.stale .pic, .ct-plate.stale .rows, .ct-plate.stale .mark { opacity: .35; }
+@keyframes ctSwing { 0% { transform: rotate(5deg); } 40% { transform: rotate(-3deg); } 70% { transform: rotate(1.5deg); } 100% { transform: none; } }
+/* the small picture of the first result in the plate's corner, on a yellow tab that opens the earlier results */
+.ct-hist { display: none; position: absolute; left: -12px; bottom: -14px; width: calc(46px * var(--sc, 1)); height: calc(34px * var(--sc, 1)); padding: 3px; border: 3px solid #26355e; border-radius: 8px; background: var(--ui-sun, #ffd23f);
+  box-shadow: 0 4px 0 #26355e; cursor: pointer; pointer-events: auto; }
+.ct-hist.on { display: block; }
+.ct-hist img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 3px; pointer-events: none; }
+.ct-hist:hover { background: #ffdc78; } .ct-hist:active { transform: translateY(3px); box-shadow: 0 1px 0 #26355e; }
+.ct-histpop { z-index: 7; width: 230px; padding: 8px; background: #fbf5e6; border-radius: 4px; color: #26355e; box-shadow: 0 8px 14px rgba(20,28,48,.35); pointer-events: none; animation: iiPop .22s ease-out; }
+.ct-histpop .h { display: flex; gap: 8px; align-items: center; margin: 4px 0; } .ct-histpop img { width: 86px; height: 50px; object-fit: cover; border-radius: 2px; flex: 0 0 auto; }
+.ct-histpop p { margin: 0; font: 700 14px/1.25 "Trebuchet MS", system-ui, sans-serif; }
+/* "Add this rule": a small yellow button on the paper plate */
+.ct-add { display: block; margin: 4px 0 2px; padding: 3px 8px; border: 2px solid #26355e; border-radius: 9px; background: var(--ui-sun, #ffd23f); box-shadow: 0 3px 0 #26355e; color: #1d2433;
+  font: 800 calc(13px * var(--sc, 1))/1.15 "Trebuchet MS", system-ui, sans-serif; cursor: pointer; pointer-events: auto; position: relative; }
+.ct-add:hover { background: #ffdc78; } .ct-add:active { transform: translateY(2px); box-shadow: 0 1px 0 #26355e; }
+
+/* ---- the four controls on the desk: each in its own shape, with a yellow part where it is pressed ---- */
+.ct-ctl { padding: 0; border: 0; background: transparent; cursor: pointer; pointer-events: auto; filter: drop-shadow(0 5px 3px rgba(20,28,48,.45)); transition: transform 120ms; }
+.ct-ctl svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.ct-ctl:hover { transform: translateY(-3px); } .ct-ctl:active { transform: translateY(2px); }
+.ct-ctl .arm, .ct-ctl .key, .ct-ctl .knob, .ct-ctl .wheel { transform-box: view-box; transform-origin: 50px 50px; }
+.ct-ctl .arm { transform-origin: 50px 70px; }
+.ct-ride { border-radius: 22px; background: var(--ui-sun, #ffd23f); border: 3px solid #26355e; box-shadow: 0 5px 0 #26355e; }
+.ct-wriggle svg > circle:first-child { stroke: var(--ui-sun, #ffd23f); stroke-width: 8; }
+.ct-rain::before { content: ''; position: absolute; inset: 4px; border-radius: 50%; border: 7px solid var(--ui-sun, #ffd23f); }
+.ct-wriggle::before { content: ''; position: absolute; inset: 4px; border-radius: 50%; border: 7px solid var(--ui-sun, #ffd23f); }
+.ct-clab { font-size: 17px; white-space: nowrap; transform: translateX(-50%); }
+/* the plain flap over the three controls that wait for the weigh-in */
+.ct-flap { display: flex; align-items: center; justify-content: center; padding: 0 16px; border-radius: 12px; background: linear-gradient(#4a5160, #333845); color: #f2e6cc; font: 800 20px/1.2 "Trebuchet MS", system-ui, sans-serif;
+  text-align: center; box-shadow: inset 0 2px 0 rgba(255,255,255,.12), 0 6px 10px rgba(20,28,48,.4); pointer-events: auto; cursor: default; }
+
+/* ---- the replay: a strip of film round the picture, the desk dimmed, the scrub bar with its handle and two arrows ---- */
+.ct-film { inset: 0; pointer-events: none; border-top: 22px solid #15171c; border-bottom: 22px solid #15171c;
+  background: repeating-linear-gradient(90deg, transparent 0 18px, rgba(245,240,230,.9) 18px 30px, transparent 30px 44px) top / 100% 12px no-repeat, repeating-linear-gradient(90deg, transparent 0 18px, rgba(245,240,230,.9) 18px 30px, transparent 30px 44px) bottom / 100% 12px no-repeat;
+  box-shadow: inset 0 0 120px rgba(10,12,20,.55); }
+.ct-film { background-origin: border-box; }
+body.ct-dim #view canvas { filter: none; }
+.ct-scrub { display: flex; align-items: center; gap: 12px; height: 52px; pointer-events: none; }
+.ct-scrub .bar { position: relative; flex: 1 1 auto; height: 16px; border-radius: 8px; background: rgba(20,28,48,.75); box-shadow: inset 0 2px 3px rgba(0,0,0,.4); cursor: pointer; pointer-events: auto; }
+.ct-scrub .done { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px; background: #1f9e96; }
+.ct-handle { position: absolute; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 3px solid #26355e; background: var(--ui-sun, #ffd23f); box-shadow: 0 4px 0 #26355e; cursor: grab; pointer-events: none; padding: 0; }
+.ct-step { position: relative; flex: 0 0 auto; width: 48px; height: 40px; padding: 0; border: 3px solid #26355e; border-radius: 10px; background: var(--ui-sun, #ffd23f); box-shadow: 0 4px 0 #26355e; cursor: pointer; pointer-events: auto; }
+.ct-step::after { content: ''; position: absolute; left: 50%; top: 50%; margin: -9px 0 0 -6px; border: 9px solid transparent; }
+.ct-step.l::after { border-left: 0; border-right: 12px solid #26355e; } .ct-step.r::after { border-right: 0; border-left: 12px solid #26355e; margin-left: -5px; }
+.ct-step:hover { background: #ffdc78; } .ct-step:active { transform: translateY(3px); box-shadow: 0 1px 0 #26355e; }
+/* a yellow ring on each part of the invention in the replay */
+.ct-pring, .ct-place { width: 66px; height: 66px; margin: -33px 0 0 -33px; border-radius: 50%; border: 5px solid var(--ui-sun, #ffd23f); background: transparent; padding: 0;
+  box-shadow: 0 0 0 2px #26355e, inset 0 0 0 2px #26355e, 0 3px 0 rgba(20,28,48,.5); cursor: pointer; pointer-events: auto; transition: transform 120ms; }
+.ct-place.small { width: 54px; height: 54px; margin: -27px 0 0 -27px; }
+.ct-place img { width: 100%; height: 100%; display: block; border-radius: 50%; pointer-events: none; }
+.ct-pring:hover, .ct-place:hover { transform: scale(1.08); }
+.ct-place.target:not(.filled) { background: rgba(255,210,63,.2); }
+
+/* ---- the spares wall: a pegboard with every part on a yellow plate, its name under it ---- */
+.ct-wall { width: 560px; padding: 10px 14px 12px; border-radius: 8px; pointer-events: none;
+  background: radial-gradient(circle, #6e4a2e 2.2px, transparent 2.6px) 0 0 / 18px 18px, linear-gradient(#b98a5c, #a6764a); box-shadow: 0 10px 18px rgba(20,28,48,.45), inset 0 0 0 4px #7a5232; }
+.ct-wall .wrow { margin-bottom: 4px; }
+.ct-wall .wlab { position: static; font-size: 17px; margin: 0 0 2px 2px; }
+.ct-wall .wline { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.ct-wall .wcell { display: flex; flex-direction: column; align-items: center; width: 82px; }
+.ct-spare { position: relative; width: 72px; height: 72px; padding: 4px; border: 3px solid #26355e; border-radius: 14px; background: var(--ui-sun, #ffd23f); box-shadow: 0 5px 0 #26355e; cursor: pointer; pointer-events: auto; }
+.ct-spare img { width: 100%; height: 100%; display: block; pointer-events: none; filter: drop-shadow(0 3px 2px rgba(20,28,48,.35)); }
+.ct-spare .peg { position: absolute; left: 50%; top: -9px; width: 8px; height: 10px; margin-left: -4px; border-radius: 3px; background: #c0703f; }
+.ct-spare:hover { background: #ffdc78; transform: translateY(-2px); } .ct-spare:active { transform: translateY(3px); box-shadow: 0 2px 0 #26355e; }
+.ct-spare.held { transform: translateY(-6px) rotate(-3deg); box-shadow: 0 10px 0 #26355e; }
+.ct-spare.gone { background: transparent; border-color: rgba(38,53,94,.3); box-shadow: none; pointer-events: none; }
+.ct-spare.gone img { opacity: .15; filter: grayscale(1); }
+.ct-wall .wname { position: static; font-size: 13px; line-height: 1.05; text-align: center; margin-top: 3px; }
+
+/* ---- paper things that only tell: the label tied to a part, the "Tested" tag, the card of what went wrong ---- */
+.ct-tags { inset: 0; pointer-events: none; }
+.ct-label, .ct-tested { position: absolute; padding: 4px 10px 4px 16px; background: #fbf5e6; color: #26355e; font: 800 15px/1.2 "Trebuchet MS", system-ui, sans-serif; border-radius: 2px 4px 4px 2px;
+  box-shadow: 0 3px 6px rgba(20,28,48,.35); white-space: nowrap; transform: rotate(-4deg); pointer-events: none; animation: iiPop .25s ease-out; }
+.ct-label::before, .ct-tested::before { content: ''; position: absolute; left: 5px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: #26355e; }
+.ct-tested { font-size: 18px; background: #e7f4ee; transform: rotate(5deg); }
+.ii-card { z-index: 6; width: 300px; padding: 10px 14px 12px; border-radius: 6px; background: #fbf3e2; color: #26355e; border-top: 6px solid #1f8f8a; box-shadow: 0 6px 12px rgba(20,28,48,.3); pointer-events: none; animation: iiPop .22s ease-out; transform: rotate(-1deg); }
+.ii-card p { margin: 0; font: 800 17px/1.3 "Trebuchet MS", system-ui, sans-serif; }
+/* the yellow plates over the brief's tickets, when a rule must make room */
+.ct-room { z-index: 7; border: 3px solid #26355e; border-radius: 6px; background: rgba(255,210,63,.55); box-shadow: 0 4px 0 #26355e; cursor: pointer; pointer-events: auto; padding: 0; }
+.ct-room:hover { background: rgba(255,220,120,.7); }
+
+/* ---- speech ---- */
+.ii-bub { z-index: 8; max-width: 270px; padding: 9px 13px; border-radius: 14px; background: #fffdf7; color: #26355e; font: 700 17px/1.28 "Trebuchet MS", system-ui, sans-serif;
+  box-shadow: 0 3px 8px rgba(20,28,48,.28); pointer-events: none; transform-origin: 50% 100%; animation: iiPop .22s ease-out; }
+.ii-bub::after { content: ''; position: absolute; left: var(--tail, 50%); bottom: -11px; margin-left: -10px; border: 11px solid transparent; border-bottom: 0; border-top-color: #fffdf7; }
+.ii-bub.up::after { bottom: auto; top: -11px; border: 11px solid transparent; border-top: 0; border-bottom-color: #fffdf7; }
+@keyframes iiPop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }

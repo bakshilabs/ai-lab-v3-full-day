@@ -71,3 +71,20 @@ Each of these is the smallest choice that kept the work moving where the brief a
 46. **The sound for a try with nothing in the way** is the yard's bell, because the yard's sounds have no "ding".
 47. **The record is written with `record.put('build', ...)`**, not `record.setBuild()`, because `setBuild()` keeps only the way up, the seat and the extras, and the field also needs the name, the number of tries, `first` and `last`. `first` is written once, at the end of the first pull, and is never replaced, also on a second play.
 48. **The cord's handle** is a yellow handle in the 3D picture while it can be pulled, with a clear round button over it that carries the turning outline when the cord is the next press.
+
+## Crash Test (levels/4-crash-test/)
+
+49. **A second Gus walks down the practice stairs.** The brief has Gus stand by the desk and also walk down the stairs with a laundry basket during the ride. The level keeps one Gus at the desk and adds a second figure of Gus on the stairs for the ride only, so that both can be seen in one picture.
+50. **The practice tower's beam is raised by 1.4 units on a post**, so that the rope hoist's rope, the hook of the crane and the rider all fit under the dome's glass in the rig camera.
+51. **The four controls, the plates, the brief card and the spares wall are drawn over the picture**, not built in 3D, so that their words stay sharp and large. The controls sit over the desk along the bottom of the picture.
+52. **The record holds three fields the brief does not name:** `flop` (the first spectacular failure, for the Wall of Glorious Flops: "smashed", "soaked", "fell" or "lift"), `build` (a copy of the invention as it now stands) and `umbrella` (whether Nan Dot has already handed over her umbrella).
+53. **The way up cannot be taken off** in the change view, only swapped for another way up, because an invention without a way up has nothing to test.
+54. **The tests are shorter than the scene's own timing.** To keep each test under the brief's 7 seconds and "Run all four again" under 11, the films run a little faster than they were first drawn (`AUTH` and `DUR` in `scene.js`), the plates fill in a fifth of the time when the four run again together, and the four run at 2.2 times the speed. A single test now takes 5 to 7 seconds and all four about 9.7 seconds.
+55. **Gus is cut by the bottom of the picture** in the rig camera, from the chest down. Showing him whole made him small; the brief says only that he stands by the desk.
+56. **The dome's two spotlights are at half strength** in this level, because at full strength they washed out the plates' pictures and the egg.
+57. **What counts as a decision** in the level's own counts: choosing which test to run, clicking a part in a replay, choosing a spare and adding a rule. The brief lists parts clicked, parts changed and rules added; with those alone a straight play makes only 3 decisions against the brief's "at least 6".
+58. **The brief card is hidden in the change view**, where the spares wall needs the room.
+59. **The rings of the parts are placed in `level.js`**, not in `scene.js`, because the edit to `scene.js` was refused (see HANDOVER.md). The hoist's ring is on its winch; the extras' rings are at three spots round the seat; rings that would touch are pushed apart sideways.
+60. **In a replay, nothing has the turning outline once the handle has been moved.** The next press is the part that failed, and marking it would give the answer away; all the rings are pressable and none is marked. In the change view, likewise, no spare is marked until one has been fitted.
+61. **Presses on held sentences are more than the brief's 9.** A straight play counts 14 presses with an instruction button: one "last" page, eight "Next" presses on held sentences of Nan Dot, Gus and Florence, one "Show me" and four presses that the instruct module counts while the practice page is open ("try"). The brief counts 9.
+62. **After a change, Florence's standing sentence** is the plates' own "Not tested since your change", because the brief gives no sentence for that moment.

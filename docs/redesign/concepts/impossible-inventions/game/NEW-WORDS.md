@@ -47,3 +47,17 @@ The builder wrote none of these as new sentences. Each place works now with the 
 6. **"He fits in the tin tub."** and the like for every seat, made from the brief's "He fits in the kennel pod."
 7. **The end sentence for other inventions.** The brief's example has three parts from three ideas. The level groups parts that came from the same idea ("the rope hoist and the bucket from one idea, ...") and goes on with "from a third", "from a fourth" and "from a fifth". It names parts by their full names, so the brief's "the strap" is said as "the safety strap".
 8. **The tabs of earlier tries** say "Try 1", "Try 2" and so on, as the brief gives; the slate that shows an earlier try again has the same words above it.
+
+## Crash Test (levels/4-crash-test/)
+
+The builder wrote none of these as new sentences. Each place works now with the nearest written sentence, or with a form made from the brief's own examples; all of them are in `levels/4-crash-test/level.js`, in the object `W` and the functions `cardWords`, `wrongWords` and `standing`.
+
+1. **Florence's sentence when the weigh-in fails.** The level repeats the plate's own sentence (for example "Weight 16, and the balloon bunch can carry 8. It could not lift him.").
+2. **The label on a part for tests other than the rain.** The brief gives "Failed in the rain". The level says "Failed in the weigh-in", "Failed in the ride" and "Failed in the wriggle" in the same form.
+3. **The card of what went wrong**, for cases other than the brief's two (the cardboard roof in the rain, and the tin tub with the balloons). The level shows the plate's sentence for the reading that failed.
+4. **Florence's sentence when the child clicks a part that did not fail**, other than the rope hoist with the kennel pod in the rain ("The rope held in the rain. Watch what happens to the roof."). The level says the replay's instruction again: "Find the moment it went wrong, and click the part that failed."
+5. **"It took 1 change to get here."** and **"It took 0 changes to get here."**, made from the brief's plural form.
+6. **"It still fails in the ride."** and the joined list when several tests still fail ("in the ride and the rain"), made from the brief's single example.
+7. **The double-speed note** when the four tests run again together. The level borrows the sentence of level 3's brief.
+8. **Florence's standing sentence after a change**, before the tests are run again. The level uses the plates' "Not tested since your change".
+9. **Florence's held sentence after the first ride.** The level joins the plate's three reading sentences ("The egg is whole. His ears stayed down. It is quiet. Gus walked down the stairs.").
