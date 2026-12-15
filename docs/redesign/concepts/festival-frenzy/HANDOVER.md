@@ -59,3 +59,39 @@ NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Use
 ```
 
 The whole play prints the four counts, the record, the first try and the discoveries made, and its contact sheet is `pictures/play-1/sheet.jpg`. The last pictures that were taken, before the layout repair, are in `pictures/at-1/`.
+
+## For You Festival (level 2)
+
+### 4. The third test picture of the table view (15 December 2026)
+
+The builder of For You Festival took two test pictures of the table view with its own picture script (`levels/2-for-you-festival/look.mjs`, which takes single pictures of single page loads into a new folder), moved the camera, the model and the people, and then sent the command below for a third test picture. The Mac's safety check refused it. It was not reworded or retried, and the builder carried on with code only. **What waits on the main session** is this command, exactly as it was sent:
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/festival-frenzy/levels/2-for-you-festival/look.mjs t3 "x=1"
+```
+
+### 5. The whole level is now built, and no picture of it has been taken (15 December 2026)
+
+After the refusal above, the builder of For You Festival wrote the whole level with code only: `level.js`, `level.css`, `words.js` (the sentences), `scene.js` (the place) and `play.mjs` (the whole play with the mouse, as the brief's sample path says). Every module passes `node --input-type=module --check`, and `words-check.mjs` (node only, no browser) shows that the sentences and the eight results come out as the brief says. Nothing of the level has been seen in a picture since the two test pictures in `pictures/t1/` and `pictures/t2/`, which showed an earlier camera. The command of section 4 would now open the finished level's first page.
+
+**What waits on the main session**, in this order, each writing to its own new folder:
+
+1. The whole play at 1280 by 720, with a second opening that uses "Skip the instructions". It prints the four counts, each visitor's route, first and last result and jars, the lines under each card and what each visitor says, and the discoveries made. Its contact sheet is `levels/2-for-you-festival/pictures/play-1/sheet.jpg`.
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/festival-frenzy/levels/2-for-you-festival/play.mjs play-1 --back
+```
+
+2. The key steps at 1366 by 768, one page load each. Its contact sheet is `levels/2-for-you-festival/pictures/at-1366/sheet.jpg`.
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/festival-frenzy/levels/2-for-you-festival/play.mjs at-1366 --size 1366x768 --at page-1,meet,topfour,topfour-result,tip,why,jars,result,drag-try,change,learn,newroute,end
+```
+
+3. The walk view at all twenty attractions (the brief's second risk: a camera inside a tent or behind a crowd), with Ines and with Tariq, the smallest walker. Its contact sheet is `levels/2-for-you-festival/pictures/look-1/sheet.jpg`.
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/festival-frenzy/levels/2-for-you-festival/look.mjs look-1 "look=mainStage" "look=drumCircle" "look=littleStage" "look=ukuleleTree" "look=pixelTent" "look=mazeOfMirrors" "look=giantChess" "look=robotRace" "look=pizzaWheel" "look=noodleCart" "look=iceLollyLab" "look=fruitKebabBar" "look=goalWall" "look=climbingWall" "look=skippingSquare" "look=hoopLane" "look=potteryWheel" "look=badgeBench" "look=kiteWorkshop" "look=paintWall" "look=goalWall&who=tariq" "look=potteryWheel&who=wren"
+```
+
+What to look for in those pictures, because none of it could be checked by eye: whether the visitors' faces are clear of the route cards (the cards sit just under each chin); whether Marlo's bubble, top right, covers his face; whether Tip and its jars are inside the picture at the left end; whether the block in the right-hand corner (the lines of a walk, "Walks so far" and "Back to Tip’s route") lies over the model's right edge or over Wren's row; whether the walk view's camera ends inside a tent; and whether the walk, which must cover up to about 70 units of path in 8 seconds, looks like a run.

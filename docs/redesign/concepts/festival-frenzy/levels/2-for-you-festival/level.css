@@ -1,0 +1,83 @@
+/* For You Festival (levels/2-for-you-festival/BRIEF.md): the furniture of Marlo's table that lies over the picture.
+   Yellow only on what can be pressed; words that only tell are white with a thin dark edge and have no box; the route cards are paper. */
+html, body { background: #1b2340; }
+.band { height: 190px; min-height: 190px; }
+.say { font-size: 19px; line-height: 1.3; }
+.say p { animation: fadeUp .35s ease both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+#label { display: none !important; }
+#ov { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+#ov > * { position: absolute; }
+#ov [hidden] { display: none !important; }
+.told { color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7); font: 800 16px/1.2 var(--ui-body); pointer-events: auto; }
+/* ---- the route cards: paper on the table's far edge, with the name and the feet on the left and four numbered slots ---- */
+.rc { width: 339px; height: 76px; perspective: 700px; pointer-events: auto; }
+.rc .face { position: absolute; inset: 0; display: flex; align-items: center; gap: 4px; padding: 6px; background: #fbf6ec; border-radius: 10px; box-shadow: 0 6px 14px rgba(30,24,16,.28); backface-visibility: hidden; transition: transform .45s cubic-bezier(.3,.7,.3,1); }
+.rc .front { transform: rotateX(0deg); } .rc .back { transform: rotateX(-180deg); justify-content: space-around; }
+.rc.flip .front { transform: rotateX(180deg); } .rc.flip .back { transform: rotateX(0deg); }
+.rc.pick .face { box-shadow: 0 0 0 4px #dfe7f3, 0 6px 14px rgba(30,24,16,.28); }
+.rc .who { width: 74px; flex: none; display: flex; flex-direction: column; gap: 5px; align-items: flex-start; padding-left: 4px; }
+.rc .who b { font: 800 18px/1 var(--ui-display); color: #1d2433; }
+.rc .rib { width: 64px; height: 8px; border-radius: 4px; }
+.feet { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; width: 72px; }
+.feet .shoe { width: 18px; height: 12px; flex: none; }
+.feet i { width: 7px; height: 9px; border-radius: 50% 50% 45% 45%; background: #6b4a2a; flex: none; transition: opacity .2s, background .2s; }
+.feet i.gone { background: transparent; box-shadow: inset 0 0 0 1.5px #b8a48a; }
+.slots { display: flex; gap: 3px; }
+.slot { position: relative; width: 60px; height: 60px; border-radius: 50%; border: 3px dashed #b8a48a; background: #f3ead8; padding: 0; display: grid; place-items: center; cursor: default; pointer-events: auto; }
+.slot .n { position: absolute; left: -2px; top: -4px; width: 20px; height: 20px; border-radius: 50%; background: #1d2433; color: #fff; font: 800 13px/20px var(--ui-display); text-align: center; }
+.slot.full { border: 4px solid #ffcf3d; background: #fffaf0; cursor: pointer; box-shadow: 0 0 0 2px #1d2433; }
+.slot.over, .slot.full.over { border-style: solid; border-color: #1d2433; background: #fff3c9; }
+.slot svg.blk { width: 40px; height: 40px; }
+.slot.drop { animation: knock .35s ease-out; } @keyframes knock { 30% { transform: scale(.88); } 70% { transform: scale(1.06); } }
+.rc .back .fc { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.rc .back .fc svg { width: 44px; height: 44px; }
+.rc .back .fc .sm { display: flex; gap: 3px; height: 9px; } .rc .back .fc .sm i { width: 8px; height: 8px; border-radius: 50%; background: #e2465e; }
+.rc .back .fc .sm i.no { background: transparent; box-shadow: inset 0 0 0 1.5px #c9b9a2; }
+/* ---- the row under each card: the walk button and the wristband on its yellow plate ---- */
+.rr { display: flex; align-items: center; gap: 8px; pointer-events: none; }
+.rr > * { pointer-events: auto; }
+.rr .btn { min-height: 46px; height: 46px; padding: 0 16px; font-size: 18px; white-space: nowrap; }
+.band-plate { width: 46px; height: 46px; border-radius: 50%; border: 3px solid #1d2433; background: var(--ui-sun); box-shadow: 0 4px 0 #1d2433; padding: 0; display: grid; place-items: center; cursor: pointer; }
+.band-plate svg { width: 30px; height: 30px; }
+.band-plate:hover { transform: translateY(-2px); } .band-plate:active { transform: translateY(3px); box-shadow: 0 1px 0 #1d2433; }
+/* ---- the meeting plates: a yellow plate in front of each visitor ---- */
+.mp { width: 58px; height: 58px; border-radius: 50%; border: 3px solid #1d2433; background: var(--ui-sun); box-shadow: 0 5px 0 #1d2433; display: grid; place-items: center; cursor: pointer; pointer-events: auto; padding: 0; transform: translate(-50%, -50%); }
+.mp svg { width: 32px; height: 32px; }
+.mp.done { background: #fbf6ec; }
+/* ---- a person's speech: a pale ground with a small tail towards the speaker, no dark outline ---- */
+.bub { max-width: 270px; padding: 10px 14px; background: #fffdf6; border-radius: 16px; font: 600 17px/1.3 var(--ui-body); color: #1d2433; box-shadow: 0 6px 16px rgba(20,24,40,.22); pointer-events: auto; }
+.bub::after { content: ''; position: absolute; top: 26px; width: 0; height: 0; border: 10px solid transparent; }
+.bub.l::after { left: -18px; border-right-color: #fffdf6; } .bub.r::after { right: -18px; border-left-color: #fffdf6; }
+.bub.d::after { top: auto; bottom: -18px; right: 30px; border-top-color: #fffdf6; border-left-color: transparent; }
+/* ---- the lines under a card, the walks so far and the way back to Tip's route ---- */
+.fb { width: 214px; display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
+.fb > * { pointer-events: auto; }
+.fb .ln { display: flex; align-items: center; gap: 6px; white-space: normal; }
+.fb .ln .mark { flex: none; width: 22px; height: 22px; font-size: 14px; }
+.fb .head { display: flex; align-items: center; gap: 8px; font-size: 18px; } .fb .head .rib { width: 34px; height: 9px; border-radius: 4px; }
+.fb .tries { display: flex; flex-wrap: wrap; gap: 5px; }
+.fb .try { display: flex; gap: 2px; padding: 4px 5px; border-radius: 8px; border: 3px solid var(--ui-sun); background: #fbf6ec; box-shadow: 0 0 0 2px #1d2433; cursor: pointer; }
+.fb .try svg { width: 16px; height: 16px; }
+.fb .try.now { background: #e3eaf5; }
+.fb .btn.small { min-height: 44px; padding: 4px 12px; font-size: 16px; align-self: flex-start; }
+/* ---- the dragged place, under the pointer ---- */
+.chip { width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: #fffaf0; box-shadow: 0 0 0 3px #1d2433, 0 8px 16px rgba(20,24,40,.35); display: grid; place-items: center; pointer-events: none; z-index: 8; }
+.chip svg { width: 40px; height: 40px; }
+.selring { width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; border: 4px solid #ffcf3d; box-shadow: 0 0 0 2px #1d2433; pointer-events: none; }
+/* ---- the footprints in the walk view ---- */
+.walkfeet { left: 16px; bottom: 16px; display: flex; align-items: center; gap: 6px; padding: 0; }
+.walkfeet .shoe { width: 34px; height: 22px; }
+.walkfeet i { width: 14px; height: 18px; border-radius: 50% 50% 45% 45%; background: #fff; box-shadow: 0 2px 0 rgba(20,28,48,.85); transition: opacity .25s, transform .25s; }
+.walkfeet i.gone { background: transparent; box-shadow: inset 0 0 0 2px rgba(255,255,255,.8), 0 2px 0 rgba(20,28,48,.5); transform: scale(.85); }
+/* ---- the card of two visitors' jars side by side ---- */
+.cmp { display: flex; gap: 26px; padding: 16px 20px; background: #fbf6ec; border-radius: 14px; box-shadow: 0 10px 30px rgba(20,24,40,.22); color: #1d2433; z-index: 30; }
+.cmp .col { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.cmp .col b { font: 800 18px/1 var(--ui-display); }
+.cmp .jars { display: flex; gap: 8px; align-items: flex-end; }
+.cmp .jar { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.cmp .glass { width: 26px; height: 112px; border: 3px solid #9fc8cc; border-top: none; border-radius: 0 0 9px 9px; background: #eef8f8; display: flex; flex-direction: column-reverse; align-items: center; padding: 3px 0; gap: 2px; }
+.cmp .m { width: 16px; height: 9px; border-radius: 50%; }
+.marble { left: 0; top: 0; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset -3px -4px 0 rgba(0,0,0,.18), inset 3px 3px 0 rgba(255,255,255,.35), 0 3px 6px rgba(20,24,40,.35); z-index: 6; }
+.fade { inset: 0; background: #fff8ea; opacity: 0; pointer-events: none; z-index: 20; }
+.act-sp { flex: 1 1 auto; }

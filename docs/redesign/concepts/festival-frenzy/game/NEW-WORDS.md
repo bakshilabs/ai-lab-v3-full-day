@@ -29,3 +29,19 @@ The brief gives these only as examples. The level fills them in from the jars, a
 - Step 12 with every jar empty: "You sent every act away, so Tip still knows nothing about you. Three visitors are waiting, and each of them is different."
 - Step 12 with more than one kind "for you": "Tip has learned what you do, and it picked {kind} and {kind} for you. Three visitors are waiting, and each of them is different."
 - The word over Marlo's shelf in step 10 is his name, "Marlo", because the brief names no label for it.
+
+## For You Festival: sentences the level makes in the brief's pattern
+
+The brief gives these only as examples. The level fills them in from the results (`levels/2-for-you-festival/words.js`), and `words-check.mjs` shows that the brief's own examples come out word for word. These are the forms it can show that the brief does not give word for word. The writer may want to confirm or replace them.
+
+- Step 4 for other results (the level shows only the Top Four, so the brief's sentence is the one shown).
+- Step 6, a why card when one kind is "for you" and it is not Wren's games jar from the morning: "{Name}'s {kind} jar has {n} marbles. So Tip picked only {kind}. Tip does not count how far it is to walk." Tariq's is "Tariq's sport jar has 6 marbles. So Tip picked only sport. Tip does not count how far it is to walk."
+- Step 6 with three kinds "for you": "{Name}'s {kind} jar has {n} marbles and her {kind} jar has {n} and her {kind} jar has {n}. So Tip picked {kind}, {kind} and {kind} in turn. Tip does not count how far it is to walk."
+- Step 6 with every jar empty: "{Name}'s jars are empty."
+- Step 7 during a walk: "This is a long way for {Name}." when the visitor will sit down; "{Name} is looking at {attraction} as {she/he} goes by." when the route passes the place they wish for; otherwise the brief's "Watch their faces at each stop."
+- Step 9: "I never got to {attraction}. My feet gave up." and "I wish I had seen {attraction}." with any attraction.
+- Step 11 when a kind's jar rose but no new kind became "for you": "Tip learned that {Name} likes {kind}, because {she/he} smiled at {attraction}." followed, when it fits, by "But Tip still knows nothing about {kind}, because {she/he} has not been there."
+- Step 11 when nothing changed: "{Name}'s jars did not change."
+- Step 13 when two or three visitors still sit down: "Each of them has a route now. Ines and Wren still have to sit down before the end. You can come back and change it."
+- Step 13 when nobody sits down but someone has fewer than 10 smiles: "Each of them has a route now. You can come back and change it."
+- Missing: Wren's words about Bo going to the Pixel Tent "for the fifth time" in step 13. The level shows Bo running and nobody speaks.
