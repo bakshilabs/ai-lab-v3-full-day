@@ -23,9 +23,9 @@ export const DISCOVERIES = {
     { id: 'cranes.compare', level: 3, points: 5, kind: 'test', why: 'You planned the six hours two ways and can see what changed.', clue: 'You can plan the six hours a second time and set the two plans one above the other.' },
     { id: 'cranes.bottleneck', level: 3, points: 10, kind: 'improve', why: 'You made one plan with which every ship sailed on time.', clue: 'The deep ship cannot wait for the tide, so how many cranes does it need in the first hours?' },
     // Hand-off Debugger
-    { id: 'handoff.trace', level: 4, points: 5, kind: 'notice', why: 'You followed the message all the way back to the ship.', clue: '' },   // clue: sentence 22
-    { id: 'handoff.test', level: 4, points: 5, kind: 'test', why: 'You tested one hand-off by itself and saw what the message left out.', clue: '' },   // clue: sentence 23
-    { id: 'handoff.repair', level: 4, points: 10, kind: 'improve', why: 'You changed the message, not the agents, and three boxes went through the fog to the right place.', clue: '' },   // clue: sentence 24
+    { id: 'handoff.trace', level: 4, points: 5, kind: 'notice', why: 'You followed the message all the way back to the ship.', clue: 'The tube goes on past the cranes, and every agent along it keeps a canister.' },
+    { id: 'handoff.test', level: 4, points: 5, kind: 'test', why: 'You tested one hand-off by itself and saw what the message left out.', clue: 'You can send a test box across one hand-off at a time.' },
+    { id: 'handoff.repair', level: 4, points: 10, kind: 'improve', why: 'You changed the message, not the agents, and three boxes went through the fog to the right place.', clue: 'There are agents to change and messages to change, so which change gets three boxes through?' },
     // Port Rush
     { id: 'rush.inspect', level: 5, points: 5, kind: 'notice', why: 'You looked at what an agent was told before you judged what it did.', clue: '' },   // clue: sentence 28
     { id: 'rush.compare', level: 5, points: 5, kind: 'test', why: 'You ran the evening two ways and saw what each way cost.', clue: '' },   // clue: sentence 29

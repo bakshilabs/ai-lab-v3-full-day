@@ -1,0 +1,95 @@
+/* Hand-off Debugger: the level's own looks. Yellow fill or a yellow edge only on things the child can press (the canister caps, the walking
+   signs, the pad plates, the brass collars' rings, the spanner plates, the switches, the stamps and the empty lines, the job tag and the
+   hooks). Words over the picture are white with a thin dark edge. Paper (the hand-off cards, the slips) has dark words. */
+#hd { position: absolute; inset: 0; pointer-events: none; z-index: 4; font-family: var(--ui-body, Inter, sans-serif); color: var(--ui-ink, #1f2a44); }
+#hd > * { position: absolute; left: 0; top: 0; pointer-events: auto; }
+#hd [hidden] { display: none !important; }
+.told { color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7); pointer-events: none !important; }
+/* the overlays are placed with left and top; the shared hover growth only lifts them */
+#hd > [data-press]:hover, #hd > [data-press]:active { scale: none; }
+.paper { background: #fbf6ea; border-radius: 6px 6px 10px 10px; box-shadow: 0 8px 18px rgba(16,22,40,.35); }
+
+/* the yellow cap of a canister in its station: a round ring with a yellow cap in it, over the brass hatch */
+.hd-cap { width: 58px; height: 58px; border-radius: 50%; padding: 0; cursor: pointer; background: radial-gradient(circle at 50% 50%, #ffe07a 0 15px, rgba(255,214,87,.14) 16px); border: 5px solid #ffd257; box-shadow: 0 0 0 2px rgba(31,42,68,.75), inset 0 0 0 2px rgba(31,42,68,.5), 0 6px 14px rgba(16,22,40,.35); }
+.hd-cap.open { background: radial-gradient(circle at 50% 50%, #fff3c4 0 15px, rgba(255,214,87,.3) 16px); }
+/* the wooden walking signs, each with a yellow arrow and its words */
+.btn.hd-sign { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 16px 8px 10px; font-size: 18px; font-weight: 800; white-space: nowrap; background: linear-gradient(180deg, #b07a46, #8f5d32); color: #fff; text-shadow: 0 1px 0 rgba(40,20,4,.7); border: 3px solid #ffd257; border-radius: 10px; box-shadow: 0 4px 0 #5e3a1c, 0 8px 14px rgba(16,22,40,.4); }
+.btn.hd-sign i { font-style: normal; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #ffd257; color: #1f2a44; font-size: 22px; font-weight: 900; text-shadow: none; }
+/* the big white figures of the pads on yellow plates */
+.hd-plate { width: 64px; height: 64px; border-radius: 12px; border: 4px solid #fff; padding: 0; cursor: pointer; background: linear-gradient(180deg, #ffe07a, #ffd257 60%, #f2bf3c); box-shadow: 0 4px 0 #b88a1e, 0 8px 14px rgba(16,22,40,.4); }
+.hd-plate b { font: 900 34px/1 var(--ui-display, 'Bricolage Grotesque', Georgia, serif); color: #1f2a44; }
+/* a brass collar on a yellow ring, with its name in white words under it and no plate */
+.hd-collar { width: 62px; height: 62px; border-radius: 50%; padding: 0; cursor: pointer; background: rgba(255,214,87,.12); border: 5px solid #ffd257; box-shadow: 0 0 0 2px rgba(31,42,68,.75), inset 0 0 0 2px rgba(31,42,68,.5), 0 6px 14px rgba(16,22,40,.35); }
+.hd-cname { font-weight: 800; font-size: 19px; line-height: 1.1; white-space: nowrap; }
+/* the small yellow spanner plates on the seven things that can be changed */
+.hd-spanner { width: 46px; height: 46px; border-radius: 10px; padding: 0; cursor: pointer; border: 3px solid #fff; background: linear-gradient(180deg, #ffe07a, #ffd257 60%, #f2bf3c); box-shadow: 0 3px 0 #b88a1e, 0 6px 12px rgba(16,22,40,.4); font-size: 22px; }
+.hd-spanner i { font-style: normal; filter: grayscale(1) brightness(.35); }
+
+/* the hand-off card and the test card: panels side by side at the top of the picture */
+.hd-card { display: flex; align-items: stretch; gap: 10px; padding: 14px; z-index: 8; pointer-events: auto; }
+.hd-card section { width: 240px; display: flex; flex-direction: column; gap: 8px; }
+.hd-card section.wide { width: 330px; }
+.hd-card h3 { margin: 0; font: 800 18px/1.15 var(--ui-display, 'Bricolage Grotesque', Georgia, serif); }
+.hd-arrow { align-self: center; font: 900 28px/1 sans-serif; font-style: normal; color: #7a8296; }
+.hd-slip { flex: 1; padding: 10px 12px; background: #fffdf6; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(31,42,68,.18); font: 700 17px/1.3 'Courier New', ui-monospace, monospace; color: #1f2a44; }
+.hd-slip p { margin: 0 0 6px; } .hd-slip p:last-child { margin: 0; }
+.hd-pane { border-radius: 8px; overflow: hidden; background: #c9d3dc; line-height: 0; }
+/* (first pictures: the stage's rule for its own canvas stretched the replay over the whole card; the replay is held to its panel) */
+.hd-card canvas.hd-replay { position: static !important; inset: auto !important; width: 240px !important; height: 150px !important; display: block; }
+.hd-card section.wide canvas.hd-replay { width: 330px !important; height: 206px !important; }
+/* (first pictures: with the replay under the slip the test card was 300px tall and lay over the collars; the replay now sits beside the slip) */
+.hd-card section.wide.withpane { width: auto; display: grid; grid-template-columns: 300px 220px; column-gap: 10px; align-items: start; }
+.hd-card section.wide.withpane h3 { grid-column: 1 / -1; }
+.hd-card section.wide.withpane .hd-pane { grid-column: 2; grid-row: 2 / span 3; }
+.hd-card section.wide.withpane canvas.hd-replay { width: 220px !important; height: 138px !important; }
+
+/* the change of one thing: one switch, or the message slip with its two empty lines and the four stamps */
+.hd-panel { padding: 14px 16px; z-index: 8; }
+.hd-panel h3 { margin: 0 0 10px; font: 800 20px/1.1 var(--ui-display, 'Bricolage Grotesque', Georgia, serif); }
+.hd-switch { display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 8px 16px 8px 8px; border-radius: 30px; cursor: pointer; border: 3px solid #fff; background: linear-gradient(180deg, #ffe07a, #ffd257 60%, #f2bf3c); box-shadow: 0 4px 0 #b88a1e, 0 8px 14px rgba(16,22,40,.3); font: 700 19px/1.2 var(--ui-body, Inter, sans-serif); color: #1f2a44; text-align: left; max-width: 520px; }
+.hd-switch .knob { flex: none; width: 64px; height: 36px; border-radius: 18px; background: #7d8594; position: relative; box-shadow: inset 0 2px 4px rgba(0,0,0,.35); }
+.hd-switch .knob::after { content: ''; position: absolute; left: 4px; top: 4px; width: 28px; height: 28px; border-radius: 50%; background: #fff; box-shadow: 0 2px 3px rgba(0,0,0,.35); transition: left .2s; }
+.hd-switch.on .knob { background: #2f9a62; } .hd-switch.on .knob::after { left: 32px; }
+.hd-panel.msg { display: flex; gap: 18px; align-items: flex-start; }
+.hd-big { width: 430px; padding: 16px 18px; background: #fffdf6; border-radius: 4px; box-shadow: 0 2px 0 rgba(31,42,68,.12), inset 0 0 0 1px rgba(31,42,68,.18); display: flex; flex-direction: column; gap: 10px; }
+.hd-big .printed { margin: 0; font: 700 24px/1.25 'Courier New', ui-monospace, monospace; }
+.hd-line { display: block; width: 100%; min-height: 52px; padding: 6px 10px; border-radius: 6px; cursor: pointer; text-align: left; background: rgba(255,214,87,.12); border: 3px dashed #ffd257; box-shadow: 0 0 0 2px rgba(31,42,68,.28); }
+.hd-line.wants { background: rgba(255,214,87,.35); }
+.hd-line.full { border-style: solid; background: #fffdf6; }
+.hd-line .ink { font: 800 21px/1.2 'Courier New', ui-monospace, monospace; color: #6a3fb8; }
+.hd-stamps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 360px; }
+.hd-stamp { min-height: 64px; padding: 8px 10px; border-radius: 12px; cursor: pointer; border: 3px solid #fff; background: linear-gradient(180deg, #ffe07a, #ffd257 60%, #f2bf3c); box-shadow: 0 5px 0 #b88a1e, 0 8px 14px rgba(16,22,40,.3); font: 800 17px/1.2 var(--ui-body, Inter, sans-serif); color: #1f2a44; }
+.hd-stamp.held { translate: 0 4px; box-shadow: 0 1px 0 #b88a1e, 0 3px 8px rgba(16,22,40,.3); outline: 3px solid #1f2a44; }
+.hd-stamp.used { opacity: .45; }
+
+/* the bubbles of Finn, Marla, Lofty and Tally */
+.hd-bub { max-width: 300px; padding: 10px 14px; background: #fff; border-radius: 14px; font-size: 18px; line-height: 1.28; font-weight: 600; box-shadow: 0 6px 16px rgba(16,22,40,.35); pointer-events: none !important; z-index: 7; }
+.hd-bub::after { content: ''; position: absolute; left: 50%; bottom: -9px; margin-left: -9px; border: 9px solid transparent; border-bottom: 0; border-top-color: #fff; }
+
+/* the words of the message beside each pad during the test, the three lines of the result, the mark */
+.hd-padw { font: 800 21px/1.15 var(--ui-body, Inter, sans-serif); max-width: 230px; text-align: center; }
+.hd-res { pointer-events: none !important; text-align: right; }
+.hd-res p { margin: 0 0 4px; font-weight: 800; font-size: 24px; line-height: 1.15; }
+.hd-res .hd-prev { margin-bottom: 10px; opacity: .8; }
+.hd-res .hd-prev p { font-size: 16px; font-weight: 700; margin: 0 0 2px; }
+.hd-marks { display: flex; gap: 26px; }
+.hd-mark { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; }
+.hd-mark .mk, .hd-try .mk { font-style: normal; width: 38px; height: 38px; flex: none; display: grid; place-items: center; border-radius: 50%; color: #fff; font-size: 22px; text-shadow: none; }
+.mk.g { background: #2f9a62; } .mk.f { background: #8a8f99; } .mk.p { background: #5a6478; }
+.hd-tries { display: flex; gap: 6px; }
+.hd-tries:empty { display: none; }
+.btn.hd-try { min-height: 48px; display: flex; align-items: center; gap: 8px; padding: 5px 10px; font-size: 13px; line-height: 1.2; text-align: left; max-width: 300px; }
+.btn.hd-try .mk { width: 26px; height: 26px; font-size: 15px; }
+.btn.hd-try.on { outline: 3px solid var(--ui-ink, #1f2a44); outline-offset: 1px; }
+
+/* the job tag on its yellow plate, and the hooks */
+.hd-tag { max-width: 230px; padding: 10px 12px; cursor: grab; border-radius: 10px; border: 4px solid #ffd257; background: linear-gradient(180deg, #d9b48a, #c99f74); box-shadow: 0 0 0 2px rgba(31,42,68,.7), 0 6px 14px rgba(16,22,40,.4); font: 800 17px/1.25 var(--ui-body, Inter, sans-serif); color: #2a1c0e; touch-action: none; z-index: 9; }
+.hd-tag.held { cursor: grabbing; rotate: -4deg; box-shadow: 0 0 0 2px rgba(31,42,68,.7), 0 14px 22px rgba(16,22,40,.45); }
+.hd-hook { width: 54px; height: 54px; border-radius: 50%; padding: 0; cursor: pointer; background: rgba(255,214,87,.14); border: 4px solid #ffd257; box-shadow: 0 0 0 2px rgba(31,42,68,.75), 0 6px 12px rgba(16,22,40,.35); }
+.hd-hook::before { content: ''; position: absolute; left: 50%; top: 9px; width: 16px; height: 22px; margin-left: -8px; border: 4px solid #3a3f48; border-top: 0; border-radius: 0 0 10px 10px; }
+.hd-hook .own { position: absolute; left: 50%; top: 26px; width: 34px; height: 18px; margin-left: -17px; border-radius: 3px; background: #c99f74; box-shadow: 0 2px 3px rgba(0,0,0,.3); }
+
+#hdfade { position: absolute; inset: 0; background: #0e1424; opacity: 0; pointer-events: none; transition: opacity .45s; z-index: 6; }
+#hdfade.on { opacity: 1; }
+.hd-spy { z-index: 6; }
+.hd-putback[hidden], .hd-send[hidden], .hd-plugnext[hidden] { display: none !important; }

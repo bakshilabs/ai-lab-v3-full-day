@@ -1,0 +1,35 @@
+{
+ "notes": [
+  "01-told1.jpg  97 KB  outline on 1",
+  "sizes at told1: {\"stop\":0,\"finn\":230,\"marla\":430,\"rumble\":172,\"tally\":46,\"lofty\":13,\"beacon\":20}",
+  "02-gate.jpg  122 KB  outline on 0",
+  "sizes at gate: {\"stop\":0,\"finn\":230,\"marla\":430,\"rumble\":172,\"tally\":46,\"lofty\":13,\"beacon\":20}",
+  "03-hut.jpg  134 KB  outline on 0",
+  "sizes at hut: {\"stop\":1,\"finn\":244,\"marla\":452,\"rumble\":83,\"tally\":274,\"lofty\":28,\"beacon\":33}",
+  "04-crane.jpg  127 KB  outline on 0",
+  "sizes at crane: {\"stop\":2,\"finn\":256,\"marla\":453,\"rumble\":38,\"tally\":132,\"lofty\":214,\"beacon\":35}",
+  "05-pads.jpg  107 KB  outline on 1",
+  "sizes at pads: {\"stop\":2,\"finn\":188,\"marla\":452,\"rumble\":38,\"tally\":132,\"lofty\":214,\"beacon\":35}",
+  "06-mast.jpg  95 KB  outline on 0",
+  "sizes at mast: {\"stop\":3,\"finn\":328,\"marla\":605,\"rumble\":21,\"tally\":35,\"lofty\":17,\"beacon\":50}",
+  "07-test.jpg  113 KB  outline on 0",
+  "sizes at test: {\"stop\":2,\"finn\":256,\"marla\":453,\"rumble\":38,\"tally\":132,\"lofty\":214,\"beacon\":35}",
+  "08-message.jpg  137 KB  outline on 0",
+  "sizes at message: {\"stop\":2,\"finn\":256,\"marla\":453,\"rumble\":38,\"tally\":132,\"lofty\":214,\"beacon\":35}",
+  "10-through.jpg  118 KB  outline on 0",
+  "sizes at through: {\"stop\":2,\"finn\":657,\"marla\":3063,\"rumble\":23,\"tally\":166,\"lofty\":69,\"beacon\":347}",
+  "11-result.jpg  134 KB  outline on 1",
+  "sizes at result: {\"stop\":2,\"finn\":662,\"marla\":3044,\"rumble\":23,\"tally\":51,\"lofty\":69,\"beacon\":347}",
+  "12-again.jpg  164 KB  outline on 1",
+  "sizes at again: {\"stop\":2,\"finn\":577,\"marla\":2653,\"rumble\":20,\"tally\":44,\"lofty\":60,\"beacon\":303}",
+  "13-plug.jpg  115 KB  outline on 1",
+  "sizes at plug: {\"stop\":2,\"finn\":158,\"marla\":391,\"rumble\":21,\"tally\":113,\"lofty\":277,\"beacon\":751}",
+  "14-end.jpg  102 KB  outline on 1",
+  "sizes at end: {\"stop\":0,\"finn\":229,\"marla\":430,\"rumble\":172,\"tally\":46,\"lofty\":11,\"beacon\":20}"
+ ],
+ "problems": [
+  "test: card overlaps cap-lofty; card overlaps collar-bl; card overlaps collar-lt",
+  "plug: hook-tally overlaps bubble-tally; hook-tally is cut by the edge"
+ ],
+ "errors": 0
+}

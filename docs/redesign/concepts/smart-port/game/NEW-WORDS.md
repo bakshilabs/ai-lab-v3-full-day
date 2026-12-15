@@ -49,3 +49,13 @@ Each place below works for now with the nearest sentence already written, as sho
 6. **Florence when a frame of the strip is opened** after the result. For now she repeats that hour's sentence.
 7. **Florence when a plan is played again at twice the speed**, and when the child goes back one hour to 10:00. For now she repeats the sentence of the hour before, or at 10:00 "Three things are true for everyone. ..." from the second run of pages.
 8. **The words on each earlier plan's button** in the band. For now each says "2 of 3 ships sailed on time" (or "All 3 ships sailed on time"), the first part of the result sentence without its full stop.
+
+## Hand-off Debugger: sentences still missing (builder of level 4, 15 December 2026)
+
+Each place below works for now with the nearest sentence already written, as shown.
+
+1. **Florence on arriving at a stop whose canister is still shut.** The brief gives only "Open Rumble’s canister to see what it was told." For now she says the same with the agent's name: "Open Tally’s canister to see what it was told.", "Open Lofty’s canister ...", "Open Beacon’s canister ...".
+2. **The message beside each pad during the test, for each mixture of stamps.** The brief gives "A box is on the quay." and "Box 21 is on pad 2." For now the words are made on that pattern: "A box is on the quay." (no number, no pad), "Box 21 is on the quay." (number only), "A box is on pad 2." (pad only) and "Box 21 is on pad 2." (both). The colour and time stamps add nothing to these words yet, because no sentence is written for them.
+3. **Florence's result sentence for the mixtures the brief does not cover:** Tally's switch ("Always take the box from pad 1."), Lofty's switch ("Lift more slowly and carefully."), the pad stamp alone, the time stamp alone, and nothing changed. For now she says the result's own lines as one sentence, for example "1 of 3 boxes reached the right place. 2 wrong boxes were stopped at the gate."
+4. **The words on each earlier try's button** beside "Change it again". For now each button shows that try's three result lines, for example "2 of 3 boxes reached the right place / No wrong boxes were stopped at the gate. / 1 wrong box left the port."
+5. **Florence when a test of three boxes is played again at twice the speed.** For now nothing new is written for her, and her band keeps the sentence it had before the test.

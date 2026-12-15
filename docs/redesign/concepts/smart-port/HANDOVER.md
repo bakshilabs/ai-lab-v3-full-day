@@ -49,3 +49,23 @@ NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Use
 **Run on 15 December 2026 (handover pass):** the repair command, the whole play `run2` and the key screens `keys-1366` were all run as written. Two further repairs followed, played as `run3` and `run4`; see the level's `NOTES.md`.
 
 Changes made in code after `run1` and before the refusal, which no picture has shown yet: the camera turned about 5 degrees to the west, so that the West berth is clear of Marla and Finn; Marla, Finn and the tide board moved on the shed roof; a smaller roof wing; the cab rings a little lower, away from the strip; the hour shortened to fit in 4 seconds; the card moved up, away from the discovery note at the bottom left; new views in the spyglass for Jonah (from the side, so that his face shows) and for the Port Board (from the north-east, past crane A).
+
+## Hand-off Debugger (levels/4-hand-off-debugger)
+
+On 15 December 2026 the safety check refused the builder's first whole play of the level. Before that, the key screens had been pictured four times with `--at` (`pictures/stops1`, `stops2`, `steps3`, `steps4`, `steps5`), and every fault those pictures showed was repaired in code. The last repairs (the places of Lofty, Tally, Marla and Finn in the plug picture, and the words of pads 1 and 2 no longer running into each other) have not yet been seen in any picture. The builder did not run the play in any other form and from then on only edited code and wrote notes.
+
+The whole play at 1280 by 720, with its contact sheet in `levels/4-hand-off-debugger/pictures/whole1/sheet.jpg`:
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/smart-port/levels/4-hand-off-debugger/play.mjs --out=whole1 --size=1280x720
+```
+
+After it, the key screens at the other laptop size were still to be taken with:
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/smart-port/levels/4-hand-off-debugger/play.mjs --out=keys-1366 --size=1366x768 --at=told1,gate,hut,crane,pads,mast,test,mend,message,through,result,again,plug,end
+```
+
+Earlier the same day the safety check also refused a one-off look at the plug picture (`--out=probe1 --at=plug` with an `--eval` that listed the objects within 9 metres of the camera). It was only to find out which two boxes stand at the sides of the plug picture, it is not needed, and it was not run in any other form.
+
+What to look for in those pictures: the plug picture (Tally on its carrier above box 09, Marla at the left, Finn and Lofty at the right, three hooks each below its bubble and inside the picture); the pad words in the test and result pictures (one line each, none on top of another); the test card of "Lofty to Tally" (the replay beside the slip, the card above the collars); the gate in the spyglass during the test and the result; the mast stop (Beacon's view no longer blocked by crane A); the play's report of counts, outlines, overlaps and the 30-second still pages.

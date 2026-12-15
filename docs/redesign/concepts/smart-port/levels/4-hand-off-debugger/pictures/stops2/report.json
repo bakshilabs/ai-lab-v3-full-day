@@ -1,0 +1,18 @@
+{
+ "notes": [
+  "gate eval: [false,218,10,844,165,5]",
+  "01-gate.jpg  124 KB  outline on 0",
+  "sizes at gate: {\"stop\":0,\"finn\":230,\"marla\":431,\"rumble\":147,\"tally\":29,\"lofty\":13,\"beacon\":22}",
+  "hut eval: [false,218,10,844,143,5]",
+  "02-hut.jpg  136 KB  outline on 0",
+  "sizes at hut: {\"stop\":1,\"finn\":244,\"marla\":452,\"rumble\":87,\"tally\":227,\"lofty\":28,\"beacon\":36}",
+  "crane eval: [false,218,10,844,177,5]",
+  "03-crane.jpg  125 KB  outline on 0",
+  "sizes at crane: {\"stop\":2,\"finn\":256,\"marla\":454,\"rumble\":39,\"tally\":100,\"lofty\":214,\"beacon\":35}",
+  "mast eval: [false,218,10,844,177,5]",
+  "04-mast.jpg  86 KB  outline on 0",
+  "sizes at mast: {\"stop\":3,\"finn\":341,\"marla\":615,\"rumble\":21,\"tally\":42,\"lofty\":47,\"beacon\":51}"
+ ],
+ "problems": [],
+ "errors": 0
+}

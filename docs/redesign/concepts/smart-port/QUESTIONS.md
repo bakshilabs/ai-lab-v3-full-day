@@ -85,3 +85,23 @@ Where the brief is silent, the builder chose the smallest thing that works. Each
 57. **The Port Board's strip** is shown as rows of figures on the port's flap board, one row for each hour ("10:00  A M1  B M2  C E2"), seen in the spyglass, because the board can hold only words and figures.
 58. **The three paper lists** are shown both as three pinned papers in a row at the top left of the screen during the first pages and as three small papers on the Port Board in the spyglass, which fall away when the child's plan goes up.
 59. **The hour sentence when more than one crane had nothing to lift** names them all ("crane A and crane C had nothing to lift") on the brief's own pattern. When no load was lifted it says "lifted no loads". See `game/NEW-WORDS.md`.
+
+## Points from the builder of Hand-off Debugger (15 December 2026)
+
+60. **Lofty stands on the ground** at the foot of crane B, beside the pads, and not in its cab, so that its canister and its face can be seen at the crane stop.
+61. **Tally and Beacon are small at their stops.** Tally sits about 7 metres up on its carrier and Beacon on its mast, so neither can be large in the main picture. At the hut and at the mast the round spyglass at the top right shows that agent's face close up while the child is there.
+62. **The boxes on the pads face north**, with their numbers towards the tube, and they stay under a grey veil until Finn has looked at that pad.
+63. **Priya's lorry is a flatbed.** The port's lorry has doors only when it is a van, so at the end Priya waves instead of shutting the doors.
+64. **The three test boxes stand on top of the boxes already on the pads**, so the pads do not have to be cleared first.
+65. **A collar or a spanner plate can be pressed only from a stop that sees it.** From any other stop it is not shown.
+66. **The test of one hand-off stops once mending starts.** After the "Lofty to Tally" test card is closed, the collars no longer open.
+67. **The test step begins when all four canisters have been opened and pad 3 has been found.** Florence's line about the tests comes then.
+68. **Florence's and Marla's lines that end in a comma in the brief** are shown with a full stop.
+69. **Marla's own tag** shows a picture only, with no words.
+70. **A test of one hand-off is shown as two canisters going through the tube** for about 5 seconds; the boxes are seen only in the replay on the card.
+71. **Crane A was moved from M1 to W2** for this level, because its leg stood in front of Beacon's mast in the mast stop.
+72. **The lorry waiting at the gate was left out** (`lorries: 0`), because it filled the gate stop's picture.
+73. **The walking signs are fixed in the bottom corners** of the picture, because the sign that followed the walk lay over a canister's cap.
+74. **The camera for the test of three boxes looks down from the quay edge** at about 6 metres, because at eye height the test boxes, two high on the pads, filled the picture.
+75. **The plug picture is seen from the yard side, looking towards the quay**, with Tally's carrier behind pad 2, because from the quay edge crane B's leg stood in the middle of the picture.
+76. **The proof box comes down on pad 1**, as the code first had it, while the plug is beside pad 2. The brief does not say which pad.

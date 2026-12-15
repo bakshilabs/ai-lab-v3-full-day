@@ -1,0 +1,19 @@
+{
+ "notes": [
+  "01-told1.jpg  85 KB  outline on 1",
+  "sizes at told1: {\"stop\":0,\"finn\":229,\"marla\":430,\"rumble\":228,\"tally\":38,\"lofty\":15,\"beacon\":15}",
+  "02-gate.jpg  115 KB  outline on 0",
+  "sizes at gate: {\"stop\":0,\"finn\":230,\"marla\":431,\"rumble\":228,\"tally\":38,\"lofty\":15,\"beacon\":15}",
+  "03-hut.jpg  133 KB  outline on 0",
+  "sizes at hut: {\"stop\":1,\"finn\":237,\"marla\":432,\"rumble\":92,\"tally\":478,\"lofty\":31,\"beacon\":25}",
+  "04-crane.jpg  125 KB  outline on 0",
+  "sizes at crane: {\"stop\":2,\"finn\":255,\"marla\":452,\"rumble\":39,\"tally\":100,\"lofty\":214,\"beacon\":36}",
+  "05-mast.jpg  85 KB  outline on 0",
+  "sizes at mast: {\"stop\":3,\"finn\":319,\"marla\":587,\"rumble\":19,\"tally\":25,\"lofty\":18,\"beacon\":58}"
+ ],
+ "problems": [
+  "gate: cap-rumble overlaps sign-back",
+  "hut: cap-tally overlaps sign-back"
+ ],
+ "errors": 0
+}
