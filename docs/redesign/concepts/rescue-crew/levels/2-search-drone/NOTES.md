@@ -22,3 +22,15 @@
 ## Handover pass (15 Dec 2026)
 
 Nothing in this level was played or changed in this pass. The Mac's safety check refused the first two handed-over commands, exactly as written in `../../HANDOVER.md` (`--run=a4 --at=family` and `--run=p6`), and they were not reworded or retried. The family scene's new framing, the full play after the last camera changes, the `--second` play and the key screens at 1366 by 768 are therefore still unseen, and the list above still stands. The last full play that ran is still p5 (`pictures/p5/sheet.jpg`).
+
+## Repair pass (15 Dec 2026, later)
+
+Since the pass above, `--run=p6` was run (it passed) and `--run=p7 --second` was run (it failed on the second play with "FAILED no target answer:look": the step stayed "slip" after the script clicked Scout's slip).
+
+**Cause.** On the second play "Skip the instructions" brings the slip in at once, and the slip prints itself in for 1.2 seconds (`level.css`, `sd-print`, a `clip-path` that uncovers it from the top down). The part of the slip that is not yet uncovered does not take clicks, so a click on the middle of a slip that is still printing goes to the picture underneath and is lost. The script clicked about a third of a second after the slip appeared (`pictures/p7/40-slip.jpg` shows it half printed). A child who clicks quickly would lose the click in the same way, so the fault was in the level, not the script.
+
+**Repair** (`level.js`, beside the slip): while the step is "slip", a click anywhere inside the slip's box opens it, even where the slip has not yet printed. The look and the print-in are unchanged, and the play script was not changed.
+
+**Plays after the repair.** `--run=p8 --second` passes with no problems (54 pictures, `pictures/p8/sheet.jpg`); both plays end with a tick, the three discoveries come once each, and the second play offers "Skip the instructions" on both runs of instruction pages. The key screens at 1366 by 768 were taken as handed over (`--run=k1 --size=1366x768 --at=fly,low-1,low-3,low-4,result,mark,end`), with no problems (`pictures/k1/sheet.jpg`).
+
+**Seen in the pictures and still open** (for the director or the writer, not repaired here): the play prints "nobody is speaking" at several low looks (the band is empty while Scout is low); the result's fact reads "The sled team made 0 trips that were not needed." when no trip was wasted (the sentence for 0 is listed in `../../game/NEW-WORDS.md`); at 1366 by 768 the marks' signs and the line "The sled team went only where it was needed" are white words over white snow near the top of the picture and are hard to read. Items 3 to 6 of "What is still wrong" above still stand; items 1 and 2 are answered by p8 and k1 in that the family scene's new framing has now been pictured (`pictures/p8/21-family.jpg`) and the plays have run; whether the framing is good is for the director to judge.

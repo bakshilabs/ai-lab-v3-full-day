@@ -230,6 +230,7 @@ function lookAll(at) { for (const n of X.CREW) if (P[n] && P[n].look) P[n].look(
 // ---- picking up, carrying and putting down a piece ----------------------------------------------------------------------------------------------------
 function canTouch() { return ['place', 'table'].includes(ST.step) && !ST.slipOpen && !ST.watchAsk && !ST.roundBusy; }
 function pieceDown(p, e) {
+  ST.lastDown = { p, step: ST.step, can: canTouch(), kind: ST.at[p].kind, anim: !!ST.anim[p], instruct: document.body.dataset.instruct || null };   // read by play.mjs when a press does not lift a piece
   if (!canTouch() || ST.at[p].kind === 'charge' || ST.anim[p]) return; if (ST.step === 'table' && document.body.dataset.instruct !== 'try') return;
   e.preventDefault(); acted(); clearGhosts(); bubbleHide();
   const r = view.getBoundingClientRect(); ST.ptr = [e.clientX - r.left, e.clientY - r.top];

@@ -74,6 +74,8 @@ Each run writes its pictures and `sheet.jpg` to `levels/2-search-drone/pictures/
 
 **Handover pass, 15 Dec 2026:** the first two of these (`a4 --at=family` and `p6`) were refused by the Mac exactly as written, so none of the four has run. All four are still waiting.
 
+**Repair pass, 15 Dec 2026 (later):** `p6` and `p7 --second` have since run (p7 failed on the second play); after a repair in `level.js`, `--run=p8 --second` passed and `k1 --size=1366x768 ...` ran as written with no problems. `a4 --at=family` was not run separately (the family scene is in `pictures/p8/`). See `levels/2-search-drone/NOTES.md`, "Repair pass".
+
 ## Resource Board (levels/3-resource-board)
 
 On 15 Dec 2026 the Mac's safety check refused two commands of the Resource Board builder. They were not reworded, retried or run another way.
@@ -105,6 +107,8 @@ NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Use
 The first is the quickest look at the layout (single pictures by their step addresses) and should be looked at before the rest: the places on the model, the cards, the docks and the tray were placed by calculation from the camera, never from a picture, and may need moving (see `levels/3-resource-board/NOTES.md`, "What is still wrong"). Each run writes its pictures and `sheet.jpg` to `levels/3-resource-board/pictures/<run>/` and prints "no problems" or the list of problems at the end; `p1` takes about three minutes, because it leaves the first instruction page alone for 30 seconds and holds "Pause" for ten.
 
 **Handover pass, 15 Dec 2026:** run as written: `a1`, `p1` and `p3 --second`; after repairs, `p1` again as `p1b`. Refused by the Mac exactly as written: `p2 --tickfirst` and `k1 --size=1366x768 ...`; both are still waiting. No whole play passes yet; see `levels/3-resource-board/NOTES.md`, "Handover pass".
+
+**Repair pass, 15 Dec 2026 (later):** `p2 --tickfirst` has since run and passed. In this pass `--run=p4`, `--run=p5 --second` and `k1 --size=1366x768 ...` (as written above) ran; p4 and p5 still fail because Scout cannot be lifted from the farm's dock. Refused by the Mac, exactly as written and not retried: a probe script, `NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /tmp/rb-probe/probe.mjs 2>&1 | tail -8`, and `NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/3-resource-board/play.mjs --run=p4b`. See `levels/3-resource-board/NOTES.md`, "Repair pass".
 
 ## Override Room (levels/4-override-room)
 

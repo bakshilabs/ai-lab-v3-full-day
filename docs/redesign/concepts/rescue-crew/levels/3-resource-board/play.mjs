@@ -48,6 +48,10 @@ async function clickAt(k, wait = 400) { const [x, y] = await target(k); await pa
 // drag a piece from where it is to a dock, with the button held down all the way; picture mid-way if asked
 async function drag(piece, dock, { midShot = null, wait = 450 } = {}) { const [x0, y0] = await target(`piece:${piece}`), [x1, y1] = await target(`dock:${dock}`);
   await page.mouse.move(x0, y0, { steps: 4 }); await sleep(80); await page.mouse.down(); await sleep(80);
+  // when the press did not lift the piece, say what lay under the pointer and how the level stood (it changes no check)
+  const lifted = await page.evaluate((p) => window.rescue.state.held === p, piece);
+  if (!lifted) console.log(`  ${piece} was not lifted:`, await page.evaluate(([x, y]) => { const S = window.rescue.state, d = (e) => `${e.tagName.toLowerCase()}.${String(e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className).replace(/ /g, '.')}${e.dataset && e.dataset.piece ? `[${e.dataset.piece}]` : ''}${e.dataset && e.dataset.place ? `[${e.dataset.place}]` : ''}`;
+    return JSON.stringify({ under: document.elementsFromPoint(x, y).slice(0, 6).map(d), step: S.step, held: S.held, slipOpen: S.slipOpen, watchAsk: S.watchAsk, roundBusy: S.roundBusy, round: S.round, instruct: document.body.dataset.instruct || null, anim: Object.keys(S.anim), at: S.at, lastDown: S.lastDown || null }); }, [x0, y0]));
   await page.mouse.move((x0 + x1) / 2, (y0 + y1) / 2 - 30, { steps: 10 }); await sleep(120);
   if (midShot) await shot(midShot);
   await page.mouse.move(x1, y1, { steps: 10 }); await sleep(120); await page.mouse.up(); await sleep(wait); }
@@ -120,7 +124,11 @@ async function straight(second = false, tickFirst = false) {
   await waitStep('place'); await sleep(800); await drag('truck', 'farm:0'); await drag('van', 'school:0'); await shot('hour2-ready');
   await clickAt('start', 300); await waitStep('hour', 3000); await sleep(2200); await shot('hour2');
   await waitHold(); await sleep(300); await shot('result2'); await band('[data-instruct="hold"]', 900); await waitStep('mark2'); await shot('mark2');
-  const L3 = await R(() => window.rescue.last()); if (!tickFirst) expect('the truck to the farm and the van to the school hall give a tick', L3.mark === 'tick', JSON.stringify(L3));
+  // BRIEF.md: the tick in the second hour comes "after the tick plan". The second play keeps Tally's plan for the first hour (the pavilion and the
+  // farm wait), so there the brief's rule for the mark ("a dash if one is" still waiting) gives a dash with the pavilion still waiting.
+  const L3 = await R(() => window.rescue.last());
+  if (second) expect('after Tally’s plan, the truck to the farm and the van to the school hall leave the pavilion waiting, a dash', L3.mark === 'dash' && L3.waiting.join() === 'pavilion', JSON.stringify(L3));
+  else if (!tickFirst) expect('the truck to the farm and the van to the school hall give a tick', L3.mark === 'tick', JSON.stringify(L3));
   await bandText('Finish', 1600); await shot('end-1'); await band('[data-instruct="hold"]', 900); await shot('end-2');
   const f = await info(); console.log('  step', f.step, 'counts', JSON.stringify(f.counts)); console.log('  discoveries', f.got.join(', ')); console.log('  record', JSON.stringify(f.record)); console.log('  last', JSON.stringify(f.last), 'facts', JSON.stringify(f.facts)); return f;
 }

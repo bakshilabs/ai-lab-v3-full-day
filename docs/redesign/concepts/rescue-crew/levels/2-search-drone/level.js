@@ -144,6 +144,10 @@ const footB = el('button', 'sd-foot'); footB.type = 'button'; footB.setAttribute
 const decideW = el('div', 'sd-decide'); const sendB = btn(W.send, 'sun sd-still', () => sendTeam()), nobodyB = btn(W.nobody, 'sun sd-still', () => nobody()); decideW.append(sendB, nobodyB); decideW.hidden = true; layer.append(decideW);
 // Scout's slip, which hangs at the right of the picture on a yellow plate
 const slipW = el('button', 'sd-slipw sd-next'); slipW.type = 'button'; slipW.append(slip({ words: W.slip, lamps: 3, sure: W.slipSure })); slipW.hidden = true; slipW.addEventListener('click', () => openSlip()); layer.append(slipW);
+// while the slip prints (its clip-path animation, level.css sd-print), the part not yet shown does not take clicks; a click anywhere on the slip's
+// place opens it all the same, so that a quick click on a slip that is still printing is never lost
+view.addEventListener('click', (e) => { if (ST.step !== 'slip' || slipW.hidden || e.target.closest('.sd-slipw')) return; const q = slipW.getBoundingClientRect();
+  if (e.clientX >= q.left && e.clientX <= q.right && e.clientY >= q.top && e.clientY <= q.bottom) { e.stopPropagation(); openSlip(); } }, true);
 // the round picture of the sled team's trip, at the upper left
 const round = el('div', 'sd-round'); const roundC = el('canvas'); roundC.width = roundC.height = 400; round.append(roundC); round.hidden = true; layer.append(round); const roundX = roundC.getContext('2d');
 // the pinned photographs at the left edge
