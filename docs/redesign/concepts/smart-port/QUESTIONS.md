@@ -117,3 +117,21 @@ Where the brief is silent, the builder chose the smallest thing that works. Each
 83. **At the result the clock, the wind gauge and the medicine's white words are taken away**, because the result's own first line says the time, and the first shift's strip needs the space when two shifts stand together.
 84. **The first shift in small stands above the new one as a row**: its three pictures at 100 pixels wide and its four lines in one column beside them.
 85. **The marks beside the result lines are the kit's round marks**; the cross is a grey circle with a white cross, which at a glance looks a little like a close button. They are the same as in the earlier levels.
+
+## The opening (levels/0-opening)
+
+86. **The camera of the toy is raised to 3.4 above Roll-call Square, not at a child's height.** At a child's height (tried at 1.45, pictures `levels/0-opening/pictures/test4` and `test6`) the choked yard's boxes and Atlas hide the yard and the gate, so the four places cannot all be seen. At 3.4, looking east and a little down (`QUAY_CAM` in `levels/0-opening/ride.js`: eye -33, 3.4, 7; looking at -4, -0.5, 5; field of view 50), all four rings stand apart, but Marla and Finn are smaller than the brief asks: Marla about 215 pixels (the brief asks 300) and Finn about 152 (the brief asks 220). Atlas is about 384 (at least 280). Bringing Marla and Finn nearer puts their legs under Florence's band. The four places were put first. Should the camera stay, or should the people be larger at the cost of the places?
+87. **Atlas stands on the square at the left, not at the foot of the tower** (as item 9 says for the other levels); the tower is behind the camera.
+88. **A shed with a roller door is the level's own furniture**, behind the camera at the left, so that the four new agents have a place to come out of in "Meet the team". The brief does not say where they come from.
+89. **Crane A stands at the West berth's first place (W1)**, the port's own place for it; its legs frame the right edge of the picture.
+90. **The dive turns the camera in its last second.** The brief asks for north at the top until the last second, and for the camera behind the boat, which leaves Florence's jetty heading south down the river. So the camera turns about 180 degrees in that second (the play measured 53 and 81 degrees in one second during the dive, against the ride's limit of 40). The ride itself turns at most about 32 degrees in a second and passes `checkPath()` and `compareCamera()`.
+91. **The ride camera is 14 above the water and 14 behind the boat** (at 6.5 a tree on the river bank filled the picture). This has not yet been seen in a picture (see HANDOVER.md).
+92. **The water bus stops at -19, 20.2 in the harbour**, west of Sea Otter's berth, heading north.
+93. **Atlas shows its "oops" face with a small wobble** when its lamp points at a place with nothing to do; there is no shrug.
+94. **Each count stands under the ring of its place**: the boxes on the ship under the harbour mouth, the boxes on the quay under the crane, and the boxes at the gate and the lorries in the line under the gate, one above the other. The ship's count counts only the ships in the picture (Sea Otter from the start, Puffin once it is in sight).
+95. **Florence's first sentence of the toy stays until the first of her two toy sentences**, which are tied to the first lift while a lorry waits and to Puffin's horn at 06:20.
+96. **Box 07 is lifted last of Sea Otter's boxes**, so that in most plays it is still on the ship when Finn points at it; Finn points at it wherever it stands.
+97. **For the house flag the camera does not move**: the mast is behind the camera, so the flag is seen on the crane cabs and the agents, and the flag plates stand in one row across the picture.
+98. **The heron of the direction is not built** in this level.
+99. **Music belongs to the joined game**; the level plays only the port's sounds and the harbour's air. There is no sound in `port/port-sound.js` for the boat's hum, the beam's sweep, a lorry pulling away or the carrier's trundle, so those four make no sound of their own; a click on a place plays the lever and a soft tone, the door of the shed creaks, Puffin sounds its horn and the end of the toy sounds the foghorn.
+100. **The level's server port is 8910**, as the builders' task says; the brief says 9101.

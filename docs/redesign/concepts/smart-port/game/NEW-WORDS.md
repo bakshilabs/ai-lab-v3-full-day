@@ -73,3 +73,7 @@ Each place below works for now with the nearest sentence already written, as sho
 7. **The words on each earlier shift's button** beside "Run the shift again". For now each button shows that shift's four result lines in small.
 8. **The medicine's time in white words above the board**, while the shift runs and at the end. For now it is the first part of the result's first line, for example "Medicine at the hospital 19:05".
 9. **A click on the empty window.** Nothing is said; the click closes an open card.
+
+## The opening (levels/0-opening)
+
+10. **Florence in the box step.** She has no sentence of her own while the child chooses what is inside box 07, so her band repeats Finn's question ("That one is yours. What is inside?").
