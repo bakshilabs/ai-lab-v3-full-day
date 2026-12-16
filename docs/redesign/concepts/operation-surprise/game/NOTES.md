@@ -1,6 +1,6 @@
 # Operation Surprise, the joined game
 
-These notes say what the joined game is, what was played, and what is still wrong (16 December 2026).
+These notes say what the joined game is, what was played, and what is still wrong (16 December 2026; the repairs and plays in the cloud copy are in the sections from "The repairs of 16 December 2026" on).
 
 ## What exists
 
@@ -43,12 +43,14 @@ The main session played the joined game one level at a time on the MacBook. The 
 
 - Each part alone first: the opening; Cake Smuggler with Guest Pass Dash; Nook's Clue Chain with Secret Spill!; Surprise Countdown; and Surprise Countdown with Surprise! and the world map. Surprise Countdown was played in a browser for the first time and ran to its end: the house asked about the last guest, the lights, Teddy and hiding, and the counts agreed (10 clues, the quiet surprise).
 - **The whole play, `play.mjs --from 0 --to 6`, passed with no problems** in 86 minutes: from the title through the world map, the ride, all six levels, the Mission Debrief and the three questions, "Finish", the world map with Operation Surprise finished, and the house map afterwards with every tag ticked. Its contact sheet is `pictures/run-20261216-174423-straight-0-6/sheet.jpg`.
-@@ROUTES@@
+- The other routes were run once each afterwards, and each passed with no problems: `--back` (Cake Smuggler left half-way by the map button keeps its tick, Nook's Clue Chain and Surprise! opened again from the map; `pictures/run-20261216-191148-back/`), `--careless` (locked tags give W6, five quick presses open one frame, empty clicks, the hub and the music switch; `pictures/run-20261216-192018-careless/`), `--questions` (the three questions with the hint, another answer first and two other answers, each sheet measured by the shared one-sheet check with nothing wrong; `pictures/run-20261216-192448-questions/`) and `--closings` (the card face down, "Finish" asking for the world map, the world map with Operation Surprise finished, "My discoveries", and "Start a new game" clearing the record and showing the title; `pictures/run-20261216-194147-closings/`).
+- **Found by the careless route and repaired afterwards:** Cake Smuggler's tag stood over Nook's hub, so a click on the hub went to the tag and the clue cards could not be looked through. The hub's place is now kept clear of tags (`unclutter()` in `game.js`). A single picture of the map at `?map=1` showed the hub then answering with Peep's card, and the maps after levels 2, 4 and 6 (from the whole play's records) showed no tag touching anything. The whole play was not run again after this repair.
 
 ## What is still wrong or not known
 
 - **Surprise Countdown.** While the house asks about the last guest, its three band choices stand over the music, hall speaker and power meter rings. "Lights down. Everyone hide!" stands over most of Nook's main switch for the few seconds it shows. The music, hall speaker and power meter rings touch each other by a few pixels. In the sample path the last guest is given the Sun Room band and the timetable then shows a dash for "Last guest"; whether that is the intended result was not judged. The close-up window shows a plain wall while the child sets the house.
 - **Secret Spill!** In the dial step a card stands over part of the hall clock, and at the top right a small sign ("Ask the person first") sits close to the hat's words.
+- **The clue card opened from Nook's hub on the map** stands to the right of the hub and can cover the Cake Smuggler and Surprise! tags while it is open; where it should stand is a design choice and was left.
 - The house map is crowded at 1280 by 720: six tags, the hat and its words share the top half of the picture, as before.
 - Nothing was played at 1366 by 768, nothing was heard, and smooth movement cannot be judged at one or two pictures a second.
 - Cake Smuggler is still played by its tubes route, because its garden route stops at the pond (the level's own NOTES.md).

@@ -178,6 +178,8 @@ function showTags(on) { if (!map) return; for (const t of map.tags) { t.p.el.cla
 function unclutter() { if (!map || playing >= 0) return; resize(); const r = view.getBoundingClientRect(); if (r.width < 100) return; fit();
   const P = (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(cam); return [(v.x + 1) / 2 * r.width, (1 - v.y) / 2 * r.height]; };
   const keep = [...document.querySelectorAll('#corner .btn, .view .press-corner-btn, .oslist, .os-hat svg, .os-hat .os-tell')].filter((el) => el.offsetParent || el.closest('svg')).map((el) => { const q = el.getBoundingClientRect(); return [q.left - r.left - 8, q.top - r.top - 8, q.right - r.left + 8, q.bottom - r.top + 8]; }).filter((q) => q[2] > q[0]);
+  // Nook's hub can be clicked to look through the clue cards, so no tag may stand over it (whole play, 16 Dec 2026: Cake Smuggler's tag covered it)
+  { const hb = hubAt(); if (hb) keep.push([hb[0] - 44, hb[1] - 44, hb[0] + 44, hb[1] + 44]); }
   const meet = (a, b, g = 0) => Math.max(0, Math.min(a[2], b[2]) + g - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) + g - Math.max(a[1], b[1]));
   const boxAt = (t, h, dx) => { const L = LEVELS[t.i], [x, y, z] = toWorld(L.tag[0], L.tag[1], L.tag[2]), c = P(x + dx, y + h, z), w = t.p.el.offsetWidth || 200, hh = t.p.el.offsetHeight || 56; return [c[0] - w / 2, c[1] - hh, c[0] + w / 2, c[1]]; };
   const out = (b) => (b[0] < 6 || b[2] > r.width - 6 || b[1] < 6 || b[3] > r.height - 6 ? 1e6 : 0);
