@@ -69,6 +69,7 @@ const inRow = (r) => ORDER.filter((id) => ST.choice[id].row === r && ST.id !== i
 const flagRec = record.get('flag');
 if (QS.get('cam')) { const v = QS.get('cam').split(',').map(Number); TURN_CAM.eye.splice(0, 3, ...v.slice(0, 3)); TURN_CAM.at.splice(0, 3, ...v.slice(3, 6)); TURN_CAM.fov = v[6] || TURN_CAM.fov; }
 if (QS.get('gcam')) { const v = QS.get('gcam').split(',').map(Number); GATE_CAM.eye.splice(0, 3, ...v.slice(0, 3)); GATE_CAM.at.splice(0, 3, ...v.slice(3, 6)); GATE_CAM.fov = v[6] || GATE_CAM.fov; }
+if (QS.get('rcam')) { const v = QS.get('rcam').split(',').map(Number); RESULT_CAM.eye.splice(0, 3, ...v.slice(0, 3)); RESULT_CAM.at.splice(0, 3, ...v.slice(3, 6)); RESULT_CAM.fov = v[6] || RESULT_CAM.fov; }
 const Wd = makeWorld({ flag: flagRec.flag });
 setScene(Wd.s); start(); ambience(HOUR);
 let dragging = null;

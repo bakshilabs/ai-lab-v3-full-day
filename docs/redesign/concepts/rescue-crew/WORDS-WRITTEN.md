@@ -386,3 +386,20 @@ New: Crews where needed
 - Level 4, `W.sumLine`: "Your answers fitted the evidence in ${n} of 3 decisions." This is a spoken summary that reads like a score, and the owner has not yet decided it (PROUD-PLAN, Round 2, part 7, item 1). No mark stands beside it, so it is not renamed here. If the owner wants it reworded without a count, a possible line is "You used the evidence for your answers." but that would change what it says, so it is left for the owner.
 - Level 2, "Checked ✓" on the flag buttons and the inspect sheet: this is a status label on a button, not a result check, so it stays.
 - Level 6 was not part of this task.
+
+
+## Proud test, round 2: the Override Room summary
+
+Written on 16 December 2026 by the Sonnet 5.5 writer. The owner has agreed that the summary line gives no count. File: levels/4-override-room/level.js, `W.sumLine`, which takes `n`, the number of the three decisions that got a tick, and which can be 0, 1, 2 or 3. It shows in the summary box and is then spoken by Florence after her two lines `W.sumF` and `W.sumIfe`, so it comes last on the screen. It replaces "Your answers fitted the evidence in ${n} of 3 decisions." and also replaces the one-sentence proposal in round 1 (Part 4, item 3), which said "gave each one the answer it needed" and would not be true when a tick was missing. Each sentence is Florence's, gives no number or fraction, and says nothing about how well the child did. The slips in the summary can be pressed to look again, so the last sentence in the second and third lines points at that.
+
+### When n is 3 (all three fitted)
+Each time, the evidence showed what Tally’s plan needed, and your answers followed it.
+
+### When n is 1 or 2 (some fitted)
+Some of your answers followed the evidence. Press any slip to look at what it showed again.
+
+### When n is 0 (none fitted)
+This time the evidence said something different from your answers. Press any slip to look at it again before you agree with Tally.
+
+### Where it goes
+Replace the body of `W.sumLine` with a choice on `n`: the first sentence when `n === 3`, the third when `n === 0`, and the second otherwise. Nothing else in `level.js` changes, because the code already passes `n` and shows the result in the summary box and in Florence's band.
