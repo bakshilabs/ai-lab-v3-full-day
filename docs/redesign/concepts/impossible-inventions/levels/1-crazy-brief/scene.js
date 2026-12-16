@@ -41,7 +41,7 @@ export const PLACE = {
   juno: [5.4, 0.39], fizz: [7.0, 0.265], soup: [8.5, 0.17],
 };
 const JUNO_TURN = 0.7, PK_TURN = 0.7;   // PROUD-PLAN item 6: turns away from facing the camera squarely (three quarters)
-const BOARD_TALL = 1.6,   // PROUD-PLAN item 6: 1.45 -> 1.6, room for the reels and clips under the whole title
+const BOARD_TALL = 1.75,   // PROUD-PLAN item 6: 1.45 -> 1.75, room for the reels and clips under the whole title
       SAMPLE_K = 0.58, SHELF_H = 1.22;   // handover pass, 15 Dec 2026: samples larger, shelf higher so their tags stay above the band (were 0.42 and 0.98)
 if (TUNE.place) Object.assign(PLACE, TUNE.place);
 
