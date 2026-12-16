@@ -329,6 +329,7 @@ window.game = { LEVELS, counts, mapShown: 0, hold: false, halfway: false, lastGl
     if (map && playing < 0 && !wallOpen) t.wall = wallAt();
     return t; },
   music: () => ({ heard, on: musicOn(), now: musicNow(), want: tune() }) };
+if (QS.has('holdglide')) window.game.hold = true;   // ?holdglide keeps a return glide at its mark, for checking its picture only
 
 // ---- the beginning -------------------------------------------------------------------------------------------------------------------------
 // the ready-made record when levels 0 to n-1 are done (the briefs' sample paths), for ?map= and ?step=

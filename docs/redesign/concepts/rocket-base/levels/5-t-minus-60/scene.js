@@ -72,7 +72,7 @@ export const EYE = RW(C0[0], C0[1], C0[2]), LOOK = RW(C0[3], C0[4], C0[5]);
 // camera is tipped up just enough to hold Kestrel, its flame and its column of steam over their heads.
 // The beach: wide and level from the beach in the south-east, with the sea's horizon low across the picture (a lens shift, so that nothing leans), the
 // empty pad and its tower small at the left, the tracking dish, and the trail curving up and across the sky.
-const LAWNV = TUNE('lawnv', [-17, 15, 1.1, 3.0, 32, 72]);   // x, z, eye height, how far ahead the crowd stands, how far the camera tips up (degrees), lens
+const LAWNV = TUNE('lawnv', [-17, 15, 1.1, 3.6, 25, 70]);   // x, z, eye height, how far ahead the crowd stands, how far the camera tips up (degrees), lens
 const BEACHV = TUNE('beachv', [34, 38, 2.2, -10, 84, 0, 30]); // x, z, eye height, the bearing east of north, lens, lens shift, how far the camera tips up (degrees)
 const lawnEye = new THREE.Vector3(LAWNV[0], groundAt(LAWNV[0], LAWNV[1]) + LAWNV[2], LAWNV[1]);
 const lawnDir = new THREE.Vector3(PX - LAWNV[0], 0, PZ - LAWNV[1]).normalize(), lawnRight = new THREE.Vector3(-lawnDir.z, 0, lawnDir.x);

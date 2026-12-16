@@ -103,7 +103,7 @@ export function makeScene() {
   { const h = NEAR.heading * RAD, p = NEAR.pitch * RAD, d = [Math.sin(h) * Math.cos(p), Math.sin(p), -Math.cos(h) * Math.cos(p)]; CAMS.near = C(NEAR.eye, NEAR.eye.map((v, k) => v + d[k] * 10), NEAR.fov); }
   // a place on the snow seen from the near camera: rel, the angle to the right of the picture's middle in degrees; d, the distance; facing the camera
   const nearSpot = (rel, d, turn = 0) => { const h = (NEAR.heading + rel) * RAD, x = NEAR.eye[0] + Math.sin(h) * d, z = NEAR.eye[2] - Math.cos(h) * d; return [x, z, Math.atan2(NEAR.eye[0] - x, NEAR.eye[2] - z) + turn]; };
-  const GATHER = { ife: nearSpot(-45.5, 2.7, 0.35), bea: nearSpot(-34, 2.65), tobi: nearSpot(-28.5, 3.6), lila: nearSpot(-25.5, 3.9), ade: nearSpot(31, 2.65), dot: nearSpot(40.5, 2.6), albert: nearSpot(49, 2.75),
+  const GATHER = { ife: nearSpot(-44, 2.3, 0.35), bea: nearSpot(-34, 2.3), tobi: nearSpot(-28.5, 3.6), lila: nearSpot(-25.5, 3.9), ade: nearSpot(30.5, 2.3), dot: nearSpot(40, 2.3), albert: nearSpot(47, 3.0),
     maple: nearSpot(-14, 6.6, 0.9) };
 
   // ---- the second camera, for the picture of the valley at night on the Debrief's evening card -------------------------------------------------------------

@@ -308,7 +308,7 @@ export function buildGround(s, o = {}) {
   const BANNERS = { opening: [4.2, 14.5, 0], lineup: [ttx + 1.2, ttz - 3.2, 0], routes: [tx - 1.1, tz - 7.0, 0], bubble: [cellX(15) - 1.6, cellZ(10) - 1.2, 0], viral: [lkx - 2.6, lkz + 2.4, 0], fake: [bzx + 1.8, bzz + 2.6, 0], finale: [-4.0, -11.0, 0] };
   // the home view's checks (proud plan, item 5): For You Festival's banner stands clear of the basket and its rope, The Bubble's left of that rope,
   // and the finale's stands in front of the Main Stage, drawn twice as large so that it is as large on the screen as the near ones
-  const banners = {}; for (const [id, [x, z, yaw]] of Object.entries(BANNERS)) { const b = banner(root, x, z, { id, yaw, emblem: o.emblem, h: id === 'finale' ? 6 : id === 'viral' ? 8.5 : 7.5, k: id === 'finale' ? 2.1 : 0 }); b.g.visible = !!o.banners; banners[id] = b; }
+  const banners = {}; for (const [id, [x, z, yaw]] of Object.entries(BANNERS)) { const b = banner(root, x, z, { id, yaw, emblem: o.emblem, h: id === 'finale' ? 5.2 : id === 'viral' ? 8.5 : 7.5, k: id === 'finale' ? 2.1 : 0 }); b.g.visible = !!o.banners; banners[id] = b; }
 
   // ---- moving ----
   const me = { s, root, groundTex, look: () => L, setHour, acts, stage, board, buzz, lookout, wheel, pond, boathouse, balloon, basket, turntable: ttMe, tent: tentMe, gate, homePost: hp, posts, benches, flags, setEmblem, banners, drones: droneApi, beyond, bunting, lanterns: lants, wind: 1, sky };
