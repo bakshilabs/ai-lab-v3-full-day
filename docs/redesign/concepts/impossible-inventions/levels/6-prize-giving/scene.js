@@ -19,7 +19,7 @@ const SX = STAGE.x, SZ = STAGE.z, SH = STAGE.h, FRONT = SZ + STAGE.d / 2;
 // the views. eye and at are [x, y, z]; fov is the vertical angle; shift moves the picture up by that part of its half height (a lens shift)
 export const CAM = {
   // PROUD-PLAN round 2 item 2: the stage and the photograph seen with a longer lens, nearer, so that the people are large and the paving small
-  stage: { eye: [-5.3, 1.68, -3.93], at: [-1.8, 2.06, -10.6], fov: 40, shift: 0 },
+  stage: { eye: [-5.85, 1.68, -3.4], at: [-4.0, 2.06, -11.45], fov: 40, shift: 0 },   // the plan's start was [-5.3, 1.68, -3.93] to [-1.8, 2.06, -10.6]: Juno and Ms Fizz fell outside it
   debrief: { eye: [-6.6, 1.5, -2.2], at: [-3.1, 2.3, -9.6], fov: 50, shift: -0.42 },
   tower: { eye: [11.0, 1.4, 0.6], at: [11.0, 7.4, -40], fov: 60, shift: 0.12 },
   // PROUD-PLAN item 2: before the press, Tower Court at the height of Nan Dot's shoulder, looking up the clear strip of wall, Nan Dot and Pickle in the
@@ -27,7 +27,7 @@ export const CAM = {
   court: { eye: [11.75, 1.6, -4.55], at: [11.0, 1.6, -40], fov: 40, shift: 0.3 },
   ride: { back: 5.6, side: 1.6, below: -0.6, fov: 36, minY: 2.2 },
   loft: { eye: [0.6, 12.9, 4.0], at: [-0.7, 12.6, -0.2], fov: 36, shift: 0 },   // relative to the place where Pickle stops on the balcony
-  photo: { eye: [-6.84, 1.32, -3.65], at: [-5.4, 1.9, -9.4], fov: 40, shift: 0.1 },
+  photo: { eye: [-7.06, 1.23, -2.79], at: [-5.4, 1.9, -9.4], fov: 40, shift: 0.1 },   // the plan's start eye [-6.84, 1.32, -3.65] made the people 300 pixels tall and cut them
   ...(TUNE.cam || {}) };
 // where the people stand: [x, y, z] in the world (y is the floor they stand on)
 export const PLACE = {
@@ -38,7 +38,7 @@ export const PLACE = {
   // the photograph: everybody in a row in front of the stage, the name board in the middle
   pNan: [SX - 1.7, 0, FRONT + 1.0], pJuno: [SX - 0.75, 0, FRONT + 1.35], pFizz: [SX + 0.55, 0, FRONT + 1.0], pGus: [SX + 1.6, 0, FRONT + 1.15], pBao: [SX + 2.65, 0, FRONT + 0.85],
   towerNan: [-0.8, 2.1, 0.7],   // at the tower: [x, z] from the invention's foot, and the way she faces
-  pPopper: [SX - 2.95, 0, FRONT + 0.6], pPickle: [SX - 1.15, 0, FRONT + 1.75], pBoard: [SX - 0.15, 0, FRONT + 1.7], tripod: [SX - 1.09, 0, FRONT + 3.15],   // moved with the photograph's eye (round 2 item 2)
+  pPopper: [SX - 2.95, 0, FRONT + 0.6], pPickle: [SX - 1.15, 0, FRONT + 1.75], pBoard: [SX - 0.15, 0, FRONT + 1.7], tripod: [SX - 1.31, 0, FRONT + 4.01],   // moved with the photograph's eye (round 2 item 2)
  
   ...(TUNE.place || {}) };
 export const DUR = 6;   // the bedtime ride

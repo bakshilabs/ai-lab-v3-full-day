@@ -81,11 +81,11 @@ export function makeScene() {
 
   // ---- far to the north-east: the rocket stand, a tall thin tower, and the white light that will climb it -------------------------------------------------
   const tower = new THREE.Group(); tower.position.set(...st(46, -2, -120)); V.root.add(tower);
-  const TOWER_H = 34;
-  { const m = mat('#7a8498'); for (const [x, z] of [[-0.9, -0.9], [0.9, -0.9], [-0.9, 0.9], [0.9, 0.9]]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(0.35, TOWER_H, 0.35), m); leg.position.set(x, TOWER_H / 2, z); tower.add(leg); }
-    for (let y = 3; y < TOWER_H; y += 3) { const r = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.22, 2.1), m); r.position.y = y; tower.add(r); }
-    const red = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.6), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff5a4a').multiplyScalar(1.6) })); red.position.y = TOWER_H + 0.5; tower.add(red); }
-  const climber = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 1.1), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffffff').multiplyScalar(3.2) })); climber.position.y = 0.6; climber.visible = false; tower.add(climber);
+  const TOWER_H = 80;
+  { const m = mat('#7a8498'); for (const [x, z] of [[-0.9, -0.9], [0.9, -0.9], [-0.9, 0.9], [0.9, 0.9]]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(1.0, TOWER_H, 1.0), m); leg.position.set(x, TOWER_H / 2, z); tower.add(leg); }
+    for (let y = 6; y < TOWER_H; y += 6) { const r = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.22, 4.0), m); r.position.y = y; tower.add(r); }
+    const red = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.6, 1.6), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff5a4a').multiplyScalar(1.6) })); red.position.y = TOWER_H + 0.8; tower.add(red); }
+  const climber = new THREE.Mesh(new THREE.BoxGeometry(3.0, 3.0, 3.0), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffffff').multiplyScalar(3.2) })); climber.position.y = 0.6; climber.visible = false; tower.add(climber);
   const climbGlow = new THREE.PointLight('#dfe8ff', 0, 60, 1.4); climber.add(climbGlow);
 
   // ---- the cameras: the yard at a child's height by the brazier; a view a little back for the Day Book; the whole yard for the banner ------------------------
@@ -103,8 +103,10 @@ export function makeScene() {
   { const h = NEAR.heading * RAD, p = NEAR.pitch * RAD, d = [Math.sin(h) * Math.cos(p), Math.sin(p), -Math.cos(h) * Math.cos(p)]; CAMS.near = C(NEAR.eye, NEAR.eye.map((v, k) => v + d[k] * 10), NEAR.fov); }
   // a place on the snow seen from the near camera: rel, the angle to the right of the picture's middle in degrees; d, the distance; facing the camera
   const nearSpot = (rel, d, turn = 0) => { const h = (NEAR.heading + rel) * RAD, x = NEAR.eye[0] + Math.sin(h) * d, z = NEAR.eye[2] - Math.cos(h) * d; return [x, z, Math.atan2(NEAR.eye[0] - x, NEAR.eye[2] - z) + turn]; };
-  const GATHER = { ife: nearSpot(-44, 2.3, 0.35), bea: nearSpot(-34, 2.3), tobi: nearSpot(-28.5, 3.6), lila: nearSpot(-25.5, 3.9), ade: nearSpot(30.5, 2.3), dot: nearSpot(40, 2.3), albert: nearSpot(47, 3.0),
-    maple: nearSpot(-14, 6.6, 0.9) };
+  const GATHER = { ife: nearSpot(-40, 3.6, 0.3), bea: nearSpot(-30, 3.8), ade: nearSpot(25, 3.8), dot: nearSpot(34, 3.8), albert: nearSpot(43, 4.0), tobi: nearSpot(-8, 5.2), lila: nearSpot(-3, 5.4),
+    maple: nearSpot(-15, 6.2, 0.9) };
+  // a warm lamp by the near camera for the faces (round 2 item 1); level.js turns it on when the move to CAMS.near begins
+  const faceLamp = new THREE.PointLight('#ffc890', 0, 12, 1.4); faceLamp.position.set(...st(5.0, 2.4, 16.2)); V.root.add(faceLamp);
 
   // ---- the second camera, for the picture of the valley at night on the Debrief's evening card -------------------------------------------------------------
   const capCam = new THREE.PerspectiveCamera(42, 1, 0.1, 600), pc = document.createElement('canvas'); pc.width = 420; pc.height = 300; const px = pc.getContext('2d');
@@ -115,7 +117,7 @@ export function makeScene() {
     return pc.toDataURL('image/jpeg', 0.88); }
 
   const X = {
-    s, V, P, S, st, CAMS, VIS, CREW, crewAt, CRATE_TOP, sledge, flask, hen, climber, climbGlow, TOWER_H, tower, MAPLE, tLantern, GATHER, NEAR,
+    s, V, P, S, st, CAMS, VIS, CREW, crewAt, CRATE_TOP, sledge, flask, hen, climber, climbGlow, TOWER_H, tower, MAPLE, tLantern, GATHER, NEAR, faceLamp,
     // the people of the good night walk from where they stand to their places by the near camera: k from 0 to 1 (PROUD-PLAN item 14)
     gather(k) { const e = k * k * (3 - 2 * k);
       for (const [n, [gx, gz, ga]] of Object.entries(GATHER)) { if (n === 'maple') continue; const p = VIS[n] || P[n]; if (!p || !p.root.visible) continue;

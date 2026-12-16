@@ -360,11 +360,11 @@ async function goodNight() {
   for (const [n, g] of Object.entries(signs)) { g.hidden = false; g.classList.add('lh-rise'); SOUND.crunch(); await sleep(0.25); }
   placeLayer(); await sleep(1.1);
   // everyone lifts their lantern; Mr Finch, last, lifts his flask an inch; Maple stands, ears up, and looks to the north-east
-  Object.values(X.VIS).forEach((p, i) => setTimeout(() => { if (p !== X.VIS.finch) p.cheer(2.4); }, i * 60)); for (const n of X.CREW) P[n].wave(2.2); [0, 200, 420].forEach((t) => setTimeout(() => SOUND.clink(), t));
+  Object.entries(X.VIS).forEach(([n, p], i) => setTimeout(() => { if (p !== X.VIS.finch && !X.GATHER[n]) p.cheer(2.4); }, i * 60)); for (const n of X.CREW) if (!X.GATHER[n]) P[n].wave(2.2);  // the seven in GATHER are walking (round 2 item 1) [0, 200, 420].forEach((t) => setTimeout(() => SOUND.clink(), t));
   await sleep(1.3); tw(0.6, (k) => { X.flask.position.y = 0.86 + 0.08 * ease(k); });
   await sleep(2.0);
   // then the camera comes close: the signs go, so that nothing covers a face; Captain Ife speaks of the rocket stand on the left, its light on the right
-  for (const g of Object.values(signs)) g.hidden = true; await toCam(X.CAMS.near, 2.2); V.maple.lie(false); V.maple.at(...X.st(X.GATHER.maple[0], 0, X.GATHER.maple[1])).face(X.GATHER.maple[2]); SOUND.woof('task'); V.maple.wagNow && V.maple.wagNow();
+  for (const g of Object.values(signs)) g.hidden = true; X.faceLamp.intensity = 4; await toCam(X.CAMS.near, 2.2); V.maple.lie(false); V.maple.at(...X.st(X.GATHER.maple[0], 0, X.GATHER.maple[1])).face(X.GATHER.maple[2]); SOUND.woof('task'); V.maple.wagNow && V.maple.wagNow();
   tw(4, (k) => X.climb(ease(k))); busy(false);
   ST.step = 'end'; try { if (FRAMED) window.parent.postMessage({ rescueCrew: 'end', part: PART }, '*'); } catch (e) { /* played by itself */ }
   await hold([W.ifeRocket], IFE_HOLD); bubbleHide();
