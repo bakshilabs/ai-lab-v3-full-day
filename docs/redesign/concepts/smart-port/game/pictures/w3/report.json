@@ -1,0 +1,13 @@
+{
+ "results": {
+  "1-agent-jobs": {
+   "minutes": 1.4,
+   "levelChecks": 0
+  }
+ },
+ "problems": [
+  "[after-1-agent-jobs] overlaps: One machine, every job and Container Sort"
+ ],
+ "levelFindings": [],
+ "pageErrors": 0
+}

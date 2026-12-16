@@ -1,0 +1,84 @@
+/* Agent Jobs: the level's own looks. Yellow fill only on things the child can press (the tags, the free hooks, the plates of the result).
+   Words over the picture are white with a thin dark edge. Cards and bubbles that only tell have no button look. */
+#aj { position: absolute; inset: 0; pointer-events: none; z-index: 4; font-family: var(--ui-body, Inter, sans-serif); }
+#aj > * { position: absolute; left: 0; top: 0; pointer-events: auto; }
+#aj [hidden] { display: none !important; }
+
+/* a job tag: a wooden label on a yellow plate, its picture and its words */
+.aj-tag { width: 116px; height: 84px; box-sizing: border-box; display: grid; grid-template-columns: 26px 1fr; gap: 4px; align-items: center; padding: 6px 7px 6px 5px;
+  background: linear-gradient(180deg, #ffe07a, #ffd257 60%, #f2bf3c); border-radius: 8px; color: var(--ui-ink, #1f2a44);
+  box-shadow: 0 3px 0 #b88a1e, 0 6px 12px rgba(16, 22, 40, .35); cursor: grab; user-select: none; touch-action: none;
+  transition: transform .28s cubic-bezier(.3, 1.4, .5, 1), box-shadow .2s; will-change: transform; }
+.aj-tag::before { content: ''; position: absolute; left: 50%; top: -5px; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #6d5225; box-shadow: inset 0 1px 1px rgba(255,255,255,.4); }
+.aj-tag:hover { box-shadow: 0 4px 0 #b88a1e, 0 10px 18px rgba(16, 22, 40, .45); }
+.aj-tag.held { transition: none; cursor: grabbing; z-index: 9; box-shadow: 0 6px 0 #b88a1e, 0 18px 26px rgba(16, 22, 40, .5); }
+.aj-tag.swing { animation: aj-swing .6s ease-out; }
+@keyframes aj-swing { 0% { rotate: 0deg } 25% { rotate: -9deg } 55% { rotate: 6deg } 80% { rotate: -2deg } 100% { rotate: 0deg } }
+.aj-pic { display: block; width: 26px; height: 26px; }
+.aj-pic svg { width: 100%; height: 100%; display: block; }
+.aj-tag .aj-words { font-size: 12.5px; line-height: 1.13; font-weight: 600; }
+.aj-rackname { pointer-events: none !important; color: #fff; font-weight: 800; font-size: 20px; text-shadow: 0 0 2px #1f2a44, 0 0 2px #1f2a44, 0 1px 3px rgba(16,22,40,.9); -webkit-text-stroke: .5px #1f2a44; white-space: nowrap; }
+.aj-boardtag { pointer-events: none !important; }
+
+/* a free hook, shown only while a tag is held or chosen: a small yellow plate with a brass hook */
+.aj-hook { width: 56px; height: 34px; border: 0; border-radius: 8px; padding: 0; cursor: pointer; background: linear-gradient(180deg, #ffe07a, #ffd257); box-shadow: 0 2px 0 #b88a1e, 0 4px 10px rgba(16,22,40,.35); animation: aj-bob 1.4s ease-in-out infinite; }
+.aj-hook::before { content: ''; position: absolute; left: 50%; top: 5px; width: 10px; height: 14px; margin-left: -6px; border: 3px solid #6d5225; border-top: 0; border-radius: 0 0 8px 8px; }
+@keyframes aj-bob { 50% { translate: 0 -3px; } }
+.aj-line { pointer-events: none !important; width: 100%; height: 100%; }
+.aj-line svg { width: 100%; height: 100%; overflow: visible; }
+.aj-line line { stroke: #fff; stroke-width: 3; stroke-dasharray: 7 7; filter: drop-shadow(0 1px 1px rgba(16,22,40,.8)); }
+
+/* an agent's card: a paper card beside it, the plan of what it can see and its one sentence */
+.aj-card { display: grid; grid-template-columns: 120px 1fr; gap: 12px; align-items: center; width: 400px; box-sizing: border-box; padding: 12px 16px 12px 12px; background: var(--ui-paper, #fffaf0); color: var(--ui-ink, #1f2a44); border-radius: 12px; box-shadow: 0 10px 26px rgba(16,22,40,.4); z-index: 8; pointer-events: none !important; }
+.aj-card .aj-plan svg { width: 120px; height: 80px; display: block; border-radius: 6px; }
+.aj-card b { font-family: var(--ui-display, inherit); font-size: 19px; }
+.aj-card p { margin: 4px 0 0; font-size: 16px; line-height: 1.3; }
+
+/* a speech bubble over an agent or Marla */
+.aj-bub { --tail: 50%; max-width: 280px; padding: 9px 13px; background: #fff; color: var(--ui-ink, #1f2a44); border-radius: 14px; font-size: 16px; line-height: 1.28; box-shadow: 0 6px 16px rgba(16,22,40,.35); pointer-events: none !important; z-index: 7; }
+.aj-bub::after { content: ''; position: absolute; left: var(--tail); bottom: -9px; margin-left: -9px; border: 9px solid transparent; border-bottom: 0; border-top-color: #fff; }
+
+/* the result: plates on agents and piles, the white words at the gate, the mark, the small row of owners */
+.aj-plate { width: 56px; height: 56px; border-radius: 50%; border: 0; padding: 9px; cursor: pointer; background: radial-gradient(circle at 40% 35%, #ffe68f, #ffd257 60%, #e9b438); box-shadow: 0 3px 0 #b88a1e, 0 6px 14px rgba(16,22,40,.4); z-index: 5; }
+.aj-plate svg { width: 100%; height: 100%; fill: var(--ui-ink, #1f2a44); }
+.aj-count, .aj-mark { pointer-events: none !important; color: #fff; font-weight: 800; font-size: 24px; line-height: 1.2; text-shadow: 0 0 2px #1f2a44, 0 0 2px #1f2a44, 0 1px 3px rgba(16,22,40,.9); paint-order: stroke; -webkit-text-stroke: .6px #1f2a44; }
+.aj-count p { margin: 0 0 4px; }
+.aj-mark { display: flex; align-items: center; gap: 10px; font-size: 20px; }
+.aj-mark .mk { font-style: normal; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; color: #fff; font-size: 22px; -webkit-text-stroke: 0; text-shadow: none; }
+.aj-mark .mk.g { background: #2f9a62; } .aj-mark .mk.f { background: #8a8f99; } .aj-mark .mk.p { background: #5a6478; }
+.aj-mini { left: 12px !important; top: auto !important; bottom: 12px; pointer-events: none !important; display: flex; flex-direction: column; gap: 6px; }
+.aj-minirow { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; font-size: 15px; text-shadow: 0 0 2px #1f2a44, 0 1px 3px rgba(16,22,40,.9); }
+.aj-minirow p { margin: 0; }
+.aj-minirow.first { opacity: .8; }
+.aj-mrow { display: flex; gap: 3px; }
+.aj-mt { width: 26px; height: 26px; border-radius: 6px; background: var(--c); padding: 3px; box-sizing: border-box; box-shadow: 0 1px 3px rgba(16,22,40,.5); }
+.aj-mt svg { width: 100%; height: 100%; display: block; }
+.aj-mrow.s .aj-mt { width: 20px; height: 20px; padding: 2px; }
+
+/* the hand-off card of one agent for the hour: three panels, side by side, at the bottom of the picture */
+.aj-handoff { left: 50% !important; top: auto !important; bottom: 14px; translate: -50% 0; display: flex; align-items: stretch; gap: 8px; padding: 12px; background: var(--ui-paper, #fffaf0); color: var(--ui-ink, #1f2a44); border-radius: 14px; box-shadow: 0 12px 30px rgba(16,22,40,.45); z-index: 8; max-width: 1000px; }
+.aj-handoff section { width: 270px; }
+.aj-handoff h3 { margin: 0 0 6px; font-family: var(--ui-display, inherit); font-size: 16px; }
+.aj-handoff .pane { min-height: 96px; background: #eef0f2; border-radius: 8px; padding: 8px; box-sizing: border-box; }
+.aj-handoff .arrow { align-self: center; font-size: 26px; font-weight: 800; color: #6b7280; }
+.aj-tagmini { display: grid; grid-template-columns: 22px 1fr; gap: 6px; align-items: center; font-size: 13px; line-height: 1.2; margin-bottom: 4px; }
+.aj-tagmini .aj-pic { width: 22px; height: 22px; }
+.aj-didrow { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.aj-arrow { font-weight: 800; color: #6b7280; }
+.aj-empty svg { width: 60px; height: 40px; stroke: #9198a4; stroke-width: 3; fill: none; }
+.aj-can { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; }
+.aj-can svg { width: 54px; height: 40px; }
+
+/* the band's buttons for this level */
+.aj-tries { display: flex; gap: 8px; }
+.btn.aj-try { min-height: 56px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 6px 10px; font-size: 13px; }
+.btn.aj-try.on { outline: 3px solid var(--ui-ink, #1f2a44); outline-offset: 1px; }
+
+/* the dark fade between the cab and the roll-call */
+#ajfade { position: absolute; inset: 0; background: #0e1424; opacity: 0; pointer-events: none; transition: opacity .45s; z-index: 6; }
+#ajfade.on { opacity: 1; }
+.aj-spy { z-index: 6; }
+
+.btn.aj-small { min-height: 44px; padding: 6px 16px; font-size: 16px; }
+.aj-plate { overflow: visible; }
+.aj-platename { position: absolute; left: 50%; top: 58px; translate: -50% 0; white-space: nowrap; color: #fff; font-weight: 800; font-size: 14px; text-shadow: 0 0 2px #1f2a44, 0 0 2px #1f2a44, 0 1px 3px rgba(16,22,40,.9); pointer-events: none; }

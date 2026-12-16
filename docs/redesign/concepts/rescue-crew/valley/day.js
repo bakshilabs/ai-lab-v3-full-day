@@ -51,13 +51,14 @@ export const SEARCH = {
   scoutOrder: [1, 4, 2, 3, 5],   // most sure first: the pale blue line of "Compare the two ways"
   firstSlip: 1,                  // "Go ahead" on Scout's first slip sends the sled team to mark 1
 };
-// steps: a list of { go: true } (Go ahead on the first slip), { fly: n }, { send: true } (the sled team to where Scout is), and
+// steps: a list of { go: true } (Go ahead on the first slip), { change: n } (Change it on the first slip: the team to mark n), { fly: n }, { send: true } (the sled team to where Scout is), and
 // { look: true } or { photo: 'footprints' | n } (these take no time). The family is reached the first time the team is sent to mark 3.
 export function search(steps) {
   let t = SEARCH.start, cells = SEARCH.cells, at = 0; const trips = [], flights = [], photos = []; let family = null;
   const send = (n) => { const mk = SEARCH.marks[n]; t += mk.trip; trips.push({ mark: n, place: mk.place, back: t, wasted: n !== 3 }); if (n === 3 && family === null) family = t; };
   for (const s of steps) { if (family !== null) break;
     if (s.go) send(SEARCH.firstSlip);
+    else if (s.change) { if (!SEARCH.marks[s.change]) throw new Error('search: no mark ' + s.change); send(s.change); }   // "Change it" on the first slip: the team goes to a mark Scout has not looked at (Search Drone, step 2)
     else if (s.fly) { if (!SEARCH.marks[s.fly]) throw new Error('search: no mark ' + s.fly); if (cells === 0) { t += SEARCH.swap; cells = SEARCH.cells; flights.push({ swap: true, at: t }); } cells--; t += SEARCH.flight; at = s.fly; flights.push({ mark: at, at: t }); }
     else if (s.send) { if (!at) throw new Error('search: Scout is not over a mark'); send(at); }
     else if (s.photo) photos.push(s.photo); }

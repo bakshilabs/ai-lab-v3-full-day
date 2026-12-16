@@ -11,28 +11,28 @@ export const DISCOVERIES = {
   key: 'smartport.discovery.v1',
   events: [
     // Agent Jobs
-    { id: 'jobs.inspect', level: 1, points: 5, kind: 'notice', why: '', clue: '' },                                               // why: sentence 9; clue: sentence 10
-    { id: 'jobs.compare', level: 1, points: 5, kind: 'test', why: 'You tried two teams and saw which one moved more boxes.', clue: '' },   // clue: sentence 11
-    { id: 'jobs.boundary', level: 1, points: 10, kind: 'improve', why: 'You gave the one decision no machine could take to a person.', clue: '' },   // clue: sentence 12
+    { id: 'jobs.inspect', level: 1, points: 5, kind: 'notice', why: 'You found out what each agent can see, and that showed you which jobs fit.', clue: 'Each agent can show you what it can see.' },                                               // why: sentence 9; clue: sentence 10
+    { id: 'jobs.compare', level: 1, points: 5, kind: 'test', why: 'You tried two teams and saw which one moved more boxes.', clue: 'You can try a second team and set it beside the first.' },   // clue: sentence 11
+    { id: 'jobs.boundary', level: 1, points: 10, kind: 'improve', why: 'You gave the one decision no machine could take to a person.', clue: 'One of the nine jobs is about a box that nobody can read, so who could find out what is inside it?' },   // clue: sentence 12
     // Container Sort
-    { id: 'sort.inspect', level: 2, points: 5, kind: 'notice', why: 'You looked at the box itself, and not only at its paper.', clue: '' },   // clue: sentence 14
-    { id: 'sort.test', level: 2, points: 5, kind: 'test', why: 'You checked the slip against where it came from.', clue: '' },   // clue: sentence 15
-    { id: 'sort.correct', level: 2, points: 10, kind: 'improve', why: 'You put the slip right, and the agents further on did the right thing with it.', clue: '' },   // clue: sentence 16
+    { id: 'sort.inspect', level: 2, points: 5, kind: 'notice', why: 'You looked at the box itself, and not only at its paper.', clue: 'A box has more sides than the one it shows you first.' },   // clue: sentence 14 (WORDS-WRITTEN.md; filled in by the builder of the joined game)
+    { id: 'sort.test', level: 2, points: 5, kind: 'test', why: 'You checked the slip against where it came from.', clue: 'The ship keeps a list of its own, and you can ask it for that list.' },   // clue: sentence 15
+    { id: 'sort.correct', level: 2, points: 10, kind: 'improve', why: 'You put the slip right, and the agents further on did the right thing with it.', clue: 'A slip can be changed with a stamp, and the lorries will show you whether the change was right.' },   // clue: sentence 16
     // Crane Scheduler
-    { id: 'cranes.inspect', level: 3, points: 5, kind: 'notice', why: 'You found the three things that are true for every agent.', clue: '' },   // clue: sentence 18
-    { id: 'cranes.compare', level: 3, points: 5, kind: 'test', why: 'You planned the six hours two ways and can see what changed.', clue: '' },   // clue: sentence 19
-    { id: 'cranes.bottleneck', level: 3, points: 10, kind: 'improve', why: '', clue: '' },                                          // why: sentence 17; clue: sentence 20
+    { id: 'cranes.inspect', level: 3, points: 5, kind: 'notice', why: 'You found the three things that are true for every agent.', clue: 'Some things on the quay will tell you something when you click them.' },
+    { id: 'cranes.compare', level: 3, points: 5, kind: 'test', why: 'You planned the six hours two ways and can see what changed.', clue: 'You can plan the six hours a second time and set the two plans one above the other.' },
+    { id: 'cranes.bottleneck', level: 3, points: 10, kind: 'improve', why: 'You made one plan with which every ship sailed on time.', clue: 'The deep ship cannot wait for the tide, so how many cranes does it need in the first hours?' },
     // Hand-off Debugger
-    { id: 'handoff.trace', level: 4, points: 5, kind: 'notice', why: 'You followed the message all the way back to the ship.', clue: '' },   // clue: sentence 22
-    { id: 'handoff.test', level: 4, points: 5, kind: 'test', why: 'You tested one hand-off by itself and saw what the message left out.', clue: '' },   // clue: sentence 23
-    { id: 'handoff.repair', level: 4, points: 10, kind: 'improve', why: 'You changed the message, not the agents, and three boxes went through the fog to the right place.', clue: '' },   // clue: sentence 24
+    { id: 'handoff.trace', level: 4, points: 5, kind: 'notice', why: 'You followed the message all the way back to the ship.', clue: 'The tube goes on past the cranes, and every agent along it keeps a canister.' },
+    { id: 'handoff.test', level: 4, points: 5, kind: 'test', why: 'You tested one hand-off by itself and saw what the message left out.', clue: 'You can send a test box across one hand-off at a time.' },
+    { id: 'handoff.repair', level: 4, points: 10, kind: 'improve', why: 'You changed the message, not the agents, and three boxes went through the fog to the right place.', clue: 'There are agents to change and messages to change, so which change gets three boxes through?' },
     // Port Rush
-    { id: 'rush.inspect', level: 5, points: 5, kind: 'notice', why: 'You looked at what an agent was told before you judged what it did.', clue: '' },   // clue: sentence 28
-    { id: 'rush.compare', level: 5, points: 5, kind: 'test', why: 'You ran the evening two ways and saw what each way cost.', clue: '' },   // clue: sentence 29
-    { id: 'rush.coordinate', level: 5, points: 10, kind: 'improve', why: '', clue: '' },                                            // why: sentence 27; clue: sentence 30
+    { id: 'rush.inspect', level: 5, points: 5, kind: 'notice', why: 'You looked at what an agent was told before you judged what it did.', clue: 'Every canister in the rack can be opened.' },   // clue: sentence 28
+    { id: 'rush.compare', level: 5, points: 5, kind: 'test', why: 'You ran the evening two ways and saw what each way cost.', clue: 'You can run the shift again with the switches set another way.' },   // clue: sentence 29
+    { id: 'rush.coordinate', level: 5, points: 10, kind: 'improve', why: 'You ran a shift in which the team did the work and the decisions that mattered came to a person.', clue: 'The hospital needs the medicine by 19:15, so which things should the agents bring to a person?' },                                            // why: sentence 27; clue: sentence 30
   ],
   card: {
-    title: '',   // sentence 32 in WORDS-NEEDED.md, three to six words, still to be written
+    title: 'The box that fits everywhere',   // sentence 32, from WORDS-WRITTEN.md (filled in by the closing's builder, 16 Dec 2026)
     text: 'A shipping container is a steel box made to the same size all over the world. Because every box is the same shape, a crane can lift it straight from a ship on to a train or a lorry, and nobody has to unpack it. One big ship can carry more than twenty thousand of them.',
     // one coral box in three places, on a ship, on a train and on a lorry, with an arrow from each to the next; block style, no words
     pic: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">

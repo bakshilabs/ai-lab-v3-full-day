@@ -1,0 +1,187 @@
+serving on port 8907
+
+== ready
+   facts {"played":["lineup","routes","bubble","viral","fake"],"asked":["wren","ines","notices"],"look":{"inesBench":false,"wrenPot":true,"boHelmet":true,"lunaFront":false},"emblem":"kite","ready":0.6}
+01-ready-start.jpg 112 KB | The finale is ready. The drones from Sky Routes are waiting behind the stage. Click Marlo’s button to start the show.
+   click Marlo’s button
+02-ready-show-drawing.jpg 92 KB | That is your emblem, over your festival.
+03-ready-debrief.jpg 143 KB | There was no perfect setting. You tested, and chose.
+   click a card of the debrief
+04-ready-card-large.jpg 130 KB | There was no perfect setting. You tested, and chose.
+   click the large card, to close it
+   click Turn the page
+05-ready-debrief-2.jpg 138 KB | These were my two plans, and this is the one you kept.
+   click Turn back
+   click Go on
+06-ready-q1-wren.jpg 124 KB | 
+   click Give me a hint
+07-ready-q1-hint.jpg 137 KB | 
+   click wren: the answer Florence meant
+08-ready-q1-answered.jpg 137 KB | 
+   click Next question
+09-ready-q2-ines.jpg 114 KB | 
+   click ines: the sport window
+10-ready-q2-other.jpg 119 KB | 
+   click ines: the music window
+11-ready-q2-answered.jpg 126 KB | 
+   click Next question
+12-ready-q3-notices.jpg 131 KB | 
+   click notices: more cards
+   click notices: sooner
+13-ready-q3-answered.jpg 131 KB | 
+   click Go on
+14-ready-fact-card.jpg 94 KB | 
+   click Keep the card
+15-ready-jobs.jpg 117 KB | People do these jobs every day. You did a little of all three today.
+   click Go on
+16-ready-class.jpg 116 KB | Here is something to talk about with your class. What is the difference between recommended a lot, popular, and true?
+   click Go on
+17-ready-end-turning.jpg 101 KB | Here is something to talk about with your class. What is the difference between recommended a lot, popular, and true?
+18-ready-end.jpg 104 KB | The city is coming to life. I wonder what that is, over there?
+   counts {"moveOn":5,"decisions":3,"pages":0,"longestWait":8,"firstAction":2.7}
+   record {"seen":true,"quiz":{"wren":2,"ines":0,"notices":1}}
+   card shown
+   click To the world map
+   opened http://localhost:8907/concepts/world/index.html?from=fest
+   game steps ["opening","lineup","routes","bubble","viral","fake","finale"]
+19-ready-world-map.jpg 100 KB | This is the whole world. The bright towns are finished. Click a town's sign to go there.
+
+== bad
+   facts {"played":["lineup","routes","bubble","viral","fake"],"asked":["wren","ines","notices"],"look":{"inesBench":true,"wrenPot":false,"boHelmet":false,"lunaFront":false},"emblem":"drum","ready":0.5}
+20-bad-start.jpg 112 KB | The finale is ready. The drones from Sky Routes are waiting behind the stage. Click Marlo’s button to start the show.
+   click Marlo’s button
+21-bad-show-drawing.jpg 91 KB | That is your emblem, over your festival.
+22-bad-debrief.jpg 138 KB | There was no perfect setting. You tested, and chose.
+   click a card of the debrief
+23-bad-card-large.jpg 124 KB | There was no perfect setting. You tested, and chose.
+   click the large card, to close it
+   click Turn the page
+24-bad-debrief-2.jpg 119 KB | There was no perfect setting. You tested, and chose.
+   click Turn back
+   click Go on
+25-bad-q1-wren.jpg 124 KB | 
+   click Give me a hint
+26-bad-q1-hint.jpg 137 KB | 
+   click wren: the answer Florence meant
+27-bad-q1-answered.jpg 136 KB | 
+   click Next question
+28-bad-q2-ines.jpg 113 KB | 
+   click ines: the sport window
+29-bad-q2-other.jpg 118 KB | 
+   click ines: the music window
+30-bad-q2-answered.jpg 121 KB | 
+   click Next question
+31-bad-q3-notices.jpg 132 KB | 
+   click notices: more cards
+   click notices: sooner
+32-bad-q3-answered.jpg 130 KB | 
+   click Go on
+33-bad-card-face-down.jpg 109 KB | One card in “My discoveries” is still face down. Play a part again and look closely, and it may turn over.
+   click Next
+34-bad-jobs.jpg 117 KB | People do these jobs every day. You did a little of all three today.
+   click Go on
+35-bad-class.jpg 116 KB | Here is something to talk about with your class. What is the difference between recommended a lot, popular, and true?
+   click Go on
+36-bad-end-turning.jpg 101 KB | Here is something to talk about with your class. What is the difference between recommended a lot, popular, and true?
+37-bad-end.jpg 104 KB | The city is coming to life. I wonder what that is, over there?
+   counts {"moveOn":4,"decisions":3,"pages":1,"longestWait":8.1,"firstAction":2.4}
+   record {"seen":true,"quiz":{"wren":2,"ines":0,"notices":1}}
+   card closed
+   click To the world map
+   opened http://localhost:8907/concepts/world/index.html?from=fest
+   game steps ["opening","lineup","routes","bubble","viral","fake","finale"]
+38-bad-world-map.jpg 100 KB | This is the whole world. The bright towns are finished. Click a town's sign to go there.
+
+== bubble
+   facts {"played":["bubble"],"asked":["ines"],"look":{"inesBench":false,"wrenPot":false,"boHelmet":false,"lunaFront":false},"emblem":"leaf","ready":0.5}
+39-bubble-start.jpg 112 KB | The finale is ready. The drones from Sky Routes are waiting behind the stage. Click Marlo’s button to start the show.
+   click Marlo’s button
+40-bubble-show-drawing.jpg 91 KB | That is your emblem, over your festival.
+41-bubble-debrief.jpg 119 KB | There was no perfect setting. You tested, and chose.
+   click a card of the debrief
+42-bubble-card-large.jpg 115 KB | There was no perfect setting. You tested, and chose.
+   click the large card, to close it
+   click Turn the page
+43-bubble-debrief-2.jpg 115 KB | There was no perfect setting. You tested, and chose.
+   click Turn back
+   click Go on
+44-bubble-q1-ines.jpg 117 KB | 
+   click ines: the sport window
+45-bubble-q1-other.jpg 121 KB | 
+   click ines: the music window
+46-bubble-q1-answered.jpg 123 KB | 
+   click Go on
+47-bubble-card-face-down.jpg 109 KB | One card in “My discoveries” is still face down. Play a part again and look closely, and it may turn over.
+   click Next
+48-bubble-jobs.jpg 115 KB | People do these jobs every day. You did a little of all three today.
+   click Go on
+49-bubble-class.jpg 117 KB | Here is something to talk about with your class. What is the difference between recommended a lot, popular, and true?
+   click Go on
+50-bubble-end-turning.jpg 102 KB | Here is something to talk about with your class. What is the difference between recommended a lot, popular, and true?
+51-bubble-end.jpg 103 KB | The city is coming to life. I wonder what that is, over there?
+   counts {"moveOn":4,"decisions":1,"pages":1,"longestWait":8.1,"firstAction":2.4}
+   record {"seen":true,"quiz":{"ines":0}}
+   card closed
+   click To the world map
+   opened http://localhost:8907/concepts/world/index.html?from=fest
+   game steps ["finale"]
+52-bubble-world-map.jpg 100 KB | This is the whole world. The bright towns are finished. Click a town's sign to go there.
+
+== empty
+   facts {"played":[],"asked":[],"look":{"inesBench":false,"wrenPot":false,"boHelmet":false,"lunaFront":false},"emblem":"kite","ready":0.5}
+53-empty-start.jpg 112 KB | The finale is ready. The drones from Sky Routes are waiting behind the stage. Click Marlo’s button to start the show.
+   click Marlo’s button
+54-empty-show-drawing.jpg 92 KB | That is your emblem, over your festival.
+55-empty-debrief.jpg 110 KB | There was no perfect setting. You tested, and chose.
+   click Turn the page
+56-empty-debrief-2.jpg 112 KB | There was no perfect setting. You tested, and chose.
+   click Turn back
+   click Go on
+57-empty-card-face-down.jpg 109 KB | One card in “My discoveries” is still face down. Play a part again and look closely, and it may turn over.
+   click Next
+58-empty-jobs.jpg 116 KB | People do these jobs every day. You did a little of all three today.
+   click Go on
+59-empty-class.jpg 117 KB | Here is something to talk about with your class. What is the difference between recommended a lot, popular, and true?
+   click Go on
+60-empty-end-turning.jpg 102 KB | Here is something to talk about with your class. What is the difference between recommended a lot, popular, and true?
+61-empty-end.jpg 103 KB | The city is coming to life. I wonder what that is, over there?
+   counts {"moveOn":4,"decisions":0,"pages":1,"longestWait":8.1,"firstAction":2.4}
+   record {"seen":true,"quiz":{}}
+   card closed
+   click To the world map
+   opened http://localhost:8907/concepts/world/index.html?from=fest
+   game steps ["finale"]
+62-empty-world-map.jpg 100 KB | This is the whole world. The bright towns are finished. Click a town's sign to go there.
+
+== skip
+   facts {"played":["lineup","routes","bubble","viral","fake"],"asked":["wren","ines","notices"],"look":{"inesBench":false,"wrenPot":true,"boHelmet":true,"lunaFront":false},"emblem":"kite","ready":0.5}
+63-skip-start.jpg 112 KB | The finale is ready. The drones from Sky Routes are waiting behind the stage. Click Marlo’s button to start the show.
+   click Marlo’s button
+64-skip-show-drawing.jpg 92 KB | That is your emblem, over your festival.
+65-skip-debrief.jpg 142 KB | There was no perfect setting. You tested, and chose.
+   click a card of the debrief
+66-skip-card-large.jpg 130 KB | There was no perfect setting. You tested, and chose.
+   click the large card, to close it
+   click Turn the page
+67-skip-debrief-2.jpg 138 KB | These were my two plans, and this is the one you kept.
+   click Turn back
+   click Go on
+68-skip-q-first.jpg 124 KB | 
+   click Skip the questions
+69-skip-fact-card.jpg 94 KB | 
+   click Keep the card
+70-skip-jobs.jpg 116 KB | People do these jobs every day. You did a little of all three today.
+   click Go on
+71-skip-class.jpg 116 KB | Here is something to talk about with your class. What is the difference between recommended a lot, popular, and true?
+   click Go on
+72-skip-end-turning.jpg 100 KB | Here is something to talk about with your class. What is the difference between recommended a lot, popular, and true?
+73-skip-end.jpg 104 KB | The city is coming to life. I wonder what that is, over there?
+   counts {"moveOn":5,"decisions":0,"pages":0,"longestWait":8.1,"firstAction":2.4}
+   record {"seen":true,"quiz":{"wren":"skipped","ines":"skipped","notices":"skipped"}}
+   card shown
+   click To the world map
+   opened http://localhost:8907/concepts/world/index.html?from=fest
+   game steps ["opening","lineup","routes","bubble","viral","fake","finale"]
+74-skip-world-map.jpg 100 KB | This is the whole world. The bright towns are finished. Click a town's sign to go there.
+sheet 74 pictures /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/festival-frenzy/levels/6-finale/pictures/play-1/sheet.jpg
+no errors

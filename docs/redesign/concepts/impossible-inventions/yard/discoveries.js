@@ -19,15 +19,24 @@ export const DISCOVERIES = {
   game: 'impossible-inventions',
   key: 'inventions.discovery.v1',
   events: [
-    E('brief.need', 1, 5, 'notice'), E('brief.compare', 1, 5, 'test'), E('brief.solvable', 1, 10, 'improve'),
+    // Crazy Brief: the writer's words, WORDS-WRITTEN.md items 47 to 52 (filled in by the builder of Crazy Brief, 14 December 2026)
+    { ...E('brief.need', 1, 5, 'notice'), why: 'You looked closely at Pickle and worked out who needs help and what he needs.', clue: 'Look closely at who is stuck at the foot of the stairs before you set the reels.' },
+    { ...E('brief.compare', 1, 5, 'test'), why: 'You changed the rules, pulled the lever again and saw Popper’s idea change.', clue: 'Pull the lever with one set of rules, and again with another. Then look at the two ideas side by side.' },
+    { ...E('brief.solvable', 1, 10, 'improve'), why: 'You wrote a brief whose rules came from what Pickle and his neighbours need.', clue: 'Some rules are only other people’s wishes. Look at the things with rings before you choose your rules.' },
     E('storm.assume', 2, 5, 'notice'), E('storm.combine', 2, 5, 'test'), E('storm.reject', 2, 10, 'improve'),
     E('build.inspect', 3, 5, 'notice'), E('build.test', 3, 5, 'test'), E('build.revise', 3, 10, 'improve'),
-    E('crash.inspect', 4, 5, 'notice'), E('crash.test', 4, 5, 'test'), E('crash.improve', 4, 10, 'improve'),
-    E('show.brief', 5, 5, 'notice'), E('show.alt', 5, 5, 'test'), E('show.defend', 5, 10, 'improve'),
+    // Crash Test: the writer's words, WORDS-WRITTEN.md items 65 to 70 (filled in by the builder of Crash Test, 15 December 2026)
+    { ...E('crash.inspect', 4, 5, 'notice'), why: 'You watched a failure again slowly and found the part that failed.', clue: 'Watch a failed test again slowly, and look for the moment the trouble starts.' },
+    { ...E('crash.test', 4, 5, 'test'), why: 'You tested your invention in four different ways.', clue: 'There are four controls on the desk, and each one tries something different.' },
+    { ...E('crash.improve', 4, 10, 'improve'), why: 'You changed one part after a failure, and then the same test passed.', clue: 'After a failed test, change one part and run that test again.' },
+    { ...E('show.brief', 5, 5, 'notice'), why: 'You set a request beside your brief before you decided.', clue: 'Each request card has a button that sets the request beside your brief.' },
+    { ...E('show.alt', 5, 5, 'test'), why: 'You tried a request on the real tower and saw what happened.', clue: 'You can try a request on the tower before you decide.' },
+    { ...E('show.defend', 5, 10, 'improve'), why: 'You kept an invention that does what its brief says, and you answered each request you turned down with a rule or a photograph.', clue: 'Tie every request you turned down to the rule or the photograph that truly answers it.' },
   ],
   card: {
-    title: '',
-    text: 'A scientist once tried to make a very strong glue. It came out weak: it stuck, but it peeled off again easily. That looked like a failure. Years later, someone used it to make paper bookmarks that stayed in place and came off cleanly. The failed glue became the sticky note.',
+    // the title and the words as written (WORDS-WRITTEN.md item 46; filled in by the builder of The Prize-Giving, 15 December 2026)
+    title: 'The glue that failed',
+    text: 'A scientist once tried to make a very strong glue. It came out weak. It stuck, but it peeled off again easily. That looked like a failure. Years later, someone used it to make paper bookmarks that stayed in place and came off cleanly. The failed glue became the sticky note.',
     pic: NOTE,
   },
   words: {

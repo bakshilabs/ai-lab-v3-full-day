@@ -1,0 +1,50 @@
+/* The look of the Rescue Crew valley map and of the frame a level plays in, on top of the kit's style sheet and the shared pressable and discovery
+   sheets. Taken from Festival Frenzy's and Power City's joined games where the direction is silent. No text is smaller than 14 pixels. Yellow fill is
+   kept for things the child can click: the signboards of the levels that can be played (drawn in the picture) and the yellow buttons. */
+.top .chip { display: none; }
+.top { right: 16px; }
+.top .step { margin: 0 auto 0 0; }
+/* the band keeps one height whatever Florence says, so that the picture never changes size */
+.band { height: 176px; min-height: 176px; }
+.say { flex: 1 1 100%; max-width: 980px; }
+/* the note that the words are placeholders is shown nowhere (owner, 8 Dec 2026) */
+html body .trial, html body .top .trial, html body #label.trial { display: none !important; }
+
+/* the valley map's small buttons at its top right: "My discoveries", "Start a new game" and the music button, in a row */
+.corner { position: absolute; right: 14px; top: 14px; z-index: 4; display: flex; flex-direction: row; align-items: flex-start; gap: 8px; }
+.btn.quiet { min-height: 40px; padding: 6px 14px; font: 700 15px/1.1 var(--ui-body); background: var(--ui-paper); box-shadow: 0 3px 0 var(--ui-ink); border-width: 2px; }
+#corner .btn, #corner .btn.quiet { background: var(--ui-sun); }
+#corner .btn:hover { background: #ffdc78; }
+.ask { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 8; width: min(460px, calc(100% - 32px)); padding: 18px 20px 16px;
+  background: var(--ui-paper); border: 2px solid #d8cdb4; border-radius: 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+.ask[hidden] { display: none; }
+.ask p { margin: 0 0 14px; font: 700 19px/1.3 var(--ui-body); color: var(--ui-ink); }
+.ask .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+
+/* the names of the signboards: plain white words with a thin dark edge, without a box, standing just above each signboard (they only nod) */
+#names { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.rc-name { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; font: 800 17px/1.1 var(--ui-display, system-ui); color: #fff;
+  text-shadow: 0 0 2px #1d2233, 0 0 2px #1d2233, 1px 1px 0 #1d2233, -1px -1px 0 #1d2233, 1px -1px 0 #1d2233, -1px 1px 0 #1d2233; pointer-events: auto; cursor: default; }
+.rc-name[hidden] { display: none; }
+/* the place on the screen of a signboard that can be played: it lies exactly over the yellow face drawn in the picture, has no fill of its own, and
+   carries the shared pressable marks (the turning outline when it is the next press) */
+#signs { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.rc-sign { position: absolute; transform: translate(-50%, -50%); background: transparent; border: 0; border-radius: 8px; padding: 0; margin: 0; pointer-events: auto; cursor: pointer; }
+.rc-sign[hidden] { display: none; }
+.rc-sign:focus-visible { outline: 3px solid #1d2233; outline-offset: 3px; }
+body.rc-gliding #names, body.rc-gliding #signs, body.rc-gliding #corner, body.rc-gliding .view .press-corner { pointer-events: none; }
+body.rc-gliding #names .rc-name, body.rc-gliding #signs .rc-sign { opacity: 0; transition: opacity 300ms; }
+
+/* While a level is played it fills the whole page, at the page's own top left, so that a level's pixels are the page's pixels; the valley map behind
+   it is put to sleep. The round map button stands over the level's frame, at the top left. */
+.play { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; background: #0f1830; pointer-events: auto; }
+.play[hidden] { display: none; }
+#hold { flex: 1; min-height: 0; display: flex; position: relative; }
+.play iframe { flex: 1; min-height: 0; width: 100%; border: 0; display: block; }
+.app.asleep .view { flex: none; width: 4px; height: 4px; }
+.app.asleep #corner, .app.asleep #ask, .app.asleep #names, .app.asleep #signs { display: none; }
+#play > .press-corner { position: absolute; z-index: 25; }
+.play.whole > .press-corner { display: none; }                  /* the opening's title screen, world map and ride have no controls */
+.app.asleep > .press-corner, .app.asleep .view .press-corner { display: none; }
+/* the round button is 48 by 48 pixels in every game: the kit's .btn would make it 56 pixels tall */
+.press-corner-btn.btn { min-height: 0; padding: 0; }

@@ -1,0 +1,120 @@
+/* Shake Test's own look, on top of the level kit, the pressable kit and the discovery glass. Yellow fill only on things that can be pressed;
+   words that only tell are white with a thin dark edge and have no box (docs/redesign/CLICKABLE-AND-CLUTTER.md). Engine Fire's conventions. */
+#label, .top, .first, .fps { display: none !important; }
+.st-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.st-layer > * { pointer-events: auto; }
+.st-layer [hidden] { display: none !important; }
+.st-tell { color: #fff; text-shadow: 0 2px 0 rgba(20, 28, 48, .85), 0 0 3px rgba(20, 28, 48, .8), 0 0 1px rgba(20, 28, 48, .95); font: 800 16px/1.15 var(--ui-body, system-ui, sans-serif); pointer-events: none !important; }
+.st-lines { position: absolute; inset: 0; pointer-events: none !important; z-index: 1; }
+.st-lines svg { position: absolute; inset: 0; overflow: visible; }
+
+/* the yellow buttons of this level: the child's own presses (the kit's "sun" look, without the kit choosing them as the next press) */
+.btn.st-y { background: var(--ui-sun, #ffd257); color: #1f2a44; min-height: 56px; padding: 8px 16px; font-size: 19px; line-height: 1.15; white-space: normal; text-align: center; }
+.btn.st-y:disabled { filter: saturate(.2); opacity: .6; cursor: default; }
+.btn.st-small { position: absolute; right: 16px; bottom: 164px; min-height: 44px; padding: 6px 14px; font-size: 16px; z-index: 6; }
+.btn.st-ask { position: absolute; left: 260px; top: 178px; width: 200px; min-height: 56px; font-size: 18px; z-index: 6; }
+
+/* the control desk at the bottom left: a steel console with two dials, the buttons, and the board at the result */
+.st-desk { position: absolute; left: 16px; bottom: 10px; width: 630px; height: 140px; display: flex; gap: 10px; align-items: stretch; padding: 10px 12px; box-sizing: border-box; z-index: 5;
+  background: linear-gradient(#3a404c, #262b34); border: 3px solid #1f2a44; border-radius: 16px; box-shadow: inset 0 2px 0 #5a606c, 0 6px 0 rgba(10, 16, 30, .45); }
+.st-dials { display: flex; gap: 8px; flex: 1 1 auto; }
+.st-dial { position: relative; flex: none; display: flex; flex-direction: column; min-width: 0; }
+.st-dtitle { font-size: 16px; margin: 0 0 4px 4px; }
+.st-dbody { flex: 1; display: flex; align-items: center; gap: 6px; }
+.st-knob { position: relative; width: 70px; height: 70px; flex: none; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #5d6472, #2a2f38 70%); border: 3px solid #12161d; box-shadow: 0 4px 0 rgba(0, 0, 0, .4), inset 0 2px 0 #79808c; }
+.st-pointer { position: absolute; left: 50%; top: 50%; width: 34px; height: 6px; margin: -3px 0 0 0; border-radius: 3px; background: #f4f4f2; transform-origin: 0 50%; box-shadow: 0 0 0 1.5px #12161d; }
+.st-handle { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 3px solid #1f2a44; padding: 0; cursor: grab; touch-action: none;
+  background: radial-gradient(circle at 40% 35%, #ffe97a, #ffdf3d 55%, #f2c21d); box-shadow: 0 4px 0 #1f2a44; z-index: 2; }
+.st-handle span { position: absolute; inset: 9px; border-radius: 50%; border: 2px solid rgba(31, 42, 68, .35); }
+.st-handle.held { cursor: grabbing; box-shadow: 0 1px 0 #1f2a44; }
+.st-places { display: flex; flex-direction: column; justify-content: space-between; gap: 3px; min-width: 0; }
+.st-prow { display: flex; align-items: center; gap: 6px; }
+.st-notch { position: relative; width: 30px; height: 30px; flex: none; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: rgba(255, 223, 61, .12);
+  box-shadow: inset 0 0 0 4px #ffdf3d, inset 0 0 0 5px #c99a12, 0 0 0 2px #1f2a44; }
+.st-notch i { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #0e1218; }
+.st-plabel { display: inline-flex; align-items: center; gap: 4px; color: #fff; text-shadow: 0 2px 0 rgba(20, 28, 48, .9), 0 0 3px rgba(20, 28, 48, .85); font: 800 14px/1.05 var(--ui-body, system-ui, sans-serif); pointer-events: none; white-space: nowrap; }
+.st-dial[data-st="dial-strength"] .st-plabel { white-space: normal; max-width: 104px; }
+.st-plabel svg { flex: none; }
+.st-desk.dials-off .st-handle, .st-desk.dials-off .st-notch { filter: saturate(.15) brightness(.9); cursor: default; }
+.st-btns { display: flex; flex-direction: column; gap: 8px; width: 128px; flex: none; justify-content: center; }
+.st-btns .btn { width: 100%; }
+.btn.st-shake { min-height: 60px; font-size: 22px; }
+.btn.st-launch, .btn.st-change { font-size: 16px; min-height: 60px; padding: 6px 10px; }
+.st-desk.showing-board .st-dials { display: none; }
+.st-board { flex: 1 1 auto; display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: #0f1a14; border: 3px solid #12161d; border-radius: 10px; box-shadow: inset 0 0 18px rgba(80, 220, 140, .18);
+  color: #c9ffd9; font: 800 20px/1.3 var(--ui-body, system-ui, sans-serif); text-shadow: 0 0 6px rgba(80, 220, 140, .45); pointer-events: none !important; animation: st-print .5s ease-out; }
+.st-bmini { flex: none; }
+.st-btext { flex: 1; }
+.st-board .mark, .st-try .mark, .st-trycard .mark { display: inline-grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 50%; border: 2px solid #1f2a44; font: 900 22px/1 var(--ui-display, system-ui, sans-serif); text-shadow: none; }
+.st-board .mark:empty { display: none; }
+.mark.g { background: #3fb36a; color: #fff; } .mark.f { background: #c9cdd6; color: #1f2a44; } .mark.p { background: #e2572c; color: #fff; }
+@keyframes st-print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+
+/* the earlier long launch shakes: paper tabs above the desk, each can be clicked to be read again */
+.st-tries { position: absolute; left: 16px; bottom: 162px; display: flex; gap: 8px; z-index: 5; }
+.st-try { position: relative; display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 18px; border: 2px solid #1f2a44; border-radius: 6px; cursor: pointer; background: #fbf8f0; box-shadow: 0 4px 0 rgba(31, 42, 68, .55);
+  font: 800 15px/1.1 var(--ui-body, system-ui, sans-serif); color: #1f2a44; text-align: left; }
+.st-try::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 10px; border-radius: 4px 0 0 4px; background: #ffdf3d; border-right: 2px solid #c99a12; }
+.st-try small { display: block; font-weight: 700; color: #4a556e; }
+.st-try .mark { width: 24px; height: 24px; font-size: 15px; }
+.st-trycard { position: absolute; left: 16px; bottom: 222px; display: flex; gap: 14px; align-items: center; width: 480px; padding: 14px 18px; background: #fbf8f0; border: 3px solid #1f2a44; border-radius: 8px;
+  box-shadow: 0 10px 26px rgba(10, 16, 30, .45); font: 700 19px/1.35 var(--ui-body, system-ui, sans-serif); color: #1f2a44; z-index: 8; cursor: pointer; }
+.st-trycard .tc-words { display: flex; flex-direction: column; gap: 4px; }
+
+/* the arrows beside the table that show the way the table will move: they only tell */
+.st-arrows { position: absolute; transform: translate(-50%, -50%); z-index: 3; filter: drop-shadow(0 2px 0 rgba(20, 28, 48, .7)); }
+.st-arrows.go { animation: st-nudge 1.4s ease; }
+@keyframes st-nudge { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 25% { transform: translate(-50%, -50%) scale(1.25); } 60% { transform: translate(-50%, -50%) scale(.95); } }
+
+/* the weighing dial in the front of the table, and the line "Too heavy to reach space" */
+.st-weigh { position: absolute; width: 86px; transform: translate(-50%, -50%); z-index: 3; pointer-events: none !important; text-align: center; }
+.st-weigh svg { display: block; width: 86px; height: 86px; filter: drop-shadow(0 4px 4px rgba(10, 16, 30, .4)); }
+.st-weigh .needle { transform-origin: 43px 47px; transition: transform .6s cubic-bezier(.3, 1.6, .5, 1); }
+.st-wname { display: block; margin-top: -4px; color: #fff; text-shadow: 0 2px 0 rgba(20, 28, 48, .9), 0 0 3px rgba(20, 28, 48, .85); font: 800 15px/1 var(--ui-body, system-ui, sans-serif); }
+.st-weigh.over svg { animation: st-shiver .5s ease 2; }
+.st-heavy { position: absolute; display: flex; align-items: center; gap: 5px; max-width: 132px; font-size: 14px; z-index: 3; }
+.st-heavy .tri { flex: none; }
+.st-heavy.over { color: #ffd0c0; }
+@keyframes st-shiver { 0%, 100% { transform: none; } 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+
+/* the brace trolley at the bottom right: six braces on yellow plates */
+.st-trolley { position: absolute; right: 16px; bottom: 10px; width: 300px; height: 140px; display: grid; grid-template-columns: repeat(3, 84px); grid-auto-rows: 56px; gap: 8px 12px; place-content: center; box-sizing: border-box; z-index: 5;
+  background: linear-gradient(#59606c, #3a404c); border: 3px solid #1f2a44; border-radius: 16px; box-shadow: inset 0 2px 0 #7a808c, 0 6px 0 rgba(10, 16, 30, .45); }
+.st-plate { position: relative; width: 84px; height: 56px; border: 0; border-radius: 12px; padding: 0; cursor: grab; touch-action: none; background: linear-gradient(#ffe97a, #ffdf3d 55%, #f2c21d);
+  box-shadow: 0 0 0 2px #1f2a44, 0 4px 0 rgba(31, 42, 68, .6); display: grid; place-items: center; }
+.st-plate.empty { background: #2a2f38; box-shadow: inset 0 2px 6px rgba(0, 0, 0, .6), 0 0 0 2px #1f2a44; cursor: default; }
+.st-plate.empty svg { display: none; }
+.st-trolley.locked .st-plate:not(.empty) { filter: saturate(.25) brightness(.85); cursor: default; }
+.st-layer.holding .st-ring { box-shadow: inset 0 0 0 7px #ffdf3d, inset 0 0 0 9px #c99a12, 0 0 0 2px #1f2a44, 0 0 0 6px rgba(255, 223, 61, .35), 0 4px 0 rgba(31, 42, 68, .5); }
+.st-bghost { position: absolute; transform: translate(-50%, -50%) rotate(-8deg); z-index: 9; pointer-events: none !important; filter: drop-shadow(0 8px 8px rgba(10, 16, 30, .45)); }
+.st-onrocket { position: absolute; width: 46px; height: 30px; border: 0; padding: 0; background: transparent; cursor: grab; z-index: 3; }
+.st-onrocket svg { width: 46px; height: 30px; filter: drop-shadow(0 2px 0 rgba(20, 28, 48, .8)); }
+
+/* the eight yellow rings on the parts */
+.st-ring { position: absolute; width: 58px; height: 58px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: transparent; transform: translate(-50%, -50%); z-index: 2;
+  box-shadow: inset 0 0 0 6px #ffdf3d, inset 0 0 0 8px #c99a12, 0 0 0 2px #1f2a44, 0 4px 0 rgba(31, 42, 68, .5); }
+.st-ring.again { outline: 3px dashed #16a3a3; outline-offset: 6px; }
+
+/* a part's history: white symbols in the margin, no box */
+.st-hist { position: absolute; display: flex; flex-wrap: wrap; gap: 4px 8px; max-width: 150px; z-index: 2; }
+.st-hist.left { justify-content: flex-end; }
+.st-hist .h { display: inline-flex; flex-direction: column; align-items: center; gap: 1px; }
+.st-hist small { display: inline-flex; align-items: center; gap: 2px; font: 800 13px/1 var(--ui-body, system-ui, sans-serif); }
+.st-hist svg { filter: drop-shadow(0 1px 0 rgba(20, 28, 48, .9)); }
+
+/* the close-up window: a round window at the top left */
+.st-close { position: absolute; left: 24px; top: 96px; width: 220px; z-index: 6; pointer-events: none !important; }
+.st-cpic { width: 220px; height: 220px; border-radius: 50%; overflow: hidden; border: 5px solid #1f2a44; box-shadow: 0 0 0 4px #c9cdd6, 0 10px 22px rgba(10, 16, 30, .5); background: #dfe4ea; }
+.st-cpic svg { width: 100%; height: 100%; display: block; }
+.st-cwords { margin-top: 8px; color: #fff; text-shadow: 0 2px 0 rgba(20, 28, 48, .9), 0 0 3px rgba(20, 28, 48, .85), 0 0 1px rgba(20, 28, 48, .95); font: 800 17px/1.25 var(--ui-body, system-ui, sans-serif); }
+.st-close:not([hidden]) .st-cpic { animation: st-pop .35s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes st-pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* speech bubbles: white, they only tell */
+.st-bubble { position: absolute; width: max-content; max-width: 290px; padding: 10px 14px 11px; background: #fff; border: 3px solid #1f2a44; border-radius: 18px;
+  font: 700 17px/1.3 var(--ui-body, system-ui, sans-serif); color: #1f2a44; z-index: 7; pointer-events: none !important; box-shadow: 0 5px 14px rgba(10, 16, 30, .3); }
+.st-bubble.tick::after, .st-bubble.zara::after { content: ''; position: absolute; left: var(--tail, 50%); bottom: -12px; width: 16px; height: 16px; margin-left: -8px; background: #fff; border-right: 3px solid #1f2a44; border-bottom: 3px solid #1f2a44; transform: rotate(45deg); }
+.st-bubble .who { display: block; font: 800 14px/1.1 var(--ui-display, system-ui, sans-serif); color: #4a556e; margin-bottom: 2px; }
+
+/* the wave badge Priya paints */
+.st-badge { position: absolute; width: 96px; height: 120px; transform: translate(-50%, -50%); z-index: 8; pointer-events: none !important; filter: drop-shadow(0 6px 8px rgba(10, 16, 30, .4)); }

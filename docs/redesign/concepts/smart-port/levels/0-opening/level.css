@@ -1,0 +1,45 @@
+/* The opening: the level's own looks. Yellow fill only on things the child can press (the rings of the four places, the flag plates, the cards,
+   the band's buttons). Words over the picture are white with a thin dark edge and no box. Bubbles only tell and have no button look. */
+#op { position: absolute; inset: 0; pointer-events: none; z-index: 4; font-family: var(--ui-body, Inter, sans-serif); }
+#op > * { position: absolute; left: 0; top: 0; pointer-events: auto; }
+#op [hidden] { display: none !important; }
+
+/* a place of the lamp toy: a yellow ring with an open middle, so that the place itself shows through */
+.op-ring { width: 116px; height: 116px; border-radius: 50%; padding: 0; cursor: pointer; background: transparent; border: 7px solid #ffd257;
+  box-shadow: 0 0 0 2px rgba(31, 42, 68, .75), inset 0 0 0 2px rgba(31, 42, 68, .75), 0 6px 14px rgba(16, 22, 40, .35); transition: border-color .2s; }
+.op-ring:hover { border-color: #ffe48f; }
+.op-ring.on { border-color: #fff4c8; box-shadow: 0 0 0 2px rgba(31, 42, 68, .8), inset 0 0 0 2px rgba(31, 42, 68, .8), 0 0 26px rgba(255, 240, 200, .75); }
+body.op-paused .op-ring, body[data-instruct="on"] .op-ring { cursor: default; }
+body.op-paused .op-ring { opacity: .55; pointer-events: none !important; }
+
+/* the white words: what waits at each place, and the result by the gate */
+.op-count, .op-result { pointer-events: none !important; color: #fff; font-weight: 800; white-space: nowrap; text-shadow: 0 2px 0 rgba(20, 28, 48, .85), 0 0 3px rgba(20, 28, 48, .7); }
+.op-count { font-size: 17px; }
+.op-result { font-size: 30px; line-height: 1.2; text-align: center; }
+.op-result p { margin: 0; }
+.op-result p.small { font-size: 19px; opacity: .9; margin-bottom: 4px; }
+
+/* a speech bubble over Marla or Finn */
+.op-bub { --tail: 50%; max-width: 300px; padding: 10px 14px; background: #fff; color: var(--ui-ink, #1f2a44); border-radius: 14px; font-size: 17px; line-height: 1.3; box-shadow: 0 6px 16px rgba(16, 22, 40, .35); pointer-events: none !important; z-index: 7; }
+.op-bub::after { content: ''; position: absolute; left: var(--tail); bottom: -9px; margin-left: -9px; border: 9px solid transparent; border-bottom: 0; border-top-color: #fff; }
+
+/* the four flags and the three cards: large, on yellow plates, in one row across the picture */
+.op-choices { left: 50% !important; top: 18% !important; translate: -50% 0; display: flex; gap: 22px; align-items: flex-start; pointer-events: none !important; z-index: 6; }
+.op-choices::before { content: ''; position: absolute; left: -30px; right: -30px; top: 6px; height: 3px; background: rgba(255, 255, 255, .8); box-shadow: 0 1px 2px rgba(16, 22, 40, .6); }
+.op-choices.cards::before { display: none; }
+.op-flag, .op-card { pointer-events: auto; position: relative; border: 0; cursor: pointer; background: linear-gradient(180deg, #ffe07a, #ffd257 60%, #f2bf3c); border-radius: 12px; box-shadow: 0 4px 0 #b88a1e, 0 8px 16px rgba(16, 22, 40, .38); }
+.op-flag { width: 150px; height: 112px; padding: 16px 15px; }
+.op-flag canvas { width: 120px; height: 80px; display: block; border-radius: 3px; box-shadow: 0 1px 3px rgba(16, 22, 40, .45); }
+.op-flag::before { content: ''; position: absolute; left: 50%; top: -6px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: #6d5225; }
+.op-card { width: 170px; padding: 12px 12px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 800 22px/1.1 var(--ui-display, inherit); color: var(--ui-ink, #1f2a44); }
+.op-card svg { width: 120px; height: 96px; display: block; background: #fffaf0; border-radius: 8px; }
+.op-flag.on, .op-card.on { outline: 4px solid var(--ui-ink, #1f2a44); outline-offset: 3px; translate: 0 -6px; }
+.op-flag:hover, .op-card:hover { translate: 0 -3px; }
+
+/* the band: the small still buttons stand at the left, the button that moves the story on at the right end */
+.tray .op-right { margin-left: auto; }
+.btn.op-pause, .btn.op-skip { min-height: 44px; padding: 6px 18px; font-size: 17px; }
+
+/* the short fade between the world map's harbour and the port's */
+.op-fade { position: absolute; inset: 0; background: #2a2f58; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 6; }
+.op-fade.on { opacity: 1; }

@@ -1,0 +1,41 @@
+picture 01-told-1.jpg step told-1
+picture 02-told-2.jpg step told-2
+picture 03-told-3.jpg step told-3
+picture 04-told-4.jpg step told-4
+picture 05-told-4-after-show-me.jpg step told-4
+picture 06-ready.jpg step ready
+picture 07-burn-a.jpg step ready
+picture 08-burn-a-paused.jpg step ready
+Pause held the burn clock at 9.43 (it was 8.90 at the press)
+picture 09-warning-a.jpg step warning-a
+picture 10-look-a.jpg step look-a
+picture 11-slip.jpg step look-a
+picture 12-look-a-heat.jpg step look-a
+picture 13-look-a-plug-2.jpg step action-a
+picture 14-look-a-gus.jpg step action-a
+picture 15-action-a.jpg step action-a
+picture 16-slip.jpg step swap-a
+picture 17-swap-a.jpg step swap-a
+picture 18-result-a.jpg step result-a
+picture 19-slip.jpg step ready-b
+picture 20-ready-b.jpg step ready-b
+picture 21-burn-b.jpg step ready-b
+picture 22-burn-b-paused.jpg step ready-b
+Pause held the burn clock at 9.43 (it was 8.90 at the press)
+picture 23-warning-b.jpg step warning-b
+picture 24-look-b.jpg step look-b
+picture 25-look-b-shake.jpg step look-b
+picture 26-look-b-heatpic.jpg step look-b
+picture 27-action-b.jpg step action-b
+picture 28-fix-b-gus-at-the-stand.jpg step fix-b
+picture 29-clean-ready.jpg step clean
+picture 30-clean-burn.jpg step clean
+picture 31-result.jpg step result
+picture 32-again.jpg step again
+picture 33-end.jpg step end
+counts {"moveOn":1,"decisions":4,"nexts":6,"longestWait":16.6,"firstAction":1.1}
+record {"a":{"response":"low","looked":["heat","plug2","gus"],"action":"swap","heat2":81},"b":{"response":"stop","looked":["shake","heatpic"],"action":"fix","triedSwap":false,"damage":false},"clean":true,"first":{"aLooked":true,"bFixedBeforeCrack":true,"damage":false},"last":{"aLooked":true,"bFixedBeforeCrack":true,"damage":false},"tries":1}
+stored instruct:seen:rocketbase.engine.told 1
+stored rocketbase.discovery.v1 {"v":1,"got":{"engine.inspect":1,"engine.test":1,"engine.safe":1},"card":0,"told":0}
+stored rocketbase.v1 {"engine":{"a":{"response":"low","looked":["heat","plug2","gus"],"action":"swap","heat2":81},"b":{"response":"stop","looked":["shake","heatpic"],"action":"fix","triedSwap":false,"damage":false},"clean":true,"first":{"aLooked":true,"bFixedBeforeCrack":true,"damage":false},"last":{"aLooked":true,"bFixedBeforeCrack":true,"damage":false},"tries":1}}
+sheet /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/1-engine-fire/pictures/play-showme-1280x720-20261215-014549/sheet.jpg pictures 33 errors 0

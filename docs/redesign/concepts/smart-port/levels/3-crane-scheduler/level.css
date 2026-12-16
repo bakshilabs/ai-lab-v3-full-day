@@ -1,0 +1,71 @@
+/* Crane Scheduler: the level's own looks. Yellow fill or a yellow edge only on things the child can press (the cab rings, the plates on the
+   squares a crane can reach, the tide board, the oiling sign and the buffers, the frames of the strip after a result, the earlier plans).
+   Words over the picture are white with a thin dark edge. Paper (the agents' lists, the cards) has dark words. */
+#cr { position: absolute; inset: 0; pointer-events: none; z-index: 4; font-family: var(--ui-body, Inter, sans-serif); color: var(--ui-ink, #1f2a44); }
+#cr > * { position: absolute; left: 0; top: 0; pointer-events: auto; }
+#cr [hidden] { display: none !important; }
+.told { color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7); pointer-events: none !important; }
+/* the overlays are placed with left and top; the shared hover growth only lifts them */
+#cr > [data-press]:hover, #cr > [data-press]:active { scale: none; }
+
+/* the agents' three paper lists, pinned in a row at the top left while the muddle plays */
+.cr-lists { display: flex; gap: 10px; pointer-events: none !important; }
+.paper { background: #fbf6ea; border-radius: 6px 6px 10px 10px; box-shadow: 0 8px 18px rgba(16,22,40,.35); }
+.cr-list { position: relative; width: 200px; box-sizing: border-box; padding: 16px 12px 10px; font-size: 16px; line-height: 1.28; }
+.cr-list::before { content: ''; position: absolute; left: 50%; top: -6px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #c0392b; box-shadow: 0 2px 3px rgba(16,22,40,.4); }
+.cr-list b { display: block; font: 900 18px/1.1 var(--ui-display, 'Bricolage Grotesque', Georgia, serif); margin-bottom: 4px; }
+.cr-list p { margin: 0; }
+.cr-list[data-agent="beacon"] { rotate: -1.5deg; } .cr-list[data-agent="tally"] { rotate: 1deg; } .cr-list[data-agent="rumble"] { rotate: -.5deg; }
+
+/* Lofty's bubble under the spyglass */
+.cr-bub { max-width: 300px; padding: 10px 14px; background: #fff; border-radius: 14px; font-size: 17px; line-height: 1.28; box-shadow: 0 6px 16px rgba(16,22,40,.35); pointer-events: none !important; z-index: 7; }
+.cr-bub::after { content: ''; position: absolute; right: 90px; top: -9px; border: 9px solid transparent; border-top: 0; border-bottom-color: #fff; }
+.cr-words { font-weight: 800; font-size: 30px; line-height: 1.15; max-width: 640px; text-align: center; }
+
+/* the cab rings: a round yellow ring round each cab that can be dragged or clicked */
+.cr-ring { width: 72px; height: 72px; border-radius: 50%; padding: 0; cursor: grab; background: rgba(255,214,87,.12); border: 5px solid #ffd257; box-shadow: 0 0 0 2px rgba(31,42,68,.75), inset 0 0 0 2px rgba(31,42,68,.55), 0 6px 14px rgba(16,22,40,.35); touch-action: none; }
+.cr-ring .l { position: absolute; right: -8px; bottom: -8px; width: 30px; height: 30px; border-radius: 50%; background: #ffd257; display: grid; place-items: center; font: 900 18px/1 var(--ui-display, 'Bricolage Grotesque', Georgia, serif); color: #1f2a44; box-shadow: 0 2px 0 #b88a1e; }
+.cr-ring:active, .cr-ring.held { cursor: grabbing; background: rgba(255,214,87,.3); border-color: #ffe68f; }
+/* the white squares on the quay that the chosen crane can reach: yellow plates to click */
+.cr-plate { width: 60px; height: 60px; border-radius: 12px; border: 4px solid #fff; padding: 0; cursor: pointer; background: linear-gradient(180deg, #ffe07a, #ffd257 60%, #f2bf3c); box-shadow: 0 4px 0 #b88a1e, 0 8px 14px rgba(16,22,40,.4); }
+/* the tide board, the oiling sign and the buffers: a yellow edge round the real thing in the picture, which stays visible through it */
+.cr-thing { padding: 0; border: 4px solid #ffd257; border-radius: 12px; background: rgba(255,214,87,.08); cursor: pointer; box-shadow: 0 0 0 2px rgba(31,42,68,.7), inset 0 0 0 2px rgba(31,42,68,.45); }
+.cr-thing:hover { background: rgba(255,214,87,.22); }
+/* the card that opens from one of the three things */
+.cr-card { max-width: 560px; box-sizing: border-box; padding: 14px 18px; font-size: 19px; line-height: 1.3; font-weight: 600; z-index: 8; pointer-events: none !important; }
+.cr-card p { margin: 0; }
+
+/* the strip of hours along the top: six frames 150 pixels wide, no box round the strip */
+.cr-strip { display: flex; gap: 6px; pointer-events: none !important; }
+.cr-strip.pale { opacity: .45; }
+.cr-frame { width: 150px; height: 80px; padding: 0; border: 0; background: transparent; }
+.cr-frame svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.cr-frame text { font-family: 'Courier New', ui-monospace, monospace; font-weight: 900; }
+.cr-frame text.o { fill: none; stroke: rgba(20,28,48,.85); stroke-width: 4px; stroke-linejoin: round; }
+.cr-frame text.i { fill: #fff; }
+.cr-frame.can { pointer-events: auto; cursor: pointer; border-radius: 10px; border: 3px solid #ffd257; background: rgba(31,42,68,.28); box-sizing: border-box; }
+.cr-strip:has(.can) { pointer-events: auto !important; }
+.cr-frame.can.on { background: rgba(255,214,87,.35); }
+
+/* the result: white words at the berths and over the rail, and the two marks */
+.cr-res { position: absolute; inset: 0; pointer-events: none !important; }
+.cr-line { position: absolute; margin: 0; font-weight: 800; font-size: 22px; line-height: 1.15; max-width: 190px; text-align: center; }
+.cr-line.cr-idle { max-width: 600px; }
+.cr-line.cr-idle { font-size: 21px; }
+.cr-marks { display: flex; gap: 26px; }
+.cr-mark { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; }
+.cr-mark .mk { font-style: normal; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; color: #fff; font-size: 22px; text-shadow: none; }
+.cr-mark .mk.g { background: #2f9a62; } .cr-mark .mk.f { background: #8a8f99; } .cr-mark .mk.p { background: #5a6478; }
+/* the earlier plans in Florence's band, each with its small strip */
+.cr-tries { display: flex; flex-direction: column; gap: 6px; }
+.cr-tries:empty { display: none; }
+.btn.cr-try { min-height: 48px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 5px 10px; font-size: 14px; }
+.btn.cr-try.on { outline: 3px solid var(--ui-ink, #1f2a44); outline-offset: 1px; }
+.cr-mini { display: flex; gap: 2px; }
+.cr-mini i { display: block; width: 44px; height: 26px; background: #2b3a55; border-radius: 3px; }
+.cr-mini svg { width: 100%; height: 100%; display: block; }
+.cr-mini text.o { fill: none; stroke: rgba(20,28,48,.85); stroke-width: 4px; } .cr-mini text.i { fill: #fff; }
+.cr-back[hidden] { display: none !important; }
+#crfade { position: absolute; inset: 0; background: #0e1424; opacity: 0; pointer-events: none; transition: opacity .45s; z-index: 6; }
+#crfade.on { opacity: 1; }
+.cr-spy { z-index: 6; }

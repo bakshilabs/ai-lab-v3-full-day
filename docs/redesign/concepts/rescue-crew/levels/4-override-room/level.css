@@ -1,0 +1,152 @@
+/* Override Room (BRIEF.md): the layer over the small room. Everything on the table lies in one box of 1280 by 524 table pixels that level.js
+   scales to the picture. Pressable things are raised and yellow; paper that only tells is plain paper; words on the picture are white with a
+   thin dark edge (../../valley/click.css). */
+.ov-layer { position: absolute; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+.ov-box { position: absolute; left: 0; top: 0; width: 1280px; height: 524px; transform-origin: 0 0; pointer-events: none; }
+.ov-box > * { position: absolute; pointer-events: auto; }
+.ov-box > .ov-rod, .ov-box > .ov-lever, .ov-box > .ov-round, .ov-box > .ov-mark, .ov-box > .ov-sumline, .ov-box > .ov-stamp, .ov-box > .ov-fact, .ov-box > .ov-earlier { pointer-events: none; }
+.ov-box [hidden], .ov-layer [hidden] { display: none !important; }
+.ov-left { display: flex; align-items: center; gap: 8px; flex: none; }
+.ov-left:empty { display: none; }
+
+/* the brass rod and the chains, drawn on the table */
+.ov-rod { left: 0; top: 0; overflow: visible; z-index: 1; }
+.ov-rod-line { fill: none; stroke: #b8893a; stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 2px 0 rgba(40, 24, 8, .55)); }
+.ov-chain-link { fill: none; stroke: #c9a04a; stroke-width: 2.4; filter: drop-shadow(0 1px 0 rgba(40, 24, 8, .6)); }
+
+/* Tally's slip: pale blue machine paper with dotted edges, at the top of the table */
+.ov-slip { z-index: 3; }
+.ov-slip .rc-slip { font-size: 17px; line-height: 1.28; padding: 8px 14px 9px; }
+.ov-slip .rc-slip-words { font-size: 17px; }
+/* the lamps sit at the slip's lower right corner, beside the short last line, so that the links can hang higher */
+.ov-slip .rc-slip { position: relative; }
+.ov-slip .rc-lamps { position: absolute; right: 12px; bottom: 7px; margin: 0; }
+.ov-slip.in { animation: ov-slide .55s ease-out; }
+@keyframes ov-slide { from { transform: translateY(-60px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* the link cards: pale blue, hanging on chains, each on a yellow plate that opens its source card */
+.ov-link { min-height: 58px; padding: 7px 12px; background: #e4f1fb; border: 3px dotted #5a86b4; border-radius: 4px; text-align: left; cursor: pointer; z-index: 4;
+  box-shadow: 0 3px 0 rgba(20, 28, 48, .25), 0 6px 12px rgba(20, 28, 48, .2); font: 700 16px/1.25 var(--ui-body, system-ui), sans-serif; color: #1d2433; display: flex; align-items: center; }
+.ov-link-words { display: block; }
+.ov-link.drop { animation: ov-drop .5s cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes ov-drop { from { transform: translateY(-40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.ov-link.open { background: #f4fbff; transform: translateY(-3px); box-shadow: 0 0 0 3px #1d2433, 0 6px 0 rgba(20, 28, 48, .3); }
+.ov-link.lift { animation: ov-lift .7s ease-out; }
+@keyframes ov-lift { 40% { transform: translateY(-10px); } 100% { transform: none; } }
+.ov-link.held { animation: ov-hold .5s ease-out; }
+@keyframes ov-hold { 30% { transform: translateY(6px); } 60% { transform: translateY(-3px); } 100% { transform: none; } }
+.ov-link.snapped { transform: translateY(5px) rotate(-4deg); background: #dde8f1; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); outline-color: transparent; }
+.ov-link.snapped .rc-tab { display: none; }
+/* while the lever is locked the links cannot be opened, so they lose their yellow rim and tab; after a cross the ones not opened carry the
+   teal dashed ring (W5) */
+.ov-box.locked .ov-link { outline-color: transparent; cursor: default; }
+.ov-box.locked .ov-link .rc-tab { display: none; }
+.ov-box.locked .ov-link.another, .ov-link.another { outline: 3px dashed #2aa6a0; outline-offset: 5px; }
+.ov-naming .ov-link { cursor: pointer; }
+
+/* the source card under the open link, with a small tail towards it */
+.ov-src { z-index: 6; }
+.ov-src.pop, .ov-big.pop { animation: ov-pop .25s ease-out; }
+@keyframes ov-pop { from { transform: translateY(-8px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+.ov-src-in { position: relative; background: #f4f8fc; border-radius: 8px; box-shadow: 0 8px 20px rgba(20, 28, 48, .35); padding: 4px; }
+.ov-src-in::before { content: ''; position: absolute; left: var(--tail, 50%); top: -12px; margin-left: -12px; border: 12px solid transparent; border-top: 0; border-bottom-color: #f4f8fc; }
+.ov-src .rc-source { box-shadow: none; background: transparent; }
+.ov-src .rc-source-line { font-size: 16px; }
+/* Post 4's stuck readings beside Post 3's rising ones */
+.ov-posts { display: flex; gap: 22px; padding: 0 12px 4px; }
+.ov-postset { flex: 1; }
+.ov-postname { display: block; font: 800 15px/1.2 var(--ui-body, system-ui), sans-serif; margin-bottom: 0; }
+.ov-poles { display: flex; gap: 14px; align-items: flex-end; height: 62px; }
+.ov-pole { display: flex; flex-direction: column; align-items: center; gap: 1px; flex: 1; }
+.ov-pole-v { font: 800 16px/1 ui-monospace, 'SF Mono', Menlo, monospace; }
+.ov-pole-stick { position: relative; width: 10px; height: 26px; background: repeating-linear-gradient(#c84a3a 0 8px, #fff 8px 16px); border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(20, 28, 48, .4); }
+.ov-pole-snow { position: absolute; left: -10px; right: -10px; bottom: 0; background: #fff; border-radius: 6px 6px 2px 2px; box-shadow: 0 0 0 1px rgba(90, 110, 140, .5); }
+.ov-pole-t { font-size: 13px; }
+.ov-postset.stuck .ov-pole-v { color: #a8362a; }
+
+/* the large note or answer, in the middle of the table */
+.ov-big { left: 310px; top: 212px; width: 560px; z-index: 7; display: flex; justify-content: center; }
+.ov-big-in { max-width: 560px; }
+.ov-big .rc-note { font-size: 18px; padding: 12px 18px 14px; max-width: 520px; }
+.ov-big .rc-note-words { font-size: 20px; }
+.ov-big .rc-photo { display: flex; gap: 12px; align-items: center; padding: 8px; max-width: 540px; }
+.ov-big .rc-photo-frame { width: 210px; height: 140px; flex: none; }
+.ov-big .rc-photo-frame img { width: 210px; height: 210px; object-fit: cover; margin-top: -35px; }
+.ov-big .rc-photo-words { font-size: 17px; padding: 0 6px 0 0; max-width: 300px; }
+
+/* the wire tray at the right, and the small papers in it */
+.ov-tray { z-index: 3; }
+.ov-wire { position: absolute; inset: 0; border: 3px solid #8c97a6; border-radius: 10px; background: repeating-linear-gradient(90deg, rgba(140, 151, 166, .45) 0 2px, transparent 2px 22px), rgba(30, 40, 50, .18);
+  box-shadow: inset 0 -6px 0 rgba(140, 151, 166, .5), 0 6px 12px rgba(20, 28, 48, .3); transform: perspective(500px) rotateX(18deg); }
+.ov-tray-slots { position: absolute; inset: 6px 14px 12px; display: flex; gap: 14px; align-items: center; justify-content: center; }
+.ov-tok { width: 112px; height: 104px; padding: 8px; border-radius: 10px; border: 3px solid #1d2433; background: #ffdf3d; box-shadow: 0 5px 0 #1d2433, 0 8px 14px rgba(20, 28, 48, .3); cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.ov-tok .rc-time { font-size: 18px; color: #1d2433; }
+.ov-note-tok::before { content: ''; position: absolute; inset: 6px; background: #f8f0dc; border-radius: 4px; z-index: -1; }
+.ov-note-tok { position: relative; isolation: isolate; }
+.ov-note-tok:not(.unread) { background: #f3e8c4; }
+.ov-tok-photo { width: 80px; height: 80px; object-fit: cover; border: 4px solid #fff; box-shadow: 0 2px 4px rgba(20, 28, 48, .4); transform: rotate(-3deg); }
+.ov-tok.arrive { animation: ov-arrive .6s ease-out; }
+@keyframes ov-arrive { from { transform: translateX(120px) rotate(8deg); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* the questions of "Look first" */
+.ov-qs { display: flex; flex-direction: column; gap: 12px; z-index: 6; }
+.ov-qs.pop { animation: ov-pop .25s ease-out; }
+.ov-q { white-space: normal; text-align: left; line-height: 1.25; min-height: 58px; font-size: 17px; }
+
+/* the lever: a brass handle on a curved plate with three notches */
+.ov-lever { left: 0; top: 0; overflow: visible; z-index: 2; }
+.ov-arc { fill: none; stroke: #8a6424; stroke-width: 30; stroke-linecap: round; filter: drop-shadow(0 4px 0 rgba(40, 24, 8, .55)); }
+.ov-notch { fill: #3a2a12; stroke: #e0b866; stroke-width: 2; }
+.ov-handle { stroke: #c9a04a; stroke-width: 14; stroke-linecap: round; filter: drop-shadow(0 3px 0 rgba(40, 24, 8, .6)); }
+.ov-hub { fill: #b8893a; stroke: #6a4a18; stroke-width: 4; }
+.ov-grip { width: 54px; height: 54px; border-radius: 50%; border: 3px solid #1d2433; background: radial-gradient(circle at 35% 30%, #fff3a0, #ffdf3d 55%, #e0b820); box-shadow: 0 5px 0 #1d2433, 0 8px 14px rgba(20, 28, 48, .35); cursor: grab; z-index: 5; touch-action: none; }
+.ov-grip.held { cursor: grabbing; transform: scale(1.06); }
+.ov-plate { height: 48px; padding: 4px 10px; border-radius: 12px; border: 3px solid #1d2433; background: #ffdf3d; box-shadow: 0 4px 0 #1d2433, 0 6px 12px rgba(20, 28, 48, .3); cursor: pointer; z-index: 4;
+  display: flex; align-items: center; justify-content: center; gap: 6px; font: 800 17px/1.1 var(--ui-body, system-ui), sans-serif; color: #1d2433; white-space: nowrap; }
+.ov-plate svg { width: 24px; height: 24px; flex: none; }
+.ov-plate.at { transform: translateY(3px); box-shadow: 0 1px 0 #1d2433, inset 0 3px 6px rgba(20, 28, 48, .3); }
+.ov-plate.plain { background: #d8c49a; border-color: rgba(60, 40, 16, .4); box-shadow: none; cursor: default; color: rgba(29, 36, 51, .65); }
+/* a locked lever cannot be moved, so it is plain brass and not yellow */
+.ov-box.locked .ov-plate, .ov-box.locked .ov-grip { background: #c9a86a; border-color: rgba(60, 40, 16, .45); box-shadow: 0 2px 0 rgba(60, 40, 16, .45); cursor: default; color: rgba(29, 36, 51, .7); }
+.ov-give { z-index: 6; white-space: nowrap; }
+.ov-anyway { z-index: 6; white-space: nowrap; }
+
+/* the round window onto the valley */
+.ov-round { border-radius: 50%; overflow: hidden; z-index: 9; box-shadow: 0 0 0 7px #2c3a2e, 0 0 0 11px #b8893a, 0 12px 28px rgba(20, 28, 48, .5); transition: left .6s ease, top .6s ease, width .6s ease, height .6s ease; background: #9cb0c4; }
+.ov-port { width: 100%; height: 100%; display: block; }
+.ov-round.open { animation: ov-open .5s ease-out; }
+@keyframes ov-open { from { transform: scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* the stamp of the answer, the fact card, the mark */
+.ov-stamp { z-index: 7; }
+.ov-stamp-in { position: relative; width: 112px; height: 104px; border-radius: 14px; border: 4px double currentColor; background: #fbf7ee; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  font: 900 17px/1.1 var(--ui-body, system-ui), sans-serif; text-transform: uppercase; letter-spacing: .03em; transform: rotate(-6deg); box-shadow: 0 6px 14px rgba(20, 28, 48, .3); text-align: center; }
+.ov-stamp-in.go { color: #1d6a3a; } .ov-stamp-in.change { color: #a8362a; }
+.ov-stamp-in svg { width: 40px; height: 40px; }
+/* a question was asked first: a small teal glass at the stamp's lower left (not the yellow tab of paper that opens) */
+.ov-stamp-q { position: absolute; left: -10px; bottom: -10px; width: 34px; height: 34px; border-radius: 50%; background: #bfe8e4; box-shadow: 0 0 0 2px #2aa6a0; display: grid; place-items: center; }
+.ov-stamp-q svg { width: 22px; height: 22px; }
+.ov-stamp.small .ov-stamp-in { width: 74px; height: 70px; font-size: 11px; border-width: 3px; }
+.ov-stamp.small .ov-stamp-in svg { width: 24px; height: 24px; }
+.ov-stamp.small .ov-stamp-q { width: 24px; height: 24px; left: -8px; bottom: -8px; } .ov-stamp.small .ov-stamp-q svg { width: 15px; height: 15px; }
+.ov-fact { z-index: 7; box-sizing: border-box; background: #fbf7ee; border-radius: 6px; padding: 14px 16px; box-shadow: 0 2px 0 rgba(20, 28, 48, .2), 0 8px 16px rgba(20, 28, 48, .25); font: 700 19px/1.35 var(--ui-body, system-ui), sans-serif; color: #1d2433; }
+.ov-mark { left: 380px; top: 372px; display: flex; align-items: center; gap: 10px; white-space: nowrap; z-index: 8; }
+.ov-mark .mark { width: 40px; height: 40px; font-size: 26px; }
+
+/* the first answer in small, at the left of the table */
+.ov-earlier { display: flex; flex-direction: column; gap: 10px; z-index: 6; }
+.ov-early { display: flex; align-items: center; gap: 10px; background: rgba(251, 247, 238, .92); border-radius: 8px; padding: 8px 10px; box-shadow: 0 4px 10px rgba(20, 28, 48, .25); font: 700 15px/1.3 var(--ui-body, system-ui), sans-serif; color: #1d2433; }
+.ov-early .mark { flex: none; width: 30px; height: 30px; font-size: 19px; }
+
+/* after the third decision: the three slips side by side */
+.ov-sum { left: 296px; top: 10px; width: 616px; display: flex; gap: 12px; z-index: 6; }
+.ov-sumcol { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+.ov-sumslip .rc-slip { font-size: 14px; line-height: 1.3; padding: 8px 10px; min-width: 0; }
+.ov-sumrow { display: flex; align-items: center; gap: 14px; justify-content: center; }
+.ov-sumrow .mark { width: 36px; height: 36px; font-size: 22px; }
+.ov-sumfact { background: #fbf7ee; border-radius: 6px; padding: 8px 10px; font: 700 15px/1.3 var(--ui-body, system-ui), sans-serif; color: #1d2433; box-shadow: 0 4px 10px rgba(20, 28, 48, .25); }
+.ov-sumline { left: 0; right: 0; top: 400px; text-align: center; z-index: 6; font-size: 22px; }
+
+/* Captain Ife's bubble */
+.ov-bubble { z-index: 12; max-width: 320px; font-size: 18px; pointer-events: none; }

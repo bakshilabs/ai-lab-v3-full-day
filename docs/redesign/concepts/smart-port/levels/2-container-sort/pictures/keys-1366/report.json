@@ -1,0 +1,23 @@
+{
+ "notes": [
+  "01-told1-1366.jpg  168 KB  outline on 1  box 554px wide",
+  "02-told2-1366.jpg  166 KB  outline on 0  box 554px wide",
+  "told2: sizes {\"tally\":279,\"finn\":204,\"rumble\":27,\"priya\":29,\"marla\":28}",
+  "03-box11-1366.jpg  164 KB  outline on 1  box 554px wide",
+  "box11: sizes {\"tally\":279,\"finn\":204,\"rumble\":27,\"priya\":29,\"marla\":28}",
+  "04-box16-1366.jpg  165 KB  outline on 0  box 569px wide",
+  "box16: sizes {\"tally\":279,\"finn\":204,\"rumble\":27,\"priya\":29,\"marla\":28}",
+  "05-asked-1366.jpg  177 KB  outline on 0  box 318px wide",
+  "06-box17-1366.jpg  164 KB  outline on 0  box 554px wide",
+  "07-full-1366.jpg  170 KB  outline on 0  box 569px wide",
+  "08-lorries-1366.jpg  167 KB  outline on 1",
+  "09-result-1366.jpg  181 KB  outline on 1",
+  "10-again-1366.jpg  167 KB  outline on 1",
+  "11-end-1366.jpg  170 KB  outline on 1"
+ ],
+ "problems": [
+  "asked: frame overlaps box",
+  "full: cardsBox overlaps box"
+ ],
+ "errors": 0
+}

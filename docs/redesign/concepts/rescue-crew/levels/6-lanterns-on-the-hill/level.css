@@ -1,0 +1,166 @@
+/* Lanterns on the Hill (BRIEF.md): the layer over the station yard at night. The Day Book on its crate, Captain Ife's bubble, the banner and the
+   job signs lie in one box of 1280 by 528 picture pixels that level.js scales to the picture. The Mission Debrief and its page of notes are dressed
+   as the open Day Book; the question sheets as loose pages of it. Pressable things are raised and yellow; paper that only tells is plain paper with
+   no outline; words on the picture are white with a thin dark edge (../../valley/click.css). */
+.lh-layer { position: absolute; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+.lh-box { position: absolute; left: 0; top: 0; width: 1280px; height: 528px; transform-origin: 0 0; pointer-events: none; }
+.lh-box > * { position: absolute; pointer-events: auto; }
+.lh-box [hidden], .lh-layer [hidden], .lh-left [hidden], .lh-book[hidden], .dq-board[hidden] { display: none !important; }
+.lh-left { display: flex; flex-direction: column; align-items: stretch; gap: 8px; flex: none; max-width: 230px; }
+.lh-left:empty { display: none; }
+.lh-left .btn { white-space: normal; line-height: 1.2; text-align: center; }
+.lh-left .btn.lh-small { font-size: 17px; min-height: 42px; padding: 6px 14px; }
+
+/* ---- the Day Book, closed on its crate, on a yellow plate ------------------------------------------------------------------------------------------ */
+.lh-daybook { width: 150px; height: 104px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.lh-daybook .lh-plate, .lh-stamp .lh-plate { position: absolute; inset: 6px -6px -4px; border-radius: 16px; background: var(--ui-sun, #ffd23f); box-shadow: 0 0 0 3px var(--ui-ink, #1d2433), 0 6px 0 3px var(--ui-ink, #1d2433); transform: skewX(-6deg); }
+.lh-cover { position: relative; width: 122px; height: 80px; border-radius: 6px 10px 10px 6px; background: linear-gradient(90deg, #5a2a1e 0 12px, #8a3a2a 12px 100%); box-shadow: inset 0 0 0 3px #4a2016, 0 3px 0 #f2ead8, 0 6px 0 #4a2016;
+  display: grid; place-items: center; transition: transform .15s; }
+.lh-cover::after { content: ''; position: absolute; inset: 10px 10px 10px 22px; border: 2px solid #c89a4a; border-radius: 4px; }
+.lh-daybook:hover .lh-cover { transform: translateY(-4px) rotate(-1deg); }
+
+/* ---- Captain Ife's bubble ------------------------------------------------------------------------------------------------------------------------------ */
+.lh-bubble { z-index: 12; max-width: 360px; font-size: 18px; }
+.lh-bubble::after { left: var(--tx, 24px); margin-left: -10px; }
+.lh-bub-words { margin: 0; }
+
+/* ---- the open Day Book: the Mission Debrief (built by the shared board) and its page of notes ------------------------------------------------------------ */
+.lh-board.dq-board { top: auto; bottom: 10px; left: 24px; right: 24px; }
+.lh-book { position: relative; width: 100%; max-width: 1180px; padding: 10px 12px 12px; border-radius: 10px; background: #6a2e22; box-shadow: 0 10px 28px rgba(8, 12, 30, .55), inset 0 0 0 3px #4a2016; }
+.lh-book > .lh-spine { position: absolute; left: 50%; top: 10px; bottom: 12px; width: 18px; margin-left: -9px; z-index: 1; pointer-events: none; background: linear-gradient(90deg, rgba(60, 40, 20, 0) 0, rgba(60, 40, 20, .22) 45%, rgba(60, 40, 20, .3) 50%, rgba(60, 40, 20, .22) 55%, rgba(60, 40, 20, 0) 100%); }
+.lh-board .dq-sheet { background: linear-gradient(90deg, #fbf5e6 0, #f6eed8 49.6%, #efe4c8 50%, #f6eed8 50.4%, #fbf5e6 100%); border-radius: 4px; padding: 8px 14px 10px; gap: 4px; }
+.lh-board .dq-title { margin: 0; font: 800 22px/1.1 var(--ui-head, var(--ui-body)); text-align: center; color: #3a2416; }
+.lh-board .dq-head { margin: 0 0 2px; font: 800 18px/1.15 var(--ui-body); color: #3a2416; }
+.lh-board .dq-cols { gap: 14px; }
+.lh-board .dq-cols.dq-n3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr); }
+.lh-board .dq-cards { display: flex !important; flex-direction: row !important; gap: 8px; align-items: stretch; }
+.lh-board .dq-card { flex: 1 1 0; min-width: 0 !important; padding: 12px 8px 8px; gap: 4px; }
+.lh-board .dq-card .dq-pic svg, .lh-board .dq-card .dq-pic img { display: block; width: 100%; height: 58px; object-fit: cover; border-radius: 3px; }
+.lh-board .dq-card .dq-text { font: 600 14px/1.25 var(--ui-body); }
+.lh-board .dq-join { align-self: center; font: 800 16px var(--ui-body); color: #3a2416; }
+.lh-board .dq-note { margin: 4px 0 0; font: 600 italic 15px/1.3 var(--ui-body); color: #3a2416; }
+.lh-board .dq-card.is-empty .dq-text { font-size: 15px; }
+.lh-panes { display: flex; gap: 4px; }
+.lh-pane { flex: 1; min-width: 0; }
+.lh-pane svg { display: block; width: 100%; height: 58px; }
+.lh-board .dq-card .lh-panes svg { height: 58px; }
+.dq-big .lh-panes svg, .dq-big .dq-pic svg, .dq-big .dq-pic img { width: 100%; height: auto; max-height: 300px; }
+.lh-night { display: block; width: 100%; }
+
+/* the page of notes */
+.lh-notes { position: absolute; left: 24px; right: 24px; bottom: 10px; z-index: 4; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.lh-page { position: relative; padding: 12px 18px 12px; background: #fbf5e6; color: #2a1d14; min-height: 280px; }
+.lh-page-l { border-radius: 4px 0 0 4px; background: linear-gradient(90deg, #fbf5e6 0, #f4ead2 100%); }
+.lh-page-r { border-radius: 0 4px 4px 0; background: linear-gradient(90deg, #efe4c8 0, #fbf5e6 12%); }
+.lh-lines { display: flex; flex-direction: column; gap: 6px; }
+.lh-main { margin: 0; font: 700 16px/1.3 var(--ui-body); }
+.lh-first { margin: 1px 0 0 18px; font: 600 14px/1.3 var(--ui-body); color: #5a4a3a; }
+.lh-evening { margin: 10px 0 0; padding-top: 8px; border-top: 2px dotted rgba(90, 70, 50, .35); font: 600 16px/1.35 var(--ui-body); }
+.lh-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-items: end; min-height: 120px; }
+.lh-col { display: flex; flex-direction: column-reverse; align-items: center; gap: 4px; }
+.lh-colhead { display: flex; flex-direction: column; align-items: center; gap: 2px; font: 800 15px/1.1 var(--ui-body); }
+.lh-pile { display: flex; flex-direction: column-reverse; align-items: center; gap: 2px; min-height: 8px; }
+.lh-slip { display: block; width: 58px; height: 6px; background: #cfe6f8; border: 1px dashed #5a86b4; transform: rotate(var(--r, 0deg)); }
+.lh-rang { margin: 8px 0 0; font: 600 16px/1.3 var(--ui-body); }
+.lh-foot { display: flex; align-items: center; gap: 16px; margin-top: 10px; }
+.lh-sig { width: 150px; flex: none; }
+.lh-sig svg { display: block; width: 150px; height: 46px; }
+.lh-sigpath { stroke-dasharray: 520; stroke-dashoffset: 0; }
+.lh-sigpath.lh-signing { animation: lh-sign 1.6s ease-out both; }
+@keyframes lh-sign { from { stroke-dashoffset: 520; } to { stroke-dashoffset: 0; } }
+.lh-ring { display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: #2a1d14; font: 700 15px/1.2 var(--ui-body); cursor: pointer; text-align: left; }
+.lh-ring-o { width: 64px; height: 64px; flex: none; border-radius: 50%; border: 3px dashed #7a6a5a; display: grid; place-items: center; }
+.lh-ring.stamped .lh-ring-o { border-style: solid; border-color: var(--crew, #1fa39a); }
+.lh-ring.stamped .lh-ink { animation: lh-thump .28s ease-out; }
+.lh-ink svg { display: block; }
+.lh-ring-words { max-width: 120px; }
+.lh-ring.lh-hop { animation: lh-hop .4s ease-out; }
+.lh-stamp { position: relative; width: 74px; height: 74px; flex: none; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; }
+.lh-stamp .lh-plate { inset: 4px; border-radius: 50%; transform: none; }
+.lh-block { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -30px 0 0 -25px; display: block; transition: transform .12s; }
+.lh-handle { position: absolute; left: 15px; top: -10px; width: 20px; height: 22px; border-radius: 10px 10px 4px 4px; background: #8a5a34; box-shadow: inset 0 0 0 2px #5a3a22; }
+.lh-face { position: absolute; inset: 10px 0 0; border-radius: 6px; background: #c89a5a; box-shadow: inset 0 0 0 3px #6e4826; display: grid; place-items: center; }
+.lh-stamp.held .lh-block { transform: translateY(-14px) rotate(-8deg); }
+@keyframes lh-thump { 0% { transform: scale(1.5); opacity: 0; } 60% { transform: scale(.94); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes lh-hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-5px); } }
+
+/* ---- Florence's question sheets, as loose pages of the Day Book --------------------------------------------------------------------------------------------- */
+.dq-q.lh-qpage { background: #fbf5e6; box-shadow: 0 10px 28px rgba(8, 12, 30, .55); border-radius: 6px; }
+.lh-qpage .dq-ask { color: #2a1d14; }
+.lh-ev { display: flex; gap: 12px; align-items: flex-start; }
+.lh-evcol { display: flex; flex-direction: column; gap: 8px; width: 230px; }
+.lh-ev .rc-photo .lh-photo-pic, .lh-plain .lh-photo-pic { display: block; width: 100%; height: auto; }
+.lh-plain { margin: 0; padding: 4px; background: #f2ead8; }
+.lh-plain-words { margin: 4px 2px 0; font: 600 14px/1.25 var(--ui-body); color: #3a2416; }
+.lh-ev2 .rc-need { width: 190px; }
+.lh-ev2 .rc-need-pic svg { display: block; width: 100%; height: auto; }
+.lh-tag { display: block; margin-top: 2px; font: 700 14px/1.1 var(--ui-body); color: #1d6a8a; }
+.lh-qpage .dq-picans .rc-paper { margin: 0; }
+.lh-qpage .dq-picans .rc-note-words, .lh-qpage .dq-picans .rc-slip-words { font-size: 15px; }
+/* the picture answers stand as rows: the report on the left, the words on the right (GAMES-7-12-UPDATE.md) */
+.lh-qpage .dq-answers.dq-pictures { flex-direction: column; gap: 10px; }
+.lh-qpage .dq-answers.dq-pictures .dq-picans { flex: 0 0 auto; flex-direction: row; align-items: stretch; min-width: 0; }
+.lh-qpage .dq-picans .dq-pic { flex: 1 1 auto; padding: 6px 8px; }
+.lh-qpage .dq-picans .dq-bar { flex: 0 0 140px; display: flex; align-items: center; }
+.lh-qpage .dq-answers.dq-pictures .dq-ans.is-fold { max-width: none !important; max-height: 0 !important; flex: 0 0 0; }
+.lh-ev3 { gap: 14px; }
+.lh-q3col { display: flex; flex-direction: column; gap: 6px; width: 250px; }
+.lh-q3head { margin: 0; font: 800 17px/1.1 var(--ui-body); color: #2a1d14; }
+.lh-oneline .rc-slip-words { font-size: 14px; }
+.lh-posts { display: flex; flex-direction: column; gap: 3px; padding: 4px 6px; background: #eef4fa; }
+.lh-postset { display: flex; align-items: center; gap: 6px; }
+.lh-postname { display: block; flex: none; width: 84px; font: 800 14px/1.1 var(--ui-body); }
+.lh-poles { display: flex; gap: 4px; flex: 1; }
+/* question 3: the photograph and the stamp stand side by side, so that the two columns fit above Florence's band */
+.lh-ev3 .lh-q3col { width: 300px; gap: 5px; }
+.lh-ev3 .lh-postname { width: 96px; }
+.lh-ev3 .rc-slip { padding: 6px 10px; }
+.lh-ev3 .rc-note { padding: 5px 10px 6px; background-image: none; }
+.lh-ev3 .rc-note-head { margin-bottom: 0; }
+.lh-ev3 .rc-note-head .rc-portrait { width: 30px; height: 30px; }
+.lh-ev3 .rc-note-words { font-size: 15px; line-height: 1.3; }
+.lh-q3foot { display: flex; align-items: center; gap: 10px; }
+.lh-q3foot .rc-photo { width: 196px; flex: none; padding: 5px; display: flex; gap: 8px; align-items: center; }
+.lh-q3foot .rc-photo-frame { width: 84px; flex: none; }
+.lh-q3foot .rc-photo-words { font-size: 14px; padding: 0; line-height: 1.2; }
+.lh-q3foot .lh-q3stamp { flex-direction: column; align-items: flex-start; }
+.lh-pole { display: flex; flex-direction: column; align-items: center; flex: 1; }
+.lh-pole-v { font: 800 16px/1 ui-monospace, 'SF Mono', Menlo, monospace; }
+.lh-pole-t { font-size: 14px; }
+.lh-postset.stuck .lh-pole-v { color: #a8362a; }
+.lh-log { display: flex; justify-content: space-between; gap: 8px; padding: 6px 8px; font: 600 14px/1.25 var(--ui-body); }
+.lh-finchans { padding: 4px 8px; background: #fbf3dc; font: 600 14px/1.25 var(--ui-body); }
+.lh-q3stamp { display: flex; align-items: center; gap: 6px; font: 700 15px var(--ui-body); }
+.lh-q3stamp .lh-mark { width: 24px; height: 24px; border-radius: 50%; display: none; place-items: center; color: #fff; font-size: 15px; }
+.lh-q3stamp.show .lh-mark { display: grid; animation: lh-thump .3s ease-out; }
+.lh-mark.ok { background: #1d6a3a; } .lh-mark.no { background: #a8362a; }
+/* the evidence's movements */
+.lh-blink { animation: lh-blink .5s ease-in-out 2; }
+@keyframes lh-blink { 50% { filter: brightness(1.8); transform: scale(1.35); } }
+.lh-tip { animation: lh-tip .9s ease-in-out; }
+@keyframes lh-tip { 30% { transform: rotate(-18deg) translateY(-3px); } 70% { transform: rotate(10deg); } }
+.lh-wave { animation: lh-wave .5s ease-in-out 3; }
+@keyframes lh-wave { 50% { transform: rotate(-40deg); } }
+.lh-under { box-shadow: inset 0 -3px 0 #1d6a8a; transition: box-shadow .2s; }
+.lh-pulse { animation: lh-blink .6s ease-in-out 2; }
+.lh-dull { animation: lh-dull 1.2s ease-in-out; }
+@keyframes lh-dull { 40% { filter: brightness(.7); } }
+
+/* ---- the banner and the three job signs: cloth and wood in the scene, never yellow, no outline ------------------------------------------------------------- */
+.lh-banner { width: 860px; pointer-events: auto; transform-origin: 50% 0; }
+.lh-cloth { padding: 18px 30px 20px; background: linear-gradient(180deg, #f6efe0, #e9dfc8); border-top: 10px solid #6e4826; border-bottom: 8px solid var(--crew, #1fa39a); box-shadow: 0 10px 24px rgba(8, 12, 30, .45); }
+.lh-banner-words { margin: 0; font: 800 34px/1.2 var(--ui-head, var(--ui-body)); color: #2a1d14; text-align: center; }
+.lh-under { margin: 10px 0 0; font: 700 20px/1.3 var(--ui-body); color: #fff; text-align: center; text-shadow: 0 0 2px #0b1030, 0 1px 2px #0b1030, 0 0 6px rgba(11, 16, 48, .8); }
+.lh-unroll { animation: lh-unroll .9s ease-out both; }
+.lh-roll { animation: lh-unroll .45s ease-in reverse both; }
+@keyframes lh-unroll { from { transform: scaleY(.05); opacity: .3; } to { transform: scaleY(1); opacity: 1; } }
+.lh-sway { animation: lh-sway .8s ease-in-out; }
+@keyframes lh-sway { 30% { transform: rotate(.6deg); } 70% { transform: rotate(-.5deg); } }
+.lh-sign { width: 240px; transform-origin: 50% 100%; }
+.lh-sign-words { position: relative; z-index: 1; margin: 0; padding: 10px 12px; background: linear-gradient(180deg, #b48452, #9a6a3c); color: #fff8ea; font: 700 15px/1.3 var(--ui-body); border-radius: 4px;
+  box-shadow: inset 0 -4px 0 rgba(60, 30, 10, .35), 0 6px 14px rgba(8, 12, 30, .45); text-shadow: 0 1px 1px rgba(40, 20, 8, .6); }
+.lh-sign-post { display: block; width: 14px; height: 34px; margin: -2px auto 0; background: #6e4826; }
+.lh-rise { animation: lh-rise .5s ease-out both; }
+@keyframes lh-rise { from { transform: translateY(40px) scaleY(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+.lh-nod { animation: lh-nod .6s ease-in-out; }
+@keyframes lh-nod { 30% { transform: rotate(-3deg); } 65% { transform: rotate(2deg); } }

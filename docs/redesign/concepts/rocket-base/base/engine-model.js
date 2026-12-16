@@ -16,7 +16,8 @@ export function burn({ firing = 'A', sensorSwapped = false, clampFixed = false, 
   const faultB = () => S.firing === 'B' && !S.clampFixed && S.t >= B_FAULT_AT;
   S.readings = () => { const lit = S.lever !== 'stop' && !S.cutOut, k = lit ? 1 : 0;
     let heat2 = 66; if (S.firing === 'A' && !S.sensorSwapped && S.t > A_DRIFT_AT) heat2 = Math.min(99, 66 + 3 * (S.t - A_DRIFT_AT));
-    const r = { heat1: 64, heat2, press1: 40, press2: 40, shake1: 3, shake2: 3, jet: false };
+    // Heat 1 reads 66, as the brief's sentences have it ("The new sensor reads 66, the same as Heat 1"); the level builder changed it from 64
+    const r = { heat1: 66, heat2, press1: 40, press2: 40, shake1: 3, shake2: 3, jet: false };
     if (faultB()) Object.assign(r, { press1: 35, press2: 35, shake1: 6, shake2: 6, jet: true });
     // the gauges read what the engine is doing; with the engine out they fall back, except that a drifting sensor keeps its wrong figure
     if (!k) { r.heat1 = 20; if (!(S.firing === 'A' && !S.sensorSwapped && S.t > A_DRIFT_AT)) r.heat2 = 20; r.press1 = r.press2 = 0; r.shake1 = r.shake2 = 0; r.jet = false; }

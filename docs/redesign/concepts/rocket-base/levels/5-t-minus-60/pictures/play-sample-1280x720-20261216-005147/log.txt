@@ -1,0 +1,17 @@
+picture 01-title.jpg step told-1 next next | says This is Launch Control on launch morning. Kestrel is on the pad, outside the window.
+picture 02-told-1.jpg step told-1 next next | says This is Launch Control on launch morning. Kestrel is on the pad, outside the window.
+picture 03-told-1-after-wait.jpg step told-1 next next | says This is Launch Control on launch morning. Kestrel is on the pad, outside the window.
+waited 3 s on told-1: the words did not change
+picture 04-told-2.jpg step told-2 next last | says Your four test cards are on the wall on the left.You can click any card at any time to read it.
+picture 05-told-2-after-wait.jpg step told-2 next last | says Your four test cards are on the wall on the left.You can click any card at any time to read it.
+waited 3 s on told-2: the words did not change
+picture 06-poll.jpg step poll next ring-gus | says Click each of the five stations to ask if it is ready.
+picture 07-asked-gus.jpg step poll next ring-priya | says Click each of the five stations to ask if it is ready.
+picture 08-asked-crew.jpg step poll next ring-wen | says Click each of the five stations to ask if it is ready.
+picture 09-asked-imani.jpg step all-go next start | says Everything on the ground looks ready. Press Start the clock.
+picture 10-all-go.jpg step all-go next start | says Everything on the ground looks ready. Press Start the clock.
+picture 11-slip.jpg step all-go next start | says Everything on the ground looks ready. Press Start the clock.
+picture 12-engine-card.jpg step all-go next start | says Everything on the ground looks ready. Press Start the clock.
+FAILED locator.waitFor: Timeout 60000ms exceeded.
+picture 13-failed.jpg step all-go next start | says Everything on the ground looks ready. Press Start the clock.
+sheet /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/5-t-minus-60/pictures/play-sample-1280x720-20261216-005147/sheet.jpg pictures 13 errors 1

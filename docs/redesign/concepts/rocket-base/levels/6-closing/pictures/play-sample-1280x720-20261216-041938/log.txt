@@ -1,0 +1,40 @@
+picture 01-title.jpg step radio next hold | says That voice on the radio is Kestrel, calling from space.
+picture 02-radio.jpg step radio next hold | says That voice on the radio is Kestrel, calling from space.
+heights radio {"imani":413,"gus":348,"priya":345,"wen":325,"flop":263,"flump":264,"view":[1280,530]}
+picture 03-radio-after-wait.jpg step radio next hold | says That voice on the radio is Kestrel, calling from space.
+waited 30 s on radio: the words did not change
+picture 04-clipboard.jpg step clipboard next clipboard | says Captain Imani has the Mission Debrief on her clipboard. Click the clipboard to look at it with her.
+picture 05-debrief.jpg step debrief next questions | says Here is your mission debrief. It shows what happened, and what you did.
+picture 06-card-big.jpg step debrief next questions | says Here is your mission debrief. It shows what happened, and what you did.
+picture 07-notes.jpg step notes next questions | says Here is your mission debrief. It shows what happened, and what you did.
+picture 08-debrief-again.jpg step debrief next questions | says Here is your mission debrief. It shows what happened, and what you did.
+picture 09-q1.jpg step q1 next (none) | says 
+one sheet q1 {"bad":[],"band":110,"scale":1,"evNat":[588,334],"evMin":14}
+picture 10-q1-meant.jpg step q1 next (none) | says 
+one sheet q1-meant {"bad":[],"band":110,"scale":1,"evNat":[588,334],"evMin":14}
+picture 11-q2.jpg step q2 next (none) | says 
+picture 12-q2-hint.jpg step q2 next (none) | says 
+one sheet q2-hint {"bad":[],"band":110,"scale":1,"evNat":[424,267],"evMin":15}
+picture 13-q2-other.jpg step q2 next (none) | says 
+picture 14-q2-meant.jpg step q2 next (none) | says 
+one sheet q2-meant {"bad":[],"band":110,"scale":1,"evNat":[424,348],"evMin":15}
+picture 15-q3.jpg step q3 next (none) | says 
+picture 16-q3-other.jpg step q3 next (none) | says 
+picture 17-q3-meant.jpg step q3 next (none) | says 
+one sheet q3-meant {"bad":[],"band":110,"scale":1,"evNat":[628,272],"evMin":14}
+picture 18-card.jpg step card next keep | says That was my last question for today.
+picture 19-jobs-1.jpg step jobs next (none) | says These are real jobs. People do them at every launch.
+picture 20-jobs-2.jpg step jobs next (none) | says These are real jobs. People do them at every launch.
+picture 21-jobs-all.jpg step jobs next goon | says These are real jobs. People do them at every launch.
+picture 22-red-light.jpg step red-light next hold | says That is Kestrel, calling again from space.
+picture 23-red-light-after-wait.jpg step red-light next hold | says That is Kestrel, calling again from space.
+waited 30 s on red-light: the words did not change
+picture 24-mars.jpg step up next (none) | says That is Kestrel, calling again from space.
+picture 25-rising.jpg step up next (none) | says That is Kestrel, calling again from space.
+picture 26-world.jpg step up next (none) | says That is Kestrel, calling again from space.
+picture 27-space.jpg step up next (none) | says That is Kestrel, calling again from space.
+picture 28-end.jpg step end next finish | says You built a city, you brought it to life, and you made its first rocket safe to fly. The next chapter is up there.
+counts {"moveOn":6,"nexts":2,"decisions":5,"longestWait":6,"firstAction":37}
+record {"notesRead":true,"quiz":[{"question":"engine","first":1},{"question":"shake","first":0},{"question":"count","first":1}],"seen":true}
+picture 29-world-map.jpg step  next 7Festival FrenzyNext | says This is the whole world. The bright towns are finished. Click a town's sign to go there.
+sheet /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/6-closing/pictures/play-sample-1280x720-20261216-041938/sheet.jpg pictures 29 errors 0

@@ -1,0 +1,13 @@
+{
+ "results": {
+  "0-opening": {
+   "minutes": 1.6,
+   "levelChecks": 2
+  }
+ },
+ "problems": [],
+ "levelFindings": [
+  "0-opening: 2 things found by the level's own checks: told1: Marla is 214 px (at least 300) / told1: Finn is 152 px (at least 220)"
+ ],
+ "pageErrors": 0
+}

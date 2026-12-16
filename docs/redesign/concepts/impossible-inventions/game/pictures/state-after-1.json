@@ -1,0 +1,9 @@
+{
+ "instruct:seen:inventions.brief.told": "1",
+ "inventions.game.v1": "{\"done\":[0,1]}",
+ "inventions.ride.seen": "1",
+ "instruct:seen:inventions.opening.told": "1",
+ "inventions.v1": "{\"mark\":{\"paint\":\"teal\",\"stamp\":\"cog\"},\"brief\":{\"who\":\"pickle\",\"need\":\"loft\",\"rules\":[\"gentle\",\"quiet\",\"stairs\"],\"seen\":[\"pickle\",\"nanDot\",\"vetCard\",\"soup\",\"bao\"],\"pulls\":7,\"first\":{\"rules\":[],\"sample\":\"rocketKennel\"},\"last\":{\"rules\":[\"gentle\",\"quiet\",\"stairs\"],\"sample\":\"skySausage\"},\"samples\":[{\"rules\":[],\"sample\":\"rocketKennel\"},{\"rules\":[\"fast\"],\"sample\":\"rocketKennel\"},{\"rules\":[\"fast\",\"gentle\"],\"sample\":\"rocketPillow\"},{\"rules\":[\"gentle\",\"quiet\"],\"sample\":\"magicCarpet\"},{\"rules\":[\"gentle\",\"quiet\",\"stairs\"],\"sample\":\"skySausage\"}]}}",
+ "inventions.discovery.v1": "{\"v\":1,\"got\":{\"brief.need\":1,\"brief.compare\":1,\"brief.solvable\":1},\"card\":0,\"told\":0}",
+ "instruct:seen:inventions.brief.rules.told": "1"
+}

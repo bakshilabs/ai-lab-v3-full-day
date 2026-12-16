@@ -1,0 +1,166 @@
+  start-1: step=pages clock=15:30 next=["Next"] say="(bubble) The snow is back and the light is going. Tally will be busy."
+  start-2: step=pages clock=15:30 next=["Next"] say="(bubble) Remember, Commander: go ahead, look first, or change it."
+  start-3: step=pages clock=15:30 next=["Next"] say="Two rooms have a slip from Tally. Click a room to go in."
+  start-4: step=pages clock=15:30 next=["Next"] say="When you are ready, the button under the clock lets a quarter of an hour pass."
+  station: step=station clock=15:30 next=[] say="Two rooms have a slip from Tally. Click a room to go in."
+  w10: step=station clock=15:30 next=[] say="Nothing happens there, but a room with a fluttering flag has something waiting in it."
+  room-call: step=room clock=15:30 next=["Send Trundle to the school hall with soup for the twelve residents."] say="Remember, Commander: go ahead, look first, or change it."
+  slip-a: step=slip clock=15:30 next=["Send Trundle to the school hall with soup for the twelve residents."] say="Remember, Commander: go ahead, look first, or change it."
+  ok: a slip lay open for 60 seconds and the clock stayed at 15:30
+  source-a: step=slip clock=15:30 next=["Send Trundle to the school hall with soup for the twelve residents."] say="Remember, Commander: go ahead, look first, or change it."
+  a-spike: step=room clock=15:30 next=["Back to the whole station"] say="When you are ready, the button under the clock lets a quarter of an hour pass."
+  station-after-a: step=station clock=15:30 next=["the vehicle bays"] say="One room has a slip from Tally. Click the room to go in."
+  room-bays: step=room clock=15:30 next=["Send the plough to grit Town Road before dark."] say="Remember, Commander: go ahead, look first, or change it."
+  b-spike: step=room clock=15:30 next=["Back to the whole station"] say="The plough will go out when the quarter passes."
+  b-taken-back: step=room clock=15:30 next=["Send the plough to grit Town Road before dark."] say="The plough will go out when the quarter passes."
+  ok: the answer to b was taken back
+  bays-answered: step=room clock=15:30 next=["Back to the whole station"] say="The plough will go out when the quarter passes."
+  quarter: step=station clock=15:30 next=["Let a quarter of an hour pass"] say="When you are ready, the button under the clock lets a quarter of an hour pass."
+  q1-passing: step=passing clock=15:30 next=[] say="When you are ready, the button under the clock lets a quarter of an hour pass."
+  c-slip: step=slip clock=15:45 next=["Send the truck crew to Mill Pond at once."] say="Scout is very sure. Juno’s note is on the desk too."
+  c-spike: step=room clock=15:45 next=["Back to the whole station"] say="When you are ready, the button under the clock lets a quarter of an hour pass."
+  d-slip: step=slip clock=15:45 next=["Send the medic van to 3 Pine Row so that Nurse Lin can check on Mr Ade. Hillside Lane is open."] say="Remember, Commander: go ahead, look first, or change it."
+  d-spike: step=room clock=15:45 next=["Back to the whole station"] say="When you are ready, the button under the clock lets a quarter of an hour pass."
+  q2-passing: step=passing clock=15:45 next=[] say="When you are ready, the button under the clock lets a quarter of an hour pass."
+  e-slip: step=slip clock=16:00 next=["This report is about hens. It can wait until tomorrow."] say="Tally filled in this card from the word ‘hens’. Sam wrote down what Eli said."
+  slip-note: step=slip clock=16:00 next=["This report is about hens. It can wait until tomorrow."] say="Tally filled in this card from the word ‘hens’. Sam wrote down what Eli said."
+  e-note: step=slip clock=16:00 next=["This report is about hens. It can wait until tomorrow."] say="Tally filled in this card from the word ‘hens’. Sam wrote down what Eli said."
+  e-change: step=change clock=16:00 next=["This report is about hens. It can wait until tomorrow."] say="Tally filled in this card from the word ‘hens’. Sam wrote down what Eli said."
+  e-spike: step=room clock=16:00 next=["Back to the whole station"] say="When you are ready, the button under the clock lets a quarter of an hour pass."
+  q3-passing: step=passing clock=16:00 next=[] say="When you are ready, the button under the clock lets a quarter of an hour pass."
+  barrier: step=quarter-1615 clock=16:15 next=["Next"] say="Something has changed. Captain Ife has put something on the Snow Table."
+  room-map: step=room clock=16:15 next=["Send the school bus down Farm Lane to take the eight children home."] say="Remember, Commander: go ahead, look first, or change it."
+  slip-changed: step=room clock=16:15 next=["Send the school bus down Farm Lane to take the eight children home."] say="Remember, Commander: go ahead, look first, or change it."
+  g-slip: step=slip clock=16:15 next=["Send the school bus down Farm Lane to take the eight children home."] say="Remember, Commander: go ahead, look first, or change it."
+  g-change: step=change clock=16:15 next=["Send the school bus down Farm Lane to take the eight children home."] say="Remember, Commander: go ahead, look first, or change it."
+  h-slip: step=slip clock=16:15 next=["Send the plough to the bridge hill."] say="Remember, Commander: go ahead, look first, or change it."
+  h-spike: step=room clock=16:15 next=["Back to the whole station"] say="The plough will go out when the quarter passes."
+  q4-passing: step=passing clock=16:15 next=[] say="When you are ready, the button under the clock lets a quarter of an hour pass."
+  i-slip: step=slip clock=16:30 next=["Send the truck crew to Mr Finch at once."] say="Remember, Commander: go ahead, look first, or change it."
+  i-change: step=change clock=16:30 next=["Send the truck crew to Mr Finch at once."] say="Remember, Commander: go ahead, look first, or change it."
+  i-spike: step=room clock=16:30 next=["Back to the whole station"] say="When you are ready, the button under the clock lets a quarter of an hour pass."
+  j-slip: step=slip clock=16:30 next=["Fill the truck with fuel before night."] say="Remember, Commander: go ahead, look first, or change it."
+  j-spike: step=room clock=16:30 next=["Back to the whole station"] say="When you are ready, the button under the clock lets a quarter of an hour pass."
+  q5-passing: step=passing clock=16:30 next=[] say="When you are ready, the button under the clock lets a quarter of an hour pass."
+  k-slip: step=slip clock=16:45 next=["Someone may have wandered out into the snow. Send Scout and the truck crew to search."] say="Remember, Commander: go ahead, look first, or change it."
+  k-spike: step=room clock=16:45 next=["Back to the whole station"] say="When you are ready, the button under the clock lets a quarter of an hour pass."
+  l-slip: step=slip clock=16:45 next=["Bring Scout in for the night. Light the road lamps and the beacon."] say="Remember, Commander: go ahead, look first, or change it."
+  l-spike: step=room clock=16:45 next=["Back to the whole station"] say="When you are ready, the button under the clock lets a quarter of an hour pass."
+  q6-passing: step=passing clock=16:45 next=[] say="When you are ready, the button under the clock lets a quarter of an hour pass."
+  last-flag: step=last clock=17:00 next=[] say="One room has a slip from Tally. Click the room to go in."
+  k-back: step=room clock=17:00 next=["Someone may have wandered out into the snow. Send Scout and the truck crew to search."] say="Remember, Commander: go ahead, look first, or change it."
+  k-back-slip: step=slip clock=17:00 next=["Someone may have wandered out into the snow. Send Scout and the truck crew to search."] say="Remember, Commander: go ahead, look first, or change it."
+  last: step=last clock=17:00 next=["See the evening from the tower"] say="When you are ready, the button under the clock takes you up to the tower."
+  [tower] nobody is speaking
+  tower: step=tower clock=17:00 next=[] say=""
+  [result-places] nobody is speaking
+  result-places: step=result clock=17:00 next=[] say=""
+  result: step=result clock=17:00 next=["Next"] say="Ten of the twelve went as they should. Pop Harris waited until 16:30, because the truck crew were at the snowm"
+  ok: the first evening: 10 on time, 1 late, 1 wrong, Pop at 16:30
+  ok: the cards say the same
+  marks: step=marks clock=17:00 next=["Run the evening again"] say="Ten of the twelve went as they should. Pop Harris waited until 16:30, because the truck crew were at the snowm"
+  [inspect-snowman] overlaps: [ '.cc-cards over .cc-sheet' ]
+  inspect-snowman: step=inspect clock=17:00 next=["Run the evening again"] say="Ten of the twelve went as they should. Pop Harris waited until 16:30, because the truck crew were at the snowm"
+  [inspect-pop] overlaps: [ '.cc-cards over .cc-sheet' ]
+  inspect-pop: step=inspect clock=17:00 next=["Run the evening again"] say="Ten of the twelve went as they should. Pop Harris waited until 16:30, because the truck crew were at the snowm"
+  [log] overlaps: [ '.cc-cards over .cc-sheet' ]
+  log: step=log clock=17:00 next=["Run the evening again"] say="Ten of the twelve went as they should. Pop Harris waited until 16:30, because the truck crew were at the snowm"
+  again: step=again clock=15:30 next=["Next"] say="Let us go back to half past three. The same slips will come. This time each quarter passes twice as fast."
+  again-station: step=station clock=15:30 next=[] say="Two rooms have a slip from Tally. Click a room to go in."
+  c-look-slip: step=slip clock=15:45 next=["Send the truck crew to Mill Pond at once."] say="Remember, Commander: go ahead, look first, or change it."
+  c-look-spike: step=room clock=15:45 next=["Back to the whole station"] say="When you are ready, the button under the clock lets a quarter of an hour pass."
+  c-back-slip: step=slip clock=16:00 next=["Send the truck crew to Mill Pond at once."] say="Remember, Commander: go ahead, look first, or change it."
+  c-back-change: step=change clock=16:00 next=["Send the truck crew to Mill Pond at once."] say="Remember, Commander: go ahead, look first, or change it."
+  c-back-spike: step=room clock=16:00 next=["Back to the whole station"] say="When you are ready, the button under the clock lets a quarter of an hour pass."
+  barrier: step=quarter-1615 clock=16:15 next=["Next"] say="Something has changed. Captain Ife has put something on the Snow Table."
+  result-again: step=result clock=17:00 next=["Next"] say="Twelve of the twelve went as they should."
+  ok: the second evening: 12 on time, none late, none wrong
+  slip-evening: step=result clock=17:00 next=["Next"] say="Twelve of the twelve went as they should."
+  [marks-again] overlaps: [ '.cc-marks over .cc-tries' ]
+  marks-again: step=marks clock=17:00 next=["Finish"] say="Twelve of the twelve went as they should."
+  [first-try] overlaps: [ '.cc-marks over .cc-tries' ]
+  first-try: step=marks clock=17:00 next=["Run the evening again"] say="Ten of the twelve went as they should. Pop Harris waited until 16:30, because the truck crew were at the snowm"
+  end-ife: step=end clock=17:00 next=["Next"] say="(bubble) Tally printed twelve plans in an hour and a half. I could not have done that. But Tally did not decid"
+  end-florence: step=end clock=17:00 next=["Next"] say="Every crew went where it was needed, and in good time."
+  end-hill: step=end clock=17:00 next=["Next"] say="Look down the hill. Somebody is coming up with lanterns."
+  end: step=end clock=17:00 next=["Play again"] say="Look down the hill. Somebody is coming up with lanterns."
+  step end counts {"moveOn":15,"decisions":30,"pages":12,"longestWait":8.3,"firstAction":3.4}
+  discoveries command.note, command.changed, command.evening
+  record {"answers":{"a":{"answer":"go","then":null,"at":"15:30"},"b":{"answer":"go","then":null,"at":"15:30"},"c":{"answer":"look","then":"stand","at":"16:00"},"d":{"answer":"go","then":null,"at":"15:45"},"e":{"answer":"change","then":"truck","at":"16:00"},"f":{"answer":"go","then":null,"at":"16:00"},"g":{"answer":"change","then":"mill","at":"16:15"},"h":{"answer":"go","then":null,"at":"16:15"},"i":{"answer":"change","then":"tomorrow","at":"16:30"},"j":{"answer":"go","then":null,"at":"16:30"},"k":{"answer":"look","then":"nosearch","at":"16:45"},"l":{"answer":"go","then":null,"at":"16:45"}},"last":{"onTime":12,"late":0,"wrong":0,"popAt":"16:15","marks":["tick","tick"]},"tries":2,"first":{"onTime":10,"late":1,"wrong":1,"popAt":"16:30","marks":["tick","dash"]}}
+  ok: the three discoveries came in the order note, changed, evening
+3.9s start-1
+5.0s start-2
+5.7s start-3
+6.4s start-4
+7.3s station
+8.1s w10
+9.8s room-call
+10.8s slip-a
+71.8s source-a
+73.5s a-spike
+75.1s station-after-a
+76.8s room-bays
+78.8s b-spike
+79.9s b-taken-back
+81.9s bays-answered
+83.5s quarter
+85.7s q1-passing
+90.4s c-slip
+91.6s c-spike
+95.7s d-slip
+96.9s d-spike
+100.6s q2-passing
+105.3s e-slip
+107.2s slip-note
+107.2s e-note
+108.3s e-change
+109.4s e-spike
+118.3s q3-passing
+122.8s barrier
+125.4s room-map
+127.3s slip-changed
+128.3s g-slip
+129.3s g-change
+134.6s h-slip
+135.7s h-spike
+139.4s q4-passing
+144.1s i-slip
+145.1s i-change
+146.2s i-spike
+150.4s j-slip
+151.6s j-spike
+155.2s q5-passing
+160.0s k-slip
+161.1s k-spike
+165.3s l-slip
+166.4s l-spike
+170.1s q6-passing
+172.2s last-flag
+174.0s k-back
+174.9s k-back-slip
+178.5s last
+182.1s tower
+185.7s result-places
+187.7s result
+189.7s marks
+191.0s inspect-snowman
+192.2s inspect-pop
+193.3s log
+196.5s again
+197.5s again-station
+212.9s c-look-slip
+214.0s c-look-spike
+225.7s c-back-slip
+226.7s c-back-change
+227.8s c-back-spike
+245.3s barrier
+298.6s result-again
+299.5s slip-evening
+301.5s marks-again
+302.7s first-try
+307.6s end-ife
+308.5s end-florence
+309.5s end-hill
+311.1s end
+sheet /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/5-crisis-command/pictures/r3/sheet.jpg 74 pictures
+5 problems

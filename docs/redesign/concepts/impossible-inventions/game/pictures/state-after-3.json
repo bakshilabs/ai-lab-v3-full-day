@@ -1,0 +1,11 @@
+{
+ "instruct:seen:inventions.brief.told": "1",
+ "instruct:seen:inventions.opening.told": "1",
+ "inventions.discovery.v1": "{\"v\":1,\"got\":{\"brief.need\":1,\"brief.compare\":1,\"brief.solvable\":1,\"storm.reject\":1,\"storm.combine\":1,\"storm.assume\":1,\"build.inspect\":1,\"build.test\":1,\"build.revise\":1},\"card\":0,\"told\":0}",
+ "inventions.game.v1": "{\"done\":[0,1,2,3]}",
+ "instruct:seen:inventions.build.told": "1",
+ "inventions.ride.seen": "1",
+ "inventions.v1": "{\"mark\":{\"paint\":\"teal\",\"stamp\":\"cog\"},\"brief\":{\"who\":\"pickle\",\"need\":\"loft\",\"rules\":[\"gentle\",\"quiet\",\"stairs\"],\"seen\":[\"pickle\",\"nanDot\",\"vetCard\",\"soup\",\"bao\"],\"pulls\":7,\"first\":{\"rules\":[],\"sample\":\"rocketKennel\"},\"last\":{\"rules\":[\"gentle\",\"quiet\",\"stairs\"],\"sample\":\"skySausage\"},\"samples\":[{\"rules\":[],\"sample\":\"rocketKennel\"},{\"rules\":[\"fast\"],\"sample\":\"rocketKennel\"},{\"rules\":[\"fast\",\"gentle\"],\"sample\":\"rocketPillow\"},{\"rules\":[\"gentle\",\"quiet\"],\"sample\":\"magicCarpet\"},{\"rules\":[\"gentle\",\"quiet\",\"stairs\"],\"sample\":\"skySausage\"}]},\"storm\":{\"flaps\":[\"rocketKennel\",\"skySausage\",\"muncher\",\"bucketHoist\"],\"stamps\":{\"rocketKennel\":[\"quiet\"],\"boing\":[\"gentle\"],\"muncher\":[\"stairs\"]},\"rail\":[\"pod\",\"balloons\",\"basket\",\"strap\",\"crawler\",\"tub\",\"cushion\",\"hoist\"],\"out\":[\"boing\",\"rocketKennel\"],\"first\":{\"rail\":[\"pod\",\"balloons\",\"basket\",\"strap\",\"crawler\",\"tub\",\"cushion\",\"hoist\"],\"out\":[\"boing\",\"rocketKennel\"]}},\"build\":{\"wayUp\":\"hoist\",\"seat\":\"pod\",\"extras\":[\"strap\"],\"name\":[\"Sausage\",\"Lift\"],\"tries\":3,\"first\":{\"wayUp\":\"balloons\",\"seat\":\"basket\",\"extras\":[],\"crosses\":[\"lift\"]},\"last\":{\"wayUp\":\"hoist\",\"seat\":\"pod\",\"extras\":[\"strap\"],\"crosses\":[]}}}",
+ "instruct:seen:inventions.storm.told": "1",
+ "instruct:seen:inventions.brief.rules.told": "1"
+}

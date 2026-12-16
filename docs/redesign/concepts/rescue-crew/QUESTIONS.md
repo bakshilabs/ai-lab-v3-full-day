@@ -35,3 +35,137 @@ Where the plan was silent or could not be followed exactly, the builder of the s
 16. **Tally's dial.** Tally's gauge is round with a needle, so at a glance it looks a little like a clock face. It is a gauge, not a clock, so the digital clock rule does not apply, but the director may prefer a bar.
 
 17. **The sample pictures of the final round were not rendered.** The Mac refused the last render command (see `HANDOVER.md`, item 3). The newest pictures are in `pictures/test4/`, made before the last changes to the cameras, the people's places, the haze, the snowflakes and the tower windows, and the cards sample has never been rendered.
+
+## The Big Snow (levels/0-the-big-snow), from its builder
+
+Where the brief is silent, the builder chose the smallest thing that keeps the level moving. Each choice can be changed.
+
+1. **Cream scarves before a colour is chosen.** The crew wear cream scarves until the child picks a flag, and then the scarves take the crew's colour.
+2. **Florence's step-4 sentence** shows after the child clicks a badge, not when the badges appear.
+3. **The plough's flag** does not take the Smart Port colour; it stays the station's own colour.
+4. **A game played part-way through opens on the world map,** because the valley map is not joined to the game yet.
+5. **The pond's little flag** stands in the middle of the telescope's view of the pond, because the brief does not say where on the ice it stands.
+6. **The dive from the map fades into the valley at dusk,** rather than flying all the way down.
+7. **The snow in the yard** is a separate layer that grows during the night, so that the morning yard is deep in snow.
+8. **The eye in the tower is higher than a child's,** so that the camera sees over the window sill.
+9. **The stove is out of view** in the tower room, because the room's camera looks out of the window.
+10. **The telescope's round view sits at the upper right** (at about 55 percent of the screen's width), not the upper middle, so that it does not cover Ife. It covers the bridge flag's ring, which sits underneath it.
+11. **The five flags are a column at the left of the screen,** not flags hung on hooks in the 3D room.
+12. **The bakery's source line has no small picture,** because the brief names none.
+13. **The source cards show the times "18:00" and "6:00".**
+14. **"Take a photograph" is not offered during the try-it page;** the child presses "Next" first. The level therefore counts more page presses (11) than the brief's seven.
+15. **The station's flagpole** stands to the east of the station, turned so that its cloth faces the tower room.
+16. **The badges** sit at the left of the sill, beside the flags.
+17. **The last button, when the level is opened on its own,** goes to `../1-triage-desk/index.html`.
+
+## Triage Desk (levels/1-triage-desk), from its builder
+
+Where the brief was silent, the builder chose the smallest thing. Each choice is listed here so that the director can keep it or change it.
+
+1. **Ringing back B and D on the second morning.** The sample path rings back B and D after "Try the morning again", but step 10 says the answers learned in the first morning stay on the cards. After the sample's first morning, B and D have no question marks left, so the tokens go back to the rack and Florence says W7 ("...click a token or a card."). Only the tree (E) has its own sentence from Sam. Which should win: the sample path or step 10?
+2. **"Start over" (W84).** WORDS-NEEDED describes W84 as starting the level again, but the brief uses it for taking all six cards back to the desk. The builder used it for the cards, as the brief says.
+3. **When the third discovery is given.** `triage.need` is given at the result when 3 Pine Row and Brook House are both on the Now rail and both cards were without question marks when the crew left (rung back, or learned on an earlier morning).
+4. **The Day Book lines.** The level writes one line for each place in the order reached: `{ time, answer: null, about: <letter> }`. The brief names the Day Book but not its fields.
+5. **Where Mr Finch's car stands for its round picture.** Bea's car is moved to the edge of Eco Town for that picture and put back afterwards; the map has no drive for Mr Finch.
+6. **Mr Ade's ring-back.** The answer is shown with Mr Ade's own portrait, because the sensor lamp has no caller.
+7. **The look of the six ringing things.** The shared station's telephones, radio and lamps are small and plain. The level stands them where their cards will lie and sizes each to about 104 pixels wide; the three on the step read as telephones, but the radio and the two lamps close to the seat look like dark boxes with brown domes. The shared valley could give them more shape.
+8. **The tries buttons.** Each earlier try is a small still yellow button with a drawing of its three rails; its rails are shown as six small cards, with 3 Pine Row and Brook House in a warm colour. The brief does not say how the rails are drawn.
+9. **Blankets.** Brook House's "blankets" state cannot be shown in the round picture because the shared people have no blanket; the lounge is only darker.
+10. **The rails frame.** The level hangs its cards on a frame of its own on the page at the right of the picture (400 pixels wide), and hides the shared 3D rails, because the cards must be read on the rails.
+
+## Search Drone (levels/2-search-drone), from its builder
+
+Where the brief was silent, the builder chose the smallest thing. Each choice is listed here so that the director can keep it or change it.
+
+1. **The flying camera.** Scout is seen from behind and above, about 22 degrees down, 27 units back and turned 13 degrees, and Scout's model is drawn 2.3 times its size so that it reads at that distance.
+2. **Heron Hut is the level's own.** The shared valley had no hut at mark 3, so the level builds one (stepped roof with snow, chimney, a lit window, three pairs of boots and a sledge by the door). It also adds the deer, the heron by the warm pipe, the scarecrows and compost heap, and Jas and Ravi's sledge.
+3. **The rings over the marks** are page elements placed over the 3D picture. When a mark is behind a hill or a building (tested against the scene every few frames) or off the picture, its ring becomes a yellow arrow along the bottom edge. Mark 4's ring is still drawn over a building near the car park in the opening view, because that building is not caught by the test.
+4. **Lines over the trees.** Scout's order line, the footprints line and the tracks on the result map are drawn over the trees so that they can be seen, except the footprints line on the ground. The sled team's tracks are in the crew's colour from the record.
+5. **Stop times on the result map** are the time the team arrived at each place (the time it was back, less half the trip).
+6. **The heat picture stays on during the sled team's trips** if the child had it on when they pressed "Send the sled team here".
+7. **The footprints ring** shows in both the camera picture and the heat picture.
+8. **The photographs** are pinned down the left of the screen as small pictures. Only the newest one shows its line of words; the others show theirs when the pointer is over them.
+9. **"Change the order"**, the third answer on the slip, needed a step in the shared `valley/day.js` (`{ change: n }`); see the report.
+10. **The family scene.** The family stand in front of the door and the sled team stops beside them, seen from a little higher than the low look at the hut. This was the last change and has not been seen in a picture (see HANDOVER.md).
+11. **The end.** The camera looks at Grandma Bea's car, with Bo moved beside it, before the last button.
+
+## Resource Board (levels/3-resource-board), from its builder
+
+Where the brief was silent, the builder chose the smallest thing. Each choice is listed here so that the director can keep it or change it. None of them has been seen in a picture yet (see HANDOVER.md).
+
+1. **The camera** is the valley's own Map Room camera, unchanged. With it the Snow Table's white land is seen as a trapezium, narrow at the back and wide at the front, about 150 pixels deep, which is less than the brief's 360. The five places therefore stand in one row across the middle of the land, about 160 pixels apart, which bends the true map as the brief allows. `?cam=` moves the camera a little for checking only.
+2. **The school hall** stands at the wide front right corner of the model, not in the row, because a sixth place in the row would leave the docks of neighbouring places touching. It and its groove are hidden in the first hour.
+3. **The model buildings are the level's own:** small block models of Brook House (its windows cold until fuel comes), the bridge with the milk lorry, two cars and a drift (which clears), 3 Pine Row with Mr Ade's battery, the pavilion, the barn and farmhouse with six sheep (the roof whole, bent in the middle or down at one corner) and the school hall (its windows light up). The Snow Table's own tiny houses and road grooves are hidden, because they stand where the true map has them and would be mistaken for the places; its land, river and little firs are kept, and each place gets a short groove to its docks.
+4. **The crew stand where the valley puts them** for the Map Room, with Bo and Nurse Lin on the camera's left of Captain Ife and Kofi and Juno on her right; the brief says "on her left", which may mean her own left.
+5. **The truck's person is Captain Ife.** The brief says the truck is "the crew of four", who are not at the table, so Captain Ife speaks for them ("The truck cannot cross the fields.") and looks at the truck when it is lifted.
+6. **A dock is yellow** for every place where the piece does something, including a comfort (the medic van at Brook House, Scout at the pavilion) and the plough at 3 Pine Row, which only opens the lane; it is plain wood where the piece can only watch (Scout at Brook House, the bridge hill and the farm). Putting Scout on a plain dock brings Juno's bubble with its two buttons; putting any other piece on a plain dock sends it back with its person's sentence.
+7. **Two pieces at one dock:** a piece put on a dock that is taken sends the piece already there back to the tray.
+8. **"Start the hour"** appears when three pieces stand on the model in the first hour, and when one piece does in the second hour (the brief gives the number only for the first hour; in the second hour only four pieces can be used and the sample path places two).
+9. **In the second hour** the pieces go back to the tray (Trundle to its charging stand) and only the places that waited and the school hall have docks. The need cards of the places that waited stay on the shelf with their tag, and the other places show only their flags.
+10. **The underside** shows above the piece as a panel of pale wood, with the piece's one line and small pictures of the places where its dock would be yellow. Only one piece is turned over at a time.
+11. **The waiting shelf** is a column at the left edge of the picture, not on the table's own edge, which is not in the picture. Its cards are small (a picture of the place, its name and the first window), with the tag "Waited one hour" in the second hour, Mrs Kaur's line on 3 Pine Row's card when she fitted the battery, and the farm's roof line in the second hour.
+12. **Florence's sentence after the hour** is held; Captain Ife's sentence at "told" is shown in her bubble and held. The facts and the mark stand at the top left beside the shelf, and the round pictures open at the top right.
+13. **"Compare two plans"** opens over the picture with two small drawn models, each made of small pictures of the places, the pieces under them, a flag where a place was helped and its own small waiting shelf. The second model starts at Tally's plan in the first hour, and the two small yellow arrows go through Tally's plan and the earlier tries. A click on either model or outside them closes it.
+14. **The pieces' small pictures** are painted once from the valley's own machine models, on a transparent ground, and the waiting figure is one of the valley's people painted in the colours of pale wood, sitting on a stool and looking down. The figure does not hold a watch, because the valley's people have no arm the level can move.
+15. **The round pictures** are taken in the valley at the real place when the flag or figure is clicked. Who stands there follows the brief (the residents of Brook House, the drivers on the bridge hill or, after two hours, at Mrs Pell's hut with tea, Mr Ade at his door with Mrs Kaur or Scout, the three children at the pavilion, Farmer Wyn and the sheep, the school hall lit or dark).
+
+## Override Room (levels/4-override-room), from its builder
+
+Where the brief left a choice open or could not be met as written, the builder did the smallest thing and lists it here.
+
+1. **The camera and the people.** The camera stands further back than in the postcard (field of view 50) and Captain Ife, Tally and Maple stand nearer the walls, so that the paper on the table does not lie over their faces.
+2. **The wall clock moves** from the far left corner, where the slip would lie over it, to the far wall above Captain Ife. Captain Ife has no mug.
+3. **The links wrap onto two or three lines.** The brief asks for one line at 16 pixels or more; three links side by side cannot do that at about 220 pixels each. The words were kept whole and the links made taller.
+4. **The clinic's nurse and the power company** have no named person in the valley, so each has a plain portrait. The power company's answer is shown on note paper.
+5. **Mill Lane's link 2** (Bo's plough log) has no "old news" stamp, because its time comes from the child's own Triage Desk result.
+6. **Captain Ife's "Then ..." sentences** are held in her bubble until "Next" is pressed.
+7. **The result** is laid out as the slip above a row of the stamp, the fact and the round picture, not side by side; the round picture is 340 pixels across and not 420, so that it does not cover the lever.
+8. **"Finish" twice.** The summary after the third decision has its own "Finish", so the sample path has five presses of a move-on button and not four.
+9. **The play uses port 8911,** not the brief's 8915, as levels 1 to 3 do.
+10. **The reason discovery** ("You changed Tally's plan and named the report that was wrong") is given at Brook House when the first link named is a broken one; on the bridge's second try in the sample path the first link named holds, so it is not given there.
+
+## Crisis Command (levels/5-crisis-command), from its builder
+
+Where the brief left a choice open or could not be met as written, the builder did the smallest thing and lists it here.
+
+1. **People in the whole-station view are about 95 pixels tall, not 150.** The view has to hold the four rooms and the tower's clock, so the camera cannot come nearer (this is the valley's question 11 again). In every room view and in the tower the people are 300 pixels or more.
+2. **A wall clock in every room.** The brief says the time is "seen through the window" in some rooms; no window there shows the tower's clock, so small digital wall clocks were added in the Call Room, the vehicle bays and on the drone deck's wall. They all show the same time as the tower.
+3. **Trundle charges in the hall beside the bays,** and the bay board was moved a little to the east, so that Trundle, its charger and the board can all be seen from the bays' camera.
+4. **Where the vehicles are.** `day.js` gives only the truck's trips to the snowman and Pop Harris's time. The level makes the other trips from the answers: a vehicle leaves when the quarter after its answer passes and comes back one quarter later (the plough on the bridge hill and the search are away for two quarters), and Scout lifts for every look.
+5. **A slip answered in a later quarter than the one it came in** is passed to `day.js` as a look: a sound slip becomes late, and so do the hen house with the truck crew and the bus by Mill Lane. The other slips do not change. "Send Scout to look first" on the hen house counts as "Look first". "Hold it back for now" and "Keep the children at school for now" leave the slip on its clip.
+6. **The result is seen from the valley's side, nearer than the valley camera,** aimed at the middle of the twelve places, after the tower view with Captain Ife. The end goes back to the tower.
+7. **Mr Finch's drive has no place of its own** in the valley, so its ring stands at the east end of Pine Row.
+8. **The road lamps come on together,** because the valley lets a level light all its lamps at once but not one by one.
+9. **The time beside a late place** comes from `day.js` where it gives one (Pop Harris, the bus); otherwise it is the end of the quarter after the slip's final answer.
+10. **The tower's quarter button sits on the roof just under the tower,** not at its foot in the yard, so that it does not hide the rooms' door plates or the Map Room's clock.
+11. **"Change it" without words.** The brief gives the bubble's question only for the sound slips; for the other slips the person's bubble holds only the two choices.
+12. **At 17:00 a slip still waiting** (the look at Brook House comes back at 17:00) gets the same warning as an unanswered quarter before the tower opens.
+
+## Lanterns on the Hill (levels/6-lanterns-on-the-hill)
+
+Where the brief left a choice open, the builder did the smallest thing and lists it here.
+
+1. **The small pictures on the debrief cards, the notes page and the question sheets are drawn in the block style as flat pictures,** not taken from the 3D valley. Only the picture of the valley at night is a real capture of the valley.
+2. **The crew stand in a ring of their own round the brazier,** open towards the camera, instead of at their usual places in the yard, so that their faces are large enough and the Day Book on the crate can be seen.
+3. **The three need cards in question 2 stand in the order the calls came in** (A, D, C).
+4. **Florence's answer W34 in question 2** is used whenever the child's first round had the crew reach Mr Ade.
+5. **The "What you did" card when there is no day book** names Crisis Command as the level to play.
+6. **The button "Florence has three questions" keeps its words** even when fewer questions are asked (when a level was not played). Only the lead-in changes.
+7. **The override line on the notes page** takes its time from the decision record of Crisis Command.
+8. **The emblem on the Day Book's cover** is redrawn as a flat picture from the crew's emblem (snowflake, paw and lantern).
+9. **The three jobs show by themselves after "Say good night",** without a further press, and each sign stands near its person; the row of signs is pushed apart so that no sign covers another.
+10. **The sentence about the card still lying face down** is shown together with Florence's good night, as one held moment, when the fact card stayed closed.
+11. **The small pictures stand centred in their cards with a margin,** because the edit that would have made them fill the card was refused by the Mac's safety check (see HANDOVER.md).
+
+## The joined game (game)
+
+Where the direction left a choice open, the builder of the joined game did the smallest thing and lists it here.
+
+1. **The signboards on the valley map stand at chosen places on the screen,** found once by pointing from the camera onto the ground, because posts placed at the buildings bunched together round the station and their names covered one another. Each board turns to face the camera.
+2. **The opening has its own signboard on the valley map,** so seven boards stand there, although the direction lists six levels for the map. The opening's board leads back into the opening, which starts at the world map once the crew is chosen.
+3. **The Day Book stand on the valley map is not built.** The closing's Day Book is reached only inside the closing.
+4. **The marks the levels leave on the valley are simplified:** the ploughed tracks run along every road; the sled track to Heron Hut is one straight ribbon; the bench where the person who waited longest sat has no words; the lanterns stand along the hillside road.
+5. **The music of the valley map and of each level** is taken from the four pieces the owner chose for Eco Town: the map and the opening play Flowerbed Fields; Triage Desk and Crisis Command play Summer Sunday; Search Drone and Resource Board play Summer Park; Override Room plays the eight-bit piece quietly; the closing plays Flowerbed Fields.
+6. **The last button of levels 0 to 5 inside the game says "Go on",** and the closing's last button says "Go to the world map" and goes there.
+7. **The signboards are yellow (they can be pressed) and are lit evenly,** so that they still read as yellow at night; a board that is not open yet is bare wood with snow on top.
+8. **The checks that the builder rules name for the joined game, `discoveries-check.mjs` and `quiz-check.mjs`, are not written.** The task named only `play.mjs`; the whole play checks the discoveries and the questions as it goes.

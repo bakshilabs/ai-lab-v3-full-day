@@ -1,0 +1,114 @@
+/* Navigation Malfunction's own look, on top of the level kit, the pressable kit and the discovery glass. Yellow fill only on things that can be pressed;
+   words that only tell are white with a thin dark edge and have no box (docs/redesign/CLICKABLE-AND-CLUTTER.md). The panel and the switches are laid
+   out in the design frame of scene.js (1280 by 530) and scaled with the picture by level.js. */
+#label, .top, .first, .fps { display: none !important; }
+.nm-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; }
+.nm-layer > * { pointer-events: auto; }
+.nm-layer [hidden] { display: none !important; }
+.nm-tell, .nm-label { color: #fff; text-shadow: 0 2px 0 rgba(20, 28, 48, .85), 0 0 3px rgba(20, 28, 48, .8), 0 0 1px rgba(20, 28, 48, .95); font: 800 15px/1.15 var(--ui-body, system-ui, sans-serif); pointer-events: none !important; }
+.nm-layer button { font-family: var(--ui-body, system-ui, sans-serif); }
+
+/* ---- the instrument panel: a dark steel console across the foot of the picture ---- */
+.nm-panel { position: absolute; left: 0; top: 0; transform-origin: 0 0; display: flex; align-items: flex-end; gap: 12px; padding: 12px 16px 12px; box-sizing: border-box; width: 960px; height: 158px;
+  background: linear-gradient(#2f3542, #1d222b 70%); border: 3px solid #0f141c; border-radius: 20px 20px 10px 10px; box-shadow: inset 0 2px 0 #59606e, inset 0 -6px 14px rgba(0, 0, 0, .35), 0 10px 22px rgba(0, 0, 0, .45); }
+.nm-panel::before { content: ''; position: absolute; left: 22px; right: 22px; top: 5px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, rgba(127, 216, 255, .35), transparent); }
+.nm-ins-row { display: flex; gap: 8px; align-items: flex-end; }
+.nm-ins-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.nm-ring { position: relative; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; transition: transform .18s, box-shadow .18s, filter .18s; }
+.nm-ring .face { display: block; border-radius: 50%; box-shadow: 0 0 0 4px #0f141c, 0 0 0 7px #6b7383, 0 7px 0 7px rgba(0, 0, 0, .45); transition: box-shadow .18s; }
+.nm-ring .face svg { display: block; }
+.nm-ring:hover:not(:disabled) { transform: translateY(-3px); }
+.nm-ring:hover:not(:disabled) .face { box-shadow: 0 0 0 4px #0f141c, 0 0 0 9px #9aa4b6, 0 10px 0 9px rgba(0, 0, 0, .4); }
+.nm-ring:active:not(:disabled) { transform: translateY(2px); }
+.nm-ring:disabled { cursor: default; }
+.nm-ring .tape { position: absolute; inset: -4px; pointer-events: none; display: grid; place-items: center; }
+.nm-ring .tape svg { width: 100%; height: auto; filter: drop-shadow(0 2px 1px rgba(0, 0, 0, .4)); }
+.nm-ring.taped .face { filter: saturate(.45) brightness(.8); }
+.nm-fuel { width: 92px; height: 92px; margin-bottom: 22px; }
+.nm-fuel.nudge { animation: nm-nudge .5s; }
+@keyframes nm-nudge { 30% { transform: rotate(-6deg); } 60% { transform: rotate(5deg); } }
+
+/* the tape's plate: yellow, because it can be pressed */
+.nm-plate { width: 70px; height: 70px; margin-bottom: 24px; border-radius: 16px; border: 3px solid #1f2a44; padding: 0; cursor: grab; display: grid; place-items: center;
+  background: radial-gradient(circle at 40% 30%, #ffe97a, #ffd84a 60%, #f0be1a); box-shadow: 0 6px 0 #1f2a44, 0 8px 14px rgba(0, 0, 0, .4); transition: transform .18s; }
+.nm-plate:hover:not(:disabled) { transform: translateY(-3px); }
+.nm-plate:disabled { background: #3a404c; box-shadow: inset 0 3px 6px rgba(0, 0, 0, .5); border-color: #0f141c; cursor: default; }
+.nm-plate:disabled svg { opacity: .55; }
+.nm-plate.empty svg { opacity: 0; }
+.nm-plate.lifted svg { opacity: .2; }
+
+/* the screen "Where are we?" */
+.nm-screen { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.nm-scr-pic { width: 230px; height: 120px; border-radius: 12px; overflow: hidden; background: #0b1a26; box-shadow: 0 0 0 4px #0f141c, 0 0 0 6px #59606e, inset 0 0 22px rgba(127, 216, 255, .25), 0 0 24px rgba(127, 216, 255, .18); }
+.nm-scr-pic svg { display: block; width: 100%; height: 100%; }
+
+/* the two cards and Fly under them */
+.nm-cards { display: grid; grid-template-columns: 102px 102px; grid-template-rows: auto auto; gap: 8px; align-items: end; }
+.nm-card { width: 102px; min-height: 84px; border-radius: 10px; padding: 4px 4px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; background: #fbf8f0; color: #1f2a44;
+  border: 2px solid #0f141c; box-shadow: 0 5px 0 #0f141c, 0 8px 12px rgba(0, 0, 0, .35); transform-origin: 50% 100%; }
+.nm-card .ct { font: 800 14px/1.1 var(--ui-body, system-ui, sans-serif); }
+.nm-card .cbody svg { display: block; }
+.nm-card .tape { inset: 10px -6px; }
+.nm-card.taped { filter: saturate(.6); }
+.nm-card.lifted { transform: translateY(-120px) scale(1.9); z-index: 9; box-shadow: 0 5px 0 #0f141c, 0 26px 40px rgba(0, 0, 0, .5); }
+.nm-card .clip { position: absolute; right: -10px; top: -16px; }
+.nm-card .slip { display: block; width: 90px; padding: 4px 6px; background: #ffe2d6; color: #7a1d0a; border: 2px solid #7a1d0a; transform: rotate(6deg); font: 800 11px/1.15 var(--ui-body, system-ui, sans-serif); font-style: normal; }
+.btn.nm-y { background: var(--ui-sun, #ffd257); color: #1f2a44; }
+.nm-fly { grid-column: 1 / 3; min-height: 46px; padding: 6px 14px; font-size: 19px; line-height: 1.1; white-space: normal; }
+.nm-fly:disabled { filter: saturate(.2); opacity: .6; cursor: default; }
+
+/* ---- the trouble switches above the window ---- */
+.nm-switches { position: absolute; left: 0; top: 0; transform-origin: 0 0; display: flex; gap: 18px; padding: 6px 14px 8px; border-radius: 0 0 16px 16px;
+  background: linear-gradient(#262b34, #1a1e26); border: 3px solid #0f141c; border-top: 0; box-shadow: 0 8px 16px rgba(0, 0, 0, .4); }
+.nm-switch { width: 124px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.nm-switch .tg svg { display: block; transition: transform .18s; }
+.nm-switch .tg .handle { fill: #ffd84a; stroke: #1f2a44; stroke-width: 2.4; }
+.nm-switch:hover:not(:disabled) .tg svg { transform: translateY(-2px) scale(1.06); }
+.nm-switch:disabled { cursor: default; }
+.nm-switch:disabled .tg .handle { fill: #6b7383; }
+.nm-switch.on .tg .handle { fill: #ffd84a; }
+.nm-switch.closed { opacity: .5; }
+.nm-swl { display: flex; align-items: center; gap: 4px; font-size: 14px; text-align: left; }
+.nm-swl svg { flex: none; }
+
+/* ---- Compass's sign, stickers, bubbles ---- */
+.nm-sign { position: absolute; transform: translate(-50%, -100%); max-width: 330px; padding: 0; text-align: center; color: #bff4ff; pointer-events: none !important;
+  font: 800 17px/1.2 var(--ui-body, system-ui, sans-serif); text-shadow: 0 0 8px rgba(80, 210, 255, .7), 0 2px 0 rgba(10, 20, 40, .9), 0 0 2px #0a1428; }
+.nm-sign small { display: block; font-size: 13px; color: #fff; opacity: .85; }
+.nm-sign.flash { animation: nm-flash .7s; }
+@keyframes nm-flash { 0% { opacity: 0; transform: translate(-50%, -90%); } 100% { opacity: 1; transform: translate(-50%, -100%); } }
+.nm-stickers { position: absolute; display: flex; gap: 4px; pointer-events: none !important; transform: translate(-100%, -50%); }
+.nm-stickers .stk { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #fbf8f0; box-shadow: 0 0 0 2px #1f2a44, 0 3px 4px rgba(0, 0, 0, .4); }
+.nm-bubble { position: absolute; max-width: 330px; padding: 10px 14px; border-radius: 16px; background: #fff; color: #1f2a44; font: 700 17px/1.25 var(--ui-body, system-ui, sans-serif);
+  box-shadow: 0 0 0 2px #1f2a44, 0 6px 12px rgba(0, 0, 0, .3); pointer-events: none !important; transform-origin: 0 0; z-index: 7; }
+.nm-bubble .who { display: block; font-size: 13px; font-weight: 800; opacity: .65; }
+
+/* ---- the strips by the hatch, and the big strip ---- */
+.nm-pins { position: absolute; right: 12px; top: 130px; display: flex; flex-direction: column; gap: 6px; }
+.nm-pin { display: flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 10px; border: 2px solid #1f2a44; background: #ffd84a; cursor: pointer; box-shadow: 0 4px 0 #1f2a44; }
+.nm-pin:hover { transform: translateY(-2px); }
+.nm-pin .pics { display: flex; gap: 2px; }
+.nm-strip { position: absolute; left: 50%; top: 40px; transform: translateX(-50%); width: 620px; padding: 14px 20px; background: #fbf8f0; color: #1f2a44; border-radius: 6px;
+  box-shadow: 0 0 0 2px #1f2a44, 0 18px 40px rgba(0, 0, 0, .5); z-index: 8; background-image: repeating-linear-gradient(#fbf8f0 0 33px, #e8e2d2 33px 34px); }
+.nm-strip.printing { animation: nm-print 1.4s ease-out; transform-origin: 50% 0; }
+@keyframes nm-print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+.nm-strip ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.nm-strip li { display: flex; align-items: center; gap: 10px; font: 700 17px/1.25 var(--ui-body, system-ui, sans-serif); }
+.nm-strip li svg { flex: none; }
+.nm-strip li span { flex: 1; }
+.nm-strip .mark, .nm-pin .mark { font-style: normal; font-weight: 900; font-size: 22px; width: 28px; text-align: center; }
+.nm-strip .mark.g, .nm-pin .mark.g { color: #1d7a3a; }
+.nm-strip .mark.f, .nm-pin .mark.f { color: #8a6d00; }
+
+/* ---- the tape held on the pointer, the paper Tomas hands in, the badge ---- */
+.nm-tghost { position: absolute; transform: translate(-30%, -30%) rotate(-12deg); pointer-events: none !important; z-index: 10; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .45)); }
+.nm-layer.holding .nm-ring:not(:disabled):not(.nm-fuel) { transform: translateY(-4px); }
+.nm-layer.holding .nm-ring:not(:disabled):not(.nm-fuel) .face { box-shadow: 0 0 0 4px #0f141c, 0 0 0 11px #c9d2e2, 0 12px 0 11px rgba(0, 0, 0, .35); }
+.nm-layer.holding .nm-card { transform: translateY(-6px); box-shadow: 0 0 0 5px #c9d2e2, 0 10px 0 #0f141c; }
+.nm-layer.holding, .nm-layer.holding * { cursor: grabbing; }
+.nm-paper { position: absolute; width: 44px; height: 32px; margin: -16px 0 0 -22px; background: #fbf8f0; border: 2px solid #1f2a44; border-radius: 3px; z-index: 9; pointer-events: none !important; box-shadow: 0 6px 8px rgba(0, 0, 0, .35); }
+.nm-badge { position: absolute; transform: translate(-50%, -50%); z-index: 9; pointer-events: none !important; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .5)); }
+
+/* Pause in the band */
+.btn.nm-pause { display: inline-flex; align-items: center; gap: 6px; background: var(--ui-sun, #ffd257); color: #1f2a44; min-height: 44px; padding: 4px 14px; font-size: 17px; }
+.btn.nm-pause svg { width: 16px; height: 16px; }
