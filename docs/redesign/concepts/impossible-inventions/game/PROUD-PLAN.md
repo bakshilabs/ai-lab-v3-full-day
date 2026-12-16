@@ -162,3 +162,176 @@ No other words are asked for. The sentences of the yard map, the debrief, the th
 2. **The world map after the game is finished** (`c5/022-world-world-map.jpg`). The sign of Rocket Base lies over the sign and the tick of Impossible Inventions, and the word "Next" sits on Festival Frenzy, the game before this one, because that game has not really been played on this device. This is in the shared world files and not in this game, so it is not in the plan above. My recommendation: the main session has the shared world map repaired for all the games of chapter 2, so that no sign covers another, and so that "Next" sits on the game after the last finished one.
 3. **The envelope at the very end** (`c5/021-L6-20-end.jpg`): Juno hands over an envelope that must not be opened near Florence, which points to Operation Surprise, game 9. My recommendation: keep it; it is a good reason to come back. It needs the owner's yes only because it promises a later game.
 4. **Music.** The game reuses the four pieces chosen for Eco Town. My recommendation: leave it so until the owner has played the game and can hear whether the eight-bit piece suits the tent and the dome.
+
+# Round 2
+
+Written on 16 December 2026 by a second design agent, who did not design or build the game, did not write the plan above and was given nobody's opinion of the game. I judged round 1 from the contact sheet of the whole play after it (`pictures/pr-w1/sheet.jpg`, 189 pictures), from forty-five pictures at full size (every picture the builder names as "after" for an item, and at least four from every level), from "Round 1 carried out" in `NOTES.md`, from the builder's seven questions in `../QUESTIONS.md`, and from the code where an item needed exact names. Unless another folder is named, a picture named `L5/25-end.jpg` or `020-L6-02-ride.jpg` is in `game/pictures/pr-w1/`.
+
+The pictures were made in the cloud without a graphics card. I have not counted missing soft shadows, flat lantern shapes or long timings as faults. I could not judge, and do not guess at: how smooth the movement is, the sounds and the music, whether everything answers the pointer like a toy, the size 1366 by 768, and whether each discovery slip rises at its moment in Idea Storm and Frankenstein Builder (I saw slips only in Crash Test and Inventor Showdown).
+
+The rules at the top of this plan ("How the builder must use this plan") hold for round 2 without change. Where an item below gives a different number from the plan above for the same thing, the number below is the one to build. This is the last round. It is cut to what a child would notice and to about three hours of work on a slow machine, so a builder who runs out of time stops after the last finished item and reports; no item may be left half built.
+
+## Round 2, part 1. Was each round 1 item done?
+
+| Item | Done? | What the pictures show |
+|---|---|---|
+| 1 Showdown, the ride on the real tower | Yes, with one thing left | The tower fills the height, the clock reads "18:30", and the seat is about 340 pixels wide half-way up and at the top (`L5/01-open.jpg`, `L5/02-ride1-half.jpg`, `L5/03-ride1-top.jpg`, `L5/25-end.jpg`). Left: Pickle is shut inside the kennel pod, so the child watches a box go up; and Florence's band still says "Press the starter" during the ride. The failure of the rockets is shown as Tin Pickle lying in the safety net with two crosses on the card (`L5/10-ride-rockets-fail.jpg`); it can be understood, though the sign and a flower tub are cut by the edges. |
+| 2 Prize-Giving, Pickle's ride to bed | Yes, with the same thing left | Night, stars, the lantern's ring, the seat large beside the lit loft window, and Pickle on the balcony about 250 pixels long (`019-L6-01-open.jpg`, `020-L6-02-ride.jpg`, `021-L6-03-after-ride.jpg`). Left: Pickle cannot be seen before the press or during the ride, he stands with his tail to the child at the loft, and the band still says "Click the lantern" during the ride. |
+| 3 Showdown, no cross that is no longer true | Yes | `L5/13-took-off.jpg` to `L5/25-end.jpg` on the contact sheet, and `L5/23-fizz-tied.jpg` and `L5/25-end.jpg` at full size. |
+| 4 Discoveries of Idea Storm and Frankenstein Builder | Partly proved | The white square at the bottom right of Frankenstein Builder now carries words (`L3/10-tag-join.jpg` on the sheet). I could not find a picture of a slip rising in Idea Storm. |
+| 5 Idea Storm, the child at the table | Yes | The idea in front is about 300 pixels tall, Juno faces the child, and the kept parts hang on the hooks at the end (`../levels/2-idea-storm/pictures/pr5-b/08-judge.jpg`, `12-stamp-quiet.jpg`, `24-end.jpg`). New fault: on the first two instruction pages the dashed ring is larger than the picture and runs across Florence's words (`pr5-b/04-storm.1.jpg`). |
+| 6 Crazy Brief | Yes | Pickle is whole with his face to the child, the rings lie on the ground, Juno and Ms Fizz both show, and no tickets hang in the look-round step (`../levels/1-crazy-brief/pictures/pr6-b/03-open.3.jpg`, `07-pickle.jpg`, `26-end.jpg`). Small things left: the lowest ticket touches the band, and Popper's "Before" and "Now" cards lie over each other (`pr6-b/18-clash.jpg`, `24-full.jpg`). |
+| 7 The yard map as a place | Yes | Sky, horizon, rocket, the tower with its clock, strong colours at every hour (`pictures/pr7-a/01-map-0.jpg`, `04-map-6.jpg`, `017-game-map-after-5.jpg`). |
+| 8 The close look at the brief card | Yes for the card | `pictures/pr8-t3/02-close-board.jpg` can be read. The wall has a person in front of a drawing and the prototype is about 100 pixels across (`pr8-t3/11-close1.jpg`, `12-close2.jpg`). During a close look Florence still says "Click its banner" although no banner is shown, and nothing says how to go back. |
+| 9 Crash Test, the watchers | Not done | Gus, Nan Dot, Juno and Pickle still lean, Nan Dot's face is behind the "Ride" card, and Pickle is cut by the right edge (`L4/05-ride-result.jpg`, `L4/22-tested.jpg`). |
+| 10 A slip whole and covering nothing | Yes where seen | `L4/08-rainfail.jpg`, `L4/16-label.jpg`, `L4/22-tested.jpg`, `L5/08-check-juno.jpg`, `L5/25-end.jpg`. |
+| 11 Frankenstein Builder, faces, labels, last picture | Not done | Nan Dot is a plum back with no face, Pickle is seen from behind, the names on the pegboard run into the row below and the lowest are cut, a bubble covers the brief card, and the last picture is an empty shed with the invention about 80 pixels wide outside the door (`L3/05-open.4.jpg`, `L3/11-chalk-1.jpg`, `L3/20-name-turned.jpg`, `L3/22-end.jpg`). |
+| 12 The opening: shed, tickets, ride | Not done | The tickets are acceptable as they are (`L0/23-only-rattles.jpg`), so that part is closed. The Soup Twins still cover the board of maker's marks, and Juno is a dark shape cut by the left edge (`L0/28-paw.jpg`, `L0/30-call.jpg`). Juno on the trike is still about 40 pixels tall (`L0/06-ride-7.6s.jpg`); I drop that part, because the arrival that follows is very good (`L0/10-arrive.2.jpg`). |
+| 13 Prize-Giving, the stage and the last picture | Not done | Two fifths of the photograph view is paving, nobody looks glad, and the photograph covers Nan Dot (`035-L6-17-photo.jpg`, `037-L6-19-end.jpg`). |
+| 14 Crash Test, each card its own photograph | Yes | The rain card shows rain (`L4/08-rainfail.jpg`). The other three are hard to tell apart at that size; I leave them. |
+| 15 One name for each part | Yes | `L4/18-change.jpg`. |
+| 16 Showdown, the three faces | Yes | The clock shows between the bubbles (`L5/08-check-juno.jpg`). |
+
+## Round 2, part 2. The four questions, answered afresh
+
+1. **Is it long enough? Yes.** Nothing was taken away. Every mini-game still has its real second try (`../levels/1-crazy-brief/pictures/pr6-b/18-clash.jpg` and `24-full.jpg`, `L3/11-chalk-1.jpg` and `L3/17-chalk-3.jpg`, `L4/08-rainfail.jpg` and `L4/22-tested.jpg`, `L5/10-ride-rockets-fail.jpg` and `L5/15-ride-step.jpg`).
+2. **Does it need more activities or scenes? No.** The seven activities are plainly different from one another, and round 1 added the two scenes that were missing: the rides on the real tower by day and by night.
+3. **Would I be proud of it? Of most of it now, and not yet of four places.** I would show anyone the yard map (`pictures/pr7-a/01-map-0.jpg`), the arrival (`L0/10-arrive.2.jpg`), Crazy Brief (`../levels/1-crazy-brief/pictures/pr6-b/03-open.3.jpg`), the turntable (`../levels/2-idea-storm/pictures/pr5-b/12-stamp-quiet.jpg`), the slow-motion film (`L4/16-label.jpg`), the tower at sunset with the rainbow (`L5/25-end.jpg`) and the seat beside the lit window at night (`020-L6-02-ride.jpg`). I would not yet be proud of: a ride in which the dog the whole hour is about cannot be seen; the fair photograph and the very last picture (`035-L6-17-photo.jpg`, `037-L6-19-end.jpg`); Frankenstein Builder, which is now the weakest level (`L3/05-open.4.jpg`, `L3/22-end.jpg`); and the leaning watchers in the Crash Dome (`L4/05-ride-result.jpg`).
+4. **Am I impressed by the experience a child will have? Mostly yes.** The idea of the hour is shown truly and the child does the work, and the two biggest moments are now big. The experience still drops where the child should feel most: Pickle is out of sight on his own ride, and nobody at the prize-giving looks glad.
+
+| Level | Proud now? | What still stands in the way |
+|---|---|---|
+| 0 Opening | Yes for the arrival and Popper | The shed: the twins cover the maker's marks and Juno is cut (`L0/28-paw.jpg`, `L0/30-call.jpg`); item 5. |
+| 1 Crazy Brief | Yes | Two small overlaps (`pr6-b/24-full.jpg`); item 8. |
+| 2 Idea Storm | Yes | The instruction ring over Florence's words (`pr5-b/04-storm.1.jpg`); item 6. |
+| 3 Frankenstein Builder | No | Faces, labels, the bubble and the last picture; item 3. |
+| 4 Crash Test | Nearly | The watchers; item 4. |
+| 5 Inventor Showdown | Nearly | Pickle unseen in the ride, and the stale sentence in the band; item 1. Crosses lie over the words of the rules (`L5/08-check-juno.jpg`); item 8. |
+| 6 The Prize-Giving | Not yet | Pickle unseen in the ride; item 1. The photograph view and the last picture; item 2. |
+| Yard map | Yes | The two other close looks, and the way back from a close look; item 7. |
+
+## Round 2, part 3. Decisions on the builder's seven questions
+
+1. **Showdown, Pickle's length in the tower view.** The tower and the sky win. Pickle at the foot of the tower may be 70 pixels long in `CAM.tower`. Nothing changes there. He is shown large in the ride instead (item 1).
+2. **Prize-Giving, Pickle's face and Nan Dot at the loft.** Nan Dot does not need to be in the loft picture; that condition is withdrawn. Pickle's face must be seen: when the seat is the kennel pod its round door stands open and Pickle's head is out of it, and at the loft he turns to face the child (item 1).
+3. **Idea Storm, the turntable's width.** The size of the idea in front wins. The turntable may be 480 pixels wide or more, and the top of Popper's globe may be cut as long as the balls inside it show. Nothing changes. The two findings left (the idea's card touching the ring of the trapdoor lever in `18-crawler-stairs` and `19-muncher`) are about 15 pixels and are accepted.
+4. **Crazy Brief, Pickle's length.** Being whole and uncovered wins. Pickle may be 115 pixels long. The board's painted title stays absent in this level. Nothing changes.
+5. **The yard map.** The tower with its tank and clock wins. The hedge may span 82 per cent of the width and the people may be 20 pixels tall. Nothing changes.
+6. **Crash Test, the watchers.** The camera does not change. The lean comes from a low eye that looks up through a wide lens, so each of the four people is leaned back the other way until they look upright in the picture, and Nan Dot and Juno step to the right, clear of the "Ride" card. The exact arrangement is item 4. Their legs may stay behind the control desk; "Pickle is whole" is withdrawn and replaced by "Pickle's head and chest show, the right way up".
+7. **The map's other close looks.** At the Wall of Glorious Flops, every person of the yard who stands within 3.5 units south of the wall is hidden for as long as the close look lasts. At the prototype the eye comes much nearer. The values are in item 7.
+
+## Round 2, part 4. The work, most important first
+
+Proof pictures are taken with each level's own play script, opened at the step named where the script allows it, at 1280 by 720, into a new folder `pictures/r2-<item>` of that level. No run is stopped half-way and no older picture is deleted.
+
+### 1 (must). Both rides on the tower: the child sees Pickle, and the band does not give a stale order
+
+Levels 5 and 6. Files: `levels/5-inventor-showdown/scene.js` and `level.js`, `levels/6-prize-giving/scene.js` and `level.js`. Nothing in `yard/` changes.
+
+What is wrong: when the seat is the kennel pod, the rider is put at `sitPoint()` inside a closed box, so nothing of Pickle or Tin Pickle shows (`L5/02-ride1-half.jpg`, `020-L6-02-ride.jpg`, `019-L6-01-open.jpg`). At the loft Pickle's tail is to the child (`021-L6-03-after-ride.jpg`). During both rides Florence's band still shows the sentence that asks for the press that has already been made.
+
+What to build:
+- In both levels, whenever the rider (Pickle or Tin Pickle) is in the seat and the seat is `pod`: turn the pod's door open and leave it open for as long as he is in the seat (`inv.parts.pod.userData.door.rotation.z = 1.2`, the angle the part's own trick uses), turn the rider to face the door end of the pod (the pod's own +x), and move him from `sitPoint()` towards the door end, along the pod's own +x, by a starting value of 0.42 units. Change that one number only, in steps of 0.05, until the pass conditions hold. For every other seat nothing changes. When he leaves the seat the door goes back to 0.
+- In level 6, in the view before the press (`CAM.court`), Pickle is already in the seat in this way.
+- In level 6, when Pickle stops on the balcony, his last quarter-second turns him to face the camera of `CAM.loft` within 0.5 radians, with `lookUp(0.4)` and one `wag`.
+- In both levels, from the press of the starter or the lantern until the result sentence is shown, Florence's band shows no sentence. No new sentence is written.
+
+Pass conditions: in the ride view of both levels, with the kennel pod, the rider's head with both eyes and the nose is outside the door end and at least 50 pixels wide; nothing of him comes through the pod's roof or side walls; with an open seat such as the wicker basket (use whatever way the level's play script already has of opening the level with another record; add none) the rider looks as before. In `CAM.court` Pickle's head shows beside the lantern's ring and the ring does not cover it. At the loft both of Pickle's eyes show. The band is empty in the pictures taken half-way up.
+Proof: `L5` first ride half-way and at the top; `L6` before the press, half-way and at the loft; one ride picture with the basket.
+
+### 2 (must). The Prize-Giving: glad people, a fuller photograph, and a last picture in which every face shows (item 13 again)
+
+Level 6. Files: `levels/6-prize-giving/scene.js`, `level.js`, `level.css`.
+
+What is wrong: in the photograph view two fifths of the picture is paving, the people are about 150 pixels tall and stand stiff, and the photograph that develops lies over Nan Dot (`035-L6-17-photo.jpg`, `037-L6-19-end.jpg`). The stage view has the same wide lens (`018` to `019` on the contact sheet).
+
+What to build:
+- `CAM.stage`: starting values `eye: [-5.3, 1.68, -3.93]`, `at: [-1.8, 2.06, -10.6]`, `fov: 40`.
+- `CAM.photo`: starting values `eye: [-6.84, 1.32, -3.65]`, `at: [-5.4, 1.9, -9.4]`, `fov: 40`, `shift: 0.1`. Move the tripod's place by the same amount as the eye, so that the camera's yellow button stays in the picture, at least 56 pixels across and over no face.
+- In the stage view, while Ms Fizz's bubble is open: Juno, Gus and Nan Dot each call `cheer(1.2)` once, one after another 0.4 seconds apart, and then `wave(2)`; Mr Bao calls `wave(2)`; the Soup Twins keep `clap`. In the photograph view, at the press of the camera's button and before the flash, Juno and Gus call `cheer(1.0)`, Nan Dot and Mr Bao call `wave(1.5)`, and Pickle wags; take the photograph's picture 0.5 seconds into that, so that the print shows raised arms.
+- `.pg-print` in `level.css`: `left: auto; right: 28px; top: 18px; transform: rotate(3deg);` so that it hangs over the tower at the right. Juno's last bubble and the envelope stay where they are.
+
+Pass conditions: in both views the people are at least 185 pixels tall and whole, paving is at most a quarter of the picture, the lanterns of the stage and at least two lit windows of the tower are in the picture. In the last picture the faces of Nan Dot, Juno, Ms Fizz, Gus and Mr Bao and the whole of Pickle show, and the print, the bubble and the envelope lie over no face. At least one person has an arm raised in the stage picture and in the print.
+Proof: the stage view with the bubble open, the photograph view before the press, the flash, and the last picture.
+
+### 3 (must). Frankenstein Builder: faces, names that can be read, and a last picture worth keeping (item 11 again)
+
+Level 3. Files: `levels/3-frankenstein-builder/scene.js`, `level.js`, `level.css`.
+
+What is wrong: see item 11 in the table above.
+
+What to build:
+- **Nan Dot and Pickle.** Starting values in `PLACE`: `nan: [2.1, 1.9]`, `pickle: [1.55, 1.95]`. Nan Dot keeps the pose `sit` and faces `toward(np, eye) - 0.6`, so that her face shows by three quarters and her body still turns to the stand. Pickle faces `toward(pk, eye) - 0.5`. If the top of Nan Dot's hair is under the chalkboard, lower `SIZE.nanY` (and her stool with it) in steps of 0.05, by at most 0.25.
+- **The pegboard.** Each plate is 70 pixels at a picture height of 520 (never under 56). A name sits straight under its own plate on at most two whole lines. The second row's plates begin at least 6 pixels under the first row's names, and the lowest name ends at least 6 pixels above the board's lower edge. If that cannot be had with plates of 70, make the board itself taller in the scene; do not shorten a name and do not make the letters smaller.
+- **The weight line under the dial.** Its box is 150 pixels wide and its right edge is the dial's right edge, so that it stands left of the stand's post. It is hidden while the name board is down.
+- **Nan Dot's bubbles.** Every bubble of Nan Dot opens to the right of her head: its left edge 28 pixels right of her head, its top level with the top of her head or 10 pixels under the row of "Try" tabs, whichever is lower, at most 220 pixels wide, with its tail on its left side. It never lies over the brief card or the chalkboard.
+- **The last picture.** The rolling out through the door stays as it is. When it has finished, a paper card appears over the empty pegboard, in the way the brief card appears at the end of Crazy Brief: 330 pixels wide, its left edge 60 pixels from the left of the picture and its top 236 pixels from the top, turned by 2 degrees, white with the soft shadow of `.pg-print` and no outline. It holds a picture of the child's invention, 330 by 210, made with `shot((g) => inventionWith(g, INV, 'tin'), { bg: '#f3ead6', w: 660, h: 420, yaw: -0.45 })` from `../6-prize-giving/mini.js`, and under it the invention's name in the child's colour with the maker's mark, as `.pg-print figcaption` does. The card cannot be pressed and is not yellow. If `mini.js` cannot be imported without changing it, stop and write why in `../QUESTIONS.md`.
+- **The name.** Check in the code that the name in Florence's last sentence, on the card and in the record is `nameText()` at the moment "Wheel it to the Crash Dome" is pressed. If they can differ, repair it and say so.
+
+Pass conditions: Nan Dot's two eyes and glasses and Pickle's two eyes show in every step, and neither covers the stand; every name on the pegboard is whole and touches nothing; no bubble lies over the card or the chalkboard; in the last picture the invention on its card is at least 250 pixels wide and its name can be read.
+Proof: `05-open.4`, `11-chalk-1`, `17-chalk-3`, `20-name-turned` and `22-end` taken again.
+
+### 4 (must). Crash Test: the people stand upright (item 9 again; question 6)
+
+Level 4. File: `levels/4-crash-test/scene.js`. `CAM.rig` does not change.
+
+What to build:
+- Starting values in `PLACE`: `nan: [4.0, 4.3]`, `juno: [5.05, 3.7]`, `pickle: [5.2, 4.5]`. Pickle on his stool faces `toward(PLACE.pickle, camXZ) - 0.4`.
+- For Gus, Nan Dot, Juno and for Pickle with his stool: put the figure inside a new group whose origin is the point between the figure's feet (for Pickle, the foot of the stool), and turn that group about the axis that runs level from that point towards the camera's place on the ground. Measure in the picture the angle between the upright and the line from the feet to the middle of the head, turn the group by that angle the other way, and measure again; two rounds are enough. As a guide, the first angle is about `atan(0.274 * (x - 1.45) / (7.6 - z))` in the rig's own frame, which is about 12 degrees for Nan Dot, 15 for Juno, 17 for Pickle and 12 the other way for Gus.
+- If, after three tries with the places, Nan Dot's head is still behind a result card or Pickle's head is outside the picture, put the three places back as they were and keep only the turning; then report which condition failed.
+
+Pass conditions, in `01-open.1`, `05-ride-result` and `22-tested`: for each of the four the head is straight above the feet within 5 degrees; the faces of Nan Dot and Juno are clear of the four result cards (also when the "Ride" card has its three lines) and of the slip; Pickle's head and chest show, the right way up, inside the picture; the four controls on the desk and their names are covered by nobody.
+Proof: those three pictures taken again.
+
+### 5 (should). The opening: the board of maker's marks and Juno at the shed (item 12 again)
+
+Level 0. File: `levels/0-opening/level.js`.
+
+- The Soup Twins: starting values `put(F.soupA, 7.9, 0, 5.2, …)` and `put(F.soupB, 7.1, 0, 5.6, …)`, each turned to look at the child's door.
+- `JUNO_SHED`: starting value `[13.6, 4.4]`. In the shed step she keeps `point` towards the door; at the call she stands, turned to the camera by three quarters, and looks at the tower as now.
+
+Pass conditions, in `25-shed`, `28-paw` and `30-call`: every maker's mark on the board is seen whole on its plate and nobody covers a mark or a tin; Juno's face shows, she is at least 180 pixels tall, her head is upright within 10 degrees, and she is cut by no edge above the knee; her bubble lies over no flag.
+
+### 6 (should). Idea Storm: the instruction ring stays inside the picture
+
+Level 2. File: `levels/2-idea-storm/level.js`.
+
+What is wrong: on instruction pages 1 and 2 the dashed ring is about 1050 pixels across and crosses Florence's band and her words (`pr5-b/04-storm.1.jpg`).
+What to build: the thing each of those two pages points at is given as a box that lies inside the picture above the band: at most 440 pixels across, centred on the turntable for page 1 and on the idea in front for page 2, and ending at least 8 pixels above the band. Nothing in `instruct/` changes.
+Done when `04-storm.1` and `05-storm.2` show a whole ring that touches neither the band nor the brief card.
+
+### 7 (should). The yard map: the two other close looks (question 7)
+
+File: `game/game.js`.
+
+- The Wall of Glorious Flops: when this close look opens, every person of the yard whose place is within 3.5 units south of the wall is hidden (`root.visible = false`), and shown again when the close look ends.
+- The prototype: starting values `eye: [S0.x - 2.6, 1.7, S0.z - S0.d / 2 - 3.2]`, `at: [S0.x - 1.2, 1.0, S0.z - S0.d / 2 - 1.5]`.
+- While any close look is open, Florence's band shows no sentence until the writer's sentence of part 5 is there.
+
+Pass conditions: no person stands in front of a drawing; the prototype on its trolley is at least 260 pixels wide, whole, with its name board in the picture; going back to the map still works from both.
+Proof: `pictures/r2-7/` with both close looks and the map after going back.
+
+### 8 (should). Three small overlaps
+
+- Inventor Showdown, `levels/5-inventor-showdown/level.css` or `level.js`: a cross or a tick on the brief card stands in its own column at the right end of the rule's row, 22 pixels wide, and the rule's words wrap before it (`L5/08-check-juno.jpg`, where the crosses lie over "gentle." and "quiet."). The card may grow taller. Nothing in `yard/brief-card.js` changes; if it cannot be done from the level, leave it and say so.
+- Crazy Brief, `levels/1-crazy-brief/level.js` or `level.css`: the column of loose rule tickets ends at least 8 pixels above the band (`pr6-b/18-clash.jpg`, where "It must fit in a pocket." touches it), by starting the column higher.
+- Crazy Brief: Popper's "Before" card and "Now" card never lie over each other; the "Before" card and its three chips sit wholly to the left of the "Now" card with 8 pixels between them (`pr6-b/24-full.jpg`). If the two do not fit side by side, the "Before" card shows its name and three chips without its claim.
+
+### 9 (must, last). One whole play, and the notes
+
+When the items above are finished, the main session runs one whole play of the joined game (`game/play.mjs`, a new folder `pictures/r2-w1`) and makes its contact sheet. The builder writes under "Round 2 carried out" in `NOTES.md`, for each item, what was built, the values that were kept, the pictures, and any pass condition that was not met. In that play, look for and name the picture in which a discovery slip rises in Idea Storm and in Frankenstein Builder; if there is none, say so.
+
+Not in this round, on purpose: Juno's size on the trike in the journey, the three look-alike photographs on the Crash Test cards, the framing of the rockets' fall into the net, and the two 15-pixel findings of Idea Storm.
+
+## Round 2, part 5. Words needed from the writer
+
+1. **One sentence for Florence's band during a close look on the yard map.** It tells the child that one more click anywhere goes back to the map. Until it is written the band is empty there (item 7).
+
+No other words are needed. The band is left empty during the two rides on purpose (item 1); if the owner would like Florence to say something there, that is one more sentence for each ride, and it must not tell the child what to feel or what will happen.
+
+## Round 2, part 6. Things for the owner
+
+1. **The four questions of Part 4 above are still open** (a few minutes over the hour, the shared world map's signs, the envelope that points to Operation Surprise, the music). Nothing in round 2 decides them.
+2. **The call at the end of the opening is only a sound.** Juno says "That is Pickle. He does that every morning." while Pickle is nowhere in the picture (`L0/30-call.jpg`); the direction makes it a far whimper from the tower. In a classroom with the sound low a child may not know what she means. I have left it as the direction has it, because the child meets Pickle in the very next level. If the owner finds it puzzling when playing, the repair would be a two-second glance of the camera to the foot of the tower.
+3. **Leaving a close look on the yard map.** A click anywhere goes back, and nothing on the screen says so until the writer's sentence is in. The owner may prefer a small "Back to the map" button there instead; that would be a change to the direction, so I have not put it in the plan.
+4. **The whole play took 89 minutes in the cloud.** That is the slow machine and the script's waiting, not the game's length; only a play by a person on a classroom computer can say how long the hour really is.

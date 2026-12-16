@@ -48,6 +48,15 @@ export const DISCOVERIES = {
 <path d="M230 150 Q272 110 312 164" fill="none" stroke="#1f2a44" stroke-width="6"/><polygon points="302,156 322,170 318,146" fill="#1f2a44"/>
 <rect x="320" y="30" width="44" height="44" fill="#ffcfae"/>
 </svg>` },
+  // the book's own words (PROUD-PLAN item 4): the block the writer wrote for Festival Frenzy's ledger, reused exactly as written
+  words: {
+    glassSays: 'Your discoveries', myDiscoveries: 'My discoveries', bookTitle: 'Your discovery book', closeBook: 'Close the book',
+    cardNotFinished: 'This card turns over when you have played the last part of the game.',
+    cardNeedsMore: 'Looking closely, and playing parts again from the map, can turn this card over.',
+    cardNeedsBoth: 'Play the last part of the game and keep looking closely, and this card will turn over.',
+    keepCard: 'Keep the card',
+    closedCard: 'There is still a card lying face down in “My discoveries”. If you play parts again from the map and look closely, it can turn over.',
+  },
 };
 
 // the shared instruction pages' own words, passed to pages() and hold() as `words`; these are the working words of the briefs
