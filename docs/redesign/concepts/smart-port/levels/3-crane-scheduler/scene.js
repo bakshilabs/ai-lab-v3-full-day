@@ -18,7 +18,9 @@ export const HOUR = 10;
 export const PX = Object.fromEntries(Object.entries(CRANE_PLACES).map(([k, p]) => [k, p.x]));   // W1 -30 ... E2 30
 export const PLACE_LIST = ['W1', 'W2', 'M1', 'M2', 'E1', 'E2'];
 // the camera on the shed roof: about as high as the cabs, looking south past the rail (at about the middle of the picture) to the ships
-export const CAM = { eye: [0, 11.5, -9], at: [-3, 2.5, 24], fov: 62 };   // PROUD-PLAN item 5 (was eye 0, 12.5, -25, at -4.3, 0.3, 24, fov 60)
+// PROUD-PLAN item 5: forward and lower over the rail (was eye 0, 12.5, -25, at -4.3, 0.3, 24, fov 60; the plan's starting values were eye 0, 11.5, -9,
+// at -3, 2.5, 24, fov 62, and the eye was raised to 13.4 so that the shed's own roof does not fill the bottom of the picture)
+export const CAM = { eye: [0, 13.4, -9], at: [-0.5, 3.5, 24], fov: 66 };
 const ROOF_Y = 10.9;
 // the ships at their berths; the loads stand on each deck in columns, two loads high on the big ships, one on Puffin
 const SHIP_AT = { star: { kind: 'northernStar', x: BERTHS.East.x, cols: [-6, 0, 6], high: 2, colours: ['coral', 'teal', 'violet', 'green', 'rust', 'white'] },
@@ -41,12 +43,12 @@ export function makeWorld({ flag = 'stripes' } = {}) {
   const ROOFM = mat('#8f9aa4', { tex: 'sheet', bump: 0.6, rough: 0.5 }), WALLM = mat('#c9c6be', { tex: 'concrete', bump: 0.6 });
   const roof = group(s.g, 0, 0, 0); roof.name = 'quay shed';
   { const [x0, , z0] = rel(0, 0); box(roof, x0, 0, z0 - 4, 16, ROOF_Y, 10, WALLM); box(roof, x0, ROOF_Y, z0 - 4, 16.4, 0.22, 10.4, ROOFM);
-    const [x1, , z1] = rel(4.0, 2.0); box(roof, x1, 0, z1, 3.4, ROOF_Y, 5.6, WALLM); box(roof, x1, ROOF_Y, z1, 3.8, 0.22, 6.0, ROOFM);
-    box(roof, x1, ROOF_Y + 0.22, z1 + 2.95, 3.8, 0.5, 0.12, mat('#e9e6df', { rough: 0.4 }), { cast: false }); box(roof, x1 - 1.85, ROOF_Y + 0.22, z1, 0.12, 0.5, 6.0, mat('#e9e6df', { rough: 0.4 }), { cast: false }); }
-  const marla = person(s.g, 'marla', { at: rel(3.3, 3.9, ROOF_Y + 0.22), pose: 'stand', mood: 'smile' }); faceTo(marla, E[0] + 1, E[2] - 2, 0); marla.hold(mug(null), 'L', [0, -0.12, 0.08]); cast.push(marla);
-  const finn = person(s.g, 'finn', { at: rel(2.4, 2.7, ROOF_Y + 0.22), pose: 'stand', mood: 'open' }); faceTo(finn, E[0], E[2] - 1, 0.2); cast.push(finn);
+    const [x1, , z1] = rel(3.2, 2.0); box(roof, x1, 0, z1, 4.6, ROOF_Y, 5.6, WALLM); box(roof, x1, ROOF_Y, z1, 5.0, 0.22, 6.0, ROOFM);   // the wing, wide enough for Marla and Finn to stand apart (PROUD-PLAN item 5)
+    box(roof, x1, ROOF_Y + 0.22, z1 + 2.95, 5.0, 0.5, 0.12, mat('#e9e6df', { rough: 0.4 }), { cast: false }); box(roof, x1 - 2.45, ROOF_Y + 0.22, z1, 0.12, 0.5, 6.0, mat('#e9e6df', { rough: 0.4 }), { cast: false }); }
+  const marla = person(s.g, 'marla', { at: rel(2.6, 2.9, ROOF_Y + 0.22), pose: 'stand', mood: 'smile' }); faceTo(marla, E[0] + 1, E[2] - 2, 0); marla.hold(mug(null), 'L', [0, -0.12, 0.08]); cast.push(marla);
+  const finn = person(s.g, 'finn', { at: rel(1.6, 2.5, ROOF_Y + 0.22), pose: 'stand', mood: 'smile' });   // Marla and Finn apart, Finn's mouth closed (PROUD-PLAN item 5) faceTo(finn, E[0], E[2] - 1, 0.2); cast.push(finn);
   // the port's tide board, carried up to the roof beside them, and the roof's own digital clock above it
-  const TB = port.tideBoard; TB.group.position.set(...rel(2.9, 4.6, ROOF_Y + 0.22)); faceTo(TB.group, E[0], E[2]); TB.group.rotation.y += Math.PI / 2 - Math.PI / 2; TB.set('14:00');
+  const TB = port.tideBoard; TB.group.position.set(...rel(1.9, 5.2, ROOF_Y + 0.22)); faceTo(TB.group, E[0], E[2]); TB.group.rotation.y += Math.PI / 2 - Math.PI / 2; TB.set('14:00');
   TB.group.scale.setScalar(0.42);
   const clockC = document.createElement('canvas'); clockC.width = 320; clockC.height = 120; const clockT = new THREE.CanvasTexture(clockC); clockT.colorSpace = THREE.SRGBColorSpace;
   const clockG = group(s.g, ...rel(-8.6, 13, 0)); faceTo(clockG, E[0], E[2]); box(clockG, 0, 0, 0, 0.16, 2.7, 0.16, mat('#3a3f48', { rough: 0.5, metal: 0.4 })); box(clockG, 0, 2.6, 0, 1.6, 0.1, 0.1, mat('#3a3f48', { rough: 0.5, metal: 0.4 }));
