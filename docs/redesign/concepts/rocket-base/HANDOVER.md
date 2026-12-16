@@ -137,3 +137,31 @@ NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Use
 ```
 
 What to look at in those pictures: that clicking the fan sets up the gust (in the quick run, a click on the fan set up the heavy load, because the three click areas overlap; the level now gives a click to the thing whose middle is nearest); that the four patches stand above the tins without covering a face; that a used thing's plate is grey; that Booster can be seen on Tick while Tick's bubble shows; and that the play ends with the record `{ colour: 'coral', patch: 'kestrel', tried: ['gust', 'load'] }`.
+
+## The closing (level 6)
+
+The builder of the closing ran its play script nine times on the MacBook on 16 December 2026 without a refusal (test pictures of the terrace, every step opened alone at 1280 by 720 and at 1366 by 768, the sample path whole, and the poor record's path). Then two commands were refused by the safety check. The builder did not reword, repeat or work round either of them, and the two changes they hold were not made in any other way.
+
+The first was a code change with `sed`. It would do two things: clear Florence's band words when the camera starts to rise in step 8 (the band still shows "That is Kestrel, calling again from space." over the rise, the world and space), and thin the haze over the world of twelve games (the world view is very pale because the camera stands far above it).
+
+```
+sed -i '' -e "s/  const my = ++S.gen; setStep('up'); setTray(\[\]); openCapsule(false);/  const my = ++S.gen; setStep('up'); setTray([]); says([]); openCapsule(false);/" /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/6-closing/level.js && sed -i '' -e "s/camera.far = 4000; camera.near = 2; camera.clearViewOffset(); };/camera.far = 4000; camera.near = 2; camera.clearViewOffset(); if (sm.scene.fog \&\& sm.scene.fog.density !== undefined) { sm.fog0 = sm.fog0 ?? sm.scene.fog.density; sm.scene.fog.density = sm.fog0 * (0.5 - 0.2 * q); } };/" /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/6-closing/scene.js && grep -c "sm.fog0" /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/6-closing/scene.js && grep -c "says(\[\]); openCapsule" /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/6-closing/level.js && node --input-type=module --check < /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/6-closing/scene.js && node --input-type=module --check < /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/6-closing/level.js && echo ok
+```
+
+The second was the syntax check of `level.js` followed by the fail-safe path's play, after the builder had made the call from Kestrel wait until the level's title has gone (in the first pictures the title "Towards the red light" stood over Zara's words):
+
+```
+node --input-type=module --check < /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/6-closing/level.js && NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/6-closing/play.mjs --failsafe --short 2>&1 | grep -v "^picture" | tail -8
+```
+
+These are the plays still to be run, one after the other. Each writes a new folder under `levels/6-closing/pictures/` with its pictures, `log.txt` and `sheet.jpg`, and ends with exit code 1 if it found a fault.
+
+```
+node --input-type=module --check < /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/6-closing/level.js
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/6-closing/play.mjs
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/6-closing/play.mjs --failsafe --short
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/6-closing/play.mjs --two --short
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/6-closing/play.mjs --again
+```
+
+What to look at in those pictures: that the first picture of the radio call no longer has the title over Zara's words; that the fail-safe path's debrief says the Go was stopped and given again later; that the path with two questions (no Shake Test) numbers them "1 of 2" and "2 of 2" and that its way on uses W58; and that the second visit (`--again`) does not write the debrief's record again.

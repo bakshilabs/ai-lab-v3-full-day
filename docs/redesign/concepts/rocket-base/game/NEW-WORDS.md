@@ -65,3 +65,14 @@ The level uses the brief's sentences and W1 to W3 from WORDS-WRITTEN.md. These p
 3. **Florence saying that a repeat plays at twice the speed.** No sentence is written; the band keeps the idea sentence.
 4. **The spoken names of the paint tins and the patches** for a screen reader ("coral", "teal", "violet", "sky blue", "leaf green"; "a kestrel hovering", "a comet", "a compass star", "a lighthouse") are taken from the brief's list. Nothing is shown in the picture; if the writer wants names under the tins or patches, they are needed.
 5. **The level's name on its title card and in the corner**, "The opening", is taken from the brief's heading.
+
+## The closing (level 6)
+
+The level uses the brief's sentences and W45 to W102 (and W137) from WORDS-WRITTEN.md. These places have no written sentence for Rocket Base, and the level uses the nearest one until the writer supplies them.
+
+1. **The words of the discovery glass and the discovery book** ("Your discovery book", "Close the book", "Keep the card", the sentences for a card still face down, and the glass's own sentences) are copied from Robot Farm's ledger, because WORDS-WRITTEN.md has none for Rocket Base. The sentence for a closed card is "There is still a card lying face down in “My discoveries”. If you play parts again from the map and look closely, it can turn over."
+2. **The finished fact card**, "High winds above the launch pad", uses the title (W70) and the brief's text for it.
+3. **The labels in the pictures of the questions** (the gauge names, "usual", "Firing 1", "Firing 2", "High", "Middle", "Ground", "Tested to here", "Ground wind under 20") are the earlier levels' own labels. Priya's verdicts in question 2's notebook are Shake Test's words.
+4. **The words over the world of twelve games** in step 8 ("Chapter 2: Bring the City to Life" and "All six games finished") are taken from the brief; the writer should confirm them.
+5. **The label of Tick's curl of paper**, "Lift-off", is taken from the brief.
+6. **There is no sentence for the band during the rise in step 8.** The level means to leave the band empty there, but the change was refused (see HANDOVER.md), so the band still shows W71's sentence during the rise.

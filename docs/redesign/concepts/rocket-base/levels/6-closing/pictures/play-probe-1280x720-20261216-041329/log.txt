@@ -1,0 +1,4 @@
+heights probe {"imani":407,"gus":346,"priya":344,"wen":333,"flop":261,"flump":264,"view":[1280,530]}
+probe {"view":[1280,530],"k":1,"imani":[[670,138],[676,545]],"gus":[[489,190],[462,536]],"priya":[[833,192],[868,536]],"wen":[[1146,195],[1160,528]],"flop":[[131,319],[66,580]],"flump":[[226,314],[172,578]],"tick":[343,262],"radio":[794,310],"clip":[673,364],"pad":[284,465],"trailTop":[539,-84],"trailMid":[471,-96],"table":[610,431,1135,772]}
+picture 01-probe.jpg step radio next hold | says That voice on the radio is Kestrel, calling from space.
+sheet /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/6-closing/pictures/play-probe-1280x720-20261216-041329/sheet.jpg pictures 1 errors 0

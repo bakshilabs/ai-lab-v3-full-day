@@ -134,3 +134,23 @@ Where the brief and the direction were silent, or could not all be met at once, 
 14. **The count of the first paint tin** is measured from the moment the tins appear.
 15. **The port is 8912**, as the builders were told, and not the brief's 8961.
 16. **Files of the shared place that the builder changed**, to finish what the base's builder left unfinished: `base/record.js` (the shape of the `patch` field, `{ colour, patch, tried }`, is now checked, and its ready-made value is the brief's `{ colour: 'coral', patch: 'kestrel', tried: ['gust'] }` in place of `{ colour: 'teal', patch: 'kestrel' }`; this changes the colour that levels 1 to 5 show when they are opened alone) and `base/base-sound.js` (six sounds the brief asks for: pomp, rise, slide, flumpf, roll and gust).
+
+## The closing (level 6)
+
+The direction and the brief are silent on these points, and the builder chose the smallest thing that keeps the work moving.
+
+1. **The radio and Imani's clipboard are not in the base's terrace.** The level builds both in its own `scene.js` (a small radio with a dial, a lamp and an aerial, standing on the far rail between Priya and Wen; a clipboard with paper and a steel clip held against Imani). Nothing in `base/` was changed for them.
+2. **The sun is turned for this view only.** The base's sun at 06:35 stands almost straight ahead of the terrace camera, which made a glare in the middle of the picture. The level turns the sun (and the sky's sun with it) so that the low pink-gold light comes from the right, as the brief says.
+3. **The people are placed by pixel.** The terrace's own sample camera made everybody too small, so each person is stood on the terrace floor and scaled until the head reaches a set place in the picture. Imani is about 413 pixels tall, Gus and Priya about 346, Wen about 324. Flop and Flump sit on their chairs and are about 263 pixels tall, below the brief's "at least 300" for each person; standing them up would change the room.
+4. **"Raised eyebrows" and "taps her gauge".** The figures have no eyebrows and Priya has no gauge, so Imani's surprise is a nod with a small start, and Priya's tap is a tap of her hand with a nod.
+5. **The world map's "finished" state.** A game counts as finished on the world map only through the joined game's key (`rocketbase.game.v1`). The level does not write it; the world view inside step 8 is drawn with all twelve towns lit, as the brief describes.
+6. **Finish when the level is opened by itself.** Inside the joined game it tells the game it has finished. Opened alone with `?next`, it goes to the world map; opened alone without it, it begins again at the radio call.
+7. **No corner map button and no music in the level by itself,** as in levels 0 to 5.
+8. **The words of the discovery glass and the fact card** come from Robot Farm's ledger (see `game/NEW-WORDS.md`), because they were not written for Rocket Base. The finished card itself (title, text and a picture) was added to `base/discoveries.js`, which the base's builder had left empty. This is a change to a shared file of the place.
+9. **The board of the Mission Debrief** has three columns: two "What happened" cards stacked on the left, the trade-off as a pair joined by "but" in the middle, and two "What you did" cards stacked on the right. The notes page is a second sheet on the same clipboard, reached by "Turn the page".
+10. **Question 2's three answers stand in one row**, as the shared question code lays out picture answers, although the brief says rows.
+11. **Priya's verdicts on question 2's notebook** are Shake Test's own words for each part.
+12. **Lines of the notes page that the brief writes in two forms.** Where the drill ended with six safe but not five flights kept, or with no fixes, the level uses W137. Where fewer than three troubles were solved on the navigation test, it uses the brief's general line. Where the bracket was braced without being measured, question 2's reply is W88.
+13. **The ambient sounds** are the base's low wind and the sea. There is no sound of gulls in the base, so none is played.
+14. **The port is 8912**, as the builders were told.
+15. **The call from Kestrel waits until the title has gone** (about three seconds), because the title and Zara's words stood in the same place.

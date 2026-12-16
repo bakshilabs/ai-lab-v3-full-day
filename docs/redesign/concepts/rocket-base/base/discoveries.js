@@ -56,5 +56,31 @@ export const DISCOVERIES = {
   game: 'rocket-base',
   key: 'rocketbase.discovery.v1',
   events: [...ENGINE, ...SHAKE, ...NAV, ...ABORT, ...COUNT, ...LEVEL_WORDS.flatMap(([level, word]) => ['notice', 'test', 'improve'].map((kind) => ev(level, word, kind)))],
-  card: { title: '', text: '', pic: '' },   // the fact card: title W70 and text from the writer; the picture is drawn when the words are known
+  // the fact card, finished by the builder of the closing (15 Dec 2026): title W70, the 52 words of the closing's brief, and the picture of DIRECTION.md
+  // section 9: below, a rocket on a pad beside a flag hanging limp in sunshine; above, far up, long streaks of cloud racing sideways with arrows through them
+  card: {
+    title: 'High winds above the launch pad',
+    text: 'A launch can be called off on a perfectly calm, sunny day. High above the ground, rivers of fast wind can blow harder than a storm at the surface. Launch teams send up balloons to measure them. If the wind up there is too strong for the rocket, everybody waits, however good the weather looks.',
+    pic: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<rect width="400" height="300" fill="#a9d4f0"/><rect width="400" height="120" fill="#3f6fb8"/><rect y="104" width="400" height="30" fill="#6e9fd6"/>
+<g fill="#f4f7fb"><rect x="-10" y="26" width="190" height="12" rx="6"/><rect x="150" y="52" width="230" height="12" rx="6"/><rect x="40" y="80" width="170" height="10" rx="5"/><rect x="250" y="16" width="140" height="9" rx="4.5"/></g>
+<g fill="none" stroke="#1f2a44" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M30 46 H150 M134 36 L150 46 L134 56"/><path d="M200 72 H340 M324 62 L340 72 L324 82"/><path d="M90 98 H200 M184 88 L200 98 L184 108"/></g>
+<g fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M30 46 H150 M134 36 L150 46 L134 56"/><path d="M200 72 H340 M324 62 L340 72 L324 82"/><path d="M90 98 H200 M184 88 L200 98 L184 108"/></g>
+<circle cx="350" cy="168" r="22" fill="#ffd66b"/><circle cx="350" cy="168" r="34" fill="#ffd66b" opacity=".25"/>
+<rect y="246" width="400" height="54" fill="#7fb24a"/><rect x="96" y="236" width="140" height="18" fill="#b8bcc4" stroke="#1f2a44" stroke-width="4"/>
+<rect x="150" y="150" width="32" height="86" fill="#f4f4f2" stroke="#1f2a44" stroke-width="4"/><path d="M150 150 L166 118 L182 150 Z" fill="#e2572c" stroke="#1f2a44" stroke-width="4" stroke-linejoin="round"/>
+<rect x="150" y="176" width="32" height="10" fill="#1f9a96"/><path d="M150 214 L136 236 H150 Z M182 214 L196 236 H182 Z" fill="#1f9a96" stroke="#1f2a44" stroke-width="4" stroke-linejoin="round"/>
+<rect x="196" y="140" width="10" height="96" fill="#e2572c" stroke="#1f2a44" stroke-width="3"/><rect x="196" y="160" width="10" height="10" fill="#f4f4f2"/><rect x="196" y="190" width="10" height="10" fill="#f4f4f2"/>
+<rect x="288" y="162" width="6" height="88" fill="#d8dde6" stroke="#1f2a44" stroke-width="3"/><path d="M294 166 H306 V206 H294 Z" fill="#e2572c" stroke="#1f2a44" stroke-width="3" stroke-linejoin="round"/>
+</svg>` },
+  // the shared module's sentences: Rocket Base's writer's file has none, so these are the writer's sentences for the same module in Robot Farm's ledger
+  // (game/NEW-WORDS.md, "The closing (level 6)")
+  words: {
+    glassSays: 'Your discoveries', myDiscoveries: 'My discoveries', bookTitle: 'Your discovery book', closeBook: 'Close the book',
+    cardNotFinished: 'This card turns over when you have played the last part of the game.',
+    cardNeedsMore: 'Looking closely, and playing parts again from the map, can turn this card over.',
+    cardNeedsBoth: 'Play the last part of the game and keep looking closely, and this card will turn over.',
+    keepCard: 'Keep the card',
+    closedCard: 'There is still a card lying face down in “My discoveries”. If you play parts again from the map and look closely, it can turn over.',
+  },
 };
