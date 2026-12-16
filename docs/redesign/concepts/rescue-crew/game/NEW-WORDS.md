@@ -10,6 +10,10 @@ The discovery ledger in `../valley/discoveries.js` waits for sentences that the 
 
 The cards sample (`../valley/cards-demo.html`) shows only words quoted from the level briefs.
 
+## The Big Snow (levels/0-the-big-snow)
+
+No new sentences are needed. Every sentence the level shows comes from its `BRIEF.md` or from `../WORDS-WRITTEN.md`, and the names of the five colours and the three badges are heard only (as labels for screen readers), as the brief names them.
+
 ## Triage Desk (levels/1-triage-desk)
 
 The discovery ledger's sentences are now filled: `../valley/discoveries.js` copies W50 to W81 word for word from `../WORDS-WRITTEN.md` (done by the Triage Desk builder, which finished this open item of the shared valley).

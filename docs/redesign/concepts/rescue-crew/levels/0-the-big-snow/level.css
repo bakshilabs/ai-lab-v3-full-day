@@ -1,0 +1,81 @@
+/* The Big Snow (BRIEF.md): the layer over the picture of the watch tower. Pressable things are raised and yellow; paper that only tells is plain
+   paper; words on the picture are white with a thin dark edge (../../valley/click.css). Sizes are for a picture of 1280 by about 530. */
+.rc-layer { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+.rc-layer, .rc-layer * { -webkit-user-select: none; user-select: none; }
+.rc-layer > * { pointer-events: auto; }
+.rc-layer [hidden] { display: none !important; }
+.rc-left { display: flex; gap: 10px; align-items: center; flex: 0 0 auto; }
+.rc-left:empty { display: none; }
+.btn.bs-skip { min-height: 44px; padding: 6px 18px; font-size: 17px; }
+
+/* the short fade between the world map and the valley at dusk */
+.bs-fade { position: absolute; inset: 0; background: #1e2a5c; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 6; }
+.bs-fade.on { opacity: 1; }
+
+/* Captain Ife's bubble, to the right of her head, with its tail towards her */
+.bs-ife { display: flex; gap: 10px; align-items: center; max-width: 330px; z-index: 13; }
+.bs-ife::after { left: -10px; top: 26px; bottom: auto; border: 10px solid transparent; border-left: 0; border-right-color: #fbf7ee; }
+
+/* the five flags on the coat hooks: a column at the left of the picture, each on a yellow plate */
+.bs-flags { position: absolute; left: 10px; top: 116px; display: flex; flex-direction: column; gap: 10px; z-index: 9; }
+.bs-flag { width: 96px; height: 70px; padding: 4px 8px; border: 0; border-radius: 12px; cursor: pointer; background: linear-gradient(#ffe866, #ffd21f); box-shadow: 0 0 0 3px #1d2433, 0 5px 0 #1d2433; transition: transform .12s; }
+.bs-flag svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 1px rgba(20, 28, 48, .35)); }
+.bs-flag:hover { transform: translateY(-2px); }
+.bs-flag.on { box-shadow: 0 0 0 3px #1d2433, 0 0 0 7px #fff, 0 5px 0 7px #1d2433; }
+
+/* the three wooden badges on the sill, each on a yellow plate */
+.bs-badges { position: absolute; left: 122px; bottom: 12px; display: flex; gap: 14px; z-index: 9; }
+.bs-badge { width: 92px; height: 92px; padding: 8px; border: 0; border-radius: 50%; cursor: pointer; background: radial-gradient(#ffe866, #ffd21f 70%); box-shadow: 0 0 0 3px #1d2433, 0 5px 0 #1d2433; transition: transform .12s; }
+.view .bs-badge canvas, .bs-badge canvas { position: static; inset: auto; width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 1px rgba(20, 28, 48, .4)); }
+.bs-badge:hover { transform: translateY(-2px); }
+.bs-badge.on { box-shadow: 0 0 0 3px #1d2433, 0 0 0 7px #fff, 0 5px 0 7px #1d2433; }
+
+/* the rail of slips along the top: each slip with the place for its photograph beside it */
+.bs-rail { position: absolute; left: 120px; right: 8px; top: 6px; display: flex; justify-content: flex-start; gap: 12px; z-index: 8; pointer-events: none; }
+.bs-pair { display: grid; grid-template-columns: auto 14px 100px; grid-template-rows: auto auto; align-items: start; pointer-events: auto; }
+.bs-pair.waiting { visibility: hidden; }
+.bs-pair.bs-print .bs-slipw { animation: bs-print .7s cubic-bezier(.2, .9, .3, 1.1); }
+@keyframes bs-print { from { transform: translateY(-40px) scaleY(.2); opacity: 0; } to { transform: none; opacity: 1; } }
+.bs-slipw { border-radius: 10px; padding: 0; }
+.bs-slipw .rc-slip { width: 230px; box-sizing: border-box; padding: 9px 12px 9px; }
+.bs-slipw .rc-slip-words { font-size: 17px; }
+.bs-slipw .rc-lamps-words { font-size: 16px; }
+.bs-slipw.on { padding: 5px; background: linear-gradient(#ffe866, #ffd21f); box-shadow: 0 0 0 3px #1d2433, 0 5px 0 #1d2433; cursor: pointer; }
+.bs-slipw.on .rc-slip { cursor: pointer; }
+.bs-join { align-self: center; height: 0; border-top: 3px dashed transparent; margin-top: 4px; }
+.bs-join.on { border-top-color: #fff; filter: drop-shadow(0 1px 0 rgba(20, 28, 48, .9)); }
+.bs-slot { width: 100px; min-height: 10px; }
+.bs-pair.done .bs-slot { cursor: pointer; }
+.bs-photo-card { padding: 5px 5px 7px; }
+.bs-photo-card .rc-photo-frame img { width: 92px; height: 92px; object-fit: cover; }
+.bs-under { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 6px; min-height: 0; }
+.bs-under:empty { display: none; }
+.bs-saw { background: #fbf7ee; color: #1d2433; border-radius: 6px; padding: 4px 10px; font: 800 16px/1.2 var(--ui-body, system-ui), sans-serif; box-shadow: 0 2px 0 rgba(20, 28, 48, .18), 0 6px 12px rgba(20, 28, 48, .16); }
+.bs-under .mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: #fff; font: 800 19px/1 var(--ui-display, system-ui); box-shadow: 0 2px 0 rgba(20, 28, 48, .4); animation: bs-pop .35s cubic-bezier(.2, .9, .3, 1.4); }
+.bs-under .mark.g { background: var(--ui-good, #2f9a4a); } .bs-under .mark.p { background: var(--ui-poor, #c8483a); }
+@keyframes bs-pop { from { transform: scale(.2); } to { transform: none; } }
+
+/* the telescope: a grab area over it, with a round yellow plate at its foot */
+.bs-scope { position: absolute; border: 0; padding: 0; background: none; cursor: grab; z-index: 7; touch-action: none; }
+.bs-scope:active { cursor: grabbing; }
+.bs-scope .rc-plate { position: absolute; left: 50%; bottom: 2px; width: 150px; margin-left: -75px; height: 36px; border-radius: 50%; background: radial-gradient(#ffe866, #ffd21f 70%); box-shadow: 0 0 0 3px #1d2433, 0 5px 0 #1d2433; transform: perspective(220px) rotateX(55deg); pointer-events: none; }
+.bs-scope:hover .rc-plate { background: radial-gradient(#fff0a0, #ffdf3d 70%); }
+/* the thin yellow ring round each little flag in the valley */
+.bs-ring { position: absolute; width: 56px; height: 60px; border-radius: 50%; border: 3px solid #ffd21f; background: none; padding: 0; cursor: pointer; box-shadow: 0 0 0 1.5px #1d2433, inset 0 0 0 1.5px #1d2433; z-index: 9; }
+.bs-ring:hover { border-color: #fff0a0; }
+/* the telescope's round view, large and sharp, with a soft dark rim */
+.bs-view { position: absolute; border-radius: 50%; overflow: hidden; z-index: 10; pointer-events: none; box-shadow: 0 10px 30px rgba(10, 14, 30, .45); }
+.bs-view canvas { width: 100%; height: 100%; display: block; }
+.bs-rim { position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 9px rgba(16, 18, 26, .92), inset 0 0 26px 14px rgba(10, 12, 20, .55); pointer-events: none; }
+.btn.bs-photo { position: absolute; transform: translateX(-50%); white-space: nowrap; z-index: 12; }
+.bs-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none !important; z-index: 15; }
+.bs-flash.go { animation: bs-flash .35s ease-out; }
+@keyframes bs-flash { from { opacity: .7; } to { opacity: 0; } }
+
+/* the source card and a pair shown large: over the picture, a click anywhere closes it */
+.bs-overlay { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(20, 28, 48, .45); cursor: pointer; }
+.bs-overlay .rc-source { max-width: 520px; }
+.bs-big { display: flex; gap: 22px; align-items: center; }
+.bs-bigphoto .rc-photo-frame img { width: 330px; height: 330px; object-fit: cover; }
+.bs-bigside { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+.bs-bigside .rc-slip { width: 260px; }

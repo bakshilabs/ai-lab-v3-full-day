@@ -151,3 +151,11 @@ NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Use
 ```
 
 What waits: that command, and one whole play with the second visit, `play.mjs --run=r5 --second`, which also checks "Skip the instructions". The level was last played whole at 1280x720 in r4 (`levels/5-crisis-command/pictures/r4/sheet.jpg`), with no problems. After r4 only one line of level.css changed (the colours of the small window pictures on the earlier tries), so r4 still shows the level as it stands except for that.
+
+## The Big Snow (levels/0-the-big-snow)
+
+On 16 December 2026 one read-only command was refused while the builder was looking up the height of the pond's water in the shared valley. It was not run again and not worked round; the builder took the height from the valley's comment in `levels/0-the-big-snow/scene.js` instead (the ducks and the white ice stand just above -0.75). The exact command:
+
+```
+cd /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew && sed -n 72,76p valley/valley.js | cut -c1-500; grep -n "WATER =" valley/*.js | head -3
+```

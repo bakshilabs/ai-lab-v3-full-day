@@ -36,6 +36,28 @@ Where the plan was silent or could not be followed exactly, the builder of the s
 
 17. **The sample pictures of the final round were not rendered.** The Mac refused the last render command (see `HANDOVER.md`, item 3). The newest pictures are in `pictures/test4/`, made before the last changes to the cameras, the people's places, the haze, the snowflakes and the tower windows, and the cards sample has never been rendered.
 
+## The Big Snow (levels/0-the-big-snow), from its builder
+
+Where the brief is silent, the builder chose the smallest thing that keeps the level moving. Each choice can be changed.
+
+1. **Cream scarves before a colour is chosen.** The crew wear cream scarves until the child picks a flag, and then the scarves take the crew's colour.
+2. **Florence's step-4 sentence** shows after the child clicks a badge, not when the badges appear.
+3. **The plough's flag** does not take the Smart Port colour; it stays the station's own colour.
+4. **A game played part-way through opens on the world map,** because the valley map is not joined to the game yet.
+5. **The pond's little flag** stands in the middle of the telescope's view of the pond, because the brief does not say where on the ice it stands.
+6. **The dive from the map fades into the valley at dusk,** rather than flying all the way down.
+7. **The snow in the yard** is a separate layer that grows during the night, so that the morning yard is deep in snow.
+8. **The eye in the tower is higher than a child's,** so that the camera sees over the window sill.
+9. **The stove is out of view** in the tower room, because the room's camera looks out of the window.
+10. **The telescope's round view sits at the upper right** (at about 55 percent of the screen's width), not the upper middle, so that it does not cover Ife. It covers the bridge flag's ring, which sits underneath it.
+11. **The five flags are a column at the left of the screen,** not flags hung on hooks in the 3D room.
+12. **The bakery's source line has no small picture,** because the brief names none.
+13. **The source cards show the times "18:00" and "6:00".**
+14. **"Take a photograph" is not offered during the try-it page;** the child presses "Next" first. The level therefore counts more page presses (11) than the brief's seven.
+15. **The station's flagpole** stands to the east of the station, turned so that its cloth faces the tower room.
+16. **The badges** sit at the left of the sill, beside the flags.
+17. **The last button, when the level is opened on its own,** goes to `../1-triage-desk/index.html`.
+
 ## Triage Desk (levels/1-triage-desk), from its builder
 
 Where the brief was silent, the builder chose the smallest thing. Each choice is listed here so that the director can keep it or change it.
