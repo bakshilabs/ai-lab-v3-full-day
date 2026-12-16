@@ -167,7 +167,7 @@ function place() {
   // the card on the rim of the table (step 1)
   // PROUD-PLAN item 5 (repair after the nearer camera): the picture ends at the top of Florence's band, and nothing may be cut by it
   const band = document.querySelector('.band'), vr0 = view.getBoundingClientRect(), PB = band ? Math.min(H0, band.getBoundingClientRect().top - vr0.top) : H0;
-  if (ST.step === 'open') { const [x, y] = toView(Wd.anchors.rim()); cardPlate.style.left = `${Math.min(W0 - 250, x + 40)}px`; cardPlate.style.top = `${Math.max(20, Math.min(PB - cardPlate.offsetHeight - 12, y - 150))}px`; }
+  if (ST.step === 'open') { const [x, y] = toView(Wd.anchors.rim()); cardPlate.style.left = `${Math.min(W0 - 250, x + 40)}px`; cardPlate.style.top = `${Math.max(20, Math.min(PB - Math.max(cardPlate.offsetHeight, cardPlate.getBoundingClientRect().height) - 24, y - 150))}px`; }
   // the front ticket on its clip, at the right of the idea in front, never over the model, the rail or the lever
   for (const idea of IDEAS) { const t = tickets[idea.id], show = (judging || ST.step === 'judge') && f && f.id === idea.id && !turning && ST.step !== 'end'; t.hidden = !show; }
   if (f && !tickets[f.id].hidden) { const t = tickets[f.id], mb = pxBox(Wd.modelBox(f)), rb = Wd.railBox(); const tw0 = t.offsetWidth, th = t.offsetHeight;
@@ -176,6 +176,8 @@ function place() {
     let x = Math.max(mb[2] + 18, trapX); x = Math.min(x, rb.x - tw0 - 14); let y = Math.round((mb[1] + mb[3]) / 2 - th / 2) - 30; y = Math.max(138, Math.min(PB - th - 8, y));
     // PROUD-PLAN item 5 (repair): when the rail pushes the ticket back over the trapdoor lever's ring, the ticket stands above that ring instead
     if (x < trapX) { const trapY = toView(Wd.anchors.trap())[1]; y = Math.max(138, Math.min(y, trapY - 44 - th)); }
+    // PROUD-PLAN item 5 (repair): and never up into the thrown-out ideas' tickets on their line at the top
+    { const vrT = view.getBoundingClientRect(); let low = 0; for (const e of layer.querySelectorAll('.ii-strtk')) { if (!shownEl(e)) continue; const q = e.getBoundingClientRect(); if (q.width && q.left - vrT.left < x + tw0 && q.right - vrT.left > x) low = Math.max(low, q.bottom - vrT.top + 8); } y = Math.max(y, low); }
     t.style.left = `${x}px`; t.style.top = `${y}px`; }
   // the rings of the parts of the idea in front; two rings never lie over one another (each is pushed half the overlap away from the other)
   const rp = [];
@@ -198,11 +200,15 @@ function place() {
   // the picked part's name, above its ring
   if (ST.picked && (ST.picked.kind === 'idea' || ringPlaces[ST.picked.id])) { nameLab.hidden = false; const [x, y] = ST.picked.kind === 'idea' ? [parseFloat(standRing.style.left), parseFloat(standRing.style.top)] : ringPlaces[ST.picked.id];
     // handover pass: the name stands just under the front stand's ring, where nothing can be pressed (above the ring it lay over the other rings and plates)
-    const sy = parseFloat(standRing.style.top) || y; const ny = Math.min(H0 - nameLab.offsetHeight - 4, sy + 26);
-    // PROUD-PLAN item 5 (repair): when there is no room under the stand's ring above the band, the name stands to the left of that ring
-    if (sy + 26 + nameLab.offsetHeight > PB - 4) { const sx = parseFloat(standRing.style.left) || x, sr = (standRing.offsetWidth || 74) / 2;
-      nameLab.style.left = `${Math.max(8, sx - sr - 10 - nameLab.offsetWidth)}px`; nameLab.style.top = `${Math.round(sy - nameLab.offsetHeight / 2)}px`; }
-    else { nameLab.style.left = `${Math.max(8, Math.min(W0 - nameLab.offsetWidth - 8, x - nameLab.offsetWidth / 2))}px`; nameLab.style.top = `${ny}px`; } } else nameLab.hidden = true;
+    // PROUD-PLAN item 5 (repair after the nearer camera): the name takes the first of these places that touches no ring, plate or ticket that can be
+    // seen and stays above the band: under the stand's ring, to the left of it, to the left of the picked ring, above the picked ring
+    const nw = nameLab.offsetWidth, nh = nameLab.offsetHeight, sr = (standRing.offsetWidth || 74) / 2, standOn = standRing.style.visibility !== 'hidden';
+    const sx = standOn ? parseFloat(standRing.style.left) || x : x, sy = standOn ? parseFloat(standRing.style.top) || y : y;
+    const vrN = view.getBoundingClientRect(), busyRects = [...layer.querySelectorAll('.ii-ring, .ii-plate, .ii-ticket, .ii-strtk')].filter((e) => e !== nameLab && shownEl(e) && getComputedStyle(e).visibility !== 'hidden').map((e) => { const q = e.getBoundingClientRect(); return [q.left - vrN.left, q.top - vrN.top, q.right - vrN.left, q.bottom - vrN.top]; }).filter((q) => q[2] > q[0]);
+    const clear = ([l, t]) => t >= 4 && t + nh <= PB - 4 && l >= 8 && l + nw <= W0 - 8 && !busyRects.some((q) => l < q[2] + 4 && l + nw > q[0] - 4 && t < q[3] + 4 && t + nh > q[1] - 4);
+    const tries = [[x - nw / 2, (standOn ? sy : y) + 26], [sx - sr - 10 - nw, sy - nh / 2], [x - 40 - nw, y - nh / 2], [x - nw / 2, y - 44 - nh]].map(([l, t]) => [Math.round(l), Math.round(t)]);
+    const [nl, nt] = tries.find(clear) || [Math.max(8, Math.min(W0 - nw - 8, x - nw / 2)), Math.min(PB - nh - 4, sy + 26)];
+    nameLab.style.left = `${nl}px`; nameLab.style.top = `${nt}px`; } else nameLab.hidden = true;
   // the plates under the other ideas
   for (const sl of slots) { const p = plates[sl.id], on = judging && !turning && sl.shown && sl !== f; vis(p, on); Wd.setPlate(sl, on); if (!on) continue;
     // the yellow plate is drawn in the picture under the model; the button is a clear round place over the model and its plate

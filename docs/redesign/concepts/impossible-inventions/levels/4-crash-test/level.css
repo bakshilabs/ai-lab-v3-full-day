@@ -107,7 +107,7 @@ body.ct-dim #view canvas { filter: none; }
 .ct-spare.held { transform: translateY(-6px) rotate(-3deg); box-shadow: 0 10px 0 #26355e; }
 .ct-spare.gone { background: transparent; border-color: rgba(38,53,94,.3); box-shadow: none; pointer-events: none; }
 .ct-spare.gone img { opacity: .15; filter: grayscale(1); }
-.ct-wall .wname { position: static; font-size: 13px; line-height: 1.05; text-align: center; margin-top: 3px; }
+.ct-wall .wname { position: static; font-size: 14px; line-height: 1.1;   /* PROUD-PLAN item 15: the names now begin with "The", and no word is smaller than 14 pixels */ text-align: center; margin-top: 3px; }
 
 /* ---- paper things that only tell: the label tied to a part, the "Tested" tag, the card of what went wrong ---- */
 .ct-tags { inset: 0; pointer-events: none; }

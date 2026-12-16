@@ -189,7 +189,11 @@ function layoutRings() {
   // the histories: in a margin on each side of the rocket, in the order of their parts from top to bottom, never down to the desk or the trolley
   const rx = (scr(AT_ROCKET()) || [W * 0.56, 0])[0];
   for (const side of [LEFT, RIGHT]) { const shown = side.filter((p) => !hist[p].hidden).sort((a, b) => tgt[a][1] - tgt[b][1]); let y = 14;
-    for (const p of shown) { const e = hist[p], hgt = e.offsetHeight || 40; const want = Math.max(y, tgt[p][1] - hgt / 2); const top = Math.min(want, deskTop - 14 - hgt); e.style.top = `${Math.max(14, top)}px`; y = Math.max(14, top) + hgt + 8;
+    // (proud test, round 1, item S3) each row is stacked under the one before it, and if the stack runs down to the desk the whole stack moves up
+    // together, so that no two rows touch (before, each row was pushed up on its own and the lowest rows fell on top of each other)
+    const tops = []; for (const p of shown) { const hgt = Math.max(hist[p].offsetHeight || 0, 50), top = Math.max(y, tgt[p][1] - hgt / 2); tops.push([p, top, hgt]); y = top + hgt + 10; }
+    const over = tops.length ? Math.max(0, tops[tops.length - 1][1] + tops[tops.length - 1][2] - (deskTop - 14)) : 0;
+    for (const [p, top] of tops) { const e = hist[p]; e.style.top = `${Math.max(14, top - over)}px`;
       if (side === LEFT) { e.style.left = ''; e.style.right = `${W - (rx - 96)}px`; } else { e.style.right = ''; e.style.left = `${rx + 96}px`; } } }
   // thin lines: from each displaced ring to its part, and from each history to its ring
   let svg = ''; const ln = (a, b, dash = false) => { svg += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#1f2a44" stroke-width="3.2" stroke-linecap="round"/><line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round"${dash ? ' stroke-dasharray="4 3"' : ''}/>`; };

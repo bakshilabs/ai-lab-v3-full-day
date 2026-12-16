@@ -41,8 +41,7 @@ export const PLACE = {
   juno: [5.4, 0.39], fizz: [7.0, 0.265], soup: [8.5, 0.17],
 };
 const JUNO_TURN = 0.7, PK_TURN = 0.7;   // PROUD-PLAN item 6: turns away from facing the camera squarely (three quarters)
-const BOARD_TALL = 1.75,   // PROUD-PLAN item 6: 1.45 -> 1.75, room for the reels and clips under the whole title
-      SAMPLE_K = 0.58, SHELF_H = 1.22;   // handover pass, 15 Dec 2026: samples larger, shelf higher so their tags stay above the band (were 0.42 and 0.98)
+const BOARD_TALL = 1.45, SAMPLE_K = 0.58, SHELF_H = 1.22;   // handover pass, 15 Dec 2026: samples larger, shelf higher so their tags stay above the band (were 0.42 and 0.98)
 if (TUNE.place) Object.assign(PLACE, TUNE.place);
 
 export function makeWorld(o = {}) {
@@ -55,8 +54,10 @@ export function makeWorld(o = {}) {
   const pp = P('popper'); yard.popper.at(...pp).face(toward(pp, EYE) - 0.62);
   // the Brief Board beside it, turned square to the camera and made tall enough for its reels and clips
   const bp = P('board'); const BB = yard.court.board; BB.position.set(bp[0], 0, bp[2]); BB.rotation.y = toward(bp, EYE); BB.scale.set(1, BOARD_TALL, 1);
-  // PROUD-PLAN item 6: the painted title "Brief" raised to the top of the chalk (from 2.1 to 2.2), so that the reels below it never cover a letter
-  for (const c of yard.court.boardFace.children) if (Math.abs(c.position.y - 2.1) < 0.01) c.position.y = 2.2;
+  // PROUD-PLAN item 6: the title must be wholly seen or wholly absent. Seen, it needs the reels moved down by about 70 pixels, and then the third
+  // clip runs off the board (tried with the board 1.6 and 1.75 tall, pictures pr6-t2 to pr6-t6); so the painted title "Brief" is not shown in this
+  // level, where the reels and clips cover the whole chalk face, and Florence names the board in her words
+  for (const c of yard.court.boardFace.children) if (Math.abs(c.position.y - 2.1) < 0.01) c.visible = false;
   // Nan Dot, her trolley (the vet's card turned to the camera) and her bench; Pickle at the foot of the stairs, side on, looking up
   const np = P('nanDot'); F.nanDot.at(...np).face(toward(np, EYE) - 0.35).pose('stand');
   const tp = P('trolley'); const TR = yard.court.trolley; TR.position.set(tp[0], 0, tp[2]); TR.rotation.y = toward(tp, EYE) - Math.PI / 2 - 0.15;
@@ -207,7 +208,6 @@ export function makeWorld(o = {}) {
     model: (where) => { const a = spot(PLACE[where][0], PLACE[where][1], shelfTop); return new THREE.Vector3(...a); },
   };
   // the board's chalk face, as four corners in the world (its face is 1.5 by 2.1 at y 0.25 to 2.35 in the board's own frame, before the board's scale)
-  // PROUD-PLAN item 6: the level's reels may start below the painted title (top = 1.92), so that the title is wholly seen
   const boardCorners = (top = 2.33) => { const out = []; for (const [x, y] of [[-0.75, 0.3], [0.75, 0.3], [-0.75, top], [0.75, top]]) { const v = new THREE.Vector3(x, y, 0.21); BB.localToWorld(v); out.push(v); } return out; };
 
   // the boxes in pixels of the picture of everyone and everything placed here, for the play script's checks of the brief's sizes and parts

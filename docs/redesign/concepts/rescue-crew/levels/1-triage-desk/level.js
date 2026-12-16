@@ -148,8 +148,9 @@ const facts = el('div', 'rc-facts'); facts.hidden = true; layer.append(facts);
 const known = el('div', 'rc-known'); known.hidden = true; layer.append(known);
 const markRow = el('div', 'rc-mark rc-on-picture'); markRow.hidden = true; layer.append(markRow);
 // the result stands in one column (PROUD-PLAN item 20): the round pictures, the mark (its place kept while it is hidden), the facts at their full
-// height, then "Now we know" and its cards on their own row; each 10 pixels under the one above
-function stackResult() { if (rounds.hidden) return; const gap = 10, r0 = rounds.offsetTop + rounds.offsetHeight; markRow.style.top = `${r0 + gap}px`;
+// height, then "Now we know" and its cards on their own row; each 8 pixels under the one above. The round pictures start at 78 pixels, under
+// the discovery slip, and are 118 pixels across, so that the column ends above the foot of the picture
+function stackResult() { if (rounds.hidden) return; const gap = 8, r0 = rounds.offsetTop + rounds.offsetHeight; markRow.style.top = `${r0 + gap}px`;
   const f0 = r0 + gap + Math.max(36, markRow.offsetHeight) + gap; facts.style.top = `${f0}px`; known.style.top = `${f0 + facts.offsetHeight + gap}px`; known.style.bottom = 'auto'; }
 try { const ro = new ResizeObserver(() => stackResult()); [rounds, facts, known, markRow].forEach((e) => ro.observe(e)); } catch (e) { /* older browsers: stackResult is also called by hand */ }
 window.addEventListener('resize', () => stackResult());

@@ -143,14 +143,32 @@ async function cake(p) {
   await pressText(p, 'Let Ladle unpack it'); await sec(p, 4.5);
   await press(p, '[data-cs="tile"]'); await until(p, () => window.surprise.step === 'result'); await sec(p, 6); await shot('1-kitchen-result');
   await press(p, '.cs-clue'); await sec(p, 0.8); await press(p, '[data-cs="again"]'); await sec(p, 1.5);
-  // the tubes run (the garden route's sample path still stops at the pond, NOTES.md of the level)
-  await press(p, '[data-cs="sign-tubes"]'); await sec(p, 4.2);
-  await press(p, '[data-cs="lever-1"]'); await sec(p, 0.4); await next('next'); await next('last'); await sec(p, 1);
-  await pressText(p, 'Scan it and take the fast track'); await sec(p, 3); await shot('1-tubes-running');
-  await until(p, () => window.surprise.tubes.piece === 'j1on' || window.surprise.tubes.piece === 'j1loop'); await pressText(p, 'No scan, go round');
-  await until(p, () => window.surprise.step === 'result', null, 180000); await sec(p, 6); await shot('1-tubes-result');
+  // the garden run (PROUD-PLAN item 6: the garden way, as in the level's own play.mjs gardenRun); hold the mouse to walk, let go before a danger
+  await press(p, '[data-cs="sign-garden"]'); await sec(p, 4.2);
+  const cv = await p.locator('#c').boundingBox(), mx = cv.x + cv.width * 0.5, my = cv.y + cv.height * 0.55;
+  await page.mouse.move(mx, my); await page.mouse.down(); await sec(p, 1.2); await page.mouse.up(); await sec(p, 0.4);
+  await next('next'); await next('last'); await sec(p, 0.4);
+  let down = false, lastScene = null, logT = 0, shotLawn = false, shotGreen = false; const t0 = Date.now();
+  while (Date.now() - t0 < 180000 * SLOW) {
+    const g = await p.evaluate(() => { const G = window.surprise.garden, st = window.surprise.step; if (!G) return { st }; const [e, s] = G.at();
+      return { st, scene: G.scene, u: G.u, fork: G.fork, e, s, wet: [G.sprWet(0), G.sprWet(1)], munch: G.munchE(), lined: [G.lined(1), G.lined(3)], doors: [G.doorK(0), G.doorK(1)] }; });
+    if (g.st !== 'garden') break;
+    if (g.scene !== lastScene) { lastScene = g.scene; if (down) { await page.mouse.up(); down = false; await sec(p, 0.4); } }
+    if (Date.now() - logT > 10000) { logT = Date.now(); console.log('  garden', JSON.stringify(g), 'mouse down:', down); }
+    if (g.fork) { if (down) { await page.mouse.up(); down = false; } await sec(p, 0.5); await press(p, '[data-cs="arm-stones"]'); await page.mouse.move(mx, my); continue; }
+    let go = true;
+    if (g.scene === 'lawn') { if (!shotLawn && g.s > 11.6) { shotLawn = true; await shot('1-garden-lawn'); }
+      [10.9, 12.45].forEach((sv, i) => { if (sv - g.s > 0 && sv - g.s < 0.75 && g.wet[i]) go = false; });
+      if (14.0 - g.s > 0 && 14.0 - g.s < 0.8 && Math.abs(g.munch - 43.6) < 1.6) go = false; }
+    if (g.scene === 'pond' && g.e - 47.8 > 0 && g.e - 47.8 < 0.5 && !g.lined[0]) go = false;
+    if (g.scene === 'green') { if (!shotGreen && g.u > 2.0) { shotGreen = true; await shot('1-garden-greenhouse'); } [52.0, 46.0].forEach((de, i) => { if (g.e - de > -0.1 && g.e - de < 0.8 && g.doors[i] < 0.99) go = false; }); }
+    if (go && !down) { await page.mouse.move(mx, my); await page.mouse.down(); down = true; } else if (!go && down) { await page.mouse.up(); down = false; }
+    await sleep(60);
+  }
+  if (down) await page.mouse.up();
+  await until(p, () => window.surprise.step === 'result', null, 180000); await sec(p, 6); await shot('1-garden-result');
   await press(p, '[data-cs="keep"]'); await sec(p, 1);
-  await press(p, '[data-cs="run-tubes"]'); await until(p, () => window.surprise.step === 'end'); await sec(p, 1.5); await shot('1-end');
+  await press(p, '[data-cs="run-garden"]'); await until(p, () => window.surprise.step === 'end'); await sec(p, 1.5); await shot('1-end');
 }
 async function guests(p) {
   const next = (k = 'next') => press(p, `[data-instruct="${k}"]`, { after: 600 });

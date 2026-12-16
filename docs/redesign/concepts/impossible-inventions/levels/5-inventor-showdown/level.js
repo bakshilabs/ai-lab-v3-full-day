@@ -388,7 +388,7 @@ function buildWall() { wall.innerHTML = ''; const ids = [...POPPER_PARTS, 'umbre
   const rows = [['ways', ids.filter((i) => PARTS[i].kind === 'way')], ['seats', ids.filter((i) => PARTS[i].kind === 'seat')], ['extras', ids.filter((i) => PARTS[i].kind === 'extra')]];
   for (const [r, list] of rows) { const row = el('div', 'wrow'); const h = el('div', 'ii-told wlab'); h.textContent = W.rows[r]; row.append(h); const line = el('div', 'wline');
     for (const id of list) { const cell = el('div', 'wcell'); const b = el('button', 'ct-spare'); b.dataset.part = id; b.setAttribute('aria-label', nm(id)); b.innerHTML = `<i class="peg"></i><img alt="" src="${PICS[id]}">`; b.onclick = () => clickSpare(id);
-      const n = el('div', 'ii-told wname'); n.textContent = nm(id).replace(/^The /, ''); cell.append(b, n); line.append(cell); spares[id] = b; }
+      const n = el('div', 'ii-told wname'); n.textContent = nm(id);   /* PROUD-PLAN item 15: the one name of yard/judge.js, as the writer chose it (WORDS-WRITTEN.md, Part 3 item C) */ cell.append(b, n); line.append(cell); spares[id] = b; }
     row.append(line); wall.append(row); } }
 const placeHas = (p) => { const I = ST.inv; if (p === 'way') return I.wayUp; if (p === 'seat') return I.seat; const ex = I.extras.filter((e) => !PARTS[e].noPlace); return ex[+p[1]] || null; };
 const diff = (a, b) => { const add = b.extras.filter((e) => !a.extras.includes(e)), rem = a.extras.filter((e) => !b.extras.includes(e)); return (a.wayUp !== b.wayUp ? 1 : 0) + (a.seat !== b.seat ? 1 : 0) + Math.max(add.length, rem.length); };

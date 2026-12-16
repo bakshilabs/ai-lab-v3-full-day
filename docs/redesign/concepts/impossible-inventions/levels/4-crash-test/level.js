@@ -303,8 +303,12 @@ function pressControl(k) { if (ST.busy && !(k === 'rain' && ST.running === 'rain
   if (k !== 'weigh' && !weighPassed()) { flap.onclick(); return; }
   C.decisions++; runTest(k); }   // which test to run is the child's choice (QUESTIONS.md, Crash Test)
 // the film of a test plays live: every moving thing is set for the moment t; sounds fire at their moments
-function playFilm(kind, out, spd) { return new Promise((resolve) => { const d = DUR[kind], t0 = performance.now(), fired = new Set(); ST.abort = false;
+// PROUD-PLAN item 14: each test's card shows its own photograph, taken at that test's telling moment (in the film's authored seconds): the dial at
+// the weigh-in, the seat at the top of the ride, Tin Pickle at the wriggle (as he falls, if the seat does not hold him), and the rain on the seat
+const tellAt = (kind, out) => (kind === 'weigh' ? 1.75 : kind === 'ride' ? 5.5 : kind === 'wriggle' ? (out.holds ? 4.2 : 3.0) : 3.8) * DUR[kind] / AUTH[kind];
+function playFilm(kind, out, spd) { return new Promise((resolve) => { const d = DUR[kind], t0 = performance.now(), fired = new Set(); ST.abort = false; const tell = tellAt(kind, out);
   const step = () => { const t = Math.min(d, (performance.now() - t0) / 1000 * spd); Wd.pose(kind, out, t); cues(kind, out, t, fired, spd);
+    if (!out.pic && t >= tell) { Wd.pose(kind, out, tell); out.pic = Wd.snap(); Wd.pose(kind, out, t); }
     if (ST.abort) { resolve('stopped'); return; } if (t >= d) { resolve('done'); return; } requestAnimationFrame(step); }; requestAnimationFrame(step); }); }
 function cues(kind, out, t0, fired, spd) { const t = t0 * AUTH[kind] / DUR[kind]; const at = (name, s, fn) => { if (t >= s && !fired.has(name)) { fired.add(name); fn(); } }; const g = spd > 1 ? 0.7 : 1, way = out.inv.wayUp, seat = out.inv.seat;
   at('start', 0, () => sound('whirr', { gain: 0.5 * g }));
@@ -336,7 +340,7 @@ async function runTest(k, o = {}) { if (ST.busy && !o.chain) return; ST.busy = t
     sound('rattle', { gain: 0.4 }); ctl.rain.querySelector('.wheel').animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-360deg)' }], { duration: 700 }); await wait(0.3); Wd.restPose();
     ST.busy = false; ST.standing = W.rainShut; band(); restFlo(); return 'stopped'; }
   C.longestWait = Math.max(C.longestWait, (performance.now() - t0) / 1000);
-  out.pic = Wd.snap(); const P = ST.plates[k]; const failedBefore = P.failAt; P.runs.push(out); P.stale = false; if (!out.pass) { P.failAt = ST.changes; P.replayed = false; }
+  if (!out.pic) out.pic = Wd.snap(); const P = ST.plates[k]; const failedBefore = P.failAt; P.runs.push(out); P.stale = false; if (!out.pass) { P.failAt = ST.changes; P.replayed = false; }
   await showPlate(k, out, spd);
   recordRun(k, out);
   // discoveries: all four tests run, with the fourth result on its plate; and the same test passing after one change
@@ -441,7 +445,7 @@ function buildWall() { wall.innerHTML = ''; const ids = [...POPPER_PARTS, 'umbre
   const rows = [['ways', ids.filter((i) => PARTS[i].kind === 'way')], ['seats', ids.filter((i) => PARTS[i].kind === 'seat')], ['extras', ids.filter((i) => PARTS[i].kind === 'extra')]];
   for (const [r, list] of rows) { const row = el('div', 'wrow'); const h = el('div', 'ii-told wlab'); h.textContent = W.rows[r]; row.append(h); const line = el('div', 'wline');
     for (const id of list) { const cell = el('div', 'wcell'); const b = el('button', 'ct-spare'); b.dataset.part = id; b.setAttribute('aria-label', nm(id)); b.innerHTML = `<i class="peg"></i><img alt="" src="${PICS[id]}">`; b.onclick = () => clickSpare(id);
-      const n = el('div', 'ii-told wname'); n.textContent = nm(id).replace(/^The /, ''); cell.append(b, n); line.append(cell); spares[id] = b; if (id === 'umbrella') cell.classList.add('umb'); }
+      const n = el('div', 'ii-told wname'); n.textContent = nm(id);   /* PROUD-PLAN item 15: the one name of yard/judge.js, as the writer chose it (WORDS-WRITTEN.md, Part 3 item C) */ cell.append(b, n); line.append(cell); spares[id] = b; if (id === 'umbrella') cell.classList.add('umb'); }
     row.append(line); wall.append(row); } }
 const placeHas = (p) => { const I = ST.inv; if (p === 'way') return I.wayUp; if (p === 'seat') return I.seat; const ex = I.extras.filter((e) => !PARTS[e].noPlace); return ex[+p[1]] || null; };
 const diff = (a, b) => { const add = b.extras.filter((e) => !a.extras.includes(e)), rem = a.extras.filter((e) => !b.extras.includes(e)); return (a.wayUp !== b.wayUp ? 1 : 0) + (a.seat !== b.seat ? 1 : 0) + Math.max(add.length, rem.length); };
@@ -501,7 +505,7 @@ function openPages() { return pages([{ say: [W.open1], show: () => { bubble('gus
   { say: (ps) => flo(ps), tray: setTray, button: btn, seen: 'inventions.crash.told' }); }
 
 // ---- starting the level, or opening it at one step (?at=) -----------------------------------------------------------------------------------------------
-const quiet = async (k) => { const out = result(k, ST.inv); out.at = ++rid; Wd.pose(k, out, DUR[k]); out.pic = Wd.snap(); Wd.restPose(); const P = ST.plates[k]; P.runs.push(out); P.stale = false; if (!out.pass) { P.failAt = ST.changes; P.replayed = false; } await showPlate(k, out, 8); recordRun(k, out); return out; };
+const quiet = async (k) => { const out = result(k, ST.inv); out.at = ++rid; Wd.pose(k, out, tellAt(k, out)); out.pic = Wd.snap(); Wd.pose(k, out, DUR[k]); Wd.restPose(); const P = ST.plates[k]; P.runs.push(out); P.stale = false; if (!out.pass) { P.failAt = ST.changes; P.replayed = false; } await showPlate(k, out, 8); recordRun(k, out); return out; };
 function setInv(inv) { ST.inv = { wayUp: inv.wayUp, seat: inv.seat || null, extras: [...(inv.extras || [])] }; Wd.setInvention(ST.inv); for (const id of Object.keys(Wd.inv.parts)) life.part(Wd.inv.parts[id]); }
 async function begin() {
   const at = AT || 'open'; Wd.setInvention(ST.inv); for (const id of Object.keys(Wd.inv.parts)) life.part(Wd.inv.parts[id]); Wd.holdUp(true);

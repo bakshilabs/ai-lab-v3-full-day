@@ -48,12 +48,12 @@ export const MUSIC = {
 // Idea Storm at Popper's tent, Frankenstein Builder at the child's shed, Crash Test at the Crash Dome, Inventor Showdown at the top of the tower and
 // the closing at the fair stage; the opening, which the direction gives no banner, at the gate, played-only: QUESTIONS.md).
 export const LEVELS = [
-  { id: '0-opening', name: 'A hat for a fish', at: [GATE.x - 2.2, 0, GATE.z - 3.4], up: 5.2, replay: 'at=ride' },
+  { id: '0-opening', name: 'A hat for a fish', at: [GATE.x - 2.2, 0, GATE.z - 3.4], up: 6.6,   /* PROUD-PLAN item 7: taller (was 5.2), clear of Frankenstein Builder's banner on the nearer map */ replay: 'at=ride' },
   { id: '1-crazy-brief', name: 'Crazy Brief', at: [BRIEF_BOARD.x + 0.9, 0, BRIEF_BOARD.z + 0.9], up: 5.0 },
   { id: '2-idea-storm', name: 'Idea Storm', at: [TENT.x - TENT.r - 0.6, 0, TENT.z], up: 7.2 },
   { id: '3-frankenstein-builder', name: 'Frankenstein Builder', at: [SHEDS.child.x + SHEDS.child.w / 2 - 0.3, 0, SHEDS.child.z + SHEDS.child.d / 2 + 0.6], up: 4.2 },
   { id: '4-crash-test', name: 'Crash Test', at: [DOME.x + DOME.r * 0.7, 0, DOME.z + DOME.r * 0.7 + 1.0], up: 5.6 },
-  { id: '5-inventor-showdown', name: 'Inventor Showdown', at: [TOWER.x2 + 0.5, TOWER.top - 1.6, TOWER.face + 0.4], up: 2.4 },
+  { id: '5-inventor-showdown', name: 'Inventor Showdown', at: [TOWER.x2 + 0.5, TOWER.top - 4.6, TOWER.face + 0.4], up: 2.4 },   // PROUD-PLAN item 7: 3 units lower (was TOWER.top - 1.6), so that the banner never covers the clock
   { id: '6-prize-giving', name: 'The Prize-Giving', at: [STAGE.x + STAGE.w / 2 + 0.2, 0, STAGE.z + STAGE.d / 2], up: 10.0 },
 ];
 const N = LEVELS.length, page = (i) => `../levels/${LEVELS[i].id}/index.html`, byPart = (part) => LEVELS.findIndex((L) => L.id === part);
@@ -118,7 +118,7 @@ watchPressable({ press: '.plate.iib.open, .plate.iib.played, #ask .btn, #corner 
 
 // ---- the yard map scene ------------------------------------------------------------------------------------------------------------------------
 // PROUD-PLAN item 7: the map's own camera, lower and nearer than the yard's CAMERAS.map ([-44, 44, 50] at [1.5, 0, -3], fov 34), aimed at the Round
-const MAPCAM = { eye: [-26, 15, 29], at: [-3, 0, 0], fov: 38 };
+const MAPCAM = { eye: [-34.2, 15, 36.4], at: [-3, 1.6, 0], fov: 40 };   // tried in pictures/pr7-t1 to pr7-t3
 try { if (QS.has('mapcam')) Object.assign(MAPCAM, JSON.parse(QS.get('mapcam'))); } catch (e) { /* a test's camera only */ }
 const MAP_HAZE = 0.5;   // PROUD-PLAN item 7: the fog at half its strength at every hour
 const POLE = () => new THREE.MeshLambertMaterial({ color: '#7a5236' });
@@ -223,16 +223,19 @@ function finishShow() { busy = false; document.body.classList.remove('ii-gliding
 // ---- looking closely at the brief card, the Wall of Glorious Flops or the prototype: one click goes close, the next click anywhere comes back ----------
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
 view.addEventListener('click', async (e) => { if (!map || playing >= 0 || busy || performance.now() < guardUntil) return; if (e.target.closest && e.target.closest('button, .plate, [data-press], .ask')) return;
-  if (look) { const back = look; look = null; closeCard(); busy = true; await glide({ eye: [...MAPCAM.eye], at: [...MAPCAM.at], fov: MAPCAM.fov }, 0.9); busy = false; showBanners(true); void back; return; }
+  if (look) { const back = look; look = null; closeCard(); busy = true; await glide({ eye: [...MAPCAM.eye], at: [...MAPCAM.at], fov: MAPCAM.fov }, 0.9); busy = false; poles(true); showBanners(true); void back; return; }
   const r = canvas.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ptr, cam);
-  for (const c of map.marks.close) { const hit = ray.intersectObject(c.obj, true)[0]; if (!hit) continue; look = c; busy = true; showBanners(false); await glide({ eye: c.eye, at: c.at, fov: 40 }, 0.9); busy = false; if (c.card) openCard(c); window.game.looked++; return; } });
+  for (const c of map.marks.close) { const hit = ray.intersectObject(c.obj, true)[0]; if (!hit) continue; look = c; busy = true; showBanners(false); poles(false); await glide({ eye: c.eye, at: c.at, fov: 40 }, 0.9); busy = false; if (c.card) openCard(c); window.game.looked++; return; } });
 // PROUD-PLAN item 8: the real brief card (yard/brief-card.js), with the child's rules as they are in the record, laid over the board's card on the screen
 let lookCard = null;
-function openCard(c) { closeCard(); const r = canvas.getBoundingClientRect(), vr = view.getBoundingClientRect(), v = c.card.getWorldPosition(new THREE.Vector3()); v.y += 0.59;   // the card's box stands on its group's point, 1.18 tall
+// PROUD-PLAN item 8: the banners' poles are put away during a close look, so that no post crosses the board (they come back with the banners)
+const poles = (on) => { if (map) for (const b of map.banners) { b.pole.visible = on; b.knob.visible = on; } };
+function openCard(c) { closeCard(); c.card.visible = false; lookCardOf = c; const r = canvas.getBoundingClientRect(), vr = view.getBoundingClientRect(), v = c.card.getWorldPosition(new THREE.Vector3()); v.y += 0.59;   // the card's box stands on its group's point, 1.18 tall
   const [x, y] = project(v.x, v.y, v.z, r), top = project(v.x, v.y + 0.59, v.z, r)[1], bot = project(v.x, v.y - 0.59, v.z, r)[1];
   const b = c.brief || {}; lookCard = briefCard(view, { who: b.who || 'pickle', need: b.need || 'loft', rules: Array.isArray(b.rules) ? b.rules : [] }, { paint: c.paint, width: 260 });
   Object.assign(lookCard.el.style, { position: 'absolute', zIndex: 3, pointerEvents: 'none', left: `${Math.round(x - vr.left - 130)}px`, top: `${Math.round(Math.max(12, (top + bot) / 2 - vr.top - lookCard.el.offsetHeight / 2))}px` }); }
-function closeCard() { if (lookCard) { lookCard.el.remove(); lookCard = null; } }
+let lookCardOf = null;
+function closeCard() { if (lookCard) { lookCard.el.remove(); lookCard = null; } if (lookCardOf) { lookCardOf.card.visible = true; lookCardOf = null; } }
 
 // ---- "Start a new game" (DIRECTION.md section 7) ---------------------------------------------------------------------------------------------------
 function askReset() { if (busy) return; const a = $('ask'); a.hidden = false; a.querySelector('.row').replaceChildren(btn(W.resetYes, 'sun', newGame), btn(W.resetNo, 'sun', () => { a.hidden = true; })); }
@@ -295,7 +298,7 @@ window.game = { LEVELS, counts, mapShown: 0, hold: false, halfway: false, lastGl
     for (const b of document.querySelectorAll('.view .press-corner-btn')) { const m = rectMid(b); if (m) t[W.world] = m; }
     for (const b of document.querySelectorAll('#corner .btn, #ask .btn')) { const k = b.textContent.trim(), m = rectMid(b); if (m || !t[k]) t[k] = m; }
     t.nextCount = document.querySelectorAll('[data-press="next"]').length;
-    if (map && playing < 0) { const r = canvas.getBoundingClientRect(); for (const [k, c] of Object.entries({ board: map.marks.close[0] })) if (c) { const v = c.obj.getWorldPosition(new THREE.Vector3()); t[k] = project(v.x, v.y + 1.2, v.z, r).map(Math.round); } }
+    if (map && playing < 0) { const r = canvas.getBoundingClientRect(); for (const [k, c] of Object.entries({ board: map.marks.close[0], ...Object.fromEntries(map.marks.close.map((x, i) => [`close${i}`, x])) })) if (c) { const v = k === 'board' ? c.obj.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 1.2, 0)) : new THREE.Box3().setFromObject(c.obj).getCenter(new THREE.Vector3()); t[k] = project(v.x, v.y, v.z, r).map(Math.round); } }
     return t; },
   music: () => ({ heard, on: musicOn(), now: musicNow(), want: tune() }) };
 

@@ -78,7 +78,7 @@ async function samplePath() {
   console.log('counts', JSON.stringify(info.counts)); console.log('record', JSON.stringify(info.record)); console.log('discoveries', JSON.stringify(info.got));
   // the counts Florence says must equal the sentences under the portraits
   for (const [name, r] of [['first', r1], ['second', r2]]) { if (!r) { errors++; console.log(name, 'try has no result'); continue; } const s = Object.values(r.sentences);
-    const wand = s.filter((x) => /did not need/.test(x)).length, alw = s.filter((x) => /next week/.test(x)).length, ok = r.wandered === wand && r.always === alw && r.said.startsWith(`${r.served} of 6`);
+    const wand = s.filter((x) => /did not need/.test(x)).length, alw = s.filter((x) => /next week/.test(x)).length, ok = r.wandered === wand && r.always === alw && (r.served === 6 ? /^(All 6 visitors|Every visitor) got what they came for/.test(r.said) : r.said.startsWith(`${r.served} of 6`));
     console.log(name, 'try, counts equal the sentences:', ok); if (!ok) errors++; }
   await p.close();
   // a second run on the same device: "Skip the instructions" shows and works

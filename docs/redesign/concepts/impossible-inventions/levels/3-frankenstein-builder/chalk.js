@@ -69,7 +69,9 @@ function way(x, id, cx, by, u, T, t) { x.save(); x.strokeStyle = INK; x.lineWidt
 // one complete picture of a try at progress p: rise (0 to 1 of the way up), lines (how many are written, with a fraction for the one being written)
 function draw(x, W, H, tr, p) {
   const sc = H / 276; x.clearRect(0, 0, W, H); x.font = `800 ${15 * sc}px "Trebuchet MS", "Segoe UI", system-ui, sans-serif`;
-  const colW = W * 0.36, T = tower(x, 10 * sc, colW, H - 14 * sc, 12 * sc, sc);
+  // PROUD-PLAN Part 3 item D: the writer's question headings make each line longer, so the chalk tower's column is narrower (0.36 -> 0.30 of the
+  // board) and the words have more room; the box "Not tested yet" was cut by the board's foot otherwise
+  const colW = W * 0.30, T = tower(x, 10 * sc, colW, H - 14 * sc, 12 * sc, sc);
   // the invention: it goes up beside the stairs in the clear strip, or up the stairs themselves; it rises to the top, or strains and stays down
   const u = 34 * sc, onStairs = tr.onStairs;
   const top = T.top, gy = T.gy - (tr.wayUp === 'spring' ? u * 0.62 : tr.wayUp === 'crawler' || tr.wayUp === 'carpet' ? u * 0.34 : 2 * sc);

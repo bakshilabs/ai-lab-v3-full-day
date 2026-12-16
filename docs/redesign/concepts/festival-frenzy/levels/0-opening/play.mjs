@@ -62,7 +62,7 @@ try {
     for (let s = 1; s <= 23; s++) { await sleep(1000); const w = await p.evaluate(() => window.fest.words()); const ph = await p.evaluate(() => window.fest.phase); if (ph === 'flight' && !w) empty++; if ([2, 8, 15, 21].includes(s) && ph === 'flight') await shot(p, `flight-${s}s`); if (ph !== 'flight') break; }
     console.log('   the band was empty during the flight', empty, 'times'); if (empty) fail('the band was empty during the flight');
     console.log('   skip offered on the first flight:', await p.evaluate(() => !!document.querySelector('#tray .skip')));
-    await until(p, () => window.fest.phase === 'pages', null, 60000); await sleep(3500); await shot(p, 'arrive-1');
+    await until(p, () => window.fest.phase === 'pages', null, 240000); await sleep(3500); await shot(p, 'arrive-1');   // the flight lasts longer than a minute on a busy machine; the same condition, a longer wait
     console.log('   gate built after landing:', await p.evaluate(() => window.fest.gateBuilt)); await sizes(p, "arrive"); pic0 = await picture(p);
     const w0 = await p.evaluate(() => window.fest.words()); if (!QUICK) { await sleep(30000); const w1 = await p.evaluate(() => window.fest.words()); console.log('   page after 30 seconds:', w0 === w1 ? 'the same words' : `CHANGED to ${w1}`); if (w0 !== w1) fail('the words of page 1 changed'); }
     await press(p, '[data-instruct="next"]'); await sleep(900); await shot(p, 'arrive-2a'); await sleep(2600); await shot(p, 'arrive-2b');
@@ -98,7 +98,7 @@ try {
     if (BACK) { const q = await open(); await sleep(1500); await shot(q, 'back-open'); const st = await q.evaluate(() => window.fest.step); console.log('   second visit opens on:', st); if (st === 'title') fail('the title showed on the second visit');
       await until(q, () => window.fest.targets().sign, null, 30000); await at(q, (await T(q)).sign, 'the sign'); await sleep(1200); await shot(q, 'back-flight');
       const sk = await q.evaluate(() => !!document.querySelector('#tray .skip')); console.log('   "Skip the flight" offered:', sk); if (!sk) fail('no "Skip the flight"');
-      await press(q, '#tray .skip'); await until(q, () => window.fest.phase === 'pages', null, 60000); await sleep(3500); await shot(q, 'back-landed');
+      await press(q, '#tray .skip'); await until(q, () => window.fest.phase === 'pages', null, 240000); await sleep(3500); await shot(q, 'back-landed');
       const si = await q.evaluate(() => !!document.querySelector('[data-instruct="skip"]')); console.log('   "Skip the instructions" offered:', si); if (!si) fail('no "Skip the instructions"');
       await press(q, '[data-instruct="skip"]'); await sleep(900); await shot(q, 'back-skipped'); await q.close(); }
   }

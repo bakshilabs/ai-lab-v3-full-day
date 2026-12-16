@@ -37,6 +37,8 @@ export const CAM = { eye: V3(26.55, 33.7, H.f0 + 1.75).toArray(), at: V3(26.2, 2
 export const CAM_DOOR = { eye: V3(28.6, 32.4, H.f0 + 1.95).toArray(), at: V3(40, 31.2, H.f0 + 2.3).toArray(), fov: 48 };
 Object.assign(s, { eye: [...CAM.eye], at: [...CAM.at], fov: CAM.fov, still: true, minAspect: 1.7 });
 export const folk = buildFolk(house.root, { colour: COLOUR });
+// PROUD-PLAN item 1e: at the party Juno holds her clipboard lower, below her chin, so that her eyes and mouth can be seen
+{ const jp = folk.juno.pose; folk.juno.pose = (name) => { jp(name); if (name === 'clip') { const a = folk.juno.arms[1]; a.rotation.x = -0.55; a.rotation.z = 0.35; } return folk.juno; }; }
 export const hat = makeHat(view, { colour: COLOUR, n: 0 });
 export const alive = makeAlive(house, folk, { sound });
 export const said = makeSaid(view);

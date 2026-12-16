@@ -126,9 +126,9 @@ watchPressable({ press: '.plate.rbs.open, .plate.rbs.played, #ask .btn, #corner 
 // ---- the base map scene ----------------------------------------------------------------------------------------------------------------------------
 // The base's postcard camera of the map (CAMERAS.map, 150 units away) drew every signboard in one heap over the hall (run m1), so the joined game comes
 // nearer and looks down more steeply from the same south-west corner, where the signboards stand apart (run m3; QUESTIONS.md, "The joined game").
-// (proud test, round 1, item M1) from a high corner well outside the plot to the south-west, about 40 units up, looking north-east across the lawn and
-// the hall to the pad and the sea, tipped down only so far that the sea horizon lies in the top sixth of the picture and the hall's walls stand upright
-const MAPCAM = { eye: [-75, 40, 70], at: [-6, 17.5, 1], fov: 38 }; void CAMERAS;
+// (proud test, round 1, item M1) a lower view from the south-west with the sea horizon was tried (pictures r1-map-1 and r1-map-2), but from there
+// the signboards stand in one heap over the hall (item M2); which of the two to give up is a decision of direction (QUESTIONS.md), so this stays
+const MAPCAM = { eye: [-18, 72, 46], at: [-6, 0, 5], fov: 42 }; void CAMERAS;
 // ?cam=ex,ey,ez,ax,ay,az,fov tries another map camera (for checking only)
 { const v = (QS.get('cam') || '').split(',').map(Number); if (v.length >= 6 && v.every(Number.isFinite)) Object.assign(MAPCAM, { eye: v.slice(0, 3), at: v.slice(3, 6), fov: v[6] || MAPCAM.fov }); }
 function makeMap(rec, list) {
@@ -219,9 +219,10 @@ async function glideTo(i, rec) { busy = true; document.body.classList.add('rb-gl
   const tgt = rolls ? [cx(7), 4, cz(5)] : sg ? [sg.sg.top[0], sg.sg.top[1], sg.sg.top[2]] : [...MAPCAM.at];
   const dir = [MAPCAM.eye[0] - MAPCAM.at[0], MAPCAM.eye[1] - MAPCAM.at[1], MAPCAM.eye[2] - MAPCAM.at[2]], len = Math.hypot(...dir), k = (rolls ? 70 : 48) / len;
   applyMarks(map, rec, played, { without: i });
-  // (proud test, round 1, item M6) two glides end on their mark itself and not on the signboard: after Engine Fire the camera stands back from the hall's
-  // great door so that the whole first stage and its flame badge show; after T-Minus 60 it looks at the empty, scorched pad and the trail in the dawn sky
-  const to = GLIDE_TO[i] && !rolls ? { ...GLIDE_TO[i], fov: MAPCAM.fov } : { eye: [tgt[0] + dir[0] * k, tgt[1] + dir[1] * k, tgt[2] + dir[2] * k], at: tgt, fov: MAPCAM.fov };
+  // (proud test, round 1, item M6) after Engine Fire the camera comes from the north-east, over the cliff, so that it never ends inside the hall's walls
+  // (the flame badge faces the hall's south wall and cannot be seen from outside; QUESTIONS.md); after T-Minus 60 it looks at the empty, scorched pad
+  // and the trail in the dawn sky; the roll-out is watched from the south, where the crawler way is not behind the hall
+  const to = rolls ? { ...GLIDE_TO.roll, fov: MAPCAM.fov } : GLIDE_TO[i] ? { ...GLIDE_TO[i], fov: MAPCAM.fov } : { eye: [tgt[0] + dir[0] * k, tgt[1] + dir[1] * k, tgt[2] + dir[2] * k], at: tgt, fov: MAPCAM.fov };
   await glide(to, 1.1); if (me !== glides) return;
   // (item M6) the roll-out: the crawler carries Kestrel out of the hall's door and along the crawler way to the pad, for about four and a half seconds
   if (rolls) { await rollOut(); if (me !== glides) return; }
@@ -230,7 +231,7 @@ async function glideTo(i, rec) { busy = true; document.body.classList.add('rb-gl
   await wait(0.2); if (me !== glides) return;
   await glide({ eye: [...MAPCAM.eye], at: [...MAPCAM.at], fov: MAPCAM.fov }, 1.1); if (me !== glides) return;
   window.game.lastGlide = (performance.now() - T0) / 1000; finishShow(); }
-const GLIDE_TO = { 1: { eye: [22, 16, 12], at: [ROCKET_AT.hall[0], 14, ROCKET_AT.hall[1]] }, 5: { eye: [-30, 20, 40], at: [ROCKET_AT.pad[0], 24, ROCKET_AT.pad[1]] } };
+const GLIDE_TO = { 1: { eye: [-2, 30, -42], at: [SIGNS.engine[0], 3, SIGNS.engine[1]] }, roll: { eye: [-3, 30, 55], at: [-3, 8, -3] }, 5: { eye: [10, 30, 50], at: [ROCKET_AT.pad[0], 14, ROCKET_AT.pad[1]] } };
 // ?rollat=0.5 stops the roll-out at that part of the way, for checking its pictures only
 const ROLL_AT = QS.has('rollat') ? Math.max(0, Math.min(1, +QS.get('rollat'))) : -1;
 function rollOut() { const B = map.B, R = B.rocket.root, C = B.crawler.root, a = ROCKET_AT.hall, b = ROCKET_AT.pad; R.visible = true; C.rotation.y = 0;

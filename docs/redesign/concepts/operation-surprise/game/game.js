@@ -109,16 +109,35 @@ const ICON = {
   band: '<svg viewBox="0 0 34 34"><ellipse cx="17" cy="17" rx="12" ry="7" fill="none" stroke="#19b3a6" stroke-width="4"/><rect x="13" y="8" width="8" height="5" rx="1" fill="#19b3a6"/></svg>',
   chain: '<svg viewBox="0 0 34 34"><circle cx="9" cy="12" r="5" fill="#ff7ab0"/><circle cx="25" cy="12" r="5" fill="#ff7ab0"/><circle cx="17" cy="25" r="5" fill="#c43a5a"/><path d="M11 15 L16 22 M23 15 L18 22" stroke="#8a2f60" stroke-width="2"/></svg>',
   drop: '<svg viewBox="0 0 34 34"><path d="M17 4 C 10 14, 8 18, 8 22 a9 9 0 0 0 18 0 c0-4-2-8-9-18z" fill="#6cb4e8"/></svg>',
-  clock: '<svg viewBox="0 0 34 34"><rect x="3" y="9" width="28" height="16" rx="3" fill="#1f2a44"/><text x="17" y="21" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="#9ff0c8">17:30</text></svg>',
+  clock: '<svg viewBox="0 0 34 34"><rect x="3" y="9" width="28" height="16" rx="3" fill="#1f2a44"/><rect x="8" y="16" width="18" height="2.5" rx="1" fill="#9ff0c8"/></svg>',
 };
 const list = document.createElement('div'); list.className = 'oslist'; list.setAttribute('role', 'img');
-list.innerHTML = ['cake', 'band', 'chain', 'drop', 'clock'].map((k, j) => `<div class="ln" data-line="${j + 1}">${ICON[k]}<span class="box"></span></div>`).join('');
+// PROUD-PLAN item 4e: each line has its label, and once done the writer's sentence for how it went (WORDS-WRITTEN.md, "Proud test, round 1", P1)
+const LIST_WORDS = [
+  ['The cake', 'The cake is in the cabinet, and its flowers are safe.', 'The cake is in, but it lost some sugar flowers. Try another way.'],
+  ['The guests', 'Every guest has the right band.', 'The guests are in, but some bands still need a closer look.'],
+  ['The decorations', 'The balloons and plates are ready, and every job still works.', 'The decorations are ready, but some jobs stopped. Look at the five jobs again.'],
+  ['A polite welcome', 'Nook says hello, and each helper keeps its own job.', 'Nook said hello, but one helper is switched off. Look at your tags.'],
+  ['The last half hour', 'The party began, and the surprise worked.', 'The party began, but something was missing. Look at the timetable.'],
+];
+// whether each kept result earned a tick (true) or a dash (false), from the levels' own fields in the record (each level's BRIEF.md, "Field")
+function listGood(rec, line) { const k = (f) => (isObj(rec[f]) && isObj(rec[f].kept) ? rec[f].kept : null);
+  if (line === 1) { const c = k('cake'); return !c || +c.flowers >= 10; }
+  if (line === 2) { const c = k('passes'); return !c || (!+c.wandered && !+c.always); }
+  if (line === 3) { const c = k('chain'); return !c || +c.jobs >= 5; }
+  if (line === 4) { const c = k('spill'); return !c || +c.jobs >= 2; }
+  if (line === 5) { const c = k('countdown'); return !c || (c.ending === 'surprise' && +c.boxes >= 4); }
+  return true; }
+list.innerHTML = ['cake', 'band', 'chain', 'drop', 'clock'].map((k, j) => `<div class="ln" data-line="${j + 1}">${ICON[k]}<span class="tx"><b>${LIST_WORDS[j][0]}</b><em></em></span><span class="box"></span></div>`).join('');
 list.addEventListener('click', () => { list.classList.remove('wob'); void list.offsetWidth; list.classList.add('wob'); snd('page'); });
 view.append(list);
 const snd = (name) => { try { if (heard && sound[name]) sound[name](); } catch (e) { /* sound is a nicety */ } };
 
 // ---- the map scene: the shared house, opened, and the marks of the levels in it -----------------------------------------------------------------
-const CAM = CAMERAS.map;
+// PROUD-PLAN item 4a (17 Dec 2026): the map camera stands nearer along its own line of sight (0.86 of the way), with its aim set, so that the house is larger
+// while the whole hedge ring, the greenhouse, the pond, the gate and the tower's lantern stay in the picture (the plan's 700 pixels for the house cannot be
+// reached without the lantern or the hedge leaving the picture; see QUESTIONS.md)
+const CAM = (() => { const M = CAMERAS.map, k = 0.86; return { ...M, eye: M.eye.map((v, i) => M.at[i] + (v - M.at[i]) * k), at: [M.at[0], M.at[1] + 0.5, M.at[2]] }; })();
 function makeMap(rec) {
   const colour = PARTY[rec.colour] ? rec.colour : 'teal';
   const s = newScene(60);
@@ -183,11 +202,16 @@ function unclutter() { if (!map || playing >= 0) return; resize(); const r = vie
   const meet = (a, b, g = 0) => Math.max(0, Math.min(a[2], b[2]) + g - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) + g - Math.max(a[1], b[1]));
   const boxAt = (t, h, dx) => { const L = LEVELS[t.i], [x, y, z] = toWorld(L.tag[0], L.tag[1], L.tag[2]), c = P(x + dx, y + h, z), w = t.p.el.offsetWidth || 200, hh = t.p.el.offsetHeight || 56; return [c[0] - w / 2, c[1] - hh, c[0] + w / 2, c[1]]; };
   const out = (b) => (b[0] < 6 || b[2] > r.width - 6 || b[1] < 6 || b[3] > r.height - 6 ? 1e6 : 0);
+  // PROUD-PLAN item 4b: a tag prefers a place beside the house to a place over it (the house's outline is the box round its walls and roof on the screen)
+  const hb = (() => { const xs = [], ys = []; for (const e of [12, 42]) for (const s2 of [9, 35]) for (const y of [0.3, 7.5]) { const [x, yy, z] = toWorld(e, s2, y), q = P(x, yy, z); xs.push(q[0]); ys.push(q[1]); } return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; })();
+  const onHouse = (b) => meet(b, hb) * 0.2;
+  // the tower's lantern is kept clear of every tag (PROUD-PLAN item 4a)
+  { const [x, y, z] = toWorld(28, 14, 17.4), q = P(x, y, z); keep.push([q[0] - 34, q[1] - 46, q[0] + 34, q[1] + 40]); }
   // the places tried for each tag: up and down its ribbon and to either side, in small steps so that a crowded map still finds room
   const HS = [], DXS = [0]; for (let h = 0.2; h <= 8.01; h += 0.4) HS.push(+h.toFixed(1)); for (let dx = 0.75; dx <= 14.01; dx += 0.75) DXS.push(dx, -dx);
   const opts = map.tags.map((t) => { const L = []; for (const h of HS) for (const dx of DXS) L.push({ h, dx, b: boxAt(t, h, dx), d: Math.abs(h - 2.6) * 4 + Math.abs(dx) * 6 }); return L; });
   const pick = opts.map((L) => L[0]);
-  const fixed = (o) => out(o.b) + keep.reduce((n, q) => n + (meet(o.b, q) > 0 ? 400000 + meet(o.b, q) * 500 : 0), 0);
+  const fixed = (o) => out(o.b) + onHouse(o.b) + keep.reduce((n, q) => n + (meet(o.b, q) > 0 ? 400000 + meet(o.b, q) * 500 : 0), 0);
   const pair = (a, b) => { const m = meet(a.b, b.b, 8); return m > 0 ? 400000 + m * 500 : 0; };
   const cost = (k, o) => fixed(o) + pick.reduce((n, p, m) => n + (m !== k ? pair(o, p) : 0), 0) + o.d;
   for (let round = 0; round < 10; round++) for (let k = 0; k < pick.length; k++) { let best = pick[k], bc = cost(k, best); for (const o of opts[k]) { const c = cost(k, o); if (c < bc) { bc = c; best = o; } } pick[k] = best; }
@@ -199,7 +223,7 @@ function unclutter() { if (!map || playing >= 0) return; resize(); const r = vie
     if (best) { pick[k] = best[0]; pick[m] = best[1]; } }
   map.tags.forEach((t, k) => t.place(pick[k].h, pick[k].dx));
   const clash = []; pick.forEach((o, k) => { if (out(o.b)) clash.push(`${LEVELS[k + 1].name}: the edge`); keep.forEach((q) => { if (meet(o.b, [q[0] + 8, q[1] + 8, q[2] - 8, q[3] - 8])) clash.push(`${LEVELS[k + 1].name}: a button, the list or the hat`); }); pick.forEach((p, m) => { if (m > k && meet(o.b, p.b, 4)) clash.push(`${LEVELS[k + 1].name} and ${LEVELS[m + 1].name}`); }); });
-  window.game.clash = clash; window.game.tagBoxes = pick.map((o) => o.b.map(Math.round)); window.game.keepBoxes = keep.map((q) => q.map(Math.round)); }
+  window.game.clash = clash; window.game.tagBoxes = pick.map((o) => o.b.map(Math.round)); window.game.keepBoxes = keep.map((q) => q.map(Math.round)); window.game.houseBox = hb.map(Math.round); }
 new ResizeObserver(() => { if (map && playing < 0) requestAnimationFrame(unclutter); }).observe(view);
 
 // ---- toys and empty clicks on the map (direction section 10) ------------------------------------------------------------------------------------
@@ -227,7 +251,7 @@ function showMap(fromLevel = -1) {
   requestAnimationFrame(() => requestAnimationFrame(unclutter));
   if (fromLevel >= 1 && LEVELS[fromLevel].tag) glideTo(fromLevel, rec); else finish(rec);
 }
-function drawList() { for (const ln of list.querySelectorAll('.ln')) ln.classList.toggle('done', has(+ln.dataset.line)); }
+function drawList() { const rec = readRecord(); for (const ln of list.querySelectorAll('.ln')) { const j = +ln.dataset.line, done = has(j), good = done && listGood(rec, j); ln.classList.toggle('done', done); ln.classList.toggle('poor', done && !good); ln.querySelector('em').textContent = done ? LIST_WORDS[j - 1][good ? 1 : 2] : ''; } }
 const lerpN = (a, b, k) => a + (b - a) * k, mixV = (a, b, k) => a.map((v, j) => lerpN(v, b[j], k));
 function glide(to, sec) { const s = map.s, from = { eye: [...s.eye], at: [...s.at], fov: s.fov }; return tw(sec, (k) => { const e = ease(k); s.eye = mixV(from.eye, to.eye, e); s.at = mixV(from.at, to.at, e); s.fov = lerpN(from.fov, to.fov, e); fit(); }); }
 let glides = 0;

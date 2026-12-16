@@ -154,11 +154,15 @@ async function closing({ skip = false } = {}) {
 async function fromMap(i) { await homeReady(); await checkHome(`before-${LEVELS[i]}`); await pic(`map-before-${i}`);
   const t = await gameTarget(`sign${i}`); await press(t, 300); current = LEVELS[i]; const f = await levelReady(LEVELS[i]); log(`  ${LEVELS[i]} opened from its signboard`); return f; }
 async function backHome(i) { // the level's last button, if the level's own path did not press it
+  await page.evaluate(() => { if (window.game) window.game.hold = true; }).catch(() => {});   // the glide waits at its mark for the picture (PROUD-PLAN item 19)
   for (let k = 0; k < 80; k++) { const g = await G(); if (g.playing < 0) break; const f = lvlFrame(); const bt = f ? await f.evaluate(() => { const e = [...document.querySelectorAll('#tray .btn.sun')].find((x) => x.textContent.trim() === 'Go on' && x.offsetParent); if (!e) return null; const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }).catch(() => null) : null;
     if (bt) { await pic(`last-button-${i}`); await press(bt, 600); }
     else { const h = f ? await f.evaluate(() => { const e = document.querySelector('[data-instruct="hold"]'); if (!e || !e.offsetParent) return null; const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }).catch(() => null) : null; if (h) await press(h, 800); else await sleep(500); } }
   const g0 = await G(); if (g0.playing >= 0) { fail(`${LEVELS[i]}: the level did not go back to the valley map`); await pic(`stuck-${i}`); return; }
-  await sleep(1300); await pic(`glide-${i}`); const g = await homeReady(); await sleep(1500);
+  // the picture of the glide is taken when it has arrived and the level's mark has grown (PROUD-PLAN item 19), then the glide goes on
+  let arrived = false; for (let k = 0; k < 160 && !arrived; k++) { arrived = await page.evaluate(() => !!(window.game && window.game.halfway)).catch(() => false); if (!arrived) await sleep(250); }
+  if (!arrived) log(`  ${LEVELS[i]}: the glide to its mark was not seen to arrive; the picture is taken as it stands`);
+  await sleep(400); await pic(`glide-${i}`); await page.evaluate(() => { if (window.game) window.game.hold = false; }).catch(() => {}); const g = await homeReady(); await sleep(1500);
   if (!g.played.includes(i)) fail(`${LEVELS[i]}: the game did not count the level as played (${g.played})`);
   log(`  finished steps now: ${g.steps}; hour on the map ${g.hour}`); await checkHome(`after-${LEVELS[i]}`); await pic(`map-after-${i}`); }
 

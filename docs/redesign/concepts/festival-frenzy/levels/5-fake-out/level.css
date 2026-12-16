@@ -125,8 +125,14 @@ html, body { background: #141b38; }
 .ruleboard .row3 { flex-wrap: wrap; margin-bottom: 0; }
 .ruleboard .row3 .nm { width: 100%; }
 .ruleboard .plates { display: flex; gap: 12px; position: relative; padding-left: 0; }
-.ruleboard .plates .btn { width: 220px; min-height: 64px; padding: 4px 10px; font-size: 16px; line-height: 1.15; pointer-events: auto; }
-.ruleboard .plates .btn.on { transform: translateY(3px); box-shadow: 0 1px 0 #1d2433, inset 0 0 0 3px #1d2433; background: #ffe27a; }
+.ruleboard .plates .btn { width: 220px; min-height: 64px; padding: 4px 10px; font-size: 16px; line-height: 1.15; pointer-events: auto; color: #1d2433; opacity: 1; }
+/* proud plan item 6: "What Tip does now" has a line of its own above the two buttons, with its arrow pointing down at Tip's present rule;
+   the chosen button carries a tick at its left and a dark ring, and both keep the dark ink of every yellow button */
+.ruleboard .nowline { width: 100%; height: 26px; }
+.ruleboard .plates .btn.on { padding-left: 34px; }
+.ruleboard .plates .btn.on::before { content: '\2713'; position: absolute; left: 10px; top: 50%; margin-top: -11px; width: 20px; height: 20px; border-radius: 50%; background: #1d2433; color: #ffe27a; font: 900 14px/20px var(--ui-body); text-align: center; }
+.whatnow.down svg { transform: rotate(90deg); }
+.ruleboard .plates .btn.on { transform: translateY(3px); box-shadow: 0 1px 0 #1d2433, inset 0 0 0 3px #1d2433, 0 0 0 3px #1d2433; background: #ffe27a; position: relative; }
 .whatnow { display: flex; align-items: center; gap: 6px; font-size: 15px; z-index: 6; pointer-events: none; white-space: nowrap; }
 .whatnow svg { width: 26px; height: 20px; } .whatnow svg path { fill: #fff; stroke: #141c30; stroke-width: 1.5; }
 .runbtn.btn { min-height: 56px; padding: 6px 20px; font-size: 18px; pointer-events: auto; z-index: 7; }

@@ -20,8 +20,10 @@
 .cc-port .cc-scene { border-radius: 50%; display: block; }
 .cc-port .cc-glass { position: absolute; inset: 7px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 38%), radial-gradient(circle at 70% 80%, rgba(255, 255, 255, .12), rgba(255, 255, 255, 0) 30%); }
 .cc-port .cc-shut { position: absolute; inset: 7px; border-radius: 50%; pointer-events: none; background: repeating-linear-gradient(0deg, var(--party, #19b3a6) 0 10px, color-mix(in srgb, var(--party, #19b3a6) 80%, #1d2238) 10px 12px);
-  transform: translateY(-104%); clip-path: circle(50% at 50% 50%); transition: transform .9s cubic-bezier(.3, 1.2, .5, 1); opacity: .97; }
-.cc-port.cc-shuttered .cc-shut { transform: translateY(0); }
+  clip-path: inset(0 0 100% 0); transition: clip-path .9s cubic-bezier(.3, 1.2, .5, 1); opacity: .97; }
+/* PROUD-PLAN item 12: the paper shutter rolls down only half way, so the scene below it still shows that the job works (it used to slide in as a
+   whole disc, and the open shutters peeked out above the windows) */
+.cc-port.cc-shuttered .cc-shut { clip-path: inset(0 0 50% 0); }
 .cc-port .cc-cross { position: absolute; left: 50%; bottom: -34px; width: 30px; height: 30px; margin-left: -15px; display: none; place-items: center; background: #fbf6ea; border-radius: 3px; transform: rotate(-6deg);
   box-shadow: 0 2px 0 #c9bba6, 0 4px 8px rgba(20, 28, 48, .3); pointer-events: none; }
 .cc-port .cc-cross::before { content: ''; position: absolute; left: 50%; top: -12px; height: 12px; border-left: 1.5px solid #6a5a48; }
@@ -62,6 +64,7 @@
 .cc-part.cc-gone { visibility: hidden; }
 .cc-part.cc-held, .cc-fitted.cc-held { transform: translateY(3px); box-shadow: 0 2px 0 #1f2a44; background: #f2c21d; }
 .cc-jar { width: 76px; height: 86px; }
+.cc-part.cc-still { background: none; border-color: transparent; box-shadow: none; cursor: default; }   /* PROUD-PLAN item 11a */
 .cc-partwords { width: 196px; text-align: center; }
 .cc-left { width: 90px; text-align: center; font-size: 15px; }
 .cc-float { position: fixed; z-index: 40; transform: translate(-50%, -50%) rotate(-8deg); pointer-events: none; filter: drop-shadow(0 6px 6px rgba(20, 28, 48, .35)); }

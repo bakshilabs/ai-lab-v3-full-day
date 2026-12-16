@@ -44,7 +44,7 @@ The brief gives these only as examples. The level fills them in from the results
 - Step 11 when nothing changed: "{Name}'s jars did not change."
 - Step 13 when two or three visitors still sit down: "Each of them has a route now. Ines and Wren still have to sit down before the end. You can come back and change it."
 - Step 13 when nobody sits down but someone has fewer than 10 smiles: "Each of them has a route now. You can come back and change it."
-- Missing: Wren's words about Bo going to the Pixel Tent "for the fifth time" in step 13. The level shows Bo running and nobody speaks.
+- Supplied (proud plan, round 1): Wren's words about Bo going to the Pixel Tent in step 13 are P4-2 in `../WORDS-WRITTEN.md`, shown in a bubble beside Wren in the last picture. (It was missing before.)
 
 ## The Bubble: sentences the level makes in the brief's pattern
 
@@ -52,10 +52,10 @@ The brief gives these only as examples. The level fills them in from the hour (`
 
 - Step 2, a place's card for each of the four places: "{The place}. Bo's {kind} jar is empty, so Tip has never shown him this." and, for food, "{The place}. Bo's food jar has 1 marble, far fewer than his games jar, so Tip does not show him this." (the brief gives the Climbing Wall and the Pizza Wheel).
 - Step 7 when a new favourite is found: "Bo got {n} smiles of 24. He still had {number word} game tent(s), and he found {the place}, which he loves."
-- Missing, step 7: a sentence for an hour in which something new was tried, nothing new was loved, and most visits were not things he does not care for. The level shows "Bo got {n} smiles of 24. He found nothing new that he loved." (for example the food and sport windows at "2 in 4 new" find the Climbing Wall, but "1 in 4 new" with the food window alone does not).
+- Supplied (proud plan, round 1): the step 7 sentence for an hour in which something new was tried and nothing new was loved is P4-3a in `../WORDS-WRITTEN.md`. (It was missing before.)
 - Step 8, a why card for a game tent: "This was the {first to eighth} game tent. Tip picked it because the games jar is full." followed, from the third game tent on, by "Bo has had enough of games for now, and Tip does not count that."
 - Step 9, when Tip's jar for a kind gains its first marbles: "Tip has put marbles in Bo's {kind} jar. It could only learn that because you let {kind} in."
-- Missing, step 11: a closing sentence for a bubble with a window in which nothing new was loved. The level shows "Bo's bubble has a window now." and then "Listen. Something is happening at the Little Stage."
+- Supplied (proud plan, round 1): the step 11 closing sentence for a bubble with a window in which nothing new was loved is P4-3b in `../WORDS-WRITTEN.md`. (It was missing before.)
 - After "Change the bubble and try again", Florence's standing sentence is the window sentence ("Now turn the wheel...") when a window is open, and the step 1 standing sentence ("Click the pale places outside...") when none is.
 
 ## For You Festival: found in the handover pass (15 December 2026)
@@ -99,3 +99,8 @@ The level fills these in from the record (`levels/6-finale/words.js`), and `word
 ## The discovery book (seen in the cloud copy, 16 December 2026)
 
 - **The title of the discovery book and the name of its one button that closes it** are missing from this game. The shared module shows "[placeholder: the title of the discovery book]" and "[placeholder: close the book]" to the child when "My discoveries" is opened. The other games give them in the `words` of their ledger of discoveries (for this game, `ground/discoveries.js`). The writer's words are needed; no builder wrote any.
+
+
+## Proud plan, round 1 (16 December 2026)
+
+- Fake Out!, the last result: Florence's band now holds the writer's one sentence (P4-1 in `../WORDS-WRITTEN.md`) after the rule "Boost it straight away". After "Pause it and ask the crew to check" that sentence would not be true, so the band keeps the three lines; a summing-up sentence for that hour is still missing (`../QUESTIONS.md`, item 121).

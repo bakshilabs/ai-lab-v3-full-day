@@ -8,6 +8,8 @@ export const NAME = { ines: 'Ines', tariq: 'Tariq', wren: 'Wren' };
 const HE = { ines: 'she', tariq: 'he', wren: 'she' }, HIS = { ines: 'her', tariq: 'his', wren: 'her' }, HIM = { ines: 'her', tariq: 'him', wren: 'her' };
 
 export const W = {
+  // proud plan item 7: Wren, in the last picture, as Bo runs to the door of the Pixel Tent (WORDS-WRITTEN.md, P4-2)
+  wrenEnd: 'Look, Bo is going back to the Pixel Tent. That is the fifth time today!',
   page1: 'This is the festival Tip would give you. Now here are three visitors, and each is different.',
   meet: 'Click each visitor to hear what they hope for at the festival.',                                   // W5
   hope: { ines: 'I love good food and a good tune. I am not as quick as I was.', tariq: 'Is there football? I will run there.', wren: 'This morning I went where Bo wanted to go. Now it is my turn. I like making things.' },

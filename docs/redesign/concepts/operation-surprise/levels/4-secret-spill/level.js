@@ -34,6 +34,11 @@ const SAY = {
   tag1: 'The ear listens for fire alarms. That is its job.', tag2: 'Nobody asked it to listen for snoring and tell the hall.', tag3: 'Drag a tag onto it. You can also click a tag and then click the ear.',
   drop: 'Drop the tag on the thing with the ring.', still: 'The ear still does its job. What it hears stays with that job.',
   raviOff: 'Nook said nothing unkind. But the ear is off, so it cannot listen for an alarm either.', another: 'Another one. You know what to do.',
+  // PROUD-PLAN Part 4 item 7: the writer's sentences for the moments that shared "Another one" (WORDS-WRITTEN.md, Proud test, round 1, P7)
+  teddySpilt: 'That was another thing Nook said out loud. Follow the thread, and find which device really knew it.', stairs: 'The thread goes up the stairs. Click each knot, and follow it to where it ends.',
+  teddyJob: 'The stand still plays its brushing tune. What it knows about the brushing stays with that job.', teddyAsk: 'Nook asked Teddy first, and Teddy said no. The stand still plays its tune, and nothing was told to the hall.',
+  callAnything: 'Nook told Dad about the six coats. Look at the scroll again, and think about what each thing was collected for.', callHello: 'Nook said hello, and nothing more. What the house knows stayed in the house.',
+  replay: 'Here is the greeting again, twice as fast, with your new tag.',
   teddy1: 'Hello, Teddy! Your toothbrush has not been used for two days.', granny1: 'Two days, Teddy?',
   teddyOff: 'The stand is off. Nothing unkind was said, and nobody is helping Teddy to brush either.',
   phone1: 'Dad telephones the house at five o\'clock every Saturday. Nook\'s welcome voice will want to tell him something friendly.', phone2: 'Follow the thread from the speaker once more.',
@@ -105,7 +110,7 @@ const rings = {};
 for (const id of ['smokeEar', 'sofaLamp', 'toothbrush', 'tap', 'welcomeBox']) { const b = el('button', 'ss-ring'); b.type = 'button'; b.dataset.ss = `ring-${id}`; b.setAttribute('aria-label', PORTRAIT_NAME[id] || id);
   over(b, devAt(id), { when: () => S.rings.has(id) && !camState.moving && (S.part !== 'fork' || vision.on) }); b.addEventListener('click', (e) => { e.preventDefault(); clickRing(id); }); rings[id] = b; }
 const hung = {};
-for (const k of ['ear', 'stand']) { const d = el('div', 'ss-hung'); hung[k] = d; over(d, devAt(KEY_DEV[k]), { dx: 6, dy: k === 'ear' ? 14 : 8, when: () => !!S.tags[k] && !camState.moving }); }
+for (const k of ['ear', 'stand']) { const d = el('div', 'ss-hung'); hung[k] = d; over(d, devAt(KEY_DEV[k]), { dx: 6, dy: k === 'ear' ? 14 : 8, when: () => !!S.tags[k] && !camState.moving && camState.view === (k === 'ear' ? 'living' : 'bath') }); }   // PROUD-PLAN item 9a: only in the device's own room, where the device is in the picture
 const speakerTag = el('div', 'ss-hung', `<svg width="44" height="30" viewBox="0 0 44 30" aria-hidden="true"><path d="M12 2 H42 V28 H12 L2 15 Z" fill="${PARTY_HEX}" stroke="#1f2a44" stroke-width="2"/><circle cx="12" cy="15" r="3.5" fill="#fbf6ea" stroke="#1f2a44" stroke-width="1.5"/></svg>`);
 over(speakerTag, devAt('welcome'), { dx: 4, dy: 18, when: () => S.speakerTag && !camState.moving });
 function refreshHung() { for (const k of ['ear', 'stand']) hung[k].innerHTML = S.tags[k] ? hungSVG(S.tags[k]) : ''; }
@@ -128,7 +133,7 @@ function bandIdle() { setTray([...left(), gap()]); }
 function startChase(which) { S.part = 'chase'; S.which = which; S.knot = 0; S.arrived = false; S.rings = new Set(); resetKnotTone(); showThread(which); if (which === 'spill2') SFX.stairs(); if (!S.pagesOn) bandIdle(); }
 async function clickKnot() {
   if (S.part !== 'chase' || camState.moving || !vision.on) return;
-  const F = FORKS[S.which]; SFX.knot(); const to = F.after[S.knot]; S.knot++; brightenThread();
+  const F = FORKS[S.which]; SFX.knot(); const to = F.after[S.knot]; S.knot++; brightenThread(); if (S.which === 'spill2' && S.knot === 1) says([SAY.stairs]);
   await goView(to, 1.8);
   if (S.knot >= THREADS[S.which].knots.length) { S.arrived = true; if (!S.pagesOn) fork(); }
 }
@@ -278,7 +283,7 @@ async function told() {
   const lines = [{ who: 'nook', text: SAY.ravi1 }, { who: 'juno', text: SAY.juno1 }, { who: 'nook', text: SAY.nook1 }];
   vision.button.dataset.instructTry = ''; knotBtn.dataset.instructTry = '';
   const res = await pages([
-    { say: [SAY.told1], show: () => { S.page = 0; if (S.part !== 'chase') S.part = 'told'; slip(lines, { keep: true }); point(() => { const p = scr(devAt('welcome')); return p ? { x: pageOf(p)[0], y: pageOf(p)[1], r: 46 } : null; }); }, hide: () => point(null) },
+    { say: [SAY.told1], show: () => { S.page = 0; if (S.part !== 'chase') S.part = 'told'; slip(lines, { keep: true }); point(() => { const p = scr(W(28, 14.4, 4.6)); return p ? { x: pageOf(p)[0], y: pageOf(p)[1], r: 46 } : null; }); }, hide: () => point(null) },   // PROUD-PLAN item 9d: Nook's lamp, clear of the said slip (the welcome speaker sits under the slip)
     { say: [SAY.told2], show: () => { S.page = 1; unslip(); if (S.which !== 'spill1') startChase('spill1'); else S.part = S.arrived ? 'chase' : 'chase'; }, hide: () => {},
       tryIt: { ready: () => S.which === 'spill1' && S.knot >= 1, showMe: showMeKnot } },
   ], P({ seen: 'opsurprise.spill.told', last: 'Next' }));
@@ -305,7 +310,7 @@ async function check(person, o = {}) {
   slip(lines.map(([who, text]) => ({ who, text })), { tag: tagSVG(kind, 140) });
   if (o.then) return o.then();
   if (kind === 'off') says([person === 'ravi' ? SAY.raviOff : SAY.teddyOff]);
-  else says([person === 'ravi' ? SAY.still : SAY.another]);
+  else says([person === 'ravi' ? SAY.still : kind === 'job' ? SAY.teddyJob : kind === 'ask' ? SAY.teddyAsk : SAY.another]);
   S.part = 'checked'; S.checked = person;
   const t = []; if (kind === 'off') { const ch = btn(SAY.choose, '', () => chooseAnother(person)); ch.dataset.ss = 'choose'; t.push(ch); }
   const nx = btn(SAY.next, 'sun', () => { COUNTS.moveOn++; if (person === 'ravi') teddySpill(); else phoneStep(); }); nx.dataset.ss = 'next'; t.push(gap(), nx);
@@ -341,7 +346,7 @@ async function teddySpill() {
   folk.juno.pose('up').expr('laugh'); if (folk.juno.props.clipboard) folk.juno.props.clipboard.visible = false; clipOnFloor.visible = true; snd('giggle'); snd('pat'); await wait(0.8); if (!live(my)) return;
   if (!await line('granny', SAY.granny1, my)) return;
   hush(); folk.juno.pose('stand').expr('grin');
-  slip([{ who: 'nook', text: SAY.teddy1 }, { who: 'granny', text: SAY.granny1 }]); says([SAY.another]);
+  slip([{ who: 'nook', text: SAY.teddy1 }, { who: 'granny', text: SAY.granny1 }]); says([SAY.teddySpilt]);
   startChase('spill2'); bandIdle();
 }
 // 5. The telephone and the welcome box
@@ -404,7 +409,7 @@ async function answer(o = {}) {
   if (!rec.first) { rec.first = summary(entry.result); saveSpill(); }
   setHat(entry.result.clues.length);
   slip(lines.map(([who, text]) => ({ who, text })), { tag: `<span style="display:flex;align-items:center;gap:8px">${dialSVG(S.dial, 30)}<b>${esc(DIAL[S.dial])}</b></span>` });
-  if (S.dial === 'nothing') says([SAY.nothing]); else says([SAY.phone1]);
+  if (S.dial === 'nothing') says([SAY.nothing]); else says([S.dial === 'anything' ? SAY.callAnything : SAY.callHello]);
   if (o.fast) { await wait(1.2); if (!live(my)) return; return result(entry); }
   S.part = 'called'; const nx = btn(SAY.next, 'sun', () => { COUNTS.moveOn++; result(entry); }); nx.dataset.ss = 'next'; setTray([gap(), nx]);
 }
@@ -426,8 +431,9 @@ async function result(entry, o = {}) {
   stopWalks(); people('result'); place('ravi', ...ROW.ravi).pose('stand').expr('smile'); place('teddy', ...ROW.teddy).pose('stand').expr(entry.tags.stand === 'ask' ? 'grin' : 'smile');
   place('juno', ...ROW.juno).pose('clip').expr(entry.dial === 'anything' ? 'worried' : 'smile'); place('granny', ...ROW.granny).pose('stand').expr(entry.dial === 'nothing' ? 'o' : 'smile');
   screen.set(true);
-  const rows = [['ravi', entry.lines.ravi, tagSVG(entry.tags.ear, 112), () => { const v = folk.ravi.headTop(); v.y += 0.12; return v; }, 0],
-    ['teddy', entry.lines.teddy, tagSVG(entry.tags.stand, 112), () => { const v = folk.teddy.headTop(); v.y += 0.85; return v; }, 0],
+  // PROUD-PLAN item 9b: the tags in the notes are drawn at their full width (158), so that "Ask the person first" is whole inside the 250-pixel note
+  const rows = [['ravi', entry.lines.ravi, tagSVG(entry.tags.ear, 158), () => { const v = folk.ravi.headTop(); v.y += 0.12; return v; }, 0],
+    ['teddy', entry.lines.teddy, tagSVG(entry.tags.stand, 158), () => { const v = folk.teddy.headTop(); v.y += 0.85; return v; }, 0],
     ['dad', entry.lines.dad, `${dialSVG(entry.dial, 28)}<span>${esc(DIAL[entry.dial])}</span>`, () => { const v = screen.at(); v.y += 0.35; return v; }, entry.dial === 'anything' ? 1 : 0]];
   for (const [who, text, by, at, bad] of rows) {
     const n = el('div', 'ss-note', `<p>${faceSVG(who, 26)}<span><b>${esc(who === 'dad' ? 'Dad' : who === 'ravi' ? 'Uncle Ravi' : 'Teddy')}</b></span></p><p>${text ? `${NOOK_FACE(24)}<span>${esc(text)}</span>` : SILENT}</p><div class="ss-by">${by}</div>`);
@@ -483,6 +489,7 @@ async function keep(entry) {
   const my = ++S.gen; S.part = 'end'; const r = entry.result;
   rec.ear = entry.tags.ear; rec.stand = entry.tags.stand; rec.dial = entry.dial; rec.kept = summary(r); rec.tries = S.tries.length; if (!rec.first) rec.first = summary(S.tries[0].result); saveSpill();
   setTray([]); hush(); unslip(); clearResult(); setHat(r.clues.length, true);
+  if (vision.on) vision.set(false);   // PROUD-PLAN item 9f: Sensor Vision off at the end, so the golden hour shows
   // the people in the hall: at ease, or glancing at the speaker when the dial was left alone
   for (const id of ['ravi', 'teddy', 'juno', 'granny']) { folk[id].pose(id === 'juno' ? 'clip' : 'stand').expr(entry.dial === 'anything' ? 'worried' : 'smile'); if (entry.dial === 'anything') folk[id].look(devAt('welcome')); }
   S.speakerTag = entry.dial === 'hello'; if (S.speakerTag) SFX.tag();
@@ -519,10 +526,10 @@ tickers.push(() => {
 // the hang during "Change a tag or the dial" plays the greeting again at twice the speed and makes a new try
 const _hangCheck = check;
 // eslint-disable-next-line no-func-assign
-check = async function (person, o = {}) { if (S.changing) { const e0 = S.changing; S.changing = null; return _hangCheck(person, { fast: true, then: () => { const e = makeEntry(); S.tries.push(e); rec.tries = S.tries.length; result(e); } }); } return _hangCheck(person, o); };
+check = async function (person, o = {}) { if (S.changing) { const e0 = S.changing; S.changing = null; says([SAY.replay]); return _hangCheck(person, { fast: true, then: () => { const e = makeEntry(); S.tries.push(e); rec.tries = S.tries.length; result(e); } }); } return _hangCheck(person, o); };
 const _answer = answer;
 // eslint-disable-next-line no-func-assign
-answer = async function (o = {}) { if (S.changing) { S.changing = null; return _answer({ fast: true }); } return _answer(o); };
+answer = async function (o = {}) { if (S.changing) { S.changing = null; says([SAY.replay]); return _answer({ fast: true }); } return _answer(o); };
 
 // ============================================================================================================================================
 // The start, and ?at=

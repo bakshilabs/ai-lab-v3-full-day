@@ -37,7 +37,7 @@ const fail = (m) => { problems.push(m); console.log('PROBLEM', m); };
 
 const b = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-gpu', '--autoplay-policy=no-user-gesture-required'] });
 const ctx = await b.newContext({ viewport: { width: VW, height: VH } });
-const page = await ctx.newPage(); page.setDefaultTimeout(60000);
+const page = await ctx.newPage(); page.setDefaultTimeout(180000);   // three minutes: the cloud machine is shared with other renders and a step can take longer than one
 let pageErrors = 0; page.on('pageerror', (e) => { pageErrors++; fail(`page error: ${(e.stack || e.message).split('\n').slice(0, 3).join(' | ')}`); });
 page.on('console', (m) => { if (m.type() === 'error' && !/favicon/.test(m.text())) console.log('CONSOLE', m.text().slice(0, 300)); });
 page.on('response', (r) => { if (r.status() === 404) console.log('MISSING', r.url().replace(`http://localhost:${PORT}`, '')); });

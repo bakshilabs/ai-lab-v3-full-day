@@ -161,7 +161,7 @@ function markNext() { if (S.mode !== 'free' || S.busy) return; const v = VIS.fin
 function setBusy(on) { S.busy = on; for (const v of VIS) UI[v].walk.disabled = on; if (on) { setNext(null); busyFrom(); } else { readyAgain(); markNext(); } }
 
 // ---- speech bubbles: one open at a time, beside the speaker's head; none opens or closes on a timer --------------------------------------------
-function placeBubble(who) { const p = who === 'marlo' ? people.marlo : people[who], h = headPx(p), bw = bub.offsetWidth, bh = bub.offsetHeight, w = view.clientWidth;
+function placeBubble(who) { const p = who === 'marlo' ? people.marlo : S.mode === 'end' && walkers[who] ? walkers[who] : people[who], h = headPx(p), bw = bub.offsetWidth, bh = bub.offsetHeight, w = view.clientWidth;
   if (who === 'marlo') { bub.className = 'bub d'; Object.assign(bub.style, { left: `${Math.max(540, w - 16 - bw)}px`, top: `${Math.max(8, h.top - 12 - bh)}px` }); return; }
   const right = who !== 'wren'; bub.className = `bub ${right ? 'l' : 'r'}`;
   const x = right ? h.x + h.w / 2 + 16 : h.x - h.w / 2 - 16 - bw; Object.assign(bub.style, { left: `${Math.max(16, Math.min(w - 16 - bw, x))}px`, top: `${Math.max(84, h.top - 6)}px` }); }
@@ -429,12 +429,16 @@ function keepMine(v) { if (S.busy) return; pressed(); C.decisions++; S.choosing 
 // ---- step 13: the end, at the crossing of the Long Walk and Ribbon Row ------------------------------------------------------------------------------
 async function theEnd() { setStep('end'); S.mode = 'end'; setTray([]); setBusy(true); closeModal(); clearSel(); bubble(null); removePale(); save();
   const last = Object.fromEntries(VIS.map((v) => [v, REC[v].last || resOf(walk(S.route[v], v))]));
-  const X = cellX(9.5), Z = cellZ(8);
-  await fade(async () => { setView('walk'); WC.fixed = { eye: [X + 0.6, 1.8, Z + 10], at: [X, 1.1, Z], fov: 46 }; WC.who = null;
-    const go = { ines: [[X - 3, Z + 0.7], [X + 3.5, Z + 0.7]], tariq: [[X - 0.9, Z - 6], [X - 0.9, Z + 7]], wren: [[X + 3.5, Z - 0.7], [X - 3, Z - 0.7]] };
-    for (const v of VIS) { const p = walkers[v]; standUp(p); p.root.visible = true; const r = last[v]; p.feel(r.smiles >= 10 ? 'grin' : r.smiles >= 7 ? 'smile' : 'flat'); p.walk(go[v], v === 'tariq' ? 1.6 : 0.9); }
-    const bo = walkers.bo; standUp(bo); bo.root.visible = true; bo.feel('grin'); bo.walk([[X - 0.2, Z - 3], [X + 0.9, Z + 1], [X + 0.9, cellZ(10)], [cellX(15), cellZ(10)]], 2.4); });
-  (async () => { await wait(2.6); for (const v of VIS) walkers[v].wave(1.6); })();
+  // proud plan item 7: the last picture is taken close to the Pixel Tent. Bo runs towards its door in the foreground, his wristband glowing teal;
+  // Wren stands near and watches him; Ines and Tariq go by behind on their own ribbons.
+  const TX = cellX(15), TZ = cellZ(11), door = [TX - 0.9, TZ - 2.7];
+  await fade(async () => { setView('walk'); WC.fixed = { eye: [TX - 3.7, 1.5, TZ - 5.9], at: [TX + 1.1, 1.3, TZ - 3.5], fov: 34 }; WC.who = null;
+    const go = { ines: [[TX + 5, TZ + 2.5], [TX + 5, TZ - 9.5]], tariq: [[TX + 7, TZ - 7.5], [TX + 7, TZ + 3.5]] };
+    for (const v of VIS) { const p = walkers[v]; standUp(p); p.root.visible = true; const r = last[v]; p.feel(r.smiles >= 10 ? 'grin' : r.smiles >= 7 ? 'smile' : 'flat'); if (go[v]) p.walk(go[v], 0.9); }
+    const wren = walkers.wren, wp = [TX + 1.5, TZ - 4.3], bp = [TX + 0.5, TZ - 3.2]; wren.at(wp[0], 0, wp[1]); wren.face(Math.atan2(bp[0] - wp[0], bp[1] - wp[1])); wren.look([bp[0], 1.1, bp[1]]);
+    const bo = walkers.bo; standUp(bo); bo.root.visible = true; bo.feel('grin'); bo.band(TEAL); bo.walk([[TX + 4.0, TZ - 4.6], bp], 2.4); });
+  (async () => { await wait(1.8); const bo = walkers.bo; bo.face(Math.atan2(door[0] - bo.root.position.x, door[1] - bo.root.position.z)); await wait(0.4); bubble('wren', W.wrenEnd); })();
+  (async () => { await wait(2.6); for (const v of ['ines', 'tariq']) walkers[v].wave(1.6); })();   // Wren keeps watching Bo
   REC = { ...REC }; save(); readyAgain(); sayNow(endWords(last)); jingle();
   try { if (FRAMED) window.parent.postMessage({ festivalFrenzy: 'end', part: PART }, '*'); } catch (e) { /* played by itself */ }
   S.busy = false; const b = btn(NEXT || W.playAgain, 'sun', () => { pressed(); C.moveOn++; try { if (FRAMED && NEXT) window.parent.postMessage({ festivalFrenzy: 'next', part: PART }, '*'); else location.href = location.pathname; } catch (e) { location.href = location.pathname; } });

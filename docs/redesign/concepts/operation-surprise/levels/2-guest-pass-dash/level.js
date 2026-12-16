@@ -440,9 +440,15 @@ function sentenceOf(x) {
   if (x.always) parts.push('Can still come in next week.');
   return parts.join(' ');
 }
+// PROUD-PLAN Part 4 item 6: counts with nought and one (the writer's words, WORDS-WRITTEN.md, Proud test, round 1, P6; "it" for a machine, P5)
 function countWords(day) {
-  const n = (k, one, many) => `${k} ${k === 1 ? one : many}`, wm = day.each.filter((x) => x.wandered), wIt = wm.length === 1 && INFO[wm[0].id].machine ? 'it' : 'they';
-  return `${day.served} of 6 visitors got what they came for. ${n(day.wandered, 'visitor', 'visitors')} went into rooms ${wIt} did not need. ${n(day.always, 'band', 'bands')} ${day.always === 1 ? 'still works' : 'still work'} next week. Nook collected ${n(day.clues.length, 'clue', 'clues')}.`;
+  const wm = day.each.filter((x) => x.wandered), wIt = wm.length === 1 && INFO[wm[0].id].machine ? 'it' : 'they', w = day.wandered, a = day.always, c = day.clues.length;
+  if (day.served === 6 && !w && !a && !c) return 'Every visitor got what they came for. Nobody went into a room they did not need, no band still works next week, and Nook collected no clues.';
+  const served = day.served === 6 ? `All ${day.served} visitors got what they came for.` : `${day.served} of 6 visitors got what they came for.`;
+  const went = !w ? 'Nobody went into rooms they did not need.' : w === 1 ? `One visitor went into rooms ${wIt} did not need.` : `${w} visitors went into rooms they did not need.`;
+  const still = !a ? 'No band still works next week.' : a === 1 ? 'One band still works next week.' : `${a} bands still work next week.`;
+  const clues = !c ? 'Nook collected no clues.' : c === 1 ? 'Nook collected one clue.' : `Nook collected ${c} clues.`;
+  return `${served} ${went} ${still} ${clues}`;
 }
 function closerWords(x) {
   const v = INFO[x.id], nm = v.name;
@@ -540,6 +546,7 @@ async function keep(entry) {
     for (const id of away) { wearBand(id, { width: 'thin', length: 'party' }); snd('snap'); poseAll(id, 'stand', 'grin'); }
     const goIn = away.map((id) => moveAlong(id, pathBetween('porch', [V[id].e, V[id].s], 'sun', SPOT.stay[id], 0.3), 4.4)); const jIn = moveAlong('juno', pathBetween('porch', [27, 8.4], 'sun', [23.6, 30.2], -0.3), 4.4);
     bookcase.goal = 1; await Promise.all([...goIn, jIn]); if (my !== S.gen) return; bookcase.goal = 0; for (const id of away) { V[id].ang = faceCam(id); poseAll(id, 'lips', 'giggle'); } V.juno.ang = faceCam('juno'); poseAll('juno', 'clip', 'grin'); }
+  close.focus('sunroom');   // PROUD-PLAN item 3c: the close-up window shows the guests in the Sun Room, wearing their bands
   const good = entry.day.faults === 0; says(good ? [SAY.endGood] : [entry.countWords || countWords(entry.day), SAY.endMore]); jingle();
   const list = el('div', 'gp-list', LIST(!!(load().cake && load().cake.kept))); layer.append(list);
   if (parent !== window) parent.postMessage({ operationSurprise: 'end', part: PART }, '*');
@@ -569,6 +576,7 @@ tickers.push(() => { if (hover && !S.held && V[hover] && V[hover].shown) close.f
 // The start, and ?at=
 // ============================================================================================================================================
 glass(DISCOVERIES, { slip: 'top' });
+setHat(0);   // PROUD-PLAN item 7a: the hat shows the clues the child already holds from the first picture, not 0
 go();
 if (!AT) showTitle(view, 'Operation Surprise', 'Guest Pass Dash', 3000);
 const SAMPLE1 = { trolley: { width: 'thin', length: 'short' }, dot: { width: 'thin', length: 'short' }, pop: { width: 'broad', length: 'always' }, mabel: { width: 'thin', length: 'short' }, cousins: { width: 'thin', length: 'party' }, okoro: { width: 'middle', length: 'short' } };

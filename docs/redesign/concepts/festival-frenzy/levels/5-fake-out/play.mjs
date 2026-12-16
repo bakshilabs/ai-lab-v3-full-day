@@ -35,7 +35,7 @@ async function shot(p, name) { n++; const file = path.join(out, `${String(n).pad
 const until = async (p, fn, arg, ms = 90000) => p.waitForFunction(fn, arg, { timeout: ms, polling: 100 });
 const T = (p) => p.evaluate(() => window.fest.targets());
 const free = (p) => until(p, () => !window.fest.busy && !document.querySelector('.ins-ghost'));
-async function press(p, sel) { const el = await p.waitForSelector(sel, { state: 'visible', timeout: 60000 }); await sleep(250); const bx = await el.boundingBox(); await p.mouse.move(bx.x + bx.width / 2, bx.y + bx.height / 2, { steps: 5 }); await sleep(120); await p.mouse.click(bx.x + bx.width / 2, bx.y + bx.height / 2); await sleep(300); }
+async function press(p, sel) { const el = await p.waitForSelector(sel, { state: 'visible', timeout: 180000 }); await sleep(250); const bx = await el.boundingBox(); await p.mouse.move(bx.x + bx.width / 2, bx.y + bx.height / 2, { steps: 5 }); await sleep(120); await p.mouse.click(bx.x + bx.width / 2, bx.y + bx.height / 2); await sleep(300); }
 async function at(p, pt, what) { if (!pt) throw new Error(`nothing to click for ${what}`); await p.mouse.move(pt.x, pt.y, { steps: 6 }); await sleep(150); await p.mouse.click(pt.x, pt.y); await sleep(350); console.log('   click', what); }
 const tgt = async (p, pathTo) => pathTo.split('.').reduce((o, k) => o && o[k], await T(p));
 async function click(p, pathTo, what = pathTo) { await free(p); await at(p, await tgt(p, pathTo), what); }
@@ -51,14 +51,14 @@ async function florence(p, label) { const log = await p.evaluate(() => window.fe
 // the lanterns on the path, counted, against the counter by the path
 async function lanterns(p, label) { const r = await p.evaluate(() => ({ n: window.fest.lanterns(), c: window.fest.counter() })); const shown = +(r.c.match(/(\d+)/) || [0, -1])[1];
   if (r.n * 10 !== shown) fail(`${label}: ${r.n} lanterns on the path but the counter says ${r.c}`); else console.log(`   lanterns (${label}): ${r.n} lanterns, counter ${shown}`); return shown; }
-async function pagesThrough(p, o = {}) { await p.waitForSelector('[data-instruct="next"], [data-instruct="last"]', { state: 'visible', timeout: 60000 }); if (o.shots) await shot(p, 'page-1');
+async function pagesThrough(p, o = {}) { await p.waitForSelector('[data-instruct="next"], [data-instruct="last"]', { state: 'visible', timeout: 180000 }); if (o.shots) await shot(p, 'page-1');
   if (o.wait30 && !QUICK) { const w0 = await p.evaluate(() => window.fest.words()), l0 = await p.evaluate(() => window.fest.lanterns()); await sleep(30000); const w1 = await p.evaluate(() => window.fest.words()), l1 = await p.evaluate(() => window.fest.lanterns());
     console.log('   page after 30 seconds:', w0 === w1 ? 'the same words' : `CHANGED to ${w1}`, '| lanterns', l0, '->', l1); if (w0 !== w1 || l0 !== l1) fail('the page changed while it waited'); }
   await press(p, '[data-instruct="next"]'); await sleep(700); if (o.shots) await shot(p, 'page-2');
   if (o.back) { await press(p, '[data-instruct="back"]'); await sleep(600); await press(p, '[data-instruct="next"]'); await sleep(600); }
   await press(p, '[data-instruct="next"]'); await sleep(700); if (o.shots) await shot(p, 'page-3');
   await press(p, '[data-instruct="next"], [data-instruct="last"]'); await until(p, () => window.fest.phase === 'plaza' && !window.fest.busy); await sleep(600); }
-async function holdNext(p) { await p.waitForSelector('[data-instruct="hold"]', { state: 'visible', timeout: 60000 }); await sleep(300); await press(p, '[data-instruct="hold"]'); }
+async function holdNext(p) { await p.waitForSelector('[data-instruct="hold"]', { state: 'visible', timeout: 180000 }); await sleep(300); await press(p, '[data-instruct="hold"]'); }
 // the five checks
 async function slowClip(p, o = {}) { await click(p, 'rings.clip', 'the clip'); await until(p, () => window.fest.phase === 'clip'); await sleep(2500); if (o.shots) await shot(p, 'slow');
   if (o.stop) { await click(p, 'stop', 'Stop here'); await sleep(500); }
@@ -87,14 +87,14 @@ async function partTwo(p, o = {}) { await click(p, 'toRules', 'Go on to Tip\'s r
   if (o.row1) { await click(p, 'row1', 'the row "Something new"'); await sleep(600); if (o.shots) await shot(p, 'row1'); }
   await click(p, o.rule || 'check', 'rule 3'); await sleep(600); if (o.shots) await shot(p, 'rule-chosen');
   await click(p, 'run', 'Run the last hour of the festival'); for (const k of [1, 2, 3]) { await sleep(k === 1 ? 2000 : 4000); if (o.shots) await shot(p, `hour-${k}`); }
-  await until(p, () => window.fest.phase === 'stamps' && !window.fest.busy, null, 60000); await sleep(800); if (o.shots) await shot(p, 'stamps');
+  await until(p, () => window.fest.phase === 'stamps' && !window.fest.busy, null, 180000); await sleep(800); if (o.shots) await shot(p, 'stamps');
   if (o.wrongStamp) { await click(p, 'stampPage', 'the page\'s stamp'); await sleep(800); if (o.shots) await shot(p, 'stamp-wrong'); }
   await click(p, 'stampProg', 'the programme\'s stamp'); await sleep(900); if (o.shots) await shot(p, 'stamp-right'); await holdNext(p);
-  await until(p, () => window.fest.phase === 'last' && !window.fest.busy, null, 60000); await sleep(1200); await shot(p, 'last-result');
+  await until(p, () => window.fest.phase === 'last' && !window.fest.busy, null, 180000); await sleep(1200); await shot(p, 'last-result');
   const lh = await p.evaluate(() => ({ lines: window.fest.lastLines(), words: window.fest.words() })); console.log('   last hour:', lh.lines.join(' | '));
   if (!lh.lines.every((l) => lh.words.includes(l.replace(/^[✓–✕]\s*/, '')))) fail(`the last hour's sentence does not equal its lines: ${lh.words}`);
   if (o.change) { await click(p, 'change', 'Change the rule and run the hour again'); await sleep(800); await click(p, 'boost', 'Boost it straight away'); await click(p, 'run', 'Run the hour again'); await sleep(3500); if (o.shots) await shot(p, 'hour-again');
-    await until(p, () => window.fest.phase === 'last' && !window.fest.busy, null, 60000); await sleep(1200); await shot(p, 'last-result-boost');
+    await until(p, () => window.fest.phase === 'last' && !window.fest.busy, null, 180000); await sleep(1200); await shot(p, 'last-result-boost');
     const lb = await p.evaluate(() => window.fest.lastHour()); console.log('   last hour with boost:', lb.marks.join(' '), '|', lb.lines[2]); if (lb.marks[2] !== 'p' || !/60 people/.test(lb.lines[2])) fail('the boost rule did not set 60 people off'); }
   await click(p, 'finish', 'Finish'); await sleep(5000); await shot(p, 'end'); }
 async function report(p) { const res = await p.evaluate(() => ({ counts: window.fest.counts, record: window.fest.record(), got: window.discovery ? window.discovery.got() : [] }));

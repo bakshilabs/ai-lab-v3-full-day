@@ -26,9 +26,9 @@ async function open(q = '') { const p = await ctx.newPage(); p.on('pageerror', (
   await p.goto(`http://localhost:${PORT}/${folder}/index.html?fx=on${q}`); await p.waitForFunction(() => window.fest && document.querySelector('#say p'), null, { timeout: 180000 }); await sleep(1500); return p; }
 async function shot(p, name) { n++; const file = path.join(out, `${String(n).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 84 }); shots.push(file);
   const words = await p.evaluate(() => document.querySelector('#say') ? document.querySelector('#say').innerText.replace(/\s+/g, ' ') : ''); console.log(path.basename(file), Math.round(fs.statSync(file).size / 1024) + ' KB', '|', words.slice(0, 160)); }
-const until = async (p, fn, arg = null, ms = 60000) => p.waitForFunction(fn, arg, { timeout: ms, polling: 100 });
+const until = async (p, fn, arg = null, ms = 180000) => p.waitForFunction(fn, arg, { timeout: ms, polling: 100 });
 const T = (p) => p.evaluate(() => window.fest.targets());
-async function press(p, sel) { const el = await p.waitForSelector(sel, { state: 'visible', timeout: 60000 }); await sleep(250); await el.click(); await sleep(300); }
+async function press(p, sel) { const el = await p.waitForSelector(sel, { state: 'visible', timeout: 180000 }); await sleep(250); await el.click(); await sleep(300); }
 const pressHold = (p) => press(p, '[data-instruct="hold"]');
 const pressNext = (p) => press(p, '[data-instruct="next"]');
 // the act can be decided in round play, and on the second instruction page (phase 'try'), where the child's first action is made

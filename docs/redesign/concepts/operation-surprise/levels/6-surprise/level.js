@@ -59,7 +59,7 @@ const SAY = {
   w27: { corked: (t) => `You left ${t} corked. That kept it quiet, and it stopped doing its job.`, off: (t) => `You left ${t} switched off. That kept it quiet, and it stopped doing its job.`,
     main: 'You ran the half hour with Nook’s main switch off. That kept Nook quiet, and Nook stopped doing its job.', none: 'You switched nothing off, and you kept every helper working.' },
   // W28
-  w28: { fit: 'Every band fitted its visit and ran out when the visit was over.', wandered: (n) => `${n} went into rooms they did not need.`, sent: (n) => `${n} was sent away early.`, always: (n) => `${n}’s band still works next week.` },
+  w28: { fit: 'Every band fitted its visit and ran out when the visit was over.', wandered: (n, it) => `${n} went into rooms ${it ? 'it' : 'they'} did not need.`, sent: (n) => `${n} was sent away early.`, always: (n) => `${n}’s band still works next week.` },
   // W29
   w29: { apart: 'You left two clues that Nook could not join, and every job worked.', joined: 'You left a pair of clues that Nook could join.', off: (n) => `You switched off ${n} of the five jobs.` },
   // W30
@@ -67,7 +67,7 @@ const SAY = {
   // the three questions: W31 to W49
   w31: 'On which shelf could Nook put its two clues together and work out something new?',
   w32: ['The top shelf, because of what its two cards say.', 'The bottom shelf, because of what its two cards say.', 'Neither shelf, because nobody told Nook anything.'],
-  w33: 'Read the two cards on each shelf together. Ask yourself what the two say, side by side.',
+  w33: 'Read the two cards on the top shelf together, and then the two on the bottom shelf. Ask yourself what each pair says, side by side.',   // the writer's P8 form, now that the shelves carry their names
   w34: 'The lights card and the other card say nothing new when they sit side by side. Look at the other shelf.',
   w35: 'The bell rang in the hall, although nobody had told Nook anything. Look for two cards that belong together.',
   w36: { eat: 'Yes. Six visitors and twenty paper plates say that people are coming to eat.', birthday: 'Yes. The song and the calendar say that it is a birthday, and that Dad is being kept away.',
@@ -77,7 +77,7 @@ const SAY = {
   w39: 'Look at what the visitor says they need. Which room do they need, and for how long?',
   w40: { always: 'This band opens the right room, but it lasts for always, and the visit is short. Look at how long the visitor needs it.', short: 'This band opens the right room, but it runs out before the party. Look at how long the guest will be here.' },
   w41: { machine: 'This band goes everywhere a band allows, and the visit needs only one room. Look at which room is needed.', person: 'This band opens the whole house and garden, and the visitor told us which room they need. Look at that room.' },
-  w42: { head: 'Yes. The band opens only what the visit needs, and it runs out when the visit is over.', wandered: (n) => `In the first test, ${n} went into rooms they did not need.`, sent: (n) => `In the first test, ${n} was sent away early.`,
+  w42: { head: 'Yes. The band opens only what the visit needs, and it runs out when the visit is over.', wandered: (n, it) => `In the first test, ${n} went into rooms ${it ? 'it' : 'they'} did not need.`, sent: (n) => `In the first test, ${n} was sent away early.`,
     always: (n) => `In the first test, ${n} held a band that still worked on Tuesday night.`, fixed: 'Your kept try put that right.', left: 'Your kept try left it as it was.',
     trolley: 'Yes. The band opens only what the visit needs, and it runs out when the visit is over. Juno’s first band for Trolley was for the whole house, for always, and you gave Trolley one that fitted.' },
   w43: [['It senses:', 'whether it is on or off.'], ['It records:', 'on or off, and when.'], ['It needs this for:', 'saving electricity.'], ['It sends it to:', 'Nook.']],
@@ -138,6 +138,7 @@ const SHELF = safe(() => shelf(R), []);
 
 // ---- the sentences of the Mission Debrief, each made from one fact ----------------------------------------------------------------------------
 const nameOf = (id) => INFO[id] ? INFO[id].name : id;
+const isMachine = (id) => !!(INFO[id] && INFO[id].machine);   // the writer's P5 (Proud test, round 1): a machine is called "it"
 const D = {
   happened: SAY.w25[F.ending](F.total),
   cake: SAY.w26[F.cake.route](F.cake.n, F.cake.flowers),
@@ -145,7 +146,7 @@ const D = {
   off: (() => { const cork = ['peep', 'calendar', 'list', 'speaker', 'lights'].find((d) => F.fittings[d] === 'cork'); if (cork) return { kind: 'corked', dev: cork, text: SAY.w27.corked(CHAIN_NAME[cork]) };
     if (F.spill.ear === 'off') return { kind: 'off', dev: 'smokeEar', text: SAY.w27.off('the ear') }; if (F.spill.stand === 'off') return { kind: 'off', dev: 'toothbrush', text: SAY.w27.off('the toothbrush stand') };
     if (F.mainOff) return { kind: 'main', text: SAY.w27.main }; return { kind: 'none', text: SAY.w27.none }; })(),
-  bands: F.passKeptFault ? SAY.w28[faultOf(F.passKeptFault)](nameOf(F.passKeptFault.id)) : SAY.w28.fit,
+  bands: F.passKeptFault ? SAY.w28[faultOf(F.passKeptFault)](nameOf(F.passKeptFault.id), isMachine(F.passKeptFault.id)) : SAY.w28.fit,
   chain: (() => { const off = Object.values(F.fittings).filter((k) => k === 'cork').length; if (off) return SAY.w29.off(off); if (F.chainKept.clues.some((c) => /^joined-/.test(c))) return SAY.w29.joined; return SAY.w29.apart; })(),
   spill: SAY.w30[F.spill.dial],
 };
@@ -284,8 +285,8 @@ function q2() {
   const pics = helper ? [['thin', 'always'], ['thin', 'short'], ['broad', 'short']] : [['thin', 'short'], ['broad', 'party'], ['thin', 'party']];
   const right = helper ? 1 : 2, fit = pics[right];
   const fault = F.passFirstFault, keptX = fault ? dayKept.each.find((x) => x.id === fault.id) : null, fixed = keptX ? !faultOf(keptX) || faultOf(keptX) !== faultOf(fault) : true;
-  const yes = () => { if (!fault || (fault.id === 'trolley' && !PASS.first.bands)) return fault ? [`${SAY.w42.head} ${SAY.w42.wandered(nameOf('trolley'))} ${fixed ? SAY.w42.fixed : SAY.w42.left}`] : [SAY.w42.trolley];
-    return [`${SAY.w42.head} ${SAY.w42[faultOf(fault)](nameOf(fault.id))} ${fixed ? SAY.w42.fixed : SAY.w42.left}`]; };
+  const yes = () => { if (!fault || (fault.id === 'trolley' && !PASS.first.bands)) return fault ? [`${SAY.w42.head} ${SAY.w42.wandered(nameOf('trolley'), isMachine('trolley'))} ${fixed ? SAY.w42.fixed : SAY.w42.left}`] : [SAY.w42.trolley];
+    return [`${SAY.w42.head} ${SAY.w42[faultOf(fault)](nameOf(fault.id), isMachine(fault.id))} ${fixed ? SAY.w42.fixed : SAY.w42.left}`]; };
   const P = makePictures();
   return { number: 2, kind: 'pictures', ask: SAY.w37(nameOf(v)), right, answers: ans.map((text, i) => ({ text, pic: `<span class="os6-bandpic">${PIC.band(pics[i][0], PARTY_HEX, false, 64)}${PIC.sandGlass(pics[i][1])}</span>` })),
     evidence: { pic: PIC.visitor(P.visitor, NEEDS[v], PARTY_HEX, info.room), move: (box) => { const w = box.querySelector('.os6-wrist'), g = box.querySelector('.os6-q2glass'), plan = box.querySelector('.os6-plan');
@@ -321,6 +322,10 @@ async function quiz(o = {}) {
 // ============================================================================================================================================
 // Step 4: what should Nook do with today's clues?
 // ============================================================================================================================================
+// PROUD-PLAN item 1d: the shelf starts to the right of the said slip (or 14 pixels in, when there is none) and ends left of the hat, every frame
+function placeShelf() { const sh = S.shelfEl; if (!sh || !sh.isConnected) return; const vr = view.getBoundingClientRect(), slip = view.querySelector('.os-said'), hs = hat.el.hidden ? null : hat.el.querySelector('svg');
+  const l = slip ? slip.getBoundingClientRect().right - vr.left + 10 : 14, r = hs ? vr.right - hs.getBoundingClientRect().left + 8 : 14; sh.style.left = `${Math.round(l)}px`; sh.style.right = `${Math.round(r)}px`; }
+tickers.push(placeShelf);
 function shelfEl() { const sh = el('div', 'os6-shelfout'); const cards = SHELF.map((id) => ({ id, ...CARDS[id] })).filter((c) => c.text);
   sh.innerHTML = `<div class="os6-shelfcards">${cards.map((c) => PIC.clueCard({ id: c.id, device: c.title || c.device, text: c.text })).join('')}</div><div class="os6-brass"></div>`; view.append(sh); return sh; }
 async function clues(o = {}) {
@@ -421,6 +426,8 @@ tickers.push(() => {
 // The start, and ?at=
 // ============================================================================================================================================
 hat.set(F.total);
+// PROUD-PLAN item 1f: Dad is home, so the words beside the hat ("Nook tells Dad at 12") are hidden for the whole party; the hat stays
+{ const t = hat.el.querySelector('.os-tell'); if (t) t.hidden = true; }
 house.cake.flowersShown(F.cake.flowers);
 glass(DISCOVERIES, { slip: 'top' });
 if (!FRAMED) cornerButton({ into: view, icon: 'map', says: SAY.houseMap, label: SAY.houseMap, buttonClass: 'btn sun', map: () => { location.href = '../../game/index.html'; } });

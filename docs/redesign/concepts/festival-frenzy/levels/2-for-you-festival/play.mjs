@@ -29,7 +29,7 @@ async function shot(p, name) { n++; const file = path.join(out, `${String(n).pad
   const words = await p.evaluate(() => document.querySelector('#say') ? document.querySelector('#say').innerText.replace(/\s+/g, ' ') : ''); console.log(path.basename(file), Math.round(fs.statSync(file).size / 1024) + ' KB', '|', words.slice(0, 170)); }
 const until = async (p, fn, arg = null, ms = 90000) => p.waitForFunction(fn, arg, { timeout: ms, polling: 100 });
 const T = (p) => p.evaluate(() => window.fest.targets());
-async function press(p, sel) { const el = await p.waitForSelector(sel, { state: 'visible', timeout: 60000 }); await sleep(250); await el.click(); await sleep(300); }
+async function press(p, sel) { const el = await p.waitForSelector(sel, { state: 'visible', timeout: 180000 }); await sleep(250); await el.click(); await sleep(300); }
 async function at(p, pt, what) { if (!pt) throw new Error(`nothing to click for ${what}`); await p.mouse.move(pt.x, pt.y, { steps: 6 }); await sleep(150); await p.mouse.click(pt.x, pt.y); await sleep(350); console.log('   click', what); }
 const free = (p) => until(p, () => window.fest.phase === 'free' && !window.fest.busy);
 async function heldIfAny(p, name, ms = 4000) { try { await p.waitForSelector('[data-instruct="hold"]', { state: 'visible', timeout: ms }); if (name) await shot(p, name); await press(p, '[data-instruct="hold"]'); return true; } catch (e) { return false; } }

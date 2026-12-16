@@ -52,6 +52,11 @@ const NAME = { peep: 'Peep, the doorbell camera', calendar: 'The family calendar
 // what each device's card says it collected; only the shopping list's is given in the brief, the others show the marble's own sentence (game/NEW-WORDS.md)
 const CARD_ROWS = { list: [['Its job:', 'ordering what runs out.'], ['It collected:', 'every single thing on the list.']] };
 const TRY_NAMES = ['First try', 'Second try', 'Third try', 'Fourth try', 'Fifth try', 'Sixth try', 'Seventh try', 'Eighth try', 'Ninth try', 'Tenth try'];
+// PROUD-PLAN item 7b: when the bell rang, Florence says which joined clue rang it (the writer's words, WORDS-WRITTEN.md, Proud test, round 1, P3)
+const BELL_WHY = { eat: 'The bell rang, because Nook joined two clues: six visitors came, and twenty paper plates are on the list.',
+  birthday: 'The bell rang, because Nook joined two clues: somebody sang Happy Birthday, and Dad is out until six.',
+  both: 'The bell rang, because Nook joined two pairs of clues: the visitors with the plates, and the song with the calendar.' };
+const bellWhy = (r) => { if (!r.bell) return null; const e = r.clues.includes('joined-eat'), b = r.clues.includes('joined-birthday'); return e && b ? BELL_WHY.both : e ? BELL_WHY.eat : b ? BELL_WHY.birthday : null; };
 const countWords = (r) => `${r.clues.length} ${r.clues.length === 1 ? 'clue' : 'clues'} reached Nook. ${r.jobs} of 5 jobs in the house still got done. ${r.bell ? 'The bell rang.' : 'The bell did not ring.'}`;
 const panWordsOf = (n) => `${n} ${n === 1 ? 'clue' : 'clues'} in the pan`;
 const jobsWordsOf = (r) => `${r.jobs} of 5 jobs in the house still got done.`;
@@ -128,6 +133,7 @@ function refreshFits() {
     T.words.style.top = `${TOP_Y + (live && k !== 'open' ? 50 : 38)}px`; }
   const used = DEV.filter((d) => S.fit[d] === 'funnel').length + (S.held && S.held.kind === 'funnel' && S.held.from === 'box' ? 1 : 0);
   funnelPlates.forEach((b, i) => b.classList.toggle('cc-gone', i >= 3 - used));
+  box.style.visibility = used >= 3 ? 'hidden' : '';   // PROUD-PLAN item 11b: no empty tray once every funnel is out of it; the count stays
   const left = 3 - DEV.filter((d) => S.fit[d] === 'funnel').length; leftWords.textContent = `${left} of 3 funnels left`;
   if (S.part === 'fit') fitTray();
 }
@@ -312,7 +318,7 @@ async function result(entry, o = {}) {
   await dl(0.6); if (my !== S.gen) return;
   // then the counts: two plain signs and one sentence from Florence, all from the same result
   entry.panWords = panWords.textContent; entry.jobsWords = jobsWordsOf(r); jobsSign.textContent = entry.jobsWords; jobsSign.hidden = false;
-  entry.said = countWords(r); says([entry.said]); setFloor(entry.said); setHat(r.clues.length);
+  entry.said = countWords(r); says(bellWhy(r) ? [entry.said, bellWhy(r)] : [entry.said]); setFloor(entry.said); setHat(r.clues.length);
   await dl(0.8); if (my !== S.gen) return;
   // then the mark
   entry.mark = markOf(entry.fittings, r); markEl.className = `cc-mark ${entry.mark}`; markEl.innerHTML = `<span>${MARK[entry.mark]}</span>`; markEl.hidden = false; if (entry.mark === 'g') chime();
@@ -412,6 +418,9 @@ tickers.push(() => { const m = [...document.querySelectorAll('.cc-marble')].pop(
 // The start, and ?at=
 // ============================================================================================================================================
 glass(DISCOVERIES, { slip: 'top' });
+// PROUD-PLAN item 11a: where the parts cannot be used (the result and the end), the jar and the funnels lose their yellow fill, edge and shadow
+tickers.push(() => { const still = !(canHold() || S.part === 'back'); for (const b of [jarPlate, ...funnelPlates]) if (b.classList.contains('cc-still') !== still) b.classList.toggle('cc-still', still); });
+setHat(0);   // PROUD-PLAN item 7a: the hat shows the clues the child already holds from the first picture, not 0
 go();
 if (!AT || AT === 'start') showTitle(view, 'Operation Surprise', "Nook's Clue Chain", 3000);
 const SAMPLE_FIRST = { ...OPEN(), peep: 'funnel', list: 'funnel', lights: 'funnel' };

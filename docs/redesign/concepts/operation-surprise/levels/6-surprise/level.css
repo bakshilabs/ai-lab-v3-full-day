@@ -74,6 +74,7 @@
 .os6-q1 { display: flex; flex-direction: column; gap: 58px; width: 470px; padding: 56px 4px 8px; }
 .os6-shelf { position: relative; padding: 0 6px 0; }
 .os6-cards { position: relative; display: flex; gap: 10px; align-items: flex-end; justify-content: space-between; min-height: 112px; transition: gap .5s ease; }
+.os6-shelfname { display: block; margin-top: 5px; font-weight: 700; font-size: 15px; line-height: 1.1; color: #3a2312; }   /* PROUD-PLAN Part 4 item 8: a plain name, not pressable: no box, edge or yellow */
 .os6-brass { height: 12px; margin-top: -2px; border-radius: 3px; background: linear-gradient(#f2d690, #c9a24a 60%, #8a6a20); box-shadow: 0 3px 4px rgba(0, 0, 0, .25); }
 .os6-clue { display: flex; flex-direction: column; gap: 4px; width: 200px; padding: 8px 10px; border-radius: 6px; background: #ffd0e2; color: #3a1028; font: 600 15px/1.25 var(--ui-body, system-ui, sans-serif);
   box-shadow: 0 2px 0 #c86a96, 0 3px 6px rgba(0, 0, 0, .18); transition: transform .5s ease; }
@@ -124,11 +125,13 @@
 
 /* ---- step 4: Nook's clue shelf slides out under the hat ------------------------------------------------------------------------------------- */
 /* it stands at the top of the picture between the slip of what was said (top left) and the hat (top right), so that neither covers it */
-.os6-shelfout { position: absolute; z-index: 5; left: 440px; right: 124px; top: 14px; pointer-events: none; animation: os6-slide .8s ease-out; }
+/* PROUD-PLAN item 1d: the shelf lies across the top of the picture, from the right of the said slip to the left of the hat (level.js places it each
+   frame), in rows of cards 150 pixels wide, so that the faces below stay clear */
+.os6-shelfout { position: absolute; z-index: 5; left: 440px; right: 124px; top: 10px; pointer-events: none; animation: os6-slide .8s ease-out; }
 @keyframes os6-slide { from { transform: translateY(-40px); opacity: 0; } to { transform: none; opacity: 1; } }
-.os6-shelfcards { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 8px; padding: 0 10px; }
+.os6-shelfcards { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 6px; padding: 0; }
 /* the said slip can be up to 420 pixels wide (house.css), so the shelf starts to its right and four narrower cards still fit in a row (whole play, 16 Dec 2026) */
-.os6-shelfcards .os6-clue { width: 166px; font-size: 14px; }
+.os6-shelfcards .os6-clue { width: 150px; box-sizing: border-box; padding: 6px 8px; gap: 2px; font-size: 14px; line-height: 1.2; }
 .os6-shelfout .os6-brass { height: 14px; }
 .os6-shelfout.is-torn { animation: os6-torn 1s ease-in forwards; }
 @keyframes os6-torn { 30% { transform: scale(1.03); opacity: 1; } to { transform: translateY(20px) scale(.95); opacity: 0; } }

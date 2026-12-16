@@ -216,10 +216,11 @@ panel.addEventListener('click', (e) => { e.stopPropagation(); lookAt('balloon');
 // Tick's checklist, printed at its side
 const tickList = el('div', 'tm-ticklist small tm-d'); tickList.dataset.tm = 'ticklist'; layer.append(tickList);
 // Tick's sign over its head: white words with a thin dark edge, no box
-const tickSign = el('div', 'tm-bubble tm-tickb tm-d');   // (proud test, round 1, item C2) Tick's words in a speech bubble at Tick, not in the window's middle tickSign.hidden = true; layer.append(tickSign);
+// (proud test, round 1, item C2) Tick's words in a speech bubble at Tick, not in the window's middle
+const tickSign = el('div', 'tm-bubble tm-tickb tm-d'); tickSign.hidden = true; layer.append(tickSign);
 // the stations: a yellow ring on each person (or the screen) while they can be asked, the station's name printed on its console with its lamp
 const AT_ST = { gus: { ring: [418, 310, 64], name: [418, 408] }, priya: { ring: [548, 316, 64], name: [526, 412] }, crew: { ring: [720, 356, 0], name: [720, 250] },
-  wen: { ring: [1034, 176, 62], name: [1046, 408] }, imani: { ring: [1160, 160, 74], name: [1196, 412] } };
+  wen: { ring: [1034, 176, 62], name: [1100, 408] }, imani: { ring: [1160, 160, 74], name: [1206, 412] } };   // (proud test, round 1, item C6) Weather stands clear of Tick's paper
 const RING = {}, NAME = {}, FIX = {};
 for (const st of STATIONS) { const a = AT_ST[st]; const r = el('button', `tm-ring tm-d${st === 'crew' ? ' square' : ''}`); r.type = 'button'; r.dataset.tm = `ring-${st}`; r.hidden = true;
   if (st === 'crew') { r.style.width = '272px'; r.style.height = '160px'; } else { r.style.width = r.style.height = `${a.ring[2] * 2}px`; }

@@ -88,3 +88,11 @@ The joined game (`game/game.js`, the table `W`) takes every sentence it can from
 4. A short question before "Start a new game" clears everything, if the writer thinks one is needed. There is none now, because no words exist for it.
 5. Juno's party list on the left of the house map has five lines shown only as small pictures (the cake, a guest band, the clue chain, a drop, a clock) with ticks. If the direction wants words on its lines, they are missing.
 6. The opening has no gift tag of its own on the house map (see QUESTIONS.md, "The joined game"). If it gets one, its tag needs a name; the level's name is "We just won’t tell Nook".
+
+## Still needed after round 1 of the proud test (17 December 2026)
+
+The writer's words for round 1 (`../WORDS-WRITTEN.md`, "Proud test, round 1", P1 to P8) are now in the game. These places still wait for words.
+
+- **Secret Spill!: two more places where "Another one. You know what to do." stands in.** The writer's P7 covers the moments after the spill about Teddy, during the chase up the stairs, after Teddy's check and after the call. Two places are not covered and still show the old sentence: the step where the child hangs a tag on the toothbrush stand (or hangs a tag again after "Change a tag or the dial"), and the first moment of Teddy's spill, before Nook has said anything about the toothbrush.
+- **Device cards for the welcome voice's speaker, Nook (the hub), the power meter, the music cupboard, Juno's bedside light and Pop.** The writer could not write these, because the briefs read give no "It senses" or "It records" facts for them. Each needs the four lines the other cards have, from the brief of the level that holds the device.
+- **The words on Juno's list at the end of Guest Pass Dash, Nook's Clue Chain and Secret Spill!** The writer's P1 lines are on the house map's list. The lists at the end of those three levels are drawn pictures with no room for words (see `QUESTIONS.md`); if they are redrawn, they need no new words, only P1's.

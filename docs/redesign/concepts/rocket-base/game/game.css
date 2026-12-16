@@ -66,3 +66,6 @@ html body .trial, html body .top .trial, html body #label.trial, html body #labe
 .press-corner-btn.btn { min-height: 0; padding: 0; }
 /* nothing can be clicked on the map while the camera glides */
 body.rb-gliding .plates, body.rb-gliding #corner, body.rb-gliding .view .press-corner { pointer-events: none; }
+
+/* (proud test, round 1, item M5) on the map Florence's words stand in the band itself, as in the levels, without the outlined box */
+.band .say { background: none; border: 0; box-shadow: none; border-radius: 0; padding: 4px 4px 4px 0; font-size: 22px; }

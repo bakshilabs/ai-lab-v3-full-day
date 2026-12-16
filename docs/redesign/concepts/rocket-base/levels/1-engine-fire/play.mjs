@@ -60,7 +60,10 @@ async function firingAProper(o = {}) {
 async function firingBProper(o = {}) {
   await step('ready-b'); await handleReady(); await shot('ready-b'); await drag('full'); await pause(2500); await shot('burn-b');
   if (o.pause) await pauseMid('burn-b');
-  await step('warning-b'); await pause(500); await shot('warning-b');
+  // the second warning cuts the engine out about three and a half burn seconds after it starts; on a slow machine a picture, or a slow mouse move,
+  // can take longer than that, so the burn is held at once with the child's own Pause button while the picture is taken; moving the lever then lets
+  // the burn go on again (the level's own rule), so no second press of Pause is needed
+  await step('warning-b'); { const [x, y] = await centre('[data-ef="pause"]'); await page.mouse.click(x, y); } await shot('warning-b');
   if (o.stop) { await click('[data-ef="notch-stop"]'); } else await click('[data-ef="notch-low"]');
   await step('look-b'); await pause(800); await shot('look-b'); await click('[data-ef="ring-shake1"]'); await pause(700); await shot('look-b-shake');
   await click('[data-ef="ring-heatpic"]'); await pause(700); await shot('look-b-heatpic');

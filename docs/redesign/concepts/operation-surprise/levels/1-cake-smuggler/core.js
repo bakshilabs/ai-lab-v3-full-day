@@ -120,3 +120,4 @@ s.tick = (t, dt) => {
 };
 export function go() { setScene(s); start(); }
 export const pause = (v) => { S.paused = v; };
+window.cs1 = { folk, house, s, cam, THREE, W, vision };   // for picture checks only

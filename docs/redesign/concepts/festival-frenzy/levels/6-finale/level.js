@@ -201,7 +201,6 @@ s.tick = (t, dt) => { ground.tick(t, dt); for (const m of P.moving) m.tick && m.
   if (oddOn) { ground.beyond.oddLight.material = ODD[Math.floor(t * 1.4) % 2]; crumbs.head.rotation.z += 0.35; }
   placeLaunch(); placeBoards(); placeSigns(); };
 
-window.__ff = { show, ground, people, P, tip, crumbs }; // TEMP probe hook
 // ---- what a play script reads (window.fest) ------------------------------------------------------------------------------------------------------
 const rectOf = (e) => { if (!e || e.hidden || e.closest('[hidden]') || getComputedStyle(e).visibility === 'hidden') return null; const r = e.getBoundingClientRect(); return r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; };
 const trayBtn = (words) => [...document.querySelectorAll('#tray button')].find((b) => b.textContent.trim() === words) || null;

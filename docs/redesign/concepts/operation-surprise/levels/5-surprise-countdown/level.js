@@ -141,7 +141,8 @@ const nope = () => snd('pat');
 // ---- the close-up window: who or what is speaking, asking or being pointed at -------------------------------------------------------------------
 const CLOSE_OF = { music: { at: () => anchorOf('musicCupboard'), dist: 3.2 }, peep: { at: () => anchorOf('peep'), dist: 2.6 }, blinds: { sun: true }, meter: { at: () => anchorOf('powerMeter'), dist: 2.6 },
   speaker: { at: () => anchorOf('hallSpeaker'), dist: 2.8 }, hub: { at: () => anchorOf('hub'), dist: 3.0 }, door: { at: () => W(27, 8.8, 1.6), dist: 5.5 } };
-function showClose(id) { const c = CLOSE_OF[id]; if (!c) return; if (c.sun) close.show({ sun: true }); else close.show({ at: c.at(), dist: c.dist, fov: 34 }); }
+// PROUD-PLAN item 2f: while the child sets the house (after the instruction pages), the close-up window keeps Juno in it until the half hour starts
+function showClose(id) { const c = CLOSE_OF[id]; if (!c) return; if (S.part === 'ready' && !S.pagesOn) { if (close.what.who !== 'juno') close.show({ who: 'juno' }); return; } if (c.sun) close.show({ sun: true }); else close.show({ at: c.at(), dist: c.dist, fov: 34 }); }
 const closeSpot = () => [360, 200];   // a bubble for whoever is in the close-up window stands just to its right
 
 // ============================================================================================================================================
@@ -271,7 +272,7 @@ async function told() {
   const my = ++S.gen; S.part = 'ready'; S.pagesOn = true; S.page = 0; readyTrayOff();
   const ringOf = (n) => () => { const r = n.getBoundingClientRect(); return r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2, r: Math.max(r.width, r.height) / 2 + 10 } : null; };
   const res = await pages([
-    { say: [SAY.told1], show: () => { S.page = 0; speak('juno', SAY.juno0, closeSpot); point([() => { const p = scr(W(27, 8.55, 3.95)); return p ? { x: pageOf(p)[0], y: pageOf(p)[1], r: 70 } : null; }, ringOf(timesEl)]); }, hide: () => point(null) },
+    { say: [SAY.told1], show: () => { S.page = 0; speak('juno', SAY.juno0, closeSpot); point([() => { const p = scr(W(27, 8.55, 3.95)); return p ? { x: pageOf(p)[0], y: pageOf(p)[1], w: 150, h: 70 } : null; }, () => { const r = close.el.getBoundingClientRect(); return r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2, r: Math.min(130, Math.max(r.width, r.height) / 2 + 8) } : null; }]); }, hide: () => point(null) },
     { say: [SAY.told2], show: () => { S.page = 1; }, hide: () => { closeChips(); },
       tryIt: { ready: () => S.chipsOpened, showMe: async () => {
         await ghost([{ at: vision.button, press: true, then: () => { if (!vision.on) vision.set(true); } }, { at: rings.music, press: true, ms: 900, then: () => { showClose('music'); vision.card('musicCupboard');
@@ -369,7 +370,7 @@ const HANDLERS = {
     const go = (v, asked) => { r.R.music = v; r.R.off.music = S.off; r.asked.music = asked; const plays = v === 'player' || (v === 'speakers' && !S.off);
       if (v === 'player') { r.musicFrom = 'player'; close.show({ sun: true }); if (folk.granny) { folk.granny.pose('hold'); walk('granny', [[18.6, 14.8], [23.2, 17.2], [24.4, 18.6]], 1.6).then(() => { if (folk.granny && S.part === 'run') folk.granny.show(false); }); } }
       if (v === 'speakers') { r.musicFrom = 'speakers'; showClose('speaker'); }
-      if (plays) { r.musicOn = true; SFX.music(true, v); } markTime(0, plays); box('music', plays); fly('music');
+      if (plays) { r.musicOn = true; SFX.music(true, v); } markTime(0, plays); box('music', plays); if (plays) jobSay('music'); fly('music');
       simWait(1.2).then(() => { r.shots.music = shot('music'); }); };
     if (S.childSet.has('music')) return go(S.set.music, false);
     showClose('music');
@@ -384,7 +385,7 @@ const HANDLERS = {
     const from = W(31, -3, 7), to = W(27, 7.2, 2.6); drone.position.copy(from);
     await tweenSim(2.4, (k) => drone.position.lerpVectors(from, to, ease(k))); if (!S.run) return;
     if (peep !== 'off' && !S.off) { SFX.doorbell(); }
-    fly('balloons'); markTime(1, inside); box('balloons', inside);
+    fly('balloons'); markTime(1, inside); box('balloons', inside); if (inside) jobSay('balloons');
     if (inside) { setDoor(1); if (folk.teddy) { folk.teddy.pose('up').expr('laugh'); } await simWait(1.2); net.visible = false; setDoor(0); if (folk.teddy) folk.teddy.pose('stand').expr('grin'); }
     else { net.position.set(0, 0, 0); drone.remove(net); s.scene.add(net); net.position.copy(W(27, 8.2, 1.0)); net.visible = true; }
     const back = drone.position.clone(); await tweenSim(1.6, (k) => drone.position.lerpVectors(back, W(22, -4, 8), k)); drone.visible = false;
@@ -414,7 +415,7 @@ const HANDLERS = {
   // 17:45, the lights in the Sun Room come on by themselves
   lights(r) {
     r.R.off.lights = S.off; house.dress({ bunting: true, balloons: true, plates: true, lanterns: true, cake: 10, candles: false }); close.show({ sun: true }); snd('snap');
-    const finish = () => { r.R.blinds = S.set.blinds || 'open'; r.R.meter = S.set.meter || 'rooms'; markTime(3, true); fly('lights');
+    const finish = () => { r.R.blinds = S.set.blinds || 'open'; r.R.meter = S.set.meter || 'rooms'; markTime(3, true); jobSay('lights'); fly('lights');
       if (r.R.blinds === 'open' && !S.off) { const sq = dev.squint; if (sq && sq.root) { /* Squint's eye glints at the glow */ } } };
     const left = ['blinds', 'meter'].filter((k) => !S.childSet.has(k)); if (!left.length) return finish();
     const a = openAsk('lights', { things: left, done: () => finish() });
@@ -446,14 +447,20 @@ const HANDLERS = {
   // 17:52, a yellow button on Juno: "Lights down. Everyone hide!"
   hide(r) {
     const b = btn(SAY.hide, 'sun sc-on', () => { if (S.paused) return nope(); decide(); r.R.hide = true; hideBtn.remove(); hideBtn = null; hideAll(r); });
-    b.dataset.sc = 'hide'; hideBtn = b; over(b, () => { const v = folk.juno.headTop(); v.y += 0.5; return v; }, { when: () => !!hideBtn && S.part === 'run' }); close.show({ who: 'juno' });
+    b.dataset.sc = 'hide'; hideBtn = b; layer.append(b); Object.assign(b.style, { left: 'auto', right: '16px', top: '150px', transform: 'none' });   // PROUD-PLAN item 2g: in the right-hand column, off Nook's main switch close.show({ who: 'juno' });
   },
   // 17:54 (or 17:52 with Nook off), the key turns
   key(r) { if (hideBtn) { hideBtn.remove(); hideBtn = null; } forceAsks(); ending(r); },
 };
 let hideBtn = null;
+// PROUD-PLAN item 2c (Florence's part only): one sentence as each job is done, in place of the one sentence for the whole half hour
+// (the writer's words, WORDS-WRITTEN.md, Proud test, round 1, P4). The main picture's view of the Sun Room waits for the owner's answer on item 2a.
+const JOB_SAY = { music: 'The record player is turning, and the Sun Room is filling with music.', balloons: 'The balloons have come, and the Sun Room looks like a party.',
+  guest: 'The last guest is in the Sun Room, and now everybody is here.', lights: 'The lanterns are glowing. The Sun Room is the brightest room in the house.',
+  hidden: 'Everybody is crouching behind the table, and the lanterns are dim. Now we wait for Dad.' };
+function jobSay(k) { if (S.part === 'run') says([JOB_SAY[k]]); }
 function hideAll(r) {
-  r.dimmed = true; dim.style.opacity = '1'; houseLamps(0.25); snd('shh'); box('hidden', true);
+  r.dimmed = true; dim.style.opacity = '1'; houseLamps(0.25); snd('shh'); box('hidden', true); jobSay('hidden');
   for (const id of ['juno', 'teddy', 'ravi', 'mabel', 'pia', 'leo']) if (folk[id] && folk[id].root.visible) folk[id].pose('sit').expr('shh');
 }
 // a tween that stands still while paused
@@ -473,7 +480,8 @@ function bandsBox(a) {
   const box = el('div', 'sc-bands'); box.dataset.sc = 'bands';
   for (const [v, words] of BANDS) { const b = el('button', 'sc-plate', BAND_SVG(words, 214)); b.type = 'button'; b.dataset.sc = `band-${v}`; b.setAttribute('aria-label', words);
     b.addEventListener('pointerdown', (e) => beginBand(a, v, b, e)); b.addEventListener('click', (e) => e.preventDefault()); box.append(b); }
-  layer.append(box); const at = () => scr(W(28.4, 8.4, 1.6), 80); placeBox(box, at); requestAnimationFrame(() => placeBox(box, at)); return box;
+  // PROUD-PLAN item 2g: the choices stand in a column at the right of the picture, between the hat and the timetable, clear of the rings and the clock
+  layer.append(box); Object.assign(box.style, { left: 'auto', right: '16px', top: '150px' }); return box;
 }
 const onOkoro = (x, y) => { const r = okoroRing.getBoundingClientRect(); if (!r.width) return false; return Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2 + 30)) < 70; };
 function beginBand(a, v, plate, e) {
@@ -504,7 +512,7 @@ async function finishGuest(r, band, timedOut) {
       else { await walk('okoro', [[27, 8.2], [27, 12.2], [32.6, 13.0], [37.4, 13.4]], 2.6); ok.face(Math.PI / 2); ok.expr('o'); }
       setDoor(0); }
   }
-  markTime(2, inside); box('guest', inside); if (!S.run) return; fly('guest');
+  markTime(2, inside); box('guest', inside); if (inside) jobSay('guest'); if (!S.run) return; fly('guest');
   r.shots.door = shot('door');
 }
 
@@ -643,11 +651,16 @@ function changeHouse(entry) {
   setTimeout(() => document.addEventListener('pointerdown', () => { if (S.part === 'ready') says([SAY.told2]); }, { once: true, capture: true }), 0);
 }
 
+// PROUD-PLAN item 2h: Florence's sentence when the party begins comes from the same result as Juno's list (the writer's words, WORDS-WRITTEN.md, Proud test, round 1, P4)
+const BEGUN = { all: 'The party has begun, and every job was done in time.', music: 'The party has begun, but the music was missing.', balloons: 'The party has begun, but the balloons did not come.',
+  guest: 'The party has begun, but the last guest was not in the Sun Room.', hidden: 'The party has begun, but not everybody was hiding.',
+  many: (n) => `The party has begun, but ${n} of the four jobs were missing. You can change the half hour and run it again.` };
+function begunWords(boxes = {}) { const miss = ['music', 'balloons', 'guest', 'hidden'].filter((k) => !boxes[k]); return !miss.length ? BEGUN.all : miss.length === 1 ? BEGUN[miss[0]] : BEGUN.many(miss.length); }
 // ---- the end --------------------------------------------------------------------------------------------------------------------------------
 async function keep(entry) {
   S.gen++; S.part = 'end'; clearResult(); hush(); said.hide();
   rec.kept = summary(entry.result); rec.set = { ...setsOf({ R: entry.R }), mainOff: !!entry.R.off.question }; rec.tries = S.tries.length; if (!rec.first) rec.first = summary(S.tries[0].result); saveCount();
-  hat.set(entry.result.total); drawList(entry.result.boxes); says([SAY.begun]); jingle();
+  hat.set(entry.result.total); drawList(entry.result.boxes); says([begunWords(entry.result.boxes)]); jingle();
   houseLamps(1); blaze.style.opacity = '0.6'; for (const id of ['juno', 'teddy', 'dad', 'granny']) if (folk[id] && folk[id].root.visible) folk[id].pose('up').expr('laugh');
   if (parent !== window) parent.postMessage({ operationSurprise: 'end', part: PART }, '*');
   const last = btn(NEXT_WORDS || SAY.play, 'sun', () => { COUNTS.moveOn++; if (parent !== window && NEXT_WORDS) parent.postMessage({ operationSurprise: 'next', part: PART }, '*'); else { const u = new URL(location.href); u.searchParams.delete('at'); location.href = u.href; } });

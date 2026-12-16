@@ -52,7 +52,7 @@ async function ride(name, { hold = true, mid = [] } = {}) { let paused = 0; if (
   for (let i = 0; i < mid.length; i++) { const m = mid[i]; await filmAt(m.at); const p0 = Date.now(); await sleep(400); await shot(m.name); paused += Date.now() - p0; await page.evaluate((a) => { window.fair.state.pauseAt = a; }, mid[i + 1] ? mid[i + 1].at : null); }
   await page.locator('[data-instruct="hold"]').first().waitFor({ state: 'visible', timeout: 30000 }); const s = (Date.now() - t - paused) / 1000;
   // the ride is 6 seconds, then the view stays on the seat for 1.5 seconds and comes back to the tower in 1 second (PROUD-PLAN item 1)
-  console.log(`  the ride took ${s.toFixed(1)}s`); if (s > 9.3) { console.log(`  [${name}] the ride took LONGER than 8.5 seconds`); failed++; } await sleep(300); await shot(name); if (hold) { await held(); await idle(); await sleep(500); } }
+  console.log(`  the ride took ${s.toFixed(1)}s`); if (s > 9.3) { console.log(`  [${name}] the ride took LONGER than 9.3 seconds (8.5 and the plan's hold at the top and return)`); failed++; } await sleep(300); await shot(name); if (hold) { await held(); await idle(); await sleep(500); } }
 const fair = () => page.evaluate(() => ({ step: window.fair.step, counts: window.fair.counts, record: window.fair.record().showdown, build: window.fair.record().build, brief: window.fair.record().brief, got: window.discovery ? window.discovery.got() : [] }));
 const photoOf = (way) => page.evaluate((w) => { const p = window.fair.state.photos.find((x) => x.out.inv.wayUp === w || x.out.inv.extras.includes(w)); return p ? `photo:${p.key}` : null; }, way);
 

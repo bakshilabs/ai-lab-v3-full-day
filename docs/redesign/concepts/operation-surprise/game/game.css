@@ -14,10 +14,11 @@ html body .trial, html body .top .trial, html body #label.trial { display: none 
 /* ---- a gift tag on a ribbon (direction section 7) ---------------------------------------------------------------------------------------------
    Open or played: a yellow face that can be clicked (played tags carry a small green tick). Not open yet: plain brown card, no shadow, no hand;
    a click swings it and Florence says in a full sentence what has to be done first. */
-.plate.ostag { pointer-events: auto; display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 8px 16px 8px 12px; font: 800 18px/1.1 var(--ui-display);
+/* PROUD-PLAN item 4b (17 Dec 2026): smaller tags, 16-pixel words, 40 pixels high, so that they hang beside the house and not over it */
+.plate.ostag { pointer-events: auto; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 12px 4px 9px; font: 800 16px/1.1 var(--ui-display);
   color: var(--ui-ink); background: #fffdf6; border: 3px solid #6b3f22; border-radius: 8px 14px 14px 8px; z-index: 3; white-space: nowrap; transform-origin: 50% -10px; }
 /* the tag's hole is its own element: ::before belongs to the shared turning outline (../../pressable/pressable.css), which it would otherwise shrink */
-.plate.ostag .hole { width: 12px; height: 12px; border-radius: 50%; background: #fff8ec; border: 2px solid #6b3f22; flex: none; }
+.plate.ostag .hole { width: 10px; height: 10px; border-radius: 50%; background: #fff8ec; border: 2px solid #6b3f22; flex: none; }
 .plate.ostag.open, .plate.ostag.played { cursor: pointer; background: var(--ui-sun, #ffd257); box-shadow: 0 5px 0 #3a2312; }
 .plate.ostag.open:hover, .plate.ostag.played:hover { box-shadow: 0 8px 0 #3a2312; margin-top: -3px; background: #ffdc78; }
 .plate.ostag.open:active, .plate.ostag.played:active { box-shadow: 0 1px 0 #3a2312; margin-top: 3px; }
@@ -27,8 +28,8 @@ html body .trial, html body .top .trial, html body #label.trial { display: none 
 .plate.ostag.nudge { animation: osswing 0.7s ease-in-out 1; }
 .plate.ostag.away { opacity: 0; pointer-events: none; transition: opacity 300ms; }
 @keyframes osswing { 0%, 100% { transform: translate(-50%, -100%) rotate(0); } 20% { transform: translate(-50%, -100%) rotate(-7deg); } 45% { transform: translate(-50%, -100%) rotate(6deg); } 70% { transform: translate(-50%, -100%) rotate(-3deg); } }
-.plate.ostag .tick { width: 22px; height: 22px; border-radius: 50%; background: var(--ui-good, #2f9e5b); position: relative; flex: none; }
-.plate.ostag .tick::after { content: ''; position: absolute; left: 7px; top: 3px; width: 5px; height: 10px; border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.plate.ostag .tick { width: 20px; height: 20px; border-radius: 50%; background: var(--ui-good, #2f9e5b); position: relative; flex: none; }
+.plate.ostag .tick::after { content: ''; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px; border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(45deg); }
 
 /* Nook's hat on the house map stands on Nook's hub in the picture; game.js places it each picture */
 .os-hat.os-onhub { top: auto; right: auto; flex-direction: row-reverse; }
@@ -37,12 +38,18 @@ html body .trial, html body .top .trial, html body #label.trial { display: none 
 .os-card.os-mapcard { top: auto; right: auto; }
 
 /* Juno's party list on its clipboard, hanging at the left of the picture: five lines, each a small picture, ticked when its job is done */
-.oslist { position: absolute; left: 14px; top: 84px; z-index: 4; width: 112px; padding: 26px 12px 12px; background: #fbf6ea; border-radius: 6px;
+.oslist { position: absolute; left: 14px; top: 84px; z-index: 4; width: 300px;   /* 300 wide (was 268) so that the five lines with their longer forms fit above the band */
+  padding: 22px 12px 8px; background: #fbf6ea; border-radius: 6px;
   border: 6px solid #a8743e; box-shadow: 0 6px 12px rgba(20, 28, 48, .28); pointer-events: auto; transform-origin: 50% 0; }
 .oslist::before { content: ''; position: absolute; left: 50%; top: -10px; width: 46px; height: 20px; margin-left: -23px; border-radius: 4px; background: #c9ccd2; box-shadow: inset 0 -3px 0 #9aa0aa; }
-.oslist .ln { display: flex; align-items: center; gap: 8px; height: 40px; border-bottom: 1px solid #e3d8c2; }
+.oslist .ln { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 3px 0; border-bottom: 1px solid #e3d8c2; }
+/* PROUD-PLAN item 4e: the line's label and, once done, the writer's sentence for how it went */
+.oslist .ln .tx { flex: 1; display: flex; flex-direction: column; gap: 1px; color: #1f2a44; font: 800 15px/1.2 var(--ui-body, system-ui, sans-serif); }
+.oslist .ln .tx em { font: 600 14px/1.25 var(--ui-body, system-ui, sans-serif); font-style: normal; color: #3a4560; }
+.oslist .ln .tx em:empty { display: none; }
+.oslist .ln.done.poor .box::after { content: ''; position: absolute; left: 4px; top: 9px; width: 12px; height: 4px; border-radius: 2px; background: #a07a20; border: 0; transform: none; }
 .oslist .ln:last-child { border-bottom: 0; }
-.oslist .ln svg { width: 34px; height: 34px; flex: none; }
+.oslist .ln svg { width: 28px; height: 28px; flex: none; }
 .oslist .ln .box { width: 24px; height: 24px; border: 2px solid #8a7a66; border-radius: 4px; position: relative; flex: none; background: #fff; }
 .oslist .ln.done .box::after { content: ''; position: absolute; left: 6px; top: 0; width: 7px; height: 14px; border: solid #2f9e5b; border-width: 0 4px 4px 0; transform: rotate(40deg); }
 .oslist.wob { animation: oswob 0.5s ease-in-out 1; }

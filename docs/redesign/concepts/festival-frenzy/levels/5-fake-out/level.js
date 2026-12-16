@@ -252,7 +252,7 @@ function layout() { const w = view.clientWidth, h = view.clientHeight; const pla
   // the page beside the post's small screen, and Pia's badge held beside her, below her face
   if (!srcEl.hidden) { const [px, py] = scrV(worldOf(PL.chargeG).add(new THREE.Vector3(0, 1.18, 0))), f = faceOf(pia), bw = badgeEl.offsetWidth;
     place(badgeEl, Math.max(16, Math.min(f.cx - bw / 2, px - 40 - bw)), Math.min(h - 130 - badgeEl.offsetHeight, f.y + f.h + 12)); place(srcEl, Math.min(w - 16 - 290, Math.max(px + 30, f.x + f.w + 20)), Math.max(86, py - 200)); }
-  if (!rules.hidden) { place(rules, Math.round((w - 520) / 2), 86); const pb = rectIn(S.rule3 === 'boost' ? ruleP.boost : S.rule3 === 'check' ? ruleP.check : ruleP.boost); if (pb) place(whatNow, pb.x - 6 - whatNow.offsetWidth, pb.y + pb.h / 2 - 10); }
+  if (!rules.hidden) { place(rules, Math.round((w - 520) / 2), 86); const pb = rectIn(S.rule3 === 'boost' ? ruleP.boost : S.rule3 === 'check' ? ruleP.check : ruleP.boost); if (pb) { whatNow.classList.add('down'); place(whatNow, pb.x + pb.w / 2 - whatNow.offsetWidth / 2, pb.y - whatNow.offsetHeight - 6); } }
   place(runBtn, w - 16 - runBtn.offsetWidth, h - 10 - runBtn.offsetHeight);
   place(hRound, Math.round((w - 300) / 2), 86); place(hRows, Math.round((w - 3 * 300 - 2 * 16) / 2), 84);
   place(stamps2, Math.round((w - stamps2.offsetWidth) / 2), 100); }
@@ -414,7 +414,7 @@ function buildRules() { const LH = lastHour({ ...OTHERS, rule3: S.rule3 || 'chec
   const row2 = el('div', 'row', `<span class="nm">${W.row2}</span><span class="val"><span class="horn">${horn({ loud: 3, normal: 2, quiet: 1 }[LH.mega])}</span><span>Tip speaks at ${W.megaWord[LH.mega]}</span></span>`, rules);
   row1.onclick = () => { if (S.busy) return; pressed(); snd.tick(); stand(W.row1Say); }; row2.onclick = () => { if (S.busy) return; pressed(); snd.tick(); stand(W.row2Say); };
   aliveLabel(row1); aliveLabel(row2);
-  const row3 = el('div', 'row row3', `<span class="nm">${W.row3}</span>`, rules); const pl = el('div', 'plates', '', row3);
+  const row3 = el('div', 'row row3', `<span class="nm">${W.row3}</span><span class="nowline"></span>`, rules); const pl = el('div', 'plates', '', row3);
   ruleP.boost = still(btn(W.boostNow, 'sun', () => chooseRule('boost'))); ruleP.check = still(btn(W.checkFirst, 'sun', () => chooseRule('check'))); pl.append(ruleP.boost, ruleP.check);
   for (const k of ['boost', 'check']) ruleP[k].classList.toggle('on', S.rule3 === k); }
 async function toRules() { closeOpen(); setBusy(true); S.part = 2; S.mode = 'rules'; setStep('rules'); showRings(false); pauseBtn.hidden = true; notice.style.visibility = 'hidden'; postedEl.hidden = true; believedEl.hidden = true;
@@ -465,6 +465,8 @@ function changeRule() { if (S.busy) return tooEarly(); pressed(); C.decisions++;
 async function theEnd() { if (S.busy) return; closeOpen(); setStep('end'); S.mode = 'end'; setBusy(true); setTray([]); hRows.hidden = true; rules.hidden = true; whatNow.hidden = true; runBtn.hidden = true; save();
   // the Main Stage's curtain begins to open and the whole crowd turns towards it; Pia gives the child a thumbs-up
   const st = ground.stage; const stagePos = worldOf(ground.acts.mainStage.g); for (const p of [people.tariq, people.teen, ...people.others]) { p.look([stagePos.x, 2, stagePos.z]); p.feel('grin'); }
+  // proud plan item 6: the wall shows the first clip again under its grey strip, with the crew's notice, the child's cards and the stamp beside it
+  drawPageTag(W.pageName, OTHER); CLIP.notice = noticeArt((REC.notice && REC.notice.cards) || []); CLIP.strip = W.notTrueStrip;
   pia.pose('up'); pia.feel('grin'); tip.megaphone(0); tip.mood('joy'); jingle(); ambience.set({ people: 360 });
   tw(4, (u) => { st.open && st.open(u * 0.45); }); if (st.beams) st.beams(1);
   await wait(1.2); sayNow([...endWords(REC.last)]);

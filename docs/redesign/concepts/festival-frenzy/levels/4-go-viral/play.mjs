@@ -29,7 +29,7 @@ async function shot(p, name) { n++; const file = path.join(out, `${String(n).pad
   const words = await p.evaluate(() => document.querySelector('#say') ? document.querySelector('#say').innerText.replace(/\s+/g, ' ') : ''); console.log(path.basename(file), Math.round(fs.statSync(file).size / 1024) + ' KB', '|', words.slice(0, 170)); }
 const until = async (p, fn, arg, ms = 90000) => p.waitForFunction(fn, arg, { timeout: ms, polling: 100 });
 const T = (p) => p.evaluate(() => window.fest.targets());
-async function press(p, sel) { const el = await p.waitForSelector(sel, { state: 'visible', timeout: 60000 }); await sleep(250); const bx = await el.boundingBox(); await p.mouse.move(bx.x + bx.width / 2, bx.y + bx.height / 2, { steps: 5 }); await sleep(120); await p.mouse.click(bx.x + bx.width / 2, bx.y + bx.height / 2); await sleep(300); }
+async function press(p, sel) { const el = await p.waitForSelector(sel, { state: 'visible', timeout: 180000 }); await sleep(250); const bx = await el.boundingBox(); await p.mouse.move(bx.x + bx.width / 2, bx.y + bx.height / 2, { steps: 5 }); await sleep(120); await p.mouse.click(bx.x + bx.width / 2, bx.y + bx.height / 2); await sleep(300); }
 async function at(p, pt, what) { if (!pt) throw new Error(`nothing to click for ${what}`); await p.mouse.move(pt.x, pt.y, { steps: 6 }); await sleep(150); await p.mouse.click(pt.x, pt.y); await sleep(350); console.log('   click', what); }
 // drags a slat with the mouse held down all the way, from its place to slot k
 async function dragSlat(p, place, k, mid) { const t = await T(p), a = t.slats[place], to = t.slotY[k]; await p.mouse.move(a.x, a.y, { steps: 5 }); await p.mouse.down(); const steps = 16;
@@ -58,7 +58,7 @@ try {
     await shot(p, 'page-1'); const w0 = await p.evaluate(() => window.fest.words()); if (!QUICK) { await sleep(30000); const w1 = await p.evaluate(() => window.fest.words()); console.log('   page after 30 seconds:', w0 === w1 ? 'the same words' : `CHANGED to ${w1}`); if (w0 !== w1) errors++; }
     await press(p, '[data-instruct="last"], [data-instruct="next"]');
     // step 2: the trend, three beats, each held
-    for (const k of [1, 2, 3]) { await p.waitForSelector('[data-instruct="hold"]', { state: 'visible', timeout: 60000 }); await sleep(600); await shot(p, `trend-${k}`);
+    for (const k of [1, 2, 3]) { await p.waitForSelector('[data-instruct="hold"]', { state: 'visible', timeout: 180000 }); await sleep(600); await shot(p, `trend-${k}`);
       if (k === 1 && !QUICK) { const a = await p.evaluate(() => window.fest.words()); await sleep(30000); const c = await p.evaluate(() => window.fest.words()); console.log('   held beat after 30 seconds:', a === c ? 'the same words' : 'CHANGED'); if (a !== c) errors++; }
       await press(p, '[data-instruct="hold"]'); }
     // step 3: the loop, and the top slat

@@ -55,6 +55,7 @@ const W = {
   houseMap: 'Back to the map of the house',                                                                                      // W3
   ride1: 'Today you are riding in the Honeycrumb Bakery’s van. It will take us through Eco Town to my house.',                   // W13
   ride2: 'That tall white box is a birthday cake. It is a secret. Keep it in mind.',
+  arrive: 'Here we are at my house. The cake is safe in its box, so now we can get ready.',   // WORDS-WRITTEN.md, "Proud test, round 1", P2 (PROUD-PLAN item 5c)
   dad1: 'Anything I should know, Nook?', nook: 'Rain at four o’clock. The milk is running low. Have a lovely day!', dad2: 'Thanks, Nook.',
   told1: 'That is Dad. It is his birthday today.',
   told2: 'And that voice is Nook, the helper of my house. Nook tells the family anything it thinks is useful.',
@@ -220,7 +221,7 @@ const rollBtns = {}, rollNames = {};
 function makeRollButtons() { for (const r of bk.rolls) { const b = el('button', 'o0-roll'); b.type = 'button'; b.setAttribute('aria-label', NAMES[r.key]); b.dataset.pressShine = 'no'; b.dataset.pressOwn = ''; b.dataset.roll = r.key;
     b.onclick = () => chooseColour(r.key); b.onpointerenter = () => { r.lift = 1; snd('tick'); };
     track(b, () => wp(r.g, 0.16)); rollBtns[r.key] = b;
-    const n = el('div', 'o0-name os-tell'); n.textContent = NAMES[r.key]; track(n, () => wp(r.g, -0.02)); rollNames[r.key] = n; } }
+    const n = el('div', `o0-name os-tell${COLOURS.indexOf(r.key) % 2 ? ' low' : ''}`); n.textContent = NAMES[r.key]; track(n, () => wp(r.g, -0.02)); rollNames[r.key] = n; } }   // PROUD-PLAN item 5d: every other name a row lower
 function dropRollButtons() { for (const k of COLOURS) { if (rollBtns[k]) untrack(rollBtns[k]); if (rollNames[k]) untrack(rollNames[k]); } }
 
 // the rings on the devices while Sensor Vision is on (the house's own 3D rings are hidden; these can be pressed); the gate sensor stands outside
@@ -285,8 +286,8 @@ function corner() { if (cornerMade) return; cornerMade = true;
   if (!FRAMED) cornerButton({ into: view, icon: 'map', says: W.houseMap, label: W.houseMap, buttonClass: 'btn sun', map: () => { location.href = '../../game/index.html'; } });
   glass(DISCOVERIES, { slip: 'top' }); hat.el.style.display = ''; }
 async function arrival(o = {}) { ST.step = 'arrive'; ST.phase = 'arrive'; setTray([]); corner(); C.t0 = performance.now();
-  // Florence's box is never empty: the ride's last sentence stays while Dad's scene plays (QUESTIONS.md)
-  says([W.ride2]);
+  // Florence's own sentence for the arrival (PROUD-PLAN item 5c), while Dad's scene plays
+  says([W.arrive]);
   await dadScene(o); if (ST.phase !== 'arrive') return; await toldPages(0); }
 
 // Dad and Mum leave on their bicycles: Dad asks Nook, Nook answers from the porch lamp, Dad thanks it; 9 seconds, then the said slip
@@ -441,7 +442,9 @@ async function mission(o = {}) { if (ST.phase !== 'tested' && !o.direct) return;
   else J.pose('salute');
   said.show([{ who: 'juno', text: W.juno1 }, { who: 'juno', text: W.juno2 }], { keep: true });
   // the discovery glass: Florence says what it is for; a teal pointing ring stands round it
-  const g = document.querySelector('.disc-glass'); point(g || null);
+  // PROUD-PLAN item 5e: the ring is centred on the glass itself and kept small enough to stay clear of Florence's words
+  const g = document.querySelector('.disc-glass'); point(g ? () => { const q = (g.querySelector('svg') || g).getBoundingClientRect(), w = document.querySelector('#say p'), cx = q.left + q.width / 2, cy = q.top + q.height / 2;
+    const room = w ? w.getBoundingClientRect().left - cx - 4 : 40, d = Math.max(30, Math.min(2 * room, Math.max(q.width, q.height) + 8)); return { x: cx, y: cy, w: d, h: d }; } : null);
   await hold([W.glass], P({})); point(null); said.hide(); J.pose('clip').look(null);
   endStep(); }
 function endStep() { ST.phase = 'end'; ST.step = 'end'; says([W.end]); tell('end'); jingle();

@@ -53,7 +53,8 @@
 .ss-slip-tag { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #e2d6bd; }
 
 /* the scroll inside the welcome box */
-.ss-scroll { position: absolute; right: 24px; top: 118px; z-index: 6; width: 410px; padding: 14px 18px 16px; background: #fbf6ea; color: #1f2a44; border-radius: 4px;
+.ss-scroll { position: absolute; right: 24px; top: 200px;   /* PROUD-PLAN item 9c: lower, clear of the hall clock (the plan said 60 pixels; at 60 the roller still covered the bottom of the figures, so 82) */
+   z-index: 6; width: 410px; padding: 14px 18px 16px; background: #fbf6ea; color: #1f2a44; border-radius: 4px;
   box-shadow: 0 0 0 1px #e2d6bd, 0 10px 18px rgba(20, 28, 48, .28); font: 600 17px/1.35 var(--font-ui, system-ui, sans-serif); transform-origin: top center; pointer-events: none; }
 .ss-scroll::before, .ss-scroll::after { content: ''; position: absolute; left: -8px; right: -8px; height: 14px; border-radius: 7px; background: linear-gradient(#e6d6b4, #c9b28a); }
 .ss-scroll::before { top: -8px; } .ss-scroll::after { bottom: -8px; }

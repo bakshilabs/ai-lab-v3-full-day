@@ -178,8 +178,7 @@ let lastT = performance.now();
 function place() {
   const now = performance.now(), dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
   // the board's chalk face
-  // PROUD-PLAN item 6: below the painted title, so the title is wholly seen
-  const cs = Wd.boardCorners(2.0).map(toView); const xs = cs.map((p) => p[0]), ys = cs.map((p) => p[1]);
+  const cs = Wd.boardCorners().map(toView); const xs = cs.map((p) => p[0]), ys = cs.map((p) => p[1]);
   const bx = Math.min(...xs), by = Math.min(...ys), bw = Math.max(...xs) - bx, bh = Math.max(...ys) - by;
   Object.assign(board.style, { left: `${bx}px`, top: `${by}px`, width: `${bw}px`, height: `${bh}px` });
   // the tickets: on their hooks down the right side of the board, or in the clips

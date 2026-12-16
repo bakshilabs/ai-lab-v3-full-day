@@ -171,8 +171,10 @@ export const close = (() => {
   r2.setPixelRatio(2); r2.setSize(200, 200, false);
   const c2 = new THREE.PerspectiveCamera(26, 1, 0.1, 200); let who = 'juno', lastT = 0, sayFor = null;
   // the small camera stands on the line from the head to the big camera, so whatever the big camera can see of a face, this one sees too
-  const aim = (id) => { const h = headOf(id), d = cam.position.clone().sub(h).normalize(), big = id === 'cousins' ? 1.9 : id === 'trolley' ? 1.6 : id === 'pop' ? 0.85 : 1;
-    const dist = 6.2 * big; c2.position.copy(h).addScaledVector(d, dist); c2.lookAt(h.x, h.y - 0.5 * big, h.z); };
+  // PROUD-PLAN item 3c: 'sunroom' looks at the guests in the Sun Room together, from the big camera's side and high enough to look over the bookcase, faces to the window
+  const aimRoom = () => { const h = W(24.0, 29.1, 1.75), d = cam.position.clone().sub(h); d.y = 0; d.normalize(); d.y = 1.15; d.normalize(); c2.fov = 62; c2.position.copy(h).addScaledVector(d, 6.4); c2.lookAt(h.x, h.y - 0.35, h.z); c2.updateProjectionMatrix(); };
+  const aim = (id) => { if (id === 'sunroom') return aimRoom(); c2.fov = 26; const h = headOf(id), d = cam.position.clone().sub(h).normalize(), big = id === 'cousins' ? 1.9 : id === 'trolley' ? 1.6 : id === 'pop' ? 0.85 : 1;
+    const dist = 6.2 * big; c2.position.copy(h).addScaledVector(d, dist); c2.lookAt(h.x, h.y - 0.5 * big, h.z); c2.updateProjectionMatrix(); };
   // a visitor who has gone home is shown by the picture taken of them on the porch (api.faces, filled by the level)
   const api = { el: box, faces: {}, get who() { return who; },
     focus(id) { if (id && id !== who) { who = id; if (sayFor !== id) api.say(''); } },

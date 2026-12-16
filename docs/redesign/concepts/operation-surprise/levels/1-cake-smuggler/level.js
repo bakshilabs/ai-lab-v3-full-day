@@ -125,7 +125,9 @@ const EYE = '<svg width="24" height="18" viewBox="0 0 30 20" aria-hidden="true">
 // ============================================================================================================================================
 // Part three: the arrival and the result
 // ============================================================================================================================================
-const SUN_CAM = camOf(26.2, 32.6, 1.4, 21.6, 28.7, 1.25, 50);
+// PROUD-PLAN item 3a: from the west end of the Sun Room, so that the old cold cabinet and Juno's and Teddy's faces are in the picture, clear of the table
+// (17 Dec 2026: aimed nearer the cabinet and widened, so that both faces stand left of the clue cards; pictures/r1-work/cam2/F.jpg)
+const SUN_CAM = camOf(19.7, 31.0, 1.55, 21.6, 28.7, 1.0, 50);
 async function arrival(route, o = {}) {
   S.gen++; const my = S.gen; S.part = 'arrival'; partTick = null; setFloor(''); clearLayer(); hush(); hideAll(); setTray([]); cakeTop.classList.add('hide'); vision.close(); setTimeout(() => hat.close(), 2600 / SPEED);
   const routesMod = await import('./routes.js'); for (const g of Object.values(routesMod.PROPS)) if (g) g.visible = false; if (house.tubes) house.tubes.visible = true; if (house.van) house.van.visible = false;
@@ -148,6 +150,8 @@ async function arrival(route, o = {}) {
 }
 let flipped = false;
 async function result(run, o = {}) {
+  // PROUD-PLAN item 3a: Sensor Vision is switched off for the result and the end, so that the room has its own morning light
+  if (vision.on) vision.set(false);
   const my = S.gen; S.part = 'result'; S.lastResult = run; flipped = false; view.classList.add('cs-resulting'); S.clues = [...run.clues]; S.lost = 10 - run.flowers; setHat();
   const dl = (sec) => (o.instant ? Promise.resolve() : wait(sec));
   // evidence first: the way on a small drawing of the house, what was chosen on it, and the cake

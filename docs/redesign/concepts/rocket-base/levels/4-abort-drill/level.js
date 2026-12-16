@@ -391,7 +391,8 @@ async function result() {
   strip.innerHTML = stripHTML(f, false); strip.hidden = false; strip.classList.remove('printing'); void strip.offsetWidth; strip.classList.add('printing'); sfx('ratchet'); imani.pose('clip');
   await pwait(1.4); call(imani, 'nod');
   const none = SOCKETS.filter((s) => S.results[s] === 'none'); const extra = none.length === 1 ? WD.noneOne : none.length > 1 ? WD.noneMany(none.length) : kept >= 5 ? WD.best : WD.gentler;
-  S.once = []; florence([extra]);   // (item A3: the strip's two lines are shown in the strip only; the band keeps one sentence and never grows) drawLook(new Set(none)); await pwait(1.2);
+  // (item A3: the strip's two lines are shown in the strip only; the band keeps one sentence and never grows)
+  S.once = []; florence([extra]); drawLook(new Set(none)); await pwait(1.2);
   // the mark comes last, for safety only
   strip.innerHTML = stripHTML(f, true); sfx(f.mark === 'g' ? 'ding' : 'note'); imani.pose('stand');
   addChip(); writeRecord();

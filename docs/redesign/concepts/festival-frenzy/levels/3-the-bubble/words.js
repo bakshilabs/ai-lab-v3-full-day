@@ -43,7 +43,7 @@ export function resultOf(h) { const games = h.visits.filter((v) => v.kind === 'g
   if (!h.triedNew) say = `Bo got ${h.smiles} smiles of ${h.of}. He went to ${games} game tents, and the last four gave him no smiles at all.`;
   else if (h.found) say = `Bo got ${h.smiles} smiles of ${h.of}. He still had ${NUM[games]} game tent${games === 1 ? '' : 's'}, and he found ${h.found}, which he loves.`;
   else if (h.visits.filter((v) => v.smiles <= 1).length > h.visits.length / 2) say = `Bo got ${h.smiles} smiles of ${h.of}. Most of his hour was things he does not care for.`;
-  else say = `Bo got ${h.smiles} smiles of ${h.of}. He found nothing new that he loved.`;     // NEW-WORDS.md: the brief gives no sentence for this case
+  else say = `Bo got ${h.smiles} smiles of ${h.of}. He tried some new things, but he did not find a new favourite this time.`;     // WORDS-WRITTEN.md, P4-3a
   return { smiles: h.smiles, of: h.of, found: h.found, triedNew: h.triedNew, lines: [{ text: smilesLine, mark: smilesMark }, { text: newLine, mark: newMark }], say }; }
 
 // step 8: the why card's sentence for one visit of the hour
@@ -56,4 +56,4 @@ export function whyWords(v, i, visits, windowsOpen) { if (v.isNew) return `This 
 // step 11: Florence's closing sentence, made from the kept result
 export function endWords(kept) { if (!kept || !kept.windows || !kept.windows.length || !kept.triedNew) return ['Bo\'s bubble is still closed. You can come back and open a window at any time.', W.listen];
   if (kept.found) return ['Bo\'s bubble has a window now. He still gets plenty of games, and he found something new.', W.listen];
-  return ['Bo\'s bubble has a window now.', W.listen]; }       // NEW-WORDS.md: the brief gives no sentence for a window with nothing new loved
+  return ['Bo’s bubble has a window now. He has not found a new favourite yet, but you can open a different window and try again.', W.listen]; }       // WORDS-WRITTEN.md, P4-3b

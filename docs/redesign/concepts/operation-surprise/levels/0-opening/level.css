@@ -10,6 +10,9 @@
 .o0-roll { position: absolute; width: 66px; height: 78px; margin: -46px 0 0 -33px; border: 0; padding: 0; border-radius: 40%; background: transparent; cursor: pointer; }
 .o0-roll:focus-visible { outline: 4px solid #2a6fdb; outline-offset: 2px; }
 .o0-name { position: absolute; transform: translate(-50%, 4px); white-space: nowrap; pointer-events: none; font-size: 16px; }
+/* PROUD-PLAN item 5d: the four names stand in two rows, so that no two cross; each roll has a still yellow ring while it can be clicked */
+.o0-name.low { transform: translate(-50%, 28px); }
+.o0-roll { box-sizing: border-box; border: 4px solid var(--ui-sun, #ffd257); box-shadow: 0 3px 0 #3a2312; }
 
 /* the rings on the devices while Sensor Vision is on: a ring, empty in the middle, raised like a button; the letterbox's is a grey outline */
 .o0-ring { position: absolute; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: transparent;
