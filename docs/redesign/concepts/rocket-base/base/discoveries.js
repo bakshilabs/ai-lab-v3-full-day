@@ -6,7 +6,16 @@
 // writer's sentences go into `why` and `clue`. The ids may be renamed to match the direction until the game is released, never after.
 // base/discoveries-check.mjs reports what is still missing.
 const ev = (level, word, kind) => ({ id: `${word}.${kind}`, level, points: kind === 'improve' ? 10 : 5, kind, for: '', why: '', clue: '' });
-const LEVEL_WORDS = [[5, 'count']];
+const LEVEL_WORDS = [];
+// T-Minus 60, filled in by its level's builder from its brief ("Discoveries"), DIRECTION.md section 9 and the writer's W44 and W115 to W117
+const COUNT = [
+  { id: 'count.review', level: 5, points: 5, kind: 'notice', for: 'the child has asked all five stations and has opened at least one card on the Evidence Wall to read it',
+    why: 'You went back to what the tests found.', clue: 'The Evidence Wall on the left can be read on launch morning.' },
+  { id: 'count.compare', level: 5, points: 5, kind: 'test', for: 'at the warning, the child has looked at both Tick’s checklist and the balloon panel, at the moment the second of the two is forward',
+    why: 'You compared what Tick checks with what the balloon measured.', clue: 'When the warning comes, look at more than one thing.' },
+  { id: 'count.justify', level: 5, points: 10, kind: 'improve', for: 'the child has kept a decision with evidence pinned to it that covers it',
+    why: 'You pinned evidence that measured the very thing your decision was about.', clue: 'Some of the evidence in the room measures the wind high up, and some of it does not.' },
+];
 // Abort Drill, filled in by its level's builder from its brief ("Discoveries") and the writer's W28 and W112 to W114 (ids as the brief names them)
 const ABORT = [
   { id: 'abort.triggers', level: 4, points: 5, kind: 'notice', for: 'the child has clicked the third of the three trouble lamps and its card is open',
@@ -46,6 +55,6 @@ const ENGINE = [
 export const DISCOVERIES = {
   game: 'rocket-base',
   key: 'rocketbase.discovery.v1',
-  events: [...ENGINE, ...SHAKE, ...NAV, ...ABORT, ...LEVEL_WORDS.flatMap(([level, word]) => ['notice', 'test', 'improve'].map((kind) => ev(level, word, kind)))],
+  events: [...ENGINE, ...SHAKE, ...NAV, ...ABORT, ...COUNT, ...LEVEL_WORDS.flatMap(([level, word]) => ['notice', 'test', 'improve'].map((kind) => ev(level, word, kind)))],
   card: { title: '', text: '', pic: '' },   // the fact card: title W70 and text from the writer; the picture is drawn when the words are known
 };

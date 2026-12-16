@@ -90,3 +90,22 @@ The builder of Abort Drill ran this command on the MacBook on 15 December 2026, 
 ```
 cd /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/4-abort-drill && sed -i '' -e 's/PX + 6, TY + 1.2, PZ + 3.0, 84, 0.12\]/PX + 6, TY + 1.2, PZ + 7.5, 84, 0.12]/' -e '100s/tomas.look(hw.toArray()); }/tomas.root.rotation.y += TUNE("tomasTurn", [0.9])[0]; tomas.pose("stick"); tomas.look(null); }/' scene.js && sed -n 100p scene.js && node --input-type=module --check < scene.js && NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/4-abort-drill/look.mjs "x=1" seventh 1280x720 2
 ```
+
+## T-Minus 60 (level 5)
+
+The builder of T-Minus 60 ran this command on the MacBook on 16 December 2026, and the safety check refused it. It was the second single test picture of the room's camera (the first, the same command after a check of `scene.js`, had been allowed a minute before and had shown a fault in `scene.js`, which the builder then repaired as code). The builder did not reword, repeat or work round it, and carried on with code only.
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/5-t-minus-60/look.mjs "x=1" first 1280x720 3
+```
+
+Later the same day the play script was allowed six times (two runs of the sample path with `--short`, which stopped at faults that were then repaired, and four single framing pictures with `--probe`). The seventh run, the sample path again after the repairs of the page for the pin and of the desk's sizes, was refused. The builder did not reword, repeat or work round it, and carried on with code only. These are the plays still to be run, in this order, each one after the other (the first is the refused command); each writes a new folder under `levels/5-t-minus-60/pictures/` with `sheet.jpg` and `log.txt`:
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/5-t-minus-60/play.mjs --short
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/5-t-minus-60/play.mjs
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/5-t-minus-60/play.mjs --again
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/5-t-minus-60/play.mjs --nogo
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/5-t-minus-60/play.mjs --ats
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/5-t-minus-60/play.mjs --ats --size 1366x768
+```

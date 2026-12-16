@@ -1,0 +1,6 @@
+probe {"view":[1280,530],"k":1,"rocket":[621,87,661,382],"gusHead":[437,261],"priyaHead":[556,269],"wenHead":[1009,117],"wenFeet":[1046,398],"imaniHead":[1104,87],"imaniFeet":[1196,452],"tick":[861,300],"mars":[540,275],"winTop":[631,150],"winLow":[631,338],"flag":[650,232],"beacon":[900,355],"cork":[15,230]}
+picture 01-probe.jpg step poll next ring-gus | says Click each of the five stations to ask if it is ready.
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null}
+record {"fixes":[],"looked":[],"decisions":[],"stoppedByFailsafe":false,"launched":null,"first":null,"tries":1}
+slips seen 0
+sheet /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/5-t-minus-60/pictures/play-probe-1280x720-20261216-005400/sheet.jpg pictures 1 errors 0

@@ -1,0 +1,33 @@
+picture 01-title.jpg step told-1 next next | says This is Launch Control on launch morning. Kestrel is on the pad, outside the window.
+picture 02-told-1.jpg step told-1 next next | says This is Launch Control on launch morning. Kestrel is on the pad, outside the window.
+picture 03-told-1-after-wait.jpg step told-1 next next | says This is Launch Control on launch morning. Kestrel is on the pad, outside the window.
+waited 3 s on told-1: the words did not change
+picture 04-told-2.jpg step told-2 next last | says Your four test cards are on the wall on the left.You can click any card at any time to read it.
+picture 05-told-2-after-wait.jpg step told-2 next last | says Your four test cards are on the wall on the left.You can click any card at any time to read it.
+waited 3 s on told-2: the words did not change
+picture 06-poll.jpg step poll next ring-gus | says Click each of the five stations to ask if it is ready.
+picture 07-asked-gus.jpg step poll next ring-priya | says Click each of the five stations to ask if it is ready.
+picture 08-asked-crew.jpg step poll next ring-wen | says Click each of the five stations to ask if it is ready.
+picture 09-asked-imani.jpg step all-go next start | says Everything on the ground looks ready. Press Start the clock.
+picture 10-all-go.jpg step all-go next start | says Everything on the ground looks ready. Press Start the clock.
+picture 11-slip.jpg step all-go next start | says Everything on the ground looks ready. Press Start the clock.
+picture 12-engine-card.jpg step all-go next start | says Everything on the ground looks ready. Press Start the clock.
+picture 13-count.jpg step count next (none) | says 
+picture 14-held.jpg step held next hold | says The weather balloon has just reported from high above the pad. The wind up there is 95 kilometres an hour. On the ground it is 5.
+held: clock T-minus 50 and holding | tick Ground wind 5. Under 20. All twelve checks pass. Continuing. | imani Captain ImaniHold the clock.
+picture 15-held-after-wait.jpg step held next hold | says The weather balloon has just reported from high above the pad. The wind up there is 95 kilometres an hour. On the ground it is 5.
+waited 3 s on held: the words did not change
+picture 16-look.jpg step look next panel | says The clock will wait for you. Look closer before you decide.
+picture 17-look-balloon.jpg step look next look-tick | says The wind is 5 on the ground, 40 in the middle and 95 high up. The black line at 50 is the strongest wind Kestrel has been tested for.
+picture 18-slip.jpg step know next hold | says Here is what we know. The high wind is 95. Kestrel is tested to 50. Tick’s list does not look that high. Nobody knows when the wind will drop. The decision is yours.
+picture 19-look-tick.jpg step know next hold | says Here is what we know. The high wind is 95. Kestrel is tested to 50. Tick’s list does not look that high. Nobody knows when the wind will drop. The decision is yours.
+picture 20-look-shake-card.jpg step know next hold | says Here is what we know. The high wind is 95. Kestrel is tested to 50. Tick’s list does not look that high. Nobody knows when the wind will drop. The decision is yours.
+picture 21-know.jpg step know next hold | says Here is what we know. The high wind is 95. Kestrel is tested to 50. Tick’s list does not look that high. Nobody knows when the wind will drop. The decision is yours.
+picture 22-decide.jpg step decide next (none) | says Go starts the clock again now. Wait keeps the clock stopped while Wen sends up another balloon. No-Go stops the launch for today, and we try again tomorrow.
+decide: buttons {"go":"can","wait":"can","nogo":"can"}
+picture 23-pin-try.jpg step pin-try next (none) | says Which piece of evidence is your decision built on? Drag it to the tray, or click it and then click the tray.
+picture 24-pin-balloon-held.jpg step pin-try next last | says Which piece of evidence is your decision built on? Drag it to the tray, or click it and then click the tray.
+picture 25-pin-balloon.jpg step pin-try next keep | says You chose Wait, and you pinned the balloon reading: 95 up high, tested to 50. That is a decision you can explain to anybody.
+FAILED locator.waitFor: Timeout 60000ms exceeded.
+picture 26-failed.jpg step pin-try next keep | says You chose Wait, and you pinned the balloon reading: 95 up high, tested to 50. That is a decision you can explain to anybody.
+sheet /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/5-t-minus-60/pictures/play-sample-1280x720-20261216-005616/sheet.jpg pictures 26 errors 1

@@ -37,3 +37,21 @@ The builder of Engine Fire wrote this list on 15 December 2026. It wrote no sent
 2. **Florence when a full drill is run again at twice the speed.** The band keeps her last sentence.
 3. **The number words in "{N} drills had no safe plan."** The level writes Two, Three, Four, Five or Six at the start of the sentence. The writer should confirm this form, or give a sentence for each number.
 4. **The drill clock before any drill.** It shows a dim "T-minus 32" with no words under it; the writer may want a short label there.
+
+## T-Minus 60 (level 5)
+
+Each of these places works now with the nearest written sentence, as said below.
+
+1. **Gus, Go, after the clamp was fixed in time.** Only the brief's example exists: "The engine burned its full 30 seconds after we fixed the pipe clamp. Engine is Go." It is used for every clean burn that did not need a new pipe, also where the clamp was not the fault.
+2. **Priya, Go, for a number of braces other than four.** The brief's example says "with your four braces". The level puts the number word in its place ("with your one brace", "with your two braces"), and leaves the clause out when there is no brace. The writer should confirm or replace these forms.
+3. **Zara, Go, where fewer than two kinds of trouble were solved.** W145 ("two kinds of trouble") is used, which is not true for one or none.
+4. **The Shake Test card at the warning when the last launch shake was not 8 of 8** (for example after the brace was fitted on launch morning). Florence's sentence "In the long launch shake, at strength 2, eight of eight parts held. …" is used as it stands.
+5. **Strength 3 was tried but nothing came loose in it.** Florence adds nothing after the Shake Test sentence.
+6. **What Florence says when a card other than the Engine card is looked at or pinned.** The brief gives only the engine's form. The level puts the topic in its place: "This card is about navigation. …" and "This card is about the emergency drill. …", and the same in "That card is about … It does not tell us about the wind high up. You can pin something else, or keep it."
+7. **Tick's checklist pinned to a decision.** The level uses the brief's sentence from looking closer ("Tick checked every line on its list, and every line passed. There is no line on Tick’s list about the wind high up.") followed by "You can pin something else, or keep it."
+8. **Evidence that measures the high wind but does not cover the decision** (the balloon reading or the Shake Test card pinned to Go while the wind is above 50, or to Wait or No-Go while it is 50 or below). No sentence is written; Florence says only "You can pin something else, or keep it."
+9. **Florence reading the balloon after the first wait.** Only the form for 35 is written ("The high wind is 35. Kestrel is tested to 50."); the level uses the same form with 60.
+10. **Florence saying that a second run plays at twice the speed** (brief, step 17). No sentence is written; the band shows the words of step 4 again.
+11. **The result sentence for other paths.** W156 and W157 and the brief's two examples cover every path the wind model allows, but the example "Then you waited, and said Go at 35" says "waited" also where the child waited twice.
+12. **The names of the pinned evidence in the row on the wall**: "the Engine card", "the Navigation card", "the Emergency drill card", "the Shake Test card", "Tick’s checklist" and "Wen’s forecast" are taken from the brief's own wording; the short labels in the tray ("Balloon reading", "Tick’s checklist", "Wen’s forecast") are the builder's and should be confirmed.
+13. **The words "and holding" under the countdown's figures** are the brief's "T-minus 60 and holding" split in two lines; the last ten seconds show the figure alone.
