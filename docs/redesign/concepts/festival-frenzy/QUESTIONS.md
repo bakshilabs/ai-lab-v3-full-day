@@ -139,3 +139,15 @@ The builder of the shared ground made no design decisions. Where the plan was si
 106. **The odd light at the end hangs high above the north,** well above the hedge, because the Main Stage and the people hide everything low in that direction at a child's eye height. It is drawn larger, so that it can be seen blinking green and pink.
 107. **Crumbs sits on the front edge of the Main Stage,** in the gap between Tariq's and Wren's heads, because at a child's eye height looking up 20 degrees nothing on the plaza nearer than the stage is in the picture.
 108. **People look up at the stage before the show and at the child (the camera) after it.**
+
+## The joined game (`game/`), 16 December 2026
+
+109. **The record's list of finished steps holds each finished level twice, by its name and by its number** (for example "opening" and 0). The shared world map counts the game as finished when the number 6 is in the list, while the finale and the ground's record use the names. Writing both was the smallest change that keeps both working without changing either.
+110. **The joined game is served on port 8907 by its play script,** as the task for this build said; the direction names 8908.
+111. **Each banner's name stands just above its banner** in white words with a thin dark edge, with no box, and the names are moved apart when two would touch.
+112. **The marks that the home view shows are a small set:** Tip at the home post with the jars filled by the Line-up, pennants on the attractions the child liked, Ines, Tariq and Wren at the last stop of the child's route, Bo with a soap bubble sized by the wheel, the Big Board in the child's order, the glow of the Buzz Wall, and the stage, beams and drones after the finale. The ribbons, the notice on the Buzz Wall, the rule board and Luna Loop on the stage are not drawn in the home view yet.
+113. **The time of day in the home view follows the highest level finished,** using the hours the levels themselves use (14:30 before any level, 21:30 after the finale), shown on the Lookout's digital clock.
+114. **The last button of each level inside the joined game is called "Go on",** and the finale's is "To the world map" (W42), because the levels' own last words would start the level again.
+115. **Opening the first level again from its banner starts it at its title screen,** with its world map and its own "Skip the flight", as the level is built; it is not started at a later step.
+116. **The round map button in the home view has no words beside it,** because the home view is the game's own map and the button opens the shared world map; the button's own hover words come from the shared corner button.
+117. **The home view shows 110 people before the finale and 160 after it.**

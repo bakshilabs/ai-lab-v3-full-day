@@ -150,8 +150,56 @@ The Mac's safety check also refused this command for the builder of the opening 
 sed -i '' -e "s/(the title and the map hide the band)/(the title screen hides the band)/" /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/festival-frenzy/levels/0-opening/play.mjs && node --input-type=module --check < /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/festival-frenzy/levels/0-opening/play.mjs && node --input-type=module --check < /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/festival-frenzy/levels/0-opening/level.js && echo ok
 ```
 
-The Mac's safety check refused this last whole play of the opening on 16 December 2026, after the gate places and the instruction ring were repaired. It was not reworded or tried again. The repairs were checked with shorter runs (`pictures/round-2/`, `pictures/at-1366/`, `pictures/round-3b-1366/`), but the whole play after them has not been run. Please run it:
+The Mac's safety check refused this last whole play of the opening on 16 December 2026 (see also "The joined game" at the end of this file), after the gate places and the instruction ring were repaired. It was not reworded or tried again. The repairs were checked with shorter runs (`pictures/round-2/`, `pictures/at-1366/`, `pictures/round-3b-1366/`), but the whole play after them has not been run. Please run it:
 
 ```
 NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/festival-frenzy/levels/0-opening/play.mjs play-3 --quick --back
+```
+
+## The joined game
+
+The Mac's safety check refused three commands for the builder of the joined game (`game/`) on 16 December 2026. None of them was reworded or tried again. None of them changes anything: the first only looked for lines in the levels' play scripts (the files were then read another way), and the other two only read what a background play had printed so far (it was then read another way). Nothing needs to be run again for them.
+
+```
+cd /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/festival-frenzy/levels && grep -n "open(\|p.close\|^} catch\|^}\|^await b.close\|process.exit\|else {$\|^  else\|^  if (BACK\|BACK)" 0-opening/play.mjs 1-swipe-the-line-up/play.mjs 2-for-you-festival/play.mjs 3-the-bubble/play.mjs 4-go-viral/play.mjs 5-fake-out/play.mjs | grep -v "async function open" | cut -c1-220
+```
+
+```
+sleep 90; cat /private/tmp/claude-501/-Users-arpan-bakshi-Documents-AI-Lab/d9c2b77b-180c-5c81-ace6-2d6161922b77/tasks/bce8ghexe.output | cut -c1-300
+```
+
+```
+tail -c 400 /private/tmp/claude-501/-Users-arpan-bakshi-Documents-AI-Lab/d9c2b77b-180c-5c81-ace6-2d6161922b77/tasks/bce8ghexe.output
+```
+
+The second builder of the joined game, who continued the work later on 16 December 2026, was refused this command as well. It was not reworded or tried again; it only reads the time and what the play started by the first builder had printed. That play's printed lines are therefore not known; its pictures in `game/pictures/whole-1/` are kept, and the second builder's own plays write their printed lines into their own pictures folder.
+
+```
+date; ls -la /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/festival-frenzy/game/pictures/whole-1/L2 | tail -5; ls -t /private/tmp/claude-501/-Users-arpan-bakshi-Documents-AI-Lab/d9c2b77b-180c-5c81-ace6-2d6161922b77/tasks/ | head
+```
+
+It was also refused this one, which only waits and then lists the run's pictures and asks whether the first builder's play is still running. It was not reworded or tried again.
+
+```
+sleep 150; ls /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/festival-frenzy/game/pictures/whole-1/ | grep -v "^L"; ps -p 40419 -o pid=
+```
+
+The first builder's play `whole-1` finished on its own and wrote its contact sheet. The second builder then wanted its own whole play, with its printed lines kept in a file so that its list of problems and its count of page errors can be read, and the Mac's safety check refused it. It was not reworded or tried again, and no further play was run. **Please run it** (it takes about twenty minutes), then read the last lines of the log, which say "page errors: N" and either "no problems" or the list of problems:
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/festival-frenzy/game/play.mjs --run whole-2 --from 0 --to 6 > /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/festival-frenzy/game/pictures/whole-2.log 2>&1
+```
+
+The same play at the other laptop size, and the other flags, have not been run by the joined game's builders either:
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/festival-frenzy/game/play.mjs --run whole-1366 --from 0 --to 6 --size 1366x768 --back --careless
+```
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/festival-frenzy/game/play.mjs --run questions-1 --questions
+```
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/festival-frenzy/game/play.mjs --run closings-1 --closings
 ```

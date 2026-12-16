@@ -75,6 +75,18 @@ The level fills these in from the result (`levels/5-fake-out/words.js`), and `wo
 - Missing, step 15: a sentence for Florence's band while the three moments of the last hour play. The band keeps the step 14 sentence.
 - Missing, step 10: a sentence for the second and later times the notice is brought forward. The level repeats the notice page's sentence ("Put up to three cards on the notice...").
 
+## The joined game (game/game.js): sentences and button names it needs that no plan of this game gives (16 December 2026)
+
+The builder of the joined game wrote no sentence. Each place below works now with the nearest written words, borrowed from another joined game or from this game's own briefs, and the writer may want to give this game its own.
+
+- **Florence on the home view, when a level is next:** "Next is {level}. Click its banner." Borrowed from Impossible Inventions' joined game, where the levels also have banners. `{level}` is the level's own name, for example "Pick the Line-up".
+- **Florence on the home view, after a click on a banner that is not open yet:** "{level} comes first, so this banner is not open yet." Borrowed from Impossible Inventions in the same way. It stays for 3.5 seconds and then the sentence above comes back.
+- **Florence on the home view when the finale has been played:** the finale brief's own sentence, "Festival Frenzy is finished. You can play any part again, and what you change will change the festival." (not borrowed).
+- **The last button of levels 0 to 5 inside the game** (the words given by `?next=`): "Go on", the finale's own button name, until the writer gives a name that says the child goes back to the festival ground (Power City uses "Back to the city map", Operation Surprise "Back to the map of the house").
+- **The finale's last button inside the game:** W42, "To the world map" (not borrowed).
+- **The small buttons of the home view and the question before a new game:** "Start a new game", "Start again from the beginning?", "Yes, start a new game", "No, keep my game", "Music on", "Music off", and "World map" beside the round globe button. These are the words every other joined game uses.
+- **Nothing is written beside the round map button inside a level** (other games write the name of their map there, for example "Yard map"), because this game has no name for its home view. The writer may give one.
+
 ## The finale: sentences the level makes in the brief's pattern
 
 The level fills these in from the record (`levels/6-finale/words.js`), and `words-check.mjs` shows that the brief's own examples come out word for word. The writer may want to confirm or replace them.
