@@ -189,3 +189,18 @@ Each form below is confirmed as it stands or replaced. `{Name}` is the visitor's
 - The plan says no other words are needed. The other gaps in `game/NEW-WORDS.md` (the joined game's home view sentences and last buttons of levels 0 to 5, and Fake Out! steps 4, 10 and 15) were not asked for in Part 4, so none is written here.
 - P4-1 sums up the last hour in the same way for every result, so that it is true whatever the child did, and says nothing was won or scored.
 - P4-2 is spoken by Wren. If the owner wants Bo's tent to be named by Florence instead, the sentence can be moved to her band.
+
+## Proud test, round 2
+
+These are the words that Round 2, part 5 of `game/PROUD-PLAN.md` asks for (item 121 of `QUESTIONS.md`). Only one sentence is needed.
+
+### P5-1. Fake Out!, the last result after the rule "Pause it and ask the crew to check" (plan part 5, item 1)
+
+- **P5-1.** Florence's band, on the last result, only when the child's rule was "Pause it and ask the crew to check". It stands in place of the three result lines in the band (the three lines stay under the pictures), as P4-1 does after "Boost it straight away". Words: Tip waited for the crew to check the second clip, so nobody set off. Checking first is what kept people from walking to a stage for no reason.
+
+Where it goes: in `levels/5-fake-out/words.js`, as a second sentence beside `W.lastSum`, used in `say` when `rule3` is not `'boost'`.
+
+### Notes for the builder and the owner
+
+- The sentence is true of that hour: Tip paused, nobody set off for the second clip (the result line says "nobody set off for the second clip"), and it says nothing was won or scored.
+- The second half is a reason for the rule and adds no fact beyond the result line. If the owner finds "walking to a stage for no reason" too strong, a plainer ending is: Checking first is what kept the crowd where it was.
