@@ -32,7 +32,9 @@ export function makeScene() {
   const V = buildValley(s, { hour: 12, colour, people: true, snowfall: 0.12 });
   const C = V.cameras.map, t = (QS.get('cam') || '').split(',').map(Number);
   // the camera: the valley's own Map Room camera (?cam= moves it a little, for checking only)
-  const eye = [C.eye[0], C.eye[1] + (t[0] || 0), C.eye[2] + (t[1] || 0)], at = [C.at[0], C.at[1] + (t[2] || 0), C.at[2] + (t[3] || 0)], fov = C.fov + (t[4] || 0);
+  // raised by 35 per cent of its height over the floor, brought 0.7 nearer and tipped down, so that the model fills the picture (PROUD-PLAN item 6)
+  const RAISE = 1.75 * 0.35, NEAR = 0.7;
+  const eye = [C.eye[0], C.eye[1] + RAISE + (t[0] || 0), C.eye[2] - NEAR + (t[1] || 0)], at = [C.at[0], C.at[1] + 0.05 + (t[2] || 0), C.at[2] + (t[3] || 0)], fov = C.fov + (t[4] || 0);
   V.setCentre([(eye[0] + at[0]) / 2, (eye[2] + at[2]) / 2], 26);
   Object.assign(s, { eye, at, fov, still: true, minAspect: 1.7 });
   const P = V.people, st = V.st, S = V.station, SM = STANDS.map;

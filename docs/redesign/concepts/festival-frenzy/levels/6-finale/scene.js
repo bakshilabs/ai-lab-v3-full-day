@@ -27,7 +27,7 @@ export const JOBS = { marlo: [3.3, 150], checker: [3.35, 372], designer: [3.45, 
 export const BACK = { pia: [5.6, 430], tariq: [4.9, 790] };
 // the emblem in the sky over the stage roof: its middle, its size, and the twelve drones' places along its outline
 // PROUD-PLAN item 2: the emblem hangs in front of the stage's roof (the roof reaches z -15.9), large, so that nothing stands in front of it
-export const SKY = { c: [0, 10.05, -15.0], size: 10.2 };
+export const SKY = { c: [0, 10.45, -15.0], size: 10.2 };
 // the camera of the light show (PROUD-PLAN item 2): it sinks a little and steps back to a child's crouch so that the friends' faces are along the bottom
 // third and the sky with the emblem fills the rest; it tilts up 27.5 degrees
 export const SHOW_EYE = [0, 0.9, -3.5], SHOW_TILT = 27.5, SHOW_FOV = 55;

@@ -22,8 +22,9 @@ export const CAM = {
   tower: { eye: [11.4, 1.6, -0.7], at: [11.4, 1.6, -40], fov: 46, shift: 0.55 },
   // PROUD-PLAN item 1: the ride view, used from the press of the starter until the seat stops. back: units south of the wall; side: units east of
   // the seat; below: how far the eye is below the seat (never lower than minY, so that it sees over the name board); it looks at the seat (or at the
-  // rider once he has left it) and follows it up. The plan's starting values were back 7 and side 2; nearer, so that the seat is 320 pixels wide
-  ride: { back: 5.6, side: 1.6, below: 1, fov: 36, minY: 2.2 },
+  // rider once he has left it) and follows it up. The plan's starting values were back 7, side 2 and below 1; nearer, so that the seat is
+  // 320 pixels wide, and a little above the seat, so that the rider can be seen in it and not only its underside
+  ride: { back: 5.6, side: 1.6, below: -0.6, fov: 36, minY: 2.2 },
   faces: { eye: [11.35, 1.75, 3.6], at: [11.35, 1.65, -2], fov: 44, shift: 0.5 },
   change: { eye: [0.55, 1.55, 3.7], at: [0.15, 1.05, 0], fov: 50, shift: 0.0 },   // relative to the invention's foot
   ...(TUNE.cam || {}) };
@@ -33,7 +34,7 @@ export const PLACE = {
   nan: [12.3, -4.5], pickle: [13.3, -4.5], juno: [7.9, -5.4], fizz: [8.9, -5.2], gus: [14.4, -5.8], cart: [15.5, -7.2], bench: [13.8, -7.4],
   // the faces view: Juno, Nan Dot and Ms Fizz in a row facing the camera, Pickle on the low wall in front of Nan Dot
   fJuno: [10.45, 0.15], fNan: [11.35, 0.05], fFizz: [12.3, 0.15], fPickle: [10.95, 0.45],
-  net: [8.15, -9.1], ...(TUNE.place || {}) };
+  net: [6.4, -9.4], ...(TUNE.place || {}) };   // PROUD-PLAN item 1: the net stands clear of the name board, so that the ride view sees Tin Pickle land in it
 // the foot of the invention: the ways that hang or rise stand under the old beam's pulley; the ways that run on the stairs start at the foot of the first flight
 export const FOOT = { strip: [TO.beam.x, FACE + TO.beam.out - 0.25], stairs: [ST.x1 - 0.75, Z_OUT] };
 export const DUR = 6;   // a ride at normal speed; later rides play at twice the speed (3 seconds)
