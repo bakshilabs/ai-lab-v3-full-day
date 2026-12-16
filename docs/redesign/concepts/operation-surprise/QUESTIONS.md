@@ -150,3 +150,20 @@ The builder took the smallest choice in each of these and did not decide them.
 11. **"Finish" played by itself** starts the level again; in the joined game it posts `next`.
 12. **The port** is 8909, like the other levels of this game, not 8937 as the brief says.
 13. **The shared house's discovery ledger** (`house/discoveries.js`) was given the discovery module's written words, copied unchanged from the other games' ledgers, because without them the face-down fact card showed the module's placeholder sentence.
+
+## The joined game
+
+The builder of the joined game chose the smallest thing that keeps the game moving in each of these places, where the direction and the briefs are silent. Each can be changed easily.
+
+1. There are six gift tags on the house map, one for each of levels 1 to 6, and none for the opening. The opening plays when a new game starts, and "Start a new game" plays it again; the opening brief says it can be replayed from the house map, so a seventh tag for it may be wanted.
+2. The tag with the turning outline is the lowest open tag that has not been played yet. When every open tag has been played, no tag has it.
+3. The cake that Cake Smuggler brought in stands on the Sun Room table on the map (with its flowers if they were kept), not inside the cabinet.
+4. Secret Spill! leaves no mark of its own on the map yet (for example on the hall speaker), and the cake leaves no traces. The marks shown are: bunting after the opening, balloons and plates after Nook's Clue Chain, lanterns after Surprise Countdown, the guests in the Sun Room after Guest Pass Dash, the candles and Dad and Mum after the party, the clue shelf and Nook's hat, and the digital clock in the hall.
+5. "Start a new game" asks no question first, because there are no words for one.
+6. The opening keeps its own last button ("Start Operation Surprise"), which goes to the house map. The party keeps "Finish", which goes on to the world map; the house map shows the next time the game is opened.
+7. The music on the house map is Summer Sunday, quietly. In the levels it is Summer Park for Cake Smuggler and Guest Pass Dash, Summer Sunday for Nook's Clue Chain, the eight-bit piece for Secret Spill!, nothing for Surprise Countdown (which has its own sounds) and Flowerbed Fields for the party, which plays over the party's own tune.
+8. "Start a new game" also forgets which instruction pages of this game have been seen, so that the first pages come again.
+9. Juno's list has no words on its lines (NEW-WORDS.md, "The joined game").
+10. The world map is told that the child comes from this game with `?from=surp`, the game's id in `world/state.js`.
+11. The game serves its scripts on port 8909, as the task asked, not on the port 8938 that the direction names.
+12. The tags on the map stand where they do not cover one another, the buttons, Juno's list or Nook's hat. When there is not room for all six near their places, they move sideways and up and are joined to their places by a ribbon.

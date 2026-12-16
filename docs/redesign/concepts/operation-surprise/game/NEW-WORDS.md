@@ -77,3 +77,14 @@ The builder used the nearest written sentence in each place and wrote no new sen
 2. **The words on the destination sign of the world map.** In use now: "Ride to Florence’s house".
 3. **Florence's band during Dad's scene.** No sentence is given there; the band keeps the arrival sentence (W.ride2).
 4. **The names under the four bunting rolls.** In use now: "Coral", "Teal", "Violet" and "Leaf green", taken from the colours in the brief.
+
+## The joined game
+
+The joined game (`game/game.js`, the table `W`) takes every sentence it can from WORDS-WRITTEN.md: W3 for the map button and for the last button of levels 1 to 5, W4 and W5 for Florence on the house map, and W6, W7 and W8 for a gift tag that cannot be opened yet. These words are still missing; each place works now with the words the other games use for the same thing, and the writer is asked to confirm or replace them.
+
+1. The button on the house map that clears the device's record and starts again. It now says "Start a new game", as in the other games.
+2. The music switch on the house map. It now says "Music on" and "Music off", as in the other games.
+3. The round globe button on the house map that goes to the world map. Its spoken and hover words are now "World map".
+4. A short question before "Start a new game" clears everything, if the writer thinks one is needed. There is none now, because no words exist for it.
+5. Juno's party list on the left of the house map has five lines shown only as small pictures (the cake, a guest band, the clue chain, a drop, a clock) with ticks. If the direction wants words on its lines, they are missing.
+6. The opening has no gift tag of its own on the house map (see QUESTIONS.md, "The joined game"). If it gets one, its tag needs a name; the level's name is "We just won’t tell Nook".

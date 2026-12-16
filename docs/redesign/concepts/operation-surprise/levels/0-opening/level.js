@@ -106,6 +106,7 @@ s.viewH = view.clientHeight;
 const MAPV = { eye: toScene3(MAP2.eye), at: toScene3(MAP2.at), fov: MAP2.fov };
 const MAPDIR = (() => { const d = mapLook(null).sun; return new THREE.Vector3(-d[0], d[1], -d[2]).normalize(); })();
 let wg = null, world = null, WS = null, signs = {}, dest = null, arr = null, title = null, arrived = false, shop = null;
+let HLOOK = null, lookK = -1, skyK = -1;
 if (JOURNEY) {
   wg = new THREE.Group(); wg.rotation.y = MAP_ROT; wg.position.set(MAP_POS[0], 0, MAP_POS[1]); s.g.add(wg);
   WS = worldState('surp');
@@ -122,7 +123,6 @@ if (JOURNEY) {
 function lookNow() { return { sunC: s.sun.color.clone(), sunI: s.sun.intensity, hemiC: s.hemi.color.clone(), hemiG: s.hemi.groundColor.clone(), hemiI: s.hemi.intensity,
   fogC: s.scene.fog ? s.scene.fog.color.clone() : new THREE.Color('#dff1f7'), fogD: s.scene.fog ? s.scene.fog.density : 0.0003, bloom: s.bloom, ao: s.ao }; }
 const MAPLOOK = lookNow(), MAPSKY = mapLook(null).skies[0];
-let HLOOK = null, lookK = -1, skyK = -1;
 function applyLook(k) { if (!HLOOK) return; const A = MAPLOOK, B = HLOOK; s.sun.color.copy(A.sunC).lerp(B.sunC, k); s.sun.intensity = lerp(A.sunI, B.sunI, k);
   s.hemi.color.copy(A.hemiC).lerp(B.hemiC, k); s.hemi.groundColor.copy(A.hemiG).lerp(B.hemiG, k); s.hemi.intensity = lerp(A.hemiI, B.hemiI, k);
   if (s.scene.fog) { s.scene.fog.color.copy(A.fogC).lerp(B.fogC, k); s.scene.fog.density = lerp(A.fogD, B.fogD, k * k); } s.bloom = lerp(A.bloom, B.bloom, k); s.ao = lerp(A.ao, B.ao, k);

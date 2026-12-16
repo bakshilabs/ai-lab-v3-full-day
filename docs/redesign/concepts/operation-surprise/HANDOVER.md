@@ -139,3 +139,31 @@ NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Use
 ```
 
 The first runs are likely to stop on a fault, because nothing has been seen: the line `FAILED` and the last picture's name say where. Things to look at first in the pictures: whether the van stands clear of the house at its stop (4.4, 15.6); whether the camera turns no faster than 40 degrees a second on the ride (`turn` in the output; the end blend was widened and not measured again); the four rolls and their names beside Granny; the rings for the gate sensor and the "Garden gate" plate, which are held at the right edge of the picture because the sensor stands outside the porch view; and the people's heights against 300, 280 and 220 pixels.
+
+## The joined game
+
+1. On 16 December 2026 the Mac's safety check refused the second whole play of the opening inside the joined game, as an "auto-mode bypass". The builder did not run it again or in any other way. This is the exact command that was refused:
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/game/play.mjs --from 0 --to 0
+```
+
+Before the refusal, the same command had run once (folder `game/pictures/run-20261216-030703-straight-0-0/`) and stopped at once on a fault in the opening (`HLOOK` was used before it was declared). That fault is repaired in `levels/0-opening/level.js`, and the opening's own script then showed its title and the devices step without a page error (`levels/0-opening/pictures/joined-probe-1/`). The test picture of the house map (`game/play.mjs --test`) ran three times; the last one is `game/pictures/run-20261216-030635-test/001-test-map.jpg`.
+
+2. These are the commands of the whole play that wait to be run, one after another, after the refused one above. Each writes a new folder under `game/pictures/` with a contact sheet `sheet.jpg`, and the straight runs carry the device's memory from one to the next in `game/pictures/state.json`:
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/game/play.mjs --from 1 --to 1
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/game/play.mjs --from 2 --to 2
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/game/play.mjs --from 3 --to 3
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/game/play.mjs --from 4 --to 4
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/game/play.mjs --from 5 --to 5
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/game/play.mjs --from 6 --to 6
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/game/play.mjs --back
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/game/play.mjs --careless
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/game/play.mjs --questions
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/game/play.mjs --closings
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/operation-surprise/game/play.mjs --test --size 1366x768
+```
+
+Each level inside the game is played by its own sample path, copied into `game/play.mjs`, so a level whose own sample path still stops will stop here too: Cake Smuggler is played by its tubes route, because its garden route still stops at the pond. Surprise Countdown has never been run in a browser, so its run is the most likely to stop first. The questions of the half hour depend on what the earlier levels left in the record; the script answers whichever the house asks, as the level's own sample path answers it.
