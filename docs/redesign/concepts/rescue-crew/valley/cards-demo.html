@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rescue Crew: the paper</title>
+<!-- The sample of the paper (BUILDER-RULES.md section 11, duty 4): every kind of card at its smallest size, at 1280 by 720, on the wood of
+     the Call Room's desk. Every word on it is taken from the level briefs; a level gives its own words. -->
+<link rel="stylesheet" href="../../../ui/tokens.css">
+<link rel="stylesheet" href="cards.css">
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #8a5a32; background-image: repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 2px, transparent 2px 120px), linear-gradient(#a8703e, #8a5a32); overflow: hidden; }
+  main { position: absolute; inset: 0; padding: 28px 34px; display: grid; grid-template-columns: 250px 250px 1fr; grid-template-rows: auto auto 1fr; gap: 26px 30px; align-items: start; }
+  .col { display: flex; flex-direction: column; gap: 22px; align-items: flex-start; }
+  .row { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; }
+  .lampcard { background: #e4f1fb; border: 3px dotted #5a86b4; border-radius: 4px; padding: 8px 12px 12px; display: flex; flex-direction: column; gap: 2px; }
+  .lampcard .rc-lamps { margin-top: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="col" id="c1"></div>
+  <div class="col" id="c2"></div>
+  <div class="col" id="c3"></div>
+</main>
+<script type="module">
+import { slip, note, photo, needCard, sourceCard, openable, lamps } from './cards.js';
+const $ = (id) => document.getElementById(id);
+// a small picture of a place for the need cards, drawn as blocks (the levels use the valley's own round pictures)
+const placePic = (sky, roof, wall) => { const c = document.createElement('canvas'); c.width = 300; c.height = 80; const x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, 0, 80); g.addColorStop(0, sky); g.addColorStop(1, '#eef2fa'); x.fillStyle = g; x.fillRect(0, 0, 300, 80);
+  x.fillStyle = '#f3f6fc'; x.fillRect(0, 58, 300, 22); for (let i = 0; i < 3; i++) { const X = 40 + i * 80; x.fillStyle = wall; x.fillRect(X, 34, 54, 28); x.fillStyle = roof; x.fillRect(X - 4, 26, 62, 10); x.fillStyle = '#f3f6fc'; x.fillRect(X - 4, 22, 62, 5); x.fillStyle = i === 1 ? '#ffb050' : '#4a5670'; x.fillRect(X + 20, 42, 12, 10); } return c; };
+const W3 = (a, b, c) => [{ question: 'How many people?', answer: a }, { question: 'Is it getting worse?', answer: b }, { question: 'Can they wait safely?', answer: c }];
+// column 1: the need card at its smallest, unknown and known, and the three lamps
+$('c1').append(
+  needCard({ picture: placePic('#9fb4d8', '#4a5266', '#9ab4d0'), place: '3 Pine Row', windows: W3(null, null, null) }),
+  openable(needCard({ picture: placePic('#9fb4d8', '#5a5f72', '#e8dcc8'), place: 'Brook House', windows: W3('12', 'Yes', 'Not for long') })),
+  (() => { const d = document.createElement('div'); d.className = 'lampcard'; d.append(lamps(3, 'Very sure'), lamps(2, 'Fairly sure'), lamps(1, 'Not sure')); return d; })());
+// column 2: a machine's slip, a person's note and the child's photograph
+const pic = new Image(); pic.src = '../pictures/samples/carpark.jpg';
+$('c2').append(
+  openable(slip({ words: 'A, E, C, F, B, D', lamps: 3, sure: 'Very sure' })),
+  slip({ words: 'Power cut. 3 Pine Row.' }),
+  openable(note({ who: 'pell', time: '14:25', words: 'Mrs Pell, bridge keeper: The drift on the bridge hill is up to my knees.' })),
+  openable(photo({ picture: pic, words: 'Three sets of footprints, one large and two small, going west.' })));
+// column 3: the source card with an old report, and the need card opened large
+$('c3').append(
+  sourceCard({ title: 'Where this came from', lines: [
+    { kind: 'person', look: 'lin', time: '14:35', words: 'Brook House needs more fuel by 15:30.' },
+    { kind: 'sensor', time: '14:00', words: 'Bridge Road is clear: 2 centimetres of snow.' },
+    { kind: 'machine', time: '11:00', words: 'The power comes back at 15:00.', old: true, oldWords: 'old news' } ] }),
+  needCard({ large: true, picture: placePic('#9fb4d8', '#4a5266', '#9ab4d0'), place: '3 Pine Row', windows: W3('1', null, 'Not for long') }));
+Promise.all([document.fonts.ready, new Promise((r) => { if (pic.complete) r(); else { pic.onload = r; pic.onerror = r; } })]).then(() => { window.ready = true; });
+</script>
+</body>
+</html>

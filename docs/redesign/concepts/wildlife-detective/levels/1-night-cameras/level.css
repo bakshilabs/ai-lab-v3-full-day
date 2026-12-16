@@ -148,3 +148,20 @@ html, body { background: #1d2230; }
   .tray.wide { gap: 7px; } .row { gap: 7px 9px; } .band .say { font-size: 18px; padding: 8px 14px 9px; }
   .print { width: 58px; height: 50px; } .rail { height: 58px; } .slabel { font-size: 14px; } .slabel b { font-size: 16px; }
 }
+
+/* (BACKLOG-PLAN.md 4.2) "Where was anything alive?": a strip of the river across the picture, the eight prints at their cameras' places, three yellow parts */
+.rstrip { position: absolute; left: 24px; right: 24px; top: 62px; height: 280px; z-index: 12; }
+.rstrip .rwater { position: absolute; left: 0; right: 0; top: 74px; width: 100%; height: 110px; }
+.rstrip .rwater path { fill: #3f8fa6; stroke: #2a6a7c; stroke-width: 3; }
+.rstrip .rpart { position: absolute; top: 226px; height: 50px; box-sizing: border-box; font: 800 18px/1.1 var(--ui-display); }
+.rstrip .rpart[aria-disabled="true"] { opacity: 0.55; }
+.rstrip .rpart.chosen { opacity: 1; }
+.rstrip .rprint { position: absolute; top: 0; width: 104px; margin-left: -52px; background: #fff; padding: 4px 4px 6px; border-radius: 4px; box-shadow: 0 4px 10px rgba(0,0,0,0.35); }
+.rstrip .rprint:nth-of-type(even) { top: 104px; }
+.rstrip .rprint img { display: block; width: 100%; height: 68px; object-fit: cover; }
+.rstrip .rprint .paw { position: absolute; right: -10px; bottom: -10px; width: 30px; height: 30px; border-radius: 50%; background: var(--mine); display: grid; place-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.3); }
+.rstrip .rprint .paw svg { width: 20px; height: 20px; fill: #fff; }
+.board.dimmed { opacity: 0.06; transition: opacity 0.4s; }
+
+/* (backlog plan 1.5) the evidence pile in the corner is removed from every level: it was explained nowhere. The case file holds the findings now. */
+.top .evid { display: none !important; }

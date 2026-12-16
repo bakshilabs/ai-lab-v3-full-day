@@ -146,3 +146,6 @@ svg.bars .arrow4 { fill: none; stroke: var(--mine); stroke-width: 9; stroke-line
 #ov > .proofs .proof .spot { position: static; grid-column: 1 / -1; grid-row: 2; margin-top: 2px; font-size: 15px; }
 #ov > .proofs .proof .ph { display: contents; }
 @media (max-height: 800px) { .page .proof { width: 200px; } .page .proof.big { width: 260px; } .proof figcaption { font-size: 15px; } .plancard { width: 300px; grid-template-columns: 118px minmax(0, 1fr); min-height: 96px; } .plancard img { width: 118px; height: 78px; } .plancard small { font-size: 14px; } .plancard b { font-size: 17px; } }
+
+/* (backlog plan 1.5) the evidence pile in the corner is removed from every level: it was explained nowhere. The case file holds the findings now. */
+.top .evid { display: none !important; }

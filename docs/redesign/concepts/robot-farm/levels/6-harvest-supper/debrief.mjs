@@ -66,8 +66,9 @@ if (PART === 'sizes') {
     await clickAt(p, c); await p.waitForTimeout(600); await shot('04-card-enlarged'); await p.mouse.click(40, 300); await p.waitForTimeout(500);
     if (await p.evaluate(() => document.querySelector('.big.on'))) fail(`${size}: the enlarged card did not close`);
     await press(p, 'go'); await p.waitForFunction(() => window.farm.step === 'q1'); await ready(p); await shot('05-q1-asked'); note(await say(p));
-    await press(p, 'answer', 'asked'); await p.waitForTimeout(700); await shot('06-q1-another-answer'); note(await say(p));
-    await press(p, 'qsun'); await p.waitForTimeout(400); await press(p, 'answer', 'both'); await p.waitForTimeout(1200); await shot('07-q1-the-one-I-meant'); note(await say(p));
+    // (14 Dec 2026) the ready-made record asks question 1 in form A (BACKLOG-PLAN.md 9.2); after two other answers Florence shows the one she meant
+    await press(p, 'answer', 'nothing-like'); await p.waitForTimeout(700); await shot('06-q1-another-answer'); note(await say(p));
+    await press(p, 'answer', 'too-many'); await p.waitForTimeout(1200); await shot('07-q1-the-one-I-meant'); note(await say(p));
     await press(p, 'qsun'); await p.waitForFunction(() => window.farm.step === 'q2'); await ready(p); await shot('08-q2-asked');
     await press(p, 'answer', 'dock'); await p.waitForTimeout(1300); await shot('09-q2-meant'); note(await say(p));
     await press(p, 'qsun'); await p.waitForFunction(() => window.farm.step === 'q3'); await ready(p); await shot('10-q3-asked');
@@ -75,7 +76,7 @@ if (PART === 'sizes') {
     const t0 = Date.now(); await press(p, 'qquiet'); await p.waitForFunction(() => window.farm.step === 'question', null, { timeout: 4000 }).catch(() => fail(`${size}: "Go on" did not reach the teacher's question`)); note(`"Go on" reached the next screen in ${Date.now() - t0} ms`);
     await p.waitForTimeout(2600); await shot('12-after-questions'); note(await say(p));
     const quiz = await p.evaluate(() => { const r = window.farm.record(); return r && r.supper; }); note(`record: ${JSON.stringify(quiz)}`);
-    if (!quiz || JSON.stringify(quiz.quiz) !== JSON.stringify(['asked', 'dock', 'no-red'])) fail(`${size}: the record's quiz is ${JSON.stringify(quiz && quiz.quiz)}`);
+    if (!quiz || JSON.stringify(quiz.quiz) !== JSON.stringify(['nothing-like', 'dock', 'no-red'])) fail(`${size}: the record's quiz is ${JSON.stringify(quiz && quiz.quiz)}`);
     await press(p, 'go'); await p.waitForFunction(() => window.farm.done === true, null, { timeout: 40000 }); await p.waitForTimeout(600); if (size === '1280x720') await shot('13-good-night');
     if (errors.length) fail(`${size}: page errors ${errors.join(' | ')}`); await ctx.close(); }
 }
@@ -91,14 +92,13 @@ if (PART === 'records') { const size = '1280x720', [W, H] = [1280, 720];
     await press(p, 'next'); await p.waitForTimeout(800); await shot('02-digby'); await press(p, 'next'); await p.waitForTimeout(800); await shot('03-fern');
     await press(p, 'go'); await p.waitForFunction(() => window.farm.step === 'firstlast'); await p.waitForTimeout(1200); await shot('04-debrief');
     for (const l of await p.evaluate(() => [...document.querySelectorAll('.rf-tcard .dq-text, .flline, .book .rf-gap')].map((e) => e.textContent))) note(l);
-    await press(p, 'go'); await p.waitForFunction(() => window.farm.step === 'q1'); await ready(p); await shot('05-q1');
-    await press(p, 'answer', 'sure'); await p.waitForTimeout(1300); await shot('06-q1-meant'); note(await say(p));
-    await press(p, 'qsun'); await p.waitForFunction(() => window.farm.step === 'q2'); await ready(p); await shot('07-q2');
-    await press(p, 'answer', 'dock'); await p.waitForTimeout(1300); note(await say(p)); await shot('08-q2-meant');
-    await press(p, 'qsun'); await p.waitForFunction(() => window.farm.step === 'q3'); await ready(p); await shot('09-q3');
-    await press(p, 'answer', 'dark'); await p.waitForTimeout(1300); note(await say(p)); await shot('10-q3-meant');
-    await press(p, 'qsun'); await p.waitForFunction(() => window.farm.step === 'question'); await p.waitForTimeout(2600); note(await say(p));
-    const quiz = await p.evaluate(() => window.farm.record().supper.quiz); note(`record: ${JSON.stringify(quiz)}`); if (JSON.stringify(quiz) !== JSON.stringify(['sure', 'dock', 'dark'])) fail(`${r.name}: the record's quiz is ${JSON.stringify(quiz)}`);
+    // (14 Dec 2026) each record asks only the questions that fit it (BACKLOG-PLAN.md 9.2): the list comes from quiz.js, and each is answered with the answer Florence meant
+    await press(p, 'go'); await p.waitForFunction(() => window.farm.step !== 'firstlast'); const QL = await p.evaluate(async () => (await import('./quiz.js')).current); note(`questions: ${JSON.stringify(QL)}`);
+    const want = ['skipped', 'skipped', 'skipped'];
+    for (const q of QL) { const n = q.slot + 1; await p.waitForFunction((k) => window.farm.step === `q${k}`, n); await ready(p); await shot(`0${4 + n}-q${n}${q.form}`);
+      await press(p, 'answer', q.ids[q.right]); await p.waitForTimeout(1300); note(await say(p)); await shot(`0${4 + n}-q${n}${q.form}-meant`); want[q.slot] = q.ids[q.right]; await press(p, 'qsun'); }
+    await p.waitForFunction(() => window.farm.step === 'question'); await p.waitForTimeout(2600); note(await say(p));
+    const quiz = await p.evaluate(() => window.farm.record().supper.quiz); note(`record: ${JSON.stringify(quiz)}`); if (JSON.stringify(quiz) !== JSON.stringify(want)) fail(`${r.name}: the record's quiz is ${JSON.stringify(quiz)}`);
     if (errors.length) fail(`${r.name}: page errors ${errors.join(' | ')}`); await ctx.close(); }
   // "Skip the questions" on question 1
   { const ctx = await b.newContext({ viewport: { width: W, height: H } }); const { p, errors } = await open(ctx, 'record=sample'); console.log('\n---- skip the questions ----');

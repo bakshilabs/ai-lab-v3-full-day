@@ -29,12 +29,16 @@ async function emptyClick() { const t = await T(); await click(...t.empty, 'the 
 async function probeAndClose(k, name) { await bed(k);
   if (name) { await page.waitForFunction((i) => { const s = window.farm.state(); return s.close === 'probe' && s.probed.includes(i); }, k - 1, { timeout: 15000 }); await pause(350); await shot(name); }
   await page.waitForFunction(() => { const s = window.farm.state(); return !s.busy && !s.close && s.open >= 0; }, null, { timeout: 15000 }); }
-// a click on a flag glides in to the bed, Drip rolls in and the match card opens beside Drip; any click closes it and the camera glides back
-async function card(k, name) { const t = await T(); await click(t[`flag${k}`][0], t[`flag${k}`][1], `the flag of bed ${k}`);
-  await page.waitForFunction(() => { const s = window.farm.state(); return s.close === 'card' && s.card && !s.busy; }, null, { timeout: 15000 }); await pause(300); await shot(name);
-  const cb = (await T()).card; await click(cb && cb[0] > W / 2 ? 60 : W - 60, 300, 'anywhere away from the card, to close it'); await page.waitForFunction(() => { const s = window.farm.state(); return !s.close && !s.busy; }, null, { timeout: 15000 }); }
+// (14 Dec 2026) backlog plan 5.1 and 5.5 took the flag buttons over the beds away: what Drip saw and its closest example (the match card of before)
+// are now in the bed's panel, which opens when the bed is clicked. A flag can no longer be clicked, so card() only notes it and presses nothing
+async function card(k, name) { console.log(`  (no ${name}: the flag of bed ${k} is no longer a button; its match card is in the bed's panel)`); }
 async function choose(which) { const t = await T(); const r = t[which]; await click(r[0], r[1], which); }
 async function tray(word) { const t = await T(); const i = t.trayWords.findIndex((w) => w.includes(word)); if (i < 0) throw new Error(`no button "${word}" in the band: ${t.trayWords.join(' | ')}`); await click(t.tray[i][0], t.tray[i][1], word); }
+// (backlog plan 5.3) the shared instruction pages: "Next" on each page and the last page's own button; "Show me" first on a page that waits
+async function readPages(why) { const tS = Date.now(); while (Date.now() - tS < 90000) { const q = await page.evaluate(() => { const b = document.querySelector('[data-instruct=next], [data-instruct=last]'), s = document.querySelector('[data-instruct=showme]');
+    const c = (e) => { if (!e || !e.offsetWidth) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; }; return { on: !!document.body.dataset.instruct, next: c(b), showme: c(s) }; });
+  if (!q.on) return; if (q.next) { await pause(500); await click(q.next[0], q.next[1], `${why}: Next`); await pause(700); } else if (q.showme) { await click(q.showme[0], q.showme[1], `${why}: Show me`); await pause(4000); } else await pause(300); }
+  faults.push(`the pages of ${why} did not end`); }
 async function hang(k) { const t = await T(); const r = t[`hang-${k}`]; await click(r[0], r[1], `hang ${k}`); await pause(500); }
 async function go() { const t = await T(); await click(t.go[0], t.go[1], 'Let tomorrow come'); }
 // let tomorrow come; if Florence says that not every bed is checked, press again (the brief allows it)
@@ -50,7 +54,8 @@ async function result(name, had) { await page.waitForFunction((h) => { const s =
 if (ATS) { for (const at of ATS.split(',')) { await page.goto(url(`&at=${at}`)); await page.waitForFunction(() => window.farm && window.farm.state, null, { timeout: 60000 }); await pause(3200); await shot(`at-${at}`); } }
 else {
   await page.goto(url()); await page.waitForFunction(() => window.farm && window.farm.state, null, { timeout: 60000 }); await page.evaluate(() => { try { localStorage.removeItem('robotfarm.v1'); } catch (e) { /* none */ } }); await page.reload(); await page.waitForFunction(() => window.farm && window.farm.state, null, { timeout: 60000 }); await pause(1500);
-  await shot('saturday-opens');
+  await page.waitForFunction(() => document.body.dataset.instruct, null, { timeout: 60000 }); await pause(600); await shot('first-page'); await readPages('the opening');
+  await idle(); await shot('saturday-opens');
   // Saturday: probe beds 1 and 3 only, and let tomorrow come with Drip's flags
   await probeAndClose(1, 'bed-1-close-view-probe'); await shot('bed-1-probed-choices-open'); await emptyClick();
   await probeAndClose(3); await shot('bed-3-probed'); await emptyClick();

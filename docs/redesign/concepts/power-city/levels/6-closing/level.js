@@ -3,7 +3,10 @@
 // parted, takes the keeper's lantern, turns to the east and sends the evening's light to the five other towns of chapter 1, and the chapter ends on the
 // world map. The round pictures are drawn fresh from the shared city and the child's own record (shift.js); nothing is read from a stored image.
 // Every word on the screen is a placeholder from the brief; the few the brief does not give are listed in QUESTIONS.md.
-import { $, ui, btn, says, setPlace, esc } from '../../../level-kit/shell.js';
+import { $, ui, btn, says, setPlace, esc, setTray } from '../../../level-kit/shell.js';
+import { hold } from '../../../instruct/instruct.js';
+import { factCard, WORDS as DW } from '../../../discovery/discovery.js';
+import { DISCOVERIES } from '../../city/discoveries.js';
 import { THREE, newScene, setScene, start, hitBox, QS, cam, view, canvas, renderer, tw, wait, SPEED, drawSky } from '../../../level-kit/stage.js';
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { buildCity } from '../../city/city.js';
@@ -250,7 +253,13 @@ function openReason(R) { if (step !== 'reasons' || R.opened) return; R.opened = 
   R.port.open = true; R.port.el.classList.remove('gone'); R.port.el.classList.add('open'); R.port.k = 0; snd.chime(0.4 + openedN * 0.15); beep(523 * Math.pow(2, openedN / 6), 0.14, 'triangle', 0.04);
   say(W[R.id]); if (openedN === 3) afterReasons(R); }
 const waitFor = (f, max) => new Promise((res) => { const t0 = performance.now(); const go = () => { if (f() || performance.now() - t0 > max * 1000 / SPEED) res(); else requestAnimationFrame(go); }; go(); });
-async function afterReasons(R) { step = 'reasonsDone'; busy(true); const me = R.port; await waitFor(() => me.k < 0 || me.k >= 1, 3.6); await wait(0.6); say(W.three); await wait(1.2); busy(false); await debriefPart(); lanternReady(); }
+async function afterReasons(R) { step = 'reasonsDone'; busy(true); const me = R.port; await waitFor(() => me.k < 0 || me.k >= 1, 3.6); await wait(0.6); busy(false);
+  // (BACKLOG-PLAN section 9.6) W.three stays, with one "Next", until the child goes on to the Mission Debrief
+  await hold([W.three], { say: (ps) => say(...ps), tray: (els) => setTray(els), button: (l, c, fn) => btn(l, c, fn) }); setTray([]); await debriefPart();
+  // (BACKLOG-PLAN section 2.1; shared plan 1.6) the fact card after the three questions and before the farewell; when it is still face down and Florence
+  // has not said so before, she says it once
+  try { const fc = await factCard(DISCOVERIES, { finished: true, button: (label, onClick) => btn(label, 'sun', onClick) }); if (fc === 'closed') { say((DISCOVERIES.words || {}).closedCard || DW.closedCard); await wait(3); } } catch (e) { /* the card is a small extra */ }
+  lanternReady(); }
 // (joined game, 7 Dec 2026) the Mission Debrief and Florence's three questions come after the three reasons and before the keeper's lantern
 // (docs/redesign/DEBRIEF-AND-QUIZ.md, game 6). ?record=sample | poor | none and ?at=debrief | q1 | q2 | q3 are for checking only
 function debriefPart(first = 0) { const which = QS.get('record');
@@ -317,7 +326,7 @@ async function seeMap() { if (step !== 'jobs') return; step = 'mapGo'; moveOn('s
 // PROUD-PLAN item 23: the land is in deep dusk (haze #2a2f5e at 0.0006, sun 0.7) so that the glows and light lines are the brightest things
 function buildMap() { const ms = newScene(320, { sunColour: '#ffc89a', sunPower: 0.7, lightPower: 1.05, skyLight: '#b8c4ff', groundLight: '#c8a888', haze: 0.0006, sun: [-160, 120, 60] });
   drawSky(1, 0.62); ms.scene.fog.color.set('#2a2f5e');
-  const DONE = ['eco', 'roads', 'sky', 'robot', 'wild', 'power'], world = buildWorld(ms.g, { done: DONE });
+  const DONE = ['eco', 'roads', 'sky', 'robot', 'wild', 'power'], world = buildWorld(ms.g, { done: DONE, streets: true });   // (BACKLOG-PLAN section 3, point 2) City Streets' light line ends at its clock tower
   const at = (id) => { const t = TOWNS.find((x) => x.id === id); return new THREE.Vector3(wx(t.c[0]), 0, wz(t.c[1])); };
   // the six towns alight: a glow and a beacon in the child's colour over each, and light lines from Power City to the others
   const glowT = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.3, 'rgba(255,255,255,.4)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();

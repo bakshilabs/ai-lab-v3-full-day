@@ -8,6 +8,9 @@ import { $, says, setTray, setPlace, esc, MARK } from '../../../level-kit/shell.
 import { THREE, newScene, setScene, start, hitBox, QS, cam, view, canvas, tw, SPEED } from '../../../level-kit/stage.js';
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { buildCity, CAMERAS, COLOURS } from '../../city/city.js';
+import { pages, point, WORDS as INS } from '../../../instruct/instruct.js';
+import { glass, found } from '../../../discovery/discovery.js';
+import { DISCOVERIES } from '../../city/discoveries.js';
 import { jar, beads, puffCloud } from '../../city/things.js';
 import { M, G, U } from '../../city/mats.js';
 import { toWorld } from '../../city/layout.js';
@@ -24,7 +27,13 @@ const later = (sec, fn) => setTimeout(fn, sec * 1000 / SPEED);
 // ---- the words of the brief (placeholders) --------------------------------------------------------------------------------------------
 const W = {
   play: 'Kit looks after the sun terraces and the turbines. For a moment, you are the weather. Drag the cloud, pull the windsock, or click the sun and moon, and watch the jars.',
-  t: ['Can you fill all ten jars?', 'Now can you make the jars stay empty?', 'Pull the windsock all the way to a storm, in daylight, and look at the turbines.'],
+  // backlog plan sections 5 and 9.2 (words W4 to W7 and W55 in game/WORDS-BACKLOG.md): the opening pages, the list of three things, the way back;
+  // the sky cards' words are the brief's own sentences split at the first full stop
+  p1: 'Kit looks after the sun terraces and the turbines. The rack on her deck shows how many jars the sky would fill.',
+  p2: 'For a moment, you are the weather. Drag the cloud, pull the windsock, or click the sun and moon, then watch the jars.',
+  t: ['Find a sky that fills all ten jars.', 'Find a sky that fills no jars at all. The sun and the wind both have to stop giving.', 'Make a storm in daylight, and look at what the turbines do.'],
+  cards1: 'The Forecaster has guessed tomorrow’s sky in four parts.', cardsSway: 'A part that sways and says “not sure” is a part the Forecaster cannot guess well.', cards2: 'For each part, say how many jars it will fill. Click a jar to fill the rack up to there. You can set the sky above to try things out.',
+  backB: 'Put the sky back',
   t1done: 'Ten jars. That takes clear sun and a strong wind together.',
   t2calm: 'No jars at all. It is night, and there is no wind.', t2storm: 'No jars at all. It is night, and in a storm the turbines stop.',
   t3done: 'In a storm the turbines stop turning, to keep themselves safe. More wind does not always mean more power.',
@@ -284,15 +293,15 @@ function move(e) { if (!drag) return; const [x, y] = viewXY(e); if (!drag.moved 
   if (drag.kind === 'cloud') setCloudPx(x + drag.dx, y + drag.dy);
   else { const n = nearestRail(x, y); drag.far = n.d > 90; if (!drag.far) { windT = n.t; const st = Math.round(windT); if (st !== windStop) { windStop = st; changed('wind'); } } } }
 function drop(e) { if (!drag) return; const d = drag; drag = null; d.el.classList.remove('held');
-  if (!d.moved) { if (armed === d.kind) { disarm(); return; } armed = d.kind; d.el.classList.add('armed'); says([W.armed]); return; }
-  if (d.kind === 'wind') { if (d.far) { windStop = d.from; snd.rustle(); says([W.windBack]); restoreLater(); } snapWind(windStop); changed('wind'); }
+  if (!d.moved) { if (armed === d.kind) { disarm(); return; } armed = d.kind; d.el.classList.add('armed'); reply(W.armed); return; }
+  if (d.kind === 'wind') { if (d.far) { windStop = d.from; snd.rustle(); reply(W.windBack); } snapWind(windStop); changed('wind'); }
   else { snd.puff(); } }
 for (const [el, kind] of [[cRing, 'cloud'], [wRing, 'wind']]) el.addEventListener('pointerdown', (e) => grab(kind, e));
 window.addEventListener('pointermove', move); window.addEventListener('pointerup', drop); window.addEventListener('pointercancel', drop);
 // a click on the picture while a ring is armed moves its thing there
 view.addEventListener('pointerdown', (e) => { if (!armed || !handlesOn || e.target === cRing || e.target === wRing || e.target === dn) return; const [x, y] = viewXY(e); e.stopPropagation(); swallow = true; acted();
   if (armed === 'cloud') { setCloudPx(x + (cloudPx[0] - cRingPx[0]), y + (cloudPx[1] - cRingPx[1])); snd.puff(); disarm(); }
-  else { const n = nearestRail(x, y); if (n.d < 90) { snapWind(Math.round(n.t)); changed('wind'); } else { snd.rustle(); says([W.windBack]); restoreLater(); } disarm(); } }, true);
+  else { const n = nearestRail(x, y); if (n.d < 90) { snapWind(Math.round(n.t)); changed('wind'); } else { snd.rustle(); reply(W.windBack); } disarm(); } }, true);
 view.addEventListener('click', (e) => { if (swallow) { swallow = false; e.stopPropagation(); } }, true);
 let snapTw = 0; function snapWind(st) { windStop = st; const from = windT, id = ++snapTw; tw(0.3, (k) => { if (id === snapTw) windT = mix(from, st, k * k * (3 - 2 * k)); }); }
 dn.addEventListener('click', () => { if (!handlesOn) return; acted(); setNight(!night); snd.click(); beep(night ? 330 : 660, 0.12); });
@@ -305,7 +314,7 @@ function changed(what) {
   if (cloudState !== was && !night) { if (cloudState < was) snd.sparkle(); }
   if (what === 'wind' && windStop !== lastWindSnd) { lastWindSnd = windStop; snd.wind([0.04, 0.3, 0.6, 1][windStop]); if (windStop === 3) snd.whirr(); else if (windStop > 0) snd.whoosh(); }
   if (ch && rackOverride == null) { snd.jarTone(total / 10); clearTimeout(changed.t); changed.t = setTimeout(() => snd.jarTone(null), 900); }
-  countView(); if (step === 'play') checkTasks(before); }
+  countView(); if (step === 'play' || step === 'play0') checkTasks(before); }
 let stepT = 0;
 function tickPlace(t, dt) {
   // the hour moves towards day or night over about a second, forwards through dusk or dawn
@@ -331,23 +340,27 @@ function tickPlace(t, dt) {
   const show = rackOverride != null ? rackOverride : total; RJ.forEach((j, k) => j.set(k < show ? 1 : 0));
 }
 
-// ---- Florence's three things to find ------------------------------------------------------------------------------------------------------------
-let step = 'play', task = -1, tasksStarted = false; const tdone = [false, false, false]; let restoreT = 0;
-const prompt = () => (step === 'play' ? (task >= 0 ? [W.t[task]] : [W.play, W.twoClicks]) : step === 'cards' ? [W.cards] : step === 'tomorrow' ? [W.realDay] : null);
-function restoreLater(sec = 3.4) { clearTimeout(restoreT); restoreT = later(sec, () => { const p = prompt(); if (p) says(p); }); }
+// ---- Florence's three things to find (backlog plan section 5.2): one list that stays, done in any order, ticked; no timers -----------------------
+// step 'open' is the first page; 'play0' is page 2 (the child is the weather) until the first change of the sky; 'play' is the list
+let step = 'open', task = -1; const tdone = [false, false, false]; let restoreT = 0, finding = '', note = '';
+const TICK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function listView() { $('say').innerHTML = `<ul class="tasks">${W.t.map((t, k) => `<li class="${tdone[k] ? 'done' : ''}"><i>${tdone[k] ? TICK : ''}</i><span>${esc(t)}</span></li>`).join('')}</ul>`
+  + [finding, note].filter(Boolean).map((p) => `<p>${esc(p)}</p>`).join(''); }
+// a reply to the child's press (a ring that is armed, a windsock dropped off its rail) stands under the list until the next change of the sky
+function reply(words) { if (step === 'play') { note = words; listView(); } else says([words]); }
+const prompt = () => (step === 'play0' ? [W.p2, W.twoClicks] : step === 'cards' ? [W.cards2] : step === 'tomorrow' ? [W.realDay] : null);
+function restoreLater() { /* (section 9.2) no timer brings words back; a reply stays until the child's next change */ }
 function checkTasks() {
-  if (!tasksStarted) { tasksStarted = true; later(1.6, nextTask); }
-  const stormByDay = windStop === 3 && !night;
-  if (stormByDay && !tdone[2]) { tdone[2] = true; clearTimeout(restoreT); says([W.t3done]); if (task === 2) { task = -1; later(3.6, nextTask); } else if (task >= 0) restoreLater(4.2); return; }
-  if (task === 0 && total === 10) done(0, W.t1done);
-  else if (task === 1 && total === 0) done(1, windStop === 3 ? W.t2storm : W.t2calm);
-}
-function nextTask() { if (step !== 'play' || task >= 0) return; const k = tdone.findIndex((d) => !d);
-  if (k < 0) { busy(true); later(3.4, () => { busy(false); cardsStep(); }); return; }
-  task = k; clearTimeout(restoreT); says([W.t[k]]); snd.tick();
-  later(1.4, () => { if (task === k) { if (k === 0 && total === 10) done(0, W.t1done); else if (k === 1 && total === 0) done(1, windStop === 3 ? W.t2storm : W.t2calm); else if (k === 2 && windStop === 3 && !night) { tdone[2] = true; task = -1; says([W.t3done]); later(3.6, nextTask); } } }); }
-function done(k, words) { tdone[k] = true; task = -1; clearTimeout(restoreT); says([words]); beep(660, 0.1); later(0.12, () => beep(880, 0.14)); later(3.4, nextTask); }
-
+  if (step === 'play0') { step = 'play'; listView(); }
+  note = '';
+  const stormByDay = windStop === 3 && !night; let k = -1, words = '';
+  if (total === 10 && !tdone[0]) { k = 0; words = W.t1done; } else if (total === 0 && !tdone[1]) { k = 1; words = windStop === 3 ? W.t2storm : W.t2calm; } else if (stormByDay && !tdone[2]) { k = 2; words = W.t3done; }
+  if (k >= 0) { tdone[k] = true; finding = words; decide(`found ${k + 1}`); beep(660, 0.1); later(0.12, () => beep(880, 0.14));
+    if (k === 2) found(DISCOVERIES, 'weather.storm', { at: pc.turbine(0) }); }
+  listView();
+  // when all three are ticked, a yellow "Next"; the child may go on playing with the sky first
+  if (tdone.every(Boolean) && !checkTasks.next) { checkTasks.next = true; const b = btnEl(INS.next, 'sun', () => { if (step !== 'play') return; C.moveOn++; acted(); cardsStep(); }); b.dataset.instruct = 'next'; setTray([COUNT, b]); } }
+function nextTask() {}
 // ---- the band: the counter while the child is the weather ---------------------------------------------------------------------------------------
 const COUNT = document.createElement('div'); COUNT.className = 'count'; COUNT.innerHTML = '<b></b><span class="row10">' + '<i></i>'.repeat(10) + '</span>';
 function countView() { COUNT.querySelector('b').textContent = W.count(total); COUNT.querySelectorAll('.row10 i').forEach((el, k) => el.classList.toggle('on', k < total)); }
@@ -377,15 +390,25 @@ function cardsStep() {
   step = 'cards'; task = -1; clearTimeout(restoreT); document.body.classList.add('cardsband'); said = [null, null, null, null]; setAct([]);
   F.eyeOn(1); F.print(1.1, 1.4 / SPEED); snd.tick(); later(0.45, () => snd.tick()); later(0.9, () => snd.tick());
   const row = document.createElement('div'); row.className = 'cards'; CARDS = [0, 1, 2, 3].map(cardEl); row.append(...CARDS);
-  ACT_KEEP.el = earlier; setAct([]); setTray([row]); says([W.cards]);
-  CARDS.forEach((el, i) => { el.addEventListener('click', (e) => onCardClick(e, i)); el.addEventListener('pointerover', (e) => onCardHover(i, true)); el.addEventListener('pointerleave', () => onCardHover(i, false)); }); }
+  ACT_KEEP.el = earlier; setAct([]); setTray([row]);
+  CARDS.forEach((el, i) => { el.addEventListener('click', (e) => onCardClick(e, i)); el.addEventListener('pointerover', (e) => onCardHover(i, true)); el.addEventListener('pointerleave', () => onCardHover(i, false)); });
+  // (section 9.2, point 4) two pages: page 3 (Next), then page 4, which stays while the child fills the racks. The first time only.
+  const back = btnEl(W.backB, 'sun skyback', putSkyBack);
+  const after = () => { if (step !== 'cards') return; says([W.cards2]); setTray([row, back]); };
+  if (cardsStep.told) { after(); return; } cardsStep.told = true;
+  pages([{ say: [W.cards1, W.cardsSway], show: () => point(row), hide: () => point(null) }], { say: says, tray: (els) => setTray([row, ...els]), button: (l, c, f) => btnEl(l, c, f), last: INS.next }).then(after); }
+// (section 5.2, point 5) a way back: the cloud, the windsock and the sun and moon go back to the level's starting sky
+function putSkyBack() { if (step !== 'cards' || !handlesOn) return; acted(); snd.rustle(); disarm(); if (night !== START_SKY.night) setNight(START_SKY.night);
+  snapWind(START_SKY.windStop); changed('wind'); const c0 = [cu, cv]; tw(0.8, (k) => { cu = mix(c0[0], START_SKY.cu, k); cv = mix(c0[1], START_SKY.cv, k); }).then(() => changed('cloud')); }
 // a click in the gap between two jars counts for the nearest jar
 const nearestJar = (rack, e) => { let best = null; for (const el of rack.querySelectorAll('.j')) { const r = el.getBoundingClientRect(), d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)); if (!best || d < best.d) best = { el, d }; } return best && best.d < 30 ? best.el : null; };
 function onCardClick(e, i) { const rk = e.target.closest('.rack'), j = e.target.closest('[data-n]') || (rk && nearestJar(rk, e)); if (!j || step !== 'cards' || !e.target.closest('.rack')) { if (!e.target.closest('.rack')) { nudge(CARDS[i], 'lift', 360); snd.rustle(); } return; }
   acted(); const n = +j.dataset.n, first = said[i] == null; said[i] = n; if (first) decide(`${DAYS[dayIdx].parts[i].name}: ${n}`); else log.push(`${DAYS[dayIdx].parts[i].name}: ${n} (changed)`);
   CARDS[i].querySelector('.slot').innerHTML = rackHtml(i); snd.chime(n / 10); beep(300 + n * 50, 0.08);
   if (said.every((v) => v != null) && !actHasBtn()) later(0.5, () => { if (step === 'cards' && !actHasBtn()) setAct([btnEl(W.go, 'sun big', tomorrow)]); }); }
-let hoverT = 0; function onCardHover(i, on) { const p = DAYS[dayIdx].parts[i]; if (!p.hint || step !== 'cards') return; clearTimeout(hoverT); if (on) { if ($('say').textContent !== p.hint) says([p.hint]); } else hoverT = later(1.6, () => { if (step === 'cards') says([W.cards]); }); }
+// (section 5.2, point 6) a card's hint is a plain line under that card while the pointer is on it; Florence's words stay where they are
+function onCardHover(i, on) { const p = DAYS[dayIdx].parts[i]; if (!p.hint || step !== 'cards') return; const c = CARDS[i]; let h = c.querySelector('.sc-hint');
+  if (on && !h) { h = document.createElement('div'); h.className = 'sc-hint'; h.textContent = p.hint; c.append(h); } else if (!on && h) h.remove(); }
 const btnEl = (label, cls, fn) => { const b = document.createElement('button'); b.className = `btn ${cls}`; b.textContent = label; b.onclick = fn; return b; };
 
 // ---- tomorrow comes ------------------------------------------------------------------------------------------------------------------------
@@ -425,7 +448,7 @@ function result(real) {
   // arriving, as well as for its usual moment, so that the mark can never come before the evidence; Florence's words wait for the last sentence.
   const lines = CARDS.map((c, i) => Promise.all([new Promise((r) => later(1.3 + i * 0.55, r)), animsDone(c.querySelector('.trio'))]).then(() => {
     const el = document.createElement('div'); el.className = 'sline'; el.innerHTML = `<span>${esc(W.line(said[i], D.parts[i].name, real[i]))}</span><i class="mark ${marks[i]}">${MARK[marks[i]]}</i>`; c.querySelector('.slot').append(el); beep(marks[i] === 'g' ? 760 : marks[i] === 'f' ? 560 : 420, 0.08); return animsDone(el); }));
-  Promise.all(lines).then(() => later(0.4, () => { says([D.say]); busy(false); step = 'keep';
+  Promise.all(lines).then(() => { const row = CARDS[0].parentElement; found(DISCOVERIES, 'weather.day', { at: row }); if (marks.filter((m) => m === 'g').length >= 3) found(DISCOVERIES, 'weather.count', { at: row }); }).then(() => later(0.4, () => { says([D.say]); busy(false); step = 'keep';
     later(0.6, () => setAct([btnEl(W.tryB, 'sun', tryAnother), btnEl(W.keepB, 'sun', keepDay)])); })); }
 // the arrival of a piece of the result: its own finite animations; 8 seconds is only a safety limit
 function animsDone(el, cap = 8) { if (!el) return Promise.resolve(); return Promise.race([Promise.all(el.getAnimations({ subtree: true }).filter((a) => !a.effect || a.effect.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, cap * 1000))]); }
@@ -509,5 +532,10 @@ cam.updateMatrixWorld(); cam.updateProjectionMatrix();
   CLOUD_W.half = shadeAt(half.u, best.v); let clear = null; for (let v = SKYBOX.v0; v <= SKYBOX.v1; v += 0.01) for (let u = SKYBOX.u0 + 0.02; u <= 0.36; u += 0.01) { const c = coverOf(u, v); if (c < 0.02 && (!clear || v > clear.v + 0.005)) clear = { u, v }; }
   CLOUD_W.clear = clear ? shadeAt(clear.u, clear.v) : shadeAt(SKYBOX.u0, SKYBOX.v0); pc.cloudAt = { over: CLOUD_AT.over, half: CLOUD_AT.half, clear: CLOUD_AT.clear, overCover: +best.c.toFixed(2), halfCover: +half.c.toFixed(2) }; }
 [cu, cv] = CLOUD_AT.clear; compute(); countView(); lastWindSnd = windStop;
+const START_SKY = { cu, cv, windStop, night };
+glass(DISCOVERIES);   // Florence's discovery glass, once at the start (BACKLOG-PLAN section 2.1)
 if (AT === 'cards' || AT === 'result') { tdone.fill(true); cardsStep(); if (AT === 'result') { said = [5, 6, 4, 2]; CARDS.forEach((c, i) => { c.querySelector('.slot').innerHTML = rackHtml(i); }); later(0.4, tomorrow); } }
-else { says([W.play, W.twoClicks]); setTray([COUNT]); }
+else { setTray([COUNT]);
+  // (section 9.2, point 1) page 1 (Next), then page 2, which turns into the list at the child's first change of the sky
+  pages([{ say: [W.p1], show: () => point(() => { const a = pc.rackJar(0), b = pc.rackJar(9); return { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, w: Math.abs(b[0] - a[0]) + 70, h: 90 }; }), hide: () => point(null) }],
+    { say: says, tray: (els) => setTray([COUNT, ...els]), button: (l, c, f) => btnEl(l, c, f), last: INS.next }).then(() => { step = 'play0'; says([W.p2, W.twoClicks]); }); }

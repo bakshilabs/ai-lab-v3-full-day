@@ -36,7 +36,7 @@ const W = {
   nextIs: (n, name) => `The next place is number ${n}, ${name}.`, carry: 'Carry on',
   all: 'You have planned all six places in Eco Town.', again: 'You can play any place again. Click its sign.', seeEnd: 'See the finished town',
   done: 'Done', here: 'Next', squares: 'The six places',
-  goOn: 'Go on', back: 'Back to Eco Town', levelOf: (n) => `Level ${n} of 6`, hub: 'AI Lab start page',
+  goOn: 'Go on', back: 'Back to Eco Town', levelOf: (n) => `Level ${n} of 6`, hub: 'AI Lab start page', world: 'World map',
   musicOn: 'Music on', musicOff: 'Music off',
   reset: 'Start a new town', resetAsk: ['Do you want to start a new town?', 'The places you have planned will become empty plots again.'], resetYes: 'Yes, start a new town', resetNo: 'No, keep my town',
   endT: 'Eco Town is planned', endSay: ['It is evening in Eco Town, and every window is lit.', 'You planned this town with me, one place at a time.'], next: 'Next',
@@ -87,19 +87,22 @@ function signs() { const n = nextOf(); town.signs = town.signs || LEVELS.map((_,
   if (town.lureNext) town.lureNext(town.open ? n : -1); }
 // Florence's band on the start page: what she says, and one big yellow button to start or carry on
 // The six squares are no longer shown here: Florence says how many places are planned, and each sign in the town shows its tick (owner, 7 Dec 2026: less clutter).
-// Owner, 8 Dec 2026: no drop-down list. "AI Lab start page", "Start a new town" and the music are small ordinary buttons in the top left corner of the map.
+// Owner, 8 Dec 2026: no drop-down list. Owner, 12 Dec 2026 (BACKLOG-4-6-SHARED-PLAN.md, section 3.3): the round globe button at the top left goes up to the world
+// map, and "Start a new town" and the music are small ordinary buttons in a row at the top right. "AI Lab start page" is on the world map now.
 function band(arrived = -1, busy = false) { const n = nextOf(), count = done.size; let say, go;
   if (!count) { say = [W.intro, W.six]; go = btn(W.start, 'sun big', () => open(0)); }
   else if (n < 0) { say = [W.all, W.again]; go = btn(W.seeEnd, 'sun big', ending); }
   else { say = [arrived >= 0 && done.has(arrived) ? W.added(LEVELS[arrived].name) : W.soFar(count), W.nextIs(n + 1, LEVELS[n].name)]; go = btn(W.carry, 'sun big', () => open(n)); }
   go.disabled = busy;
-  // on the AI Lab site (eco-town/concepts/game/ under the start page) there is also the way back to the start page (owner, 25 Nov 2026)
-  homeItems.length = 0; if (ONSITE) homeItems.push({ text: () => W.hub, press: () => { location.href = new URL('../../../', location.href).href; } }); if (count && !busy) homeItems.push({ text: () => W.reset, press: askReset });
+  homeItems.length = 0; if (count && !busy) homeItems.push({ text: () => W.reset, press: askReset });
   homeItems.push({ text: () => (musicOn() ? W.musicOn : W.musicOff), press: () => { setMusic(!musicOn()); drawTools(); } });
   drawTools(); homeTools.hidden = false;
   document.body.classList.add('home'); ui({ stepHtml: titleHtml, say, tray: [go], over: '' }); }
-// the small buttons of the town, in the top left corner of the map (they replaced the corner button's menu on 8 Dec 2026). The music button sets whether the levels play music
+// the small buttons of the town, in a row at the top right of the map (they replaced the corner button's menu on 8 Dec 2026). The music button sets whether the levels play music
 const homeItems = [], homeTools = document.createElement('div'); homeTools.className = 'home-tools'; $('view').append(homeTools);
+// the round globe button: one step up from the town, to the world map (section 3.3); it is hidden while a level or the ending shows (game.css)
+const globe = cornerButton({ into: $('view'), icon: 'world', says: W.world, label: W.world, buttonClass: 'btn', map: () => { location.href = '../world/index.html?from=eco'; } });
+globe.el.classList.add('home-globe');
 function drawTools() { homeTools.replaceChildren(...homeItems.map((it) => btn(it.text(), 'small', it.press))); }
 function askReset() { homeTools.hidden = true; ui({ stepHtml: titleHtml, say: W.resetAsk, tray: [btn(W.resetNo, 'sun', () => band()), btn(W.resetYes, '', () => { done.clear(); shown.clear(); save(); records = Array(6).fill(null); saveRecords(); quiz.length = 0; saveQuiz(); home(); })], over: '' }); }
 // the town by day, with the places that are done already built
@@ -116,7 +119,7 @@ function open(i) { if (playing >= 0 || !town || !town.open) return; playing = i;
 // One round yellow button with a picture of a map sits in the top left corner, and one press goes back to Eco Town. The music button is on the map
 let corner = null;
 function playCorner(i) { if (corner) corner.el.remove();
-  corner = cornerButton({ into: $('play'), buttonClass: 'btn', label: W.back, map: leave }); }
+  corner = cornerButton({ into: $('play'), buttonClass: 'btn', label: W.back, says: W.back, map: leave }); }
 // The level says that it has ended: its last closing picture is showing. From then on it is done
 function ended() { if (playing < 0) return; if (!done.has(playing)) jingle(); done.add(playing); save(); } // a short tune the first time a level ends
 // back to the town: the frame is taken away, and if the level was done for the first time its place is built in front of the child

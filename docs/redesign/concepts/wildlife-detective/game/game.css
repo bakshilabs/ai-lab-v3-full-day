@@ -13,9 +13,10 @@
    ground, no dark edge, no button shadow; its two answers are the pressable things */
 .press-corner-btn.btn { min-height: 0; padding: 0; }
 .play.whole .press-corner { display: none; }
-#mapbar { position: absolute; left: 14px; top: 14px; z-index: 6; display: flex; gap: 10px; }
+#mapbar { position: absolute; right: 14px; top: 14px; z-index: 6; display: flex; gap: 8px; align-items: flex-start; }   /* a row at the top right, the same in every game (BACKLOG-4-6-SHARED-PLAN.md, section 3.3) */
 #mapbar .btn { min-height: 44px; padding: 6px 14px; font: 800 17px/1.1 var(--ui-display); white-space: nowrap; background: var(--ui-sun); }
 .app.asleep #mapbar { display: none; }
+.app.asleep .map-globe { display: none; }
 /* the map's opening title sits below the row of small buttons, so that it never lies across them */
 .press-title { top: 72px; }
 .ask { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 8; width: min(480px, calc(100% - 32px)); padding: 18px 20px 16px; background: var(--ui-paper); border: 2px solid #e6dcc6; border-radius: 16px; box-shadow: 0 8px 30px rgba(20, 28, 44, 0.35); }
@@ -105,3 +106,30 @@
 
 /* The note that the words are placeholders is shown nowhere, not even on the map (owner, 8 Dec 2026). */
 html body .trial, html body .top .trial, html body #label.trial { display: none !important; }
+
+/* the case file (BACKLOG-PLAN.md 1.7): a paper sheet over the map, ten findings in two rows of five; paper that tells, so no yellow but its one button */
+.casefile { position: absolute; inset: 0; z-index: 30; background: rgba(12, 24, 30, 0.38); display: flex; align-items: flex-start; justify-content: center; padding-top: 70px; }
+.cf-sheet { position: relative; box-sizing: border-box; width: min(1180px, calc(100% - 48px)); max-height: calc(100% - 80px); overflow: auto; background: #fffaf0; border: 2px solid #e2d6bf; border-radius: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); padding: 14px 18px 18px; }
+.cf-sheet h2 { margin: 0 0 10px; font: 800 24px/1.2 var(--ui-display); color: #1f2a44; }
+.cf-close { position: absolute; right: 14px; top: 10px; }
+.cf-close .btn { background: var(--ui-sun); min-height: 44px; padding: 6px 16px; font: 800 17px/1.1 var(--ui-display); }
+.cf-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.cf-card { box-sizing: border-box; border: 4px solid var(--mine, #16a3a3); border-radius: 10px; padding: 6px 6px 8px; background: #fff; font: 600 16px/1.3 var(--ui-body); color: #1f2a44; min-height: 150px; }
+.cf-card img, .cf-card .cf-nopic { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 5px; background: #d9e3e0; }
+.cf-card p { margin: 6px 2px 0; }
+.cf-card.open { border: 3px dashed #8a90a0; background: #f4f2ec; }
+.cf-card.open img { filter: saturate(0.55); }
+.cf-card small { display: block; margin: 5px 2px 0; font: 500 15px/1.3 var(--ui-body); color: #5d6470; }
+.cf-card.later { border: 3px dashed #c6c1b4; background: transparent; display: flex; align-items: center; justify-content: center; text-align: center; }
+.cf-level { font: 700 16px/1.3 var(--ui-body); color: #6b6f78; }
+/* (backlog plan 3) the round globe button hides with the row during an arrival */
+.map-globe { transition: opacity 0.4s; }
+.map-globe.held { opacity: 0; pointer-events: none; transition: none; }
+.map-globe.held * { pointer-events: none !important; }
+/* (small points, 14 Dec 2026) the discovery book on the map stands between the row of buttons at the top and Florence's words in the band, as Robot Farm's
+   does: it is laid out in the room from 70 pixels below the top to 128 pixels above the bottom (the band is 176 pixels high and its words begin 56 pixels
+   below its top), a little wider and with a little less space between lines, so that all six levels' lines fit without scrolling. Words stay 15 pixels. */
+.disc-shade.disc-shade-book { padding: 70px 16px 128px; }
+.disc-shade-book .disc-book { width: min(1000px, 100vw - 48px); max-height: calc(100vh - 198px); padding: 12px 24px 14px; }
+.disc-shade-book .disc-level li { margin: 2px 0; line-height: 1.2; }
+.disc-shade-book .disc-book .disc-level h3 { margin-top: 6px; }

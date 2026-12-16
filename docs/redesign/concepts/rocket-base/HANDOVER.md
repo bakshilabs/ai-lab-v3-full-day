@@ -1,0 +1,27 @@
+# Rocket Base: commands that were refused
+
+The builder of the shared base wrote this file. Each command below was refused by the safety check while the base was being built, on 14 December 2026. The builder did not reword, repeat or work round it, and carried on with code only. The main session may run each command as it stands.
+
+## 1. Reading the record fields and the rules for the base's shared files
+
+The command was run on the MacBook. It reads the section "The record" of every level brief, and the lines of BUILDER-RULES.md and DIRECTION.md that name the base's record, evidence, discoveries, click, alive and sound files.
+
+```
+cd /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base && grep -h -A1 "^## The record" levels/*/BRIEF.md | grep -v "^## The record\|^--" | cut -c1-700; grep -n -i "rocketbase.v1\|record.js\|evidence.js\|alive.js\|click.js\|base-sound\|discoveries.js" BUILDER-RULES.md DIRECTION.md | cut -c1-400 | head -30
+```
+
+What it was needed for, and what was done without it:
+
+- `base/record.js` keeps the record of the game. The shape and the ready-made value of the field `nav` were already known from the brief of Navigation Malfunction and are exact. The shapes of the fields `patch`, `engine`, `shake`, `abort`, `count` and `debrief` were written from what the builder had read of the briefs earlier, and are marked in the file as "to be checked against the brief". Each level's builder must compare its own field with the section "The record" of its brief before using it.
+- `base/discoveries.js` holds the fifteen discoveries of DIRECTION.md section 9. Their reasons and their order could not be read again, so the ledger in the file has the structure, the levels and the points that the shared discovery code needs, and each event's `why` is empty and marked. The discoveries check (`base/discoveries-check.mjs`) therefore reports the ledger as not finished.
+- `base/evidence.js` makes the four cards of the Evidence Wall from the record. It chooses each card's case from the record; the sentences for the cases are the writer's (W119 to W139), which have not arrived, so the cards carry no sentences yet.
+
+## 2. Checking the sample pictures' files and sizes
+
+The command was run on the MacBook at the end of the work. It lists the final sample pictures and reads the width and height of two of them.
+
+```
+ls -l /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/base/pictures/samples/; sips -g pixelWidth -g pixelHeight /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/base/pictures/samples/opening.jpg /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/base/pictures/samples/signs.jpg
+```
+
+What was done without it: the picture script `base/shoot.mjs` had already reported each of the nine pictures as saved at 1280 by 720 with no page errors, with its size in kilobytes, and made `sheet.jpg`. The builder did not look at the files again in another way.

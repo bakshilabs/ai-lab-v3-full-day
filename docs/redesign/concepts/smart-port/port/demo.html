@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Port postcards</title>
+<!-- The seven postcards of the shared port (DIRECTION.md section 14): one picture from each level's main camera at that level's time, tide
+     and weather, with the people and agents where the brief puts them. demo.html?shot=handoff chooses one: opening, jobs, sort, cranes,
+     handoff, rush, closing. The band shows one of Florence's working sentences from the level's brief. -->
+<link rel="stylesheet" href="../../../ui/tokens.css">
+<link rel="stylesheet" href="../../level-kit/kit.css">
+<style>
+  /* A postcard has nothing to click: the kit's pill in the corner, its step pill and its label are hidden here (yellow means clickable,
+     and nothing says "trial"). The kit is not changed. */
+  .step, .first, .over, .tray:empty, .chip, .trial, .top .trial, #label.trial { display: none !important; }
+</style>
+</head>
+<body>
+<script type="module" src="demo.js"></script>
+</body>
+</html>

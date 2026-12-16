@@ -40,9 +40,16 @@ const clickAt = async (name, double = false) => { const xy = await where(name); 
 const press = async (words) => { const b = p.locator(`button:text-is("${words}")`); const box = await b.boundingBox(); await moveTo([box.x + box.width / 2, box.y + box.height / 2]); await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2); };
 const report = async () => { const r = await p.evaluate(() => ({ counts: window.pc.counts, record: window.pc.record() })); console.log('moveOn', r.counts.moveOn, 'decisions', r.counts.decisions, 'longestWait', r.counts.longestWait, 'firstAction', r.counts.firstAction, 'journey', r.counts.journey); console.log('record powercity.v1', r.record); };
 const ORDER = ['homes', 'trams', 'shops', 'glasshouses', 'stadium', 'wheel'];
+// (backlog plan section 3) a new game opens on the title beat: press its Start, then wait for the arrival over the world map to end
+const startTitle = async (name) => { if (await p.locator('.world-start').count()) { await shot(name, 1200); const b = p.locator('.world-start'), box = await b.boundingBox(); await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2); }
+  await until(() => !window.pc.arrive() || window.pc.arrive().over, null, 120000); };
+// (backlog plan section 9.6) the job comes as two pages: "Next", then "Go to the city map"
+const jobPages = async () => { await until(() => document.querySelector('[data-instruct="last"], [data-instruct="next"]'), null, 60000); const b = p.locator('[data-instruct="last"], [data-instruct="next"]').first(), box = await b.boundingBox(); await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await until(() => [...document.querySelectorAll('button')].some((x) => x.textContent.trim() === 'Go to the city map'), null, 60000); await shot('the-job-page-two', 600); };
 
 await open();
 if (!careless) {
+  await startTitle('title-beat');
   await shot('world-map', 1500);
   await moveTo(await where('tram')); await shot('pointer-on-the-tram', 600);
   await clickAt('tram');
@@ -53,9 +60,11 @@ if (!careless) {
   for (const k of ORDER) { await moveTo(await where(`sign-${k}`)); await clickAt(`sign-${k}`); await shot(`switched-${k}`, 2200); }
   await shot('the-pollution-drifts', 6000);
   await until(() => window.pc.step === 'end', null, 60000); await shot('the-forecaster', 1200);
+  await jobPages();
   await report();
   await press('Go to the city map'); await shot('after-go-to-the-city-map', 2500);
 } else {
+  await startTitle('title-beat');
   await shot('world-map', 1200);
   for (const xy of [[W * 0.2, H * 0.2], [W * 0.5, H * 0.9], [W * 0.9, H * 0.5]]) { await p.mouse.click(xy[0], xy[1]); } await shot('clicked-empty-places', 600);
   await clickAt('tram', true); await shot('double-clicked-the-tram', 1500);
@@ -71,6 +80,7 @@ if (!careless) {
   for (const k of ['wheel', 'homes', 'trams', 'shops', 'glasshouses']) { await clickAt(`sign-${k}`); await p.mouse.click(W * 0.5, H * 0.3); await p.waitForTimeout(700); } await shot('all-switched-with-clicks-between', 1500);
   await clickAt('sign-homes'); await clickAt('lantern-sky'); const sm = await where('smog'); if (sm) await p.mouse.click(sm[0], sm[1]); await shot('poked-a-lit-sign-a-lantern-and-the-pollution', 400);
   await until(() => window.pc.step === 'end', null, 60000); await shot('the-forecaster', 800);
+  await jobPages();
   await report();
   const b = p.locator('button:text-is("Go to the city map")'), box = await b.boundingBox(); await p.mouse.dblclick(box.x + box.width / 2, box.y + box.height / 2);
   // the page opens again by itself when played alone; the second opening offers "Skip the ride"

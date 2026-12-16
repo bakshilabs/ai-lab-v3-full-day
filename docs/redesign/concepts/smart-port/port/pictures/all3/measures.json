@@ -1,0 +1,47 @@
+{
+ "sort": {
+  "fps": 60,
+  "sizes": [
+   {
+    "label": "the box on the turntable (at least 420 wide)",
+    "px": 644,
+    "need": 420
+   },
+   {
+    "label": "Tally (at least 200; the brief asks this of its face)",
+    "px": 212,
+    "need": 200
+   },
+   {
+    "label": "Finn (at least 230)",
+    "px": 234,
+    "need": 230
+   }
+  ],
+  "stats": {
+   "meshes": 1731,
+   "triangles": 206818,
+   "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)"
+  }
+ },
+ "rush": {
+  "fps": 60,
+  "sizes": [
+   {
+    "label": "Marla (at least 300)",
+    "px": 327,
+    "need": 300
+   },
+   {
+    "label": "Finn (at least 240)",
+    "px": 270,
+    "need": 240
+   }
+  ],
+  "stats": {
+   "meshes": 1863,
+   "triangles": 215546,
+   "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)"
+  }
+ }
+}

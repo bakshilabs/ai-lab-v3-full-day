@@ -10,10 +10,11 @@
 <link rel="stylesheet" href="../../../../ui/tokens.css">
 <link rel="stylesheet" href="../../../level-kit/kit.css">
 <link rel="stylesheet" href="table.css">
+<link rel="stylesheet" href="../../../discovery/discovery.css">
 </head>
 <body>
 <script type="module" src="level.js"></script>
 <!-- what can be pressed has the waiting effects, and what only tells is plain words (docs/redesign/CLICKABLE-AND-CLUTTER.md; farm/click.js) -->
-<script type="module">import { clickSetup } from '../../farm/click.js'; clickSetup({ level: 'table', off: (el) => el.matches('.tt-try.on') });</script>
+<script type="module">import { clickSetup } from '../../farm/click.js'; clickSetup({ level: 'table', noNext: '.tt-hold', off: (el) => el.matches('.tt-try.on') });</script>
 </body>
 </html>

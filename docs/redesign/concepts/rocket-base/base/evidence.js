@@ -1,0 +1,21 @@
+// Rocket Base: the four cards of the Evidence Wall in Launch Control (T-Minus 60), chosen from the record of the four test levels.
+// This file chooses only each card's CASE. The sentence for each case is the writer's (W119 to W139 in WORDS-NEEDED.md), which has not
+// arrived, so `WORDS` is empty and a card shows its picture and figures only until the words are filled in. Nothing here is a sentence.
+//   import { cards } from '../../base/evidence.js';
+//   cards(record())  ->  [{ level: 'engine', case: 'bothFixed', figures: {...} }, ...] in the order of the levels
+import { ready } from './record.js';
+export const WORDS = {};   // { '<level>.<case>': 'the writer's sentence' } ; to be filled from the writer's W119 to W139
+export const CASES = {
+  engine: ['bothFixed', 'sensorOnly', 'clampOnly', 'neither'],
+  shake: ['allHeld', 'oneLoose', 'someLoose', 'overWeight'],
+  nav: ['allSolvedHandedOver', 'allSolved', 'someSolved', 'handedOverOnly'],
+  abort: ['bestBoard', 'allSafe', 'someUnsafe'],
+};
+const pick = (level, f) => {
+  if (!f) return null;
+  if (level === 'engine') { const a = f.firings && f.firings.A && f.firings.A.fixed === 'sensor', b = f.firings && f.firings.B && f.firings.B.fixed === 'clamp'; return { case: a && b ? 'bothFixed' : a ? 'sensorOnly' : b ? 'clampOnly' : 'neither', figures: {} }; }
+  if (level === 'shake') { const over = (f.braces || []).length > 4; return { case: over ? 'overWeight' : f.held === 8 ? 'allHeld' : f.held === 7 ? 'oneLoose' : 'someLoose', figures: { held: f.held, of: 8 } }; }
+  if (level === 'nav') { const n = (f.solved || []).length, h = !!(f.double && f.double.handedOver); return { case: n >= 3 && h ? 'allSolvedHandedOver' : n >= 3 ? 'allSolved' : n > 0 ? 'someSolved' : h ? 'handedOverOnly' : 'someSolved', figures: { solved: n, of: 3 } }; }
+  if (level === 'abort') { return { case: f.safe === 6 && f.goesOn === 5 ? 'bestBoard' : f.safe === 6 ? 'allSafe' : 'someUnsafe', figures: { safe: f.safe, of: 6, goesOn: f.goesOn } }; }
+  return null; };
+export function cards(rec = {}) { return ['engine', 'shake', 'nav', 'abort'].map((level) => { const f = rec[level] !== undefined ? rec[level] : ready(level); const c = pick(level, f) || { case: null, figures: {} }; return { level, ...c, words: WORDS[`${level}.${c.case}`] || '' }; }); }

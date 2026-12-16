@@ -17,6 +17,7 @@ import { alive } from '../../farm/alive.js';
 import { sound, ambience } from '../../farm/farm-sound.js';
 import { put } from '../../farm/record.js';
 import { makeJourney } from './journey/flight.js';
+import { titleBeat } from '../../../world/title.js';
 import { airTaxi, fleetColour } from './taxi.js';
 
 const PART = '0-opening';
@@ -24,6 +25,7 @@ const W = {
   level: 'A robot that has never seen a tomato',
   map: 'Your drones are flying safely over Sky Routes. Now a farm to the south-west needs your help. Press the button to fly there.',
   fly: 'Fly to Robot Farm',
+  skip: 'Skip the ride',   // shared words, SHARED-WORDS-BACKLOG.md item 26 (the same as Power City's)
   eco: 'There is Eco Town below us.',
   ahead: 'The farm is just ahead. Look, the sun is coming up.',
   meet: 'This is Nell, the farmer, and this is Pip, her new robot. Pip can pick and carry, but Pip has never seen a tomato. Click the tomato in Nell\'s basket to hold it up to Pip\'s eye.',
@@ -92,7 +94,10 @@ const TAXI_AT = [0.6, -11.6];                             // where the taxi sets
 const PIP_AT = [4.85, -15.05], NELL_AT = [3.95, -16.3], DOG_AT = [3.55, -17.25], TROUGH_AT = [3.1, -12.85], CRATE2_AT = [3.7, -14.2], JOE_AT = [-6.4, -12.0];
 const colour = fleetColour();
 const F = buildYard();
-const J = makeJourney({ words: W, colour, onWords: (n) => say(n === 1 ? W.eco : W.ahead), onHand: () => handOver() });
+// (backlog plan 2.2) a new game opens with the shared title beat over the cloud-covered world; the clouds part at its press. ?notitle skips it (checking only)
+const NEWGAME = !QS.get('at') && !QS.has('notitle');
+const J = makeJourney({ words: W, colour, onWords: (n) => say(n === 1 ? W.eco : W.ahead), onHand: () => handOver(), wait: NEWGAME, note: (f) => beep(f, 0.12), onGo: () => flyOff(),
+  arrived: () => { if (step === 'map') { say(W.map); setGo(button(W.fly, 'sun', flyOff)); window.farm.ready = true; } } });
 
 // for checking only: shows the journey as it is t seconds after the press, and holds it there
 { const t0 = J.s.tick; J.s.tick = (t, dt) => { t0(t, dt); placeTargets(); }; }     // the map publishes its button's place too
@@ -186,7 +191,7 @@ function camTo(v, sec) { const e0 = [...F.s.eye], a0 = [...F.s.at], f0 = F.s.fov
 // the hens wander slowly about their own spot; when they scatter they flap and run, then walk back
 function hensTick(t, dt) { for (const [i, h] of F.hens.entries()) { const u = h.userData; if (u.run > 0) { u.run -= dt; h.position.x += Math.sin(h.rotation.y) * dt * 1.6; h.position.z += Math.cos(h.rotation.y) * dt * 1.6; continue; }
     const home = u.home, a = t * 0.18 + i * 2.1, want = new THREE.Vector3(home.x + Math.sin(a) * 0.5, home.y, home.z + Math.cos(a * 0.8) * 0.4), d = want.clone().sub(h.position);
-    if (d.length() > 0.02) { h.rotation.y += (Math.atan2(d.x, d.z) - h.rotation.y) * Math.min(1, dt * 1.5); h.position.addScaledVector(d, Math.min(1, dt * 0.6)); } } }
+    if (d.length() > 0.02) { const turn = Math.atan2(d.x, d.z) - h.rotation.y, short = turn - Math.PI * 2 * Math.round(turn / (Math.PI * 2)); /* backlog 1.3: the shortest way round, so a hen never spins a whole turn */ h.rotation.y += short * Math.min(1, dt * 1.5); h.position.addScaledVector(d, Math.min(1, dt * 0.6)); } } }
 function scatter() { F.hens.forEach((h, i) => { h.flap && h.flap(); h.rotation.y = (i ? -2.2 : 2.6); h.userData.run = 0.9; }); sound('cluck'); }
 // the yellow plates breathe a little, and brighten under the pointer
 function platesTick(t) { for (const it of items) { it.plate.visible = it.on; it.halo.visible = it.on; if (!it.on) continue;
@@ -210,11 +215,18 @@ const centre = (el) => { const b = el.getBoundingClientRect(); return [Math.roun
 
 // ---- step 1: the world map -----------------------------------------------------------------------------------------------------------------------
 let busy = false, book = [], badgeHits = [];
-function showMap() { step = 'map'; setScene(J.s); say(W.map); setAct([]); setGo(button(W.fly, 'sun', flyOff)); counts.firstAction = 0; window.farm.ready = true; }   // the button is there as soon as the map is
-function flyOff() { if (!J.setOff()) return; counts.moveOn++; step = 'journey'; beep(660, 0.1); setGo(null); say(W.eco); hum(0.9, 0.6); waited(J.TIMES.hand + J.TIMES.land); window.farm.ready = false; }
+// (backlog plan 2.2) the button "Fly to Robot Farm" and Florence's sentence come when the arrival has ended and Robot Farm's sign has popped
+let titleB = null;
+function showMap() { step = 'map'; setScene(J.s); say([]); setAct([]); setGo(null); counts.firstAction = 0;
+  if (NEWGAME) titleB = titleBeat({ name: 'Robot Farm', onStart: () => { counts.firstAction = Math.round(performance.now() / 100) / 10; J.arr.begin(); } }); }
+// (shared travel rule T8) a child who has seen the ride before gets a small still yellow "Skip the ride" button during it
+const RIDE = 'robotfarm.opening.ride'; let rideSeen = false; try { rideSeen = !!localStorage.getItem(RIDE); } catch (e) { rideSeen = false; }
+function skipBtn() { const b = button(W.skip, 'sun', skipRide); b.dataset.pressOwn = ''; b.dataset.press = 'quiet'; b.style.fontSize = '0.85em'; return b; }   // still: not the next press
+function skipRide() { if (step !== 'journey') return; setGo(null); J.jump(J.TIMES.hand - 0.05); J.release(); }
+function flyOff() { if (step !== 'map') return; if (!J.arr.over) J.arr.finish(); if (!J.setOff()) return; counts.moveOn++; step = 'journey'; beep(660, 0.1); setGo(rideSeen ? skipBtn() : null); say(W.eco); hum(0.9, 0.6); waited(J.TIMES.hand + J.TIMES.land); window.farm.ready = false; }
 
 // ---- step 2 and 3: the hand-over and the landing in the farmyard ----------------------------------------------------------------------------------
-function handOver() { step = 'landing'; setScene(F.s); ambience(6.5); F.taxi.group.visible = true; landT = 0; F.s.at = [...LAND_AT]; hum(0.55, 0.4);
+function handOver() { try { localStorage.setItem(RIDE, '1'); } catch (e) { /* no storage: the button is not offered */ } setGo(null); step = 'landing'; setScene(F.s); ambience(6.5); F.taxi.group.visible = true; landT = 0; F.s.at = [...LAND_AT]; hum(0.55, 0.4);
   eye = eye || robotEye(view, { robot: 'pip', corner: 'top-left' }); card = card || matchCard(view, { robot: 'pip' }); card.el.addEventListener('click', () => card.hide()); if (!eyeSeen) eye.el.style.display = 'none'; }
 let eyeSeen = false;      // Pip's eye stays hidden until Pip first looks at something, so an empty black square never sits in the corner
 const openEye = () => { if (!eyeSeen) { eyeSeen = true; eye.el.style.display = ''; } };
@@ -351,6 +363,7 @@ function playAgain() { const q = new URLSearchParams(location.search); q.delete(
 
 // ---- starting, and the named moments for checking (?at=) ------------------------------------------------------------------------------------------------------
 const AT = QS.get('at');
+if (QS.has('check')) window.journey = J;   // for the heading check of the flight only (backlog plan 2.2)
 if (!AT || AT === 'map') { showMap(); start(); }
 else { // straight into the farmyard
   setScene(F.s); start(); handOver(); landT = -1; live(); F.taxi.group.visible = false; flyOffT = null;

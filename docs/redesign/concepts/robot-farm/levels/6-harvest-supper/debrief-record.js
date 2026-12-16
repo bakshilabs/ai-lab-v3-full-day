@@ -20,8 +20,12 @@ export const notPlayed = (field) => `You did not play ${NAME[field]} this time.`
 const TAG = (row, col, label) => ({ row, col, label });
 export const POOR = {
   emblem: 'apple',
-  table: { book: [{ id: 'ripe1', label: 'Ripe' }, { id: 'green-medium', label: 'Not ripe yet' }, { id: 'brown-medium', label: 'Rotten' }], first: { right: 7, wrong: 3, asked: 2 }, last: { right: 7, wrong: 3, asked: 2 }, tries: 1 },
-  weeds: { tags: [TAG(1, 0, 'Keep'), TAG(1, 1, 'Keep'), TAG(2, 0, 'Pull'), TAG(2, 4, 'Pull')], pumpkin: 'kept', first: { right: 11, cropsPulled: 4, weedsLeft: 3, asked: 0 }, last: { right: 11, cropsPulled: 4, weedsLeft: 3, asked: 0 }, tries: 1 },
+  table: { book: [{ id: 'ripe1', label: 'Ripe' }, { id: 'green-medium', label: 'Not ripe yet' }, { id: 'brown-medium', label: 'Rotten' }], first: { right: 7, wrong: 3, asked: 2 }, last: { right: 7, wrong: 3, asked: 2 }, tries: 1,
+    firstBook: [{ id: 'ripe1', label: 'Ripe' }, { id: 'green-medium', label: 'Not ripe yet' }, { id: 'brown-medium', label: 'Rotten' }], firstTries: 1 },
+  weeds: { tags: [TAG(1, 0, 'Keep'), TAG(1, 1, 'Keep'), TAG(2, 0, 'Pull'), TAG(2, 4, 'Pull')], pumpkin: 'kept', first: { right: 11, cropsPulled: 4, weedsLeft: 3, asked: 0 }, last: { right: 11, cropsPulled: 4, weedsLeft: 3, asked: 0 }, tries: 1,
+    // (backlog plan 9.2) the first run's tags (stage one tags only sunny plants) and what Digby got wrong with them, as farm/brain.js works it out
+    firstTags: [TAG(1, 6, 'Keep'), TAG(1, 7, 'Keep'), TAG(2, 6, 'Pull'), TAG(2, 7, 'Pull')],
+    firstWrong: [{ row: 3, col: 3, did: 'pull' }, { row: 3, col: 4, did: 'pull' }, { row: 3, col: 5, did: 'pull' }, { row: 4, col: 3, did: 'pull' }] },
   doctor: { acts: { A: 'treat', B: 'treat', C: 'leave', D: 'leave', E: 'leave', F: 'leave' }, added: [], first: { spread: 2, wasted: 1 }, last: { spread: 2, wasted: 1 }, tries: 1 },
   water: { saturday: [1, 3, 4, 6], uses: { weather: false, probe: false, colour: true }, sunday: [2, 3, 4], first: { well: 4, thirsty: 1, flooded: 1 }, last: { well: 4, thirsty: 1, flooded: 1 }, tries: 1 },
   harvest: { ideas: [], photos: [], first: { right: 6, thrown: 4, left: 2, rottenSent: 0 }, last: { right: 6, thrown: 4, left: 2, rottenSent: 0 }, crates: 6, tries: 1 },

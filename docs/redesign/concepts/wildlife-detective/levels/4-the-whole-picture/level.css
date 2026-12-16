@@ -149,3 +149,30 @@ html, body { background: #9bbfe2; }
 /* in a narrow window Florence's words keep at least 300 pixels; the switches and plates become narrower instead */
 @media (max-width: 1100px) { .lay { width: 136px; min-height: 58px; padding: 5px 8px 5px 6px; } .lay svg { width: 26px; height: 26px; } .datep { width: 92px; } .ringplate { width: 112px; } .labels .btn { max-width: 150px; font-size: 17px; } }
 @media (max-width: 900px), (max-height: 640px) { .tlabel { font-size: 16px; max-width: 200px; } .speech { font-size: 16px; max-width: 300px; } .ptag { font-size: 15px; } }
+
+/* ---- (backlog plan 7) the ring: dragged from anywhere inside, lifted by a click on its middle, flashed when confirmed, and its tools in the tray ---- */
+#ringsvg .fillin { pointer-events: fill; cursor: grab; }
+/* the handles grow on hover about their own middle, not about the corner of the picture (the shared hover scale moved them away from the pointer) */
+#ringsvg .grip, #ringsvg .handle { transform-box: fill-box; transform-origin: center; }
+:root #ringsvg .grip:hover, :root #ringsvg .handle:hover, :root #ringsvg .grip:active, :root #ringsvg .handle:active { scale: none !important; translate: none !important; }
+#ringsvg.lifted .fillin, #ringsvg.lifted .rim, #ringsvg.lifted .rope, #ringsvg.lifted .grip { translate: 0 -8px; }
+#ringsvg.lifted .edge { stroke-width: 16; stroke: rgba(31, 42, 68, 0.45); translate: 0 2px; filter: blur(3px); }
+#ringsvg.flash .rim { animation: ringflash 0.7s ease-out; }
+@keyframes ringflash { 0% { stroke: #fff; stroke-width: 14; } 100% { stroke: var(--c); stroke-width: 7; } }
+.ringtools { display: grid; grid-template-columns: auto auto; gap: 6px 8px; }
+.ringtools .btn.tool { min-height: 44px; padding: 4px 14px; font-size: 18px; white-space: nowrap; }
+.band .tray > .btn { white-space: nowrap; }
+.ringtools .btn.tool.pulse { animation: sizerpulse 0.6s ease-out 1; }
+@keyframes sizerpulse { 0% { scale: 1; } 40% { scale: 1.12; } 100% { scale: 1; } }
+:root #ringsvg.lifted .grip, :root #ringsvg.lifted .grip:hover { translate: 0 -8px !important; }
+
+/* (backlog plan 1.5) the evidence pile in the corner is removed from every level: it was explained nowhere. The case file holds the findings now. */
+.top .evid { display: none !important; }
+
+/* (backlog plan 7) the plain line under the four switches, and the white words over the lifted ring */
+#sw .kinds { grid-column: 1 / -1; margin: 2px 0 0; font: 700 15px/1.25 var(--ui-body); color: var(--ui-ink); }
+#sw .kinds[hidden] { display: none; }
+.liftwords { position: absolute; z-index: 30; pointer-events: none; font: 800 20px/1.2 var(--ui-display); color: #fff; width: max-content; max-width: 340px;
+  text-shadow: -1px -1px 0 #1f2a44, 1px -1px 0 #1f2a44, -1px 1px 0 #1f2a44, 1px 1px 0 #1f2a44, 0 2px 6px rgba(15, 20, 35, 0.6); }
+/* (small points, 14 Dec 2026) the instructions' ring round the four layer buttons on page 1 is a rounded box, so that it can ring them and stay on the screen */
+#ins-rings .ins-ring.wd-boxring { border-radius: 22px; }

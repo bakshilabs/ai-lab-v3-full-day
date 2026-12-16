@@ -15,7 +15,7 @@ import { THREE, mat, box, cyl, ball, rbox, group, sign, hash, canvasTex } from '
 import { farmScene, farmCamera, buildFarm } from '../../farm/farm.js';
 import { robot } from '../../farm/robots.js';
 import { person, dog, hen, cat, swallow } from '../../farm/folk.js';
-import { tomato } from '../../farm/produce.js';
+import { tomato, pepper } from '../../farm/produce.js';
 
 // the camera: the postcard's camera moved 2 metres towards the open doors, raised to a standing child's eyes and widened a little, so that
 // the doors and their light, the whole table and the three crates are in the picture (QUESTIONS.md 1)
@@ -35,10 +35,11 @@ export const LABELS = ['Ripe', 'Not ripe yet', 'Rotten'];
 export const RIBBON = { Ripe: '#c8402f', 'Not ripe yet': '#5e9a3a', Rotten: '#7a5638' };
 
 // a painted board that faces the camera: a word on paper with a ribbon of its label's colour; lit = the button yellow (only when it can be clicked)
-function wordBoard(parent, text, w, h, ribbon) {
+function wordBoard(parent, text0, w, h, ribbon) {
+  const cur = { text: text0 };   // (backlog plan 3.2) a board's words can be changed: Kit's book and crates use the same boards
   const face = canvasTex(512, Math.round(512 * h / w), () => {}, { clamp: true }), c = face.userData.canvas, H = c.height;
   const m = new THREE.MeshStandardMaterial({ map: face, roughness: 0.85 }); const board = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.02), [WOOD_D, WOOD_D, WOOD_D, WOOD_D, m, WOOD_D]); board.castShadow = true; parent.add(board);
-  const draw = (lit) => { const x = c.getContext('2d'); x.fillStyle = lit ? SUN : '#f4ecd8'; x.fillRect(0, 0, 512, H); x.strokeStyle = INK; x.lineWidth = lit ? 16 : 8; x.strokeRect(6, 6, 500, H - 12);
+  const draw = (lit) => { const text = cur.text; const x = c.getContext('2d'); x.fillStyle = lit ? SUN : '#f4ecd8'; x.fillRect(0, 0, 512, H); x.strokeStyle = INK; x.lineWidth = lit ? 16 : 8; x.strokeRect(6, 6, 500, H - 12);
     if (ribbon) { x.fillStyle = ribbon; x.fillRect(22, 24, 24, H - 48); }
     // the words as large as the board allows; a board taller than wide enough for one line puts a long name on two lines ("Not ripe / yet")
     const room = ribbon ? 410 : 460, cx = ribbon ? 278 : 256, F = (n) => `800 ${n}px Bricolage Grotesque, Georgia, serif`;
@@ -46,7 +47,7 @@ function wordBoard(parent, text, w, h, ribbon) {
     if (H / 512 > 0.42 && text.includes(' ')) { const cut = text.lastIndexOf(' '), two = [text.slice(0, cut), text.slice(cut + 1)]; let f2 = Math.round(H * 0.4); x.font = F(f2); while (Math.max(...two.map((t) => x.measureText(t).width)) > room && f2 > 30) { f2 -= 3; x.font = F(f2); } if (f2 > fs) { lines = two; fs = f2; } }
     x.font = F(fs); x.fillStyle = INK; x.textAlign = 'center'; x.textBaseline = 'middle'; lines.forEach((t, i) => x.fillText(t, cx, H / 2 + 4 + (i - (lines.length - 1) / 2) * fs * 1.02)); face.needsUpdate = true;
     m.emissive = new THREE.Color(lit ? '#6a5410' : '#000'); m.emissiveIntensity = lit ? 0.7 : 0; };
-  draw(false); return { board, draw };
+  draw(false); return { board, draw, setText: (t) => { cur.text = t; draw(false); } };
 }
 
 export function buildPlace() {
@@ -101,7 +102,7 @@ export function buildPlace() {
   // "Not ripe yet" goes on two lines. Each still stands over its own column.)
   const headings = LABELS.map((lab, i) => { const g = group(book, [-0.268, 0, 0.268][i], 0.035, -BOOK.d / 2 - 0.03); g.rotation.x = -BOOK.a;
     const wb = wordBoard(g, lab, 0.255, 0.145, RIBBON[lab]); wb.board.position.y = 0.218; for (const sx of [-1, 1]) box(g, sx * 0.08, 0, 0, 0.02, 0.155, 0.02, WOOD_D);
-    return { label: lab, group: g, board: wb.board, draw: wb.draw }; });
+    return { label: lab, group: g, board: wb.board, draw: wb.draw, setText: wb.setText }; });
   const pocketAt = emptyAt;
 
   // ---- the belt: from the control box at the near right of the table, away past Pip to the three crates ------------------------------
@@ -128,7 +129,7 @@ export function buildPlace() {
     box(base, 0, 0, -0.26, CR.w - 0.05, 2 * lift(CR.d, CR.a) - 0.02, 0.08, WOOD_D);   // the block under its back edge that tilts it
     // the crate's name, on a low board along its raised back edge, facing the child
     const nb = group(g, 0, CR.h, -CR.d / 2); nb.rotation.x = -CR.a; const wb = wordBoard(nb, lab, 0.305, 0.13, RIBBON[lab]); wb.board.position.y = 0.0;   // larger in the repair round, so it can be read; set lower on 7 Dec so that Grandad Joe's chin and chest show above it
-    g.userData.kind = 'crate'; g.rotation.x = CR.a; return { label: lab, base, group: g, slots: [], sign: nb }; });
+    g.userData.kind = 'crate'; g.rotation.x = CR.a; return { label: lab, base, group: g, slots: [], sign: nb, setText: wb.setText }; });
   // two columns of six, filled from the front row
   for (const c of crates) for (let r = 0; r < 6; r++) for (let k = 0; k < 2; k++) c.slots.push([-0.072 + k * 0.144, 0.02, 0.235 - r * 0.094]);
   // the plank "Ask Grandad Joe" stands at the right end of the table, after the three crates, in front of Grandad Joe
@@ -146,6 +147,8 @@ export function buildPlace() {
   const pip = robot(R, 'pip', { at: at(0.08, 0.36, 2.36), lamp: 'sure', mood: 'happy', emblem: null }); pip.scale.setScalar(1.35);
   const joe = person(R, 'joe', { at: at(1.42, 0, 2.8), pose: 'stand', mood: 'smile' }); joe.rotation.y = -0.7;
   const nell = person(R, 'nell', { at: at(-3.2, 0, 4.6), pose: 'stand', mood: 'smile' }); nell.rotation.y = 0.6;
+  // (backlog plan 3.2) Kit comes in with his peppers in part three; until then he is out of the picture by the doors
+  const kit = person(R, 'kit', { at: at(-3.4, 0, 4.9), pose: 'stand', mood: 'smile' }); kit.rotation.y = 0.6; kit.visible = false;
   const biscuit = dog(R, { at: at(-1.25, 0, 1.95) }); biscuit.rotation.y = -0.5;
   // hay bales in the sun by the doors, with Mog asleep on the top one
   for (const [u, y, v, ry] of [[-2.55, 0, 3.7, 0.2], [-2.0, 0, 3.95, -0.1], [-2.3, 0.45, 3.85, 0.05], [3.1, 0, 5.2, 0.3], [3.6, 0, 5.9, -0.2], [3.3, 0.45, 5.5, 0.1]]) { const b = box(R, u, y, -v, 0.85, 0.45, 0.5, STRAW, { tile: 0.5 }); b.rotation.y = ry; }
@@ -163,11 +166,11 @@ export function buildPlace() {
   for (const [u, y, v, c, k, d] of [[-1.8, 1.9, 1.4, '#ffc98a', 6, 9], [0.9, 2.2, 0.2, '#ffe1b8', 2.4, 6]]) { const l = new THREE.PointLight(c, k, d, 1.6); l.position.copy(R.localToWorld(new THREE.Vector3(u, y, -v))); s.g.add(l); }
 
   s.still = true;   // the camera never moves in this level
-  return { s, farm, R, at, lift, T, TR, CR, tray, traySlots, book, BOOK, pocketAt, pageAt, emptyAt, pockets, ext, headings, belt, beltTex, beltAt, BELT, ctrl, ctrlTop, crates, plank, plankSlots, pip, joe, nell, biscuit, mog, pepper, swallows, stand, stack };
+  return { s, farm, R, at, lift, T, TR, CR, tray, traySlots, book, BOOK, pocketAt, pageAt, emptyAt, pockets, ext, headings, belt, beltTex, beltAt, BELT, ctrl, ctrlTop, crates, plank, plankSlots, pip, joe, nell, kit, biscuit, mog, pepper, swallows, stand, stack };
 }
 
 // a tomato for the scene, from its traits in brain.js, at a size the child can tell apart (the brief asks at least 56 pixels across in the crate)
 export const TOM_SCALE = { tray: 1.6, page: 1.15, belt: 1.3, crate: 1.35 };
-export function makeTomato(parent, thing, where = 'tray') { const g = tomato(parent, thing, { scale: TOM_SCALE[where] }); g.userData.kind = 'tomato'; g.userData.thing = thing; return g; }
+export function makeTomato(parent, thing, where = 'tray') { const g = (thing.pepper ? pepper : tomato)(parent, thing, { scale: TOM_SCALE[where] }); g.userData.kind = 'tomato'; g.userData.thing = thing; return g; }
 // the order of the sixteen tomatoes in the crate to choose from: the four small ones in the front row, nearest the child, and the big ones at the back
 export const TRAY_ORDER = ['ripe-small', 'green-small', 'half-small', 'brown-small', 'ripe1', 'green-medium', 'ripe2', 'mouldy-medium', 'ripe3', 'half-medium', 'ripe4', 'brown-medium', 'ripe5', 'ripe-big', 'ripe6', 'green-big'];

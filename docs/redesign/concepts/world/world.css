@@ -1,0 +1,32 @@
+/* The shared world files' own look (docs/redesign/BACKLOG-4-6-SHARED-PLAN.md, sections 2.4 and 2.5). arrive.js and title.js add this sheet to the page themselves. */
+
+/* ---- a sign pops in: it grows past its size and settles (the stage places a sign with translate(-50%, -100%), which is kept) ---- */
+.plate.world-pop { animation: world-pop 0.45s cubic-bezier(.2, 1.6, .4, 1) both; transform-origin: 50% 100%; }
+@keyframes world-pop { 0% { transform: translate(-50%, -100%) scale(0.2); opacity: 0; } 60% { opacity: 1; } 100% { transform: translate(-50%, -100%) scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .plate.world-pop { animation: none; } }
+
+/* ---- the title beat: the game's name and one large "Start" over the cloud-covered world; nothing else on the screen ---- */
+body[data-world-title="on"] .band, body[data-world-title="on"] .press-corner, body[data-world-title="on"] .plates,
+body[data-world-title="on"] .press-title, body[data-world-title="on"] #label, body[data-world-title="on"] .world-tools { display: none !important; }
+.world-title { position: absolute; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px; pointer-events: none; }
+.world-title h1 { margin: 0; font: 800 84px/1 var(--ui-display); letter-spacing: 0.01em; color: #fff; text-align: center;
+  text-shadow: 0 4px 0 rgba(20, 28, 48, .85), 0 0 4px rgba(20, 28, 48, .75), 0 0 2px rgba(20, 28, 48, .9); }
+.world-title .world-start { pointer-events: auto; min-width: 240px; min-height: 76px; font: 800 34px/1 var(--ui-display); padding: 16px 44px 18px; border-radius: 20px; }
+@media (max-height: 700px) { .world-title h1 { font-size: 70px; } }
+
+/* ---- chapter 2 (games 7 to 12): the round signs that only tell (signs2.js) ---- */
+/* a small round mark: green with a white tick for a finished town, a quiet grey with the town's number for a later one. Never yellow and never raised.
+   The name is white words with a thin dark edge, with no box: under the pointer only, or at all times for a finished town of chapter 2 ("named") */
+.plates .plate.wround { pointer-events: auto; cursor: default; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 0; background: none; border: 0; box-shadow: none;
+  font: 800 17px/1.1 var(--ui-display); color: #fff; text-shadow: 0 2px 0 rgba(20, 28, 48, .85), 0 0 3px rgba(20, 28, 48, .7); }
+.plates .plate.wround .wr-mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font: 900 18px/1 var(--ui-display); font-style: normal; color: #fff; text-shadow: none;
+  background: var(--ui-good); border: 2px solid #fff; box-shadow: 0 0 0 2px rgba(20, 28, 48, .75); transition: transform 160ms ease-out; }
+.plates .plate.wround.later .wr-mark { width: 26px; height: 26px; font-size: 14px; background: rgba(70, 84, 104, .62); border-color: rgba(255, 255, 255, .75); box-shadow: 0 0 0 2px rgba(20, 28, 48, .35); }
+.plates .plate.wround .wr-name { visibility: hidden; white-space: nowrap; }
+.plates .plate.wround.named .wr-name, .plates .plate.wround:hover .wr-name { visibility: visible; }
+/* everything responds: under the pointer the mark grows a little; it does not lift like a button */
+.plates .plate.wround:hover .wr-mark { transform: scale(1.15); }
+@media (prefers-reduced-motion: reduce) { .plates .plate.wround .wr-mark { transition: none; } }
+/* on the world map screen in chapter 2 the towns of chapter 1 can be pressed: the round mark is then yellow and raised, with a dark tick */
+.plates .plate.wround.tap .wr-mark { width: 38px; height: 38px; font-size: 21px; color: var(--ui-ink); background: var(--ui-sun); border: 3px solid var(--ui-ink); box-shadow: 0 4px 0 var(--ui-ink); }
+.plates .plate.wround.tap { cursor: pointer; }

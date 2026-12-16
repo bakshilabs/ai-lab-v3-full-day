@@ -36,7 +36,8 @@ const watchFarewell = (f) => f.evaluate(() => { window.__c = 0; window.__t = 0; 
   new MutationObserver(() => { if (!window.__t && document.getElementById('step').textContent.includes('Robot Farm')) window.__t = performance.now(); }).observe(document.getElementById('step'), { childList: true, characterData: true, subtree: true }); });
 const farewellMs = (f) => f.evaluate(() => Math.round(window.__t - window.__c));
 const step = (f, s) => f.waitForFunction((q) => window.sky.step === q, s, { timeout: T });
-const say = (f) => f.evaluate(() => document.getElementById('say').innerText.replace(/\s+/g, ' ').trim());
+// (14 Dec 2026) Florence's reply to an answer and her hint stand on the question sheet under the answers (.dq-fb); her other words in the band (#say)
+const say = (f) => f.evaluate(() => { const q = [...document.querySelectorAll('.dq-q')].pop(), fb = q && q.querySelector('.dq-fb.is-on'); return [fb ? fb.innerText : '', document.getElementById('say').innerText].map((t) => t.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' | '); });
 
 // what is checked on every picture
 const check = (f, name) => f.evaluate(() => { const bad = [], words = [], yellow = [], view = document.getElementById('view').getBoundingClientRect(), band = document.querySelector('.band').getBoundingClientRect();
@@ -73,8 +74,10 @@ const RUNS = {
     await answer(p, f, 2); await p.waitForTimeout(1300); await save(p, f, 'sample-07-q1-meant'); console.log('   Florence:', await say(f));
     await press(p, f, 'Next question'); await step(f, 'q2'); await p.waitForTimeout(900); await save(p, f, 'sample-08-q2-asked');
     await answer(p, f, 0); await p.waitForTimeout(700); await save(p, f, 'sample-09-q2-other-hint'); console.log('   Florence:', await say(f));
-    await press(p, f, 'Try again'); await p.waitForTimeout(500); await save(p, f, 'sample-10-q2-try-again');
-    await answer(p, f, 2); await p.waitForTimeout(1300); await save(p, f, 'sample-11-q2-second-other-meant'); console.log('   Florence:', await say(f));
+    // (12 Dec 2026, shared sheet) there is no "Try again": after another answer the child may press a remaining answer or "Go on"; after a second other
+    // answer Florence shows the answer she meant herself
+    await answer(p, f, 2); await p.waitForTimeout(1600); await save(p, f, 'sample-10-q2-second-other-meant-shown'); console.log('   Florence:', await say(f));
+    if (!(await f.evaluate(() => { const q = [...document.querySelectorAll('.dq-q')].pop(); return !!(q && q.querySelector('.dq-ans.is-meant')); }))) problems.push('sample: after two other answers Florence did not show the answer she meant');
     await press(p, f, 'Next question'); await step(f, 'q3'); await p.waitForTimeout(900); await save(p, f, 'sample-12-q3-asked');
     await answer(p, f, 2); await p.waitForTimeout(700); await save(p, f, 'sample-13-q3-other-hint');
     await watchFarewell(f); await press(p, f, 'Go on'); await step(f, 'jobs'); console.log(`   "Go on" after a hint reached the farewell ${await farewellMs(f)} ms after the press`);

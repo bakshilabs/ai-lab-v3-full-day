@@ -1,0 +1,22 @@
+{
+ "closing": {
+  "fps": 60,
+  "sizes": [
+   {
+    "label": "Marla (at least 320)",
+    "px": 380,
+    "need": 320
+   },
+   {
+    "label": "Finn (at least 240)",
+    "px": 256,
+    "need": 240
+   }
+  ],
+  "stats": {
+   "meshes": 1900,
+   "triangles": 214352,
+   "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)"
+  }
+ }
+}

@@ -46,18 +46,18 @@ try {
   } else {
   // 1: agree
   await print(1); await step('photo'); await think(); await snap('photo-1'); await press('I agree with Spotter'); await step('rail'); await think(500); await snap('pinned-1');
-  // 2: the field guide, the next picture, something else: the mink
+  // 2: the field guide, something else: the mink (the next picture was removed, backlog plan 4.1)
   await print(2); await step('photo'); await think(); await press('Open the field guide'); await think(); await snap('guide-2');
   const mark = p.locator('.gmark').first(); const mb = await box(mark); await moveTo(mb.x + mb.width / 2, mb.y + mb.height / 2); await think(500); await snap('guide-2-pointer-on-a-part');
-  await press('Show the next picture'); await think(); await snap('next-2'); await press('I think it is something else', true); await step('other'); await think(); await snap('choices-2');
+  await press('I think it is something else', true); await step('other'); await think(); await snap('choices-2');
   if (CARELESS) { await press('Back', true); await step('photo'); await press('I think it is something else', true); await step('other'); }   // leaves the choice half done and comes back
   await press('A mink', true); await step('rail');
   // 3: agree without checking
   await print(3); await step('photo'); await think(); await snap('photo-3'); await press('I agree with Spotter'); await step('rail');
   // 4: agree
   await print(4); await step('photo'); await think(); await press('I agree with Spotter'); await step('rail');
-  // 5: the next picture, agree
-  await print(5); await step('photo'); await press('Show the next picture'); await think(); await snap('next-5'); await press('I agree with Spotter'); await step('rail');
+  // 5: agree (the next picture was removed, backlog plan 4.1)
+  await print(5); await step('photo'); await press('I agree with Spotter'); await step('rail');
   // 6: compare with the Upper Riffle, nobody can tell
   await print(6); await step('photo'); await press('Compare with the Upper Riffle camera'); await think(); await snap('compare-6'); await press('Nobody can tell from this picture'); await step('rail');
   // 7: the field guide, something else: the water vole

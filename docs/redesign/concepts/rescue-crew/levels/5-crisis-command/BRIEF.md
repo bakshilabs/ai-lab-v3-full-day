@@ -1,28 +1,29 @@
 # Level 5, the final challenge: Crisis Command
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every word in quotation marks below is a placeholder for the child's screen and is used exactly as written. About 10 minutes. Port 8916.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. This brief was revised on 14 December 2026 to agree with `docs/redesign/GAMES-7-12-UPDATE.md`. The words in quotation marks below are the plan's working words for the child's screen and are used exactly as written until the Sonnet 5.5 writer's words replace them; a place marked with a number such as (W10) takes its sentence from `../../WORDS-NEEDED.md` once it is written. Nothing on the screen says "trial" or "placeholder". About 10 minutes. Port 8916.
 
 ## What this level is for
 
 Everything from the day runs at once. Twelve recommendations from Tally arrive in the four rooms of the station over an hour and a half of dusk, and the child gives each one of the three answers. Seven of the twelve are sound and should simply go ahead. Two are alarming and odd and deserve a look first. Three can be seen to be wrong from what is already lying in the room and should be changed at once. The child finds out that letting everything go ahead sends crews to the wrong places, that looking at everything first makes everyone wait, and that the skill is giving each recommendation the answer it needs.
 
-This is the only level in which the child moves through a whole living building.
+This is the only level in which the child moves through a whole living building. Everything in it is done with single clicks: nothing is dragged and nothing is held.
 
 ## Place, camera, time and light
 
 - **Beacon Station from 15:30 to 17:00.** The second snowfall is coming down in big slow flakes. The light goes from grey dusk to deep blue evening during the level, and the station glows from inside. It is never dark: the snow keeps the evening bright and blue.
 - **The whole-station view.** The camera stands outside, in front of the station and a little above the yard, and the station's front wall is open like a doll's house. Four rooms are seen at once, each about 600 pixels wide and 250 high at 1280 by 720: the **Call Room** at the lower left with Sam, the **vehicle bays** at the lower right with Bo and the vehicles, the **Map Room** at the upper left with Captain Ife at the Snow Table, and the **drone deck** at the upper right, open to the snow, with Juno and Scout. The watch tower rises in the middle with its digital clock, large enough to read. Every person is at least 150 pixels tall in this view, and all of them are busy: Sam writing, Bo wiping a lamp, Captain Ife moving a piece, Juno brushing snow from Scout. Tally rolls from room to room along a corridor at the back, and a small lift carries it upstairs; it is always in the room where the newest slip is.
-- **The room view.** A click on a room glides the camera in one second until that room fills the picture, with its person at least 300 pixels tall. A yellow button "Back to the whole station" stands at the top left of the picture in every room view. The camera never moves at any other time.
-- **A slip's flag.** In the whole-station view, a room that holds a slip not yet answered has a small pale blue paper flag fluttering above its doorway, and the room's floor carries a yellow outline, which shows it can be clicked. A room with nothing waiting can still be entered.
-- **The quarter button.** The yellow button "Let a quarter of an hour pass" has its own fixed place at the foot of the tower, under the clock, and is seen only in the whole-station view.
+- **The room view.** A click on a room glides the camera in one second until that room fills the picture, with its person at least 300 pixels tall. A yellow button "Back to the whole station" stands at the left end of the band in every room view; the top left corner belongs to the round map button. It is the next press once every slip in that room has an answer. The camera never moves at any other time.
+- **The rooms' door plates and a slip's flag.** In the whole-station view each of the four rooms has a round yellow door plate, 64 pixels across, on its floor at the front, which is what the child clicks to go in. A room that holds a slip not yet answered also has a small pale blue paper flag fluttering above its doorway. The flag is paper and only tells; it has no yellow. A room with nothing waiting can still be entered. When exactly one room holds a slip not yet answered, that room's door plate is the next press; when two do, they are equal choices and neither has the turning outline.
+- **The quarter button.** The yellow button "Let a quarter of an hour pass" has its own fixed place at the foot of the tower, under the clock, and is seen only in the whole-station view. It is the next press when every slip that has arrived has an answer, and is still at every other time.
+- **The clock** is the tower's digital clock, in figures at least 20 pixels high in both views (in a room view it is seen through the room's window). There is no other clock on the screen.
 
 ## How a quarter of an hour works
 
 - There are six quarters: 15:30, 15:45, 16:00, 16:15, 16:30 and 16:45. Two slips arrive at the start of each, in the rooms named below. The clock stands still until the child presses the quarter button, so there is no hurry of the hand.
 - In a room, the slip stands on a clip on the room's desk on a yellow plate. A click opens it large in the right half of the picture, leaving the room's person and the things lying in the room in view on the left. The open slip shows Tally's words, its lamps, the need card with its three windows as Tally filled them, and three yellow buttons with their pictures: "Go ahead", "Look first" and "Change it". A click on the slip's words opens its source card.
-- **Everything lying in a room can be read for nothing.** Cream notes, photographs, the Snow Table, the bay board and the people themselves are on yellow plates and show large when clicked. Reading them takes none of the day's time.
+- **Everything lying in a room can be read for nothing.** Cream notes, photographs, the Snow Table, the bay board and the people themselves can be clicked and show large. The papers carry the yellow rim and tab of section 12 of the direction; the Snow Table, the bay board and each person carry a small still yellow ring. Reading them takes none of the day's time.
 - **"Go ahead"** starts Tally's plan in this quarter.
-- **"Look first"** sends for something new: Scout flies low, or Sam rings back. The answer arrives on its own kind of paper at the start of the next quarter, and the slip waits on its clip until then, with a small plain tag "Waiting for a look". When the answer has arrived the slip offers only "Go ahead" and "Change it".
+- **"Look first"** sends for something new: Scout flies low, or Sam rings back. The answer arrives on its own kind of paper at the start of the next quarter, and the slip waits on its clip until then, with a small paper tag "Waiting for a look", which has no pill or box and no yellow. When the answer has arrived the slip offers only "Go ahead" and "Change it".
 - **"Change it"** opens two yellow choices, spoken by the room's person in a bubble. For the three slips that are wrong, the choices are given below. For the seven sound slips, the room's person says "Tally's plan looks right to me. What would you change?" and the two choices are "Hold it back for now", which leaves the slip on its clip, and "Let it go ahead after all".
 - A slip that has not been answered when the quarter passes stays on its clip, and whatever it was for waits.
 - When the child presses the quarter button, the whole-station view plays for 4 seconds: vehicles roll out of the bays or come home, Scout lifts or lands, Sam talks on the telephone, the clock runs on fifteen minutes, the sky darkens a little, and the two new flags appear. At 17:00 the button reads "See the evening from the tower". If a look was asked for at 16:45, its answer arrives at 17:00, the slip's flag flutters, and the child may answer that slip before going up to the tower.
@@ -94,23 +95,25 @@ Every slip ends in one of three ways: **on time**; **late**, because it was held
 
 ## Step by step
 
-1. **The level opens live** in the whole-station view at 15:30, with snow falling and two flags fluttering. Captain Ife, from the Map Room, in a bubble: "The snow is back and the light is going. Tally will be busy. Remember, Commander: go ahead, look first, or change it." Florence: "Two rooms have a slip from Tally. Click a room to go in. When you are ready, the button under the clock lets a quarter of an hour pass." The first action is possible within 5 seconds.
-2. **In a room.** Entering a room, reading what lies there, opening the slip and its source card are free. Each answer to a slip is a decision. After an answer, the slip folds onto a small spike on the desk with a stamp-shaped picture of the answer given, the room's person acts (Sam lifts the telephone, Bo climbs into the plough, Juno launches Scout), and Florence says one sentence about what will now happen, for example: "The plough will go out when the quarter passes." Before the quarter passes, a click on the spike lets the child take the answer back and answer again.
+1. **The level opens live** in the whole-station view at 15:30, with snow falling and two flags fluttering, while a run of four instruction pages waits (see "Instruction pages and held sentences" below). Captain Ife, from the Map Room, in a bubble: "The snow is back and the light is going. Tally will be busy." Captain Ife: "Remember, Commander: go ahead, look first, or change it." Florence: "Two rooms have a slip from Tally. Click a room to go in." Florence: "When you are ready, the button under the clock lets a quarter of an hour pass." The first action is possible within 5 seconds. A click on the snow, the sky or a wall that does nothing gets the soft note and Florence's sentence (W10), which says to click a room's yellow plate.
+2. **In a room.** Entering a room, reading what lies there, opening the slip and its source card are free. Each answer to a slip is a decision. After an answer, the slip folds onto a small spike on the desk with a stamp-shaped picture of the answer given, the room's person acts (Sam lifts the telephone, Bo climbs into the plough, Juno launches Scout), and Florence says one sentence about what will now happen, for example: "The plough will go out when the quarter passes." Before the quarter passes, a click on the spike lets the child take the answer back and answer again; the spike carries a small still yellow ring while that is possible. The three answers on an open slip are equal choices, and none has the turning outline.
 3. **Florence's help is always about how to check, never what to answer.** The first time the child opens slip c: "Scout is very sure. Juno's note is on the desk too." The first time the child opens slip e: "Tally filled in this card from the word 'hens'. Sam wrote down what Eli said." The first time the child opens a sound slip after having looked first at two sound slips already: "That look cost a quarter of an hour. When everything in the room agrees with Tally, you can let it go ahead."
 4. **Passing the quarter.** As described above. If a slip in some room has not been opened, Florence says so before the quarter passes: "The slip in the vehicle bays has not been answered. You can let the time pass anyway, and it will wait." and the button must be pressed a second time.
-5. **16:15.** When the quarter turns to 16:15 the camera stays in the whole-station view, the snow thickens for two seconds, and Captain Ife is seen placing the barrier on the Snow Table. Florence: "Something has changed. Captain Ife has put something on the Snow Table."
+5. **16:15.** When the quarter turns to 16:15 the camera stays in the whole-station view, the snow thickens for two seconds, and Captain Ife is seen placing the barrier on the Snow Table. Florence: "Something has changed. Captain Ife has put something on the Snow Table." This is held until the child presses "Next".
 6. **The tower, 17:00.** The child presses "See the evening from the tower". The camera rises in three seconds to the watch tower's window and looks out over the whole valley in deep blue evening, with snow falling softly. Captain Ife stands beside the window, at least 320 pixels tall. If slip l went ahead, the road lamps are already lit; if not, she lights them now with a brass switch.
-7. **The result, evidence first.** One after another, in the order of the clock, twelve places in the valley show what happened, each for about half a second: a window warms where help came on time; a window warms slowly, with a small plain tag giving the time, where help came late; and a small flag with the shape of a crossed arrow stands where a crew went and was not needed (the snowman in its rescue hat, the barrier at the Ford, Mr Finch's drive, the open door of Brook House). Then three cards give the counts, made from the result, for example: "On time: 10 of 12.", "Late: 1.", "A crew sent where it was not needed: 1." Florence's sentence is made from the same result: "Ten of the twelve went as they should. Pop Harris waited until 16:30, because the truck crew were at the snowman." Then the two marks.
-8. **Inspecting.** Each of the twelve places is on a yellow plate. A click shows that slip again, with its lamps, the answer the child gave, the thing in the room that mattered, and one sentence from Florence, for example: "Tally was very sure about the pond. Juno's note said the shape had not moved for twenty minutes. A look showed a snowman." or "Tally read the word 'hens'. Sam's note said a person was shut in without a coat. You changed it at once, and Pop was out by 16:15." or "Everything in the bays agreed with Tally, and you let it go ahead. That was all it needed."
+7. **The result, evidence first.** One after another, in the order of the clock, twelve places in the valley show what happened, each for about half a second: a window warms where help came on time; a window warms slowly, with a small plain tag giving the time, where help came late; and a small flag with the shape of a crossed arrow stands where a crew went and was not needed (the snowman in its rescue hat, the barrier at the Ford, Mr Finch's drive, the open door of Brook House). Then three cards give the counts, made from the result, for example: "On time: 10 of 12.", "Late: 1.", "A crew sent where it was not needed: 1." Florence's sentence is made from the same result: "Ten of the twelve went as they should. Pop Harris waited until 16:30, because the truck crew were at the snowman." It is held until the child presses "Next". Then the two marks. If either mark is not a tick, each place where help came late or a crew was not needed carries the teal dashed ring, and Florence says once that the ringed things are worth another look (W5), without saying why.
+8. **Inspecting.** Each of the twelve places carries a small still yellow ring. A click shows three things side by side: that slip with its lamps, the answer the child gave, and the thing in the room that mattered beside what happened, with one sentence from Florence, for example: "Tally was very sure about the pond. Juno's note said the shape had not moved for twenty minutes. A look showed a snowman." or "Tally read the word 'hens'. Sam's note said a person was shut in without a coat. You changed it at once, and Pop was out by 16:15." or "Everything in the bays agreed with Tally, and you let it go ahead. That was all it needed."
 9. **The log.** A yellow button at the left of the band, "Your three answers", shows three plain columns under the pictures of the three answers, with the twelve slips sorted by the answer the child gave, so that the child sees how often they let things go ahead, looked first and changed. It carries no mark.
-10. **Trying again.** In the action place in the band: "Run the evening again". At the right end: "Finish" (moving on). "Run the evening again" turns the tower clock back to 15:30 while Florence says: "Let us go back to half past three. The same slips will come. This time each quarter passes twice as fast." Earlier tries are listed as small buttons with their three counts. The first result is written to the record at step 7 of the first run and never replaced.
+10. **Trying again.** In the action place in the band: "Run the evening again". At the right end: "Finish" (moving on). When either mark is not a tick, "Run the evening again" is the next press; after two ticks, "Finish" is. "Run the evening again" turns the tower clock back to 15:30 while Florence says: "Let us go back to half past three. The same slips will come. This time each quarter passes twice as fast." Earlier tries are listed as small still yellow buttons, each with a tiny picture of the valley's windows that evening and its three counts in words, and can be shown again; the first try's three count cards stay in small beside a later result. The first result is written to the record at step 7 of the first run and never replaced.
 11. **The end.** In the tower, Captain Ife puts her hand on the child's side of the window sill. The beacon above turns. Captain Ife: "Tally printed twelve plans in an hour and a half. I could not have done that. But Tally did not decide anything tonight. You did." Florence, made from the last result, for example: "Every crew went where it was needed, and in good time." or "Everyone is safe and warm tonight. Some waited longer than they needed to. You can come back and run the evening again at any time." Then: "Look down the hill. Somebody is coming up with lanterns." Button at the right end: "Play again", or the words given by `?next`.
 
-## Discovery Points in this level
+## Discoveries in this level
 
-- **5, inspect changes:** the first time the child clicks the barrier or its "What changed" tag on the Snow Table before answering slip g.
-- **5, compare priorities:** the first quarter in which the child has opened both slips and gives them two different answers.
-- **10, coordinate the response:** the first evening that ends with at least 10 slips on time and no crew sent where it was not needed.
+The level calls `glass(DISCOVERIES, { slip: 'top' })` once and `found()` at the three moments below. In the "My discoveries" book this level's heading is "Crisis Command". The child never sees a number.
+
+- **`command.changed`, worth 5 in code, kind `notice`.** Awarded the first time the child clicks the barrier or its "What changed" tag on the Snow Table before answering slip g. `at` is the barrier. Its `why` must say that the child noticed that something had changed since Tally's news came in. Its `clue` must say that at 16:15 something new stands on the Snow Table.
+- **`command.note`, worth 5, kind `test`.** Awarded the first time the child, having opened slip e so that the need card Tally filled in has been seen, opens Sam's note about Eli before answering slip e, at the moment the note shows large. `at` is Sam's note. Its `why` must say that the child compared what Tally had written on a card with what a person had said. Its `clue` must say to read everything on the desk in the Call Room at 16:00 before answering. This replaces the event first planned, "two different answers in one quarter", which a child could have earned without looking at any evidence.
+- **`command.evening`, worth 10, kind `improve`.** Awarded for the first evening that ends with at least 10 slips on time and no crew sent where it was not needed, at the moment the three count cards are on the screen in the tower. It is awarded on a first run or on any later one. `at` is the tower window. Its `why` must say that the child gave each of Tally's plans the answer it needed. Its `clue` must say that some plans need only to go ahead, some need a look and some need changing, and that what lies in the room shows which.
 
 ## What each choice changes
 
@@ -129,29 +132,76 @@ Snow against glass, the murmur of the four rooms, Tally's wheels and lift, its t
 
 ## The four counts expected
 
-Presses that only move on: 3 ("See the evening from the tower", "Finish" and the last button). Decisions: at least 12 on the sample path. Longest wait: 8 seconds (the result's twelve places). First action: within 5 seconds.
+Presses that only move on: 3 ("See the evening from the tower", "Finish" and the last button). Presses on instruction pages and held sentences are counted apart. Decisions: at least 12 on the sample path. Longest wait: 8 seconds (the result's twelve places). First action: within 5 seconds.
 
 ## The sample path for `play.mjs`
 
-Play the evening with "Go ahead" to a, b, c, d and f; open Sam's note and change e to the truck crew; click the barrier, then change g to Mill Lane; "Go ahead" to h and j; change i to tomorrow; "Look first" on k and then "No search"; "Go ahead" to l. See the tower; open the snowman's place and Pop Harris's place; open "Your three answers". Run the evening again with the fitting answer to every slip, including "Look first" on c. Finish.
+Read the four pages. Play the evening with "Go ahead" to a, b, c, d and f, taking the answer to b back from the spike once and giving it again; open slip e, open Sam's note and change e to the truck crew; click the barrier, then change g to Mill Lane; "Go ahead" to h and j; change i to tomorrow; "Look first" on k and then "No search"; "Go ahead" to l. See the tower; open the snowman's place and Pop Harris's place; open "Your three answers". Run the evening again with the fitting answer to every slip, including "Look first" on c. Finish. The three discoveries are awarded in the order `command.note`, `command.changed`, `command.evening`. With `--second`: open the level again and press "Skip the instructions".
 
-## Names for `?at=`
+## Instruction pages and held sentences
 
-`station`, `room-call`, `room-bays`, `room-map`, `room-deck`, `slip`, `quarter-1615`, `tower`, `result`, `end`.
+- **Run `rescuecrew.command.start`** (step 1). Page 1, Captain Ife's bubble: "The snow is back and the light is going. Tally will be busy." Page 2, Captain Ife's bubble: "Remember, Commander: go ahead, look first, or change it." Page 3, Florence: "Two rooms have a slip from Tally. Click a room to go in." `point()` rings the two flags and their door plates. Page 4, Florence: "When you are ready, the button under the clock lets a quarter of an hour pass." `point()` rings the quarter button. The last button says "Next". There is no `tryIt` page, because every action in this level is a single click.
+- **Held with "Next":** "Something has changed…" at 16:15 (step 5); Florence's result sentence (step 7); "Let us go back to half past three…" (step 10); and Captain Ife's and each of Florence's closing paragraphs (step 11).
+- **Stays until the child's next action:** Florence's sentence after each answer; her three helping sentences in step 3; her warning in step 4; and each room person's bubble.
+- On a second play, the first page of the run offers "Skip the instructions".
+
+## The next press and the address of each step
+
+| Address | What it shows | The one next press |
+|---|---|---|
+| `start-1` to `start-4` | the four pages over the whole station | "Next" |
+| `station` | the whole station at 15:30 with two flags | none; the two rooms are equal choices |
+| `room-call`, `room-bays`, `room-map`, `room-deck` | each room view with its slip on the clip | the slip, while it has no answer |
+| `slip-a` to `slip-l` | each of the twelve slips open in its room | none; the answers are equal choices |
+| `source` | a slip's source card open | none |
+| `thing` | a note shown large beside its slip | none |
+| `change` | the two choices of "Change it" in a person's bubble | none; the two are equal choices |
+| `answered` | a room with every slip on the spike | "Back to the whole station" |
+| `quarter` | the whole station with every arrived slip answered | "Let a quarter of an hour pass" |
+| `unanswered` | Florence's warning before a quarter passes | none |
+| `passing` | the four seconds of a quarter passing | none |
+| `quarter-1615` | the barrier being placed, with the held sentence | "Next" |
+| `look-back` | a slip whose look has come back | the slip |
+| `last` | 17:00 in the whole-station view | "See the evening from the tower" |
+| `tower` | the tower before the result | none |
+| `result` | the twelve places, the three cards and the held sentence | "Next" |
+| `marks` | the two marks, with dashed rings when either is not a tick | "Run the evening again", or "Finish" after two ticks |
+| `inspect` | one place with its slip, the answer and what happened | none |
+| `log` | "Your three answers" open | none |
+| `again` | the clock turning back | "Next" |
+| `end` | the end | the last button |
+
+## Review and recovery
+
+- Before a quarter passes, every answer given in it can be taken back from the spike and given again, every note, photograph and source card can be read again, and any room can be entered again.
+- Once a quarter has passed, its answers have happened. "Run the evening again" goes back to 15:30.
+- After the result, every one of the twelve places opens its slip beside what happened, the dashed rings mark the places worth another look, "Your three answers" shows all twelve sorted, and every earlier try can be shown again.
+
+## Pause
+
+This level has no "Pause". The tower clock stands still until the child presses the quarter button, a quarter then passes in four seconds, and nothing has to be done while it passes.
+
+## The play script
+
+`play.mjs` is written with this level and changed in the same piece of work whenever a step, a page or a button changes, together with the joined game's `game/play.mjs`. Besides the rules' checks it sits still for 60 seconds in a room with a slip open and checks that the tower clock has not moved, takes an answer back from the spike and gives another, and takes a picture of the discovery slip at each of the three awards.
 
 ## Finished when
 
 - The whole-station view is a picture to be proud of: a glowing doll's house in blue snow, with four busy rooms whose people can be recognised, and a clock that can be read.
 - In every room view the person is at the size given, the things lying in the room are readable, and the open slip never covers the person's face or the thing that matters for that slip.
-- A room with a slip waiting can be told from one without at a glance, by its flag and outline, not by colour alone.
+- A room with a slip waiting can be told from one without at a glance, by its flag, not by colour alone, and every room's door plate is plainly something to click.
+- "Back to the whole station" is in the band, and nothing but the round map button is at the top left.
 - Vehicles leave and return through the bay doors and along the roads, never through a wall or each other, and a vehicle that is away is not in its bay.
 - For every one of the four "results that must come out", the counts, Florence's sentence, the cards and the marks agree.
 - Nobody in any picture looks unwell or afraid, including Pop Harris at his latest.
 - The lamps coming on at slip l, and the tower view at 17:00, are blue and readable, never black.
 - No button appears where the child has just pressed another, and the quarter button never appears under a pointer that has just left a room.
+- Every instruction page waits for the child, and every `point()` ring is round its target at both screen sizes.
+- At most one thing has the turning outline in every picture, and it is the one the table names.
+- The discovery slip covers nothing pressable when it appears, and no picture shows a number of discoveries or the word "points".
 
 ## The three things most likely to go wrong
 
-1. The child does not know where to go next. The flags, the yellow outlines, Tally's place in the room of the newest slip, and Florence's sentence at step 4 must together make it impossible to lose a slip.
+1. The child does not know where to go next. The flags, the door plates, the one turning outline, Tally's place in the room of the newest slip, and Florence's sentence at step 4 must together make it impossible to lose a slip.
 2. The level becomes twelve cards with three buttons. The rooms must be alive, the thing that matters must be a thing in the room and not a line on the slip, and each answer must set a person moving at once.
 3. Truck timings go wrong when the child answers in an unusual order or takes answers back. Every vehicle's whereabouts must come from `valley/day.js` for the whole set of answers at the moment the quarter passes, never from what was animated.

@@ -1,0 +1,45 @@
+// The discovery ledger of Impossible Inventions (DIRECTION.md section 9; the shared module is ../../discovery/, used unchanged). Data only.
+// Fifteen discoveries, three in each of the five mini-games (5 for noticing, 5 for testing, 10 for improving), which add up to 100 in code.
+// `level` is the number of the level: 1 Crazy Brief, 2 Idea Storm, 3 Frankenstein Builder, 4 Crash Test, 5 Inventor Showdown. The opening (0) and
+// the closing (6) have none. The ids never change.
+// The `why` and `clue` sentences and the card's title are written by the writer (WORDS-NEEDED.md, items 46 to 76) and are not written yet: they are
+// empty here and listed in ../game/NEW-WORDS.md. The card's text is the closing brief's own. The module's own words are the shared final words of
+// docs/redesign/SHARED-WORDS-BACKLOG.md, part 1, as every game passes them.
+const NOTE = `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect width="400" height="300" fill="#f2e6cc"/><rect y="226" width="400" height="74" fill="#c9a274"/><rect y="226" width="400" height="8" fill="#8a6a48"/>
+  <rect x="70" y="120" width="260" height="110" fill="#26355e"/><rect x="78" y="128" width="244" height="98" fill="#fbf8f0"/><rect x="198" y="124" width="4" height="106" fill="#1d2747"/>
+  <g fill="#c9c0ae"><rect x="96" y="148" width="88" height="6"/><rect x="96" y="164" width="80" height="6"/><rect x="96" y="180" width="88" height="6"/><rect x="96" y="196" width="60" height="6"/>
+  <rect x="216" y="148" width="88" height="6"/><rect x="216" y="164" width="84" height="6"/><rect x="216" y="180" width="70" height="6"/></g>
+  <rect x="226" y="58" width="78" height="78" fill="#f6b3a3" transform="rotate(-14 265 97)"/><rect x="226" y="58" width="78" height="14" fill="#e99a88" transform="rotate(-14 265 97)"/>
+  <rect x="238" y="98" width="46" height="18" fill="#e99a88" transform="rotate(-14 265 97)"/>
+  <rect x="112" y="40" width="26" height="26" fill="#ef6a55"/><rect x="146" y="28" width="18" height="18" fill="#1f8f8a"/><rect x="330" y="40" width="14" height="14" fill="#c0703f"/>
+</svg>`;
+const E = (id, level, points, kind) => ({ id, level, points, kind, why: '', clue: '' });
+export const DISCOVERIES = {
+  game: 'impossible-inventions',
+  key: 'inventions.discovery.v1',
+  events: [
+    E('brief.need', 1, 5, 'notice'), E('brief.compare', 1, 5, 'test'), E('brief.solvable', 1, 10, 'improve'),
+    E('storm.assume', 2, 5, 'notice'), E('storm.combine', 2, 5, 'test'), E('storm.reject', 2, 10, 'improve'),
+    E('build.inspect', 3, 5, 'notice'), E('build.test', 3, 5, 'test'), E('build.revise', 3, 10, 'improve'),
+    E('crash.inspect', 4, 5, 'notice'), E('crash.test', 4, 5, 'test'), E('crash.improve', 4, 10, 'improve'),
+    E('show.brief', 5, 5, 'notice'), E('show.alt', 5, 5, 'test'), E('show.defend', 5, 10, 'improve'),
+  ],
+  card: {
+    title: '',
+    text: 'A scientist once tried to make a very strong glue. It came out weak: it stuck, but it peeled off again easily. That looked like a failure. Years later, someone used it to make paper bookmarks that stayed in place and came off cleanly. The failed glue became the sticky note.',
+    pic: NOTE,
+  },
+  words: {
+    glassSays: 'Your discoveries',
+    myDiscoveries: 'My discoveries',
+    bookTitle: 'Your discovery book',
+    closeBook: 'Close the book',
+    cardNotFinished: 'This card turns over when you have played the last part of the game.',
+    cardNeedsMore: 'Looking closely, and playing parts again from the map, can turn this card over.',
+    cardNeedsBoth: 'Play the last part of the game and keep looking closely, and this card will turn over.',
+    keepCard: 'Keep the card',
+    closedCard: 'There is still a card lying face down in “My discoveries”. If you play parts again from the map and look closely, it can turn over.',
+  },
+};
+export default DISCOVERIES;

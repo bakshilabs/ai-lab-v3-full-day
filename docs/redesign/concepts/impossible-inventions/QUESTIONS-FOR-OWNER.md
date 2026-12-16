@@ -2,6 +2,37 @@
 
 These are the decisions that belong to the owner. Each has the director's recommendation. If the owner does not answer, building can go ahead on the recommendation, and each one can be changed later without rebuilding a level from the start, except questions 1 and 2, which shape the whole game and are best answered before building.
 
+## New on 14 December 2026: after the plan was revised to agree with the changes to games 1 to 6
+
+The direction, the builders' rules and all seven level briefs were revised on 14 December 2026 to agree with `docs/redesign/GAMES-7-12-UPDATE.md`. Most of what changed needs no answer, because the owner has already decided it for games 1 to 6: there is a title screen with "Start" and the world map; there is one round map button and no menu; the child makes "discoveries" and never sees points; instructions are pages with "Next" and "Back"; only the next press has the turning outline; and nothing says "trial" or "placeholder". Two of the older questions below are settled by those decisions: question 8 (the Spark Tube is not built, and the shared discovery glass is used) and question 9 (the questions use the shared one sheet, and the three people no longer hold up answer boards). The last line of this file, about labelled placeholders, no longer holds.
+
+Two things truly need the owner.
+
+### A. May the hour grow by a few minutes?
+
+The first plan had about 51 minutes of play, 3 minutes on the yard map and 6 minutes for the class discussion. The title screen, the world map, and instructions that wait for "Next" add about half a minute to a minute to each level, so play is now about 55 minutes. That leaves about 2 minutes for the discussion inside the hour.
+
+**Recommendation:** let the game run to about 55 minutes of play and let the session run a few minutes over the hour, as the owner allowed for Robot Farm. The builders stamp the time at every step and report it, and where a level runs long they shorten only the passages in which the child watches. If the owner wants the hour kept exactly, the director recommends shortening Idea Storm from six ideas to five, and not removing a level.
+
+### B. May the tower keep its clock?
+
+The owner's rule is that a clock tower's clock is digital, and the yard's old water tower shows the time of the fair day in figures (9:00 in the opening, 20:30 at the prize-giving). The short rules written for games 4 to 6 say that a clock which changes no decision should be removed, including a clock that is only scenery, because children in the playtest wondered whether time mattered.
+
+**Recommendation:** keep the one clock on the tower, small, as part of the landmark, because it lets a child feel one day passing from morning to night. Nothing counts down, no sentence refers to it, and the second clock that the first plan put inside the Crash Dome has been removed. If the owner would rather have no clock at all, the tank is drawn without one and nothing else changes.
+
+### Decided by the director within the owner's rules, for the owner to know
+
+- **Florence's three questions were all replaced.** Each of the first three asked about the process in the abstract and had one sensible answer and two that no child would choose. The new ones are about what this child saw: which rule Popper's idea breaks, where the rain was written down before the test, and whose request breaks no rule on the brief. A question whose evidence is not in the child's record is left out, so some children are asked two.
+- **Nothing in the game is worked by holding the mouse button down.** In the first plan the rain fell only while the child held the valve wheel, and Tin Pickle's key was held to wind it. Both are now one click, which keeps the short rule that a level uses dragging or holding and not both. The Crash Dome keeps dragging for the slow replay, which also works by clicks.
+- **No level name says "swipe"**, so no name changes.
+- **The game ends on the world map**, where Impossible Inventions shows as finished. The yard map stays the game's home.
+
+### Points for the main session, which do not need the owner
+
+- The shared world files in `docs/redesign/concepts/world/` know only the six games of chapter 1. They need to be extended to the games of chapter 2 once, for all six of those games, before any of their openings is built. The director recommends that on the world map of chapter 2 only the six towns of chapter 2 carry a name on their sign, and that the finished towns of chapter 1 carry a tick without a name, so that the map never shows twelve labels.
+- The shared debrief code has no "Turn the page" of its own that the director could find; the closing's builder may need to build the second page of the board inside the level.
+- `WORDS-NEEDED.md` lists 76 sentences and button words for the writer.
+
 ## 1. One invention for the whole hour, or several missions?
 
 The older design briefs speak of invention missions that get stranger from round to round and of one final new mission with three rules. The newest document speaks of one invention: the child builds "a ridiculous but genuinely useful invention" and at the end defends "an invention that meets its original brief". This plan follows the newest document. The child makes one invention and follows it through all five mini-games, from a card on a board to a machine on a real building.
@@ -91,4 +122,4 @@ The Eco Town wireframes ended each hour with a few simple jobs. The newest docum
 - **Florence is never wrong.** The owner's documents have Florence generating six strange concepts, some of which hide flaws, and call the level "Judge Florence's strange concepts". In this plan a different machine, Popper, makes every idea, every claim and every wrong guess. Florence holds the brief, reads out what Popper's tickets claim, sets up the tests and reports what happened. The only other sources of trouble are a brief that the child left incomplete, which the child can mend at any time, and the rain, which nobody knew about until the test.
 - The game is mouse only and is planned for laptop and computer screens. Nothing is planned for phones, and there is no typing: the child names the invention with two reels of words.
 - Yellow is kept for things that can be clicked. Brass is drawn as copper, lantern light as warm white, and no balloon or bunting is yellow.
-- The words in every brief are the director's placeholders and are labelled as such on every screen.
+- The words in the briefs are the words for the child's screen; the ones still to be written are listed in `WORDS-NEEDED.md`. Nothing on any screen is labelled as a placeholder (owner, 8 December 2026).

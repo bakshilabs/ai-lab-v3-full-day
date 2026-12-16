@@ -147,3 +147,6 @@ html body .trial, html body .top .trial, html body #label.trial { display: none 
 /* (closing the open items, 9 December, A) the Harvest Supper sign, while it is locked or open, sets its name on two lines so that its board fits the
    free strip above the farmyard; the played tile is not changed */
 .plate.sign[data-two="1"]:not(.played) .nm { white-space: normal; width: min-content; line-height: 1.05; text-align: left; }
+
+/* the round button is 48 by 48 pixels in every game (BACKLOG-4-6-SHARED-PLAN.md, section 3.3): the kit's .btn would make it 56 pixels tall */
+.press-corner-btn.btn { min-height: 0; padding: 0; }

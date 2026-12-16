@@ -61,6 +61,8 @@ try {
   if (MODE === 'careful') { const cards = F.locator('.dq-card:not(.is-empty)'); if (await cards.count()) { const [x, y] = centre(await cards.nth(1 % await cards.count()).boundingBox()); await moveTo(x, y); await p.waitForTimeout(300); await shot('debrief-hover');
     await clickAt(x, y); await p.waitForTimeout(500); await shot('debrief-big'); await clickAt(W * 0.5, H * 0.3); await p.waitForTimeout(300); } }
   await clickText('#acts .btn', 'Turn the page');
+  // (repair pass, 14 Dec 2026) the debrief's two paragraphs stand on a page of their own, reached by "Turn the page" and left by it again
+  if (await F.locator('.wd-notesboard').count()) { await p.waitForTimeout(700); await shot('debrief-page-2'); await clickText('#acts .btn', 'Turn the page'); }
   // the page: three machine answers, each put where it belongs, with its evidence
   await waitStep('book'); await p.waitForTimeout(700); await shot('page');
   const slips = await F.evaluate(() => window.wild.slips), ev = await F.evaluate(() => window.wild.evidence);
@@ -78,11 +80,16 @@ try {
   await F.locator('.dq-q').waitFor(); await p.waitForTimeout(500); await shot('q1'); log(`q1: ${await F.evaluate(() => window.wild.said)}`);
   if (MODE === 'careless') { await clickText('#acts .btn', 'Skip the questions'); log('careless: skipped the questions'); }
   else {
-    await clickText('.dq-ans', 'Kingfisher Pool, 01:05'); await p.waitForTimeout(900); await shot('q1-meant'); log(`q1 said: ${await F.evaluate(() => window.wild.said)}`); await clickText('#acts .btn', 'Next question');
+    // (backlog plan 11, 12 Dec 2026) question 1 is three cards (Spotter's slip, the Tracker's line, a thing the child saw), the one meant is the third; question 3 is the dark photograph
+    const nth = async (k) => { const l = F.locator('.dq-ans').nth(k); await l.waitFor(); const [x, y] = centre(await l.boundingBox()); await clickAt(x, y); };
+    await nth(2); await p.waitForTimeout(900); await shot('q1-meant'); log(`q1 said: ${await F.evaluate(() => window.wild.said)}`); await clickText('#acts .btn', 'Next question');
     await p.waitForTimeout(500); await shot('q2'); await clickText('.dq-ans', 'At the Old Pipe.'); await p.waitForTimeout(700); await shot('q2-hint'); log(`q2 hint: ${await F.evaluate(() => window.wild.said)}`);
-    await clickText('#acts .btn', 'Try again'); await clickText('.dq-ans', 'At Kingfisher Pool.'); await p.waitForTimeout(1200); await shot('q2-meant'); log(`q2 said: ${await F.evaluate(() => window.wild.said)}`); await clickText('#acts .btn', 'Next question');
-    await p.waitForTimeout(500); await shot('q3'); await clickText('.dq-ans', 'Asking Buoy 3 again.'); await p.waitForTimeout(1200); await shot('q3-meant'); log(`q3 said: ${await F.evaluate(() => window.wild.said)}`); await clickText('#acts .btn', 'Go on');
+    await clickText('.dq-ans', 'At Kingfisher Pool.'); await p.waitForTimeout(1200); await shot('q2-meant'); log(`q2 said: ${await F.evaluate(() => window.wild.said)}`); await clickText('#acts .btn', 'Next question');
+    await p.waitForTimeout(500); await shot('q3'); await nth(2); await p.waitForTimeout(1200); await shot('q3-meant'); log(`q3 said: ${await F.evaluate(() => window.wild.said)}`); await clickText('#acts .btn', 'Go on');
     await p.waitForTimeout(300); await shot('thanks'); }
+  // (backlog plan 2) the fact card after the questions, and Florence's one line when a card is still face down, held with "Next"
+  for (const sel of ['.dc-keep, button:has-text("Keep the card")', '[data-instruct="hold"]']) { const l = F.locator(sel).filter({ visible: true }).first();
+    try { await l.waitFor({ state: 'visible', timeout: 8000 }); await p.waitForTimeout(800); await shot(sel.startsWith('[') ? 'card-face-down' : 'fact-card'); const [x, y] = centre(await l.boundingBox()); await clickAt(x, y); log(`pressed ${sel}`); } catch (e) { /* not shown for this record */ } }
   // the last picture: the shelf in the Hide, the rise, and the way on
   await F.waitForFunction(() => window.wild.step === 'shelf' || window.wild.step === 'rise', null, { timeout: 30000 }); await p.waitForTimeout(1500); await shot('shelf'); await p.waitForTimeout(2000); await shot('rise');
   await waitStep('end'); await p.waitForTimeout(400); await shot('last'); log(`last: ${await F.evaluate(() => window.wild.said)}`);

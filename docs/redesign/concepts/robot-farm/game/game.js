@@ -26,6 +26,8 @@ import { playPiece, isOn as musicOn, setOn as setMusic, hush, playing as musicNo
 // (docs/redesign/CLICKABLE-AND-CLUTTER.md, owner 7 Dec 2026; the shared effects are ../../pressable/, Robot Farm's use of them ../farm/click.js)
 import { cornerButton, showTitle } from '../../pressable/pressable.js';
 import { clickSetup } from '../farm/click.js';
+import { discoveries } from '../../discovery/discovery.js';
+import { DISCOVERIES } from '../farm/discoveries.js';
 
 // ---- music (DIRECTION.md section 9) ----------------------------------------------------------------------------------------------------------
 // The owner has not chosen music for Robot Farm. Until the owner does, the game reuses three of the four pieces the owner chose for Eco Town, through
@@ -71,7 +73,7 @@ const N = LEVELS.length, page = (i) => `../levels/${LEVELS[i].id}/index.html`;
 
 // ---- the words (placeholders; DIRECTION.md gives none for the map, so these are written plainly and listed in QUESTIONS.md) ----------------------
 const W = {
-  title: 'Robot Farm', next: 'Back to the farm map', nextOpening: 'Go to the farm map', back: 'Farm map', hub: 'AI Lab start page',
+  title: 'Robot Farm', next: 'Back to the farm map', nextOpening: 'Go to the farm map', back: 'Farm map', hub: 'AI Lab start page', world: 'World map',
   reset: 'Start a new game', resetAsk: 'Start again from the beginning? Your robots\' books will be cleared.', resetYes: 'Yes, start a new game', resetNo: 'No, keep my game',
   books: 'Picture books', bookPrev: 'Turn back a page', bookNext: 'Turn the page', bookClose: 'Close the book', page: (a, b) => `Page ${a} of ${b}`,
   bookOf: { pip: "Pip's book", digby: "Digby's book", fern: "Fern's book", drip: "Drip's book" },
@@ -154,11 +156,17 @@ clickSetup({ level: 'map', title: '', press: '.plate.sign.open, .plate.sign.play
 // The map itself has no corner button: "Start a new game", "AI Lab start page" and the music button are small ordinary buttons at its top
 // right (.rf-mapbtns), with their existing words; they are never the "next" press, and the signs keep clear of them (unclutter). The opening of
 // a new game fills the whole page and has no map button, as before
-const playCorner = cornerButton({ into: $('play'), buttonClass: 'btn sun', label: W.back, map: () => leave() });
+const playCorner = cornerButton({ into: $('play'), buttonClass: 'btn sun', label: W.back, says: W.back, map: () => leave() });
+// owner, 12 Dec 2026 (BACKLOG-4-6-SHARED-PLAN.md, section 3.3): the map's round globe button at the top left goes up to the world map, and "AI Lab start page"
+// is on the world map now. The globe is hidden while a level plays (.app.asleep .view .press-corner, game.css)
+const globe = cornerButton({ into: view, icon: 'world', says: W.world, label: W.world, buttonClass: 'btn sun', map: () => { if (busy || performance.now() < guardUntil) return; location.href = '../../world/index.html?from=robot'; } });   // (14 Dec 2026) a double click on the map button over a level lands on the globe in the same corner: the globe waits as the plates do
 const mapBtns = document.createElement('div'); mapBtns.className = 'rf-mapbtns'; view.append(mapBtns);
 const musicWords = () => (musicOn() ? 'Music on' : 'Music off');
 const musicBtn = btn(musicWords(), 'small', () => { setMusic(!musicOn()); musicBtn.textContent = musicWords(); });
-mapBtns.append(btn(W.reset, 'small', () => askReset()), btn(W.hub, 'small', () => { location.href = new URL('../../../../', location.href).href; }), musicBtn);
+mapBtns.append(btn(W.reset, 'small', () => askReset()), musicBtn);
+// (backlog plan 8; discovery/README.md) "My discoveries" is put first in the row by the module; the glass shows in the map's band, and the fact card
+// arrives on the map when it has just been unlocked
+const disc = discoveries(DISCOVERIES, { map: mapBtns, button: (label, kind, onClick) => btn(label, kind === 'sun' ? 'sun' : 'small', onClick), names: LEVELS.map((l) => l.name), finished: () => has(LEVELS.length - 1) });
 let titled = false;
 
 // ---- the camera of the map: a high corner in the south-west, looking north-east across the yard (DIRECTION.md section 7) -----------------------
@@ -422,7 +430,7 @@ function unclutter() { if (!map || playing >= 0) return; resize(); const r = can
   const s = M.s, save = [...s.eye]; s.eye = [...EYE]; fit();
   const P = (p) => project(p[0], p[1], p[2], r), GAP = 16;
   // the buttons and labels in the corners: a sign must never touch them
-  const hard = [...document.querySelectorAll('.top .step, .top .trial, .view .rf-mapbtns .btn')].filter((el) => el.offsetParent && el.getBoundingClientRect().width).map((el) => { const q = el.getBoundingClientRect(); return [q.left - 12, q.top - 12, q.right + 12, q.bottom + 12]; });
+  const hard = [...document.querySelectorAll('.top .step, .top .trial, .view .rf-mapbtns .btn, .view .press-corner-btn')].filter((el) => el.offsetParent && el.getBoundingClientRect().width).map((el) => { const q = el.getBoundingClientRect(); return [q.left - 12, q.top - 12, q.right + 12, q.bottom + 12]; });
   { const c = P([M.books.pos.x, M.books.pos.y, M.books.pos.z]), w = 230, h = 44; /* the plate at its widest (four books), whatever it shows now */ hard.push([c[0] - w / 2 - 10, c[1] - h - 10, c[0] + w / 2 + 10, c[1] + 10]); }
   // the places of the child's work, and where the people and robots stand
   const soft = []; const boxOf = (x0, x1, z0, z1, h) => { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; for (const x of [x0, x1]) for (const z of [z0, z1]) for (const y of [0, h]) { const q = P([x, M.F.ground(x, z) + y, z]); a = Math.min(a, q[0]); c = Math.max(c, q[0]); b = Math.min(b, q[1]); d = Math.max(d, q[1]); } return [a, b, c, d]; };
@@ -526,14 +534,14 @@ const holdForPicture =() => new Promise((go) => { if (!window.game.hold) return 
 let arrivals = 0;
 const wait = (sec) => tw(sec, () => {});
 function finishArrival(rec) { busy = false; window.game.arriving = false; if (!map) return; map.marks.set(rec, played); for (const g of Object.values(map.marks.groups)) g.scale.set(1, 1, 1); setTime(timeOf(played));
-  for (const sg of map.signs) sg.key = ''; styleSigns(map); ui({ step: W.title, say: florence(played, rec), tray: [], over: '' }); requestAnimationFrame(() => requestAnimationFrame(unclutter)); showSigns(true); guardUntil = performance.now() + 600; window.game.mapShown++; air(); music(); }
+  for (const sg of map.signs) sg.key = ''; styleSigns(map); ui({ step: W.title, say: florence(played, rec), tray: [], over: '' }); disc.refresh(); requestAnimationFrame(() => requestAnimationFrame(unclutter)); showSigns(true); guardUntil = performance.now() + 600; window.game.mapShown++; air(); music(); }
 
 // the two quiet buttons at the top right of the map
 // "AI Lab start page" goes four folders up, as City Streets and Sky Routes do; on the AI Lab site that is where the start page is expected
 // (they are now the small buttons at the top right of the map, made once at the top of this file; corner() keeps the music words up to date)
 function corner() { musicBtn.textContent = musicWords(); }
 function askReset() { if (busy) return; const a = $('ask'); a.hidden = false; a.querySelector('.row').replaceChildren(btn(W.resetYes, '', newGame), btn(W.resetNo, 'sun', () => { a.hidden = true; })); }
-function newGame() { $('ask').hidden = true; played = []; saveGame(); writeRecord(null); open(0, '', true); }
+function newGame() { $('ask').hidden = true; played = []; saveGame(); writeRecord(null); disc.reset(); open(0, '', true); }
 
 // ---- the picture books (DIRECTION.md section 7: they can be clicked on the map to see the child's own examples, page by page) -----------------------
 function bookRobots(list = played) { return ['pip', 'digby', 'fern', 'drip'].filter((r, k) => list.includes([1, 2, 3, 4][k])); }

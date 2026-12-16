@@ -55,28 +55,32 @@ export function person(parent, o = {}) {
   // the head, with a face that looks along +z
   const head = new THREE.Group(); head.position.set(0, 0.78, 0); torso.add(head);
   box(head, 0, 0.23, 0, 0.5, 0.48, 0.46, skin);
-  const eyeMat = M(INK), eyes = [];
-  for (const s of [-1, 1]) { const e = box(head, s * 0.11, 0.27, 0.235, 0.08, 0.1, 0.02, INK, eyeMat); e.castShadow = false; eyes.push(e); const glint = box(head, s * 0.11 + 0.018, 0.3, 0.246, 0.025, 0.025, 0.01, '#ffffff', G('#ffffff', 1.1)); glint.castShadow = false;
+  const eyeMat = M(INK), eyes = [], glints = [];
+  for (const s of [-1, 1]) { const e = box(head, s * 0.11, 0.27, 0.235, 0.08, 0.1, 0.02, INK, eyeMat); e.castShadow = false; eyes.push(e); const glint = box(head, s * 0.11 + 0.018, 0.3, 0.246, 0.025, 0.025, 0.01, '#ffffff', G('#ffffff', 1.1)); glint.castShadow = false; glints.push(glint);
     box(head, s * 0.11, 0.36, 0.235, 0.12, 0.03, 0.02, hair).castShadow = false; box(head, s * 0.19, 0.18, 0.234, 0.08, 0.05, 0.02, '#f2a390', M('#f0a28e')).castShadow = false; }
   box(head, 0, 0.21, 0.245, 0.06, 0.07, 0.04, skin).castShadow = false;
   const mouth = box(head, 0, 0.12, 0.236, 0.14, 0.035, 0.02, '#9a2e3a', M('#a8343e')); mouth.castShadow = false;
   if (o.glasses) { for (const s of [-1, 1]) { const f = box(head, s * 0.11, 0.27, 0.25, 0.15, 0.13, 0.01, INK, M('#2a2a33', { op: 0.6 })); f.castShadow = false; } }
   // hair and hats
   const st = o.style || 'short';
-  box(head, 0, 0.47, -0.02, 0.54, 0.12, 0.5, hair); box(head, 0, 0.3, -0.22, 0.54, 0.36, 0.08, hair);
+  // (backlog plan section 4.1) the top block of hair is 0.52 deep, so that its front stands 0.01 in front of the forehead and reads as a fringe;
+  // at 0.5 deep its front lay exactly on the forehead, and the two faces flickered between hair and skin as the head moved
+  box(head, 0, 0.47, -0.02, 0.54, 0.12, 0.52, hair); box(head, 0, 0.3, -0.22, 0.54, 0.36, 0.08, hair);
   for (const s of [-1, 1]) box(head, s * 0.26, 0.36, -0.03, 0.04, 0.2, 0.42, hair);
   if (st === 'long') { box(head, 0, 0.08, -0.22, 0.54, 0.5, 0.1, hair); for (const s of [-1, 1]) box(head, s * 0.27, 0.12, -0.05, 0.06, 0.42, 0.34, hair); }
   if (st === 'bun') box(head, 0, 0.56, -0.18, 0.22, 0.2, 0.2, hair);
   if (st === 'curly') { for (const [x, z] of [[-0.2, 0.1], [0.2, 0.1], [0, -0.1], [-0.22, -0.15], [0.22, -0.15]]) box(head, x, 0.52, z, 0.18, 0.14, 0.18, hair); }
-  if (o.hat) { box(head, 0, 0.5, -0.01, 0.56, 0.2, 0.52, o.hat); box(head, 0, 0.66, -0.01, 0.16, 0.1, 0.16, '#f2ece0'); box(head, 0, 0.42, 0.0, 0.58, 0.07, 0.54, '#f2ece0'); }
-  if (o.cap) { box(head, 0, 0.52, -0.02, 0.56, 0.14, 0.52, o.cap); box(head, 0, 0.47, 0.3, 0.42, 0.04, 0.2, o.cap); if (o.capBand) box(head, 0, 0.47, -0.02, 0.57, 0.04, 0.53, o.capBand); }
-  if (o.bakerHat) { box(head, 0, 0.6, -0.02, 0.5, 0.3, 0.46, '#fbf8f0'); box(head, 0, 0.82, -0.02, 0.6, 0.16, 0.56, '#fbf8f0'); }
+  // (backlog plan section 4.1) no block of a hat, cap or baker's hat has a face in the same place as a face of the head, of the hair or of another
+  // block of the hat: each is made a little larger than what it covers (checked for every look by a small script; see game/NOTES.md)
+  if (o.hat) { box(head, 0, 0.5, -0.015, 0.58, 0.2, 0.54, o.hat); box(head, 0, 0.66, -0.01, 0.16, 0.1, 0.16, '#f2ece0'); box(head, 0, 0.42, 0.0, 0.6, 0.07, 0.58, '#f2ece0'); }
+  if (o.cap) { box(head, 0, 0.52, -0.02, 0.58, 0.16, 0.55, o.cap); box(head, 0, 0.465, 0.3, 0.42, 0.04, 0.2, o.cap); if (o.capBand) box(head, 0, 0.47, -0.02, 0.6, 0.04, 0.57, o.capBand); }
+  if (o.bakerHat) { box(head, 0, 0.6, -0.02, 0.52, 0.3, 0.46, '#fbf8f0'); box(head, 0, 0.82, -0.02, 0.6, 0.16, 0.56, '#fbf8f0'); }
   // a lantern of copper and glass, with a warm light inside, carried in the left hand
   let lantern = null; if (o.lantern) { lantern = new THREE.Group(); lantern.position.set(0, -0.7, 0.08); lantern.scale.setScalar(1.55); LA.add(lantern); box(lantern, 0, -0.06, 0, 0.04, 0.12, 0.04, '#8a4a2a');
     box(lantern, 0, -0.18, 0, 0.26, 0.05, 0.26, '#b8683a'); box(lantern, 0, -0.5, 0, 0.28, 0.06, 0.28, '#b8683a'); box(lantern, 0, -0.34, 0, 0.2, 0.26, 0.2, AMBER, G(AMBER, 2.8)); for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(lantern, x * 0.12, -0.34, z * 0.12, 0.03, 0.28, 0.03, '#8a4a2a'); }
   const hit = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.1, 0.9), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = 1.05; root.add(hit);
   // ---- what the person does ----
-  const st8 = { wave: 0, cheer: 0, smile: 0, look: null, yaw: 0, path: null, speed: 1.2, loop: true, seg: 0, along: 0, walking: false, pose: o.pose || 'stand', phase: Math.random() * 10, blinkAt: 1 + Math.random() * 4, turn: 0 };
+  const st8 = { wave: 0, cheer: 0, smile: 0, sm: 0, ease: 1, look: null, yaw: 0, path: null, speed: 1.2, loop: true, seg: 0, along: 0, walking: false, pose: o.pose || 'stand', phase: Math.random() * 10, blinkAt: 1 + Math.random() * 4, turn: 0 };
   const P = { root, body, head, torso, arms: [LA, RA], legs: [L, R], hit, lantern, look: o, k,
     wave(sec = 2.4) { st8.wave = sec; return P; }, cheer(sec = 2.4) { st8.cheer = sec; return P; }, smile(sec = 3) { st8.smile = sec; return P; },
     look(pt) { st8.look = pt ? new THREE.Vector3(...pt) : null; return P; }, face(a) { root.rotation.y = a; st8.turn = a; return P; }, pose(n) { st8.pose = n; return P; },
@@ -87,7 +91,11 @@ export function person(parent, o = {}) {
       const ph = t + st8.phase; torso.scale.y = 1 + Math.sin(ph * 1.7) * 0.012;
       // a blink now and then
       st8.blinkAt -= dt; const bl = st8.blinkAt < 0 && st8.blinkAt > -0.12; if (st8.blinkAt < -0.12) st8.blinkAt = 2 + Math.random() * 4; for (const e of eyes) e.scale.y = bl ? 0.15 : 1;
-      mouth.scale.set(st8.smile > 0 ? 1.5 : 1, st8.smile > 0 ? 1.9 : 1, 1); if (st8.smile > 0) st8.smile -= dt;
+      // (backlog plan section 4.2) the white glints close with the eyes: they are hidden for the blink, so nothing white is left over closed eyes
+      for (const g of glints) g.visible = !bl;
+      // (backlog plan section 4.3) the mouth moves to its smiling size and back over about 0.15 seconds, not in one frame
+      const smTo = st8.smile > 0 ? 1 : 0, smStep = dt / 0.15; st8.sm = st8.sm < smTo ? Math.min(smTo, st8.sm + smStep) : Math.max(smTo, st8.sm - smStep);
+      mouth.scale.set(1 + 0.5 * st8.sm, 1 + 0.9 * st8.sm, 1); if (st8.smile > 0) st8.smile -= dt;
       // looking: the head turns towards the point, and the body a little
       let yaw = Math.sin(ph * 0.31) * 0.12, pitch = 0;
       if (st8.look) { const wp = new THREE.Vector3(); root.getWorldPosition(wp); const a = Math.atan2(st8.look.x - wp.x, st8.look.z - wp.z) - root.rotation.y; yaw = Math.atan2(Math.sin(a), Math.cos(a)); yaw = Math.max(-1.2, Math.min(1.2, yaw)); pitch = -Math.atan2(st8.look.y - (wp.y + 1.8 * k), Math.hypot(st8.look.x - wp.x, st8.look.z - wp.z)) * 0.6; }
@@ -95,7 +103,10 @@ export function person(parent, o = {}) {
       // arms
       // standing at ease: the arms hang a little away from the body and one is a little forward, the weight rests on one side,
       // and the head tilts, all slowly breathing, so that nobody stands like a post (each person has its own seed)
-      const sd = st8.phase, ease = st8.walking ? 0 : 1;
+      // (backlog plan section 4.4) ease moves between 0 (walking) and 1 (standing) over about 0.3 seconds, so the lean of the body and the tilt of
+      // the head never change in one frame when a walk starts or stops
+      const easeTo = st8.walking ? 0 : 1, easeStep = dt / 0.3; st8.ease = st8.ease < easeTo ? Math.min(easeTo, st8.ease + easeStep) : Math.max(easeTo, st8.ease - easeStep);
+      const sd = st8.phase, ease = st8.ease;
       let la = (-0.1 - 0.12 * Math.abs(Math.sin(sd * 3.1))) * ease, ra = (-0.18 - 0.2 * Math.abs(Math.sin(sd * 1.7)) + Math.sin(ph * 0.9) * 0.04) * ease, laz = 0.1 * ease, raz = -0.12 * ease;
       body.rotation.z = ease * (0.035 * Math.sign(Math.sin(sd * 2.3)) + Math.sin(ph * 0.4) * 0.012); body.rotation.x = ease * 0.03;
       head.rotation.z = ease * (0.07 * Math.sin(sd * 5.3) + Math.sin(ph * 0.5) * 0.03);
@@ -121,9 +132,9 @@ export function citizen(parent, i, o = {}) { const r = (n) => (Math.sin(i * 12.9
 // Volt, Kit's dog: a sandy dog with dark ears that wags and barks
 export function dog(parent) { const root = new THREE.Group(); parent.add(root); const g = new THREE.Group(); root.add(g); const fur = '#d9a35e', dark = '#6a4428';
   box(g, 0, 0.5, 0, 0.36, 0.34, 0.8, fur); for (const [x, z] of [[-0.12, 0.3], [0.12, 0.3], [-0.12, -0.3], [0.12, -0.3]]) box(g, x, 0.18, z, 0.1, 0.36, 0.1, fur);
-  const head = new THREE.Group(); head.position.set(0, 0.72, 0.42); g.add(head); box(head, 0, 0.08, 0.04, 0.32, 0.3, 0.32, fur); box(head, 0, 0.0, 0.24, 0.18, 0.14, 0.16, '#f0d2a8'); box(head, 0, 0.04, 0.33, 0.07, 0.06, 0.03, INK);
+  const head = new THREE.Group(); head.position.set(0, 0.72, 0.42); g.add(head); box(head, 0, 0.08, 0.04, 0.32, 0.3, 0.32, fur); box(head, 0, 0.005, 0.24, 0.18, 0.14, 0.16, '#f0d2a8'); box(head, 0, 0.04, 0.33, 0.07, 0.06, 0.03, INK);
   for (const s of [-1, 1]) { box(head, s * 0.18, 0.18, 0.0, 0.06, 0.2, 0.14, dark); box(head, s * 0.08, 0.14, 0.2, 0.05, 0.06, 0.02, INK); }
-  const collar = box(g, 0, 0.66, 0.34, 0.34, 0.06, 0.08, '#e0503a'); collar.castShadow = false;
+  const collar = box(g, 0, 0.66, 0.345, 0.34, 0.06, 0.08, '#e0503a');   // (backlog plan 4.5) the muzzle and the collar no longer share a face with the head collar.castShadow = false;
   const tail = new THREE.Group(); tail.position.set(0, 0.62, -0.4); g.add(tail); box(tail, 0, 0.12, -0.04, 0.07, 0.3, 0.07, fur).rotation.x = -0.5;
   const hit = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1, 1.1), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = 0.5; root.add(hit);
   let wag = 0, bark = 0; const phase = Math.random() * 5;

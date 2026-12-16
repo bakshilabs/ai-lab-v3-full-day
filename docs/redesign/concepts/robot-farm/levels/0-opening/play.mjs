@@ -24,7 +24,7 @@ fs.rmSync(path.join(here, out), { recursive: true, force: true }); fs.mkdirSync(
 const open = async (query) => { const p = await browser.newPage({ viewport: { width: W, height: H } }); p.setDefaultTimeout(120000);
   p.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); }); p.on('console', (m) => { if (m.type() === 'error') { errors++; console.log('CONSOLE ERROR', m.text().slice(0, 300)); } });
   await p.addInitScript(() => { try { if (!sessionStorage.getItem('played')) { localStorage.removeItem('robotfarm.v1'); sessionStorage.setItem('played', '1'); } } catch (e) { /* no record */ } });
-  await p.goto(`${URL}?fx=on&speed=${speed}${query ? '&' + query : ''}`); await p.waitForFunction(() => window.farm && window.farm.ready, null, { timeout: 120000 }); return p; };
+  await p.goto(`${URL}?fx=on&speed=${speed}${query ? '&' + query : ''}`); await p.waitForFunction(() => window.farm && (window.farm.ready || document.querySelector('.world-start')), null, { timeout: 120000 }); return p; };   // a new game first shows the shared title beat (backlog plan 2.2)
 // every word on the page that is in sight: is any of it cut by the edge of the window or of its box, or smaller than 14 pixels?
 const checkWords = (p, name) => p.evaluate(() => { const bad = [], vw = innerWidth, vh = innerHeight;
   for (const el of document.querySelectorAll('.chip, .trial, .say p, .btn, .plate, .rf-card, .rf-name')) { const st = getComputedStyle(el), r = el.getBoundingClientRect(); if (st.display === 'none' || st.visibility === 'hidden' || +st.opacity === 0 || !r.width || !el.textContent.trim()) continue;
@@ -59,6 +59,9 @@ if (single) {
 } else {
   const p = await open(''), shot = async (name, ms = 600) => { await p.waitForTimeout(ms / speed); await save(p, `${String(++n).padStart(2, '0')}-${name}`); };
   const t0 = Date.now();
+  // 0. the title beat over the clouded world: one press on "Start" parts the clouds, and the finished towns appear in turn (backlog plan 2.2)
+  if (await p.$('.world-start')) { await shot('title', 1200); const b = await (await p.$('.world-start')).boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 8 }); await p.mouse.down(); await p.waitForTimeout(70); await p.mouse.up();
+    await shot('clouds-part', 1500); await p.waitForFunction(() => window.farm.ready, null, { timeout: 120000 }); }
   // 1. the world map
   await shot('world-map', 1200);
   { const [x, y] = await where(p, 'fly'); await p.mouse.move(x, y, { steps: 8 }); await shot('fly-button-under-the-pointer', 300); }

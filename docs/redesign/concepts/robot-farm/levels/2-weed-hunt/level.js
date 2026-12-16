@@ -21,6 +21,9 @@ import { robotEye, matchCard } from '../../farm/eye.js';
 import { alive } from '../../farm/alive.js';
 import { sound, ambience } from '../../farm/farm-sound.js';
 import { get, put, first as writeFirst } from '../../farm/record.js';
+import { pages, point } from '../../../instruct/instruct.js';
+import { glass, found } from '../../../discovery/discovery.js';
+import { DISCOVERIES, INSTRUCT_WORDS } from '../../farm/discoveries.js';
 
 const PART = '2-weed-hunt', AT = QS.get('at'), NEXT = QS.get('next'), FRAMED = window.parent !== window;
 setPlace({ number: 4, town: 'Robot Farm', level: 'Weed Hunt', label: '' });   // (round 2) nothing may say "trial" or "placeholder"
@@ -53,6 +56,32 @@ const W = {
   // (proud plan H2) the three place labels shown while the pointer rests on a plant; empty until the writer's words arrive (game/NEW-WORDS.md),
   // and an empty label shows nothing
   place: { shade: 'In the oak’s shade', mud: 'In the wet mud', sun: 'In the hot sun' },
+  // backlog plan of 12 December 2026, section 4 (the words are WORDS-BACKLOG.md, items 14 to 31 and 101)
+  B: {
+    p1: 'Digby rolls along a row. For each plant, Digby either leaves it or pulls it up.',
+    p2: 'You tell Digby what to do by tagging plants. A green tag means “Keep it”, and a brown tag means “Pull it up”.',
+    p3: 'This round window shows a plant as Digby sees it, in big squares of colour. Digby compares every new plant with the plants you tagged.',
+    p3last: 'Start tagging',
+    places: { shade: 'The oak’s shade', mud: 'The wet mud', sun: 'The hot sun' },
+    keep: 'Keep it', pull: 'Pull it up',
+    line: { Keep: 'Digby will leave plants that look like this one.', Pull: 'Digby will pull up plants that look like this one.' },
+    eye: 'What Digby sees',
+    count: (n) => (n === 1 ? '1 of the 6 plants in the sun is tagged.' : `${n} of the 6 plants in the sun are tagged.`),
+    send: 'Send Digby',
+    open1: (r) => `Digby got ${r} of 18 plants right. Some of the others need a second look.`,
+    second: (n) => (n === 0 ? 'No plants need a second look.' : n === 1 ? '1 plant needs a second look.' : `${n} plants need a second look.`),
+    cardMud: (plant, closest, tag) => `Digby saw this ${plant} as a brown and green mosaic, because of the mud. The closest plant you tagged is ${closest}, tagged “${tag}”, so Digby pulled it up.`,
+    cardShade: (plant, closest, tag) => `This ${plant} is in the oak’s shade, so Digby saw it as dark. The closest plant you tagged is ${closest}, tagged “${tag}”, so Digby left it.`,
+    cardPumpkin: (closest, tag) => `This is Mina’s pumpkin seedling. The closest plant you tagged is ${closest}, tagged “${tag}”, so Digby pulled it up.`,
+    cardAsk: (plant) => `Two of your tagged plants looked equally like this ${plant}, and they had different tags, so Digby asked Kit.`,
+    stage2: (n) => `Now click plants in the wet mud and in the oak’s shade, and tag them too. You have ${n} tags left.`,
+    compare: (a, b) => `The first time, Digby got ${a} of 18 plants right. This time, Digby got ${b} of 18 plants right.`,
+    all2: 'Digby got all 18 plants right. Nothing needs a second look.',
+    some2: 'Some plants still need a second look. Click one, or change the tags and send Digby again.',
+    all1: 'Digby got all 18 plants right on the first try. You can still click any plant to see what Digby saw.',
+    lamp: 'Digby’s lamp is green when it is sure and blinking blue when it is not.',
+    start1: 'Click a plant in the hot sun, then choose “Keep it” or “Pull it up”.',   // WORDS-BACKLOG.md, added 14 December, item 2
+  },
 };
 const ART = { carrot: 'a carrot', lettuce: 'a lettuce', kale: 'kale', thistle: 'a thistle', dock: 'a dock', bindweed: 'bindweed', pumpkin: "Mina's pumpkin" };
 const NAME = { carrot: 'carrot', lettuce: 'lettuce', kale: 'kale', thistle: 'thistle', dock: 'dock', bindweed: 'bindweed', pumpkin: 'pumpkin seedling' };
@@ -151,11 +180,27 @@ const PLATE = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depth
 const plateGeo = (() => { const sh = new THREE.Shape(), w = 0.47, h = 0.43, r = 0.12; sh.moveTo(-w + r, -h); sh.lineTo(w - r, -h); sh.quadraticCurveTo(w, -h, w, -h + r); sh.lineTo(w, h - r); sh.quadraticCurveTo(w, h, w - r, h); sh.lineTo(-w + r, h); sh.quadraticCurveTo(-w, h, -w, h - r); sh.lineTo(-w, -h + r); sh.quadraticCurveTo(-w, -h, -w + r, -h);
   const g = new THREE.ExtrudeGeometry(sh, { depth: 0.035, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.01, bevelSegments: 2 }); g.rotateX(-Math.PI / 2); return g; })();
 const cells = [], byKey = new Map();
+// (backlog plan 4.3 and 4.5) the level is played in two stages: in stage one only the six sunny plants of the tagging rows and Mina's pumpkin take
+// a press, and the plants in the mud and the shade are dimmed a little; in stage two (after the first result) every plant of the tagging rows does
+let stageN = 1;
+const open = (c) => stageN === 2 || c.zone === 'sun' || c.kind === 'pumpkin';
+const DIMS = new Map();
+function dim(c, on) { c.root.traverse((m) => { if (!m.isMesh || !m.material || !m.material.color) return;
+  if (on) { if (!m.userData.undim) m.userData.undim = m.material; const key = m.material.uuid; if (!DIMS.has(key)) { const d = m.material.clone(); d.color = m.material.color.clone().multiplyScalar(0.62); DIMS.set(key, d); } m.material = DIMS.get(key); }
+  else if (m.userData.undim) { m.material = m.userData.undim; delete m.userData.undim; } }); }
+function stageLook() { for (const c of cells) if (c.taggable && c.kind !== 'pumpkin') dim(c, !open(c)); }
 // (proud plan H2) mud splashed over the lower two thirds of a plant in the mud, so that it looks brown to the child as well as to Digby
-const MUDC = new THREE.Color('#5e3f24'), MUDS = new Map();
+const MUDC = new THREE.Color('#4a301a'), MUDS = new Map();
 function splashMud(root) { root.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(root), cut = bb.min.y + (bb.max.y - bb.min.y) * 2 / 3, c = new THREE.Vector3();
   root.traverse((m) => { if (!m.isMesh || !m.material || !m.material.color) return; new THREE.Box3().setFromObject(m).getCenter(c); if (c.y > cut) return;
-    const key = m.material.uuid; if (!MUDS.has(key)) { const mm = m.material.clone(); mm.color = m.material.color.clone().lerp(MUDC, 0.72); mm.roughness = Math.min(mm.roughness ?? 1, 0.55); MUDS.set(key, mm); } m.material = MUDS.get(key); }); }
+    const key = m.material.uuid; if (!MUDS.has(key)) { const mm = m.material.clone(); mm.color = MUDC.clone(); mm.roughness = Math.min(mm.roughness ?? 1, 0.45); MUDS.set(key, mm); } m.material = MUDS.get(key); });
+  // (backlog plan 4.6) the mud must be plain at the plant's size: the lower two thirds are fully dark brown (above), three or four dark splashes
+  // lie on the upper leaves, and a brown puddle lies on the soil under the plant
+  const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), lo = bb.min.clone().applyMatrix4(inv), hi = bb.max.clone().applyMatrix4(inv), seed = Math.round((root.position.x * 7 + root.position.z * 13) * 10);
+  const n = 3 + (Math.abs(seed) % 2); for (let i = 0; i < n; i++) { const u = hash(seed + i, 71), v = hash(seed + i, 72), w = hash(seed + i, 73);
+    ball(root, lo.x + (hi.x - lo.x) * (0.2 + 0.6 * u), cut - root.position.y + (bb.max.y - cut) * (0.25 + 0.6 * v), lo.z + (hi.z - lo.z) * (0.2 + 0.6 * w), 0.045 + 0.03 * hash(seed + i, 74), MUDSPOT, { sy: 0.55 }); }
+  const p = new THREE.Mesh(new THREE.CircleGeometry(0.36, 24), MUDPOOL); p.rotation.x = -Math.PI / 2; p.scale.set(1, 0.75, 1); p.position.set(root.position.x, root.position.y + 0.035, root.position.z); s.g.add(p); }   // on the ground, so that it stays when the plant is pulled up
+const MUDSPOT = mat('#3a2412', { rough: 0.35 }), MUDPOOL = new THREE.MeshPhysicalMaterial({ color: '#4a2f18', roughness: 0.12, clearcoat: 1, envMapIntensity: 1.6 });
 function makeCell(o) {
   o.key = `${o.row}:${o.col}`; o.thing = weedPlant(o.kind, o.zone, `${o.kind}-${o.zone}-${o.key}`); o.taggable = o.row <= 2 || o.kind === 'pumpkin';
   o.gy = GY(o.x, o.z); o.root = group(s.g, o.x, o.gy, o.z); o.plant = plant(o.root, o.kind, { at: [0, 0.02, 0], mud: o.zone === 'mud', scale: o.kind === 'pumpkin' ? 2.4 : SCALE, seed: o.row * 13 + o.col * 3 + 1 });
@@ -165,7 +210,7 @@ function makeCell(o) {
   // the hole the plant leaves
   o.hole = new THREE.Mesh(new THREE.CircleGeometry(0.17, 20), mat('#24170c', { rough: 1 })); o.hole.rotation.x = -Math.PI / 2; o.hole.position.set(o.x, o.gy + 0.04, o.z); o.hole.visible = false; s.g.add(o.hole);
   if (o.taggable) { o.plate = new THREE.Mesh(plateGeo, PLATE); o.plate.position.set(o.x, o.gy + 0.012, o.z); o.plate.receiveShadow = true; s.g.add(o.plate);
-    o.hit = hitBox(s, s.g, o.x, o.gy - 0.05, o.z, 1.12, 0.75, 0.97, () => mode === 'tag' && !busy, () => clickPlant(o)); }
+    o.hit = hitBox(s, s.g, o.x, o.gy - 0.05, o.z, 1.12, 0.75, 0.97, () => mode === 'tag' && !busy && open(o), () => clickPlant(o)); }
   o.home = { y: 0, rx: 0, rz: 0, x: o.x, z: o.z }; cells.push(o); byKey.set(o.key, o); return o; }
 for (const row of [1, 2, 3, 4]) for (let c = 0; c < 9; c++) makeCell({ row, col: c, kind: KIND(row, c), zone: P.zones[c], x: COLX(c), z: ROWZ[row] });
 const pump = makeCell({ row: 3, col: 9, kind: 'pumpkin', zone: 'sun', x: PUMPX, z: ROWZ[3] });
@@ -179,9 +224,11 @@ const sticks = group(s.g, PUMPX, pump.gy, ROWZ[3]); for (let i = 0; i < 10; i++)
 
 // ---- tags, rings and flags -------------------------------------------------------------------------------------------------------------------------
 const GREEN = mat('#2f9a55', { rough: 0.45 }), PURPLE = mat('#7b3fb5', { rough: 0.45 }), WHITE = mat('#f4f1ea', { rough: 0.5 }), STICK = mat('#c9a77a', { rough: 0.8 });
-function makeTag(c, label) { const g = group(s.g, c.x + 0.43, c.gy, c.z + 0.31); cyl(g, 0, 0, 0, 0.018, 0.34, STICK); const face = group(g, 0, 0.36, 0); face.rotation.x = -1.0;
+// (backlog plan 4.2) a green stake means "Keep it" and a brown stake means "Pull it up", as the instruction pages show them
+const BROWN = mat('#7a4a24', { rough: 0.6 });
+function makeTag(c, label) { const g = group(s.g, c.x + 0.43, c.gy, c.z + 0.31); cyl(g, 0, 0, 0, 0.022, 0.34, label === 'Keep' ? GREEN : BROWN); const face = group(g, 0, 0.36, 0); face.rotation.x = -1.0;
   if (label === 'Keep') { cyl(face, 0, -0.012, 0, 0.15, 0.024, WHITE, { seg: 24 }); cyl(face, 0, -0.008, 0, 0.125, 0.028, GREEN, { seg: 24 }); }
-  else { box(face, 0, -0.012, 0, 0.28, 0.024, 0.28, WHITE); box(face, 0, -0.008, 0, 0.23, 0.028, 0.23, PURPLE); }
+  else { box(face, 0, -0.012, 0, 0.28, 0.024, 0.28, WHITE); box(face, 0, -0.008, 0, 0.23, 0.028, 0.23, BROWN); }
   g.userData.kind = 'sign'; return g; }
 const RED = new THREE.MeshBasicMaterial({ color: '#d8343a' }), RING = new THREE.TorusGeometry(0.52, 0.028, 8, 48);
 function makeRing(c) { const g = group(s.g, c.x + 0.12, c.gy + 0.06, c.z); const r = new THREE.Mesh(RING, RED); r.rotation.x = -Math.PI / 2; g.add(r);
@@ -201,12 +248,17 @@ const barrow = group(s.g, -24.2, GY(-24.2, 23.5), 23.5, 0.3); { const B = mat('#
 const cart = group(s.g, 0, 0, 0); { const B = mat('#b08452', { tex: 'planks', rough: 0.85 }); box(cart, 0, 0.14, 0, 0.62, 0.26, 0.5, B); for (const sz of [-1, 1]) cyl(cart, sz * 0.33, 0.1, 0, 0.1, 0.05, mat('#2a2b30', { rough: 0.8 }), { rz: Math.PI / 2 }); box(cart, 0.45, 0.2, 0, 0.3, 0.03, 0.03, mat('#888', { metal: 0.6 })); for (let i = 0; i < 5; i++) plant(cart, ['thistle', 'dock', 'bindweed', 'thistle', 'bindweed'][i], { at: [-0.18 + (i % 3) * 0.17, 0.3, -0.12 + Math.floor(i / 3) * 0.22], scale: 1.1, seed: 90 + i }); } cart.visible = false; cart.userData.kind = 'crate';
 
 // ---- the robot's eye and the match card ---------------------------------------------------------------------------------------------------------------
-const eye = robotEye(view, { robot: 'digby', corner: 'bottom-right' });
+const eye = robotEye(view, { robot: 'digby', corner: 'bottom-right', title: W.B.eye });
 const card = matchCard(view, { robot: 'digby' });
 // In the tagging step the robot's eye sits in Florence's band, beside the tag counter, so that nothing covers the field; in the row view it
 // sits at the top right of the picture.
 function eyeCorner(where) { const band = document.querySelector('.band');
-  if (where === 'band' && band) { if (eye.el.parentNode !== band) band.append(eye.el); Object.assign(eye.el.style, { top: '50%', bottom: 'auto', right: '218px', transform: 'translateY(-50%) scale(0.72)', transformOrigin: 'right center' }); return; }
+  // (small points, 14 Dec 2026) in the band the caption "What Digby sees" keeps at least 10 pixels clear of the bottom of the screen: the window stands 2 pixels
+  // higher, and the caption sits 2 pixels under the window (it was 6) with its line 21 pixels high (it was 25; the words stay 20 pixels). The window stays at full size.
+  const name = eye.el.querySelector('.rf-name'), inBand = where === 'band' && !!band;
+  if (name) Object.assign(name.style, inBand ? { marginTop: '2px', lineHeight: '21px' } : { marginTop: '', lineHeight: '' });
+  // (backlog plan 4.3) in the band the window is at full size, at the band's right end, from the start of the level
+  if (inBand) { if (eye.el.parentNode !== band) band.append(eye.el); Object.assign(eye.el.style, { top: '2px', bottom: 'auto', left: 'auto', right: '16px', transform: 'none', transformOrigin: 'right center', display: '' }); return; }
   if (eye.el.parentNode !== view) view.append(eye.el);
   Object.assign(eye.el.style, { transform: '', transformOrigin: '' }, where === 'top' ? { top: '64px', bottom: 'auto', right: '16px' } : { top: 'auto', bottom: '16px', right: '16px' }); }
 const condOf = (c) => ({ mud: c.zone === 'mud', shade: c.zone === 'shade' });
@@ -238,6 +290,8 @@ function scanPose() { return layout().pose; }
 function rowPose() { const dx = dig.position.x, rz = dig.position.z, gy = GY(dx, rz); return { eye: [dx + 1.3, gy + 0.86, rz + 2.25], at: [dx - 0.3, gy + 0.62, rz - 0.3], fov: 47 }; }
 // the end: the east end of the field, Digby rolling out with its cart, Mina by her pumpkin
 const ENDX0 = -25.3, ENDZ = 19.45;
+// (backlog plan 4.4) the first sight of a result: the muddy end of the test rows, where the pulled crops lie
+function mudPose() { const x = COLX(4), z = (ROWZ[3] + ROWZ[4]) / 2, gy = GY(x, z), d = 5.2; return { eye: [x + 0.6, gy + d * Math.sin(PITCH), z + d * Math.cos(PITCH)], at: [x, gy, z], fov: 42 }; }
 function endPose() { const gy = GY(-24.4, 19.5); return { eye: [-22.2, gy + 0.95, 21.55], at: [-24.4, gy + 0.62, 19.15], fov: 48 }; }
 let camFn = scanPose, camFrom = null, camK = 1;
 const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
@@ -295,9 +349,14 @@ function outcome(map) { const book = tagList(map), out = new Map();
 const markOf = (n) => (n === 0 ? 'g' : n <= 2 ? 'f' : 'p');
 
 // ---- the band ---------------------------------------------------------------------------------------------------------------------------------------------
-const counter = document.createElement('div'); counter.className = 'count';
+const counter = document.createElement('div'); counter.className = 'count'; counter.dataset.told = 'picture';
 const sayNow = (ps) => { says(ps); };
-function tagTray() { counter.textContent = W.tagsLeft(12 - tags.size); setTray([counter]); }
+// (backlog plan 4.3) the count is a plain line of words in the field, not in the band: in stage one it counts the six sunny plants of the tagging
+// rows, in stage two the tags left; the band's tray stays empty, and Digby's window stands at the band's right end
+const SUN6 = () => cells.filter((c) => c.row <= 2 && c.zone === 'sun' && c.kind !== 'pumpkin');
+const sunTagged = () => SUN6().filter((c) => tags.has(c.key)).length;
+const stage2Tagged = new Set();
+function tagTray() { counter.textContent = stageN === 1 ? W.B.count(sunTagged()) : W.tagsLeft(12 - tags.size); if (counter.parentNode !== hud) hud.append(counter); counter.style.display = mode === 'tag' ? '' : 'none'; setTray([]); }
 
 // ---- things over the picture: bubbles, buttons, stakes ---------------------------------------------------------------------------------------------
 const hudEl = (cls, html = '') => { const e = document.createElement('div'); e.className = cls; e.innerHTML = html; hud.append(e); return e; };
@@ -313,15 +372,23 @@ function hideBubble() { if (bubble) bubble.remove(); bubble = null; bubbleFor = 
 const v3 = new THREE.Vector3();
 function projectTo(p) { v3.copy(p).project(cam); return [(v3.x + 1) / 2 * view.clientWidth, (1 - v3.y) / 2 * view.clientHeight]; }
 
-const tagSvg = (k) => (k === 'Keep' ? '<svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="#2f9a55" stroke="#1f2a44" stroke-width="2.5"/></svg>' : '<svg viewBox="0 0 26 26"><rect x="3" y="3" width="20" height="20" rx="2" fill="#7b3fb5" stroke="#1f2a44" stroke-width="2.5"/></svg>');
+// the two tags as pictures (backlog plan 4.2): a green stake with a plant standing beside it, and a brown stake with a plant lying on the soil
+const tagSvg = (k) => (k === 'Keep'
+  ? '<svg viewBox="0 0 48 40"><rect x="0" y="33" width="48" height="7" rx="2" fill="#7a5532"/><rect x="8" y="6" width="6" height="28" rx="1" fill="#2f9a55" stroke="#1f2a44" stroke-width="2"/><circle cx="11" cy="7" r="6" fill="#2f9a55" stroke="#1f2a44" stroke-width="2"/><path d="M33 33 V18" stroke="#2c6b2c" stroke-width="3"/><ellipse cx="28" cy="18" rx="6" ry="4" fill="#4caf50" stroke="#1f2a44" stroke-width="1.5"/><ellipse cx="38" cy="15" rx="6" ry="4" fill="#4caf50" stroke="#1f2a44" stroke-width="1.5"/><ellipse cx="33" cy="10" rx="4" ry="5" fill="#5cc160" stroke="#1f2a44" stroke-width="1.5"/></svg>'
+  : '<svg viewBox="0 0 48 40"><rect x="0" y="33" width="48" height="7" rx="2" fill="#7a5532"/><rect x="8" y="6" width="6" height="28" rx="1" fill="#7a4a24" stroke="#1f2a44" stroke-width="2"/><rect x="5" y="2" width="12" height="10" rx="1" fill="#7a4a24" stroke="#1f2a44" stroke-width="2"/><path d="M22 31 H40" stroke="#2c6b2c" stroke-width="3"/><ellipse cx="42" cy="28" rx="5" ry="4" fill="#4caf50" stroke="#1f2a44" stroke-width="1.5"/><ellipse cx="36" cy="26" rx="5" ry="3.5" fill="#4caf50" stroke="#1f2a44" stroke-width="1.5"/><circle cx="22" cy="31" r="3" fill="#5a3a22"/></svg>');
 let chooser = null, sendBtn = null, send4Btn = null;
 function closeChooser() { if (chooser) chooser.remove(); chooser = null; chosen = null; pickRing.visible = false; }
 function openChooser(c) { closeChooser(); hideBubble(); chosen = c; pickRing.position.set(c.x, c.gy + 0.07, c.z); pickRing.visible = true;
-  const has = tags.get(c.key); chooser = hudEl('choose');
-  const mk = (label, html, fn, role) => { const b = btn('', 'sun', fn); b.innerHTML = html; b.dataset.role = role; chooser.append(b); return b; };
-  if (!has) { mk('Keep', `${tagSvg('Keep')}<span>${W.keep}</span>`, () => setTag(c, 'Keep'), 'keep'); mk('Pull', `${tagSvg('Pull')}<span>${W.pull}</span>`, () => setTag(c, 'Pull'), 'pull'); }
-  else { mk('change', `${tagSvg(has === 'Keep' ? 'Pull' : 'Keep')}<span>${W.changeTag}</span>`, () => setTag(c, has === 'Keep' ? 'Pull' : 'Keep'), 'changeTag'); mk('away', `<span>${W.takeAway}</span>`, () => setTag(c, null), 'takeAway'); }
-  placeChooser(); }
+  // (backlog plan 4.3) two large buttons, each with its picture and its words, and under them one line that says what Digby will do with plants
+  // that look like this one; the line follows the button under the pointer, or the tag the plant already has. A tagged plant shows the same two
+  // buttons (its own tag marked) and "Take the tag away": that is the undo.
+  const has = tags.get(c.key); chooser = hudEl('choose big'); const row = document.createElement('div'); row.className = 'crow'; chooser.append(row);
+  const line = document.createElement('p'); line.className = 'cline'; line.dataset.told = 'picture'; chooser.append(line);
+  const lineFor = (k) => { line.textContent = k ? W.B.line[k] : ''; line.style.visibility = k ? '' : 'hidden'; };
+  const mk = (html, fn, role, k) => { const b = btn('', 'sun wh-nonext', fn); b.innerHTML = html; b.dataset.role = role; if (k) { b.addEventListener('pointerenter', () => lineFor(k)); b.addEventListener('pointerleave', () => lineFor(has)); } row.append(b); return b; };
+  const kb = mk(`${tagSvg('Keep')}<span>${W.B.keep}</span>`, () => (has === 'Keep' ? closeChooser() : setTag(c, 'Keep')), 'keep', 'Keep'), pb = mk(`${tagSvg('Pull')}<span>${W.B.pull}</span>`, () => (has === 'Pull' ? closeChooser() : setTag(c, 'Pull')), 'pull', 'Pull');
+  if (has) { (has === 'Keep' ? kb : pb).classList.add('on'); const aw = btn(W.takeAway, 'wh-nonext away', () => setTag(c, null)); aw.dataset.role = 'takeAway'; row.append(aw); }
+  lineFor(has); placeChooser(); }
 // the buttons sit in the strip under the rows, below the chosen plant's column, so that they never cover a plant, a tag or the pumpkin
 function placeChooser() { if (!chooser || !chosen) return; const l = LAY || layout(), cw = chooser.offsetWidth || 250, ch = chooser.offsetHeight || 56;
   const x = l.at(chosen.x, ROWZ[1] + P.dz / 2)[0], top = l.at(chosen.x, ROWZ[1] + P.dz / 2)[1] + 6, maxRight = l.w - 8;
@@ -331,7 +398,7 @@ function placeChooser() { if (!chooser || !chosen) return; const l = LAY || layo
   chooser.style.left = `${left}px`; chooser.style.top = `${Math.round(Math.min(top, l.h - ch - 6))}px`; }
 
 // ---- tagging ------------------------------------------------------------------------------------------------------------------------------------------------
-function clickPlant(c) { if (mode !== 'tag' || busy) return; card.hide();
+function clickPlant(c) { if (mode !== 'tag' || busy || !open(c)) return; card.hide();
   if (!tags.has(c.key) && tags.size >= 12) { sayNow([W.full]); beep(300, 0.12); return; }
   if (chosen === c) { closeChooser(); return; }
   beep(560 + 20 * tags.size, 0.07); sound('rustle', { gain: 0.5 }); wobble(c); openChooser(c); if (c.kind === 'pumpkin') minaLine(); }
@@ -343,8 +410,10 @@ function setTag(c, label) { if (mode !== 'tag' || busy || chosen !== c) return; 
   decided(`${c.key} ${before || '-'} -> ${label || '-'}`);
   // Digby rolls to the row in its margin, looks along it, and the robot's eye shows the plant as Digby sees it
   digLook(c); if (label) { eye.el.style.display = ''; eye.unsure(false); eye.show(c.thing, condOf(c)); }
+  if (label && stageN === 2 && c.zone !== 'sun') stage2Tagged.add(c.key);
   if (label && (label === 'Keep') !== !!c.thing.crop) showBubble('kit', W.sure); else hideBubble();
-  tagTray(); if (tags.size >= 3) { if (!sendBtn) setTimeout(() => { if (mode === 'tag' && !sendBtn && tags.size >= 3) showSend(); }, 600); sayNow([W.canSend]); } else { if (sendBtn) { sendBtn.remove(); sendBtn = null; } }
+  // (backlog plan 4.3) "Send Digby" shows from the first tag; it has the turning outline once four of the six sunny plants are tagged (stage one)
+  tagTray(); if (tags.size >= 1) { if (!sendBtn) showSend(); } else { if (sendBtn) { sendBtn.remove(); sendBtn = null; } }
   setTimeout(() => { if (bubbleFor === W.sure) hideBubble(); }, 2600); }
 // a plant sways (seen from the side) and turns a little on its stem (seen from above), so that it answers in both views
 function wobble(c) { c.plant.userData.wob = 1.2; if (!c.pulled) c.twist = 1; }
@@ -353,7 +422,7 @@ let digTarget = null;
 function digLook(c) { const z = c.row === 1 || c.row === 2 ? ROWZ[3] + 0.35 : ROWZ[3]; digTarget = { z, look: [c.x, c.gy + 0.2, c.z] }; dig.parts.scanner(true); sound('digby', { gain: 0.6 }); setTimeout(() => dig.parts.scanner(false), 900); }
 let minaSaid = false;
 function minaLine() { hideBubble(); showBubble('mina', W.mina); minaSaid = true; mina.face('open'); setTimeout(() => mina.face('smile'), 1600); }
-function showSend() { sendBtn = btn(W.send3, 'sun sendBtn', () => sendDigby(3)); sendBtn.dataset.role = 'send3'; hud.append(sendBtn); sendBtn.style.width = '150px'; sendSpot = null; placeSend(); }
+function showSend() { sendBtn = btn(W.B.send, 'sun sendBtn', () => sendDigby(3)); sendBtn.dataset.role = 'send3'; hud.append(sendBtn); sendBtn.style.width = '150px'; sendSpot = null; placeSend(); }
 // The two send buttons each keep one place, worked out once when the button appears (and again if the window changes size): the first place
 // in their list where the button covers none of Digby, Kit, Mina or a yellow plate. The first button tries the left end of the third row,
 // beside Digby, then the bottom left corner; the second tries the bottom right, then the bottom left.
@@ -370,6 +439,9 @@ function freeSpot(el, spots, withPlates) { const vr = view.getBoundingClientRect
 function placeSend() { const w = view.clientWidth + view.clientHeight * 10000; if (w !== spotW) { spotW = w; sendSpot = send4Spot = null; }
   if (sendBtn) { if (!sendSpot) { const l = LAY || layout(); sendSpot = freeSpot(sendBtn, [() => ({ left: '8px', top: `${Math.max(74, Math.round(l.at(XW, ROWZ[4] - 1.2)[1] - sendBtn.offsetHeight / 2))}px` }), () => { const d = screenBoxOf(dig); return { left: '8px', top: `${Math.round(Math.max(74, d ? d[3] + 8 : 74))}px` }; }, { left: '8px', bottom: '8px' }], true); }
     Object.assign(sendBtn.style, { left: 'auto', right: 'auto', top: 'auto', bottom: 'auto' }, sendSpot); }
+  // the count of tagged plants never lies under "Send Digby": when the button stands at the bottom left, the count moves to its right
+  { const vr = view.getBoundingClientRect(), sb = sendBtn && sendBtn.isConnected ? sendBtn.getBoundingClientRect() : null, cb = counter.getBoundingClientRect();
+    const hit = sb && sb.width && cb.width && sb.bottom > cb.top - 4 && sb.top < cb.bottom + 4; const want = hit ? `${Math.round(sb.right - vr.left + 14)}px` : '16px'; if (counter.style.left !== want) counter.style.left = want; }
   if (send4Btn && camK >= 1) { if (!send4Spot) send4Spot = freeSpot(send4Btn, [{ right: '16px', bottom: '16px' }, { left: '16px', bottom: '16px' }, { right: '16px', bottom: '96px' }], false);
     Object.assign(send4Btn.style, { left: 'auto', right: 'auto', top: 'auto', bottom: 'auto' }, send4Spot); } }
 
@@ -377,7 +449,7 @@ function placeSend() { const w = view.clientWidth + view.clientHeight * 10000; i
 let cur = null;   // the run under way: { tags, o (outcome), fast }
 async function sendDigby(row) {
   if (row === 3) { if (mode !== 'tag' || busy || tags.size < 1) return; closeChooser(); hideBubble(); card.hide(); if (sendBtn) { sendBtn.remove(); sendBtn = null; }
-    const me = ++flow; mode = 'run'; busy = true; live(false); farmStep('row3'); fast = runs > 0; cur = { tags: new Map(tags), o: outcome(tags), fast }; resetField();
+    const me = ++flow; mode = 'run'; busy = true; live(false); farmStep('row3'); counter.style.display = 'none'; point(null); for (const pl of placeEls) pl.style.display = 'none'; fast = runs > 0; cur = { tags: new Map(tags), o: outcome(tags), fast }; resetField();
     sayNow([W.watch, ...(fast ? ['This time Digby goes twice as fast.'] : [])]); setTray([]); eye.el.style.display = ''; eyeCorner('top'); eye.clear();
     // the camera drops to the row view in two seconds while Digby moves to the start of the third row and Kit and Mina come to walk beside it
     for (const c of TAGGABLE) c.plate.visible = false;
@@ -389,7 +461,8 @@ async function sendDigby(row) {
     await workRow(3, me); if (me !== flow) return;
     // after the third row: Digby goes round to the start of the fourth row, and the second button waits at the bottom right
     await digbyTo(XW - 0.9, ROWZ[4], 0.7 * K()); if (me !== flow) return;
-    send4Btn = btn(W.send4, 'sun sendBtn send4', () => sendDigby(4)); send4Btn.dataset.role = 'send4'; send4Spot = null; hud.append(send4Btn); mode = 'mid'; busy = false; live(true); farmStep('row4'); return; }
+    // (backlog plan 4.3) Digby works both test rows with one press: it goes straight on to the fourth row
+    farmStep('row4'); await workRow(4, me); if (me !== flow) return; await showResult(me, true); return; }
   if (row === 4) { if (mode !== 'mid' || busy) return; const me = ++flow; busy = true; mode = 'run'; live(false); if (send4Btn) { send4Btn.remove(); send4Btn = null; }
     await workRow(4, me); if (me !== flow) return; await showResult(me, true); }
 }
@@ -431,7 +504,7 @@ let minaHolds = null;
 // ---- the result ----------------------------------------------------------------------------------------------------------------------------------------
 let stakesEl = null, marksEl = null, triesEl = null;
 function clearMarks() { for (const c of cells) { if (c.ring) { s.g.remove(c.ring); c.ring = null; } if (c.flag) { s.g.remove(c.flag); c.flag = null; } if (c.why) { c.why.mesh.parent.remove(c.why.mesh); s.picks.splice(s.picks.indexOf(c.why), 1); c.why = null; } if (c.whyPlate) { s.g.remove(c.whyPlate); c.whyPlate = null; } }
-  if (stakesEl) stakesEl.remove(); if (marksEl) marksEl.remove(); stakesEl = marksEl = null; }
+  if (stakesEl) stakesEl.remove(); if (marksEl) marksEl.remove(); stakesEl = marksEl = null; point(null); if (lookLine) lookLine.style.display = 'none'; if (firstRing) firstRing.style.display = 'none'; }
 function resetField() { clearMarks(); for (const c of cells) { c.pulled = false; c.hole.visible = false; c.roots.visible = false; c.root.position.set(c.x, c.gy, c.z); c.root.rotation.set(0, 0, 0); } minaHolds = null; }
 // shows a run's outcome on the field at once (for an earlier try, ?at=, and after the rise)
 function lay(o) { for (const c of [...TEST, pump]) { const d = o.out.get(c.key); if (!d) continue; if (d.act === 'pull') { c.pulled = true; c.hole.visible = true; c.roots.visible = true; layDown(c); } else { c.pulled = false; c.hole.visible = false; c.roots.visible = false; c.root.position.set(c.x, c.gy, c.z); c.root.rotation.set(0, 0, 0); } if (d.act === 'ask' && !c.flag) c.flag = makeFlag(c); } }
@@ -444,15 +517,20 @@ async function showResult(me, fresh) {
   const kTo = KIT_RES.clone(), mTo = MINA_RES.clone();
   dig.position.set(XW - 0.9, GY(XW - 0.9, ROWZ[3]), ROWZ[3]);
   // repair, 8 Dec (proud test, round 1): wait for Kit and Mina's walk as well as the camera before they are set at the edge of the field
-  if (fresh) { const walk = tw(2, (k) => { kit.position.lerpVectors(kFrom, kTo, ease(k)); mina.position.lerpVectors(mFrom, mTo, ease(k)); kit.position.y = GY(kit.position.x, kit.position.z); mina.position.y = GY(mina.position.x, mina.position.z); }); await Promise.all([camTo(scanPose, 2), walk]); if (me !== flow) return; }
+  if (fresh) { const walk = tw(2, (k) => { kit.position.lerpVectors(kFrom, kTo, ease(k)); mina.position.lerpVectors(mFrom, mTo, ease(k)); kit.position.y = GY(kit.position.x, kit.position.z); mina.position.y = GY(mina.position.x, mina.position.z); });
+    lay(cur.o); await Promise.all([camTo(mudPose, 2), walk]); if (me !== flow) return;
+    eye.clear(); eye.el.style.display = 'none'; sayNow([firstWords(cur.o.res)]); await tw(2.4, () => {}); if (me !== flow) return;
+    await camTo(scanPose, 1.6); if (me !== flow) return; }
   else { camFn = scanPose; camK = 1; kidsToEdge(); }
   kidsToEdge();
   const { res, out, book } = cur.o;
   if (fresh) { runs++; tries.push({ tags: new Map(cur.tags), o: cur.o }); shown = tries.length - 1; if (!firstRes) { firstRes = { right: res.right, cropsPulled: res.cropsPulled, weedsLeft: res.weedsLeft, asked: res.asked }; writeFirst('weeds', firstRes); } save(); }
   // the evidence: rings round what Digby got wrong (each can be clicked), the flags where it asked
   lay(cur.o);
-  for (const c of [...TEST, pump]) { const d = out.get(c.key); const wrong = d.act === 'pull' ? !!c.thing.crop : d.act === 'keep' ? !c.thing.crop : false;
-    if (wrong) { c.ring = makeRing(c); c.whyPlate = new THREE.Mesh(plateGeo, PLATE); c.whyPlate.scale.set(1.05, 1, 1.12); c.whyPlate.position.set(c.x + 0.12, c.gy + 0.012, c.z); s.g.add(c.whyPlate);
+  // (backlog plan 4.4) a teal dashed ring (rule F3) round each plant that Digby treated wrongly or asked about, and no red; each can be pressed
+  looks.clear(); seenWrong.clear();
+  for (const c of [...TEST, pump]) { const d = out.get(c.key); const wrong = d.act === 'pull' ? !!c.thing.crop : d.act === 'keep' ? !c.thing.crop : d.act === 'ask';
+    if (wrong) { looks.add(c); c.whyPlate = new THREE.Mesh(plateGeo, PLATE); c.whyPlate.scale.set(1.05, 1, 1.12); c.whyPlate.position.set(c.x + 0.12, c.gy + 0.012, c.z); s.g.add(c.whyPlate);
       // a flat box, so that in the tilted view the box of a nearer plant never stands up over the one behind it
       c.why = hitBox(s, s.g, c.x + 0.12, c.gy - 0.05, c.z, 1.12, 0.22, 0.98, () => mode === 'result' && !busy, () => inspect(c)); } }
   live(true); busy = false;
@@ -462,12 +540,32 @@ async function showResult(me, fresh) {
   placeStakes(); sound('knock', { gain: 0.5 });
   // a fresh result comes in stake by stake; an earlier try shown again comes at once
   if (fresh) { await tw(0.9 * K(), () => {}); if (me !== flow) return; }
-  eye.clear(); eye.el.style.display = 'none'; sayNow([countWords(res)]);
+  eye.clear(); eye.el.style.display = 'none'; sayNow([resultWords(res)]); ringsNow();
   if (fresh) { await tw(0.9 * K(), () => {}); if (me !== flow) return; }
   marksEl = hudEl('marks'); [[W.marks[0], markOf(res.cropsPulled)], [W.marks[1], markOf(res.weedsLeft)]].forEach(([t, m], i) => { const e = document.createElement('div'); e.className = 'markrow'; e.style.animationDelay = `${i * 0.2 / SPEED}s`; e.innerHTML = `<span>${t}</span><i class="mark ${m}">${{ g: '✓', f: '–', p: '✕' }[m]}</i>`; marksEl.append(e); toys.label(e); });
   placeStakes(); if (res.cropsPulled === 0 && res.weedsLeft === 0) chime(); else beep(520, 0.1);
-  const wrongN = [...TEST, pump].filter((c) => c.ring).length; sayNow([countWords(res), ...(wrongN ? [W.inspect] : [])]);
-  resultTray(); }
+  sayNow([resultWords(res)]); resultTray(); discoverAfterRun(res, fresh); }
+// Florence's words for a result (WORDS-BACKLOG items 21, 29, 30 and 31)
+function firstWords(r) { return r.right === 18 ? W.B.all1 : W.B.open1(r.right); }
+function resultWords(r) { if (shown === 0 || tries.length < 2) return firstWords(r); return r.right === 18 ? W.B.all2 : W.B.some2; }
+// the plants that need a second look, their rings and the line that counts them; the first has the turning outline until a card has been opened
+const looks = new Set(), seenWrong = new Set();
+let lookLine = null, firstRing = null;
+const pagePt = (c) => { const r = canvas.getBoundingClientRect(), [x, y] = projectTo(new THREE.Vector3(c.x + 0.12, c.gy + 0.1, c.z)); return [r.left + x, r.top + y]; };
+function ringsNow() { const list = [...looks]; point(list.length ? list.map((c) => () => { const [x, y] = pagePt(c), L = LAY || layout(), rr = Math.max(26, L.at(c.x + 0.55, c.z)[0] - L.at(c.x - 0.55, c.z)[0]) / 2; return { x, y, r: rr }; }) : null);
+  if (!lookLine) { lookLine = hudEl('lookline'); lookLine.dataset.told = 'picture'; }
+  lookLine.textContent = W.B.second([...looks].filter((c) => !seenWrong.has(c.key)).length); lookLine.style.display = mode === 'result' ? '' : 'none';
+  const first = list.find((c) => !seenWrong.has(c.key));
+  if (!seenWrong.size && first && mode === 'result') { if (!firstRing) { firstRing = hudEl('firstring'); firstRing.dataset.pressOwn = ''; firstRing.dataset.press = 'next'; firstRing.setAttribute('role', 'button'); firstRing.addEventListener('click', (e) => { e.stopPropagation(); if (firstRing && firstRing.cell) inspect(firstRing.cell); }); }
+    firstRing.cell = first; firstRing.style.display = ''; }
+  else if (firstRing) firstRing.style.display = 'none'; }
+function placeFirstRing() { if (!firstRing || firstRing.style.display === 'none' || !firstRing.cell) return; const c = firstRing.cell, L = LAY || layout(), [x, y] = projectTo(new THREE.Vector3(c.x + 0.12, c.gy + 0.1, c.z)), d = Math.max(52, L.at(c.x + 0.55, c.z)[0] - L.at(c.x - 0.55, c.z)[0]);
+  Object.assign(firstRing.style, { left: `${Math.round(x - d / 2)}px`, top: `${Math.round(y - d / 2)}px`, width: `${Math.round(d)}px`, height: `${Math.round(d)}px` }); }
+// the discoveries of a run (backlog plan 8): "test" when its result is on the screen, "improve" when a later run pulls up fewer crops than the first,
+// or when the first run pulls up none
+function discoverAfterRun(r, fresh) { if (!fresh) return; const t = tries[tries.length - 1];
+  if (tries.length > 1) { const sh = [...t.tags.keys()].map((k) => byKey.get(k)).find((c) => c && c.zone === 'shade'); if (sh) found(DISCOVERIES, 'weeds.shade', { at: pagePt(sh) }); }
+  const first = tries[0].o.res; if ((tries.length > 1 && r.cropsPulled < first.cropsPulled) || (tries.length === 1 && r.cropsPulled === 0)) { const m = byKey.get('3:4'); found(DISCOVERIES, 'weeds.mud', { at: pagePt(m) }); } }
 function placeStakes() { const l = LAY || layout(); if (stakesEl) { stakesEl.style.left = `${Math.round(l.w * 0.2 + 70)}px`; stakesEl.style.bottom = '6px'; }
   if (marksEl) { marksEl.style.right = '12px'; marksEl.style.bottom = '8px'; }
   // (proud plan H1) the counts sit to the left of Kit along the bottom when they fit there, otherwise 12 pixels above the children's heads
@@ -478,7 +576,25 @@ function placeStakes() { const l = LAY || layout(); if (stakesEl) { stakesEl.sty
   if (stakesEl && marksEl) { const a = stakesEl.getBoundingClientRect(), b = marksEl.getBoundingClientRect(); if (a.right > b.left - 10) stakesEl.style.left = `${Math.max(8, Math.round(parseFloat(stakesEl.style.left) - (a.right - b.left + 10)))}px`; } }
 // The earlier tries sit in Florence's band, in a row above "Change the tags" and "Finish", so that they never cover a plant. The band holds
 // the three most recent tries (and the one on show, if it is older).
-function resultTray() { const ch = btn(W.change, 'sun', changeTags); ch.dataset.role = 'change'; const fi = btn(W.finish, 'sun', finish); fi.dataset.role = 'finish'; drawTries(); setTray(triesEl ? [triesEl, ch, fi] : [ch, fi]); }
+function resultTray() { const ch = btn(W.change, 'sun', changeTags); ch.dataset.role = 'change'; const fi = btn(W.finish, 'sun', finish); fi.dataset.role = 'finish'; drawTries();
+  // (backlog plan 4.5) from the second result on, one line compares the two runs beside the small pictures of the tries
+  let cmp = null; if (tries.length > 1 && shown > 0) { cmp = document.createElement('div'); cmp.className = 'cmpline'; cmp.dataset.told = ''; cmp.textContent = W.B.compare(tries[0].o.res.right, tries[shown].o.res.right); }
+  // (repair, 14 Dec 2026) the line stands in one row with the small pictures of the tries, and the two buttons in the row under them, so that the band
+  // holds both rows without anything cut off or touching its edge
+  let top = triesEl; if (cmp && triesEl) { top = document.createElement('div'); top.className = 'cmprow'; top.append(triesEl, cmp); } else if (cmp) top = cmp;
+  setTray([...(top ? [top] : []), ch, fi]); resultNext(); }
+// the next press of a result: the first ringed plant until a card has been opened, then "Change the tags"; "Finish" stays still while any plant
+// needs a second look, and is the next press when none does
+function resultNext() { const ch = document.querySelector('[data-role="change"]'), fi = document.querySelector('[data-role="finish"]'); if (!ch || !fi) return;
+  const any = looks.size > 0; ch.classList.toggle('wh-nonext', !any || !seenWrong.size); fi.classList.toggle('wh-nonext', any); }
+// the match card's sentence (WORDS-BACKLOG items 23 to 26; any other case keeps the sentence of the earlier build)
+const TAGW = { Keep: W.B.keep, Pull: W.B.pull };
+function cardWords(c, d, book) { const cl = d.closest, k = c.kind;
+  if (d.act === 'ask') return W.B.cardAsk(NAME[k]);
+  if (cl && c.kind === 'pumpkin' && d.act === 'pull') return W.B.cardPumpkin(ART[cl.kind], TAGW[cl.label]);
+  if (cl && c.zone === 'mud' && c.thing.crop && d.act === 'pull') return W.B.cardMud(NAME[k], ART[cl.kind], TAGW[cl.label]);
+  if (cl && c.zone === 'shade' && !c.thing.crop && d.act === 'keep') return W.B.cardShade(NAME[k], ART[cl.kind], TAGW[cl.label]);
+  return whyWords(c, d, book); }
 function drawTries() { if (triesEl) triesEl.remove(); triesEl = null; if (tries.length < 2) return; triesEl = document.createElement('div'); triesEl.className = 'tries';
   const keep = new Set([tries.length - 1, tries.length - 2, tries.length - 3, shown]); if (keep.size > 3) keep.delete(tries.length - 3);
   tries.forEach((t, i) => { if (!keep.has(i)) return; const b = btn('', `sun try${i === shown ? ' on' : ''}`, () => showTry(i)); b.dataset.role = `try${i}`; b.setAttribute('aria-pressed', String(i === shown)); const cv = document.createElement('canvas'); cv.width = 72; cv.height = 18; miniRows(cv.getContext('2d'), t.o); b.append(cv, document.createTextNode(W.tryName(i))); triesEl.append(b); }); }
@@ -487,7 +603,8 @@ function miniRows(x, o) { for (const row of [4, 3]) for (let c = 0; c < 9; c++) 
 function showTry(i) { if (mode !== 'result' || busy || i === shown) return; card.hide(); beep(600, 0.07); shown = i; const t = tries[i]; cur = { tags: new Map(t.tags), o: t.o, fast: true };
   tags.clear(); for (const [k, v] of t.tags) tags.set(k, v); showTags(tags); resetField(); const me = ++flow; showResult(me, false); save(); }
 function inspect(c) { if (mode !== 'result' || busy) return; const d = cur.o.out.get(c.key); beep(700, 0.06); sound('click', { gain: 0.5 });
-  const cl = d.closest; card.show({ seen: c.thing, cond: condOf(c), closest: cl, closestCond: cl ? condOf({ zone: cl.zone }) : {}, words: whyWords(c, d, cur.o.book) }); card.el.dataset.for = c.key; farm_.card = card.el.querySelector('p').textContent; placeCard(c); }
+  const firstLook = !seenWrong.size; seenWrong.add(c.key); if (firstLook) found(DISCOVERIES, 'weeds.why', { at: pagePt(c) }); ringsNow(); resultNext();
+  const cl = d.closest; card.show({ seen: c.thing, cond: condOf(c), closest: cl, closestCond: cl ? condOf({ zone: cl.zone }) : {}, words: cardWords(c, d, cur.o.book) }); card.el.dataset.for = c.key; farm_.card = card.el.querySelector('p').textContent; placeCard(c); }
 // the match card stands above the stakes and the marks, on the other side of the picture from the plant that was clicked, so that it never
 // covers the plant, the counts or the marks, and is never cut off by the bottom of the picture
 function placeCard(c) { const el = card.el, l = LAY || layout(), vr = view.getBoundingClientRect(), px = projectTo(new THREE.Vector3(c.x, c.gy, c.z))[0];
@@ -501,9 +618,17 @@ async function changeTags() { if (mode !== 'result' || busy) return; card.hide()
   // Kit and Mina put every pulled plant back into its hole, in two seconds
   const pulled = [...TEST, pump].filter((c) => c.pulled); kit.pose('reach'); mina.pose('reach'); kit.face('grin'); mina.face('grin');
   await tw(2, (k) => { for (const c of pulled) { const e = ease(k); c.root.position.set(c.x + LAYX * (1 - e), c.gy + 0.05 * (1 - e) + Math.sin(e * Math.PI) * 0.25, c.z); c.root.rotation.set(0, 0, -1.45 * (1 - e)); } }); if (me !== flow) return;
-  resetField(); kidsToEdge(false); showTags(tags); for (const c of TAGGABLE) c.plate.visible = true; eye.el.style.display = 'none'; eyeCorner('band'); eye.clear();
-  mode = 'tag'; busy = false; tagTray(); if (tags.size >= 3) showSend(); live(true); farmStep('tag'); }
-function save() { const t = tries[shown]; if (!t) return; const r = t.o.res; put('weeds', { tags: [...t.tags].map(([k, label]) => { const [row, col] = k.split(':').map(Number); return { row, col, label }; }), pumpkin: r.pumpkin, first: firstRes, last: { right: r.right, cropsPulled: r.cropsPulled, weedsLeft: r.weedsLeft, asked: r.asked }, tries: tries.length }); }
+  resetField(); kidsToEdge(false); showTags(tags); for (const c of TAGGABLE) c.plate.visible = true; eyeCorner('band'); eye.clear();
+  // (backlog plan 4.5) stage two: the plants in the mud and the shade of the tagging rows take a press now; the plants that needed a second look
+  // keep their teal rings in the test rows, so that the child can see where the mistakes lay
+  stageN = 2; stageLook(); mode = 'tag'; busy = false; tagTray(); if (tags.size >= 1) showSend(); sayNow([W.B.stage2(12 - tags.size)]);
+  const keepRings = [...looks]; point(keepRings.length ? keepRings.map((c) => () => { const [x, y] = pagePt(c), L = LAY || layout(), rr = Math.max(26, L.at(c.x + 0.55, c.z)[0] - L.at(c.x - 0.55, c.z)[0]) / 2; return { x, y, r: rr }; }) : null);
+  live(true); farmStep('tag'); }
+// (backlog plan 4.6) the record keeps the first run's tags and the plants it treated wrongly, for the questions at the supper
+function firstOf() { const t = tries[0]; if (!t) return {}; const firstTags = [...t.tags].map(([k, label]) => { const [row, col] = k.split(':').map(Number); return { row, col, label }; });
+  const firstWrong = [...TEST, pump].map((c) => ({ c, d: t.o.out.get(c.key) })).filter(({ c, d }) => d && (d.act === 'pull' ? !!c.thing.crop : d.act === 'keep' ? !c.thing.crop : false)).map(({ c, d }) => ({ row: c.row, col: c.col, did: d.act }));
+  return { firstTags, firstWrong }; }
+function save() { const t = tries[shown]; if (!t) return; const r = t.o.res; put('weeds', { ...firstOf(), tags: [...t.tags].map(([k, label]) => { const [row, col] = k.split(':').map(Number); return { row, col, label }; }), pumpkin: r.pumpkin, first: firstRes, last: { right: r.right, cropsPulled: r.cropsPulled, weedsLeft: r.weedsLeft, asked: r.asked }, tries: tries.length }); }
 let endCounted = false;
 async function finish() { if (mode !== 'result' || busy) return; C.moveOn++; card.hide(); const me = ++flow; busy = true; mode = 'end'; farmStep('end'); save(); setTray([]); if (triesEl) { triesEl.remove(); triesEl = null; } clearMarks(); live(false);
   const t = tries[shown], r = t.o.res;
@@ -527,6 +652,9 @@ async function finish() { if (mode !== 'result' || busy) return; C.moveOn++; car
 
 // ---- the frame -------------------------------------------------------------------------------------------------------------------------------------------------
 let lastHover = null, placeEl = null;
+// (backlog plan 4.3) the names of the three places, over the ground between the tagging rows and the test rows, in white words with a dark edge
+const placeEls = ['shade', 'mud', 'sun'].map((z, i) => { const e = hudEl('placename'); e.dataset.told = 'picture'; e.textContent = W.B.places[z]; e.dataset.col = String(1 + 3 * i); return e; });
+function placeNames() { const on = mode === 'tag' && !busy; for (const e of placeEls) { e.style.display = on ? '' : 'none'; if (!on) continue; const x = COLX(+e.dataset.col), z = (ROWZ[2] + ROWZ[3]) / 2, [px, py] = projectTo(new THREE.Vector3(x, GY(x, z), z)); e.style.left = `${Math.round(px)}px`; e.style.top = `${Math.round(py)}px`; } }
 s.tick = (t, dt) => { farm.tick(t, dt); if (SHADE.m) SHADE.m.position.x = SHADE.x0 + 0.15 * Math.sin(t * Math.PI * 2 / 6); if (s.sky) s.sky.tick(t, cam.position); dig.tick(t, dt); kit.tick(t, dt); mina.tick(t, dt); bis.tick(t, dt); toys.tick(t);
   for (const c of cells) if (c.twist) { if (c.pulled || minaHolds === c) { c.twist = 0; continue; } c.twist *= 0.94; c.root.rotation.y = Math.sin(t * 13) * 0.32 * c.twist; if (c.twist < 0.01) { c.twist = 0; c.root.rotation.y = 0; } }
   // at the near edge, Kit and Mina look up at us, so that their faces show from the tilted view
@@ -544,6 +672,8 @@ s.tick = (t, dt) => { farm.tick(t, dt); if (SHADE.m) SHADE.m.position.x = SHADE.
   // the hovered plant: Kit says what it is (Mina, for her pumpkin), the plant sways and its plate lifts a little
   const h = stage.hover, c = h ? cells.find((x) => x.hit === h) : null;
   if (c !== lastHover) { if (lastHover && lastHover.plate) lastHover.plate.position.y = lastHover.gy + 0.012; lastHover = c;
+    // (backlog plan 4.3) Digby's window shows the plant under the pointer
+    if (c && mode === 'tag' && !busy) { eye.unsure(false); eye.show(c.thing, condOf(c), { now: true }); }
     if (c && mode === 'tag' && !chosen) { c.plate.position.y = c.gy + 0.04; wobble(c); sound('rustle', { gain: 0.3 }); if (c.kind === 'pumpkin') minaLine(); else { showBubble('kit', kitSays(c)); kit.face('open'); setTimeout(() => kit.face('grin'), 900); } } }
   // (proud plan H2) while the pointer rests on a plant, a short label 10 pixels above its ring names its place; with no words yet, nothing shows
   { const words = c && mode === 'tag' && c.zone ? W.place[c.zone] : '';
@@ -552,7 +682,9 @@ s.tick = (t, dt) => { farm.tick(t, dt); if (SHADE.m) SHADE.m.position.x = SHADE.
       placeEl.textContent = words; placeEl.style.display = ''; const [px, py] = projectTo(new THREE.Vector3(c.x, c.gy, c.z - 0.47)); placeEl.style.left = `${Math.round(px)}px`; placeEl.style.top = `${Math.round(py - 10)}px`; } }
   // the first time the pointer comes near the empty column, Mina asks for her pumpkin
   if (mode === 'tag' && !minaSaid && ptr && LAY && ptr.x > LAY.at(-24.6, ROWZ[3])[0] && ptr.y < LAY.at(-24.6, ROWZ[1] + 0.5)[1]) minaLine();
-  if (chooser) placeChooser(); placeSend();
+  if (chooser) placeChooser(); placeSend(); placeNames();
+  if (sendBtn) sendBtn.classList.toggle('wh-nonext', stageN === 1 && sunTagged() < 4);
+  placeFirstRing(); if (lookLine) lookLine.style.display = mode === 'result' && !busy ? '' : 'none';
 };
 let ptr = null;
 let swayed = null;
@@ -602,7 +734,7 @@ const farm_ = window.farm = {
 };
 
 // ---- start ----------------------------------------------------------------------------------------------------------------------------------------------------
-setScene(s); start(); layout(); kidsToEdge(); eyeCorner('band'); dig.position.set(XW - 0.9, GY(XW - 0.9, ROWZ[3]), ROWZ[3]); tagTray(); ambience(10);
+setScene(s); start(); glass(DISCOVERIES, { slip: 'top' }); layout(); kidsToEdge(); eyeCorner('band'); dig.position.set(XW - 0.9, GY(XW - 0.9, ROWZ[3]), ROWZ[3]); tagTray(); ambience(10);
 requestAnimationFrame(() => requestAnimationFrame(() => $('fade').classList.add('gone')));
 const SUNNY = [['1:6', 'Keep'], ['1:7', 'Keep'], ['1:8', 'Keep'], ['2:6', 'Pull'], ['2:7', 'Pull'], ['2:8', 'Pull']];
 function readyTags(list) { tags.clear(); for (const [k, v] of list) tags.set(k, v); showTags(tags); }
@@ -612,4 +744,23 @@ else if (AT === 'row4' || AT === 'result') { readyTags(SUNNY); cur = { tags: new
   else { lay({ out: new Map([...cur.o.out].filter(([k]) => k.startsWith('3:'))) }); dig.position.set(XW - 0.9, GY(XW - 0.9, ROWZ[4]), ROWZ[4]); eyeCorner('top'); camFn = rowPose; camK = 1; walkers = true; kit.position.copy(kidAt('kit')); mina.position.copy(kidAt('mina')); mode = 'mid';
     sayNow([W.watch]); setTray([]); send4Btn = btn(W.send4, 'sun sendBtn send4', () => sendDigby(4)); send4Btn.dataset.role = 'send4'; send4Spot = null; hud.append(send4Btn); farmStep('row4'); live(true); } }
 else if (AT === 'end') { const rd = get('weeds'); readyTags(rd.tags.map((t) => [`${t.row}:${t.col}`, t.label])); cur = { tags: new Map(tags), o: outcome(tags), fast: false }; for (const c of TAGGABLE) c.plate.visible = false; tries.push({ tags: new Map(tags), o: cur.o }); shown = 0; firstRes = rd.first; mode = 'result'; finish(); }
-else { sayNow([W.open]); eye.el.style.display = 'none'; live(true); farmStep('tag'); }
+else { stageLook(); tagTray(); farmStep('tag');
+  (async () => { if (!QS.has('notold')) await introPages(); sayNow([W.B.lamp, W.B.start1]); live(true); })(); }
+// (backlog plan 4.2) the instruction run of three pages before the field: what Digby does (Digby leaves one plant and pulls up another, in a loop),
+// what a tag is (the two tags as pictures), and what Digby's eye is (point() rings the window)
+async function introPages() { const demo = { on: false };
+  const carrot = byKey.get('3:6'), thistle = byKey.get('4:6'), home = () => dig.position.set(XW - 0.9, GY(XW - 0.9, ROWZ[3]), ROWZ[3]);
+  const tidy = () => { for (const c of [carrot, thistle]) { c.pulled = false; c.hole.visible = false; c.roots.visible = false; c.root.position.set(c.x, c.gy, c.z); c.root.rotation.set(0, 0, 0); } home(); dig.lamp('sure'); dig.parts.scanner(false); dig.userData.busy = false; };
+  const loop = async () => { if (demo.on) return; demo.on = true; dig.userData.busy = true;
+    while (demo.on) { await digbyTo(carrot.x - 0.32, ROWZ[3], 1.0); if (!demo.on) break; dig.parts.scanner(true); dig.lookAt3(carrot.x, carrot.gy + 0.2, carrot.z); sound('digby', { gain: 0.4 }); await tw(0.9, () => {}); if (!demo.on) break; dig.parts.scanner(false);
+      await digbyTo(thistle.x - 0.32, ROWZ[4], 0.7); if (!demo.on) break; dig.parts.scanner(true); await tw(0.4, () => {}); if (!demo.on) break; sound('pop'); await pullOut(thistle, 0.5); dig.parts.scanner(false); if (!demo.on) break;
+      await tw(1.4, () => {}); if (!demo.on) break; await digbyTo(XW - 0.9, ROWZ[3], 1.0); if (!demo.on) break; tidy(); dig.userData.busy = true; await tw(0.6, () => {}); }
+    tidy(); };
+  const stop = () => { demo.on = false; tidy(); };
+  const pics = document.createElement('div'); pics.className = 'tagpics'; pics.dataset.told = ''; pics.innerHTML = `<figure>${tagSvg('Keep')}<figcaption>${W.B.keep}</figcaption></figure><figure>${tagSvg('Pull')}<figcaption>${W.B.pull}</figcaption></figure>`;
+  busy = true; const res = await pages([
+    { say: [W.B.p1], show: () => { loop(); }, hide: stop },
+    { say: [W.B.p2], show: () => { $('tray').prepend(pics); }, hide: () => { pics.remove(); } },
+    { say: [W.B.p3], show: () => { eye.show(byKey.get('2:7').thing, condOf(byKey.get('2:7')), { now: true }); point(eye.el); }, hide: () => { point(null); eye.clear(); } },
+  ], { say: sayNow, tray: setTray, button: btn, last: W.B.p3last, seen: 'robotfarm.weeds.told', words: INSTRUCT_WORDS });
+  stop(); point(null); busy = false; tagTray(); return res; }

@@ -1,0 +1,9 @@
+# Rocket Base: words the shared base still needs
+
+The builder of the shared base wrote this list on 14 December 2026. The builder wrote no sentence that a child reads. The base uses only words that are already in the plan: the level names on the signboards (`LEVEL_NAMES` in `base/layout.js`), "Rocket Base" on the gate, the names on the screens and gauges that the briefs give, and figures on the clocks, gauges and screens (every clock is digital). The words below are missing, and the code leaves an empty place for each one. Their numbers are the ones in `../WORDS-NEEDED.md`.
+
+1. **The fifteen discoveries (W103 to W117).** Each discovery in `base/discoveries.js` needs its sentence for the discovery glass (`why`, in the past tense, beginning "You") and its clue for the discovery book (`clue`). Until they arrive, `base/discoveries-check.mjs` reports the ledger as not finished.
+2. **The fact card (W70 and its text).** `base/discoveries.js` needs the card's title (three to six words) and its text (40 to 60 words). The card's picture will be drawn once the words are known.
+3. **The Evidence Wall's sentences (W119 to W139).** `base/evidence.js` chooses the case of each of the four cards and leaves `WORDS` empty. Each case needs the writer's sentence, keyed as `'<level>.<case>'`.
+4. **Tick's paper checklist.** Tick prints lines on its paper strip (`B.tick_.print(lines)`). The base prints nothing; the lines come from the levels' briefs and the writer.
+5. **The label on the cockpit's fuel gauge.** The bunker's six gauges carry the names from the brief of Engine Fire (Heat 1, Heat 2, Pressure 1, Pressure 2, Shake 1, Shake 2), and the cockpit's screen carries "Where are we?" from the brief of Navigation Malfunction. The cockpit's fuel gauge is drawn without a label, because the builder found no label for it in the plan; the level builder passes one as the gauge's `name` if the brief or the writer gives it.

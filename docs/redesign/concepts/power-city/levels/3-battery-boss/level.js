@@ -3,8 +3,11 @@
 // guessed day at once; "Run the day" plays the real day, in which the evening is colder, and the bright real levels rise beside the pale ones.
 // Every number comes from sums.js; every word on the screen is a placeholder from the brief (the few the brief only gives as examples, and
 // the choices made where it is silent, are listed in QUESTIONS.md).
-import { $, ui, btn, says, setPlace, esc, CUT } from '../../../level-kit/shell.js';
-import { THREE, newScene, setScene, start, hitBox, QS, cam, view, canvas, tw, wait } from '../../../level-kit/stage.js';
+import { $, ui, btn, says, setPlace, esc, setTray } from '../../../level-kit/shell.js';
+import { THREE, newScene, setScene, start, hitBox, QS, cam, view, canvas, tw, wait, renderer } from '../../../level-kit/stage.js';
+import { pages, point, ghost } from '../../../instruct/instruct.js';
+import { glass, found } from '../../../discovery/discovery.js';
+import { DISCOVERIES, cleanLess } from '../../city/discoveries.js';
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { buildCity, CAMERAS, COLOURS, PLACES } from '../../city/city.js';
 import { person } from '../../city/people.js';
@@ -26,7 +29,22 @@ document.documentElement.style.setProperty('--child', COL);
 // ---- the words of the brief ---------------------------------------------------------------------------------------------------------------
 const W = {
   s1a: 'This is the Jar Hall. These ten jars are the city\'s battery. They fill when the sun and wind give more than the city uses, and they empty when the city needs more.',
-  s1b: 'Three big jobs can be done at any time of day. You decide when. Drag a plate to another hook, or click the plate and then the hook.',
+  // backlog plan section 6 (WORDS-BACKLOG.md W8 to W21): the practice "Try the jars first", the plan's pages and the one sentence of the run
+  s1b: 'You decide when the three big jobs happen. Move one now: drag a plate to another hook, or click the plate and then a hook.',   // W15
+  p1: 'This is the Jar Hall. The ten jars are the city’s battery. Try them first. This practice does not count.',   // W8
+  p2: 'In the middle of the day, the sun and wind give more than the city uses. Click the window “12:00 to 15:00”.',   // W9
+  p2done: 'The jars filled up and saved the light. They are full now, so the rest spilled away and was wasted.',   // W10
+  p3: 'In the evening, the city uses more than the sun and wind give. Click the window “18:00 to 21:00”.',   // W11
+  p3done: 'The jars gave the saved light back to the city.',   // W12
+  p4: 'What happens if the evening goes on and the jars run out? Click the evening window once more to see.',   // W13
+  // W14: form A when this device has not played the opening (it carries the one "fossil fuel" sentence), form B when it has
+  p4aA: 'The jars are empty and the city needs more light, so the Old Engine starts. It burns oil, which is a fossil fuel.',
+  p4aB: 'The jars are empty and the city needs more light, so the Old Engine starts. It burns oil to make light.',
+  p4b: 'Burning oil puts pollution into the air. A good plan keeps the Old Engine off.',
+  p5done: 'The pale tubes are the Forecaster’s guess of how full the jars will be at the end of each part of the day. They changed because you moved the job.',   // W16
+  aim: 'A good day wastes no light and does not need the Old Engine. Hang the three jobs, then press “Run the day”.',   // W17
+  running: 'The real day is running. Watch the jars.',   // W20
+  putBack: 'Put the jobs back',   // W21
   missDrop: 'The plate did not reach a hook, so it went back to where it was. That is fine. You can try again, or try another plan.',
   missHook: 'No plate was chosen yet, so nothing moved. Click a plate first, and then click the hook where you want it.',
   jobNow: { trams: 'The trams are charging.', glasshouses: 'The glasshouses are lit.', water: 'The water tower is filling.' },
@@ -168,7 +186,7 @@ for (let i = 0; i < 8; i++) {
   const spk = el('spk'), puf = el('puf'); spk.dataset.i = i; puf.dataset.i = i;
   COLS.push({ panel, chainA, chainB, card, hook, tube, pf: tube.querySelector('.pf'), rf: tube.querySelector('.rf'), spk, puf });
 }
-const NS = el('ns'); NS.textContent = W.notSure;
+const NS = el('ns'); NS.textContent = W.notSure; NS.addEventListener('click', () => { if (clickRead(W.eveningRead)) looked(NS); });
 const PLATE_SVG = {
   trams: '<svg viewBox="0 0 60 60"><path d="M22 9l8-5 8 5" fill="none" stroke="#1f2a44" stroke-width="2"/><rect x="15" y="9" width="30" height="27" rx="6" fill="#3a7fc2" stroke="#1f2a44" stroke-width="2.2"/><rect x="19" y="13" width="22" height="10" rx="2" fill="#d8f2ff" stroke="#1f2a44" stroke-width="1.6"/><circle cx="21" cy="30" r="2.2" fill="#fff3d6" stroke="#1f2a44" stroke-width="1.2"/><circle cx="39" cy="30" r="2.2" fill="#fff3d6" stroke="#1f2a44" stroke-width="1.2"/><rect x="26" y="27" width="8" height="3" fill="#1f2a44"/>',
   glasshouses: '<svg viewBox="0 0 60 60"><path d="M11 36V20l19-12 19 12v16z" fill="#ffc8e2" stroke="#1f2a44" stroke-width="2.2" stroke-linejoin="round"/><path d="M30 8v28M20 14v22M40 14v22M11 27h38" stroke="#1f2a44" stroke-width="1.4"/><path d="M15 34q3-5 6 0M37 34q3-5 6 0" fill="#4f8a3a" stroke="#1f2a44" stroke-width="1"/>',
@@ -214,29 +232,35 @@ function drawGuess(first = false) {
   if (!first && changed.length) { changed.forEach((i, n) => setTimeout(() => { beep(392 * Math.pow(2, G.level[i] / 10), 0.16, 'sine', 0.05); COLS[i].tube.classList.remove('ring'); void COLS[i].tube.offsetWidth; COLS[i].tube.classList.add('ring'); }, n * 85));
     let most = changed[0]; for (const i of changed) if (Math.abs(G.level[i] - before[i]) > Math.abs(G.level[most] - before[most])) most = i; keeperLooks(most); }
 }
+let lastReal = null;   // the real day of the last run, whose marks stay pale until the next run (backlog plan 6.4 point 4)
 function drawBadges() {
-  COLS.forEach((K, i) => { const real = shownReal && shownReal.upTo >= i ? shownReal.R : null;
-    let sp = ''; if (G.wasted[i]) sp += `<i class="g" title="">${SPARK_SVG}${G.wasted[i]}</i>`; if (real && real.wasted[i]) sp += `<i class="r">${SPARK_SVG}${real.wasted[i]}</i>`; if (K.spk.dataset.v !== sp) { K.spk.innerHTML = sp; K.spk.dataset.v = sp; }
-    let pu = ''; if (G.engine[i]) pu += `<i class="g">${PUFF_SVG}${G.engine[i]}</i>`; if (real && real.engine[i]) pu += `<i class="r">${PUFF_SVG}${real.engine[i]}</i>`; if (K.puf.dataset.v !== pu) { K.puf.innerHTML = pu; K.puf.dataset.v = pu; } });
+  COLS.forEach((K, i) => { const real = shownReal && shownReal.upTo >= i ? shownReal.R : null, last = !real && lastReal ? lastReal : null;
+    let sp = ''; if (G.wasted[i]) sp += `<i class="g" title="">${SPARK_SVG}${G.wasted[i]}</i>`; if (real && real.wasted[i]) sp += `<i class="r">${SPARK_SVG}${real.wasted[i]}</i>`; if (last && last.wasted[i]) sp += `<i class="r last">${SPARK_SVG}${last.wasted[i]}</i>`; if (K.spk.dataset.v !== sp) { K.spk.innerHTML = sp; K.spk.dataset.v = sp; }
+    let pu = ''; if (G.engine[i]) pu += `<i class="g">${PUFF_SVG}${G.engine[i]}</i>`; if (real && real.engine[i]) pu += `<i class="r">${PUFF_SVG}${real.engine[i]}</i>`; if (last && last.engine[i]) pu += `<i class="r last">${PUFF_SVG}${last.engine[i]}</i>`; if (K.puf.dataset.v !== pu) { K.puf.innerHTML = pu; K.puf.dataset.v = pu; } });
 }
 function keeperLooks(i) { const c = LY.cols[i]; const p = screenToWorld(c.tube.x + c.tube.w / 2, c.tube.y + c.tube.h / 2, GLASS_Z); const kp = KEEPERS[c.tube.x < LY.W / 2 ? 1 : 0];
   kp.look([p.x, p.y, p.z]); clearTimeout(kp.lookT); kp.lookT = setTimeout(() => kp.look(null), 2600); }
 
 // ---- Florence's words: the step's own words, and a reading while the pointer rests on a tube, a spark, a puff or the evening card -------------
-let baseSay = [W.s1a], readT = 0;
-const setBase = (ps) => { baseSay = [].concat(ps); clearTimeout(readT); says(baseSay); };
-const read = (text) => { clearTimeout(readT); says([text]); };
-const unread = () => { clearTimeout(readT); readT = setTimeout(() => says(baseSay), 1400); };
+// (backlog plan 6.4 point 1) a reading opened by a click stays until another is opened or a plate is moved; under the pointer it is a toy, as before
+let baseSay = [W.aim], readT = 0, stuckText = null, runWords = [];
+const readsOn = () => step === 'hang' || step === 'result' || step === 'choose';
+const setBase = (ps) => { baseSay = [].concat(ps); stuckText = null; clearTimeout(readT); says(baseSay); };
+const read = (text) => { if (!readsOn()) return; clearTimeout(readT); says([text]); };
+const unread = () => { if (!readsOn()) return; clearTimeout(readT); readT = setTimeout(() => says(stuckText ? [stuckText] : baseSay), 1400); };
+const clickRead = (text) => { if (!readsOn() || !text) return false; stuckText = text; clearTimeout(readT); says([text]); return true; };
+const unstick = () => { if (stuckText) { stuckText = null; says(baseSay); } };
 COLS.forEach((K, i) => {
   K.tube.addEventListener('pointerenter', () => read(W.tubeRead(i, G.level[i]))); K.tube.addEventListener('pointerleave', unread);
   K.spk.addEventListener('pointerenter', () => { if (G.wasted[i]) read(W.sparkRead(G.wasted[i])); }); K.spk.addEventListener('pointerleave', unread);
   K.puf.addEventListener('pointerenter', () => { if (G.engine[i]) read(W.puffRead(G.engine[i])); }); K.puf.addEventListener('pointerleave', unread);
   if (i === S.NOT_SURE) { for (const e of [K.card, NS]) { e.addEventListener('pointerenter', () => read(W.eveningRead)); e.addEventListener('pointerleave', unread); } }
   // the toys of the row: a panel brightens and chimes, a card ruffles, a tube rings at the pitch of its level, a spark or a puff pops
-  K.panel.addEventListener('click', () => { nudge(K.panel, 'flash', 520); beep(523 * Math.pow(2, i / 12), 0.2, 'sine', 0.05); });
-  K.card.addEventListener('click', () => { nudge(K.card, 'ruffle', 470); snd.rustle(); });
-  K.tube.addEventListener('click', () => { nudge(K.tube, 'ring', 460); snd.chime((shownReal && shownReal.upTo >= i ? shownReal.R.level[i] : G.level[i]) / 10); });
-  K.spk.addEventListener('click', () => { nudge(K.spk, 'lift', 300); snd.sparkle(); }); K.puf.addEventListener('click', () => { nudge(K.puf, 'lift', 300); snd.puff(); });
+  K.panel.addEventListener('click', () => { if (PR.on) { prClick(i); return; } nudge(K.panel, 'flash', 520); beep(523 * Math.pow(2, i / 12), 0.2, 'sine', 0.05); clickRead(runWords[i]); });
+  K.card.addEventListener('click', () => { nudge(K.card, 'ruffle', 470); snd.rustle(); if (i === S.NOT_SURE && clickRead(W.eveningRead)) looked(K.card); });
+  K.tube.addEventListener('click', () => { nudge(K.tube, 'ring', 460); snd.chime((shownReal && shownReal.upTo >= i ? shownReal.R.level[i] : G.level[i]) / 10); clickRead(W.tubeRead(i, G.level[i])); });
+  K.spk.addEventListener('click', () => { nudge(K.spk, 'lift', 300); snd.sparkle(); if (G.wasted[i] && clickRead(W.sparkRead(G.wasted[i]))) looked(K.spk); });
+  K.puf.addEventListener('click', () => { nudge(K.puf, 'lift', 300); snd.puff(); if (G.engine[i] && clickRead(W.puffRead(G.engine[i]))) looked(K.puf); });
 });
 const nudge = (e, cls, ms) => { e.classList.remove(cls); void e.offsetWidth; e.classList.add(cls); setTimeout(() => e.classList.remove(cls), ms); };
 
@@ -248,7 +272,8 @@ function drawHooks() { const free = new Set(emptyHooks(dragging || picked)), aim
   for (const j of S.JOBS) { PLATES[j].classList.toggle('off', !hangOn); PLATES[j].classList.toggle('sel', picked === j); PLATES[j].classList.toggle('nod', hangOn && C.decisions === 0 && !picked && !dragging); } }
 // the kit's beep is the recorded note, played at the pitch asked for: it is the "note" of a plate hung (BRIEF.md, "Sounds")
 function moveTo(j, i, how) { if (baseSay[0] === W.missDrop || baseSay[0] === W.missHook) setBase([W.s1b]); if (H[j] === i) { placePlate(j); return; } const from = H[j]; H[j] = i; picked = null; if (baseSay[0] === W.missDrop || baseSay[0] === W.missHook) setBase([W.s1b]); decide(`${j} from ${S.AT(from)} to ${S.AT(i)} (${how})`); acted();
-  placePlate(j); snd.tick(); setTimeout(() => beep(660, 0.12, 'triangle', 0.07), 60); drawGuess(); drawHooks(); nudge(NAMES[j], 'lift', 300); }
+  placePlate(j); snd.tick(); setTimeout(() => beep(660, 0.12, 'triangle', 0.07), 60); drawGuess(); drawHooks(); nudge(NAMES[j], 'lift', 300); unstick();
+  if (PR.page5 && !PR.moved) { PR.moved = true; says([W.p5done]); } }
 for (const j of S.JOBS) {
   const b = PLATES[j];
   b.addEventListener('pointerdown', (e) => { if (!hangOn) { if (step !== 'run') { nudge(b, 'lift', 300); snd.click(); } return; } e.preventDefault(); acted(); b.setPointerCapture(e.pointerId);
@@ -276,8 +301,12 @@ function thumbSvg(t) { const w = 100, h = 46, dx = w / 8; let out = `<svg class=
   return out + '</svg>'; }
 function thumbsEl() { const d = document.createElement('div'); d.className = 'thumbs'; d.innerHTML = tries.slice(-2).map(thumbSvg).join(''); d.querySelectorAll('.thumb').forEach((t) => t.addEventListener('click', () => { nudge(t, 'lift', 300); snd.click(); })); return d; }
 let runBtn = null;
+// (backlog plan 6.4 point 5) a small yellow button puts the three jobs back on their starting hooks; it is never the next press
+function putBack() { if (step !== 'hang') return; acted(); snd.click(); let moved = false; for (const j of S.JOBS) if (H[j] !== S.START_HOOKS[j]) { H[j] = S.START_HOOKS[j]; moved = true; placePlate(j); }
+  picked = null; if (moved) { decide('put the jobs back'); drawGuess(); } drawHooks(); unstick(); }
 function hangStep(sayWords) { step = 'hang'; hangOn = true; picked = null; drawHooks(); runBtn = btn(W.runB, 'sun big', runDay);
-  setBase(sayWords); ui({ say: baseSay, tray: tries.length ? [thumbsEl(), runBtn] : [runBtn] }); }
+  const back = btn(W.putBack, 'putback', putBack); back.dataset.press = 'quiet';
+  setBase(sayWords); ui({ say: baseSay, tray: tries.length ? [thumbsEl(), back, runBtn] : [back, runBtn] }); }
 
 // ---- the real day ------------------------------------------------------------------------------------------------------------------------------
 let hour = 15, runHour = null, engineWant = 0, engineK = 0, sparking = false, lastSparkSnd = 0, shaftK = 1;
@@ -288,24 +317,24 @@ function showJob(j, on) { PLATES[j].classList.toggle('active', on);
   if (j === 'water') { city.flow('water', on ? 8 : 0); climbWant = on ? 1 : 0; } }
 function clearReal() { shownReal = null; COLS.forEach((K) => { K.rf.style.transition = 'none'; K.rf.style.height = '0%'; K.panel.classList.remove('now'); }); drawBadges(); }
 async function runDay() {
-  if (step !== 'hang') return; step = 'run'; C.moveOn++; acted(); busy(true); hangOn = false; picked = null; drawHooks(); clearReal();
+  if (step !== 'hang') return; step = 'run'; C.moveOn++; acted(); busy(true); hangOn = false; picked = null; drawHooks(); lastReal = null; clearReal(); runWords = [];
   const R = S.realDay(H), per = tries.length ? 0.7 : 1.4; snd.tick();
-  ui({ say: [W.s1a], tray: [CLOCK] }); baseSay = [W.s1a];
+  baseSay = [W.running]; stuckText = null; ui({ say: baseSay, tray: [CLOCK] });
   hour = 0; city.setJars(S.START); let prev = S.START; snd.jarTone(prev / 10); shownReal = { R, upTo: -1 };
   for (let i = 0; i < S.PARTS; i++) {
     COLS.forEach((K, k) => K.panel.classList.toggle('now', k === i)); const js = jobsAt(i); for (const j of js) showJob(j, true);
     let job = 0; for (const j of js) job += S.SIZE[j]; const delta = S.FILL[i] - S.REAL_EMPTY[i] - job; let coughed = false;
-    { const ev = S.REAL_EMPTY[i] > S.EMPTY[i]; baseSay = [js.map((j) => W.jobNow[j]).concat(W.runPart(i, delta, R.wasted[i], R.engine[i], ev)).join(' ')]; says(baseSay); }
+    { const ev = S.REAL_EMPTY[i] > S.EMPTY[i]; runWords[i] = js.map((j) => W.jobNow[j]).concat(W.runPart(i, delta, R.wasted[i], R.engine[i], ev)).join(' '); }
     city.flow('jars', delta < 0 ? Math.min(10, -delta * 1.4) : 0); city.flow('ridge', S.FILL[i] > 3 ? S.FILL[i] : 2); snd.tinkle(Math.abs(delta) * 0.8);
     COLS[i].rf.style.transition = 'none';
     await tw(per, (k) => { runHour = 3 * i + 3 * k; const raw = prev + delta * k, v = clamp(raw, 0, 10); city.setJars(v); COLS[i].rf.style.height = `${v * 10}%`; snd.jarTone(v / 10);
-      sparking = raw > 10.05; if (raw < -0.05) { engineWant = 1; if (!coughed) { coughed = true; snd.cough(); snd.engine(true); city.flow('engine', 6, 'engine'); } } });
+      sparking = raw > 10.05; if (raw < -0.05) { engineWant = 1; if (!coughed) { coughed = true; snd.cough(); snd.engine(true); city.flow('engine', 6, 'engine'); picShow(true); } } });
     for (const j of js) showJob(j, false); sparking = false;
-    if (!coughed) { engineWant = 0; city.flow('engine', 0); snd.engine(false); }
+    if (!coughed) { engineWant = 0; city.flow('engine', 0); snd.engine(false); picShow(false); }
     prev = R.level[i]; city.setJars(prev); COLS[i].rf.style.height = `${prev * 10}%`; shownReal.upTo = i; drawBadges();
     if (R.wasted[i]) snd.sparkle(); if (R.engine[i]) snd.puff(); beep(392 * Math.pow(2, prev / 10), 0.12, 'triangle', 0.045);
   }
-  COLS.forEach((K) => K.panel.classList.remove('now')); engineWant = 0; city.flow('engine', 0); city.flow('jars', 0); snd.engine(false); snd.tinkle(0); snd.jarTone(null); runHour = null; hour = 23.99;
+  COLS.forEach((K) => K.panel.classList.remove('now')); engineWant = 0; city.flow('engine', 0); city.flow('jars', 0); snd.engine(false); picShow(false); snd.tinkle(0); snd.jarTone(null); runHour = null; hour = 23.99;
   const t = { jobs: { ...H }, guess: S.guessDay(H).level, real: R.level, wasted: R.wasted, engine: R.engine, totalWasted: R.totalWasted, totalEngine: R.totalEngine, end: R.end };
   tries.push(t); writeRec((r) => { r.battery = { ...(r.battery || {}), tries: tries.map(slim) }; });
   await wait(0.45); busy(false); resultStep(R);
@@ -323,7 +352,12 @@ function resultStep(R) { step = 'result'; lastR = R;
   const paper = document.createElement('div'); paper.className = 'paper';
   paper.innerHTML = rows.map((r, i) => `<div class="res" style="--i:${i}"><span>${esc(r.text)}</span><i class="mark ${r.mark}" aria-label="${MNAME[r.mark]}">${MARKS[r.mark]}</i></div>`).join('');
   resBand(true); setBase([florenceAfter(R)]); ui({ say: baseSay, tray: [paper] }); chime();
-  Promise.all([delay(1700), animsDone(paper)]).then(() => { if (step !== 'result') return; step = 'choose'; paper.classList.add('done'); const col = document.createElement('div'); col.className = 'col';
+  Promise.all([delay(1700), animsDone(paper)]).then(() => { if (step !== 'result') return; step = 'choose'; paper.classList.add('done');
+    found(DISCOVERIES, 'battery.run', { at: paper });
+    // battery.clean: no jars from the Old Engine, or fewer than an earlier try (the reason's form B, from the copy of the ledger cleanLess)
+    const before = tries.slice(0, -1).map((t) => t.totalEngine), jarsAt = pc.where('jar', 4);
+    if (R.totalEngine === 0) found(DISCOVERIES, 'battery.clean', { at: jarsAt }); else if (before.length && R.totalEngine < Math.max(...before)) found(cleanLess, 'battery.clean', { at: jarsAt });
+    const col = document.createElement('div'); col.className = 'col';
     col.append(btn(W.changeB, 'sun', changePlan), btn(W.keepB, 'sun', keepPlan)); ui({ say: baseSay, tray: [paper, col] }); }); }
 // proud test round 1 (timing on a slow machine): the buttons come when the result rows have finished arriving AND at least the usual time has
 // passed, not after a fixed wait alone. Endless animations are not waited for; 8 seconds is only a safety limit.
@@ -332,13 +366,84 @@ function delay(ms) { return new Promise((r) => setTimeout(r, ms)); }
 const resBand = (on) => document.querySelector('.band').classList.toggle('res', on);
 async function changePlan() { if (step !== 'choose') return; step = 'between'; decide('change the plan'); acted(); beep(520, 0.08); resBand(false);
   const short = lastR && lastR.totalEngine > 0, words = short && !hintGiven ? [W.hint] : [W.s1b]; if (short && !hintGiven) hintGiven = true;
-  setBase(words); ui({ say: baseSay, tray: [thumbsEl()] }); clearReal(); city.setJars(S.START);
+  lastReal = shownReal ? shownReal.R : lastR; setBase(words); ui({ say: baseSay, tray: [thumbsEl()] }); clearReal(); city.setJars(S.START);
   await Promise.all([glideHour(15, 1.0), wait(0.5)]); hangStep(words); }
 function keepPlan() { if (step !== 'choose') return; step = 'end'; decide('keep this plan'); acted(); jingle(); resBand(false);
   const R = lastR; writeRec((r) => { r.battery = { jobs: { ...H }, wasted: R.totalWasted, engine: R.totalEngine, end: R.end, tries: tries.map(slim) }; const d = Array.isArray(r.done) ? r.done : []; if (!d.includes(LEVEL)) d.push(LEVEL); r.done = d; });
   try { if (FRAMED) window.parent.postMessage({ powerCity: 'end', part: PART, level: LEVEL }, '*'); } catch (e) { /* played by itself */ }
   setBase([W.kept(H)]); ui({ say: baseSay, tray: [] }); city.setJars(R.end); glideHour(15, 1.6);
   setTimeout(() => { ui({ say: baseSay, tray: [btn(NEXT || W.mapB, 'sun', () => { C.moveOn++; acted(); try { if (FRAMED) window.parent.postMessage({ powerCity: 'next', part: PART, level: LEVEL }, '*'); else location.reload(); } catch (e) { location.reload(); } })] }); }, 700); }
+
+// ---- the practice "Try the jars first" and the plan's pages (backlog plan section 6.2), in the shared instruction pattern -------------------------------
+// The practice shows only the windows of the day (the class "practice" on the layer hides the numbers, tubes, hooks, plates and marks); the great
+// jars hold 6. Three runs of pages: the practice (pages 1 to 4), the Old Engine (4a and 4b, with its round picture), and the plan (5 and 6). Page 7
+// is the hanging step's own standing sentence, with "Run the day". A returning child's "Skip the instructions" goes straight to page 7.
+const OPENED = Array.isArray(R0.done) && R0.done.includes(0);   // this device has played the opening, so W14 form B (WORDS-BACKLOG.md, "to check" 1)
+const PR = { on: false, want: -1, did: [false, false, false, false], busy: false, page5: false, moved: false };
+const IO = { say: says, tray: (els) => setTray(els), button: btn };
+let prJars = 6;
+function jarsTo(to, sec) { const from = prJars; prJars = to; return tw(sec, (k) => { const v = from + (to - from) * k * k * (3 - 2 * k); city.setJars(v); snd.jarTone(v / 10); }).then(() => snd.jarTone(null)); }
+function practiceBoard(on) { OV.classList.toggle('practice', on); document.body.classList.toggle('bb-practice', on);
+  COLS.forEach((K) => { K.spk.classList.remove('pshow'); K.puf.classList.remove('pshow'); K.spk.innerHTML = ''; K.puf.innerHTML = ''; K.spk.dataset.v = ''; K.puf.dataset.v = ''; }); }
+function tryOn(i) { PR.want = i; COLS.forEach((K, k) => { K.panel.classList.toggle('ptry', k === i); if (k === i) K.panel.dataset.instructTry = ''; else delete K.panel.dataset.instructTry; }); }
+function tryOff() { PR.want = -1; COLS.forEach((K) => { K.panel.classList.remove('ptry'); delete K.panel.dataset.instructTry; delete K.panel.dataset.press; K.panel.classList.remove('pc-next'); }); }   // (the shared watcher leaves its last mark on a thing that stops matching)
+// the three things the child does in the practice: each is the same change whether the child clicks or "Show me" plays it
+async function prAct(n) {
+  if (PR.busy || PR.did[n]) return; PR.busy = true; tryOff(); snd.click(); acted();
+  if (n === 1) { glideHour(13.5, 1.0); city.flow('ridge', 8); snd.tinkle(4); await jarsTo(10, 2); city.flow('ridge', 2); snd.tinkle(0);
+    sparking = true; await wait(1.3); sparking = false; snd.sparkle(); COLS[4].spk.innerHTML = `<i class="r">${SPARK_SVG}2</i>`; COLS[4].spk.classList.add('pshow'); says([W.p2done]); }
+  if (n === 2) { glideHour(19.5, 1.0); city.flow('jars', 8); snd.tinkle(4); await jarsTo(4, 2); city.flow('jars', 0); snd.tinkle(0); says([W.p3done]); }
+  if (n === 3) { city.flow('jars', 8); await jarsTo(0, 1.6); city.flow('jars', 0);
+    engineWant = 1; snd.cough(); snd.engine(true); city.flow('engine', 6, 'engine'); picShow(true);
+    COLS[6].puf.innerHTML = `<i class="r">${PUFF_SVG}2</i>`; COLS[6].puf.classList.add('pshow'); snd.puff(); }
+  PR.did[n] = true; PR.busy = false; }
+function prClick(i) { if (PR.want === i) { const n = PR.want === 4 ? 1 : PR.did[2] ? 3 : 2; prAct(n); } else { nudge(COLS[i].panel, 'flash', 520); beep(300, 0.1); } }
+const until = (fn) => new Promise((r) => { const t = setInterval(() => { if (fn()) { clearInterval(t); r(); } }, 100); });
+const demo = (i, n) => ghost([{ at: COLS[i].panel, press: true, then: () => prAct(n) }]).then(() => until(() => PR.did[n]));
+function engineOff() { engineWant = 0; city.flow('engine', 0); snd.engine(false); picShow(false); }
+// back to the full board: jars at 2, the jobs on their starting hooks, 15:00
+function fullBoard() { PR.on = false; tryOff(); engineOff(); city.flow('jars', 0); city.flow('ridge', 2); sparking = false; practiceBoard(false);
+  for (const j of S.JOBS) H[j] = S.START_HOOKS[j]; prJars = S.START; city.setJars(S.START); glideHour(15, 1.0); for (const j of S.JOBS) placePlate(j, true); drawGuess(true); }
+async function practice() {
+  step = 'practice'; hangOn = false; drawHooks(); PR.on = true; practiceBoard(true); city.setJars(6); prJars = 6; ui({ say: [], tray: [] });
+  const a = await pages([
+    { say: [W.p1] },
+    { say: [W.p2], show: () => { if (PR.did[1]) says([W.p2done]); else tryOn(4); }, hide: tryOff, tryIt: { ready: () => PR.did[1], showMe: () => demo(4, 1) } },
+    { say: [W.p3], show: () => { if (PR.did[2]) says([W.p3done]); else tryOn(6); }, hide: tryOff, tryIt: { ready: () => PR.did[2], showMe: () => demo(6, 2) } },
+    { say: [W.p4], show: () => { if (!PR.did[3]) tryOn(6); }, hide: tryOff, tryIt: { ready: () => PR.did[3], showMe: () => demo(6, 3) } },
+  ], { ...IO, seen: 'powercity.battery.practice', last: 'Next' });
+  if (a !== 'skipped') {
+    if (!PR.did[3]) await prAct(3);   // (the run can only end after page 4 was done or shown)
+    await pages([{ say: [OPENED ? W.p4aB : W.p4aA], show: () => picShow(true) }, { say: [W.p4b], show: () => picShow(true) }], { ...IO, seen: 'powercity.battery.engine', last: 'Next' });
+  }
+  fullBoard(); hangOn = true; step = 'hang'; drawHooks();
+  if (a !== 'skipped') {
+    const plateTry = (on) => { for (const j of S.JOBS) { if (on) PLATES[j].dataset.instructTry = ''; else delete PLATES[j].dataset.instructTry; } COLS.forEach((K) => { if (on) K.hook.dataset.instructTry = ''; else delete K.hook.dataset.instructTry; }); };
+    baseSay = [W.s1b];
+    await pages([
+      { say: [W.s1b], show: () => { PR.page5 = true; plateTry(true); if (PR.moved) says([W.p5done]); }, hide: () => { PR.page5 = false; plateTry(false); },
+        tryIt: { ready: () => PR.moved, showMe: () => ghost([{ at: PLATES.water, press: true, then: () => { if (!PR.moved) { picked = 'water'; drawHooks(); } } }, { at: COLS[3].hook, press: true, then: () => { if (!PR.moved && H.water !== 3) moveTo('water', 3, 'show me'); } }]).then(() => until(() => PR.moved)) } },
+      { say: [W.eveningRead], show: () => point(COLS[S.NOT_SURE].card, { pad: 6 }), hide: () => point(null) },
+    ], { ...IO, seen: 'powercity.battery.plan', last: 'Next' });
+  }
+  hangStep([W.aim]);
+}
+
+// ---- the round picture of the Old Engine (backlog plan 6.2 page 4 and 6.4 point 3), drawn by the same renderer as Blackout Challenge's pictures --------
+const EPIC = el('epic', '<canvas width="240" height="240"></canvas>'); const EPCV = EPIC.querySelector('canvas'); EPIC.hidden = true;
+EPIC.addEventListener('click', () => { nudge(EPIC, 'lift', 300); snd.puff(); });
+const EH = PLACES.engineHouse, eCam = new THREE.PerspectiveCamera(34, 1, 0.5, 600); let picOn = false;
+eCam.position.set(EH.x - 13, 25, EH.z + 23); eCam.lookAt(EH.x - 2.5, 13.5, EH.z - 2);
+function picShow(on) { if (on === picOn) return; picOn = on; EPIC.hidden = !on; if (on) nudge(EPIC, 'pop', 400); }
+const vp4 = new THREE.Vector4(), sc4 = new THREE.Vector4();
+function shoot(scene, camera, cv) { const r = renderer, pr = r.getPixelRatio(), w = Math.min(view.clientWidth, Math.round(cv.width / pr)), h = w;
+  r.getViewport(vp4); r.getScissor(sc4); const scOn = r.getScissorTest(); r.setRenderTarget(null); r.setViewport(0, 0, w, h); r.setScissor(0, 0, w, h); r.setScissorTest(true);
+  camera.aspect = 1; camera.updateProjectionMatrix(); r.render(scene, camera);
+  const src = r.domElement; cv.getContext('2d').drawImage(src, 0, src.height - h * pr, w * pr, h * pr, 0, 0, cv.width, cv.height);
+  r.setViewport(vp4); r.setScissor(sc4); r.setScissorTest(scOn); }
+// the discovery ledger's calls are added here (backlog plan section 2)
+// battery.look (BACKLOG-PLAN section 2.2): the first click on a spill mark, a puff mark or the evening's "not sure" card while hanging the jobs
+function looked(at) { found(DISCOVERIES, 'battery.look', { at }); }
 
 // ---- toys: everything the child sees answers the pointer (DIRECTION.md section 10) --------------------------------------------------------------
 for (const p of KEEPERS) hitBox(s, p.root, 0, 0, 0, 0.9, 2.1, 0.9, () => true, () => { p.poke([EYE[0], EYE[1], EYE[2]]); snd.hello(); });
@@ -361,6 +466,7 @@ s.tick = (t, dt) => {
   engineK += (engineWant - engineK) * Math.min(1, dt * 2.5); city.setEngine(engineK);
   if (sparking) { for (let k = 0; k < 3; k++) emitSpark(); if (t - lastSparkSnd > 0.28) { lastSparkSnd = t; snd.sparkle(); } }
   city.tick(t, dt); for (const p of KEEPERS) p.tick(t, dt); playSparks(dt); playDust(t, dt, 0.25 + 0.75 * shaftK); playClimb(t, dt);
+  if (picOn) shoot(s.scene, eCam, EPCV);
   if (++frames === 8) { $('fade').classList.add('gone'); pc.ready = true; }
 };
 
@@ -371,9 +477,9 @@ const pc = window.pc = { ready: false, log: [], counts: C, get step() { return s
     tmpV.y += name === 'jar' ? 3.2 : name === 'forecaster' ? 2.4 : 1.55; tmpV.project(cam); return [r.left + (tmpV.x + 1) / 2 * r.width, r.top + (1 - tmpV.y) / 2 * r.height]; } };
 
 // ---- start ---------------------------------------------------------------------------------------------------------------------------------------
-setScene(s); start(); layout(); drawGuess(true); hangStep([W.s1a]);
-// PROUD-PLAN item 27: the second opening sentence is added to what Florence is already saying; the first stays exactly as it is
-// (no redraw, no fade) and only the new one fades in
-setTimeout(() => { if (step === 'hang' && baseSay.length === 1 && baseSay[0] === W.s1a) { clearTimeout(readT); baseSay = [W.s1a, W.s1b];
-  const t = CUT.reduce((x, c) => x.split(c).join(''), String(W.s1b)).replace(/\s{2,}/g, ' ').trim(); if (t) { const p = document.createElement('p'); p.textContent = t; $('say').append(p); } } }, 3000);
+setScene(s); start(); layout(); drawGuess(true);
+glass(DISCOVERIES);   // Florence's discovery glass, once at the start (BACKLOG-PLAN section 2.1)
+// for checking only: ?epic=x,y,z,ax,ay,az shows the round picture of the Old Engine, running, from that camera (offsets from the engine house)
+if (QS.has('epic')) { const v = QS.get('epic').split(',').map(Number); if (v.length === 6) { eCam.position.set(EH.x + v[0], v[1], EH.z + v[2]); eCam.lookAt(EH.x + v[3], v[4], EH.z + v[5]); }
+  engineWant = 1; city.flow('engine', 6, 'engine'); picShow(true); } else practice();
 new ResizeObserver(() => layout()).observe(view);

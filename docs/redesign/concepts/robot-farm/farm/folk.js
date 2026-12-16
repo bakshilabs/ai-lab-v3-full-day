@@ -52,11 +52,11 @@ export function person(parent, who = 'nell', o = {}) {
   box(torso, 0, -0.06, 0, 0.36, 0.12, 0.22, L.dress ? D(L.dress) : L.over ? D(L.over) : legsM);   // the waist
   box(torso, 0, 0.04, 0, 0.38, torsoH, 0.23, shirtM);
   if (L.stripe) for (let i = 0; i < 4; i++) box(torso, 0, 0.1 + i * 0.09, 0, 0.385, 0.035, 0.235, D(L.stripe), { cast: false });
-  if (L.over) { box(torso, 0, 0.02, 0.005, 0.385, 0.22, 0.235, D(L.over)); box(torso, 0, 0.22, 0.11, 0.24, 0.2, 0.02, D(L.over)); for (const s of [-1, 1]) box(torso, s * 0.11, 0.24, 0, 0.05, 0.3, 0.24, D(L.over), { cast: false });
+  if (L.over) { box(torso, 0, 0.02, 0.005, 0.385, 0.22, 0.235, D(L.over)); box(torso, 0, 0.22, 0.11, 0.24, 0.2, 0.02, D(L.over)); for (const s of [-1, 1]) box(torso, s * 0.11, 0.24, 0, 0.05, 0.304, 0.248, D(L.over), { cast: false });
     box(torso, 0, 0.27, 0.122, 0.12, 0.07, 0.01, D('#2f6a40'), { cast: false }); for (const s of [-1, 1]) box(torso, s * 0.11, 0.4, 0.122, 0.04, 0.04, 0.012, mat('#c9c2b3', { rough: 0.3, metal: 0.6 }), { cast: false }); }
   if (L.vest) { box(torso, 0, 0.0, 0.005, 0.39, torsoH - 0.06, 0.235, D(L.vest)); box(torso, 0, 0.34, 0.118, 0.08, 0.12, 0.01, shirtM, { cast: false }); for (let i = 0; i < 3; i++) box(torso, 0.025, 0.08 + i * 0.09, 0.121, 0.025, 0.025, 0.01, mat('#d8c9a8', { rough: 0.3, metal: 0.5 }), { cast: false });
     box(torso, -0.11, 0.2, 0.12, 0.08, 0.012, 0.01, mat('#8c7a5a', { rough: 0.3, metal: 0.6 }), { cast: false }); }
-  if (L.dress) { box(torso, 0, -0.16, 0, 0.42, 0.26, 0.27, D(L.dress)); box(torso, 0, 0.1, 0.006, 0.34, 0.2, 0.235, D(L.dress)); for (const s of [-1, 1]) box(torso, s * 0.11, 0.24, 0.006, 0.05, 0.24, 0.235, D(L.dress), { cast: false }); box(torso, 0, 0.0, 0.122, 0.12, 0.1, 0.01, D('#e9d9c4'), { cast: false }); }
+  if (L.dress) { box(torso, 0, -0.16, 0, 0.42, 0.26, 0.27, D(L.dress)); box(torso, 0, 0.1, 0.006, 0.34, 0.2, 0.235, D(L.dress)); for (const s of [-1, 1]) box(torso, s * 0.11, 0.24, 0.006, 0.05, 0.24, 0.235, D(L.dress), { cast: false }); box(torso, 0, 0.0, 0.122, 0.12, 0.104, 0.01, D('#e9d9c4'), { cast: false }); }
   if (L.band) { box(torso, 0, 0.02, 0, 0.39, 0.05, 0.235, D(L.band), { cast: false }); box(torso, 0, 0.36, 0.1, 0.24, 0.07, 0.05, shirtM); }
   // the arms: shoulder, elbow and hand on joints
   const armY = torsoH + 0.0;
@@ -95,7 +95,7 @@ export function person(parent, who = 'nell', o = {}) {
   if (L.hairStyle === 'tail') { box(head, 0, top - 0.06, -0.008, hW + 0.03, 0.1, hD + 0.03, hairM); box(head, 0, top * 0.15, -hD / 2 - 0.012, hW + 0.02, top * 0.8, 0.04, hairM); for (const s of [-1, 1]) box(head, s * (hW / 2 + 0.01), top * 0.38, -0.02, 0.025, top * 0.55, hD * 0.75, hairM, { cast: false });
     const tl = group(head, 0, top * 0.62, -hD / 2 - 0.02); tl.rotation.x = 0.35; box(tl, 0, -0.3, -0.03, 0.08, 0.3, 0.07, hairM); box(tl, 0, -0.02, -0.01, 0.05, 0.04, 0.05, D('#3f7d4f'), { cast: false }); J.tail = tl;
     box(head, 0.05, top - 0.03, F - 0.01, 0.16, 0.05, 0.04, hairM, { cast: false }); }
-  if (L.hairStyle === 'curls') { for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, rr = 0.15; box(head, Math.cos(a) * rr * 0.9, top - 0.02 + (i % 3) * 0.015, Math.sin(a) * rr * 0.85 - 0.015, 0.11, 0.09, 0.11, hairM); } box(head, 0, top - 0.01, -0.01, hW + 0.03, 0.09, hD + 0.02, hairM); box(head, 0, top * 0.3, -hD / 2 - 0.015, hW + 0.02, top * 0.7, 0.05, hairM); for (const s of [-1, 1]) box(head, s * (hW / 2 + 0.012), top * 0.55, -0.02, 0.035, top * 0.4, hD * 0.75, hairM, { cast: false }); }
+  if (L.hairStyle === 'curls') { for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, rr = 0.15; box(head, Math.cos(a) * rr * 0.9, top - 0.02 + (i % 3) * 0.015, Math.sin(a) * rr * 0.85 - 0.015, 0.11, 0.09, 0.11, hairM); } box(head, 0, top - 0.01, -0.01, hW + 0.03, 0.09, hD + 0.028, hairM); box(head, 0, top * 0.3, -hD / 2 - 0.015, hW + 0.02, top * 0.7, 0.05, hairM); for (const s of [-1, 1]) box(head, s * (hW / 2 + 0.012), top * 0.55, -0.02, 0.035, top * 0.4, hD * 0.75, hairM, { cast: false }); }
   if (L.hairStyle === 'plaits') { box(head, 0, top - 0.05, -0.01, hW + 0.03, 0.1, hD + 0.03, hairM); box(head, 0, top * 0.25, -hD / 2 - 0.012, hW + 0.02, top * 0.75, 0.04, hairM); for (const s of [-1, 1]) { box(head, s * (hW / 2 + 0.01), top * 0.45, -0.02, 0.028, top * 0.5, hD * 0.8, hairM, { cast: false });
       const p = group(head, s * (hW / 2 + 0.02), top * 0.25, -0.02); p.rotation.z = s * 0.12; for (let i = 0; i < 4; i++) box(p, 0, -i * 0.07 - 0.06, 0, 0.06 - i * 0.004, 0.065, 0.06, hairM); box(p, 0, -0.34, 0, 0.05, 0.03, 0.05, D('#7a4fbf'), { cast: false }); }
     box(head, -0.04, top - 0.02, F - 0.005, 0.2, 0.06, 0.04, hairM, { cast: false }); }
@@ -162,15 +162,17 @@ export function mug(parent, o = {}) { const g = group(parent, ...(o.at || [0, 0,
 function mover(g) { const moves = []; g.add2 = (sec, fn) => new Promise((res) => moves.push({ t0: null, sec, fn, res })); g.runMoves = (t) => { for (const m of [...moves]) { if (m.t0 === null) m.t0 = t; const k = Math.min(1, (t - m.t0) / m.sec); m.fn(k); if (k >= 1) { moves.splice(moves.indexOf(m), 1); m.res(); } } }; return g; }
 const eye = (p, x, y, z, r = 0.025) => { box(p, x, y, z, r, r, 0.01, PUP, { cast: false }); box(p, x + r * 0.2, y + r * 0.55, z + 0.004, r * 0.3, r * 0.3, 0.004, mat('#ffffff', { flat: true }), { cast: false }); };
 // Biscuit the sheepdog: black and white, one ear up and one flopped
+// backlog 1.3 (12 Dec 2026): faces that shared a depth with their neighbour and flickered were moved 4 mm out: the blaze, the chest's sides, the
+// paw soles and the tail's tip here, Nell's overall straps, the front of Kit's curls and Mina's collar in person(); the sitting tail's wag is limited
 export function dog(parent, o = {}) { const g = mover(group(parent, ...(o.at || [0, 0, 0]), o.turn || 0)); g.name = 'Biscuit'; g.userData.kind = 'dog'; const B = mat('#1d1a1c', { rough: 0.85 }), W = mat('#f2efe8', { rough: 0.85 }), PINK = mat('#d9707a', { rough: 0.6 });
   const body = group(g, 0, 0, 0); const sitG = group(body, 0, 0, 0);
-  box(sitG, 0, 0.32, -0.05, 0.3, 0.28, 0.62, B); box(sitG, 0, 0.3, 0.12, 0.24, 0.22, 0.2, W); box(sitG, 0, 0.6, 0.14, 0.04, 0, 0.0, W);
-  const legs = []; for (const [x, z] of [[-0.1, 0.16], [0.1, 0.16], [-0.1, -0.26], [0.1, -0.26]]) { const L = group(sitG, x, 0.36, z); box(L, 0, -0.36, 0, 0.09, 0.36, 0.1, z > 0 ? W : B); box(L, 0, -0.36, 0.02, 0.1, 0.06, 0.13, W); legs.push(L); }
-  const head = group(sitG, 0, 0.56, 0.22); box(head, 0, -0.06, 0, 0.24, 0.22, 0.22, B); box(head, 0, -0.08, 0.13, 0.12, 0.11, 0.14, W); box(head, 0, -0.03, 0.08, 0.05, 0.18, 0.06, W, { cast: false }); box(head, 0, -0.0, 0.2, 0.05, 0.04, 0.03, mat('#111', { rough: 0.3 }), { cast: false });
+  box(sitG, 0, 0.32, -0.05, 0.3, 0.28, 0.62, B); box(sitG, 0, 0.3, 0.12, 0.248, 0.22, 0.2, W); box(sitG, 0, 0.6, 0.14, 0.04, 0, 0.0, W);
+  const legs = []; for (const [x, z] of [[-0.1, 0.16], [0.1, 0.16], [-0.1, -0.26], [0.1, -0.26]]) { const L = group(sitG, x, 0.36, z); box(L, 0, -0.36, 0, 0.09, 0.36, 0.1, z > 0 ? W : B); box(L, 0, -0.364, 0.02, 0.1, 0.06, 0.13, W); legs.push(L); }
+  const head = group(sitG, 0, 0.56, 0.22); box(head, 0, -0.06, 0, 0.24, 0.22, 0.22, B); box(head, 0, -0.08, 0.13, 0.12, 0.11, 0.14, W); box(head, 0, -0.03, 0.084, 0.05, 0.18, 0.06, W, { cast: false });   /* backlog 1.3: the blaze stands 4 mm proud of the head's front, which it shared */ box(head, 0, -0.0, 0.2, 0.05, 0.04, 0.03, mat('#111', { rough: 0.3 }), { cast: false });
   const jaw = group(head, 0, -0.09, 0.1); box(jaw, 0, -0.03, 0.02, 0.1, 0.03, 0.12, W); const tongue = box(jaw, 0, -0.04, 0.06, 0.05, 0.02, 0.07, PINK, { cast: false }); tongue.visible = false;
   eye(head, -0.06, 0.04, 0.112, 0.035); eye(head, 0.06, 0.04, 0.112, 0.035);
   const earL = group(head, -0.08, 0.15, 0); box(earL, 0, 0, 0, 0.06, 0.1, 0.04, B); const earR = group(head, 0.08, 0.14, 0); earR.rotation.z = -1.0; box(earR, 0, 0, 0, 0.06, 0.1, 0.04, B);
-  const tail = group(sitG, 0, 0.4, -0.36); box(tail, 0, -0.02, -0.15, 0.07, 0.07, 0.3, B); box(tail, 0, -0.02, -0.33, 0.07, 0.07, 0.07, W);
+  const tail = group(sitG, 0, 0.4, -0.36); box(tail, 0, -0.02, -0.15, 0.07, 0.07, 0.3, B); box(tail, 0, -0.024, -0.33, 0.078, 0.078, 0.07, W);
   let sitting = !!o.sit; g.sit = (on = true) => { sitting = on; sitG.rotation.x = on ? -0.55 : 0; sitG.position.y = on ? 0.02 : 0; sitG.position.z = on ? -0.05 : 0; legs[0].rotation.x = on ? 0.55 : 0; legs[1].rotation.x = on ? 0.55 : 0; legs[2].rotation.x = on ? -1.0 : 0; legs[3].rotation.x = on ? -1.0 : 0; head.rotation.x = on ? 0.55 : 0; tail.rotation.x = on ? 0.6 : 0.4; return g; }; g.sit(sitting);
   g.lie = () => { sitG.position.y = -0.2; legs.forEach((L, i) => { L.rotation.x = i < 2 ? -1.35 : 1.35; }); tongue.visible = true; jaw.rotation.x = 0.25; return g; };
   let wagK = 0.4; g.wag = (sec = 1.2) => g.add2(sec, (k) => { wagK = 0.4 + Math.sin(k * Math.PI) * 1.6; });

@@ -43,14 +43,30 @@
   border: 3px solid var(--ui-ink); border-radius: 16px; box-shadow: 0 10px 0 var(--ui-shade); animation: dq-pop 220ms var(--ui-ease-pop) both; }
 .dq-bigcard .dq-text { font-size: 19px; }
 
-/* ---- a question ------------------------------------------------------------------------------------------------------------------------------- */
-.dq-q { position: absolute; left: 24px; right: 24px; top: 24px; bottom: 24px; z-index: 4; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); gap: 20px; align-items: center; pointer-events: none; }
-.dq-q > * { pointer-events: auto; }
-.dq-ev { align-self: center; justify-self: stretch; padding: 14px 16px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 16px; box-shadow: var(--ui-shadow-rest); transition: box-shadow 200ms; }
-.dq-ev.is-glow { box-shadow: 0 0 0 6px var(--dq-teal), 0 0 26px 8px var(--dq-teal-soft); }
+/* ---- a question: one sheet of paper that holds everything (docs/redesign/BACKLOG-4-6-SHARED-PLAN.md, section 5, 12 Dec 2026) --------------------------------
+   The sheet is laid here and not by each game: centred over the picture, at most 1040 pixels wide, never nearer than 24 pixels to the picture's sides, 16 pixels
+   from its top. A pale paper ground with a thin pale edge and a soft shadow: it tells, so it has no yellow and no dark outline. In reading order: "Question 1 of 3",
+   the lead-in before the first question, the question, and under it the evidence on the left with the answers on the right and Florence's words under the answers.
+   A game's cls may dress the paper (pins, a clipboard, a book page) but does not change the order or the places inside it. */
+.dq-q { position: absolute; top: 16px; left: 24px; right: 24px; bottom: auto; z-index: 4; box-sizing: border-box; max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px;
+  padding: 14px 20px 18px; background: #fffaf0; color: var(--ui-ink); border: 2px solid #e6dcc6; border-radius: 16px; box-shadow: 0 12px 32px rgba(20, 28, 48, .30); pointer-events: auto; }
+.dq-place { margin: 0; align-self: flex-start; font: 700 15px/1.1 var(--ui-body); color: var(--ui-ink-soft); background: none; border: 0; box-shadow: none; text-shadow: none; padding: 0; }
+.dq-lead { margin: 0; font: 600 17px/1.3 var(--ui-body); color: var(--ui-ink); }
+.dq-ask { margin: 0 0 4px; font: 800 24px/1.2 var(--ui-display); color: var(--ui-ink); }
+.dq-body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: start; }   /* the evidence's width is set by debrief.js: its own size, or less when the room is smaller */
+.dq-ev { position: relative; box-sizing: border-box; overflow: hidden; padding: 10px 12px; background: #fff; border-radius: 12px; transition: box-shadow 200ms; }
+.dq-evin { transform-origin: 0 0; }
 .dq-ev.is-glow { box-shadow: 0 0 0 6px var(--dq-teal); }   /* owner, 8 Dec 2026: no glow; the evidence is picked out by a crisp teal edge for 2 seconds */
-.dq-side { display: flex; flex-direction: column; gap: 10px; align-self: center; }
-.dq-place { margin: 0; align-self: flex-start; font: 800 18px/1.1 var(--ui-display); color: var(--ui-ink); background: none; border: 0; }
+.dq-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+/* what Florence says: under the answers, after her small face (28 pixels, the first picture of her sprite), so that the words are plainly hers. Empty until it is needed */
+.dq-fb { display: none; align-items: flex-start; gap: 10px; }
+.dq-fb.is-on { display: flex; animation: dq-pop 220ms var(--ui-ease-pop) both; }
+.dq-face { flex: none; width: 28px; height: 28px; margin-top: 1px; border-radius: 50%; background: #fff url('../../animation/florence-sprite.webp') no-repeat 0 0 / 168px 182px; box-shadow: 0 0 0 2px #e6dcc6; }
+.dq-fbw { min-width: 0; font: 600 17px/1.32 var(--ui-body); color: var(--ui-ink); }
+.dq-fbw p { margin: 0; } .dq-fbw p + p { margin-top: 6px; }
+.dq-fbw .dq-bulb { width: 20px; height: 20px; vertical-align: -4px; margin-right: 6px; }
+/* while a question is open Florence's band keeps its height and holds no words: only its buttons */
+body[data-dq="on"] .say:empty, body[data-dq="on"] #say:empty { display: none; }
 .dq-answers { display: flex; flex-direction: column; gap: 12px; }
 /* words: three yellow buttons, each one full sentence that wraps inside the button */
 .dq-ans { display: block; width: 100%; min-height: 64px; padding: 10px 16px; text-align: left; background: var(--ui-sun); color: var(--ui-ink); border: 3px solid var(--ui-ink); border-radius: 16px;
@@ -58,10 +74,12 @@
 .dq-ans:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 0 var(--ui-ink); background: #ffdc78; }
 .dq-ans:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 var(--ui-ink); }
 .dq-ans:focus-visible { outline: 4px solid #2a6fdb; outline-offset: 3px; }
-/* pictures: three picture cards, each at least 200 pixels wide, with a yellow frame 6 pixels wide and a yellow bar under the picture that holds its words */
-.dq-picans { display: flex; flex-direction: column; min-width: 200px; padding: 0; overflow: hidden; background: #fff; border: 6px solid var(--ui-sun); outline: 2px solid var(--ui-ink); outline-offset: 0; }
+/* pictures: three picture cards in one row, each at least 180 pixels wide, with a yellow frame 6 pixels wide and a yellow bar under the picture that holds its words */
+.dq-picans { display: flex; flex-direction: column; min-width: 180px; padding: 0; overflow: hidden; background: #fff; border: 6px solid var(--ui-sun); outline: 2px solid var(--ui-ink); outline-offset: 0; }
 .dq-picans .dq-pic { display: block; padding: 6px 8px; }
 .dq-picans .dq-bar { display: block; padding: 6px 10px 7px; background: var(--ui-sun); font: 700 17px/1.2 var(--ui-body); }
+/* (14 Dec 2026) the tiles of a row are stretched to the tallest; the label bar takes the rest of the height, so a one-line label is filled like a two-line one */
+.dq-picans .dq-bar { flex: 1 0 auto; }
 /* after another answer: pale cream with a dashed ink edge, and it cannot be clicked again. There is no cross, no red and no buzz */
 .dq-ans.is-other { background: var(--dq-cream); border: 3px dashed var(--ui-ink); outline: 0; box-shadow: none; transform: translateY(4px); cursor: default; color: var(--ui-ink); }
 .dq-ans.is-other .dq-bar { background: var(--dq-cream); }
@@ -118,3 +136,38 @@
 .dq-hint:active:not(:disabled), .btn.dq-hint:active:not(:disabled) { translate: 0 3px; box-shadow: none; }
 .dq-bulb { flex: none; width: 22px; height: 22px; }
 .dq-hint ~ .dq-skip { margin-right: 0; margin-left: auto; }
+
+/* ---- the question sheet, continued (12 Dec 2026): picture answers in one row, the fold of the other answers, and small windows --------------------------------- */
+.dq-answers.dq-pictures { flex-direction: row; align-items: stretch; gap: 12px; }
+.dq-answers.dq-pictures .dq-picans { flex: 0 1 calc((100% - 24px) / 3); min-width: 0; }
+.dq-picans .dq-pic canvas, .dq-picans .dq-pic img { display: block; max-width: 100% !important; height: auto !important; margin: 0 auto; }
+.dq-picans .dq-pic svg { max-width: 100%; }
+/* the answer Florence was looking for moves up under the question: the two other answers fold away over a quarter of a second */
+.dq-ans.is-fold { min-height: 0 !important; min-width: 0 !important; max-height: 0 !important; padding-top: 0; padding-bottom: 0; border-width: 0 !important; margin: 0; opacity: 0; overflow: hidden;
+  transition: max-height 250ms ease-in, max-width 250ms ease-in, padding 250ms ease-in, opacity 180ms linear; }
+.dq-answers.dq-pictures .dq-ans.is-fold { max-height: none !important; max-width: 0 !important; flex: 0 0 0; padding-left: 0; padding-right: 0; }
+.dq-ans.is-meant { transform: none; animation: none; }
+.dq-hint.is-on { background-color: #fff3c9; }
+@media (max-height: 700px) { .dq-ask { font-size: 22px; } }
+/* the hidden copy that debrief.js measures the evidence's size after the answer on: no animation, so that it is measured as it ends */
+.dq-measure, .dq-measure * { animation: none !important; transition: none !important; }
+
+/* ---- the question sheet, 12 Dec 2026 (main session's decisions) ------------------------------------------------------------------------------------------------
+   While a question is open, Florence's band holds only Florence and one row of buttons, so it is short: the same 110 pixels in every state and every game, and back
+   to its own height when the questions end. Florence is drawn smaller; the buttons keep their own size. */
+html body[data-dq="on"] .band { height: 110px !important; min-height: 110px !important; max-height: 110px !important; box-sizing: border-box !important; padding-top: 6px !important; padding-bottom: 8px !important;
+  grid-template-columns: 72px minmax(0, 1fr) !important; align-items: center !important; }
+html body[data-dq="on"] .band .flo { width: 68px !important; height: 88px !important; align-self: center !important; }
+/* Florence's words under both columns, when they do not fit under the answers (debrief.js placeFb()) */
+.dq-fb.is-wide { grid-column: 1 / -1; }
+/* while debrief.js measures where Florence's words fit, answers that are folding away count as gone */
+.dq-placing .dq-ans.is-fold { display: none !important; }
+
+
+/* ---- the band's buttons while a question is open: the same places and colours in all six games (small points, 14 Dec 2026) -------------------------------------
+   As in Robot Farm: "Skip the questions" at the left end of the band, beside Florence, with "Give me a hint" just after it; the way on ("Go on" or "Next question",
+   class dq-on from debrief.js) at the right end, with the yellow fill. Each game's own tray rules (a tray pushed to the right, a skip pushed to the left by its
+   margin, a quiet white "Go on") are overruled here only while body carries data-dq="on". */
+html body[data-dq="on"] .band .tray, html body[data-dq="on"] .band #acts { flex: 1 1 auto !important; margin-left: 0 !important; justify-content: flex-start !important; flex-wrap: nowrap !important; }
+html body[data-dq="on"] .band .dq-skip, html body[data-dq="on"] .band .dq-hint { margin-left: 0 !important; margin-right: 0 !important; }
+html body[data-dq="on"] .band .dq-on { margin-left: auto !important; background: var(--ui-sun, #ffd257) !important; color: var(--ui-ink, #1f2a44) !important; }

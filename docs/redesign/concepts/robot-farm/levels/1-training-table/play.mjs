@@ -37,10 +37,17 @@ async function check(label) {
   console.log(`  ${label}: Florence "${r.say.split('\n')[0]}" / signs ${right} right, ${wrong} wrong, ${asked} asked -> ${ok ? 'they agree' : 'THEY DIFFER'}`); if (!ok) fails++;
 }
 const goBtn = async () => (await T()).go, actBtn = async () => (await T()).act;
+// the shared instruction pages (backlog plan 10): presses "Next" on each page and the last page's own button; on a page that waits for the child it
+// presses "Show me" first. Resolves when the run has ended
+async function readPages(why) { const t0 = Date.now(); while (Date.now() - t0 < 60000) { const st = await p.evaluate(() => { const b = document.querySelector('[data-instruct=next], [data-instruct=last]'), s = document.querySelector('[data-instruct=showme]');
+    const c = (e) => { if (!e || !e.offsetWidth) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; }; return { on: !!document.body.dataset.instruct, next: c(b), showme: c(s) }; });
+  if (!st.on) return; if (st.next) { await pause(500); await click(st.next, `${why}: Next`); await pause(700); } else if (st.showme) { await click(st.showme, `${why}: Show me`); await pause(4000); } else await pause(300); }
+  console.log(`FAIL the pages of ${why} did not end`); fails++; }
 const t0 = Date.now();
 try {
   await p.goto(`http://localhost:${PORT}/${folder}/index.html?fx=on${AT ? `&at=${AT}` : ''}`); await p.waitForFunction(() => window.ready, null, { timeout: 60000 });
   if (AT) { await pause(2500); await shot(`at-${AT}`); throw 'done'; }
+  await until(() => window.farm.step === 'fill' && document.body.dataset.instruct === 'on', 'the first page'); await shot('first-page'); await readPages('part one');
   await until(() => window.farm.step === 'fill', 'the crate to settle'); await shot('open');
   // the first book: six of the same ripe tomato, one green and one brown, half dragged and half by click-then-click
   const t = await T(); await moveTo(t.tray['mouldy-medium']); await pause(700); await shot('joe-names-a-tomato');
@@ -60,8 +67,8 @@ try {
   await until(() => window.farm.step === 'result' && window.farm.shown, 'the second result'); await pause(600); await shot('second-result'); await check('second result');
   if (AGAIN) { const tr = (await T()).tries; await click(tr[0], 'First try'); await pause(800); await shot('first-try-shown-again'); await check('first try shown again'); await click((await T()).tries[1], 'Second try'); await pause(800); }
   // part two: the Midnight tomatoes
-  await click(await goBtn(), 'Go on to the new crate'); await until(() => window.farm.step === 'purple', 'Nell and the new crate'); await pause(500); await shot('nell-brings-midnight');
-  await click(await actBtn(), 'Start the belt'); await pause(3500); await shot('purple-belt');
+  await click(await goBtn(), 'Go on to the new crate'); await until(() => document.body.dataset.instruct === 'on', 'Nell and the new crate'); await pause(500); await shot('nell-brings-midnight');
+  await readPages('part two'); await pause(3500); await shot('purple-belt');   // the last page's button starts the belt
   await until(() => window.farm.step === 'purple-result' && window.farm.shown, 'the purple result'); await pause(500); await shot('purple-result'); await check('purple result');
   const purple = (await T()).results.find((r) => r.wrong && /^p[1-4]$/.test(r.id)); await click(purple && purple.xy, 'a purple tomato'); await pause(500); await shot('match-card-purple');
   await until(() => window.farm.step === 'pages' && Object.keys(window.farm.targets().tray).length === 6, 'four more pages', 20); await pause(1200); await shot('four-more-pages');
@@ -69,6 +76,14 @@ try {
   await click(await actBtn(), 'Start the belt'); await until(() => window.farm.step === 'purple-result-2' && !document.getElementById('act').hidden, 'the last result'); await pause(600); await shot('purple-result-again'); await check('second purple result');
   if (AGAIN) { await click(await actBtn(), 'Change the new examples'); await until(() => window.farm.step === 'pages', 'the new pages again'); await back('m5', 'drag'); await put('m3', 'Ripe', 'drag'); await put('m6', 'Rotten', 'click'); await shot('changed-new-examples');
     await click(await actBtn(), 'Start the belt'); await until(() => window.farm.step === 'purple-result-2' && !document.getElementById('act').hidden, 'the third purple result'); await pause(600); await shot('purple-result-third'); await check('third purple result'); }
+  // part three: Kit's peppers (backlog plan 3.2): two pages, Kit's book, the belt, a wrong pepper's card, two swaps, the belt again
+  await click(await goBtn(), "Go on to Kit's peppers"); await until(() => document.body.dataset.instruct === 'on', 'Kit and his pages'); await pause(600); await shot('kit-brings-peppers');
+  await readPages('part three'); await until(() => window.farm.step === 'peppers', "Kit's book"); await pause(800); await shot('kits-book');
+  await click(await actBtn(), 'Start the belt'); await until(() => window.farm.step === 'pepper-result' && window.farm.shown, 'the pepper result'); await pause(600); await shot('pepper-result');
+  const pep = (await T()).results.find((r) => r.wrong); await click(pep && pep.xy, 'a wrong pepper'); await pause(500); await shot('match-card-pepper');
+  await click(await actBtn(), "Change Pip's examples"); await until(() => window.farm.step === 'swap', 'the swapping');
+  for (const [pg, sp] of [['k1', 's1'], ['k4', 's3']]) { await click((await T()).pages[pg], `page ${pg}`); await pause(600); await click((await T()).tray[sp], `spare ${sp}`); await pause(900); }
+  await shot('two-swaps'); await click(await actBtn(), 'Start the belt'); await until(() => window.farm.step === 'pepper-result' && window.farm.shown, 'the second pepper result'); await pause(600); await shot('pepper-result-again');
   await click(await goBtn(), 'Finish'); await until(() => window.farm.step === 'end', 'the end'); await pause(4500); await shot('end');
 } catch (e) { if (e !== 'done') { console.log('FAIL', String(e).split('\n')[0]); fails++; } }
 const out = await p.evaluate(() => ({ counts: window.farm.counts, record: window.farm.record(), step: window.farm.step })).catch(() => ({}));

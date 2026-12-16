@@ -15,13 +15,15 @@ import { MINE, lantern } from '../../reserve/machines.js';
 import { kingfisher, otter, otterTricks, heron, dragonfly, deer, frog } from '../../reserve/animals.js';
 import { Boxes, vcMat, mistify } from '../../reserve/common.js';
 import { buildMap } from './worldmap.js';
+import { titleBeat } from '../../../world/title.js';
+import { findingFlow } from '../../reserve/found-step.js';
 import { boatHum, hollow, farBird } from './sounds.js';
 
 const PART = '0-the-quiet-river', KEY = 'wildlife.v1';
 // ---- the words, copied from BRIEF.md (map, the notebook names and the evidence pill are placeholders of this builder: QUESTIONS.md) ------------
 const WORDS = {
   map: ['Your family has finished Robot Farm. The next place on the map is Riverbend Reserve.'],
-  travel: 'Travel to Riverbend Reserve', done: 'Finished', next: 'Next', you: 'Your family',
+  travel: 'Travel to Riverbend Reserve', done: 'Finished', next: 'Next', you: 'Your family', skipRide: 'Skip the ride',   // (skipRide: the writer's T1)
   ranger1: 'Thank you for coming. Our river has gone quiet, and I cannot work out why.',
   colour: ['Hello, detective. Choose a colour. Everything you find out for yourself will be marked in it.'],
   angler: 'I have fished this pool for forty years. For two weeks I have caught nothing at all.',
@@ -29,6 +31,9 @@ const WORDS = {
   dragonfly: 'The dragonfly is still here. Not everything has gone.',
   ranger2: 'We have three machines that watch the river for us. They guess well, and they guess fast. A detective checks. Shall we begin with the cameras?',
   again: 'Look again', toMap: 'Go to the reserve map',
+  // the finding step (BACKLOG-PLAN.md 1.5 and 1.6; WORDS-BACKLOG.md F1 and R1) and "Next" (SHARED-WORDS-BACKLOG.md item 11)
+  found: ['The angler has caught no fish in the pool for two weeks, but he still catches them above the bridge. So fish are alive in the river. We do not yet know which animals have gone, or where.'],
+  rangerQ: 'Thank you. Now we must find out which animals have gone from the river, and where they have gone.', nextW: 'Next',
   names: { coral: 'Coral', turquoise: 'Turquoise', sky: 'Sky blue', rose: 'Rose' },
   things: { kingfisher: 'the kingfisher', otter: 'the otter', fish: 'the fish', heron: 'the heron' },
   photoLabel: 'The ranger’s photograph of the pool last spring',
@@ -51,7 +56,7 @@ const counts = { moveOn: 0, decisions: 0, longestWait: 0, firstAction: null };
 const waited = (sec) => { counts.longestWait = Math.max(counts.longestWait, Math.round(sec * 10) / 10); };
 const T = { dive: 2, ride: 8.5, rise: 1.5, lift: 0.9, pause: 1.1, walk: 5, show: 1.2 };     // seconds at normal speed: dive + ride + rise = the 12 seconds of the ride
 let PHOTO = null, step = 'loading', colour = readRecord().colour || 'turquoise', found = [], sawFly = false, ready = false;
-window.wild = { get step() { return step; }, get ready() { return ready; }, record: () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }, counts,
+window.wild = { get title() { return titleB; }, get arrived() { return arrivedOn; }, get step() { return step; }, get ready() { return ready; }, record: () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }, counts,
   get colour() { return colour; }, get found() { return [...found]; }, get photo() { return PHOTO ? { url: PHOTO.url, at: PHOTO.at } : null; },
   // for the play script and the checks: where a named thing is on the page, in pixels
   where: (name) => { const p = WHERE[name]; if (!p) return null; const r = canvas.getBoundingClientRect(); return project(...p(), r); }, at: (x, y, z) => project(x, y, z, canvas.getBoundingClientRect()) };
@@ -271,7 +276,7 @@ const NB = COLOURS.map((c, i) => { const x = -40.8 + i * 1.28, z = 2.45, y = R.b
   const pages = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.07, 0.64), new THREE.MeshLambertMaterial({ color: '#f6f1e4' })); pages.position.set(0.03, 0.05, 0); book.add(pages);
   const band = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.105, 0.05), new THREE.MeshLambertMaterial({ color: '#2a2f3c' })); band.position.set(0, 0.05, 0.22); book.add(band);
   book.rotation.y = 0.25 - i * 0.12; mistify(g);
-  const name = plate(sR, WORDS.names[c], [x, y + 0.02, z + 0.62], 'nb'); name.el.style.setProperty('--c', MINE[c]); name.hide = true;
+  const name = plate(sR, WORDS.names[c], [x, y + 0.02, z + 0.62], 'nb'); name.el.style.setProperty('--c', MINE[c]); name.hide = true; name.el.style.display = 'none';
   name.el.addEventListener('click', () => { if (step === 'colour' && ready) choose(i); });
   name.el.addEventListener('pointerenter', () => { nbHover = i; }); name.el.addEventListener('pointerleave', () => { if (nbHover === i) nbHover = -1; });
   const pick = hitBox(sR, R.group, x, y - 0.05, z, 1.2, 0.5, 1.2, () => step === 'colour' && ready, () => choose(i));
@@ -282,13 +287,19 @@ let nbHover = -1;
 // ---- the speech signs ------------------------------------------------------------------------------------------------------------------------------
 const sayRanger = plate(sR, WORDS.ranger1, [0, 0, 0], 'speech'), sayAngler = plate(sR, WORDS.angler, [0, 0, 0], 'speech left');
 sayRanger.hide = true; sayAngler.hide = true;
+// (backlog first pass) a sign is drawn hidden until the stage has placed it, so that it never shows for one frame in the corner when the scene arrives
+sayRanger.el.style.display = 'none'; sayAngler.el.style.display = 'none';
 const headOf = (p, up = 0.75) => { const v = new THREE.Vector3(); p.head.getWorldPosition(v); return [v.x, v.y + up, v.z]; };
 WHERE.ranger = () => headOf(ranger, -0.7); WHERE.angler = () => headOf(angler, -0.6); WHERE.post = () => [POST[0], postTop - 0.3, POST[1]]; WHERE.water = () => [-8, 0, 16];
 
 // =====================================================================================================================================================
 // The world map
 // =====================================================================================================================================================
-const MAP = buildMap({ words: WORDS, onGo: () => travel() });
+// (backlog plan 3) a new game opens with the title beat over the clouded map; after "Start" the clouds part and the towns arrive one by one.
+// A child who opens the level again sees the arrival at once, without the title. ?notitle leaves the title out, for checking.
+const NEWGAME = !readRecord().quiet && !QS.has('notitle');
+let arrivedOn = false, titleB = null;
+const MAP = buildMap({ words: WORDS, onGo: () => travel(), wait: NEWGAME, note: (f) => beep(f, 0.12), arrived: () => { arrivedOn = true; if (step === 'map') mapWords(); } });
 const life = alive(sR, R); for (const a of [rideDeer, rideFrog, fly, ...rideReeds, rideLily, rideFly]) if (a) life.add(a);
 let boatSound = null, birdT = 0;
 
@@ -297,16 +308,20 @@ const extra = [];
 sR.tick = (t, dt) => { R.tick(t, dt); for (const f of [...extra]) f(t, dt); placeMarks(); };
 
 function showMap() {
-  step = 'map'; setScene(MAP.s); cam.near = 2; cam.far = 2600;
-  ui({ say: WORDS.map, tray: [] }); setActs([btn(WORDS.travel, 'sun big', travel)]);
-  counts.firstAction = Math.round(performance.now() / 100) / 10; ready = true;
+  step = 'map'; setScene(MAP.s); cam.near = 2; cam.far = 2600; ui({ say: [], tray: [] }); setActs([]);
+  if (NEWGAME) titleB = titleBeat({ name: 'Wildlife Detective', onStart: () => { counts.firstAction = Math.round(performance.now() / 100) / 10; MAP.arr.begin(); } });
+  else counts.firstAction = Math.round(performance.now() / 100) / 10;
+  ready = true; if (arrivedOn) mapWords();
 }
+// Florence's words and the button come when this game's sign has popped at the end of the arrival
+function mapWords() { ui({ say: WORDS.map, tray: [] }); setActs([btn(WORDS.travel, 'sun big', travel)]); }
 
 async function travel() {
-  if (step !== 'map') return; step = 'dive'; ready = false; counts.moveOn++; beep(660, 0.1); setActs([]); ui({ say: [], tray: [] });
+  if (step !== 'map' || (titleB && !titleB.gone)) return; if (!arrivedOn) MAP.arr.finish(); step = 'dive'; ready = false; counts.moveOn++; beep(660, 0.1); setActs([]); ui({ say: [], tray: [] });
   waited(T.dive + T.ride + T.rise);
   boatSound = boatHum(); boatSound.start();
-  await tw(T.dive, (k) => { MAP.setDive(k); veil.style.opacity = String(Math.max(0, (k - 0.45) / 0.55)); });
+  // (backlog plan 3.2, place 1) the light of the map moves to the brook as the dive begins, eased over the first half second
+  await Promise.all([tw(0.5, (k) => MAP.sunMix(k * k * (3 - 2 * k))), tw(T.dive, (k) => { MAP.setDive(k); veil.style.opacity = String(Math.max(0, (k - 0.45) / 0.55)); })]);
   ride();
 }
 
@@ -316,6 +331,8 @@ async function ride(direct) {
   ambience('dawn-mist', 'brookLanding', { weed: true });
   const v0 = bowView(0); setCam(v0); setBoat(...v0.boat); fam.visible = false;
   R.animals.ducks?.forEach((d) => d.scale.setScalar(RIDE.duckScale));   // (repair 4) the ducks' size, set when the ride begins
+  // (backlog plan 3.2, place 2) the mist veil stays closed while the reserve draws two settled frames; only then does the ride's clock start and the veil open
+  if (!direct) { veil.style.transition = 'none'; veil.style.opacity = '1'; await frames(2); await settled(veil); }
   veil.style.transition = 'opacity 1.4s ease'; requestAnimationFrame(() => { veil.style.opacity = '0'; });
   let deerDone = false, frogDone = false, duckDone = false, oarT = 0, oarSide = 1, flyT = -1;
   // the boat pulls away gently, glides at one speed, and slows to the stage
@@ -350,7 +367,12 @@ async function ride(direct) {
     { const e = since(duckDone); if (e >= 0) R.animals.ducks?.forEach((d, i) => { const a = new THREE.Vector3(...DUCK_FROM(i)), b = new THREE.Vector3(...DUCK_TO(i)), q = Math.min(1, e * RIDE_SIGHT.duckSpeed / a.distanceTo(b)); d.position.lerpVectors(a, b, q); d.rotation.y = Math.atan2(b.x - a.x, b.z - a.z); }); }
     { const e = since(frogDone); if (e >= 0 && e < 0.55) { const f = rideFrog.position.clone(), dd = new THREE.Vector3(Math.sin(rideFrog.rotation.y), 0, Math.cos(rideFrog.rotation.y)).multiplyScalar(0.8 * 1.6 / 1.6); rideFrog.position.addScaledVector(dd, e / 0.55); rideFrog.position.y = f.y + Math.sin(e / 0.55 * Math.PI) * 0.35; } }
     return; }
-  await tw(T.ride, frame);
+  // (backlog plan 3, T1) a child who has seen the ride before can skip it; the boat is then at the stage and the landing follows as usual
+  let seenRide = false; try { seenRide = !!localStorage.getItem('wildlife.ride.seen'); } catch (e) { /* none */ }
+  let skipped = false, skipNow = null; const skipP = new Promise((r) => { skipNow = r; });
+  if (seenRide && !direct) setActs([btn(WORDS.skipRide, '', () => { if (skipped || step !== 'ride') return; skipped = true; beep(600, 0.08); skipNow(); })]);
+  await Promise.race([tw(T.ride, (k) => { if (!skipped) frame(k); }), skipP]);
+  if (skipped) frame(1); setActs([]); try { localStorage.setItem('wildlife.ride.seen', '1'); } catch (e) { /* none */ }
   if (rideFly) rideFly.visible = false;
   if (boatSound) { boatSound.stop(); boatSound = null; }
   await landing(false);
@@ -422,7 +444,7 @@ async function walkToJetty(direct) {
 let photoEl = null; const targets = {};
 async function jetty(direct) {
   step = 'jetty'; fam.visible = false;
-  angler.look(JETTY.eye[0], JETTY.eye[2]); angler.face('thought'); sayAngler.hide = false; extra.includes(holdSigns) || extra.push(holdSigns);
+  angler.look(JETTY.eye[0], JETTY.eye[2]); angler.face('thought'); sayAngler.pos.set(...headOf(angler, 0.55)); sayAngler.hide = false; extra.includes(holdSigns) || extra.push(holdSigns);
   // the ranger holds up the framed photograph, taken from this very spot
   if (!frame) frame = makeFrame(); frame.visible = true; ranger.face('smile'); ranger.look(JETTY.eye[0], JETTY.eye[2]);
   if (!direct) await tw(0.8, (k) => { ranger.arms[1].rotation.x = -ease(k) * 1.75; }); else ranger.arms[1].rotation.x = -1.75;
@@ -476,14 +498,20 @@ function result() {
   sayAngler.hide = true; sayRanger.el.textContent = WORDS.ranger2; sayRanger.hide = false; ranger.face('smile'); ranger.arms[1].rotation.x = -0.3; if (frame) frame.visible = false;
   says(resultWords(found, sawFly));
   const next = QS.get('next');
-  setTimeout(() => setActs([btn(WORDS.again, '', lookAgain), btn(next || WORDS.toMap, 'sun', goOn)]), 500 / SPEED);
+  // (BACKLOG-PLAN.md 1.5) the result is held with "Next"; the finding step follows, then the ranger's question, then the closing button as before
+  setTimeout(() => { if (step === 'result') setActs([btn(WORDS.again, '', lookAgain), btn(WORDS.nextW, 'sun', finding)]); }, 500 / SPEED);
   tell('end');
 }
+async function finding() { if (step !== 'result') return; step = 'finding'; beep(660, 0.1); const next = QS.get('next');
+  sayRanger.hide = true;
+  await findingFlow({ part: 'quiet', rec: readRecord(), scene: { s: sR, R, applyLook, reserveLook, wait: (sec) => wait(sec) }, say: says, tray: setActs, button: btn,
+    colour: MINE[colour], from: sayAngler.el || null, sayWords: WORDS.found, ranger: WORDS.rangerQ });
+  step = 'result'; says(resultWords(found, sawFly)); setActs([btn(WORDS.again, '', lookAgain), btn(next || WORDS.toMap, 'sun', goOn)]); }
 function lookAgain() { if (step !== 'result') return; counts.decisions += 0; beep(440, 0.08);
   for (const el of Object.values(outlines)) el.remove(); for (const k of Object.keys(outlines)) delete outlines[k];
   for (const b of Object.values(targets)) { b.classList.remove('done'); b.style.removeProperty('--c'); }
   found = []; sawFly = false; order.length = 0; writePart('quiet', []);
-  sayRanger.hide = true; sayAngler.hide = false; if (frame) frame.visible = true; ranger.arms[1].rotation.x = -1.75;
+  sayRanger.hide = true; sayAngler.pos.set(...headOf(angler, 0.55)); sayAngler.hide = false; if (frame) frame.visible = true; ranger.arms[1].rotation.x = -1.75;
   says(WORDS.find); setActs([]); step = 'find'; ready = true; }
 function goOn() { if (step !== 'result') return; counts.moveOn++; beep(660, 0.1); step = 'done'; tell('next'); }
 

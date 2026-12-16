@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="level.css">
 <link rel="stylesheet" href="../../../pressable/pressable.css">
 <link rel="stylesheet" href="../../city/click.css">
+<link rel="stylesheet" href="../../../discovery/discovery.css">
 <style>
   /* what can be pressed, and less clutter (owner, 7 Dec 2026; CLICK-AUDIT.md) */
   /* the names of the windsock's stops only tell: white words with a thin dark edge, no box; the stop the windsock is at is in heavier words */
@@ -21,6 +22,18 @@
   .wname.now { background: none; font-weight: 800; text-decoration: underline 2px; text-underline-offset: 3px; }
   /* a handle or a rack that cannot be used now is not a faded button: it is out of sight */
   .ring.off, .dn.off { visibility: hidden; }
+  /* backlog plan section 5.2: the three things to find, as plain lines with a small circle before each (no box, no pill, no yellow); a tick when found */
+  .say ul.tasks { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 3px; }
+  .say ul.tasks li { display: flex; align-items: flex-start; gap: 8px; }
+  .say ul.tasks li i { flex: none; width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; border: 2.5px solid var(--ui-ink); color: var(--ui-ink); display: grid; place-items: center; }
+  .say ul.tasks li i svg { width: 14px; height: 14px; }
+  .say ul.tasks li.done i { background: var(--child); }
+  .say ul.tasks li.done span { color: var(--ui-ink-soft); }
+  /* section 5.2, point 6: a card's hint as a plain line under the card */
+  .scard { position: relative; }
+  .scard .sc-hint { position: absolute; left: 0; right: 0; top: calc(100% + 4px); font: 700 14px/1.2 var(--ui-body); color: var(--ui-ink); pointer-events: none; z-index: 3; }
+  /* section 5.2, point 5: the way back, a small yellow button beside the cards */
+  .btn.skyback { align-self: center; font-size: 16px; padding: 8px 12px; }
 </style>
 </head>
 <body>

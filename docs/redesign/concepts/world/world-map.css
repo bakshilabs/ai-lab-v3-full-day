@@ -1,0 +1,17 @@
+/* The world map screen (docs/redesign/BACKLOG-4-6-SHARED-PLAN.md, section 3.4), on top of the kit's sheets and pressable.css. No word is smaller than 14 pixels. */
+#label.trial { display: none !important; }   /* no placeholder note anywhere (owner, 8 Dec 2026) */
+
+/* ---- a town's sign: a yellow plate that can be pressed, with the town's number, its name and one word for its state ---- */
+.plates .plate.wsign { display: flex; align-items: center; gap: 9px; padding: 7px 14px 8px 7px; font: 800 18px/1 var(--ui-display); }
+.plates .plate.wsign b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ui-ink); color: #fff; font: 800 16px/1 var(--ui-display); }
+.plates .plate.wsign em { font: 800 15px/1 var(--ui-display); font-style: normal; padding: 4px 8px 5px; border-radius: 999px; background: var(--ui-ink); color: #fff; }
+/* a finished town has a tick as well as the word, so that it is not told by colour alone */
+.plates .plate.wsign.done b { background: var(--ui-good); }
+.plates .plate.wsign em.fin { background: var(--ui-good); } .plate.wsign em.fin::before { content: "\2713\00a0"; }
+
+/* the round house button and the words beside it under the pointer come from ../pressable/ (cornerButton with icon 'home' and says) */
+
+/* ---- the music button at the top right: a small still yellow button, never the next press ---- */
+.world-tools { position: absolute; right: 14px; top: 14px; z-index: 6; display: flex; gap: 8px; }
+.world-tools .btn { min-height: 40px; padding: 6px 14px; font: 800 16px/1.1 var(--ui-display); border-width: 2px; box-shadow: 0 3px 0 var(--ui-ink); white-space: nowrap; background: var(--ui-sun); }
+.world-tools .btn:hover { background: #ffdc78; }

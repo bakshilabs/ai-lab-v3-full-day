@@ -11,7 +11,7 @@ const require = createRequire('/'), { chromium } = require('playwright'), here =
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(0);
 await new Promise((r) => srv.once('listening', r));
-const out = path.join(here, 'pictures/quiz-rethink'); fs.mkdirSync(out, { recursive: true });
+const out = process.env.OUT ? path.resolve(process.env.OUT) : path.join(here, 'pictures/quiz-rethink');   // OUT: another folder for the pictures fs.mkdirSync(out, { recursive: true });
 const recs = (process.argv[2] || 'full,none,other').split(','), sizes = (process.argv[3] || '1280x720,1366x768').split(',').map((s) => s.split('x').map(Number));
 const base = `http://localhost:${srv.address().port}/concepts/wildlife-detective/levels/7-the-river-at-dawn/index.html`;
 const PHOTOS = (jetty, footbridge, pinned) => [{ n: 1, camera: 'Otter Holt camera', spotter: 'Otter', lamps: 5, answer: 'agree', checks: [], visited: false, truth: 'otter' },
@@ -28,8 +28,17 @@ const RECORDS = {
     picture: { label: 'Meadow grass', ring: { x: 13.6, z: -21.2, r: 6, place: 'the Old Pipe' }, lit: 1, threads: { cameras: false, ripple: false, water: false, air: true } },
     board: { stamps: [], pinned: 'pipe' }, rescue: { tries: [{ plan: 'pipe', barrier: null, clear: false, patch: false }], kept: null, clear: false } },
 };
-const RIGHT = [2, 1, 0], OTHER = { full: [0, 0, 1], none: [1, 2, 2], other: [0, 0, 1] };
+// (backlog plan 11, 12 Dec 2026) question 3 is now the dark photograph, and the answer Florence is looking for is its third
+const RIGHT = [2, 1, 2], OTHER = { full: [0, 0, 1], none: [1, 2, 0], other: [0, 0, 1] };
 const b = await chromium.launch(); const errors = [], report = [], made = [];
+// --one-sheet (12 Dec 2026): the check of BACKLOG-4-6-SHARED-PLAN.md section 5.4 with ../../../debrief/one-sheet-check.mjs: the record "full", three questions by four
+// states at 1280x720 and question 1 at 1366x768, into pictures/quiz-rethink/sheet-one-sheet.jpg. Since that day there is no "Try again" and no "Show the question again".
+if (process.argv.includes('--one-sheet')) { const { runOneSheet } = await import('../../../debrief/one-sheet-check.mjs');
+  await runOneSheet(b, { out, title: 'Wildlife Detective: the question sheet (BACKLOG-4-6-SHARED-PLAN.md 5.4). Rows 1 to 3: questions 1 to 3 at 1280x720. Row 4: question 1 at 1366x768.',
+    open: async (ctx) => { const p = await ctx.newPage(); await p.addInitScript(`try { localStorage.setItem('wildlife.v1', ${JSON.stringify(JSON.stringify(RECORDS.full))}); } catch (e) {}`);
+      await p.goto(`${base}?fx=on&at=q1`, { timeout: 300000 }); await p.waitForFunction(() => window.wild && document.querySelector('.dq-q'), null, { timeout: 300000 }); return p; },
+    right: (p, k) => RIGHT[k], other: (p, k) => OTHER.full[k] });
+  await b.close(); srv.close(); process.exit(0); }
 const shot = async (p, name, ms) => { await p.waitForTimeout(ms); for (let k = 1; k <= 3; k++) { try { await p.screenshot({ path: path.join(out, `${name}.jpg`), type: 'jpeg', quality: 82, timeout: 240000 }); console.log('picture', name); made.push(name); return; } catch (e) { console.log('retry', name, e.message); } } };
 const measure = (p) => p.evaluate(() => { const bad = [], R = (e) => e.getBoundingClientRect(), W = innerWidth, H = innerHeight, view = R(document.getElementById('view'));
   const box = (r) => `(${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.right)},${Math.round(r.bottom)})`;
@@ -61,7 +70,6 @@ for (const rec of recs) for (const [w, h] of sizes) {
     await shot(p, `${tag}-1-asked`, k === 0 ? 6000 : 2500); let m = await measure(p); report.push([tag, 'asked', m]); console.log(tag, 'asked', JSON.stringify(m), '|', await p.locator('#say').innerText());
     await p.locator('.dq-hint').click({ force: true }); await shot(p, `${tag}-2-hint`, 1200); m = await measure(p); report.push([tag, 'hint', m]); console.log(tag, 'hint', JSON.stringify(m), '|', await p.locator('#say').innerText());
     await p.locator('.dq-ans').nth(OTHER[rec][k]).click({ force: true }); await shot(p, `${tag}-3-other`, 1200); m = await measure(p); report.push([tag, 'other', m]); console.log(tag, 'other', JSON.stringify(m), '|', await p.locator('#say').innerText());
-    await p.getByRole('button', { name: 'Try again', exact: true }).click({ force: true }); await p.waitForTimeout(500);
     await p.locator('.dq-ans').nth(RIGHT[k]).click({ force: true }); await shot(p, `${tag}-4-meant`, 4500); m = await measure(p); report.push([tag, 'meant', m]); console.log(tag, 'meant', JSON.stringify(m), '|', await p.locator('#say').innerText());
     if (k < 2) { await p.getByRole('button', { name: 'Next question', exact: true }).click({ force: true }); await p.waitForFunction(() => document.querySelector('.dq-q')); } }
   const kept = await p.evaluate(() => { try { return JSON.parse(localStorage.getItem('wildlife.v1')).dawn.quiz; } catch (e) { return null; } }); console.log(rec, w, 'answers kept so far:', JSON.stringify(kept));

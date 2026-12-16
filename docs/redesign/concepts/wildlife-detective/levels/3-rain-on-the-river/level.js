@@ -15,6 +15,10 @@ import { MINE, dipper } from '../../reserve/machines.js';
 import { waterAt } from '../../reserve/layout.js';
 import { Boxes, vcMat } from '../../reserve/common.js';
 import * as P from './props.js';
+import { pages, hold, point, ghost } from '../../../instruct/instruct.js';
+import { glass as discGlass, found as discFound } from '../../../discovery/discovery.js';
+import { DISCOVERIES } from '../../reserve/discoveries.js';
+import { findingFlow } from '../../reserve/found-step.js';
 
 const PART = '3-rain-on-the-river', KEY = 'wildlife.v1';
 // ---- the readings of the six sampling points and the four buoys (BRIEF.md, "The readings"). Florence's words and every tube are built from these --
@@ -62,7 +66,27 @@ const WORDS = {
   notTested: 'Not tested', screen: 'The buoys', scientist: 'The river scientist', ranger: 'The ranger',            // (builder) the title of the buoys' screen
   buoyName: { B1: 'Buoy 1, Upper Riffle', B2: 'Buoy 2, the Fork', B3: 'Buoy 3, Kingfisher Pool', B4: 'Buoy 4, the Reedbeds' },
   buoyShort: { B1: 'Buoy 1', B2: 'Buoy 2', B3: 'Buoy 3', B4: 'Buoy 4' },
+  // (backlog plan 6) the writer's words, WORDS-BACKLOG.md W1 to W5, E1, F4, R4 and J1
+  told: ['Rain has stirred the river. The buoys on the screen give their readings. Now we will test the water ourselves.', 'Fill a bottle at a place on the river, and then put the bottle on a tester. Try it once.',
+    'Buoy 3 says the oxygen in Kingfisher Pool is good. We can check what Buoy 3 says.'],
+  askNew: ['Buoy 3 gave the same answer. Asking the same machine again is not a new check. Try a check that is different.'],
+  cols: ['What Buoy 3 said', 'What you did', 'What it showed'],
+  place: { S1: 'the Upper Riffle', S3: 'the mouth of Alder Brook', S4: 'Kingfisher Pool', S5: 'the Reedbeds', S6: 'the Estuary' },   // S2 waits for the writer (NEW-WORDS.md)
+  readOxy: { plenty: (pl) => `At ${pl}, the oxygen is plenty for fish.`, enough: (pl) => `At ${pl}, the oxygen is enough for fish.`, little: (pl) => `At ${pl}, the oxygen is too little for fish.` },
+  readClear: (pl, word) => word === 'clear' ? `At ${pl}, the water is clear.` : `At ${pl}, the water is ${word}.`,
+  readStrip: (pl) => `At ${pl}, the pollution strip stayed white.`,
+  found: { P: { yes: 'Kingfisher Pool has too little oxygen for fish.', no: 'We have not tested the water in Kingfisher Pool yet, and that is the place to test.' },
+    O: { yes: 'The water below the Old Pipe is clean.', no: 'We did not test the water below the Old Pipe.' },
+    B: { yes: 'Buoy 3 said the oxygen was good only because weed was wrapped round its sensor.', no: 'We have not yet seen why Buoy 3 says something different from the samples.' },
+    U: 'We do not yet know what is using up the oxygen.' },
+  rangerQ: { both: 'The water below the Old Pipe is clean, and the pool is short of oxygen. Now we need to see the whole reserve from above.',
+    noPipe: 'The pool is short of oxygen, but we did not test below the Old Pipe, so we cannot leave the pipe out yet. Now we need to see the whole reserve from above.',
+    noPool: 'We have not tested Kingfisher Pool yet. Take a sample there first, and then we will see the whole reserve from above.' },
+  another: 'Take another sample', nextW: 'Next',
 };
+// the level's own clearness words (as in the record), used in the bench's sentence about each reading
+const clearWord = (p) => READ[p].murk < 0.2 ? 'clear' : READ[p].murk < 0.5 ? 'a little cloudy' : 'murky';
+const HOLD = { say: (ps) => says(ps), tray: (els) => setActs(els), button: (l, c, f) => btn(l, c, f), next: 'Next' };
 // Florence's sentence about the rack, built from what the rack holds (the same data as the tubes)
 function trustWords() { const s = buoyCheck.second > 0, l = buoyCheck.lifted;
   if (s && l) return ['Two samples agree, and the buoy’s sensor was covered in weed.']; if (s) return ['Two samples agree.']; if (l) return ['The buoy’s sensor was covered in weed.']; return ['Your sample says there is too little oxygen for fish.']; }
@@ -94,7 +118,7 @@ const T = (sec) => sec / G;
 const order = [];                 // every sample taken, in order: { p, n } (n: the bottle's number)
 const waiting = [];               // bottles brought back and not yet tested: { p, obj }
 const tubes = [];                 // every tested tube in the rack: { p, obj, k (its place in its slot), second }
-const buoyCheck = { asked: 0, second: 0, lifted: false, trust: null };
+const buoyCheck = { asked: 0, second: 0, lifted: false, trust: null, log: [] };
 let handDone = false, round = 1, disagreed = false;
 
 window.wild = { get step() { return step; }, get ready() { return ready; }, record: () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }, counts,
@@ -168,8 +192,7 @@ P.dripCurtain(R.group, -10.15, -6.65, -15.96, (x) => 3.36 + (x + 6.6) * 0.14 * 0
 // (the reserve's screen plane sits a hair inside its dark backing box, so only the box shows; for the opening picture this level brings it 4 cm
 // forward, and puts it back afterwards, because from the bench it would be seen edge-on as a smear of tilted words at the left)
 const SCREEN_X = LAB.screen.position.x, screenForward = (on) => { LAB.screen.position.x = SCREEN_X - (on ? 0.04 : 0); };
-// (repair of 7 Dec 2026) the lab's digital clock, in figures, above the buoys' screen on the cabin wall, at 12:30 as the brief asks
-const clock = plate(sR, '12:30', [LAB.screenAt[0] + 0.02, LAB.screenAt[1] + 0.62, LAB.screenAt[2]], 'clock'); void clock;
+// (backlog plan 6) the lab's 12:30 clock was removed: no task used it
 const screen = P.buoyScreen(LAB.screen, ['B1', 'B2', 'B3', 'B4'].map((id) => ({ id, name: WORDS.buoyName[id], get value() { return buoyRead[id]; } })), WORDS.screen);
 // the canoe waits beside Buoy 3 in the pool, with the ranger sitting in it
 // the canoe lies alongside the buoy, south of it; the camera looks at both from the north-west, so that the ranger never stands between
@@ -224,14 +247,6 @@ const PANEL = (() => { const face = -6.77 - 0.03, x = face - 0.015, y0 = DECK, y
   for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.03, H / 5 - 0.02, z1 - z0), new THREE.MeshLambertMaterial({ color: i % 2 ? '#8d6b47' : '#9a7650', emissive: emis }));
     m.position.set(0, y0 + (i + 0.5) * H / 5 - cy, 0); m.receiveShadow = true; g.add(m); }
   R.group.add(g); return { g, face, y0, y1, z0, z1 }; })();
-// (plan round 2, item 5) the digital clock hangs on the panel, 60 per cent of the way up it, at the point of the panel that falls nearest to
-// x 200, y 90 of the bench picture (worked out with the bench view's own camera at 1280 wide). ?clockdz=N moves it N along the panel (less is left)
-{ const cw = canvas.clientWidth || 1280, ch = canvas.clientHeight || 530, aspect = cw / ch, v = VIEWS.bench, f = v.fov * Math.PI / 180;
-  const fov = aspect >= sR.minAspect ? v.fov : 2 * Math.atan(Math.tan(f / 2) * sR.minAspect / aspect) * 180 / Math.PI;
-  const c = new THREE.PerspectiveCamera(fov, aspect, 0.05, 700); c.position.set(...v.eye); c.lookAt(...v.at); c.updateMatrixWorld(true); c.updateProjectionMatrix();
-  const y = PANEL.y0 + 0.6 * (PANEL.y1 - PANEL.y0), x = PANEL.face - 0.02, ph = 1280 / aspect; let best = null;
-  for (let z = PANEL.z0 + 0.2; z <= PANEL.z1 - 0.2; z += 0.02) { const q = new THREE.Vector3(x, y, z).project(c); if (q.z > 1) continue; const px = (q.x + 1) / 2 * 1280, py = (1 - q.y) / 2 * ph, d = Math.hypot(px - 200, py - 90); if (!best || d < best.d) best = { d, z }; }
-  if (best) clock.pos.set(x, y, best.z + (+QS.get('clockdz') || 0)); }
 const setView = (v) => { V.eye.set(...v.eye); V.at.set(...v.at); V.fov = v.fov; };
 // a glide: the camera flies along a curve from where it is to a view. Long flights rise over the trees; short ones stay low
 async function glideTo(v, sec, o = {}) { const me = stage.run, a = { eye: V.eye.clone(), at: V.at.clone(), fov: V.fov }, e1 = new THREE.Vector3(...v.eye), a1 = new THREE.Vector3(...v.at), dist = a.eye.distanceTo(e1);
@@ -249,21 +264,15 @@ const extra = [];
 sR.tick = (t, dt) => { R.tick(t, dt); P.tickProps(t, dt); for (const f of [...extra]) f(t, dt); };
 const life = alive(sR, R); for (const o of [oxy, clr, jar, box, dip, rack]) life.add(o);
 // (repairs after the release of 9 December, repair 5) two toys on the lab's wall, neither of them a button (no outline, no yellow, no pointer hand):
-// the timber panel creaks and rocks 0.01 radians and back in 0.4 seconds; the digital clock chinks and its figures go out for 0.15 seconds and come
-// back, once. The clock is words on the page, so a click reaches it through a hit area that is not drawn, just in front of the panel where the clock
-// hangs (and through the clock's own words, if they take the pointer)
+// the timber panel creaks and rocks 0.01 radians and back in 0.4 seconds (backlog plan 6: the clock toy went with the clock)
 // (closing the open items, 9 December, item G) each toy counts its starts and its sounds for window.wild.toyState
-const panelCount = { acts: 0, sounds: 0 }, clockCount = { acts: 0, sounds: 0 }; let clockHit = null;
+const panelCount = { acts: 0, sounds: 0 };
 { const g = PANEL.g; g.userData.machine = true; let rocking = false;
   g.act = async () => { if (rocking) return; rocking = true; panelCount.acts++; panelCount.sounds++; voice('creak'); await tw(0.4, (k) => { g.rotation.x = Math.sin(k * Math.PI) * 0.01; }); g.rotation.x = 0; rocking = false; };
-  life.add(g);
-  let blinking = false; const blink = async () => { if (blinking) return; blinking = true; clockCount.acts++; clockCount.sounds++; voice('chink'); clock.el.classList.add('off'); await wait(0.15); clock.el.classList.remove('off'); blinking = false; };
-  const hit = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.26, 0.5), new THREE.MeshBasicMaterial({ visible: false })); hit.position.set(clock.pos.x - 0.02, clock.pos.y, clock.pos.z);
-  const hg = new THREE.Group(); hg.add(hit); hg.userData.machine = true; hg.act = blink; R.group.add(hg); life.add(hg); clockHit = hg;
-  clock.el.addEventListener('click', () => blink()); }
+  life.add(g); }
 // (closing the open items, 9 December, item G) the proof of the toys. window.wild.toys() lists each toy on show now with a point on it in pixels of the
 // page that a real click reaches: the toy is the first thing the pointer's ray meets there, nearer than the water, and nothing on the page lies over the
-// picture there (for the clock: its own figures, or the picture where its hit area is). window.wild.toyState(name) gives how many times its act() has
+// picture there. window.wild.toyState(name) gives how many times its act() has
 // started, how many sounds that act() has called, and its moving value
 const toyShown = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
 const toyOwner = (o) => { for (let q = o; q; q = q.parent) if (q.look || q.act || q.userData?.animal || q.userData?.person) return q; return null; };
@@ -280,14 +289,8 @@ function toyPoint(obj, scene) { if (!obj || !toyShown(obj)) return null; obj.upd
     const first = rc.intersectObjects(scene.children, true).find(toyBlocks); if (!first || first.distance < own.distance - 1e-4) continue;
     const w = water ? rc.intersectObject(water, false)[0] : null, gd = w ? w.distance : rc.ray.intersectPlane(ground, gp) ? rc.ray.origin.distanceTo(gp) : Infinity; if (gd < own.distance) continue;
     return { x: Math.round(x), y: Math.round(y) }; } return null; }
-// the clock: the middle of its figures, if a click there reaches the figures themselves or the hit area behind them
-function clockPoint() { const r = clock.el.getBoundingClientRect(); if (!r.width || getComputedStyle(clock.el).display === 'none' || getComputedStyle(clock.el).visibility === 'hidden') return null;
-  const x = r.left + r.width / 2, y = r.top + r.height / 2, e = document.elementFromPoint(x, y); if (!e) return null; if (clock.el.contains(e)) return { x: Math.round(x), y: Math.round(y) };
-  if (e !== canvas || !clockHit) return null; const cr = canvas.getBoundingClientRect(), rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2((x - cr.left) / cr.width * 2 - 1, -((y - cr.top) / cr.height) * 2 + 1), cam);
-  return rc.intersectObject(clockHit, true).length ? { x: Math.round(x), y: Math.round(y) } : null; }
 const TOYS = {
-  panel: { c: panelCount, on: () => toyShown(PANEL.g), point: () => toyPoint(PANEL.g, sR.scene), value: () => PANEL.g.rotation.x, rest: () => 0, amp: 0.01, sec: 0.4 },
-  clock: { c: clockCount, on: () => !!clock.el.getBoundingClientRect().width, point: clockPoint, value: () => (clock.el.classList.contains('off') ? 0 : 1), rest: () => 1, amp: 1, sec: 0.15 } };
+  panel: { c: panelCount, on: () => toyShown(PANEL.g), point: () => toyPoint(PANEL.g, sR.scene), value: () => PANEL.g.rotation.x, rest: () => 0, amp: 0.01, sec: 0.4 } };
 window.wild.toys = () => Object.entries(TOYS).filter(([, t]) => t.on()).map(([name, t]) => { const p = t.point(); return { name, x: p ? p.x : null, y: p ? p.y : null }; });
 window.wild.toyState = (name) => { const t = TOYS[name]; if (!t) return null; return { acts: t.c.acts, sounds: t.c.sounds, value: +(+t.value()).toFixed(5), rest: +(+t.rest()).toFixed(5), amp: t.amp, sec: t.sec }; };
 
@@ -389,7 +392,8 @@ async function atDeck(first) {
   sci.position.set(SCI_AT[0], DECK, SCI_AT[1]); sci.rotation.y = SCI_AT[2]; sci.visible = true; sci.face('thought');
   ambience('rain', 'boathouseLab', { weed: false }); placeInCrate();
   screen.draw();
-  says(first ? WORDS.start : round > 1 ? WORDS.againSay : [WORDS.more]);
+  // (backlog plan 12.3) on the first visit the start words wait until the pages are done and the rings stand, instead of being replaced by the pages on a timer
+  says(first ? [] : round > 1 ? WORDS.againSay : [WORDS.more]);
   if (first) {
     // the opening: under the awning, the scientist beside the buoys' screen points at its four violet "Good"s; then the camera lifts over the
     // test bench and out to the deck's open end, over the river
@@ -400,6 +404,7 @@ async function atDeck(first) {
     screen.draw(); waited(1.9);
     const ok = await glideTo(VIEWS.deck, 1.6); if (!ok) return;
     sci.visible = true; sci.position.set(SCI_AT[0], DECK, SCI_AT[1]); sci.rotation.y = SCI_AT[2]; screenForward(false);
+    const me = stage.run; await tellTest(); if (me !== stage.run) return; says(WORDS.start);
   }
   await settle();
   // the rings: each stands on a thin post above its own place on the river. Kingfisher Pool and the places downstream can be seen from the deck; the
@@ -415,6 +420,32 @@ async function atDeck(first) {
   dodgeLabels([...targets.querySelectorAll('.tlabel')]);
   ready = true; firstAct();
 }
+
+// (backlog plan 6, item 1) three pages before the first sample; on the second the child tries one bottle on one tester, drawn small over the picture
+// (drag the bottle on to the tester, or click the bottle and then the tester). It measures nothing: it only shows how a test is started.
+async function tellTest() { let demo = null, tried = false;
+  const build = () => { if (demo) return; demo = document.createElement('div'); demo.className = 'trydemo';
+    demo.innerHTML = `<button type="button" class="tdbottle" data-instruct-try aria-label="${esc(WORDS.name.S1)}">${GRIP.bottle}</button>`
+      + `<button type="button" class="tdtester" data-instruct-try aria-label="${esc(WORDS.tester.oxygen)}"><svg viewBox="0 0 40 90" aria-hidden="true"><rect class="glass" x="8" y="4" width="24" height="80" rx="10"/><rect class="fill" x="11" y="8" width="18" height="73" rx="7"/></svg><span>${esc(WORDS.tester.oxygen)}</span></button>`;
+    $('view').append(demo); const b = demo.querySelector('.tdbottle'), t = demo.querySelector('.tdtester'); let chosen = false, down = null;
+    demo.put = (byChild) => { if (demo.classList.contains('poured')) return; demo.classList.add('poured'); b.classList.remove('chosen'); chosen = false; b.style.translate = ''; voice('glug'); beep(620, 0.08); if (byChild) tried = true; };
+    demo.reset = () => { demo.classList.remove('poured'); b.style.translate = ''; };
+    b.addEventListener('pointerdown', (e) => { if (demo.classList.contains('poured')) return; e.preventDefault(); b.setPointerCapture(e.pointerId); down = { x: e.clientX, y: e.clientY, moved: false }; });
+    b.addEventListener('pointermove', (e) => { if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; if (Math.hypot(dx, dy) > 6) down.moved = true; if (down.moved) b.style.translate = `${dx}px ${dy}px`; });
+    b.addEventListener('pointerup', (e) => { if (!down) return; const was = down; down = null;
+      if (!was.moved) { chosen = !chosen; b.classList.toggle('chosen', chosen); voice('chink'); return; }
+      const r = t.getBoundingClientRect(); if (e.clientX > r.left - 30 && e.clientX < r.right + 30 && e.clientY > r.top - 30 && e.clientY < r.bottom + 30) demo.put(true); else { b.style.translate = ''; voice('plop'); } });
+    t.addEventListener('click', () => { if (chosen) demo.put(true); });
+    demo.parts = { b, t }; };
+  const drop = () => { if (demo) { demo.remove(); demo = null; } };
+  step = 'told'; ready = true;
+  await pages([
+    { say: [WORDS.told[0]] },
+    { say: [WORDS.told[1]], show: build, hide: drop,
+      tryIt: { ready: () => tried, showMe: async () => { if (!demo) return; const d = demo; d.reset(); await ghost([{ at: d.parts.b, press: true }, { at: d.parts.t, press: true, then: () => d.put(false) }]); await wait(1.2); if (demo === d && !tried) d.reset(); } } },
+    { say: [WORDS.told[2]] },
+  ], { say: says, tray: setActs, button: btn, seen: 'wildlife.water.told' });
+  drop(); point(null); ready = false; step = 'deck'; }
 
 // 2. Taking a sample: the glide to the bank, the dipper, the bottle
 let bankP = null;
@@ -488,9 +519,13 @@ async function benchNext() { clearTargets(); step = 'bench'; ready = false;
     if (id === 'oxygen' || id === 'stand') { await pourInto(bt, oxy); await oxy.fill(r.tint, 0.18 + r.murk * 0.6); await oxy.rise(r.h, T(1.4)); }
     if (id === 'clear' || id === 'stand') { await pourInto(bt, clr); await clr.pour(r.tint, r.murk); await lookDown(r, id === 'stand' ? 0.9 : 1.6); }
     if (id === 'strips' || id === 'stand') await dipStrip(bt);
+    if ((byHand && left.size <= 1) || id === 'stand') discFound(DISCOVERIES, 'water.two', { at: midView() });
     if (left.size) { says([WORDS.handNext]); await settle(); drawTargets(); return; }
     // every test is done: the bottle becomes a tube in the river rack
-    handDone = true; capPlate.hide = true; tag.hide = true; waiting.shift(); await toRack(nb, bt); await benchNext(); };
+    handDone = true; capPlate.hide = true; tag.hide = true; waiting.shift(); await toRack(nb, bt);
+    // (backlog plan 6, item 3) the bench says what each reading counts and names its place, held with "Next"
+    const pl = WORDS.place[nb.p]; if (pl) { const me = stage.run; await hold([[WORDS.readOxy[r.oxy](pl), WORDS.readClear(pl, clearWord(nb.p)), WORDS.readStrip(pl)].join(' ')], HOLD); if (me !== stage.run) return; }
+    await benchNext(); };
   drawTargets(); firstAct(); }
 async function pourInto(bt, tester) { const from = bt.position.clone(), top = bt.parent.worldToLocal(tester.top().add(new THREE.Vector3(0.12, 0.12, -0.02)));
   await tw(T(0.35), (k) => { bt.position.lerpVectors(from, top, ease(k)); bt.rotation.z = 1.9 * ease(k); }); voice('glug'); await wait(T(0.25)); await tw(T(0.3), (k) => { bt.position.lerpVectors(top, from, ease(k)); bt.rotation.z = 1.9 * (1 - ease(k)); }); }
@@ -506,6 +541,7 @@ async function toRack(nb, bt) { const i = POINTS.indexOf(nb.p), k = tubes.filter
   const from = tube.position.clone(), to = tube.parent.worldToLocal(wp.clone()); voice('chink');
   await tw(T(0.7), (q) => { tube.position.lerpVectors(from, to, ease(q)); tube.position.y += Math.sin(q * Math.PI) * 0.3; });
   tube.strip(true); await tube.set(r.h, T(0.6)); tubes.push({ p: nb.p, obj: tube, k, second: nb.beside }); beep(520 + tubes.length * 55, 0.08);
+  if (tubes.some((t) => t.p === 'S4') && tubes.some((t) => ['S1', 'S2', 'S3'].includes(t.p))) discFound(DISCOVERIES, 'water.compare', { at: midView() });
   const cp = plate(sR, `${r.warm}°`, tube.capAt().toArray(), 'cap'); cp.hide = step === 'bench'; capTag.set(tube, cp); untested[i].hide = true; writeRecord(); }
 
 // 4. After the bench: one reading is not enough; the disagreement; the result
@@ -517,7 +553,14 @@ async function afterBench() { clearTargets(); ready = false; step = 'benchDone';
   return resultStep(); }
 
 async function disagreement() { step = 'buoyCheck'; ready = false; clearTargets(); disagreed = true; await glideTo(VIEWS.rack, 1.0); showRackSigns(true); drawGuessTags(true); voice('pin');
-  says(buoyCheck.second || buoyCheck.lifted ? trustWords() : WORDS.disagree); await settle(); checkButtons(); ready = true; }
+  says(buoyCheck.second || buoyCheck.lifted ? trustWords() : WORDS.disagree); showChecks(); await settle(); checkButtons(); ready = true; }
+// (backlog plan 6, item 2) after each of Buoy 3's checks the band shows, side by side, what the buoy said, what the child did and what it showed
+const DID = { ask: () => WORDS.ask, second: () => WORDS.second, lift: () => WORDS.lift };
+const SHOWED = { ask: () => WORDS.askNew[0], second: () => WORDS.secondSaid[0], lift: () => WORDS.liftSaid[0] };
+function showChecks() { const log = buoyCheck.log; if (!log.length) { $('tray').replaceChildren(); return; }
+  const t = document.createElement('div'); t.className = 'checks3';
+  t.innerHTML = `<div class="ch">${WORDS.cols.map((c) => `<b>${esc(c)}</b>`).join('')}</div>` + log.map((k) => `<div class="cr"><span class="said">${esc('Good')}</span><span>${esc(DID[k]())}</span><span>${esc(SHOWED[k]())}</span></div>`).join('');
+  $('tray').replaceChildren(t); }
 const ICON = { ask: '<svg viewBox="0 0 40 40"><rect x="6" y="6" width="28" height="20" rx="4"/><path d="M14 32h12M20 26v6M12 16h4M18 16h4M24 16h4"/></svg>',
   second: '<svg viewBox="0 0 40 40"><path d="M16 4h8M17 4v7l-5 5v18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V16l-5-5V4"/><path d="M12 24h16"/></svg>',
   lift: '<svg viewBox="0 0 40 40"><path d="M20 30V6M12 14l8-8 8 8"/><circle cx="20" cy="33" r="4"/></svg>' };
@@ -526,7 +569,7 @@ function checkButtons() { const els = [picBtn(WORDS.ask, 'ask', askAgain), picBt
   if (buoyCheck.second > 0 || buoyCheck.lifted) els.push(btn(WORDS.goOn, 'sun', goTrust)); setActs(els); }
 async function askAgain() { if (step !== 'buoyCheck' || !ready) return; ready = false; buoyCheck.asked++; counts.decisions++; beep(980, 0.05, 'sine'); voice('chink');
   const pl = guessTags.B3; pl.el.classList.remove('blink'); void pl.el.offsetWidth; pl.el.classList.add('blink'); drawGuessTags(true); screen.draw({ blink: 'B3', on: true }); setTimeout(() => screen.draw(), 500);
-  says(WORDS.askSaid); writeRecord(); await wait(0.5); checkButtons(); ready = true; }
+  buoyCheck.log.push('ask'); says(WORDS.askNew); showChecks(); writeRecord(); await wait(0.5); checkButtons(); ready = true; }
 async function secondSample() { if (step !== 'buoyCheck' || !ready || buoyCheck.second > 0) return; setActs([]); drawGuessTags(false); showRackSigns(false); await takeSample('S4', true); }
 // "Take a second sample beside Buoy 3" comes back to the bench, where one drag on to the test stand tests it; then the checks again
 const _afterBench = afterBench;
@@ -547,10 +590,10 @@ async function liftBuoy() { if (step !== 'buoyCheck' || !ready || buoyCheck.lift
       waited(T(3.2)); await wait(T(0.9)); ranger.point(b3.position.x, 0.6, b3.position.z); await wait(T(0.6)); voice('plop');
       if (ball) { const bp = ball.position.clone(); await tw(T(0.8), (k) => { ball.position.set(bp.x - k * 0.9, bp.y - k * 0.4, bp.z + k * 0.6); }); ball.visible = false; ball.position.copy(bp); R.ring(b3.position.x - 1, b3.position.z + 0.6, 1.0); }
       ranger.lower(); await wait(T(2)); buoyRead.B3 = 'Poor'; tag.el.innerHTML = `${esc(WORDS.buoyShort.B3)}<b>${esc(buoyRead.B3)}</b>`; tag.el.classList.add('poor', 'blink'); beep(980, 0.05, 'sine'); screen.draw();
-      buoyCheck.lifted = true; writeRecord(); says(WORDS.liftSaid); await settle(); step = 'canoeDone'; ready = true;
+      buoyCheck.lifted = true; buoyCheck.log.push('lift'); writeRecord(); discFound(DISCOVERIES, 'water.buoy', { at: midView() }); says(WORDS.liftSaid); await settle(); step = 'canoeDone'; ready = true;
       setActs([btn(WORDS.back, 'sun', async () => { if (step !== 'canoeDone' || !ready) return; ready = false; setActs([]); beep(520, 0.08); tag.hide = true; await glideTo(VIEWS.bench, 2, { intoLab: true }); await disagreement(); })]); } });
   WHERE.buoy = () => gp.toArray(); ready = true; }
-async function goTrust() { if (step !== 'buoyCheck' || !ready) return; ready = false; counts.moveOn++; beep(600, 0.08); setActs([]); await trustStep(); }
+async function goTrust() { if (step !== 'buoyCheck' || !ready) return; ready = false; counts.moveOn++; beep(600, 0.08); setActs([]); $('tray').replaceChildren(); await trustStep(); }
 async function trustStep() { step = 'trust'; ready = false; says(WORDS.trustQ); await settle();
   const pick = (who) => async () => { if (step !== 'trust' || !ready) return; ready = false; const changed = buoyCheck.trust && buoyCheck.trust !== who; buoyCheck.trust = who; if (!changed) counts.decisions++; beep(660, 0.1); voice('pin');
     says(who === 'samples' ? trustWords() : WORDS.trustBuoy); writeRecord(); await wait(0.5); drawTrust(); ready = true; };
@@ -576,8 +619,15 @@ async function resultStep() { step = 'result'; ready = false; clearTargets(); se
   // on the result only Buoy 3's plate stays over the rack, with its first answer and its answer once cleaned; the others would crowd the scientist
   for (const b of ['B1', 'B2', 'B4']) guessTags[b].hide = true;
   writeRecord(); evid.tube(); tell('end');
-  await wait(0.6); const next = QS.get('next');
-  setActs([btn(WORDS.again, 'sun', moreSamples), btn(next || WORDS.toMap, 'sun', goOn)]); ready = true; }
+  await wait(0.6);
+  setActs([btn(WORDS.another, '', moreSamples), btn(WORDS.nextW, 'sun', finding)]); ready = true; }
+// (backlog plan 1.5 and 6, item 4) what we found: cards 6, 7 and 8 from the rack, put in the case file; then the ranger's question by what was sampled
+async function finding() { if (step !== 'result' || !ready) return; ready = false; step = 'finding'; setActs([]); const me = stage.run, rec = readRecord(), w = rec.water || {}, sm = new Set(w.sampled || []), pool = sm.has('S4'), pipe = sm.has('S2'), lifted = !!(w.buoy3 && w.buoy3.lifted);
+  const F = WORDS.found, say = [F.P[pool ? 'yes' : 'no'], F.O[pipe ? 'yes' : 'no'], F.B[lifted ? 'yes' : 'no'], F.U].join(' ');
+  await findingFlow({ part: 'water', rec, scene: { s: sR, R, applyLook, reserveLook, wait: (sec) => wait(sec) }, say: says, tray: setActs, button: btn, colour: C, from: $('view'), sayWords: [say],
+    ranger: WORDS.rangerQ[!pool ? 'noPool' : pipe ? 'both' : 'noPipe'] });
+  if (me !== stage.run) return; step = 'result'; says(resultWords()); const next = QS.get('next');
+  setActs([btn(WORDS.another, '', moreSamples), btn(next || WORDS.toMap, 'sun', goOn)]); ready = true; }
 let resultSpeech = null;
 async function moreSamples() { if (step !== 'result' || !ready) return; ready = false; beep(520, 0.08); setActs([]); if (resultSpeech) resultSpeech.hide = true; round++; G = 2; drawGuessTags(false); await glideTo(VIEWS.deck, 1.2); await atDeck(false); }
 function goOn() { if (step !== 'result' || !ready) return; ready = false; counts.moveOn++; beep(660, 0.1); step = 'done'; tell('next'); }
@@ -586,7 +636,8 @@ function writeRecord() { const s = sampled(); writePart('water', { sampled: orde
   untested: POINTS.filter((p) => !s.has(p)), tubes: tubes.map((t) => ({ at: t.p, second: !!t.second })), buoy3: { askedAgain: buoyCheck.asked, secondSample: buoyCheck.second > 0, lifted: buoyCheck.lifted, reads: buoyRead.B3 }, trust: buoyCheck.trust, rounds: round }); }
 
 // a second sample beside Buoy 3 is tested at the bench like any later bottle, and then the checks show again
-const benchDoneHook = () => { if (waiting.length === 0 && order.some((o) => o.beside) && !buoyCheck.second) { buoyCheck.second = 1; writeRecord(); } };
+const benchDoneHook = () => { if (waiting.length === 0 && order.some((o) => o.beside) && !buoyCheck.second) { buoyCheck.second = 1; buoyCheck.log.push('second'); writeRecord(); discFound(DISCOVERIES, 'water.buoy', { at: midView() }); } };
+const midView = () => { const r = vrect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 extra.push(() => benchDoneHook());
 afterBenchWrap();
 function afterBenchWrap() { /* a second sample goes through toBench → benchNext → afterBench, which returns to the disagreement because the pool has a tube */ }
@@ -595,6 +646,7 @@ function afterBenchWrap() { /* a second sample goes through toBench → benchNex
 // Start: the deck (or the step that ?at= asks for)
 // =====================================================================================================================================================
 setView(VIEWS.deck); setScene(sR); start();
+discGlass(DISCOVERIES, { slip: 'right' });
 const AT = QS.get('at');
 const fake = async (list) => { for (const p of list) { order.push({ p, n: order.length + 1 }); const r = READ[p], i = POINTS.indexOf(p), k = tubes.filter((t) => t.p === p).length, wp = rack.slotWorld(i, k);
   const tube = P.rackTube(R.group, [wp.x, wp.y, wp.z], { tint: r.tint, murk: r.murk, weed: r.weed }); tube.strip(true); tube.set(r.h, 0.01); life.add(tube); tubes.push({ p, obj: tube, k }); capTag.set(tube, plate(sR, `${r.warm}°`, tube.capAt().toArray(), 'cap')); } handDone = true; };

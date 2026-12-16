@@ -37,27 +37,27 @@ function screen(parent, w, h, x, y, z, trim) {
   const c = document.createElement('canvas'); c.width = 320; c.height = Math.round(320 * h / w); const ctx = c.getContext('2d'), tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color(1.12, 1.12, 1.12) })); m.position.set(x, y, z); parent.add(m);
   // a glass rim round the screen
-  const st = { dx: 0, dy: 0, mood: 'happy', q: false, blink: 0, drawn: '' };
-  function draw() { const key = `${st.dx.toFixed(2)}${st.dy.toFixed(2)}${st.mood}${st.q}${st.blink.toFixed(1)}`; if (key === st.drawn) return; st.drawn = key; const W = c.width, H = c.height;
+  const st = { dx: 0, dy: 0, mood: 'happy', q: false, qk: 0, blink: 0, drawn: '' };   // qk: how far the "not sure" drawing has come in, 0 to 1 (backlog 1.2)
+  function draw() { const q = st.qk, key = `${st.dx.toFixed(2)}${st.dy.toFixed(2)}${st.mood}${q.toFixed(2)}${st.blink.toFixed(1)}`; if (key === st.drawn) return; st.drawn = key; const W = c.width, H = c.height;
     const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#16304a'); g.addColorStop(1, '#0b1a2b'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = 'rgba(120,200,255,0.05)'; for (let yy = 0; yy < H; yy += 6) ctx.fillRect(0, yy, W, 2);
     const ex = W * 0.27, ey = H * 0.44, er = Math.min(W * 0.13, H * 0.3), col = '#dff7ff', ink = '#0b1a2b';
     ctx.shadowColor = '#7fdcff'; ctx.shadowBlur = 14;
-    for (const s of [-1, 1]) { const cx = W / 2 + s * ex + (st.q && s > 0 ? -W * 0.03 : 0), cy = ey;
+    for (const s of [-1, 1]) { const cx = W / 2 + s * ex + (s > 0 ? -W * 0.03 * q : 0), cy = ey;
       ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineWidth = er * 0.32; ctx.lineCap = 'round';
       if (st.mood === 'proud' || st.mood === 'sleep') { ctx.beginPath(); if (st.mood === 'proud') ctx.arc(cx, cy + er * 0.3, er * 0.75, Math.PI * 1.15, Math.PI * 1.85); else { ctx.moveTo(cx - er * 0.7, cy); ctx.lineTo(cx + er * 0.7, cy); } ctx.stroke(); continue; }
       const open = Math.max(0.08, 1 - st.blink), ry = er * (st.mood === 'wonder' ? 1.12 : 1) * open, rx = er * (st.mood === 'wonder' ? 1.0 : 0.86);
       ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, 7); ctx.fill();
       if (open > 0.3) { ctx.shadowBlur = 0; ctx.fillStyle = ink; ctx.beginPath(); ctx.ellipse(cx + st.dx * rx * 0.38, cy + st.dy * ry * 0.35, rx * 0.5, ry * 0.56, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(cx + st.dx * rx * 0.38 + rx * 0.2, cy + st.dy * ry * 0.35 - ry * 0.22, rx * 0.15, 0, 7); ctx.fill(); ctx.shadowBlur = 14; }
-      if (st.q && s < 0) { ctx.beginPath(); ctx.moveTo(cx - er * 0.9, cy - er * 1.45); ctx.lineTo(cx + er * 0.7, cy - er * 1.7); ctx.stroke(); } }
+      if (q > 0.01 && s < 0) { ctx.globalAlpha = q; ctx.beginPath(); ctx.moveTo(cx - er * 0.9, cy - er * 1.45); ctx.lineTo(cx + er * 0.7, cy - er * 1.7); ctx.stroke(); ctx.globalAlpha = 1; } }
     // the mouth
     ctx.strokeStyle = col; ctx.lineWidth = er * 0.26; ctx.beginPath(); const my = H * 0.8, mw = W * 0.14;
     if (st.mood === 'oops') { ctx.moveTo(W / 2 - mw, my); for (let i = 1; i <= 4; i++) ctx.lineTo(W / 2 - mw + i * mw / 2, my + (i % 2 ? -er * 0.18 : er * 0.12)); }
-    else if (st.mood === 'wonder' || st.q) { ctx.ellipse(W / 2, my, er * 0.22, er * 0.26, 0, 0, 7); }
+    else if (st.mood === 'wonder' || q > 0.5) { ctx.ellipse(W / 2, my, er * 0.22, er * 0.26, 0, 0, 7); }
     else if (st.mood === 'neutral' || st.mood === 'sleep') { ctx.moveTo(W / 2 - mw * 0.7, my); ctx.lineTo(W / 2 + mw * 0.7, my); }
     else { ctx.arc(W / 2, my - er * 0.75, er * 0.85, Math.PI * 0.25, Math.PI * 0.75); }
     ctx.stroke();
-    if (st.q) { ctx.shadowColor = '#bfe4ff'; ctx.fillStyle = '#bfe4ff'; ctx.font = `900 ${Math.round(H * 0.5)}px Bricolage Grotesque, Arial, sans-serif`; ctx.textAlign = 'center'; ctx.fillText('?', W * 0.9, H * 0.48); }
+    if (q > 0.01) { ctx.globalAlpha = q; ctx.shadowColor = '#bfe4ff'; ctx.fillStyle = '#bfe4ff'; ctx.font = `900 ${Math.round(H * 0.5)}px Bricolage Grotesque, Arial, sans-serif`; ctx.textAlign = 'center'; ctx.fillText('?', W * 0.9, H * 0.48); ctx.globalAlpha = 1; }
     ctx.shadowBlur = 0; tex.needsUpdate = true; }
   draw(); return { mesh: m, st, draw };
 }
@@ -136,12 +136,17 @@ export function robot(parent, name = 'pip', o = {}) {
   }
   // ---- moves ---------------------------------------------------------------------------------------------------------------------------
   const moves = []; const add = (sec, fn) => new Promise((res) => moves.push({ t0: null, sec, fn, res }));
-  let blinkAt = 2 + hash(name.length) * 2, lookT = { dx: 0, dy: 0 }, lookOn = false;
-  root.lamp = (s) => { lamp.set(s); face.st.q = s === 'unsure'; face.draw(); return root; };
+  let blinkAt = 2 + hash(name.length) * 2, lookT = { dx: 0, dy: 0 }, lookGoal = { dx: 0, dy: 0 }, lookOn = false;
+  // backlog 1.2: the lamp's light changes at once, but the face follows a new lamp state only after the last one has been held for 0.5 s,
+  // and the "not sure" drawing then eases in or out over 0.25 s (face.st.qk), so a quick run of lamp changes never makes the face snap
+  let qWant = false, qSince = 1e9, qInit = true;
+  root.lamp = (s) => { lamp.set(s); qWant = s === 'unsure'; if (qInit) { qInit = false; face.st.q = qWant; face.st.qk = qWant ? 1 : 0; face.draw(); } return root; };
   root.lampDim = (k) => { lamp.k = k; return root; };
   root.face = (m) => { face.st.mood = m; face.draw(); return root; };
-  root.look = (dx, dy) => { lookT = { dx, dy }; lookOn = true; return root; };
-  root.lookAt3 = (x, y, z) => { const h = head.getWorldPosition(new THREE.Vector3()), loc = root.worldToLocal(new THREE.Vector3(x, y, z)), hl = root.worldToLocal(h); const d = loc.sub(hl); root.look(Math.max(-1, Math.min(1, Math.atan2(d.x, d.z) * 1.4)), Math.max(-1, Math.min(1, -Math.atan2(d.y, Math.hypot(d.x, d.z)) * 1.6))); return root; };
+  root.look = (dx, dy) => { if (!lookOn) lookT = { dx: face.st.dx, dy: face.st.dy }; lookGoal = { dx, dy }; lookOn = true; return root; };
+  root.lookNow = () => ({ dx: face.st.dx, dy: face.st.dy, goal: { ...lookGoal }, qk: face.st.qk });   // for the twitch check (backlog 1.4)
+  root.lookAt3 = (x, y, z) => { const h = head.getWorldPosition(new THREE.Vector3()), loc = root.worldToLocal(new THREE.Vector3(x, y, z)), hl = root.worldToLocal(h); const d = loc.sub(hl); if (d.z < 0.15) return root;   // backlog 1.1: a point behind the robot is ignored, so the look never flips from one side to the other
+    root.look(Math.max(-1, Math.min(1, Math.atan2(d.x, d.z) * 1.4)), Math.max(-1, Math.min(1, -Math.atan2(d.y, Math.hypot(d.x, d.z)) * 1.6))); return root; };
   root.emblem = (n) => { badges.forEach((b) => { b.visible = !!n; if (n) b.material.map = emblemTex(n); b.material.needsUpdate = true; }); return root; };
   root.wave = (sec = 1.2) => { if (name === 'pip') { const sh = parts.arm.sh, r0 = sh.rotation.clone(), e0 = parts.arm.el.rotation.x; return add(sec, (k) => { const on = Math.sin(Math.min(1, k * 3, (1 - k) * 3) * Math.PI / 2); sh.rotation.x = r0.x * (1 - on) + (-2.8) * on; sh.rotation.z = r0.z + Math.sin(k * Math.PI * 6) * 0.3 * on; parts.arm.el.rotation.x = e0 * (1 - on) - 0.3 * on; if (k >= 1) { sh.rotation.copy(r0); parts.arm.el.rotation.x = e0; } }); }
     return add(sec, (k) => { head.rotation.z = Math.sin(k * Math.PI * 4) * 0.15 * Math.sin(k * Math.PI); }); };
@@ -150,6 +155,10 @@ export function robot(parent, name = 'pip', o = {}) {
   root.whirr = (sec = 0.6) => add(sec, (k) => { body.rotation.z = Math.sin(k * Math.PI * 10) * 0.02 * Math.sin(k * Math.PI); });
   root.tick = (t, dt = 0.016) => { lamp.tick(t); body.position.y = hopY + Math.sin(t * 2.2 + name.length) * 0.006;
     // eyes ease towards where they look; when nothing holds them they drift a little
+    // backlog 1.1: the look may move towards its goal by no more than 2.5 units a second, so a jump becomes a glide
+    if (lookOn) { const st = 2.5 * dt; lookT.dx += Math.max(-st, Math.min(st, lookGoal.dx - lookT.dx)); lookT.dy += Math.max(-st, Math.min(st, lookGoal.dy - lookT.dy)); }
+    qSince += dt; if (qWant !== face.st.q && qSince >= 0.5) { face.st.q = qWant; qSince = 0; }
+    { const goal = face.st.q ? 1 : 0, st = dt / 0.25; face.st.qk += Math.max(-st, Math.min(st, goal - face.st.qk)); }
     const tx = lookOn ? lookT.dx : Math.sin(t * 0.4 + name.length) * 0.3, ty = lookOn ? lookT.dy : Math.sin(t * 0.27) * 0.15; face.st.dx += (tx - face.st.dx) * Math.min(1, dt * 8); face.st.dy += (ty - face.st.dy) * Math.min(1, dt * 8);
     head.rotation.y += ((lookOn ? lookT.dx * 0.25 : 0) - head.rotation.y) * Math.min(1, dt * 4);
     face.st.blink = t > blinkAt ? Math.max(0, 1 - Math.abs(t - blinkAt - 0.08) / 0.08) : 0; if (t > blinkAt + 0.2) blinkAt = t + 2.5 + hash(t) * 3;

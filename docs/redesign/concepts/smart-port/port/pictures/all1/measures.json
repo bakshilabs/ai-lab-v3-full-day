@@ -1,0 +1,227 @@
+{
+ "opening": {
+  "fps": 60,
+  "sizes": [
+   {
+    "label": "Atlas (at least 280)",
+    "px": 404,
+    "need": 280
+   },
+   {
+    "label": "Marla (at least 300)",
+    "px": 371,
+    "need": 300
+   },
+   {
+    "label": "Finn (at least 220)",
+    "px": 216,
+    "need": 220
+   },
+   {
+    "label": "the harbour mouth with Sea Otter (at least 110 wide)",
+    "px": 693,
+    "need": 110
+   },
+   {
+    "label": "crane B (at least 110 wide)",
+    "px": 933,
+    "need": 110
+   },
+   {
+    "label": "the yard with one carrier (at least 110 wide)",
+    "px": 179,
+    "need": 110
+   },
+   {
+    "label": "the gate (at least 110 wide)",
+    "px": 175,
+    "need": 110
+   }
+  ],
+  "stats": {
+   "meshes": 1755,
+   "triangles": 210697,
+   "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)"
+  }
+ },
+ "jobs": {
+  "fps": 60,
+  "sizes": [
+   {
+    "label": "atlas (at least 240)",
+    "px": 226,
+    "need": 240
+   },
+   {
+    "label": "beacon (at least 240)",
+    "px": 203,
+    "need": 240
+   },
+   {
+    "label": "lofty (at least 240)",
+    "px": 233,
+    "need": 240
+   },
+   {
+    "label": "tally (at least 240)",
+    "px": 219,
+    "need": 240
+   },
+   {
+    "label": "rumble (at least 240)",
+    "px": 239,
+    "need": 240
+   },
+   {
+    "label": "Marla (at least 260)",
+    "px": 239,
+    "need": 260
+   },
+   {
+    "label": "Finn on a bollard",
+    "px": 197,
+    "need": 0
+   }
+  ],
+  "stats": {
+   "meshes": 1739,
+   "triangles": 208552,
+   "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)"
+  }
+ },
+ "sort": {
+  "fps": 60,
+  "sizes": [
+   {
+    "label": "the box on the turntable (at least 420 wide)",
+    "px": 694,
+    "need": 420
+   },
+   {
+    "label": "Tally (at least 200; the brief asks this of its face)",
+    "px": 215,
+    "need": 200
+   },
+   {
+    "label": "Finn (at least 230)",
+    "px": 236,
+    "need": 230
+   }
+  ],
+  "stats": {
+   "meshes": 1731,
+   "triangles": 206818,
+   "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)"
+  }
+ },
+ "cranes": {
+  "fps": 60,
+  "sizes": [
+   {
+    "label": "crane A (at least 260)",
+    "px": 451,
+    "need": 260
+   },
+   {
+    "label": "crane B (at least 260)",
+    "px": 461,
+    "need": 260
+   },
+   {
+    "label": "crane C (at least 260)",
+    "px": 482,
+    "need": 260
+   },
+   {
+    "label": "Lofty in the cab of crane B (the brief asks 70 of its face)",
+    "px": 4,
+    "need": 70
+   },
+   {
+    "label": "Jonah on the ladder at crane C (at least 150)",
+    "px": 29,
+    "need": 150
+   },
+   {
+    "label": "Marla (at least 260)",
+    "px": 267,
+    "need": 260
+   },
+   {
+    "label": "Finn (at least 260)",
+    "px": 222,
+    "need": 260
+   }
+  ],
+  "stats": {
+   "meshes": 2027,
+   "triangles": 217739,
+   "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)"
+  }
+ },
+ "handoff": {
+  "fps": 60,
+  "sizes": [
+   {
+    "label": "Finn (at least 230)",
+    "px": 242,
+    "need": 230
+   },
+   {
+    "label": "Marla (at least 260)",
+    "px": 368,
+    "need": 260
+   },
+   {
+    "label": "Lofty (at least 220; the brief asks this of its face)",
+    "px": 282,
+    "need": 220
+   }
+  ],
+  "stats": {
+   "meshes": 1612,
+   "triangles": 195516,
+   "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)"
+  }
+ },
+ "rush": {
+  "fps": 60,
+  "sizes": [
+   {
+    "label": "Marla (at least 300)",
+    "px": 415,
+    "need": 300
+   },
+   {
+    "label": "Finn (at least 240)",
+    "px": 305,
+    "need": 240
+   }
+  ],
+  "stats": {
+   "meshes": 1863,
+   "triangles": 215546,
+   "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)"
+  }
+ },
+ "closing": {
+  "fps": 60,
+  "sizes": [
+   {
+    "label": "Marla (at least 320)",
+    "px": 380,
+    "need": 320
+   },
+   {
+    "label": "Finn (at least 240)",
+    "px": 256,
+    "need": 240
+   }
+  ],
+  "stats": {
+   "meshes": 1900,
+   "triangles": 214352,
+   "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)"
+  }
+ }
+}

@@ -114,7 +114,7 @@ export function tram(parent, { driver } = {}) {
   const root = new THREE.Group(); parent.add(root); const g = new THREE.Group(); root.add(g);
   box(g, 0, 0.5, 0, 9, 0.5, 2.5, M('#24365e')); box(g, 0, 1.15, 0, 9, 0.8, 2.6, M('#2a7f86')); box(g, 0, 2.2, 0, 8.6, 1.3, 2.6, M('#efe4cc'));
   box(g, 0, 2.95, 0, 8.7, 0.22, 2.7, M(COPPER)); box(g, 0, 3.12, 0, 6.5, 0.2, 1.6, M(VERDI));
-  for (const e of [-1, 1]) { box(g, e * 4.4, 2.0, 0, 0.5, 1.9, 2.4, M('#efe4cc')); box(g, e * 4.62, 2.25, 0, 0.06, 0.9, 1.9, M('#14303a')); }
+  for (const e of [-1, 1]) { box(g, e * 4.4, 2.0, 0, 0.5, 1.9, 2.4, M('#efe4cc')); box(g, e * 4.64, 2.25, 0, 0.06, 0.9, 1.9, M('#14303a')); }   // (backlog plan 4.5) the end window stands 0.02 proud of the cream end; at 4.62 their faces lay in one place and flickered
   const winMat = new THREE.MeshBasicMaterial({ color: '#1d3b44' }); for (const s of [-1, 1]) for (let i = 0; i < 6; i++) box(g, -3.3 + i * 1.32, 2.25, s * 1.31, 1.1, 0.9, 0.04, winMat, false);
   for (const e of [-1, 1]) { box(g, e * 4.63, 1.15, 0.8, 0.05, 0.25, 0.4, G('#fff3dc', 2.2), false); box(g, e * 4.63, 1.15, -0.8, 0.05, 0.25, 0.4, G('#fff3dc', 2.2), false); }
   for (const x of [-3, 3]) for (const s of [-1, 1]) { const w = cyl(g, x, 0.38, s * 1.0, 0.36, 0.2, M(IRON), 12); w.rotation.x = Math.PI / 2; }

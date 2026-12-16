@@ -20,6 +20,14 @@ const TWO = process.argv[4] === 'two';
 const recs = (process.argv[2] || 'sample,poor,other,none').split(','), sizes = (process.argv[3] || '1280x720,1366x768').split(',').map((s) => s.split('x').map(Number));
 const base = `http://localhost:${srv.address().port}/${path.relative(root, here)}/index.html`;
 const b = await chromium.launch(); const errors = [], report = [];
+// --one-sheet (12 Dec 2026): the check of BACKLOG-4-6-SHARED-PLAN.md section 5.4 with ../../../debrief/one-sheet-check.mjs: the record "sample", three questions by four
+// states at 1280x720 and question 1 at 1366x768, into pictures/quiz-rethink/sheet-one-sheet.jpg. Since that day there is no "Try again" and no "Show the question again".
+if (process.argv.includes('--one-sheet')) { const { runOneSheet } = await import('../../../debrief/one-sheet-check.mjs');
+  await runOneSheet(b, { out, title: 'Power City: the question sheet (BACKLOG-4-6-SHARED-PLAN.md 5.4). Rows 1 to 3: questions 1 to 3 at 1280x720. Row 4: question 1 at 1366x768.',
+    open: async (ctx) => { const p = await ctx.newPage(); await p.goto(`${base}?at=debrief&record=sample`, { timeout: 240000 });
+      await p.getByRole('button', { name: 'Florence\'s three questions', exact: true }).click({ timeout: 240000 }); await p.waitForFunction(() => document.querySelector('.dq-q'), null, { timeout: 240000 }); return p; },
+    right: (p, k) => p.evaluate(async (k) => { const m = await import('./debrief-pc.js'); const F = m.facts(m.recordFor('sample', {})); return m.questions(F, '#000')[k].right; }, k) });
+  await b.close(); srv.close(); process.exit(0); }
 const shot = async (p, name, ms) => { await p.waitForTimeout(ms); for (let k = 1; k <= 3; k++) { try { await p.screenshot({ path: path.join(out, `${name}.jpg`), type: 'jpeg', quality: 82, timeout: 240000 }); console.log('picture', name); return; } catch (e) { console.log('retry', name, e.message); } } };
 const measure = (p) => p.evaluate(() => { const bad = [], R = (e) => e.getBoundingClientRect(), W = innerWidth, H = innerHeight, view = R(document.getElementById('view'));
   const inside = (r, box, name) => { if (r.left < box.left - 1 || r.top < box.top - 1 || r.right > box.right + 1 || r.bottom > box.bottom + 1) bad.push(`${name} outside (${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.right)},${Math.round(r.bottom)})`); };
@@ -58,7 +66,6 @@ for (const rec of recs) for (const [si, [w, h]] of sizes.entries()) {
   if (TWO) { for (let k = 0; k < 2; k++) { await p.waitForTimeout(1500); await p.locator('.dq-ans').nth(info.right[k]).click({ force: true }); await p.waitForTimeout(800); await p.getByRole('button', { name: 'Next question', exact: true }).click({ force: true }); await p.waitForFunction((n) => document.querySelector('.dq-place') && document.querySelector('.dq-place').textContent.includes(`${n} of`), k + 2); }
     const tag = `${rec}-${w}x${h}-q3`; await p.waitForTimeout(2500); const others = [0, 1, 2].filter((i) => i !== info.right[2]);
     await p.locator('.dq-ans').nth(others[0]).click({ force: true }); await p.waitForTimeout(900);
-    await p.getByRole('button', { name: 'Try again', exact: true }).click({ force: true }); await p.waitForTimeout(400);
     await p.locator('.dq-ans').nth(others[1]).click({ force: true }); await shot(p, `${tag}-5-two-others`, 3500); const m = await measure(p);
     const lit = await p.evaluate(() => { const h = document.querySelector('.dq-q .pc-hallbox'), g = document.querySelector('.dq-q .pc-gnum'), num = h && h.querySelector('.pc-hnum');
       return { jars: h ? h.querySelectorAll('.pc-hjar').length : 0, hallNumber: num && num.textContent, gauge: g && g.textContent, meant: !!document.querySelector('.dq-ans.is-meant') }; });
@@ -72,7 +79,6 @@ for (const rec of recs) for (const [si, [w, h]] of sizes.entries()) {
     await p.locator('.dq-hint').click({ force: true }); await p.waitForTimeout(300);
     const others = [0, 1, 2].filter((i) => i !== info.right[k]), other = others[si % 2];
     await p.locator('.dq-ans').nth(other).click({ force: true }); await shot(p, `${tag}-3-other${other + 1}`, 900); m = await measure(p); report.push([tag, `other ${other + 1}`, m]); console.log(tag, `other ${other + 1}`, JSON.stringify(m), '|', await p.locator('#say').innerText());
-    await p.getByRole('button', { name: 'Try again', exact: true }).click({ force: true }); await p.waitForTimeout(400);
     await p.locator('.dq-ans').nth(info.right[k]).click({ force: true }); await shot(p, `${tag}-4-meant`, 3500); m = await measure(p); report.push([tag, 'meant', m]); console.log(tag, 'meant', JSON.stringify(m), '|', await p.locator('#say').innerText());
     if (k < 2) { await p.getByRole('button', { name: 'Next question', exact: true }).click({ force: true }); await p.waitForFunction(() => document.querySelector('.dq-q')); } }
   await ctx.close(); }

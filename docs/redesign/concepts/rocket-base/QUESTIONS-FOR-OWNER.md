@@ -105,5 +105,27 @@ The closing ends with the astronauts seeing "a small red light ahead", the camer
 - Every countdown clock shows figures.
 - Kestrel burns hydrogen and oxygen, so its engines make flame and white steam, and the game never shows or says "smoke".
 - The model rocket in the opening is a foam toy on an air launcher, so that nothing in the game is unsafe for a child to copy.
-- The Mission Debrief, the three-question recap, the Discovery Points and the fact card are planned as the owner's document of 7 December 2026 describes.
-- The words in every brief are the director's placeholders and are labelled as such on every screen.
+- The Mission Debrief, the three questions, the discoveries and the fact card are planned as `docs/redesign/GAMES-7-12-UPDATE.md` describes (revised on 14 December 2026; the child sees discoveries and never points or a number).
+- The words a child reads are written by the project's writer. The sentences still needed are listed in `WORDS-NEEDED.md`, and no screen says that it is a trial or that its words are placeholders (revised on 14 December 2026).
+
+## Questions added on 14 December 2026, with the revision of the plan
+
+The plan was revised on 14 December 2026 to agree with `docs/redesign/GAMES-7-12-UPDATE.md`. Three earlier questions are changed by that revision. Question 9 (how the Discovery Points are drawn) no longer needs an answer, because every game now uses the shared "Florence's discovery glass" and the child sees discoveries, never points or a number. Question 7 is replaced by question 18 below. Question 16 is still open. No level's name says "swipe", so no level needs a new name. Builders follow each recommendation below until the owner answers.
+
+### 17. Chapter 2 on the world map
+
+Rocket Base opens on the shared world map, which today draws only the six towns of chapter 1. Rocket Base is the last game of chapter 2, so the map must also show the six towns of chapter 2 before this game can open as planned. That is a change to a shared part which every game from 7 to 12 needs, and it belongs to its own builder and not to the Rocket Base builders.
+
+**Recommendation:** extend the shared world map once, for all of games 7 to 12. When Rocket Base opens, chapter 1's six towns are shown as finished at once, the five earlier towns of chapter 2 are uncovered one after another, and the sign "Rocket Base" is the one thing to click. Until the shared map is extended, the Rocket Base builders build everything else and the opening waits.
+
+### 18. The fact card and Florence's third question are on the same subject
+
+The three questions were judged against the standard of 10 December and all three were replaced. The new third question is about launch morning: the wind high above the pad was 95, Kestrel had been tested only up to 50, and the child is asked what the team knew at that moment. The fact card is about high winds far above a calm launch pad, as the owner's document gives it. The two now stand close together, a few moments apart.
+
+**Recommendation:** keep the owner's fact card. It adds the real-world fact (real launches are delayed for wind high up when the ground is calm) to something the child has just reasoned about, and the question itself does not state that fact. If the owner would like two different subjects, the director would propose a card about real engines being fired while bolted down before they ever fly.
+
+### 19. The hour is now about four minutes longer
+
+Instructions that the child moves through with "Next" and "Back", a page to try in each level, the title screen, the world map and the journey add time. The plan now adds up to about 64 minutes and not 60.
+
+**Recommendation:** accept about 64 minutes, as the owner accepted about six minutes more for Robot Farm. If it must be 60, the director would shorten the second firing in Engine Fire and ask two questions instead of three, and would not shorten launch morning.

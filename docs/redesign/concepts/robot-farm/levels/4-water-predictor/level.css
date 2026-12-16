@@ -134,3 +134,84 @@ html, body { background: #f1d9a8; }
    stops it. The "scale" property is used, so that the small nod of alive.js (a transform) still plays on top of it */
 .tray .diary { position: relative; z-index: 30; cursor: default; transform-origin: 100% 100%; scale: 1; transition: scale .15s ease .2s; }
 .tray .diary:hover { scale: 1.5; transition: scale .15s ease 0s; }
+
+/* ---- backlog plan of 12 December 2026 (sections 5.1 to 5.5) ---- */
+/* the forecast: one dark sign with a picture of the weather and its words; "Let tomorrow come" beside it; the clock only while the night passes */
+.forecast { width: auto; display: flex; flex-direction: row; align-items: center; gap: 12px; padding: 0; background: none; border: 0; box-shadow: none; }
+.forecast .row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #1d2530; border: 3px solid #0e131a; border-radius: 14px; box-shadow: 0 8px 18px rgba(20,24,40,.35); color: #fff; }
+.forecast .wx { width: 40px; height: 40px; }
+.forecast .news { background: none; padding: 0; font: 700 18px/1.2 var(--ui-body); color: #fff; max-width: 220px; }
+.forecast .btn { width: auto; min-width: 230px; }
+.forecast .clock { display: none; align-items: center; gap: 10px; padding: 8px 14px; background: #1d2530; border: 3px solid #0e131a; border-radius: 14px; box-shadow: 0 8px 18px rgba(20,24,40,.35); }
+.forecast .clock .cwx { width: 34px; height: 34px; } .forecast .clock .cwx svg { width: 34px; height: 34px; display: block; }
+.forecast .clock .time { font: 700 34px/1 'Courier New', monospace; color: #7fe0ff; text-shadow: 0 0 8px rgba(90,200,255,.6); }
+.forecast .clock .day { font: 700 16px/1.15 var(--ui-body); color: #cfe6f6; }
+.forecast.night .clock { display: flex; } .forecast.night .row, .forecast.night .btn { display: none; }
+.forecast.flash .row { animation: flash .35s ease 4; }
+/* the thin white line from the forecast sign to the rain cloud, for three seconds */
+.rainline { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.rainline line { stroke: #fff; stroke-width: 3; stroke-dasharray: 2 7; stroke-linecap: round; filter: drop-shadow(0 0 2px rgba(20,30,50,.7)); }
+/* a bed's panel in the band: its name and soil reading, the chain of three small pictures, Drip's flag in words, and the two buttons */
+.bedpanel { display: flex; flex-direction: column; gap: 6px; padding: 8px 12px 10px; background: #fffdf6; border: 2px solid #d8cdb2; border-radius: 14px; font: 600 15px/1.2 var(--ui-body); color: var(--ui-ink); width: 410px; }
+.bedpanel .ph { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.bedpanel .ph > b { font: 800 19px/1.1 var(--ui-display); }
+.bedpanel .soil { font: 600 16px/1.1 var(--ui-body); } .bedpanel .soil b { font-weight: 800; }
+.bedpanel .chain { display: flex; align-items: center; gap: 6px; }
+.bedpanel figure { margin: 0; flex: 1 1 0; text-align: center; }
+.bedpanel figcaption { font: 700 14px/1.1 var(--ui-body); color: var(--ui-ink-soft); margin-bottom: 3px; white-space: nowrap; }
+.bedpanel .tile { height: 62px; border-radius: 10px; background: #2f3a34; border: 3px solid #8a6a46; color: #f2f2ea; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: 700 14px/1.1 var(--ui-body); }
+.bedpanel .tile .ic { display: flex; gap: 4px; align-items: center; } .bedpanel .tile svg { width: 24px; height: 24px; } .bedpanel .tile .off { opacity: .25; }
+.bedpanel .tile.flagt svg { width: 34px; height: 34px; }
+.bedpanel .arr { width: 14px; height: 3px; background: var(--ui-ink); flex: none; border-radius: 2px; margin-top: 16px; }
+.bedpanel .pflag { margin: 0; font: 800 16px/1.2 var(--ui-display); }
+.bedpanel .pbtns { display: flex; gap: 8px; }
+.bedpanel .pbtns .btn { flex: 1 1 0; min-height: 50px; padding: 5px 10px; font: 800 17px/1.15 var(--ui-display); white-space: normal; }
+.bedpanel .pbtns .btn.on { outline: 4px solid var(--ui-ink); outline-offset: 2px; }
+/* the count of beds decided (plain words) above the diary */
+.sidecol { display: flex; flex-direction: column; gap: 4px; align-items: stretch; }
+.bedcount { font: 700 16px/1.2 var(--ui-body); color: var(--ui-ink); padding: 0 2px; }
+/* the diary: its grid of days and, beside it, the key in words */
+.diary .dgrid { display: flex; gap: 10px; align-items: flex-start; }
+.diary .bx.none { opacity: .3; }
+.diary .dkey { display: flex; flex-direction: column; gap: 5px; padding-top: 18px; font: 700 14px/1.15 var(--ui-body); color: #f2f2ea; max-width: 150px; }
+.diary .dkey span { display: flex; gap: 6px; align-items: center; }
+.diary .dkey .bx { width: 18px; height: 18px; flex: none; border: 2px solid rgba(242,242,234,.75); border-radius: 4px; display: grid; place-items: center; }
+.diary .dkey .bx svg { width: 12px; height: 12px; }
+.tray .diary .dkey .bx { width: 16px; height: 16px; }
+/* the band stays as low as the kit's own (190 pixels), so that the working view keeps the bed sizes of plan 5.1: the tray never wraps,
+   the count of beds decided stands in a narrow column to the left of the diary, and the diary's rows are 16 pixels */
+.tray { flex-wrap: nowrap; align-items: center; }
+.sidecol { flex-direction: row; align-items: flex-end; gap: 8px; }
+.bedcount { width: 84px; flex: none; font: 700 15px/1.2 var(--ui-body); text-align: right; }
+.tray .diary { padding: 4px 8px 5px; }
+.tray .diary h4 { margin-bottom: 1px; }
+.tray .diary .dr { grid-template-columns: 78px 18px repeat(6, 16px); gap: 2px; padding: 0 3px; }
+.tray .diary .bx, .tray .diary .wx { width: 16px; height: 16px; }
+.tray .diary .bx svg { width: 11px; height: 11px; }
+.tray .diary .dkey { padding-top: 14px; gap: 3px; font-size: 13px; max-width: 128px; }
+.tray .diary .dkey .bx { width: 14px; height: 14px; }
+.tray .sidecol, .tray .diary, .tray .bedpanel { flex: none; } .tray .diary .dgrid > * { flex: none; } .tray .diary .dkey { width: 132px; max-width: none; }
+.tray .diary .dr { grid-template-columns: 90px 18px repeat(6, 16px); }
+/* Florence's words and the tray share one row, so that the band never grows into two rows and shrinks the picture */
+.right { flex-wrap: nowrap; } .right > .say { flex: 1 1 260px; min-width: 0; }
+/* the count of beds decided stands above the diary again; the panel is 380 pixels wide, so that Florence's words, a panel and the diary share the band */
+.sidecol { flex-direction: column; align-items: stretch; gap: 3px; }
+.bedcount { width: auto; text-align: left; font-size: 15px; line-height: 1.1; }
+.bedpanel { width: 380px; }
+/* the panel fits the band's height (164 pixels inside its padding): small tiles, both buttons on one line each */
+.tray .bedpanel { width: 404px; gap: 3px; padding: 5px 10px 6px; }
+.tray .bedpanel .ph > b { font-size: 18px; } .tray .bedpanel .soil { font-size: 15px; }
+.tray .bedpanel figcaption { font-size: 13px; margin-bottom: 2px; }
+.tray .bedpanel .tile { height: 40px; flex-direction: row; gap: 6px; font-size: 13px; border-width: 2px; }
+.tray .bedpanel .tile svg { width: 20px; height: 20px; } .tray .bedpanel .tile.flagt svg { width: 28px; height: 28px; }
+.tray .bedpanel .arr { margin-top: 14px; }
+.tray .bedpanel .pflag { font-size: 15px; line-height: 1.15; }
+.tray .bedpanel .pbtns .btn { min-height: 44px; padding: 4px 10px; font-size: 16px; white-space: nowrap; }
+.tray .bedpanel .pbtns .btn:first-child { flex: 1.5 1 0; }
+.tray > .btn, .tray .ins-dots + .btn { white-space: nowrap; flex: none; }
+.tray .bedpanel { padding: 3px 10px 4px; gap: 2px; }
+#hud .bubble:not(.kitb) { max-width: 400px; }
+.tray .bedpanel .tile { flex-direction: column; gap: 1px; } .tray .bedpanel .tile .ic { gap: 3px; } .tray .bedpanel .tile svg { width: 18px; height: 18px; } .tray .bedpanel .tile.flagt svg { width: 28px; height: 28px; }
+.tank .tw { display: flex; flex-direction: column; gap: 1px; } .tank .bedcount { width: auto; font: inherit; text-align: left; padding: 0; color: inherit; }
+.right > .tray { flex: 0 1 auto; } .right > .say { flex: 1 1 260px; max-width: none; }
+.tray .bedpanel > * { flex-shrink: 0; } .tray .bedpanel .pflag { margin: 1px 0 2px; }

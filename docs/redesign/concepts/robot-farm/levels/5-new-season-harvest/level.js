@@ -21,6 +21,13 @@ import { get, put, first as writeFirst } from '../../farm/record.js';
 import { makeOrchard, P } from './orchard.js';
 import { PHOTO, LABELS, bookOf, runOf, short, boards as boardsOf, sentence, truckWords, joeSays } from './model.js';
 import { play } from './sounds.js';
+import { glass, found } from '../../../discovery/discovery.js';
+import { DISCOVERIES, INSTRUCT_WORDS } from '../../farm/discoveries.js';
+import { pages as instructPages } from '../../../instruct/instruct.js';
+// (backlog plan 8) a point in the 3D picture, in page pixels, for the note of a discovery
+const pagePt = (obj, dy = 0.5) => { obj.updateMatrixWorld(); const r = view.getBoundingClientRect(), p = new THREE.Vector3(0, dy, 0).applyMatrix4(obj.matrixWorld).project(cam); return [Math.round(r.left + (p.x + 1) / 2 * r.width), Math.round(r.top + (1 - p.y) / 2 * r.height)]; };
+// harvest.update: a later run gets more apples right than the first, or the first run is already all right
+function discoverUpdate(t) { if (!firstTry) return; if ((t !== firstTry && t.r.right > firstTry.r.right) || (t === firstTry && t.r.right === 12)) found(DISCOVERIES, 'harvest.update', { at: pagePt(truck, 1.2) }); }
 
 const PART = '5-new-season-harvest', AT = QS.get('at'), NEXT = QS.get('next'), FRAMED = window.parent !== window;
 setPlace({ number: 4, town: 'Robot Farm', level: 'New Season Harvest', label: '' });   // (round 2) nothing may say "trial" or "placeholder"
@@ -32,6 +39,7 @@ const W = {
   card: 'Three months later. Autumn.',
   rosa: 'The city is waiting for apples!',
   open: 'It is autumn, and the apples are ready. Pip sorted so well in summer. Press the button to start the harvest.',
+  lamp: 'Pip’s lamp is green when it is sure and blinking blue when it is not.',   // WORDS-BACKLOG.md item 101
   start: 'Start the harvest',
   during: 'Something is wrong. Watch what Pip throws away.',
   kit: 'Pip! Those are good apples!',
@@ -59,6 +67,8 @@ const W = {
   pick: 'Click an apple with a red ring to find out why, or choose an idea.',
   book: 'Pip\'s apple book', tomato: 'Your tomato book',
   tryName: (i) => `Try ${i + 1}`,
+  // (backlog plan 10, rule D) each try in the strip is named by what the child changed (WORDS-BACKLOG.md item 102); anything else falls back on tryName
+  tryNames: { first: 'First harvest', crate: 'More summer examples', rule: 'The rule about brown apples', camera: 'New photographs' },
   rightOf: (n) => `${n} of 12 right`,
 };
 // the match card's words: the three of the brief for the first run, and the same pattern for whatever else can go wrong
@@ -110,6 +120,8 @@ const VIEWS = {
   orchard: () => O.cams.orchard,
   photo: () => { const v = O.cams.photo; return { eye: [v.eye[0] - 0.6, v.eye[1], v.eye[2]], at: [v.at[0] - 0.6, v.at[1], v.at[2]], fov: v.fov }; },
   // the cut to the compost heap in the first run, where Clover catches the first good apple
+  // for checking only (the brief, 14 Dec 2026): straight down into the crate on the trolley, to prove the apples lie inside it
+  crate: () => { const q = trolley.position; return { eye: [q.x + 0.25, q.y + 2.1, q.z + 0.35], at: [q.x, q.y + 0.3, q.z], fov: 40 }; },
   heap: () => { const h = O.farm.compost.position; return { eye: [h.x + 2.6, Y(h.x + 2.6, h.z + 3.1) + 1.25, h.z + 3.1], at: [h.x + 0.4, Y(h.x, h.z) + 0.55, h.z], fov: 46 }; },
 };
 // (proud plan N3) the send-off: a low view (1.3 above the ground) from behind and beside the family, looking along the lane after the truck;
@@ -213,6 +225,8 @@ const hideBubbles = () => { for (const k of [...bubbles.keys()]) hideBubble(k); 
 
 // ---- the state of the level ---------------------------------------------------------------------------------------------------------------------
 let mode = 'start', busy = false, flow = 0;
+const dipEl = (() => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;inset:0;z-index:40;background:#0c1018;opacity:0;pointer-events:none;transition:opacity .12s ease'; view.append(d); return d; })();
+let runsBegun = 0;
 const tries = []; let shownTry = null, firstTry = null, opened = new Set(), peopleOut = false, camRuns = 0, endCounted = false;
 const tried = new Set(), ideasOrder = [];
 
@@ -220,23 +234,37 @@ const tried = new Set(), ideasOrder = [];
 const ROW = O.row; const byId = Object.fromEntries(ROW.map((a) => [a.thing.id, a]));
 function resetRow() { for (const a of ROW) { a.mesh.visible = true; s.g.attach(a.mesh); a.mesh.position.set(...a.home); a.mesh.rotation.set(0, 0, 0); if (a.mesh.twig) a.mesh.twig.visible = true; }
   pip.position.set(P.laneX, Y(P.laneX, P.runFrom), P.runFrom); pip.rotation.y = Math.PI; trolley.position.set(P.laneX, Y(P.laneX, P.runFrom + 1.05), P.runFrom + 1.05); trolley.rotation.y = 0; pip.lamp('sure'); pip.face('happy'); }
-const trolleySlot = (i) => new THREE.Vector3(-0.22 + (i % 3) * 0.22, 0.34 + Math.floor(i / 6) * 0.08, -0.16 + (Math.floor(i / 3) % 2) * 0.3);
-function arc(obj, to, sec, h = 0.6, spin = 0) { const from = obj.position.clone(); return tw(sec, (k) => { const e = k; obj.position.lerpVectors(from, to, e); obj.position.y += Math.sin(Math.PI * e) * h; obj.rotation.x = spin * e; }); }
+// Backlog plan 7.1 (12 Dec 2026): every slot lies inside the crate's walls and the lowest layer rests on its floor. The crate on the trolley
+// (farm.js crate(), turned a quarter and drawn at 0.92) is 0.506 wide inside (x), 0.78 long (z), with its floor's top at 0.248 and its rim at
+// 0.588; an apple is about 0.2 across (up to 0.23 for a big one) and its place is the bottom of the apple. Before, the side apples (x 0.22) went
+// through the walls and the lowest layer floated 9 centimetres above the floor; the second layer (+0.08) sank into the first.
+const trolleySlot = (i) => new THREE.Vector3(-0.135 + (i % 3) * 0.135, 0.25 + Math.floor(i / 6) * 0.14, -0.16 + (Math.floor(i / 3) % 2) * 0.3);
+// (backlog plan 7.1) the target may be a function that gives it afresh on every frame (Pip's hand, or a slot in the moving crate), so that a
+// flight always ends where its target is now and not where it was when the flight began
+function arc(obj, to, sec, h = 0.6, spin = 0) { const from = obj.position.clone(); return tw(sec, (k) => { const e = k, target = typeof to === 'function' ? to() : to; obj.position.lerpVectors(from, target, e); obj.position.y += Math.sin(Math.PI * e) * h; obj.rotation.x = spin * e; }); }
+// (backlog plan 7.2) Pip's arm has one driver: each pick raises a single "reach" (the highest of the picks under way) and the arm falls back to
+// one fixed rest angle. Before, each pick read the arm's present angle as its rest, so overlapping picks left the arm jumping and raised.
+const ARM_REST = -1.8, reaches = new Set();
+const armSet = () => { let m = 0; for (const r of reaches) m = Math.max(m, r.v); pip.parts.arm.sh.rotation.x = ARM_REST - 0.9 * m; };
+function armReach(sec) { const r = { v: 0 }; reaches.add(r); return tw(sec, (k) => { r.v = Math.sin(k * Math.PI); if (k >= 1) { r.v = 0; reaches.delete(r); } armSet(); }); }
 async function pickApple(a, d, me, o) { const grip = () => pip.parts.arm.grip.getWorldPosition(new THREE.Vector3());
   eye.show(a.thing, { shadow: a.thing.shadow }, { now: SPEED > 1 || o.fast }); eye.unsure(d.goes === 'unsure'); pip.lamp(d.goes === 'unsure' ? 'unsure' : 'sure');
-  const sh = pip.parts.arm.sh; const r0 = sh.rotation.x;
   if (d.goes === 'tree' || d.goes === 'unsure') { pip.face(d.goes === 'unsure' ? 'wonder' : 'neutral'); if (d.goes === 'unsure') sound('hm', { gain: 0.5 }); await wait(0.5); if (me !== flow) return; pip.face('happy'); pip.lamp('sure'); eye.unsure(false); return; }
   // reach and take it
-  tw(0.25, (k) => { sh.rotation.x = r0 - 0.9 * Math.sin(k * Math.PI); }); sound('servo', { gain: 0.35 });
-  await arc(a.mesh, grip(), o.fast ? 0.18 : 0.26, 0.05); if (me !== flow) return; if (a.mesh.twig) a.mesh.twig.visible = true;
-  if (d.goes === 'truck') { sound('pop', { gain: 0.6 }); const slot = trolley.localToWorld(trolleySlot(o.inCrate.n++)); await arc(a.mesh, slot, o.fast ? 0.2 : 0.3, 0.25); if (me !== flow) return; trolley.attach(a.mesh); sound('knock', { gain: 0.5 }); return; }
+  armReach(0.25); sound('servo', { gain: 0.35 });
+  await arc(a.mesh, grip, o.fast ? 0.18 : 0.26, 0.05); if (me !== flow) return; if (a.mesh.twig) a.mesh.twig.visible = true;
+  if (d.goes === 'truck') { sound('pop', { gain: 0.6 }); const n = o.inCrate.n++, slot = () => trolley.localToWorld(trolleySlot(n)); await arc(a.mesh, slot, o.fast ? 0.2 : 0.3, 0.25); if (me !== flow) return; trolley.attach(a.mesh); a.mesh.position.copy(trolleySlot(n)); a.mesh.rotation.set(0, 0, 0); sound('knock', { gain: 0.5 }); return; }   // (backlog plan 7.1) fixed at the slot's own place in the crate
   // over the shoulder: up and back over Pip, out of the picture, and down onto the compost heap where Clover is waiting
   pip.face('happy'); play('whistle'); const up = a.mesh.position.clone().add(new THREE.Vector3(2.4, 3.2, 1.2)); await arc(a.mesh, up, o.fast ? 0.35 : 0.5, 0.6, 6); if (me !== flow) return;
   const spot = new THREE.Vector3(...O.heapSpot(o.onHeap.n++)); a.mesh.position.copy(spot).add(new THREE.Vector3(0, 2.2, 0)); await tw(o.fast ? 0.3 : 0.45, (k) => { a.mesh.position.set(spot.x, spot.y + 2.2 * (1 - k * k), spot.z); }); if (me !== flow) return;
   a.mesh.position.copy(spot); sound('bonk', { gain: 0.35 }); if (a.thing.truth === 'Ripe') { clover.chew(); sound('bleat', { gain: 0.5 }); } }
 // a run: Pip travels the row in about sec seconds and decides every apple; reactions are the first run's only
 async function runRow(how, sec, o = {}) { const me = ++flow; busy = true; mode = 'run'; live(false); closePopover(); card.hide(); cardOpen = false; clearResult(); hideIdeas(); hideBubbles(); setTray([]); hideRunBtn(); showTries(false);
-  const r = runOf(how); resetRow(); camTo('row'); eyeCorner('top'); eyeOn(true); bookScale(true);
+  // (backlog plan 7.2) on a repeat the screen dips to dark for a quarter of a second while Pip, the trolley and the apples are put back and the
+  // camera cuts to the row, so that nothing is seen to jump
+  const again = runsBegun++ > 0; if (again) { dipEl.style.opacity = '1'; await wait(0.12); if (me !== flow) return null; }
+  const r = runOf(how); resetRow(); reaches.clear(); armSet(); camTo('row'); eyeCorner('top'); eyeOn(true); bookScale(true);
+  if (again) { await wait(0.25); if (me !== flow) return null; dipEl.style.opacity = '0'; }
   const dById = Object.fromEntries(r.out.map((d) => [d.thing.id, d])); const fired = new Set(), st = { n: 0 }, oh = { n: 0 }, fast = sec < 9;
   // repair, 8 Dec (proud test, round 1): every apple's flight and the cut to the heap are kept, and the run ends only when all of them have
   // landed, so that the result is never laid out while an apple is still in the air or the camera is still at the heap on a slow computer
@@ -313,6 +341,7 @@ function drawRings(t) { for (const a of ringAnchors) unanchor(a); ringAnchors = 
     const where = g === 'tree' ? () => { const ws = list.map((x) => new THREE.Vector3(...byId[x.thing.id].home)); return ws.reduce((p, q) => p.add(q), new THREE.Vector3()).multiplyScalar(1 / ws.length); } : base[g];
     ringAnchors.push(anchor(box, where, { dx: g === 'heap' ? 18 : 0, dy: g === 'heap' ? 28 : g === 'tree' ? 40 : 30, align: 'center middle', clampR: g === 'truck' ? 206 : 0 })); } }
 function openCard(d, el) { if (busy) return; const fresh = !opened.has(d.thing.id); opened.add(d.thing.id); el.classList.add('seen'); decided(`card:${d.thing.id}`); sound('click', { gain: 0.5 });
+  if (d.thing.truth === 'Ripe' && d.goes === 'heap') { const r = el.getBoundingClientRect(); found(DISCOVERIES, 'harvest.why', { at: [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)] }); }   // (backlog plan 8)
   card.show({ seen: d.thing, closest: d.closest, cond: { shadow: d.thing.shadow }, words: cardWords(d) }); cardOpen = true; hideIdeaPlates(true); hideBubbles();   // repair, 7 Dec: the card's frame ran through a speech bubble's words
   eye.show(d.thing, { shadow: d.thing.shadow }); eye.unsure(!d.sure);
   if (shownTry === firstTry && fresh) { const kinds = new Set([...opened].map((id) => { const t = byId[id] && byId[id].thing; return t ? (t.shadow ? 'shade' : t.kind) : ''; }));
@@ -331,7 +360,7 @@ function mini(c, r) { const x = c.getContext('2d'), w = c.width, h = c.height; x
   x.fillStyle = '#5a3a22'; x.beginPath(); x.ellipse(w - 22, h - 8, 18, 9, 0, Math.PI, 0); x.fill(); for (let i = 0; i < r.thrown; i++) { x.fillStyle = '#d0a040'; x.beginPath(); x.arc(w - 34 + (i % 4) * 8, h - 13 - Math.floor(i / 4) * 6, 3.2, 0, 7); x.fill(); } }
 function showTries(on) { triesEl.replaceChildren(); triesEl.hidden = !on || tries.length < 2; if (triesEl.hidden) return;
   if (shownTry !== firstTry && camRuns) { const b = document.createElement('div'); b.className = 'before'; const c = document.createElement('canvas'); c.width = 96; c.height = 44; mini(c, firstTry.r); b.append(c, document.createTextNode(W.before)); triesEl.append(b); }
-  tries.forEach((t, i) => { const b = btn('', `sun try${t === shownTry ? ' on' : ''}`, () => showTry(t)); b.dataset.role = `try${i}`; b.setAttribute('aria-pressed', String(t === shownTry)); const c = document.createElement('canvas'); c.width = 96; c.height = 44; mini(c, t.r); b.append(c, document.createTextNode(W.tryName(i))); triesEl.append(b); }); }
+  tries.forEach((t, i) => { const b = btn('', `sun try${t === shownTry ? ' on' : ''}`, () => showTry(t)); b.dataset.role = `try${i}`; b.setAttribute('aria-pressed', String(t === shownTry)); const c = document.createElement('canvas'); c.width = 96; c.height = 44; mini(c, t.r); b.append(c, document.createTextNode(W.tryNames[t.name] || W.tryName(i))); triesEl.append(b); }); }
 async function showTry(t) { if (busy || t === shownTry) return; decided(`look:${tries.indexOf(t)}`); closeCard(); const me = ++flow; for (const e of resultEls) unanchor(e); resultEls.length = 0; markEl.hidden = true;
   const keepMode = mode; await showResult(t, me, { glide: 0.01, quick: true, say: shownSay(t) }); mode = keepMode === 'ideas' ? 'ideas' : 'result'; showTries(true); if (mode === 'result' && camRuns) resultTray(); }
 const shownSay = (t) => [...sentence(t.r, t.how), ...(camRuns && t !== firstTry ? [W.what] : [])];
@@ -371,6 +400,7 @@ async function tryIdea(id) { if (busy) return; hideRunBtn(); tried.add(id); cons
   const r = await runRow(how, 6.0, { toTime: O.time() + 0.08 }); if (!r) return; const me = flow; const t = { how, r, name: id }; tries.push(t); saveRecord();
   if (id === 'rule') { rosa.pose('hold'); rosa.face('wince'); }
   await showResult(t, me, { glide: 0.8 }); if (me !== flow) return;
+  found(DISCOVERIES, 'harvest.test', { at: pagePt(pip, 1.0) }); discoverUpdate(t);   // (backlog plan 8) an idea tried, its result on the screen
   // the six pages are taken out again, the slate comes off, and the ideas are offered again
   crateIn = false; slateOnPip.visible = false; drawBook(); mode = 'ideas'; showTries(true); await bringIdeas(true); if (me !== flow) return; mode = 'ideas'; }
 
@@ -417,7 +447,7 @@ async function runHarvest() { if (busy || !photos.length) return; hideRunBtn(); 
   const t = { how, r, name: 'camera' }; tries.push(t); saveRecord(t);
   // Kit and Mina carry the filled crates to the truck; everyone gathers to see
   standAt(kit, [45.2, 12.9]); standAt(mina, [44.1, 13.3]); kit.pose('hold'); mina.pose('hold'); for (const p of [kit, mina]) for (const c of p.joints.armL.hand.children) c.visible = false; standAt(joe, [42.6, 13.6]); joe.pose('hold');
-  await showResult(t, me, { say: shownSay(t) }); if (me !== flow) return; if (r.right === 12) { for (const p of [kit, mina, joe]) { p.pose('cheer'); p.face('grin'); } pip.hop(); sound('pip'); } else { kit.face('flat'); }
+  await showResult(t, me, { say: shownSay(t) }); if (me !== flow) return; found(DISCOVERIES, 'harvest.test', { at: pagePt(pip, 1.0) }); discoverUpdate(t); if (r.right === 12) { for (const p of [kit, mina, joe]) { p.pose('cheer'); p.face('grin'); } pip.hop(); sound('pip'); } else { kit.face('flat'); }
   showTries(true); resultTray(); }
 function resultTray() { const col = document.createElement('div'); col.className = 'col'; const a = btn(W.change, 'sun', () => { decided('change'); photoStep(); }); a.dataset.role = 'change'; const b = btn(W.another, 'sun', anotherIdea); b.dataset.role = 'another'; col.append(a, b);
   const sd = btn(W.send, 'sun sendbtn', sendTruck); sd.dataset.role = 'send'; setTray([col, sd]); }
@@ -457,7 +487,7 @@ function saveRecord(t = null) { try { const last = t ? short(t.r) : (tries.lengt
 async function startHarvest() { if (busy || mode !== 'start') return; hideRunBtn(); says([W.during]); hideBubble('rosa');
   const r = await runRow({}, 9.0, { react: true }); if (!r) return; const me = flow; const t = { how: { first: true }, r, name: 'first' }; tries.push(t); firstTry = t;
   try { writeFirst('harvest', short(r)); } catch (e) { /* fine */ } saveRecord(t); O.setTime(17.6);
-  await showResult(t, me, { glide: 1.0 }); if (me !== flow) return; mode = 'result'; }
+  await showResult(t, me, { glide: 1.0 }); if (me !== flow) return; mode = 'result'; discoverUpdate(t); }
 
 // ---- every frame --------------------------------------------------------------------------------------------------------------------------------------
 function bookScale(small) { bookbox.classList.toggle('small', !!small); }
@@ -487,7 +517,7 @@ const farm_ = window.farm = {
   mark: () => (markEl.hidden ? null : markEl.dataset.mark),
   photos: () => photos.map((p) => `${p.apple}=${p.label}`),
   card: () => (cardOpen ? card.el.querySelector('p').textContent : ''),
-  busy: () => busy, mode: () => mode, view: () => viewName,
+  busy: () => busy, mode: () => mode, view: () => viewName, look: (n) => (QS.has('check') && VIEWS[n] ? camTo(n) : null),   // for checking only
   // the screen positions of every target, for mouse.mjs only (the script still presses with the real mouse)
   targets: () => { const cr = canvas.getBoundingClientRect(), out = {}; const at = (p) => { v3.copy(p).project(cam); return [Math.round(cr.left + (v3.x + 1) / 2 * cr.width), Math.round(cr.top + (1 - v3.y) / 2 * cr.height)]; };
     for (const b of document.querySelectorAll('button[data-role]')) if (b.getClientRects().length && getComputedStyle(b).display !== 'none' && getComputedStyle(b).visibility !== 'hidden') out[b.dataset.role] = rectOf(b);
@@ -506,7 +536,7 @@ const farm_ = window.farm = {
 const setStepName = (n) => { farm_.step = n; };
 
 // ---- start ----------------------------------------------------------------------------------------------------------------------------------------------
-setScene(s); start(); ambience(17.5); resetRow(); drawBook(); bookScale(true); eyeCorner('top');
+setScene(s); start(); glass(DISCOVERIES, { slip: 'top' }); ambience(17.5); resetRow(); drawBook(); bookScale(true); eyeCorner('top');
 // Pip's eye is never an empty box: from the first moment it shows, as a mosaic, the first apple of the row that Pip is facing (proud test, round 1)
 { const dir = Math.sign(P.runTo - P.runFrom) || -1, first = [...ROW].sort((a, b) => dir * (a.home[2] - b.home[2]))[0]; if (first) eye.show(first.thing, { shadow: first.thing.shadow }, { now: true }); }
 requestAnimationFrame(() => requestAnimationFrame(() => $('fade').classList.add('gone')));
@@ -517,7 +547,10 @@ const STEP = { start: 'start', run: 'run', result: 'result', ideas: 'ideas', 'id
 setInterval(() => setStepName(STEP[mode] || mode), 100);
 
 async function openStart() { mode = 'start'; const c = document.createElement('div'); c.className = 'season'; c.textContent = W.card; view.append(c); setTimeout(() => c.classList.add('gone'), 3000 / SPEED); setTimeout(() => c.remove(), 3800 / SPEED);
-  says([W.open]); pip.parts.arm.sh.rotation.x = -1.8; pip.face('happy'); showRunBtn(W.start, startHarvest); setTimeout(() => { if (mode === 'start') { bubble('rosa', W.rosa, 5, true); rosa.face('open'); setTimeout(() => rosa.face('smile'), 900); } }, 700 / SPEED); live(true); }
+  // (backlog plan 10; WORDS-BACKLOG.md item 105) the opening is split into pages of one thing each, from the words that stand: the first page is a
+  // run of the shared instruction pages with the lamp's meaning (item 101); the second, "Press the button ...", stays in the band beside the button
+  const OPEN = W.open.split(/(?<=\.) /), open1 = OPEN.slice(0, 2), open2 = OPEN.slice(2).join(' ');
+  says([open1.join(' ')]); { const sh = pip.parts.arm.sh, a0 = sh.rotation.x; tw(0.4, (k) => { sh.rotation.x = a0 + (ARM_REST - a0) * ease(k); }); } /* (backlog plan 7.2) the arm is raised by an eased movement, not at once */ pip.face('happy'); (async () => { const r = await instructPages([{ say: [open1.join(' '), W.lamp] }], { say: says, tray: setTray, button: btn, seen: 'robotfarm.harvest.told', words: INSTRUCT_WORDS }); if (r === 'cancelled' || mode !== 'start') return; says([open2]); showRunBtn(W.start, startHarvest); })(); setTimeout(() => { if (mode === 'start') { bubble('rosa', W.rosa, 5, true); rosa.face('open'); setTimeout(() => rosa.face('smile'), 900); } }, 700 / SPEED); live(true); }
 async function ready(upTo) { // the ready-made path to a later step, for ?at=
   const me = ++flow; const r0 = runOf({}); const t0 = { how: { first: true }, r: r0, name: 'first' }; tries.push(t0); firstTry = t0; O.setTime(17.6);
   if (upTo === 'wrong') { await showResult(t0, me, { glide: 0.01, quick: true }); mode = 'result'; return; }

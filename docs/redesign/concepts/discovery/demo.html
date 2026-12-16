@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en-GB" data-press-kit>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discoveries demo</title>
+<!-- A demonstration of discovery.js and discovery.css (section 1.8 of docs/redesign/BACKLOG-4-6-SHARED-PLAN.md): the level kit's band, a plain picture above it, and buttons
+     that call found() for a sample ledger of fifteen events. It is not part of any game. The words on the demo's own buttons, in Florence's band and in the sample ledger are
+     for the demo only; the module's words are placeholders until the Sonnet writer's words are in (NEW-WORDS.md).
+     For checking: ?disc=none, ?disc=75 or ?disc=all (the module's own), ?finished=1 (the game's last level counts as played), ?slip=right (the slip rises at the right). -->
+<link rel="stylesheet" href="../../ui/tokens.css">
+<link rel="stylesheet" href="../level-kit/kit.css">
+<link rel="stylesheet" href="discovery.css">
+<style>
+  html, body { background: #9fc8e6; }
+  .view { background: linear-gradient(#8fc4ec 0%, #d6edf6 58%, #8ccf6a 58%, #6fb653 100%); }
+  /* five plain things in the picture, one for each sample level: what each sample discovery is "about" */
+  .thing { position: absolute; bottom: 18%; border-radius: 6px; box-shadow: inset 0 -10px 0 rgba(0, 0, 0, .12); }
+  .t1 { left: 10%; width: 110px; height: 90px; background: #c9573d; }
+  .t2 { left: 27%; width: 60px; height: 150px; background: #3f78b5; }
+  .t3 { left: 44%; width: 130px; height: 70px; background: #8a5fc2; }
+  .t4 { left: 63%; width: 80px; height: 120px; background: #2e9b5a; }
+  .t5 { left: 80%; width: 100px; height: 100px; background: #e0503a; border-radius: 50%; }
+  /* the row of small buttons that a game's map has at the top right (section 3.3): "My discoveries" is added first */
+  .demo-row { position: absolute; top: 14px; right: 16px; z-index: 3; display: flex; gap: 10px; }
+  .demo-row .btn { min-height: 48px; font-size: 19px; padding: 6px 16px; }
+  .tray .btn { min-height: 48px; font-size: 18px; padding: 6px 14px; }
+</style>
+</head>
+<body>
+<script type="module">
+import { $, btn, setTray, says, setPlace } from '../level-kit/shell.js';
+import { glass, found, factCard, discoveries } from './discovery.js';
+
+// a sample ledger in the form of section 1.1: five mini-game levels (1 to 5; the opening, 0, has none), each with 5, 5 and 10
+const LV = ['A', 'B', 'C', 'D', 'E'], KINDS = [['notice', 5, 'noticed'], ['test', 5, 'tested'], ['improve', 10, 'improved']];
+const D = {
+  game: 'demo', key: 'demo.discovery.v1',
+  events: LV.flatMap((L, i) => KINDS.map(([kind, points, verb]) => ({ id: `${L.toLowerCase()}.${kind}`, level: i + 1, points, kind,
+    why: `Sample: you ${verb} the thing that mattered most in level ${L}.`,
+    clue: `Sample clue: look again closely at the thing in level ${L}.` }))),
+  card: { title: 'Sample fact card title', text: 'Sample text of the fact card. In a game this is forty to sixty words of a real fact about the game\'s subject, written by the Sonnet writer. It does not repeat a quiz question. This sample is about as long as the real text will be, so that the size of the card can be judged.',
+    pic: `<svg viewBox="0 0 400 300"><rect width="400" height="300" fill="#bfe3f4"/><rect y="200" width="400" height="100" fill="#7cc35a"/><rect x="40" y="120" width="120" height="90" fill="#c9573d"/><path d="M30 124 100 70 170 124z" fill="#8e3a28"/><rect x="85" y="160" width="30" height="50" fill="#5a2a1e"/><rect x="230" y="150" width="34" height="60" fill="#6b4a2e"/><circle cx="247" cy="130" r="40" fill="#2e9b5a"/><rect x="300" y="170" width="50" height="40" fill="#3f78b5"/><rect x="0" y="232" width="400" height="10" fill="#a98a5e"/></svg>` },
+};
+const NAMES = ['The opening', 'Sample level A', 'Sample level B', 'Sample level C', 'Sample level D', 'Sample level E'];
+
+const Q = new URLSearchParams(location.search), finished = Q.get('finished') === '1';
+setPlace({ label: '' });
+const view = $('view');
+for (let i = 1; i <= 5; i++) { const t = document.createElement('div'); t.className = `thing t${i}`; view.append(t); }
+const row = document.createElement('div'); row.className = 'demo-row'; view.append(row);
+
+glass(D, { slip: Q.get('slip') === 'right' ? 'right' : 'left' });
+const disc = discoveries(D, { map: row, button: (label, kind, onClick) => btn(label, kind === 'sun' ? 'sun' : '', onClick), names: NAMES, finished: () => finished });
+
+let lastId = null;
+const award = () => { const ev = D.events.find((e) => !disc.has(e.id)); if (!ev) return false; lastId = ev.id; return found(D, ev.id, { at: document.querySelector(`.t${ev.level}`) }); };
+const again = () => (lastId ? found(D, lastId, { at: document.querySelector('.t1') }) : false);
+const card = () => factCard(D, { finished: true, button: (label, onClick) => btn(label, 'sun', onClick) });
+says(['Demonstration page of the discovery glass. The buttons award the sample discoveries in order.']);
+setTray([btn('Award the next one', 'sun', award), btn('Award it again', '', again), btn('Closing card', '', card), btn('Start again', '', () => disc.reset())]);
+window.demo = { D, disc, award, again, card, found: (id, at) => found(D, id, { at }) };
+</script>
+</body>
+</html>

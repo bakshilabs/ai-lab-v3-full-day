@@ -12,12 +12,19 @@ html, body { background: #1b2340; }
 #act { grid-column: 2; grid-row: 1; display: flex; gap: 10px; align-items: center; justify-content: flex-end; min-height: 50px; }
 #act .btn { min-height: 52px; padding: 8px 20px; }
 .cardsband .band { height: 330px; min-height: 330px; }
+/* (backlog build, 12 Dec 2026) the list of three things to find, Florence's finding sentence under it and the counter with "Next" need more room
+   than the short band: the band grows while the list is shown, as it does for the cards, so that nothing is cut at the bottom of the window */
+body:has(.say ul.tasks):not(.cardsband) .band { height: 252px; min-height: 252px; }
+/* (backlog build, 12 Dec 2026) a card's hint is a line under the card (plan 5.2, point 6); the band keeps room for three lines of it under the cards */
+body.cardsband:not(:has(.cards.res)) .band { height: 384px; min-height: 384px; }
 /* Florence's words keep room for two lines while the cards are out, so that a hint does not make the cards jump under the pointer */
 .cardsband .say { min-height: 76px; }
 .tray { grid-column: 1 / 3; grid-row: 2; display: flex; flex-wrap: nowrap; gap: 8px; align-items: stretch; justify-content: flex-start; min-width: 0; padding-bottom: 6px; }
 @media (max-width: 1100px) {
   .band { height: 220px; min-height: 220px; grid-template-columns: 84px minmax(0, 1fr); gap: 4px 10px; }
   .cardsband .band { height: 340px; min-height: 340px; }
+  body.cardsband:not(:has(.cards.res)) .band { height: 394px; min-height: 394px; }
+  body:has(.say ul.tasks):not(.cardsband) .band { height: 272px; min-height: 272px; }
   .cardsband .say { min-height: 98px; }
   .flo { width: 84px; height: 110px; }
   .say { font-size: 17px; }
@@ -150,3 +157,6 @@ html, body { background: #1b2340; }
   .cards.res .mrack { grid-template-columns: repeat(5, 12px); grid-auto-rows: 12px; }
   .cards.res .mname { width: 100%; line-height: 1.05; }
 }
+
+/* (backlog build, 12 Dec 2026) the instruction pattern's "Next" in the tray beside the cards keeps its own height and is not stretched to the cards' */
+.tray > .btn[data-instruct] { align-self: center; }

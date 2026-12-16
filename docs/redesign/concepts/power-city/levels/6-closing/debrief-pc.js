@@ -24,7 +24,13 @@ const POOR = { colour: 'mint', done: [0, 1, 2, 3, 4, 5], weather: { days: [{ day
 const OTHER = { colour: 'violet', done: [0, 1, 2, 3, 4, 5], weather: { days: [{ day: 1, said: [8, 6, 5, 4], real: [8, 6, 3, 2] }], kept: 0 },
   battery: { jobs: { trams: 0, glasshouses: 3, water: 4 }, wasted: 0 },
   night: { tries: [{ jars: [7, 0, 0, 0, 0] }], kept: 0, waits: [{}, {}, {}], engine: [false, false, false], engineUsed: false, waited: [] } };
-export const recordFor = (which, own) => (which === 'sample' ? SAMPLE : which === 'poor' ? POOR : which === 'other' ? OTHER : which === 'none' ? {} : own);
+// (12 Dec 2026) for the two new questions: lit, a night with costs in every part and the Old Engine at 3:00, the homes never dark (question 2, form A);
+// dark, a night in which the homes went dark at 1:00 and 3:00 (question 2, form B)
+const LIT = { ...SAMPLE, night: { tries: [{}], kept: 0, waits: [{ trams: true, glasshouses: true, wheel: true, stadium: true }, { trams: true, glasshouses: true, wheel: true }, { glasshouses: true, wheel: true }], engine: [false, false, true], engineUsed: true, dark: [], ranOut: false, tram: 7, waited: ['trams', 'glasshouses', 'wheel', 'stadium'] } };
+const DARK = { ...SAMPLE, night: { tries: [{}, {}], kept: 1, waits: [{}, { glasshouses: true }, {}], engine: [false, false, false], engineUsed: false, dark: [1, 3], ranOut: true, tram: 6, waited: ['glasshouses'] } };
+// (14 Dec 2026) for checking only: a night in which the child asked no place to wait (question 3's words for nothing waited)
+const NOWAIT = { ...SAMPLE, night: { tries: [{}], kept: 0, waits: [{}, {}, {}], engine: [false, false, false], engineUsed: false, dark: [1, 3], ranOut: true, tram: 6, waited: [] } };
+export const recordFor = (which, own) => (which === 'nowait' ? NOWAIT : which === 'sample' ? SAMPLE : which === 'poor' ? POOR : which === 'other' ? OTHER : which === 'lit' ? LIT : which === 'dark' ? DARK : which === 'none' ? {} : own);
 
 // Weather Watch's first day, copied from levels/2-weather-watch/level.js (DAYS[0], SUN, WIND and jarsOf; the four lines under the pictures are from
 // QUIZ-WORDS.md item 3). Do not change them here without changing them there. The best guesses are 8, 6, 5 and 4, and the real day 8, 6, 3 and 2.
@@ -67,7 +73,15 @@ export function facts(rec) { const r = isObj(rec) ? rec : {}, b = isObj(r.batter
   // Blackout Challenge: the jars that were really there at 1:00, and what waited at 23:00 (the good night of shift.js when the level was not played)
   const S = readShift(r), gaugeTrue = night ? S.gaugeTrue : GOOD_NIGHT.jars[1];
   const at23 = (night ? S.waitedAt23 : Object.keys(GOOD_NIGHT.waits[0])).filter((k) => NAMES[k]); const waited23 = Object.keys(NAMES).filter((k) => at23.includes(k));
-  return { battery, night, levels, wasted, waited, engineParts, tries, strip, weather, said1, day2, eve, gaugeTrue, waited23 }; }
+  // (BACKLOG-PLAN section 10.3) the three storm parts of the kept night (23:00, 1:00 and 3:00): what waited, whether the Old Engine ran, whether the homes
+  // were dark, and the child's own snapshot (night.strip, entries 1 to 3); the good night of shift.js when Blackout Challenge was not played
+  const HRS = [23, 1, 3], nw = night && Array.isArray(n.waits) ? n.waits : GOOD_NIGHT.waits, ne = night && Array.isArray(n.engine) ? n.engine : GOOD_NIGHT.engine;
+  const nd = night && Array.isArray(n.dark) ? n.dark.map(Number) : [], ns = night && Array.isArray(n.strip) ? n.strip : [];
+  const storm = HRS.map((h, i) => ({ hour: h, waits: Object.keys(NAMES).filter((k) => isObj(nw[i]) && nw[i][k]), engine: !!ne[i], dark: nd.includes(h), pic: typeof ns[i + 1] === 'string' && ns[i + 1].startsWith('data:image') ? ns[i + 1] : null }));
+  const darkHours = [21, 23, 1, 3, 5].filter((h) => nd.includes(h)), ranOut = night && (typeof n.ranOut === 'boolean' ? n.ranOut : darkHours.length > 0);
+  const waitedStorm = night ? waited : Object.keys(NAMES).filter((k) => storm.some((p) => p.waits.includes(k)));
+  const glassAll = storm.every((p) => p.waits.includes('glasshouses')), stadium = storm[0].waits.includes('stadium'), tramLate = night && Number.isFinite(+n.tram) && +n.tram > 6;
+  return { battery, night, levels, wasted, waited, engineParts, tries, strip, weather, said1, day2, eve, gaugeTrue, waited23, storm, darkHours, ranOut, waitedStorm, glassAll, stadium, tramLate }; }
 
 // ---- small pictures made from the record (no words inside them, so that every word stays at least 14 pixels) --------------------------------------------------
 // the Forecaster's ribbon: the pale guess and the bright real line, which part at three places, each marked with a small ink ring
@@ -164,6 +178,27 @@ function hall(n, col) { const lit = n != null;
   <path d="M20 40L160 8l140 32v84H20z" fill="#3a3330" stroke="#1f2a44" stroke-width="3"/><rect x="34" y="46" width="252" height="70" rx="6" fill="${lit ? '#2c2433' : '#0d0f17'}" stroke="#6a6258" stroke-width="2"/>
   ${lit ? `${Array.from({ length: 10 }, (_, i) => `<g class="pc-hjar" style="animation-delay:${i * 0.06}s"><rect x="${44 + i * 24}" y="58" width="18" height="48" rx="5" fill="${i < n ? col : '#3a3446'}" stroke="#e9dcc4" stroke-width="1.5"/></g>`).join('')}<text x="160" y="37" text-anchor="middle" class="pc-hnum">${n}</text>` : ''}</svg>`; }
 
+// ---- the drawings of the two new questions (BACKLOG-PLAN sections 10.3 and 10.4); no words inside them ------------------------------------------------------
+// one place that can wait, small, with its ribbon bow when it waited
+const placeIcon = (k, col, bow) => `<svg class="pc-place" viewBox="-36 -40 72 70" aria-hidden="true"><g fill="${col}" stroke="${col}">${ICON[k]}</g>${bow ? '<g transform="translate(20 -26)"><path d="M0 0L-12-8V8z M0 0L12-8V8z" fill="#e0503a" stroke="#1f2a44" stroke-width="1.5"/><circle r="3.5" fill="#e0503a" stroke="#1f2a44" stroke-width="1.5"/></g>' : ''}</svg>`;
+// the Old Engine, cold or with its cloud
+const engSmall = (on) => `<svg class="pc-esmall" viewBox="0 0 90 60" aria-hidden="true"><rect x="6" y="28" width="60" height="26" rx="5" fill="${on ? '#5e5246' : '#4a4540'}"/><rect x="46" y="8" width="12" height="22" fill="#3f3a35"/><rect x="14" y="35" width="20" height="12" rx="2" fill="${on ? '#f0a24a' : '#3a332c'}"/>${on ? '<circle cx="62" cy="10" r="8" fill="#8a7d6c"/><circle cx="76" cy="7" r="10" fill="#8a7d6c" fill-opacity=".85"/>' : ''}</svg>`;
+// the homes, lit or dark
+const homes = (dark) => `<svg class="pc-homes" viewBox="0 0 70 60" aria-hidden="true"><path d="M6 56V26L24 10L42 26V56z" fill="${dark ? '#3a3446' : '#ffe3a8'}" stroke="#1f2a44" stroke-width="2.5"/><path d="M40 56V32L52 22L64 32V56z" fill="${dark ? '#3a3446' : '#ffe3a8'}" stroke="#1f2a44" stroke-width="2.5"/>${[[16, 32], [16, 44], [50, 38]].map(([x, y]) => `<rect x="${x}" y="${y}" width="9" height="8" fill="${dark ? '#151320' : '#ffc94a'}"/>`).join('')}</svg>`;
+// a storm part when its snapshot is missing: the city at night in the rain, lit or dark
+const nightPic = (dark) => `<svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#1c2236"/>${[[14, 40, 26], [46, 28, 30], [82, 46, 22], [110, 34, 34]].map(([x, y, w]) => `<rect x="${x}" y="${y}" width="${w}" height="${90 - y}" fill="#2c3550"/>${dark ? '' : `<rect x="${x + 6}" y="${y + 8}" width="6" height="6" fill="#ffc94a"/><rect x="${x + 14}" y="${y + 20}" width="6" height="6" fill="#ffc94a"/>`}`).join('')}${Array.from({ length: 14 }, (_, i) => `<path d="M${(i * 29) % 160 + 4} ${(i * 17) % 60 + 2}l-4 10" stroke="#9fb0d6" stroke-opacity=".7" stroke-width="1.6"/>`).join('')}</svg>`;
+function stormPart(p, col) { return `<div class="pc-spart"><b class="pc-shour">${p.hour}:00</b><span class="pc-spic">${p.pic ? `<img alt="" src="${p.pic}">` : nightPic(p.dark)}</span>
+  <span class="pc-sunder">${p.waits.map((k) => `<span class="pc-hopper">${placeIcon(k, col, true)}</span>`).join('')}<span class="pc-hopper">${engSmall(p.engine)}</span><span class="pc-hopper">${homes(p.dark)}</span></span></div>`; }
+// the Forecaster's second ribbon as it printed it at 23:00 (levels/5-blackout-challenge/level.js, drawRibbon): no wind, no wind, "not sure" with its soft
+// band from 3:00 to 5:00, and wind
+const WIND_I = '<svg viewBox="0 0 40 26" class="pc-wi"><path d="M3 8h20a4 4 0 1 0-4-4M3 14h28a4 4 0 1 1-4 4M3 20h14" fill="none" stroke-width="3" stroke-linecap="round"/></svg>';
+const STILL_I = '<svg viewBox="0 0 40 26" class="pc-wi"><path d="M20 24V9" stroke-width="3" stroke-linecap="round"/><path d="M20 9V1M20 9l-7 4M20 9l7 4" stroke-width="2.4" stroke-linecap="round"/><path d="M6 4l4 4M34 4l-4 4" stroke-width="2" stroke-linecap="round" opacity=".7"/></svg>';
+const fcRibbon = () => `<div class="pc-fcrib">${[['23:00', STILL_I], ['1:00', STILL_I], ['3:00', WIND_I], ['5:00', WIND_I]].map(([h, ic], i) => `<span class="pc-fcard${i === 2 ? ' is-unsure' : ''}"><b>${h}</b>${ic}</span>`).join('')}<span class="pc-fcband"><span>${NOT_SURE}</span></span></div>`;
+// the two people's round pictures, small and plain in the block style
+const face = (who) => { const skin = who === 'bao' ? '#d9a27a' : '#8a5a3c', hair = who === 'bao' ? '#2a1d14' : '#1f2a44', top = who === 'bao' ? '#6cc8ff' : '#e0503a';
+  return `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#e9f0f3" stroke="#1f2a44" stroke-width="2.5"/><rect x="16" y="46" width="32" height="18" fill="${top}"/><rect x="20" y="16" width="24" height="26" rx="3" fill="${skin}"/><rect x="19" y="12" width="26" height="9" fill="${hair}"/>${who === 'bao' ? '<rect x="22" y="9" width="20" height="5" fill="#ffffff" stroke="#1f2a44" stroke-width="1"/>' : '<rect x="17" y="13" width="30" height="5" fill="#e0503a"/>'}<rect x="25" y="26" width="3" height="4" fill="#1f2a44"/><rect x="36" y="26" width="3" height="4" fill="#1f2a44"/><rect x="27" y="35" width="10" height="2" fill="#1f2a44"/></svg>`; };
+const THE = { trams: 'the trams', glasshouses: 'the glasshouses', wheel: 'the Big Wheel', stadium: 'the stadium' };
+
 // ---- the board: three headings, always in this order ------------------------------------------------------------------------------------------------------------
 const notPlayed = (name) => `You did not play ${name} this time.`;
 export function columns(F, col, happened) {
@@ -175,7 +210,7 @@ export function columns(F, col, happened) {
       // (PROUD-PLAN round 2, item 8) the joining word is shown once, as the large word between the two cards, so the second card's sentence is shown
       // without it (it was "but the Old Engine …" / "and the Old Engine …"); the writer's words (WORDS-WRITTEN.md 4, 9 Dec 2026) begin it with a capital
       { id: 'engine', pic: engine(F.engineParts), text: F.engineParts ? (F.engineParts === 1 ? 'The Old Engine ran in 1 part of the night and made pollution.' : `The Old Engine ran in ${F.engineParts} parts of the night and made pollution.`) : 'The Old Engine never ran.' }]; }
-  const c = [F.battery ? { id: 'battery', pic: jars(F.levels, col), big: jars(F.levels, col, true), text: `In the Jar Hall you saved spare power for the evening. ${F.wasted === 0 ? 'No jars were wasted.' : F.wasted === 1 ? '1 jar was wasted.' : `${F.wasted} jars were wasted.`}` } : { empty: true, text: notPlayed('Battery Boss') },
+  const c = [F.battery ? { id: 'battery', pic: jars(F.levels, col), big: jars(F.levels, col, true), text: `In the Jar Hall you saved spare power for the evening. ${F.wasted === 0 ? 'No light spilled away.' : F.wasted === 1 ? 'Light for 1 jar spilled away.' : `Light for ${F.wasted} jars spilled away.`}` } : { empty: true, text: notPlayed('Battery Boss') },
     F.night ? { id: 'tries', pic: strip(F.strip, F.tries), text: F.tries > 1 ? `You tried the storm night ${F.tries} times and kept this one.` : 'You kept your first try of the storm night.' } : { empty: true, text: notPlayed('Blackout Challenge') }];
   return [{ key: 'happened', heading: 'What happened', cards: a }, { key: 'tradeoff', heading: 'The important trade-off', cards: b, join: b.length > 1 ? join : '' }, { key: 'did', heading: 'What you did', cards: c }]; }
 
@@ -194,53 +229,51 @@ export function questions(F, col) {
       move: (el) => { const c = el.querySelectorAll('.pc-sky'); [2, 3].forEach((k, n) => later(n * 700, () => { const u = c[k] && c[k].querySelector('.pc-u'); if (u) u.classList.add('is-under'); }));
         later(1500, () => [2, 3].forEach((k) => restart(c[k] && c[k].querySelector('[data-row="real"]')))); } },
     answers: [{ text: 'Both had a cloud over the panels.' }, { text: 'Both had a strong wind blowing.' }, { text: 'Both had “not sure” on their card.' }], right: 2,
-    yes: () => `Yes. The Forecaster was sure about the morning and the midday, and they came true. It said “not sure” about the afternoon and the evening. In those two parts, the cloud came early and the wind became a storm. The Forecaster’s “not sure” told us where to be careful.${ab}${F.weather && F.day2 ? ' On your second day, the “not sure” midday filled more jars than the best guess. “Not sure” can go either way.' : ''}`,
+    // (WORDS-BACKLOG.md section 8, 12 Dec 2026) the reply shortened; when the second-day sentence is shown, the child's own two counts are left out
+    yes: () => `Yes. The Forecaster was sure about the morning and the midday, and they came true. It said “not sure” about the afternoon and the evening, and those two turned out differently. “Not sure” tells us where to be careful.${F.weather && F.day2 ? ' On your second day, the “not sure” midday filled more jars than the best guess. “Not sure” can go either way.' : ab}`,
     clue: 'Look at the afternoon card and the evening card. Find one thing that is on both of them, and is not on the morning card.',
     hint: (i) => (i === 0 ? 'The evening was a clear night, with no cloud over the panels. Look for something that is on both cards.'
       : 'The afternoon had only a breeze, like the morning, and the morning came true. Look for something that is on both cards.') };
 
-  // ---- question 2: Battery Boss. Where did most of the evening's light come from? ---------------------------------------------------------------
-  const E = F.eve, a = E.before, b = E.after, e = E.engine, given = a - b;
-  // worked out from the day, not written in: the jars gave (a - b); the jars saved it when that is more than the Old Engine made (QUIZ-RETHINK.md, question 2)
-  const r2 = given > e ? 0 : 2;
-  const jarsPart = `They went down from ${a} to ${b} during the evening, and they gave back light that the sun and wind had filled before. Jars do not make light. They save it.`;
-  const kid = 'The Forecaster guessed the day, and you chose when the big jobs happened.';
-  const yes2 = e === 0 ? `Yes. The jars saved it earlier in the day. ${jarsPart}${F.battery ? ` ${kid} Your jars were ready for the evening.` : ''}`
-    : `Yes. The jars saved most of it earlier in the day. ${jarsPart} The jars ran out before the evening ended, so the Old Engine made ${e === 1 ? 'one more jar of light' : `the last ${jarsWord(e)}`}, and pollution with it. ${kid}`;
-  const q2 = { kind: 'pictures',
-    ask: `In your evening, the sun and wind filled ${EVE_FILL} jars, and the city emptied ${E.emptied} jars. Where did most of the rest of the light come from?`,
-    evidence: { pic: `<div class="pc-qw2">${F.battery ? '' : `<p class="pc-qnote">${esc(notPlayed('Battery Boss'))}</p>`}${dayJars(E, col)}
-      <div class="pc-eve"><p class="pc-lines"><span>The sun and wind filled ${EVE_FILL} jars.</span><span>The city emptied ${E.emptied} jars.</span></p>
-        <span class="pc-engbox">${eveningEngine(e)}${e ? `<span class="pc-englab">${e === 1 ? 'It made 1 jar.' : `It made ${e} jars.`}</span>` : ''}</span></div></div>`,
-      // the jar for 18:00 hops, then the jar for 21:00, then a short line of beads in the child's colour runs to the edge towards the city; the Old
-      // Engine's cloud puffs once after that if it ran in the evening
-      move: (el) => { const j = el.querySelectorAll('.pc-jar.is-eve'); restart(j[0]); later(500, () => restart(j[1])); el.querySelectorAll('.pc-bead').forEach((x) => restart(x)); el.querySelectorAll('.pc-puff').forEach((x) => restart(x)); } },
-    answers: [{ text: 'The jars saved it earlier in the day.', pic: ANSWER_PICS[0](col) }, { text: 'The jars made it in the evening.', pic: ANSWER_PICS[1](col) }, { text: 'The Old Engine made it in the evening.', pic: ANSWER_PICS[2](col) }], right: r2,
-    yes: () => yes2,
-    clue: 'Look at the two numbers on the jars, before the evening and after it. Did the jars go up or down?',
-    hint: (i) => (i === 1 ? `The jars went down in the evening, from ${a} to ${b}. Jars that made light would go up.`
-      : i === 2 ? (e === 0 ? 'The Old Engine’s chimney was cold in your evening. Look at the two numbers on the jars.' : `The Old Engine made ${jarsWord(e)}. The jars went down from ${a} to ${b}. Which gave more?`)
-      : 'Look at the two numbers on the jars, before the evening and after it. Did the jars go up or down?') };
+  // ---- question 2 (BACKLOG-PLAN section 10.3, 12 Dec 2026): the trade-off in the child's own night. Every sentence is W57 to W63 of game/WORDS-BACKLOG.md
+  const T = F.storm, played = F.night, formB = played && F.ranOut;
+  const ev2 = `<div class="pc-qw2n">${played ? '' : `<p class="pc-qnote">${esc(notPlayed('Blackout Challenge'))}</p>`}
+    <p class="pc-lines"><span>For six hours, the storm filled no jars.</span><span>With everything on, the city would have used 17 jars, and the Jar Hall held 7.</span><span>The places that can never wait use 2 jars in each part, which is 6 jars in the whole storm.</span></p>
+    <div class="pc-parts">${T.map((p) => stormPart(p, col)).join('')}</div></div>`;
+  // the three pictures hop in turn, and under each the bows, the cloud or the dark homes hop once
+  const move2 = (el) => { el.querySelectorAll('.pc-spart').forEach((p, i) => later(i * 450, () => { restart(p.querySelector('.pc-spic')); later(250, () => p.querySelectorAll('.pc-hopper').forEach((x) => restart(x))); })); };
+  const costs = []; if (played) { if (F.waited.includes('trams') && F.tramLate) costs.push('the first tram left late'); if (F.glassAll) costs.push('the plants will be a day late');
+    if (F.waited.includes('wheel')) costs.push('the Big Wheel’s lights went off'); if (F.stadium) costs.push('the match will be finished tomorrow'); if (F.engineParts) costs.push('the Old Engine made pollution'); }
+  const yesA = played && costs.length ? `Yes. With everything on, the city would have used 17 jars, but the hall held 7. Something had to give. In your night, ${list(costs)}. Keeping the homes lit had a price, and you chose it.`
+    : 'Yes. With everything on, the city would have used 17 jars, but the hall held 7. Something had to give: places had to wait, or the Old Engine had to run and make pollution. Keeping the homes lit has a price, and a keeper chooses which price to pay.';
+  const darkParts = list(F.darkHours.map((h) => `the ${h}:00 part`));
+  const wind = 'The first line says the storm filled no jars for six hours. So no wind was coming to fill them.';
+  const q2 = formB ? { kind: 'words', ask: 'What could have kept your homes lit?', evidence: { pic: ev2, move: move2 },
+    answers: [{ text: 'Waiting for the wind to come back.' }, { text: 'Asking more places to wait, earlier in the night.' }, { text: 'Nothing could have kept them lit.' }], right: 1,
+    yes: () => `The homes went dark in ${darkParts}. The places that can never wait needed only 6 of the 7 jars, so the night could have been got through. You can try the night again from the map.`,
+    clue: 'Look at the third line. How many jars did the places that can never wait need, and how many did the hall hold?',
+    hint: (i) => (i === 0 ? wind : 'The places that can never wait needed only 6 jars, and the hall held 7. So there was a way.') }
+    : { kind: 'words', ask: 'In your night, what would have happened if everything had stayed on and the Old Engine had been off?', evidence: { pic: ev2, move: move2 },
+      answers: [{ text: 'The jars would have run out, and the homes would have gone dark.' }, { text: 'The wind would have come back in time to fill the jars.' }, { text: 'The jars held enough light for the whole storm.' }], right: 0,
+      yes: () => yesA,
+      clue: 'Look at the second line. Which is bigger, the 17 jars the city would use or the 7 jars the Jar Hall held?',
+      hint: (i) => (i === 1 ? wind : '17 is more than 7. The jars could not have held enough for the whole storm.') };
 
-  // ---- question 3: Blackout Challenge. What had really happened to the gauge? ----------------------------------------------------------------------
-  const n = F.gaugeTrue, w = F.waited23;
-  const end3 = !F.night ? 'The jars really held 5.' : n === 0 ? 'You went to look at the jars yourself. None were glowing.' : n === 1 ? 'You went to look at the jars yourself. They held 1 jar, not 10.' : `You went to look at the jars yourself. They held ${n} jars, not 10.`;
-  const q3 = { kind: 'words',
-    ask: 'At 23:00 the jars held 7. At 1:00 the gauge said 10. What had really happened?',
-    evidence: { pic: `<div class="pc-qw3">${F.night ? '' : `<p class="pc-qnote">${esc(notPlayed('Blackout Challenge'))}</p>`}<b class="pc-clock">1:00</b>
-      <div class="pc-night"><div class="pc-nl">${gauge()}<span class="pc-hallbox">${hall(null, col)}</span></div>
-        <div class="pc-nr"><span class="pc-part">${turbines()}<span class="pc-cap">The turbines have stopped.</span></span><span class="pc-cap">At 23:00 the jars held 7.</span>
-          <span class="pc-part">${waits(w, col)}<span class="pc-cap">${w.length ? `At 23:00 these waited: ${list(w.map((k) => NAMES[k]))}.` : 'At 23:00 nothing waited.'}</span></span></div></div></div>`,
-      // the Jar Hall's glass lights up with the true number of jars glowing and that number in figures; then the gauge's 10 turns over to the true
-      // number with a small tap. The true number is put into the page only here
-      move: (el) => { const box = el.querySelector('.pc-hallbox'); if (box) { box.innerHTML = hall(n, col); restart(box.firstElementChild, 'pc-light'); }
-        later(1100, () => { const g = el.querySelector('.pc-gnum'); if (g) { g.textContent = String(n); restart(el.querySelector('.pc-gauge'), 'pc-tap'); } }); } },
-    revealAfter: true,
-    answers: [{ text: 'The storm wind filled the jars to the top.' }, { text: 'The lightning made the gauge stick at 10.' }, { text: 'The places that waited gave light back.' }], right: 1,
-    yes: () => `Yes. The turbines had stopped, so nothing was filling the jars. They could only go down. The lightning had made the gauge stick at 10. A gauge is a machine, and when its number does not fit, a keeper goes to look. ${end3}`,
-    clue: 'Look at the turbines. Could anything fill the jars while they stand still?',
-    hint: (i) => (i === 0 ? 'In a storm the turbines stop to keep themselves safe. In the picture they are standing still.'
-      : w.length ? 'A place that waits uses no light, but it does not put light back in the jars. Look at what else is in the picture at 1:00.' : 'Nothing waited at 23:00 in your night. Look at what else is in the picture at 1:00.') };
+  // ---- question 3 (BACKLOG-PLAN section 10.4): what the Forecaster could not tell you. Every sentence is W64 to W67; the two people's sentences are
+  //      the level's own (levels/5-blackout-challenge/level.js, W.ask.hospital and W.dara)
+  const chose = F.waitedStorm;
+  const ev3 = `<div class="pc-qw3n">${played ? '' : `<p class="pc-qnote">${esc(notPlayed('Blackout Challenge'))}</p>`}<div class="pc-q3row">
+    <div class="pc-q3l">${fcRibbon()}</div>
+    <div class="pc-q3r"><span class="pc-who"><span class="pc-face pc-nod">${face('bao')}</span><span class="pc-cap">Nurse Bao says the hospital can never wait. People there need its machines all night.</span></span>
+      <span class="pc-who"><span class="pc-face pc-nod">${face('dara')}</span><span class="pc-cap">Coach Dara says the match can be finished tomorrow afternoon if the lights must go off. The way out has its own lamps.</span></span>
+      <span class="pc-chose">${played && !chose.length ? `<span class="pc-none">${esc('You asked no place to wait in the storm.')}</span>` : chose.map((k) => `<span class="pc-hopper pc-bowed">${placeIcon(k, col, true)}</span>`).join('')}</span></div></div></div>`;   // (WORDS-BACKLOG, Added 14 December, C)
+  const q3 = { kind: 'words', ask: 'The Forecaster could not tell you one of these things. Which one?',
+    evidence: { pic: ev3, move: (el) => { el.querySelectorAll('.pc-nod').forEach((x) => restart(x)); el.querySelectorAll('.pc-bowed').forEach((x, i) => later(700 + i * 300, () => restart(x))); } },
+    answers: [{ text: 'How much wind the storm would bring.' }, { text: 'Which places should wait.' }, { text: 'When the storm might ease.' }], right: 1,
+    yes: () => (played ? `Yes. The Forecaster guesses the weather from patterns. It told you about the wind, and when the storm might ease, and said it was not sure. It cannot know what a hospital or a match needs. You asked the people and chose: ${chose.length ? `${list(chose.map((k) => THE[k]))} waited` : 'nothing waited'}. The choice was yours.`
+      : 'Yes. The Forecaster guesses the weather from patterns. It told you about the wind, and when the storm might ease, and said it was not sure. It cannot know what a hospital or a match needs, so people have to decide that.'),
+    clue: 'Read the four cards. What is each one about?',
+    hint: (i) => (i === 0 ? 'The first two cards show no wind at all, so the Forecaster did say.' : 'The third card gives a time, from 3:00 to 5:00, and says “not sure”. That tells you honestly.') };
   return [q1, q2, q3]; }
 
 // ---- the board's look: the Forecaster's ribbon paper, pegged to a copper line. The line and the pegs are only alive (data-toy) ------------------------------------------------

@@ -1,0 +1,110 @@
+// Nook's guess (DIRECTION.md section 3, "How Nook's guess works"). Plain JavaScript with no page, so that a Node script can run it.
+// Every clue card the game can make is listed in CARDS, with the words the briefs give for it. The shelf is built from the record each time:
+// the opening's card, plus the cards of the result the child kept in each level. Playing a level again replaces that level's cards.
+// The hat has 20 stripes; with 12 cards or more Nook tells Dad when he asks.
+//   import { shelf, tellsDad, cakeRun, CARDS } from './nook.js';
+// Cake Smuggler's three routes are worked out here in full (cakeRun), because the brief asks this file to decide its flowers and cards. The other
+// levels work out their own runs and hand their card names to levelCards(), which keeps them to the level's own cards and its largest number.
+
+export const TELLS_AT = 12, STRIPES = 20;
+// the most each level can add (DIRECTION.md section 3)
+export const MOST = { opening: 1, cake: 5, passes: 2, chain: 7, spill: 1, countdown: 9 };
+
+// Every clue card: the level it belongs to, the device that recorded it, and its sentence. Where a brief gives the words they are copied here; where
+// the level's brief gives them in a place this builder could not read, the sentence is empty and the level supplies it (QUESTIONS.md).
+export const CARDS = {
+  'door-balloons':      { level: 'opening', device: 'Peep, the doorbell camera', text: 'Balloons came in at the front door.' },
+  'bakery-label':       { level: 'cake', device: 'Beep, the parcel scanner', text: 'A parcel came from Honeycrumb Bakery.' },
+  'box-seen':           { level: 'cake', device: 'Blink, the shelf camera', text: 'A tall white box, carried very carefully.' },
+  'cake-seen':          { level: 'cake', device: 'Frosty, the fridge', text: 'A celebration cake.' },
+  'candles-seen':       { level: 'cake', device: 'Frosty, the fridge', text: 'Candles on the cake.' },
+  'box-opened':         { level: 'cake', device: 'Ladle, the kitchen arm', text: 'A box was opened. A cake was inside.' },
+  'patio-box':          { level: 'cake', device: 'Squint, the patio camera', text: 'Someone carried a tall box across the patio.' },
+  'tube-destination':   { level: 'cake', device: 'The parcel tubes', text: 'A parcel was sent to the library hatch.' },
+  'cold-fragile':       { level: 'cake', device: 'The parcel tubes', text: 'Keep cold. Handle with care.' },
+  'joined-bakery-room': { level: 'cake', device: 'Nook', text: 'Nook joined two clues: a parcel from a bakery went to a room that nobody uses.', joined: ['bakery-label', 'tube-destination'] },
+  'trolley-map':        { level: 'passes', device: 'Trolley, the delivery robot', text: '' },
+  'drone-photos':       { level: 'passes', device: 'Pop, the balloon drone', text: '' },
+  // Nook's Clue Chain: the five marbles and the two joinings. These names are the builder's; the brief's own names win (QUESTIONS.md).
+  'chain-visitors':     { level: 'chain', device: '', text: '' },
+  'chain-calendar':     { level: 'chain', device: 'The family calendar', text: '' },
+  'chain-plates':       { level: 'chain', device: '', text: '' },
+  'chain-song':         { level: 'chain', device: '', text: '' },
+  'chain-lamp':         { level: 'chain', device: '', text: '' },
+  'joined-eat':         { level: 'chain', device: 'Nook', text: '', joined: [] },
+  'joined-birthday':    { level: 'chain', device: 'Nook', text: '', joined: ['chain-song', 'chain-calendar'] },
+  'dad-coats':          { level: 'spill', device: 'The welcome voice', text: '' },
+  'music-everywhere':   { level: 'countdown', device: '', text: '' },
+  'music-title':        { level: 'countdown', device: '', text: '' },
+  'door-drone':         { level: 'countdown', device: 'Peep, the doorbell camera', text: '' },
+  'guest-seen':         { level: 'countdown', device: 'Peep, the doorbell camera', text: '' },
+  'glow-seen':          { level: 'countdown', device: '', text: '' },
+  'power-room':         { level: 'countdown', device: 'The power meter', text: '' },
+  'heard-surprise':     { level: 'countdown', device: '', text: '' },
+  'told-who':           { level: 'countdown', device: '', text: '' },
+  'joined-nine-birthday': { level: 'countdown', device: 'Nook', text: '', joined: [] },
+};
+// the pale cards the briefs name: shown, then dropped; they add nothing
+export const PALE = {
+  'count-only': { device: 'Beep, the parcel scanner', text: 'One parcel came in.' },
+  'cold-moment': { device: 'Frosty, the fridge', text: 'Something cold was kept for a moment.' },
+  'gate-moved': { device: 'The gate sensor', text: 'Something moved at the garden gate.' },
+};
+
+// ---- Cake Smuggler (levels/1-cake-smuggler/BRIEF.md, part two) --------------------------------------------------------------------------
+// kitchen: { beep: 'read' | 'count', seen: true | false (Blink's cone caught Juno), frosty: 'look' | 'cold' | 'no', ladle: 'unpack' | 'job' | 'slip' }
+// garden:  { sprinklers: [0|1, 0|1], munch: 0|1, way: 'patio' | 'stones', splashes: 0..2, doors: [0|1, 0|1] }
+// tubes:   { scan1: true | false, scan2: true | false, loops: [0|1, 0|1, 0|1] }
+// Returns { route, clues, pale, lost, flowers }. The cake has ten sugar flowers.
+export function cakeRun(route, c = {}) {
+  const clues = [], pale = []; let lost = 0;
+  if (route === 'kitchen') {
+    if (c.beep === 'read') clues.push('bakery-label'); else pale.push('count-only');
+    if (c.seen) clues.push('box-seen');
+    if (c.frosty === 'look') clues.push('cake-seen', 'candles-seen'); else if (c.frosty === 'cold') pale.push('cold-moment'); else lost += 1;
+    if (c.ladle === 'unpack') clues.push('box-opened');
+  } else if (route === 'garden') {
+    pale.push('gate-moved');
+    lost += (c.sprinklers || [0, 0]).reduce((a, b) => a + (b ? 1 : 0), 0) + (c.munch ? 1 : 0);
+    if (c.way === 'patio') clues.push('patio-box'); else lost += Math.min(2, Math.max(0, c.splashes | 0));
+    lost += (c.doors || [0, 0]).reduce((a, b) => a + (b ? 1 : 0), 0);
+  } else if (route === 'tubes') {
+    clues.push('tube-destination');
+    if (c.scan1) { clues.push('bakery-label'); lost += 1; }
+    lost += (c.loops || [0, 0, 0]).reduce((a, b) => a + (b ? 1 : 0), 0);
+    if (c.scan2) clues.push('cold-fragile');
+    if (clues.includes('bakery-label') && clues.includes('tube-destination')) clues.push('joined-bakery-room');
+  } else throw new Error(`cakeRun: no route called ${route}`);
+  return { route, clues, pale, lost, flowers: 10 - lost };
+}
+
+// ---- Guest Pass Dash (as far as this builder read its brief; the level's own passes.js decides) -------------------------------------------
+// bands: { trolley: { width: 'thin' | 'middle' | 'broad', lasts: 'visit' | 'always' }, pop: { width } }. Juno's first band on Trolley is the broad one
+// that lasts always; it lets Trolley map the house, and Trolley comes in next Tuesday. A broad band on Pop lets Pop take photographs.
+export function passesClues(bands = {}) {
+  const out = [], t = bands.trolley || {}, p = bands.pop || {};
+  if (t.width === 'broad' || t.lasts === 'always') out.push('trolley-map');
+  if (p.width === 'broad') out.push('drone-photos');
+  return out;
+}
+
+// A level hands over the cards of a run; this keeps only the level's own cards, each once, and never more than the level's most.
+export function levelCards(level, ids = []) {
+  const seen = new Set(), out = [];
+  for (const id of ids) { const c = CARDS[id]; if (!c || c.level !== level || seen.has(id)) continue; seen.add(id); out.push(id); }
+  return out.slice(0, MOST[level]);
+}
+
+// The shelf from the record: the opening's card, plus each level's kept cards. A level with no record adds nothing here; the levels that need a
+// ready-made earlier result take it from record.js.
+export function shelf(rec = {}) {
+  const out = [];
+  if (rec.opening) out.push(...levelCards('opening', ['door-balloons']));
+  for (const lv of ['cake', 'passes', 'chain', 'spill', 'countdown']) { const kept = rec[lv] && rec[lv].kept; if (kept && kept.clues) out.push(...levelCards(lv, kept.clues)); }
+  return out;
+}
+export const count = (rec) => shelf(rec).length;
+export const tellsDad = (n) => n >= TELLS_AT;
+// the cards of one level in the record, and the level whose kept result added the most (the house map offers it when the hat is at 12 or more)
+export const cardsOf = (rec, lv) => (lv === 'opening' ? (rec.opening ? ['door-balloons'] : []) : levelCards(lv, (rec[lv] && rec[lv].kept && rec[lv].kept.clues) || []));
+export function biggest(rec) { let best = null, n = 0; for (const lv of ['cake', 'passes', 'chain', 'spill', 'countdown']) { const k = cardsOf(rec, lv).length; if (k > n) { n = k; best = lv; } } return best; }

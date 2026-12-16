@@ -22,13 +22,13 @@ The rule is no budget, no coins and no score. This plan has none. It does have a
 
 **Recommendation:** keep the limits and the counts. Without them there is nothing to decide and no evidence to read. None of them is a score, and none is added up.
 
-## 4. The pennants as the Discovery Points meter
+## 4. The pennants as the Discovery Points meter (withdrawn on 14 December 2026: the child now sees discoveries in Florence's discovery glass, and the pennants count nothing)
 
 The document asks for a quiet meter without numbers. This plan uses a line of 20 small pennants on the tower's mast, one for each 5 points, and the same line small in the corner of every level. A child could count the pennants if they wished, but no number is ever written or spoken, and the fact card comes at 15 pennants.
 
 **Recommendation:** keep the pennants. If the owner wants a meter that cannot be counted at all, it can be a single long streamer that grows instead.
 
-## 5. Ten points for something every child can earn
+## 5. Ten points for something every child can earn (settled on 12 December 2026 by the shared plan: a child whose first result is the good one makes the improving discovery too, and no points are ever shown)
 
 The document gives 10 points in each mini-game for revising or improving. A careful child who gets something right the first time would then earn less than a child who got it wrong and mended it. In this plan every mini-game first shows the agents going wrong by themselves, and the 10 points are earned when the child's own setting gives a good result. So a child who is right first time earns them too.
 
@@ -94,4 +94,45 @@ The older brief gave eight minutes to the review at the end. This plan gives the
 - Crane Scheduler is played in turns with no clock running, although the Mini-Game Design Bible says "while time continues", because a clock that can be lost to is not allowed. Port Rush is the live level, and its clock stops whenever a question is open.
 - An agent that stops and asks a person is always shown as doing the right thing.
 - The child may leave a job with nobody, stamp a slip wrongly or mend the wrong agent. The result shows what follows, honestly and kindly, and the child can always change it.
-- The words in every brief are the director's placeholders and are labelled as such on every screen.
+- The words in every brief are working words until the Sonnet 5.5 writer's words arrive. Since the owner's word of 8 December 2026, nothing on any screen says "trial" or "placeholder".
+
+## Added on 14 December 2026: what changed when the plan was revised against the changes to games 1 to 6
+
+The plan was revised on 14 December 2026 to agree with `docs/redesign/GAMES-7-12-UPDATE.md`. Most of what changed follows rules the owner has already given, and it is listed at the end of this section for information. Four things truly need the owner. Each has the director's recommendation, and building can go ahead on the recommendations.
+
+### 15. Florence's three questions are all new, and two of them come from one level
+
+Judged against the standard the owner approved for Eco Town, none of the three questions in the earlier plan could be answered from the evidence on its own screen, and each had one sensible answer among weaker ones. All three were redesigned. The first now shows the three messages that passed along the tube and asks which one left something out. The second shows the cold box that nobody plugged in, with what each agent said, and asks why. The third shows three whole evenings of Port Rush side by side and asks which is best for the city. The first two both come from Hand-off Debugger, and no question comes from Agent Jobs, Container Sort or Crane Scheduler.
+
+**Recommendation:** accept the three. They cover the three parts of the idea of the hour: what a message must tell the next agent, who owns a job, and which decisions go to a person. Hand-off Debugger is where the first two are shown most plainly, and each of its two scenes can be put on the screen whole. If the owner would like a question from an earlier level, the second can be replaced by one about a box and its slip in Container Sort.
+
+### 16. How the towns of the first chapter are shown on the world map in chapter 2
+
+The shared world map gives a worded sign to each of the six towns of one chapter, because twelve worded signs at once is clutter. The owner has also said that every town can be opened from the world map. In chapter 2 these two pull against each other. This question is the same for all six games of chapter 2, so one answer serves them all.
+
+**Recommendation:** on the world map in chapter 2, the six towns of chapter 2 have worded signs, and each town of chapter 1 has a small round yellow plate with a tick and no words, whose name appears under the pointer. Every town can then still be opened, and the map stays calm. The main session would arrange this once in the shared world files, which also need to learn the six towns of chapter 2 before any chapter 2 opening can be built whole.
+
+### 17. In Port Rush an answer to an agent's question cannot be taken back within the same shift
+
+The rule from games 4 to 6 is that nothing is final without the child saying so. In Port Rush, when an agent asks a question, the child's click on an answer settles it at once. The port's clock is stopped while the question is open, so nothing hurries the child, and "Run the shift again" lets the child answer differently.
+
+**Recommendation:** allow this one exception. A second button to confirm each of up to eight answers would double the presses in the only live level, and the wait for a person's answer is the very thing the level is about.
+
+### 18. The hour grows by about four minutes on a first play
+
+The instruction pages with "Next" and "Back", the pages that ask the child to try, the title and the arrival on the world map add about four minutes to a first play. A child who comes back to a level can skip the instructions.
+
+**Recommendation:** accept it, and judge the length when a child has played. If the hour must stay at sixty minutes, the three minutes planned on the port map between levels can give way first.
+
+### Changed by rules the owner has already given, for information only
+
+- Nothing says "trial" or "placeholder". The words in the plan are working words, and the 81 sentences that still need writing are listed in `WORDS-NEEDED.md` for the Sonnet 5.5 writer.
+- The Discovery Points became discoveries. The line of pennants as a meter, the small row of pennants in every level and the port's own points file are withdrawn, and the shared discovery module is used. The pennants on the mast are scenery.
+- The game begins with a title screen and "Start", then the world map with games 1 to 9 shown as finished, then the water bus. It ends by returning to the world map. There is no menu: a level has one round map button, and the port map has one round globe button.
+- Every level's instructions are pages with "Next" and "Back". Crane Scheduler's opening muddle no longer starts by itself.
+- Results that used to hang on wooden tags, and names that stood on plates, are plain white words with a dark edge. A wooden tag now always means a job tag that can be picked up.
+- The thin red ring is replaced by the teal dashed ring that means "look here again". Red is not used.
+- Comparing two tries no longer needs the child to keep the pointer on a button: the first try stays on the screen in small beside the second.
+- The opening's lamp toy and Port Rush offer "Pause".
+- The Mission Debrief is one board with the three shared headings and a page of longer notes, in place of three pages of flaps.
+- Everything is built and checked at 1280 by 720 and at 1366 by 768 only. No level's name says "swipe", so no level is renamed.

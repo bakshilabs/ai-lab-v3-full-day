@@ -134,3 +134,12 @@ Every exported name and every data attribute still works as described above. The
 ## Changed on 8 December 2026 (owner)
 
 The glow, the hop and the sparkles round waiting buttons are gone. `data-press="next"` now draws a turning outline with `::before` (add `data-press-ring="no"` where `::before` is taken or the element clips its outside; it then gets a plain white outline that steps outward). `data-press="wait"` stays still with a quiet shine. `data-told="picture"` and the opening title are white words with a thin dark edge. `cornerButton({ map })` makes one round map button with no list. The sentences above that describe glow, hop and sparkles describe the look before this change. See the last section of `docs/redesign/CLICKABLE-AND-CLUTTER.md`.
+
+## Changed on 12 December 2026 (owner: no menu, one round button that always means "up one map")
+
+`cornerButton({ map })` takes two more options, from section 3.5 of `docs/redesign/BACKLOG-4-6-SHARED-PLAN.md`. A call without them behaves as before.
+
+- `icon`: `'map'` (the default, a folded map: in a level, back to the game's map), `'world'` (a globe: on a game's map, to the world map) or `'home'` (a house: on the world map, to the AI Lab start page).
+- `says`: the words that appear to the button's right while the pointer is on it (or while it has keyboard focus), white with a thin dark edge and no box (`.press-says`, which carries `data-told="picture"`). They stand outside the button's box, so they never catch a click.
+
+`.press-corner[hidden]` now hides the button, so a game can hide its globe while a level plays by setting `hidden`. The button is the same in all six games and on the world map: 48 pixels across, 14 pixels from the top and the left, the game's own yellow raised class, still (never the turning outline). The new words are listed in `NEW-WORDS.md`. `round-button.mjs` is the check of section 3.6: it presses the button with the mouse in every game and takes the pictures in `pictures/round-button/`.

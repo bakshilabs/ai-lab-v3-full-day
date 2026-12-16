@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instruction pages: demonstration</title>
+<!-- The demonstration page of the shared instruction module (instruct.js), for checking only (BACKLOG-4-6-SHARED-PLAN.md, section 4.5).
+     It is never copied to the site. EVERY SENTENCE IN FLORENCE'S BAND ON THIS PAGE IS A SAMPLE THAT NEVER SHIPS: each one starts with "Sample" and only
+     says what kind of sentence would stand there. The only module words are "Next", "Back", "Show me" and "Skip the instructions" (NEW-WORDS.md).
+     The picture is a plain drawing in HTML (no three.js), standing in for a game's 3D picture.
+     Addresses: demo.html runs the three pages; demo.html?fresh forgets that the run was read, first. -->
+<link rel="stylesheet" href="../../ui/tokens.css">
+<link rel="stylesheet" href="../level-kit/kit.css">
+<link rel="stylesheet" href="../pressable/pressable.css">
+<link rel="stylesheet" href="../level-kit/press.css">
+<style>
+  /* demo only: the kit's top row (chip, step pill, placeholder label) is not part of this demonstration */
+  .top { display: none; }
+  /* demo only: a plain picture standing in for a game's 3D scene */
+  #scene { position: absolute; inset: 0; z-index: 1; background: linear-gradient(#a9d8f0, #d7eef7 58%, #8fc46a 58%, #79b257); }
+  #scene .sun { position: absolute; left: 82%; top: 9%; width: 70px; height: 70px; border-radius: 50%; background: #fff3b0; box-shadow: 0 0 40px #fff6c8; }
+  #scene .hill { position: absolute; left: -5%; top: 46%; width: 55%; height: 30%; border-radius: 50% 50% 0 0; background: #9fd07a; }
+  #crate { position: absolute; left: 24%; top: 58%; width: 120px; height: 96px; background: repeating-linear-gradient(90deg, #c98b4f 0 22px, #b47a42 22px 24px); border: 4px solid #6b4423; border-radius: 6px; box-shadow: 0 8px 0 rgba(0,0,0,.18); }
+  #lamp { position: absolute; left: 66%; top: 36%; width: 26px; height: 150px; background: #5a6270; border-radius: 6px; }
+  #lamp::before { content: ''; position: absolute; left: -27px; top: -50px; width: 80px; height: 60px; border-radius: 40px 40px 12px 12px; background: #c9ced6; border: 4px solid #3b4250; transition: background .25s, box-shadow .25s; }
+  #lamp.lit::before { background: #fff2a0; box-shadow: 0 0 60px 24px rgba(255, 236, 140, .8); }
+  /* demo only: the practice thing. Yellow and raised only while it can be pressed (yellow means clickable); plain grey when it cannot */
+  #handle { position: absolute; left: 76%; top: 60%; width: 76px; height: 76px; border-radius: 50%; border: 4px solid #3b4250; background: #c9ced6; box-shadow: 0 5px 0 rgba(0,0,0,.2); padding: 0; }
+  #handle[data-press="wait"], #handle[data-press="next"] { background: var(--ui-sun); border-color: var(--ui-ink); box-shadow: 0 6px 0 var(--ui-ink); }
+  #handle svg { width: 40px; height: 40px; }
+</style>
+</head>
+<body>
+<script type="module">
+  import { btn, says, setTray, $ } from '../level-kit/shell.js';
+  import { watchPressable } from '../pressable/pressable.js';
+  import { pages, hold, point, ghost, forget } from './instruct.js';
+
+  if (new URLSearchParams(location.search).has('fresh')) forget('instruct.demo');
+
+  // demo only: the picture
+  $('view').insertAdjacentHTML('afterbegin', `<div id="scene"><i class="sun"></i><i class="hill"></i><div id="crate"></div><div id="lamp"></div>
+    <button id="handle" type="button" data-instruct-try aria-label="handle"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="9" fill="#1f2a44"/></svg></button></div>`);
+  let childLit = false, practiceOn = false;
+  const lamp = $('lamp'), handle = $('handle');
+  handle.addEventListener('click', () => { if (!practiceOn) return; childLit = !childLit; lamp.classList.toggle('lit', childLit); });
+
+  // What a game's watchPressable adds (README, "What each game must add"): while pages show, everything outside the band and the round map button is off;
+  // on a tryIt page, only the practice thing (data-instruct-try) is pressable in the picture.
+  const instructOff = (el) => { const m = document.body.dataset.instruct; if (!m || el.closest('.band, .press-corner')) return false;
+    return m === 'on' || (m === 'try' && !el.closest('[data-instruct-try]')); };
+  const wantNext = () => { const c = [...document.querySelectorAll('#tray .btn.sun')].filter((el) => !el.disabled); document.querySelectorAll('.demo-next').forEach((e) => { if (!c.includes(e)) e.classList.remove('demo-next'); }); if (c.length === 1) c[0].classList.add('demo-next'); };
+  setInterval(wantNext, 200);
+  watchPressable({ press: 'button', next: '.demo-next', off: (el) => instructOff(el) || (el.id === 'handle' && !practiceOn) });
+
+  const G = { say: says, tray: setTray, button: btn };
+
+  async function run() {
+    window.demoStage = 'pages';
+    const how = await pages([
+      // SAMPLE, NEVER SHIPS: page 1 of the run
+      { say: ['Sample page 1. One or two sentences about one thing go here.'] },
+      // SAMPLE, NEVER SHIPS: page 2 points at the thing its sentence is about
+      { say: ['Sample page 2. This sentence is about the crate, so the crate has the teal ring.'], show: () => point($('crate')), hide: () => point(null) },
+      // SAMPLE, NEVER SHIPS: page 3 is the short interactive orientation (tryIt)
+      { say: ['Sample page 3. A tryIt page: the child clicks the handle to light the lamp, or presses the button for a demonstration.'],
+        show: () => { practiceOn = true; point(handle); }, hide: () => { practiceOn = false; point(null); },
+        tryIt: { ready: () => childLit,
+          showMe: () => ghost([{ at: handle, press: true, then: () => lamp.classList.add('lit'), after: 900 }, { at: handle, press: true, then: () => lamp.classList.toggle('lit', childLit) }]) } },
+    ], { ...G, last: 'Sample start', seen: 'instruct.demo' });   // SAMPLE, NEVER SHIPS: the level's own starting words go in "last"
+    window.demoHow = how; window.demoStage = 'hold';
+    // SAMPLE, NEVER SHIPS: hold() in the middle of play
+    await hold(['Sample hold. A sentence about what just happened waits here for the button.'], G);
+    window.demoStage = 'end';
+    says(['Sample end of the demonstration.']); setTray([btn('Sample again', 'sun', () => location.reload())]);   // SAMPLE, NEVER SHIPS
+  }
+  run();
+</script>
+</body>
+</html>

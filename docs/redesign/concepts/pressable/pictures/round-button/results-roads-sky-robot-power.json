@@ -1,0 +1,153 @@
+{
+  "results": [
+    {
+      "id": "roads",
+      "name": "City Streets",
+      "steps": {
+        "levelToMap": true,
+        "mapToWorld": true,
+        "worldToGame": true
+      },
+      "notes": [],
+      "level": {
+        "x": 14,
+        "y": 14,
+        "w": 48,
+        "h": 48,
+        "kind": "map",
+        "says": "Back to the start screen"
+      },
+      "map": {
+        "x": 14,
+        "y": 14,
+        "w": 48,
+        "h": 48,
+        "kind": "globe",
+        "says": "World map"
+      },
+      "mapOthers": [],
+      "row": [
+        "Start a new game",
+        "Music on"
+      ],
+      "startPageOnMap": false,
+      "worldUrl": "concepts/world/index.html?from=roads",
+      "worldCorner": [],
+      "recordChanged": [],
+      "backOnMap": -1,
+      "errors": []
+    },
+    {
+      "id": "sky",
+      "name": "Sky Routes",
+      "steps": {
+        "levelToMap": true,
+        "mapToWorld": true,
+        "worldToGame": true
+      },
+      "notes": [],
+      "level": {
+        "x": 14,
+        "y": 14,
+        "w": 48,
+        "h": 48,
+        "kind": "map",
+        "says": "Town map"
+      },
+      "map": {
+        "x": 14,
+        "y": 12,
+        "w": 48,
+        "h": 48,
+        "kind": "globe",
+        "says": "World map"
+      },
+      "mapOthers": [],
+      "row": [
+        "Start a new game",
+        "Music on"
+      ],
+      "startPageOnMap": false,
+      "worldUrl": "concepts/world/index.html?from=sky",
+      "worldCorner": [],
+      "recordChanged": [],
+      "backOnMap": -1,
+      "errors": []
+    },
+    {
+      "id": "robot",
+      "name": "Robot Farm",
+      "steps": {
+        "levelToMap": true,
+        "mapToWorld": true,
+        "worldToGame": true
+      },
+      "notes": [],
+      "level": {
+        "x": 14,
+        "y": 14,
+        "w": 48,
+        "h": 48,
+        "kind": "map",
+        "says": "Farm map"
+      },
+      "map": {
+        "x": 14,
+        "y": 12,
+        "w": 48,
+        "h": 48,
+        "kind": "globe",
+        "says": "World map"
+      },
+      "mapOthers": [],
+      "row": [
+        "Start a new game",
+        "Music on"
+      ],
+      "startPageOnMap": false,
+      "worldUrl": "concepts/world/index.html?from=robot",
+      "worldCorner": [],
+      "recordChanged": [],
+      "backOnMap": -1,
+      "errors": []
+    },
+    {
+      "id": "power",
+      "name": "Power City",
+      "steps": {
+        "levelToMap": true,
+        "mapToWorld": true,
+        "worldToGame": true
+      },
+      "notes": [],
+      "level": {
+        "x": 14,
+        "y": 14,
+        "w": 48,
+        "h": 48,
+        "kind": "map",
+        "says": "City map"
+      },
+      "map": {
+        "x": 14,
+        "y": 12,
+        "w": 48,
+        "h": 48,
+        "kind": "globe",
+        "says": "World map"
+      },
+      "mapOthers": [],
+      "row": [
+        "Start a new game",
+        "Music on"
+      ],
+      "startPageOnMap": false,
+      "worldUrl": "concepts/world/index.html?from=power",
+      "worldCorner": [],
+      "recordChanged": [],
+      "backOnMap": -1,
+      "errors": []
+    }
+  ],
+  "fromPower": null
+}

@@ -1,0 +1,11 @@
+/* Rescue Crew's own additions to the shared pressable look (valley/click.js). Load after the kit's kit.css and ../../pressable/pressable.css. */
+/* words on the picture: white with a thin dark edge, never on a pill or a box */
+.rc-on-picture { color: #fff; text-shadow: 0 2px 0 rgba(20, 28, 48, .85), 0 0 3px rgba(20, 28, 48, .7); background: none; border: 0; box-shadow: none; font: 800 var(--ui-t-label, 18px) / 1.2 var(--ui-body, system-ui), sans-serif; }
+/* a person's speech: a pale ground and a small tail towards the speaker, no dark outline */
+.rc-bubble { position: absolute; max-width: 300px; background: #fbf7ee; color: #1d2433; border-radius: 14px; padding: 10px 14px; font: 600 17px/1.35 var(--ui-body, system-ui), sans-serif; box-shadow: 0 4px 14px rgba(20, 28, 48, .22); }
+.rc-bubble::after { content: ''; position: absolute; left: 24px; bottom: -10px; border: 10px solid transparent; border-bottom: 0; border-top-color: #fbf7ee; }
+.rc-bubble.tail-right::after { left: auto; right: 24px; }
+/* a thing that is not open yet is not shown as a faded button: no fill, no edge, no shadow */
+.rc-not-yet { background: none !important; border-color: transparent !important; box-shadow: none !important; cursor: default; }
+/* a toy never shows a hand */
+.rc-toy { cursor: default; }

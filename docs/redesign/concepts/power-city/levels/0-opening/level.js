@@ -13,6 +13,10 @@ import { citizen } from '../../city/people.js';
 import { inPlot, PLACES } from '../../city/layout.js';
 import { makeLures, showTitle } from '../../../pressable/pressable.js';
 import { buildWorld, TOWNS } from '../../../city-streets/journey/world.js';
+import { worldState, ORDER as CHAPTER } from '../../../world/state.js';
+import { titleBeat } from '../../../world/title.js';
+import { arrive } from '../../../world/arrive.js';
+import { pages, WORDS as INS } from '../../../instruct/instruct.js';
 import { rideTram } from './ride-tram.js';
 import { lanternPole, switchSign, canalRing, pollutionBank, glowSprite, YELLOW } from './props.js';
 import { duskBand, districtFx } from './district-fx.js';
@@ -23,7 +27,7 @@ const DEG = Math.PI / 180;
 const PART = '0-opening', KEY = 'powercity.v1', OPENED = 'powercity.opening.opened';
 const W = {
   label: '',   // owner, 8 Dec 2026: the note is shown nowhere (PROUD-PLAN round 2, item 12)
-  map: ['The river is well again. Now Power City has asked for you. Click the tram to ride there.'],
+  map: ['The river is well again, and now Power City has asked for you. Click the Power City sign to ride the tram there.'],   // SHARED-WORDS-BACKLOG.md item 25
   ride1: ['This tram runs on power from Power City.'],
   ride2: ['It is getting dark, and every town is switching on its lights.'],
   ride3: ['All of that light has to come from somewhere.'],
@@ -31,9 +35,11 @@ const W = {
   welcome: 'This is Amara, the head keeper of Power City. She keeps the city’s lights on. She would like you to choose the colour of your light.',
   chosen: 'That is your light. Everything you power tonight will shine with it.',
   switchOn: 'It is evening and the city is dark. Switch on the city. Click any sign.',
-  engine: 'The jars are nearly empty. The Old Engine has started, and it makes pollution.',
+  engine: 'The jars are nearly empty. The Old Engine has started. It burns oil, which is a fossil fuel, and burning oil puts pollution into the air.',   // W19
   allOn: 'Everything is on, but the jars are nearly empty and the Old Engine is working hard. This happens here every evening.',
-  job: 'Amara says the city switches things on and hopes. She wants to know ahead of time what tomorrow will need. This machine is the Forecaster. It makes careful guesses about tomorrow. For one day and one night, you are the grid keeper.',
+  // (BACKLOG-PLAN section 9.6) W.job as two pages: what Amara says, then the Forecaster and the child's job; the sentences are as before
+  job1: 'Amara says the city switches things on and hopes. She wants to know ahead of time what tomorrow will need.',
+  job2: 'This machine is the Forecaster. It makes careful guesses about tomorrow. For one day and one night, you are the grid keeper.',
   go: 'Go to the city map',
   jarsLeft: (n) => `Jars of light left: ${n}`,
   colours: { mint: 'Mint green', sky: 'Sky blue', violet: 'Violet' },
@@ -85,13 +91,26 @@ const wg = new THREE.Group(); wg.position.set(OFF[0], 0, OFF[1]); s.g.add(wg);
 const modelled = (ix, iz) => { const c = ix + 39, r = iz + 19; if (!keepSquare(c, r)) return null; return r === 11 && c >= 4 && c <= 23 ? 'river' : 'land'; };
 // Eco Town's homes and trees keep out of the edge of Power City and out of the strip along the tram's way (world.js positions)
 const clear = [[-420, -120, -205, 130], [-134, 58, -116, 114], [-152, 58, -116, 74], [-152, 20, -134, 74], [-200, 22, -134, 38], [-216, -4, -186, 40]];
-const world = buildWorld(wg, { done: ['eco', 'roads', 'sky', 'robot', 'wild'], modelled, clear });
+// (BACKLOG-PLAN section 3, point 1) City Streets has its own plot and clock tower (streets: true), and the finished towns come from the device
+const WS = worldState('power');
+const world = buildWorld(wg, { done: WS.done, modelled, clear, streets: true });
 world.marks.power.visible = false;
 // the map's signs, at the places the Sky Routes journey settled (world.js positions, shifted here)
-const SIGNS = { roads: [30, 40, -62], eco: [-150, 30, -4], power: [-300, 40, -12], sky: [-250, 30, -150], fest: [-81, 22, -40], resc: [-56, 18, 56], surp: [-236, 16, 66], inv: [-38, 18, -146], rock: [34, 30, -162], port: [52, 24, 50], wild: [-150, 24, 150], robot: [-388, 20, 62] };
-const DONE = ['eco', 'roads', 'sky', 'robot', 'wild'];
-const mapSigns = TOWNS.map((t) => { const isDone = DONE.includes(t.id), next = t.id === 'power', a = SIGNS[t.id], p = plate(s, '', [a[0] + OFF[0], a[1], a[2] + OFF[1]], `town${isDone ? ' done' : ''}${next ? ' next tap' : ''}`);
+const SIGNS = { roads: [-3, 32, -3],   /* over the clock tower (world/README.md) */ eco: [-150, 30, -4], power: [-300, 40, -12], sky: [-250, 30, -150], fest: [-81, 22, -40], resc: [-56, 18, 56], surp: [-236, 16, 66], inv: [-38, 18, -146], rock: [34, 30, -162], port: [52, 24, 50], wild: [-150, 24, 150], robot: [-388, 20, 62] };
+const DONE = WS.done;
+// only the six towns of the chapter have signs (shared plan 2.5, item 6)
+const SIX = TOWNS.filter((t) => CHAPTER.includes(t.id));
+const mapSigns = SIX.map((t) => { const isDone = DONE.includes(t.id), next = t.id === 'power', a = SIGNS[t.id], p = plate(s, '', [a[0] + OFF[0], a[1], a[2] + OFF[1]], `town${isDone ? ' done' : ''}${next ? ' next tap' : ''}`);
   p.el.innerHTML = `<b>${t.n}</b>${t.name}${isDone ? `<em>${W.done}</em>` : ''}${next ? `<em>${W.next}</em>` : ''}`; if (next) p.el.onclick = () => setOff(); return p; });
+
+// (BACKLOG-PLAN section 3, point 3; shared plan 2.4 and 2.5) a new game opens on the title beat over the clouded world; the press parts the clouds,
+// the finished towns appear one after another and Power City's sign pops last, and only then does Florence speak. A replay from the map plays the
+// arrival at once, without the title. The yellow ring round the tram stays the thing to press; Power City's sign is a second way to press it.
+const SIGN_OF = (id) => { const i = SIX.findIndex((t) => t.id === id); return i < 0 ? null : mapSigns[i]; };
+const NEWGAME = !(readRecord().done || []).includes(0);
+let arr = null, title = null, arrived = false;
+const titleOn = () => !!(title && !title.gone);
+function arrivedNow() { if (arrived) return; arrived = true; if (phase === 'journey' && jStage === 'map') ui({ say: W.map, tray: opened > 0 ? [btn(W.skip, 'sun', skipRide)] : [] }); }
 
 // ---- the tram, the riders and the way it takes ---------------------------------------------------------------------------------------------
 const tram = rideTram(s.g);
@@ -103,11 +122,12 @@ const path = makePath(PATH, 6);
 const TIMES = { dive: 3, board: 0.8, ride: 23, settle: 2 };
 const T_BOARD = TIMES.dive, T_RIDE = T_BOARD + TIMES.board, T_STOP = T_RIDE + TIMES.ride, T_END = T_STOP + TIMES.settle;
 // the camera of the ride, measured from the tram (ang 0 is ahead, 180 behind; rad is the distance; up the height; at the point looked at)
+// (backlog plan section 3, T4) the camera stays on one side: its angle and its distance only ever move one way until the move into the tram
 const RIG = [
-  { u: 0, ang: 150, rad: 17, up: 10, at: [2, 1.5, 0], fov: 46 },
-  { u: 0.16, ang: 105, rad: 15, up: 7, at: [3, 2, 0], fov: 46 },
-  { u: 0.36, ang: 150, rad: 22, up: 13, at: [12, 2, 0], fov: 50 },
-  { u: 0.56, ang: 168, rad: 18, up: 9, at: [16, 4, 0], fov: 52 },
+  { u: 0, ang: 150, rad: 20, up: 11, at: [2, 1.5, 0], fov: 46 },
+  { u: 0.16, ang: 156, rad: 20, up: 11, at: [3, 2, 0], fov: 46 },
+  { u: 0.36, ang: 164, rad: 18, up: 10, at: [12, 2, 0], fov: 50 },
+  { u: 0.56, ang: 172, rad: 14, up: 8, at: [16, 4, 0], fov: 52 },
   { u: 0.72, ang: 178, rad: 9, up: 4.4, at: [14, 3.4, 0], fov: 55 },
   { u: 0.8, ang: 180, rad: 3.2, up: 2.6, at: [14, 3, 0], fov: 56 },
   { u: 0.84, ang: 180, rad: 1.2, up: 2.25, at: [14, 2.5, -0.4], fov: 56 },
@@ -118,6 +138,9 @@ const TOKEN = 6;
 // the yellow ring round the waiting tram on the map, which is the thing to click
 const ringG = new THREE.Group(); s.g.add(ringG);
 const ringMesh = new THREE.Mesh(new THREE.RingGeometry(5.0, 7.2, 64), new THREE.MeshBasicMaterial({ color: new THREE.Color(YELLOW).multiplyScalar(0.95), side: THREE.DoubleSide })); ringMesh.rotation.x = -Math.PI / 2; ringMesh.position.y = 0.4; ringG.add(ringMesh);
+// (backlog build, 14 Dec 2026) on the world map Florence asks the child to click the Power City sign, so only the sign looks pressable: the tram's yellow
+// ring and its pulsing lure are not shown. The tram can still be clicked and still starts the ride.
+ringMesh.visible = false;
 const tramGlow = glowSprite('#ffd9a8', 16, 0.5); tramGlow.position.y = 2; tram.root.add(tramGlow);
 hitBox(s, ringG, 0, 0, 0, 15, 5, 15, () => jStage === 'map', () => setOff());
 
@@ -170,7 +193,7 @@ const ring = canalRing(city.root), smog = pollutionBank(city.root);
 // rings, and their names are yellow plates that have the waiting effects. Owner, 8 Dec 2026: no glow, so the lures keep their pulsing ground ring
 // and lose the beam of light (the shared file no longer draws sparkles).
 const lures = makeLures(THREE, cam, canvas);
-lures.add(ringG, { r: 7.4, beam: 0, can: () => phase === 'journey' && jStage === 'map' && ringG.visible });
+lures.add(ringG, { r: 7.4, beam: 0, can: () => false });   // (14 Dec 2026) see ringMesh above: the sign is the thing to click
 for (const k of KINDS) { const sg = signs[k]; sg.lure = lures.add(sg.board, { y: -0.95, r: 0.8, beam: 0, can: () => phase === 'switch' && !lit[k] }); }
 const band = duskBand(city.root, SQ.eye), dfx = districtFx(city.root, PLACES);
 // the level's own things answer the pointer too (DIRECTION.md section 10), without looking like buttons: a lit sign wobbles and clicks, a lantern
@@ -202,11 +225,16 @@ window.pc = { get step() { return phase === 'journey' ? jStage : phase; }, count
 
 // ---- the journey: the map, the dive, the ride, the arrival --------------------------------------------------------------------------------------
 function makePath(pts, r) { const unit = (a, b) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / d, (b[1] - a[1]) / d]; }, dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]), head = (d) => Math.atan2(-d[1], d[0]);
-  const parts = []; let from = pts[0];
-  for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], c = pts[i + 1], d0 = unit(a, b); let to = b;
+  // (backlog plan, shared 2.7) one running heading: each straight piece's heading is moved by whole turns to within half a turn of the heading
+  // the piece before it ended on, and each bend starts from that same heading, so the headings along the whole path form one unbroken line and
+  // the camera, which averages two headings a few units apart, never points backwards at a bend. (near() is kept here, inside Power City's own
+  // file; the shared world/path.js of the shared plan is another builder's work.)
+  const near = (h, ref) => h + Math.round((ref - h) / (2 * Math.PI)) * 2 * Math.PI;
+  const parts = []; let from = pts[0], last = head(unit(pts[0], pts[1]));
+  for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], c = pts[i + 1], d0 = unit(a, b), h0 = near(head(d0), last); let to = b;
     if (c) { const d1 = unit(b, c), th = Math.acos(clamp(d0[0] * d1[0] + d0[1] * d1[1], -1, 1)), t = r * Math.tan(th / 2), side = Math.sign(d0[0] * d1[1] - d0[1] * d1[0]) || 1; to = [b[0] - d0[0] * t, b[1] - d0[1] * t];
-      parts.push({ line: [from, to], len: dist(from, to), h: head(d0) }); const cen = [to[0] - d0[1] * side * r, to[1] + d0[0] * side * r]; parts.push({ cen, r, a0: Math.atan2(to[1] - cen[1], to[0] - cen[0]), th: th * side, len: r * th, h0: head(d0), h1: head(d0) - th * side }); from = [b[0] + d1[0] * t, b[1] + d1[1] * t]; }
-    else parts.push({ line: [from, to], len: dist(from, to), h: head(d0) }); }
+      parts.push({ line: [from, to], len: dist(from, to), h: h0 }); const cen = [to[0] - d0[1] * side * r, to[1] + d0[0] * side * r]; parts.push({ cen, r, a0: Math.atan2(to[1] - cen[1], to[0] - cen[0]), th: th * side, len: r * th, h0, h1: h0 - th * side }); from = [b[0] + d1[0] * t, b[1] + d1[1] * t]; last = h0 - th * side; }
+    else parts.push({ line: [from, to], len: dist(from, to), h: h0 }); }
   const length = parts.reduce((n, p) => n + p.len, 0);
   return { length, at(d) { d = clamp(d, 0, length); for (const p of parts) { if (d > p.len && p !== parts[parts.length - 1]) { d -= p.len; continue; } const k = p.len ? clamp(d / p.len) : 0;
       if (p.line) return { x: lerp(p.line[0][0], p.line[1][0], k), z: lerp(p.line[0][1], p.line[1][1], k), h: p.h }; const a = p.a0 + p.th * k; return { x: p.cen[0] + Math.cos(a) * p.r, z: p.cen[1] + Math.sin(a) * p.r, h: lerp(p.h0, p.h1, k) }; } } }; }
@@ -227,7 +255,7 @@ function setSun(cx, cz, half) { const L0 = city.look, d = L0.light, sc = s.sun.s
   if (sc.right !== half || sc.far !== 1000) { Object.assign(sc, { left: -half, right: half, top: half, bottom: -half, near: 10, far: 1000 }); sc.updateProjectionMatrix(); } }
 const C0 = rideCam(0), F1 = [PATH[0][0], 2, PATH[0][1]], v1 = [C0.eye[0] - F1[0], C0.eye[1] - F1[1], C0.eye[2] - F1[2]], d1 = Math.hypot(...v1), el1 = Math.asin(v1[1] / d1), az1 = Math.atan2(v1[0], v1[2]);
 const stageAt = (t) => (!going ? 'map' : t < T_BOARD ? 'dive' : t < T_RIDE ? 'board' : t >= T_STOP ? 'settle' : (t - T_RIDE) / TIMES.ride < 0.42 ? 'ride1' : (t - T_RIDE) / TIMES.ride < 0.72 ? 'ride2' : 'ride3');
-let worldOn = true;
+let worldOn = true, humNow = 0;
 function showWorld(on) { worldOn = on; wg.visible = on; landG.visible = !on; for (const p of mapSigns) p.hide = !on || jStage !== 'map'; }
 function setT(t) { jT = t; const u = clamp((t - T_RIDE) / TIMES.ride), R = rideCam(u), p = R.p;
   tram.root.position.set(p.x, 0, p.z); tram.root.rotation.y = p.h; ringG.position.set(PATH[0][0], 0, PATH[0][1]);
@@ -242,12 +270,14 @@ function setT(t) { jT = t; const u = clamp((t - T_RIDE) / TIMES.ride), R = rideC
     s.eye = R.eye; s.at = R.at; s.fov = R.fov; cam.near = u > 0.7 ? 0.12 : 0.4; cam.far = 3000;
     const h = hourAt(u); setHour(h); const L0 = city.look; s.scene.fog.density = lerp(0.0016, L0.hazeK, smooth(clamp((u - 0.25) / 0.55)));
     setSun(p.x + Math.cos(p.h) * 20, p.z - Math.sin(p.h) * 20, 70);
+    // (T7) the city's evening hum fades in over the last third of the ride
+    if (u > 0.66) { const hk = 0.25 * smooth((u - 0.66) / 0.34); if (Math.abs(hk - humNow) > 0.02) { humNow = hk; snd.hum(hk); } }
     // once the camera is inside the tram in the city, the world map gives way to the land round the city (the camera looks west, away from the map)
     if (u > 0.8 && worldOn) showWorld(false); }
   const st = stageAt(t); if (st !== jStage) enterJ(st); }
 function enterJ(st) { const was = jStage; jStage = st;
   for (const p of mapSigns) p.hide = st !== 'map';
-  if (st === 'map') ui({ say: W.map, tray: opened > 0 ? [btn(W.skip, 'sun', skipRide)] : [] });
+  if (st === 'map') ui({ say: arrived ? W.map : [], tray: opened > 0 ? [btn(W.skip, 'sun', skipRide)] : [] });
   else if (st === 'dive' || st === 'board' || st === 'ride1') ui({ say: W.ride1, tray: opened > 0 ? [btn(W.skip, 'sun', skipRide)] : [] });
   else if (st === 'ride2') ui({ say: W.ride2, tray: opened > 0 ? [btn(W.skip, 'sun', skipRide)] : [] });
   else if (st === 'ride3') ui({ say: W.ride3, tray: opened > 0 ? [btn(W.skip, 'sun', skipRide)] : [] });
@@ -255,14 +285,15 @@ function enterJ(st) { const was = jStage; jStage = st;
   if (st === 'board') { tram.ring(); snd.bell(); chime(); snd.roll(0.6); }
   if (st === 'ride2') beep(523, 0.12);
   if (st === 'settle') { snd.roll(0); tram.ring(); snd.bell(); settle(); } }
-function setOff() { if (going) return; going = true; counts.moveOn++; firstAct(); beep(660, 0.1); snd.bell(); tram.ring(); setT(0.0001); }
+function setOff() { if (going || titleOn()) return; if (arr) arr.finish(); going = true; counts.moveOn++; firstAct(); beep(660, 0.1); snd.bell(); tram.ring(); setT(0.0001); }
 
 // the arrival: the tram stops on Canal Square; the camera comes out of the tram and settles on the square at a child's eye height, while the
 // family step off and walk to the right of the square
 async function settle() { phase = 'arrive'; counts.journey = Math.round(T_STOP * 10) / 10;
-  s.minAspect = 2.3; tram.lit(0.25);
-  const from = { eye: s.eye.slice(), at: s.at.slice(), fov: s.fov };
-  await tw(TIMES.settle, (k) => { const e = ease(k); s.eye = mix3(from.eye, SQ.eye, e); s.at = mix3(from.at, SQ.at, e); s.fov = lerp(from.fov, SQ.fov, e); cam.near = lerp(0.12, 0.3, k);
+  tram.lit(0.25);
+  // (T6) the shape of the picture eases with the camera's move instead of changing in one frame
+  const from = { eye: s.eye.slice(), at: s.at.slice(), fov: s.fov, ma: s.minAspect || 2.3 };
+  await tw(TIMES.settle, (k) => { const e = ease(k); s.minAspect = lerp(from.ma, 2.3, e); s.eye = mix3(from.eye, SQ.eye, e); s.at = mix3(from.at, SQ.at, e); s.fov = lerp(from.fov, SQ.fov, e); cam.near = lerp(0.12, 0.3, k);
     if (k > 0.35 && tram.riders.parentA.root.visible) familyOff(); });
   hourNow = -1; setHour(SQ.hour); waited(4 + TIMES.settle); squareReady(); }
 function familyOff() { for (const n of ['parentA', 'parentB', 'olderChild', 'youngerChild']) tram.riders[n].root.visible = false;
@@ -281,9 +312,9 @@ async function squareReady() { phase = 'welcome'; window.pc.ready = false; setSu
   ui({ say: [W.welcome], tray: [] });
   // (proud plan item 3) the one title, "Welcome to Power City", shows when the picture arrives on the square, for three seconds in the kit's usual
   // title style, and then fades; the world map before it shows no title
-  showTitle($('view'), '', 'Welcome to Power City', 3000);
-  // the family reach their places and turn to look up at the dark towers
-  tw(2.2, () => {}).then(() => city.family.forEach((p, i) => { p.stop(); p.at(FAM[i][0], 0, FAM[i][1]).face(FAM[i][2]); p.look([9, 14, -3]); }));
+  // (shared plan 2.4, point 2) the title beat takes the place of the three-second title that stood here
+  // (T6) each of the family stops when their own walk ends, and only then turns and looks up at the dark towers (no fixed timer, no jump)
+  city.family.forEach((p, i) => { const t0 = performance.now(); const f = () => { const r = p.root.position; if (Math.hypot(r.x - FAM[i][0], r.z - FAM[i][1]) < 0.08 || performance.now() - t0 > 12000) { p.stop(); p.face(FAM[i][2]); p.look([9, 14, -3]); } else requestAnimationFrame(f); }; f(); });
   // Amara lifts her lantern, and the three lanterns and their names appear
   await tw(1.0, (k) => { amaraLift = ease(k); });
   colourOpen = true; for (const h of pole.hangs) { h.name.hide = false; h.ring.visible = true; }
@@ -357,14 +388,16 @@ async function allOn() { phase = 'allOn'; await wait(1.4); if (phase !== 'allOn'
   const atCart = () => Math.hypot(P.amara.root.position.x - BY[0], P.amara.root.position.z - BY[1]) < 0.6;
   await Promise.all([wait(2.2), new Promise((r) => { const t0 = performance.now(); const f = () => (atCart() || performance.now() - t0 > 10000 ? r() : requestAnimationFrame(f)); f(); })]); P.amara.stop(); P.amara.face(toEye(BY[0], BY[1]) - 0.9); P.amara.look(SQ.eye);
   sheetK = 0; await tw(1.0, (k) => { sheetK = ease(k); }); F.sheet(false); sheetK = -1; F.eyeOn(1); eyeGlowK = 1; snd.tick(); F.print(0.25, 0.8); F.lookAt(SQ.eye);
-  say([W.job]); writeRecord({ colour, done: [...new Set([...(readRecord().done || []), 0])] }); tell('end'); jingle();
-  await wait(1.0); // the button comes into the band, away from the signs in the picture, and not under a pointer that is being pressed
+  writeRecord({ colour, done: [...new Set([...(readRecord().done || []), 0])] }); tell('end'); jingle();
+  // (BACKLOG-PLAN section 9.6) two pages: page 1 with "Next", page 2 with "Go to the city map"
+  await pages([{ say: [W.job1] }], { say: (ps) => say(ps), tray: (els) => setTray([counter, ...els]), button: (l, c, fn) => btn(l, c, fn), last: INS.next });
+  say([W.job2]); await wait(0.4); // the button comes into the band, away from the signs in the picture, and not under a pointer that is being pressed
   const next = QS.get('next'); setTray([counter, btn(framed && next ? next : W.go, 'sun', goMap)]); phase = 'end'; }
 function goMap() { if (phase !== 'end') return; counts.moveOn++; phase = 'left'; tell('next'); if (!framed) location.reload(); }
 
 // ---- every picture ------------------------------------------------------------------------------------------------------------------------------
 let smogStart = 0, held = false;
-s.tick = (t, dt) => { city.tick(t, dt); tram.tick(t, dt); for (const q of quay) q.tick(t, dt); world.tick(t); lures.tick(t, (KINDS.map((k) => signs[k]).find((sg) => hover === sg.pick) || {}).lure || null);
+s.tick = (t, dt) => { city.tick(t, dt); tram.tick(t, dt); for (const q of quay) q.tick(t, dt); world.tick(t); if (arr && worldOn) arr.tick(t, dt); lures.tick(t, (KINDS.map((k) => signs[k]).find((sg) => hover === sg.pick) || {}).lure || null);
   if (going && !held && phase === 'journey' && jT < T_STOP) setT(Math.min(T_STOP, jT + dt * SPEED));
   // Amara lifts her lantern in her left hand
   // (proud plan item 5) no higher than her shoulder: the arm turns at most to just under level, and she then lowers it to her hip again
@@ -392,8 +425,12 @@ setScene(s); start(); city.setHour(startHour);
 const at = QS.get('at');
 if (QS.get('journey') === 'off' || at) { going = true; jT = T_STOP; jStage = 'settle'; atSquare(); if (!at) squareReady(); else devAt(at); }
 else { city.family.forEach((p) => { p.root.visible = false; }); tram.lit(1); setT(0); enterJ('map'); window.pc.ready = true;
+  const withTitle = NEWGAME && !QS.has('t') && !QS.has('notitle');
+  arr = arrive({ THREE, scene: wg, world, signs: SIGN_OF, state: WS, note: (f) => beep(f, 0.12), done: arrivedNow, wait: withTitle });
+  if (withTitle) title = titleBeat({ name: 'Power City', onStart: () => { firstAct(); counts.moveOn++; arr.begin(); } });
+  window.pc.title = () => title; window.pc.arrive = () => arr;
   // for checking only: ?t=12 shows the journey as it is 12 seconds after the press and holds it there
-  if (QS.has('t')) { going = true; held = true; setT(clamp(+QS.get('t') || 0, 0.0001, T_STOP - 0.001)); } }
+  if (QS.has('t')) { arr.finish(); going = true; held = true; setT(clamp(+QS.get('t') || 0, 0.0001, T_STOP - 0.001)); } }
 requestAnimationFrame(() => requestAnimationFrame(() => $('veil') && $('veil').classList.add('gone')));
 // for checking only: ?at=switch and ?at=end set the square up as it is at that moment, without the animations
 function devAt(a) { phase = 'welcome'; colourOpen = true; colour = 'mint'; city.setColour(COLOURS.mint); beaconLight.color.set(COLOURS.mint); beaconLight.intensity = 60;

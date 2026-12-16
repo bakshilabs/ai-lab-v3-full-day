@@ -1,0 +1,47 @@
+{
+ "handoff": {
+  "fps": 60,
+  "sizes": [
+   {
+    "label": "Finn (at least 230)",
+    "px": 242,
+    "need": 230
+   },
+   {
+    "label": "Marla (at least 260)",
+    "px": 368,
+    "need": 260
+   },
+   {
+    "label": "Lofty (at least 220; the brief asks this of its face)",
+    "px": 282,
+    "need": 220
+   }
+  ],
+  "stats": {
+   "meshes": 1612,
+   "triangles": 195516,
+   "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)"
+  }
+ },
+ "closing": {
+  "fps": 60,
+  "sizes": [
+   {
+    "label": "Marla (at least 320)",
+    "px": 378,
+    "need": 320
+   },
+   {
+    "label": "Finn (at least 240)",
+    "px": 203,
+    "need": 240
+   }
+  ],
+  "stats": {
+   "meshes": 1900,
+   "triangles": 214352,
+   "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)"
+  }
+ }
+}

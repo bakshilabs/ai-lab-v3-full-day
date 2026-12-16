@@ -7,11 +7,11 @@ html, body { background: #9aa7b3; }
 .band .right { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "say tray" "acts tray"; align-items: start; gap: 8px 16px; }
 .band .say { grid-area: say; max-width: none; }
 .band .tray { grid-area: tray; align-self: center; flex-wrap: nowrap; }
-#acts { grid-area: acts; display: flex; flex-wrap: wrap; gap: 10px 12px; }
+#acts { grid-area: acts; display: flex; flex-wrap: wrap; gap: 10px 12px; padding-left: 10px; }   /* (repair pass) clear of Florence's glass */
 #acts:empty { display: none; }
 #say:empty { visibility: hidden; }
 .band .tray:empty { display: none; }
-#acts .btn { animation: pulse2 0.5s ease-in-out 2; } @keyframes pulse2 { 50% { scale: 1.05; } }
+#acts .btn { animation: pulse2 0.5s ease-in-out 2; transform-origin: left center; }   /* (repair pass, 14 Dec 2026) the pulse grows rightwards, so a button that wraps to the left edge never reaches Florence's glass */ @keyframes pulse2 { 50% { scale: 1.05; } }
 #acts .btn.chosen { outline: 4px solid var(--ui-ink); outline-offset: 2px; }
 /* a button with a small picture beside its words (the three checks on Buoy 3) */
 .btn.pic { display: inline-flex; align-items: center; gap: 10px; text-align: left; max-width: 300px; white-space: normal; line-height: 1.2; }
@@ -37,11 +37,6 @@ html, body { background: #9aa7b3; }
    tube, and the plates of the buoys other than Buoy 3 are quieter, so that the eye starts at the pool and its buoy. None of this is yellow. */
 .plate.slot { max-width: 96px; padding: 3px 6px 4px; border-width: 2px; box-shadow: none; }
 .plate.slot.focus { border: 3px solid var(--c); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.85); font-weight: 800; z-index: 2; }
-/* the lab's digital clock on the cabin wall: figures on a dark face, not a button */
-/* (plan round 2, item 5) figures at least 16 pixels tall in the picture: 24-pixel figures */
-.plate.clock { font: 800 24px/1 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 1px; padding: 5px 9px 6px; background: #1b232b; color: #8ff0bd; border: 3px solid #3a4652; border-radius: 6px; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35); transform: translate(-50%, -50%); }
-/* (repairs after the release of 9 December, repair 5) a click on the clock: its figures go out for 0.15 seconds and come back */
-.plate.clock.off { color: transparent !important; text-shadow: none !important; }
 .plate.guess.quiet { opacity: 0.62; transform: translate(-50%, -100%) scale(0.88); transform-origin: 50% 100%; }
 .plate.cap { font: 800 15px/1 var(--ui-display); padding: 4px 7px 5px; background: #26323c; color: #fff; border-color: #26323c; border-radius: 8px; box-shadow: none; transform: translate(-50%, -100%); }
 /* the names of the three bands beside the rack: not clickable, so white with a coloured edge, never yellow */
@@ -107,3 +102,25 @@ html, body { background: #9aa7b3; }
 /* in a narrow window Florence's words keep at least 300 pixels; the buttons wrap instead */
 @media (max-width: 1100px) { .band .right { grid-template-columns: minmax(300px, 1fr) auto; } .btn.pic { max-width: 250px; } }
 @media (max-width: 900px), (max-height: 640px) { .plate.speech { font-size: 16px; max-width: 280px; } .tlabel { font-size: 16px; } .plate.slot { max-width: 100px; } }
+
+/* (backlog plan 1.5) the evidence pile in the corner is removed from every level: it was explained nowhere. The case file holds the findings now. */
+.top .evid { display: none !important; }
+
+/* (backlog plan 6, item 1) the practice on the second instruction page: one bottle (yellow, it can be moved) and one tester, small over the picture */
+.trydemo { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); z-index: 20; display: flex; gap: 70px; align-items: flex-end; padding: 22px 34px 18px; background: rgba(255, 255, 255, 0.94); border-radius: 22px; box-shadow: 0 8px 24px rgba(15, 20, 35, 0.35); }
+.trydemo .tdbottle { width: 86px; height: 86px; display: grid; place-items: center; background: #ffdf3d; border: 3px solid var(--ui-ink); border-radius: 18px; box-shadow: 0 6px 0 var(--ui-ink); cursor: grab; touch-action: none; transition: translate 0.25s; padding: 0; }
+.trydemo .tdbottle svg { width: 58px; height: 58px; fill: none; stroke: var(--ui-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.trydemo .tdbottle.chosen { outline: 4px dashed var(--ui-ink); outline-offset: 4px; }
+.trydemo .tdtester { display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: 0; padding: 0; cursor: pointer; font: 800 17px/1.1 var(--ui-display); color: var(--ui-ink); }
+.trydemo .tdtester svg { width: 52px; height: 116px; }
+.trydemo .tdtester .glass { fill: #eef4f8; stroke: var(--ui-ink); stroke-width: 3; }
+.trydemo .tdtester .fill { fill: #3f8fd6; transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); transition: transform 1.1s ease 0.2s; }
+.trydemo.poured .tdtester .fill { transform: scaleY(0.8); }
+.trydemo.poured .tdbottle { opacity: 0.35; box-shadow: none; }
+
+/* (backlog plan 6, item 2) Buoy 3's checks side by side in the band: what the buoy said, what the child did, what it showed */
+.checks3 { display: grid; gap: 4px; max-width: 520px; font: 600 14px/1.25 var(--ui-body); color: var(--ui-ink); }
+.checks3 .ch, .checks3 .cr { display: grid; grid-template-columns: 0.6fr 1fr 1.6fr; gap: 10px; align-items: start; }
+.checks3 .ch b { font: 800 14px/1.15 var(--ui-display); color: var(--ui-ink-soft); }
+.checks3 .cr { padding-top: 4px; border-top: 2px solid rgba(31, 42, 68, 0.15); }
+.checks3 .said { color: #6d3fd6; font-weight: 800; }

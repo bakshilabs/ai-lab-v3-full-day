@@ -23,7 +23,7 @@ const open = async (W, H, query = '', rec = null) => { const p = await browser.n
   p.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); }); p.on('console', (m) => { if (m.type() === 'error') { errors++; console.log('CONSOLE', m.text().slice(0, 300)); } });
   await p.addInitScript((r) => { try { localStorage.removeItem('powercity.v1'); if (r) localStorage.setItem('powercity.v1', r); } catch (e) { /* none */ } }, rec);
   await p.addInitScript(() => { window.__snd = 0; const A = window.AudioContext || window.webkitAudioContext; if (!A) return; for (const f of ['createOscillator', 'createBufferSource']) { const o = A.prototype[f]; A.prototype[f] = function (...a) { window.__snd++; return o.apply(this, a); }; } });
-  await p.goto(`${URL}?fx=on${query ? '&' + query : ''}`); await p.waitForFunction(() => window.pc && window.pc.ready); await p.waitForTimeout(1200); return p; };
+  await p.goto(`${URL}?fx=on${query ? '&' + query : ''}`); await p.waitForFunction(() => window.pc && window.pc.ready); await p.waitForTimeout(1200); await practise(p); return p; };
 let shotN = 0;
 const shot = async (p, dir, name) => { fs.mkdirSync(path.join(here, dir), { recursive: true }); const f = path.join(here, dir, `${String(++shotN).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 86 });
   const st = await p.evaluate(() => ({ step: window.pc.step, jars: window.pc.jars.toFixed(1), say: document.getElementById('say').innerText.replace(/\s+/g, ' ').slice(0, 100) })); console.log(path.relative(here, f), Math.round(fs.statSync(f).size / 1024) + ' KB', st.step, 'jars', st.jars, '|', st.say); };
@@ -44,6 +44,13 @@ const fitCheck = (p, label) => p.evaluate(() => { const vw = innerWidth, vh = in
   return { bad: [...new Set(bad)], small: [...new Set(small)], bandOver, view: document.getElementById('view').clientHeight, hook: Math.min(...hooks), tube: tb[0] }; })
   .then((r) => { if (r.bad.length || r.small.length || r.bandOver) console.log('  FIT', label, JSON.stringify(r)); else console.log('  fit ok', label, 'picture height', r.view, 'hook', r.hook, 'tube', r.tube); return r; });
 const box = async (p, sel) => { const b = await p.locator(sel).first().boundingBox(); return b ? [b.x + b.width / 2, b.y + b.height / 2] : null; };
+// the practice "Try the jars first" and the plan's pages (backlog plan section 6.2): the script plays it with the real mouse, as a child does: it clicks the
+// window with the yellow ring, "Show me" on the page that asks for a plate to be moved, and "Next" on every page, until the hanging step stands
+const visibleBox = async (p, sel) => { const l = p.locator(sel).first(); if (!(await l.count()) || !(await l.isVisible().catch(() => false))) return null; const b = await l.boundingBox(); return b ? [b.x + b.width / 2, b.y + b.height / 2] : null; };
+async function practise(p) { for (let k = 0; k < 80; k++) {
+  if (await p.evaluate(() => window.pc.step === 'hang' && !document.body.dataset.instruct)) return;
+  const b = (await visibleBox(p, '[data-instruct="next"], [data-instruct="last"]')) || (await visibleBox(p, '.panel.ptry')) || (await visibleBox(p, '[data-instruct="showme"]'));
+  if (b) await clickAt(p, b); await p.waitForTimeout(900); } console.log('  THE PRACTICE DID NOT END'); }
 const clickAt = async (p, xy) => { await p.mouse.move(xy[0], xy[1], { steps: 6 }); await p.waitForTimeout(80); await p.mouse.down(); await p.waitForTimeout(70); await p.mouse.up(); };
 const press = async (p, words) => { const b = await box(p, `button:text-is("${words}")`); if (!b) { console.log('  NO BUTTON', words); return false; } await clickAt(p, b); return true; };
 const plate = (p, j) => box(p, `.job[data-job="${j}"]`), hook = (p, i) => box(p, `.hook[data-i="${i}"]`);

@@ -51,10 +51,11 @@ body.home .step small { display: block; margin-top: 5px; font: 700 17px/1 var(--
 .plate.lv.off { background: none; border: 0; box-shadow: none; padding: 0; text-shadow: var(--halo); }
 .plate.lv.off { color: #fff; text-shadow: var(--on-picture); } .plate.lv.off small { color: #fff; }   /* owner, 8 Dec 2026: words on the picture are white with a thin dark edge */
 .plate.lv[data-pressable] { color: var(--ui-ink); } .plate.lv[data-pressable] small { color: var(--ui-ink-soft); }
-.play .press-corner { top: 12px; left: 12px; }
+.play .press-corner { top: 14px; left: 14px; }   /* the same place as in every game (BACKLOG-4-6-SHARED-PLAN.md, section 3.3) */
 /* the small buttons of the map (owner, 8 Dec 2026: they replaced the corner button's menu): a row in the top left corner, only on the map */
-.home-tools { position: absolute; left: 14px; top: 14px; z-index: 45; display: flex; gap: 10px; align-items: flex-start; }
+.home-tools { position: absolute; right: 14px; top: 14px; z-index: 45; display: flex; gap: 8px; align-items: flex-start; }
 .home-tools[hidden], body:not(.home) .home-tools { display: none; }
+body:not(.home) .home-globe, .app.asleep .home-globe { display: none; }
 .home-tools .btn.small { min-height: 40px; padding: 5px 14px; font: 700 16px/1.1 var(--ui-body); box-shadow: 0 4px 0 var(--ui-ink); }
 
 /* The note that the words are placeholders is not shown anywhere in the game, the start screen included (owner, 8 Dec 2026) */

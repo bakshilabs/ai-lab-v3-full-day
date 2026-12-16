@@ -4,6 +4,30 @@ These are the decisions that belong to the owner. Each has the director's recomm
 
 The owner has already settled three things on 7 December 2026, and they are not asked again here: Florence cannot be wrong; the Mission Debrief, the recap quiz, the Discovery Points and the fact card are part of the game; and the game is for the mouse on laptop and computer screens only.
 
+## 14 December 2026: questions after the plan was revised
+
+The plan was revised on this date to agree with `docs/redesign/GAMES-7-12-UPDATE.md`. Most of the revision followed decisions the owner has already made, and those are not asked again. Two things in it depart from the owner's document of 7 December 2026, so the owner should see them. Building can go ahead on the recommendations.
+
+### A. Florence's three questions are new ones
+
+The owner's document gives three questions for Rescue Crew: whether confidence equals certainty, how triage works, and who is in charge. The director judged them against the standard the owner approved for Eco Town on 10 December 2026 (`docs/redesign/QUIZ-RETHINK-BRIEF.md`), and all three failed it. Each asked about an idea in general, showed nothing on the screen to answer it from, and set one sensible answer beside two that no child would choose. The plan now asks three questions about what the child saw, each with its evidence on the sheet. The first shows Scout's two "Very sure" marks beside the photographs of what was really there, and asks what the photographs show about "Very sure". The second shows the need cards of three places and asks which report came from the place that could wait least, when one report was the loudest and one came from the place with the most people. The third shows the bridge and Mill Lane side by side, where Tally was very sure both times and a person disagreed both times, and asks what told the sound plan from the other. The same three ideas are still taught. Who is in charge is no longer a question with a right answer, because every child would press "the commander"; it stays in Florence's replies, in the Day Book and in the teacher's question for the class.
+
+**Recommendation:** keep the three new questions. They are set out in `levels/6-lanterns-on-the-hill/BRIEF.md`.
+
+### B. The fact card is about heat cameras, not triage
+
+This is question 6 below, which the owner has not answered, and the revision has now acted on the director's recommendation there. The shared rule is that a fact card must not repeat one of Florence's questions, and the second question is about who comes first, which is triage. The card is therefore about a rescue drone's heat camera: it sees warmth and not light, so it can find a person in the dark, but animals and engines glow in it too, so crews check what it finds. The owner's document names a triage card for this game.
+
+**Recommendation:** keep the heat camera card. The writer confirms the fact before writing it. If the owner prefers the triage card, the second question would have to change instead.
+
+### What in the older sections below no longer holds
+
+The older sections stay as a record. Three things in them have been replaced by the owner's later decisions. Question 7 spoke of "Discovery Points" and of Florence saying which levels still hold discoveries: the child now sees discoveries in Florence's discovery glass, never points or a number, and Florence says one sentence, once, that a card is still face down, without naming levels. The last line of the last section said that the words are labelled as placeholders on every screen: no screen says "placeholder" or "trial" any more, and the words are written by the writer from `WORDS-NEEDED.md`. Question 10 described the journey in: the game now opens with a title screen and "Start", then the world map with the earlier games shown as finished, then the ride.
+
+### A note for the main session, which is not a question for the owner
+
+The shared world code (`docs/redesign/concepts/world/`) knows only the six games of chapter 1. Before Rescue Crew's title screen, world map and journey can be built as the direction describes, that code has to be extended to games 7 to 12: the order of the games, how each one is known to be finished, the signs of chapter 2, and a world map that still opens in good time with ten towns finished. This is shared work and no Rescue Crew builder may do it inside this game's folder. Until it is done, the builder uses the `?worlddone=` address to show the map as it will be.
+
 ## 1. Is a great fall of snow the right emergency?
 
 The owner's brief says "a citywide emergency" and does not say what kind. The game must be calm, with nobody hurt or in danger. This plan makes the emergency one winter day of deep snow in the small valley round the rescue station. Snow blocks roads, cuts the power in one lane and leaves people stuck and cold, so every decision matters, but it is quiet and beautiful and nobody is harmed. It is also a look that no other game has, and it keeps Rescue Crew apart from the storm night of Power City and the river of Wildlife Detective.

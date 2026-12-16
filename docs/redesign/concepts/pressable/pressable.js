@@ -59,8 +59,16 @@ export function showTitle(into, small, big, ms = 3000) { if (!titleEl || titleEl
 // AI Lab start page, music) then sit on the map screen itself as ordinary buttons. Without `map` the old list still works, so that nothing
 // breaks before a game is changed over.
 const MAP_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>';
-export function cornerButton({ into, where = null, items = [], buttonClass = '', label = 'Menu', closeAfter = 5000, map = null }) {
-  if (map) { const box = document.createElement('div'); box.className = 'press-corner'; const b = document.createElement('button'); b.type = 'button'; b.className = `press-corner-btn ${buttonClass}`; b.setAttribute('aria-label', label); b.dataset.pressOwn = ''; b.innerHTML = MAP_ICON; b.onclick = () => map(); box.append(b); into.append(box); markPressable(b, 'wait'); return { el: box, open() {}, close() {} }; }
+// Owner, 12 Dec 2026 (BACKLOG-4-6-SHARED-PLAN.md, section 3.3): the round button always means "up one map". icon: 'map' (in a level: back to the game's map),
+// 'world' (on a game's map: to the world map) or 'home' (on the world map: to the AI Lab start page). says: the words that appear to the button's right
+// under the pointer, white with a dark edge and no box. A call without icon or says behaves as before.
+const GLOBE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/></svg>';
+const HOUSE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5.5h4V20"/></svg>';
+const ICONS = { map: MAP_ICON, world: GLOBE_ICON, home: HOUSE_ICON };
+export function cornerButton({ into, where = null, items = [], buttonClass = '', label = 'Menu', closeAfter = 5000, map = null, icon = 'map', says = null }) {
+  if (map) { const box = document.createElement('div'); box.className = 'press-corner'; const b = document.createElement('button'); b.type = 'button'; b.className = `press-corner-btn ${buttonClass}`; b.setAttribute('aria-label', label); b.dataset.pressOwn = ''; b.innerHTML = ICONS[icon] || MAP_ICON; b.onclick = () => map(); box.append(b);
+    if (says) { const w = document.createElement('span'); w.className = 'press-says'; w.dataset.told = 'picture'; w.textContent = says; box.append(w); }
+    into.append(box); markPressable(b, 'wait'); return { el: box, open() {}, close() {} }; }
   const box = document.createElement('div'); box.className = 'press-corner';
   const b = document.createElement('button'); b.type = 'button'; b.className = `press-corner-btn ${buttonClass}`; b.setAttribute('aria-label', label); b.setAttribute('aria-expanded', 'false'); b.dataset.pressOwn = '';   // watchPressable leaves it alone: it is off while open
   b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>';

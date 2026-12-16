@@ -108,4 +108,49 @@ Eco Town's closing names jobs. The newest document's ending is the Mission Debri
 - Nothing that Nook's welcome voice says about a person is unkind or about a person's body. The spills are a snore, a toothbrush, a biscuit tin and a bedside light.
 - No child in the story goes to a stranger's door or lets a stranger in. Every visitor is family, a neighbour the family knows, or a caterer the family has ordered from, and Juno is always at the door.
 - The night picture of "next Tuesday at three in the morning" is blue, calm and funny, not frightening: the people who let themselves in are a neighbour in slippers and two cousins after biscuits.
-- The words in every brief are the director's placeholders and are labelled as such on every screen.
+- The words in the briefs are the words the plan holds for the child's screen. Nothing on any screen says that they are a trial or placeholders (owner, 8 December 2026). New sentences are written by the Sonnet 5.5 writer from `WORDS-NEEDED.md`.
+
+## 14 December 2026: what changed in this plan, and four questions
+
+The plan was revised on 14 December 2026 to agree with `docs/redesign/GAMES-7-12-UPDATE.md`, which lists what the owner changed in games 1 to 6 after this plan was written. The direction, the builders' rules and all seven briefs now carry those changes, so a builder who reads them builds to the new standard. Most of the changes follow the owner's decisions directly and need no answer. They are listed first, so that the owner can see what is different, and the four questions that do need the owner come after.
+
+### What changed and needs no answer
+
+- **Nothing says "trial" or "placeholder".** Every instruction to show such a note is gone.
+- **The Discovery Points became discoveries.** Question 8 above no longer stands: the twenty paper flags along the top of every picture are gone. The child sees Florence's discovery glass in her band and a "My discoveries" book on the map of the house, both made by the shared module, and never the word "points" or a number. Each of the five mini-games has three discoveries: one for looking closely, one for testing and looking at what the test showed, and one for a result that is good on the evidence, which a careful child earns at the first try. The book lists the five mini-games by name with three lines each. The fact card is face down in the book until the glass is three quarters full and the party has been played. Bunting is still hung in the Sun Room, as decoration only.
+- **The game begins with a title and the world map.** A new game shows "Operation Surprise" and one "Start" button, then the world map with the eight earlier games finished, then the ride in the bakery's van. The ride no longer stops at the bakery in Eco Town, because the shared rule for travel is that a vehicle never pauses; the cake is on board from the start and the baker waves as the van passes. The game ends by going back to the world map. There is no menu: a level has one round map button, and the map of the house has one round globe button and a row of three small buttons.
+- **Instructions are pages.** Every level's instructions are now short pages with "Next" and "Back", with "Show me" on each page that asks the child to try something, and "Skip the instructions" when the child comes back. There are twelve runs of pages across the seven levels. Florence's words never change on a timer.
+- **Pressable things.** Only the most likely next press has the turning outline, and each brief says which thing that is at each step. Nothing glows, pulses or sparkles. Labels are plain white words with a dark edge. The Sensor Vision button moved from Florence's band to the bottom left corner of the picture, so that it keeps its place while pages show.
+- **Review, recovery and "Pause".** Every level now says what it offers for looking again and changing a choice, and the three levels in which the child sets several things before a test have "Start again". The parcel tubes and the last half hour have "Pause", which stops the clock and locks the controls so that the child can read, as in Power City.
+- **Mouse only, laptop screens only.** Nothing in this game said "swipe", and no level's name needs to change. The plan is checked at 1280 by 720 and 1366 by 768.
+- **The play scripts** are now written as part of each level and kept up with it.
+
+One thing needs work outside this game's folder before its opening can be built. The shared world map files know only the six towns of chapter 1. Somebody has to add the six towns of chapter 2 to them, once, for all six games. The direction says exactly what this game needs there.
+
+### 12. Florence's three questions are replaced
+
+All three of the first plan's questions failed the owner's standard for a question. Each asked about an idea in the abstract ("What is a band that runs out for?"), none could be answered from evidence on its own screen, and each had one sensible answer beside a silly one (a crystal ball, a bolted front door). The new three each put a small case in front of the child, made from the child's own play:
+
+1. Two of Nook's shelves, each holding two clues from the child's afternoon. On which shelf could Nook join the two clues and work out something new? The answers are one shelf, the other shelf, or neither, "because nobody told Nook", which is the idea the game began with.
+2. One visitor from the child's own Guest Pass Dash, with what they came for. Which of three bands fits the visit? One of the other two opens the right room and lasts the wrong time, and the other lasts the right time and opens the whole house.
+3. Juno's bedside light, and the line the welcome voice had ready about it. What would mend that and still let the light do its job: use it only for its job, switch it off, or leave it alone because what it said is true?
+
+**Recommendation:** go ahead with these three. The sentences themselves will be written by the Sonnet 5.5 writer, and the owner can read them in `WORDS-WRITTEN.md` before anything is released.
+
+### 13. What people and machines say is kept on a slip of paper
+
+The owner's rule is that no sentence a child needs is replaced by a timer. Florence's words now always wait for a press. But this game is full of small played scenes in which people and machines speak in turn (Dad asks, Nook answers; Nook greets Uncle Ravi, Juno objects). If every bubble waited for "Next", each scene would become a row of button presses and the comedy would be lost. In this plan a scene still plays at its own pace, one bubble at a time, and when it ends all of its lines stay on a small slip of paper at the side of the picture, each beside the speaker's face, until the child's next press.
+
+**Recommendation:** keep the slip. The alternative is to make every bubble wait for "Next", which the briefs can be changed to if the owner prefers it.
+
+### 14. Florence is quiet during the live half hour
+
+In Surprise Countdown the last half hour runs live for about a minute. The first plan had Florence say a new sentence each time something happened, which means her words changed by the clock. In this plan her band holds one sentence for the whole half hour. What happens is told in the picture, in the bubble of whoever is speaking and on the timetable, and everything Florence has to say about each moment waits under that moment's picture in the result. "Pause" lets the child stop and read at any time.
+
+**Recommendation:** keep it this way. It follows the owner's rule exactly, and it makes the live minute calmer to watch.
+
+### 15. The hour is a little longer
+
+The title, the world map and the instruction pages add about one minute to the opening and a little reading to each level the first time it is played. The plan now has 50 minutes of play and about 7 minutes for the class discussion, where it had 49 and 8. A child who plays two cake routes and tries each level twice will use all of that.
+
+**Recommendation:** accept this. If the owner wants the 8 minutes back, the simplest cut is to invite only one second cake route and not a third.
