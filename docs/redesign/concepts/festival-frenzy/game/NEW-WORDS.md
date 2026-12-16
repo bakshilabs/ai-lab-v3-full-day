@@ -95,3 +95,7 @@ The level fills these in from the record (`levels/6-finale/words.js`), and `word
 - The trade-off card when the wheel was left at "none new": "For Bo, you chose none new." (made from the wheel's own words in The Bubble).
 - Question 2's evidence: "Ines’s smiles: {n} of 24", made in the pattern of "Bo’s smiles: 18 of 24".
 - Florence's plans on the second page are shown as a table whose row names are the count words of Go Viral! without their numbers ("Outside the ropes", "Fans who missed Luna Loop", "Places with nobody watching").
+
+## The discovery book (seen in the cloud copy, 16 December 2026)
+
+- **The title of the discovery book and the name of its one button that closes it** are missing from this game. The shared module shows "[placeholder: the title of the discovery book]" and "[placeholder: close the book]" to the child when "My discoveries" is opened. The other games give them in the `words` of their ledger of discoveries (for this game, `ground/discoveries.js`). The writer's words are needed; no builder wrote any.

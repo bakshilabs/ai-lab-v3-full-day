@@ -43,3 +43,30 @@ The joined game was built by two builders on 16 December 2026; the first was int
 - On the shared world map the signs of Impossible Inventions and Rocket Base overlap each other, and the sign of Operation Surprise is cut by the sign of Rescue Crew. This is the shared world map's own layout and was not changed here.
 - These three were not repaired, because no picture could be made after a change to check it; the second builder changed no code.
 - The words still missing are listed in `NEW-WORDS.md`, and the choices made where the direction was silent are items 109 to 117 of `../QUESTIONS.md`.
+
+## Repaired and played in the cloud copy (16 December 2026)
+
+On the MacBook a whole play stopped with "the level 1-swipe-the-line-up did not open in the game", after the opening had played through, with the home view showing Florence saying that Pick the Line-up is next. These are what was found and changed in the cloud copy (branch `claude/gifted-archimedes-2ud0gv`), and what was played there.
+
+### Why level 1 did not open
+
+The home view does not listen to clicks for 0.6 seconds after it appears (`guardUntil` in `game.js`, so that a double click cannot open a level twice). The play script's `homeReady()` returned as soon as the home view was shown, and on the fast MacBook the script then checked the view, took its picture and pressed the banner inside those 0.6 seconds, so the click was rightly ignored and the level never opened. On the slow cloud machine the same steps took longer than 0.6 seconds, which is why the fault did not show here at first. Nine joined games have the same guard.
+
+### What was changed
+
+- `game.js`: `window.game` has a new reading, `ready`, which is true once the home view is shown, nothing moves and the guard has passed. Nothing a child sees changed.
+- `play.mjs`: `homeReady()` also waits for `ready`. `fromHome()` waits for it again just before pressing a banner, and afterwards checks that the game began to open the level; if it did not, the run stops with a clear sentence and a picture `banner-<n>-not-opened`, instead of waiting three minutes for a frame.
+- `../levels/1-swipe-the-line-up/play.mjs` (the level's own sample path, which the joined play reuses): on a machine that draws two or three pictures a second, two waits were too short. `heldIfAny()` now first waits while the level is busy, and waits as long as any other press when the level says it is holding a page. A fling with the mouse is now checked: if the level took no decision from it, the script waits for the act to be ready, flings once more, slowly, and stops the path if the second fling is not taken either. No check was removed or loosened.
+
+### What was played here, at 1280 by 720
+
+- `pictures/cloud-05-whole/`: the whole game from the title screen to the world map, levels 0 to 6 in one run (71 minutes here). Page errors: 0. Problems: none. The world map at the end shows Festival Frenzy as finished. Its contact sheet is `pictures/cloud-05-whole/sheet.jpg`, the only picture folder committed.
+- `pictures/cloud-06-back-careless/` (`--back` and `--careless`), `pictures/cloud-07-questions/` (`--questions`) and `pictures/cloud-08-closings/` (`--closings`): each 0 page errors and no problems. Because every level had been played, the careless route found no banner that was not open yet, so that part of it was not tried.
+- Earlier, shorter runs on the way: `cloud-01` (it found the fling fault), `cloud-02-L1` and `cloud-03-L2-6` (both passed), and `cloud-04-whole` (it stopped at the same fling fault, which led to the second repair). Their pictures are kept and not committed.
+
+### What is still wrong
+
+- **"My discoveries" shows two placeholders to the child:** the book's title reads "[placeholder: the title of the discovery book]" and its closing button reads "[placeholder: close the book]" (`pictures/cloud-08-closings/003-game-closings-my-discoveries.jpg`). They come from the shared discovery module, because this game's `../ground/discoveries.js` gives no `words` for them, as the other games' ledgers do. The ground is not the joined game's to change and no builder writes these words; they are listed in `NEW-WORDS.md`. The home view's word check does not look inside the open book, so the play does not count it.
+- **One picture in For You Festival is empty in the cloud copy:** in both whole plays here, `L2/34-walk-wren-again-b.jpg` (the second picture of Wren's repeat walk at double speed) shows only the cream page and Florence's band, with no festival. The same picture taken on the MacBook (`pictures/whole-1/L2/34-walk-wren-again-b.jpg`) shows the walk properly, so this is probably the slow software drawing of this machine and not a fault of the level, but it has not been proved.
+- The faults listed above under "What is still wrong" still stand (the For You Festival banner almost hidden behind the basket, dark banners at dusk and at night, the shared world map's overlapping signs). They were not changed.
+- The play at 1366 by 768 has not been run.
