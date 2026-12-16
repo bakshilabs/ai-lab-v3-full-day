@@ -159,7 +159,12 @@ async function guests(p) {
   const clickGive = async (width, id) => { await press(p, `[data-gp="band-${width}"]`); const [x, y] = await spot(id); await clickXY(x, y); };
   const length = (L) => press(p, `[data-gp="chip-${L}"]`, { after: 500 });
   const waitHere = (ids) => until(p, (ids) => ids.every((id) => { const r = document.querySelector(`[data-gp="ring-${id}"]`); return r && !r.hidden; }), ids);
-  const giveAll = async (bands, o = {}) => { for (const [id, width, L] of bands) { await waitHere([id]); await sec(p, 0.6); if (o.click) await clickGive(width, id); else await drag(width, id); await length(L); } };
+  // a visitor's ring shows while the visitor is still walking up the path, so the band is given only once the visitor stands still (two places,
+  // a little apart on the level's clock, the same); afterwards the band and its length are checked on that visitor
+  const still = async (id) => { let a = null; for (let k = 0; k < 60; k++) { const q = await p.evaluate((id) => window.surprise.targets[id] || null, id);
+    if (a && q && Math.abs(a[0] - q[0]) < 1.5 && Math.abs(a[1] - q[1]) < 1.5) return; a = q; await sec(p, 0.35); } problem(`Guest Pass Dash: ${id} never stood still on the porch`); };
+  const giveAll = async (bands, o = {}) => { for (const [id, width, L] of bands) { await waitHere([id]); await sec(p, 0.6); await still(id); if (o.click) await clickGive(width, id); else await drag(width, id); await length(L);
+    const got = await p.evaluate((id) => window.surprise.bands[id] || null, id); if (!got || got.width !== width || got.length !== L) problem(`Guest Pass Dash: ${id} should wear ${width}/${L} but wears ${JSON.stringify(got)}`); } };
   await sec(p, 1.2); await shot('2-title'); await sec(p, 4.5);
   await until(p, () => !!document.querySelector('[data-instruct="next"]')); await sec(p, 1);
   await next(); await press(p, '[data-instruct="showme"]'); await sec(p, 6.7); await next();

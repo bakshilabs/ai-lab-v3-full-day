@@ -36,8 +36,14 @@ async function ready(p) { await until(p, () => (window.fest.phase === 'play' || 
 // one action on the act on the turntable: a fling with the mouse, or a press on one of the rail buttons
 async function act(p, did, how = 'button', o = {}) { await ready(p); const before = await p.evaluate(() => window.fest.record() ? 0 : 0); void before;
   const t = await T(p), who = await p.evaluate(() => window.fest.cur());
-  if (how === 'fling') { const a = t.act, dx = did === 'more' ? 220 : -220; await p.mouse.move(a.x, a.y); await p.mouse.down(); for (let i = 1; i <= 12; i++) { await p.mouse.move(a.x + dx * i / 12, a.y + (i % 3) - 1); await sleep(25); }
-    if (o.mid) await shot(p, o.mid); await p.mouse.up(); }
+  if (how === 'fling') { const dx = did === 'more' ? 220 : -220, d0 = await p.evaluate(() => window.fest.counts.decisions);
+    // on a slow machine (a few pictures a second) a fling can start before the act stands where its box says; then the level rightly takes no decision.
+    // So check that the fling was taken, and if it was not, wait for the act to be ready again and fling once more, slowly; a second miss stops the path
+    for (let k = 0; k < 2; k++) { const a = k ? (await T(p)).act : t.act, pause = k ? 120 : 25; if (k) { await ready(p); await sleep(1500); }
+      await p.mouse.move(a.x, a.y); await sleep(k ? 300 : 0); await p.mouse.down(); for (let i = 1; i <= 12; i++) { await p.mouse.move(a.x + dx * i / 12, a.y + (i % 3) - 1); await sleep(pause); }
+      if (o.mid && !k) await shot(p, o.mid); await p.mouse.up();
+      const took = await until(p, (n) => window.fest.counts.decisions > n, d0, 8000).then(() => true, () => false); if (took) break;
+      if (k) throw new Error(`the fling ${did} on ${who} was not taken, twice`); console.log('   the fling was not taken on a slow page; flinging again'); } }
   else { const b2 = t[did]; await p.mouse.move(b2.x, b2.y, { steps: 6 }); await sleep(150); await p.mouse.click(b2.x, b2.y); }
   console.log('  ', who, did, how); await sleep(500); }
 // a held page comes after the act has gone off the turntable: on a slow machine that takes longer than the short look below, so first wait while the level
